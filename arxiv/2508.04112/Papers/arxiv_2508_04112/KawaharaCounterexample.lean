@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,12 +46,15 @@ relaxation system under standard Lean axioms, establishing:
    `(u₀, ∂_x u₀, ∂_x^2 u₀, ∂_x^3 u₀, ∂_x^4 u₀)`, proving sharpness of the `O(√τ)` rate in
    `convergence_kawahara_unmodified_sqrt` and necessity of the well-prepared fourth component.
 
-## Source correspondence & errata
-* Section 3.2 of `arXiv:2508.04112` (lines 1284–1294): `\label{thm:convergence_kawahara}` states
-  `q|_{t=0} = (u_0, \partial_x u_0, \dots, \partial_x^4 u_0)` with rate `O(τ)`. Because
-  `\bar q_4 = \partial_x^4 u - \partial_x^2 u + O(τ)` (line 1238), unmodified initial data creates
-  an `O(1)` mismatch `e_4(0) = \partial_x^2 u_0` that drives `e_1` to `Ω(1)` (`√τ ‖e_1‖ = Ω(√τ)`)
-  by time `t = τ`, falsifying `O(τ)` on genuine smooth periodic Kawahara solutions.
+## Source correspondence
+* Section 3.2 of `arXiv:2508.04112v2` (lines 1288–1298): Theorem 3.3.
+
+## Formalization notes
+* Theorem 3.3 states `q|_{t=0} = (u_0, \partial_x u_0, \dots,
+  \partial_x^4 u_0)` with rate `O(τ)`. Because `\bar q_4 = \partial_x^4 u - \partial_x^2 u + O(τ)`
+  (line 1242), unmodified initial data creates an `O(1)` mismatch `e_4(0) = \partial_x^2 u_0`
+  that drives `e_1` to `Ω(1)` (`√τ ‖e_1‖ = Ω(√τ)`) by time `t = τ`, falsifying `O(τ)` on genuine
+  smooth periodic Kawahara solutions.
 -/
 
 public section
@@ -344,7 +347,7 @@ theorem exists_nonconst_kawahara_wellPrepared_witness :
       0 < T ∧
       MemPeriodicWkp (2 * Real.pi) T ⊤ 5 u ∧
       MemPeriodicSpaceWkp (2 * Real.pi) ⊤ 5 u₀ ∧
-      (∃ x : AddCircle (2 * Real.pi), u₀ x ≠ u₀ 0) ∧
+      Continuous u₀ ∧ (∃ x : AddCircle (2 * Real.pi), u₀ x ≠ u₀ 0) ∧
       IsKawaharaLimitSolution (2 * Real.pi) T u₀ u ∧
       (∀ τ > 0, IsKawaharaEntropySolution (2 * Real.pi) T τ (kawaharaWellPreparedInit u₀) (q τ)) ∧
       Asymptotics.IsBigO (nhdsWithin (0 : ℝ) (Set.Ioi 0))
@@ -460,7 +463,12 @@ theorem exists_nonconst_kawahara_wellPrepared_witness :
       hp0 hp1 hp2 hp3 hp4
     rw [hinit j y]
     fin_cases j <;> simp [q₀, u₀, spaceWeakDeriv_periodic_lift_kaw hϕ_per hϕ_sm]
-  refine ⟨T₀, u₀, u, q, hT₀, hu_wkp, hu₀_wkp, ⟨(x₀ : AddCircle (2 * Real.pi)), by
+  have hu₀_cont : Continuous u₀ := by
+    rw [continuous_coinduced_dom]
+    convert hϕ_sm.continuous
+    ext y
+    exact (hϕ_per.lift_coe y).symm
+  refine ⟨T₀, u₀, u, q, hT₀, hu_wkp, hu₀_wkp, hu₀_cont, ⟨(x₀ : AddCircle (2 * Real.pi)), by
     dsimp only [u₀]; rw [← QuotientAddGroup.mk_zero, hϕ_per.lift_coe, hϕ_per.lift_coe]; exact hx₀⟩,
     hlim, hq_ent, convergence_kawahara_wellPrepared hT₀ hu_wkp hu₀_wkp hlim hq_ent⟩
 
@@ -613,7 +621,7 @@ theorem not_convergence_kawahara_unmodified_init :
       0 < T ∧
       MemPeriodicWkp (2 * Real.pi) T ⊤ 5 u ∧
       MemPeriodicSpaceWkp (2 * Real.pi) ⊤ 5 u₀ ∧
-      (∃ x : AddCircle (2 * Real.pi), u₀ x ≠ u₀ 0) ∧
+      Continuous u₀ ∧ (∃ x : AddCircle (2 * Real.pi), u₀ x ≠ u₀ 0) ∧
       IsKawaharaLimitSolution (2 * Real.pi) T u₀ u ∧
       (∀ τ > 0, IsKawaharaEntropySolution (2 * Real.pi) T τ (kawaharaUnmodifiedInit u₀) (q τ)) ∧
       ¬ Asymptotics.IsBigO (nhdsWithin (0 : ℝ) (Set.Ioi 0))
@@ -646,7 +654,12 @@ theorem not_convergence_kawahara_unmodified_init :
       hp0 hp1 hp2 hp3 hp4
     rw [hinit j y, hϕ_eq_cos]
     fin_cases j <;> simp [u₀, spaceWeakDeriv_periodic_lift_kaw hϕ_per hϕ_sm]
-  refine ⟨T₀, u₀, u, q, hT₀, hu_wkp, hu₀_wkp, ⟨(x₀ : AddCircle (2 * Real.pi)), by
+  have hu₀_cont : Continuous u₀ := by
+    rw [continuous_coinduced_dom]
+    convert hϕ_sm.continuous
+    ext y
+    exact (hϕ_per.lift_coe y).symm
+  refine ⟨T₀, u₀, u, q, hT₀, hu_wkp, hu₀_wkp, hu₀_cont, ⟨(x₀ : AddCircle (2 * Real.pi)), by
     dsimp only [u₀]; rw [← QuotientAddGroup.mk_zero, hϕ_per.lift_coe, hϕ_per.lift_coe]; exact hx₀⟩,
     hlim, hq_ent, ?_⟩
   intro hBigO

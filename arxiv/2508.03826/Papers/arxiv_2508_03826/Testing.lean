@@ -14,9 +14,10 @@ public import Cslib.Probability.StatisticalDistance
 public import CslibFrontier.Computability.PropertyTesting.Distribution.Basic
 public import CslibFrontier.Computability.PropertyTesting.Distribution.IdentityReduction
 public import CslibFrontier.Probability.IID
-public import CslibFrontier.Probability.IID.Occurrence
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Papers.arxiv_2508_03826.Defs
 public import Papers.arxiv_2508_03826.SRE
+public import Papers.arxiv_2508_03826.TolerantL1
 public import Papers.arxiv_2508_03826.Truncation
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.Fintype.BigOperators
@@ -43,8 +44,8 @@ concrete `ℓ₁` identity testers at confidence `0.8 = 4 / 5` on standard Lean 
 - `Papers.arxiv_2508_03826.majorityTester`: `2r`-trial majority confidence amplification.
 - `Papers.arxiv_2508_03826.sreExactIdentityTester`: `O(√k / ε²)` exact `ℓ₁` identity tester
   wrapping `Cslib.DistributionTesting.identityTester`.
-- `Papers.arxiv_2508_03826.sreTolerantIdentityTester`: `O(k / ε²)` `(ε, 5ε / 3)`-tolerant `ℓ₁`
-  identity tester built from empirical `ℓ₁` distance (`empL1Tester`).
+- `Papers.arxiv_2508_03826.sreTolerantIdentityTester`: `O(k / (ε² log k))` `(ε, 5ε / 3)`-tolerant
+  `ℓ₁` identity tester wrapping `valiantL1Tester`.
 
 ## Main results
 
@@ -56,8 +57,10 @@ concrete `ℓ₁` identity testers at confidence `0.8 = 4 / 5` on standard Lean 
 - `Papers.arxiv_2508_03826.isTolerantL1Tester_liftTrunc`: general truncation-lifting theorem.
 - `Papers.arxiv_2508_03826.sreExactIdentityTester_correct`: unconditional `O(√k / ε²)` exact
   identity testing for any SRE at confidence `0.8`.
-- `Papers.arxiv_2508_03826.sreTolerantIdentityTester_correct`: unconditional `(ε, 5ε / 3)`
-  tolerant identity testing for any SRE at confidence `0.8` (`alg:l1-identity-tester`).
+- `Papers.arxiv_2508_03826.sreTolerantSamples_le` and
+  `Papers.arxiv_2508_03826.sreTolerantIdentityTester_correct`: unconditional `(ε, 5ε / 3)`
+  tolerant identity testing for any SRE at confidence `0.8` in `O(k / (ε² log k))` samples
+  (`alg:l1-identity-tester`, `thm:correctness`).
 -/
 
 namespace Papers.arxiv_2508_03826
@@ -479,7 +482,7 @@ finite-domain tester on `truncPMF θ P`. -/
 theorem acceptProb_liftTruncTester {A : Type*} {N : ℕ} (θ : ℕ)
     (T : (Fin N → TruncDomain A θ) → PMF Bool) (P : StochasticLanguage A) :
     acceptProb (liftTruncTester θ T) P.toPMF = acceptProb T (truncPMF θ P) := by
-  rw [acceptProb_eq, acceptProb_eq, truncPMF_eq, iid_map, PMF.bind_map]
+  rw [acceptProb_eq, acceptProb_eq, truncPMF_eq θ P, iid_map, PMF.bind_map]
   rfl
 
 /-- An `(ε₁, ε₂)`-tolerant `ℓ₁` identity tester for `Q ∈ Stoch(A)` with failure probability
@@ -718,316 +721,46 @@ theorem sreExactIdentityTester_correct {A : Type*} [Fintype A] [DecidableEq A]
     have hrev := l1Dist_le_two_mul_dist_truncPMF_add_two_tail θ P r.eval
     linarith
 
-/-- Empirical `ℓ₁` distance `∑ a, |occurrenceCount x a / N - q a|` on a finite domain `α`. -/
-noncomputable def empL1 {α : Type*} [Fintype α] [DecidableEq α] {N : ℕ}
-    (x : Fin N → α) (q : PMF α) : ℝ :=
-  ∑ a : α, |(occurrenceCount x a : ℝ) / (N : ℝ) - (q a).toReal|
-
-private theorem sum_toReal_pmf {α : Type*} [Fintype α] (p : PMF α) :
-    ∑ a : α, (p a).toReal = 1 := by
-  have hts : ∑ a : α, p a = 1 := by
-    rw [← tsum_fintype (L := SummationFilter.unconditional α)]
-    exact p.tsum_coe
-  rw [← ENNReal.toReal_sum (fun a _ ↦ p.apply_ne_top a), hts, ENNReal.toReal_one]
-
-private theorem sum_iid_occurrenceCount_sub {α : Type*} [Fintype α] [DecidableEq α]
-    (p : PMF α) (a : α) :
-    ∀ N : ℕ, ∑ x : Fin N → α, (iid p N x).toReal *
-      ((occurrenceCount x a : ℝ) - (N : ℝ) * (p a).toReal) = 0
-  | 0 => by
-    refine Finset.sum_eq_zero fun x _ ↦ ?_
-    simp [occurrenceCount_eq_sum]
-  | N + 1 => by
-    rw [sum_iid_succ_mul]
-    have ih := sum_iid_occurrenceCount_sub p a N
-    have hinner : ∀ b : α,
-        (∑ x : Fin N → α, (iid p N x).toReal *
-          ((occurrenceCount (Fin.cons b x) a : ℝ) - ((N + 1 : ℕ) : ℝ) * (p a).toReal)) =
-          (if b = a then (1 : ℝ) else 0) - (p a).toReal := by
-      intro b
-      have hsplit : ∀ x : Fin N → α,
-          (iid p N x).toReal *
-            ((occurrenceCount (Fin.cons b x) a : ℝ) - ((N + 1 : ℕ) : ℝ) * (p a).toReal) =
-          ((if b = a then (1 : ℝ) else 0) - (p a).toReal) * (iid p N x).toReal +
-            (iid p N x).toReal * ((occurrenceCount x a : ℝ) - (N : ℝ) * (p a).toReal) := by
-        intro x
-        rw [occurrenceCount_cons]
-        push_cast
-        ring
-      simp_rw [hsplit, Finset.sum_add_distrib, ih, add_zero, ← Finset.mul_sum,
-        sum_toReal_pmf (iid p N), mul_one]
-    simp_rw [hinner, mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, sum_toReal_pmf p, one_mul]
-    have h1 : (∑ b : α, (p b).toReal * if b = a then (1 : ℝ) else 0) = (p a).toReal := by
-      rw [Finset.sum_eq_single a]
-      · simp
-      · intro b _ hb; simp [hb]
-      · intro h; exact absurd (Finset.mem_univ a) h
-    rw [h1, sub_self]
-
-private theorem sum_iid_occurrenceCount_sub_sq {α : Type*} [Fintype α] [DecidableEq α]
-    (p : PMF α) (a : α) :
-    ∀ N : ℕ, ∑ x : Fin N → α, (iid p N x).toReal *
-      ((occurrenceCount x a : ℝ) - (N : ℝ) * (p a).toReal) ^ 2 =
-      (N : ℝ) * (p a).toReal * (1 - (p a).toReal)
-  | 0 => by
-    simp only [Nat.cast_zero, zero_mul]
-    refine Finset.sum_eq_zero fun x _ ↦ ?_
-    simp [occurrenceCount_eq_sum]
-  | N + 1 => by
-    rw [sum_iid_succ_mul]
-    have ih0 := sum_iid_occurrenceCount_sub p a N
-    have ih2 := sum_iid_occurrenceCount_sub_sq p a N
-    have hinner : ∀ b : α,
-        (∑ x : Fin N → α, (iid p N x).toReal *
-          ((occurrenceCount (Fin.cons b x) a : ℝ) - ((N + 1 : ℕ) : ℝ) * (p a).toReal) ^ 2) =
-          ((if b = a then (1 : ℝ) else 0) - (p a).toReal) ^ 2 +
-            (N : ℝ) * (p a).toReal * (1 - (p a).toReal) := by
-      intro b
-      have hsplit : ∀ x : Fin N → α,
-          (iid p N x).toReal *
-            ((occurrenceCount (Fin.cons b x) a : ℝ) - ((N + 1 : ℕ) : ℝ) * (p a).toReal) ^ 2 =
-          (((if b = a then (1 : ℝ) else 0) - (p a).toReal) ^ 2) * (iid p N x).toReal +
-            2 * ((if b = a then (1 : ℝ) else 0) - (p a).toReal) *
-              ((iid p N x).toReal * ((occurrenceCount x a : ℝ) - (N : ℝ) * (p a).toReal)) +
-            (iid p N x).toReal * ((occurrenceCount x a : ℝ) - (N : ℝ) * (p a).toReal) ^ 2 := by
-        intro x
-        rw [occurrenceCount_cons]
-        push_cast
-        ring
-      simp_rw [hsplit, Finset.sum_add_distrib, ← Finset.mul_sum, sum_toReal_pmf (iid p N),
-        ih0, ih2, mul_one, mul_zero, add_zero]
-    simp_rw [hinner, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, sum_toReal_pmf p, one_mul]
-    have hvar1 : (∑ b : α, (p b).toReal * ((if b = a then (1 : ℝ) else 0) - (p a).toReal) ^ 2) =
-        (p a).toReal * (1 - (p a).toReal) := by
-      have hexp : ∀ b : α,
-          (p b).toReal * ((if b = a then (1 : ℝ) else 0) - (p a).toReal) ^ 2 =
-          (1 - 2 * (p a).toReal) * ((p b).toReal * if b = a then (1 : ℝ) else 0) +
-            (p b).toReal * (p a).toReal ^ 2 := by
-        intro b
-        by_cases hb : b = a
-        · simp [hb]; ring
-        · simp [hb]
-      simp_rw [hexp, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.sum_mul, sum_toReal_pmf p,
-        one_mul]
-      have h1 : (∑ b : α, (p b).toReal * if b = a then (1 : ℝ) else 0) = (p a).toReal := by
-        rw [Finset.sum_eq_single a]
-        · simp
-        · intro b _ hb; simp [hb]
-        · intro h; exact absurd (Finset.mem_univ a) h
-      rw [h1]
-      ring
-    rw [hvar1]
-    push_cast
-    ring
-
-private theorem sum_iid_empL1_sq_le {α : Type*} [Fintype α] [DecidableEq α]
-    (p : PMF α) {N : ℕ} (hN : 0 < N) :
-    ∑ x : Fin N → α, (iid p N x).toReal * (empL1 x p) ^ 2 ≤ (Fintype.card α : ℝ) / (N : ℝ) := by
-  have hN_pos : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
-  have hcs : ∀ x : Fin N → α,
-      (empL1 x p) ^ 2 ≤ (Fintype.card α : ℝ) *
-        ∑ a : α, ((occurrenceCount x a : ℝ) / (N : ℝ) - (p a).toReal) ^ 2 := by
-    intro x
-    unfold empL1
-    let g : α → ℝ := fun a ↦ |(occurrenceCount x a : ℝ) / (N : ℝ) - (p a).toReal|
-    have hnn : 0 ≤ ∑ a : α, ∑ b : α, (g a - g b) ^ 2 :=
-      Finset.sum_nonneg fun a _ ↦ Finset.sum_nonneg fun b _ ↦ sq_nonneg _
-    have hexp : ∑ a : α, ∑ b : α, (g a - g b) ^ 2 =
-        2 * ((Fintype.card α : ℝ) * ∑ a : α, (g a) ^ 2 - (∑ a : α, g a) ^ 2) := by
-      have hsub : ∀ a b : α, (g a - g b) ^ 2 = (g a) ^ 2 + (g b) ^ 2 - 2 * (g a * g b) :=
-        fun a b ↦ by ring
-      simp_rw [hsub, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const,
-        Finset.card_univ, nsmul_eq_mul, ← Finset.mul_sum, ← Finset.sum_mul]
-      ring
-    have hsq_eq : ∑ a : α, (g a) ^ 2 =
-        ∑ a : α, ((occurrenceCount x a : ℝ) / (N : ℝ) - (p a).toReal) ^ 2 :=
-      Finset.sum_congr rfl fun a _ ↦ sq_abs _
-    rw [← hsq_eq]
-    change (∑ a : α, g a) ^ 2 ≤ (Fintype.card α : ℝ) * ∑ a : α, (g a) ^ 2
-    linarith
-  calc ∑ x : Fin N → α, (iid p N x).toReal * (empL1 x p) ^ 2
-      ≤ ∑ x : Fin N → α, (iid p N x).toReal *
-          ((Fintype.card α : ℝ) *
-            ∑ a : α, ((occurrenceCount x a : ℝ) / (N : ℝ) - (p a).toReal) ^ 2) :=
-        Finset.sum_le_sum fun x _ ↦ mul_le_mul_of_nonneg_left (hcs x) ENNReal.toReal_nonneg
-    _ = (Fintype.card α : ℝ) / (N : ℝ) ^ 2 *
-          ∑ a : α, ∑ x : Fin N → α, (iid p N x).toReal *
-            ((occurrenceCount x a : ℝ) - (N : ℝ) * (p a).toReal) ^ 2 := by
-        have hstep1 :
-            (∑ x : Fin N → α, (iid p N x).toReal *
-              ((Fintype.card α : ℝ) *
-                ∑ a : α, ((occurrenceCount x a : ℝ) / (N : ℝ) - (p a).toReal) ^ 2)) =
-            (Fintype.card α : ℝ) *
-              ∑ x : Fin N → α, ∑ a : α,
-                (iid p N x).toReal * ((occurrenceCount x a : ℝ) / (N : ℝ) - (p a).toReal) ^ 2 := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun x _ ↦ ?_
-          rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun a _ ↦ by ring
-        rw [hstep1, Finset.sum_comm, div_mul_eq_mul_div, mul_div_assoc]
-        congr 1
-        rw [Finset.sum_div]
-        refine Finset.sum_congr rfl fun a _ ↦ ?_
-        rw [Finset.sum_div]
-        refine Finset.sum_congr rfl fun x _ ↦ ?_
-        have hne : (N : ℝ) ≠ 0 := hN_pos.ne'
-        field_simp
-    _ = (Fintype.card α : ℝ) / (N : ℝ) ^ 2 *
-          ∑ a : α, (N : ℝ) * (p a).toReal * (1 - (p a).toReal) := by
-        congr 1
-        refine Finset.sum_congr rfl fun a _ ↦ sum_iid_occurrenceCount_sub_sq p a N
-    _ ≤ (Fintype.card α : ℝ) / (N : ℝ) ^ 2 * ∑ a : α, (N : ℝ) * (p a).toReal := by
-        refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun a _ ↦ ?_) (by positivity)
-        have hle1 : 1 - (p a).toReal ≤ 1 := by linarith [ENNReal.toReal_nonneg (a := p a)]
-        exact mul_le_of_le_one_right (mul_nonneg hN_pos.le ENNReal.toReal_nonneg) hle1
-    _ = (Fintype.card α : ℝ) / (N : ℝ) := by
-        rw [← Finset.mul_sum, sum_toReal_pmf p, mul_one]
-        have hne : (N : ℝ) ≠ 0 := hN_pos.ne'
-        field_simp
-
-/-- Finite-domain deterministic empirical-`ℓ₁` threshold tester: accepts iff `empL1 x q ≤ τ`. -/
-noncomputable def empL1Tester {α : Type*} [Fintype α] [DecidableEq α]
-    (q : PMF α) (N : ℕ) (τ : ℝ) : (Fin N → α) → PMF Bool :=
-  fun x ↦ PMF.pure (decide (empL1 x q ≤ τ))
-
-private theorem empL1_triangle {α : Type*} [Fintype α] [DecidableEq α] {N : ℕ}
-    (x : Fin N → α) (p q : PMF α) :
-    empL1 x q ≤ 2 * dist p q + empL1 x p ∧ 2 * dist p q - empL1 x p ≤ empL1 x q := by
-  have h2dist : 2 * dist p q = ∑ a : α, |(p a).toReal - (q a).toReal| := by
-    rw [Cslib.Probability.PMF.dist_eq]; ring
-  rw [h2dist]
-  unfold empL1
-  constructor
-  · rw [← Finset.sum_add_distrib]
-    refine Finset.sum_le_sum fun a _ ↦ ?_
-    have h := abs_sub_le ((occurrenceCount x a : ℝ) / (N : ℝ)) (p a).toReal (q a).toReal
-    linarith
-  · rw [sub_le_iff_le_add, ← Finset.sum_add_distrib]
-    refine Finset.sum_le_sum fun a _ ↦ ?_
-    have h := abs_sub_le (p a).toReal ((occurrenceCount x a : ℝ) / (N : ℝ)) (q a).toReal
-    rw [abs_sub_comm (p a).toReal ((occurrenceCount x a : ℝ) / (N : ℝ))] at h
-    linarith
-
-/-- Correctness of the finite-domain empirical-`ℓ₁` tolerant tester at confidence `0.8 = 4 / 5`. -/
-theorem empL1Tester_tolerant {α : Type*} [Fintype α] [DecidableEq α]
-    (q : PMF α) {ε₁ ε₂ : ℝ} (hgap : ε₁ < ε₂) {N : ℕ}
-    (hN : (20 : ℝ) * (Fintype.card α : ℝ) / (ε₂ - ε₁) ^ 2 ≤ (N : ℝ)) (hN_pos : 0 < N) :
-    (∀ p : PMF α, 2 * dist p q < ε₁ →
-      4 / 5 ≤ acceptProb (empL1Tester q N ((ε₁ + ε₂) / 2)) p) ∧
-    (∀ p : PMF α, ε₂ ≤ 2 * dist p q →
-      acceptProb (empL1Tester q N ((ε₁ + ε₂) / 2)) p ≤ 1 / 5) := by
-  let t : ℝ := (ε₂ - ε₁) / 2
-  have ht_pos : 0 < t := by dsimp only [t]; linarith
-  have hmarkov : ∀ p : PMF α,
-      (∑ x : Fin N → α, (iid p N x).toReal * if t ≤ empL1 x p then (1 : ℝ) else 0) ≤ 1 / 5 := by
-    intro p
-    have h1 : t ^ 2 *
-        (∑ x : Fin N → α, (iid p N x).toReal * if t ≤ empL1 x p then (1 : ℝ) else 0) ≤
-        ∑ x : Fin N → α, (iid p N x).toReal * (empL1 x p) ^ 2 := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_le_sum fun x _ ↦ ?_
-      split_ifs with hle
-      · rw [mul_one, mul_comm (t ^ 2)]
-        exact mul_le_mul_of_nonneg_left (sq_le_sq' (by linarith) hle) ENNReal.toReal_nonneg
-      · rw [mul_zero, mul_zero]
-        positivity
-    have h2 := h1.trans (sum_iid_empL1_sq_le p hN_pos)
-    have hdiv : (Fintype.card α : ℝ) / ((N : ℝ) * t ^ 2) ≤ 1 / 5 := by
-      have hN_pos' : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN_pos
-      have hkey : 5 * (Fintype.card α : ℝ) ≤ (N : ℝ) * t ^ 2 := by
-        have hmul := (div_le_iff₀ (by positivity : 0 < (ε₂ - ε₁) ^ 2)).mp hN
-        have ht2 : t ^ 2 = (ε₂ - ε₁) ^ 2 / 4 := by dsimp only [t]; ring
-        rw [ht2]
-        linarith
-      rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-      linarith
-    have h3 : (∑ x : Fin N → α, (iid p N x).toReal * if t ≤ empL1 x p then (1 : ℝ) else 0) ≤
-        (Fintype.card α : ℝ) / ((N : ℝ) * t ^ 2) := by
-      rw [le_div_iff₀ (by positivity)]
-      have hN_pos' : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN_pos
-      have := (le_div_iff₀ hN_pos').mp h2
-      linarith
-    exact h3.trans hdiv
-  constructor
-  · intro p hp
-    unfold empL1Tester
-    rw [acceptProb_pure_eq_one_sub]
-    have hle : (∑ x : Fin N → α, (iid p N x).toReal *
-        if (!decide (empL1 x q ≤ (ε₁ + ε₂) / 2)) then (1 : ℝ) else 0) ≤
-        ∑ x : Fin N → α, (iid p N x).toReal * if t ≤ empL1 x p then (1 : ℝ) else 0 := by
-      refine Finset.sum_le_sum fun x _ ↦ mul_le_mul_of_nonneg_left ?_ ENNReal.toReal_nonneg
-      by_cases hfail : empL1 x q ≤ (ε₁ + ε₂) / 2
-      · simp only [hfail, decide_true, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-        split_ifs <;> norm_num
-      · have ht_le : t ≤ empL1 x p := by
-          have htri := (empL1_triangle x p q).1
-          dsimp only [t]
-          linarith
-        simp [hfail, ht_le]
-    linarith [hmarkov p]
-  · intro p hp
-    unfold empL1Tester
-    rw [acceptProb_pure]
-    have hle : (∑ x : Fin N → α, (iid p N x).toReal *
-        if decide (empL1 x q ≤ (ε₁ + ε₂) / 2) then (1 : ℝ) else 0) ≤
-        ∑ x : Fin N → α, (iid p N x).toReal * if t ≤ empL1 x p then (1 : ℝ) else 0 := by
-      refine Finset.sum_le_sum fun x _ ↦ mul_le_mul_of_nonneg_left ?_ ENNReal.toReal_nonneg
-      by_cases hacc : empL1 x q ≤ (ε₁ + ε₂) / 2
-      · have ht_le : t ≤ empL1 x p := by
-          have htri := (empL1_triangle x p q).2
-          dsimp only [t]
-          linarith
-        simp [hacc, ht_le]
-      · simp only [hacc, decide_false, Bool.false_eq_true, ↓reduceIte]
-        split_ifs <;> norm_num
-    exact hle.trans (hmarkov p)
-
-/-- Sample count for the `(ε, 5ε / 3)`-tolerant SRE identity tester (`O(k / ε²)` samples). -/
+/-- Sample count for the `(ε, 5ε / 3)`-tolerant SRE identity tester (`O(k / (ε² log k))`
+samples). -/
 noncomputable def sreTolerantSamples {A : Type*} [Fintype A] (r : SRE A) (ε : ℝ) : ℕ :=
-  Nat.ceil ((180 : ℝ) * (Fintype.card (TruncDomain A (sreTruncLen r (ε / 6))) : ℝ) / ε ^ 2) + 1
+  valiantSamples (TruncDomain A (sreTruncLen r (ε / 6))) ε (4 * ε / 3)
+
+/-- Unconditional sublinear sample-complexity bound `O(k / (ε² log k))` for
+`sreTolerantSamples r ε`, where `k = |TruncDomain A (sreTruncLen r (ε / 6))|`. -/
+theorem sreTolerantSamples_le {A : Type*} [Fintype A] (r : SRE A) {ε : ℝ} (hε : 0 < ε) :
+    (sreTolerantSamples r ε : ℝ) ≤
+      (36 * 10 ^ 16 : ℝ) * (Fintype.card (TruncDomain A (sreTruncLen r (ε / 6))) : ℝ) /
+        (ε ^ 2 * max (Real.log (Fintype.card (TruncDomain A (sreTruncLen r (ε / 6))) : ℝ)) 1) +
+        4 := by
+  have h := valiantSamples_le (TruncDomain A (sreTruncLen r (ε / 6)))
+    (show ε < 4 * ε / 3 by linarith)
+  have hsub : (4 * ε / 3 - ε) ^ 2 = ε ^ 2 / 9 := by ring
+  rw [hsub] at h
+  exact h.trans_eq (by ring)
 
 /-- Unconditional `(ε, 5ε / 3)`-tolerant `ℓ₁` identity tester for an SRE `r` at confidence
-`0.8 = 4 / 5` (`alg:l1-identity-tester`, `main.tex:645-646, 675`). -/
+`0.8 = 4 / 5` (`alg:l1-identity-tester`, `main.tex:645-646, 675`), using
+`sreTolerantSamples r ε = O(k / (ε² log k))` samples. -/
 noncomputable def sreTolerantIdentityTester {A : Type*} [Fintype A] [DecidableEq A]
     (r : SRE A) (ε : ℝ) :
     (Fin (sreTolerantSamples r ε) → NonemptyWord A) → PMF Bool :=
   liftTruncTester (sreTruncLen r (ε / 6))
-    (empL1Tester (truncPMF (sreTruncLen r (ε / 6)) r.eval)
-      (sreTolerantSamples r ε) (7 * ε / 6))
+    (valiantL1Tester (truncPMF (sreTruncLen r (ε / 6)) r.eval) ε (4 * ε / 3))
 
 /-- **Repaired `thm:correctness` / Algorithm 1 (`alg:l1-identity-tester`, `main.tex:645-646`)**:
 for any finite alphabet `A`, any SRE `r : SRE A`, and any `ε > 0`, `sreTolerantIdentityTester r ε`
 is an unconditional `(ε, 5ε / 3)`-tolerant `ℓ₁` identity tester at confidence `0.8 = 4 / 5`
-with `O(k / ε²)` samples (`k = |TruncDomain A (sreTruncLen r (ε / 6))|`). -/
+with `O(k / (ε² log k))` samples (`k = |TruncDomain A (sreTruncLen r (ε / 6))|`, see
+`sreTolerantSamples_le`). -/
 theorem sreTolerantIdentityTester_correct {A : Type*} [Fintype A] [DecidableEq A]
     (r : SRE A) {ε : ℝ} (hε : 0 < ε) :
     IsTolerantL1Tester (sreTolerantIdentityTester r ε) r.eval ε (5 * ε / 3) (1 / 5) := by
   set θ := sreTruncLen r (ε / 6)
-  set N := sreTolerantSamples r ε
-  have hN_pos : 0 < N := Nat.succ_pos _
-  have hN_ge :
-      (20 : ℝ) * (Fintype.card (TruncDomain A θ) : ℝ) / (4 * ε / 3 - ε) ^ 2 ≤ (N : ℝ) := by
-    have hceil : (180 : ℝ) * (Fintype.card (TruncDomain A θ) : ℝ) / ε ^ 2 ≤ (N : ℝ) := by
-      have h1 : (180 : ℝ) * (Fintype.card (TruncDomain A θ) : ℝ) / ε ^ 2 ≤
-          (Nat.ceil ((180 : ℝ) * (Fintype.card (TruncDomain A θ) : ℝ) / ε ^ 2) : ℝ) :=
-        Nat.le_ceil _
-      have h2 : (Nat.ceil ((180 : ℝ) * (Fintype.card (TruncDomain A θ) : ℝ) / ε ^ 2) : ℝ) ≤
-          (N : ℝ) := by
-        simp only [N, sreTolerantSamples, θ]; push_cast; linarith
-      exact h1.trans h2
-    have heq : (20 : ℝ) * (Fintype.card (TruncDomain A θ) : ℝ) / (4 * ε / 3 - ε) ^ 2 =
-        (180 : ℝ) * (Fintype.card (TruncDomain A θ) : ℝ) / ε ^ 2 := by
-      have hsub : 4 * ε / 3 - ε = ε / 3 := by ring
-      rw [hsub]
-      field_simp
-      ring
-    rwa [heq]
-  have hfin := empL1Tester_tolerant (truncPMF θ r.eval) (ε₁ := ε) (ε₂ := 4 * ε / 3)
-    (by linarith) hN_ge hN_pos
-  have hmid : (ε + 4 * ε / 3) / 2 = 7 * ε / 6 := by ring
-  rw [hmid] at hfin
+  have hfin := valiantL1Tester_tolerant (truncPMF θ r.eval) (ε₁ := ε) (ε₂ := 4 * ε / 3)
+    (by linarith)
   have hlift := isTolerantL1Tester_liftTrunc θ
-    (empL1Tester (truncPMF θ r.eval) N (7 * ε / 6)) r.eval
+    (valiantL1Tester (truncPMF θ r.eval) ε (4 * ε / 3)) r.eval
     (ε₁ := ε) (ε₂ := 4 * ε / 3) (δ := 1 / 5)
     (fun p hp ↦ by linarith [hfin.1 p hp]) hfin.2
   have htail : tailMass r.eval θ < ε / 6 := tailMass_sreTruncLen_lt r (by linarith)

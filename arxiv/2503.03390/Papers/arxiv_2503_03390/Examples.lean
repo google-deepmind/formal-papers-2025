@@ -64,11 +64,11 @@ New Techniques and Applications*, `arXiv:2503.03390`) under standard Lean axioms
 ## Source correspondence
 
 From `SpacialCurves-Method.tex` (`arXiv:2503.03390`):
-* `\label{E-infbranches}`: `ex1F1` .. `ex1_branch4_exact`.
-* `\label{F-ejemplo-asintotas}`: `ex2Asymptote1` .. `ex2Asymptote4`.
-* `\label{E-method-ant-a}`: `ex3TriangPoly` .. `ex3_branch4_unique`.
-* `\label{E-method-ant-b-new}`: `ex4Fp` .. `ex4_asymptote2_reparam`.
-* `\label{E-conjugate}`: `ex5F1` .. `ex5_asymptote_mem_locus`.
+* Example 1: `ex1F1` .. `ex1_branch4_exact`.
+* Example 2: `ex2Asymptote1` .. `ex2Asymptote4`.
+* Example 3: `ex3TriangPoly` .. `ex3_branch4_unique`.
+* Example 4: `ex4Fp` .. `ex4_asymptote2_reparam`.
+* Example 5: `ex5F1` .. `ex5_asymptote_mem_locus`.
 -/
 
 public section
@@ -141,15 +141,18 @@ private lemma le_degreeOf_one_of_eval₂_coeff_ne (p : MvPolynomial (Fin 2) ℂ)
 /-! ### Part 1: First Worked Curve (Projection, Resultant, Branches, and Asymptotes) -/
 
 /-- First defining polynomial `-x₃² + 2 x₁ x₂ + x₁ x₃ - x₂ + 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1F1 : MvPolynomial (Fin 3) ℂ :=
   -(MvPolynomial.X 2) ^ 2 + 2 * MvPolynomial.X 0 * MvPolynomial.X 1 +
     MvPolynomial.X 0 * MvPolynomial.X 2 - MvPolynomial.X 1 + 2
 
 /-- Second defining polynomial `x₃ - x₁ x₂ + x₂²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1F2 : MvPolynomial (Fin 3) ℂ :=
   MvPolynomial.X 2 - MvPolynomial.X 0 * MvPolynomial.X 1 + (MvPolynomial.X 1) ^ 2
 
 /-- Projected plane curve polynomial `f^p(x₁, x₂)` along the `x₃`-axis. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Fp : MvPolynomial (Fin 2) ℂ :=
   -(MvPolynomial.X 0) ^ 2 * (MvPolynomial.X 1) ^ 2 +
     2 * MvPolynomial.X 0 * (MvPolynomial.X 1) ^ 3 - (MvPolynomial.X 1) ^ 4 +
@@ -158,23 +161,28 @@ noncomputable def ex1Fp : MvPolynomial (Fin 2) ℂ :=
     2 * MvPolynomial.X 0 * MvPolynomial.X 1 - MvPolynomial.X 1 + 2
 
 /-- Numerator `h₁(x₁, x₂) = x₁ x₂ - x₂²` of the birational lift. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1H1 : MvPolynomial (Fin 2) ℂ :=
   MvPolynomial.X 0 * MvPolynomial.X 1 - (MvPolynomial.X 1) ^ 2
 
 /-- Denominator `h₂(x₁, x₂) = 1` of the birational lift. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1H2 : MvPolynomial (Fin 2) ℂ := 1
 
 /-- `ex1F1` viewed as a univariate polynomial in `x₃` over `ℂ[x₁, x₂]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1F1Poly : Polynomial (MvPolynomial (Fin 2) ℂ) :=
   -(Polynomial.X : Polynomial (MvPolynomial (Fin 2) ℂ)) ^ 2 +
     Polynomial.C (MvPolynomial.X 0) * Polynomial.X +
     Polynomial.C (2 * MvPolynomial.X 0 * MvPolynomial.X 1 - MvPolynomial.X 1 + 2)
 
 /-- `ex1F2` viewed as a univariate polynomial in `x₃` over `ℂ[x₁, x₂]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1F2Poly : Polynomial (MvPolynomial (Fin 2) ℂ) :=
   Polynomial.X + Polynomial.C (-MvPolynomial.X 0 * MvPolynomial.X 1 + (MvPolynomial.X 1) ^ 2)
 
 /-- Elimination polynomial in `(x₁, x₃)` obtained by eliminating `x₂` from `ex1F1` and `ex1F2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1ElimX3 : MvPolynomial (Fin 2) ℂ :=
   (2 * MvPolynomial.X 0 - 1) ^ 2 * MvPolynomial.X 1 -
     MvPolynomial.X 0 * (2 * MvPolynomial.X 0 - 1) *
@@ -515,6 +523,7 @@ theorem ex1_isAlgebraicSpaceCurve :
 /-! ### Puiseux Expansions Through `w⁵` (`z⁻⁴`) for All Four Branches of `ex1Fp` -/
 
 /-- Homogenized equation at infinity `G(w, φ) = w⁴ · ex1Fp(w⁻¹, φ / w)` in `Polynomial ℂ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1HomogAtInf (φ : Polynomial ℂ) : Polynomial ℂ :=
   -φ ^ 2 + 2 * φ ^ 3 - φ ^ 4 + Polynomial.X * φ - Polynomial.X * φ ^ 2 +
     2 * Polynomial.X ^ 2 * φ - Polynomial.X ^ 3 * φ + 2 * Polynomial.X ^ 4
@@ -569,59 +578,75 @@ private lemma ex1HomogAtInf_dvd_X_pow {n : ℕ} (hn : n ≤ 6) (φ ψ : Polynomi
   exact Polynomial.X_pow_dvd_iff.mp hdiv
 
 /-- Degree-5 truncation of `φ₂` for branch `B₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi2B1 : Polynomial ℂ :=
   poly6 1 (-2) (-7 / 3) (-221 / 27) (-7832 / 243) (-309034 / 2187)
 
 /-- Degree-6 extension of `φ₂` for branch `B₁` (including the `w⁶` coefficient). -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi2ExtB1 : Polynomial ℂ :=
   poly7 1 (-2) (-7 / 3) (-221 / 27) (-7832 / 243) (-309034 / 2187) (-13107413 / 19683)
 
 /-- Exact degree-5 truncation of `φ₃` for branch `B₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi3ExactB1 : Polynomial ℂ :=
   poly6 2 (-5 / 3) (-31 / 27) (-1447 / 243) (-56456 / 2187) (-2297014 / 19683)
 
 /-- Truncated-substitution degree-5 `φ₃` for branch `B₁` (omitting `w⁶` in `φ₂`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi3TruncB1 : Polynomial ℂ :=
   poly6 2 (-5 / 3) (-31 / 27) (-1447 / 243) (-56456 / 2187) (-1711603 / 2187)
 
 /-- Degree-5 truncation of `φ₂` for branch `B₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi2B2 : Polynomial ℂ :=
   poly6 1 1 (-2 / 3) (32 / 27) (-430 / 243) (7228 / 2187)
 
 /-- Degree-6 extension of `φ₂` for branch `B₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi2ExtB2 : Polynomial ℂ :=
   poly7 1 1 (-2 / 3) (32 / 27) (-430 / 243) (7228 / 2187) (-139246 / 19683)
 
 /-- Exact degree-5 truncation of `φ₃` for branch `B₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi3ExactB2 : Polynomial ℂ :=
   poly6 (-1) (-1 / 3) (4 / 27) (-254 / 243) (3968 / 2187) (-64946 / 19683)
 
 /-- Truncated-substitution degree-5 `φ₃` for branch `B₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi3TruncB2 : Polynomial ℂ :=
   poly6 (-1) (-1 / 3) (4 / 27) (-254 / 243) (3968 / 2187) (-22688 / 2187)
 
 /-- Degree-5 truncation of `φ₂` for branch `B₃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi2B3 : Polynomial ℂ := poly6 0 0 0 (-2) 4 (-6)
 
 /-- Degree-6 extension of `φ₂` for branch `B₃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi2ExtB3 : Polynomial ℂ := poly7 0 0 0 (-2) 4 (-6) 4
 
 /-- Exact degree-5 truncation of `φ₃` for branch `B₃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi3ExactB3 : Polynomial ℂ := poly6 0 0 (-2) 4 (-6) 0
 
 /-- Truncated-substitution degree-5 `φ₃` for branch `B₃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi3TruncB3 : Polynomial ℂ := poly6 0 0 (-2) 4 (-6) (-4)
 
 /-- Degree-5 truncation of `φ₂` for branch `B₄`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi2B4 : Polynomial ℂ := poly6 0 1 3 9 30 144
 
 /-- Degree-6 extension of `φ₂` for branch `B₄`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi2ExtB4 : Polynomial ℂ := poly7 0 1 3 9 30 144 669
 
 /-- Exact degree-5 truncation of `φ₃` for branch `B₄`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi3ExactB4 : Polynomial ℂ := poly6 1 2 3 3 30 120
 
 /-- Truncated-substitution degree-5 `φ₃` for branch `B₄`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Phi3TruncB4 : Polynomial ℂ := poly6 1 2 3 3 30 (-549)
 
 /-- Branch `B₁` truncated at `w⁵`: `G(w, φ₂) = O(w⁷)` and lift gives `-1711603/2187` at `w⁵`. -/
@@ -832,6 +857,7 @@ theorem ex1_branch4_exact :
 /-! ### Asymptotes and Triangular Systems for the First Curve -/
 
 /-- Homogenized lift polynomial `F₃(t², a₀ t² + a₁ t + a₂, t (b₀ t + b₁), t)` for `ex1F2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex3TriangPoly (a₀ a₁ a₂ b₀ b₁ : ℂ) : Polynomial ℂ :=
   Polynomial.X ^ 2 * (Polynomial.C b₀ * Polynomial.X + Polynomial.C b₁) -
     Polynomial.X ^ 2 * (Polynomial.C a₀ * Polynomial.X ^ 2 + Polynomial.C a₁ * Polynomial.X +
@@ -857,15 +883,19 @@ private lemma ex3TriangPoly_eq (a₀ a₁ a₂ b₀ b₁ : ℂ) :
   ring
 
 /-- Asymptote parametrization `Q̃₁(t) = (t, t - 2, 2 t - 5/3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex2Asymptote1 (t : ℂ) : Fin 3 → ℂ := ![t, t - 2, 2 * t - 5 / 3]
 
 /-- Asymptote parametrization `Q̃₂(t) = (t, t + 1, -t - 1/3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex2Asymptote2 (t : ℂ) : Fin 3 → ℂ := ![t, t + 1, -t - 1 / 3]
 
 /-- Asymptote parametrization `Q̃₃(t) = (t, 0, 0)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex2Asymptote3 (t : ℂ) : Fin 3 → ℂ := ![t, 0, 0]
 
 /-- Asymptote parametrization `Q̃₄(t) = (t, 1, t + 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex2Asymptote4 (t : ℂ) : Fin 3 → ℂ := ![t, 1, t + 2]
 
 /-- Triangular equations `Λ₀ = b₀ - 2` and `Λ₁ = b₁ + 5/3` for branch 1. -/
@@ -955,6 +985,7 @@ theorem ex3_branch4_unique (b₀ b₁ : ℂ) :
 /-! ### Part 2: Ramified Space Curve and Proper Reparametrization -/
 
 /-- Projected plane polynomial `f^p(x₁, x₂)` for the ramified-branch example. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex4Fp : MvPolynomial (Fin 2) ℂ :=
   MvPolynomial.X 0 * (MvPolynomial.X 1) ^ 4 - (MvPolynomial.X 1) ^ 5 -
     2 * (MvPolynomial.X 0) ^ 2 * (MvPolynomial.X 1) ^ 2 +
@@ -964,6 +995,7 @@ noncomputable def ex4Fp : MvPolynomial (Fin 2) ℂ :=
     4 * MvPolynomial.X 0 * MvPolynomial.X 1 + 4 * (MvPolynomial.X 1) ^ 2 - 1
 
 /-- Lift surface polynomial `f₂(x₁, x₂, x₃)` for the ramified-branch example. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex4F2 : MvPolynomial (Fin 3) ℂ :=
   (MvPolynomial.X 0) ^ 2 * MvPolynomial.X 1 +
     2 * MvPolynomial.X 0 * MvPolynomial.X 1 * MvPolynomial.X 2 -
@@ -971,11 +1003,13 @@ noncomputable def ex4F2 : MvPolynomial (Fin 3) ℂ :=
     MvPolynomial.X 0 - MvPolynomial.X 1 + MvPolynomial.X 2
 
 /-- Numerator of the birational `x₃`-lift for `ex4F2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex4H1 : MvPolynomial (Fin 2) ℂ :=
   -((MvPolynomial.X 0) ^ 2 * MvPolynomial.X 1 + (MvPolynomial.X 1) ^ 2 +
     MvPolynomial.X 0 - MvPolynomial.X 1)
 
 /-- Denominator `2 x₁ x₂ - x₂² + 1` of the birational `x₃`-lift for `ex4F2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex4H2 : MvPolynomial (Fin 2) ℂ :=
   2 * MvPolynomial.X 0 * MvPolynomial.X 1 - (MvPolynomial.X 1) ^ 2 + 1
 
@@ -1010,6 +1044,7 @@ theorem ex4_isValidX3Projection :
     exact ⟨hfp, hlft⟩
 
 /-- Univariate polynomial `ex4F2(t, t, b₀ t + b₁)` for branch 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex4Branch1Poly (b₀ b₁ : ℂ) : Polynomial ℂ :=
   Polynomial.C (b₀ + 1) * Polynomial.X ^ 3 + Polynomial.C (b₁ + 1) * Polynomial.X ^ 2 +
     Polynomial.C b₀ * Polynomial.X + Polynomial.C b₁
@@ -1047,6 +1082,7 @@ theorem ex4_branch1_zero_ne :
 
 /-- Scaled homogenized polynomial `4 · F₃(t⁶, t⁴ - t²/2 + t + 1/8, t² · P(t), t²)` for branch 2,
 where `P(t) = b₀ t⁴ + b₁ t³ + b₂ t² + b₃ t + b₄`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex4Branch2Poly (b₀ b₁ b₂ b₃ b₄ : ℂ) : Polynomial ℂ :=
   let x₁ : Polynomial ℂ := Polynomial.X ^ 6
   let x₂ : Polynomial ℂ := Polynomial.X ^ 4 - Polynomial.C (1 / 2) * Polynomial.X ^ 2 +
@@ -1138,10 +1174,12 @@ theorem ex4_branch2_unique (b₀ b₁ b₂ b₃ b₄ : ℂ) :
   · rintro ⟨rfl, rfl, rfl, rfl, rfl⟩; norm_num
 
 /-- Improper asymptote parametrization `Q₂(t) = (t⁴, t² - 1/2, -t⁴/2 - t²/4)` for branch 2. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex4Asymptote2 (t : ℂ) : Fin 3 → ℂ :=
   ![t ^ 4, t ^ 2 - 1 / 2, -(1 / 2) * t ^ 4 - (1 / 4) * t ^ 2]
 
 /-- Proper reparametrization `Q₂_proper(u) = (u², u - 1/2, -u²/2 - u/4)` for branch 2. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex4Asymptote2Proper (u : ℂ) : Fin 3 → ℂ :=
   ![u ^ 2, u - 1 / 2, -(1 / 2) * u ^ 2 - (1 / 4) * u]
 
@@ -1154,15 +1192,18 @@ theorem ex4_asymptote2_reparam (t : ℂ) :
 /-! ### Part 3: Conjugate Family over a Cubic Minimal Polynomial -/
 
 /-- First defining polynomial `2 x₁³ + x₁ x₃² + x₃³ + 4 x₃` of the conjugate-family curve. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex5F1 : MvPolynomial (Fin 3) ℂ :=
   2 * (MvPolynomial.X 0) ^ 3 + MvPolynomial.X 0 * (MvPolynomial.X 2) ^ 2 +
     (MvPolynomial.X 2) ^ 3 + 4 * MvPolynomial.X 2
 
 /-- Second defining polynomial `-x₁² - x₃² + x₂` of the conjugate-family curve. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex5F2 : MvPolynomial (Fin 3) ℂ :=
   -(MvPolynomial.X 0) ^ 2 - (MvPolynomial.X 2) ^ 2 + MvPolynomial.X 1
 
 /-- Projected plane polynomial `f^p(x₁, x₂)` of the conjugate-family curve. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex5Fp : MvPolynomial (Fin 2) ℂ :=
   -2 * (MvPolynomial.X 0) ^ 6 + (MvPolynomial.X 0) ^ 4 * MvPolynomial.X 1 +
     8 * (MvPolynomial.X 0) ^ 4 - 4 * (MvPolynomial.X 0) ^ 2 * (MvPolynomial.X 1) ^ 2 -
@@ -1170,18 +1211,22 @@ noncomputable def ex5Fp : MvPolynomial (Fin 2) ℂ :=
     16 * (MvPolynomial.X 0) ^ 2 + 8 * (MvPolynomial.X 1) ^ 2 + 16 * MvPolynomial.X 1
 
 /-- Numerator `h₁(x₁, x₂) = -(x₁³ + x₁ x₂)` of the birational lift. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex5H1 : MvPolynomial (Fin 2) ℂ :=
   -((MvPolynomial.X 0) ^ 3 + MvPolynomial.X 0 * MvPolynomial.X 1)
 
 /-- Denominator `h₂(x₁, x₂) = -x₁² + x₂ + 4` of the birational lift. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex5H2 : MvPolynomial (Fin 2) ℂ :=
   -(MvPolynomial.X 0) ^ 2 + MvPolynomial.X 1 + 4
 
 /-- Minimal polynomial `m(t) = t³ - 4 t² + t - 2` of the conjugate family. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex5MinPoly : Polynomial ℂ :=
   Polynomial.X ^ 3 - 4 * Polynomial.X ^ 2 + Polynomial.X - 2
 
 /-- First implicit defining polynomial `g₁(x₁, x₂, x₃)` of the conjugate asymptote. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex5G1 : MvPolynomial (Fin 3) ℂ :=
   48778 * (MvPolynomial.X 0) ^ 6 - 24389 * (MvPolynomial.X 0) ^ 4 * MvPolynomial.X 1 -
     195112 * (MvPolynomial.X 0) ^ 4 + 97556 * (MvPolynomial.X 0) ^ 2 * (MvPolynomial.X 1) ^ 2 +
@@ -1190,6 +1235,7 @@ noncomputable def ex5G1 : MvPolynomial (Fin 3) ℂ :=
     484416 * MvPolynomial.X 1 - 430592
 
 /-- Second implicit defining polynomial `g₂(x₁, x₂, x₃)` of the conjugate asymptote. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex5G2 : MvPolynomial (Fin 3) ℂ :=
   8 * (MvPolynomial.X 0) ^ 3 + 4 * MvPolynomial.X 0 * (MvPolynomial.X 2) ^ 2 +
     4 * (MvPolynomial.X 2) ^ 3
@@ -1259,6 +1305,7 @@ theorem ex5MinPoly_root_sub_one_ne_zero {μ : ℂ} (hμ : ex5MinPoly.eval μ = 0
 
 /-- Scaled lift polynomial `29 · ((-t² + r₂*(t) + 4)(b₀ t² + b₁ t + b₂) + t³ + t r₂*(t))`
 with `r₂*(t) = μ t² + (4 μ² - 36 μ - 48) / 29`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex5TriangPoly (μ b₀ b₁ b₂ : ℂ) : Polynomial ℂ :=
   let r₂ : Polynomial ℂ :=
     Polynomial.C μ * Polynomial.X ^ 2 + Polynomial.C ((4 * μ ^ 2 - 36 * μ - 48) / 29)
@@ -1344,6 +1391,7 @@ theorem ex5_triang_unique {μ : ℂ} (hμ : ex5MinPoly.eval μ = 0) (b₀ b₁ b
     ring
 
 /-- Parametrized conjugate asymptote `Q̃(t)` for a root `μ` of `ex5MinPoly`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex5Asymptote (μ t : ℂ) : Fin 3 → ℂ :=
   ![t, μ * t ^ 2 + (4 * μ ^ 2 - 36 * μ - 48) / 29, -((μ + 1) / (μ - 1)) * t]
 

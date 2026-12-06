@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Sorci, "Analyzing and improving a
-   classical Betti number estimation algorithm", arXiv:2509.16171,
+   classical Betti number estimation algorithm", arXiv:2509.16171v1,
    https://arxiv.org/abs/2509.16171. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,14 +21,14 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Multipartite Erdős–Rényi Random Graphs: Definition 3 and Lemmas 10–11
 
-Formalization of Definition 3 and Lemmas 10 and 11 of `arXiv:2509.16171` (`main.tex:491-557`):
+Formalization of Definition 3 and Lemmas 10 and 11 of `arXiv:2509.16171v1` (`main.tex:491-557`):
 
-- `multipartiteERMeasure`: Definition 3 (`\label{def:k_partite_er}`, `main.tex:494-497`).
+- `multipartiteERMeasure`: Definition 3 (`main.tex:494-497`).
 - `multipartiteER_cond_simplexDeg_eq_binomial`: Lemma 10 (`main.tex:501-519`), showing that the
   degree of a `(k + 1)`-clique in `G_{n,k,p}` given it is a clique is distributed as
   `\mathrm{Binom}(n - k - 1, p^k)`.
 - `multipartiteER_prob_exists_low_deg_le`: finite-`n` first-moment + Chernoff degree
-  concentration bound for Lemma 11 (`\label{lem:degree_interval}`, `main.tex:523-555`).
+  concentration bound for Lemma 11 (`main.tex:523-555`).
 -/
 
 public section
@@ -41,6 +41,7 @@ open MeasureTheory ProbabilityTheory Finset Filter Asymptotics
 
 /-- Edge probabilities of the `(k + 1)`-partite Erdős–Rényi model `G_{n,k,p}` on `Fin n` with
 parts defined by vertex residue modulo `k + 1` (equal sizes when `(k + 1) ∣ n`, `main.tex:496`). -/
+@[nolint defsWithUnderscore]
 def multipartiteEdgeProb (n k : ℕ) (p : Set.Icc (0 : ℝ) 1) (e : EdgeIdx n) : Set.Icc (0 : ℝ) 1 :=
   if e.1.lift ⟨fun u v ↦ decide (u.val % (k + 1) ≠ v.val % (k + 1)),
       fun _ _ ↦ by simp [ne_comm]⟩ then p else ⟨0, le_rfl, zero_le_one⟩
@@ -51,8 +52,9 @@ theorem multipartiteEdgeProb_of_mod_ne {n k : ℕ} (p : Set.Icc (0 : ℝ) 1) {u 
     (multipartiteEdgeProb n k p ⟨s(u, v), not_isDiag_mk_iff.mpr huv⟩ : ℝ) = (p : ℝ) := by
   simp [multipartiteEdgeProb, hmod]
 
-/-- Definition 3 (`\label{def:k_partite_er}`, `main.tex:494-497`): the `(k + 1)`-partite
+/-- Definition 3 (`main.tex:494-497`): the `(k + 1)`-partite
 Erdős–Rényi random graph measure `G_{n,k,p}` on `SimpleGraph (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def multipartiteERMeasure (n k : ℕ) (p : Set.Icc (0 : ℝ) 1) :
     Measure (SimpleGraph (Fin n)) :=
   indepEdgeGraphMeasure (multipartiteEdgeProb n k p)
@@ -70,6 +72,7 @@ instance isProbabilityMeasure_multipartiteERMeasure (n k : ℕ) (p : Set.Icc (0 
 
 /-- A graph `G` on `Fin n` is `(k + 1)`-partite with respect to residue classes modulo `k + 1`
 if all edges join vertices in distinct residue classes. -/
+@[nolint defsWithUnderscore]
 def IsKPartiteGraph (n k : ℕ) (G : SimpleGraph (Fin n)) : Prop :=
   ∀ u v : Fin n, G.Adj u v → u.val % (k + 1) ≠ v.val % (k + 1)
 
@@ -80,6 +83,7 @@ theorem isKPartiteGraph_iff {n k : ℕ} {G : SimpleGraph (Fin n)} :
 
 /-- A `(k + 1)`-subset `σ ⊆ Fin n` is transversal if it contains exactly one vertex from each
 residue class modulo `k + 1`. -/
+@[nolint defsWithUnderscore]
 def IsTransversal (n k : ℕ) (σ : Finset (Fin n)) : Prop :=
   σ.card = k + 1 ∧ ∀ u ∈ σ, ∀ v ∈ σ, u ≠ v → u.val % (k + 1) ≠ v.val % (k + 1)
 

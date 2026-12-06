@@ -28,29 +28,29 @@ noise mechanisms (including Discrete Gaussian and Discrete Laplace mechanisms) o
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.14730».IsEpsilonDeltaDP`, `Papers.«arxiv-2504.14730».bestEpsilon`:
+- `Papers.arxiv_2504_14730.IsEpsilonDeltaDP`, `Papers.arxiv_2504_14730.bestEpsilon`:
   $(\varepsilon, \delta)$-differential privacy and optimal $\varepsilon_{\mathcal{M}}(\delta)$.
-- `Papers.«arxiv-2504.14730».IsAlphaGammaRDP`, `Papers.«arxiv-2504.14730».bestGamma`,
-  `Papers.«arxiv-2504.14730».bestGamma_eq_sInf`:
+- `Papers.arxiv_2504_14730.IsAlphaGammaRDP`, `Papers.arxiv_2504_14730.bestGamma`,
+  `Papers.arxiv_2504_14730.bestGamma_eq_sInf`:
   $(\alpha, \gamma)$-RDP and $\gamma_{\mathcal{M}}(\alpha) = \inf\{\gamma : \mathcal{M} \text{ is }
   (\alpha, \gamma)\text{-RDP}\}$.
-- `Papers.«arxiv-2504.14730».composition_rdp`, `Papers.«arxiv-2504.14730».pi_composition_rdp`:
+- `Papers.arxiv_2504_14730.composition_rdp`, `Papers.arxiv_2504_14730.pi_composition_rdp`:
   two-mechanism and $N_c$-fold sequential composition of RDP.
-- `Papers.«arxiv-2504.14730».moments_accountant_translation`,
-  `Papers.«arxiv-2504.14730».moments_accountant_pi_fixed_alpha`:
+- `Papers.arxiv_2504_14730.moments_accountant_translation`,
+  `Papers.arxiv_2504_14730.moments_accountant_pi_fixed_alpha`:
   moments accountant conversion from RDP to $(\varepsilon, \delta)$-DP.
-- `Papers.«arxiv-2504.14730».shiftMeasure`, `Papers.«arxiv-2504.14730».reflectMeasure`,
-  `Papers.«arxiv-2504.14730».HasQuerySensitivity`,
-  `Papers.«arxiv-2504.14730».additiveMechanism`,
-  `Papers.«arxiv-2504.14730».hellingerIntegral_additiveMechanism_eq_shift`,
-  `Papers.«arxiv-2504.14730».renyiDiv_additiveMechanism_eq_shift`:
+- `Papers.arxiv_2504_14730.shiftMeasure`, `Papers.arxiv_2504_14730.reflectMeasure`,
+  `Papers.arxiv_2504_14730.HasQuerySensitivity`,
+  `Papers.arxiv_2504_14730.additiveMechanism`,
+  `Papers.arxiv_2504_14730.hellingerIntegral_additiveMechanism_eq_shift`,
+  `Papers.arxiv_2504_14730.renyiDiv_additiveMechanism_eq_shift`:
   translation invariance reducing additive noise mechanism RDP to shifted noise divergence.
-- `Papers.«arxiv-2504.14730».hellingerIntegral_withDensity_pos`:
+- `Papers.arxiv_2504_14730.hellingerIntegral_withDensity_pos`:
   density evaluation of $H_\alpha(P \Vert Q)$ for $\alpha > 1$ under strictly positive densities.
-- `Papers.«arxiv-2504.14730».discreteGaussianMechanism`,
-  `Papers.«arxiv-2504.14730».discreteLaplaceNoise`,
-  `Papers.«arxiv-2504.14730».discreteLaplaceMechanism`,
-  `Papers.«arxiv-2504.14730».exists_additiveMechanism_rdp_witness`:
+- `Papers.arxiv_2504_14730.discreteGaussianMechanism`,
+  `Papers.arxiv_2504_14730.discreteLaplaceNoise`,
+  `Papers.arxiv_2504_14730.discreteLaplaceMechanism`,
+  `Papers.arxiv_2504_14730.exists_additiveMechanism_rdp_witness`:
   canonical Discrete Gaussian and Discrete Laplace mechanisms and non-vacuity witness.
 
 ## Source correspondence
@@ -59,9 +59,9 @@ From `main.tex` (`arXiv:2504.14730v1`), Section 2:
 
 - Definition 2.1 (`main.tex:240-249`): `IsEpsilonDeltaDP`, `bestEpsilon`.
 - Definition 2.2 (`main.tex:251-260`): `IsAlphaGammaRDP`, `bestGamma`, `bestGamma_eq_sInf`.
-- Proposition 2.3 (`\label{thm:composition}`, `main.tex:266-271`):
+- Proposition 2.3 (`thm:composition`, `main.tex:266-271`):
   `composition_rdp`, `pi_composition_rdp`.
-- Proposition 2.4 (`\label{thm:translation}`, eq. `\label{eq:ma}`, `main.tex:276-281`):
+- Proposition 2.4 (`thm:translation`, Eq. (7) `eq:ma`, `main.tex:276-281`):
   `moments_accountant_translation`, `moments_accountant_fixed_alpha`,
   `moments_accountant_pi_fixed_alpha`.
 - Query sensitivity & additive noise (`main.tex:285-320`):
@@ -85,7 +85,8 @@ variable {D X X₁ X₂ : Type*} [MeasurableSpace X] [MeasurableSpace X₁] [Mea
 $(\varepsilon, \delta)$-DP with respect to neighboring relation $\sim$ if
 $\mathcal{M}_d(A) \le e^\varepsilon \mathcal{M}_{d'}(A) + \delta$ for all $d \sim d'$ and
 measurable $A \subseteq \mathcal{X}$. -/
-@[expose] def IsEpsilonDeltaDP (Adj : D → D → Prop) (M : D → Measure X) (ε δ : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsEpsilonDeltaDP (Adj : D → D → Prop) (M : D → Measure X) (ε δ : ℝ) : Prop :=
   IsMechanismApproxDP Adj M ε δ
 
 /-- Unfolding formula for `IsEpsilonDeltaDP`. -/
@@ -103,7 +104,8 @@ lemma isEpsilonDeltaDP_iff {Adj : D → D → Prop} {M : D → Measure X} {ε δ
 
 /-- Optimal privacy parameter $\varepsilon_{\mathcal{M}}(\delta) = \inf\{\varepsilon : \mathcal{M}
 \text{ is } (\varepsilon, \delta)\text{-DP}\}$. -/
-@[expose] noncomputable def bestEpsilon (Adj : D → D → Prop) (M : D → Measure X) (δ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def bestEpsilon (Adj : D → D → Prop) (M : D → Measure X) (δ : ℝ) : ℝ :=
   bestApproxDP Adj M δ
 
 /-- Unfolding formula for `bestEpsilon`. -/
@@ -114,7 +116,8 @@ lemma bestEpsilon_def (Adj : D → D → Prop) (M : D → Measure X) (δ : ℝ) 
 /-- A mechanism $\mathcal{M} : \mathcal{D} \to \mathcal{P}(\mathcal{X})$ is $(\alpha, \gamma)$-RDP
 with respect to $\sim$ if $D_\alpha(\mathcal{M}_d \Vert \mathcal{M}_{d'}) \le \gamma$ for all
 $d \sim d'$. -/
-@[expose] def IsAlphaGammaRDP (Adj : D → D → Prop) (M : D → Measure X)
+@[expose, nolint defsWithUnderscore]
+def IsAlphaGammaRDP (Adj : D → D → Prop) (M : D → Measure X)
     (α : ℝ) (γ : ℝ≥0∞) : Prop :=
   IsMechanismRenyiDP Adj M α γ
 
@@ -132,7 +135,8 @@ lemma isAlphaGammaRDP_iff {Adj : D → D → Prop} {M : D → Measure X} {α : �
 
 /-- Optimal RDP parameter $\gamma_{\mathcal{M}}(\alpha)$ of mechanism $\mathcal{M}$ at order
 $\alpha$. -/
-@[expose] noncomputable def bestGamma (Adj : D → D → Prop) (M : D → Measure X)
+@[expose, nolint defsWithUnderscore]
+noncomputable def bestGamma (Adj : D → D → Prop) (M : D → Measure X)
     (α : ℝ) : ℝ≥0∞ :=
   bestRenyiDP Adj M α
 
@@ -250,7 +254,8 @@ private lemma isFiniteMeasure_of_measurable_map {Z Y : Type*}
 
 /-- Shifted measure $T_t P_Z$, given as the pushforward of $P_Z$ under $z \mapsto z + t$ (whose
 density at $z$ is $f_Z(z - t)$). -/
-@[expose] noncomputable def shiftMeasure {Z : Type*} [MeasurableSpace Z] [Add Z]
+@[expose, nolint defsWithUnderscore]
+noncomputable def shiftMeasure {Z : Type*} [MeasurableSpace Z] [Add Z]
     (t : Z) (P : Measure Z) : Measure Z :=
   P.map (· + t)
 
@@ -303,7 +308,8 @@ lemma shiftMeasure_add_smul {Z : Type*} [MeasurableSpace Z] [Add Z]
   rfl
 
 /-- Reflected measure $P_{-Z}$, given as the pushforward of $P_Z$ under $z \mapsto -z$. -/
-@[expose] noncomputable def reflectMeasure {Z : Type*} [MeasurableSpace Z] [Neg Z] (P : Measure Z) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def reflectMeasure {Z : Type*} [MeasurableSpace Z] [Neg Z] (P : Measure Z) :
     Measure Z :=
   P.map Neg.neg
 
@@ -360,7 +366,8 @@ lemma reflectMeasure_add_smul {Z : Type*} [MeasurableSpace Z] [Neg Z]
 
 /-- Query sensitivity bound: $\Vert q(d) - q(d')\Vert \le s$ for all neighboring datasets
 $d \sim d'$. -/
-@[expose] def HasQuerySensitivity {D Z : Type*} [NormedAddCommGroup Z]
+@[expose, nolint defsWithUnderscore]
+def HasQuerySensitivity {D Z : Type*} [NormedAddCommGroup Z]
     (Adj : D → D → Prop) (q : D → Z) (s : ℝ) : Prop :=
   ∀ ⦃d d' : D⦄, Adj d d' → ‖q d - q d'‖ ≤ s
 
@@ -378,7 +385,8 @@ lemma hasQuerySensitivity_iff {D Z : Type*} [NormedAddCommGroup Z]
   Iff.rfl
 
 /-- Additive noise mechanism $\mathcal{M}(d) = q(d) + Z$ where $Z \sim P_Z$. -/
-@[expose] noncomputable def additiveMechanism {D Z : Type*} [MeasurableSpace Z] [Add Z]
+@[expose, nolint defsWithUnderscore]
+noncomputable def additiveMechanism {D Z : Type*} [MeasurableSpace Z] [Add Z]
     (q : D → Z) (P_Z : Measure Z) (d : D) : Measure Z :=
   P_Z.map (· + q d)
 
@@ -549,7 +557,8 @@ section StandardDiscreteMechanisms
 
 /-- Discrete Gaussian mechanism $\mathcal{M}_{\mathcal{N}_{\mathbb{Z}}}(d) =
 \mathcal{N}_{\mathbb{Z}}(q(d), \sigma^2)$ for integer-valued queries. -/
-@[expose] noncomputable def discreteGaussianMechanism {D : Type*} (q : D → ℤ) (σ : ℝ) (d : D) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def discreteGaussianMechanism {D : Type*} (q : D → ℤ) (σ : ℝ) (d : D) :
     Measure ℤ :=
   discreteGaussianMeasure (q d) σ
 
@@ -567,7 +576,8 @@ theorem discreteGaussianMechanism_eq_additive {D : Type*} (q : D → ℤ) (σ : 
 
 /-- Centered Discrete Laplace distribution $\mathrm{Lap}_{\mathbb{Z}}(0, t)$ with parameter
 $q = e^{-1/t}$. -/
-@[expose] noncomputable def discreteLaplaceNoise (t : ℝ) : Measure ℤ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def discreteLaplaceNoise (t : ℝ) : Measure ℤ :=
   discreteLaplaceMeasure 0 (Real.exp (-1 / t))
 
 /-- Unfolding formula for `discreteLaplaceNoise`. -/
@@ -603,7 +613,8 @@ theorem discreteLaplaceNoise_singleton {t : ℝ} (ht : 0 < t) (x : ℤ) :
 
 /-- Discrete Laplace mechanism $\mathcal{M}_{\mathrm{Lap}_{\mathbb{Z}}}(d) =
 \mathrm{Lap}_{\mathbb{Z}}(q(d), t)$. -/
-@[expose] noncomputable def discreteLaplaceMechanism {D : Type*} (q : D → ℤ) (t : ℝ) (d : D) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def discreteLaplaceMechanism {D : Type*} (q : D → ℤ) (t : ℝ) (d : D) :
     Measure ℤ :=
   discreteLaplaceMeasure (q d) (Real.exp (-1 / t))
 

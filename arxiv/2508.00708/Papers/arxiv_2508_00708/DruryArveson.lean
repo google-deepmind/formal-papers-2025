@@ -15,6 +15,7 @@ module
 -/
 
 public import PaperLib.Analysis.CStarAlgebra.Calkin
+public import PaperLib.Analysis.UnitBallSpace.DruryArveson
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
@@ -32,22 +33,26 @@ import Mathlib.Tactic.Ring
 /-!
 # The Drury–Arveson Space, Shift Tuple, and Toeplitz $C^*$-Algebra
 
-This module formalizes the Drury–Arveson Hilbert space $H_d^2$, its canonical orthonormal basis
-$\{e_w\}_{w \in \mathbb{N}^d}$, the commuting $d$-shift tuple $S = (S_1, \dots, S_d)$, the unital
-Toeplitz $C^*$-algebra $\mathcal{T}_d = C^*(1, S) \subseteq \mathcal{B}(H_d^2)$, the containment
+This module formalizes the Drury–Arveson reproducing kernel Hilbert space $H_d^2$ of holomorphic
+functions on the complex unit ball $\mathbb{B}_d$, its canonical orthonormal basis
+$\{e_w\}_{w \in \mathbb{N}^d}$ with $e_w(z) = \sqrt{\frac{|w|!}{w!}}\, z^w$, the commuting
+$d$-shift tuple $S = (S_1, \dots, S_d)$ acting by $(S_i f)(z) = z_i f(z)$, the unital Toeplitz
+$C^*$-algebra $\mathcal{T}_d = C^*(1, S) \subseteq \mathcal{B}(H_d^2)$, the containment
 $\mathcal{K}(H_d^2) \subseteq \mathcal{T}_d$, the finite-rank degree projections $P_N$, and the
 normalized trace states $\chi_N$ from Sections 2 and 3 of Arya Gayathri Memana, *Szegő-Type Limit
 Theorem in the Drury-Arveson space* (`arXiv:2508.00708`).
 
 ## Main declarations
 
-* `Papers.arxiv_2508_00708.DruryArvesonSpace`, `daBasis`, `daBasis_orthonormal`,
-  `daHilbertBasis`, `ext_daBasis`: the Drury–Arveson space $H_d^2 \cong \ell^2(\mathbb{N}^d,
-  \mathbb{C})$, its canonical orthonormal basis $e_w$, and operator extensionality.
-* `Papers.arxiv_2508_00708.daShift`, `daShift_comm`, `opNorm_daShift_le_one`,
-  `star_daShift_apply_basis`, `daShiftMulti`, `norm_daShiftMulti_apply_basis_sq`,
-  `inner_daShiftMulti_basis_eq_zero_of_ne`: the coordinate shifts $S_i$, multi-index powers
-  $S^\alpha$, and their exact matrix coefficients.
+* `Papers.arxiv_2508_00708.DruryArvesonSpace`, `daBasis`, `daBasis_apply_ball`,
+  `daBasis_orthonormal`, `daHilbertBasis`, `ext_daBasis`: the Drury–Arveson holomorphic RKHS
+  $H_d^2$ on $\mathbb{B}_d$ with reproducing kernel $(1 - \langle z, w \rangle)^{-1}$, its
+  canonical weighted-monomial orthonormal basis $e_w$, and operator extensionality.
+* `Papers.arxiv_2508_00708.daShift`, `daShift_apply_ball`, `daShift_comm`,
+  `opNorm_daShift_le_one`, `daShift_apply_basis`, `star_daShift_apply_basis`, `daShiftMulti`,
+  `norm_daShiftMulti_apply_basis_sq`, `inner_daShiftMulti_basis_eq_zero_of_ne`: the coordinate
+  multiplication shifts $S_i f(z) = z_i f(z)$, multi-index powers $S^\alpha$, and their derived
+  matrix coefficients.
 * `Papers.arxiv_2508_00708.toeplitzCStarAlgebra`, `IsToeplitzLike`, `IsPositiveToeplitzLike`:
   Definition 2.1 and Definition 2.2 ($\mathcal{T}_d = C^*(1, S)$ and positive Toeplitz-like
   operators).
@@ -77,28 +82,115 @@ namespace Papers.arxiv_2508_00708
 
 /-! ### 1. Drury–Arveson Space and Canonical Orthonormal Basis -/
 
-/-- The Drury–Arveson space $H_d^2$ on the $d$-dimensional unit ball, realized in its canonical
-weighted monomial orthonormal basis $\{e_w\}_{w \in \mathbb{N}^d}$ as
-$\ell^2(\mathbb{N}^d, \mathbb{C})$. -/
+/-- The Drury–Arveson space $H_d^2$ of holomorphic functions on the open $d$-dimensional unit ball
+$\mathbb{B}_d \subset \mathbb{C}^d$ with weighted $\ell^2$ Taylor coefficients and reproducing
+kernel $K(z, w) = (1 - \langle z, w \rangle)^{-1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev DruryArvesonSpace (d : ℕ) :=
-  lp (fun _ : MultiIndex d => ℂ) 2
+  Complex.DruryArvesonSpace d
 
-/-- The canonical orthonormal basis element $e_w = \sqrt{\frac{|w|!}{w!}} z^w \in H_d^2$. -/
+/-- Every function in $H_d^2$ is holomorphic on $\mathbb{B}_d$. -/
+theorem differentiableOn_druryArveson (d : ℕ) (f : DruryArvesonSpace d) :
+    DifferentiableOn ℂ (Complex.DruryArvesonSpace.evalFun f) (Complex.unitBall d) :=
+  Complex.DruryArvesonSpace.differentiableOn_evalFun f
+
+/-- Exact reproducing kernel formula $K(z, w) = (1 - \langle z, w \rangle)^{-1}$ on
+$\mathbb{B}_d$. -/
+theorem druryArveson_reproducing_kernel {d : ℕ} (z w : Complex.unitBall d) :
+    (RKHS.kerFun (DruryArvesonSpace d) z 1) w = (1 - ⟪z.1, w.1⟫_ℂ)⁻¹ :=
+  Complex.DruryArvesonSpace.kerFun_apply_eval z w
+
+private theorem druryArvesonWeight_mul_multinomialCoeff (d : ℕ) (w : MultiIndex d) :
+    Complex.druryArvesonWeight d w * (multinomialCoeff w : ℝ) = 1 := by
+  rw [Complex.druryArvesonWeight_def]
+  have hmul := multinomialCoeff_mul_multiFactorial w
+  have hwt_ne : (Nat.factorial (multiWeight w) : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
+  have hcast : (multinomialCoeff w : ℝ) * (multiFactorial w : ℝ) =
+      (Nat.factorial (multiWeight w) : ℝ) := by
+    exact_mod_cast hmul
+  change ((multiFactorial w : ℝ) / (Nat.factorial (multiWeight w) : ℝ)) *
+      (multinomialCoeff w : ℝ) = 1
+  rw [div_mul_eq_mul_div, mul_comm (multiFactorial w : ℝ), hcast, div_self hwt_ne]
+
+private theorem sqrt_multinomialCoeff_mul_sqrt_weight (d : ℕ) (w : MultiIndex d) :
+    Real.sqrt (multinomialCoeff w : ℝ) * Real.sqrt (Complex.druryArvesonWeight d w) = 1 := by
+  rw [← Real.sqrt_mul (Nat.cast_nonneg _), mul_comm,
+    druryArvesonWeight_mul_multinomialCoeff, Real.sqrt_one]
+
+private theorem druryArvesonWeight_pos_local (d : ℕ) (w : MultiIndex d) :
+    0 < Complex.druryArvesonWeight d w := by
+  rw [Complex.druryArvesonWeight_def]
+  exact div_pos (Nat.cast_pos.mpr (multiFactorial_pos w))
+    (Nat.cast_pos.mpr (Nat.factorial_pos _))
+
+/-- The canonical orthonormal basis element $e_w(z) = \sqrt{\frac{|w|!}{w!}}\, z^w \in H_d^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def daBasis (d : ℕ) (w : MultiIndex d) : DruryArvesonSpace d :=
-  lp.single (E := fun _ : MultiIndex d => ℂ) 2 w 1
+  (Real.sqrt (multinomialCoeff w : ℝ) : ℂ) • Complex.DruryArvesonSpace.monomial (n := d) w
+
+theorem daBasis_apply_ball {d : ℕ} (w : MultiIndex d) (z : Complex.unitBall d) :
+    daBasis d w z = (Real.sqrt (multinomialCoeff w : ℝ) : ℂ) * ∏ j : Fin d, z.1 j ^ w j := by
+  rw [daBasis]
+  change Complex.DruryArvesonSpace.evalFun
+      ((Real.sqrt (multinomialCoeff w : ℝ) : ℂ) • Complex.DruryArvesonSpace.monomial w) z.1 = _
+  rw [Complex.DruryArvesonSpace.evalFun_smul, Complex.DruryArvesonSpace.evalFun_monomial w z.2]
+
+private theorem monomial_toLp_apply (d : ℕ) (w u : MultiIndex d) :
+    (Complex.DruryArvesonSpace.monomial w).toLp u =
+      if u = w then (Real.sqrt (Complex.druryArvesonWeight d w) : ℂ) else 0 := by
+  have h1 := Complex.DruryArvesonSpace.inner_monomial_left u
+    (Complex.DruryArvesonSpace.monomial w)
+  rw [Complex.DruryArvesonSpace.inner_monomial_monomial,
+    Complex.DruryArvesonSpace.ballTaylorCoeff_evalFun] at h1
+  have hwu : (Complex.druryArvesonWeight d u : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (druryArvesonWeight_pos_local d u).ne'
+  have hsq : (Real.sqrt (Complex.druryArvesonWeight d u) : ℂ) ≠ 0 :=
+    Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr (druryArvesonWeight_pos_local d u)).ne'
+  by_cases hu : u = w
+  · subst hu
+    simp only [↓reduceIte] at h1 ⊢
+    have hdiv : (Complex.DruryArvesonSpace.monomial u).toLp u /
+        (Real.sqrt (Complex.druryArvesonWeight d u) : ℂ) = 1 :=
+      mul_left_cancel₀ hwu (by simpa only [mul_one] using h1.symm)
+    exact ((div_eq_iff hsq).mp hdiv).trans (one_mul _)
+  · simp only [hu, ↓reduceIte] at h1 ⊢
+    have hzero : (Complex.DruryArvesonSpace.monomial w).toLp u /
+        (Real.sqrt (Complex.druryArvesonWeight d u) : ℂ) = 0 :=
+      (mul_eq_zero.mp h1.symm).resolve_left hwu
+    exact (div_eq_zero_iff.mp hzero).resolve_right hsq
+
+private theorem daBasis_toLp (d : ℕ) (w : MultiIndex d) :
+    (daBasis d w).toLp = lp.single (E := fun _ : MultiIndex d => ℂ) 2 w 1 := by
+  ext u
+  rw [daBasis, Complex.DruryArvesonSpace.toLp_smul, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+  change (Real.sqrt (multinomialCoeff w : ℝ) : ℂ) *
+      (Complex.DruryArvesonSpace.monomial w).toLp u = _
+  rw [monomial_toLp_apply, lp.single_apply]
+  by_cases hu : u = w
+  · subst hu
+    simp only [↓reduceIte, Pi.single_eq_same]
+    exact_mod_cast sqrt_multinomialCoeff_mul_sqrt_weight d u
+  · simp [hu]
 
 /-- The canonical Hilbert basis of $H_d^2$ indexed by multi-indices $w \in \mathbb{N}^d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def daHilbertBasis (d : ℕ) :
     HilbertBasis (MultiIndex d) ℂ (DruryArvesonSpace d) :=
-  HilbertBasis.ofRepr (LinearIsometryEquiv.refl ℂ _)
+  HilbertBasis.ofRepr (Complex.DruryArvesonSpace.toLpEquiv d)
 
 theorem daHilbertBasis_apply (d : ℕ) (w : MultiIndex d) :
-    daHilbertBasis d w = daBasis d w :=
-  (HilbertBasis.repr_symm_single (daHilbertBasis d) w).symm
+    daHilbertBasis d w = daBasis d w := by
+  apply Complex.DruryArvesonSpace.toLp_injective
+  have hrepr := (daHilbertBasis d).repr_self w
+  have h1 : (daHilbertBasis d).repr (daHilbertBasis d w) =
+      (daHilbertBasis d w).toLp := rfl
+  rw [h1] at hrepr
+  rw [hrepr, daBasis_toLp]
 
 theorem daBasis_apply (d : ℕ) (u v : MultiIndex d) :
-    daBasis d u v = Pi.single (M := fun _ : MultiIndex d => ℂ) u (1 : ℂ) v :=
-  lp.single_apply (E := fun _ : MultiIndex d => ℂ) 2 u 1 v
+    (daBasis d u).toLp v = Pi.single (M := fun _ : MultiIndex d => ℂ) u (1 : ℂ) v := by
+  rw [daBasis_toLp, lp.single_apply]
 
 theorem daBasis_orthonormal (d : ℕ) : Orthonormal ℂ (daBasis d) := by
   simpa only [funext (daHilbertBasis_apply d)] using (daHilbertBasis d).orthonormal
@@ -110,20 +202,20 @@ theorem norm_daBasis (d : ℕ) (w : MultiIndex d) : ‖daBasis d w‖ = 1 :=
 theorem inner_daBasis_eq_ite (d : ℕ) (u v : MultiIndex d) :
     ⟪daBasis d u, daBasis d v⟫_ℂ = if u = v then (1 : ℂ) else 0 := by
   classical
-  rw [daBasis, lp.inner_single_left, daBasis_apply]
+  rw [← Complex.DruryArvesonSpace.inner_toLp, daBasis_toLp, lp.inner_single_left, daBasis_apply]
   split_ifs with h
   · subst h; simp
   · rw [Pi.single_eq_of_ne (M := fun _ : MultiIndex d => ℂ) h, inner_zero_right]
 
 @[simp]
 theorem inner_daBasis_left (d : ℕ) (w : MultiIndex d) (f : DruryArvesonSpace d) :
-    ⟪daBasis d w, f⟫_ℂ = f w := by
-  rw [daBasis, lp.inner_single_left]
+    ⟪daBasis d w, f⟫_ℂ = f.toLp w := by
+  rw [← Complex.DruryArvesonSpace.inner_toLp, daBasis_toLp, lp.inner_single_left]
   simp
 
 @[simp]
 theorem inner_daBasis_right (d : ℕ) (w : MultiIndex d) (f : DruryArvesonSpace d) :
-    ⟪f, daBasis d w⟫_ℂ = starRingEnd ℂ (f w) := by
+    ⟪f, daBasis d w⟫_ℂ = starRingEnd ℂ (f.toLp w) := by
   rw [← inner_conj_symm, inner_daBasis_left]
 
 /-- Two bounded linear operators on $H_d^2$ agree whenever they agree on every basis element
@@ -131,31 +223,24 @@ $e_w$. -/
 theorem ext_daBasis {d : ℕ} {T₁ T₂ : DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d}
     (h : ∀ w : MultiIndex d, T₁ (daBasis d w) = T₂ (daBasis d w)) :
     T₁ = T₂ := by
-  refine lp.ext_continuousLinearMap (ENNReal.ofNat_ne_top (n := nat_lit 2)) fun w => ?_
-  refine ContinuousLinearMap.ext fun c => ?_
-  simp only [ContinuousLinearMap.coe_comp, Function.comp_apply, lp.singleContinuousLinearMap_apply]
-  have hsingle : lp.single (E := fun _ : MultiIndex d => ℂ) 2 w c = c • daBasis d w := by
-    rw [daBasis, ← lp.single_smul, smul_eq_mul, mul_one]
-  rw [hsingle, map_smul, map_smul, h w]
+  refine ContinuousLinearMap.ext fun f => ?_
+  have hsum : HasSum (fun w : MultiIndex d => f.toLp w • daBasis d w) f := by
+    have hr := (daHilbertBasis d).hasSum_repr f
+    have hcoeff : ∀ w : MultiIndex d, (daHilbertBasis d).repr f w = f.toLp w := fun w => by
+      rw [HilbertBasis.repr_apply_apply, daHilbertBasis_apply, inner_daBasis_left]
+    simpa only [hcoeff, daHilbertBasis_apply] using hr
+  have h1 : HasSum (fun w : MultiIndex d => T₁ (f.toLp w • daBasis d w)) (T₁ f) := by
+    simpa only [HasSum, Function.comp_def, map_sum] using (T₁.continuous.tendsto f).comp hsum
+  have h2 : HasSum (fun w : MultiIndex d => T₂ (f.toLp w • daBasis d w)) (T₂ f) := by
+    simpa only [HasSum, Function.comp_def, map_sum] using (T₂.continuous.tendsto f).comp hsum
+  have heq : (fun w : MultiIndex d => T₁ (f.toLp w • daBasis d w)) =
+      (fun w : MultiIndex d => T₂ (f.toLp w • daBasis d w)) := by
+    funext w
+    rw [map_smul, map_smul, h w]
+  rw [heq] at h1
+  exact h1.unique h2
 
 /-! ### 2. Left Shift Operators $S_i$ and Multi-Index Shifts $S^\alpha$ -/
-
-/-- Forward shift weight $\sqrt{\frac{w_i + 1}{|w| + 1}} \in [0, 1]$. -/
-private noncomputable def shiftWeight {d : ℕ} (i : Fin d) (w : MultiIndex d) : ℝ :=
-  Real.sqrt ((w i + 1 : ℝ) / (multiWeight w + 1 : ℝ))
-
-private theorem shiftWeight_nonneg {d : ℕ} (i : Fin d) (w : MultiIndex d) :
-    0 ≤ shiftWeight i w :=
-  Real.sqrt_nonneg _
-
-private theorem shiftWeight_le_one {d : ℕ} (i : Fin d) (w : MultiIndex d) :
-    shiftWeight i w ≤ 1 := by
-  unfold shiftWeight
-  rw [Real.sqrt_le_one]
-  have hle : (w i + 1 : ℝ) ≤ (multiWeight w + 1 : ℝ) := by
-    exact_mod_cast Nat.add_le_add_right (coord_le_multiWeight w i) 1
-  have hpos : (0 : ℝ) < multiWeight w + 1 := by positivity
-  exact (div_le_one hpos).mpr hle
 
 private theorem sub_basisIndex_add_basisIndex {d : ℕ} (w : MultiIndex d) (i : Fin d) :
     w + basisIndex i - basisIndex i = w := by
@@ -174,166 +259,100 @@ private theorem add_basisIndex_sub_basisIndex {d : ℕ} {w : MultiIndex d} {i : 
     omega
   · simp [basisIndex_of_ne h]
 
-private theorem add_basisIndex_injective {d : ℕ} (i : Fin d) :
-    Function.Injective (fun w : MultiIndex d => w + basisIndex i) := by
-  intro u v h
-  have h' := congr_arg (fun z => z - basisIndex i) h
-  simpa only [sub_basisIndex_add_basisIndex] using h'
-
-/-- Raw coordinate formula for the $i$-th Drury–Arveson shift $S_i$:
-$(S_i f)(w) = \sqrt{\frac{w_i}{|w|}} f(w - \epsilon_i)$ for $w_i \ge 1$ and $0$ otherwise. -/
-private noncomputable def daShiftFun {d : ℕ} (i : Fin d) (f : DruryArvesonSpace d)
-    (w : MultiIndex d) : ℂ :=
-  if w i = 0 then 0 else (shiftWeight i (w - basisIndex i) : ℂ) * f (w - basisIndex i)
-
-private noncomputable def shiftNormSq {d : ℕ} (i : Fin d) (f : DruryArvesonSpace d)
-    (w : MultiIndex d) : ℝ :=
-  if w i = 0 then 0 else ‖f (w - basisIndex i)‖ ^ 2
-
-private theorem shiftNormSq_comp_add {d : ℕ} (i : Fin d) (f : DruryArvesonSpace d)
-    (m : MultiIndex d) :
-    shiftNormSq i f (m + basisIndex i) = ‖f m‖ ^ 2 := by
-  have hne : (m + basisIndex i) i ≠ 0 := by
-    simp
-  simp only [shiftNormSq, hne, ↓reduceIte, sub_basisIndex_add_basisIndex]
-
-private theorem shiftNormSq_eq_zero_of_not_mem_range {d : ℕ} (i : Fin d)
-    (f : DruryArvesonSpace d) {w : MultiIndex d}
-    (hw : w ∉ Set.range (fun m : MultiIndex d => m + basisIndex i)) :
-    shiftNormSq i f w = 0 := by
-  have hwi : w i = 0 := by
-    by_contra hne
-    exact hw ⟨w - basisIndex i, add_basisIndex_sub_basisIndex hne⟩
-  simp [shiftNormSq, hwi]
-
-private theorem summable_shiftNormSq {d : ℕ} (i : Fin d) (f : DruryArvesonSpace d) :
-    Summable (shiftNormSq i f) := by
-  have hcomp : Summable (fun m : MultiIndex d => ‖f m‖ ^ 2) := by
-    simpa [ENNReal.toReal_ofNat, Real.rpow_two] using
-      (lp.memℓp f).summable (by norm_num : 0 < (2 : ℝ≥0∞).toReal)
-  have hcomp' : Summable ((shiftNormSq i f) ∘ (fun m : MultiIndex d => m + basisIndex i)) := by
-    simpa only [Function.comp_def, shiftNormSq_comp_add] using hcomp
-  exact ((add_basisIndex_injective i).summable_iff
-    (fun w hw => shiftNormSq_eq_zero_of_not_mem_range i f hw)).mp hcomp'
-
-private theorem daShiftFun_norm_sq_le {d : ℕ} (i : Fin d) (f : DruryArvesonSpace d)
-    (w : MultiIndex d) :
-    ‖daShiftFun i f w‖ ^ 2 ≤ shiftNormSq i f w := by
-  unfold daShiftFun shiftNormSq
-  split_ifs with hw
-  · simp
-  · rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg (shiftWeight_nonneg _ _), mul_pow]
-    have hle : shiftWeight i (w - basisIndex i) ^ 2 ≤ 1 := by
-      have h1 := shiftWeight_le_one i (w - basisIndex i)
-      have h0 := shiftWeight_nonneg i (w - basisIndex i)
-      nlinarith
-    exact mul_le_of_le_one_left (sq_nonneg _) hle
-
-private theorem memℓp_daShiftFun {d : ℕ} (i : Fin d) (f : DruryArvesonSpace d) :
-    Memℓp (daShiftFun i f) 2 := by
-  rw [memℓp_gen_iff (by norm_num : 0 < (2 : ℝ≥0∞).toReal)]
-  simp only [ENNReal.toReal_ofNat, Real.rpow_two]
-  exact Summable.of_nonneg_of_le (fun _ => sq_nonneg _) (daShiftFun_norm_sq_le i f)
-    (summable_shiftNormSq i f)
-
-/-- The $i$-th left shift operator $S_i : H_d^2 \to H_d^2$ ($S_i f(z) = z_i f(z)$). -/
+/-- The $i$-th left shift operator $S_i : H_d^2 \to H_d^2$ defined by multiplication by the
+$i$-th coordinate function: $(S_i f)(z) = z_i f(z)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def daShift {d : ℕ} (i : Fin d) :
     DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d :=
-  LinearMap.mkContinuous
-    { toFun := fun f => ⟨daShiftFun i f, memℓp_daShiftFun i f⟩
-      map_add' := fun f g => by
-        apply lp.ext
-        funext w
-        change daShiftFun i (f + g) w = daShiftFun i f w + daShiftFun i g w
-        unfold daShiftFun
-        split_ifs
-        · simp
-        · simp [mul_add]
-      map_smul' := fun c f => by
-        apply lp.ext
-        funext w
-        change daShiftFun i (c • f) w = c * daShiftFun i f w
-        unfold daShiftFun
-        split_ifs
-        · simp
-        · simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
-          ring }
-    1
-    (fun f => by
-      rw [one_mul]
-      have h2 : (0 : ℝ) < (2 : ℝ≥0∞).toReal := by norm_num
-      rw [← Real.rpow_le_rpow_iff (norm_nonneg _) (norm_nonneg _) h2]
-      rw [lp.norm_rpow_eq_tsum h2, lp.norm_rpow_eq_tsum h2]
-      simp only [ENNReal.toReal_ofNat, Real.rpow_two]
-      have hsum_shift : Summable (fun w : MultiIndex d => ‖daShiftFun i f w‖ ^ 2) := by
-        simpa [ENNReal.toReal_ofNat, Real.rpow_two] using (memℓp_daShiftFun i f).summable h2
-      change ∑' w : MultiIndex d, ‖daShiftFun i f w‖ ^ 2 ≤ ∑' m : MultiIndex d, ‖f m‖ ^ 2
-      calc
-        ∑' w : MultiIndex d, ‖daShiftFun i f w‖ ^ 2
-          ≤ ∑' w : MultiIndex d, shiftNormSq i f w :=
-            Summable.tsum_le_tsum (daShiftFun_norm_sq_le i f) hsum_shift
-              (summable_shiftNormSq i f)
-        _ = ∑' m : MultiIndex d, shiftNormSq i f (m + basisIndex i) :=
-            ((add_basisIndex_injective i).tsum_eq fun w hw => by
-              by_contra hmem
-              exact hw (shiftNormSq_eq_zero_of_not_mem_range i f hmem)).symm
-        _ = ∑' m : MultiIndex d, ‖f m‖ ^ 2 := by
-            simp_rw [shiftNormSq_comp_add])
+  RKHS.multiplierOp (DruryArvesonSpace d)
+    (Complex.DruryArvesonSpace.isMultiplier_coord d i)
 
-theorem daShift_apply_coord {d : ℕ} (i : Fin d) (f : DruryArvesonSpace d) (w : MultiIndex d) :
-    (daShift i f) w =
-      if w i = 0 then 0
-      else (Real.sqrt ((w i : ℝ) / (multiWeight w : ℝ)) : ℂ) * f (w - basisIndex i) := by
-  rw [daShift, LinearMap.mkContinuous_apply]
-  change daShiftFun i f w = _
-  unfold daShiftFun
-  split_ifs with hw
-  · rfl
-  · congr 2
-    unfold shiftWeight
-    have h1 : ((w - basisIndex i) i + 1 : ℝ) = (w i : ℝ) := by
-      simp only [Pi.sub_apply, basisIndex_self]
-      have : 1 ≤ w i := Nat.one_le_iff_ne_zero.mpr hw
-      exact_mod_cast Nat.sub_add_cancel this
-    have h2 : (multiWeight (w - basisIndex i) + 1 : ℝ) = (multiWeight w : ℝ) := by
-      have hw' : w - basisIndex i + basisIndex i = w := add_basisIndex_sub_basisIndex hw
-      have hwt := congr_arg multiWeight hw'
-      rw [multiWeight_add_basisIndex] at hwt
-      exact_mod_cast hwt
-    rw [h1, h2]
+/-- Pointwise evaluation of $S_i f$ on $\mathbb{B}_d$: $(S_i f)(z) = z_i f(z)$. -/
+theorem daShift_apply_ball {d : ℕ} (i : Fin d) (f : DruryArvesonSpace d)
+    (z : Complex.unitBall d) :
+    (daShift i f) z = z.1 i * f z :=
+  RKHS.multiplierOp_apply_eval
+    (Complex.DruryArvesonSpace.isMultiplier_coord d i) f z
 
-theorem opNorm_daShift_le_one {d : ℕ} (i : Fin d) : ‖daShift i‖ ≤ 1 :=
-  LinearMap.mkContinuous_norm_le _ zero_le_one _
+theorem opNorm_daShift_le_one {d : ℕ} (i : Fin d) : ‖daShift i‖ ≤ 1 := by
+  rw [daShift, Complex.DruryArvesonSpace.opNorm_multiplierOp_coord_eq_one d i]
 
-/-- Action of $S_i$ on the canonical orthonormal basis:
+/-- Action of $S_i$ on the canonical orthonormal basis, derived from $(S_i e_w)(z) = z_i e_w(z)$:
 $$S_i e_w = \sqrt{\frac{w_i + 1}{|w| + 1}}\, e_{w + \epsilon_i}.$$ -/
 theorem daShift_apply_basis {d : ℕ} (i : Fin d) (w : MultiIndex d) :
     daShift i (daBasis d w) =
       (Real.sqrt ((w i + 1 : ℝ) / (multiWeight w + 1 : ℝ)) : ℂ) • daBasis d (w + basisIndex i) := by
-  apply lp.ext
-  funext u
-  rw [daShift_apply_coord, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, daBasis_apply, daBasis_apply]
-  by_cases hu : u i = 0
-  · simp only [hu, ↓reduceIte]
-    symm
-    have hne : u ≠ w + basisIndex i := by
-      rintro rfl
-      simp at hu
-    exact mul_eq_zero_of_right _
-      (Pi.single_eq_of_ne (M := fun _ : MultiIndex d => ℂ) hne (1 : ℂ))
-  · simp only [hu, ↓reduceIte]
-    by_cases h : u = w + basisIndex i
-    · subst h
-      rw [sub_basisIndex_add_basisIndex, Pi.single_eq_same, Pi.single_eq_same, mul_one, mul_one,
-        multiWeight_add_basisIndex]
-      simp
-    · have h' : u - basisIndex i ≠ w := by
-        intro heq
-        apply h
-        rw [← heq]
-        exact (add_basisIndex_sub_basisIndex hu).symm
-      rw [Pi.single_eq_of_ne (M := fun _ : MultiIndex d => ℂ) h' (1 : ℂ),
-        Pi.single_eq_of_ne (M := fun _ : MultiIndex d => ℂ) h (1 : ℂ), mul_zero, mul_zero]
+  apply RKHS.ext
+  intro z
+  rw [daShift_apply_ball, daBasis_apply_ball]
+  have hsmul :
+      ((Real.sqrt ((w i + 1 : ℝ) / (multiWeight w + 1 : ℝ)) : ℂ) •
+          daBasis d (w + basisIndex i)) z =
+        (Real.sqrt ((w i + 1 : ℝ) / (multiWeight w + 1 : ℝ)) : ℂ) *
+          daBasis d (w + basisIndex i) z := by
+    simp only [Complex.DruryArvesonSpace.coe_apply, Complex.DruryArvesonSpace.evalFun_smul]
+  rw [hsmul, daBasis_apply_ball]
+  have hprod :
+      z.1 i * ∏ j : Fin d, z.1 j ^ w j = ∏ j : Fin d, z.1 j ^ (w + basisIndex i) j := by
+    have hsplit :
+        ∏ j : Fin d, z.1 j ^ (w + basisIndex i) j =
+          z.1 i ^ (w + basisIndex i) i *
+            ∏ j ∈ Finset.univ.erase i, z.1 j ^ (w + basisIndex i) j := by
+      rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i)]
+    have hsplit0 :
+        ∏ j : Fin d, z.1 j ^ w j =
+          z.1 i ^ w i * ∏ j ∈ Finset.univ.erase i, z.1 j ^ w j := by
+      rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i)]
+    have hrest :
+        ∏ j ∈ Finset.univ.erase i, z.1 j ^ (w + basisIndex i) j =
+          ∏ j ∈ Finset.univ.erase i, z.1 j ^ w j := by
+      refine Finset.prod_congr rfl fun j hj => ?_
+      have hne : j ≠ i := (Finset.mem_erase.mp hj).1
+      simp [basisIndex_of_ne hne]
+    rw [hsplit, hsplit0, hrest, Pi.add_apply, basisIndex_self, pow_succ']
+    ring
+  have hmult :
+      (multinomialCoeff (w + basisIndex i) : ℝ) * ((w i : ℝ) + 1) =
+        (multinomialCoeff w : ℝ) * ((multiWeight w : ℝ) + 1) := by
+    have hnat :
+        multinomialCoeff (w + basisIndex i) * (w i + 1) =
+          multinomialCoeff w * (multiWeight w + 1) := by
+      refine Nat.eq_of_mul_eq_mul_right (multiFactorial_pos w) ?_
+      calc
+        multinomialCoeff (w + basisIndex i) * (w i + 1) * multiFactorial w
+          = multinomialCoeff (w + basisIndex i) * ((w i + 1) * multiFactorial w) := by ring
+        _ = multinomialCoeff (w + basisIndex i) * multiFactorial (w + basisIndex i) := by
+            rw [multiFactorial_add_basisIndex]
+        _ = Nat.factorial (multiWeight (w + basisIndex i)) :=
+            multinomialCoeff_mul_multiFactorial (w + basisIndex i)
+        _ = (multiWeight w + 1) * Nat.factorial (multiWeight w) := by
+            rw [multiWeight_add_basisIndex, Nat.factorial_succ]
+        _ = (multiWeight w + 1) * (multinomialCoeff w * multiFactorial w) := by
+            rw [multinomialCoeff_mul_multiFactorial w]
+        _ = multinomialCoeff w * (multiWeight w + 1) * multiFactorial w := by ring
+    exact_mod_cast hnat
+  have hsqrt :
+      Real.sqrt ((w i + 1 : ℝ) / (multiWeight w + 1 : ℝ)) *
+          Real.sqrt (multinomialCoeff (w + basisIndex i) : ℝ) =
+        Real.sqrt (multinomialCoeff w : ℝ) := by
+    have hpos : (0 : ℝ) < (multiWeight w : ℝ) + 1 := by positivity
+    rw [Real.sqrt_div (by positivity), div_mul_eq_mul_div, ← Real.sqrt_mul (by positivity),
+      mul_comm ((w i : ℝ) + 1), hmult, Real.sqrt_mul (Nat.cast_nonneg _),
+      mul_div_cancel_right₀ _ (Real.sqrt_ne_zero'.mpr hpos)]
+  have hcoeff :
+      (Real.sqrt ((w i + 1 : ℝ) / (multiWeight w + 1 : ℝ)) : ℂ) *
+          (Real.sqrt (multinomialCoeff (w + basisIndex i) : ℝ) : ℂ) =
+        (Real.sqrt (multinomialCoeff w : ℝ) : ℂ) := by
+    exact_mod_cast hsqrt
+  calc
+    z.1 i * ((Real.sqrt (multinomialCoeff w : ℝ) : ℂ) * ∏ j : Fin d, z.1 j ^ w j)
+      = (Real.sqrt (multinomialCoeff w : ℝ) : ℂ) * (z.1 i * ∏ j : Fin d, z.1 j ^ w j) := by ring
+    _ = ((Real.sqrt ((w i + 1 : ℝ) / (multiWeight w + 1 : ℝ)) : ℂ) *
+          (Real.sqrt (multinomialCoeff (w + basisIndex i) : ℝ) : ℂ)) *
+          ∏ j : Fin d, z.1 j ^ (w + basisIndex i) j := by rw [hprod, hcoeff]
+    _ = (Real.sqrt ((w i + 1 : ℝ) / (multiWeight w + 1 : ℝ)) : ℂ) *
+          ((Real.sqrt (multinomialCoeff (w + basisIndex i) : ℝ) : ℂ) *
+            ∏ j : Fin d, z.1 j ^ (w + basisIndex i) j) := by ring
 
 /-- Action of the adjoint $S_i^*$ on the canonical orthonormal basis:
 $$S_i^* e_w = \begin{cases} 0 & w_i = 0, \\ \sqrt{\frac{w_i}{|w|}}\, e_{w - \epsilon_i} &
@@ -342,37 +361,66 @@ theorem star_daShift_apply_basis {d : ℕ} (i : Fin d) (w : MultiIndex d) :
     (star (daShift i) : DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d) (daBasis d w) =
       if w i = 0 then 0
       else (Real.sqrt ((w i : ℝ) / (multiWeight w : ℝ)) : ℂ) • daBasis d (w - basisIndex i) := by
-  refine ext_inner_left ℂ fun g => ?_
-  rw [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.adjoint_inner_right,
-    inner_daBasis_right, daShift_apply_coord]
-  split_ifs with hw
-  · simp
-  · rw [inner_smul_right, inner_daBasis_right, map_mul, Complex.conj_ofReal]
+  apply (daHilbertBasis d).repr.injective
+  ext u
+  rw [HilbertBasis.repr_apply_apply, daHilbertBasis_apply, ContinuousLinearMap.star_eq_adjoint,
+    ContinuousLinearMap.adjoint_inner_right, daShift_apply_basis, inner_smul_left,
+    inner_daBasis_eq_ite, Complex.conj_ofReal]
+  by_cases hwi : w i = 0
+  · have hne : u + basisIndex i ≠ w := by
+      intro heq
+      have h0 := congr_fun heq i
+      simp only [Pi.add_apply, basisIndex_self] at h0
+      omega
+    simp [hwi, hne]
+  · simp only [hwi, ↓reduceIte, HilbertBasis.repr_apply_apply, daHilbertBasis_apply,
+      inner_smul_right, inner_daBasis_eq_ite]
+    by_cases hu : u + basisIndex i = w
+    · have hu_eq : u = w - basisIndex i := by
+        rw [← hu, sub_basisIndex_add_basisIndex]
+      have hw_eq : (u i : ℝ) + 1 = (w i : ℝ) := by
+        have := congr_fun hu i
+        simp only [Pi.add_apply, basisIndex_self] at this
+        exact_mod_cast this
+      have hwt_eq : (multiWeight u : ℝ) + 1 = (multiWeight w : ℝ) := by
+        have := congr_arg multiWeight hu
+        rw [multiWeight_add_basisIndex] at this
+        exact_mod_cast this
+      have hu1 : (if u + basisIndex i = w then (1 : ℂ) else 0) = 1 :=
+        ite_eq_left_iff.mpr fun h => absurd hu h
+      have hu2 : (if u = w - basisIndex i then (1 : ℂ) else 0) = 1 :=
+        ite_eq_left_iff.mpr fun h => absurd hu_eq h
+      rw [hu1, hu2, mul_one, mul_one, hw_eq, hwt_eq]
+    · have hne' : u ≠ w - basisIndex i := by
+        intro heq
+        apply hu
+        rw [heq]
+        exact add_basisIndex_sub_basisIndex hwi
+      simp [hu, hne']
 
-/-- The left shifts $S_1, \dots, S_d$ commute pairwise. -/
+/-- Coordinate action of $S_i$ in the canonical orthonormal basis $\{e_w\}_{w \in \mathbb{N}^d}$:
+$(S_i f)^{\wedge}(w) = \sqrt{\frac{w_i}{|w|}}\, f^{\wedge}(w - \epsilon_i)$ for $w_i \ge 1$ and
+$0$ otherwise. -/
+theorem daShift_apply_coord {d : ℕ} (i : Fin d) (f : DruryArvesonSpace d) (w : MultiIndex d) :
+    (daShift i f).toLp w =
+      if w i = 0 then 0
+      else (Real.sqrt ((w i : ℝ) / (multiWeight w : ℝ)) : ℂ) * f.toLp (w - basisIndex i) := by
+  rw [← inner_daBasis_left, ← ContinuousLinearMap.adjoint_inner_left,
+    ← ContinuousLinearMap.star_eq_adjoint, star_daShift_apply_basis]
+  split_ifs
+  · simp
+  · rw [inner_smul_left, Complex.conj_ofReal, inner_daBasis_left]
+
+/-- The left shifts $S_1, \dots, S_d$ commute pairwise, since $(S_i S_j f)(z) = z_i z_j f(z)$. -/
 theorem daShift_comm {d : ℕ} (i j : Fin d) :
     daShift i * daShift j = daShift j * daShift i := by
-  refine ext_daBasis fun w => ?_
-  change daShift i (daShift j (daBasis d w)) = daShift j (daShift i (daBasis d w))
-  rw [daShift_apply_basis j w, map_smul, daShift_apply_basis i (w + basisIndex j),
-    daShift_apply_basis i w, map_smul, daShift_apply_basis j (w + basisIndex i),
-    smul_smul, smul_smul]
-  have hidx : w + basisIndex j + basisIndex i = w + basisIndex i + basisIndex j := by
-    abel
-  rw [hidx]
-  congr 1
-  norm_cast
-  rw [← Real.sqrt_mul (by positivity), ← Real.sqrt_mul (by positivity)]
-  congr 1
-  rw [multiWeight_add_basisIndex, multiWeight_add_basisIndex]
-  simp only [Pi.add_apply, Nat.cast_add, Nat.cast_one]
-  by_cases hij : i = j
-  · subst hij; simp
-  · have hji : j ≠ i := Ne.symm hij
-    simp only [basisIndex_of_ne hij, basisIndex_of_ne hji]
-    ring
+  refine ContinuousLinearMap.ext fun f => RKHS.ext fun z => ?_
+  change (daShift i (daShift j f)) z = (daShift j (daShift i f)) z
+  rw [daShift_apply_ball, daShift_apply_ball, daShift_apply_ball, daShift_apply_ball]
+  ring
 
 /-- Multi-index shift operator $S^\alpha = \prod_{i=1}^d S_i^{\alpha_i}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def daShiftMulti {d : ℕ} (α : MultiIndex d) :
     DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d :=
   (List.finRange d).foldr (fun i acc => daShift i ^ α i * acc) 1
@@ -556,6 +604,7 @@ theorem inner_daShiftMulti_basis_eq_zero_of_ne {d : ℕ} {α β : MultiIndex d} 
 
 /-- **Definition 2.1**: The Toeplitz $C^*$-algebra $\mathcal{T}_d = C^*(1, S) \subseteq
 \mathcal{B}(H_d^2)$ generated by the identity and the left shift operators $S_1, \dots, S_d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def toeplitzCStarAlgebra (d : ℕ) :
     StarSubalgebra ℂ (DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d) :=
   (StarAlgebra.adjoin ℂ (Set.range (daShift (d := d)))).topologicalClosure
@@ -567,6 +616,7 @@ theorem toeplitzCStarAlgebra_def (d : ℕ) :
   rfl
 
 /-- **Definition 2.2**: A *Toeplitz-like operator* is an element of $\mathcal{T}_d$. -/
+@[nolint defsWithUnderscore]
 def IsToeplitzLike {d : ℕ} (T : DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d) : Prop :=
   T ∈ toeplitzCStarAlgebra d
 
@@ -578,10 +628,10 @@ theorem isToeplitzLike_iff {d : ℕ} (T : DruryArvesonSpace d →L[ℂ] DruryArv
 
 /-- **Definition 2.2**: A *positive Toeplitz-like operator* is a positive element of
 $\mathcal{T}_d$. -/
+@[nolint defsWithUnderscore]
 def IsPositiveToeplitzLike {d : ℕ} (T : DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d) : Prop :=
   IsToeplitzLike T ∧ T.IsPositive
 
-@[simp]
 theorem isPositiveToeplitzLike_iff {d : ℕ} (T : DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d) :
     IsPositiveToeplitzLike T ↔ T ∈ toeplitzCStarAlgebra d ∧ T.IsPositive := by
   unfold IsPositiveToeplitzLike IsToeplitzLike
@@ -621,14 +671,15 @@ theorem one_sub_sum_daShift_mul_star_eq_rankOne (d : ℕ) :
       InnerProductSpace.rankOne ℂ (daBasis d 0) (daBasis d 0) := by
   refine ext_daBasis fun w => ?_
   simp only [sub_apply, one_apply_eq_self, sum_apply, mul_apply_eq_comp,
-    InnerProductSpace.rankOne_apply, inner_daBasis_left]
+    InnerProductSpace.rankOne_apply]
   by_cases hw0 : w = 0
   · subst hw0
     have hsum : ∑ i : Fin d, daShift i (star (daShift i) (daBasis d 0)) = 0 := by
       refine Finset.sum_eq_zero fun i _ => ?_
       rw [star_daShift_apply_basis]
       simp
-    rw [hsum, sub_zero, daBasis_apply, Pi.single_eq_same, one_smul]
+    rw [hsum, sub_zero, inner_daBasis_eq_ite]
+    simp
   · have hwt_pos : 0 < multiWeight w := Nat.pos_of_ne_zero (mt multiWeight_eq_zero_iff.mp hw0)
     have hterm :
         ∀ i : Fin d, daShift i (star (daShift i) (daBasis d w)) =
@@ -663,8 +714,8 @@ theorem one_sub_sum_daShift_mul_star_eq_rankOne (d : ℕ) :
       have hne : ((multiWeight w : ℝ) : ℂ) ≠ 0 :=
         Complex.ofReal_ne_zero.mpr (Nat.cast_ne_zero.mpr hwt_pos.ne')
       exact div_self hne
-    rw [hsum_coeff, one_smul, sub_self, daBasis_apply,
-      Pi.single_eq_of_ne (M := fun _ : MultiIndex d => ℂ) (Ne.symm hw0) (1 : ℂ), zero_smul]
+    rw [hsum_coeff, one_smul, sub_self, inner_daBasis_eq_ite]
+    simp [Ne.symm hw0]
 
 /-- Every rank-one basis operator $|e_u\rangle\langle e_v|$ belongs to $\mathcal{T}_d$. -/
 theorem rankOne_daBasis_mem_toeplitzCStarAlgebra (d : ℕ) (u v : MultiIndex d) :
@@ -696,8 +747,7 @@ theorem rankOne_daBasis_mem_toeplitzCStarAlgebra (d : ℕ) (u v : MultiIndex d) 
           (InnerProductSpace.rankOne ℂ (daBasis d 0) (daBasis d 0)
             (star (daShiftMulti v) (daBasis d w))))
     simp only [InnerProductSpace.rankOne_apply, ContinuousLinearMap.star_eq_adjoint]
-    rw [ContinuousLinearMap.adjoint_inner_right (daShiftMulti v) (daBasis d 0) (daBasis d w),
-      inner_daBasis_left]
+    rw [ContinuousLinearMap.adjoint_inner_right (daShiftMulti v) (daBasis d 0) (daBasis d w)]
     have hu0 : daShiftMulti u (daBasis d 0) = (cu : ℂ) • daBasis d u := by
       rw [daShiftMulti_apply_basis, zero_add, multiWeight_zero, multiFactorial_zero,
         Nat.factorial_zero]
@@ -708,12 +758,13 @@ theorem rankOne_daBasis_mem_toeplitzCStarAlgebra (d : ℕ) (u v : MultiIndex d) 
         Nat.factorial_zero]
       simp only [Nat.cast_one, div_one, one_mul]
       rfl
-    rw [hv0, inner_smul_left, map_smul, hu0, inner_daBasis_left]
+    rw [hv0, inner_smul_left, map_smul, hu0]
     simp only [Complex.conj_ofReal, smul_smul]
     have hcu_ne : (cu : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr cu_pos).ne'
     have hcv_ne : (cv : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr cv_pos).ne'
-    have hscalar : ((cu⁻¹ * cv⁻¹ : ℝ) : ℂ) * ((cv : ℂ) * daBasis d w v * (cu : ℂ)) =
-        daBasis d w v := by
+    have hscalar :
+        ((cu⁻¹ * cv⁻¹ : ℝ) : ℂ) * ((cv : ℂ) * ⟪daBasis d v, daBasis d w⟫_ℂ * (cu : ℂ)) =
+          ⟪daBasis d v, daBasis d w⟫_ℂ := by
       push_cast
       field_simp
     rw [hscalar]
@@ -834,6 +885,7 @@ theorem compactTwoSidedIdeal_subset_toeplitzCStarAlgebra (d : ℕ) :
 /-! ### 4. Finite-Rank Degree Projections $P_N$ and Normalized Trace States $\chi_N$ -/
 
 /-- The finite-dimensional subspace $H_N = \mathrm{span}\{e_w : |w| \le N\} \subseteq H_d^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def degreeSubspace (d N : ℕ) : Submodule ℂ (DruryArvesonSpace d) :=
   Submodule.span ℂ (Set.range (fun p : multiIndexLeFinset d N => daBasis d p.1))
 
@@ -855,6 +907,7 @@ instance instHasOrthogonalProjectionDegreeSubspace (d N : ℕ) :
   Submodule.HasOrthogonalProjection.ofCompleteSpace (degreeSubspace d N)
 
 /-- The orthogonal projection $P_N : H_d^2 \to H_d^2$ onto $H_N$. -/
+@[nolint defsWithUnderscore]
 noncomputable def degreeProj (d N : ℕ) : DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d :=
   (degreeSubspace d N).starProjection
 
@@ -912,6 +965,7 @@ theorem finrank_degreeSubspace {d : ℕ} [NeZero d] (N : ℕ) :
 
 /-- **Definition 3.2**: Normalized finite-rank trace functional
 $$\chi_N(T) = \frac{\mathrm{Tr}(P_N T P_N)}{\mathrm{rank}(P_N)}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def chiN {d : ℕ} (N : ℕ)
     (T : DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d) : ℂ :=
   (∑ w ∈ multiIndexLeFinset d N, ⟪daBasis d w, T (daBasis d w)⟫_ℂ) /

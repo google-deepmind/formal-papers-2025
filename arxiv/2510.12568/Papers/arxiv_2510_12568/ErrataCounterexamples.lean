@@ -24,34 +24,37 @@ through power series convergence"* (`arXiv:2510.12568`), under standard Lean axi
 
 ## Main declarations
 
-* `Papers.arxiv_2510_12568.geomHalfMethod` and
-  `Papers.arxiv_2510_12568.not_summable_unweighted_identity_at_one`: counterexample to omitting
-  the power-series weight `p_m` in the summability hypothesis of Theorem `\label{theorem2}`
-  (Section 3): for `p_m = 2^{-m}` (`R = 2`) and `R_m = id`, `∑ ‖R_m φ_0‖ p_m y^m < ∞` on `(0, 2)`,
-  whereas `∑ ‖R_m φ_0‖ y^m` diverges at `y = 1 ∈ (0, 2)`.
+* `Papers.arxiv_2510_12568.geomHalfMethod`,
+  `Papers.arxiv_2510_12568.not_summable_unweighted_identity_at_one`, and
+  `Papers.arxiv_2510_12568.borel_not_summable_unweighted_at_one`: counterexamples to omitting
+  the power-series weight `p_m` in Theorem 3 (`main.tex:268`) and `1 / m!` in Corollary 1
+  (`main.tex:377`), Section 3.
 * `Papers.arxiv_2510_12568.abelMethod_isConvergentTo_one_add_altSign` and
   `Papers.arxiv_2510_12568.tendsto_abel_abs_one_add_altSign_sub_one`: counterexample to the
-  intermediate bound `(1 - y) ∑ y^m |α_m - 1| → 0` in Example 2 (`\label{example2}`, Section 4):
+  intermediate bound `(1 - y) ∑ y^m |α_m - 1| → 0` in Example 2 (`main.tex:782-911`, Section 4):
   `α_m = 1 + (-1)^m` is nonnegative, bounded, and Abel convergent to `1`, yet
   `(1 - y) ∑ y^m |α_m - 1| = 1 → 1 ≠ 0` as `y → 1⁻`.
-* `Papers.arxiv_2510_12568.holhosEta_paperExpr_limit_pos`: counterexample to equation `(7k)` and
-  Example 3 equation `(18)` (Section 4), showing `(4 - θ_m^2) / (4 e θ_m) → 3 / (4 e) > 0`.
+* `Papers.arxiv_2510_12568.holhosEta_paperExpr_limit_pos`: counterexample to Eq. (4.19) and
+  Example 3 Eq. (4.24) (`main.tex:886-890, 1063-1068`, Section 4), showing
+  `(4 - θ_m^2) / (4 e θ_m) → 3 / (4 e) > 0`.
 * `Papers.arxiv_2510_12568.paperMuCConv`, `Papers.arxiv_2510_12568.one_fourth_le_paperMuVal`,
-  and `Papers.arxiv_2510_12568.one_half_le_sqrt_norm_unital_paperMu`: counterexample to
-  `δ = √‖R_m μ‖_∞` with `μ(t) = sup_{ξ ≥ 0} (e^{-t} - e^{-ξ})^2` in Theorems `\label{rate1}` and
-  `\label{rate2}` (Section 5), proving `μ(t) ≥ 1/4` identically and `δ ≥ 1/2` for every unital
-  positive linear operator.
+  and `Papers.arxiv_2510_12568.one_fourth_le_norm_unital_paperMu`: counterexample to
+  `δ = √‖R_m μ‖_∞` with `μ(t) = sup_{ξ ≥ 0} (e^{-t} - e^{-ξ})^2` in Theorems 5 and 6
+  (`main.tex:1124-1211`, Section 5), proving `μ(t) ≥ 1/4` identically and `δ ≥ 1/2` for every
+  unital positive linear operator.
 
 ## Source correspondence
 
-* Section 3, Theorem `\label{theorem2}` and Corollary `\label{Borel corollary copy(1)}`:
-  `geomHalfMethod`, `geomHalfMethod_summable_identity`, `not_summable_unweighted_identity_at_one`.
-* Section 4, Example `\label{example2}`: `abelMethod_isConvergentTo_one_add_altSign`,
+* Section 3, Theorem 3 (`main.tex:260-282`) and Corollary 1 (`main.tex:369-391`):
+  `geomHalfMethod`, `geomHalfMethod_summable_identity`, `not_summable_unweighted_identity_at_one`,
+  `borel_not_summable_unweighted_at_one`.
+* Section 4, Example 2 (`main.tex:782-911`): `abelMethod_isConvergentTo_one_add_altSign`,
   `tendsto_abel_abs_one_add_altSign_sub_one`.
-* Section 4, equation `(7k)` and Example 3 equation `(18)`: `holhosEta_paperExpr_limit_pos`.
-* Section 5, Theorem `\label{rate1}` and Theorem `\label{rate2}`: `paperMuVal`,
+* Section 4, Eq. (4.19) (`main.tex:886-890`) and Example 3 Eq. (4.24) (`main.tex:1042-1068`):
+  `holhosEta_paperExpr_limit_pos`.
+* Section 5, Theorem 5 (`main.tex:1124-1148`) and Theorem 6 (`main.tex:1188-1211`): `paperMuVal`,
   `paperMuVal_eq_ciSup`, `one_fourth_le_paperMuVal`, `paperMuCConv`,
-  `one_half_le_sqrt_norm_unital_paperMu`.
+  `one_fourth_le_norm_unital_paperMu`.
 
 ## Formalization Notes
 
@@ -68,9 +71,10 @@ open scoped ENNReal
 
 namespace Papers.arxiv_2510_12568
 
-/-! ### 1. Missing Power-Series Weight `p_m` in Theorem `\label{theorem2}` -/
+/-! ### 1. Missing Power-Series Weights in Section 3 (Theorem 3 and Corollary 1) -/
 
 /-- Geometric power series method with `p_m = (1 / 2)^m` and radius of convergence `R = 2`. -/
+@[nolint defsWithUnderscore]
 def geomHalfMethod : PowerSeriesMethod where
   coeff m := (1 / 2 : ℝ) ^ m
   radius := ENNReal.ofReal 2
@@ -103,6 +107,29 @@ theorem not_summable_unweighted_identity_at_one :
   have hlim := hsum.tendsto_atTop_zero
   simp only [h1, one_pow, mul_one] at hlim
   exact one_ne_zero (tendsto_nhds_unique (tendsto_const_nhds (x := (1 : ℝ))) hlim)
+
+/-- For `R_m = 2^m • id` (`C_*[0, ∞) →ₚ[ℝ] B_*[0, ∞)`), the Borel-weighted series
+`∑' m, ‖R_m φ_0‖ * (m!)⁻¹ * y^m` converges for all `y > 0`, whereas omitting `(m!)⁻¹`
+causes `∑' m, ‖R_m φ_0‖ * y^m` to diverge at `y = 1 > 0` (`main.tex:377`, Corollary 1). -/
+theorem borel_not_summable_unweighted_at_one :
+    let R : ℕ → CConv →ₚ[ℝ] BConv :=
+      fun m ↦ nonnegSMulPLM ((2 : ℝ) ^ m) (by positivity) cConvToBConv
+    (∀ y : ℝ, 0 < y →
+      Summable (fun m : ℕ ↦ ‖R m (expTestFun 0)‖ * borelMethod.coeff m * y ^ m)) ∧
+    ¬ Summable (fun m : ℕ ↦ ‖R m (expTestFun 0)‖ * (1 : ℝ) ^ m) := by
+  intro R
+  have hnorm : ∀ m : ℕ, ‖R m (expTestFun 0)‖ = (2 : ℝ) ^ m := fun m ↦ by
+    change ‖((2 : ℝ) ^ m) • cConvToBConv (expTestFun 0)‖ = (2 : ℝ) ^ m
+    rw [norm_smul, norm_cConvToBConv, norm_expTestFun, mul_one, Real.norm_of_nonneg (by positivity)]
+  refine ⟨fun y _ ↦ ?_, fun hsum ↦ ?_⟩
+  · refine (Real.summable_pow_div_factorial (2 * y)).congr fun m ↦ ?_
+    rw [hnorm m, borelMethod_coeff, mul_pow]
+    ring
+  · have hlim := hsum.tendsto_atTop_zero
+    simp_rw [hnorm, one_pow, mul_one] at hlim
+    have hge : ∀ m : ℕ, (1 : ℝ) ≤ (2 : ℝ) ^ m := fun m ↦ one_le_pow₀ (by norm_num)
+    exact not_le_of_gt (by norm_num : (0 : ℝ) < 1)
+      (ge_of_tendsto' hlim hge)
 
 /-! ### 2. Ordinary vs. Strong Abel Convergence in Example 2 -/
 
@@ -157,10 +184,10 @@ theorem tendsto_abel_abs_one_add_altSign_sub_one :
   filter_upwards [Ioo_mem_nhdsLT zero_lt_one] with y hy
   exact (heval hy.1.le hy.2).symm
 
-/-! ### 3. Non-Vanishing Upper Bound `(4 - θ_m^2) / (4 e θ_m) → 3 / (4 e) > 0` in `(7k)` / `(18)` -/
+/-! ### 3. Non-Vanishing Upper Bound `(4 - θ_m^2) / (4 e θ_m) → 3 / (4 e)` in Eq. (4.19)/(4.24) -/
 
-/-- The upper bound `(4 - θ_m^2) / (4 e θ_m)` written in equation `(7k)` and Example 3 equation
-`(18)` converges to `3 / (4 e) > 0` rather than `0`. -/
+/-- The upper bound `(4 - θ_m^2) / (4 e θ_m)` written in Eq. (4.19) (`main.tex:886-890`) and
+Example 3 Eq. (4.24) (`main.tex:1063-1068`) converges to `3 / (4 e) > 0` rather than `0`. -/
 theorem holhosEta_paperExpr_limit_pos :
     Tendsto (fun m : ℕ ↦ (4 - holhosEta m ^ 2) / (4 * Real.exp 1 * holhosEta m))
       atTop (𝓝 (3 / (4 * Real.exp 1))) ∧ (0 : ℝ) < 3 / (4 * Real.exp 1) :=
@@ -169,7 +196,8 @@ theorem holhosEta_paperExpr_limit_pos :
 /-! ### 4. Uniform `1 / 4` Lower Bound on `μ(t)` in Section 5 -/
 
 /-- Closed-form evaluation `max (e^{-2t}) ((1 - e^{-t})^2)` of
-`μ(t) = sup_{ξ ≥ 0} (e^{-t} - e^{-ξ})^2` from Section 5 (`\label{rate1}` and `\label{rate2}`). -/
+`μ(t) = sup_{ξ ≥ 0} (e^{-t} - e^{-ξ})^2` from Section 5 (Theorems 5 and 6, `main.tex:1124-1211`). -/
+@[nolint defsWithUnderscore]
 def paperMuVal (t : HalfLine) : ℝ :=
   max (Real.exp (-(t : ℝ)) ^ 2) ((1 - Real.exp (-(t : ℝ))) ^ 2)
 
@@ -217,6 +245,7 @@ theorem one_fourth_le_paperMuVal (t : HalfLine) : (1 / 4 : ℝ) ≤ paperMuVal t
     exact (show (1 / 4 : ℝ) ≤ Real.exp (-(t : ℝ)) ^ 2 by nlinarith).trans (le_max_left _ _)
 
 /-- Realization of `μ(t) = sup_{ξ ≥ 0} (e^{-t} - e^{-ξ})^2` as an element of `C_*[0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def paperMuCConv : CConv :=
   cConvOfContinuousTendsto paperMuVal
     (by

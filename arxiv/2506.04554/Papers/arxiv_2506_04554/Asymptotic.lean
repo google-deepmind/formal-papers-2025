@@ -54,18 +54,16 @@ intended-domain non-vacuity for Multi-Objective Probabilistic Branch and Bound
 
 Anchored to `MCDA-articleMOPBnB_FINAL.tex` (`arXiv:2506.04554v1`):
 
-- Section 3 (`\label{lemma1}`, line 734 & lines 755--761):
+- Section 3 (Lemma 1, line 734 & lines 755--761):
   `singleObsBallEstimate_eq_shrinkingBallEstimator`, `lemma1_singleObsBallEstimate_tendsto_ae`,
   `lemma1_uniform_singleObsBallEstimate_tendsto_ae`, `partition_expected_ballCount_ge`.
-- Section 3 and Appendix (`\label{Theo2eq_1}`, `\label{The1eq3}`--`\label{The1eq5}`, lines
-  1309--1394):
+- Section 3 and Appendix (Theorem 3, lines 826--831; Proof of Theorem 3, lines 1309--1394):
   `soEstimatedObj`, `soStepNonDomSet`, `ae_eventually_exists_subregion_sample_of_hasLaw`,
   `forall_closure_sdiff_ne_of_interior_unique`, `exists_pos_pareto_gap_outside_subregion`,
   `mem_mopbnbSoRunRegions_fst_iff_notMem_snd`, `theorem3_mopbnbSo_pruned_io_eq_zero`,
   `theorem3_mopbnbSo_eventually_unpruned`,
   `theorem3_mopbnbSo_eventually_unpruned_of_uniformSampling`.
-- Section 3 and Appendix
-  (`\label{SOMOPBnBTh1eq2}`--`\label{SOMOPBnBTh1eq4}`, lines 1396--1434):
+- Section 3 and Appendix (Theorem 4, lines 859--865; Proof of Theorem 4, lines 1396--1434):
   `eventually_diam_mopbnbSoRunRegions_lt`,
   `eventually_active_subset_highQualitySet_of_diam_tendsto_zero`,
   `theorem4_mopbnbSo_not_subset_io_eq_zero`, `theorem4_mopbnbSo_subset_highQualitySet_prob_one`,
@@ -74,13 +72,13 @@ Anchored to `MCDA-articleMOPBnB_FINAL.tex` (`arXiv:2506.04554v1`):
 
 ## Formalization Notes
 
-1. In Theorem 3 (`\label{Theo3}`, Appendix lines 1331--1378), excluding infinitely-often pruning
+1. In Theorem 3 (lines 826--831; Appendix lines 1331--1378), excluding infinitely-often pruning
    of $\sigma$ when $x \in \sigma \cap S_E$ requires objective separation
    $\forall y \in \overline{S \setminus \sigma},\; f(y) \neq f(x)$ (which holds automatically when
    $x \in \mathrm{int}(\sigma)$ and $f^{-1}(f(x)) \cap S = \{x\}$), uniform sample-point
    consistency across the active sample pool, and non-branchability of $\sigma$ when passing from
    finite pruning to $\sigma \in \Sigma_k$.
-2. In Theorem 4 (`\label{SOMOPBnBTh1}`, Appendix lines 1413--1432), Remark 1's coordinate ball
+2. In Theorem 4 (lines 859--865; Appendix lines 1413--1432), Remark 1's coordinate ball
    inclusion requires strict quantile positivity $y(\delta, S) > 0$ (`0 < qualityQuantile`),
    equivalently $\mathbb{P}(D(X) = 0) < \delta$, together with vanishing active diameters.
 -/
@@ -221,6 +219,7 @@ theorem partition_expected_ballCount_ge {n₁ n₂ : ℕ} {ι : Type*} [Fintype 
 
 /-- Estimated objective vector $\hat{f}(z)$ at radius `r_k` from design points `pts` and additive
 observation errors `err`. -/
+@[nolint defsWithUnderscore]
 noncomputable def soEstimatedObj {X : Type*} [PseudoMetricSpace X] {m : ℕ} {κ : Type*} [Fintype κ]
     (r_k : ℝ) (f : X → Fin m → ℝ) (pts : κ → X) (err : Fin m → κ → ℝ) (z : X) (ℓ : Fin m) : ℝ :=
   singleObsBallEstimate r_k pts (fun i ↦ f (pts i) ℓ + err ℓ i) z
@@ -238,6 +237,7 @@ theorem soEstimatedObj_apply {X : Type*} [PseudoMetricSpace X] {m : ℕ} {κ : T
 
 /-- Stepwise non-dominated sample set $\mathcal{S}_k$ extracted from `pts` under
 `soEstimatedObj`. -/
+@[nolint defsWithUnderscore]
 noncomputable def soStepNonDomSet {X : Type*} [PseudoMetricSpace X] {m : ℕ} {κ : Type*}
     [Fintype κ] (r_k : ℝ) (f : X → Fin m → ℝ) (pts : κ → X) (err : Fin m → κ → ℝ) : Finset X :=
   by classical exact nonDominatedSamples (Finset.univ.image pts) (soEstimatedObj r_k f pts err)

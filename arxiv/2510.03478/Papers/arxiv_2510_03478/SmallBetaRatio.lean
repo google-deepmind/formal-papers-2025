@@ -53,19 +53,19 @@ Perspective* (`arXiv:2510.03478v1`).
 ## Source correspondence
 
 Corresponds to `alt2026-sample.tex`:
-- Section 2.1: Theorem 1 (`\label{theorem:GeneralRegretBoundPlessthan1}`,
-  `\eqref{eq:generalbound}`, Eq. 6), Corollary 2 (`\label{corolary:constantAlpha}`,
-  `\eqref{eq:boundWithConstantAlpha}`, Eq. 7), Remark 3 (`\label{remark3}`, Eq. 8), and Remark 4.
-- Section 2.3: Theorem 5 (`\label{theorem:tight}`, `\eqref{eq:Bformula}`, Eq. 21) and Lemma 6
-  (`\label{lemma:noclippingInTightnessProof}`, Eqs. 22–23).
+- Section 2.1: Theorem 1 (Eq. 6), Corollary 2 (Eq. 7), Remark 3 (Eq. 8), and Remark 4.
+- Section 2.3: Theorem 5 (Eq. 21) and Lemma 6 (Eqs. 22–23).
 - Appendix Section A: Lemma 13 and Lemma 14.
 
 ## Formalization notes
 
-None.
+1. In Appendix Lemma 13 (`alt2026-sample.tex:639-642`), the point
+   `(x, y) = (1, 1)` produces a `0 / 0` singularity in the denominator `√((x² y²)^t - 1)`;
+   `technicalLemma1` adds `x * y ≠ 1` to guard `/ 0`, while `technicalLemma1_of_lt_one` gives
+   the unguarded inequality on `x ∈ (0, 1)` (covering all `p ≤ 0.6` in Lemma 6 and Theorem 5).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_03478
 
@@ -426,7 +426,7 @@ private lemma sqrt_beta2_pow_mul_sum_eq {β₂ : ℝ} (hβ₂ : 0 < β₂) (g : 
   have htT : t ≤ T := Nat.lt_succ_iff.mp (Finset.mem_range.mp ht)
   rw [← mul_assoc, ← pow_sub₀ β₂ hβ₂.ne' htT]
 
-/-- Theorem 1 (`\label{theorem:GeneralRegretBoundPlessthan1}`, `\eqref{eq:generalbound}`) over an
+/-- Theorem 1 (Equation 6) over an
 arbitrary convex domain `𝒳 ⊆ ℝ` (`0 < β₁`, `0 < β₂`, `β₁ ≤ √β₂`, `1 ≤ T`). -/
 theorem adam_general_regret_bound_of_convex {β₁ β₂ : ℝ} (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂)
     (hβ : β₁ ≤ Real.sqrt β₂) {α : ℕ → ℝ} {g Δ : ℕ → ℝ} {𝒳 : Set ℝ} {T : ℕ} (hT : 1 ≤ T)
@@ -567,8 +567,9 @@ private lemma unbounded_setup_le_one {β₁ β₂ : ℝ} (hβ₁ : 0 < β₁) (h
   · dsimp only [D_T]; rw [hΔ_eq]
     exact abs_ftrlUnclippedUpdate_sub_succ_le hp0 hp1 hT hα_pos hα_anti hv0 ht
 
-/-- Right-hand side of Theorem 1 (`\eqref{eq:generalbound}`, Equation 6) for step-size
+/-- Right-hand side of Theorem 1 (Equation 6) for step-size
 schedule `α`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def generalRegretBoundRHS (β₁ β₂ : ℝ) (α : ℕ → ℝ) (g : ℕ → ℝ) (T : ℕ)
     (hT : 1 ≤ T) (D_T u : ℝ) : ℝ :=
   let M_beta := (Finset.Icc 1 T).sup' (nonempty_Icc_one hT)
@@ -623,7 +624,7 @@ theorem adam_general_regret_bound_unbounded {β₁ β₂ : ℝ} (hβ₁ : 0 < β
   exact adam_general_regret_bound_of_convex hβ₁ hβ₂ hβ hT convex_univ (Set.mem_univ u)
     (fun _ _ ↦ Set.mem_univ _) hmin hα_pos hα_anti hg0 hDT hdiff
 
-/-- Corollary 2 (`\label{corolary:constantAlpha}`, `\eqref{eq:boundWithConstantAlpha}`) over an
+/-- Corollary 2 (Equation 7) over an
 arbitrary convex domain `𝒳 ⊆ ℝ` with constant `α_t = α > 0`. -/
 theorem adam_constant_alpha_regret_bound_of_convex {β₁ β₂ α : ℝ} (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂)
     (hβ : β₁ ≤ Real.sqrt β₂) (hα : 0 < α) {g Δ : ℕ → ℝ} {𝒳 : Set ℝ} {T : ℕ} (hT : 1 ≤ T)
@@ -719,7 +720,7 @@ theorem adam_constant_alpha_regret_bound_unbounded {β₁ β₂ α : ℝ} (hβ�
   exact adam_constant_alpha_regret_bound_of_convex hβ₁ hβ₂ hβ hα hT convex_univ (Set.mem_univ u)
     (fun _ _ ↦ Set.mem_univ _) hmin hg0 hDT hdiff
 
-/-- Remark 3 (`\label{remark3}`, Equation 8): multiplying Corollary 2 by `β₁^T` yields the
+/-- Remark 3 (Equation 8): multiplying Corollary 2 by `β₁^T` yields the
 `β₁`-discounted regret bound
 `R_{T, β₁}(u) ≤ (u² / α + α √(6 β₂) / (2 β₁)) √(∑_{t=0}^T β₂^{T-t} g_t²) +
 7 D_T max_{0 ≤ t ≤ T} |β₁^{T-t} g_t|`. -/
@@ -794,7 +795,7 @@ theorem adam_discounted_regret_bound_beta_eq {β₁ α : ℝ} (hβ₁ : 0 < β�
     field_simp [hβ₁.ne']
   rwa [hcoeff] at hrem
 
-/-- Remark 3 (`\label{remark3}`, Equation 8) specialized to the bounded domain `𝒳 = [-D, D]`. -/
+/-- Remark 3 (Equation 8) specialized to the bounded domain `𝒳 = [-D, D]`. -/
 theorem adam_discounted_regret_bound_constant_alpha_bounded {β₁ β₂ D α : ℝ}
     (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂) (hβ : β₁ ≤ Real.sqrt β₂) (hD : 0 < D) (hα : 0 < α)
     {g : ℕ → ℝ} {T : ℕ} (hT : 1 ≤ T) {u : ℝ} (hu : u ∈ Set.Icc (-D) D) (hg0 : g 0 ≠ 0) :
@@ -810,7 +811,7 @@ theorem adam_discounted_regret_bound_constant_alpha_bounded {β₁ β₂ D α : 
   exact adam_discounted_regret_bound_constant_alpha hβ₁ hβ₂ hβ hα hT (convex_Icc (-D) D) hu hmem
     hmin hg0 hDT hdiff
 
-/-- Remark 3 (`\label{remark3}`, Equation 8) specialized to the unbounded domain `𝒳 = ℝ`. -/
+/-- Remark 3 (Equation 8) specialized to the unbounded domain `𝒳 = ℝ`. -/
 theorem adam_discounted_regret_bound_constant_alpha_unbounded {β₁ β₂ α : ℝ}
     (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂) (hβ : β₁ ≤ Real.sqrt β₂) (hα : 0 < α)
     {g : ℕ → ℝ} {T : ℕ} (hT : 1 ≤ T) (u : ℝ) (hg0 : g 0 ≠ 0) :
@@ -844,7 +845,7 @@ theorem adam_discounted_regret_bound_beta_eq_bounded {β₁ D α : ℝ}
   exact adam_discounted_regret_bound_beta_eq hβ₁ hα hT (convex_Icc (-D) D) hu hmem hmin hg0 hDT
     hdiff
 
-/-- Remark 3 (`\label{remark3}`, Ahn et al. 2024b Theorem 9 recovery): on `𝒳 = [-D, D]` with
+/-- Remark 3 (Ahn et al. 2024b Theorem 9 recovery): on `𝒳 = [-D, D]` with
 `β₂ = β₁²`, `|u| ≤ D`, and `α = D`, the `β₁`-discounted regret satisfies
 `R_{T, β₁}(u) ≤ (8 + √6 / 2) * D * √(∑_{t=0}^T (β₁²)^{T-t} g_t²)`. -/
 theorem adam_discounted_regret_bound_beta_eq_single_sqrt {β₁ D : ℝ}

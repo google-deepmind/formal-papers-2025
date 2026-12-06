@@ -51,7 +51,8 @@ discrete log-Sobolev inequality* (`arXiv:2503.02793`):
   `Papers.arxiv_2503_02793.hasDerivAt_semigroup`.
 * `Papers.arxiv_2503_02793.carreDuChampBilin`, `Papers.arxiv_2503_02793.carreDuChamp`,
   `Papers.arxiv_2503_02793.expectation`, `Papers.arxiv_2503_02793.dirichletForm`,
-  `Papers.arxiv_2503_02793.dirichletEnergy`, `Papers.arxiv_2503_02793.entropy`.
+  `Papers.arxiv_2503_02793.genDirichletForm`, `Papers.arxiv_2503_02793.dirichletEnergy`,
+  `Papers.arxiv_2503_02793.entropy`.
 * `Papers.arxiv_2503_02793.lipConst`, `Papers.arxiv_2503_02793.phiCost`,
   `Papers.arxiv_2503_02793.four_mul_carreDuChamp_sqrt_le`,
   `Papers.arxiv_2503_02793.carreDuChampBilin_log_le_phiCost`,
@@ -63,10 +64,10 @@ discrete log-Sobolev inequality* (`arXiv:2503.02793`):
 ## Source correspondence
 
 * `main.tex`, Section 1 (lines 54–109): reversibility, $\mathcal{L}$,
-  $(P_t)_{t \ge 0}$, $\Gamma$, $\mathcal{E}$, $\mathrm{Ent}$, $\mathrm{Lip}$, $\phi$, equation (7)
-  (`\label{approxlogchainrule}`), and sparsity $d$ (equation (8), `\label{def:d}`).
+  $(P_t)_{t \ge 0}$, $\Gamma$, $\mathcal{E}$, $\mathrm{Ent}$, $\mathrm{Lip}$, $\phi$, equation (7),
+  and sparsity $d$ (equation (8)).
 * `main.tex`, Section 2.1 (lines 174–180) and Section 2.2
-  (lines 258–261): graph distance $\mathrm{dist}$ (equation (13), `\label{def:dist}`), diameter
+  (lines 258–261): graph distance $\mathrm{dist}$ (equation (13)), diameter
   $\mathrm{diam}$, and numerical bound $\phi(14 \log d) \le 15 \log d$.
 
 In particular, `two_le_sparsityParam_iff` characterizes $d \ge 2$ for irreducible reversible
@@ -74,7 +75,7 @@ chains as holding if and only if $|\mathbb{X}| \ne 1$ and $T$ is not a two-state
 swap chain (`IsTwoStateSwap`).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal Matrix NNReal Topology
 open Filter Finset MeasureTheory ProbabilityTheory
@@ -151,6 +152,7 @@ section GeneratorAndSemigroup
 variable {X : Type*} [Fintype X]
 
 /-- Discrete Markov generator $(\mathcal{L} f)(x) = \sum_{y \in X} T(x, y)(f(y) - f(x))$. -/
+@[expose, nolint defsWithUnderscore]
 def generator (T : Matrix X X ℝ) (f : X → ℝ) (x : X) : ℝ := ∑ y : X, T x y * (f y - f x)
 lemma generator_def (T : Matrix X X ℝ) (f : X → ℝ) :
     generator T f = fun x ↦ ∑ y : X, T x y * (f y - f x) := rfl
@@ -178,6 +180,7 @@ theorem generator_eq_sub {T : Matrix X X ℝ} (hT : IsStochasticMatrix T) (f : X
     one_mul]
 
 /-- Discrete-time $n$-step transition operator $(T^n f)(x)$ via function iteration. -/
+@[expose, nolint defsWithUnderscore]
 def stepIter (T : Matrix X X ℝ) (n : ℕ) (f : X → ℝ) (x : X) : ℝ :=
   ((fun g z ↦ ∑ y : X, T z y * g y)^[n] f) x
 lemma stepIter_def (T : Matrix X X ℝ) (n : ℕ) (f : X → ℝ) (x : X) :
@@ -247,6 +250,7 @@ theorem stepIter_eq_pow_mulVec [DecidableEq X] (T : Matrix X X ℝ) (n : ℕ) (f
 
 /-- Continuous-time rate-$1$ Poisson Markov semigroup
 $(P_t f)(x) = e^{-t} \sum_{n=0}^\infty \frac{t^n}{n!} (T^n f)(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def semigroup (T : Matrix X X ℝ) (t : ℝ) (f : X → ℝ) (x : X) : ℝ :=
   Real.exp (-t) * ∑' n : ℕ, (t ^ n / (n.factorial : ℝ)) * stepIter T n f x
 lemma semigroup_def (T : Matrix X X ℝ) (t : ℝ) (f : X → ℝ) :
@@ -394,6 +398,7 @@ section CarreDuChampDirichletEntropy
 variable {X : Type*} [Fintype X]
 
 /-- Bilinear carré du champ $\Gamma(f, g)(x) = \frac{1}{2} \sum_y T(x, y)(f(y)-f(x))(g(y)-g(x))$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def carreDuChampBilin (T : Matrix X X ℝ) (f g : X → ℝ) (x : X) : ℝ :=
   (1 / 2 : ℝ) * ∑ y : X, T x y * (f y - f x) * (g y - g x)
 lemma carreDuChampBilin_def (T : Matrix X X ℝ) (f g : X → ℝ) :
@@ -403,6 +408,7 @@ lemma carreDuChampBilin_def (T : Matrix X X ℝ) (f g : X → ℝ) :
     carreDuChampBilin T f g x = (1 / 2 : ℝ) * ∑ y : X, T x y * (f y - f x) * (g y - g x) := rfl
 
 /-- Quadratic carré du champ $\Gamma(f)(x) = \Gamma(f, f)(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def carreDuChamp (T : Matrix X X ℝ) (f : X → ℝ) (x : X) : ℝ :=
   carreDuChampBilin T f f x
 lemma carreDuChamp_def (T : Matrix X X ℝ) (f : X → ℝ) :
@@ -491,6 +497,7 @@ theorem sq_generator_le_two_mul_carreDuChamp {T : Matrix X X ℝ} (hT : IsStocha
   rwa [hlhs, h1, one_mul, h2] at hcs
 
 /-- Stationary expectation $\mathbf{E}_\pi[f] = \sum_{x \in X} \pi(x) f(x)$. -/
+@[expose, nolint defsWithUnderscore]
 def expectation (π : X → ℝ) (f : X → ℝ) : ℝ := ∑ x : X, π x * f x
 lemma expectation_def (π : X → ℝ) : expectation π = fun f ↦ ∑ x : X, π x * f x := rfl
 @[simp, grind =] lemma expectation_apply (π : X → ℝ) (f : X → ℝ) :
@@ -599,6 +606,7 @@ theorem expectation_semigroup {T : Matrix X X ℝ} {π : X → ℝ}
   expectation_semigroup_of_stationary (hrev.isStationaryMeasure hT) t f
 
 /-- Bilinear Dirichlet form $\mathcal{E}(f, g) = \mathbf{E}_\pi[\Gamma(f, g)]$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dirichletForm (T : Matrix X X ℝ) (π : X → ℝ) (f g : X → ℝ) : ℝ :=
   expectation π (carreDuChampBilin T f g)
 lemma dirichletForm_def (T : Matrix X X ℝ) (π : X → ℝ) (f g : X → ℝ) :
@@ -608,6 +616,7 @@ lemma dirichletForm_def (T : Matrix X X ℝ) (π : X → ℝ) (f g : X → ℝ) 
       ∑ x : X, π x * ((1 / 2 : ℝ) * ∑ y : X, T x y * (f y - f x) * (g y - g x)) := rfl
 
 /-- Quadratic Dirichlet energy $\mathcal{E}(f) = \mathcal{E}(f, f) = \mathbf{E}_\pi[\Gamma(f)]$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dirichletEnergy (T : Matrix X X ℝ) (π : X → ℝ) (f : X → ℝ) : ℝ :=
   dirichletForm T π f f
 lemma dirichletEnergy_def (T : Matrix X X ℝ) (π : X → ℝ) (f : X → ℝ) :
@@ -651,6 +660,25 @@ theorem dirichletForm_eq_neg_expectation_mul_generator {T : Matrix X X ℝ} {π 
     rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ by
       rw [← Finset.sum_add_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hdir, hadd, ← h2, h1]; ring
+
+/-- Non-reversible generator Dirichlet form
+$\mathcal{E}^{\mathrm{gen}}_T(f, g) = -\mathbf{E}_\pi[(\mathcal{L}_T f)\,g]$, which coincides
+with $\mathbf{E}_\pi[\Gamma_T(f, g)]$ under detailed balance and gives the genuine entropy
+dissipation $-\mathbf{E}_\pi[(\mathcal{L}_T f)\log f]$ for non-reversible stationary chains. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def genDirichletForm (T : Matrix X X ℝ) (π : X → ℝ) (f g : X → ℝ) : ℝ :=
+  -expectation π (fun x ↦ generator T f x * g x)
+lemma genDirichletForm_def (T : Matrix X X ℝ) (π : X → ℝ) (f g : X → ℝ) :
+    genDirichletForm T π f g = -expectation π (fun x ↦ generator T f x * g x) := rfl
+@[simp, grind =] lemma genDirichletForm_apply (T : Matrix X X ℝ) (π : X → ℝ) (f g : X → ℝ) :
+    genDirichletForm T π f g = -∑ x : X, π x * (generator T f x * g x) := rfl
+
+/-- Under detailed balance, `genDirichletForm T π f g = dirichletForm T π f g`. -/
+theorem genDirichletForm_eq_dirichletForm_of_reversible {T : Matrix X X ℝ} {π : X → ℝ}
+    (hrev : IsReversibleMeasure T π) (f g : X → ℝ) :
+    genDirichletForm T π f g = dirichletForm T π f g := by
+  rw [genDirichletForm_def, dirichletForm_eq_neg_expectation_mul_generator hrev,
+    expectation_mul_generator_comm hrev]
 
 /-- Bridge between `dirichletForm T π f g` and `T.dirichletForm π f g`. -/
 theorem dirichletForm_eq_matrix_dirichletForm {T : Matrix X X ℝ} {π : X → ℝ}
@@ -755,6 +783,7 @@ theorem dirichletForm_log_eq_zero_iff_const {T : Matrix X X ℝ} {π : X → ℝ
 
 /-- Functional entropy $\mathrm{Ent}_\pi(f) = \mathbf{E}_\pi[f \log f] -
 \mathbf{E}_\pi[f] \log \mathbf{E}_\pi[f]$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def entropy (π : X → ℝ) (f : X → ℝ) : ℝ :=
   expectation π (fun x ↦ f x * Real.log (f x)) - expectation π f * Real.log (expectation π f)
 lemma entropy_def (π : X → ℝ) (f : X → ℝ) :
@@ -839,6 +868,7 @@ end CarreDuChampDirichletEntropy
 section LipConstAndPhi
 
 /-- Transition Lipschitz semi-norm $\mathrm{Lip}_T(g) = \sup\{|g(x) - g(y)| : T(x, y) > 0\}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lipConst {X : Type*} (T : Matrix X X ℝ) (g : X → ℝ) : ℝ :=
   sSup {r : ℝ | ∃ x y : X, 0 < T x y ∧ r = |g x - g y|}
 lemma lipConst_def {X : Type*} (T : Matrix X X ℝ) (g : X → ℝ) :
@@ -920,6 +950,7 @@ end FiniteLip
 
 /-- Approximate chain-rule cost function $\phi(r) = 4$ at $0$ and $\frac{e^{r/2}+1}{e^{r/2}-1} r$.
 -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def phiCost (r : ℝ) : ℝ :=
   if r = 0 then 4 else (Real.exp (r / 2) + 1) / (Real.exp (r / 2) - 1) * r
 lemma phiCost_def (r : ℝ) :
@@ -1097,6 +1128,7 @@ end LipConstAndPhi
 section ChainRuleSparsityGraph
 
 /-- Sparsity parameter $d = \sup\{1 / T(x, y) : T(x, y) > 0\}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def sparsityParam {X : Type*} (T : Matrix X X ℝ) : ℝ :=
   sSup {r : ℝ | ∃ x y : X, 0 < T x y ∧ r = 1 / T x y}
 lemma sparsityParam_def {X : Type*} (T : Matrix X X ℝ) :
@@ -1216,6 +1248,7 @@ theorem one_le_sparsityParam [Nonempty X] {T : Matrix X X ℝ} (hT : IsStochasti
   exact (one_le_one_div hy hle1).trans (one_div_le_sparsityParam_of_pos hy)
 
 /-- Predicate characterizing a two-state transition matrix with zero diagonal. -/
+@[expose, nolint defsWithUnderscore]
 def IsTwoStateSwap (T : Matrix X X ℝ) : Prop := Fintype.card X = 2 ∧ ∀ x : X, T x x = 0
 lemma isTwoStateSwap_def (T : Matrix X X ℝ) :
     IsTwoStateSwap T = (Fintype.card X = 2 ∧ ∀ x : X, T x x = 0) := rfl
@@ -1327,6 +1360,7 @@ theorem two_le_sparsityParam_of_diag_pos {T : Matrix X X ℝ}
 
 /-- Directed transition graph distance $\mathrm{dist}_T(x, y) = \inf\{n \in \mathbb{N} :
 T^n(x, y) > 0\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def graphDist (T : Matrix X X ℝ) (x y : X) : ℕ := by
   classical exact sInf {n : ℕ | 0 < (T ^ n) x y}
 lemma graphDist_def [DecidableEq X] (T : Matrix X X ℝ) (x y : X) :
@@ -1336,6 +1370,7 @@ lemma graphDist_def [DecidableEq X] (T : Matrix X X ℝ) (x y : X) :
   exact congrArg (fun d : DecidableEq X ↦ let _ := d; sInf {n : ℕ | 0 < (T ^ n) x y}) hd
 
 /-- Transition graph diameter $\mathrm{diam}_T = \sup\{\mathrm{dist}_T(x, y) : x, y \in X\}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def graphDiam (T : Matrix X X ℝ) : ℕ :=
   sSup {d : ℕ | ∃ x y : X, d = graphDist T x y}
 lemma graphDiam_def (T : Matrix X X ℝ) :

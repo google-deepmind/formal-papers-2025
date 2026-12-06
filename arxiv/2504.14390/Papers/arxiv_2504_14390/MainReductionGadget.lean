@@ -119,16 +119,19 @@ private theorem nodup_append_tag {l₁ l₂ : List (ℕ × (ℕ × ℕ))} {T : �
 /-! ### 2. Padding `CliqueNodeDeletion` to `4 ≤ t`, `1 ≤ s < n`, `t.choose 2 < n + s` -/
 
 /-- Tagged vertex type `(tag, (a, b))` used by both the padding graph and the Section 2 gadget. -/
+@[nolint defsWithUnderscore]
 abbrev S2Vert := ℕ × (ℕ × ℕ)
 
 /-- Unary encoding of `S2Vert`. -/
+@[nolint defsWithUnderscore]
 abbrev encS2Vert : S2Vert ↪ List Bool :=
   encPair encUnary (encPair encUnary encUnary)
 
 /-- Vertex list padding an `n`-vertex `(G, s, t)` instance with `4 - t` completely joined
 independent parts of size `s + 1` (raising `t` to `max t 4`) and `(max t 4).choose 2 + 1` isolated
 vertices (ensuring `(max t 4).choose 2 < n' + s`). -/
-@[expose] def padVerts (n s t : ℕ) : List S2Vert :=
+@[expose, nolint defsWithUnderscore]
+def padVerts (n s t : ℕ) : List S2Vert :=
   let t' := max t 4
   let ct2 := t' * (t' - 1) / 2
   let v0 : List S2Vert := (List.range n).map fun i => (0, (i, 0))
@@ -138,7 +141,8 @@ vertices (ensuring `(max t 4).choose 2 < n' + s`). -/
   (v0 ++ v1) ++ v2
 
 /-- Symmetric irreflexive Boolean adjacency of the padded `CliqueNodeDeletion` graph. -/
-@[expose] def padAdj (G : Graph) (vs : List ℕ) (u w : S2Vert) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def padAdj (G : Graph) (vs : List ℕ) (u w : S2Vert) : Bool :=
   (decide (u.1 = 0) && decide (w.1 = 0) &&
       G.adjBool (vs.getD u.2.1 0) (vs.getD w.2.1 0)) ||
     (decide (u.1 = 1) && decide (w.1 = 0)) ||
@@ -442,12 +446,14 @@ theorem padCND_iff (G : Graph) {s t : ℕ} (hs : 1 ≤ s) (ht : 1 ≤ t) :
 
 /-- Repaired defense budget `ℓ = 4(n + s) + n t - (t + 1)` matching the defender counts in
 `defensive_domination.tex:306, 348`. -/
-@[expose] def sec2DefenseBudget (n s t : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def sec2DefenseBudget (n s t : ℕ) : ℕ :=
   4 * (n + s) + n * t - (t + 1)
 
 /-- Literal defense-budget expression `4(n + s) + n t - (t - 1)` written at
 `defensive_domination.tex:281`. -/
-@[expose] def sec2PaperDefenseBudget (n s t : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def sec2PaperDefenseBudget (n s t : ℕ) : ℕ :=
   4 * (n + s) + n * t - (t - 1)
 
 /-- Directed (pre-symmetrized) adjacency predicate of the Section 2 graph `G'`
@@ -458,7 +464,8 @@ theorem padCND_iff (G : Graph) {s t : ℕ} (hs : 1 ≤ s) (ht : 1 ≤ t) :
 * tags `6, 7, 8`: cliques `Q₁, Q₂, Q₄`;
 * tag `9`: `I_V = ⋃_{v < n} I_v` (`(9, (v, i))` for `i < t.choose 2`);
 * tag `10`: `I'_V = ⋃_{v < n} I'_v` (`(10, (v, i))` for `i < t`). -/
-@[expose] def sec2Dir (es : List (ℕ × ℕ)) (u w : S2Vert) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def sec2Dir (es : List (ℕ × ℕ)) (u w : S2Vert) : Bool :=
   -- Cliques Q_1, Q_2, Q_4
   (decide (u.1 = 6) && decide (w.1 = 6)) ||
   (decide (u.1 = 7) && decide (w.1 = 7)) ||
@@ -481,7 +488,8 @@ theorem padCND_iff (G : Graph) {s t : ℕ} (hs : 1 ≤ s) (ht : 1 ≤ t) :
      decide (w.2.1 = p.1) || decide (w.2.1 = p.2)))
 
 /-- Symmetric irreflexive Boolean adjacency of the Section 2 graph `G'`. -/
-@[expose] def sec2Adj (es : List (ℕ × ℕ)) (u w : S2Vert) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def sec2Adj (es : List (ℕ × ℕ)) (u w : S2Vert) : Bool :=
   decide (u ≠ w) && (sec2Dir es u w || sec2Dir es w u)
 
 /-- Symmetry of `sec2Adj`. -/
@@ -499,7 +507,8 @@ theorem sec2Adj_irrefl (es : List (ℕ × ℕ)) (u : S2Vert) :
 
 /-- Complete duplicate-free vertex list of the Section 2 gadget `G'` for vertex count `n`,
 deletion budget `s`, clique size `t`, edge count `esLen`, and defense budget `ℓ`. -/
-@[expose] def sec2Verts (n s t esLen ℓ : ℕ) : List S2Vert :=
+@[expose, nolint defsWithUnderscore]
+def sec2Verts (n s t esLen ℓ : ℕ) : List S2Vert :=
   let k := n + s
   let ct2 := t * (t - 1) / 2
   let v0 : List S2Vert := (List.range n).flatMap fun v =>
@@ -519,7 +528,8 @@ deletion budget `s`, clique size `t`, edge count `esLen`, and defense budget `�
   (((((((((v0 ++ v1) ++ v2) ++ v3) ++ v4) ++ v5) ++ v6) ++ v7) ++ v8) ++ v9) ++ v10
 
 /-- Membership and duplicate-freeness specification for `sec2Verts n s t esLen ℓ`. -/
-@[expose] def IsSec2VertList (n s t esLen ℓ : ℕ) (svs : List S2Vert) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsSec2VertList (n s t esLen ℓ : ℕ) (svs : List S2Vert) : Prop :=
   let k := n + s
   let ct2 := t * (t - 1) / 2
   svs.Nodup ∧ ∀ u : S2Vert, u ∈ svs ↔
@@ -575,13 +585,15 @@ theorem isSec2VertList_sec2Verts (n s t esLen ℓ : ℕ) :
 
 /-- Specification that `es : List (ℕ × ℕ)` lists the undirected edges of `FG : SimpleGraph (Fin n)`
 once each as strictly ordered pairs `(i, j)` with `i < j < n`. -/
-@[expose] def IsSec2EdgeList {n : ℕ} (FG : _root_.SimpleGraph (Fin n))
+@[expose, nolint defsWithUnderscore]
+def IsSec2EdgeList {n : ℕ} (FG : _root_.SimpleGraph (Fin n))
     (es : List (ℕ × ℕ)) : Prop :=
   es.Nodup ∧ (∀ p ∈ es, p.1 < p.2 ∧ p.2 < n) ∧
     ∀ i j : Fin n, i.1 < j.1 → ((i.1, j.1) ∈ es ↔ FG.Adj i j)
 
 /-- Canonical edge list `canonEdges G vs` of a graph `G` with duplicate-free vertex list `vs`. -/
-@[expose] def sec2CanonEdges (G : Graph) (vs : List ℕ) : List (ℕ × ℕ) :=
+@[expose, nolint defsWithUnderscore]
+def sec2CanonEdges (G : Graph) (vs : List ℕ) : List (ℕ × ℕ) :=
   (List.range vs.length).flatMap fun i =>
     ((List.range vs.length).filter fun j =>
       decide (i < j) && G.adjBool (vs.getD i 0) (vs.getD j 0)).map fun j => (i, j)

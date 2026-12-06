@@ -15,9 +15,12 @@ module
 public import Papers.arxiv_2509_08072.Defs
 public import Papers.arxiv_2509_08072.WaveOperators
 
+import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
@@ -46,12 +49,14 @@ the compiled source:
 - `limitingWaveOp_charFlow_snd_sub_freeFlow_eq`, `limitingWaveOp_charFlow_ne_freeFlow`:
   explicit momentum discrepancy and refutation of autonomous intertwining for time-dependent $E$
   for arbitrarily small $\eta_0$.
+- `autonomousDecayField`, `isCompactBoundedForceField_autonomousDecayField`,
+  `exists_nonzero_autonomous_limitingWaveOp_intertwining`: non-vacuity witness for
+  `limitingWaveOp_comp_charFlow_of_autonomous` on a nonzero autonomous $C^\infty_b$ field.
 
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-eq. `(3.10)` (`\label{eq: rate of convergence to the wave operator}`) and Lemma 3.7
-(`\label{lemma: intertwining property of the classical wave operator}`).
+eq. `(3.10)` (Lemma 3.6) and Lemma 3.7 (intertwining property of the classical wave operator).
 
 ## Formalization notes
 
@@ -77,7 +82,7 @@ section WaveOpCounterexamples
 
 /-- Spatially constant decaying force field
 $E(t, x) = \frac{\eta_0}{2} (1 + \max(t, 0))^{-(\alpha+1)} e_0$. -/
-@[expose] def counterexampleField (α η₀ : ℝ) (t : ℝ) (_ : E3) : E3 :=
+@[expose, nolint defsWithUnderscore] def counterexampleField (α η₀ : ℝ) (t : ℝ) (_ : E3) : E3 :=
   ((η₀ / 2) * (1 + max t 0) ^ (-(α + 1))) • EuclideanSpace.single 0 1
 
 lemma counterexampleField_def (α η₀ : ℝ) :
@@ -393,5 +398,262 @@ theorem limitingWaveOp_charFlow_ne_freeFlow {η_req : ℝ} (hη_req : 0 < η_req
     exact lt_irrefl 0 hpos
 
 end WaveOpCounterexamples
+
+/-! ### 2. Non-Vacuity Witness for Nonzero Autonomous Intertwining -/
+
+section AutonomousWitness
+
+/-- Smooth, bounded, time-independent nonzero spatial force field
+$E(t, x) = (1 + \|x\|^2)^{-2} e_0$. -/
+@[expose, nolint defsWithUnderscore] def autonomousDecayField (_ : ℝ) (x : E3) : E3 :=
+  ((1 + ‖x‖ ^ 2) ^ 2)⁻¹ • EuclideanSpace.single 0 1
+
+@[simp, grind =] lemma autonomousDecayField_apply (t : ℝ) (x : E3) :
+    autonomousDecayField t x = ((1 + ‖x‖ ^ 2) ^ 2)⁻¹ • EuclideanSpace.single 0 1 := rfl
+
+private lemma continuous_autonomousDecayField_zero : Continuous (autonomousDecayField 0) := by
+  have hne : ∀ x : E3, (1 + ‖x‖ ^ 2) ^ 2 ≠ 0 := fun x ↦ pow_ne_zero 2 (by positivity)
+  have hnorm_sq : ContDiff ℝ ∞ (fun x : E3 ↦ ‖x‖ ^ 2) := by
+    simpa [real_inner_self_eq_norm_sq] using
+      (contDiff_id.inner ℝ contDiff_id : ContDiff ℝ ∞ (fun x : E3 ↦ ⟪x, x⟫))
+  exact (((contDiff_const.add hnorm_sq).pow 2).inv hne |>.smul contDiff_const).continuous
+
+/-- `autonomousDecayField` is compact-time bounded $C^1_b$ (in fact uniformly $C^\infty_b$). -/
+theorem isCompactBoundedForceField_autonomousDecayField :
+    IsCompactBoundedForceField autonomousDecayField := by
+  let φ : E3 → ℝ := fun x ↦ ((1 + ‖x‖ ^ 2) ^ 2)⁻¹
+  have hpos : ∀ x : E3, 0 < 1 + ‖x‖ ^ 2 := fun x ↦ by positivity
+  have hne : ∀ x : E3, (1 + ‖x‖ ^ 2) ^ 2 ≠ 0 := fun x ↦ pow_ne_zero 2 (hpos x).ne'
+  have hnorm_sq : ContDiff ℝ ∞ (fun x : E3 ↦ ‖x‖ ^ 2) := by
+    simpa [real_inner_self_eq_norm_sq] using
+      (contDiff_id.inner ℝ contDiff_id : ContDiff ℝ ∞ (fun x : E3 ↦ ⟪x, x⟫))
+  have hφ_cd : ContDiff ℝ ∞ φ := ((contDiff_const.add hnorm_sq).pow 2).inv hne
+  have hE_cd : ContDiff ℝ ∞ (autonomousDecayField 0) := hφ_cd.smul contDiff_const
+  refine ⟨(hE_cd.continuous.comp continuous_snd).continuousOn,
+    fun _ _ ↦ hE_cd.of_le (by simp), ?_, fun _ _ ↦ ⟨1, 4, fun _ _ x ↦ ⟨?_, ?_⟩⟩⟩
+  · have hfd : (fun q : ℝ × E3 ↦ fderiv ℝ (autonomousDecayField q.1) q.2) =
+        fun q ↦ fderiv ℝ (autonomousDecayField 0) q.2 := rfl
+    rw [hfd]
+    exact ((hE_cd.continuous_fderiv (by simp)).comp continuous_snd).continuousOn
+  · rw [autonomousDecayField_apply, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (sq_nonneg _))]
+    have he₀ : ‖(EuclideanSpace.single 0 (1 : ℝ) : E3)‖ = 1 := by simp
+    rw [he₀, mul_one]; exact inv_le_one_of_one_le₀ (one_le_pow₀ (by linarith [sq_nonneg ‖x‖]))
+  · have hnsq : HasFDerivAt (fun y : E3 ↦ ‖y‖ ^ 2) ((2 : ℝ) • innerSL ℝ x) x := by
+      refine (((hasFDerivAt_id x).inner ℝ (hasFDerivAt_id x)).congr_of_eventuallyEq
+        (Eventually.of_forall fun y ↦ (real_inner_self_eq_norm_sq y).symm)).congr_fderiv ?_
+      ext v; simp [real_inner_comm, two_mul]
+    have hden : HasFDerivAt (fun y : E3 ↦ (1 + ‖y‖ ^ 2) ^ 2)
+        ((4 * (1 + ‖x‖ ^ 2)) • innerSL ℝ x) x := by
+      refine (((hasFDerivAt_const (1 : ℝ) x).add hnsq).pow 2).congr_fderiv ?_
+      ext v; simp [Pi.add_apply]; ring
+    have hφ_fd := (hasDerivAt_inv (hne x)).comp_hasFDerivAt x hden
+    have hE_fd := hφ_fd.smul_const (EuclideanSpace.single 0 (1 : ℝ) : E3)
+    have hE_fderiv : fderiv ℝ (autonomousDecayField 0) x =
+        (-(((1 + ‖x‖ ^ 2) ^ 2) ^ 2)⁻¹ • ((4 * (1 + ‖x‖ ^ 2)) • innerSL ℝ x)).smulRight
+          (EuclideanSpace.single 0 (1 : ℝ) : E3) := hE_fd.fderiv
+    change ‖fderiv ℝ (autonomousDecayField 0) x‖ ≤ 4
+    rw [hE_fderiv]
+    have he₀ : ‖(EuclideanSpace.single 0 (1 : ℝ) : E3)‖ = 1 := by simp
+    have hle_op : ‖(-(((1 + ‖x‖ ^ 2) ^ 2) ^ 2)⁻¹ •
+        ((4 * (1 + ‖x‖ ^ 2)) • innerSL ℝ x)).smulRight
+          (EuclideanSpace.single 0 (1 : ℝ) : E3)‖ ≤
+        ‖-(((1 + ‖x‖ ^ 2) ^ 2) ^ 2)⁻¹ • ((4 * (1 + ‖x‖ ^ 2)) • innerSL ℝ x)‖ *
+          ‖(EuclideanSpace.single 0 (1 : ℝ) : E3)‖ := by
+      refine ContinuousLinearMap.opNorm_le_bound _ (by positivity) fun v ↦ ?_
+      rw [ContinuousLinearMap.smulRight_apply, norm_smul]
+      calc ‖(-(((1 + ‖x‖ ^ 2) ^ 2) ^ 2)⁻¹ • ((4 * (1 + ‖x‖ ^ 2)) • innerSL ℝ x)) v‖ *
+            ‖(EuclideanSpace.single 0 (1 : ℝ) : E3)‖
+          ≤ (‖-(((1 + ‖x‖ ^ 2) ^ 2) ^ 2)⁻¹ • ((4 * (1 + ‖x‖ ^ 2)) • innerSL ℝ x)‖ * ‖v‖) *
+              ‖(EuclideanSpace.single 0 (1 : ℝ) : E3)‖ :=
+            mul_le_mul_of_nonneg_right (ContinuousLinearMap.le_opNorm _ _) (norm_nonneg _)
+        _ = (‖-(((1 + ‖x‖ ^ 2) ^ 2) ^ 2)⁻¹ • ((4 * (1 + ‖x‖ ^ 2)) • innerSL ℝ x)‖ *
+              ‖(EuclideanSpace.single 0 (1 : ℝ) : E3)‖) * ‖v‖ := by ring
+    refine hle_op.trans ?_
+    rw [he₀, mul_one, norm_smul, norm_smul, norm_neg, norm_inv,
+      Real.norm_of_nonneg (sq_nonneg _), Real.norm_of_nonneg (by positivity), inv_mul_eq_div]
+    have h1x : 1 ≤ 1 + ‖x‖ ^ 2 := by linarith [sq_nonneg ‖x‖]
+    have hx_le : ‖x‖ ≤ 1 + ‖x‖ ^ 2 := by nlinarith [sq_nonneg (‖x‖ - 1)]
+    have hnum : 4 * (1 + ‖x‖ ^ 2) * ‖innerSL ℝ x‖ ≤ 4 * (1 + ‖x‖ ^ 2) ^ 2 := by
+      have hinner_le : ‖innerSL ℝ x‖ ≤ ‖x‖ := ContinuousLinearMap.opNorm_le_bound _
+        (norm_nonneg x) fun v ↦ by rw [Real.norm_eq_abs]; exact abs_real_inner_le_norm x v
+      calc 4 * (1 + ‖x‖ ^ 2) * ‖innerSL ℝ x‖
+          ≤ 4 * (1 + ‖x‖ ^ 2) * ‖x‖ := by gcongr
+        _ ≤ 4 * (1 + ‖x‖ ^ 2) * (1 + ‖x‖ ^ 2) := by gcongr
+        _ = 4 * (1 + ‖x‖ ^ 2) ^ 2 := by ring
+    calc 4 * (1 + ‖x‖ ^ 2) * ‖innerSL ℝ x‖ / ((1 + ‖x‖ ^ 2) ^ 2) ^ 2
+        ≤ 4 * (1 + ‖x‖ ^ 2) ^ 2 / ((1 + ‖x‖ ^ 2) ^ 2) ^ 2 := by gcongr
+      _ = 4 / (1 + ‖x‖ ^ 2) ^ 2 := by
+            have hne2 : (1 + ‖x‖ ^ 2) ^ 2 ≠ 0 := hne x
+            field_simp [hne2]
+      _ ≤ 4 := div_le_self (by norm_num) (one_le_pow₀ h1x)
+
+private lemma integrableOn_Ioi_one_add_rpow_neg_witness {β : ℝ} (hβ : 1 < β) :
+    IntegrableOn (fun τ : ℝ ↦ (1 + τ) ^ (-β)) (Set.Ioi 0) volume := by
+  have hlim : Tendsto (fun r : ℝ ↦ (-(β - 1)⁻¹) * (1 + r) ^ (-(β - 1))) atTop (𝓝 0) := by
+    simpa using (tendsto_one_add_rpow_neg (sub_pos.mpr hβ)).const_mul (-(β - 1)⁻¹)
+  refine integrableOn_Ioi_deriv_of_nonneg' (fun τ hτ ↦ ?_)
+    (fun τ hτ ↦ Real.rpow_nonneg (by linarith [(Set.mem_Ioi.mp hτ).le]) _) hlim
+  convert (hasDerivAt_one_add_rpow_neg (p := -(β - 1)) (r := τ)
+    (by linarith [Set.mem_Ici.mp hτ])).const_mul (-(β - 1)⁻¹) using 1
+  have hne : β - 1 ≠ 0 := (sub_pos.mpr hβ).ne'
+  rw [show -(β - 1) - 1 = -β by ring, ← mul_assoc, neg_mul, mul_neg, neg_neg,
+    inv_mul_cancel₀ hne, one_mul]
+
+private lemma autonomousDecayField_norm_charX_le {τ : ℝ} (hτ : 0 ≤ τ) :
+    let e₀ : E3 := EuclideanSpace.single 0 1
+    ‖autonomousDecayField τ (charX ⊤ autonomousDecayField τ 0 0 e₀)‖ ≤
+      4 * (1 + τ) ^ (-4 : ℝ) := by
+  intro e₀
+  have hE := isCompactBoundedForceField_autonomousDecayField
+  let pr₀ : E3 →L[ℝ] ℝ := EuclideanSpace.proj (𝕜 := ℝ) 0
+  let X : ℝ → E3 := fun r ↦ charX ⊤ autonomousDecayField r 0 0 e₀
+  let P : ℝ → E3 := fun r ↦ charP ⊤ autonomousDecayField r 0 0 e₀
+  have hP_deriv : ∀ r : ℝ, HasDerivAt (fun s ↦ pr₀ (P s)) (((1 + ‖X r‖ ^ 2) ^ 2)⁻¹) r :=
+    fun r ↦ by
+      have hp := pr₀.hasFDerivAt.comp_hasDerivAt r (hasDerivAt_charP hE ⊤ r 0 0 e₀)
+      refine hp.congr_deriv ?_
+      change pr₀ (autonomousDecayField (max r 0) (X r)) = ((1 + ‖X r‖ ^ 2) ^ 2)⁻¹
+      simp [pr₀, autonomousDecayField_apply]
+  have hP_ge : ∀ {r : ℝ}, 0 ≤ r → 1 ≤ P r 0 := fun {r} hr ↦ by
+    have hmono : MonotoneOn (fun s ↦ pr₀ (P s)) (Set.Ici 0) :=
+      monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+        (fun s _ ↦ (hP_deriv s).continuousAt.continuousWithinAt)
+        (fun s _ ↦ (hP_deriv s).hasDerivWithinAt) (fun s _ ↦ inv_nonneg.mpr (sq_nonneg _))
+    have h0 : pr₀ (P 0) = 1 := by simp [pr₀, P, charP_apply, e₀]
+    have hle := hmono (Set.mem_Ici.mpr le_rfl) hr hr
+    dsimp only at hle; rw [h0] at hle; exact hle
+  have hX_deriv : ∀ r : ℝ, HasDerivAt (fun s ↦ pr₀ (X s) - s) (P r 0 - 1) r := fun r ↦ by
+    have hx := (pr₀.hasFDerivAt.comp_hasDerivAt r
+      (hasDerivAt_charX hE ⊤ r 0 0 e₀)).sub (hasDerivAt_id r)
+    refine hx.congr_deriv ?_
+    change pr₀ (KineticTransport.relativisticVelocity ⊤ (P r)) - 1 = P r 0 - 1
+    simp [pr₀]
+  have hX_ge : ∀ {r : ℝ}, 0 ≤ r → r ≤ X r 0 := fun {r} hr ↦ by
+    have hmono : MonotoneOn (fun s ↦ pr₀ (X s) - s) (Set.Ici 0) :=
+      monotoneOn_of_hasDerivWithinAt_nonneg (convex_Ici 0)
+        (fun s _ ↦ (hX_deriv s).continuousAt.continuousWithinAt)
+        (fun s _ ↦ (hX_deriv s).hasDerivWithinAt)
+        (fun s hs ↦ sub_nonneg.mpr (hP_ge (interior_subset hs)))
+    have h0 : pr₀ (X 0) - 0 = 0 := by simp [pr₀, X, charX_apply]
+    have hle := hmono (Set.mem_Ici.mpr le_rfl) hr hr
+    dsimp only at hle; rw [h0] at hle; change 0 ≤ X r 0 - r at hle; linarith
+  have hsq : τ ^ 2 ≤ ‖X τ‖ ^ 2 := by
+    have hle : (X τ 0) ^ 2 ≤ ∑ i : Fin 3, (X τ i) ^ 2 :=
+      Finset.single_le_sum (fun i _ ↦ sq_nonneg (X τ i)) (Finset.mem_univ 0)
+    rw [EuclideanSpace.norm_sq_eq]; simp only [Real.norm_eq_abs, sq_abs]
+    exact (pow_le_pow_left₀ hτ (hX_ge hτ) 2).trans hle
+  have hbase : (1 + τ) ^ 2 / 2 ≤ 1 + ‖X τ‖ ^ 2 := by nlinarith [sq_nonneg (τ - 1)]
+  change ‖autonomousDecayField τ (X τ)‖ ≤ 4 * (1 + τ) ^ (-4 : ℝ)
+  rw [autonomousDecayField_apply, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (sq_nonneg _))]
+  have he₀_norm : ‖e₀‖ = 1 := by simp [e₀]
+  rw [he₀_norm, mul_one, ← inv_pow]
+  have hinv : (1 + ‖X τ‖ ^ 2)⁻¹ ≤ 2 * (1 + τ) ^ (-2 : ℝ) := by
+    rw [Real.rpow_neg (by positivity), show (2 : ℝ) = ((2 : ℕ) : ℝ) by rfl, Real.rpow_natCast]
+    have hpos1 : 0 < (1 + τ) ^ 2 / 2 := by positivity
+    refine (inv_anti₀ hpos1 hbase).trans_eq ?_
+    have h2 : (1 + τ) ^ 2 ≠ 0 := pow_ne_zero 2 (by linarith)
+    field_simp [h2]; norm_num
+  calc ((1 + ‖X τ‖ ^ 2)⁻¹) ^ 2 ≤ (2 * (1 + τ) ^ (-2 : ℝ)) ^ 2 :=
+        pow_le_pow_left₀ (inv_nonneg.mpr (by positivity)) hinv 2
+    _ = 4 * ((1 + τ) ^ (-2 : ℝ)) ^ 2 := by ring
+    _ = 4 * (1 + τ) ^ (-4 : ℝ) := by
+        rw [← Real.rpow_natCast ((1 + τ) ^ (-2 : ℝ)) 2, ← Real.rpow_mul (by positivity)]
+        norm_num
+
+/-- Non-vacuity witness for `limitingWaveOp_comp_charFlow_of_autonomous`: there exist a nonzero
+autonomous $C^1_b$ force field $E$, $c = \infty$, $t = 1 > 0$, and phase-space point $z$ such that
+the wave-operator integrands are integrable on $(0, \infty)$, $\mathcal{W}_c^+(z) \ne z$, and the
+autonomous intertwining identity
+$\mathcal{W}_c^+(\Phi_c(t)(z)) = \Phi_c^{\mathrm{free}}(t)(\mathcal{W}_c^+(z))$ holds. -/
+theorem exists_nonzero_autonomous_limitingWaveOp_intertwining :
+    let E := autonomousDecayField
+    let z : E3 × E3 := (0, EuclideanSpace.single 0 1)
+    IsCompactBoundedForceField E ∧
+      (∀ s τ : ℝ, ∀ x : E3, E s x = E τ x) ∧
+      E 0 0 ≠ 0 ∧
+      IntegrableOn (fun τ : ℝ ↦ τ • KineticTransport.relativisticJacobian ⊤
+        (charP ⊤ E τ 0 z.1 z.2) (E τ (charX ⊤ E τ 0 z.1 z.2))) (Set.Ioi 0) volume ∧
+      IntegrableOn (fun τ : ℝ ↦ E τ (charX ⊤ E τ 0 z.1 z.2)) (Set.Ioi 0) volume ∧
+      limitingWaveOp ⊤ E z ≠ z ∧
+      limitingWaveOp ⊤ E (charFlow ⊤ E 1 0 z.1 z.2) = freeFlow ⊤ 1 (limitingWaveOp ⊤ E z) := by
+  intro E z
+  have hE := isCompactBoundedForceField_autonomousDecayField
+  have haut : ∀ s τ : ℝ, ∀ x : E3, E s x = E τ x := fun _ _ _ ↦ rfl
+  have hE00 : E 0 0 ≠ 0 := by
+    intro h
+    have h0 := congrArg (fun v : E3 ↦ v 0) h
+    simp [E, autonomousDecayField_apply] at h0
+  let e₀ : E3 := EuclideanSpace.single 0 1
+  have hX_cont : Continuous (fun τ : ℝ ↦ charX ⊤ E τ 0 z.1 z.2) :=
+    continuous_iff_continuousAt.mpr fun τ ↦ (hasDerivAt_charX hE ⊤ τ 0 z.1 z.2).continuousAt
+  have hP_cont : Continuous (fun τ : ℝ ↦ charP ⊤ E τ 0 z.1 z.2) :=
+    continuous_iff_continuousAt.mpr fun τ ↦ (hasDerivAt_charP hE ⊤ τ 0 z.1 z.2).continuousAt
+  have hE_cont : Continuous (fun τ : ℝ ↦ E τ (charX ⊤ E τ 0 z.1 z.2)) :=
+    continuous_autonomousDecayField_zero.comp hX_cont
+  have hint2 : IntegrableOn (fun τ : ℝ ↦ E τ (charX ⊤ E τ 0 z.1 z.2)) (Set.Ioi 0) volume :=
+    ((integrableOn_Ioi_one_add_rpow_neg_witness (by norm_num : (1 : ℝ) < 4)).const_mul 4).mono'
+      hE_cont.aestronglyMeasurable.restrict ((ae_restrict_iff' measurableSet_Ioi).mpr
+        (ae_of_all _ fun τ hτ ↦ autonomousDecayField_norm_charX_le (Set.mem_Ioi.mp hτ).le))
+  have hint1 : IntegrableOn (fun τ : ℝ ↦ τ • KineticTransport.relativisticJacobian ⊤
+      (charP ⊤ E τ 0 z.1 z.2) (E τ (charX ⊤ E τ 0 z.1 z.2))) (Set.Ioi 0) volume := by
+    have hcont : Continuous (fun τ : ℝ ↦ τ • KineticTransport.relativisticJacobian ⊤
+        (charP ⊤ E τ 0 z.1 z.2) (E τ (charX ⊤ E τ 0 z.1 z.2))) :=
+      continuous_id.smul (((KineticTransport.contDiff_relativisticJacobian ⊤).continuous.comp
+        hP_cont).clm_apply hE_cont)
+    refine ((integrableOn_Ioi_one_add_rpow_neg_witness (by norm_num : (1 : ℝ) < 3)).const_mul
+      4).mono' hcont.aestronglyMeasurable.restrict ((ae_restrict_iff' measurableSet_Ioi).mpr
+        (ae_of_all _ fun τ hτ ↦ ?_))
+    have hτ0 : 0 ≤ τ := (Set.mem_Ioi.mp hτ).le
+    rw [KineticTransport.relativisticJacobian_top, ContinuousLinearMap.id_apply, norm_smul,
+      Real.norm_of_nonneg hτ0]
+    calc τ * ‖E τ (charX ⊤ E τ 0 z.1 z.2)‖ ≤ (1 + τ) * (4 * (1 + τ) ^ (-4 : ℝ)) :=
+          mul_le_mul (by linarith) (autonomousDecayField_norm_charX_le hτ0)
+            (norm_nonneg _) (by positivity)
+      _ = 4 * ((1 + τ) ^ (1 : ℝ) * (1 + τ) ^ (-4 : ℝ)) := by rw [Real.rpow_one]; ring
+      _ = 4 * (1 + τ) ^ (-3 : ℝ) := by
+          rw [← Real.rpow_add (by positivity)]; norm_num
+  have hne_z : limitingWaveOp ⊤ E z ≠ z := by
+    intro heq
+    have h2 : (∫ τ in Set.Ioi (0 : ℝ), E τ (charX ⊤ E τ 0 z.1 z.2)) = 0 := by
+      have h := congrArg Prod.snd heq
+      rw [limitingWaveOp_apply] at h; dsimp only at h
+      exact add_eq_left.mp h
+    have h0 : (∫ τ in Set.Ioi (0 : ℝ),
+        ((1 + ‖charX ⊤ E τ 0 z.1 z.2‖ ^ 2) ^ 2)⁻¹) = 0 := by
+      have hc := congrArg (fun v : E3 ↦ v 0) h2
+      have hsm : (∫ τ in Set.Ioi (0 : ℝ), E τ (charX ⊤ E τ 0 z.1 z.2)) =
+          (∫ τ in Set.Ioi (0 : ℝ), ((1 + ‖charX ⊤ E τ 0 z.1 z.2‖ ^ 2) ^ 2)⁻¹) • e₀ :=
+        integral_smul_const (fun τ ↦ ((1 + ‖charX ⊤ E τ 0 z.1 z.2‖ ^ 2) ^ 2)⁻¹) e₀
+      rw [hsm] at hc
+      simpa [e₀] using hc
+    have hφ_int : IntegrableOn (fun τ : ℝ ↦ ((1 + ‖charX ⊤ E τ 0 z.1 z.2‖ ^ 2) ^ 2)⁻¹)
+        (Set.Ioi 0) volume :=
+      IntegrableOn.congr_fun hint2.norm (fun τ _ ↦ by
+        rw [show E τ (charX ⊤ E τ 0 z.1 z.2) =
+            ((1 + ‖charX ⊤ E τ 0 z.1 z.2‖ ^ 2) ^ 2)⁻¹ • e₀ from rfl,
+          norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (sq_nonneg _)),
+          show ‖e₀‖ = 1 by simp [e₀], mul_one]) measurableSet_Ioi
+    have hpos_int : 0 < ∫ τ in Set.Ioi (0 : ℝ),
+        ((1 + ‖charX ⊤ E τ 0 z.1 z.2‖ ^ 2) ^ 2)⁻¹ := by
+      have hIoc_pos : 0 < ∫ τ in (0 : ℝ)..1, ((1 + ‖charX ⊤ E τ 0 z.1 z.2‖ ^ 2) ^ 2)⁻¹ := by
+        have hcont_φ : Continuous (fun τ : ℝ ↦
+            ((1 + ‖charX ⊤ E τ 0 z.1 z.2‖ ^ 2) ^ 2)⁻¹) :=
+          ((continuous_const.add (hX_cont.norm.pow 2)).pow 2).inv₀ fun τ ↦
+            pow_ne_zero 2 (by
+              dsimp only [Pi.add_apply, Pi.pow_apply]
+              linarith [sq_nonneg ‖charX ⊤ E τ 0 z.1 z.2‖])
+        exact intervalIntegral.integral_pos zero_lt_one hcont_φ.continuousOn
+          (fun τ _ ↦ inv_nonneg.mpr (sq_nonneg _))
+          ⟨0, ⟨le_rfl, zero_le_one⟩,
+            inv_pos.mpr (pow_pos (by linarith [sq_nonneg ‖charX ⊤ E 0 0 z.1 z.2‖]) 2)⟩
+      rw [intervalIntegral.integral_of_le zero_le_one] at hIoc_pos
+      exact lt_of_lt_of_le hIoc_pos (setIntegral_mono_set hφ_int
+        (ae_of_all _ fun τ ↦ inv_nonneg.mpr (sq_nonneg _))
+        (Eventually.of_forall fun _ hτ ↦ hτ.1))
+    exact absurd h0 hpos_int.ne'
+  exact ⟨hE, haut, hE00, hint1, hint2, hne_z,
+    limitingWaveOp_comp_charFlow_of_autonomous hE haut ⊤ zero_le_one z hint1 hint2⟩
+
+end AutonomousWitness
 
 end Papers.arxiv_2509_08072

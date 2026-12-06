@@ -58,11 +58,10 @@ expected failure-trip formula.
 ## Source correspondence
 
 - `main_v2.tex`:
-  - Section 2.5.2 (`\label{sec:DTD_pol}`, `\eqref{rec:DTD}`): DTD recourse function and discrete
-    no-preventive Bellman equivalence (`\eqref{def:cost-to-go}` with $H^* = +\infty$).
-  - Section 4.1 (`\label{def:mono_prop_parada}`, `\eqref{ineq:mono_prop}`): Parada monotonicity
-    property, Poisson criterion, and
-    subsequence monotonicity (Proposition 1).
+  - Section 2.5.2 (Eq. (2.2)): DTD recourse function and discrete no-preventive Bellman
+    equivalence (Eq. (2.1) with $H^* = +\infty$).
+  - Section 4.1 (Definition 2, Eq. (4.1)): Parada monotonicity property, Poisson criterion,
+    and subsequence monotonicity (Proposition 1).
   - Section 4.2: superadditivity of DTD recourse under
     Parada monotonicity (Theorem 2).
 
@@ -71,7 +70,7 @@ expected failure-trip formula.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_05877
 
@@ -85,7 +84,7 @@ section DTDRecourse
 /-- Failure event at step `j` of route `p` for trip threshold `(l + 1) * Q`: cumulative demand
 strictly before `p[j]` is at most `(l + 1) * Q` and cumulative demand through `p[j]` strictly
 exceeds `(l + 1) * Q`. -/
-def dtdFailureEvent {ι Ω : Type*} (Q : ℝ) (ξ : ι → Ω → ℝ) (p : List ι)
+@[expose] def dtdFailureEvent {ι Ω : Type*} (Q : ℝ) (ξ : ι → Ω → ℝ) (p : List ι)
     (j : Fin p.length) (l : ℕ) : Set Ω :=
   {ω | (∑ k : Fin j.1, ξ (p[k.1]) ω) ≤ ((l + 1 : ℕ) : ℝ) * Q ∧
     ((l + 1 : ℕ) : ℝ) * Q < ∑ k : Fin (j.1 + 1), ξ (p[k.1]) ω}
@@ -114,7 +113,7 @@ private lemma nullMeasurableSet_dtdFailureEvent {ι Ω : Type*} [MeasurableSpace
 
 /-- Expected DTD recourse cost of oriented route `(0, p, 0)`
 ($\bar{\mathcal{Q}}^{\mathrm{DTD}}_p$). -/
-noncomputable def dtdOrientedRecourse {ι Ω : Type*} [MeasurableSpace Ω] (c : MetricCost ι)
+@[expose] noncomputable def dtdOrientedRecourse {ι Ω : Type*} [MeasurableSpace Ω] (c : MetricCost ι)
     (bF Q : ℝ) (P : Measure Ω) (ξ : ι → Ω → ℝ) (p : List ι) : ℝ :=
   ∑ j : Fin p.length,
     (∑' l : ℕ, P.real (dtdFailureEvent Q ξ p j l)) * failureCost c bF (p[j])
@@ -128,7 +127,7 @@ lemma dtdOrientedRecourse_def {ι Ω : Type*} [MeasurableSpace Ω] (c : MetricCo
 lemma dtdOrientedRecourse_nil {ι Ω : Type*} [MeasurableSpace Ω] (c : MetricCost ι)
     (bF Q : ℝ) (P : Measure Ω) (ξ : ι → Ω → ℝ) :
     dtdOrientedRecourse c bF Q P ξ [] = 0 := by
-  simp [dtdOrientedRecourse_def]
+  rw [dtdOrientedRecourse_def c]; simp
 
 lemma dtdOrientedRecourse_nonneg {ι Ω : Type*} [MeasurableSpace Ω] (c : MetricCost ι)
     {bF : ℝ} (hbF : 0 ≤ bF) (Q : ℝ) (P : Measure Ω) (ξ : ι → Ω → ℝ) (p : List ι) :
@@ -139,7 +138,7 @@ lemma dtdOrientedRecourse_nonneg {ι Ω : Type*} [MeasurableSpace Ω] (c : Metri
 
 /-- Best-orientation expected DTD recourse cost of undirected cycle `(0, p, 0)`
 ($\mathcal{Q}^{\mathrm{DTD}}_p$). -/
-noncomputable def dtdRecourse {ι Ω : Type*} [MeasurableSpace Ω] (c : MetricCost ι)
+@[expose] noncomputable def dtdRecourse {ι Ω : Type*} [MeasurableSpace Ω] (c : MetricCost ι)
     (bF Q : ℝ) (P : Measure Ω) (ξ : ι → Ω → ℝ) (p : List ι) : ℝ :=
   min (dtdOrientedRecourse c bF Q P ξ p) (dtdOrientedRecourse c bF Q P ξ p.reverse)
 lemma dtdRecourse_def {ι Ω : Type*} [MeasurableSpace Ω] (c : MetricCost ι)
@@ -151,13 +150,13 @@ lemma dtdRecourse_def {ι Ω : Type*} [MeasurableSpace Ω] (c : MetricCost ι)
 lemma dtdRecourse_nil {ι Ω : Type*} [MeasurableSpace Ω] (c : MetricCost ι)
     (bF Q : ℝ) (P : Measure Ω) (ξ : ι → Ω → ℝ) :
     dtdRecourse c bF Q P ξ [] = 0 := by
-  simp [dtdRecourse_def]
+  rw [dtdRecourse_def c]; simp
 
 @[simp]
 lemma dtdRecourse_reverse {ι Ω : Type*} [MeasurableSpace Ω] (c : MetricCost ι)
     (bF Q : ℝ) (P : Measure Ω) (ξ : ι → Ω → ℝ) (p : List ι) :
     dtdRecourse c bF Q P ξ p.reverse = dtdRecourse c bF Q P ξ p := by
-  rw [dtdRecourse_def, dtdRecourse_def, List.reverse_reverse, min_comm]
+  rw [dtdRecourse_def c, dtdRecourse_def c, List.reverse_reverse, min_comm]
 
 lemma dtdRecourse_nonneg {ι Ω : Type*} [MeasurableSpace Ω] (c : MetricCost ι)
     {bF : ℝ} (hbF : 0 ≤ bF) (Q : ℝ) (P : Measure Ω) (ξ : ι → Ω → ℝ) (p : List ι) :
@@ -261,7 +260,7 @@ section MonotonicityAndSuperadditivity
 /-- Parada et al. (2024) monotonicity property for stochastic demands `ξ` with means `μ`,
 load factor `f`, and vehicle capacity `Q`: adding a customer `a ∈ S` before `b ∈ S` in any
 feasible set `S` does not decrease the probability of failing at `b` at trip threshold `l * Q`. -/
-def IsParadaMonotone {ι Ω : Type*} [MeasurableSpace Ω] (μ : ι → ℝ) (f Q : ℝ)
+@[expose] def IsParadaMonotone {ι Ω : Type*} [MeasurableSpace Ω] (μ : ι → ℝ) (f Q : ℝ)
     (P : Measure Ω) (ξ : ι → Ω → ℝ) : Prop :=
   let _ : DecidableEq ι := Classical.decEq ι
   ∀ S : Finset ι, 2 ≤ S.card → ∑ i ∈ S, μ i ≤ f * Q →
@@ -785,7 +784,7 @@ end MonotonicityAndSuperadditivity
 section PoissonMonotonicity
 
 /-- Probability `P[X + Y > K, X ≤ K]` for independent `X ~ Poisson(lam)` and `Y ~ Poisson(b)`. -/
-noncomputable def poissonExceedProb (K : ℕ) (b lam : ℝ) : ℝ :=
+@[expose] noncomputable def poissonExceedProb (K : ℕ) (b lam : ℝ) : ℝ :=
   ∑ u ∈ Finset.range (K + 1),
     (Real.exp (-lam) * lam ^ u / (u ! : ℝ)) *
       (1 - ∑ v ∈ Finset.range (K - u + 1), Real.exp (-b) * b ^ v / (v ! : ℝ))
@@ -1097,6 +1096,7 @@ section BellmanEquivalence
 
 /-- Discrete no-preventive Bellman cost-to-go recursion for route `p` with remaining residual
 capacity `q` and integer demand laws `ν` ($H^* = +\infty$). -/
+@[expose]
 noncomputable def dtdNoPreventiveBellman {ι : Type*} (c : MetricCost ι) (bF : ℝ) (Q : ℕ)
     (ν : ι → Measure ℕ) : List ι → ℕ → ℝ
   | [], _ => 0
@@ -1474,5 +1474,8 @@ theorem dtdNoPreventiveBellman_eq_dtdOrientedRecourse {ι Ω : Type*} [Measurabl
   rfl
 
 end BellmanEquivalence
+
+attribute [nolint defsWithUnderscore] dtdFailureEvent dtdOrientedRecourse dtdRecourse
+  IsParadaMonotone poissonExceedProb dtdNoPreventiveBellman
 
 end Papers.arxiv_2508_05877

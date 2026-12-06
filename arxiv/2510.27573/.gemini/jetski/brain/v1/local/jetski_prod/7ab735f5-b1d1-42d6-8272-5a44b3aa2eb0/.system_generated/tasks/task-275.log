@@ -1,0 +1,7 @@
+✔ [10514/10520] Built Papers.arxiv_2510_27573.HayesCyclotomic (47s)
+✖ [10516/10520] Building Papers.arxiv_2510_27573.HayesCurveBound (18s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2510_27573/HayesCurveBound.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2510_27573/HayesCurveBound.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2510_27573/HayesCurveBound.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2510_27573/HayesCurveBound.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2510_27573/HayesCurveBound.setup.json --json
+error: Papers/arxiv_2510_27573/HayesCurveBound.lean:95:22: Unknown identifier `coeff_one_zero`
+Some required targets logged failures:
+- Papers.arxiv_2510_27573.HayesCurveBound
+error: build failed

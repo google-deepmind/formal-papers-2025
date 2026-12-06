@@ -33,12 +33,12 @@ signed supports*, `arXiv:2512.07373v3` (`main.tex`).
 - Regular subdivisions & common refinements (`main.tex:863-885`): `regularSubdivision`,
   `IsPointSubdivision`, `IsRegularSubdivision`, `isPointSubdivision_regularSubdivision`,
   `commonRegularRefinement`, `topRegularCells`, `commonAllRefinement`, `topAllCells`.
-- `\label{def:nonseparable:pairs}` (`main.tex:874-885`): `IsNonseparable`, `IsSeparable`.
+- Definition 3.1 (`main.tex:874-885`): `IsNonseparable`, `IsSeparable`.
 - Remark 3.2 & simplex chambers (`main.tex:891-896, 1252-1257`): `containingSimplices`,
   `mem_topRegularCells_iff_simplex_chamber`, `topAllCells_eq_topRegularCells`,
   `isNonseparable_iff_allSubdivisions`, `isSeparable_iff_allSubdivisions`.
 - Affine and coordinate-projection invariance (`main.tex:888`;
-  `\label{rk:affine:transformation:lower:dimension}` at `main.tex:655-658, 1281, 1406`):
+  Remark 2.8 at `main.tex:655-658, 1281, 1406`):
   `isNonseparable_image_affineEquiv_iff`, `isSeparable_image_affineEquiv_iff`,
   `isNonseparable_project_iff`, `isSeparable_project_iff`.
 

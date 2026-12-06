@@ -16,80 +16,79 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Generalized LSQR and Null-Space Restricted Golub–Kahan Bidiagonalization
 
-This module formalizes Subsections 4.1 and 4.2 through Proposition 4.2 (`\label{sec4}`,
+This module formalizes Section 4, Subsections 4.1 and 4.2 through Proposition 4.2 (`manuscript.tex`,
 lines 517–680) of Haibo Li, *"Krylov iterative methods for linear least squares problems with
 linear equality constraints"* (`arXiv:2501.01655v1`), under standard Lean axioms, developing
 operator Golub–Kahan bidiagonalization and `gLSQR` for $C_A^\dagger d$ together with the
 null-space restricted Golub–Kahan bidiagonalization (`NSR-GKB`) process for
 $A_{\mathcal{N}(C)}^\dagger b$:
 
-1. **Operator GKB and `gLSQR` (`Papers.«arxiv-2501.01655».glsqrIterate`,
-   `Papers.«arxiv-2501.01655».glsqrTerminateStep`)**: adjoint formula
+1. **Operator GKB and `gLSQR` (`Papers.arxiv_2501_01655.glsqrIterate`,
+   `Papers.arxiv_2501_01655.glsqrTerminateStep`)**: adjoint formula
    $(A^{\mathsf{T}} A + C^{\mathsf{T}} C)^\dagger C^{\mathsf{T}}$ for `Matrix.gramRangeOp C A`,
    inner minimum 2-norm least-squares characterizations via $G = A^{\mathsf{T}} A + C^{\mathsf{T}}
    C$ and `Matrix.fromRows C A`, termination bound $\min\{\dim \mathcal{R}(G), p\}$, and exact
-   recovery of `Papers.«arxiv-2501.01655».lseFirstComp A C d`.
+   recovery of `Papers.arxiv_2501_01655.lseFirstComp A C d`.
 2. **Orthonormal null-space basis reduction
-   (`Papers.«arxiv-2501.01655».IsOrthonormalNullBasis`)**: linear isometric equivalence
+   (`Papers.arxiv_2501_01655.IsOrthonormalNullBasis`)**: linear isometric equivalence
    $\mathbb{R}^t \simeq_{\ell^2} \ker(C)$, projector identity
    $W W^{\mathsf{T}} = \mathcal{P}_{\mathcal{N}(C)}$, and factorization
    $A_{\mathcal{N}(C)}^\dagger = W (A W)^\dagger$.
-3. **Null-space restricted GKB (`NSR-GKB`, `Papers.«arxiv-2501.01655».nsrGkbState`)**: Euclidean
+3. **Null-space restricted GKB (`NSR-GKB`, `Papers.arxiv_2501_01655.nsrGkbState`)**: Euclidean
    recurrence in $\mathbb{R}^m \times \mathbb{R}^n$, inner least-squares splitting, operator GKB
-   equivalence on `Papers.«arxiv-2501.01655».nullSpaceOp A C`, basis-invariance across all
+   equivalence on `Papers.arxiv_2501_01655.nullSpaceOp A C`, basis-invariance across all
    2-orthonormal null-space bases $W$, and 2-orthonormal bases of the generated Krylov subspaces.
 
 ## Main declarations
 
-- `Papers.«arxiv-2501.01655».val_adjoint_gramRangeOp_eq_pinv_add`,
-  `Papers.«arxiv-2501.01655».gramRangeOp_gkb_recurrence`,
-  `Papers.«arxiv-2501.01655».eq_pinv_jointGram_mul_transpose_iff_isLeastSquaresSol_min_norm`,
-  `Papers.«arxiv-2501.01655».pinv_fromRows_inl_eq_pinv_add_mul_transpose`,
-  `Papers.«arxiv-2501.01655».eq_pinv_add_mul_transpose_iff_fromRows_isLeastSquaresSol_min_norm`,
-  `Papers.«arxiv-2501.01655».glsqrIterate`, `Papers.«arxiv-2501.01655».glsqrTerminateStep`,
-  `Papers.«arxiv-2501.01655».glsqrTerminateStep_le_min`,
-  `Papers.«arxiv-2501.01655».isGLSSol_min_norm_glsqrIterate_terminateStep`,
-  `Papers.«arxiv-2501.01655».glsqrIterate_glsqrTerminateStep`,
-  `Papers.«arxiv-2501.01655».glsqrIterate_glsqrTerminateStep_eq_lseFirstComp`.
-- `Papers.«arxiv-2501.01655».IsOrthonormalNullBasis`,
-  `Papers.«arxiv-2501.01655».IsOrthonormalNullBasis.toLinearIsometryEquiv`,
-  `Papers.«arxiv-2501.01655».IsOrthonormalNullBasis.mul_transpose_eq_nullSpaceProj`,
-  `Papers.«arxiv-2501.01655».IsOrthonormalNullBasis.nullSpaceRestrictedPinv_eq`,
-  `Papers.«arxiv-2501.01655».IsOrthonormalNullBasis.toEuclideanLin_nullSpaceRestrictedPinv`,
-  `Papers.«arxiv-2501.01655».IsOrthonormalNullBasis.toEuclideanLin_mul_eq_comp`.
-- `Papers.«arxiv-2501.01655».nsrGkbState`, `Papers.«arxiv-2501.01655».nsrGkbP`,
-  `Papers.«arxiv-2501.01655».nsrGkbQ`, `Papers.«arxiv-2501.01655».nsrGkbDelta`,
-  `Papers.«arxiv-2501.01655».nsrGkbGamma`,
-  `Papers.«arxiv-2501.01655».nullSpaceProj_toEuclideanLin_transpose_apply`,
-  `Papers.«arxiv-2501.01655».eq_pinv_mul_transpose_iff_isLeastSquaresSol_min_norm`,
-  `Papers.«arxiv-2501.01655».nsrGkbDelta_eq_gkbDelta`,
-  `Papers.«arxiv-2501.01655».nsrGkbGamma_eq_gkbGamma`,
-  `Papers.«arxiv-2501.01655».nsrGkbP_eq_gkbU`, `Papers.«arxiv-2501.01655».nsrGkbQ_eq_coe_gkbV`,
-  `Papers.«arxiv-2501.01655».IsOrthonormalNullBasis.gkbDelta_mul_eq`,
-  `Papers.«arxiv-2501.01655».IsOrthonormalNullBasis.gkbGamma_mul_eq`,
-  `Papers.«arxiv-2501.01655».IsOrthonormalNullBasis.gkbU_mul_eq`,
-  `Papers.«arxiv-2501.01655».IsOrthonormalNullBasis.toEuclideanLin_gkbV_mul_eq`.
-- `Papers.«arxiv-2501.01655».nsrGkbQ_mem_ker`, `Papers.«arxiv-2501.01655».orthonormal_nsrGkbQ`,
-  `Papers.«arxiv-2501.01655».span_nsrGkbQ_eq_krylovSubspace`,
-  `Papers.«arxiv-2501.01655».nsrGkbQOrthonormalBasis`,
-  `Papers.«arxiv-2501.01655».orthonormal_nsrGkbP`,
-  `Papers.«arxiv-2501.01655».span_nsrGkbP_eq_krylovSubspace`,
-  `Papers.«arxiv-2501.01655».nsrGkbPOrthonormalBasis`.
+- `Papers.arxiv_2501_01655.val_adjoint_gramRangeOp_eq_pinv_add`,
+  `Papers.arxiv_2501_01655.gramRangeOp_gkb_recurrence`,
+  `Papers.arxiv_2501_01655.eq_pinv_jointGram_mul_transpose_iff_isLeastSquaresSol_min_norm`,
+  `Papers.arxiv_2501_01655.pinv_fromRows_inl_eq_pinv_add_mul_transpose`,
+  `Papers.arxiv_2501_01655.eq_pinv_add_mul_transpose_iff_fromRows_isLeastSquaresSol_min_norm`,
+  `Papers.arxiv_2501_01655.glsqrIterate`, `Papers.arxiv_2501_01655.glsqrTerminateStep`,
+  `Papers.arxiv_2501_01655.glsqrTerminateStep_le_min`,
+  `Papers.arxiv_2501_01655.isGLSSol_min_norm_glsqrIterate_terminateStep`,
+  `Papers.arxiv_2501_01655.glsqrIterate_glsqrTerminateStep`,
+  `Papers.arxiv_2501_01655.glsqrIterate_glsqrTerminateStep_eq_lseFirstComp`.
+- `Papers.arxiv_2501_01655.IsOrthonormalNullBasis`,
+  `Papers.arxiv_2501_01655.IsOrthonormalNullBasis.toLinearIsometryEquiv`,
+  `Papers.arxiv_2501_01655.IsOrthonormalNullBasis.mul_transpose_eq_nullSpaceProj`,
+  `Papers.arxiv_2501_01655.IsOrthonormalNullBasis.nullSpaceRestrictedPinv_eq`,
+  `Papers.arxiv_2501_01655.IsOrthonormalNullBasis.toEuclideanLin_nullSpaceRestrictedPinv`,
+  `Papers.arxiv_2501_01655.IsOrthonormalNullBasis.toEuclideanLin_mul_eq_comp`.
+- `Papers.arxiv_2501_01655.nsrGkbState`, `Papers.arxiv_2501_01655.nsrGkbP`,
+  `Papers.arxiv_2501_01655.nsrGkbQ`, `Papers.arxiv_2501_01655.nsrGkbDelta`,
+  `Papers.arxiv_2501_01655.nsrGkbGamma`,
+  `Papers.arxiv_2501_01655.nullSpaceProj_toEuclideanLin_transpose_apply`,
+  `Papers.arxiv_2501_01655.eq_pinv_mul_transpose_iff_isLeastSquaresSol_min_norm`,
+  `Papers.arxiv_2501_01655.nsrGkbDelta_eq_gkbDelta`,
+  `Papers.arxiv_2501_01655.nsrGkbGamma_eq_gkbGamma`,
+  `Papers.arxiv_2501_01655.nsrGkbP_eq_gkbU`, `Papers.arxiv_2501_01655.nsrGkbQ_eq_coe_gkbV`,
+  `Papers.arxiv_2501_01655.IsOrthonormalNullBasis.gkbDelta_mul_eq`,
+  `Papers.arxiv_2501_01655.IsOrthonormalNullBasis.gkbGamma_mul_eq`,
+  `Papers.arxiv_2501_01655.IsOrthonormalNullBasis.gkbU_mul_eq`,
+  `Papers.arxiv_2501_01655.IsOrthonormalNullBasis.toEuclideanLin_gkbV_mul_eq`.
+- `Papers.arxiv_2501_01655.nsrGkbQ_mem_ker`, `Papers.arxiv_2501_01655.orthonormal_nsrGkbQ`,
+  `Papers.arxiv_2501_01655.span_nsrGkbQ_eq_krylovSubspace`,
+  `Papers.arxiv_2501_01655.nsrGkbQOrthonormalBasis`,
+  `Papers.arxiv_2501_01655.orthonormal_nsrGkbP`,
+  `Papers.arxiv_2501_01655.span_nsrGkbP_eq_krylovSubspace`,
+  `Papers.arxiv_2501_01655.nsrGkbPOrthonormalBasis`.
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2501.01655v1`), Section 4
-  (`\label{sec4}`, lines 517–680):
-  - `\label{LS_CA}`, `\label{GKB_op}`, `\label{alg:glsqr}`, `\label{ls1_gkb}` (lines 521–580):
+- `manuscript.tex` (`arXiv:2501.01655v1`), Section 4 (lines 517–680):
+  - Subsection 4.1: Eqs. (4.1)–(4.2), Algorithm 1, Eq. (4.4) (lines 521–580):
     `val_adjoint_gramRangeOp_eq_pinv_add`, `gramRangeOp_gkb_recurrence`,
     `eq_pinv_jointGram_mul_transpose_iff_isLeastSquaresSol_min_norm`,
     `pinv_fromRows_inl_eq_pinv_add_mul_transpose`,
     `eq_pinv_add_mul_transpose_iff_fromRows_isLeastSquaresSol_min_norm`, `glsqrIterate`,
     `glsqrTerminateStep`, `glsqrTerminateStep_le_min`,
     `isGLSSol_min_norm_glsqrIterate_terminateStep`, `glsqrIterate_glsqrTerminateStep`,
-    `glsqrIterate_glsqrTerminateStep_eq_lseFirstComp` (in `Papers.«arxiv-2501.01655»`).
-  - `\label{LS_AW}`, `\label{GKB_op1}`, `\label{GKB_op2}`, `\label{prop:GKB-op}`,
-    `\label{alg:gGKB}`, `\label{ls2_gkb}` (lines 583–640): `IsOrthonormalNullBasis`,
+    `glsqrIterate_glsqrTerminateStep_eq_lseFirstComp` (in `Papers.arxiv_2501_01655`).
+  - Subsection 4.2: Eqs. (4.5)–(4.7), Proposition 4.1, Algorithm 2, Eq. (4.8) (lines 583–640):
+    `IsOrthonormalNullBasis`,
     `IsOrthonormalNullBasis.toLinearIsometryEquiv`,
     `IsOrthonormalNullBasis.mul_transpose_eq_nullSpaceProj`,
     `IsOrthonormalNullBasis.nullSpaceRestrictedPinv_eq`, `nsrGkbState`, `nsrGkbP`, `nsrGkbQ`,
@@ -98,11 +97,11 @@ $A_{\mathcal{N}(C)}^\dagger b$:
     `nsrGkbGamma_eq_gkbGamma`, `nsrGkbP_eq_gkbU`, `nsrGkbQ_eq_coe_gkbV`,
     `IsOrthonormalNullBasis.gkbDelta_mul_eq`, `IsOrthonormalNullBasis.gkbGamma_mul_eq`,
     `IsOrthonormalNullBasis.gkbU_mul_eq`, `IsOrthonormalNullBasis.toEuclideanLin_gkbV_mul_eq` (in
-    `Papers.«arxiv-2501.01655»`).
-  - `\label{prop:gGKB1}`, `\label{krylov1}`, `\label{krylov2}` (lines 643–680):
+    `Papers.arxiv_2501_01655`).
+  - Proposition 4.2, Eqs. (4.9)–(4.10) (lines 643–680):
     `nsrGkbQ_mem_ker`, `orthonormal_nsrGkbQ`, `span_nsrGkbQ_eq_krylovSubspace`,
     `nsrGkbQOrthonormalBasis`, `orthonormal_nsrGkbP`, `span_nsrGkbP_eq_krylovSubspace`,
-    `nsrGkbPOrthonormalBasis` (in `Papers.«arxiv-2501.01655»`).
+    `nsrGkbPOrthonormalBasis` (in `Papers.arxiv_2501_01655`).
 
 ## Formalization notes
 
@@ -112,6 +111,12 @@ $A_{\mathcal{N}(C)}^\dagger b$:
   $G^\dagger C^{\mathsf{T}}$ (printed $G^\dagger C$ on line 535, matching
   $G^\dagger C^{\mathsf{T}} u_1$ in Algorithm 1 on line 544; line 543 also carries a stray token
   $\beta_1 \tilde{u}_1 = b$).
+- **Proposition 4.2 non-breakdown condition (`manuscript.tex` lines 643–652)**:
+  `orthonormal_nsrGkbQ`, `span_nsrGkbQ_eq_krylovSubspace`, `nsrGkbQOrthonormalBasis`,
+  `orthonormal_nsrGkbP`, `span_nsrGkbP_eq_krylovSubspace`, and `nsrGkbPOrthonormalBasis` make
+  explicit the standard non-breakdown hypothesis
+  `∀ i < k, nsrGkbGamma A C b i * nsrGkbDelta A C b i ≠ 0` (matching $\gamma_i \delta_i \neq 0$
+  in `manuscript.tex` lines 682–683).
 -/
 
 public section

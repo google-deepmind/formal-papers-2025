@@ -49,8 +49,8 @@ equivalence with `TopCat.Presheaf.IsSheaf`.
 We further establish the universal property of sheafification (`associatedSheaf`,
 `toAssociatedSheaf`, `associatedSheaf_universal`, Lemma 1 / Definition 2) and the stalk
 isomorphism `(associatedSheaf F).presheaf.stalk x ≅ F.stalk x` (`associatedSheafStalkIso`,
-Definition 3 / Lemma 2). Finally, we formalize the counterexample and sharp positive repair for
-the proof of Lemma 1 regarding inverse limits over strictly contained open subsets.
+Definition 3 / Lemma 2). Finally, we formalize counterexamples and a sufficient positive
+condition for the proof of Lemma 1 regarding inverse limits over strictly contained open subsets.
 
 All results in this module are proved under standard Lean axioms.
 
@@ -73,9 +73,10 @@ All results in this module are proved under standard Lean axioms.
   `Papers.arxiv_2511_03433.toAssociatedSheaf`, and
   `Papers.arxiv_2511_03433.associatedSheaf_universal`: Lemma 1 and Definition 2.
 * `Papers.arxiv_2511_03433.strictSubopenLimitObj`,
-  `Papers.arxiv_2511_03433.strictSubopenLimit_not_iso_constantSheaf`, and
-  `Papers.arxiv_2511_03433.strictSubopenLimit_isIso_of_iSup_eq`: counterexample and positive
-  repair for the strict-subopen limit formula in the proof of Lemma 1.
+  `Papers.arxiv_2511_03433.strictSubopenLimit_not_iso_constantSheaf`,
+  `Papers.arxiv_2511_03433.not_isSheaf_strictSubopenLimitPresheaf_constantSheaf`, and
+  `Papers.arxiv_2511_03433.strictSubopenLimit_isIso_of_iSup_eq`: counterexamples and
+  sufficient positive condition for the strict-subopen limit formula in Lemma 1's proof.
 * `Papers.arxiv_2511_03433.stalk_universal`,
   `Papers.arxiv_2511_03433.associatedSheafStalkIso`, and
   `Papers.arxiv_2511_03433.germ_comp_associatedSheafStalkIso_inv`: Definition 3 and Lemma 2.
@@ -87,16 +88,18 @@ All results in this module are proved under standard Lean axioms.
 ## Formalization Notes
 
 * In `S250.tex` (`arXiv:2511.03433v1`, Section 2, lines 64–70),
-  the proof of Lemma 1 defines the associated sheaf by
+  the proof of Lemma 1 proposes defining the associated sheaf by
   $\mathcal{F}(U) = \varprojlim_{V \subsetneq U} F(V)$, taking the limit over strictly
   contained open subsets $V \subsetneq U$. This fails even when $F$ is already a sheaf: on
   a discrete two-point space $X = \mathrm{ULift}\,\mathrm{Bool}$ and the open singleton
   $U = \{\mathrm{true}\}$, the only strictly smaller open subset is $V = \emptyset$, so
   $\varprojlim_{V \subsetneq U} F(V) \cong F(\emptyset) = 0$ is terminal, whereas for the
   constant sheaf $\underline{\mathbb{Z}}$ we have $F(U) \cong \mathbb{Z} \neq 0$
-  (`strictSubopenLimit_not_iso_constantSheaf`). The limit formula does recover $F(U)$ when
-  $F$ is a sheaf and $U$ is covered by its strictly contained open subsets,
-  $U = \bigsqcup_{V \subsetneq U} V$ (`strictSubopenLimit_isIso_of_iSup_eq`), while general
+  (`strictSubopenLimit_not_iso_constantSheaf`), and the resulting presheaf
+  `strictSubopenLimitPresheaf F.presheaf` itself fails to be a sheaf
+  (`not_isSheaf_strictSubopenLimitPresheaf_constantSheaf`). The limit formula does recover
+  $F(U)$ when $F$ is a sheaf and $U$ is covered by its strictly contained open subsets,
+  $U = \bigcup_{V \subsetneq U} V$ (`strictSubopenLimit_isIso_of_iSup_eq`), while general
   sheafification is given by `CategoryTheory.presheafToSheaf` (`associatedSheaf`).
 -/
 
@@ -521,7 +524,7 @@ theorem associatedSheafLift_unique {C : Type u} [Category.{v} C] {X : TopCat.{w}
   apply CategoryTheory.Sheaf.hom_ext
   exact CategoryTheory.sheafifyLift_unique (Opens.grothendieckTopology X) φ G.2 ψ.1 hψ
 
-/-- Lemma 1 (`\label{asssheaf}`, `S250.tex:61-62`): universal property of the associated
+/-- Lemma 1 (`S250.tex:61-62`): universal property of the associated
 sheaf `associatedSheaf F`. -/
 theorem associatedSheaf_universal {C : Type u} [Category.{v} C] {X : TopCat.{w}}
     [HasWeakSheafify (Opens.grothendieckTopology X) C]
@@ -541,7 +544,7 @@ example (X : TopCat.{u}) : HasSheafify (Opens.grothendieckTopology X) CommRingCa
 
 end Sheafification
 
-section StrictSubopenLimitErratum
+section StrictSubopenLimitDiscrepancy
 
 universe w v u
 
@@ -732,9 +735,9 @@ private def openSingletonInitial {X : TopCat.{u}} [DiscreteTopology X] (x₀ : X
       exact W.2))
     (fun _ _ ↦ Subsingleton.elim _ _)
 
-/-- Erratum counterexample for the proof of Lemma 1 (`S250.tex:64-70`): on the discrete two-point
-space `X = ULift.{u} Bool` at the open singleton `U = {ULift.up true}`, the constant sheaf
-`F = constantSheaf (ULift.{u} ℤ)` has nontrivial sections `F(U) ≅ ULift.{u} ℤ`, whereas
+/-- Discrepancy counterexample for the proof of Lemma 1 (`S250.tex:64-70`): on the discrete
+two-point space `X = ULift.{u} Bool` at the open singleton `U = {ULift.up true}`, the constant
+sheaf `F = constantSheaf (ULift.{u} ℤ)` has nontrivial sections `F(U) ≅ ULift.{u} ℤ`, whereas
 `strictSubopenLimitObj F U ≅ F(⊥)` is terminal and subsingleton. Consequently `F(U)` is not
 isomorphic to `strictSubopenLimitObj F U`, and `strictSubopenLimitPresheaf F` is not isomorphic
 to `F`. -/
@@ -837,7 +840,141 @@ theorem strictSubopenLimitPresheaf_not_iso_constantSheaf :
   let U : Opens X := ⟨{ULift.up true}, isOpen_discrete _⟩
   exact strictSubopenLimit_not_iso_constantSheaf.2.2.1.false (e.app (op U))
 
-end StrictSubopenLimitErratum
+private theorem subsingleton_strictSubopenLimitObj_singleton
+    (F : TopCat.Sheaf AddCommGrpCat.{u} (TopCat.of (ULift.{u} Bool))) (b : Bool) :
+    let X : TopCat.{u} := TopCat.of (ULift.{u} Bool)
+    let U : Opens X := ⟨{ULift.up b}, isOpen_discrete _⟩
+    Subsingleton (strictSubopenLimitObj (C := AddCommGrpCat.{u}) F.presheaf U : Type u) := by
+  intro X U
+  let Vbot : {V : Opens X // V < U} :=
+    ⟨⊥, lt_of_le_of_ne bot_le (fun h ↦ by
+      have : ULift.up b ∈ (⊥ : Opens X) := h ▸ Set.mem_singleton (ULift.up b)
+      exact this)⟩
+  have huniq : ∀ V : {V : Opens X // V < U}, V = Vbot := by
+    intro V
+    apply Subtype.ext
+    apply SetLike.ext
+    intro y
+    constructor
+    · intro hy
+      have hyU : y = ULift.up b := Set.mem_singleton_iff.mp (V.2.le hy)
+      subst hyU
+      have hUleV : U ≤ V.1 := fun z hz ↦ by
+        rw [Set.mem_singleton_iff.mp hz]
+        exact hy
+      exact False.elim (not_le_of_gt V.2 hUleV)
+    · intro hy
+      exact False.elim hy
+  have hinitOp : Limits.IsInitial (op Vbot : ({V : Opens X // V < U})ᵒᵖ) :=
+    Limits.IsInitial.ofUniqueHom
+      (fun V ↦ (homOfLE (by rw [huniq V.unop])).op)
+      (fun _ _ ↦ Subsingleton.elim _ _)
+  let D := (strictSubopenFunctor U).op ⋙ F.presheaf
+  have hlimIso :
+      strictSubopenLimitObj (C := AddCommGrpCat.{u}) F.presheaf U ≅ F.presheaf.obj (op ⊥) :=
+    Limits.IsLimit.conePointUniqueUpToIso
+      (Limits.limit.isLimit D) (Limits.limitOfDiagramInitial hinitOp D)
+  have htermLim :
+      Limits.IsTerminal (strictSubopenLimitObj (C := AddCommGrpCat.{u}) F.presheaf U) :=
+    (TopCat.Sheaf.isTerminalOfEmpty F).ofIso hlimIso.symm
+  exact addCommGrpCat_subsingleton_of_isTerminal htermLim
+
+/-- Direct refutation of the claim in Lemma 1's proof (`S250.tex:64`) that the presheaf
+`U ↦ lim_{V ⊂neq U} F(V)` is a sheaf: on `X = ULift.{u} Bool`, for the constant sheaf
+`F = constantSheaf (ULift.{u} ℤ)`, `strictSubopenLimitPresheaf F.presheaf` fails separation
+on the cover of `⊤` by the two open singletons `{true}` and `{false}`. -/
+theorem not_isSheaf_strictSubopenLimitPresheaf_constantSheaf :
+    let X : TopCat.{u} := TopCat.of (ULift.{u} Bool)
+    let F : TopCat.Sheaf AddCommGrpCat.{u} X :=
+      (CategoryTheory.constantSheaf (Opens.grothendieckTopology X) AddCommGrpCat.{u}).obj
+        (AddCommGrpCat.of (ULift.{u} ℤ))
+    ¬ (strictSubopenLimitPresheaf F.presheaf).IsSheaf := by
+  intro X F hsheaf
+  let U₀ : Opens X := ⟨{ULift.up true}, isOpen_discrete _⟩
+  have hnontriv : Nontrivial (F.presheaf.obj (op U₀) : Type u) :=
+    strictSubopenLimit_not_iso_constantSheaf.2.1
+  obtain ⟨a, b, hab⟩ := hnontriv
+  have hy₀ : ∃ y₀ : F.presheaf.obj (op U₀), y₀ ≠ 0 := by
+    by_cases ha : a = 0
+    · exact ⟨b, fun hb ↦ hab (ha.trans hb.symm)⟩
+    · exact ⟨a, ha⟩
+  obtain ⟨y₀, hy₀_ne⟩ := hy₀
+  let V : ULift.{u} Bool → Opens X := fun b ↦ ⟨{b}, isOpen_discrete _⟩
+  have hsup : (⨆ b : ULift.{u} Bool, V b) = ⊤ :=
+    le_antisymm le_top fun x _ ↦ Opens.mem_iSup.mpr ⟨x, rfl⟩
+  let sfF : ∀ b : ULift.{u} Bool, F.presheaf.obj (op (V b)) := fun ⟨b⟩ ↦
+    match b with
+    | false => 0
+    | true => y₀
+  have hcptF : F.presheaf.IsCompatible V sfF := by
+    intro b₁ b₂
+    by_cases hb : b₁ = b₂
+    · subst hb
+      rfl
+    · have hbot : V b₁ ⊓ V b₂ = ⊥ := by
+        apply SetLike.coe_injective
+        ext x
+        simp only [Opens.coe_inf, Set.mem_inter_iff, SetLike.mem_coe, Opens.coe_bot,
+          Set.mem_empty_iff_false, iff_false, not_and, V]
+        intro h₁ h₂
+        have heq₁ : x = b₁ := Set.mem_singleton_iff.mp h₁
+        have heq₂ : x = b₂ := Set.mem_singleton_iff.mp h₂
+        exact hb (heq₁.symm.trans heq₂)
+      have hterm : Limits.IsTerminal (F.presheaf.obj (op (V b₁ ⊓ V b₂))) :=
+        (TopCat.Sheaf.isTerminalOfEmpty F).ofIso (F.presheaf.mapIso (eqToIso hbot).op)
+      exact (addCommGrpCat_subsingleton_of_isTerminal hterm).elim _ _
+  have hFglue := (TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing F.presheaf).mp F.property
+  obtain ⟨s_sup, hs_sup, -⟩ := hFglue V sfF hcptF
+  let s_top : F.presheaf.obj (op ⊤) := F.presheaf.map (eqToHom hsup.symm).op s_sup
+  have hU₀_lt : U₀ < ⊤ := lt_of_le_of_ne le_top fun h ↦ by
+    have hmem : ULift.up false ∈ U₀ := h ▸ trivial
+    exact Bool.false_ne_true (congr_arg ULift.down (Set.mem_singleton_iff.mp hmem))
+  have hs_top_res : F.presheaf.map (homOfLE hU₀_lt.le).op s_top = y₀ := by
+    dsimp only [s_top]
+    rw [← ConcreteCategory.comp_apply, ← F.presheaf.map_comp]
+    have hcomp :
+        (eqToHom hsup.symm).op ≫ (homOfLE hU₀_lt.le).op =
+          (Opens.leSupr V (ULift.up true)).op := rfl
+    rw [hcomp]
+    exact hs_sup (ULift.up true)
+  let G : TopCat.Presheaf AddCommGrpCat.{u} X := strictSubopenLimitPresheaf F.presheaf
+  have huniq_glue := (TopCat.Presheaf.isSheaf_iff_isSheafUniqueGluing G).mp hsheaf
+  let s : G.obj (op ⊤) := toStrictSubopenLimit F.presheaf ⊤ s_top
+  let sf : ∀ b : ULift.{u} Bool, G.obj (op (V b)) := fun _ ↦ 0
+  have hcpt : G.IsCompatible V sf := fun _ _ ↦ by
+    dsimp only [sf]
+    rw [map_zero, map_zero]
+  have hs_glue : G.IsGluing V sf (G.map (eqToHom hsup).op s) := fun b ↦
+    (subsingleton_strictSubopenLimitObj_singleton F b.down).elim _ _
+  have h0_glue : G.IsGluing V sf 0 := fun b ↦ map_zero _
+  have heq_sup : G.map (eqToHom hsup).op s = 0 :=
+    (huniq_glue V sf hcpt).unique hs_glue h0_glue
+  have hs_zero : s = 0 := by
+    have hback := congr_arg (G.map (eqToHom hsup.symm).op) heq_sup
+    rw [map_zero, ← ConcreteCategory.comp_apply, ← G.map_comp] at hback
+    have hid : (eqToHom hsup).op ≫ (eqToHom hsup.symm).op = 𝟙 (op (⊤ : Opens X)) := by
+      rw [← op_comp, eqToHom_trans, eqToHom_refl, op_id]
+    rw [hid, G.map_id, ConcreteCategory.id_apply] at hback
+    exact hback
+  have hπ := congr_arg
+    (Limits.limit.π ((strictSubopenFunctor (⊤ : Opens X)).op ⋙ F.presheaf)
+      (op ⟨U₀, hU₀_lt⟩)) hs_zero
+  have hπ0 :
+      (Limits.limit.π ((strictSubopenFunctor (⊤ : Opens X)).op ⋙ F.presheaf)
+        (op ⟨U₀, hU₀_lt⟩)) (0 : G.obj (op ⊤)) = 0 := by
+    dsimp only [G, strictSubopenLimitPresheaf, strictSubopenLimitObj]
+    exact map_zero _
+  have hπ1 :
+      (Limits.limit.π ((strictSubopenFunctor (⊤ : Opens X)).op ⋙ F.presheaf)
+        (op ⟨U₀, hU₀_lt⟩)) s = y₀ := by
+    change (toStrictSubopenLimit F.presheaf ⊤ ≫
+      Limits.limit.π ((strictSubopenFunctor (⊤ : Opens X)).op ⋙ F.presheaf)
+        (op ⟨U₀, hU₀_lt⟩)) s_top = y₀
+    rw [toStrictSubopenLimit_π]
+    exact hs_top_res
+  exact hy₀_ne (hπ1.symm.trans (hπ.trans hπ0))
+
+end StrictSubopenLimitDiscrepancy
 
 section StalksAndLemmaTwo
 
@@ -872,7 +1009,7 @@ theorem toAssociatedSheaf_stalk_isIso {C : Type u} [Category.{v} C] [Limits.HasC
     IsIso ((TopCat.Presheaf.stalkFunctor C x).map (toAssociatedSheaf F)) :=
   TopCat.Presheaf.stalkFunctor_map_unit_toSheafify_isIso x C F
 
-/-- Lemma 2 (`\label{stalklemma}`, `S250.tex:79-83`): for every presheaf `F` and point `x : X`,
+/-- Lemma 2 (`S250.tex:79-83`): for every presheaf `F` and point `x : X`,
 the stalk of `associatedSheaf F` at `x` is canonically isomorphic to `F.stalk x`. -/
 @[expose]
 def associatedSheafStalkIso {C : Type u} [Category.{v} C] [Limits.HasColimits C]

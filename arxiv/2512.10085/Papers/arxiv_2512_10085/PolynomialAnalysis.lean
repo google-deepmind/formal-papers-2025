@@ -26,54 +26,51 @@ import Mathlib.Topology.Order.IntermediateValue
 # Characteristic Polynomial Root Geometry and Cubic Optimization
 
 Formalization of Appendix Sections 5.1 and 5.2 of Miguel Abadi, *Large Deviation inequalities for
-sums of positive correlated variables with clustering* (`arXiv:2512.10085`): roots of
+sums of positive correlated variables with clustering* (`arXiv:2512.10085v1`): roots of
 `a_p(z) = z ^ q - z ^ (q - 1) - d` (`d > 0`), Cardano's cubic reduction, and minimization of
 `e(x) = a * x ^ 3 + b * x ^ 2 - δ * x`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2512.10085».clusterCharPoly`, `Papers.«arxiv-2512.10085».clusterCharPolyReal`:
-  complex and real
-  characteristic polynomials `X ^ q - X ^ (q - 1) - C d`.
-- `Papers.«arxiv-2512.10085».clusterLeadingRoot`, `Papers.«arxiv-2512.10085».clusterRoots`: unique
-  positive real root
-  `z₀` and injective enumeration `Fin q → ℂ` of all `q` simple complex roots.
-- `Papers.«arxiv-2512.10085».sharpRadiusFn`, `Papers.«arxiv-2512.10085».sharpRadiusBound`: strictly
-  increasing radius
-  function `f(r)` and its positive inverse `f⁻¹(d)` bounding secondary root moduli.
-- `Papers.«arxiv-2512.10085».signedCbrt`: signed real cube root on `ℝ`.
-- `Papers.«arxiv-2512.10085».homogeneousCubic`, `Papers.«arxiv-2512.10085».homogeneousCubicMin`:
-  homogeneous cubic
-  `a * x ^ 3 + b * x ^ 2 - δ * x` and its positive minimizer `x_min`.
+- `Papers.arxiv_2512_10085.clusterCharPoly`, `Papers.arxiv_2512_10085.clusterCharPolyReal`:
+  complex and real characteristic polynomials `X ^ q - X ^ (q - 1) - C d`.
+- `Papers.arxiv_2512_10085.clusterLeadingRoot`, `Papers.arxiv_2512_10085.clusterRoots`: unique
+  positive real root `z₀` and injective enumeration `Fin q → ℂ` of all `q` simple complex roots.
+- `Papers.arxiv_2512_10085.sharpRadiusFn`, `Papers.arxiv_2512_10085.sharpRadiusBound`: strictly
+  increasing radius function `f(r)` and its positive inverse `f⁻¹(d)` bounding secondary root
+  moduli.
+- `Papers.arxiv_2512_10085.signedCbrt`: signed real cube root on `ℝ`.
+- `Papers.arxiv_2512_10085.homogeneousCubic`, `Papers.arxiv_2512_10085.homogeneousCubicMin`:
+  homogeneous cubic `a * x ^ 3 + b * x ^ 2 - δ * x` and its positive minimizer `x_min`.
 
 ## Source correspondence
 
-- Lemma `\label{realproot}` (`2021-06-25.tex`, lines 1174–1182):
-  `Papers.«arxiv-2512.10085».clusterLeadingRoot_bounds`,
-  `Papers.«arxiv-2512.10085».separable_clusterCharPoly`,
-  `Papers.«arxiv-2512.10085».norm_le_clusterLeadingRoot_of_isRoot`,
-  `Papers.«arxiv-2512.10085».clusterCharPoly_eq_prod`.
-- Lemma `\label{sharproots}` (`2021-06-25.tex`, lines 1190–1236):
-  `Papers.«arxiv-2512.10085».not_isRoot_of_arg_le_pi_div`,
-  `Papers.«arxiv-2512.10085».exists_secondary_root_sharproots`.
-- Lemma `\label{secondary}` (`2021-06-25.tex`, lines 1255–1264):
-  `Papers.«arxiv-2512.10085».norm_lt_of_arg_lt_of_isRoot`,
-  `Papers.«arxiv-2512.10085».exists_min_pos_arg_root_bound`.
-- Lemma `\label{lower}` (`2021-06-25.tex`, lines 1272–1298):
-  `Papers.«arxiv-2512.10085».lower_counterexample_q_two`,
-  `Papers.«arxiv-2512.10085».norm_lower_bound_le_two`,
-  `Papers.«arxiv-2512.10085».norm_lower_bound_ge_two`,
-  `Papers.«arxiv-2512.10085».norm_lower_bound_min`.
-- Lemma `\label{cardano}` (`2021-06-25.tex`, lines 1324–1336):
-  `Papers.«arxiv-2512.10085».depressed_cubic_shift`,
-  `Papers.«arxiv-2512.10085».cardano_tartaglia_depressed`,
-  `Papers.«arxiv-2512.10085».cardano_tartaglia_cubic`,
-  `Papers.«arxiv-2512.10085».cardano_real_root`.
-- Lemma `\label{cubgen}` and Remark (`2021-06-25.tex`, lines 425–436, 1353–1490):
-  `Papers.«arxiv-2512.10085».homogeneousCubic_min_on_nonneg`,
-  `Papers.«arxiv-2512.10085».homogeneousCubicMin_bounds`,
-  `Papers.«arxiv-2512.10085».homogeneousCubic_min_val_bounds`,
-  `Papers.«arxiv-2512.10085».homogeneousCubic_min_exact`.
+- Lemma 3 (`2021-06-25.tex`, lines 1174–1182):
+  `Papers.arxiv_2512_10085.clusterLeadingRoot_bounds`,
+  `Papers.arxiv_2512_10085.separable_clusterCharPoly`,
+  `Papers.arxiv_2512_10085.norm_le_clusterLeadingRoot_of_isRoot`,
+  `Papers.arxiv_2512_10085.clusterCharPoly_eq_prod`.
+- Lemma 4 (`2021-06-25.tex`, lines 1190–1236):
+  `Papers.arxiv_2512_10085.not_isRoot_of_arg_le_pi_div`,
+  `Papers.arxiv_2512_10085.exists_secondary_root_sharproots`.
+- Lemma 5 (`2021-06-25.tex`, lines 1255–1264):
+  `Papers.arxiv_2512_10085.norm_lt_of_arg_lt_of_isRoot`,
+  `Papers.arxiv_2512_10085.exists_min_pos_arg_root_bound`.
+- Lemma 6 (`2021-06-25.tex`, lines 1272–1298):
+  `Papers.arxiv_2512_10085.lower_counterexample_q_two`,
+  `Papers.arxiv_2512_10085.norm_lower_bound_le_two`,
+  `Papers.arxiv_2512_10085.norm_lower_bound_ge_two`,
+  `Papers.arxiv_2512_10085.norm_lower_bound_min`.
+- Lemma 7 (`2021-06-25.tex`, lines 1324–1336):
+  `Papers.arxiv_2512_10085.depressed_cubic_shift`,
+  `Papers.arxiv_2512_10085.cardano_tartaglia_depressed`,
+  `Papers.arxiv_2512_10085.cardano_tartaglia_cubic`,
+  `Papers.arxiv_2512_10085.cardano_real_root`.
+- Lemma 8 and Remark 3 (`2021-06-25.tex`, lines 425–436, 1353–1433):
+  `Papers.arxiv_2512_10085.homogeneousCubic_min_on_nonneg`,
+  `Papers.arxiv_2512_10085.homogeneousCubicMin_bounds`,
+  `Papers.arxiv_2512_10085.homogeneousCubic_min_val_bounds`,
+  `Papers.arxiv_2512_10085.homogeneousCubic_min_exact`.
 -/
 
 public section
@@ -85,10 +82,12 @@ open Polynomial Filter Topology
 /-! ### Characteristic polynomial API -/
 
 /-- Complex characteristic polynomial `z ^ q - z ^ (q - 1) - d` of a cluster recurrence. -/
-@[expose] noncomputable def clusterCharPoly (q : ℕ) (d : ℝ) : ℂ[X] :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def clusterCharPoly (q : ℕ) (d : ℝ) : ℂ[X] :=
   X ^ q - X ^ (q - 1) - C (d : ℂ)
 /-- Real characteristic polynomial `x ^ q - x ^ (q - 1) - d` of a cluster recurrence. -/
-@[expose] noncomputable def clusterCharPolyReal (q : ℕ) (d : ℝ) : ℝ[X] :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def clusterCharPolyReal (q : ℕ) (d : ℝ) : ℝ[X] :=
   X ^ q - X ^ (q - 1) - C d
 
 theorem clusterCharPoly_def (q : ℕ) (d : ℝ) :
@@ -163,7 +162,7 @@ theorem monic_clusterCharPoly {q : ℕ} (hq : 1 ≤ q) (d : ℝ) : (clusterCharP
 theorem clusterCharPoly_ne_zero {q : ℕ} (hq : 1 ≤ q) (d : ℝ) : clusterCharPoly q d ≠ 0 :=
   (monic_clusterCharPoly hq d).ne_zero
 
-/-! ### Lemma `realproot`: unique positive real root, bounds, separability, and root enumeration -/
+/-! ### Lemma 3: unique positive real root, bounds, separability, and root enumeration -/
 
 private lemma strictMonoOn_clusterCharPolyReal {q : ℕ} (hq : 1 ≤ q) (d : ℝ) :
     StrictMonoOn (fun x ↦ (clusterCharPolyReal q d).eval x) (Set.Ici 1) := fun x hx y _ hxy ↦ by
@@ -189,6 +188,7 @@ private lemma existsUnique_pos_root_clusterCharPolyReal {q : ℕ} (hq : 1 ≤ q)
   exact (strictMonoOn_clusterCharPolyReal hq d).injOn hy_ge1 hx₀_mem.1 (hy_root.trans hx₀_root.symm)
 
 /-- Leading positive real root `z₀` of `x ^ q - x ^ (q - 1) - d` (`1 + d` otherwise). -/
+@[nolint defsWithUnderscore]
 noncomputable def clusterLeadingRoot (q : ℕ) (d : ℝ) : ℝ :=
   if h : 1 ≤ q ∧ 0 < d then (existsUnique_pos_root_clusterCharPolyReal h.1 h.2).choose else 1 + d
 /-- Specification of `clusterLeadingRoot`: positive real root of `clusterCharPolyReal q d`. -/
@@ -230,7 +230,7 @@ theorem one_lt_clusterLeadingRoot {q : ℕ} (hq : 1 ≤ q) {d : ℝ} (hd : 0 < d
     rw [isRoot_clusterCharPolyReal_iff]; ring
   · simp [clusterLeadingRoot, hd]
 
-/-- **Lemma `realproot` (`2021-06-25.tex`, lines 1174–1182)**: for `q ≥ 2` and `d > 0`,
+/-- **Lemma 3 (`2021-06-25.tex`, lines 1174–1182)**: for `q ≥ 2` and `d > 0`,
 `1 + d / (1 + d) ^ (q - 1) < clusterLeadingRoot q d < 1 + d`. -/
 theorem clusterLeadingRoot_bounds {q : ℕ} (hq : 2 ≤ q) {d : ℝ} (hd : 0 < d) :
     1 + d / (1 + d) ^ (q - 1) < clusterLeadingRoot q d ∧ clusterLeadingRoot q d < 1 + d := by
@@ -423,6 +423,7 @@ private lemma exists_root_enumeration {q : ℕ} (hq : 1 ≤ q) {d : ℝ} (hd : 0
 
 /-- Injective enumeration `Fin q → ℂ` of the `q` complex roots of `clusterCharPoly q d` for
 `q ≥ 1` and `d > 0`, sending `0` to `clusterLeadingRoot q d` (`0` when `d ≤ 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def clusterRoots (q : ℕ) (d : ℝ) : Fin q → ℂ :=
   if h : 1 ≤ q ∧ 0 < d then (exists_root_enumeration h.1 h.2).choose else fun _ ↦ 0
 @[simp] theorem clusterRoots_zero {q : ℕ} (hq : 1 ≤ q) {d : ℝ} (hd : 0 < d) :
@@ -451,10 +452,11 @@ theorem mem_range_clusterRoots_iff {q : ℕ} (hq : 1 ≤ q) {d : ℝ} (hd : 0 < 
   obtain ⟨i, _, hi⟩ := Finset.prod_eq_zero_iff.mp hz
   simp only [eval_sub, eval_X, eval_C, sub_eq_zero] at hi; exact ⟨i, hi.symm⟩
 
-/-! ### Lemma `sharproots`: argument-free sector, secondary root angle, and sharp radius bound -/
+/-! ### Lemma 4: argument-free sector, secondary root angle, and sharp radius bound -/
 
 /-- Auxiliary radius function `f(r) = r ^ (q - 1) * √(1 + r ^ 2 - 2 * r * cos (π / (q - 1)))`. -/
-@[expose] noncomputable def sharpRadiusFn (q : ℕ) (r : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def sharpRadiusFn (q : ℕ) (r : ℝ) : ℝ :=
   r ^ (q - 1) * Real.sqrt (1 + r ^ 2 - 2 * r * Real.cos (Real.pi / (q - 1 : ℝ)))
 theorem sharpRadiusFn_def (q : ℕ) (r : ℝ) :
     sharpRadiusFn q r =
@@ -567,6 +569,7 @@ private lemma existsUnique_sharpRadiusBound {q : ℕ} (hq : 3 ≤ q) {d : ℝ} (
     (strictMonoOn_sharpRadiusFn hq).injOn hr'_pos.le hr_pos.le (hr'_eq.trans hr_eq.symm)⟩
 
 /-- Positive inverse `f⁻¹(d)` solving `sharpRadiusFn q r = d` (`0` outside `q ≥ 3, d > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sharpRadiusBound (q : ℕ) (d : ℝ) : ℝ :=
   if h : 3 ≤ q ∧ 0 < d then (existsUnique_sharpRadiusBound h.1 h.2).choose else 0
 /-- Specification of `sharpRadiusBound`: positivity and inverse identity `f(f⁻¹(d)) = d`. -/
@@ -594,7 +597,7 @@ theorem sharpRadiusBound_le_rpow {q : ℕ} (hq : 3 ≤ q) {d : ℝ} (hd : 0 < d)
   rwa [← Real.rpow_natCast, ← Real.rpow_mul hr_pos.le, Nat.cast_sub (by omega : 1 ≤ q),
     Nat.cast_one, mul_one_div_cancel hq1_pos.ne', Real.rpow_one] at hrpow
 
-/-- **Lemma `sharproots` (argument-free sector)**: for `q ≥ 3` and `d > 0`, no complex root `z` of
+/-- **Lemma 4 (argument-free sector)**: for `q ≥ 3` and `d > 0`, no complex root `z` of
 `clusterCharPoly q d` satisfies `0 < z.arg ≤ π / (q - 1)`. -/
 theorem not_isRoot_of_arg_le_pi_div {q : ℕ} (hq : 3 ≤ q) {d : ℝ} (hd : 0 < d)
     {z : ℂ} (harg_pos : 0 < z.arg) (harg_le : z.arg ≤ Real.pi / (q - 1 : ℝ)) :
@@ -698,7 +701,7 @@ private lemma isRoot_polar_ratio {q : ℕ} (hq : 3 ≤ q) {d β : ℝ}
     (by simp only [Complex.sub_im, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im,
           Complex.add_im, Complex.I_re, Complex.I_im]; linarith [him_eq])
 
-/-- **Lemma `sharproots` (`2021-06-25.tex`, lines 1190–1236)**: for `q ≥ 3` and `d > 0`, there
+/-- **Lemma 4 (`2021-06-25.tex`, lines 1190–1236)**: for `q ≥ 3` and `d > 0`, there
 exists a complex root `z₁` of `clusterCharPoly q d` with `π / (q - 1) < z₁.arg ≤ 2 * π / q` and
 `‖z₁‖ ≤ sharpRadiusBound q d ≤ (d / sin (π / (q - 1))) ^ (1 / (q - 1))`. -/
 theorem exists_secondary_root_sharproots {q : ℕ} (hq : 3 ≤ q) {d : ℝ} (hd : 0 < d) :
@@ -771,7 +774,7 @@ theorem exists_secondary_root_sharproots {q : ℕ} (hq : 3 ≤ q) {d : ℝ} (hd 
   by_contra hgt; push Not at hgt
   linarith [strictMonoOn_sharpRadiusFn hq (sharpRadiusBound_pos hq hd).le (norm_nonneg z₁) hgt]
 
-/-! ### Lemma `secondary`: modulus strictly decreases with argument in `[0, π]` -/
+/-! ### Lemma 5: modulus strictly decreases with argument in `[0, π]` -/
 
 private lemma quadratic_root_im_zero {d : ℝ} (hd : 0 < d) {u : ℂ}
     (hu : (clusterCharPoly 2 d).IsRoot u) : u.im = 0 := by
@@ -841,7 +844,7 @@ theorem isRoot_conj_of_isRoot {q : ℕ} {d : ℝ} {z : ℂ} (hz : (clusterCharPo
   rw [isRoot_clusterCharPoly_iff] at hz ⊢
   simpa [map_sub, map_pow] using congrArg (starRingEnd ℂ) hz
 
-/-- Corollary of Lemma `secondary` (`2021-06-25.tex`, line 1266): for `q ≥ 2` and `d > 0`, there
+/-- Corollary of Lemma 5 (`2021-06-25.tex`, line 1266): for `q ≥ 2` and `d > 0`, there
 exists a root `z₁` of `clusterCharPoly q d` with smallest positive argument in `(0, π]`, and every
 non-leading root `z ≠ clusterLeadingRoot q d` satisfies `‖z‖ ≤ ‖z₁‖`. -/
 theorem exists_min_pos_arg_root_bound {q : ℕ} (hq : 2 ≤ q) {d : ℝ} (hd : 0 < d) :
@@ -916,9 +919,9 @@ theorem exists_min_pos_arg_root_bound {q : ℕ} (hq : 2 ≤ q) {d : ℝ} (hd : 0
   · exact (norm_lt_of_arg_lt_of_isRoot hq hd hz₁_root hw hz₁_arg_pos.le hlt_arg
       (Complex.arg_le_pi w)).le
 
-/-! ### Lemma `lower`: counterexample at `d = 3 / 2` and sharp repaired modulus lower bounds -/
+/-! ### Lemma 6: counterexample at `d = 3 / 2` and sharp repaired modulus lower bounds -/
 
-/-- **Counterexample to the `d ≥ 1` branch of Lemma `lower` (`2021-06-25.tex`, line 1278)**:
+/-- **Counterexample to the `d ≥ 1` branch of Lemma 6 (`2021-06-25.tex`, line 1278)**:
 for `q = 2` and `d = 3 / 2 > 1`, `z = ((1 - √7) / 2 : ℝ)` is a root of `clusterCharPoly 2 (3 / 2)`
 with `‖z‖ < ((3 / 2) / 2) ^ (1 / 2)`. -/
 theorem lower_counterexample_q_two :
@@ -942,7 +945,7 @@ theorem lower_counterexample_q_two :
   have : Real.sqrt 7 ^ 2 < (Real.sqrt 3 + 1) ^ 2 := by nlinarith [hsq7, hsq3, hgt3]
   nlinarith [Real.sqrt_nonneg 7, Real.sqrt_nonneg 3]
 
-/-- **Lemma `lower` (repaired `d ≤ 2` regime)**: for `q ≥ 2`, `0 < d ≤ 2`, and any complex root `z`
+/-- **Lemma 6 (repaired `d ≤ 2` regime)**: for `q ≥ 2`, `0 < d ≤ 2`, and any complex root `z`
 of `clusterCharPoly q d`, `(d / 2) ^ (1 / (q - 1)) ≤ ‖z‖`. -/
 theorem norm_lower_bound_le_two {q : ℕ} (hq : 2 ≤ q) {d : ℝ} (hd : 0 < d) (hd2 : d ≤ 2)
     {z : ℂ} (hz : (clusterCharPoly q d).IsRoot z) : (d / 2) ^ (1 / (q - 1 : ℝ)) ≤ ‖z‖ := by
@@ -961,7 +964,7 @@ theorem norm_lower_bound_le_two {q : ℕ} (hq : 2 ≤ q) {d : ℝ} (hd : 0 < d) 
       Nat.cast_sub (by omega : 1 ≤ q), Nat.cast_one, mul_one_div_cancel hq1_pos.ne',
       Real.rpow_one] at hrpow
 
-/-- **Lemma `lower` (repaired `2 ≤ d` regime)**: for `q ≥ 2`, `2 ≤ d`, and any complex root `z`
+/-- **Lemma 6 (repaired `2 ≤ d` regime)**: for `q ≥ 2`, `2 ≤ d`, and any complex root `z`
 of `clusterCharPoly q d`, `(d / 2) ^ (1 / q) ≤ ‖z‖`. -/
 theorem norm_lower_bound_ge_two {q : ℕ} (hq : 2 ≤ q) {d : ℝ} (hd2 : 2 ≤ d)
     {z : ℂ} (hz : (clusterCharPoly q d).IsRoot z) : (d / 2) ^ (1 / (q : ℝ)) ≤ ‖z‖ := by
@@ -985,7 +988,7 @@ theorem norm_lower_bound_ge_two {q : ℕ} (hq : 2 ≤ q) {d : ℝ} (hd2 : 2 ≤ 
   rwa [← Real.rpow_natCast, ← Real.rpow_mul (norm_nonneg z), mul_one_div_cancel hq_pos.ne',
     Real.rpow_one] at hrpow
 
-/-- **Lemma `lower` (unconditional minimum form)**: for all `q ≥ 2`, `d > 0`, and any complex root
+/-- **Lemma 6 (unconditional minimum form)**: for all `q ≥ 2`, `d > 0`, and any complex root
 `z` of `clusterCharPoly q d`, `min ((d / 2) ^ (1 / (q - 1))) ((d / 2) ^ (1 / q)) ≤ ‖z‖`. -/
 theorem norm_lower_bound_min {q : ℕ} (hq : 2 ≤ q) {d : ℝ} (hd : 0 < d)
     {z : ℂ} (hz : (clusterCharPoly q d).IsRoot z) :
@@ -1016,7 +1019,8 @@ theorem cardano_tartaglia_cubic {a b c u v s : ℂ}
   rw [depressed_cubic_shift a b c (u + v)]; exact cardano_tartaglia_depressed hu hv huv
 
 /-- Odd, order-preserving signed real cube root `t ↦ sign(t) * |t| ^ (1 / 3)`. -/
-@[expose] noncomputable def signedCbrt (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def signedCbrt (t : ℝ) : ℝ :=
   if 0 ≤ t then t ^ (1 / 3 : ℝ) else -((-t) ^ (1 / 3 : ℝ))
 theorem signedCbrt_def (t : ℝ) :
     signedCbrt t = if 0 ≤ t then t ^ (1 / 3 : ℝ) else -((-t) ^ (1 / 3 : ℝ)) := rfl
@@ -1049,13 +1053,15 @@ theorem cardano_real_root (a b c : ℝ)
 /-! ### Lemma `cubgen`: minimization and two-sided bounds for homogeneous cubics -/
 
 /-- Homogeneous cubic polynomial `e(x) = a * x ^ 3 + b * x ^ 2 - δ * x`. -/
-@[expose] def homogeneousCubic (a b δ x : ℝ) : ℝ := a * x ^ 3 + b * x ^ 2 - δ * x
+@[expose, nolint defsWithUnderscore]
+def homogeneousCubic (a b δ x : ℝ) : ℝ := a * x ^ 3 + b * x ^ 2 - δ * x
 theorem homogeneousCubic_def (a b δ x : ℝ) :
     homogeneousCubic a b δ x = a * x ^ 3 + b * x ^ 2 - δ * x := rfl
 @[simp] theorem homogeneousCubic_zero (a b δ : ℝ) : homogeneousCubic a b δ 0 = 0 := by
   simp [homogeneousCubic]
 /-- Positive critical point `x_min = (√(b ^ 2 + 3 * a * δ) - b) / (3 * a)`. -/
-@[expose] noncomputable def homogeneousCubicMin (a b δ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def homogeneousCubicMin (a b δ : ℝ) : ℝ :=
   (Real.sqrt (b ^ 2 + 3 * a * δ) - b) / (3 * a)
 theorem homogeneousCubicMin_def (a b δ : ℝ) :
     homogeneousCubicMin a b δ = (Real.sqrt (b ^ 2 + 3 * a * δ) - b) / (3 * a) := rfl
@@ -1111,7 +1117,7 @@ theorem homogeneousCubic_lt_on_nonneg_of_ne {a b δ : ℝ} (ha : 0 < a) (hb : 0 
     (show 0 < a * (x + 2 * homogeneousCubicMin a b δ) + b by positivity)
   linarith [homogeneousCubic_sub_min_eq ha hb hδ x]
 
-/-- **Lemma `cubgen`(a) (`2021-06-25.tex`, line 1358)**: two-sided bounds on `x_min`. -/
+/-- **Lemma 8(a) (`2021-06-25.tex`, line 1358)**: two-sided bounds on `x_min`. -/
 theorem homogeneousCubicMin_bounds {a b δ : ℝ} (ha : 0 < a) (hb : 0 < b) (hδ : 0 < δ) :
     δ / (2 * Real.sqrt (b ^ 2 + 3 * a * δ)) ≤ homogeneousCubicMin a b δ ∧
       homogeneousCubicMin a b δ ≤ δ / (2 * b) := by
@@ -1122,7 +1128,7 @@ theorem homogeneousCubicMin_bounds {a b δ : ℝ} (ha : 0 < a) (hb : 0 < b) (hδ
   exact ⟨div_le_div_of_nonneg_left hδ.le (by linarith) (by linarith),
     div_le_div_of_nonneg_left hδ.le (by positivity) (by linarith)⟩
 
-/-- **Lemma `cubgen`(b) (`2021-06-25.tex`, lines 1359–1360)**: two-sided bounds on `e(x_min)`. -/
+/-- **Lemma 8(b) (`2021-06-25.tex`, lines 1359–1360)**: two-sided bounds on `e(x_min)`. -/
 theorem homogeneousCubic_min_val_bounds {a b δ : ℝ} (ha : 0 < a) (hb : 0 < b) (hδ : 0 < δ) :
     -(δ ^ 2 / (Real.sqrt (b ^ 2 + 3 * a * δ) + b)) ≤
         homogeneousCubic a b δ (homogeneousCubicMin a b δ) ∧
@@ -1148,8 +1154,8 @@ theorem homogeneousCubic_min_val_bounds {a b δ : ℝ} (ha : 0 < a) (hb : 0 < b)
     have hlhs : (δ / (S + b)) ^ 2 * ((S + b) / 2) = δ ^ 2 / (2 * (S + b)) := by field_simp [hSb_ne]
     linarith
 
-/-- **Exact closed form for the cubic minimum (`2021-06-25.tex`, Remark at lines 431–435 and
-derivation at lines 1460–1464, with corrected denominator `27 * a ^ 2`)**. -/
+/-- **Exact closed form for the cubic minimum (`2021-06-25.tex`, Remark 3 at lines 425–436,
+with corrected denominator `27 * a ^ 2`)**. -/
 theorem homogeneousCubic_min_exact {a b δ : ℝ} (ha : 0 < a) (hrad : 0 ≤ b ^ 2 + 3 * a * δ) :
     homogeneousCubic a b δ (homogeneousCubicMin a b δ) =
       (2 * b ^ 3 + 9 * a * b * δ - 2 * (Real.sqrt (b ^ 2 + 3 * a * δ)) ^ 3) / (27 * a ^ 2) := by

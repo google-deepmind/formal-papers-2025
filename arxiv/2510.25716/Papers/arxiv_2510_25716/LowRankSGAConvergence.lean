@@ -725,7 +725,7 @@ theorem lrsga_local_linear_convergence_of_contDiff3 {m n : ℕ}
         _ < 2 * (h_mon / L_B ^ 2) := lt_mul_of_one_lt_left hpos one_lt_two
         _ = 2 * h_mon / L_B ^ 2 := (mul_div_assoc 2 h_mon (L_B ^ 2)).symm
     obtain ⟨q₀, -, hq₀_lt1, hcontr_B⟩ :=
-      stronglyMonotone_forwardStep_contraction hLB hLB_pos hstrong_B hη hη_lt
+      stronglyMonotone_forwardStep_contraction hLB hstrong_B hη hη_lt
     have hw_pre : zStar ∈ (sumEuclideanEquiv m n) ⁻¹' interior Ω := by
       simpa [zStar] using hwStar_int
     have hf_diff_dx : DifferentiableAt ℝ (partialGradX f) zStar :=

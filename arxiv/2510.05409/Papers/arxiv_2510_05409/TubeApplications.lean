@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo L. Dattori da Silva, André Pedroso
-   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409,
+   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409v1,
    https://arxiv.org/abs/2510.05409. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,44 +12,43 @@ module
 
 public import Papers.arxiv_2510_05409.TubeSolvability
 
+public import Mathlib.NumberTheory.Transcendental.Liouville.LiouvilleNumber
+
 /-!
 # Tube-Type Vector Fields on $\mathbb{T}^1 \times G$ and $\mathbb{T}^2$: Main Theorems
 
-This module completes Section 5 (`\label{sect_tube}`) of Dattori da Silva and Pedroso Kowacs
+This module completes Section 5 of Dattori da Silva and Pedroso Kowacs
 (`arXiv:2510.05409v1`), proving the variable-coefficient main theorems and corollaries on full
 untruncated Sobolev spaces `H^1(\mathbb{T}^1 \times G)` (`FourierSeq (tubeProductModel models)`):
 
-* `theo_poincare_tube_counterexample_u2`: Source Erratum 2 counterexample (`main.tex:1118–1121`)
+* `theo_poincare_tube_counterexample_u2`: Source note 2 counterexample (`main.tex:1118–1121`)
   on `G = U(2) \times U(2)` with `\alpha = \mathrm{liouvilleNumber}\, 3`.
-* `tubeFourierPsiInv_grad_counterexample_unscaled_var`: Source Erratum 3 counterexample
+* `tubeFourierPsiInv_grad_counterexample_unscaled_var`: Source note 3 counterexample
   (`main.tex:1143, 1146, 1192`) on `\mathbb{T}^2` with `a(t) = \frac{1}{2}\cos t`, showing that
   `\|\nabla(\Psi^{-1} f)\|_{L^2}` can strictly exceed
   `\sqrt{\mathrm{var}(a) + 1}\,\|\nabla f\|_{L^2}`.
 * `coro_tube_1_fixed_delta_mp`, `coro_tube_1_fixed_delta_mpr`, `coro_tube_1_fixed_delta_iff`,
   `coro_tube_1_fixed_delta_unit_mp`, `coro_tube_1_fixed_delta_unit_mpr`: fixed-`\delta`
-  quantitative equivalence in Corollary 5.2 (`\label{coro_tube_1}`) with explicit variance
+  quantitative equivalence in Corollary 5.2 with explicit variance
   constants `c / (2(C_X \mathrm{var}(a) + 1))^{(\delta - 1)/2}`.
-* `theo_poincare_tube_iff`: Theorem 5.1 (`\label{theo_poincare_tube}`) on full
+* `theo_poincare_tube_iff`: Theorem 5.1 on full
   `(\ker Y|_{H^1(\mathbb{T}^1 \times G)})^\perp`.
-* `coro_tube_1`: Corollary 5.2 (`\label{coro_tube_1}`), four-way equivalence between directional
+* `coro_tube_1`: Corollary 5.2, four-way equivalence between directional
   Poincaré for `Y`, directional Poincaré for `Y_0`, global solvability of `Y`
   (`IsTubeGloballySolvable`), and global solvability of `Y_0` (`IsGloballySolvable`).
 * `coro_tube_t2_iff`, `coro_tube_t2_of_gt_irrationalityExponent`, `coro_tube_t2_of_quadratic`:
-  Corollary 5.3 (`\label{coro_tube_t2}`) on full mean-zero `H^1(\mathbb{T}^2)`.
+  Corollary 5.3 on full mean-zero `H^1(\mathbb{T}^2)`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Matrix Real
-open scoped InnerProductSpace BigOperators ENNReal ContDiff
-
+open scoped InnerProductSpace BigOperators ENNReal ContDiff Manifold
 namespace Papers.arxiv_2510_05409
+/-! ### 1. Counterexample on $U(2) \times U(2)$ (`main.tex:1118–1121`) -/
+section TubeDiscrepancyCounterexample
 
-/-! ### 1. Source Erratum 2 counterexample on $U(2) \times U(2)$ (`main.tex:1118–1121`) -/
-
-section TubeErratumCounterexample
-
-/-- **Source Erratum 2 counterexample (`main.tex:1118–1121`) on `G = U(2) \times U(2)`**:
+/-- **Counterexample on `G = U(2) \times U(2)` (`main.tex:1118–1121`)**:
 For `\alpha = \mathrm{liouvilleNumber}\, 3` (`Liouville \alpha`) and
 `X = \mathrm{diag}(0, i\alpha) \oplus \mathrm{diag}(0, -i)` on `G = U(2) \times U(2)`
 with `a(t) \equiv 1` (`a_0 = 1`), on the irreducible representations `\xi_{q, p}` of highest weight
@@ -203,9 +202,9 @@ theorem theo_poincare_tube_counterexample_u2 :
     _ ≤ C * (laplacianWeight (νU2 q p)) ^ (-(δ - 1)) :=
         mul_le_mul_of_nonneg_left hw_rpow hC.le
 
-end TubeErratumCounterexample
+end TubeDiscrepancyCounterexample
 
-/-! ### 2. Source Erratum 3 counterexample on $\mathbb{T}^2$ (`main.tex:1143, 1146, 1192`) -/
+/-! ### 2. Gradient-bound counterexample on $\mathbb{T}^2$ (`main.tex:1143, 1146, 1192`) -/
 
 section TubeGradientCounterexample
 
@@ -217,43 +216,7 @@ theorem torus1DerivEig_sq_le (ξ : Fin 1 → ℤ) (r : Fin (torusIrrepModel 1 ξ
     (torus1DerivEig ξ r) ^ 2 ≤ 1 * torusLaplacianEig ξ := by
   simp [torus1DerivEig, torusLaplacianEig_def]
 
-private lemma circleFourierCoeff_sq_tsum {h : ℝ → ℂ} (hh : ContDiff ℝ ∞ h)
-    (hper : Function.Periodic h (2 * Real.pi)) :
-    (Summable fun k : ℤ => ‖circleFourierCoeff h k‖ ^ 2) ∧
-    (∑' k : ℤ, ‖circleFourierCoeff h k‖ ^ 2) =
-      (2 * Real.pi)⁻¹ * ∫ t in (0 : ℝ)..(2 * Real.pi), ‖h t‖ ^ 2 := by
-  have hs1 := summable_norm_circleFourierCoeff hh hper
-  have hsq : Summable fun k : ℤ => ‖circleFourierCoeff h k‖ ^ 2 :=
-    Summable.of_nonneg_of_le (fun _ => sq_nonneg _)
-      (fun k => by
-        rw [sq]
-        exact mul_le_mul_of_nonneg_right (hs1.le_tsum k fun _ _ => norm_nonneg _) (norm_nonneg _))
-      (hs1.mul_left _)
-  refine ⟨hsq, ?_⟩
-  have hstar_cd : ContDiff ℝ ∞ (fun t => star (h t)) :=
-    Complex.conjCLE.contDiff.comp hh
-  have hstar_per : Function.Periodic (fun t => star (h t)) (2 * Real.pi) :=
-    fun t => congrArg star (hper t)
-  have hconv := circleFourierCoeff_mul_conv hstar_cd hstar_per hh hper 0 0
-  simp only [zero_sub, sub_zero, circleFourierCoeff_star] at hconv
-  have hlhs : (∑' n : ℤ, star (circleFourierCoeff h n) * circleFourierCoeff h n) =
-      ((∑' n : ℤ, ‖circleFourierCoeff h n‖ ^ 2 : ℝ) : ℂ) := by
-    rw [Complex.ofReal_tsum]
-    refine tsum_congr fun n => ?_
-    rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-  have hrhs : circleFourierCoeff (fun t => star (h t) * h t) 0 =
-      (((2 * Real.pi)⁻¹ * ∫ t in (0 : ℝ)..(2 * Real.pi), ‖h t‖ ^ 2 : ℝ) : ℂ) := by
-    rw [circleFourierCoeff_eq_intervalIntegral]
-    simp only [neg_zero, fourier_zero, one_mul]
-    have hfn : (fun t : ℝ => star (h t) * h t) = fun t => ((‖h t‖ ^ 2 : ℝ) : ℂ) :=
-      funext fun t => by
-        rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-    rw [hfn, intervalIntegral.integral_ofReal]
-    push_cast; rfl
-  rw [hlhs, hrhs] at hconv
-  exact Complex.ofReal_injective hconv
-
-/-- **Source Erratum 3 counterexample (`main.tex:1143, 1146, 1192`) on `\mathbb{T}^2`**:
+/-- **Counterexample on `\mathbb{T}^2` (`main.tex:1143, 1146, 1192`)**:
 In `main.tex:1143`, expanding `|\partial_t(\widehat{\Psi^{-1} f})(t, \xi)|^2` drops the cross term
 `2\mathrm{Re}\langle \partial_t\widehat{f}, i\mu_r(\xi)(a(t) - a_0)\widehat{f}\rangle` and claims
 `\|\nabla(\Psi^{-1} f)\|_{L^2} \le (\mathrm{var}(a) + 1)^{1/2} \|\nabla f\|_{L^2}`.
@@ -313,20 +276,14 @@ theorem tubeFourierPsiInv_grad_counterexample_unscaled_var :
     have hderiv : ∀ t : ℝ, HasDerivAt F (Real.cos t ^ 2) t := fun t => by
       have h1 : HasDerivAt (fun x : ℝ => x / 2) (1 / 2) t := by
         simpa using (hasDerivAt_id t).div_const (2 : ℝ)
-      have h2 : HasDerivAt (fun x : ℝ => Real.sin (2 * x) / 4) (Real.cos (2 * t) * 2 / 4) t := by
-        have hm : HasDerivAt (fun x : ℝ => 2 * x) 2 t := by
-          simpa using (hasDerivAt_id t).const_mul (2 : ℝ)
-        exact (hm.sin).div_const 4
-      convert h1.add h2 using 1
-      have hc2 := Real.cos_two_mul t
-      linarith
+      have h2 := (((hasDerivAt_id t).const_mul (2 : ℝ)).sin).div_const 4
+      refine (h1.add h2).congr_deriv ?_
+      dsimp only [id_eq]; rw [Real.cos_two_mul]; ring
     rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => hderiv t)
       ((Real.continuous_cos.pow 2).intervalIntegrable _ _)]
     dsimp only [F]
-    have hs4 : Real.sin (2 * (2 * Real.pi)) = 0 := by
-      rw [show 2 * (2 * Real.pi) = 2 * Real.pi + 2 * Real.pi by ring,
-        Real.sin_add_two_pi, Real.sin_two_pi]
-    rw [hs4, mul_zero, Real.sin_zero]; ring
+    rw [show 2 * (2 * Real.pi) = 2 * Real.pi + 2 * Real.pi by ring, Real.sin_add_two_pi,
+      Real.sin_two_pi, mul_zero, Real.sin_zero]; ring
   -- Evaluate `gradientNormSq` when `u` is supported on `ξ₁` with phase-factor modes.
   have hgrad_phase : ∀ (w : ℝ) (u : FourierSeq (tubeProductModel (torusIrrepModel 1))),
       (∀ (k : ℤ) (ξ : Fin 1 → ℤ), ξ ≠ ξ₁ → u (k, ξ) = 0) →
@@ -373,109 +330,47 @@ theorem tubeFourierPsiInv_grad_counterexample_unscaled_var :
       rw [intervalIntegral.integral_const_mul, hint_cos2]
       have hpi_ne : (Real.pi : ℝ) ≠ 0 := Real.pi_ne_zero
       field_simp [hpi_ne]; ring
-    have hhs_ξ1 : ∀ k : ℤ, hsNorm (u (k, ξ₁)) ^ 2 = ‖circleFourierCoeff h k‖ ^ 2 := fun k => by
-      rw [hsNorm_sq]
-      have hd1 : (tubeProductModel (torusIrrepModel 1) (k, ξ₁)).dim = 1 := by
-        simp [tubeProductModel_dim]
-      let r0 : Fin (tubeProductModel (torusIrrepModel 1) (k, ξ₁)).dim := ⟨0, by omega⟩
-      have huniv : (Finset.univ :
-          Finset (Fin (tubeProductModel (torusIrrepModel 1) (k, ξ₁)).dim)) = {r0} := by
-        ext x; simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
-        exact Fin.ext (by omega)
-      rw [huniv, Finset.sum_singleton, Finset.sum_singleton]
-      exact congrArg (fun z : ℂ => ‖z‖ ^ 2) (hval k)
-    have hdim1_cast : ∀ p : ℤ × (Fin 1 → ℤ),
-        ((tubeProductModel (torusIrrepModel 1) p).dim : ℝ) = 1 :=
-      fun _ => by simp [tubeProductModel_dim]
-    have hswap : Summable fun q : (Fin 1 → ℤ) × ℤ =>
-        ((tubeProductModel (torusIrrepModel 1) (q.2, q.1)).dim : ℝ) *
-          tubeLaplacianEig torusLaplacianEig (q.2, q.1) * hsNorm (u (q.2, q.1)) ^ 2 := by
-      rw [summable_prod_of_nonneg fun q => mul_nonneg (mul_nonneg (Nat.cast_nonneg _)
-        (tubeLaplacianEig_nonneg torusLaplacianEig_nonneg (q.2, q.1))) (sq_nonneg _)]
-      refine ⟨fun ξ => ?_, summable_of_ne_finset_zero (s := {ξ₁}) fun ξ hξ => ?_⟩
-      · by_cases hξ : ξ = ξ₁
-        · subst hξ
-          refine (hsd.add hs0).congr fun k => ?_
-          dsimp only
-          have heig1 : torusLaplacianEig ξ₁ = 1 := by simp [torusLaplacianEig_def, ξ₁]
-          rw [hdim1_cast (k, ξ₁), one_mul, tubeLaplacianEig_def, heig1, hhs_ξ1 k]
-          ring
-        · exact summable_zero.congr fun k => by
-            dsimp only
-            rw [hzero_ne k ξ hξ, hsNorm_zero]; ring
-      · rw [Finset.mem_singleton] at hξ
-        have h0 : (fun k : ℤ =>
-            ((tubeProductModel (torusIrrepModel 1) (k, ξ)).dim : ℝ) *
-              tubeLaplacianEig torusLaplacianEig (k, ξ) * hsNorm (u (k, ξ)) ^ 2) =
-            fun _ => 0 :=
-          funext fun k => by rw [hzero_ne k ξ hξ, hsNorm_zero]; ring
-        rw [h0]
-        exact tsum_zero
-    rw [gradientNormSq_def,
-      ← (Equiv.prodComm (Fin 1 → ℤ) ℤ).tsum_eq (fun p : ℤ × (Fin 1 → ℤ) =>
-        ((tubeProductModel (torusIrrepModel 1) p).dim : ℝ) *
-          tubeLaplacianEig torusLaplacianEig p * hsNorm (u p) ^ 2)]
-    change (∑' q : (Fin 1 → ℤ) × ℤ,
-        ((tubeProductModel (torusIrrepModel 1) (q.2, q.1)).dim : ℝ) *
-          tubeLaplacianEig torusLaplacianEig (q.2, q.1) * hsNorm (u (q.2, q.1)) ^ 2) = _
-    rw [hswap.tsum_prod, tsum_eq_single ξ₁]
-    · have heig1 : torusLaplacianEig ξ₁ = 1 := by simp [torusLaplacianEig_def, ξ₁]
-      have hfn_eq : (fun k : ℤ =>
-          ((tubeProductModel (torusIrrepModel 1) (k, ξ₁)).dim : ℝ) *
-            tubeLaplacianEig torusLaplacianEig (k, ξ₁) * hsNorm (u (k, ξ₁)) ^ 2) =
-          fun k : ℤ => (k : ℝ) ^ 2 * ‖circleFourierCoeff h k‖ ^ 2 +
-            ‖circleFourierCoeff h k‖ ^ 2 := funext fun k => by
-        rw [hdim1_cast (k, ξ₁), one_mul, tubeLaplacianEig_def, heig1, hhs_ξ1 k]; ring
-      rw [hfn_eq, hsd.tsum_add hs0, hsum_d, hsum0]; ring
-    · intro ξ hξ
-      have h0 : (fun k : ℤ =>
-          ((tubeProductModel (torusIrrepModel 1) (k, ξ)).dim : ℝ) *
-            tubeLaplacianEig torusLaplacianEig (k, ξ) * hsNorm (u (k, ξ)) ^ 2) =
-          fun _ => 0 :=
-        funext fun k => by rw [hzero_ne k ξ hξ, hsNorm_zero]; ring
-      rw [h0]
-      exact tsum_zero
+    have hhs_ξ1 : ∀ k : ℤ,
+        u (k, ξ₁) ⟨0, by simp [tubeProductModel_dim]⟩ ⟨0, by simp [tubeProductModel_dim]⟩ =
+          circleFourierCoeff h k := hval
+    have heig1 : torusLaplacianEig ξ₁ = 1 := by simp [torusLaplacianEig_def, ξ₁]
+    have hsum_term : Summable fun k : ℤ =>
+        tubeLaplacianEig torusLaplacianEig (k, ξ₁) *
+          ‖u (k, ξ₁) ⟨0, by simp [tubeProductModel_dim]⟩
+            ⟨0, by simp [tubeProductModel_dim]⟩‖ ^ 2 := by
+      refine (hsd.add hs0).congr fun k => ?_
+      rw [tubeLaplacianEig_def, heig1, hhs_ξ1 k]; ring
+    rw [gradientNormSq_singleFreq_oneDim torusLaplacianEig_nonneg ξ₁
+      (torusIrrepModel_dim 1 ξ₁) u hzero_ne hsum_term]
+    have hfn_eq : (fun k : ℤ =>
+        tubeLaplacianEig torusLaplacianEig (k, ξ₁) *
+          ‖u (k, ξ₁) ⟨0, by simp [tubeProductModel_dim]⟩
+            ⟨0, by simp [tubeProductModel_dim]⟩‖ ^ 2) =
+        fun k : ℤ => (k : ℝ) ^ 2 * ‖circleFourierCoeff h k‖ ^ 2 +
+          ‖circleFourierCoeff h k‖ ^ 2 := funext fun k => by
+      rw [tubeLaplacianEig_def, heig1, hhs_ξ1 k]; ring
+    rw [hfn_eq, hsd.tsum_add hs0, hsum_d, hsum0]; ring
   -- Verify mode formulas for `f` (`w = 1`) and `tubeFourierPsiInv a torus1DerivEig f` (`w = 2`).
   let r0_ξ1 : Fin (torusIrrepModel 1 ξ₁).dim := ⟨0, (torusIrrepModel 1 ξ₁).dim_pos⟩
-  have hg₀_ne : ∀ (m : ℤ) (ξ : Fin 1 → ℤ), ξ ≠ ξ₁ → g₀ (m, ξ) = 0 :=
-    fun m ξ hξ => singleModeCol_apply_ne (fun h => hξ (Prod.mk.inj h).2) e₀ _
+  have hr0 : r0_ξ1 = ⟨0, by simp⟩ := Fin.ext rfl
   have hg₀_ξ1 : ∀ m : ℤ,
       g₀ (m, ξ₁) r0_ξ1 r0_ξ1 = if m = 0 then (1 : ℂ) else 0 := fun m => by
     by_cases hm : m = 0
-    · subst hm
-      dsimp only [g₀]
-      rw [singleModeCol_apply_self]
-      have hfin : (r0_ξ1 : Fin (tubeProductModel (torusIrrepModel 1) (0, ξ₁)).dim) =
-          ⟨0, by simp⟩ := Fin.ext rfl
-      change (if (r0_ξ1 : Fin (tubeProductModel (torusIrrepModel 1) (0, ξ₁)).dim) =
-          ⟨0, by simp⟩ then (1 : ℂ) else 0) =
-        if (0 : ℤ) = 0 then 1 else 0
-      rw [hfin]
-      simp only [↓reduceIte]
-    · change singleModeCol (0, ξ₁) e₀ _ (m, ξ₁) r0_ξ1 r0_ξ1 = if m = 0 then 1 else 0
-      rw [singleModeCol_apply_ne (fun h => hm (Prod.mk.inj h).1)]
-      simp only [hm, ↓reduceIte]; rfl
+    · subst hm; rw [hr0]; dsimp only [g₀]; rw [singleModeCol_apply_self]; rfl
+    · dsimp only [g₀]; rw [singleModeCol_apply_ne (fun h => hm (Prod.mk.inj h).1)]
+      simp [hm]; rfl
   have hf_ne : ∀ (k : ℤ) (ξ : Fin 1 → ℤ), ξ ≠ ξ₁ → f (k, ξ) = 0 := fun k ξ hξ => by
-    ext r c
-    change Fin (torusIrrepModel 1 ξ).dim at r c
-    change tubeFourierPsiInv a torus1DerivEig g₀ (k, ξ) r c = 0
-    rw [tubeFourierPsiInv_eq_neg, tubeFourierPsi_apply_mk]
-    have h0 : (fun m : ℤ => g₀ (m, ξ) r c) = fun _ => 0 :=
-      funext fun m => by rw [hg₀_ne m ξ hξ]; rfl
-    rw [h0, circleConvSeq_zero_right]
+    simpa [f, tubeFourierPsiInv_eq_neg, g₀] using
+      tubeFourierPsi_singleModeCol_oneDim_ne (-a) torus1DerivEig 0 ξ₁ e₀ _ hξ
   have hf_val : ∀ k : ℤ,
       f (k, ξ₁) ⟨0, by simp [tubeProductModel_dim]⟩ ⟨0, by simp [tubeProductModel_dim]⟩ =
         circleFourierCoeff (tubePhaseExp (-a) 1) k := fun k => by
-    change tubeFourierPsiInv a torus1DerivEig g₀ (k, ξ₁) r0_ξ1 r0_ξ1 = _
-    rw [tubeFourierPsiInv_eq_neg, tubeFourierPsi_apply_mk]
-    have heig1 : torus1DerivEig ξ₁ r0_ξ1 = 1 := by simp [torus1DerivEig, ξ₁]
-    rw [heig1, circleConvSeq_def]
-    have hfn : (fun m : ℤ =>
-        circleFourierCoeff (tubePhaseExp (-a) 1) (k - m) * g₀ (m, ξ₁) r0_ξ1 r0_ξ1) =
-        fun m => if m = 0 then circleFourierCoeff (tubePhaseExp (-a) 1) (k - m) else 0 :=
-      funext fun m => by rw [hg₀_ξ1 m, mul_ite, mul_one, mul_zero]
-    rw [hfn, tsum_eq_single 0 (fun m hm => by simp only [hm, ↓reduceIte])]
-    simp only [↓reduceIte, sub_zero]
+    have h := tubeFourierPsi_singleModeCol_oneDim_self (-a) torus1DerivEig 0 ξ₁ e₀
+      ⟨0, by simp [tubeProductModel_dim]⟩ r0_ξ1 rfl (Fin.ext rfl) k
+    rw [show torus1DerivEig ξ₁ r0_ξ1 = 1 by simp [torus1DerivEig, ξ₁], sub_zero] at h
+    dsimp only [f, g₀]; rw [tubeFourierPsiInv_eq_neg]
+    refine Eq.trans ?_ h
+    congr 2
   have hf2_ne : ∀ (k : ℤ) (ξ : Fin 1 → ℤ), ξ ≠ ξ₁ →
       tubeFourierPsiInv a torus1DerivEig f (k, ξ) = 0 := fun k ξ hξ => by
     ext r c
@@ -508,9 +403,7 @@ theorem tubeFourierPsiInv_grad_counterexample_unscaled_var :
       zero_lt_one hc_g0 k]
     have hmul2 : (fun t => tubePhaseExp (-a) 1 t * tubePhaseExp (-a) 1 t) =
         tubePhaseExp (-a) 2 := by
-      ext t
-      simp only [tubePhaseExp_def, ← Complex.exp_add]
-      congr 1; push_cast; ring
+      ext t; simp only [tubePhaseExp_def, ← Complex.exp_add]; congr 1; push_cast; ring
     rw [hmul2, circleConvSeq_def]
     have hfn : (fun m : ℤ =>
         circleFourierCoeff (tubePhaseExp (-a) 2) (k - m) * g₀ (m, ξ₁) r0_ξ1 r0_ξ1) =
@@ -527,17 +420,296 @@ theorem tubeFourierPsiInv_grad_counterexample_unscaled_var :
   rw [gradientNorm_def, gradientNorm_def, hgsq_f, hgsq_f2, ← Real.sqrt_mul hvar_pos]
   exact Real.sqrt_lt_sqrt (by positivity) (by linarith)
 
+/-- **Counterexample for Definition 3.3's `H^1`-orthogonality vs. `orthKerTubeH1`**
+(`main.tex:349–351, 1101, 1148–1174`): for `G = \mathbb{T}^1`, `X = \partial_x`, and
+`a(t) = \cos t` (`a_0 = 0`), `u = \Psi_{a, \partial_x}(e^{ix}) \in \ker Y|_{H^1}` and
+`f = \Psi_{a, \partial_x}(e^{i(t+x)}) \in C^\infty(\mathbb{T}^2)` satisfy
+`f \in (\ker Y|_{H^1})^{\perp_{L^2}}` (`f \in orthKerTubeH1`), yet
+`\langle f, u \rangle_{H^1} = -1/2 \ne 0`, showing why `orthKerTubeH1` uses the `L^2` inner
+product `sobolevInner ... 0` rather than the `H^1` inner product `sobolevInner ... 1`. -/
+theorem remark_tube_ran_ker_H1_orth_counterexample :
+    let a : ℝ → ℝ := fun t => Real.cos t
+    let ξ₁ : Fin 1 → ℤ := fun _ => 1
+    let e₀ : EuclideanSpace ℂ (Fin (tubeProductModel (torusIrrepModel 1) (0, ξ₁)).dim) :=
+      WithLp.toLp 2 fun _ => (1 : ℂ)
+    let e₁ : EuclideanSpace ℂ (Fin (tubeProductModel (torusIrrepModel 1) (1, ξ₁)).dim) :=
+      WithLp.toLp 2 fun _ => (1 : ℂ)
+    let u₀ : FourierSeq (tubeProductModel (torusIrrepModel 1)) :=
+      singleModeCol (0, ξ₁) e₀ ⟨0, by simp [tubeProductModel_dim]⟩
+    let f₀ : FourierSeq (tubeProductModel (torusIrrepModel 1)) :=
+      singleModeCol (1, ξ₁) e₁ ⟨0, by simp [tubeProductModel_dim]⟩
+    let u := tubeFourierPsi a torus1DerivEig u₀
+    let f := tubeFourierPsi a torus1DerivEig f₀
+    MemSmooth (tubeLaplacianEig torusLaplacianEig) u ∧
+    MemSmooth (tubeLaplacianEig torusLaplacianEig) f ∧
+    tubeFourierY a torus1DerivEig u = 0 ∧
+    f ∈ orthKerTubeH1 torusLaplacianEig a torus1DerivEig ∧
+    sobolevInner (tubeLaplacianEig torusLaplacianEig) 1 f u ≠ 0 := by
+  intro a ξ₁ e₀ e₁ u₀ f₀ u f
+  have ha : ContDiff ℝ ∞ a := Real.contDiff_cos
+  have ha_per : Function.Periodic a (2 * Real.pi) := Real.cos_periodic
+  have ha_mean : tubeCircleMean a = 0 := by
+    rw [tubeCircleMean_def]; simp [a, integral_cos]
+  have hμ_bound : ∃ B > 0, ∀ (ξ : Fin 1 → ℤ) (r : Fin (torusIrrepModel 1 ξ).dim),
+      |torus1DerivEig ξ r| ≤ B * laplacianWeight (torusLaplacianEig ξ) :=
+    ⟨1, zero_lt_one, fun ξ r => by
+      rw [one_mul, ← Real.sqrt_sq_eq_abs, laplacianWeight_def]
+      exact Real.sqrt_le_sqrt (by nlinarith [torus1DerivEig_sq_le ξ r])⟩
+  have hu₀_sm : MemSmooth (tubeLaplacianEig torusLaplacianEig) u₀ :=
+    fun s => memSobolev_singleModeCol (tubeLaplacianEig torusLaplacianEig) s (0, ξ₁) e₀ _
+  have hf₀_sm : MemSmooth (tubeLaplacianEig torusLaplacianEig) f₀ :=
+    fun s => memSobolev_singleModeCol (tubeLaplacianEig torusLaplacianEig) s (1, ξ₁) e₁ _
+  have hu_sm := memSmooth_tubeFourierPsi torusLaplacianEig_nonneg ha ha_per
+    torus1DerivEig hμ_bound hu₀_sm
+  have hf_sm := memSmooth_tubeFourierPsi torusLaplacianEig_nonneg ha ha_per
+    torus1DerivEig hμ_bound hf₀_sm
+  have hY0_u0 : multiplierApply (tubeSymbolY0 (tubeCircleMean a) torus1DerivEig) u₀ = 0 := by
+    ext p r c
+    by_cases hp : p = (0, ξ₁)
+    · subst hp
+      dsimp only [u₀]
+      rw [multiplierApply_apply, tubeSymbolY0_def]
+      simp only [ha_mean, Int.cast_zero, zero_mul, add_zero, Complex.ofReal_zero, mul_zero]
+      rw [Matrix.diagonal_zero, Matrix.zero_mul]; rfl
+    · rw [multiplierApply_singleModeCol, singleModeCol_apply_ne hp]; rfl
+  have hYu : tubeFourierY a torus1DerivEig u = 0 := by
+    dsimp only [u]
+    rw [tubeFourierY_psi torusLaplacianEig_nonneg ha ha_per torus1DerivEig hu₀_sm.memDistribution,
+      hY0_u0, tubeFourierPsi_zero]
+  have hf_orth : f ∈ orthKerTubeH1 torusLaplacianEig a torus1DerivEig := by
+    rw [mem_orthKerTubeH1_iff_psiInv_mem_orthKerSobolev torusLaplacianEig_nonneg ha ha_per
+      torus1DerivEig zero_lt_one torus1DerivEig_sq_le hf_sm.memDistribution]
+    rw [tubeFourierPsiInv_psi torusLaplacianEig_nonneg ha ha_per torus1DerivEig
+      hf₀_sm.memDistribution, mem_orthKerSobolev_iff]
+    refine ⟨by simpa using hf₀_sm 1, fun v hv hYv => ?_⟩
+    have hv1 : v (1, ξ₁) = 0 := by
+      ext r c
+      have h0 := congrArg (fun seq : FourierSeq (tubeProductModel (torusIrrepModel 1)) =>
+        seq (1, ξ₁) r c) hYv
+      rw [multiplierApply_apply, tubeSymbolY0_def] at h0
+      simp only [Matrix.mul_apply, Matrix.diagonal_apply, ha_mean, Int.cast_one, zero_mul,
+        add_zero, Complex.ofReal_zero, mul_one, Pi.zero_apply, Matrix.zero_apply] at h0
+      rw [Fintype.sum_eq_single r fun j hj => absurd (Fin.ext (by
+        have := j.isLt; have := r.isLt
+        simp only [tubeProductModel_dim, torusIrrepModel_dim] at *; omega)) hj] at h0
+      simp only [↓reduceIte, mul_eq_zero, Complex.I_ne_zero, false_or] at h0; exact h0
+    rw [sobolevInner_def]
+    have hterm0 : ∀ p : ℤ × (Fin 1 → ℤ),
+        ((tubeProductModel (torusIrrepModel 1) p).dim : ℂ) *
+          (laplacianWeight (tubeLaplacianEig torusLaplacianEig p) ^
+            ((2 : ℝ) * (1 + (1 - 1))) : ℝ) * hsInner (f₀ p) (v p) = 0 := fun p => by
+      by_cases hp : p = (1, ξ₁)
+      · subst hp; rw [hv1, hsInner_def]
+        simp only [Matrix.zero_apply, mul_zero, Finset.sum_const_zero]
+      · have hf0p : f₀ p = 0 := by ext r c; dsimp only [f₀]; rw [singleModeCol_apply_ne hp]
+        rw [hf0p, hsInner_def]
+        simp only [Matrix.zero_apply, star_zero, zero_mul, Finset.sum_const_zero, mul_zero]
+    exact (tsum_congr hterm0).trans tsum_zero
+  refine ⟨hu_sm, hf_sm, hYu, hf_orth, ?_⟩
+  let h₀ : ℝ → ℂ := tubePhaseExp a 1
+  let h₁ : ℝ → ℂ := fun t => h₀ t * (fourier (1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ)
+  have hh₀_cd : ContDiff ℝ ∞ h₀ := contDiff_tubePhaseExp ha 1
+  have hh₀_per : Function.Periodic h₀ (2 * Real.pi) :=
+    tubePhaseExp_periodic ha.continuous ha_per 1
+  have hh₁_cd : ContDiff ℝ ∞ h₁ := hh₀_cd.mul (contDiff_fourier_coe 1)
+  have hh₁_per : Function.Periodic h₁ (2 * Real.pi) := fun t => by
+    dsimp only [h₁]; rw [hh₀_per t]; congr 1; exact periodic_fourier_coe 1 t
+  have hh₁_coeff : ∀ k : ℤ, circleFourierCoeff h₀ (k - 1) = circleFourierCoeff h₁ k := fun k => by
+    rw [circleFourierCoeff_eq_intervalIntegral, circleFourierCoeff_eq_intervalIntegral]
+    congr 1; refine intervalIntegral.integral_congr fun t _ => ?_
+    have hf1 : (fourier (-(k - 1)) (t : AddCircle (2 * Real.pi)) : ℂ) =
+        (fourier (-k) (t : AddCircle (2 * Real.pi)) : ℂ) *
+          (fourier (1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) := by
+      rw [show -(k - 1) = -k + 1 by ring, fourier_add]
+    rw [hf1]; dsimp only [h₁]; ring
+  let r0 : Fin (torusIrrepModel 1 ξ₁).dim := ⟨0, by simp [torusIrrepModel_dim]⟩
+  have hr0 : r0 = ⟨0, by simp⟩ := Fin.ext rfl
+  have hu_ne : ∀ (k : ℤ) (ξ : Fin 1 → ℤ), ξ ≠ ξ₁ → u (k, ξ) = 0 := fun k ξ hξ =>
+    tubeFourierPsi_singleModeCol_oneDim_ne a torus1DerivEig 0 ξ₁ e₀ _ hξ
+  have hu_val : ∀ k : ℤ,
+      u (k, ξ₁) ⟨0, by simp [tubeProductModel_dim]⟩ ⟨0, by simp [tubeProductModel_dim]⟩ =
+        circleFourierCoeff h₀ k := fun k => by
+    have h := tubeFourierPsi_singleModeCol_oneDim_self a torus1DerivEig 0 ξ₁ e₀
+      ⟨0, by simp [tubeProductModel_dim]⟩ r0 rfl (Fin.ext rfl) k
+    rw [show torus1DerivEig ξ₁ r0 = 1 by simp [torus1DerivEig, ξ₁], sub_zero] at h
+    dsimp only [u, u₀]; refine Eq.trans ?_ h; congr 2
+  have hf_val : ∀ k : ℤ,
+      f (k, ξ₁) ⟨0, by simp [tubeProductModel_dim]⟩ ⟨0, by simp [tubeProductModel_dim]⟩ =
+        circleFourierCoeff h₁ k := fun k => by
+    have h := tubeFourierPsi_singleModeCol_oneDim_self a torus1DerivEig 1 ξ₁ e₁
+      ⟨0, by simp [tubeProductModel_dim]⟩ r0 rfl (Fin.ext rfl) k
+    rw [show torus1DerivEig ξ₁ r0 = 1 by simp [torus1DerivEig, ξ₁], hh₁_coeff k] at h
+    dsimp only [f, f₀]; refine Eq.trans ?_ h; congr 2
+  obtain ⟨hh₀_diff, hh₀'⟩ := contDiff_infty_iff_deriv.mp hh₀_cd
+  obtain ⟨hh₁_diff, hh₁'⟩ := contDiff_infty_iff_deriv.mp hh₁_cd
+  have hdh₀_per : Function.Periodic (deriv h₀) (2 * Real.pi) := fun t => by
+    rw [← deriv_comp_add_const h₀ (2 * Real.pi) t, show (fun τ => h₀ (τ + 2 * Real.pi)) = h₀
+      from funext hh₀_per]
+  have hdh₁_per : Function.Periodic (deriv h₁) (2 * Real.pi) := fun t => by
+    rw [← deriv_comp_add_const h₁ (2 * Real.pi) t, show (fun τ => h₁ (τ + 2 * Real.pi)) = h₁
+      from funext hh₁_per]
+  obtain ⟨hs_d, htsum_d⟩ := circleFourierCoeff_inner_tsum hh₁' hdh₁_per hh₀' hdh₀_per
+  obtain ⟨hs_0, htsum_0⟩ := circleFourierCoeff_inner_tsum hh₁_cd hh₁_per hh₀_cd hh₀_per
+  have hterm_d : ∀ k : ℤ,
+      star (circleFourierCoeff (deriv h₁) k) * circleFourierCoeff (deriv h₀) k =
+        (k : ℂ) ^ 2 * (star (circleFourierCoeff h₁ k) * circleFourierCoeff h₀ k) := fun k => by
+    rw [circleFourierCoeff_deriv hh₁_diff hh₁'.continuous hh₁_per k,
+      circleFourierCoeff_deriv hh₀_diff hh₀'.continuous hh₀_per k]
+    simp only [star_mul', Complex.star_def, Complex.conj_I, map_intCast]
+    linear_combination -(k : ℂ) ^ 2 * (starRingEnd ℂ) (circleFourierCoeff h₁ k) *
+      circleFourierCoeff h₀ k * Complex.I_sq
+  have hs_k2 : Summable fun k : ℤ =>
+      ((k : ℂ) ^ 2 + 2) * (star (circleFourierCoeff h₁ k) * circleFourierCoeff h₀ k) :=
+    ((hs_d.congr hterm_d).add (hs_0.mul_left 2)).congr fun k => by ring
+  have heig : ∀ k : ℤ,
+      laplacianWeight (tubeLaplacianEig torusLaplacianEig (k, ξ₁)) ^ (2 * (1 : ℝ)) =
+      (k : ℝ) ^ 2 + 2 := fun k => by
+    rw [mul_one, Real.rpow_two, laplacianWeight_def,
+      Real.sq_sqrt (by linarith [tubeLaplacianEig_nonneg torusLaplacianEig_nonneg (k, ξ₁)]),
+      tubeLaplacianEig_def]
+    simp [torusLaplacianEig_def, ξ₁]; ring
+  have hs_inner : Summable fun k : ℤ =>
+      ‖(laplacianWeight (tubeLaplacianEig torusLaplacianEig (k, ξ₁)) ^ (2 * (1 : ℝ)) : ℝ) *
+        hsInner (f (k, ξ₁)) (u (k, ξ₁))‖ := by
+    refine hs_k2.norm.congr fun k => congrArg norm ?_
+    have huniv : (Finset.univ : Finset (Fin (tubeProductModel (torusIrrepModel 1)
+        (k, ξ₁)).dim)) = {⟨0, by simp [tubeProductModel_dim]⟩} := by
+      ext x; have hx : (x : ℕ) < 1 := by simpa [tubeProductModel_dim] using x.isLt
+      exact iff_of_true (Finset.mem_univ _)
+        (Finset.mem_singleton.mpr (Fin.ext (Nat.lt_one_iff.mp hx)))
+    rw [heig k, hsInner_def, huniv, Finset.sum_singleton, Finset.sum_singleton, hf_val k, hu_val k]
+    push_cast; ring
+  have hsobolev : sobolevInner (tubeLaplacianEig torusLaplacianEig) 1 f u =
+      circleFourierCoeff (fun t => star (deriv h₁ t) * deriv h₀ t) 0 +
+        2 * circleFourierCoeff (fun t => star (h₁ t) * h₀ t) 0 := by
+    rw [sobolevInner_singleFreq_oneDim torusLaplacianEig 1 ξ₁ (torusIrrepModel_dim 1 ξ₁) f u
+      hu_ne hs_inner]
+    have hfn : (fun k : ℤ =>
+        (laplacianWeight (tubeLaplacianEig torusLaplacianEig (k, ξ₁)) ^ (2 * (1 : ℝ)) : ℝ) *
+          (star (f (k, ξ₁) ⟨0, by simp [tubeProductModel_dim]⟩
+              ⟨0, by simp [tubeProductModel_dim]⟩) *
+            u (k, ξ₁) ⟨0, by simp [tubeProductModel_dim]⟩
+              ⟨0, by simp [tubeProductModel_dim]⟩)) = fun k : ℤ =>
+        star (circleFourierCoeff (deriv h₁) k) * circleFourierCoeff (deriv h₀) k +
+          2 * (star (circleFourierCoeff h₁ k) * circleFourierCoeff h₀ k) := funext fun k => by
+      rw [heig k, hf_val k, hu_val k, hterm_d k]; push_cast; ring
+    rw [hfn, hs_d.tsum_add (hs_0.mul_left 2), htsum_d, tsum_mul_left, htsum_0]
+  have hfs_fn : ∀ t : ℝ, star (fourier (1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) =
+      (fourier (-1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) := fun t => by
+    rw [fourier_coe_eq_cexp 1 t, fourier_coe_eq_cexp (-1) t, Complex.star_def, ← Complex.exp_conj]
+    congr 1; simp [Complex.conj_I]
+  have h0_coeff : circleFourierCoeff (fun t => star (h₁ t) * h₀ t) 0 = 0 := by
+    have hfn : (fun t : ℝ => star (h₁ t) * h₀ t) =
+        fun t : ℝ => (fourier (-1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) := funext fun t => by
+      have hu : star (h₀ t) * h₀ t = 1 := by
+        dsimp only [h₀]; rw [star_tubePhaseExp, tubePhaseExp_mul_neg]
+      dsimp only [h₁]; rw [star_mul', hfs_fn t]
+      linear_combination (fourier (-1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) * hu
+    rw [hfn, circleFourierCoeff_eq_intervalIntegral]
+    simp only [neg_zero, fourier_zero, one_mul]
+    rw [intervalIntegral_fourier_coe_eq_zero (m := -1) (by decide), mul_zero]
+  have hdh₀_eq : ∀ t : ℝ, deriv h₀ t = -Complex.I * (Real.cos t : ℂ) * h₀ t := fun t => by
+    dsimp only [h₀]; rw [(hasDerivAt_tubePhaseExp ha.continuous 1 t).deriv, ha_mean]; simp [a]
+  have hdh₁_eq : ∀ t : ℝ, deriv h₁ t =
+      Complex.I * (1 - (Real.cos t : ℂ)) *
+        (h₀ t * (fourier (1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ)) := fun t => by
+    have hd_f1 : HasDerivAt (fun τ : ℝ =>
+        (fourier (1 : ℤ) (τ : AddCircle (2 * Real.pi)) : ℂ))
+        (Complex.I * (fourier (1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ)) t := by
+      simp_rw [fourier_coe_eq_cexp 1]
+      convert ((hasDerivAt_id t).ofReal_comp.const_mul Complex.I).cexp using 1 <;> simp; ring
+    have hd_h1 := ((hasDerivAt_tubePhaseExp ha.continuous 1 t).mul hd_f1).deriv
+    change deriv h₁ t = _; dsimp only [h₁, h₀]; erw [hd_h1]
+    rw [ha_mean]; simp only [a, Complex.ofReal_one, mul_one, sub_zero]; ring
+  have hcos_four : ∀ t : ℝ, (Real.cos t : ℂ) =
+      ((fourier (1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) +
+        (fourier (-1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ)) / 2 := fun t => by
+    rw [fourier_coe_eq_cexp 1 t, fourier_coe_eq_cexp (-1) t, Complex.ofReal_cos, Complex.cos]
+    simp [mul_comm]
+  have hd_coeff :
+      circleFourierCoeff (fun t => star (deriv h₁ t) * deriv h₀ t) 0 = -(1 / 2 : ℂ) := by
+    have hprod_d : (fun t : ℝ => star (deriv h₁ t) * deriv h₀ t) = fun t : ℝ =>
+        (-(1 / 2 : ℂ)) + (-(1 / 2 : ℂ)) * (fourier (-2 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) +
+          (1 / 4 : ℂ) * (fourier (1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) +
+          (1 / 2 : ℂ) * (fourier (-1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) +
+          (1 / 4 : ℂ) * (fourier (-3 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) := funext fun t => by
+      rw [hdh₁_eq t, hdh₀_eq t]
+      have hu : star (h₀ t) * h₀ t = 1 := by
+        dsimp only [h₀]; rw [star_tubePhaseExp, tubePhaseExp_mul_neg]
+      have hcos_star : star (Real.cos t : ℂ) = (Real.cos t : ℂ) := by
+        rw [Complex.star_def, Complex.conj_ofReal]
+      rw [star_mul', star_mul', star_mul', Complex.star_def, Complex.conj_I, map_sub, map_one,
+        ← Complex.star_def, hcos_star, hfs_fn t]
+      have hz1 : (fourier (1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) *
+          (fourier (-1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) = 1 := by
+        rw [← fourier_add]; simp
+      have hz2 : (fourier (-1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) *
+          (fourier (-1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) =
+          (fourier (-2 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) := by
+        rw [← fourier_add]; rfl
+      have hz3 : (fourier (-2 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) *
+          (fourier (-1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) =
+          (fourier (-3 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ) := by
+        rw [← fourier_add]; rfl
+      rw [hcos_four t, ← hz3, ← hz2]
+      set z : ℂ := (fourier (1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ)
+      set zi : ℂ := (fourier (-1 : ℤ) (t : AddCircle (2 * Real.pi)) : ℂ)
+      linear_combination (1 - (z + zi) / 2) * ((z + zi) / 2) * star (h₀ t) * zi * h₀ t *
+        Complex.I_sq - (1 - (z + zi) / 2) * ((z + zi) / 2) * zi * hu +
+        (z / 4 + zi / 2 - 1 / 2) * hz1
+    rw [hprod_d, circleFourierCoeff_eq_intervalIntegral]
+    simp only [neg_zero, fourier_zero, one_mul]
+    have hc : ∀ (c : ℂ) (m : ℤ), IntervalIntegrable
+        (fun t : ℝ => c * (fourier m (t : AddCircle (2 * Real.pi)) : ℂ))
+        volume 0 (2 * Real.pi) := fun c m =>
+      (Continuous.const_mul (contDiff_fourier_coe m).continuous c).intervalIntegrable _ _
+    have hi0 : ∀ (c : ℂ) (m : ℤ), m ≠ 0 →
+        (∫ t in (0 : ℝ)..(2 * Real.pi),
+          c * (fourier m (t : AddCircle (2 * Real.pi)) : ℂ)) = 0 := fun c m hm => by
+      rw [intervalIntegral.integral_const_mul, intervalIntegral_fourier_coe_eq_zero hm, mul_zero]
+    rw [intervalIntegral.integral_add ((((intervalIntegrable_const).add
+      (hc _ (-2))).add (hc _ 1)).add (hc _ (-1))) (hc _ (-3)),
+      intervalIntegral.integral_add (((intervalIntegrable_const).add
+        (hc _ (-2))).add (hc _ 1)) (hc _ (-1)),
+      intervalIntegral.integral_add ((intervalIntegrable_const).add (hc _ (-2))) (hc _ 1),
+      intervalIntegral.integral_add intervalIntegrable_const (hc _ (-2)),
+      intervalIntegral.integral_const, hi0 _ (-2) (by decide), hi0 _ 1 (by decide),
+      hi0 _ (-1) (by decide), hi0 _ (-3) (by decide)]
+    simp only [sub_zero, add_zero, Complex.real_smul]
+    have hpi : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 := by
+      exact_mod_cast (by positivity : (2 * Real.pi : ℝ) ≠ 0)
+    field_simp [hpi]
+  rw [hsobolev, hd_coeff, h0_coeff, mul_zero, add_zero]
+  norm_num
+
 end TubeGradientCounterexample
 
-/-! ### 3. Repaired Theorem 5.1 (`\label{theo_poincare_tube}`) and Corollary 5.2
-(`\label{coro_tube_1}`) -/
+/-! ### 3. Repaired Theorem 5.1 and Corollary 5.2
+(`main.tex:1107–1202`) -/
 
 section TubeMainTheorems
 
 variable {G ι : Type*} [Group G] [TopologicalSpace G]
   {models : ι → TauCeti.IrrepModel ℂ G}
 
-/-- **Corollary 5.2 (`\label{coro_tube_1}`), fixed-`\delta` quantitative implication
+private lemma eig_bound_of_sq {ν : ι → ℝ} (μ : ∀ i : ι, Fin (models i).dim → ℝ)
+    {CX : ℝ} (hCX : 0 < CX)
+    (hμ_sq : ∀ (i : ι) (r : Fin (models i).dim), (μ i r) ^ 2 ≤ CX * ν i) :
+    ∃ B > 0, ∀ (i : ι) (r : Fin (models i).dim), |μ i r| ≤ B * laplacianWeight (ν i) := by
+  refine ⟨Real.sqrt CX, Real.sqrt_pos.mpr hCX, fun i r => ?_⟩
+  rw [laplacianWeight_def, ← Real.sqrt_mul hCX.le, ← Real.sqrt_sq_eq_abs]
+  exact Real.sqrt_le_sqrt (by nlinarith [hμ_sq i r])
+
+private lemma rpow_sqrt_mul_le {x y K δ : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hK : 0 < K)
+    (hδ : 1 ≤ δ) (hle : x ≤ Real.sqrt K * y) :
+    x ^ (δ - 1) ≤ K ^ ((δ - 1) / 2) * y ^ (δ - 1) := by
+  calc x ^ (δ - 1)
+      ≤ (Real.sqrt K * y) ^ (δ - 1) := Real.rpow_le_rpow hx hle (sub_nonneg.mpr hδ)
+    _ = (Real.sqrt K) ^ (δ - 1) * y ^ (δ - 1) := Real.mul_rpow (Real.sqrt_nonneg _) hy
+    _ = K ^ ((δ - 1) / 2) * y ^ (δ - 1) := by
+        rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hK.le]; ring_nf
+
+/-- **Corollary 5.2, fixed-`\delta` quantitative implication
 (`Y \implies Y_0`)**:
 If `Y = \partial_t + a(t) X` satisfies the directional Poincaré inequality on
 `(\ker Y|_{H^1(\mathbb{T}^1 \times G)})^\perp` with exponent `\delta \ge 1` and constant `c > 0`,
@@ -559,17 +731,10 @@ theorem coro_tube_1_fixed_delta_mp {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
       (gradientNorm (tubeLaplacianEig ν) g) ^ (δ - 1) *
         sobolevNorm (tubeLaplacianEig ν) 0
           (multiplierApply (tubeSymbolY0 (tubeCircleMean a) μ) g) := by
-  have hμ_bound : ∃ B > 0, ∀ (i : ι) (r : Fin (models i).dim),
-      |μ i r| ≤ B * laplacianWeight (ν i) := by
-    refine ⟨Real.sqrt CX, Real.sqrt_pos.mpr hCX, fun i r => ?_⟩
-    rw [laplacianWeight_def, ← Real.sqrt_mul hCX.le, ← Real.sqrt_sq_eq_abs]
-    exact Real.sqrt_le_sqrt (by nlinarith [hμ_sq i r])
+  have hμ_bound := eig_bound_of_sq μ hCX hμ_sq
   let K : ℝ := 2 * (CX * tubeCircleVar a + 1)
   have hK_pos : 0 < K := by dsimp [K]; have := tubeCircleVar_nonneg a; positivity
-  have hexp_nn : 0 ≤ δ - 1 := sub_nonneg.mpr hδ
   have hden_pos : 0 < K ^ ((δ - 1) / 2) := Real.rpow_pos_of_pos hK_pos _
-  have hsqrt_pow : (Real.sqrt K) ^ (δ - 1) = K ^ ((δ - 1) / 2) := by
-    rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hK_pos.le]; ring_nf
   intro g hg
   have hg1 : MemSobolev (tubeLaplacianEig ν) 1 g := by simpa using hg.1
   have hg0 := memSobolev_zero_of_one hν hg1
@@ -594,15 +759,8 @@ theorem coro_tube_1_fixed_delta_mp {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
         (multiplierApply (tubeSymbolY0 (tubeCircleMean a) μ) g) := by
     rw [hYf]
     exact (memSobolev_zero_and_norm_tubeFourierPsi hν ha ha_per μ hY0g0).2
-  have hgrad_pow : (gradientNorm (tubeLaplacianEig ν) f) ^ (δ - 1) ≤
-      K ^ ((δ - 1) / 2) * (gradientNorm (tubeLaplacianEig ν) g) ^ (δ - 1) := by
-    calc (gradientNorm (tubeLaplacianEig ν) f) ^ (δ - 1)
-        ≤ (Real.sqrt K * gradientNorm (tubeLaplacianEig ν) g) ^ (δ - 1) :=
-          Real.rpow_le_rpow (gradientNorm_nonneg _ _) hgrad_f hexp_nn
-      _ = (Real.sqrt K) ^ (δ - 1) * (gradientNorm (tubeLaplacianEig ν) g) ^ (δ - 1) :=
-          Real.mul_rpow (Real.sqrt_nonneg _) (gradientNorm_nonneg _ _)
-      _ = K ^ ((δ - 1) / 2) * (gradientNorm (tubeLaplacianEig ν) g) ^ (δ - 1) := by
-          rw [hsqrt_pow]
+  have hgrad_pow := rpow_sqrt_mul_le (gradientNorm_nonneg _ _) (gradientNorm_nonneg _ _)
+    hK_pos hδ hgrad_f
   have hYf_ineq := hY f hf_orth
   rw [hnorm_f, hnorm_Yf] at hYf_ineq
   dsimp only [K] at hden_pos hgrad_pow ⊢
@@ -611,17 +769,14 @@ theorem coro_tube_1_fixed_delta_mp {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
       ≤ (gradientNorm (tubeLaplacianEig ν) f) ^ (δ - 1) *
           sobolevNorm (tubeLaplacianEig ν) 0
             (multiplierApply (tubeSymbolY0 (tubeCircleMean a) μ) g) := hYf_ineq
-    _ ≤ ((2 * (CX * tubeCircleVar a + 1)) ^ ((δ - 1) / 2) *
-          (gradientNorm (tubeLaplacianEig ν) g) ^ (δ - 1)) *
-          sobolevNorm (tubeLaplacianEig ν) 0
-            (multiplierApply (tubeSymbolY0 (tubeCircleMean a) μ) g) :=
-        mul_le_mul_of_nonneg_right hgrad_pow (sobolevNorm_nonneg _ _ _)
-    _ = (2 * (CX * tubeCircleVar a + 1)) ^ ((δ - 1) / 2) *
+    _ ≤ (2 * (CX * tubeCircleVar a + 1)) ^ ((δ - 1) / 2) *
           ((gradientNorm (tubeLaplacianEig ν) g) ^ (δ - 1) *
             sobolevNorm (tubeLaplacianEig ν) 0
-              (multiplierApply (tubeSymbolY0 (tubeCircleMean a) μ) g)) := by ring
+              (multiplierApply (tubeSymbolY0 (tubeCircleMean a) μ) g)) := by
+        nlinarith [sobolevNorm_nonneg (tubeLaplacianEig ν) 0
+          (multiplierApply (tubeSymbolY0 (tubeCircleMean a) μ) g)]
 
-/-- **Corollary 5.2 (`\label{coro_tube_1}`), fixed-`\delta` quantitative implication
+/-- **Corollary 5.2, fixed-`\delta` quantitative implication
 (`Y_0 \implies Y`)**:
 If `Y_0 = \partial_t + a_0 X` satisfies the directional Poincaré inequality on
 `(\ker Y_0|_{H^1(\mathbb{T}^1 \times G)})^\perp` with exponent `\delta \ge 1` and constant
@@ -643,17 +798,10 @@ theorem coro_tube_1_fixed_delta_mpr {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
         (sobolevNorm (tubeLaplacianEig ν) 0 f) ^ δ ≤
       (gradientNorm (tubeLaplacianEig ν) f) ^ (δ - 1) *
         sobolevNorm (tubeLaplacianEig ν) 0 (tubeFourierY a μ f) := by
-  have hμ_bound : ∃ B > 0, ∀ (i : ι) (r : Fin (models i).dim),
-      |μ i r| ≤ B * laplacianWeight (ν i) := by
-    refine ⟨Real.sqrt CX, Real.sqrt_pos.mpr hCX, fun i r => ?_⟩
-    rw [laplacianWeight_def, ← Real.sqrt_mul hCX.le, ← Real.sqrt_sq_eq_abs]
-    exact Real.sqrt_le_sqrt (by nlinarith [hμ_sq i r])
+  have hμ_bound := eig_bound_of_sq μ hCX hμ_sq
   let K : ℝ := 2 * (CX * tubeCircleVar a + 1)
   have hK_pos : 0 < K := by dsimp [K]; have := tubeCircleVar_nonneg a; positivity
-  have hexp_nn : 0 ≤ δ - 1 := sub_nonneg.mpr hδ
   have hden_pos : 0 < K ^ ((δ - 1) / 2) := Real.rpow_pos_of_pos hK_pos _
-  have hsqrt_pow : (Real.sqrt K) ^ (δ - 1) = K ^ ((δ - 1) / 2) := by
-    rw [Real.sqrt_eq_rpow, ← Real.rpow_mul hK_pos.le]; ring_nf
   intro f hf
   have hf1 : MemSobolev (tubeLaplacianEig ν) 1 f := hf.1
   have hf0 := memSobolev_zero_of_one hν hf1
@@ -674,15 +822,8 @@ theorem coro_tube_1_fixed_delta_mpr {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
         (multiplierApply (tubeSymbolY0 (tubeCircleMean a) μ) g) := by
     rw [tubeFourierY_eq_psi_Y0_psiInv hν ha ha_per μ hμ_bound ⟨1, hf1⟩]
     exact (memSobolev_zero_and_norm_tubeFourierPsi hν ha ha_per μ hY0g0).2
-  have hgrad_pow : (gradientNorm (tubeLaplacianEig ν) g) ^ (δ - 1) ≤
-      K ^ ((δ - 1) / 2) * (gradientNorm (tubeLaplacianEig ν) f) ^ (δ - 1) := by
-    calc (gradientNorm (tubeLaplacianEig ν) g) ^ (δ - 1)
-        ≤ (Real.sqrt K * gradientNorm (tubeLaplacianEig ν) f) ^ (δ - 1) :=
-          Real.rpow_le_rpow (gradientNorm_nonneg _ _) hgrad_g hexp_nn
-      _ = (Real.sqrt K) ^ (δ - 1) * (gradientNorm (tubeLaplacianEig ν) f) ^ (δ - 1) :=
-          Real.mul_rpow (Real.sqrt_nonneg _) (gradientNorm_nonneg _ _)
-      _ = K ^ ((δ - 1) / 2) * (gradientNorm (tubeLaplacianEig ν) f) ^ (δ - 1) := by
-          rw [hsqrt_pow]
+  have hgrad_pow := rpow_sqrt_mul_le (gradientNorm_nonneg _ _) (gradientNorm_nonneg _ _)
+    hK_pos hδ hgrad_g
   have hY0_ineq := hY0 g hg_orth
   rw [hnorm_g, ← hnorm_Yf] at hY0_ineq
   dsimp only [K] at hden_pos hgrad_pow ⊢
@@ -690,15 +831,12 @@ theorem coro_tube_1_fixed_delta_mpr {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
   calc c₀ * (sobolevNorm (tubeLaplacianEig ν) 0 f) ^ δ
       ≤ (gradientNorm (tubeLaplacianEig ν) g) ^ (δ - 1) *
           sobolevNorm (tubeLaplacianEig ν) 0 (tubeFourierY a μ f) := hY0_ineq
-    _ ≤ ((2 * (CX * tubeCircleVar a + 1)) ^ ((δ - 1) / 2) *
-          (gradientNorm (tubeLaplacianEig ν) f) ^ (δ - 1)) *
-          sobolevNorm (tubeLaplacianEig ν) 0 (tubeFourierY a μ f) :=
-        mul_le_mul_of_nonneg_right hgrad_pow (sobolevNorm_nonneg _ _ _)
-    _ = (2 * (CX * tubeCircleVar a + 1)) ^ ((δ - 1) / 2) *
+    _ ≤ (2 * (CX * tubeCircleVar a + 1)) ^ ((δ - 1) / 2) *
           ((gradientNorm (tubeLaplacianEig ν) f) ^ (δ - 1) *
-            sobolevNorm (tubeLaplacianEig ν) 0 (tubeFourierY a μ f)) := by ring
+            sobolevNorm (tubeLaplacianEig ν) 0 (tubeFourierY a μ f)) := by
+        nlinarith [sobolevNorm_nonneg (tubeLaplacianEig ν) 0 (tubeFourierY a μ f)]
 
-/-- **Corollary 5.2 (`\label{coro_tube_1}`), unit-normalized (`C_X = 1`) fixed-`\delta`
+/-- **Corollary 5.2, unit-normalized (`C_X = 1`) fixed-`\delta`
 implication (`Y \implies Y_0`)** with constant `c / (2(\mathrm{var}(a) + 1))^{(\delta - 1)/2}`. -/
 theorem coro_tube_1_fixed_delta_unit_mp {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
     {a : ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (ha_per : Function.Periodic a (2 * Real.pi))
@@ -718,7 +856,7 @@ theorem coro_tube_1_fixed_delta_unit_mp {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν
   simpa only [one_mul] using coro_tube_1_fixed_delta_mp hν ha ha_per μ zero_lt_one
     (fun i r => by simpa only [one_mul] using hμ_sq i r) hδ hc hY
 
-/-- **Corollary 5.2 (`\label{coro_tube_1}`), unit-normalized (`C_X = 1`) fixed-`\delta`
+/-- **Corollary 5.2, unit-normalized (`C_X = 1`) fixed-`\delta`
 implication (`Y_0 \implies Y`)** with constant
 `c_0 / (2(\mathrm{var}(a) + 1))^{(\delta - 1)/2}`. -/
 theorem coro_tube_1_fixed_delta_unit_mpr {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
@@ -739,7 +877,7 @@ theorem coro_tube_1_fixed_delta_unit_mpr {ν : ι → ℝ} (hν : ∀ i, 0 ≤ �
   simpa only [one_mul] using coro_tube_1_fixed_delta_mpr hν ha ha_per μ zero_lt_one
     (fun i r => by simpa only [one_mul] using hμ_sq i r) hδ hc₀ hY0
 
-/-- **Corollary 5.2 (`\label{coro_tube_1}`), fixed-`\delta` equivalence**:
+/-- **Corollary 5.2, fixed-`\delta` equivalence**:
 For fixed `\delta \ge 1`, `Y = \partial_t + a(t) X` satisfies the directional Poincaré inequality
 on `(\ker Y|_{H^1(\mathbb{T}^1 \times G)})^\perp` if and only if `Y_0 = \partial_t + a_0 X`
 satisfies the directional Poincaré inequality on `(\ker Y_0|_{H^1(\mathbb{T}^1 \times G)})^\perp`
@@ -766,7 +904,7 @@ theorem coro_tube_1_fixed_delta_iff {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
     fun ⟨c₀, hc₀, hY0⟩ => ⟨_, div_pos hc₀ hden_pos,
       coro_tube_1_fixed_delta_mpr hν ha ha_per μ hCX hμ_sq hδ hc₀ hY0⟩⟩
 
-/-- **Theorem 5.1 (`\label{theo_poincare_tube}`) — variable-coefficient characterization on full
+/-- **Theorem 5.1 — variable-coefficient characterization on full
 `H^1(\mathbb{T}^1 \times G)`**:
 Let `a \in C^\infty(\mathbb{T}^1, \mathbb{R})` (`a_0 = \frac{1}{2\pi}\int_0^{2\pi} a(t)\,dt`), let
 `X` be a real left-invariant vector field on a compact Lie group `G` with diagonalized symbol
@@ -793,18 +931,54 @@ theorem theo_poincare_tube_iff {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
       C * (|(k : ℝ)| + laplacianWeight (ν i)) ^ (-(δ - 1)) ≤
         |(k : ℝ) + tubeCircleMean a * μ i r| := by
   have hZeroMode_G : μ i₀ = 0 := by
-    ext r
-    have h0 : (μ i₀ r) ^ 2 ≤ 0 := by simpa [hν0] using hμ_sq i₀ r
-    exact sq_eq_zero_iff.mp (le_antisymm h0 (sq_nonneg _))
-  have hμ_bound : ∃ B > 0, ∀ (i : ι) (r : Fin (models i).dim),
-      |μ i r| ≤ B * laplacianWeight (ν i) := by
-    refine ⟨Real.sqrt CX, Real.sqrt_pos.mpr hCX, fun i r => ?_⟩
-    rw [laplacianWeight_def, ← Real.sqrt_mul hCX.le, ← Real.sqrt_sq_eq_abs]
-    exact Real.sqrt_le_sqrt (by nlinarith [hμ_sq i r])
+    ext r; exact sq_eq_zero_iff.mp (le_antisymm (by simpa [hν0] using hμ_sq i₀ r) (sq_nonneg _))
   exact (coro_tube_1_fixed_delta_iff hν ha ha_per μ hCX hμ_sq hδ).trans
-    (theo_poincare_tube_Y0_iff hν hνMin_pos hνMin (tubeCircleMean a) μ hZeroMode_G hμ_bound hδ)
+    (theo_poincare_tube_Y0_iff hν hνMin_pos hνMin (tubeCircleMean a) μ hZeroMode_G
+      (eig_bound_of_sq μ hCX hμ_sq) hδ)
 
-/-- **Corollary 5.2 (`\label{coro_tube_1}`), four-way equivalence (`main.tex:1195–1201`)**:
+/-- **Theorem 5.1** for a genuine left-invariant vector field `X`
+on `G` (`\sigma_X(i) = \mathrm{diag}(i\mu_r(i))`), bridging `tubeFourierY a μ`,
+`lieVectorFieldSymbol` of `tubeLieVectorField0 (tubeCircleMean a) X`, and the spectral
+Diophantine condition. -/
+theorem theo_poincare_tube_lieVectorField_iff {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] [T2Space G] [CompactSpace G] [ChartedSpace E G]
+    [LieGroup 𝓘(ℝ, E) ∞ G] {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i) {i₀ : ι} (hν0 : ν i₀ = 0)
+    {νMin : ℝ} (hνMin_pos : 0 < νMin) (hνMin : ∀ i ≠ i₀, νMin ≤ ν i)
+    {a : ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (ha_per : Function.Periodic a (2 * Real.pi))
+    (X : LeftInvariantDerivation 𝓘(ℝ, E) G) (μ : ∀ i : ι, Fin (models i).dim → ℝ)
+    (hX : ∀ i : ι, lieVectorFieldSymbol models X i =
+      Matrix.diagonal fun r => Complex.I * (μ i r : ℂ))
+    {CX : ℝ} (hCX : 0 < CX) (hμ_sq : ∀ (i : ι) (r : Fin (models i).dim), (μ i r) ^ 2 ≤ CX * ν i)
+    {δ : ℝ} (hδ : 1 ≤ δ) :
+    let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+    let sym0 := lieVectorFieldSymbol (tubeProductModel models)
+      (tubeLieVectorField0 (tubeCircleMean a) X)
+    ((∃ c > 0, ∀ f ∈ orthKerTubeH1 ν a μ,
+      c * (sobolevNorm (tubeLaplacianEig ν) 0 f) ^ δ ≤
+        (gradientNorm (tubeLaplacianEig ν) f) ^ (δ - 1) *
+          sobolevNorm (tubeLaplacianEig ν) 0 (tubeFourierY a μ f)) ↔
+     (∃ c₀ > 0, ∀ g ∈ orthKerSobolev (tubeLaplacianEig ν) 1 (1 - 1) sym0,
+      c₀ * (sobolevNorm (tubeLaplacianEig ν) 0 g) ^ δ ≤
+        (gradientNorm (tubeLaplacianEig ν) g) ^ (δ - 1) *
+          sobolevNorm (tubeLaplacianEig ν) 0 (multiplierApply sym0 g))) ∧
+    ((∃ c > 0, ∀ f ∈ orthKerTubeH1 ν a μ,
+      c * (sobolevNorm (tubeLaplacianEig ν) 0 f) ^ δ ≤
+        (gradientNorm (tubeLaplacianEig ν) f) ^ (δ - 1) *
+          sobolevNorm (tubeLaplacianEig ν) 0 (tubeFourierY a μ f)) ↔
+     ∃ C > 0, ∀ (k : ℤ) (i : ι) (r : Fin (models i).dim),
+       (k : ℝ) + tubeCircleMean a * μ i r ≠ 0 →
+       C * (|(k : ℝ)| + laplacianWeight (ν i)) ^ (-(δ - 1)) ≤
+         |(k : ℝ) + tubeCircleMean a * μ i r|) := by
+  let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+  have hsym : lieVectorFieldSymbol (tubeProductModel models)
+      (tubeLieVectorField0 (tubeCircleMean a) X) = tubeSymbolY0 (tubeCircleMean a) μ := by
+    ext ⟨k, i⟩ r s
+    exact congrFun (congrFun (lieVectorFieldSymbol_tubeLieVectorField0_eq_tubeSymbolY0
+      models X (tubeCircleMean a) μ hX k i) r) s
+  refine ⟨?_, theo_poincare_tube_iff hν hν0 hνMin_pos hνMin ha ha_per μ hCX hμ_sq hδ⟩
+  simpa only [hsym] using coro_tube_1_fixed_delta_iff hν ha ha_per μ hCX hμ_sq hδ
+
+/-- **Corollary 5.2, four-way equivalence (`main.tex:1195–1201`)**:
 For `Y = \partial_t + a(t) X` and `Y_0 = \partial_t + a_0 X`
 (`a_0 = \frac{1}{2\pi}\int_0^{2\pi} a(t)\,dt`) on `\mathbb{T}^1 \times G`, the following four
 statements are pairwise equivalent:
@@ -841,65 +1015,47 @@ theorem coro_tube_1 {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
     (P₁ ↔ P₂) ∧ (P₂ ↔ P₃) ∧ (P₃ ↔ P₄) := by
   intro P₁ P₂ P₃ P₄
   have hZeroMode_G : μ i₀ = 0 := by
-    ext r
-    have h0 : (μ i₀ r) ^ 2 ≤ 0 := by simpa [hν0] using hμ_sq i₀ r
-    exact sq_eq_zero_iff.mp (le_antisymm h0 (sq_nonneg _))
-  have hμ_bound : ∃ B > 0, ∀ (i : ι) (r : Fin (models i).dim),
-      |μ i r| ≤ B * laplacianWeight (ν i) := by
-    refine ⟨Real.sqrt CX, Real.sqrt_pos.mpr hCX, fun i r => ?_⟩
-    rw [laplacianWeight_def, ← Real.sqrt_mul hCX.le, ← Real.sqrt_sq_eq_abs]
-    exact Real.sqrt_le_sqrt (by nlinarith [hμ_sq i r])
+    ext r; exact sq_eq_zero_iff.mp (le_antisymm (by simpa [hν0] using hμ_sq i₀ r) (sq_nonneg _))
+  have hμ_bound := eig_bound_of_sq μ hCX hμ_sq
   have hinv_tube : ∀ p : ℤ × ι, tubeConjIdx conjIdx_G (tubeConjIdx conjIdx_G p) = p :=
-    fun p => Prod.ext (neg_neg p.1) (hinv_G p.2)
-  have hfin_tube : ∀ R : ℝ, Set.Finite {p : ℤ × ι | tubeLaplacianEig ν p ≤ R} := by
-    intro R
+    fun p => by simp [tubeConjIdx_def, hinv_G]
+  have hfin_tube : ∀ R : ℝ, Set.Finite {p : ℤ × ι | tubeLaplacianEig ν p ≤ R} := fun R => by
     by_cases hR : R < 0
-    · have hemp : {p : ℤ × ι | tubeLaplacianEig ν p ≤ R} = ∅ := by
-        ext p
-        simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
-        linarith [tubeLaplacianEig_nonneg hν p]
-      rw [hemp]; exact Set.finite_empty
+    · rw [show {p : ℤ × ι | tubeLaplacianEig ν p ≤ R} = ∅ from Set.eq_empty_iff_forall_notMem.mpr
+        fun p hp => by linarith [tubeLaplacianEig_nonneg hν p, Set.mem_ofPred_eq.mp hp]]
+      exact Set.finite_empty
     · push Not at hR
       let K : ℤ := ⌈Real.sqrt R⌉
-      refine ((Finset.finite_toSet (Finset.Icc (-K) K)).prod (hfin_G R)).subset ?_
-      intro p hp
-      simp only [Set.mem_ofPred_eq, tubeLaplacianEig_def] at hp
-      refine ⟨Finset.mem_coe.mpr (Finset.mem_Icc.mpr ?_), ?_⟩
-      · have hk_sq : (p.1 : ℝ) ^ 2 ≤ R := by linarith [hν p.2]
-        have hk_abs : |(p.1 : ℝ)| ≤ Real.sqrt R := by
-          rw [← Real.sqrt_sq (abs_nonneg _), sq_abs]
-          exact Real.sqrt_le_sqrt hk_sq
-        have hk_int : |p.1| ≤ K := by exact_mod_cast hk_abs.trans (Int.le_ceil _)
-        exact abs_le.mp hk_int
-      · simp only [Set.mem_ofPred_eq]; linarith [sq_nonneg (p.1 : ℝ)]
-  have hgap_tube : ∀ p ≠ ((0, i₀) : ℤ × ι), min 1 νMin ≤ tubeLaplacianEig ν p := by
-    intro p hp
+      refine ((Finset.finite_toSet (Finset.Icc (-K) K)).prod (hfin_G R)).subset fun p hp => ?_
+      rw [Set.mem_ofPred_eq, tubeLaplacianEig_def] at hp
+      exact ⟨Finset.mem_coe.mpr (Finset.mem_Icc.mpr (abs_le.mp <| by
+        have hk_sq : (p.1 : ℝ) ^ 2 ≤ R := by linarith [hν p.2]
+        exact_mod_cast (show |(p.1 : ℝ)| ≤ Real.sqrt R from by
+          rw [← Real.sqrt_sq (abs_nonneg _), sq_abs]; exact Real.sqrt_le_sqrt hk_sq).trans
+            (Int.le_ceil _))), by simp only [Set.mem_ofPred_eq]; linarith [sq_nonneg (p.1 : ℝ)]⟩
+  have hgap_tube : ∀ p ≠ ((0, i₀) : ℤ × ι), min 1 νMin ≤ tubeLaplacianEig ν p := fun p hp => by
     by_cases hk : p.1 = 0
-    · have hi : p.2 ≠ i₀ := fun hi => hp (Prod.ext hk hi)
-      calc min 1 νMin ≤ νMin := min_le_right 1 νMin
-        _ ≤ ν p.2 := hνMin p.2 hi
+    · calc min 1 νMin ≤ νMin := min_le_right 1 νMin
+        _ ≤ ν p.2 := hνMin p.2 (fun hi => hp (Prod.ext hk hi))
         _ ≤ (p.1 : ℝ) ^ 2 + ν p.2 := by linarith [sq_nonneg (p.1 : ℝ)]
-    · have hk1 : (1 : ℤ) ≤ p.1 ^ 2 := by
-        have : 1 ≤ |p.1| := Int.one_le_abs hk
-        nlinarith [abs_nonneg p.1, sq_abs p.1]
-      have hk1' : (1 : ℝ) ≤ (p.1 : ℝ) ^ 2 := by exact_mod_cast hk1
+        _ = tubeLaplacianEig ν p := (tubeLaplacianEig_def ν p).symm
+    · have hk1 : (1 : ℝ) ≤ (p.1 : ℝ) ^ 2 := by
+        exact_mod_cast (by have := Int.one_le_abs hk; nlinarith [abs_nonneg p.1, sq_abs p.1] :
+          (1 : ℤ) ≤ p.1 ^ 2)
       calc min 1 νMin ≤ 1 := min_le_left 1 νMin
-        _ ≤ (p.1 : ℝ) ^ 2 := hk1'
+        _ ≤ (p.1 : ℝ) ^ 2 := hk1
         _ ≤ (p.1 : ℝ) ^ 2 + ν p.2 := by linarith [hν p.2]
+        _ = tubeLaplacianEig ν p := (tubeLaplacianEig_def ν p).symm
   have hZeroMode_tube :
       (tubeMultiplierY0 hν (tubeCircleMean a) μ hμ_bound).symbol (0, i₀) = 0 := by
-    ext r s; simp [tubeMultiplierY0_def, tubeSymbolY0_def, hZeroMode_G]; rfl
-  have h12 : P₁ ↔ P₂ := by
-    dsimp only [P₁, P₂]
-    constructor
-    · rintro ⟨δ, c, hδ, hc, hY⟩
-      obtain ⟨c₀, hc₀, hY0⟩ :=
+    ext r s; simp [tubeMultiplierY0_def, tubeSymbolY0_def, hZeroMode_G]
+  have h12 : P₁ ↔ P₂ :=
+    ⟨fun ⟨δ, c, hδ, hc, hY⟩ => let ⟨c₀, hc₀, hY0⟩ :=
         (coro_tube_1_fixed_delta_iff hν ha ha_per μ hCX hμ_sq hδ).mp ⟨c, hc, hY⟩
-      exact ⟨δ, c₀, hδ, hc₀, hY0⟩
-    · rintro ⟨δ, c₀, hδ, hc₀, hY0⟩
-      obtain ⟨c, hc, hY⟩ :=
+      ⟨δ, c₀, hδ, hc₀, hY0⟩,
+     fun ⟨δ, c₀, hδ, hc₀, hY0⟩ => let ⟨c, hc, hY⟩ :=
         (coro_tube_1_fixed_delta_iff hν ha ha_per μ hCX hμ_sq hδ).mpr ⟨c₀, hc₀, hY0⟩
-      exact ⟨δ, c, hδ, hc, hY⟩
+      ⟨δ, c, hδ, hc, hY⟩⟩
   have h42 : P₄ ↔ P₂ := by
     have hgs := coro_globally_solvable_iff_directional_poincare
       (tubeLaplacianEig_nonneg hν) hfin_tube (lt_min zero_lt_one hνMin_pos) hgap_tube
@@ -913,13 +1069,13 @@ theorem coro_tube_1 {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
 end TubeMainTheorems
 
 /-! ### 4. Application to $\mathbb{T}^2$: $Y = \partial_t + a(t)\partial_x$
-(`\label{coro_tube_t2}`) -/
+(Corollary 5.3) -/
 
 section TubeTorusTwo
 
 /-- When `a_0 = \mathrm{tubeCircleMean}\,a` is irrational, `(\ker Y|_{H^1(\mathbb{T}^2)})^\perp`
 coincides with the space of mean-zero functions `{f \in H^1(\mathbb{T}^2) : \widehat{f}(0, 0) = 0}`
-(`\eqref{eq_mean_value}`, `main.tex:1218–1222`). -/
+(Eq. (5.7), `main.tex:1218–1222`). -/
 theorem mem_orthKerTubeH1_t2_iff_zero_at_zero {a : ℝ → ℝ} (ha : ContDiff ℝ ∞ a)
     (ha_per : Function.Periodic a (2 * Real.pi)) (hirr : Irrational (tubeCircleMean a))
     (f : FourierSeq (tubeProductModel (torusIrrepModel 1))) :
@@ -942,7 +1098,7 @@ theorem mem_orthKerTubeH1_t2_iff_zero_at_zero {a : ℝ → ℝ} (ha : ContDiff �
     have hc0 : c = ⟨0, by omega⟩ := Fin.ext (by omega)
     subst hr0; subst hc0
     have hsym0 : tubeSymbolY0 (tubeCircleMean a) torus1DerivEig (0, 0) = 0 := by
-      ext i j; simp [tubeSymbolY0_def, torus1DerivEig]; rfl
+      ext i j; simp [tubeSymbolY0_def, torus1DerivEig]
     let e0 : EuclideanSpace ℂ (Fin (tubeProductModel (torusIrrepModel 1) (0, 0)).dim) :=
       WithLp.toLp 2 fun _ => (1 : ℂ)
     have he0_ker : e0 ∈ LinearMap.ker (Matrix.toEuclideanLin
@@ -1075,7 +1231,7 @@ private lemma coro_tube_t2_of_diophantineDirectionSet {a : ℝ → ℝ} (ha : Co
   exact ⟨ca, hca, fun f hf1 hf00 =>
     hP f ((mem_orthKerTubeH1_t2_iff_zero_at_zero ha ha_per hirr f).mpr ⟨hf1, hf00⟩)⟩
 
-/-- **Corollary 5.3 (`\label{coro_tube_t2}`)** — full variable-coefficient characterization on
+/-- **Corollary 5.3** — full variable-coefficient characterization on
 mean-zero `H^1(\mathbb{T}^2)`:
 For `Y = \partial_t + a(t)\partial_x` on `\mathbb{T}^2` with
 `a \in C^\infty(\mathbb{T}^1, \mathbb{R})`,
@@ -1329,6 +1485,14 @@ theorem coro_tube_t2_of_quadratic {a : ℝ → ℝ} (ha : ContDiff ℝ ∞ a)
       hY0 u hmem1 ((orthKerSobolev_t2_iff_zero_at_zero hirr u).mpr ⟨hmem1, hu0⟩)⟩
   exact coro_tube_t2_of_diophantineDirectionSet ha ha_per hirr le_rfl hmem_2
 
+/-- In `torusIrrepModel 1`, the genuine left-invariant vector field `torusLieVectorField ![1]`
+(`\partial_x`) has diagonal symbol `\sigma_{\partial_x}(\xi) = \mathrm{diag}(i\,\xi_0)`. -/
+theorem lieVectorFieldSymbol_torus1Deriv (ξ : Fin 1 → ℤ) :
+    let _ := torusChartedSpace 1; let _ := torusIsManifold 1; let _ := torusLieGroup 1
+    lieVectorFieldSymbol (E := Fin 1 → ℝ) (torusIrrepModel 1) (torusLieVectorField ![1]) ξ =
+      Matrix.diagonal fun r => Complex.I * (torus1DerivEig ξ r : ℂ) := by
+  let _ := torusChartedSpace 1; let _ := torusIsManifold 1; let _ := torusLieGroup 1
+  dsimp only; rw [lieVectorFieldSymbol_torusLieVectorField]
+  ext r s; fin_cases r; fin_cases s; simp [torus1DerivEig]
 end TubeTorusTwo
-
 end Papers.arxiv_2510_05409

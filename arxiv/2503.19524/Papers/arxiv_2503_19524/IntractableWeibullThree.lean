@@ -52,6 +52,9 @@ under standard Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` car
   exact quantile function on `(0, 1)`.
 * Proposition 1 omits `c > 0`; at `c = 0`, `wlMeasure a b 0` reduces to `weibullMeasure b
   (a ^ (-(1 / b)))` while the `(b / c) * W(...)` expression vanishes by totalization.
+* For `WL(a, b, c)` failure rate (`main.tex:904`), the bathtub shape for `0 < b < 1` also
+  requires `0 < c`: at `c = 0`, `wlHazardRate a b 0` is strictly decreasing on `(0, ∞)` and
+  `wlMeasure a b 0` is `IsDFR`.
 * For `IW(a, b, c)`, line 928 writes `a, b, c ≥ 0` (which fails normalization at `b = 0` and
   degenerates at `a = 0`), and line 931 misprints `WL(a,b,c)` instead of `IW(a,b,c)`.
 -/
@@ -91,6 +94,7 @@ section LaiXieMurthyWeibull
 
 /-- Cumulative distribution function of the Lai--Xie--Murthy modified Weibull distribution
 `WL(a, b, c)` with parameters `a, b > 0` and `c ≥ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wlCdf (a b c t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - Real.exp (-a * t ^ b * Real.exp (c * t))
 
@@ -177,6 +181,7 @@ theorem strictMonoOn_wlCdf {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 ≤ c
     linarith
 
 /-- Borel probability measure of the Lai--Xie--Murthy modified Weibull law `WL(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wlMeasure (a b c : ℝ) : Measure ℝ :=
   measureOfCdf (wlCdf a b c)
 
@@ -229,6 +234,7 @@ theorem wlMeasure_zero {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
 
 /-- Closed-form Lambert `W` quantile function of `WL(a, b, c)` for `a, b, c > 0`
 (Proposition 1). -/
+@[nolint defsWithUnderscore]
 noncomputable def wlQuantile (a b c u : ℝ) : ℝ :=
   (b / c) * Real.lambertW ((c / b) * ((-1 / a) * Real.log (1 - u)) ^ (1 / b))
 
@@ -287,6 +293,7 @@ theorem measurePreserving_wlQuantile {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc
 
 /-- Failure (hazard) rate function `a * (b + c * t) * t ^ (b - 1) * exp (c * t)` of
 `WL(a, b, c)` (`main.tex:904`). -/
+@[nolint defsWithUnderscore]
 noncomputable def wlHazardRate (a b c t : ℝ) : ℝ :=
   a * (b + c * t) * t ^ (b - 1) * Real.exp (c * t)
 
@@ -532,6 +539,7 @@ section InverseModifiedWeibull
 
 /-- Cumulative distribution function of the inverse modified Weibull distribution
 `IW(a, b, c)` (`main.tex:928`). -/
+@[nolint defsWithUnderscore]
 noncomputable def iwCdf (a b c t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else Real.exp (-(a / t) ^ b * Real.exp (c / t))
 
@@ -658,6 +666,7 @@ theorem strictMonoOn_iwCdf {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 ≤ c
     linarith
 
 /-- Borel probability measure of the inverse modified Weibull distribution `IW(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def iwMeasure (a b c : ℝ) : Measure ℝ :=
   measureOfCdf (iwCdf a b c)
 
@@ -688,6 +697,7 @@ theorem survivalFun_iwMeasure {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 �
 
 /-- Closed-form Lambert `W` quantile function of `IW(a, b, c)` for `a, b, c > 0`
 (Proposition 2). -/
+@[nolint defsWithUnderscore]
 noncomputable def iwQuantile (a b c u : ℝ) : ℝ :=
   (c / b) * (Real.lambertW ((c / (b * a)) * (-Real.log u) ^ (1 / b)))⁻¹
 
@@ -746,6 +756,7 @@ section XieLaiWeibull
 
 /-- Cumulative distribution function of the Xie--Lai three-parameter Weibull distribution
 `XLW(a, b, c)` (`main.tex:959-963`) with `a ≥ 0`, `b > 1`, and `c > 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def xlwCdf (a b c t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - Real.exp (-(a * t) ^ b - (a * t) ^ (1 / b) - c * t)
 
@@ -847,6 +858,7 @@ theorem strictMonoOn_xlwCdf {a b c : ℝ} (ha : 0 ≤ a) (hb : 1 < b) (hc : 0 < 
 
 /-- Borel probability measure of the Xie--Lai three-parameter Weibull distribution
 `XLW(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def xlwMeasure (a b c : ℝ) : Measure ℝ :=
   measureOfCdf (xlwCdf a b c)
 

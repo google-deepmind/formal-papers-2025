@@ -17,21 +17,23 @@ public import PaperLib.Optimization.StochasticProgramming.Recourse
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Stochastic Capacity-Expansion Model and OptiGraph Equivalence (`arXiv:2508.01100`, Section 3)
 
-Formalization of the two-stage stochastic capacity-expansion MILP (`eq:orig`, `eq:V_def`),
-multi-cut and single-cut Benders master formulations (`eq:master`), single-period scenario
-recourse subproblems (`eq:subproblem_kt`), temporal separability, relatively complete recourse via
-`PaperLib.Optimization.StochasticProgramming.Recourse`, mp-LP subproblem embedding, and the
-OptiGraph equivalence theorem (`toCaseStudyOptiGraph_optVal_eq`, Fig. `\ref{fig:graph_case_study}`).
+Formalization of the two-stage stochastic capacity-expansion MILP (Eq. (16), Eq. (17)),
+multi-cut and single-cut Benders master formulations (Eq. (18)), single-period scenario
+recourse subproblems (Eq. (19)), temporal separability, relatively complete recourse via
+`PaperLib.Optimization.StochasticProgramming.Recourse`, mp-LP subproblem embedding with explicit
+compact parameter polytope `Θ`, and the OptiGraph equivalence theorem
+(`toCaseStudyOptiGraph_optVal_eq`, Figure 4).
 
 ## Main declarations
 
 - `CapacityExpansionModel`, `prevCumCap`, `CapacityExpansionModel.IsMasterFeasible`,
   `CapacityExpansionModel.firstStageCost`, `CapacityExpansionModel.twoStageObj`,
-  `CapacityExpansionModel.twoStageObj_eq_twoStageObjective`: two-stage stochastic MILP (`eq:orig`).
+  `CapacityExpansionModel.twoStageObj_eq_twoStageObjective`: two-stage stochastic MILP (Eq. (16)).
 - `CapacityExpansionModel.IsFullRecourseFeasible`, `CapacityExpansionModel.fullRecourseVal`,
   `CapacityExpansionModel.IsPeriodRecourseFeasible`, `CapacityExpansionModel.periodRecourseVal`,
   `CapacityExpansionModel.fullRecourseVal_eq_sum_periodRecourseVal`: consistent recourse model,
@@ -42,37 +44,39 @@ OptiGraph equivalence theorem (`toCaseStudyOptiGraph_optVal_eq`, Fig. `\ref{fig:
   `Optimization.recourseValue` and `Optimization.HasRelativelyCompleteRecourse`.
 - `CapacityExpansionModel.caseStudy_singleCut_le_multiCut_le_trueObj`,
   `CapacityExpansionModel.toPeriodScenarioSubproblem`,
+  `CapacityExpansionModel.toPeriodScenarioSubproblem_paramSet_eq`,
+  `CapacityExpansionModel.isCompact_toPeriodScenarioSubproblem_paramSet`,
   `CapacityExpansionModel.toPeriodScenarioSubproblem_valueFun_eq`,
   `CapacityExpansionModel.caseStudy_mpCut_equivalence`: multi-cut dominance on
-  `IsMasterFeasible`/`periodRecourseVal`/`fullRecourseVal`/`twoStageObj` and mp-LP cut
-  equivalence.
+  `IsMasterFeasible`/`periodRecourseVal`/`fullRecourseVal`/`twoStageObj`, explicit compact
+  parameter polytope `Θ`, and mp-LP cut equivalence.
 - `CapacityExpansionModel.toCaseStudyOptiGraph`,
   `CapacityExpansionModel.toCaseStudyOptiGraph_dependsOnlyOnEdgeNodes`,
   `CapacityExpansionModel.toCaseStudyOptiGraph_isFeasible_iff`,
   `CapacityExpansionModel.toCaseStudyOptiGraph_obj_eq`,
   `CapacityExpansionModel.toCaseStudyOptiGraph_optVal_eq`: OptiGraph representation and exact
-  objective/optimal-value equivalence (Figure `\ref{fig:graph_case_study}`).
+  objective/optimal-value equivalence (Figure 4).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2508.01100`), Section 3.1 (`\eqref{eq:orig}`,
-  `\eqref{eq:V_def}`), Section 3.2 (`\eqref{eq:master}`, `\eqref{eq:subproblem_kt}`), and
-  Section 3.4 (Figure `\ref{fig:graph_case_study}`). See `CapacityExpansionCaseStudy.lean` for the
-  Tables 1–3 parameterization, Erratum 3 counterexample, and concrete non-vacuity witness.
+- `main.tex` (`arXiv:2508.01100`), Section 3.1 (Eq. (16), Eq. (17)), Section 3.2 (Eq. (18),
+  Eq. (19)), and Section 3.4 (Figure 4). See `CapacityExpansionCaseStudy.lean` for the Tables 1–3
+  parameterization, counterexample to the recourse sign/bound discrepancies, and concrete
+  non-vacuity witnesses.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators
 
 namespace Papers.arxiv_2508_01100
 
-/-! ### 1. Capacity-Expansion Model and First-Stage Master Problem (`eq:orig`) -/
+/-! ### 1. Capacity-Expansion Model and First-Stage Master Problem (Eq. (16)) -/
 
 section CapacityExpansionSection
 
-/-- Two-stage stochastic capacity-expansion model (`eq:orig`, `eq:V_def`, `eq:subproblem_kt`)
+/-- Two-stage stochastic capacity-expansion model (Eq. (16), Eq. (17), Eq. (19))
 over processes `P`, chemicals `J`, scenarios `K`, and discrete planning periods `Fin T`. -/
 structure CapacityExpansionModel (P J K : Type*) (T : ℕ) where
   /-- Capital variable expansion cost `α_{pt}`. -/
@@ -80,11 +84,11 @@ structure CapacityExpansionModel (P J K : Type*) (T : ℕ) where
   /-- Fixed binary expansion cost `β_{pt}`. -/
   beta : P → Fin T → ℝ
   /-- Lower per-period expansion bound `E_{pt}^L`. -/
-  E_L : P → Fin T → ℝ
+  eL : P → Fin T → ℝ
   /-- Upper per-period expansion bound `E_{pt}^U`. -/
-  E_U : P → Fin T → ℝ
+  eU : P → Fin T → ℝ
   /-- Upper cumulative capacity bound `Q_{pt}^U`. -/
-  Q_U : P → Fin T → ℝ
+  qU : P → Fin T → ℝ
   /-- Initial pre-horizon cumulative capacity `q_{p,0}`. -/
   q0 : P → ℝ
   /-- Variable operating cost `σ_{pt}`. -/
@@ -105,8 +109,9 @@ structure CapacityExpansionModel (P J K : Type*) (T : ℕ) where
   phi : K → J → Fin T → ℝ
 
 /-- Previous-period cumulative capacity `q_{p,t-1}`, guarded at `t = 0` by initial `q0 p`. -/
+@[expose]
 def prevCumCap {P : Type*} {T : ℕ} (q0 : P → ℝ) (q : P → Fin T → ℝ) (p : P) (t : Fin T) : ℝ :=
-  if _h : 0 < t.1 then q p ⟨t.1 - 1, by omega⟩ else q0 p
+  if _h : 0 < t.val then q p ⟨t.val - 1, by omega⟩ else q0 p
 
 @[simp]
 theorem prevCumCap_zero {P : Type*} {T : ℕ} (q0 : P → ℝ) (q : P → Fin (T + 1) → ℝ) (p : P) :
@@ -123,19 +128,19 @@ theorem prevCumCap_succ {P : Type*} {T : ℕ} (q0 : P → ℝ) (q : P → Fin (T
 /-- Componentwise expansion of `prevCumCap`. -/
 theorem prevCumCap_apply {P : Type*} {T : ℕ} (q0 : P → ℝ) (q : P → Fin T → ℝ)
     (p : P) (t : Fin T) :
-    prevCumCap q0 q p t = if 0 < t.1 then q p ⟨t.1 - 1, by omega⟩ else q0 p := rfl
+    prevCumCap q0 q p t = if 0 < t.val then q p ⟨t.val - 1, by omega⟩ else q0 p := rfl
 
 namespace CapacityExpansionModel
 
 variable {P J K : Type*} {T : ℕ}
 
-/-- First-stage MILP feasibility of `(x, y, q)` (`eq:orig_cap`–`eq: orig_Binary_vars`). -/
-def IsMasterFeasible (M : CapacityExpansionModel P J K T)
+/-- First-stage MILP feasibility of `(x, y, q)` (Eq. (16b)–(16f)). -/
+@[expose] def IsMasterFeasible (M : CapacityExpansionModel P J K T)
     (x y q : P → Fin T → ℝ) : Prop :=
   ∀ p : P, ∀ t : Fin T,
     (y p t = 0 ∨ y p t = 1) ∧
-    M.E_L p t * y p t ≤ x p t ∧ x p t ≤ M.E_U p t * y p t ∧
-    0 ≤ q p t ∧ q p t ≤ M.Q_U p t ∧
+    M.eL p t * y p t ≤ x p t ∧ x p t ≤ M.eU p t * y p t ∧
+    0 ≤ q p t ∧ q p t ≤ M.qU p t ∧
     q p t - prevCumCap M.q0 q p t - x p t = 0 ∧
     0 ≤ x p t
 
@@ -144,8 +149,8 @@ lemma isMasterFeasible_def (M : CapacityExpansionModel P J K T)
     M.IsMasterFeasible x y q =
       (∀ p : P, ∀ t : Fin T,
         (y p t = 0 ∨ y p t = 1) ∧
-        M.E_L p t * y p t ≤ x p t ∧ x p t ≤ M.E_U p t * y p t ∧
-        0 ≤ q p t ∧ q p t ≤ M.Q_U p t ∧
+        M.eL p t * y p t ≤ x p t ∧ x p t ≤ M.eU p t * y p t ∧
+        0 ≤ q p t ∧ q p t ≤ M.qU p t ∧
         q p t - prevCumCap M.q0 q p t - x p t = 0 ∧
         0 ≤ x p t) := rfl
 
@@ -155,13 +160,13 @@ theorem isMasterFeasible_iff {M : CapacityExpansionModel P J K T}
     M.IsMasterFeasible x y q ↔
       ∀ p : P, ∀ t : Fin T,
         (y p t = 0 ∨ y p t = 1) ∧
-        M.E_L p t * y p t ≤ x p t ∧ x p t ≤ M.E_U p t * y p t ∧
-        0 ≤ q p t ∧ q p t ≤ M.Q_U p t ∧
+        M.eL p t * y p t ≤ x p t ∧ x p t ≤ M.eU p t * y p t ∧
+        0 ≤ q p t ∧ q p t ≤ M.qU p t ∧
         q p t - prevCumCap M.q0 q p t - x p t = 0 ∧
         0 ≤ x p t := Iff.rfl
 
 /-- First-stage expansion investment cost `∑_{p,t} (α_{pt} x_{pt} + β_{pt} y_{pt})`. -/
-def firstStageCost [Fintype P] (M : CapacityExpansionModel P J K T)
+@[expose] def firstStageCost [Fintype P] (M : CapacityExpansionModel P J K T)
     (x y : P → Fin T → ℝ) : ℝ :=
   ∑ p : P, ∑ t : Fin T, (M.alpha p t * x p t + M.beta p t * y p t)
 
@@ -177,7 +182,7 @@ theorem firstStageCost_apply [Fintype P] (M : CapacityExpansionModel P J K T)
       ∑ p : P, ∑ t : Fin T, (M.alpha p t * x p t + M.beta p t * y p t) := rfl
 
 /-- Two-stage stochastic objective `M.firstStageCost x y + ∑ k, M.pi k * V k q`. -/
-def twoStageObj [Fintype P] [Fintype K] (M : CapacityExpansionModel P J K T)
+@[expose] def twoStageObj [Fintype P] [Fintype K] (M : CapacityExpansionModel P J K T)
     (x y q : P → Fin T → ℝ) (V : K → (P → Fin T → ℝ) → ℝ) : ℝ :=
   M.firstStageCost x y + ∑ k : K, M.pi k * V k q
 
@@ -194,15 +199,15 @@ theorem twoStageObj_eq_twoStageObjective [Fintype P] [Fintype K]
     M.twoStageObj x y q V =
       Optimization.twoStageObjective
         (fun d : (P → Fin T → ℝ) × (P → Fin T → ℝ) × (P → Fin T → ℝ) ↦
-          M.firstStageCost d.1 d.2.1)
-        M.pi (fun k d ↦ V k d.2.2) (x, y, q) := by
-  rw [twoStageObj_apply, Optimization.twoStageObjective_apply]
+          M.firstStageCost d.fst d.snd.fst)
+        M.pi (fun k d ↦ V k d.snd.snd) (x, y, q) := by
+  rw [M.twoStageObj_apply, Optimization.twoStageObjective_apply]
 
 /-! ### 2. Full-Horizon and Single-Period Recourse, Completeness & Temporal Separability -/
 
-/-- Consistent full-horizon second-stage recourse feasibility (`eq:V_def` with corrected purchase
+/-- Consistent full-horizon second-stage recourse feasibility (Eq. (17) with corrected purchase
 and sale bounds `b_{jt} ≤ A_{jt}^k`, `s_{jt} ≤ D_{jt}^k`). -/
-def IsFullRecourseFeasible [Fintype P] (M : CapacityExpansionModel P J K T)
+@[expose] def IsFullRecourseFeasible [Fintype P] (M : CapacityExpansionModel P J K T)
     (q : P → Fin T → ℝ) (k : K)
     (pVar : P → Fin T → ℝ) (b s : J → Fin T → ℝ) : Prop :=
   (∀ p t, 0 ≤ pVar p t ∧ pVar p t ≤ q p t) ∧
@@ -221,7 +226,7 @@ theorem isFullRecourseFeasible_iff [Fintype P] {M : CapacityExpansionModel P J K
 
 /-- Consistent full-horizon negative-profit recourse objective
 `∑_t (∑_p σ_{pt} p_{pt} + ∑_j φ_{jt}^k b_{jt} - ∑_j γ_{jt}^k s_{jt})`. -/
-def fullRecourseObj [Fintype P] [Fintype J] (M : CapacityExpansionModel P J K T)
+@[expose] def fullRecourseObj [Fintype P] [Fintype J] (M : CapacityExpansionModel P J K T)
     (k : K) (pVar : P → Fin T → ℝ) (b s : J → Fin T → ℝ) : ℝ :=
   ∑ t : Fin T,
     (∑ p : P, M.sigma p t * pVar p t +
@@ -238,6 +243,7 @@ theorem fullRecourseObj_apply [Fintype P] [Fintype J] (M : CapacityExpansionMode
           ∑ j : J, M.gamma k j t * s j t) := rfl
 
 /-- Full-horizon recourse value function `V(q, k)`. -/
+@[expose]
 noncomputable def fullRecourseVal [Fintype P] [Fintype J] (M : CapacityExpansionModel P J K T)
     (q : P → Fin T → ℝ) (k : K) : ℝ :=
   sInf ((fun v : (P → Fin T → ℝ) × (J → Fin T → ℝ) × (J → Fin T → ℝ) ↦
@@ -251,9 +257,9 @@ lemma fullRecourseVal_def [Fintype P] [Fintype J] (M : CapacityExpansionModel P 
         M.fullRecourseObj k v.1 v.2.1 v.2.2) ''
           {v | M.IsFullRecourseFeasible q k v.1 v.2.1 v.2.2}) := rfl
 
-/-- Single-period `(k, t)` recourse feasibility (`eq:subproblem_kt` with consistent purchase/sale
+/-- Single-period `(k, t)` recourse feasibility (Eq. (19) with consistent purchase/sale
 bounds). -/
-def IsPeriodRecourseFeasible [Fintype P] (M : CapacityExpansionModel P J K T)
+@[expose] def IsPeriodRecourseFeasible [Fintype P] (M : CapacityExpansionModel P J K T)
     (qt : P → ℝ) (k : K) (t : Fin T)
     (pVar : P → ℝ) (b s : J → ℝ) : Prop :=
   (∀ p, 0 ≤ pVar p ∧ pVar p ≤ qt p) ∧
@@ -271,7 +277,7 @@ theorem isPeriodRecourseFeasible_iff [Fintype P] {M : CapacityExpansionModel P J
       (∀ j, ∑ p : P, (M.mu j p - M.eta j p) * pVar p + b j - s j = 0) := Iff.rfl
 
 /-- Single-period `(k, t)` negative-profit recourse objective. -/
-def periodRecourseObj [Fintype P] [Fintype J] (M : CapacityExpansionModel P J K T)
+@[expose] def periodRecourseObj [Fintype P] [Fintype J] (M : CapacityExpansionModel P J K T)
     (k : K) (t : Fin T) (pVar : P → ℝ) (b s : J → ℝ) : ℝ :=
   ∑ p : P, M.sigma p t * pVar p + ∑ j : J, M.phi k j t * b j - ∑ j : J, M.gamma k j t * s j
 
@@ -283,16 +289,17 @@ theorem periodRecourseObj_apply [Fintype P] [Fintype J] (M : CapacityExpansionMo
         ∑ j : J, M.gamma k j t * s j := rfl
 
 /-- Single-period `(k, t)` recourse value function `v_{kt}(q_t)`. -/
-noncomputable def periodRecourseVal [Fintype P] [Fintype J]
+@[expose] noncomputable def periodRecourseVal [Fintype P] [Fintype J]
     (M : CapacityExpansionModel P J K T) (qt : P → ℝ) (k : K) (t : Fin T) : ℝ :=
-  sInf ((fun v : (P → ℝ) × (J → ℝ) × (J → ℝ) ↦ M.periodRecourseObj k t v.1 v.2.1 v.2.2) ''
-    {v | M.IsPeriodRecourseFeasible qt k t v.1 v.2.1 v.2.2})
+  sInf ((fun v : (P → ℝ) × (J → ℝ) × (J → ℝ) ↦ M.periodRecourseObj k t v.fst v.snd.fst v.snd.snd) ''
+    {v | M.IsPeriodRecourseFeasible qt k t v.fst v.snd.fst v.snd.snd})
 
 lemma periodRecourseVal_def [Fintype P] [Fintype J]
     (M : CapacityExpansionModel P J K T) (qt : P → ℝ) (k : K) (t : Fin T) :
     M.periodRecourseVal qt k t =
-      sInf ((fun v : (P → ℝ) × (J → ℝ) × (J → ℝ) ↦ M.periodRecourseObj k t v.1 v.2.1 v.2.2) ''
-        {v | M.IsPeriodRecourseFeasible qt k t v.1 v.2.1 v.2.2}) := rfl
+      sInf ((fun v : (P → ℝ) × (J → ℝ) × (J → ℝ) ↦
+          M.periodRecourseObj k t v.fst v.snd.fst v.snd.snd) ''
+        {v | M.IsPeriodRecourseFeasible qt k t v.fst v.snd.fst v.snd.snd}) := rfl
 
 /-- Zero production, purchase, and sale is always period-feasible whenever capacities,
 availabilities, and demands are nonnegative (**relatively complete recourse**). -/
@@ -316,8 +323,8 @@ private lemma abs_neg_mul_le_of_nonneg {a u b : ℝ} (hu0 : 0 ≤ u) (hub : u �
 theorem bddBelow_periodRecourse [Fintype P] [Fintype J] (M : CapacityExpansionModel P J K T)
     {qt : P → ℝ} {k : K} {t : Fin T} :
     BddBelow ((fun v : (P → ℝ) × (J → ℝ) × (J → ℝ) ↦
-      M.periodRecourseObj k t v.1 v.2.1 v.2.2) ''
-        {v | M.IsPeriodRecourseFeasible qt k t v.1 v.2.1 v.2.2}) := by
+      M.periodRecourseObj k t v.fst v.snd.fst v.snd.snd) ''
+        {v | M.IsPeriodRecourseFeasible qt k t v.fst v.snd.fst v.snd.snd}) := by
   refine ⟨-(∑ p : P, |M.sigma p t| * qt p + ∑ j : J, |M.phi k j t| * M.A k j t +
     ∑ j : J, |M.gamma k j t| * M.D k j t), ?_⟩
   rintro _ ⟨⟨pVar, b, s⟩, ⟨hp, hb, hs, _⟩, rfl⟩
@@ -325,14 +332,14 @@ theorem bddBelow_periodRecourse [Fintype P] [Fintype J] (M : CapacityExpansionMo
   rw [periodRecourseObj_apply]
   have hpSum : -(∑ p : P, |M.sigma p t| * qt p) ≤ ∑ p : P, M.sigma p t * pVar p := by
     rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_le_sum fun p _ ↦ abs_neg_mul_le_of_nonneg (hp p).1 (hp p).2
+    exact Finset.sum_le_sum fun p _ ↦ abs_neg_mul_le_of_nonneg (hp p).left (hp p).right
   have hbSum : -(∑ j : J, |M.phi k j t| * M.A k j t) ≤ ∑ j : J, M.phi k j t * b j := by
     rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_le_sum fun j _ ↦ abs_neg_mul_le_of_nonneg (hb j).1 (hb j).2
+    exact Finset.sum_le_sum fun j _ ↦ abs_neg_mul_le_of_nonneg (hb j).left (hb j).right
   have hsSum : -(∑ j : J, |M.gamma k j t| * M.D k j t) ≤ ∑ j : J, -(M.gamma k j t * s j) := by
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_le_sum fun j _ ↦ ?_
-    have h := abs_neg_mul_le_of_nonneg (a := -M.gamma k j t) (hs j).1 (hs j).2
+    have h := abs_neg_mul_le_of_nonneg (a := -M.gamma k j t) (hs j).left (hs j).right
     simpa [abs_neg, neg_mul] using h
   rw [Finset.sum_neg_distrib] at hsSum
   linarith
@@ -341,8 +348,8 @@ theorem bddBelow_periodRecourse [Fintype P] [Fintype J] (M : CapacityExpansionMo
 theorem bddBelow_fullRecourse [Fintype P] [Fintype J] (M : CapacityExpansionModel P J K T)
     {q : P → Fin T → ℝ} {k : K} :
     BddBelow ((fun v : (P → Fin T → ℝ) × (J → Fin T → ℝ) × (J → Fin T → ℝ) ↦
-      M.fullRecourseObj k v.1 v.2.1 v.2.2) ''
-        {v | M.IsFullRecourseFeasible q k v.1 v.2.1 v.2.2}) := by
+      M.fullRecourseObj k v.fst v.snd.fst v.snd.snd) ''
+        {v | M.IsFullRecourseFeasible q k v.fst v.snd.fst v.snd.snd}) := by
   refine ⟨-(∑ t : Fin T, (∑ p : P, |M.sigma p t| * q p t +
     ∑ j : J, |M.phi k j t| * M.A k j t + ∑ j : J, |M.gamma k j t| * M.D k j t)), ?_⟩
   rintro _ ⟨⟨pVar, b, s⟩, ⟨hp, hb, hs, _⟩, rfl⟩
@@ -351,19 +358,19 @@ theorem bddBelow_fullRecourse [Fintype P] [Fintype J] (M : CapacityExpansionMode
   refine Finset.sum_le_sum fun t _ ↦ ?_
   have hpSum : -(∑ p : P, |M.sigma p t| * q p t) ≤ ∑ p : P, M.sigma p t * pVar p t := by
     rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_le_sum fun p _ ↦ abs_neg_mul_le_of_nonneg (hp p t).1 (hp p t).2
+    exact Finset.sum_le_sum fun p _ ↦ abs_neg_mul_le_of_nonneg (hp p t).left (hp p t).right
   have hbSum : -(∑ j : J, |M.phi k j t| * M.A k j t) ≤ ∑ j : J, M.phi k j t * b j t := by
     rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_le_sum fun j _ ↦ abs_neg_mul_le_of_nonneg (hb j t).1 (hb j t).2
+    exact Finset.sum_le_sum fun j _ ↦ abs_neg_mul_le_of_nonneg (hb j t).left (hb j t).right
   have hsSum : -(∑ j : J, |M.gamma k j t| * M.D k j t) ≤ ∑ j : J, -(M.gamma k j t * s j t) := by
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_le_sum fun j _ ↦ ?_
-    have h := abs_neg_mul_le_of_nonneg (a := -M.gamma k j t) (hs j t).1 (hs j t).2
+    have h := abs_neg_mul_le_of_nonneg (a := -M.gamma k j t) (hs j t).left (hs j t).right
     simpa [abs_neg, neg_mul] using h
   rw [Finset.sum_neg_distrib] at hsSum
   linarith
 
-/-- **Temporal separability of recourse (`eq:V_def` ↔ `eq:subproblem_kt`)**:
+/-- **Temporal separability of recourse (Eq. (17) ↔ Eq. (19))**:
 under nonnegativity of capacities, availabilities, and demands, the full-horizon scenario
 recourse value equals the sum of single-period recourse values `∑ t, M.periodRecourseVal`. -/
 theorem fullRecourseVal_eq_sum_periodRecourseVal [Fintype P] [Fintype J]
@@ -431,7 +438,7 @@ theorem fullRecourseVal_eq_sum_periodRecourseVal [Fintype P] [Fintype J]
 
 /-- Constraint matrix `W` in `IsIneqPrimalFeasible W (r - T *ᵥ q_t) v` (`W *ᵥ v ≥ r - T *ᵥ q_t`)
 for period `(k, t)` recourse (`PaperLib.Optimization.StochasticProgramming.Recourse`). -/
-def periodRecourseW [DecidableEq P] [DecidableEq J] (M : CapacityExpansionModel P J K T) :
+@[expose] def periodRecourseW [DecidableEq P] [DecidableEq J] (M : CapacityExpansionModel P J K T) :
     Matrix (P ⊕ J ⊕ J ⊕ J ⊕ J) (P ⊕ J ⊕ J) ℝ :=
   Matrix.of fun row col ↦ match row, col with
     | .inl p, .inl p' => if p = p' then -1 else 0
@@ -446,13 +453,13 @@ def periodRecourseW [DecidableEq P] [DecidableEq J] (M : CapacityExpansionModel 
     | _, _ => 0
 
 /-- Technology matrix `T` mapping capacities `q_t` into `-p ≥ -q_t` (`-q_t = 0 - T *ᵥ q_t`). -/
-def periodRecourseT (P J : Type*) [DecidableEq P] :
+@[expose] def periodRecourseT (P J : Type*) [DecidableEq P] :
     Matrix (P ⊕ J ⊕ J ⊕ J ⊕ J) P ℝ :=
   Matrix.fromRows (1 : Matrix P P ℝ) (0 : Matrix (J ⊕ J ⊕ J ⊕ J) P ℝ)
 
 /-- Uncertainty RHS vector `r(k, t)` encoding `(0, -A_{jt}^k, -D_{jt}^k, 0, 0)` for
 `W *ᵥ v ≥ r - T *ᵥ q_t`. -/
-def periodRecourseRhs (M : CapacityExpansionModel P J K T) (k : K) (t : Fin T) :
+@[expose] def periodRecourseRhs (M : CapacityExpansionModel P J K T) (k : K) (t : Fin T) :
     P ⊕ J ⊕ J ⊕ J ⊕ J → ℝ :=
   Sum.elim 0 (Sum.elim (fun j ↦ -M.A k j t) (Sum.elim (fun j ↦ -M.D k j t) 0))
 
@@ -557,13 +564,13 @@ theorem hasRelativelyCompleteRecourse_period [Fintype P] [Fintype J]
     linarith [hqt p, hr (.inl p)]
   · simpa [periodRecourseT, Matrix.fromRows_mulVec] using hr (.inr row)
 
-/-! ### 3. Multi-Cut vs. Single-Cut Dominance (`eq:master`) & Period mp-LP Embedding -/
+/-! ### 3. Multi-Cut vs. Single-Cut Dominance (Eq. (18)) & Period mp-LP Embedding -/
 
 /-- **Case-study multi-cut vs. single-cut dominance (`main.tex:615-654, 928`)**:
 for valid period-scenario cut families indexed by `(k, t) ∈ K × Fin T` over
-`MasterFeas = {d | M.IsMasterFeasible d.1 d.2.1 d.2.2}` with nonnegative weights `π_k ≥ 0`,
-availabilities `A ≥ 0`, and demands `D ≥ 0`, the multi-cut master lower bound dominates the
-aggregated single-cut master lower bound and bounds `sInf (M.twoStageObj ... M.fullRecourseVal)`
+`MasterFeas = {d | M.IsMasterFeasible d.fst d.snd.fst d.snd.snd}` with nonnegative weights
+`π_k ≥ 0`, availabilities `A ≥ 0`, and demands `D ≥ 0`, the multi-cut master lower bound dominates
+the aggregated single-cut master lower bound and bounds `sInf (M.twoStageObj ... M.fullRecourseVal)`
 from below. -/
 theorem caseStudy_singleCut_le_multiCut_le_trueObj [Fintype P] [Fintype J] [Fintype K]
     (M : CapacityExpansionModel P J K T)
@@ -572,63 +579,68 @@ theorem caseStudy_singleCut_le_multiCut_le_trueObj [Fintype P] [Fintype J] [Fint
     (hD : ∀ k : K, ∀ j : J, ∀ t : Fin T, 0 ≤ M.D k j t)
     {ι : Type*}
     (cuts : K → Fin T → ι → (P → Fin T → ℝ) → ℝ)
-    (hCuts : ∀ k t, Optimization.IsBendersCutFamily
+    (hCuts : ∀ k t, PaperLib.Optimization.IsBendersCutFamily
       {d : (P → Fin T → ℝ) × (P → Fin T → ℝ) × (P → Fin T → ℝ) |
-        M.IsMasterFeasible d.1 d.2.1 d.2.2}
-      (fun d ↦ M.periodRecourseVal (fun p ↦ d.2.2 p t) k t)
-      (fun ℓ d ↦ cuts k t ℓ d.2.2))
+        M.IsMasterFeasible d.fst d.snd.fst d.snd.snd}
+      (fun d ↦ M.periodRecourseVal (fun p ↦ d.snd.snd p t) k t)
+      (fun ℓ d ↦ cuts k t ℓ d.snd.snd))
     (hMasterNe : {d : (P → Fin T → ℝ) × (P → Fin T → ℝ) × (P → Fin T → ℝ) |
-      M.IsMasterFeasible d.1 d.2.1 d.2.2}.Nonempty)
-    (hBddSC : BddBelow {z : ℝ | ∃ d α, Optimization.BendersMasterFeasible
+      M.IsMasterFeasible d.fst d.snd.fst d.snd.snd}.Nonempty)
+    (hBddSC : BddBelow {z : ℝ | ∃ d α, PaperLib.Optimization.BendersMasterFeasible
       {d : (P → Fin T → ℝ) × (P → Fin T → ℝ) × (P → Fin T → ℝ) |
-        M.IsMasterFeasible d.1 d.2.1 d.2.2}
-      (aggregatedCutFamily (W := K × Fin T) (fun kt ℓ d ↦ M.pi kt.1 * cuts kt.1 kt.2 ℓ d.2.2))
-      d α ∧ z = Optimization.bendersMasterObj (fun d ↦ M.firstStageCost d.1 d.2.1) d α})
+        M.IsMasterFeasible d.fst d.snd.fst d.snd.snd}
+      (aggregatedCutFamily (W := K × Fin T)
+        (fun kt ℓ d ↦ M.pi kt.fst * cuts kt.fst kt.snd ℓ d.snd.snd))
+      d α ∧
+      z = PaperLib.Optimization.bendersMasterObj (fun d ↦ M.firstStageCost d.fst d.snd.fst) d α})
     (hBddMC : BddBelow {z : ℝ | ∃ d α, MultiCutMasterFeasible
       {d : (P → Fin T → ℝ) × (P → Fin T → ℝ) × (P → Fin T → ℝ) |
-        M.IsMasterFeasible d.1 d.2.1 d.2.2}
-      (fun kt : K × Fin T ↦ fun ℓ d ↦ M.pi kt.1 * cuts kt.1 kt.2 ℓ d.2.2) d α ∧
-      z = multiCutMasterObj (W := K × Fin T) (fun d ↦ M.firstStageCost d.1 d.2.1) d α}) :
+        M.IsMasterFeasible d.fst d.snd.fst d.snd.snd}
+      (fun kt : K × Fin T ↦ fun ℓ d ↦ M.pi kt.fst * cuts kt.fst kt.snd ℓ d.snd.snd) d α ∧
+      z = multiCutMasterObj (W := K × Fin T)
+        (fun d ↦ M.firstStageCost d.fst d.snd.fst) d α}) :
     let MasterFeas : Set ((P → Fin T → ℝ) × (P → Fin T → ℝ) × (P → Fin T → ℝ)) :=
-      {d | M.IsMasterFeasible d.1 d.2.1 d.2.2}
+      {d | M.IsMasterFeasible d.fst d.snd.fst d.snd.snd}
     let wCuts : K × Fin T → ι → ((P → Fin T → ℝ) × (P → Fin T → ℝ) × (P → Fin T → ℝ)) → ℝ :=
-      fun kt ℓ d ↦ M.pi kt.1 * cuts kt.1 kt.2 ℓ d.2.2
-    Optimization.bendersMasterLowerBound MasterFeas
-        (fun d ↦ M.firstStageCost d.1 d.2.1) (aggregatedCutFamily wCuts) ≤
-      multiCutMasterLowerBound MasterFeas (fun d ↦ M.firstStageCost d.1 d.2.1) wCuts ∧
-    multiCutMasterLowerBound MasterFeas (fun d ↦ M.firstStageCost d.1 d.2.1) wCuts ≤
-      sInf ((fun d ↦ M.twoStageObj d.1 d.2.1 d.2.2
+      fun kt ℓ d ↦ M.pi kt.fst * cuts kt.fst kt.snd ℓ d.snd.snd
+    PaperLib.Optimization.bendersMasterLowerBound MasterFeas
+        (fun d ↦ M.firstStageCost d.fst d.snd.fst) (aggregatedCutFamily wCuts) ≤
+      multiCutMasterLowerBound MasterFeas (fun d ↦ M.firstStageCost d.fst d.snd.fst) wCuts ∧
+    multiCutMasterLowerBound MasterFeas (fun d ↦ M.firstStageCost d.fst d.snd.fst) wCuts ≤
+      sInf ((fun d ↦ M.twoStageObj d.fst d.snd.fst d.snd.snd
         (fun k q ↦ M.fullRecourseVal q k)) '' MasterFeas) := by
   intro MasterFeas wCuts
   obtain ⟨d0, hd0⟩ := hMasterNe
   have hNeMC : ∃ d α, MultiCutMasterFeasible MasterFeas wCuts d α := by
-    refine ⟨d0, fun kt ↦ M.pi kt.1 * M.periodRecourseVal (fun p ↦ d0.2.2 p kt.2) kt.1 kt.2,
+    refine ⟨d0,
+      fun kt ↦ M.pi kt.fst * M.periodRecourseVal (fun p ↦ d0.snd.snd p kt.snd) kt.fst kt.snd,
       hd0, fun kt ℓ ↦ ?_⟩
-    exact mul_le_mul_of_nonneg_left (hCuts kt.1 kt.2 ℓ d0 hd0) (hPi kt.1)
+    exact mul_le_mul_of_nonneg_left (hCuts kt.fst kt.snd ℓ d0 hd0) (hPi kt.fst)
   refine ⟨singleCutMasterLowerBound_le_multiCutMasterLowerBound hNeMC hBddSC, ?_⟩
   have hBound := multiCutMasterLowerBound_le_sInf_true_obj
     (P := MasterFeas)
-    (c := fun d ↦ M.firstStageCost d.1 d.2.1)
-    (v := fun kt d ↦ M.pi kt.1 * M.periodRecourseVal (fun p ↦ d.2.2 p kt.2) kt.1 kt.2)
+    (c := fun d ↦ M.firstStageCost d.fst d.snd.fst)
+    (v := fun kt d ↦ M.pi kt.fst * M.periodRecourseVal (fun p ↦ d.snd.snd p kt.snd) kt.fst kt.snd)
     (fun ⟨k, t⟩ ℓ d hd ↦ mul_le_mul_of_nonneg_left (hCuts k t ℓ d hd) (hPi k))
     ⟨d0, hd0⟩ hBddMC
-  have hImg : ((fun d ↦ M.firstStageCost d.1 d.2.1 +
-        ∑ kt : K × Fin T, M.pi kt.1 * M.periodRecourseVal (fun p ↦ d.2.2 p kt.2) kt.1 kt.2) ''
+  have hImg : ((fun d ↦ M.firstStageCost d.fst d.snd.fst +
+        ∑ kt : K × Fin T,
+          M.pi kt.fst * M.periodRecourseVal (fun p ↦ d.snd.snd p kt.snd) kt.fst kt.snd) ''
         MasterFeas) =
-      ((fun d ↦ M.twoStageObj d.1 d.2.1 d.2.2
+      ((fun d ↦ M.twoStageObj d.fst d.snd.fst d.snd.snd
         (fun k q ↦ M.fullRecourseVal q k)) '' MasterFeas) := by
     refine Set.image_congr fun d hd ↦ ?_
-    have hq : ∀ p t, 0 ≤ d.2.2 p t := fun p t ↦ (hd p t).2.2.2.1
+    have hq : ∀ p t, 0 ≤ d.snd.snd p t := fun p t ↦ (hd p t).right.right.right.left
     rw [M.twoStageObj_apply]
     congr 1
     rw [Fintype.sum_prod_type]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     dsimp only
-    rw [← Finset.mul_sum, ← M.fullRecourseVal_eq_sum_periodRecourseVal d.2.2 k hq (hA k) (hD k)]
+    rw [← Finset.mul_sum, ← M.fullRecourseVal_eq_sum_periodRecourseVal d.snd.snd k hq (hA k) (hD k)]
   simpa only [hImg] using hBound
 
 /-- Local inequality row index for the single-period capacity-expansion subproblem
-(`eq:subproblem_kt`): nonnegativity of `p`, `b`, `s` and both directions of chemical material
+(Eq. (19)): nonnegativity of `p`, `b`, `s` and both directions of chemical material
 balance. -/
 inductive PeriodAwRow (P J : Type*) where
   | prodNonneg : P → PeriodAwRow P J
@@ -639,7 +651,7 @@ inductive PeriodAwRow (P J : Type*) where
   deriving DecidableEq
 
 /-- Equivalence `PeriodAwRow P J ≃ P ⊕ J ⊕ J ⊕ J ⊕ J` inducing `Fintype`. -/
-def periodAwRowEquiv (P J : Type*) : PeriodAwRow P J ≃ P ⊕ J ⊕ J ⊕ J ⊕ J where
+@[expose] def periodAwRowEquiv (P J : Type*) : PeriodAwRow P J ≃ P ⊕ J ⊕ J ⊕ J ⊕ J where
   toFun
     | .prodNonneg p => .inl p
     | .buyNonneg j => .inr (.inl j)
@@ -668,7 +680,7 @@ inductive PeriodLinkRow (P J : Type*) where
   deriving DecidableEq
 
 /-- Equivalence `PeriodLinkRow P J ≃ P ⊕ J ⊕ J` inducing `Fintype`. -/
-def periodLinkRowEquiv (P J : Type*) : PeriodLinkRow P J ≃ P ⊕ J ⊕ J where
+@[expose] def periodLinkRowEquiv (P J : Type*) : PeriodLinkRow P J ≃ P ⊕ J ⊕ J where
   toFun
     | .cap p => .inl p
     | .buyUb j => .inr (.inl j)
@@ -683,13 +695,73 @@ def periodLinkRowEquiv (P J : Type*) : PeriodLinkRow P J ≃ P ⊕ J ⊕ J where
 instance instFintypePeriodLinkRow [Fintype P] [Fintype J] : Fintype (PeriodLinkRow P J) :=
   Fintype.ofEquiv _ (periodLinkRowEquiv P J).symm
 
-/-- Embed the period recourse LP (`eq:subproblem_kt`) as a shared `ScenarioSubproblem` template
-(`main.tex:686-712, 840`) with master variable `q_t : P → ℝ`, scenario cost
-`c_{w,k} = (σ_{·t}, φ_{·t}^k, -γ_{·t}^k)`, and scenario linking RHS `q_{w,k} = (0, A_{·t}^k,
-D_{·t}^k)`. -/
-def toPeriodScenarioSubproblem [DecidableEq P] [DecidableEq J]
+/-- Parameter coordinate index for the shared single-period mp-LP template
+(`main.tex:686-715`): `θ = (q_t, (σ_t, φ_t^k, -γ_t^k), (0, A_t^k, D_t^k))`. -/
+abbrev PeriodParamIdx (P J : Type*) :=
+  P ⊕ (P ⊕ J ⊕ J) ⊕ PeriodLinkRow P J
+
+/-- Parameter polytope inequality row index for `Θ = {θ | lb ≤ θ ≤ ub}`: each coordinate `i`
+carries a lower-bound row `(i, false)` and an upper-bound row `(i, true)`. -/
+abbrev PeriodParamBoundRow (P J : Type*) :=
+  PeriodParamIdx P J × Bool
+
+/-- Minimum value of `f` over a finite domain `α` (defaulting to `0` if empty). -/
+@[expose] noncomputable def finsetMin {α : Type*} [Fintype α] (f : α → ℝ) : ℝ :=
+  if h : (Finset.univ : Finset α).Nonempty then (Finset.univ.image f).min' (h.image f) else 0
+
+/-- Maximum value of `f` over a finite domain `α` (defaulting to `0` if empty). -/
+@[expose] noncomputable def finsetMax {α : Type*} [Fintype α] (f : α → ℝ) : ℝ :=
+  if h : (Finset.univ : Finset α).Nonempty then (Finset.univ.image f).max' (h.image f) else 0
+
+lemma finsetMin_le {α : Type*} [Fintype α] (f : α → ℝ) (a : α) :
+    finsetMin f ≤ f a := by
+  have hNe : (Finset.univ : Finset α).Nonempty := ⟨a, Finset.mem_univ a⟩
+  unfold finsetMin
+  split_ifs
+  exact Finset.min'_le _ _ (Finset.mem_image_of_mem f (Finset.mem_univ a))
+
+lemma le_finsetMax {α : Type*} [Fintype α] (f : α → ℝ) (a : α) :
+    f a ≤ finsetMax f := by
+  have hNe : (Finset.univ : Finset α).Nonempty := ⟨a, Finset.mem_univ a⟩
+  unfold finsetMax
+  split_ifs
+  exact Finset.le_max' _ _ (Finset.mem_image_of_mem f (Finset.mem_univ a))
+
+/-- Explicit coordinatewise lower bounds for the compact parameter polytope `Θ`
+(`main.tex:255, 264, 713-715`): `0 ≤ q_t`, scenario-period minima for `(σ, φ, -γ, A, D)`, and
+`0` for the deterministic capacity RHS shift. -/
+@[expose] noncomputable def periodParamLower [Fintype K] (M : CapacityExpansionModel P J K T) :
+    PeriodParamIdx P J → ℝ
+  | .inl _ => 0
+  | .inr (.inl (.inl p)) => finsetMin (M.sigma p)
+  | .inr (.inl (.inr (.inl j))) => finsetMin fun kt : K × Fin T ↦ M.phi kt.fst j kt.snd
+  | .inr (.inl (.inr (.inr j))) => finsetMin fun kt : K × Fin T ↦ -M.gamma kt.fst j kt.snd
+  | .inr (.inr (.cap _)) => 0
+  | .inr (.inr (.buyUb j)) => finsetMin fun kt : K × Fin T ↦ M.A kt.fst j kt.snd
+  | .inr (.inr (.sellUb j)) => finsetMin fun kt : K × Fin T ↦ M.D kt.fst j kt.snd
+
+/-- Explicit coordinatewise upper bounds for the compact parameter polytope `Θ`
+(`main.tex:571, 713-715`): `max_{t} Q_{pt}^U` (nonnegative) for `q_t`, scenario-period maxima
+for `(σ, φ, -γ, A, D)`, and `0` for the deterministic capacity RHS shift. -/
+@[expose] noncomputable def periodParamUpper [Fintype K] (M : CapacityExpansionModel P J K T) :
+    PeriodParamIdx P J → ℝ
+  | .inl p => max 0 (finsetMax (M.qU p))
+  | .inr (.inl (.inl p)) => finsetMax (M.sigma p)
+  | .inr (.inl (.inr (.inl j))) => finsetMax fun kt : K × Fin T ↦ M.phi kt.fst j kt.snd
+  | .inr (.inl (.inr (.inr j))) => finsetMax fun kt : K × Fin T ↦ -M.gamma kt.fst j kt.snd
+  | .inr (.inr (.cap _)) => 0
+  | .inr (.inr (.buyUb j)) => finsetMax fun kt : K × Fin T ↦ M.A kt.fst j kt.snd
+  | .inr (.inr (.sellUb j)) => finsetMax fun kt : K × Fin T ↦ M.D kt.fst j kt.snd
+
+/-- Embed the period recourse LP (Eq. (19), `main.tex:686-715, 840`) as a shared
+`ScenarioSubproblem` template with master variable `q_t : P → ℝ`, scenario cost
+`c_{w,k} = (σ_{·t}, φ_{·t}^k, -γ_{·t}^k)`, scenario linking RHS `q_{w,k} = (0, A_{·t}^k,
+D_{·t}^k)`, and explicit compact parameter polytope `Θ = {θ | periodParamLower ≤ θ ≤
+periodParamUpper}`. -/
+@[expose] noncomputable def toPeriodScenarioSubproblem [Fintype K] [DecidableEq P] [DecidableEq J]
     (M : CapacityExpansionModel P J K T) :
-    ScenarioSubproblem P Empty (P ⊕ J ⊕ J) (PeriodAwRow P J) Empty (PeriodLinkRow P J) Empty where
+    ScenarioSubproblem P Empty (P ⊕ J ⊕ J) (PeriodAwRow P J) Empty (PeriodLinkRow P J)
+      (PeriodParamBoundRow P J) where
   cwf := Empty.elim
   Aw := Matrix.of fun row col ↦ match row, col with
     | .prodNonneg p, .inr (.inl p') => if p = p' then -1 else 0
@@ -712,26 +784,28 @@ def toPeriodScenarioSubproblem [DecidableEq P] [DecidableEq J]
     | .inr (.sellUb j), .inr (.inr (.inr j')) => if j = j' then 1 else 0
     | _, _ => 0
   qwf := Empty.elim
-  Aθ := 0
-  bθ := 0
+  Aθ := Matrix.of fun row col ↦
+    if row.fst = col then (if row.snd then (1 : ℝ) else -1) else 0
+  bθ := fun row ↦
+    if row.snd then M.periodParamUpper row.fst else -M.periodParamLower row.fst
 
 @[simp]
-theorem toPeriodScenarioSubproblem_cwf [DecidableEq P] [DecidableEq J]
+theorem toPeriodScenarioSubproblem_cwf [Fintype K] [DecidableEq P] [DecidableEq J]
     (M : CapacityExpansionModel P J K T) :
     M.toPeriodScenarioSubproblem.cwf = Empty.elim := rfl
 
 @[simp]
-theorem toPeriodScenarioSubproblem_bw [DecidableEq P] [DecidableEq J]
+theorem toPeriodScenarioSubproblem_bw [Fintype K] [DecidableEq P] [DecidableEq J]
     (M : CapacityExpansionModel P J K T) :
     M.toPeriodScenarioSubproblem.bw = 0 := rfl
 
 @[simp]
-theorem toPeriodScenarioSubproblem_qwf [DecidableEq P] [DecidableEq J]
+theorem toPeriodScenarioSubproblem_qwf [Fintype K] [DecidableEq P] [DecidableEq J]
     (M : CapacityExpansionModel P J K T) :
     M.toPeriodScenarioSubproblem.qwf = Empty.elim := rfl
 
 @[simp]
-theorem toPeriodScenarioSubproblem_Aw_apply [DecidableEq P] [DecidableEq J]
+theorem toPeriodScenarioSubproblem_Aw_apply [Fintype K] [DecidableEq P] [DecidableEq J]
     (M : CapacityExpansionModel P J K T) (row : PeriodAwRow P J) (col : Empty ⊕ P ⊕ J ⊕ J) :
     M.toPeriodScenarioSubproblem.Aw row col = match row, col with
       | .prodNonneg p, .inr (.inl p') => if p = p' then -1 else 0
@@ -746,14 +820,14 @@ theorem toPeriodScenarioSubproblem_Aw_apply [DecidableEq P] [DecidableEq J]
       | _, _ => 0 := rfl
 
 @[simp]
-theorem toPeriodScenarioSubproblem_Cw_apply [DecidableEq P] [DecidableEq J]
+theorem toPeriodScenarioSubproblem_Cw_apply [Fintype K] [DecidableEq P] [DecidableEq J]
     (M : CapacityExpansionModel P J K T) (row : Empty ⊕ PeriodLinkRow P J) (col : P) :
     M.toPeriodScenarioSubproblem.Cw row col = match row with
       | .inr (.cap p) => if p = col then -1 else 0
       | _ => 0 := rfl
 
 @[simp]
-theorem toPeriodScenarioSubproblem_Dw_apply [DecidableEq P] [DecidableEq J]
+theorem toPeriodScenarioSubproblem_Dw_apply [Fintype K] [DecidableEq P] [DecidableEq J]
     (M : CapacityExpansionModel P J K T) (row : Empty ⊕ PeriodLinkRow P J)
     (col : Empty ⊕ P ⊕ J ⊕ J) :
     M.toPeriodScenarioSubproblem.Dw row col = match row, col with
@@ -762,8 +836,66 @@ theorem toPeriodScenarioSubproblem_Dw_apply [DecidableEq P] [DecidableEq J]
       | .inr (.sellUb j), .inr (.inr (.inr j')) => if j = j' then 1 else 0
       | _, _ => 0 := rfl
 
+/-- Exact box characterization of the mp-LP parameter polytope
+`M.toPeriodScenarioSubproblem.toMPLPProblem.paramSet` (`main.tex:255, 264, 713-715`). -/
+theorem toPeriodScenarioSubproblem_paramSet_eq [Fintype P] [Fintype J] [Fintype K]
+    [DecidableEq P] [DecidableEq J] (M : CapacityExpansionModel P J K T) :
+    M.toPeriodScenarioSubproblem.toMPLPProblem.paramSet =
+      {θ | ∀ i, M.periodParamLower i ≤ θ i ∧ θ i ≤ M.periodParamUpper i} := by
+  ext θ
+  simp only [MPLPProblem.mem_paramSet_iff, ScenarioSubproblem.toMPLPProblem_Aθ,
+    ScenarioSubproblem.toMPLPProblem_bθ, toPeriodScenarioSubproblem, Matrix.mulVec, dotProduct,
+    Matrix.of_apply, Set.mem_ofPred_eq]
+  have hRow : ∀ (i : PeriodParamIdx P J) (b : Bool),
+      (∑ col : PeriodParamIdx P J,
+        (if i = col then (if b then (1 : ℝ) else -1) else 0) * θ col) =
+        if b then θ i else -θ i := by
+    intro i b
+    rw [Finset.sum_eq_single i]
+    · cases b <;> simp
+    · intro col _ hne
+      simp [hne.symm]
+    · intro hi
+      exact absurd (Finset.mem_univ i) hi
+  constructor
+  · intro h i
+    have hLo := h (i, false)
+    have hHi := h (i, true)
+    rw [hRow i false] at hLo
+    rw [hRow i true] at hHi
+    change -θ i ≤ -M.periodParamLower i at hLo
+    change θ i ≤ M.periodParamUpper i at hHi
+    exact ⟨by linarith, hHi⟩
+  · rintro h ⟨i, b⟩
+    rw [hRow i b]
+    rcases b with _ | _
+    · change -θ i ≤ -M.periodParamLower i
+      linarith [(h i).left]
+    · exact (h i).right
+
+/-- The parameter domain `Θ` of `M.toPeriodScenarioSubproblem.toMPLPProblem` is compact
+(`main.tex:255`). -/
+theorem isCompact_toPeriodScenarioSubproblem_paramSet [Fintype P] [Fintype J] [Fintype K]
+    [DecidableEq P] [DecidableEq J] (M : CapacityExpansionModel P J K T) :
+    IsCompact M.toPeriodScenarioSubproblem.toMPLPProblem.paramSet := by
+  rw [M.toPeriodScenarioSubproblem_paramSet_eq]
+  have hPi : {θ : PeriodParamIdx P J → ℝ |
+      ∀ i, M.periodParamLower i ≤ θ i ∧ θ i ≤ M.periodParamUpper i} =
+      Set.univ.pi (fun i ↦ Set.Icc (M.periodParamLower i) (M.periodParamUpper i)) := by
+    ext θ
+    simp [Set.Icc]
+  rw [hPi]
+  exact isCompact_univ_pi fun _ ↦ isCompact_Icc
+
+/-- The parameter domain `Θ` of `M.toPeriodScenarioSubproblem.toMPLPProblem` is a convex
+polyhedron (`TauCeti.IsConvexPolyhedron`). -/
+theorem isConvexPolyhedron_toPeriodScenarioSubproblem_paramSet [Fintype P] [Fintype J] [Fintype K]
+    [DecidableEq P] [DecidableEq J] (M : CapacityExpansionModel P J K T) :
+    TauCeti.IsConvexPolyhedron M.toPeriodScenarioSubproblem.toMPLPProblem.paramSet :=
+  MPLPProblem.isConvexPolyhedron_paramSet M.toPeriodScenarioSubproblem.toMPLPProblem
+
 /-- Period `(k, t)` cost parameter vector `(σ_{·t}, φ_{·t}^k, -γ_{·t}^k)`. -/
-def periodCostParam (M : CapacityExpansionModel P J K T) (k : K) (t : Fin T) :
+@[expose] def periodCostParam (M : CapacityExpansionModel P J K T) (k : K) (t : Fin T) :
     P ⊕ J ⊕ J → ℝ :=
   Sum.elim (fun p ↦ M.sigma p t) (Sum.elim (fun j ↦ M.phi k j t) (fun j ↦ -M.gamma k j t))
 
@@ -775,7 +907,7 @@ theorem periodCostParam_apply (M : CapacityExpansionModel P J K T) (k : K) (t : 
 
 /-- Period `(k, t)` RHS parameter vector `(0, A_{·t}^k, D_{·t}^k)` (`p ≤ z_w`, `b ≤ A`, `s ≤ D`).
 -/
-def periodRhsParam (M : CapacityExpansionModel P J K T) (k : K) (t : Fin T) :
+@[expose] def periodRhsParam (M : CapacityExpansionModel P J K T) (k : K) (t : Fin T) :
     PeriodLinkRow P J → ℝ
   | .cap _ => 0
   | .buyUb j => M.A k j t
@@ -795,7 +927,7 @@ theorem periodRhsParam_sellUb (M : CapacityExpansionModel P J K T) (k : K) (t : 
 
 /-- Exact feasibility equivalence between `M.toPeriodScenarioSubproblem.toPolyhedralSubproblem`
 and `M.IsPeriodRecourseFeasible`. -/
-theorem toPeriodScenarioSubproblem_isPrimalFeasible_iff [Fintype P] [Fintype J]
+theorem toPeriodScenarioSubproblem_isPrimalFeasible_iff [Fintype P] [Fintype J] [Fintype K]
     [DecidableEq P] [DecidableEq J]
     (M : CapacityExpansionModel P J K T) (qt : P → ℝ) (k : K) (t : Fin T)
     (pVar : P → ℝ) (b s : J → ℝ) (zw : P → ℝ) :
@@ -900,7 +1032,7 @@ theorem toPeriodScenarioSubproblem_isPrimalFeasible_iff [Fintype P] [Fintype J]
 
 /-- Exact value-function equality between the `ScenarioSubproblem` embedding and
 `M.periodRecourseVal`. -/
-theorem toPeriodScenarioSubproblem_valueFun_eq [Fintype P] [Fintype J]
+theorem toPeriodScenarioSubproblem_valueFun_eq [Fintype P] [Fintype J] [Fintype K]
     [DecidableEq P] [DecidableEq J]
     (M : CapacityExpansionModel P J K T) (qt : P → ℝ) (k : K) (t : Fin T) :
     (M.toPeriodScenarioSubproblem.toPolyhedralSubproblem
@@ -930,12 +1062,35 @@ theorem toPeriodScenarioSubproblem_valueFun_eq [Fintype P] [Fintype J]
     simp [periodRecourseObj_apply,
       dotProduct, Fintype.sum_sum_type, sub_eq_add_neg, add_assoc]
 
+/-- Any master-bounded capacity plan `0 ≤ qt ≤ Q_U · t` together with scenario-period data
+`(k, t)` belongs to the compact parameter polytope `Θ` (`main.tex:571, 713-715`). -/
+theorem periodParam_mem_paramSet [Fintype P] [Fintype J] [Fintype K]
+    [DecidableEq P] [DecidableEq J]
+    (M : CapacityExpansionModel P J K T) (qt : P → ℝ) (k : K) (t : Fin T)
+    (hqt : ∀ p, 0 ≤ qt p ∧ qt p ≤ M.qU p t) :
+    Sum.elim qt (Sum.elim (M.periodCostParam k t) (M.periodRhsParam k t)) ∈
+      M.toPeriodScenarioSubproblem.toMPLPProblem.paramSet := by
+  rw [M.toPeriodScenarioSubproblem_paramSet_eq]
+  rintro (p | ((p | j | j) | (p | j | j)))
+  · exact ⟨(hqt p).left,
+      (hqt p).right.trans ((le_finsetMax (M.qU p) t).trans (le_max_right _ _))⟩
+  · exact ⟨finsetMin_le (M.sigma p) t, le_finsetMax (M.sigma p) t⟩
+  · exact ⟨finsetMin_le (fun kt : K × Fin T ↦ M.phi kt.fst j kt.snd) (k, t),
+      le_finsetMax (fun kt : K × Fin T ↦ M.phi kt.fst j kt.snd) (k, t)⟩
+  · exact ⟨finsetMin_le (fun kt : K × Fin T ↦ -M.gamma kt.fst j kt.snd) (k, t),
+      le_finsetMax (fun kt : K × Fin T ↦ -M.gamma kt.fst j kt.snd) (k, t)⟩
+  · exact ⟨le_rfl, le_rfl⟩
+  · exact ⟨finsetMin_le (fun kt : K × Fin T ↦ M.A kt.fst j kt.snd) (k, t),
+      le_finsetMax (fun kt : K × Fin T ↦ M.A kt.fst j kt.snd) (k, t)⟩
+  · exact ⟨finsetMin_le (fun kt : K × Fin T ↦ M.D kt.fst j kt.snd) (k, t),
+      le_finsetMax (fun kt : K × Fin T ↦ M.D kt.fst j kt.snd) (k, t)⟩
+
 /-- **Case-study mp-Benders cut equivalence (`main.tex:686-722`)**: for any period `t`, scenario
-`k`, and primal-dual optimal active-set basis `K` with two-sided inverse `A_AS_inv` at capacity
-`qt`, the mp-surrogate cut equals the classical Benders cut for `M.periodRecourseVal · k t`, attains
-`phiBar = M.periodRecourseVal qt k t`, and defines a globally valid Benders cut over all
-nonnegative capacity vectors `{q : P → ℝ | ∀ p, 0 ≤ q p}`. -/
-theorem caseStudy_mpCut_equivalence [Fintype P] [Fintype J]
+`k`, master-bounded capacity `0 ≤ qt ≤ Q_U · t`, and primal-dual optimal active-set basis `K` with
+two-sided inverse `A_AS_inv` at `qt`, the mp-surrogate cut equals the classical Benders cut for
+`M.periodRecourseVal · k t`, attains `phiBar = M.periodRecourseVal qt k t`, and defines a
+globally valid Benders cut over `{q : P → ℝ | ∀ p, 0 ≤ q p}`. -/
+theorem caseStudy_mpCut_equivalence [Fintype P] [Fintype J] [Fintype K]
     [DecidableEq P] [DecidableEq J]
     (M : CapacityExpansionModel P J K T) (k : K) (t : Fin T)
     (hA : ∀ j, 0 ≤ M.A k j t) (hD : ∀ j, 0 ≤ M.D k j t)
@@ -944,7 +1099,7 @@ theorem caseStudy_mpCut_equivalence [Fintype P] [Fintype J]
       ({i : PeriodAwRow P J ⊕ (Empty ⊕ PeriodLinkRow P J) // i ∈ Kset} ⊕ P) ℝ)
     (hL : A_AS_inv * activeSetMatrix M.toPeriodScenarioSubproblem.toMPLPProblem Kset = 1)
     (hR : activeSetMatrix M.toPeriodScenarioSubproblem.toMPLPProblem Kset * A_AS_inv = 1)
-    (qt : P → ℝ)
+    (qt : P → ℝ) (hqt : ∀ p, 0 ≤ qt p ∧ qt p ≤ M.qU p t)
     (hInactive : ∀ i, i ∉ Kset →
       (M.toPeriodScenarioSubproblem.toMPLPProblem.A *ᵥ
         (activeSetAffineMatrix M.toPeriodScenarioSubproblem.toMPLPProblem Kset A_AS_inv *ᵥ
@@ -969,14 +1124,14 @@ theorem caseStudy_mpCut_equivalence [Fintype P] [Fintype J]
       lamBenders = mpSurrogateSlope S Kset A_AS_inv θBar ∧
       (∀ q : P → ℝ,
         phiBar + lamBenders ⬝ᵥ (q - qt) = mpSurrogateCut S Kset A_AS_inv θBar phiBar qt q) ∧
-      Optimization.IsBendersCut {q : P → ℝ | ∀ p, 0 ≤ q p} (fun q ↦ M.periodRecourseVal q k t)
-        (mpSurrogateCut S Kset A_AS_inv θBar phiBar qt) := by
+      PaperLib.Optimization.IsBendersCut {q : P → ℝ | ∀ p, 0 ≤ q p}
+        (fun q ↦ M.periodRecourseVal q k t) (mpSurrogateCut S Kset A_AS_inv θBar phiBar qt) := by
   intro S cwk qwk θBar xStar lamAS lamBenders phiBar
-  have hθ : θBar ∈ S.toMPLPProblem.paramSet := fun e ↦ Empty.elim e
+  have hθ : θBar ∈ S.toMPLPProblem.paramSet := M.periodParam_mem_paramSet qt k t hqt
   obtain ⟨_, hVal, _, _, hSlope, hCutEq⟩ :=
     cutEquivalence_classical_eq_mpSurrogate S Kset A_AS_inv hL hR qt cwk qwk
       hθ hInactive hDualPos
-  have hCut : Optimization.IsBendersCut {q : P → ℝ | ∀ p, 0 ≤ q p}
+  have hCut : PaperLib.Optimization.IsBendersCut {q : P → ℝ | ∀ p, 0 ≤ q p}
       (S.toPolyhedralSubproblem cwk qwk).valueFun
       (mpSurrogateCut S Kset A_AS_inv θBar phiBar qt) := by
     refine isBendersCut_mpSurrogate S Kset A_AS_inv hL hR qt cwk qwk hθ hInactive hDualPos ?_
@@ -990,6 +1145,16 @@ theorem caseStudy_mpCut_equivalence [Fintype P] [Fintype J]
   rw [← M.toPeriodScenarioSubproblem_valueFun_eq q k t]
   exact hCut q hq
 
+attribute [nolint defsWithUnderscore]
+  alpha beta eL eU qU q0 sigma mu eta pi A D gamma phi IsMasterFeasible firstStageCost
+  twoStageObj IsFullRecourseFeasible fullRecourseObj fullRecourseVal IsPeriodRecourseFeasible
+  periodRecourseObj periodRecourseVal periodRecourseW periodRecourseT periodRecourseRhs
+  instDecidableEqPeriodAwRow instDecidableEqPeriodAwRow.decEq periodAwRowEquiv
+  instFintypePeriodAwRow instDecidableEqPeriodLinkRow instDecidableEqPeriodLinkRow.decEq
+  periodLinkRowEquiv instFintypePeriodLinkRow PeriodParamIdx PeriodParamBoundRow finsetMin
+  finsetMax periodParamLower periodParamUpper toPeriodScenarioSubproblem periodCostParam
+  periodRhsParam
+
 end CapacityExpansionModel
 
 section CaseStudyOptiGraphSection
@@ -997,9 +1162,9 @@ section CaseStudyOptiGraphSection
 universe u
 
 /-- Node variable dimension map for the capacity-expansion OptiGraph
-(Figure `\ref{fig:graph_case_study}`): master period nodes `.inl t` hold `(x_{·t}, y_{·t}, q_{·t})`
+(Figure 4): master period nodes `.inl t` hold `(x_{·t}, y_{·t}, q_{·t})`
 and scenario-period nodes `.inr (k, t)` hold `(p_{·t}^k, b_{·t}^k, s_{·t}^k)`. -/
-def caseStudyNodeVar (P J : Type u) (K : Type*) (T : ℕ) : Fin T ⊕ (K × Fin T) → Type u
+@[expose] def caseStudyNodeVar (P J : Type u) (K : Type*) (T : ℕ) : Fin T ⊕ (K × Fin T) → Type u
   | .inl _ => P ⊕ P ⊕ P
   | .inr _ => P ⊕ J ⊕ J
 
@@ -1009,17 +1174,17 @@ abbrev CaseStudyEdge (P K : Type*) (T : ℕ) :=
   ({t : Fin T // 0 < t.1} × P × Bool) ⊕ (K × Fin T × P)
 
 /-- OptiGraph representation of the two-stage capacity-expansion model
-(Figure `\ref{fig:graph_case_study}`, `main.tex:829-838`). -/
-noncomputable def CapacityExpansionModel.toCaseStudyOptiGraph {P J : Type u} {K : Type*} {T : ℕ}
-    [Fintype P] [Fintype J] [Fintype K] [DecidableEq K]
+(Figure 4, `main.tex:829-838`). -/
+@[expose] noncomputable def CapacityExpansionModel.toCaseStudyOptiGraph
+    {P J : Type u} {K : Type*} {T : ℕ} [Fintype P] [Fintype J] [Fintype K] [DecidableEq K]
     (M : CapacityExpansionModel P J K T) :
     OptiGraph (Fin T ⊕ (K × Fin T)) (CaseStudyEdge P K T) (caseStudyNodeVar P J K T) where
   nodeSet
     | .inl t => {v | ∀ p,
         (v (.inr (.inl p)) = 0 ∨ v (.inr (.inl p)) = 1) ∧
-        M.E_L p t * v (.inr (.inl p)) ≤ v (.inl p) ∧
-        v (.inl p) ≤ M.E_U p t * v (.inr (.inl p)) ∧
-        0 ≤ v (.inr (.inr p)) ∧ v (.inr (.inr p)) ≤ M.Q_U p t ∧
+        M.eL p t * v (.inr (.inl p)) ≤ v (.inl p) ∧
+        v (.inl p) ≤ M.eU p t * v (.inr (.inl p)) ∧
+        0 ≤ v (.inr (.inr p)) ∧ v (.inr (.inr p)) ≤ M.qU p t ∧
         0 ≤ v (.inl p) ∧
         (t.1 = 0 → v (.inr (.inr p)) - M.q0 p - v (.inl p) = 0)}
     | .inr (k, t) => {v |
@@ -1065,8 +1230,8 @@ theorem CapacityExpansionModel.toCaseStudyOptiGraph_dependsOnlyOnEdgeNodes
     dsimp [CapacityExpansionModel.toCaseStudyOptiGraph]
     rw [h1, h2]
 
-/-- Exact feasibility equivalence between `M.toCaseStudyOptiGraph` (Figure
-`\ref{fig:graph_case_study}`) and the master plus full-horizon recourse feasibility conditions. -/
+/-- Exact feasibility equivalence between `M.toCaseStudyOptiGraph` (Figure 4) and the master
+plus full-horizon recourse feasibility conditions. -/
 theorem CapacityExpansionModel.toCaseStudyOptiGraph_isFeasible_iff
     {P J : Type u} {K : Type*} {T : ℕ}
     [Fintype P] [Fintype J] [Fintype K] [DecidableEq K]
@@ -1112,8 +1277,8 @@ theorem CapacityExpansionModel.toCaseStudyOptiGraph_isFeasible_iff
     · intro k t p
       simpa [sub_nonneg, a] using ((hR k).1 p t).2
 
-/-- Exact objective identity between `M.toCaseStudyOptiGraph` (Figure
-`\ref{fig:graph_case_study}`) and `M.firstStageCost + ∑ k, M.pi k * M.fullRecourseObj`. -/
+/-- Exact objective identity between `M.toCaseStudyOptiGraph` (Figure 4) and
+`M.firstStageCost + ∑ k, M.pi k * M.fullRecourseObj`. -/
 theorem CapacityExpansionModel.toCaseStudyOptiGraph_obj_eq
     {P J : Type u} {K : Type*} {T : ℕ}
     [Fintype P] [Fintype J] [Fintype K] [DecidableEq K]
@@ -1132,7 +1297,7 @@ theorem CapacityExpansionModel.toCaseStudyOptiGraph_obj_eq
   congr 1
   exact Finset.sum_comm
 
-/-- **OptiGraph optimal-value equivalence (`main.tex:829-838`, Fig. `\ref{fig:graph_case_study}`)**:
+/-- **OptiGraph optimal-value equivalence (`main.tex:829-838`, Figure 4)**:
 under nonnegative scenario weights `π_k ≥ 0`, availabilities `A ≥ 0`, and demands `D ≥ 0`, the
 optimal value of `M.toCaseStudyOptiGraph` equals the optimal two-stage stochastic objective
 `sInf ((fun d ↦ M.twoStageObj d.1 d.2.1 d.2.2 (fun k q ↦ M.fullRecourseVal q k)) '' MasterFeas)`. -/
@@ -1150,8 +1315,8 @@ theorem CapacityExpansionModel.toCaseStudyOptiGraph_optVal_eq
   classical
   let MasterFeas : Set ((P → Fin T → ℝ) × (P → Fin T → ℝ) × (P → Fin T → ℝ)) :=
     {d | M.IsMasterFeasible d.1 d.2.1 d.2.2}
-  let L_first : ℝ := -(∑ p : P, ∑ t : Fin T, (|M.alpha p t| * max 0 (M.E_U p t) + |M.beta p t|))
-  let L_rec : K → ℝ := fun k ↦ -(∑ t : Fin T, (∑ p : P, |M.sigma p t| * M.Q_U p t +
+  let L_first : ℝ := -(∑ p : P, ∑ t : Fin T, (|M.alpha p t| * max 0 (M.eU p t) + |M.beta p t|))
+  let L_rec : K → ℝ := fun k ↦ -(∑ t : Fin T, (∑ p : P, |M.sigma p t| * M.qU p t +
     ∑ j : J, |M.phi k j t| * M.A k j t + ∑ j : J, |M.gamma k j t| * M.D k j t))
   let L_tot : ℝ := L_first + ∑ k : K, M.pi k * L_rec k
   have hFirstLb : ∀ {x y q}, M.IsMasterFeasible x y q → L_first ≤ M.firstStageCost x y := by
@@ -1163,11 +1328,11 @@ theorem CapacityExpansionModel.toCaseStudyOptiGraph_optVal_eq
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_le_sum fun t _ ↦ ?_
     have hm := hM p t
-    have hxMax : x p t ≤ max 0 (M.E_U p t) := by
+    have hxMax : x p t ≤ max 0 (M.eU p t) := by
       rcases hm.1 with hy | hy
       · have hx0 : x p t ≤ 0 := by simpa [hy] using hm.2.2.1
         exact hx0.trans (le_max_left _ _)
-      · have hxU : x p t ≤ M.E_U p t := by simpa [hy] using hm.2.2.1
+      · have hxU : x p t ≤ M.eU p t := by simpa [hy] using hm.2.2.1
         exact hxU.trans (le_max_right _ _)
     have ha := abs_neg_mul_le_of_nonneg (a := M.alpha p t) hm.2.2.2.2.2.2 hxMax
     have hb : -|M.beta p t| ≤ M.beta p t * y p t := by
@@ -1175,14 +1340,14 @@ theorem CapacityExpansionModel.toCaseStudyOptiGraph_optVal_eq
       · simp [hy]
       · simpa [hy] using neg_abs_le (M.beta p t)
     linarith
-  have hRecObjLb : ∀ {q k pVar b s}, (∀ p t, q p t ≤ M.Q_U p t) →
+  have hRecObjLb : ∀ {q k pVar b s}, (∀ p t, q p t ≤ M.qU p t) →
       M.IsFullRecourseFeasible q k pVar b s → L_rec k ≤ M.fullRecourseObj k pVar b s := by
     intro q k pVar b s hqU ⟨hp, hb, hs, _⟩
     rw [CapacityExpansionModel.fullRecourseObj_apply]
     dsimp [L_rec]
     rw [← Finset.sum_neg_distrib]
     refine Finset.sum_le_sum fun t _ ↦ ?_
-    have hpSum : -(∑ p : P, |M.sigma p t| * M.Q_U p t) ≤ ∑ p : P, M.sigma p t * pVar p t := by
+    have hpSum : -(∑ p : P, |M.sigma p t| * M.qU p t) ≤ ∑ p : P, M.sigma p t * pVar p t := by
       rw [← Finset.sum_neg_distrib]
       exact Finset.sum_le_sum fun p _ ↦
         abs_neg_mul_le_of_nonneg (hp p t).1 ((hp p t).2.trans (hqU p t))
@@ -1206,7 +1371,7 @@ theorem CapacityExpansionModel.toCaseStudyOptiGraph_optVal_eq
     intro x y q hM
     rw [CapacityExpansionModel.twoStageObj_apply]
     have hq0 : ∀ p t, 0 ≤ q p t := fun p t ↦ (hM p t).2.2.2.1
-    have hqU : ∀ p t, q p t ≤ M.Q_U p t := fun p t ↦ (hM p t).2.2.2.2.1
+    have hqU : ∀ p t, q p t ≤ M.qU p t := fun p t ↦ (hM p t).2.2.2.2.1
     have hRecVal : ∀ k, L_rec k ≤ M.fullRecourseVal q k := fun k ↦ by
       rw [CapacityExpansionModel.fullRecourseVal_def]
       refine le_csInf ⟨0, (0, 0, 0), hZeroRec hq0 k, by simp⟩ ?_
@@ -1248,19 +1413,15 @@ theorem CapacityExpansionModel.toCaseStudyOptiGraph_optVal_eq
       exact csInf_le M.bddBelow_fullRecourse ⟨(pVar k, b k, s k), hR k, rfl⟩
     exact (hMasterLb hM).trans hLe
   have hBddGraph : BddBelow (M.toCaseStudyOptiGraph.obj '' M.toCaseStudyOptiGraph.feasibleSet) := by
-    refine ⟨L_tot, ?_⟩
-    rintro _ ⟨a, ha, rfl⟩
-    exact hGraphLb a ha
+    refine ⟨L_tot, ?_⟩; rintro _ ⟨a, ha, rfl⟩; exact hGraphLb a ha
   by_cases hNe : MasterFeas.Nonempty
   · have hGraphNe : M.toCaseStudyOptiGraph.feasibleSet.Nonempty := by
       obtain ⟨⟨x, y, q⟩, hM⟩ := hNe
       let a : ∀ n : Fin T ⊕ (K × Fin T), caseStudyNodeVar P J K T n → ℝ := fun n ↦ match n with
         | .inl t => Sum.elim (fun p ↦ x p t) (Sum.elim (fun p ↦ y p t) (fun p ↦ q p t))
-        | .inr (k, t) => Sum.elim (fun p ↦ (0 : K → P → Fin T → ℝ) k p t)
-            (Sum.elim (fun j ↦ (0 : K → J → Fin T → ℝ) k j t)
-              (fun j ↦ (0 : K → J → Fin T → ℝ) k j t))
-      refine ⟨a, (M.toCaseStudyOptiGraph_isFeasible_iff x y q 0 0 0).mpr ⟨hM, fun k ↦ ?_⟩⟩
-      exact hZeroRec (fun p t ↦ (hM p t).2.2.2.1) k
+        | .inr (k, t) => Sum.elim (fun _ ↦ 0) (Sum.elim (fun _ ↦ 0) (fun _ ↦ 0))
+      exact ⟨a, (M.toCaseStudyOptiGraph_isFeasible_iff x y q 0 0 0).mpr
+        ⟨hM, fun k ↦ hZeroRec (fun p t ↦ (hM p t).2.2.2.1) k⟩⟩
     rw [OptiGraph.optVal_def]
     refine le_antisymm ?_ ?_
     · refine le_csInf (hNe.image _) ?_
@@ -1276,10 +1437,9 @@ theorem CapacityExpansionModel.toCaseStudyOptiGraph_optVal_eq
         have hNeK : {v : (P → Fin T → ℝ) × (J → Fin T → ℝ) × (J → Fin T → ℝ) |
             M.IsFullRecourseFeasible q k v.1 v.2.1 v.2.2}.Nonempty :=
           ⟨(0, 0, 0), hZeroRec (fun p t ↦ (hM p t).2.2.2.1) k⟩
-        obtain ⟨_, ⟨v, hv, rfl⟩, hlt⟩ := exists_lt_of_csInf_lt (hNeK.image _)
-          (lt_add_of_pos_right _ hδ)
-        rw [← M.fullRecourseVal_def q k] at hlt
-        exact ⟨v, hv, hlt⟩
+        obtain ⟨_, ⟨v, hv, rfl⟩, hlt⟩ :=
+          exists_lt_of_csInf_lt (hNeK.image _) (lt_add_of_pos_right _ hδ)
+        rw [← M.fullRecourseVal_def q k] at hlt; exact ⟨v, hv, hlt⟩
       choose vk hvk_feas hvk_lt using hPick
       let pVar : K → P → Fin T → ℝ := fun k ↦ (vk k).1
       let b : K → J → Fin T → ℝ := fun k ↦ (vk k).2.1
@@ -1288,10 +1448,9 @@ theorem CapacityExpansionModel.toCaseStudyOptiGraph_optVal_eq
         | .inl t => Sum.elim (fun p ↦ x p t) (Sum.elim (fun p ↦ y p t) (fun p ↦ q p t))
         | .inr (k, t) => Sum.elim (fun p ↦ pVar k p t)
             (Sum.elim (fun j ↦ b k j t) (fun j ↦ s k j t))
-      have haFeas : M.toCaseStudyOptiGraph.IsFeasible a :=
-        (M.toCaseStudyOptiGraph_isFeasible_iff x y q pVar b s).mpr ⟨hM, hvk_feas⟩
       have hOptLe : M.toCaseStudyOptiGraph.optVal ≤ M.toCaseStudyOptiGraph.obj a :=
-        OptiGraph.optVal_le hBddGraph haFeas
+        OptiGraph.optVal_le hBddGraph
+          ((M.toCaseStudyOptiGraph_isFeasible_iff x y q pVar b s).mpr ⟨hM, hvk_feas⟩)
       rw [M.toCaseStudyOptiGraph_obj_eq x y q pVar b s] at hOptLe
       have hSumLe : ∑ k : K, M.pi k * M.fullRecourseObj k (pVar k) (b k) (s k) ≤
           ∑ k : K, M.pi k * (M.fullRecourseVal q k + δ) :=
@@ -1300,14 +1459,10 @@ theorem CapacityExpansionModel.toCaseStudyOptiGraph_optVal_eq
           (∑ k : K, M.pi k * M.fullRecourseVal q k) + (∑ k : K, M.pi k) * δ := by
         simp_rw [mul_add, Finset.sum_add_distrib, ← Finset.sum_mul]
       have hMulLe : (∑ k : K, M.pi k) * δ ≤ ε := by
-        dsimp [δ]
         have hpos : (0 : ℝ) < (∑ k : K, M.pi k) + 1 := by positivity
-        rw [mul_div_assoc', div_le_iff₀ hpos]
-        nlinarith
-      dsimp only
-      rw [CapacityExpansionModel.twoStageObj_apply]
-      rw [OptiGraph.optVal_def] at hOptLe
-      linarith
+        dsimp [δ]; rw [mul_div_assoc', div_le_iff₀ hpos]; nlinarith
+      dsimp only; rw [CapacityExpansionModel.twoStageObj_apply]
+      rw [OptiGraph.optVal_def] at hOptLe; linarith
     · refine le_csInf (hGraphNe.image _) ?_
       rintro _ ⟨a, ha, rfl⟩
       obtain ⟨x, y, q, pVar, b, s, haEq⟩ := hDecomp a
@@ -1329,16 +1484,15 @@ theorem CapacityExpansionModel.toCaseStudyOptiGraph_optVal_eq
     dsimp [MasterFeas] at hMasterEmpty
     have hGraphEmpty : M.toCaseStudyOptiGraph.feasibleSet = ∅ := by
       rw [Set.eq_empty_iff_forall_notMem]
-      intro a ha
-      obtain ⟨x, y, q, pVar, b, s, haEq⟩ := hDecomp a
-      rw [haEq] at ha
-      obtain ⟨hM, _⟩ := (M.toCaseStudyOptiGraph_isFeasible_iff x y q pVar b s).mp ha
-      exact hNe ⟨(x, y, q), hM⟩
-    rw [OptiGraph.optVal_def, hGraphEmpty, hMasterEmpty]
-    simp
+      intro a ha; obtain ⟨x, y, q, pVar, b, s, haEq⟩ := hDecomp a; rw [haEq] at ha
+      exact hNe ⟨(x, y, q), ((M.toCaseStudyOptiGraph_isFeasible_iff x y q pVar b s).mp ha).left⟩
+    rw [OptiGraph.optVal_def, hGraphEmpty, hMasterEmpty]; simp
 
 end CaseStudyOptiGraphSection
 
 end CapacityExpansionSection
+
+attribute [nolint defsWithUnderscore]
+  prevCumCap caseStudyNodeVar CaseStudyEdge CapacityExpansionModel.toCaseStudyOptiGraph
 
 end Papers.arxiv_2508_01100

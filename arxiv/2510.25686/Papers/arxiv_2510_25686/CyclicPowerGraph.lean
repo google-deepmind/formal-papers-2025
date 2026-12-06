@@ -11,8 +11,8 @@ module
 
 public import PaperLib.Combinatorics.TopologicalIndex.Szeged
 public import PaperLib.GroupTheory.PowerGraph.CyclicDihedral
-public import Mathlib.Data.Rat.Cast.Order
 
+import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
 import Mathlib.Tactic.Linarith
@@ -43,7 +43,7 @@ with Section 4 cyclic-group benchmark evaluations:
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2510.25686»`:
+All declarations live in `namespace Papers.arxiv_2510_25686`:
 
 - `powerGraph_adj_iff_exists_pos_pow`, `card_divisors_eq_prod_orderEmbOfFin`,
   `card_nontrivialDivisors_eq_prod_orderEmbOfFin`, `sum_totient_nontrivialDivisors`.
@@ -99,11 +99,17 @@ All declarations live in `namespace Papers.«arxiv-2510.25686»`:
   (`cyclicPowerPaperStmtFormula`) agrees with $Sz(\mathcal{P}(\mathbb{Z}_n))$ if and only if
   `n.nontrivialDivisors` forms a divisibility antichain
   (`szegedIndex_powerGraph_zmod_eq_paperStmtFormula_iff`), failing at $n = 8$ where
-  $28 \neq 48$ (`szegedIndex_powerGraph_zmod_eight_ne_paperStmtFormula`). See
+  $28 \neq 48$ (`szegedIndex_powerGraph_zmod_eight_ne_paperStmtFormula`).
+- **Implicit domain hypotheses in Proposition 3.3 (lines 472–486)**: the statement writes
+  "If $n = pq^2$" without repeating that $p$ and $q$ are distinct primes, while the proof
+  explicitly uses the four proper divisors $\{p, q, q^2, pq\}$ and $\varphi(pq^2) = q(p-1)(q-1)$
+  (failing at $p = q = 2$, $n = 8$, where $28 \neq 99$).
+  `szegedIndex_powerGraph_zmod_prime_mul_prime_sq` states
+  `(hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)` explicitly over `ℤ`. See
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -506,7 +512,7 @@ theorem szegedIndex_properPowerGraph_isCyclic {G : Type*} [Group G] [Finite G] [
 /-- Comparison formula in which the third summation uses `(n - ℓ - (d i).totient + 1) *
 (d i).totient * ℓ` (summing `(d k).totient` over all `k ≠ i`) in place of summing only over
 nontrivial proper divisors non-adjacent to `d i`. -/
-def cyclicPowerPaperStmtFormula (n : ℕ) : ℕ :=
+@[expose] def cyclicPowerPaperStmtFormula (n : ℕ) : ℕ :=
   (n.totient + 1).choose 2 +
     (∑ i : Fin n.nontrivialDivisors.card,
       (n.nontrivialDivisors.orderEmbOfFin rfl i).totient.choose 2) +

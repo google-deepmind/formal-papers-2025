@@ -67,18 +67,15 @@ nonlinear programs with multilinearly interpolated black-box lookup tables:
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2502.21249v2`):
-- Section 2: baseline problem `\eqref{eq:problem}`, SOS2 input constraints
-  `\eqref{eq:input-constraints}`, product weights `\eqref{eq:interpolation-bilinears}`, multilinear
-  interpolant `\eqref{eq:mult-interp}`, and `MINLP` formulation `\eqref{eq:minlp}` ($\mathcal{P}$).
-- Section 3: marginal constraints
-  `\eqref{eq:relaxed-interpolation-bilinears}`, `MILP` relaxation `\eqref{eq:milp}`
-  ($\overline{\mathcal{P}}$), binary SOS2 formulation `\eqref{eq:sos2-binaries}`, fixed subproblem
-  `\eqref{eq:nlp-subproblem}`, and exclusion cuts `\eqref{eq:cut}` and `\eqref{eq:no-good-cut}`.
+- Section 2: baseline problem Eq. (1), SOS2 input constraints Eq. (12), product weights Eq. (13),
+  multilinear interpolant Eq. (14), and `MINLP` formulation ($\mathcal{P}$).
+- Section 3: marginal constraints Eq. (15), `MILP` relaxation ($\overline{\mathcal{P}}$), binary
+  SOS2 formulation Eq. (19), fixed subproblem Eq. (20), and exclusion cuts Eq. (24) and Eq. (25).
 
 ## Formalization Notes
 
 None in the definitions of this module; see `README.md#formalization-notes`,
-`Papers.arxiv-2502.21249.CutParameterization`, and `Papers.arxiv-2502.21249.Algorithm` for the
+`Papers.arxiv_2502_21249.CutParameterization`, and `Papers.arxiv_2502_21249.Algorithm` for the
 interior-breakpoint cut parameterization analysis in Algorithm 1.
 -/
 
@@ -662,8 +659,8 @@ theorem incumbentVal_ne_bot (P : MultilinearMINLP n dims m p)
     (inc : Option ((∀ j : Fin n, Fin (dims j + 1) → ℝ) × (Fin p → ℝ))) :
     P.incumbentVal inc ≠ ⊥ := by
   cases inc with
-  | none => simp
-  | some q => simp
+  | none => simp [P.incumbentVal_none]
+  | some q => simp [P.incumbentVal_some]
 
 private lemma neg_bound_le_interpObj (P : MultilinearMINLP n dims m p)
     {lam : MultiIdx dims → ℝ} {y : Fin p → ℝ}
@@ -739,5 +736,18 @@ theorem erealMilpOpt_ne_bot (P : MultilinearMINLP n dims m p) : P.erealMilpOpt �
 end BasicProps
 
 end MultilinearMINLP
+
+attribute [nolint defsWithUnderscore]
+  MultilinearMINLP.grid MultilinearMINLP.X MultilinearMINLP.objFunc MultilinearMINLP.objBin
+  MultilinearMINLP.constrFunc MultilinearMINLP.constrBin MultilinearMINLP.rhs noGoodCutExpr
+  MultilinearMINLP.HasGridInDomain MultilinearMINLP.coordOfWeights MultilinearMINLP.origObj
+  MultilinearMINLP.interpObj MultilinearMINLP.OrigFeasible MultilinearMINLP.MinlpFeasible
+  MultilinearMINLP.MilpFeasible MultilinearMINLP.ExtMilpFeasible
+  MultilinearMINLP.origBoxFeasibleSet MultilinearMINLP.minlpFeasibleSet
+  MultilinearMINLP.milpFeasibleSet MultilinearMINLP.extMilpFeasibleSet
+  MultilinearMINLP.erealOrigBoxOpt MultilinearMINLP.erealMinlpOpt MultilinearMINLP.erealMilpOpt
+  MultilinearMINLP.erealExtMilpOpt MultilinearMINLP.fixedMinlpSet MultilinearMINLP.fixedMilpSet
+  MultilinearMINLP.fixedExtMilpSet MultilinearMINLP.excludedExtMilpSet
+  MultilinearMINLP.excludedMilpSet MultilinearMINLP.incumbentVal MultilinearMINLP.outcomeVal
 
 end Papers.arxiv_2502_21249

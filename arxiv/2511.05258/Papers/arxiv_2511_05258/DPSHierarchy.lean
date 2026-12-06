@@ -53,22 +53,22 @@ approximations for `arXiv:2511.05258v2` under standard Lean axioms.
 
 Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`, Sections 4
 and 4.1–4.1.2):
-- `\label{eq.sep}`, `\label{eq:PR}`: `Papers.arxiv_2511_05258.bssOptVal`,
+- `(BSS)`, Eq. (10): `Papers.arxiv_2511_05258.bssOptVal`,
   `Papers.arxiv_2511_05258.bss_scaling_equivalence`,
   `Papers.arxiv_2511_05258.pr_optVal_le_sdto_optVal_of_trace_one`.
-- `\label{prop.state}`: `Papers.arxiv_2511_05258.separableStates_eq_convexHull_hermDensityProd`.
-- Section `\label{sec.rel1}` & `\label{rmk.dps}`: `Papers.arxiv_2511_05258.dpsSet`,
+- Proposition 5: `Papers.arxiv_2511_05258.separableStates_eq_convexHull_hermDensityProd`.
+- Section 4.1.1 & Remark 4: `Papers.arxiv_2511_05258.dpsSet`,
   `Papers.arxiv_2511_05258.dpsSet_one_eq_ppt`,
   `Papers.arxiv_2511_05258.bipartitionDpsSet`.
-- `\label{eq.rmmr}`, Proposition at L958: `Papers.arxiv_2511_05258.ddpsSet`,
+- Eq. (18a–g), Proposition 6 (`L958`): `Papers.arxiv_2511_05258.ddpsSet`,
   `Papers.arxiv_2511_05258.rmmrSet`,
   `Papers.arxiv_2511_05258.separableStates_subset_ddpsSet`,
   `Papers.arxiv_2511_05258.separableStates_subset_rmmrSet`.
 
 ## Formalization Notes
 
-In `paperv2.tex` (Section 4.1.1), `\eqref{eq:stateextension}` and
-`\eqref{eq:extensionsymmetrycond}` claim that for arbitrary density matrices $\rho_A, \rho_B$,
+In `paperv2.tex` (Section 4.1.1), Eq. (12) and
+Eq. (14) claim that for arbitrary density matrices $\rho_A, \rho_B$,
 $\rho_A \otimes \rho_B^{\otimes \ell}$ satisfies $(\mathrm{Id} \otimes \Pi)\,\rho_{AB_{[\ell]}}\,
 (\mathrm{Id} \otimes \Pi) = \rho_{AB_{[\ell]}}$. This fails whenever $\rho_B$ is mixed and
 $\ell \ge 2$: for $(1, 2, 2)$, $\rho_A = 1$, $\rho_B = \frac{1}{2} I_2$, $\frac{1}{4} I_4$ is
@@ -1450,5 +1450,13 @@ theorem convex_rmmrSet {m : ℕ} (hm : 0 < m) (d : Fin m → ℕ) (ℓ : ℕ) :
 theorem separableStates_subset_rmmrSet {m : ℕ} (hm : 0 < m) (d : Fin m → ℕ) (ℓ : ℕ) :
     separableStates d ⊆ rmmrSet hm d ℓ := by
   rw [rmmrSet_def]; exact separableStates_subset_ddpsSet d _ (isValidDichotomyTree_leftSpine hm) ℓ
+
+attribute [nolint defsWithUnderscore]
+  hermCongr partialTraceRight partialTraceLeft bssOptVal bipartiteIdxEquiv bipartiteTensorEquiv
+  BipartiteExtIdx BipartiteExtSpace extPartialTrace symPermMatrix symProj partialTransposeRight
+  partialTransposeBipartiteExt dpsSet mixedProductExtCounterexample bipartitionIdxEquiv
+  bipartitionGroupEquiv bipartitionDpsSet instDecidableEqTreeNode instDecidableEqTreeNode.decEq
+  TreeNode.subtree nodeDims nodeIdxEquiv nodeTensorEquiv IsValidDichotomyTree rootIdxEquiv
+  rootHermEquiv DDPSInternalCond DDPSLeafCond ddpsSet rmmrSet
 
 end Papers.arxiv_2511_05258

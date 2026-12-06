@@ -20,7 +20,7 @@ This module formalizes the equivariant filter partition theorem, its self-repres
 multiplicity-one remarks, and the equivariant filter parameter count from Section 3.1
 (`Paper-AMC2025-nbvan-v6.tex`, lines 473–558) of Bich Van Nguyen and Nguyen Cao Manh Thang,
 *"Representation Theory of $UT_3(\mathbb{F}_3)$ and its Applications to Equivariant Decomposition
-in Neural Architectures"* (`arXiv:2507.08397`).
+in Neural Architectures"* (`arXiv:2507.08397v1`).
 
 By Schur's lemma, every equivariant operator-valued filter $\psi : G \to \mathrm{Hom}_G(V, W)$
 between finite-dimensional complex representations simultaneously conjugates via $\psi$- and
@@ -67,7 +67,7 @@ $|G| \sum_i m_i n_i$.
     lines 473–534): `directSumPowBasis`, `intertwiningMapDirectSumPowEquivMatrix`,
     `toMatrix_intertwiningMapDirectSumPow_of_ne`, `toMatrix_intertwiningMapDirectSumPow_diag`,
     `exists_invertible_matrices_kronecker_filter_partition`.
-  * Self-representation and multiplicity-one specializations (Remark 4, eq. `(3.8)`,
+  * Self-representation and multiplicity-one specializations (Remark 3.3, eq. `(3.8)`,
     lines 535–543): `exists_invertible_matrix_self_kronecker_filter_partition`,
     `kronecker_fin_one_eq_smul_one`.
   * Filter parameter-space dimension count (line 551): `equivariantFilterSubmodule`,
@@ -79,7 +79,7 @@ $|G| \sum_i m_i n_i$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_08397
 
@@ -91,6 +91,7 @@ section StandardBasis
 
 /-- Canonical coordinate basis of the multiplicity-power space `∀ i : ι, Fin (m i) → Fin (d i) → k`
 indexed by `Σ i : ι, Fin (m i) × Fin (d i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def directSumPowBasis (k : Type*) [Semiring k] {ι : Type*} [Fintype ι]
     (m d : ι → ℕ) :
     Module.Basis (Σ i : ι, Fin (m i) × Fin (d i)) k (∀ i : ι, Fin (m i) → Fin (d i) → k) :=
@@ -130,6 +131,7 @@ end StandardBasis
 section IntertwinerMatrixEquiv
 
 /-- Equivariant coordinate inclusion of the `(i, l)`-th copy of `μ i` into `directSumPow μ m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def directSumPowSingle {k G ι : Type*} [Semiring k] [Monoid G]
     [DecidableEq ι] {V : ι → Type*} [∀ i, AddCommMonoid (V i)] [∀ i, Module k (V i)]
     (μ : ∀ i, Representation k G (V i)) (m : ι → ℕ) (i : ι) (l : Fin (m i)) :
@@ -149,6 +151,7 @@ noncomputable def directSumPowSingle {k G ι : Type*} [Semiring k] [Monoid G]
 
 /-- Equivariant coordinate projection from `directSumPow μ n` onto the `(j, r)`-th copy of
 `μ j`. -/
+@[nolint defsWithUnderscore]
 def directSumPowProj {k G ι : Type*} [Semiring k] [Monoid G]
     {V : ι → Type*} [∀ i, AddCommMonoid (V i)] [∀ i, Module k (V i)]
     (μ : ∀ i, Representation k G (V i)) (n : ι → ℕ) (j : ι) (r : Fin (n j)) :
@@ -159,6 +162,7 @@ def directSumPowProj {k G ι : Type*} [Semiring k] [Monoid G]
 
 /-- Distinguished `0`-th coordinate index of an irreducible coordinate representation
 `μ : Representation k G (Fin d → k)`, using `0 < d`. -/
+@[nolint defsWithUnderscore]
 def irrepZeroIdx {k G : Type*} [Field k] [Group G] {d : ℕ}
     (μ : Representation k G (Fin d → k)) [μ.IsIrreducible] : Fin d :=
   ⟨0, by simpa using (inferInstance : μ.IsIrreducible).finrank_pos⟩
@@ -168,6 +172,7 @@ closed field `k`, the space of intertwining maps between `directSumPow μ m` and
 for a finite family `μ` of pairwise non-equivalent irreducible coordinate representations is
 `k`-linearly isomorphic to the product of multiplicity-matrix spaces
 `∀ i : ι, Matrix (Fin (n i)) (Fin (m i)) k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def intertwiningMapDirectSumPowEquivMatrix
     {k G ι : Type*} [Field k] [IsAlgClosed k] [Group G] [Finite ι] {d : ι → ℕ}
     (μ : ∀ i, Representation k G (Fin (d i) → k)) [∀ i, (μ i).IsIrreducible]
@@ -418,13 +423,70 @@ private theorem kronecker_one_right_injective {k : Type*} [Semiring k] {n m d : 
   have hentry := congrFun (congrFun h (r, z)) (l, z)
   simpa [Matrix.kroneckerMap_apply] using hentry
 
+/-- Simultaneous block-diagonalization of `ρ_V` into `1 ⊗ μ_i(u)` under `basisChangeGL bV bV'`. -/
+private theorem submatrix_basisChangeGL_rep_eq_blockDiagonal
+    {G V : Type*} [Group G] [Finite G]
+    [AddCommGroup V] [Module ℂ V]
+    (ρ_V : Representation ℂ G V)
+    (bV : Module.Basis (Fin (Module.finrank ℂ V)) ℂ V)
+    (m : Fin (Nat.card (ConjClasses G)) → ℕ)
+    (φ_V : ρ_V.Equiv (directSumPow (TauCeti.irreducibleRepresentation ℂ) m))
+    (eV : (Σ i : Fin (Nat.card (ConjClasses G)),
+      Fin (m i) × Fin (TauCeti.characterDegree ℂ i)) ≃ Fin (Module.finrank ℂ V))
+    (hbV : ∀ (i : Fin (Nat.card (ConjClasses G)))
+      (lq : Fin (m i) × Fin (TauCeti.characterDegree ℂ i)) (x : V),
+      ((directSumPowBasis ℂ m (TauCeti.characterDegree ℂ)).map
+          φ_V.symm.toLinearEquiv |>.reindex eV) (eV ⟨i, lq⟩) =
+        φ_V.symm (directSumPowBasis ℂ m (TauCeti.characterDegree ℂ) ⟨i, lq⟩) ∧
+      ((directSumPowBasis ℂ m (TauCeti.characterDegree ℂ)).map
+          φ_V.symm.toLinearEquiv |>.reindex eV).repr x (eV ⟨i, lq⟩) =
+        (directSumPowBasis ℂ m (TauCeti.characterDegree ℂ)).repr (φ_V x) ⟨i, lq⟩)
+    (u : G) :
+    let B_m := directSumPowBasis ℂ m (TauCeti.characterDegree ℂ)
+    let bV' := (B_m.map φ_V.symm.toLinearEquiv).reindex eV
+    let Q := basisChangeGL bV bV'
+    (((Q⁻¹ : Matrix (Fin (Module.finrank ℂ V)) (Fin (Module.finrank ℂ V)) ℂ) *
+      LinearMap.toMatrix bV bV (ρ_V u) *
+      (Q : Matrix (Fin (Module.finrank ℂ V)) (Fin (Module.finrank ℂ V)) ℂ)).submatrix eV eV) =
+    Matrix.blockDiagonal' fun i ↦
+      Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin (m i)) (Fin (m i)) ℂ)
+        (LinearMap.toMatrix (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ i)))
+          (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ i)))
+          (TauCeti.irreducibleRepresentation ℂ i u)) := by
+  intro B_m bV' Q
+  have hconj : (Q⁻¹ : Matrix _ _ ℂ) * LinearMap.toMatrix bV bV (ρ_V u) * (Q : Matrix _ _ ℂ) =
+      LinearMap.toMatrix bV' bV' (ρ_V u) := by
+    rw [← Matrix.GeneralLinearGroup.coe_inv Q]
+    exact basis_toMatrix_mul_linearMap_toMatrix_mul_basis_toMatrix bV' bV bV' bV (ρ_V u)
+  ext ⟨j, rp⟩ ⟨i, lq⟩
+  rcases rp with ⟨r, p⟩
+  rcases lq with ⟨l, q⟩
+  rw [Matrix.submatrix_apply, hconj, LinearMap.toMatrix_apply, (hbV i (l, q) 0).1,
+    (hbV j (r, p) _).2]
+  have hinter : φ_V (ρ_V u (φ_V.symm (B_m ⟨i, (l, q)⟩))) =
+      directSumPow (TauCeti.irreducibleRepresentation ℂ) m u (B_m ⟨i, (l, q)⟩) := by
+    have h1 := LinearMap.congr_fun (φ_V.isIntertwining' u) (φ_V.symm (B_m ⟨i, (l, q)⟩))
+    simpa only [LinearMap.comp_apply, Representation.Equiv.coe_toLinearMap,
+      Representation.Equiv.apply_symm_apply] using h1
+  rw [hinter, directSumPowBasis_repr_apply, directSumPow_apply, directSumPowBasis_apply]
+  by_cases hij : j = i
+  · subst hij
+    rw [Matrix.blockDiagonal'_apply_eq, Matrix.kroneckerMap_apply, LinearMap.toMatrix_apply]
+    simp only [Pi.single_eq_same, Pi.basisFun_apply, Pi.basisFun_repr]
+    by_cases hrl : r = l
+    · subst hrl
+      simp
+    · simp [hrl]
+  · rw [Matrix.blockDiagonal'_apply_ne _ _ _ hij]
+    simp [hij]
+
 /-- **Equivariant filter partition**: for any finite-dimensional complex representations `ρ_V` and
 `ρ_W` of a finite group `G` and bases `bV` of `V` and `bW` of `W`, there exist isotypic multiplicity
 functions `m, n`, block-coordinate equivalences `eV, eW`, and `ψ`- and `g`-independent invertible
-matrices `Q_in` and `Q_out` such that for every equivariant filter `ψ : G → (V →ₗ[ℂ] W)`, the
-transformed matrix `κ g = Q_out⁻¹ [ψ g] Q_in` has vanishing off-diagonal isotypic blocks (`j ≠ i`)
-and diagonal isotypic blocks of Kronecker form `A i g ⊗ I_{d_i}` for a uniquely determined matrix
-family `A`. -/
+matrices `Q_in` and `Q_out` simultaneously block-diagonalizing `ρ_V` and `ρ_W` into their
+irreducible blocks such that for every equivariant filter `ψ : G → (V →ₗ[ℂ] W)`, the transformed
+matrix `κ g = Q_out⁻¹ [ψ g] Q_in` has vanishing off-diagonal isotypic blocks (`j ≠ i`) and diagonal
+isotypic blocks of Kronecker form `A i g ⊗ I_{d_i}` for a uniquely determined matrix family `A`. -/
 theorem exists_invertible_matrices_kronecker_filter_partition
     {G V W : Type*} [Group G] [Finite G]
     [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
@@ -440,6 +502,28 @@ theorem exists_invertible_matrices_kronecker_filter_partition
       (Q_in : GL (Fin (Module.finrank ℂ V)) ℂ)
       (Q_out : GL (Fin (Module.finrank ℂ W)) ℂ),
       (∀ i : Fin (Nat.card (ConjClasses G)), 0 < TauCeti.characterDegree ℂ i) ∧
+      Nonempty (ρ_V.Equiv (directSumPow (TauCeti.irreducibleRepresentation ℂ) m)) ∧
+      Nonempty (ρ_W.Equiv (directSumPow (TauCeti.irreducibleRepresentation ℂ) n)) ∧
+      (∀ u : G,
+        (((Q_in⁻¹ : Matrix (Fin (Module.finrank ℂ V)) (Fin (Module.finrank ℂ V)) ℂ) *
+          LinearMap.toMatrix bV bV (ρ_V u) *
+          (Q_in : Matrix (Fin (Module.finrank ℂ V)) (Fin (Module.finrank ℂ V)) ℂ)).submatrix
+            eV eV) =
+        Matrix.blockDiagonal' fun i ↦
+          Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin (m i)) (Fin (m i)) ℂ)
+            (LinearMap.toMatrix (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ i)))
+              (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ i)))
+              (TauCeti.irreducibleRepresentation ℂ i u))) ∧
+      (∀ u : G,
+        (((Q_out⁻¹ : Matrix (Fin (Module.finrank ℂ W)) (Fin (Module.finrank ℂ W)) ℂ) *
+          LinearMap.toMatrix bW bW (ρ_W u) *
+          (Q_out : Matrix (Fin (Module.finrank ℂ W)) (Fin (Module.finrank ℂ W)) ℂ)).submatrix
+            eW eW) =
+        Matrix.blockDiagonal' fun j ↦
+          Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin (n j)) (Fin (n j)) ℂ)
+            (LinearMap.toMatrix (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ j)))
+              (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ j)))
+              (TauCeti.irreducibleRepresentation ℂ j u))) ∧
       ∀ ψ : G → (V →ₗ[ℂ] W), IsEquivariantFilter ρ_V ρ_W ψ →
         let κ : G → Matrix (Fin (Module.finrank ℂ W)) (Fin (Module.finrank ℂ V)) ℂ :=
           fun g ↦ (Q_out⁻¹ : Matrix (Fin (Module.finrank ℂ W)) (Fin (Module.finrank ℂ W)) ℂ) *
@@ -467,7 +551,29 @@ theorem exists_invertible_matrices_kronecker_filter_partition
   have hdeg : ∀ i : Fin (Nat.card (ConjClasses G)), 0 < TauCeti.characterDegree ℂ i :=
     TauCeti.characterDegree_pos ℂ
   have hpair := TauCeti.pairwise_isEmpty_equiv_irreducibleRepresentation (G := G) ℂ
-  refine ⟨m, n, eV, eW, Q_in, Q_out, hdeg, fun ψ hψ ↦ ?_⟩
+  have hdiagV : ∀ u : G,
+      (((Q_in⁻¹ : Matrix (Fin (Module.finrank ℂ V)) (Fin (Module.finrank ℂ V)) ℂ) *
+        LinearMap.toMatrix bV bV (ρ_V u) *
+        (Q_in : Matrix (Fin (Module.finrank ℂ V)) (Fin (Module.finrank ℂ V)) ℂ)).submatrix
+          eV eV) =
+      Matrix.blockDiagonal' fun i ↦
+        Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin (m i)) (Fin (m i)) ℂ)
+          (LinearMap.toMatrix (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ i)))
+            (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ i)))
+            (TauCeti.irreducibleRepresentation ℂ i u)) :=
+    submatrix_basisChangeGL_rep_eq_blockDiagonal ρ_V bV m φ_V eV hbV
+  have hdiagW : ∀ u : G,
+      (((Q_out⁻¹ : Matrix (Fin (Module.finrank ℂ W)) (Fin (Module.finrank ℂ W)) ℂ) *
+        LinearMap.toMatrix bW bW (ρ_W u) *
+        (Q_out : Matrix (Fin (Module.finrank ℂ W)) (Fin (Module.finrank ℂ W)) ℂ)).submatrix
+          eW eW) =
+      Matrix.blockDiagonal' fun j ↦
+        Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin (n j)) (Fin (n j)) ℂ)
+          (LinearMap.toMatrix (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ j)))
+            (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ j)))
+            (TauCeti.irreducibleRepresentation ℂ j u)) :=
+    submatrix_basisChangeGL_rep_eq_blockDiagonal ρ_W bW n φ_W eW hbW
+  refine ⟨m, n, eV, eW, Q_in, Q_out, hdeg, ⟨φ_V⟩, ⟨φ_W⟩, hdiagV, hdiagW, fun ψ hψ ↦ ?_⟩
   intro κ
   let T : G → IntertwiningMap
       (directSumPow (TauCeti.irreducibleRepresentation ℂ) m)
@@ -517,9 +623,10 @@ theorem exists_invertible_matrices_kronecker_filter_partition
 
 /-- **Self-representation equivariant filter block-diagonalization**: when the input and output
 representations coincide (`ρ_V = ρ_W` on `V` with basis `bV`), a single `ψ`- and `g`-independent
-invertible matrix `Q : GL (Fin (Module.finrank ℂ V)) ℂ` simultaneously conjugates every equivariant
-filter `ψ g` into `Matrix.blockDiagonal'` of Kronecker products `A i g ⊗ I_{d_i}` for a uniquely
-determined family `A i g : Matrix (Fin (m i)) (Fin (m i)) ℂ`. -/
+invertible matrix `Q : GL (Fin (Module.finrank ℂ V)) ℂ` simultaneously conjugates `ρ_V` into its
+isotypic irreducible blocks and conjugates every equivariant filter `ψ g` into
+`Matrix.blockDiagonal'` of Kronecker products `A i g ⊗ I_{d_i}` for a uniquely determined family
+`A i g : Matrix (Fin (m i)) (Fin (m i)) ℂ`. -/
 theorem exists_invertible_matrix_self_kronecker_filter_partition
     {G V : Type*} [Group G] [Finite G]
     [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
@@ -530,6 +637,17 @@ theorem exists_invertible_matrix_self_kronecker_filter_partition
         Fin (m i) × Fin (TauCeti.characterDegree ℂ i)) ≃ Fin (Module.finrank ℂ V))
       (Q : GL (Fin (Module.finrank ℂ V)) ℂ),
       (∀ i : Fin (Nat.card (ConjClasses G)), 0 < TauCeti.characterDegree ℂ i) ∧
+      Nonempty (ρ_V.Equiv (directSumPow (TauCeti.irreducibleRepresentation ℂ) m)) ∧
+      (∀ u : G,
+        (((Q⁻¹ : Matrix (Fin (Module.finrank ℂ V)) (Fin (Module.finrank ℂ V)) ℂ) *
+          LinearMap.toMatrix bV bV (ρ_V u) *
+          (Q : Matrix (Fin (Module.finrank ℂ V)) (Fin (Module.finrank ℂ V)) ℂ)).submatrix
+            eV eV) =
+        Matrix.blockDiagonal' fun i ↦
+          Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin (m i)) (Fin (m i)) ℂ)
+            (LinearMap.toMatrix (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ i)))
+              (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ i)))
+              (TauCeti.irreducibleRepresentation ℂ i u))) ∧
       ∀ ψ : G → (V →ₗ[ℂ] V), IsEquivariantFilter ρ_V ρ_V ψ →
         ∃! A : ∀ i : Fin (Nat.card (ConjClasses G)), G → Matrix (Fin (m i)) (Fin (m i)) ℂ,
           ∀ g : G,
@@ -548,7 +666,18 @@ theorem exists_invertible_matrix_self_kronecker_filter_partition
   have hdeg : ∀ i : Fin (Nat.card (ConjClasses G)), 0 < TauCeti.characterDegree ℂ i :=
     TauCeti.characterDegree_pos ℂ
   have hpair := TauCeti.pairwise_isEmpty_equiv_irreducibleRepresentation (G := G) ℂ
-  refine ⟨m, eV, Q, hdeg, fun ψ hψ ↦ ?_⟩
+  have hdiagV : ∀ u : G,
+      (((Q⁻¹ : Matrix (Fin (Module.finrank ℂ V)) (Fin (Module.finrank ℂ V)) ℂ) *
+        LinearMap.toMatrix bV bV (ρ_V u) *
+        (Q : Matrix (Fin (Module.finrank ℂ V)) (Fin (Module.finrank ℂ V)) ℂ)).submatrix
+          eV eV) =
+      Matrix.blockDiagonal' fun i ↦
+        Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin (m i)) (Fin (m i)) ℂ)
+          (LinearMap.toMatrix (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ i)))
+            (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ i)))
+            (TauCeti.irreducibleRepresentation ℂ i u)) :=
+    submatrix_basisChangeGL_rep_eq_blockDiagonal ρ_V bV m φ_V eV hbV
+  refine ⟨m, eV, Q, hdeg, ⟨φ_V⟩, hdiagV, fun ψ hψ ↦ ?_⟩
   let T : G → IntertwiningMap
       (directSumPow (TauCeti.irreducibleRepresentation ℂ) m)
       (directSumPow (TauCeti.irreducibleRepresentation ℂ) m) :=
@@ -620,6 +749,7 @@ variable {k G V W : Type*} [CommSemiring k] [Group G]
 
 /-- The `k`-submodule of equivariant operator-valued filters `ψ : G → (V →ₗ[k] W)` satisfying
 `IsEquivariantFilter ρ_V ρ_W ψ`. -/
+@[nolint defsWithUnderscore]
 def equivariantFilterSubmodule (ρ_V : Representation k G V) (ρ_W : Representation k G W) :
     Submodule k (G → (V →ₗ[k] W)) where
   carrier := {ψ | IsEquivariantFilter ρ_V ρ_W ψ}
@@ -648,6 +778,7 @@ theorem mem_equivariantFilterSubmodule_iff {ρ_V : Representation k G V}
 
 /-- Canonical `k`-linear equivalence identifying the submodule `equivariantFilterSubmodule ρ_V ρ_W`
 with functions `G → IntertwiningMap ρ_V ρ_W`. -/
+@[nolint defsWithUnderscore]
 def equivariantFilterSubmoduleEquivFunIntertwiningMap
     (ρ_V : Representation k G V) (ρ_W : Representation k G W) :
     equivariantFilterSubmodule ρ_V ρ_W ≃ₗ[k] (G → IntertwiningMap ρ_V ρ_W) where

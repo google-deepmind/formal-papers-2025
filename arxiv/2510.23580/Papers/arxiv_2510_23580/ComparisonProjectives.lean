@@ -25,14 +25,14 @@ Formalizes Sections 6.4 and 6.5 of Schmid–Tohmé–Chin (`arXiv:2510.23580`):
 - `restrictPresheaf`, `extendPresheaf`, `extendRestrictIso`, `restrictExtendAdjunction`,
   `isIso_unit_iff_isSheaf_subcatTopology`, `isSheaf_extendPresheaf`, `extendToSheaf`,
   `sheafRestrictionEquiv`, and `sheafRestrictionEquivFullSubcat`
-  (Theorem 6.6, `\label{thm:comparison}`, `\label{res:6-6}`).
+  (Theorem 6.6).
 - `explicitSheafify`, `explicitSheafifyAdjunction`, `instHasSheafifySubcatTopology`,
   `presheafToSheafIsoExplicit`, and `sheafifiedYoneda`.
-- Corollary 6.7(a)–(c) (`\label{res:6-7}`):
-  - (a) `sheafRestrictionEquiv_sheafifiedYoneda_iso`, `projective_sheafifiedYoneda_of_mem`,
+- Corollary 6.7(a)–(c):
+  - (a) `sheafRestrictionEquivSheafifiedYonedaIso`, `projective_sheafifiedYoneda_of_mem`,
     `sheafifiedYoneda_generates`, and `enoughProjectives_sheaf_subcatTopology`;
-  - (b) `sheafifiedYoneda_iso_coproduct_of_not_mem`, `projective_sheafifiedYoneda_of_not_mem`,
-    and `isInitial_sheafifiedYoneda_of_isEmpty_redPath`;
+  - (b) `sheafifiedYonedaIsoCoproductOfNotMem`, `projective_sheafifiedYoneda_of_not_mem`,
+    and `isInitialSheafifiedYonedaOfIsEmptyRedPath`;
   - (c) `projective_presheaf_paths_iff_exists_coproduct_yoneda` and
     `projective_sheaf_subcatTopology_iff_exists_coproduct_sheafifiedYoneda`.
 -/
@@ -215,7 +215,7 @@ theorem extendStep_of_mem_mem (U : Set Q) {u₁ u₂ : ReducedQuiver Q U} (P : P
 
 /-- Restriction functor $i^* : \mathrm{PSh}(\mathrm{Paths}(Q)) \to
 \mathrm{PSh}(\mathrm{Paths}(Q_\Sigma))$ along `reducedToPaths Q U`
-(Section 6.4, Theorem 6.6, `\label{thm:comparison}`). -/
+(Section 6.4, Theorem 6.6). -/
 @[expose] def restrictPresheaf (Q : Type u) [Quiver.{v} Q] (U : Set Q) :
     ((Paths Q)ᵒᵖ ⥤ Type (max u v w')) ⥤ ((Paths (ReducedQuiver Q U))ᵒᵖ ⥤ Type (max u v w')) :=
   (whiskeringLeft _ _ _).obj (reducedToPaths Q U).op
@@ -543,7 +543,7 @@ theorem isSheaf_extendPresheaf [Finite Q] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
       ((Paths (ReducedQuiver Q U))ᵒᵖ ⥤ Type (max u v w')) :=
   sheafToPresheaf (subcatTopology hQ U) (Type (max u v w')) ⋙ restrictPresheaf Q U
 
-/-- Theorem 6.6 (`\label{thm:comparison}`, `\label{res:6-6}`): restriction along the inclusion of
+/-- Theorem 6.6: restriction along the inclusion of
 $\Sigma$ induces an equivalence of categories
 $\mathrm{Sh}(\mathrm{Paths}(Q), G_\Sigma) \simeq \mathrm{PSh}(\mathrm{Paths}(Q_\Sigma))$. -/
 @[expose] noncomputable def sheafRestrictionEquiv [Finite Q] (hQ : Quiver.IsAcyclic Q)
@@ -570,7 +570,7 @@ $\mathrm{Sh}(\mathrm{Paths}(Q), G_\Sigma) \simeq \mathrm{PSh}(\mathrm{Paths}(Q_\
         exact (restrictExtendUnit Q U).naturality f.hom)
     (extendRestrictIso Q U)
 
-/-- Theorem 6.6 intermediate form (`\label{thm:comparison}`, line 822): equivalence
+/-- Theorem 6.6 intermediate form (line 822): equivalence
 $\mathrm{Sh}(\mathrm{Paths}(Q), G_\Sigma) \simeq \mathrm{PSh}(C|_\Sigma)$ with presheaves on the
 full subcategory $C|_\Sigma$. -/
 noncomputable def sheafRestrictionEquivFullSubcat [Finite Q] (hQ : Quiver.IsAcyclic Q) (U : Set Q) :
@@ -682,7 +682,7 @@ theorem projective_yoneda_obj {C : Type u₁} [Category.{v₁} C] (X : C) :
 variable {Q : Type u} [Quiver.{v} Q]
 
 /-- Sheafified representable $a\,y(w) \in \mathrm{Sh}(\mathrm{Paths}(Q), G_\Sigma)$ for a vertex
-$w \in Q_0$ (Section 6.5, Corollary 6.7, `\label{res:6-7}`). -/
+$w \in Q_0$ (Section 6.5, Corollary 6.7). -/
 @[expose] noncomputable def sheafifiedYoneda [Finite Q] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
     (w : Q) :
     Sheaf (subcatTopology hQ U) (Type (max u v)) :=
@@ -699,9 +699,9 @@ restriction to $\Sigma$. -/
   (restrictSheaf hQ U).mapIso ((presheafToSheafIsoExplicit hQ U).app P) ≪≫
     (extendRestrictIso Q U).app ((restrictPresheaf Q U).obj P)
 
-/-- Corollary 6.7(a), correspondence (`\label{res:6-7}`(a), lines 865–867): under the equivalence
+/-- Corollary 6.7(a), correspondence (lines 865–867): under the equivalence
 of Theorem 6.6, $a\,y(u)$ for $u \in \Sigma$ corresponds to the representable $y_{Q_\Sigma}(u)$. -/
-noncomputable def sheafRestrictionEquiv_sheafifiedYoneda_iso [Finite Q] (hQ : Quiver.IsAcyclic Q)
+noncomputable def sheafRestrictionEquivSheafifiedYonedaIso [Finite Q] (hQ : Quiver.IsAcyclic Q)
     (U : Set Q) (u : ReducedQuiver Q U) :
     (sheafRestrictionEquiv.{u, v, 0} hQ U).functor.obj (sheafifiedYoneda hQ U u.val) ≅
       yoneda.obj (ofVertex u) :=
@@ -738,16 +738,16 @@ noncomputable def sheafRestrictionEquiv_sheafifiedYoneda_iso [Finite Q] (hQ : Qu
           rw [Functor.map_comp, (reducedToPathsFullyFaithful Q U).map_preimage]
         exact hl.trans hr.symm
 
-/-- Corollary 6.7(a), projectivity (`\label{res:6-7}`(a), line 865): for every $u \in \Sigma$,
+/-- Corollary 6.7(a), projectivity (line 865): for every $u \in \Sigma$,
 $a\,y(u)$ is projective in $\mathrm{Sh}(\mathrm{Paths}(Q), G_\Sigma)$. -/
 theorem projective_sheafifiedYoneda_of_mem [Finite Q] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
     (u : ReducedQuiver Q U) :
     Projective (sheafifiedYoneda hQ U u.val) := by
   rw [← (sheafRestrictionEquiv.{u, v, 0} hQ U).map_projective_iff]
-  exact Projective.of_iso (sheafRestrictionEquiv_sheafifiedYoneda_iso hQ U u).symm
+  exact Projective.of_iso (sheafRestrictionEquivSheafifiedYonedaIso hQ U u).symm
     (projective_yoneda_obj (ofVertex u))
 
-/-- Corollary 6.7(a), generation (`\label{res:6-7}`(a), lines 865–866): the sheafified
+/-- Corollary 6.7(a), generation (lines 865–866): the sheafified
 representables $\{ a\,y(u) \mid u \in \Sigma \}$ form a generating (separating) family of
 $\mathrm{Sh}(\mathrm{Paths}(Q), G_\Sigma)$. -/
 theorem sheafifiedYoneda_generates [Finite Q] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
@@ -760,7 +760,7 @@ theorem sheafifiedYoneda_generates [Finite Q] (hQ : Quiver.IsAcyclic Q) (U : Set
     ⟨toVertex op_x.unop, rfl⟩
   have hop : op_x = op (ofVertex u) := congrArg op hu_eq.symm
   subst hop
-  let iso_u := sheafRestrictionEquiv_sheafifiedYoneda_iso hQ U u
+  let iso_u := sheafRestrictionEquivSheafifiedYonedaIso hQ U u
   let g₀ : (sheafRestrictionEquiv.{u, v, 0} hQ U).functor.obj (sheafifiedYoneda hQ U u.val) ⟶
       (sheafRestrictionEquiv.{u, v, 0} hQ U).functor.obj F :=
     iso_u.hom ≫ yonedaEquiv.symm a
@@ -781,10 +781,10 @@ instance instHasColimitsSheafSubcatTopology [Finite Q] (hQ : Quiver.IsAcyclic Q)
       (Sheaf (subcatTopology hQ U) (Type (max u v w'))) :=
   Adjunction.has_colimits_of_equivalence (sheafRestrictionEquiv.{u, v, w'} hQ U).functor
 
-/-- Corollary 6.7(b), restriction formula (`\label{res:6-7}`(b), lines 869–871): for $w \notin
+/-- Corollary 6.7(b), restriction formula (lines 869–871): for $w \notin
 \Sigma$, the restriction of $a\,y(w)$ to $Q_\Sigma$ is naturally isomorphic to
 $\coprod_{\pi \in \mathrm{Red}_\Sigma(w)} y_{Q_\Sigma}(s(\pi))$. -/
-noncomputable def restrict_sheafifiedYoneda_iso_sigma_of_not_mem [Finite Q]
+noncomputable def restrictSheafifiedYonedaIsoSigmaOfNotMem [Finite Q]
     (hQ : Quiver.IsAcyclic Q) {U : Set Q} {w : Q} (hw : w ∉ U) :
     (sheafRestrictionEquiv.{u, v, 0} hQ U).functor.obj (sheafifiedYoneda hQ U w) ≅
       sigmaPresheaf fun r : RedPath Q U w ↦ yoneda.obj (ofVertex r.src) :=
@@ -873,7 +873,7 @@ noncomputable def isoCoproductOfRestrictIsoSigma [Finite Q] (hQ : Quiver.IsAcycl
     fun i ↦ yoneda.obj (ofVertex (idx i))
   have hcolim₀ := sigmaPresheafIsColimit fam₀
   let iso_diag : Discrete.functor fam₀ ≅ Discrete.functor fam ⋙ eqv.functor :=
-    Discrete.natIso fun ⟨i⟩ ↦ (sheafRestrictionEquiv_sheafifiedYoneda_iso hQ U (idx i)).symm
+    Discrete.natIso fun ⟨i⟩ ↦ (sheafRestrictionEquivSheafifiedYonedaIso hQ U (idx i)).symm
   let cocone_psh : Cocone (Discrete.functor fam ⋙ eqv.functor) :=
     (Cocone.precompose iso_diag.inv).obj (Cofan.mk (sigmaPresheaf fam₀) (sigmaPresheafInj fam₀))
   have hcolim_psh : IsColimit cocone_psh :=
@@ -884,18 +884,18 @@ noncomputable def isoCoproductOfRestrictIsoSigma [Finite Q] (hQ : Quiver.IsAcycl
     hiso ≪≫ hcolim_psh.coconePointUniqueUpToIso hcolim_mapped
   exact eqv.fullyFaithfulFunctor.preimageIso iso_fx
 
-/-- Corollary 6.7(b), coproduct decomposition (`\label{res:6-7}`(b), lines 868–871): for $w \notin
+/-- Corollary 6.7(b), coproduct decomposition (lines 868–871): for $w \notin
 \Sigma$, there is an isomorphism
 $a\,y(w) \cong \coprod_{\pi \in \mathrm{Red}_\Sigma(w)} a\,y(s(\pi))$ in
 $\mathrm{Sh}(\mathrm{Paths}(Q), G_\Sigma)$. -/
-noncomputable def sheafifiedYoneda_iso_coproduct_of_not_mem [Finite Q] (hQ : Quiver.IsAcyclic Q)
+noncomputable def sheafifiedYonedaIsoCoproductOfNotMem [Finite Q] (hQ : Quiver.IsAcyclic Q)
     {U : Set Q} {w : Q} (hw : w ∉ U) :
     sheafifiedYoneda hQ U w ≅
       ∐ fun r : RedPath Q U w ↦ sheafifiedYoneda hQ U r.src.val :=
   isoCoproductOfRestrictIsoSigma hQ U (fun r : RedPath Q U w ↦ r.src)
-    (restrict_sheafifiedYoneda_iso_sigma_of_not_mem hQ hw)
+    (restrictSheafifiedYonedaIsoSigmaOfNotMem hQ hw)
 
-/-- Corollary 6.7(b), projectivity (`\label{res:6-7}`(b), line 872): for every $w \notin \Sigma$,
+/-- Corollary 6.7(b), projectivity (line 872): for every $w \notin \Sigma$,
 $a\,y(w)$ is projective in $\mathrm{Sh}(\mathrm{Paths}(Q), G_\Sigma)$ (hence $a\,y(w)$ is
 projective for all $w \in Q_0$). -/
 theorem projective_sheafifiedYoneda_of_not_mem [Finite Q] (hQ : Quiver.IsAcyclic Q)
@@ -903,7 +903,7 @@ theorem projective_sheafifiedYoneda_of_not_mem [Finite Q] (hQ : Quiver.IsAcyclic
     Projective (sheafifiedYoneda hQ U w) := by
   let _ : ∀ r : RedPath Q U w, Projective (sheafifiedYoneda hQ U r.src.val) :=
     fun r ↦ projective_sheafifiedYoneda_of_mem hQ U r.src
-  exact Projective.of_iso (sheafifiedYoneda_iso_coproduct_of_not_mem hQ hw).symm inferInstance
+  exact Projective.of_iso (sheafifiedYonedaIsoCoproductOfNotMem hQ hw).symm inferInstance
 
 /-- Every sheafified representable $a\,y(w)$ ($w \in Q_0$) is projective in
 $\mathrm{Sh}(\mathrm{Paths}(Q), G_\Sigma)$. -/
@@ -913,15 +913,15 @@ theorem projective_sheafifiedYoneda [Finite Q] (hQ : Quiver.IsAcyclic Q) (U : Se
   · exact projective_sheafifiedYoneda_of_mem hQ U ⟨w, hw⟩
   · exact projective_sheafifiedYoneda_of_not_mem hQ hw
 
-/-- Corollary 6.7(b), initial object case (`\label{res:6-7}`(b), line 873): when $w \notin \Sigma$
+/-- Corollary 6.7(b), initial object case (line 873): when $w \notin \Sigma$
 and $\mathrm{Red}_\Sigma(w) = \varnothing$, $a\,y(w)$ is an initial object of
 $\mathrm{Sh}(\mathrm{Paths}(Q), G_\Sigma)$. -/
-noncomputable def isInitial_sheafifiedYoneda_of_isEmpty_redPath [Finite Q]
+noncomputable def isInitialSheafifiedYonedaOfIsEmptyRedPath [Finite Q]
     (hQ : Quiver.IsAcyclic Q) {U : Set Q} {w : Q} (hw : w ∉ U)
     [IsEmpty (RedPath Q U w)] :
     IsInitial (sheafifiedYoneda hQ U w) := by
   let eqv := sheafRestrictionEquiv.{u, v, 0} hQ U
-  let iso₀ := restrict_sheafifiedYoneda_iso_sigma_of_not_mem hQ hw
+  let iso₀ := restrictSheafifiedYonedaIsoSigmaOfNotMem hQ hw
   refine IsInitial.ofUniqueHom
     (fun G ↦ eqv.fullyFaithfulFunctor.preimage
       (iso₀.hom ≫
@@ -1070,7 +1070,7 @@ theorem projective_presheaf_paths_iff_exists_coproduct_yoneda {R : Type u₁} [Q
       fun i ↦ projective_yoneda_obj (ofVertex (idx i))
     exact Projective.of_iso isoP.symm inferInstance
 
-/-- Corollary 6.7(c) (`\label{res:6-7}`(c), lines 874–875): the projective objects of
+/-- Corollary 6.7(c) (lines 874–875): the projective objects of
 $\mathrm{Sh}(\mathrm{Paths}(Q), G_\Sigma)$ are up to isomorphism exactly the coproducts of the
 sheafified representables $a\,y(u)$ with $u \in \Sigma$. -/
 theorem projective_sheaf_subcatTopology_iff_exists_coproduct_sheafifiedYoneda [Finite Q]

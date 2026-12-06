@@ -40,7 +40,7 @@ statements proved unconditionally in the formalization.
 
 - **Source location (`arXiv:2512.13291v1`)**:
   `quenching_system_with_extra_terms_251021.tex:167` (Section 1, Theorem 1.1(iii);
-  see also Section 3, lines 611–616).
+  see also Section 3, lines 605–616).
 - **Printed statement**:
   > *"Moreover, if $(w_1, z_1)$ and $(w_2, z_2)$ are stationary solutions of (1.1) for
   > $(\lambda_1, \mu_1)$ and $(\lambda_2, \mu_2)$ respectively with $\lambda_1 \le \lambda_2$ and
@@ -55,7 +55,7 @@ statements proved unconditionally in the formalization.
   $(w_1, z_1) = (w_{\lambda,\lambda}^{\mathrm{low}}, z_{\lambda,\lambda}^{\mathrm{low}})$, and
   $(w_2, z_2) = (w_{\lambda,\lambda}^*, z_{\lambda,\lambda}^*)$ gives
   $w_1(x) < w_2(x)$ and $z_1(x) < z_2(x)$ everywhere on $\overline{\Omega}$. In the proof
-  (lines 611–616), monotonicity is in fact derived for the family $(w_{\lambda,\mu}, z_{\lambda,\mu})$
+  (lines 605–616), monotonicity is in fact derived for the family $(w_{\lambda,\mu}, z_{\lambda,\mu})$
   constructed as limits from initial data $(1, 1)$, i.e., the maximal stationary solutions.
 - **Counterexample in Lean 4**:
   `Papers.arxiv_2512_13291.theorem1_1_iii_unrestricted_stationary_monotonicity_false` in
@@ -74,7 +74,7 @@ statements proved unconditionally in the formalization.
 
 - **Source location (`arXiv:2512.13291v1`)**:
   `quenching_system_with_extra_terms_251021.tex:241–257` (Section 1, Theorem 1.4(ii)–(iii);
-  proof in Section 5, lines 958–967).
+  proof in Section 5, lines 958–973).
 - **Printed statement**:
   - For $p - \beta > 1 = q - \alpha$ (case (ii)):
     $$u(x_u(t), t) \sim (T - t)^{\frac{1}{1+\alpha}} |\log(T - t)|^{\frac{-p}{(1 - p - \beta)(1 + \alpha)}}, \qquad v(x_u(t), t) \sim |\log(T - t)|^{\frac{1}{1 - p + \beta}}$$
@@ -82,7 +82,7 @@ statements proved unconditionally in the formalization.
   - For $p - \beta = 1 < q - \alpha$ (case (iii)):
     $$u(x_u(t), t) \sim |\log(T - t)|^{\frac{1}{1 - q + \alpha}}, \qquad v(x_u(t), t) \sim (T - t)^{\frac{1}{1+\beta}} |\log(T - t)|^{\frac{-q}{(1 - q - \alpha)(1 + \beta)}}$$
     (and identically at $x_v(t)$).
-- **Mathematical discrepancy**: In case (ii), Corollary 4.6 (line 717)
+- **Mathematical discrepancy**: In case (ii), Corollary 4.6 (line 716)
   gives $v^{1 - p + \beta}(x_u(t), t) \sim |\log u(x_u(t), t)| \sim |\log(T - t)|$. Raising both
   sides to the power $\frac{-p}{1 - p + \beta} = \frac{p}{p - 1 - \beta} > 0$ yields
   $v^{-p}(x_u(t), t) \sim |\log(T - t)|^{\frac{p}{p - 1 - \beta}}$, and integrating
@@ -155,7 +155,6 @@ statements proved unconditionally in the formalization.
 
 | Module | Role |
 | :--- | :--- |
-| [`Papers/arxiv_2512_13291.lean`](Papers/arxiv_2512_13291/) | Public umbrella module re-exporting all formalization modules |
 | [`Defs.lean`](Papers/arxiv_2512_13291/Defs.lean) | Domain `IsNonlocalDomain`, kernel `IsNonlocalKernel`, parameters `IsPosParams`, nonlocal operator `kernelOp` on $C(\overline{\Omega}, \mathbb{R})$, compactness, and spectral radius $< 1$ |
 | [`Solutions.lean`](Papers/arxiv_2512_13291/Solutions.lean) | Classical solutions (`Definition 1.1`), stationary solutions, sub/supersolutions (`Definition 1.2`), spatial minima, quenching times/sets (`Definition 1.3`), and asymptotic equivalence |
 | [`Comparison.lean`](Papers/arxiv_2512_13291/Comparison.lean) | Comparison principle (`Lemma 2.1`), linear cooperative comparison, and `AFJWellPosednessHypothesis` specification |

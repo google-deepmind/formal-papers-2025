@@ -39,7 +39,7 @@ axioms.
 
 * Section 3, Eq. (1.2) Lipschitz class and Theorem 3.1 (lines 174-196): `MemSzaszLipschitz`,
   `MemSzaszLipschitz.memPolyGrowth`, `abs_boasBuckDurrmeyerOp_sub_le_of_memSzaszLipschitz`.
-* Section 3, Theorem 3.2 (`\label{theorem3.3}`, lines 198-231):
+* Section 3, Theorem 3.2 (lines 198-231):
   `abs_boasBuckDurrmeyerOp_sub_le_modulusOfContinuity` (repaired left-hand side
   $|\tilde{\mathcal{B}}_n(f; x) - f(x)|$).
 
@@ -116,6 +116,7 @@ lemma boasBuckDurrmeyerOp_const_val (B : BoasBuckSetup) {n : ℕ} (hn : 1 ≤ n)
 /-- Membership in the Szász Lipschitz-type class $Lip_{\mathcal{K}}^*$ of order $r$:
 $f$ is continuous on $[0, \infty)$ and satisfies
 $|f(s) - f(x)| \le \mathcal{K} \frac{|s - x|^r}{(s + x)^{r/2}}$ for all $x > 0$ and $s \ge 0$. -/
+@[nolint defsWithUnderscore]
 def MemSzaszLipschitz (r K : ℝ) (f : ℝ → ℝ) : Prop :=
   ContinuousOn f (Ici 0) ∧
     ∀ x : ℝ, 0 < x → ∀ s : ℝ, 0 ≤ s → |f s - f x| ≤ K * (|s - x| ^ r / (s + x) ^ (r / 2))
@@ -211,9 +212,9 @@ theorem abs_boasBuckDurrmeyerOp_sub_le_of_memSzaszLipschitz (B : BoasBuckSetup)
 
 /-! ### Modulus of Continuity Theorem 3.2 and Section 3 Erratum -/
 
-/-- Modulus-of-continuity convergence rate (Theorem 3.2, `\label{theorem3.3}` of
-`arXiv:2503.02243v1`, repairing the omitted $- f(x)$ in line 201): for every bounded continuous
-function $f$ on $[0, \infty)$, $n \ge 2$, and $x \ge 0$,
+/-- Modulus-of-continuity convergence rate (Theorem 3.2 of `arXiv:2503.02243v1`, repairing
+the omitted $- f(x)$ in line 201): for every bounded continuous function $f$ on $[0, \infty)$,
+$n \ge 2$, and $x \ge 0$,
 $$|\tilde{\mathcal{B}}_n(f; x) - f(x)| \le
   2\,\varpi\!\left(f; \sqrt{\tilde{\mathcal{B}}_n((s - x)^2; x)}\right).$$ -/
 theorem abs_boasBuckDurrmeyerOp_sub_le_modulusOfContinuity (B : BoasBuckSetup)

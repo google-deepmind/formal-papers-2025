@@ -22,6 +22,7 @@ import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Lattice.Fold
 import Mathlib.Data.List.Basic
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -47,8 +48,10 @@ standard Lean axioms.
 - `splitVertexCenters_covering`, `splitVertexCenters_separating`, `splitVertex_voronoiPartition`,
   `splitVertex_child_radius_le`, `splitVertex_child_card_lt`: core invariants of Algorithm 1.
 - `splitVertex_halfRadius_spec`, `splitVertex_level_spec`,
-  `counterexample_splitVertex_level_vs_halfRadius`: exact postconditions at `τ = r / 2` and
-  `τ = 2^(l - 1)` together with a concrete witness distinguishing the two thresholds.
+  `counterexample_splitVertex_level_vs_halfRadius`,
+  `counterexample_splitVertex_farthestChild_ne_root`: exact postconditions at `τ = r / 2` and
+  `τ = 2^(l - 1)` together with concrete witnesses for the threshold and child-center notation
+  discrepancies in Algorithms 1 and 2.
 - `buildRadiusTree_isValid`: unconditional validity of Algorithm 2 on any nonempty finite set.
 - `stackQuery_eq_ballIn`, `stackQuery_buildRadiusTree_eq_ballIn`: exact soundness and completeness
   of Algorithm 3 and the combined construction-plus-query pipeline.
@@ -141,6 +144,13 @@ private lemma splitVertexLoop_eq_of_le [DecidableEq X] (H : Finset X) (hH : H.No
     splitVertexLoop H hH τ hτ cs = cs := by
   rw [splitVertexLoop]
   simp [not_lt_of_ge hle]
+
+private lemma splitVertexLoop_eq_step [DecidableEq X] (H : Finset X) (hH : H.Nonempty)
+    (τ : ℝ) (hτ : 0 < τ) (cs : List X) (hgt : τ < coverageRadius H cs.toFinset) :
+    splitVertexLoop H hH τ hτ cs =
+      splitVertexLoop H hH τ hτ (cs ++ [farthestPoint H hH cs.toFinset]) := by
+  rw [splitVertexLoop]
+  simp [hgt]
 
 /-- The child centers `π_1, …, π_m` produced by Algorithm 1 (`alg:vertex_split`,
 `main.tex:256-276`) starting from root `π_1 ∈ H` with stopping threshold `τ > 0`. -/
@@ -257,6 +267,23 @@ theorem splitVertexCenters_eq_singleton_of_le (H : Finset X) (π₁ : X) (hπ₁
   have hset : ([π₁] : List X).toFinset = {π₁} := by ext x; simp
   rwa [hset]
 
+private lemma splitVertexCenters_eq_pair_of_le (H : Finset X) (π₁ π₂ : X) (hπ₁ : π₁ ∈ H)
+    (τ : ℝ) (hτ : 0 < τ) (hgt : τ < coverageRadius H {π₁})
+    (hfar : ∀ p ∈ H, pointSetDist p ({π₁} : Finset X) = coverageRadius H {π₁} → p = π₂)
+    (hle : coverageRadius H (by classical exact ({π₁, π₂} : Finset X)) ≤ τ) :
+    splitVertexCenters H π₁ hπ₁ τ hτ = [π₁, π₂] := by
+  classical
+  unfold splitVertexCenters
+  have hset1 : ([π₁] : List X).toFinset = {π₁} := by ext x; simp
+  have hfp : farthestPoint H ⟨π₁, hπ₁⟩ ({π₁} : Finset X) = π₂ :=
+    hfar _ (farthestPoint_mem H ⟨π₁, hπ₁⟩ _) (pointSetDist_farthestPoint H ⟨π₁, hπ₁⟩ _)
+  refine (splitVertexLoop_eq_step H ⟨π₁, hπ₁⟩ τ hτ [π₁] (by rwa [hset1])).trans ?_
+  rw [hset1, hfp]
+  apply splitVertexLoop_eq_of_le
+  have hset2 : ([π₁] ++ [π₂] : List X).toFinset = ({π₁, π₂} : Finset X) := by ext x; simp
+  rw [hset2]
+  exact hle
+
 /-- Every child center chosen by `splitVertexCenters` belongs to `H`. -/
 theorem splitVertexCenters_mem (H : Finset X) (π₁ : X) (hπ₁ : π₁ ∈ H)
     (τ : ℝ) (hτ : 0 < τ) (i : Fin (splitVertexCenters H π₁ hπ₁ τ hτ).length) :
@@ -336,7 +363,9 @@ theorem splitVertex_child_radius_le (H : Finset X) (π₁ : X) (hπ₁ : π₁ �
   have hle := (mem_voronoiCell_iff.mp hp).2.1 ⟨idx, hidx⟩
   exact hle.trans (by simpa [dist_comm] using hdc)
 
-/-- Child vertex triple `(H_i, π_i, r_i)` output by Algorithm 1 (`main.tex:248, 283`). -/
+/-- Child vertex triple `(H_i, π_i, r_i)` output by Algorithm 1 (`main.tex:228, 247-248`), centered
+at the Voronoi center `π_i = cs[i]` rather than the farthest-point variable `π_1(H_i)` written at
+`main.tex:281-283, 307`. -/
 noncomputable def splitVertexChildTriple (H : Finset X) (π₁ : X) (hπ₁ : π₁ ∈ H)
     (τ : ℝ) (hτ : 0 < τ) (i : Fin (splitVertexCenters H π₁ hπ₁ τ hτ).length) :
     VertexTriple X where
@@ -484,6 +513,127 @@ theorem counterexample_splitVertex_level_vs_halfRadius :
   have hceq : c = 0 := by simpa using hcMem
   subst hceq
   norm_num [vt, Real.dist_eq] at hdc
+
+/-- Concrete witness of the child-center notation discrepancy at `main.tex:281-283` and
+`main.tex:307`: on `H = {0, 1, 2} ⊂ ℝ` with root `π₁ = 0` and threshold `τ = 1`, Algorithm 1
+selects child centers `[0, 2]`, producing first child cell `H₀ = {0, 1}` with radius `r₀ = 1`
+around `π₀ = 0`, whose farthest point `π₁(H₀) = argmax_{p ∈ H₀} d(p, 0) = 1` differs from
+`π₁ = 0` (breaking cover-tree nesting `main.tex:194, 228` if used as the child vertex). -/
+theorem counterexample_splitVertex_farthestChild_ne_root :
+    let H : Finset ℝ := {0, 1, 2}
+    have h0 : (0 : ℝ) ∈ H := by simp [H]
+    let cs := splitVertexCenters H 0 h0 1 (by norm_num)
+    let H₀ := splitVertexChildCell H 0 h0 1 (by norm_num)
+      ⟨0, splitVertexCenters_nonempty H 0 h0 1 (by norm_num)⟩
+    cs = [0, 2] ∧
+    H₀ = {0, 1} ∧
+    ∀ p ∈ H₀, dist p 0 = voronoiCellRadius H₀ 0 → p ≠ 0 := by
+  classical
+  intro H h0 cs H₀
+  have hcov0 : ¬ coverageRadius H ({0} : Finset ℝ) ≤ 1 := by
+    intro hle
+    have hsub := (subset_ballUnion_iff_coverageRadius_le
+      (Finset.singleton_nonempty 0) (by norm_num)).2 hle
+    have h2 : (2 : ℝ) ∈ H := by simp [H]
+    obtain ⟨_, c, hcMem, hdc⟩ := mem_ballUnion_iff.mp (hsub h2)
+    have hceq : c = 0 := by simpa using hcMem
+    subst hceq
+    norm_num [Real.dist_eq] at hdc
+  have hfar : ∀ p ∈ H, pointSetDist p ({0} : Finset ℝ) = coverageRadius H {0} → p = 2 := by
+    intro p hp hdist
+    have h2le : (2 : ℝ) ≤ pointSetDist p ({0} : Finset ℝ) := by
+      rw [hdist, coverageRadius_eq_sup' ⟨0, h0⟩]
+      have h2dist : (2 : ℝ) ≤ pointSetDist (2 : ℝ) ({0} : Finset ℝ) := by
+        rw [le_pointSetDist_iff (Finset.singleton_nonempty 0)]
+        intro x hx
+        rw [Finset.mem_singleton] at hx
+        subst hx
+        norm_num [Real.dist_eq]
+      exact h2dist.trans (Finset.le_sup' (fun q ↦ pointSetDist q ({0} : Finset ℝ)) (by simp [H]))
+    simp only [H, Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl
+    · rw [pointSetDist_eq_zero_of_mem (Finset.mem_singleton_self 0)] at h2le
+      norm_num at h2le
+    · have hp1 : pointSetDist (1 : ℝ) ({0} : Finset ℝ) ≤ 1 :=
+        (pointSetDist_le_dist (Finset.mem_singleton_self 0)).trans (by norm_num [Real.dist_eq])
+      linarith
+    · rfl
+  have hcov02 : coverageRadius H ({0, 2} : Finset ℝ) ≤ 1 := by
+    rw [← subset_ballUnion_iff_coverageRadius_le ⟨0, by simp⟩ (by norm_num)]
+    intro p hp
+    simp only [H, Finset.mem_insert, Finset.mem_singleton] at hp
+    rcases hp with rfl | rfl | rfl
+    · exact mem_ballUnion_iff.mpr ⟨by simp [H], 0, by simp, by norm_num [Real.dist_eq]⟩
+    · exact mem_ballUnion_iff.mpr ⟨by simp [H], 0, by simp, by norm_num [Real.dist_eq]⟩
+    · exact mem_ballUnion_iff.mpr ⟨by simp [H], 2, by simp, by norm_num [Real.dist_eq]⟩
+  have hcsEq : cs = [0, 2] :=
+    splitVertexCenters_eq_pair_of_le H 0 2 h0 1 (by norm_num) (lt_of_not_ge hcov0) hfar hcov02
+  have hcs0 : (splitVertexCenters H 0 h0 1 (by norm_num))[0]'(splitVertexCenters_nonempty H 0 h0 1
+      (by norm_num)) = 0 :=
+    splitVertexCenters_head H 0 h0 1 (by norm_num)
+  have hcsLen : (splitVertexCenters H 0 h0 1 (by norm_num)).length = 2 := by
+    change cs.length = 2
+    rw [hcsEq]
+    rfl
+  have hcs1 : (splitVertexCenters H 0 h0 1 (by norm_num))[1]'(by omega) = 2 := by
+    have hget : cs[1]'(by rw [hcsEq]; decide) = 2 := by simp [hcsEq]
+    exact hget
+  have hcs_elem : ∀ j : Fin (splitVertexCenters H 0 h0 1 (by norm_num)).length,
+      (splitVertexCenters H 0 h0 1 (by norm_num))[j] = 0 ∨
+        (splitVertexCenters H 0 h0 1 (by norm_num))[j] = 2 := by
+    intro j
+    have hjLt : j.val < 2 := by omega
+    rcases (by omega : j.val = 0 ∨ j.val = 1) with hj0 | hj1
+    · left
+      have hjEq : j = ⟨0, splitVertexCenters_nonempty H 0 h0 1 (by norm_num)⟩ := Fin.ext hj0
+      rw [hjEq]
+      exact hcs0
+    · right
+      have hjEq : j = ⟨1, by omega⟩ := Fin.ext hj1
+      rw [hjEq]
+      exact hcs1
+  have hH0Eq : H₀ = {0, 1} := by
+    ext p
+    dsimp only [H₀, splitVertexChildCell]
+    rw [mem_voronoiCell_iff]
+    simp only [H, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨hpH, hle, _⟩
+      rcases hpH with rfl | rfl | rfl
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+      · have hle1 := hle ⟨1, by rw [hcsLen]; decide⟩
+        have hc0 : (splitVertexCenters H 0 h0 1 (by norm_num))[
+            (⟨0, splitVertexCenters_nonempty H 0 h0 1 (by norm_num)⟩ :
+              Fin (splitVertexCenters H 0 h0 1 (by norm_num)).length)] = 0 := hcs0
+        have hc1 : (splitVertexCenters H 0 h0 1 (by norm_num))[
+            (⟨1, by rw [hcsLen]; decide⟩ :
+              Fin (splitVertexCenters H 0 h0 1 (by norm_num)).length)] = 2 := hcs1
+        rw [hc0, hc1] at hle1
+        norm_num [Real.dist_eq] at hle1
+    · rintro (rfl | rfl)
+      · refine ⟨Or.inl rfl, fun j ↦ ?_, fun j hj ↦ (Nat.not_lt_zero j.val hj).elim⟩
+        have hc0 : (splitVertexCenters H 0 h0 1 (by norm_num))[
+            (⟨0, splitVertexCenters_nonempty H 0 h0 1 (by norm_num)⟩ :
+              Fin (splitVertexCenters H 0 h0 1 (by norm_num)).length)] = 0 := hcs0
+        rw [hc0]
+        rcases hcs_elem j with hj0 | hj2
+        · rw [hj0]
+        · rw [hj2]; norm_num [Real.dist_eq]
+      · refine ⟨Or.inr (Or.inl rfl), fun j ↦ ?_, fun j hj ↦ (Nat.not_lt_zero j.val hj).elim⟩
+        have hc0 : (splitVertexCenters H 0 h0 1 (by norm_num))[
+            (⟨0, splitVertexCenters_nonempty H 0 h0 1 (by norm_num)⟩ :
+              Fin (splitVertexCenters H 0 h0 1 (by norm_num)).length)] = 0 := hcs0
+        rw [hc0]
+        rcases hcs_elem j with hj0 | hj2
+        · rw [hj0]
+        · rw [hj2]; norm_num [Real.dist_eq]
+  refine ⟨hcsEq, hH0Eq, fun p hpH0 hrad hp0 ↦ ?_⟩
+  subst hp0
+  have h1H0 : (1 : ℝ) ∈ H₀ := by simp [hH0Eq]
+  have h1le : dist (1 : ℝ) 0 ≤ voronoiCellRadius H₀ 0 := dist_le_voronoiCellRadius h1H0
+  rw [← hrad] at h1le
+  norm_num [Real.dist_eq] at h1le
 
 end VertexSplitting
 
@@ -914,5 +1064,11 @@ theorem stackQuery_buildRadiusTree_eq_ballIn (P : Finset X) (root : X) (hroot : 
   stackQuery_eq_ballIn (buildRadiusTree_isValid P root hroot ζ hζ) q ε
 
 end RadiusTreeAlgorithms
+
+attribute [nolint defsWithUnderscore]
+  VertexTriple.points VertexTriple.root VertexTriple.radius VertexTriple.ball
+  splitVertexCenters splitVertexChildCell splitVertexChildTriple
+  RadiusTree.center RadiusTree.radius RadiusTree.children RadiusTree.size RadiusTree.leaves
+  RadiusTree.IsRadiusBounded RadiusTree.IsValid buildRadiusTree stackQueryLoop stackQuery
 
 end Papers.arxiv_2510_14147

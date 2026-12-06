@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,17 +47,17 @@ convergence theorems under standard Lean axioms.
   witness in `SpatialOddCounterexample.lean`).
 
 ## Source correspondence
-* `\label{sec:spatial}`, `\eqref{eq:ketcheson_biswas_hyperbolic}`, `\eqref{eq:spatial_energy}`
-  (lines 539–595 of `arXiv:2508.04112`); Section 3.1: `\eqref{eq:spatial_odd_limit}`,
-  `\eqref{eq:spatial_odd_hyperbolic}`, `\eqref{eq:spatial_odd_res}`, `\eqref{eq:approxbarq}`,
-  `\label{thm:convergence_spatial_odd}`, `\eqref{eq:kdv}`, `\eqref{eq:kdv_burgers}`,
-  `\eqref{eq:gardner}` (lines 688–1102).
+* Section 3, Eq. (3.2), Eq. (3.3)
+  (lines 541–599 of `arXiv:2508.04112v2`); Section 3.1: Eq. (3.6),
+  Eq. (3.7), Eq. (3.9), Eq. (3.12),
+  Theorem 3.2, Eq. (3.19), Eq. (3.24),
+  Eq. (3.28) (lines 692–1106).
 
 ## Formalization notes
-1. In `\eqref{eq:spatial_odd_res}` (line 746), `- \delta_{j,1} \sigma_0 \mu \bar{q}_1` prints an
-   extraneous `\sigma_0` relative to `\eqref{eq:spatial_odd_hyperbolic}` (line 711); `oddApproxJet`
-   satisfies `\eqref{eq:spatial_odd_hyperbolic}` exactly.
-2. In `\label{thm:convergence_spatial_odd}` (lines 851–867), unmodified initial data yields
+1. In Eq. (3.9) (line 750), `- \delta_{j,1} \sigma_0 \mu \bar{q}_1` prints an
+   extraneous `\sigma_0` relative to Eq. (3.7) (line 715); `oddApproxJet`
+   satisfies Eq. (3.7) exactly.
+2. In Theorem 3.2 (lines 855–871), unmodified initial data yields
    `O(\sqrt{\tau})` rather than `O(\tau)` when `\mu > 0` and `m ≥ 3`, and fails at `O(1)` when
    `m = 1` and `\mu > 0` (counterexamples and sharp repaired theorems in
    `SpatialOddCounterexample.lean`).

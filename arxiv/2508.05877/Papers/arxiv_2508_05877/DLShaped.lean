@@ -64,13 +64,11 @@ P-cuts and S-cuts, the active edge-set selection rule, and the callback vehicle 
 ## Source correspondence
 
 - `main_v2.tex`:
-  - Section 3.2 (`\label{def:superadditivity}`, `\eqref{DL:obj}`--`\eqref{DL:theta}`):
-    superadditivity, DL-shaped
+  - Section 3.2 (Definition 1, DL-shaped master problem MP): superadditivity, DL-shaped
     master problem MP, its exact validity characterization across all `M ⊆ {1, ..., n}`, and the
     single-customer-per-route case `M = {n}`.
   - Section 4.2: superadditivity of `dtdRecourse` and `orRecourse`.
-  - Section 5.1 (`\label{sec:E-cuts:def_and_validity}`, Theorem 4 `\label{thm:validity_E-cuts}`,
-    Proposition 4 `\label{prop:E-cuts-generalize}`, `\eqref{DL:e-cut}`): definition and validity
+  - Section 5.1 (Theorem 4, Proposition 4, Eq. (5.1)): definition and validity
     of E-cuts, and recovery of S-cuts and P-cuts.
   - Section 5.4: active edge-set selection `selectedEdgeSet`.
   - Section 6: callback vehicle lower bound.
@@ -1169,7 +1167,7 @@ lemma selectedEdgeSet_subset_edgeSetOf (c : MetricCost ι) (bP : ℝ) (S : Finse
     (x : Sym2 (Option ι) → ℝ) :
     selectedEdgeSet c bP S x ⊆ edgeSetOf S := by
   classical
-  rw [selectedEdgeSet_def]; dsimp only
+  rw [selectedEdgeSet_def c]; dsimp only
   split_ifs with h <;> [exact Finset.filter_subset _ _; exact Finset.Subset.rfl]
 
 lemma mem_selectedEdgeSet_of_pos (c : MetricCost ι) (bP : ℝ) (S : Finset ι)
@@ -1296,5 +1294,9 @@ theorem callbackVehicleBound_le_minVehicles_nat {μNat : ι → ℕ} {S : Finset
     callbackVehicleBound_le_minVehicles hμBar_pos hμ_eq hpos hS
 
 end ImplementationStrategy
+
+attribute [nolint defsWithUnderscore] IsSuperadditive SatisfiesPCut SatisfiesSCut SatisfiesECut
+  minEdgeSubgraphVehicles IsValidSCutSpec IsValidECutSpec DLMasterFeasible
+  IsValidDLReformulation incrementalTheta selectedEdgeSet
 
 end Papers.arxiv_2508_05877

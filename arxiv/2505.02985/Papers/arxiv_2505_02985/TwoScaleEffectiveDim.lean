@@ -21,6 +21,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.MeasurableSpace.Instances
 
+import PaperLib.Analysis.Matrix.SpectralPseudoinverse
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
@@ -37,7 +38,7 @@ Formalization of Section II-B and Section IV-B from
 
 ## Source correspondence (`nonconvex-cdc25.tex`)
 
-- `\label{def:2sed}`, `\label{eq:dcurv_diag}`:
+- Definition 4, Eqs. (4)–(6):
   `posSemidef_cfcSqrt`, `cfcSqrt_mul_self`, `det_one_add_smul_cfcSqrt_eq_prod_eigenvalues`,
   `det_one_add_smul_cfcSqrt_ge_one`, `curvatureEffectiveDim`, `twoScaleEffectiveDim`,
   `pointwiseCurvatureEffectiveDim`, `pointwiseTwoScaleEffectiveDim`,
@@ -45,7 +46,7 @@ Formalization of Section II-B and Section IV-B from
   `pointwiseCurvatureEffectiveDim_eq_sum_log_eigenvalues`, `curvatureEffectiveDim_nonneg`,
   `twoScaleEffectiveDim_nonneg`, `pointwiseCurvatureEffectiveDim_nonneg`,
   `pointwiseTwoScaleEffectiveDim_nonneg`, `twoScaleEffectiveDim_zeta_one`.
-- `\label{lemma:2sed_bound_nonconvex}`: `emaGeomWeightSum_eq`, `emaGeomWeightSum_le_one`,
+- Lemma 1 (Section IV-B): `emaGeomWeightSum_eq`, `emaGeomWeightSum_le_one`,
   `eigenvalues_le_trace_of_posSemidef`, `emaFisherMatrix`, `posSemidef_emaFisherMatrix`,
   `trace_emaFisherMatrix_le`, `eigenvalues_emaFisherMatrix_le`, `det_one_add_rpow_cfcSqrt_le`,
   `twoScaleEffectiveDim_UpperBound`, `twoScaleEffectiveDim_UpperBound_mono`,
@@ -57,6 +58,7 @@ Formalization of Section II-B and Section IV-B from
   `exists_emaFisherMatrix_twoScaleEffectiveDim_uniform_bound`,
   `exists_pointwiseEmaFisherMatrix_twoScaleEffectiveDim_uniform_bound`,
   `twoScaleEffectiveDim_emaFisherMatrix_dim1_le_upperBound`,
+  `twoScaleEffectiveDim_emaFisherMatrix_dim2_le_upperBound`,
   `exists_dim3_emaFisherMatrix_exceeding_twoScaleEffectiveDim_bound`,
   `exists_dim3_emaFisherMatrix_exceeding_paper_bound`,
   `exists_unbiased_dim3_emaFisherMatrix_exceeding_twoScaleEffectiveDim_bound`,
@@ -65,8 +67,9 @@ Formalization of Section II-B and Section IV-B from
 ## Formalization Notes
 
 In Lemma 1, bounding only the gradient second moment
-$\mathbb{E}[\|g_s\|^2] \le G^2 + \sigma^2$ suffices in dimension $d_j = 1$
-(`twoScaleEffectiveDim_emaFisherMatrix_dim1_le_upperBound`), whereas in dimension $d_j \ge 3$ it
+$\mathbb{E}[\|g_s\|^2] \le G^2 + \sigma^2$ suffices in dimensions $d_j = 1$
+(`twoScaleEffectiveDim_emaFisherMatrix_dim1_le_upperBound`) and $d_j = 2$
+(`twoScaleEffectiveDim_emaFisherMatrix_dim2_le_upperBound`), whereas in dimension $d_j \ge 3$ it
 does not control $\mathbb{E}[\det(I_{d_j} + \varepsilon^{-\xi} \widehat{F}^{1/2})]$, even when the
 stochastic gradients are unbiased ($\mathbb{E}[g_s] = 0$) and satisfy $\mathbb{E}[\|g_s\|^2] \le 1$
 (`exists_dim3_emaFisherMatrix_exceeding_twoScaleEffectiveDim_bound`,
@@ -145,6 +148,7 @@ variable {Θ : Type*} [MeasurableSpace Θ]
 /-- Curvature-based effective dimension $d_{\mathrm{curv}}(\varepsilon) =
 \log \mathbb{E}_\vartheta[\det(I_d + \varepsilon^{-\xi} \widehat{F}(\vartheta)^{1/2})] /
 |\log(\varepsilon^\xi)|$. -/
+@[nolint defsWithUnderscore]
 def curvatureEffectiveDim {d : ℕ} (ν : Measure Θ)
     (Fhat : Θ → Matrix (Fin d) (Fin d) ℝ) (ε ξ : ℝ) : ℝ :=
   Real.log (∫ ϑ, (1 + (ε ^ (-ξ)) • CFC.sqrt (Fhat ϑ)).det ∂ν) / |Real.log (ε ^ ξ)|
@@ -157,6 +161,7 @@ theorem curvatureEffectiveDim_def {d : ℕ} (ν : Measure Θ)
 
 /-- Two-Scale Effective Dimension $d_\zeta(\varepsilon) = \zeta d + (1 - \zeta)
 d_{\mathrm{curv}}(\varepsilon)$. -/
+@[nolint defsWithUnderscore]
 def twoScaleEffectiveDim {d : ℕ} (ν : Measure Θ)
     (Fhat : Θ → Matrix (Fin d) (Fin d) ℝ) (ζ ε ξ : ℝ) : ℝ :=
   ζ * (d : ℝ) + (1 - ζ) * curvatureEffectiveDim ν Fhat ε ξ
@@ -169,6 +174,7 @@ theorem twoScaleEffectiveDim_def {d : ℕ} (ν : Measure Θ)
 
 /-- Pointwise curvature effective dimension
 $\log \det(I_d + \varepsilon^{-\xi} \widehat{F}^{1/2}) / |\log(\varepsilon^\xi)|$. -/
+@[nolint defsWithUnderscore]
 def pointwiseCurvatureEffectiveDim {d : ℕ} (Fhat : Matrix (Fin d) (Fin d) ℝ) (ε ξ : ℝ) : ℝ :=
   Real.log (1 + (ε ^ (-ξ)) • CFC.sqrt Fhat).det / |Real.log (ε ^ ξ)|
 
@@ -179,6 +185,7 @@ theorem pointwiseCurvatureEffectiveDim_def {d : ℕ} (Fhat : Matrix (Fin d) (Fin
 
 /-- Pointwise Two-Scale Effective Dimension
 $\zeta d + (1 - \zeta) d_{\mathrm{curv}}(\varepsilon)$. -/
+@[nolint defsWithUnderscore]
 def pointwiseTwoScaleEffectiveDim {d : ℕ} (Fhat : Matrix (Fin d) (Fin d) ℝ) (ζ ε ξ : ℝ) : ℝ :=
   ζ * (d : ℝ) + (1 - ζ) * pointwiseCurvatureEffectiveDim Fhat ε ξ
 
@@ -287,6 +294,7 @@ theorem eigenvalues_le_trace_of_posSemidef {d_j : ℕ}
   exact Finset.single_le_sum (fun k _ ↦ hA.eigenvalues_nonneg k) (Finset.mem_univ i)
 
 /-- EMA Fisher matrix $\sum_{s=0}^{t-1} (1 - \gamma)^s \gamma g_s g_s^\top$. -/
+@[nolint defsWithUnderscore]
 def emaFisherMatrix {d_j : ℕ} (γ : ℝ) (t : ℕ) (g : ℕ → Fin d_j → ℝ) :
     Matrix (Fin d_j) (Fin d_j) ℝ :=
   ∑ s ∈ Finset.range t, ((1 - γ) ^ s * γ) • vecOuterProd (g s)
@@ -358,6 +366,7 @@ theorem det_one_add_rpow_cfcSqrt_le {d_j : ℕ}
     _ = (1 + ε ^ (-ξ) * Real.sqrt (G ^ 2 + σ ^ 2)) ^ d_j := by simp [Finset.prod_const]
 
 /-- Explicit finite upper bound $d_{\mathrm{max,finite}}$ on the 2SED for dimension $d_j$. -/
+@[nolint defsWithUnderscore]
 def twoScaleEffectiveDim_UpperBound (d_j : ℕ) (ζ ε ξ G σ : ℝ) : ℝ :=
   ζ * (d_j : ℝ) + (1 - ζ) * ((d_j : ℝ) *
     Real.log (1 + ε ^ (-ξ) * Real.sqrt (G ^ 2 + σ ^ 2)) / (ξ * |Real.log ε|))
@@ -614,6 +623,160 @@ theorem twoScaleEffectiveDim_emaFisherMatrix_dim1_le_upperBound
   rw [twoScaleEffectiveDim_def, curvatureEffectiveDim_def, twoScaleEffectiveDim_UpperBound_def,
     abs_log_rpow_eq_mul_abs_log hε0 hξ, hint_det_eq]
   simp only [Nat.cast_one, one_mul]
+  exact add_le_add_right (mul_le_mul_of_nonneg_left
+    (div_le_div_of_nonneg_right hlog_le hden_pos.le) (sub_nonneg.mpr hζ1.le)) _
+
+/-- Two-dimensional second-moment-only 2SED upper bound: for $d_j = 2$, assuming only
+$\forall s < t, \mathbb{E}[\|g(\omega, s)\|^2] \le G^2 + \sigma^2$ (with measurability and $L^2$
+integrability), the expectation-based 2SED satisfies `twoScaleEffectiveDim_UpperBound 2 ζ ε ξ G σ`
+via Cauchy–Schwarz and AM–GM. -/
+theorem twoScaleEffectiveDim_emaFisherMatrix_dim2_le_upperBound
+    (P : Measure Ω) [IsProbabilityMeasure P]
+    {γ ζ ε ξ G σ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
+    (hζ1 : ζ < 1) (hε0 : 0 < ε) (hε1 : ε < 1) (hξ : 0 < ξ)
+    (t : ℕ) (g : Ω → ℕ → Fin 2 → ℝ)
+    (hg_meas : ∀ s < t, ∀ i : Fin 2, Measurable (fun ω ↦ g ω s i))
+    (hint_sq : ∀ s < t, ∀ i : Fin 2, Integrable (fun ω ↦ (g ω s i) ^ 2) P)
+    (hg : ∀ s < t, (∫ ω, ∑ i : Fin 2, (g ω s i) ^ 2 ∂P) ≤ G ^ 2 + σ ^ 2) :
+    twoScaleEffectiveDim P (fun ω ↦ emaFisherMatrix γ t (g ω)) ζ ε ξ ≤
+      twoScaleEffectiveDim_UpperBound 2 ζ ε ξ G σ := by
+  let X : Ω → ℝ := fun ω ↦ ∑ s ∈ Finset.range t, ((1 - γ) ^ s * γ) *
+    ((g ω s 0) ^ 2 + (g ω s 1) ^ 2)
+  have htr_eq : ∀ ω, (emaFisherMatrix γ t (g ω)).trace = X ω := fun ω ↦ by
+    rw [trace_emaFisherMatrix_eq]
+    refine Finset.sum_congr rfl fun s _ ↦ ?_
+    simp [Fin.sum_univ_two]
+  have hX_nn : ∀ ω, 0 ≤ X ω := fun ω ↦ Finset.sum_nonneg fun s _ ↦
+    mul_nonneg (mul_nonneg (pow_nonneg (sub_nonneg.mpr hγ1) s) hγ0) (by positivity)
+  have hint_sum_sq : ∀ s < t, Integrable (fun ω ↦ (g ω s 0) ^ 2 + (g ω s 1) ^ 2) P :=
+    fun s hs ↦ (hint_sq s hs 0).add (hint_sq s hs 1)
+  have hX_int : Integrable X P :=
+    integrable_range_sum_real t fun s hs ↦ (hint_sum_sq s hs).const_mul _
+  have hsqrt_int := integrable_sqrt_of_nonneg hX_nn hX_int
+  set c : ℝ := ε ^ (-ξ)
+  have hc_nn : 0 ≤ c := Real.rpow_nonneg hε0.le (-ξ)
+  have hdet_le : ∀ ω, (1 + c • CFC.sqrt (emaFisherMatrix γ t (g ω))).det ≤
+      1 + c * Real.sqrt 2 * Real.sqrt (X ω) + (c ^ 2 / 2) * X ω := fun ω ↦ by
+    have hpsd := posSemidef_emaFisherMatrix hγ0 hγ1 t (g ω)
+    rw [det_one_add_smul_cfcSqrt_eq_prod_eigenvalues hpsd, Fin.prod_univ_two]
+    set l0 : ℝ := hpsd.isHermitian.eigenvalues 0
+    set l1 : ℝ := hpsd.isHermitian.eigenvalues 1
+    have hl0 : 0 ≤ l0 := hpsd.eigenvalues_nonneg 0
+    have hl1 : 0 ≤ l1 := hpsd.eigenvalues_nonneg 1
+    have hsum : l0 + l1 = X ω := by
+      have htr := hpsd.isHermitian.trace_eq_sum_eigenvalues
+      simp only [Fin.sum_univ_two, RCLike.ofReal_real_eq_id, id_eq] at htr
+      rw [← htr, htr_eq]
+    have hprod_le : Real.sqrt l0 * Real.sqrt l1 ≤ X ω / 2 := by
+      have hsq_sub : 0 ≤ (Real.sqrt l0 - Real.sqrt l1) ^ 2 := sq_nonneg _
+      nlinarith [Real.sq_sqrt hl0, Real.sq_sqrt hl1]
+    have hadd_le : Real.sqrt l0 + Real.sqrt l1 ≤ Real.sqrt 2 * Real.sqrt (X ω) := by
+      have hsq : (Real.sqrt l0 + Real.sqrt l1) ^ 2 ≤ (Real.sqrt 2 * Real.sqrt (X ω)) ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt (by norm_num), Real.sq_sqrt (hX_nn ω)]
+        have hsq_sub : 0 ≤ (Real.sqrt l0 - Real.sqrt l1) ^ 2 := sq_nonneg _
+        nlinarith [Real.sq_sqrt hl0, Real.sq_sqrt hl1]
+      nlinarith [Real.sqrt_nonneg l0, Real.sqrt_nonneg l1,
+        mul_nonneg (Real.sqrt_nonneg 2) (Real.sqrt_nonneg (X ω))]
+    have hexp : (1 + c * Real.sqrt l0) * (1 + c * Real.sqrt l1) =
+        1 + c * (Real.sqrt l0 + Real.sqrt l1) + c ^ 2 * (Real.sqrt l0 * Real.sqrt l1) := by ring
+    rw [hexp]
+    have h1 := mul_le_mul_of_nonneg_left hadd_le hc_nn
+    have h2 := mul_le_mul_of_nonneg_left hprod_le (sq_nonneg c)
+    linarith
+  have hF_meas : Measurable (fun ω ↦ emaFisherMatrix γ t (g ω)) := by
+    refine measurable_pi_iff.mpr fun i ↦ measurable_pi_iff.mpr fun k ↦ ?_
+    have heq : (fun ω ↦ emaFisherMatrix γ t (g ω) i k) =
+        fun ω ↦ ∑ s ∈ Finset.range t, ((1 - γ) ^ s * γ) * (g ω s i * g ω s k) := by
+      ext ω; rw [emaFisherMatrix_def]; simp [Matrix.sum_apply, vecOuterProd_apply]
+    rw [heq]
+    exact Finset.measurable_sum (Finset.range t) fun s hs ↦
+      measurable_const.mul ((hg_meas s (Finset.mem_range.mp hs) i).mul
+        (hg_meas s (Finset.mem_range.mp hs) k))
+  have hsqrt_meas : Measurable (fun ω ↦ CFC.sqrt (emaFisherMatrix γ t (g ω))) :=
+    Matrix.measurable_cfc_sqrt.comp hF_meas
+  have hmat_meas : Measurable
+      (fun ω ↦ (1 : Matrix (Fin 2) (Fin 2) ℝ) + c • CFC.sqrt (emaFisherMatrix γ t (g ω))) := by
+    refine measurable_pi_iff.mpr fun i ↦ measurable_pi_iff.mpr fun k ↦ ?_
+    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+    exact measurable_const.add (measurable_const.mul
+      ((measurable_pi_apply k).comp ((measurable_pi_apply i).comp hsqrt_meas)))
+  have hdet_meas :
+      StronglyMeasurable (fun ω ↦ (1 + c • CFC.sqrt (emaFisherMatrix γ t (g ω))).det) :=
+    (continuous_id.matrix_det.measurable.comp hmat_meas).stronglyMeasurable
+  have hdom_int : Integrable
+      (fun ω ↦ 1 + c * Real.sqrt 2 * Real.sqrt (X ω) + (c ^ 2 / 2) * X ω) P :=
+    ((integrable_const 1).add (hsqrt_int.const_mul (c * Real.sqrt 2))).add
+      (hX_int.const_mul (c ^ 2 / 2))
+  have hint_det : Integrable (fun ω ↦ (1 + c • CFC.sqrt (emaFisherMatrix γ t (g ω))).det) P :=
+    hdom_int.mono' hdet_meas.aestronglyMeasurable (Filter.Eventually.of_forall fun ω ↦ by
+      have hdet_nn : 0 ≤ (1 + c • CFC.sqrt (emaFisherMatrix γ t (g ω))).det :=
+        zero_le_one.trans (det_one_add_smul_cfcSqrt_ge_one
+          (posSemidef_emaFisherMatrix hγ0 hγ1 t (g ω)) hc_nn)
+      rw [Real.norm_of_nonneg hdet_nn]
+      exact hdet_le ω)
+  have hint_X_le : (∫ ω, X ω ∂P) ≤ G ^ 2 + σ ^ 2 := by
+    rw [integral_range_sum_real t fun s hs ↦ (hint_sum_sq s hs).const_mul _]
+    calc ∑ s ∈ Finset.range t, ∫ ω, ((1 - γ) ^ s * γ) * ((g ω s 0) ^ 2 + (g ω s 1) ^ 2) ∂P
+        = ∑ s ∈ Finset.range t, ((1 - γ) ^ s * γ) *
+            ∫ ω, ((g ω s 0) ^ 2 + (g ω s 1) ^ 2) ∂P :=
+          Finset.sum_congr rfl fun s _ ↦ integral_const_mul _ _
+      _ ≤ ∑ s ∈ Finset.range t, ((1 - γ) ^ s * γ) * (G ^ 2 + σ ^ 2) :=
+          Finset.sum_le_sum fun s hs ↦ mul_le_mul_of_nonneg_left
+            (by simpa [Fin.sum_univ_two] using hg s (Finset.mem_range.mp hs))
+            (mul_nonneg (pow_nonneg (sub_nonneg.mpr hγ1) s) hγ0)
+      _ = (∑ s ∈ Finset.range t, (1 - γ) ^ s * γ) * (G ^ 2 + σ ^ 2) := by rw [← Finset.sum_mul]
+      _ ≤ 1 * (G ^ 2 + σ ^ 2) :=
+          mul_le_mul_of_nonneg_right (emaGeomWeightSum_le_one hγ1 t) (by positivity)
+      _ = G ^ 2 + σ ^ 2 := one_mul _
+  have hm_le : (∫ ω, Real.sqrt (X ω) ∂P) ≤ Real.sqrt (G ^ 2 + σ ^ 2) :=
+    Real.le_sqrt_of_sq_le ((integral_sqrt_sq_le_integral hX_nn hX_int).trans hint_X_le)
+  have hint_det_le : (∫ ω, (1 + c • CFC.sqrt (emaFisherMatrix γ t (g ω))).det ∂P) ≤
+      (1 + c * Real.sqrt (G ^ 2 + σ ^ 2)) ^ 2 := by
+    calc (∫ ω, (1 + c • CFC.sqrt (emaFisherMatrix γ t (g ω))).det ∂P)
+        ≤ ∫ ω, (1 + c * Real.sqrt 2 * Real.sqrt (X ω) + (c ^ 2 / 2) * X ω) ∂P :=
+          integral_mono hint_det hdom_int hdet_le
+      _ = 1 + c * Real.sqrt 2 * (∫ ω, Real.sqrt (X ω) ∂P) + (c ^ 2 / 2) * (∫ ω, X ω ∂P) := by
+          have ha : (∫ ω, (1 + c * Real.sqrt 2 * Real.sqrt (X ω)) + (c ^ 2 / 2) * X ω ∂P) =
+              (∫ ω, 1 + c * Real.sqrt 2 * Real.sqrt (X ω) ∂P) +
+                (∫ ω, (c ^ 2 / 2) * X ω ∂P) :=
+            integral_add ((integrable_const 1).add (hsqrt_int.const_mul _))
+              (hX_int.const_mul _)
+          have hb : (∫ ω, (1 : ℝ) + c * Real.sqrt 2 * Real.sqrt (X ω) ∂P) =
+              (∫ _ω : Ω, (1 : ℝ) ∂P) + (∫ ω, c * Real.sqrt 2 * Real.sqrt (X ω) ∂P) :=
+            integral_add (integrable_const 1) (hsqrt_int.const_mul _)
+          rw [ha, hb, integral_const_mul, integral_const_mul, integral_const]
+          simp
+      _ ≤ 1 + c * Real.sqrt 2 * Real.sqrt (G ^ 2 + σ ^ 2) + (c ^ 2 / 2) * (G ^ 2 + σ ^ 2) := by
+          have h1 := mul_le_mul_of_nonneg_left hm_le (mul_nonneg hc_nn (Real.sqrt_nonneg 2))
+          have h2 := mul_le_mul_of_nonneg_left hint_X_le (div_nonneg (sq_nonneg c) zero_le_two)
+          linarith
+      _ ≤ 1 + 2 * c * Real.sqrt (G ^ 2 + σ ^ 2) + c ^ 2 * (G ^ 2 + σ ^ 2) := by
+          have hsqrt2_le : Real.sqrt 2 ≤ 2 := Real.sqrt_le_iff.mpr ⟨by norm_num, by norm_num⟩
+          have hterm1 : c * Real.sqrt 2 * Real.sqrt (G ^ 2 + σ ^ 2) ≤
+              2 * c * Real.sqrt (G ^ 2 + σ ^ 2) := by
+            have := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hsqrt2_le hc_nn)
+              (Real.sqrt_nonneg (G ^ 2 + σ ^ 2))
+            linarith
+          have hterm2 : (c ^ 2 / 2) * (G ^ 2 + σ ^ 2) ≤ c ^ 2 * (G ^ 2 + σ ^ 2) :=
+            mul_le_mul_of_nonneg_right (by linarith [sq_nonneg c]) (by positivity)
+          linarith
+      _ = (1 + c * Real.sqrt (G ^ 2 + σ ^ 2)) ^ 2 := by
+          rw [add_sq, one_pow, mul_one, mul_pow, Real.sq_sqrt (by positivity)]; ring
+  have hint_pos : 0 < ∫ ω, (1 + c • CFC.sqrt (emaFisherMatrix γ t (g ω))).det ∂P :=
+    lt_of_lt_of_le zero_lt_one ((by simp : (1 : ℝ) = ∫ _ω : Ω, (1 : ℝ) ∂P).trans_le
+      (integral_mono (integrable_const 1) hint_det fun ω ↦
+        det_one_add_smul_cfcSqrt_ge_one (posSemidef_emaFisherMatrix hγ0 hγ1 t (g ω)) hc_nn))
+  have hlog_le : Real.log (∫ ω, (1 + c • CFC.sqrt (emaFisherMatrix γ t (g ω))).det ∂P) ≤
+      (2 : ℝ) * Real.log (1 + c * Real.sqrt (G ^ 2 + σ ^ 2)) := by
+    have hlog_eq : Real.log ((1 + c * Real.sqrt (G ^ 2 + σ ^ 2)) ^ 2) =
+        (2 : ℝ) * Real.log (1 + c * Real.sqrt (G ^ 2 + σ ^ 2)) := by
+      rw [Real.log_pow]; norm_num
+    rw [← hlog_eq]
+    exact Real.log_le_log hint_pos hint_det_le
+  have hden_pos : 0 < ξ * |Real.log ε| := mul_pos hξ (abs_pos.mpr (Real.log_neg hε0 hε1).ne)
+  rw [twoScaleEffectiveDim_def, curvatureEffectiveDim_def, twoScaleEffectiveDim_UpperBound_def,
+    abs_log_rpow_eq_mul_abs_log hε0 hξ]
+  simp only [Nat.cast_ofNat]
   exact add_le_add_right (mul_le_mul_of_nonneg_left
     (div_le_div_of_nonneg_right hlog_le hden_pos.le) (sub_nonneg.mpr hζ1.le)) _
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -43,10 +43,10 @@ standard Lean axioms.
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Supp_DNN_Covariances.tex`) under standard Lean axioms:
+From `arXiv:2509.12356` (`Parts/Supp_DNN_Covariances.tex`) under standard Lean axioms:
 
-- `\label{lem:omega_sc}` (lines 55--148): `dnnKernelOverlapVar`, `dnnKernelOverlapVar_le`,
-  `integral_dnnKernel_coupled_eq`, `forall_dnnKernelOverlapVar_le`.
+- Lemma 15 (`Parts/Supp_DNN_Covariances.tex`, lines 55--148): `dnnKernelOverlapVar`,
+  `dnnKernelOverlapVar_le`, `integral_dnnKernel_coupled_eq`, `forall_dnnKernelOverlapVar_le`.
 -/
 
 public section
@@ -184,7 +184,7 @@ theorem dnnKernelOverlapVar_le (hM : IsNprModel φ f μ σSq P_XY)
     (hD : IsTdnnVarianceDesign φ f μ σSq) {M_mu : ℝ} (hM_nn : 0 ≤ M_mu)
     (hmu_bdd : ∀ u ∈ Measure.support φ, |μ u| ≤ M_mu)
     (x : EuclideanSpace ℝ (Fin k)) {s c : ℕ} (hs : 1 ≤ s) (hcs : c ≤ s) :
-    dnnKernelOverlapVar P_XY s c x ≤ M_mu ^ 2 + hD.σSq_hi := by
+    dnnKernelOverlapVar P_XY s c x ≤ M_mu ^ 2 + hD.σSqHi := by
   have := hM.prob_P_XY
   rw [dnnKernelOverlapVar_of_le P_XY hcs]
   let π_c : Measure (Fin (2 * s - c) → EuclideanSpace ℝ (Fin k) × ℝ) := Measure.pi fun _ ↦ P_XY
@@ -481,22 +481,25 @@ for every $\varepsilon > 0$, $\Omega_s^c(x) \le \mu(x)^2 + \overline{\sigma}_\va
 \varepsilon$ for all sufficiently large $s$ and all $0 \le c \le s$. -/
 theorem forall_dnnKernelOverlapVar_le (hM : IsNprModel φ f μ σSq P_XY)
     (hD : IsTdnnVarianceDesign φ f μ σSq) {x : EuclideanSpace ℝ (Fin k)}
-    (hx : x ∈ Measure.support φ) (hμ_cont : ContinuousAt μ x) (hσ_cont : ContinuousAt σSq x) :
+    (hx : x ∈ Measure.support φ) :
     ∀ ε : ℝ, 0 < ε → ∃ S₀ : ℕ, ∀ s ≥ S₀, ∀ c ≤ s,
-      dnnKernelOverlapVar P_XY s c x ≤ μ x ^ 2 + hD.σSq_hi + ε := by
+      dnnKernelOverlapVar P_XY s c x ≤ μ x ^ 2 + hD.σSqHi + ε := by
   intro ε hε
   have := hM.prob_φ; have := hM.prob_P_XY
   have hσ_bd := hD.σSq_bounds x hx
   have hσ_pos : 0 < σSq x := lt_of_lt_of_le hD.hσSq_lo hσ_bd.1
-  have hself := Metric.tendsto_atTop.mp (tendsto_integral_dnnKernel_sq hM hx hμ_cont hσ_cont)
-    ε hε
+  have hμ_cwa : ContinuousWithinAt μ (Measure.support φ) x :=
+    hD.continuousOn_mu.continuousWithinAt hx
+  have hσ_cwa : ContinuousWithinAt σSq (Measure.support φ) x :=
+    hD.continuousOn_σSq.continuousWithinAt hx
+  have hself := Metric.tendsto_atTop.mp (tendsto_integral_dnnKernel_sq hM hx hμ_cwa hσ_cwa) ε hε
   obtain ⟨S_self, hS_self⟩ := hself
   obtain ⟨S_A, hS_A⟩ := forall_abs_integral_mu_sq_add_σSq_condProdKernelA_sub_lt hM hx
-    hμ_cont.continuousWithinAt hσ_cont.continuousWithinAt (by positivity : 0 < ε / 4)
+    hμ_cwa hσ_cwa (by positivity : 0 < ε / 4)
   obtain ⟨S_B, hS_B⟩ := forall_abs_integral_mu_mul_condProdKernelB_sub_lt hM hx
-    hμ_cont.continuousWithinAt (by positivity : 0 < ε / 4)
+    hμ_cwa (by positivity : 0 < ε / 4)
   obtain ⟨S_C, hS_C⟩ := forall_abs_integral_mu_mul_condProdKernelC_sub_lt hM hx
-    hμ_cont.continuousWithinAt (by positivity : 0 < ε / 4)
+    hμ_cwa (by positivity : 0 < ε / 4)
   refine ⟨max S_self (max S_A (max S_B S_C)), fun s hs c hcs ↦ ?_⟩
   rcases eq_or_lt_of_le hcs with hcs_eq | hlt
   · rw [hcs_eq, dnnKernelOverlapVar_self P_XY s x]
@@ -584,7 +587,7 @@ theorem forall_dnnKernelOverlapVar_le (hM : IsNprModel φ f μ σSq P_XY)
         (mul_le_mul_of_nonneg_left hC_le hγ_nn)
     have hcomb : α * (μ x ^ 2 + σSq x + ε / 4) + β * (μ x ^ 2 + ε / 4) + γ * (μ x ^ 2 + ε / 4) =
         (α + β + γ) * (μ x ^ 2 + ε / 4) + α * σSq x := by ring
-    have hασ : α * σSq x ≤ hD.σSq_hi :=
+    have hασ : α * σSq x ≤ hD.σSqHi :=
       (mul_le_of_le_one_left hσ_pos.le hα_le).trans hσ_bd.2
     rw [hcomb, hweight_sum, one_mul] at hbound
     linarith

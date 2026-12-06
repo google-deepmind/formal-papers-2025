@@ -95,7 +95,7 @@ branching reproduction environment"*, `arXiv:2503.23180v1`:
 ## Source correspondence
 
 - `main.tex`, Section 1.2 (lines 130–135), Section 2 (lines 147–205,
-  Theorem 1, Eq. `\label{P}`, Eq. `\label{se}`, and Lemma 1), and Section 3 (lines 209–211).
+  Theorem 1, Eq. (6)–(7), and Lemma 1), and Section 3 (lines 209–211).
 
 ## Formalization notes
 
@@ -193,6 +193,7 @@ section ClosedForm
 $\beta \ne \gamma$:
 $\exp\left(\frac{-\theta A (1 - s)^\gamma}{(1 - s)^\beta} \frac{B(t, s)^{1 - \delta} - 1}
 {1 - \delta}\right)$. -/
+@[nolint defsWithUnderscore]
 def closedFormPGF (θ γ β K t s : ℝ) : ℝ :=
   Real.exp ((-θ * branchingScale β K * (1 - s) ^ γ / (1 - s) ^ β) *
     ((branchingAux β K t s ^ (1 - rateRatio γ β) - 1) / (1 - rateRatio γ β)))
@@ -279,6 +280,7 @@ section SeriesExpansion
 /-- The $k$-th series summand (corresponding to index $j = k + 2 \ge 2$)
 $x^{k+1} \frac{[-\delta]_{(k+1)\downarrow}}{(k + 2)!}$ in the power-series expansion of
 $\log \Phi(t, s)$. -/
+@[nolint defsWithUnderscore]
 def transformedSeriesTerm (δ x : ℝ) (k : ℕ) : ℝ :=
   x ^ (k + 1) * descFactorial (-δ) (k + 1) / ((k + 2).factorial : ℝ)
 
@@ -826,6 +828,7 @@ section ClassicalBridges
 regime $\gamma = \beta \in (0, 1]$ at time $t$, constructed as the compound random sum of a
 negative-binomial distribution with shape $\theta A$ and success probability $(1 + t / A)^{-1}$ by
 independent Sibuya summands $\Pi(\beta)$. -/
+@[nolint defsWithUnderscore]
 def discreteLinnikLaw (θ β K : ℝ) (hβ0 : 0 < β) (hβ1 : β ≤ 1) (t : ℝ) : Measure ℕ :=
   ProbabilityTheory.compoundRandomSumMeasure
     (TauCeti.Probability.negativeBinomialMeasure (θ * branchingScale β K)

@@ -10,8 +10,8 @@ module
 -/
 
 public import Papers.arxiv_2507_22386.MurphyBases
-public import Papers.arxiv_2507_22386.SchenstedAvoidance
 public import Papers.arxiv_2507_22386.SpechtIdeals
+import Papers.arxiv_2507_22386.SchenstedAvoidance
 import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
 import Mathlib.RingTheory.FiniteType
 import Mathlib.RingTheory.OrzechProperty
@@ -40,7 +40,7 @@ group algebra* (`arXiv:2507.22386`), proving over any commutative ring `k` that 
 ## Source correspondence
 
 * `rooksn.tex`:
-  - Section 2.9.3 (`lines 6275–6499`): `\label{thm.A/I+J}` (over an arbitrary commutative ring
+  - Section 2.9.3 (`lines 6275–6499`): `thm.A/I+J` (over an arbitrary commutative ring
     `k`, via `OrzechProperty` and the row Murphy cellular basis).
 
 ## Formalization Notes

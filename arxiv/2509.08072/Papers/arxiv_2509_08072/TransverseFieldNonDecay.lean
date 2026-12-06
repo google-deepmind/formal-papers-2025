@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Active-Field Non-Decay Counterexample for Proposition 3.10 `(3.15)` (`arXiv:2509.08072v1`)
 
 Explicit Lean 4 counterexample (under standard Lean axioms) refuting the literal unit constant `1`
-in Proposition 3.10 eq. `(3.15)` (`\label{eq: derivative bound without extra decay}`) at unit
+in Proposition 3.10 eq. `(3.15)` at unit
 speed of light `c = 1` and time `t = 1` with an active compactly supported decaying force field
 `transverseWaveField η₀`.
 
@@ -724,8 +724,8 @@ theorem transverseField_nondecay_counterexample {η η₀ : ℝ} (hη : 0 < η)
   transverseField_nondecay_counterexample_of_bounds hη hη₀_pos hη₀_le
     (exists_transverseField_backward_deriv_bounds hη₀_pos hη₀_le)
 
-/-- Refutation of the literal unit constant `1` in Proposition 3.10 eq. `(3.15)`
-(`\label{eq: derivative bound without extra decay}`): for arbitrary `η > 0` and arbitrary
+/-- Refutation of the literal unit constant `1` in Proposition 3.10 eq. `(3.15)`:
+for arbitrary `η > 0` and arbitrary
 field-smallness bound `η_req > 0`, there exist an active compactly supported decaying force field
 `transverseWaveField η₀` satisfying `0 < η₀ ≤ min η_req (3 / 2)` and
 `waveOpDerivConst (3 / 2) * η₀ ≤ 1 / 2` and smooth compactly supported nonnegative initial data

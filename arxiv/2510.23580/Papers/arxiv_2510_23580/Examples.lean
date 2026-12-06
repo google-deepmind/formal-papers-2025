@@ -11,8 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2510_23580.ComparisonProjectives
-public import Mathlib.Data.Finset.Lattice.Fold
-public import Mathlib.Data.Finset.Max
+import Mathlib.Data.Finset.Lattice.Fold
+import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Fintype.Basic
 
 /-!
@@ -20,19 +20,19 @@ public import Mathlib.Data.Fintype.Basic
 
 This module formalizes all concrete quiver, sieve, Grothendieck topology, reduced quiver, and
 sheafified Yoneda examples and remarks from Sections 5.1, 5.2, 5.3, and 6.7 of arXiv:2510.23580
-(while Proposition 7.4's Case 1 counterexample and the linear / wide / Serre examples of Sections
+(while Proposition 7.4's counterexample and the linear / wide / Serre examples of Sections
 6.6, 7.2, 7.4, and 8.4 are formalized in `WideClassification.lean`):
 
-* **Section 5.1 (`\label{sub:5-1}`) — Single-Arrow Quiver `SingleArrowQuiver` ($1 \xrightarrow{a}
+* **Section 5.1 — Single-Arrow Quiver `SingleArrowQuiver` ($1 \xrightarrow{a}
   2$)**:
   - Acyclicity, unique root $\{1\}$, sieve counts $(2, 3)$, $4$ Grothendieck topologies, and
     explicit failure of transitivity for $G(1) = \{\varnothing, t_1\}$, $G(2) = \{\{a\}, t_2\}$.
-* **Section 5.2 & Section 6.7 (`\label{sub:5-2}`, `\label{sub:6-7}`) — Kronecker Quiver
+* **Section 5.2 & Section 6.7 — Kronecker Quiver
   `KroneckerQuiver` ($1 \rightrightarrows 2$)**:
   - Acyclicity, sieve counts $(2, 5)$, $4$ Grothendieck topologies, proof that singleton-arrow
     sieves $\{a\}$ and $\{b\}$ never arise as $J_G(2)$, and $a\,y(2) \cong a\,y(1) \amalg a\,y(1)$
     for $\Sigma = \{1\}$.
-* **Section 5.3 & Section 6.7 (`\label{sub:5-3}`, `\label{sub:6-7}`) — Equioriented $A_3$
+* **Section 5.3 & Section 6.7 — Equioriented $A_3$
   `EquiorientedA3` ($1 \xrightarrow{a} 2 \xrightarrow{b} 3$) and Alternate Orientations**:
   - Root $\{1\}$, distances $(0, 1, 2)$, sieve counts $(2, 3, 4)$, strict 4-element sieve chain at
     vertex $3$, $8$ Grothendieck topologies with every sieve at $3$ occurring as $J_G(3)$, $8$
@@ -40,7 +40,7 @@ sheafified Yoneda examples and remarks from Sections 5.1, 5.2, 5.3, and 6.7 of a
     reduced quiver arrow structure for $\Sigma = \{1, 3\}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_23580
 
@@ -106,7 +106,7 @@ end RootSieve
 
 section SingleArrowSection51
 
-/-- The single-arrow quiver $1 \xrightarrow{a} 2$ (`\label{sub:5-1}`, line 503). -/
+/-- The single-arrow quiver $1 \xrightarrow{a} 2$ (line 503). -/
 inductive SingleArrowQuiver : Type
   | v1 : SingleArrowQuiver
   | v2 : SingleArrowQuiver
@@ -364,7 +364,7 @@ end SingleArrowSection51
 
 section KroneckerSection52And67
 
-/-- The Kronecker quiver $1 \rightrightarrows 2$ with two parallel arrows (`\label{sub:5-2}`, line
+/-- The Kronecker quiver $1 \rightrightarrows 2$ with two parallel arrows (line
 532). -/
 inductive KroneckerQuiver : Type
   | v1 : KroneckerQuiver
@@ -471,7 +471,7 @@ def kroneckerArrowSieve (B : Set Bool) : Sieve (ofVertex KroneckerQuiver.v2) whe
     exact ⟨b, hb, kroneckerIncomingArrow?_comp g f hf⟩
 
 /-- Equivalence `Sieve v2 ≃ Set Bool ⊕ Unit` on `KroneckerQuiver`: $4$ proper arrow-subset sieves
-plus $\top$ (`\label{sub:5-2}`, lines 540–545). -/
+plus $\top$ (lines 540–545). -/
 noncomputable def kroneckerSieveV2Equiv :
     Sieve (ofVertex KroneckerQuiver.v2) ≃ Set Bool ⊕ Unit :=
   let _ : DecidablePred fun S : Sieve (ofVertex KroneckerQuiver.v2) ↦ S (𝟙 _) :=
@@ -650,7 +650,7 @@ noncomputable def kroneckerSheafifiedYonedaV2IsoCoprod :
         cases b <;> simp [famBool]
       inv_hom_id :=
         coprod.hom_ext (by simp [famBool]) (by simp [famBool]) }
-  exact sheafifiedYoneda_iso_coproduct_of_not_mem isAcyclic_kroneckerQuiver hv2_not ≪≫
+  exact sheafifiedYonedaIsoCoproductOfNotMem isAcyclic_kroneckerQuiver hv2_not ≪≫
     isoSigma ≪≫ isoBin
 
 end KroneckerSection52And67
@@ -659,7 +659,7 @@ end KroneckerSection52And67
 
 section TypeA3Section53And67
 
-/-- The equioriented $A_3$ quiver $1 \xrightarrow{a} 2 \xrightarrow{b} 3$ (`\label{sub:5-3}`, line
+/-- The equioriented $A_3$ quiver $1 \xrightarrow{a} 2 \xrightarrow{b} 3$ (line
 569). -/
 inductive EquiorientedA3 : Type
   | v1 : EquiorientedA3
@@ -672,7 +672,7 @@ instance instFintypeEquiorientedA3 : Fintype EquiorientedA3 where
   complete := by rintro (_ | _ | _) <;> simp
 
 /-- Numerical index $0, 1, 2$ of the vertices of `EquiorientedA3`. -/
-def EquiorientedA3.idx : EquiorientedA3 → ℕ
+@[expose] def EquiorientedA3.idx : EquiorientedA3 → ℕ
   | .v1 => 0
   | .v2 => 1
   | .v3 => 2

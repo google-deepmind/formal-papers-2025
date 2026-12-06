@@ -57,14 +57,18 @@ open MeasureTheory
 
 namespace Papers.arxiv_2504_10701
 
+open PaperLib.Analysis.ReproducingKernel
+
 section CircleWitness
 
 /-- The continuous character `z ↦ (z : ℂ) ^ 2` on `Circle`. -/
+@[nolint defsWithUnderscore]
 noncomputable def circleSqMap : C(Circle, ℂ) where
   toFun z := (z : ℂ) ^ 2
   continuous_toFun := by fun_prop
 
 /-- The 1-dimensional `Circle`-invariant subspace `ℂ ∙ (z ↦ (z : ℂ) ^ 2)` of `C(Circle, ℂ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def circleSqSpace : Submodule ℂ C(Circle, ℂ) :=
   Submodule.span ℂ {circleSqMap}
 
@@ -87,7 +91,7 @@ local instance instIsClosedCircleSqSpace : IsClosed (circleSqSpace : Set C(Circl
 private noncomputable def circleToHSpace :
     circleSqSpace →ₗ[ℂ] HSpace Circle Circle circleSqSpace where
   toFun f := ⟨ContinuousMap.toLp 2 (groupMeasure Circle Circle) ℂ f.1,
-    (ContinuousMap.mem_l2Submodule_iff _).mpr ⟨f.1, f.2, rfl⟩⟩
+    (mem_l2Submodule_iff _).mpr ⟨f.1, f.2, rfl⟩⟩
   map_add' _ _ := Subtype.ext (by simp)
   map_smul' _ _ := Subtype.ext (by simp)
 
@@ -95,7 +99,7 @@ local instance instFiniteDimensionalHSpaceCircle :
     FiniteDimensional ℂ (HSpace Circle Circle circleSqSpace) := by
   refine Module.Finite.of_surjective circleToHSpace ?_
   rintro ⟨u, hu⟩
-  obtain ⟨f, hf, rfl⟩ := (ContinuousMap.mem_l2Submodule_iff _).mp hu
+  obtain ⟨f, hf, rfl⟩ := (mem_l2Submodule_iff _).mp hu
   exact ⟨⟨f, hf⟩, rfl⟩
 
 local instance instIsClosedHSpaceCircle :
@@ -104,17 +108,17 @@ local instance instIsClosedHSpaceCircle :
 
 /-- `circleSqSpace` is invariant under the left action of `Circle`. -/
 theorem circleSqSpace_isActionInvariant :
-    ContinuousMap.IsActionInvariant Circle circleSqSpace := by
-  rw [ContinuousMap.isActionInvariant_iff]
+    IsActionInvariant Circle circleSqSpace := by
+  rw [isActionInvariant_iff]
   intro γ f hf
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hf
-  have hsmul : ContinuousMap.smulComp γ (c • circleSqMap) =
-      c • ContinuousMap.smulComp γ circleSqMap := by
+  have hsmul : smulComp γ (c • circleSqMap) =
+      c • smulComp γ circleSqMap := by
     ext z
-    simp [ContinuousMap.smulComp_apply]
-  have hmap : ContinuousMap.smulComp γ circleSqMap = ((γ : ℂ) ^ 2) • circleSqMap := by
+    simp [smulComp_apply]
+  have hmap : smulComp γ circleSqMap = ((γ : ℂ) ^ 2) • circleSqMap := by
     ext z
-    simp [ContinuousMap.smulComp_apply, circleSqMap, mul_pow]
+    simp [smulComp_apply, circleSqMap, mul_pow]
   rw [hsmul, hmap]
   exact Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _))
 
@@ -129,12 +133,12 @@ theorem kernelRel_circleSqSpace_smul_one (γ : Circle) :
     intro u
     rw [rkhsInner_def, inner_smul_left, ← rkhsInner_def,
       reproducing_kernelAt Circle Circle circleSqSpace u (γ • (1 : Circle))]
-    set f := (ContinuousMap.toL2Equiv (groupMeasure Circle Circle) circleSqSpace).symm u
+    set f := (toL2Equiv (groupMeasure Circle Circle) circleSqSpace).symm u
     have hu1 : (u : Circle → ℂ) 1 = (f : C(Circle, ℂ)) 1 :=
-      ContinuousMap.coe_l2Submodule_apply (groupMeasure Circle Circle) circleSqSpace u 1
+      coe_l2Submodule_apply (groupMeasure Circle Circle) circleSqSpace u 1
     have huγ : (u : Circle → ℂ) (γ • (1 : Circle)) =
         (f : C(Circle, ℂ)) (γ • (1 : Circle)) :=
-      ContinuousMap.coe_l2Submodule_apply (groupMeasure Circle Circle) circleSqSpace u
+      coe_l2Submodule_apply (groupMeasure Circle Circle) circleSqSpace u
         (γ • (1 : Circle))
     rw [hu1, huγ]
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp f.2
@@ -201,14 +205,18 @@ end CircleWitness
 section Perm3Witness
 
 /-- Discrete topology on `Equiv.Perm (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 local instance instTopPerm3 : TopologicalSpace (Equiv.Perm (Fin 3)) := ⊥
 local instance instDiscPerm3 : DiscreteTopology (Equiv.Perm (Fin 3)) := ⟨rfl⟩
 /-- Discrete measurable space on `Equiv.Perm (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 local instance instMeasPerm3 : MeasurableSpace (Equiv.Perm (Fin 3)) := ⊤
 /-- Discrete topology on `Fin 3`. -/
+@[nolint defsWithUnderscore]
 local instance instTopFin3 : TopologicalSpace (Fin 3) := ⊥
 local instance instDiscFin3 : DiscreteTopology (Fin 3) := ⟨rfl⟩
 /-- Discrete measurable space on `Fin 3`. -/
+@[nolint defsWithUnderscore]
 local instance instMeasFin3 : MeasurableSpace (Fin 3) := ⊤
 local instance instBorelFin3 : BorelSpace (Fin 3) :=
   ⟨le_antisymm (fun s _ ↦ MeasurableSpace.measurableSet_generateFrom (isOpen_discrete s)) le_top⟩
@@ -239,7 +247,7 @@ private noncomputable def perm3ToHSpace :
     (⊤ : Submodule ℂ C(Fin 3, ℂ)) →ₗ[ℂ]
       HSpace (Equiv.Perm (Fin 3)) (Fin 3) (⊤ : Submodule ℂ C(Fin 3, ℂ)) where
   toFun f := ⟨ContinuousMap.toLp 2 (groupMeasure (Equiv.Perm (Fin 3)) (Fin 3)) ℂ f.1,
-    (ContinuousMap.mem_l2Submodule_iff _).mpr ⟨f.1, f.2, rfl⟩⟩
+    (mem_l2Submodule_iff _).mpr ⟨f.1, f.2, rfl⟩⟩
   map_add' _ _ := Subtype.ext (by simp)
   map_smul' _ _ := Subtype.ext (by simp)
 
@@ -247,7 +255,7 @@ local instance instFiniteDimensionalHSpaceFin3 :
     FiniteDimensional ℂ (HSpace (Equiv.Perm (Fin 3)) (Fin 3) (⊤ : Submodule ℂ C(Fin 3, ℂ))) := by
   refine Module.Finite.of_surjective perm3ToHSpace ?_
   rintro ⟨u, hu⟩
-  obtain ⟨f, hf, rfl⟩ := (ContinuousMap.mem_l2Submodule_iff _).mp hu
+  obtain ⟨f, hf, rfl⟩ := (mem_l2Submodule_iff _).mp hu
   exact ⟨⟨f, hf⟩, rfl⟩
 
 local instance instIsClosedHSpaceFin3 :
@@ -258,7 +266,7 @@ local instance instIsClosedHSpaceFin3 :
 /-- On the 3-dimensional regular space `⊤ : Submodule ℂ C(Fin 3, ℂ)` for `S₃` acting on `Fin 3`,
 the relation stabilizer `ℰ(0)` coincides with the point stabilizer `{1, (1 2)}`. -/
 theorem perm3_relationStabilizer_eq_stabilizer
-    (hTop : ContinuousMap.IsActionInvariant (Equiv.Perm (Fin 3))
+    (hTop : IsActionInvariant (Equiv.Perm (Fin 3))
       (⊤ : Submodule ℂ C(Fin 3, ℂ))) :
     relationStabilizer (Equiv.Perm (Fin 3)) (Fin 3)
       (⊤ : Submodule ℂ C(Fin 3, ℂ)) hTop 0 =
@@ -273,11 +281,11 @@ theorem perm3_relationStabilizer_eq_stabilizer
   by_contra hne
   let δ : C(Fin 3, ℂ) :=
     ⟨fun i : Fin 3 ↦ if i = 0 then 1 else 0, continuous_of_discreteTopology⟩
-  let u := ContinuousMap.toL2Equiv
+  let u := toL2Equiv
     (groupMeasure (Equiv.Perm (Fin 3)) (Fin 3))
     (⊤ : Submodule ℂ C(Fin 3, ℂ)) ⟨δ, trivial⟩
   have hu_apply : ∀ i : Fin 3, (u : Fin 3 → ℂ) i = δ i := fun i ↦
-    ContinuousMap.coe_toL2Equiv_apply
+    coe_toL2Equiv_apply
       (groupMeasure (Equiv.Perm (Fin 3)) (Fin 3))
       (⊤ : Submodule ℂ C(Fin 3, ℂ)) ⟨δ, trivial⟩ i
   have h0 : rkhsInner (Equiv.Perm (Fin 3)) (Fin 3) u
@@ -294,7 +302,7 @@ theorem perm3_relationStabilizer_eq_stabilizer
 /-- The relation stabilizer `ℰ(0) = {1, (1 2)}` in `S₃` is proper, nontrivial, and
 self-normalizing (`N_{S₃}(ℰ(0)) = ℰ(0)`). -/
 theorem perm3_relationStabilizer_selfNormalizing
-    (hTop : ContinuousMap.IsActionInvariant (Equiv.Perm (Fin 3))
+    (hTop : IsActionInvariant (Equiv.Perm (Fin 3))
       (⊤ : Submodule ℂ C(Fin 3, ℂ))) :
     Subgroup.normalizer
         (relationStabilizer (Equiv.Perm (Fin 3)) (Fin 3)

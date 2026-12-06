@@ -52,7 +52,7 @@ functions, and the Banach contraction mapping theorem.
 ## Source correspondence
 
 - `arXiv:2502.04698v1`, Section 2.2 (Modified Matrix-Vector Equation Approach):
-  - Theorem 2.2 (`\label{thm2.2}`, Equations `(2.19)`–`(2.22)` and `(2.32)`, pp. 8–10):
+  - Theorem 2.4 (Equations `(2.19)`–`(2.22)` and `(2.32)`, pp. 8–10):
     `lyapunovRoot`, `existsUnique_qxPsi_fixedPoint_of_majorant`,
     `existsUnique_qx_perturbation_modified`,
     `existsUnique_qx_perturbation_modified_of_thm21`.
@@ -708,7 +708,7 @@ theorem existsUnique_qxPsi_fixedPoint_of_majorant {m n : ℕ}
 
 end LyapunovMajorant
 
-/-! ### 3. Theorem 2.2: Modified matrix-vector perturbation bounds and remarks -/
+/-! ### 3. Theorem 2.4: Modified matrix-vector perturbation bounds and remarks -/
 
 section Theorem22AndRemarks
 
@@ -794,7 +794,7 @@ theorem two_mul_spectralNorm_hx_mul_delta_le {g h delta : ℝ} (hg : 0 ≤ g) (h
       linarith
   exact ⟨by linarith, by linarith, hlt_one⟩
 
-/-- **Theorem 2.2** (standalone minimal-hypothesis form): if
+/-- **Theorem 2.4** (standalone minimal-hypothesis form): if
 `(IsQXFactorization A) Q X`, `IsCentrosymmetric ΔA`, and
 `‖H_X‖_2 * (‖G_X‖_2 * δ + ‖H_X‖_2 * δ^2) < 1 / 4` where `δ = ‖ΔA‖_F`, then `A + ΔA` admits a
 unique strict `QX` perturbation `(ΔQ, ΔX)` satisfying all three chained bounds `(2.20)`, `(2.21)`,
@@ -832,7 +832,7 @@ theorem existsUnique_qx_perturbation_modified {m n : ℕ}
     have hdXeq : dQX'.2 = dQX.2 := add_left_cancel hXeq
     rw [hdXeq]; exact h20, h21⟩
 
-/-- **Theorem 2.2** (paper-hypothesis wrapper including `(ΔA * A†)_2 < 1`). -/
+/-- **Theorem 2.4** (paper-hypothesis wrapper including `(ΔA * A†)_2 < 1`). -/
 theorem existsUnique_qx_perturbation_modified_of_thm21 {m n : ℕ}
     {A Q ΔA : Matrix (Fin m) (Fin n) ℝ} {X : Matrix (Fin n) (Fin n) ℝ}
     (hQX : (IsQXFactorization A) Q X) (hΔA : IsCentrosymmetric ΔA)
@@ -1114,7 +1114,7 @@ theorem modified_bound_lt_refined_bound_of_ne_zero {m n : ℕ} (hn : 0 < n)
   exact mul_lt_mul_of_pos_right
     (one_add_two_mul_spectralNorm_qxGX_lt_refined_coeff hn hQX) hpos
 
-/-- **Non-vacuity witness on `Fin 4` for Theorem 2.2 and Remark 2.6**: using
+/-- **Non-vacuity witness on `Fin 4` for Theorem 2.4 and Remark 2.6**: using
 the non-diagonal perplectic orthogonal matrix `Q`, non-diagonal `X`-type matrix `X`, and nonzero
 centrosymmetric perturbation `ΔA = (1 / 131072 : ℝ) • revIdent 4`, both the simplified condition
 `(2.36)` and the quadratic condition `(2.19)` hold and yield a unique perturbed `QX` factorization

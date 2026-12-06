@@ -54,7 +54,7 @@ form and `Matrix.IsAlternating.pfaffian`.
 Section 5 compiled-source discrepancies are documented in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -69,31 +69,32 @@ abbrev GrassmannAlg (N : ℕ) : Type :=
   CliffordAlgebra (0 : QuadraticForm ℂ (Fin N → ℂ))
 
 /-- The `i`-th canonical Grassmann generator $\eta_i \in \Lambda(\mathbb{C}^N)$. -/
-noncomputable def grassmannGen {N : ℕ} (i : Fin N) : GrassmannAlg N :=
+@[expose] noncomputable def grassmannGen {N : ℕ} (i : Fin N) : GrassmannAlg N :=
   CliffordAlgebra.ι (0 : QuadraticForm ℂ (Fin N → ℂ)) (Pi.single i 1)
 
 /-- Definitional formula for `grassmannGen`. -/
 theorem grassmannGen_def {N : ℕ} (i : Fin N) :
-    grassmannGen i = CliffordAlgebra.ι (0 : QuadraticForm ℂ (Fin N → ℂ)) (Pi.single i 1) :=
+    grassmannGen i = CliffordAlgebra.ι (0 : QuadraticForm ℂ (Fin N → ℂ)) (Pi.single i 1) := by
   rfl
 
 /-- The canonical Berezin top-degree integral $\int d\eta_1 \cdots d\eta_N : \Lambda(\mathbb{C}^N)
 \to \mathbb{C}$ built on `CliffordAlgebra.berezinIntegral` with the standard basis of `Fin N → ℂ`.
 -/
-noncomputable def grassmannInt (N : ℕ) : GrassmannAlg N →ₗ[ℂ] ℂ :=
+@[expose] noncomputable def grassmannInt (N : ℕ) : GrassmannAlg N →ₗ[ℂ] ℂ :=
   CliffordAlgebra.berezinIntegral (0 : QuadraticForm ℂ (Fin N → ℂ)) (Pi.basisFun ℂ (Fin N))
 
 /-- Definitional formula for `grassmannInt`. -/
 theorem grassmannInt_def (N : ℕ) :
     grassmannInt N =
-      CliffordAlgebra.berezinIntegral (0 : QuadraticForm ℂ (Fin N → ℂ)) (Pi.basisFun ℂ (Fin N)) :=
+      CliffordAlgebra.berezinIntegral (0 : QuadraticForm ℂ (Fin N → ℂ))
+        (Pi.basisFun ℂ (Fin N)) := by
   rfl
 
 /-- Pointwise evaluation formula for `grassmannInt`. -/
 theorem grassmannInt_apply (N : ℕ) (x : GrassmannAlg N) :
     grassmannInt N x =
       CliffordAlgebra.berezinIntegral (0 : QuadraticForm ℂ (Fin N → ℂ))
-        (Pi.basisFun ℂ (Fin N)) x :=
+        (Pi.basisFun ℂ (Fin N)) x := by
   rfl
 
 /-- The truncated Grassmann exponential $\exp_m(a) = \sum_{k=0}^m \frac{1}{k!} a^k$, which is exact
@@ -104,7 +105,7 @@ noncomputable def grassmannExp {N : ℕ} (m : ℕ) (a : GrassmannAlg N) : Grassm
 
 /-- Definitional formula for `grassmannExp`. -/
 theorem grassmannExp_def {N : ℕ} (m : ℕ) (a : GrassmannAlg N) :
-    grassmannExp m a = ∑ k ∈ Finset.range (m + 1), ((Nat.factorial k : ℂ)⁻¹) • a ^ k :=
+    grassmannExp m a = ∑ k ∈ Finset.range (m + 1), ((Nat.factorial k : ℂ)⁻¹) • a ^ k := by
   rfl
 
 /-- Degree-0 Grassmann exponential equals `1`. -/
@@ -123,21 +124,21 @@ theorem grassmannExp_two {N : ℕ} (a : GrassmannAlg N) :
   simp [grassmannExp_def, Finset.sum_range_succ, Nat.factorial]
 
 /-- First generator $x_i = \eta_{2i}$ in the interleaved $2n$-generator pairing. -/
-noncomputable def grassmannX {n : ℕ} (i : Fin n) : GrassmannAlg (2 * n) :=
+@[expose] noncomputable def grassmannX {n : ℕ} (i : Fin n) : GrassmannAlg (2 * n) :=
   grassmannGen ⟨2 * i.val, by omega⟩
 
 /-- Second generator $y_i = \eta_{2i+1}$ in the interleaved $2n$-generator pairing. -/
-noncomputable def grassmannY {n : ℕ} (i : Fin n) : GrassmannAlg (2 * n) :=
+@[expose] noncomputable def grassmannY {n : ℕ} (i : Fin n) : GrassmannAlg (2 * n) :=
   grassmannGen ⟨2 * i.val + 1, by omega⟩
 
 /-- Definitional formula for `grassmannX`. -/
 theorem grassmannX_def {n : ℕ} (i : Fin n) :
-    grassmannX i = grassmannGen ⟨2 * i.val, by omega⟩ :=
+    grassmannX i = grassmannGen ⟨2 * i.val, by omega⟩ := by
   rfl
 
 /-- Definitional formula for `grassmannY`. -/
 theorem grassmannY_def {n : ℕ} (i : Fin n) :
-    grassmannY i = grassmannGen ⟨2 * i.val + 1, by omega⟩ :=
+    grassmannY i = grassmannGen ⟨2 * i.val + 1, by omega⟩ := by
   rfl
 
 /-- Every vector image in `GrassmannAlg N` squares to zero. -/
@@ -804,7 +805,7 @@ noncomputable def pfaffianAction {m : ℕ} (A : Matrix (Fin (2 * m)) (Fin (2 * m
 theorem pfaffianAction_def {m : ℕ} (A : Matrix (Fin (2 * m)) (Fin (2 * m)) ℂ) :
     pfaffianAction A =
       (1 / 2 : ℂ) • ∑ i : Fin (2 * m), ∑ j : Fin (2 * m),
-        A i j • (grassmannGen i * grassmannGen j) :=
+        A i j • (grassmannGen i * grassmannGen j) := by
   rfl
 
 private lemma pfaffianAction_mem_filtration_two {m : ℕ}

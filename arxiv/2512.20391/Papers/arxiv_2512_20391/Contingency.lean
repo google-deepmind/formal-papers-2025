@@ -63,15 +63,13 @@ under standard Lean axioms:
 ## Source correspondence
 
 In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
-- `\label{Sec:CoCoDefinition}`,
-  `\label{Rem:ContingencyPlan}`:
+- Section IV (`MultiAgentMPC_vf.tex:329-384`) and Remark 6 (`MultiAgentMPC_vf.tex:381-383`):
   `contingencyHorizon`, `maxContingencyHorizon`, `contingencySignedAccel`, `contingencyStepAccel`,
   `contingencyAccel`, `contingencySignedAccel_div_norm_smul_eq`, `norm_contingencyStepAccel_le`,
   `norm_contingencyAccel_le`, `contingencyStepTraj`, `contingencyTraj`, `contingencyPos`,
   `contingencyVel`, `cmcVel_contingencyStepTraj_of_le`, `cmcPos_contingencyStepTraj_of_le`,
   `contingencyStepTraj_eq_of_le`, `contingencyTraj_eq_of_le`, `contingencyStepTraj_succ_eq`.
-- `\label{Sec:CollisionAvoidance}`,
-  `\label{Equ:CollAvoidConstraints}`:
+- Section IV-B (`MultiAgentMPC_vf.tex:385-437`) and Eq. (15) (`MultiAgentMPC_vf.tex:418-427`):
   `bisectorDist`, `bisectorNormal`, `bisectorBound`, `bisectorHalfSpace`,
   `mem_perpBisector_iff_inner_bisectorNormal_eq`, `mem_bisectorHalfSpace_zero_iff_dist_le`,
   `isCollisionFreePair_of_mem_bisectorHalfSpace`, `self_mem_bisectorHalfSpace_iff`,
@@ -83,7 +81,7 @@ In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_20391
 
@@ -93,19 +91,21 @@ section ContingencyPlan
 
 /-- Contingency stopping horizon $\tilde{N} = \lceil \|\mathbf{v}\|_2 / (\bar{a}\,\Delta t) \rceil$
 for velocity `v`, acceleration bound `aBar`, and sampling time `dt`. -/
+@[nolint defsWithUnderscore]
 noncomputable def contingencyHorizon {d : ℕ} (aBar dt : ℝ) (v : EuclideanSpace ℝ (Fin d)) : ℕ :=
   ⌈‖v‖ / (aBar * dt)⌉₊
 
 theorem contingencyHorizon_def {d : ℕ} (aBar dt : ℝ) (v : EuclideanSpace ℝ (Fin d)) :
-    contingencyHorizon aBar dt v = ⌈‖v‖ / (aBar * dt)⌉₊ := rfl
+    contingencyHorizon aBar dt v = ⌈‖v‖ / (aBar * dt)⌉₊ := by rfl
 
 /-- Uniform upper bound $\tilde{N}_{\max} = \lceil \bar{v} / (\bar{a}\,\Delta t) \rceil$ on the
 contingency horizon under velocity bound `vBar`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxContingencyHorizon (vBar aBar dt : ℝ) : ℕ :=
   ⌈vBar / (aBar * dt)⌉₊
 
 theorem maxContingencyHorizon_def (vBar aBar dt : ℝ) :
-    maxContingencyHorizon vBar aBar dt = ⌈vBar / (aBar * dt)⌉₊ := rfl
+    maxContingencyHorizon vBar aBar dt = ⌈vBar / (aBar * dt)⌉₊ := by rfl
 
 @[simp, grind =]
 lemma contingencyHorizon_zero {d : ℕ} (aBar dt : ℝ) :
@@ -156,22 +156,24 @@ theorem contingencyHorizon_eq_iff_of_pos {d : ℕ} {aBar dt : ℝ} {K : ℕ} (ha
 
 /-- Signed scalar deceleration $\tilde{a} = -\|\mathbf{v}\|_2 / (K\,\Delta t)$ along the velocity
 direction over an integer horizon `K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def contingencySignedAccel {d : ℕ} (dt : ℝ) (K : ℕ)
     (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
   -‖v‖ / ((K : ℝ) * dt)
 
 theorem contingencySignedAccel_def {d : ℕ} (dt : ℝ) (K : ℕ) (v : EuclideanSpace ℝ (Fin d)) :
-    contingencySignedAccel dt K v = -‖v‖ / ((K : ℝ) * dt) := rfl
+    contingencySignedAccel dt K v = -‖v‖ / ((K : ℝ) * dt) := by rfl
 
 /-- Constant-deceleration input profile $\tilde{\mathbf{a}}_i = -(1 / (K\,\Delta t)) \mathbf{v}$
 for $i < K$ and $0$ for $i \ge K$. -/
+@[nolint defsWithUnderscore]
 noncomputable def contingencyStepAccel {d : ℕ} (dt : ℝ) (K : ℕ) (v : EuclideanSpace ℝ (Fin d))
     (i : ℕ) : EuclideanSpace ℝ (Fin d) :=
   if i < K then (-(1 / ((K : ℝ) * dt))) • v else 0
 
 theorem contingencyStepAccel_def {d : ℕ} (dt : ℝ) (K : ℕ) (v : EuclideanSpace ℝ (Fin d))
     (i : ℕ) :
-    contingencyStepAccel dt K v i = if i < K then (-(1 / ((K : ℝ) * dt))) • v else 0 := rfl
+    contingencyStepAccel dt K v i = if i < K then (-(1 / ((K : ℝ) * dt))) • v else 0 := by rfl
 
 @[simp, grind =]
 lemma contingencyStepAccel_of_lt {d : ℕ} {dt : ℝ} {K i : ℕ} (hi : i < K)
@@ -197,12 +199,13 @@ lemma contingencyStepAccel_zero_vel {d : ℕ} (dt : ℝ) (K i : ℕ) :
 
 /-- Contingency deceleration sequence $\tilde{\mathbf{a}}_{i|k}$ using the agent's canonical
 contingency horizon `contingencyHorizon aBar dt v`. -/
+@[nolint defsWithUnderscore]
 noncomputable def contingencyAccel {d : ℕ} (aBar dt : ℝ) (v : EuclideanSpace ℝ (Fin d)) (i : ℕ) :
     EuclideanSpace ℝ (Fin d) :=
   contingencyStepAccel dt (contingencyHorizon aBar dt v) v i
 
 theorem contingencyAccel_def {d : ℕ} (aBar dt : ℝ) (v : EuclideanSpace ℝ (Fin d)) (i : ℕ) :
-    contingencyAccel aBar dt v i = contingencyStepAccel dt (contingencyHorizon aBar dt v) v i :=
+    contingencyAccel aBar dt v i = contingencyStepAccel dt (contingencyHorizon aBar dt v) v i := by
   rfl
 
 /-- Compatibility between the unit-direction scalar formula
@@ -240,13 +243,14 @@ theorem norm_contingencyAccel_le {d : ℕ} {aBar dt : ℝ} (ha : 0 < aBar) (hdt 
 
 /-- Contingency state trajectory rolled out over an arbitrary integer deceleration horizon `K` from
 initial state `s₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def contingencyStepTraj {d : ℕ} (dt : ℝ) (K : ℕ) (s₀ : Fin d ⊕ Fin d → ℝ) :
     ℕ → Fin d ⊕ Fin d → ℝ :=
   doubleIntegratorRollout dt s₀ (contingencyStepAccel dt K (cmcVel s₀))
 
 theorem contingencyStepTraj_def {d : ℕ} (dt : ℝ) (K : ℕ) (s₀ : Fin d ⊕ Fin d → ℝ) :
     contingencyStepTraj dt K s₀ =
-      doubleIntegratorRollout dt s₀ (contingencyStepAccel dt K (cmcVel s₀)) := rfl
+      doubleIntegratorRollout dt s₀ (contingencyStepAccel dt K (cmcVel s₀)) := by rfl
 
 @[simp, grind =]
 lemma contingencyStepTraj_zero {d : ℕ} (dt : ℝ) (K : ℕ) (s₀ : Fin d ⊕ Fin d → ℝ) :
@@ -255,13 +259,14 @@ lemma contingencyStepTraj_zero {d : ℕ} (dt : ℝ) (K : ℕ) (s₀ : Fin d ⊕ 
 
 /-- Canonical contingency state trajectory rolled out from initial state `s₀` using
 `contingencyHorizon aBar dt (cmcVel s₀)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def contingencyTraj {d : ℕ} (aBar dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ) :
     ℕ → Fin d ⊕ Fin d → ℝ :=
   contingencyStepTraj dt (contingencyHorizon aBar dt (cmcVel s₀)) s₀
 
 theorem contingencyTraj_def {d : ℕ} (aBar dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ) :
     contingencyTraj aBar dt s₀ =
-      contingencyStepTraj dt (contingencyHorizon aBar dt (cmcVel s₀)) s₀ := rfl
+      contingencyStepTraj dt (contingencyHorizon aBar dt (cmcVel s₀)) s₀ := by rfl
 
 @[simp, grind =]
 lemma contingencyTraj_zero {d : ℕ} (aBar dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ) :
@@ -269,12 +274,13 @@ lemma contingencyTraj_zero {d : ℕ} (aBar dt : ℝ) (s₀ : Fin d ⊕ Fin d →
   simp [contingencyTraj_def]
 
 /-- Predicted position $\tilde{\mathbf{p}}_{i|k}$ along the canonical contingency trajectory. -/
+@[nolint defsWithUnderscore]
 noncomputable def contingencyPos {d : ℕ} (aBar dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ) (i : ℕ) :
     EuclideanSpace ℝ (Fin d) :=
   cmcPos (contingencyTraj aBar dt s₀ i)
 
 theorem contingencyPos_def {d : ℕ} (aBar dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ) (i : ℕ) :
-    contingencyPos aBar dt s₀ i = cmcPos (contingencyTraj aBar dt s₀ i) := rfl
+    contingencyPos aBar dt s₀ i = cmcPos (contingencyTraj aBar dt s₀ i) := by rfl
 
 @[simp, grind =]
 lemma contingencyPos_zero {d : ℕ} (aBar dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ) :
@@ -282,12 +288,13 @@ lemma contingencyPos_zero {d : ℕ} (aBar dt : ℝ) (s₀ : Fin d ⊕ Fin d → 
   simp [contingencyPos_def]
 
 /-- Predicted velocity $\tilde{\mathbf{v}}_{i|k}$ along the canonical contingency trajectory. -/
+@[nolint defsWithUnderscore]
 noncomputable def contingencyVel {d : ℕ} (aBar dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ) (i : ℕ) :
     EuclideanSpace ℝ (Fin d) :=
   cmcVel (contingencyTraj aBar dt s₀ i)
 
 theorem contingencyVel_def {d : ℕ} (aBar dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ) (i : ℕ) :
-    contingencyVel aBar dt s₀ i = cmcVel (contingencyTraj aBar dt s₀ i) := rfl
+    contingencyVel aBar dt s₀ i = cmcVel (contingencyTraj aBar dt s₀ i) := by rfl
 
 @[simp, grind =]
 lemma contingencyVel_zero {d : ℕ} (aBar dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ) :
@@ -462,11 +469,12 @@ section BisectorAvoidance
 
 /-- Euclidean distance $d^{(j,m)} = \|\mathbf{p}_j - \mathbf{p}_m\|_2$ between agents `m` and
 `j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bisectorDist {d : ℕ} (p_m p_j : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ‖p_j - p_m‖
 
 theorem bisectorDist_def {d : ℕ} (p_m p_j : EuclideanSpace ℝ (Fin d)) :
-    bisectorDist p_m p_j = ‖p_j - p_m‖ := rfl
+    bisectorDist p_m p_j = ‖p_j - p_m‖ := by rfl
 
 /-- `bisectorDist` agrees with `dist p_m p_j`. -/
 theorem bisectorDist_eq_dist {d : ℕ} (p_m p_j : EuclideanSpace ℝ (Fin d)) :
@@ -485,12 +493,13 @@ lemma bisectorDist_pos_iff {d : ℕ} {p_m p_j : EuclideanSpace ℝ (Fin d)} :
 
 /-- Normalized direction vector $\mathbf{g}^{(j,m)} = (\mathbf{p}_j - \mathbf{p}_m) /
 \|\mathbf{p}_j - \mathbf{p}_m\|_2$ pointing from `p_m` to `p_j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bisectorNormal {d : ℕ} (p_m p_j : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   (bisectorDist p_m p_j)⁻¹ • (p_j - p_m)
 
 theorem bisectorNormal_def {d : ℕ} (p_m p_j : EuclideanSpace ℝ (Fin d)) :
-    bisectorNormal p_m p_j = (bisectorDist p_m p_j)⁻¹ • (p_j - p_m) := rfl
+    bisectorNormal p_m p_j = (bisectorDist p_m p_j)⁻¹ • (p_j - p_m) := by rfl
 
 /-- Antisymmetry of the bisecting hyperplane normal under swapping agents `m` and `j`. -/
 theorem bisectorNormal_swap {d : ℕ} (p_m p_j : EuclideanSpace ℝ (Fin d)) :
@@ -506,12 +515,13 @@ theorem norm_bisectorNormal {d : ℕ} {p_m p_j : EuclideanSpace ℝ (Fin d)} (hp
 
 /-- Tightened perpendicular bisector scalar bound
 $h^{(j,m)} = \langle \mathbf{g}^{(j,m)}, \mathbf{p}_m \rangle + (\frac{1}{2} d^{(j,m)} - \rho)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bisectorBound {d : ℕ} (ρ : ℝ) (p_m p_j : EuclideanSpace ℝ (Fin d)) : ℝ :=
   inner ℝ (bisectorNormal p_m p_j) p_m + (bisectorDist p_m p_j / 2 - ρ)
 
 theorem bisectorBound_def {d : ℕ} (ρ : ℝ) (p_m p_j : EuclideanSpace ℝ (Fin d)) :
     bisectorBound ρ p_m p_j =
-      inner ℝ (bisectorNormal p_m p_j) p_m + (bisectorDist p_m p_j / 2 - ρ) := rfl
+      inner ℝ (bisectorNormal p_m p_j) p_m + (bisectorDist p_m p_j / 2 - ρ) := by rfl
 
 /-- Sum of mutual tightened bisector bounds equals `-2 * ρ` whenever `p_m ≠ p_j`, reflecting a
 separation of `2 * ρ` between the two parallel hyperplanes. -/
@@ -530,13 +540,14 @@ theorem bisectorBound_add_swap {d : ℕ} {p_m p_j : EuclideanSpace ℝ (Fin d)} 
 
 /-- Closed affine half-space $\{x \in \mathbb{R}^d \mid \langle \mathbf{g}^{(j,m)}, x \rangle \le
 h^{(j,m)}\}$ assigned to agent `m` with respect to agent `j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bisectorHalfSpace {d : ℕ} (ρ : ℝ)
     (p_m p_j : EuclideanSpace ℝ (Fin d)) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | inner ℝ (bisectorNormal p_m p_j) x ≤ bisectorBound ρ p_m p_j}
 
 theorem bisectorHalfSpace_def {d : ℕ} (ρ : ℝ) (p_m p_j : EuclideanSpace ℝ (Fin d)) :
     bisectorHalfSpace ρ p_m p_j =
-      {x | inner ℝ (bisectorNormal p_m p_j) x ≤ bisectorBound ρ p_m p_j} := rfl
+      {x | inner ℝ (bisectorNormal p_m p_j) x ≤ bisectorBound ρ p_m p_j} := by rfl
 
 @[simp, grind =]
 lemma mem_bisectorHalfSpace_iff {d : ℕ} {ρ : ℝ} {p_m p_j x : EuclideanSpace ℝ (Fin d)} :
@@ -647,33 +658,37 @@ theorem convex_bisectorHalfSpace {d : ℕ} (ρ : ℝ) (p_m p_j : EuclideanSpace 
 
 /-- Contingency inter-agent distance $d_{i|k}^{(j,m)} = \|\tilde{\mathbf{p}}_{i|k}^{(j)} -
 \tilde{\mathbf{p}}_{i|k}^{(m)}\|_2$ at prediction step `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ctgAgentDist {d : ℕ} (aBar dt : ℝ) (s_m s_j : Fin d ⊕ Fin d → ℝ) (i : ℕ) : ℝ :=
   bisectorDist (contingencyPos aBar dt s_m i) (contingencyPos aBar dt s_j i)
 
 theorem ctgAgentDist_def {d : ℕ} (aBar dt : ℝ) (s_m s_j : Fin d ⊕ Fin d → ℝ) (i : ℕ) :
     ctgAgentDist aBar dt s_m s_j i =
-      bisectorDist (contingencyPos aBar dt s_m i) (contingencyPos aBar dt s_j i) := rfl
+      bisectorDist (contingencyPos aBar dt s_m i) (contingencyPos aBar dt s_j i) := by rfl
 
 /-- Contingency bisecting hyperplane normal $\mathbf{g}_{i|k}^{(j,m)}$ at prediction step `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ctgBisectorNormal {d : ℕ} (aBar dt : ℝ) (s_m s_j : Fin d ⊕ Fin d → ℝ)
     (i : ℕ) : EuclideanSpace ℝ (Fin d) :=
   bisectorNormal (contingencyPos aBar dt s_m i) (contingencyPos aBar dt s_j i)
 
 theorem ctgBisectorNormal_def {d : ℕ} (aBar dt : ℝ) (s_m s_j : Fin d ⊕ Fin d → ℝ) (i : ℕ) :
     ctgBisectorNormal aBar dt s_m s_j i =
-      bisectorNormal (contingencyPos aBar dt s_m i) (contingencyPos aBar dt s_j i) := rfl
+      bisectorNormal (contingencyPos aBar dt s_m i) (contingencyPos aBar dt s_j i) := by rfl
 
 /-- Contingency tightened bisector offset $h_{i|k}^{(j,m)}$ at prediction step `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ctgBisectorBound {d : ℕ} (ρ aBar dt : ℝ) (s_m s_j : Fin d ⊕ Fin d → ℝ)
     (i : ℕ) : ℝ :=
   bisectorBound ρ (contingencyPos aBar dt s_m i) (contingencyPos aBar dt s_j i)
 
 theorem ctgBisectorBound_def {d : ℕ} (ρ aBar dt : ℝ) (s_m s_j : Fin d ⊕ Fin d → ℝ) (i : ℕ) :
     ctgBisectorBound ρ aBar dt s_m s_j i =
-      bisectorBound ρ (contingencyPos aBar dt s_m i) (contingencyPos aBar dt s_j i) := rfl
+      bisectorBound ρ (contingencyPos aBar dt s_m i) (contingencyPos aBar dt s_j i) := by rfl
 
 /-- Contingency collision-avoidance half-space assigned to agent `m` with respect to agent `j` at
 prediction step `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ctgAvoidanceHalfSpace {d : ℕ} (ρ aBar dt : ℝ) (s_m s_j : Fin d ⊕ Fin d → ℝ)
     (i : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   bisectorHalfSpace ρ (contingencyPos aBar dt s_m i) (contingencyPos aBar dt s_j i)
@@ -681,7 +696,7 @@ noncomputable def ctgAvoidanceHalfSpace {d : ℕ} (ρ aBar dt : ℝ) (s_m s_j : 
 theorem ctgAvoidanceHalfSpace_def {d : ℕ} (ρ aBar dt : ℝ) (s_m s_j : Fin d ⊕ Fin d → ℝ)
     (i : ℕ) :
     ctgAvoidanceHalfSpace ρ aBar dt s_m s_j i =
-      bisectorHalfSpace ρ (contingencyPos aBar dt s_m i) (contingencyPos aBar dt s_j i) := rfl
+      bisectorHalfSpace ρ (contingencyPos aBar dt s_m i) (contingencyPos aBar dt s_j i) := by rfl
 
 @[simp, grind =]
 lemma mem_ctgAvoidanceHalfSpace_iff {d : ℕ} {ρ aBar dt : ℝ} {s_m s_j : Fin d ⊕ Fin d → ℝ}

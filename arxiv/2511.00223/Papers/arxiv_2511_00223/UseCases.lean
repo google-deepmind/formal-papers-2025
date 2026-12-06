@@ -36,7 +36,8 @@ duality with nonzero shear for auxetic and anauxetic responses.
 - **Shear resistance from pure twisting flexure and Miura-ori duality**:
   `Papers.arxiv_2511_00223.effectiveStrain12_eq_zero_of_pure_twisting_flexure`,
   `Papers.arxiv_2511_00223.shearless_of_twisting_curvature`,
-  `Papers.arxiv_2511_00223.MiuraOri.witness_miuraOri_anticlastic_duality`.
+  `Papers.arxiv_2511_00223.MiuraOri.witness_miuraOri_anticlastic_duality`,
+  `Papers.arxiv_2511_00223.MiuraOri.witness_miuraOri_twisting_theorem1`.
 - **Nonzero-shear principal-axis duality and auxetic/anauxetic witnesses**:
   `Papers.arxiv_2511_00223.witness_obliqueSurf_nonzero_shear_duality`,
   `Papers.arxiv_2511_00223.witness_cosCosSurf_anauxetic_duality`,
@@ -60,7 +61,8 @@ Anchored to `main.tex` (`arXiv:2511.00223v1`, Section 3):
 - Section 3, Example 4 (`main.tex` lines 202–204):
   `Papers.arxiv_2511_00223.effectiveStrain12_eq_zero_of_pure_twisting_flexure`,
   `Papers.arxiv_2511_00223.shearless_of_twisting_curvature`,
-  `Papers.arxiv_2511_00223.MiuraOri.witness_miuraOri_anticlastic_duality`.
+  `Papers.arxiv_2511_00223.MiuraOri.witness_miuraOri_anticlastic_duality`,
+  `Papers.arxiv_2511_00223.MiuraOri.witness_miuraOri_twisting_theorem1`.
 - Section 3, Example 5 (`main.tex` lines 206–212):
   `Papers.arxiv_2511_00223.witness_obliqueSurf_nonzero_shear_duality`,
   `Papers.arxiv_2511_00223.witness_cosCosSurf_anauxetic_duality`,
@@ -500,6 +502,66 @@ theorem witness_miuraOri_anticlastic_duality :
   have hdet_eq : χ.det = -1 := by
     dsimp only [χ]; rw [Papers.arxiv_2511_00223.symm2x2_det]; norm_num
   exact ⟨p₁', p₂', hp₁', hp₂', hdual, hdet_eq, hdet_neg, hpoiss_eq⟩
+
+/-- Concrete non-vacuity witness instantiating the piecewise-`C²` Theorem 1 Miura-ori derivation
+at `a = 1`, `b = 1`, `γ = π / 3`, and `t₀ = π / 4` (`witnessPhi`, `witnessPsi`): `miuraOriSurf` is
+a continuous, piecewise-`C²` doubly periodic surface over `miuraOriTiling`, `miuraOriTwistingDisp`
+is an explicit continuous piecewise-`C²` twisting flexure mode (`χ₁₁ = 0, χ₂₂ = 0, χ₁₂ = 1`),
+`miuraOriMembraneDisp` is a continuous piecewise-`C²` effective membrane mode with
+`effectiveStrain11 = -1 ≠ 0`, and applying `rigidStrain12_eq_zero_of_theorem1` and
+`miuraOri_anticlastic_curvature_of_theorem1` yields `rigidStrain12 = 0` and
+`(curvatureMatrix 0 0 1).det = -1 < 0` directly from Theorem 1 without assuming `hdual`. -/
+theorem witness_miuraOri_twisting_theorem1 :
+    ∃ (p₁' p₂' : ℝ³) (ha : (0 : ℝ) < 1) (hφ₀ : 0 < witnessPhi (Real.pi / 4))
+      (hφ₁ : witnessPhi (Real.pi / 4) < Real.pi / 2)
+      (hψ₀ : 0 < witnessPsi (Real.pi / 4))
+      (hψ₁ : witnessPsi (Real.pi / 4) < Real.pi / 2),
+      let φ₀ := witnessPhi (Real.pi / 4)
+      let ψ₀ := witnessPsi (Real.pi / 4)
+      let T := miuraOriTiling 1 1 φ₀ ψ₀ ha ha hφ₀ hφ₁ hψ₀ hψ₁
+      let f := miuraOriSurf 1 1 φ₀ ψ₀
+      let dx_b := miuraOriTwistingDisp 1 1 φ₀ ψ₀ ha ha hφ₀ hφ₁ hψ₀ hψ₁
+      let dx_m := miuraOriMembraneDisp 1 1 φ₀ ψ₀ 1 (-1)
+      let χ : Matrix (Fin 2) (Fin 2) ℝ := Papers.arxiv_2511_00223.curvatureMatrix 0 0 1
+      HasDerivAt (fun t ↦ periodVec1 1 (witnessPhi t)) p₁' (Real.pi / 4) ∧
+      HasDerivAt (fun t ↦ periodVec2 1 (witnessPsi t)) p₂' (Real.pi / 4) ∧
+      Papers.arxiv_2511_00223.IsPiecewiseC2Surface T f ∧
+      Papers.arxiv_2511_00223.IsPiecewiseC2FlexureMode T f dx_b 0 0 1 ∧
+      Papers.arxiv_2511_00223.IsPiecewiseC2MembraneMode T f dx_m ∧
+      Papers.arxiv_2511_00223.effectiveStrain11 f dx_m (miuraL1 1 φ₀) = -1 ∧
+      Papers.arxiv_2511_00223.effectiveStrain11 f dx_m (miuraL1 1 φ₀) ≠ 0 ∧
+      rigidStrain12 (periodVec1 1 φ₀) (periodVec2 1 ψ₀) p₁' p₂' = 0 ∧
+      χ.det = -1 ∧ χ.det < 0 := by
+  obtain ⟨p₁', p₂', ha, ⟨hφ₀, hφ₁⟩, ⟨hψ₀, hψ₁⟩, _, _, hφ, _, hψ, hfold, hp₁', hp₂',
+    _, hR11, _, _, _⟩ := witness_miuraOri_kinematics
+  obtain ⟨hiso_m, hper_wm⟩ := isPiecewiseC2Isometric_miuraOriMembraneDisp ha ha hφ₀ hφ₁ hψ₀ hψ₁
+    (rigidFold_deriv_relation hφ hψ hfold)
+  have hE := miuraOriMembraneDisp_effectiveStrains ha ha hφ₀ hφ₁ hψ₀ hψ₁ hφ hψ hp₁' hp₂'
+  have hE11 : Papers.arxiv_2511_00223.effectiveStrain11
+      (miuraOriSurf 1 1 (witnessPhi (Real.pi / 4)) (witnessPsi (Real.pi / 4)))
+      (miuraOriMembraneDisp 1 1 (witnessPhi (Real.pi / 4)) (witnessPsi (Real.pi / 4)) 1 (-1))
+      (miuraL1 1 (witnessPhi (Real.pi / 4))) = -1 := hE.1.trans hR11
+  have hE11_ne : Papers.arxiv_2511_00223.effectiveStrain11
+      (miuraOriSurf 1 1 (witnessPhi (Real.pi / 4)) (witnessPsi (Real.pi / 4)))
+      (miuraOriMembraneDisp 1 1 (witnessPhi (Real.pi / 4)) (witnessPsi (Real.pi / 4)) 1 (-1))
+      (miuraL1 1 (witnessPhi (Real.pi / 4))) ≠ 0 := by
+    rw [hE11]; norm_num
+  have hmem : Papers.arxiv_2511_00223.IsPiecewiseC2MembraneMode
+      (miuraOriTiling 1 1 (witnessPhi (Real.pi / 4)) (witnessPsi (Real.pi / 4))
+        ha ha hφ₀ hφ₁ hψ₀ hψ₁)
+      (miuraOriSurf 1 1 (witnessPhi (Real.pi / 4)) (witnessPsi (Real.pi / 4)))
+      (miuraOriMembraneDisp 1 1 (witnessPhi (Real.pi / 4)) (witnessPsi (Real.pi / 4)) 1 (-1)) :=
+    (Papers.arxiv_2511_00223.isPiecewiseC2MembraneMode_iff _ _ _).mpr
+      ⟨hiso_m, hper_wm, Or.inl hE11_ne⟩
+  refine ⟨p₁', p₂', ha, hφ₀, hφ₁, hψ₀, hψ₁, hp₁', hp₂',
+    isPiecewiseC2Surface_miuraOri ha ha hφ₀ hφ₁ hψ₀ hψ₁,
+    isPiecewiseC2FlexureMode_miuraOriTwistingDisp ha ha hφ₀ hφ₁ hψ₀ hψ₁,
+    hmem, hE11, hE11_ne,
+    rigidStrain12_eq_zero_of_theorem1 ha ha hφ₀ hφ₁ hψ₀ hψ₁ hφ hψ hfold hp₁' hp₂',
+    ?_, (miuraOri_anticlastic_curvature_of_theorem1 ha ha hφ₀ hφ₁ hψ₀ hψ₁ hφ hψ one_ne_zero
+      hfold hp₁' hp₂' (isPiecewiseC2FlexureMode_miuraOriTwistingDisp ha ha hφ₀ hφ₁ hψ₀ hψ₁)).1⟩
+  rw [Papers.arxiv_2511_00223.curvatureMatrix_def, Papers.arxiv_2511_00223.symm2x2_det]
+  norm_num
 end
 end Papers.arxiv_2511_00223.MiuraOri
 end

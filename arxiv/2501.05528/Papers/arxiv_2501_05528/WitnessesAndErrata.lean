@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Katherine J. Pearce, Anna Yesypenko, James
    Levitt, Per-Gunnar Martinsson, "Randomized Block Low-Rank Matrix Compression by Tagging",
-   arXiv:2501.05528, https://arxiv.org/abs/2501.05528, DOI: https://doi.org/10.1137/25m175857x.
+   arXiv:2501.05528v2, https://arxiv.org/abs/2501.05528v2, DOI: https://doi.org/10.1137/25m175857x.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 End-to-end non-degenerate intended-domain witnesses across the uniform Block Low-Rank (BLR),
 block nullification, tagging, and Grassmannian Plücker pipeline, together with compiling Lean
 counterexamples and repaired verifications for the compiled source discrepancies in
-`arXiv:2501.05528`
+`arXiv:2501.05528v2`
 (*"Randomized Block Low-Rank Matrix Compression by Tagging"* by Katherine J. Pearce, Anna
 Yesypenko, James Levitt, and Per-Gunnar Martinsson):
 
@@ -41,10 +41,9 @@ Yesypenko, James Levitt, and Per-Gunnar Martinsson):
      recovering orthonormal rank-1 far-field bases via `colBasis`, verifying `1 ≤ aspectRatio`
      (`aspectRatio = 20`), and instantiating the Grassmannian Plücker embedding and quadratic
      Plücker relations.
-2. **Compiled Source Erratum 1 (`sec_tagmat_selection.tex`, `\label{eq:cramers_rule}` and
-   `\label{eq:4by4}`)**:
+2. **Compiled Source Erratum 1 (`sec_tagmat_selection.tex`, Eq. (5.2) and Eq. (5.12))**:
    - `unsignedCofactorNullVec`: the unsigned `(s × s)` column-deletion determinant formula
-     `c ↦ (M.submatrix id c.succAbove).det` written in `\label{eq:cramers_rule}`.
+     `c ↦ (M.submatrix id c.succAbove).det` written in Eq. (5.2).
    - `erratumTagMatrix`: explicit full-column-rank `8 × 4` real tagging matrix whose `3 × 4`
      neighbor submatrix `M = erratumTagMatrix.submatrix ![1, 2, 3] id` satisfies
      `unsignedCofactorNullVec M = ![1, 1, 0, 0]`, `(M *ᵥ unsignedCofactorNullVec M) 0 = 2 ≠ 0`,
@@ -53,11 +52,11 @@ Yesypenko, James Levitt, and Per-Gunnar Martinsson):
      `cofactorNullVec M = ![1, -1, 0, 0]` satisfies `M *ᵥ cofactorNullVec M = 0` and
      `(erratumTagMatrix *ᵥ cofactorNullVec M) 0 = (Matrix.of (Fin.cases
      (erratumTagMatrix 0) M)).det`.
-   - In addition, placing the bottom row `erratumTagMatrix 7` last in `\label{eq:4by4}` yields
+   - In addition, placing the bottom row `erratumTagMatrix 7` last in Eq. (5.12) yields
      `(Matrix.of (Fin.snoc M (erratumTagMatrix 7))).det = 1` whereas
      `(erratumTagMatrix *ᵥ cofactorNullVec M) 7 = -1`, exhibiting the omitted `(-1)^3 = -1`
      sign factor.
-3. **Compiled Source Erratum 2 (`sec_tagging.tex`, Section `\label{sec:tagging_complexity}`)**:
+3. **Compiled Source Erratum 2 (`sec_tagging.tex`, Section 4.2)**:
    - `tagging_complexity_exponent_counterexample`: at `d = 1` and `r = 1`, the true basis-sampling
      matvec count is `taggingBasisMatvecs 1 1 = 8`, whereas the summary expression
      `2 * 3 ^ (d + 1) * r` evaluates to `18` (`8 ≠ 18`), and
@@ -91,26 +90,25 @@ Yesypenko, James Levitt, and Per-Gunnar Martinsson):
   - `b = 8`, `m = 2`, `k = 1`, `d = 1` strongly admissible uniform BLR, block nullification,
     tagging, aspect-ratio, and Plücker pipeline: `witnessU`, `witnessBLRMatrix`,
     `witnessBLRFactors`, `witnessBlockNullOmega`, `witnessTagMatrix`, `witnessTagNullVec`.
-- `sec_tagmat_selection.tex`, Section `\label{sec:tagmat_existence}`,
-  `\label{eq:cramers_rule}` and `\label{eq:4by4}`:
+- `sec_tagmat_selection.tex`, Section 5.2, Eq. (5.2) and Eq. (5.12):
   - `unsignedCofactorNullVec`, `erratumTagMatrix`,
     `erratum1_cramers_rule_and_4by4_counterexample`.
-- `sec_tagging.tex`, Section `\label{sec:tagging_complexity}`:
+- `sec_tagging.tex`, Section 4.2:
   - `tagging_complexity_exponent_counterexample`.
 
 ## Formalization Notes
 
-- **Erratum 1 (`sec_tagmat_selection.tex`, `\label{eq:cramers_rule}` and `\label{eq:4by4}`)**:
+- **Erratum 1 (`sec_tagmat_selection.tex`, Eq. (5.2) and Eq. (5.12))**:
   The Cramer-rule formula omits the alternating signs `(-1)^{c-1}` on the `3 × 3` subdeterminants
-  (`unsignedCofactorNullVec`), failing both `M *ᵥ z = 0` and the first entry of `\label{eq:4by4}`;
-  moreover, placing `t_8^*` as the bottom row in `\label{eq:4by4}` introduces an extra factor
+  (`unsignedCofactorNullVec`), failing both `M *ᵥ z = 0` and the first entry of Eq. (5.12);
+  moreover, placing `t_8^*` as the bottom row in Eq. (5.12) introduces an extra factor
   `(-1)^3 = -1` relative to `(T *ᵥ z)_8` (`erratum1_cramers_rule_and_4by4_counterexample`).
-- **Erratum 2 (`sec_tagging.tex`, Section `\label{sec:tagging_complexity}`)**:
+- **Erratum 2 (`sec_tagging.tex`, Section 4.2)**:
   The summary formula and prose write `2 \cdot 3^{d+1} r` instead of `2 (3^d + 1) r` for the
   basis-construction matvec count (`tagging_complexity_exponent_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix ComplexOrder
 
@@ -122,6 +120,7 @@ section UniformBLRWitness
 
 /-- Alternating nontrivial unit column basis vectors `u_i ∈ ℝ^{2 × 1}` for the `b = 8`, `m = 2`,
 `k = 1` uniform BLR witness: `![3/5, 4/5]` for even `i` and `![-(4/5), 3/5]` for odd `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessU (i : Fin 8) : Matrix (Fin 2) (Fin 1) ℝ :=
   Matrix.of fun r _ ↦
     if (i : ℕ) % 2 = 0 then (if r = 0 then 3 / 5 else 4 / 5)
@@ -131,14 +130,14 @@ noncomputable def witnessU (i : Fin 8) : Matrix (Fin 2) (Fin 1) ℝ :=
 theorem witnessU_def (i : Fin 8) :
     witnessU i = Matrix.of fun r _ ↦
       if (i : ℕ) % 2 = 0 then (if r = 0 then 3 / 5 else 4 / 5)
-      else (if r = 0 then -(4 / 5) else 3 / 5) := rfl
+      else (if r = 0 then -(4 / 5) else 3 / 5) := by rfl
 
 /-- Entrywise evaluation of `witnessU`. -/
 @[simp, grind =]
 theorem witnessU_apply (i : Fin 8) (r : Fin 2) (c : Fin 1) :
     witnessU i r c =
       if (i : ℕ) % 2 = 0 then (if r = 0 then 3 / 5 else 4 / 5)
-      else (if r = 0 then -(4 / 5) else 3 / 5) := rfl
+      else (if r = 0 then -(4 / 5) else 3 / 5) := by rfl
 
 /-- Every local cluster basis `witnessU i` has orthonormal columns:
 `(witnessU i)ᵀ * witnessU i = 1`. -/
@@ -157,17 +156,18 @@ theorem witnessU_isUnitaryCols (i : Fin 8) : (witnessU i).IsUnitaryCols := by
 
 /-- Nonzero `1 × 1` far-field coupling matrix `σ_{i, j} = [[(i : ℝ) + (j : ℝ) + 1]]` for the
 `b = 8` uniform BLR witness. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessCoupling (i j : Fin 8) : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ (i : ℝ) + (j : ℝ) + 1
 
 /-- Definitional formula for `witnessCoupling`. -/
 theorem witnessCoupling_def (i j : Fin 8) :
-    witnessCoupling i j = Matrix.of fun _ _ ↦ (i : ℝ) + (j : ℝ) + 1 := rfl
+    witnessCoupling i j = Matrix.of fun _ _ ↦ (i : ℝ) + (j : ℝ) + 1 := by rfl
 
 /-- Entrywise evaluation of `witnessCoupling`. -/
 @[simp, grind =]
 theorem witnessCoupling_apply (i j : Fin 8) (r c : Fin 1) :
-    witnessCoupling i j r c = (i : ℝ) + (j : ℝ) + 1 := rfl
+    witnessCoupling i j r c = (i : ℝ) + (j : ℝ) + 1 := by rfl
 
 /-- Explicit `16 × 16` real matrix (`8 × 8` blocks of size `2 × 2`) instantiating a 1D strongly
 admissible uniform BLR matrix of shared far-field rank `k = 1`:
@@ -175,6 +175,7 @@ admissible uniform BLR matrix of shared far-field rank `k = 1`:
 - adjacent neighbor blocks (`|i - j| = 1`): full-rank `[[1, 0], [0, 2]]` (`det = 2`);
 - far-field blocks (`|i - j| ≥ 2`): nontrivial rank-1 outer products
   `witnessU i * witnessCoupling i j * (witnessU j)ᵀ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessBLRMatrix : Matrix (Fin 8 × Fin 2) (Fin 8 × Fin 2) ℝ :=
   Matrix.of fun (i, r) (j, c) ↦
     if i = j then (if r = c then (if r = 0 then 2 else 3) else 1)
@@ -188,7 +189,7 @@ theorem witnessBLRMatrix_def :
       if i = j then (if r = c then (if r = 0 then 2 else 3) else 1)
       else if (oneDimNeighborGraph 8).Adj i j then
         (if r = c then (if r = 0 then 1 else 2) else 0)
-      else (witnessU i * witnessCoupling i j * (witnessU j)ᵀ) r c := rfl
+      else (witnessU i * witnessCoupling i j * (witnessU j)ᵀ) r c := by rfl
 
 /-- Entrywise evaluation of `witnessBLRMatrix`. -/
 @[simp, grind =]
@@ -197,7 +198,7 @@ theorem witnessBLRMatrix_apply (i : Fin 8) (r : Fin 2) (j : Fin 8) (c : Fin 2) :
       if i = j then (if r = c then (if r = 0 then 2 else 3) else 1)
       else if (oneDimNeighborGraph 8).Adj i j then
         (if r = c then (if r = 0 then 1 else 2) else 0)
-      else (witnessU i * witnessCoupling i j * (witnessU j)ᵀ) r c := rfl
+      else (witnessU i * witnessCoupling i j * (witnessU j)ᵀ) r c := by rfl
 
 /-- Diagonal `2 × 2` subblock of `witnessBLRMatrix` is `[[2, 1], [1, 3]]`. -/
 theorem blockSubmatrix_witnessBLRMatrix_diag (i : Fin 8) :
@@ -315,21 +316,26 @@ theorem witnessBLR_nearField_rank_two_and_global_rank (i : Fin 8) :
 
 /-- Explicit `UniformBLRFactors 8 2 1 ℝ` decomposition of `witnessBLRMatrix` using the
 alternating nontrivial cluster bases `witnessU`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessBLRFactors : UniformBLRFactors 8 2 1 ℝ :=
-  taggingBLRFactors (oneDimNeighborGraph 8) witnessBLRMatrix witnessU witnessU
+  UniformBLRFactors.mk witnessU witnessU
+    ((blockDiagMat witnessU)ᴴ * witnessBLRMatrix * blockDiagMat witnessU)
+    (discrepancyMatrix (oneDimNeighborGraph 8) witnessBLRMatrix witnessU witnessU)
 
 /-- Definitional formula for `witnessBLRFactors`. -/
 theorem witnessBLRFactors_def :
     witnessBLRFactors =
-      taggingBLRFactors (oneDimNeighborGraph 8) witnessBLRMatrix witnessU witnessU := rfl
+      UniformBLRFactors.mk witnessU witnessU
+        ((blockDiagMat witnessU)ᴴ * witnessBLRMatrix * blockDiagMat witnessU)
+        (discrepancyMatrix (oneDimNeighborGraph 8) witnessBLRMatrix witnessU witnessU) := by rfl
 
 /-- Left cluster basis of `witnessBLRFactors` is `witnessU`. -/
 @[simp, grind =]
-theorem witnessBLRFactors_U (i : Fin 8) : witnessBLRFactors.U i = witnessU i := rfl
+theorem witnessBLRFactors_U (i : Fin 8) : witnessBLRFactors.U i = witnessU i := by rfl
 
 /-- Right cluster basis of `witnessBLRFactors` is `witnessU`. -/
 @[simp, grind =]
-theorem witnessBLRFactors_V (j : Fin 8) : witnessBLRFactors.V j = witnessU j := rfl
+theorem witnessBLRFactors_V (j : Fin 8) : witnessBLRFactors.V j = witnessU j := by rfl
 
 /-- Exact uniform BLR reconstruction on `witnessBLRMatrix`:
 `witnessBLRFactors.toMatrix = witnessBLRMatrix`, `(blockDiagMat witnessBLRFactors.U)ᴴ *
@@ -433,6 +439,7 @@ private lemma succAbove_fin4_two : (Fin.succAbove (2 : Fin 4)) = ![0, 1, 3] := b
 /-- Explicit `16 × 7` block-nullification test matrix `Ω` tailored to block `2` of
 `oneDimNeighborGraph 8`: its near-field block-rows `1, 2, 3` span columns `0..5` while its
 far-field block-rows align column `6` with `witnessU j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessBlockNullOmega : Matrix (Fin 8 × Fin 2) (Fin 7) ℝ :=
   Matrix.of fun (j, row) col ↦
     if j = 1 then (if (row : ℕ) = (col : ℕ) then 1 else 0)
@@ -448,7 +455,7 @@ theorem witnessBlockNullOmega_def :
       else if j = 2 then (if 2 + (row : ℕ) = (col : ℕ) then 1 else 0)
       else if j = 3 then (if 4 + (row : ℕ) = (col : ℕ) then 1 else 0)
       else if (col : ℕ) = 6 then witnessU j row 0
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Entrywise evaluation of `witnessBlockNullOmega`. -/
 @[simp, grind =]
@@ -458,7 +465,7 @@ theorem witnessBlockNullOmega_apply (j : Fin 8) (row : Fin 2) (col : Fin 7) :
       else if j = 2 then (if 2 + (row : ℕ) = (col : ℕ) then 1 else 0)
       else if j = 3 then (if 4 + (row : ℕ) = (col : ℕ) then 1 else 0)
       else if (col : ℕ) = 6 then witnessU j row 0
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Block-nullification witness on `witnessBLRMatrix` at block `2`: `blockNullProjector`
 annihilates all three full-rank near-field blocks `j ∈ {1, 2, 3}`, reduces the filtered row
@@ -564,17 +571,18 @@ theorem witnessBLR_blockNullification_witness :
 
 /-- Explicit full-rank `8 × 4` Vandermonde tagging matrix `witnessTagMatrix i c = (i : ℝ) ^ c`
 over `ℝ`. -/
+@[nolint defsWithUnderscore]
 def witnessTagMatrix : Matrix (Fin 8) (Fin 4) ℝ :=
   Matrix.of fun i c ↦ (i : ℝ) ^ (c : ℕ)
 
 /-- Definitional formula for `witnessTagMatrix`. -/
 theorem witnessTagMatrix_def :
-    witnessTagMatrix = Matrix.of fun (i : Fin 8) (c : Fin 4) ↦ (i : ℝ) ^ (c : ℕ) := rfl
+    witnessTagMatrix = Matrix.of fun (i : Fin 8) (c : Fin 4) ↦ (i : ℝ) ^ (c : ℕ) := by rfl
 
 /-- Entrywise evaluation of `witnessTagMatrix`. -/
 @[simp, grind =]
 theorem witnessTagMatrix_apply (i : Fin 8) (c : Fin 4) :
-    witnessTagMatrix i c = (i : ℝ) ^ (c : ℕ) := rfl
+    witnessTagMatrix i c = (i : ℝ) ^ (c : ℕ) := by rfl
 
 /-- `witnessTagMatrix` has full column rank (`LinearIndependent ℝ witnessTagMatrix.col`). -/
 theorem linearIndependent_witnessTagMatrix_col : LinearIndependent ℝ witnessTagMatrix.col := by
@@ -593,12 +601,13 @@ theorem linearIndependent_witnessTagMatrix_col : LinearIndependent ℝ witnessTa
 /-- Alternating-cofactor null-space tagging vector
 `z = cofactorNullVec (witnessTagMatrix.submatrix ![1, 2, 3] id)` for block `2` of
 `oneDimNeighborGraph 8`. -/
+@[nolint defsWithUnderscore]
 def witnessTagNullVec : Fin 4 → ℝ :=
   cofactorNullVec (witnessTagMatrix.submatrix ![1, 2, 3] id)
 
 /-- Definitional formula for `witnessTagNullVec`. -/
 theorem witnessTagNullVec_def :
-    witnessTagNullVec = cofactorNullVec (witnessTagMatrix.submatrix ![1, 2, 3] id) := rfl
+    witnessTagNullVec = cofactorNullVec (witnessTagMatrix.submatrix ![1, 2, 3] id) := by rfl
 
 /-- Explicit coordinates `witnessTagNullVec = ![12, -22, 12, -2]`. -/
 @[simp, grind =]
@@ -772,6 +781,7 @@ section ErratumOne
 /-- Unsigned column-deletion minor formula for an `s × (s + 1)` matrix `M` over a commutative
 ring `R`, mapping column index `c` to `(M.submatrix id c.succAbove).det` without alternating
 cofactor signs. -/
+@[nolint defsWithUnderscore]
 def unsignedCofactorNullVec {s : ℕ} {R : Type*} [CommRing R]
     (M : Matrix (Fin s) (Fin (s + 1)) R) : Fin (s + 1) → R :=
   fun c ↦ (M.submatrix id c.succAbove).det
@@ -779,13 +789,13 @@ def unsignedCofactorNullVec {s : ℕ} {R : Type*} [CommRing R]
 /-- Definitional formula for `unsignedCofactorNullVec`. -/
 theorem unsignedCofactorNullVec_def {s : ℕ} {R : Type*} [CommRing R]
     (M : Matrix (Fin s) (Fin (s + 1)) R) :
-    unsignedCofactorNullVec M = fun c ↦ (M.submatrix id c.succAbove).det := rfl
+    unsignedCofactorNullVec M = fun c ↦ (M.submatrix id c.succAbove).det := by rfl
 
 /-- Entrywise evaluation of `unsignedCofactorNullVec`. -/
 @[simp, grind =]
 theorem unsignedCofactorNullVec_apply {s : ℕ} {R : Type*} [CommRing R]
     (M : Matrix (Fin s) (Fin (s + 1)) R) (c : Fin (s + 1)) :
-    unsignedCofactorNullVec M c = (M.submatrix id c.succAbove).det := rfl
+    unsignedCofactorNullVec M c = (M.submatrix id c.succAbove).det := by rfl
 
 /-- Explicit full-rank `8 × 4` real tagging matrix refuting the unsigned Cramer-rule null-space
 formula and row-ordering determinant identity:
@@ -793,6 +803,7 @@ formula and row-ordering determinant identity:
 - rows `1, 2, 3` (neighbor submatrix of block `2`) are `[1, 1, 0, 0]`, `[0, 0, 1, 0]`,
   `[0, 0, 0, 1]`,
 - rows `4, 5, 6, 7` are `[0, 1, 0, 0]`. -/
+@[nolint defsWithUnderscore]
 def erratumTagMatrix : Matrix (Fin 8) (Fin 4) ℝ :=
   Matrix.of fun
     | 0, 1 => 1
@@ -818,7 +829,7 @@ theorem erratumTagMatrix_def :
       | 5, 1 => 1
       | 6, 1 => 1
       | 7, 1 => 1
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Entrywise evaluation of `erratumTagMatrix`. -/
 @[simp, grind =]
@@ -834,7 +845,7 @@ theorem erratumTagMatrix_apply (i : Fin 8) (c : Fin 4) :
       | 5, 1 => 1
       | 6, 1 => 1
       | 7, 1 => 1
-      | _, _ => 0) := rfl
+      | _, _ => 0) := by rfl
 
 /-- `erratumTagMatrix` has full column rank (`LinearIndependent ℝ erratumTagMatrix.col`). -/
 theorem linearIndependent_erratumTagMatrix_col : LinearIndependent ℝ erratumTagMatrix.col := by
@@ -899,13 +910,17 @@ theorem erratum1_cramers_rule_and_4by4_counterexample :
   have hcof : cofactorNullVec M = ![1, -1, 0, 0] := by
     funext c
     fin_cases c
-    · change (-1 : ℝ) ^ 0 * (M.submatrix id (Fin.succAbove 0)).det = 1
+    · rw [cofactorNullVec_apply]
+      change (-1 : ℝ) ^ 0 * (M.submatrix id (Fin.succAbove 0)).det = 1
       rw [hm0]; norm_num
-    · change (-1 : ℝ) ^ 1 * (M.submatrix id (Fin.succAbove 1)).det = -1
+    · rw [cofactorNullVec_apply]
+      change (-1 : ℝ) ^ 1 * (M.submatrix id (Fin.succAbove 1)).det = -1
       rw [hm1]; norm_num
-    · change (-1 : ℝ) ^ 2 * (M.submatrix id (Fin.succAbove 2)).det = 0
+    · rw [cofactorNullVec_apply]
+      change (-1 : ℝ) ^ 2 * (M.submatrix id (Fin.succAbove 2)).det = 0
       rw [hm2]; norm_num
-    · change (-1 : ℝ) ^ 3 * (M.submatrix id (Fin.succAbove 3)).det = 0
+    · rw [cofactorNullVec_apply]
+      change (-1 : ℝ) ^ 3 * (M.submatrix id (Fin.succAbove 3)).det = 0
       rw [hm3]; norm_num
   have hM0 : (M *ᵥ unsignedCofactorNullVec M) 0 = 2 := by
     rw [hunsign]
@@ -946,8 +961,9 @@ theorem tagging_complexity_exponent_counterexample :
     taggingBasisMatvecs 1 1 = 8 ∧
       2 * 3 ^ (1 + 1) * 1 = 18 ∧
       taggingBasisMatvecs 1 1 ≠ 2 * 3 ^ (1 + 1) * 1 ∧
-      ∀ d r : ℕ, 0 < r → taggingBasisMatvecs d r < 2 * 3 ^ (d + 1) * r :=
-  ⟨rfl, rfl, by decide, taggingBasisMatvecs_lt_paper_claimed⟩
+      ∀ d r : ℕ, 0 < r → taggingBasisMatvecs d r < 2 * 3 ^ (d + 1) * r := by
+  rw [taggingBasisMatvecs_def]
+  exact ⟨rfl, rfl, by decide, taggingBasisMatvecs_lt_paper_claimed⟩
 
 /-- Total matvec counterexample at the witness parameters `d = 1, m = 2, r = 1, k = 1, b = 8`:
 `taggingTotalMatvecs 1 2 1 1 8 = 22` whereas `2 * 3 ^ (1 + 1) * 1 + 3 ^ 1 * 2 + 1 * 8 = 32`
@@ -957,8 +973,9 @@ theorem tagging_total_complexity_exponent_counterexample :
       2 * 3 ^ (1 + 1) * 1 + 3 ^ 1 * 2 + 1 * 8 = 32 ∧
       taggingTotalMatvecs 1 2 1 1 8 ≠ 2 * 3 ^ (1 + 1) * 1 + 3 ^ 1 * 2 + 1 * 8 ∧
       ∀ d m r k b : ℕ, 0 < r →
-        taggingTotalMatvecs d m r k b < 2 * 3 ^ (d + 1) * r + 3 ^ d * m + k * b :=
-  ⟨rfl, rfl, by decide, taggingTotalMatvecs_lt_paper_claimed⟩
+        taggingTotalMatvecs d m r k b < 2 * 3 ^ (d + 1) * r + 3 ^ d * m + k * b := by
+  rw [taggingTotalMatvecs_def]
+  exact ⟨rfl, rfl, by decide, taggingTotalMatvecs_lt_paper_claimed⟩
 
 end ErratumTwo
 

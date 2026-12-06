@@ -58,8 +58,7 @@ the exact recourse and optimality evaluation.
 
 ## References
 
-- Section 5.3 (`\label{sec:E-cuts:wheel}`, Figure `\label{fig:wheel_graphs}`,
-  Lemma 2 `\label{lem:wheel}`) of `main_v2.tex`.
+- Section 5.3 (Figure 2, Lemma 2) of `main_v2.tex`.
 -/
 
 public section
@@ -1349,5 +1348,8 @@ lemma wheel_instance_nonvacuity :
   · simpa using hb.2
 
 end Lemma2Wheel
+
+attribute [nolint defsWithUnderscore] wheelBoundaryEdges wheelDiagonalEdges wheelDistNat
+  wheelCost wheelProb wheelLaw wheelQStar wheelBoundaryPath wheelIsBoundary
 
 end Papers.arxiv_2508_05877

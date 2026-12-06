@@ -19,15 +19,17 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 Formalizes generic dynamic variable-ordering top-down compilation (`dynamicCompile`, Algorithm 2),
 the unclustered baseline MIN compilation (`minBaselineCompile`, `minBaselineOrdering`,
-`minBaselineCompileMDD`, and `cbcCompile_indiscrete_eq_minBaselineCompile`), the MIN heuristic and
-per-layer complexity bounds (`minHeuristic_eval_count_le`, `cbc_pas_eval_count_le`), MWISP
-clustering features and KMeans Voronoi / Lloyd clustering (`mwispFeaturePoint`,
-`mwispVoronoiFinpartition`, `mwisp_lloydStep_wcss_le`), Cluster-by-Cluster (`CbC`, Algorithm 3),
-Pick-and-Sort (`PaS` and `PaS-VO`, Algorithm 4), trace-to-`MDD` relaxation soundness, layer-width
-trace bridges (`cbcCompileMDD_layerWidth_eq`, `pasCompileMDD_layerWidth_eq`), dual bounds, and
-fixed/adaptive cluster-count policies and bounds (`fixedClusterCount_lt_two_mul_clog`,
-`div_two_lt_two_mul_clog_of_lt_four_mul_clog`, `adaptiveClusterCount`) from Sections 2, 2.2,
-3.1–3.3, and 4 of Nafar, Römer, and Xie (`arXiv:2512.15198v1`).
+`minBaselineCompileMDD`, `minBaselineCompileMDD_arcs_functional`, and
+`cbcCompile_indiscrete_eq_minBaselineCompile`), the MIN heuristic and per-layer complexity bounds
+(`minHeuristic_eval_count_le`, `cbc_pas_eval_count_le`), MWISP clustering features and KMeans
+Voronoi / Lloyd clustering (`mwispFeaturePoint`, `mwispVoronoiFinpartition`,
+`mwisp_lloydStep_wcss_le`), Cluster-by-Cluster (`CbC`, Algorithm 3), Pick-and-Sort (`PaS` and
+`PaS-VO`, Algorithm 4), single-target trace-to-`MDD` relaxation soundness and arc uniqueness
+(`*_arcs_functional`), layer-width trace bridges (`cbcCompileMDD_layerWidth_eq`,
+`pasCompileMDD_layerWidth_eq`), dual bounds, and fixed/adaptive cluster-count policies and bounds
+(`fixedClusterCount_lt_two_mul_clog`, `div_two_lt_two_mul_clog_of_lt_four_mul_clog`,
+`adaptiveClusterCount`) from Sections 2, 2.2, 3.1–3.3, and 4 of Nafar, Römer, and Xie
+(`arXiv:2512.15198v1`).
 -/
 
 public section
@@ -347,10 +349,10 @@ private lemma ofCompileTopDown_mwisp_layerWidth_eq {V : Type*} [Fintype V] [Deci
     (W : ℕ) (relax : Finset (Finset V) → Finset (Finset V))
     (hsub : ∀ M, ∀ S ∈ M, ∃ S' ∈ relax M, S ⊆ S') (m : ℕ) (hm : m < Fintype.card V) :
     ((ValidRelaxedLayers.ofCompileTopDown (mwispDP G w σ) W relax
-      (mwisp_stepDominatesAt_of_subset_relax G w σ W relax hsub) ∅).toMDD).layerWidth
+      (mwisp_stepDominatesAt_of_subset_relax G w σ W relax hsub) ∅).toSingleTargetMDD).layerWidth
         ⟨m, Nat.lt_succ_of_lt hm⟩ =
       ((mwispDP G w σ).compileTopDownStates W relax m (Nat.le_of_lt hm)).card := by
-  rw [ValidRelaxedLayers.toMDD_layerWidth_eq]
+  rw [ValidRelaxedLayers.toSingleTargetMDD_layerWidth_eq]
   exact congrArg Finset.card (dite_eq_left hm)
 
 /-! ### Algorithm 2 Dynamic Compilation and Baseline MIN Ordering -/
@@ -432,13 +434,13 @@ theorem dynamicCompile_final_card_le (hrelax : ∀ M, (relax M).card ≤ W)
 
 /-- Variable ordering `Fin (Fintype.card V) ≃ V` induced by `dynamicCompile` starting from
 `{Finset.univ}` and `Finset.univ`. -/
-def dynamicCompile_ordering : Fin (Fintype.card V) ≃ V :=
+def dynamicCompileOrdering : Fin (Fintype.card V) ≃ V :=
   orderingOfPermList (dynamicCompile G W relax nextVar hmem {Finset.univ} Finset.univ).1
     (dynamicCompile_perm G W relax nextVar hmem {Finset.univ} Finset.univ)
 
-/-- Definitional equality for `dynamicCompile_ordering`. -/
-lemma dynamicCompile_ordering_def :
-    dynamicCompile_ordering G W relax nextVar hmem =
+/-- Definitional equality for `dynamicCompileOrdering`. -/
+lemma dynamicCompileOrdering_def :
+    dynamicCompileOrdering G W relax nextVar hmem =
       orderingOfPermList (dynamicCompile G W relax nextVar hmem {Finset.univ} Finset.univ).1
         (dynamicCompile_perm G W relax nextVar hmem {Finset.univ} Finset.univ) := by rfl
 
@@ -454,12 +456,12 @@ private lemma dynamicCompile_snd_eq_foldl (L : Finset (Finset V)) (U : Finset V)
       exact ih _ _ (by rw [Finset.card_erase_of_mem (hmem L U hne), hn, Nat.add_sub_cancel])
 
 /-- Every prefix trace layer of `dynamicCompile` equals `mwispDP.compileTopDownStates` along
-`dynamicCompile_ordering`. -/
+`dynamicCompileOrdering`. -/
 theorem dynamicCompile_layers_eq_compileTopDownStates (w : V → ℕ)
     (m : ℕ) (hm : m ≤ Fintype.card V) :
     ((dynamicCompile G W relax nextVar hmem {Finset.univ} Finset.univ).1.take m).foldl
         (mwispStepLayer G W relax) {Finset.univ} =
-      (mwispDP G w (dynamicCompile_ordering G W relax nextVar hmem)).compileTopDownStates
+      (mwispDP G w (dynamicCompileOrdering G W relax nextVar hmem)).compileTopDownStates
         W relax m hm :=
   foldl_take_mwispStepLayer_eq_compileTopDownStates G w W relax
     (dynamicCompile G W relax nextVar hmem {Finset.univ} Finset.univ).1
@@ -469,7 +471,7 @@ theorem dynamicCompile_layers_eq_compileTopDownStates (w : V → ℕ)
 `mwispDP.compileTopDownStates` at depth `Fintype.card V`. -/
 theorem dynamicCompile_snd_eq_compileTopDownStates (w : V → ℕ) :
     (dynamicCompile G W relax nextVar hmem {Finset.univ} Finset.univ).2 =
-      (mwispDP G w (dynamicCompile_ordering G W relax nextVar hmem)).compileTopDownStates
+      (mwispDP G w (dynamicCompileOrdering G W relax nextVar hmem)).compileTopDownStates
         W relax (Fintype.card V) le_rfl := by
   have hfold := dynamicCompile_snd_eq_foldl G W relax nextVar hmem {Finset.univ} Finset.univ
   have hlen :
@@ -523,12 +525,12 @@ theorem minBaselineCompile_final_card_le (hW : 1 ≤ W) (hrelax : ∀ M, (relax 
 
 /-- Variable ordering `Fin (Fintype.card V) ≃ V` produced by `minBaselineCompile`. -/
 def minBaselineOrdering : Fin (Fintype.card V) ≃ V :=
-  dynamicCompile_ordering G W relax minSelectVar minSelectVar_mem
+  dynamicCompileOrdering G W relax minSelectVar minSelectVar_mem
 
 /-- Definitional equality for `minBaselineOrdering`. -/
 lemma minBaselineOrdering_def :
     minBaselineOrdering G W relax =
-      dynamicCompile_ordering G W relax minSelectVar minSelectVar_mem := by rfl
+      dynamicCompileOrdering G W relax minSelectVar minSelectVar_mem := by rfl
 
 /-- Every prefix trace layer of `minBaselineCompile` equals `mwispDP.compileTopDownStates` along
 `minBaselineOrdering`. -/
@@ -545,13 +547,13 @@ theorem minBaselineCompile_snd_eq_compileTopDownStates :
         W relax (Fintype.card V) le_rfl :=
   dynamicCompile_snd_eq_compileTopDownStates G W relax minSelectVar minSelectVar_mem w
 
-/-- Relaxed `MDD` corresponding to `minBaselineCompile`, built from `mwispDP` along
-`minBaselineOrdering`. -/
+/-- Single-target relaxed `MDD` corresponding to `minBaselineCompile`, built from `mwispDP`
+along `minBaselineOrdering`. -/
 @[expose] noncomputable def minBaselineCompileMDD
     (hsub : ∀ M, ∀ S ∈ M, ∃ S' ∈ relax M, S ⊆ S') :
     MDD (Fintype.card V) Bool ℕᵒᵈ :=
   (ValidRelaxedLayers.ofCompileTopDown (mwispDP G w (minBaselineOrdering G W relax)) W relax
-    (mwisp_stepDominatesAt_of_subset_relax G w _ W relax hsub) ∅).toMDD
+    (mwisp_stepDominatesAt_of_subset_relax G w _ W relax hsub) ∅).toSingleTargetMDD
 
 /-- `minBaselineCompileMDD` is a valid relaxed MDD for MWISP under `minBaselineOrdering`. -/
 theorem minBaselineCompileMDD_isRelaxed
@@ -560,14 +562,14 @@ theorem minBaselineCompileMDD_isRelaxed
       (mwispFeasibleSet G (minBaselineOrdering G W relax))
       (OrderDual.toDual ∘ mwispObjectiveFn w (minBaselineOrdering G W relax)) := by
   rw [← mwispDP_feasibleSet_eq G w _, ← mwispDP_objectiveFn_eq G w _]
-  exact ValidRelaxedLayers.ofCompileTopDown_isRelaxed _ _ _ _ ∅
+  exact ValidRelaxedLayers.ofCompileTopDown_toSingleTargetMDD_isRelaxed _ _ _ _ ∅
 
 /-- Width bound for `minBaselineCompileMDD` when `1 ≤ W` and `relax` caps layer size at
 `W`. -/
 theorem minBaselineCompileMDD_width_le (hW : 1 ≤ W) (hcard : ∀ M, (relax M).card ≤ W)
     (hsub : ∀ M, ∀ S ∈ M, ∃ S' ∈ relax M, S ⊆ S') :
     (minBaselineCompileMDD G w W relax hsub).width ≤ W :=
-  ValidRelaxedLayers.ofCompileTopDown_width_le _ _ _ _ ∅ hW hcard
+  ValidRelaxedLayers.ofCompileTopDown_toSingleTargetMDD_width_le _ _ _ _ ∅ hW hcard
 
 /-- Dual upper bound on `G.maxIndepSetWeight w` from `minBaselineCompileMDD`. -/
 theorem minBaselineCompileMDD_dual_bound
@@ -587,6 +589,15 @@ theorem minBaselineCompileMDD_layerWidth_eq
         (mwispStepLayer G W relax) {Finset.univ}).card := by
   rw [minBaselineCompileMDD, ofCompileTopDown_mwisp_layerWidth_eq G w _ W relax hsub m hm,
     ← minBaselineCompile_layers_eq_compileTopDownStates G w W relax m (Nat.le_of_lt hm)]
+
+/-- Single-target arc uniqueness for `minBaselineCompileMDD`: each `(node, decision)` pair has
+at most one outgoing arc. -/
+theorem minBaselineCompileMDD_arcs_functional
+    (hsub : ∀ M, ∀ S ∈ M, ∃ S' ∈ relax M, S ⊆ S') (k : Fin (Fintype.card V))
+    {a₁ a₂ : MDArc Bool ℕᵒᵈ} (h₁ : a₁ ∈ (minBaselineCompileMDD G w W relax hsub).arcs k)
+    (h₂ : a₂ ∈ (minBaselineCompileMDD G w W relax hsub).arcs k)
+    (hsrc : a₁.src = a₂.src) (hlab : a₁.label = a₂.label) : a₁ = a₂ :=
+  ValidRelaxedLayers.toSingleTargetMDD_arcs_functional _ k h₁ h₂ hsrc hlab
 
 end MinBaseline
 
@@ -834,12 +845,13 @@ theorem cbcCompile_trace_card_le (hW : 1 ≤ W) (hcard : ∀ M, (relax M).card �
       (mwispStepLayer G W relax) {Finset.univ}).card ≤ W :=
   foldl_mwispStepLayer_card_le G W relax hcard _ {Finset.univ} (by simpa using hW)
 
-/-- Relaxed `MDD` corresponding to `cbcCompile`, built from `mwispDP` along `cbcOrdering`. -/
+/-- Single-target relaxed `MDD` corresponding to `cbcCompile`, built from `mwispDP` along
+`cbcOrdering`. -/
 @[expose] noncomputable def cbcCompileMDD (P : Finpartition (Finset.univ : Finset V))
     (hsub : ∀ M, ∀ S ∈ M, ∃ S' ∈ relax M, S ⊆ S') :
     MDD (Fintype.card V) Bool ℕᵒᵈ :=
   (ValidRelaxedLayers.ofCompileTopDown (mwispDP G w (cbcOrdering G w W relax P)) W relax
-    (mwisp_stepDominatesAt_of_subset_relax G w _ W relax hsub) ∅).toMDD
+    (mwisp_stepDominatesAt_of_subset_relax G w _ W relax hsub) ∅).toSingleTargetMDD
 
 /-- `cbcCompileMDD` is a valid relaxed MDD for MWISP under `cbcOrdering`. -/
 theorem cbcCompileMDD_isRelaxed (P : Finpartition (Finset.univ : Finset V))
@@ -848,14 +860,14 @@ theorem cbcCompileMDD_isRelaxed (P : Finpartition (Finset.univ : Finset V))
       (mwispFeasibleSet G (cbcOrdering G w W relax P))
       (OrderDual.toDual ∘ mwispObjectiveFn w (cbcOrdering G w W relax P)) := by
   rw [← mwispDP_feasibleSet_eq G w _, ← mwispDP_objectiveFn_eq G w _]
-  exact ValidRelaxedLayers.ofCompileTopDown_isRelaxed _ _ _ _ ∅
+  exact ValidRelaxedLayers.ofCompileTopDown_toSingleTargetMDD_isRelaxed _ _ _ _ ∅
 
 /-- Width bound for `cbcCompileMDD` when `1 ≤ W` and `relax` caps layer size at `W`. -/
 theorem cbcCompileMDD_width_le (hW : 1 ≤ W) (hcard : ∀ M, (relax M).card ≤ W)
     (P : Finpartition (Finset.univ : Finset V))
     (hsub : ∀ M, ∀ S ∈ M, ∃ S' ∈ relax M, S ⊆ S') :
     (cbcCompileMDD G w W relax P hsub).width ≤ W :=
-  ValidRelaxedLayers.ofCompileTopDown_width_le _ _ _ _ ∅ hW hcard
+  ValidRelaxedLayers.ofCompileTopDown_toSingleTargetMDD_width_le _ _ _ _ ∅ hW hcard
 
 /-- Dual upper bound on `G.maxIndepSetWeight w` from `cbcCompileMDD`. -/
 theorem cbcCompileMDD_dual_bound (P : Finpartition (Finset.univ : Finset V))
@@ -875,6 +887,15 @@ theorem cbcCompileMDD_layerWidth_eq (P : Finpartition (Finset.univ : Finset V))
         (mwispStepLayer G W relax) {Finset.univ}).card := by
   rw [cbcCompileMDD, ofCompileTopDown_mwisp_layerWidth_eq G w _ W relax hsub m hm,
     ← cbcCompile_layers_eq_compileTopDownStates G w W relax P m (Nat.le_of_lt hm)]
+
+/-- Single-target arc uniqueness for `cbcCompileMDD`: each `(node, decision)` pair has at most
+one outgoing arc. -/
+theorem cbcCompileMDD_arcs_functional (P : Finpartition (Finset.univ : Finset V))
+    (hsub : ∀ M, ∀ S ∈ M, ∃ S' ∈ relax M, S ⊆ S') (k : Fin (Fintype.card V))
+    {a₁ a₂ : MDArc Bool ℕᵒᵈ} (h₁ : a₁ ∈ (cbcCompileMDD G w W relax P hsub).arcs k)
+    (h₂ : a₂ ∈ (cbcCompileMDD G w W relax P hsub).arcs k)
+    (hsrc : a₁.src = a₂.src) (hlab : a₁.label = a₂.label) : a₁ = a₂ :=
+  ValidRelaxedLayers.toSingleTargetMDD_arcs_functional _ k h₁ h₂ hsrc hlab
 
 private lemma cbcExhaustCluster_eq_dynamicCompile (L : Finset (Finset V)) (C : Finset V) :
     cbcExhaustCluster G W relax L C =
@@ -1206,12 +1227,13 @@ theorem pasCompile_trace_card_le (hW : 1 ≤ W) (hcard : ∀ M, (relax M).card �
       (mwispStepLayer G W relax) {Finset.univ}).card ≤ W :=
   foldl_mwispStepLayer_card_le G W relax hcard _ {Finset.univ} (by simpa using hW)
 
-/-- Relaxed `MDD` corresponding to `pasCompile`, built from `mwispDP` along `pasOrdering`. -/
+/-- Single-target relaxed `MDD` corresponding to `pasCompile`, built from `mwispDP` along
+`pasOrdering`. -/
 @[expose] noncomputable def pasCompileMDD (P : Finpartition (Finset.univ : Finset V))
     (hsub : ∀ M, ∀ S ∈ M, ∃ S' ∈ relax M, S ⊆ S') :
     MDD (Fintype.card V) Bool ℕᵒᵈ :=
   (ValidRelaxedLayers.ofCompileTopDown (mwispDP G w (pasOrdering G w crit W relax P)) W relax
-    (mwisp_stepDominatesAt_of_subset_relax G w _ W relax hsub) ∅).toMDD
+    (mwisp_stepDominatesAt_of_subset_relax G w _ W relax hsub) ∅).toSingleTargetMDD
 
 /-- `pasCompileMDD` is a valid relaxed MDD for MWISP under `pasOrdering`. -/
 theorem pasCompileMDD_isRelaxed (P : Finpartition (Finset.univ : Finset V))
@@ -1220,14 +1242,14 @@ theorem pasCompileMDD_isRelaxed (P : Finpartition (Finset.univ : Finset V))
       (mwispFeasibleSet G (pasOrdering G w crit W relax P))
       (OrderDual.toDual ∘ mwispObjectiveFn w (pasOrdering G w crit W relax P)) := by
   rw [← mwispDP_feasibleSet_eq G w _, ← mwispDP_objectiveFn_eq G w _]
-  exact ValidRelaxedLayers.ofCompileTopDown_isRelaxed _ _ _ _ ∅
+  exact ValidRelaxedLayers.ofCompileTopDown_toSingleTargetMDD_isRelaxed _ _ _ _ ∅
 
 /-- Width bound for `pasCompileMDD` when `1 ≤ W` and `relax` caps layer size at `W`. -/
 theorem pasCompileMDD_width_le (hW : 1 ≤ W) (hcard : ∀ M, (relax M).card ≤ W)
     (P : Finpartition (Finset.univ : Finset V))
     (hsub : ∀ M, ∀ S ∈ M, ∃ S' ∈ relax M, S ⊆ S') :
     (pasCompileMDD G w crit W relax P hsub).width ≤ W :=
-  ValidRelaxedLayers.ofCompileTopDown_width_le _ _ _ _ ∅ hW hcard
+  ValidRelaxedLayers.ofCompileTopDown_toSingleTargetMDD_width_le _ _ _ _ ∅ hW hcard
 
 /-- Dual upper bound on `G.maxIndepSetWeight w` from `pasCompileMDD`. -/
 theorem pasCompileMDD_dual_bound (P : Finpartition (Finset.univ : Finset V))
@@ -1248,6 +1270,15 @@ theorem pasCompileMDD_layerWidth_eq (P : Finpartition (Finset.univ : Finset V))
   rw [pasCompileMDD, ofCompileTopDown_mwisp_layerWidth_eq G w _ W relax hsub m hm,
     ← pasCompile_layers_eq_compileTopDownStates G w crit W relax P m (Nat.le_of_lt hm)]
 
+/-- Single-target arc uniqueness for `pasCompileMDD`: each `(node, decision)` pair has at most
+one outgoing arc. -/
+theorem pasCompileMDD_arcs_functional (P : Finpartition (Finset.univ : Finset V))
+    (hsub : ∀ M, ∀ S ∈ M, ∃ S' ∈ relax M, S ⊆ S') (k : Fin (Fintype.card V))
+    {a₁ a₂ : MDArc Bool ℕᵒᵈ} (h₁ : a₁ ∈ (pasCompileMDD G w crit W relax P hsub).arcs k)
+    (h₂ : a₂ ∈ (pasCompileMDD G w crit W relax P hsub).arcs k)
+    (hsrc : a₁.src = a₂.src) (hlab : a₁.label = a₂.label) : a₁ = a₂ :=
+  ValidRelaxedLayers.toSingleTargetMDD_arcs_functional _ k h₁ h₂ hsrc hlab
+
 end PaSCompile
 
 end PickAndSort
@@ -1258,13 +1289,29 @@ end PickAndSort
 @[expose] def fixedClusterCount : ℕ := 2
 
 /-- Adaptive policy for the number of clusters on a subproblem of size `n'` with maximum DD width
-`W`: `n_c = max(⌊R / 2⌋, 1)` where `R = ⌊n' / (2 * ⌈log₂ W⌉)⌋`. -/
+`W` (`main.tex:397`): `n_c = max(⌊R / 2⌋, 1)` where `R = ⌊n' / (2 * ⌈log₂ W⌉)⌋`, using
+natural-number floor division for `R / 2` because cluster counts are natural numbers. -/
 @[expose] def adaptiveClusterCount (W n' : ℕ) : ℕ :=
   max ((n' / (2 * Nat.clog 2 W)) / 2) 1
 
 /-- Definitional equation for `adaptiveClusterCount`. -/
 lemma adaptiveClusterCount_def (W n' : ℕ) :
     adaptiveClusterCount W n' = max ((n' / (2 * Nat.clog 2 W)) / 2) 1 := rfl
+
+/-- Real-division floor equivalence for `adaptiveClusterCount`: natural-number division by `2`
+equals `Nat.floor ((R : ℝ) / 2)`. -/
+theorem adaptiveClusterCount_eq_natFloor_real (W n' : ℕ) :
+    adaptiveClusterCount W n' = max (Nat.floor (((n' / (2 * Nat.clog 2 W) : ℕ) : ℝ) / 2)) 1 := by
+  rw [adaptiveClusterCount_def]
+  congr 1
+  symm
+  rw [Nat.floor_eq_iff (by positivity)]
+  constructor
+  · rw [le_div_iff₀ (by norm_num)]
+    exact_mod_cast Nat.div_mul_le_self _ 2
+  · rw [div_lt_iff₀ (by norm_num)]
+    have h := Nat.lt_div_mul_add (a := n' / (2 * Nat.clog 2 W)) (b := 2) (by decide)
+    exact_mod_cast (show n' / (2 * Nat.clog 2 W) < (n' / (2 * Nat.clog 2 W) / 2 + 1) * 2 by omega)
 
 /-- The fixed cluster count is at least `1`. -/
 theorem one_le_fixedClusterCount : 1 ≤ fixedClusterCount := by decide

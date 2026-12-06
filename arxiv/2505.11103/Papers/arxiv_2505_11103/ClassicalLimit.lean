@@ -36,13 +36,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Classical Elasticity Limit and Decoupled Microrotation Surface Waves
 
-Formalizes Section 6 (`\label{Classic}`, lines 941–1175) of `arXiv:2505.11103v1` under standard
+Formalizes Section 6 (lines 965–1199) of `arXiv:2505.11103v2` under standard
 Lean axioms (re-exporting Subsection 6.2 results from `DecoupledImpedance` and
 `DecoupledSecularLimit`): the decoupling of the Cosserat elastic energy and equations of motion
 into the classical Lamé equations and the uncoupled microrotation equations when `μ_c = 0`, the
 vanishing curvature and micro-inertia limits as `L_c → +∞` and `τ_c → 0`, Achenbach's
 non-existence of classical SH surface waves on a homogeneous isotropic half-space, Proposition 6.1
-(`\label{proprealw2c}`: exact necessary and sufficient conditions for real decoupled plane waves),
+(exact necessary and sufficient conditions for real decoupled plane waves),
 the explicit decoupled limiting speed and `1 ⊕ 2` block factorization of the surface-impedance
 matrix, the exact closed-form expressions for the macroscopic `(1,1)` block and `2 × 2`
 microrotation impedance `decoupledMicroImpedanceN` via Fu–Mielke Riccati uniqueness, and the
@@ -50,13 +50,13 @@ microrotation impedance `decoupledMicroImpedanceN` via Fu–Mielke Riccati uniqu
 
 ## Main declarations
 
-- **Subsection 6.1 — Energy & Lamé PDE decoupling (`\eqref{PDE1}`, `\eqref{PDE2}`)**:
+- **Subsection 6.1 — Energy & Lamé PDE decoupling (Eq. (6.4))**:
   `classicElasticEnergyDensity`, `classicStressTensor`, `microrotationCoupleStress`,
   `SatisfiesLamePDE`, `SatisfiesDecoupledMicrorotationPDE`,
   `elasticEnergyDensity_of_μ_c_eq_zero`,
   `satisfiesCosseratPDE_iff_lame_and_microrotation_of_μ_c_eq_zero`,
   `eq_zero_of_microEnergyDensity_bounded_atTop`, `tendsto_microInertia_coeff_zero`.
-- **Subsection 6.1 — Achenbach classical SH non-existence (`\eqref{cx5}`)**:
+- **Subsection 6.1 — Achenbach classical SH non-existence (Eq. (6.11))**:
   `classicSHAnsatz`, `satisfiesLamePDE_classicSHAnsatz_iff`, `classicSHAnsatz_r_sq_eq`,
   `classicSHAnsatz_eq_zero_of_traction_free` (with `classicShearSpeed` from `DecoupledImpedance`).
 - **Proposition 6.1**:
@@ -74,24 +74,23 @@ microrotation impedance `decoupledMicroImpedanceN` via Fu–Mielke Riccati uniqu
 
 ## Source correspondence
 
-- `Nou-Love_waves-CosseratMilkeMethod.tex` (`arXiv:2505.11103v1`):
-  Section 6 (`\label{Classic}`, `\eqref{PDE1}`, `\eqref{PDE2}`, `\eqref{Xc}`, `\eqref{cx5}`,
-  Proposition 6.1 `\label{proprealw2c}`, `\eqref{fmv0}`, `\eqref{notz}`, `(6.20)`–`(6.23)`).
+- `Revised-Nou-Love_waves-CosseratMilkeMethod.tex` (`arXiv:2505.11103v2`):
+  Section 6 (Eqs. (6.4), (6.6), (6.11), Proposition 6.1, Eqs. (6.18)–(6.24)).
 
 ## Formalization Notes
 
-1. **Equation `\eqref{notz}` (`arXiv:2505.11103v1`, Section 6, line 1130)**: For
+1. **Equation (6.19) (`arXiv:2505.11103v2`, Section 6, lines 1153–1155)**: For
    `0 ≤ v < classicShearSpeed M`, the `(1,1)` surface-impedance entry is the real positive scalar
    `(k ^ 2 / M.ρ) * √(M.μ_e * (M.μ_e - M.ρ * v ^ 2))` rather than the printed fraction
    `(2 i k^2 √μ_e √(ρ v^2 - μ_e)) / (ρ (2 μ_e - ρ v^2 + 2 π))`
    (refuted at `μ_e = 4, ρ = 1, k = 2, v = 1` in `counterexample_printed_notz_formula`).
-2. **Displayed matrix `(6.20)` (`arXiv:2505.11103v1`, Section 6, lines 1142–1143)**: In entry
+2. **Displayed matrix (6.21) (`arXiv:2505.11103v2`, Section 6, lines 1163–1170)**: In entry
    `(1,2)` of `\boldsymbol{\mathcal{N}}`, the factor `2 α₁` is placed outside `(c^2 - √(...) - v^2)`
    instead of multiplying `c^2 - √(...)` alone (with wavenumber specialized to `k = 1`), making
    the printed matrix non-Hermitian (refuted at `c = 1, α₁ = 3, α₂ = 1, α₃ = 2, v = 3 / 2` in
    `not_isHermitian_printedMicroImpedance620`).
-3. **Asymptotic limit `\lim_{c → ∞} f_c(v) = +∞` (`arXiv:2505.11103v1`, Section 6, lines
-   1173–1175)**: Under `\eqref{limp}` / `\eqref{d12}` alone, `\lim_{c → ∞} \det \mathcal{N}(v)`
+3. **Asymptotic limit `\lim_{c → ∞} f_c(v) = +∞` (`arXiv:2505.11103v2`, Section 6, lines
+   1197–1198)**: Under Eq. (6.23) / Eq. (2.11) alone, `\lim_{c → ∞} \det \mathcal{N}(v)`
    need not be `+∞`: at `(α₁, α₂, α₃) = (-5, 6, 11)` and subsonic `v = 1 / 2` it tends to `-∞`
    (`tendsto_re_det_decoupledMicroImpedanceN_atBot_counterexample`), whereas it tends to `+∞`
    whenever `0 < α₁ * (2 * (α₁ + α₂) * (2 * α₁ + α₃) - (3 * α₁ + α₂ + α₃) * α₁)` (in particular
@@ -103,12 +102,14 @@ public section
 namespace Papers.arxiv_2505_11103
 
 open Filter Matrix MeasureTheory Topology
+open TauCeti (crossProductMatrix_apply)
 open scoped Matrix.Norms.Frobenius
 
-/-! ### Section 6.1 (`\eqref{PDE1}`, `\eqref{PDE2}`): Energy & Lamé PDE Decoupling -/
+/-! ### Section 6.1 (Eq. (6.4)): Energy & Lamé PDE Decoupling -/
 
 /-- Classical isotropic linear elastic strain energy density
 `W_classic(Du) = μ_e ‖dev₃ sym Du‖² + ((2 μ_e + 3 λ_e) / 6) (tr Du)²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def classicElasticEnergyDensity (M : CosseratMaterial)
     (Du : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
   M.μ_e * ‖Elasticity.deviatoric Du.infinitesimalStrain‖ ^ 2 +
@@ -123,7 +124,7 @@ theorem classicElasticEnergyDensity_def (M : CosseratMaterial)
 @[simp, grind =]
 theorem classicElasticEnergyDensity_zero (M : CosseratMaterial) :
     classicElasticEnergyDensity M 0 = 0 := by
-  simp [classicElasticEnergyDensity_def]
+  simp [classicElasticEnergyDensity_def M]
 
 /-- When `M.μ_c = 0`, the macroscopic Cosserat strain energy `W₁(Du - Anti(ϑ))` reduces to
 `classicElasticEnergyDensity M Du`, independent of the microrotation `ϑ`. -/
@@ -134,10 +135,10 @@ theorem macroEnergyDensity_of_μ_c_eq_zero {M : CosseratMaterial} (hμc : M.μ_c
   have hsym : (Du - TauCeti.crossProductMatrix ℝ ϑ).infinitesimalStrain =
       Du.infinitesimalStrain := by
     ext i j
-    rw [TauCeti.crossProductMatrix_apply]
+    rw [crossProductMatrix_apply]
     fin_cases i <;> fin_cases j <;> simp [infinitesimalStrain_apply]
   have htr : (Du - TauCeti.crossProductMatrix ℝ ϑ).trace = Du.trace := by
-    rw [trace_sub, TauCeti.crossProductMatrix_apply]
+    rw [trace_sub, crossProductMatrix_apply]
     simp [Matrix.trace, Fin.sum_univ_three]
   rw [macroEnergyDensity_def, classicElasticEnergyDensity_def, hsym, htr, hμc, zero_mul, add_zero]
 
@@ -151,6 +152,7 @@ theorem elasticEnergyDensity_of_μ_c_eq_zero {M : CosseratMaterial} (hμc : M.μ
 
 /-- Classical symmetric Cauchy stress tensor
 `σ_classic(Du) = 2 μ_e sym(Du) + λ_e tr(sym Du) 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def classicStressTensor (M : CosseratMaterial)
     (Du : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   (2 * M.μ_e) • Du.infinitesimalStrain +
@@ -166,13 +168,14 @@ theorem classicStressTensor_apply (M : CosseratMaterial) (Du : Matrix (Fin 3) (F
     (i j : Fin 3) :
     classicStressTensor M Du i j =
       M.μ_e * (Du i j + Du j i) + M.«λ_e» * Du.trace * (1 : Matrix (Fin 3) (Fin 3) ℝ) i j := by
-  simp only [classicStressTensor_def, Matrix.add_apply, Matrix.smul_apply,
+  simp only [classicStressTensor_def M, Matrix.add_apply, Matrix.smul_apply,
     infinitesimalStrain_apply, trace_infinitesimalStrain, smul_eq_mul]
   ring
 
 theorem isSymm_classicStressTensor (M : CosseratMaterial) (Du : Matrix (Fin 3) (Fin 3) ℝ) :
-    (classicStressTensor M Du).IsSymm :=
-  ((isSymm_infinitesimalStrain Du).smul _).add ((isSymm_one (n := Fin 3) (α := ℝ)).smul _)
+    (classicStressTensor M Du).IsSymm := by
+  rw [classicStressTensor_def M]
+  exact ((isSymm_infinitesimalStrain Du).smul _).add ((isSymm_one (n := Fin 3) (α := ℝ)).smul _)
 
 /-- When `M.μ_c = 0`, the Cosserat force stress `forceStress M (Du - Anti(ϑ))` coincides with
 `classicStressTensor M Du`. -/
@@ -180,11 +183,12 @@ theorem forceStress_of_μ_c_eq_zero {M : CosseratMaterial} (hμc : M.μ_c = 0)
     (Du : Matrix (Fin 3) (Fin 3) ℝ) (ϑ : Fin 3 → ℝ) :
     forceStress M (Du - TauCeti.crossProductMatrix ℝ ϑ) = classicStressTensor M Du := by
   ext i j
-  rw [TauCeti.crossProductMatrix_apply]
+  rw [crossProductMatrix_apply]
   fin_cases i <;> fin_cases j <;>
     simp [forceStress_apply, classicStressTensor_apply, hμc] <;> ring
 
 /-- Couple stress tensor `m_microrotation(Dϑ)` of the microrotation gradient `Dϑ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def microrotationCoupleStress (M : CosseratMaterial)
     (Dϑ : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   coupleStress M Dϑ
@@ -200,6 +204,7 @@ theorem microrotationCoupleStress_apply (M : CosseratMaterial)
 
 /-- Classical 3D isotropic Lamé equations of motion `ρ u_{tt} = μ_e Δu + (μ_e + λ_e) ∇(div u)`
 on `Ω ⊆ ℝ³`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesLamePDE (M : CosseratMaterial)
     (u : (Fin 3 → ℝ) → ℝ → (Fin 3 → ℝ)) (Ω : Set (Fin 3 → ℝ)) : Prop :=
   ∀ x ∈ Ω, ∀ t : ℝ, ∀ i : Fin 3,
@@ -224,7 +229,8 @@ theorem satisfiesLamePDE_iff (M : CosseratMaterial)
           (M.μ_e + M.«λ_e») *
             (∑ l : Fin 3, partialDeriv l (partialDeriv i (fun y ↦ u y t l)) x) := by rfl
 
-/-- Decoupled 3D isotropic microrotation equations of motion (`\eqref{PDE2}`) on `Ω ⊆ ℝ³`. -/
+/-- Decoupled 3D isotropic microrotation equations of motion (Eq. (6.4)) on `Ω ⊆ ℝ³`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesDecoupledMicrorotationPDE (M : CosseratMaterial)
     (ϑ : (Fin 3 → ℝ) → ℝ → (Fin 3 → ℝ)) (Ω : Set (Fin 3 → ℝ)) : Prop :=
   ∀ x ∈ Ω, ∀ t : ℝ, ∀ i : Fin 3,
@@ -328,10 +334,11 @@ theorem tendsto_microInertia_coeff_zero (M : CosseratMaterial) :
   have hcont : Continuous (fun τ_c : ℝ ↦ M.ρ * M.j * M.μ_e * τ_c ^ 2) := by fun_prop
   simpa using hcont.tendsto 0
 
-/-! ### Section 6.1 (`\eqref{cx5}`): Achenbach Classical Isotropic Half-Space SH Non-Existence -/
+/-! ### Section 6.1 (Eq. (6.11)): Achenbach Classical Isotropic Half-Space SH Non-Existence -/
 
-/-- Classical antiplane SH surface-wave ansatz (`\eqref{cx5}`):
+/-- Classical antiplane SH surface-wave ansatz (Eq. (6.11)):
 `u(x, t) = (0, 0, Re(d₃ exp(i r k x₂) exp(i k (x₁ - v t))))ᵀ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def classicSHAnsatz (d₃ r : ℂ) (k v : ℝ)
     (x : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℝ :=
   ![0, 0,
@@ -432,7 +439,7 @@ private lemma partialDeriv_classicSHAnsatz_two_two (d₃ r : ℂ) (k v : ℝ)
       funext fun _ ↦ by simp [classicSHAnsatz_apply_two],
     deriv_const]
 
-/-- Dispersion equivalence for the classical SH ansatz (`\eqref{cx5}`–`(6.10)`): on the half-space
+/-- Dispersion equivalence for the classical SH ansatz (Eqs. (6.11)–(6.12)): on the half-space
 `{x | 0 ≤ x 1}` with `k ≠ 0`, `classicSHAnsatz d₃ r k v` satisfies `SatisfiesLamePDE M` if and
 only if either `d₃ = 0` or `μ_e (1 + r²) = ρ v²`. -/
 theorem satisfiesLamePDE_classicSHAnsatz_iff (M : CosseratMaterial) {d₃ r : ℂ} {k v : ℝ}
@@ -567,7 +574,7 @@ theorem classicSHAnsatz_r_sq_eq {M : CosseratMaterial} {d₃ r : ℂ} {k v : ℝ
     norm_cast; exact classicShearSpeed_sq hμ.le hρ.le
   push_cast; rw [div_pow, hcT]; field_simp [hμC, hρC]; linear_combination hrel
 
-/-- **Achenbach classical SH surface-wave non-existence (`L1076–1080`)**: any classical SH mode
+/-- **Achenbach classical SH surface-wave non-existence (lines 1100–1104)**: any classical SH mode
 `classicSHAnsatz d₃ r k v` with `0 < r.im` (depth attenuation as `x₂ → +∞`), `k ≠ 0`, and
 `0 < M.μ_e` satisfying the traction-free boundary condition `σ_classic(Du) · n = 0` on `x₂ = 0`
 (`n = (0, -1, 0)ᵀ`) has `d₃ = 0` and vanishes identically. -/
@@ -608,7 +615,8 @@ theorem classicSHAnsatz_eq_zero_of_traction_free {M : CosseratMaterial} {d₃ r 
 
 /-! ### Proposition 6.1: Decoupled Real Plane Waves -/
 
-/-- Complexified 3D Lamé equations of motion (`\eqref{PDE1}`) on `Ω ⊆ ℝ³`. -/
+/-- Complexified 3D Lamé equations of motion (Eq. (6.4)) on `Ω ⊆ ℝ³`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesComplexLamePDE (M : CosseratMaterial)
     (u : (Fin 3 → ℝ) → ℝ → (Fin 3 → ℂ)) (Ω : Set (Fin 3 → ℝ)) : Prop :=
   ∀ x ∈ Ω, ∀ t : ℝ, ∀ i : Fin 3,
@@ -639,7 +647,8 @@ theorem satisfiesComplexLamePDE_iff (M : CosseratMaterial)
             (∑ l : Fin 3,
               partialDerivComplex l (partialDerivComplex i (fun y ↦ u y t l)) x) := by rfl
 
-/-- Complexified 3D decoupled microrotation equations of motion (`\eqref{PDE2}`) on `Ω ⊆ ℝ³`. -/
+/-- Complexified 3D decoupled microrotation equations of motion (Eq. (6.4)) on `Ω ⊆ ℝ³`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesComplexDecoupledMicrorotationPDE (M : CosseratMaterial)
     (ϑ : (Fin 3 → ℝ) → ℝ → (Fin 3 → ℂ)) (Ω : Set (Fin 3 → ℝ)) : Prop :=
   ∀ x ∈ Ω, ∀ t : ℝ, ∀ i : Fin 3,
@@ -674,7 +683,8 @@ theorem satisfiesComplexDecoupledMicrorotationPDE_iff (M : CosseratMaterial)
                 partialDerivComplex l (partialDerivComplex i (fun y ↦ ϑ y t l)) x)) := by rfl
 
 /-- Complex antiplane displacement plane-wave ansatz
-`u(x, t) = (0, 0, w₀)ᵀ exp(i (k ⟨ξ, x⟩ - ω t))` from `\eqref{rwr}`. -/
+`u(x, t) = (0, 0, w₀)ᵀ exp(i (k ⟨ξ, x⟩ - ω t))` from Eq. (2.7). -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledPlaneWaveU (ξ : Fin 3 → ℝ) (k : ℝ) (ω : ℂ) (w : Fin 3 → ℂ)
     (x : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℂ :=
   ![0, 0, w 0 * Complex.exp (Complex.I *
@@ -695,7 +705,8 @@ theorem decoupledPlaneWaveU_def (ξ : Fin 3 → ℝ) (k : ℝ) (ω : ℂ) (w : F
       ((k : ℂ) * (∑ l : Fin 3, (ξ l : ℂ) * (x l : ℂ)) - ω * (t : ℂ))) := by rfl
 
 /-- Complex planar microrotation plane-wave ansatz
-`ϑ(x, t) = i (w₁, w₂, 0)ᵀ exp(i (k ⟨ξ, x⟩ - ω t))` from `\eqref{rwr}`. -/
+`ϑ(x, t) = i (w₁, w₂, 0)ᵀ exp(i (k ⟨ξ, x⟩ - ω t))` from Eq. (2.7). -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledPlaneWaveTheta (ξ : Fin 3 → ℝ) (k : ℝ) (ω : ℂ) (w : Fin 3 → ℂ)
     (x : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℂ :=
   ![Complex.I * w 1 * Complex.exp (Complex.I *
@@ -724,9 +735,10 @@ theorem decoupledPlaneWaveTheta_def (ξ : Fin 3 → ℝ) (k : ℝ) (ω : ℂ) (w
     (w : Fin 3 → ℂ) (x : Fin 3 → ℝ) (t : ℝ) :
     decoupledPlaneWaveTheta ξ k ω w x t 2 = 0 := by rfl
 
-/-- Existence of nontrivial plane waves of the form `\eqref{rwr}` for the decoupled system
-`(\eqref{PDE1}, \eqref{PDE2})` for every wavenumber `k > 0` exclusively for real strictly positive
-squared frequencies `ω²`. -/
+/-- Existence of nontrivial plane waves of the form Eq. (2.7) for the decoupled system
+(Eq. (6.4) / microrotation PDE, lines 998–1004) for every wavenumber `k > 0` exclusively for real
+strictly positive squared frequencies `ω²`. -/
+@[nolint defsWithUnderscore]
 def AdmitsOnlyRealPositiveDecoupledPlaneWaves (M : CosseratMaterial) (ξ : Fin 3 → ℝ) : Prop :=
   (∀ k : ℝ, 0 < k → ∃ ω : ℂ, ∃ w : Fin 3 → ℂ, w ≠ 0 ∧
     SatisfiesComplexLamePDE M (decoupledPlaneWaveU ξ k ω w) Set.univ ∧
@@ -908,8 +920,8 @@ private lemma exists_complex_sq_eq_ofReal (r : ℝ) : ∃ ω : ℂ, ω ^ 2 = (r 
 
 /-- **Proposition 6.1**: under `M.HasPositiveInertia`, for every nonzero
 horizontal propagation direction `ξ = (ξ₀, ξ₁, 0)ᵀ ∈ ℝ³`, the decoupled system
-`(\eqref{PDE1}, \eqref{PDE2})` admits nontrivial plane waves of the form `\eqref{rwr}` for every
-`k > 0` exclusively for real positive values of `ω²` if and only if
+(Eq. (6.4) / microrotation PDE, lines 998–1004) admits nontrivial plane waves of the form
+Eq. (2.7) for every `k > 0` exclusively for real positive values of `ω²` if and only if
 `M.HasDecoupledWaveConditions` (`2 α₁ + α₃ > 0`, `μ_e > 0`, `α₁ + α₂ > 0`). -/
 theorem prop_decoupled_real_plane_waves_iff {M : CosseratMaterial} (hI : M.HasPositiveInertia)
     {ξ : Fin 3 → ℝ} (hξ2 : ξ 2 = 0) (hξ : ξ ≠ 0) :

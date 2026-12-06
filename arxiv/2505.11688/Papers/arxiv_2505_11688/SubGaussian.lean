@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jihun Kim, Yuchen Fang, Javad Lavaei, "On
    the Sharp Input-Output Analysis of Nonlinear Systems under Adversarial Attacks",
-   arXiv:2505.11688v1, https://arxiv.org/abs/2505.11688. Original paper copyright (c) 2026 the
+   arXiv:2505.11688v3, https://arxiv.org/abs/2505.11688. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 Scalar $\psi_2$ Orlicz norm characterizations on probability spaces, squared $\psi_1$ norm
 equivalence, finite-sum and Euclidean-combination triangle bounds, polynomial moment growth,
 zero-mean moment-generating function bounds, one-sided Hoeffding tail inequalities, and sums of
-independent centered sub-Gaussian random variables (`arXiv:2505.11688v1`).
+independent centered sub-Gaussian random variables (`arXiv:2505.11688v3`).
 
 ## Main declarations
 
@@ -44,13 +44,11 @@ independent centered sub-Gaussian random variables (`arXiv:2505.11688v1`).
 
 ## Source correspondence
 
-In `iclr2026_conference.tex` (`arXiv:2505.11688v1`,
-`\label{prelimsub}`):
-* `\label{subgdef1}`, `\eqref{subG}`, `\eqref{norm}` —
+In `example_paper.tex` (`arXiv:2505.11688v3`, `Appendix B`):
+* `Definition B.1`, `Eq. (23)`, `Eq. (24)` —
   `psiOrliczNorm_two_le_iff_integral_exp_sq_le_two`,
   `memOrliczPsi_two_iff_exists_integral_exp_sq_le_two`, `psiOrliczNorm_two_eq_sInf`.
-* `\eqref{firstprop}`, `\eqref{secondprop}`, `\eqref{thirdprop}`, `\eqref{hoeffdings}`,
-  `\eqref{plus}`, `\eqref{minus}` —
+* `Eq. (25a)`, `Eq. (25b)`, `Eq. (25c)`, `Eq. (26a)`, `Eq. (26b)` —
   `integral_abs_le_psiOrliczNorm_two`, `integral_sq_le_psiOrliczNorm_two_sq`,
   `integral_abs_cube_le_six_mul_psiOrliczNorm_two_cube`,
   `integral_abs_pow_le_of_memOrliczPsi_two`, `exists_integral_abs_pow_le_of_memOrliczPsi_two`,
@@ -58,10 +56,10 @@ In `iclr2026_conference.tex` (`arXiv:2505.11688v1`,
   `measureReal_ge_le_of_memOrliczPsi_two_of_integral_eq_zero`,
   `measureReal_le_neg_le_of_memOrliczPsi_two_of_integral_eq_zero` (together with
   `ProbabilityTheory.measureReal_abs_ge_le_of_memOrliczPsi` and
-  `ProbabilityTheory.psiOrliczNorm_sub_integral_le_two_mul` for `\label{centering}`).
-* `\label{sumsub}` — `psiOrliczNorm_two_sum_le_of_iIndepFun`,
+  `ProbabilityTheory.psiOrliczNorm_sub_integral_le_two_mul` for `Lemma B.2`).
+* `Lemma B.3` — `psiOrliczNorm_two_sum_le_of_iIndepFun`,
   `exists_psiOrliczNorm_two_sum_le_of_iIndepFun`.
-* `\label{subexp}`, `\label{lemmasubgg}` —
+* `Lemma B.5`, `Lemma D.2` —
   `eOrliczPsiNorm_two_sq_eq_eOrliczPsiNorm_one_sq`, `memOrliczPsi_two_iff_memOrliczPsi_one_sq`,
   `psiOrliczNorm_two_sq_eq_psiOrliczNorm_one_sq`, `psiOrliczNorm_one_sq_eq_sInf`,
   `memOrliczPsi_two_finset_sum_le`, `psiOrliczNorm_two_sqrt_sum_sq_le`.

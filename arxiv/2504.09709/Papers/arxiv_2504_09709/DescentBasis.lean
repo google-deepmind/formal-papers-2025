@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2504_09709.Compositions
+public import PaperLib.Combinatorics.DualEquivalence.Quasisymmetric
 public import PaperLib.Combinatorics.Enumerative.DescentAlgebra
 public import Mathlib.Combinatorics.Enumerative.Composition
 public import PaperLib.Combinatorics.Derangements.Excedance
@@ -18,6 +18,7 @@ public import TauCeti.GroupTheory.Perm.Coxeter
 public import Mathlib.Algebra.MonoidAlgebra.Basic
 public import Mathlib.Data.Fin.Embedding
 public import Mathlib.LinearAlgebra.Span.Basic
+import Papers.arxiv_2504_09709.Compositions
 
 /-!
 # Permutation Descent Sets, Block Decompositions, and Bases of the Descent Algebra
@@ -71,6 +72,7 @@ section DescentSets
 
 /-- The descent set of `σ : Equiv.Perm (Fin n)` viewed in `Fin (n - 1)`: `j ∈ permDescentSet σ`
 iff `σ (j + 1) < σ j`. -/
+@[nolint defsWithUnderscore]
 def permDescentSet {n : ℕ} (σ : Equiv.Perm (Fin n)) : Finset (Fin (n - 1)) :=
   Finset.univ.filter fun j : Fin (n - 1) ↦ (⟨j.1, by omega⟩ : Fin n) ∈ σ.descentSet
 
@@ -169,6 +171,7 @@ theorem permDescentSet_eq_empty_iff {n : ℕ} {σ : Equiv.Perm (Fin n)} :
 
 /-- The block index of `x : Fin n` relative to `I ⊆ [n - 1]`, counting cuts in `I` strictly below
 `x`. -/
+@[nolint defsWithUnderscore]
 def blockIdx {n : ℕ} (I : Finset (Fin (n - 1))) (x : Fin n) : ℕ :=
   (I.filter fun j : Fin (n - 1) ↦ j.1 < x.1).card
 
@@ -430,6 +433,7 @@ theorem compSet_eq_map_compositionAsSetEquiv {n : ℕ} (α : Composition n) :
     simpa [Nat.add_comm 1 j.1] using hj
 
 /-- Canonical equivalence between descent subsets `I ⊆ Fin (n - 1)` and `Composition n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def toComp (n : ℕ) : Finset (Fin (n - 1)) ≃ Composition n :=
   (compositionAsSetEquiv n).symm.trans (compositionEquiv n).symm
 
@@ -501,12 +505,14 @@ theorem toComp_blocksFun (n : ℕ) (D : Finset (Fin (n - 1))) (i : Fin (toComp n
 
 /-- The descent class basis element `\mathbf{D}_I = \sum_{\mathrm{Des}(\sigma) = I} \sigma` in
 `MonoidAlgebra k (Equiv.Perm (Fin n))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def basisD (k : Type*) [Semiring k] (n : ℕ) (I : Finset (Fin (n - 1))) :
     MonoidAlgebra k (Equiv.Perm (Fin n)) :=
   ∑ σ : Equiv.Perm (Fin n) with permDescentSet σ = I, MonoidAlgebra.single σ 1
 
 /-- The descent subset basis element `\mathbf{B}_I = \sum_{\mathrm{Des}(\sigma) \subseteq I}
 \sigma` defined directly via `DescentAlgebra.bElem k (toComp n I)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def basisB (k : Type*) [Semiring k] (n : ℕ) (I : Finset (Fin (n - 1))) :
     MonoidAlgebra k (Equiv.Perm (Fin n)) :=
   DescentAlgebra.bElem k (toComp n I)

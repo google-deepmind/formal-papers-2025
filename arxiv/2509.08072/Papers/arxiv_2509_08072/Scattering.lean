@@ -30,7 +30,7 @@ $(1 + t)^{-(\alpha - 1)}$ $L^1$ convergence rate.
 
 ## Main declarations
 
-- Interpolated scattering wave operator (`\label{Wtheta}`):
+- Interpolated scattering wave operator (`(4.5)`):
   `interpScatteringWaveOp`, `contDiff_interpScatteringWaveOp`, `fderiv_interpScatteringWaveOp`,
   `norm_fderiv_interpScatteringWaveOp_sub_id_le`,
   `norm_fderiv_interpScatteringWaveOp_sub_id_le_half`, `bijective_interpScatteringWaveOp`,
@@ -40,7 +40,7 @@ $(1 + t)^{-(\alpha - 1)}$ $L^1$ convergence rate.
   `norm_finiteWaveOpInv_sub_limitingWaveOpInv_le`, `tendstoUniformly_finiteWaveOpInv_atTop`,
   `continuous_limitingWaveOp`, `tendsto_charFlow_scattering_atTop`,
   `tendsto_scatteredDist_pointwise`.
-- Repaired Theorem 1.2 (`\label{T2}`, `\label{sec: scattering}`):
+- Repaired Theorem 1.2 (Section 4.2):
   `scatteringRateConst`, `scatteringRateConst_pos`, `scatteringProfile_nonneg`,
   `integrable_scatteringProfile`, `integrable_scatteredDist`,
   `integral_abs_scatteredDist_sub_scatteringProfile_le`,
@@ -50,15 +50,15 @@ $(1 + t)^{-(\alpha - 1)}$ $L^1$ convergence rate.
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-- Theorem 1.2 (`\label{T2}`): large-time scattering of characteristics and distributions along the
+- Theorem 1.2: large-time scattering of characteristics and distributions along the
   forward free flow.
-- Section 4.2 (`\label{sec: scattering}`, `\label{Wtheta}`): interpolated wave-operator
+- Section 4.2 (`(4.5)`): interpolated wave-operator
   method for the $L^1$ scattering convergence estimate.
 
 ## Formalization notes
 
-In Theorem 1.2 (`\label{T2}`), the source displays an $O((1 + t)^{-\alpha})$ $L^1$ convergence
-rate inherited from eq. `(3.10)` (`\label{eq: rate of convergence to the wave operator}`); because
+In Theorem 1.2, the source displays an $O((1 + t)^{-\alpha})$ $L^1$ convergence
+rate inherited from eq. `(3.10)`; because
 the sharp decay of $\|\mathcal{W}_c(t) - \mathcal{W}_c^+\|_{L^\infty}$ under
 $(1 + t)^{-(\alpha + 1)}$ force decay is $O((1 + t)^{-(\alpha - 1)})$, Theorem 1.2 is formalized
 with the repaired rate $(1 + t)^{-(\alpha - 1)}$.
@@ -82,7 +82,8 @@ section InterpWaveOperator
 /-- Linear interpolation
 $\mathcal{W}_c^\theta(t) = \theta \mathcal{W}_c^+ + (1 - \theta) \mathcal{W}_c(t)$
 between the finite-time and limiting classical wave operators. -/
-@[expose] def interpScatteringWaveOp (c : WithTop ℝ) (E : ℝ → E3 → E3) (t θ : ℝ)
+@[expose, nolint defsWithUnderscore]
+def interpScatteringWaveOp (c : WithTop ℝ) (E : ℝ → E3 → E3) (t θ : ℝ)
     (z : E3 × E3) : E3 × E3 :=
   θ • limitingWaveOp c E z + (1 - θ) • finiteWaveOp c E t z
 
@@ -525,7 +526,7 @@ section ScatteringTheorem
 /-- Explicit $\alpha$-dependent constant
 $2 \cdot 720 \cdot 64 \cdot \bigl(\frac{4}{\alpha - 1} + \frac{1}{\alpha}\bigr)$
 in the $L^1$ scattering convergence bound for $1 < \alpha$. -/
-@[expose] def scatteringRateConst (α : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def scatteringRateConst (α : ℝ) : ℝ :=
   2 * (720 * 64) * (4 / (α - 1) + 1 / α)
 
 lemma scatteringRateConst_def :

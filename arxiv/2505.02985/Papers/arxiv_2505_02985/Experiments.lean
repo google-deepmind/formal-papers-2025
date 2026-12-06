@@ -24,11 +24,11 @@ import Mathlib.Probability.Independence.InfinitePi
 /-!
 # Section V Autoregressive $\mathrm{AR}(p)$ Model and Stochastic Non-Vacuity Witness
 
-Formalization of Section V (`\label{sec:example1}`, Eq. (41), lines 921–924) and the full
+Formalization of Section V (Eq. (41), lines 921–924) and the full
 stochastic intended-domain non-vacuity witness for `arXiv:2505.02985v1`, proved under standard
 Lean axioms:
 
-1. **Autoregressive $\mathrm{AR}(p)$ System Identification Model** (`\label{sec:example1}`,
+1. **Autoregressive $\mathrm{AR}(p)$ System Identification Model** (Section V,
    Eq. (41)): `arOutput`, quadratic regret loss `arLoss`, nonnegativity `arLoss_nonneg`, noiseless
    zero regret `arLoss_true_param_noiseless`, Fréchet gradient `arLossGrad`, noiseless gradient
    vanishing `arLossGrad_true_param_noiseless`, exact $\|\phi(k)\|^2$-smoothness
@@ -59,8 +59,8 @@ Lean axioms:
 
 ## Source correspondence
 
-- `nonconvex-cdc25.tex`, Section V (`\label{sec:example1}`,
-  lines 917–925, Eq. (41)). Empirical simulation plots (Figures 1–6) are experimental figures
+- `nonconvex-cdc25.tex`, Section V (lines 917–925, Eq. (41)).
+  Empirical simulation plots (Figures 1–6) are experimental figures
   rather than mathematical theorems.
 
 ## Formalization Notes
@@ -84,6 +84,7 @@ section AutoregressiveModel
 /-- Autoregressive $\mathrm{AR}(p)$ output equation
 $y(k) = \sum_{i=1}^p a_i y(k - i) + \xi(k) = \langle \phi(k), a \rangle + \xi(k)$
 (Section V, Eq. (41), lines 920–924). -/
+@[nolint defsWithUnderscore]
 def arOutput {p : ℕ} (a φ : EuclideanSpace ℝ (Fin p)) (ξ_k : ℝ) : ℝ := ⟪φ, a⟫ + ξ_k
 
 /-- Definitional expansion of `arOutput`. -/
@@ -93,6 +94,7 @@ theorem arOutput_def {p : ℕ} (a φ : EuclideanSpace ℝ (Fin p)) (ξ_k : ℝ) 
 /-- Instantaneous quadratic regret (loss) function
 $J_k(\hat{\theta}) = \frac{1}{2} (y(k) - \phi(k)^\top \hat{\theta})^2$ for the $\mathrm{AR}(p)$
 system identification task (Section V, line 924). -/
+@[nolint defsWithUnderscore]
 def arLoss {p : ℕ} (y_k : ℝ) (φ θ_hat : EuclideanSpace ℝ (Fin p)) : ℝ :=
   (1 / 2 : ℝ) * (y_k - ⟪φ, θ_hat⟫) ^ 2
 
@@ -113,6 +115,7 @@ theorem arLoss_true_param_noiseless {p : ℕ} (a φ : EuclideanSpace ℝ (Fin p)
 /-- Gradient of the $\mathrm{AR}(p)$ quadratic loss:
 $\nabla J_k(\hat{\theta}) = (\langle \phi(k), \hat{\theta} \rangle - y(k)) \phi(k)$
 (Section V, line 924). -/
+@[nolint defsWithUnderscore]
 def arLossGrad {p : ℕ} (y_k : ℝ) (φ θ_hat : EuclideanSpace ℝ (Fin p)) :
     EuclideanSpace ℝ (Fin p) := (⟪φ, θ_hat⟫ - y_k) • φ
 
@@ -143,7 +146,8 @@ theorem hasLipschitzGrad_arLoss {p : ℕ} (y_k : ℝ) (φ : EuclideanSpace ℝ (
       _ = ‖φ‖ ^ 2 * ‖θ₁ - θ₂‖ := by ring
 
 /-- Concrete $\mathrm{AR}(2)$ true parameter vector $(a_1, a_2) = (1.5, -0.7)$ studied in the
-Section V Gaussian and $\alpha$-stable experiments (`\label{sec:example1}`, line 924). -/
+Section V Gaussian and $\alpha$-stable experiments (line 924). -/
+@[nolint defsWithUnderscore]
 def ar2TrueParams : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![3 / 2, -7 / 10]
 
 /-- First coordinate $a_1 = 1.5$ of `ar2TrueParams`. -/

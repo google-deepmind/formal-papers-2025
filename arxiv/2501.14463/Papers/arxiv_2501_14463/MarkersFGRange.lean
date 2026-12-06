@@ -25,9 +25,9 @@ import Mathlib.Tactic.Ring
 # Repaired Range Lemmas and Finitely Generated Marker Theorem
 
 This module formalizes the repaired range-marker lemmas, the multi-purpose `(B(r), B(37r))`-marker
-proposition, and the finitely generated marker theorem from Section 3 (`\label{sec:markers}`,
-lines 720–921) of Barbieri, Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a
-strongly irreducible subshift on a group"* (`arXiv:2501.14463v1`), under standard Lean axioms.
+proposition, and the finitely generated marker theorem from Section 3 (lines 720–921) of Barbieri,
+Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a strongly irreducible subshift on a
+group"* (`arXiv:2501.14463v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -277,7 +277,7 @@ theorem lem_long_range_markers {G A : Type*} [Group G] [DecidableEq G]
     omega
   exact hno g hgB hgfix
 
-/-- Abelian mid-range marker lemma (`\label{lem:mid-range-markers}`, repaired annulus
+/-- Abelian mid-range marker lemma (Lemma 3.12, repaired annulus
 `wordRing S (r - 1) (5 * r)`): on a finitely generated abelian group `G`, there exists an
 admissible pattern on `{g | r ≤ |g|_S ≤ 5 * r}` that is non-`g`-overlapping for all
 `g ∈ B_S(2 * r) \ K ^ 3`. -/

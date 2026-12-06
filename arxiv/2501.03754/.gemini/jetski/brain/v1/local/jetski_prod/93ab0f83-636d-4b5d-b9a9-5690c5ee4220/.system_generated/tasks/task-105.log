@@ -1,0 +1,4 @@
+✔ [2/5] Built ModuleSystem (1.8s)
+✔ [4/5] Built ModuleSystem:c.o (915ms)
+✔ [5/5] Built «module-system»:exe (1.9s)
+module-system: all 3 module(s) under [Papers] opt into the module system.

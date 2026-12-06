@@ -149,7 +149,7 @@ private lemma oppositeSide_signedDirPt_x (hF : EuclidFoundation L B cong)
       (signedDirPt hF.incidence hF.betweenness ax.xAxis pos₂).1 ↔
       pos₁ ≠ pos₂ := by
   let axSwap : AxisSystem L B cong :=
-    ⟨ax.yAxis, ax.xAxis, ax.perp.symm, ax.origin_eq.symm, hF.congruence.symm ax.unit_cong⟩
+    ⟨ax.yAxis, ax.xAxis, ax.perp.symm, ax.origin_eq.symm⟩
   exact oppositeSide_signedDirPt hF axSwap pos₁ pos₂
 
 private lemma not_mem_axes_iff_quadrant (hF : EuclidFoundation L B cong)
@@ -1309,24 +1309,22 @@ private lemma axisExtensionFun_cong (hF : EuclidFoundation L B cong)
 `(l, m)` and `(l', m')` matching the axis coordinatizations extends uniquely to a rigid motion
 of the plane. -/
 theorem theorem5_existsUnique_rigidMotion_of_axisSystem (hF : EuclidFoundation L B cong)
-    (hDrop : HasDropPerpendicular L B cong) (ax ax' : AxisSystem L B cong)
-    (hunit : cong ax.xAxis.origin.1 ax.xAxis.unitPt.1 ax'.xAxis.origin.1 ax'.xAxis.unitPt.1) :
+    (hDrop : HasDropPerpendicular L B cong) (ax ax' : AxisSystem L B cong) :
     ∃! φ : RigidMotion cong,
       IsAxisSystemMap hF.incidence hF.betweenness hF.congruence ax ax' φ := by
   let hL := hF.incidence; let hB := hF.betweenness; let hC := hF.congruence
   refine ⟨⟨axisExtensionEquiv hF hDrop ax ax', axisExtensionFun_cong hF hDrop ax ax'⟩,
-    ⟨hunit,
-     fun x ↦ axisExtensionFun_of_mem_xAxis hF hDrop ax ax' x.2,
+    ⟨fun x ↦ axisExtensionFun_of_mem_xAxis hF hDrop ax ax' x.2,
      fun y ↦ axisExtensionFun_of_mem_yAxis hF hDrop ax ax' y.2⟩, ?_⟩
   intro φ hmap
   apply RigidMotion.ext
   intro p
   change φ p = axisExtensionFun hF hDrop ax ax' p
   by_cases hpx : p ∈ ax.xAxis.l
-  · rw [hmap.2.1 ⟨p, hpx⟩]
+  · rw [hmap.1 ⟨p, hpx⟩]
     exact (axisExtensionFun_of_mem_xAxis hF hDrop ax ax' hpx).symm
   by_cases hpy : p ∈ ax.yAxis.l
-  · rw [hmap.2.2 ⟨p, hpy⟩]
+  · rw [hmap.2 ⟨p, hpy⟩]
     exact (axisExtensionFun_of_mem_yAxis hF hDrop ax ax' hpy).symm
   obtain ⟨sx, sy, hp_q⟩ := not_mem_axes_iff_quadrant hF ax hpx hpy
   set ux := signedDirPt hL hB ax.xAxis sx
@@ -1341,10 +1339,10 @@ theorem theorem5_existsUnique_rigidMotion_of_axisSystem (hF : EuclidFoundation L
     rw [AxisSystem.origin_def, ax'.origin_eq]; exact signedDirPt_ne_origin hL hB ax'.yAxis sy
   have hφo : φ ax.origin = ax'.origin := by
     change φ ax.xAxis.origin.1 = ax'.xAxis.origin.1
-    rw [hmap.2.1 ax.xAxis.origin, orderedLineEquiv_origin]
+    rw [hmap.1 ax.xAxis.origin, orderedLineEquiv_origin]
   have hφux_ray : φ ux.1 ∈ ray B ax'.origin ux'.1 \ {ax'.origin} := by
     have heq : φ ux.1 = axisExtensionFun hF hDrop ax ax' ux.1 :=
-      (hmap.2.1 ux).trans (axisExtensionFun_of_mem_xAxis hF hDrop ax ax' ux.2).symm
+      (hmap.1 ux).trans (axisExtensionFun_of_mem_xAxis hF hDrop ax ax' ux.2).symm
     obtain ⟨s, hs_in, hs_out⟩ := axisExtensionFun_dir_ray hF hDrop ax ax' ux.2 hux_ne
     have hss : s = sx := by
       by_contra hne
@@ -1359,7 +1357,7 @@ theorem theorem5_existsUnique_rigidMotion_of_axisSystem (hF : EuclidFoundation L
     rwa [heq]
   have hφuy_ray : φ uy.1 ∈ ray B ax'.origin uy'.1 \ {ax'.origin} := by
     have heq : φ uy.1 = axisExtensionFun hF hDrop ax ax' uy.1 :=
-      (hmap.2.2 uy).trans (axisExtensionFun_of_mem_yAxis hF hDrop ax ax' uy.2).symm
+      (hmap.2 uy).trans (axisExtensionFun_of_mem_yAxis hF hDrop ax ax' uy.2).symm
     obtain ⟨s, hs_in, hs_out⟩ := axisExtensionFun_dir_ray_y hF hDrop ax ax' uy.2 huy_ne
     have hss : s = sy := by
       by_contra hne

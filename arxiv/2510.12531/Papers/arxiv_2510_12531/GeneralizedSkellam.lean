@@ -23,9 +23,9 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 
 Formalizes Section 2.1.2 (lines 390–439) of Cinque and Orsingher (*Interacting point processes*,
 `arXiv:2510.12531v1`); Remark 2.5 (order `K`, lines 441–452) is formalized in `OrderKSkellam`:
-- infinitesimal model `(2.13)` (`IsBidimGeneralizedSkellamProcess`) and explicit
+- infinitesimal model `(2.19)` (`IsBidimGeneralizedSkellamProcess`) and explicit
   independent-Poisson witness (`exists_isBidimGeneralizedSkellamProcess`);
-- Theorem 2.2 `(2.14)`–`(2.16)`: joint complex Laurent PGF (`mvComplexLaurentPGF_sub`,
+- Theorem 2.2 `(2.20)`–`(2.22)`: joint complex Laurent PGF (`mvComplexLaurentPGF_sub`,
   `mvComplexLaurentPGF_eval`), joint independent-Poisson laws (`identDistrib_sub`,
   `identDistrib_finset`, `identDistrib_fin`, `identDistrib_eval`), marginal generalized Skellam
   laws (`marginal_fst`, `marginal_snd`), and definitional API (`bidimGeneralizedSkellamSum₁_def`,
@@ -33,15 +33,15 @@ Formalizes Section 2.1.2 (lines 390–439) of Cinque and Orsingher (*Interacting
 
 ## Source correspondence
 
-- Eq. `(2.13)`, lines 390–420.
-- Theorem 2.2, `(2.14)`–`(2.16)`,
+- Eqs. `(2.18)`–`(2.19)`, lines 390–420.
+- Theorem 2.2, `(2.20)`–`(2.22)`,
   lines 423–439.
 
 ## Formalization Notes
 
-- Eq. `(2.13)` (`arXiv:2510.12531v1`, line 412): $\delta_i^1(t)$ is a typographical slip for
+- Eq. `(2.19)` (`arXiv:2510.12531v1`, line 412): $\delta_i^1(t)$ is a typographical slip for
   $\delta^1(t)$.
-- Eqs. `(2.14)`–`(2.15)` (`arXiv:2510.12531v1`, lines 426–427): stated without $(n_1, n_2)$
+- Eqs. `(2.20)`–`(2.21)` (`arXiv:2510.12531v1`, lines 426–427): stated without $(n_1, n_2)$
   (exact for $(n_1, n_2) = (0, 0)$); Theorem 2.2 includes initial shifts $n_1, n_2$.
 -/
 
@@ -54,9 +54,9 @@ open scoped ENNReal NNReal ProbabilityTheory Topology
 
 namespace Papers.arxiv_2510_12531
 
-/-! ### 1. Bidimensional generalized Skellam model `(2.13)` -/
+/-! ### 1. Bidimensional generalized Skellam model `(2.19)` -/
 
-/-- Infinitesimal jump rate of step `v : ℤ × ℤ` at time `t` in model `(2.13)`. -/
+/-- Infinitesimal jump rate of step `v : ℤ × ℤ` at time `t` in model `(2.19)`. -/
 @[expose]
 def bidimGeneralizedSkellamStepRate (I₁ I₂ : Finset ℤ) (N₁ N₂ : Finset ℕ)
     (lam₁ lam₂ : ℤ → ℝ → ℝ) (delta₁ delta₂ : ℝ → ℝ) (eta₁₂ eta₂₁ : ℕ → ℝ → ℝ)
@@ -77,7 +77,7 @@ lemma bidimGeneralizedSkellamStepRate_def (I₁ I₂ : Finset ℤ) (N₁ N₂ : 
         (if v.1 < 0 ∧ v.2 = -v.1 ∧ v.1.natAbs ∈ N₁ then eta₁₂ v.1.natAbs t else 0) +
         (if v.2 < 0 ∧ v.1 = -v.2 ∧ v.2.natAbs ∈ N₂ then eta₂₁ v.2.natAbs t else 0) := by rfl
 
-/-- Total infinitesimal jump rate in the `(0, 0)` stay probability of `(2.13)`. -/
+/-- Total infinitesimal jump rate in the `(0, 0)` stay probability of `(2.19)`. -/
 @[expose]
 def bidimGeneralizedSkellamTotalRate (I₁ I₂ : Finset ℤ) (N₁ N₂ : Finset ℕ)
     (lam₁ lam₂ : ℤ → ℝ → ℝ) (delta₁ delta₂ : ℝ → ℝ) (eta₁₂ eta₂₁ : ℕ → ℝ → ℝ) (t : ℝ) : ℝ :=
@@ -91,7 +91,7 @@ lemma bidimGeneralizedSkellamTotalRate_def (I₁ I₂ : Finset ℤ) (N₁ N₂ :
         (∑ j ∈ I₂, delta₁ t * lam₂ j t) + (∑ h ∈ N₁, eta₁₂ h t) +
         (∑ k ∈ N₂, eta₂₁ k t) := by rfl
 
-/-- Finite support of nonzero jump steps in `(2.13)`. -/
+/-- Finite support of nonzero jump steps in `(2.19)`. -/
 @[expose]
 def bidimGeneralizedSkellamJumpSet (I₁ I₂ : Finset ℤ) (N₁ N₂ : Finset ℕ) : Finset (ℤ × ℤ) :=
   (I₁ ×ˢ I₂) ∪ (I₁.image (·, (0 : ℤ))) ∪ (I₂.image ((0 : ℤ), ·)) ∪
@@ -106,9 +106,9 @@ theorem zero_notMem_bidimGeneralizedSkellamJumpSet {I₁ I₂ : Finset ℤ} {N�
     fun j hj _ h2 ↦ h0I₂ (h2 ▸ hj)⟩, fun h hm h1 _ ↦ h0N₁ ((by omega : h = 0) ▸ hm)⟩,
     fun k hk h1 _ ↦ h0N₂ ((by omega : k = 0) ▸ hk)⟩
 
-/-- A **bidimensional generalized Skellam-type interacting process** (`Eq. (2.13)`) is a
+/-- A **bidimensional generalized Skellam-type interacting process** (`Eq. (2.19)`) is a
 $\mathbb{Z}^2$-valued process $(X_1, X_2)$ starting a.s. at $(n_1, n_2)$, with independent
-increments, left-continuity in probability, and the infinitesimal jump rates `(2.13)`. -/
+increments, left-continuity in probability, and the infinitesimal jump rates `(2.19)`. -/
 def IsBidimGeneralizedSkellamProcess {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (X₁ X₂ : ℝ → Ω → ℤ) (n₁ n₂ : ℤ) (I₁ I₂ : Finset ℤ) (N₁ N₂ : Finset ℕ)
     (lam₁ lam₂ : ℤ → ℝ → ℝ) (delta₁ delta₂ : ℝ → ℝ) (eta₁₂ eta₂₁ : ℕ → ℝ → ℝ) : Prop :=
@@ -150,7 +150,7 @@ theorem isBidimGeneralizedSkellamProcess_iff {Ω : Type*} [MeasurableSpace Ω]
 private abbrev BidimIdx (I₁ I₂ : Finset ℤ) (N₁ N₂ : Finset ℕ) : Type :=
   I₁ ⊕ I₂ ⊕ (I₁ × I₂) ⊕ N₁ ⊕ N₂
 
-/-- Packs the five independent Poisson families `(N₁I, N₂I, NI, N₁N, N₂N)` of `(2.14)`–`(2.16)`
+/-- Packs the five independent Poisson families `(N₁I, N₂I, NI, N₁N, N₂N)` of `(2.20)`–`(2.22)`
 into a single indexed family on `I₁ ⊕ I₂ ⊕ (I₁ × I₂) ⊕ N₁ ⊕ N₂`. -/
 @[expose]
 def bidimPoissonFamily {Ω' : Type*} {I₁ I₂ : Finset ℤ} {N₁ N₂ : Finset ℕ}
@@ -438,9 +438,9 @@ theorem exists_isBidimGeneralizedSkellamProcess (n₁ n₂ : ℤ) (I₁ I₂ : F
     I₁ I₂ N₁ N₂ h0I₁ h0I₂ h0N₁ h0N₂ hl₁ hl₂ hd₁ hd₂ he₁₂ he₂₁ hcl₁ hcl₂ hcd₁ hcd₂ hce₁₂ hce₂₁
     hM hind⟩
 
-/-! ### 2. Joint complex PGF, Theorem 2.2 `(2.14)`–`(2.16)`, and marginals -/
+/-! ### 2. Joint complex PGF, Theorem 2.2 `(2.20)`–`(2.22)`, and marginals -/
 
-/-- First coordinate Poisson-sum formula `(2.14)` (including initial state `n₁`). -/
+/-- First coordinate Poisson-sum formula `(2.20)` (including initial state `n₁`). -/
 @[expose]
 def bidimGeneralizedSkellamSum₁ (n₁ : ℤ) (I₁ I₂ : Finset ℤ) (N₁ N₂ : Finset ℕ)
     (N₁I : I₁ → ℕ) (NI : I₁ → I₂ → ℕ) (N₁N : N₁ → ℕ) (N₂N : N₂ → ℕ) : ℤ :=
@@ -453,7 +453,7 @@ lemma bidimGeneralizedSkellamSum₁_def (n₁ : ℤ) (I₁ I₂ : Finset ℤ) (N
       n₁ + ∑ h : I₁, (h : ℤ) * (N₁I h : ℤ) + ∑ h : I₁, (h : ℤ) * ∑ k : I₂, (NI h k : ℤ) +
         ∑ h : N₁, (-(h : ℤ)) * (N₁N h : ℤ) + ∑ k : N₂, (k : ℤ) * (N₂N k : ℤ) := rfl
 
-/-- Second coordinate Poisson-sum formula `(2.15)` (including initial state `n₂`). -/
+/-- Second coordinate Poisson-sum formula `(2.21)` (including initial state `n₂`). -/
 @[expose]
 def bidimGeneralizedSkellamSum₂ (n₂ : ℤ) (I₁ I₂ : Finset ℤ) (N₁ N₂ : Finset ℕ)
     (N₂I : I₂ → ℕ) (NI : I₁ → I₂ → ℕ) (N₁N : N₁ → ℕ) (N₂N : N₂ → ℕ) : ℤ :=
@@ -484,7 +484,7 @@ private lemma bidimSum_kappa_eq {Ω' : Type*} (n₁ n₂ : ℤ) {I₁ I₂ : Fin
   · rw [Finset.sum_comm (s := Finset.univ) (t := Finset.univ)]
     simp_rw [mul_comm (_ : ℤ) (_ : ℤ)]; ring
 
-/-- Marginal jump set of the first component `X₁` in `(2.13)`. -/
+/-- Marginal jump set of the first component `X₁` in `(2.19)`. -/
 @[expose]
 def bidimMarginalJumpSet₁ (I₁ : Finset ℤ) (N₁ N₂ : Finset ℕ) : Finset ℤ :=
   I₁ ∪ N₁.image (fun h : ℕ ↦ -(h : ℤ)) ∪ N₂.image (fun k : ℕ ↦ (k : ℤ))
@@ -493,12 +493,12 @@ lemma bidimMarginalJumpSet₁_def (I₁ : Finset ℤ) (N₁ N₂ : Finset ℕ) :
     bidimMarginalJumpSet₁ I₁ N₁ N₂ =
       I₁ ∪ N₁.image (fun h : ℕ ↦ -(h : ℤ)) ∪ N₂.image (fun k : ℕ ↦ (k : ℤ)) := rfl
 
-/-- Marginal jump set of the second component `X₂` in `(2.13)`. -/
+/-- Marginal jump set of the second component `X₂` in `(2.19)`. -/
 @[expose]
 def bidimMarginalJumpSet₂ (I₂ : Finset ℤ) (N₁ N₂ : Finset ℕ) : Finset ℤ :=
   bidimMarginalJumpSet₁ I₂ N₂ N₁
 
-/-- Marginal jump rate of `X₁` at nonzero jump `m : ℤ` in `(2.13)`. -/
+/-- Marginal jump rate of `X₁` at nonzero jump `m : ℤ` in `(2.19)`. -/
 @[expose]
 def bidimMarginalRate₁ (I₁ I₂ : Finset ℤ) (N₁ N₂ : Finset ℕ)
     (lam₁ lam₂ : ℤ → ℝ → ℝ) (delta₂ : ℝ → ℝ) (eta₁₂ eta₂₁ : ℕ → ℝ → ℝ) (m : ℤ) (t : ℝ) : ℝ :=
@@ -513,7 +513,7 @@ lemma bidimMarginalRate₁_def (I₁ I₂ : Finset ℤ) (N₁ N₂ : Finset ℕ)
         (if m < 0 ∧ m.natAbs ∈ N₁ then eta₁₂ m.natAbs t else 0) +
         (if 0 < m ∧ m.natAbs ∈ N₂ then eta₂₁ m.natAbs t else 0) := rfl
 
-/-- Marginal jump rate of `X₂` at nonzero jump `m : ℤ` in `(2.13)`. -/
+/-- Marginal jump rate of `X₂` at nonzero jump `m : ℤ` in `(2.19)`. -/
 @[expose]
 def bidimMarginalRate₂ (I₁ I₂ : Finset ℤ) (N₁ N₂ : Finset ℕ)
     (lam₁ lam₂ : ℤ → ℝ → ℝ) (delta₁ : ℝ → ℝ) (eta₁₂ eta₂₁ : ℕ → ℝ → ℝ) (m : ℤ) (t : ℝ) : ℝ :=
@@ -793,7 +793,7 @@ variable
 include hproc h0I₁ h0I₂ h0N₁ h0N₂ hl₁ hl₂ hd₁ hd₂ he₁₂ he₂₁ hcl₁ hcl₂ hcd₁ hcd₂ hce₁₂ hce₂₁
 
 omit hd₁ in
-/-- First component `X₁` of `(2.13)` is a non-homogeneous generalized Skellam process. -/
+/-- First component `X₁` of `(2.19)` is a non-homogeneous generalized Skellam process. -/
 theorem IsBidimGeneralizedSkellamProcess.marginal_fst :
     IsGeneralizedSkellamProcess P X₁ n₁ (bidimMarginalJumpSet₁ I₁ N₁ N₂)
       (bidimMarginalRate₁ I₁ I₂ N₁ N₂ lam₁ lam₂ delta₂ eta₁₂ eta₂₁) := by
@@ -958,7 +958,7 @@ theorem IsBidimGeneralizedSkellamProcess.marginal_fst :
   rw [(hid.comp (Measurable.of_discrete (f := fun k : ℤ ↦ u ^ k))).integral_eq]; exact hS.2
 
 omit hd₂ in
-/-- Second component `X₂` of `(2.13)` is a non-homogeneous generalized Skellam process. -/
+/-- Second component `X₂` of `(2.19)` is a non-homogeneous generalized Skellam process. -/
 theorem IsBidimGeneralizedSkellamProcess.marginal_snd :
     IsGeneralizedSkellamProcess P X₂ n₂ (bidimMarginalJumpSet₂ I₂ N₁ N₂)
       (bidimMarginalRate₂ I₁ I₂ N₁ N₂ lam₁ lam₂ delta₁ eta₁₂ eta₂₁) :=
@@ -1006,7 +1006,7 @@ private lemma bidim_witness_proc :
     (congrArg Prod.snd (bidimSum_kappa_eq n₁ n₂ N₁I N₂I NI N₁N N₂N t ω')).symm
   rwa [heq1, heq2] at h
 
-/-- Increment equality in law for Theorem 2.2 (`(2.14)`–`(2.16)`). -/
+/-- Increment equality in law for Theorem 2.2 (`(2.20)`–`(2.22)`). -/
 theorem IsBidimGeneralizedSkellamProcess.identDistrib_sub {s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) :
     IdentDistrib (fun ω ↦ (X₁ t ω - X₁ s ω, X₂ t ω - X₂ s ω))
       (fun ω' ↦
@@ -1043,7 +1043,7 @@ theorem IsBidimGeneralizedSkellamProcess.identDistrib_sub {s t : ℝ} (hs : 0 �
         hs hst (hz 0) (hz 1)]
   exact hid.comp (Measurable.of_discrete (f := fun v : Fin 2 → ℤ ↦ (v 0, v 1)))
 
-/-- Finite-dimensional equality in law (`T : Finset ℝ≥0`) for Theorem 2.2 (`(2.14)`–`(2.16)`). -/
+/-- Finite-dimensional equality in law (`T : Finset ℝ≥0`) for Theorem 2.2 (`(2.20)`–`(2.22)`). -/
 theorem IsBidimGeneralizedSkellamProcess.identDistrib_finset (T : Finset ℝ≥0) :
     IdentDistrib (fun ω (t : T) ↦ (X₁ (t : ℝ) ω, X₂ (t : ℝ) ω))
       (fun ω' (t : T) ↦
@@ -1074,7 +1074,7 @@ theorem IsBidimGeneralizedSkellamProcess.identDistrib_fin {m : ℕ} (t : Fin m �
     (measurable_pi_iff.mpr fun i ↦
       measurable_pi_apply ⟨t i, Finset.mem_image_of_mem _ (Finset.mem_univ i)⟩)
 
-/-- Single-time joint equality in law at `t ≥ 0` for Theorem 2.2 (`(2.14)`–`(2.16)`). -/
+/-- Single-time joint equality in law at `t ≥ 0` for Theorem 2.2 (`(2.20)`–`(2.22)`). -/
 theorem IsBidimGeneralizedSkellamProcess.identDistrib_eval {t : ℝ} (ht : 0 ≤ t) :
     IdentDistrib (fun ω ↦ (X₁ t ω, X₂ t ω))
       (fun ω' ↦

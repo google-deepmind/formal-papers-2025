@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Poisson.Basic
 
 Canonical Skellam-family process definitions and non-degenerate witnesses for Sections 1–2 of
 Cinque and Orsingher (*Interacting point processes*, `arXiv:2510.12531`):
-- modified Bessel representation `(2.8)` of the Skellam mass function
+- modified Bessel representation `(2.7)` of the Skellam mass function
   (`skellamMeasure_real_singleton_eq_besselI`);
 - non-homogeneous classical Skellam processes (`IsNonhomogeneousSkellamProcess`) and their
   Poisson-difference construction (`isNonhomogeneousSkellamProcess_of_indep_poisson`,
@@ -53,7 +53,7 @@ Cinque and Orsingher (*Interacting point processes*, `arXiv:2510.12531`):
 
 - Equation `(1.1)`, lines 155–160.
 - Equation `(2.1)`, lines 189–209.
-- Equation `(2.8)`, lines 250–254.
+- Equation `(2.7)`, lines 250–254.
 
 ## Formalization Notes
 
@@ -69,7 +69,7 @@ open scoped ENNReal NNReal ProbabilityTheory Topology
 
 namespace Papers.arxiv_2510_12531
 
-/-! ### 1. Skellam Bessel mass identity `(2.8)` and non-homogeneous Skellam processes -/
+/-! ### 1. Skellam Bessel mass identity `(2.7)` and non-homogeneous Skellam processes -/
 
 private lemma skellamMeasure_real_singleton_natCast_eq_besselI {r₁ r₂ : ℝ≥0}
     (h₁ : 0 < r₁) (h₂ : 0 < r₂) (m : ℕ) :
@@ -130,7 +130,7 @@ private lemma skellamMeasure_real_singleton_natCast_eq_besselI {r₁ r₂ : ℝ�
     _ = Real.exp (-(r₁ : ℝ)) * (r₁ : ℝ) ^ (j + m) / ((j + m).factorial : ℝ) *
           (Real.exp (-(r₂ : ℝ)) * (r₂ : ℝ) ^ j / (j.factorial : ℝ)) := by ring
 
-/-- **Modified Bessel representation of the Skellam mass function (Eq. `(2.8)`)**:
+/-- **Modified Bessel representation of the Skellam mass function (Eq. `(2.7)`)**:
 for strictly positive parameters $r_1, r_2 > 0$ and any $n \in \mathbb{Z}$,
 $$\mathrm{Skellam}(r_1, r_2)(\{n\})
   = e^{-(r_1 + r_2)} \left(\sqrt{\frac{r_1}{r_2}}\right)^n I_n\!\left(2\sqrt{r_1 r_2}\right).$$ -/
@@ -513,6 +513,7 @@ theorem exists_isGeneralizedSkellamProcess (n₀ : ℤ) (I : Finset ℤ) {lam : 
 /-! ### 3. Two-group interacting Skellam-type processes `(2.1)` -/
 
 /-- The $8$ nonzero unit jump directions in the two-group interacting Skellam model `(2.1)`. -/
+@[expose]
 def interactingSkellamStep : Fin 8 → ℤ × ℤ
   | 0 => (1, 1)
   | 1 => (-1, -1)
@@ -525,6 +526,7 @@ def interactingSkellamStep : Fin 8 → ℤ × ℤ
 
 /-- The $8$ infinitesimal jump-rate functions corresponding to `interactingSkellamStep` in
 Eq. `(2.1)`. -/
+@[expose]
 def interactingSkellamRate (lam₁ lam₂ mu₁ mu₂ delta₁ delta₂ eta₁₂ eta₂₁ : ℝ → ℝ) :
     Fin 8 → ℝ → ℝ
   | 0 => fun t ↦ lam₁ t * lam₂ t
@@ -547,7 +549,7 @@ lemma interactingSkellamTotalRate_def (lam₁ lam₂ mu₁ mu₂ delta₁ delta�
     interactingSkellamTotalRate lam₁ lam₂ mu₁ mu₂ delta₁ delta₂ eta₁₂ eta₂₁ t =
       ∑ j : Fin 8, interactingSkellamRate lam₁ lam₂ mu₁ mu₂ delta₁ delta₂ eta₁₂ eta₂₁ j t := by rfl
 
-/-- Explicit expanded formula for `interactingSkellamTotalRate` matching `(2.1)` and `(2.9)`. -/
+/-- Explicit expanded formula for `interactingSkellamTotalRate` matching `(2.1)` and `(2.11)`. -/
 theorem interactingSkellamTotalRate_eq (lam₁ lam₂ mu₁ mu₂ delta₁ delta₂ eta₁₂ eta₂₁ : ℝ → ℝ)
     (t : ℝ) :
     interactingSkellamTotalRate lam₁ lam₂ mu₁ mu₂ delta₁ delta₂ eta₁₂ eta₂₁ t =

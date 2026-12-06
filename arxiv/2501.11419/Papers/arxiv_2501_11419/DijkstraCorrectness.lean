@@ -294,6 +294,7 @@ noncomputable def alg1PrimeStep (T : TimeDependentNetwork V W) (s : V) (a : W)
 theorem alg1PrimeStep_of_done (T : TimeDependentNetwork V W) (s : V) (a : W)
     {st : DijkstraState V W} (h : st.done = true) :
     alg1PrimeStep T s a st = st := by
+  cases T
   unfold alg1PrimeStep
   simp [h]
 
@@ -1116,5 +1117,9 @@ theorem alg1_ln_correct (N : LNNetwork V) (s t : V) (a : NNReal) :
   simpa only [heq] using alg1Prime_ln_correct N s t a
 
 end LNCorrectness
+
+attribute [nolint defsWithUnderscore] DijkstraState.settled DijkstraState.cost
+  DijkstraState.parent DijkstraState.done DijkstraState.steps initDijkstraState extractMinVertex
+  reconstructWalk alg1PrimeStep alg1Prime alg1Step alg1 TDNDoneSpec
 
 end Papers.arxiv_2501_11419

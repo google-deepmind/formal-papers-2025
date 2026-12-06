@@ -57,6 +57,7 @@ variable {n m : ℕ}
 
 /-- Maximum row index `max_{i ∈ [1, m], r' ∈ G} r'[i]` appearing in a tuple set `G`
 (`lemma 1`, `main.tex:325`). -/
+@[nolint defsWithUnderscore]
 def cliqueMaxIndex (G : Finset (AlignedTuple n m)) : ℕ :=
   G.sup fun g ↦ (Finset.univ : Finset (Fin m)).sup fun i ↦ (g i).1
 
@@ -111,6 +112,7 @@ variable {n m : ℕ}
 /-- Greedily extends a pairwise-conflicting clique `G` with the maximal prefix of `rest` whose
 elements conflict with every element currently in `G`, stopping right before the first
 non-conflicting tuple (without dropping it; `main.tex:282`). -/
+@[nolint defsWithUnderscore]
 def takeClique (G : List (AlignedTuple n m)) :
     List (AlignedTuple n m) → List (AlignedTuple n m) × List (AlignedTuple n m)
   | [] => (G, [])
@@ -264,6 +266,7 @@ variable {n m : ℕ}
 /-- Recursive clique-scanning Greedy composition (`main.tex:280-309`): iteratively extracts a
 maximal pairwise-conflicting clique `G` of currently feasible candidates and adds a
 maximum-weight tuple from `G` to `R_m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def greedyComposeAux (W : AlignedTuple n m → ℝ)
     (R_m : Finset (AlignedTuple n m)) (rem : List (AlignedTuple n m)) :
     Finset (AlignedTuple n m) :=
@@ -285,6 +288,7 @@ noncomputable def greedyComposeAux (W : AlignedTuple n m → ℝ)
 termination_by rem.length
 
 /-- Greedy-based time series composing algorithm (`main.tex:280-309`) starting from `R_m = ∅`. -/
+@[nolint defsWithUnderscore]
 noncomputable def greedyCompose (W : AlignedTuple n m → ℝ)
     (rc : List (AlignedTuple n m)) : Finset (AlignedTuple n m) :=
   greedyComposeAux W ∅ rc
@@ -518,22 +522,26 @@ section ExpectationStrategy
 variable {n m : ℕ}
 
 /-- Full future non-conflicting candidate list `E(g) = {r ∈ tail | r ≭ g}` (`main.tex:321`). -/
+@[nolint defsWithUnderscore]
 def expectationFutureFull (tail : List (AlignedTuple n m))
     (g : AlignedTuple n m) : List (AlignedTuple n m) :=
   tail.filter fun r ↦ decide (¬ Conflicts r g)
 
 /-- Conflict-pruned future list `{r ∈ tail | r ≭ g ∧ ∃ g' ∈ G, r ≍ g'}` (`main.tex:323`). -/
+@[nolint defsWithUnderscore]
 def expectationFutureConf (G tail : List (AlignedTuple n m))
     (g : AlignedTuple n m) : List (AlignedTuple n m) :=
   tail.filter fun r ↦ decide (¬ Conflicts r g ∧ ∃ g' ∈ G, Conflicts r g')
 
 /-- Full expectation score `W(g) + ∑_{r ∈ E(g)} W(r)` (`main.tex:321, 328`). -/
+@[nolint defsWithUnderscore]
 def expectationScoreFull (W : AlignedTuple n m → ℝ)
     (tail : List (AlignedTuple n m)) (g : AlignedTuple n m) : ℝ :=
   W g + ((expectationFutureFull tail g).map W).sum
 
 /-- Pruned expectation score restricting `E(g)` to tuples conflicting with at least one
 element of `G` (`main.tex:323, 328`). -/
+@[nolint defsWithUnderscore]
 def expectationScore (W : AlignedTuple n m → ℝ)
     (G tail : List (AlignedTuple n m)) (g : AlignedTuple n m) : ℝ :=
   W g + ((expectationFutureConf G tail g).map W).sum
@@ -622,6 +630,7 @@ theorem expectationScore_le_iff_full (W : AlignedTuple n m → ℝ)
 
 /-- Recursive clique-scanning Expectation composition (`main.tex:319-328`): at each feasible
 clique `G`, selects `g* ∈ G` maximizing `expectationScore W G tail`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectationComposeAux (W : AlignedTuple n m → ℝ)
     (R_m : Finset (AlignedTuple n m)) (rem : List (AlignedTuple n m)) :
     Finset (AlignedTuple n m) :=
@@ -644,6 +653,7 @@ noncomputable def expectationComposeAux (W : AlignedTuple n m → ℝ)
 termination_by rem.length
 
 /-- Expectation-based time series composing algorithm (`main.tex:319-328`) starting from `∅`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectationCompose (W : AlignedTuple n m → ℝ)
     (rc : List (AlignedTuple n m)) : Finset (AlignedTuple n m) :=
   expectationComposeAux W ∅ rc

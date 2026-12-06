@@ -21,16 +21,16 @@ import TauCeti.Probability.Distributions.Pareto.PDF
 # Pareto Sample Model and Sufficiency of Order-Statistic Pair
 
 This module formalizes the two-parameter Pareto i.i.d. model and sufficiency reduction in
-Section 3.2 (`sec:pareto-grow`, `main.tex:419-424`) of `arXiv:2512.16759`:
+Appendix B.3 (`sec:pareto-grow`, `main.tex:370-375`) of `arXiv:2512.16759v2`:
 
 - **Model and statistics**: parameter space `ParetoParam = (0, ∞) × (0, ∞)`, i.i.d. product
   measure `paretoSampleMeasure n m α`, sample minimum `sampleMin`, and log-spacing sum
   `paretoLogSpacing`.
-- **Joint density factorization (`main.tex:421`)**: `prod_paretoPDFReal_eq` establishes the exact
+- **Joint density factorization (`main.tex:373`)**: `prod_paretoPDFReal_eq` establishes the exact
   factorization `∏ᵢ p_{m,α}(xᵢ) = αⁿ m^{nα} x_{(1)}^{-n(α+1)} exp(-(α+1) ∑ᵢ log(xᵢ / x_{(1)}))`
   on `{x | ∀ i, m ≤ x i}`, and `pareto_density_unscaled_formula_ne` exhibits a concrete
-  counterexample to the unscaled formula in `main.tex:421` that omitted `x_{(1)}^{-n(α+1)}`.
-- **Sufficiency (`main.tex:422-423`)**: `isSufficientStatistic_pareto` proves that
+  counterexample to the unscaled formula in `main.tex:373` that omitted `x_{(1)}^{-n(α+1)}`.
+- **Sufficiency (`main.tex:375`)**: `isSufficientStatistic_pareto` proves that
   `x ↦ (sampleMin x, paretoLogSpacing x)` is a sufficient statistic for the full two-parameter
   Pareto family `{Pareto(m, α)⊗ⁿ : m > 0, α > 0}` when `n ≥ 2` (in fact for any `n ≥ 1`).
 
@@ -46,14 +46,14 @@ Section 3.2 (`sec:pareto-grow`, `main.tex:419-424`) of `arXiv:2512.16759`:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2512.16759`):
+From `main.tex` (`arXiv:2512.16759v2`):
 
-- Section 3.2 (`main.tex:419-423`): i.i.d. `Pareto(m, α)` joint density factorization and
+- Appendix B.3 (`main.tex:370-375`): i.i.d. `Pareto(m, α)` joint density factorization and
   sufficiency of `(X_{(1)}, ∑ᵢ log(Xᵢ / X_{(1)}))` for `(m, α)`.
 
 ## Formalization Notes
 
-In `main.tex:421`, the joint density factorization omits the factor `x_{(1)}^{-n(α + 1)}` on the
+In `main.tex:373`, the joint density factorization omits the factor `x_{(1)}^{-n(α + 1)}` on the
 right-hand side; `pareto_density_unscaled_formula_ne` witnesses this discrepancy at `n = 2`,
 `m = 1`, `α = 1`, `x = (2, 2)`, and `prod_paretoPDFReal_eq` proves the sharp corrected
 factorization preserving Neyman factorization. See `README.md#formalization-notes`.
@@ -71,10 +71,12 @@ namespace Papers.arxiv_2512_16759
 section ParetoModel
 
 /-- Parameter space `(m, α) ∈ (0, ∞) × (0, ∞)` for the two-parameter Pareto family
-`Pareto(m, α)` (`main.tex:419`). -/
+`Pareto(m, α)` (`main.tex:371`). -/
+@[nolint defsWithUnderscore]
 abbrev ParetoParam : Type := {p : ℝ × ℝ // 0 < p.1 ∧ 0 < p.2}
 
-/-- Joint law of `n` i.i.d. `Pareto(m, α)` random variables on `Fin n → ℝ` (`main.tex:419`). -/
+/-- Joint law of `n` i.i.d. `Pareto(m, α)` random variables on `Fin n → ℝ` (`main.tex:371`). -/
+@[nolint defsWithUnderscore]
 noncomputable def paretoSampleMeasure (n : ℕ) (m α : ℝ) : Measure (Fin n → ℝ) :=
   Measure.pi fun _ : Fin n ↦ paretoMeasure m α
 
@@ -89,7 +91,8 @@ lemma isProbabilityMeasure_paretoSampleMeasure {n : ℕ} {m α : ℝ} (hm : 0 < 
   infer_instance
 
 /-- Sample minimum `X_{(1)} = min(X₁, ..., Xₙ)` on `Fin n → ℝ`, defaulting to `0` when `n = 0`
-(`main.tex:423`). -/
+(`main.tex:375`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sampleMin {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   if h : 0 < n then (Finset.univ : Finset (Fin n)).inf' ⟨⟨0, h⟩, Finset.mem_univ _⟩ x else 0
 
@@ -125,7 +128,8 @@ lemma lt_sampleMin_iff {n : ℕ} (hn : 0 < n) {x : Fin n → ℝ} {m : ℝ} :
   obtain ⟨i, _, hi⟩ := Finset.exists_mem_eq_inf' _ x
   exact hi ▸ h i
 
-/-- Log-spacing sum `∑ᵢ log(Xᵢ / X_{(1)})` on `Fin n → ℝ` (`main.tex:421`). -/
+/-- Log-spacing sum `∑ᵢ log(Xᵢ / X_{(1)})` on `Fin n → ℝ` (`main.tex:373`). -/
+@[nolint defsWithUnderscore]
 noncomputable def paretoLogSpacing {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, Real.log (x i / sampleMin x)
 
@@ -150,7 +154,7 @@ lemma paretoLogSpacing_nonneg {n : ℕ} {x : Fin n → ℝ} (hx : ∀ i : Fin n,
     simp [paretoLogSpacing_def]
 
 /-- Joint density factorization for `n` i.i.d. `Pareto(m, α)` observations on `{x | ∀ i, m ≤ x i}`
-(`main.tex:421`). -/
+(`main.tex:373`). -/
 theorem prod_paretoPDFReal_eq {n : ℕ} (hn : 0 < n) {m α : ℝ} (hm : 0 < m)
     {x : Fin n → ℝ} (hx : ∀ i : Fin n, m ≤ x i) :
     ∏ i : Fin n, paretoPDFReal m α (x i) =
@@ -185,7 +189,7 @@ theorem prod_paretoPDFReal_eq {n : ℕ} (hn : 0 < n) {m α : ℝ} (hm : 0 < m)
     congr 1; ring
   rw [hm_pow, hmin_pow]
 
-/-- Counterexample showing that the unscaled formula in `main.tex:421` (which omits the factor
+/-- Counterexample showing that the unscaled formula in `main.tex:373` (which omits the factor
 `x_{(1)}^{-n(α + 1)}`) fails even for `n = 2`, `m = 1`, `α = 1`, `x = (2, 2)`. -/
 theorem pareto_density_unscaled_formula_ne :
     let n : ℕ := 2
@@ -496,7 +500,7 @@ private lemma nonnegCondExp_withDensity_comap {Ω 𝒮 : Type*} {mΩ : Measurabl
   exact congrArg ENNReal.ofReal (hω k)
 
 /-- Sufficiency of `(X_{(1)}, ∑ᵢ log(Xᵢ / X_{(1)}))` for the two-parameter Pareto family
-`{Pareto(m, α)⊗ⁿ : m > 0, α > 0}` (`main.tex:422-423`). -/
+`{Pareto(m, α)⊗ⁿ : m > 0, α > 0}` (`main.tex:375`). -/
 theorem isSufficientStatistic_pareto {n : ℕ} (hn : 0 < n) :
     IsSufficientStatistic (fun p : ParetoParam ↦ paretoSampleMeasure n p.1.1 p.1.2)
       Set.univ (fun x : Fin n → ℝ ↦ (sampleMin x, paretoLogSpacing x)) := by

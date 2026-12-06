@@ -21,10 +21,9 @@ public import Papers.arxiv_2509_00913.NetworkLinearSystems
 /-!
 # Directed Graph Survey and Source/Sink Elimination (Section S.5.B, Algorithm 1)
 
-Formalizes Section S.5.B, Table IV (`\label{tab:incidence_complexity}`), Figure S.10(o), and
-Algorithm 1 (`\label{alg:source_sink}`) from Shetty et al., *"Do quantum linear solvers offer
-advantage for networks-based system of linear equations?"* (`arXiv:2509.00913v1`), under standard
-Lean axioms.
+Formalizes Section S.5.B, Table IV, Figure S.10(o), and Algorithm 1 from Shetty et al., *"Do
+quantum linear solvers offer advantage for networks-based system of linear equations?"*
+(`arXiv:2509.00913v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -67,20 +66,22 @@ Lean axioms.
 * Section S.5.B (Algorithm 1), Table IV, and Figure S.10(o).
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2509_00913
 open scoped Matrix
 
 /-! ### 1. Paley Directed Graphs (`S.5.B.1 (1)`) -/
 section PaleyGraph
 /-- Paley directed graph on `ZMod p`: arc `(u, v)` iff `u ≠ v` and `IsSquare (u - v)`. -/
-def directedPaleyGraph (p : ℕ) : Digraph (ZMod p) where Adj u v := u ≠ v ∧ IsSquare (u - v)
+@[expose, nolint defsWithUnderscore] def directedPaleyGraph (p : ℕ) : Digraph (ZMod p) where
+  Adj u v := u ≠ v ∧ IsSquare (u - v)
 /-- Definitional expansion of `directedPaleyGraph`. -/
 theorem directedPaleyGraph_def (p : ℕ) :
     directedPaleyGraph p = ⟨fun u v ↦ u ≠ v ∧ IsSquare (u - v)⟩ := rfl
 /-- Adjacency characterization for `directedPaleyGraph`. -/
 @[simp, grind =] theorem directedPaleyGraph_adj {p : ℕ} {u v : ZMod p} :
     (directedPaleyGraph p).Adj u v ↔ u ≠ v ∧ IsSquare (u - v) := Iff.rfl
+@[nolint defsWithUnderscore]
 instance instDecidableRelDirectedPaleyGraphAdj (p : ℕ) [NeZero p] :
     DecidableRel (directedPaleyGraph p).Adj := fun u v ↦
   inferInstanceAs (Decidable (u ≠ v ∧ ∃ x : ZMod p, u - v = x * x))
@@ -212,7 +213,7 @@ private lemma finiteConditionNumber_lapMatrix_top {V : Type*} [Fintype V] [Decid
   rw [← hx, smul_left_injective ℝ hv0 (hLv.symm.trans (hmul v hv_sum0)), abs_of_pos hn_pos]
 
 /-- Block-dilation condition number of `directedPaleyGraph p` (`p` prime, `p % 4 = 3`) is `1`
-(Table `\label{tab:incidence_complexity}`, Fig. S.10(o)). -/
+(Table IV, Fig. S.10(o)). -/
 theorem finiteConditionNumber_blockDilation_directedPaleyGraph {p : ℕ} [Fact p.Prime]
     (hp3 : p % 4 = 3) :
     finiteConditionNumber (Matrix.blockDilation (digraphArcIncMatrix ℝ (directedPaleyGraph p))) =
@@ -225,6 +226,7 @@ end PaleyGraph
 /-! ### 2. Directed Hypercube Graphs (`S.5.B.1 (2)`) -/
 section DirectedHypercube
 /-- $n$-dimensional directed hypercube graph on `Fin n → Fin 2`. -/
+@[expose, nolint defsWithUnderscore]
 def directedHypercubeGraph (n : ℕ) : Digraph (Fin n → Fin 2) where
   Adj x y := hammingDist x y = 1 ∧ hammingDist x 0 < hammingDist y 0
 /-- Definitional expansion of `directedHypercubeGraph`. -/
@@ -234,6 +236,7 @@ theorem directedHypercubeGraph_def (n : ℕ) : directedHypercubeGraph n =
 @[simp, grind =] theorem directedHypercubeGraph_adj {n : ℕ} {x y : Fin n → Fin 2} :
     (directedHypercubeGraph n).Adj x y ↔
       hammingDist x y = 1 ∧ hammingDist x 0 < hammingDist y 0 := Iff.rfl
+@[nolint defsWithUnderscore]
 instance instDecidableRelDirectedHypercubeGraphAdj (n : ℕ) :
     DecidableRel (directedHypercubeGraph n).Adj := fun x y ↦
   inferInstanceAs (Decidable (hammingDist x y = 1 ∧ hammingDist x 0 < hammingDist y 0))
@@ -354,7 +357,7 @@ theorem not_hasNoSourceOrSink_directedHypercubeGraph (n : ℕ) :
 theorem arcCount_directedHypercubeGraph (n : ℕ) :
     (directedHypercubeGraph n).arcCount = n * 2 ^ (n - 1) := by
   rw [(directedHypercubeGraph_isOrientationOf n).arcCount_eq_card_edgeFinset,
-    (generalizedHypercube_two_iso_hypercube n).card_edgeFinset_eq,
+    (generalizedHypercubeTwoIsoHypercube n).card_edgeFinset_eq,
     SimpleGraph.card_edgeFinset_hypercubeGraph]
 
 /-- Exact block-dilation system size of `directedHypercubeGraph n`: `2 ^ n + n * 2 ^ (n - 1)`. -/
@@ -377,7 +380,7 @@ theorem matrixSparsity_blockDilation_directedHypercubeGraph {n : ℕ} (hn : 1 �
       rw [degree_generalizedHypercube] at h; omega
 
 /-- Block-dilation condition number of `directedHypercubeGraph n` (`1 ≤ n`) is `Real.sqrt n`
-(Table `\label{tab:incidence_complexity}`, Fig. 4(a)). -/
+(Table IV, Fig. 4(a)). -/
 theorem finiteConditionNumber_blockDilation_directedHypercubeGraph {n : ℕ} (hn : 1 ≤ n) :
     finiteConditionNumber
         (Matrix.blockDilation (digraphArcIncMatrix ℝ (directedHypercubeGraph n))) =
@@ -387,18 +390,20 @@ theorem finiteConditionNumber_blockDilation_directedHypercubeGraph {n : ℕ} (hn
     finiteConditionNumber_lapMatrix_generalizedHypercube (by decide) hn]
 end DirectedHypercube
 
-/-! ### 3. Algorithm 1 (`\label{alg:source_sink}`) and Erdős–Rényi Directed Graphs (`S.5.B.2`) -/
+/-! ### 3. Algorithm 1 and Erdős–Rényi Directed Graphs (`S.5.B.2`) -/
 section AlgorithmOne
 variable {V : Type*}
 
 /-- Add a directed arc `(u, v)` to `D`. -/
-def addArc (D : Digraph V) (u v : V) : Digraph V where Adj x y := D.Adj x y ∨ (x = u ∧ y = v)
+@[expose, nolint defsWithUnderscore] def addArc (D : Digraph V) (u v : V) : Digraph V where
+  Adj x y := D.Adj x y ∨ (x = u ∧ y = v)
 /-- Definitional expansion of `addArc`. -/
 theorem addArc_def (D : Digraph V) (u v : V) :
     addArc D u v = ⟨fun x y ↦ D.Adj x y ∨ (x = u ∧ y = v)⟩ := rfl
 /-- Adjacency characterization for `addArc`. -/
 @[simp, grind =] theorem addArc_adj (D : Digraph V) (u v x y : V) :
     (addArc D u v).Adj x y ↔ D.Adj x y ∨ (x = u ∧ y = v) := Iff.rfl
+@[nolint defsWithUnderscore]
 instance instDecidableRelAddArcAdj (D : Digraph V) [DecidableEq V] [DecidableRel D.Adj]
     (u v : V) : DecidableRel (addArc D u v).Adj := fun x y ↦
   inferInstanceAs (Decidable (D.Adj x y ∨ (x = u ∧ y = v)))
@@ -420,6 +425,7 @@ theorem reverseArc_pos_degrees [Fintype V] {D : Digraph V} (hD : D.IsOriented) {
   omega
 
 /-- Simultaneous arc addition (`toAdd`) and arc reversal (`toRev`) on `D : Digraph V`. -/
+@[expose, nolint defsWithUnderscore]
 def modifyArcs (D : Digraph V) (toAdd toRev : Finset (V × V)) : Digraph V where
   Adj x y := (D.Adj x y ∧ (x, y) ∉ toRev) ∨ (x, y) ∈ toAdd ∨ (y, x) ∈ toRev
 /-- Definitional expansion of `modifyArcs`. -/
@@ -430,10 +436,12 @@ theorem modifyArcs_def (D : Digraph V) (toAdd toRev : Finset (V × V)) :
 @[simp, grind =] theorem modifyArcs_adj (D : Digraph V) (toAdd toRev : Finset (V × V)) (x y : V) :
     (modifyArcs D toAdd toRev).Adj x y ↔
       (D.Adj x y ∧ (x, y) ∉ toRev) ∨ (x, y) ∈ toAdd ∨ (y, x) ∈ toRev := Iff.rfl
+@[nolint defsWithUnderscore]
 instance instDecidableRelModifyArcsAdj (D : Digraph V) [DecidableEq V] [DecidableRel D.Adj]
     (toAdd toRev : Finset (V × V)) : DecidableRel (modifyArcs D toAdd toRev).Adj := fun x y ↦
   inferInstanceAs (Decidable ((D.Adj x y ∧ (x, y) ∉ toRev) ∨ (x, y) ∈ toAdd ∨ (y, x) ∈ toRev))
 /-- Simultaneous arc addition `addArcs D S` is `modifyArcs D S ∅`. -/
+@[nolint defsWithUnderscore]
 abbrev addArcs (D : Digraph V) (S : Finset (V × V)) : Digraph V := modifyArcs D S ∅
 
 /-- `modifyArcs D toAdd toRev` preserves `IsOriented` under non-conflict conditions. -/
@@ -477,8 +485,8 @@ private lemma degOneElim_in [Fintype V] {D : Digraph V} (hD : D.IsOriented) {v :
     lt_of_lt_of_le (by omega) (Digraph.inDegree_mono hle v), Digraph.outDegree_pos_iff.mpr
     ⟨y, Or.inr ⟨rfl, rfl⟩⟩, fun w ↦ ⟨Digraph.inDegree_mono hle w, Digraph.outDegree_mono hle w⟩⟩
 
-/-- **Algorithm 1 (`\label{alg:source_sink}`, Lines 2–10)**: eliminating a total-degree-`1` vertex
-`v` preserves `IsOriented`, makes `v` non-source/non-sink, and never decreases any degree. -/
+/-- **Algorithm 1 (Lines 2–10)**: eliminating a total-degree-`1` vertex `v` preserves
+`IsOriented`, makes `v` non-source/non-sink, and never decreases any degree. -/
 theorem degOneElim_isOriented_and_pos [Fintype V] {D : Digraph V} (hD : D.IsOriented) {v : V}
     (hdeg : D.inDegree v + D.outDegree v = 1) :
     (D.inDegree v = 1 → ∃ u : V, D.Adj u v ∧ ∀ y : V, y ≠ v → y ≠ u →
@@ -501,16 +509,15 @@ theorem degOneElim_isOriented_and_pos [Fintype V] {D : Digraph V} (hD : D.IsOrie
     by rwa [← Digraph.inDegree_reverse, ← hrev_eq, Digraph.inDegree_reverse],
     fun w ↦ by simpa [← hrev_eq] using (hmono w).symm⟩
 
-/-- **Algorithm 1 (`\label{alg:source_sink}`, Lines 13–14, Br. 1)**: empty `source` and `sink`. -/
+/-- **Algorithm 1 (Lines 13–14, Branch 1)**: empty `source` and `sink`. -/
 theorem alg1_branch1_empty_sources_sinks {D : Digraph V} (hD : D.IsOriented)
     (hsrc : D.IsSourceFree) (hsink : D.IsSinkFree) :
     D.IsOriented ∧ HasNoSourceOrSink D := ⟨hD, ⟨hsrc, hsink⟩⟩
 
-/-- **Algorithm 1 (`\label{alg:source_sink}`, Lines 15–17, Branch 2)**: on any finite nonempty
-oriented digraph `D` with empty `source` list (`D.IsSourceFree`), there exist arc additions
-`toAdd` from sinks into `list1 = {u | ¬ D.IsSink u}` and arc reversals `toRev` from out-degree
-`> 1` vertices in `list1` into sinks such that `modifyArcs D toAdd toRev` remains oriented and
-has no sources or sinks. -/
+/-- **Algorithm 1 (Lines 15–17, Branch 2)**: on any finite nonempty oriented digraph `D` with
+empty `source` list (`D.IsSourceFree`), there exist arc additions `toAdd` from sinks into
+`list1 = {u | ¬ D.IsSink u}` and arc reversals `toRev` from out-degree `> 1` vertices in `list1`
+into sinks such that `modifyArcs D toAdd toRev` remains oriented and has no sources or sinks. -/
 theorem alg1_branch2_empty_sources [Fintype V] [Nonempty V] {D : Digraph V}
     (hD : D.IsOriented) (hnosrc : D.IsSourceFree) :
     ∃ toAdd toRev : Finset (V × V),
@@ -594,11 +601,10 @@ theorem alg1_branch2_empty_sources [Fintype V] [Nonempty V] {D : Digraph V}
           obtain ⟨s, _, heq⟩ := Finset.mem_image.mp hmr
           exact hw0 (Prod.mk.inj heq).1.symm
 
-/-- **Algorithm 1 (`\label{alg:source_sink}`, Lines 18–20, Branch 3)**: on any finite nonempty
-oriented digraph `D` with empty `sink` list (`D.IsSinkFree`), there exist arc additions `toAdd`
-from `list2 = {v | ¬ D.IsSource v}` into sources and arc reversals `toRev` from sources into
-in-degree `> 1` vertices of `list2` such that `modifyArcs D toAdd toRev` remains oriented and has
-no sources or sinks. -/
+/-- **Algorithm 1 (Lines 18–20, Branch 3)**: on any finite nonempty oriented digraph `D` with empty
+`sink` list (`D.IsSinkFree`), there exist arc additions `toAdd` from `list2 = {v | ¬ D.IsSource v}`
+into sources and arc reversals `toRev` from sources into in-degree `> 1` vertices of `list2` such
+that `modifyArcs D toAdd toRev` remains oriented and has no sources or sinks. -/
 theorem alg1_branch3_empty_sinks [Fintype V] [Nonempty V] {D : Digraph V}
     (hD : D.IsOriented) (hnosink : D.IsSinkFree) :
     ∃ toAdd toRev : Finset (V × V),
@@ -640,18 +646,19 @@ theorem alg1_branch3_empty_sinks [Fintype V] [Nonempty V] {D : Digraph V}
     exact ⟨hns'.2, hns'.1⟩
 
 /-- The 3-vertex transitive tournament $T_3$ (`0 → 1, 0 → 2, 1 → 2` on `Fin 3`). -/
-def transitiveTournamentFin3 : Digraph (Fin 3) where
+@[expose, nolint defsWithUnderscore] def transitiveTournamentFin3 : Digraph (Fin 3) where
   Adj u v := u < v
 
 @[simp] theorem transitiveTournamentFin3_adj (u v : Fin 3) :
     transitiveTournamentFin3.Adj u v ↔ u < v := Iff.rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelTransitiveTournamentFin3Adj :
     DecidableRel transitiveTournamentFin3.Adj := fun u v ↦
   inferInstanceAs (Decidable (u < v))
 
-/-- **Counterexample to Algorithm 1 Lines 21–23 (`\label{alg:source_sink}`, `main.tex:1453-1455`)**:
-on `transitiveTournamentFin3`, every vertex already has `inDegree + outDegree = 2` (so Lines 2–10
+/-- **Counterexample to Algorithm 1 Lines 21–23 (`main.tex:1453-1455`)**: on
+`transitiveTournamentFin3`, every vertex already has `inDegree + outDegree = 2` (so Lines 2–10
 leave `T_3` unchanged), `0` is the unique source, and `2` is the unique sink
 (`|source| = |sink| = 1`, entering Branch 4 at Line 21), yet `T_3.Adj 0 2` holds, so **no** subset
 `S` of sink-to-source arcs can eliminate sources and sinks while keeping `addArcs T_3 S` oriented
@@ -691,11 +698,11 @@ theorem alg1_branch4_transitiveTournamentFin3_counterexample :
     have h20_add : (addArcs transitiveTournamentFin3 S).Adj 2 0 := Or.inr (Or.inl hmem)
     exact hS_or h02_add h20_add
 
-/-- **Repaired Algorithm 1 Branches 4 & 5 (`\label{alg:source_sink}`, Lines 21–27)**: on any finite
-oriented digraph `D` without isolated vertices (`∀ x, ¬ (D.IsSource x ∧ D.IsSink x)`, guaranteed
-after Lines 2–10 whenever `|V| ≥ 3` and `D` has no isolated vertices), there exists a sink-to-source
-arc set `S` such that `addArcs D S` is oriented and source/sink-free **if and only if** every
-source has a non-adjacent sink and every sink has a non-adjacent source. -/
+/-- **Repaired Algorithm 1 Branches 4 & 5 (Lines 21–27)**: on any finite oriented digraph `D`
+without isolated vertices (`∀ x, ¬ (D.IsSource x ∧ D.IsSink x)`, guaranteed after Lines 2–10
+whenever `|V| ≥ 3` and `D` has no isolated vertices), there exists a sink-to-source arc set `S`
+such that `addArcs D S` is oriented and source/sink-free **if and only if** every source has a
+non-adjacent sink and every sink has a non-adjacent source. -/
 theorem alg1_branches4_5_addArcs_iff [Finite V] {D : Digraph V}
     (hD : D.IsOriented) (hno_iso : ∀ x : V, ¬ (D.IsSource x ∧ D.IsSink x)) :
     (∃ S : Finset (V × V),

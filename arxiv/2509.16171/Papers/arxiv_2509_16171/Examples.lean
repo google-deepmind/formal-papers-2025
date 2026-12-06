@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Sorci, "Analyzing and improving a
-   classical Betti number estimation algorithm", arXiv:2509.16171,
+   classical Betti number estimation algorithm", arXiv:2509.16171v1,
    https://arxiv.org/abs/2509.16171. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2509_16171.VarianceBounds
 /-!
 # Examples 1 and 2: Complete Multipartite Graphs and Disjoint Clique Unions
 
-Formalization of Examples 1 and 2 of `arXiv:2509.16171` (`main.tex:321-341`):
+Formalization of Examples 1 and 2 of `arXiv:2509.16171v1` (`main.tex:321-341`):
 
 - `completeKPartiteGraph`, `completeKPartiteGraph_adj_iff`, `completeKPartite_upDegree_eq_zero`,
   `completeKPartite_simplexDeg_eq`, `completeKPartite_colOneNormH`,
@@ -34,6 +34,7 @@ open MeasureTheory ProbabilityTheory Finset
 
 /-- Complete `(k + 1)`-partite graph with `m` vertices in each part on `Fin (m * (k + 1))`
 (`main.tex:321-332`). -/
+@[nolint defsWithUnderscore]
 def completeKPartiteGraph (k m : ℕ) : SimpleGraph (Fin (m * (k + 1))) where
   Adj u v := u.val % (k + 1) ≠ v.val % (k + 1)
   symm := ⟨fun _ _ h ↦ h.symm⟩
@@ -256,7 +257,7 @@ theorem completeKPartite_simplexDeg_eq (k m : ℕ)
       · intro hx; rw [hx]; exact ⟨Or.inl rfl, hv⟩
     simp [hsdiff]
 
-/-- Example 1 (`\label{ex:complete_k_partite}`, `main.tex:325`): for the complete `(k + 1)`-partite
+/-- Example 1 (`main.tex:325`): for the complete `(k + 1)`-partite
 graph with `m` vertices per part (`n = m(k + 1)`), every `k`-simplex satisfies
 `\|H\ket{\sigma}\|_1 = 2(1 - \frac{k+1}{n})`. -/
 theorem completeKPartite_colOneNormH {k m : ℕ} (hk : 0 < k) (hm : 0 < m)
@@ -273,7 +274,7 @@ theorem completeKPartite_colOneNormH {k m : ℕ} (hk : 0 < k) (hm : 0 < m)
   field_simp [hn_pos.ne']
   ring
 
-/-- Example 1 (`\label{ex:complete_k_partite}`, `main.tex:329`): second moment bounds for the
+/-- Example 1 (`main.tex:329`): second moment bounds for the
 complete `(k + 1)`-partite graph:
 `2^\ell (1 - \frac{k+1}{n})^{2\ell} \le \mathbb{E}[|f_k(\overline{\bm{\sigma}})|^2] \le
 4^\ell (1 - \frac{k+1}{n})^{2\ell}`. -/
@@ -319,6 +320,7 @@ theorem completeKPartite_secondMoment_bounds {k m ℓ : ℕ} (hk : 0 < k) (hm : 
 
 /-- Disjoint union of `m` `(k + 1)`-cliques on `Fin (m * (k + 1))`
 (`main.tex:334-341`). -/
+@[nolint defsWithUnderscore]
 def disjointCliqueUnionGraph (k m : ℕ) : SimpleGraph (Fin (m * (k + 1))) where
   Adj u v := u ≠ v ∧ u.val / (k + 1) = v.val / (k + 1)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
@@ -368,7 +370,7 @@ theorem disjointCliqueUnion_hasComplexDim {k m : ℕ} (hm : 0 < m) :
       rw [← Nat.div_add_mod x.1.val (k + 1), ← Nat.div_add_mod y.1.val (k + 1), hdiv, hmod]
     simpa using Fintype.card_le_of_injective _ hinj
 
-/-- Example 2 (`\label{ex:clique_union}`, `main.tex:338`): for a disjoint union of `m`
+/-- Example 2 (`main.tex:338`): for a disjoint union of `m`
 `(k + 1)`-cliques on `n = m(k + 1)` vertices,
 `\mathbb{E}[|f_k(\overline{\bm{\sigma}})|^2] = (1 - \frac{k+1}{n})^{2\ell}`. -/
 theorem disjointCliqueUnion_secondMoment_eq {k m ℓ : ℕ} (hk : 0 < k) (hm : 0 < m) :

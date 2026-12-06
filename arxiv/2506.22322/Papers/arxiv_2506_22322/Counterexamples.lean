@@ -22,21 +22,21 @@ import Mathlib.Analysis.Real.Pi.Irrational
 This module formalizes compiling counterexamples on genuine planar star graphs in
 `EuclideanSpace ℝ (Fin 2)` backing every source discrepancy documented in
 `Papers/arxiv_2506_22322/README.md` (`## Formalization Notes`):
-1. **Spectral lattice & pairwise rational independence (Proposition 3.2, Theorem 3.3)**:
+1. **Spectral lattice & pairwise rational independence (Proposition 3.2, Theorem 3.4)**:
    * `commensurateStarA`, `commensurateStarB`, `counterexample_prop_3_2_integer_lattice`, and
      `counterexample_thm_3_3_integer_lattice`: equal commensurate lengths `l_j = π` with identical
-     characteristic functions on `ℤ` (away from the active `n = 0` poles `±1` for Theorem 3.3)
+     characteristic functions on `ℤ` (away from the active `n = 0` poles `±1` for Theorem 3.4)
      but distinct angles (`2π/3 ≠ π/2`) or potentials.
    * `unitStarA`, `unitStarB`, `counterexample_prop_3_2_commensurate_scaled_lattice`, and
      `counterexample_thm_3_3_commensurate_scaled_lattice`: equal unit lengths `l_j = 1`
      (`l_j / π ∉ ℚ` for every `j`, yet `l_i / l_j = 1 ∈ ℚ`) with identical characteristic
      functions on the edge-scaled lattice `(ℤ \ {0}) π / l_j` (away from the active `n = 0` poles
-     `±π` for Theorem 3.3) and distinct angles or potentials.
-2. **Non-uniqueness of real parts without non-resonance / `L²`-smallness (Theorem 3.3)**:
+     `±π` for Theorem 3.4) and distinct angles or potentials.
+2. **Non-uniqueness of real parts without non-resonance / `L²`-smallness (Theorem 3.4)**:
    * `resonantRealPotential`, `counterexample_thm_3_3_large_real_potential`,
      `counterexample_thm_3_3_charFuncAligned_off_poles`, and
      `counterexample_thm_3_3_sampleStarGraph_off_poles`: distinct real potentials satisfying both
-     the quadratic Fourier-sine residue system `\eqref{3.16}` for all `n` and
+     the quadratic Fourier-sine residue system Eq. (3.14) for all `n` and
      `\Phi_{aligned}(T, Q_1, z) = \Phi_{aligned}(T, Q_2, z)` everywhere off the Dirichlet poles.
 3. **Spectral denominator scaling, vertex factors, `charFunc` kernel, and Lemma 3.3**:
    * `twoModePotentials` (`q_0(x) = \sin(2\pi(1 - x))`) and
@@ -44,10 +44,10 @@ This module formalizes compiling counterexamples on genuine planar star graphs i
      differential-operator residual (`-\sin(1)^3 ≠ 0`) of `starEdgeSol` at
      `(j, x, z) = (0, 1/4, 1)` on `sampleStarGraph` off all active poles.
    * `oneModePotentials` and `counterexample_starEdgeSolPaper_mismatch`: mismatch between the
-     unscaled denominator `z^2 - (nπ / l_j)^2` in `\eqref{2.2}` and `(zπ / l_j)^2 - (nπ / l_j)^2`.
+     unscaled denominator `z^2 - (nπ / l_j)^2` in Eq. (2.3) and `(zπ / l_j)^2 - (nπ / l_j)^2`.
    * `counterexample_eq_119_non_integer`: failure of `\phi_0(0; z) = \sin(z\pi)` at `z = 1 / 2`.
    * `counterexample_eq_288_single_vertex_factor`: mismatch between `otherSinProd T (prevIdx _ j) z`
-     and `otherSinProd T j z` in `\eqref{288}` at vertex `1`, `z = 1`.
+     and `otherSinProd T j z` in `Top_Star.tex:152` at vertex `1`, `z = 1`.
    * `counterexample_charFunc_vs_charFuncAligned_residue`: mismatch between the `charFunc` integral
      kernel `\sin(z\pi(1 - x / l_j))` and `(l_j / 2) \overline{q_{j,n}}` at `z = \pi / l_0`.
    * `counterexample_lemma_3_3_unscaled_rhs`: mismatch between `\int_0^L f(x)\sin(z(L - x)) dx`
@@ -56,7 +56,7 @@ This module formalizes compiling counterexamples on genuine planar star graphs i
 
 namespace Papers.arxiv_2506_22322
 
-@[expose] public section
+public section
 
 open scoped ComplexConjugate
 open MeasureTheory Set intervalIntegral
@@ -71,11 +71,12 @@ private lemma nextIdx_fin3_2 :
     MetricGraph.extendedStarNextIdx (by norm_num : 2 ≤ 3) ⟨2, by omega⟩ = ⟨0, by omega⟩ := by
   rw [MetricGraph.extendedStarNextIdx_apply]; decide
 
-/-! ### 1. Counterexamples for Proposition 3.2 & Theorem 3.3 (Formalization Note 1) -/
+/-! ### 1. Counterexamples for Proposition 3.2 & Theorem 3.4 (Formalization Note 1) -/
 
 /-- Equilateral `3`-edge planar star graph with equal radial edge lengths `r > 0` and angles
 `(2π/3, 2π/3, 2π/3)`. -/
-noncomputable def scaledEquilateralStar (r : ℝ) (hr : 0 < r) : StarGraphConfig 3 where
+@[expose, nolint defsWithUnderscore] noncomputable def scaledEquilateralStar (r : ℝ) (hr : 0 < r) :
+    StarGraphConfig 3 where
   two_le_edges := by norm_num
   edgeLen := ![r, r, r]
   edgeLen_pos j := by fin_cases j <;> exact hr
@@ -104,7 +105,8 @@ noncomputable def scaledEquilateralStar (r : ℝ) (hr : 0 < r) : StarGraphConfig
 
 /-- Right-angled `3`-edge planar star graph with equal radial edge lengths `r > 0` and angles
 `(π/2, π/2, π)`. -/
-noncomputable def scaledRightStar (r : ℝ) (hr : 0 < r) : StarGraphConfig 3 where
+@[expose, nolint defsWithUnderscore] noncomputable def scaledRightStar (r : ℝ) (hr : 0 < r) :
+    StarGraphConfig 3 where
   two_le_edges := by norm_num
   edgeLen := ![r, r, r]
   edgeLen_pos j := by fin_cases j <;> exact hr
@@ -128,11 +130,13 @@ noncomputable def scaledRightStar (r : ℝ) (hr : 0 < r) : StarGraphConfig 3 whe
 
 /-- Equilateral `3`-edge planar star graph with `l_0 = l_1 = l_2 = π` and angles
 `(2π/3, 2π/3, 2π/3)`. -/
-noncomputable def commensurateStarA : StarGraphConfig 3 := scaledEquilateralStar Real.pi Real.pi_pos
+@[expose, nolint defsWithUnderscore] noncomputable def commensurateStarA : StarGraphConfig 3 :=
+  scaledEquilateralStar Real.pi Real.pi_pos
 
 /-- Right-angled `3`-edge planar star graph with the same radial edge lengths `l_0 = l_1 = l_2 = π`
 and angles `(π/2, π/2, π)`. -/
-noncomputable def commensurateStarB : StarGraphConfig 3 := scaledRightStar Real.pi Real.pi_pos
+@[expose, nolint defsWithUnderscore] noncomputable def commensurateStarB : StarGraphConfig 3 :=
+  scaledRightStar Real.pi Real.pi_pos
 
 /-- Accessor lemma for `commensurateStarA.edgeLen`. -/
 lemma commensurateStarA_edgeLen : commensurateStarA.edgeLen = ![Real.pi, Real.pi, Real.pi] := rfl
@@ -147,10 +151,12 @@ lemma commensurateStarB_angle :
 
 /-- Equilateral `3`-edge planar star graph with unit radial lengths `l_0 = l_1 = l_2 = 1` and
 angles `(2π/3, 2π/3, 2π/3)`. -/
-noncomputable def unitStarA : StarGraphConfig 3 := scaledEquilateralStar 1 zero_lt_one
+@[expose, nolint defsWithUnderscore] noncomputable def unitStarA : StarGraphConfig 3 :=
+  scaledEquilateralStar 1 zero_lt_one
 /-- Right-angled `3`-edge planar star graph with unit radial lengths `l_0 = l_1 = l_2 = 1` and
 angles `(π/2, π/2, π)`. -/
-noncomputable def unitStarB : StarGraphConfig 3 := scaledRightStar 1 zero_lt_one
+@[expose, nolint defsWithUnderscore] noncomputable def unitStarB : StarGraphConfig 3 :=
+  scaledRightStar 1 zero_lt_one
 
 /-- Accessor lemma for `unitStarA.edgeLen`. -/
 lemma unitStarA_edgeLen : unitStarA.edgeLen = ![1, 1, 1] := rfl
@@ -163,7 +169,8 @@ lemma unitStarA_angle :
 lemma unitStarB_angle : unitStarB.angle = ![Real.pi / 2, Real.pi / 2, Real.pi] := rfl
 
 /-- Zero potentials on any star graph configuration. -/
-noncomputable def zeroEdgePotentials {m : ℕ} (T : StarGraphConfig m) : EdgePotentials T where
+@[expose, nolint defsWithUnderscore] noncomputable def zeroEdgePotentials {m : ℕ}
+    (T : StarGraphConfig m) : EdgePotentials T where
   pot _ _ := 0
   memLp_pot j :=
     (MemLp.zero : MemLp (fun _ : ℝ ↦ (0 : ℂ)) 2 (volume.restrict (Ioc 0 (T.edgeLen j))))
@@ -253,9 +260,61 @@ theorem counterexample_prop_3_2_commensurate_scaled_lattice :
     simp only [Matrix.cons_val_zero]
     linarith [Real.pi_pos]
 
+private lemma charFunc_zeroEdgePotentials_continuous {m : ℕ} (T : StarGraphConfig m) :
+    Continuous (fun z : ℂ ↦ charFunc T (zeroEdgePotentials T) z) := by
+  have hfn : (fun z : ℂ ↦ charFunc T (zeroEdgePotentials T) z) =
+      fun z : ℂ ↦
+        (∑ j : Fin m, ((z * Real.pi / T.edgeLen j) * Complex.cos (z * Real.pi)) *
+          otherSinProd T j z) +
+        (∑ j : Fin m,
+          ((z * Real.pi / T.edgeLen j) +
+            (z * Real.pi / T.extEdgeLen (prevIdx T.two_le_edges j)) +
+            (z * Real.pi / T.extEdgeLen j) * Complex.cos (z * Real.pi)) *
+            otherSinProd T j z) := by
+    ext z
+    simp [charFunc_def, fourierSineCoeff_def, zeroEdgePotentials]
+  rw [hfn]
+  simp only [otherSinProd_def]
+  fun_prop
+
+/-- **Limit-form counterexample to Proposition 3.2 without pairwise rational independence**
+(`Top_Star.tex:195-217`): `unitStarA` and `unitStarB` satisfy `l_j / π ∉ ℚ` for every `j`, equal
+radial lengths `l_j = 1`, and `charFunc unitStarA (zeroEdgePotentials unitStarA) z -
+charFunc unitStarB (zeroEdgePotentials unitStarB) z → 0` in punctured neighborhoods of every
+lattice point `z = nπ / l_j` (`n ≠ 0`), yet `unitStarA.angle 0 ≠ unitStarB.angle 0`. -/
+theorem counterexample_prop_3_2_commensurate_scaled_lattice_tendsto :
+    (∀ j, Irrational (unitStarA.edgeLen j / Real.pi)) ∧
+    unitStarA.edgeLen = unitStarB.edgeLen ∧
+    (∀ (j : Fin 3) (n : ℤ), n ≠ 0 →
+      Filter.Tendsto
+        (fun z : ℂ ↦
+          charFunc unitStarA (zeroEdgePotentials unitStarA) z -
+            charFunc unitStarB (zeroEdgePotentials unitStarB) z)
+        (nhdsWithin ((n : ℂ) * Real.pi / unitStarA.edgeLen j)
+          {((n : ℂ) * Real.pi / unitStarA.edgeLen j)}ᶜ)
+        (nhds 0)) ∧
+    unitStarA.angle 0 ≠ unitStarB.angle 0 := by
+  obtain ⟨hirr, hlen, hchar, hang⟩ := counterexample_prop_3_2_commensurate_scaled_lattice
+  refine ⟨hirr, hlen, fun j n hn ↦ ?_, hang⟩
+  have hcont : Continuous
+      (fun z : ℂ ↦
+        charFunc unitStarA (zeroEdgePotentials unitStarA) z -
+          charFunc unitStarB (zeroEdgePotentials unitStarB) z) :=
+    (charFunc_zeroEdgePotentials_continuous unitStarA).sub
+      (charFunc_zeroEdgePotentials_continuous unitStarB)
+  have hval :
+      charFunc unitStarA (zeroEdgePotentials unitStarA)
+          ((n : ℂ) * Real.pi / unitStarA.edgeLen j) -
+        charFunc unitStarB (zeroEdgePotentials unitStarB)
+          ((n : ℂ) * Real.pi / unitStarA.edgeLen j) = 0 :=
+    sub_eq_zero.mpr (hchar j n hn)
+  rw [← hval]
+  exact hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+
 /-- Nonzero potential `q_0(x) = sin x` on edge `0` and `0` on edges `1, 2` of
 `commensurateStarA`. -/
-noncomputable def commensurateNonzeroPotentials : EdgePotentials commensurateStarA where
+@[expose, nolint defsWithUnderscore] noncomputable def commensurateNonzeroPotentials :
+    EdgePotentials commensurateStarA where
   pot j x := if j = 0 then ((Real.sin x : ℝ) : ℂ) else 0
   memLp_pot j := by
     by_cases hj : j = 0
@@ -271,7 +330,7 @@ noncomputable def commensurateNonzeroPotentials : EdgePotentials commensurateSta
       exact (MemLp.zero :
         MemLp (fun _ : ℝ ↦ (0 : ℂ)) 2 (volume.restrict (Ioc 0 (commensurateStarA.edgeLen j))))
 
-/-- **Counterexample to Theorem 3.3 on `ℤ \ {±1}` with commensurate lengths**
+/-- **Counterexample to Theorem 3.4 on `ℤ \ {±1}` with commensurate lengths**
 (`Top_Star.tex:252-255`): `zeroEdgePotentials commensurateStarA` and
 `commensurateNonzeroPotentials` have identical characteristic functions
 `\Phi^1(k) = \Phi^2(k) = 0` for every `k ∈ ℤ` with `k ≠ 1 ∧ k ≠ -1` (avoiding the active
@@ -296,7 +355,8 @@ theorem counterexample_thm_3_3_integer_lattice :
 
 /-- Nonzero potential `q_0(x) = sin(π(1 - x))` on edge `0` and `0` on edges `1, 2` of
 `unitStarA`. -/
-noncomputable def unitNonzeroPotentials : EdgePotentials unitStarA where
+@[expose, nolint defsWithUnderscore] noncomputable def unitNonzeroPotentials :
+    EdgePotentials unitStarA where
   pot j x := if j = 0 then ((Real.sin (Real.pi * (1 - x)) : ℝ) : ℂ) else 0
   memLp_pot j := by
     by_cases hj : j = 0
@@ -312,7 +372,7 @@ noncomputable def unitNonzeroPotentials : EdgePotentials unitStarA where
       exact (MemLp.zero :
         MemLp (fun _ : ℝ ↦ (0 : ℂ)) 2 (volume.restrict (Ioc 0 (unitStarA.edgeLen j))))
 
-/-- **Counterexample to Theorem 3.3 on the edge-scaled lattice without pairwise rational
+/-- **Counterexample to Theorem 3.4 on the edge-scaled lattice without pairwise rational
 independence** (`Top_Star.tex:252-271`): on `unitStarA`, `l_j / π = 1 / π ∉ ℚ` for every `j` yet
 `l_i / l_j = 1 ∈ ℚ`, and `zeroEdgePotentials unitStarA` and `unitNonzeroPotentials` have
 identical `charFuncAligned` at every edge-scaled lattice point `z = nπ / l_j` (`n : ℤ` with
@@ -347,12 +407,12 @@ theorem counterexample_thm_3_3_commensurate_scaled_lattice :
       mul_lt_of_lt_one_right Real.pi_pos (sub_lt_self 1 hx.1)
     exact (Real.sin_pos_of_pos_of_lt_pi harg_pos harg_lt).ne'
 
-/-! ### 2. Counterexamples for Theorem 3.3 Real-Part Non-Uniqueness (Formalization Note 2) -/
+/-! ### 2. Counterexamples for Theorem 3.4 Real-Part Non-Uniqueness (Formalization Note 2) -/
 
 /-- Resonant real potential `q_0(x) = (\pi / l_0) \sin((\pi / l_0)(l_0 - x))` on edge `0` and `0`
 on edges `j ≠ 0`. -/
-noncomputable def resonantRealPotential {m : ℕ} (T : StarGraphConfig m) (hm : 0 < m) :
-    EdgePotentials T where
+@[expose, nolint defsWithUnderscore] noncomputable def resonantRealPotential {m : ℕ}
+    (T : StarGraphConfig m) (hm : 0 < m) : EdgePotentials T where
   pot j x :=
     if j = ⟨0, hm⟩ then
       (((Real.pi / T.edgeLen ⟨0, hm⟩) *
@@ -495,9 +555,9 @@ private lemma resonantRealPotential_not_ae_eq_zero {m : ℕ} (T : StarGraphConfi
       _ = Real.pi := div_mul_cancel₀ Real.pi hL.ne'
   exact (Real.sin_pos_of_pos_of_lt_pi harg_pos harg_lt).ne' hsin0
 
-/-- **Counterexample to Theorem 3.3 without non-resonance / `L²`-smallness**
+/-- **Counterexample to Theorem 3.4 without non-resonance / `L²`-smallness**
 (`Top_Star.tex:252-310`): `zeroEdgePotentials T` and `resonantRealPotential T hm` satisfy the
-quadratic Fourier-coefficient residue relation `\eqref{3.16}` for every mode `n : ℕ`, yet they are
+quadratic Fourier-coefficient residue relation Eq. (3.14) for every mode `n : ℕ`, yet they are
 not almost everywhere equal on `(0, l_0]`. -/
 theorem counterexample_thm_3_3_large_real_potential {m : ℕ} (T : StarGraphConfig m) (hm : 0 < m) :
     (∀ n : ℕ,
@@ -543,7 +603,7 @@ private lemma resonantRealPotential_mode_zero_val {m : ℕ} (T : StarGraphConfig
       0 := by
   rw [resonantRealPotential_fourierSineCoeff T hm n, ite_eq_right_iff.mpr fun h ↦ absurd h hn]
 
-/-- **Off-pole characteristic-function non-uniqueness in Theorem 3.3 without non-resonance /
+/-- **Off-pole characteristic-function non-uniqueness in Theorem 3.4 without non-resonance /
 `L²`-smallness** (`Top_Star.tex:252-310`): for any star graph `T` (`0 < m`),
 `zeroEdgePotentials T` and `resonantRealPotential T hm` have identically equal `charFuncAligned`
 at every off-pole `z : ℂ` yet disagree almost everywhere on `(0, l_0]`. -/
@@ -670,7 +730,7 @@ theorem counterexample_thm_3_3_charFuncAligned_off_poles {m : ℕ} (T : StarGrap
     · simp
   rw [hS0, charFuncAligned_def]; dsimp only; rw [hS1, hS2, hS3]; ring
 
-/-- **Full intended-domain counterexample to Theorem 3.3 without non-resonance / `L²`-smallness**
+/-- **Full intended-domain counterexample to Theorem 3.4 without non-resonance / `L²`-smallness**
 (`Top_Star.tex:252-310`): on `sampleStarGraph` (which satisfies `PairwiseIncommensurable` and
 `∀ j, Irrational (l_j / π)`), `zeroEdgePotentials sampleStarGraph` and
 `resonantRealPotential sampleStarGraph (by norm_num)` have identical `charFuncAligned` everywhere
@@ -694,7 +754,8 @@ theorem counterexample_thm_3_3_sampleStarGraph_off_poles :
 
 /-- Two-mode potential `q_0(x) = \sin(2\pi(1 - x))` on edge `0` and `0` on edges `1, 2` of
 `sampleStarGraph`. -/
-noncomputable def twoModePotentials : EdgePotentials sampleStarGraph where
+@[expose, nolint defsWithUnderscore] noncomputable def twoModePotentials :
+    EdgePotentials sampleStarGraph where
   pot j x := if j = 0 then ((Real.sin (2 * Real.pi * (1 - x)) : ℝ) : ℂ) else 0
   memLp_pot j := by
     by_cases hj : j = 0
@@ -912,7 +973,8 @@ private lemma sampleStarGraph_otherSinProd_zero_half :
 
 /-- Potential `q_0(x) = \sin(\pi(1 - x))` on edge `0` and `0` on edges `1, 2` of
 `sampleStarGraph`. -/
-noncomputable def oneModePotentials : EdgePotentials sampleStarGraph where
+@[expose, nolint defsWithUnderscore] noncomputable def oneModePotentials :
+    EdgePotentials sampleStarGraph where
   pot j x := if j = 0 then ((Real.sin (Real.pi * (1 - x)) : ℝ) : ℂ) else 0
   memLp_pot j := by
     by_cases hj : j = 0
@@ -961,7 +1023,7 @@ private lemma tsum_oneModePotentials (w : ℂ) :
   · intro n hn
     simp only [oneModePotentials_fourierSineCoeff n, hn, ↓reduceIte, zero_mul, zero_div]
 
-/-- **Counterexample to the unscaled denominator `z^2 - (n\pi / l_j)^2` in `\eqref{2.2}`**
+/-- **Counterexample to the unscaled denominator `z^2 - (n\pi / l_j)^2` in Eq. (2.3)**
 (`Top_Star.tex:116`): on `sampleStarGraph` with `oneModePotentials`, `starEdgeSolPaper` and
 `starEdgeSol` disagree at `(j, x, z) = (0, 1/2, 1/2)`. -/
 theorem counterexample_starEdgeSolPaper_mismatch :
@@ -1001,7 +1063,7 @@ theorem counterexample_starEdgeSolPaper_mismatch :
       _ = ((Real.pi ^ 2 / 4 - Real.pi ^ 2 : ℝ) : ℂ) := by push_cast; ring
   nlinarith
 
-/-- **Counterexample to `\eqref{119}` for non-integer `z = 1 / 2`** (`Top_Star.tex:119`): on
+/-- **Counterexample to `Top_Star.tex:119` for non-integer `z = 1 / 2`**: on
 `sampleStarGraph`, `\phi_0(0; 1/2) =
   \sin(\pi/2) \prod_{k \neq 0} \sin(l_k / 2) \neq \sin(\pi/2)`. -/
 theorem counterexample_eq_119_non_integer :
@@ -1018,7 +1080,7 @@ theorem counterexample_eq_119_non_integer :
   have hsin' : 0 < Real.sin (1 / 2) := Real.sin_pos_of_pos_of_lt_pi (by norm_num) (by linarith)
   nlinarith
 
-/-- **Counterexample to the single vertex product factor in `\eqref{288}`** (`Top_Star.tex:152`):
+/-- **Counterexample to the single vertex product factor in `Top_Star.tex:152`**:
 on `sampleStarGraph` at vertex `1` and `z = 1`, the outer-edge product factor
 `otherSinProd sampleStarGraph (prevIdx _ 1) 1 = -\sin^2 1` differs from
 `otherSinProd sampleStarGraph 1 1 = \sin^2 1`. -/
@@ -1046,7 +1108,8 @@ theorem counterexample_eq_288_single_vertex_factor :
   nlinarith
 
 /-- Constant unit potential `q_j(x) = 1` on `sampleStarGraph`. -/
-noncomputable def unitPotentials : EdgePotentials sampleStarGraph where
+@[expose, nolint defsWithUnderscore] noncomputable def unitPotentials :
+    EdgePotentials sampleStarGraph where
   pot _ _ := 1
   memLp_pot j := by
     have hfin : IsFiniteMeasure (volume.restrict (Ioc 0 (sampleStarGraph.edgeLen j))) := ⟨by simp⟩
@@ -1072,7 +1135,7 @@ private lemma unitPotentials_fourierSineCoeff (n : ℕ) :
   change ((2 : ℝ) : ℂ) * ((∫ x in (0 : ℝ)..1, Real.sin (c * (1 - x)) : ℝ) : ℂ) = _
   rw [hsub, hcomp]; simp only [c, Real.cos_nat_mul_pi]; push_cast; field_simp [hc]
 
-/-- **Counterexample to the residue of `charFunc` vs. `charFuncAligned` in `\eqref{Phi}`**
+/-- **Counterexample to the residue of `charFunc` vs. `charFuncAligned` in Eq. (2.13)**
 (`Top_Star.tex:164, 263`): on `sampleStarGraph` (`l_0 = 1`) with `unitPotentials` at `n = 1`
 (`z = \pi / l_0`), the first integral in `charFunc` evaluates to `(1 - \cos(\pi^2)) / \pi^2`,
 which differs from `(l_0 / 2) \overline{q_{0,1}} = 2 / \pi`. -/

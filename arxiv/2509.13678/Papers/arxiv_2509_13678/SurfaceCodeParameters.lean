@@ -56,7 +56,8 @@ qubit grid (`0..8` row-major) from `simulation.tex` Figure 4. -/
   Matrix.of ![![1, 1, 0, 1, 1, 0, 0, 0, 0], ![0, 0, 0, 0, 1, 1, 0, 1, 1],
     ![0, 0, 1, 0, 0, 1, 0, 0, 0], ![0, 0, 0, 1, 0, 0, 1, 0, 0]]
 
-/-- The rotated `[[9, 1, 3]]` medial surface code (`simulation.tex`, Fig. 4 `\label{fig:scd3}`). -/
+/-- The rotated `[[9, 1, 3]]` medial surface code (`simulation.tex`, Fig. 3,
+`figures/sc_d3.tex`). -/
 @[expose] def rotatedSurfaceCode3 : CSSCode (Fin 9) (Fin 4) (Fin 4) where
   hX := rotatedSurfaceCode3HX
   hZ := rotatedSurfaceCode3HZ
@@ -774,5 +775,11 @@ theorem card_compl_lt_faultThreshold (d : ℕ) (hd : 0 < d)
   rw [hfilt]; omega
 
 end BufferRounds
+
+attribute [nolint defsWithUnderscore]
+  rotatedSurfaceCode3HX rotatedSurfaceCode3HZ rotatedSurfaceCode3
+  rotatedSurfaceCode3LogicalZ rotatedSurfaceCode3LogicalX syndromeExtractionRounds
+  rectIndicator rotatedSurfaceCodeHX rotatedSurfaceCodeHZ rotatedSurfaceCode
+  rowIndicator colIndicator rotatedSurfaceCodeLogicalZ rotatedSurfaceCodeLogicalX
 
 end Papers.arxiv_2509_13678

@@ -47,11 +47,11 @@ Mordant, and Moscovich (`arXiv:2510.01015v3`, `ICML_camera_ready_for_arxiv.tex`)
 ## Source correspondence
 
 - `ICML_camera_ready_for_arxiv.tex` (`arXiv:2510.01015v3`):
-  - Section 3.2 (`\label{assum: Noise}`, Assumption 3.2; `\label{prop: Noise model properties}`,
-    Proposition 3.3): `card_torusGrid_gt_one`, `zeroSumCovMatrix_torusGrid_apply`,
-    `prop_noise_model_properties_marginal`, `prop_noise_model_properties_sum_zero`, and
-    `prop_noise_model_properties`.
-  - Section 3.3 and Appendix `\label{sec: ProofThms}`:
+  - Section 3.2 (Assumption 3.2, `ICML_camera_ready_for_arxiv.tex:299-309`; Proposition 3.3,
+    `ICML_camera_ready_for_arxiv.tex:312-319`): `card_torusGrid_gt_one`,
+    `zeroSumCovMatrix_torusGrid_apply`, `prop_noise_model_properties_marginal`,
+    `prop_noise_model_properties_sum_zero`, and `prop_noise_model_properties`.
+  - Section 3.3 and Appendix A (`ICML_camera_ready_for_arxiv.tex:591-1386`):
     `measurable_wassersteinDist_gridMeasure`, `measurable_wassersteinDist_noise`,
     `measurable_signedWassersteinDist_noise`, `integrable_sum_abs_hasLaw`,
     `integrable_wassersteinDist_noise_rpow`, `wassersteinDist_rpow_noise_le_multiscale`, and

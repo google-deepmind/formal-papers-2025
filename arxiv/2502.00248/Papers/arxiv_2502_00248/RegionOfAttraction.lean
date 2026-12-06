@@ -42,13 +42,13 @@ results hold under standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex:693-704` (`\label{sec:RoA}`, `\eqref{eq:RoA}`): `regionOfAttraction_subset`,
+- `main.tex:693-704` (Section 5.2, Eq. (29)): `regionOfAttraction_subset`,
   `equilibrium_mem_regionOfAttraction`, `isPositiveInvariantSet_regionOfAttraction`,
   `isGreatest_regionOfAttraction`, `forall_mem_of_mem_regionOfAttraction`.
 - `main.tex:705-712`: `not_mem_regionOfAttraction_of_exit`,
   `exists_isOpen_disjoint_regionOfAttraction_of_exit`, `regionOfAttraction_falsification_shrink`,
   `continuous_annClosedLoopStep`.
-- `main.tex:524-635, 693-702` (`\label{theorem:NNControl}`, `\eqref{eq:RoA}`):
+- `main.tex:524-635, 693-702` (Theorem 3, Eq. (29)):
   `annControl_stability_on_regionOfAttraction`.
 
 ## Formalization Notes

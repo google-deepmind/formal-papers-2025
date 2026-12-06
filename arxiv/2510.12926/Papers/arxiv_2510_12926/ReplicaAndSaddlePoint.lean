@@ -439,7 +439,7 @@ theorem oneRsbIntegrand_def (q₀ q₁ m ρ h : ℝ) :
 /-- One-step replica symmetry breaking (1RSB) effective action `S_0^1RSB(q₀, q₁, m, ρ)`
 (Section 4.1, Eq. 36). -/
 noncomputable def oneRsbAction (α κ q₀ q₁ m ρ : ℝ) : ℝ :=
-  α * ∫ h : ℝ, gaussianDensity q₀ (h + κ) * oneRsbIntegrand q₀ q₁ m ρ h +
+  α * (∫ h : ℝ, gaussianDensity q₀ (h + κ) * oneRsbIntegrand q₀ q₁ m ρ h) +
     (1 / 2 : ℝ) *
       (((m - 1) / m) * Real.log (1 - q₁) +
         (1 / m) * Real.log (1 + m * (q₁ - q₀) - q₁) +
@@ -448,7 +448,7 @@ noncomputable def oneRsbAction (α κ q₀ q₁ m ρ : ℝ) : ℝ :=
 
 theorem oneRsbAction_def (α κ q₀ q₁ m ρ : ℝ) :
     oneRsbAction α κ q₀ q₁ m ρ =
-      α * ∫ h : ℝ, gaussianDensity q₀ (h + κ) * oneRsbIntegrand q₀ q₁ m ρ h +
+      α * (∫ h : ℝ, gaussianDensity q₀ (h + κ) * oneRsbIntegrand q₀ q₁ m ρ h) +
         (1 / 2 : ℝ) *
           (((m - 1) / m) * Real.log (1 - q₁) +
             (1 / m) * Real.log (1 + m * (q₁ - q₀) - q₁) +
@@ -1116,5 +1116,11 @@ theorem annealedMaxMargin_entropy_eq {α κ₀ : ℝ} (hα : 1 < α)
   rw [harg, Real.log_div (ne_of_gt (mul_pos hΓ_pos hα_pos)) hα1_ne,
     Real.log_mul hΓ_ne (ne_of_gt hα_pos), annealedEntropy_def]
   ring
+
+attribute [nolint defsWithUnderscore]
+  rsOverlapMatrix rsLogDet rsIntegrand rsAction deAlmeidaThoulessLHS deAlmeidaThoulessRHS
+  deAlmeidaThoulessCondition rsbBreakingPoint qDotAtBreakingPoint oneRsbIntegrand oneRsbAction
+  gardnerInstabilityLHS gardnerInstabilityRHS gardnerInstabilityCondition
+  inscribedAction annealedEntropy
 
 end Papers.arxiv_2510_12926

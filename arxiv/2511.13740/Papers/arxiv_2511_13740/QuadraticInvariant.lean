@@ -12,9 +12,9 @@ module
 public import Papers.arxiv_2511_13740.Defs
 public import PaperLib.Analysis.ODE.ErmakovPinney
 public import PaperLib.Dynamics.IntervalMap.TentLogistic
-public import Mathlib.NumberTheory.Real.Irrational
 public import Mathlib.Order.Interval.Finset.Nat
 
+import Mathlib.NumberTheory.Real.Irrational
 import PaperLib.Analysis.ODE.NonautonomousFlow
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Analysis.Calculus.BumpFunction.FiniteDimension
@@ -410,10 +410,10 @@ theorem harmonicAlpha1_eq_of_determining {ω : ℝ} (hω : ω ≠ 0) {α₁ : �
   have hht : h t = 0 := sq_eq_zero_iff.mp ((mul_eq_zero.mp hsq0).resolve_left (pow_ne_zero 2 hω))
   linarith [show h t = α₁ t - harmonicAlpha1 ω C₁ C₂ t from rfl]
 
-/-- Integrating Eq. `(2.3)` (`5 g α₂' + 2 α₂ g' = 0`) for positive `α₂` gives
+/-- Integrating Eq. `(2.3)` (`5 g α₂' + 2 α₂ g' = 0`) for differentiable positive `α₂` gives
 `g(t) = c α₂(t)^(-5/2)`, reducing `(2.3)` to `(2.4)` up to a constant factor. -/
-theorem alpha2Coupling_of_determining_eq {α₂ g : ℝ → ℝ} (hα₂ : ContDiff ℝ 1 α₂)
-    (hpos : ∀ t : ℝ, 0 < α₂ t) (hg : Differentiable ℝ g)
+theorem alpha2Coupling_of_determining_eq_of_differentiable {α₂ g : ℝ → ℝ}
+    (hα₂ : Differentiable ℝ α₂) (hpos : ∀ t : ℝ, 0 < α₂ t) (hg : Differentiable ℝ g)
     (heq : ∀ t : ℝ, 5 * g t * deriv α₂ t + 2 * α₂ t * deriv g t = 0) :
     ∃ c : ℝ, ∀ t : ℝ, g t = c * alpha2Coupling α₂ t := by
   let F : ℝ → ℝ := fun t ↦ g t * (α₂ t) ^ (5 / 2 : ℝ)
@@ -422,7 +422,7 @@ theorem alpha2Coupling_of_determining_eq {α₂ g : ℝ → ℝ} (hα₂ : ContD
     have hdp : HasDerivAt (fun u ↦ (α₂ u) ^ (5 / 2 : ℝ))
         ((5 / 2 : ℝ) * (α₂ s) ^ (3 / 2 : ℝ) * deriv α₂ s) s := by
       have hc := (Real.hasDerivAt_rpow_const (p := (5 / 2 : ℝ)) (Or.inl (hpos s).ne')).comp s
-        ((hα₂.differentiable one_ne_zero s).hasDerivAt)
+        (hα₂ s).hasDerivAt
       simpa only [Function.comp_def, show (5 / 2 - 1 : ℝ) = 3 / 2 by norm_num] using hc
     refine ((hg s).hasDerivAt.mul hdp).congr_deriv ?_
     have hpow : (α₂ s) ^ (5 / 2 : ℝ) = α₂ s * (α₂ s) ^ (3 / 2 : ℝ) := by
@@ -439,6 +439,14 @@ theorem alpha2Coupling_of_determining_eq {α₂ g : ℝ → ℝ} (hα₂ : ContD
         rw [mul_assoc, hinv, mul_one]
     _ = F 0 * alpha2Coupling α₂ t := by
         rw [show F t = g t * (α₂ t) ^ (5 / 2 : ℝ) from rfl] at hFt; rw [hFt]
+
+/-- Integrating Eq. `(2.3)` (`5 g α₂' + 2 α₂ g' = 0`) for positive `α₂` gives
+`g(t) = c α₂(t)^(-5/2)`, reducing `(2.3)` to `(2.4)` up to a constant factor. -/
+theorem alpha2Coupling_of_determining_eq {α₂ g : ℝ → ℝ} (hα₂ : ContDiff ℝ 1 α₂)
+    (hpos : ∀ t : ℝ, 0 < α₂ t) (hg : Differentiable ℝ g)
+    (heq : ∀ t : ℝ, 5 * g t * deriv α₂ t + 2 * α₂ t * deriv g t = 0) :
+    ∃ c : ℝ, ∀ t : ℝ, g t = c * alpha2Coupling α₂ t :=
+  alpha2Coupling_of_determining_eq_of_differentiable (hα₂.differentiable one_ne_zero) hpos hg heq
 
 /-- Exact conservation of `(S4)` along every trajectory of `(S1)` whenever `α₂` solves `(S3)` on
 `U`. -/

@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shengyu Li, Zhigang Wang, "Combinatorial
-   Calabi flow for ideal circle pattern", arXiv:2501.01678, https://arxiv.org/abs/2501.01678,
+   Calabi flow for ideal circle pattern", arXiv:2501.01678v1, https://arxiv.org/abs/2501.01678,
    DOI: https://doi.org/10.1007/s12220-025-01993-7. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -13,10 +13,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_01678.Preliminaries
 public import PaperLib.Geometry.Neutral.HyperbolicPlane
 public import PaperLib.Geometry.Neutral.Congruence
 
+import Papers.arxiv_2501_01678.Preliminaries
 import Mathlib.Analysis.SpecialFunctions.Arcosh
 import Mathlib.Analysis.SpecialFunctions.Arsinh
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
@@ -27,7 +27,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 
 This module formalizes the two-circle geometry and single-triangle angle derivative and asymptotic
 results of Section 2 of Shengyu Li and Zhigang Wang, *Combinatorial Calabi flow for ideal circle
-pattern* (`arXiv:2501.01678`), under standard Lean axioms:
+pattern* (`arXiv:2501.01678v1`), under standard Lean axioms:
 
 1. **Two-circle configurations in hyperbolic and Euclidean geometries**:
    - Canonical configuration predicates `IsHyperTwoCircleConfig` on the Lorentzian hyperboloid
@@ -56,38 +56,38 @@ pattern* (`arXiv:2501.01678`), under standard Lean axioms:
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.01678».IsHyperTwoCircleConfig`,
-  `Papers.«arxiv-2501.01678».IsEuclidTwoCircleConfig`,
-  `Papers.«arxiv-2501.01678».exists_hyperTwoCircleConfig`,
-  `Papers.«arxiv-2501.01678».exists_euclidTwoCircleConfig`,
-  `Papers.«arxiv-2501.01678».hyperTwoCircleConfig_unique_up_to_isometry`,
-  `Papers.«arxiv-2501.01678».euclidTwoCircleConfig_unique_up_to_isometry`.
-* `Papers.«arxiv-2501.01678».hyperTwoCircleDist`,
-  `Papers.«arxiv-2501.01678».euclidTwoCircleDist`,
-  `Papers.«arxiv-2501.01678».hyperTwoCircleAngle`,
-  `Papers.«arxiv-2501.01678».euclidTwoCircleAngle`,
-  `Papers.«arxiv-2501.01678».IsHyperTwoCircleConfig.angle_left`,
-  `Papers.«arxiv-2501.01678».IsHyperTwoCircleConfig.angle_right`,
-  `Papers.«arxiv-2501.01678».IsEuclidTwoCircleConfig.angle_left`,
-  `Papers.«arxiv-2501.01678».IsEuclidTwoCircleConfig.angle_right`.
-* `Papers.«arxiv-2501.01678».hasDerivAt_hyperTwoCircleAngle_left`,
-  `Papers.«arxiv-2501.01678».hasDerivAt_hyperTwoCircleAngle_right`,
-  `Papers.«arxiv-2501.01678».deriv_hyperTwoCircleAngle_left_neg`,
-  `Papers.«arxiv-2501.01678».sinh_mul_deriv_hyperTwoCircleAngle_symm`,
-  `Papers.«arxiv-2501.01678».hasDerivAt_euclidTwoCircleAngle_left`,
-  `Papers.«arxiv-2501.01678».hasDerivAt_euclidTwoCircleAngle_right`,
-  `Papers.«arxiv-2501.01678».deriv_euclidTwoCircleAngle_left_neg`,
-  `Papers.«arxiv-2501.01678».mul_deriv_euclidTwoCircleAngle_symm`,
-  `Papers.«arxiv-2501.01678».exists_radius_hyperTwoCircleAngle_lt`.
+* `Papers.arxiv_2501_01678.IsHyperTwoCircleConfig`,
+  `Papers.arxiv_2501_01678.IsEuclidTwoCircleConfig`,
+  `Papers.arxiv_2501_01678.exists_hyperTwoCircleConfig`,
+  `Papers.arxiv_2501_01678.exists_euclidTwoCircleConfig`,
+  `Papers.arxiv_2501_01678.hyperTwoCircleConfig_unique_up_to_isometry`,
+  `Papers.arxiv_2501_01678.euclidTwoCircleConfig_unique_up_to_isometry`.
+* `Papers.arxiv_2501_01678.hyperTwoCircleDist`,
+  `Papers.arxiv_2501_01678.euclidTwoCircleDist`,
+  `Papers.arxiv_2501_01678.hyperTwoCircleAngle`,
+  `Papers.arxiv_2501_01678.euclidTwoCircleAngle`,
+  `Papers.arxiv_2501_01678.IsHyperTwoCircleConfig.angle_left`,
+  `Papers.arxiv_2501_01678.IsHyperTwoCircleConfig.angle_right`,
+  `Papers.arxiv_2501_01678.IsEuclidTwoCircleConfig.angle_left`,
+  `Papers.arxiv_2501_01678.IsEuclidTwoCircleConfig.angle_right`.
+* `Papers.arxiv_2501_01678.hasDerivAt_hyperTwoCircleAngle_left`,
+  `Papers.arxiv_2501_01678.hasDerivAt_hyperTwoCircleAngle_right`,
+  `Papers.arxiv_2501_01678.deriv_hyperTwoCircleAngle_left_neg`,
+  `Papers.arxiv_2501_01678.sinh_mul_deriv_hyperTwoCircleAngle_symm`,
+  `Papers.arxiv_2501_01678.hasDerivAt_euclidTwoCircleAngle_left`,
+  `Papers.arxiv_2501_01678.hasDerivAt_euclidTwoCircleAngle_right`,
+  `Papers.arxiv_2501_01678.deriv_euclidTwoCircleAngle_left_neg`,
+  `Papers.arxiv_2501_01678.mul_deriv_euclidTwoCircleAngle_symm`,
+  `Papers.arxiv_2501_01678.exists_radius_hyperTwoCircleAngle_lt`.
 
 ## Source correspondence
 
-Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678`):
-* Section 2, Lemma 1 and Figure 2 (`\label{F1}`, `\cite[Lemma 1.1]{GHZ2}`):
+Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678v1`):
+* Section 2, Lemma 1 and Figure 2 (`[GHZ2, Lemma 1.1]`):
   `IsHyperTwoCircleConfig`, `IsEuclidTwoCircleConfig`, `exists_hyperTwoCircleConfig`,
   `exists_euclidTwoCircleConfig`, `hyperTwoCircleConfig_unique_up_to_isometry`,
   `euclidTwoCircleConfig_unique_up_to_isometry`.
-* Section 2, Lemma 2 (`\label{L-2-1}`, `\cite[Lemma 1.2]{GHZ2}`):
+* Section 2, Lemma 2 (`[GHZ2, Lemma 1.2]`):
   `hyperTwoCircleAngle`, `euclidTwoCircleAngle`, `IsHyperTwoCircleConfig.angle_left`,
   `IsHyperTwoCircleConfig.angle_right`, `IsEuclidTwoCircleConfig.angle_left`,
   `IsEuclidTwoCircleConfig.angle_right`, `hasDerivAt_hyperTwoCircleAngle_left`,
@@ -95,7 +95,7 @@ Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678`):
   `sinh_mul_deriv_hyperTwoCircleAngle_symm`, `hasDerivAt_euclidTwoCircleAngle_left`,
   `hasDerivAt_euclidTwoCircleAngle_right`, `deriv_euclidTwoCircleAngle_left_neg`,
   `mul_deriv_euclidTwoCircleAngle_symm`.
-* Section 2, Lemma 3 (`\label{23}`, `\cite[Lemma 1.5]{GHZ2}`):
+* Section 2, Lemma 3 (`[GHZ2, Lemma 1.5]`):
   `exists_radius_hyperTwoCircleAngle_lt`.
 -/
 
@@ -117,6 +117,7 @@ section TwoCircleConfigurations
 $r_i, r_j$ meet at $v_k$ with exterior intersection angle $\Theta_k$ if $(v_i, v_j, v_k)$ is
 non-collinear, $d_{\mathcal{H}}(v_k, v_i) = r_i$, $d_{\mathcal{H}}(v_k, v_j) = r_j$, and the
 interior angle at $v_k$ is $\pi - \Theta_k$. -/
+@[nolint defsWithUnderscore]
 def IsHyperTwoCircleConfig (Θ_k r_i r_j : ℝ) (v_i v_j v_k : H₂) : Prop :=
   ¬ AreCollinear hyperboloidPlaneLines v_i v_j v_k ∧
     hyperboloidDist v_k v_i = r_i ∧
@@ -142,6 +143,7 @@ lemma isHyperTwoCircleConfig_iff {Θ_k r_i r_j : ℝ} {v_i v_j v_k : H₂} :
 radii $r_i, r_j$ meet at $v_k$ with exterior intersection angle $\Theta_k$ if $(v_i, v_j, v_k)$
 is non-collinear, $d_E(v_k, v_i) = r_i$, $d_E(v_k, v_j) = r_j$, and the interior angle at $v_k$
 is $\pi - \Theta_k$. -/
+@[nolint defsWithUnderscore]
 def IsEuclidTwoCircleConfig (Θ_k r_i r_j : ℝ) (v_i v_j v_k : ℝ × ℝ) : Prop :=
   ¬ AreCollinear euclideanPlaneLines v_i v_j v_k ∧
     euclideanPlaneDist v_k v_i = r_i ∧
@@ -637,6 +639,7 @@ section TwoCircleAngles
 /-- Center-to-center hyperbolic distance
 $l_{ij} = \mathrm{arcosh}(\cosh r_i \cosh r_j + \sinh r_i \sinh r_j \cos \Theta_k)$
 of a two-circle configuration with exterior intersection angle $\Theta_k$ and radii $r_i, r_j$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperTwoCircleDist (Θ_k r_i r_j : ℝ) : ℝ :=
   Real.arcosh (Real.cosh r_i * Real.cosh r_j + Real.sinh r_i * Real.sinh r_j * Real.cos Θ_k)
 
@@ -659,6 +662,7 @@ theorem hyperTwoCircleDist_comm (Θ_k r_i r_j : ℝ) :
 /-- Center-to-center Euclidean distance
 $l_{ij} = \sqrt{r_i^2 + r_j^2 + 2 r_i r_j \cos \Theta_k}$ of a two-circle configuration with
 exterior intersection angle $\Theta_k$ and radii $r_i, r_j$. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclidTwoCircleDist (Θ_k r_i r_j : ℝ) : ℝ :=
   Real.sqrt (r_i ^ 2 + r_j ^ 2 + 2 * r_i * r_j * Real.cos Θ_k)
 
@@ -680,6 +684,7 @@ theorem euclidTwoCircleDist_comm (Θ_k r_i r_j : ℝ) :
 $\arccos\!\left(\frac{\cosh r_i \cosh l_{ij} - \cosh r_j}{\sinh r_i \sinh l_{ij}}\right)$
 at center $v_i$ of a hyperbolic two-circle triangle with exterior intersection angle $\Theta_k$
 and radii $r_i, r_j$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperTwoCircleAngle (Θ_k r_i r_j : ℝ) : ℝ :=
   let l := hyperTwoCircleDist Θ_k r_i r_j
   Real.arccos ((Real.cosh r_i * Real.cosh l - Real.cosh r_j) / (Real.sinh r_i * Real.sinh l))
@@ -700,6 +705,7 @@ lemma hyperTwoCircleAngle_apply (Θ_k r_i r_j : ℝ) :
 $\vartheta_i = \arccos\!\left(\frac{r_i^2 + l_{ij}^2 - r_j^2}{2 r_i l_{ij}}\right)$
 at center $v_i$ of a Euclidean two-circle triangle with exterior intersection angle $\Theta_k$
 and radii $r_i, r_j$. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclidTwoCircleAngle (Θ_k r_i r_j : ℝ) : ℝ :=
   let l := euclidTwoCircleDist Θ_k r_i r_j
   Real.arccos ((r_i ^ 2 + l ^ 2 - r_j ^ 2) / (2 * r_i * l))

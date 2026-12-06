@@ -11,17 +11,19 @@ module
 -/
 
 public import Papers.arxiv_2509_00999.HJBVerification
-public import TauCeti.Probability.Process.HittingTime
+
+import Papers.arxiv_2509_00999.ScaleHJB
+import TauCeti.Probability.Process.HittingTime
 
 /-!
 # Single-Step Discretized Itô–Reflection Inequality (`arXiv:2509.00999v1`)
 
 Discrete time-step Itô–reflection inequality for the mollified candidate value function
 `smoothPasteMoll r σ K c ε` on `[gridTime T (n + 1) k, gridTime T (n + 1) (k + 1)]`, used in the
-proof of `Lemma \ref{HJB}` (`mainrevisionarxiv.tex`, lines 340–380).
+proof of Lemma 1 (`mainrevisionarxiv.tex`, lines 340–380).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -120,7 +122,8 @@ theorem step_ineq_smoothPasteMoll {Ω : Type*} {mΩ : MeasurableSpace Ω}
       (ht.trans (hρ_le ω)).trans (min_le_left _ _)
     have ht_U : (t : WithTop ℝ≥0) ≤ τU ω :=
       (ht.trans (hρ_le ω)).trans (min_le_right _ _)
-    have hM_ge_xbar : xbar ≤ M t ω := le_max_left _ _
+    have hM_ge_xbar : xbar ≤ M t ω := by
+      dsimp only [M]; rw [runningMaxLogPrice_apply]; exact le_max_left _ _
     have hX_ge_Mc : M t ω - c ≤ X t ω :=
       le_logPrice_of_le_drawdownTime x xbar r σ c (hcont ω) hB0 hxx hxc ht_dd
     have hX_le_b : X t ω ≤ Real.log K + c := by
@@ -216,6 +219,7 @@ theorem step_ineq_smoothPasteMoll {Ω : Type*} {mΩ : MeasurableSpace Ω}
   have hmod_le_ba : ∀ {ω : Ω}, B 0 ω = 0 → ∀ (T : ℝ≥0) {δ : ℝ}, 0 ≤ δ →
       pathModulus (Xstop · ω) T δ ≤ b₀ - a₀ := by
     intro ω hB0 T δ hδ
+    rw [pathModulus_def]
     refine csSup_le ⟨0, ⟨0, 0, zero_le, zero_le, by simp [hδ], by simp⟩⟩ ?_
     rintro d ⟨s, t, _, _, _, rfl⟩
     have hs := hXstop_ab hB0 s; have ht := hXstop_ab hB0 t
@@ -229,10 +233,13 @@ theorem step_ineq_smoothPasteMoll {Ω : Type*} {mΩ : MeasurableSpace Ω}
   have hφ1_cd : ContDiff ℝ 2 φ1 := hΨ_cd (a - 1)
   have hφ2_cd : ContDiff ℝ 2 φ2 := by
     have hs : ContDiff ℝ 2 (fun u : ℝ ↦ u - a) := contDiff_id.sub contDiff_const
-    have hZ : ContDiff ℝ 2 (fun u : ℝ ↦ scaleZ r σ (u - a)) :=
-      ((contDiff_const.mul hs).exp.sub (contDiff_const.mul hs.exp)).div_const _
-    have hW : ContDiff ℝ 2 (fun u : ℝ ↦ scaleW r σ (u - a)) :=
-      contDiff_const.mul (hs.exp.sub (contDiff_const.mul hs).exp)
+    simp_rw [φ2, funext (smoothPasteRight_def r σ K c)]
+    have hZ : ContDiff ℝ 2 (fun u : ℝ ↦ scaleZ r σ (u - a)) := by
+      simp_rw [scaleZ_def]
+      exact ((contDiff_const.mul hs).exp.sub (contDiff_const.mul hs.exp)).div_const _
+    have hW : ContDiff ℝ 2 (fun u : ℝ ↦ scaleW r σ (u - a)) := by
+      simp_rw [scaleW_def]
+      exact contDiff_const.mul (hs.exp.sub (contDiff_const.mul hs).exp)
     exact (contDiff_const.mul hZ).sub (contDiff_const.mul hW)
   have hφ3_cd : ContDiff ℝ 2 φ3 := Real.contDiff_exp
   have hφ4_cd : ContDiff ℝ 2 φ4 := Real.contDiff_exp.comp (contDiff_const.mul contDiff_id)
@@ -1295,7 +1302,10 @@ theorem step_ineq_smoothPasteMoll {Ω : Type*} {mΩ : MeasurableSpace Ω}
         exact hMeq (by rw [hu_eq])
       have hu0_eq_tk : u0 = tk :=
         WithTop.coe_inj.mp (by rw [← hρk_coe]; exact min_eq_right htk_lt_ρ.le)
-      have hxbar_lt : xbar < M u1 ω := lt_of_le_of_lt (le_max_left xbar _) hMlt
+      have hxbar_lt : xbar < M u1 ω := by
+        have hxbar_le : xbar ≤ M u0 ω := by
+          dsimp only [M]; rw [runningMaxLogPrice_apply]; exact le_max_left _ _
+        exact lt_of_le_of_lt hxbar_le hMlt
       have hM_eq_rmax : M u1 ω = processRunningMax X u1 ω := by
         simp only [M, runningMaxLogPrice_apply] at hxbar_lt ⊢
         exact max_eq_right_of_lt ((lt_max_iff.mp hxbar_lt).resolve_left (lt_irrefl xbar))
@@ -1304,8 +1314,9 @@ theorem step_ineq_smoothPasteMoll {Ω : Type*} {mΩ : MeasurableSpace Ω}
       have hu0_lt_v : u0 < v := by
         by_contra hle
         have hle' := not_lt.mp hle
-        have hv_le_M0 : X v ω ≤ M u0 ω :=
-          (le_processRunningMax_of_mem_Icc (hX_cont ω) ⟨hv.1, hle'⟩).trans (le_max_right _ _)
+        have hv_le_M0 : X v ω ≤ M u0 ω := by
+          dsimp only [M]; rw [runningMaxLogPrice_apply]
+          exact (le_processRunningMax_of_mem_Icc (hX_cont ω) ⟨hv.1, hle'⟩).trans (le_max_right _ _)
         linarith
       have hv_le_ρ : (v : WithTop ℝ≥0) ≤ ρ ω := (WithTop.coe_le_coe.mpr hv.2).trans hu1_le_ρ
       have hXstop_u1 : Xstop u1 ω = X u1 ω := stoppedProcess_eq_of_le hu1_le_ρ
@@ -1321,8 +1332,9 @@ theorem step_ineq_smoothPasteMoll {Ω : Type*} {mΩ : MeasurableSpace Ω}
           (hu1_le_tk1.trans htk1_le_T) (hv.2.trans (hu1_le_tk1.trans htk1_le_T)) ?_
         rw [abs_le]
         constructor <;> linarith [NNReal.coe_le_coe.mpr hv.2, NNReal.coe_le_coe.mpr hu0_lt_v.le]
-      have hXu0_le_Mu0 : X u0 ω ≤ M u0 ω :=
-        (le_processRunningMax_of_mem_Icc (hX_cont ω) ⟨bot_le, le_rfl⟩).trans
+      have hXu0_le_Mu0 : X u0 ω ≤ M u0 ω := by
+        dsimp only [M]; rw [runningMaxLogPrice_apply]
+        exact (le_processRunningMax_of_mem_Icc (hX_cont ω) ⟨bot_le, le_rfl⟩).trans
           (le_max_right _ _)
       have hmod2 : M u1 ω - M u0 ω ≤ pathModulus (Xstop · ω) T ((T : ℝ) / (N : ℝ)) := by
         have hle_diff : M u1 ω - M u0 ω ≤ |Xstop v ω - Xstop u0 ω| := by

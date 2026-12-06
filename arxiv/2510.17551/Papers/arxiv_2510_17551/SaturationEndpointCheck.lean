@@ -28,19 +28,21 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Numerical Saturation Endpoint Check and 16-Corner Audit
+# Numerical Saturation Endpoint Check and Quadrature Framework
 
-Section 10 (`ex:saturation-endpoint-check`, `tab:saturation-endpoint-corners`) of Benjamin Marsh,
+Section 10.1 (`ex:saturation-endpoint-check`, `tab:saturation-endpoint-corners`) of Benjamin Marsh,
 *The Algorithmic Geometry of Decompression Schedules* (`arXiv:2510.17551`), under standard Lean
-axioms.
+axioms. The certified 9-digit worst-case breakdown `(R_1^{wc}, R_2^{wc}, R_3^{wc})` and all 16
+corner enclosures of `tab:saturation-endpoint-corners` are proved in `SaturationEndpointCerts.lean`.
 
 ## Main declarations
 
 * `satT`, `satTs`, `satQBar`, `satHNom`, `satA`, `satB`, `satC`, `satM`, `satPhi`, `satKLow`,
   `satKHigh`, `satPClosed`, `satCompRisk`, `satRisk`, `satPClosed_eq_tissueCoord`, `satKLow_bounds`,
   `satPwc_T_bounds`, `satRisk_comp0_eq_zero`, `satCheckTheta`, `satCheckUnc`,
-  `satCheck_sSup_eq_wc`: exact saturation endpoint numerical instance and continuum supremum
-  equality (`ex:saturation-endpoint-check`, `tab:saturation-endpoint-corners`).
+  `satCheck_sSup_eq_wc`: exact saturation endpoint numerical instance, vanishing of compartment 1
+  risk (`R_1 = 0`) across the 16-corner box, rational Taylor/polynomial quadrature engine, and
+  continuum supremum equality (`ex:saturation-endpoint-check`, `tab:saturation-endpoint-corners`).
 
 ## Source correspondence
 
@@ -49,7 +51,8 @@ axioms.
 
 ## Formalization notes
 
-None in this module.
+None in this module; the companion 9-digit corner and breakdown quadrature certificates reside in
+`SaturationEndpointCerts.lean`.
 -/
 
 public section
@@ -554,21 +557,21 @@ theorem satKLow_bounds :
   refine ⟨⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩, ⟨by linarith, by linarith⟩⟩
 
 /-- Rational compartment ceiling intercepts `a` for quadrature. -/
-@[expose] def satA_Q : Fin 3 → ℚ := ![95 / 100, 8 / 10, 65 / 100]
+@[expose] def satAQ : Fin 3 → ℚ := ![95 / 100, 8 / 10, 65 / 100]
 /-- Rational compartment ceiling slopes `b` for quadrature. -/
-@[expose] def satB_Q : Fin 3 → ℚ := ![6 / 10, 55 / 100, 5 / 10]
+@[expose] def satBQ : Fin 3 → ℚ := ![6 / 10, 55 / 100, 5 / 10]
 /-- Rational compartment risk weights `c` for quadrature. -/
-@[expose] def satC_Q : Fin 3 → ℚ := ![1, 2, 4]
+@[expose] def satCQ : Fin 3 → ℚ := ![1, 2, 4]
 
-/-- Cast equality `(satA_Q i : ℝ) = satA i`. -/
-theorem satA_cast (i : Fin 3) : (satA_Q i : ℝ) = satA i := by
-  fin_cases i <;> simp [satA_Q, satA_def]
-/-- Cast equality `(satB_Q i : ℝ) = satB i`. -/
-theorem satB_cast (i : Fin 3) : (satB_Q i : ℝ) = satB i := by
-  fin_cases i <;> simp [satB_Q, satB_def]
-/-- Cast equality `(satC_Q i : ℝ) = satC i`. -/
-theorem satC_cast (i : Fin 3) : (satC_Q i : ℝ) = satC i := by
-  fin_cases i <;> simp [satC_Q, satC_def]
+/-- Cast equality `(satAQ i : ℝ) = satA i`. -/
+theorem satA_cast (i : Fin 3) : (satAQ i : ℝ) = satA i := by
+  fin_cases i <;> simp [satAQ, satA_def]
+/-- Cast equality `(satBQ i : ℝ) = satB i`. -/
+theorem satB_cast (i : Fin 3) : (satBQ i : ℝ) = satB i := by
+  fin_cases i <;> simp [satBQ, satB_def]
+/-- Cast equality `(satCQ i : ℝ) = satC i`. -/
+theorem satC_cast (i : Fin 3) : (satCQ i : ℝ) = satC i := by
+  fin_cases i <;> simp [satCQ, satC_def]
 
 /-- Compartment ceiling `satM i` is nonincreasing in time `t`. -/
 theorem satM_antitone (i : Fin 3) : Antitone (satM i) := fun s t hst => by
@@ -586,7 +589,7 @@ theorem satM_pos (i : Fin 3) {t : ℝ} (ht : t ≤ satT) : 0 < satM i t := by
 /-- Shifted linear polynomial representation of `satM i (t0 + u)`. -/
 theorem satM_shift_eq (i : Fin 3) (t0 : ℚ) (u : ℝ) :
     satM i ((t0 : ℝ) + u) =
-      qEval [satA_Q i + satB_Q i * (32627 / 10000 - 9 / 10 * t0), -9 / 10 * satB_Q i] u := by
+      qEval [satAQ i + satBQ i * (32627 / 10000 - 9 / 10 * t0), -9 / 10 * satBQ i] u := by
   rw [satM_def, qEval, qEval, qEval, ← satA_cast, ← satB_cast]; push_cast; ring
 
 private lemma satPClosed_stage2_eq {β k t : ℝ} (hts : satTs ≤ t) :

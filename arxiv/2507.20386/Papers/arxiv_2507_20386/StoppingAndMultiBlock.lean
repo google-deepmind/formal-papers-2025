@@ -28,9 +28,10 @@ Formalization of Sections 4.3 and 4.4 of Brosch–Schwiddessen–Wiegele (`arXiv
    `vecMaxNorm` and `matMaxNorm`, relative KKT errors (`pinf`, `gap`, `dinf`, `compl`,
    `complApprox`, `maxError`), stopping predicates (`meetsStoppingTol`, `triggersZCheck`), and
    zero-error KKT equivalence `MixedSdp.zero_error_iff_kkt`.
-2. **Multi-block SDPs (Section 4.4)**: `MultiBlockSdp`, `blockDiagSymm`, `blockExtractSymm`,
-   `MultiBlockSdp.toMixedSdp` reductions, `multiBlockRank`, `multiBlockMuStart`,
-   `MultiBlockSdp.bm_multiBlock_equiv_barvinokPatakiRank`, and `multiBlockSdp_witness_fin2_fin1`.
+2. **Multi-block SDPs (Section 4.4)**: `MultiBlockSdp`, `blockDiagSymm`, `blockExtractSymm`
+   (`blockExtractSymm_isSymm`), `MultiBlockSdp.toMixedSdp` reductions, `multiBlockRank`,
+   `multiBlockMuStart`, `MultiBlockSdp.bm_multiBlock_equiv_barvinokPatakiRank`, and
+   `multiBlockSdp_witness_fin2_fin1`.
 
 ## Main declarations
 
@@ -54,7 +55,7 @@ Formalization of Sections 4.3 and 4.4 of Brosch–Schwiddessen–Wiegele (`arXiv
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped InnerProductSpace Matrix.Norms.Frobenius
@@ -66,7 +67,7 @@ namespace Papers.arxiv_2507_20386
 section MaxNorms
 
 /-- Maximum norm $\lVert v \rVert_\infty = \max_i |v_i|$ for `v : Fin m → ℝ`, `0` when `m = 0`. -/
-noncomputable def vecMaxNorm {m : ℕ} (v : Fin m → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def vecMaxNorm {m : ℕ} (v : Fin m → ℝ) : ℝ :=
   if hm : 0 < m then Finset.univ.sup' ⟨⟨0, hm⟩, Finset.mem_univ _⟩ fun i ↦ |v i| else 0
 lemma vecMaxNorm_def {m : ℕ} (v : Fin m → ℝ) : vecMaxNorm v =
     if hm : 0 < m then Finset.univ.sup' ⟨⟨0, hm⟩, Finset.mem_univ _⟩ fun i ↦ |v i| else 0 := rfl
@@ -92,7 +93,7 @@ theorem vecMaxNorm_le_iff {m : ℕ} (v : Fin m → ℝ) {c : ℝ} (hc : 0 ≤ c)
    fun h ↦ by rw [h, vecMaxNorm_zero]⟩
 
 /-- Entrywise maximum norm $\lVert M \rVert_\infty = \max_{i,j} |M_{ij}|$, `0` when `n = 0`. -/
-noncomputable def matMaxNorm {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
+@[expose] noncomputable def matMaxNorm {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   if hn : 0 < n then
     Finset.univ.sup' ⟨(⟨0, hn⟩, ⟨0, hn⟩), Finset.mem_univ _⟩ fun p : Fin n × Fin n ↦ |M p.1 p.2|
   else 0
@@ -133,13 +134,13 @@ section StoppingCriteria
 variable {n mₐ m_b : ℕ}
 
 /-- Default stopping tolerance `1e-12` for the Augmented Mixing Method. -/
-def defaultStoppingTol : ℝ := 1e-12
+@[expose, nolint defsWithUnderscore] def defaultStoppingTol : ℝ := 1e-12
 /-- Default outer-iteration frequency `iters_Z = 50` for projecting the dual slack matrix `Z`. -/
-def defaultItersZ : ℕ := 50
+@[expose, nolint defsWithUnderscore] def defaultItersZ : ℕ := 50
 
 /-- Projected dual slack
 $Z = [C - \mathcal{A}^\top(y^a) - \mathcal{B}^\top(y^b)]_+ \in \mathcal{S}_+^n$. -/
-noncomputable def dualSlackProj (P : MixedSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def dualSlackProj (P : MixedSdp n mₐ m_b)
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) :
     Matrix.SymmFrobenius (Fin n) := (ProperCone.psdCone (Fin n)).proj (P.dualSlack yₐ y_b)
 lemma dualSlackProj_def (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
@@ -180,7 +181,7 @@ theorem dualSlackProj_eq_of_isDualFeasible (P : MixedSdp n mₐ m_b)
 
 /-- Relative primal infeasibility error $\texttt{pinf} = \frac{\max\{\|a - \mathcal{A}(X)\|_\infty,
 \|[b - \mathcal{B}(X)]_+\|_\infty\}}{1 + \max\{\|a\|_\infty, \|b\|_\infty\}}$. -/
-noncomputable def pinf (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n)) : ℝ :=
+@[expose] noncomputable def pinf (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n)) : ℝ :=
   max (vecMaxNorm fun i ↦ P.a i - (P.eqOp X).ofLp i)
     (vecMaxNorm fun j ↦ max (P.b j - (P.ineqOp X).ofLp j) 0) /
     (1 + max (vecMaxNorm P.a) (vecMaxNorm P.b))
@@ -206,7 +207,7 @@ theorem pinf_eq_zero_iff (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fi
 /-- Relative duality gap error $\texttt{gap} = \frac{|\langle C, X \rangle - (\langle a, y^a
 \rangle + \langle b, y^b \rangle)|}{1 + |\langle C, X \rangle| + |\langle a, y^a \rangle +
 \langle b, y^b \rangle|}$. -/
-noncomputable def gap (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n))
+@[expose] noncomputable def gap (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n))
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) : ℝ :=
   |P.primalObj X - P.dualObj yₐ y_b| / (1 + |P.primalObj X| + |P.dualObj yₐ y_b|)
 lemma gap_def (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n))
@@ -226,7 +227,7 @@ theorem gap_eq_zero_iff (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin
     sub_eq_zero]
 /-- Relative dual infeasibility error $\texttt{dinf} = \frac{\|C - \mathcal{A}^\top(y^a) -
 \mathcal{B}^\top(y^b) - Z\|_\infty}{1 + \|C\|_\infty}$. -/
-noncomputable def dinf (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
+@[expose] noncomputable def dinf (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
     (y_b : EuclideanSpace ℝ (Fin m_b)) (Z : Matrix.SymmFrobenius (Fin n)) : ℝ :=
   matMaxNorm (P.dualSlack yₐ y_b - Z).toMatrix / (1 + matMaxNorm P.C.toMatrix)
 lemma dinf_def (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
@@ -244,7 +245,7 @@ theorem dinf_eq_zero_iff (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (F
     map_sub, sub_eq_zero, Matrix.SymmFrobenius.toMatrix_inj]
 /-- Relative complementarity error $\texttt{compl} = \frac{\langle X, Z \rangle}
 {1 + |\langle C, X \rangle| + |\langle a, y^a \rangle + \langle b, y^b \rangle|}$. -/
-noncomputable def compl (P : MixedSdp n mₐ m_b) (X Z : Matrix.SymmFrobenius (Fin n))
+@[expose] noncomputable def compl (P : MixedSdp n mₐ m_b) (X Z : Matrix.SymmFrobenius (Fin n))
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) : ℝ :=
   inner ℝ X Z / (1 + |P.primalObj X| + |P.dualObj yₐ y_b|)
 lemma compl_def (P : MixedSdp n mₐ m_b) (X Z : Matrix.SymmFrobenius (Fin n))
@@ -266,7 +267,7 @@ theorem compl_eq_zero_iff_mul_eq_zero (P : MixedSdp n mₐ m_b) {X Z : Matrix.Sy
   (P.compl_eq_zero_iff X Z yₐ y_b).trans
     (ProperCone.inner_eq_zero_iff_mul_eq_zero_of_mem_psdCone hX hZ)
 /-- Approximate complementarity $\texttt{compl}^*$ used before projecting onto $\mathcal{S}_+^n$. -/
-noncomputable def complApprox (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n))
+@[expose] noncomputable def complApprox (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n))
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) : ℝ :=
   |inner ℝ X (P.dualSlack yₐ y_b)| / (1 + |P.primalObj X| + |P.dualObj yₐ y_b|)
 lemma complApprox_def (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n))
@@ -281,7 +282,7 @@ theorem complApprox_eq_zero_iff (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFroben
   rw [complApprox_def, div_eq_zero_iff, or_iff_left (obj_denom_pos P X yₐ y_b).ne', abs_eq_zero]
 /-- Maximum relative KKT error
 $\max\{\texttt{pinf}, \texttt{gap}, \texttt{dinf}, \texttt{compl}\}$. -/
-noncomputable def maxError (P : MixedSdp n mₐ m_b) (X Z : Matrix.SymmFrobenius (Fin n))
+@[expose] noncomputable def maxError (P : MixedSdp n mₐ m_b) (X Z : Matrix.SymmFrobenius (Fin n))
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) : ℝ :=
   max (max (P.pinf X) (P.gap X yₐ y_b)) (max (P.dinf yₐ y_b Z) (P.compl X Z yₐ y_b))
 lemma maxError_def (P : MixedSdp n mₐ m_b) (X Z : Matrix.SymmFrobenius (Fin n))
@@ -304,7 +305,7 @@ lemma compl_le_maxError (P : MixedSdp n mₐ m_b) (X Z : Matrix.SymmFrobenius (F
     P.compl X Z yₐ y_b ≤ P.maxError X Z yₐ y_b := (le_max_right _ _).trans (le_max_right _ _)
 /-- Stopping criterion $\max\{\texttt{pinf}, \texttt{gap}, \texttt{dinf}, \texttt{compl}\} <
 \texttt{tol}$. -/
-def meetsStoppingTol (P : MixedSdp n mₐ m_b) (X Z : Matrix.SymmFrobenius (Fin n))
+@[expose] def meetsStoppingTol (P : MixedSdp n mₐ m_b) (X Z : Matrix.SymmFrobenius (Fin n))
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) (tol : ℝ) : Prop :=
   P.maxError X Z yₐ y_b < tol
 lemma meetsStoppingTol_def (P : MixedSdp n mₐ m_b) (X Z : Matrix.SymmFrobenius (Fin n))
@@ -316,6 +317,7 @@ lemma meetsStoppingTol_def (P : MixedSdp n mₐ m_b) (X Z : Matrix.SymmFrobenius
     P.pinf X < tol ∧ P.gap X yₐ y_b < tol ∧ P.dinf yₐ y_b Z < tol ∧ P.compl X Z yₐ y_b < tol := by
   rw [meetsStoppingTol_def, maxError_def, max_lt_iff, max_lt_iff, max_lt_iff, and_assoc]
 /-- Maximum of projection-free errors $\max\{\texttt{pinf}, \texttt{gap}, \texttt{compl}^*\}$. -/
+@[expose]
 noncomputable def maxApproxError (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n))
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) : ℝ :=
   max (max (P.pinf X) (P.gap X yₐ y_b)) (P.complApprox X yₐ y_b)
@@ -326,7 +328,7 @@ theorem maxApproxError_nonneg (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobeniu
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) :
     0 ≤ P.maxApproxError X yₐ y_b := (P.complApprox_nonneg X yₐ y_b).trans (le_max_right _ _)
 /-- Trigger condition $\max\{\texttt{pinf}, \texttt{gap}, \texttt{compl}^*\} < \texttt{tol}$. -/
-def triggersZCheck (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n))
+@[expose] def triggersZCheck (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n))
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) (tol : ℝ) : Prop :=
   P.maxApproxError X yₐ y_b < tol
 lemma triggersZCheck_def (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n))
@@ -426,6 +428,7 @@ lemma blockDiagonal'_reindex_isSymm {q : ℕ} {n : Fin q → ℕ}
 /-- Embed `X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))` into
 `Matrix.SymmFrobenius (Fin (∑ r : Fin q, n r))` via `finSigmaFinEquiv` and
 `Matrix.blockDiagonal'`. -/
+@[expose]
 def blockDiagSymm {q : ℕ} {n : Fin q → ℕ} (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))) :
     Matrix.SymmFrobenius (Fin (∑ r : Fin q, n r)) :=
   Matrix.SymmFrobenius.ofIsSymm
@@ -501,7 +504,7 @@ lemma blockExtractSymm_isSymm {q : ℕ} {n : Fin q → ℕ}
 
 /-- Extract the `r`-th diagonal symmetric block from
 `X : Matrix.SymmFrobenius (Fin (∑ r : Fin q, n r))`. -/
-def blockExtractSymm {q : ℕ} {n : Fin q → ℕ}
+@[expose] def blockExtractSymm {q : ℕ} {n : Fin q → ℕ}
     (X : Matrix.SymmFrobenius (Fin (∑ r : Fin q, n r))) (r : Fin q) :
     Matrix.SymmFrobenius (Fin (n r)) :=
   Matrix.SymmFrobenius.ofIsSymm _ (blockExtractSymm_isSymm X r)
@@ -628,7 +631,7 @@ theorem psdCone_proj_blockDiagSymm {q : ℕ} {n : Fin q → ℕ}
        exact fun r ↦ ProperCone.mem_polar_psdCone_iff.mp (ProperCone.sub_proj_mem_polar _ _)⟩
 
 /-- Blockwise entrywise maximum norm $\max_{r} \lVert X_r \rVert_\infty$, `0` when `q = 0`. -/
-noncomputable def blockMatMaxNorm {q : ℕ} {n : Fin q → ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def blockMatMaxNorm {q : ℕ} {n : Fin q → ℕ}
     (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))) : ℝ :=
   if hq : 0 < q then
     Finset.univ.sup' ⟨⟨0, hq⟩, Finset.mem_univ _⟩ fun r ↦ matMaxNorm (X r).toMatrix
@@ -683,7 +686,7 @@ end BlockDiagonalSymm
   b : Fin m_b → ℝ
 /-- Blockwise Barvinok–Pataki rank parameter
 $k_r = \min(n_r, \lceil \sqrt{2(m_a + m_b)} \rceil)$. -/
-def multiBlockRank {q : ℕ} (n : Fin q → ℕ) (mₐ m_b : ℕ) (r : Fin q) : ℕ :=
+@[expose] def multiBlockRank {q : ℕ} (n : Fin q → ℕ) (mₐ m_b : ℕ) (r : Fin q) : ℕ :=
   barvinokPatakiRank (n r) mₐ m_b
 lemma multiBlockRank_def {q : ℕ} (n : Fin q → ℕ) (mₐ m_b : ℕ) (r : Fin q) :
     multiBlockRank n mₐ m_b r = barvinokPatakiRank (n r) mₐ m_b := rfl
@@ -699,7 +702,7 @@ theorem multiBlockRank_spec {q : ℕ} (n : Fin q → ℕ) (mₐ m_b : ℕ) (r : 
           2 * (mₐ + m_b) ≤ k0 ^ 2 ∧ mₐ + m_b < k0 * (k0 + 1) / 2) :=
   barvinokPatakiRank_spec (n r) mₐ m_b
 /-- Multi-block initial penalty parameter $\mu = \sqrt{\max\{n_1, \dots, n_q\}}$. -/
-noncomputable def multiBlockMuStart {q : ℕ} (n : Fin q → ℕ) : ℝ :=
+@[expose] noncomputable def multiBlockMuStart {q : ℕ} (n : Fin q → ℕ) : ℝ :=
   Real.sqrt ((Finset.univ.sup fun r : Fin q ↦ n r : ℕ))
 lemma multiBlockMuStart_def {q : ℕ} (n : Fin q → ℕ) :
     multiBlockMuStart n = Real.sqrt ((Finset.univ.sup fun r : Fin q ↦ n r : ℕ)) := rfl
@@ -721,7 +724,7 @@ section OperatorsAndEmbedding
 variable {q : ℕ} {n : Fin q → ℕ} {mₐ m_b : ℕ}
 
 /-- Multi-block equality operator $\mathcal{A}(X)_i = \sum_r \langle A_{i,r}, X_r \rangle$. -/
-noncomputable def eqOp (M : MultiBlockSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def eqOp (M : MultiBlockSdp n mₐ m_b)
     (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))) : EuclideanSpace ℝ (Fin mₐ) :=
   WithLp.toLp 2 fun i ↦ ∑ r : Fin q, inner ℝ (M.A i r) (X r)
 lemma eqOp_def (M : MultiBlockSdp n mₐ m_b) (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))) :
@@ -730,7 +733,7 @@ lemma eqOp_def (M : MultiBlockSdp n mₐ m_b) (X : ∀ r : Fin q, Matrix.SymmFro
     (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))) (i : Fin mₐ) :
     (M.eqOp X).ofLp i = ∑ r : Fin q, inner ℝ (M.A i r) (X r) := rfl
 /-- Multi-block inequality operator $\mathcal{B}(X)_j = \sum_r \langle B_{j,r}, X_r \rangle$. -/
-noncomputable def ineqOp (M : MultiBlockSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def ineqOp (M : MultiBlockSdp n mₐ m_b)
     (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))) : EuclideanSpace ℝ (Fin m_b) :=
   WithLp.toLp 2 fun j ↦ ∑ r : Fin q, inner ℝ (M.B j r) (X r)
 lemma ineqOp_def (M : MultiBlockSdp n mₐ m_b)
@@ -740,17 +743,18 @@ lemma ineqOp_def (M : MultiBlockSdp n mₐ m_b)
     (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))) (j : Fin m_b) :
     (M.ineqOp X).ofLp j = ∑ r : Fin q, inner ℝ (M.B j r) (X r) := rfl
 /-- Formal equality adjoint $\mathcal{A}^\top(y^a)_r = \sum_{i=1}^{m_a} y_i^a A_{i,r}$. -/
-def eqAdjoint (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ)) (r : Fin q) :
+@[expose] def eqAdjoint (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ)) (r : Fin q) :
     Matrix.SymmFrobenius (Fin (n r)) := ∑ i : Fin mₐ, yₐ.ofLp i • M.A i r
 lemma eqAdjoint_def (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ)) (r : Fin q) :
     M.eqAdjoint yₐ r = ∑ i : Fin mₐ, yₐ.ofLp i • M.A i r := rfl
 /-- Formal inequality adjoint $\mathcal{B}^\top(y^b)_r = \sum_{j=1}^{m_b} y_j^b B_{j,r}$. -/
+@[expose, nolint defsWithUnderscore]
 def ineqAdjoint (M : MultiBlockSdp n mₐ m_b) (y_b : EuclideanSpace ℝ (Fin m_b)) (r : Fin q) :
     Matrix.SymmFrobenius (Fin (n r)) := ∑ j : Fin m_b, y_b.ofLp j • M.B j r
 lemma ineqAdjoint_def (M : MultiBlockSdp n mₐ m_b) (y_b : EuclideanSpace ℝ (Fin m_b)) (r : Fin q) :
     M.ineqAdjoint y_b r = ∑ j : Fin m_b, y_b.ofLp j • M.B j r := rfl
 /-- Multi-block primal objective $\sum_{r=1}^q \langle C_r, X_r \rangle$. -/
-noncomputable def primalObj (M : MultiBlockSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def primalObj (M : MultiBlockSdp n mₐ m_b)
     (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))) : ℝ := ∑ r : Fin q, inner ℝ (M.C r) (X r)
 lemma primalObj_def (M : MultiBlockSdp n mₐ m_b)
     (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))) :
@@ -759,7 +763,7 @@ lemma primalObj_def (M : MultiBlockSdp n mₐ m_b)
     (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))) :
     M.primalObj X = ∑ r : Fin q, inner ℝ (M.C r) (X r) := rfl
 /-- Multi-block dual objective $\langle a, y^a \rangle + \langle b, y^b \rangle$. -/
-noncomputable def dualObj (M : MultiBlockSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def dualObj (M : MultiBlockSdp n mₐ m_b)
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) : ℝ :=
   inner ℝ (WithLp.toLp 2 M.a) yₐ + inner ℝ (WithLp.toLp 2 M.b) y_b
 lemma dualObj_def (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
@@ -769,7 +773,7 @@ lemma dualObj_def (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) :
     M.dualObj yₐ y_b = inner ℝ (WithLp.toLp 2 M.a) yₐ + inner ℝ (WithLp.toLp 2 M.b) y_b := rfl
 /-- Multi-block dual slack $Z_r = C_r - \mathcal{A}^\top(y^a)_r - \mathcal{B}^\top(y^b)_r$. -/
-def dualSlack (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
+@[expose] def dualSlack (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
     (y_b : EuclideanSpace ℝ (Fin m_b)) (r : Fin q) : Matrix.SymmFrobenius (Fin (n r)) :=
   M.C r - M.eqAdjoint yₐ r - M.ineqAdjoint y_b r
 lemma dualSlack_def (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
@@ -779,7 +783,7 @@ lemma dualSlack_def (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (F
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) (r : Fin q) :
     M.dualSlack yₐ y_b r = M.C r - M.eqAdjoint yₐ r - M.ineqAdjoint y_b r := rfl
 /-- Primal feasibility predicate for a multi-block SDP. -/
-def IsPrimalFeasible (M : MultiBlockSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] def IsPrimalFeasible (M : MultiBlockSdp n mₐ m_b)
     (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))) : Prop :=
   (∀ r : Fin q, X r ∈ ProperCone.psdCone (Fin (n r))) ∧
     M.eqOp X = WithLp.toLp 2 M.a ∧ ∀ j, M.b j ≤ (M.ineqOp X).ofLp j
@@ -792,7 +796,7 @@ lemma isPrimalFeasible_def (M : MultiBlockSdp n mₐ m_b)
     (∀ r : Fin q, X r ∈ ProperCone.psdCone (Fin (n r))) ∧
       M.eqOp X = WithLp.toLp 2 M.a ∧ ∀ j, M.b j ≤ (M.ineqOp X).ofLp j := Iff.rfl
 /-- Dual feasibility predicate for a multi-block SDP. -/
-def IsDualFeasible (M : MultiBlockSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] def IsDualFeasible (M : MultiBlockSdp n mₐ m_b)
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) : Prop :=
   (∀ j, 0 ≤ y_b.ofLp j) ∧ ∀ r : Fin q, M.dualSlack yₐ y_b r ∈ ProperCone.psdCone (Fin (n r))
 lemma isDualFeasible_def (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
@@ -803,7 +807,7 @@ lemma isDualFeasible_def (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace �
     M.IsDualFeasible yₐ y_b ↔ (∀ j, 0 ≤ y_b.ofLp j) ∧
       ∀ r : Fin q, M.dualSlack yₐ y_b r ∈ ProperCone.psdCone (Fin (n r)) := Iff.rfl
 /-- Primal Slater strict feasibility for a multi-block SDP. -/
-def IsPrimalSlater (M : MultiBlockSdp n mₐ m_b) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsPrimalSlater (M : MultiBlockSdp n mₐ m_b) : Prop :=
   ∃ X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r)),
     (∀ r : Fin q, X r ∈ interior (ProperCone.psdCone (Fin (n r)) : Set _)) ∧
       M.eqOp X = WithLp.toLp 2 M.a ∧ ∀ j, M.b j < (M.ineqOp X).ofLp j
@@ -816,7 +820,7 @@ lemma isPrimalSlater_def (M : MultiBlockSdp n mₐ m_b) : M.IsPrimalSlater =
       (∀ r : Fin q, X r ∈ interior (ProperCone.psdCone (Fin (n r)) : Set _)) ∧
         M.eqOp X = WithLp.toLp 2 M.a ∧ ∀ j, M.b j < (M.ineqOp X).ofLp j := Iff.rfl
 /-- Dual Slater strict feasibility for a multi-block SDP. -/
-def IsDualSlater (M : MultiBlockSdp n mₐ m_b) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsDualSlater (M : MultiBlockSdp n mₐ m_b) : Prop :=
   ∃ yₐ y_b, (∀ j, 0 < y_b.ofLp j) ∧
     ∀ r : Fin q, M.dualSlack yₐ y_b r ∈ interior (ProperCone.psdCone (Fin (n r)) : Set _)
 lemma isDualSlater_def (M : MultiBlockSdp n mₐ m_b) : M.IsDualSlater =
@@ -827,7 +831,7 @@ lemma isDualSlater_def (M : MultiBlockSdp n mₐ m_b) : M.IsDualSlater =
       ∀ r : Fin q, M.dualSlack yₐ y_b r ∈ interior (ProperCone.psdCone (Fin (n r)) : Set _) :=
   Iff.rfl
 /-- KKT optimality triple `(X, yₐ, y_b)` for a multi-block SDP. -/
-def IsKktTriple (M : MultiBlockSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] def IsKktTriple (M : MultiBlockSdp n mₐ m_b)
     (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r)))
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) : Prop :=
   M.IsPrimalFeasible X ∧ M.IsDualFeasible yₐ y_b ∧
@@ -847,7 +851,7 @@ lemma isKktTriple_def (M : MultiBlockSdp n mₐ m_b)
       ∀ j, y_b.ofLp j * ((M.ineqOp X).ofLp j - M.b j) = 0 := Iff.rfl
 
 /-- Canonical one-block `MixedSdp (∑ r : Fin q, n r) mₐ m_b` associated to `M : MultiBlockSdp`. -/
-def toMixedSdp (M : MultiBlockSdp n mₐ m_b) : MixedSdp (∑ r : Fin q, n r) mₐ m_b where
+@[expose] def toMixedSdp (M : MultiBlockSdp n mₐ m_b) : MixedSdp (∑ r : Fin q, n r) mₐ m_b where
   C := blockDiagSymm M.C; A := fun i ↦ blockDiagSymm (M.A i); B := fun j ↦ blockDiagSymm (M.B j)
   a := M.a; b := M.b
 @[simp] lemma toMixedSdp_C (M : MultiBlockSdp n mₐ m_b) : M.toMixedSdp.C = blockDiagSymm M.C := rfl
@@ -1045,7 +1049,7 @@ theorem slater_strong_duality_kkt (M : MultiBlockSdp n mₐ m_b)
 
 /-- Blockwise projected dual slack $Z_r = [C_r - \mathcal{A}^\top(y^a)_r -
 \mathcal{B}^\top(y^b)_r]_+$. -/
-noncomputable def dualSlackProj (M : MultiBlockSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def dualSlackProj (M : MultiBlockSdp n mₐ m_b)
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) (r : Fin q) :
     Matrix.SymmFrobenius (Fin (n r)) := (ProperCone.psdCone (Fin (n r))).proj (M.dualSlack yₐ y_b r)
 lemma dualSlackProj_def (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
@@ -1057,27 +1061,27 @@ theorem blockDiagSymm_dualSlackProj (M : MultiBlockSdp n mₐ m_b)
   rw [MixedSdp.dualSlackProj_def, M.dualSlack_toMixedSdp_eq, psdCone_proj_blockDiagSymm]; rfl
 
 /-- Multi-block relative primal infeasibility error `pinf`. -/
-noncomputable def pinf (M : MultiBlockSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def pinf (M : MultiBlockSdp n mₐ m_b)
     (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))) : ℝ :=
   max (vecMaxNorm fun i ↦ M.a i - (M.eqOp X).ofLp i)
     (vecMaxNorm fun j ↦ max (M.b j - (M.ineqOp X).ofLp j) 0) /
     (1 + max (vecMaxNorm M.a) (vecMaxNorm M.b))
 /-- Multi-block relative duality gap error `gap`. -/
-noncomputable def gap (M : MultiBlockSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def gap (M : MultiBlockSdp n mₐ m_b)
     (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r)))
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) : ℝ :=
   |M.primalObj X - M.dualObj yₐ y_b| / (1 + |M.primalObj X| + |M.dualObj yₐ y_b|)
 /-- Multi-block relative dual infeasibility error `dinf`. -/
-noncomputable def dinf (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
+@[expose] noncomputable def dinf (M : MultiBlockSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
     (y_b : EuclideanSpace ℝ (Fin m_b)) (Z : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r))) : ℝ :=
   blockMatMaxNorm (fun r ↦ M.dualSlack yₐ y_b r - Z r) / (1 + blockMatMaxNorm M.C)
 /-- Multi-block relative complementarity error `compl`. -/
-noncomputable def compl (M : MultiBlockSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def compl (M : MultiBlockSdp n mₐ m_b)
     (X Z : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r)))
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) : ℝ :=
   (∑ r : Fin q, inner ℝ (X r) (Z r)) / (1 + |M.primalObj X| + |M.dualObj yₐ y_b|)
 /-- Multi-block approximate complementarity error `compl*` prior to PSD projection. -/
-noncomputable def complApprox (M : MultiBlockSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def complApprox (M : MultiBlockSdp n mₐ m_b)
     (X : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r)))
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) : ℝ :=
   |∑ r : Fin q, inner ℝ (X r) (M.dualSlack yₐ y_b r)| / (1 + |M.primalObj X| + |M.dualObj yₐ y_b|)
@@ -1107,7 +1111,7 @@ noncomputable def complApprox (M : MultiBlockSdp n mₐ m_b)
 
 /-- Maximum multi-block relative KKT error
 $\max\{\texttt{pinf}, \texttt{gap}, \texttt{dinf}, \texttt{compl}\}$. -/
-noncomputable def maxError (M : MultiBlockSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def maxError (M : MultiBlockSdp n mₐ m_b)
     (X Z : ∀ r : Fin q, Matrix.SymmFrobenius (Fin (n r)))
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) : ℝ :=
   max (max (M.pinf X) (M.gap X yₐ y_b)) (max (M.dinf yₐ y_b Z) (M.compl X Z yₐ y_b))
@@ -1139,7 +1143,7 @@ section BurerMonteiroMultiBlock
 variable {q : ℕ} {n : Fin q → ℕ} {mₐ m_b : ℕ}
 
 /-- Primal feasibility of blockwise Burer–Monteiro factors $V_r \in \mathbb{R}^{k_r \times n_r}$. -/
-def IsBmPrimalFeasible {k : Fin q → ℕ} (M : MultiBlockSdp n mₐ m_b)
+@[expose] def IsBmPrimalFeasible {k : Fin q → ℕ} (M : MultiBlockSdp n mₐ m_b)
     (V : ∀ r : Fin q, Matrix (Fin (k r)) (Fin (n r)) ℝ) : Prop :=
   M.eqOp (fun r ↦ bmFactor (V r)) = WithLp.toLp 2 M.a ∧
     ∀ j, M.b j ≤ (M.ineqOp (fun r ↦ bmFactor (V r))).ofLp j
@@ -1156,7 +1160,7 @@ theorem bmFactor_mem_primalFeasible_iff {k : Fin q → ℕ} (M : MultiBlockSdp n
     M.IsPrimalFeasible (fun r ↦ bmFactor (V r)) ↔ M.IsBmPrimalFeasible V :=
   (isPrimalFeasible_iff _ _).trans (and_iff_right fun r ↦ bmFactor_mem_psdCone (V r))
 /-- Multi-block Burer–Monteiro objective $\sum_r \langle C_r, V_r^\top V_r \rangle$. -/
-noncomputable def bmObj {k : Fin q → ℕ} (M : MultiBlockSdp n mₐ m_b)
+@[expose] noncomputable def bmObj {k : Fin q → ℕ} (M : MultiBlockSdp n mₐ m_b)
     (V : ∀ r : Fin q, Matrix (Fin (k r)) (Fin (n r)) ℝ) : ℝ :=
   M.primalObj fun r ↦ bmFactor (V r)
 lemma bmObj_def {k : Fin q → ℕ} (M : MultiBlockSdp n mₐ m_b)
@@ -1485,5 +1489,10 @@ theorem multiBlockSdp_witness_fin2_fin1 :
       (M.toMixedSdp.dualSlackProj yₐbad 0) yₐbad 0)⟩
 
 end MultiBlockWitness
-
+attribute [nolint defsWithUnderscore] matMaxNorm MixedSdp.pinf MixedSdp.gap MixedSdp.dinf
+  MixedSdp.compl MixedSdp.complApprox MixedSdp.maxError MixedSdp.meetsStoppingTol
+  MixedSdp.maxApproxError MixedSdp.triggersZCheck blockDiagSymm blockExtractSymm
+  MultiBlockSdp.C MultiBlockSdp.A MultiBlockSdp.B MultiBlockSdp.a MultiBlockSdp.b multiBlockRank
+  MultiBlockSdp.eqAdjoint MultiBlockSdp.dualSlack MultiBlockSdp.toMixedSdp MultiBlockSdp.dinf
+  MultiBlockSdp.IsBmPrimalFeasible MultiBlockSdp.bmObj multiBlockMuStart
 end Papers.arxiv_2507_20386

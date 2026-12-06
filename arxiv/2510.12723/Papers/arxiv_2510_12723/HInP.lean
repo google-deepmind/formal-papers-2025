@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # The Power-Sum Expansion of Complete Homogeneous Polysymmetric Functions
 
 Formalizes Section 3.4 (`ssec:H-P`, `prop:H-P`, `psymTM_draft7.tex` lines 697-734) of
-`arXiv:2510.12723` inside `namespace Papers.«arxiv-2510.12723»` under standard Lean axioms:
+`arXiv:2510.12723v1` inside `namespace Papers.arxiv_2510_12723` under standard Lean axioms:
 
 - `phiEquiv`: the monomial-preserving reading-order bijection between `ChoiceSeq d × WBT d` and
   `(α : Composition d) × KAlpha α × MarkedPRBT (PolyComp.ofComposition α)` (`phiEquiv_monom`,
@@ -1052,7 +1052,7 @@ private def canonCycleRBTsEquivSigma (n : ℕ) :
 
 /-- Reading-order bijection
 `phi : ChoiceSeq d × WBT d ≃ (α : Composition d) × KAlpha α × MarkedPRBT (α^1)`
-of Section 3.4 of `arXiv:2510.12723`. -/
+of Section 3.4 of `arXiv:2510.12723v1`. -/
 def phiEquiv (d : ℕ) :
     (ChoiceSeq d × WBT d) ≃
       Σ α : Composition d, KAlpha α × MarkedPRBT (PolyComp.ofComposition α) :=
@@ -1230,7 +1230,7 @@ theorem factorial_smul_evalBlock_HGen_eq_sum_PGen (R : Type*) [CommRing R] (b : 
       ∑ δ : { δ : PolyComp (b.deg : ℕ) // δ.IsSquarefree },
         (Fintype.card (KAlpha ((PolyComp.squarefreeEquiv (b.deg : ℕ)).symm δ)) : R) •
           evalComp (PGen R) (δ.1.adams b.mult) := by
-  rw [evalBlock_def, ← map_smul, factorial_smul_HGen_eq_sum_PGen, map_sum]
+  rw [evalBlock_def (HGen R) b, ← map_smul, factorial_smul_HGen_eq_sum_PGen R b.deg, map_sum]
   refine Finset.sum_congr rfl fun δ _ ↦ ?_; rw [map_smul, evalComp_adams]
 
 /-- **Proposition (`prop:H-P`, Adams-scaled rational form)** for `adamsHom r (HGen R d)`. -/

@@ -30,33 +30,39 @@ of Set-Valued Lur'e Dynamical Systems* (`arXiv:2505.15006`):
    specialization of Lemma 1 to $\mathcal{F} = N_\Omega$ for nonempty closed convex $\Omega$
    (`corollary1_resolvent_normalConeInvAdd`).
 3. **Inverse moduli and reduction to a strongly monotone variational inequality (Lemma 6, and
-Proposition 4)**:
+   Proposition 4)**:
    if $f$ is $\mu$-strongly monotone and $L$-Lipschitz, then $f^{-1}$ is $(\mu / L^2)$-strongly
    monotone and $\mu^{-1}$-Lipschitz (`lemma6_inv_stronglyMonotone_and_lipschitz`), and under
    $D \ge 0$ solving the QVI $0 \in f(x^*) + N_{K(x^*)}(x^*)$ reduces equivalently via
    $y^* = x^* + D f(x^*)$ to the uniquely solvable strongly monotone variational inequality
-   $0 \in (f^{-1} + D)^{-1}(y^*) + N_\Omega(y^*)$ (`proposition4_qvi_iff_dual_stronglyMonotone_vi`).
+   $0 \in (f^{-1} + D)^{-1}(y^*) + N_\Omega(y^*)$ with strongly monotone Lipschitz
+   $(f^{-1} + D)^{-1}$ (`dualResolvOp`, `mem_opInv_invAdd_ofFun_iff`,
+   `proposition4_qvi_iff_dual_stronglyMonotone_vi`).
 
 ## Main declarations
 
 - `qviMovingSet`, `mem_qviMovingSet_iff`, `qviMovingSet_eq_image`, `IsQVISol`, `isQVISol_iff`.
 - `proposition3_inclusion_iff_qvi`, `proposition3_inclusion_iff_shifted_normalCone`,
   `remark_inclusion_iff_shifted_op`, `corollary1_resolvent_normalConeInvAdd`.
-- `lemma6_inv_stronglyMonotone_and_lipschitz`, `proposition4_qvi_iff_dual_stronglyMonotone_vi`.
+- `lemma6_inv_stronglyMonotone_and_lipschitz`, `dualResolvOp`, `mem_opInv_invAdd_ofFun_iff`,
+  `proposition4_qvi_iff_dual_stronglyMonotone_vi`.
 
 ## Source correspondence
 
-Anchored to `Khanh_Khiet_2025.tex` (`arXiv:2505.15006`, Section 4):
-- Proposition 3: `qviMovingSet`, `IsQVISol`, `isQVISol_iff`,
+Anchored to `Khanh_Khiet_2025.tex` (`arXiv:2505.15006v1`, Section 4):
+- Proposition 3 (compiled Proposition 10): `qviMovingSet`, `IsQVISol`, `isQVISol_iff`,
   `proposition3_inclusion_iff_qvi`, `proposition3_inclusion_iff_shifted_normalCone`.
-- Remark: `remark_inclusion_iff_shifted_op`.
-- Corollary 1: `corollary1_resolvent_normalConeInvAdd`.
-- Lemma 6: `lemma6_inv_stronglyMonotone_and_lipschitz`.
-- Proposition 4: `proposition4_qvi_iff_dual_stronglyMonotone_vi`.
+- Remark (compiled Remark 6): `remark_inclusion_iff_shifted_op`.
+- Corollary 1 (compiled Corollary 11): `corollary1_resolvent_normalConeInvAdd`.
+- Lemma 6 (compiled Lemma 12): `lemma6_inv_stronglyMonotone_and_lipschitz`.
+- Proposition 4 (compiled Proposition 13): `dualResolvOp`, `mem_opInv_invAdd_ofFun_iff`,
+  `proposition4_qvi_iff_dual_stronglyMonotone_vi`.
 
 ## Formalization Notes
 
-None.
+- `corollary1_resolvent_normalConeInvAdd` and `proposition4_qvi_iff_dual_stronglyMonotone_vi`
+  make explicit the Sections 2–4 standing assumptions ($\Omega$ nonempty, closed, and convex;
+  $D \ge 0$; and $f$ $L$-Lipschitz continuous in Proposition 4).
 -/
 
 public section
@@ -74,7 +80,8 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- The state-dependent moving constraint set
 $K(x) := \Omega - D f(x) = \{z \mid z + D f(x) \in \Omega\}$
-of the quasi-variational inequality (\ref{quasi1}). -/
+of the quasi-variational inequality (`Khanh_Khiet_2025.tex:616`). -/
+@[nolint defsWithUnderscore]
 def qviMovingSet (Ω : Set H) (D : H →L[ℝ] H) (f : H → H) (x : H) : Set H :=
   {z : H | z + D (f x) ∈ Ω}
 
@@ -96,6 +103,7 @@ theorem qviMovingSet_eq_image (Ω : Set H) (D : H →L[ℝ] H) (f : H → H) (x 
 
 /-- Predicate asserting that $x^* \in H$ solves the quasi-variational inequality
 $0 \in f(x^*) + N_{K(x^*)}(x^*)$ where $K(x^*) = \Omega - D f(x^*)$. -/
+@[nolint defsWithUnderscore]
 def IsQVISol (Ω : Set H) (D : H →L[ℝ] H) (f : H → H) (x : H) : Prop :=
   0 ∈ opAdd (ofFun f) (convexNormalCone (qviMovingSet Ω D f x)) x
 
@@ -200,20 +208,46 @@ section StronglyMonotoneQVI
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
+/-- The inverse equivalence $f \simeq f^{-1}$ of a $\mu$-strongly monotone ($\mu > 0$) and
+$L$-Lipschitz ($L > 0$) operator $f : H \to H$. -/
+@[nolint defsWithUnderscore]
+noncomputable def stronglyMonotoneEquiv {f : H → H} {μ L : ℝ}
+    (hstr : IsStronglyMonotoneOperator μ f) (hμ : 0 < μ) (hL : 0 < L)
+    (hlip : ∀ u v : H, ‖f u - f v‖ ≤ L * ‖u - v‖) : H ≃ H :=
+  hstr.toEquiv hμ <|
+    LipschitzWith.of_dist_le_mul fun u v ↦ by
+      rw [Real.coe_toNNReal L hL.le, dist_eq_norm, dist_eq_norm]
+      exact hlip u v
+
+/-- Forward evaluation of `stronglyMonotoneEquiv`: `(stronglyMonotoneEquiv ...) x = f x`. -/
+@[simp]
+theorem stronglyMonotoneEquiv_apply {f : H → H} {μ L : ℝ}
+    (hstr : IsStronglyMonotoneOperator μ f) (hμ : 0 < μ) (hL : 0 < L)
+    (hlip : ∀ u v : H, ‖f u - f v‖ ≤ L * ‖u - v‖) (x : H) :
+    stronglyMonotoneEquiv hstr hμ hL hlip x = f x :=
+  hstr.toEquiv_apply hμ _ x
+
+/-- Inverse evaluation of `stronglyMonotoneEquiv`: `f ((stronglyMonotoneEquiv ...).symm y) = y`. -/
+theorem apply_stronglyMonotoneEquiv_symm {f : H → H} {μ L : ℝ}
+    (hstr : IsStronglyMonotoneOperator μ f) (hμ : 0 < μ) (hL : 0 < L)
+    (hlip : ∀ u v : H, ‖f u - f v‖ ≤ L * ‖u - v‖) (y : H) :
+    f ((stronglyMonotoneEquiv hstr hμ hL hlip).symm y) = y :=
+  hstr.apply_toEquiv_symm hμ _ y
+
 /-- **Lemma 6**: if $f : H \to H$ is $\mu$-strongly monotone ($\mu > 0$) and
 $L$-Lipschitz ($L > 0$), then $f^{-1}$ is $(\mu / L^2)$-strongly monotone and
 $\mu^{-1}$-Lipschitz continuous. -/
 theorem lemma6_inv_stronglyMonotone_and_lipschitz {f : H → H} {μ L : ℝ}
     (hstr : IsStronglyMonotoneOperator μ f) (hμ : 0 < μ) (hL : 0 < L)
     (hlip : ∀ u v : H, ‖f u - f v‖ ≤ L * ‖u - v‖) :
-    let hLipW : LipschitzWith (Real.toNNReal L) f :=
-      LipschitzWith.of_dist_le_mul fun u v ↦ by
-        rw [Real.coe_toNNReal L hL.le, dist_eq_norm, dist_eq_norm]
-        exact hlip u v
-    let e := hstr.toEquiv hμ hLipW
-    IsStronglyMonotoneOperator (μ / L ^ 2) e.symm ∧
-      ∀ u v : H, ‖e.symm u - e.symm v‖ ≤ μ⁻¹ * ‖u - v‖ := by
-  intro hLipW e
+    IsStronglyMonotoneOperator (μ / L ^ 2) (stronglyMonotoneEquiv hstr hμ hL hlip).symm ∧
+      ∀ u v : H,
+        ‖(stronglyMonotoneEquiv hstr hμ hL hlip).symm u -
+          (stronglyMonotoneEquiv hstr hμ hL hlip).symm v‖ ≤ μ⁻¹ * ‖u - v‖ := by
+  have hLipW : LipschitzWith (Real.toNNReal L) f :=
+    LipschitzWith.of_dist_le_mul fun u v ↦ by
+      rw [Real.coe_toNNReal L hL.le, dist_eq_norm, dist_eq_norm]
+      exact hlip u v
   have hK_pos : 0 < Real.toNNReal L := Real.toNNReal_pos.mpr hL
   have hsym_str := hstr.isStronglyMonotoneOperator_symm hμ hLipW hK_pos
   rw [Real.coe_toNNReal L hL.le] at hsym_str
@@ -221,6 +255,7 @@ theorem lemma6_inv_stronglyMonotone_and_lipschitz {f : H → H} {μ L : ℝ}
 
 /-- Single-valued inverse operator $(f^{-1} + D)^{-1} : H \to H$ for $\mu$-strongly monotone
 $L$-Lipschitz $f$ and positive semidefinite bounded linear $D$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dualResolvOp (D : H →L[ℝ] H) (hD : IsPosSemidef D)
     {f : H → H} {μ L : ℝ} (hstr : IsStronglyMonotoneOperator μ f) (hμ : 0 < μ)
     (hL : 0 ≤ L) (hlip : ∀ u v : H, ‖f u - f v‖ ≤ L * ‖u - v‖) : H → H :=
@@ -238,6 +273,7 @@ noncomputable def dualResolvOp (D : H →L[ℝ] H) (hD : IsPosSemidef D)
     have h1 := (lemma6_inv_stronglyMonotone_and_lipschitz hstr hμ hL₁_pos fun a b ↦ by
       calc ‖f a - f b‖ ≤ L * ‖a - b‖ := hlip a b
         _ ≤ L₁ * ‖a - b‖ := mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)).1 u v
+    dsimp only [stronglyMonotoneEquiv] at h1
     dsimp only [T_dual]
     rw [show (e.symm u + D u) - (e.symm v + D v) =
         (e.symm u - e.symm v) + D (u - v) by rw [map_sub]; abel,
@@ -261,26 +297,13 @@ noncomputable def dualResolvOp (D : H →L[ℝ] H) (hD : IsPosSemidef D)
       _ ≤ L_dual * ‖u - v‖ := mul_le_mul_of_nonneg_right hle_sum (norm_nonneg _)
   (hT_str.toEquiv hμ_dual_pos hT_lipW).symm
 
-/-- **Proposition 4**: if $f : H \to H$ is $\mu$-strongly monotone ($\mu > 0$)
-and $L$-Lipschitz, $D : H \to_L H$ is positive semidefinite, and $\Omega \subseteq H$ is nonempty,
-closed, and convex, then $f^{-1} + D$ is bijective with strongly monotone Lipschitz inverse
-$(f^{-1} + D)^{-1}$, $x^*$ solves the QVI (\ref{quasi1}) if and only if $y^* = x^* + D f(x^*)$
-is the unique solution of the strongly monotone variational inequality
-$$0 \in (f^{-1} + D)^{-1}(y^*) + N_\Omega(y^*),$$
-and the QVI (\ref{quasi1}) admits a unique solution. -/
-theorem proposition4_qvi_iff_dual_stronglyMonotone_vi {Ω : Set H}
-    (hΩ_ne : Ω.Nonempty) (hΩ_closed : IsClosed Ω) (hΩ_conv : Convex ℝ Ω)
-    {D : H →L[ℝ] H} (hD : IsPosSemidef D)
+/-- Relational characterization of `dualResolvOp`: $w \in (f^{-1} + D)^{-1}(y)$ if and only if
+$w = \mathrm{dualResolvOp}(y)$. -/
+theorem mem_opInv_invAdd_ofFun_iff (D : H →L[ℝ] H) (hD : IsPosSemidef D)
     {f : H → H} {μ L : ℝ} (hstr : IsStronglyMonotoneOperator μ f) (hμ : 0 < μ)
-    (hL : 0 ≤ L) (hlip : ∀ u v : H, ‖f u - f v‖ ≤ L * ‖u - v‖) :
-    let eDualSymm := dualResolvOp D hD hstr hμ hL hlip
-    (∀ x : H,
-      IsQVISol Ω D f x ↔
-        GameTheory.IsVariationalInequalitySol Ω eDualSymm (x + D (f x)) ∧
-          0 ∈ opAdd (ofFun eDualSymm) (convexNormalCone Ω) (x + D (f x))) ∧
-    (∃! yStar : H, GameTheory.IsVariationalInequalitySol Ω eDualSymm yStar) ∧
-    (∃! xStar : H, IsQVISol Ω D f xStar) := by
-  intro eDualSymm
+    (hL : 0 ≤ L) (hlip : ∀ u v : H, ‖f u - f v‖ ≤ L * ‖u - v‖) (y w : H) :
+    w ∈ opInv (opAdd (opInv (ofFun f)) (ofFun D)) y ↔
+      w = dualResolvOp D hD hstr hμ hL hlip y := by
   let L₁ : ℝ := L + 1
   have hL₁_pos : 0 < L₁ := by linarith
   have hLipW₁ : LipschitzWith (Real.toNNReal L₁) f :=
@@ -290,11 +313,12 @@ theorem proposition4_qvi_iff_dual_stronglyMonotone_vi {Ω : Set H}
         _ ≤ (L + 1) * ‖u - v‖ :=
             mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
   let e := hstr.toEquiv hμ hLipW₁
-  let T_dual : H → H := fun y ↦ e.symm y + D y
+  let T_dual : H → H := fun z ↦ e.symm z + D z
   have hT_str : IsStronglyMonotoneOperator (μ / L₁ ^ 2) T_dual := fun u v ↦ by
     have h1 := (lemma6_inv_stronglyMonotone_and_lipschitz hstr hμ hL₁_pos fun a b ↦ by
       calc ‖f a - f b‖ ≤ L * ‖a - b‖ := hlip a b
         _ ≤ L₁ * ‖a - b‖ := mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)).1 u v
+    dsimp only [stronglyMonotoneEquiv] at h1
     dsimp only [T_dual]
     rw [show (e.symm u + D u) - (e.symm v + D v) =
         (e.symm u - e.symm v) + D (u - v) by rw [map_sub]; abel,
@@ -317,7 +341,88 @@ theorem proposition4_qvi_iff_dual_stronglyMonotone_vi {Ω : Set H}
       _ = (μ⁻¹ + ‖D‖) * ‖u - v‖ := by ring
       _ ≤ L_dual * ‖u - v‖ := mul_le_mul_of_nonneg_right hle_sum (norm_nonneg _)
   let eDual := hT_str.toEquiv hμ_dual_pos hT_lipW
-  have heDual_eq : eDualSymm = eDual.symm := rfl
+  have heDual_eq : dualResolvOp D hD hstr hμ hL hlip = eDual.symm := rfl
+  rw [heDual_eq, mem_opInv_iff, mem_opAdd_iff]
+  constructor
+  · rintro ⟨p, hp, _, rfl, hpq⟩
+    rw [mem_opInv_iff, mem_ofFun_iff] at hp
+    have hpe : p = e.symm w := by
+      rw [hp]
+      exact (hstr.toEquiv_symm_apply hμ hLipW₁ p).symm
+    have hTw : T_dual w = y := by
+      dsimp only [T_dual]
+      rw [← hpe, hpq]
+    exact (eDual.symm_apply_eq.mpr hTw.symm).symm
+  · rintro rfl
+    refine ⟨e.symm (eDual.symm y), ?_, D (eDual.symm y), rfl, ?_⟩
+    · rw [mem_opInv_iff, mem_ofFun_iff]
+      exact (hstr.apply_toEquiv_symm hμ hLipW₁ _).symm
+    · exact hT_str.apply_toEquiv_symm hμ_dual_pos hT_lipW y
+
+/-- **Proposition 4** (compiled Proposition 13, `Khanh_Khiet_2025.tex:653-661`): if
+$f : H \to H$ is $\mu$-strongly monotone ($\mu > 0$) and $L$-Lipschitz ($L \ge 0$),
+$D : H \to_L H$ is positive semidefinite, and $\Omega \subseteq H$ is nonempty, closed, and
+convex, then $(f^{-1} + D)^{-1}$ (`dualResolvOp`) is strongly monotone and Lipschitz continuous,
+$x^*$ solves the QVI (`Khanh_Khiet_2025.tex:616`) if and only if $y^* = x^* + D f(x^*)$ is the
+unique solution of the strongly monotone variational inequality
+$$0 \in (f^{-1} + D)^{-1}(y^*) + N_\Omega(y^*),$$
+and the QVI (`Khanh_Khiet_2025.tex:616`) admits a unique solution. -/
+theorem proposition4_qvi_iff_dual_stronglyMonotone_vi {Ω : Set H}
+    (hΩ_ne : Ω.Nonempty) (hΩ_closed : IsClosed Ω) (hΩ_conv : Convex ℝ Ω)
+    {D : H →L[ℝ] H} (hD : IsPosSemidef D)
+    {f : H → H} {μ L : ℝ} (hstr : IsStronglyMonotoneOperator μ f) (hμ : 0 < μ)
+    (hL : 0 ≤ L) (hlip : ∀ u v : H, ‖f u - f v‖ ≤ L * ‖u - v‖) :
+    (∃ μ_dual > 0, IsStronglyMonotoneOperator μ_dual (dualResolvOp D hD hstr hμ hL hlip)) ∧
+    (∃ L_dual > 0, ∀ u v : H,
+      ‖dualResolvOp D hD hstr hμ hL hlip u - dualResolvOp D hD hstr hμ hL hlip v‖ ≤
+        L_dual * ‖u - v‖) ∧
+    (∀ x : H,
+      IsQVISol Ω D f x ↔
+        GameTheory.IsVariationalInequalitySol Ω (dualResolvOp D hD hstr hμ hL hlip)
+            (x + D (f x)) ∧
+          0 ∈ opAdd (ofFun (dualResolvOp D hD hstr hμ hL hlip)) (convexNormalCone Ω)
+            (x + D (f x))) ∧
+    (∃! yStar : H,
+      GameTheory.IsVariationalInequalitySol Ω (dualResolvOp D hD hstr hμ hL hlip) yStar) ∧
+    (∃! xStar : H, IsQVISol Ω D f xStar) := by
+  let L₁ : ℝ := L + 1
+  have hL₁_pos : 0 < L₁ := by linarith
+  have hLipW₁ : LipschitzWith (Real.toNNReal L₁) f :=
+    LipschitzWith.of_dist_le_mul fun u v ↦ by
+      rw [Real.coe_toNNReal L₁ hL₁_pos.le, dist_eq_norm, dist_eq_norm]
+      calc ‖f u - f v‖ ≤ L * ‖u - v‖ := hlip u v
+        _ ≤ (L + 1) * ‖u - v‖ :=
+            mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
+  let e := hstr.toEquiv hμ hLipW₁
+  let T_dual : H → H := fun y ↦ e.symm y + D y
+  have hT_str : IsStronglyMonotoneOperator (μ / L₁ ^ 2) T_dual := fun u v ↦ by
+    have h1 := (lemma6_inv_stronglyMonotone_and_lipschitz hstr hμ hL₁_pos fun a b ↦ by
+      calc ‖f a - f b‖ ≤ L * ‖a - b‖ := hlip a b
+        _ ≤ L₁ * ‖a - b‖ := mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)).1 u v
+    dsimp only [stronglyMonotoneEquiv] at h1
+    dsimp only [T_dual]
+    rw [show (e.symm u + D u) - (e.symm v + D v) =
+        (e.symm u - e.symm v) + D (u - v) by rw [map_sub]; abel,
+      inner_add_left]
+    linarith [isPosSemidef_iff.mp hD (u - v)]
+  have hμ_dual_pos : 0 < μ / L₁ ^ 2 := div_pos hμ (sq_pos_of_pos hL₁_pos)
+  let L_dual : ℝ := max (μ⁻¹ + ‖D‖ + 1) (μ + 1)
+  have hL_dual_pos : 0 < L_dual := lt_max_of_lt_right (by linarith)
+  have hT_lipW : LipschitzWith (Real.toNNReal L_dual) T_dual := by
+    refine LipschitzWith.of_dist_le_mul fun u v ↦ ?_
+    rw [Real.coe_toNNReal L_dual hL_dual_pos.le, dist_eq_norm, dist_eq_norm]
+    dsimp only [T_dual]
+    rw [show (e.symm u + D u) - (e.symm v + D v) =
+        (e.symm u - e.symm v) + D (u - v) by rw [map_sub]; abel]
+    have hle_sum : μ⁻¹ + ‖D‖ ≤ L_dual := le_trans (by linarith) (le_max_left _ _)
+    calc ‖(e.symm u - e.symm v) + D (u - v)‖
+        ≤ ‖e.symm u - e.symm v‖ + ‖D (u - v)‖ := norm_add_le _ _
+      _ ≤ μ⁻¹ * ‖u - v‖ + ‖D‖ * ‖u - v‖ :=
+          add_le_add (hstr.norm_toEquiv_symm_sub_le hμ hLipW₁ u v) (D.le_opNorm _)
+      _ = (μ⁻¹ + ‖D‖) * ‖u - v‖ := by ring
+      _ ≤ L_dual * ‖u - v‖ := mul_le_mul_of_nonneg_right hle_sum (norm_nonneg _)
+  let eDual := hT_str.toEquiv hμ_dual_pos hT_lipW
+  have heDual_eq : dualResolvOp D hD hstr hμ hL hlip = eDual.symm := rfl
   rw [heDual_eq]
   have hvi_iff_nc : ∀ y : H,
       GameTheory.IsVariationalInequalitySol Ω eDual.symm y ↔
@@ -361,6 +466,7 @@ theorem proposition4_qvi_iff_dual_stronglyMonotone_vi {Ω : Set H}
     fun u v ↦ by
       simpa only [Real.coe_toNNReal L_dual hL_dual_pos.le, dist_eq_norm] using
         hT_lipW.dist_le_mul u v
+  dsimp only [stronglyMonotoneEquiv] at hinv_mod
   have hα_pos : 0 < (μ / L₁ ^ 2) / L_dual ^ 2 :=
     div_pos hμ_dual_pos (sq_pos_of_pos hL_dual_pos)
   have hα_le : (μ / L₁ ^ 2) / L_dual ^ 2 ≤ (μ / L₁ ^ 2)⁻¹ := by
@@ -384,7 +490,8 @@ theorem proposition4_qvi_iff_dual_stronglyMonotone_vi {Ω : Set H}
     GameTheory.existsUnique_isVariationalInequalitySol_of_stronglyMonotone hΩ_ne
       hΩ_closed.isComplete hΩ_conv hα_pos hα_le (fun _ _ _ _ ↦ hinv_mod.1 _ _)
       fun _ _ _ _ ↦ hinv_mod.2 _ _
-  refine ⟨hpoint, huniq_y, ?_⟩
+  refine ⟨⟨(μ / L₁ ^ 2) / L_dual ^ 2, hα_pos, hinv_mod.1⟩,
+    ⟨(μ / L₁ ^ 2)⁻¹, inv_pos.mpr hμ_dual_pos, hinv_mod.2⟩, hpoint, huniq_y, ?_⟩
   obtain ⟨yStar, hyStar_vi, hyStar_uniq⟩ := huniq_y
   let xStar : H := yStar - D (eDual.symm yStar)
   have hxStar_rel : xStar + D (f xStar) = yStar := by

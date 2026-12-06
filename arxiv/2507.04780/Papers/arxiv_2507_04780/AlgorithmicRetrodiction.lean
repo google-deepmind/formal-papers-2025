@@ -3,23 +3,11 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi, Marcus
    Hutter, Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic Information Theory
-   Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
+   Approach", arXiv:2507.04780v2, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi,
-Marcus Hutter, and Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic
-Information Theory Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780.
-Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties
-(see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Computability.KolmogorovComplexity.UpperBound
@@ -30,14 +18,14 @@ public import PaperLib.Computability.ComputableAnalysis.EffectiveEncoding
 # Algorithmic Retrodiction: Universal Invariance, Uncomputability, and Orbit/Preimage Bounds
 
 Formalization of the prefix Kolmogorov complexity foundations, universal invariance,
-uncomputability, forward iterate upper bounds, and preimage search upper bounds from Sections IV.1
-and IV.2 of Kamal Dingle, Boumediene Hamzi, Marcus Hutter, and Houman Owhadi, *Retrodicting Chaotic
-Systems: An Algorithmic Information Theory Approach*, `arXiv:2507.04780`
+uncomputability, forward iterate upper bounds, and preimage search upper bounds from Sections IV.A
+and IV.B of Kamal Dingle, Boumediene Hamzi, Marcus Hutter, and Houman Owhadi, *Retrodicting Chaotic
+Systems: An Algorithmic Information Theory Approach*, `arXiv:2507.04780v2`
 (`main_PhysD_revision.tex`), proved under standard Lean axioms.
 
 ## Main declarations
 
-* Section IV.1 (Invariance and uncomputability):
+* Section IV.A (Invariance and uncomputability):
   `Papers.arxiv_2507_04780.encodeWord`,
   `Papers.arxiv_2507_04780.canonicalDecode`,
   `Papers.arxiv_2507_04780.prefixComplexityCondOf`,
@@ -54,7 +42,7 @@ Systems: An Algorithmic Information Theory Approach*, `arXiv:2507.04780`
   `Papers.arxiv_2507_04780.uncomputablePred_prefixComplexity_le`,
   `Papers.arxiv_2507_04780.not_computable_prefixComplexityOf_nat`,
   `Papers.arxiv_2507_04780.not_computable_prefixComplexityOf_rat`.
-* Section IV.2 (Prefix-free composition, forward iterate bounds, and preimage search bounds):
+* Section IV.B (Prefix-free composition, forward iterate bounds, and preimage search bounds):
   `Papers.arxiv_2507_04780.unpairStrings`,
   `Papers.arxiv_2507_04780.prefixComplexity_post_seq3`,
   `Papers.arxiv_2507_04780.evalPlainIter`,
@@ -68,10 +56,10 @@ Systems: An Algorithmic Information Theory Approach*, `arXiv:2507.04780`
 
 ## Source correspondence
 
-Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780`):
-* Section IV.1 (lines 293–302): prefix Kolmogorov complexity definition, universal machine
+Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780v2`):
+* Section IV.A (lines 319–333), Eq. (9): prefix Kolmogorov complexity definition, universal machine
   invariance up to $O(1)$, and uncomputability of $K$.
-* Section IV.2 (lines 312–340), Eqs. (10)–(12): forward iterate complexity upper bound
+* Section IV.B (lines 338–379), Eqs. (10)–(12): forward iterate complexity upper bound
   $K(y) \le K(x_0) + K(n) + K(f) + O(1)$ and preimage candidate enumerator complexity upper bound
   $K(x^i) \le K(f) + K(n) + K(y) + K(i) + O(1)$ via bounded effective search.
 
@@ -80,7 +68,7 @@ Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_04780
 
@@ -92,12 +80,12 @@ open scoped KolmogorovComplexity
 section InvarianceAndUncomputability
 
 /-- Canonical binary word encoding of an element `x : α` for any `[Primcodable α]`. -/
-def encodeWord {α : Type*} [Primcodable α] (x : α) : List Bool :=
+@[nolint defsWithUnderscore] def encodeWord {α : Type*} [Primcodable α] (x : α) : List Bool :=
   binaryWordEquiv (Encodable.encode x)
 
 /-- Definitional unfolding of `encodeWord`. -/
 lemma encodeWord_def {α : Type*} [Primcodable α] (x : α) :
-    encodeWord x = binaryWordEquiv (Encodable.encode x) := rfl
+    encodeWord x = binaryWordEquiv (Encodable.encode x) := by rfl
 
 /-- `encodeWord` is injective on any `[Primcodable α]`. -/
 theorem encodeWord_injective {α : Type*} [Primcodable α] :
@@ -113,7 +101,7 @@ theorem computable_encodeWord {α : Type*} [Primcodable α] : Computable (encode
   primrec_encodeWord.to_comp
 
 /-- Canonical partial decoder inverting `encodeWord` via `Encodable.encode`. -/
-def canonicalDecode (α : Type*) [Encodable α] (k : ℕ) : Option α :=
+@[nolint defsWithUnderscore] def canonicalDecode (α : Type*) [Encodable α] (k : ℕ) : Option α :=
   (Encodable.decode (α := α) k).bind fun x ↦ if Encodable.encode x = k then some x else none
 
 /-- Characterization of `canonicalDecode α k = some x`. -/
@@ -137,6 +125,7 @@ lemma primrec_canonicalDecode (α : Type*) [Primcodable α] : Primrec (canonical
   exact Primrec.option_bind Primrec.decode hstep.to₂
 
 /-- Conditional prefix-free Kolmogorov complexity of `x : α` given `y : β` via `encodeWord`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prefixComplexityCondOf {α β : Type*} [Primcodable α] [Primcodable β]
     (x : α) (y : β) : ℕ :=
   prefixComplexityCond (encodeWord x) (encodeWord y)
@@ -145,15 +134,16 @@ noncomputable def prefixComplexityCondOf {α β : Type*} [Primcodable α] [Primc
 lemma prefixComplexityCondOf_def {α β : Type*} [Primcodable α] [Primcodable β] (x : α) (y : β) :
     prefixComplexityCondOf x y =
       prefixComplexityCond (binaryWordEquiv (Encodable.encode x))
-        (binaryWordEquiv (Encodable.encode y)) := rfl
+        (binaryWordEquiv (Encodable.encode y)) := by rfl
 
 /-- Unconditional prefix-free Kolmogorov complexity of `x : α` via `encodeWord`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prefixComplexityOf {α : Type*} [Primcodable α] (x : α) : ℕ :=
   prefixComplexity (encodeWord x)
 
 /-- Definitional unfolding of `prefixComplexityOf`. -/
 lemma prefixComplexityOf_def {α : Type*} [Primcodable α] (x : α) :
-    prefixComplexityOf x = prefixComplexity (binaryWordEquiv (Encodable.encode x)) := rfl
+    prefixComplexityOf x = prefixComplexity (binaryWordEquiv (Encodable.encode x)) := by rfl
 
 /-- Equivalence up to an additive constant between `prefixComplexityNat` and `prefixComplexityOf`
 on `ℕ`. -/
@@ -210,6 +200,7 @@ theorem prefixComplexityOf_map_le {α β : Type*} [Primcodable α] [Primcodable 
 
 /-- A prefix-free machine `M` is universal if it simulates every prefix-free machine `N` by
 constant prefix adjunction. -/
+@[nolint defsWithUnderscore]
 def IsUniversalPrefixFreeMachine (M : List Bool → List Bool →. List Bool) : Prop :=
   IsPrefixFreeMachine M ∧
     ∀ {N : List Bool → List Bool →. List Bool}, IsPrefixFreeMachine N →
@@ -220,7 +211,7 @@ lemma isUniversalPrefixFreeMachine_def (M : List Bool → List Bool →. List Bo
     IsUniversalPrefixFreeMachine M =
       (IsPrefixFreeMachine M ∧
         ∀ {N : List Bool → List Bool →. List Bool}, IsPrefixFreeMachine N →
-          ∃ π : List Bool, ∀ p y : List Bool, M (π ++ p) y = N p y) := rfl
+          ∃ π : List Bool, ∀ p y : List Bool, M (π ++ p) y = N p y) := by rfl
 
 /-- The normalized canonical machine `univPrefixMachine` is universal. -/
 theorem isUniversalPrefixFreeMachine_univPrefixMachine :
@@ -233,13 +224,14 @@ theorem isUniversalPrefixFreeMachine_rawUnivPrefix :
   ⟨isPrefixFreeMachine_rawUnivPrefix, fun hN ↦ universal_rawUnivPrefix hN⟩
 
 /-- Minimal halting program length producing `x` given `y` on a machine `M`. -/
+@[nolint defsWithUnderscore]
 noncomputable def machineComplexity (M : List Bool → List Bool →. List Bool)
     (x y : List Bool) : ℕ :=
   sInf {n : ℕ | ∃ p : List Bool, p.length = n ∧ x ∈ M p y}
 
 /-- Definitional unfolding of `machineComplexity`. -/
 lemma machineComplexity_def (M : List Bool → List Bool →. List Bool) (x y : List Bool) :
-    machineComplexity M x y = sInf {n : ℕ | ∃ p : List Bool, p.length = n ∧ x ∈ M p y} := rfl
+    machineComplexity M x y = sInf {n : ℕ | ∃ p : List Bool, p.length = n ∧ x ∈ M p y} := by rfl
 
 private lemma exists_prog_machineComplexity {M : List Bool → List Bool →. List Bool}
     (hM : IsUniversalPrefixFreeMachine M) (x y : List Bool) :
@@ -331,7 +323,7 @@ end InvarianceAndUncomputability
 section OrbitAndPreimageBounds
 
 /-- Canonical inverse of `pairStrings`, decoding `(x, y)` from `pairStrings x y`. -/
-def unpairStrings (u : List Bool) : Option (List Bool × List Bool) :=
+@[nolint defsWithUnderscore] def unpairStrings (u : List Bool) : Option (List Bool × List Bool) :=
   (decodeWithIndex u).bind fun p ↦
     if p.1 ≤ p.2.length then some (p.2.take p.1, p.2.drop p.1) else none
 
@@ -339,7 +331,7 @@ def unpairStrings (u : List Bool) : Option (List Bool × List Bool) :=
 lemma unpairStrings_def (u : List Bool) :
     unpairStrings u =
       (decodeWithIndex u).bind fun p ↦
-        if p.1 ≤ p.2.length then some (p.2.take p.1, p.2.drop p.1) else none := rfl
+        if p.1 ≤ p.2.length then some (p.2.take p.1, p.2.drop p.1) else none := by rfl
 
 /-- Left-inverse property `unpairStrings (pairStrings x y) = some (x, y)`. -/
 @[simp, grind =] lemma unpairStrings_pairStrings (x y : List Bool) :
@@ -463,17 +455,18 @@ private lemma mem_rfindOpt_of_unique {α : Type*} {f : ℕ → Option α}
 
 /-- Partial recursive `n`-step iteration of a Kleene code `c` on `x : List Bool` via
 `evalPlainCode c · []`. -/
+@[nolint defsWithUnderscore]
 def evalPlainIter (c : Nat.Partrec.Code) : ℕ → List Bool → Part (List Bool)
   | 0, x => Part.some x
   | n + 1, x => (evalPlainIter c n x).bind fun z ↦ evalPlainCode c z []
 
 /-- Base case `evalPlainIter c 0 x = Part.some x`. -/
 @[simp, grind =] lemma evalPlainIter_zero (c : Nat.Partrec.Code) (x : List Bool) :
-    evalPlainIter c 0 x = Part.some x := rfl
+    evalPlainIter c 0 x = Part.some x := by rfl
 
 /-- Recursive step `evalPlainIter c (n + 1) x`. -/
 @[simp, grind =] lemma evalPlainIter_succ (c : Nat.Partrec.Code) (n : ℕ) (x : List Bool) :
-    evalPlainIter c (n + 1) x = (evalPlainIter c n x).bind fun z ↦ evalPlainCode c z [] := rfl
+    evalPlainIter c (n + 1) x = (evalPlainIter c n x).bind fun z ↦ evalPlainCode c z [] := by rfl
 
 private def evalPlainIterStep (c : Nat.Partrec.Code) : ℕ → List Bool → ℕ → Option (List Bool)
   | 0, x, _ => some x
@@ -581,6 +574,7 @@ theorem prefixComplexity_evalPlainIter_le :
     hC (encodeWord c) (natAsString n) x₀ y hmem
 
 /-- Predicate asserting that Kleene code `c` computes `f : α → α` on `encodeWord`. -/
+@[nolint defsWithUnderscore]
 def ComputesWordMap {α : Type*} [Primcodable α] (c : Nat.Partrec.Code) (f : α → α) : Prop :=
   ∀ x : α, evalPlainCode c (encodeWord x) [] = Part.some (encodeWord (f x))
 

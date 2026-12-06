@@ -239,7 +239,7 @@ theorem semanticsFrom_eq [Fintype X] (M : LinearCRA A Q X) (q : Q) (x : X → �
     M.semanticsFrom q x w =
       dotProduct (M.finVec (M.runState q w.toList)) (M.runVec q x w.toList) := by
   unfold semanticsFrom CostRegisterAutomaton.semanticsFrom
-  rw [runList_eq_pair]
+  rw [runList_eq_pair M q x w.toList]
   rfl
 
 /-- `semantics` expressed via `runState` and `runVec`. -/
@@ -255,26 +255,23 @@ theorem semanticsList_eq_semantics [Fintype X] (M : LinearCRA A Q X) (w : Nonemp
 
 /-- `semantics` equals `semanticsFrom` starting at `(M.q₀, M.x₀)`. -/
 theorem semantics_eq_semanticsFrom [Fintype X] (M : LinearCRA A Q X) (w : NonemptyWord A) :
-    M.semantics w = M.semanticsFrom M.q₀ M.x₀ w := by
-  rfl
+    M.semantics w = M.semanticsFrom M.q₀ M.x₀ w := by rfl
 
 /-- `semanticsList` equals `semanticsListFrom` starting at `(M.q₀, M.x₀)`. -/
 theorem semanticsList_eq_semanticsListFrom [Fintype X] (M : LinearCRA A Q X) (l : List A) :
-    M.semanticsList l = M.semanticsListFrom M.q₀ M.x₀ l := by
-  rfl
+    M.semanticsList l = M.semanticsListFrom M.q₀ M.x₀ l := by rfl
 
 /-- `semanticsListFrom` on the empty word `[]` is `μ_qᵀ x`. -/
 @[simp]
 theorem semanticsListFrom_nil [Fintype X] (M : LinearCRA A Q X) (q : Q) (x : X → ℝ) :
-    M.semanticsListFrom q x [] = dotProduct (M.finVec q) x := by
-  rfl
+    M.semanticsListFrom q x [] = dotProduct (M.finVec q) x := by rfl
 
 /-- One-step recurrence for `semanticsListFrom` on `a :: l`. -/
 @[simp]
 theorem semanticsListFrom_cons [Fintype X] (M : LinearCRA A Q X) (q : Q) (x : X → ℝ)
     (a : A) (l : List A) :
-    M.semanticsListFrom q x (a :: l) = M.semanticsListFrom (M.δ q a) (M.updMat q a *ᵥ x) l := by
-  rfl
+    M.semanticsListFrom q x (a :: l) =
+      M.semanticsListFrom (M.δ q a) (M.updMat q a *ᵥ x) l := by rfl
 
 /-- Non-negative `LinearCRA` preserves non-negativity of register valuations along any run. -/
 theorem runVec_nonneg [Fintype X] (M : LinearCRA A Q X)
@@ -283,7 +280,8 @@ theorem runVec_nonneg [Fintype X] (M : LinearCRA A Q X)
   induction l generalizing q x with
   | nil => exact hx
   | cons a l ih =>
-    exact ih (fun i ↦ Finset.sum_nonneg fun j _ ↦ mul_nonneg (hupd q a i j) (hx j))
+    exact ih (fun i ↦ Finset.sum_nonneg fun j _ ↦
+      mul_nonneg (hupd q a i j : 0 ≤ M.updMat q a i j) (hx j))
 
 /-- A non-negative `LinearCRA` assigns non-negative weight to every word. -/
 theorem semantics_nonneg [Fintype X] (M : LinearCRA A Q X) (hM : M.IsNonneg)
@@ -496,8 +494,7 @@ def transMat (M : WeightedAutomaton A Q K) (a : A) : Matrix Q Q K :=
 
 @[simp]
 theorem transMat_apply (M : WeightedAutomaton A Q K) (a : A) (q q' : Q) :
-    M.transMat a q q' = M.transWeight q a q' := by
-  rfl
+    M.transMat a q q' = M.transWeight q a q' := by rfl
 
 /-- Product of transition matrices along a list of symbols `l : List A`. -/
 def wordMat [Fintype Q] [DecidableEq Q] [Semiring K]
@@ -507,17 +504,20 @@ def wordMat [Fintype Q] [DecidableEq Q] [Semiring K]
 @[simp]
 theorem wordMat_nil [Fintype Q] [DecidableEq Q] [Semiring K] (M : WeightedAutomaton A Q K) :
     M.wordMat [] = 1 := by
-  simp [wordMat]
+  change (([] : List A).map M.transMat).prod = 1
+  simp
 
 @[simp]
 theorem wordMat_cons [Fintype Q] [DecidableEq Q] [Semiring K] (M : WeightedAutomaton A Q K)
     (a : A) (l : List A) :
     M.wordMat (a :: l) = M.transMat a * M.wordMat l := by
+  change ((a :: l).map M.transMat).prod = M.transMat a * M.wordMat l
   simp [wordMat]
 
 theorem wordMat_append [Fintype Q] [DecidableEq Q] [Semiring K] (M : WeightedAutomaton A Q K)
     (u v : List A) :
     M.wordMat (u ++ v) = M.wordMat u * M.wordMat v := by
+  change ((u ++ v).map M.transMat).prod = M.wordMat u * M.wordMat v
   simp [wordMat, List.map_append, List.prod_append]
 
 /-- Ordered edge-weight product `∏_{i=0}^{|l|-1} ρ(π i, l[i], π (i+1))` along a state path `π`,
@@ -547,8 +547,8 @@ def pathWeight [Semiring K] (M : WeightedAutomaton A Q K) (w : NonemptyWord A)
 theorem pathWeight_eq [Semiring K] (M : WeightedAutomaton A Q K) (w : NonemptyWord A)
     (π : Fin (w.length + 1) → Q) :
     M.pathWeight w π =
-      M.initWeight (π 0) * M.pathEdgeWeight w.toList π * M.finalWeight (π (Fin.last w.length)) := by
-  rfl
+      M.initWeight (π 0) * M.pathEdgeWeight w.toList π *
+        M.finalWeight (π (Fin.last w.length)) := by rfl
 
 /-- Path-sum semantics `⟦M⟧(w) = ∑_π w(π)` of a weighted automaton (`def:weighted`,
 `main.tex:339`). -/
@@ -559,8 +559,7 @@ def semantics [Fintype Q] [Semiring K] (M : WeightedAutomaton A Q K)
 /-- Unfolding identity for `WeightedAutomaton.semantics`. -/
 theorem semantics_eq_sum_paths [Fintype Q] [Semiring K] (M : WeightedAutomaton A Q K)
     (w : NonemptyWord A) :
-    M.semantics w = ∑ π : Fin (w.length + 1) → Q, M.pathWeight w π := by
-  rfl
+    M.semantics w = ∑ π : Fin (w.length + 1) → Q, M.pathWeight w π := by rfl
 
 /-- Matrix entry `(wordMat l) q q'` equals the sum of edge weights of all paths from `q` to `q'`
 labeled `l`. -/
@@ -677,9 +676,14 @@ theorem semantics_eq_matrix [Fintype Q] [DecidableEq Q] [Semiring K]
 
 /-- Edge-weight products of non-negative weighted automata are non-negative. -/
 theorem pathEdgeWeight_nonneg (M : WeightedAutomaton A Q ℝ) (hM : M.IsNonneg) :
-    ∀ (l : List A) (π : Fin (l.length + 1) → Q), 0 ≤ M.pathEdgeWeight l π
-  | [], _ => zero_le_one
-  | a :: l, π => mul_nonneg (hM.2.1 (π 0) a (π 1)) (M.pathEdgeWeight_nonneg hM l _)
+    ∀ (l : List A) (π : Fin (l.length + 1) → Q), 0 ≤ M.pathEdgeWeight l π := by
+  intro l
+  induction l with
+  | nil => intro _; exact zero_le_one
+  | cons a l ih =>
+    intro π
+    exact mul_nonneg (hM.2.1 (π 0) a (π 1) : 0 ≤ M.transWeight (π 0) a (π 1))
+      (ih fun i ↦ π i.succ)
 
 /-- A non-negative weighted automaton assigns non-negative weight to every word. -/
 theorem semantics_nonneg [Fintype Q] (M : WeightedAutomaton A Q ℝ) (hM : M.IsNonneg)
@@ -875,7 +879,7 @@ def IsRationalStochasticLanguage (f : FormalSeries A ℝ) : Prop :=
 theorem isRationalStochasticLanguage_iff {f : FormalSeries A ℝ} :
     IsRationalStochasticLanguage f ↔
       IsStochasticLanguage f ∧ ∃ (n : ℕ) (M : WeightedAutomaton A (Fin n) ℝ), M.semantics = f :=
-  Iff.rfl
+  ⟨fun ⟨h1, n, M, hM⟩ ↦ ⟨h1, n, M, hM⟩, fun ⟨h1, n, M, hM⟩ ↦ ⟨h1, n, M, hM⟩⟩
 
 /-- The restricted class `𝒮_{ℝ⁺}^{rat}(A)` of rational stochastic languages represented by
 non-negative weighted automata (`def:stochastic-rational`, `main.tex:354`). -/
@@ -888,7 +892,8 @@ theorem isNonnegRationalStochasticLanguage_iff {f : FormalSeries A ℝ} :
     IsNonnegRationalStochasticLanguage f ↔
       IsStochasticLanguage f ∧
         ∃ (n : ℕ) (M : WeightedAutomaton A (Fin n) ℝ), M.IsNonneg ∧ M.semantics = f :=
-  Iff.rfl
+  ⟨fun ⟨h1, n, M, h2, hM⟩ ↦ ⟨h1, n, M, h2, hM⟩,
+    fun ⟨h1, n, M, h2, hM⟩ ↦ ⟨h1, n, M, h2, hM⟩⟩
 
 /-- Every non-negative rational stochastic language is a rational stochastic language. -/
 theorem IsNonnegRationalStochasticLanguage.isRational {f : FormalSeries A ℝ}

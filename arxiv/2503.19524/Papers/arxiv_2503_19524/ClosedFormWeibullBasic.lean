@@ -91,6 +91,7 @@ private lemma strictMonoOn_ite_zero {d : ℝ} {g : ℝ → ℝ} (hg : StrictMono
 section WeibullTwoParam
 
 /-- Cumulative distribution function of `W_2(a, b)` (`a, b > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def w2Cdf (a b t : ℝ) : ℝ := if t ≤ 0 then 0 else 1 - Real.exp (-a * t ^ b)
 /-- Function-level unfolding of `w2Cdf`. -/
 theorem w2Cdf_def (a b : ℝ) :
@@ -99,10 +100,12 @@ theorem w2Cdf_def (a b : ℝ) :
 @[simp] theorem w2Cdf_apply (a b t : ℝ) :
     w2Cdf a b t = if t ≤ 0 then 0 else 1 - Real.exp (-a * t ^ b) := by rfl
 /-- Borel probability measure of `W_2(a, b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def w2Measure (a b : ℝ) : Measure ℝ := measureOfCdf (w2Cdf a b)
 /-- Definitional unfolding of `w2Measure`. -/
 theorem w2Measure_def (a b : ℝ) : w2Measure a b = measureOfCdf (w2Cdf a b) := by rfl
 /-- Closed-form quantile function of `W_2(a, b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def w2Quantile (a b u : ℝ) : ℝ := (Real.log (1 - u) / (-a)) ^ (1 / b)
 /-- Function-level unfolding of `w2Quantile`. -/
 theorem w2Quantile_def (a b : ℝ) :
@@ -181,6 +184,7 @@ end WeibullTwoParam
 section Gompertz
 
 /-- Cumulative distribution function of `GW(a, b)` (`a, b > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gw2Cdf (a b t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - Real.exp ((a / b) * (1 - Real.exp (b * t)))
 /-- Function-level unfolding of `gw2Cdf`. -/
@@ -190,10 +194,12 @@ theorem gw2Cdf_def (a b : ℝ) : gw2Cdf a b =
 @[simp] theorem gw2Cdf_apply (a b t : ℝ) :
     gw2Cdf a b t = if t ≤ 0 then 0 else 1 - Real.exp ((a / b) * (1 - Real.exp (b * t))) := by rfl
 /-- Borel probability measure of `GW(a, b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gw2Measure (a b : ℝ) : Measure ℝ := measureOfCdf (gw2Cdf a b)
 /-- Definitional unfolding of `gw2Measure`. -/
 theorem gw2Measure_def (a b : ℝ) : gw2Measure a b = measureOfCdf (gw2Cdf a b) := by rfl
 /-- Closed-form quantile function of `GW(a, b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gw2Quantile (a b u : ℝ) : ℝ :=
   (1 / b) * Real.log (1 - (b / a) * Real.log (1 - u))
 /-- Function-level unfolding of `gw2Quantile`. -/
@@ -270,6 +276,7 @@ end Gompertz
 section TruncatedLogWeibull
 
 /-- Cumulative distribution function of `TLW(a, b)` (`a : ℝ`, `0 < b`). -/
+@[nolint defsWithUnderscore]
 noncomputable def tlwCdf (a b t : ℝ) : ℝ := 1 - Real.exp (-Real.exp ((t - a) / b))
 /-- Function-level unfolding of `tlwCdf`. -/
 theorem tlwCdf_def (a b : ℝ) :
@@ -278,10 +285,12 @@ theorem tlwCdf_def (a b : ℝ) :
 @[simp] theorem tlwCdf_apply (a b t : ℝ) :
     tlwCdf a b t = 1 - Real.exp (-Real.exp ((t - a) / b)) := by rfl
 /-- Borel probability measure of `TLW(a, b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tlwMeasure (a b : ℝ) : Measure ℝ := measureOfCdf (tlwCdf a b)
 /-- Definitional unfolding of `tlwMeasure`. -/
 theorem tlwMeasure_def (a b : ℝ) : tlwMeasure a b = measureOfCdf (tlwCdf a b) := by rfl
 /-- Closed-form quantile function of `TLW(a, b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tlwQuantile (a b u : ℝ) : ℝ := a + b * Real.log (-Real.log (1 - u))
 /-- Function-level unfolding of `tlwQuantile`. -/
 theorem tlwQuantile_def (a b : ℝ) :
@@ -375,6 +384,7 @@ end TruncatedLogWeibull
 section FlexibleWeibull
 
 /-- Cumulative distribution function of `FW(a, b)` (`a, b > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def fwCdf (a b t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - Real.exp (-Real.exp (a * t - b / t))
 /-- Function-level unfolding of `fwCdf`. -/
@@ -384,10 +394,12 @@ theorem fwCdf_def (a b : ℝ) :
 @[simp] theorem fwCdf_apply (a b t : ℝ) :
     fwCdf a b t = if t ≤ 0 then 0 else 1 - Real.exp (-Real.exp (a * t - b / t)) := by rfl
 /-- Borel probability measure of `FW(a, b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fwMeasure (a b : ℝ) : Measure ℝ := measureOfCdf (fwCdf a b)
 /-- Definitional unfolding of `fwMeasure`. -/
 theorem fwMeasure_def (a b : ℝ) : fwMeasure a b = measureOfCdf (fwCdf a b) := by rfl
 /-- Closed-form quantile function of `FW(a, b)` (repaired quadratic-formula root). -/
+@[nolint defsWithUnderscore]
 noncomputable def fwQuantile (a b u : ℝ) : ℝ :=
   (Real.log (-Real.log (1 - u)) +
     √((Real.log (-Real.log (1 - u))) ^ 2 + 4 * a * b)) / (2 * a)
@@ -497,6 +509,7 @@ end FlexibleWeibull
 section PhamWeibull
 
 /-- Cumulative distribution function of Pham's Weibull `P(a, b)` (`1 < a`, `0 < b`). -/
+@[nolint defsWithUnderscore]
 noncomputable def phamCdf (a b t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - Real.exp (1 - a ^ (t ^ b))
 /-- Function-level unfolding of `phamCdf`. -/
@@ -506,10 +519,12 @@ theorem phamCdf_def (a b : ℝ) :
 @[simp] theorem phamCdf_apply (a b t : ℝ) :
     phamCdf a b t = if t ≤ 0 then 0 else 1 - Real.exp (1 - a ^ (t ^ b)) := by rfl
 /-- Borel probability measure of `P(a, b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def phamMeasure (a b : ℝ) : Measure ℝ := measureOfCdf (phamCdf a b)
 /-- Definitional unfolding of `phamMeasure`. -/
 theorem phamMeasure_def (a b : ℝ) : phamMeasure a b = measureOfCdf (phamCdf a b) := by rfl
 /-- Closed-form quantile function of `P(a, b)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def phamQuantile (a b u : ℝ) : ℝ :=
   (Real.log (1 - Real.log (1 - u)) / Real.log a) ^ (1 / b)
 /-- Function-level unfolding of `phamQuantile`. -/
@@ -605,6 +620,7 @@ end PhamWeibull
 section KiesWeibull
 
 /-- Cumulative distribution function of `KW_4(a, b, c, d)` (`0 ≤ a < b`, `c, d > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def kiesWeibullCdf (a b c d t : ℝ) : ℝ :=
   if t ≤ a then 0 else if t < b then 1 - Real.exp (-c * ((t - a) / (b - t)) ^ d) else 1
 /-- Function-level unfolding of `kiesWeibullCdf`. -/
@@ -618,12 +634,14 @@ theorem kiesWeibullCdf_def (a b c d : ℝ) :
       if t ≤ a then 0
       else if t < b then 1 - Real.exp (-c * ((t - a) / (b - t)) ^ d) else 1 := by rfl
 /-- Borel probability measure of `KW_4(a, b, c, d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kiesWeibullMeasure (a b c d : ℝ) : Measure ℝ :=
   measureOfCdf (kiesWeibullCdf a b c d)
 /-- Definitional unfolding of `kiesWeibullMeasure`. -/
 theorem kiesWeibullMeasure_def (a b c d : ℝ) :
     kiesWeibullMeasure a b c d = measureOfCdf (kiesWeibullCdf a b c d) := by rfl
 /-- Closed-form quantile function of `KW_4(a, b, c, d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kiesWeibullQuantile (a b c d u : ℝ) : ℝ :=
   ((b ^ d * Real.log (1 - u) / (-c)) ^ (1 / d) + a) /
     ((Real.log (1 - u) / (-c)) ^ (1 / d) + 1)
@@ -791,6 +809,7 @@ end KiesWeibull
 section ExponentiatedKumaraswamyWeibull
 
 /-- Cumulative distribution function of `EKumW(a, b, c, d, e)` (`a, b, c, d, e > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ekumwCdf (a b c d e t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else (1 - (1 - (1 - Real.exp (-d * t ^ e)) ^ a) ^ b) ^ c
 /-- Function-level unfolding of `ekumwCdf`. -/
@@ -800,11 +819,13 @@ theorem ekumwCdf_def (a b c d e : ℝ) : ekumwCdf a b c d e =
 @[simp] theorem ekumwCdf_apply (a b c d e t : ℝ) : ekumwCdf a b c d e t =
     if t ≤ 0 then 0 else (1 - (1 - (1 - Real.exp (-d * t ^ e)) ^ a) ^ b) ^ c := by rfl
 /-- Borel probability measure of `EKumW(a, b, c, d, e)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ekumwMeasure (a b c d e : ℝ) : Measure ℝ := measureOfCdf (ekumwCdf a b c d e)
 /-- Definitional unfolding of `ekumwMeasure`. -/
 theorem ekumwMeasure_def (a b c d e : ℝ) :
     ekumwMeasure a b c d e = measureOfCdf (ekumwCdf a b c d e) := by rfl
 /-- Closed-form quantile function of `EKumW(a, b, c, d, e)` (repaired `u ^ (1 / c)` formula). -/
+@[nolint defsWithUnderscore]
 noncomputable def ekumwQuantile (a b c d e u : ℝ) : ℝ :=
   (-Real.log (1 - (1 - (1 - u ^ (1 / c)) ^ (1 / b)) ^ (1 / a)) / d) ^ (1 / e)
 /-- Function-level unfolding of `ekumwQuantile`. -/

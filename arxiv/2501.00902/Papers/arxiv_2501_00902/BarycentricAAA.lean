@@ -23,50 +23,54 @@ identities discussed in the opening sections of Lloyd N. Trefethen's survey
 *Rational Approximation* (`arXiv:2501.00902`):
 
 1. **Minimax setting and basic ordering**:
-   `Complex.minimax_setting_bounds` bundles the ordering `0 ≤ E_{n,n} ≤ E_n ≤ ‖f‖_K`, degree
-   antitonicity, positive homogeneity under scalar multiplication, and subadditivity at combined
-   degree `m + n` on compact sets `K ⊆ ℂ` for continuous functions.
+   `Papers.arxiv_2501_00902.minimax_setting_bounds` bundles the ordering
+   `0 ≤ E_{n,n} ≤ E_n ≤ ‖f‖_K`, degree antitonicity, positive homogeneity under scalar
+   multiplication, and subadditivity at combined degree `m + n` on compact sets `K ⊆ ℂ` for
+   continuous functions.
 2. **AAA barycentric representation, poles, and minimax upper bound**:
-   `Complex.barycentric_aaa_representation` collects interpolation at support nodes with nonzero
-   weights, degree bounds `≤ n` for numerator and denominator polynomials, equality with the
-   polynomial quotient away from zeros of `barycentricDenPoly`, and the arrowhead generalized
-   eigenvalue characterization of poles off the support set;
-   `Complex.ratBestError_le_of_barycentric` derives the type-`(n, n)` minimax upper bound from a
-   pole-free barycentric approximant.
+   `Papers.arxiv_2501_00902.barycentric_aaa_representation` collects interpolation at support nodes
+   with nonzero weights, degree bounds `≤ n` for numerator and denominator polynomials, equality
+   with the polynomial quotient away from zeros of `barycentricDenPoly`, and the arrowhead
+   generalized eigenvalue characterization of poles off the support set;
+   `Papers.arxiv_2501_00902.ratBestError_le_of_barycentric` derives the type-`(n, n)` minimax
+   upper bound from a pole-free barycentric approximant.
 3. **Loewner least-squares residuals, sample-set $\varepsilon$-nets, and concrete witness**:
-   `Complex.norm_sub_barycentricEval_le_of_loewner` bounds pointwise approximation error in terms of
-   the Loewner matrix residual and denominator lower bound;
-   `Complex.exists_exact_barycentric_on_sampleSet` exhibits exact unit-norm Loewner nullvectors
-   when `m ≤ n`; `Complex.ratBestError_le_of_sample_net` lifts sample-set error bounds and
-   Lipschitz continuity on an `ε`-net to a uniform `ratBestError` bound;
-   `Complex.barycentric_loewner_two_support_witness` gives an explicit 2-support-point witness for
-   $z \mapsto (z - 2)^{-1}$.
+   `Papers.arxiv_2501_00902.norm_sub_barycentricEval_le_of_loewner` bounds pointwise approximation
+   error in terms of the Loewner matrix residual and denominator lower bound;
+   `Papers.arxiv_2501_00902.exists_exact_barycentric_on_sampleSet` exhibits exact unit-norm Loewner
+   nullvectors when `m ≤ n`; `Papers.arxiv_2501_00902.ratBestError_le_of_sample_net` lifts
+   sample-set error bounds and Lipschitz continuity on an `ε`-net to a uniform `ratBestError`
+   bound; `Papers.arxiv_2501_00902.barycentric_loewner_two_support_witness` gives an explicit
+   2-support-point witness for $z \mapsto (z - 2)^{-1}$.
 4. **Vandermonde-with-Arnoldi**:
-   `Matrix.vandermonde_arnoldi_eval_and_orthonormal` establishes column orthonormality, Euclidean
-   norm preservation, polynomial evaluation exactness for $\deg p < k$, and projected inner-product
-   recovery for diagonal node matrices; `Matrix.vandermonde_arnoldi_diagonal_witness` constructs a
-   nontrivial 2-node witness on `Fin 2`.
+   `Papers.arxiv_2501_00902.vandermonde_arnoldi_eval_and_orthonormal` establishes column
+   orthonormality, Euclidean norm preservation, polynomial evaluation exactness for $\deg p < k$,
+   and projected inner-product recovery for diagonal node matrices;
+   `Papers.arxiv_2501_00902.vandermonde_arnoldi_diagonal_witness` constructs a nontrivial 2-node
+   witness on `Fin 2`.
 
 ## Main declarations
 
-* `Complex.minimax_setting_bounds`: minimax error ordering, antitonicity, scaling, and combined-
-  degree subadditivity for polynomial and type-`(n, n)` rational approximation.
-* `Complex.barycentric_aaa_representation`: interpolation, degree bounds, polynomial quotient
-  identity, and arrowhead pole characterization for barycentric rational functions.
-* `Complex.ratBestError_le_of_barycentric`: `ratBestError` upper bound from a pole-free
-  barycentric approximant on `K`.
-* `Complex.norm_sub_barycentricEval_le_of_loewner`: pointwise residual bound from the Loewner
-  matrix residual and barycentric denominator lower bound.
-* `Complex.exists_exact_barycentric_on_sampleSet`: existence of a unit-norm Loewner nullvector
-  and exact sample-set interpolation away from poles when `m ≤ n`.
-* `Complex.ratBestError_le_of_sample_net`: `ratBestError` bound from a sample-set `ε`-net and a
-  Lipschitz estimate on `K`.
-* `Complex.barycentric_loewner_two_support_witness`: concrete 2-support-point AAA Loewner witness
-  for $z \mapsto (z - 2)^{-1}$.
-* `Matrix.vandermonde_arnoldi_eval_and_orthonormal`: Vandermonde-with-Arnoldi orthonormality,
-  polynomial exactness, Galerkin projection, and $L^2$ norm identity for diagonal matrices.
-* `Matrix.vandermonde_arnoldi_diagonal_witness`: concrete nontrivial 1-step Arnoldi witness on
-  `Fin 2` with nodes `![1, -1]`.
+* `Papers.arxiv_2501_00902.minimax_setting_bounds`: minimax error ordering, antitonicity, scaling,
+  and combined-degree subadditivity for polynomial and type-`(n, n)` rational approximation.
+* `Papers.arxiv_2501_00902.barycentric_aaa_representation`: interpolation, degree bounds,
+  polynomial quotient identity, and arrowhead pole characterization for barycentric rational
+  functions.
+* `Papers.arxiv_2501_00902.ratBestError_le_of_barycentric`: `ratBestError` upper bound from a
+  pole-free barycentric approximant on `K`.
+* `Papers.arxiv_2501_00902.norm_sub_barycentricEval_le_of_loewner`: pointwise residual bound from
+  the Loewner matrix residual and barycentric denominator lower bound.
+* `Papers.arxiv_2501_00902.exists_exact_barycentric_on_sampleSet`: existence of a unit-norm Loewner
+  nullvector and exact sample-set interpolation away from poles when `m ≤ n`.
+* `Papers.arxiv_2501_00902.ratBestError_le_of_sample_net`: `ratBestError` bound from a sample-set
+  `ε`-net and a Lipschitz estimate on `K`.
+* `Papers.arxiv_2501_00902.barycentric_loewner_two_support_witness`: concrete 2-support-point AAA
+  Loewner witness for $z \mapsto (z - 2)^{-1}$.
+* `Papers.arxiv_2501_00902.vandermonde_arnoldi_eval_and_orthonormal`: Vandermonde-with-Arnoldi
+  orthonormality, polynomial exactness, Galerkin projection, and $L^2$ norm identity for diagonal
+  matrices.
+* `Papers.arxiv_2501_00902.vandermonde_arnoldi_diagonal_witness`: concrete nontrivial 1-step
+  Arnoldi witness on `Fin 2` with nodes `![1, -1]`.
 
 ## Source correspondence
 
@@ -80,7 +84,7 @@ identities discussed in the opening sections of Lloyd N. Trefethen's survey
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Matrix Metric Polynomial Set
 open scoped Matrix

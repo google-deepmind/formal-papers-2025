@@ -65,7 +65,7 @@ under standard Lean axioms.
 
 namespace Papers.arxiv_2508_17410
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,6 +77,7 @@ open scoped ENNReal InnerProductSpace NNReal Topology
 section Architecture
 
 /-- Expected kernel $K(s, t) = \int_\Omega k(\omega, s, t) \, dP(\omega)$. -/
+@[expose, nolint defsWithUnderscore]
 def meanKernel {Ω : Type*} [MeasurableSpace Ω] (k : Ω → ℝ → ℝ → ℝ) (P : Measure Ω)
     (s t : ℝ) : ℝ :=
   ∫ ω, k ω s t ∂P
@@ -94,23 +95,28 @@ theorem meanKernel_apply {Ω : Type*} [MeasurableSpace Ω] (k : Ω → ℝ → �
     meanKernel k P s t = ∫ ω, k ω s t ∂P :=
   rfl
 
-/-- If `|k ω s t| ≤ 1` `P`-almost surely on a probability space, then `|meanKernel k P s t| ≤ 1`
-for all `s, t : ℝ`. -/
+/-- If `k` is jointly measurable and `|k ω s t| ≤ 1` `P`-almost surely on a probability space,
+then `|meanKernel k P s t| ≤ 1` for all `s, t : ℝ`. -/
 theorem abs_meanKernel_le_one {Ω : Type*} [MeasurableSpace Ω] {k : Ω → ℝ → ℝ → ℝ}
     {P : Measure Ω} [IsProbabilityMeasure P]
+    (hk_meas : Measurable (fun q : Ω × ℝ × ℝ ↦ k q.1 q.2.1 q.2.2))
     (hk_bdd : ∀ᵐ ω ∂P, ∀ s t : ℝ, |k ω s t| ≤ 1) (s t : ℝ) :
     |meanKernel k P s t| ≤ 1 := by
   rw [meanKernel_apply]
-  by_cases hi : Integrable (fun ω ↦ k ω s t) P
-  · refine abs_integral_le_integral_abs.trans ?_
-    calc ∫ ω, |k ω s t| ∂P
-        ≤ ∫ _ : Ω, (1 : ℝ) ∂P := by
-          refine integral_mono_ae hi.abs (integrable_const 1) ?_
-          filter_upwards [hk_bdd] with ω hω
-          exact hω s t
-      _ = 1 := by simp
-  · rw [integral_undef hi, abs_zero]
-    exact zero_le_one
+  have hmeas : Measurable (fun ω : Ω ↦ k ω s t) :=
+    hk_meas.comp (measurable_id.prodMk (measurable_const (a := (s, t))))
+  have hi : Integrable (fun ω ↦ k ω s t) P := by
+    refine Integrable.of_bound hmeas.aestronglyMeasurable 1 ?_
+    filter_upwards [hk_bdd] with ω hω
+    rw [Real.norm_eq_abs]
+    exact hω s t
+  refine abs_integral_le_integral_abs.trans ?_
+  calc ∫ ω, |k ω s t| ∂P
+      ≤ ∫ _ : Ω, (1 : ℝ) ∂P := by
+        refine integral_mono_ae hi.abs (integrable_const 1) ?_
+        filter_upwards [hk_bdd] with ω hω
+        exact hω s t
+    _ = 1 := by simp
 
 /-- Joint continuity of `meanKernel k P` when `k` is jointly measurable, `k ω` is jointly
 continuous, and `|k ω| ≤ 1` a.s. -/
@@ -132,6 +138,7 @@ theorem continuous_meanKernel {Ω : Type*} [MeasurableSpace Ω] {k : Ω → ℝ 
 
 /-- Width-$N$ random-kernel network
 $F_N(x) = \frac{1}{N} \sum_{i=1}^N c(z_i) k(\omega_i, \langle a_i, x \rangle + b_i, t_i)$. -/
+@[expose, nolint defsWithUnderscore]
 def randomNetwork {d : ℕ} {Ω : Type*} (N : ℕ) (k : Ω → ℝ → ℝ → ℝ)
     (c : ParamSpace d → ℝ) (z : Fin N → ParamSpace d) (ω : Fin N → Ω)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -156,6 +163,7 @@ theorem randomNetwork_apply {d : ℕ} {Ω : Type*} (N : ℕ) (k : Ω → ℝ →
 
 /-- Joint product probability measure $\rho^{\otimes N} \otimes P^{\otimes N}$ on
 `(Fin N → ParamSpace d) × (Fin N → Ω)`. -/
+@[nolint defsWithUnderscore]
 abbrev jointSampleMeasure {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] (N : ℕ)
     (ρ : Measure (ParamSpace d)) (P : Measure Ω) :
     Measure ((Fin N → ParamSpace d) × (Fin N → Ω)) :=
@@ -590,10 +598,10 @@ theorem exists_continuous_approx_integralFun {d : ℕ} {Ω : Type*} [MeasurableS
     hK_meas.comp ((measurable_inner_add x).prodMk measurable_snd.snd)
   have hint_g : Integrable (fun z ↦ g z * ridgeAtom K z x) ρ :=
     (hg_memLp.integrable one_le_two).mul_bdd hatom_meas.aestronglyMeasurable
-      (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact abs_meanKernel_le_one hk_bdd _ _)
+      (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact abs_meanKernel_le_one hk_meas hk_bdd _ _)
   have hint_c : Integrable (fun z ↦ c z * ridgeAtom K z x) ρ :=
     (hc.integrable one_le_two).mul_bdd hatom_meas.aestronglyMeasurable
-      (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact abs_meanKernel_le_one hk_bdd _ _)
+      (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact abs_meanKernel_le_one hk_meas hk_bdd _ _)
   have hdiff_int : Integrable (fun z ↦ |c z - g z|) ρ :=
     (hc.sub hg_memLp).integrable one_le_two |>.abs
   have h1 : eLpNorm (c - ⇑g) 1 ρ ≤ ENNReal.ofReal (ε / 2) := by
@@ -626,7 +634,7 @@ theorem exists_continuous_approx_integralFun {d : ℕ} {Ω : Type*} [MeasurableS
         have heq : g z * ridgeAtom K z x - c z * ridgeAtom K z x =
             (g z - c z) * ridgeAtom K z x := by ring
         rw [heq, abs_mul, abs_sub_comm (g z) (c z)]
-        exact mul_le_of_le_one_right (abs_nonneg _) (abs_meanKernel_le_one hk_bdd _ _)
+        exact mul_le_of_le_one_right (abs_nonneg _) (abs_meanKernel_le_one hk_meas hk_bdd _ _)
     _ ≤ ε / 2 := h_int_le
     _ < ε := half_lt_self hε
 

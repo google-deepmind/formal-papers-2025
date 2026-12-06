@@ -31,7 +31,7 @@ Yesypenko, James Levitt, and Per-Gunnar Martinsson):
      of the random test matrix `Ω` to `closedNeighbors G i`.
    - Rank bounds `(neighborTestSubmatrix G Ω i).rank + r ≤ s` under
      `(closedNeighbors G i).card * m + r ≤ s` and under `d`-dimensional strong admissibility
-     `(closedNeighbors G i).card ≤ 3 ^ d` with `max (r + 3 ^ d * m) (3 ^ d * r) ≤ s`.
+     `(closedNeighbors G i).card ≤ 3 ^ d` with `r + 3 ^ d * m ≤ s`.
    - Orthonormal null-space projector `P^(i) = null(Ω^{(i)}, r)` of size `s × r` and exact
      near-field annihilation `rowBlock Ω j * P^(i) = 0` for every `j ∈ closedNeighbors G i`.
 2. **Block Nullification Sketch Filtering and Uniform BLR Reconstruction
@@ -92,7 +92,7 @@ Yesypenko, James Levitt, and Per-Gunnar Martinsson):
     `blockNullBasisMatvecs`, `blockNullTotalMatvecs`, `blockNullTotalMatvecs_eq`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix ComplexOrder
 
@@ -104,6 +104,7 @@ section NeighborNullProjector
 
 /-- Near-field test submatrix `Ω^{(i)} = Ω(𝒩_i, :)` of size `(|𝒩_i| * m) × s` restricting
 the block-rows of the test matrix `Ω` to the closed neighbor set `closedNeighbors G i`. -/
+@[nolint defsWithUnderscore]
 def neighborTestSubmatrix {b m s : ℕ} {𝕜 : Type*}
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (Ω : Matrix (Fin b × Fin m) (Fin s) 𝕜) (i : Fin b) :
@@ -114,7 +115,7 @@ def neighborTestSubmatrix {b m s : ℕ} {𝕜 : Type*}
 theorem neighborTestSubmatrix_def {b m s : ℕ} {𝕜 : Type*}
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (Ω : Matrix (Fin b × Fin m) (Fin s) 𝕜) (i : Fin b) :
-    neighborTestSubmatrix G Ω i = Matrix.of fun (j, r) c ↦ rowBlock Ω j.1 r c := rfl
+    neighborTestSubmatrix G Ω i = Matrix.of fun (j, r) c ↦ rowBlock Ω j.1 r c := by rfl
 
 /-- Entrywise evaluation of `neighborTestSubmatrix`. -/
 @[simp, grind =]
@@ -122,7 +123,7 @@ theorem neighborTestSubmatrix_apply {b m s : ℕ} {𝕜 : Type*}
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (Ω : Matrix (Fin b × Fin m) (Fin s) 𝕜) (i : Fin b)
     (j : ↥(closedNeighbors G i)) (r : Fin m) (c : Fin s) :
-    neighborTestSubmatrix G Ω i (j, r) c = rowBlock Ω j.1 r c := rfl
+    neighborTestSubmatrix G Ω i (j, r) c = rowBlock Ω j.1 r c := by rfl
 
 /-- The rank of `neighborTestSubmatrix G Ω i` is at most `(closedNeighbors G i).card * m`. -/
 theorem rank_neighborTestSubmatrix_le {b m s : ℕ} {𝕜 : Type*} [Field 𝕜]
@@ -142,29 +143,29 @@ theorem rank_neighborTestSubmatrix_add_le {b m s r : ℕ} {𝕜 : Type*} [Field 
   le_trans (Nat.add_le_add_right (rank_neighborTestSubmatrix_le G Ω i) r) hs
 
 /-- Null-space dimension bound under `d`-dimensional strong admissibility: whenever
-`(closedNeighbors G i).card ≤ 3 ^ d` and `max (r + 3 ^ d * m) (3 ^ d * r) ≤ s`, we have
+`(closedNeighbors G i).card ≤ 3 ^ d` and `r + 3 ^ d * m ≤ s`, we have
 `(neighborTestSubmatrix G Ω i).rank + r ≤ s`. -/
 theorem rank_neighborTestSubmatrix_add_le_of_card_le {b d m s r : ℕ} {𝕜 : Type*} [Field 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (Ω : Matrix (Fin b × Fin m) (Fin s) 𝕜) (i : Fin b)
     (hcard : (closedNeighbors G i).card ≤ 3 ^ d)
-    (hs : max (r + 3 ^ d * m) (3 ^ d * r) ≤ s) :
+    (hs : r + 3 ^ d * m ≤ s) :
     (neighborTestSubmatrix G Ω i).rank + r ≤ s := by
-  have h1 : r + 3 ^ d * m ≤ s := le_trans (le_max_left _ _) hs
   have h2 : (closedNeighbors G i).card * m ≤ 3 ^ d * m := Nat.mul_le_mul_right m hcard
   exact rank_neighborTestSubmatrix_add_le G Ω i (by omega)
 
 /-- Null-space dimension bound for the 1D strongly admissible neighbor graph (`d = 1`):
-whenever `max (r + 3 * m) (3 * r) ≤ s`, `(neighborTestSubmatrix ...).rank + r ≤ s`. -/
+whenever `r + 3 * m ≤ s`, `(neighborTestSubmatrix ...).rank + r ≤ s`. -/
 theorem rank_neighborTestSubmatrix_add_le_oneDim {b m s r : ℕ} {𝕜 : Type*} [Field 𝕜]
     (Ω : Matrix (Fin b × Fin m) (Fin s) 𝕜) (i : Fin b)
-    (hs : max (r + 3 * m) (3 * r) ≤ s) :
+    (hs : r + 3 * m ≤ s) :
     (neighborTestSubmatrix (oneDimNeighborGraph b) Ω i).rank + r ≤ s :=
   rank_neighborTestSubmatrix_add_le_of_card_le (d := 1) (oneDimNeighborGraph b) Ω i
     (by simpa using card_closedNeighbors_oneDimNeighborGraph_le b i) (by simpa using hs)
 
 /-- Orthonormal null-space projector `P^(i) = null(Ω^{(i)}, r)` of size `s × r` for the
 near-field test submatrix `neighborTestSubmatrix G Ω i` when `r ≤ s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def blockNullProjector {b m s r : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (Ω : Matrix (Fin b × Fin m) (Fin s) 𝕜) (i : Fin b) (hr : r ≤ s) :
@@ -178,7 +179,7 @@ theorem blockNullProjector_def {b m s r : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (Ω : Matrix (Fin b × Fin m) (Fin s) 𝕜) (i : Fin b) (hr : r ≤ s) :
     blockNullProjector G Ω i hr =
       nullBasis
-        ((neighborTestSubmatrix G Ω i).submatrix (Fintype.equivFin _).symm id) r hr := rfl
+        ((neighborTestSubmatrix G Ω i).submatrix (Fintype.equivFin _).symm id) r hr := by rfl
 
 /-- The columns of `blockNullProjector G Ω i hr` are orthonormal (`(P^(i))ᴴ * P^(i) = 1`). -/
 theorem blockNullProjector_isUnitaryCols {b m s r : ℕ} {𝕜 : Type*} [RCLike 𝕜]
@@ -412,6 +413,7 @@ theorem blockNullification_rowBasis_proj_mul_of_sketch_range {b m n s' r' k : �
 for each block `i`, `U_i = colBasis (rowBlock (A * Ω) i * P^(i)) k hkm` and
 `V_i = colBasis (rowBlock (Aᴴ * Ψ) i * Q^(i)) k hkm`, coupled via
 `Atilde = (blockDiagMat U)ᴴ * A * blockDiagMat V` and `B = discrepancyMatrix G A U V`. -/
+@[nolint defsWithUnderscore]
 noncomputable def blockNullificationBLRFactors {b m s r s' r' k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
@@ -438,7 +440,7 @@ theorem blockNullificationBLRFactors_def {b m s r s' r' k : ℕ} {𝕜 : Type*} 
       let V : Fin b → Matrix (Fin m) (Fin k) 𝕜 := fun i ↦
         colBasis (rowBlock (Aᴴ * Ψ) i * blockNullProjector G Ψ i hr') k hkm
       UniformBLRFactors.mk U V
-        ((blockDiagMat U)ᴴ * A * blockDiagMat V) (discrepancyMatrix G A U V) := rfl
+        ((blockDiagMat U)ᴴ * A * blockDiagMat V) (discrepancyMatrix G A U V) := by rfl
 
 @[simp, grind =]
 theorem blockNullificationBLRFactors_U {b m s r s' r' k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
@@ -448,7 +450,7 @@ theorem blockNullificationBLRFactors_U {b m s r s' r' k : ℕ} {𝕜 : Type*} [R
     (Ψ : Matrix (Fin b × Fin m) (Fin s') 𝕜)
     (hr : r ≤ s) (hr' : r' ≤ s') (hkm : k ≤ m) (i : Fin b) :
     (blockNullificationBLRFactors G A Ω Ψ hr hr' hkm).U i =
-      colBasis (rowBlock (A * Ω) i * blockNullProjector G Ω i hr) k hkm := rfl
+      colBasis (rowBlock (A * Ω) i * blockNullProjector G Ω i hr) k hkm := by rfl
 
 @[simp, grind =]
 theorem blockNullificationBLRFactors_V {b m s r s' r' k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
@@ -458,7 +460,7 @@ theorem blockNullificationBLRFactors_V {b m s r s' r' k : ℕ} {𝕜 : Type*} [R
     (Ψ : Matrix (Fin b × Fin m) (Fin s') 𝕜)
     (hr : r ≤ s) (hr' : r' ≤ s') (hkm : k ≤ m) (i : Fin b) :
     (blockNullificationBLRFactors G A Ω Ψ hr hr' hkm).V i =
-      colBasis (rowBlock (Aᴴ * Ψ) i * blockNullProjector G Ψ i hr') k hkm := rfl
+      colBasis (rowBlock (Aᴴ * Ψ) i * blockNullProjector G Ψ i hr') k hkm := by rfl
 
 /-- Full specification of `blockNullificationBLRFactors`: whenever the filtered row and column
 sketches have rank at most `k` and span the corresponding far-field blocks, `F.toMatrix = A`,
@@ -530,34 +532,37 @@ section ComplexityAndWitness
 
 /-- Number of scalar random samples `2 * N * s` required to generate the `N × s` Gaussian test
 matrices `Ω` and `Ψ`. -/
+@[nolint defsWithUnderscore]
 def blockNullRandomSamples (N s : ℕ) : ℕ :=
   2 * N * s
 
 /-- Definitional formula for `blockNullRandomSamples`. -/
 theorem blockNullRandomSamples_def (N s : ℕ) :
-    blockNullRandomSamples N s = 2 * N * s := rfl
+    blockNullRandomSamples N s = 2 * N * s := by rfl
 
 /-- Expanded scalar random sample count `2 * N * (3 ^ d * m + r)` when `s = 3 ^ d * m + r`. -/
 theorem blockNullRandomSamples_of_sketch_size (N d m r : ℕ) :
-    blockNullRandomSamples N (3 ^ d * m + r) = 2 * N * (3 ^ d * m + r) := rfl
+    blockNullRandomSamples N (3 ^ d * m + r) = 2 * N * (3 ^ d * m + r) := by rfl
 
 /-- Number of matrix-vector products `2 * s` with `A` and `A^*` required to form the initial
 sketches `Y = A * Ω` and `Z = A^* * Ψ`. -/
+@[nolint defsWithUnderscore]
 def blockNullBasisMatvecs (s : ℕ) : ℕ :=
   2 * s
 
 /-- Definitional formula for `blockNullBasisMatvecs`. -/
 theorem blockNullBasisMatvecs_def (s : ℕ) :
-    blockNullBasisMatvecs s = 2 * s := rfl
+    blockNullBasisMatvecs s = 2 * s := by rfl
 
 /-- Total number of matrix-vector products `2 * (3 ^ d * m + r) + (3 ^ d * m + k * b)` for
 basis construction and full uniform BLR reconstruction via block nullification. -/
+@[nolint defsWithUnderscore]
 def blockNullTotalMatvecs (d m r k b : ℕ) : ℕ :=
   2 * (3 ^ d * m + r) + (3 ^ d * m + k * b)
 
 /-- Definitional formula for `blockNullTotalMatvecs`. -/
 theorem blockNullTotalMatvecs_def (d m r k b : ℕ) :
-    blockNullTotalMatvecs d m r k b = 2 * (3 ^ d * m + r) + (3 ^ d * m + k * b) := rfl
+    blockNullTotalMatvecs d m r k b = 2 * (3 ^ d * m + r) + (3 ^ d * m + k * b) := by rfl
 
 /-- Expanded total matrix-vector product count for block nullification:
 `blockNullTotalMatvecs d m r k b = 3 ^ (d + 1) * m + 2 * r + k * b`. -/
@@ -572,7 +577,7 @@ theorem blockNullTotalMatvecs_eq_div {d m r k b N : ℕ} (hm : 0 < m) (hN : N = 
     blockNullTotalMatvecs d m r k b = 3 ^ (d + 1) * m + 2 * r + k * (N / m) := by
   rw [blockNullTotalMatvecs_eq, hN, Nat.mul_div_cancel_left b hm]
 
-/-- Explicit 1D (`d = 1`, `b = 8`, `m = 2`, `k = 1`, `r = 1`, `s = max (r + 3*m) (3*r) = 7`)
+/-- Explicit 1D (`d = 1`, `b = 8`, `m = 2`, `k = 1`, `r = 1`, `s = r + 3 * m = 7`)
 witness over `ℝ` on block `i = 2` (1-indexed block `3`, `𝒩_2 = {1, 2, 3}`,
 `ℱ_2 = {0, 4, 5, 6, 7}`):
 1. `closedNeighbors G 2 = {1, 2, 3}` and `farField G 2 = {0, 4, 5, 6, 7}`.

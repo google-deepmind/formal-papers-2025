@@ -30,7 +30,7 @@ as used in Thapen (2025), including:
   `ℕ`, set sort all bounded subsets of `ℕ`), semantic entailment `Entails`, model-theoretic
   consistency `Consistent`, and a sound two-sorted first-order Hilbert proof system `Provable`.
 - The theories `BASIC`, relativized `ModelsT2Rel` ($T_2(\vec X)$), `V02` ($V^0_2$), and
-  `ForallSigmaTilde1b1True` ($\forall\tilde\Sigma^{1,b}_1(\mathbb{N})$, Definition 1).
+  `ForallSigmaTilde1b1True` ($\forall\tilde\Sigma^{1,b}_1(\mathbb{N})$, Definition 1.4).
 -/
 
 public section
@@ -413,7 +413,7 @@ theorem eval_relabel {N : Type u} {S : Type v} {n n' : ℕ} (M : TwoSortedStruct
 theorem eval_weaken {N : Type u} {S : Type v} {n : ℕ} (M : TwoSortedStruct N S)
     (a : N) (v : Fin n → N) (t : BATerm n) :
     t.weaken.eval M (Fin.cons a v) = t.eval M v := by
-  rw [weaken, eval_relabel]
+  rw [weaken, eval_relabel M]
   rfl
 
 theorem eval_subst {N : Type u} {S : Type v} {n n' : ℕ} (M : TwoSortedStruct N S)
@@ -427,7 +427,7 @@ theorem eval_subst {N : Type u} {S : Type v} {n n' : ℕ} (M : TwoSortedStruct N
 theorem eval_subst0 {N : Type u} {S : Type v} {n : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (t : BATerm (n + 1)) (s : BATerm n) :
     (t.subst0 s).eval M v = t.eval M (Fin.cons (s.eval M v) v) := by
-  rw [subst0, eval_subst]
+  rw [subst0, eval_subst M]
   congr 1
   ext i
   refine Fin.cases ?_ ?_ i <;> simp [eval]
@@ -457,7 +457,7 @@ theorem realize_le {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N 
 
 theorem realize_mem {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (t : BATerm n) (j : Fin m) :
-    (Formula.mem t j).Realize M v V ↔ M.mem (t.eval M v) (V j) := Iff.rfl
+    (Formula.mem t j).Realize M v V ↔ M.mem (t.eval M v) (V j) := by rfl
 
 theorem realize_bot {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) :
@@ -465,15 +465,15 @@ theorem realize_bot {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N
 
 theorem realize_imp {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (φ ψ : Formula n m) :
-    (φ.imp ψ).Realize M v V ↔ (φ.Realize M v V → ψ.Realize M v V) := Iff.rfl
+    (φ.imp ψ).Realize M v V ↔ (φ.Realize M v V → ψ.Realize M v V) := by rfl
 
 theorem realize_allNum {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (φ : Formula (n + 1) m) :
-    φ.allNum.Realize M v V ↔ ∀ a : N, φ.Realize M (Fin.cons a v) V := Iff.rfl
+    φ.allNum.Realize M v V ↔ ∀ a : N, φ.Realize M (Fin.cons a v) V := by rfl
 
 theorem realize_allSet {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (φ : Formula n (m + 1)) :
-    φ.allSet.Realize M v V ↔ ∀ A : S, φ.Realize M v (Fin.cons A V) := Iff.rfl
+    φ.allSet.Realize M v V ↔ ∀ A : S, φ.Realize M v (Fin.cons A V) := by rfl
 
 theorem not_eq_imp_bot {n m : ℕ} (φ : Formula n m) : φ.not = φ.imp .bot := rfl
 
@@ -500,7 +500,7 @@ theorem liftSubstNum_succ {n n' : ℕ} (σ : Fin n → BATerm n') (i : Fin n) :
 
 @[simp] theorem realize_not {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (φ : Formula n m) :
-    φ.not.Realize M v V ↔ ¬ φ.Realize M v V := Iff.rfl
+    φ.not.Realize M v V ↔ ¬ φ.Realize M v V := by rfl
 
 @[simp] theorem realize_top {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) :
@@ -510,71 +510,72 @@ theorem liftSubstNum_succ {n n' : ℕ} (σ : Fin n → BATerm n') (i : Fin n) :
 @[simp] theorem realize_or {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (φ ψ : Formula n m) :
     (φ.or ψ).Realize M v V ↔ φ.Realize M v V ∨ ψ.Realize M v V := by
-  simp only [or, not, Realize]
+  simp only [or, realize_not M, realize_imp M]
   tauto
 
 @[simp] theorem realize_and {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (φ ψ : Formula n m) :
     (φ.and ψ).Realize M v V ↔ φ.Realize M v V ∧ ψ.Realize M v V := by
-  simp only [and, not, Realize]
+  simp only [and, realize_not M, realize_imp M]
   tauto
 
 @[simp] theorem realize_iff {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (φ ψ : Formula n m) :
     (φ.iff ψ).Realize M v V ↔ (φ.Realize M v V ↔ ψ.Realize M v V) := by
-  simp only [iff, realize_and, Realize]
+  simp only [iff, realize_and M, realize_imp M]
   tauto
 
 @[simp] theorem realize_exNum {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (φ : Formula (n + 1) m) :
     φ.exNum.Realize M v V ↔ ∃ a : N, φ.Realize M (Fin.cons a v) V := by
-  simp only [exNum, realize_not, Realize, not_forall, Classical.not_not]
+  simp only [exNum, realize_not M, realize_allNum M, not_forall, Classical.not_not]
 
 @[simp] theorem realize_exSet {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (φ : Formula n (m + 1)) :
     φ.exSet.Realize M v V ↔ ∃ A : S, φ.Realize M v (Fin.cons A V) := by
-  simp only [exSet, realize_not, Realize, not_forall, Classical.not_not]
+  simp only [exSet, realize_not M, realize_allSet M, not_forall, Classical.not_not]
 
 @[simp] theorem realize_lt {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (t₁ t₂ : BATerm n) :
     (Formula.lt t₁ t₂).Realize M v V ↔
       M.le (t₁.eval M v) (t₂.eval M v) ∧ t₁.eval M v ≠ t₂.eval M v := by
-  simp [lt, Realize]
+  simp [lt, realize_and M, realize_not M, Realize]
 
 @[simp] theorem realize_bAllNum {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (t : BATerm n) (φ : Formula (n + 1) m) :
     (Formula.bAllNum t φ).Realize M v V ↔
       ∀ a : N, M.le a (t.eval M v) ∧ a ≠ t.eval M v → φ.Realize M (Fin.cons a v) V := by
-  simp [bAllNum, Realize, BATerm.eval, BATerm.eval_weaken]
+  simp [bAllNum, realize_allNum M, realize_imp M, realize_lt M, BATerm.eval,
+    BATerm.eval_weaken M]
 
 @[simp] theorem realize_bExNum {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (t : BATerm n) (φ : Formula (n + 1) m) :
     (Formula.bExNum t φ).Realize M v V ↔
       ∃ a : N, (M.le a (t.eval M v) ∧ a ≠ t.eval M v) ∧ φ.Realize M (Fin.cons a v) V := by
-  simp [bExNum, and_assoc]
+  simp [bExNum, realize_not M, realize_bAllNum M, and_assoc]
 
 theorem realize_bAllLe {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (t : BATerm n) (φ : Formula (n + 1) m) :
     (Formula.bAllLe t φ).Realize M v V ↔
       ∀ a : N, M.le a (M.add (t.eval M v) M.one) ∧ a ≠ M.add (t.eval M v) M.one →
         φ.Realize M (Fin.cons a v) V := by
-  simp [bAllLe, BATerm.eval]
+  simp [bAllLe, realize_bAllNum M, BATerm.eval]
 
 theorem realize_bExLe {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (t : BATerm n) (φ : Formula (n + 1) m) :
     (Formula.bExLe t φ).Realize M v V ↔
       ∃ a : N, (M.le a (M.add (t.eval M v) M.one) ∧ a ≠ M.add (t.eval M v) M.one) ∧
         φ.Realize M (Fin.cons a v) V := by
-  simp [bExLe, BATerm.eval]
+  simp [bExLe, realize_bExNum M, BATerm.eval]
 
 theorem realize_relabel {N : Type u} {S : Type v} {n n' m m' : ℕ} (M : TwoSortedStruct N S)
     (fn : Fin n → Fin n') (fs : Fin m → Fin m')
     (v : Fin n' → N) (V : Fin m' → S) (φ : Formula n m) :
     (φ.relabel fn fs).Realize M v V ↔ φ.Realize M (v ∘ fn) (V ∘ fs) := by
   induction φ generalizing n' m' with
-  | eq t₁ t₂ => simp [relabel, Realize, BATerm.eval_relabel]
-  | le t₁ t₂ => simp [relabel, Realize, BATerm.eval_relabel]
-  | mem t j => simp [relabel, Realize, BATerm.eval_relabel]
+  | eq t₁ t₂ => simp [relabel, Realize, BATerm.eval_relabel M]
+  | le t₁ t₂ => simp [relabel, Realize, BATerm.eval_relabel M]
+  | mem t j => simp [relabel, Realize, BATerm.eval_relabel M]
   | bot => rfl
   | imp φ ψ ih₁ ih₂ => simp [relabel, Realize, ih₁, ih₂]
   | allNum φ ih =>
@@ -597,13 +598,13 @@ theorem realize_relabel {N : Type u} {S : Type v} {n n' m m' : ℕ} (M : TwoSort
 theorem realize_weakenNum {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (a : N) (v : Fin n → N) (V : Fin m → S) (φ : Formula n m) :
     φ.weakenNum.Realize M (Fin.cons a v) V ↔ φ.Realize M v V := by
-  rw [weakenNum, realize_relabel]
+  rw [weakenNum, realize_relabel M]
   rfl
 
 theorem realize_weakenSet {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (A : S) (v : Fin n → N) (V : Fin m → S) (φ : Formula n m) :
     φ.weakenSet.Realize M v (Fin.cons A V) ↔ φ.Realize M v V := by
-  rw [weakenSet, realize_relabel]
+  rw [weakenSet, realize_relabel M]
   rfl
 
 theorem realize_substNum {N : Type u} {S : Type v} {n n' m : ℕ} (M : TwoSortedStruct N S)
@@ -641,7 +642,7 @@ theorem realize_substNum0 {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedSt
 theorem realize_substSet0 {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (V : Fin m → S) (φ : Formula n (m + 1)) (j : Fin m) :
     (φ.substSet0 j).Realize M v V ↔ φ.Realize M v (Fin.cons (V j) V) := by
-  rw [substSet0, realize_relabel]
+  rw [substSet0, realize_relabel M]
   have hc : V ∘ Fin.cases j id = Fin.cons (V j) V := by
     ext i
     refine Fin.cases ?_ ?_ i <;> simp
@@ -900,6 +901,8 @@ and smash laws. -/
   let v0 {n} : BATerm (n + 1) := BATerm.var 0
   let v1 {n} : BATerm (n + 2) := BATerm.var 1
   let v2 {n} : BATerm (n + 3) := BATerm.var 2
+  let v3 {n} : BATerm (n + 4) := BATerm.var 3
+  let two {n} : BATerm n := BATerm.add BATerm.one BATerm.one
   { -- Order axioms
     (Formula.le (m := 0) (v0 (n := 0)) v0).closure,
     (Formula.imp (Formula.and (Formula.le (m := 0) (v0 (n := 1)) v1)
@@ -935,20 +938,44 @@ and smash laws. -/
       (Formula.le (BATerm.mul v0 v2) (BATerm.mul v1 v2))).closure,
     -- Half axioms
     (Formula.or (Formula.eq (m := 0) (v0 (n := 0))
-        (BATerm.mul (BATerm.add BATerm.one BATerm.one) (BATerm.half v0)))
+        (BATerm.mul two (BATerm.half v0)))
       (Formula.eq (m := 0) (v0 (n := 0))
-        (BATerm.add (BATerm.mul (BATerm.add BATerm.one BATerm.one) (BATerm.half v0))
+        (BATerm.add (BATerm.mul two (BATerm.half v0))
           BATerm.one))).closure,
     (Formula.le (m := 0) (BATerm.half (v0 (n := 0))) v0).closure,
+    (Formula.eq (m := 0) (BATerm.half (BATerm.mul two (v0 (n := 0)))) v0).closure,
+    (Formula.eq (m := 0)
+      (BATerm.half (BATerm.add (BATerm.mul two (v0 (n := 0))) BATerm.one)) v0).closure,
     -- Length and smash axioms
     (Formula.eq (n := 0) (m := 0) (BATerm.len BATerm.zero) BATerm.zero).closure,
     (Formula.eq (n := 0) (m := 0) (BATerm.len BATerm.one) BATerm.one).closure,
+    (Formula.imp (Formula.not (Formula.eq (m := 0) (v0 (n := 0)) BATerm.zero))
+      (Formula.eq (BATerm.len (BATerm.mul two v0))
+        (BATerm.add (BATerm.len v0) BATerm.one))).closure,
+    (Formula.eq (m := 0)
+      (BATerm.len (BATerm.add (BATerm.mul two (v0 (n := 0))) BATerm.one))
+      (BATerm.add (BATerm.len v0) BATerm.one)).closure,
     (Formula.imp (Formula.le (m := 0) (v0 (n := 1)) v1)
       (Formula.le (BATerm.len v0) (BATerm.len v1))).closure,
     (Formula.le (m := 0) (BATerm.len (v0 (n := 0))) v0).closure,
+    (Formula.eq (m := 0) (BATerm.len (BATerm.smash (v0 (n := 1)) v1))
+      (BATerm.add (BATerm.mul (BATerm.len v0) (BATerm.len v1)) BATerm.one)).closure,
     (Formula.eq (m := 0) (BATerm.smash (v0 (n := 0)) BATerm.zero) BATerm.one).closure,
+    (Formula.imp (Formula.not (Formula.eq (m := 0) (v0 (n := 0)) BATerm.zero))
+      (Formula.eq (BATerm.smash BATerm.one (BATerm.mul two v0))
+        (BATerm.mul two (BATerm.smash BATerm.one v0)))).closure,
+    (Formula.eq (m := 0)
+      (BATerm.smash BATerm.one (BATerm.add (BATerm.mul two (v0 (n := 0))) BATerm.one))
+      (BATerm.mul two (BATerm.smash BATerm.one v0))).closure,
     (Formula.eq (m := 0) (BATerm.smash (v0 (n := 1)) v1) (BATerm.smash v1 v0)).closure,
     (Formula.le (m := 0) BATerm.one (BATerm.smash (v0 (n := 1)) v1)).closure,
+    (Formula.imp (Formula.eq (m := 0) (BATerm.len (v0 (n := 2))) (BATerm.len v1))
+      (Formula.eq (BATerm.smash v0 v2) (BATerm.smash v1 v2))).closure,
+    (Formula.imp
+      (Formula.eq (m := 0) (BATerm.len (v0 (n := 3)))
+        (BATerm.add (BATerm.len v1) (BATerm.len v2)))
+      (Formula.eq (BATerm.smash v0 v3)
+        (BATerm.mul (BATerm.smash v1 v3) (BATerm.smash v2 v3)))).closure,
     -- Cantor pairing injectivity (follows from BASIC arithmetic, included as universal axiom)
     (Formula.imp (Formula.eq (m := 0)
         (BATerm.pair (BATerm.var (n := 4) 0) (BATerm.var 1))
@@ -960,7 +987,8 @@ theorem basic_is_closure_sigma1b0 {σ : Sentence} (hσ : σ ∈ BASIC) :
     ∃ (n : ℕ) (φ : Formula n 0), IsSigma1b0 φ ∧ σ = φ.closure := by
   simp only [BASIC, Set.mem_insert_iff, Set.mem_singleton_iff] at hσ
   rcases hσ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals refine ⟨_, _, ?_, rfl⟩
   · exact .le _ _
   · exact ((IsSigma1b0.le _ _).and (.le _ _)).imp (.eq _ _)
@@ -985,11 +1013,20 @@ theorem basic_is_closure_sigma1b0 {σ : Sentence} (hσ : σ ∈ BASIC) :
   · exact .le _ _
   · exact .eq _ _
   · exact .eq _ _
+  · exact .eq _ _
+  · exact .eq _ _
+  · exact (IsSigma1b0.eq _ _).not.imp (.eq _ _)
+  · exact .eq _ _
   · exact (IsSigma1b0.le _ _).imp (.le _ _)
   · exact .le _ _
   · exact .eq _ _
   · exact .eq _ _
+  · exact (IsSigma1b0.eq _ _).not.imp (.eq _ _)
+  · exact .eq _ _
+  · exact .eq _ _
   · exact .le _ _
+  · exact (IsSigma1b0.eq _ _).imp (.eq _ _)
+  · exact (IsSigma1b0.eq _ _).imp (.eq _ _)
   · exact (IsSigma1b0.eq _ _).imp ((IsSigma1b0.eq _ _).and (.eq _ _))
 
 theorem basic_mem_le_refl :
@@ -1087,11 +1124,44 @@ theorem basic_mem_pair_inj :
         (Formula.eq (BATerm.var 1) (BATerm.var 3)))).closure ∈ BASIC := by
   simp [BASIC]
 
+private theorem size_two_mul {x : ℕ} (hx : x ≠ 0) : (2 * x).size = x.size + 1 := by
+  have h1 : 2 * x < 2 ^ (x.size + 1) := by
+    have hlt : x < 2 ^ x.size := Nat.size_le.mp le_rfl
+    rw [pow_succ']
+    omega
+  have h2 : 2 ^ x.size ≤ 2 * x := by
+    have hpos : 0 < x.size := Nat.lt_size.mpr (Nat.one_le_iff_ne_zero.mpr hx)
+    have hle : 2 ^ (x.size - 1) ≤ x := Nat.lt_size.mp (by omega)
+    have hpow : 2 ^ x.size = 2 * 2 ^ (x.size - 1) := by
+      cases hs : x.size with
+      | zero => omega
+      | succ k => simp [pow_succ']
+    omega
+  exact le_antisymm (Nat.size_le.mpr h1) (Nat.lt_size.mpr h2)
+
+private theorem size_two_mul_add_one (x : ℕ) : (2 * x + 1).size = x.size + 1 := by
+  have h1 : 2 * x + 1 < 2 ^ (x.size + 1) := by
+    have hlt : x < 2 ^ x.size := Nat.size_le.mp le_rfl
+    rw [pow_succ']
+    omega
+  have h2 : 2 ^ x.size ≤ 2 * x + 1 := by
+    rcases eq_or_ne x 0 with rfl | hx
+    · simp
+    · have hpos : 0 < x.size := Nat.lt_size.mpr (Nat.one_le_iff_ne_zero.mpr hx)
+      have hle : 2 ^ (x.size - 1) ≤ x := Nat.lt_size.mp (by omega)
+      have hpow : 2 ^ x.size = 2 * 2 ^ (x.size - 1) := by
+        cases hs : x.size with
+        | zero => omega
+        | succ k => simp [pow_succ']
+      omega
+  exact le_antisymm (Nat.size_le.mpr h1) (Nat.lt_size.mpr h2)
+
 theorem stdModel_models_BASIC : StdModel.Models BASIC := by
   intro σ hσ
   simp only [BASIC, Set.mem_insert_iff, Set.mem_singleton_iff] at hσ
   rcases hσ with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   all_goals rw [Formula.realize_closure]
   all_goals intro v _
   · exact Nat.le_refl _
@@ -1123,14 +1193,46 @@ theorem stdModel_models_BASIC : StdModel.Models BASIC := by
   · rw [Formula.realize_or]
     change v 0 = (1 + 1) * (v 0 / 2) ∨ v 0 = (1 + 1) * (v 0 / 2) + 1; omega
   · exact Nat.div_le_self _ _
+  · change ((1 + 1) * v 0) / 2 = v 0; omega
+  · change ((1 + 1) * v 0 + 1) / 2 = v 0; omega
   · change Nat.size 0 = 0; simp
   · change Nat.size 1 = 1; simp
+  · intro hne
+    change v 0 ≠ 0 at hne
+    change ((1 + 1) * v 0).size = (v 0).size + 1
+    have h2 : (1 + 1) * v 0 = 2 * v 0 := by ring
+    rw [h2]
+    exact size_two_mul hne
+  · change ((1 + 1) * v 0 + 1).size = (v 0).size + 1
+    have h2 : (1 + 1) * v 0 + 1 = 2 * v 0 + 1 := by ring
+    rw [h2]
+    exact size_two_mul_add_one (v 0)
   · exact Nat.size_le_size
   · change (v 0).size ≤ v 0; exact Nat.size_le.mpr Nat.lt_two_pow_self
+  · change (2 ^ ((v 0).size * (v 1).size)).size = (v 0).size * (v 1).size + 1
+    exact Nat.size_pow
   · change 2 ^ ((v 0).size * Nat.size 0) = 1; simp
+  · intro hne
+    change v 0 ≠ 0 at hne
+    change 2 ^ (Nat.size 1 * ((1 + 1) * v 0).size) = (1 + 1) * 2 ^ (Nat.size 1 * (v 0).size)
+    have h2 : (1 + 1) * v 0 = 2 * v 0 := by ring
+    rw [Nat.size_one, one_mul, one_mul, h2, size_two_mul hne, pow_succ']
+  · change 2 ^ (Nat.size 1 * ((1 + 1) * v 0 + 1).size) =
+      (1 + 1) * 2 ^ (Nat.size 1 * (v 0).size)
+    have h2 : (1 + 1) * v 0 + 1 = 2 * v 0 + 1 := by ring
+    rw [Nat.size_one, one_mul, one_mul, h2, size_two_mul_add_one (v 0), pow_succ']
   · change 2 ^ ((v 0).size * (v 1).size) = 2 ^ ((v 1).size * (v 0).size)
     rw [Nat.mul_comm]
   · exact Nat.one_le_two_pow
+  · intro hlen
+    change 2 ^ ((v 0).size * (v 2).size) = 2 ^ ((v 1).size * (v 2).size)
+    change (v 0).size = (v 1).size at hlen
+    rw [hlen]
+  · intro hlen
+    change 2 ^ ((v 0).size * (v 3).size) =
+      2 ^ ((v 1).size * (v 3).size) * 2 ^ ((v 2).size * (v 3).size)
+    change (v 0).size = (v 1).size + (v 2).size at hlen
+    rw [hlen, add_mul, pow_add]
   · rw [Formula.Realize, Formula.realize_and]
     exact cantorPair_injective
 
@@ -1232,7 +1334,7 @@ theorem realize_caAxiom {N : Type u} {S : Type v} {n m : ℕ} (M : TwoSortedStru
           φ.Realize M (Fin.cons y v) V → φ.Realize M (Fin.cons (M.add y M.one) v) V) →
         φ.Realize M (Fin.cons z v) V
 
-/-- Definition 1 (`def:St_1` in Thapen 2025): the theory $\forall\tilde\Sigma^{1,b}_1(\mathbb{N})$
+/-- Definition 1.4 (`def:St_1` in Thapen 2025): the theory $\forall\tilde\Sigma^{1,b}_1(\mathbb{N})$
 consisting of every sentence of the form $\forall \vec z \exists \vec X \phi(\vec X, \vec z)$
 (with $\phi \in \Sigma^b_\infty(\vec X)$) that is true in the standard model. -/
 @[expose] def ForallSigmaTilde1b1True : Set Sentence :=

@@ -1,0 +1,1 @@
+{'zero_projected_struct_fields': 0, 'schema_version': 'audit_env.v2', 'nolint_tags': 0, 'namespace_violations': 0, 'modules': 5, 'expected_namespace_prefix': 'Papers.arxiv_2505_08160', 'declarations': 315, 'banned_primitives': 0}

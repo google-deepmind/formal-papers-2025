@@ -87,6 +87,7 @@ section PCAModel
 
 /-- Principal Component Analysis (PCA) Brownian-motion matrix `A_{m, i}` on `(d + 1)` equidistant
 time steps over `(0, T]`. -/
+@[nolint defsWithUnderscore]
 def pcaMatrix (d : ℕ) (T : ℝ) (m i : Fin (d + 1)) : ℝ :=
   √(T / (((d : ℝ) + 1) * (2 * (d : ℝ) + 3))) *
     Real.sin (((m : ℝ) + 1) * (2 * (i : ℝ) + 1) * Real.pi / (2 * (d : ℝ) + 3)) /
@@ -130,6 +131,7 @@ theorem pcaMatrix_col_zero_pos {d : ℕ} {T : ℝ} (hT : 0 < T) (m : Fin (d + 1)
     (Real.sin_pos_of_pos_of_lt_pi hden_pos hden_lt)
 
 /-- Time-`t_m` asset price under the PCA Brownian-motion parameterization. -/
+@[nolint defsWithUnderscore]
 def asianOptionStepPrice {d : ℕ} (S₀ R σ T : ℝ) (m : Fin (d + 1)) (y₀ : ℝ)
     (ytilde : Fin d → ℝ) : ℝ :=
   S₀ * Real.exp ((R - σ ^ 2 / 2) * ((m : ℝ) + 1) * T / ((d : ℝ) + 1) +
@@ -149,6 +151,7 @@ lemma asianOptionStepPrice_pos {d : ℕ} {S₀ : ℝ} (hS₀ : 0 < S₀) (R σ T
 
 /-- Discrete arithmetic average asset price `h(y₀, ỹ)` over `(d + 1)` equidistant time steps
 under the PCA Brownian-motion construction. -/
+@[nolint defsWithUnderscore]
 def asianOptionAvgPrice {d : ℕ} (S₀ R σ T : ℝ) (y₀ : ℝ) (ytilde : Fin d → ℝ) : ℝ :=
   ((d : ℝ) + 1)⁻¹ * ∑ m : Fin (d + 1),
     S₀ * Real.exp ((R - σ ^ 2 / 2) * ((m : ℝ) + 1) * T / ((d : ℝ) + 1) +
@@ -263,6 +266,7 @@ theorem exists_asianOptionThreshold {d : ℕ} {S₀ R σ T x : ℝ}
 
 /-- Unique threshold `ξ(x, ỹ)` solving `h(ξ(x, ỹ), ỹ) = x` for `0 < S₀, σ, T, x` (and `0`
 outside the positive parameter domain). -/
+@[nolint defsWithUnderscore]
 def asianOptionThreshold {d : ℕ} (S₀ R σ T x : ℝ) (ytilde : Fin d → ℝ) : ℝ :=
   if h : 0 < S₀ ∧ 0 < σ ∧ 0 < T ∧ 0 < x then
     Classical.choose (exists_asianOptionThreshold (R := R) h.1 h.2.1 h.2.2.1 h.2.2.2 ytilde)
@@ -309,6 +313,7 @@ theorem asianOptionAvgPrice_le_iff_le_threshold {d : ℕ} {S₀ R σ T x : ℝ}
   exact hmono.le_iff_le
 
 /-- Pre-integrated CDF integrand `P₀ g(ỹ) = Φ(ξ(x, ỹ))`. -/
+@[nolint defsWithUnderscore]
 def preIntegratedOptionCDF {d : ℕ} (S₀ R σ T x : ℝ) (ytilde : Fin d → ℝ) : ℝ :=
   cdf (gaussianReal 0 1) (asianOptionThreshold S₀ R σ T x ytilde)
 
@@ -325,6 +330,7 @@ lemma preIntegratedOptionCDF_apply {d : ℕ} (S₀ R σ T x : ℝ) (ytilde : Fin
 
 /-- Pre-integrated arithmetic Asian put option integrand
 `P₀ g(ỹ) = exp(-R T) ∫_{-∞}^{ξ(K, ỹ)} (K - h(y₀, ỹ)) φ(y₀) dy₀`. -/
+@[nolint defsWithUnderscore]
 def preIntegratedOptionPut {d : ℕ} (S₀ R σ T K : ℝ) (ytilde : Fin d → ℝ) : ℝ :=
   Real.exp (-R * T) * ∫ y₀ in Set.Iic (asianOptionThreshold S₀ R σ T K ytilde),
     (K - asianOptionAvgPrice S₀ R σ T y₀ ytilde) * gaussianPDFReal 0 1 y₀
@@ -442,6 +448,7 @@ end PreIntegration
 section OptionWeights
 
 /-- Weight parameter `Λ₀ = σ √(T (2d + 3) / (d + 1))`. -/
+@[nolint defsWithUnderscore]
 def asianOptionLambda₀ (d : ℕ) (σ T : ℝ) : ℝ :=
   σ * √(T * (2 * (d : ℝ) + 3) / ((d : ℝ) + 1))
 
@@ -450,6 +457,7 @@ lemma asianOptionLambda₀_def (d : ℕ) (σ T : ℝ) :
     asianOptionLambda₀ d σ T = σ * √(T * (2 * (d : ℝ) + 3) / ((d : ℝ) + 1)) := by rfl
 
 /-- Coordinatewise weight parameter `Λ_i = Λ₀ / (2(i + 1) + 1)` for `i : Fin d`. -/
+@[nolint defsWithUnderscore]
 def asianOptionLambda (d : ℕ) (σ T : ℝ) (j : Fin d) : ℝ :=
   asianOptionLambda₀ d σ T / (2 * ((j : ℝ) + 1) + 1)
 
@@ -458,6 +466,7 @@ lemma asianOptionLambda_def (d : ℕ) (σ T : ℝ) (j : Fin d) :
     asianOptionLambda d σ T j = asianOptionLambda₀ d σ T / (2 * ((j : ℝ) + 1) + 1) := by rfl
 
 /-- Gilbert--Kuo--Sloan--Srikumar product weight `γ_u = ∏_{j ∈ u} Λ_{j+1}^{4/3}`. -/
+@[nolint defsWithUnderscore]
 def asianOptionGamma {d : ℕ} (σ T : ℝ) (u : Finset (Fin d)) : ℝ :=
   ∏ j ∈ u, (asianOptionLambda d σ T j) ^ ((4 : ℝ) / 3)
 
@@ -467,7 +476,8 @@ lemma asianOptionGamma_def {d : ℕ} (σ T : ℝ) (u : Finset (Fin d)) :
 
 /-- Exponential coordinate weight `ψ_j(t) = √Λ₀ exp(-Λ₀ |t|)` with
 `ψ_j^2(t) = Λ₀ e^{-2Λ₀|t|}`. -/
-@[expose] def asianOptionWeight {d : ℕ} (σ T : ℝ) (_ : Fin d) (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def asianOptionWeight {d : ℕ} (σ T : ℝ) (_ : Fin d) (t : ℝ) : ℝ :=
   expWeight (√(asianOptionLambda₀ d σ T)) (asianOptionLambda₀ d σ T) t
 
 /-- Definitional equation for `asianOptionWeight`. -/
@@ -479,7 +489,8 @@ lemma asianOptionWeight_def {d : ℕ} (σ T : ℝ) (j : Fin d) (t : ℝ) :
 @[simp]
 lemma asianOptionWeight_apply {d : ℕ} (σ T : ℝ) (j : Fin d) (t : ℝ) :
     asianOptionWeight (d := d) σ T j t =
-      √(asianOptionLambda₀ d σ T) * Real.exp (-asianOptionLambda₀ d σ T * |t|) := by rfl
+      √(asianOptionLambda₀ d σ T) * Real.exp (-asianOptionLambda₀ d σ T * |t|) := by
+  rw [asianOptionWeight_def, expWeight_apply]
 
 /-- Strict positivity of `asianOptionLambda₀` for `0 < σ, T`. -/
 lemma asianOptionLambda₀_pos {d : ℕ} {σ T : ℝ} (hσ : 0 < σ) (hT : 0 < T) :

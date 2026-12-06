@@ -48,12 +48,12 @@ Section 3.2, `L778–814`):
 ## Source correspondence
 
 Corresponds to `paperv2.tex` (`arXiv:2511.05258`, Section 3.2):
-- `\label{algo.lift}` (`L778–797`): `realReconstructLift`, `hermReconstructLift`, `IsIRStepReal`,
+- Algorithm 3 (`L778–797`): `realReconstructLift`, `hermReconstructLift`, `IsIRStepReal`,
   `IsIRStepHerm`.
-- Proposition `L801–806` (monotonicity): `IsIRStepReal.dualRelaxedOptVal_le`,
+- Proposition 4 (`L801–806`, monotonicity): `IsIRStepReal.dualRelaxedOptVal_le`,
   `IsIRStepReal.relaxedDualOptVal_le_of_strongDuality`, `IsIRStepHerm.dualRelaxedOptVal_le`,
   `IsIRStepHerm.relaxedDualOptVal_le_of_strongDuality`.
-- `\label{rmk.crossover}` (`L808–811`): `crossover_real_primalFeasible_and_primalOptVal_le`,
+- Remark 3 (`L808–811`): `crossover_real_primalFeasible_and_primalOptVal_le`,
   `crossover_herm_primalFeasible_and_primalOptVal_le`, `crossover_of_mem_convexHull`.
 -/
 
@@ -584,5 +584,8 @@ theorem crossover_of_mem_convexHull {Z H : Type*} [NormedAddCommGroup Z] [InnerP
   exact ⟨hzDR, crossover_primalFeasible_and_primalOptVal_le hPcp hR hzDR⟩
 
 end Crossover
+
+attribute [nolint defsWithUnderscore]
+  realReconstructLift hermReconstructLift IsIRStepReal IsIRStepHerm
 
 end Papers.arxiv_2511_05258

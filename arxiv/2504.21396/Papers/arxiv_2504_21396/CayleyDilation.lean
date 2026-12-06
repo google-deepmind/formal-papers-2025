@@ -12,6 +12,7 @@ module
 -/
 
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Papers.arxiv_2504_21396.ResolventSquares
 
 import PaperLib.Analysis.OperatorDilation.HerglotzNaimark
@@ -45,7 +46,7 @@ contraction `V = 2 (-T + 1)⁻¹ - 1` and Sz.-Nagy unitary dilation:
 ## Source correspondence
 
 - `arXiv_preprint-2.tex` (`arXiv:2504.21396v1`):
-  - Section 3 (`\label{prop:square-root-exist}`, citing Kato V.3.35 at line 319).
+  - Section 3, Proposition 3.3 (citing Kato V.3.35 at line 319).
 
 ## Formalization Notes
 

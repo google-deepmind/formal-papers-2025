@@ -18,9 +18,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Strengthened Monotone Feasibility Cuts and Sparse Indicator Pools
 
-Formalizes Section 4.2.4 (`\label{sec:Algorithms:Benders:monotone}`,
-`main_revision_arxiv.tex:581-603`) and Appendix (`\label{ec:sec:Monotone_cuts_implementation}`,
-`main_revision_arxiv.tex:1088-1090`) of Legault, Cabral, and Sun (`arXiv:2508.05863v3`) under
+Formalizes Section 4.2.4 (`main_revision_arxiv.tex:581-603`) and Appendix Sec. 4
+(`main_revision_arxiv.tex:1088-1090`) of Legault, Cabral, and Sun (`arXiv:2508.05863v3`) under
 standard Lean axioms:
 
 - **Strengthened monotone feasibility cuts (eqs. (18)–(20))**:
@@ -159,8 +158,7 @@ end Helpers
 
 section MonotoneFeasCuts
 
-/-- Single-route monotone feasibility cut (18) (`\label{feas_cut_sr}`,
-`main_revision_arxiv.tex:587-589`). -/
+/-- Single-route monotone feasibility cut (18) (Eq. `(18)`, `main_revision_arxiv.tex:587-589`). -/
 def feasCutSR {R B I J K : Type*} (r : R) (xp' xp : StrategicState R B I J K) : Prop :=
   ¬ ((∀ b : B, xp.depotBeb r b ≤ xp'.depotBeb r b) ∧
       xp.onRouteBeb r + xp.convBus r ≤ xp'.onRouteBeb r + xp'.convBus r)
@@ -168,14 +166,14 @@ def feasCutSR {R B I J K : Type*} (r : R) (xp' xp : StrategicState R B I J K) : 
 lemma feasCutSR_def {R B I J K : Type*} (r : R) (xp' xp : StrategicState R B I J K) :
     feasCutSR r xp' xp =
       (¬ ((∀ b : B, xp.depotBeb r b ≤ xp'.depotBeb r b) ∧
-          xp.onRouteBeb r + xp.convBus r ≤ xp'.onRouteBeb r + xp'.convBus r)) := (rfl)
+          xp.onRouteBeb r + xp.convBus r ≤ xp'.onRouteBeb r + xp'.convBus r)) := by rfl
 
 lemma feasCutSR_iff {R B I J K : Type*} {r : R} {xp' xp : StrategicState R B I J K} :
     feasCutSR r xp' xp ↔
       ¬ ((∀ b : B, xp.depotBeb r b ≤ xp'.depotBeb r b) ∧
           xp.onRouteBeb r + xp.convBus r ≤ xp'.onRouteBeb r + xp'.convBus r) := Iff.rfl
 
-/-- Multi-route aggregate-depot monotone feasibility cut (19) (`\label{feas_cut_mr}`,
+/-- Multi-route aggregate-depot monotone feasibility cut (19) (Eq. `(19)`,
 `main_revision_arxiv.tex:593-595`). -/
 def feasCutMR {R B I J K : Type*} [Fintype I] [Fintype K]
     (xp' : StrategicState R B I J K) (chiLB : ℕ) (xp : StrategicState R B I J K) : Prop :=
@@ -192,7 +190,7 @@ lemma feasCutMR_def {R B I J K : Type*} [Fintype I] [Fintype K]
           (∀ r, xp.onRouteBeb r ≤ xp'.onRouteBeb r) ∧
           (∀ r, xp.convBus r ≤ xp'.convBus r) ∧
           (∀ j, xp.termCharger j ≤ xp'.termCharger j) ∧
-          ∑ i : I, ∑ k : K, xp.depotCharger i k ≤ chiLB - 1)) := (rfl)
+          ∑ i : I, ∑ k : K, xp.depotCharger i k ≤ chiLB - 1)) := by rfl
 
 lemma feasCutMR_iff {R B I J K : Type*} [Fintype I] [Fintype K]
     {xp' : StrategicState R B I J K} {chiLB : ℕ} {xp : StrategicState R B I J K} :
@@ -203,13 +201,12 @@ lemma feasCutMR_iff {R B I J K : Type*} [Fintype I] [Fintype K]
           (∀ j, xp.termCharger j ≤ xp'.termCharger j) ∧
           ∑ i : I, ∑ k : K, xp.depotCharger i k ≤ chiLB - 1) := Iff.rfl
 
-/-- Generic monotone feasibility cut (20) (`\label{feas_cut_gen}`,
-`main_revision_arxiv.tex:599-601`). -/
+/-- Generic monotone feasibility cut (20) (Eq. `(20)`, `main_revision_arxiv.tex:599-601`). -/
 def feasCutGen {R B I J K : Type*} (xp' xp : StrategicState R B I J K) : Prop :=
   ¬ (xp ≤ xp')
 
 lemma feasCutGen_def {R B I J K : Type*} (xp' xp : StrategicState R B I J K) :
-    feasCutGen xp' xp = ¬ (xp ≤ xp') := (rfl)
+    feasCutGen xp' xp = ¬ (xp ≤ xp') := by rfl
 
 @[simp] lemma feasCutGen_iff {R B I J K : Type*} {xp' xp : StrategicState R B I J K} :
     feasCutGen xp' xp ↔ ¬ (xp ≤ xp') := Iff.rfl
@@ -290,7 +287,7 @@ lemma isFleetAssignmentFeasible_def (p : Fin inst.numPeriods) (r : R)
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℕ) :
     inst.IsFleetAssignmentFeasible p r xp y =
       (∀ rrow : OpRouteRow B J inst.batteryCap inst.numIntervals,
-        (inst.routeMat r *ᵥ y.toReal.routeVec inst r) rrow ≤ inst.routeRHS p xp r rrow) := (rfl)
+        (inst.routeMat r *ᵥ y.toReal.routeVec inst r) rrow ≤ inst.routeRHS p xp r rrow) := by rfl
 
 lemma isFleetAssignmentFeasible_iff {p : Fin inst.numPeriods} {r : R}
     {xp : StrategicState R B I J K}
@@ -465,7 +462,7 @@ theorem feasCutSR_sound {p : Fin inst.numPeriods} {r : R}
 
 /-- Optimistic single-depot, single-charger-type aggregate relaxation of `inst` used for
 strengthened multi-route feasibility cuts (19) (`main_revision_arxiv.tex:591-595`). -/
-@[reducible, expose] def aggregateDepotInst [Nonempty I] [Nonempty K] :
+@[reducible, expose] def aggregateDepotInst :
     BFEPInstance R B Unit J Unit where
   numPeriods := inst.numPeriods
   numIntervals := inst.numIntervals
@@ -476,11 +473,14 @@ strengthened multi-route feasibility cuts (19) (`main_revision_arxiv.tex:591-595
   fastSharing := inst.fastSharing
   fastSharing_pos := inst.fastSharing_pos
   chargeTime r b _ _ s :=
-    have : Nonempty (I × K) := ⟨(Classical.arbitrary I, Classical.arbitrary K)⟩
-    Finset.univ.inf' Finset.univ_nonempty fun q : I × K ↦ inst.chargeTime r b q.1 q.2 s
+    if h : (Finset.univ : Finset (I × K)).Nonempty then
+      Finset.univ.inf' h fun q : I × K ↦ inst.chargeTime r b q.1 q.2 s
+    else 1
   chargeTime_pos r b _ _ s := by
-    have : Nonempty (I × K) := ⟨(Classical.arbitrary I, Classical.arbitrary K)⟩
-    rw [Finset.lt_inf'_iff]; intro q _; exact inst.chargeTime_pos r b q.1 q.2 s
+    by_cases h : (Finset.univ : Finset (I × K)).Nonempty
+    · simp only [h, ↓reduceDIte]
+      rw [Finset.lt_inf'_iff]; intro q _; exact inst.chargeTime_pos r b q.1 q.2 s
+    · simp only [h, ↓reduceDIte]; exact Nat.one_pos
   demand := inst.demand
   discountFactor := inst.discountFactor
   discountFactor_pos := inst.discountFactor_pos
@@ -504,20 +504,24 @@ strengthened multi-route feasibility cuts (19) (`main_revision_arxiv.tex:591-595
   idleCost := inst.idleCost
   idleCost_nonneg := inst.idleCost_nonneg
   chargeCost p r b _ _ s t :=
-    have : Nonempty (I × K) := ⟨(Classical.arbitrary I, Classical.arbitrary K)⟩
-    Finset.univ.inf' Finset.univ_nonempty fun q : I × K ↦ inst.chargeCost p r b q.1 q.2 s t
+    if h : (Finset.univ : Finset (I × K)).Nonempty then
+      Finset.univ.inf' h fun q : I × K ↦ inst.chargeCost p r b q.1 q.2 s t
+    else 0
   chargeCost_nonneg p r b _ _ s t := by
-    have : Nonempty (I × K) := ⟨(Classical.arbitrary I, Classical.arbitrary K)⟩
-    rw [Finset.le_inf'_iff]; intro q _; exact inst.chargeCost_nonneg p r b q.1 q.2 s t
+    by_cases h : (Finset.univ : Finset (I × K)).Nonempty
+    · simp only [h, ↓reduceDIte]
+      rw [Finset.le_inf'_iff]; intro q _; exact inst.chargeCost_nonneg p r b q.1 q.2 s t
+    · simp only [h, ↓reduceDIte]; exact le_rfl
   onRouteCost := inst.onRouteCost
   onRouteCost_nonneg := inst.onRouteCost_nonneg
   convCost := inst.convCost
   convCost_nonneg := inst.convCost_nonneg
 
-lemma aggregateDepotInst_chargeTime_le [Nonempty I] [Nonempty K] (r : R) (b : B)
+lemma aggregateDepotInst_chargeTime_le (r : R) (b : B)
     (i : I) (k : K) (s : Fin (inst.batteryCap b)) :
     (inst.aggregateDepotInst).chargeTime r b () () s ≤ inst.chargeTime r b i k s := by
-  have : Nonempty (I × K) := ⟨(i, k)⟩
+  have h : (Finset.univ : Finset (I × K)).Nonempty := ⟨(i, k), Finset.mem_univ _⟩
+  simp only [h, ↓reduceDIte]
   exact Finset.inf'_le (f := fun q : I × K ↦ inst.chargeTime r b q.1 q.2 s)
     (Finset.mem_univ (i, k))
 
@@ -531,18 +535,18 @@ def aggregateDepotState (xp : StrategicState R B I J K) (c : ℕ) :
   convBus := xp.convBus
 
 /-- Feasibility of `c` total aggregate depot chargers for `(η_p, tildeChi_p)` in period `p`. -/
-def IsAggregateDepotFeasible [Nonempty I] [Nonempty K] (p : Fin inst.numPeriods)
+def IsAggregateDepotFeasible (p : Fin inst.numPeriods)
     (xp : StrategicState R B I J K) (c : ℕ) : Prop :=
   ∃ y, (inst.aggregateDepotInst).IsOperationalFeasible p (aggregateDepotState xp c) y
 
 /-- Minimum aggregate depot chargers `\bar{\chi}'^{LB}_p ∈ ℕ ∪ {∞}` required in `(19)`
 (`main_revision_arxiv.tex:591`). -/
-noncomputable def aggregateDepotMinChargers [Nonempty I] [Nonempty K] (p : Fin inst.numPeriods)
+noncomputable def aggregateDepotMinChargers (p : Fin inst.numPeriods)
     (xp' : StrategicState R B I J K) : WithTop ℕ := by
   classical
   exact if h : ∃ c : ℕ, inst.IsAggregateDepotFeasible p xp' c then ↑(Nat.find h) else ⊤
 
-lemma not_isAggregateDepotFeasible_of_lt_aggregateDepotMinChargers [Nonempty I] [Nonempty K]
+lemma not_isAggregateDepotFeasible_of_lt_aggregateDepotMinChargers
     {p : Fin inst.numPeriods} {xp' : StrategicState R B I J K} {c : ℕ}
     (hlt : (c : WithTop ℕ) < inst.aggregateDepotMinChargers p xp') :
     ¬ inst.IsAggregateDepotFeasible p xp' c := by
@@ -552,11 +556,11 @@ lemma not_isAggregateDepotFeasible_of_lt_aggregateDepotMinChargers [Nonempty I] 
   · exact Nat.find_min h (WithTop.coe_lt_coe.mp hlt)
   · exact fun hc ↦ h ⟨c, hc⟩
 
-private lemma routesOf_aggregateDepotInst [Nonempty I] [Nonempty K] (j : J) :
+private lemma routesOf_aggregateDepotInst (j : J) :
     (inst.aggregateDepotInst).routesOf j = inst.routesOf j := by
   rw [routesOf_def, routesOf_def]
 
-private def aggregateDepotVars [Nonempty I] [Nonempty K]
+private def aggregateDepotVars
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℕ) :
     OperationalVars R B Unit J Unit inst.batteryCap inst.numIntervals ℕ where
   w := y.w
@@ -574,7 +578,7 @@ private def aggregateDepotVars [Nonempty I] [Nonempty K]
   wTilde := y.wTilde
   wHat := y.wHat
 
-private lemma isOperationalConstraints_aggregateDepotInst [Nonempty I] [Nonempty K]
+private lemma isOperationalConstraints_aggregateDepotInst
     {p : Fin inst.numPeriods} {xp : StrategicState R B I J K} {c : ℕ}
     {y : OperationalVars R B Unit J Unit inst.batteryCap inst.numIntervals ℝ}
     (h1 : ∀ t : ZMod inst.numIntervals,
@@ -627,7 +631,7 @@ private lemma isOperationalConstraints_aggregateDepotInst [Nonempty I] [Nonempty
   · simp only [Finset.univ_unique, Finset.sum_singleton]; exact h6 r b t
   · simp only [Finset.univ_unique, Finset.sum_singleton]; exact h7 r b
 
-private lemma isOperationalFeasible_aggregateDepotInst [Nonempty I] [Nonempty K]
+private lemma isOperationalFeasible_aggregateDepotInst
     {p : Fin inst.numPeriods} {xp : StrategicState R B I J K} {c : ℕ}
     {y : OperationalVars R B Unit J Unit inst.batteryCap inst.numIntervals ℕ}
     (h : (inst.aggregateDepotInst).IsOperationalConstraints p (aggregateDepotState xp c)
@@ -635,7 +639,7 @@ private lemma isOperationalFeasible_aggregateDepotInst [Nonempty I] [Nonempty K]
     (inst.aggregateDepotInst).IsOperationalFeasible p (aggregateDepotState xp c) y :=
   (isOperationalFeasible_iff (inst := inst.aggregateDepotInst)).mpr h
 
-lemma isAggregateDepotFeasible_of_isOperationalFeasible [Nonempty I] [Nonempty K]
+lemma isAggregateDepotFeasible_of_isOperationalFeasible
     {p : Fin inst.numPeriods} {xp : StrategicState R B I J K}
     {y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℕ}
     (hy : inst.IsOperationalFeasible p xp y) :
@@ -895,7 +899,7 @@ lemma isAggregateDepotFeasible_of_isOperationalFeasible [Nonempty I] [Nonempty K
 
 /-- Soundness of the strengthened multi-route aggregate-depot feasibility cut (19) (`feasCutMR`)
 whenever `0 < chiLB` and `chiLB ≤ aggregateDepotMinChargers p xp'`. -/
-theorem feasCutMR_sound [Nonempty I] [Nonempty K] {p : Fin inst.numPeriods}
+theorem feasCutMR_sound {p : Fin inst.numPeriods}
     {xp' xp : StrategicState R B I J K} {chiLB : ℕ}
     (hpos : 0 < chiLB)
     (hLB : (chiLB : WithTop ℕ) ≤ inst.aggregateDepotMinChargers p xp')
@@ -917,7 +921,7 @@ theorem feasCutMR_sound [Nonempty I] [Nonempty K] {p : Fin inst.numPeriods}
 
 /-- Variant of `feasCutMR_sound` directly driven by the Algorithm 1 trigger
 `∑ i, ∑ k, xp'.depotCharger i k < chiLB`. -/
-theorem feasCutMR_sound_of_sum_lt [Nonempty I] [Nonempty K] {p : Fin inst.numPeriods}
+theorem feasCutMR_sound_of_sum_lt {p : Fin inst.numPeriods}
     {xp' xp : StrategicState R B I J K} {chiLB : ℕ}
     (hlt_sum : ∑ i : I, ∑ k : K, xp'.depotCharger i k < chiLB)
     (hLB : (chiLB : WithTop ℕ) ≤ inst.aggregateDepotMinChargers p xp')
@@ -941,12 +945,12 @@ end MonotoneFeasSoundness
 end BFEPInstance
 
 /-- Counterexample showing that the single-route monotone feasibility cut (18)
-(`\label{feas_cut_sr}`, `main_revision_arxiv.tex:585-589`) requires
-`(inst.terminalsOf r).Nonempty` (`main_revision_arxiv.tex:296` permits depot-only routes with
-`\mathcal{J}(r) = ∅`): when `inst.terminalsOf r = ∅`, on-route BEBs cannot serve demand in `(2d)`,
-so `xp'` with one on-route BEB and zero conventional buses is fleet-assignment infeasible, yet `xp`
-with zero on-route BEBs and one conventional bus is operationally feasible (and both plans are
-strategically feasible) while violating `feasCutSR () xp' xp`. -/
+(Eq. `(18)`, `main_revision_arxiv.tex:585-589`) requires `(inst.terminalsOf r).Nonempty`
+(`main_revision_arxiv.tex:296` permits depot-only routes with `\mathcal{J}(r) = ∅`): when
+`inst.terminalsOf r = ∅`, on-route BEBs cannot serve demand in `(2d)`, so `xp'` with one on-route
+BEB and zero conventional buses is fleet-assignment infeasible, yet `xp` with zero on-route BEBs and
+one conventional bus is operationally feasible (and both plans are strategically feasible) while
+violating `feasCutSR () xp' xp`. -/
 theorem feasCutSR_empty_terminals_counterexample :
     ∃ (inst : BFEPInstance Unit Unit Unit Unit Unit)
       (p : Fin inst.numPeriods)
@@ -1099,8 +1103,7 @@ theorem feasCutSR_empty_terminals_counterexample :
 section SparseIndicatorPool
 
 /-- Binary indicator `a l k ∈ {0, 1}` satisfying `(k + 1) * a l k ≤ v l` implies
-`a l k ≤ 1[k + 1 ≤ v l]` (`\label{ec:sec:Monotone_cuts_implementation}`,
-`main_revision_arxiv.tex:1088`). -/
+`a l k ≤ 1[k + 1 ≤ v l]` (Appendix Sec. 4, `main_revision_arxiv.tex:1088`). -/
 theorem sparseIndicator_le_ind {v_l a : ℝ} {k : ℕ}
     (hbin : a = 0 ∨ a = 1) (hlb : ((k : ℝ) + 1) * a ≤ v_l) (hvNat : ∃ n : ℕ, v_l = n) :
     a ≤ ind (k + 1 ≤ Nat.floor v_l) := by

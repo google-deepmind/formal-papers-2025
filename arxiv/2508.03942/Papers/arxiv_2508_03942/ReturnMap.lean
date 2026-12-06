@@ -24,8 +24,8 @@ import TauCeti.Analysis.Normed.Operator.Exponential
 /-!
 # General Return Map for the Repelling Sliding Case
 
-Formalizes Lemma 1 and the skew-product Poincaré
-return map `R = (R_x, R_y)` of Section 5 (`\label{sec:swbeh}`, `main.tex:791–928`) of
+Formalizes Lemma 4 and the skew-product Poincaré
+return map `R = (R_x, R_y)` of Section 5 (`main.tex:791–928`) of
 `arXiv:2508.03942` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Exact truncated flows and switching functionals**: explicit affine/exponential identities
@@ -34,7 +34,7 @@ return map `R = (R_x, R_y)` of Section 5 (`\label{sec:swbeh}`, `main.tex:791–9
    (`switchAlongMinus_deriv_zero_ne_printed`).
 2. **First positive excursion times**: existence, positivity, strict sign on `(0, t_±)`, and
    first-return derivative inequalities for `tMinus` and `tPlus`.
-3. **Skew-product return map (`Lemma 1`)**: `returnTimeMinus`,
+3. **Skew-product return map (`Lemma 4`)**: `returnTimeMinus`,
    `returnTimePlus`, `returnMapX`, `returnMapY`, `returnMap`, invariance of `ℋ₀⁺` and
    `ℋ_{0,y}⁺`, and the explicit exponential representation `returnMapY_eq_formula`.
 
@@ -50,12 +50,11 @@ return map `R = (R_x, R_y)` of Section 5 (`\label{sec:swbeh}`, `main.tex:791–9
 
 ## Source correspondence
 
-- Compiled source `main.tex` (`arXiv:2508.03942`), Section 5
-  (`\label{sec:swbeh}`, lines 791–928): Lemma `\ref{thm:rep:switch}`.
+- Compiled source `main.tex` (`arXiv:2508.03942`), Section 5 (`main.tex:791–928`): Lemma 4.
 
 ## Formalization notes
 
-- In `main.tex:837` (Eq. `\eqref{proof:rep:switch:hpm}`), `h_±(t; y)` is printed with `+` before
+- In `main.tex:837` (Eq. (55)), `h_±(t; y)` is printed with `+` before
   `h_y^0 [g_y^0]^{-1} [e^{t g_y^0} - I][y - y_{sl,±}]`; the exact sign is `-`, proven in
   `LinearizedSlowFast.switchAlongMinus_deriv_zero_ne_printed`.
 -/
@@ -255,9 +254,9 @@ theorem first_pos_zero_properties {f f' : ℝ → ℝ} {c_inf : ℝ}
       (csInf_le hbdd ⟨lt_of_lt_of_le ha_pos hs.1, heq⟩)
   exact ⟨ht₁_pos, hft₁, hlt_Ioo, nonpos_deriv_at_first_zero hderiv ht₁_pos hft₁ hlt_Ioo⟩
 
-/-! ### 1. Sign discrepancy check and Lemma 1 -/
+/-! ### 1. Sign discrepancy check and Lemma 4 -/
 
-/-- Sign discrepancy check for `main.tex:837` (Eq. `\eqref{proof:rep:switch:hpm}`): printing `+`
+/-- Sign discrepancy check for `main.tex:837` (Eq. (55)): printing `+`
 instead of `-` before `h_y^0 [g_y^0]^{-1} [e^{t g_y^0} - I][y - y_{sl,-}]` yields derivative at
 `t = 0` equal to `T_- - 2 S_- + h_y^0 y`, which disagrees with `∂_t h_-(0; y) = T_- - h_y^0 y`
 whenever `h_y^0 y ≠ S_-`. -/
@@ -295,7 +294,7 @@ theorem switchAlongMinus_deriv_zero_ne_printed (L : LinearizedSlowFast E F) (y :
   rw [hprinted, hexact]; intro heq; exact hy (by linarith)
 
 /-- First positive return time `t_-(y₀) > 0` to `ℋ₀` along `F_-` starting from `(x₀, y₀) ∈ ℋ₀`
-with `h_y^0 y₀ > T_-` (Lemma `\ref{thm:rep:switch}`, `main.tex:848, 921`). -/
+with `h_y^0 y₀ > T_-` (Lemma 4, `main.tex:848, 921`). -/
 noncomputable def tMinus (L : LinearizedSlowFast E F) (y₀ : F) : ℝ :=
   sInf {t : ℝ | 0 < t ∧ L.switchAlongMinus t y₀ = 0}
 
@@ -303,7 +302,7 @@ theorem tMinus_def (L : LinearizedSlowFast E F) (y₀ : F) :
     L.tMinus y₀ = sInf {t : ℝ | 0 < t ∧ L.switchAlongMinus t y₀ = 0} := by dsimp [tMinus]
 
 /-- First positive return time `t_+(y₁) > 0` to `ℋ₀` along `F_+` starting from `(x₁, y₁) ∈ ℋ₀`
-with `h_y^0 y₁ < T_+` (Lemma `\ref{thm:rep:switch}`, `main.tex:851, 922`). -/
+with `h_y^0 y₁ < T_+` (Lemma 4, `main.tex:851, 922`). -/
 noncomputable def tPlus (L : LinearizedSlowFast E F) (y₁ : F) : ℝ :=
   sInf {t : ℝ | 0 < t ∧ L.switchAlongPlus t y₁ = 0}
 
@@ -371,7 +370,7 @@ noncomputable def returnTimePlus (L : LinearizedSlowFast E F) (y₀ : F) : ℝ :
   L.tPlus (L.flowYMinus (L.tMinus y₀) y₀)
 
 /-- Slow-variable component `R_x(x₀, y₀) = x₀ + t_-(y₀) f_-^0 + t_+(y₀) f_+^0` of the return map
-(Eq. `\eqref{eq:Rxdef}`). -/
+(Eq. (57)). -/
 noncomputable def returnMapX (L : LinearizedSlowFast E F) (x₀ : E) (y₀ : F) : E :=
   x₀ + L.returnTimeMinus y₀ • L.fMinus₀ + L.returnTimePlus y₀ • L.fPlus₀
 
@@ -421,7 +420,7 @@ theorem returnTimePlus_nonneg (L : LinearizedSlowFast E F) (y : F) :
     0 ≤ L.returnTimePlus y := by
   rw [returnTimePlus_apply, tPlus_def]; exact Real.sInf_nonneg fun _ ht ↦ le_of_lt ht.1
 
-/-- **Lemma 1**: In the repelling sliding case,
+/-- **Lemma 4**: In the repelling sliding case,
 `R` maps `ℋ₀⁺ = {(x, y) ∈ ℋ₀ : h_y^0 y ≥ T_+}` into itself (`main.tex:806–928`). -/
 theorem returnMap_mem_H0Plus (L : LinearizedSlowFast E F) (hrep : L.IsRepellingSlidingCase)
     {p : E × F} (hp : L.switchFun p.1 p.2 = 0 ∧ L.TPlus ≤ L.hy₀ p.2) :

@@ -15,6 +15,7 @@ public import PaperLib.Algebra.QuantumGroup.XXXSpinChain
 public import Mathlib.Algebra.Ring.Periodic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Circle
+public import Mathlib.GroupTheory.Perm.Sign
 
 import Mathlib.Analysis.Calculus.Deriv.Shift
 
@@ -1023,6 +1024,134 @@ theorem commute_sameChiralitySMatrix_globalSpinFlipOp {N : ℕ} (α : ℂ) (z₁
   commute_sameChiralitySMatrix_of_commute α z₁ z₂ i j (commute_siteSwapOp_globalSpinFlipOp i j)
 
 end TwoParticleSMatrices
+
+section FermionicAntisymmetrization
+
+/-- Simultaneous permutation of fermion chirality, spatial position, and spin tensor site labels
+(`eq:2pwf`, L210; `eq:npwf1`, L326). -/
+def fermionPermAction {N : ℕ} (σ : Equiv.Perm (Fin N))
+    (Φ : (Fin N → Chirality) → (Fin N → ℝ) → QubitSpace N)
+    (χ : Fin N → Chirality) (x : Fin N → ℝ) : QubitSpace N :=
+  WithLp.toLp 2 (fun s ↦ (Φ (χ ∘ σ) (x ∘ σ)).ofLp (s ∘ σ))
+
+lemma fermionPermAction_def {N : ℕ} (σ : Equiv.Perm (Fin N))
+    (Φ : (Fin N → Chirality) → (Fin N → ℝ) → QubitSpace N)
+    (χ : Fin N → Chirality) (x : Fin N → ℝ) :
+    fermionPermAction σ Φ χ x = WithLp.toLp 2 (fun s ↦ (Φ (χ ∘ σ) (x ∘ σ)).ofLp (s ∘ σ)) := by
+  rfl
+
+@[simp] lemma fermionPermAction_one {N : ℕ}
+    (Φ : (Fin N → Chirality) → (Fin N → ℝ) → QubitSpace N) :
+    fermionPermAction (1 : Equiv.Perm (Fin N)) Φ = Φ := by
+  ext χ x s; rfl
+
+theorem fermionPermAction_mul {N : ℕ} (σ τ : Equiv.Perm (Fin N))
+    (Φ : (Fin N → Chirality) → (Fin N → ℝ) → QubitSpace N) :
+    fermionPermAction σ (fermionPermAction τ Φ) = fermionPermAction (σ * τ) Φ := by
+  ext χ x s; rfl
+
+/-- Fermionic antisymmetrization operator $\mathcal{A}$ (`eq:2pwf` L210, `eq:npwf1` L326) summing
+signed simultaneous permutations over $S_N$. -/
+def antisymmetrizeFock {N : ℕ} (Φ : (Fin N → Chirality) → (Fin N → ℝ) → QubitSpace N)
+    (χ : Fin N → Chirality) (x : Fin N → ℝ) : QubitSpace N :=
+  ∑ σ : Equiv.Perm (Fin N), ((Equiv.Perm.sign σ : ℤ) : ℂ) • fermionPermAction σ Φ χ x
+
+lemma antisymmetrizeFock_def {N : ℕ} (Φ : (Fin N → Chirality) → (Fin N → ℝ) → QubitSpace N)
+    (χ : Fin N → Chirality) (x : Fin N → ℝ) :
+    antisymmetrizeFock Φ χ x =
+      ∑ σ : Equiv.Perm (Fin N), ((Equiv.Perm.sign σ : ℤ) : ℂ) • fermionPermAction σ Φ χ x := by
+  rfl
+
+/-- Applying any particle permutation `τ` to `antisymmetrizeFock Φ` scales by `sign τ`. -/
+theorem fermionPermAction_antisymmetrizeFock {N : ℕ} (τ : Equiv.Perm (Fin N))
+    (Φ : (Fin N → Chirality) → (Fin N → ℝ) → QubitSpace N) :
+    fermionPermAction τ (antisymmetrizeFock Φ) =
+      ((Equiv.Perm.sign τ : ℤ) : ℂ) • antisymmetrizeFock Φ := by
+  ext χ x s
+  simp only [fermionPermAction_def, antisymmetrizeFock_def, Pi.smul_apply,
+    Finset.sum_apply, WithLp.ofLp_sum, WithLp.ofLp_smul, smul_eq_mul]
+  rw [Finset.mul_sum]
+  refine Fintype.sum_equiv (Equiv.mulLeft τ) _ _ fun σ ↦ ?_
+  dsimp only [Equiv.coe_mulLeft]
+  rw [Equiv.Perm.sign_mul]
+  have hsq : ((Equiv.Perm.sign τ : ℤ) : ℂ) * ((Equiv.Perm.sign τ : ℤ) : ℂ) = 1 := by
+    rcases Int.units_eq_one_or (Equiv.Perm.sign τ) with h | h <;> simp [h]
+  simp only [Units.val_mul, Int.cast_mul, Equiv.Perm.coe_mul]
+  dsimp only [Function.comp_def]
+  linear_combination ((Equiv.Perm.sign σ : ℤ) : ℂ) *
+    (Φ (fun i ↦ χ (τ (σ i))) (fun i ↦ x (τ (σ i)))).ofLp (fun i ↦ s (τ (σ i))) * hsq.symm
+
+/-- Exchanging two distinct fermions `i ≠ j` negates `antisymmetrizeFock Φ`. -/
+theorem antisymmetrizeFock_swap {N : ℕ} {i j : Fin N} (hij : i ≠ j)
+    (Φ : (Fin N → Chirality) → (Fin N → ℝ) → QubitSpace N) :
+    fermionPermAction (Equiv.swap i j) (antisymmetrizeFock Φ) = -antisymmetrizeFock Φ := by
+  rw [fermionPermAction_antisymmetrizeFock, Equiv.Perm.sign_swap hij]
+  ext χ x s; simp
+
+private lemma spinPerm_siteSwapOp {N : ℕ} (σ : Equiv.Perm (Fin N)) (i j : Fin N)
+    (ψ : QubitSpace N) :
+    (WithLp.toLp 2 (fun s ↦ (siteSwapOp i j ψ).ofLp (s ∘ σ)) : QubitSpace N) =
+      siteSwapOp (σ i) (σ j) (WithLp.toLp 2 (fun s ↦ ψ.ofLp (s ∘ σ))) := by
+  refine WithLp.ofLp_injective (p := 2) (funext fun s ↦ ?_)
+  simp only [siteSwapOp_apply]
+  refine congrArg ψ.ofLp (funext fun k ↦ ?_)
+  by_cases h1 : k = i <;> by_cases h2 : k = j <;>
+    simp [Equiv.swap_apply_def, h1, h2, σ.injective.eq_iff]
+
+/-- `gnExchangeOp` commutes with simultaneous particle permutation `fermionPermAction`. -/
+theorem gnExchangeOp_fermionPermAction {N : ℕ} (σ : Equiv.Perm (Fin N)) (g : ℂ)
+    (Φ : (Fin N → Chirality) → (Fin N → ℝ) → QubitSpace N)
+    (χ : Fin N → Chirality) (x : Fin N → ℝ) :
+    gnExchangeOp χ g (fermionPermAction σ Φ χ x) =
+      fermionPermAction σ (fun χ' x' ↦ gnExchangeOp χ' g (Φ χ' x')) χ x := by
+  simp_rw [gnExchangeOp_eq_siteSwapOp]
+  simp only [LinearMap.smul_apply, LinearMap.sum_apply, LinearMap.sub_apply,
+    Module.End.one_eq_id, LinearMap.id_apply, fermionPermAction_def]
+  have h1 : ∀ ψ : QubitSpace N,
+      (2 * g) • ∑ i ∈ Finset.univ.filter (fun i ↦ χ i = .left),
+        ∑ j ∈ Finset.univ.filter (fun j ↦ χ j = .right),
+          ((2 : ℂ) • siteSwapOp i j ψ - ψ) =
+      (2 * g) • ∑ i ∈ Finset.univ.filter (fun i ↦ (χ ∘ σ) i = .left),
+        ∑ j ∈ Finset.univ.filter (fun j ↦ (χ ∘ σ) j = .right),
+          ((2 : ℂ) • siteSwapOp (σ i) (σ j) ψ - ψ) := fun ψ ↦ by
+    congr 1
+    refine (Finset.sum_bij (fun i _ ↦ σ i)
+      (fun i hi ↦ by simpa using hi)
+      (fun a _ b _ hab ↦ σ.injective hab)
+      (fun b hb ↦ ⟨σ.symm b, by simpa using hb, by simp⟩) fun i _ ↦ ?_).symm
+    refine Finset.sum_bij (fun j _ ↦ σ j)
+      (fun j hj ↦ by simpa using hj)
+      (fun a _ b _ hab ↦ σ.injective hab)
+      (fun b hb ↦ ⟨σ.symm b, by simpa using hb, by simp⟩) fun j _ ↦ rfl
+  rw [h1]
+  refine WithLp.ofLp_injective (p := 2) (funext fun s ↦ ?_)
+  simp only [WithLp.ofLp_smul, WithLp.ofLp_sum, WithLp.ofLp_sub, Pi.smul_apply, Pi.sub_apply,
+    Finset.sum_apply, smul_eq_mul]
+  refine congrArg (fun z ↦ 2 * g * z)
+    (Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_)
+  have hsp := congrArg (fun v : QubitSpace N ↦ v.ofLp s)
+    (spinPerm_siteSwapOp σ i j (Φ (χ ∘ σ) (x ∘ σ)))
+  dsimp at hsp
+  rw [hsp]
+
+/-- `gnExchangeOp` commutes with fermionic antisymmetrization $\mathcal{A}$ (`eq:Hamiltonian`,
+`eq:senp`). -/
+theorem gnExchangeOp_antisymmetrizeFock {N : ℕ} (g : ℂ)
+    (Φ : (Fin N → Chirality) → (Fin N → ℝ) → QubitSpace N)
+    (χ : Fin N → Chirality) (x : Fin N → ℝ) :
+    gnExchangeOp χ g (antisymmetrizeFock Φ χ x) =
+      antisymmetrizeFock (fun χ' x' ↦ gnExchangeOp χ' g (Φ χ' x')) χ x := by
+  rw [antisymmetrizeFock_def, antisymmetrizeFock_def, map_sum]
+  refine Finset.sum_congr rfl fun σ _ ↦ ?_
+  rw [map_smul, gnExchangeOp_fermionPermAction]
+
+end FermionicAntisymmetrization
+
+attribute [nolint defsWithUnderscore]
+  instDecidableEqChirality instReprChirality instReprChirality.repr chiralitySign leftCount
+  rightCount chiralityOf heaviside intervalCutoff lightConeR lightConeL dtPlusDx dtMinusDx
+  gnKineticAction gnExchangeOp gnExchangeKernel chiralSector gnExchangeFockOp gnCouplingParam
+  gnPhaseFactor gnPhaseCircle gnSMatrix sameChiralitySMatrix fermionPermAction antisymmetrizeFock
 
 end Papers.arxiv_2510_14764
 

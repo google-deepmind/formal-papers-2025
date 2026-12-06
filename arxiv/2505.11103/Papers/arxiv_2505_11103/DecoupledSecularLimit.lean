@@ -28,17 +28,17 @@ import Mathlib.Topology.Algebra.Order.Field
 /-!
 # Decoupled Secular Determinant, Barnett–Lothe Tensor `H`, and `L_c → ∞` Limit
 
-Formalizes the remainder of Subsection 6.2 (`\label{Classic}`, lines 1141–1175) of
-`arXiv:2505.11103v1` under standard Lean axioms, building on `DecoupledImpedance`: the exact
+Formalizes the remainder of Subsection 6.2 (lines 1162–1199) of
+`arXiv:2505.11103v2` under standard Lean axioms, building on `DecoupledImpedance`: the exact
 real determinant `((decoupledMicroImpedanceN M k v).det).re`, the exact diagonal integral tensor
-`Matrix.barnettLotheH` (`(6.21)`–`(6.22)`), the non-Hermiticity erratum witness for printed
-display `(6.20)`, the subsonic negative-determinant `μ_c = 0` anchor `decoupledWitnessMaterial`
+`Matrix.barnettLotheH` (Eq. (6.22)), the non-Hermiticity witness for printed
+display Eq. (6.21), the subsonic negative-determinant `μ_c = 0` anchor `decoupledWitnessMaterial`
 for the coupled Love-wave continuation theorem, and the `L_c → +∞` (`c → +∞`) asymptotic limit
 of `((decoupledMicroImpedanceN _ k v).det).re`.
 
 ## Main declarations
 
-- **Secular determinant & Barnett–Lothe tensor `H` (`(6.20)`–`(6.22)` repaired)**:
+- **Secular determinant & Barnett–Lothe tensor `H` (Eqs. (6.21)–(6.22) repaired)**:
   `re_det_decoupledMicroImpedanceN_eq`, `barnettLotheH_decoupledMicro_eq_diagonal`,
   `printedMicroImpedance620`, `not_isHermitian_printedMicroImpedance620`.
 - **Negative-determinant `μ_c = 0` anchor and no-Love-wave counterexample**:
@@ -47,31 +47,31 @@ of `((decoupledMicroImpedanceN _ k v).det).re`.
   `re_det_surfaceImpedance_decoupledWitnessMaterial_neg`,
   `exists_subsonic_re_det_surfaceImpedance_decoupledWitnessMaterial_neg`,
   `counterexample_decoupled_no_subsonic_love_wave`.
-- **`L_c → +∞` (`c → +∞`) asymptotic limit (`L1173–1175`)**:
+- **`L_c → +∞` (`c → +∞`) asymptotic limit (lines 1197–1198)**:
   `tendsto_re_det_decoupledMicroImpedanceN_atTop`,
   `tendsto_re_det_decoupledMicroImpedanceN_atTop_of_hasPlanarStaticPositivity`,
   `tendsto_re_det_decoupledMicroImpedanceN_atBot_counterexample`.
 
 ## Source correspondence
 
-- `Nou-Love_waves-CosseratMilkeMethod.tex` (`arXiv:2505.11103v1`):
-  Section 6 (`(6.20)`, `(6.21)`, `(6.22)`, `\eqref{limp}`, and lines 1132–1175).
+- `Revised-Nou-Love_waves-CosseratMilkeMethod.tex` (`arXiv:2505.11103v2`):
+  Section 6 (Eqs. (6.20), (6.21), (6.22), (6.23), (6.24), and lines 1156–1199).
 
 ## Formalization Notes
 
-1. **Displayed matrix `(6.20)` (`arXiv:2505.11103v1`, Section 6, lines 1142–1143)**: Entry
+1. **Displayed matrix (6.21) (`arXiv:2505.11103v2`, Section 6, lines 1163–1170)**: Entry
    `(1,2)` of `\boldsymbol{\mathcal{N}}` misplaces `2 α₁` outside `(c^2 - √(...) - v^2)`
    instead of multiplying `c^2 - √(...)` alone (with `k = 1`), making the printed matrix
    non-Hermitian at `c = 1, α₁ = 3, α₂ = 1, α₃ = 2, v = 3 / 2`
    (`not_isHermitian_printedMicroImpedance620`).
-2. **Unconditional existence of a subsonic secular root at `μ_c = 0` (`arXiv:2505.11103v1`,
-   Section 6, lines 1132–1136)**: On `M₀ = { unitCosseratMaterial with μ_c := 0 }` (which
+2. **Unconditional existence of a subsonic secular root at `μ_c = 0` (`arXiv:2505.11103v2`,
+   Section 6, lines 1156–1160)**: On `M₀ = { unitCosseratMaterial with μ_c := 0 }` (which
    satisfies `HasPositiveInertia`, `HasDecoupledWaveConditions`, and strict curvature positivity
    `0 < α₁`, `0 < α₂`, `0 < 2 * α₁ + 3 * α₃`), `Matrix.surfaceImpedance` is strictly positive
    definite and nonsingular across the entire subsonic interval `[0, decoupledLimitingSpeed M₀)`
    (`counterexample_decoupled_no_subsonic_love_wave`).
-3. **Asymptotic limit `\lim_{c → ∞} f_c(v) = +∞` (`arXiv:2505.11103v1`, Section 6, lines
-   1173–1175)**: Under `\eqref{limp}` / `\eqref{d12}` alone, `\lim_{c → ∞} \det \mathcal{N}(v)`
+3. **Asymptotic limit `\lim_{c → ∞} f_c(v) = +∞` (`arXiv:2505.11103v2`, Section 6, lines
+   1197–1198)**: Under Eq. (6.23) / Eq. (2.11) alone, `\lim_{c → ∞} \det \mathcal{N}(v)`
    need not be `+∞`: at `(α₁, α₂, α₃) = (-5, 6, 11)` and subsonic `v = 1 / 2` it tends to `-∞`
    (`tendsto_re_det_decoupledMicroImpedanceN_atBot_counterexample`), whereas it tends to `+∞`
    whenever `0 < α₁ * (2 * (α₁ + α₂) * (2 * α₁ + α₃) - (3 * α₁ + α₂ + α₃) * α₁)`, including under
@@ -131,7 +131,7 @@ theorem re_det_decoupledMicroImpedanceN_eq {M : CosseratMaterial} (hI : M.HasPos
   ring
 
 /-- Exact closed-form diagonal Barnett–Lothe tensor `barnettLotheH` (`\int_0^π A_θ⁻¹ dθ`,
-repaired with the `k⁻²` wavenumber factor; `(6.21)`–`(6.22)`). -/
+repaired with the `k⁻²` wavenumber factor; Eq. (6.22)). -/
 theorem barnettLotheH_decoupledMicro_eq_diagonal {M : CosseratMaterial}
     (hI : M.HasPositiveInertia) (hα₁₂ : 0 < M.α₁ + M.α₂) (hα₁₃ : 0 < 2 * M.α₁ + M.α₃)
     {k v : ℝ} (hk : k ≠ 0) (hv0 : 0 < v)
@@ -216,8 +216,9 @@ theorem barnettLotheH_decoupledMicro_eq_diagonal {M : CosseratMaterial}
   rw [hH_eq, hHinv_eq]
   exact Matrix.inv_eq_right_inv hmul
 
-/-- As-printed `2 × 2` microrotation matrix in `(6.20)` (`arXiv:2505.11103v1`, Section 6,
-lines 1142–1143, at `k = 1`). -/
+/-- As-printed `2 × 2` microrotation matrix in Eq. (6.21) (`arXiv:2505.11103v2`, Section 6,
+lines 1163–1170, at `k = 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def printedMicroImpedance620 (c α₁ α₂ α₃ v : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   let rA := Real.sqrt (c ^ 2 - v ^ 2 / (α₁ + α₂))
   let rB := Real.sqrt (c ^ 2 - v ^ 2 / (2 * α₁ + α₃))
@@ -241,8 +242,8 @@ theorem printedMicroImpedance620_def (c α₁ α₂ α₃ v : ℝ) :
             ![Complex.I * ((c ^ 2 * (2 * α₁ * d - v ^ 2) : ℝ) : ℂ),
               ((c * v ^ 2 * rA : ℝ) : ℂ)]] := by rfl
 
-/-- **Erratum witness for `(6.20)` (`arXiv:2505.11103v1`, Section 6, lines 1142–1143)**: at
-`c = 1, α₁ = 3, α₂ = 1, α₃ = 2, v = 3 / 2`, the printed `(6.20)` matrix is not Hermitian
+/-- Witness for displayed matrix (6.21) (`arXiv:2505.11103v2`, Section 6, lines 1163–1170): at
+`c = 1, α₁ = 3, α₂ = 1, α₃ = 2, v = 3 / 2`, the printed Eq. (6.21) matrix is not Hermitian
 (`N_{1,0} ≠ star N_{0,1}`). -/
 theorem not_isHermitian_printedMicroImpedance620 :
     ¬ (printedMicroImpedance620 1 3 1 2 (3 / 2)).IsHermitian := by
@@ -278,6 +279,7 @@ theorem not_isHermitian_printedMicroImpedance620 :
 
 /-- Decoupled reference Cosserat material `M₀` with `μ_e = 10`, `λ_e = 1`, `μ_c = 0`, `L_c = 1`,
 `α₁ = 2`, `α₂ = 1`, `α₃ = 1`, `ρ = 1`, `j = 1`, `τ_c = 1` (decoupled limiting speed `√3`). -/
+@[nolint defsWithUnderscore]
 def decoupledWitnessMaterial : CosseratMaterial :=
   ⟨10, 1, 0, 1, 2, 1, 1, 1, 1, 1⟩
 
@@ -424,7 +426,7 @@ theorem exists_subsonic_re_det_surfaceImpedance_decoupledWitnessMaterial_neg :
   ⟨173 / 100, by norm_num, re_det_surfaceImpedance_decoupledWitnessMaterial_neg.1,
     re_det_surfaceImpedance_decoupledWitnessMaterial_neg.2⟩
 
-/-! ### 3. `L_c → +∞` (`c → +∞`) Asymptotic Limit of `det N(v)` (`L1173–1175`) -/
+/-! ### 3. `L_c → +∞` (`c → +∞`) Asymptotic Limit of `det N(v)` (lines 1197–1198) -/
 
 private lemma decoupledMicroSpeedC_with_L_c (M : CosseratMaterial) (hρ : 0 < M.ρ) (hj : 0 < M.j)
     (hτ : 0 < M.τ_c) {L_c : ℝ} (hL : 0 ≤ L_c) :
@@ -655,7 +657,7 @@ private lemma re_det_decoupledMicroImpedanceN_scaled_tendsto {M : CosseratMateri
         c ^ 4 * (2 * M.α₁ * (c ^ 2 * (1 - sA * sB)) - v ^ 2) ^ 2) / c ^ 4
   field_simp [hc_pos.ne', hden0]
 
-/-- **`L_c → +∞` (`c → +∞`) classical-limit divergence (`L1173–1175`)**: for fixed `k ≠ 0`,
+/-- **`L_c → +∞` (`c → +∞`) classical-limit divergence (lines 1197–1198)**: for fixed `k ≠ 0`,
 `v > 0`, positive inertia `(ρ, j, τ_c)`, `α₁ + α₂ > 0`, `2 α₁ + α₃ > 0`, and positive asymptotic
 factor `α₁ * (2 (α₁ + α₂)(2 α₁ + α₃) - (3 α₁ + α₂ + α₃) α₁) > 0`, the decoupled microrotation
 secular determinant tends to `+∞` as `L_c → +∞`. -/
@@ -708,7 +710,7 @@ theorem tendsto_re_det_decoupledMicroImpedanceN_atTop_of_hasPlanarStaticPositivi
   exact tendsto_re_det_decoupledMicroImpedanceN_atTop hρ hj hτ hα₁₂_sum hα₁₃_sum
     (mul_pos hα₁ hcoeff) hk hv
 
-/-- **Erratum witness for `L1132–1136` (`arXiv:2505.11103v1`, Section 6)**: unconditional
+/-- **Witness for lines 1156–1160 (`arXiv:2505.11103v2`, Section 6)**: unconditional
 existence of a subsonic secular root `v ∈ [0, decoupledLimitingSpeed M)` fails in the decoupled
 limit `μ_c = 0`: on `M₀ = { unitCosseratMaterial with μ_c := 0 }` (which satisfies
 `HasPositiveInertia`, `HasDecoupledWaveConditions`, and strict curvature positivity `0 < α₁`,
@@ -811,8 +813,8 @@ theorem counterexample_decoupled_no_subsonic_love_wave :
     exact ⟨hM_pd, hdet_ne, hN_ne⟩
   exact ⟨hI, hDW, hα₁, hα₂, hαbulk, rfl, hall, fun ⟨v, hv, hdet0⟩ ↦ (hall v hv).2.1 hdet0⟩
 
-/-- **Erratum witness for `L1173–1175` (`arXiv:2505.11103v1`, Section 6)**: under `\eqref{limp}` /
-`\eqref{d12}` alone (`α₁ + α₂ > 0` and `2 α₁ + α₃ > 0`), the `L_c → +∞` (`c → +∞`) limit of
+/-- **Witness for lines 1197–1198 (`arXiv:2505.11103v2`, Section 6)**: under Eq. (6.23) /
+Eq. (2.11) alone (`α₁ + α₂ > 0` and `2 α₁ + α₃ > 0`), the `L_c → +∞` (`c → +∞`) limit of
 `((decoupledMicroImpedanceN {M with μ_c := 0, L_c := L_c} k v).det).re` need not be `+∞`: for
 `M` with `(α₁, α₂, α₃) = (-5, 6, 11)` (where `α₁ + α₂ = 1 > 0` and `2 α₁ + α₃ = 1 > 0`) at
 subsonic speed `v = 1 / 2` (which lies in `[0, decoupledLimitingSpeed { M with L_c := L_c })` for

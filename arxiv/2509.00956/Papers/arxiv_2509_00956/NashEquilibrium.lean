@@ -22,13 +22,14 @@ import PaperLib.Optimization.Minimax.SionMinimax
 import Mathlib.Topology.Sion
 import Papers.arxiv_2509_00956.GelbrichAmbiguity
 import Papers.arxiv_2509_00956.GelbrichGeometry
+import Papers.arxiv_2509_00956.GelbrichZeroClosure
 import TauCeti.Analysis.Matrix.Spectrum
 import TauCeti.Probability.Distributions.Gaussian.Multivariate
 
 /-!
 # Minimax Duality, Nash Equilibrium, and Global Linear Policy Optimality
 
-This module establishes Section 4.3 (`\label{thm:Nash}`) of `arXiv:2509.00956v1`: convexity,
+This module establishes Section 4.3 (Theorem 1) of `arXiv:2509.00956v1`: convexity,
 compactness, and exact nonemptiness of the stacked exogenous Gelbrich covariance sets
 `covMatrixSetW` and `covMatrixSetV`; convexity, concavity, and continuity of `traceObjective`;
 noncompact--compact Sion minimax strong duality and saddle-point attainment on finite-dimensional
@@ -58,12 +59,12 @@ worst-case disturbance law under standard Lean axioms.
   `Papers.«arxiv-2509.00956».nash_equilibrium_infinite_game`,
   `Papers.«arxiv-2509.00956».exists_optimal_linear_policy`,
   `Papers.«arxiv-2509.00956».exists_optimal_gaussian_adversary`,
-  `Papers.«arxiv-2509.00956».theorem1_nash`: Theorem 1 (`\label{thm:Nash}`), infinite-dimensional
+  `Papers.«arxiv-2509.00956».theorem1_nash`: Theorem 1, infinite-dimensional
   strong duality, Nash saddle point, global linear policy optimality, and Gaussian worst-case law.
 
 ## Source correspondence
 
-* Section 4.3 (`\label{lemma:compactness}`, `\label{thm:Nash}`): all main statements above.
+* Section 4.3 (Lemma 1, Theorem 1): all main statements above.
 -/
 
 public section
@@ -154,7 +155,7 @@ theorem isCompact_covMatrixSetV {Sv : Matrix (Fin p) (Fin p) ℝ}
 theorem covMatrixSetW_nonempty_iff {Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ}
     {What : Fin T → Matrix (Fin d) (Fin d) ℝ}
     (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef)
-    {ε : ℝ} (hε : 0 < ε) (ρ₀ : ℝ) (ρw : Fin T → ℝ) :
+    {ε : ℝ} (hε : 0 ≤ ε) (ρ₀ : ℝ) (ρw : Fin T → ℝ) :
     (covMatrixSetW Sx Sw Xhat₀ What ε ρ₀ ρw).Nonempty ↔
       trueMinRadius Sx Xhat₀ ε ≤ ρ₀ ∧ ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t := by
   constructor
@@ -173,7 +174,7 @@ theorem covMatrixSetW_nonempty_iff {Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ}
 theorem covMatrixSetV_nonempty_iff {Sv : Matrix (Fin p) (Fin p) ℝ}
     {Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ}
     (hSv : Sv.PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
-    {ε : ℝ} (hε : 0 < ε) (ρv : Fin T → ℝ) :
+    {ε : ℝ} (hε : 0 ≤ ε) (ρv : Fin T → ℝ) :
     (covMatrixSetV Sv Vhat ε ρv).Nonempty ↔ ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t := by
   constructor
   · rintro ⟨Vmat, hVmat⟩
@@ -635,30 +636,6 @@ private abbrev tracePayoff {T d m p : ℕ} (plant : LtvPlant T d m p)
         Matrix (Fin T × Fin p) (Fin T × Fin p) ℝ) → ℝ :=
   fun x y ↦ traceObjective plant Q R x.1 x.2 y.1 y.2
 
-private lemma isCompact_traceDualSet
-    (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
-    (Sv : Matrix (Fin p) (Fin p) ℝ) (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ)
-    (ε ρ₀ : ℝ) (ρw ρv : Fin T → ℝ)
-    (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
-    (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
-    (hε : 0 < ε) :
-    IsCompact (traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv) :=
-  (isCompact_covMatrixSetW hSx hSw hXhat₀ hWhat hε ρ₀ ρw).prod
-    (isCompact_covMatrixSetV hSv hVhat hε ρv)
-
-private lemma traceDualSet_nonempty
-    (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
-    (Sv : Matrix (Fin p) (Fin p) ℝ) (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ)
-    (ε ρ₀ : ℝ) (ρw ρv : Fin T → ℝ)
-    (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
-    (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
-    (hε : 0 < ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
-    (hρw : ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t)
-    (hρv : ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t) :
-    (traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv).Nonempty :=
-  ((covMatrixSetW_nonempty_iff hSx hSw hXhat₀ hWhat hε ρ₀ ρw).mpr ⟨hρ₀, hρw⟩).prod
-    ((covMatrixSetV_nonempty_iff hSv hVhat hε ρv).mpr hρv)
-
 private lemma bddAbove_traceObjective (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     {Y : Set (Matrix (Fin (T + 1) × Fin d) (Fin (T + 1) × Fin d) ℝ ×
@@ -670,95 +647,55 @@ private lemma bddAbove_traceObjective (plant : LtvPlant T d m p)
     ((continuous_traceObjective plant Q R).comp
       (continuous_const.prodMk continuous_id)).continuousOn).bddAbove
 
-private lemma bddBelow_traceObjective (plant : LtvPlant T d m p)
+private lemma bddBelow_traceObjective_of_posSemidef (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
-    (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
-    (Sv : Matrix (Fin p) (Fin p) ℝ) (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ)
-    (ε ρ₀ : ℝ) (ρw ρv : Fin T → ℝ)
-    (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosSemidef) :
-    ∀ y ∈ traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv,
+    (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosSemidef)
+    {Y : Set (Matrix (Fin (T + 1) × Fin d) (Fin (T + 1) × Fin d) ℝ ×
+      Matrix (Fin T × Fin p) (Fin T × Fin p) ℝ)}
+    (hY_psd : ∀ y ∈ Y, y.1.PosSemidef ∧ y.2.PosSemidef) :
+    ∀ y ∈ Y,
       BddBelow ((fun x : Matrix (Fin T × Fin m) (Fin T × Fin p) ℝ ×
           EuclideanSpace ℝ (Fin T × Fin m) ↦
         traceObjective plant Q R x.1 x.2 y.1 y.2) '' tracePrimalSet T m p) := by
-  rintro ⟨Wmat, Vmat⟩ ⟨hWmat, hVmat⟩
+  intro y hy
   refine ⟨0, ?_⟩
   rintro _ ⟨⟨U, q⟩, _, rfl⟩
-  exact traceObjective_nonneg plant Q R hQ hR U q
-    (posDef_of_mem_covMatrixSetW hWmat).posSemidef
-    (posDef_of_mem_covMatrixSetV hVmat).posSemidef
+  exact traceObjective_nonneg plant Q R hQ hR U q (hY_psd y hy).1 (hY_psd y hy).2
 
-private lemma sion_trace_minimax_attainment (plant : LtvPlant T d m p)
+private lemma sion_trace_minimax_attainment_of_compact (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
-    (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
-    (Sv : Matrix (Fin p) (Fin p) ℝ) (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ)
-    (ε ρ₀ : ℝ) (ρw ρv : Fin T → ℝ)
-    (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
-    (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
     (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
-    (hε : 0 < ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
-    (hρw : ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t)
-    (hρv : ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t) :
-    ∃ yStar ∈ traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv,
+    {Y : Set (Matrix (Fin (T + 1) × Fin d) (Fin (T + 1) × Fin d) ℝ ×
+      Matrix (Fin T × Fin p) (Fin T × Fin p) ℝ)}
+    (hY_ne : Y.Nonempty) (hY_conv : Convex ℝ Y) (hY_comp : IsCompact Y)
+    (hY_psd : ∀ y ∈ Y, y.1.PosSemidef ∧ y.2.PosSemidef) :
+    ∃ yStar ∈ Y,
       sInf ((fun x : Matrix (Fin T × Fin m) (Fin T × Fin p) ℝ ×
           EuclideanSpace ℝ (Fin T × Fin m) ↦
           traceObjective plant Q R x.1 x.2 yStar.1 yStar.2) '' tracePrimalSet T m p) =
-        GameTheory.minimaxValue (tracePrimalSet T m p)
-          (traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv)
+        GameTheory.minimaxValue (tracePrimalSet T m p) Y
           (fun x y ↦ traceObjective plant Q R x.1 x.2 y.1 y.2) ∧
-        GameTheory.maximinValue (tracePrimalSet T m p)
-          (traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv)
+        GameTheory.maximinValue (tracePrimalSet T m p) Y
           (fun x y ↦ traceObjective plant Q R x.1 x.2 y.1 y.2) =
-        GameTheory.minimaxValue (tracePrimalSet T m p)
-          (traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv)
+        GameTheory.minimaxValue (tracePrimalSet T m p) Y
           (fun x y ↦ traceObjective plant Q R x.1 x.2 y.1 y.2) := by
   let Xfin := tracePrimalSet T m p
-  let Yfin := traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv
   let Lfin := tracePayoff plant Q R
   have hRpsd : ∀ t, (R t).PosSemidef := fun t ↦ (hR t).posSemidef
-  have hρ₀_nn : 0 ≤ ρ₀ := (trueMinRadius_nonneg hSx hXhat₀ hε).trans hρ₀
-  have hρw_nn : ∀ t, 0 ≤ ρw t := fun t ↦ (trueMinRadius_nonneg hSw (hWhat t) hε).trans (hρw t)
-  have hρv_nn : ∀ t, 0 ≤ ρv t := fun t ↦ (trueMinRadius_nonneg hSv (hVhat t) hε).trans (hρv t)
   have hX_ne : Xfin.Nonempty := ⟨(0, 0), (causalLinSubmodule T m p).zero_mem, Set.mem_univ _⟩
-  have hY_ne : Yfin.Nonempty :=
-    traceDualSet_nonempty Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv
-      hSx hSw hSv hXhat₀ hWhat hVhat hε hρ₀ hρw hρv
-  have hY_comp : IsCompact Yfin :=
-    isCompact_traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv hSx hSw hSv hXhat₀ hWhat hVhat hε
-  have hbdd_below : ∀ y ∈ Yfin, BddBelow ((fun x ↦ Lfin x y) '' Xfin) :=
-    bddBelow_traceObjective plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv hQ hRpsd
+  have hbdd_below : ∀ y ∈ Y, BddBelow ((fun x ↦ Lfin x y) '' Xfin) :=
+    bddBelow_traceObjective_of_posSemidef plant Q R hQ hRpsd hY_psd
   have hcont := continuous_traceObjective plant Q R
-  have hlsc : ∀ y ∈ Yfin, LowerSemicontinuousOn (fun x ↦ Lfin x y) Xfin := fun y _ ↦
+  have hlsc : ∀ y ∈ Y, LowerSemicontinuousOn (fun x ↦ Lfin x y) Xfin := fun y _ ↦
     (hcont.comp (continuous_id.prodMk continuous_const)).continuousOn.lowerSemicontinuousOn
-  have hqconv : ∀ y ∈ Yfin, QuasiconvexOn ℝ Xfin (fun x ↦ Lfin x y) := by
-    rintro ⟨Wmat, Vmat⟩ ⟨hWmat, hVmat⟩
-    exact (convexOn_traceObjective plant Q R hQ hRpsd
-      (posDef_of_mem_covMatrixSetW hWmat).posSemidef
-      (posDef_of_mem_covMatrixSetV hVmat).posSemidef).quasiconvexOn
-  have husc : ∀ x ∈ Xfin, UpperSemicontinuousOn (fun y ↦ Lfin x y) Yfin := fun x _ ↦
+  have hqconv : ∀ y ∈ Y, QuasiconvexOn ℝ Xfin (fun x ↦ Lfin x y) := fun y hy ↦
+    (convexOn_traceObjective plant Q R hQ hRpsd (hY_psd y hy).1 (hY_psd y hy).2).quasiconvexOn
+  have husc : ∀ x ∈ Xfin, UpperSemicontinuousOn (fun y ↦ Lfin x y) Y := fun x _ ↦
     (hcont.comp (continuous_const.prodMk continuous_id)).continuousOn.upperSemicontinuousOn
-  have hqconc : ∀ x ∈ Xfin, QuasiconcaveOn ℝ Yfin (fun y ↦ Lfin x y) := fun x _ ↦
-    (concaveOn_traceObjective plant Q R x.1 x.2 hSx hSw hSv hXhat₀ hWhat hVhat
-      hε.le hρ₀_nn hρw_nn hρv_nn).quasiconcaveOn
+  have hqconc : ∀ x ∈ Xfin, QuasiconcaveOn ℝ Y (fun y ↦ Lfin x y) := fun x _ ↦
+    (concaveOn_traceObjective_of_convex plant Q R x.1 x.2 hY_conv).quasiconcaveOn
   exact Optimization.exists_sInf_eq_minimaxValue_of_quasiconvexOn
     hX_ne hY_ne hY_comp hbdd_below hlsc hqconv husc hqconc
-
-/-- Finite-dimensional Sion minimax strong duality: `traceLowerValue = traceUpperValue`. -/
-theorem traceLowerValue_eq_traceUpperValue (plant : LtvPlant T d m p)
-    (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
-    (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
-    (Sv : Matrix (Fin p) (Fin p) ℝ) (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ)
-    (ε ρ₀ : ℝ) (ρw ρv : Fin T → ℝ)
-    (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
-    (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
-    (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
-    (hε : 0 < ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
-    (hρw : ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t)
-    (hρv : ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t) :
-    traceLowerValue plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv =
-      traceUpperValue plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv := by
-  rw [traceLowerValue_eq_maximinValue, traceUpperValue_eq_minimaxValue]
-  exact (sion_trace_minimax_attainment plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv
-    hSx hSw hSv hXhat₀ hWhat hVhat hQ hR hε hρ₀ hρw hρv).choose_spec.2.2
 
 private lemma posDef_sub_smul_one_posSemidef {ι : Type*} [Finite ι] [DecidableEq ι]
     {A : Matrix ι ι ℝ} (hA : A.PosDef) :
@@ -935,42 +872,27 @@ private lemma coercivity_traceObjective (plant : LtvPlant T d m p)
     _ = traceObjective plant Q R U q W₀ V₀ := by
         rw [traceObjective_def, trace_quad_expansion plant Q R hQ hW₀.isHermitian U V₀]
 
-private lemma exists_min_traceObjective_sup (plant : LtvPlant T d m p)
+private lemma exists_min_traceObjective_sup_of_compact (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
-    (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
-    (Sv : Matrix (Fin p) (Fin p) ℝ) (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ)
-    (ε ρ₀ : ℝ) (ρw ρv : Fin T → ℝ)
-    (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
-    (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
     (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
-    (hε : 0 < ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
-    (hρw : ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t)
-    (hρv : ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t) :
+    {Y : Set (Matrix (Fin (T + 1) × Fin d) (Fin (T + 1) × Fin d) ℝ ×
+      Matrix (Fin T × Fin p) (Fin T × Fin p) ℝ)}
+    (hY_comp : IsCompact Y)
+    (hY_pd : ∃ y₀ ∈ Y, y₀.1.PosDef ∧ y₀.2.PosDef) :
     ∃ Ustar ∈ causalLinSubmodule T m p,
       ∀ x ∈ tracePrimalSet T m p,
-        sSup ((fun y ↦ traceObjective plant Q R Ustar 0 y.1 y.2) ''
-            traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv) ≤
-          sSup ((fun y ↦ traceObjective plant Q R x.1 x.2 y.1 y.2) ''
-            traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv) := by
+        sSup ((fun y ↦ traceObjective plant Q R Ustar 0 y.1 y.2) '' Y) ≤
+          sSup ((fun y ↦ traceObjective plant Q R x.1 x.2 y.1 y.2) '' Y) := by
   let Xfin := tracePrimalSet T m p
-  let Yfin := traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv
   let Lfin := tracePayoff plant Q R
-  have hY_ne : Yfin.Nonempty :=
-    traceDualSet_nonempty Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv
-      hSx hSw hSv hXhat₀ hWhat hVhat hε hρ₀ hρw hρv
-  have hY_comp : IsCompact Yfin :=
-    isCompact_traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv hSx hSw hSv hXhat₀ hWhat hVhat hε
-  have hbdd_above : ∀ x, BddAbove ((fun y ↦ Lfin x y) '' Yfin) :=
+  obtain ⟨⟨W₀, V₀⟩, hW₀V₀, hW₀, hV₀⟩ := hY_pd
+  have hY_ne : Y.Nonempty := ⟨(W₀, V₀), hW₀V₀⟩
+  have hbdd_above : ∀ x, BddAbove ((fun y ↦ Lfin x y) '' Y) :=
     bddAbove_traceObjective plant Q R hY_comp
   let φ : Matrix (Fin T × Fin m) (Fin T × Fin p) ℝ × EuclideanSpace ℝ (Fin T × Fin m) → ℝ :=
-    fun x ↦ sSup ((fun y ↦ Lfin x y) '' Yfin)
+    fun x ↦ sSup ((fun y ↦ Lfin x y) '' Y)
   have hφ_lsc : LowerSemicontinuous φ :=
     lowerSemicontinuous_sSup_traceObjective plant Q R hY_ne hY_comp
-  obtain ⟨⟨W₀, V₀⟩, hW₀V₀⟩ :=
-    traceDualSet_nonempty Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv
-      hSx hSw hSv hXhat₀ hWhat hVhat hε hρ₀ hρw hρv
-  have hW₀ : W₀.PosDef := posDef_of_mem_covMatrixSetW hW₀V₀.1
-  have hV₀ : V₀.PosDef := posDef_of_mem_covMatrixSetV hW₀V₀.2
   obtain ⟨k, δM, C₀, hkpos, hδM, hC₀_nn, hcoercive⟩ :=
     coercivity_traceObjective plant Q R hQ hR hW₀ hV₀
   let M₀ : ℝ := max (φ (0, 0) + C₀ + 1) 1
@@ -1067,8 +989,51 @@ private lemma exists_min_traceObjective_sup (plant : LtvPlant T d m p)
     exact hle.trans (le_csSup (hbdd_above (Ustar, qmin)) ⟨y, hy, rfl⟩)
   exact ⟨Ustar, hUq_mem.1.1, fun x hx ↦ hq0.trans (hMin_all x hx)⟩
 
+private lemma exists_isSaddlePointOn_traceObjective_of_compact (plant : LtvPlant T d m p)
+    (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
+    (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
+    {Y : Set (Matrix (Fin (T + 1) × Fin d) (Fin (T + 1) × Fin d) ℝ ×
+      Matrix (Fin T × Fin p) (Fin T × Fin p) ℝ)}
+    (hY_conv : Convex ℝ Y) (hY_comp : IsCompact Y)
+    (hY_psd : ∀ y ∈ Y, y.1.PosSemidef ∧ y.2.PosSemidef)
+    (hY_pd : ∃ y₀ ∈ Y, y₀.1.PosDef ∧ y₀.2.PosDef) :
+    ∃ Ustar ∈ causalLinSubmodule T m p,
+      ∃ yStar ∈ Y,
+        IsSaddlePointOn (tracePrimalSet T m p) Y (tracePayoff plant Q R) (Ustar, 0) yStar := by
+  let Xfin := tracePrimalSet T m p
+  let Lfin := tracePayoff plant Q R
+  have hRpsd : ∀ t, (R t).PosSemidef := fun t ↦ (hR t).posSemidef
+  have hY_ne : Y.Nonempty := let ⟨y₀, hy₀, _⟩ := hY_pd; ⟨y₀, hy₀⟩
+  obtain ⟨yStar, hyStar, hMinStar, _⟩ :=
+    sion_trace_minimax_attainment_of_compact plant Q R hQ hR hY_ne hY_conv hY_comp hY_psd
+  obtain ⟨Ustar, hUstar, hUmin⟩ :=
+    exists_min_traceObjective_sup_of_compact plant Q R hQ hR hY_comp hY_pd
+  have hX_ne : Xfin.Nonempty := ⟨(0, 0), (causalLinSubmodule T m p).zero_mem, Set.mem_univ _⟩
+  have hbdd_above : ∀ x ∈ Xfin, BddAbove ((fun y ↦ Lfin x y) '' Y) := fun x _ ↦
+    bddAbove_traceObjective plant Q R hY_comp x
+  have hbdd_below : ∀ y ∈ Y, BddBelow ((fun x ↦ Lfin x y) '' Xfin) :=
+    bddBelow_traceObjective_of_posSemidef plant Q R hQ hRpsd hY_psd
+  have hsup_eq_minimax :
+      sSup ((fun y ↦ Lfin (Ustar, 0) y) '' Y) = GameTheory.minimaxValue Xfin Y Lfin := by
+    rw [GameTheory.minimaxValue_def]
+    refine le_antisymm ?_ ?_
+    · refine le_csInf (hX_ne.image _) ?_
+      rintro _ ⟨x, hx, rfl⟩
+      exact hUmin x hx
+    · have hBdd : BddBelow ((fun x ↦ sSup ((fun y ↦ Lfin x y) '' Y)) '' Xfin) :=
+        ⟨sSup ((fun y ↦ Lfin (Ustar, 0) y) '' Y), by
+          rintro _ ⟨x, hx, rfl⟩
+          exact hUmin x hx⟩
+      exact csInf_le hBdd ⟨(Ustar, 0), ⟨hUstar, Set.mem_univ _⟩, rfl⟩
+  refine ⟨Ustar, hUstar, yStar, hyStar, fun x hx y hy ↦ ?_⟩
+  have h1 : Lfin (Ustar, 0) y ≤ sSup ((fun y' ↦ Lfin (Ustar, 0) y') '' Y) :=
+    le_csSup (hbdd_above (Ustar, 0) ⟨hUstar, Set.mem_univ _⟩) ⟨y, hy, rfl⟩
+  have h2 : sInf ((fun x' ↦ Lfin x' yStar) '' Xfin) ≤ Lfin x yStar :=
+    csInf_le (hbdd_below yStar hyStar) ⟨x, hx, rfl⟩
+  exact (h1.trans_eq (hsup_eq_minimax.trans hMinStar.symm)).trans h2
+
 /-- Existence of a saddle point `(Ustar, 0) × (Wstar, Vstar)` for the finite-dimensional trace
-game on `(causalLinSubmodule T m p ×ˢ Set.univ) × (covMatrixSetW ×ˢ covMatrixSetV)`. -/
+game on `(causalLinSubmodule T m p ×ˢ Set.univ) × (covMatrixSetW ×ˢ covMatrixSetV)` for `0 ≤ ε`. -/
 theorem exists_isSaddlePointOn_traceObjective (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
@@ -1077,7 +1042,7 @@ theorem exists_isSaddlePointOn_traceObjective (plant : LtvPlant T d m p)
     (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
     (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
     (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
-    (hε : 0 < ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
+    (hε : 0 ≤ ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
     (hρw : ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t)
     (hρv : ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t) :
     ∃ Ustar ∈ causalLinSubmodule T m p,
@@ -1096,46 +1061,95 @@ theorem exists_isSaddlePointOn_traceObjective (plant : LtvPlant T d m p)
   let Yfin := traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv
   let Lfin := tracePayoff plant Q R
   have hRpsd : ∀ t, (R t).PosSemidef := fun t ↦ (hR t).posSemidef
-  obtain ⟨⟨Wstar, Vstar⟩, hWVstar, hMinStar, _⟩ := sion_trace_minimax_attainment
-    plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv
-    hSx hSw hSv hXhat₀ hWhat hVhat hQ hR hε hρ₀ hρw hρv
-  obtain ⟨Ustar, hUstar, hUmin⟩ := exists_min_traceObjective_sup
-    plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv
-    hSx hSw hSv hXhat₀ hWhat hVhat hQ hR hε hρ₀ hρw hρv
-  have hX_ne : Xfin.Nonempty := ⟨(0, 0), (causalLinSubmodule T m p).zero_mem, Set.mem_univ _⟩
-  have hY_comp : IsCompact Yfin :=
-    isCompact_traceDualSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv hSx hSw hSv hXhat₀ hWhat hVhat hε
-  have hbdd_above : ∀ x ∈ Xfin, BddAbove ((fun y ↦ Lfin x y) '' Yfin) := fun x _ ↦
-    bddAbove_traceObjective plant Q R hY_comp x
+  have hρ₀_nn : 0 ≤ ρ₀ := (trueMinRadius_nonneg hSx hXhat₀ hε).trans hρ₀
+  have hρw_nn : ∀ t, 0 ≤ ρw t := fun t ↦ (trueMinRadius_nonneg hSw (hWhat t) hε).trans (hρw t)
+  have hρv_nn : ∀ t, 0 ≤ ρv t := fun t ↦ (trueMinRadius_nonneg hSv (hVhat t) hε).trans (hρv t)
+  have hYfin_pd_all : ∀ y ∈ Yfin, y.1.PosDef ∧ y.2.PosDef := fun _ hy ↦
+    ⟨posDef_of_mem_covMatrixSetW hy.1, posDef_of_mem_covMatrixSetV hy.2⟩
+  have hYfin_psd : ∀ y ∈ Yfin, y.1.PosSemidef ∧ y.2.PosSemidef := fun y hy ↦
+    ⟨(hYfin_pd_all y hy).1.posSemidef, (hYfin_pd_all y hy).2.posSemidef⟩
   have hbdd_below : ∀ y ∈ Yfin, BddBelow ((fun x ↦ Lfin x y) '' Xfin) :=
-    bddBelow_traceObjective plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv hQ hRpsd
-  have hsup_eq_minimax :
-      sSup ((fun y ↦ Lfin (Ustar, 0) y) '' Yfin) = GameTheory.minimaxValue Xfin Yfin Lfin := by
-    rw [GameTheory.minimaxValue_def]
-    refine le_antisymm ?_ ?_
-    · refine le_csInf (hX_ne.image _) ?_
-      rintro _ ⟨x, hx, rfl⟩
-      exact hUmin x hx
-    · have hBdd : BddBelow ((fun x ↦ sSup ((fun y ↦ Lfin x y) '' Yfin)) '' Xfin) :=
-        ⟨sSup ((fun y ↦ Lfin (Ustar, 0) y) '' Yfin), by
-          rintro _ ⟨x, hx, rfl⟩
-          exact hUmin x hx⟩
-      exact csInf_le hBdd ⟨(Ustar, 0), ⟨hUstar, Set.mem_univ _⟩, rfl⟩
-  have hsaddle : IsSaddlePointOn Xfin Yfin Lfin (Ustar, 0) (Wstar, Vstar) := by
-    intro x hx y hy
-    have h1 : Lfin (Ustar, 0) y ≤ sSup ((fun y' ↦ Lfin (Ustar, 0) y') '' Yfin) :=
-      le_csSup (hbdd_above (Ustar, 0) ⟨hUstar, Set.mem_univ _⟩) ⟨y, hy, rfl⟩
-    have h2 : sInf ((fun x' ↦ Lfin x' (Wstar, Vstar)) '' Xfin) ≤ Lfin x (Wstar, Vstar) :=
-      csInf_le (hbdd_below (Wstar, Vstar) hWVstar) ⟨x, hx, rfl⟩
-    exact (h1.trans_eq (hsup_eq_minimax.trans hMinStar.symm)).trans h2
+    bddBelow_traceObjective_of_posSemidef plant Q R hQ hRpsd hYfin_psd
+  have hYfin_ne : Yfin.Nonempty :=
+    ((covMatrixSetW_nonempty_iff hSx hSw hXhat₀ hWhat hε ρ₀ ρw).mpr ⟨hρ₀, hρw⟩).prod
+      ((covMatrixSetV_nonempty_iff hSv hVhat hε ρv).mpr hρv)
+  have hmain :
+      ∃ Ustar ∈ causalLinSubmodule T m p,
+        ∃ Wstar ∈ covMatrixSetW Sx Sw Xhat₀ What ε ρ₀ ρw,
+        ∃ Vstar ∈ covMatrixSetV Sv Vhat ε ρv,
+          IsSaddlePointOn Xfin Yfin Lfin (Ustar, 0) (Wstar, Vstar) ∧
+          ∀ x ∈ Xfin, BddAbove ((fun y ↦ Lfin x y) '' Yfin) := by
+    rcases eq_or_lt_of_le hε with rfl | hε_pos
+    · let Ypsd := covMatrixSetWPSD Xhat₀ What ρ₀ ρw ×ˢ covMatrixSetVPSD Vhat ρv
+      have hsub : Yfin ⊆ Ypsd := Set.prod_mono
+        (covMatrixSetW_zero_subset_covMatrixSetWPSD Sx Sw Xhat₀ What ρ₀ ρw)
+        (covMatrixSetV_zero_subset_covMatrixSetVPSD Sv Vhat ρv)
+      have hYpsd_conv : Convex ℝ Ypsd :=
+        (convex_covMatrixSetWPSD hXhat₀ hWhat hρ₀_nn hρw_nn).prod
+          (convex_covMatrixSetVPSD hVhat hρv_nn)
+      have hYpsd_comp : IsCompact Ypsd :=
+        (isCompact_covMatrixSetWPSD hXhat₀ hWhat ρ₀ ρw).prod
+          (isCompact_covMatrixSetVPSD hVhat ρv)
+      have hYpsd_psd : ∀ y ∈ Ypsd, y.1.PosSemidef ∧ y.2.PosSemidef := fun _ hy ↦
+        ⟨posSemidef_of_mem_covMatrixSetWPSD hy.1, posSemidef_of_mem_covMatrixSetVPSD hy.2⟩
+      have hYpsd_pd : ∃ y₀ ∈ Ypsd, y₀.1.PosDef ∧ y₀.2.PosDef :=
+        let ⟨y₀, hy₀⟩ := hYfin_ne; ⟨y₀, hsub hy₀, hYfin_pd_all y₀ hy₀⟩
+      obtain ⟨Ustar, hUstar, ⟨Wpsd, Vpsd⟩, hWVpsd, hsaddle_psd⟩ :=
+        exists_isSaddlePointOn_traceObjective_of_compact plant Q R hQ hR
+          hYpsd_conv hYpsd_comp hYpsd_psd hYpsd_pd
+      obtain ⟨Wstar, hWstar, hWsub⟩ :=
+        exists_posDef_ge_of_mem_covMatrixSetWPSD hSx hSw hXhat₀ hWhat hWVpsd.1
+      obtain ⟨Vstar, hVstar, hVsub⟩ :=
+        exists_posDef_ge_of_mem_covMatrixSetVPSD hSv hVhat hWVpsd.2
+      have hXstar : (Ustar, (0 : EuclideanSpace ℝ (Fin T × Fin m))) ∈ Xfin :=
+        ⟨hUstar, Set.mem_univ _⟩
+      refine ⟨Ustar, hUstar, Wstar, hWstar, Vstar, hVstar, fun x hx y hy ↦ ?_, fun x _ ↦
+        (bddAbove_traceObjective plant Q R hYpsd_comp x).mono (Set.image_mono hsub)⟩
+      exact (hsaddle_psd (Ustar, 0) hXstar y (hsub hy)).trans
+        ((hsaddle_psd x hx (Wpsd, Vpsd) hWVpsd).trans
+          (traceObjective_mono_of_posSemidef plant Q R hQ hRpsd x.1 x.2 hWsub hVsub))
+    · have hYfin_conv : Convex ℝ Yfin :=
+        (convex_covMatrixSetW hSx hSw hXhat₀ hWhat hε_pos.le hρ₀_nn hρw_nn).prod
+          (convex_covMatrixSetV hSv hVhat hε_pos.le hρv_nn)
+      have hYfin_comp : IsCompact Yfin :=
+        (isCompact_covMatrixSetW hSx hSw hXhat₀ hWhat hε_pos ρ₀ ρw).prod
+          (isCompact_covMatrixSetV hSv hVhat hε_pos ρv)
+      have hYfin_pd : ∃ y₀ ∈ Yfin, y₀.1.PosDef ∧ y₀.2.PosDef :=
+        let ⟨y₀, hy₀⟩ := hYfin_ne; ⟨y₀, hy₀, hYfin_pd_all y₀ hy₀⟩
+      obtain ⟨Ustar, hUstar, ⟨Wstar, Vstar⟩, hWVstar, hsaddle⟩ :=
+        exists_isSaddlePointOn_traceObjective_of_compact plant Q R hQ hR
+          hYfin_conv hYfin_comp hYfin_psd hYfin_pd
+      exact ⟨Ustar, hUstar, Wstar, hWVstar.1, Vstar, hWVstar.2, hsaddle, fun x _ ↦
+        bddAbove_traceObjective plant Q R hYfin_comp x⟩
+  obtain ⟨Ustar, hUstar, Wstar, hWstar, Vstar, hVstar, hsaddle, hbdd_above⟩ := hmain
   have hXstar : (Ustar, (0 : EuclideanSpace ℝ (Fin T × Fin m))) ∈ Xfin := ⟨hUstar, Set.mem_univ _⟩
-  refine ⟨Ustar, hUstar, Wstar, hWVstar.1, Vstar, hWVstar.2, hsaddle, ?_, ?_⟩
+  have hWVstar : (Wstar, Vstar) ∈ Yfin := ⟨hWstar, hVstar⟩
+  refine ⟨Ustar, hUstar, Wstar, hWstar, Vstar, hVstar, hsaddle, ?_, ?_⟩
   · rw [traceLowerValue_eq_maximinValue]
     change GameTheory.maximinValue Xfin Yfin Lfin = Lfin (Ustar, 0) (Wstar, Vstar)
     exact GameTheory.maximinValue_eq_of_isSaddlePointOn hXstar hWVstar hsaddle hbdd_below
   · rw [traceUpperValue_eq_minimaxValue]
     change GameTheory.minimaxValue Xfin Yfin Lfin = Lfin (Ustar, 0) (Wstar, Vstar)
     exact GameTheory.minimaxValue_eq_of_isSaddlePointOn hXstar hWVstar hsaddle hbdd_above
+
+/-- Finite-dimensional Sion minimax strong duality for `0 ≤ ε`:
+`traceLowerValue = traceUpperValue`. -/
+theorem traceLowerValue_eq_traceUpperValue (plant : LtvPlant T d m p)
+    (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
+    (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
+    (Sv : Matrix (Fin p) (Fin p) ℝ) (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ)
+    (ε ρ₀ : ℝ) (ρw ρv : Fin T → ℝ)
+    (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
+    (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
+    (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
+    (hε : 0 ≤ ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
+    (hρw : ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t)
+    (hρv : ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t) :
+    traceLowerValue plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv =
+      traceUpperValue plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv :=
+  let ⟨_, _, _, _, _, _, _, h1, h2⟩ := exists_isSaddlePointOn_traceObjective plant Q R
+    Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv hSx hSw hSv hXhat₀ hWhat hVhat hQ hR hε hρ₀ hρw hρv
+  h1.trans h2.symm
 
 /-- Existence of a pure Nash equilibrium for `GameTheory.zeroSumPayoff` on the finite-dimensional
 trace game `(Xfin, Yfin)`. -/
@@ -1147,7 +1161,7 @@ theorem exists_isNashEquilibriumOn_traceObjective (plant : LtvPlant T d m p)
     (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
     (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
     (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
-    (hε : 0 < ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
+    (hε : 0 ≤ ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
     (hρw : ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t)
     (hρv : ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t) :
     ∃ Ustar ∈ causalLinSubmodule T m p,
@@ -1181,15 +1195,15 @@ theorem upperBoundValueENNReal_eq_lowerBoundValueENNReal (plant : LtvPlant T d m
     (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
     (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
     (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
-    (hε : 0 < ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
+    (hε : 0 ≤ ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
     (hρw : ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t)
     (hρv : ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t) :
     upperBoundValueENNReal plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv =
       lowerBoundValueENNReal plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv := by
   rw [upperBoundValueENNReal_eq_traceUpperValue plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv
-      hSx hSw hSv hXhat₀ hWhat hVhat hQ hR hε.le,
+      hSx hSw hSv hXhat₀ hWhat hVhat hQ hR hε,
     lowerBoundValueENNReal_eq_traceLowerValue plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv
-      hSx hSw hSv hXhat₀ hWhat hVhat hQ hR hε.le,
+      hSx hSw hSv hXhat₀ hWhat hVhat hQ hR hε,
     traceLowerValue_eq_traceUpperValue plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv
       hSx hSw hSv hXhat₀ hWhat hVhat hQ hR hε hρ₀ hρw hρv]
 
@@ -1203,7 +1217,7 @@ theorem primalValueENNReal_eq_dualValueENNReal (plant : LtvPlant T d m p)
     (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
     (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
     (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
-    (hε : 0 < ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
+    (hε : 0 ≤ ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
     (hρw : ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t)
     (hρv : ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t) :
     primalValueENNReal plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv =
@@ -1212,11 +1226,11 @@ theorem primalValueENNReal_eq_dualValueENNReal (plant : LtvPlant T d m p)
   have hρw_nn : ∀ t, 0 ≤ ρw t := fun t ↦ (trueMinRadius_nonneg hSw (hWhat t) hε).trans (hρw t)
   have hρv_nn : ∀ t, 0 ≤ ρv t := fun t ↦ (trueMinRadius_nonneg hSv (hVhat t) hε).trans (hρv t)
   have h1 := lowerBoundValueENNReal_le_dualValueENNReal plant Q R Sx Sw Xhat₀ What Sv Vhat
-    hSx hSw hSv hXhat₀ hWhat hVhat ε ρ₀ ρw ρv hε.le hρ₀_nn hρw_nn hρv_nn
+    hSx hSw hSv hXhat₀ hWhat hVhat ε ρ₀ ρw ρv hε hρ₀_nn hρw_nn hρv_nn
   have h2 := dualValueENNReal_le_primalValueENNReal plant Q R Sx Sw Xhat₀ What Sv Vhat
     ε ρ₀ ρw ρv
   have h3 := primalValueENNReal_le_upperBoundValueENNReal plant Q R Sx Sw Xhat₀ What Sv Vhat
-    hSx hSw hSv hXhat₀ hWhat hVhat ε ρ₀ ρw ρv hε.le hρ₀_nn hρw_nn hρv_nn
+    hSx hSw hSv hXhat₀ hWhat hVhat ε ρ₀ ρw ρv hε hρ₀_nn hρw_nn hρv_nn
   have h4 := upperBoundValueENNReal_eq_lowerBoundValueENNReal plant Q R Sx Sw Xhat₀ What Sv Vhat
     ε ρ₀ ρw ρv hSx hSw hSv hXhat₀ hWhat hVhat hQ hR hε hρ₀ hρw hρv
   exact le_antisymm (h3.trans (h4.trans_le h1)) h2
@@ -1232,7 +1246,7 @@ theorem nash_equilibrium_infinite_game (plant : LtvPlant T d m p)
     (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
     (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
     (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
-    (hε : 0 < ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
+    (hε : 0 ≤ ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
     (hρw : ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t)
     (hρv : ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t) :
     ∃ Ustar ∈ causalLinSubmodule T m p,
@@ -1265,7 +1279,7 @@ theorem nash_equilibrium_infinite_game (plant : LtvPlant T d m p)
     ⟨X₀star, Wseq, Vseq, hX₀star, hWseq, hVseq, rfl⟩
   have hPstar_sink : Pstar ∈ productSinkhornSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv :=
     gaussianSinkhornSet_subset_productSinkhornSet
-      hSx hSw hSv hXhat₀ hWhat hVhat hε.le hρ₀_nn hρw_nn hρv_nn hPstar_gauss
+      hSx hSw hSv hXhat₀ hWhat hVhat hε hρ₀_nn hρw_nn hρv_nn hPstar_gauss
   have hpolStar_lin : polStar = linearCausalPolicy (toOutputLinGain plant Ustar) 0 := by
     simp [polStar, purifiedAffinePolicy_def]
   have hX₀pos : X₀star.PosDef := (mem_gelbrichMatrixSet.mp hX₀star).1
@@ -1279,7 +1293,7 @@ theorem nash_equilibrium_infinite_game (plant : LtvPlant T d m p)
     intro pol hpol P hP
     have hP_gelb : P ∈ productGelbrichSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv :=
       productSinkhornSet_subset_productGelbrichSet
-        hSx hSw hSv hXhat₀ hWhat hVhat hε.le hρ₀_nn hρw_nn hρv_nn hP
+        hSx hSw hSv hXhat₀ hWhat hVhat hε hρ₀_nn hρw_nn hρv_nn hP
     rcases mem_productGelbrichSet.mp hP_gelb with ⟨P₀, Pw, Pv, hP₀, hPw, hPv, rfl⟩
     have hP₀' := mem_gelbrichAmbiguitySet.mp hP₀
     have hPw' := fun t ↦ mem_gelbrichAmbiguitySet.mp (hPw t)
@@ -1353,7 +1367,7 @@ theorem exists_optimal_linear_policy (plant : LtvPlant T d m p)
     (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
     (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
     (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
-    (hε : 0 < ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
+    (hε : 0 ≤ ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
     (hρw : ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t)
     (hρv : ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t) :
     ∃ Ustar ∈ causalLinSubmodule T m p,
@@ -1384,7 +1398,7 @@ theorem exists_optimal_gaussian_adversary (plant : LtvPlant T d m p)
     (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
     (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
     (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
-    (hε : 0 < ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
+    (hε : 0 ≤ ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
     (hρw : ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t)
     (hρv : ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t) :
     ∃ Pstar ∈ gaussianSinkhornSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv,
@@ -1406,7 +1420,8 @@ theorem exists_optimal_gaussian_adversary (plant : LtvPlant T d m p)
     sInf_le ⟨purifiedAffinePolicy plant Ustar 0, hpolStar, rfl⟩
   exact h1.trans (hsaddle pol hpol P hP)
 
-/-- **Theorem 1 (`\label{thm:Nash}` of `arXiv:2509.00956v1`)**:
+/-- **Theorem 1 (Section 4.3 of `arXiv:2509.00956v1`)** for all `0 ≤ ε`
+(including the unregularized 2-Wasserstein boundary `ε = 0`):
 1. The Gelbrich upper bound equals the Gaussian Sinkhorn lower bound
    (`upperBoundValueENNReal = lowerBoundValueENNReal`).
 2. Strong minimax duality holds for the infinite-dimensional Sinkhorn DR-LQG game
@@ -1424,7 +1439,7 @@ theorem theorem1_nash (plant : LtvPlant T d m p)
     (hSx : Sx.PosDef) (hSw : Sw.PosDef) (hSv : Sv.PosDef)
     (hXhat₀ : Xhat₀.PosDef) (hWhat : ∀ t, (What t).PosDef) (hVhat : ∀ t, (Vhat t).PosDef)
     (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
-    (hε : 0 < ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
+    (hε : 0 ≤ ε) (hρ₀ : trueMinRadius Sx Xhat₀ ε ≤ ρ₀)
     (hρw : ∀ t, trueMinRadius Sw (What t) ε ≤ ρw t)
     (hρv : ∀ t, trueMinRadius Sv (Vhat t) ε ≤ ρv t) :
     upperBoundValueENNReal plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv =

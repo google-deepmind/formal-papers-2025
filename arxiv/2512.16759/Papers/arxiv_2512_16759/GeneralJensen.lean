@@ -32,8 +32,8 @@ This module proves the general conditional Jensen's inequality (`lem:general-jen
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2512.16759`),
-Appendix A (`main.tex:467-543`, `lem:general-jensen-ineq`).
+From `main.tex` (`arXiv:2512.16759v2`),
+Appendix C (`main.tex:444-531`, `lem:general-jensen-ineq`).
 
 ## Formalization Notes
 

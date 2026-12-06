@@ -16,7 +16,7 @@ All compiled definitions, examples, lemmas, theorems, and algorithms of `arXiv:2
 
 ## Module Structure
 
-Root export: [`Papers/arxiv_2508_03826.lean`](Papers/arxiv_2508_03826/) (`Papers.arxiv_2508_03826`).
+Modules directory: [`Papers/arxiv_2508_03826/`](Papers/arxiv_2508_03826/) (`Papers.arxiv_2508_03826.*`).
 
 | Module | Summary |
 | :--- | :--- |
@@ -28,7 +28,14 @@ Root export: [`Papers/arxiv_2508_03826.lean`](Papers/arxiv_2508_03826/) (`Papers
 | `Papers.arxiv_2508_03826.SRE` | Associativity and fixpoint uniqueness in the Cauchy algebra (`cauchyProd_assoc`, `unique_cauchy_fixpoint`), discounted Kleene star closure (`discountedKleeneStar_isStochastic`, `geometricDist_eq_discountedKleeneStar_dirac`), inductive `SRE` syntax and semantics (`SRE.eval`), and soundness into non-negative rational stochastic languages (`SRE.eval_isNonnegRational`). |
 | `Papers.arxiv_2508_03826.KleeneSchutzenberger` | Live-state trimming and Cauchy-algebra state elimination (`exists_sre_of_isNonnegRational`), full stochastic Kleene–Schützenberger equivalence (`kleene_schutzenberger_stochastic`), and `ℓ₁`/`ℓ∞` density of SREs (`sre_dense_l1`, `sre_dense_linfty`). |
 | `Papers.arxiv_2508_03826.Truncation` | Recursive tail-mass bounds (`tailMass_convexComb`, `tailMass_cauchyProdDist_le`, `tailMass_discountedKleeneStar_le`), sub-exponential threshold (`subexponential_tailMass_lt`), counterexample to literal SRE rule (c) (`paperSRETruncLen_counterexample`), repaired truncation (`sreTruncLen`, `tailMass_sreTruncLen_lt`), `SRE.isSubexponential`, finite sink-collapsed domain `TruncDomain`, and `ℓ₁` truncation distortion bounds (`two_mul_dist_truncPMF_le_l1Dist`, `l1Dist_le_two_mul_dist_truncPMF_add_two_tail`). |
-| `Papers.arxiv_2508_03826.Testing` | Zero-gap `ℓ₁` impossibility (`no_zero_gap_l1_identity_tester_strict`, `no_zero_gap_l1_identity_tester`), tail-mass `ℓ₁` counterexample (`tail_l1_exceeds_max_counterexample`), truncation lifting (`isTolerantL1Tester_liftTrunc`), majority amplification (`majorityTester`), exact `O(√k / ε²)` SRE identity tester (`sreExactIdentityTester_correct`), and `(ε, 5ε / 3)`-tolerant `O(k / ε²)` SRE identity tester (`sreTolerantIdentityTester_correct`). |
+| `Papers.arxiv_2508_03826.TolerantL1Jackson` | Chebyshev–Jackson polynomial approximation of `x ↦ |x - q|` on `[0, 4 Δ]` (`exists_abs_sub_poly_small`) and `t ↦ |t|` on `[-1, 1]` (`exists_abs_poly_unit`) with explicit degree and power-basis coefficient bounds. |
+| `Papers.arxiv_2508_03826.TolerantL1Poisson` | Poisson distribution and Chernoff tail bounds (`poissonPMF`, `poissonPMF_upper_tail_le_of_le`, `poissonPMF_upper_tail_le_of_ge`, `poissonPMF_lower_tail_le`), unbiased falling-factorial polynomial estimators (`shiftedDescEst`, `tsum_shiftedDescEst`, `tsum_shiftedDescEst_sq`), and the Poissonization coupling (`poissonCounts`, `bind_poissonCounts_some`). |
+| `Papers.arxiv_2508_03826.TolerantL1Moments` | Finite-domain empirical `ℓ₁` fallback (`empL1Tester`, `empL1Tester_tolerant`), symmetric clamping (`clamp`), Poisson polynomial-estimator moments (`tsum_polyDescEst_eq`, `var_polyDescEst_le`), and product-Poisson variance decoupling (`piFin_pair_var_sum_le`). |
+| `Papers.arxiv_2508_03826.TolerantL1Tails` | Numeric growth bounds, hybrid bin estimators (`smallBinPoly`, `unitAbsPoly`, `smallBinEst`, `largeBinEst`, `binEst`), and conditional Poisson tail/moment bounds (`small_S_compl_prob_le`, `small_S_mem_prob_le`, `large_S_compl_prob_le`, `large_S_mem_prob_le`, `large_emp_flip_prob_le`). |
+| `Papers.arxiv_2508_03826.TolerantL1SmallBin` | Clamping bias helper (`clamp_bias_le_of_mean`) and small-bin (`q₀ ≤ Δ₀`) conditional bias/variance bounds (`smallBinEst_moments`). |
+| `Papers.arxiv_2508_03826.TolerantL1Bins` | Per-bin bias and variance bounds for large-`q₀` bins (`largeBinEst_moments`, unified `binEst_moments`). |
+| `Papers.arxiv_2508_03826.TolerantL1` | Unconditional sublinear `O(k / ((ε₂ - ε₁)² log k))` finite-domain tolerant `ℓ₁` tester (`valiantSamples`, `valiantSamples_le`, `valiantL1Tester`, `valiantL1Tester_tolerant`). |
+| `Papers.arxiv_2508_03826.Testing` | Zero-gap `ℓ₁` impossibility (`no_zero_gap_l1_identity_tester_strict`, `no_zero_gap_l1_identity_tester`), tail-mass `ℓ₁` counterexample (`tail_l1_exceeds_max_counterexample`), truncation lifting (`isTolerantL1Tester_liftTrunc`), majority amplification (`majorityTester`), exact `O(√k / ε²)` SRE identity tester (`sreExactIdentityTester_correct`), and `(ε, 5ε / 3)`-tolerant `O(k / (ε² log k))` SRE identity tester (`sreTolerantSamples_le`, `sreTolerantIdentityTester_correct`). |
 | `Papers.arxiv_2508_03826.LinftyTesting` | Heavy-hitter coverage (`heavyHitters_covered_prob_ge`), uniform `ℓ∞` empirical concentration (`empirical_linfty_error_prob_le`), two-stage `ℓ∞` identity tester (`linfty_twoStage_tester_correct`), and concrete binary-alphabet joint non-vacuity witnesses (`witness_kleene_schutzenberger`, `witness_sre_testing`, `witness_linfty_testing`). |
 
 ## Mapping to `main.tex`
@@ -60,7 +67,7 @@ All Lean identifiers below live in `namespace Papers.arxiv_2508_03826`.
 | Thm. `thm:sre-equivalence` & density (`main.tex:616-623`) | `SRE.eval_isNonnegRational`, `exists_sre_of_isNonnegRational`, `kleene_schutzenberger_stochastic`, `sre_dense_l1`, `sre_dense_linfty` | Faithful |
 | Exponential decay of SREs (`main.tex:523, 659`) | `SRE.isSubexponential`, `subexponential_tailMass_lt` | Faithful |
 | SRE truncation rules (a)–(d) (`main.tex:652-660`) | `paperSRETruncLen_counterexample`, `sreTruncLen`, `tailMass_sreTruncLen_lt` | Counterexample + sharp repair (see Formalization Notes) |
-| Def. Identity Testing (`main.tex:629-636`), Alg. `alg:l1-identity-tester` (`main.tex:665-692`), Thm. `thm:correctness` (`main.tex:699-716`) | `no_zero_gap_l1_identity_tester_strict`, `no_zero_gap_l1_identity_tester`, `tail_l1_exceeds_max_counterexample`, `isTolerantL1Tester_liftTrunc`, `sreExactIdentityTester_correct`, `sreTolerantIdentityTester_correct` | Counterexamples + sharp repairs (see Formalization Notes) |
+| Def. Identity Testing (`main.tex:629-636`), Alg. `alg:l1-identity-tester` (`main.tex:665-692`), Thm. `thm:correctness` (`main.tex:699-716`) | `no_zero_gap_l1_identity_tester_strict`, `no_zero_gap_l1_identity_tester`, `tail_l1_exceeds_max_counterexample`, `isTolerantL1Tester_liftTrunc`, `sreExactIdentityTester_correct`, `valiantL1Tester_tolerant`, `valiantSamples_le`, `sreTolerantSamples_le`, `sreTolerantIdentityTester_correct` | Counterexamples + sharp repairs (see Formalization Notes) |
 | Def. `def:subexp` (`main.tex:761-767`) | `IsSubexponentialDist` | Faithful |
 | Def. KL Divergence (`main.tex:771-783`) | `klDivergence` (via `InformationTheory.klDiv`) | Faithful |
 | Thm. `thrm:app:affine` (`main.tex:788-806`) | `affineCRA_expressive_equiv_linearCRA` | Faithful |
@@ -70,14 +77,16 @@ All Lean identifiers below live in `namespace Papers.arxiv_2508_03826`.
 | Lemma `lemma:infity-1` (`main.tex:905-915`) | `heavyHitters_covered_prob_ge` | Faithful |
 | Lemma `lemma:infity-2` (`main.tex:917-929`) | `empirical_linfty_error_prob_le` | Faithful |
 
-## Upstream Reuse (`Mathlib`, `Cslib`, `CslibFrontier`)
+## Upstream Reuse (`Mathlib`, `Cslib`, `CslibFrontier`, `PaperLib`)
 
 - **`Mathlib`**: `PMF` (`Mathlib.Probability.ProbabilityMassFunction.Basic`), `InformationTheory.klDiv` (`Mathlib.InformationTheory.KullbackLeibler.Basic`), `DFA` (`Mathlib.Computability.DFA`), `Matrix`, `Computable`/`ComputablePred`, `hasSum_zeta_two`, `Real.exp_eq_exp_ℝ`, and `Summable`/`HasSum` infrastructure.
 - **`Cslib`**: `Cslib.Probability.StatisticalDistance` (total variation metric on `PMF` via `Cslib.Probability.PMF.instMetricSpace`).
 - **`CslibFrontier`**:
   - `CslibFrontier.Computability.PostCorrespondence.{Basic, Undecidable}`: PCP undecidability (`Cslib.Computability.PCP.not_decidable`) used for both `lem:cra-undecidability` and `thm:lin-cra-undecidability`.
   - `CslibFrontier.Computability.PropertyTesting.Distribution.{Basic, IdentityReduction}`: `DistributionTester`, `acceptProb`, `IsTester`, `identityTester`, and `isTester_identityTester` (finite-domain `O(√k / ε²)` identity testing) lifted to infinite stochastic languages via `truncPMF`.
-  - `CslibFrontier.Probability.{Concentration, IID, IID.Occurrence}`: `iid`, `occurrenceCount`, `iid_card_ge_le` (for `majorityTester` amplification to confidence `0.8`), and `pi_sum_abs_sub_mean_ge_card_mul` (Hoeffding concentration used for `empL1Tester_tolerant` and `empiricalProb_hoeffding`).
+  - `CslibFrontier.Probability.{Concentration, IID, IID.Occurrence}`: `iid`, `occurrenceCount`, `iid_card_ge_le` (for `majorityTester` amplification to confidence `0.8`), and `pi_sum_abs_sub_mean_ge_card_mul` (Hoeffding concentration used for `empiricalProb_hoeffding`; `occurrenceCount` is used in `empL1Tester_tolerant`).
+- **`PaperLib`**:
+  - `PaperLib.Analysis.Approximation.{ChebyshevJackson, Jackson.Direct}` and `PaperLib.Analysis.OrthogonalPolynomials.ChebyshevBasis`: Jackson kernel (`AddCircle.circleJacksonMean`), Chebyshev coefficient bounds (`abs_coeff_T_le_three_pow`), and unit-interval approximation (`exists_chebyshevJackson_poly_unit`) used in `TolerantL1Jackson` for the `O(k / (ε² log k))` tolerant `ℓ₁` tester.
 
 ## Refuted Key Results
 
@@ -107,7 +116,7 @@ Downstream results not formalized (depend on refuted Lemma 4, `thrm:app:kl`): no
    - *Tail `ℓ₁` inequality*: The proof sketch at `main.tex:716` bounds `∑_{|x| > θ} |P(x) - Q(x)|` by `max(P_{> θ}, Q_{> θ})`. When `P` and `Q` have disjoint supports above `θ`, this tail `ℓ₁` sum equals `P_{> θ} + Q_{> θ}`, which strictly exceeds `max(P_{> θ}, Q_{> θ})` even when `‖P - Q‖₁ < ε`. Witnessed in `Papers.arxiv_2508_03826.tail_l1_exceeds_max_counterexample`.
    - **Sharp repairs**: Using the sink-collapsed finite-domain map `truncPMF` (which preserves total tail mass as a single symbol `none`, avoiding mass loss when discarding samples), `Papers.arxiv_2508_03826.two_mul_dist_truncPMF_le_l1Dist` and `Papers.arxiv_2508_03826.l1Dist_le_two_mul_dist_truncPMF_add_two_tail` give clean distortion bounds (`isTolerantL1Tester_liftTrunc`). Together with majority amplification (`majorityTester`), we prove:
      - `Papers.arxiv_2508_03826.sreExactIdentityTester_correct`: exact `ℓ₁` identity testing (`P = Q` vs `‖P - Q‖₁ ≥ ε`) at confidence `0.8` with `O(√k / ε²)` samples (reusing `Cslib.DistributionTesting.identityTester`).
-     - `Papers.arxiv_2508_03826.sreTolerantIdentityTester_correct`: tolerant `ℓ₁` identity testing (`‖P - Q‖₁ < ε` vs `‖P - Q‖₁ ≥ 5ε / 3`, matching `main.tex:645-646, 675`) at confidence `0.8` with `O(k / ε²)` samples via the empirical `ℓ₁` estimator on `TruncDomain A θ` (`sreTolerantSamples`). Note that for tolerant testing, `sreTolerantIdentityTester` achieves `O(k / ε²)` samples rather than the paper's claimed `O(k / log k)` factor.
+     - `Papers.arxiv_2508_03826.sreTolerantIdentityTester_correct` and `Papers.arxiv_2508_03826.sreTolerantSamples_le`: tolerant `ℓ₁` identity testing (`‖P - Q‖₁ < ε` vs `‖P - Q‖₁ ≥ 5ε / 3`, matching `main.tex:645-646, 675`) at confidence `0.8` with `O(k / (ε² log k))` samples via the Valiant–Valiant / Jiao–Han–Weissman Poissonized Chebyshev–Jackson polynomial-approximation estimator on `TruncDomain A θ` (`valiantL1Tester`). Note that `main.tex:684, 706` suppresses the `1 / ε²` dependence in `O(k / log k)` for fixed `ε > 0`; `sreTolerantSamples_le` proves the full `O(k / (ε² log k))` bound explicit in `ε` and `k`.
 
 5. **Two-stage `ℓ∞` identity tester (`alg:linfty`, `main.tex:873-903`) and finite-alphabet convention (`main.tex:129, 183, 326`)**:
    - In `alg:linfty`, sampling only from `Q` to form `H` could miss an `ε`-heavy element of the known distribution `P` when `Q` puts small mass on it; `Papers.arxiv_2508_03826.linftyTwoStageTester` sets `H = H_samp ∪ heavyHitters P ε` (computable from the known `P`), and `Papers.arxiv_2508_03826.linfty_twoStage_tester_correct` proves completeness (`linftyDist P Q ≤ ε / 2`) and soundness (`linftyDist P Q ≥ 2ε`) at confidence `1 - δ` over arbitrary alphabets.

@@ -28,39 +28,41 @@ discrepancies in the compiled source. All proofs use only standard Lean axioms.
 Corresponds to the $O_6$-based examples in
 `Implicative-ortholattices_as_orthogonality_spaces.tex`:
 
-- `\label{dioml-60}`: `ExO6`, `ExO6.instImplicativeOrtholattice`, `exO6EquivBenzeneO6`,
-  `ExO6.bCompl_table`, `ExO6.cap_eq_capTable`, `not_ioml_exO6`, `not_forall_cap_imp_self_exO6`,
+- Example 2.22 (`Implicative-ortholattices_as_orthogonality_spaces.tex:553`): `ExO6`,
+  `ExO6.instImplicativeOrtholattice`, `exO6EquivBenzeneO6`, `ExO6.bCompl_table`,
+  `ExO6.cap_eq_capTable`, `not_ioml_exO6`, `not_forall_cap_imp_self_exO6`,
   `exO6_dioml60_remark1`, `exO6_dioml60_remark2`.
-- `\label{ooml-60}`: `nzA`, `nzB`, `nzC`, `nzD`, `nzOne`, `perpSingleton_nzA`,
+- Example 3.10 (`:857`): `nzA`, `nzB`, `nzC`, `nzD`, `nzOne`, `perpSingleton_nzA`,
   `perpSingleton_nzB`, `perpSingleton_nzC`, `perpSingleton_nzD`, `perpSingleton_nzOne`,
   `clA`, `clB`, `clC`, `clD`, `exO6_orthoclosed_eq_six`, `exO6_ooml60_part2`,
   `exO6_ooml60_part3`, `exO6EquivOrthoclosed`, `exO6_ooml60_table_checks`,
   `not_ioml_orthoclosed_exO6`, `not_forall_cap_imp_self_orthoclosed_exO6`.
-- `\label{cioml-60-60}`: `exO6_cioml60_60_part1_literal_refutation`,
+- Example 4.17 (`:1220`): `exO6_cioml60_60_part1_literal_refutation`,
   `exO6_cioml60_60_part1_sasakiProj_a_holds`, `exO6_cioml60_60_part1_repaired`,
   `not_forall_iolOrtho_sasakiProj_exO6`, `exO6_cioml60_60_part2`, `exO6_cioml60_60_part3`.
-- `\label{cioml-140-10}`: `exO6_cioml140_10_part1`, `exO6_cioml140_10_part2`,
+- Example 5.15 (`:1470`): `exO6_cioml140_10_part1`, `exO6_cioml140_10_part2`,
   `exO6_cioml140_10_part3`.
-- `\label{ssioml-80}`: `not_exists_isFullSasakiProjSet_exO6`.
-- `\label{sasm-30}`: `not_isDaceySpace_exO6`, `isEmpty_sasakiMap_clC`,
+- Example 6.10 (`:1679`): `not_exists_isFullSasakiProjSet_exO6`.
+- Example 7.11 (`:1979`): `not_isDaceySpace_exO6`, `isEmpty_sasakiMap_clC`,
   `not_isSasakiSpace_exO6`.
-- `\label{nos-20}`: `isBlock_exO6_ad`, `isBlock_exO6_ac`, `isBlock_exO6_bd`,
+- Example 7.13 (`:2063`): `isBlock_exO6_ad`, `isBlock_exO6_ac`, `isBlock_exO6_bd`,
   `isBlock_exO6_one`, `exO6_block_ac_unique_decomp`, `exO6_block_ad_two_decomps`,
   `not_isNormal_exO6`.
 
 ## Formalization Notes
 
-1. In `arXiv:2503.01848v1`, Example `\label{cioml-60-60}`(1) states that in $O_6$ we have
+1. In `arXiv:2503.01848v1`, Example 4.17(1)
+   (`Implicative-ortholattices_as_orthogonality_spaces.tex:1223`) states that in $O_6$ we have
    $\varphi_a b \perp c$ while $b \not\perp \varphi_a c$. However, from the $\wedge_Q$ table in
-   `\label{dioml-60}` and Definition `\label{sioml-10}`, $\varphi_a c = c \Cap a = 0$, and
+   Example 2.22 (`:553`) and Definition 4.1 (`:909`), $\varphi_a c = c \Cap a = 0$, and
    $b \perp 0$ holds in every implicative ortholattice (in fact
    $\varphi_a x \perp z \implies x \perp \varphi_a z$ holds for all $x, z \in O_6$; see
    `exO6_cioml60_60_part1_literal_refutation` and `exO6_cioml60_60_part1_sasakiProj_a_holds`).
    The intended conclusion—that $O_6$ witnesses the necessity of the i-OML hypothesis in
-   Theorem `\label{sioml-40-10}`—is valid and witnessed by $(b, c, a)$:
+   Theorem 4.5 (`:1022`)—is valid and witnessed by $(b, c, a)$:
    $\varphi_b c = 0 \perp a$, whereas $\varphi_b a = b$ and $c \not\perp b$ (see
    `exO6_cioml60_60_part1_repaired` and `not_forall_iolOrtho_sasakiProj_exO6`).
-2. In `arXiv:2503.01848v1`, Example `\label{nos-20}` claims that the associated orthogonality
+2. In `arXiv:2503.01848v1`, Example 7.13 (`:2063-2071`) claims that the associated orthogonality
    space $(X', \perp)$ of $O_6$ is normal. While the block partition $(\{a\}, \{c\})$ of
    $\{a, c\}$ admits the unique decomposition $(\{a\}, \{c, d\})$ (`exO6_block_ac_unique_decomp`),
    the block partition $(\{a\}, \{d\})$ of $\{a, d\}$ admits two distinct decompositions,
@@ -77,7 +79,7 @@ open PaperLib.Orthoposet PaperLib.Orthoposet.OrthogonalitySpace
 
 /-! ### The six-element benzene implicative ortholattice `ExO6` -/
 
-/-- The six-element carrier $O_6 = \{0, a, b, c, d, 1\}$ from Example `\label{dioml-60}`. -/
+/-- The six-element carrier $O_6 = \{0, a, b, c, d, 1\}$ from Example 2.22. -/
 inductive ExO6 : Type
   /-- Bottom element `0`. -/ | zero
   /-- Lower-left element `a`. -/ | a
@@ -106,7 +108,7 @@ instance instOne : One ExO6 := ⟨one⟩
 /-- One equals `ExO6.one`. -/
 @[simp, grind =] lemma one_eq : (1 : ExO6) = one := by rfl
 
-/-- Implication operation table of $O_6$ from Example `\label{dioml-60}`. -/
+/-- Implication operation table of $O_6$ from Example 2.22. -/
 def impTable : ExO6 → ExO6 → ExO6
   | zero, _ => one
   | a, zero | a, c | a, d => c
@@ -156,7 +158,7 @@ instance instImplicativeOrtholattice : ImplicativeOrtholattice ExO6 where
 @[simp, grind =] lemma cup_eq_impTable (x y : ExO6) : cup x y = impTable (impTable x y) y := by
   rw [cup_def, imp_eq_impTable, imp_eq_impTable]
 
-/-- Explicit $\wedge_Q$ table of $O_6$ from Example `\label{dioml-60}`. -/
+/-- Explicit $\wedge_Q$ table of $O_6$ from Example 2.22. -/
 def capTable : ExO6 → ExO6 → ExO6
   | zero, _ | _, zero => zero
   | a, a | a, one | b, a => a
@@ -228,7 +230,7 @@ theorem exO6EquivBenzeneO6_table :
     exO6EquivBenzeneO6 .d = .b ∧ exO6EquivBenzeneO6 .one = .top := by
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- Example `\label{dioml-60}`: $a \Cap (d \to a) = b \ne a$, witnessing that `ExO6` is not an
+/-- Example 2.22: $a \Cap (d \to a) = b \ne a$, witnessing that `ExO6` is not an
 implicative orthomodular lattice. -/
 theorem not_ioml_exO6 : cap ExO6.a (imp ExO6.d ExO6.a) = ExO6.b ∧ ExO6.b ≠ ExO6.a := by
   simp only [ExO6.cap_eq_capTable, ExO6.imp_eq_impTable]; decide
@@ -237,15 +239,15 @@ theorem not_ioml_exO6 : cap ExO6.a (imp ExO6.d ExO6.a) = ExO6.b ∧ ExO6.b ≠ E
 theorem not_forall_cap_imp_self_exO6 : ¬ ∀ x y : ExO6, cap x (imp y x) = x := fun h ↦
   not_ioml_exO6.2 (not_ioml_exO6.1 ▸ h ExO6.a ExO6.d)
 
-/-- Example `\label{dioml-60}` Remark (1): $a \le_L b$, $a \not\le_Q b$, and
-$b \Cup a = a \ne b$, confirming the necessity of i-OML in Theorem `\label{dioml-05-50}`. -/
+/-- Example 2.22 Remark (1): $a \le_L b$, $a \not\le_Q b$, and
+$b \Cup a = a \ne b$, confirming the necessity of i-OML in Theorem 2.16. -/
 theorem exO6_dioml60_remark1 :
     leL ExO6.a ExO6.b ∧ ¬ leQ ExO6.a ExO6.b ∧
     cup ExO6.b ExO6.a = ExO6.a ∧ ExO6.a ≠ ExO6.b := by
   simp only [ExO6.leL_iff_table, ExO6.leQ_iff_table, ExO6.cup_eq_impTable]; decide
 
-/-- Example `\label{dioml-60}` Remark (2): the four displayed witnesses confirming the necessity
-of the i-OML hypothesis in Theorem `\label{dioml-05-60}`. -/
+/-- Example 2.22 Remark (2): the four displayed witnesses confirming the necessity
+of the i-OML hypothesis in Theorem 2.20. -/
 theorem exO6_dioml60_remark2 :
     (imp (imp ExO6.b ExO6.c) (cap ExO6.c ExO6.b) = ExO6.a ∧ ExO6.a ≠ ExO6.b) ∧
     (ExO6.b ≤ ExO6.a ∧ leL ExO6.a ExO6.b ∧ ExO6.a ≠ ExO6.b) ∧
@@ -293,23 +295,23 @@ private lemma exO6_nonzero_ortho_iff (u v : Nonzero ExO6) :
       nzOne_val, Nonzero.ext_iff] <;>
     decide
 
-/-- Example `\label{ooml-60}`(1): $a^\perp = \{c, d\}$. -/
+/-- Example 3.10(1): $a^\perp = \{c, d\}$. -/
 theorem perpSingleton_nzA : perpSingleton nzA = ({nzC, nzD} : Set (Nonzero ExO6)) := by
   ext u; rw [mem_perpSingleton, exO6_nonzero_ortho_iff]
   rcases exO6_nonzero_cases u with rfl | rfl | rfl | rfl | rfl <;> simp [nzA, nzB, nzC, nzD, nzOne]
-/-- Example `\label{ooml-60}`(1): $b^\perp = \{d\}$. -/
+/-- Example 3.10(1): $b^\perp = \{d\}$. -/
 theorem perpSingleton_nzB : perpSingleton nzB = ({nzD} : Set (Nonzero ExO6)) := by
   ext u; rw [mem_perpSingleton, exO6_nonzero_ortho_iff]
   rcases exO6_nonzero_cases u with rfl | rfl | rfl | rfl | rfl <;> simp [nzA, nzB, nzC, nzD, nzOne]
-/-- Example `\label{ooml-60}`(1): $c^\perp = \{a\}$. -/
+/-- Example 3.10(1): $c^\perp = \{a\}$. -/
 theorem perpSingleton_nzC : perpSingleton nzC = ({nzA} : Set (Nonzero ExO6)) := by
   ext u; rw [mem_perpSingleton, exO6_nonzero_ortho_iff]
   rcases exO6_nonzero_cases u with rfl | rfl | rfl | rfl | rfl <;> simp [nzA, nzB, nzC, nzD, nzOne]
-/-- Example `\label{ooml-60}`(1): $d^\perp = \{a, b\}$. -/
+/-- Example 3.10(1): $d^\perp = \{a, b\}$. -/
 theorem perpSingleton_nzD : perpSingleton nzD = ({nzA, nzB} : Set (Nonzero ExO6)) := by
   ext u; rw [mem_perpSingleton, exO6_nonzero_ortho_iff]
   rcases exO6_nonzero_cases u with rfl | rfl | rfl | rfl | rfl <;> simp [nzA, nzB, nzC, nzD, nzOne]
-/-- Example `\label{ooml-60}`(1): $1^\perp = \emptyset$. -/
+/-- Example 3.10(1): $1^\perp = \emptyset$. -/
 theorem perpSingleton_nzOne : perpSingleton nzOne = (∅ : Set (Nonzero ExO6)) := by
   ext u; rw [mem_perpSingleton, exO6_nonzero_ortho_iff]
   rcases exO6_nonzero_cases u with rfl | rfl | rfl | rfl | rfl <;> simp [nzA, nzB, nzC, nzD, nzOne]
@@ -393,7 +395,7 @@ private lemma orthoclosed_eq_of_coe {U V : Orthoclosed (Nonzero ExO6)}
     (h : (U : Set (Nonzero ExO6)) = V) : U = V :=
   Orthoclosed.ext fun _ ↦ by rw [← SetLike.mem_coe, ← SetLike.mem_coe, h]
 
-/-- Example `\label{ooml-60}`(1): the orthoclosed subsets of `(Nonzero ExO6, ⊥)` are precisely
+/-- Example 3.10(1): the orthoclosed subsets of `(Nonzero ExO6, ⊥)` are precisely
 $\{\emptyset, A, B, C, D, X'\}$. -/
 theorem exO6_orthoclosed_eq_six (U : Orthoclosed (Nonzero ExO6)) :
     U = ⊥ ∨ U = clA ∨ U = clB ∨ U = clC ∨ U = clD ∨ U = ⊤ := by
@@ -408,13 +410,13 @@ theorem exO6_orthoclosed_eq_six (U : Orthoclosed (Nonzero ExO6)) :
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
       (orthoclosed_eq_of_coe (hU.trans (h.trans Orthoclosed.coe_top.symm)))))))
 
-/-- Example `\label{ooml-60}`(2): $b \Cap c = 0$ while $b \not\perp c$, showing the i-OML
-hypothesis in Proposition `\label{ooml-50}` is essential. -/
+/-- Example 3.10(2): $b \Cap c = 0$ while $b \not\perp c$, showing the i-OML
+hypothesis in Proposition 3.5 is essential. -/
 theorem exO6_ooml60_part2 : cap ExO6.b ExO6.c = 0 ∧ ¬ iolOrtho ExO6.b ExO6.c := by
   simp only [ExO6.cap_eq_capTable, ExO6.iolOrtho_iff_table, ExO6.zero_eq]; decide
 
-/-- Example `\label{ooml-60}`(3): $a \perp d$ and $a \Cap d^* = b \ne a$, confirming
-Proposition `\label{ooml-40}`. -/
+/-- Example 3.10(3): $a \perp d$ and $a \Cap d^* = b \ne a$, confirming
+Proposition 3.6. -/
 theorem exO6_ooml60_part3 :
     iolOrtho ExO6.a ExO6.d ∧ cap ExO6.a (bCompl ExO6.d) = ExO6.b ∧ ExO6.b ≠ ExO6.a := by
   simp only [ExO6.iolOrtho_iff_table, ExO6.cap_eq_capTable, ExO6.bCompl_eq_impTable]; decide
@@ -499,7 +501,7 @@ theorem exO6EquivOrthoclosed_table :
     exO6EquivOrthoclosed .d = clB ∧ exO6EquivOrthoclosed .one = ⊤ := by
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
-/-- Explicit table checks for Example `\label{ooml-60}`(4) on $\mathcal{CL}(X', \perp)$. -/
+/-- Explicit table checks for Example 3.10(4) on $\mathcal{CL}(X', \perp)$. -/
 theorem exO6_ooml60_table_checks :
     let _ : ImplicativeOrtholattice (Orthoclosed (Nonzero ExO6)) :=
       orthoclosedImplicativeOrtholattice ExO6
@@ -520,7 +522,7 @@ theorem exO6_ooml60_table_checks :
   · rw [← h.2.2.2.1, ← h.2.2.2.2.1, ← exO6EquivOrthoclosed.map_cap, ExO6.cap_eq_capTable]
     exact h.2.2.2.2.1
 
-/-- Example `\label{ooml-60}`(4): in $\mathcal{CL}(X', \perp)$, $A \Cap (B \to A) = C \ne A$,
+/-- Example 3.10(4): in $\mathcal{CL}(X', \perp)$, $A \Cap (B \to A) = C \ne A$,
 showing $(\mathcal{CL}(X', \perp), \to, ^*, X')$ is not an implicative orthomodular lattice. -/
 theorem not_ioml_orthoclosed_exO6 :
     @cap _ (orthoclosedImplicativeOrtholattice ExO6).toInvolutiveBEAlgebra clA
@@ -543,43 +545,43 @@ theorem not_forall_cap_imp_self_orthoclosed_exO6 :
 
 /-! ### Sasaki projections and commutativity on `ExO6` -/
 
-/-- Erratum refutation for Example `\label{cioml-60-60}`(1): the literal claim $b \not\perp
+/-- Counterexample refuting Example 4.17(1): the literal claim $b \not\perp
 \varphi_a c$ is false in `ExO6`, since $\varphi_a c = c \Cap a = 0$ and $b \perp 0$. -/
 theorem exO6_cioml60_60_part1_literal_refutation :
     iolOrtho (sasakiProj ExO6.a ExO6.b) ExO6.c ∧
     iolOrtho ExO6.b (sasakiProj ExO6.a ExO6.c) := by
   simp only [ExO6.iolOrtho_iff_table, sasakiProj_apply, ExO6.cap_eq_capTable]; decide
 
-/-- Erratum amplification for Example `\label{cioml-60-60}`(1): for $y = a$,
+/-- Clarification for Example 4.17(1): for $y = a$,
 $\varphi_a x \perp z \implies x \perp \varphi_a z$ actually holds for all $x, z \in O_6$. -/
 theorem exO6_cioml60_60_part1_sasakiProj_a_holds :
     ∀ x z : ExO6, iolOrtho (sasakiProj ExO6.a x) z → iolOrtho x (sasakiProj ExO6.a z) := by
   simp only [ExO6.iolOrtho_iff_table, sasakiProj_apply, ExO6.cap_eq_capTable]; decide
 
-/-- Repaired witness for Example `\label{cioml-60-60}`(1): $\varphi_b c \perp a$ while
+/-- Repaired witness for Example 4.17(1): $\varphi_b c \perp a$ while
 $c \not\perp \varphi_b a$ ($\varphi_b c = 0$, $\varphi_b a = b$), confirming that the i-OML
-hypothesis in Theorem `\label{sioml-40-10}` is necessary. -/
+hypothesis in Theorem 4.5 is necessary. -/
 theorem exO6_cioml60_60_part1_repaired :
     iolOrtho (sasakiProj ExO6.b ExO6.c) ExO6.a ∧
     ¬ iolOrtho ExO6.c (sasakiProj ExO6.b ExO6.a) := by
   simp only [ExO6.iolOrtho_iff_table, sasakiProj_apply, ExO6.cap_eq_capTable]; decide
 
-/-- `ExO6` violates the self-adjointness condition of Theorem `\label{sioml-40-10}`. -/
+/-- `ExO6` violates the self-adjointness condition of Theorem 4.5. -/
 theorem not_forall_iolOrtho_sasakiProj_exO6 :
     ¬ ∀ x y z : ExO6, iolOrtho (sasakiProj y x) z → iolOrtho x (sasakiProj y z) := fun h ↦
   exO6_cioml60_60_part1_repaired.2 (h ExO6.c ExO6.b ExO6.a exO6_cioml60_60_part1_repaired.1)
 
-/-- Example `\label{cioml-60-60}`(2): $a \mathrel{\mathcal{C}} b$ while
-$\neg(b \mathrel{\mathcal{C}} a)$, confirming Theorem `\label{cioml-30}` and
-Corollary `\label{cioml-60-20}`. -/
+/-- Example 4.17(2): $a \mathrel{\mathcal{C}} b$ while
+$\neg(b \mathrel{\mathcal{C}} a)$, confirming Theorem 4.8 and
+Corollary 4.14. -/
 theorem exO6_cioml60_60_part2 : iolComm ExO6.a ExO6.b ∧ ¬ iolComm ExO6.b ExO6.a := by
   simp only [iolComm_iff, sasakiProj_apply, ExO6.cap_eq_capTable, ExO6.bCompl_eq_impTable,
     ExO6.imp_eq_impTable]
   decide
 
-/-- Example `\label{cioml-60-60}`(3): $\varphi_a(\varphi_b(a)) = a$,
+/-- Example 4.17(3): $\varphi_a(\varphi_b(a)) = a$,
 $\varphi_b(\varphi_a(a)) = b$, $\varphi_{a \Cap b}(a) = b$, and
-$\varphi_a \circ \varphi_b \ne \varphi_b \circ \varphi_a$ (Theorem `\label{cioml-60-40}`). -/
+$\varphi_a \circ \varphi_b \ne \varphi_b \circ \varphi_a$ (Theorem 4.15). -/
 theorem exO6_cioml60_60_part3 :
     sasakiProj ExO6.a (sasakiProj ExO6.b ExO6.a) = ExO6.a ∧
     sasakiProj ExO6.b (sasakiProj ExO6.a ExO6.a) = ExO6.b ∧
@@ -596,8 +598,8 @@ theorem exO6_cioml60_60_part3 :
 
 /-! ### Divisibility and Boolean subalgebras on `ExO6` -/
 
-/-- Example `\label{cioml-140-10}`(1): $a \perp d$ in `ExO6`, yet no implicative Boolean
-subalgebra of `ExO6` contains both $a$ and $d$ (confirming Theorem `\label{cioml-140}`). -/
+/-- Example 5.15(1): $a \perp d$ in `ExO6`, yet no implicative Boolean
+subalgebra of `ExO6` contains both $a$ and $d$ (confirming Theorem 5.14). -/
 theorem exO6_cioml140_10_part1 :
     iolOrtho ExO6.a ExO6.d ∧
     ¬ ∃ S : ImplicativeSubalgebra ExO6, S.IsImplicativeBoolean ∧ ExO6.a ∈ S ∧ ExO6.d ∈ S := by
@@ -607,19 +609,19 @@ theorem exO6_cioml140_10_part1 :
     simp only [ExO6.imp_eq_impTable, ExO6.bCompl_eq_impTable]; decide
   exact hne ((ImplicativeSubalgebra.isImplicativeBoolean_iff S).mp hBool ExO6.a ha ExO6.d hd)
 
-/-- Example `\label{cioml-140-10}`(2): $a \mathrel{\mathcal{D}} b$ while
-$\neg(b \mathrel{\mathcal{D}} a)$, confirming Corollary `\label{cioml-90-10}`. -/
+/-- Example 5.15(2): $a \mathrel{\mathcal{D}} b$ while
+$\neg(b \mathrel{\mathcal{D}} a)$, confirming Corollary 5.3. -/
 theorem exO6_cioml140_10_part2 : iolDiv ExO6.a ExO6.b ∧ ¬ iolDiv ExO6.b ExO6.a := by
   simp only [iolDiv_iff, ExO6.imp_eq_impTable, ExO6.bCompl_eq_impTable]; decide
 
-/-- Example `\label{cioml-140-10}`(3): $b \le a$ while $b \not\le_L a$, in accordance with
-Theorem `\label{cioml-100-20}`. -/
+/-- Example 5.15(3): $b \le a$ while $b \not\le_L a$, in accordance with
+Theorem 5.8. -/
 theorem exO6_cioml140_10_part3 : ExO6.b ≤ ExO6.a ∧ ¬ leL ExO6.b ExO6.a := by
   simp only [ExO6.leL_iff_table]; decide
 
 /-! ### Non-existence of a full Sasaki set of projections -/
 
-/-- Example `\label{ssioml-80}`: `ExO6` admits no full Sasaki set of projections, proved by
+/-- Example 6.10: `ExO6` admits no full Sasaki set of projections, proved by
 following the paper's direct argument on $\varphi^a, \varphi^b$. -/
 theorem not_exists_isFullSasakiProjSet_exO6 :
     ¬ ∃ S : Set (ExO6 → ExO6), IsFullSasakiProjSet S := by
@@ -644,7 +646,7 @@ theorem not_exists_isFullSasakiProjSet_exO6 :
 
 /-! ### Failure of Dacey and Sasaki space properties -/
 
-/-- Example `\label{sasm-30}`: the associated orthogonality space `(Nonzero ExO6, ⊥)` is not a
+/-- Example 7.11: the associated orthogonality space `(Nonzero ExO6, ⊥)` is not a
 Dacey space (witnessed by `clA ≤ clC` with `clA ⊔ (clC ⊓ clAᶜ) = clA ≠ clC`). -/
 theorem not_isDaceySpace_exO6 : ¬ IsDaceySpace (Nonzero ExO6) := by
   intro hDacey
@@ -659,7 +661,7 @@ theorem not_isDaceySpace_exO6 : ¬ IsDaceySpace (Nonzero ExO6) := by
   rw [hinf, sup_bot_eq] at hEq
   exact not_ioml_orthoclosed_exO6.2 hEq
 
-/-- Example `\label{sasm-30}`: there is no Sasaki map onto $C = \{a, b\}$ in
+/-- Example 7.11: there is no Sasaki map onto $C = \{a, b\}$ in
 `(Nonzero ExO6, ⊥)`. -/
 theorem isEmpty_sasakiMap_clC : IsEmpty (SasakiMap clC) := by
   refine ⟨fun φ ↦ ?_⟩
@@ -677,11 +679,11 @@ theorem isEmpty_sasakiMap_clC : IsEmpty (SasakiMap clC) := by
   · rw [hA] at hφc_ortho; exact ortho_irrefl nzA hφc_ortho
   · rw [hB, exO6_nonzero_ortho_iff] at hφc_ortho; simp [nzA, nzB, nzC, nzD] at hφc_ortho
 
-/-- Example `\label{sasm-30}`: `(Nonzero ExO6, ⊥)` is not a Sasaki space. -/
+/-- Example 7.11: `(Nonzero ExO6, ⊥)` is not a Sasaki space. -/
 theorem not_isSasakiSpace_exO6 : ¬ IsSasakiSpace (Nonzero ExO6) := fun hSas ↦
   isEmpty_sasakiMap_clC.false ((isSasakiSpace_iff.mp hSas clC).some)
 
-/-! ### Blocks and non-normality of `(Nonzero ExO6, ⊥)` (`\label{nos-20}`, Erratum #4) -/
+/-! ### Blocks and non-normality of `(Nonzero ExO6, ⊥)` (Example 7.13) -/
 
 private lemma isBlock_of_ortho_pair {u v : Nonzero ExO6} (huv : ortho u v)
     (hmax : ∀ w : Nonzero ExO6, ortho w u → ortho w v → False) :
@@ -698,21 +700,21 @@ private lemma isBlock_of_ortho_pair {u v : Nonzero ExO6} (huv : ortho u v)
     exact hmax w (hE' hw (hsub (by simp)) fun h ↦ hwnot (by simp [h]))
       (hE' hw (hsub (by simp)) fun h ↦ hwnot (by simp [h]))
 
-/-- Example `\label{nos-20}`: $\{a, d\}$ is a block of `(Nonzero ExO6, ⊥)`. -/
+/-- Example 7.13: $\{a, d\}$ is a block of `(Nonzero ExO6, ⊥)`. -/
 theorem isBlock_exO6_ad : IsBlock ({nzA, nzD} : Set (Nonzero ExO6)) :=
   isBlock_of_ortho_pair ((exO6_nonzero_ortho_iff nzA nzD).mpr (Or.inl ⟨rfl, Or.inr rfl⟩))
     fun w h1 h2 ↦ by
       rw [exO6_nonzero_ortho_iff] at h1 h2
       rcases exO6_nonzero_cases w with rfl | rfl | rfl | rfl | rfl <;>
         simp [nzA, nzB, nzC, nzD, nzOne] at h1 h2
-/-- Example `\label{nos-20}`: $\{a, c\}$ is a block of `(Nonzero ExO6, ⊥)`. -/
+/-- Example 7.13: $\{a, c\}$ is a block of `(Nonzero ExO6, ⊥)`. -/
 theorem isBlock_exO6_ac : IsBlock ({nzA, nzC} : Set (Nonzero ExO6)) :=
   isBlock_of_ortho_pair ((exO6_nonzero_ortho_iff nzA nzC).mpr (Or.inl ⟨rfl, Or.inl rfl⟩))
     fun w h1 h2 ↦ by
       rw [exO6_nonzero_ortho_iff] at h1 h2
       rcases exO6_nonzero_cases w with rfl | rfl | rfl | rfl | rfl <;>
         simp [nzA, nzB, nzC, nzD, nzOne] at h1 h2
-/-- Example `\label{nos-20}`: $\{b, d\}$ is a block of `(Nonzero ExO6, ⊥)`. -/
+/-- Example 7.13: $\{b, d\}$ is a block of `(Nonzero ExO6, ⊥)`. -/
 theorem isBlock_exO6_bd : IsBlock ({nzB, nzD} : Set (Nonzero ExO6)) :=
   isBlock_of_ortho_pair ((exO6_nonzero_ortho_iff nzB nzD).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)))
     fun w h1 h2 ↦ by
@@ -740,7 +742,7 @@ private lemma isDecomposition_clC_clB :
   isDecomposition_iff.mpr ⟨⟨nzA, by simp⟩, ⟨nzD, by simp⟩,
     (perpSingleton_def nzD ▸ perpSingleton_nzD).symm, perpSet_clC_set.symm⟩
 
-/-- Positive computation from Example `\label{nos-20}`: for the block partition
+/-- Positive computation from Example 7.13: for the block partition
 $(\{a\}, \{c\})$ of $\{a, c\}$, the pair $(\{a\}, \{c, d\})$ is the unique decomposition
 extending $(\{a\}, \{c\})$. -/
 theorem exO6_block_ac_unique_decomp :
@@ -764,7 +766,7 @@ theorem exO6_block_ac_unique_decomp :
   · rintro ⟨rfl, rfl⟩
     exact ⟨isDecomposition_clA_clD, Set.Subset.rfl, fun _ hu ↦ by simp_all⟩
 
-/-- Erratum #4 witness for Example `\label{nos-20}`: for the block partition $(\{a\}, \{d\})$ of
+/-- Counterexample witness for Example 7.13: for the block partition $(\{a\}, \{d\})$ of
 the block $\{a, d\}$, both $(\{a\}, \{c, d\})$ and $(\{a, b\}, \{d\})$ are distinct decompositions
 extending $(\{a\}, \{d\})$. -/
 theorem exO6_block_ad_two_decomps :
@@ -784,13 +786,20 @@ theorem exO6_block_ad_two_decomps :
     rw [← h1, Set.mem_singleton_iff] at hmem
     have hv := congrArg Nonzero.val hmem; nomatch hv
 
-/-- Erratum #4 refutation of Example `\label{nos-20}`: the associated orthogonality space
+/-- Counterexample refuting Example 7.13: the associated orthogonality space
 `(Nonzero ExO6, ⊥)` of $O_6$ is not normal. -/
 theorem not_isNormal_exO6 : ¬ IsNormal (Nonzero ExO6) := by
   intro hNorm
   have hW := exO6_block_ad_two_decomps
   rcases (isNormal_iff.mp hNorm) hW.1 with ⟨p, _, hpuniq⟩
   exact hW.2.2.2 ((hpuniq _ hW.2.1).trans (hpuniq _ hW.2.2.1).symm)
+
+attribute [nolint defsWithUnderscore]
+  instDecidableEqExO6 instReprExO6 instReprExO6.repr ExO6.instFintype ExO6.instZero
+  ExO6.instOne ExO6.impTable ExO6.instLE ExO6.instDecidableLE ExO6.instBEAlgebra
+  ExO6.instBoundedBEAlgebra ExO6.instInvolutiveBEAlgebra ExO6.instImplicativeBEAlgebra
+  ExO6.instImplicativeOrtholattice ExO6.capTable exO6EquivBenzeneO6 nzA nzB nzC nzD nzOne
+  clA clB clC clD exO6EquivOrthoclosed
 
 end Papers.arxiv_2503_01848
 

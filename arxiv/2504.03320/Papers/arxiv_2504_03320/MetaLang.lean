@@ -22,9 +22,9 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
 /-!
-# Countable Skolemized first-order language `L_meta` and nonstandard extension `MStar`
+# Countable Skolemized first-order language `LMeta` and nonstandard extension `MStar`
 
-This module sets up the countable first-order meta-language `L_meta` expanding arithmetic on `ℕ`
+This module sets up the countable first-order meta-language `LMeta` expanding arithmetic on `ℕ`
 with:
 - Gödel codes for partial matchings (`PMatch m`), PHP decision trees (`PHPTree m`), and 1D tree
   families (`Fin (z + 1) → PHPTree m`).
@@ -36,7 +36,7 @@ with:
 
 Via compactness (`Theory.isSatisfiable_iff_isFinitelySatisfiable`) and Löwenheim–Skolem
 (`exists_elementarilyEquivalent_card_eq`), we obtain a countable nonstandard elementary extension
-`MStar : Type` of `ℕ_meta` containing a nonstandard element `n_ns : MStar`, together with the
+`MStar : Type` of `ℕ_meta` containing a nonstandard element `nNs : MStar`, together with the
 universal transfer principle `transfer_univ`.
 -/
 
@@ -571,9 +571,9 @@ theorem exists_extPigeon {m : ℕ} (ρ : PMatch m) (hcard : ρ.card < m) (p : Fi
       by simp [PMatch.insert_toFun]⟩
     rw [PMatch.card_insert ρ p h hp hh]
 
-/-! ## The countable first-order language `L_meta` -/
+/-! ## The countable first-order language `LMeta` -/
 
-/-- Function symbols of the Skolemized meta-language `L_meta`. -/
+/-- Function symbols of the Skolemized meta-language `LMeta`. -/
 inductive MetaFunc : ℕ → Type
   | zero : MetaFunc 0
   | one : MetaFunc 0
@@ -608,7 +608,7 @@ inductive MetaFunc : ℕ → Type
   | switchTree {ar : ℕ} : RelFormula ar → ℕ → ℕ → MetaFunc (ar + 2)
   | switchFam {ar : ℕ} : RelFormula (ar + 1) → ℕ → ℕ → MetaFunc (ar + 3)
 
-/-- Relation symbols of the Skolemized meta-language `L_meta`. -/
+/-- Relation symbols of the Skolemized meta-language `LMeta`. -/
 inductive MetaRel : ℕ → Type
   | le : MetaRel 2
   | oracle : ℕ → MetaRel 1
@@ -620,8 +620,8 @@ inductive MetaRel : ℕ → Type
   | isFam : MetaRel 4
   | treeRep {ar : ℕ} : RelFormula ar → MetaRel (ar + 4)
 
-/-- The countable Skolemized first-order language `L_meta`. -/
-abbrev L_meta : Language.{0, 0} := ⟨MetaFunc, MetaRel⟩
+/-- The countable Skolemized first-order language `LMeta`. -/
+abbrev LMeta : Language.{0, 0} := ⟨MetaFunc, MetaRel⟩
 
 private def encodeMetaFunc : (Σ n : ℕ, MetaFunc n) → ℕ
   | ⟨_, .zero⟩ => 0
@@ -719,15 +719,15 @@ private theorem encodeMetaRel_injective : Function.Injective encodeMetaRel := by
   | _ =>
     cases r₂ <;> simp only [encodeMetaRel] at h <;> first | rfl | omega
 
-theorem card_L_meta_le_aleph0 : L_meta.card ≤ ℵ₀ := by
-  have : Countable (Σ n, L_meta.Functions n) := encodeMetaFunc_injective.countable
-  have : Countable (Σ n, L_meta.Relations n) := encodeMetaRel_injective.countable
-  have : Countable L_meta.Symbols := inferInstance
+theorem card_L_meta_le_aleph0 : LMeta.card ≤ ℵ₀ := by
+  have : Countable (Σ n, LMeta.Functions n) := encodeMetaFunc_injective.countable
+  have : Countable (Σ n, LMeta.Relations n) := encodeMetaRel_injective.countable
+  have : Countable LMeta.Symbols := inferInstance
   exact Cardinal.mk_le_aleph0
 
-/-! ## Standard `L_meta`-structure on `ℕ` -/
+/-! ## Standard `LMeta`-structure on `ℕ` -/
 
-/-- Interpretation of `L_meta` function symbols on `ℕ`. -/
+/-- Interpretation of `LMeta` function symbols on `ℕ`. -/
 @[expose] noncomputable def natFunMap : ∀ {n : ℕ}, MetaFunc n → (Fin n → ℕ) → ℕ
   | _, .zero, _ => 0
   | _, .one, _ => 1
@@ -906,7 +906,7 @@ theorem card_L_meta_le_aleph0 : L_meta.card ≤ ℵ₀ := by
             F (Fin.cons ⟨j.1, by omega⟩ (fun i => ⟨w i, h.2.2.2.2.2.2 i⟩))⟩)
         (fun _ => 0)
 
-/-- Interpretation of `L_meta` relation symbols on `ℕ`. -/
+/-- Interpretation of `LMeta` relation symbols on `ℕ`. -/
 @[expose] def natRelMap : ∀ {n : ℕ}, MetaRel n → (Fin n → ℕ) → Prop
   | _, .le, v => v 0 ≤ v 1
   | _, .oracle idx, v => stdOracles idx (v 0)
@@ -1112,20 +1112,20 @@ theorem natRelMap_isFam (v : Fin 4 → ℕ) :
         encFam ⟨v 0, v 1, F⟩ = v 3 ∧ ∀ i, (F i).depth ≤ v 2 :=
   Iff.rfl
 
-/-- Standard `L_meta`-structure on `ℕ`. -/
-noncomputable instance instMetaStructNat : L_meta.Structure ℕ where
+/-- Standard `LMeta`-structure on `ℕ`. -/
+noncomputable instance instMetaStructNat : LMeta.Structure ℕ where
   funMap := natFunMap
   RelMap := natRelMap
 
-/-! ## Numeral terms in `L_meta` and existence of countable nonstandard `MStar` -/
+/-! ## Numeral terms in `LMeta` and existence of countable nonstandard `MStar` -/
 
-/-- Closed `L_meta`-term denoting the standard natural number `k`. -/
-@[expose] def metaNatTerm {α : Type*} : ℕ → L_meta.Term α
+/-- Closed `LMeta`-term denoting the standard natural number `k`. -/
+@[expose] def metaNatTerm {α : Type*} : ℕ → LMeta.Term α
   | 0 => Term.func MetaFunc.zero Fin.elim0
   | 1 => Term.func MetaFunc.one Fin.elim0
   | k + 1 => Term.func MetaFunc.add ![metaNatTerm k, Term.func MetaFunc.one Fin.elim0]
 
-theorem realize_metaNatTerm_eq {α β : Type*} {M : Type*} [L_meta.Structure M]
+theorem realize_metaNatTerm_eq {α β : Type*} {M : Type*} [LMeta.Structure M]
     (v : α → M) (w : β → M) (k : ℕ) :
     (metaNatTerm k).realize v = (metaNatTerm k).realize w := by
   induction k with
@@ -1135,8 +1135,8 @@ theorem realize_metaNatTerm_eq {α β : Type*} {M : Type*} [L_meta.Structure M]
   | succ k ih =>
     cases k with
     | zero =>
-      change (Term.func (L := L_meta) MetaFunc.one Fin.elim0).realize v =
-        (Term.func (L := L_meta) MetaFunc.one Fin.elim0).realize w
+      change (Term.func (L := LMeta) MetaFunc.one Fin.elim0).realize v =
+        (Term.func (L := LMeta) MetaFunc.one Fin.elim0).realize w
       simp only [Term.realize]
       congr 1; exact Subsingleton.elim _ _
     | succ k' =>
@@ -1145,8 +1145,8 @@ theorem realize_metaNatTerm_eq {α β : Type*} {M : Type*} [L_meta.Structure M]
       ext i
       fin_cases i
       · exact ih
-      · change (Term.func (L := L_meta) MetaFunc.one Fin.elim0).realize v =
-          (Term.func (L := L_meta) MetaFunc.one Fin.elim0).realize w
+      · change (Term.func (L := LMeta) MetaFunc.one Fin.elim0).realize v =
+          (Term.func (L := LMeta) MetaFunc.one Fin.elim0).realize w
         simp only [Term.realize]
         congr 1; exact Subsingleton.elim _ _
 
@@ -1161,45 +1161,45 @@ theorem realize_metaNatTerm_nat {α : Type*} (v : α → ℕ) (k : ℕ) :
       change (metaNatTerm (k' + 1)).realize v + 1 = k' + 2
       rw [ih]
 
-/-- Closed `L_meta[[Unit]]`-sentence asserting `k < c_ns`. -/
-private def nsLowerBoundSentence (k : ℕ) : L_meta[[Unit]].Sentence :=
-  let tK : L_meta[[Unit]].Term (Empty ⊕ Fin 0) :=
-    (L_meta.lhomWithConstants Unit).onTerm (metaNatTerm k)
-  let tC : L_meta[[Unit]].Term (Empty ⊕ Fin 0) :=
-    Constants.term (L_meta.con ())
-  (BoundedFormula.rel (L := L_meta[[Unit]])
-    ((L_meta.lhomWithConstants Unit).onRelation (MetaRel.le : L_meta.Relations 2)) ![tK, tC]) ⊓
+/-- Closed `LMeta[[Unit]]`-sentence asserting `k < c_ns`. -/
+private def nsLowerBoundSentence (k : ℕ) : LMeta[[Unit]].Sentence :=
+  let tK : LMeta[[Unit]].Term (Empty ⊕ Fin 0) :=
+    (LMeta.lhomWithConstants Unit).onTerm (metaNatTerm k)
+  let tC : LMeta[[Unit]].Term (Empty ⊕ Fin 0) :=
+    Constants.term (LMeta.con ())
+  (BoundedFormula.rel (L := LMeta[[Unit]])
+    ((LMeta.lhomWithConstants Unit).onRelation (MetaRel.le : LMeta.Relations 2)) ![tK, tC]) ⊓
     ∼(tK =' tC)
 
-/-- The `L_meta[[Unit]]`-theory extending `Th(ℕ_meta)` with `{ k < c_ns | k ∈ ℕ }`. -/
-private noncomputable def nonstandardTheory : L_meta[[Unit]].Theory :=
-  (L_meta.lhomWithConstants Unit).onTheory (L_meta.completeTheory ℕ) ∪
+/-- The `LMeta[[Unit]]`-theory extending `Th(ℕ_meta)` with `{ k < c_ns | k ∈ ℕ }`. -/
+private noncomputable def nonstandardTheory : LMeta[[Unit]].Theory :=
+  (LMeta.lhomWithConstants Unit).onTheory (LMeta.completeTheory ℕ) ∪
     Set.range nsLowerBoundSentence
 
 @[instance_reducible] private noncomputable def natWithConst (N : ℕ) :
-    L_meta[[Unit]].Structure ℕ :=
-  @Language.sumStructure L_meta (constantsOn Unit) ℕ _ (constantsOn.structure (fun _ => N))
+    LMeta[[Unit]].Structure ℕ :=
+  @Language.sumStructure LMeta (constantsOn Unit) ℕ _ (constantsOn.structure (fun _ => N))
 
 private theorem realize_nsLowerBoundSentence_nat (N k : ℕ) :
-    @Sentence.Realize L_meta[[Unit]] ℕ (natWithConst N) (nsLowerBoundSentence k) ↔ k < N := by
+    @Sentence.Realize LMeta[[Unit]] ℕ (natWithConst N) (nsLowerBoundSentence k) ↔ k < N := by
   let : (constantsOn Unit).Structure ℕ := constantsOn.structure (fun _ => N)
-  let : L_meta[[Unit]].Structure ℕ := natWithConst N
-  have : (L_meta.lhomWithConstants Unit).IsExpansionOn ℕ :=
+  let : LMeta[[Unit]].Structure ℕ := natWithConst N
+  have : (LMeta.lhomWithConstants Unit).IsExpansionOn ℕ :=
     LHom.sumInl_isExpansionOn ℕ
   change (nsLowerBoundSentence k).Realize ℕ ↔ k < N
   simp only [nsLowerBoundSentence, Sentence.Realize, Language.Formula.Realize,
     BoundedFormula.realize_inf, BoundedFormula.realize_bdEqual,
     BoundedFormula.Realize, LHom.realize_onTerm, realize_metaNatTerm_nat]
-  rw [(L_meta.lhomWithConstants Unit).map_onRelation]
+  rw [(LMeta.lhomWithConstants Unit).map_onRelation]
   have hK : ∀ v : Empty ⊕ Fin 0 → ℕ,
-      ((L_meta.lhomWithConstants Unit).onTerm
+      ((LMeta.lhomWithConstants Unit).onTerm
         (metaNatTerm (α := Empty ⊕ Fin 0) k)).realize v = k :=
     fun v => by rw [LHom.realize_onTerm, realize_metaNatTerm_nat]
   have hC : ∀ v : Empty ⊕ Fin 0 → ℕ,
-      @Term.realize L_meta[[Unit]] ℕ (natWithConst N) _ v
-        (Constants.term (L_meta.con ())) = N := fun _ => rfl
+      @Term.realize LMeta[[Unit]] ℕ (natWithConst N) _ v
+        (Constants.term (LMeta.con ())) = N := fun _ => rfl
   have hRel : ∀ f : Fin 2 → ℕ,
-      Structure.RelMap (L := L_meta) (M := ℕ) MetaRel.le f ↔ f 0 ≤ f 1 := fun _ => Iff.rfl
+      Structure.RelMap (L := LMeta) (M := ℕ) MetaRel.le f ↔ f 0 ≤ f 1 := fun _ => Iff.rfl
   rw [hRel]
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one, hK, hC]
   exact lt_iff_le_and_ne.symm
@@ -1225,10 +1225,10 @@ private theorem nonstandardTheory_isSatisfiable : nonstandardTheory.IsSatisfiabl
     if h : ∃ k : ℕ, nsLowerBoundSentence k = σ then h.choose else 0
   let N : ℕ := ks.sup id + 1
   let : (constantsOn Unit).Structure ℕ := constantsOn.structure (fun _ => N)
-  let : L_meta[[Unit]].Structure ℕ := natWithConst N
-  have : (L_meta.lhomWithConstants Unit).IsExpansionOn ℕ :=
+  let : LMeta[[Unit]].Structure ℕ := natWithConst N
+  have : (LMeta.lhomWithConstants Unit).IsExpansionOn ℕ :=
     LHom.sumInl_isExpansionOn ℕ
-  have : ℕ ⊨ (S : L_meta[[Unit]].Theory) := by
+  have : ℕ ⊨ (S : LMeta[[Unit]].Theory) := by
     rw [Theory.model_iff]
     intro σ hσ
     have hmem : σ ∈ nonstandardTheory := hS hσ
@@ -1246,25 +1246,25 @@ private theorem nonstandardTheory_isSatisfiable : nonstandardTheory.IsSatisfiabl
         rw [← heq_k]
         omega
       exact (realize_nsLowerBoundSentence_nat N k).mpr hk_lt
-  exact ⟨Theory.ModelType.of (S : L_meta[[Unit]].Theory) ℕ⟩
+  exact ⟨Theory.ModelType.of (S : LMeta[[Unit]].Theory) ℕ⟩
 
 /-- Existence of a countable nonstandard elementary extension of `ℕ_meta`. -/
 theorem exists_countable_nonstandard_model :
-    ∃ (M : Type) (_ : L_meta.Structure M) (_ : Countable M) (n : M),
-      M ⊨ L_meta.completeTheory ℕ ∧
+    ∃ (M : Type) (_ : LMeta.Structure M) (_ : Countable M) (n : M),
+      M ⊨ LMeta.completeTheory ℕ ∧
       ∀ k : ℕ,
         let tk : M := (metaNatTerm k).realize (Empty.elim : Empty → M)
-        Structure.RelMap (L := L_meta) MetaRel.le ![tk, n] ∧ tk ≠ n := by
+        Structure.RelMap (L := LMeta) MetaRel.le ![tk, n] ∧ tk ≠ n := by
   obtain ⟨M₀⟩ := nonstandardTheory_isSatisfiable
   have hM₀_mod : (M₀ : Type) ⊨ nonstandardTheory := inferInstance
   have hM₀_inf : Infinite M₀ := by
-    let : L_meta.Structure M₀ := (L_meta.lhomWithConstants Unit).reduct M₀
-    have : (L_meta.lhomWithConstants Unit).IsExpansionOn M₀ :=
+    let : LMeta.Structure M₀ := (LMeta.lhomWithConstants Unit).reduct M₀
+    have : (LMeta.lhomWithConstants Unit).IsExpansionOn M₀ :=
       LHom.isExpansionOn_reduct _ _
-    have hTh : (M₀ : Type) ⊨ L_meta.completeTheory ℕ := by
+    have hTh : (M₀ : Type) ⊨ LMeta.completeTheory ℕ := by
       rw [Theory.model_iff]
       intro σ hσ
-      have h1 : (M₀ : Type) ⊨ (L_meta.lhomWithConstants Unit).onSentence σ :=
+      have h1 : (M₀ : Type) ⊨ (LMeta.lhomWithConstants Unit).onSentence σ :=
         Theory.realize_sentence_of_mem nonstandardTheory (Or.inl ⟨σ, hσ, rfl⟩)
       rw [LHom.realize_onSentence] at h1
       exact h1
@@ -1272,7 +1272,7 @@ theorem exists_countable_nonstandard_model :
       (fun k : ℕ => (metaNatTerm k).realize (Empty.elim : Empty → M₀)) ?_
     intro k₁ k₂ h
     by_contra hne
-    let σ : L_meta.Sentence :=
+    let σ : LMeta.Sentence :=
       ∼((metaNatTerm (α := Empty ⊕ Fin 0) k₁) =' (metaNatTerm k₂))
     have hNat : ℕ ⊨ σ := by
       simp only [σ, Sentence.Realize, Language.Formula.Realize, BoundedFormula.realize_not,
@@ -1284,23 +1284,23 @@ theorem exists_countable_nonstandard_model :
     rw [realize_metaNatTerm_eq _ (Empty.elim : Empty → M₀) k₁,
       realize_metaNatTerm_eq _ (Empty.elim : Empty → M₀) k₂] at hM₀_σ
     exact hM₀_σ h
-  have hcard : L_meta[[Unit]].card ≤ ℵ₀ := by
+  have hcard : LMeta[[Unit]].card ≤ ℵ₀ := by
     rw [card_withConstants]
     simp only [lift_id, mk_fintype, Fintype.card_unique, Nat.cast_one]
     exact (add_le_add card_L_meta_le_aleph0 le_rfl).trans (le_of_eq (Cardinal.add_one_eq le_rfl))
   obtain ⟨N, hEq, hNcard⟩ :=
-    exists_elementarilyEquivalent_card_eq L_meta[[Unit]] M₀ ℵ₀ le_rfl
+    exists_elementarilyEquivalent_card_eq LMeta[[Unit]] M₀ ℵ₀ le_rfl
       (by rw [Cardinal.lift_id, Cardinal.lift_id]; exact hcard)
   have hN_mod : (N : Type) ⊨ nonstandardTheory := hEq.theory_model_iff.mp hM₀_mod
-  let : L_meta.Structure N := (L_meta.lhomWithConstants Unit).reduct N
-  have : (L_meta.lhomWithConstants Unit).IsExpansionOn N :=
+  let : LMeta.Structure N := (LMeta.lhomWithConstants Unit).reduct N
+  have : (LMeta.lhomWithConstants Unit).IsExpansionOn N :=
     LHom.isExpansionOn_reduct _ _
   have hN_cnt : Countable N := Cardinal.mk_le_aleph0_iff.mp (le_of_eq hNcard)
   refine ⟨N, inferInstance, hN_cnt,
-    (Constants.term (L_meta.con ())).realize (Empty.elim : Empty → N), ?_, ?_⟩
+    (Constants.term (LMeta.con ())).realize (Empty.elim : Empty → N), ?_, ?_⟩
   · rw [Theory.model_iff]
     intro σ hσ
-    have h1 : (N : Type) ⊨ (L_meta.lhomWithConstants Unit).onSentence σ :=
+    have h1 : (N : Type) ⊨ (LMeta.lhomWithConstants Unit).onSentence σ :=
       Theory.realize_sentence_of_mem nonstandardTheory (Or.inl ⟨σ, hσ, rfl⟩)
     rw [LHom.realize_onSentence] at h1
     exact h1
@@ -1310,32 +1310,32 @@ theorem exists_countable_nonstandard_model :
     simp only [nsLowerBoundSentence, Sentence.Realize, Language.Formula.Realize,
       BoundedFormula.realize_inf, BoundedFormula.realize_bdEqual,
       BoundedFormula.Realize, LHom.realize_onTerm] at h1
-    rw [(L_meta.lhomWithConstants Unit).map_onRelation] at h1
+    rw [(LMeta.lhomWithConstants Unit).map_onRelation] at h1
     have hK : (metaNatTerm (α := Empty ⊕ Fin 0) k).realize
         (Sum.elim (default : Empty → N) (default : Fin 0 → N)) =
         (metaNatTerm (α := Empty) k).realize Empty.elim :=
       realize_metaNatTerm_eq _ _ k
-    have hC : (Constants.term (L_meta.con ())).realize
+    have hC : (Constants.term (LMeta.con ())).realize
         (Sum.elim (default : Empty → N) (default : Fin 0 → N)) =
-        (Constants.term (L_meta.con ())).realize Empty.elim := by
+        (Constants.term (LMeta.con ())).realize Empty.elim := by
       simp only [Constants.term, Term.realize]
       congr 1; exact Subsingleton.elim _ _
-    have h1' : Structure.RelMap (L := L_meta) (M := N) MetaRel.le
+    have h1' : Structure.RelMap (L := LMeta) (M := N) MetaRel.le
         ![(metaNatTerm (α := Empty) k).realize (Empty.elim : Empty → N),
-          (Constants.term (L_meta.con ())).realize (Empty.elim : Empty → N)] ∧
+          (Constants.term (LMeta.con ())).realize (Empty.elim : Empty → N)] ∧
         (metaNatTerm (α := Empty) k).realize (Empty.elim : Empty → N) ≠
-          (Constants.term (L_meta.con ())).realize (Empty.elim : Empty → N) := by
+          (Constants.term (LMeta.con ())).realize (Empty.elim : Empty → N) := by
       rcases h1 with ⟨hle, hne⟩
       refine ⟨?_, ?_⟩
       · have hvec : (fun i : Fin 2 =>
-            (![(L_meta.lhomWithConstants Unit).onTerm (metaNatTerm (α := Empty ⊕ Fin 0) k),
-              Constants.term (L_meta.con ())] i).realize
+            (![(LMeta.lhomWithConstants Unit).onTerm (metaNatTerm (α := Empty ⊕ Fin 0) k),
+              Constants.term (LMeta.con ())] i).realize
               (Sum.elim (default : Empty → N) (default : Fin 0 → N))) =
             ![(metaNatTerm (α := Empty) k).realize Empty.elim,
-              (Constants.term (L_meta.con ())).realize Empty.elim] := by
+              (Constants.term (LMeta.con ())).realize Empty.elim] := by
           ext i
           refine Fin.cases ?_ (Fin.cases ?_ fun j => Fin.elim0 j) i
-          · change ((L_meta.lhomWithConstants Unit).onTerm
+          · change ((LMeta.lhomWithConstants Unit).onTerm
                 (metaNatTerm (α := Empty ⊕ Fin 0) k)).realize
               (Sum.elim (default : Empty → N) (default : Fin 0 → N)) =
               (metaNatTerm (α := Empty) k).realize Empty.elim
@@ -1352,26 +1352,26 @@ theorem exists_countable_nonstandard_model :
 @[expose] noncomputable def MStar : Type :=
   exists_countable_nonstandard_model.choose
 
-noncomputable instance instMetaStructMStar : L_meta.Structure MStar :=
+noncomputable instance instMetaStructMStar : LMeta.Structure MStar :=
   exists_countable_nonstandard_model.choose_spec.choose
 
 instance instCountableMStar : Countable MStar :=
   exists_countable_nonstandard_model.choose_spec.choose_spec.choose
 
-/-- Fixed nonstandard element `n_ns : MStar` strictly exceeding every standard numeral. -/
-@[expose] noncomputable def n_ns : MStar :=
+/-- Fixed nonstandard element `nNs : MStar` strictly exceeding every standard numeral. -/
+@[expose] noncomputable def nNs : MStar :=
   exists_countable_nonstandard_model.choose_spec.choose_spec.choose_spec.choose
 
-instance instMStarModelsCompleteTheory : MStar ⊨ L_meta.completeTheory ℕ :=
+instance instMStarModelsCompleteTheory : MStar ⊨ LMeta.completeTheory ℕ :=
   exists_countable_nonstandard_model.choose_spec.choose_spec.choose_spec.choose_spec.1
 
-/-- Universal transfer from `ℕ_meta` to `MStar`: any `L_meta`-sentence true in `ℕ` holds in
+/-- Universal transfer from `ℕ_meta` to `MStar`: any `LMeta`-sentence true in `ℕ` holds in
 `MStar`. -/
-theorem transfer_sentence (σ : L_meta.Sentence) (h : ℕ ⊨ σ) : MStar ⊨ σ :=
+theorem transfer_sentence (σ : LMeta.Sentence) (h : ℕ ⊨ σ) : MStar ⊨ σ :=
   (realize_iff_of_model_completeTheory ℕ MStar σ).mpr h
 
 /-- Universal transfer for `k`-variable `BoundedFormula`s from `ℕ_meta` to `MStar`. -/
-theorem transfer_univ {k : ℕ} (φ : L_meta.BoundedFormula Empty k)
+theorem transfer_univ {k : ℕ} (φ : LMeta.BoundedFormula Empty k)
     (hNat : ∀ v : Fin k → ℕ, φ.Realize Empty.elim v) :
     ∀ v : Fin k → MStar, φ.Realize Empty.elim v := by
   have h1 : ℕ ⊨ φ.alls := by
@@ -1388,18 +1388,18 @@ theorem transfer_univ {k : ℕ} (φ : L_meta.BoundedFormula Empty k)
   (metaNatTerm k).realize (Empty.elim : Empty → MStar)
 
 /-- `msNat 0` equals the interpretation of `MetaFunc.zero` in `MStar`. -/
-theorem msNat_zero_eq : msNat 0 = Structure.funMap (L := L_meta) MetaFunc.zero Fin.elim0 := by
+theorem msNat_zero_eq : msNat 0 = Structure.funMap (L := LMeta) MetaFunc.zero Fin.elim0 := by
   simp only [msNat, metaNatTerm, Term.realize]
   congr 1; exact Subsingleton.elim _ _
 
 /-- `msNat 1` equals the interpretation of `MetaFunc.one` in `MStar`. -/
-theorem msNat_one_eq : msNat 1 = Structure.funMap (L := L_meta) MetaFunc.one Fin.elim0 := by
+theorem msNat_one_eq : msNat 1 = Structure.funMap (L := LMeta) MetaFunc.one Fin.elim0 := by
   simp only [msNat, metaNatTerm, Term.realize]
   congr 1; exact Subsingleton.elim _ _
 
-/-- `n_ns` strictly exceeds every standard numeral `msNat k`. -/
+/-- `nNs` strictly exceeds every standard numeral `msNat k`. -/
 theorem msNat_lt_n_ns (k : ℕ) :
-    Structure.RelMap (L := L_meta) MetaRel.le ![msNat k, n_ns] ∧ msNat k ≠ n_ns :=
+    Structure.RelMap (L := LMeta) MetaRel.le ![msNat k, nNs] ∧ msNat k ≠ nNs :=
   exists_countable_nonstandard_model.choose_spec.choose_spec.choose_spec.choose_spec.2 k
 
 end Papers.arxiv_2504_03320

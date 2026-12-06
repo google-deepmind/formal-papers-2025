@@ -19,7 +19,7 @@ import TauCeti.Probability.Renewal.Restart.Exponential
 # Finite-Horizon Random Time-Change Theorem on `[0, T]`
 
 This file proves the finite-horizon version of Meyer's random time-change theorem
-(`\label{thm:time_change}`, `random_time_change_on_Icc`) on any `[0, T]` without requiring
+(Theorem 4.1, `random_time_change_on_Icc`) on any `[0, T]` without requiring
 divergence of the integrated intensity `Λ` as `t → ∞`, by adjoining an independent unit-rate
 exponential renewal Poisson process on `(T, ∞)`.
 
@@ -29,7 +29,7 @@ exponential renewal Poisson process on `(T, ∞)`.
 
 ## Source correspondence
 
-* Appendix / Theorem `\label{thm:time_change}`: finite-horizon extension and pathwise match on
+* Appendix / Theorem 4.1: finite-horizon extension and pathwise match on
   `0 ≤ u < Λ_T`.
 -/
 
@@ -350,7 +350,7 @@ private lemma exists_unitPoissonProcess :
   exact ⟨P₀, inferInstance, ℱ₀, N₀, hN₀_adap, hN₀_nonpos, hN₀_mono, hN₀_rc, hN₀_jump,
     hN₀_indep_law, hN₀_intensity⟩
 
-/-- **Finite-Horizon Random Time-Change Theorem on `[0, T]`** (`\label{thm:time_change}`):
+/-- **Finite-Horizon Random Time-Change Theorem on `[0, T]`** (Theorem 4.1):
 for any `(ℱ, P)`-counting process `H` with stochastic intensity `r` on `[0, ∞)` and any finite
 horizon `T ≥ 0` (with no divergence requirement on `Λ`), extending `(Ω, m, P)` by an independent
 unit-rate Poisson process yields a coupled probability space `(Ω', m', P')`, a measure-preserving

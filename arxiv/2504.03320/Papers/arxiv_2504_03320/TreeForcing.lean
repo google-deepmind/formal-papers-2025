@@ -159,34 +159,34 @@ universe u v
 
 theorem eval_eq {N : Type u} {S : Type v} (M : TwoSortedStruct N S)
     (U : ℕ → N → Prop) (R : N → Prop) {n : ℕ} (v : Fin n → N) (t₁ t₂ : BATerm n) :
-    (RelFormula.eq t₁ t₂).eval M U R v ↔ t₁.eval M v = t₂.eval M v := Iff.rfl
+    (RelFormula.eq t₁ t₂).eval M U R v ↔ t₁.eval M v = t₂.eval M v := by rfl
 
 theorem eval_le {N : Type u} {S : Type v} (M : TwoSortedStruct N S)
     (U : ℕ → N → Prop) (R : N → Prop) {n : ℕ} (v : Fin n → N) (t₁ t₂ : BATerm n) :
-    (RelFormula.le t₁ t₂).eval M U R v ↔ M.le (t₁.eval M v) (t₂.eval M v) := Iff.rfl
+    (RelFormula.le t₁ t₂).eval M U R v ↔ M.le (t₁.eval M v) (t₂.eval M v) := by rfl
 
 theorem eval_memU {N : Type u} {S : Type v} (M : TwoSortedStruct N S)
     (U : ℕ → N → Prop) (R : N → Prop) {n : ℕ} (v : Fin n → N) (k : ℕ) (t : BATerm n) :
-    (RelFormula.memU k t).eval M U R v ↔ U k (t.eval M v) := Iff.rfl
+    (RelFormula.memU k t).eval M U R v ↔ U k (t.eval M v) := by rfl
 
 theorem eval_memR {N : Type u} {S : Type v} (M : TwoSortedStruct N S)
     (U : ℕ → N → Prop) (R : N → Prop) {n : ℕ} (v : Fin n → N) (t : BATerm n) :
-    (RelFormula.memR t).eval M U R v ↔ R (t.eval M v) := Iff.rfl
+    (RelFormula.memR t).eval M U R v ↔ R (t.eval M v) := by rfl
 
 theorem eval_bot {N : Type u} {S : Type v} (M : TwoSortedStruct N S)
     (U : ℕ → N → Prop) (R : N → Prop) {n : ℕ} (v : Fin n → N) :
-    (RelFormula.bot (n := n)).eval M U R v ↔ False := Iff.rfl
+    (RelFormula.bot (n := n)).eval M U R v ↔ False := by rfl
 
 theorem eval_imp {N : Type u} {S : Type v} (M : TwoSortedStruct N S)
     (U : ℕ → N → Prop) (R : N → Prop) {n : ℕ} (v : Fin n → N) (φ ψ : RelFormula n) :
-    (RelFormula.imp φ ψ).eval M U R v ↔ (φ.eval M U R v → ψ.eval M U R v) := Iff.rfl
+    (RelFormula.imp φ ψ).eval M U R v ↔ (φ.eval M U R v → ψ.eval M U R v) := by rfl
 
 theorem eval_bAllNum {N : Type u} {S : Type v} (M : TwoSortedStruct N S)
     (U : ℕ → N → Prop) (R : N → Prop) {n : ℕ} (v : Fin n → N)
     (bnd : BATerm n) (ψ : RelFormula (n + 1)) :
     (RelFormula.bAllNum bnd ψ).eval M U R v ↔
       ∀ a : N, (M.le a (bnd.eval M v) ∧ a ≠ bnd.eval M v) → ψ.eval M U R (Fin.cons a v) :=
-  Iff.rfl
+  by rfl
 
 /-- Relabel free number variables in a `RelFormula`. -/
 @[expose] def relabel {n n' : ℕ} (f : Fin n → Fin n') : RelFormula n → RelFormula n'

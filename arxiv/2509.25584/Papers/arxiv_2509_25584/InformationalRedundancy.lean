@@ -53,16 +53,16 @@ Skipping in Vision-Language Models" (`arXiv:2509.25584v1`):
 
 ## Source correspondence
 
-- `\label{thm:fano}` (`arXiv:2509.25584v1`, citing Duchi and Wainwright 2013):
+- Theorem 3 (`example_paper.tex:753–758`, `arXiv:2509.25584v1`, citing Duchi and Wainwright 2013):
   `continuum_fano_ofReal_le`, `continuum_fano_ereal_le`, `continuum_fano_sSup_ereal_le`,
   `continuum_fano_binEntropy_le`, `continuum_fano_log_two_le`, `continuum_fano_sSup_log_two_le`.
-- `\label{thm:infolow}` (`arXiv:2509.25584v1`, citing Braun and Pokutta 2015, Proposition 2.2):
-  `braunPokutta_mutualInfo_ofReal_le`, `braunPokutta_mutualInfo_ereal_le`,
+- Theorem 4 (`example_paper.tex:772–778`, `arXiv:2509.25584v1`, citing Braun and Pokutta 2015,
+  Proposition 2.2): `braunPokutta_mutualInfo_ofReal_le`, `braunPokutta_mutualInfo_ereal_le`,
   `braunPokutta_mutualInfo_sInf_sSup_ereal_le`, `braunPokutta_mutualInfo_le`,
   `braunPokutta_mutualInfo_le_discrete`.
-- `\label{cor:infored}` (`arXiv:2509.25584v1`, citing Braun and Pokutta 2015, Corollary 2.3) and
-  Section 3.2: `braunPokutta_condEntropy_le`, `braunPokutta_condEntropy_sInf_sSup_le`,
-  `isInformationalRedundant_of_isProximalRedundant`.
+- Corollary 4 (`example_paper.tex:780–788`, `arXiv:2509.25584v1`, citing Braun and Pokutta 2015,
+  Corollary 2.3) and Section 3.2: `braunPokutta_condEntropy_le`,
+  `braunPokutta_condEntropy_sInf_sSup_le`, `isInformationalRedundant_of_isProximalRedundant`.
 
 ## Formalization notes
 

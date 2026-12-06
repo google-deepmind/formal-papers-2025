@@ -18,54 +18,62 @@ public import Papers.arxiv_2504_19933.Agent
 /-!
 # Actor-Critic Readouts, Baseline Policies, and Worked Observation MDP Verification
 
-Formalizes the actor-critic readouts of Section 4.3, the baseline assignment heuristics of
-Section 6.1, and the worked 3-resource, 2-activity example of `arXiv:2504.19933v1` under standard
-Lean axioms:
+Formalizes the actor-critic readouts of Section 4.3, the per-activity FIFO tie-breaking rule of
+Section 4.2, the baseline assignment heuristics of Section 6.1, and the worked 3-resource,
+2-activity example of `arXiv:2504.19933v1` under standard Lean axioms:
 
 - **Masked actor policy and critic readout**: feasibility predicate `AssignmentNode.IsFeasible`,
   masked Boltzmann/softmax probabilities `maskedPolicyProb`, `maskedPolicyPMF`, stationary policy
   lift `maskedStationaryPolicy`, masked log-softmax identity, uniform `randomPolicyPMF`
   specialization (`z = 0`), and affine critic readout `criticValueReadout`.
-- **Baseline assignment heuristics**: `IsFIFOCaseSelection` and `IsSPTAssignment` with existence
-  theorems on every feasible DTAP state and realization as a valid `IsFeasibleCaseAssignment`.
+- **Per-activity FIFO tie-breaking and Section 6.1 baseline heuristics**: per-activity FIFO case
+  selection `IsFIFOCaseSelection` (`04_method.tex:68`), global cross-activity FIFO baseline
+  `IsFIFOBaselineAssignment` (`06_results.tex:3`), and SPT assignment `IsSPTAssignment`, with
+  existence theorems on every feasible DTAP state and realization as `IsFeasibleCaseAssignment`.
 - **Worked 3-resource, 2-activity example**: `fig4DTAP`, `fig4InitialState`, `fig4PostAssignState`,
-  `fig4Transition`, joint verification of `\cref{fig:bipartite_graph}` and
-  `\cref{fig:assignment_graph}` (showing `(c, β)` drops from `bipartiteObsGraph` and is isolated
-  to its self-loop in `observationDigraph`), and `fig4ObservationMDP` verifying the Bellman
-  expectation equation under `maskedStationaryPolicy`.
+  `fig4Transition`, joint verification of Figure 4 and
+  Figure 5 (showing `(c, β)` drops from `bipartiteObsGraph` and is isolated
+  to its self-loop in `observationDigraph`), `fig4InitialState_fifo_vs_spt_witness`, and
+  `fig4ObservationMDP` verifying the Bellman expectation equation under `maskedStationaryPolicy`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.19933».AssignmentNode.IsFeasible`,
-  `Papers.«arxiv-2504.19933».feasibleAssignmentFinset`.
-- `Papers.«arxiv-2504.19933».maskedPolicyProb`, `Papers.«arxiv-2504.19933».maskedPolicyPMF`,
-  `Papers.«arxiv-2504.19933».maskedStationaryPolicy`,
-  `Papers.«arxiv-2504.19933».randomPolicyPMF`,
-  `Papers.«arxiv-2504.19933».criticValueReadout`.
-- `Papers.«arxiv-2504.19933».IsFIFOCaseSelection`, `Papers.«arxiv-2504.19933».IsSPTAssignment`,
-  `Papers.«arxiv-2504.19933».IsSPTAssignment.exists_fifo_feasibleCaseAssignment`.
-- `Papers.«arxiv-2504.19933».fig4DTAP`, `Papers.«arxiv-2504.19933».fig4Transition`,
-  `Papers.«arxiv-2504.19933».fig4_observation_ratios_and_transitions`,
-  `Papers.«arxiv-2504.19933».fig4_bipartiteObsGraph_transitions`,
-  `Papers.«arxiv-2504.19933».fig4ObservationMDP`,
-  `Papers.«arxiv-2504.19933».fig4ObservationMDP_valueFunction_maskedStationaryPolicy`.
+- `Papers.arxiv_2504_19933.AssignmentNode.IsFeasible`,
+  `Papers.arxiv_2504_19933.feasibleAssignmentFinset`.
+- `Papers.arxiv_2504_19933.maskedPolicyProb`, `Papers.arxiv_2504_19933.maskedPolicyPMF`,
+  `Papers.arxiv_2504_19933.maskedStationaryPolicy`,
+  `Papers.arxiv_2504_19933.randomPolicyPMF`,
+  `Papers.arxiv_2504_19933.criticValueReadout`.
+- `Papers.arxiv_2504_19933.IsFIFOCaseSelection`,
+  `Papers.arxiv_2504_19933.IsFIFOBaselineAssignment`,
+  `Papers.arxiv_2504_19933.exists_isFIFOBaselineAssignment`,
+  `Papers.arxiv_2504_19933.IsSPTAssignment`,
+  `Papers.arxiv_2504_19933.IsSPTAssignment.exists_fifo_feasibleCaseAssignment`.
+- `Papers.arxiv_2504_19933.fig4DTAP`, `Papers.arxiv_2504_19933.fig4Transition`,
+  `Papers.arxiv_2504_19933.fig4_observation_ratios_and_transitions`,
+  `Papers.arxiv_2504_19933.fig4_bipartiteObsGraph_transitions`,
+  `Papers.arxiv_2504_19933.fig4InitialState_fifo_vs_spt_witness`,
+  `Papers.arxiv_2504_19933.fig4ObservationMDP`,
+  `Papers.arxiv_2504_19933.fig4ObservationMDP_valueFunction_maskedStationaryPolicy`.
 
 ## Source correspondence
 
 Corresponds to `04_method.tex` (L67–79, L104–134) and
 `06_results.tex` (L1–4) (`arXiv:2504.19933v1`):
-- Actor-critic readouts & baselines (`04_method.tex:68, 131-133`, `06_results.tex:3`):
-  `maskedPolicyProb`, `maskedPolicyPMF`, `maskedStationaryPolicy`, `randomPolicyPMF`,
-  `criticValueReadout`, `IsFIFOCaseSelection`, `IsSPTAssignment`.
-- Worked diagrams (`\cref{fig:bipartite_graph}`, `\cref{fig:assignment_graph}`): `fig4DTAP`,
+- Actor-critic readouts & per-activity FIFO (`04_method.tex:68, 131-133`):
+  `maskedPolicyProb`, `maskedPolicyPMF`, `maskedStationaryPolicy`, `criticValueReadout`,
+  `IsFIFOCaseSelection`.
+- Section 6.1 baseline heuristics (`06_results.tex:3`):
+  `randomPolicyPMF` (`Random`), `IsFIFOBaselineAssignment` (`FIFO`), `IsSPTAssignment` (`SPT`).
+- Worked diagrams (Figure 4, Figure 5): `fig4DTAP`,
   `fig4Transition`, `fig4_bipartiteObsGraph_transitions`, `fig4_observation_ratios_and_transitions`,
   `fig4ObservationMDP`.
 
 ## Formalization notes
 
-In `\cref{fig:assignment_graph}`, node `(β, c)` is printed with feature `1`, whereas
-`04_method.tex:67` and `\cref{fig:bipartite_graph}` state average completion time `2`; `fig4DTAP`
-follows `04_method.tex:67` and `\cref{fig:bipartite_graph}`.
+In Figure 5, node `(β, c)` is printed with feature `1`, whereas
+`04_method.tex:67` and Figure 4 state average completion time `2`; `fig4DTAP`
+follows `04_method.tex:67` and Figure 4.
 -/
 
 public section
@@ -92,7 +100,7 @@ def AssignmentNode.IsFeasible (P : DTAPInstance M L) (s : DTAPState M L)
 
 @[simp, grind =] lemma AssignmentNode.isFeasible_iff (P : DTAPInstance M L) (s : DTAPState M L)
     (j : AssignmentNode P.resourcePairs) :
-    j.IsFeasible P s ↔ s.IsFeasiblePair P j.pair.1.1 j.pair.1.2 := (Iff.rfl)
+    j.IsFeasible P s ↔ s.IsFeasiblePair P j.pair.1.1 j.pair.1.2 := by rfl
 
 /-- Finite subset of selectable (feasible) assignment nodes in state `s`. -/
 def feasibleAssignmentFinset (P : DTAPInstance M L) (s : DTAPState M L) :
@@ -271,7 +279,7 @@ def criticValueReadout {P : DTAPInstance M L} {d : ℕ}
 @[simp, grind =] lemma criticValueReadout_apply {P : DTAPInstance M L} {d : ℕ}
     (emb : AssignmentNode P.resourcePairs → (Fin d → ℝ))
     (readout : (Fin d → ℝ) →ᵃ[ℝ] ℝ) :
-    criticValueReadout emb readout = readout (∑ j : AssignmentNode P.resourcePairs, emb j) := (rfl)
+    criticValueReadout emb readout = readout (∑ j : AssignmentNode P.resourcePairs, emb j) := by rfl
 
 /-- Linear-plus-bias decomposition of `criticValueReadout` across assignment nodes. -/
 theorem criticValueReadout_eq_sum_linear_add_const {P : DTAPInstance M L} {d : ℕ}
@@ -283,18 +291,19 @@ theorem criticValueReadout_eq_sum_linear_add_const {P : DTAPInstance M L} {d : �
       (∑ j : AssignmentNode P.resourcePairs, emb j) +ᵥ (0 : Fin d → ℝ) := by simp
   rw [criticValueReadout_apply, hvadd, AffineMap.map_vadd, map_sum, vadd_eq_add]
 
-/-- First-In-First-Out (FIFO) case selection for activity `l`: selects an active case `c ∈ C^a_τ`
-with `c.activity = l` minimizing `arrivalTime` among all active cases at activity `l`. -/
+/-- Per-activity First-In-First-Out (FIFO) tie-breaking rule (`04_method.tex:68`): for a fixed
+activity `l`, selects an active case `c ∈ C^a_τ` with `c.activity = l` minimizing `arrivalTime`
+among all active cases at activity `l`. -/
 def IsFIFOCaseSelection {M : Type u} {L : Type v}
     (s : DTAPState M L) (l : L) (c : DTAPCase L) : Prop :=
   c ∈ s.activeCases ∧ c.activity = l ∧
     ∀ c' ∈ s.activeCases, c'.activity = l → c.arrivalTime ≤ c'.arrivalTime
 
-@[simp, grind =] lemma isFIFOCaseSelection_iff {M : Type u} {L : Type v}
+@[grind =] lemma isFIFOCaseSelection_iff {M : Type u} {L : Type v}
     (s : DTAPState M L) (l : L) (c : DTAPCase L) :
     IsFIFOCaseSelection s l c ↔
       c ∈ s.activeCases ∧ c.activity = l ∧
-        ∀ c' ∈ s.activeCases, c'.activity = l → c.arrivalTime ≤ c'.arrivalTime := (Iff.rfl)
+        ∀ c' ∈ s.activeCases, c'.activity = l → c.arrivalTime ≤ c'.arrivalTime := by rfl
 
 /-- Existence of a FIFO-selected active case whenever `C^a_τ` contains a case at activity `l`. -/
 theorem exists_isFIFOCaseSelection {M : Type u} {L : Type v}
@@ -310,20 +319,77 @@ theorem exists_isFIFOCaseSelection {M : Type u} {L : Type v}
   exact ⟨c, hc_mem, hc_act, fun c' hc'_mem hc'_act ↦
     hcmin c' (Multiset.mem_toFinset.mpr (Multiset.mem_filter.mpr ⟨hc'_mem, hc'_act⟩))⟩
 
-/-- Shortest Processing Time (SPT) assignment heuristic: selects a feasible assignment node
-`j ∈ J` minimizing `assignmentFeature P j = μ_{(l,m)}` over all feasible assignments. -/
+/-- Section 6.1 global **FIFO** baseline assignment heuristic (`06_results.tex:3`): selects a
+feasible `(resource, case)` assignment `(m, c)` prioritizing cases across all activities according
+to earliest system arrival time `c.arrivalTime`. -/
+def IsFIFOBaselineAssignment (P : DTAPInstance M L) (s : DTAPState M L)
+    (m : M) (c : DTAPCase L) : Prop :=
+  s.IsFeasibleCaseAssignment P m c ∧
+    ∀ m' : M, ∀ c' : DTAPCase L, s.IsFeasibleCaseAssignment P m' c' →
+      c.arrivalTime ≤ c'.arrivalTime
+
+@[grind =] lemma isFIFOBaselineAssignment_iff (P : DTAPInstance M L) (s : DTAPState M L)
+    (m : M) (c : DTAPCase L) :
+    IsFIFOBaselineAssignment P s m c ↔
+      s.IsFeasibleCaseAssignment P m c ∧
+        ∀ m' : M, ∀ c' : DTAPCase L, s.IsFeasibleCaseAssignment P m' c' →
+          c.arrivalTime ≤ c'.arrivalTime := by rfl
+
+/-- Every global FIFO baseline assignment `(m, c)` induces a feasible `(activity, resource)` pair
+`(c.activity, m)`. -/
+theorem IsFIFOBaselineAssignment.isFeasiblePair {P : DTAPInstance M L} {s : DTAPState M L}
+    {m : M} {c : DTAPCase L} (hfifo : IsFIFOBaselineAssignment P s m c) :
+    s.IsFeasiblePair P c.activity m := by
+  obtain ⟨hm, hc, hrel⟩ := (s.isFeasibleCaseAssignment_iff P m c).mp hfifo.1
+  exact (s.isFeasiblePair_iff P c.activity m).mpr ⟨hrel, hm, c, hc, rfl⟩
+
+/-- Every global FIFO baseline assignment `(m, c)` automatically satisfies the per-activity FIFO
+tie-breaking rule `IsFIFOCaseSelection s c.activity c`. -/
+theorem IsFIFOBaselineAssignment.isFIFOCaseSelection {P : DTAPInstance M L} {s : DTAPState M L}
+    {m : M} {c : DTAPCase L} (hfifo : IsFIFOBaselineAssignment P s m c) :
+    IsFIFOCaseSelection s c.activity c := by
+  obtain ⟨hm, hc, hrel⟩ := (s.isFeasibleCaseAssignment_iff P m c).mp hfifo.1
+  refine ⟨hc, rfl, fun c' hc' hact' ↦ ?_⟩
+  have hfeas' : s.IsFeasibleCaseAssignment P m c' :=
+    (s.isFeasibleCaseAssignment_iff P m c').mpr ⟨hm, hc', hact'.symm ▸ hrel⟩
+  exact hfifo.2 m c' hfeas'
+
+/-- Existence of a global Section 6.1 FIFO baseline assignment `(m, c)` whenever
+`s.HasFeasibleAssignment P`. -/
+theorem exists_isFIFOBaselineAssignment (P : DTAPInstance M L) {s : DTAPState M L}
+    (hs : s.HasFeasibleAssignment P) :
+    ∃ m : M, ∃ c : DTAPCase L, IsFIFOBaselineAssignment P s m c := by
+  classical
+  let feasCases : Finset (DTAPCase L) :=
+    s.activeCases.toFinset.filter (fun c ↦ ∃ m : M, s.IsFeasibleCaseAssignment P m c)
+  obtain ⟨l₀, m₀, hpair₀⟩ := (s.hasFeasibleAssignment_iff P).mp hs
+  obtain ⟨hl₀m₀, hm₀, c₀, hc₀, hact₀⟩ := (s.isFeasiblePair_iff P l₀ m₀).mp hpair₀
+  have hfeas₀ : s.IsFeasibleCaseAssignment P m₀ c₀ :=
+    (s.isFeasibleCaseAssignment_iff P m₀ c₀).mpr ⟨hm₀, hc₀, hact₀.symm ▸ hl₀m₀⟩
+  have hne : feasCases.Nonempty :=
+    ⟨c₀, Finset.mem_filter.mpr ⟨Multiset.mem_toFinset.mpr hc₀, m₀, hfeas₀⟩⟩
+  obtain ⟨c, hc_mem, hc_min⟩ := Finset.exists_min_image feasCases DTAPCase.arrivalTime hne
+  obtain ⟨_, m, hfeas⟩ := Finset.mem_filter.mp hc_mem
+  refine ⟨m, c, hfeas, fun m' c' hfeas' ↦ hc_min c' ?_⟩
+  exact Finset.mem_filter.mpr
+    ⟨Multiset.mem_toFinset.mpr ((s.isFeasibleCaseAssignment_iff P m' c').mp hfeas').2.1,
+      m', hfeas'⟩
+
+/-- Shortest Processing Time (SPT) assignment heuristic (`06_results.tex:3`): selects a feasible
+assignment node `j ∈ J` minimizing `assignmentFeature P j = μ_{(l,m)}` over all feasible
+assignments. -/
 def IsSPTAssignment (P : DTAPInstance M L) (s : DTAPState M L)
     (j : AssignmentNode P.resourcePairs) : Prop :=
   j.IsFeasible P s ∧
     ∀ j' : AssignmentNode P.resourcePairs, j'.IsFeasible P s →
       assignmentFeature P j ≤ assignmentFeature P j'
 
-@[simp, grind =] lemma isSPTAssignment_iff (P : DTAPInstance M L) (s : DTAPState M L)
+@[grind =] lemma isSPTAssignment_iff (P : DTAPInstance M L) (s : DTAPState M L)
     (j : AssignmentNode P.resourcePairs) :
     IsSPTAssignment P s j ↔
       j.IsFeasible P s ∧
         ∀ j' : AssignmentNode P.resourcePairs, j'.IsFeasible P s →
-          assignmentFeature P j ≤ assignmentFeature P j' := (Iff.rfl)
+          assignmentFeature P j ≤ assignmentFeature P j' := by rfl
 
 /-- Existence of an SPT assignment node whenever `s.HasFeasibleAssignment P`. -/
 theorem exists_isSPTAssignment (P : DTAPInstance M L) {s : DTAPState M L}
@@ -348,7 +414,7 @@ theorem IsSPTAssignment.exists_fifo_feasibleCaseAssignment {P : DTAPInstance M L
 end PolicyAndHeuristics
 
 /-! ### 2. Worked Three-Resource, Two-Activity Example and Concrete `ObservationMDP`
-(`04_method.tex:67-68`, `\cref{fig:bipartite_graph}`, `\cref{fig:assignment_graph}`) -/
+(`04_method.tex:67-68`, Figure 4, Figure 5) -/
 
 /-- Worked 3-resource (`0 = a`, `1 = b`, `2 = c`), 2-activity (`0 = α`, `1 = β`) DTAP instance:
 `b` serves both `α` and `β` with mean `1`, `a` serves `α` with mean `2`, and `c` serves `β`
@@ -408,7 +474,7 @@ theorem wellFormed_fig4InitialState_and_postAssignState :
 
 @[simp, grind =] lemma mem_fig4DTAP_resourcePairs_iff (p : Fin 2 × Fin 3) :
     p ∈ fig4DTAP.resourcePairs ↔
-      (p.1 = 0 ∧ (p.2 = 0 ∨ p.2 = 1)) ∨ (p.1 = 1 ∧ (p.2 = 1 ∨ p.2 = 2)) := (Iff.rfl)
+      (p.1 = 0 ∧ (p.2 = 0 ∨ p.2 = 1)) ∨ (p.1 = 1 ∧ (p.2 = 1 ∨ p.2 = 2)) := by rfl
 
 /-- The `PlanActivity` step from `fig4InitialState` to `fig4PostAssignState` is a valid
 `DTAPTransition` of `fig4DTAP`. -/
@@ -423,7 +489,7 @@ def fig4AssignBetaC : AssignmentNode fig4DTAP.resourcePairs :=
   ⟨⟨(1, 2), by simp⟩⟩
 
 @[simp, grind =] lemma fig4AssignBetaC_pair_val :
-    fig4AssignBetaC.pair.1 = (1, 2) := (rfl)
+    fig4AssignBetaC.pair.1 = (1, 2) := by rfl
 
 private lemma fig4PostAssignState_activeCases :
     fig4PostAssignState.activeCases =
@@ -442,8 +508,7 @@ private lemma fig4PostAssignState_activeCases :
   rfl
 
 /-- Verification of the worked observation features, feasibility transitions, and post-assignment
-arc isolation before and after assigning resource `b` (`1`) to `fig4BetaCase`
-(`\cref{fig:assignment_graph}`). -/
+arc isolation before and after assigning resource `b` (`1`) to `fig4BetaCase` (Figure 5). -/
 theorem fig4_observation_ratios_and_transitions :
     (fig4DTAP.observation fig4InitialState).actFeat ⟨0⟩ = 3 / 4 ∧
       (fig4DTAP.observation fig4InitialState).actFeat ⟨1⟩ = 1 / 4 ∧
@@ -481,7 +546,7 @@ theorem fig4_observation_ratios_and_transitions :
     exact inNeighborSet_observationDigraph_of_not_isFeasiblePair fig4DTAP fig4PostAssignState
       fig4AssignBetaC hunf_βc
 
-/-- Verification of both panels of `\cref{fig:bipartite_graph}`: initially all four pairs
+/-- Verification of both panels of Figure 4: initially all four pairs
 `(a, α)`, `(b, α)`, `(b, β)`, `(c, β)` are adjacent in `bipartiteObsGraph`; after assigning
 `(b, β)`, only `(a, α)` remains adjacent while `(c, β)` is disconnected because no `β`-case
 remains. -/
@@ -577,5 +642,48 @@ theorem fig4ObservationMDP_valueFunction_maskedStationaryPolicy
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [toReal_maskedStationaryPolicy_apply]
   rfl
+
+/-- Concrete separation witness on `fig4InitialState`:
+1. The global Section 6.1 FIFO baseline (`IsFIFOBaselineAssignment`) prioritizes the earliest
+   arriving feasible case `{caseId := 0, arrivalTime := 1, activity := 0}` (`α`), e.g. assigned to
+   resource `0` (`a`).
+2. `fig4BetaCase` (`arrivalTime = 4`, activity `β = 1`) satisfies per-activity FIFO tie-breaking
+   `IsFIFOCaseSelection fig4InitialState 1 fig4BetaCase` and pairs with the SPT assignment node
+   `(1, 1)` (`(β, b)` with mean `1`), yet is *not* selected by the global FIFO baseline. -/
+theorem fig4InitialState_fifo_vs_spt_witness :
+    IsFIFOBaselineAssignment fig4DTAP fig4InitialState 0
+      ({ caseId := 0, arrivalTime := 1, activity := 0 } : DTAPCase (Fin 2)) ∧
+      IsFIFOCaseSelection fig4InitialState 1 fig4BetaCase ∧
+      IsSPTAssignment fig4DTAP fig4InitialState ⟨⟨(1, 1), by simp⟩⟩ ∧
+      ¬ IsFIFOBaselineAssignment fig4DTAP fig4InitialState 1 fig4BetaCase := by
+  have hfeas0 : fig4InitialState.IsFeasibleCaseAssignment fig4DTAP 0
+      ({ caseId := 0, arrivalTime := 1, activity := 0 } : DTAPCase (Fin 2)) := by
+    simp [DTAPState.isFeasibleCaseAssignment_iff, fig4InitialState, fig4DTAP]
+  have hbeta_mem : fig4BetaCase ∈ fig4InitialState.activeCases := by
+    simp [fig4InitialState]
+  refine ⟨⟨hfeas0, ?_⟩, ⟨hbeta_mem, rfl, ?_⟩, ⟨?_, ?_⟩, ?_⟩
+  · intro m' c' hfeas'
+    rcases (fig4InitialState.isFeasibleCaseAssignment_iff fig4DTAP m' c').mp hfeas' with
+      ⟨_, hc', _⟩
+    simp only [fig4InitialState, Multiset.mem_cons, Multiset.mem_singleton] at hc'
+    rcases hc' with rfl | rfl | rfl | rfl <;> norm_num [fig4BetaCase]
+  · intro c' hc' hact'
+    simp only [fig4InitialState, Multiset.mem_cons, Multiset.mem_singleton] at hc'
+    rcases hc' with rfl | rfl | rfl | rfl
+    · exact absurd hact' (by decide)
+    · exact absurd hact' (by decide)
+    · exact absurd hact' (by decide)
+    · exact le_rfl
+  · exact (AssignmentNode.isFeasible_iff _ _ _).mpr
+      ((fig4InitialState.isFeasiblePair_iff fig4DTAP 1 1).mpr
+        ⟨by simp [fig4DTAP], by simp [fig4InitialState], fig4BetaCase, hbeta_mem, rfl⟩)
+  · intro j' _
+    rw [assignmentFeature_apply, assignmentFeature_apply, DTAPInstance.compMean_apply,
+      DTAPInstance.compMean_apply]
+    simp only [fig4DTAP]
+    split_ifs <;> norm_num
+  · intro hbad
+    have hle := hbad.2 0 { caseId := 0, arrivalTime := 1, activity := 0 } hfeas0
+    norm_num [fig4BetaCase] at hle
 
 end Papers.arxiv_2504_19933

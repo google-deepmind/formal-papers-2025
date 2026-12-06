@@ -319,7 +319,7 @@ theorem exists_proj1Mat_of_posSemidef_ker_eq_one {A : Matrix (Fin 2) (Fin 2) ℝ
   refine ⟨r, hr_pos, β, hβ_mem, ?_⟩
   rw [← hB_eq, show B = r⁻¹ • A from rfl, smul_smul, mul_inv_cancel₀ hr_pos.ne', one_smul]
 
-/-! ### 2. Restricted even matrix `sigmaOdd`, `Fact`, and three positivity conditions -/
+/-! ### 2. Restricted even matrix `sigmaOdd`, `Fact B.4`, and three positivity conditions -/
 
 /-- Restricted `3 × 3` even matrix `σ(a, b(a, β), y, z(y, β), t(a, y, β))`. -/
 @[expose] def sigmaOdd (a y β : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=

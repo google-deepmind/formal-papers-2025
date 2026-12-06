@@ -898,7 +898,7 @@ theorem tPrecEq.trans {u v w : ↥TSet} (huv : tPrecEq u v) (hvw : tPrecEq v w) 
     · exact Or.inr huv
     · exact Or.inr (tPrec_trans huv hvw)
 
-/-- Lemma (`\label{SectionQWellFoundednessLemma}`, `cantor_robinson.tex`, lines 1922–1927):
+/-- Lemma 12 (`cantor_robinson.tex`, lines 1922–1927):
 if $X \subseteq \mathbb{T}$ is finite, $k \in \omega$, and $w_0 \prec w_1 \prec \dots \prec w_\ell$
 is an increasing chain in $\mathcal{W}_k(X)$, then $\ell < |\mathcal{V}_k(X)|$. -/
 theorem wellFoundedness_wSet_chain {X : Set ↥TSet} (hX : X.Finite) (k ℓ : ℕ)

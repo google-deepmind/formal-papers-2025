@@ -86,7 +86,8 @@ namespace Papers.arxiv_2501_19261
 
 /-- Canonical $\mathbb{R}$-linear isometric equivalence identifying $\mathbb{C}^m$ with
 $\mathbb{R}^{m \oplus m}$ via real and imaginary parts. -/
-@[expose] noncomputable def complexToRealSumEquiv (m : Type*) [Fintype m] :
+@[expose, nolint defsWithUnderscore]
+noncomputable def complexToRealSumEquiv (m : Type*) [Fintype m] :
     EuclideanSpace ℂ m ≃ₗᵢ[ℝ] EuclideanSpace ℝ (m ⊕ m) where
   toFun x := WithLp.toLp 2 (Sum.elim (fun i ↦ (x.ofLp i).re) (fun i ↦ (x.ofLp i).im))
   invFun y := WithLp.toLp 2 fun i ↦ ⟨y.ofLp (.inl i), y.ofLp (.inr i)⟩

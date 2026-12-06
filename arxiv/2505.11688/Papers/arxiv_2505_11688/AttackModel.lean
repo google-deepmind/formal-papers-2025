@@ -14,6 +14,7 @@ public import Papers.arxiv_2505_11688.Estimator
 
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2505_11688.SubGaussian
 
 /-!
 # Adversarial Attack Probability, Stride Independence, and Joint Non-Vacuity Witness
@@ -45,14 +46,14 @@ Analysis of Nonlinear Systems under Adversarial Attacks* (`arXiv:2505.11688v3`):
 ## Source correspondence
 
 In `example_paper.tex` (`arXiv:2505.11688v3`):
-- `Assumption \ref{attackprob}`, `\eqref{include}`, `Remark \ref{remarkprob}`:
+- `Assumption 2.8`, `Eq. (11)`, `Remark 2.9`:
   `HasBoundedAttackProb`, `hasBoundedAttackProb_iff`, `one_sub_attack_pow_gt_half`,
   `two_mul_one_sub_attack_pow_sub_one_pos`, `two_mul_one_sub_attack_pow_sub_one_le_one`,
   `HasBoundedAttackProb.one_sub_pow_gt_half`,
   `HasBoundedAttackProb.two_mul_one_sub_pow_sub_one_bounds`, `prob_ξ_eq_zero`,
   `prob_attackFreeWindow_eq`, `prob_disturbanceResidual_eq_zero_ge`.
-- `\eqref{40}`, `\eqref{finalexxx}`, stride partitioning (`Lemma \ref{secondlem}`,
-  `Theorem \ref{b9}`):
+- Attack-free expectation step in `Lemma D.3` and stride partitioning (`Lemma D.5`,
+  `Theorem D.8`):
   `measurable_signedIndicator_attackFreeWindow`, `integral_signedIndicator_attackFreeWindow`,
   `iIndepFun_input_attack_pair`, `indepFun_inputWindow_attackFreeIndicator`, `StrideIdx`,
   `iIndepFun_stride_pair_windows`, `iIndepFun_stride_windows`.

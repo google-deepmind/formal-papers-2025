@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Nilsson, Anton Åkerman, Pontus Giselsson,
-   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v1),
+   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v2),
    https://arxiv.org/abs/2511.19637. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,12 +17,11 @@ import PaperLib.Optimization.MonotoneOperator.Perturbation
 import TauCeti.Topology.Algebra.Module.WeakSpace
 
 /-!
-# Extended Parallel Splitting (Section 6.3 of `arXiv:2511.19637v1`)
+# Extended Parallel Splitting (Section 6.3 of `arXiv:2511.19637v2`)
 
-Formalization under standard Lean axioms of Section 6.3 (`\label{sec::parallel_splitting}`,
-`\label{alg::extended_parallel_splitting}` — Algorithm 5) of Max Nilsson, Anton Åkerman, and
-Pontus Giselsson, "Extending Douglas-Rachford Splitting for Convex Optimization"
-(`arXiv:2511.19637v1`).
+Formalization under standard Lean axioms of Section 6.3 (Algorithm 5) of Max Nilsson, Anton
+Åkerman, and Pontus Giselsson, "Extending Douglas-Rachford Splitting for Convex Optimization"
+(`arXiv:2511.19637v2`).
 
 ## Main declarations
 
@@ -36,7 +35,7 @@ Pontus Giselsson, "Extending Douglas-Rachford Splitting for Convex Optimization"
 ## Source correspondence
 
 Anchored to `sections/6_ADMM_and_CP.tex`:
-- `\label{sec::parallel_splitting}` and `\label{alg::extended_parallel_splitting}` (Algorithm 5):
+- Section 6.3 and Algorithm 5:
   `ConsensusSpace`, `consensusDiag`, `consensusObj`, `parallelSplitStep`, `parallelSplitSeq`,
   `parallelSplit_eq_edr`, `extendedParallelSplitting_param_mem_union_iff`,
   `extendedParallelSplitting_convergence`,
@@ -47,7 +46,7 @@ Anchored to `sections/6_ADMM_and_CP.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped InnerProductSpace NNReal
@@ -112,20 +111,21 @@ private lemma coe_finset_sum_ereal {ι : Type*} (s : Finset ι) (r : ι → ℝ)
 abbrev ConsensusSpace (n : ℕ) (H : Type*) := PiLp 2 (fun _ : Fin n ↦ H)
 
 /-- Constant diagonal embedding $x \mapsto (x, \dots, x)$ into `ConsensusSpace n H`. -/
+@[expose]
 def consensusConst (n : ℕ) {H : Type*} (x : H) : ConsensusSpace n H := WithLp.toLp 2 (fun _ ↦ x)
 
 @[simp] theorem consensusConst_apply (n : ℕ) {H : Type*} (x : H) (i : Fin n) :
     consensusConst n x i = x := rfl
 
 /-- Consensus diagonal set $\Delta = \{y \in \mathcal{H}^n \mid y_1 = \cdots = y_n\}$. -/
-def consensusDiagSet (n : ℕ) (H : Type*) : Set (ConsensusSpace n H) :=
+@[expose] def consensusDiagSet (n : ℕ) (H : Type*) : Set (ConsensusSpace n H) :=
   {y | ∀ i j : Fin n, y i = y j}
 
 @[simp] theorem mem_consensusDiagSet_iff {n : ℕ} {H : Type*} {y : ConsensusSpace n H} :
     y ∈ consensusDiagSet n H ↔ ∀ i j : Fin n, y i = y j := Iff.rfl
 
 /-- Consensus diagonal subspace $\Delta \le \mathcal{H}^n$. -/
-def consensusDiag (n : ℕ) (H : Type*) [AddCommGroup H] [Module ℝ H] :
+@[expose] def consensusDiag (n : ℕ) (H : Type*) [AddCommGroup H] [Module ℝ H] :
     Submodule ℝ (ConsensusSpace n H) where
   carrier := consensusDiagSet n H
   zero_mem' _ _ := rfl
@@ -135,7 +135,7 @@ def consensusDiag (n : ℕ) (H : Type*) [AddCommGroup H] [Module ℝ H] :
     congrArg (r • ·) (hx i j)
 
 /-- Separated consensus objective $f(y) = \sum_{i=1}^n f_i(y_i)$ on `ConsensusSpace n H`. -/
-noncomputable def consensusObj {n : ℕ} {H : Type*} (f : Fin n → H → EReal)
+@[expose] noncomputable def consensusObj {n : ℕ} {H : Type*} (f : Fin n → H → EReal)
     (y : ConsensusSpace n H) : EReal :=
   ∑ i : Fin n, f i (y i)
 
@@ -147,7 +147,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Arithmetic average $\frac{1}{n}\sum_{j=1}^n y_j$ of a consensus vector
 `y : ConsensusSpace n H`. -/
-noncomputable def consensusAvg {n : ℕ} (y : ConsensusSpace n H) : H :=
+@[expose] noncomputable def consensusAvg {n : ℕ} (y : ConsensusSpace n H) : H :=
   ((n : ℝ)⁻¹) • ∑ j : Fin n, y j
 
 /-- Definitional unfolding of `consensusAvg`. -/
@@ -288,7 +288,7 @@ theorem resolvent_subdifferential_consensusDiagSet {n : ℕ} (hn : 0 < n) {β : 
   · simp only [VariationalAnalysis.charIndicator_of_notMem hu, le_top]
 
 /-- One step of Extended Parallel Splitting. -/
-noncomputable def parallelSplitStep {n : ℕ} (f : Fin n → H → EReal) (α γ θ : ℝ)
+@[expose] noncomputable def parallelSplitStep {n : ℕ} (f : Fin n → H → EReal) (α γ θ : ℝ)
     (y : ConsensusSpace n H) : ConsensusSpace n H :=
   let p : H := consensusAvg y
   let x : Fin n → H := fun i ↦ VariationalAnalysis.proximalOp (f i) (Real.toNNReal α) (y i)
@@ -296,7 +296,7 @@ noncomputable def parallelSplitStep {n : ℕ} (f : Fin n → H → EReal) (α γ
   WithLp.toLp 2 (fun i ↦ y i + θ • ((1 + γ) • q - γ • p - x i))
 
 /-- Iterated sequence $y^k$ generated by Extended Parallel Splitting. -/
-noncomputable def parallelSplitSeq {n : ℕ} (f : Fin n → H → EReal) (α γ θ : ℝ)
+@[expose] noncomputable def parallelSplitSeq {n : ℕ} (f : Fin n → H → EReal) (α γ θ : ℝ)
     (y₀ : ConsensusSpace n H) (k : ℕ) : ConsensusSpace n H :=
   (parallelSplitStep f α γ θ)^[k] y₀
 

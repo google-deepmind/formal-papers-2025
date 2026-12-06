@@ -68,7 +68,7 @@ functions $\psi_j(t) = c_j e^{-\alpha_j |t|}$.
   the optimal rate of convergence for unbounded integrands*, J. Complexity 26 (2010).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -81,10 +81,11 @@ namespace Papers.arxiv_2503_05334
 
 /-- The univariate standard normal probability density function
 `φ(x) = (√(2π))⁻¹ exp(-x^2 / 2)`. -/
+@[nolint defsWithUnderscore]
 def stdGaussianDensity : ℝ → ℝ := gaussianPDFReal 0 1
 
 /-- Definitional equation for `stdGaussianDensity`. -/
-lemma stdGaussianDensity_def : stdGaussianDensity = gaussianPDFReal 0 1 := rfl
+lemma stdGaussianDensity_def : stdGaussianDensity = gaussianPDFReal 0 1 := by rfl
 
 /-- `stdGaussianDensity` is a valid univariate probability density. -/
 instance isProbDensity_stdGaussianDensity : IsProbDensity stdGaussianDensity where
@@ -105,14 +106,15 @@ lemma prodDensityMeasure_stdGaussianDensity (s : ℕ) :
   rw [prodDensityMeasure_def, densityMeasure_stdGaussianDensity]
 
 /-- Exponential coordinate weight function `ψ(t) = c * exp(-α * |t|)`. -/
+@[nolint defsWithUnderscore]
 def expWeight (c α : ℝ) (t : ℝ) : ℝ := c * Real.exp (-α * |t|)
 
 /-- Definitional equation for `expWeight`. -/
-lemma expWeight_def (c α t : ℝ) : expWeight c α t = c * Real.exp (-α * |t|) := rfl
+lemma expWeight_def (c α t : ℝ) : expWeight c α t = c * Real.exp (-α * |t|) := by rfl
 
 /-- Pointwise evaluation of `expWeight`. -/
 @[simp]
-lemma expWeight_apply (c α t : ℝ) : expWeight c α t = c * Real.exp (-α * |t|) := rfl
+lemma expWeight_apply (c α t : ℝ) : expWeight c α t = c * Real.exp (-α * |t|) := by rfl
 
 /-- `expWeight c α t` is strictly positive whenever `0 < c`. -/
 lemma expWeight_pos {c : ℝ} (hc : 0 < c) (α t : ℝ) : 0 < expWeight c α t :=
@@ -362,6 +364,7 @@ theorem strongerCondition_stdGaussian_exp {s : ℕ} {c α : Fin s → ℝ} (hc :
 /-- Exact Fourier decay prefactor
 `√(2π) * exp(α^2 / η) / (c^2 * π^(2 - 2η) * (1 - η) * η)` for standard Gaussian density with
 exponential weight `c * exp(-α * |t|)`. -/
+@[nolint defsWithUnderscore]
 def gaussianExpFourierConst (c α η : ℝ) : ℝ :=
   √(2 * Real.pi) * Real.exp (α ^ 2 / η) / (c ^ 2 * Real.pi ^ (2 - 2 * η) * (1 - η) * η)
 
@@ -369,7 +372,7 @@ def gaussianExpFourierConst (c α η : ℝ) : ℝ :=
 lemma gaussianExpFourierConst_def (c α η : ℝ) :
     gaussianExpFourierConst c α η =
       √(2 * Real.pi) * Real.exp (α ^ 2 / η) /
-        (c ^ 2 * Real.pi ^ (2 - 2 * η) * (1 - η) * η) := rfl
+        (c ^ 2 * Real.pi ^ (2 - 2 * η) * (1 - η) * η) := by rfl
 
 private lemma sin_sq_pi_int_mul_one_sub (h : ℤ) (p : ℝ) :
     (Real.sin (Real.pi * (h : ℝ) * (1 - p))) ^ 2 = (Real.sin (Real.pi * (h : ℝ) * p)) ^ 2 := by
@@ -813,6 +816,8 @@ private lemma continuous_sobolevMixedMean_of_exp_bound {s : ℕ} {f : (Fin s →
     exact Integrable.fintype_prod_dep hg_int
   rw [continuous_iff_continuousAt]
   intro tu₀
+  change ContinuousAt (fun tu ↦ sobolevMixedMean stdGaussianDensity u f tu) tu₀
+  simp_rw [sobolevMixedMean_def]
   let N : Set (u → ℝ) := Set.univ.pi fun j : u ↦ Ioo (tu₀ j - 1) (tu₀ j + 1)
   have hN_open : IsOpen N := isOpen_set_pi finite_univ fun _ _ ↦ isOpen_Ioo
   have hN_mem : N ∈ nhds tu₀ := hN_open.mem_nhds fun j _ ↦ ⟨by linarith, by linarith⟩
@@ -936,8 +941,9 @@ theorem exists_weightedSobolevSpace_of_exp_bound {s : ℕ} {c α : Fin s → ℝ
               = ‖sobolevMixedMean stdGaussianDensity u f tu‖ := (Real.norm_eq_abs _).symm
           _ ≤ ∫ yc : {j : Fin s // j ∉ u} → ℝ,
                 ‖QMC.mixedPartialDeriv (mixedSubsetIndicator u) f
-                  (mergeSubsetCoords u tu yc)‖ ∂μc :=
-              norm_integral_le_integral_norm _
+                  (mergeSubsetCoords u tu yc)‖ ∂μc := by
+              rw [sobolevMixedMean_def]
+              exact norm_integral_le_integral_norm _
           _ ≤ ∫ yc : {j : Fin s // j ∉ u} → ℝ,
                 (K u * ∏ j : u, Real.exp (b j.1 * |tu j|)) *
                   ∏ j : {j : Fin s // j ∉ u}, Real.exp (b j.1 * |yc j|) ∂μc := by

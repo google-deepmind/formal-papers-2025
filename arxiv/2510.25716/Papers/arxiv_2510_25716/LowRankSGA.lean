@@ -93,7 +93,8 @@ section LRSGADefinitions
 `(eq:UpdateMixedDerivativesF)`–`(eq:UpdateMixedDerivativesG)`:
 `B_{k+1} = B_k + ((Φ(w_{k+1}) - Φ(w_k) - B_k (w_{k+1} - w_k)) (w_{k+1} - w_k)ᵀ) / ‖w_{k+1} - w_k‖₂²`
 (leaving `B_{k+1} = B_k` unchanged when `w_{k+1} = w_k`). -/
-@[expose] noncomputable def broydenUpdate {d r : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def broydenUpdate {d r : ℕ}
     (Φ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin r))
     (B : Matrix (Fin r) (Fin d) ℝ)
     (w wNext : EuclideanSpace ℝ (Fin d)) : Matrix (Fin r) (Fin d) ℝ :=
@@ -131,7 +132,8 @@ theorem broydenUpdate_of_ne {d r : ℕ}
   ite_eq_right_iff.mpr fun h ↦ absurd h hne
 
 /-- Extract the right `m × n` mixed-derivative block `M_k = (μ_k)_2` approximating `∂²_{xy} f`. -/
-@[expose] def lrsgaExtractM {m n : ℕ} (μ : Matrix (Fin m) (Fin m ⊕ Fin n) ℝ) :
+@[nolint defsWithUnderscore, expose]
+def lrsgaExtractM {m n : ℕ} (μ : Matrix (Fin m) (Fin m ⊕ Fin n) ℝ) :
     Matrix (Fin m) (Fin n) ℝ :=
   Matrix.of fun i j ↦ μ i (Sum.inr j)
 
@@ -146,7 +148,8 @@ theorem lrsgaExtractM_apply {m n : ℕ} (μ : Matrix (Fin m) (Fin m ⊕ Fin n) �
   rfl
 
 /-- Extract the left `n × m` mixed-derivative block `N_k = (ν_k)_1` approximating `∂²_{yx} g`. -/
-@[expose] def lrsgaExtractN {m n : ℕ} (ν : Matrix (Fin n) (Fin m ⊕ Fin n) ℝ) :
+@[nolint defsWithUnderscore, expose]
+def lrsgaExtractN {m n : ℕ} (ν : Matrix (Fin n) (Fin m ⊕ Fin n) ℝ) :
     Matrix (Fin n) (Fin m) ℝ :=
   Matrix.of fun j i ↦ ν j (Sum.inl i)
 
@@ -162,7 +165,8 @@ theorem lrsgaExtractN_apply {m n : ℕ} (ν : Matrix (Fin n) (Fin m ⊕ Fin n) �
 
 /-- Skew-symmetric LRSGA correction matrix
 `α_k = (1/2) [[0, M_k - N_kᵀ], [N_k - M_kᵀ, 0]]` of `(eq:def_sga_approx)`. -/
-@[expose] noncomputable def lrsgaAlpha {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def lrsgaAlpha {m n : ℕ}
     (μ : Matrix (Fin m) (Fin m ⊕ Fin n) ℝ)
     (ν : Matrix (Fin n) (Fin m ⊕ Fin n) ℝ) :
     Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℝ :=
@@ -175,7 +179,8 @@ theorem lrsgaAlpha_def {m n : ℕ}
   rfl
 
 /-- Jacobian matrix `D ∂_x f(w) ∈ ℝ^{m × (m + n)}` in Euclidean coordinates. -/
-@[expose] noncomputable def jacPartialGradX {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def jacPartialGradX {m n : ℕ}
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (w : EuclideanSpace ℝ (Fin m ⊕ Fin n)) :
     Matrix (Fin m) (Fin m ⊕ Fin n) ℝ :=
@@ -201,7 +206,8 @@ theorem jacPartialGradX_apply {m n : ℕ}
   rfl
 
 /-- Jacobian matrix `D ∂_y g(w) ∈ ℝ^{n × (m + n)}` in Euclidean coordinates. -/
-@[expose] noncomputable def jacPartialGradY {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def jacPartialGradY {m n : ℕ}
     (g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (w : EuclideanSpace ℝ (Fin m ⊕ Fin n)) :
     Matrix (Fin n) (Fin m ⊕ Fin n) ℝ :=
@@ -237,34 +243,16 @@ theorem lrsgaExtractM_jacPartialGradX {m n : ℕ}
       (partialGradX f) ∘ (sumEuclideanCLE m n).symm := by
     ext z
     simp [sumEuclideanCLE_symm_apply]
-  by_cases hf : DifferentiableAt ℝ (partialGradX f) ((sumEuclideanEquiv m n).symm w)
-  · have hf' : DifferentiableAt ℝ (partialGradX f) ((sumEuclideanCLE m n).symm w) := by
-      simpa [sumEuclideanCLE_symm_apply] using hf
-    rw [hcomp, fderiv_comp w hf' (sumEuclideanCLE m n).symm.differentiableAt,
-      ContinuousLinearEquiv.fderiv, ContinuousLinearMap.comp_apply,
-      ContinuousLinearEquiv.coe_coe, sumEuclideanCLE_symm_apply, sumEuclideanCLE_symm_apply]
-    have hsingle : (sumEuclideanEquiv m n).symm (EuclideanSpace.single (Sum.inr j) (1 : ℝ)) =
-        (0, EuclideanSpace.single j 1) := by
-      refine Prod.ext ?_ ?_
-      · ext r
-        simp [sumEuclideanEquiv_symm_apply_fst, EuclideanSpace.single]
-      · ext r
-        simp [sumEuclideanEquiv_symm_apply_snd, EuclideanSpace.single]
-    rw [hsingle]
-  · have hnot : ¬ DifferentiableAt ℝ ((partialGradX f) ∘ (sumEuclideanCLE m n).symm) w := by
-      intro h
-      have h' : DifferentiableAt ℝ ((partialGradX f) ∘ (sumEuclideanCLE m n).symm)
-          ((sumEuclideanCLE m n) ((sumEuclideanEquiv m n).symm w)) := by
-        simpa [sumEuclideanCLE_apply] using h
-      have h2 := h'.comp ((sumEuclideanEquiv m n).symm w) (sumEuclideanCLE m n).differentiableAt
-      have heq : ((partialGradX f) ∘ (sumEuclideanCLE m n).symm) ∘ (sumEuclideanCLE m n) =
-          partialGradX f := by
-        ext u
-        simp [sumEuclideanCLE_symm_apply]
-      rw [heq] at h2
-      exact hf h2
-    rw [hcomp, fderiv_zero_of_not_differentiableAt hnot, fderiv_zero_of_not_differentiableAt hf]
-    simp
+  rw [hcomp, ContinuousLinearEquiv.comp_right_fderiv, ContinuousLinearMap.comp_apply,
+    ContinuousLinearEquiv.coe_coe, sumEuclideanCLE_symm_apply, sumEuclideanCLE_symm_apply]
+  have hsingle : (sumEuclideanEquiv m n).symm (EuclideanSpace.single (Sum.inr j) (1 : ℝ)) =
+      (0, EuclideanSpace.single j 1) := by
+    refine Prod.ext ?_ ?_
+    · ext r
+      simp [sumEuclideanEquiv_symm_apply_fst, EuclideanSpace.single]
+    · ext r
+      simp [sumEuclideanEquiv_symm_apply_snd, EuclideanSpace.single]
+  rw [hsingle]
 
 /-- Extracting the left block of `jacPartialGradY g w` recovers `mixedHessianYX`. -/
 theorem lrsgaExtractN_jacPartialGradY {m n : ℕ}
@@ -277,34 +265,16 @@ theorem lrsgaExtractN_jacPartialGradY {m n : ℕ}
       (partialGradY g) ∘ (sumEuclideanCLE m n).symm := by
     ext z
     simp [sumEuclideanCLE_symm_apply]
-  by_cases hg : DifferentiableAt ℝ (partialGradY g) ((sumEuclideanEquiv m n).symm w)
-  · have hg' : DifferentiableAt ℝ (partialGradY g) ((sumEuclideanCLE m n).symm w) := by
-      simpa [sumEuclideanCLE_symm_apply] using hg
-    rw [hcomp, fderiv_comp w hg' (sumEuclideanCLE m n).symm.differentiableAt,
-      ContinuousLinearEquiv.fderiv, ContinuousLinearMap.comp_apply,
-      ContinuousLinearEquiv.coe_coe, sumEuclideanCLE_symm_apply, sumEuclideanCLE_symm_apply]
-    have hsingle : (sumEuclideanEquiv m n).symm (EuclideanSpace.single (Sum.inl i) (1 : ℝ)) =
-        (EuclideanSpace.single i 1, 0) := by
-      refine Prod.ext ?_ ?_
-      · ext r
-        simp [sumEuclideanEquiv_symm_apply_fst, EuclideanSpace.single]
-      · ext r
-        simp [sumEuclideanEquiv_symm_apply_snd, EuclideanSpace.single]
-    rw [hsingle]
-  · have hnot : ¬ DifferentiableAt ℝ ((partialGradY g) ∘ (sumEuclideanCLE m n).symm) w := by
-      intro h
-      have h' : DifferentiableAt ℝ ((partialGradY g) ∘ (sumEuclideanCLE m n).symm)
-          ((sumEuclideanCLE m n) ((sumEuclideanEquiv m n).symm w)) := by
-        simpa [sumEuclideanCLE_apply] using h
-      have h2 := h'.comp ((sumEuclideanEquiv m n).symm w) (sumEuclideanCLE m n).differentiableAt
-      have heq : ((partialGradY g) ∘ (sumEuclideanCLE m n).symm) ∘ (sumEuclideanCLE m n) =
-          partialGradY g := by
-        ext u
-        simp [sumEuclideanCLE_symm_apply]
-      rw [heq] at h2
-      exact hg h2
-    rw [hcomp, fderiv_zero_of_not_differentiableAt hnot, fderiv_zero_of_not_differentiableAt hg]
-    simp
+  rw [hcomp, ContinuousLinearEquiv.comp_right_fderiv, ContinuousLinearMap.comp_apply,
+    ContinuousLinearEquiv.coe_coe, sumEuclideanCLE_symm_apply, sumEuclideanCLE_symm_apply]
+  have hsingle : (sumEuclideanEquiv m n).symm (EuclideanSpace.single (Sum.inl i) (1 : ℝ)) =
+      (EuclideanSpace.single i 1, 0) := by
+    refine Prod.ext ?_ ?_
+    · ext r
+      simp [sumEuclideanEquiv_symm_apply_fst, EuclideanSpace.single]
+    · ext r
+      simp [sumEuclideanEquiv_symm_apply_snd, EuclideanSpace.single]
+  rw [hsingle]
 
 /-- At exact partial-gradient Jacobians of `C²` payoffs, `lrsgaAlpha` equals
 `gameHessianSkew`. -/
@@ -320,7 +290,8 @@ theorem lrsgaAlpha_jacPartialGrad_eq_gameHessianSkew {m n : ℕ}
 
 /-- Single step of the LRSGA iteration `(eq:def_sga_approx)`:
 `w_{k+1} = w_k - η (I - τ α_k) F(w_k)`. -/
-@[expose] noncomputable def lrsgaStep {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def lrsgaStep {m n : ℕ}
     (f g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (η τ : ℝ)
     (w : EuclideanSpace ℝ (Fin m ⊕ Fin n))
@@ -353,7 +324,8 @@ theorem lrsgaStep_apply {m n : ℕ}
 /-- Coupled LRSGA sequence `(w_k, μ_k, ν_k)` generated by `(eq:def_sga_approx)` and the rank-one
 secant updates `(eq:UpdateMixedDerivativesF)`–`(eq:UpdateMixedDerivativesG)` (reindexed to
 `Fin (m + n)` via `finSumFinEquiv` for the secant update). -/
-@[expose] noncomputable def lrsgaIterate {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def lrsgaIterate {m n : ℕ}
     (f g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (η τ : ℝ)
     (w₀ : EuclideanSpace ℝ (Fin m ⊕ Fin n))
@@ -521,7 +493,8 @@ theorem lrsga_fixed_point_eq_zero {m n : ℕ}
   exact hFw0
 
 /-- Jacobian matrix of `Φ : EuclideanSpace ℝ d → EuclideanSpace ℝ r` at `w`. -/
-@[expose] noncomputable def jacobianMatrix {d r : Type*} [DecidableEq d]
+@[nolint defsWithUnderscore, expose]
+noncomputable def jacobianMatrix {d r : Type*} [DecidableEq d]
     (Φ : EuclideanSpace ℝ d → EuclideanSpace ℝ r)
     (w : EuclideanSpace ℝ d) : Matrix r d ℝ :=
   Matrix.of fun i j ↦ (fderiv ℝ Φ w (EuclideanSpace.single j 1)).ofLp i
@@ -908,7 +881,7 @@ private lemma jacobianMatrix_comp_finSumEucIso {r m n : ℕ}
   ext i k
   simp only [jacobianMatrix, Matrix.of_apply, Matrix.reindex_apply, Equiv.refl_symm,
     Equiv.coe_refl]
-  have hcomp : (fun z ↦ Ψ (eIso.symm z)) = Ψ ∘ eIso.symm.toContinuousLinearEquiv := rfl
+  have hcomp : (fun z ↦ Ψ (eIso.symm z)) = Ψ ∘ eIso.toContinuousLinearEquiv.symm := rfl
   have hsingle : eIso.symm (EuclideanSpace.single k (1 : ℝ)) =
       EuclideanSpace.single (e.symm k) (1 : ℝ) := by
     ext j
@@ -918,23 +891,11 @@ private lemma jacobianMatrix_comp_finSumEucIso {r m n : ℕ}
       simp [e]
     · have hejk : finSumFinEquiv j ≠ k := fun h ↦ hjk (by rw [← h, e.symm_apply_apply])
       simp [hjk, hejk]
-  by_cases hΨ : DifferentiableAt ℝ Ψ w
-  · have hΨ' : DifferentiableAt ℝ Ψ (eIso.symm.toContinuousLinearEquiv (eIso w)) := by
-      simpa using hΨ
-    rw [hcomp, fderiv_comp (eIso w) hΨ' eIso.symm.toContinuousLinearEquiv.differentiableAt,
-      ContinuousLinearEquiv.fderiv, ContinuousLinearMap.comp_apply,
-      ContinuousLinearEquiv.coe_coe]
-    change ((fderiv ℝ Ψ (eIso.symm (eIso w))) (eIso.symm (EuclideanSpace.single k 1))).ofLp i = _
-    rw [hsingle, eIso.symm_apply_apply]
-    rfl
-  · have hnot : ¬ DifferentiableAt ℝ (Ψ ∘ eIso.symm.toContinuousLinearEquiv) (eIso w) := by
-      intro h
-      have h2 : DifferentiableAt ℝ Ψ w :=
-        (h.comp w eIso.toContinuousLinearEquiv.differentiableAt).congr_of_eventuallyEq
-          (Filter.Eventually.of_forall fun u ↦ by simp)
-      exact hΨ h2
-    rw [hcomp, fderiv_zero_of_not_differentiableAt hnot, fderiv_zero_of_not_differentiableAt hΨ]
-    simp
+  rw [hcomp, ContinuousLinearEquiv.comp_right_fderiv, ContinuousLinearMap.comp_apply,
+    ContinuousLinearEquiv.coe_coe]
+  change ((fderiv ℝ Ψ (eIso.symm (eIso w))) (eIso.symm (EuclideanSpace.single k 1))).ofLp i = _
+  rw [hsingle, eIso.symm_apply_apply]
+  rfl
 
 /-- **Lemma (`lemma:BoundUpdates`, `(eq:UpdatedMixedDerivativeUpperBoundF)`)**: specialization of
 `broydenUpdate_spectralNorm_sub_le` to the player-1 secant matrix `μ_k` in `ℝ^{m × (m + n)}`. -/

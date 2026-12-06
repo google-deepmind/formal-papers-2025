@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2510_17551.DwellClarke
 public import Papers.arxiv_2510_17551.DwellSchedules
 public import Papers.arxiv_2510_17551.Model
 
@@ -18,6 +17,7 @@ import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Convex.Continuous
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -30,23 +30,25 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2510_17551.DwellClarke
 
 /-!
 # Directional Differentiability and `prop:polish` Counterexample
 
 Repaired one-sided directional differentiability and erratum counterexample for `prop:polish` in
-Section 5.5 of Benjamin Marsh, *The Algorithmic Geometry of Decompression Schedules*
+Section 4.5 of Benjamin Marsh, *The Algorithmic Geometry of Decompression Schedules*
 (`arXiv:2510.17551`), under standard Lean axioms.
 
 * `HasRightDirDerivAt`, `hasRightDirDerivAt_zero`, `hasRightDirDerivAt_surfaceTailPsi`,
   `tendsto_right_dwellRisk_of_psi_dirDeriv`, `nonneg_rightDirDeriv_dwellScalarCost_of_isLocalMinOn`:
   repaired directional differentiability and one-sided stationarity (`prop:polish`).
 * `polishOsc`, `polishPsiScalar`, `polishCounterModel`, `polishCounterSeq`,
-  `isStrictGlobalMin_polishCounterModel`, `not_exists_rightDirDeriv_polishCounterModel`:
+  `isStrictGlobalMin_polishCounterModel`, `not_exists_rightDirDeriv_polishCounterModel`,
+  `not_exists_rightDirDeriv_dwellScalarCost_polishCounterModel`:
   compiling counterexample showing `prop:polish` fails without directional differentiability of `ψ`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology NNReal
@@ -78,9 +80,16 @@ section RightDirDeriv
 variable {G : Type*} {m : DecompressionModel G} {kStops : ℕ}
 
 /-- Right directional differentiability of `f : E → ℝ` at `x` in direction `v` with value `L`. -/
-def HasRightDirDerivAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+@[expose] def HasRightDirDerivAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : E → ℝ) (x v : E) (L : ℝ) : Prop :=
   Filter.Tendsto (fun h : ℝ => (f (x + h • v) - f x) / h) (𝓝[>] 0) (𝓝 L)
+
+/-- Equivalence unfolding `HasRightDirDerivAt`. -/
+theorem hasRightDirDerivAt_iff {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (f : E → ℝ) (x v : E) (L : ℝ) :
+    HasRightDirDerivAt f x v L ↔
+      Filter.Tendsto (fun h : ℝ => (f (x + h • v) - f x) / h) (𝓝[>] 0) (𝓝 L) :=
+  Iff.rfl
 
 /-- The identically zero terminal functional is right directionally differentiable everywhere. -/
 theorem hasRightDirDerivAt_zero (P v : EuclideanSpace ℝ (Fin m.n)) :
@@ -433,7 +442,13 @@ end RightDirDeriv
 /-! ### Compiling Erratum Counterexample for `prop:polish` -/
 
 /-- Oscillatory scalar perturbation `u ↦ u sin(ln |u|)` (extended by `0` at `0`). -/
-noncomputable def polishOsc (u : ℝ) : ℝ := if u = 0 then 0 else u * Real.sin (Real.log |u|)
+@[expose] noncomputable def polishOsc (u : ℝ) : ℝ :=
+  if u = 0 then 0 else u * Real.sin (Real.log |u|)
+
+/-- Definitional formula for `polishOsc`. -/
+theorem polishOsc_def (u : ℝ) :
+    polishOsc u = if u = 0 then 0 else u * Real.sin (Real.log |u|) := rfl
+
 private lemma polishOsc_zero : polishOsc 0 = 0 := by simp [polishOsc]
 /-- Pointwise linear bound `|polishOsc u| ≤ |u|`. -/
 theorem abs_polishOsc_le (u : ℝ) : |polishOsc u| ≤ |u| := by
@@ -444,8 +459,12 @@ theorem abs_polishOsc_le (u : ℝ) : |polishOsc u| ≤ |u| := by
 
 /-- One-dimensional locally Lipschitz monotone terminal penalty `ψ(p)` lacking right
 directional derivative at `p^*`. -/
-noncomputable def polishPsiScalar (pStar p : ℝ) : ℝ :=
+@[expose] noncomputable def polishPsiScalar (pStar p : ℝ) : ℝ :=
   2 * p + pStar + (1 / 2) * polishOsc (p - pStar)
+
+/-- Definitional formula for `polishPsiScalar`. -/
+theorem polishPsiScalar_def (pStar p : ℝ) :
+    polishPsiScalar pStar p = 2 * p + pStar + (1 / 2) * polishOsc (p - pStar) := rfl
 private lemma polishPsiScalar_deriv_ne {pStar p : ℝ} (hp : p ≠ pStar) :
     HasDerivAt (polishPsiScalar pStar)
       (2 + (1 / 2) * (Real.sin (Real.log |p - pStar|) + Real.cos (Real.log |p - pStar|))) p := by
@@ -511,9 +530,9 @@ theorem polishPsiScalar_bounds {pStar a b : ℝ} (hab : a ≤ b) :
     · exact hseg a b hlt fun z hz => by rintro rfl; exact hp hz
 
 /-- Counterexample `DecompressionModel Unit` (`prop:polish` erratum): `n = 1`, `φ(s) = s`
-(piecewise linear convex), pure `O₂`, `zStart = 0`, `M(z) = 2 + z`, and locally Lipschitz monotone
-`ψ(p) = 2 p + 1 + (1 / 2) (p - 1) sin(ln |p - 1|)` around `p^* = 1`. -/
-noncomputable def polishCounterModel : DecompressionModel Unit :=
+(piecewise linear convex), pure `O₂`, `zStart = 1`, `zExit = 1`, `M(z) = 4 + z`, `P^0 = e`, and
+locally Lipschitz monotone `ψ(p) = 2 p + 1 + (1 / 2) (p - 1) sin(ln |p - 1|)` around `p^* = 1`. -/
+@[expose] noncomputable def polishCounterModel : DecompressionModel Unit :=
   { pSurf := 1, hpSurf := zero_lt_one, gamma := 1, hgamma := zero_lt_one, w := 1 / 2,
     hw_pos := by norm_num, hw_lt := by norm_num, zMax := 2, hzMax := by norm_num,
     fO2 := fun _ => 1, fN2 := fun _ => 0, fHe := fun _ => 0, hfO2_nonneg := fun _ => zero_le_one,
@@ -523,9 +542,11 @@ noncomputable def polishCounterModel : DecompressionModel Unit :=
     hendMax := ⟨by norm_num, le_rfl⟩,
     hfeasible_nonempty := fun z hz => ⟨(), by linarith [hz.1], by linarith [hz.2], by norm_num⟩,
     n := 1, tau := fun _ => Real.log 2, htau_pos := fun _ => Real.log_pos one_lt_two,
-    a := fun _ => 1, b := fun _ => 1, ha_pos := fun _ => zero_lt_one,
-    hb_pos := fun _ => zero_lt_one, hb_le := fun _ => le_rfl, pInit := WithLp.toLp 2 fun _ => 1,
-    hpInit_nonneg := fun _ => zero_le_one, zStart := 0, hzStart := ⟨le_rfl, by norm_num⟩,
+    a := fun _ => 3, b := fun _ => 1, ha_pos := fun _ => by norm_num,
+    hb_pos := fun _ => zero_lt_one, hb_le := fun _ => le_rfl,
+    pInit := WithLp.toLp 2 fun _ => Real.exp 1,
+    hpInit_nonneg := fun _ => (Real.exp_pos 1).le,
+    zStart := 1, hzStart := ⟨zero_le_one, by norm_num⟩,
     zExit := 1, hzExit_pos := zero_lt_one, hzExit_le := by norm_num, zDotMax := 1,
     hzDotMax := zero_lt_one, phi := fun _ s => s, hphi_nonneg := fun _ _ hs => hs,
     hphi_convex := fun _ => convexOn_id (convex_Ici 0), hphi_mono := fun _ _ _ _ _ h => h,
@@ -552,30 +573,38 @@ noncomputable def polishCounterModel : DecompressionModel Unit :=
     hpsi_mono := fun P Q _ hPQ => by
       linarith [(polishPsiScalar_bounds (pStar := 1) (hPQ 0)).1, hPQ 0] }
 
+/-- Breathing pure oxygen is gas-feasible throughout `[0, Z_max]` for `polishCounterModel`. -/
+theorem polishCounter_feas {z : ℝ} (hz : z ∈ Set.Icc 0 polishCounterModel.zMax) :
+    polishCounterModel.IsFeasibleGas z () :=
+  ⟨by rw [ppO2_eq, ambientPressure_eq]
+      change (1 / 2 : ℝ) ≤ 1 * (1 + 1 * z - 1 / 2); linarith [hz.1],
+   by rw [ppO2_eq, ambientPressure_eq]
+      change (1 : ℝ) * (1 + 1 * z - 1 / 2) ≤ 3
+      have hz2 : z ≤ 2 := hz.2; linarith,
+   by rw [endDepth_eq, narFrac_eq, ambientPressure_eq]
+      change ((0 + 0 * 1) / (79 / 100 : ℝ) * (1 + 1 * z - 1 / 2) + 1 / 2 - 1) / 1 ≤ 2
+      norm_num⟩
+
 /-- Breathing pure oxygen at the surface (`z = 0`) is gas-feasible for `polishCounterModel`. -/
 theorem polishCounter_feas_zero : polishCounterModel.IsFeasibleGas 0 () :=
-  ⟨by rw [ppO2_eq, ambientPressure_eq]; change (1 / 2 : ℝ) ≤ 1 * (1 + 1 * 0 - 1 / 2); norm_num,
-   by rw [ppO2_eq, ambientPressure_eq]; change (1 : ℝ) * (1 + 1 * 0 - 1 / 2) ≤ 3; norm_num,
-   by rw [endDepth_eq, narFrac_eq, ambientPressure_eq]
-      change ((0 + 0 * 1) / (79 / 100 : ℝ) * (1 + 1 * 0 - 1 / 2) + 1 / 2 - 1) / 1 ≤ 2; norm_num⟩
+  polishCounter_feas ⟨le_rfl, polishCounterModel.hzMax⟩
 
-/-- Single-stop fixed sequence at `z = 0` for `polishCounterModel`. -/
-noncomputable def polishCounterSeq : FixedStopSequence polishCounterModel 1 where
-  zStop _ := 0
-  hzStop_nonneg _ := le_rfl
+/-- Single-stop fixed sequence at `z = z_exit = 1` for `polishCounterModel`. -/
+@[expose] noncomputable def polishCounterSeq : FixedStopSequence polishCounterModel 1 where
+  zStop _ := 1
+  hzStop_ge_exit _ := le_rfl
   hzStop_le_start _ := le_rfl
   hzStop_anti _ _ _ := le_rfl
   gStop _ := ()
-  hgStop_feas _ := polishCounter_feas_zero
+  hgStop_feas _ := polishCounter_feas ⟨zero_le_one, by change (1 : ℝ) ≤ 2; norm_num⟩
   gTrans _ _ := ()
   hgTrans_meas _ := measurable_const
   hgTrans_feas r z hz := by
-    have hz0 : z = 0 := by
-      have hb : stageBot (fun _ : Fin 1 => (0 : ℝ)) r = 0 := by rw [stageBot_def]; split_ifs <;> rfl
-      have ht : stageTop (0 : ℝ) (fun _ : Fin 1 => (0 : ℝ)) r = 0 := by
-        rw [stageTop_def]; split_ifs <;> rfl
-      rw [show polishCounterModel.zStart = 0 from rfl, hb, ht] at hz; linarith [hz.1, hz.2]
-    subst hz0; exact polishCounter_feas_zero
+    have hb : 0 ≤ stageBot (fun _ : Fin 1 => (1 : ℝ)) r := by
+      rw [stageBot_def]; split_ifs <;> norm_num
+    have ht : stageTop (1 : ℝ) (fun _ : Fin 1 => (1 : ℝ)) r ≤ polishCounterModel.zMax := by
+      rw [stageTop_def]; change (if r.val = 0 then (1 : ℝ) else 1) ≤ 2; split_ifs <;> norm_num
+    exact polishCounter_feas ⟨hb.trans hz.1, hz.2.trans ht⟩
 private lemma polishCounterSeq_dwellRisk_eq {t : ℝ} (ht : 0 ≤ t) :
     dwellRisk polishCounterSeq (WithLp.toLp 2 fun _ : Fin 1 => t) =
       polishPsiScalar 1 (Real.exp (-t)) := by
@@ -584,50 +613,101 @@ private lemma polishCounterSeq_dwellRisk_eq {t : ℝ} (ht : 0 ≤ t) :
   let τ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 fun _ => t
   have hrk : polishCounterModel.rateConst i₀ = 1 := by
     rw [rateConst_eq]; exact div_self (Real.log_pos one_lt_two).ne'
-  have htr_dur : ∀ r : Fin 2, polishCounterSeq.transitDur r = 0 := fun r => by
+  have htr_dur0 : polishCounterSeq.transitDur 0 = 0 := by
     rw [FixedStopSequence.transitDur_def, FixedStopSequence.arcBot_def,
-      FixedStopSequence.arcTop_def, stageBot_def, stageTop_def,
-      show polishCounterSeq.zStop = fun _ => 0 from rfl,
-      show polishCounterModel.zStart = 0 from rfl]; split_ifs <;> ring
-  have htr_risk : ∀ r P, polishCounterSeq.transitRisk r P = 0 := fun r P => by
-    rw [FixedStopSequence.transitRisk_def, htr_dur r, intervalIntegral.integral_same]
-  have htr_exit : ∀ r P, polishCounterSeq.transitExit r P = P := fun r P => by
-    ext i; rw [FixedStopSequence.transitExit_def, FixedStopSequence.transitFlow_apply, htr_dur r,
+      FixedStopSequence.arcTop_def, stageBot_def, stageTop_def]
+    change ((if (0 : ℕ) = 0 then (1 : ℝ) else 1) - (if (0 : ℕ) < 1 then 1 else 0)) / 1 = 0
+    norm_num
+  have htr_dur1 : polishCounterSeq.transitDur 1 = 1 := by
+    rw [FixedStopSequence.transitDur_def, FixedStopSequence.arcBot_def,
+      FixedStopSequence.arcTop_def, stageBot_def, stageTop_def]
+    change ((if (1 : ℕ) = 0 then (1 : ℝ) else 1) - (if (1 : ℕ) < 1 then 1 else 0)) / 1 = 1
+    norm_num
+  have htr_risk0 : ∀ P, polishCounterSeq.transitRisk 0 P = 0 := fun P => by
+    rw [FixedStopSequence.transitRisk_def, htr_dur0, intervalIntegral.integral_same]
+  have htr_exit0 : ∀ P, polishCounterSeq.transitExit 0 P = P := fun P => by
+    ext i; rw [FixedStopSequence.transitExit_def, FixedStopSequence.transitFlow_apply, htr_dur0,
       tissueCoord_zero]
   have hhold_q : polishCounterSeq.holdInspired 0 = 0 := by
-    rw [FixedStopSequence.holdInspired_def]; change polishCounterModel.inspiredInert () 0 = 0
+    rw [FixedStopSequence.holdInspired_def]; change polishCounterModel.inspiredInert () 1 = 0
     rw [inspiredInert_eq, inertFrac_eq]; change (0 + 0) * _ = 0; ring
   have hhold_val : ∀ s, polishCounterSeq.holdFlow 0 s (holdEntry polishCounterSeq τ 0) i₀ =
-      Real.exp (-s) := fun s => by
+      Real.exp 1 * Real.exp (-s) := fun s => by
     rw [FixedStopSequence.holdFlow_apply, holdEntry_def, Fin.val_zero,
-      segmentEntry_zero, htr_exit, hhold_q, hrk]
-    change 0 + (1 - 0) * Real.exp (-1 * s) = _; ring_nf
+      segmentEntry_zero, Fin.castSucc_zero, htr_exit0, hhold_q, hrk]
+    change 0 + (Real.exp 1 - 0) * Real.exp (-1 * s) = _; ring_nf
   have hi : ∀ i, i = i₀ := fun i => Fin.ext (by
     have hlt := lt_of_lt_of_eq i.isLt hn; change i.val = 0; omega)
+  have hexp1_lt3 : Real.exp 1 < 3 := by linarith [Real.exp_one_lt_d9]
   have hhold_risk : polishCounterSeq.holdRisk 0 t (holdEntry polishCounterSeq τ 0) = 0 := by
     rw [FixedStopSequence.holdRisk_def]
     refine (intervalIntegral.integral_congr fun s hs => ?_).trans intervalIntegral.integral_zero
     rw [Set.uIcc_of_le ht] at hs
     have hle : polishCounterSeq.holdFlow 0 s (holdEntry polishCounterSeq τ 0) i₀ ≤
         polishCounterModel.ceiling i₀ (polishCounterSeq.zStop 0) := by
-      rw [hhold_val s, ceiling_eq, ambientPressure_eq]; change Real.exp (-s) ≤ 1 + 1 * (1 + 1 * 0)
-      linarith [Real.exp_le_one_iff.mpr (by linarith [hs.1] : -s ≤ 0)]
+      rw [hhold_val s, ceiling_eq, ambientPressure_eq]
+      change Real.exp 1 * Real.exp (-s) ≤ 3 + 1 * (1 + 1 * 1)
+      have hes : Real.exp (-s) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [hs.1])
+      nlinarith [Real.exp_pos 1, Real.exp_pos (-s)]
     rw [runningPenalty_eq, Finset.sum_eq_single i₀ (fun i _ hne => absurd (hi i) hne)
       (fun hm => absurd (Finset.mem_univ i₀) hm), normOversat_eq,
       max_eq_left (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hle)
         (polishCounterModel.ceiling_pos i₀ (polishCounterSeq.hzStop_nonneg 0)).le)]; rfl
-  have hterm : polishCounterSeq.holdFlow 0 t (holdEntry polishCounterSeq τ 0) ∈
+  have htr_input1 : ∀ s, polishCounterSeq.transitInput 1 s = 0 := fun s => by
+    rw [FixedStopSequence.transitInput_def]
+    change polishCounterModel.inspiredInert () _ = 0
+    rw [inspiredInert_eq, inertFrac_eq]; change (0 + 0) * _ = 0; ring
+  have htr_flow1 : ∀ s, polishCounterSeq.transitFlow 1 s
+      (polishCounterSeq.holdFlow 0 t (holdEntry polishCounterSeq τ 0)) i₀ =
+      Real.exp (-s) * (Real.exp 1 * Real.exp (-t)) := fun s => by
+    rw [FixedStopSequence.transitFlow_apply, tissueCoord_eq, hrk, hhold_val t]
+    simp_rw [htr_input1]; simp [mul_comm]
+  have htr_risk1 : polishCounterSeq.transitRisk 1
+      (polishCounterSeq.holdFlow 0 t (holdEntry polishCounterSeq τ 0)) = 0 := by
+    rw [FixedStopSequence.transitRisk_def, htr_dur1]
+    refine (intervalIntegral.integral_congr fun s hs => ?_).trans intervalIntegral.integral_zero
+    rw [Set.uIcc_of_le zero_le_one] at hs
+    have hdepth_nn : 0 ≤ polishCounterSeq.transitDepth 1 s := by
+      rw [FixedStopSequence.transitDepth_def, FixedStopSequence.arcTop_def, stageTop_def]
+      change 0 ≤ (if (1 : ℕ) = 0 then (1 : ℝ) else 1) - 1 * s
+      split_ifs <;> linarith [hs.2]
+    have hle : polishCounterSeq.transitFlow 1 s
+        (polishCounterSeq.holdFlow 0 t (holdEntry polishCounterSeq τ 0)) i₀ ≤
+        polishCounterModel.ceiling i₀ (polishCounterSeq.transitDepth 1 s) := by
+      rw [htr_flow1 s, ceiling_eq, ambientPressure_eq]
+      change Real.exp (-s) * (Real.exp 1 * Real.exp (-t)) ≤
+        3 + 1 * (1 + 1 * polishCounterSeq.transitDepth 1 s)
+      have hes : Real.exp (-s) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith [hs.1])
+      have het : Real.exp (-t) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+      have hm : Real.exp 1 * Real.exp (-t) ≤ 3 := by
+        nlinarith [Real.exp_pos 1, Real.exp_pos (-t)]
+      have hm_nn : 0 ≤ Real.exp 1 * Real.exp (-t) := by positivity
+      have hprod : Real.exp (-s) * (Real.exp 1 * Real.exp (-t)) ≤ 1 * 3 :=
+        mul_le_mul hes hm hm_nn zero_le_one
+      linarith [hdepth_nn]
+    rw [runningPenalty_eq, Finset.sum_eq_single i₀ (fun i _ hne => absurd (hi i) hne)
+      (fun hm => absurd (Finset.mem_univ i₀) hm), normOversat_eq,
+      max_eq_left (div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hle)
+        (polishCounterModel.ceiling_pos i₀ hdepth_nn).le)]; rfl
+  have htr_exit1 : polishCounterSeq.transitExit 1
+      (polishCounterSeq.holdFlow 0 t (holdEntry polishCounterSeq τ 0)) i₀ = Real.exp (-t) := by
+    rw [FixedStopSequence.transitExit_def, htr_dur1, htr_flow1 1]
+    rw [show Real.exp (-1) * (Real.exp 1 * Real.exp (-t)) =
+        (Real.exp (-1) * Real.exp 1) * Real.exp (-t) by ring,
+      ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+  have hterm : polishCounterSeq.transitExit 1
+      (polishCounterSeq.holdFlow 0 t (holdEntry polishCounterSeq τ 0)) ∈
       ODE.nonnegOrthant (Fin polishCounterModel.n) := fun i => by
-    rw [hi i, hhold_val t]; exact (Real.exp_pos _).le
+    rw [hi i, htr_exit1]; exact (Real.exp_pos _).le
   rw [dwellRisk_def, transitSuffixRisk_lt polishCounterSeq τ (by norm_num : 0 < 1)]
   dsimp only; rw [transitSuffixRisk_eq]; dsimp only
   change polishCounterSeq.transitRisk 0 _ + polishCounterSeq.holdRisk 0 (τ 0) (holdEntry _ τ 0) +
       (polishCounterSeq.transitRisk 1 (polishCounterSeq.holdFlow 0 (τ 0) (holdEntry _ τ 0)) +
         polishCounterModel.psi (clampNonneg (polishCounterSeq.transitExit 1
           (polishCounterSeq.holdFlow 0 (τ 0) (holdEntry _ τ 0))))) = _
-  rw [show τ 0 = t from rfl, htr_risk, htr_risk, hhold_risk, htr_exit, clampNonneg_eq_self hterm]
-  change 0 + 0 + (0 + polishPsiScalar 1 (polishCounterSeq.holdFlow 0 t _ i₀)) = _
-  rw [hhold_val t]; ring
+  rw [show τ 0 = t from rfl, htr_risk0, hhold_risk, htr_risk1, clampNonneg_eq_self hterm]
+  change 0 + 0 + (0 + polishPsiScalar 1 (polishCounterSeq.transitExit 1 _ i₀)) = _
+  rw [htr_exit1]; ring
 
 /-- `τ^* = 0` is the unique global minimizer of `dwellScalarCost polishCounterSeq lam` for
 `lam = 1 / 4` (`prop:polish` erratum counterexample). -/
@@ -714,5 +794,27 @@ theorem not_exists_rightDirDeriv_polishCounterModel :
   rw [Real.sin_pi_div_two] at hL1
   rw [show Real.sin (3 * Real.pi / 2) = -1 by rw [show 3 * Real.pi / 2 = Real.pi / 2 + Real.pi
     by ring, Real.sin_add_pi, Real.sin_pi_div_two]] at hL2; linarith
+
+/-- Consequently, the right directional derivative of the scalarized objective
+`dwellScalarCost polishCounterSeq (1 / 4)` at its unique global minimizer `0` also fails to exist
+(`prop:polish` erratum counterexample). -/
+theorem not_exists_rightDirDeriv_dwellScalarCost_polishCounterModel :
+    ¬ ∃ L : ℝ, HasRightDirDerivAt (dwellScalarCost polishCounterSeq (1 / 4))
+      (0 : EuclideanSpace ℝ (Fin 1)) (EuclideanSpace.single 0 (1 : ℝ)) L := by
+  rintro ⟨L, hL⟩
+  refine not_exists_rightDirDeriv_polishCounterModel ⟨4 * (L - 1), ?_⟩
+  have heq : ∀ h > 0, (dwellRisk polishCounterSeq (0 + h • EuclideanSpace.single 0 (1 : ℝ)) -
+      dwellRisk polishCounterSeq 0) / h =
+      4 * ((dwellScalarCost polishCounterSeq (1 / 4) (0 + h • EuclideanSpace.single 0 (1 : ℝ)) -
+        dwellScalarCost polishCounterSeq (1 / 4) 0) / h - 1) := fun h hh => by
+    have hsum : ∑ i : Fin 1, ((0 : EuclideanSpace ℝ (Fin 1)) +
+        h • EuclideanSpace.single (0 : Fin 1) (1 : ℝ)) i = h := by simp
+    rw [dwellScalarCost_def, dwellScalarCost_def, hsum, Fin.sum_univ_one]
+    simp only [PiLp.zero_apply, zero_add]
+    field_simp [hh.ne']
+    ring
+  refine ((hL.sub_const (1 : ℝ)).const_mul 4).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with h (hh : 0 < h)
+  exact (heq h hh).symm
 
 end Papers.arxiv_2510_17551

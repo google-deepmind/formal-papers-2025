@@ -278,6 +278,7 @@ private theorem takeByWeight_append :
       simp only [takeByWeight, hsub, takeByWeight_append]
 
 /-- The unique splitting sequence `α | β` when `α` refines `β` (`NSym.Coarsens α β`). -/
+@[nolint defsWithUnderscore]
 def compSplit (α : List ℕ+) : List ℕ+ → List (List ℕ+)
   | [] => []
   | b :: β =>
@@ -323,6 +324,7 @@ theorem mem_compSplit_ne_nil {α β : List ℕ+} (h : NSym.Coarsens α β) {p : 
   exact Nat.ne_of_gt b.pos hb0
 
 /-- The rightmost elements `\overline{α | β}` of the blocks in `compSplit α β`. -/
+@[nolint defsWithUnderscore]
 def compSplitRight (α β : List ℕ+) : List ℕ+ :=
   (compSplit α β).filterMap List.getLast?
 
@@ -658,6 +660,7 @@ theorem subset_iff_coarsens_descentSetToComp {n : ℕ} (I J : Finset (Fin (n - 1
     exact (mem_iff_exists_compWeight_take I j).mpr ⟨k, hk.trans hr⟩
 
 /-- The composition splitting `I | J := comp(I) | comp(J)` when `J ⊆ I`, and `[]` otherwise. -/
+@[nolint defsWithUnderscore]
 def subsetSplit (n : ℕ) (I J : Finset (Fin (n - 1))) : List (List ℕ+) :=
   if J ⊆ I then
     compSplit (DualEquivalence.descentSetToComp n I) (DualEquivalence.descentSetToComp n J)
@@ -676,6 +679,7 @@ theorem subsetSplit_of_not_subset {n : ℕ} {I J : Finset (Fin (n - 1))} (h : ¬
 
 /-- The rightmost sequence `\overline{I | J} := \overline{comp(I) | comp(J)}` when `J ⊆ I`, and
 `[]` otherwise. -/
+@[nolint defsWithUnderscore]
 def subsetSplitRight (n : ℕ) (I J : Finset (Fin (n - 1))) : List ℕ+ :=
   if J ⊆ I then
     compSplitRight (DualEquivalence.descentSetToComp n I) (DualEquivalence.descentSetToComp n J)

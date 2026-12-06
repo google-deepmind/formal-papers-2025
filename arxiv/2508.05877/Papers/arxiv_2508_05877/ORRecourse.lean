@@ -44,20 +44,20 @@ concatenation, and the Basic-VRPSD concatenation bound when the preventive penal
 
 ## Source correspondence
 - `main_v2.tex`:
-  - Section 2.5.1 (`\label{sec:OR_pol}`, `\eqref{def:cost-to-go}`): Bellman equations
+  - Section 2.5.1 (Eq. (2.1)): Bellman equations
     $H^p_{i_{j+1}}(q)$, $F^p_{i_j}(q)$, oriented recourse $\bar{\mathcal{Q}}^{\mathrm{OR}}_p$,
     and unoriented recourse $\mathcal{Q}^{\mathrm{OR}}_p$.
   - Section 4.2:
     monotonicity of $F^p_{i_j}(q)$ and $H^p_{i_{j+1}}(q)$ on $[0, Q]$, and superadditivity of
     the OR recourse function under path concatenation (Theorem 3).
-  - Section 6.2: Basic-VRPSD concatenation bound ($b^P = 0$).
+  - Section 7.1 / Section 8.4: Basic-VRPSD concatenation bound ($b^P = 0$).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_05877
 
@@ -71,6 +71,7 @@ variable {ι : Type*}
 
 /-- Expected OR recourse cost-to-go $F^p_{\mathrm{prev}}(q)$ upon leaving node `prev` with
 residual capacity `q : ℕ` and remaining customer list `p : List ι`. -/
+@[expose]
 noncomputable def orCostToGo (c : MetricCost ι) (bF bP : ℝ) (Q : ℕ) (ν : ι → Measure ℕ)
     (prev : Option ι) : List ι → ℕ → ℝ
   | [], _ => 0
@@ -83,6 +84,7 @@ noncomputable def orCostToGo (c : MetricCost ι) (bF bP : ℝ) (Q : ℕ) (ν : �
 
 /-- Expected OR recourse cost-to-go $H^{v :: \mathrm{rest}}_v(q)$ of proceeding directly to
 customer `v` with residual capacity `q : ℕ` and remaining tail `rest : List ι`. -/
+@[expose]
 noncomputable def orProceed (c : MetricCost ι) (bF bP : ℝ) (Q : ℕ) (ν : ι → Measure ℕ)
     (v : ι) (rest : List ι) (q : ℕ) : ℝ :=
   ∑' s : ℕ,
@@ -91,12 +93,14 @@ noncomputable def orProceed (c : MetricCost ι) (bF bP : ℝ) (Q : ℕ) (ν : ι
 
 /-- Oriented OR expected recourse cost $\bar{\mathcal{Q}}^{\mathrm{OR}}_p$ of path `p`,
 departing from the depot `none` with full capacity `Q`. -/
+@[expose]
 noncomputable def orOrientedRecourse (c : MetricCost ι) (bF bP : ℝ) (Q : ℕ) (ν : ι → Measure ℕ)
     (p : List ι) : ℝ :=
   orCostToGo c bF bP Q ν none p Q
 
 /-- Unoriented OR expected recourse cost $\mathcal{Q}^{\mathrm{OR}}_p$ of path `p`, taking the
 minimum over the two traversal orientations `p` and `p.reverse`. -/
+@[expose]
 noncomputable def orRecourse (c : MetricCost ι) (bF bP : ℝ) (Q : ℕ) (ν : ι → Measure ℕ)
     (p : List ι) : ℝ :=
   min (orOrientedRecourse c bF bP Q ν p) (orOrientedRecourse c bF bP Q ν p.reverse)
@@ -120,7 +124,7 @@ lemma orProceed_nil (c : MetricCost ι) (bF bP : ℝ) (Q : ℕ) (ν : ι → Mea
     (v : ι) (q : ℕ) :
     orProceed c bF bP Q ν v [] q =
       ∑' s : ℕ, (failureCost c bF v * (failureTrips Q s q : ℝ)) * (ν v).real {s} := by
-  simp [orProceed_def]
+  rw [orProceed_def c]; simp
 
 lemma orCostToGo_cons (c : MetricCost ι) (bF bP : ℝ) (Q : ℕ) (ν : ι → Measure ℕ)
     (prev : Option ι) (v : ι) (rest : List ι) (q : ℕ) :
@@ -148,12 +152,12 @@ lemma orOrientedRecourse_nil (c : MetricCost ι) (bF bP : ℝ) (Q : ℕ) (ν : �
 @[simp]
 lemma orRecourse_nil (c : MetricCost ι) (bF bP : ℝ) (Q : ℕ) (ν : ι → Measure ℕ) :
     orRecourse c bF bP Q ν [] = 0 := by
-  simp [orRecourse_def]
+  rw [orRecourse_def c]; simp
 
 lemma orRecourse_reverse (c : MetricCost ι) (bF bP : ℝ) (Q : ℕ) (ν : ι → Measure ℕ)
     (p : List ι) :
     orRecourse c bF bP Q ν p.reverse = orRecourse c bF bP Q ν p := by
-  rw [orRecourse_def, orRecourse_def, List.reverse_reverse, min_comm]
+  rw [orRecourse_def c, orRecourse_def c, List.reverse_reverse, min_comm]
 
 /-- At full vehicle capacity `Q`, proceeding directly is never more expensive than performing a
 preventive restocking trip first when `0 ≤ bP`. -/
@@ -658,5 +662,7 @@ theorem basicVRPSD_concat_le (c : MetricCost ι) {bF : ℝ} (hbF : 0 ≤ bF)
   linarith
 
 end BasicConcatenation
+
+attribute [nolint defsWithUnderscore] orCostToGo orProceed orOrientedRecourse orRecourse
 
 end Papers.arxiv_2508_05877

@@ -511,6 +511,8 @@ understates terminal risk (`R_nearest = 0 < 2 / 5 = R_exact`). -/
 theorem nearestCell_can_understate_risk :
     ∃ (m : DecompressionModel Unit) (Qnear : EuclideanSpace ℝ (Fin m.n) →
         EuclideanSpace ℝ (Fin m.n)),
+      (∀ (P : EuclideanSpace ℝ (Fin m.n)) (i : Fin m.n) (y : ℝ),
+        (y = 0 ∨ y = 1 ∨ y = 2) → |Qnear P i - P i| ≤ |y - P i|) ∧
       m.pInit ∈ ODE.boxCube (Fin m.n) 0 2 ∧
       Qnear m.pInit ∈ ODE.boxCube (Fin m.n) 0 2 ∧
       ∑ i : Fin m.n, |Qnear m.pInit i - m.pInit i| ≤ 1 / 2 ∧
@@ -553,8 +555,13 @@ theorem nearestCell_can_understate_risk :
       hpsi_mono := fun _ _ _ hPQ => max_le_max_left 0 (sub_le_sub_right (hPQ 0) 1) }
   let Qnear : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
     fun P => WithLp.toLp 2 (fun _ => if P 0 < 1 / 2 then 0 else if P 0 < 3 / 2 then 1 else 2)
-  refine ⟨m, Qnear, ODE.mem_boxCube_iff.mpr fun _ => ⟨by norm_num, by norm_num⟩,
+  refine ⟨m, Qnear, ?_, ODE.mem_boxCube_iff.mpr fun _ => ⟨by norm_num, by norm_num⟩,
     ODE.mem_boxCube_iff.mpr fun _ => ?_, ?_, ?_⟩
+  · intro P i y hy
+    rw [Subsingleton.elim i 0]
+    change |(if P 0 < 1 / 2 then (0 : ℝ) else if P 0 < 3 / 2 then 1 else 2) - P 0| ≤ |y - P 0|
+    rw [← sq_le_sq]
+    rcases hy with rfl | rfl | rfl <;> split_ifs <;> nlinarith
   · change 0 ≤ (if (7 / 5 : ℝ) < 1 / 2 then 0 else if (7 / 5 : ℝ) < 3 / 2 then (1 : ℝ) else 2) ∧
       (if (7 / 5 : ℝ) < 1 / 2 then 0 else if (7 / 5 : ℝ) < 3 / 2 then (1 : ℝ) else 2) ≤ 2
     norm_num
@@ -630,61 +637,199 @@ over `reachablePressureBox m` such that combining depth snapping (`Δz`), dwell 
 (`m * δ`), tissue rounding (`E * δ_P`), and downward risk binning (`E * Δr`) yields
 `J_λ(π̂) - J_λ(π^*) ≤ C_1 Δz + C_2 m δ + λ C_P E δ_P` for the scalarised problem and
 `R(π̂) ≤ ρ + L_stop Tmax Δz + L_dwell m δ + C_P E δ_P + E Δr` under a risk cap. -/
-theorem apriori_scalarised_and_bicriteria (m : DecompressionModel G) [Finite G]
+theorem apriori_scalarised_and_bicriteria (m : DecompressionModel G) [Fintype G]
     [MeasurableSpace G] [MeasurableSingletonClass G] {Tmax lam : ℝ} (hTmax : 0 ≤ Tmax)
     (hlam : 0 ≤ lam) (mStops : ℕ) :
     ∃ L_stop L_dwell C_P C_1 C_2 : ℝ,
       0 < L_stop ∧ 0 < L_dwell ∧ 0 < C_P ∧ 0 < C_1 ∧ 0 < C_2 ∧
-      (∀ {dz δ δP : ℝ} {E : ℕ} {T_star R_star T_snap R_snap T_menu R_menu T_hat R_hat
-          R_hat_eval R_menu_eval : ℝ},
-        0 ≤ dz → 0 ≤ δ → 0 ≤ δP →
-        T_snap = T_star → |R_snap - R_star| ≤ L_stop * dz * Tmax →
-        |T_menu - T_snap| ≤ (mStops : ℝ) * δ →
-        |R_menu - R_snap| ≤ L_dwell * (mStops : ℝ) * δ →
-        |R_hat_eval - R_hat| ≤ (C_P / 2) * (E : ℝ) * δP →
-        |R_menu_eval - R_menu| ≤ (C_P / 2) * (E : ℝ) * δP →
-        T_hat + lam * R_hat_eval ≤ T_menu + lam * R_menu_eval →
-        (T_hat + lam * R_hat) - (T_star + lam * R_star) ≤
-          C_1 * dz + C_2 * (mStops : ℝ) * δ + lam * C_P * (E : ℝ) * δP) ∧
-      (∀ {dz δ δP dr ρ R_hat R_rounded R_binned : ℝ} {E : ℕ},
-        0 ≤ dz → 0 ≤ δ → 0 ≤ δP → 0 ≤ dr →
-        |R_rounded - R_hat| ≤ C_P * (E : ℝ) * δP →
-        R_rounded ≤ R_binned + (E : ℝ) * dr →
-        R_binned ≤ ρ + L_stop * Tmax * dz + L_dwell * (mStops : ℝ) * δ →
-        R_hat ≤ ρ + L_stop * Tmax * dz + L_dwell * (mStops : ℝ) * δ +
-          C_P * (E : ℝ) * δP + (E : ℝ) * dr) := by
-  let _ : Fintype G := Fintype.ofFinite G
-  obtain ⟨L_stop, hLs_pos, _⟩ := apriori_depth_snapping m hTmax mStops
-  obtain ⟨L_dwell, hLd_pos, _⟩ := apriori_dwell_quantisation m hTmax
-  obtain ⟨C_P0, hCP0_pos, _⟩ := apriori_tissue_quantisation m hTmax
+      ∀ (Z : DepthGrid m) (pStar : PureProfile m) (M0 : ℕ) (t0 : Fin (M0 + 1) → ℝ),
+        pStar.horizon ≤ Tmax → M0 ≤ 2 * mStops + 1 →
+        Monotone t0 → t0 0 = 0 → t0 (Fin.last M0) = pStar.horizon →
+        (∀ j : Fin M0,
+          ((∀ s ∈ Set.Icc (t0 j.castSucc) (t0 j.succ), pStar.z s = pStar.z (t0 j.castSucc)) ∨
+           (∀ s ∈ Set.Icc (t0 j.castSucc) (t0 j.succ),
+             pStar.z s = pStar.z (t0 j.castSucc) - m.zDotMax * (s - t0 j.castSucc))) ∧
+          ∃ g : G, ∀ s ∈ Set.Ioo (t0 j.castSucc) (t0 j.succ), pStar.g s = g) →
+        ∃ (t' : Fin (M0 + 1) → ℝ) (q : PureProfile m) (τSnap : Fin M0 → ℝ),
+          q.horizon = pStar.horizon ∧
+          (∑ j : Fin M0, τSnap j) + m.zStart / m.zDotMax = q.horizon ∧
+          |q.totalRisk - pStar.totalRisk| ≤ L_stop * Z.dz * Tmax ∧
+          (∀ j : Fin M0, t' j.castSucc < t' j.succ →
+            (∀ s ∈ Set.Icc (t' j.castSucc) (t' j.succ), q.z s = q.z (t' j.castSucc)) →
+            q.z (t' j.castSucc) ∈ Z.points ∧ m.zExit ≤ q.z (t' j.castSucc)) ∧
+          ∀ (mi : MenuInstance m) (πMenu : MenuPlan mi) (τStar : Fin mi.mDepths → ℝ)
+            {δ δP : ℝ}
+            (Q : Fin mi.mDepths → EuclideanSpace ℝ (Fin m.n) → EuclideanSpace ℝ (Fin m.n)),
+            mi.mDepths ≤ mStops →
+            0 ≤ δ → 0 ≤ δP →
+            (∀ j, 0 ≤ τStar j) →
+            (∀ j, |mi.dwellMenu j (πMenu j).2 - τStar j| ≤ δ) →
+            stagedDwellDuration m τStar = q.horizon →
+            stagedDwellTotalRisk m mi.z (fun j => mi.gasMenu j (πMenu j).1) mi.transitGas
+              τStar = q.totalRisk →
+            mi.planDuration πMenu ≤ Tmax →
+            (∀ j P, P ∈ ODE.boxCube (Fin m.n) 0 (pBar m) →
+              Q j P ∈ ODE.boxCube (Fin m.n) 0 (pBar m) ∧
+              ∑ i : Fin m.n, |Q j P i - P i| ≤ δP) →
+            ∀ (πHat : MenuPlan mi),
+              mi.planDuration πHat ≤ Tmax →
+              let evalRisk := fun π : MenuPlan mi =>
+                roundedStepPathRisk (fun j P => mi.layerFlow j (π j) P)
+                  (fun j P => mi.layerRunningRisk j (π j) P) m.psi Q m.pInit
+              let binnedRisk := fun (π : MenuPlan mi) (dr : ℝ) =>
+                (∑ j : Fin mi.mDepths, downwardRiskBin dr
+                  (mi.layerRunningRisk j (π j)
+                    (roundedStepSeq (fun j P => mi.layerFlow j (π j) P) Q m.pInit j.1))) +
+                  downwardRiskBin dr (m.psi
+                    (roundedStepSeq (fun j P => mi.layerFlow j (π j) P) Q m.pInit mi.mDepths))
+              (mi.planDuration πHat + lam * evalRisk πHat ≤
+                  mi.planDuration πMenu + lam * evalRisk πMenu →
+                mi.planScalarCost lam πHat - pStar.scalarCost lam ≤
+                  C_1 * Z.dz + C_2 * (mStops : ℝ) * δ + lam * C_P * (mi.mDepths : ℝ) * δP) ∧
+              (∀ {ρ dr : ℝ}, 0 < dr → pStar.totalRisk ≤ ρ →
+                binnedRisk πMenu dr ≤
+                  ρ + L_stop * Tmax * Z.dz + L_dwell * (mStops : ℝ) * δ +
+                    (C_P / 2) * (mi.mDepths : ℝ) * δP ∧
+                (binnedRisk πHat dr ≤
+                    ρ + L_stop * Tmax * Z.dz + L_dwell * (mStops : ℝ) * δ +
+                      (C_P / 2) * (mi.mDepths : ℝ) * δP →
+                  mi.planExactRisk πHat <
+                    ρ + L_stop * Tmax * Z.dz + L_dwell * (mStops : ℝ) * δ +
+                      C_P * (mi.mDepths : ℝ) * δP + ((mi.mDepths + 1 : ℕ) : ℝ) * dr)) := by
+  obtain ⟨L_stop, hLs_pos, hsnap⟩ := apriori_depth_snapping m hTmax mStops
+  obtain ⟨L_dwell, hLd_pos, hdw⟩ := apriori_dwell_quantisation m hTmax
+  obtain ⟨C_P0, hCP0_pos, htis⟩ := apriori_tissue_quantisation m hTmax
   let C_P : ℝ := 2 * C_P0
   let C_1 : ℝ := lam * L_stop * Tmax + 1
   let C_2 : ℝ := 1 + lam * L_dwell
   have hCP_pos : 0 < C_P := by positivity
   have hC1_pos : 0 < C_1 := by positivity
   have hC2_pos : 0 < C_2 := by positivity
-  refine ⟨L_stop, L_dwell, C_P, C_1, C_2, hLs_pos, hLd_pos, hCP_pos, hC1_pos, hC2_pos, ?_, ?_⟩
-  · intro dz δ δP E T_star R_star T_snap R_snap T_menu R_menu T_hat R_hat R_hat_eval R_menu_eval
-      hdz _ _ hTs hRs hTm hRm hRhe hRme hopt
-    have hRs' : R_snap - R_star ≤ L_stop * dz * Tmax := (le_abs_self _).trans hRs
-    have hTm' : T_menu - T_snap ≤ (mStops : ℝ) * δ := (le_abs_self _).trans hTm
-    have hRm' : R_menu - R_snap ≤ L_dwell * (mStops : ℝ) * δ := (le_abs_self _).trans hRm
-    have hRhe' : R_hat - R_hat_eval ≤ C_P0 * (E : ℝ) * δP := by
-      have h := (abs_sub_comm R_hat_eval R_hat ▸ hRhe)
-      have heq : C_P / 2 = C_P0 := by dsimp only [C_P]; ring
-      exact (le_abs_self _).trans (heq ▸ h)
-    have hRme' : R_menu_eval - R_menu ≤ C_P0 * (E : ℝ) * δP := by
-      have heq : C_P / 2 = C_P0 := by dsimp only [C_P]; ring
-      exact (le_abs_self _).trans (heq ▸ hRme)
-    have hlam_Rs := mul_le_mul_of_nonneg_left hRs' hlam
-    have hlam_Rm := mul_le_mul_of_nonneg_left hRm' hlam
-    have hlam_Rhe := mul_le_mul_of_nonneg_left hRhe' hlam
-    have hlam_Rme := mul_le_mul_of_nonneg_left hRme' hlam
-    dsimp only [C_P, C_1, C_2]
+  refine ⟨L_stop, L_dwell, C_P, C_1, C_2, hLs_pos, hLd_pos, hCP_pos, hC1_pos, hC2_pos, ?_⟩
+  intro Z pStar M0 t0 hp_hor hM0 ht0_mono ht0_0 ht0_M hseg0
+  obtain ⟨t', q, τSnap, _, _, _, hq_hor, hq_dur, _, hq_holds, hq_risk⟩ :=
+    hsnap Z pStar M0 t0 hp_hor hM0 ht0_mono ht0_0 ht0_M hseg0
+  refine ⟨t', q, τSnap, hq_hor, hq_dur, hq_risk, hq_holds, ?_⟩
+  intro mi πMenu τStar δ δP Q hm_le hδ hδP hτStar_nn hτ_close hτ_dur hτ_risk hdur_menu hQ
+    πHat hdur_hat
+  dsimp only
+  have hT_tauStar : stagedDwellDuration m τStar ≤ Tmax := by
+    rw [hτ_dur, hq_hor]; exact hp_hor
+  have ⟨hdur_dw, hrisk_dw, hdw_δ⟩ := hdw mi.mDepths mi.z (fun j => mi.gasMenu j (πMenu j).1)
+    mi.transitGas (fun j => mi.dwellMenu j (πMenu j).2) τStar mi.hz_range mi.hz_anti
+    mi.hz_start mi.hz_end (fun j => mi.hdwell_nonneg j (πMenu j).2) hτStar_nn hT_tauStar
+  have ⟨hdur_mδ, hrisk_mδ⟩ := hdw_δ hτ_close
+  have hplan_eq := mi.plan_eq_stagedDwell πMenu
+  rw [← hplan_eq.1, hτ_dur, hq_hor] at hdur_mδ
+  rw [← hplan_eq.2, hτ_risk] at hrisk_mδ
+  have hm_cast : (mi.mDepths : ℝ) * δ ≤ (mStops : ℝ) * δ :=
+    mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hm_le) hδ
+  have hdur_menu_diff : mi.planDuration πMenu - pStar.horizon ≤ (mStops : ℝ) * δ :=
+    ((le_abs_self _).trans hdur_mδ).trans hm_cast
+  have hrisk_menu_diff : mi.planExactRisk πMenu - q.totalRisk ≤ L_dwell * (mStops : ℝ) * δ := by
+    have h1 := (le_abs_self _).trans hrisk_mδ
+    have h2 : L_dwell * (mi.mDepths : ℝ) * δ ≤ L_dwell * (mStops : ℝ) * δ := by
+      rw [mul_assoc, mul_assoc]
+      exact mul_le_mul_of_nonneg_left hm_cast hLd_pos.le
+    exact h1.trans h2
+  have hq_risk_diff : q.totalRisk - pStar.totalRisk ≤ L_stop * Z.dz * Tmax :=
+    (le_abs_self _).trans hq_risk
+  have htis_menu := htis mi πMenu Q hδP hdur_menu hQ
+  have htis_hat := htis mi πHat Q hδP hdur_hat hQ
+  have hhalf : C_P / 2 = C_P0 := by dsimp only [C_P]; ring
+  constructor
+  · intro hopt
+    have hhat_diff : mi.planExactRisk πHat -
+        roundedStepPathRisk (fun j P => mi.layerFlow j (πHat j) P)
+          (fun j P => mi.layerRunningRisk j (πHat j) P) m.psi Q m.pInit ≤
+        C_P0 * (mi.mDepths : ℝ) * δP := by
+      have h := htis_hat
+      rw [abs_sub_comm] at h
+      exact (le_abs_self _).trans h
+    have hmenu_diff :
+        roundedStepPathRisk (fun j P => mi.layerFlow j (πMenu j) P)
+          (fun j P => mi.layerRunningRisk j (πMenu j) P) m.psi Q m.pInit -
+        mi.planExactRisk πMenu ≤ C_P0 * (mi.mDepths : ℝ) * δP :=
+      (le_abs_self _).trans htis_menu
+    have hlam_hat := mul_le_mul_of_nonneg_left hhat_diff hlam
+    have hlam_menu := mul_le_mul_of_nonneg_left hmenu_diff hlam
+    have hlam_rm := mul_le_mul_of_nonneg_left hrisk_menu_diff hlam
+    have hlam_rq := mul_le_mul_of_nonneg_left hq_risk_diff hlam
+    have hdz_le : lam * L_stop * Tmax * Z.dz ≤ C_1 * Z.dz := by
+      refine mul_le_mul_of_nonneg_right ?_ Z.hdz_pos.le
+      dsimp only [C_1]; linarith
+    have hpStar_sc : pStar.scalarCost lam = pStar.horizon + lam * pStar.totalRisk := rfl
+    rw [mi.planScalarCost_def, hpStar_sc]
+    dsimp only [C_P, C_2] at hlam_hat hlam_menu hlam_rm hlam_rq hdur_menu_diff ⊢
     linarith
-  · intro dz δ δP dr ρ R_hat R_rounded R_binned E _ _ _ _ hRr hRb hcap
-    have h1 : R_hat - R_rounded ≤ C_P * (E : ℝ) * δP :=
-      (le_abs_self _).trans (abs_sub_comm R_rounded R_hat ▸ hRr)
+  · intro ρ dr hdr hρ
+    have hmenu_eval :
+        roundedStepPathRisk (fun j P => mi.layerFlow j (πMenu j) P)
+          (fun j P => mi.layerRunningRisk j (πMenu j) P) m.psi Q m.pInit ≤
+        mi.planExactRisk πMenu + (C_P / 2) * (mi.mDepths : ℝ) * δP := by
+      have h := (le_abs_self _).trans htis_menu
+      rw [← hhalf] at h
+      linarith
+    have hmenu_bin :
+        (∑ j : Fin mi.mDepths, downwardRiskBin dr
+          (mi.layerRunningRisk j (πMenu j)
+            (roundedStepSeq (fun j P => mi.layerFlow j (πMenu j) P) Q m.pInit j.1))) +
+          downwardRiskBin dr (m.psi
+            (roundedStepSeq (fun j P => mi.layerFlow j (πMenu j) P) Q m.pInit mi.mDepths)) ≤
+        roundedStepPathRisk (fun j P => mi.layerFlow j (πMenu j) P)
+          (fun j P => mi.layerRunningRisk j (πMenu j) P) m.psi Q m.pInit := by
+      rw [roundedStepPathRisk_def]
+      refine add_le_add (Finset.sum_le_sum fun j _ => downwardRiskBin_le hdr _)
+        (downwardRiskBin_le hdr _)
+    refine ⟨by linarith, fun hcap => ?_⟩
+    let Fhat : Fin mi.mDepths → EuclideanSpace ℝ (Fin m.n) → EuclideanSpace ℝ (Fin m.n) :=
+      fun j P => mi.layerFlow j (πHat j) P
+    let rVec : Fin (mi.mDepths + 1) → ℝ := fun e =>
+      if h : e.1 < mi.mDepths then
+        mi.layerRunningRisk ⟨e.1, h⟩ (πHat ⟨e.1, h⟩) (roundedStepSeq Fhat Q m.pInit e.1)
+      else m.psi (roundedStepSeq Fhat Q m.pInit mi.mDepths)
+    have hdisc := (apriori_risk_discretisation (Nat.succ_pos mi.mDepths) hdr rVec).2.1
+    have hrVec_sum : ∑ e : Fin (mi.mDepths + 1), rVec e =
+        roundedStepPathRisk Fhat (fun j P => mi.layerRunningRisk j (πHat j) P) m.psi Q m.pInit := by
+      rw [Fin.sum_univ_castSucc, roundedStepPathRisk_def]
+      congr 1
+      · refine Finset.sum_congr rfl fun j _ => ?_
+        dsimp only [rVec]
+        rw [Fin.val_castSucc]
+        split_ifs with hlt
+        · rfl
+        · exact absurd j.2 hlt
+      · dsimp only [rVec]
+        rw [Fin.val_last]
+        split_ifs with hlt
+        · exact absurd hlt (lt_irrefl _)
+        · rfl
+    have hbin_sum : ∑ e : Fin (mi.mDepths + 1), downwardRiskBin dr (rVec e) =
+        (∑ j : Fin mi.mDepths, downwardRiskBin dr
+          (mi.layerRunningRisk j (πHat j) (roundedStepSeq Fhat Q m.pInit j.1))) +
+          downwardRiskBin dr (m.psi (roundedStepSeq Fhat Q m.pInit mi.mDepths)) := by
+      rw [Fin.sum_univ_castSucc]
+      congr 1
+      · refine Finset.sum_congr rfl fun j _ => ?_
+        dsimp only [rVec]
+        rw [Fin.val_castSucc]
+        split_ifs with hlt
+        · rfl
+        · exact absurd j.2 hlt
+      · dsimp only [rVec]
+        rw [Fin.val_last]
+        split_ifs with hlt
+        · exact absurd hlt (lt_irrefl _)
+        · rfl
+    rw [hrVec_sum, hbin_sum] at hdisc
+    have hhat_diff : mi.planExactRisk πHat -
+        roundedStepPathRisk Fhat (fun j P => mi.layerRunningRisk j (πHat j) P) m.psi Q m.pInit ≤
+        (C_P / 2) * (mi.mDepths : ℝ) * δP := by
+      have h := htis_hat
+      rw [abs_sub_comm] at h
+      have h' := (le_abs_self _).trans h
+      rwa [← hhalf] at h'
+    dsimp only [Fhat] at hdisc hhat_diff
     linarith
 
 end AprioriParts

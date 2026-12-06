@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Binomial.Basic
 
 This module re-exports the conditional mixture distribution, mode-matched transfer, and basis
 mismatch probability theory from `Papers.«arxiv-2509.12243».MixtureTransferAndMismatch`, and
-formalizes under standard Lean axioms Section 3.5 (Proposition 2 and `eq:var_pi`) of
+formalizes under standard Lean axioms Section 3.5 (Proposition 2 and Eq. (26)) of
 `arXiv:2509.12243v1` (`sections/3-method.tex`, lines 253–288):
 
 - Clamped empirical ratios `natRatioUnitInterval`, stage-two binomial transition kernel
@@ -61,7 +61,8 @@ open scoped ENNReal Function NNReal ProbabilityTheory unitInterval
 
 /-- Clamped empirical proportion $\min(\max(k / N_S, 0), 1) \in [0, 1]$ associated with count
 $k \in \mathbb{N}$ out of $N_S \in \mathbb{N}$ trials. -/
-@[expose] noncomputable def natRatioUnitInterval (N_S k : ℕ) : unitInterval :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def natRatioUnitInterval (N_S k : ℕ) : unitInterval :=
   ⟨min (max ((k : ℝ) / (N_S : ℝ)) 0) 1,
     ⟨le_min (le_max_right _ _) zero_le_one, min_le_right _ _⟩⟩
 
@@ -97,7 +98,8 @@ theorem coe_natRatioUnitInterval_zero_left (k : ℕ) :
 
 /-- Discrete Markov transition kernel mapping stage-one count $k \in \mathbb{N}$ to the binomial
 law $\mathrm{Bin}(S, \mathrm{natRatioUnitInterval}\,N_S\,k)$ on $\mathbb{N}$. -/
-@[expose] noncomputable def nestedBinomialKernel (N_S S : ℕ) : Kernel ℕ ℕ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def nestedBinomialKernel (N_S S : ℕ) : Kernel ℕ ℕ :=
   Kernel.ofFunOfCountable (fun k ↦ Bin(S, natRatioUnitInterval N_S k))
 
 /-- Definitional expansion of `nestedBinomialKernel`. -/
@@ -117,7 +119,8 @@ instance isMarkovKernel_nestedBinomialKernel (N_S S : ℕ) :
 
 /-- Joint two-stage nested binomial probability measure on $\mathbb{N} \times \mathbb{N}$ obtained
 by composing $\mathrm{Bin}(N_S, \pi)$ with `nestedBinomialKernel N_S S`. -/
-@[expose] noncomputable def nestedBinomialMeasure (N_S S : ℕ) (π : unitInterval) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def nestedBinomialMeasure (N_S S : ℕ) (π : unitInterval) :
     Measure (ℕ × ℕ) :=
   Bin(N_S, π).compProd (nestedBinomialKernel N_S S)
 
@@ -154,7 +157,8 @@ theorem memLp_two_nestedBinomialMeasure (N_S S : ℕ) (π : unitInterval) (f : �
     (integrable_nestedBinomialMeasure N_S S π _)
 
 /-- Stage-one empirical low-fidelity proportion $p_1(\omega_1, \omega_2) = \omega_1 / N_S$. -/
-@[expose] noncomputable def nestedLowFidelityProp (N_S : ℕ) (ω : ℕ × ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def nestedLowFidelityProp (N_S : ℕ) (ω : ℕ × ℕ) : ℝ :=
   (ω.1 : ℝ) / (N_S : ℝ)
 
 /-- Definitional expansion of `nestedLowFidelityProp`. -/
@@ -168,7 +172,8 @@ theorem nestedLowFidelityProp_apply (N_S : ℕ) (ω : ℕ × ℕ) :
 
 /-- Stage-two predicted high-fidelity mixture probability estimator
 $\hat{\pi}(\omega_1, \omega_2) = \omega_2 / S$. -/
-@[expose] noncomputable def nestedMixtureEstimator (S : ℕ) (ω : ℕ × ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def nestedMixtureEstimator (S : ℕ) (ω : ℕ × ℕ) : ℝ :=
   (ω.2 : ℝ) / (S : ℝ)
 
 /-- Definitional expansion of `nestedMixtureEstimator`. -/

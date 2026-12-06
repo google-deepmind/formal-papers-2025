@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo L. Dattori da Silva, André Pedroso
-   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409,
+   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409v1,
    https://arxiv.org/abs/2510.05409. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,10 +12,10 @@ module
 
 public import Mathlib.NumberTheory.Transcendental.Liouville.LiouvilleWith
 public import Papers.arxiv_2510_05409.TorusApplications
-public import TauCeti.NumberTheory.DiophantineApproximation.BadlyApproximable
 public import TauCeti.NumberTheory.DiophantineApproximation.Exponent
-public import TauCeti.NumberTheory.DiophantineApproximation.Roth.Theorem
 
+import TauCeti.NumberTheory.DiophantineApproximation.BadlyApproximable
+import TauCeti.NumberTheory.DiophantineApproximation.Roth.Theorem
 import Mathlib.FieldTheory.Minpoly.Basic
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.RingTheory.Polynomial.Eisenstein.Criterion
@@ -26,15 +26,15 @@ import Mathlib.RingTheory.Polynomial.Eisenstein.Criterion
 This module formalizes the remaining corollaries of Section 3.1.1 of Dattori da Silva and
 Pedroso Kowacs (`arXiv:2510.05409v1`), building on `TorusApplications`:
 
-1. **Two-dimensional torus `\mathbb{T}^2` (`\label{coro_t2}`)**:
+1. **Two-dimensional torus `\mathbb{T}^2` (Corollary 3.11)**:
    `coro_t2_iff`, `coro_t2_of_gt_irrationalityExponent`, and `coro_t2_of_quadratic` classify
    directional Poincaré inequalities on `\mathbb{T}^2` in terms of coordinate vanishing and
    non-Liouville / irrationality-exponent / quadratic-algebraic properties of `\alpha_2 / \alpha_1`.
-2. **Global solvability with loss of derivatives (Section 3.1.1, unnumbered corollary)**:
+2. **Global solvability with loss of derivatives (Corollary 3.12)**:
    `coro_torus_loss_of_derivatives_iff` proves equivalence between the directional Poincaré
    inequality with exponent `\delta \ge 1` and solvability `Yu = f` in `H^{2-\delta}(\mathbb{T}^n)`
    for every `f \in (\ker Y|_{H^1(\mathbb{T}^n)})^\perp`.
-3. **Perron's algebraic-integer construction (`\label{coro_irrational}`)**:
+3. **Perron's algebraic-integer construction (Corollary 3.9)**:
    `coro_irrational_nonempty_self`, `coro_irrational_nonempty`, and
    `coro_irrational_nonempty_iff` prove that `\mathcal{B}_\delta` is nonempty for every
    `\delta \ge n` (`n \ge 2`) via `(1, 2^{1/n}, \dots, 2^{(n-1)/n})`, completing the exact
@@ -42,30 +42,30 @@ Pedroso Kowacs (`arXiv:2510.05409v1`), building on `TorusApplications`:
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.05409».coro_t2_iff`,
-  `Papers.«arxiv-2510.05409».coro_t2_of_gt_irrationalityExponent`,
-  `Papers.«arxiv-2510.05409».coro_t2_of_quadratic`
-* `Papers.«arxiv-2510.05409».coro_torus_loss_of_derivatives_iff`
-* `Papers.«arxiv-2510.05409».coro_irrational_nonempty_self`,
-  `Papers.«arxiv-2510.05409».coro_irrational_nonempty`,
-  `Papers.«arxiv-2510.05409».coro_irrational_nonempty_iff`
+* `Papers.arxiv_2510_05409.coro_t2_iff`,
+  `Papers.arxiv_2510_05409.coro_t2_of_gt_irrationalityExponent`,
+  `Papers.arxiv_2510_05409.coro_t2_of_quadratic`
+* `Papers.arxiv_2510_05409.coro_torus_loss_of_derivatives_iff`
+* `Papers.arxiv_2510_05409.coro_irrational_nonempty_self`,
+  `Papers.arxiv_2510_05409.coro_irrational_nonempty`,
+  `Papers.arxiv_2510_05409.coro_irrational_nonempty_iff`
 
 ## Source correspondence
 
 * `main.tex`:
-  * Corollary (`\label{coro_t2}`): `coro_t2_iff`, `coro_t2_of_gt_irrationalityExponent`,
+  * Corollary 3.11: `coro_t2_iff`, `coro_t2_of_gt_irrationalityExponent`,
     `coro_t2_of_quadratic`.
-  * Unnumbered Corollary (Section 3.1.1): `coro_torus_loss_of_derivatives_iff`.
+  * Corollary 3.12 (Section 3.1.1): `coro_torus_loss_of_derivatives_iff`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Matrix Real
 open scoped InnerProductSpace BigOperators ENNReal
 
 namespace Papers.arxiv_2510_05409
 
-/-! ### 4. Two-dimensional torus $\mathbb{T}^2$ (`\label{coro_t2}`) -/
+/-! ### 4. Two-dimensional torus $\mathbb{T}^2$ (Corollary 3.11) -/
 
 section TorusTwo
 
@@ -213,7 +213,7 @@ private lemma exists_rat_bound_of_not_liouvilleWith {β δ : ℝ} (hδ1 : 1 ≤ 
         _ = |β - (p : ℝ) / (q : ℝ)| := by
             rw [mul_assoc, mul_inv_cancel₀ (Real.rpow_pos_of_pos hq_pos δ).ne', mul_one]
 
-/-- **Corollary 3.10 (`\label{coro_t2}`), full classification**:
+/-- **Corollary 3.11, full classification**:
 For `\alpha = (\alpha_1, \alpha_2) \in \mathbb{R}^2`, there exist `\delta \ge 1` and `c_\alpha > 0`
 such that the directional Poincaré inequality holds on `(\ker Y|_{H^1(\mathbb{T}^2)})^\perp`
 if and only if either `\alpha_1 = 0` or `\alpha_2 = 0`, or `\alpha_1 \alpha_2 \ne 0` and
@@ -404,7 +404,7 @@ theorem coro_t2_iff (α : Fin 2 → ℝ) :
         exists_rat_bound_of_not_liouvilleWith hδ1 hnot_lw
       exact smallestPosSingularValue_torus2_ge_of_rat_bound α h0_ne hδ1 hc₀_pos hc₀_le1 hrat_bound
 
-/-- **Corollary 3.10 (`\label{coro_t2}`), part (2.1)**:
+/-- **Corollary 3.11, part (2.1)**:
 When `\alpha_1 \alpha_2 \ne 0` and `\delta \ge 1` exceeds the irrationality exponent of
 `\alpha_2 / \alpha_1` (in particular, for every `\delta > 2` when `\alpha_2 / \alpha_1` is
 irrational algebraic, by Roth's theorem `IsAlgebraic.irrationalityExponent_eq_two`), the
@@ -484,7 +484,7 @@ theorem coro_t2_of_gt_irrationalityExponent (α : Fin 2 → ℝ) {δ : ℝ} (hδ
       exists_rat_bound_of_not_liouvilleWith hδ hnot_lw
     exact smallestPosSingularValue_torus2_ge_of_rat_bound α hzero.1 hδ hc₀_pos hc₀_le1 hrat_bound
 
-/-- **Corollary 3.10 (`\label{coro_t2}`), part (2.2)**:
+/-- **Corollary 3.11, part (2.2)**:
 If `\alpha_1 \alpha_2 \ne 0` and `\alpha_2 / \alpha_1` is algebraic of degree `2`, then the
 directional Poincaré inequality on `\mathbb{T}^2` holds with sharp exponent `\delta = 2`. -/
 theorem coro_t2_of_quadratic (α : Fin 2 → ℝ) (hprod : α 0 * α 1 ≠ 0)
@@ -544,7 +544,7 @@ private lemma torus_univ_eq_singleton {n : ℕ} (ξ : Fin n → ℤ) :
   simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
   exact Fin.ext (Nat.lt_one_iff.mp (torusIrrepModel_dim n ξ ▸ j.isLt))
 
-/-- **Unnumbered Corollary (Section 3.1.1)**:
+/-- **Corollary 3.12 (Section 3.1.1)**:
 For `\alpha \in \mathbb{R}^n`, `Y = \langle \nabla_{\mathbb{T}^n}, \alpha \rangle`, and
 `\delta \ge 1`, global solvability of `Yu = f` in `H^{2 - \delta}(\mathbb{T}^n)` for every
 `f \in (\ker Y|_{H^1(\mathbb{T}^n)})^\perp` is equivalent to the directional Poincaré inequality
@@ -1004,7 +1004,7 @@ theorem coro_torus_loss_of_derivatives_iff {n : ℕ} (α : Fin n → ℝ) {δ : 
 end TorusLossOfDerivatives
 
 /-! ### 6. Perron's algebraic-integer construction for $\mathcal{B}_\delta$ ($\delta \ge n$)
-(`\label{coro_irrational}`) -/
+(Corollary 3.9) -/
 
 section TorusPerron
 
@@ -1321,7 +1321,7 @@ theorem coro_irrational_nonempty_self {n : ℕ} (hn : 2 ≤ n) :
     dsimp [C, B]; field_simp [hB_pos.ne', hfreq_pos.ne']
   rw [hC_eq]; exact hdiv
 
-/-- **Corollary 3.8, nonemptiness for all `\delta \ge n` (`n \ge 2`)**:
+/-- **Corollary 3.9, nonemptiness for all `\delta \ge n` (`n \ge 2`)**:
 Combining Perron's construction at `\delta = n` (`coro_irrational_nonempty_self`) with monotonicity
 in `\delta` (`coro_irrational_mono`), `\mathcal{B}_\delta` is nonempty for every `\delta \ge n`. -/
 theorem coro_irrational_nonempty {n : ℕ} (hn : 2 ≤ n) {δ : ℝ} (hδ : (n : ℝ) ≤ δ) :
@@ -1329,7 +1329,7 @@ theorem coro_irrational_nonempty {n : ℕ} (hn : 2 ≤ n) {δ : ℝ} (hδ : (n :
   obtain ⟨α, hα⟩ := coro_irrational_nonempty_self hn
   exact ⟨α, coro_irrational_mono hδ hα⟩
 
-/-- **Corollary 3.8 (`\label{coro_irrational}`), exact nonemptiness characterization**:
+/-- **Corollary 3.9, exact nonemptiness characterization**:
 For every dimension `n \ge 2` and every `\delta \in \mathbb{R}`, `\mathcal{B}_\delta` is nonempty
 if and only if `\delta \ge n`. -/
 theorem coro_irrational_nonempty_iff {n : ℕ} (hn : 2 ≤ n) (δ : ℝ) :

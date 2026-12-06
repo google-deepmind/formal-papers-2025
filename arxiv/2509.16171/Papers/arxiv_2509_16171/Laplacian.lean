@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Sorci, "Analyzing and improving a
-   classical Betti number estimation algorithm", arXiv:2509.16171,
+   classical Betti number estimation algorithm", arXiv:2509.16171v1,
    https://arxiv.org/abs/2509.16171. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,14 +21,14 @@ import Mathlib.LinearAlgebra.Quotient.Basic
 /-!
 # Combinatorial Laplacian, Hodge Theorem, and Spectral Bounds
 
-Formalization of the algebraic-topological results in Section 2 of `arXiv:2509.16171`:
+Formalization of the algebraic-topological results in Section 2 of `arXiv:2509.16171v1`:
 
 - `boundaryMatrix_mul_succ`, `boundaryMapC_comp_succ`: `\partial_k \circ \partial_{k+1} = 0`
   (`main.tex:116`).
 - `ker_combLaplacianC_eq_inf`, `bettiNumber_eq_finrank_ker_combLaplacianC`: combinatorial Hodge
   theorem `\beta_k = \dim \ker(\mathcal{L}_k)` (`main.tex:132`).
 - `laplacianMatrix_apply_diag`, `laplacianMatrix_apply_adj`, `laplacianMatrix_apply_other`,
-  `thm_lap_entries`: Theorem 1 (`\label{thm:lap_entries}`, `main.tex:134-144`).
+  `thm_lap_entries`: Theorem 1 (`main.tex:134-144`).
 - `laplacianMatrix_quad_nonneg`, `laplacianMatrix_quad_le_n`, `matrixH_eigenvalues_mem_Icc`,
   `normalizedTrace_matrixH_pow_mem_Icc`: spectral bounds `0 \preceq \Delta_k \preceq n I` and
   `\frac{1}{|S_k|} \tr(H^\ell) \in [0, 1]` (`main.tex:147, 214`).
@@ -749,7 +749,7 @@ theorem laplacianMatrix_apply_other {n k : ℕ} (Γ : PreAbstractSimplicialCompl
         · rw [boundaryMatrixSucc_apply_eq_zero ht, mul_zero]
     rw [hdown0, hup0, add_zero]
 
-/-- Theorem 1 (`\label{thm:lap_entries}`, `main.tex:134-144`): combinatorial formula for the
+/-- Theorem 1 (`main.tex:134-144`): combinatorial formula for the
 entries of `\Delta_k` for any `k > 0`. -/
 theorem thm_lap_entries {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
     (hk : 0 < k) (σ τ : KSimplex Γ k) :
@@ -806,7 +806,7 @@ private lemma quad_form_laplacian {n k : ℕ} (Γ : PreAbstractSimplicialComplex
 theorem laplacianMatrix_quad_nonneg {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
     (x : KSimplex Γ k → ℝ) :
     0 ≤ ∑ σ : KSimplex Γ k, ∑ τ : KSimplex Γ k, x σ * laplacianMatrix Γ k σ τ * x τ := by
-  rw [quad_form_laplacian]
+  rw [quad_form_laplacian Γ x]
   exact add_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
     (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 

@@ -30,8 +30,8 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 
 This module formalizes Remark 3.1, Theorem 3.1, the skew-Hermitian/normal specializations from
 Section 3 of Masoudi and Salkuyeh (`NMTA0134.tex`, `arXiv:2503.02361v2`), and the
-`arXiv:2503.02361v1`
-Example `test1` construction, together with Euclidean quadratic-form helper lemmas used in
+Example `test1` construction from an earlier preprint draft, together with Euclidean quadratic-form
+helper lemmas (including `isHermitian_add_conjTranspose`) used in
 `Papers/arxiv_2503_02361/Convergence.lean`.
 
 ## Main declarations
@@ -43,27 +43,29 @@ Example `test1` construction, together with Euclidean quadratic-form helper lemm
 - `ppsFactorRatio`, `ppsM1`, `ppsM2`, `boundPPS_eigenvalue`, `boundPPS_spectralRadius`,
   `spectralRadius_lt_one_of_isStrictlyAccretive_left`,
   `spectralRadius_lt_one_of_isStrictlyAccretive_right`,
+  `norm_eigenvalue_eq_ppsM2_of_skewHermitian_right`,
   `norm_eigenvalue_eq_ppsM1_of_skewHermitian_right`,
+  `spectralRadius_eq_sSup_ppsM2_of_skewHermitian_right`,
   `spectralRadius_eq_sSup_ppsM1_of_skewHermitian_right`, and
   `spectralRadius_le_sSup_of_skewHermitian_right_of_isStarNormal`: Theorem 3.1 and its
   specializations (stated directly on `TauCeti`'s canonical `Matrix.eigenvectors`).
 - `test1W`, `test1N`, `test1F`, `test1Omega`, `test1A`, `test1P1`, `test1P2`,
   `test1_isPPSplitting`, `test1P1_isStrictlyAccretive`, and `test1_720_80_summary`: Example `test1`
-  matrices (from `arXiv:2503.02361v1`, removed in `arXiv:2503.02361v2`), positive definiteness of
+  matrices (from an earlier preprint draft, omitted in `NMTA0134.tex`), positive definiteness of
   $W$, $N$, $\mathcal{A}$, and $\mathcal{P}_1$, skew-Hermiticity of $\mathcal{P}_2$, and
   convergence $\rho(\Gamma_{\mathrm{PPS}}) < 1$.
 
 ## Source correspondence
 
 - `NMTA0134.tex` (`arXiv:2503.02361v2`):
-  - Section 3, Equation (3.1) and Remark 3.1: `CayleyNormAndLemmaNormp`.
-  - Section 3, Theorem 3.1, Equations (3.2)–(3.6), and specializations:
+  - Section 3, Equation (11) and Remark 3.1: `CayleyNormAndLemmaNormp`.
+  - Section 3, Theorem 3.1, Equations (12)–(16), and specializations:
     `BoundPPSAndSpecializations`.
-- `arXiv:2503.02361v1`:
-  - Section 3, Example `test1` (removed in `arXiv:2503.02361v2`): `ExampleTest1`.
+- Earlier preprint draft (omitted in `NMTA0134.tex`):
+  - Section 3, Example `test1`: `ExampleTest1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -203,7 +205,7 @@ noncomputable def ppsCayleyNorm (P : Matrix ι ι ℂ) : ℝ :=
 
 /-- Definitional formula for `ppsCayleyNorm`. -/
 theorem ppsCayleyNorm_def (P : Matrix ι ι ℂ) :
-    ppsCayleyNorm P = ‖(1 + P)⁻¹ * (1 - P)‖ := rfl
+    ppsCayleyNorm P = ‖(1 + P)⁻¹ * (1 - P)‖ := by rfl
 
 /-- `ppsCayleyNorm P` coincides with `‖P.accretiveCayley‖`. -/
 theorem ppsCayleyNorm_eq_norm_accretiveCayley (P : Matrix ι ι ℂ) :
@@ -439,7 +441,7 @@ noncomputable def ppsFactorRatio (P : Matrix ι ι ℂ) (x : ι → ℂ) : ℝ :
 theorem ppsFactorRatio_def (P : Matrix ι ι ℂ) (x : ι → ℂ) :
     ppsFactorRatio P x = Real.sqrt
       (((star x ⬝ᵥ (1 + Pᴴ * P) *ᵥ x).re - (star x ⬝ᵥ (P + Pᴴ) *ᵥ x).re) /
-        ((star x ⬝ᵥ (1 + Pᴴ * P) *ᵥ x).re + (star x ⬝ᵥ (P + Pᴴ) *ᵥ x).re)) := rfl
+        ((star x ⬝ᵥ (1 + Pᴴ * P) *ᵥ x).re + (star x ⬝ᵥ (P + Pᴴ) *ᵥ x).re)) := by rfl
 
 /-- Exact equality `ppsFactorRatio P x = ‖(1 - P) *ᵥ x‖ / ‖(1 + P) *ᵥ x‖`. -/
 theorem ppsFactorRatio_eq_norm_div (P : Matrix ι ι ℂ) (x : ι → ℂ) :
@@ -519,27 +521,27 @@ theorem ppsFactorRatio_le_ppsCayleyNorm {P : Matrix ι ι ℂ} (hU : IsUnit (1 +
   rw [ppsFactorRatio_eq_norm_div]
   exact norm_toLp_one_sub_div_one_add_le_ppsCayleyNorm hU x
 
-/-- First upper-bound function `m₁(x) := f(P̃₂) * ppsFactorRatio P̃₁ x`. -/
+/-- First upper-bound function `m₁(x) := f(P̃₁) * ppsFactorRatio P̃₂ x`. -/
 noncomputable def ppsM1 (Sigma P₁ P₂ : Matrix ι ι ℂ) (x : ι → ℂ) : ℝ :=
-  ppsCayleyNorm (tildeMat Sigma P₂) * ppsFactorRatio (tildeMat Sigma P₁) x
+  ppsCayleyNorm (tildeMat Sigma P₁) * ppsFactorRatio (tildeMat Sigma P₂) x
 
-/-- Second upper-bound function `m₂(y) := f(P̃₁) * ppsFactorRatio P̃₂ y`. -/
+/-- Second upper-bound function `m₂(y) := f(P̃₂) * ppsFactorRatio P̃₁ y`. -/
 noncomputable def ppsM2 (Sigma P₁ P₂ : Matrix ι ι ℂ) (y : ι → ℂ) : ℝ :=
-  ppsCayleyNorm (tildeMat Sigma P₁) * ppsFactorRatio (tildeMat Sigma P₂) y
+  ppsCayleyNorm (tildeMat Sigma P₂) * ppsFactorRatio (tildeMat Sigma P₁) y
 
 /-- Definitional formula for `ppsM1`. -/
 theorem ppsM1_def (Sigma P₁ P₂ : Matrix ι ι ℂ) (x : ι → ℂ) :
     ppsM1 Sigma P₁ P₂ x =
-      ppsCayleyNorm (tildeMat Sigma P₂) * ppsFactorRatio (tildeMat Sigma P₁) x := rfl
+      ppsCayleyNorm (tildeMat Sigma P₁) * ppsFactorRatio (tildeMat Sigma P₂) x := by rfl
 
 /-- Definitional formula for `ppsM2`. -/
 theorem ppsM2_def (Sigma P₁ P₂ : Matrix ι ι ℂ) (y : ι → ℂ) :
     ppsM2 Sigma P₁ P₂ y =
-      ppsCayleyNorm (tildeMat Sigma P₁) * ppsFactorRatio (tildeMat Sigma P₂) y := rfl
+      ppsCayleyNorm (tildeMat Sigma P₂) * ppsFactorRatio (tildeMat Sigma P₁) y := by rfl
 
 /-- Symmetry `ppsM2 Sigma P₁ P₂ y = ppsM1 Sigma P₂ P₁ y`. -/
 theorem ppsM2_eq_ppsM1_swap (Sigma P₁ P₂ : Matrix ι ι ℂ) (y : ι → ℂ) :
-    ppsM2 Sigma P₁ P₂ y = ppsM1 Sigma P₂ P₁ y := rfl
+    ppsM2 Sigma P₁ P₂ y = ppsM1 Sigma P₂ P₁ y := by rfl
 
 /-- `0 ≤ ppsM1 Sigma P₁ P₂ x`. -/
 theorem ppsM1_nonneg (Sigma P₁ P₂ : Matrix ι ι ℂ) (x : ι → ℂ) : 0 ≤ ppsM1 Sigma P₁ P₂ x :=
@@ -571,11 +573,11 @@ theorem ppsM2_smul (Sigma P₁ P₂ : Matrix ι ι ℂ) {c : ℂ} (hc : c ≠ 0)
 theorem ppsM1_le_one {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
     (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive) (x : ι → ℂ) :
     ppsM1 Sigma P₁ P₂ x ≤ 1 := by
-  have h1 : ppsCayleyNorm (tildeMat Sigma P₂) ≤ 1 :=
-    ((isAccretive_iff_isUnit_and_ppsCayleyNorm_le_one (tildeMat Sigma P₂)).mp
-      ((isAccretive_tildeMat_iff hSigma P₂).mpr hP₂)).2
-  have h2 : ppsFactorRatio (tildeMat Sigma P₁) x ≤ 1 :=
-    ppsFactorRatio_le_one ((isAccretive_tildeMat_iff hSigma P₁).mpr hP₁) x
+  have h1 : ppsCayleyNorm (tildeMat Sigma P₁) ≤ 1 :=
+    ((isAccretive_iff_isUnit_and_ppsCayleyNorm_le_one (tildeMat Sigma P₁)).mp
+      ((isAccretive_tildeMat_iff hSigma P₁).mpr hP₁)).2
+  have h2 : ppsFactorRatio (tildeMat Sigma P₂) x ≤ 1 :=
+    ppsFactorRatio_le_one ((isAccretive_tildeMat_iff hSigma P₂).mpr hP₂) x
   exact (mul_le_of_le_one_left (ppsFactorRatio_nonneg _ _) h1).trans h2
 
 /-- For HPD `Sigma` and accretive `P₁, P₂`, `ppsM2 Sigma P₁ P₂ y ≤ 1`. -/
@@ -586,25 +588,25 @@ theorem ppsM2_le_one {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef
 
 /-- Bound `ppsM1 Sigma P₁ P₂ x ≤ ppsCayleyNorm P̃₁ * ppsCayleyNorm P̃₂`. -/
 theorem ppsM1_le_mul_ppsCayleyNorm {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
-    (hP₁ : P₁.IsAccretive) (x : ι → ℂ) :
+    (hP₂ : P₂.IsAccretive) (x : ι → ℂ) :
     ppsM1 Sigma P₁ P₂ x ≤
       ppsCayleyNorm (tildeMat Sigma P₁) * ppsCayleyNorm (tildeMat Sigma P₂) := by
-  rw [ppsM1_def, mul_comm]
-  exact mul_le_mul_of_nonneg_right
-    (ppsFactorRatio_le_ppsCayleyNorm (isUnit_one_add_tildeMat hSigma hP₁) x)
+  rw [ppsM1_def]
+  exact mul_le_mul_of_nonneg_left
+    (ppsFactorRatio_le_ppsCayleyNorm (isUnit_one_add_tildeMat hSigma hP₂) x)
     (ppsCayleyNorm_nonneg _)
 
 /-- Bound `ppsM2 Sigma P₁ P₂ y ≤ ppsCayleyNorm P̃₁ * ppsCayleyNorm P̃₂`. -/
 theorem ppsM2_le_mul_ppsCayleyNorm {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
-    (hP₂ : P₂.IsAccretive) (y : ι → ℂ) :
+    (hP₁ : P₁.IsAccretive) (y : ι → ℂ) :
     ppsM2 Sigma P₁ P₂ y ≤
       ppsCayleyNorm (tildeMat Sigma P₁) * ppsCayleyNorm (tildeMat Sigma P₂) := by
-  rw [ppsM2_def]
-  exact mul_le_mul_of_nonneg_left
-    (ppsFactorRatio_le_ppsCayleyNorm (isUnit_one_add_tildeMat hSigma hP₂) y)
+  rw [ppsM2_def, mul_comm]
+  exact mul_le_mul_of_nonneg_right
+    (ppsFactorRatio_le_ppsCayleyNorm (isUnit_one_add_tildeMat hSigma hP₁) y)
     (ppsCayleyNorm_nonneg _)
 
-/-- Strict contraction `\eqref{mf}`: when one of `P₁, P₂` is PD and both are PSD on a nonempty
+/-- Strict contraction Eq. (16): when one of `P₁, P₂` is PD and both are PSD on a nonempty
 index type, `ppsCayleyNorm P̃₁ * ppsCayleyNorm P̃₂ < 1` and `ppsM1, ppsM2 < 1`. -/
 theorem ppsCayleyNorm_mul_lt_one [Nonempty ι] {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
     (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive)
@@ -627,14 +629,14 @@ theorem ppsM1_lt_one_of_isStrictlyAccretive [Nonempty ι] {Sigma P₁ P₂ : Mat
     (hSigma : Sigma.PosDef) (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive)
     (hpd : P₁.IsStrictlyAccretive ∨ P₂.IsStrictlyAccretive) (x : ι → ℂ) :
     ppsM1 Sigma P₁ P₂ x < 1 :=
-  (ppsM1_le_mul_ppsCayleyNorm hSigma hP₁ x).trans_lt (ppsCayleyNorm_mul_lt_one hSigma hP₁ hP₂ hpd)
+  (ppsM1_le_mul_ppsCayleyNorm hSigma hP₂ x).trans_lt (ppsCayleyNorm_mul_lt_one hSigma hP₁ hP₂ hpd)
 
 /-- Strict bound `ppsM2 Sigma P₁ P₂ y < 1` when `P₁` or `P₂` is strictly accretive. -/
 theorem ppsM2_lt_one_of_isStrictlyAccretive [Nonempty ι] {Sigma P₁ P₂ : Matrix ι ι ℂ}
     (hSigma : Sigma.PosDef) (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive)
     (hpd : P₁.IsStrictlyAccretive ∨ P₂.IsStrictlyAccretive) (y : ι → ℂ) :
     ppsM2 Sigma P₁ P₂ y < 1 :=
-  (ppsM2_le_mul_ppsCayleyNorm hSigma hP₂ y).trans_lt (ppsCayleyNorm_mul_lt_one hSigma hP₁ hP₂ hpd)
+  (ppsM2_le_mul_ppsCayleyNorm hSigma hP₁ y).trans_lt (ppsCayleyNorm_mul_lt_one hSigma hP₁ hP₂ hpd)
 
 /-- Upper bound `‖μ‖ ≤ ppsM1 Sigma P₁ P₂ x` on an eigenpair `(μ, x)` of
 `tildePlus⁻¹ * tildeMinus`. -/
@@ -647,7 +649,7 @@ theorem norm_eigenvalue_le_ppsM1_of_eigenvector {Sigma P₁ P₂ : Matrix ι ι 
   let P₂t := tildeMat Sigma P₂
   have hU₁ : IsUnit (1 + P₁t) := isUnit_one_add_tildeMat hSigma hP₁
   have hU₂ : IsUnit (1 + P₂t) := isUnit_one_add_tildeMat hSigma hP₂
-  have hdet₂ : IsUnit (1 + P₂t).det := (1 + P₂t).isUnit_iff_isUnit_det.mp hU₂
+  have hdet₁ : IsUnit (1 + P₁t).det := (1 + P₁t).isUnit_iff_isUnit_det.mp hU₁
   have hdet_plus : IsUnit (tildePlus Sigma P₁ P₂).det :=
     (tildePlus Sigma P₁ P₂).isUnit_iff_isUnit_det.mp (isUnit_tildePlus hSigma hP₁ hP₂)
   have heq_mul : tildeMinus Sigma P₁ P₂ *ᵥ x = μ • (tildePlus Sigma P₁ P₂ *ᵥ x) := by
@@ -655,46 +657,46 @@ theorem norm_eigenvalue_le_ppsM1_of_eigenvector {Sigma P₁ P₂ : Matrix ι ι 
     rwa [Matrix.mulVec_mulVec, ← Matrix.mul_assoc,
       Matrix.mul_nonsing_inv (tildePlus Sigma P₁ P₂) hdet_plus, Matrix.one_mul,
       Matrix.mulVec_smul] at h
-  have heq_step : (1 + P₂t)⁻¹ *ᵥ ((1 - P₂t) *ᵥ ((1 - P₁t) *ᵥ x)) =
-      μ • ((1 + P₁t) *ᵥ x) := by
-    have h := congrArg ((1 + P₂t)⁻¹ *ᵥ ·) heq_mul
+  have heq_step : (1 + P₁t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ ((1 - P₂t) *ᵥ x)) =
+      μ • ((1 + P₂t) *ᵥ x) := by
+    have h := congrArg ((1 + P₁t)⁻¹ *ᵥ ·) heq_mul
     rw [tildeMinus_def, tildePlus_def, Matrix.mulVec_smul] at h
-    change (1 + P₂t)⁻¹ *ᵥ (((1 - P₂t) * (1 - P₁t)) *ᵥ x) =
-      μ • ((1 + P₂t)⁻¹ *ᵥ (((1 + P₂t) * (1 + P₁t)) *ᵥ x)) at h
-    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.mul_assoc (1 + P₂t)⁻¹ (1 + P₂t),
-      Matrix.nonsing_inv_mul (1 + P₂t) hdet₂, Matrix.one_mul] at h
+    change (1 + P₁t)⁻¹ *ᵥ (((1 - P₁t) * (1 - P₂t)) *ᵥ x) =
+      μ • ((1 + P₁t)⁻¹ *ᵥ (((1 + P₁t) * (1 + P₂t)) *ᵥ x)) at h
+    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.mul_assoc (1 + P₁t)⁻¹ (1 + P₁t),
+      Matrix.nonsing_inv_mul (1 + P₁t) hdet₁, Matrix.one_mul] at h
     simpa only [← Matrix.mulVec_mulVec] using h
-  have hnorm_rhs : ‖WithLp.toLp 2 (μ • ((1 + P₁t) *ᵥ x))‖ =
-      ‖μ‖ * ‖WithLp.toLp 2 ((1 + P₁t) *ᵥ x)‖ := by
-    rw [show WithLp.toLp 2 (μ • ((1 + P₁t) *ᵥ x)) = μ • WithLp.toLp 2 ((1 + P₁t) *ᵥ x) by rfl,
+  have hnorm_rhs : ‖WithLp.toLp 2 (μ • ((1 + P₂t) *ᵥ x))‖ =
+      ‖μ‖ * ‖WithLp.toLp 2 ((1 + P₂t) *ᵥ x)‖ := by
+    rw [show WithLp.toLp 2 (μ • ((1 + P₂t) *ᵥ x)) = μ • WithLp.toLp 2 ((1 + P₂t) *ᵥ x) by rfl,
       norm_smul]
-  have hnorm_lhs : ‖WithLp.toLp 2 ((1 + P₂t)⁻¹ *ᵥ ((1 - P₂t) *ᵥ ((1 - P₁t) *ᵥ x)))‖ ≤
-      ppsCayleyNorm P₂t * ‖WithLp.toLp 2 ((1 - P₁t) *ᵥ x)‖ := by
+  have hnorm_lhs : ‖WithLp.toLp 2 ((1 + P₁t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ ((1 - P₂t) *ᵥ x)))‖ ≤
+      ppsCayleyNorm P₁t * ‖WithLp.toLp 2 ((1 - P₂t) *ᵥ x)‖ := by
     rw [Matrix.mulVec_mulVec, ppsCayleyNorm_def]
-    exact norm_toLp_mulVec_le ((1 + P₂t)⁻¹ * (1 - P₂t)) ((1 - P₁t) *ᵥ x)
-  have hmul_le : ‖μ‖ * ‖WithLp.toLp 2 ((1 + P₁t) *ᵥ x)‖ ≤
-      ppsCayleyNorm P₂t * ‖WithLp.toLp 2 ((1 - P₁t) *ᵥ x)‖ := by
+    exact norm_toLp_mulVec_le ((1 + P₁t)⁻¹ * (1 - P₁t)) ((1 - P₂t) *ᵥ x)
+  have hmul_le : ‖μ‖ * ‖WithLp.toLp 2 ((1 + P₂t) *ᵥ x)‖ ≤
+      ppsCayleyNorm P₁t * ‖WithLp.toLp 2 ((1 - P₂t) *ᵥ x)‖ := by
     rwa [heq_step, hnorm_rhs] at hnorm_lhs
-  have hden_ne : (1 + P₁t) *ᵥ x ≠ 0 := fun h0 ↦
-    hx (Matrix.mulVec_injective_of_isUnit hU₁ (h0.trans (Matrix.mulVec_zero _).symm))
-  have hden_pos : 0 < ‖WithLp.toLp 2 ((1 + P₁t) *ᵥ x)‖ :=
+  have hden_ne : (1 + P₂t) *ᵥ x ≠ 0 := fun h0 ↦
+    hx (Matrix.mulVec_injective_of_isUnit hU₂ (h0.trans (Matrix.mulVec_zero _).symm))
+  have hden_pos : 0 < ‖WithLp.toLp 2 ((1 + P₂t) *ᵥ x)‖ :=
     norm_pos_iff.mpr fun h0 ↦ hden_ne ((norm_toLp_eq_zero_iff _).mp (by simp [h0]))
   rw [ppsM1_def, ppsFactorRatio_eq_norm_div, mul_div_assoc']
   exact (le_div_iff₀ hden_pos).mpr hmul_le
 
 private lemma norm_eigenvalue_le_ppsM2_of_eigenvector {Sigma P₁ P₂ : Matrix ι ι ℂ}
-    (hSigma : Sigma.PosDef) (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive)
+    (hSigma : Sigma.PosDef) (hP₁ : P₁.IsAccretive)
     {x : ι → ℂ} {μ : ℂ} (hx : x ≠ 0)
     (hTx : ((tildePlus Sigma P₁ P₂)⁻¹ * tildeMinus Sigma P₁ P₂) *ᵥ x = μ • x) :
-    ‖μ‖ ≤ ppsM2 Sigma P₁ P₂ ((1 + tildeMat Sigma P₂)⁻¹ *ᵥ ((1 - tildeMat Sigma P₁) *ᵥ x)) := by
+    ‖μ‖ ≤ ppsM2 Sigma P₁ P₂ ((1 + tildeMat Sigma P₁)⁻¹ *ᵥ ((1 - tildeMat Sigma P₂) *ᵥ x)) := by
   let P₁t := tildeMat Sigma P₁
   let P₂t := tildeMat Sigma P₂
-  let y : ι → ℂ := (1 + P₂t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ x)
-  by_cases hsub : (1 - P₁t) *ᵥ x = 0
+  let y : ι → ℂ := (1 + P₁t)⁻¹ *ᵥ ((1 - P₂t) *ᵥ x)
+  by_cases hsub : (1 - P₂t) *ᵥ x = 0
   · have hμ0 : μ = 0 := by
       have hminus : tildeMinus Sigma P₁ P₂ *ᵥ x = 0 := by
         rw [tildeMinus_def, ← Matrix.mulVec_mulVec]
-        change (1 - P₂t) *ᵥ ((1 - P₁t) *ᵥ x) = 0
+        change (1 - P₁t) *ᵥ ((1 - P₂t) *ᵥ x) = 0
         rw [hsub, Matrix.mulVec_zero]
       have hsmul : μ • x = 0 := by
         rw [← hTx, ← Matrix.mulVec_mulVec, hminus, Matrix.mulVec_zero]
@@ -702,68 +704,66 @@ private lemma norm_eigenvalue_le_ppsM2_of_eigenvector {Sigma P₁ P₂ : Matrix 
     rw [hμ0, norm_zero]
     exact ppsM2_nonneg _ _ _ _
   · have hU₁ : IsUnit (1 + P₁t) := isUnit_one_add_tildeMat hSigma hP₁
-    have hU₂ : IsUnit (1 + P₂t) := isUnit_one_add_tildeMat hSigma hP₂
-    have hdet₂ : IsUnit (1 + P₂t).det := (1 + P₂t).isUnit_iff_isUnit_det.mp hU₂
-    have hy_add : (1 + P₂t) *ᵥ y = (1 - P₁t) *ᵥ x := by
+    have hdet₁ : IsUnit (1 + P₁t).det := (1 + P₁t).isUnit_iff_isUnit_det.mp hU₁
+    have hy_add : (1 + P₁t) *ᵥ y = (1 - P₂t) *ᵥ x := by
       dsimp only [y]
-      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv (1 + P₂t) hdet₂, Matrix.one_mulVec]
-    have hstep1 : (1 + P₁t)⁻¹ *ᵥ ((1 + P₂t)⁻¹ *ᵥ ((1 - P₂t) *ᵥ ((1 - P₁t) *ᵥ x))) = μ • x := by
+      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv (1 + P₁t) hdet₁, Matrix.one_mulVec]
+    have hstep1 : (1 + P₂t)⁻¹ *ᵥ ((1 + P₁t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ ((1 - P₂t) *ᵥ x))) = μ • x := by
       rw [inv_tildePlus_eq, tildeMinus_def] at hTx
-      change ((1 + P₁t)⁻¹ * (1 + P₂t)⁻¹ * ((1 - P₂t) * (1 - P₁t))) *ᵥ x = μ • x at hTx
+      change ((1 + P₂t)⁻¹ * (1 + P₁t)⁻¹ * ((1 - P₁t) * (1 - P₂t))) *ᵥ x = μ • x at hTx
       simpa only [← Matrix.mulVec_mulVec] using hTx
-    have hstep2 : (1 - P₁t) *ᵥ ((1 + P₁t)⁻¹ *ᵥ ((1 - P₂t) *ᵥ y)) = μ • ((1 + P₂t) *ᵥ y) := by
-      have h := congrArg ((1 - P₁t) *ᵥ ·) hstep1
+    have hstep2 : (1 - P₂t) *ᵥ ((1 + P₂t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ y)) = μ • ((1 + P₁t) *ᵥ y) := by
+      have h := congrArg ((1 - P₂t) *ᵥ ·) hstep1
       rw [Matrix.mulVec_smul, ← hy_add] at h
-      have hcomm : (1 + P₂t)⁻¹ *ᵥ ((1 - P₂t) *ᵥ ((1 + P₂t) *ᵥ y)) = (1 - P₂t) *ᵥ y := by
-        rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.one_sub_mul_inv_one_add P₂t,
-          Matrix.mul_assoc, Matrix.nonsing_inv_mul (1 + P₂t) hdet₂, Matrix.mul_one]
-      have h' : (1 - P₁t) *ᵥ ((1 + P₁t)⁻¹ *ᵥ
-          ((1 + P₂t)⁻¹ *ᵥ ((1 - P₂t) *ᵥ ((1 + P₂t) *ᵥ y)))) = μ • ((1 + P₂t) *ᵥ y) := h
+      have hcomm : (1 + P₁t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ ((1 + P₁t) *ᵥ y)) = (1 - P₁t) *ᵥ y := by
+        rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.one_sub_mul_inv_one_add P₁t,
+          Matrix.mul_assoc, Matrix.nonsing_inv_mul (1 + P₁t) hdet₁, Matrix.mul_one]
+      have h' : (1 - P₂t) *ᵥ ((1 + P₂t)⁻¹ *ᵥ
+          ((1 + P₁t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ ((1 + P₁t) *ᵥ y)))) = μ • ((1 + P₁t) *ᵥ y) := h
       rwa [hcomm] at h'
-    have hnorm_rhs : ‖WithLp.toLp 2 (μ • ((1 + P₂t) *ᵥ y))‖ =
-        ‖μ‖ * ‖WithLp.toLp 2 ((1 + P₂t) *ᵥ y)‖ := by
-      rw [show WithLp.toLp 2 (μ • ((1 + P₂t) *ᵥ y)) = μ • WithLp.toLp 2 ((1 + P₂t) *ᵥ y) by rfl,
+    have hnorm_rhs : ‖WithLp.toLp 2 (μ • ((1 + P₁t) *ᵥ y))‖ =
+        ‖μ‖ * ‖WithLp.toLp 2 ((1 + P₁t) *ᵥ y)‖ := by
+      rw [show WithLp.toLp 2 (μ • ((1 + P₁t) *ᵥ y)) = μ • WithLp.toLp 2 ((1 + P₁t) *ᵥ y) by rfl,
         norm_smul]
-    have hnorm_lhs : ‖WithLp.toLp 2 ((1 - P₁t) *ᵥ ((1 + P₁t)⁻¹ *ᵥ ((1 - P₂t) *ᵥ y)))‖ ≤
-        ppsCayleyNorm P₁t * ‖WithLp.toLp 2 ((1 - P₂t) *ᵥ y)‖ := by
+    have hnorm_lhs : ‖WithLp.toLp 2 ((1 - P₂t) *ᵥ ((1 + P₂t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ y)))‖ ≤
+        ppsCayleyNorm P₂t * ‖WithLp.toLp 2 ((1 - P₁t) *ᵥ y)‖ := by
       rw [Matrix.mulVec_mulVec, ppsCayleyNorm_def, ← Matrix.one_sub_mul_inv_one_add]
-      exact norm_toLp_mulVec_le ((1 - P₁t) * (1 + P₁t)⁻¹) ((1 - P₂t) *ᵥ y)
-    have hmul_le : ‖μ‖ * ‖WithLp.toLp 2 ((1 + P₂t) *ᵥ y)‖ ≤
-        ppsCayleyNorm P₁t * ‖WithLp.toLp 2 ((1 - P₂t) *ᵥ y)‖ := by
+      exact norm_toLp_mulVec_le ((1 - P₂t) * (1 + P₂t)⁻¹) ((1 - P₁t) *ᵥ y)
+    have hmul_le : ‖μ‖ * ‖WithLp.toLp 2 ((1 + P₁t) *ᵥ y)‖ ≤
+        ppsCayleyNorm P₂t * ‖WithLp.toLp 2 ((1 - P₁t) *ᵥ y)‖ := by
       rwa [hstep2, hnorm_rhs] at hnorm_lhs
-    have hden_ne : (1 + P₂t) *ᵥ y ≠ 0 := by rw [hy_add]; exact hsub
-    have hden_pos : 0 < ‖WithLp.toLp 2 ((1 + P₂t) *ᵥ y)‖ :=
+    have hden_ne : (1 + P₁t) *ᵥ y ≠ 0 := by rw [hy_add]; exact hsub
+    have hden_pos : 0 < ‖WithLp.toLp 2 ((1 + P₁t) *ᵥ y)‖ :=
       norm_pos_iff.mpr fun h0 ↦ hden_ne ((norm_toLp_eq_zero_iff _).mp (by simp [h0]))
     rw [ppsM2_def, ppsFactorRatio_eq_norm_div, mul_div_assoc']
     exact (le_div_iff₀ hden_pos).mpr hmul_le
 
-/-- **Theorem `boundPPS` (eigenvalue bound, `\eqref{landa}`)**: for every eigenvalue
+/-- **Theorem `boundPPS` (eigenvalue bound, Eq. (12))**: for every eigenvalue
 `μ ∈ spectrum ℂ (ppsIterMatrix Sigma P₁ P₂)`, there exists a nonzero eigenvector
 `x ∈ ((tildePlus Sigma P₁ P₂)⁻¹ * tildeMinus Sigma P₁ P₂).eigenvectors` for `μ` such that
-`‖μ‖ ≤ min (ppsM1 Sigma P₁ P₂ x) (ppsM2 Sigma P₁ P₂ ((1 + P̃₂)⁻¹ *ᵥ ((1 - P̃₁) *ᵥ x)))`. -/
+`‖μ‖ ≤ min (ppsM1 Sigma P₁ P₂ x) (ppsM2 Sigma P₁ P₂ ((1 + P̃₁)⁻¹ *ᵥ ((1 - P̃₂) *ᵥ x)))`. -/
 theorem boundPPS_eigenvalue {A P₁ P₂ Sigma : Matrix ι ι ℂ} (h : IsPPSplitting A P₁ P₂)
     (hSigma : Sigma.PosDef) {μ : ℂ} (hμ : μ ∈ spectrum ℂ (ppsIterMatrix Sigma P₁ P₂)) :
     ∃ x ∈ ((tildePlus Sigma P₁ P₂)⁻¹ * tildeMinus Sigma P₁ P₂).eigenvectors,
       ((tildePlus Sigma P₁ P₂)⁻¹ * tildeMinus Sigma P₁ P₂) *ᵥ x = μ • x ∧
       ‖μ‖ ≤ min (ppsM1 Sigma P₁ P₂ x)
-        (ppsM2 Sigma P₁ P₂ ((1 + tildeMat Sigma P₂)⁻¹ *ᵥ ((1 - tildeMat Sigma P₁) *ᵥ x))) := by
+        (ppsM2 Sigma P₁ P₂ ((1 + tildeMat Sigma P₁)⁻¹ *ᵥ ((1 - tildeMat Sigma P₂) *ᵥ x))) := by
   rw [spectrum_ppsIterMatrix_eq_spectrum_tilde hSigma h.isAccretive_left h.isAccretive_right,
     Matrix.mem_spectrum_iff_exists_mulVec_eq_smul] at hμ
   obtain ⟨x, hx, hTx⟩ := hμ
   refine ⟨x, Matrix.mem_eigenvectors.mpr ⟨hx, μ, hTx⟩, hTx, le_min ?_ ?_⟩
   · exact norm_eigenvalue_le_ppsM1_of_eigenvector hSigma h.isAccretive_left h.isAccretive_right
       hx hTx
-  · exact norm_eigenvalue_le_ppsM2_of_eigenvector hSigma h.isAccretive_left h.isAccretive_right
-      hx hTx
+  · exact norm_eigenvalue_le_ppsM2_of_eigenvector hSigma h.isAccretive_left hx hTx
 
-/-- **Theorem `boundPPS` (spectral-radius bound, `\eqref{rho}`)**: on a nonempty index type,
+/-- **Theorem `boundPPS` (spectral-radius bound, Eq. (14))**: on a nonempty index type,
 `spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂)` is bounded above by the supremum of
 `min (m₁ x) (m₂ y)` over `T.eigenvectors` and is at most `1`. -/
 theorem boundPPS_spectralRadius [Nonempty ι] {A P₁ P₂ Sigma : Matrix ι ι ℂ}
     (h : IsPPSplitting A P₁ P₂) (hSigma : Sigma.PosDef) :
     let T := (tildePlus Sigma P₁ P₂)⁻¹ * tildeMinus Sigma P₁ P₂
     let S : Set ℝ := {r | ∃ x ∈ T.eigenvectors, r = min (ppsM1 Sigma P₁ P₂ x)
-      (ppsM2 Sigma P₁ P₂ ((1 + tildeMat Sigma P₂)⁻¹ *ᵥ ((1 - tildeMat Sigma P₁) *ᵥ x)))}
+      (ppsM2 Sigma P₁ P₂ ((1 + tildeMat Sigma P₁)⁻¹ *ᵥ ((1 - tildeMat Sigma P₂) *ᵥ x)))}
     spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) ≤ ENNReal.ofReal (sSup S) ∧ sSup S ≤ 1 := by
   intro T S
   obtain ⟨x₀, hx₀⟩ := eigenvectors_nonempty T
@@ -778,7 +778,7 @@ theorem boundPPS_spectralRadius [Nonempty ι] {A P₁ P₂ Sigma : Matrix ι ι 
   intro μ hμ
   obtain ⟨x, hx, -, hle⟩ := boundPPS_eigenvalue h hSigma hμ
   have hmem : min (ppsM1 Sigma P₁ P₂ x)
-      (ppsM2 Sigma P₁ P₂ ((1 + tildeMat Sigma P₂)⁻¹ *ᵥ ((1 - tildeMat Sigma P₁) *ᵥ x))) ∈ S :=
+      (ppsM2 Sigma P₁ P₂ ((1 + tildeMat Sigma P₁)⁻¹ *ᵥ ((1 - tildeMat Sigma P₂) *ᵥ x))) ∈ S :=
     ⟨x, hx, rfl⟩
   have hle_sup : ‖μ‖ ≤ sSup S := hle.trans (le_csSup hS_bdd hmem)
   calc (‖μ‖₊ : ℝ≥0∞) = ENNReal.ofReal ‖μ‖ := (ENNReal.ofReal_eq_coe_nnreal (norm_nonneg μ)).symm
@@ -790,12 +790,12 @@ theorem toReal_spectralRadius_le_boundPPS [Nonempty ι] {A P₁ P₂ Sigma : Mat
     let T := (tildePlus Sigma P₁ P₂)⁻¹ * tildeMinus Sigma P₁ P₂
     (spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂)).toReal ≤
       sSup {r | ∃ x ∈ T.eigenvectors, r = min (ppsM1 Sigma P₁ P₂ x)
-        (ppsM2 Sigma P₁ P₂ ((1 + tildeMat Sigma P₂)⁻¹ *ᵥ ((1 - tildeMat Sigma P₁) *ᵥ x)))} := by
+        (ppsM2 Sigma P₁ P₂ ((1 + tildeMat Sigma P₁)⁻¹ *ᵥ ((1 - tildeMat Sigma P₂) *ᵥ x)))} := by
   intro T
   have ⟨hspec, _⟩ := boundPPS_spectralRadius h hSigma
   obtain ⟨x₀, hx₀⟩ := eigenvectors_nonempty T
   let S : Set ℝ := {r | ∃ x ∈ T.eigenvectors, r = min (ppsM1 Sigma P₁ P₂ x)
-    (ppsM2 Sigma P₁ P₂ ((1 + tildeMat Sigma P₂)⁻¹ *ᵥ ((1 - tildeMat Sigma P₁) *ᵥ x)))}
+    (ppsM2 Sigma P₁ P₂ ((1 + tildeMat Sigma P₁)⁻¹ *ᵥ ((1 - tildeMat Sigma P₂) *ᵥ x)))}
   have hbdd : BddAbove S := ⟨1, by
     rintro r ⟨x, _, rfl⟩
     exact (min_le_left _ _).trans (ppsM1_le_one hSigma h.isAccretive_left h.isAccretive_right x)⟩
@@ -830,110 +830,108 @@ theorem spectralRadius_lt_one_of_isStrictlyAccretive_right {A P₁ P₂ Sigma : 
   exact hle.trans_lt ((min_le_left _ _).trans_lt (ppsM1_lt_one_of_isStrictlyAccretive
     hSigma h.isAccretive_left h.isAccretive_right (Or.inr hP₂) x))
 
-/-- When `P₂` is skew-Hermitian (in particular `P₂ = 0`), every eigenpair `(μ, x)` of
-`tildePlus⁻¹ * tildeMinus` satisfies `‖μ‖ = m₁(x) = ppsFactorRatio (tildeMat Sigma P₁) x =
-min (m₁(x)) (m₂(y))`. -/
-theorem norm_eigenvalue_eq_ppsM1_of_skewHermitian_right [Nonempty ι]
+/-- When `P₂` is skew-Hermitian (in particular `P₂ = 0`), for every eigenpair `(μ, x)` of
+`tildePlus⁻¹ * tildeMinus` with `y := (1 + P̃₁)⁻¹ *ᵥ ((1 - P̃₂) *ᵥ x)`, we have
+`‖μ‖ = m₂(y) = ppsFactorRatio (tildeMat Sigma P₁) y = min (m₁(x)) (m₂(y))`. -/
+theorem norm_eigenvalue_eq_ppsM2_of_skewHermitian_right [Nonempty ι]
     {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef) (hP₁ : P₁.IsAccretive)
     (hP₂ : P₂ᴴ = -P₂) {x : ι → ℂ} {μ : ℂ} (hx : x ≠ 0)
     (hTx : ((tildePlus Sigma P₁ P₂)⁻¹ * tildeMinus Sigma P₁ P₂) *ᵥ x = μ • x) :
-    ‖μ‖ = ppsM1 Sigma P₁ P₂ x ∧
-      ppsM1 Sigma P₁ P₂ x = ppsFactorRatio (tildeMat Sigma P₁) x ∧
-      min (ppsM1 Sigma P₁ P₂ x)
-        (ppsM2 Sigma P₁ P₂ ((1 + tildeMat Sigma P₂)⁻¹ *ᵥ ((1 - tildeMat Sigma P₁) *ᵥ x))) =
-        ppsM1 Sigma P₁ P₂ x := by
+    let y := (1 + tildeMat Sigma P₁)⁻¹ *ᵥ ((1 - tildeMat Sigma P₂) *ᵥ x)
+    ‖μ‖ = ppsM2 Sigma P₁ P₂ y ∧
+      ppsM2 Sigma P₁ P₂ y = ppsFactorRatio (tildeMat Sigma P₁) y ∧
+      min (ppsM1 Sigma P₁ P₂ x) (ppsM2 Sigma P₁ P₂ y) = ppsM2 Sigma P₁ P₂ y := by
   let P₁t := tildeMat Sigma P₁
   let P₂t := tildeMat Sigma P₂
+  let y := (1 + P₁t)⁻¹ *ᵥ ((1 - P₂t) *ᵥ x)
+  change ‖μ‖ = ppsM2 Sigma P₁ P₂ y ∧
+    ppsM2 Sigma P₁ P₂ y = ppsFactorRatio P₁t y ∧
+    min (ppsM1 Sigma P₁ P₂ x) (ppsM2 Sigma P₁ P₂ y) = ppsM2 Sigma P₁ P₂ y
   have hP₂t : P₂tᴴ = -P₂t := (skewHermitian_tildeMat_iff hSigma P₂).mpr hP₂
   have hP₂_acc : P₂.IsAccretive := isAccretive_of_skewHermitian hP₂
   have hf₂ : ppsCayleyNorm P₂t = 1 := ppsCayleyNorm_of_skewHermitian hP₂t
-  have hm1_eq : ppsM1 Sigma P₁ P₂ x = ppsFactorRatio P₁t x := by
-    rw [ppsM1_def, hf₂, one_mul]
+  have hm2_eq : ppsM2 Sigma P₁ P₂ y = ppsFactorRatio P₁t y := by
+    rw [ppsM2_def, hf₂, one_mul]
   have hU₁ : IsUnit (1 + P₁t) := isUnit_one_add_tildeMat hSigma hP₁
-  have hdet_plus : IsUnit (tildePlus Sigma P₁ P₂).det :=
-    (tildePlus Sigma P₁ P₂).isUnit_iff_isUnit_det.mp (isUnit_tildePlus hSigma hP₁ hP₂_acc)
-  have hdet₂ : IsUnit (1 + P₂t).det :=
-    (1 + P₂t).isUnit_iff_isUnit_det.mp (isUnit_one_add_tildeMat hSigma hP₂_acc)
-  have heq_step : (1 + P₂t)⁻¹ *ᵥ ((1 - P₂t) *ᵥ ((1 - P₁t) *ᵥ x)) =
-      μ • ((1 + P₁t) *ᵥ x) := by
-    have heq_mul : tildeMinus Sigma P₁ P₂ *ᵥ x = μ • (tildePlus Sigma P₁ P₂ *ᵥ x) := by
-      have h0 := congrArg (tildePlus Sigma P₁ P₂ *ᵥ ·) hTx
-      rwa [Matrix.mulVec_mulVec, ← Matrix.mul_assoc,
-        Matrix.mul_nonsing_inv (tildePlus Sigma P₁ P₂) hdet_plus, Matrix.one_mul,
-        Matrix.mulVec_smul] at h0
-    have h := congrArg ((1 + P₂t)⁻¹ *ᵥ ·) heq_mul
-    rw [tildeMinus_def, tildePlus_def, Matrix.mulVec_smul] at h
-    change (1 + P₂t)⁻¹ *ᵥ (((1 - P₂t) * (1 - P₁t)) *ᵥ x) =
-      μ • ((1 + P₂t)⁻¹ *ᵥ (((1 + P₂t) * (1 + P₁t)) *ᵥ x)) at h
-    rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.mul_assoc (1 + P₂t)⁻¹ (1 + P₂t),
-      Matrix.nonsing_inv_mul (1 + P₂t) hdet₂, Matrix.one_mul] at h
-    simpa only [← Matrix.mulVec_mulVec] using h
+  have hdet₁ : IsUnit (1 + P₁t).det := (1 + P₁t).isUnit_iff_isUnit_det.mp hU₁
+  have hU_sub2 : IsUnit (1 - P₂t) := by
+    have hneg : (-P₂t)ᴴ = -(-P₂t) := by rw [Matrix.conjTranspose_neg, hP₂t]
+    simpa [sub_eq_add_neg] using (isAccretive_of_skewHermitian hneg).isUnit_one_add
+  have hsub2_ne : (1 - P₂t) *ᵥ x ≠ 0 := fun h0 ↦
+    hx (Matrix.mulVec_injective_of_isUnit hU_sub2 (h0.trans (Matrix.mulVec_zero _).symm))
+  have hy_add : (1 + P₁t) *ᵥ y = (1 - P₂t) *ᵥ x := by
+    dsimp only [y]
+    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv (1 + P₁t) hdet₁, Matrix.one_mulVec]
+  have hstep1 : (1 + P₂t)⁻¹ *ᵥ ((1 + P₁t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ ((1 - P₂t) *ᵥ x))) = μ • x := by
+    rw [inv_tildePlus_eq, tildeMinus_def] at hTx
+    change ((1 + P₂t)⁻¹ * (1 + P₁t)⁻¹ * ((1 - P₁t) * (1 - P₂t))) *ᵥ x = μ • x at hTx
+    simpa only [← Matrix.mulVec_mulVec] using hTx
+  have heq_step : (1 - P₂t) *ᵥ ((1 + P₂t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ y)) = μ • ((1 + P₁t) *ᵥ y) := by
+    have h := congrArg ((1 - P₂t) *ᵥ ·) hstep1
+    rw [Matrix.mulVec_smul, ← hy_add] at h
+    have hcomm : (1 + P₁t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ ((1 + P₁t) *ᵥ y)) = (1 - P₁t) *ᵥ y := by
+      rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Matrix.one_sub_mul_inv_one_add P₁t,
+        Matrix.mul_assoc, Matrix.nonsing_inv_mul (1 + P₁t) hdet₁, Matrix.mul_one]
+    have h' : (1 - P₂t) *ᵥ ((1 + P₂t)⁻¹ *ᵥ
+        ((1 + P₁t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ ((1 + P₁t) *ᵥ y)))) = μ • ((1 + P₁t) *ᵥ y) := h
+    rwa [hcomm] at h'
   have hUmem : P₂t.accretiveCayley ∈ Matrix.unitaryGroup ι ℂ :=
     accretiveCayley_mem_unitaryGroup_of_skewHermitian hP₂t
-  have hnorm_lhs : ‖WithLp.toLp 2 ((1 + P₂t)⁻¹ *ᵥ ((1 - P₂t) *ᵥ ((1 - P₁t) *ᵥ x)))‖ =
-      ‖WithLp.toLp 2 ((1 - P₁t) *ᵥ x)‖ := by
-    rw [Matrix.mulVec_mulVec, ← Matrix.one_sub_mul_inv_one_add, ← Matrix.accretiveCayley_def]
-    exact norm_toLp_mulVec_eq_of_mem_unitary hUmem ((1 - P₁t) *ᵥ x)
-  have hnorm_rhs : ‖WithLp.toLp 2 (μ • ((1 + P₁t) *ᵥ x))‖ =
-      ‖μ‖ * ‖WithLp.toLp 2 ((1 + P₁t) *ᵥ x)‖ := by
-    rw [show WithLp.toLp 2 (μ • ((1 + P₁t) *ᵥ x)) = μ • WithLp.toLp 2 ((1 + P₁t) *ᵥ x) by rfl,
+  have hnorm_lhs : ‖WithLp.toLp 2 ((1 - P₂t) *ᵥ ((1 + P₂t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ y)))‖ =
+      ‖WithLp.toLp 2 ((1 - P₁t) *ᵥ y)‖ := by
+    rw [Matrix.mulVec_mulVec, ← Matrix.accretiveCayley_def]
+    exact norm_toLp_mulVec_eq_of_mem_unitary hUmem ((1 - P₁t) *ᵥ y)
+  have hnorm_rhs : ‖WithLp.toLp 2 (μ • ((1 + P₁t) *ᵥ y))‖ =
+      ‖μ‖ * ‖WithLp.toLp 2 ((1 + P₁t) *ᵥ y)‖ := by
+    rw [show WithLp.toLp 2 (μ • ((1 + P₁t) *ᵥ y)) = μ • WithLp.toLp 2 ((1 + P₁t) *ᵥ y) by rfl,
       norm_smul]
-  have hden_ne : (1 + P₁t) *ᵥ x ≠ 0 := fun h0 ↦
-    hx (Matrix.mulVec_injective_of_isUnit hU₁ (h0.trans (Matrix.mulVec_zero _).symm))
-  have hden_pos : 0 < ‖WithLp.toLp 2 ((1 + P₁t) *ᵥ x)‖ :=
+  have hden_ne : (1 + P₁t) *ᵥ y ≠ 0 := by rw [hy_add]; exact hsub2_ne
+  have hden_pos : 0 < ‖WithLp.toLp 2 ((1 + P₁t) *ᵥ y)‖ :=
     norm_pos_iff.mpr fun h0 ↦ hden_ne ((norm_toLp_eq_zero_iff _).mp (by simp [h0]))
-  have hμ_eq : ‖μ‖ = ppsM1 Sigma P₁ P₂ x := by
+  have hμ_eq : ‖μ‖ = ppsM2 Sigma P₁ P₂ y := by
     have heq := congrArg (fun v : ι → ℂ ↦ ‖WithLp.toLp 2 v‖) heq_step
     rw [hnorm_lhs, hnorm_rhs] at heq
-    rw [hm1_eq, ppsFactorRatio_eq_norm_div]
+    rw [hm2_eq, ppsFactorRatio_eq_norm_div]
     exact (eq_div_iff hden_pos.ne').mpr heq.symm
-  have hmin : min (ppsM1 Sigma P₁ P₂ x)
-      (ppsM2 Sigma P₁ P₂ ((1 + P₂t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ x))) = ppsM1 Sigma P₁ P₂ x := by
-    let y := (1 + P₂t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ x)
-    change min (ppsM1 Sigma P₁ P₂ x) (ppsM2 Sigma P₁ P₂ y) = ppsM1 Sigma P₁ P₂ x
-    by_cases hy0 : y = 0
-    · have hsub : (1 - P₁t) *ᵥ x = 0 := by
-        have h := congrArg ((1 + P₂t) *ᵥ ·) hy0
-        rwa [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv (1 + P₂t) hdet₂, Matrix.one_mulVec,
-          Matrix.mulVec_zero] at h
-      have hm1_0 : ppsM1 Sigma P₁ P₂ x = 0 := by
-        rw [hm1_eq, ppsFactorRatio_eq_norm_div, hsub]
-        simp
-      rw [hy0, ppsM2_zero, hm1_0, min_self]
-    · have hP₂t_sym : P₂t + P₂tᴴ = 0 := by rw [hP₂t, add_neg_cancel]
-      have hratio_1 : ppsFactorRatio P₂t y = 1 := by
-        have hden : 0 < (star y ⬝ᵥ (1 + P₂tᴴ * P₂t) *ᵥ y).re := by
-          rw [Matrix.add_mulVec, Matrix.one_mulVec, dotProduct_add, Complex.add_re]
-          have h1 := (re_dotProduct_self_pos_iff y).mpr hy0
-          have h2 : 0 ≤ (star y ⬝ᵥ (P₂tᴴ * P₂t) *ᵥ y).re := by
-            rw [← Matrix.mulVec_mulVec, dotProduct_conjTranspose_mulVec]
-            exact re_dotProduct_self_nonneg _
-          linarith
-        rw [ppsFactorRatio_def, hP₂t_sym, Matrix.zero_mulVec, dotProduct_zero, Complex.zero_re,
-          sub_zero, add_zero, div_self hden.ne', Real.sqrt_one]
-      have hm2_ge : ppsM1 Sigma P₁ P₂ x ≤ ppsM2 Sigma P₁ P₂ y := by
-        rw [ppsM2_def, hratio_1, mul_one, hm1_eq]
-        exact ppsFactorRatio_le_ppsCayleyNorm hU₁ x
-      exact min_eq_left hm2_ge
-  exact ⟨hμ_eq, hm1_eq, hmin⟩
+  have hmin : min (ppsM1 Sigma P₁ P₂ x) (ppsM2 Sigma P₁ P₂ y) = ppsM2 Sigma P₁ P₂ y := by
+    have hP₂t_sym : P₂t + P₂tᴴ = 0 := by rw [hP₂t, add_neg_cancel]
+    have hratio_1 : ppsFactorRatio P₂t x = 1 := by
+      have hden : 0 < (star x ⬝ᵥ (1 + P₂tᴴ * P₂t) *ᵥ x).re := by
+        rw [Matrix.add_mulVec, Matrix.one_mulVec, dotProduct_add, Complex.add_re]
+        have h1 := (re_dotProduct_self_pos_iff x).mpr hx
+        have h2 : 0 ≤ (star x ⬝ᵥ (P₂tᴴ * P₂t) *ᵥ x).re := by
+          rw [← Matrix.mulVec_mulVec, dotProduct_conjTranspose_mulVec]
+          exact re_dotProduct_self_nonneg _
+        linarith
+      rw [ppsFactorRatio_def, hP₂t_sym, Matrix.zero_mulVec, dotProduct_zero, Complex.zero_re,
+        sub_zero, add_zero, div_self hden.ne', Real.sqrt_one]
+    have hm1_ge : ppsM2 Sigma P₁ P₂ y ≤ ppsM1 Sigma P₁ P₂ x := by
+      rw [ppsM1_def, hratio_1, mul_one, hm2_eq]
+      exact ppsFactorRatio_le_ppsCayleyNorm hU₁ y
+    exact min_eq_right hm1_ge
+  exact ⟨hμ_eq, hm2_eq, hmin⟩
 
 /-- When `P₂` is skew-Hermitian (in particular `P₂ = 0`), `spectralRadius ℂ (ppsIterMatrix ...)`
-equals the supremum of `ppsFactorRatio (tildeMat Sigma P₁) x` over `T.eigenvectors`. -/
-theorem spectralRadius_eq_sSup_ppsM1_of_skewHermitian_right [Nonempty ι]
+equals the supremum of `ppsFactorRatio (tildeMat Sigma P₁) ((1 + P̃₁)⁻¹ *ᵥ ((1 - P̃₂) *ᵥ x))`
+over `x ∈ T.eigenvectors`. -/
+theorem spectralRadius_eq_sSup_ppsM2_of_skewHermitian_right [Nonempty ι]
     {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef) (hP₁ : P₁.IsAccretive)
     (hP₂ : P₂ᴴ = -P₂) :
     let T := (tildePlus Sigma P₁ P₂)⁻¹ * tildeMinus Sigma P₁ P₂
     spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) =
       ENNReal.ofReal (sSup {r | ∃ x ∈ T.eigenvectors,
-        r = ppsFactorRatio (tildeMat Sigma P₁) x}) := by
+        r = ppsFactorRatio (tildeMat Sigma P₁)
+          ((1 + tildeMat Sigma P₁)⁻¹ *ᵥ ((1 - tildeMat Sigma P₂) *ᵥ x))}) := by
   intro T
   have hP₂_acc : P₂.IsAccretive := isAccretive_of_skewHermitian hP₂
-  let S : Set ℝ := {r | ∃ x ∈ T.eigenvectors, r = ppsFactorRatio (tildeMat Sigma P₁) x}
+  let S : Set ℝ := {r | ∃ x ∈ T.eigenvectors,
+    r = ppsFactorRatio (tildeMat Sigma P₁)
+      ((1 + tildeMat Sigma P₁)⁻¹ *ᵥ ((1 - tildeMat Sigma P₂) *ᵥ x))}
   obtain ⟨x₀, hx₀⟩ := eigenvectors_nonempty T
-  have hne : S.Nonempty := ⟨ppsFactorRatio (tildeMat Sigma P₁) x₀, x₀, hx₀, rfl⟩
+  have hne : S.Nonempty := ⟨_, x₀, hx₀, rfl⟩
   have hbdd : BddAbove S := ⟨1, by
     rintro _ ⟨x, _, rfl⟩
-    exact ppsFactorRatio_le_one ((isAccretive_tildeMat_iff hSigma P₁).mpr hP₁) x⟩
+    exact ppsFactorRatio_le_one ((isAccretive_tildeMat_iff hSigma P₁).mpr hP₁) _⟩
   rw [spectralRadius_eq_of_unital, spectrum_ppsIterMatrix_eq_spectrum_tilde hSigma hP₁ hP₂_acc]
   have hspec_ne : (spectrum ℂ T).Nonempty := by
     obtain ⟨hx₀0, μ₀, hTx₀⟩ := Matrix.mem_eigenvectors.mp hx₀
@@ -942,8 +940,9 @@ theorem spectralRadius_eq_sSup_ppsM1_of_skewHermitian_right [Nonempty ι]
   · rw [iSup₂_le_iff]
     intro μ hμ
     obtain ⟨x, hx, hTx⟩ := Matrix.mem_spectrum_iff_exists_mulVec_eq_smul.mp hμ
-    have heq := norm_eigenvalue_eq_ppsM1_of_skewHermitian_right hSigma hP₁ hP₂ hx hTx
-    have hmem : ppsFactorRatio (tildeMat Sigma P₁) x ∈ S :=
+    have heq := norm_eigenvalue_eq_ppsM2_of_skewHermitian_right hSigma hP₁ hP₂ hx hTx
+    have hmem : ppsFactorRatio (tildeMat Sigma P₁)
+        ((1 + tildeMat Sigma P₁)⁻¹ *ᵥ ((1 - tildeMat Sigma P₂) *ᵥ x)) ∈ S :=
       ⟨x, Matrix.mem_eigenvectors.mpr ⟨hx, μ, hTx⟩, rfl⟩
     have hle : ‖μ‖ ≤ sSup S := by rw [heq.1, heq.2.1]; exact le_csSup hbdd hmem
     calc (‖μ‖₊ : ℝ≥0∞) = ENNReal.ofReal ‖μ‖ := (ENNReal.ofReal_eq_coe_nnreal (norm_nonneg μ)).symm
@@ -954,7 +953,7 @@ theorem spectralRadius_eq_sSup_ppsM1_of_skewHermitian_right [Nonempty ι]
       refine csSup_le hne fun r hr ↦ ?_
       rcases hr with ⟨x, hx_eig, rfl⟩
       obtain ⟨hx0, μ, hTx⟩ := Matrix.mem_eigenvectors.mp hx_eig
-      have heq := norm_eigenvalue_eq_ppsM1_of_skewHermitian_right hSigma hP₁ hP₂ hx0 hTx
+      have heq := norm_eigenvalue_eq_ppsM2_of_skewHermitian_right hSigma hP₁ hP₂ hx0 hTx
       rw [← heq.2.1, ← heq.1]
       have hμ_mem : μ ∈ spectrum ℂ T :=
         Matrix.mem_spectrum_iff_exists_mulVec_eq_smul.mpr ⟨x, hx0, hTx⟩
@@ -964,6 +963,38 @@ theorem spectralRadius_eq_sSup_ppsM1_of_skewHermitian_right [Nonempty ι]
       exact_mod_cast hle_spec
     calc ENNReal.ofReal (sSup S) ≤ ENNReal.ofReal ‖μ₀‖ := ENNReal.ofReal_le_ofReal hsup_le
       _ = (‖μ₀‖₊ : ℝ≥0∞) := ENNReal.ofReal_eq_coe_nnreal (norm_nonneg μ₀)
+
+/-- Swapped `ppsM1` form of `norm_eigenvalue_eq_ppsM2_of_skewHermitian_right`: when `P₂` is
+skew-Hermitian, every eigenpair `(μ, x)` of `tildePlus⁻¹ * tildeMinus` with
+`y := (1 + P̃₁)⁻¹ *ᵥ ((1 - P̃₂) *ᵥ x)` satisfies `‖μ‖ = ppsM1 Sigma P₂ P₁ y =
+ppsFactorRatio (tildeMat Sigma P₁) y = min (ppsM1 Sigma P₁ P₂ x) (ppsM1 Sigma P₂ P₁ y)`. -/
+theorem norm_eigenvalue_eq_ppsM1_of_skewHermitian_right [Nonempty ι]
+    {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef) (hP₁ : P₁.IsAccretive)
+    (hP₂ : P₂ᴴ = -P₂) {x : ι → ℂ} {μ : ℂ} (hx : x ≠ 0)
+    (hTx : ((tildePlus Sigma P₁ P₂)⁻¹ * tildeMinus Sigma P₁ P₂) *ᵥ x = μ • x) :
+    let y := (1 + tildeMat Sigma P₁)⁻¹ *ᵥ ((1 - tildeMat Sigma P₂) *ᵥ x)
+    ‖μ‖ = ppsM1 Sigma P₂ P₁ y ∧
+      ppsM1 Sigma P₂ P₁ y = ppsFactorRatio (tildeMat Sigma P₁) y ∧
+      min (ppsM1 Sigma P₁ P₂ x) (ppsM1 Sigma P₂ P₁ y) = ppsM1 Sigma P₂ P₁ y := by
+  simpa only [ppsM2_eq_ppsM1_swap] using
+    norm_eigenvalue_eq_ppsM2_of_skewHermitian_right hSigma hP₁ hP₂ hx hTx
+
+/-- Swapped `ppsM1` form of `spectralRadius_eq_sSup_ppsM2_of_skewHermitian_right`: when `P₂` is
+skew-Hermitian, `spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂)` equals the supremum of
+`ppsM1 Sigma P₂ P₁ ((1 + P̃₁)⁻¹ *ᵥ ((1 - P̃₂) *ᵥ x))` over `x ∈ T.eigenvectors`. -/
+theorem spectralRadius_eq_sSup_ppsM1_of_skewHermitian_right [Nonempty ι]
+    {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef) (hP₁ : P₁.IsAccretive)
+    (hP₂ : P₂ᴴ = -P₂) :
+    let T := (tildePlus Sigma P₁ P₂)⁻¹ * tildeMinus Sigma P₁ P₂
+    spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) =
+      ENNReal.ofReal (sSup {r | ∃ x ∈ T.eigenvectors,
+        r = ppsM1 Sigma P₂ P₁
+          ((1 + tildeMat Sigma P₁)⁻¹ *ᵥ ((1 - tildeMat Sigma P₂) *ᵥ x))}) := by
+  intro T
+  have hf₂ : ppsCayleyNorm (tildeMat Sigma P₂) = 1 :=
+    ppsCayleyNorm_of_skewHermitian ((skewHermitian_tildeMat_iff hSigma P₂).mpr hP₂)
+  simpa [ppsM1_def, hf₂] using
+    spectralRadius_eq_sSup_ppsM2_of_skewHermitian_right hSigma hP₁ hP₂
 
 /-- When `P₂` is skew-Hermitian and `tildeMat Sigma P₁` is normal on a nonempty index type,
 `spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂)` is bounded by `max_{μ ∈ σ(P̃₁)} |(1 - μ)/(1 + μ)|`
@@ -978,12 +1009,12 @@ theorem spectralRadius_le_sSup_of_skewHermitian_right_of_isStarNormal [Nonempty 
   let P₁t := tildeMat Sigma P₁
   have hU₁ : IsUnit (1 + P₁t) := isUnit_one_add_tildeMat hSigma h.isAccretive_left
   refine ⟨?_, fun hpd ↦ spectralRadius_lt_one_of_isStrictlyAccretive_left h hSigma hpd⟩
-  rw [spectralRadius_eq_sSup_ppsM1_of_skewHermitian_right hSigma h.isAccretive_left hP₂,
+  rw [spectralRadius_eq_sSup_ppsM2_of_skewHermitian_right hSigma h.isAccretive_left hP₂,
     ← ppsCayleyNorm_eq_sSup_of_isStarNormal P₁t hU₁]
   obtain ⟨x₀, hx₀⟩ := eigenvectors_nonempty ((tildePlus Sigma P₁ P₂)⁻¹ * tildeMinus Sigma P₁ P₂)
   refine ENNReal.ofReal_le_ofReal (csSup_le ⟨_, x₀, hx₀, rfl⟩ ?_)
   rintro _ ⟨x, -, rfl⟩
-  exact ppsFactorRatio_le_ppsCayleyNorm hU₁ x
+  exact ppsFactorRatio_le_ppsCayleyNorm hU₁ _
 
 end BoundPPSAndSpecializations
 

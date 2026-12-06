@@ -1,4 +1,4 @@
-# Density Conditions for $k$ Vertex-Disjoint Triangles in Tripartite Graphs (`arXiv:2503.05218`)
+# Density Conditions for $k$ Vertex-Disjoint Triangles in Tripartite Graphs (`arXiv:2503.05218v1`)
 
 Lean 4 formalization of Mingyang Guo and Klas Markström, *"Density conditions for $k$ vertex-disjoint triangles in tripartite graphs"* (`arxiv.tex`), strictly inside `namespace Papers.arxiv_2503_05218` and proved completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`, zero custom `axiom`, and zero `megatheorem`s.
 
@@ -7,10 +7,10 @@ Lean 4 formalization of Mingyang Guo and Klas Markström, *"Density conditions f
 - **Title**: *Density Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs*
 - **Author(s)**: Mingyang Guo, Klas Markström
 - **Copyright**: Copyright © 2026 Mingyang Guo, Klas Markström (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.05218 (`arXiv:2503.05218`); DOI: https://doi.org/10.1002/jgt.70079; Journal of Graph Theory
+- **Source**: https://arxiv.org/abs/2503.05218 (`arXiv:2503.05218v1`); DOI: https://doi.org/10.1002/jgt.70079; Journal of Graph Theory
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -24,19 +24,18 @@ Lean 4 formalization of Mingyang Guo and Klas Markström, *"Density conditions f
 
 | Module | Contents | Source lines |
 | :--- | :--- | :--- |
-| [Papers/arxiv-2503.05218.lean](Papers/arxiv_2503_05218/) | Root export umbrella | All |
 | [Defs.lean](Papers/arxiv_2503_05218/Defs.lean) | Core definitions (`HasDisjointTriangles`, `HasTriangleFactor`, `IsTripartiteWeight`, `IsCyclicTriple`, `IsKNCyclic`, `tauKN`, `tauC`, `FactorDensityCond`, `FactorEdgeCond`, `RSet`, `TMin`) | `arxiv.tex:60-212, 595-617` |
 | [DeletionLemmas.lean](Papers/arxiv_2503_05218/DeletionLemmas.lean) | Vertex-deletion density lemmas (`delete1`, `delete2`, `delete3`) | `arxiv.tex:307-470` |
 | [Preliminaries.lean](Papers/arxiv_2503_05218/Preliminaries.lean) | `Lemma 2.2`, `Lemma 2.3`, `Proposition 2.4`, `Proposition 2.5`, `Conjecture 1.1`, `Problem 1.1` | `arxiv.tex:130-154, 203-299` |
 | [BSTT06.lean](Papers/arxiv_2503_05218/BSTT06.lean) | Weighted cyclic tripartite theorem (`Theorem 1.2`) and `(√5 - 1)/2` / `3/4` consequences | `arxiv.tex:69-82` |
 | [BackgroundExtremal.lean](Papers/arxiv_2503_05218/BackgroundExtremal.lean) | Erdős (1962) `Theorem 1.1` (`K_k ∨ T(n - k, 2)`) and literal `K_t` refutation | `arxiv.tex:61-66` |
 | [BJT10.lean](Papers/arxiv_2503_05218/BJT10.lean) | BJT10 `Theorem 2.1`, ordered `Conjecture 2.1`, `TMin` symmetry, unordered counterexample | `arxiv.tex:190-199` |
-| [Section3Claims12.lean](Papers/arxiv_2503_05218/Section3Claims12.lean) | Seeing-vertex pigeonhole lemmas, `S₁` cover bound, `Claim 1` | `arxiv.tex:472-525` |
+| [Section3Claims12.lean](Papers/arxiv_2503_05218/Section3Claims12.lean) | Seeing-vertex pigeonhole lemmas, Eq. (14) (`S₁` cover bound), `Claim 1` | `arxiv.tex:472-525` |
 | [Section3Claim3.lean](Papers/arxiv_2503_05218/Section3Claim3.lean) | `IsS3Triangle`, `Claim 2` | `arxiv.tex:532-566` |
 | [MainTheorem.lean](Papers/arxiv_2503_05218/MainTheorem.lean) | `Theorem 1.3` and sharpness `Remark` | `arxiv.tex:119-127, 474-589` |
 | [MainCorollaries.lean](Papers/arxiv_2503_05218/MainCorollaries.lean) | `Corollary 1.4`, `τ_k(n) → τ_c`, hypergraph bound comparison, Figure 1 separation | `arxiv.tex:135-148` |
 | [TriangleFactor.lean](Papers/arxiv_2503_05218/TriangleFactor.lean) | `Proposition 4.1`, `Claim 3`, `Claim 4` | `arxiv.tex:597-602, 635-670` |
-| [TriangleFactorMain.lean](Papers/arxiv_2503_05218/TriangleFactorMain.lean) | Repaired `Theorem 4.2` and `Theorem 1.5`, Section 1 `Remark` tightness, Case-1 literal disproofs & non-vacuity | `arxiv.tex:163-180, 605-676` |
+| [TriangleFactorMain.lean](Papers/arxiv_2503_05218/TriangleFactorMain.lean) | Repaired `Theorem 4.2` and `Theorem 1.5`, Section 1 `Remark` tightness, literal counterexamples & non-vacuity | `arxiv.tex:163-180, 605-676` |
 
 ## Source Statement Coverage
 
@@ -58,7 +57,7 @@ Lean 4 formalization of Mingyang Guo and Klas Markström, *"Density conditions f
 - `Proposition 2.4` (`arxiv.tex:238-240`) → `isKNCyclic_of_ordered_ineqs`
 - `Proposition 2.5` (`arxiv.tex:290-292`) → `isKNCyclic_iff_isKNCyclicPrime`
 - `Lemma 3.1`, `Lemma 3.2`, `Lemma 3.3` (`arxiv.tex:307-470`) → `edgeDensity_delete_two_parts`, `edgeDensity_delete_one_part`, `edgeDensity_delete_balanced`, `edgeDensity_delete_balanced_of_perm`
-- `S₁` cover bound, `Claim 1`, `Claim 2` (`arxiv.tex:504-566`) → `claim_s1_cover`, `claim_s2_empty`, `claim_s3_cover`
+- Eq. (14) (`S₁` cover bound), `Claim 1`, `Claim 2` (`arxiv.tex:504-566`) → `claim_s1_cover`, `claim_s2_empty`, `claim_s3_cover`
 - `Proposition 4.1` (`arxiv.tex:597-599`) → `triangleFactor_of_complete_and_perfectMatchings`
 - `Theorem 4.2` (`arxiv.tex:605-617`) → `triangleFactor_of_factorDensityCond` (repaired; literal disproof `not_literal_triangleFactor_of_densityCond`)
 - `Claim 3` (`arxiv.tex:635-637`) → `mem_triangle_of_factorDensityCond`
@@ -66,7 +65,7 @@ Lean 4 formalization of Mingyang Guo and Klas Markström, *"Density conditions f
 
 ## Formalization Notes
 
-All items below concern compiled statements in `arxiv.tex` (`arXiv:2503.05218`, DOI `10.1002/jgt.70079`). Every literal counterexample theorem and repaired positive theorem below is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+All items below concern compiled statements in `arxiv.tex` (`arXiv:2503.05218v1`, DOI `10.1002/jgt.70079`). Every literal counterexample theorem and repaired positive theorem below is proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Typographical Index in Erdős (1962) Extremal Formula (`arxiv.tex:64`)
 
@@ -98,3 +97,10 @@ All items below concern compiled statements in `arxiv.tex` (`arXiv:2503.05218`, 
 - **Set-difference notation**: In `Lemma 3.1` (`arxiv.tex:314, 318, 320`) and `Lemma 3.2` (`arxiv.tex:401`), `V \ T`, `W \ T`, and `A \ T` denote `V \ S`, `W \ S`, and `A \ S`.
 - **Algebraic step in `Lemma 3.2` (`arxiv.tex:423-429`)**: The intermediate lines omit the factor $t = |S|$ in $(\alpha |A| - t) / (|A| - t) = \alpha - t (1 - \alpha) / (|A| - t)$, and the strict inequality in the final line holds even when $\alpha = 1$, $\beta = 1$, or $|S| = 0$ because the subtracted hypothesis expression already exceeds $1$ strictly.
 - **Orientation repair in `Lemma 3.3` (`arxiv.tex:461`)**: In the proof of `Lemma 3.3`, $G_1 = G - (V_0 \cap (V \cup W))$ need not satisfy $\alpha_1 \ge \gamma_1$ and $\beta_1 \ge \gamma_1$ when vertices in $V_0 \cap U$ have low degree into $(V \setminus V_0) \cup (W \setminus V_0)$. The formalization in `DeletionLemmas.lean` repairs this step by augmenting $G$ with all cross-edges between $V_0 \cap U$ and $(V \setminus V_0) \cup (W \setminus V_0)$ (`augCrossGraph`) before deleting $V_0 \cap (V \cup W)$ and $V_0 \cap U$.
+
+### 6. Minor Notation and Counting Normalizations (`Lemma 2.3`, `Claim 4`, `Theorem 4.2`)
+
+- **Part labels in `Lemma 2.3` (`arxiv.tex:217`)**: `arxiv.tex:217` writes $E(G[A_i, A_{i+1}])$ for $E(G[V_i, V_{i+1}])$ and states $|V_i| \ge n > 1$; `exists_deleteEdges_cliqueFree_of_intersecting_triangles` (`Preliminaries.lean`) uses the tripartition $(V_1, V_2, V_3)$ directly.
+- **Boundary and adjacency cases in `Claim 4` (`arxiv.tex:655-669`)**: When $d_{23}(x) = 1$ and $e(G[V_2, V_3]) = n(n-1)+1$ (`arxiv.tex:655`), `d_{23}(y_3) ≥ n - 1` still suffices to find a common neighbor of $y_1, y_3$ outside $T_1$; `exists_disjoint_triangles_cover_small_degree` (`TriangleFactor.lean`) also handles opposite-part non-adjacency (`arxiv.tex:661, 669`) and $y \in V(T_1)$ with $z \notin V(T_1)$.
+- **Large-deficit count in `Theorem 4.2` (`arxiv.tex:673`)**: Each $S'_{ij} = \{v \in V_i \cup V_j : d_{ij}(v) \le 4n/5\}$ satisfies $|S'_{ij}| \le 5$ (giving $|\mathcal{T}_1 \cup \mathcal{T}_2| \le 18$ rather than $12$), which still yields common-neighborhood size at least $m/2$ in the remaining $m$-balanced parts for all $n > 240$ (`TriangleFactorMain.lean`).
+

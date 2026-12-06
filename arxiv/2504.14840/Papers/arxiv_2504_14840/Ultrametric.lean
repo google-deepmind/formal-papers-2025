@@ -1,15 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Gavin Robertson, "Spectral Properties of
-   the Gramian of Finite Ultrametric Spaces", arXiv:2504.14840,
-   https://arxiv.org/abs/2504.14840v1. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gavin Robertson, "Spectral Properties of the
@@ -97,7 +87,7 @@ Spaces* (`arXiv:2504.14840v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_14840
 
@@ -108,6 +98,7 @@ section PosDist
 variable (X : Type*) [Fintype X] [MetricSpace X]
 
 /-- The finite set of all nonzero pairwise distances in a finite metric space `X`. -/
+@[expose]
 noncomputable def posDistFinset : Finset ℝ := by
   classical
   exact (((Finset.univ : Finset X) ×ˢ Finset.univ).filter fun p ↦ p.1 ≠ p.2).image
@@ -119,7 +110,7 @@ theorem posDistFinset_def :
       by
         classical
         exact (((Finset.univ : Finset X) ×ˢ Finset.univ).filter fun p ↦ p.1 ≠ p.2).image
-          fun p ↦ dist p.1 p.2 :=
+          fun p ↦ dist p.1 p.2 := by
   rfl
 
 variable {X} in
@@ -142,11 +133,12 @@ theorem posDistFinset_nonempty [Nontrivial X] : (posDistFinset X).Nonempty := by
   exact ⟨dist x y, (mem_posDistFinset (X := X)).mpr ⟨x, y, hxy, rfl⟩⟩
 
 /-- The number `ℓ` of distinct nonzero distances in a finite metric space `X`. -/
+@[expose]
 noncomputable def numPosDists : ℕ :=
   (posDistFinset X).card
 
 /-- Explicit unfolding of `numPosDists`. -/
-theorem numPosDists_def : numPosDists X = (posDistFinset X).card := rfl
+theorem numPosDists_def : numPosDists X = (posDistFinset X).card := by rfl
 
 /-- A nontrivial finite metric space has at least one nonzero distance. -/
 theorem numPosDists_pos [Nontrivial X] : 0 < numPosDists X :=
@@ -157,7 +149,7 @@ noncomputable def posDistSeq : Fin (numPosDists X) ↪o ℝ :=
   (posDistFinset X).orderEmbOfFin rfl
 
 /-- Explicit unfolding of `posDistSeq`. -/
-theorem posDistSeq_def : posDistSeq X = (posDistFinset X).orderEmbOfFin rfl := rfl
+theorem posDistSeq_def : posDistSeq X = (posDistFinset X).orderEmbOfFin rfl := by rfl
 
 /-- `posDistSeq X` is strictly monotone. -/
 theorem posDistSeq_strictMono : StrictMono (posDistSeq X) :=
@@ -193,7 +185,7 @@ noncomputable def minPosDist [Nontrivial X] : ℝ :=
 
 /-- Explicit unfolding of `minPosDist`. -/
 theorem minPosDist_def [Nontrivial X] :
-    minPosDist X = (posDistFinset X).min' (posDistFinset_nonempty X) :=
+    minPosDist X = (posDistFinset X).min' (posDistFinset_nonempty X) := by
   rfl
 
 /-- The minimum nonzero distance `minPosDist X` is strictly positive. -/
@@ -335,12 +327,13 @@ variable {X : Type*} [Fintype X] [MetricSpace X] [Nontrivial X]
 
 /-- A subset `B : Set X` is a *coterie* in `X` if `B = Metric.closedBall z (minPosDist X)` for some
 `z : X` and `1 < B.ncard`. -/
+@[expose]
 def IsCoterie (B : Set X) : Prop :=
   ∃ z : X, B = Metric.closedBall z (minPosDist X) ∧ 1 < B.ncard
 
 /-- Explicit unfolding of `IsCoterie`. -/
 theorem isCoterie_def (B : Set X) :
-    IsCoterie B = ∃ z : X, B = Metric.closedBall z (minPosDist X) ∧ 1 < B.ncard :=
+    IsCoterie B = ∃ z : X, B = Metric.closedBall z (minPosDist X) ∧ 1 < B.ncard := by
   rfl
 
 /-- Every coterie has cardinality strictly greater than `1`. -/
@@ -382,7 +375,7 @@ theorem coteries_def :
     coteries X =
       by
         classical
-        exact Set.toFinset {B : Set X | IsCoterie B} :=
+        exact Set.toFinset {B : Set X | IsCoterie B} := by
   rfl
 
 /-- Membership characterization of `coteries X`. -/
@@ -405,7 +398,7 @@ def nonCoterieSet : Set X :=
 variable (X) in
 /-- Explicit unfolding of `nonCoterieSet`. -/
 theorem nonCoterieSet_def :
-    nonCoterieSet X = Set.univ \ ⋃ B ∈ coteries X, B :=
+    nonCoterieSet X = Set.univ \ ⋃ B ∈ coteries X, B := by
   rfl
 
 /-- Membership characterization of `nonCoterieSet X`. -/
@@ -499,7 +492,7 @@ theorem indexSet_def {n : ℕ} (x : Fin (n + 1) ≃ X) (Y : Set X) :
     indexSet x Y =
       by
         classical
-        exact Finset.univ.filter fun i ↦ x i ∈ Y :=
+        exact Finset.univ.filter fun i ↦ x i ∈ Y := by
   rfl
 
 /-- Membership characterization of `indexSet`. -/
@@ -552,7 +545,7 @@ def IsDegenerate {n : ℕ} (x : Fin (n + 1) ≃ X) : Prop :=
 theorem isDegenerate_def {n : ℕ} (x : Fin (n + 1) ≃ X) :
     IsDegenerate x =
       (∃ B : Set X, IsCoterie B ∧ (∀ B' : Set X, IsCoterie B' → B' = B) ∧
-        B.ncard = 2 ∧ x 0 ∈ B) :=
+        B.ncard = 2 ∧ x 0 ∈ B) := by
   rfl
 
 /-- A labelling `x : Fin (n + 1) ≃ X` is *nondegenerate* if it is not degenerate. -/
@@ -561,7 +554,7 @@ def IsNondegenerate {n : ℕ} (x : Fin (n + 1) ≃ X) : Prop :=
 
 /-- Explicit unfolding of `IsNondegenerate`. -/
 theorem isNondegenerate_def {n : ℕ} (x : Fin (n + 1) ≃ X) :
-    IsNondegenerate x = ¬ IsDegenerate x :=
+    IsNondegenerate x = ¬ IsDegenerate x := by
   rfl
 
 /-- Characterization of nondegeneracy of a labelling `x : Fin (n + 1) ≃ X`. -/
@@ -729,7 +722,7 @@ theorem robertsonDistMatrix_def :
         | 3 => (![4, 4, 4, 0, 1, 2, 2] : Fin 7 → ℝ) j
         | 4 => (![4, 4, 4, 1, 0, 2, 2] : Fin 7 → ℝ) j
         | 5 => (![4, 4, 4, 2, 2, 0, 1] : Fin 7 → ℝ) j
-        | 6 => (![4, 4, 4, 2, 2, 1, 0] : Fin 7 → ℝ) j :=
+        | 6 => (![4, 4, 4, 2, 2, 1, 0] : Fin 7 → ℝ) j := by
   rfl
 
 private def robertsonSide (i : Fin 7) : Fin 2 :=
@@ -893,7 +886,7 @@ instance instMetricSpace : MetricSpace RobertsonExample where
     exact RobertsonExample.ext ((robertsonTreeDist_eq_zero_iff a.val b.val).mp h)
 
 /-- Definitional unfolding of distance in `RobertsonExample`. -/
-theorem dist_eq (a b : RobertsonExample) : dist a b = robertsonDistMatrix a.val b.val := rfl
+theorem dist_eq (a b : RobertsonExample) : dist a b = robertsonDistMatrix a.val b.val := by rfl
 
 /-- `RobertsonExample` satisfies the ultrametric inequality. -/
 instance instIsUltrametricDist : IsUltrametricDist RobertsonExample where
@@ -912,29 +905,32 @@ def robertsonLabelling : Fin (6 + 1) ≃ RobertsonExample where
   right_inv _ := rfl
 
 @[simp, grind =]
-theorem robertsonLabelling_apply (i : Fin 7) : robertsonLabelling i = ⟨i⟩ := rfl
+theorem robertsonLabelling_apply (i : Fin 7) : robertsonLabelling i = ⟨i⟩ := by rfl
 
 @[simp, grind =]
 theorem robertsonLabelling_symm_apply (a : RobertsonExample) :
-    robertsonLabelling.symm a = a.val := rfl
+    robertsonLabelling.symm a = a.val := by rfl
 
 /-- First coterie `B₁ = {x₁, x₂}` of `RobertsonExample`. -/
 def robertsonCoterie₁ : Set RobertsonExample := {⟨1⟩, ⟨2⟩}
 
 /-- Explicit unfolding of `robertsonCoterie₁`. -/
-theorem robertsonCoterie₁_def : robertsonCoterie₁ = ({⟨1⟩, ⟨2⟩} : Set RobertsonExample) := rfl
+theorem robertsonCoterie₁_def :
+    robertsonCoterie₁ = ({⟨1⟩, ⟨2⟩} : Set RobertsonExample) := by rfl
 
 /-- Second coterie `B₂ = {x₃, x₄}` of `RobertsonExample`. -/
 def robertsonCoterie₂ : Set RobertsonExample := {⟨3⟩, ⟨4⟩}
 
 /-- Explicit unfolding of `robertsonCoterie₂`. -/
-theorem robertsonCoterie₂_def : robertsonCoterie₂ = ({⟨3⟩, ⟨4⟩} : Set RobertsonExample) := rfl
+theorem robertsonCoterie₂_def :
+    robertsonCoterie₂ = ({⟨3⟩, ⟨4⟩} : Set RobertsonExample) := by rfl
 
 /-- Third coterie `B₃ = {x₅, x₆}` of `RobertsonExample`. -/
 def robertsonCoterie₃ : Set RobertsonExample := {⟨5⟩, ⟨6⟩}
 
 /-- Explicit unfolding of `robertsonCoterie₃`. -/
-theorem robertsonCoterie₃_def : robertsonCoterie₃ = ({⟨5⟩, ⟨6⟩} : Set RobertsonExample) := rfl
+theorem robertsonCoterie₃_def :
+    robertsonCoterie₃ = ({⟨5⟩, ⟨6⟩} : Set RobertsonExample) := by rfl
 
 private lemma dist_robertsonExample_values (a b : RobertsonExample) (hab : a ≠ b) :
     1 ≤ dist a b := by

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyang Guo, Klas Markström, "Density
-   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218,
+   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218v1,
    https://arxiv.org/abs/2503.05218, DOI: https://doi.org/10.1002/jgt.70079. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,18 +27,18 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the Baber--Johnson--Talbot (2010) tripartite triangle density results cited
 in Section 2 (`arxiv.tex:190-199`) of Mingyang Guo and Klas Markström, *Density conditions for $k$
-vertex-disjoint triangles in tripartite graphs* (`arXiv:2503.05218`, DOI `10.1002/jgt.70079`),
+vertex-disjoint triangles in tripartite graphs* (`arXiv:2503.05218v1`, DOI `10.1002/jgt.70079`),
 strictly under standard Lean axioms:
 
 - `bjt_triangle_density_r1`: for `(α, β, γ) ∈ R1Set`, `TMin α β γ = α + β + γ - 2`
-  (`Theorem \ref{triangle-density}`, Part 1).
+  (`Theorem 2.1`, Part 1).
 - `bjt_triangle_density_r2_upper`: for `(α, β, γ) ∈ R2Set`,
-  `TMin α β γ ≤ 2 * √(α * β * (1 - γ)) + 2 * γ - 2` (`Theorem \ref{triangle-density}`, Part 2).
-- `BJT10TriangleDensityConjecture`: ordered form of `Conjecture \ref{triangle-density-cnoj}`
+  `TMin α β γ ≤ 2 * √(α * β * (1 - γ)) + 2 * γ - 2` (`Theorem 2.1`, Part 2).
+- `BJT10TriangleDensityConjecture`: ordered form of `Conjecture 2.1`
   requiring `γ ≤ α` and `γ ≤ β`.
 - `tMin_symm_ab`, `tMin_symm_bc`: permutation symmetry of `TMin` in `(α, β, γ)`.
 - `literal_bjt_conjecture_counterexample`, `literal_bjt_conjecture_false`: refutation of the
-  literal unordered statement of `Conjecture \ref{triangle-density-cnoj}` (`arxiv.tex:197-199`)
+  literal unordered statement of `Conjecture 2.1` (`arxiv.tex:197-199`)
   at `(4/5, 3/5, 4/5) ∈ R2Set`.
 -/
 
@@ -690,7 +690,7 @@ private lemma r1_upper_witness {α β γ : ℝ} (h : (α, β, γ) ∈ R1Set) {n 
     field_simp [hnR.ne']
   linarith only [htri_real, hid]
 
-/-- **Baber--Johnson--Talbot (2010), Part 1 (`Theorem \ref{triangle-density}`,
+/-- **Baber--Johnson--Talbot (2010), Part 1 (`Theorem 2.1`,
 `arxiv.tex:194-195`)**: on `R₁`, `T_min(α, β, γ) = α + β + γ - 2`. -/
 theorem bjt_triangle_density_r1 {α β γ : ℝ} (h : (α, β, γ) ∈ R1Set) :
     TMin α β γ = α + β + γ - 2 := by
@@ -1023,8 +1023,8 @@ private lemma r2_upper_witness {α β γ : ℝ} (h : (α, β, γ) ∈ R2Set) :
     field_simp [hnR.ne']
   linarith only [htri_real, hid]
 
-/-- **Baber--Johnson--Talbot (2010), Part 2 (`Theorem \ref{triangle-density}`,
-`arxiv.tex:195-196`)**: on `R₂`, `T_min(α, β, γ) ≤ 2 √(α β (1 - γ)) + 2 γ - 2`. -/
+/-- **Baber--Johnson--Talbot (2010), Part 2 (`Theorem 2.1`,
+`arxiv.tex:194-196`)**: on `R₂`, `T_min(α, β, γ) ≤ 2 √(α β (1 - γ)) + 2 γ - 2`. -/
 theorem bjt_triangle_density_r2_upper {α β γ : ℝ} (h : (α, β, γ) ∈ R2Set) :
     TMin α β γ ≤ 2 * √(α * β * (1 - γ)) + 2 * γ - 2 := by
   refine tMin_le_of_eventually fun ε hε ↦ ?_
@@ -1042,7 +1042,7 @@ end RegionR2
 
 section ConjectureAndSymmetry
 
-/-- The Baber--Johnson--Talbot (2010) conjecture (`Conjecture \ref{triangle-density-cnoj}`,
+/-- The Baber--Johnson--Talbot (2010) conjecture (`Conjecture 2.1`,
 `arxiv.tex:197-199`), with the intended minimality condition `γ ≤ α` and `γ ≤ β`. -/
 def BJT10TriangleDensityConjecture : Prop :=
   ∀ α β γ : ℝ, (α, β, γ) ∈ R2Set → γ ≤ α → γ ≤ β →
@@ -1089,7 +1089,7 @@ theorem tMin_symm_bc (α β γ : ℝ) : TMin α β γ = TMin α γ β := by
   simp only [tMin_def, hset]
 
 /-- Counterexample at `(4/5, 3/5, 4/5) ∈ R2Set` refuting the literal unordered statement of
-`Conjecture \ref{triangle-density-cnoj}` (`arxiv.tex:197-199`). -/
+`Conjecture 2.1` (`arxiv.tex:197-199`). -/
 theorem literal_bjt_conjecture_counterexample :
     ((4 / 5 : ℝ), (3 / 5 : ℝ), (4 / 5 : ℝ)) ∈ R2Set ∧
       TMin (4 / 5) (3 / 5) (4 / 5) ≠
@@ -1118,7 +1118,7 @@ theorem literal_bjt_conjecture_counterexample :
     rwa [← ha, ← hb]
   linarith
 
-/-- The literal universally quantified statement of `Conjecture \ref{triangle-density-cnoj}`
+/-- The literal universally quantified statement of `Conjecture 2.1`
 without `γ ≤ α, β` (`arxiv.tex:197-199`) is false. -/
 theorem literal_bjt_conjecture_false :
     ¬ (∀ α β γ : ℝ, (α, β, γ) ∈ R2Set →

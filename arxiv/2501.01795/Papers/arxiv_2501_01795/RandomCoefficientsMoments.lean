@@ -242,7 +242,8 @@ end MomentsAndGaussianSpecialization
 section LimitingCasesAndMonotonicity
 
 /-- Equation `(6.1)`: mean productivity for pure random drift (`s = 0`). -/
-@[expose] noncomputable def driftOnlyMean (k ν ζ α X σ q0 t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def driftOnlyMean (k ν ζ α X σ q0 t : ℝ) : ℝ :=
   X + (k / (2 * α ^ 2) + ν) * t + ζ * k * t ^ 2 + (k / 3) * (σ ^ 2 * q0) * t ^ 3
 
 /-- Unfolding lemma for `driftOnlyMean`. -/
@@ -250,7 +251,8 @@ theorem driftOnlyMean_def (k ν ζ α X σ q0 t : ℝ) : driftOnlyMean k ν ζ �
     X + (k / (2 * α ^ 2) + ν) * t + ζ * k * t ^ 2 + (k / 3) * (σ ^ 2 * q0) * t ^ 3 := rfl
 
 /-- Equation `(6.2)`: dispersion for pure random drift (`s = 0`). -/
-@[expose] noncomputable def driftOnlyDispersion (ζ α σ q0 t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def driftOnlyDispersion (ζ α σ q0 t : ℝ) : ℝ :=
   (2 * α ^ 2)⁻¹ + 2 * ζ * t + (σ ^ 2 * q0) * t ^ 2
 
 /-- Unfolding lemma for `driftOnlyDispersion`. -/
@@ -258,7 +260,8 @@ theorem driftOnlyDispersion_def (ζ α σ q0 t : ℝ) :
     driftOnlyDispersion ζ α σ q0 t = (2 * α ^ 2)⁻¹ + 2 * ζ * t + (σ ^ 2 * q0) * t ^ 2 := rfl
 
 /-- Equation `(6.3)`: mean productivity for pure random diffusion (`σ = 0`). -/
-@[expose] noncomputable def diffOnlyMean (k ν ζ α X s q0 q2abs t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def diffOnlyMean (k ν ζ α X s q0 q2abs t : ℝ) : ℝ :=
   X + (k / (2 * α ^ 2) + ν) * t + ζ * k * t ^ 2 -
     (k / 3) * (s ^ 2 * q2abs) * t ^ 3 + (k ^ 3 / 5) * s ^ 2 * q0 * t ^ 5
 
@@ -268,7 +271,8 @@ theorem diffOnlyMean_def (k ν ζ α X s q0 q2abs t : ℝ) : diffOnlyMean k ν �
       (k / 3) * (s ^ 2 * q2abs) * t ^ 3 + (k ^ 3 / 5) * s ^ 2 * q0 * t ^ 5 := rfl
 
 /-- Equation `(6.4)`: dispersion for pure random diffusion (`σ = 0`). -/
-@[expose] noncomputable def diffOnlyDispersion (k ζ α s q0 q2abs t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def diffOnlyDispersion (k ζ α s q0 q2abs t : ℝ) : ℝ :=
   (2 * α ^ 2)⁻¹ + 2 * ζ * t - (s ^ 2 * q2abs) * t ^ 2 + s ^ 2 * q0 * k ^ 2 * t ^ 4
 
 /-- Unfolding lemma for `diffOnlyDispersion`. -/

@@ -64,14 +64,14 @@ two-dimensional toroidal Ising transfer matrix on the canonical multi-qubit Hilb
 - Section 6 (`chapter:6.5`, lines 3760–4196) of `arXiv:2504.09661v1`.
 
 ## Formalization notes
-- At eqs. 4074 and 4083–4084 (`\label{homS}`), under the forward conjugation convention
+- At eqs. 4074 and 4083–4084, under the forward conjugation convention
   $\Gamma_k^* = S(O)\Gamma_k S(O)^{-1}$ of line 4070, nested conjugation yields $(O' O)_{ki}$
   rather than $(O O')_{ki}$, while Kaufman's inverse conjugation
   $S(O)^{-1}\Gamma_k S(O) = \sum_j O_{kj}\Gamma_j$ (used in eqs. 4369–4380) yields
   $S(O)S(O') = c \, S(O O')$ up to a nonzero scalar / double-cover sign $\pm 1$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -194,7 +194,7 @@ noncomputable def kaufmanExpPauli {n : ℕ} (θ : ℂ)
 
 /-- Definitional expansion of `kaufmanExpPauli`. -/
 theorem kaufmanExpPauli_def {n : ℕ} (θ : ℂ) (P : QubitSpace n →ₗ[ℂ] QubitSpace n) :
-    kaufmanExpPauli θ P = Complex.cosh θ • 1 + Complex.sinh θ • P :=
+    kaufmanExpPauli θ P = Complex.cosh θ • 1 + Complex.sinh θ • P := by
   rfl
 
 /-- Addition law for `kaufmanExpPauli` on an involution $P^2 = 1$. -/
@@ -324,7 +324,7 @@ theorem kaufmanExpPauli_eq_exp {n : ℕ} (θ : ℂ) {P : QubitSpace n →ₗ[ℂ
 
 /-- Intra-row transfer operator $V^a$ on `QubitSpace n`, acting diagonally on $|x\rangle$ with
 eigenvalue $\prod_{\nu=0}^{n-1} \exp(a s_\nu^{(x)} s_{\nu+1}^{(x)})$. -/
-noncomputable def kaufmanVa (n : ℕ) (a : ℝ) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
+@[expose] noncomputable def kaufmanVa (n : ℕ) (a : ℝ) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
   diagBasisOp fun x ↦ ∏ ν : Fin n, Real.exp (a * (bitSpin (x ν) * bitSpin (x (finNext ν))))
 
 /-- Coordinate evaluation of `kaufmanVa`. -/
@@ -351,7 +351,7 @@ noncomputable def kaufmanVb (n : ℕ) (b : ℝ) : QubitSpace n →ₗ[ℂ] Qubit
 theorem kaufmanVb_apply (n : ℕ) (b : ℝ) (ψ : QubitSpace n) (x : Fin n → Bool) :
     (kaufmanVb n b ψ).ofLp x =
       ∑ y : Fin n → Bool,
-        ((∏ ν : Fin n, Real.exp (b * (bitSpin (x ν) * bitSpin (y ν))) : ℝ) : ℂ) * ψ.ofLp y :=
+        ((∏ ν : Fin n, Real.exp (b * (bitSpin (x ν) * bitSpin (y ν))) : ℝ) : ℂ) * ψ.ofLp y := by
   rfl
 
 /-- Computational-basis matrix element of `kaufmanVa`. -/
@@ -373,12 +373,12 @@ theorem inner_ket_kaufmanVb_ket (n : ℕ) (b : ℝ) (x y : Fin n → Bool) :
   · intro habs; exact absurd (Finset.mem_univ y) habs
 
 /-- Kaufman's full row-to-row transfer operator $T = V^a V^b$ on `QubitSpace n`. -/
-noncomputable def kaufmanTransfer (n : ℕ) (a b : ℝ) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
+@[expose] noncomputable def kaufmanTransfer (n : ℕ) (a b : ℝ) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
   kaufmanVa n a ∘ₗ kaufmanVb n b
 
 /-- Definitional expansion of `kaufmanTransfer`. -/
 theorem kaufmanTransfer_def (n : ℕ) (a b : ℝ) :
-    kaufmanTransfer n a b = kaufmanVa n a ∘ₗ kaufmanVb n b :=
+    kaufmanTransfer n a b = kaufmanVa n a ∘ₗ kaufmanVb n b := by
   rfl
 
 /-- Trace expansion in the computational `ket` basis of `QubitSpace n`. -/
@@ -886,7 +886,7 @@ private lemma list_prod_pauliXOp_apply {n : ℕ} (l : List (Fin n)) (hl : l.Nodu
     · simp [bitFlip_ne _ hia, hia]
 
 /-- Jordan–Wigner Pauli-$X$ string $\prod_{j < r} X_j$ on `QubitSpace n`. -/
-def kaufmanJWPrefix (n r : ℕ) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
+@[expose] def kaufmanJWPrefix (n r : ℕ) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
   (((List.finRange n).filter fun j ↦ decide (j.val < r)).map pauliXOp).prod
 
 @[simp]
@@ -915,7 +915,7 @@ theorem kaufmanGamma_def (n : ℕ) (k : Fin (2 * n)) :
     kaufmanGamma n k =
       let r : Fin n := ⟨k.val / 2, by omega⟩
       if k.val % 2 = 0 then kaufmanJWPrefix n r.val * pauliZOp r
-      else kaufmanJWPrefix n r.val * pauliYOp r :=
+      else kaufmanJWPrefix n r.val * pauliYOp r := by
   rfl
 
 /-- Unified coordinate evaluation of `kaufmanGamma n k` on `QubitSpace n`. -/
@@ -1122,7 +1122,7 @@ theorem kaufmanGamma_conj_anticomm {n : ℕ} {S S_inv : QubitSpace n →ₗ[ℂ]
 
 /-- Linear combination $\Gamma_k^* = \sum_{j=0}^{2n-1} O_{kj} \Gamma_j$ associated with a
 $2n \times 2n$ matrix $O$. -/
-noncomputable def kaufmanLinearGamma (n : ℕ) (O : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ)
+@[expose] noncomputable def kaufmanLinearGamma (n : ℕ) (O : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ)
     (k : Fin (2 * n)) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
   ∑ j : Fin (2 * n), O k j • kaufmanGamma n j
 
@@ -1278,7 +1278,7 @@ theorem eq_smul_one_of_commute_kaufmanGamma {n : ℕ} {M : QubitSpace n →ₗ[�
 
 /-- Spinor lift predicate: an invertible operator pair `(S, S_inv)` on `QubitSpace n` represents
 the $2n \times 2n$ matrix $O$ via $S^{-1} \Gamma_k S = \sum_j O_{kj} \Gamma_j$. -/
-def IsKaufmanSpinLift (n : ℕ) (O : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ)
+@[expose] def IsKaufmanSpinLift (n : ℕ) (O : Matrix (Fin (2 * n)) (Fin (2 * n)) ℂ)
     (S S_inv : QubitSpace n →ₗ[ℂ] QubitSpace n) : Prop :=
   S * S_inv = 1 ∧ S_inv * S = 1 ∧
     ∀ k : Fin (2 * n), S_inv * kaufmanGamma n k * S = kaufmanLinearGamma n O k
@@ -1370,7 +1370,7 @@ noncomputable def kaufmanPlaneRot (n : ℕ) (k l : Fin (2 * n)) (θ : ℂ) :
 /-- Definitional expansion of `kaufmanPlaneRot`. -/
 theorem kaufmanPlaneRot_def (n : ℕ) (k l : Fin (2 * n)) (θ : ℂ) :
     kaufmanPlaneRot n k l θ =
-      Complex.cos (θ / 2) • 1 + Complex.sin (θ / 2) • (kaufmanGamma n k * kaufmanGamma n l) :=
+      Complex.cos (θ / 2) • 1 + Complex.sin (θ / 2) • (kaufmanGamma n k * kaufmanGamma n l) := by
   rfl
 
 /-- For $k \ne l$, `kaufmanPlaneRot n k l θ` equals the Banach-algebra operator exponential

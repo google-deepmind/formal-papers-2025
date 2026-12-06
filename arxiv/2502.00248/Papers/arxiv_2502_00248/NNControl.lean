@@ -42,7 +42,7 @@ hold under standard Lean axioms.
 - `main.tex:447-489`: `TrainingSample`,
   `IsOptimalTrainingSample`, `trainingGridDataset`, `ncard_trainingGridDataset`,
   `annControlInput`, `annLyapunovMatrix`.
-- `main.tex:513-665` (`\label{theorem:NNControl}`, `\eqref{eq:vartheta}`): `annClosedLoopStep`,
+- `main.tex:513-665` (Theorem 3, Eq. (28)): `annClosedLoopStep`,
   `supDeltaUNorm`, `supDeltaPNorm`, `nnMinTheta`, `nnErrorThreshold`, `nnControl_deltaV_step`,
   `nnControl_stability_and_convergence`, `annControl_stability_and_convergence`,
   `nnErrorThreshold_tendsto_zero`, `tendsto_nnErrorThreshold_atTop`, `nnErrorThreshold_ideal`.
@@ -218,13 +218,14 @@ theorem annClosedLoopStep_def {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
     (Φ : NeuralNetwork.ANN) (a : ℝ → ℝ) (hin : Φ.inDim = n + m) (hout : Φ.outDim = p + n * n) :
     annClosedLoopStep sys Φ a hin hout =
       fun r x ↦ sys.step x (annControlInput Φ a hin hout x r) := by
-  ext r x i; rw [annClosedLoopStep]
+  cases sys; unfold annClosedLoopStep; rfl
 
 /-- Evaluation equation for `annClosedLoopStep`. -/
 @[simp] theorem annClosedLoopStep_apply {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
     (Φ : NeuralNetwork.ANN) (a : ℝ → ℝ) (hin : Φ.inDim = n + m) (hout : Φ.outDim = p + n * n)
     (r : Fin m → ℝ) (x : Fin n → ℝ) : annClosedLoopStep sys Φ a hin hout r x =
-      sys.step x (annControlInput Φ a hin hout x r) := by rw [annClosedLoopStep]
+      sys.step x (annControlInput Φ a hin hout x r) := by
+  cases sys; rw [annClosedLoopStep]
 
 /-! ### Neural-Network Error Suprema, Decay Threshold, and Error Bound Formula -/
 
@@ -484,25 +485,6 @@ theorem nnControl_deltaV_step {n p m : ℕ} [NeZero n] {sys : AffineNonlinearSys
 
 /-! ### Closed-Loop Stability and Ultimate Boundedness under NN Control -/
 
-private theorem perturbed_lyapunov_sandwich {n : ℕ} [NeZero n]
-    {xr x_t : Fin n → ℝ} {P_t dP_t : Matrix (Fin n) (Fin n) ℝ}
-    {lamMinBar lamMaxBar deltaPBar : ℝ} (hP_t : P_t.PosDef)
-    (hlam_min : lamMinBar ≤ lambdaMin hP_t) (hlam_max : lambdaMax hP_t ≤ lamMaxBar)
-    (hdP : matrixOpNorm dP_t ≤ deltaPBar) :
-    (Real.sqrt lamMinBar - Real.sqrt deltaPBar) * euclidNorm (x_t - xr) ≤
-        lyapunovFun xr (P_t + dP_t) x_t ∧
-      lyapunovFun xr (P_t + dP_t) x_t ≤
-        (Real.sqrt lamMaxBar + Real.sqrt deltaPBar) * euclidNorm (x_t - xr) := by
-  rw [lyapunovFun_apply]
-  have hdP_norm := le_trans (quadNorm_le_sqrt_opNorm_mul_euclidNorm dP_t (x_t - xr))
-    (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hdP) (euclidNorm_nonneg _))
-  have hP_low := le_trans (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hlam_min)
-    (euclidNorm_nonneg _)) (sqrt_lambdaMin_mul_euclidNorm_le_quadNorm hP_t (x_t - xr))
-  have hP_high := le_trans (quadNorm_le_sqrt_lambdaMax_mul_euclidNorm hP_t (x_t - xr))
-    (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt hlam_max) (euclidNorm_nonneg _))
-  exact ⟨by linarith [sub_quadNorm_matrix_le P_t dP_t (x_t - xr)],
-    by linarith [quadNorm_add_matrix_le P_t dP_t (x_t - xr)]⟩
-
 private theorem nnControl_theta_pos {n p m : ℕ}
     {sys : AffineNonlinearSystem n p m} {𝒳 : Set (Fin n → ℝ)} {μf μg θ lamMinBar lamMaxBar : ℝ}
     {deltaU : ℕ → Fin p → ℝ} {deltaP : ℕ → Matrix (Fin n) (Fin n) ℝ}
@@ -620,7 +602,11 @@ theorem nnControl_stability_and_convergence_const_P {n p m : ℕ} [NeZero n]
     ⟨lambdaMax hP0, Set.forall_mem_range.mpr fun _ ↦ le_rfl⟩
     (hmin ▸ lambdaMin_pos hP0) hbdd_du hbdd_dP (by rwa [hmin, hmax])).2
 
-/-- Quantitative ultimate tracking-error bound in terms of `nnErrorThreshold`. -/
+/-- Quantitative ultimate tracking-error bound in terms of `nnErrorThreshold`: for every
+$\varepsilon > 0$, the tracking error eventually enters the ball of radius
+$$\frac{\sqrt{\bar{\lambda}_P}}{\sqrt{\underline{\lambda}_P}} \,
+  \mathrm{nnErrorThreshold}(\underline{\lambda}_P, \bar{\lambda}_P, \delta, \bar{\Delta P},
+    \mu_g, \Vert g(\bar{x}_r) \Vert, \bar{\Delta u}, \theta) + \varepsilon.$$ -/
 theorem nnControl_ultimate_bound_explicit {n p m : ℕ} [NeZero n]
     {sys : AffineNonlinearSystem n p m} {𝒳 : Set (Fin n → ℝ)}
     {Qx : Matrix (Fin n) (Fin n) ℝ} {Qu : Matrix (Fin p) (Fin p) ℝ}
@@ -637,58 +623,147 @@ theorem nnControl_ultimate_bound_explicit {n p m : ℕ} [NeZero n]
     (hpos_min : 0 < infLambdaMin (fun k : ℕ ↦ (hopt k).posDef))
     (hbdd_du : BddAbove (Set.range fun t : ℕ ↦ euclidNorm (deltaU t)))
     (hbdd_dP : BddAbove (Set.range fun t : ℕ ↦ matrixOpNorm (deltaP t)))
-    (hdP_lt : supDeltaPNorm deltaP < infLambdaMin (fun k : ℕ ↦ (hopt k).posDef))
     (hθ_low : nnMinTheta (infLambdaMin fun k : ℕ ↦ (hopt k).posDef)
       (supLambdaMax fun k : ℕ ↦ (hopt k).posDef) (supDeltaPNorm deltaP) μg
       (supDeltaUNorm deltaU) < θ)
-    (hθ_high : θ - nnMinTheta (infLambdaMin fun k : ℕ ↦ (hopt k).posDef)
-          (supLambdaMax fun k : ℕ ↦ (hopt k).posDef) (supDeltaPNorm deltaP) μg
-          (supDeltaUNorm deltaU) <
-        Real.sqrt (supLambdaMax fun k : ℕ ↦ (hopt k).posDef) + Real.sqrt (supDeltaPNorm deltaP))
     {ε : ℝ} (hε : 0 < ε) : ∃ T : ℕ, ∀ t : ℕ, T ≤ t → euclidNorm (x t - xr) ≤
-      ((Real.sqrt (supLambdaMax fun k : ℕ ↦ (hopt k).posDef) + Real.sqrt (supDeltaPNorm deltaP)) /
-          (Real.sqrt (infLambdaMin fun k : ℕ ↦ (hopt k).posDef) -
-            Real.sqrt (supDeltaPNorm deltaP))) *
+      (Real.sqrt (supLambdaMax fun k : ℕ ↦ (hopt k).posDef) /
+          Real.sqrt (infLambdaMin fun k : ℕ ↦ (hopt k).posDef)) *
         nnErrorThreshold (infLambdaMin fun k : ℕ ↦ (hopt k).posDef)
           (supLambdaMax fun k : ℕ ↦ (hopt k).posDef) δ (supDeltaPNorm deltaP) μg
           (matrixOpNorm (sys.g xr)) (supDeltaUNorm deltaU) θ + ε := by
   let hP : ∀ k : ℕ, (PStar k).PosDef := fun k ↦ (hopt k).posDef
   let lMin : ℝ := infLambdaMin hP; let lMax : ℝ := supLambdaMax hP
   let du : ℝ := supDeltaUNorm deltaU; let dP : ℝ := supDeltaPNorm deltaP
+  have _ := le_supDeltaPNorm hbdd_dP 0
   have hδ0 : 0 ≤ δ := ((hasLinearizationErrorBound_iff sys 𝒳 δ).mp hlin).1
+  have hμg0 : 0 ≤ μg := ((hasLipschitzDynamics_iff sys 𝒳 μf μg).mp hlip).2.1
   have hdu0 : 0 ≤ du := supDeltaUNorm_nonneg deltaU
+  have hxr : xr ∈ 𝒳 := ((isSteadyStateAdmissible_iff sys 𝒳 r xr ur).mp hss).1
   have hθ_pos : 0 < θ := nnControl_theta_pos hlip hθ_low
-  let Vhat : ℕ → ℝ := fun t ↦ lyapunovFun xr (PStar t + deltaP t) (x t)
-  let γMin : ℝ := Real.sqrt lMin - Real.sqrt dP; let γMax : ℝ := Real.sqrt lMax + Real.sqrt dP
-  have hγMin : 0 < γMin := by linarith [Real.sqrt_lt_sqrt (supDeltaPNorm_nonneg deltaP) hdP_lt]
-  have hγMax : 0 < γMax := by
-    linarith [Real.sqrt_pos.mpr (supLambdaMax_pos hP hbdd_max), Real.sqrt_nonneg dP]
-  have hsand : ∀ t : ℕ,
-      γMin * euclidNorm (x t - xr) ≤ Vhat t ∧ Vhat t ≤ γMax * euclidNorm (x t - xr) :=
-    fun t ↦ perturbed_lyapunov_sandwich (hP t) (infLambdaMin_le hP t)
-      (le_supLambdaMax hP hbdd_max t) (le_supDeltaPNorm hbdd_dP t)
+  have hsMax : 0 < Real.sqrt lMax := Real.sqrt_pos.mpr (supLambdaMax_pos hP hbdd_max)
+  have hsMin : 0 < Real.sqrt lMin := Real.sqrt_pos.mpr hpos_min
+  let b₀ : ℝ := Real.sqrt lMax * δ + Real.sqrt lMax * matrixOpNorm (sys.g xr) * du
+  let c₀ : ℝ := θ - Real.sqrt lMax * μg * du
   let b : ℝ := 3 * Real.sqrt lMax * δ + Real.sqrt dP * δ +
     (Real.sqrt lMax + Real.sqrt dP) * matrixOpNorm (sys.g xr) * du
-  let c : ℝ := θ - nnMinTheta lMin lMax dP μg du; have hc : 0 < c := by linarith
-  have hb : 0 ≤ b := by have := matrixOpNorm_nonneg (sys.g xr); positivity
-  let α : ℝ := c / γMax; have hα0 : 0 < α := div_pos hc hγMax
-  have hstep_Vhat : ∀ t : ℕ, Vhat (t + 1) - Vhat t ≤ b - α * Vhat t := fun t ↦ by
-    have hdv := nnControl_deltaV_step hlin hlip hss hθ_pos hx_mem hx_step hopt hcross
-      hbdd_max hpos_min hbdd_du hbdd_dP t
-    have hαV : α * Vhat t ≤ c * euclidNorm (x t - xr) :=
-      le_trans (mul_le_mul_of_nonneg_left (hsand t).2 (le_of_lt hα0))
-        (le_of_eq (by rw [← mul_assoc, div_mul_cancel₀ c (ne_of_gt hγMax)]))
-    change Vhat (t + 1) - Vhat t ≤ b - c * euclidNorm (x t - xr) at hdv; linarith
-  obtain ⟨_, hult⟩ := discrete_lyapunov_ultimate_bound (lyapunovFun_nonneg xr _ (x 0)) hα0
-    ((div_lt_one hγMax).mpr hθ_high) hb hstep_Vhat
-  obtain ⟨T, hT⟩ := hult (γMin * ε) (mul_pos hγMin hε)
-  refine ⟨T, fun t ht ↦ ?_⟩
-  have hrew : (b / α + γMin * ε) / γMin =
-      (γMax / γMin) * nnErrorThreshold lMin lMax δ dP μg (matrixOpNorm (sys.g xr)) du θ + ε := by
+  let c : ℝ := θ - nnMinTheta lMin lMax dP μg du
+  have hc : 0 < c := by linarith
+  have hc₀_ge : c ≤ c₀ := by
+    dsimp only [c, c₀]
+    rw [nnMinTheta_apply]
+    have h1 : 0 ≤ Real.sqrt dP * Real.sqrt lMax / Real.sqrt lMin := by positivity
+    linarith [Real.sqrt_nonneg dP, show 0 ≤ Real.sqrt dP * μg * du by positivity]
+  have hc₀ : 0 < c₀ := lt_of_lt_of_le hc hc₀_ge
+  have hb₀ : 0 ≤ b₀ := by have := matrixOpNorm_nonneg (sys.g xr); positivity
+  have hb₀_le : b₀ ≤ b := by
+    dsimp only [b₀, b]
+    have h1 : 0 ≤ Real.sqrt dP * δ := by positivity
+    have h2 : 0 ≤ Real.sqrt dP * matrixOpNorm (sys.g xr) * du := by
+      have := matrixOpNorm_nonneg (sys.g xr); positivity
+    have h3 : 0 ≤ Real.sqrt lMax * δ := by positivity
+    linarith
+  have hratio : b₀ / c₀ ≤ nnErrorThreshold lMin lMax δ dP μg (matrixOpNorm (sys.g xr)) du θ := by
     rw [nnErrorThreshold_apply]
-    change (b / (c / γMax) + γMin * ε) / γMin = (γMax / γMin) * (b / c) + ε
-    field_simp [ne_of_gt hγMin, ne_of_gt hγMax, ne_of_gt hc]
-  rw [← hrew, le_div_iff₀ hγMin, mul_comm]; exact le_trans (hsand t).1 (hT t ht)
+    change b₀ / c₀ ≤ b / c
+    exact le_trans (div_le_div_of_nonneg_right hb₀_le (le_of_lt hc₀))
+      (div_le_div_of_nonneg_left (le_trans hb₀ hb₀_le) hc hc₀_ge)
+  by_cases hzero : ∀ t : ℕ, x t = xr
+  · refine ⟨0, fun t _ ↦ ?_⟩
+    have hxt : euclidNorm (x t - xr) = 0 := by rw [hzero t, sub_self, euclidNorm_zero]
+    have hnonneg : 0 ≤ (Real.sqrt lMax / Real.sqrt lMin) *
+        nnErrorThreshold lMin lMax δ dP μg (matrixOpNorm (sys.g xr)) du θ := by
+      have := mul_nonneg (div_nonneg (le_of_lt hsMax) (le_of_lt hsMin))
+        (le_trans (div_nonneg hb₀ (le_of_lt hc₀)) hratio)
+      exact this
+    linarith
+  · obtain ⟨t₀, ht₀⟩ := not_forall.mp hzero
+    have hnorm_pos : 0 < euclidNorm (x t₀ - xr) :=
+      lt_of_le_of_ne (euclidNorm_nonneg _)
+        (Ne.symm fun h ↦ ht₀ (sub_eq_zero.mp ((euclidNorm_eq_zero_iff _).mp h)))
+    let V₀ : ℕ → ℝ := fun t ↦ lyapunovFun xr (PStar t) (x t)
+    have hV_up : ∀ t : ℕ, V₀ t ≤ Real.sqrt lMax * euclidNorm (x t - xr) := fun t ↦ by
+      change lyapunovFun xr (PStar t) (x t) ≤ _; rw [lyapunovFun_apply]
+      exact le_trans (quadNorm_le_sqrt_lambdaMax_mul_euclidNorm (hP t) (x t - xr))
+        (mul_le_mul_of_nonneg_right
+          (Real.sqrt_le_sqrt (le_supLambdaMax hP hbdd_max t)) (euclidNorm_nonneg _))
+    have hV_low : ∀ t : ℕ, Real.sqrt lMin * euclidNorm (x t - xr) ≤ V₀ t := fun t ↦ by
+      change _ ≤ lyapunovFun xr (PStar t) (x t); rw [lyapunovFun_apply]
+      exact le_trans (mul_le_mul_of_nonneg_right (Real.sqrt_le_sqrt (infLambdaMin_le hP t))
+        (euclidNorm_nonneg _)) (sqrt_lambdaMin_mul_euclidNorm_le_quadNorm (hP t) (x t - xr))
+    have hθ_le : θ ≤ Real.sqrt lMax := by
+      have hfeas_t₀ := ((isOneStepFeasible_iff _ _ _ _ _ _ _).mp (hopt t₀).isOneStepFeasible).2
+      have hV_nonneg_next :
+          0 ≤ lyapunovFun xr (PStar t₀)
+            (sys.jacobianAt (x t₀) *ᵥ x t₀ + sys.inputMatrixAt (x t₀) *ᵥ uStar t₀) :=
+        lyapunovFun_nonneg _ _ _
+      have hmul : θ * euclidNorm (x t₀ - xr) ≤ Real.sqrt lMax * euclidNorm (x t₀ - xr) := by
+        have h1 : θ * euclidNorm (x t₀ - xr) ≤ V₀ t₀ := by
+          dsimp only [V₀]; linarith
+        exact le_trans h1 (hV_up t₀)
+      exact le_of_mul_le_mul_right hmul hnorm_pos
+    have hc₀_le : c₀ ≤ Real.sqrt lMax := by
+      dsimp only [c₀]
+      have : 0 ≤ Real.sqrt lMax * μg * du := by positivity
+      linarith
+    have hstep_base : ∀ t : ℕ, V₀ (t + 1) - V₀ t ≤ b₀ - c₀ * euclidNorm (x t - xr) := fun t ↦ by
+      have hunpert := nnControl_unperturbed_step_le hlin (hx_mem t) (hx_step t)
+        (hopt t) (hopt (t + 1)) (hcross t) (le_supLambdaMax hP hbdd_max t)
+      have hdu_mul := mul_le_mul_of_nonneg_left
+        (euclidNorm_input_perturbation_le hlip (hx_mem t) hxr (le_supDeltaUNorm hbdd_du t))
+        (le_of_lt hsMax)
+      change V₀ (t + 1) - V₀ t ≤ b₀ - c₀ * euclidNorm (x t - xr)
+      linarith [show Real.sqrt lMax *
+          (μg * du * euclidNorm (x t - xr) + matrixOpNorm (sys.g xr) * du) =
+        Real.sqrt lMax * μg * du * euclidNorm (x t - xr) +
+          Real.sqrt lMax * matrixOpNorm (sys.g xr) * du by ring]
+    rcases lt_or_eq_of_le hc₀_le with hc₀_lt | hc₀_eq
+    · let α : ℝ := c₀ / Real.sqrt lMax
+      have hα0 : 0 < α := div_pos hc₀ hsMax
+      have hα1 : α < 1 := (div_lt_one hsMax).mpr hc₀_lt
+      have hstep_V₀ : ∀ t : ℕ, V₀ (t + 1) - V₀ t ≤ b₀ - α * V₀ t := fun t ↦ by
+        have hαV : α * V₀ t ≤ c₀ * euclidNorm (x t - xr) := by
+          calc α * V₀ t
+              ≤ α * (Real.sqrt lMax * euclidNorm (x t - xr)) :=
+                mul_le_mul_of_nonneg_left (hV_up t) (le_of_lt hα0)
+            _ = c₀ * euclidNorm (x t - xr) := by
+                rw [← mul_assoc, div_mul_cancel₀ c₀ (ne_of_gt hsMax)]
+        linarith [hstep_base t]
+      obtain ⟨_, hult⟩ :=
+        discrete_lyapunov_ultimate_bound (lyapunovFun_nonneg xr _ (x 0)) hα0 hα1 hb₀ hstep_V₀
+      obtain ⟨T, hT⟩ := hult (Real.sqrt lMin * ε) (mul_pos hsMin hε)
+      refine ⟨T, fun t ht ↦ ?_⟩
+      have hrew : (b₀ / α + Real.sqrt lMin * ε) / Real.sqrt lMin =
+          (Real.sqrt lMax / Real.sqrt lMin) * (b₀ / c₀) + ε := by
+        change (b₀ / (c₀ / Real.sqrt lMax) + Real.sqrt lMin * ε) / Real.sqrt lMin =
+          (Real.sqrt lMax / Real.sqrt lMin) * (b₀ / c₀) + ε
+        field_simp [ne_of_gt hsMin, ne_of_gt hsMax, ne_of_gt hc₀]
+      have hle_b0 : euclidNorm (x t - xr) ≤ (Real.sqrt lMax / Real.sqrt lMin) * (b₀ / c₀) + ε := by
+        rw [← hrew, le_div_iff₀ hsMin, mul_comm]
+        exact le_trans (hV_low t) (hT t ht)
+      have hmul_ratio : (Real.sqrt lMax / Real.sqrt lMin) * (b₀ / c₀) ≤
+          (Real.sqrt lMax / Real.sqrt lMin) *
+            nnErrorThreshold lMin lMax δ dP μg (matrixOpNorm (sys.g xr)) du θ :=
+        mul_le_mul_of_nonneg_left hratio (div_nonneg (le_of_lt hsMax) (le_of_lt hsMin))
+      linarith
+    · refine ⟨1, fun t ht ↦ ?_⟩
+      obtain ⟨k, rfl⟩ : ∃ k : ℕ, t = k + 1 := ⟨t - 1, by omega⟩
+      have hV_upper : V₀ k ≤ c₀ * euclidNorm (x k - xr) := by
+        rw [hc₀_eq]
+        exact hV_up k
+      have hVk1 : V₀ (k + 1) ≤ b₀ := by linarith [hstep_base k]
+      have hrew : b₀ / Real.sqrt lMin = (Real.sqrt lMax / Real.sqrt lMin) * (b₀ / c₀) := by
+        rw [hc₀_eq]
+        field_simp [ne_of_gt hsMin, ne_of_gt hsMax]
+      have hle_b0 :
+          euclidNorm (x (k + 1) - xr) ≤ (Real.sqrt lMax / Real.sqrt lMin) * (b₀ / c₀) := by
+        rw [← hrew, le_div_iff₀ hsMin, mul_comm]
+        exact le_trans (hV_low (k + 1)) hVk1
+      have hmul_ratio : (Real.sqrt lMax / Real.sqrt lMin) * (b₀ / c₀) ≤
+          (Real.sqrt lMax / Real.sqrt lMin) *
+            nnErrorThreshold lMin lMax δ dP μg (matrixOpNorm (sys.g xr)) du θ :=
+        mul_le_mul_of_nonneg_left hratio (div_nonneg (le_of_lt hsMax) (le_of_lt hsMin))
+      linarith
 
 /-- Closed-loop stability and convergence under the feedforward `NeuralNetwork.ANN` controller. -/
 theorem annControl_stability_and_convergence {n p m : ℕ} [NeZero n]
@@ -771,6 +846,11 @@ theorem nnErrorThreshold_ideal (lamMinBar lamMaxBar δ μg gXrNorm θ : ℝ) :
     nnErrorThreshold lamMinBar lamMaxBar δ 0 μg gXrNorm 0 θ =
       oneStepErrorThreshold lamMaxBar δ θ := by
   rw [nnErrorThreshold_apply, nnMinTheta_zero, oneStepErrorThreshold_apply]; simp
+
+attribute [nolint defsWithUnderscore]
+  TrainingSample.x TrainingSample.r TrainingSample.u TrainingSample.P
+  IsOptimalTrainingSample trainingGridDataset annControlInput annLyapunovMatrix
+  annClosedLoopStep supDeltaUNorm supDeltaPNorm nnMinTheta nnErrorThreshold
 
 end
 end Papers.arxiv_2502_00248

@@ -10,7 +10,6 @@ module
 -/
 
 public import Papers.arxiv_2512_07373.CopositivityCriterion
-import all Papers.arxiv_2512_07373.CopositivityCriterion
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
@@ -24,6 +23,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Order.IntermediateValue
+import TauCeti.Analysis.Convex.Exposed
 
 /-!
 # Copositivity Examples and Computational Limitations
@@ -32,12 +32,15 @@ Formalization of Examples 2.12, 2.13, and 4.1 from Feliu, Ferrer, and Telek (`ar
 `main.tex`, updated 2026-07-07), proved completely under standard
 Lean axioms:
 
-- **Circuit number and full-dimensional circuit copositivity** (`\label{example:circuit:number}`,
+- **Theorem 2.9 face-set equivalence** (`main.tex:680-686, 696-705`): `minCarrierFaces`,
+  `minCarrierCritParamSet`, `minCarrierCritParamSet_eq_critParamSet`, and
+  `critParamSet_eq_allFacesCritParamSet`.
+- **Circuit number and full-dimensional circuit copositivity** (Example 2.12, Eq. (2.22),
   `main.tex:791-815`): `isCopositive_singleton_circuit`, `circuitNumber`, `circuitNumber_pos`,
   `normCircuit_viro_crit_iff`, `example_circuit_number_literal_x_erratum`, and
   `isCopositive_fullDim_circuit_iff_le_circuitNumber`.
-- **Elimination on the square with barycenter** (`\label{example:elimination:square}`,
-  `main.tex:818-853`): `squarePosSupport`, `squareNegSupport`, `squareSignomial`, `squareLaurent`,
+- **Elimination on the square with barycenter** (Example 2.13, `main.tex:818-853`):
+  `squarePosSupport`, `squareNegSupport`, `squareSignomial`, `squareLaurent`,
   `squareElimPoly`, `squareRootSqPlus`, `squareRootSqMinus`, `squareTPlus`, `squareTMinus`,
   critical-parameter elimination, explicit SOS certificate, and exact copositivity bounds.
 - **Computational limitations on non-isolated singular zeros** (`main.tex:2000-2007`): formalized
@@ -45,7 +48,7 @@ Lean axioms:
 
 ## Formalization notes
 
-- In `\label{example:circuit:number}` (`main.tex:808`), the printed formula
+- In Example 2.12 (`main.tex:808`), the printed formula
   $x_i = c_1 \lambda^b_{a_{i+1}} / \lambda^b_{a_1}$ omits $c_{i+1}$ in the denominator; the
   actual solution is $x_i = c_0 \lambda^b_{a_{i+1}} / (c_{i+1} \lambda^b_{a_0})$
   (`example_circuit_number_literal_x_erratum`, `normCircuit_viro_crit_iff`).
@@ -724,9 +727,8 @@ theorem mem_laurentInteriorCritParamSet_iff_posSingSet {n : ℕ}
     {h : ↑(Apos ∪ Aneg) → ℝ} {t : ℝ} :
     t ∈ laurentInteriorCritParamSet Apos Aneg c h ↔
       0 < t ∧ (posSingSet (laurentToSignomial (viroLaurent Apos Aneg c h t))).Nonempty := by
-  change t ∈ interiorCritParamSet (castSupport Apos) (castSupport Aneg)
-      (castSignedFun Apos Aneg c) (castSignedFun Apos Aneg h) ↔ _
-  rw [mem_interiorCritParamSet_iff_posSingSet, ← laurentToSignomial_viroLaurent]
+  rw [laurentInteriorCritParamSet_def, mem_interiorCritParamSet_iff_posSingSet,
+    ← laurentToSignomial_viroLaurent]
 
 /-- Every $t$ in `laurentInteriorCritParamSet squarePosSupport squareNegSupport (squareCoeff c)`
 with unit negative height satisfies `squareElimPoly c t = 0` and $t \in \{t_+(c), t_-(c)\}$,
@@ -933,5 +935,236 @@ theorem example_elimination_square_bounds {c : Fin 5 → ℝ} (hc : ∀ i, 0 < c
   rw [isCopositive_iff] at hnot; push Not at hnot; exact hnot
 
 end SquareElimination
+
+/-! ### 3. Theorem 2.9 face-set equivalence (`main.tex:680-686, 696-705`) -/
+
+section FaceSetEquivalence
+
+/-- Minimal-carrier active face family $\mathcal{F}$ from Theorem 2.9 (`main.tex:681`): faces
+$\Gamma$ of $\mathrm{conv}(\mathcal{A})$ meeting $\mathcal{A}_-$ that are minimal among faces
+containing $\Gamma \cap \mathcal{A}_-$. -/
+def minCarrierFaces {n : ℕ} [DecidableEq (Fin n → ℝ)] (Apos Aneg : Finset (Fin n → ℝ)) :
+    Set (Set (Fin n → ℝ)) :=
+  {Γ | Convex.IsFace (supportHull (Apos ∪ Aneg)) Γ ∧
+    (Γ ∩ (Aneg : Set (Fin n → ℝ))).Nonempty ∧
+    Convex.faceCarrier (supportHull (Apos ∪ Aneg)) (Γ ∩ (Aneg : Set (Fin n → ℝ))) = Γ}
+
+theorem minCarrierFaces_def {n : ℕ} [DecidableEq (Fin n → ℝ)] (Apos Aneg : Finset (Fin n → ℝ)) :
+    minCarrierFaces Apos Aneg =
+      {Γ | Convex.IsFace (supportHull (Apos ∪ Aneg)) Γ ∧
+        (Γ ∩ (Aneg : Set (Fin n → ℝ))).Nonempty ∧
+        Convex.faceCarrier (supportHull (Apos ∪ Aneg)) (Γ ∩ (Aneg : Set (Fin n → ℝ))) = Γ} := by
+  rfl
+
+/-- Critical parameter set $T$ literally indexed over `minCarrierFaces` (`main.tex:686`). -/
+def minCarrierCritParamSet {n : ℕ} [DecidableEq (Fin n → ℝ)] (Apos Aneg : Finset (Fin n → ℝ))
+    (c h : ↑(Apos ∪ Aneg) → ℝ) : Set ℝ :=
+  ⋃ Γ ∈ minCarrierFaces Apos Aneg, {t : ℝ | 0 < t ∧ ∃ x ∈ Signomial.posOrthant n,
+    critSystem (truncSupport Apos Γ) (truncSupport Aneg Γ)
+      (restrictSignedCoeff Γ (viroCoeff c h t)) x = 0}
+
+theorem minCarrierCritParamSet_def {n : ℕ} [DecidableEq (Fin n → ℝ)]
+    (Apos Aneg : Finset (Fin n → ℝ)) (c h : ↑(Apos ∪ Aneg) → ℝ) :
+    minCarrierCritParamSet Apos Aneg c h = ⋃ Γ ∈ minCarrierFaces Apos Aneg,
+      {t : ℝ | 0 < t ∧ ∃ x ∈ Signomial.posOrthant n,
+        critSystem (truncSupport Apos Γ) (truncSupport Aneg Γ)
+          (restrictSignedCoeff Γ (viroCoeff c h t)) x = 0} := by rfl
+
+theorem minCarrierFaces_subset_negActiveFaces {n : ℕ} [DecidableEq (Fin n → ℝ)]
+    (Apos Aneg : Finset (Fin n → ℝ)) :
+    minCarrierFaces Apos Aneg ⊆ negActiveFaces Apos Aneg := by
+  intro Γ ⟨hΓ_face, hΓ_ne, hΓ_car⟩
+  have hsub : Γ ⊆ negCarrierFace Apos Aneg := by
+    rw [← hΓ_car]
+    exact Convex.faceCarrier_minimal (isFace_negCarrierFace Apos Aneg)
+      (Set.inter_subset_right.trans (subset_negCarrierFace Apos Aneg))
+  exact mem_negActiveFaces_iff.mpr
+    ⟨hΓ_face.mono (isFace_negCarrierFace Apos Aneg).subset hsub, hΓ_ne⟩
+
+private lemma allFacesCritParamSet_subset_minCarrierCritParamSet {n : ℕ} [DecidableEq (Fin n → ℝ)]
+    {Apos Aneg : Finset (Fin n → ℝ)} (hdisj : Disjoint Apos Aneg)
+    (hvert : polytopeVertices (supportHull (Apos ∪ Aneg)) ⊆ (Apos : Set (Fin n → ℝ)))
+    {c : ↑(Apos ∪ Aneg) → ℝ} (hc : c ∈ posCoeffOrthant ↑(Apos ∪ Aneg))
+    (h : ↑(Apos ∪ Aneg) → ℝ) :
+    allFacesCritParamSet Apos Aneg c h ⊆ minCarrierCritParamSet Apos Aneg c h := by
+  intro t ht_all
+  obtain ⟨F, hF_face, hF_ne, ht_pos, x, hx_sing⟩ := mem_allFacesCritParamSet_iff.mp ht_all
+  obtain ⟨hx, hx_eval, hx_grad⟩ := mem_posSingSet_iff.mp hx_sing
+  obtain ⟨b₀, hb₀_F, hb₀_neg⟩ :=
+    face_meets_neg_of_eval_le_zero hvert hc ht_pos hF_face hF_ne hx hx_eval.le
+  let P := supportHull (Apos ∪ Aneg)
+  let Γ₀ := Convex.faceCarrier P (F ∩ (Aneg : Set (Fin n → ℝ)))
+  have hP_poly := isPolytope_supportHull (Apos ∪ Aneg)
+  have hΓ₀_face : Convex.IsFace P Γ₀ :=
+    Convex.isFace_faceCarrier hP_poly (Set.inter_subset_left.trans hF_face.subset)
+  have hΓ₀_sub : Γ₀ ⊆ F := Convex.faceCarrier_minimal hF_face Set.inter_subset_left
+  have hb₀_Γ₀ : b₀ ∈ Γ₀ := Convex.subset_faceCarrier _ _ ⟨hb₀_F, hb₀_neg⟩
+  obtain ⟨l, hl⟩ := (Convex.isFace_iff.mp hΓ₀_face) ⟨b₀, hb₀_Γ₀⟩
+  let w : ℝ := l b₀
+  have hl_le {z : Fin n → ℝ} (hz : z ∈ P) : l z ≤ w := by
+    rw [hl] at hb₀_Γ₀; exact hb₀_Γ₀.2 z hz
+  have hl_eq_mem {y : Fin n → ℝ} (hyP : y ∈ P) (hyw : l y = w) : y ∈ Γ₀ := by
+    rw [hl]; exact ⟨hyP, fun z hz ↦ (hl_le hz).trans_eq hyw.symm⟩
+  have hl_mem_eq {y : Fin n → ℝ} (hy : y ∈ Γ₀) : l y = w := by
+    have hy' := hy; rw [hl] at hy'
+    exact le_antisymm (hl_le (hΓ₀_face.subset hy)) (hy'.2 b₀ (hF_face.subset hb₀_F))
+  let AposF := truncSupport Apos F
+  let AnegF := truncSupport Aneg F
+  let cF := restrictSignedCoeff F (viroCoeff c h t)
+  have hdisjF : Disjoint AposF AnegF := Finset.disjoint_left.mpr fun a ha hb ↦
+    Finset.disjoint_left.mp hdisj (mem_truncSupport_iff.mp ha).1 (mem_truncSupport_iff.mp hb).1
+  have htrunc_eq : truncation (viroSignomial Apos Aneg c h t) F =
+      signomialOfNonsigned AposF AnegF cF := by
+    rw [viroSignomial_def, signomialOfNonsigned_restrictSignedCoeff]
+  have hcritF : critSystem AposF AnegF cF x = 0 :=
+    (critSystem_eq_zero_iff hx).mpr (htrunc_eq ▸ hx_sing)
+  have hevF : evalSignomial (signomialOfNonsigned AposF AnegF cF) x = 0 := by
+    simpa [critSystem_zero] using congrFun hcritF 0
+  have hgrF (i : Fin n) : toricGrad (signomialOfNonsigned AposF AnegF cF) x i = 0 := by
+    simpa [critSystem_succ] using congrFun hcritF i.succ
+  have hl_expand (a : Fin n → ℝ) : l a = ∑ i : Fin n, a i * l (Pi.single i 1) := by
+    have hsum : ∑ i : Fin n, a i • Pi.single i (1 : ℝ) = a := by
+      ext j; simp [Finset.sum_apply, Pi.single_apply]
+    conv_lhs => rw [← hsum, map_sum]
+    exact Finset.sum_congr rfl fun i _ ↦ by rw [map_smul, smul_eq_mul]
+  have hzero_sum : w * evalSignomial (signomialOfNonsigned AposF AnegF cF) x -
+      ∑ i : Fin n, l (Pi.single i 1) * toricGrad (signomialOfNonsigned AposF AnegF cF) x i =
+      0 := by
+    rw [hevF, mul_zero, zero_sub, neg_eq_zero]
+    exact Finset.sum_eq_zero fun i _ ↦ by rw [hgrF i, mul_zero]
+  have hcomb_eq : w * evalSignomial (signomialOfNonsigned AposF AnegF cF) x -
+      ∑ i : Fin n, l (Pi.single i 1) * toricGrad (signomialOfNonsigned AposF AnegF cF) x i =
+      (∑ a : ↑AposF, (w - l a.1) *
+        (cF ⟨a.1, Finset.mem_union_left _ a.2⟩ * Signomial.monomialRpow a.1 x)) -
+      ∑ b : ↑AnegF, (w - l b.1) *
+        (cF ⟨b.1, Finset.mem_union_right _ b.2⟩ * Signomial.monomialRpow b.1 x) := by
+    rw [evalSignomial_signomialOfNonsigned hdisjF, mul_sub, Finset.mul_sum, Finset.mul_sum]
+    have hgrad_sum :
+        ∑ i : Fin n, l (Pi.single i 1) * toricGrad (signomialOfNonsigned AposF AnegF cF) x i =
+        (∑ a : ↑AposF, l a.1 *
+          (cF ⟨a.1, Finset.mem_union_left _ a.2⟩ * Signomial.monomialRpow a.1 x)) -
+        ∑ b : ↑AnegF, l b.1 *
+          (cF ⟨b.1, Finset.mem_union_right _ b.2⟩ * Signomial.monomialRpow b.1 x) := by
+      have htg (i : Fin n) : toricGrad (signomialOfNonsigned AposF AnegF cF) x i =
+          (∑ a : ↑AposF, a.1 i *
+            (cF ⟨a.1, Finset.mem_union_left _ a.2⟩ * Signomial.monomialRpow a.1 x)) -
+          ∑ b : ↑AnegF, b.1 i *
+            (cF ⟨b.1, Finset.mem_union_right _ b.2⟩ * Signomial.monomialRpow b.1 x) := by
+        rw [signomialOfNonsigned_def, toricGrad_finset_sum]
+        simp_rw [toricGrad_single]
+        rw [split_union_sum hdisjF, sub_eq_add_neg, ← Finset.sum_neg_distrib]
+        congr 1 <;> refine Finset.sum_congr rfl fun u _ ↦ ?_
+        · rw [signVec_of_mem_left u.2]; ring
+        · rw [signVec_of_mem_right hdisjF u.2]; ring
+      simp_rw [htg, mul_sub, Finset.sum_sub_distrib, Finset.mul_sum]
+      congr 1 <;> [rw [Finset.sum_comm]; rw [Finset.sum_comm]] <;>
+        refine Finset.sum_congr rfl fun u _ ↦ ?_
+      · rw [hl_expand u.1, Finset.sum_mul]; exact Finset.sum_congr rfl fun i _ ↦ by ring
+      · rw [hl_expand u.1, Finset.sum_mul]; exact Finset.sum_congr rfl fun i _ ↦ by ring
+    rw [hgrad_sum]
+    have hs1 : (∑ a : ↑AposF, w *
+          (cF ⟨a.1, Finset.mem_union_left _ a.2⟩ * Signomial.monomialRpow a.1 x)) -
+        ∑ a : ↑AposF, l a.1 *
+          (cF ⟨a.1, Finset.mem_union_left _ a.2⟩ * Signomial.monomialRpow a.1 x) =
+        ∑ a : ↑AposF, (w - l a.1) *
+          (cF ⟨a.1, Finset.mem_union_left _ a.2⟩ * Signomial.monomialRpow a.1 x) := by
+      rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    have hs2 : (∑ b : ↑AnegF, w *
+          (cF ⟨b.1, Finset.mem_union_right _ b.2⟩ * Signomial.monomialRpow b.1 x)) -
+        ∑ b : ↑AnegF, l b.1 *
+          (cF ⟨b.1, Finset.mem_union_right _ b.2⟩ * Signomial.monomialRpow b.1 x) =
+        ∑ b : ↑AnegF, (w - l b.1) *
+          (cF ⟨b.1, Finset.mem_union_right _ b.2⟩ * Signomial.monomialRpow b.1 x) := by
+      rw [← Finset.sum_sub_distrib]; exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    linarith
+  have hneg_zero : ∑ b : ↑AnegF, (w - l b.1) *
+      (cF ⟨b.1, Finset.mem_union_right _ b.2⟩ * Signomial.monomialRpow b.1 x) = 0 :=
+    Finset.sum_eq_zero fun b _ ↦ by
+      have hbΓ : b.1 ∈ Γ₀ := Convex.subset_faceCarrier _ _
+        ⟨(mem_truncSupport_iff.mp b.2).2, (mem_truncSupport_iff.mp b.2).1⟩
+      rw [hl_mem_eq hbΓ, sub_self, zero_mul]
+  have hpos_zero : ∑ a : ↑AposF, (w - l a.1) *
+      (cF ⟨a.1, Finset.mem_union_left _ a.2⟩ * Signomial.monomialRpow a.1 x) = 0 := by
+    linarith [hzero_sum, hcomb_eq, hneg_zero]
+  have hpos_nn : ∀ a ∈ (Finset.univ : Finset ↑AposF), 0 ≤ (w - l a.1) *
+      (cF ⟨a.1, Finset.mem_union_left _ a.2⟩ * Signomial.monomialRpow a.1 x) := fun a _ ↦
+    mul_nonneg (sub_nonneg.mpr (hl_le (hF_face.subset (mem_truncSupport_iff.mp a.2).2)))
+      (mul_pos (by
+        dsimp [cF]; rw [restrictSignedCoeff_apply, viroCoeff_apply]
+        exact mul_pos (mem_posCoeffOrthant_iff.mp hc _) (Real.rpow_pos_of_pos ht_pos _))
+        (Signomial.monomialRpow_pos a.1 hx)).le
+  have hAposF_sub : ∀ a ∈ AposF, a ∈ Γ₀ := fun a ha ↦ by
+    have hterm :=
+      (Finset.sum_eq_zero_iff_of_nonneg hpos_nn).mp hpos_zero ⟨a, ha⟩ (Finset.mem_univ _)
+    have hprod_pos : 0 < cF ⟨a, Finset.mem_union_left _ ha⟩ * Signomial.monomialRpow a x :=
+      mul_pos (by
+        dsimp [cF]; rw [restrictSignedCoeff_apply, viroCoeff_apply]
+        exact mul_pos (mem_posCoeffOrthant_iff.mp hc _) (Real.rpow_pos_of_pos ht_pos _))
+        (Signomial.monomialRpow_pos a hx)
+    have hw_eq : l a = w := by linarith [(mul_eq_zero.mp hterm).resolve_right hprod_pos.ne']
+    exact hl_eq_mem (hF_face.subset (mem_truncSupport_iff.mp ha).2) hw_eq
+  have hF_sub_Γ₀ : F ⊆ Γ₀ := by
+    rw [hF_face.eq_convexHull_extremePoints hP_poly]
+    exact convexHull_min (fun v ⟨hv_ext, hv_F⟩ ↦
+      hAposF_sub v (mem_truncSupport_iff.mpr ⟨hvert (mem_polytopeVertices_iff.mpr hv_ext), hv_F⟩))
+      (hΓ₀_face.convex hP_poly.convex)
+  have hF_min : F ∈ minCarrierFaces Apos Aneg :=
+    ⟨hF_face, ⟨b₀, hb₀_F, hb₀_neg⟩, Set.Subset.antisymm hΓ₀_sub hF_sub_Γ₀⟩
+  simp only [minCarrierCritParamSet, Set.mem_iUnion, Set.mem_ofPred_eq]
+  exact ⟨F, hF_min, ht_pos, x, hx, hcritF⟩
+
+/-- Under Theorem 2.9's hypotheses, the minimal-carrier critical parameter set $T$ of
+`main.tex:686` coincides with `critParamSet` (`negActiveFaces`) and `allFacesCritParamSet`,
+proved under standard Lean axioms. -/
+theorem minCarrierCritParamSet_eq_critParamSet {n : ℕ} [DecidableEq (Fin n → ℝ)]
+    {Apos Aneg : Finset (Fin n → ℝ)} (hdisj : Disjoint Apos Aneg)
+    (hvert : polytopeVertices (supportHull (Apos ∪ Aneg)) ⊆ (Apos : Set (Fin n → ℝ)))
+    {c : ↑(Apos ∪ Aneg) → ℝ} (hc : c ∈ posCoeffOrthant ↑(Apos ∪ Aneg))
+    (h : ↑(Apos ∪ Aneg) → ℝ) :
+    minCarrierCritParamSet Apos Aneg c h = critParamSet Apos Aneg c h := by
+  refine Set.Subset.antisymm ?_ ?_
+  · rw [minCarrierCritParamSet_def, critParamSet_def]
+    exact Set.iUnion₂_subset fun Γ hΓ ↦
+      Set.subset_iUnion_of_subset Γ (Set.subset_iUnion_of_subset
+        (minCarrierFaces_subset_negActiveFaces Apos Aneg hΓ) Subset.rfl)
+  · refine fun t ht ↦ allFacesCritParamSet_subset_minCarrierCritParamSet hdisj hvert hc h ?_
+    obtain ⟨ht_pos, Γ', hΓ', x, hx⟩ := mem_critParamSet_iff_posSingSet.mp ht
+    rw [mem_negActiveFaces_iff] at hΓ'
+    exact mem_allFacesCritParamSet_iff.mpr
+      ⟨Γ', (isFace_negCarrierFace Apos Aneg).trans (isPolytope_supportHull _) hΓ'.1,
+        hΓ'.2.mono Set.inter_subset_left, ht_pos, x, hx⟩
+
+/-- Equality of `critParamSet` (`negActiveFaces`) and `allFacesCritParamSet` under Theorem 2.9's
+hypotheses, proved under standard Lean axioms. -/
+theorem critParamSet_eq_allFacesCritParamSet {n : ℕ} [DecidableEq (Fin n → ℝ)]
+    {Apos Aneg : Finset (Fin n → ℝ)} (hdisj : Disjoint Apos Aneg)
+    (hvert : polytopeVertices (supportHull (Apos ∪ Aneg)) ⊆ (Apos : Set (Fin n → ℝ)))
+    {c : ↑(Apos ∪ Aneg) → ℝ} (hc : c ∈ posCoeffOrthant ↑(Apos ∪ Aneg))
+    (h : ↑(Apos ∪ Aneg) → ℝ) :
+    critParamSet Apos Aneg c h = allFacesCritParamSet Apos Aneg c h := by
+  refine Set.Subset.antisymm ?_ ?_
+  · intro t ht
+    obtain ⟨ht_pos, Γ', hΓ', x, hx⟩ := mem_critParamSet_iff_posSingSet.mp ht
+    rw [mem_negActiveFaces_iff] at hΓ'
+    exact mem_allFacesCritParamSet_iff.mpr
+      ⟨Γ', (isFace_negCarrierFace Apos Aneg).trans (isPolytope_supportHull _) hΓ'.1,
+        hΓ'.2.mono Set.inter_subset_left, ht_pos, x, hx⟩
+  · exact (allFacesCritParamSet_subset_minCarrierCritParamSet hdisj hvert hc h).trans
+      (minCarrierCritParamSet_eq_critParamSet hdisj hvert hc h).le
+
+/-- **Refutation of the literal closed-interval claim in Theorem 2.9(i)** (`main.tex:690`):
+$[t_*, \infty) = \{t > 0 \mid V_{>0}(f_t) \neq \varnothing\}$ fails in dimension $2$, under standard
+Lean axioms. -/
+theorem not_thm_criterion_copositivity_closed_interval [DecidableEq (Fin 2 → ℝ)] :
+    ¬ (∀ (Apos Aneg : Finset (Fin 2 → ℝ)) (_ : Disjoint Apos Aneg) (_ : Aneg.Nonempty)
+      (_ : polytopeVertices (supportHull (Apos ∪ Aneg)) ⊆ (Apos : Set (Fin 2 → ℝ)))
+      (c : ↑(Apos ∪ Aneg) → ℝ) (_ : c ∈ posCoeffOrthant ↑(Apos ∪ Aneg))
+      (h : ↑(Apos ∪ Aneg) → ℝ) (_ : IsLiftingHeight {a : ↑(Apos ∪ Aneg) | a.1 ∈ Aneg} h)
+      (t_star : ℝ) (_ : IsLeast (critParamSet Apos Aneg c h) t_star),
+      Set.Ici t_star = {t : ℝ | 0 < t ∧ (posZeroSet (viroSignomial Apos Aneg c h t)).Nonempty}) :=
+  fun hall ↦ let ⟨hd, hn, hv, hc, hh, hl, _, _, _, _, hne⟩ :=
+    example_thm_criterion_open_interval_erratum; hne (hall _ _ hd hn hv _ hc _ hh 1 hl).symm
+
+end FaceSetEquivalence
 
 end Papers.arxiv_2512_07373

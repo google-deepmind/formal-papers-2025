@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -47,23 +47,29 @@ neighbor (TDNN) regression application.
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Main_TDNN.tex`, `Parts/Supp_DNN_Notation.tex`,
+From `arXiv:2509.12356` (`Parts/Main_TDNN.tex`, `Parts/Supp_DNN_Notation.tex`,
 `Parts/Supp_TDNN_Notation.tex`, `Parts/Supp_DNN_HajekDominance.tex`):
 
-- `\label{asm:npr_dgp}`: `IsNprModel`.
-- `\label{asm:tdnn_variance_design}`: `IsTdnnVarianceDesign`.
-- `\label{asm:tdnn_clt_smoothness}`: `IsTdnnCltSmoothness`.
-- `\label{asm:response_moment}`: `IsResponseMomentCondition`.
-- `\label{asm:kernel_order_ratio}`: `IsKernelOrderRatio`.
-- `Parts/Main_TDNN.tex` eqs. `(22)`--`(28)`: `dnnSelector`, `dnnKernel`, `dnnEst`, `tdnnWeight1`,
-  `tdnnWeight2`, `embeddedDnnKernel`, `tdnnKernel`, `tdnnEst`, `tdnnEst_eq_completeGenUStat`.
+- Assumption 4: `IsNprModel`.
+- Assumption 5: `IsTdnnVarianceDesign`.
+- Assumption 6: `IsTdnnCltSmoothness`.
+- Assumption 8: `IsResponseMomentCondition`.
+- Assumption 7: `IsKernelOrderRatio`.
+- `Parts/Main_TDNN.tex` Eqs. `(4.6)`--`(4.10)`: `dnnSelector`, `dnnKernel`, `dnnEst`,
+  `tdnnWeight1`, `tdnnWeight2`, `embeddedDnnKernel`, `tdnnKernel`, `tdnnEst`,
+  `tdnnEst_eq_completeGenUStat`.
 - `Parts/Supp_TDNN_Notation.tex`: `tdnnEffWeight`, `tdnnKernel_eq_sum_tdnnEffWeight`,
   `tdnnEffLocalizer`.
-- `\label{lem:dnn_selector_profile}`: `dnnSelectorProfile`.
+- Lemma 16: `dnnSelectorProfile`.
 
 ## Formalization notes
 
-None.
+- `dnnSelector` is defined directly via `knnWeight 1` from `PaperLib` (breaking distance ties
+  lexicographically on indices, agreeing almost surely with the continuous-distribution tie
+  convention of `Eq. (4.6)`).
+- `IsNprModel` and `IsKernelOrderRatio` bundle the standing data-generating and scale-ratio
+  conventions of `Assumption 4` and `Assumption 7`, and `IsTdnnCltSmoothness.exists_m3` guards
+  `∫ u in s, m3 u ∂φ` with `Integrable m3 φ`.
 -/
 
 public section
@@ -454,33 +460,33 @@ variable {k : ℕ} {φ : Measure (EuclideanSpace ℝ (Fin k))}
   {f μ σSq : EuclideanSpace ℝ (Fin k) → ℝ}
 
 /-- Chosen positive lower density bound on `Measure.support φ`. -/
-noncomputable def IsTdnnVarianceDesign.f_lo (hD : IsTdnnVarianceDesign φ f μ σSq) : ℝ :=
+noncomputable def IsTdnnVarianceDesign.fLo (hD : IsTdnnVarianceDesign φ f μ σSq) : ℝ :=
   hD.exists_f_bounds.choose
 
 /-- Chosen upper density bound on `Measure.support φ`. -/
-noncomputable def IsTdnnVarianceDesign.f_hi (hD : IsTdnnVarianceDesign φ f μ σSq) : ℝ :=
+noncomputable def IsTdnnVarianceDesign.fHi (hD : IsTdnnVarianceDesign φ f μ σSq) : ℝ :=
   hD.exists_f_bounds.choose_spec.choose
 
-lemma IsTdnnVarianceDesign.hf_lo (hD : IsTdnnVarianceDesign φ f μ σSq) : 0 < hD.f_lo :=
+lemma IsTdnnVarianceDesign.hf_lo (hD : IsTdnnVarianceDesign φ f μ σSq) : 0 < hD.fLo :=
   hD.exists_f_bounds.choose_spec.choose_spec.1
 
 lemma IsTdnnVarianceDesign.hf_bounds (hD : IsTdnnVarianceDesign φ f μ σSq) :
-    ∀ u ∈ Measure.support φ, hD.f_lo ≤ f u ∧ f u ≤ hD.f_hi :=
+    ∀ u ∈ Measure.support φ, hD.fLo ≤ f u ∧ f u ≤ hD.fHi :=
   hD.exists_f_bounds.choose_spec.choose_spec.2
 
 /-- Chosen positive lower conditional-variance bound on `Measure.support φ`. -/
-noncomputable def IsTdnnVarianceDesign.σSq_lo (hD : IsTdnnVarianceDesign φ f μ σSq) : ℝ :=
+noncomputable def IsTdnnVarianceDesign.σSqLo (hD : IsTdnnVarianceDesign φ f μ σSq) : ℝ :=
   hD.exists_σSq_bounds.choose
 
 /-- Chosen upper conditional-variance bound on `Measure.support φ`. -/
-noncomputable def IsTdnnVarianceDesign.σSq_hi (hD : IsTdnnVarianceDesign φ f μ σSq) : ℝ :=
+noncomputable def IsTdnnVarianceDesign.σSqHi (hD : IsTdnnVarianceDesign φ f μ σSq) : ℝ :=
   hD.exists_σSq_bounds.choose_spec.choose
 
-lemma IsTdnnVarianceDesign.hσSq_lo (hD : IsTdnnVarianceDesign φ f μ σSq) : 0 < hD.σSq_lo :=
+lemma IsTdnnVarianceDesign.hσSq_lo (hD : IsTdnnVarianceDesign φ f μ σSq) : 0 < hD.σSqLo :=
   hD.exists_σSq_bounds.choose_spec.choose_spec.1
 
 lemma IsTdnnVarianceDesign.σSq_bounds (hD : IsTdnnVarianceDesign φ f μ σSq) :
-    ∀ u ∈ Measure.support φ, hD.σSq_lo ≤ σSq u ∧ σSq u ≤ hD.σSq_hi :=
+    ∀ u ∈ Measure.support φ, hD.σSqLo ≤ σSq u ∧ σSq u ≤ hD.σSqHi :=
   hD.exists_σSq_bounds.choose_spec.choose_spec.2
 
 lemma IsTdnnVarianceDesign.ae_mem_support (_hD : IsTdnnVarianceDesign φ f μ σSq) :
@@ -512,6 +518,7 @@ structure IsTdnnCltSmoothness {k : ℕ} (φ : Measure (EuclideanSpace ℝ (Fin k
       ‖iteratedFDerivWithin ℝ m μ (Measure.support φ) u‖ ≤ B_mu)
   exists_m3 : ∃ m3 : EuclideanSpace ℝ (Fin k) → ℝ,
     Integrable (fun z : EuclideanSpace ℝ (Fin k) × ℝ ↦ (z.2 - μ z.1) ^ 3) P_XY ∧
+    Integrable m3 φ ∧
     (∀ s : Set (EuclideanSpace ℝ (Fin k)), MeasurableSet s →
       ∫ z in Prod.fst ⁻¹' s, (z.2 - μ z.1) ^ 3 ∂P_XY = ∫ u in s, m3 u ∂φ) ∧
     ContinuousAt m3 x
@@ -522,21 +529,21 @@ variable {k : ℕ} {φ : Measure (EuclideanSpace ℝ (Fin k))} {f μ : Euclidean
   {P_XY : Measure (EuclideanSpace ℝ (Fin k) × ℝ)} {x : EuclideanSpace ℝ (Fin k)}
 
 /-- Chosen uniform bound on higher-order derivatives of $f$ on `Measure.support φ`. -/
-noncomputable def IsTdnnCltSmoothness.B_f (hS : IsTdnnCltSmoothness φ f μ P_XY x) : ℝ :=
+noncomputable def IsTdnnCltSmoothness.bF (hS : IsTdnnCltSmoothness φ f μ P_XY x) : ℝ :=
   hS.exists_deriv_bounds.choose
 
 /-- Chosen uniform bound on higher-order derivatives of $\mu$ on `Measure.support φ`. -/
-noncomputable def IsTdnnCltSmoothness.B_mu (hS : IsTdnnCltSmoothness φ f μ P_XY x) : ℝ :=
+noncomputable def IsTdnnCltSmoothness.bMu (hS : IsTdnnCltSmoothness φ f μ P_XY x) : ℝ :=
   hS.exists_deriv_bounds.choose_spec.choose
 
 lemma IsTdnnCltSmoothness.hderiv_f (hS : IsTdnnCltSmoothness φ f μ P_XY x) :
     ∀ m ∈ ({2, 3, 4} : Finset ℕ), ∀ u ∈ Measure.support φ,
-      ‖iteratedFDerivWithin ℝ m f (Measure.support φ) u‖ ≤ hS.B_f :=
+      ‖iteratedFDerivWithin ℝ m f (Measure.support φ) u‖ ≤ hS.bF :=
   hS.exists_deriv_bounds.choose_spec.choose_spec.1
 
 lemma IsTdnnCltSmoothness.hderiv_mu (hS : IsTdnnCltSmoothness φ f μ P_XY x) :
     ∀ m ∈ ({2, 3, 4} : Finset ℕ), ∀ u ∈ Measure.support φ,
-      ‖iteratedFDerivWithin ℝ m μ (Measure.support φ) u‖ ≤ hS.B_mu :=
+      ‖iteratedFDerivWithin ℝ m μ (Measure.support φ) u‖ ≤ hS.bMu :=
   hS.exists_deriv_bounds.choose_spec.choose_spec.2
 
 /-- Conditional third central moment $m_3(u) = \mathbb{E}[\varepsilon^3 \mid X = u]$. -/
@@ -547,13 +554,17 @@ lemma IsTdnnCltSmoothness.hm3_int (hS : IsTdnnCltSmoothness φ f μ P_XY x) :
     Integrable (fun z : EuclideanSpace ℝ (Fin k) × ℝ ↦ (z.2 - μ z.1) ^ 3) P_XY :=
   hS.exists_m3.choose_spec.1
 
+lemma IsTdnnCltSmoothness.hm3_int_phi (hS : IsTdnnCltSmoothness φ f μ P_XY x) :
+    Integrable hS.m3 φ :=
+  hS.exists_m3.choose_spec.2.1
+
 lemma IsTdnnCltSmoothness.hm3_cond (hS : IsTdnnCltSmoothness φ f μ P_XY x) :
     ∀ s : Set (EuclideanSpace ℝ (Fin k)), MeasurableSet s →
       ∫ z in Prod.fst ⁻¹' s, (z.2 - μ z.1) ^ 3 ∂P_XY = ∫ u in s, hS.m3 u ∂φ :=
-  hS.exists_m3.choose_spec.2.1
+  hS.exists_m3.choose_spec.2.2.1
 
 lemma IsTdnnCltSmoothness.hm3_cont (hS : IsTdnnCltSmoothness φ f μ P_XY x) :
-    ContinuousAt hS.m3 x := hS.exists_m3.choose_spec.2.2
+    ContinuousAt hS.m3 x := hS.exists_m3.choose_spec.2.2.2
 
 end CltSmoothnessAccessors
 
@@ -575,13 +586,13 @@ noncomputable def IsResponseMomentCondition.η (hR : IsResponseMomentCondition �
   hR.exists_moment_bound.choose
 
 /-- Chosen conditional $(2+\eta)$-moment envelope constant $C_Y \ge 0$. -/
-noncomputable def IsResponseMomentCondition.C_Y (hR : IsResponseMomentCondition φ P_XY) : ℝ :=
+noncomputable def IsResponseMomentCondition.cY (hR : IsResponseMomentCondition φ P_XY) : ℝ :=
   hR.exists_moment_bound.choose_spec.choose
 
 lemma IsResponseMomentCondition.hη (hR : IsResponseMomentCondition φ P_XY) : 0 < hR.η :=
   hR.exists_moment_bound.choose_spec.choose_spec.1
 
-lemma IsResponseMomentCondition.hCY (hR : IsResponseMomentCondition φ P_XY) : 0 ≤ hR.C_Y :=
+lemma IsResponseMomentCondition.hCY (hR : IsResponseMomentCondition φ P_XY) : 0 ≤ hR.cY :=
   hR.exists_moment_bound.choose_spec.choose_spec.2.1
 
 lemma IsResponseMomentCondition.integrable_abs_Y_pow (hR : IsResponseMomentCondition φ P_XY) :
@@ -590,7 +601,7 @@ lemma IsResponseMomentCondition.integrable_abs_Y_pow (hR : IsResponseMomentCondi
 
 lemma IsResponseMomentCondition.cond_moment_le (hR : IsResponseMomentCondition φ P_XY) :
     ∀ s : Set (EuclideanSpace ℝ (Fin k)), MeasurableSet s →
-      ∫ z in Prod.fst ⁻¹' s, |z.2| ^ (2 + hR.η) ∂P_XY ≤ hR.C_Y * φ.real s :=
+      ∫ z in Prod.fst ⁻¹' s, |z.2| ^ (2 + hR.η) ∂P_XY ≤ hR.cY * φ.real s :=
   hR.exists_moment_bound.choose_spec.choose_spec.2.2.2
 
 private lemma rpow_le_one_add_rpow {y q p : ℝ} (hy : 0 ≤ y) (hq0 : 0 ≤ q) (hqp : q ≤ p) :
@@ -625,7 +636,7 @@ theorem IsResponseMomentCondition.integral_mul_abs_Y_rpow_le
     {g : EuclideanSpace ℝ (Fin k) → ℝ} (hg_meas : Measurable g)
     (hg_nonneg : ∀ u, 0 ≤ g u) (hg_bdd : ∃ B, ∀ u, g u ≤ B)
     {q : ℝ} (hq0 : 0 ≤ q) (hq : q ≤ 2 + hR.η) :
-    ∫ z, g z.1 * |z.2| ^ q ∂P_XY ≤ (1 + hR.C_Y) * ∫ u, g u ∂φ := by
+    ∫ z, g z.1 * |z.2| ^ q ∂P_XY ≤ (1 + hR.cY) * ∫ u, g u ∂φ := by
   let H : EuclideanSpace ℝ (Fin k) × ℝ → ℝ := fun z ↦ |z.2| ^ (2 + hR.η)
   have hH_int : Integrable H P_XY := hR.integrable_abs_Y_pow
   have hm := fstComap_le k
@@ -634,9 +645,9 @@ theorem IsResponseMomentCondition.integral_mul_abs_Y_rpow_le
       stronglyMeasurable_condExp
   have hfin_trim : (P_XY.trim hm) Set.univ < ∞ := by
     rw [trim_measurableSet_eq hm MeasurableSet.univ]; exact measure_lt_top _ _
-  have hC_trim : Integrable (fun _ ↦ hR.C_Y) (P_XY.trim hm) :=
-    @integrable_const _ _ (fstComap k) (P_XY.trim hm) _ ⟨hfin_trim⟩ hR.C_Y
-  have hce_le : P_XY[H | fstComap k] ≤ᵐ[P_XY] fun _ ↦ hR.C_Y := by
+  have hC_trim : Integrable (fun _ ↦ hR.cY) (P_XY.trim hm) :=
+    @integrable_const _ _ (fstComap k) (P_XY.trim hm) _ ⟨hfin_trim⟩ hR.cY
+  have hce_le : P_XY[H | fstComap k] ≤ᵐ[P_XY] fun _ ↦ hR.cY := by
     refine ae_of_ae_trim hm (ae_le_of_forall_setIntegral_le (m0 := fstComap k)
       hce_trim hC_trim fun s hs _ ↦ ?_)
     rcases hs with ⟨s₀, hs₀, rfl⟩
@@ -646,9 +657,9 @@ theorem IsResponseMomentCondition.integral_mul_abs_Y_rpow_le
       rw [measureReal_def, trim_measurableSet_eq hm ⟨s₀, hs₀, rfl⟩, ← hfst, measureReal_def,
         Measure.fst_apply hs₀]
     calc ∫ z in Prod.fst ⁻¹' s₀, H z ∂P_XY
-        ≤ hR.C_Y * φ.real s₀ := hR.cond_moment_le s₀ hs₀
-      _ = (P_XY.trim hm).real (Prod.fst ⁻¹' s₀) * hR.C_Y := by rw [hreal, mul_comm]
-      _ = ∫ _ in Prod.fst ⁻¹' s₀, hR.C_Y ∂(P_XY.trim hm) := by
+        ≤ hR.cY * φ.real s₀ := hR.cond_moment_le s₀ hs₀
+      _ = (P_XY.trim hm).real (Prod.fst ⁻¹' s₀) * hR.cY := by rw [hreal, mul_comm]
+      _ = ∫ _ in Prod.fst ⁻¹' s₀, hR.cY ∂(P_XY.trim hm) := by
             rw [setIntegral_const, smul_eq_mul]
   rcases hg_bdd with ⟨B, hB⟩
   have hg_abs_bdd : ∃ B', ∀ z : EuclideanSpace ℝ (Fin k) × ℝ, |g z.1| ≤ B' :=
@@ -665,15 +676,15 @@ theorem IsResponseMomentCondition.integral_mul_abs_Y_rpow_le
   have hmp : MeasurePreserving Prod.fst P_XY φ := ⟨measurable_fst, hfst⟩
   have hg_eq : ∫ z, g z.1 ∂P_XY = ∫ u, g u ∂φ :=
     hmp.hasLaw.integral_comp hg_meas.aestronglyMeasurable
-  have htop_le : ∫ z, g z.1 * H z ∂P_XY ≤ hR.C_Y * ∫ u, g u ∂φ := by
+  have htop_le : ∫ z, g z.1 * H z ∂P_XY ≤ hR.cY * ∫ u, g u ∂φ := by
     rw [show (fun z : EuclideanSpace ℝ (Fin k) × ℝ ↦ g z.1 * H z) = (fun z ↦ g z.1) * H from rfl,
       ← integral_condExp hm, integral_congr_ae hpull]
     calc ∫ z, ((fun z : EuclideanSpace ℝ (Fin k) × ℝ ↦ g z.1) * P_XY[H | fstComap k]) z ∂P_XY
-        ≤ ∫ z, g z.1 * hR.C_Y ∂P_XY := by
+        ≤ ∫ z, g z.1 * hR.cY ∂P_XY := by
           refine integral_mono_ae (integrable_condExp.congr hpull) (hg_fst_int.mul_const _) ?_
           filter_upwards [hce_le] with z hz
           exact mul_le_mul_of_nonneg_left hz (hg_nonneg z.1)
-      _ = hR.C_Y * ∫ u, g u ∂φ := by rw [integral_mul_const, mul_comm, hg_eq]
+      _ = hR.cY * ∫ u, g u ∂φ := by rw [integral_mul_const, mul_comm, hg_eq]
   have hq_int : Integrable (fun z : EuclideanSpace ℝ (Fin k) × ℝ ↦ g z.1 * |z.2| ^ q) P_XY := by
     have hpow_int : Integrable (fun z : EuclideanSpace ℝ (Fin k) × ℝ ↦ |z.2| ^ q) P_XY := by
       refine ((integrable_const 1).add hH_int).mono
@@ -692,8 +703,8 @@ theorem IsResponseMomentCondition.integral_mul_abs_Y_rpow_le
                 (hg_nonneg z.1)
           _ = g z.1 + g z.1 * H z := by ring
     _ = ∫ z, g z.1 ∂P_XY + ∫ z, g z.1 * H z ∂P_XY := integral_add hg_fst_int hgH_int
-    _ ≤ ∫ u, g u ∂φ + hR.C_Y * ∫ u, g u ∂φ := add_le_add hg_eq.le htop_le
-    _ = (1 + hR.C_Y) * ∫ u, g u ∂φ := by ring
+    _ ≤ ∫ u, g u ∂φ + hR.cY * ∫ u, g u ∂φ := add_le_add hg_eq.le htop_le
+    _ = (1 + hR.cY) * ∫ u, g u ∂φ := by ring
 
 theorem IsResponseMomentCondition.cond_err_moment_le {f μ σSq : EuclideanSpace ℝ (Fin k) → ℝ}
     (hR : IsResponseMomentCondition φ P_XY) (hM : IsNprModel φ f μ σSq P_XY)
@@ -701,7 +712,7 @@ theorem IsResponseMomentCondition.cond_err_moment_le {f μ σSq : EuclideanSpace
     {q : ℝ} (hq0 : 0 ≤ q) (hq : q ≤ 2 + hR.η)
     {s : Set (EuclideanSpace ℝ (Fin k))} (hs : MeasurableSet s) :
     ∫ z in Prod.fst ⁻¹' s, |z.2 - μ z.1| ^ q ∂P_XY ≤
-      (2 : ℝ) ^ q * (1 + hR.C_Y + M_mu ^ q) * φ.real s := by
+      (2 : ℝ) ^ q * (1 + hR.cY + M_mu ^ q) * φ.real s := by
   have := hM.prob_φ; have := hM.prob_P_XY
   let g : EuclideanSpace ℝ (Fin k) → ℝ := s.indicator (fun _ ↦ (1 : ℝ))
   have hg_meas : Measurable g := measurable_const.indicator hs
@@ -765,10 +776,10 @@ theorem IsResponseMomentCondition.cond_err_moment_le {f μ σSq : EuclideanSpace
     _ = (2 : ℝ) ^ q * (∫ z, g z.1 * |z.2| ^ q ∂P_XY + M_mu ^ q * ∫ z, g z.1 ∂P_XY) := by
         rw [integral_const_mul, integral_add hY_int hconst_int, integral_mul_const,
           mul_comm _ (M_mu ^ q)]
-    _ ≤ (2 : ℝ) ^ q * ((1 + hR.C_Y) * φ.real s + M_mu ^ q * φ.real s) := by
+    _ ≤ (2 : ℝ) ^ q * ((1 + hR.cY) * φ.real s + M_mu ^ q * φ.real s) := by
         refine mul_le_mul_of_nonneg_left ?_ (Real.rpow_nonneg zero_le_two _)
         rw [hg_int] at hY_le; rw [hg_fst_eq]; exact add_le_add_left hY_le _
-    _ = (2 : ℝ) ^ q * (1 + hR.C_Y + M_mu ^ q) * φ.real s := by ring
+    _ = (2 : ℝ) ^ q * (1 + hR.cY + M_mu ^ q) * φ.real s := by ring
 
 end ResponseMomentHelpers
 
@@ -1440,14 +1451,12 @@ theorem exists_tdnnDesign_witness :
           _ = 8 * φ.real s := by
               rw [setIntegral_const, smul_eq_mul, measureReal_def, ← Measure.fst_apply hs, hfst,
                 ← measureReal_def, mul_comm]⟩ }
-  have hconv : Convex ℝ K :=
-    (convex_Icc 0 1).linear_preimage (L : EuclideanSpace ℝ (Fin 1) →ₗ[ℝ] ℝ)
+  have hconv : Convex ℝ K := (convex_Icc 0 1).linear_preimage (L : EuclideanSpace ℝ (Fin 1) →ₗ[ℝ] ℝ)
   have hx_int : x ∈ interior K := by
     refine mem_interior.mpr ⟨{u : EuclideanSpace ℝ (Fin 1) | u 0 ∈ Set.Ioo (0 : ℝ) 1},
       fun u hu ↦ Set.Ioo_subset_Icc_self hu, isOpen_Ioo.preimage (PiLp.continuous_apply 2 _ 0), ?_⟩
     change x 0 ∈ Set.Ioo (0 : ℝ) 1; norm_num [x]
-  have huniq : UniqueDiffOn ℝ (Measure.support φ) :=
-    hsupp_φ ▸ uniqueDiffOn_convex hconv ⟨x, hx_int⟩
+  have huniq : UniqueDiffOn ℝ (Measure.support φ) := hsupp_φ ▸ uniqueDiffOn_convex hconv ⟨x, hx_int⟩
   have hm3_int : Integrable (fun z : EuclideanSpace ℝ (Fin 1) × ℝ ↦ (z.2 - μ z.1) ^ 3) P_XY := by
     refine (integrable_const (1 : ℝ)).mono (((measurable_snd.sub (L.continuous.measurable.comp
       measurable_fst)).pow_const 3).aestronglyMeasurable) ?_
@@ -1474,7 +1483,7 @@ theorem exists_tdnnDesign_witness :
         rw [← norm_iteratedFDerivWithin_fderivWithin huniq hu,
           iteratedFDerivWithin_congr heq_df hu n,
           iteratedFDerivWithin_const_of_ne hn L (Measure.support φ), Pi.zero_apply, norm_zero]⟩
-      exists_m3 := ⟨fun _ ↦ 0, hm3_int, fun s hs ↦ by
+      exists_m3 := ⟨fun _ ↦ 0, hm3_int, integrable_zero _ _ _, fun s hs ↦ by
         rw [hprod_err_pow 3 s hs, hI3, mul_zero, setIntegral_const, smul_eq_mul, mul_zero],
         continuousAt_const⟩ }
   exact ⟨φ, f, μ, σSq, P_XY, x, hM, hD, hR, hS⟩

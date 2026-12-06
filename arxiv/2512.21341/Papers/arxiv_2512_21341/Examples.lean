@@ -23,7 +23,7 @@ import Mathlib.Tactic
 
 This module formalizes all five illustrative examples from Abdelhamid Moussaoui, *Novel Perturbed
 b-Metric and Perturbed Extended b-Metric Spaces with Banach-Type Fixed Point Theorem*
-(`arXiv:2512.21341`), including separating proofs showing that perturbed distances need not
+(`arXiv:2512.21341v2`), including separating proofs showing that perturbed distances need not
 satisfy the unperturbed $b$-metric or extended $b$-metric axioms:
 
 1. **Discontinuous $b$-metric on $\mathbb{N}^+ \cup \{+\infty\}$**: `nawabLiteralDist` (disproving
@@ -45,28 +45,28 @@ satisfy the unperturbed $b$-metric or extended $b$-metric axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2512.21341».nawabLiteralDist`,
-  `Papers.«arxiv-2512.21341».not_isBMetric_three_nawabLiteralDist`,
-  `Papers.«arxiv-2512.21341».not_isBMetric_nawabLiteralDist`,
-  `Papers.«arxiv-2512.21341».nawabDiscontDist`,
-  `Papers.«arxiv-2512.21341».isBMetric_three_nawabDiscontDist`,
-  `Papers.«arxiv-2512.21341».not_isBMetric_two_nawabDiscontDist`,
-  `Papers.«arxiv-2512.21341».not_continuous_nawabDiscontDist`.
-- `Papers.«arxiv-2512.21341».kamranThreePtZeta`,
-  `Papers.«arxiv-2512.21341».kamranThreePtDist`,
-  `Papers.«arxiv-2512.21341».isExtendedBMetric_kamranThreePt`.
-- `Papers.«arxiv-2512.21341».samreenZeta`,
-  `Papers.«arxiv-2512.21341».samreenDist`,
-  `Papers.«arxiv-2512.21341».isExtendedBMetric_samreen`.
-- `Papers.«arxiv-2512.21341».continuousMapPerturbation`,
-  `Papers.«arxiv-2512.21341».continuousMapPerturbedDist`,
-  `Papers.«arxiv-2512.21341».isPerturbedExtendedBMetric_continuousMap`,
-  `Papers.«arxiv-2512.21341».not_isExtendedBMetric_continuousMap`.
-- `Papers.«arxiv-2512.21341».lpPerturbation`,
-  `Papers.«arxiv-2512.21341».lpExactDist`,
-  `Papers.«arxiv-2512.21341».lpPerturbedDist`,
-  `Papers.«arxiv-2512.21341».isPerturbedBMetric_lp`,
-  `Papers.«arxiv-2512.21341».not_isBMetric_lp`.
+- `Papers.arxiv_2512_21341.nawabLiteralDist`,
+  `Papers.arxiv_2512_21341.not_isBMetric_three_nawabLiteralDist`,
+  `Papers.arxiv_2512_21341.not_isBMetric_nawabLiteralDist`,
+  `Papers.arxiv_2512_21341.nawabDiscontDist`,
+  `Papers.arxiv_2512_21341.isBMetric_three_nawabDiscontDist`,
+  `Papers.arxiv_2512_21341.not_isBMetric_two_nawabDiscontDist`,
+  `Papers.arxiv_2512_21341.not_continuous_nawabDiscontDist`.
+- `Papers.arxiv_2512_21341.kamranThreePtZeta`,
+  `Papers.arxiv_2512_21341.kamranThreePtDist`,
+  `Papers.arxiv_2512_21341.isExtendedBMetric_kamranThreePt`.
+- `Papers.arxiv_2512_21341.samreenZeta`,
+  `Papers.arxiv_2512_21341.samreenDist`,
+  `Papers.arxiv_2512_21341.isExtendedBMetric_samreen`.
+- `Papers.arxiv_2512_21341.continuousMapPerturbation`,
+  `Papers.arxiv_2512_21341.continuousMapPerturbedDist`,
+  `Papers.arxiv_2512_21341.isPerturbedExtendedBMetric_continuousMap`,
+  `Papers.arxiv_2512_21341.not_isExtendedBMetric_continuousMap`.
+- `Papers.arxiv_2512_21341.lpPerturbation`,
+  `Papers.arxiv_2512_21341.lpExactDist`,
+  `Papers.arxiv_2512_21341.lpPerturbedDist`,
+  `Papers.arxiv_2512_21341.isPerturbedBMetric_lp`,
+  `Papers.arxiv_2512_21341.not_isBMetric_lp`.
 
 ## Source correspondence
 
@@ -88,7 +88,7 @@ satisfy the unperturbed $b$-metric or extended $b$-metric axioms:
       `isPerturbedBMetric_lp`, `not_isBMetric_lp`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 
@@ -102,6 +102,7 @@ attribute [local instance] Classical.propDecidable
 
 /-- Reciprocal map on $\mathbb{N}^+ \cup \{+\infty\}$ (`Option ℕ+`), sending $n \mapsto 1/n$ and
 $+\infty \mapsto 0$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def optionPNatRecip : Option ℕ+ → ℝ
   | some n => 1 / (n : ℝ)
   | none => 0
@@ -146,11 +147,13 @@ private lemma optionPNatRecip_inj : Function.Injective optionPNatRecip := by
 
 /-- Predicate asserting that an element of $\mathbb{N}^+ \cup \{+\infty\}$ is either $+\infty$ or
 an even positive integer. -/
+@[expose, nolint defsWithUnderscore]
 def isEvenOrTop : Option ℕ+ → Prop
   | none => True
   | some n => Even (n : ℕ)
 
 /-- Predicate asserting that two elements of `Option ℕ+` are both odd positive integers. -/
+@[expose, nolint defsWithUnderscore]
 def isOddPair : Option ℕ+ → Option ℕ+ → Prop
   | some m, some n => Odd (m : ℕ) ∧ Odd (n : ℕ)
   | _, _ => False
@@ -173,6 +176,7 @@ private lemma optionPNatRecip_le_half_of_isEvenOrTop {x : Option ℕ+} (hx : isE
 written in `sn-article.tex:206-213`, taking value $|1/i - 1/j|$ whenever $i, j$ are both even or
 at least one of $i, j$ equals $+\infty$ (with $1/(+\infty) = 0$), $5$ when $i, j$ are distinct odd
 positive integers, and $2$ otherwise. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nawabLiteralDist (x y : Option ℕ+) : ℝ :=
   if x = y then 0
   else if (isEvenOrTop x ∧ isEvenOrTop y) ∨ x = none ∨ y = none then
@@ -246,6 +250,7 @@ theorem not_isBMetric_three_nawabLiteralDist : ¬ BMetric.IsBMetric 3 nawabLiter
 $\mathbb{N}^+ \cup \{+\infty\}$ (`Option ℕ+`): $d(i, j) = |1/i - 1/j|$ when both
 $i, j \in 2\mathbb{N}^+ \cup \{+\infty\}$, $d(i, +\infty) = d(+\infty, i) = 1$ for odd $i$,
 $d(i, j) = 5$ for distinct odd $i, j$, and $d(i, j) = 2$ for distinct mixed-parity integers. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nawabDiscontDist (x y : Option ℕ+) : ℝ :=
   if x = y then 0
   else if isEvenOrTop x ∧ isEvenOrTop y then |optionPNatRecip x - optionPNatRecip y|
@@ -516,6 +521,7 @@ section KamranThreePtExample
 
 /-- Control function $\zeta(v, \omega) = 1 + v + \omega$ on $\{1, 2, 3\}$ (`Fin 3` shifted by
 $+1$). -/
+@[expose, nolint defsWithUnderscore]
 def kamranThreePtZeta (v ω : Fin 3) : ℝ :=
   1 + ((v : ℕ) + 1 : ℝ) + ((ω : ℕ) + 1 : ℝ)
 
@@ -525,6 +531,7 @@ lemma kamranThreePtZeta_def (v ω : Fin 3) :
 
 /-- Distance function $d_\zeta$ on $\{1, 2, 3\}$ (`Fin 3`) from Kamran et al. (2017) with
 $d_\zeta(1, 2) = 80$, $d_\zeta(1, 3) = 1000$, and $d_\zeta(2, 3) = 600$. -/
+@[expose, nolint defsWithUnderscore]
 def kamranThreePtDist (v ω : Fin 3) : ℝ :=
   if v = ω then 0
   else if (v = 0 ∧ ω = 1) ∨ (v = 1 ∧ ω = 0) then 80
@@ -560,6 +567,7 @@ section SamreenExample
 
 /-- Control function $\zeta(v, \omega) = |v - \omega|^3$ ($v \neq \omega$) and $1$ ($v = \omega$)
 on $\mathbb{N}^+$. -/
+@[expose, nolint defsWithUnderscore]
 def samreenZeta (v ω : ℕ+) : ℝ :=
   if v = ω then 1 else |(v : ℝ) - (ω : ℝ)| ^ (3 : ℕ)
 
@@ -568,6 +576,7 @@ lemma samreenZeta_def (v ω : ℕ+) :
     samreenZeta v ω = if v = ω then 1 else |(v : ℝ) - (ω : ℝ)| ^ (3 : ℕ) := rfl
 
 /-- Distance function $d_\zeta(v, \omega) = (v - \omega)^4$ on $\mathbb{N}^+$. -/
+@[expose, nolint defsWithUnderscore]
 def samreenDist (v ω : ℕ+) : ℝ :=
   ((v : ℝ) - (ω : ℝ)) ^ (4 : ℕ)
 
@@ -652,6 +661,7 @@ section ContinuousMapExample
 
 /-- Perturbation mapping $\hbar(v, \omega) = \sup_{t \in [a, b]} (|v(t)|^2 + |\omega(t)|^2)$ on
 $C([a, b], \mathbb{R})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def continuousMapPerturbation {a b : ℝ} (v ω : C(Set.Icc a b, ℝ)) : ℝ :=
   ⨆ t : Set.Icc a b, (|v t| ^ 2 + |ω t| ^ 2)
 
@@ -661,6 +671,7 @@ lemma continuousMapPerturbation_def {a b : ℝ} (v ω : C(Set.Icc a b, ℝ)) :
 
 /-- Perturbed distance $\mathcal{D}_\zeta(v, \omega) = \sup_{t \in [a, b]} |v(t) - \omega(t)|^2 +
 \sup_{t \in [a, b]} (|v(t)|^2 + |\omega(t)|^2)$ on $C([a, b], \mathbb{R})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def continuousMapPerturbedDist {a b : ℝ} (v ω : C(Set.Icc a b, ℝ)) : ℝ :=
   (⨆ t : Set.Icc a b, |v t - ω t| ^ 2) + continuousMapPerturbation v ω
 
@@ -774,6 +785,7 @@ section LpPerturbedExample
 
 /-- Perturbation mapping $\hbar(v, \omega) = \sum_{n=0}^{\infty} (|v_n|^p + |\omega_n|^p)$ on
 $\ell^p(\mathbb{R})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lpPerturbation {p : ℝ} (v ω : lp (fun _ : ℕ ↦ ℝ) (ENNReal.ofReal p)) : ℝ :=
   ∑' n : ℕ, (|v n| ^ p + |ω n| ^ p)
 
@@ -783,6 +795,7 @@ lemma lpPerturbation_def {p : ℝ} (v ω : lp (fun _ : ℕ ↦ ℝ) (ENNReal.ofR
 
 /-- Exact $b$-metric $d_s(v, \omega) = \left(\sum_{n=0}^{\infty} |v_n - \omega_n|^p\right)^{1/p}$
 on $\ell^p(\mathbb{R})$ for $0 < p < 1$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lpExactDist {p : ℝ} (v ω : lp (fun _ : ℕ ↦ ℝ) (ENNReal.ofReal p)) : ℝ :=
   (∑' n : ℕ, |v n - ω n| ^ p) ^ (1 / p)
 
@@ -792,6 +805,7 @@ lemma lpExactDist_def {p : ℝ} (v ω : lp (fun _ : ℕ ↦ ℝ) (ENNReal.ofReal
 
 /-- Perturbed $b$-metric $\mathcal{D}_s(v, \omega) = d_s(v, \omega) + \hbar(v, \omega)$ on
 $\ell^p(\mathbb{R})$ for $0 < p < 1$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lpPerturbedDist {p : ℝ} (v ω : lp (fun _ : ℕ ↦ ℝ) (ENNReal.ofReal p)) : ℝ :=
   lpExactDist v ω + lpPerturbation v ω
 

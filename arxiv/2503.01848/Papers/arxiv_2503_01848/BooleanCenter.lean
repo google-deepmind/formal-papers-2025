@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2503_01848.SasakiProjections
+public import Papers.arxiv_2503_01848.Preliminaries
 public import Mathlib.Algebra.Group.Defs
 import Mathlib.Tactic.TFAE
 
@@ -31,31 +32,43 @@ composition. All proofs use only standard Lean axioms.
 
 Corresponds to Section 5 of `Implicative-ortholattices_as_orthogonality_spaces.tex`:
 
-- `\label{cioml-70}`: `iolDiv`, `iolDiv_def`, `iolDiv_iff`, `instDecidableIolDiv`.
-- `\label{cioml-90}`: `iolComm_iff_iolDiv`.
-- `\label{cioml-90-10}`: `ioml_iff_iolDiv_symm`, `iolDiv_symm`, `iolDiv_comm`, `iolDiv_bCompl`.
-- `\label{cioml-90-15}`: `iolDiv_self`, `iolDiv_zero_right`, `iolDiv_zero_left`,
-  `iolDiv_one_right`, `iolDiv_one_left`, `iolDiv_bCompl_right`, `iolDiv_bCompl_left`,
-  `iolDiv_of_leL`, `iolDiv_of_leL_bCompl`, `iolDiv_of_leL_or_leL_bCompl`, `iolDiv_imp_left`,
-  `iolDiv_bCompl_imp_left`, `iolDiv_bCompl_imp_right`, `iolDiv_of_iolOrtho`,
-  `iolDiv_bCompl_imp_variants`.
-- `\label{cioml-90-20}`: `implicativeBoolean_cap_imp_self`, `implicativeBooleanToIOML`.
-- `\label{cioml-100}`: `ioml_isBoolean_tfae`.
-- `\label{cioml-100-10}`: `ioml_isBoolean_tfae_order`.
-- `\label{cioml-100-20}`: `ioml_isBoolean_iff_le_imp_leL`.
-- `\label{cioml-100-30}`: `implicativeBoolean_orders_eq`.
-- `\label{cioml-120}`: `centerSet`, `centerSet_def`, `mem_centerSet_iff`.
-- `\label{cioml-120-10}`: `leL_imp_comm_witness`.
-- `\label{cioml-130}`: `centerSubalgebra`, `mem_centerSubalgebra_iff`,
-  `centerSubalgebra_isImplicativeBoolean`, `instImplicativeBooleanAlgebraCenter`.
-- `\label{cioml-130-10}`: `ioml_isBoolean_iff_center_eq_univ`.
-- `\label{cioml-140}`: `ioml_iff_ortho_mem_booleanSubalgebra`.
-- `\label{cioml-150}`: `CenterSasakiProj`, `instCommMonoidCenterSasakiProj`.
+- Definition 5.1 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1268`): `iolDiv`,
+  `iolDiv_def`, `iolDiv_iff`, `instDecidableIolDiv`.
+- Lemma 5.2 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1275`): `iolComm_iff_iolDiv`.
+- Corollary 5.3 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1283`):
+  `ioml_iff_iolDiv_symm`, `iolDiv_symm`, `iolDiv_comm`, `iolDiv_bCompl`.
+- Lemma 5.4 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1287`): `iolDiv_self`,
+  `iolDiv_zero_right`, `iolDiv_zero_left`, `iolDiv_one_right`, `iolDiv_one_left`,
+  `iolDiv_bCompl_right`, `iolDiv_bCompl_left`, `iolDiv_of_leL`, `iolDiv_of_leL_bCompl`,
+  `iolDiv_of_leL_or_leL_bCompl`, `iolDiv_imp_left`, `iolDiv_bCompl_imp_left`,
+  `iolDiv_bCompl_imp_right`, `iolDiv_of_iolOrtho`, `iolDiv_bCompl_imp_variants`.
+- Proposition 5.5 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1303`):
+  `implicativeBoolean_cap_imp_self`, `implicativeBooleanToIOML`.
+- Theorem 5.6 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1324`): `ioml_isBoolean_tfae`.
+- Theorem 5.7 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1336`):
+  `ioml_isBoolean_tfae_order`.
+- Theorem 5.8 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1356`):
+  `ioml_isBoolean_iff_le_imp_leL`.
+- Corollary 5.9 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1370`):
+  `implicativeBoolean_orders_eq`.
+- Definition 5.10 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1373`): `centerSet`,
+  `centerSet_def`, `mem_centerSet_iff`.
+- Lemma 5.11 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1382`): `leL_imp_comm_witness`.
+- Theorem 5.12 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1406`): `centerSubalgebra`,
+  `mem_centerSubalgebra_iff`, `centerSubalgebra_isImplicativeBoolean`,
+  `instImplicativeBooleanAlgebraCenter`.
+- Corollary 5.13 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1423`):
+  `ioml_isBoolean_iff_center_eq_univ`.
+- Theorem 5.14 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1428`):
+  `ioml_iff_ortho_mem_booleanSubalgebra`.
+- Theorem 5.16 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1484`): `CenterSasakiProj`,
+  `instCommMonoidCenterSasakiProj`.
 
-## Formalization notes
+## Formalization Notes
 
-In `arXiv:2503.01848v1`, Theorem 5.6 parts (e)–(f) and Corollary 5.13
-write $x \mathrel{\mathcal{C}} y = y \mathrel{\mathcal{C}} x$ and
+In `arXiv:2503.01848v1`, Theorem 5.6(e)–(f)
+(`Implicative-ortholattices_as_orthogonality_spaces.tex:1329-1330`) and Corollary 5.13
+(`:1423-1426`) write $x \mathrel{\mathcal{C}} y = y \mathrel{\mathcal{C}} x$ and
 $x \mathrel{\mathcal{D}} y = y \mathrel{\mathcal{D}} x$ as conditions equivalent to an
 implicative orthomodular lattice being an implicative Boolean algebra. Interpreted as logical
 equivalence $\iff$, both hold in every implicative orthomodular lattice (including non-Boolean
@@ -764,6 +777,11 @@ lemma ofCenter_mul (a b : X) (ha : a ∈ centerSet X) (hb : b ∈ centerSet X) :
 end CenterSasakiProj
 
 end CenterSasakiProjMonoid
+
+attribute [nolint defsWithUnderscore]
+  iolDiv instDecidableIolDiv implicativeBooleanToIOML centerSet centerSubalgebra
+  instImplicativeBooleanAlgebraCenter CenterSasakiProj.toFun CenterSasakiProj.instFunLike
+  CenterSasakiProj.ofCenter instCommMonoidCenterSasakiProj
 
 end Papers.arxiv_2503_01848
 

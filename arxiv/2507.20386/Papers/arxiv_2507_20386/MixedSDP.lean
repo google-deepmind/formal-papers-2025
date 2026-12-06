@@ -72,7 +72,7 @@ Burer–Monteiro low-rank equivalence from Sections 1, 2.1, and 3.1 of Brosch–
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped InnerProductSpace Matrix.Norms.Frobenius
@@ -105,7 +105,7 @@ section OperatorsAndFeasibility
 variable {n mₐ m_b : ℕ}
 
 /-- Linear equality-constraint operator $\mathcal{A}(X)_i = \langle A_i, X \rangle$. -/
-noncomputable def eqOp (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n)) :
+@[expose] noncomputable def eqOp (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n)) :
     EuclideanSpace ℝ (Fin mₐ) :=
   WithLp.toLp 2 fun i ↦ inner ℝ (P.A i) X
 
@@ -131,7 +131,7 @@ lemma eqOp_smul (P : MixedSdp n mₐ m_b) (c : ℝ) (X : Matrix.SymmFrobenius (F
     P.eqOp (c • X) = c • P.eqOp X := by ext i; simp [inner_smul_right]
 
 /-- Linear inequality-constraint operator $\mathcal{B}(X)_j = \langle B_j, X \rangle$. -/
-noncomputable def ineqOp (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n)) :
+@[expose] noncomputable def ineqOp (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n)) :
     EuclideanSpace ℝ (Fin m_b) :=
   WithLp.toLp 2 fun j ↦ inner ℝ (P.B j) X
 
@@ -157,7 +157,7 @@ lemma ineqOp_smul (P : MixedSdp n mₐ m_b) (c : ℝ) (X : Matrix.SymmFrobenius 
     P.ineqOp (c • X) = c • P.ineqOp X := by ext j; simp [inner_smul_right]
 
 /-- Equality constraint operator `MixedSdp.eqOp` bundled as a continuous linear map. -/
-noncomputable def eqOpCLM (P : MixedSdp n mₐ m_b) :
+@[expose] noncomputable def eqOpCLM (P : MixedSdp n mₐ m_b) :
     Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin mₐ) :=
   LinearMap.toContinuousLinearMap
     { toFun := P.eqOp, map_add' := P.eqOp_add, map_smul' := P.eqOp_smul }
@@ -169,7 +169,7 @@ lemma eqOpCLM_def (P : MixedSdp n mₐ m_b) : ⇑(P.eqOpCLM) = P.eqOp := rfl
     P.eqOpCLM X = P.eqOp X := rfl
 
 /-- Inequality constraint operator `MixedSdp.ineqOp` bundled as a continuous linear map. -/
-noncomputable def ineqOpCLM (P : MixedSdp n mₐ m_b) :
+@[expose] noncomputable def ineqOpCLM (P : MixedSdp n mₐ m_b) :
     Matrix.SymmFrobenius (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin m_b) :=
   LinearMap.toContinuousLinearMap
     { toFun := P.ineqOp, map_add' := P.ineqOp_add, map_smul' := P.ineqOp_smul }
@@ -182,7 +182,7 @@ lemma ineqOpCLM_def (P : MixedSdp n mₐ m_b) : ⇑(P.ineqOpCLM) = P.ineqOp := r
 
 /-- Formal adjoint $\mathcal{A}^\top(y^a) = \sum_{i=1}^{m_a} y_i^a A_i$ of the equality
 constraint operator. -/
-def eqAdjoint (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ)) :
+@[expose] def eqAdjoint (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ)) :
     Matrix.SymmFrobenius (Fin n) :=
   ∑ i : Fin mₐ, yₐ.ofLp i • P.A i
 
@@ -216,7 +216,7 @@ lemma eqAdjoint_smul (P : MixedSdp n mₐ m_b) (c : ℝ) (yₐ : EuclideanSpace 
 
 /-- Formal adjoint $\mathcal{B}^\top(y^b) = \sum_{j=1}^{m_b} y_j^b B_j$ of the inequality
 constraint operator. -/
-def ineqAdjoint (P : MixedSdp n mₐ m_b) (y_b : EuclideanSpace ℝ (Fin m_b)) :
+@[expose] def ineqAdjoint (P : MixedSdp n mₐ m_b) (y_b : EuclideanSpace ℝ (Fin m_b)) :
     Matrix.SymmFrobenius (Fin n) :=
   ∑ j : Fin m_b, y_b.ofLp j • P.B j
 
@@ -296,6 +296,7 @@ theorem ineqOpCLM_adjoint_apply (P : MixedSdp n mₐ m_b) (y_b : EuclideanSpace 
   rw [ContinuousLinearMap.adjoint_inner_right, ineqOpCLM_apply, inner_ineqAdjoint]
 
 /-- Primal objective value $\langle C, X \rangle$ of a mixed SDP. -/
+@[expose]
 noncomputable def primalObj (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n)) : ℝ :=
   inner ℝ P.C X
 
@@ -307,7 +308,7 @@ lemma primalObj_def (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n))
     P.primalObj X = inner ℝ P.C X := rfl
 
 /-- Dual objective value $\langle a, y^a \rangle + \langle b, y^b \rangle$ of a mixed SDP. -/
-noncomputable def dualObj (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
+@[expose] noncomputable def dualObj (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
     (y_b : EuclideanSpace ℝ (Fin m_b)) : ℝ :=
   inner ℝ (WithLp.toLp 2 P.a) yₐ + inner ℝ (WithLp.toLp 2 P.b) y_b
 
@@ -322,7 +323,7 @@ lemma dualObj_apply (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin m�
     P.dualObj yₐ y_b = inner ℝ (WithLp.toLp 2 P.a) yₐ + inner ℝ (WithLp.toLp 2 P.b) y_b := rfl
 
 /-- Dual slack matrix $Z = C - \mathcal{A}^\top(y^a) - \mathcal{B}^\top(y^b)$. -/
-def dualSlack (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
+@[expose] def dualSlack (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
     (y_b : EuclideanSpace ℝ (Fin m_b)) : Matrix.SymmFrobenius (Fin n) :=
   P.C - P.eqAdjoint yₐ - P.ineqAdjoint y_b
 
@@ -338,7 +339,7 @@ lemma dualSlack_apply (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin 
 
 /-- Primal feasibility predicate for `(SDP)`: $X \in \mathcal{S}_+^n$, $\mathcal{A}(X) = a$,
 and $\mathcal{B}(X)_j \ge b_j$ for all $j$. -/
-def IsPrimalFeasible (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n)) : Prop :=
+@[expose] def IsPrimalFeasible (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n)) : Prop :=
   X ∈ ProperCone.psdCone (Fin n) ∧ P.eqOp X = WithLp.toLp 2 P.a ∧
     ∀ j, P.b j ≤ (P.ineqOp X).ofLp j
 
@@ -352,7 +353,7 @@ lemma isPrimalFeasible_def (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (
 lemma isPrimalFeasible_iff (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n)) :
     P.IsPrimalFeasible X ↔
       X ∈ ProperCone.psdCone (Fin n) ∧ P.eqOp X = WithLp.toLp 2 P.a ∧
-        ∀ j, P.b j ≤ (P.ineqOp X).ofLp j := Iff.rfl
+        ∀ j, P.b j ≤ (P.ineqOp X).ofLp j := by rfl
 
 /-- Convexity of the primal feasible set of a `MixedSdp`. -/
 theorem convex_isPrimalFeasible (P : MixedSdp n mₐ m_b) :
@@ -385,7 +386,7 @@ theorem isClosed_isPrimalFeasible (P : MixedSdp n mₐ m_b) :
 
 /-- Dual feasibility predicate for `(DSDP)`: $y^b \ge 0$ componentwise and
 $C - \mathcal{A}^\top(y^a) - \mathcal{B}^\top(y^b) \in \mathcal{S}_+^n$. -/
-def IsDualFeasible (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
+@[expose] def IsDualFeasible (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
     (y_b : EuclideanSpace ℝ (Fin m_b)) : Prop :=
   (∀ j, 0 ≤ y_b.ofLp j) ∧ P.dualSlack yₐ y_b ∈ ProperCone.psdCone (Fin n)
 
@@ -399,12 +400,12 @@ lemma isDualFeasible_def (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (F
 lemma isDualFeasible_iff (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
     (y_b : EuclideanSpace ℝ (Fin m_b)) :
     P.IsDualFeasible yₐ y_b ↔
-      (∀ j, 0 ≤ y_b.ofLp j) ∧ P.dualSlack yₐ y_b ∈ ProperCone.psdCone (Fin n) := Iff.rfl
+      (∀ j, 0 ≤ y_b.ofLp j) ∧ P.dualSlack yₐ y_b ∈ ProperCone.psdCone (Fin n) := by rfl
 
 /-- Primal Slater strict feasibility condition for `(SDP)`: there exists
 $X \in \mathrm{int}(\mathcal{S}_+^n)$ with $\mathcal{A}(X) = a$ and
 $\mathcal{B}(X)_j > b_j$ for all $j$. -/
-def IsPrimalSlater (P : MixedSdp n mₐ m_b) : Prop :=
+@[expose] def IsPrimalSlater (P : MixedSdp n mₐ m_b) : Prop :=
   ∃ X ∈ interior (ProperCone.psdCone (Fin n) : Set _),
     P.eqOp X = WithLp.toLp 2 P.a ∧ ∀ j, P.b j < (P.ineqOp X).ofLp j
 
@@ -418,7 +419,7 @@ lemma isPrimalSlater_def (P : MixedSdp n mₐ m_b) :
 lemma isPrimalSlater_iff (P : MixedSdp n mₐ m_b) :
     P.IsPrimalSlater ↔
       ∃ X ∈ interior (ProperCone.psdCone (Fin n) : Set _),
-        P.eqOp X = WithLp.toLp 2 P.a ∧ ∀ j, P.b j < (P.ineqOp X).ofLp j := Iff.rfl
+        P.eqOp X = WithLp.toLp 2 P.a ∧ ∀ j, P.b j < (P.ineqOp X).ofLp j := by rfl
 /-- Primal Slater strict feasibility implies nonemptiness of the primal feasible set. -/
 theorem IsPrimalSlater.nonempty {P : MixedSdp n mₐ m_b} (h : P.IsPrimalSlater) :
     {X : Matrix.SymmFrobenius (Fin n) | P.IsPrimalFeasible X}.Nonempty :=
@@ -427,7 +428,7 @@ theorem IsPrimalSlater.nonempty {P : MixedSdp n mₐ m_b} (h : P.IsPrimalSlater)
 /-- Dual Slater strict feasibility condition for `(DSDP)`: there exist $y^a, y^b$ with
 $y_j^b > 0$ for all $j$ and $C - \mathcal{A}^\top(y^a) - \mathcal{B}^\top(y^b) \in
 \mathrm{int}(\mathcal{S}_+^n)$. -/
-def IsDualSlater (P : MixedSdp n mₐ m_b) : Prop :=
+@[expose] def IsDualSlater (P : MixedSdp n mₐ m_b) : Prop :=
   ∃ yₐ y_b, (∀ j, 0 < y_b.ofLp j) ∧
     P.dualSlack yₐ y_b ∈ interior (ProperCone.psdCone (Fin n) : Set _)
 
@@ -441,7 +442,7 @@ lemma isDualSlater_def (P : MixedSdp n mₐ m_b) :
 lemma isDualSlater_iff (P : MixedSdp n mₐ m_b) :
     P.IsDualSlater ↔
       ∃ yₐ y_b, (∀ j, 0 < y_b.ofLp j) ∧
-        P.dualSlack yₐ y_b ∈ interior (ProperCone.psdCone (Fin n) : Set _) := Iff.rfl
+        P.dualSlack yₐ y_b ∈ interior (ProperCone.psdCone (Fin n) : Set _) := by rfl
 /-- Dual Slater strict feasibility implies existence of a dual feasible pair. -/
 theorem IsDualSlater.exists_feasible {P : MixedSdp n mₐ m_b} (h : P.IsDualSlater) :
     ∃ yₐ y_b, P.IsDualFeasible yₐ y_b :=
@@ -451,7 +452,7 @@ theorem IsDualSlater.exists_feasible {P : MixedSdp n mₐ m_b} (h : P.IsDualSlat
 `(DSDP)`: primal feasibility, dual feasibility, matrix complementary slackness
 $\langle X, Z \rangle = 0$, and scalar inequality complementary slackness
 $y_j^b (\langle B_j, X \rangle - b_j) = 0$. -/
-def IsKktTriple (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n))
+@[expose] def IsKktTriple (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n))
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) : Prop :=
   P.IsPrimalFeasible X ∧ P.IsDualFeasible yₐ y_b ∧
     inner ℝ X (P.dualSlack yₐ y_b) = 0 ∧
@@ -471,7 +472,7 @@ lemma isKktTriple_iff (P : MixedSdp n mₐ m_b) (X : Matrix.SymmFrobenius (Fin n
     P.IsKktTriple X yₐ y_b ↔
       P.IsPrimalFeasible X ∧ P.IsDualFeasible yₐ y_b ∧
         inner ℝ X (P.dualSlack yₐ y_b) = 0 ∧
-        ∀ j, y_b.ofLp j * ((P.ineqOp X).ofLp j - P.b j) = 0 := Iff.rfl
+        ∀ j, y_b.ofLp j * ((P.ineqOp X).ofLp j - P.b j) = 0 := by rfl
 
 end OperatorsAndFeasibility
 
@@ -563,7 +564,7 @@ variable {n mₐ m_b : ℕ}
 
 /-- Product proper cone $\mathcal{S}_+^n \times \mathbb{R}_+^{m_b}$ used to cast `MixedSdp` into
 conic linear programming standard form with nonnegative slack $s = \mathcal{B}(X) - b$. -/
-noncomputable def conicCone (n m_b : ℕ) :
+@[expose] noncomputable def conicCone (n m_b : ℕ) :
     ProperCone ℝ (WithLp 2 (Matrix.SymmFrobenius (Fin n) × EuclideanSpace ℝ (Fin m_b))) :=
   (ProperCone.psdCone (Fin n)).prodLp (ProperCone.nonnegOrthant (Fin m_b))
 
@@ -580,7 +581,7 @@ lemma mem_conicCone_iff {z : WithLp 2 (Matrix.SymmFrobenius (Fin n) × Euclidean
 
 /-- Continuous linear map $(X, s) \mapsto (\mathcal{A}(X), \mathcal{B}(X) - s)$ casting `(SDP)`
 into conic linear programming standard form. -/
-noncomputable def conicMap (P : MixedSdp n mₐ m_b) :
+@[expose] noncomputable def conicMap (P : MixedSdp n mₐ m_b) :
     WithLp 2 (Matrix.SymmFrobenius (Fin n) × EuclideanSpace ℝ (Fin m_b)) →L[ℝ]
       WithLp 2 (EuclideanSpace ℝ (Fin mₐ) × EuclideanSpace ℝ (Fin m_b)) :=
   LinearMap.toContinuousLinearMap
@@ -604,7 +605,7 @@ lemma conicMap_apply (P : MixedSdp n mₐ m_b)
     P.conicMap z = WithLp.toLp 2 (P.eqOp z.fst, P.ineqOp z.fst - z.snd) := rfl
 
 /-- Cost vector $(C, 0)$ in the conic reformulation of `MixedSdp`. -/
-def conicCost (P : MixedSdp n mₐ m_b) :
+@[expose] def conicCost (P : MixedSdp n mₐ m_b) :
     WithLp 2 (Matrix.SymmFrobenius (Fin n) × EuclideanSpace ℝ (Fin m_b)) :=
   WithLp.toLp 2 (P.C, 0)
 
@@ -616,7 +617,7 @@ lemma conicCost_def (P : MixedSdp n mₐ m_b) :
     P.conicCost = WithLp.toLp 2 (P.C, (0 : EuclideanSpace ℝ (Fin m_b))) := rfl
 
 /-- Right-hand side $(a, b)$ in the conic reformulation of `MixedSdp`. -/
-def conicRhs (P : MixedSdp n mₐ m_b) :
+@[expose] def conicRhs (P : MixedSdp n mₐ m_b) :
     WithLp 2 (EuclideanSpace ℝ (Fin mₐ) × EuclideanSpace ℝ (Fin m_b)) :=
   WithLp.toLp 2 (WithLp.toLp 2 P.a, WithLp.toLp 2 P.b)
 
@@ -767,7 +768,7 @@ section BurerMonteiro
 
 /-- Burer–Monteiro low-rank symmetric matrix factor $V^\top V \in \mathcal{S}^n$ for
 $V \in \mathbb{R}^{k \times n}$. -/
-def bmFactor {k n : ℕ} (V : Matrix (Fin k) (Fin n) ℝ) : Matrix.SymmFrobenius (Fin n) :=
+@[expose] def bmFactor {k n : ℕ} (V : Matrix (Fin k) (Fin n) ℝ) : Matrix.SymmFrobenius (Fin n) :=
   Matrix.SymmFrobenius.ofIsSymm (Vᵀ * V) (by
     ext i j; simp only [Matrix.transpose_apply, Matrix.mul_apply, mul_comm])
 
@@ -907,7 +908,7 @@ theorem exists_bmFactor_of_mem_psdCone {n k : ℕ} {X : Matrix.SymmFrobenius (Fi
 
 /-- Barvinok–Pataki rank parameter $k = \min(n, \lceil \sqrt{2(m_a + m_b)} \rceil)$ from the
 Augmented Mixing Method. -/
-def barvinokPatakiRank (n mₐ m_b : ℕ) : ℕ :=
+@[expose] def barvinokPatakiRank (n mₐ m_b : ℕ) : ℕ :=
   min n (if mₐ + m_b = 0 then 0 else Nat.sqrt (2 * (mₐ + m_b) - 1) + 1)
 
 /-- Definitional formula for `barvinokPatakiRank`. -/
@@ -960,6 +961,7 @@ variable {n mₐ m_b : ℕ}
 
 /-- Primal feasibility of a Burer–Monteiro factor $V \in \mathbb{R}^{k \times n}$ for `(BM-SDP)`:
 $\mathcal{A}(V^\top V) = a$ and $\mathcal{B}(V^\top V)_j \ge b_j$ for all $j$. -/
+@[expose]
 def IsBmPrimalFeasible {k : ℕ} (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ) : Prop :=
   P.eqOp (bmFactor V) = WithLp.toLp 2 P.a ∧ ∀ j, P.b j ≤ (P.ineqOp (bmFactor V)).ofLp j
 
@@ -972,8 +974,8 @@ lemma isBmPrimalFeasible_def {k : ℕ} (P : MixedSdp n mₐ m_b) (V : Matrix (Fi
 @[simp, grind =]
 lemma isBmPrimalFeasible_iff {k : ℕ} (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ) :
     P.IsBmPrimalFeasible V ↔
-      P.eqOp (bmFactor V) = WithLp.toLp 2 P.a ∧ ∀ j, P.b j ≤ (P.ineqOp (bmFactor V)).ofLp j :=
-  Iff.rfl
+      P.eqOp (bmFactor V) = WithLp.toLp 2 P.a ∧ ∀ j, P.b j ≤ (P.ineqOp (bmFactor V)).ofLp j := by
+  rfl
 /-- `bmFactor V` is primal feasible for `(SDP)` if and only if `V` is feasible for `(BM-SDP)`. -/
 theorem bmFactor_mem_primalFeasible_iff {k : ℕ} (P : MixedSdp n mₐ m_b)
     (V : Matrix (Fin k) (Fin n) ℝ) :
@@ -981,6 +983,7 @@ theorem bmFactor_mem_primalFeasible_iff {k : ℕ} (P : MixedSdp n mₐ m_b)
   simp [isPrimalFeasible_iff, isBmPrimalFeasible_iff, bmFactor_mem_psdCone V]
 
 /-- Burer–Monteiro objective $\langle C, V^\top V \rangle$. -/
+@[expose]
 noncomputable def bmObj {k : ℕ} (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ) : ℝ :=
   P.primalObj (bmFactor V)
 
@@ -1473,5 +1476,12 @@ theorem mixedSdp_slater_kkt_bm_fin2 :
     fun V hV ↦ hX_min (bmFactor V) ((P.bmFactor_mem_primalFeasible_iff V).mpr hV), hnotP0, hnotD⟩
 
 end Fin2Witness
+
+attribute [nolint defsWithUnderscore] MixedSdp.C MixedSdp.A MixedSdp.B MixedSdp.a MixedSdp.b
+  MixedSdp.eqOp MixedSdp.ineqOp MixedSdp.eqOpCLM MixedSdp.ineqOpCLM MixedSdp.eqAdjoint
+  MixedSdp.ineqAdjoint MixedSdp.primalObj MixedSdp.dualObj MixedSdp.dualSlack
+  MixedSdp.IsPrimalFeasible MixedSdp.IsDualFeasible MixedSdp.IsPrimalSlater MixedSdp.IsDualSlater
+  MixedSdp.IsKktTriple MixedSdp.conicCone MixedSdp.conicMap MixedSdp.conicCost MixedSdp.conicRhs
+  bmFactor barvinokPatakiRank MixedSdp.IsBmPrimalFeasible MixedSdp.bmObj
 
 end Papers.arxiv_2507_20386

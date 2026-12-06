@@ -72,7 +72,7 @@ Source: Elisenda Feliu, Joan Ferrer, Máté L. Telek, *Copositivity, discriminan
 signed supports*, `arXiv:2512.07373v3` (`main.tex`, updated
 2026-07-07).
 
-- `\label{eq_def_crit_syst}`, `\label{eq:DegSignedDiscriminant}`:
+- Eq. (2.5), Eq. (2.8):
   `toricGrad`, `IsPosSingularZero`, `posSingSet`, `critMatrix`, `critSystem`,
   `posIncidenceVariety`, `signedDiscriminant`, `complexSingSet`, `complexADiscriminant`.
 - Lemma 2.7,

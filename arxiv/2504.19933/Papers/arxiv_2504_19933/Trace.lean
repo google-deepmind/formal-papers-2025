@@ -34,27 +34,27 @@ and path-inductive area identities:
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.19933».CompletedCase`, `Papers.«arxiv-2504.19933».CompletedCase.cycleTime`,
-  `Papers.«arxiv-2504.19933».DTAPCase.truncatedCycleTime`.
-- `Papers.«arxiv-2504.19933».DTAPPath`, `Papers.«arxiv-2504.19933».DTAPTrace`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.exists_of_transition`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.currentTime_nonneg`.
-- `Papers.«arxiv-2504.19933».DTAPTrace.cumulativeArea`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.fullTraceSegment`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.decisionStepSegments`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.terminalSegment`.
-- `Papers.«arxiv-2504.19933».DTAPTrace.totalEnteredCases`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.totalCycleTime`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.avgCycleTime`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.episodeDecisionReturn`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.terminalHorizonReward`.
-- `Papers.«arxiv-2504.19933».DTAPTrace.init`, `Papers.«arxiv-2504.19933».DTAPTrace.caseArrival`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.planActivity`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.startActivity`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.completeActivity`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.scheduleResources`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.completeCase`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.advanceToHorizon`.
+- `Papers.arxiv_2504_19933.CompletedCase`, `Papers.arxiv_2504_19933.CompletedCase.cycleTime`,
+  `Papers.arxiv_2504_19933.DTAPCase.truncatedCycleTime`.
+- `Papers.arxiv_2504_19933.DTAPPath`, `Papers.arxiv_2504_19933.DTAPTrace`,
+  `Papers.arxiv_2504_19933.DTAPTrace.exists_of_transition`,
+  `Papers.arxiv_2504_19933.DTAPTrace.currentTime_nonneg`.
+- `Papers.arxiv_2504_19933.DTAPTrace.cumulativeArea`,
+  `Papers.arxiv_2504_19933.DTAPTrace.fullTraceSegment`,
+  `Papers.arxiv_2504_19933.DTAPTrace.decisionStepSegments`,
+  `Papers.arxiv_2504_19933.DTAPTrace.terminalSegment`.
+- `Papers.arxiv_2504_19933.DTAPTrace.totalEnteredCases`,
+  `Papers.arxiv_2504_19933.DTAPTrace.totalCycleTime`,
+  `Papers.arxiv_2504_19933.DTAPTrace.avgCycleTime`,
+  `Papers.arxiv_2504_19933.DTAPTrace.episodeDecisionReturn`,
+  `Papers.arxiv_2504_19933.DTAPTrace.terminalHorizonReward`.
+- `Papers.arxiv_2504_19933.DTAPTrace.init`, `Papers.arxiv_2504_19933.DTAPTrace.caseArrival`,
+  `Papers.arxiv_2504_19933.DTAPTrace.planActivity`,
+  `Papers.arxiv_2504_19933.DTAPTrace.startActivity`,
+  `Papers.arxiv_2504_19933.DTAPTrace.completeActivity`,
+  `Papers.arxiv_2504_19933.DTAPTrace.scheduleResources`,
+  `Papers.arxiv_2504_19933.DTAPTrace.completeCase`,
+  `Papers.arxiv_2504_19933.DTAPTrace.advanceToHorizon`.
 
 ## Source correspondence
 
@@ -63,7 +63,11 @@ L135–177, L207–237).
 
 ## Formalization notes
 
-See `README.md#formalization-notes`.
+`DTAPPath` provides the deterministic, support-level path abstraction over `DTAPTransition`
+(together with `advanceToHorizon` to advance time cleanly to the episode cutoff `τ_max`); see
+`IsStochasticTransition` in `Transitions.lean` for the refinement enforcing the Poisson
+interarrival, folded-Gaussian completion, and hourly calendar rules, and see
+`README.md#formalization-notes`.
 -/
 
 public section
@@ -91,26 +95,26 @@ def CompletedCase.cycleTime {L : Type v} (rc : CompletedCase L) : ℝ :=
   rc.completionTime - rc.taskCase.arrivalTime
 
 lemma CompletedCase.cycleTime_def {L : Type v} (rc : CompletedCase L) :
-    rc.cycleTime = rc.completionTime - rc.taskCase.arrivalTime := (rfl)
+    rc.cycleTime = rc.completionTime - rc.taskCase.arrivalTime := by rfl
 
 @[simp, grind =]
 lemma CompletedCase.cycleTime_apply {L : Type v} (rc : CompletedCase L) :
-    rc.cycleTime = rc.completionTime - rc.taskCase.arrivalTime := (rfl)
+    rc.cycleTime = rc.completionTime - rc.taskCase.arrivalTime := by rfl
 
 /-- Horizon-truncated residual cycle time `τ - τ_arr` accumulated up to simulation timestamp `τ` by
 an active or busy case in `C^a_τ + C^b_τ` (`04_method.tex:141`). -/
 def DTAPCase.truncatedCycleTime {L : Type v} (τ : ℝ) (c : DTAPCase L) : ℝ := τ - c.arrivalTime
 
 lemma DTAPCase.truncatedCycleTime_def {L : Type v} (τ : ℝ) (c : DTAPCase L) :
-    c.truncatedCycleTime τ = τ - c.arrivalTime := (rfl)
+    c.truncatedCycleTime τ = τ - c.arrivalTime := by rfl
 
 @[simp, grind =]
 lemma DTAPCase.truncatedCycleTime_apply {L : Type v} (τ : ℝ) (c : DTAPCase L) :
-    c.truncatedCycleTime τ = τ - c.arrivalTime := (rfl)
+    c.truncatedCycleTime τ = τ - c.arrivalTime := by rfl
 
 /-- Inductive timed execution path of a DTAP instance `P` starting at `τ = 0` from
 `DTAPState.initial M₀` with `C^c_0 = 0`, evolving via all six transition operations of
-`\label{def:events}` plus monotone time advancement. -/
+Definition 3.3 plus monotone time advancement. -/
 inductive DTAPPath {M : Type u} {L : Type v} [Fintype M] [Fintype L] [DecidableEq (DTAPCase L)]
     (P : DTAPInstance M L) :
     ℝ → DTAPState M L → Multiset (CompletedCase L) → Type (max u v) where
@@ -193,6 +197,15 @@ theorem DTAPTrace.exists_of_transition {M : Type u} {L : Type v} [Fintype M] [Fi
   | completeCase b r hτ hb htime hend =>
     exact ⟨⟨τ', _, _,
       path.completeCase τ' b r hτ hb (hwf.assignment_case_mem b hb) htime hend⟩, rfl, rfl⟩
+
+/-- Every stochastic-law-respecting transition `IsStochasticTransition` from a well-formed trace
+state extends `tr` to a valid `DTAPTrace` at the target `(τ', s')`. -/
+theorem DTAPTrace.exists_of_stochasticTransition {M : Type u} {L : Type v} [Fintype M] [Fintype L]
+    [DecidableEq (DTAPCase L)] {P : DTAPInstance M L} (tr : DTAPTrace P)
+    (hwf : tr.state.WellFormed) {τ' : ℝ} {s' : DTAPState M L}
+    (htr : IsStochasticTransition P tr.currentTime tr.state τ' s') :
+    ∃ tr' : DTAPTrace P, tr'.currentTime = τ' ∧ tr'.state = s' :=
+  tr.exists_of_transition hwf htr.toDTAPTransition
 
 /-! ### 2. Path Accumulators, Trace Metrics, and Episode Returns -/
 
@@ -318,7 +331,7 @@ lemma DTAPTrace.endTime_fullTraceSegment (tr : DTAPTrace P) :
     tr.fullTraceSegment.endTime = tr.currentTime := tr.path.fullSegAux.2.2.1
 
 /-- Chronological list of decision-step transition segments `T_0, …, T_{t_max}` emitted at each
-`PlanActivity` decision step along `tr` (`\label{eq:reward_func}`). -/
+`PlanActivity` decision step along `tr` (Eq. (3)). -/
 def DTAPTrace.decisionStepSegments (tr : DTAPTrace P) : List (TransitionSegment M L) :=
   tr.path.decisionSegsAux
 
@@ -336,14 +349,14 @@ lemma DTAPTrace.endState_terminalSegment (tr : DTAPTrace P) :
     tr.terminalSegment.endState = tr.state := tr.path.terminalSegAux.2.2
 
 /-- Total number `C_max = |C^a_τ| + |C^b_τ| + |C^c_τ|` of cases that have entered the DTAP system
-along `tr` (`\label{proof:reward}`). -/
+along `tr` (Theorem 1). -/
 def DTAPTrace.totalEnteredCases (tr : DTAPTrace P) : ℕ :=
   Multiset.card tr.state.activeCases + Multiset.card tr.state.busyCases +
     Multiset.card tr.completed
 
 lemma DTAPTrace.totalEnteredCases_def (tr : DTAPTrace P) :
     tr.totalEnteredCases = Multiset.card tr.state.activeCases + Multiset.card tr.state.busyCases +
-      Multiset.card tr.completed := (rfl)
+      Multiset.card tr.completed := by rfl
 
 /-- Genuine total cycle time accumulated across all active/busy cases (truncated at
 `tr.currentTime`) and all completed cases (`04_method.tex:141, 220`). -/
@@ -356,7 +369,7 @@ lemma DTAPTrace.totalCycleTime_def (tr : DTAPTrace P) :
     tr.totalCycleTime =
       ((tr.state.activeCases + tr.state.busyCases).map
           (DTAPCase.truncatedCycleTime tr.currentTime)).sum +
-        (tr.completed.map CompletedCase.cycleTime).sum := (rfl)
+        (tr.completed.map CompletedCase.cycleTime).sum := by rfl
 
 /-- Average cycle time `W = totalCycleTime / C_max` of cases that entered the system along `tr`
 (`04_method.tex:220-223`). -/
@@ -364,17 +377,17 @@ def DTAPTrace.avgCycleTime (tr : DTAPTrace P) : ℝ :=
   tr.totalCycleTime / (tr.totalEnteredCases : ℝ)
 
 lemma DTAPTrace.avgCycleTime_def (tr : DTAPTrace P) :
-    tr.avgCycleTime = tr.totalCycleTime / (tr.totalEnteredCases : ℝ) := (rfl)
+    tr.avgCycleTime = tr.totalCycleTime / (tr.totalEnteredCases : ℝ) := by rfl
 
 /-- Discounted MDP episode decision return `∑_{t=0}^{t_max} γ^t r_t` accumulated over all
-`PlanActivity` decisions along `tr` (`\label{eq:sum_rewards}`). -/
+`PlanActivity` decisions along `tr` (Eq. (4)). -/
 def DTAPTrace.episodeDecisionReturn (tr : DTAPTrace P) (γ : ℝ) : ℝ :=
   ∑ t : Fin tr.decisionStepSegments.length,
     γ ^ (t : ℕ) * (tr.decisionStepSegments.get t).decisionReward
 
 lemma DTAPTrace.episodeDecisionReturn_def (tr : DTAPTrace P) (γ : ℝ) :
     tr.episodeDecisionReturn γ = ∑ t : Fin tr.decisionStepSegments.length,
-      γ ^ (t : ℕ) * (tr.decisionStepSegments.get t).decisionReward := (rfl)
+      γ ^ (t : ℕ) * (tr.decisionStepSegments.get t).decisionReward := by rfl
 
 /-- Post-`t_max` horizon truncation flush reward on `[θ_{t_max}, τ]` accounting for residual case
 sojourn time after the final assignment decision. -/
@@ -382,7 +395,7 @@ def DTAPTrace.terminalHorizonReward (tr : DTAPTrace P) : ℝ :=
   tr.terminalSegment.decisionReward
 
 lemma DTAPTrace.terminalHorizonReward_def (tr : DTAPTrace P) :
-    tr.terminalHorizonReward = tr.terminalSegment.decisionReward := (rfl)
+    tr.terminalHorizonReward = tr.terminalSegment.decisionReward := by rfl
 
 /-- The post-`t_max` horizon flush reward is always nonpositive (`terminalHorizonReward ≤ 0`). -/
 theorem DTAPTrace.terminalHorizonReward_nonpos (tr : DTAPTrace P) :
@@ -456,25 +469,25 @@ def DTAPTrace.advanceToHorizon (tr : DTAPTrace P) (τ' : ℝ) (hτ : tr.currentT
   ⟨τ', tr.state, tr.completed, tr.path.advanceToHorizon τ' hτ⟩
 
 lemma DTAPTrace.init_def (M₀ : Set M) :
-    DTAPTrace.init (P := P) M₀ = ⟨0, DTAPState.initial M₀, 0, DTAPPath.init (P := P) M₀⟩ := (rfl)
+    DTAPTrace.init (P := P) M₀ = ⟨0, DTAPState.initial M₀, 0, DTAPPath.init (P := P) M₀⟩ := by rfl
 
 lemma DTAPTrace.caseArrival_def (tr : DTAPTrace P) (τ' : ℝ) (c : DTAPCase L)
     (hτ : tr.currentTime ≤ τ') (hact : c.activity = P.startAct) (harr : c.arrivalTime = τ') :
     tr.caseArrival τ' c hτ hact harr =
-      ⟨τ', tr.state.caseArrival c, tr.completed, tr.path.caseArrival τ' c hτ hact harr⟩ := (rfl)
+      ⟨τ', tr.state.caseArrival c, tr.completed, tr.path.caseArrival τ' c hτ hact harr⟩ := by rfl
 
 lemma DTAPTrace.planActivity_def (tr : DTAPTrace P) (m : M) (c : DTAPCase L)
     (hfeas : tr.state.IsFeasibleCaseAssignment P m c) :
     tr.planActivity m c hfeas =
       ⟨tr.currentTime, tr.state.planActivity m c, tr.completed, tr.path.planActivity m c hfeas⟩ :=
-  (rfl)
+  by rfl
 
 lemma DTAPTrace.startActivity_def (tr : DTAPTrace P) (b : DTAPAssignment M L)
     (hm : b.resource ∈ tr.state.busyResources) (hc : b.taskCase ∈ tr.state.busyCases)
     (hcomp : tr.currentTime ≤ b.completionTime) :
     tr.startActivity b hm hc hcomp =
       ⟨tr.currentTime, tr.state.startActivity b, tr.completed,
-        tr.path.startActivity b hm hc hcomp⟩ := (rfl)
+        tr.path.startActivity b hm hc hcomp⟩ := by rfl
 
 lemma DTAPTrace.completeActivity_def (tr : DTAPTrace P) (τ' : ℝ) (b : DTAPAssignment M L)
     (retainResource : Bool) (l' : L) (hτ : tr.currentTime ≤ τ')
@@ -483,13 +496,13 @@ lemma DTAPTrace.completeActivity_def (tr : DTAPTrace P) (τ' : ℝ) (b : DTAPAss
     (hne : l' ≠ P.endAct) :
     tr.completeActivity τ' b retainResource l' hτ hb hc htime hsupp hne =
       ⟨τ', tr.state.completeActivity b retainResource l', tr.completed,
-        tr.path.completeActivity τ' b retainResource l' hτ hb hc htime hsupp hne⟩ := (rfl)
+        tr.path.completeActivity τ' b retainResource l' hτ hb hc htime hsupp hne⟩ := by rfl
 
 lemma DTAPTrace.scheduleResources_def (tr : DTAPTrace P) (τ' : ℝ) (M_new : Set M)
     (hτ : tr.currentTime ≤ τ') (hdisj : Disjoint M_new tr.state.busyResources) :
     tr.scheduleResources τ' M_new hτ hdisj =
       ⟨τ', tr.state.scheduleResources M_new, tr.completed,
-        tr.path.scheduleResources τ' M_new hτ hdisj⟩ := (rfl)
+        tr.path.scheduleResources τ' M_new hτ hdisj⟩ := by rfl
 
 lemma DTAPTrace.completeCase_def (tr : DTAPTrace P) (τ' : ℝ) (b : DTAPAssignment M L)
     (retainResource : Bool) (hτ : tr.currentTime ≤ τ') (hb : b ∈ tr.state.assignments)
@@ -497,33 +510,33 @@ lemma DTAPTrace.completeCase_def (tr : DTAPTrace P) (τ' : ℝ) (b : DTAPAssignm
     (hend : P.endAct ∈ (P.fTrans b.taskCase.activity).support) :
     tr.completeCase τ' b retainResource hτ hb hc htime hend =
       ⟨τ', tr.state.completeCase b retainResource, ⟨b.taskCase, τ'⟩ ::ₘ tr.completed,
-        tr.path.completeCase τ' b retainResource hτ hb hc htime hend⟩ := (rfl)
+        tr.path.completeCase τ' b retainResource hτ hb hc htime hend⟩ := by rfl
 
 lemma DTAPTrace.advanceToHorizon_def (tr : DTAPTrace P) (τ' : ℝ) (hτ : tr.currentTime ≤ τ') :
     tr.advanceToHorizon τ' hτ =
-      ⟨τ', tr.state, tr.completed, tr.path.advanceToHorizon τ' hτ⟩ := (rfl)
+      ⟨τ', tr.state, tr.completed, tr.path.advanceToHorizon τ' hτ⟩ := by rfl
 
 lemma DTAPTrace.terminalSegment_init (M₀ : Set M) :
     (DTAPTrace.init (P := P) M₀).terminalSegment =
-      TransitionSegment.singleton 0 (DTAPState.initial M₀) := (rfl)
+      TransitionSegment.singleton 0 (DTAPState.initial M₀) := by rfl
 
 lemma DTAPTrace.terminalSegment_caseArrival (tr : DTAPTrace P) (τ' : ℝ) (c : DTAPCase L)
     (hτ : tr.currentTime ≤ τ') (hact : c.activity = P.startAct) (harr : c.arrivalTime = τ') :
     (tr.caseArrival τ' c hτ hact harr).terminalSegment =
       tr.terminalSegment.snoc τ' (tr.state.caseArrival c)
-        (tr.endTime_terminalSegment.trans_le hτ) := (rfl)
+        (tr.endTime_terminalSegment.trans_le hτ) := by rfl
 
 lemma DTAPTrace.terminalSegment_planActivity (tr : DTAPTrace P) (m : M) (c : DTAPCase L)
     (hfeas : tr.state.IsFeasibleCaseAssignment P m c) :
     (tr.planActivity m c hfeas).terminalSegment =
-      TransitionSegment.singleton tr.currentTime (tr.state.planActivity m c) := (rfl)
+      TransitionSegment.singleton tr.currentTime (tr.state.planActivity m c) := by rfl
 
 lemma DTAPTrace.terminalSegment_startActivity (tr : DTAPTrace P) (b : DTAPAssignment M L)
     (hm : b.resource ∈ tr.state.busyResources) (hc : b.taskCase ∈ tr.state.busyCases)
     (hcomp : tr.currentTime ≤ b.completionTime) :
     (tr.startActivity b hm hc hcomp).terminalSegment =
       tr.terminalSegment.snoc tr.currentTime (tr.state.startActivity b)
-        tr.endTime_terminalSegment.le := (rfl)
+        tr.endTime_terminalSegment.le := by rfl
 
 lemma DTAPTrace.terminalSegment_completeActivity (tr : DTAPTrace P) (τ' : ℝ)
     (b : DTAPAssignment M L) (r : Bool) (l' : L) (hτ : tr.currentTime ≤ τ')
@@ -532,13 +545,13 @@ lemma DTAPTrace.terminalSegment_completeActivity (tr : DTAPTrace P) (τ' : ℝ)
     (hne : l' ≠ P.endAct) :
     (tr.completeActivity τ' b r l' hτ hb hc htime hsupp hne).terminalSegment =
       tr.terminalSegment.snoc τ' (tr.state.completeActivity b r l')
-        (tr.endTime_terminalSegment.trans_le hτ) := (rfl)
+        (tr.endTime_terminalSegment.trans_le hτ) := by rfl
 
 lemma DTAPTrace.terminalSegment_scheduleResources (tr : DTAPTrace P) (τ' : ℝ) (M_new : Set M)
     (hτ : tr.currentTime ≤ τ') (hdisj : Disjoint M_new tr.state.busyResources) :
     (tr.scheduleResources τ' M_new hτ hdisj).terminalSegment =
       tr.terminalSegment.snoc τ' (tr.state.scheduleResources M_new)
-        (tr.endTime_terminalSegment.trans_le hτ) := (rfl)
+        (tr.endTime_terminalSegment.trans_le hτ) := by rfl
 
 lemma DTAPTrace.terminalSegment_completeCase (tr : DTAPTrace P) (τ' : ℝ)
     (b : DTAPAssignment M L) (r : Bool) (hτ : tr.currentTime ≤ τ')
@@ -546,33 +559,33 @@ lemma DTAPTrace.terminalSegment_completeCase (tr : DTAPTrace P) (τ' : ℝ)
     (htime : b.completionTime = τ') (hend : P.endAct ∈ (P.fTrans b.taskCase.activity).support) :
     (tr.completeCase τ' b r hτ hb hc htime hend).terminalSegment =
       tr.terminalSegment.snoc τ' (tr.state.completeCase b r)
-        (tr.endTime_terminalSegment.trans_le hτ) := (rfl)
+        (tr.endTime_terminalSegment.trans_le hτ) := by rfl
 
 lemma DTAPTrace.terminalSegment_advanceToHorizon (tr : DTAPTrace P) (τ' : ℝ)
     (hτ : tr.currentTime ≤ τ') :
     (tr.advanceToHorizon τ' hτ).terminalSegment =
-      tr.terminalSegment.snoc τ' tr.state (tr.endTime_terminalSegment.trans_le hτ) := (rfl)
+      tr.terminalSegment.snoc τ' tr.state (tr.endTime_terminalSegment.trans_le hτ) := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.decisionStepSegments_init (M₀ : Set M) :
-    (DTAPTrace.init (P := P) M₀).decisionStepSegments = [] := (rfl)
+    (DTAPTrace.init (P := P) M₀).decisionStepSegments = [] := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.decisionStepSegments_caseArrival (tr : DTAPTrace P) (τ' : ℝ) (c : DTAPCase L)
     (hτ : tr.currentTime ≤ τ') (hact : c.activity = P.startAct) (harr : c.arrivalTime = τ') :
-    (tr.caseArrival τ' c hτ hact harr).decisionStepSegments = tr.decisionStepSegments := (rfl)
+    (tr.caseArrival τ' c hτ hact harr).decisionStepSegments = tr.decisionStepSegments := by rfl
 
 lemma DTAPTrace.decisionStepSegments_planActivity (tr : DTAPTrace P) (m : M) (c : DTAPCase L)
     (hfeas : tr.state.IsFeasibleCaseAssignment P m c) :
     (tr.planActivity m c hfeas).decisionStepSegments =
       tr.decisionStepSegments ++ [tr.terminalSegment.snoc tr.currentTime
-        (tr.state.planActivity m c) tr.endTime_terminalSegment.le] := (rfl)
+        (tr.state.planActivity m c) tr.endTime_terminalSegment.le] := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.decisionStepSegments_startActivity (tr : DTAPTrace P) (b : DTAPAssignment M L)
     (hm : b.resource ∈ tr.state.busyResources) (hc : b.taskCase ∈ tr.state.busyCases)
     (hcomp : tr.currentTime ≤ b.completionTime) :
-    (tr.startActivity b hm hc hcomp).decisionStepSegments = tr.decisionStepSegments := (rfl)
+    (tr.startActivity b hm hc hcomp).decisionStepSegments = tr.decisionStepSegments := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.decisionStepSegments_completeActivity (tr : DTAPTrace P) (τ' : ℝ)
@@ -581,14 +594,14 @@ lemma DTAPTrace.decisionStepSegments_completeActivity (tr : DTAPTrace P) (τ' : 
     (htime : b.completionTime = τ') (hsupp : l' ∈ (P.fTrans b.taskCase.activity).support)
     (hne : l' ≠ P.endAct) :
     (tr.completeActivity τ' b r l' hτ hb hc htime hsupp hne).decisionStepSegments =
-      tr.decisionStepSegments := (rfl)
+      tr.decisionStepSegments := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.decisionStepSegments_scheduleResources (tr : DTAPTrace P) (τ' : ℝ)
     (M_new : Set M) (hτ : tr.currentTime ≤ τ')
     (hdisj : Disjoint M_new tr.state.busyResources) :
     (tr.scheduleResources τ' M_new hτ hdisj).decisionStepSegments = tr.decisionStepSegments :=
-  (rfl)
+  by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.decisionStepSegments_completeCase (tr : DTAPTrace P) (τ' : ℝ)
@@ -596,33 +609,33 @@ lemma DTAPTrace.decisionStepSegments_completeCase (tr : DTAPTrace P) (τ' : ℝ)
     (hb : b ∈ tr.state.assignments) (hc : b.taskCase ∈ tr.state.busyCases)
     (htime : b.completionTime = τ') (hend : P.endAct ∈ (P.fTrans b.taskCase.activity).support) :
     (tr.completeCase τ' b r hτ hb hc htime hend).decisionStepSegments =
-      tr.decisionStepSegments := (rfl)
+      tr.decisionStepSegments := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.decisionStepSegments_advanceToHorizon (tr : DTAPTrace P) (τ' : ℝ)
     (hτ : tr.currentTime ≤ τ') :
-    (tr.advanceToHorizon τ' hτ).decisionStepSegments = tr.decisionStepSegments := (rfl)
+    (tr.advanceToHorizon τ' hτ).decisionStepSegments = tr.decisionStepSegments := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.cumulativeArea_init (M₀ : Set M) :
-    (DTAPTrace.init (P := P) M₀).cumulativeArea = 0 := (rfl)
+    (DTAPTrace.init (P := P) M₀).cumulativeArea = 0 := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.cumulativeArea_caseArrival (tr : DTAPTrace P) (τ' : ℝ) (c : DTAPCase L)
     (hτ : tr.currentTime ≤ τ') (hact : c.activity = P.startAct) (harr : c.arrivalTime = τ') :
     (tr.caseArrival τ' c hτ hact harr).cumulativeArea =
-      tr.cumulativeArea + (tr.state.systemCaseCount : ℝ) * (τ' - tr.currentTime) := (rfl)
+      tr.cumulativeArea + (tr.state.systemCaseCount : ℝ) * (τ' - tr.currentTime) := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.cumulativeArea_planActivity (tr : DTAPTrace P) (m : M) (c : DTAPCase L)
     (hfeas : tr.state.IsFeasibleCaseAssignment P m c) :
-    (tr.planActivity m c hfeas).cumulativeArea = tr.cumulativeArea := (rfl)
+    (tr.planActivity m c hfeas).cumulativeArea = tr.cumulativeArea := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.cumulativeArea_startActivity (tr : DTAPTrace P) (b : DTAPAssignment M L)
     (hm : b.resource ∈ tr.state.busyResources) (hc : b.taskCase ∈ tr.state.busyCases)
     (hcomp : tr.currentTime ≤ b.completionTime) :
-    (tr.startActivity b hm hc hcomp).cumulativeArea = tr.cumulativeArea := (rfl)
+    (tr.startActivity b hm hc hcomp).cumulativeArea = tr.cumulativeArea := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.cumulativeArea_completeActivity (tr : DTAPTrace P) (τ' : ℝ)
@@ -631,14 +644,14 @@ lemma DTAPTrace.cumulativeArea_completeActivity (tr : DTAPTrace P) (τ' : ℝ)
     (htime : b.completionTime = τ') (hsupp : l' ∈ (P.fTrans b.taskCase.activity).support)
     (hne : l' ≠ P.endAct) :
     (tr.completeActivity τ' b r l' hτ hb hc htime hsupp hne).cumulativeArea =
-      tr.cumulativeArea + (tr.state.systemCaseCount : ℝ) * (τ' - tr.currentTime) := (rfl)
+      tr.cumulativeArea + (tr.state.systemCaseCount : ℝ) * (τ' - tr.currentTime) := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.cumulativeArea_scheduleResources (tr : DTAPTrace P) (τ' : ℝ)
     (M_new : Set M) (hτ : tr.currentTime ≤ τ')
     (hdisj : Disjoint M_new tr.state.busyResources) :
     (tr.scheduleResources τ' M_new hτ hdisj).cumulativeArea =
-      tr.cumulativeArea + (tr.state.systemCaseCount : ℝ) * (τ' - tr.currentTime) := (rfl)
+      tr.cumulativeArea + (tr.state.systemCaseCount : ℝ) * (τ' - tr.currentTime) := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.cumulativeArea_completeCase (tr : DTAPTrace P) (τ' : ℝ)
@@ -646,13 +659,13 @@ lemma DTAPTrace.cumulativeArea_completeCase (tr : DTAPTrace P) (τ' : ℝ)
     (hb : b ∈ tr.state.assignments) (hc : b.taskCase ∈ tr.state.busyCases)
     (htime : b.completionTime = τ') (hend : P.endAct ∈ (P.fTrans b.taskCase.activity).support) :
     (tr.completeCase τ' b r hτ hb hc htime hend).cumulativeArea =
-      tr.cumulativeArea + (tr.state.systemCaseCount : ℝ) * (τ' - tr.currentTime) := (rfl)
+      tr.cumulativeArea + (tr.state.systemCaseCount : ℝ) * (τ' - tr.currentTime) := by rfl
 
 @[simp, grind =]
 lemma DTAPTrace.cumulativeArea_advanceToHorizon (tr : DTAPTrace P) (τ' : ℝ)
     (hτ : tr.currentTime ≤ τ') :
     (tr.advanceToHorizon τ' hτ).cumulativeArea =
-      tr.cumulativeArea + (tr.state.systemCaseCount : ℝ) * (τ' - tr.currentTime) := (rfl)
+      tr.cumulativeArea + (tr.state.systemCaseCount : ℝ) * (τ' - tr.currentTime) := by rfl
 
 /-- For every trace `tr`, `tr.fullTraceSegment.decisionReward = - tr.cumulativeArea`. -/
 theorem DTAPTrace.fullTraceSegment_decisionReward (tr : DTAPTrace P) :

@@ -31,11 +31,14 @@ Dufresne-Piché and Nadarajah (`arXiv:2510.15043v1`):
   (`legendre_mul_diffMatrix_eq_zero_iff`) and Theorem 4 Part 1 (`theorem4_symm_fdg_eq_esfr`):
   every symmetric FDG scheme expressible in FR form is an ESFR scheme.
 * Parity refinement under $\mathbf{J}\mathbf{Q} = \mathbf{Q}\mathbf{J}$
-  (`theorem4_parity_comm_refinement`, vanishing of all modes of opposite parity to $p$) and
-  explicit $p = 2$ counterexample (`theorem4_parity_comm_counterexample_p2`) showing that
-  $\mathbf{J}\mathbf{Q} = \mathbf{Q}\mathbf{J}$ alone does not force same-parity modes to
-  vanish.
+  (`theorem4_parity_comm_refinement`, vanishing of all modes of opposite parity to $p$),
+  conservative row-$0$ vanishing (`theorem4_parity_comm_row_zero_of_conservative`,
+  `theorem4_parity_comm_p2_of_conservative`), and explicit counterexamples
+  (`theorem4_parity_comm_counterexample_p2` without FR conservation, and
+  `theorem4_parity_comm_counterexample_p3` satisfying all standing FR conservation, symmetry,
+  and positive-definiteness hypotheses).
 * Section 3.4 intersection theorem (`ssdg_eq_esfr_of_mul_diffMatrix_eq_zero`,
+  `general_eesfr_inter_ssdg_eq_esfr`, `esfr_mem_general_eesfr_and_ssdg`,
   `eesfr_inter_ssdg_eq_esfr`): the intersection of EESFR and SSDG schemes consists precisely of
   classical ESFR schemes.
 
@@ -43,21 +46,34 @@ Dufresne-Piché and Nadarajah (`arXiv:2510.15043v1`):
 
 * `fdg_eq_fr_semiDiscrete_of_conds`, `fdg_eq_fr_blochOp_of_conds`, `fdg_eq_fr_blochOp_iff`,
   `fdg_expressible_as_fr_iff`, `fr_expressible_as_fdg_iff`.
-* `fdg_eq_fr_blochOp_upwind_iff`, `exists_fdg_of_fr_upwind`.
+* `fdg_eq_fr_blochOp_upwind_iff`, `exists_fdg_of_fr_upwind`, `exists_fdg_of_fr_upwind_iff`,
+  `fr_upwind_not_fdg_counterexample_p2`.
 * `legendre_mul_diffMatrix_eq_zero_iff`, `theorem4_symm_fdg_eq_esfr`,
-  `theorem4_parity_comm_refinement`, `theorem4_parity_comm_counterexample_p2`.
-* `ssdg_eq_esfr_of_mul_diffMatrix_eq_zero`, `eesfr_inter_ssdg_eq_esfr`.
+  `theorem4_parity_comm_refinement`, `theorem4_parity_comm_row_zero_of_conservative`,
+  `theorem4_parity_comm_p2_of_conservative`, `theorem4_parity_comm_counterexample_p2`,
+  `theorem4_parity_comm_counterexample_p3`.
+* `ssdg_eq_esfr_of_mul_diffMatrix_eq_zero`, `general_eesfr_inter_ssdg_eq_esfr`,
+  `esfr_mem_general_eesfr_and_ssdg`, `eesfr_inter_ssdg_eq_esfr`.
 
 ## Source correspondence
 
 * `paper.tex` (Subsection 3.4, Appendix A `app1`, `lem:equivalence`,
-  Theorem 4, Eqs. (48)–(55)).
+  Theorem 4, Eqs. (69)–(77)).
 * Note on Appendix A (`paper.tex` lines 898–955): the second claim of Theorem 4 states that
   $\mathbf{J}\mathbf{Q} = \mathbf{Q}\mathbf{J}$ forces $\mathbf{K}$ to be an ESFR matrix.
-  Because $\mathbf{l} = +\mathbf{J}\mathbf{r}$ (rather than $-\mathbf{J}\mathbf{r}$ as written at
-  line 921), $\mathbf{J}\mathbf{Q} = \mathbf{Q}\mathbf{J}$ forces $\mathbf{K}_{ip} = 0$ for all
-  $i$ of opposite parity to $p$, but leaves same-parity modes $i \equiv p \pmod 2$ unconstrained;
-  `theorem4_parity_comm_counterexample_p2` gives an explicit counterexample for $p = 2$.
+  In 0-based indexing with $\mathbf{J}_{ij} = (-1)^{i+1}\delta_{ij}$,
+  $\mathbf{l} = -\mathbf{J}\mathbf{r}$ holds, but index/sign slips in Eqs. (76)–(77) mask the
+  fact that modes $\mathbf{K}_{ip}$ of
+  the same parity as $p$ ($i \equiv p \pmod 2$) satisfy the parity equation identically.
+  Adding the standing FR conservation condition ($\int g_R' = 1$) forces $\mathbf{K}_{0p} = 0$,
+  so Theorem 4 Part 2 holds for $p \le 2$ (`theorem4_parity_comm_p2_of_conservative`), while
+  conservative, symmetric, positive-definite counterexamples start at $p = 3$
+  (`theorem4_parity_comm_counterexample_p3`).
+* Note on pure upwind (`paper.tex` line 957): the informal remark claims every FR scheme can be
+  expressed in FDG form when $\alpha = 0$. In fact, expressibility holds if and only if
+  $((\mathbf{M}+\mathbf{Q})^{-1}\mathbf{l})_p \neq 0$ (`exists_fdg_of_fr_upwind_iff`);
+  `fr_upwind_not_fdg_counterexample_p2` exhibits a conservative, symmetric, positive-definite
+  $p = 2$ FR scheme with $((\mathbf{M}+\mathbf{Q})^{-1}\mathbf{l})_2 = 0$ that is not FDG.
 -/
 
 public section
@@ -227,7 +243,7 @@ private lemma trig_fourier_three_point_zero {n : Type*} (A₀ Apos Aneg : Matrix
   exact ⟨Matrix.ext fun i j => (hall i j).1, Matrix.ext fun i j => (hall i j).2.1,
     Matrix.ext fun i j => (hall i j).2.2⟩
 
-/-! ## Lemma 1: Equivalence Between FDG and FR Schemes (Equations (48)–(52)) -/
+/-! ## Lemma 1: Equivalence Between FDG and FR Schemes (Equations (69)–(71)) -/
 
 /-- Sufficiency of Lemma 1 conditions for semi-discrete equivalence: when $\mathbf{M}+\mathbf{K}$
 and $\mathbf{M}+\mathbf{Q}$ are invertible, $\mathbf{K}\mathbf{D} = 0$,
@@ -657,7 +673,7 @@ theorem fdg_eq_fr_blochOp_upwind_iff {p : ℕ} (B : PolyBasis p)
 /-! ## Characterization of $\mathbf{K}\mathbf{D} = 0$ and Theorem 4 (Appendix A) -/
 
 /-- In the Legendre basis, $\mathbf{K}\mathbf{D} = 0$ if and only if columns $0, \dots, p - 1$
-of $\mathbf{K}$ vanish identically (`paper.tex` Eq. (53)). -/
+of $\mathbf{K}$ vanish identically (`paper.tex` Eq. (72)). -/
 theorem legendre_mul_diffMatrix_eq_zero_iff (p : ℕ)
     (K : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) :
     K * legendreDiffMatrix p = 0 ↔
@@ -797,6 +813,111 @@ theorem exists_fdg_of_fr_upwind (p : ℕ)
   refine ⟨K, hMK, fun θ => ?_⟩
   exact (fdg_eq_fr_blochOp_upwind_iff (legendrePolyBasis p) hMK hMQ).mpr ⟨hKD, hl⟩ θ
 
+/-- **Sharp Upwind ($\alpha = 0$) FR-to-FDG Equivalence (`paper.tex` line 957)**:
+In the Legendre basis, an FR scheme with $\mathbf{M} + \mathbf{Q}$ invertible can be expressed in
+FDG form for a pure-upwind flux ($\alpha = 0$) if and only if
+$((\mathbf{M} + \mathbf{Q})^{-1}\mathbf{l})_p \neq 0$. -/
+theorem exists_fdg_of_fr_upwind_iff (p : ℕ)
+    {Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ}
+    (hMQ : IsUnit (legendreMassMatrix p + Q).det) :
+    (∃ K : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ,
+      IsUnit (legendreMassMatrix p + K).det ∧
+      ∀ θ : ℝ,
+        fdgBlochOp (legendrePolyBasis p) K 0 θ = frBlochOp (legendrePolyBasis p) Q 0 θ) ↔
+      ((legendreMassMatrix p + Q)⁻¹.mulVec (legendreLeftVec p))
+        ⟨p, Nat.lt_succ_self p⟩ ≠ 0 := by
+  constructor
+  · rintro ⟨K, hMK, hθ⟩ hwp
+    obtain ⟨hKD, hl⟩ := (fdg_eq_fr_blochOp_upwind_iff (legendrePolyBasis p) hMK hMQ).mp hθ
+    change K * legendreDiffMatrix p = 0 at hKD
+    change (legendreMassMatrix p + K)⁻¹.mulVec (legendreLeftVec p) =
+      (legendreMassMatrix p + Q)⁻¹.mulVec (legendreLeftVec p) at hl
+    let ip : Fin (p + 1) := ⟨p, Nat.lt_succ_self p⟩
+    let w : Fin (p + 1) → ℝ := (legendreMassMatrix p + Q)⁻¹.mulVec (legendreLeftVec p)
+    have hMKw : (legendreMassMatrix p + K).mulVec w = legendreLeftVec p := by
+      dsimp [w]
+      rw [← hl, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hMK, Matrix.one_mulVec]
+    have hp_eq := congr_fun hMKw ip
+    have hcol := (legendre_mul_diffMatrix_eq_zero_iff p K).mp hKD
+    have hsum : (legendreMassMatrix p + K).mulVec w ip =
+        (legendreMassMatrix p + K) ip ip * w ip := by
+      simp only [Matrix.mulVec, dotProduct]
+      rw [Finset.sum_eq_single ip]
+      · intro j _ hj
+        have hjlt : j.1 < p := by
+          have hne : j.1 ≠ p := fun h => hj (Fin.ext h)
+          have := j.2; omega
+        have hipj : ip ≠ j := fun h => hj h.symm
+        simp [Matrix.add_apply, legendreMassMatrix_apply, hipj, hcol ip j hjlt]
+      · intro hmem; exact absurd (Finset.mem_univ ip) hmem
+    rw [hsum, show w ip = 0 from hwp, mul_zero, legendreLeftVec_apply] at hp_eq
+    exact pow_ne_zero p (by norm_num) hp_eq.symm
+  · exact exists_fdg_of_fr_upwind p hMQ
+
+/-- **Counterexample to the Unguarded Pure-Upwind Remark (`paper.tex` line 957)**:
+For $p = 2$, taking $\mathbf{Q} = \mathrm{diag}(0, \tfrac{1}{3}, \tfrac{8}{5}) - E_{1,2} - E_{2,1}$
+gives a conservative, symmetric, linearly stable ($\mathbf{M} + \mathbf{Q} \succ 0$) FR matrix
+satisfying $((\mathbf{M} + \mathbf{Q})^{-1}\mathbf{l})_2 = 0$, for which no FDG matrix $\mathbf{K}$
+matches $\mathbf{H}_{FR}(\mathbf{Q}, 0, \theta)$. -/
+theorem fr_upwind_not_fdg_counterexample_p2 :
+    let Q : Matrix (Fin 3) (Fin 3) ℝ :=
+      !![0, 0, 0; 0, 1 / 3, -1; 0, -1, 8 / 5]
+    (∀ j, Q 0 j = 0) ∧
+      (∀ i, Q i 0 = 0) ∧
+      Q.IsSymm ∧
+      (legendreMassMatrix 2 + Q).PosDef ∧
+      ¬ ∃ K : Matrix (Fin 3) (Fin 3) ℝ,
+        IsUnit (legendreMassMatrix 2 + K).det ∧
+        ∀ θ : ℝ,
+          fdgBlochOp (legendrePolyBasis 2) K 0 θ =
+            frBlochOp (legendrePolyBasis 2) Q 0 θ := by
+  let Q : Matrix (Fin 3) (Fin 3) ℝ :=
+    !![0, 0, 0; 0, 1 / 3, -1; 0, -1, 8 / 5]
+  have hMQ_eq : legendreMassMatrix 2 + Q = !![2, 0, 0; 0, 1, -1; 0, -1, 2] := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Q, legendreMassMatrix_apply] <;> norm_num
+  have hSymm : Q.IsSymm := by
+    ext i j; fin_cases i <;> fin_cases j <;> simp [Q]
+  have hPos : (legendreMassMatrix 2 + Q).PosDef := by
+    rw [Matrix.posDef_iff_dotProduct_mulVec]
+    refine ⟨?_, fun v hv => ?_⟩
+    · rw [hMQ_eq]; ext i j; fin_cases i <;> fin_cases j <;> rfl
+    · have hq : star v ⬝ᵥ (legendreMassMatrix 2 + Q).mulVec v =
+          2 * (v 0) ^ 2 + (v 1 - v 2) ^ 2 + (v 2) ^ 2 := by
+        rw [hMQ_eq]
+        have h0 : (!![2, 0, 0; 0, 1, -1; 0, -1, 2] : Matrix (Fin 3) (Fin 3) ℝ).mulVec v 0 =
+            2 * v 0 := by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+        have h1 : (!![2, 0, 0; 0, 1, -1; 0, -1, 2] : Matrix (Fin 3) (Fin 3) ℝ).mulVec v 1 =
+            v 1 - v 2 := by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]; ring
+        have h2 : (!![2, 0, 0; 0, 1, -1; 0, -1, 2] : Matrix (Fin 3) (Fin 3) ℝ).mulVec v 2 =
+            -v 1 + 2 * v 2 := by simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+        simp only [dotProduct, star_trivial]
+        rw [Fin.sum_univ_three]
+        change v 0 * _ + v 1 * _ + v 2 * _ = _
+        rw [h0, h1, h2]; ring
+      rw [hq]
+      by_contra hle
+      push Not at hle
+      have hv0 : v 0 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1 - v 2), sq_nonneg (v 2)]
+      have hv2 : v 2 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1 - v 2), sq_nonneg (v 2)]
+      have hv12 : v 1 - v 2 = 0 := by
+        nlinarith [sq_nonneg (v 0), sq_nonneg (v 1 - v 2), sq_nonneg (v 2)]
+      apply hv; ext i
+      fin_cases i <;> first | exact hv0 | exact hv2 | exact show v 1 = 0 by linarith
+  refine ⟨fun j => by fin_cases j <;> simp, fun i => by fin_cases i <;> simp,
+    hSymm, hPos, ?_⟩
+  have hMQ_unit : IsUnit (legendreMassMatrix 2 + Q).det := hPos.det_pos.ne'.isUnit
+  rw [exists_fdg_of_fr_upwind_iff 2 hMQ_unit, not_not]
+  let w : Fin 3 → ℝ := ![1 / 2, -1, 0]
+  have hmul : (legendreMassMatrix 2 + Q).mulVec w = legendreLeftVec 2 := by
+    rw [hMQ_eq]
+    ext i; fin_cases i <;> simp [w, Matrix.mulVec, dotProduct, Fin.sum_univ_three,
+      legendreLeftVec_apply]
+  have hinv : (legendreMassMatrix 2 + Q)⁻¹.mulVec (legendreLeftVec 2) = w := by
+    rw [← hmul, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hMQ_unit, Matrix.one_mulVec]
+  rw [hinv]
+  simp [w]
+
 /-- **Theorem 4 Part 1**: Every symmetric FDG filtering matrix $\mathbf{K} = \mathbf{K}^T$
 satisfying $\mathbf{K}\mathbf{D} = 0$ in the Legendre basis is an ESFR filtering matrix
 $\mathbf{K} = \frac{c_p}{2} (\mathbf{D}^p)^T \mathbf{M} \mathbf{D}^p$. -/
@@ -839,6 +960,35 @@ theorem theorem4_symm_fdg_eq_esfr (p : ℕ)
         have := i.2; omega
       rw [← hSymm.apply i j, hcol j i hilt, mul_zero]
 
+private lemma legendreMassAdd_mulVec_of_mul_diffMatrix_eq_zero {p : ℕ}
+    {K : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ}
+    (hKD : K * legendreDiffMatrix p = 0) (v : Fin (p + 1) → ℝ) (r : Fin (p + 1)) :
+    (legendreMassMatrix p + K).mulVec v r =
+      (2 / (2 * (r.1 : ℝ) + 1)) * v r +
+        K r ⟨p, Nat.lt_succ_self p⟩ * v ⟨p, Nat.lt_succ_self p⟩ := by
+  let ip : Fin (p + 1) := ⟨p, Nat.lt_succ_self p⟩
+  have hcol := (legendre_mul_diffMatrix_eq_zero_iff p K).mp hKD
+  simp only [Matrix.mulVec, dotProduct, Matrix.add_apply, legendreMassMatrix_apply]
+  by_cases hrp : r.1 = p
+  · have hrip : r = ip := Fin.ext hrp
+    subst hrip
+    rw [Finset.sum_eq_single ip]
+    · simp only [ite_true, ip]; ring
+    · intro s _ hsip
+      have hslt : s.1 < p := by have hne : s.1 ≠ p := fun h => hsip (Fin.ext h); have := s.2; omega
+      simp [Ne.symm hsip, hcol ip s hslt]
+    · intro hmem; exact absurd (Finset.mem_univ ip) hmem
+  · have hne : r ≠ ip := fun h => hrp (congr_arg Fin.val h)
+    have hrlt : r.1 < p := by have := r.2; omega
+    rw [Finset.sum_eq_add r ip hne]
+    · simp [hne, hcol r r hrlt, ip]
+    · intro s _ hs_ne
+      have hslt : s.1 < p := by
+        have hsne : s.1 ≠ p := fun h => hs_ne.2 (Fin.ext h); have := s.2; omega
+      simp [Ne.symm hs_ne.1, hcol r s hslt]
+    · intro hmem; exact absurd (Finset.mem_univ r) hmem
+    · intro hmem; exact absurd (Finset.mem_univ ip) hmem
+
 /-- **Theorem 4 Part 2 (Sharp Parity Refinement)**: Under the Lemma 1 equivalence conditions
 and parity commutation $\mathbf{J}\mathbf{Q} = \mathbf{Q}\mathbf{J}$ in the Legendre basis,
 every entry $\mathbf{K}_{ip}$ with $i$ of opposite parity to $p$ ($i \not\equiv p \pmod 2$)
@@ -856,12 +1006,10 @@ theorem theorem4_parity_comm_refinement (p : ℕ)
     ∀ i : Fin (p + 1), i.1 < p → (i.1 % 2 ≠ p % 2) →
       K i ⟨p, Nat.lt_succ_self p⟩ = 0 := by
   let ip : Fin (p + 1) := ⟨p, Nat.lt_succ_self p⟩
-  have hcol := (legendre_mul_diffMatrix_eq_zero_iff p K).mp hKD
   have hInvComm := legendreParityMat_mul_massAdd_inv hJQ hMQ
   let w : Fin (p + 1) → ℝ := (legendreMassMatrix p + K)⁻¹.mulVec (legendreRightVec p)
   have hMKw_r : (legendreMassMatrix p + K).mulVec w = legendreRightVec p := by
-    dsimp [w]
-    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hMK, Matrix.one_mulVec]
+    dsimp [w]; rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hMK, Matrix.one_mulVec]
   have hJw_eq : (legendreParityMat p).mulVec w =
       (legendreMassMatrix p + K)⁻¹.mulVec (legendreLeftVec p) := by
     calc (legendreParityMat p).mulVec w
@@ -876,106 +1024,115 @@ theorem theorem4_parity_comm_refinement (p : ℕ)
   have hMKJw_l : (legendreMassMatrix p + K).mulVec ((legendreParityMat p).mulVec w) =
       legendreLeftVec p := by
     rw [hJw_eq, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hMK, Matrix.one_mulVec]
-  have hrow_eq : ∀ r : Fin (p + 1),
-      (legendreMassMatrix p + K).mulVec w r =
-        (2 / (2 * (r.1 : ℝ) + 1)) * w r + K r ip * w ip := by
-    intro r
-    simp only [Matrix.mulVec, dotProduct, Matrix.add_apply, legendreMassMatrix_apply]
-    by_cases hrp : r = ip
-    · subst hrp
-      rw [Finset.sum_eq_single ip]
-      · simp only [ite_true]; ring
-      · intro s _ hsip
-        have hip_s : ip ≠ s := fun h => hsip h.symm
-        have hslt : s.1 < p := by
-          have hne : s.1 ≠ p := fun h => hsip (Fin.ext h)
-          have := s.2; omega
-        simp [hip_s, hcol ip s hslt]
-      · intro hip_mem; exact absurd (Finset.mem_univ ip) hip_mem
-    · have hrlt : r.1 < p := by
-        have hne : r.1 ≠ p := fun h => hrp (Fin.ext h)
-        have := r.2; omega
-      rw [Finset.sum_eq_add r ip hrp]
-      · simp only [ite_true, hrp, ite_false, zero_add, hcol r r hrlt, add_zero]
-      · intro s _ hs_ne
-        have hsr : s ≠ r := hs_ne.1
-        have hsip : s ≠ ip := hs_ne.2
-        have hrs : r ≠ s := fun h => hsr h.symm
-        have hslt : s.1 < p := by
-          have hne : s.1 ≠ p := fun h => hsip (Fin.ext h)
-          have := s.2; omega
-        simp [hrs, hcol r s hslt]
-      · intro hr_mem; exact absurd (Finset.mem_univ r) hr_mem
-      · intro hip_mem; exact absurd (Finset.mem_univ ip) hip_mem
+  have hJmul : ∀ v : Fin (p + 1) → ℝ, ∀ r : Fin (p + 1),
+      (legendreParityMat p).mulVec v r = (-1 : ℝ) ^ r.1 * v r := fun v r => by
+    simp [Matrix.mulVec, dotProduct, legendreParityMat_apply]
   have hwp_ne : w ip ≠ 0 := by
     have hp_eq := congr_fun hMKw_r ip
-    rw [hrow_eq ip] at hp_eq
-    have hrp : legendreRightVec p ip = 1 := legendreRightVec_apply p ip
-    rw [hrp] at hp_eq
+    rw [legendreMassAdd_mulVec_of_mul_diffMatrix_eq_zero hKD w ip] at hp_eq
+    simp only [legendreRightVec_apply] at hp_eq
     intro h0
-    rw [h0, mul_zero, mul_zero, add_zero] at hp_eq
+    have h0' : w ⟨p, Nat.lt_succ_self p⟩ = 0 := h0
+    rw [h0', mul_zero, mul_zero, add_zero] at hp_eq
     norm_num at hp_eq
   intro i hilt hpar_ne
   have hri : (2 / (2 * (i.1 : ℝ) + 1)) * w i + K i ip * w ip = 1 := by
     have hi := congr_fun hMKw_r i
-    rw [hrow_eq i, legendreRightVec_apply] at hi
-    exact hi
+    rw [legendreMassAdd_mulVec_of_mul_diffMatrix_eq_zero hKD w i] at hi
+    simpa [legendreRightVec_apply, ip] using hi
   have hli : (2 / (2 * (i.1 : ℝ) + 1)) * ((-1 : ℝ) ^ i.1 * w i) +
       K i ip * ((-1 : ℝ) ^ p * w ip) = (-1 : ℝ) ^ i.1 := by
     have hi := congr_fun hMKJw_l i
-    have hip_ne : i ≠ ip := fun h => by
-      have := congr_arg Fin.val h; dsimp [ip] at this; omega
-    simp only [Matrix.mulVec, dotProduct, Matrix.add_apply, legendreMassMatrix_apply] at hi
-    rw [Finset.sum_eq_add i ip hip_ne] at hi
-    · simp only [ite_true, hip_ne, ite_false, zero_add, hcol i i hilt, add_zero,
-        legendreLeftVec_apply, legendreParityMat_apply, ip] at hi
-      have hsi : (∑ x : Fin (p + 1), (if i = x then (-1 : ℝ) ^ i.1 else 0) * w x) =
-          (-1 : ℝ) ^ i.1 * w i := by
-        rw [Finset.sum_eq_single i]
-        · simp
-        · intro x _ hxi; have hix : i ≠ x := fun h => hxi h.symm; simp [hix]
-        · intro hmem; exact absurd (Finset.mem_univ i) hmem
-      have hsp : (∑ x : Fin (p + 1),
-          (if (⟨p, Nat.lt_succ_self p⟩ : Fin (p + 1)) = x then (-1 : ℝ) ^ p else 0) * w x) =
-          (-1 : ℝ) ^ p * w ip := by
-        rw [Finset.sum_eq_single ip]
-        · simp [ip]
-        · intro x _ hxip
-          have hipx : (⟨p, Nat.lt_succ_self p⟩ : Fin (p + 1)) ≠ x :=
-            fun h => hxip (Fin.ext (congr_arg Fin.val h).symm)
-          simp [hipx]
-        · intro hmem; exact absurd (Finset.mem_univ ip) hmem
-      rw [hsi, hsp] at hi
-      exact hi
-    · intro s _ hs_ne
-      have hsi : s ≠ i := hs_ne.1
-      have hsip : s ≠ ip := hs_ne.2
-      have his : i ≠ s := fun h => hsi h.symm
-      have hslt : s.1 < p := by
-        have hne : s.1 ≠ p := fun h => hsip (Fin.ext h)
-        have := s.2; omega
-      simp [his, hcol i s hslt]
-    · intro hi_mem; exact absurd (Finset.mem_univ i) hi_mem
-    · intro hip_mem; exact absurd (Finset.mem_univ ip) hip_mem
+    rw [legendreMassAdd_mulVec_of_mul_diffMatrix_eq_zero hKD _ i] at hi
+    simpa [hJmul w i, hJmul w ip, legendreLeftVec_apply, ip] using hi
   have hprod : ((-1 : ℝ) ^ p - (-1 : ℝ) ^ i.1) * (K i ip * w ip) = 0 := by
     have hc := congr_arg₂ (· - (-1 : ℝ) ^ i.1 * ·) hli hri
     linear_combination hc
   have hsign_ne : (-1 : ℝ) ^ p - (-1 : ℝ) ^ i.1 ≠ 0 := by
-    rcases Nat.even_or_odd p with hp_ev | hp_od <;>
-      rcases Nat.even_or_odd i.1 with hi_ev | hi_od
+    rcases Nat.even_or_odd p with hp_ev | hp_od <;> rcases Nat.even_or_odd i.1 with hi_ev | hi_od
     · rw [Nat.even_iff] at hp_ev hi_ev; omega
     · rw [hp_ev.neg_one_pow, hi_od.neg_one_pow]; norm_num
     · rw [hp_od.neg_one_pow, hi_ev.neg_one_pow]; norm_num
     · rw [Nat.odd_iff] at hp_od hi_od; omega
-  have hkw : K i ip * w ip = 0 := (mul_eq_zero.mp hprod).resolve_left hsign_ne
+  exact (mul_eq_zero.mp ((mul_eq_zero.mp hprod).resolve_left hsign_ne)).resolve_right hwp_ne
+
+/-- Under Lemma 1 and FR conservativeness $(\hat{\mathbf{e}}^0)^T \mathbf{Q} = 0$ for $p \ge 1$,
+row $0$ entry $\mathbf{K}_{0p}$ also vanishes because $((\mathbf{M}+\mathbf{Q})^{-1}\mathbf{r})_0 =
+\tfrac{1}{2}$. -/
+theorem theorem4_parity_comm_row_zero_of_conservative {p : ℕ} (_hp : 1 ≤ p)
+    {K Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ}
+    (hMK : IsUnit (legendreMassMatrix p + K).det)
+    (hMQ : IsUnit (legendreMassMatrix p + Q).det)
+    (hKD : K * legendreDiffMatrix p = 0)
+    (hr : (legendreMassMatrix p + K)⁻¹.mulVec (legendreRightVec p) =
+      (legendreMassMatrix p + Q)⁻¹.mulVec (legendreRightVec p))
+    (hQ_left : ∀ j, Q 0 j = 0) :
+    K 0 ⟨p, Nat.lt_succ_self p⟩ = 0 := by
+  let ip : Fin (p + 1) := ⟨p, Nat.lt_succ_self p⟩
+  let w : Fin (p + 1) → ℝ := (legendreMassMatrix p + K)⁻¹.mulVec (legendreRightVec p)
+  have hMKw_r : (legendreMassMatrix p + K).mulVec w = legendreRightVec p := by
+    dsimp [w]; rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hMK, Matrix.one_mulVec]
+  have hwp_ne : w ip ≠ 0 := by
+    have hp_eq := congr_fun hMKw_r ip
+    rw [legendreMassAdd_mulVec_of_mul_diffMatrix_eq_zero hKD w ip] at hp_eq
+    simp only [legendreRightVec_apply] at hp_eq
+    intro h0
+    have h0' : w ⟨p, Nat.lt_succ_self p⟩ = 0 := h0
+    rw [h0', mul_zero, mul_zero, add_zero] at hp_eq
+    norm_num at hp_eq
+  have hw0 : w 0 = 1 / 2 := by
+    dsimp [w]; rw [hr]; simp only [Matrix.mulVec, dotProduct]
+    rw [Finset.sum_congr rfl fun j _ => by
+      rw [inv_legendreMassMatrix_add_row_zero hMQ hQ_left j, legendreRightVec_apply]]
+    simp
+  have h0_eq := congr_fun hMKw_r 0
+  rw [legendreMassAdd_mulVec_of_mul_diffMatrix_eq_zero hKD w 0] at h0_eq
+  simp only [Fin.val_zero, Nat.cast_zero, mul_zero, zero_add, div_one,
+    legendreRightVec_apply, hw0] at h0_eq
+  have hkw : K 0 ip * w ip = 0 := by dsimp [ip]; linarith
   exact (mul_eq_zero.mp hkw).resolve_right hwp_ne
 
-/-- **Explicit $p = 2$ Counterexample to Theorem 4 Part 2 (`README.md#formalization-notes`)**:
-For $p = 2$, taking $\mathbf{K} = \mathbf{Q} = E_{0, 2}$ (with entry $1$ at $(0, 2)$ and $0$
-elsewhere) satisfies all Lemma 1 equivalence conditions and $\mathbf{J}\mathbf{Q} =
-\mathbf{Q}\mathbf{J}$ (since $0 \equiv 2 \pmod 2$), yet $\mathbf{K}$ is not an ESFR matrix
-because $E_{0, 2} \neq \frac{c_2}{2}(\mathbf{D}^2)^T \mathbf{M} \mathbf{D}^2$ for all
-$c_2 \in \mathbb{R}$. -/
+/-- At $p = 2$, Theorem 4 Part 2 **does** hold once the standing FR conservation condition
+$(\hat{\mathbf{e}}^0)^T \mathbf{Q} = 0$ is included. -/
+theorem theorem4_parity_comm_p2_of_conservative
+    {K Q : Matrix (Fin 3) (Fin 3) ℝ}
+    (hMK : IsUnit (legendreMassMatrix 2 + K).det)
+    (hMQ : IsUnit (legendreMassMatrix 2 + Q).det)
+    (hKD : K * legendreDiffMatrix 2 = 0)
+    (hr : (legendreMassMatrix 2 + K)⁻¹.mulVec (legendreRightVec 2) =
+      (legendreMassMatrix 2 + Q)⁻¹.mulVec (legendreRightVec 2))
+    (hl : (legendreMassMatrix 2 + K)⁻¹.mulVec (legendreLeftVec 2) =
+      (legendreMassMatrix 2 + Q)⁻¹.mulVec (legendreLeftVec 2))
+    (hJQ : legendreParityMat 2 * Q = Q * legendreParityMat 2)
+    (hQ_left : ∀ j, Q 0 j = 0) :
+    ∃ c_2 : ℝ,
+      K = (c_2 / 2) •
+        ((legendreDiffMatrix 2 ^ 2)ᵀ * legendreMassMatrix 2 * legendreDiffMatrix 2 ^ 2) := by
+  have h02 := theorem4_parity_comm_row_zero_of_conservative
+    (by decide : 1 ≤ 2) hMK hMQ hKD hr hQ_left
+  have h12 := theorem4_parity_comm_refinement 2 hMK hMQ hKD hr hl hJQ ⟨1, by decide⟩ (by decide)
+    (by decide)
+  have hcol := (legendre_mul_diffMatrix_eq_zero_iff 2 K).mp hKD
+  refine ⟨K ⟨2, by decide⟩ ⟨2, by decide⟩ / (legendreLeadDerivConst 2) ^ 2, ?_⟩
+  rw [transpose_diffPow_p_mul_mass_mul_diffPow_p 2]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp only [Matrix.smul_apply, Matrix.diagonal_apply, smul_eq_mul]
+  · exact (hcol _ _ (by decide)).trans (by simp)
+  · exact (hcol _ _ (by decide)).trans (by simp)
+  · simpa using h02
+  · exact (hcol _ _ (by decide)).trans (by simp)
+  · exact (hcol _ _ (by decide)).trans (by simp)
+  · simpa using h12
+  · exact (hcol _ _ (by decide)).trans (by simp)
+  · exact (hcol _ _ (by decide)).trans (by simp)
+  · simp only [ite_true]
+    have hne : legendreLeadDerivConst 2 ≠ 0 := (legendreLeadDerivConst_pos 2).ne'
+    field_simp
+
+/-- **Explicit $p = 2$ Algebraic Counterexample to Theorem 4 Part 2**:
+Without the standing FR conservation condition, taking $\mathbf{K} = \mathbf{Q} = E_{0, 2}$ at
+$p = 2$ satisfies Lemma 1 and $\mathbf{J}\mathbf{Q} = \mathbf{Q}\mathbf{J}$ (since
+$0 \equiv 2 \pmod 2$), yet $\mathbf{K}$ is not an ESFR matrix. -/
 theorem theorem4_parity_comm_counterexample_p2 :
     let K : Matrix (Fin 3) (Fin 3) ℝ :=
       Matrix.of fun i j => if i.1 = 0 ∧ j.1 = 2 then 1 else 0
@@ -993,12 +1150,9 @@ theorem theorem4_parity_comm_counterexample_p2 :
       fin_cases i <;> fin_cases j <;> simp at hij <;> simp [K, legendreMassMatrix_apply]
     have hdet : (legendreMassMatrix 2 + K).det ≠ 0 := by
       rw [Matrix.det_of_isUpperTriangular htri, Fin.prod_univ_three]
-      simp [K, legendreMassMatrix_apply]
-      norm_num
+      simp [K, legendreMassMatrix_apply]; norm_num
     exact hdet.isUnit
-  · rw [legendre_mul_diffMatrix_eq_zero_iff]
-    intro i j hj
-    fin_cases j <;> simp at hj ⊢
+  · rw [legendre_mul_diffMatrix_eq_zero_iff]; intro i j hj; fin_cases j <;> simp at hj ⊢
   · ext i j
     simp only [Matrix.mul_apply, Fin.sum_univ_three, legendreParityMat_apply, Matrix.of_apply]
     fin_cases i <;> fin_cases j <;> norm_num
@@ -1006,6 +1160,94 @@ theorem theorem4_parity_comm_counterexample_p2 :
     rw [transpose_diffPow_p_mul_mass_mul_diffPow_p 2] at heq
     have h02 := congr_fun (congr_fun heq ⟨0, by omega⟩) ⟨2, by omega⟩
     simp at h02
+
+/-- **Sharp Conservative, Symmetric, Positive-Definite $p = 3$ Counterexample to Theorem 4 Part 2**:
+For $p = 3$, taking $\mathbf{Q} = \mathrm{diag}(0, \tfrac{1}{3}, 0, 0)$ and
+$\mathbf{K} = \tfrac{2}{21} E_{1, 3}$ satisfies **all** standing FR hypotheses (Theorem 3
+conservativeness, $\int_{-1}^1 g_R' = 1$, $\int_{-1}^1 g_L' = -1$, symmetry $\mathbf{Q}^T =
+\mathbf{Q}$, positive definiteness $\mathbf{M} + \mathbf{Q} \succ 0$, parity commutation
+$\mathbf{J}\mathbf{Q} = \mathbf{Q}\mathbf{J}$) and Lemma 1 ($\mathbf{H}_{FDG}(\mathbf{K},
+\alpha, \theta) = \mathbf{H}_{FR}(\mathbf{Q}, \alpha, \theta)$ for all $\alpha, \theta$), yet
+$\mathbf{K}$ is not an ESFR matrix. -/
+theorem theorem4_parity_comm_counterexample_p3 :
+    let Q : Matrix (Fin 4) (Fin 4) ℝ := Matrix.diagonal ![0, 1 / 3, 0, 0]
+    let K : Matrix (Fin 4) (Fin 4) ℝ :=
+      Matrix.of fun i j => if i.1 = 1 ∧ j.1 = 3 then 2 / 21 else 0
+    (∀ j, Q 0 j = 0) ∧ (∀ i, Q i 0 = 0) ∧ Q.IsSymm ∧ (legendreMassMatrix 3 + Q).PosDef ∧
+      legendreParityMat 3 * Q = Q * legendreParityMat 3 ∧
+      (∫ ξ in (-1 : ℝ)..1, corrRightDeriv (legendrePolyBasis 3) Q ξ = 1) ∧
+      (∫ ξ in (-1 : ℝ)..1, corrLeftDeriv (legendrePolyBasis 3) Q ξ = -1) ∧
+      IsUnit (legendreMassMatrix 3 + K).det ∧ K * legendreDiffMatrix 3 = 0 ∧
+      (∀ α θ : ℝ, fdgBlochOp (legendrePolyBasis 3) K α θ =
+        frBlochOp (legendrePolyBasis 3) Q α θ) ∧
+      ∀ c_3 : ℝ, K ≠ (c_3 / 2) •
+        ((legendreDiffMatrix 3 ^ 3)ᵀ * legendreMassMatrix 3 * legendreDiffMatrix 3 ^ 3) := by
+  let Q : Matrix (Fin 4) (Fin 4) ℝ := Matrix.diagonal ![0, 1 / 3, 0, 0]
+  let K : Matrix (Fin 4) (Fin 4) ℝ :=
+    Matrix.of fun i j => if i.1 = 1 ∧ j.1 = 3 then 2 / 21 else 0
+  have hQ_pos : (legendreMassMatrix 3 + Q).PosDef := by
+    have hdiag : legendreMassMatrix 3 + Q = Matrix.diagonal ![2, 1, 2 / 5, 2 / 7] := by
+      ext i j; fin_cases i <;> fin_cases j <;> simp [Q, legendreMassMatrix_apply] <;> norm_num
+    rw [hdiag, Matrix.posDef_iff_dotProduct_mulVec]
+    refine ⟨Matrix.diagonal_transpose _, fun {v} hv => ?_⟩
+    have hq : star v ⬝ᵥ (Matrix.diagonal ![2, 1, 2 / 5, 2 / 7]).mulVec v =
+        2 * (v 0) ^ 2 + (v 1) ^ 2 + (2 / 5) * (v 2) ^ 2 + (2 / 7) * (v 3) ^ 2 := by
+      simp [dotProduct, Matrix.mulVec_diagonal, Fin.sum_univ_four]; ring
+    rw [hq]
+    by_contra hle; push Not at hle
+    have hnn := fun i : Fin 4 => sq_nonneg (v i)
+    have hv0 : v 0 = 0 := by nlinarith [hnn 0, hnn 1, hnn 2, hnn 3]
+    have hv1 : v 1 = 0 := by nlinarith [hnn 0, hnn 1, hnn 2, hnn 3]
+    have hv2 : v 2 = 0 := by nlinarith [hnn 0, hnn 1, hnn 2, hnn 3]
+    have hv3 : v 3 = 0 := by nlinarith [hnn 0, hnn 1, hnn 2, hnn 3]
+    apply hv; ext i; fin_cases i <;> assumption
+  have hMQ : IsUnit (legendreMassMatrix 3 + Q).det := hQ_pos.det_pos.ne'.isUnit
+  have hMK : IsUnit (legendreMassMatrix 3 + K).det := by
+    have htri : (legendreMassMatrix 3 + K).BlockTriangular id := by
+      intro i j hij
+      fin_cases i <;> fin_cases j <;> simp at hij <;> simp [K, legendreMassMatrix_apply]
+    have hdet : (legendreMassMatrix 3 + K).det ≠ 0 := by
+      rw [Matrix.det_of_isUpperTriangular htri, Fin.prod_univ_four]
+      simp [K, legendreMassMatrix_apply]; norm_num
+    exact hdet.isUnit
+  have hKD : K * legendreDiffMatrix 3 = 0 := by
+    rw [legendre_mul_diffMatrix_eq_zero_iff]; intro i j hj; fin_cases j <;> simp [K] at hj ⊢
+  have hQ0l : ∀ j, Q 0 j = 0 := fun j => by fin_cases j <;> simp [Q]
+  have hQ0r : ∀ i, Q i 0 = 0 := fun i => by fin_cases i <;> simp [Q]
+  have hr : (legendreMassMatrix 3 + K)⁻¹.mulVec (legendreRightVec 3) =
+      (legendreMassMatrix 3 + Q)⁻¹.mulVec (legendreRightVec 3) := by
+    let w : Fin 4 → ℝ := ![1 / 2, 1, 5 / 2, 7 / 2]
+    have hwK : (legendreMassMatrix 3 + K).mulVec w = legendreRightVec 3 := by
+      ext i; fin_cases i <;> simp [w, K, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+        legendreMassMatrix_apply, legendreRightVec_apply] <;> norm_num
+    have hwQ : (legendreMassMatrix 3 + Q).mulVec w = legendreRightVec 3 := by
+      ext i; fin_cases i <;> simp [w, Q, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+        legendreMassMatrix_apply, legendreRightVec_apply] <;> norm_num
+    conv_lhs => rw [← hwK]
+    conv_rhs => rw [← hwQ]
+    rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hMK, Matrix.one_mulVec,
+      Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hMQ, Matrix.one_mulVec]
+  have hl : (legendreMassMatrix 3 + K)⁻¹.mulVec (legendreLeftVec 3) =
+      (legendreMassMatrix 3 + Q)⁻¹.mulVec (legendreLeftVec 3) := by
+    let w : Fin 4 → ℝ := ![1 / 2, -1, 5 / 2, -7 / 2]
+    have hwK : (legendreMassMatrix 3 + K).mulVec w = legendreLeftVec 3 := by
+      ext i; fin_cases i <;> simp [w, K, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+        legendreMassMatrix_apply, legendreLeftVec_apply] <;> norm_num
+    have hwQ : (legendreMassMatrix 3 + Q).mulVec w = legendreLeftVec 3 := by
+      ext i; fin_cases i <;> simp [w, Q, Matrix.mulVec, dotProduct, Fin.sum_univ_four,
+        legendreMassMatrix_apply, legendreLeftVec_apply] <;> norm_num
+    conv_lhs => rw [← hwK]
+    conv_rhs => rw [← hwQ]
+    rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hMK, Matrix.one_mulVec,
+      Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hMQ, Matrix.one_mulVec]
+  refine ⟨hQ0l, hQ0r, Matrix.isSymm_diagonal _, hQ_pos, ?_,
+    integral_corrRightDeriv_eq_one hMQ hQ0l hQ0r, integral_corrLeftDeriv_eq_neg_one hMQ hQ0l hQ0r,
+    hMK, hKD, fun α θ => fdg_eq_fr_blochOp_of_conds (legendrePolyBasis 3) hMK hMQ hKD hr hl α θ,
+    fun c_3 heq => ?_⟩
+  · ext i j; fin_cases i <;> fin_cases j <;> simp [legendreParityMat_apply]
+  · rw [transpose_diffPow_p_mul_mass_mul_diffPow_p 3] at heq
+    have h13 := congr_fun (congr_fun heq ⟨1, by omega⟩) ⟨3, by omega⟩
+    simp at h13
 
 /-! ## Section 3.4 Intersection Theorem: EESFR $\cap$ SSDG = ESFR -/
 
@@ -1017,6 +1259,120 @@ theorem ssdg_eq_esfr_of_mul_diffMatrix_eq_zero (p : ℕ) (c : Fin p → ℝ)
       ssdgFilterMatrix p c = (c_p / 2) •
         ((legendreDiffMatrix p ^ p)ᵀ * legendreMassMatrix p * legendreDiffMatrix p ^ p) :=
   theorem4_symm_fdg_eq_esfr p hKD (ssdgFilterMatrix_isSymm p c)
+
+private theorem symm_skew_inter_ssdg_eq_esfr (p : ℕ)
+    {Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ} {c : Fin p → ℝ}
+    (hQ_symm : Q.IsSymm)
+    (hQ_skew : Q * legendreDiffMatrix p + (legendreDiffMatrix p)ᵀ * Qᵀ = 0)
+    (hMQ : IsUnit (legendreMassMatrix p + Q).det)
+    (hMK : IsUnit (legendreMassMatrix p + ssdgFilterMatrix p c).det)
+    {α : ℝ} (hα0 : α ≠ 0) (hα2 : α ≠ 2)
+    (hEq : ∀ θ : ℝ,
+      fdgBlochOp (legendrePolyBasis p) (ssdgFilterMatrix p c) α θ =
+        frBlochOp (legendrePolyBasis p) Q α θ) :
+    ∃ c_p : ℝ,
+      ssdgFilterMatrix p c = (c_p / 2) •
+        ((legendreDiffMatrix p ^ p)ᵀ * legendreMassMatrix p * legendreDiffMatrix p ^ p) ∧
+      Q = (c_p / 2) •
+        ((legendreDiffMatrix p ^ p)ᵀ * legendreMassMatrix p * legendreDiffMatrix p ^ p) := by
+  obtain ⟨hKD, hr, _⟩ := (fdg_eq_fr_blochOp_iff (legendrePolyBasis p) hMK hMQ hα0 hα2).mp hEq
+  change ssdgFilterMatrix p c * legendreDiffMatrix p = 0 at hKD
+  obtain ⟨c_p, hK_esfr⟩ := ssdg_eq_esfr_of_mul_diffMatrix_eq_zero p c hKD
+  let K := ssdgFilterMatrix p c
+  let ip : Fin (p + 1) := ⟨p, Nat.lt_succ_self p⟩
+  let w : Fin (p + 1) → ℝ := (legendreMassMatrix p + K)⁻¹.mulVec (legendreRightVec p)
+  have hMKw : (legendreMassMatrix p + K).mulVec w = legendreRightVec p := by
+    dsimp [w]; rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hMK, Matrix.one_mulVec]
+  have hMQw : (legendreMassMatrix p + Q).mulVec w = legendreRightVec p := by
+    have hwQ : w = (legendreMassMatrix p + Q)⁻¹.mulVec (legendreRightVec p) := hr
+    rw [hwQ, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hMQ, Matrix.one_mulVec]
+  have hΔw : (Q - K).mulVec w = 0 := by
+    have hdiff : (legendreMassMatrix p + Q).mulVec w - (legendreMassMatrix p + K).mulVec w = 0 := by
+      rw [hMQw, hMKw, sub_self]
+    rw [Matrix.add_mulVec, Matrix.add_mulVec] at hdiff
+    ext i; have hi := congr_fun hdiff i
+    simp only [Matrix.sub_mulVec, Pi.sub_apply, Pi.add_apply, Pi.zero_apply] at hi ⊢; linarith
+  have hK_symm : K.IsSymm := ssdgFilterMatrix_isSymm p c
+  have hΔ_symm : (Q - K).IsSymm := by
+    ext i j; simp only [Matrix.transpose_sub, Matrix.sub_apply, hQ_symm.eq, hK_symm.eq]
+  have hK_skew : K * legendreDiffMatrix p + (legendreDiffMatrix p)ᵀ * Kᵀ = 0 := by
+    change K * legendreDiffMatrix p = 0 at hKD
+    rw [hKD, zero_add, ← Matrix.transpose_mul, hKD, Matrix.transpose_zero]
+  have hΔ_skew : (Q - K) * legendreDiffMatrix p + (legendreDiffMatrix p)ᵀ * (Q - K)ᵀ = 0 := by
+    rw [Matrix.sub_mul, Matrix.transpose_sub, Matrix.mul_sub]
+    ext i j
+    have h1 := congr_fun (congr_fun hQ_skew i) j
+    have h2 := congr_fun (congr_fun hK_skew i) j
+    simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.zero_apply] at h1 h2 ⊢; linarith
+  have hwp : w ip ≠ 0 := by
+    have hK_diag : K = Matrix.diagonal fun i : Fin (p + 1) =>
+        if i.1 = p then (legendreLeadDerivConst p) ^ 2 * c_p else 0 := by
+      rw [show K = ssdgFilterMatrix p c from rfl, hK_esfr,
+        transpose_diffPow_p_mul_mass_mul_diffPow_p p]
+      ext i j; simp only [Matrix.smul_apply, Matrix.diagonal_apply, smul_eq_mul]; split_ifs <;> ring
+    have hp_eq := congr_fun hMKw ip
+    simp only [Matrix.mulVec, dotProduct, Matrix.add_apply, legendreMassMatrix_apply, hK_diag,
+      Matrix.diagonal_apply, legendreRightVec_apply] at hp_eq
+    rw [Finset.sum_eq_single ip] at hp_eq
+    · simp only [ite_true, ip] at hp_eq
+      intro h0; rw [h0, mul_zero] at hp_eq; norm_num at hp_eq
+    · intro s _ hs0; have hip_s : ip ≠ s := fun h => hs0 h.symm; simp [hip_s]
+    · intro hmem; exact absurd (Finset.mem_univ ip) hmem
+  have hΔ0 : Q - K = 0 := eq_zero_of_symm_skew_mulVec_eq_zero p hΔ_symm hΔ_skew hΔw hwp
+  refine ⟨c_p, hK_esfr, ?_⟩; rw [sub_eq_zero.mp hΔ0, ← hK_esfr]
+
+/-- **Section 3.4 General Intersection Theorem (`paper.tex` lines 465–481)**:
+For any polynomial degree $p$ and any non-upwind, non-downwind flux ($\alpha \notin \{0, 2\}$),
+if a general EESFR scheme `IsGeneralEESFR p Q` and a general SSDG scheme $\mathbf{K}_{SSDG}(c)$
+produce the same Bloch operator (with $\mathbf{M} + \mathbf{K}_{SSDG}$ invertible), then both
+collapse to the exact same classical ESFR scheme
+$\frac{c_p}{2}(\mathbf{D}^p)^T\mathbf{M}\mathbf{D}^p$. -/
+theorem general_eesfr_inter_ssdg_eq_esfr (p : ℕ)
+    {Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ} {c : Fin p → ℝ}
+    (hQ : IsGeneralEESFR p Q)
+    (hMK : IsUnit (legendreMassMatrix p + ssdgFilterMatrix p c).det)
+    {α : ℝ} (hα0 : α ≠ 0) (hα2 : α ≠ 2)
+    (hEq : ∀ θ : ℝ,
+      fdgBlochOp (legendrePolyBasis p) (ssdgFilterMatrix p c) α θ =
+        frBlochOp (legendrePolyBasis p) Q α θ) :
+    ∃ c_p : ℝ,
+      ssdgFilterMatrix p c = (c_p / 2) •
+        ((legendreDiffMatrix p ^ p)ᵀ * legendreMassMatrix p * legendreDiffMatrix p ^ p) ∧
+      Q = (c_p / 2) •
+        ((legendreDiffMatrix p ^ p)ᵀ * legendreMassMatrix p * legendreDiffMatrix p ^ p) := by
+  rw [IsGeneralEESFR_def] at hQ
+  exact symm_skew_inter_ssdg_eq_esfr p hQ.2.2.1 hQ.2.2.2.1
+    hQ.2.2.2.2.1.det_pos.ne'.isUnit hMK hα0 hα2 hEq
+
+/-- Reverse inclusion of Section 3.4 (`paper.tex` lines 465–481): for $p \ge 1$ and any
+$c_p > c_{ESFR}^-$, the classical ESFR matrix lies in both `IsGeneralEESFR p` and the general
+SSDG family `ssdgFilterMatrix p`. -/
+theorem esfr_mem_general_eesfr_and_ssdg {p : ℕ} (hp : 1 ≤ p) {c_p : ℝ}
+    (hc : esfrMinus p < c_p) :
+    IsGeneralEESFR p (esfrFilterMatrix p c_p) ∧
+      ∃ c : Fin p → ℝ, esfrFilterMatrix p c_p = ssdgFilterMatrix p c := by
+  rw [IsGeneralEESFR_def]
+  refine ⟨⟨(esfr_conservative hp c_p).1, (esfr_conservative hp c_p).2,
+    esfrFilterMatrix_isSymm p c_p, ?_, (esfr_posDef_iff p c_p).mpr hc, ?_⟩, ?_⟩
+  · have hKD := esfrFilterMatrix_mul_derivMatrix_eq_zero p c_p
+    rw [hKD, zero_add, ← Matrix.transpose_mul, hKD, Matrix.transpose_zero]
+  · ext i j
+    simp only [Matrix.mul_apply, legendreParityMat_apply, esfrFilterMatrix_apply]
+    rw [Finset.sum_eq_single i (fun k _ hki => by simp [Ne.symm hki])
+        (fun h => absurd (Finset.mem_univ i) h),
+      Finset.sum_eq_single j (fun k _ hkj => by simp [hkj])
+        (fun h => absurd (Finset.mem_univ j) h)]
+    by_cases hij : i = j
+    · subst hij; simp only [ite_true]; split_ifs <;> ring
+    · simp [hij]
+  · refine ⟨fun k => if k.1 = p - 1 then c_p else 0, ?_⟩
+    rw [ssdgFilterMatrix_def, esfrFilterMatrix_def]
+    let kp : Fin p := ⟨p - 1, Nat.sub_lt hp zero_lt_one⟩
+    rw [Finset.sum_eq_single kp]
+    · have hkp : kp.1 + 1 = p := by dsimp [kp]; omega
+      simp only [kp, ite_true, hkp]; rw [smul_smul]; ring_nf
+    · intro k _ hkne; have hk_ne : k.1 ≠ p - 1 := fun h => hkne (Fin.ext h); simp [hk_ne]
+    · intro hmem; exact absurd (Finset.mem_univ kp) hmem
 
 /-- **Section 3.4 Intersection Theorem (`paper.tex` lines 465–481)**:
 For $p \ge 2$ and any non-upwind, non-downwind numerical flux ($\alpha \notin \{0, 2\}$), if a
@@ -1039,140 +1395,16 @@ theorem eesfr_inter_ssdg_eq_esfr {p : ℕ} (hp : 2 ≤ p)
           ((legendreDiffMatrix p ^ p)ᵀ * legendreMassMatrix p * legendreDiffMatrix p ^ p) ∧
         eesfrMatrix p q₀ q₁ = (c_p / 2) •
           ((legendreDiffMatrix p ^ p)ᵀ * legendreMassMatrix p * legendreDiffMatrix p ^ p) := by
-  obtain ⟨hKD, hr, _⟩ :=
-    (fdg_eq_fr_blochOp_iff (legendrePolyBasis p) hMK hMQ hα0 hα2).mp hEq
-  obtain ⟨c_p, hK_esfr⟩ := ssdg_eq_esfr_of_mul_diffMatrix_eq_zero p c hKD
-  let K := ssdgFilterMatrix p c
-  let Q := eesfrMatrix p q₀ q₁
-  let ip : Fin (p + 1) := ⟨p, Nat.lt_succ_self p⟩
-  let ip1 : Fin (p + 1) := ⟨p - 1, by omega⟩
-  let ip2 : Fin (p + 1) := ⟨p - 2, by omega⟩
-  let w : Fin (p + 1) → ℝ := (legendreMassMatrix p + K)⁻¹.mulVec (legendreRightVec p)
-  have hMKw : (legendreMassMatrix p + K).mulVec w = legendreRightVec p := by
-    dsimp [w]
-    rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hMK, Matrix.one_mulVec]
-  have hMQw : (legendreMassMatrix p + Q).mulVec w = legendreRightVec p := by
-    have hwQ : w = (legendreMassMatrix p + Q)⁻¹.mulVec (legendreRightVec p) := hr
-    rw [hwQ, Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv _ hMQ, Matrix.one_mulVec]
-  have hKw_diff : (K - Q).mulVec w = 0 := by
-    have hdiff : (legendreMassMatrix p + K).mulVec w - (legendreMassMatrix p + Q).mulVec w = 0 := by
-      rw [hMKw, hMQw, sub_self]
-    rw [Matrix.add_mulVec, Matrix.add_mulVec] at hdiff
-    have hsub : K.mulVec w - Q.mulVec w = 0 := by
-      ext i
-      have hi := congr_fun hdiff i
-      simp only [Pi.sub_apply, Pi.add_apply, Pi.zero_apply] at hi ⊢
-      linarith
-    rw [Matrix.sub_mulVec]
-    exact hsub
-  have hK_diag : K = Matrix.diagonal fun i : Fin (p + 1) =>
-      if i.1 = p then (legendreLeadDerivConst p) ^ 2 * c_p else 0 := by
-    rw [show K = ssdgFilterMatrix p c from rfl, hK_esfr,
-      transpose_diffPow_p_mul_mass_mul_diffPow_p p]
-    ext i j
-    simp only [Matrix.smul_apply, Matrix.diagonal_apply, smul_eq_mul]
-    split_ifs <;> ring
-  have hwp1 : w ip1 = (2 * (p : ℝ) - 1) / 2 := by
-    have h1 := congr_fun hMKw ip1
-    simp only [Matrix.mulVec, dotProduct, Matrix.add_apply, legendreMassMatrix_apply, hK_diag,
-      Matrix.diagonal_apply, legendreRightVec_apply] at h1
-    rw [Finset.sum_eq_single ip1] at h1
-    · have hne1p : ip1.1 ≠ p := by dsimp [ip1]; omega
-      have hcast1 : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - 1 := by rw [Nat.cast_sub (by omega)]; norm_num
-      simp only [ite_true, ip1, hne1p, ite_false, add_zero, hcast1] at h1
-      have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp
-      have hpos1 : 2 * ((p : ℝ) - 1) + 1 ≠ 0 := by linarith
-      have hw_mul : (2 / (2 * ((p : ℝ) - 1) + 1)) * w ⟨p - 1, by omega⟩ = 1 := h1
-      have hw_val : w ⟨p - 1, by omega⟩ = (2 * ((p : ℝ) - 1) + 1) / 2 := by
-        field_simp [hpos1] at hw_mul ⊢
-        linarith
-      dsimp [ip1]
-      linarith
-    · intro s _ hs1
-      have hip1_s : ip1 ≠ s := fun h => hs1 h.symm
-      simp [hip1_s]
-    · intro hmem; exact absurd (Finset.mem_univ ip1) hmem
-  have hwp_ne : w ip ≠ 0 := by
-    have hp_eq := congr_fun hMKw ip
-    simp only [Matrix.mulVec, dotProduct, Matrix.add_apply, legendreMassMatrix_apply, hK_diag,
-      Matrix.diagonal_apply, legendreRightVec_apply] at hp_eq
-    rw [Finset.sum_eq_single ip] at hp_eq
-    · simp only [ite_true, ip] at hp_eq
-      intro h0
-      rw [h0, mul_zero] at hp_eq
-      norm_num at hp_eq
-    · intro s _ hs0
-      have hip_s : ip ≠ s := fun h => hs0 h.symm
-      simp [hip_s]
-    · intro hmem; exact absurd (Finset.mem_univ ip) hmem
+  obtain ⟨c_p, hK_esfr, hQ_esfr⟩ := symm_skew_inter_ssdg_eq_esfr p
+    (eesfrMatrix_isSymm p q₀ q₁) (eesfrMatrix_mul_diffMatrix_skew hp q₀ q₁) hMQ hMK hα0 hα2 hEq
+  have hdiag := hQ_esfr
+  rw [transpose_diffPow_p_mul_mass_mul_diffPow_p p] at hdiag
+  have h11 := congr_fun (congr_fun hdiag ⟨p - 1, by omega⟩) ⟨p - 1, by omega⟩
+  have hpp := congr_fun (congr_fun hdiag ⟨p, Nat.lt_succ_self p⟩) ⟨p, Nat.lt_succ_self p⟩
   have hq1 : q₁ = 0 := by
-    have hp2 : 2 ≤ p := hp
-    have h1 := congr_fun hKw_diff ip1
-    simp only [Matrix.mulVec, dotProduct, Matrix.sub_apply, hK_diag, Matrix.diagonal_apply,
-      Pi.zero_apply] at h1
-    rw [Finset.sum_eq_single ip1] at h1
-    · have hne1p : ip1.1 ≠ p := by dsimp [ip1]; omega
-      have hQ11 : Q ip1 ip1 = q₁ := by
-        dsimp [Q, ip1]
-        rw [eesfrMatrix_apply]
-        split_ifs with ha1 ha2 ha3
-        · rcases ha1 with ⟨h1', _⟩ | ⟨h1', _⟩ <;> omega
-        · rfl
-        · exact absurd ⟨rfl, rfl⟩ ha2
-        · exact absurd ⟨rfl, rfl⟩ ha2
-      simp only [ite_true, hne1p, ite_false, hQ11] at h1
-      have hwp1_ne : w ip1 ≠ 0 := by
-        rw [hwp1]
-        have hp2' : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp
-        linarith
-      have hmul0 : q₁ * w ip1 = 0 := by linarith
-      exact (mul_eq_zero.mp hmul0).resolve_right hwp1_ne
-    · intro s _ hs1
-      have hip1_s : ip1 ≠ s := fun h => hs1 h.symm
-      have hsne : s.1 ≠ p - 1 := fun h => hs1 (Fin.ext (by dsimp [ip1]; exact h))
-      have hQ1s : Q ip1 s = 0 := by
-        dsimp [Q, ip1]
-        rw [eesfrMatrix_apply]
-        split_ifs with ha1 ha2 ha3
-        · rcases ha1 with ⟨h1', _⟩ | ⟨h1', _⟩ <;> (dsimp at h1'; omega)
-        · exact absurd ha2.2 hsne
-        · have h1p : p - 1 = p := ha3.1
-          omega
-        · rfl
-      simp only [hip1_s, ite_false, zero_sub, hQ1s, neg_zero, zero_mul]
-    · intro hmem; exact absurd (Finset.mem_univ ip1) hmem
+    simp [eesfrMatrix_apply, show p - 1 ≠ p - 2 by omega, show p - 1 ≠ p by omega] at h11; linarith
   have hq0 : q₀ = (legendreLeadDerivConst p) ^ 2 * c_p := by
-    have hp2 : 2 ≤ p := hp
-    have hp_eq := congr_fun hKw_diff ip
-    simp only [Matrix.mulVec, dotProduct, Matrix.sub_apply, hK_diag, Matrix.diagonal_apply,
-      Pi.zero_apply] at hp_eq
-    rw [Finset.sum_eq_single ip] at hp_eq
-    · have hQpp : Q ip ip = q₀ := by
-        dsimp [Q, ip]
-        rw [eesfrMatrix_apply]
-        split_ifs with ha1 ha2 ha3
-        · rcases ha1 with ⟨h1', _⟩ | ⟨_, h2'⟩ <;> omega
-        · have : p = p - 1 := ha2.1
-          omega
-        · rfl
-        · exact absurd ⟨rfl, rfl⟩ ha3
-      simp only [ite_true, ip, hQpp] at hp_eq
-      have hsub0 := (mul_eq_zero.mp hp_eq).resolve_right hwp_ne
-      linarith
-    · intro s _ hs0
-      have hip_s : ip ≠ s := fun h => hs0 h.symm
-      have hsne : s.1 ≠ p := fun h => hs0 (Fin.ext (by dsimp [ip]; exact h))
-      have hQps : Q ip s = 0 := by
-        dsimp [Q, ip]
-        rw [eesfrMatrix_apply]
-        split_ifs with ha1 ha2 ha3
-        · simp [hq1]
-        · omega
-        · exact absurd ha3.2 hsne
-        · rfl
-      simp only [hip_s, ite_false, zero_sub, hQps, neg_zero, zero_mul]
-    · intro hmem; exact absurd (Finset.mem_univ ip) hmem
-  refine ⟨hq1, c_p, hq0, hK_esfr, ?_⟩
-  rw [hq0, hq1, eesfrMatrix_q1_zero hp]
+    simp [eesfrMatrix_apply, show p ≠ p - 2 by omega, show p ≠ p - 1 by omega] at hpp; linarith
+  exact ⟨hq1, c_p, hq0, hK_esfr, hQ_esfr⟩
 
 end Papers.arxiv_2510_15043

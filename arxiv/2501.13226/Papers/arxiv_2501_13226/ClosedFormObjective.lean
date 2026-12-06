@@ -28,14 +28,14 @@ of Kriouile, Assaad, and Soleymani (`arXiv:2501.13226v1`), together with ergodic
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.13226».summable_nat_mul_stationaryDist`,
-  `Papers.«arxiv-2501.13226».steadyStateAoSI_eq`,
-  `Papers.«arxiv-2501.13226».steadyStateCompressedFrac_eq`,
-  `Papers.«arxiv-2501.13226».steadyStateUncompressedFrac_eq`,
-  `Papers.«arxiv-2501.13226».closedFormCost`,
-  `Papers.«arxiv-2501.13226».steadyStateTotalCost_eq_closedFormCost`.
-* `Papers.«arxiv-2501.13226».tendsto_expectedFiniteAvgCost_multiThresholdPolicy`,
-  `Papers.«arxiv-2501.13226».longRunAvgCost_multiThresholdPolicy`.
+* `Papers.arxiv_2501_13226.summable_nat_mul_stationaryDist`,
+  `Papers.arxiv_2501_13226.steadyStateAoSI_eq`,
+  `Papers.arxiv_2501_13226.steadyStateCompressedFrac_eq`,
+  `Papers.arxiv_2501_13226.steadyStateUncompressedFrac_eq`,
+  `Papers.arxiv_2501_13226.closedFormCost`,
+  `Papers.arxiv_2501_13226.steadyStateTotalCost_eq_closedFormCost`.
+* `Papers.arxiv_2501_13226.tendsto_expectedFiniteAvgCost_multiThresholdPolicy`,
+  `Papers.arxiv_2501_13226.longRunAvgCost_multiThresholdPolicy`.
 
 ## Source correspondence
 
@@ -44,7 +44,7 @@ and Table I (lines 417–503).
 
 ## Formalization notes
 
-See `Papers/arxiv-2501.13226/StationaryDistribution.lean` and `Papers/arxiv-2501.13226/README.md`
+See `Papers/arxiv_2501_13226/StationaryDistribution.lean` and `README.md`
 regarding the Section III.B.1 (line 361) expression `f = (1 - r_0)(1 - ρ)`.
 -/
 
@@ -320,6 +320,7 @@ theorem steadyStateUncompressedFrac_eq {r₀ r₁ ρ p q : ℝ} (hr₀₁ : r₀
 
 /-- Closed-form steady-state objective function `F(n₁, n₂)` from Table I
 (Eq. (18), lines 483–498 of `main_appendix_conf.tex`). -/
+@[nolint defsWithUnderscore]
 def closedFormCost (r₀ r₁ ρ p q lam₁ lam₂ : ℝ) (n₁ n₂ : ℕ) : ℝ :=
   let a := dtmcA r₁; let b := dtmcB r₁ ρ p; let c := dtmcC r₁ ρ q
   let d := dtmcD r₀; let e := dtmcE r₀ ρ p; let f := dtmcF r₀ ρ q

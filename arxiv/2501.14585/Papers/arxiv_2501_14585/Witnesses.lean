@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Derek Egolf, Stavros Tripakis,
    "Accelerating Protocol Synthesis and Detecting Unrealizability with Interpretation
-   Reduction", arXiv:2501.14585, https://arxiv.org/abs/2501.14585. Original paper copyright (c)
+   Reduction", arXiv:2501.14585v1, https://arxiv.org/abs/2501.14585. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,15 +15,15 @@ import Mathlib.Data.Fintype.Option
 import Mathlib.Tactic.IntervalCases
 
 /-!
-# Intended-Domain Non-Vacuity Witnesses and Case-1 Discrepancy Counterexamples
+# Intended-Domain Non-Vacuity Witnesses and Statement Discrepancy Counterexamples
 
 This module provides:
 1. Unconditional, non-degenerate intended-domain joint-hypothesis witnesses for the
    protocol-sketch, grammar-reduction, counterexample, and `Synth` theorems (`Problem 1`,
-   `Lemmas 1–7`, `Corollary 1`, `Theorems 1–5`, `Appendix Lemma A.1`) on concrete multi-state,
-   multi-action sketches with infinite expression grammars and finite interpretation quotients.
-2. Compiling counterexample theorems under standard Lean axioms verifying the two Case-1
-   statement discrepancies documented in `Papers/arxiv_2501_14585/README.md`
+   `Lemmas 1–8`, `Corollary 1`, `Theorems 1–5`) on concrete multi-state, multi-action sketches
+   with infinite expression grammars and finite interpretation quotients.
+2. Compiling counterexample theorems under standard Lean axioms verifying the two
+   statement discrepancies documented in `README.md`
    (`## Formalization Notes`):
    - `not_piLiveLiteral_exact`: the literal prose for `Acts_strong^(s)` (`main.tex:678-679`),
      which omits excluding actions taken in the loop, makes `π_live` under-pruning and refutes
@@ -31,8 +31,8 @@ This module provides:
      (`piLive`) restores exactness (`piLive_isExact`).
    - `not_piStutAltLiteral_exact`: the literal formula for `χ_deadlocked`
      (`main.tex:1443-1452`), which quantifies over all actions `Acts` rather than can-enable
-     actions, makes `π_stut_alt` over-pruning and refutes Appendix Lemma A.1
-     (`lem:pruning-stut-alt`); restricting to can-enable actions (`piStutAlt`) restores
+     actions, makes `π_stut_alt` over-pruning and refutes Lemma 8 (Appendix A,
+     `lem:pruning-stut-alt`); restricting to can-enable actions (`piStutAlt`) restores
      exactness (`piStutAlt_isExact`).
 
 ## Main results
@@ -162,7 +162,7 @@ theorem fullBoolGrammar_language_infinite (Var : Type) :
         exact congrArg Nat.succ (ih (congrFun hargs 0))
   exact Set.infinite_of_injective_forall_mem hinj (fun k ↦ mem_fullBoolGrammar_language _)
 
-/-! ### Case-1 Counterexample 1: Literal `main.tex:678` `π_live` (`Acts_strong^(s)`) -/
+/-! ### Counterexample 1: Literal `main.tex:678` `π_live` (`Acts_strong^(s)`) -/
 
 /-- Two-state, two-action sketch refuting exactness of literal `main.tex:678` `π_live`:
 action `false` (`A`) is strongly fair with pre-hole `hA` and fixed post `v' = true`;
@@ -171,9 +171,9 @@ action `true` (`B`) is unfair with fixed pre `True` and fixed post `v' = false`.
 def liveCexSketch :
     ProtocolSketch.{0, 0, 0, 0, 0, 0, 0} Unit Bool Empty emptyDataVal (BoolOp Unit) where
   varSrt _ := none
-  init s := s () = ULift.up false
+  init := { s | s () = ULift.up false }
   fairness a := if a then .none else .strong
-  fixedPre _ _ := True
+  fixedPre _ := Set.univ
   PreHole := Unit
   preAction _ := false
   preGrammar _ := fullBoolGrammar Unit
@@ -205,7 +205,7 @@ def liveCexLasso : Lasso liveCexSketch.State Bool where
 /-- Liveness property violated by `liveCexLasso`: states must always satisfy `v = true`. -/
 @[expose]
 def liveCexProp : ProtocolProperty liveCexSketch.State where
-  safety _ := True
+  safety := Set.univ
   liveness := ⟨{ ss | ∀ n, ss n () = ULift.up true }⟩
 
 /-- `liveCexSketch` has no post-holes. -/
@@ -237,7 +237,7 @@ def liveCexComp2 : Completion liveCexSketch where
     | pre _ => exact mem_fullBoolGrammar_language _
     | post p => exact (liveCexSketch_noPostHole p).elim
 
-/-- **Case-1 Disproof 1** (`main.tex:678-679`, `lem:pruning-live`):
+/-- **Literal-Prose Counterexample 1** (`main.tex:678-679`, `lem:pruning-live`):
 Under the literal prose definition of `Acts_strong^(s)` (omitting `a ∉ L.loopActions`),
 there exists a concrete 2-state, 2-action sketch `S`, a liveness counterexample `L` of
 completion `e₁`, and a completion `e₂` such that `e₂ ⊨ piLiveLiteral L e₁` yet `L` remains
@@ -305,7 +305,7 @@ theorem not_piLiveLiteral_exact :
         (liveCexLasso.stateAt_mem_cycleStates (i := 1) (Nat.zero_le 1) (by decide))
     refine ⟨liveState1, hs1, ?_⟩
     rw [satisfies_chiEnable_iff]
-    have hdis1 : ¬ liveCexComp1.toProtocol.enabled false liveState1 := by
+    have hdis1 : liveState1 ∉ liveCexComp1.toProtocol.enabled false := by
       intro hen
       have hpre := ((liveCexComp1.toProtocol_enabled_iff false liveState1).mp hen).2 () rfl
       change false = true at hpre
@@ -319,7 +319,7 @@ theorem not_piLiveLiteral_exact :
     (piLiveLiteral liveCexLasso liveCexComp1)).mp hexact liveCexComp2
   exact hiff.mp hsat2 ((Protocol.isCounterexample_liveness _ _ _).mpr hcex2)
 
-/-! ### Case-1 Counterexample 2: Literal `main.tex:1443-1452` `π_stut_alt` (`χ_deadlocked`) -/
+/-! ### Counterexample 2: Literal `main.tex:1443-1452` `π_stut_alt` (`χ_deadlocked`) -/
 
 /-- Two-state, two-action sketch refuting exactness of literal Appendix A `π_stut_alt`:
 action `false` (`A₁`) is strongly fair, can-enable at `s₀`, has pre-hole `h₁`, and self-loops;
@@ -329,9 +329,9 @@ pre-holes. -/
 def stutAltCexSketch :
     ProtocolSketch.{0, 0, 0, 0, 0, 0, 0} Unit Bool Empty emptyDataVal (BoolOp Unit) where
   varSrt _ := none
-  init s := s () = ULift.up false
+  init := { s | s () = ULift.up false }
   fairness a := if a then .none else .strong
-  fixedPre a s := if a then s () = ULift.up true else True
+  fixedPre a := { s | if a then s () = ULift.up true else True }
   PreHole := Unit
   preAction _ := false
   preGrammar _ := fullBoolGrammar Unit
@@ -355,7 +355,7 @@ def stutCexRun : FiniteRun stutAltCexSketch.State Bool where
 /-- Liveness property violated by stuttering at `s₀`: eventually `v = true`. -/
 @[expose]
 def stutCexProp : ProtocolProperty stutAltCexSketch.State where
-  safety _ := True
+  safety := Set.univ
   liveness := ⟨{ ss | ∃ n, ss n () = ULift.up true }⟩
 
 /-- Completion `e₁` enabling `A₁` (`h₁ := true`). -/
@@ -388,7 +388,7 @@ def stutCexComp2 : Completion stutAltCexSketch where
       have his := p.isHole
       simp [stutAltCexSketch] at his
 
-/-- **Case-1 Disproof 2** (`main.tex:1443-1452`, `lem:pruning-stut-alt`):
+/-- **Literal-Formula Counterexample 2** (`main.tex:1443-1452`, `lem:pruning-stut-alt`):
 Under the literal formula for `χ_deadlocked` quantifying over all actions `A ∈ Acts` rather
 than can-enable actions, there exists a concrete 2-state, 2-action sketch `S`, a stuttering
 counterexample `r` of completion `e₁`, and a completion `e₂` such that `e₂ ⊭ piStutAltLiteral`
@@ -428,8 +428,8 @@ theorem not_piStutAltLiteral_exact :
       change false = true at ht
       cases ht
     · rw [ProtocolSketch.canEnable_iff] at hcan
-      change ULift.up false = ULift.up true at hcan
-      cases hcan
+      have hcan' : stutState0 () = ULift.up true := hcan
+      cases hcan'
   have hnotCex2 : ¬ stutCexComp2.toProtocol.IsStutteringCex stutCexProp stutCexRun := by
     intro h
     exact ((Protocol.isStutteringCex_iff _ _ _).mp h).2.2.2 hdead2
@@ -467,9 +467,9 @@ infinite boolean-formula grammars (`fullBoolGrammar Bool`, 4 distinct states). -
 def demoSketch :
     ProtocolSketch.{0, 0, 0, 0, 0, 0, 0} Bool Bool Empty emptyDataVal (BoolOp Bool) where
   varSrt _ := none
-  init s := s false = ULift.up false ∧ s true = ULift.up false
+  init := { s | s false = ULift.up false ∧ s true = ULift.up false }
   fairness a := if a then .weak else .strong
-  fixedPre a s := if a then s false = ULift.up true else True
+  fixedPre a := { s | if a then s false = ULift.up true else True }
   PreHole := Unit
   preAction _ := false
   preGrammar _ := fullBoolGrammar Bool
@@ -513,14 +513,14 @@ theorem demoSketch_hasFiniteQuotients :
 all reachable states). -/
 @[expose]
 def demoRealizableProp : ProtocolProperty demoSketch.State where
-  safety _ := True
+  safety := Set.univ
   liveness := ⟨Set.univ⟩
 
 /-- Unrealizable safety property on `demoSketch`: requires `v_false = true` at every state
 (violated immediately by the initial state `(false, false)` regardless of hole completions). -/
 @[expose]
 def demoUnrealizableProp : ProtocolProperty demoSketch.State where
-  safety ss := ∀ s ∈ ss, s false = ULift.up true
+  safety := { ss | ∀ s ∈ ss, s false = ULift.up true }
   liveness := ⟨Set.univ⟩
 
 /-- A valid completion of `demoSketch` satisfying `demoRealizableProp` (fills pre-hole with

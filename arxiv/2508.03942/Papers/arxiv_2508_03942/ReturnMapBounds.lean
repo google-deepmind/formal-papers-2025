@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 /-!
 # Eventual Boundedness and Uniform Travel-Time Bounds for the Repelling Return Map
 
-Formalizes Corollary 1 (`\label{thm:bounds}`, `main.tex:929–935`) of `arXiv:2508.03942` under
+Formalizes Corollary 1 (`main.tex:929–935`) of `arXiv:2508.03942` under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Exponential decay and Lyapunov quadratic norm**: operator exponential bounds from Hurwitz
@@ -50,8 +50,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-- Compiled source `main.tex` (`arXiv:2508.03942`), Section 5
-  (`\label{sec:swbeh}`, lines 929–935): Corollary `\ref{thm:bounds}`.
+- Compiled source `main.tex` (`arXiv:2508.03942`), Section 5 (`main.tex:929–935`): Corollary 1.
 -/
 
 public section
@@ -472,7 +471,160 @@ private lemma exists_lyapNorm_properties (L : LinearizedSlowFast E F) :
   exact (Real.sqrt_le_sqrt (hsq_nat n t ht hn v)).trans_eq
     (by rw [Real.sqrt_mul (Real.exp_pos _).le, ← Real.exp_half]; congr 2; ring)
 
-/-- **Corollary 1, part 1 (`\label{thm:bounds}`, `main.tex:930–931`)**: There exists a closed
+private lemma exists_lyapNorm_pair_offset_bound (L : LinearizedSlowFast E F) :
+    ∃ c_lo c_hi γ R₀ : ℝ, 0 < c_lo ∧ c_lo ≤ c_hi ∧ 0 < γ ∧ 0 ≤ R₀ ∧
+      (∀ v : F, c_lo * ‖v‖ ≤ lyapNorm L v ∧ lyapNorm L v ≤ c_hi * ‖v‖) ∧
+      (∀ u w : F, lyapNorm L (u + w) ≤ lyapNorm L u + lyapNorm L w) ∧
+      (∀ t : ℝ, 0 ≤ t → ∀ v : F,
+        lyapNorm L (NormedSpace.exp (t • L.gy₀) v) ≤ Real.exp (-γ * t) * lyapNorm L v) ∧
+      (∀ t₁ t₂ : ℝ, 0 ≤ t₁ → 0 ≤ t₂ →
+        lyapNorm L ((NormedSpace.exp (t₂ • L.gy₀) - NormedSpace.exp ((t₁ + t₂) • L.gy₀))
+            L.yslMinus +
+          (1 - NormedSpace.exp (t₂ • L.gy₀)) L.yslPlus) ≤
+          R₀ * (1 - Real.exp (-γ * (t₁ + t₂)))) := by
+  obtain ⟨K, α, C_exp, hK, hα, hC_exp, hdecay, hexp_sub⟩ := L.exists_exp_norm_bounds
+  obtain ⟨c_lo, c_hi, γ, hc_lo, hc_hi_ge, hγ, hnorm_eq, htri, hlyap_decay⟩ :=
+    L.exists_lyapNorm_properties
+  have hc_hi : 0 < c_hi := lt_of_lt_of_le hc_lo hc_hi_ge
+  let C_w : ℝ := c_hi * ((K * C_exp + 2 * K + 1) * ‖L.yslMinus‖ + (C_exp + K + 1) * ‖L.yslPlus‖)
+  have hC_w : 0 ≤ C_w := by positivity
+  let R₀ : ℝ := C_w * ((1 + γ) / γ)
+  have hR₀ : 0 ≤ R₀ := by dsimp [R₀]; positivity
+  refine ⟨c_lo, c_hi, γ, R₀, hc_lo, hc_hi_ge, hγ, hR₀, hnorm_eq, htri, hlyap_decay, ?_⟩
+  intro t₁ t₂ ht₁ ht₂
+  have h_ratio : min 1 (t₁ + t₂) ≤ ((1 + γ) / γ) * (1 - Real.exp (-γ * (t₁ + t₂))) := by
+    by_cases hs1 : t₁ + t₂ ≤ 1
+    · have hpos_d : 0 < 1 + γ * (t₁ + t₂) := by positivity
+      have hinv : Real.exp (-γ * (t₁ + t₂)) ≤ 1 / (1 + γ * (t₁ + t₂)) := by
+        rw [show -γ * (t₁ + t₂) = -(γ * (t₁ + t₂)) by ring, Real.exp_neg, one_div]
+        exact inv_anti₀ hpos_d (by linarith [Real.add_one_le_exp (γ * (t₁ + t₂))])
+      have hsub : γ * (t₁ + t₂) / (1 + γ * (t₁ + t₂)) ≤ 1 - Real.exp (-γ * (t₁ + t₂)) := by
+        have : 1 - 1 / (1 + γ * (t₁ + t₂)) = γ * (t₁ + t₂) / (1 + γ * (t₁ + t₂)) := by
+          field_simp [ne_of_gt hpos_d]; ring
+        linarith
+      have hsq1 : (t₁ + t₂) ^ 2 ≤ t₁ + t₂ := by nlinarith
+      have hsq : γ * (t₁ + t₂) ^ 2 ≤ γ * (t₁ + t₂) := mul_le_mul_of_nonneg_left hsq1 hγ.le
+      have hmul2 : γ * (t₁ + t₂) ≤ γ * (t₁ + t₂) / (1 + γ * (t₁ + t₂)) * (1 + γ) := by
+        rw [div_mul_eq_mul_div, le_div_iff₀ hpos_d]
+        calc
+          γ * (t₁ + t₂) * (1 + γ * (t₁ + t₂))
+              = γ * (t₁ + t₂) + γ * (γ * (t₁ + t₂) ^ 2) := by ring
+          _ ≤ γ * (t₁ + t₂) + γ * (γ * (t₁ + t₂)) := by gcongr
+          _ = γ * (t₁ + t₂) * (1 + γ) := by ring
+      have hdiv_le : t₁ + t₂ ≤ ((1 + γ) / γ) * (1 - Real.exp (-γ * (t₁ + t₂))) := by
+        rw [div_mul_eq_mul_div, le_div_iff₀ hγ]; nlinarith
+      exact (min_le_right _ _).trans hdiv_le
+    · push Not at hs1
+      have hinv : Real.exp (-γ * (t₁ + t₂)) ≤ 1 / (1 + γ) := by
+        have hexp_le : Real.exp (-γ * (t₁ + t₂)) ≤ Real.exp (-γ) :=
+          Real.exp_le_exp.2 (by nlinarith)
+        refine hexp_le.trans ?_
+        rw [Real.exp_neg, one_div]
+        exact inv_anti₀ (by positivity) (by linarith [Real.add_one_le_exp γ])
+      have hmul_inv : (1 + γ) * Real.exp (-γ * (t₁ + t₂)) ≤ 1 :=
+        (mul_le_mul_of_nonneg_left hinv (by positivity)).trans_eq
+          (mul_one_div_cancel (by positivity : (1 + γ) ≠ 0))
+      exact (min_le_left _ _).trans (by rw [div_mul_eq_mul_div, le_div_iff₀ hγ]; linarith)
+  have hterm1 : ‖(NormedSpace.exp (t₂ • L.gy₀) - NormedSpace.exp ((t₁ + t₂) • L.gy₀))
+      L.yslMinus‖ ≤ (K * C_exp + 2 * K + 1) * ‖L.yslMinus‖ * min 1 (t₁ + t₂) := by
+    by_cases hs1 : t₁ + t₂ ≤ 1
+    · have hfac : (NormedSpace.exp (t₂ • L.gy₀) - NormedSpace.exp ((t₁ + t₂) • L.gy₀))
+          L.yslMinus =
+          -(NormedSpace.exp (t₂ • L.gy₀) ((NormedSpace.exp (t₁ • L.gy₀) - 1) L.yslMinus)) := by
+        simp only [sub_apply, one_apply_eq_self, map_sub]
+        rw [add_comm t₁ t₂, ContinuousLinearMap.exp_add_smul_apply]; abel
+      rw [hfac, norm_neg, min_eq_right hs1]
+      have h1 : ‖(NormedSpace.exp (t₁ • L.gy₀) - 1) L.yslMinus‖ ≤
+          C_exp * (t₁ + t₂) * ‖L.yslMinus‖ :=
+        (ContinuousLinearMap.le_opNorm _ _).trans
+          (mul_le_mul_of_nonneg_right
+            ((hexp_sub t₁ ⟨ht₁, by linarith⟩).trans (by gcongr; linarith)) (norm_nonneg _))
+      have h2 : ‖NormedSpace.exp (t₂ • L.gy₀) ((NormedSpace.exp (t₁ • L.gy₀) - 1) L.yslMinus)‖ ≤
+          K * (C_exp * (t₁ + t₂) * ‖L.yslMinus‖) :=
+        (ContinuousLinearMap.le_opNorm _ _).trans
+          (mul_le_mul (L.norm_exp_smul_le_of_decay hK hα hdecay ht₂) h1
+            (norm_nonneg _) (le_of_lt hK))
+      have hcoeff : K * C_exp ≤ K * C_exp + 2 * K + 1 := by linarith [hK]
+      exact h2.trans (by
+        rw [show K * (C_exp * (t₁ + t₂) * ‖L.yslMinus‖) =
+            (K * C_exp) * ‖L.yslMinus‖ * (t₁ + t₂) by ring]
+        exact mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right hcoeff (norm_nonneg _)) (by linarith))
+    · push Not at hs1; rw [min_eq_left (le_of_lt hs1), mul_one]
+      have hexp2 := L.norm_exp_smul_le_of_decay hK hα hdecay ht₂
+      have hexp12 := L.norm_exp_smul_le_of_decay hK hα hdecay (by linarith : 0 ≤ t₁ + t₂)
+      exact (ContinuousLinearMap.le_opNorm _ _).trans
+        (mul_le_mul_of_nonneg_right ((norm_sub_le _ _).trans (by nlinarith)) (norm_nonneg _))
+  have hterm2 : ‖(1 - NormedSpace.exp (t₂ • L.gy₀)) L.yslPlus‖ ≤
+      (C_exp + K + 1) * ‖L.yslPlus‖ * min 1 (t₁ + t₂) := by
+    by_cases hs1 : t₁ + t₂ ≤ 1
+    · have hneg_eq : (1 - NormedSpace.exp (t₂ • L.gy₀)) L.yslPlus =
+          -((NormedSpace.exp (t₂ • L.gy₀) - 1) L.yslPlus) := by
+        simp only [sub_apply, one_apply_eq_self]; abel
+      rw [min_eq_right hs1, hneg_eq, norm_neg]
+      have h1 : ‖(NormedSpace.exp (t₂ • L.gy₀) - 1) L.yslPlus‖ ≤
+          C_exp * (t₁ + t₂) * ‖L.yslPlus‖ :=
+        (ContinuousLinearMap.le_opNorm _ _).trans
+          (mul_le_mul_of_nonneg_right
+            ((hexp_sub t₂ ⟨ht₂, by linarith⟩).trans (by gcongr; linarith)) (norm_nonneg _))
+      have hcoeff : C_exp ≤ C_exp + K + 1 := by linarith
+      exact h1.trans (by
+        rw [show C_exp * (t₁ + t₂) * ‖L.yslPlus‖ = C_exp * ‖L.yslPlus‖ * (t₁ + t₂) by ring]
+        exact mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_right hcoeff (norm_nonneg _)) (by linarith))
+    · push Not at hs1; rw [min_eq_left (le_of_lt hs1), mul_one]
+      have h2 : ‖(1 : F →L[ℝ] F) - NormedSpace.exp (t₂ • L.gy₀)‖ ≤ C_exp + K + 1 := by
+        simpa [norm_sub_rev] using
+          (L.norm_exp_smul_sub_one_le_of_decay hK hα hdecay ht₂).trans (by linarith)
+      exact (ContinuousLinearMap.le_opNorm _ _).trans
+        (mul_le_mul_of_nonneg_right h2 (norm_nonneg _))
+  calc
+    lyapNorm L _ ≤ c_hi * ‖_‖ := (hnorm_eq _).2
+    _ ≤ c_hi * (((K * C_exp + 2 * K + 1) * ‖L.yslMinus‖ +
+          (C_exp + K + 1) * ‖L.yslPlus‖) * min 1 (t₁ + t₂)) := by
+          gcongr; exact (norm_add_le _ _).trans (by linarith [hterm1, hterm2])
+    _ = C_w * min 1 (t₁ + t₂) := by dsimp [C_w]; ring
+    _ ≤ R₀ * (1 - Real.exp (-γ * (t₁ + t₂))) := by dsimp [R₀]; nlinarith
+
+/-- Uniform Lyapunov norm bound across arbitrary non-negative `(F_-, F_+)` excursion pairs:
+`V (flowYPlus t₂ (flowYMinus t₁ y)) ≤ max (V y) R₀` for all `t₁, t₂ ≥ 0`. -/
+theorem exists_flowY_pair_lyap_bound (L : LinearizedSlowFast E F) :
+    ∃ c_lo c_hi R₀ : ℝ, 0 < c_lo ∧ c_lo ≤ c_hi ∧ 0 ≤ R₀ ∧
+      ∃ V : F → ℝ,
+        (∀ v : F, c_lo * ‖v‖ ≤ V v ∧ V v ≤ c_hi * ‖v‖) ∧
+        (∀ t₁ t₂ : ℝ, 0 ≤ t₁ → 0 ≤ t₂ → ∀ y : F,
+          V (L.flowYPlus t₂ (L.flowYMinus t₁ y)) ≤ max (V y) R₀) := by
+  obtain ⟨c_lo, c_hi, γ, R₀, hc_lo, hc_hi_ge, hγ, hR₀, hnorm_eq, htri, hlyap_decay, hw_bound⟩ :=
+    L.exists_lyapNorm_pair_offset_bound
+  refine ⟨c_lo, c_hi, R₀, hc_lo, hc_hi_ge, hR₀, lyapNorm L, hnorm_eq, fun t₁ t₂ ht₁ ht₂ y ↦ ?_⟩
+  have hform : L.flowYPlus t₂ (L.flowYMinus t₁ y) =
+      NormedSpace.exp ((t₁ + t₂) • L.gy₀) y +
+        ((NormedSpace.exp (t₂ • L.gy₀) - NormedSpace.exp ((t₁ + t₂) • L.gy₀)) L.yslMinus +
+          (1 - NormedSpace.exp (t₂ • L.gy₀)) L.yslPlus) := by
+    have hcomp (v : F) : NormedSpace.exp (t₂ • L.gy₀) (NormedSpace.exp (t₁ • L.gy₀) v) =
+        NormedSpace.exp ((t₁ + t₂) • L.gy₀) v := by
+      rw [add_comm t₁ t₂, ContinuousLinearMap.exp_add_smul_apply]
+    rw [L.flowYPlus_eq, L.flowYMinus_eq]
+    simp only [map_add, map_sub, sub_apply, one_apply_eq_self, hcomp]
+    abel
+  rw [hform]
+  have h1 := (htri _ _).trans (add_le_add (hlyap_decay (t₁ + t₂) (by linarith) y)
+    (hw_bound t₁ t₂ ht₁ ht₂))
+  have hexp_nonneg : 0 ≤ Real.exp (-γ * (t₁ + t₂)) := Real.exp_nonneg _
+  have hexp_le1 : Real.exp (-γ * (t₁ + t₂)) ≤ 1 := Real.exp_le_one_iff.2 (by nlinarith)
+  have hmax1 : lyapNorm L y ≤ max (lyapNorm L y) R₀ := le_max_left _ _
+  have hmax2 : R₀ ≤ max (lyapNorm L y) R₀ := le_max_right _ _
+  calc
+    lyapNorm L (NormedSpace.exp ((t₁ + t₂) • L.gy₀) y +
+        ((NormedSpace.exp (t₂ • L.gy₀) - NormedSpace.exp ((t₁ + t₂) • L.gy₀)) L.yslMinus +
+          (1 - NormedSpace.exp (t₂ • L.gy₀)) L.yslPlus))
+        ≤ Real.exp (-γ * (t₁ + t₂)) * lyapNorm L y +
+          R₀ * (1 - Real.exp (-γ * (t₁ + t₂))) := h1
+    _ ≤ Real.exp (-γ * (t₁ + t₂)) * max (lyapNorm L y) R₀ +
+          max (lyapNorm L y) R₀ * (1 - Real.exp (-γ * (t₁ + t₂))) := by gcongr
+    _ = max (lyapNorm L y) R₀ := by ring
+
+/-- **Corollary 1, part 1 (`main.tex:930–931`)**: There exists a closed
 bounded subset `ℋ_{∞,y}⁺ ⊆ ℋ_{0,y}⁺` invariant under `R_y`, and for every `R ≥ 0` there exists
 `ℓ_min : ℕ` depending only on `R` such that `R_y^ℓ(y) ∈ ℋ_{∞,y}⁺` for all `y ∈ ℋ_{0,y}⁺`
 with `‖y‖ ≤ R` and all `ℓ ≥ ℓ_min`. -/
@@ -482,112 +634,11 @@ theorem exists_absorbing_ball_returnMapY (L : LinearizedSlowFast E F)
       H_inf ⊆ {y : F | L.TPlus ≤ L.hy₀ y} ∧ MapsTo L.returnMapY H_inf H_inf ∧
       ∀ R : ℝ, 0 ≤ R → ∃ ℓ_min : ℕ, ∀ y : F,
         L.TPlus ≤ L.hy₀ y → ‖y‖ ≤ R → ∀ ℓ ≥ ℓ_min, L.returnMapY^[ℓ] y ∈ H_inf := by
-  obtain ⟨K, α, C_exp, hK, hα, hC_exp, hdecay, hexp_sub⟩ := L.exists_exp_norm_bounds
-  obtain ⟨c_lo, c_hi, γ, hc_lo, hc_hi_ge, hγ, hnorm_eq, htri, hlyap_decay⟩ :=
-    L.exists_lyapNorm_properties
+  obtain ⟨c_lo, c_hi, γ, R₀, hc_lo, hc_hi_ge, hγ, _, hnorm_eq, htri, hlyap_decay, hw_bound⟩ :=
+    L.exists_lyapNorm_pair_offset_bound
   have hc_hi : 0 < c_hi := lt_of_lt_of_le hc_lo hc_hi_ge
-  let C_w : ℝ := c_hi * ((K * C_exp + 2 * K + 1) * ‖L.yslMinus‖ + (C_exp + K + 1) * ‖L.yslPlus‖)
-  have hC_w : 0 ≤ C_w := by positivity
-  let R₀ : ℝ := C_w * ((1 + γ) / γ); let R_inf : ℝ := R₀ + 1
+  let R_inf : ℝ := R₀ + 1
   let H_inf : Set F := {y : F | L.TPlus ≤ L.hy₀ y ∧ lyapNorm L y ≤ R_inf}
-  have hw_bound : ∀ t₁ t₂ : ℝ, 0 ≤ t₁ → 0 ≤ t₂ →
-      lyapNorm L ((NormedSpace.exp (t₂ • L.gy₀) - NormedSpace.exp ((t₁ + t₂) • L.gy₀)) L.yslMinus +
-        (1 - NormedSpace.exp (t₂ • L.gy₀)) L.yslPlus) ≤
-        R₀ * (1 - Real.exp (-γ * (t₁ + t₂))) := by
-    intro t₁ t₂ ht₁ ht₂
-    have h_ratio : min 1 (t₁ + t₂) ≤ ((1 + γ) / γ) * (1 - Real.exp (-γ * (t₁ + t₂))) := by
-      by_cases hs1 : t₁ + t₂ ≤ 1
-      · have hpos_d : 0 < 1 + γ * (t₁ + t₂) := by positivity
-        have hinv : Real.exp (-γ * (t₁ + t₂)) ≤ 1 / (1 + γ * (t₁ + t₂)) := by
-          rw [show -γ * (t₁ + t₂) = -(γ * (t₁ + t₂)) by ring, Real.exp_neg, one_div]
-          exact inv_anti₀ hpos_d (by linarith [Real.add_one_le_exp (γ * (t₁ + t₂))])
-        have hsub : γ * (t₁ + t₂) / (1 + γ * (t₁ + t₂)) ≤ 1 - Real.exp (-γ * (t₁ + t₂)) := by
-          have : 1 - 1 / (1 + γ * (t₁ + t₂)) = γ * (t₁ + t₂) / (1 + γ * (t₁ + t₂)) := by
-            field_simp [ne_of_gt hpos_d]; ring
-          linarith
-        have hsq1 : (t₁ + t₂) ^ 2 ≤ t₁ + t₂ := by nlinarith
-        have hsq : γ * (t₁ + t₂) ^ 2 ≤ γ * (t₁ + t₂) := mul_le_mul_of_nonneg_left hsq1 hγ.le
-        have hmul2 : γ * (t₁ + t₂) ≤ γ * (t₁ + t₂) / (1 + γ * (t₁ + t₂)) * (1 + γ) := by
-          rw [div_mul_eq_mul_div, le_div_iff₀ hpos_d]
-          calc
-            γ * (t₁ + t₂) * (1 + γ * (t₁ + t₂))
-                = γ * (t₁ + t₂) + γ * (γ * (t₁ + t₂) ^ 2) := by ring
-            _ ≤ γ * (t₁ + t₂) + γ * (γ * (t₁ + t₂)) := by gcongr
-            _ = γ * (t₁ + t₂) * (1 + γ) := by ring
-        have hdiv_le : t₁ + t₂ ≤ ((1 + γ) / γ) * (1 - Real.exp (-γ * (t₁ + t₂))) := by
-          rw [div_mul_eq_mul_div, le_div_iff₀ hγ]; nlinarith
-        exact (min_le_right _ _).trans hdiv_le
-      · push Not at hs1
-        have hinv : Real.exp (-γ * (t₁ + t₂)) ≤ 1 / (1 + γ) := by
-          have hexp_le : Real.exp (-γ * (t₁ + t₂)) ≤ Real.exp (-γ) :=
-            Real.exp_le_exp.2 (by nlinarith)
-          refine hexp_le.trans ?_
-          rw [Real.exp_neg, one_div]
-          exact inv_anti₀ (by positivity) (by linarith [Real.add_one_le_exp γ])
-        have hmul_inv : (1 + γ) * Real.exp (-γ * (t₁ + t₂)) ≤ 1 :=
-          (mul_le_mul_of_nonneg_left hinv (by positivity)).trans_eq
-            (mul_one_div_cancel (by positivity : (1 + γ) ≠ 0))
-        exact (min_le_left _ _).trans (by rw [div_mul_eq_mul_div, le_div_iff₀ hγ]; linarith)
-    have hterm1 : ‖(NormedSpace.exp (t₂ • L.gy₀) - NormedSpace.exp ((t₁ + t₂) • L.gy₀))
-        L.yslMinus‖ ≤ (K * C_exp + 2 * K + 1) * ‖L.yslMinus‖ * min 1 (t₁ + t₂) := by
-      by_cases hs1 : t₁ + t₂ ≤ 1
-      · have hfac : (NormedSpace.exp (t₂ • L.gy₀) - NormedSpace.exp ((t₁ + t₂) • L.gy₀))
-            L.yslMinus =
-            -(NormedSpace.exp (t₂ • L.gy₀) ((NormedSpace.exp (t₁ • L.gy₀) - 1) L.yslMinus)) := by
-          simp only [sub_apply, one_apply_eq_self, map_sub]
-          rw [add_comm t₁ t₂, ContinuousLinearMap.exp_add_smul_apply]; abel
-        rw [hfac, norm_neg, min_eq_right hs1]
-        have h1 : ‖(NormedSpace.exp (t₁ • L.gy₀) - 1) L.yslMinus‖ ≤
-            C_exp * (t₁ + t₂) * ‖L.yslMinus‖ :=
-          (ContinuousLinearMap.le_opNorm _ _).trans
-            (mul_le_mul_of_nonneg_right
-              ((hexp_sub t₁ ⟨ht₁, by linarith⟩).trans (by gcongr; linarith)) (norm_nonneg _))
-        have h2 : ‖NormedSpace.exp (t₂ • L.gy₀) ((NormedSpace.exp (t₁ • L.gy₀) - 1) L.yslMinus)‖ ≤
-            K * (C_exp * (t₁ + t₂) * ‖L.yslMinus‖) :=
-          (ContinuousLinearMap.le_opNorm _ _).trans
-            (mul_le_mul (L.norm_exp_smul_le_of_decay hK hα hdecay ht₂) h1
-              (norm_nonneg _) (le_of_lt hK))
-        have hcoeff : K * C_exp ≤ K * C_exp + 2 * K + 1 := by linarith [hK]
-        exact h2.trans (by
-          rw [show K * (C_exp * (t₁ + t₂) * ‖L.yslMinus‖) =
-              (K * C_exp) * ‖L.yslMinus‖ * (t₁ + t₂) by ring]
-          exact mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_right hcoeff (norm_nonneg _)) (by linarith))
-      · push Not at hs1; rw [min_eq_left (le_of_lt hs1), mul_one]
-        have hexp2 := L.norm_exp_smul_le_of_decay hK hα hdecay ht₂
-        have hexp12 := L.norm_exp_smul_le_of_decay hK hα hdecay (by linarith : 0 ≤ t₁ + t₂)
-        exact (ContinuousLinearMap.le_opNorm _ _).trans
-          (mul_le_mul_of_nonneg_right ((norm_sub_le _ _).trans (by nlinarith)) (norm_nonneg _))
-    have hterm2 : ‖(1 - NormedSpace.exp (t₂ • L.gy₀)) L.yslPlus‖ ≤
-        (C_exp + K + 1) * ‖L.yslPlus‖ * min 1 (t₁ + t₂) := by
-      by_cases hs1 : t₁ + t₂ ≤ 1
-      · have hneg_eq : (1 - NormedSpace.exp (t₂ • L.gy₀)) L.yslPlus =
-            -((NormedSpace.exp (t₂ • L.gy₀) - 1) L.yslPlus) := by
-          simp only [sub_apply, one_apply_eq_self]; abel
-        rw [min_eq_right hs1, hneg_eq, norm_neg]
-        have h1 : ‖(NormedSpace.exp (t₂ • L.gy₀) - 1) L.yslPlus‖ ≤
-            C_exp * (t₁ + t₂) * ‖L.yslPlus‖ :=
-          (ContinuousLinearMap.le_opNorm _ _).trans
-            (mul_le_mul_of_nonneg_right
-              ((hexp_sub t₂ ⟨ht₂, by linarith⟩).trans (by gcongr; linarith)) (norm_nonneg _))
-        have hcoeff : C_exp ≤ C_exp + K + 1 := by linarith
-        exact h1.trans (by
-          rw [show C_exp * (t₁ + t₂) * ‖L.yslPlus‖ = C_exp * ‖L.yslPlus‖ * (t₁ + t₂) by ring]
-          exact mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_right hcoeff (norm_nonneg _)) (by linarith))
-      · push Not at hs1; rw [min_eq_left (le_of_lt hs1), mul_one]
-        have h2 : ‖(1 : F →L[ℝ] F) - NormedSpace.exp (t₂ • L.gy₀)‖ ≤ C_exp + K + 1 := by
-          simpa [norm_sub_rev] using
-            (L.norm_exp_smul_sub_one_le_of_decay hK hα hdecay ht₂).trans (by linarith)
-        exact (ContinuousLinearMap.le_opNorm _ _).trans
-          (mul_le_mul_of_nonneg_right h2 (norm_nonneg _))
-    calc
-      lyapNorm L _ ≤ c_hi * ‖_‖ := (hnorm_eq _).2
-      _ ≤ c_hi * (((K * C_exp + 2 * K + 1) * ‖L.yslMinus‖ +
-            (C_exp + K + 1) * ‖L.yslPlus‖) * min 1 (t₁ + t₂)) := by
-            gcongr; exact (norm_add_le _ _).trans (by linarith [hterm1, hterm2])
-      _ = C_w * min 1 (t₁ + t₂) := by dsimp [C_w]; ring
-      _ ≤ R₀ * (1 - Real.exp (-γ * (t₁ + t₂))) := by dsimp [R₀]; nlinarith
   have hlyap_step : ∀ y : F, L.TPlus ≤ L.hy₀ y →
       lyapNorm L (L.returnMapY y) ≤
         Real.exp (-γ * (L.returnTimeMinus y + L.returnTimePlus y)) * lyapNorm L y +
@@ -684,7 +735,7 @@ theorem exists_absorbing_ball_returnMapY (L : LinearizedSlowFast E F)
         ((mul_le_mul_of_nonneg_right hpow_le (le_max_left _ _)).trans hbound1))
     dsimp [R_inf]; linarith
 
-/-- **Corollary 1, part 2 (`\label{thm:bounds}`, `main.tex:932`)**: On the absorbing set
+/-- **Corollary 1, part 2 (`main.tex:932`)**: On the absorbing set
 `ℋ_{∞,y}⁺`, the excursion travel times `t_-(y)` and `t_+(y)` admit uniform positive lower and
 upper bounds `0 < t_low < t_up`. -/
 theorem exists_uniform_travelTime_bounds (L : LinearizedSlowFast E F)

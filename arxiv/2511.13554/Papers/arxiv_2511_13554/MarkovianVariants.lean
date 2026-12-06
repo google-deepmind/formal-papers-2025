@@ -15,11 +15,11 @@ public import Papers.arxiv_2511_13554.AppendixAKernels
 /-!
 # Markovian and Sum-of-Exponentials Recursions for the Hawkes iVi Scheme
 
-This module formalizes Subsection `\label{subsec:markov_scheme}` of Abi Jaber, Attal, and Sotnikov
+This module formalizes Subsection 4.4 of Abi Jaber, Attal, and Sotnikov
 (`arXiv:2511.13554`): exact equivalence between the quadratic Volterra pre-intensity sum
 `quadAlphaFun` and the $\mathcal{O}(1)$ exponential recursion `expMarkovAlpha` (for both the
 exponential kernel and its exponential resolvent), as well as the $\mathcal{O}(m)$ multifactor
-Markovian recursion `sumExpMarkovAlpha` for sum-of-exponentials kernels (`\label{eq:sumexpkernel}`).
+Markovian recursion `sumExpMarkovAlpha` for sum-of-exponentials kernels (Equation (4.11)).
 
 ## Main declarations
 
@@ -35,15 +35,15 @@ Markovian recursion `sumExpMarkovAlpha` for sum-of-exponentials kernels (`\label
 
 ## Source correspondence
 
-* Section `\label{subsec:markov_scheme}` (`\label{eq:exp_recursive_alpha}`,
-  `\label{eq:sumexpkernel}`): all declarations.
+* Subsection 4.4 (Equation (4.10),
+  Equation (4.11)): all declarations.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -53,7 +53,7 @@ namespace Papers.arxiv_2511_13554
 
 section MarkovianVariants
 
-/-- Geometric decay of exponential weights (`\label{eq:exp_recursive_alpha}`):
+/-- Geometric decay of exponential weights (Equation (4.10)):
 `k_{i+1}^n = exp(-b T / n) * k_i^n` for `n > 0`. -/
 theorem stepWeight_expKernel_succ (b c T : ℝ) {n : ℕ} (hn : 0 < n) (i : ℕ) :
     stepWeight (expKernel b c) T n (i + 1) =
@@ -69,7 +69,8 @@ theorem stepWeight_expKernel_succ (b c T : ℝ) {n : ℕ} (hn : 0 < n) (i : ℕ)
   simp only [expKernel_def]
   rw [show -b * (s + T / (n : ℝ)) = (-b * T / (n : ℝ)) + (-b * s) by ring, Real.exp_add]; ring
 
-/-- `O(1)`-per-step Markovian recursion for `expKernel b c` (`\label{eq:exp_recursive_alpha}`). -/
+/-- `O(1)`-per-step Markovian recursion for `expKernel b c` (Equation (4.10)). -/
+@[nolint defsWithUnderscore]
 def expMarkovAlpha {Ω : Type*} (g₀ : ℝ → ℝ) (b c T : ℝ) (n : ℕ) (X : ℕ → Ω → ℝ) :
     ℕ → Ω → ℝ
   | 0, _ => stepWeight g₀ T n 0
@@ -94,23 +95,26 @@ theorem expMarkovAlpha_eq_quadAlpha {Ω : Type*} (g₀ : ℝ → ℝ) (b c T : �
         stepWeight_expKernel_succ b c T hn (i - j), mul_assoc]
     rw [hs, Nat.add_sub_cancel_left]; ring
 
-/-- Sum-of-exponentials Volterra kernel (`\label{eq:sumexpkernel}`):
+/-- Sum-of-exponentials Volterra kernel (Equation (4.11)):
 `K(t) = ∑ k : Fin m, c k * exp (-b k * t)`. -/
+@[nolint defsWithUnderscore]
 def sumExpKernel {m : ℕ} (b c : Fin m → ℝ) (t : ℝ) : ℝ :=
   ∑ k : Fin m, expKernel (b k) (c k) t
 
 theorem sumExpKernel_def {m : ℕ} (b c : Fin m → ℝ) (t : ℝ) :
-    sumExpKernel b c t = ∑ k : Fin m, expKernel (b k) (c k) t := rfl
+    sumExpKernel b c t = ∑ k : Fin m, expKernel (b k) (c k) t := by
+  unfold sumExpKernel; rfl
 
 theorem stepWeight_sumExpKernel {m : ℕ} (b c : Fin m → ℝ) (T : ℝ) (n j : ℕ) :
     stepWeight (sumExpKernel b c) T n j =
       ∑ k : Fin m, stepWeight (expKernel (b k) (c k)) T n j := by
-  simp only [stepWeight_def, sumExpKernel_def]
+  simp only [stepWeight_def, sumExpKernel_def, expKernel_def]
   exact intervalIntegral.integral_finsetSum fun k _ ↦
     (continuous_const.mul (Real.continuous_exp.comp
       (continuous_const.mul continuous_id))).intervalIntegrable _ _
 
 /-- `m`-dimensional Markovian factor state `S_i^n(k)` for `sumExpKernel`. -/
+@[nolint defsWithUnderscore]
 def sumExpFactorState {m : ℕ} {Ω : Type*} (b c : Fin m → ℝ) (T : ℝ) (n : ℕ) (X : ℕ → Ω → ℝ) :
     ℕ → Ω → (Fin m → ℝ)
   | 0, _, _ => 0
@@ -132,7 +136,8 @@ theorem sumExpFactorState_eq_sum {m : ℕ} {Ω : Type*} (b c : Fin m → ℝ) (T
     rw [Nat.succ_sub (Nat.le_of_lt (Finset.mem_range.mp hj)),
       stepWeight_expKernel_succ (b k) (c k) T hn (i - j), mul_assoc]
 
-/-- `O(m)`-per-step Markovian recursion for `sumExpKernel` (`\label{eq:sumexpkernel}`). -/
+/-- `O(m)`-per-step Markovian recursion for `sumExpKernel` (Equation (4.11)). -/
+@[nolint defsWithUnderscore]
 def sumExpMarkovAlpha {m : ℕ} {Ω : Type*} (g₀ : ℝ → ℝ) (b c : Fin m → ℝ) (T : ℝ) (n : ℕ)
     (X : ℕ → Ω → ℝ) (i : ℕ) (ω : Ω) : ℝ :=
   stepWeight g₀ T n i + ∑ k : Fin m, sumExpFactorState b c T n X i ω k

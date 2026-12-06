@@ -19,17 +19,16 @@ import TauCeti.Analysis.Matrix.L2OpNorm
 /-!
 # Non-Uniform Stabilizability, Adjoint/Dual Stability, and Controllability
 
-Formalization of Section 6.2 and `\label{fig-MainTheoProof}` of Ignacio Huerta and Pablo Monzón,
-*"Reciprocal relationship between detectability and observability in a non-uniform setting"*
-(`arXiv:2512.13589v1`, `JDE-observability.tex`), proved under
-standard Lean axioms:
+Formalization of Section 6.2 and Figure 1 (`JDE-observability.tex:2837-2898`) of Ignacio Huerta
+and Pablo Monzón, *"Reciprocal relationship between detectability and observability in a
+non-uniform setting"* (`arXiv:2512.13589v1`, `JDE-observability.tex`), proved under standard Lean
+axioms:
 
-* **Non-uniform stability equivalence counterexample and
-  repairs**:
+* **Non-uniform stability equivalence counterexample and repairs**:
   - `asympStableCounterexample` is a smooth 1D system that is forward NUES (`M = e^{3/2}`,
     `\beta = 1`, `\delta = 3`) while its adjoint fails backward NUES and its dual fails forward
-    NUES, showing that literal `\label{EstabilidadOriginalAdjunto}` fails without a spectral-gap
-    or target-time hypothesis.
+    NUES, showing that literal Theorem 11 (`JDE-observability.tex:2777-2785`) fails without a
+    spectral-gap or target-time hypothesis.
   - Spectral-gap (`\delta < \beta`) repairs: `isNUESBackwardNonnegWith_adjoint_of_lt`,
     `isNUESBackward_adjoint_of_lt`, `isNUESForwardWith_of_adjoint_backward_of_lt`,
     `isNUESForward_of_adjoint_backward_of_lt`, `isNUESForwardWith_dual_of_lt`,
@@ -42,10 +41,10 @@ standard Lean axioms:
 * **Liouville obstruction and non-vacuous stabilizability-to-controllability theorem**:
   - `not_joint_nues_backward_nuestab_exp_decay` and `teo_teorema_algo_vacuous` show that on
     `[Nonempty n]`, backward NUES (`\mu < \alpha`) together with exponential gain decay
-    `\ell_c > \beta_c` (`\eqref{CotasDeExponentestraspuesto}`) are jointly contradictory via
-    Liouville's determinant formula.
-  - `fig1_step1_dual_stability` and `fig1_step2_dual_nuco` formalize the
-    `\label{fig-MainTheoProof}` diagram steps.
+    `\ell_c > \beta_c` (Eq. (6.9), `JDE-observability.tex:2808-2811`) are jointly contradictory
+    via Liouville's determinant formula.
+  - `fig1_step1_dual_stability` and `fig1_step2_dual_nuco` formalize the Figure 1
+    (`JDE-observability.tex:2837-2898`) diagram steps.
   - `nucc_of_nuestab_exp_bound` proves `IsNUCC A B` directly via the transposed Duhamel identity
     for arbitrary real feedback growth/decay rate `\lambda \in \mathbb{R}`, specializing to
     `teo_teorema_algo`.
@@ -123,6 +122,7 @@ section Counterexample
 
 /-- Smooth 1D matrix path separating forward NUES from backward NUES of its adjoint and
 forward NUES of its dual. -/
+@[nolint defsWithUnderscore]
 noncomputable def asympStableCounterexample (t : ℝ) : Mat[Fin 1,Fin 1] :=
   Matrix.of fun _ _ ↦ 1 / 2 - 3 * t / (2 * sqrt (t ^ 2 + 1))
 
@@ -395,6 +395,7 @@ variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- Target-time forward NUES with constants $(M, \beta, \delta)$: the non-uniformity weight
 uses $|r|$ (target time) instead of $|s|$ (initial time). -/
+@[nolint defsWithUnderscore]
 def IsNUESTargetForwardWith (V : ℝ → Mat[n,n]) (M β δ : ℝ) : Prop :=
   1 ≤ M ∧ 0 < β ∧ 0 ≤ δ ∧ ∀ s r, s ≤ r → ‖Φ[V,r,s]‖ ≤ M * exp (δ * |r|) * exp (-β * (r - s))
 
@@ -411,6 +412,7 @@ theorem isNUESTargetForwardWith_def (V : ℝ → Mat[n,n]) (M β δ : ℝ) :
         ∀ s r, s ≤ r → ‖Φ[V,r,s]‖ ≤ M * exp (δ * |r|) * exp (-β * (r - s))) := by rfl
 
 /-- Target-time forward NUES on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsNUESTargetForward (V : ℝ → Mat[n,n]) : Prop :=
   ∃ M β δ : ℝ, IsNUESTargetForwardWith V M β δ
 
@@ -423,6 +425,7 @@ theorem isNUESTargetForward_def (V : ℝ → Mat[n,n]) :
     IsNUESTargetForward V ↔ ∃ M β δ : ℝ, IsNUESTargetForwardWith V M β δ := by rfl
 
 /-- Uniform exponential stability (UES) forward with constants $(M, \beta)$. -/
+@[nolint defsWithUnderscore]
 def IsUESWith (V : ℝ → Mat[n,n]) (M β : ℝ) : Prop :=
   1 ≤ M ∧ 0 < β ∧ ∀ s r, s ≤ r → ‖Φ[V,r,s]‖ ≤ M * exp (-β * (r - s))
 
@@ -437,6 +440,7 @@ theorem isUESWith_def (V : ℝ → Mat[n,n]) (M β : ℝ) :
   rfl
 
 /-- Uniform exponential stability (UES) forward on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsUES (V : ℝ → Mat[n,n]) : Prop := ∃ M β : ℝ, IsUESWith V M β
 
 /-- Definitional expansion of `IsUES`. -/
@@ -571,7 +575,7 @@ theorem teo_teorema_algo_vacuous {n p : Type*} [Fintype n] [DecidableEq n]
   exact not_joint_nues_backward_nuestab_exp_decay hA hB hF hBW hμα hStab hB_le hF_le
     (by linarith [hBG.2.2.1])
 
-/-- First step of the diagram `\label{fig-MainTheoProof}`: under spectral gaps $\mu < \alpha$
+/-- First step of Figure 1 (`JDE-observability.tex:2837-2898`): under spectral gaps $\mu < \alpha$
 and $\mu_e < \alpha_e$, backward NUES of $A$ and forward NUES of $A - BF$ transfer to the dual
 system $(A^d, A^d - F^d B^d)$. -/
 theorem fig1_step1_dual_stability {n p : Type*} [Fintype n] [DecidableEq n] [Fintype p]
@@ -607,7 +611,7 @@ theorem fig1_step1_dual_stability {n p : Type*} [Fintype n] [DecidableEq n] [Fin
     rw [isNUEDWith_iff, isNUESForward_iff]; exact ⟨K_e, α_e - μ_e, μ_e, hFWd⟩
   exact ⟨hBWd, hFWd, hBWd_ex, hNUEDd⟩
 
-/-- Second step of the diagram `\label{fig-MainTheoProof}`: dual backward NUES
+/-- Second step of Figure 1 (`JDE-observability.tex:2837-2898`): dual backward NUES
 ($\mu_d < \alpha_d$) together with dual NUED and exponential gain/input bounds implies that
 $(A^d, B^d)$ is NUCO via `nuco_of_nued_exp_bound`. -/
 theorem fig1_step2_dual_nuco {n p : Type*} [Fintype n] [DecidableEq n]
@@ -917,10 +921,10 @@ theorem nucc_of_nuestab_exp_bound {n p : Type*} [Fintype n] [DecidableEq n]
     hasNUCCBoundK_of_hasNonUniformKalman_of_hasNUCCBoundW hA hB hKal hW
   exact (isNUCC_iff_hasNUCCBoundW_and_hasNUCCBoundK A B).mpr ⟨hW, hK_bd⟩
 
-/-- Non-vacuous stabilizability-to-controllability theorem (`\label{teo-teorema-algo}` specialized
-to $\lambda = -\ell_c$, omitting the conflicting decay inequalities $\alpha + \mu < \ell_c$ and
-$\beta_c + \varepsilon < \ell_c$ that render the literal hypotheses vacuous on nonempty state
-spaces; see `teo_teorema_algo_vacuous`). -/
+/-- Non-vacuous stabilizability-to-controllability theorem (Theorem 12,
+`JDE-observability.tex:2802-2814`, specialized to $\lambda = -\ell_c$, omitting the conflicting
+decay inequalities $\alpha + \mu < \ell_c$ and $\beta_c + \varepsilon < \ell_c$ that render the
+literal hypotheses vacuous on nonempty state spaces; see `teo_teorema_algo_vacuous`). -/
 theorem teo_teorema_algo {n p : Type*} [Fintype n] [DecidableEq n]
     [Fintype p] [DecidableEq p]
     {A : ℝ → Mat[n,n]} (hA : Continuous A)

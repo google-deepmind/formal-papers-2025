@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,16 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Data.PNat.Basic
 public import Papers.arxiv_2510_12723.Combinatorics
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Multiset.Sort
+import Mathlib.Data.PNat.Basic
 
 /-!
 # Combinatorial Enumerations for OEIS Sequences (Sections 7.1–7.5)
 
 This module formalizes the combinatorial bijections and partition enumerations from
-Sections 7.1–7.5 of `arXiv:2510.12723`:
+Sections 7.1–7.5 of `arXiv:2510.12723v1`:
 
 - **Section 7.1 (OEIS A006951)**: total polycompositions of `n` counted via partition layers
   (`polyCompToPartition`, `card_polyComp_eq_sum_partition`).

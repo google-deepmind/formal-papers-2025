@@ -65,23 +65,23 @@ standard axioms.
 
 ## Source correspondence
 
-- `sections/rm_asg.tex` (`\label{sec:rmasg}`, lines 11–18): `ConcreteSceneGraph`,
+- `sections/rm_asg.tex` (Section 4, lines 11–18): `ConcreteSceneGraph`,
   `ConcreteSceneGraph.toTrafficScene`, `ConcreteSceneGraph.ofTrafficScene`,
   `ConcreteSceneGraph.generateFromRecordScene`.
-- `sections/rm_asg.tex` (`\label{sec:rmasg}`, lines 28–37): `ConcreteSceneGraph.Satisfies`,
+- `sections/rm_asg.tex` (Section 4, lines 28–37): `ConcreteSceneGraph.Satisfies`,
   `ConcreteSceneGraph.SatisfiesAt`, `ConcreteSceneGraph.SatisfiesPointed`,
   `ConcreteSceneGraph.satisfies_iff_exists_embedding`,
   `ConcreteSceneGraph.satisfiesAt_iff_exists_embedding_mem`.
-- `sections/rm_asg.tex` (`\label{sec:rmasg}`, `\label{alg:sgc}`, lines 38–80):
+- `sections/rm_asg.tex` (Section 4, Algorithm 1, lines 38–80):
   `DirectedHeteroGraph.AtMostOneIsoSubgraph`, `DirectedHeteroGraph.subsingleton_embedding_iff`,
   `checkIsomorphismVF2`, `getMappedAttributeValues`, `checkIfPredicateSatisfied`,
   `sgComparisonWith`, `sgComparison`, `sgComparisonAt`, `sgComparisonBacktrack`,
   `sgComparisonBacktrackAt`.
-- `sections/nhtsa_scenarios.tex` (`\label{sec:nhtsa}`, line 10) and `sections/rm_asg.tex`
+- `sections/nhtsa_scenarios.tex` (Section 3, line 10) and `sections/rm_asg.tex`
   (lines 46, 52): `RuntimeMonitoringCounterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_14430
 open scoped FirstOrder.MSLanguage
@@ -108,7 +108,7 @@ variable {OM : ObjectModel} {interp : OM.Interpretation} (scene : ConcreteTraffi
 abbrev ActiveID : Type _ := { id : scene.ID // id ∈ scene.objClass.Dom }
 
 /-- Object class $c \in \mathcal{C}$ assigned to an active identity `u : scene.ActiveID`. -/
-def activeClass (u : scene.ActiveID) : OM.ObjClass := (scene.objClass u.1).get u.2
+@[expose] def activeClass (u : scene.ActiveID) : OM.ObjClass := (scene.objClass u.1).get u.2
 
 @[simp] theorem activeClass_mem (u : scene.ActiveID) :
     scene.activeClass u ∈ scene.objClass u.1 := Part.get_mem u.2
@@ -134,7 +134,7 @@ private lemma pullbackAttrs_eq_of_obj_eq {G₁ G₂ : DirectedHeteroGraph OM}
   revert h₁; rw [hobj u]; intro _; rfl
 
 /-- Attribute assignment $\varrho_C|_{G'_C}$ restricted to a subgraph `G'_C` of `csg.graph`. -/
-def subgraphAttrs (csg : ConcreteSceneGraph OM interp) (G'_C : csg.graph.Subgraph)
+@[expose] def subgraphAttrs (csg : ConcreteSceneGraph OM interp) (G'_C : csg.graph.Subgraph)
     (x : G'_C.toGraph.Node) : interp.ObjDom (G'_C.toGraph.nodeType x) := csg.attrs x.1
 
 @[simp, grind =] lemma subgraphAttrs_apply (csg : ConcreteSceneGraph OM interp)
@@ -158,14 +158,15 @@ theorem ext {e₁ e₂ : csg₁.Embedding csg₂} (h : e₁.toEmbedding = e₂.t
     e.toEmbedding.pullbackAttrs interp csg₂.attrs = csg₁.attrs := e.attrs_map
 
 /-- Identity Concrete Scene Graph embedding. -/
-@[refl] def refl (csg : ConcreteSceneGraph OM interp) : csg.Embedding csg where
+@[expose, refl] def refl (csg : ConcreteSceneGraph OM interp) : csg.Embedding csg where
   toEmbedding := DirectedHeteroGraph.Embedding.refl csg.graph; attrs_map := by rfl
 
 @[simp, grind =] lemma refl_toEmbedding (csg : ConcreteSceneGraph OM interp) :
     (refl csg).toEmbedding = DirectedHeteroGraph.Embedding.refl csg.graph := rfl
 
 /-- Composition of Concrete Scene Graph embeddings (`e₁` followed by `e₂`). -/
-@[trans] def trans (e₁ : csg₁.Embedding csg₂) (e₂ : csg₂.Embedding csg₃) : csg₁.Embedding csg₃ where
+@[expose, trans] def trans (e₁ : csg₁.Embedding csg₂) (e₂ : csg₂.Embedding csg₃) :
+    csg₁.Embedding csg₃ where
   toEmbedding := e₁.toEmbedding.trans e₂.toEmbedding
   attrs_map := by rw [DirectedHeteroGraph.Embedding.pullbackAttrs_trans, e₂.attrs_map, e₁.attrs_map]
 
@@ -191,21 +192,21 @@ theorem ext {e₁ e₂ : csg₁.Iso csg₂} (h : e₁.toIso = e₂.toIso) : e₁
     e.toIso.toEmbedding.pullbackAttrs interp csg₂.attrs = csg₁.attrs := e.attrs_map
 
 /-- Underlying attribute-preserving Concrete Scene Graph embedding of an isomorphism. -/
-def toCSGEmbedding (e : csg₁.Iso csg₂) : csg₁.Embedding csg₂ where
+@[expose] def toCSGEmbedding (e : csg₁.Iso csg₂) : csg₁.Embedding csg₂ where
   toEmbedding := e.toIso.toEmbedding; attrs_map := e.attrs_map
 
 @[simp, grind =] lemma toCSGEmbedding_toEmbedding (e : csg₁.Iso csg₂) :
     e.toCSGEmbedding.toEmbedding = e.toIso.toEmbedding := rfl
 
 /-- Identity Concrete Scene Graph isomorphism. -/
-@[refl] def refl (csg : ConcreteSceneGraph OM interp) : csg.Iso csg where
+@[expose, refl] def refl (csg : ConcreteSceneGraph OM interp) : csg.Iso csg where
   toIso := DirectedHeteroGraph.Iso.refl csg.graph; attrs_map := by rfl
 
 @[simp, grind =] lemma refl_toIso (csg : ConcreteSceneGraph OM interp) :
     (refl csg).toIso = DirectedHeteroGraph.Iso.refl csg.graph := rfl
 
 /-- Inverse of a Concrete Scene Graph isomorphism. -/
-@[symm] def symm (e : csg₁.Iso csg₂) : csg₂.Iso csg₁ where
+@[expose, symm] def symm (e : csg₁.Iso csg₂) : csg₂.Iso csg₁ where
   toIso := e.toIso.symm
   attrs_map := by
     rw [← e.attrs_map]
@@ -220,7 +221,7 @@ def toCSGEmbedding (e : csg₁.Iso csg₂) : csg₁.Embedding csg₂ where
 @[simp, grind =] lemma symm_toIso (e : csg₁.Iso csg₂) : e.symm.toIso = e.toIso.symm := rfl
 
 /-- Composition of Concrete Scene Graph isomorphisms (`e₁` followed by `e₂`). -/
-@[trans] def trans (e₁ : csg₁.Iso csg₂) (e₂ : csg₂.Iso csg₃) : csg₁.Iso csg₃ where
+@[expose, trans] def trans (e₁ : csg₁.Iso csg₂) (e₂ : csg₂.Iso csg₃) : csg₁.Iso csg₃ where
   toIso := e₁.toIso.trans e₂.toIso
   attrs_map := by
     have htrans : (e₁.toIso.trans e₂.toIso).toEmbedding =
@@ -233,7 +234,7 @@ def toCSGEmbedding (e : csg₁.Iso csg₂) : csg₁.Embedding csg₂ where
 end Iso
 
 /-- Projects a finite `ConcreteSceneGraph` to its underlying complete `ConcreteTrafficScene`. -/
-def toTrafficScene (csg : ConcreteSceneGraph OM interp) [Fintype csg.graph.Node] :
+@[expose] def toTrafficScene (csg : ConcreteSceneGraph OM interp) [Fintype csg.graph.Node] :
     ConcreteTrafficScene interp :=
   ConcreteTrafficScene.ofTotal interp csg.graph.Node csg.graph.nodeType
     (fun u ↦ interp.toAttributeRecord (csg.attrs u))
@@ -266,7 +267,7 @@ theorem mem_dom_toTrafficScene_toPFun (csg : ConcreteSceneGraph OM interp)
 
 /-- Scene Graph Generation from a complete `ConcreteTrafficScene`, an object-record constructor
 `ofRecord`, and a quiver of detected spatial relations on `scene.ActiveID`. -/
-def ofTrafficScene (scene : ConcreteTrafficScene interp) (hComplete : scene.IsComplete)
+@[expose] def ofTrafficScene (scene : ConcreteTrafficScene interp) (hComplete : scene.IsComplete)
     (ofRecord : ∀ {c : OM.ObjClass}, OM.AttributeRecord interp.ValDom c → interp.ObjDom c)
     [q : Quiver scene.ActiveID] (edgeType : ∀ {u v : scene.ActiveID}, (u ⟶ v) → OM.RelType)
     (edge_allowed : ∀ {u v : scene.ActiveID} (e : u ⟶ v),
@@ -308,6 +309,7 @@ theorem ofTrafficScene_toAttributeRecord (scene : ConcreteTrafficScene interp)
 
 /-- Scene Graph Generation from a complete `ConcreteTrafficScene` and a binary spatial relation
 detector `relPred` over $\mathcal{E}$. -/
+@[expose]
 def generateFromScene (scene : ConcreteTrafficScene interp) (hComplete : scene.IsComplete)
     (ofRecord : ∀ {c : OM.ObjClass}, OM.AttributeRecord interp.ValDom c → interp.ObjDom c)
     (relPred : scene.ActiveID → scene.ActiveID → OM.RelType → Prop)
@@ -325,7 +327,7 @@ variable {OM : ObjectModel.{uC, uT, uA, uF, uR, uE}} {ValDom : OM.BasicType → 
   {msStruct : OM.lang.MSStructure (Sum.elim (OM.AttributeRecord ValDom) ValDom)}
 
 /-- Canonical Scene Graph Generation over `ObjectModel.Interpretation.ofAttributeRecords`. -/
-def generateFromRecordScene
+@[expose] def generateFromRecordScene
     (scene : ConcreteTrafficScene
       (ObjectModel.Interpretation.ofAttributeRecords OM ValDom msStruct))
     (hComplete : scene.IsComplete)
@@ -377,7 +379,7 @@ theorem toTrafficScene_generateFromRecordScene_attributeRecord
 
 /-- Canonical round-trip isomorphism between a finite `ConcreteSceneGraph` over
 `ofAttributeRecords` and the `ConcreteSceneGraph` reconstructed from `csg.toTrafficScene`. -/
-def ofToTrafficSceneIso
+@[expose] def ofToTrafficSceneIso
     (csg : ConcreteSceneGraph OM
       (ObjectModel.Interpretation.ofAttributeRecords OM ValDom msStruct))
     [Fintype csg.graph.Node] :
@@ -408,6 +410,7 @@ variable {OM : ObjectModel} {interp : OM.Interpretation}
 /-- Concrete Scene Graph satisfaction $\mathrm{CSG} \vDash \mathrm{ASG}$: there exists a subgraph
 $G'_C$ of `csg.graph` and a typed graph isomorphism $\iota : G'_C \cong G_A$ whose matched concrete
 object attributes satisfy all predicate formulas in `asg.preds`. -/
+@[expose]
 def Satisfies (csg : ConcreteSceneGraph OM interp) (asg : AbstractSceneGraph OM) : Prop :=
   ∃ (G'_C : csg.graph.Subgraph) (iso : G'_C.toGraph.Iso asg.graph),
     asg.SatisfiesAttrs interp
@@ -417,11 +420,11 @@ lemma satisfies_def (csg : ConcreteSceneGraph OM interp) (asg : AbstractSceneGra
     csg.Satisfies asg ↔
       ∃ (G'_C : csg.graph.Subgraph) (iso : G'_C.toGraph.Iso asg.graph),
         asg.SatisfiesAttrs interp
-          (fun u ↦ iso.symm.nodeType_map u ▸ csg.attrs (iso.symm.nodeEquiv u).1) := Iff.rfl
+          (fun u ↦ iso.symm.nodeType_map u ▸ csg.attrs (iso.symm.nodeEquiv u).1) := by rfl
 
 /-- Ego-anchored satisfaction requiring the Automated Driving Function vertex `ego` to lie in the
 matched concrete subgraph $G'_C$. -/
-def SatisfiesAt (csg : ConcreteSceneGraph OM interp) (ego : csg.graph.Node)
+@[expose] def SatisfiesAt (csg : ConcreteSceneGraph OM interp) (ego : csg.graph.Node)
     (asg : AbstractSceneGraph OM) : Prop :=
   ∃ G'_C : csg.graph.Subgraph, ego ∈ G'_C.verts ∧
     ∃ iso : G'_C.toGraph.Iso asg.graph,
@@ -434,11 +437,11 @@ lemma satisfiesAt_def (csg : ConcreteSceneGraph OM interp) (ego : csg.graph.Node
       ∃ G'_C : csg.graph.Subgraph, ego ∈ G'_C.verts ∧
         ∃ iso : G'_C.toGraph.Iso asg.graph,
           asg.SatisfiesAttrs interp
-            (fun u ↦ iso.symm.nodeType_map u ▸ csg.attrs (iso.symm.nodeEquiv u).1) := Iff.rfl
+            (fun u ↦ iso.symm.nodeType_map u ▸ csg.attrs (iso.symm.nodeEquiv u).1) := by rfl
 
 /-- Pointed satisfaction anchoring abstract vertex `egoA` of `asg.graph` to `egoC` of
 `csg.graph`. -/
-def SatisfiesPointed (csg : ConcreteSceneGraph OM interp) (egoC : csg.graph.Node)
+@[expose] def SatisfiesPointed (csg : ConcreteSceneGraph OM interp) (egoC : csg.graph.Node)
     (asg : AbstractSceneGraph OM) (egoA : asg.graph.Node) : Prop :=
   ∃ emb : asg.graph.Embedding csg.graph, emb.obj egoA = egoC ∧
     asg.SatisfiesAttrs interp (emb.pullbackAttrs interp csg.attrs)
@@ -447,7 +450,7 @@ lemma satisfiesPointed_def (csg : ConcreteSceneGraph OM interp) (egoC : csg.grap
     (asg : AbstractSceneGraph OM) (egoA : asg.graph.Node) :
     csg.SatisfiesPointed egoC asg egoA ↔
       ∃ emb : asg.graph.Embedding csg.graph, emb.obj egoA = egoC ∧
-        asg.SatisfiesAttrs interp (emb.pullbackAttrs interp csg.attrs) := Iff.rfl
+        asg.SatisfiesAttrs interp (emb.pullbackAttrs interp csg.attrs) := by rfl
 
 private lemma rangeSubgraphIso_symm_val_eq {G₁ G₂ : DirectedHeteroGraph OM}
     (emb : G₁.Embedding G₂) (u : G₁.Node) :
@@ -609,7 +612,7 @@ variable {OM : ObjectModel}
 
 /-- Canonical equivalence between typed subgraph embeddings `G_A.Embedding G_C` and subtype-guarded
 dependent pairs of vertex maps and arrow maps. -/
-def Embedding.equivSigmaSubtype (G_A G_C : DirectedHeteroGraph OM) :
+@[expose] def Embedding.equivSigmaSubtype (G_A G_C : DirectedHeteroGraph OM) :
     G_A.Embedding G_C ≃
       { p : Σ obj : G_A.Node → G_C.Node, ∀ u v : G_A.Node, (u ⟶ v) → (obj u ⟶ obj v) //
         (∀ u₁ u₂ : G_A.Node, p.1 u₁ = p.1 u₂ → u₁ = u₂) ∧
@@ -672,7 +675,7 @@ theorem Iso.toEmbedding_injective {G₁ G₂ : DirectedHeteroGraph OM} :
   exact Equiv.ext fun a ↦ Embedding.map_cast_eq h rfl rfl rfl rfl a
 
 /-- Corestriction of `emb : G_A.Embedding G_C` onto `emb.rangeSubgraph.toGraph`. -/
-noncomputable def Embedding.toRangeSubgraphIso {G_A G_C : DirectedHeteroGraph OM}
+@[expose] noncomputable def Embedding.toRangeSubgraphIso {G_A G_C : DirectedHeteroGraph OM}
     (emb : G_A.Embedding G_C) : G_A.Iso emb.rangeSubgraph.toGraph :=
   emb.toRangeSubgraphEmbedding.toIsoOfSurjective
     (fun ⟨_, ⟨u, rfl⟩⟩ ↦ ⟨u, rfl⟩)
@@ -726,7 +729,7 @@ theorem Subgraph.eq_rangeSubgraph_of_iso {G_A G_C : DirectedHeteroGraph OM}
 
 /-- At-most-one-isomorphic-subgraph condition: at most one subgraph of `G_C` is isomorphic to
 `G_A`. -/
-def AtMostOneIsoSubgraph (G_A G_C : DirectedHeteroGraph OM) : Prop :=
+@[expose] def AtMostOneIsoSubgraph (G_A G_C : DirectedHeteroGraph OM) : Prop :=
   ∀ S₁ S₂ : G_C.Subgraph,
     Nonempty (S₁.toGraph.Iso G_A) → Nonempty (S₂.toGraph.Iso G_A) → S₁ = S₂
 
@@ -822,7 +825,7 @@ variable {OM : ObjectModel} {interp : OM.Interpretation}
 
 /-- Subgraph-isomorphism search (`check_isomorphism_VF2`), returning `(true, some emb)` when a
 typed subgraph embedding `emb : G_A.Embedding G_C` exists and `(false, none)` otherwise. -/
-noncomputable def checkIsomorphismVF2 (G_A G_C : DirectedHeteroGraph OM) :
+@[expose] noncomputable def checkIsomorphismVF2 (G_A G_C : DirectedHeteroGraph OM) :
     Bool × Option (G_A.Embedding G_C) := by
   classical
   exact if h : Nonempty (G_A.Embedding G_C) then (true, some (Classical.choice h))
@@ -830,6 +833,7 @@ noncomputable def checkIsomorphismVF2 (G_A G_C : DirectedHeteroGraph OM) :
 
 /-- Ego-anchored subgraph-isomorphism search returning `(true, some emb)` when a typed embedding
 covering `ego : G_C.Node` exists and `(false, none)` otherwise. -/
+@[expose]
 noncomputable def checkIsomorphismVF2At (G_A G_C : DirectedHeteroGraph OM) (ego : G_C.Node) :
     Bool × Option (G_A.Embedding G_C) := by
   classical
@@ -880,7 +884,7 @@ theorem checkIsomorphismVF2At_mem_range {G_A G_C : DirectedHeteroGraph OM} {ego 
 
 /-- Extracts matched concrete attribute representations along `emb`
 (`get_mapped_attribute_values`). -/
-def getMappedAttributeValues {G_A : DirectedHeteroGraph OM}
+@[expose] def getMappedAttributeValues {G_A : DirectedHeteroGraph OM}
     (csg : ConcreteSceneGraph OM interp) (emb : G_A.Embedding csg.graph) :
     ∀ u : G_A.Node, interp.ObjDom (G_A.nodeType u) := emb.pullbackAttrs interp csg.attrs
 
@@ -893,7 +897,7 @@ lemma getMappedAttributeValues_def {G_A : DirectedHeteroGraph OM}
     getMappedAttributeValues csg emb u = emb.pullbackAttrs interp csg.attrs u := rfl
 
 /-- Evaluates whether `attr` satisfies a predicate formula `φ` (`check_if_predicate_satisfied`). -/
-noncomputable def checkIfPredicateSatisfied {G_A : DirectedHeteroGraph OM}
+@[expose] noncomputable def checkIfPredicateSatisfied {G_A : DirectedHeteroGraph OM}
     (interp : OM.Interpretation) (attr : ∀ u : G_A.Node, interp.ObjDom (G_A.nodeType u))
     (φ : OM.lang.MSFormula G_A.NodeVar) : Bool := by
   classical exact decide (φ.Realize (G_A.valuation interp attr))
@@ -912,7 +916,7 @@ theorem checkIfPredicateSatisfied_eq_false_iff {G_A : DirectedHeteroGraph OM}
   rw [Bool.eq_false_iff, Ne, checkIfPredicateSatisfied_eq_true_iff]
 
 /-- Sequential early-exit loop checking every formula in `predList` against `attr`. -/
-noncomputable def checkAllPredicates {G_A : DirectedHeteroGraph OM}
+@[expose] noncomputable def checkAllPredicates {G_A : DirectedHeteroGraph OM}
     (interp : OM.Interpretation) (attr : ∀ u : G_A.Node, interp.ObjDom (G_A.nodeType u)) :
     List (OM.lang.MSFormula G_A.NodeVar) → Bool
   | [] => true
@@ -947,7 +951,7 @@ theorem checkAllPredicates_eq_false_iff {G_A : DirectedHeteroGraph OM}
   rw [Bool.eq_false_iff, Ne, checkAllPredicates_eq_true_iff]; push Not; rfl
 
 /-- Scene Graph comparison parameterized by an arbitrary subgraph-embedding selector `vf2`. -/
-noncomputable def sgComparisonWith (csg : ConcreteSceneGraph OM interp)
+@[expose] noncomputable def sgComparisonWith (csg : ConcreteSceneGraph OM interp)
     (asg : AbstractSceneGraph OM) (vf2 : Option (asg.graph.Embedding csg.graph))
     (predList : List (OM.lang.MSFormula asg.graph.NodeVar)) : Bool :=
   match vf2 with
@@ -965,6 +969,7 @@ noncomputable def sgComparisonWith (csg : ConcreteSceneGraph OM interp)
     sgComparisonWith csg asg none predList = false := rfl
 
 /-- Single-witness VF2 Scene Graph comparison procedure (`sg_comparison`). -/
+@[expose]
 noncomputable def sgComparison (csg : ConcreteSceneGraph OM interp) (asg : AbstractSceneGraph OM)
     (predList : List (OM.lang.MSFormula asg.graph.NodeVar)) : Bool :=
   let res := checkIsomorphismVF2 asg.graph csg.graph
@@ -979,7 +984,7 @@ theorem sgComparison_eq_sgComparisonWith (csg : ConcreteSceneGraph OM interp)
 
 /-- Set-level Scene Graph comparison evaluating `asg.SatisfiesAttrs` directly on the single witness
 returned by `checkIsomorphismVF2`. -/
-noncomputable def sgComparisonSet (csg : ConcreteSceneGraph OM interp)
+@[expose] noncomputable def sgComparisonSet (csg : ConcreteSceneGraph OM interp)
     (asg : AbstractSceneGraph OM) : Bool := by
   classical
   exact match (checkIsomorphismVF2 asg.graph csg.graph).2 with
@@ -1001,6 +1006,7 @@ theorem sgComparison_eq_sgComparisonSet (csg : ConcreteSceneGraph OM interp)
       AbstractSceneGraph.satisfiesAttrs_iff, ← hpreds]; rfl
 
 /-- Ego-anchored Scene Graph comparison invoking `checkIsomorphismVF2At`. -/
+@[expose]
 noncomputable def sgComparisonAt (csg : ConcreteSceneGraph OM interp) (ego : csg.graph.Node)
     (asg : AbstractSceneGraph OM) (predList : List (OM.lang.MSFormula asg.graph.NodeVar)) : Bool :=
   let res := checkIsomorphismVF2At asg.graph csg.graph ego
@@ -1131,6 +1137,34 @@ theorem sgComparisonAt_eq_true_iff_satisfiesAt_of_subsingleton
     checkAllPredicates_eq_true_iff]
   exact fun φ hφ ↦ hsat₀ φ ((Set.ext_iff.mp hpreds φ).mp hφ)
 
+/-- Sharp completeness of ego-anchored `sgComparisonAt` under `AtMostOneIsoSubgraph` whenever
+`asg.graph` is rigid (`Subsingleton (asg.graph.Iso asg.graph)`). -/
+theorem sgComparisonAt_eq_true_iff_satisfiesAt_of_atMostOneIsoSubgraph
+    (csg : ConcreteSceneGraph OM interp) (ego : csg.graph.Node) (asg : AbstractSceneGraph OM)
+    [Subsingleton (asg.graph.Iso asg.graph)]
+    (hUnique : DirectedHeteroGraph.AtMostOneIsoSubgraph asg.graph csg.graph)
+    (predList : List (OM.lang.MSFormula asg.graph.NodeVar))
+    (hpreds : {φ | φ ∈ predList} = asg.preds) :
+    sgComparisonAt csg ego asg predList = true ↔ csg.SatisfiesAt ego asg := by
+  have hSub : Subsingleton (asg.graph.Embedding csg.graph) :=
+    (DirectedHeteroGraph.subsingleton_embedding_iff_atMostOneIsoSubgraph
+      asg.graph csg.graph).mpr hUnique
+  exact sgComparisonAt_eq_true_iff_satisfiesAt_of_subsingleton csg ego asg
+    (fun e₁ e₂ _ _ ↦ hSub.elim e₁ e₂) predList hpreds
+
+/-- Negative verdict completeness of ego-anchored `sgComparisonAt` for rigid `asg.graph` under
+`AtMostOneIsoSubgraph`. -/
+theorem sgComparisonAt_eq_false_iff_not_satisfiesAt_of_atMostOneIsoSubgraph
+    (csg : ConcreteSceneGraph OM interp) (ego : csg.graph.Node) (asg : AbstractSceneGraph OM)
+    [Subsingleton (asg.graph.Iso asg.graph)]
+    (hUnique : DirectedHeteroGraph.AtMostOneIsoSubgraph asg.graph csg.graph)
+    (predList : List (OM.lang.MSFormula asg.graph.NodeVar))
+    (hpreds : {φ | φ ∈ predList} = asg.preds) :
+    sgComparisonAt csg ego asg predList = false ↔ ¬ csg.SatisfiesAt ego asg := by
+  rw [Bool.eq_false_iff, Ne,
+    sgComparisonAt_eq_true_iff_satisfiesAt_of_atMostOneIsoSubgraph csg ego asg hUnique
+      predList hpreds]
+
 end SceneGraphComparison
 
 /-! ### 5. Unconditional Backtracking Monitor for Finite Scene Graphs -/
@@ -1140,7 +1174,7 @@ variable {OM : ObjectModel} {interp : OM.Interpretation}
 
 /-- Backtracking Scene Graph monitor checking whether any typed subgraph embedding in
 `Finset.univ : Finset (asg.graph.Embedding csg.graph)` satisfies `predList`. -/
-noncomputable def sgComparisonBacktrack (csg : ConcreteSceneGraph OM interp)
+@[expose] noncomputable def sgComparisonBacktrack (csg : ConcreteSceneGraph OM interp)
     (asg : AbstractSceneGraph OM) [Fintype (asg.graph.Embedding csg.graph)]
     (predList : List (OM.lang.MSFormula asg.graph.NodeVar)) : Bool :=
   decide (∃ emb ∈ (Finset.univ : Finset (asg.graph.Embedding csg.graph)),
@@ -1148,7 +1182,7 @@ noncomputable def sgComparisonBacktrack (csg : ConcreteSceneGraph OM interp)
 
 /-- Ego-anchored backtracking Scene Graph monitor checking whether any typed subgraph embedding in
 `Finset.univ : Finset (asg.graph.Embedding csg.graph)` covers `ego` and satisfies `predList`. -/
-noncomputable def sgComparisonBacktrackAt (csg : ConcreteSceneGraph OM interp)
+@[expose] noncomputable def sgComparisonBacktrackAt (csg : ConcreteSceneGraph OM interp)
     (ego : csg.graph.Node) (asg : AbstractSceneGraph OM)
     [Fintype (asg.graph.Embedding csg.graph)]
     (predList : List (OM.lang.MSFormula asg.graph.NodeVar)) : Bool := by
@@ -1213,20 +1247,16 @@ end BacktrackingMonitor
 namespace BrakingExample
 
 /-- Concrete Scene Graph realizing safe static-obstacle braking over `brakingInterp`. -/
-def safeBrakingCSG : ConcreteSceneGraph brakingOM brakingInterp where
+@[expose] def safeBrakingCSG : ConcreteSceneGraph brakingOM brakingInterp where
   graph := brakingGraph.{0}; attrs := safeBrakingAttrs
 
 /-- Concrete Scene Graph violating static-obstacle braking ($a_{\mathrm{ego}} = 1 \ge 0$). -/
-def nonBrakingCSG : ConcreteSceneGraph brakingOM brakingInterp where
+@[expose] def nonBrakingCSG : ConcreteSceneGraph brakingOM brakingInterp where
   graph := brakingGraph.{0}; attrs := nonBrakingAttrs
 
 /-- Subsingleton hom-types on `brakingGraph.{0}`. -/
-instance instSubsingletonBrakingHom (u v : brakingGraph.{0}.Node) : Subsingleton (u ⟶ v) := by
-  cases u <;> cases v
-  · exact inferInstanceAs (Subsingleton PEmpty)
-  · exact inferInstanceAs (Subsingleton PEmpty)
-  · exact inferInstanceAs (Subsingleton PUnit)
-  · exact inferInstanceAs (Subsingleton PEmpty)
+instance instSubsingletonBrakingHom (u v : brakingGraph.{0}.Node) : Subsingleton (u ⟶ v) :=
+  ⟨fun a b ↦ by cases u <;> cases v <;> cases a; cases b; rfl⟩
 
 /-- Rigidity of `brakingGraph.{0}`: distinct vertex object classes and subsingleton hom-types. -/
 instance instSubsingletonBrakingEmbedding :
@@ -1281,7 +1311,7 @@ instance instFintypeTwoLeadNode : Fintype TwoLeadNode where
 
 /-- Directed arrows on `TwoLeadNode`: both `leadOne` and `leadTwo` have an `inFrontOf` arrow to
 `ego` in `Type 0`. -/
-def TwoLeadHom : TwoLeadNode → TwoLeadNode → Type
+@[expose] def TwoLeadHom : TwoLeadNode → TwoLeadNode → Type
   | .leadOne, .ego => Unit | .leadTwo, .ego => Unit | _, _ => Empty
 
 /-- Quiver instance on `TwoLeadNode`. -/
@@ -1306,28 +1336,29 @@ instance instSubsingletonTwoLeadHom : ∀ u v : TwoLeadNode, Subsingleton (u ⟶
   | .leadTwo, .leadOne | .leadTwo, .leadTwo => inferInstanceAs (Subsingleton Empty)
 
 /-- Three-vehicle directed heterogeneous multigraph with two `inFrontOf` edges into `ego`. -/
-def twoLeadGraph : DirectedHeteroGraph brakingOM where
+@[expose] def twoLeadGraph : DirectedHeteroGraph brakingOM where
   Node := TwoLeadNode; nodeType _ := .vehicle; edgeType _ := .inFrontOf; edge_allowed _ := trivial
 
 /-- Predicate list requiring both `ego` and `leadOne` to be braking ($a < 0$). -/
-def twoLeadPredList : List (brakingOM.lang.MSFormula twoLeadGraph.NodeVar) :=
+@[expose] def twoLeadPredList : List (brakingOM.lang.MSFormula twoLeadGraph.NodeVar) :=
   [ twoLeadGraph.unaryAttrRelFormula .ego FuncSym.getVehAcc PredSym.isBraking,
     twoLeadGraph.unaryAttrRelFormula .leadOne FuncSym.getVehAcc PredSym.isBraking ]
 
 /-- Abstract Scene Graph requiring `ego` and `leadOne` to brake. -/
-def twoLeadASG : AbstractSceneGraph brakingOM where
+@[expose] def twoLeadASG : AbstractSceneGraph brakingOM where
   graph := twoLeadGraph; preds := {φ | φ ∈ twoLeadPredList}
 
 /-- Concrete city-road ($\le 30\,\mathrm{km/h}$) attribute valuation: `ego` ($20\,\mathrm{km/h}$,
 $a = -2$) and `leadOne` ($15\,\mathrm{km/h}$, $a = -1$) brake while `leadTwo` ($25\,\mathrm{km/h}$,
 $a = 0$) cruises steadily. -/
+@[expose]
 def twoLeadAttrs : ∀ u : twoLeadGraph.Node, brakingInterp.ObjDom (twoLeadGraph.nodeType u)
   | .ego => fun | .vehPos => (0 : ℝ) | .vehVel => (20 : ℝ) | .vehAcc => (-2 : ℝ)
   | .leadOne => fun | .vehPos => (15 : ℝ) | .vehVel => (15 : ℝ) | .vehAcc => (-1 : ℝ)
   | .leadTwo => fun | .vehPos => (18 : ℝ) | .vehVel => (25 : ℝ) | .vehAcc => (0 : ℝ)
 
 /-- Concrete Scene Graph on `twoLeadGraph` with city-speed attributes `twoLeadAttrs`. -/
-def twoLeadCSG : ConcreteSceneGraph brakingOM brakingInterp where
+@[expose] def twoLeadCSG : ConcreteSceneGraph brakingOM brakingInterp where
   graph := twoLeadGraph; attrs := twoLeadAttrs
 
 /-- Constructive `Fintype` on embeddings between `twoLeadASG.graph` and `twoLeadCSG.graph`. -/
@@ -1339,23 +1370,19 @@ instance instFintypeTwoLeadEmbedding : Fintype (twoLeadASG.graph.Embedding twoLe
     instFintypeTwoLeadHom instDecidableEqTwoLeadHom
     (inferInstanceAs (DecidableEq Class)) (inferInstanceAs (DecidableEq Rel))
 
-private lemma nat_real_mem_Icc (n : ℕ) (h : n ≤ 30) : (n : ℝ) ∈ Set.Icc (0 : ℝ) 30 := by
-  refine ⟨Nat.cast_nonneg n, ?_⟩
-  rw [← Nat.cast_ofNat (n := 30)]; exact Nat.cast_le.mpr h
+private lemma nat_real_mem_Icc (n : ℕ) (h : n ≤ 30) : (n : ℝ) ∈ Set.Icc (0 : ℝ) 30 :=
+  ⟨Nat.cast_nonneg n, by rw [← Nat.cast_ofNat (n := 30)]; exact Nat.cast_le.mpr h⟩
 
 /-- Every vehicle in `twoLeadCSG` travels within $[0, 30]\,\mathrm{km/h}$. -/
 theorem twoLeadCSG_vel_mem_Icc (u : twoLeadCSG.graph.Node) :
     twoLeadCSG.attrs u .vehVel ∈ Set.Icc (0 : ℝ) 30 := by
   cases u
-  · change (20 : ℝ) ∈ Set.Icc (0 : ℝ) 30
-    rw [← Nat.cast_ofNat (n := 20)]; exact nat_real_mem_Icc 20 (by decide)
-  · change (15 : ℝ) ∈ Set.Icc (0 : ℝ) 30
-    rw [← Nat.cast_ofNat (n := 15)]; exact nat_real_mem_Icc 15 (by decide)
-  · change (25 : ℝ) ∈ Set.Icc (0 : ℝ) 30
-    rw [← Nat.cast_ofNat (n := 25)]; exact nat_real_mem_Icc 25 (by decide)
+  · change (20 : ℝ) ∈ _; rw [← Nat.cast_ofNat (n := 20)]; exact nat_real_mem_Icc 20 (by decide)
+  · change (15 : ℝ) ∈ _; rw [← Nat.cast_ofNat (n := 15)]; exact nat_real_mem_Icc 15 (by decide)
+  · change (25 : ℝ) ∈ _; rw [← Nat.cast_ofNat (n := 25)]; exact nat_real_mem_Icc 25 (by decide)
 
 /-- Nontrivial typed graph automorphism of `twoLeadGraph` swapping `leadOne` and `leadTwo`. -/
-def swapLeadsIso : twoLeadGraph.Iso twoLeadGraph where
+@[expose] def swapLeadsIso : twoLeadGraph.Iso twoLeadGraph where
   nodeEquiv :=
     { toFun := fun | .ego => .ego | .leadOne => .leadTwo | .leadTwo => .leadOne
       invFun := fun | .ego => .ego | .leadOne => .leadTwo | .leadTwo => .leadOne
@@ -1369,6 +1396,7 @@ def swapLeadsIso : twoLeadGraph.Iso twoLeadGraph where
   edgeType_map := by intro _ _ _; rfl
 
 /-- Embedding witness from `swapLeadsIso` typed between `twoLeadASG` and `twoLeadCSG`. -/
+@[expose]
 def swapLeadsEmb : twoLeadASG.graph.Embedding twoLeadCSG.graph := swapLeadsIso.toEmbedding
 
 /-- Every typed embedding of `twoLeadGraph` into itself fixes `.ego`. -/
@@ -1377,9 +1405,7 @@ theorem twoLeadGraph_embedding_ego (emb : twoLeadGraph.Embedding twoLeadGraph) :
   have he : Nonempty (emb.obj .leadOne ⟶ emb.obj .ego) := ⟨emb.map ()⟩
   cases h : emb.obj .ego with
   | ego => rfl
-  | leadOne =>
-    rw [h] at he; obtain ⟨a⟩ := he; cases h₁ : emb.obj .leadOne <;> rw [h₁] at a <;> exact a.elim
-  | leadTwo =>
+  | leadOne | leadTwo =>
     rw [h] at he; obtain ⟨a⟩ := he; cases h₁ : emb.obj .leadOne <;> rw [h₁] at a <;> exact a.elim
 
 /-- The top subgraph `⊤` is the unique subgraph of `twoLeadGraph` isomorphic to `twoLeadGraph`. -/

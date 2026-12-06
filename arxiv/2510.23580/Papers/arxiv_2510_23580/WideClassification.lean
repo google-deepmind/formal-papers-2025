@@ -13,7 +13,7 @@ module
 public import Papers.arxiv_2510_23580.Examples
 public import Papers.arxiv_2510_23580.PerpendicularWide
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
-public import Mathlib.LinearAlgebra.Dual.Lemmas
+import Mathlib.LinearAlgebra.Dual.Lemmas
 
 /-!
 # Proposition 7.4 Counterexample, Complete $A_2$ Wide Lattice, and $A_n$ Serre Count
@@ -32,7 +32,7 @@ counterexamples of Sections 6.6, 7.2, 7.4, and 8.4 of arXiv:2510.23580:
   - On $A_2 = (1 \xrightarrow{a} 2)$ with $\Sigma = \{1\}$, $P(2) \in \mathcal{S}_{\{1\}}$ admits
     both a subobject and a quotient outside $\mathcal{S}_{\{1\}}$, so $\mathcal{S}_{\{1\}}$ is
     neither Serre, nor a torsion class, nor a torsion-free class.
-* **Sections 7.4 & 8.4 (`\label{sec:capture}`, `\label{sub:8-4}`)**:
+* **Sections 7.4 & 8.4**:
   - Complete classification of all $5 = C_3$ wide subcategories of $\mathrm{mod}\text{-}kA_2$
     (`wideSubcategory_singleArrow_classification`, `wideSubcategorySingleArrowEquiv`,
     `card_wideSubcategory_singleArrow`);
@@ -46,7 +46,7 @@ counterexamples of Sections 6.6, 7.2, 7.4, and 8.4 of arXiv:2510.23580:
   - On equioriented $A_n$, exactly $n + 1$ of the $2^n$ sheaf subcategories are Serre.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_23580
 
@@ -58,7 +58,7 @@ open scoped ModuleCat ZeroObject
 section Prop74Counterexample
 
 /-- Counterexample to the literal unreduced-path phrasing in Proposition
-7.4's first sentence (`\label{prop:serre}`, `\label{res:7-4}`, lines 1119–1120):
+7.4's first sentence (lines 1119–1120):
 on $Q = A_3 = (1 \xrightarrow{a} 2 \xrightarrow{b} 3)$ with $\Sigma = \{1, 2\}$ and $v = 1$,
 $S_1 \in \mathcal{S}_{\{1, 2\}}$ holds even though the composite path $ba : 1 \to 2 \to 3$ in $Q$
 leads from $1 \in \Sigma$ to $3 \notin \Sigma$ (because $ba$ visits interior vertex $2 \in \Sigma$
@@ -142,7 +142,7 @@ theorem appHom_sum {k : Type} [Field k] {Q : Type} [Quiver.{0} Q]
 
 /-- Underlying prefunctor `SingleArrowQuiverᵒᵖ ⥤q ModuleCat k` of a linear representation
 $V_2 \xrightarrow{\varphi} V_1$ of `SingleArrowQuiver`. -/
-def singleArrowPrefunctor (k : Type) [Field k] (V₁ V₂ : ModuleCat.{0} k) (φ : V₂ ⟶ V₁) :
+@[expose] def singleArrowPrefunctor (k : Type) [Field k] (V₁ V₂ : ModuleCat.{0} k) (φ : V₂ ⟶ V₁) :
     SingleArrowQuiverᵒᵖ ⥤q ModuleCat.{0} k where
   obj z :=
     match z.unop with
@@ -157,7 +157,7 @@ def singleArrowPrefunctor (k : Type) [Field k] (V₁ V₂ : ModuleCat.{0} k) (φ
 
 /-- Explicit finite-dimensional representation $(V_1, V_2, \varphi : V_2 \to_k V_1)$ in
 `ModkQ k SingleArrowQuiver`. -/
-def mkSingleArrowMod (k : Type) [Field k] (V₁ V₂ : Type)
+@[expose] def mkSingleArrowMod (k : Type) [Field k] (V₁ V₂ : Type)
     [AddCommGroup V₁] [Module k V₁] [FiniteDimensional k V₁]
     [AddCommGroup V₂] [Module k V₂] [FiniteDimensional k V₂]
     (φ : V₂ →ₗ[k] V₁) : ModkQ k SingleArrowQuiver :=
@@ -434,16 +434,16 @@ theorem shortExact_singleArrow_of_exact {k : Type} [Field k]
   exact ShortComplex.ShortExact.mk' (ShortComplex.exact_of_f_is_kernel S hLim) hMono hEpi
 
 /-- Explicit model $(k, 0, 0)$ of the vertex simple $S_1$ on `SingleArrowQuiver`. -/
-def repS1 (k : Type) [Field k] : ModkQ k SingleArrowQuiver :=
+@[expose] def repS1 (k : Type) [Field k] : ModkQ k SingleArrowQuiver :=
   mkSingleArrowMod k k PUnit 0
 
 /-- Explicit model $(0, k, 0)$ of the vertex simple $S_2$ on `SingleArrowQuiver`. -/
-def repS2 (k : Type) [Field k] : ModkQ k SingleArrowQuiver :=
+@[expose] def repS2 (k : Type) [Field k] : ModkQ k SingleArrowQuiver :=
   mkSingleArrowMod k PUnit k 0
 
 /-- Explicit model $(k, k, \mathrm{id}_k)$ of the indecomposable projective $P(2)$ on
 `SingleArrowQuiver`. -/
-def repP2 (k : Type) [Field k] : ModkQ k SingleArrowQuiver :=
+@[expose] def repP2 (k : Type) [Field k] : ModkQ k SingleArrowQuiver :=
   mkSingleArrowMod k k k LinearMap.id
 
 instance instSubsingletonRepS1V2 (k : Type) [Field k] :
@@ -1179,7 +1179,7 @@ theorem not_exists_sheafSubcat_missingFifthWideA2 (k : Type) [Field k] :
   rw [exists_sheafSubcat_iff_doublePerp_and_isSerreClass k isAcyclic_singleArrowQuiver]
   exact fun ⟨_, hSerre⟩ ↦ not_isSerreClass_leftPerp_missingFifthWideA2 k hSerre
 
-/-- Section 7.4 complete classification (`\label{sec:capture}`, lines 1204–1220): every wide
+/-- Section 7.4 complete classification (lines 1204–1220): every wide
 subcategory of $\mathrm{mod}\text{-}kA_2$ is either one of the $4$ sheaf subcategories
 $\mathcal{S}_\Sigma$ or the missing fifth wide subcategory $\langle S_1 \rangle$. -/
 theorem wideSubcategory_singleArrow_classification (k : Type) [Field k]
@@ -1321,7 +1321,7 @@ noncomputable def wideSubcategorySingleArrowEquiv (k : Type) [Field k] :
   let f : Set SingleArrowQuiver ⊕ Unit → WideSubcategory (ModkQ k SingleArrowQuiver) := fun x ↦
     match x with
     | Sum.inl U => sheafWideOrderEmbedding k isAcyclic_singleArrowQuiver U
-    | Sum.inr () => ⟨missingFifthWideA2 k, inferInstance⟩
+    | Sum.inr () => Subtype.mk (missingFifthWideA2 k) inferInstance
   refine Equiv.ofBijective f ⟨?_, ?_⟩
   · rintro (U₁ | ⟨⟩) (U₂ | ⟨⟩) h
     · exact congrArg Sum.inl ((sheafWideOrderEmbedding k isAcyclic_singleArrowQuiver).injective h)

@@ -13,12 +13,12 @@ module
 -/
 
 public import Papers.arxiv_2504_09661.LatticeIsing
-public import Papers.arxiv_2504_09661.OnsagerIdentities
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Topology.Basic
 
+import Papers.arxiv_2504_09661.OnsagerIdentities
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecificLimits.Basic

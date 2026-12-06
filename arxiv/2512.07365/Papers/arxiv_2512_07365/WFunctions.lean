@@ -110,6 +110,7 @@ variable {𝕜 H : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductSpac
 
 /-- The canonical isometric spectral map `𝒩 : H ≃ₗᵢ[𝕜] ℓ₂(ℕ, 𝕜)` sending each vector `f ∈ H` to
 its sequence of Fourier coefficients with respect to a Hilbert basis `Φ`. -/
+@[nolint defsWithUnderscore]
 def canonicalSpectralMap (Φ : HilbertBasis ℕ 𝕜 H) : H ≃ₗᵢ[𝕜] lp (fun _ : ℕ ↦ 𝕜) 2 :=
   Φ.repr
 
@@ -166,6 +167,7 @@ section DiffMatrixOn
 
 /-- Infinite-dimensional differentiation matrix `𝒟_{m, n} = ∫ x in a..b, φ_m'(x) * φ_n(x)` of a
 countable family of functions `φ : ℕ → ℝ → ℝ` on `(a, b)`. -/
+@[nolint defsWithUnderscore]
 def diffMatrixOn (a b : ℝ) (φ : ℕ → ℝ → ℝ) : Matrix ℕ ℕ ℝ :=
   Matrix.of fun m n ↦ ∫ x in a..b, deriv (φ m) x * φ n x
 
@@ -315,6 +317,7 @@ section WFunction
 
 /-- The `n`-th W-function `φ_n(x) = √(w(x)) * p_n(x)` associated with a weight function
 `w : ℝ → ℝ` and a sequence of polynomials `p : ℕ → ℝ[X]`. -/
+@[nolint defsWithUnderscore]
 def wFunction (w : ℝ → ℝ) (p : ℕ → ℝ[X]) (n : ℕ) (x : ℝ) : ℝ :=
   Real.sqrt (w x) * (p n).eval x
 

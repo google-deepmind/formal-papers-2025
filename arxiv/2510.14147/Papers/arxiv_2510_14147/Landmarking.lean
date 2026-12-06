@@ -21,9 +21,11 @@ public import Papers.arxiv_2510_14147.Defs
 public import Papers.arxiv_2510_14147.Systolic
 public import Papers.arxiv_2510_14147.VertexSplit
 
+import Mathlib.Data.Fin.VecNotation
 import Mathlib.Data.Finset.Image
 import Mathlib.Data.Finset.Range
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -45,8 +47,8 @@ balancing (`main.tex:484`, recalling `CslibFrontier.Algorithms.Lean.Scheduling.L
 - `repQueryCenters`, `sentGhostSection`, `coalescedGhostPoints`, `collectiveGhostProcEdges`:
   collective ghost querying via the replication tree `T_rep = T(C)` (Algorithm 6,
   `alg:landmark_coll`).
-- `ringGhostProcEdges`, `ringGhostLiteralInitialProcEdges`: ring ghost querying using assigned
-  centers `C^(j)` vs. the literal initial-chunk centers `C ∩ P^(j)` of `main.tex:511`.
+- `assignedCenterPoints`, `ringGhostProcEdges`: ring ghost querying using assigned centers
+  `C^(j)` rather than the literal initial-chunk centers `C ∩ P^(j)` of `main.tex:511`.
 
 ## Main results
 
@@ -56,6 +58,9 @@ balancing (`main.tex:484`, recalling `CslibFrontier.Algorithms.Lean.Scheduling.L
 - `coalescedVoronoiCell_eq`, `intraCell_exact`: exactness of Algorithm 5.
 - `voronoiLptAssignment_makespan_le`, `voronoiLptAssignment_four_thirds`: `(4/3 - 1/(3N))` and
   `4/3` makespan approximation bounds for Voronoi cell load balancing (`main.tex:484`).
+- `counterexample_lpt_not_four_thirds_maxMinusMin`: concrete 5-cell, 2-processor witness showing
+  that Graham's LPT rule does not achieve a `4/3`-approximation for the max-minus-min load
+  difference described in prose at `main.tex:484` (where the optimum is `0` while LPT yields `2`).
 - `coalescedGhostPoints_eq_ghostPoints`, `landmarkColl_exact`, `landmarkColl_disjoint`:
   exact, duplicate-free recovery of `epsilonEdgeSet P ε` by Algorithms 5 and 6 (`landmark-coll`).
 - `landmarkRing_exact`: exact recovery of `epsilonEdgeSet P ε` by Algorithm 5 + Ring Ghost
@@ -182,6 +187,273 @@ theorem voronoiLptAssignment_four_thirds {m : ℕ} (N : ℕ) [NeZero N] (V : Fin
     have hterm : (0 : ℚ) ≤ 1 / (3 * (N : ℚ)) := by positivity
     linarith
   exact hsharp.trans (mul_le_mul_of_nonneg_right hcoeff hoptNonneg)
+
+/-- Concrete 5-cell, 2-processor witness showing that Graham's LPT rule (`voronoiLptAssignment`,
+`main.tex:484`) does not achieve a `4/3`-approximation for the max-minus-min load difference stated
+in the prose: for disjoint cells of sizes `3, 3, 2, 2, 2`, the balanced partition `{3, 3}` vs.
+`{2, 2, 2}` has `maxLoad - minLoad = 0`, whereas `voronoiLptAssignment 2 V` produces processor loads
+`7` and `5` (`maxLoad - minLoad = 2 > 0`). -/
+theorem counterexample_lpt_not_four_thirds_maxMinusMin :
+    let V : Fin 5 → Finset ℝ := ![{0, 1, 2}, {3, 4, 5}, {6, 7}, {8, 9}, {10, 11}]
+    let w := voronoiCellWeights V
+    let f := voronoiLptAssignment 2 V
+    let maxMinusMin (σ : Fin 5 → Fin 2) : ℚ :=
+      Finset.univ.sup' Finset.univ_nonempty (Cslib.Algorithms.Lean.Scheduling.load w σ) -
+        Finset.univ.inf' Finset.univ_nonempty (Cslib.Algorithms.Lean.Scheduling.load w σ)
+    (Pairwise fun i j ↦ Disjoint (V i) (V j)) ∧
+    ∃ σ : Fin 5 → Fin 2, maxMinusMin σ = 0 ∧ (4 / 3 : ℚ) * maxMinusMin σ < maxMinusMin f := by
+  intro V w f maxMinusMin
+  have hdisj : Pairwise fun i j ↦ Disjoint (V i) (V j) := by
+    intro i j hij
+    fin_cases i <;> fin_cases j <;> simp [V] at hij ⊢
+  have hw : w = ![3, 3, 2, 2, 2] := by
+    ext i
+    fin_cases i <;> simp [w, voronoiCellWeights, V]
+  let e : Equiv.Perm (Fin 5) := Cslib.Algorithms.Lean.Scheduling.lptOrder w
+  let w' : Fin 5 → ℚ := w ∘ e
+  have hw'Anti : Antitone w' := Cslib.Algorithms.Lean.Scheduling.antitone_comp_lptOrder w
+  have hw'Vals : ∀ i : Fin 5, w' i = 3 ∨ w' i = 2 := by
+    have hmem : ∀ j : Fin 5, w j = 3 ∨ w j = 2 := by
+      intro j
+      fin_cases j <;> simp [hw]
+    intro i
+    exact hmem (e i)
+  have hw'Sum : w' 0 + w' 1 + w' 2 + w' 3 + w' 4 = 12 := by
+    have huniv : (Finset.univ : Finset (Fin 5)) = {0, 1, 2, 3, 4} := by decide
+    have hsum : ∑ i : Fin 5, w' i = ∑ i : Fin 5, w i := by
+      simpa [w', Function.comp_def] using Equiv.sum_comp e w
+    have hwSum : ∑ i : Fin 5, w i = 12 := by
+      rw [huniv]
+      simp [hw]
+      norm_num
+    have hw'Fin : ∑ i : Fin 5, w' i = w' 0 + w' 1 + w' 2 + w' 3 + w' 4 := by
+      rw [huniv]
+      simp [add_assoc]
+    linarith
+  have h1 : w' 1 = 3 := by
+    rcases hw'Vals 1 with h | h
+    · exact h
+    · have h2 : w' 2 ≤ 2 := h ▸ hw'Anti (by decide : (1 : Fin 5) ≤ 2)
+      have h3 : w' 3 ≤ 2 := h ▸ hw'Anti (by decide : (1 : Fin 5) ≤ 3)
+      have h4 : w' 4 ≤ 2 := h ▸ hw'Anti (by decide : (1 : Fin 5) ≤ 4)
+      have h0 : w' 0 ≤ 3 := by rcases hw'Vals 0 with h0' | h0' <;> linarith
+      linarith
+  have h0 : w' 0 = 3 := by
+    have hge : 3 ≤ w' 0 := h1 ▸ hw'Anti (by decide : (0 : Fin 5) ≤ 1)
+    rcases hw'Vals 0 with h | h <;> linarith
+  have h2 : w' 2 = 2 := by
+    rcases hw'Vals 2 with h | h
+    · have h3 : 2 ≤ w' 3 := by rcases hw'Vals 3 with h3' | h3' <;> linarith
+      have h4 : 2 ≤ w' 4 := by rcases hw'Vals 4 with h4' | h4' <;> linarith
+      linarith
+    · exact h
+  have h3 : w' 3 = 2 := by
+    have hle : w' 3 ≤ 2 := h2 ▸ hw'Anti (by decide : (2 : Fin 5) ≤ 3)
+    rcases hw'Vals 3 with h | h <;> linarith
+  have h4 : w' 4 = 2 := by
+    have hle : w' 4 ≤ 2 := h2 ▸ hw'Anti (by decide : (2 : Fin 5) ≤ 4)
+    rcases hw'Vals 4 with h | h <;> linarith
+  let ls : Fin 5 → Fin 2 := Cslib.Algorithms.Lean.Scheduling.listSchedule (m := 2) w'
+  have hls : Cslib.Algorithms.Lean.Scheduling.IsListSchedule w' ls :=
+    Cslib.Algorithms.Lean.Scheduling.isListSchedule_listSchedule w'
+  have hloadF : ∀ i : Fin 2, Cslib.Algorithms.Lean.Scheduling.load w f i =
+      Cslib.Algorithms.Lean.Scheduling.load w' ls i := by
+    intro i
+    have hcomp := Cslib.Algorithms.Lean.Scheduling.load_comp_perm w f e i
+    have hfEq : f ∘ e = ls := by
+      funext x
+      change (Cslib.Algorithms.Lean.Scheduling.lptSchedule (m := 2) w) (e x) = ls x
+      rw [Cslib.Algorithms.Lean.Scheduling.lptSchedule_def]
+      simp [w', ls, e]
+    rw [← hcomp, hfEq]
+  have hp1 : ∀ i : Fin 2,
+      Cslib.Algorithms.Lean.Scheduling.prefixLoad w' ls 1 i = if ls 0 = i then 3 else 0 := by
+    intro i
+    have hs := Cslib.Algorithms.Lean.Scheduling.prefixLoad_succ w' ls 0 i
+    simp only [Fin.val_zero, zero_add, Cslib.Algorithms.Lean.Scheduling.prefixLoad_zero, h0] at hs
+    exact hs
+  have hls1 : ls 1 ≠ ls 0 := by
+    intro heq
+    have hle := hls.prefixLoad_le 1 (1 - ls 0)
+    simp only [Fin.val_one] at hle
+    rw [hp1, hp1, heq] at hle
+    have hne : ls 0 ≠ 1 - ls 0 := by
+      rcases (by omega : (ls 0).val = 0 ∨ (ls 0).val = 1) with hz | ho
+      · rw [show ls 0 = 0 from Fin.ext hz]; decide
+      · rw [show ls 0 = 1 from Fin.ext ho]; decide
+    simp [hne] at hle
+    norm_num at hle
+  have hp2 : ∀ i : Fin 2, Cslib.Algorithms.Lean.Scheduling.prefixLoad w' ls 2 i = 3 := by
+    intro i
+    have hs := Cslib.Algorithms.Lean.Scheduling.prefixLoad_succ w' ls 1 i
+    simp only [Fin.val_one, show (1 : ℕ) + 1 = 2 from rfl] at hs
+    rw [hs, hp1, h1]
+    rcases (by omega : (ls 0).val = 0 ∨ (ls 0).val = 1) with hz | ho
+    · have h0eq : ls 0 = 0 := Fin.ext hz
+      have h1eq : ls 1 = 1 := by
+        rcases (by omega : (ls 1).val = 0 ∨ (ls 1).val = 1) with hz1 | ho1
+        · exact (hls1 ((Fin.ext hz1).trans h0eq.symm)).elim
+        · exact Fin.ext ho1
+      rcases (by omega : i.val = 0 ∨ i.val = 1) with hiz | hio
+      · have hi : i = 0 := Fin.ext hiz; subst hi; simp [h0eq, h1eq]
+      · have hi : i = 1 := Fin.ext hio; subst hi; simp [h0eq, h1eq]
+    · have h0eq : ls 0 = 1 := Fin.ext ho
+      have h1eq : ls 1 = 0 := by
+        rcases (by omega : (ls 1).val = 0 ∨ (ls 1).val = 1) with hz1 | ho1
+        · exact Fin.ext hz1
+        · exact (hls1 ((Fin.ext ho1).trans h0eq.symm)).elim
+      rcases (by omega : i.val = 0 ∨ i.val = 1) with hiz | hio
+      · have hi : i = 0 := Fin.ext hiz; subst hi; simp [h0eq, h1eq]
+      · have hi : i = 1 := Fin.ext hio; subst hi; simp [h0eq, h1eq]
+  have hp3 : ∀ i : Fin 2,
+      Cslib.Algorithms.Lean.Scheduling.prefixLoad w' ls 3 i = 3 + if ls 2 = i then 2 else 0 := by
+    intro i
+    have hs := Cslib.Algorithms.Lean.Scheduling.prefixLoad_succ w' ls 2 i
+    simp only [Fin.val_two, show (2 : ℕ) + 1 = 3 from rfl] at hs
+    rw [hs, hp2, h2]
+  have hls3 : ls 3 ≠ ls 2 := by
+    intro heq
+    have hle := hls.prefixLoad_le 3 (1 - ls 2)
+    have h3val : (3 : Fin 5).val = 3 := rfl
+    rw [h3val, hp3, hp3, heq] at hle
+    have hne : ls 2 ≠ 1 - ls 2 := by
+      rcases (by omega : (ls 2).val = 0 ∨ (ls 2).val = 1) with hz | ho
+      · rw [show ls 2 = 0 from Fin.ext hz]; decide
+      · rw [show ls 2 = 1 from Fin.ext ho]; decide
+    simp [hne] at hle
+    norm_num at hle
+  have hp4 : ∀ i : Fin 2, Cslib.Algorithms.Lean.Scheduling.prefixLoad w' ls 4 i = 5 := by
+    intro i
+    have hs := Cslib.Algorithms.Lean.Scheduling.prefixLoad_succ w' ls 3 i
+    have h3val : (3 : Fin 5).val = 3 := rfl
+    rw [h3val] at hs
+    change Cslib.Algorithms.Lean.Scheduling.prefixLoad w' ls 4 i = _ at hs
+    rw [hs, hp3, h3]
+    rcases (by omega : (ls 2).val = 0 ∨ (ls 2).val = 1) with hz | ho
+    · have h2eq : ls 2 = 0 := Fin.ext hz
+      have h3eq : ls 3 = 1 := by
+        rcases (by omega : (ls 3).val = 0 ∨ (ls 3).val = 1) with hz3 | ho3
+        · exact (hls3 ((Fin.ext hz3).trans h2eq.symm)).elim
+        · exact Fin.ext ho3
+      rcases (by omega : i.val = 0 ∨ i.val = 1) with hiz | hio
+      · have hi : i = 0 := Fin.ext hiz; subst hi; simp [h2eq, h3eq]; norm_num
+      · have hi : i = 1 := Fin.ext hio; subst hi; simp [h2eq, h3eq]; norm_num
+    · have h2eq : ls 2 = 1 := Fin.ext ho
+      have h3eq : ls 3 = 0 := by
+        rcases (by omega : (ls 3).val = 0 ∨ (ls 3).val = 1) with hz3 | ho3
+        · exact Fin.ext hz3
+        · exact (hls3 ((Fin.ext ho3).trans h2eq.symm)).elim
+      rcases (by omega : i.val = 0 ∨ i.val = 1) with hiz | hio
+      · have hi : i = 0 := Fin.ext hiz; subst hi; simp [h2eq, h3eq]; norm_num
+      · have hi : i = 1 := Fin.ext hio; subst hi; simp [h2eq, h3eq]; norm_num
+  have hloadCases :
+      (Cslib.Algorithms.Lean.Scheduling.load w f 0 = 7 ∧
+        Cslib.Algorithms.Lean.Scheduling.load w f 1 = 5) ∨
+      (Cslib.Algorithms.Lean.Scheduling.load w f 0 = 5 ∧
+        Cslib.Algorithms.Lean.Scheduling.load w f 1 = 7) := by
+    have h5 : ∀ i : Fin 2,
+        Cslib.Algorithms.Lean.Scheduling.load w f i = 5 + if ls 4 = i then 2 else 0 := by
+      intro i
+      rw [hloadF i, ← Cslib.Algorithms.Lean.Scheduling.prefixLoad_of_le w' ls (le_refl 5) i]
+      have hs := Cslib.Algorithms.Lean.Scheduling.prefixLoad_succ w' ls 4 i
+      have h4val : (4 : Fin 5).val = 4 := rfl
+      rw [h4val] at hs
+      change Cslib.Algorithms.Lean.Scheduling.prefixLoad w' ls 5 i = _ at hs
+      rw [hs, hp4, h4]
+    rcases (by omega : (ls 4).val = 0 ∨ (ls 4).val = 1) with h4z | h4o
+    · have h4eq : ls 4 = 0 := Fin.ext h4z
+      left
+      simp [h5, h4eq]; norm_num
+    · have h4eq : ls 4 = 1 := Fin.ext h4o
+      right
+      simp [h5, h4eq]; norm_num
+  have hfSpread : maxMinusMin f = 2 := by
+    rcases hloadCases with ⟨hf0, hf1⟩ | ⟨hf0, hf1⟩
+    · have hSup : Finset.univ.sup' Finset.univ_nonempty
+          (Cslib.Algorithms.Lean.Scheduling.load w f) = 7 := by
+        apply le_antisymm
+        · rw [Finset.sup'_le_iff]
+          intro i _
+          rcases (by omega : i.val = 0 ∨ i.val = 1) with hi | hi
+          · rw [show i = 0 from Fin.ext hi, hf0]
+          · rw [show i = 1 from Fin.ext hi, hf1]; norm_num
+        · rw [← hf0]
+          exact Finset.le_sup' (Cslib.Algorithms.Lean.Scheduling.load w f) (Finset.mem_univ 0)
+      have hInf : Finset.univ.inf' Finset.univ_nonempty
+          (Cslib.Algorithms.Lean.Scheduling.load w f) = 5 := by
+        apply le_antisymm
+        · rw [← hf1]
+          exact Finset.inf'_le (Cslib.Algorithms.Lean.Scheduling.load w f) (Finset.mem_univ 1)
+        · rw [Finset.le_inf'_iff]
+          intro i _
+          rcases (by omega : i.val = 0 ∨ i.val = 1) with hi | hi
+          · rw [show i = 0 from Fin.ext hi, hf0]; norm_num
+          · rw [show i = 1 from Fin.ext hi, hf1]
+      dsimp only [maxMinusMin]
+      rw [hSup, hInf]
+      norm_num
+    · have hSup : Finset.univ.sup' Finset.univ_nonempty
+          (Cslib.Algorithms.Lean.Scheduling.load w f) = 7 := by
+        apply le_antisymm
+        · rw [Finset.sup'_le_iff]
+          intro i _
+          rcases (by omega : i.val = 0 ∨ i.val = 1) with hi | hi
+          · rw [show i = 0 from Fin.ext hi, hf0]; norm_num
+          · rw [show i = 1 from Fin.ext hi, hf1]
+        · rw [← hf1]
+          exact Finset.le_sup' (Cslib.Algorithms.Lean.Scheduling.load w f) (Finset.mem_univ 1)
+      have hInf : Finset.univ.inf' Finset.univ_nonempty
+          (Cslib.Algorithms.Lean.Scheduling.load w f) = 5 := by
+        apply le_antisymm
+        · rw [← hf0]
+          exact Finset.inf'_le (Cslib.Algorithms.Lean.Scheduling.load w f) (Finset.mem_univ 0)
+        · rw [Finset.le_inf'_iff]
+          intro i _
+          rcases (by omega : i.val = 0 ∨ i.val = 1) with hi | hi
+          · rw [show i = 0 from Fin.ext hi, hf0]
+          · rw [show i = 1 from Fin.ext hi, hf1]; norm_num
+      dsimp only [maxMinusMin]
+      rw [hSup, hInf]
+      norm_num
+  let σ : Fin 5 → Fin 2 := ![0, 0, 1, 1, 1]
+  have hσ0 : Cslib.Algorithms.Lean.Scheduling.load w σ 0 = 6 := by
+    have hfilt : Finset.univ.filter (fun j : Fin 5 ↦ σ j = 0) = {0, 1} := by decide
+    rw [Cslib.Algorithms.Lean.Scheduling.load_def, hfilt]
+    simp [hw]
+    norm_num
+  have hσ1 : Cslib.Algorithms.Lean.Scheduling.load w σ 1 = 6 := by
+    have hfilt : Finset.univ.filter (fun j : Fin 5 ↦ σ j = 1) = {2, 3, 4} := by decide
+    rw [Cslib.Algorithms.Lean.Scheduling.load_def, hfilt]
+    simp [hw]
+    norm_num
+  have hσSup :
+      Finset.univ.sup' Finset.univ_nonempty (Cslib.Algorithms.Lean.Scheduling.load w σ) = 6 := by
+    apply le_antisymm
+    · rw [Finset.sup'_le_iff]
+      intro i _
+      rcases (by omega : i.val = 0 ∨ i.val = 1) with hi | hi
+      · rw [show i = 0 from Fin.ext hi, hσ0]
+      · rw [show i = 1 from Fin.ext hi, hσ1]
+    · rw [← hσ0]
+      exact Finset.le_sup' (Cslib.Algorithms.Lean.Scheduling.load w σ) (Finset.mem_univ 0)
+  have hσInf :
+      Finset.univ.inf' Finset.univ_nonempty (Cslib.Algorithms.Lean.Scheduling.load w σ) = 6 := by
+    apply le_antisymm
+    · rw [← hσ0]
+      exact Finset.inf'_le (Cslib.Algorithms.Lean.Scheduling.load w σ) (Finset.mem_univ 0)
+    · rw [Finset.le_inf'_iff]
+      intro i _
+      rcases (by omega : i.val = 0 ∨ i.val = 1) with hi | hi
+      · rw [show i = 0 from Fin.ext hi, hσ0]
+      · rw [show i = 1 from Fin.ext hi, hσ1]
+  refine ⟨hdisj, σ, ?_, ?_⟩
+  · dsimp only [maxMinusMin]
+    rw [hσSup, hσInf]
+    norm_num
+  · rw [hfSpread]
+    dsimp only [maxMinusMin]
+    rw [hσSup, hσInf]
+    norm_num
 
 end LoadBalancing
 
@@ -503,5 +775,10 @@ theorem counterexample_ringGhost_initialCenters_incomplete :
       · exact h2NotV1 h2i
 
 end LandmarkingAlgorithms
+
+attribute [nolint defsWithUnderscore]
+  ghostPoints voronoiCellWeights voronoiLptAssignment coalescedVoronoiCell localVoronoiSection
+  intraCellProcEdges repQueryCenters sentGhostSection coalescedGhostPoints
+  collectiveGhostProcEdges assignedCenters assignedCenterPoints ringGhostProcEdges
 
 end Papers.arxiv_2510_14147

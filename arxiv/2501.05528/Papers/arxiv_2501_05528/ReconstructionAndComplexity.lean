@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Katherine J. Pearce, Anna Yesypenko, James
    Levitt, Per-Gunnar Martinsson, "Randomized Block Low-Rank Matrix Compression by Tagging",
-   arXiv:2501.05528, https://arxiv.org/abs/2501.05528, DOI: https://doi.org/10.1137/25m175857x.
+   arXiv:2501.05528v2, https://arxiv.org/abs/2501.05528v2, DOI: https://doi.org/10.1137/25m175857x.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,13 +23,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Full Uniform BLR Reconstruction, Distance-2 Coloring, and Complexity Tradeoffs
 
-Formalization of Section `\label{sec:full_comp_algs}` (Algorithm `\label{alg:stepI_naive}`,
-Type A reconstruction Algorithms A1--A3 in Table `\label{tab:full_comp_algs_A}`, distance-2
-graph coloring and sparse structured identity probing in Figure `\label{fig_sparse_ids}`),
-the matvec comparisons across Sections 3.2, 4.2, and 6.1, and the storage-sample tradeoff in
-Section `\label{sec:num_exp}` of `arXiv:2501.05528` (*"Randomized Block Low-Rank Matrix
-Compression by Tagging"* by Katherine J. Pearce, Anna Yesypenko, James Levitt, and
-Per-Gunnar Martinsson):
+Formalization of Section 6 (Algorithm 3, Type A reconstruction Algorithms A1--A3 in Table 1,
+distance-2 graph coloring and sparse structured identity probing in Eq. (6.2)), the matvec
+comparisons across Sections 3.2, 4.2, and 6.1, and the storage-sample tradeoff in Section 7 of
+`arXiv:2501.05528v2` (*"Randomized Block Low-Rank Matrix Compression by Tagging"* by Katherine J.
+Pearce, Anna Yesypenko, James Levitt, and Per-Gunnar Martinsson):
 
 1. **Naive RandSVD Basis Construction and Type A Reconstruction (`naiveRandSVDMaskedTest`,
    `naiveRandSVD_rowSketch_eq`, `reconstructUniformBLR`, `reconstructUniformBLR_toMatrix_eq`,
@@ -92,20 +90,20 @@ Per-Gunnar Martinsson):
 
 ## Source correspondence
 
-- `sec_full_reconstruction.tex`, Section `\label{sec:full_comp_algs}`:
-  - Algorithm `\label{alg:stepI_naive}`: `naiveRandSVDMaskedTest`,
+- `sec_full_reconstruction.tex`, Section 6:
+  - Algorithm 3: `naiveRandSVDMaskedTest`,
     `rowBlock_naiveRandSVDMaskedTest_eq_zero`, `rowBlock_naiveRandSVDMaskedTest_of_mem_farField`,
     `naiveRandSVD_rowSketch_eq`, `naiveRandSVD_colSketch_eq`, `naiveRandSVD_colBasis_proj_mul`,
     `naiveRandSVD_rowBasis_proj_mul`, `naiveRandSVDBLRFactors`.
-  - Section `\label{sec:typeAalgs}` and Table `\label{tab:full_comp_algs_A}`:
+  - Section 6.1 and Table 1:
     `reconstructUniformBLR`, `reconstructUniformBLR_toMatrix_eq`, `conflictGraph`,
     `sparseIdentityProbe`, `blockSubmatrix_mul_sparseIdentityProbe`,
     `extractDiscrepancyFromProbes`, `extractDiscrepancyFromProbes_eq`.
-  - `d`-dimensional distance-2 coloring and Figure `\label{fig_sparse_ids}`:
+  - `d`-dimensional distance-2 coloring and the sparse probing diagram in Eq. (6.2):
     `gridNeighborGraph`, `gridConflictColoring`, `card_gridConflictColoring_colors`,
     `colorable_conflictGraph_gridNeighborGraph`, `oneDimConflictColoring`,
     `figSparseIds_oneDim_eight`, `exists_typeAReconstruction_witness_oneDim_eight`.
-- Sections 3.2, 4.2, 6.1, Table `\label{tab:full_comp_algs_A}`, and Section `\label{sec:num_exp}`:
+- Sections 3.2, 4.2, 6.1, Table 1, and Section 7:
   - Matvec counts and comparisons: `naiveBasisMatvecs`, `naiveTotalMatvecs`,
     `typeAReconstructionMatvecs`, `blockNull_basisMatvecs_sub_tagging_int`,
     `taggingBasisMatvecs_lt_blockNull_iff`, `taggingBasisMatvecs_lt_naive_iff`.
@@ -117,7 +115,7 @@ Per-Gunnar Martinsson):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix ComplexOrder
 
@@ -129,6 +127,7 @@ section NaiveRandSVDAndTypeA
 
 /-- Masked Gaussian test matrix `Ω^{(i)}` in Algorithm 3 (Naive RandSVD): zeros out all
 near-field block-rows `j ∈ closedNeighbors G i` while keeping far-field block-rows unchanged. -/
+@[nolint defsWithUnderscore]
 def naiveRandSVDMaskedTest {b m r : ℕ} {𝕜 : Type*} [Zero 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (Ω : Matrix (Fin b × Fin m) (Fin r) 𝕜) (i : Fin b) :
@@ -141,7 +140,7 @@ theorem naiveRandSVDMaskedTest_def {b m r : ℕ} {𝕜 : Type*} [Zero 𝕜]
     (Ω : Matrix (Fin b × Fin m) (Fin r) 𝕜) (i : Fin b) :
     naiveRandSVDMaskedTest G Ω i =
       Matrix.of fun (j, row) col ↦
-        if j ∈ closedNeighbors G i then 0 else rowBlock Ω j row col := rfl
+        if j ∈ closedNeighbors G i then 0 else rowBlock Ω j row col := by rfl
 
 /-- Entrywise evaluation of `naiveRandSVDMaskedTest`. -/
 @[simp, grind =]
@@ -149,7 +148,7 @@ theorem naiveRandSVDMaskedTest_apply {b m r : ℕ} {𝕜 : Type*} [Zero 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (Ω : Matrix (Fin b × Fin m) (Fin r) 𝕜) (i j : Fin b) (row : Fin m) (col : Fin r) :
     naiveRandSVDMaskedTest G Ω i (j, row) col =
-      if j ∈ closedNeighbors G i then 0 else rowBlock Ω j row col := rfl
+      if j ∈ closedNeighbors G i then 0 else rowBlock Ω j row col := by rfl
 
 /-- Near-field block-rows (`j ∈ closedNeighbors G i`) of `naiveRandSVDMaskedTest G Ω i` vanish.
 -/
@@ -289,6 +288,7 @@ theorem naiveRandSVD_rowBasis_proj_mul {b m n r k : ℕ} {𝕜 : Type*} [RCLike 
 /-- Type A uniform BLR reconstruction (Steps 2 and 3 of Table 1): given shared cluster bases
 `U, V` and near-field discrepancy matrix `B`, forms `Ã = (blockDiagMat U)ᴴ * (A * blockDiagMat V)`
 via `b * k` matvecs with `A` and packages `⟨U, V, Ã, B⟩` into `UniformBLRFactors`. -/
+@[nolint defsWithUnderscore]
 def reconstructUniformBLR {b m k : ℕ} {𝕜 : Type*} [Semiring 𝕜] [StarRing 𝕜]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
     (U V : Fin b → Matrix (Fin m) (Fin k) 𝕜)
@@ -302,35 +302,35 @@ theorem reconstructUniformBLR_def {b m k : ℕ} {𝕜 : Type*} [Semiring 𝕜] [
     (U V : Fin b → Matrix (Fin m) (Fin k) 𝕜)
     (B : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) :
     reconstructUniformBLR A U V B =
-      ⟨U, V, (blockDiagMat U)ᴴ * (A * blockDiagMat V), B⟩ := rfl
+      ⟨U, V, (blockDiagMat U)ᴴ * (A * blockDiagMat V), B⟩ := by rfl
 
 @[simp, grind =]
 theorem reconstructUniformBLR_U {b m k : ℕ} {𝕜 : Type*} [Semiring 𝕜] [StarRing 𝕜]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
     (U V : Fin b → Matrix (Fin m) (Fin k) 𝕜)
     (B : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) :
-    (reconstructUniformBLR A U V B).U = U := rfl
+    (reconstructUniformBLR A U V B).U = U := by rfl
 
 @[simp, grind =]
 theorem reconstructUniformBLR_V {b m k : ℕ} {𝕜 : Type*} [Semiring 𝕜] [StarRing 𝕜]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
     (U V : Fin b → Matrix (Fin m) (Fin k) 𝕜)
     (B : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) :
-    (reconstructUniformBLR A U V B).V = V := rfl
+    (reconstructUniformBLR A U V B).V = V := by rfl
 
 @[simp, grind =]
 theorem reconstructUniformBLR_Atilde {b m k : ℕ} {𝕜 : Type*} [Semiring 𝕜] [StarRing 𝕜]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
     (U V : Fin b → Matrix (Fin m) (Fin k) 𝕜)
     (B : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) :
-    (reconstructUniformBLR A U V B).Atilde = (blockDiagMat U)ᴴ * (A * blockDiagMat V) := rfl
+    (reconstructUniformBLR A U V B).Atilde = (blockDiagMat U)ᴴ * (A * blockDiagMat V) := by rfl
 
 @[simp, grind =]
 theorem reconstructUniformBLR_B {b m k : ℕ} {𝕜 : Type*} [Semiring 𝕜] [StarRing 𝕜]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
     (U V : Fin b → Matrix (Fin m) (Fin k) 𝕜)
     (B : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) :
-    (reconstructUniformBLR A U V B).B = B := rfl
+    (reconstructUniformBLR A U V B).B = B := by rfl
 
 /-- **Exact Type A uniform BLR reconstruction**: whenever every far-field block `j ∈ farField G i`
 satisfies `U i * (U i)ᴴ * blockSubmatrix A i j = blockSubmatrix A i j` and
@@ -354,6 +354,7 @@ theorem reconstructUniformBLR_toMatrix_eq {b m k : ℕ} {𝕜 : Type*} [CommRing
 
 /-- Algorithm A3 uniform BLR factorization: constructs `U_i` and `V_i` via Naive RandSVD
 (Algorithm 3) from per-block test matrices `Ω i, Ψ i` and applies `reconstructUniformBLR`. -/
+@[nolint defsWithUnderscore]
 noncomputable def naiveRandSVDBLRFactors {b m r k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
@@ -401,6 +402,7 @@ section DistanceTwoColoringAndProbes
 
 /-- Distance-2 conflict graph of a neighbor graph `G`: two distinct vertices `j₁ ≠ j₂` are
 adjacent if and only if their closed neighborhoods in `G` intersect. -/
+@[nolint defsWithUnderscore]
 def conflictGraph {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] : SimpleGraph V where
   Adj j₁ j₂ :=
@@ -409,6 +411,7 @@ def conflictGraph {V : Type*} [Fintype V] [DecidableEq V]
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by rw [Finset.inter_comm]; exact h.2⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelConflictGraphAdj {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] :
     DecidableRel (conflictGraph G).Adj :=
@@ -436,6 +439,7 @@ theorem conflictGraph_adj_iff_exists {V : Type*} [Fintype V] [DecidableEq V]
 /-- Sparse structured identity probing matrix `Ω_B^{(q)}` of size `(b * m) × m` for color `q`:
 places the `m × m` identity matrix in every block-row `j` with `col j = q`, and `0` elsewhere.
 -/
+@[nolint defsWithUnderscore]
 def sparseIdentityProbe {b m c : ℕ} {𝕜 : Type*} [Zero 𝕜] [One 𝕜]
     {G : SimpleGraph (Fin b)} [DecidableRel G.Adj]
     (col : (conflictGraph G).Coloring (Fin c)) (q : Fin c) :
@@ -449,7 +453,7 @@ theorem sparseIdentityProbe_def {b m c : ℕ} {𝕜 : Type*} [Zero 𝕜] [One �
     (col : (conflictGraph G).Coloring (Fin c)) (q : Fin c) :
     sparseIdentityProbe (m := m) (𝕜 := 𝕜) col q =
       Matrix.of fun (j, r) colIdx ↦
-        if col j = q then (1 : Matrix (Fin m) (Fin m) 𝕜) r colIdx else 0 := rfl
+        if col j = q then (1 : Matrix (Fin m) (Fin m) 𝕜) r colIdx else 0 := by rfl
 
 /-- Entrywise evaluation of `sparseIdentityProbe`. -/
 @[simp, grind =]
@@ -458,7 +462,7 @@ theorem sparseIdentityProbe_apply {b m c : ℕ} {𝕜 : Type*} [Zero 𝕜] [One 
     (col : (conflictGraph G).Coloring (Fin c)) (q : Fin c)
     (j : Fin b) (r colIdx : Fin m) :
     sparseIdentityProbe (m := m) (𝕜 := 𝕜) col q (j, r) colIdx =
-      if col j = q then (1 : Matrix (Fin m) (Fin m) 𝕜) r colIdx else 0 := rfl
+      if col j = q then (1 : Matrix (Fin m) (Fin m) 𝕜) r colIdx else 0 := by rfl
 
 /-- When `col j = q`, the `j`-th block-row of `sparseIdentityProbe col q` is the `m × m` identity
 matrix. -/
@@ -504,6 +508,7 @@ theorem blockSubmatrix_mul_sparseIdentityProbe {b m c : ℕ} {𝕜 : Type*} [Sem
 probe responses `probes q = (A - U * Ã * Vᴴ) * sparseIdentityProbe col q` (`q : Fin c`): places
 `rowBlock (probes (col j)) i` in each near-field block `j ∈ closedNeighbors G i` and `0` in all
 far-field blocks. -/
+@[nolint defsWithUnderscore]
 def extractDiscrepancyFromProbes {b m c : ℕ} {𝕜 : Type*} [Zero 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (col : (conflictGraph G).Coloring (Fin c))
@@ -519,7 +524,7 @@ theorem extractDiscrepancyFromProbes_def {b m c : ℕ} {𝕜 : Type*} [Zero 𝕜
     (probes : Fin c → Matrix (Fin b × Fin m) (Fin m) 𝕜) :
     extractDiscrepancyFromProbes G col probes =
       Matrix.of fun (i, r) (j, s) ↦
-        if j ∈ closedNeighbors G i then rowBlock (probes (col j)) i r s else 0 := rfl
+        if j ∈ closedNeighbors G i then rowBlock (probes (col j)) i r s else 0 := by rfl
 
 /-- Near-field subblock evaluation of `extractDiscrepancyFromProbes`. -/
 @[simp, grind =]
@@ -562,7 +567,9 @@ theorem extractDiscrepancyFromProbes_of_nearFieldSupported {b m c : ℕ} {𝕜 :
 @[simp, grind =]
 private theorem blockSubmatrix_sub_apply {b m n : ℕ} {𝕜 : Type*} [Sub 𝕜]
     (A B : Matrix (Fin b × Fin m) (Fin b × Fin n) 𝕜) (i j : Fin b) :
-    blockSubmatrix (A - B) i j = blockSubmatrix A i j - blockSubmatrix B i j := rfl
+    blockSubmatrix (A - B) i j = blockSubmatrix A i j - blockSubmatrix B i j := by
+  ext r c
+  simp [blockSubmatrix_apply]
 
 /-- When `U` and `V` capture all far-field blocks of `A`, the full residual
 `A - blockDiagMat U * ((blockDiagMat U)ᴴ * (A * blockDiagMat V)) * (blockDiagMat V)ᴴ` agrees
@@ -667,11 +674,13 @@ theorem reconstructUniformBLR_fromProbes_toMatrix_eq {b m c k : ℕ} {𝕜 : Typ
 /-- `d`-dimensional Cartesian box grid strong-admissibility neighbor graph on
 `∀ r : Fin d, Fin (N r)`: distinct grid boxes `x ≠ y` are neighbors iff their Chebyshev
 (`ℓ^∞`) coordinate distance is at most `1`. -/
+@[nolint defsWithUnderscore]
 def gridNeighborGraph {d : ℕ} (N : Fin d → ℕ) : SimpleGraph (∀ r : Fin d, Fin (N r)) where
   Adj x y := x ≠ y ∧ ∀ r : Fin d, Int.natAbs ((x r : ℤ) - (y r : ℤ)) ≤ 1
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, fun r ↦ by have := h.2 r; omega⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelGridNeighborGraphAdj {d : ℕ} (N : Fin d → ℕ) :
     DecidableRel (gridNeighborGraph N).Adj :=
   fun x y ↦ inferInstanceAs
@@ -681,6 +690,7 @@ instance instDecidableRelGridNeighborGraphAdj {d : ℕ} (N : Fin d → ℕ) :
 grid point `x` its coordinatewise residue `fun r ↦ ⟨(x r).1 % 3, _⟩`: any two distinct points
 with intersecting closed neighborhoods lie within `ℓ^∞`-distance `2` and differ in at least one
 coordinate, so their residues modulo `3` cannot all agree. -/
+@[nolint defsWithUnderscore]
 def gridConflictColoring {d : ℕ} (N : Fin d → ℕ) :
     (conflictGraph (gridNeighborGraph N)).Coloring (Fin d → Fin 3) :=
   SimpleGraph.Coloring.mk
@@ -706,7 +716,7 @@ def gridConflictColoring {d : ℕ} (N : Fin d → ℕ) :
 @[simp, grind =]
 theorem gridConflictColoring_apply {d : ℕ} (N : Fin d → ℕ)
     (x : ∀ r : Fin d, Fin (N r)) (r : Fin d) :
-    gridConflictColoring N x r = ⟨(x r).1 % 3, Nat.mod_lt _ (by decide)⟩ := rfl
+    gridConflictColoring N x r = ⟨(x r).1 % 3, Nat.mod_lt _ (by decide)⟩ := by rfl
 
 /-- The color set `Fin d → Fin 3` of `gridConflictColoring` has cardinality `3 ^ d`. -/
 theorem card_gridConflictColoring_colors (d : ℕ) :
@@ -721,6 +731,7 @@ theorem colorable_conflictGraph_gridNeighborGraph {d : ℕ} (N : Fin d → ℕ) 
 
 /-- Explicit `3`-coloring of `conflictGraph (oneDimNeighborGraph b)` via modulo-`3` block index
 residues `j ↦ j % 3`. -/
+@[nolint defsWithUnderscore]
 def oneDimConflictColoring (b : ℕ) :
     (conflictGraph (oneDimNeighborGraph b)).Coloring (Fin 3) :=
   SimpleGraph.Coloring.mk
@@ -744,7 +755,7 @@ def oneDimConflictColoring (b : ℕ) :
 /-- Entrywise evaluation of `oneDimConflictColoring`. -/
 @[simp, grind =]
 theorem oneDimConflictColoring_apply (b : ℕ) (j : Fin b) :
-    oneDimConflictColoring b j = ⟨j.1 % 3, Nat.mod_lt _ (by decide)⟩ := rfl
+    oneDimConflictColoring b j = ⟨j.1 % 3, Nat.mod_lt _ (by decide)⟩ := by rfl
 
 /-- Specialization to `d = 1`, `b = 8` (Figure `fig_sparse_ids`): the explicit 3-coloring
 `fun j : Fin 8 ↦ (⟨j.1 % 3, Nat.mod_lt _ (by decide)⟩ : Fin 3)` is a valid coloring of
@@ -785,31 +796,34 @@ section ComplexityAndTradeoff
 
 /-- Number of matrix-vector products `2 * b * r` with `A` and `A^*` required by Algorithm 3
 (Naive RandSVD) to construct the left and right cluster bases across `b` blocks. -/
+@[nolint defsWithUnderscore]
 def naiveBasisMatvecs (b r : ℕ) : ℕ :=
   2 * b * r
 
 /-- Definitional formula for `naiveBasisMatvecs`. -/
 theorem naiveBasisMatvecs_def (b r : ℕ) :
-    naiveBasisMatvecs b r = 2 * b * r := rfl
+    naiveBasisMatvecs b r = 2 * b * r := by rfl
 
 /-- Additional matrix-vector products `k * b + 3 ^ d * m` required by Steps 2 and 3 of Type A
 reconstruction (Table 1) to form `Ã = U^* (A V)` (`b * k` matvecs) and extract `B` via `3 ^ d`
 sparse identity probes (`3 ^ d * m` matvecs). -/
+@[nolint defsWithUnderscore]
 def typeAReconstructionMatvecs (d m k b : ℕ) : ℕ :=
   k * b + 3 ^ d * m
 
 /-- Definitional formula for `typeAReconstructionMatvecs`. -/
 theorem typeAReconstructionMatvecs_def (d m k b : ℕ) :
-    typeAReconstructionMatvecs d m k b = k * b + 3 ^ d * m := rfl
+    typeAReconstructionMatvecs d m k b = k * b + 3 ^ d * m := by rfl
 
 /-- Total matrix-vector product count `2 * b * r + (3 ^ d * m + k * b)` for Algorithm A3
 (Naive RandSVD followed by Type A reconstruction). -/
+@[nolint defsWithUnderscore]
 def naiveTotalMatvecs (d m r k b : ℕ) : ℕ :=
   2 * b * r + (3 ^ d * m + k * b)
 
 /-- Definitional formula for `naiveTotalMatvecs`. -/
 theorem naiveTotalMatvecs_def (d m r k b : ℕ) :
-    naiveTotalMatvecs d m r k b = 2 * b * r + (3 ^ d * m + k * b) := rfl
+    naiveTotalMatvecs d m r k b = 2 * b * r + (3 ^ d * m + k * b) := by rfl
 
 /-- Decomposition of Algorithm A1 total matvecs into Step 1 (block nullification) plus Type A
 Steps 2--3. -/
@@ -888,21 +902,23 @@ theorem taggingTotalMatvecs_lt_naive_iff (d m r k b : ℕ) (hr : 0 < r) :
 /-- Asymptotic storage requirement `M(d, N, b, k) = N * k + b ^ 2 * k ^ 2 + 3 ^ d * (N ^ 2 / b)`
 for a `d`-dimensional strongly admissible uniform BLR matrix of size `N` with `b` blocks of
 rank `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformBLRStorage (d : ℕ) (N b k : ℝ) : ℝ :=
   N * k + b ^ 2 * k ^ 2 + 3 ^ d * (N ^ 2 / b)
 
 /-- Definitional formula for `uniformBLRStorage`. -/
 theorem uniformBLRStorage_def (d : ℕ) (N b k : ℝ) :
-    uniformBLRStorage d N b k = N * k + b ^ 2 * k ^ 2 + 3 ^ d * (N ^ 2 / b) := rfl
+    uniformBLRStorage d N b k = N * k + b ^ 2 * k ^ 2 + 3 ^ d * (N ^ 2 / b) := by rfl
 
 /-- Asymptotic Type A reconstruction sample/matvec count
 `N_matvec(d, N, b, k) = 3 ^ d * (N / b) + b * k` when block size is `m = N / b`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reconstructionMatvecBound (d : ℕ) (N b k : ℝ) : ℝ :=
   3 ^ d * (N / b) + b * k
 
 /-- Definitional formula for `reconstructionMatvecBound`. -/
 theorem reconstructionMatvecBound_def (d : ℕ) (N b k : ℝ) :
-    reconstructionMatvecBound d N b k = 3 ^ d * (N / b) + b * k := rfl
+    reconstructionMatvecBound d N b k = 3 ^ d * (N / b) + b * k := by rfl
 
 /-- **AM-GM lower bound on Type A reconstruction sample complexity**: for `N > 0`, `b > 0`, and
 `k > 0`, `2 * Real.sqrt (3 ^ d * k * N) ≤ 3 ^ d * (N / b) + b * k`. -/

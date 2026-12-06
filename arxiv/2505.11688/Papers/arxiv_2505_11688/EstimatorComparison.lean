@@ -12,30 +12,32 @@ module
 public import Papers.arxiv_2505_11688.LpNormComparison
 
 import Mathlib.Probability.Independence.Integration
+import PaperLib.Probability.Moments.OrliczCondExp
+import Papers.arxiv_2505_11688.SubGaussian
 
 /-!
 # High-Probability √r Estimation Error Bounds for ℓ₁, ℓ_∞, and ℓ_α Estimators (Remark 3.4)
 
 This module formalizes the probabilistic `√r`-inflated Frobenius estimation error bounds of
-`Remark \ref{12infty}` in Jihun Kim, Yuchen Fang, and Javad Lavaei, *On the Sharp Input-Output
+`Remark 3.4` in Jihun Kim, Yuchen Fang, and Javad Lavaei, *On the Sharp Input-Output
 Analysis of Nonlinear Systems under Adversarial Attacks* (`arXiv:2505.11688v3`), building on the
 coordinate `ℓ_α`/`ℓ_∞` norm comparisons and deterministic estimator bounds in
-`Papers.«arxiv-2505.11688».LpNormComparison`:
+`Papers.arxiv_2505_11688.LpNormComparison`:
 - **Seminorm signed-margin concentration and general seminorm error bound**:
   `log_twelve_div_le_of_r_threshold`,
   `prob_attackFree_seminorm_signedMarginSum_ge_fixed_of_lt`,
   `exists_measurableSet_seminorm_signedMarginSum_ge_uniform`, and
   `prob_seminorm_estimator_error_le`.
-- **High-probability `Remark \ref{12infty}` estimation error bounds**:
+- **High-probability `Remark 3.4` estimation error bounds**:
   `prob_isLpEstimator_error_le_of_le_two` (`1 ≤ α ≤ 2`), `prob_isL1Estimator_error_le`,
   `prob_isLinfEstimator_error_le` (`1 ≤ r`), and `prob_isLpEstimator_error_le_of_two_le`
   (`2 ≤ α`, `1 ≤ r`), showing that with probability at least `1 - δ`, any minimizer `G_hat`
-  achieves the `Theorem \ref{main}` Frobenius error bound inflated by `√r`.
+  achieves the `Theorem 3.1` Frobenius error bound inflated by `√r`.
 
 ## Source correspondence
 
 In `example_paper.tex` (`arXiv:2505.11688v3`):
-- `Remark \ref{12infty}`: all declarations in this module.
+- `Remark 3.4`: all declarations in this module.
 -/
 
 public section
@@ -45,7 +47,7 @@ namespace Papers.arxiv_2505_11688
 open MeasureTheory ProbabilityTheory Filter Set Real Matrix
 open scoped ENNReal NNReal Topology Matrix.Norms.Frobenius
 
-/-! ### High-Probability √r Estimation Error Bounds (Remark 3.3) -/
+/-! ### High-Probability √r Estimation Error Bounds (Remark 3.4) -/
 
 section ProbabilisticRemarkComparison
 
@@ -904,9 +906,9 @@ private lemma prob_seminorm_estimator_error_le {Ω : Type*} [MeasurableSpace Ω]
               field_simp [hc_low.ne', hlam.ne', hq_pos.ne']; ring
     exact hgoal_eq
 
-/-- High-probability `Remark \ref{12infty}` Frobenius error bound for any `ℓ_α`-norm minimizer
+/-- High-probability `Remark 3.4` Frobenius error bound for any `ℓ_α`-norm minimizer
 `G_hat` in the regime `1 ≤ α ≤ 2`: with probability at least `1 - δ`, `‖GStar - G_hat‖` satisfies
-the `Theorem \ref{main}` bound multiplied by `√r`. -/
+the `Theorem 3.1` bound multiplied by `√r`. -/
 theorem prob_isLpEstimator_error_le_of_le_two {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {n m d r M τ T : ℕ} {α : ℝ} (hα1 : 1 ≤ α) (hα2 : α ≤ 2)
     {U : Set (EuclideanSpace ℝ (Fin m))}
@@ -946,8 +948,8 @@ theorem prob_isLpEstimator_error_le_of_le_two {Ω : Type*} [MeasurableSpace Ω] 
       fun v ↦ lpNorm_le_sqrt_mul_norm hα1 hα2 v⟩)
     heps hδ htime
 
-/-- High-probability `Remark \ref{12infty}` Frobenius error bound for any `ℓ₁`-norm minimizer
-`G_hat`: with probability at least `1 - δ`, `‖GStar - G_hat‖` satisfies the `Theorem \ref{main}`
+/-- High-probability `Remark 3.4` Frobenius error bound for any `ℓ₁`-norm minimizer
+`G_hat`: with probability at least `1 - δ`, `‖GStar - G_hat‖` satisfies the `Theorem 3.1`
 bound multiplied by `√r`. -/
 theorem prob_isL1Estimator_error_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {n m d r M τ T : ℕ} {U : Set (EuclideanSpace ℝ (Fin m))}
@@ -980,9 +982,9 @@ theorem prob_isL1Estimator_error_le {Ω : Type*} [MeasurableSpace Ω] {μ : Meas
     prob_isLpEstimator_error_le_of_le_two (le_rfl : (1 : ℝ) ≤ 1) one_le_two f g hM hT hBasis
       hInputs hDist hAtt GStar heps hδ htime
 
-/-- High-probability `Remark \ref{12infty}` Frobenius error bound for any `ℓ_∞`-norm minimizer
+/-- High-probability `Remark 3.4` Frobenius error bound for any `ℓ_∞`-norm minimizer
 `G_hat` (`1 ≤ r`): with probability at least `1 - δ`, `‖GStar - G_hat‖` satisfies the
-`Theorem \ref{main}` bound multiplied by `√r`. -/
+`Theorem 3.1` bound multiplied by `√r`. -/
 theorem prob_isLinfEstimator_error_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {n m d r M τ T : ℕ} (hr : 1 ≤ r) {U : Set (EuclideanSpace ℝ (Fin m))}
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) →
@@ -1024,9 +1026,9 @@ theorem prob_isLinfEstimator_error_le {Ω : Type*} [MeasurableSpace Ω] {μ : Me
       fun v ↦ by rw [one_mul]; exact linfNorm_le_norm hr' v⟩)
     heps hδ htime
 
-/-- High-probability `Remark \ref{12infty}` Frobenius error bound for any `ℓ_α`-norm minimizer
+/-- High-probability `Remark 3.4` Frobenius error bound for any `ℓ_α`-norm minimizer
 `G_hat` in the regime `2 ≤ α` (`1 ≤ r`): with probability at least `1 - δ`, `‖GStar - G_hat‖`
-satisfies the `Theorem \ref{main}` bound multiplied by `√r`. -/
+satisfies the `Theorem 3.1` bound multiplied by `√r`. -/
 theorem prob_isLpEstimator_error_le_of_two_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {n m d r M τ T : ℕ} {α : ℝ} (hr : 1 ≤ r) (hα : 2 ≤ α)
     {U : Set (EuclideanSpace ℝ (Fin m))}

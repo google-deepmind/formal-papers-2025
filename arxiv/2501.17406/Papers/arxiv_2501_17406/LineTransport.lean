@@ -50,7 +50,7 @@ and positive $T$-valued segment magnitudes.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_17406
 
@@ -287,7 +287,7 @@ private lemma lineTransport_apply {L : Set (Set P)} {B : P → P → P → Prop}
     lineTransport hL hB hC hab ha'b' hcong ⟨a, mem_lineThrough_left L a b⟩ =
       ⟨a', mem_lineThrough_left L a' b'⟩ := by
   classical
-  rw [lineTransport_apply]; split_ifs with h1 h2
+  rw [lineTransport_apply hL hB hC hab ha'b' hcong]; split_ifs with h1 h2
   · rfl
   · exact absurd rfl h1
   · exact absurd rfl h1
@@ -493,7 +493,7 @@ lemma lineTransport_comp_symm {L : Set (Set P)} {B : P → P → P → Prop}
 
 /-- Transporting `a b` (`a ≠ b`) to congruent `a' b'` (`a' ≠ b'`) induces a canonical
 congruence-preserving bijection `lineThrough L a b ≃ lineThrough L a' b'`. -/
-noncomputable def lineTransportEquiv {L : Set (Set P)} {B : P → P → P → Prop}
+@[expose] noncomputable def lineTransportEquiv {L : Set (Set P)} {B : P → P → P → Prop}
     {cong : P → P → P → P → Prop} (hL : IsIncidenceGeometry L) (hB : BetweennessAxioms L B)
     (hC : SegmentCongruenceAxioms L B cong) {a b a' b' : P} (hab : a ≠ b) (ha'b' : a' ≠ b')
     (hcong : cong a b a' b') : lineThrough L a b ≃ lineThrough L a' b' where
@@ -597,7 +597,7 @@ section OrderedLinesAndTranslations
 variable {P : Type*}
 
 /-- Canonical subtype equivalence induced by set equality, with definitional `Subtype.val`. -/
-def setEquivOfEq {s t : Set P} (h : s = t) : s ≃ t where
+@[expose] def setEquivOfEq {s t : Set P} (h : s = t) : s ≃ t where
   toFun x := ⟨x.1, h ▸ x.2⟩
   invFun x := ⟨x.1, h.symm ▸ x.2⟩
   left_inv _ := rfl
@@ -633,7 +633,7 @@ lemma lineThrough_eq {L : Set (Set P)} {B : P → P → P → Prop}
     ol.mem_lines ol.origin.2 ol.unitPt.2).symm
 
 /-- Canonical identification `ol.l ≃ lineThrough L ol.origin.1 ol.unitPt.1`. -/
-def equivLineThrough {L : Set (Set P)} {B : P → P → P → Prop}
+@[expose] def equivLineThrough {L : Set (Set P)} {B : P → P → P → Prop}
     (hL : IsIncidenceGeometry L) (ol : OrderedLine L B) :
     ol.l ≃ lineThrough L ol.origin.1 ol.unitPt.1 :=
   setEquivOfEq (ol.lineThrough_eq hL).symm
@@ -642,7 +642,7 @@ end OrderedLine
 
 /-- Strict linear order `x < y` along an ordered line `ol` in the direction from `ol.origin`
 through `ol.unitPt`. -/
-def lineLt {L : Set (Set P)} {B : P → P → P → Prop} (ol : OrderedLine L B)
+@[expose] def lineLt {L : Set (Set P)} {B : P → P → P → Prop} (ol : OrderedLine L B)
     (x y : ol.l) : Prop :=
   (x = ol.origin ∧ y.1 ∈ ray B ol.origin.1 ol.unitPt.1 \ {ol.origin.1}) ∨
   (B x.1 ol.origin.1 ol.unitPt.1 ∧ y = ol.origin) ∨
@@ -652,7 +652,7 @@ def lineLt {L : Set (Set P)} {B : P → P → P → Prop} (ol : OrderedLine L B)
   (B x.1 ol.origin.1 ol.unitPt.1 ∧ B y.1 ol.origin.1 ol.unitPt.1 ∧ B x.1 y.1 ol.origin.1)
 
 /-- Non-strict linear order `x ≤ y` along an ordered line `ol`. -/
-def lineLe {L : Set (Set P)} {B : P → P → P → Prop} (ol : OrderedLine L B)
+@[expose] def lineLe {L : Set (Set P)} {B : P → P → P → Prop} (ol : OrderedLine L B)
     (x y : ol.l) : Prop :=
   x = y ∨ lineLt ol x y
 
@@ -1050,7 +1050,7 @@ theorem existsUnique_lineTranslation_apply {L : Set (Set P)} {B : P → P → P 
      (hτ.trans (translationOfPoint_apply_origin hL hB hC hM ol p).symm)⟩
 
 /-- Canonical bijection `LineTranslation hL hB hC hM ol ≃ ol.l` sending `τ ↦ τ ol.origin`. -/
-noncomputable def lineTranslationEquivPoint {L : Set (Set P)} {B : P → P → P → Prop}
+@[expose] noncomputable def lineTranslationEquivPoint {L : Set (Set P)} {B : P → P → P → Prop}
     {cong : P → P → P → P → Prop} (hL : IsIncidenceGeometry L) (hB : BetweennessAxioms L B)
     (hC : SegmentCongruenceAxioms L B cong) (hM : HasMidpoints B cong)
     (ol : OrderedLine L B) : LineTranslation hL hB hC hM ol ≃ ol.l where
@@ -1231,7 +1231,7 @@ end LineTranslation
 
 /-- Canonical order- and congruence-preserving bijection `ol₁.l ≃ ol₂.l` between two ordered
 lines sending `ol₁.origin ↦ ol₂.origin`. -/
-noncomputable def orderedLineEquiv {L : Set (Set P)} {B : P → P → P → Prop}
+@[expose] noncomputable def orderedLineEquiv {L : Set (Set P)} {B : P → P → P → Prop}
     {cong : P → P → P → P → Prop} (hL : IsIncidenceGeometry L) (hB : BetweennessAxioms L B)
     (hC : SegmentCongruenceAxioms L B cong) (ol₁ ol₂ : OrderedLine L B) : ol₁.l ≃ ol₂.l :=
   let ex := hC.existsUnique_ray ol₂.origin_val_ne_unitPt_val ol₁.origin_val_ne_unitPt_val
@@ -1308,7 +1308,7 @@ lemma orderedLineEquiv_symm {L : Set (Set P)} {B : P → P → P → Prop}
   have hx := congrFun hid (e x); rw [e.symm_apply_apply] at hx; exact (e.injective hx).symm
 
 /-- Conjugating a translation along `orderedLineEquiv`. -/
-noncomputable def conjLineTranslation {L : Set (Set P)} {B : P → P → P → Prop}
+@[expose] noncomputable def conjLineTranslation {L : Set (Set P)} {B : P → P → P → Prop}
     {cong : P → P → P → P → Prop} (hL : IsIncidenceGeometry L) (hB : BetweennessAxioms L B)
     (hC : SegmentCongruenceAxioms L B cong) (hM : HasMidpoints B cong)
     (ol₁ ol₂ : OrderedLine L B) (τ : LineTranslation hL hB hC hM ol₁) :
@@ -1329,7 +1329,7 @@ noncomputable def conjLineTranslation {L : Set (Set P)} {B : P → P → P → P
 
 /-- Canonical isomorphism of translation groups `LineTranslation ... ol₁ ≃+ LineTranslation ... ol₂`
 induced by `orderedLineEquiv`. -/
-noncomputable def lineTranslationAddEquiv {L : Set (Set P)} {B : P → P → P → Prop}
+@[expose] noncomputable def lineTranslationAddEquiv {L : Set (Set P)} {B : P → P → P → Prop}
     {cong : P → P → P → P → Prop} (hL : IsIncidenceGeometry L) (hB : BetweennessAxioms L B)
     (hC : SegmentCongruenceAxioms L B cong) (hM : HasMidpoints B cong)
     (ol₁ ol₂ : OrderedLine L B) :

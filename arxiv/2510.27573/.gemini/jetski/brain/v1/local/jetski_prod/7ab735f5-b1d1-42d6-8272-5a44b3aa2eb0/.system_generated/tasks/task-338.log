@@ -1,0 +1,3 @@
+fixed_ready ['v3-major-revision', 'minor-drift']
+Build completed successfully (10520 jobs).
+fatal: not a git repository (or any of the parent directories): .git

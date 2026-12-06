@@ -46,8 +46,9 @@ $\mathcal{X}^{2^n - 1}$.
   `Papers.arxiv_2501_12156.theorem2_orthant_zero_traj_invariant_iff`: necessary and sufficient
   condition $(C - I_n)\underline{V} + D p \ge 0$ for forward invariance of $\mathcal{X}^0$.
 * `Papers.arxiv_2501_12156.theorem3_orthant_neg_invariant_of_lt_beta`,
-  `Papers.arxiv_2501_12156.theorem3_orthant_neg_strict_entry_iff`: invariance of the negative
-  orthant under $(C - I_n)\underline{V} + D p < \beta$.
+  `Papers.arxiv_2501_12156.theorem3_orthant_neg_strict_entry_iff`,
+  `Papers.arxiv_2501_12156.theorem3_orthant_neg_switchOrthant_invariant_iff`: invariance of the
+  negative orthant under $(C - I_n)\underline{V} + D p < \beta$.
 * `Papers.arxiv_2501_12156.theorem4_intermediate_orthant_not_invariant`: non-invariance of every
   intermediate orthant $k \notin \{0, 2^n - 1\}$ when $C_{ij} > 0$ for all $i \ne j$.
 * `Papers.arxiv_2501_12156.finiteHorizonSetZero`, `Papers.arxiv_2501_12156.finiteHorizonSetNeg`,
@@ -59,8 +60,8 @@ $\mathcal{X}^{2^n - 1}$.
 
 ## Source correspondence
 
-* Section IV (`\label{sec:invariance}`, Theorem 1 `\label{th1}`, equation `\label{eq:region}`,
-  lines 636–657): `Papers.arxiv_2501_12156.modeStepV`, `Papers.arxiv_2501_12156.modeTrajV`,
+* Section IV (Theorem 1, Eq. (6), lines 636–657):
+  `Papers.arxiv_2501_12156.modeStepV`, `Papers.arxiv_2501_12156.modeTrajV`,
   `Papers.arxiv_2501_12156.modeStepX`, `Papers.arxiv_2501_12156.modeTrajX`,
   `Papers.arxiv_2501_12156.modeTrajV_sub_ubarV`, `Papers.arxiv_2501_12156.modeTrajX_eq`,
   `Papers.arxiv_2501_12156.orthantRegionOfAttractionV`,
@@ -68,20 +69,21 @@ $\mathcal{X}^{2^n - 1}$.
   `Papers.arxiv_2501_12156.theorem1_region_of_attraction_closedOrthant`,
   `Papers.arxiv_2501_12156.theorem1_region_of_attraction_switchOrthant`,
   `Papers.arxiv_2501_12156.theorem1_region_of_attraction_zero_iff`.
-* Section IV (`\label{sec:invariance}`, Theorem 2 `\label{th2}`, equation `\label{eq:ort0}`,
-  lines 676–691): `Papers.arxiv_2501_12156.IsForwardInvariantX`,
+* Section IV (Theorem 2, Eq. (7), lines 676–691):
+  `Papers.arxiv_2501_12156.IsForwardInvariantX`,
   `Papers.arxiv_2501_12156.IsForwardInvariantV`,
   `Papers.arxiv_2501_12156.theorem2_orthant_zero_invariant_iff`,
   `Papers.arxiv_2501_12156.theorem2_orthant_zero_traj_invariant_iff`,
   `Papers.arxiv_2501_12156.theorem2_orthant_zero_equityTraj_invariant_iff`.
-* Section IV (`\label{sec:invariance}`, Theorem 3 `\label{th3}`, equation `\label{eq:ortneg}`,
-  lines 696–710): `Papers.arxiv_2501_12156.theorem3_orthant_neg_invariant_of_lt_beta`,
+* Section IV (Theorem 3, Eq. (8), lines 696–710):
+  `Papers.arxiv_2501_12156.theorem3_orthant_neg_invariant_of_lt_beta`,
   `Papers.arxiv_2501_12156.theorem3_orthant_neg_strict_entry_iff`,
+  `Papers.arxiv_2501_12156.theorem3_orthant_neg_switchOrthant_invariant_iff`,
   `Papers.arxiv_2501_12156.erratum_theorem3_boundary_counterexample`.
-* Section IV (`\label{sec:invariance}`, Theorem 4 `\label{th4}`, lines 733–746):
+* Section IV (Theorem 4, lines 733–746):
   `Papers.arxiv_2501_12156.theorem4_intermediate_orthant_not_invariant`.
-* Section IV (`\label{sec:invariance}`, Theorem 5 `\label{th5}`, equations `\label{eq:invsets}` and
-  `\label{eq:invsets2}`, lines 752–766): `Papers.arxiv_2501_12156.finiteHorizonSetZero`,
+* Section IV (Theorem 5, Eqs. (9) and (10), lines 752–766):
+  `Papers.arxiv_2501_12156.finiteHorizonSetZero`,
   `Papers.arxiv_2501_12156.finiteHorizonSetNeg`,
   `Papers.arxiv_2501_12156.theorem5_finite_determination_zero`,
   `Papers.arxiv_2501_12156.theorem5_finite_determination_neg`,
@@ -103,9 +105,12 @@ $\mathcal{X}^{2^n - 1}$.
 * In Section IV (invariance of the negative orthant $\mathcal{X}^{2^n - 1}$, lines 696–710), because
   $\phi(x)_i = 1$ requires strict negativity $x_i < 0$, under the full switched system the strict
   inequality $(C - I_n)\underline{V} + D p < \beta$ implies forward invariance of the open
-  negative orthant $\mathrm{switchOrthant}(n, 2^n - 1) = \{x \mid x < 0\}$, while under the
-  mode-$(2^n - 1)$ update $x \mapsto C x + ((C - I_n)\underline{V} + D p) - \beta$ it is necessary
-  and sufficient for every $x \le 0$ to map strictly into $\{x \mid x < 0\}$.
+  negative orthant $\mathrm{switchOrthant}(n, 2^n - 1) = \{x \mid x < 0\}$ (whose exact iff
+  criterion is $((C - I_n)\underline{V} + D p)_i \le \beta_i$ with strict inequality on zero rows
+  of $C$, formalized in `theorem3_orthant_neg_switchOrthant_invariant_iff`), while under the
+  mode-$(2^n - 1)$ update $x \mapsto C x + ((C - I_n)\underline{V} + D p) - \beta$ the strict
+  inequality $(C - I_n)\underline{V} + D p < \beta$ is necessary and sufficient for every
+  $x \le 0$ to map strictly into $\{x \mid x < 0\}$.
 -/
 
 public section
@@ -696,6 +701,77 @@ theorem theorem3_orthant_neg_strict_entry_iff {n m : ℕ} {C : Matrix (Fin n) (F
     simp only [Pi.sub_apply, Pi.add_apply] at hri ⊢
     linarith
 
+/-- For any nonnegative matrix $C$, the negative switching orthant
+$\mathrm{switchOrthant}(n, 2^n - 1) = \{x \mid x < 0\}$ is forward-invariant under `shiftedStep`
+if and only if $((C - I_n)\underline{V} + D p)_i \le \beta_i$ for every $i$, with strict
+inequality whenever row $i$ of $C$ vanishes identically. -/
+theorem theorem3_orthant_neg_switchOrthant_invariant_iff {n m : ℕ}
+    {C : Matrix (Fin n) (Fin n) ℝ} (hC : ∀ i j, 0 ≤ C i j)
+    (D : Matrix (Fin n) (Fin m) ℝ) (p : Fin m → ℝ) (β ubarV : Fin n → ℝ) :
+    IsForwardInvariantX C (driftVec C D p ubarV) β (switchOrthant n (2 ^ n - 1)) ↔
+      ∀ i, (((∀ j, C i j = 0) →
+          (((C - (1 : Matrix (Fin n) (Fin n) ℝ)) *ᵥ ubarV + D *ᵥ p) i) < β i) ∧
+        (((C - (1 : Matrix (Fin n) (Fin n) ℝ)) *ᵥ ubarV + D *ᵥ p) i) ≤ β i) := by
+  rw [isForwardInvariantX_iff, switchOrthant_two_pow_sub_one_eq_openOrthant,
+    openOrthant_two_pow_sub_one_eq]
+  constructor
+  · intro h i
+    refine ⟨?_, ?_⟩
+    · intro hrow
+      have hx : ∀ j : Fin n, (-1 : ℝ) < 0 := fun _ ↦ by norm_num
+      have hstep := h (fun _ ↦ -1) hx i
+      have hphi : phi (fun _ : Fin n ↦ (-1 : ℝ)) = oneVec n :=
+        (phi_eq_oneVec_iff _).mpr hx
+      have hCx : (C *ᵥ (fun _ : Fin n ↦ (-1 : ℝ))) i = 0 := by
+        simp [mulVec, dotProduct, hrow]
+      rw [shiftedStep_apply, hphi, oneVec_apply, mul_one, hCx, zero_add, driftVec_def] at hstep
+      linarith
+    · by_contra! hgt
+      set S : ℝ := ∑ j : Fin n, C i j
+      have hS : 0 ≤ S := Finset.sum_nonneg fun j _ ↦ hC i j
+      set r := driftVec C D p ubarV
+      have hgt' : β i < r i := by simpa [r, driftVec_def] using hgt
+      set ε : ℝ := (r i - β i) / (S + 1)
+      have hε : 0 < ε := div_pos (sub_pos.mpr hgt') (by linarith)
+      have hx : ∀ j : Fin n, (-ε) < 0 := fun _ ↦ neg_lt_zero.mpr hε
+      have hstep := h (fun _ ↦ -ε) hx i
+      have hphi : phi (fun _ : Fin n ↦ -ε) = oneVec n := (phi_eq_oneVec_iff _).mpr hx
+      have hCx : (C *ᵥ (fun _ : Fin n ↦ -ε)) i = -(ε * S) := by
+        simp only [mulVec, dotProduct, mul_neg, Finset.sum_neg_distrib, ← Finset.sum_mul, S]
+        ring
+      have hεS : ε * (S + 1) = r i - β i := by
+        dsimp [ε]
+        have hS1 : S + 1 ≠ 0 := by linarith
+        field_simp
+      rw [shiftedStep_apply, hphi, oneVec_apply, mul_one, hCx] at hstep
+      change -(ε * S) + r i - β i < 0 at hstep
+      linarith
+  · intro h x hx
+    have hphi : phi x = oneVec n := (phi_eq_oneVec_iff x).mpr hx
+    intro i
+    rw [shiftedStep_apply, hphi, oneVec_apply, mul_one, driftVec_def]
+    by_cases hrow : ∀ j, C i j = 0
+    · have hCx : (C *ᵥ x) i = 0 := by simp [mulVec, dotProduct, hrow]
+      have hlt := (h i).1 hrow
+      rw [hCx, zero_add]
+      linarith
+    · push Not at hrow
+      obtain ⟨j₀, hj₀⟩ := hrow
+      have hCj₀ : 0 < C i j₀ := lt_of_le_of_ne (hC i j₀) (Ne.symm hj₀)
+      have hterm_le : ∀ j, 0 ≤ -(C i j * x j) := fun j ↦
+        neg_nonneg.mpr (mul_nonpos_of_nonneg_of_nonpos (hC i j) (le_of_lt (hx j)))
+      have hsum : -(C i j₀ * x j₀) ≤ ∑ j, -(C i j * x j) :=
+        Finset.single_le_sum (fun j _ ↦ hterm_le j) (Finset.mem_univ j₀)
+      have hCx_neg : (C *ᵥ x) i < 0 := by
+        have hlt0 : C i j₀ * x j₀ < 0 := mul_neg_of_pos_of_neg hCj₀ (hx j₀)
+        have hle : (C *ᵥ x) i ≤ C i j₀ * x j₀ := by
+          simp only [mulVec, dotProduct]
+          rw [Finset.sum_neg_distrib] at hsum
+          linarith
+        exact lt_of_le_of_lt hle hlt0
+      have hle := (h i).2
+      linarith
+
 /-- Boundary counterexample for Section IV Theorem 3 on the closed negative orthant
 $\mathcal{X}^{2^n - 1} = \{x \mid x \le 0\}$: for $n = m = 2$,
 $C = \frac{1}{2}\begin{bmatrix}0 & 1 \\ 1 & 0\end{bmatrix}$ ($\det C = -\frac{1}{4} \ne 0$),
@@ -1109,5 +1185,10 @@ theorem mem_orthantRegionOfAttractionV_zero_iff_sub_mem_finiteHorizonSetZero {n 
   rw [hfin, mem_orthantRegionOfAttractionV_iff, Set.mem_ofPred_eq]
   refine forall_congr' fun t ↦ ?_
   rw [signDiag_zero, one_mulVec, add_sub_assoc]
+
+attribute [nolint defsWithUnderscore]
+  modeStepV modeTrajV modeStepX modeTrajX orthantRegionOfAttractionV orthantRegionOfAttractionX
+  IsForwardInvariantX IsForwardInvariantV IsForwardInvariantModeX finiteHorizonSetZero
+  finiteHorizonSetNeg
 
 end Papers.arxiv_2501_12156

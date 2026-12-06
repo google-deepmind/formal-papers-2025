@@ -25,7 +25,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 /-!
 # Parameter Homotopy and Single-Path Tracking (Theorem 4.6)
 
-Formalization of Theorem 4.6 (`\label{thm:tracking:1:path}`, `main.tex:2136-2143`) from Feliu,
+Formalization of Theorem 4.6 (`main.tex:2136-2143`) from Feliu,
 Ferrer, and Telek (`arXiv:2512.07373v3`, `main.tex`), proved
 completely under standard Lean axioms.
 
@@ -45,7 +45,7 @@ completely under standard Lean axioms.
 Source: E. Feliu, J. Ferrer, Máté L. Telek, *Copositivity, discriminants and nonseparable signed
 supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{thm:tracking:1:path}` (`main.tex:2136-2143`):
+- Theorem 4.6 (`main.tex:2136-2143`):
   `existsUnique_smooth_homotopy_path_signomial`, `thm_tracking_1_path_signomial`,
   `thm_tracking_1_path_of_weights`, `thm_tracking_1_path`.
 
@@ -181,7 +181,7 @@ private lemma isInvertible_fderiv_inr_of_det_jacobian_ne_zero {n : ℕ}
     rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul J hunit, Matrix.one_mulVec]
 
 /-- **Theorem 4.6 (parameter homotopy single-path tracking, weighted signomial form)**
-(`\label{thm:tracking:1:path}`, `main.tex:2136-2143`): for full-dimensional nonseparable
+(`main.tex:2136-2143`): for full-dimensional nonseparable
 $(\mathcal{A}_+, \mathcal{A}_-)$ with $\mathcal{A}_- \neq \varnothing$ and
 $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$, any $b_1 \in
 \mathcal{A}_-$, any positive convex weights $\lambda$ for $b_1$ in $\mathcal{A}_+$, positive
@@ -501,7 +501,7 @@ theorem existsUnique_smooth_homotopy_path_signomial {n : ℕ} [DecidableEq (Fin 
   exact hγ_uniq s hs y hy1 hy2 hcrit
 
 /-- **Theorem 4.6 (parameter homotopy single-path tracking, signomial form)**
-(`\label{thm:tracking:1:path}`, `main.tex:2136-2143`): for disjoint nonempty finite supports
+(`main.tex:2136-2143`): for disjoint nonempty finite supports
 $(\mathcal{A}_+, \mathcal{A}_-) \subseteq \mathbb{R}^n \times \mathbb{R}^n$ with
 $\mathcal{A}_- \subseteq \mathrm{int}(\mathrm{conv}(\mathcal{A}_+))$, full-dimensional and
 nonseparable, positive coefficients $c \in \mathbb{R}^{\mathcal{A}}_{>0}$, and real lifting
@@ -557,7 +557,7 @@ private lemma sum_castSupport_eq {n : ℕ} {E : Type*} [AddCommMonoid E]
     (fun _ _ ↦ rfl)).symm
 
 /-- **Theorem 4.6 (parameter homotopy single-path tracking, integer exponents with given weights)**
-(`\label{thm:tracking:1:path}`, `main.tex:2136-2143`), proved under standard Lean axioms. -/
+(`main.tex:2136-2143`), proved under standard Lean axioms. -/
 theorem thm_tracking_1_path_of_weights {n : ℕ}
     [DecidableEq (Fin n → ℤ)] [DecidableEq (Fin n → ℝ)]
     {Apos Aneg : Finset (Fin n → ℤ)} (hdisj : Disjoint Apos Aneg)
@@ -680,7 +680,7 @@ theorem thm_tracking_1_path_of_weights {n : ℕ}
   · simpa only [hhom_eq] using hjac_s
 
 /-- **Theorem 4.6 (parameter homotopy single-path tracking, integer exponents)**
-(`\label{thm:tracking:1:path}`, `main.tex:2136-2143`): for disjoint nonempty finite integer
+(`main.tex:2136-2143`): for disjoint nonempty finite integer
 supports $(\mathcal{A}_+, \mathcal{A}_-) \subseteq \mathbb{Z}^n \times \mathbb{Z}^n$ with
 $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$, full-dimensional and
 nonseparable, positive nonsigned coefficients $c \in \mathbb{R}^{\mathcal{A}}_{>0}$, and real

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miriam Manoel, Leandro Nery, "On affine
-   homogeneous polynomial centrosymmetric matrices", arXiv:2503.20141,
+   homogeneous polynomial centrosymmetric matrices", arXiv:2503.20141v1,
    https://arxiv.org/abs/2503.20141. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 # Split-Complex Hyperbolic Rotations and Invariant Polynomial Ring
 
 This module formalizes Section 4.1 of Manoel and Nery
-(`arXiv:2503.20141`), establishing the identification between the real Minkowski plane
+(`arXiv:2503.20141v1`), establishing the identification between the real Minkowski plane
 `\mathbb{R}^{1+1}` and the split-complex algebra `SplitComplex ℝ`, the action of hyperbolic
 rotations `e^{h\theta} = \cosh\theta + h\sinh\theta`, and Proposition 4.1:
 the invariant polynomial ring under a nontrivial hyperbolic rotation (`\alpha^2 - \beta^2 = 1`,
@@ -50,12 +50,12 @@ the invariant polynomial ring under a nontrivial hyperbolic rotation (`\alpha^2 
 
 ## Source correspondence
 
-Corresponds to `centrosymetric_matrices.tex` (`arXiv:2503.20141`), Section 4.1
-(`\label{subseq: generator}`, lines 462–485):
-* Minkowski plane and split-complex norm (Eq. `\label{eq: norm}`): `minkowskiToSplitComplex`,
+Corresponds to `centrosymetric_matrices.tex` (`arXiv:2503.20141v1`), Subsection 4.1
+(lines 462–485):
+* Minkowski plane and split-complex norm (Eq. (6)): `minkowskiToSplitComplex`,
   `norm_minkowskiToSplitComplex`, `hyperbolicExp`, `hyperbolicExp_mul_minkowskiToSplitComplex`,
   `norm_hyperbolicExp_mul`.
-* Null-coordinate diagonalization and Hilbert basis (Proposition 4.1 `\label{prop:H basis}`):
+* Null-coordinate diagonalization and Hilbert basis (Proposition 4.1, lines 479–484):
   `minkowskiNormPoly`, `linAction2x2_minkowskiNormPoly`, `mem_adjoin_minkowskiNormPoly_fixed`,
   `invariant_subalgebra_eq_adjoin_minkowskiNormPoly`, `lorentz_invariant_subalgebra_eq_adjoin`,
   `homog_invariant_odd_eq_zero`, `homog_invariant_even_exists`.
@@ -74,6 +74,7 @@ section SplitComplexMinkowski
 /-- The canonical `\mathbb{R}`-linear isomorphism identifying the Minkowski plane
 `\mathbb{R} \times \mathbb{R}` with the split-complex algebra `SplitComplex \mathbb{R}` via
 `(x, y) \mapsto x + \omega y`. -/
+@[nolint defsWithUnderscore]
 def minkowskiToSplitComplex : (ℝ × ℝ) ≃ₗ[ℝ] SplitComplex ℝ where
   toFun p := ⟨p.1, p.2⟩
   invFun z := (z.re, z.im)
@@ -95,13 +96,14 @@ theorem minkowskiToSplitComplex_symm_apply (z : SplitComplex ℝ) :
   unfold minkowskiToSplitComplex; rfl
 
 /-- Under `minkowskiToSplitComplex`, the quadratic norm on `SplitComplex ℝ` coincides with the
-squared Minkowski norm `x^2 - y^2` (Eq. `\label{eq: norm}`). -/
+squared Minkowski norm `x^2 - y^2` (Eq. (6)). -/
 theorem norm_minkowskiToSplitComplex (p : ℝ × ℝ) :
     QuadraticAlgebra.norm (minkowskiToSplitComplex p) = p.1 ^ 2 - p.2 ^ 2 := by
   rw [SplitComplex.norm_eq_re_sq_sub_im_sq, minkowskiToSplitComplex_apply]
 
 /-- The split-complex hyperbolic exponential `e^{h\theta} = \cosh\theta + \omega\sinh\theta`
 representing a Lorentz boost of rapidity `\theta : ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperbolicExp (θ : ℝ) : SplitComplex ℝ :=
   ⟨Real.cosh θ, Real.sinh θ⟩
 
@@ -192,7 +194,8 @@ end SplitComplexMinkowski
 section MinkowskiNormPoly
 
 /-- The bivariate Minkowski norm polynomial `x^2 - y^2` in `MvPolynomial (Fin 2) R`
-(Eq. `\label{eq: norm}`). -/
+(Eq. (6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def minkowskiNormPoly {R : Type*} [CommRing R] : MvPolynomial (Fin 2) R :=
   X 0 ^ 2 - X 1 ^ 2
 

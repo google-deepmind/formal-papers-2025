@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2501_00498.Syntax
-public import Papers.arxiv_2501_00498.MixElimination
+import Papers.arxiv_2501_00498.MixElimination
 public import Papers.arxiv_2501_00498.NaturalDeduction
 
 /-!
@@ -72,7 +72,7 @@ cut-elimination (`cut_elimination_of_noPeirce`).
 
 universe u
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_00498
 
@@ -359,7 +359,7 @@ variable {α : Type u} [DecidableEq α]
 /-- Translate any cut-free sequent derivation `d : SeqDeriv L.toSeqSystem false Γ β` (for
 `L.hasNeg = true`) into a normal natural deduction derivation `d' : NDeriv L [] β` satisfying
 `d'.oa ⊆ Γ`. -/
-def seqCutFree_to_normalND_subset {L : NatDedSystem} (hNeg : L.hasNeg = true) :
+def seqCutFreeToNormalNDSubset {L : NatDedSystem} (hNeg : L.hasNeg = true) :
     ∀ {Γ : Finset (Formula α)} {β : Formula α},
       SeqDeriv L.toSeqSystem false Γ β → { d' : NDeriv L [] β // d'.IsNormal ∧ d'.oa ⊆ Γ }
   | _, _, .init1 p Γ =>
@@ -370,8 +370,8 @@ def seqCutFree_to_normalND_subset {L : NatDedSystem} (hNeg : L.hasNeg = true) :
   | _, _, .cut h _ _ _ => absurd h Bool.false_ne_true
   | _, _, .peirce h _ _ _ => absurd h (by simp [NatDedSystem.hasPeirce_toSeqSystem])
   | _, _, .impL φ ψ d₁ d₂ =>
-      let ⟨e₁, he₁, hsub₁⟩ := seqCutFree_to_normalND_subset hNeg d₁
-      let ⟨e₂, he₂, hsub₂⟩ := seqCutFree_to_normalND_subset hNeg d₂
+      let ⟨e₁, he₁, hsub₁⟩ := seqCutFreeToNormalNDSubset hNeg d₁
+      let ⟨e₂, he₂, hsub₂⟩ := seqCutFreeToNormalNDSubset hNeg d₂
       let m : NDeriv L [] ψ := .impE (.assume (.imp φ ψ)) e₁
       have hm : m.IsNormal := by simp [m, (NDeriv.isNormal_iff _).mp he₁]
       have hmSplit : m.isIntroOrElimSplit = false := by simp [m]
@@ -379,11 +379,11 @@ def seqCutFree_to_normalND_subset {L : NatDedSystem} (hNeg : L.hasNeg = true) :
         substOpen_bin_oa_subset hsub₁ hsub₂
           (by simpa [m] using NDeriv.oa_substOpen_subset ψ m e₂)⟩
   | _, _, .impR φ ψ d₁ =>
-      let ⟨e, he, hsub⟩ := seqCutFree_to_normalND_subset hNeg d₁
+      let ⟨e, he, hsub⟩ := seqCutFreeToNormalNDSubset hNeg d₁
       ⟨.impI φ ψ (e.abstractOpen0 φ), by simp [(NDeriv.isNormal_iff _).mp he],
         by simpa using erase_insert_subset_of_subset hsub⟩
   | _, _, .andL φ ψ d₁ =>
-      let ⟨e, he, hsub⟩ := seqCutFree_to_normalND_subset hNeg d₁
+      let ⟨e, he, hsub⟩ := seqCutFreeToNormalNDSubset hNeg d₁
       let m₁ : NDeriv L [] φ := .andE1 (.assume (.and φ ψ))
       let m₂ : NDeriv L [] ψ := .andE2 (.assume (.and φ ψ))
       have hm₁ : m₁.IsNormal := by simp [m₁]
@@ -397,13 +397,13 @@ def seqCutFree_to_normalND_subset {L : NatDedSystem} (hNeg : L.hasNeg = true) :
           (by simpa [e₁, m₁] using NDeriv.oa_substOpen_subset φ m₁ e)
           (by simpa [m₂] using NDeriv.oa_substOpen_subset ψ m₂ e₁)⟩
   | _, _, .andR _ _ d₁ d₂ =>
-      let ⟨e₁, he₁, hsub₁⟩ := seqCutFree_to_normalND_subset hNeg d₁
-      let ⟨e₂, he₂, hsub₂⟩ := seqCutFree_to_normalND_subset hNeg d₂
+      let ⟨e₁, he₁, hsub₁⟩ := seqCutFreeToNormalNDSubset hNeg d₁
+      let ⟨e₂, he₂, hsub₂⟩ := seqCutFreeToNormalNDSubset hNeg d₂
       ⟨.andI e₁ e₂, by simp [(NDeriv.isNormal_iff _).mp he₁, (NDeriv.isNormal_iff _).mp he₂],
         by simpa using Finset.union_subset hsub₁ hsub₂⟩
   | _, _, .orL φ ψ d₁ d₂ =>
-      let ⟨e₁, he₁, hsub₁⟩ := seqCutFree_to_normalND_subset hNeg d₁
-      let ⟨e₂, he₂, hsub₂⟩ := seqCutFree_to_normalND_subset hNeg d₂
+      let ⟨e₁, he₁, hsub₁⟩ := seqCutFreeToNormalNDSubset hNeg d₁
+      let ⟨e₂, he₂, hsub₂⟩ := seqCutFreeToNormalNDSubset hNeg d₂
       ⟨.orE (.assume (.or φ ψ)) (e₁.abstractOpen0 φ) (e₂.abstractOpen0 ψ),
         by simp [(NDeriv.isNormal_iff _).mp he₁, (NDeriv.isNormal_iff _).mp he₂],
         by
@@ -412,24 +412,24 @@ def seqCutFree_to_normalND_subset {L : NatDedSystem} (hNeg : L.hasNeg = true) :
               ((erase_insert_subset_of_subset hsub₁).trans (Finset.subset_insert _ _)))
             ((erase_insert_subset_of_subset hsub₂).trans (Finset.subset_insert _ _))⟩
   | _, _, .orR1 _ ψ d₁ =>
-      let ⟨e₁, he₁, hsub₁⟩ := seqCutFree_to_normalND_subset hNeg d₁
+      let ⟨e₁, he₁, hsub₁⟩ := seqCutFreeToNormalNDSubset hNeg d₁
       ⟨.orI1 ψ e₁, by simp [(NDeriv.isNormal_iff _).mp he₁], hsub₁⟩
   | _, _, .orR2 φ _ d₂ =>
-      let ⟨e₂, he₂, hsub₂⟩ := seqCutFree_to_normalND_subset hNeg d₂
+      let ⟨e₂, he₂, hsub₂⟩ := seqCutFreeToNormalNDSubset hNeg d₂
       ⟨.orI2 φ e₂, by simp [(NDeriv.isNormal_iff _).mp he₂], hsub₂⟩
   | _, _, .cnegCnegL φ d₁ =>
-      let ⟨e, he, hsub⟩ := seqCutFree_to_normalND_subset hNeg d₁
+      let ⟨e, he, hsub⟩ := seqCutFreeToNormalNDSubset hNeg d₁
       let m : NDeriv L [] φ := .cnegCnegE hNeg (.assume (.cneg (.cneg φ)))
       have hm : m.IsNormal := by simp [m]
       have hmSplit : m.isIntroOrElimSplit = false := by simp [m]
       ⟨e.substOpen φ m, he.substOpen hm hmSplit,
         substOpen1_oa_subset hsub (by simpa [m] using NDeriv.oa_substOpen_subset φ m e)⟩
   | _, _, .cnegCnegR _ d₁ =>
-      let ⟨e, he, hsub⟩ := seqCutFree_to_normalND_subset hNeg d₁
+      let ⟨e, he, hsub⟩ := seqCutFreeToNormalNDSubset hNeg d₁
       ⟨.cnegCnegI hNeg e, by simp [(NDeriv.isNormal_iff _).mp he], hsub⟩
   | _, _, .cnegImpL φ ψ d₁ d₂ =>
-      let ⟨e₁, he₁, hsub₁⟩ := seqCutFree_to_normalND_subset hNeg d₁
-      let ⟨e₂, he₂, hsub₂⟩ := seqCutFree_to_normalND_subset hNeg d₂
+      let ⟨e₁, he₁, hsub₁⟩ := seqCutFreeToNormalNDSubset hNeg d₁
+      let ⟨e₂, he₂, hsub₂⟩ := seqCutFreeToNormalNDSubset hNeg d₂
       let m : NDeriv L [] (.cneg ψ) := .cnegImpE hNeg (.assume (.cneg (.imp φ ψ))) e₁
       have hm : m.IsNormal := by simp [m, (NDeriv.isNormal_iff _).mp he₁]
       have hmSplit : m.isIntroOrElimSplit = false := by simp [m]
@@ -437,12 +437,12 @@ def seqCutFree_to_normalND_subset {L : NatDedSystem} (hNeg : L.hasNeg = true) :
         substOpen_bin_oa_subset hsub₁ hsub₂
           (by simpa [m] using NDeriv.oa_substOpen_subset (.cneg ψ) m e₂)⟩
   | _, _, .cnegImpR φ ψ d₁ =>
-      let ⟨e, he, hsub⟩ := seqCutFree_to_normalND_subset hNeg d₁
+      let ⟨e, he, hsub⟩ := seqCutFreeToNormalNDSubset hNeg d₁
       ⟨.cnegImpI hNeg φ ψ (e.abstractOpen0 φ), by simp [(NDeriv.isNormal_iff _).mp he],
         by simpa using erase_insert_subset_of_subset hsub⟩
   | _, _, .cnegAndL φ ψ d₁ d₂ =>
-      let ⟨e₁, he₁, hsub₁⟩ := seqCutFree_to_normalND_subset hNeg d₁
-      let ⟨e₂, he₂, hsub₂⟩ := seqCutFree_to_normalND_subset hNeg d₂
+      let ⟨e₁, he₁, hsub₁⟩ := seqCutFreeToNormalNDSubset hNeg d₁
+      let ⟨e₂, he₂, hsub₂⟩ := seqCutFreeToNormalNDSubset hNeg d₂
       ⟨.cnegAndE hNeg (.assume (.cneg (.and φ ψ)))
           (e₁.abstractOpen0 (.cneg φ)) (e₂.abstractOpen0 (.cneg ψ)),
         by simp [(NDeriv.isNormal_iff _).mp he₁, (NDeriv.isNormal_iff _).mp he₂],
@@ -452,13 +452,13 @@ def seqCutFree_to_normalND_subset {L : NatDedSystem} (hNeg : L.hasNeg = true) :
               ((erase_insert_subset_of_subset hsub₁).trans (Finset.subset_insert _ _)))
             ((erase_insert_subset_of_subset hsub₂).trans (Finset.subset_insert _ _))⟩
   | _, _, .cnegAndR1 _ ψ d₁ =>
-      let ⟨e₁, he₁, hsub₁⟩ := seqCutFree_to_normalND_subset hNeg d₁
+      let ⟨e₁, he₁, hsub₁⟩ := seqCutFreeToNormalNDSubset hNeg d₁
       ⟨.cnegAndI1 hNeg ψ e₁, by simp [(NDeriv.isNormal_iff _).mp he₁], hsub₁⟩
   | _, _, .cnegAndR2 φ _ d₂ =>
-      let ⟨e₂, he₂, hsub₂⟩ := seqCutFree_to_normalND_subset hNeg d₂
+      let ⟨e₂, he₂, hsub₂⟩ := seqCutFreeToNormalNDSubset hNeg d₂
       ⟨.cnegAndI2 hNeg φ e₂, by simp [(NDeriv.isNormal_iff _).mp he₂], hsub₂⟩
   | _, _, .cnegOrL φ ψ d₁ =>
-      let ⟨e, he, hsub⟩ := seqCutFree_to_normalND_subset hNeg d₁
+      let ⟨e, he, hsub⟩ := seqCutFreeToNormalNDSubset hNeg d₁
       let m₁ : NDeriv L [] (.cneg φ) := .cnegOrE1 hNeg (.assume (.cneg (.or φ ψ)))
       let m₂ : NDeriv L [] (.cneg ψ) := .cnegOrE2 hNeg (.assume (.cneg (.or φ ψ)))
       have hm₁ : m₁.IsNormal := by simp [m₁]
@@ -472,14 +472,14 @@ def seqCutFree_to_normalND_subset {L : NatDedSystem} (hNeg : L.hasNeg = true) :
           (by simpa [e₁, m₁] using NDeriv.oa_substOpen_subset (.cneg φ) m₁ e)
           (by simpa [m₂] using NDeriv.oa_substOpen_subset (.cneg ψ) m₂ e₁)⟩
   | _, _, .cnegOrR _ _ d₁ d₂ =>
-      let ⟨e₁, he₁, hsub₁⟩ := seqCutFree_to_normalND_subset hNeg d₁
-      let ⟨e₂, he₂, hsub₂⟩ := seqCutFree_to_normalND_subset hNeg d₂
+      let ⟨e₁, he₁, hsub₁⟩ := seqCutFreeToNormalNDSubset hNeg d₁
+      let ⟨e₂, he₂, hsub₂⟩ := seqCutFreeToNormalNDSubset hNeg d₂
       ⟨.cnegOrI hNeg e₁ e₂,
         by simp [(NDeriv.isNormal_iff _).mp he₁, (NDeriv.isNormal_iff _).mp he₂],
         by simpa using Finset.union_subset hsub₁ hsub₂⟩
   | _, _, .exMiddle hEM φ d₁ d₂ =>
-      let ⟨e₁, he₁, hsub₁⟩ := seqCutFree_to_normalND_subset hNeg d₁
-      let ⟨e₂, he₂, hsub₂⟩ := seqCutFree_to_normalND_subset hNeg d₂
+      let ⟨e₁, he₁, hsub₁⟩ := seqCutFreeToNormalNDSubset hNeg d₁
+      let ⟨e₂, he₂, hsub₂⟩ := seqCutFreeToNormalNDSubset hNeg d₂
       ⟨.emRule (NatDedSystem.hasExMiddle_toSeqSystem _ ▸ hEM) φ
           (e₁.abstractOpen0 (.cneg φ)) (e₂.abstractOpen0 φ),
         by simp [(NDeriv.isNormal_iff _).mp he₁, (NDeriv.isNormal_iff _).mp he₂],
@@ -488,8 +488,8 @@ def seqCutFree_to_normalND_subset {L : NatDedSystem} (hNeg : L.hasNeg = true) :
             (erase_insert_subset_of_subset hsub₁)
             (erase_insert_subset_of_subset hsub₂)⟩
   | _, _, .gExMiddle hGEM φ ψ d₁ d₂ =>
-      let ⟨e₁, he₁, hsub₁⟩ := seqCutFree_to_normalND_subset hNeg d₁
-      let ⟨e₂, he₂, hsub₂⟩ := seqCutFree_to_normalND_subset hNeg d₂
+      let ⟨e₁, he₁, hsub₁⟩ := seqCutFreeToNormalNDSubset hNeg d₁
+      let ⟨e₂, he₂, hsub₂⟩ := seqCutFreeToNormalNDSubset hNeg d₂
       ⟨.gemRule (NatDedSystem.hasGExMiddle_toSeqSystem _ ▸ hGEM) φ ψ
           (e₁.abstractOpen0 (.imp φ ψ)) (e₂.abstractOpen0 φ),
         by simp [(NDeriv.isNormal_iff _).mp he₁, (NDeriv.isNormal_iff _).mp he₂],
@@ -535,7 +535,7 @@ theorem seqCutFree_to_normalND_exact {L : NatDedSystem} (hNeg : L.hasNeg = true)
     SeqCutFreeProves L.toSeqSystem Γ β → ∃ d' : NDeriv L [] β, d'.IsNormal ∧ d'.oa = Γ := by
   intro h
   rcases (seqCutFreeProves_iff L.toSeqSystem Γ β).mp h with ⟨d⟩
-  obtain ⟨d₀, hd₀, hsub⟩ := seqCutFree_to_normalND_subset hNeg d
+  obtain ⟨d₀, hd₀, hsub⟩ := seqCutFreeToNormalNDSubset hNeg d
   obtain ⟨d', hd', hoa⟩ := padOpenFinset hEG d₀ hd₀ hsub
   exact ⟨d', hd', hoa⟩
 
@@ -547,8 +547,18 @@ theorem seqCutFree_empty_to_normalND {L : NatDedSystem} (hNeg : L.hasNeg = true)
     SeqCutFreeProves L.toSeqSystem ∅ β → ∃ d' : NDeriv L [] β, d'.IsNormal ∧ d'.oa = ∅ := by
   intro h
   rcases (seqCutFreeProves_iff L.toSeqSystem ∅ β).mp h with ⟨d⟩
-  obtain ⟨d', hd', hsub⟩ := seqCutFree_to_normalND_subset hNeg d
+  obtain ⟨d', hd', hsub⟩ := seqCutFreeToNormalNDSubset hNeg d
   exact ⟨d', hd', Finset.subset_empty.mp hsub⟩
+
+/-- Every cut-free sequent derivation in `L.toSeqSystem` (when `L.hasNeg = true`) yields a
+normal natural deduction derivation with open assumptions included in `Γ`. -/
+theorem seqCutFree_to_normalND_subset {L : NatDedSystem} (hNeg : L.hasNeg = true)
+    {Γ : Finset (Formula α)} {β : Formula α} :
+    SeqCutFreeProves L.toSeqSystem Γ β → ∃ d' : NDeriv L [] β, d'.IsNormal ∧ d'.oa ⊆ Γ := by
+  intro h
+  rcases (seqCutFreeProves_iff L.toSeqSystem Γ β).mp h with ⟨d⟩
+  obtain ⟨d', hd', hsub⟩ := seqCutFreeToNormalNDSubset hNeg d
+  exact ⟨d', hd', hsub⟩
 
 end SeqToND
 
@@ -616,7 +626,7 @@ theorem normalization_subset {L : NatDedSystem} (hNeg : L.hasNeg = true)
   have hcf : SeqCutFreeProves L.toSeqSystem d.oa β :=
     (cut_elimination_of_noPeirce (NatDedSystem.hasPeirce_toSeqSystem L)).mp hseq
   rcases (seqCutFreeProves_iff L.toSeqSystem d.oa β).mp hcf with ⟨dcf⟩
-  obtain ⟨d', hd', hsub⟩ := seqCutFree_to_normalND_subset hNeg dcf
+  obtain ⟨d', hd', hsub⟩ := seqCutFreeToNormalNDSubset hNeg dcf
   exact ⟨d', hd', hsub⟩
 
 end MainTheorems

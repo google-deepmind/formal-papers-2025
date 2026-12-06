@@ -3,7 +3,7 @@
 - **Authors**: Harsh Gupta, Mainak Bhattacharyya, Ritik Jain, Ankur Raina
 - **Title**: *Bare-ancilla fault-tolerant syndrome extraction: General extensions of distance-three codes and structural criteria for graph codes*
 - **Source version**: [`arXiv:2501.12072v4`](https://arxiv.org/abs/2501.12072) (`revised4_arxiv.tex`, `2,489` lines)
-- **Root module**: `Papers.arxiv_2501_12072` (`Papers/arxiv_2501_12072.lean`)
+- **Module directory**: `Papers/arxiv_2501_12072/` (`Papers.arxiv_2501_12072.*`)
 
 ## Conditional Hypotheses
 
@@ -35,7 +35,7 @@ Every Lean module in `Papers/arxiv_2501_12072/` compiles `sorry`-free strictly u
 
 Recorded here is the sole localized mathematical discrepancy verified against `revised4_arxiv.tex` (`arXiv:2501.12072v4`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-### 1. Appendix A X-Basis Expansion Denominator (`\label{APPENDIX: MBQC min distance}`, `revised4_arxiv.tex:2119`)
+### 1. Appendix A X-Basis Expansion Denominator (Appendix A, `revised4_arxiv.tex:2119`)
 
 - **Printed claim**: The displayed equation in Appendix A (`revised4_arxiv.tex:2119`) writes $(|+\rangle_m / 2)$ and $(|-\rangle_m / 2)$ in the Hadamard-basis expansion of $|\psi\rangle$.
 - **Mathematical note**: Because $|0\rangle = (|+\rangle + |-\rangle)/\sqrt{2}$ and $|1\rangle = (|+\rangle - |-\rangle)/\sqrt{2}$, the exact denominator is $\sqrt{2}$ rather than $2$; the literal `/ 2` expression has squared norm $1 / 2 \neq 1$ for every normalized state.

@@ -23,8 +23,8 @@ Colao, and Borzì, *A Low-Rank Symplectic Gradient Adjustment Method for Computi
 
 * Motivating bilinear-quadratic game `(eNEsimple)` (`main.tex:357-434`): unique Nash equilibrium
   `(0, 0)`, 4-cycle non-convergence of GDA at `η = 1`, `0.58`-rate Euclidean contraction of GDA at
-  `η = 0.7`, one-step convergence of exact CGD at `η = 1`, and `1/2`-rate linear contraction of SGA
-  at `η = 1, τ = 1/2`.
+  `η = 0.7`, one-step convergence of exact CGD at `η = 1`, and `(1/√2)`-norm-rate
+  (`1/2`-squared-norm-rate) linear contraction of SGA at `η = 1, τ = 1/2`.
 * First-order Neumann approximation error bound for the CGD block inverse `(MCGD)`
   (`main.tex:397-409`).
 * Indefinite quadratic potential game (`ex:quadratic_game`, `main.tex:768-793`): invertible
@@ -96,7 +96,8 @@ private lemma ex_smul_toEuclideanLin_apply {m n : Type*} [Fintype n] [DecidableE
 section ScalarEuclideanHelpers
 
 /-- Construct a 1D Euclidean pair `(x, y)` from real scalars `x y : ℝ`. -/
-@[expose] noncomputable def mkPair1D (x y : ℝ) :
+@[nolint defsWithUnderscore, expose]
+noncomputable def mkPair1D (x y : ℝ) :
     EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) :=
   (WithLp.toLp 2 (fun _ : Fin 1 ↦ x), WithLp.toLp 2 (fun _ : Fin 1 ↦ y))
 
@@ -132,7 +133,8 @@ theorem eq_mkPair1D (w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1
   refine Prod.ext ?_ ?_ <;> ext i <;> fin_cases i <;> rfl
 
 /-- Construct a 1D Euclidean vector `(x, y) ∈ ℝ^{1+1}` from real scalars `x y : ℝ`. -/
-@[expose] noncomputable def mkVec1D (x y : ℝ) : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1) :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def mkVec1D (x y : ℝ) : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1) :=
   sumEuclideanEquiv 1 1 (mkPair1D x y)
 
 theorem mkVec1D_def (x y : ℝ) :
@@ -221,13 +223,15 @@ theorem partialGradY_1D_eq
   simp [PiLp.inner_apply, mul_comm]
 
 /-- First coordinate projection on 1D strategy pairs as a continuous linear map. -/
-@[expose] noncomputable def fstCoord1D :
+@[nolint defsWithUnderscore, expose]
+noncomputable def fstCoord1D :
     (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) →L[ℝ] ℝ :=
   (PiLp.proj 2 (fun _ : Fin 1 ↦ ℝ) 0).comp
     (ContinuousLinearMap.fst ℝ (EuclideanSpace ℝ (Fin 1)) (EuclideanSpace ℝ (Fin 1)))
 
 /-- Second coordinate projection on 1D strategy pairs as a continuous linear map. -/
-@[expose] noncomputable def sndCoord1D :
+@[nolint defsWithUnderscore, expose]
+noncomputable def sndCoord1D :
     (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) →L[ℝ] ℝ :=
   (PiLp.proj 2 (fun _ : Fin 1 ↦ ℝ) 0).comp
     (ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin 1)) (EuclideanSpace ℝ (Fin 1)))
@@ -290,11 +294,13 @@ end ScalarEuclideanHelpers
 section MotivatingExample
 
 /-- Player 1 objective `f(x, y) = (1/2) x² + x y` of the motivating game `(eNEsimple)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def motivatingGameF
     (w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (1 / 2 : ℝ) * (w.1.ofLp 0) ^ 2 + (w.1.ofLp 0) * (w.2.ofLp 0)
 
 /-- Player 2 objective `g(x, y) = (1/2) y² - x y` of the motivating game `(eNEsimple)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def motivatingGameG
     (w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (1 / 2 : ℝ) * (w.2.ofLp 0) ^ 2 - (w.1.ofLp 0) * (w.2.ofLp 0)
@@ -750,11 +756,13 @@ end MotivatingExample
 section IndefiniteQuadraticGame
 
 /-- Player 1 objective `f(x, y) = x² + 3 x y` of `ex:quadratic_game` (`main.tex:771`). -/
+@[nolint defsWithUnderscore]
 noncomputable def indefiniteQuadGameF
     (w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (w.1.ofLp 0) ^ 2 + 3 * (w.1.ofLp 0) * (w.2.ofLp 0)
 
 /-- Player 2 objective `g(x, y) = y² + 3 x y` of `ex:quadratic_game` (`main.tex:771`). -/
+@[nolint defsWithUnderscore]
 noncomputable def indefiniteQuadGameG
     (w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (w.2.ofLp 0) ^ 2 + 3 * (w.1.ofLp 0) * (w.2.ofLp 0)
@@ -965,12 +973,14 @@ section VariableSkewCounterexample
 
 /-- Player 1 objective `f(x, y) = x² / 2 + x y` of `ex:counterexample-variable-skew`
 (`main.tex:1221`). -/
+@[nolint defsWithUnderscore]
 noncomputable def counterexampleSkewF
     (w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (w.1.ofLp 0) ^ 2 / 2 + (w.1.ofLp 0) * (w.2.ofLp 0)
 
 /-- Player 2 objective `g(x, y) = x y - x³ y / 3 + y² / 2` of `ex:counterexample-variable-skew`
 (`main.tex:1223`). -/
+@[nolint defsWithUnderscore]
 noncomputable def counterexampleSkewG
     (w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (w.1.ofLp 0) * (w.2.ofLp 0) - (w.1.ofLp 0) ^ 3 * (w.2.ofLp 0) / 3 + (w.2.ofLp 0) ^ 2 / 2

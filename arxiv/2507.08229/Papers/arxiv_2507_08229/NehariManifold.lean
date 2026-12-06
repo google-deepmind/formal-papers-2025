@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emer Lopera, Nsoki Mavinga, Diana Sanchez,
    "Nonresonance for problems involving $(p,q)$-Laplacian equations with nonlinear
-   perturbations", arXiv:2507.08229, https://arxiv.org/abs/2507.08229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   perturbations", arXiv:2507.08229 (v1), https://arxiv.org/abs/2507.08229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,15 +21,16 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 # Nehari Manifold and Boundedness of Minimizing Sequences ($p < q$) (`arxiv-2507.08229`)
 
 In Lean with standard Lean axioms, this module formalizes the Nehari manifold setup and items
-(i)–(ii) of Lemma `\label{2-exist-eigen}` from Section 3 of `arXiv:2507.08229`:
+(i)–(ii) of Lemma 12 (`Manuscript.tex:586`) from Section 3 of `arXiv:2507.08229v1`:
 * The Nehari constraint functional
   `g_\lambda(v) = \|v\|_{c_1,p}^p + \|v\|_{c_2,q}^q - \lambda K_q(v)`
-  and Nehari manifold `\mathcal{N}_\lambda` (`\label{def_Nehari}`).
-* Identity `\eqref{J_rest_eta}`: `J_\lambda(v) = \frac{q-p}{pq}\|v\|_{c_1,p}^p` on
+  and Nehari manifold `\mathcal{N}_\lambda` (Eq. (36), `Manuscript.tex:578`).
+* Identity Eq. (37) (`Manuscript.tex:583`): `J_\lambda(v) = \frac{q-p}{pq}\|v\|_{c_1,p}^p` on
   `\mathcal{N}_\lambda`.
 * Fréchet differentiability and `C^1` regularity of `g_\lambda`, together with the transversality
-  identity `\langle g'_\lambda(v), v \rangle = (p - q)\|v\|_{c_1,p}^p` (`\eqref{u_*-neq}`).
-* Lemma `\label{2-exist-eigen}` (i)–(ii): when `p < q` and `\lambda > \Lambda_q`,
+  identity `\langle g'_\lambda(v), v \rangle = (p - q)\|v\|_{c_1,p}^p`
+  (Eq. (54), `Manuscript.tex:733`).
+* Lemma 12 (i)–(ii) (`Manuscript.tex:586–588`): when `p < q` and `\lambda > \Lambda_q`,
   `\mathcal{N}_\lambda` is nonempty and every minimizing sequence for `J_\lambda` on
   `\mathcal{N}_\lambda` is norm-bounded in `W = W^{1,\max\{p,q\}}(\Omega)`.
 
@@ -39,14 +40,13 @@ In Lean with standard Lean axioms, this module formalizes the Nehari manifold se
   `rayleighFunctional_eq_of_mem_nehariSet`.
 * `nehariConstraintFDeriv`, `hasFDerivAt_nehariConstraint`, `contDiff_nehariConstraint`,
   `nehariConstraintFDeriv_self_of_mem_nehariSet`, `nehariInf`.
-* `nehariSet_nonempty_of_gt_Lambda_q`: Lemma `\label{2-exist-eigen}` (i).
-* `bddAbove_norm_of_minimizingSeq_nehariSet`: Lemma `\label{2-exist-eigen}` (ii).
+* `nehariSet_nonempty_of_gt_Lambda_q`: Lemma 12 (i) (`Manuscript.tex:587`).
+* `bddAbove_norm_of_minimizingSeq_nehariSet`: Lemma 12 (ii) (`Manuscript.tex:588`).
 
 ## Source correspondence
 
-Corresponds to `Manuscript.tex` (`arXiv:2507.08229`), lines
-576–660 (`\label{def_Nehari}`, `\label{J_rest_eta}`, `\label{Jlambda}`, `\label{u_*-neq}`, and
-parts (i)–(ii) of `\label{2-exist-eigen}`).
+Corresponds to `Manuscript.tex` (`arXiv:2507.08229v1`), lines 576–660 and 733
+(Eqs. (36)–(38), Lemma 12 (i)–(ii), and Eq. (54)).
 -/
 
 public section
@@ -59,12 +59,14 @@ open scoped ContDiff Distributions ENNReal Gradient InnerProductSpace NNReal
 
 namespace Papers.arxiv_2507_08229
 
-/-! ### 1. Nehari Manifold $\mathcal{N}_\lambda$ (`\label{def_Nehari}`) -/
+/-! ### 1. Nehari Manifold $\mathcal{N}_\lambda$ (Eq. (36), `Manuscript.tex:578`) -/
 
 section NehariManifold
 
 /-- The Nehari constraint functional
-`g_\lambda(v) = \|v\|_{c_1,p}^p + \|v\|_{c_2,q}^q - \lambda K_q(v)` (`\label{def_Nehari}`). -/
+`g_\lambda(v) = \|v\|_{c_1,p}^p + \|v\|_{c_2,q}^q - \lambda K_q(v)`
+(Eq. (36), `Manuscript.tex:578`). -/
+@[nolint defsWithUnderscore]
 def nehariConstraint {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -86,7 +88,8 @@ theorem nehariConstraint_def {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
         lam * K_q_W hΩ m ρ p q hq_top v := by rfl
 
 /-- The Nehari manifold `\mathcal{N}_\lambda = \{v \in W \setminus \{0\} \mid g_\lambda(v) = 0\}`
-(`\label{def_Nehari}`). -/
+(Eq. (36), `Manuscript.tex:578`). -/
+@[nolint defsWithUnderscore]
 def NehariSet {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -104,7 +107,7 @@ theorem mem_nehariSet_iff {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     v ∈ NehariSet hΩ c₁ c₂ m ρ p q hq_top lam ↔
       v ≠ 0 ∧ nehariConstraint hΩ c₁ c₂ m ρ p q hq_top lam v = 0 := by rfl
 
-/-- Identity `\eqref{J_rest_eta}`: for `v \in \mathcal{N}_\lambda`,
+/-- Identity Eq. (37) (`Manuscript.tex:583`): for `v \in \mathcal{N}_\lambda`,
 `J_\lambda(v) = \frac{q - p}{pq} \|v\|_{c_1,p}^p`. -/
 theorem rayleighFunctional_eq_of_mem_nehariSet {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
@@ -133,6 +136,7 @@ theorem rayleighFunctional_eq_of_mem_nehariSet {N : ℕ}
         field_simp [hp_pos.ne', hq_pos.ne']; ring
 
 /-- The Fréchet derivative of `nehariConstraint` at `v : W`. -/
+@[nolint defsWithUnderscore]
 def nehariConstraintFDeriv {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     {c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ}
@@ -279,7 +283,7 @@ private lemma integral_mul_abs_rpow_sub_two_self {α : Type*} [MeasurableSpace �
     ∫ x, c x * (|f x| ^ (θ - 2) * f x) * f x ∂μ = ∫ x, c x * |f x| ^ θ ∂μ :=
   integral_congr_ae (Eventually.of_forall fun x ↦ mul_abs_rpow_sub_two_self hθ (c x) (f x))
 
-/-- Equation `\eqref{u_*-neq}`: along `v \in \mathcal{N}_\lambda`,
+/-- Equation (54) (`Manuscript.tex:733`): along `v \in \mathcal{N}_\lambda`,
 `\langle g'_\lambda(v), v \rangle = (p - q) \|v\|_{c_1,p}^p`. -/
 theorem nehariConstraintFDeriv_self_of_mem_nehariSet {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
@@ -349,7 +353,8 @@ theorem nehariConstraintFDeriv_self_of_mem_nehariSet {N : ℕ}
     _ = (p.toReal - q.toReal) * E₁ := by ring
 
 /-- The Nehari infimum `m_\lambda := \inf_{w \in \mathcal{N}_\lambda} J_\lambda(w)`
-(`\label{Jlambda}`). -/
+(Eq. (38), `Manuscript.tex:591`). -/
+@[nolint defsWithUnderscore]
 def nehariInf {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -370,11 +375,11 @@ theorem nehariInf_def {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
 
 end NehariManifold
 
-/-! ### 2. Nehari Nonemptiness and Boundedness of Minimizing Sequences (`\label{2-exist-eigen}`) -/
+/-! ### 2. Nehari Nonemptiness and Boundedness of Minimizing Sequences (Lemma 12) -/
 
 section SupercriticalNehariBoundedness
 
-/-- Lemma `\label{2-exist-eigen}` (i): when `p < q` and `\lambda > \Lambda_q`, the Nehari
+/-- Lemma 12 (i) (`Manuscript.tex:587`): when `p < q` and `\lambda > \Lambda_q`, the Nehari
 manifold `\mathcal{N}_\lambda` is nonempty. -/
 theorem nehariSet_nonempty_of_gt_Lambda_q {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
@@ -721,7 +726,7 @@ private lemma nehari_rescaled_norm_rpow_le {N : ℕ}
   exact ((le_div_iff₀' hα_q_pos).mpr h1).trans_eq
     (div_mul_eq_mul_div (max lam 0) α_q _).symm
 
-/-- Lemma `\label{2-exist-eigen}` (ii): when `p < q` and `\lambda > \Lambda_q`, every minimizing
+/-- Lemma 12 (ii) (`Manuscript.tex:588`): when `p < q` and `\lambda > \Lambda_q`, every minimizing
 sequence for `J_\lambda` on `\mathcal{N}_\lambda` is norm-bounded in `W`. -/
 theorem bddAbove_norm_of_minimizingSeq_nehariSet {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}

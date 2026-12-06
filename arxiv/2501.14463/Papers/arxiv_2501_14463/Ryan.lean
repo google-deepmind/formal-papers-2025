@@ -23,10 +23,10 @@ import Mathlib.Tactic.Linarith
 /-!
 # Ryan's Theorem on Infinite Groups and Hochman's Question
 
-This module formalizes Section 5.1 (`\label{sec:ryan}`, lines 1303–1376) of Barbieri,
+This module formalizes Section 5 (lines 1303–1376) of Barbieri,
 Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a strongly irreducible subshift
 on a group"* (`arXiv:2501.14463v1`), under standard Lean axioms.
-(Note: Example 5.2, is formalized in
+(Note: Example 5.2 is formalized in
 `Papers/arxiv_2501_14463/Examples.lean`.)
 
 ## Main declarations
@@ -722,10 +722,10 @@ private noncomputable def mulEquivCenterCongr {M N : Type*} [Group M] [Group N] 
 
 /-- Faithful specialization of Ryan's theorem (`main.tex:215`): for any faithful strongly
 irreducible `G`-subshift `X` on an infinite group `G`, `Z(Aut(X)) ≃* Z(G)`. -/
-noncomputable def thm_ryan_of_isFaithful {G A : Type*} [Group G] [Infinite G]
+theorem thm_ryan_of_isFaithful {G A : Type*} [Group G] [Infinite G]
     [TopologicalSpace A] [DiscreteTopology A] [Finite A]
     (X : MulSubshift A G) (hfaith : IsFaithful X) (hSI : IsStronglyIrreducible X) :
-    Subgroup.center (AutSubshift X) ≃* Subgroup.center G := by
+    Nonempty (Subgroup.center (AutSubshift X) ≃* Subgroup.center G) := by
   have hne : (X : Set (G → A)).Nonempty := (isNonTrivialSubshift_of_isFaithful hfaith).nonempty
   have hbij := (thm_ryan X hne hSI).1
   have hquot_bij : Function.Bijective (QuotientGroup.mk' (fixSubgroup X)) := by
@@ -735,7 +735,8 @@ noncomputable def thm_ryan_of_isFaithful {G A : Type*} [Group G] [Infinite G]
     rw [hf_bot, Subgroup.mem_bot] at hmem
     exact inv_mul_eq_one.mp hmem
   let eG : G ≃* G ⧸ fixSubgroup X := MulEquiv.ofBijective _ hquot_bij
-  exact (MulEquiv.ofBijective (centerQuotShiftHom X) hbij).symm.trans (mulEquivCenterCongr eG).symm
+  exact ⟨(MulEquiv.ofBijective (centerQuotShiftHom X) hbij).symm.trans
+    (mulEquivCenterCongr eG).symm⟩
 
 /-- Every full shift `⊤ : MulSubshift A G` over an alphabet with `|A| ≥ 2` is faithful. -/
 theorem isFaithful_top {G A : Type*} [Group G] [TopologicalSpace A] [Nontrivial A] :
@@ -778,11 +779,11 @@ theorem cor_hochman_answer {G H A B : Type*} [Group G] [Infinite G] [Group H] [I
     (heq : Nonempty (AutSubshift X ≃* AutSubshift Y)) :
     Nonempty (Subgroup.center G ≃* Subgroup.center H) := by
   obtain ⟨eAut⟩ := heq
-  let eX := thm_ryan_of_isFaithful X hfaithX hSIX
-  let eY := thm_ryan_of_isFaithful Y hfaithY hSIY
+  obtain ⟨eX⟩ := thm_ryan_of_isFaithful X hfaithX hSIX
+  obtain ⟨eY⟩ := thm_ryan_of_isFaithful Y hfaithY hSIY
   exact ⟨eX.symm.trans ((mulEquivCenterCongr eAut).trans eY)⟩
 
-/-- Full-shift specialization of Corollary 5.3 (`\label{cor:hochmananswer}`, second sentence): if
+/-- Full-shift specialization of Corollary 5.3 (second sentence): if
 `G` and `H` are infinite groups, `|A|, |B| ≥ 2`, and `Aut(A^G) ≃* Aut(B^H)`, then `Z(G) ≃* Z(H)`.
 -/
 theorem cor_hochman_answer_fullShift {G H A B : Type*} [Group G] [Infinite G] [Group H] [Infinite H]

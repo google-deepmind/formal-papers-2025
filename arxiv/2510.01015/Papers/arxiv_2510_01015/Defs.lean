@@ -33,10 +33,12 @@ open Function MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal
 
 /-- The flat unit 2-torus $(\mathbb{R}/\mathbb{Z})^2$ endowed with the $L^2$ product metric. -/
+@[nolint defsWithUnderscore]
 abbrev UnitTorus2 : Type := PiLp 2 (fun _ : Fin 2 ↦ UnitAddCircle)
 
 /-- The `i`-th evenly spaced coordinate `(i : ℝ) / n mod 1` on `UnitAddCircle`. -/
-@[expose] def torusGridCoord (n : ℕ) (i : Fin n) : UnitAddCircle :=
+@[expose, nolint defsWithUnderscore]
+def torusGridCoord (n : ℕ) (i : Fin n) : UnitAddCircle :=
   ((i.1 : ℝ) / (n : ℝ) : UnitAddCircle)
 
 /-- Definitional equation for `torusGridCoord`. -/
@@ -55,7 +57,8 @@ theorem torusGridCoord_injective (n : ℕ) : Function.Injective (torusGridCoord 
   exact Fin.ext hij
 
 /-- The `(i, j)` grid point in `UnitTorus2`. -/
-@[expose] def torusGridPoint (n : ℕ) (x : Fin n × Fin n) : UnitTorus2 :=
+@[expose, nolint defsWithUnderscore]
+def torusGridPoint (n : ℕ) (x : Fin n × Fin n) : UnitTorus2 :=
   WithLp.toLp 2 ![torusGridCoord n x.1, torusGridCoord n x.2]
 
 /-- Definitional equation for `torusGridPoint`. -/
@@ -89,6 +92,8 @@ structure TorusGrid (n : ℕ) where
   /-- Witness that `toTorus` lies in the image of `torusGridPoint n`. -/
   mem_range : toTorus ∈ Set.range (torusGridPoint n)
 
+attribute [nolint defsWithUnderscore] TorusGrid.toTorus
+
 /-- Injectivity of `TorusGrid.toTorus`. -/
 theorem toTorus_injective (n : ℕ) :
     Function.Injective (TorusGrid.toTorus : TorusGrid n → UnitTorus2) :=
@@ -100,7 +105,8 @@ theorem toTorus_inj {n : ℕ} {x y : TorusGrid n} : x.toTorus = y.toTorus ↔ x 
   (toTorus_injective n).eq_iff
 
 /-- Canonical equivalence `(Fin n × Fin n) ≃ TorusGrid n`. -/
-@[expose] def torusGridEquiv (n : ℕ) : (Fin n × Fin n) ≃ TorusGrid n where
+@[expose, nolint defsWithUnderscore]
+def torusGridEquiv (n : ℕ) : (Fin n × Fin n) ≃ TorusGrid n where
   toFun x := ⟨torusGridPoint n x, ⟨x, rfl⟩⟩
   invFun p := Classical.choose p.mem_range
   left_inv x := torusGridPoint_injective n
@@ -126,6 +132,7 @@ theorem torusGridEquiv_symm_mk (n : ℕ) (x : Fin n × Fin n)
   (torusGridEquiv n).symm_apply_apply x
 
 /-- Metric space structure on `TorusGrid n` induced from `UnitTorus2`. -/
+@[nolint defsWithUnderscore]
 instance instMetricSpaceTorusGrid (n : ℕ) : MetricSpace (TorusGrid n) :=
   MetricSpace.induced TorusGrid.toTorus (toTorus_injective n) inferInstance
 
@@ -139,6 +146,7 @@ theorem torusGrid_edist_eq (n : ℕ) (x y : TorusGrid n) :
     edist x y = edist x.toTorus y.toTorus := rfl
 
 /-- Borel measurable space on `TorusGrid n`. -/
+@[nolint defsWithUnderscore]
 instance instMeasurableSpaceTorusGrid (n : ℕ) : MeasurableSpace (TorusGrid n) :=
   borel (TorusGrid n)
 /-- `TorusGrid n` is a Borel space. -/
@@ -148,9 +156,11 @@ instance instSecondCountableTopologyTorusGrid (n : ℕ) :
     SecondCountableTopology (TorusGrid n) :=
   (Topology.IsInducing.mk rfl).secondCountableTopology (f := TorusGrid.toTorus)
 /-- Decidable equality on `TorusGrid n` transported across `torusGridEquiv n`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableEqTorusGrid (n : ℕ) : DecidableEq (TorusGrid n) :=
   Equiv.decidableEq (torusGridEquiv n).symm
 /-- Finiteness instance on `TorusGrid n` via `torusGridEquiv n`. -/
+@[nolint defsWithUnderscore]
 instance instFintypeTorusGrid (n : ℕ) : Fintype (TorusGrid n) :=
   Fintype.ofEquiv (Fin n × Fin n) (torusGridEquiv n)
 /-- `TorusGrid n` is a standard Borel space. -/
@@ -166,7 +176,8 @@ theorem fintype_card_torusGrid (n : ℕ) : Fintype.card (TorusGrid n) = n ^ 2 :=
   rw [Fintype.card_congr (torusGridEquiv n).symm, Fintype.card_prod, Fintype.card_fin, sq]
 
 /-- Nonnegative discrete measure on `TorusGrid n` placing mass `ENNReal.ofReal (μ x)` at `x`. -/
-@[expose] def gridMeasure {n : ℕ} (μ : TorusGrid n → ℝ) : Measure (TorusGrid n) :=
+@[expose, nolint defsWithUnderscore]
+def gridMeasure {n : ℕ} (μ : TorusGrid n → ℝ) : Measure (TorusGrid n) :=
   ∑ x : TorusGrid n, ENNReal.ofReal (μ x) • Measure.dirac x
 /-- Definitional equation for `gridMeasure`. -/
 theorem gridMeasure_def {n : ℕ} (μ : TorusGrid n → ℝ) :
@@ -181,16 +192,20 @@ theorem gridMeasure_apply {n : ℕ} (μ : TorusGrid n → ℝ) (s : Set (TorusGr
     Pi.one_apply, mul_ite, mul_one, mul_zero]
 
 /-- Mainini positive split measure `S_{μ, ν} = μ_+ + ν_-` on `TorusGrid n`. -/
-@[expose] def splitPosPartMeasure {n : ℕ} (μ ν : TorusGrid n → ℝ) : Measure (TorusGrid n) :=
+@[expose, nolint defsWithUnderscore]
+def splitPosPartMeasure {n : ℕ} (μ ν : TorusGrid n → ℝ) : Measure (TorusGrid n) :=
   gridMeasure μ + gridMeasure (-ν)
 /-- Mainini negative split measure `T_{μ, ν} = ν_+ + μ_-` on `TorusGrid n`. -/
-@[expose] def splitNegPartMeasure {n : ℕ} (μ ν : TorusGrid n → ℝ) : Measure (TorusGrid n) :=
+@[expose, nolint defsWithUnderscore]
+def splitNegPartMeasure {n : ℕ} (μ ν : TorusGrid n → ℝ) : Measure (TorusGrid n) :=
   gridMeasure ν + gridMeasure (-μ)
 /-- Total mass `C_S` of `splitPosPartMeasure μ ν`. -/
-@[expose] def splitPosMass {n : ℕ} (μ ν : TorusGrid n → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def splitPosMass {n : ℕ} (μ ν : TorusGrid n → ℝ) : ℝ :=
   ∑ x : TorusGrid n, (max (μ x) 0 + max (-ν x) 0)
 /-- Total mass `C_T` of `splitNegPartMeasure μ ν`. -/
-@[expose] def splitNegMass {n : ℕ} (μ ν : TorusGrid n → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def splitNegMass {n : ℕ} (μ ν : TorusGrid n → ℝ) : ℝ :=
   ∑ x : TorusGrid n, (max (ν x) 0 + max (-μ x) 0)
 /-- Definitional equation for `splitPosPartMeasure`. -/
 theorem splitPosPartMeasure_def {n : ℕ} (μ ν : TorusGrid n → ℝ) :
@@ -214,10 +229,12 @@ theorem splitNegPartMeasure_apply {n : ℕ} (μ ν : TorusGrid n → ℝ) (s : S
     splitNegPartMeasure μ ν s = gridMeasure ν s + gridMeasure (-μ) s := rfl
 
 /-- Rescaled positive Mainini split measure `\bar{S}_{\mu,\nu} = S_{\mu,\nu} / C_S`. -/
-@[expose] def rescaledSplitPosMeasure {n : ℕ} (μ ν : TorusGrid n → ℝ) : Measure (TorusGrid n) :=
+@[expose, nolint defsWithUnderscore]
+def rescaledSplitPosMeasure {n : ℕ} (μ ν : TorusGrid n → ℝ) : Measure (TorusGrid n) :=
   (ENNReal.ofReal (splitPosMass μ ν))⁻¹ • splitPosPartMeasure μ ν
 /-- Rescaled negative Mainini split measure `\bar{T}_{\mu,\nu} = T_{\mu,\nu} / C_T`. -/
-@[expose] def rescaledSplitNegMeasure {n : ℕ} (μ ν : TorusGrid n → ℝ) : Measure (TorusGrid n) :=
+@[expose, nolint defsWithUnderscore]
+def rescaledSplitNegMeasure {n : ℕ} (μ ν : TorusGrid n → ℝ) : Measure (TorusGrid n) :=
   (ENNReal.ofReal (splitNegMass μ ν))⁻¹ • splitNegPartMeasure μ ν
 /-- Definitional equation for `rescaledSplitPosMeasure`. -/
 theorem rescaledSplitPosMeasure_def {n : ℕ} (μ ν : TorusGrid n → ℝ) :
@@ -239,7 +256,8 @@ theorem rescaledSplitNegMeasure_apply {n : ℕ} (μ ν : TorusGrid n → ℝ) (s
       (ENNReal.ofReal (splitNegMass μ ν))⁻¹ * splitNegPartMeasure μ ν s := rfl
 
 /-- Centered isotropic Gaussian grid noise distribution `\mathcal{N}(0_{n^2}, \sigma^2 I_{n^2})`. -/
-@[expose] def iidGaussianGrid (n : ℕ) (σ : ℝ) : Measure (EuclideanSpace ℝ (TorusGrid n)) :=
+@[expose, nolint defsWithUnderscore]
+def iidGaussianGrid (n : ℕ) (σ : ℝ) : Measure (EuclideanSpace ℝ (TorusGrid n)) :=
   ProbabilityTheory.multivariateGaussian 0 (σ ^ 2 • 1)
 /-- Definitional equation for `iidGaussianGrid`. -/
 theorem iidGaussianGrid_def (n : ℕ) (σ : ℝ) :

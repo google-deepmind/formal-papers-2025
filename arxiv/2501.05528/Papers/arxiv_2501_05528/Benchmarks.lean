@@ -70,7 +70,7 @@ Pearce, Anna Yesypenko, James Levitt, and Per-Gunnar Martinsson):
     `det_fromBlocks_eq_det_mul_helmholtzSchurComplement`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -83,6 +83,7 @@ section LaplaceKernel2D
 /-- The `N × N` Green's function matrix of the 2D Laplace equation evaluated at points
 `x : Fin N → EuclideanSpace ℝ (Fin 2)`, with off-diagonal entries `Real.log ‖x i - x j‖` and
 diagonal entries equal to `0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def laplaceKernel2D {N : ℕ} (x : Fin N → EuclideanSpace ℝ (Fin 2)) :
     Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ if i = j then 0 else Real.log ‖x i - x j‖
@@ -90,12 +91,12 @@ noncomputable def laplaceKernel2D {N : ℕ} (x : Fin N → EuclideanSpace ℝ (F
 /-- Definitional formula for `laplaceKernel2D`. -/
 theorem laplaceKernel2D_def {N : ℕ} (x : Fin N → EuclideanSpace ℝ (Fin 2)) :
     laplaceKernel2D x = Matrix.of fun i j ↦ if i = j then 0 else Real.log ‖x i - x j‖ :=
-  rfl
+  by rfl
 
 /-- Entrywise evaluation of `laplaceKernel2D`. -/
 theorem laplaceKernel2D_apply {N : ℕ} (x : Fin N → EuclideanSpace ℝ (Fin 2)) (i j : Fin N) :
     laplaceKernel2D x i j = if i = j then 0 else Real.log ‖x i - x j‖ :=
-  rfl
+  by rfl
 
 /-- Diagonal entries of the 2D Laplace kernel matrix vanish. -/
 @[simp]
@@ -175,6 +176,7 @@ section HelmholtzSchurComplement
 /-- The dense frontal Schur complement `T_ff = A_ff - A_fi * A_ii⁻¹ * A_if` obtained by
 eliminating internal degrees of freedom `Ji` in favor of frontal degrees of freedom `Jf` in a
 thin-slab discretization of the Helmholtz boundary-value problem. -/
+@[nolint defsWithUnderscore]
 noncomputable def helmholtzSchurComplement {Jf Ji : Type*} [Fintype Ji] [DecidableEq Ji]
     {𝕜 : Type*} [Field 𝕜]
     (Aff : Matrix Jf Jf 𝕜) (Afi : Matrix Jf Ji 𝕜) (Aif : Matrix Ji Jf 𝕜)
@@ -187,7 +189,7 @@ theorem helmholtzSchurComplement_def {Jf Ji : Type*} [Fintype Ji] [DecidableEq J
     (Aff : Matrix Jf Jf 𝕜) (Afi : Matrix Jf Ji 𝕜) (Aif : Matrix Ji Jf 𝕜)
     (Aii : Matrix Ji Ji 𝕜) :
     helmholtzSchurComplement Aff Afi Aif Aii = Aff - Afi * Aii⁻¹ * Aif :=
-  rfl
+  by rfl
 
 /-- Entrywise formula for `helmholtzSchurComplement`. -/
 @[simp, grind =]
@@ -197,7 +199,7 @@ theorem helmholtzSchurComplement_apply {Jf Ji : Type*} [Fintype Ji] [DecidableEq
     (Aii : Matrix Ji Ji 𝕜) (i j : Jf) :
     helmholtzSchurComplement Aff Afi Aif Aii i j =
       Aff i j - (Afi * Aii⁻¹ * Aif) i j :=
-  rfl
+  by rfl
 
 /-- Black-box matrix-vector product formula for the frontal Schur complement: applying
 `helmholtzSchurComplement Aff Afi Aif Aii` to `x : Jf → 𝕜` evaluates as

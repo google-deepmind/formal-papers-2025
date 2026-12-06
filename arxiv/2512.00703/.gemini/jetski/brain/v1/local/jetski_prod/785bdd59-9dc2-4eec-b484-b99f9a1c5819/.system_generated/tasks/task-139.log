@@ -1,0 +1,34 @@
+✔ [10254/10264] Built Papers.arxiv_2512_00703.MeanAndMomentConcentration (4.8s)
+✔ [10256/10264] Built Papers.arxiv_2512_00703.FinslerIsoperimetricProfile (6.2s)
+✖ [10258/10264] Building Papers.arxiv_2512_00703.BakryLedouxConcentration (6.2s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2512_00703/BakryLedouxConcentration.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2512_00703/BakryLedouxConcentration.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2512_00703/BakryLedouxConcentration.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2512_00703/BakryLedouxConcentration.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2512_00703/BakryLedouxConcentration.setup.json --json
+error: Papers/arxiv_2512_00703/BakryLedouxConcentration.lean:169:16: Unknown identifier `ohta_bakry_ledoux_isoperimetric_of_compact`
+error: Papers/arxiv_2512_00703/BakryLedouxConcentration.lean:170:5: Unknown identifier `ohta_bakry_ledoux_backward_isoperimetric_of_compact`
+error: Papers/arxiv_2512_00703/BakryLedouxConcentration.lean:215:12: Unknown identifier `ohta_bakry_ledoux_isoperimetric_of_compact`
+error: Papers/arxiv_2512_00703/BakryLedouxConcentration.lean:220:12: Unknown identifier `ohta_bakry_ledoux_backward_isoperimetric_of_compact`
+error: Papers/arxiv_2512_00703/BakryLedouxConcentration.lean:206:79: unsolved goals
+n : ℕ
+M : Type u_1
+inst✝⁹ : TopologicalSpace M
+inst✝⁸ : T2Space M
+inst✝⁷ : SecondCountableTopology M
+inst✝⁶ : CompactSpace M
+inst✝⁵ : ConnectedSpace M
+inst✝⁴ : ChartedSpace (EuclideanSpace ℝ (Fin n)) M
+inst✝³ : IsManifold (𝓡 n) ∞ M
+inst✝² : MeasurableSpace M
+inst✝¹ : BorelSpace M
+F : (x : M) → TangentSpace (𝓡 n) x → ℝ
+hF : IsFinslerStructure n F
+𝔪 : Measure M
+h𝔪 : IsSmoothPositiveMeasure n 𝔪
+inst✝ : IsProbabilityMeasure 𝔪
+K : ℝ
+hK : 0 < K
+hRic : HasWeightedRicciInftyLowerBound n F 𝔪 K
+r : ℝ
+hr : 0 < r
+⊢ concentrationFunction (finslerDist n F) 𝔪 r ≤ 1 - scaledGaussianCDF K r
+Some required targets logged failures:
+- Papers.arxiv_2512_00703.BakryLedouxConcentration
+error: build failed

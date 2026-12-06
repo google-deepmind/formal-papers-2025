@@ -196,6 +196,7 @@ theorem recurrence_zero_indexed (n : ℕ) (a : ℝ) (fb fr seq : ℕ → ℝ)
     linarith [hstep']
 
 /-- List-level backward LN required amount along a list of `(baseFee, feeRate)` pairs. -/
+@[nolint defsWithUnderscore]
 def listRequiredAmount (arcs : List (ℝ × ℝ)) (a : ℝ) : ℝ :=
   arcs.foldr (fun e acc => acc + (e.1 + e.2 * acc)) a
 
@@ -241,6 +242,7 @@ theorem listRequiredAmount_closed_form (arcs : List (ℝ × ℝ)) (a : ℝ)
   simpa [seq] using h0
 
 /-- Extract the list of real `(baseFee, feeRate)` pairs along an `ArrowWalk` in an `LNNetwork`. -/
+@[nolint defsWithUnderscore]
 def walkFeeParams {V : Type*} (N : LNNetwork V) {s : V} :
     ∀ {t : V}, ArrowWalk N.graph.AdjHom s t → List (ℝ × ℝ)
   | _, @Quiver.Path.nil _ .(_) .(s) => []
@@ -249,15 +251,13 @@ def walkFeeParams {V : Type*} (N : LNNetwork V) {s : V} :
 
 @[simp]
 theorem walkFeeParams_nil {V : Type*} (N : LNNetwork V) (s : V) :
-    walkFeeParams N (ArrowWalk.nil s : ArrowWalk N.graph.AdjHom s s) = [] := by
-  rfl
+    walkFeeParams N (ArrowWalk.nil s : ArrowWalk N.graph.AdjHom s s) = [] := by rfl
 
 @[simp]
 theorem walkFeeParams_cons {V : Type*} (N : LNNetwork V) {s u v : V}
     (p : ArrowWalk N.graph.AdjHom s u) (e : N.graph.AdjHom u v) :
     walkFeeParams N (p.cons e) =
-      walkFeeParams N p ++ [((N.baseFee u v : ℝ), (N.feeRate u v : ℝ))] := by
-  rfl
+      walkFeeParams N p ++ [((N.baseFee u v : ℝ), (N.feeRate u v : ℝ))] := by rfl
 
 /-- The real coercion of `lnRequiredAmount N.linearFee p a` equals `listRequiredAmount` on the
 walk's fee parameters. -/

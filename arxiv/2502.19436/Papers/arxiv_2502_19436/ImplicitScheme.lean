@@ -32,17 +32,23 @@ isothermal fluid models of confined plasmas* (`arXiv:2502.19436v1`), under stand
   `norm_implicitParallelMomentum_rate_eq`, `tendsto_implicitParallelMomentum_rate_atTop`.
 
 ## Source correspondence
-`paper-arxiv.tex` (`arXiv:2502.19436v1`, lines 338–630):
-`\label{prop:implicit:basic:singular}`, `\eqref{eq:schema:implicit:matrix:a}`,
-`\eqref{eqs:alternative:implicit:scheme}`, `\eqref{sys:implicit:scheme}`,
-`\eqref{eq:estimate:Bontzmann:balance}`,
-`\label{prop:unbounded:parallel:momentum}`.
+`paper-arxiv.tex` (`arXiv:2502.19436v1`, lines 338–630): Sections 3.1–3.2 (Definitions 3.1–3.3,
+Hypothesis 3.1, Propositions 3.1–3.5, Remarks 3.1–3.2, Eqs. (3.7)–(3.9), and Eqs. (3.12)–(3.22)).
 
 ## Formalization Notes
-Eq. `\eqref{eqs:alternative:implicit:scheme:b}` (line 414) prints `-[\xi \mathrm{Id} -
-\Delta_{\parallel, T_e}^h] n_e^{k+1} + \xi F_2` instead of `[\xi \mathrm{Id} -
-\Delta_{\parallel, T_e}^h] n_e^{k+1} - \xi F_2` from `E_\parallel = -\nabla_\parallel \phi`
-(`not_isUnit_altImplicitPrinted_staggered_drift`, `isUnit_altImplicitBlockOp`).
+- Eq. (3.8b) (`paper-arxiv.tex:414`) prints `-[ξ Id - Δ_{∥,T_e}^h] n_e^{k+1} + ξ F_2` instead
+  of `[ξ Id - Δ_{∥,T_e}^h] n_e^{k+1} - ξ F_2` from `E_∥ = -∇_∥ φ`, making Proposition 3.2
+  (`paper-arxiv.tex:420–425`) false in the drift limit `ξ = 0, λ > 0`
+  (`not_isUnit_altImplicitPrinted_staggered_drift`, repaired in `altImplicitBlockOp` and
+  `isUnit_altImplicitBlockOp`).
+- Consistent with the paper's isothermal constant-`T_e` assumption (`paper-arxiv.tex:134`),
+  `isUnit_basicImplicitBlockOp_pos_xi` and `isUnit_altImplicitBlockOp` take `LTe = Te • L0` for
+  `λ ≠ 0`, while all quasi-neutral (`λ = 0`) statements hold for arbitrary `LTe`.
+- Eqs. (3.4a) and (3.7) (`paper-arxiv.tex:306, 364`) print `+n_e^k ∇_∥ φ^{k+1}` / positive
+  off-diagonals; both `basicImplicitBlockOp` and `basicImplicitPrintedBlockOp` satisfy Prop. 3.1.
+- Eq. (3.12) (`paper-arxiv.tex:494`) prints `-λ Δ_∥^h` instead of `-λ² Δ_∥^h`
+  (`DiscretePoissonResidualEq` parameterizes `k_pow : ℕ`), and the proof of Prop. 3.4
+  (`paper-arxiv.tex:602`) omits `Δy` before `ξ ∑` (`boltzmann_flux_telescoping`).
 -/
 
 public section
@@ -635,4 +641,9 @@ theorem tendsto_implicitParallelMomentum_rate_atTop [NeZero Nx] [NeZero Ny] {dt 
   filter_upwards [self_mem_nhdsWithin] with εMe hε
   rw [norm_implicitParallelMomentum_rate_eq_of_const_residual hdt hdy hε r momTilde hdiv]; ring
 end SolverResiduals
+
+attribute [nolint defsWithUnderscore]
+  xiParam basicImplicitBlockOp basicImplicitPrintedBlockOp altImplicitBlockOp
+  altImplicitPrintedBlockOp alvarezVelocityDivStep perpDiv boltzmannEdgeResidual
+  DiscretePoissonResidualEq boltzmannFullEdgeFlux implicitParallelMomentumNext
 end Papers.arxiv_2502_19436

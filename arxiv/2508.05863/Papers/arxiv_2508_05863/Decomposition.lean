@@ -25,15 +25,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Monotone Benders Master, Route Disaggregation, and Approximate Operational Model
 
-Formalizes the exact monotone logic-based Benders master problem (7) and Proposition 2,
+Formalizes the exact monotone logic-based Benders master problem (7) and Proposition 4.2,
 single-route operational disaggregation (8)–(9), and compact approximate operational model
 (10)–(15) from Section 4.2 of Legault, Cabral, and Sun (`arXiv:2508.05863v3`) under standard Lean
 axioms:
 
-- **Exact monotone master problem (7) and Proposition 2**: indicator function `ind`, period support
-  `periodSupport`, monotone optimality cuts `monotoneOptCut` / `monotoneOptCutReal`, master
-  feasibility `IsMonotoneMasterFeasible`, epigraph characterization
-  `isMonotoneMasterFeasible_iff_operationalValue_le` (Proposition 2), and exact equivalence
+- **Exact monotone master problem (7) and Proposition 4.2**: indicator function `ind`, period
+  support `periodSupport`, monotone optimality cuts `monotoneOptCut` / `monotoneOptCutReal`,
+  master feasibility `IsMonotoneMasterFeasible`, epigraph characterization
+  `isMonotoneMasterFeasible_iff_operationalValue_le` (Proposition 4.2), and exact equivalence
   `monotoneMasterValue_eq_bfepOptimalValue`.
 - **Route disaggregation (8)–(9)**: single-route operational subproblems `IsSingleRouteFeasible` /
   `IsSingleRouteLPFeasible`, compact LP equivalence `isSingleRouteLPFeasible_iff_compact`,
@@ -74,12 +74,11 @@ axioms:
 
 - `main_revision_arxiv.tex:428-435`: monotone Benders optimality/feasibility
   cuts and master reformulation (7).
-- `main_revision_arxiv.tex:437-443` (`\label{prop2:LBBD}`, Proposition 2): epigraph equivalence
+- `main_revision_arxiv.tex:437-443` (Proposition 4.2): epigraph equivalence
   (`isMonotoneMasterFeasible_iff_operationalValue_le`).
 - `main_revision_arxiv.tex:459-471`:
   single-route operational disaggregation (8)–(9).
-- `main_revision_arxiv.tex:479-541` (`\label{eq:pb:demand_total}`–
-  `\label{ec:model:operations:objective_approximate}`): approximate operational model (10)–(15).
+- `main_revision_arxiv.tex:479-541` (Eqs. `(10)–(15)`): approximate operational model (10)–(15).
 -/
 
 public section
@@ -97,7 +96,7 @@ open scoped BFEPInstance
 def ind (c : Prop) [Decidable c] : ℝ :=
   if c then 1 else 0
 
-lemma ind_def (c : Prop) [Decidable c] : ind c = if c then 1 else 0 := (rfl)
+lemma ind_def (c : Prop) [Decidable c] : ind c = if c then 1 else 0 := by rfl
 
 @[simp] lemma ind_of_pos {c : Prop} [Decidable c] (hc : c) : ind c = 1 := by
   rw [ind_def]; exact ite_eq_left_iff.mpr fun h ↦ absurd hc h
@@ -125,7 +124,7 @@ private lemma ereal_coe_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ) :
   | empty => simp
   | @insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, EReal.coe_add, ih]
 
-/-! ### Exact Monotone Master Formulation (7) and Proposition 2 -/
+/-! ### Exact Monotone Master Formulation (7) and Proposition 4.2 -/
 
 namespace BFEPInstance
 
@@ -170,7 +169,7 @@ noncomputable def monotoneOptCut (p : Fin inst.numPeriods)
   if xp ≤ x'p then inst.operationalValue p x'p else 0
 
 @[simp] lemma monotoneOptCut_apply (p : Fin inst.numPeriods) (x'p xp : StrategicState R B I J K) :
-    inst.monotoneOptCut p x'p xp = if xp ≤ x'p then inst.operationalValue p x'p else 0 := (rfl)
+    inst.monotoneOptCut p x'p xp = if xp ≤ x'p then inst.operationalValue p x'p else 0 := by rfl
 
 /-- Real-valued monotone optimality cut on `periodSupport p`. -/
 noncomputable def monotoneOptCutReal (p : Fin inst.numPeriods)
@@ -180,15 +179,16 @@ noncomputable def monotoneOptCutReal (p : Fin inst.numPeriods)
 @[simp] lemma monotoneOptCutReal_apply (p : Fin inst.numPeriods)
     (x'p xp : StrategicState R B I J K) :
     inst.monotoneOptCutReal p x'p xp =
-      (inst.operationalValue p x'p).toReal * ind (xp ≤ x'p) := (rfl)
+      (inst.operationalValue p x'p).toReal * ind (xp ≤ x'p) := by rfl
 
 lemma coe_monotoneOptCutReal {p : Fin inst.numPeriods} {x'p : StrategicState R B I J K}
     (hx' : x'p ∈ inst.periodSupport p) (xp : StrategicState R B I J K) :
     (inst.monotoneOptCutReal p x'p xp : EReal) = inst.monotoneOptCut p x'p xp := by
   rw [monotoneOptCutReal_apply, monotoneOptCut_apply, ind_def]
-  split_ifs
-  · simpa using inst.coe_toReal_operationalValue hx'
-  · simp
+  by_cases hle : xp ≤ x'p
+  · simp only [hle, ↓reduceIte, mul_one]
+    exact inst.coe_toReal_operationalValue hx'
+  · simp [hle]
 
 /-- Soundness of the monotone optimality cut (7b): `D^{IP}_p(x_p; x'_p) ≤ Q_p(x_p)`. -/
 theorem monotoneOptCut_sound (p : Fin inst.numPeriods) (x'p xp : StrategicState R B I J K) :
@@ -201,9 +201,10 @@ theorem monotoneOptCut_sound (p : Fin inst.numPeriods) (x'p xp : StrategicState 
 /-- Exactness (tightness) of the monotone optimality cut (7b) at `x_p = x'_p`. -/
 theorem monotoneOptCut_exact (p : Fin inst.numPeriods) (x'p : StrategicState R B I J K) :
     inst.monotoneOptCut p x'p x'p = inst.operationalValue p x'p := by
-  simp
+  rw [monotoneOptCut_apply]; split_ifs with h; · rfl
+  exact absurd (le_refl x'p) h
 
-/-- Feasibility for the exact monotone Benders master problem (7) (`LBBD_MP`). -/
+/-- Feasibility for the exact monotone Benders master problem (7). -/
 def IsMonotoneMasterFeasible (x : StrategicPlan R B I J K inst.numPeriods)
     (Θ : Fin inst.numPeriods → ℝ) : Prop :=
   inst.IsStrategicFeasible x ∧
@@ -221,8 +222,8 @@ def IsMonotoneMasterFeasible (x : StrategicPlan R B I J K inst.numPeriods)
         inst.monotoneOptCut p x'p (x p) ≤ (Θ p : EReal)) ∧
       (∀ p : Fin inst.numPeriods, ∀ x'p, x'p ∉ inst.periodSupport p → ¬ (x p ≤ x'p)) := Iff.rfl
 
-/-- Proposition 2 (`prop2:LBBD`): master feasibility holds iff `x` is strategically feasible and
-`Q_p(x_p) ≤ Θ_p` for all `p`. -/
+/-- Proposition 4.2 (`main_revision_arxiv.tex:437-443`): master feasibility holds iff `x` is
+strategically feasible and `Q_p(x_p) ≤ Θ_p` for all `p`. -/
 theorem isMonotoneMasterFeasible_iff_operationalValue_le
     {x : StrategicPlan R B I J K inst.numPeriods} {Θ : Fin inst.numPeriods → ℝ} :
     inst.IsMonotoneMasterFeasible x Θ ↔
@@ -239,7 +240,8 @@ theorem isMonotoneMasterFeasible_iff_operationalValue_le
     rw [mem_periodSupport_iff]
     exact ((inst.operationalValue_antitone p hord).trans (hle p)).trans_lt (EReal.coe_lt_top _)
 
-/-- Objective function (7a) of the monotone Benders master problem (`LBBD_MP:obj`). -/
+/-- Objective function (7a) of the monotone Benders master problem (`main_revision_arxiv.tex:430`).
+-/
 def monotoneMasterObj (x : StrategicPlan R B I J K inst.numPeriods)
     (Θ : Fin inst.numPeriods → ℝ) : ℝ :=
   ∑ p : Fin inst.numPeriods, inst.discountFactor ^ (p.1 + 1) *
@@ -249,7 +251,7 @@ def monotoneMasterObj (x : StrategicPlan R B I J K inst.numPeriods)
     (Θ : Fin inst.numPeriods → ℝ) :
     inst.monotoneMasterObj x Θ =
       ∑ p : Fin inst.numPeriods, inst.discountFactor ^ (p.1 + 1) *
-        (inst.periodInvestCost x p + inst.maintCost p (x p).toRealVec + Θ p) := (rfl)
+        (inst.periodInvestCost x p + inst.maintCost p (x p).toRealVec + Θ p) := by rfl
 
 /-- Optimal value of the exact monotone Benders master problem (7) (`LBBD_MP`). -/
 noncomputable def monotoneMasterValue : EReal :=
@@ -259,7 +261,7 @@ noncomputable def monotoneMasterValue : EReal :=
 lemma monotoneMasterValue_def :
     inst.monotoneMasterValue =
       sInf {v : EReal | ∃ x Θ, inst.IsMonotoneMasterFeasible x Θ ∧
-        v = (inst.monotoneMasterObj x Θ : EReal)} := (rfl)
+        v = (inst.monotoneMasterObj x Θ : EReal)} := by rfl
 
 private lemma bfepTotalCost_term_ne_bot (x : StrategicPlan R B I J K inst.numPeriods)
     (p : Fin inst.numPeriods) :
@@ -296,7 +298,7 @@ private lemma bfepTotalCost_eq_top_of_not_mem_support
   rw [hterm0, EReal.top_add_of_ne_bot (hrest_ne_bot _)]
 
 /-- Exact equivalence between the monotone Benders master problem (7) and BFEP (1)
-(Proposition 2). -/
+(Proposition 4.2). -/
 theorem monotoneMasterValue_eq_bfepOptimalValue :
     inst.monotoneMasterValue = inst.bfepOptimalValue := by
   apply le_antisymm
@@ -357,7 +359,7 @@ def singleRouteCostVec (p : Fin inst.numPeriods) (r : R) :
 
 @[simp] lemma singleRouteCostVec_apply (p : Fin inst.numPeriods) (r : R)
     (idx : OpVarIdx B I J K inst.batteryCap inst.numIntervals) :
-    inst.singleRouteCostVec p r idx = inst.compactCostVec p (r, idx) := (rfl)
+    inst.singleRouteCostVec p r idx = inst.compactCostVec p (r, idx) := by rfl
 
 lemma singleRouteCostVec_nonneg (p : Fin inst.numPeriods) (r : R)
     (idx : OpVarIdx B I J K inst.batteryCap inst.numIntervals) :
@@ -371,7 +373,7 @@ def singleRouteCost (p : Fin inst.numPeriods) (r : R)
 
 @[simp] lemma singleRouteCost_apply (p : Fin inst.numPeriods) (r : R)
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ) :
-    inst.singleRouteCost p r y = inst.singleRouteCostVec p r ⬝ᵥ y.routeVec inst r := (rfl)
+    inst.singleRouteCost p r y = inst.singleRouteCostVec p r ⬝ᵥ y.routeVec inst r := by rfl
 
 lemma singleRouteCost_nonneg (p : Fin inst.numPeriods) (r : R)
     {y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ}
@@ -425,7 +427,7 @@ def singleRouteNegMat (r : R) :
 lemma singleRouteNegMat_def (r : R) (row col) :
     inst.singleRouteNegMat r row col = match row with
       | .inl lrow => -(inst.linkingMat r lrow col)
-      | .inr rrow => -(inst.routeMat r rrow col) := (rfl)
+      | .inr rrow => -(inst.routeMat r rrow col) := by rfl
 
 /-- Negated RHS for the single-route LP subproblem (8b)–(8c). -/
 def singleRouteNegRHS (p : Fin inst.numPeriods) (xp : StrategicState R B I J K) (r : R) :
@@ -437,7 +439,7 @@ lemma singleRouteNegRHS_def (p : Fin inst.numPeriods) (xp : StrategicState R B I
     (r : R) (row) :
     inst.singleRouteNegRHS p xp r row = match row with
       | .inl lrow => -(inst.linkingRHS xp lrow)
-      | .inr rrow => -(inst.routeRHS p xp r rrow) := (rfl)
+      | .inr rrow => -(inst.routeRHS p xp r rrow) := by rfl
 
 /-- Single-route LP operational feasibility (8b)–(8c) with nonnegativity on route `r`. -/
 def IsSingleRouteLPFeasible (p : Fin inst.numPeriods) (xp : StrategicState R B I J K) (r : R)
@@ -553,7 +555,7 @@ noncomputable def singleRouteValue (p : Fin inst.numPeriods) (xp : StrategicStat
 lemma singleRouteValue_def (p : Fin inst.numPeriods) (xp : StrategicState R B I J K) (r : R) :
     inst.singleRouteValue p xp r =
       sInf ((fun y ↦ (inst.singleRouteCost p r y.toReal : EReal)) ''
-        {y | inst.IsSingleRouteFeasible p xp r y}) := (rfl)
+        {y | inst.IsSingleRouteFeasible p xp r y}) := by rfl
 
 /-- Single-route LP-relaxation value `\widetilde{Q}_{pr}^{\mathrm{LP}}(x_p) ∈ EReal`. -/
 noncomputable def singleRouteLPValue (p : Fin inst.numPeriods) (xp : StrategicState R B I J K)
@@ -564,7 +566,7 @@ noncomputable def singleRouteLPValue (p : Fin inst.numPeriods) (xp : StrategicSt
 lemma singleRouteLPValue_def (p : Fin inst.numPeriods) (xp : StrategicState R B I J K) (r : R) :
     inst.singleRouteLPValue p xp r =
       sInf ((fun y ↦ (inst.singleRouteCost p r y : EReal)) ''
-        {y | inst.IsSingleRouteLPFeasible p xp r y}) := (rfl)
+        {y | inst.IsSingleRouteLPFeasible p xp r y}) := by rfl
 
 lemma singleRouteLPValue_le_singleRouteValue (p : Fin inst.numPeriods)
     (xp : StrategicState R B I J K) (r : R) :
@@ -655,17 +657,17 @@ noncomputable def approxServiceOfVars
 @[simp] lemma approxServiceOfVars_omegaBar
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ) (r : R) (b : B) :
     (inst.approxServiceOfVars y).omegaBar r b = (1 / (inst.numIntervals : ℝ)) *
-      ∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t := (rfl)
+      ∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t := by rfl
 
 @[simp] lemma approxServiceOfVars_omegaTilde
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ) (r : R) :
     (inst.approxServiceOfVars y).omegaTilde r = (1 / (inst.numIntervals : ℝ)) *
-      ∑ t : ZMod inst.numIntervals, ∑ j ∈ inst.terminalsOf r, y.wTilde r j t := (rfl)
+      ∑ t : ZMod inst.numIntervals, ∑ j ∈ inst.terminalsOf r, y.wTilde r j t := by rfl
 
 @[simp] lemma approxServiceOfVars_omegaHat
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ) (r : R) :
     (inst.approxServiceOfVars y).omegaHat r = (1 / (inst.numIntervals : ℝ)) *
-      ∑ t : ZMod inst.numIntervals, y.wHat r t := (rfl)
+      ∑ t : ZMod inst.numIntervals, y.wHat r t := by rfl
 
 lemma approxServiceOfVars_nonneg
     {y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ}
@@ -681,46 +683,56 @@ lemma approxServiceOfVars_nonneg
 
 /-- Maximum service-time fraction `α_{rb} = max_{i,k,s} (s_b - s) / (s_b - s + κ_{rbiks})`
 of a depot BEB (`main_revision_arxiv.tex:504`). -/
-noncomputable def alphaBound [Nonempty I] [Nonempty K] (r : R) (b : B) : ℝ :=
-  have : Nonempty (I × K × Fin (inst.batteryCap b)) :=
-    ⟨(Classical.arbitrary I, Classical.arbitrary K, ⟨0, inst.batteryCap_pos b⟩)⟩
-  Finset.univ.sup' Finset.univ_nonempty fun q : I × K × Fin (inst.batteryCap b) ↦
-    ((inst.batteryCap b - q.2.2.1 : ℕ) : ℝ) /
-      (((inst.batteryCap b - q.2.2.1 : ℕ) : ℝ) + (inst.chargeTime r b q.1 q.2.1 q.2.2 : ℝ))
+noncomputable def alphaBound (r : R) (b : B) : ℝ :=
+  if h : (Finset.univ : Finset (I × K × Fin (inst.batteryCap b))).Nonempty then
+    Finset.univ.sup' h fun q : I × K × Fin (inst.batteryCap b) ↦
+      ((inst.batteryCap b - q.2.2.1 : ℕ) : ℝ) /
+        (((inst.batteryCap b - q.2.2.1 : ℕ) : ℝ) + (inst.chargeTime r b q.1 q.2.1 q.2.2 : ℝ))
+  else 0
 
-lemma le_alphaBound [Nonempty I] [Nonempty K] (r : R) (b : B) (i : I) (k : K)
+lemma le_alphaBound (r : R) (b : B) (i : I) (k : K)
     (s : Fin (inst.batteryCap b)) :
     ((inst.batteryCap b - s.1 : ℕ) : ℝ) /
       (((inst.batteryCap b - s.1 : ℕ) : ℝ) + (inst.chargeTime r b i k s : ℝ)) ≤
-      inst.alphaBound r b :=
-  Finset.le_sup' (f := fun q : I × K × Fin (inst.batteryCap b) ↦
+      inst.alphaBound r b := by
+  have h : (Finset.univ : Finset (I × K × Fin (inst.batteryCap b))).Nonempty :=
+    ⟨(i, k, s), Finset.mem_univ _⟩
+  simp only [alphaBound, h, ↓reduceDIte]
+  exact Finset.le_sup' (f := fun q : I × K × Fin (inst.batteryCap b) ↦
     ((inst.batteryCap b - q.2.2.1 : ℕ) : ℝ) /
       (((inst.batteryCap b - q.2.2.1 : ℕ) : ℝ) + (inst.chargeTime r b q.1 q.2.1 q.2.2 : ℝ)))
     (Finset.mem_univ (i, k, s))
 
-lemma alphaBound_nonneg [Nonempty I] [Nonempty K] (r : R) (b : B) : 0 ≤ inst.alphaBound r b := by
-  obtain ⟨i⟩ := ‹Nonempty I›; obtain ⟨k⟩ := ‹Nonempty K›
-  exact le_trans (by positivity) (inst.le_alphaBound r b i k ⟨0, inst.batteryCap_pos b⟩)
+lemma alphaBound_nonneg (r : R) (b : B) : 0 ≤ inst.alphaBound r b := by
+  by_cases h : (Finset.univ : Finset (I × K × Fin (inst.batteryCap b))).Nonempty
+  · obtain ⟨⟨i, k, s⟩, _⟩ := h
+    exact le_trans (by positivity) (inst.le_alphaBound r b i k s)
+  · simp [alphaBound, h]
 
 /-- Maximum battery states regained per interval `β_{ik} = max_{r,b,s} (s_b - s) / κ_{rbiks}`
 at depot `i`, charger type `k` (`main_revision_arxiv.tex:522`). -/
-noncomputable def betaBound [Nonempty R] [Nonempty B] (i : I) (k : K) : ℝ :=
-  have : Nonempty (R × Σ b : B, Fin (inst.batteryCap b)) :=
-    ⟨(Classical.arbitrary R, ⟨Classical.arbitrary B, ⟨0, inst.batteryCap_pos _⟩⟩)⟩
-  Finset.univ.sup' Finset.univ_nonempty fun q : R × Σ b : B, Fin (inst.batteryCap b) ↦
-    ((inst.batteryCap q.2.1 - q.2.2.1 : ℕ) : ℝ) / (inst.chargeTime q.1 q.2.1 i k q.2.2 : ℝ)
+noncomputable def betaBound (i : I) (k : K) : ℝ :=
+  if h : (Finset.univ : Finset (R × Σ b : B, Fin (inst.batteryCap b))).Nonempty then
+    Finset.univ.sup' h fun q : R × Σ b : B, Fin (inst.batteryCap b) ↦
+      ((inst.batteryCap q.2.1 - q.2.2.1 : ℕ) : ℝ) / (inst.chargeTime q.1 q.2.1 i k q.2.2 : ℝ)
+  else 0
 
-lemma le_betaBound [Nonempty R] [Nonempty B] (i : I) (k : K) (r : R) (b : B)
+lemma le_betaBound (i : I) (k : K) (r : R) (b : B)
     (s : Fin (inst.batteryCap b)) :
     ((inst.batteryCap b - s.1 : ℕ) : ℝ) / (inst.chargeTime r b i k s : ℝ) ≤
-      inst.betaBound i k :=
-  Finset.le_sup' (f := fun q : R × Σ b' : B, Fin (inst.batteryCap b') ↦
+      inst.betaBound i k := by
+  have h : (Finset.univ : Finset (R × Σ b : B, Fin (inst.batteryCap b))).Nonempty :=
+    ⟨(r, ⟨b, s⟩), Finset.mem_univ _⟩
+  simp only [betaBound, h, ↓reduceDIte]
+  exact Finset.le_sup' (f := fun q : R × Σ b' : B, Fin (inst.batteryCap b') ↦
     ((inst.batteryCap q.2.1 - q.2.2.1 : ℕ) : ℝ) / (inst.chargeTime q.1 q.2.1 i k q.2.2 : ℝ))
     (Finset.mem_univ (r, ⟨b, s⟩))
 
-lemma betaBound_nonneg [Nonempty R] [Nonempty B] (i : I) (k : K) : 0 ≤ inst.betaBound i k := by
-  obtain ⟨r⟩ := ‹Nonempty R›; obtain ⟨b⟩ := ‹Nonempty B›
-  exact le_trans (by positivity) (inst.le_betaBound i k r b ⟨0, inst.batteryCap_pos b⟩)
+lemma betaBound_nonneg (i : I) (k : K) : 0 ≤ inst.betaBound i k := by
+  by_cases h : (Finset.univ : Finset (R × Σ b : B, Fin (inst.batteryCap b))).Nonempty
+  · obtain ⟨⟨r, ⟨b, s⟩⟩, _⟩ := h
+    exact le_trans (by positivity) (inst.le_betaBound i k r b s)
+  · simp [betaBound, h]
 
 /-- Peak demand `max_{t ∈ T} d^{pt}_r` on route `r` in period `p`. -/
 def approxPeakDemand (p : Fin inst.numPeriods) (r : R) : ℕ :=
@@ -738,7 +750,7 @@ noncomputable def convCapProfile (p : Fin inst.numPeriods) (r : R) (m : ℕ) : �
 
 lemma convCapProfile_def (p : Fin inst.numPeriods) (r : R) (m : ℕ) :
     inst.convCapProfile p r m = (1 / (inst.numIntervals : ℝ)) *
-      ∑ t : ZMod inst.numIntervals, (min (inst.demand p r t) m : ℝ) := (rfl)
+      ∑ t : ZMod inst.numIntervals, (min (inst.demand p r t) m : ℝ) := by rfl
 
 /-- Real-argument piecewise-linear concave extension `u ↦ (1/T) ∑_t min(d^{pt}_r, u)`. -/
 noncomputable def convCapReal (p : Fin inst.numPeriods) (r : R) (u : ℝ) : ℝ :=
@@ -747,10 +759,10 @@ noncomputable def convCapReal (p : Fin inst.numPeriods) (r : R) (u : ℝ) : ℝ 
 
 lemma convCapReal_def (p : Fin inst.numPeriods) (r : R) (u : ℝ) :
     inst.convCapReal p r u = (1 / (inst.numIntervals : ℝ)) *
-      ∑ t : ZMod inst.numIntervals, min (inst.demand p r t : ℝ) u := (rfl)
+      ∑ t : ZMod inst.numIntervals, min (inst.demand p r t : ℝ) u := by rfl
 
 @[simp] lemma convCapReal_natCast (p : Fin inst.numPeriods) (r : R) (m : ℕ) :
-    inst.convCapReal p r (m : ℝ) = inst.convCapProfile p r m := (rfl)
+    inst.convCapReal p r (m : ℝ) = inst.convCapProfile p r m := by rfl
 
 /-- Hypograph `hypo(M'_{pr})` over `0 ≤ m ≤ peakDemand` (eq. (14),
 `main_revision_arxiv.tex:532-535`). -/
@@ -880,20 +892,21 @@ theorem mem_convexHull_convCapExtendedHypograph_iff {p : Fin inst.numPeriods} {r
 
 /-- Lower-bound depot BEB operating cost coefficient `c^{\bar{\omega}}_{prb}`
 (`main_revision_arxiv.tex:537`). -/
-noncomputable def approxDepotCost [Nonempty I] [Nonempty K] (p : Fin inst.numPeriods) (r : R)
+noncomputable def approxDepotCost (p : Fin inst.numPeriods) (r : R)
     (b : B) : ℝ :=
   have : Nonempty (ZMod inst.numIntervals × Fin (inst.batteryCap b)) :=
     ⟨(0, ⟨0, inst.batteryCap_pos b⟩)⟩
-  have : Nonempty (ZMod inst.numIntervals × I × K × Fin (inst.batteryCap b)) :=
-    ⟨(0, Classical.arbitrary I, Classical.arbitrary K, ⟨0, inst.batteryCap_pos b⟩)⟩
   (inst.numIntervals : ℝ) *
     (Finset.univ.inf' Finset.univ_nonempty
       (fun q : ZMod inst.numIntervals × Fin (inst.batteryCap b) ↦
         inst.serviceCost p r b q.2 q.1) +
-    Finset.univ.inf' Finset.univ_nonempty
-      (fun q : ZMod inst.numIntervals × I × K × Fin (inst.batteryCap b) ↦
-        inst.chargeCost p r b q.2.1 q.2.2.1 q.2.2.2 q.1 /
-          ((inst.batteryCap b - q.2.2.2.1 : ℕ) : ℝ)))
+    if h : (Finset.univ : Finset (ZMod inst.numIntervals × I × K ×
+        Fin (inst.batteryCap b))).Nonempty then
+      Finset.univ.inf' h
+        (fun q : ZMod inst.numIntervals × I × K × Fin (inst.batteryCap b) ↦
+          inst.chargeCost p r b q.2.1 q.2.2.1 q.2.2.2 q.1 /
+            ((inst.batteryCap b - q.2.2.2.1 : ℕ) : ℝ))
+    else 0)
 
 /-- Lower-bound on-route BEB operating cost coefficient `c^{\widetilde{\omega}}_{pr}`
 (`main_revision_arxiv.tex:537`; `0` if route `r` has no connected terminals). -/
@@ -912,22 +925,22 @@ noncomputable def approxConvCost (p : Fin inst.numPeriods) (r : R) : ℝ :=
     Finset.univ.inf' Finset.univ_nonempty
       (fun t : ZMod inst.numIntervals ↦ inst.convCost p r t)
 
-/-- Approximate route operational cost RHS of (15) (`ec:model:operations:objective_approximate`). -/
-noncomputable def approxRouteCost [Nonempty I] [Nonempty K] (p : Fin inst.numPeriods) (r : R)
+/-- Approximate route operational cost RHS of Eq. `(15)` (`main_revision_arxiv.tex:538-541`). -/
+noncomputable def approxRouteCost (p : Fin inst.numPeriods) (r : R)
     (ω : ApproxServiceVars R B) : ℝ :=
   (∑ b : B, inst.approxDepotCost p r b * ω.omegaBar r b) +
     inst.approxOnRouteCost p r * ω.omegaTilde r +
     inst.approxConvCost p r * ω.omegaHat r
 
-@[simp] lemma approxRouteCost_apply [Nonempty I] [Nonempty K] (p : Fin inst.numPeriods) (r : R)
+@[simp] lemma approxRouteCost_apply (p : Fin inst.numPeriods) (r : R)
     (ω : ApproxServiceVars R B) :
     inst.approxRouteCost p r ω =
       (∑ b : B, inst.approxDepotCost p r b * ω.omegaBar r b) +
         inst.approxOnRouteCost p r * ω.omegaTilde r +
-        inst.approxConvCost p r * ω.omegaHat r := (rfl)
+        inst.approxConvCost p r * ω.omegaHat r := by rfl
 
 /-- Feasible set `Ω_p(x_p)` of the approximate operational model combining (10)–(14). -/
-def IsApproxOperationalFeasible [Nonempty R] [Nonempty B] [Nonempty I] [Nonempty K]
+def IsApproxOperationalFeasible
     (p : Fin inst.numPeriods) (xp : StrategicState R B I J K) (ω : ApproxServiceVars R B) : Prop :=
   ω.Nonneg ∧
   (∀ r : R, (1 / (inst.numIntervals : ℝ)) *
@@ -944,7 +957,7 @@ def IsApproxOperationalFeasible [Nonempty R] [Nonempty B] [Nonempty I] [Nonempty
   (∀ r : R, (((xp.onRouteBeb r + xp.convBus r : ℕ) : ℝ), ω.omegaTilde r + ω.omegaHat r) ∈
     convexHull ℝ (inst.convCapExtendedHypograph p r))
 
-@[simp] lemma isApproxOperationalFeasible_iff [Nonempty R] [Nonempty B] [Nonempty I] [Nonempty K]
+@[simp] lemma isApproxOperationalFeasible_iff
     {p : Fin inst.numPeriods} {xp : StrategicState R B I J K} {ω : ApproxServiceVars R B} :
     inst.IsApproxOperationalFeasible p xp ω ↔
       ω.Nonneg ∧
@@ -963,16 +976,16 @@ def IsApproxOperationalFeasible [Nonempty R] [Nonempty B] [Nonempty I] [Nonempty
         convexHull ℝ (inst.convCapExtendedHypograph p r)) := Iff.rfl
 
 /-- Optimal value of the approximate operational model. -/
-noncomputable def approxOperationalValue [Nonempty R] [Nonempty B] [Nonempty I] [Nonempty K]
+noncomputable def approxOperationalValue
     (p : Fin inst.numPeriods) (xp : StrategicState R B I J K) : EReal :=
   sInf ((fun ω ↦ (∑ r : R, inst.approxRouteCost p r ω : EReal)) ''
     {ω | inst.IsApproxOperationalFeasible p xp ω})
 
-lemma approxOperationalValue_def [Nonempty R] [Nonempty B] [Nonempty I] [Nonempty K]
+lemma approxOperationalValue_def
     (p : Fin inst.numPeriods) (xp : StrategicState R B I J K) :
     inst.approxOperationalValue p xp =
       sInf ((fun ω ↦ (∑ r : R, inst.approxRouteCost p r ω : EReal)) ''
-        {ω | inst.IsApproxOperationalFeasible p xp ω}) := (rfl)
+        {ω | inst.IsApproxOperationalFeasible p xp ω}) := by rfl
 
 private lemma sum_w_eq_sum_z_reordered {p : Fin inst.numPeriods} {xp : StrategicState R B I J K}
     {y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ}
@@ -1010,7 +1023,7 @@ theorem approx_demand_valid {p : Fin inst.numPeriods} {xp : StrategicState R B I
   linarith
 
 /-- Soundness of (11a): depot BEB fleet upper bound `\bar{ω}_{rb} ≤ α_{rb} \bar{η}_{rb}`. -/
-theorem approx_depotBeb_fleet_valid [Nonempty I] [Nonempty K]
+theorem approx_depotBeb_fleet_valid
     {p : Fin inst.numPeriods} {xp : StrategicState R B I J K}
     {y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ}
     (hy : inst.IsOperationalLPFeasible p xp y) (r : R) (b : B) :
@@ -1018,42 +1031,52 @@ theorem approx_depotBeb_fleet_valid [Nonempty I] [Nonempty K]
   obtain ⟨hnn, hc⟩ := inst.isOperationalLPFeasible_iff.mp hy
   rw [operationalVars_nonneg_iff] at hnn
   have hW := inst.sum_w_eq_sum_z_reordered hc r b
-  have hF := inst.depotBeb_cyclic_fleet_sum_le hc r b
-  have hv_nonneg : 0 ≤ ∑ s : Fin (inst.batteryCap b + 1),
-      ∑ t : ZMod inst.numIntervals, y.v r b s t :=
-    Finset.sum_nonneg fun s _ ↦ Finset.sum_nonneg fun t _ ↦ hnn.2.1 r b s t
-  have hstep :
-      ∑ s : Fin (inst.batteryCap b), ∑ i : I, ∑ k : K, ∑ t : ZMod inst.numIntervals,
-        ((inst.batteryCap b - s.1 : ℕ) : ℝ) * y.z r b i k s t ≤
-      inst.alphaBound r b *
-        ((∑ s : Fin (inst.batteryCap b), ∑ i : I, ∑ k : K, ∑ t : ZMod inst.numIntervals,
-          ((inst.batteryCap b - s.1 : ℕ) : ℝ) * y.z r b i k s t) +
-         (∑ s : Fin (inst.batteryCap b), ∑ i : I, ∑ k : K, ∑ t : ZMod inst.numIntervals,
-          (inst.chargeTime r b i k s : ℝ) * y.z r b i k s t)) := by
-    rw [← Finset.sum_add_distrib, Finset.mul_sum]; refine Finset.sum_le_sum fun s _ ↦ ?_
-    rw [← Finset.sum_add_distrib, Finset.mul_sum]; refine Finset.sum_le_sum fun i _ ↦ ?_
-    rw [← Finset.sum_add_distrib, Finset.mul_sum]; refine Finset.sum_le_sum fun k _ ↦ ?_
-    rw [← Finset.sum_add_distrib, Finset.mul_sum]; refine Finset.sum_le_sum fun t _ ↦ ?_
-    have hden : (0 : ℝ) < ((inst.batteryCap b - s.1 : ℕ) : ℝ) +
-        (inst.chargeTime r b i k s : ℝ) := by
-      have h1 := Nat.sub_pos_of_lt s.2; have h2 := inst.chargeTime_pos r b i k s; positivity
-    have hmul := (div_le_iff₀ hden).mp (inst.le_alphaBound r b i k s)
-    nlinarith [hnn.2.2.1 r b i k s t]
-  rw [← hW] at hstep
-  have hWcomm : ∑ s : Fin (inst.batteryCap b), ∑ t : ZMod inst.numIntervals, y.w r b s t =
-      ∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t := Finset.sum_comm
-  rw [hWcomm] at hF
-  have hW_le : ∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t ≤
-      inst.alphaBound r b * ((inst.numIntervals : ℝ) * (xp.depotBeb r b : ℝ)) :=
-    hstep.trans (mul_le_mul_of_nonneg_left (by linarith) (inst.alphaBound_nonneg r b))
-  rw [approxServiceOfVars_omegaBar]
-  have hdiv := mul_le_mul_of_nonneg_left hW_le
-    (by positivity : (0 : ℝ) ≤ 1 / (inst.numIntervals : ℝ))
-  have hrhs : (1 / (inst.numIntervals : ℝ)) *
-      (inst.alphaBound r b * ((inst.numIntervals : ℝ) * (xp.depotBeb r b : ℝ))) =
-      inst.alphaBound r b * (xp.depotBeb r b : ℝ) := by
-    field_simp [inst.numIntervals_cast_pos.ne']
-  linarith
+  by_cases hIK : Nonempty (I × K)
+  · have hF := inst.depotBeb_cyclic_fleet_sum_le hc r b
+    have hv_nonneg : 0 ≤ ∑ s : Fin (inst.batteryCap b + 1),
+        ∑ t : ZMod inst.numIntervals, y.v r b s t :=
+      Finset.sum_nonneg fun s _ ↦ Finset.sum_nonneg fun t _ ↦ hnn.2.1 r b s t
+    have hstep :
+        ∑ s : Fin (inst.batteryCap b), ∑ i : I, ∑ k : K, ∑ t : ZMod inst.numIntervals,
+          ((inst.batteryCap b - s.1 : ℕ) : ℝ) * y.z r b i k s t ≤
+        inst.alphaBound r b *
+          ((∑ s : Fin (inst.batteryCap b), ∑ i : I, ∑ k : K, ∑ t : ZMod inst.numIntervals,
+            ((inst.batteryCap b - s.1 : ℕ) : ℝ) * y.z r b i k s t) +
+           (∑ s : Fin (inst.batteryCap b), ∑ i : I, ∑ k : K, ∑ t : ZMod inst.numIntervals,
+            (inst.chargeTime r b i k s : ℝ) * y.z r b i k s t)) := by
+      rw [← Finset.sum_add_distrib, Finset.mul_sum]; refine Finset.sum_le_sum fun s _ ↦ ?_
+      rw [← Finset.sum_add_distrib, Finset.mul_sum]; refine Finset.sum_le_sum fun i _ ↦ ?_
+      rw [← Finset.sum_add_distrib, Finset.mul_sum]; refine Finset.sum_le_sum fun k _ ↦ ?_
+      rw [← Finset.sum_add_distrib, Finset.mul_sum]; refine Finset.sum_le_sum fun t _ ↦ ?_
+      have hden : (0 : ℝ) < ((inst.batteryCap b - s.1 : ℕ) : ℝ) +
+          (inst.chargeTime r b i k s : ℝ) := by
+        have h1 := Nat.sub_pos_of_lt s.2; have h2 := inst.chargeTime_pos r b i k s; positivity
+      have hmul := (div_le_iff₀ hden).mp (inst.le_alphaBound r b i k s)
+      nlinarith [hnn.2.2.1 r b i k s t]
+    rw [← hW] at hstep
+    have hWcomm : ∑ s : Fin (inst.batteryCap b), ∑ t : ZMod inst.numIntervals, y.w r b s t =
+        ∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t := Finset.sum_comm
+    rw [hWcomm] at hF
+    have hW_le : ∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t ≤
+        inst.alphaBound r b * ((inst.numIntervals : ℝ) * (xp.depotBeb r b : ℝ)) :=
+      hstep.trans (mul_le_mul_of_nonneg_left (by linarith) (inst.alphaBound_nonneg r b))
+    rw [approxServiceOfVars_omegaBar]
+    have hdiv := mul_le_mul_of_nonneg_left hW_le
+      (by positivity : (0 : ℝ) ≤ 1 / (inst.numIntervals : ℝ))
+    have hrhs : (1 / (inst.numIntervals : ℝ)) *
+        (inst.alphaBound r b * ((inst.numIntervals : ℝ) * (xp.depotBeb r b : ℝ))) =
+        inst.alphaBound r b * (xp.depotBeb r b : ℝ) := by
+      field_simp [inst.numIntervals_cast_pos.ne']
+    linarith
+  · have hsum0 : ∑ s : Fin (inst.batteryCap b), ∑ i : I, ∑ k : K,
+        ∑ t : ZMod inst.numIntervals, ((inst.batteryCap b - s.1 : ℕ) : ℝ) * y.z r b i k s t = 0 :=
+      Finset.sum_eq_zero fun s _ ↦ by
+        by_cases hI : Nonempty I
+        · have : IsEmpty K := not_nonempty_iff.mp fun hK ↦ hIK ⟨⟨hI.some, hK.some⟩⟩; simp
+        · have : IsEmpty I := not_nonempty_iff.mp hI; simp
+    rw [hsum0] at hW
+    rw [approxServiceOfVars_omegaBar, hW, mul_zero]
+    exact mul_nonneg (inst.alphaBound_nonneg r b) (Nat.cast_nonneg _)
 
 /-- Soundness of (11b)–(11c) and (12a)–(12b): on-route/conventional fleet and terminal capacity
 bounds. -/
@@ -1099,95 +1122,105 @@ theorem approx_onRoute_conv_valid {p : Fin inst.numPeriods} {xp : StrategicState
   rw [hswap]; exact Finset.sum_le_sum fun j _ ↦ hc.2.1 j t
 
 /-- Soundness of (13): depot charging capacity bound on total depot BEB average service. -/
-theorem approx_depotCharger_valid [Nonempty R] [Nonempty B]
+theorem approx_depotCharger_valid
     {p : Fin inst.numPeriods} {xp : StrategicState R B I J K}
     {y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ}
     (hy : inst.IsOperationalLPFeasible p xp y) :
     ∑ r : R, ∑ b : B, (inst.approxServiceOfVars y).omegaBar r b ≤
       ∑ i : I, ∑ k : K, inst.betaBound i k * (xp.depotCharger i k : ℝ) := by
-  obtain ⟨hnn, hc⟩ := inst.isOperationalLPFeasible_iff.mp hy
-  rw [operationalVars_nonneg_iff] at hnn
-  have hc' := (isOperationalConstraints_def inst p xp y).mp hc
-  have hcap : ∀ i k,
-      ∑ b : B, ∑ r : R, ∑ s : Fin (inst.batteryCap b),
-        (inst.chargeTime r b i k s : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t ≤
-      (inst.numIntervals : ℝ) * (xp.depotCharger i k : ℝ) := fun i k ↦ by
-    have hsum : ∑ t : ZMod inst.numIntervals, ∑ b : B, ∑ r : R, ∑ s : Fin (inst.batteryCap b),
-        ∑ l ∈ Finset.range (inst.chargeTime r b i k s),
-          y.z r b i k s (t - ((l : ℕ) : ZMod inst.numIntervals)) ≤
-        (inst.numIntervals : ℝ) * (xp.depotCharger i k : ℝ) :=
-      (Finset.sum_le_sum fun t _ ↦ hc'.1 i k t).trans (by
-        rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul])
-    have hrew : (∑ t : ZMod inst.numIntervals, ∑ b : B, ∑ r : R, ∑ s : Fin (inst.batteryCap b),
-        ∑ l ∈ Finset.range (inst.chargeTime r b i k s),
-          y.z r b i k s (t - ((l : ℕ) : ZMod inst.numIntervals))) =
+  by_cases hRB : Nonempty (R × B)
+  · obtain ⟨hnn, hc⟩ := inst.isOperationalLPFeasible_iff.mp hy
+    rw [operationalVars_nonneg_iff] at hnn
+    have hc' := (isOperationalConstraints_def inst p xp y).mp hc
+    have hcap : ∀ i k,
         ∑ b : B, ∑ r : R, ∑ s : Fin (inst.batteryCap b),
-          (inst.chargeTime r b i k s : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t := by
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun b _ ↦ ?_
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun r _ ↦ ?_
-      rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun s _ ↦ ?_
-      rw [Finset.sum_comm]
-      have hsh : ∀ l ∈ Finset.range (inst.chargeTime r b i k s),
-          ∑ t : ZMod inst.numIntervals, y.z r b i k s (t - ((l : ℕ) : ZMod inst.numIntervals)) =
-            ∑ t : ZMod inst.numIntervals, y.z r b i k s t := fun l _ ↦
-        Fintype.sum_equiv (Equiv.subRight ((l : ℕ) : ZMod inst.numIntervals)) _ _ (fun _ ↦ rfl)
-      rw [Finset.sum_congr rfl hsh, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    linarith
-  have hcons :
-      ∑ r : R, ∑ b : B, ∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t =
-      ∑ i : I, ∑ k : K, ∑ b : B, ∑ r : R, ∑ s : Fin (inst.batteryCap b),
-        ((inst.batteryCap b - s.1 : ℕ) : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t := by
-    have h1 : ∀ r b, ∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t =
-        ∑ i : I, ∑ k : K, ∑ s : Fin (inst.batteryCap b),
-          ((inst.batteryCap b - s.1 : ℕ) : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t :=
-      fun r b ↦ by
-        rw [inst.sum_w_eq_sum_z_reordered hc r b]
-        trans ∑ s : Fin (inst.batteryCap b), ∑ i : I, ∑ k : K,
-            ((inst.batteryCap b - s.1 : ℕ) : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t
-        · exact Finset.sum_congr rfl fun s _ ↦ Finset.sum_congr rfl fun i _ ↦
-            Finset.sum_congr rfl fun k _ ↦ (Finset.mul_sum ..).symm
-        · rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
-    simp_rw [h1]
-    rw [Finset.sum_comm (s := (Finset.univ : Finset R))]
-    trans ∑ b : B, ∑ i : I, ∑ k : K, ∑ r : R, ∑ s : Fin (inst.batteryCap b),
-        ((inst.batteryCap b - s.1 : ℕ) : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t
-    · refine Finset.sum_congr rfl fun b _ ↦ ?_
-      rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
-    · rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
-  have htot :
-      ∑ r : R, ∑ b : B, ∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t ≤
-      (inst.numIntervals : ℝ) *
-        ∑ i : I, ∑ k : K, inst.betaBound i k * (xp.depotCharger i k : ℝ) := by
-    rw [hcons, Finset.mul_sum]; refine Finset.sum_le_sum fun i _ ↦ ?_
-    rw [Finset.mul_sum]; refine Finset.sum_le_sum fun k _ ↦ ?_
-    have hinner :
-        ∑ b : B, ∑ r : R, ∑ s : Fin (inst.batteryCap b),
-          ((inst.batteryCap b - s.1 : ℕ) : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t ≤
-        inst.betaBound i k *
+          (inst.chargeTime r b i k s : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t ≤
+        (inst.numIntervals : ℝ) * (xp.depotCharger i k : ℝ) := fun i k ↦ by
+      have hsum : ∑ t : ZMod inst.numIntervals, ∑ b : B, ∑ r : R,
+          ∑ s : Fin (inst.batteryCap b),
+          ∑ l ∈ Finset.range (inst.chargeTime r b i k s),
+            y.z r b i k s (t - ((l : ℕ) : ZMod inst.numIntervals)) ≤
+          (inst.numIntervals : ℝ) * (xp.depotCharger i k : ℝ) :=
+        (Finset.sum_le_sum fun t _ ↦ hc'.1 i k t).trans (by
+          rw [Finset.sum_const, Finset.card_univ, ZMod.card, nsmul_eq_mul])
+      have hrew : (∑ t : ZMod inst.numIntervals, ∑ b : B, ∑ r : R,
+          ∑ s : Fin (inst.batteryCap b),
+          ∑ l ∈ Finset.range (inst.chargeTime r b i k s),
+            y.z r b i k s (t - ((l : ℕ) : ZMod inst.numIntervals))) =
           ∑ b : B, ∑ r : R, ∑ s : Fin (inst.batteryCap b),
             (inst.chargeTime r b i k s : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t := by
-      rw [Finset.mul_sum]; refine Finset.sum_le_sum fun b _ ↦ ?_
-      rw [Finset.mul_sum]; refine Finset.sum_le_sum fun r _ ↦ ?_
-      rw [Finset.mul_sum]; refine Finset.sum_le_sum fun s _ ↦ ?_
-      have hκ : (0 : ℝ) < (inst.chargeTime r b i k s : ℝ) :=
-        Nat.cast_pos.mpr (inst.chargeTime_pos r b i k s)
-      have hmul := (div_le_iff₀ hκ).mp (inst.le_betaBound i k r b s)
-      have hzn : 0 ≤ ∑ t : ZMod inst.numIntervals, y.z r b i k s t :=
-        Finset.sum_nonneg fun t _ ↦ hnn.2.2.1 r b i k s t
-      nlinarith
-    linarith [mul_le_mul_of_nonneg_left (hcap i k) (inst.betaBound_nonneg i k)]
-  simp only [approxServiceOfVars_omegaBar, ← Finset.mul_sum]
-  have hmul := mul_le_mul_of_nonneg_left htot
-    (by positivity : (0 : ℝ) ≤ 1 / (inst.numIntervals : ℝ))
-  have hsimp : (1 / (inst.numIntervals : ℝ)) * ((inst.numIntervals : ℝ) *
-      ∑ i : I, ∑ k : K, inst.betaBound i k * (xp.depotCharger i k : ℝ)) =
-      ∑ i : I, ∑ k : K, inst.betaBound i k * (xp.depotCharger i k : ℝ) := by
-    field_simp [inst.numIntervals_cast_pos.ne']
-  linarith
+        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun b _ ↦ ?_
+        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun r _ ↦ ?_
+        rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun s _ ↦ ?_
+        rw [Finset.sum_comm]
+        have hsh : ∀ l ∈ Finset.range (inst.chargeTime r b i k s),
+            ∑ t : ZMod inst.numIntervals, y.z r b i k s (t - ((l : ℕ) : ZMod inst.numIntervals)) =
+              ∑ t : ZMod inst.numIntervals, y.z r b i k s t := fun l _ ↦
+          Fintype.sum_equiv (Equiv.subRight ((l : ℕ) : ZMod inst.numIntervals)) _ _ (fun _ ↦ rfl)
+        rw [Finset.sum_congr rfl hsh, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+      linarith
+    have hcons :
+        ∑ r : R, ∑ b : B, ∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t =
+        ∑ i : I, ∑ k : K, ∑ b : B, ∑ r : R, ∑ s : Fin (inst.batteryCap b),
+          ((inst.batteryCap b - s.1 : ℕ) : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t := by
+      have h1 : ∀ r b, ∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t =
+          ∑ i : I, ∑ k : K, ∑ s : Fin (inst.batteryCap b),
+            ((inst.batteryCap b - s.1 : ℕ) : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t :=
+        fun r b ↦ by
+          rw [inst.sum_w_eq_sum_z_reordered hc r b]
+          trans ∑ s : Fin (inst.batteryCap b), ∑ i : I, ∑ k : K,
+              ((inst.batteryCap b - s.1 : ℕ) : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t
+          · exact Finset.sum_congr rfl fun s _ ↦ Finset.sum_congr rfl fun i _ ↦
+              Finset.sum_congr rfl fun k _ ↦ (Finset.mul_sum ..).symm
+          · rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
+      simp_rw [h1]
+      rw [Finset.sum_comm (s := (Finset.univ : Finset R))]
+      trans ∑ b : B, ∑ i : I, ∑ k : K, ∑ r : R, ∑ s : Fin (inst.batteryCap b),
+          ((inst.batteryCap b - s.1 : ℕ) : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t
+      · refine Finset.sum_congr rfl fun b _ ↦ ?_
+        rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
+      · rw [Finset.sum_comm]; exact Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
+    have htot :
+        ∑ r : R, ∑ b : B, ∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t ≤
+        (inst.numIntervals : ℝ) *
+          ∑ i : I, ∑ k : K, inst.betaBound i k * (xp.depotCharger i k : ℝ) := by
+      rw [hcons, Finset.mul_sum]; refine Finset.sum_le_sum fun i _ ↦ ?_
+      rw [Finset.mul_sum]; refine Finset.sum_le_sum fun k _ ↦ ?_
+      have hinner :
+          ∑ b : B, ∑ r : R, ∑ s : Fin (inst.batteryCap b),
+            ((inst.batteryCap b - s.1 : ℕ) : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t ≤
+          inst.betaBound i k *
+            ∑ b : B, ∑ r : R, ∑ s : Fin (inst.batteryCap b),
+              (inst.chargeTime r b i k s : ℝ) * ∑ t : ZMod inst.numIntervals, y.z r b i k s t := by
+        rw [Finset.mul_sum]; refine Finset.sum_le_sum fun b _ ↦ ?_
+        rw [Finset.mul_sum]; refine Finset.sum_le_sum fun r _ ↦ ?_
+        rw [Finset.mul_sum]; refine Finset.sum_le_sum fun s _ ↦ ?_
+        have hκ : (0 : ℝ) < (inst.chargeTime r b i k s : ℝ) :=
+          Nat.cast_pos.mpr (inst.chargeTime_pos r b i k s)
+        have hmul := (div_le_iff₀ hκ).mp (inst.le_betaBound i k r b s)
+        have hzn : 0 ≤ ∑ t : ZMod inst.numIntervals, y.z r b i k s t :=
+          Finset.sum_nonneg fun t _ ↦ hnn.2.2.1 r b i k s t
+        nlinarith
+      linarith [mul_le_mul_of_nonneg_left (hcap i k) (inst.betaBound_nonneg i k)]
+    simp only [approxServiceOfVars_omegaBar, ← Finset.mul_sum]
+    have hmul := mul_le_mul_of_nonneg_left htot
+      (by positivity : (0 : ℝ) ≤ 1 / (inst.numIntervals : ℝ))
+    have hsimp : (1 / (inst.numIntervals : ℝ)) * ((inst.numIntervals : ℝ) *
+        ∑ i : I, ∑ k : K, inst.betaBound i k * (xp.depotCharger i k : ℝ)) =
+        ∑ i : I, ∑ k : K, inst.betaBound i k * (xp.depotCharger i k : ℝ) := by
+      field_simp [inst.numIntervals_cast_pos.ne']
+    linarith
+  · have h0 : ∑ r : R, ∑ b : B, (inst.approxServiceOfVars y).omegaBar r b = 0 := by
+      by_cases hR : Nonempty R
+      · have : IsEmpty B := not_nonempty_iff.mp fun hB ↦ hRB ⟨⟨hR.some, hB.some⟩⟩; simp
+      · have : IsEmpty R := not_nonempty_iff.mp hR; simp
+    rw [h0]
+    exact Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun k _ ↦
+      mul_nonneg (inst.betaBound_nonneg i k) (Nat.cast_nonneg _)
 
 /-- Soundness of (15): `approxRouteCost` lower-bounds `singleRouteCost` for every LP-feasible
 schedule `y`. -/
-theorem approxRouteCost_le_singleRouteCost [Nonempty I] [Nonempty K]
+theorem approxRouteCost_le_singleRouteCost
     {p : Fin inst.numPeriods} {xp : StrategicState R B I J K}
     {y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ}
     (hy : inst.IsOperationalLPFeasible p xp y) (r : R) :
@@ -1202,48 +1235,66 @@ theorem approxRouteCost_le_singleRouteCost [Nonempty I] [Nonempty K]
       (∑ b : B, ∑ i : I, ∑ k : K, ∑ s : Fin (inst.batteryCap b), ∑ t : ZMod inst.numIntervals,
         inst.chargeCost p r b i k s t * y.z r b i k s t) := by
     rw [← Finset.sum_add_distrib]; refine Finset.sum_le_sum fun b _ ↦ ?_
-    have : Nonempty (ZMod inst.numIntervals × Fin (inst.batteryCap b)) :=
-      ⟨(0, ⟨0, inst.batteryCap_pos b⟩)⟩
-    have : Nonempty (ZMod inst.numIntervals × I × K × Fin (inst.batteryCap b)) :=
-      ⟨(0, Classical.arbitrary I, Classical.arbitrary K, ⟨0, inst.batteryCap_pos b⟩)⟩
-    let mw : ℝ := Finset.univ.inf' Finset.univ_nonempty
-      (fun q : ZMod inst.numIntervals × Fin (inst.batteryCap b) ↦ inst.serviceCost p r b q.2 q.1)
-    let mz : ℝ := Finset.univ.inf' Finset.univ_nonempty
-      (fun q : ZMod inst.numIntervals × I × K × Fin (inst.batteryCap b) ↦
-        inst.chargeCost p r b q.2.1 q.2.2.1 q.2.2.2 q.1 /
-          ((inst.batteryCap b - q.2.2.2.1 : ℕ) : ℝ))
-    have hcoef : inst.approxDepotCost p r b * (inst.approxServiceOfVars y).omegaBar r b =
-        (mw + mz) * (∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t) := by
-      rw [approxDepotCost, approxServiceOfVars_omegaBar]
-      change (inst.numIntervals : ℝ) * (mw + mz) * ((1 / (inst.numIntervals : ℝ)) * _) = _
-      field_simp [hTne]
-    rw [hcoef, add_mul]
-    refine add_le_add ?_ ?_
-    · rw [Finset.sum_comm, Finset.mul_sum]; refine Finset.sum_le_sum fun s _ ↦ ?_
-      rw [Finset.mul_sum]; refine Finset.sum_le_sum fun t _ ↦ ?_
-      have hle : mw ≤ inst.serviceCost p r b s t :=
-        Finset.inf'_le (f := fun q : ZMod inst.numIntervals × Fin (inst.batteryCap b) ↦
-          inst.serviceCost p r b q.2 q.1) (Finset.mem_univ (t, s))
-      exact mul_le_mul_of_nonneg_right hle (hnn.1 r b s t)
-    · rw [inst.sum_w_eq_sum_z_reordered hc r b]
-      rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin (inst.batteryCap b))))]
-      have hsw : ∑ i : I, ∑ s : Fin (inst.batteryCap b), ∑ k : K, ∑ t : ZMod inst.numIntervals,
-          ((inst.batteryCap b - s.1 : ℕ) : ℝ) * y.z r b i k s t =
-          ∑ i : I, ∑ k : K, ∑ s : Fin (inst.batteryCap b), ∑ t : ZMod inst.numIntervals,
-            ((inst.batteryCap b - s.1 : ℕ) : ℝ) * y.z r b i k s t :=
-        Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
-      rw [hsw, Finset.mul_sum]; refine Finset.sum_le_sum fun i _ ↦ ?_
-      rw [Finset.mul_sum]; refine Finset.sum_le_sum fun k _ ↦ ?_
-      rw [Finset.mul_sum]; refine Finset.sum_le_sum fun s _ ↦ ?_
-      rw [Finset.mul_sum]; refine Finset.sum_le_sum fun t _ ↦ ?_
-      have hle : mz ≤ inst.chargeCost p r b i k s t / ((inst.batteryCap b - s.1 : ℕ) : ℝ) :=
-        Finset.inf'_le (f := fun q : ZMod inst.numIntervals × I × K × Fin (inst.batteryCap b) ↦
+    by_cases hIK : Nonempty (I × K)
+    · have : Nonempty (ZMod inst.numIntervals × Fin (inst.batteryCap b)) :=
+        ⟨(0, ⟨0, inst.batteryCap_pos b⟩)⟩
+      have hne2 : (Finset.univ : Finset (ZMod inst.numIntervals × I × K ×
+          Fin (inst.batteryCap b))).Nonempty :=
+        ⟨(0, hIK.some.1, hIK.some.2, ⟨0, inst.batteryCap_pos b⟩), Finset.mem_univ _⟩
+      let mw : ℝ := Finset.univ.inf' Finset.univ_nonempty
+        (fun q : ZMod inst.numIntervals × Fin (inst.batteryCap b) ↦ inst.serviceCost p r b q.2 q.1)
+      let mz : ℝ := Finset.univ.inf' hne2
+        (fun q : ZMod inst.numIntervals × I × K × Fin (inst.batteryCap b) ↦
           inst.chargeCost p r b q.2.1 q.2.2.1 q.2.2.2 q.1 /
-            ((inst.batteryCap b - q.2.2.2.1 : ℕ) : ℝ)) (Finset.mem_univ (t, i, k, s))
-      have hpos : (0 : ℝ) < ((inst.batteryCap b - s.1 : ℕ) : ℝ) :=
-        Nat.cast_pos.mpr (Nat.sub_pos_of_lt s.2)
-      rw [← mul_assoc]
-      exact mul_le_mul_of_nonneg_right ((le_div_iff₀ hpos).mp hle) (hnn.2.2.1 r b i k s t)
+            ((inst.batteryCap b - q.2.2.2.1 : ℕ) : ℝ))
+      have hcoef : inst.approxDepotCost p r b * (inst.approxServiceOfVars y).omegaBar r b =
+          (mw + mz) *
+            (∑ t : ZMod inst.numIntervals, ∑ s : Fin (inst.batteryCap b), y.w r b s t) := by
+        simp only [approxDepotCost, hne2, ↓reduceDIte, approxServiceOfVars_omegaBar]
+        change (inst.numIntervals : ℝ) * (mw + mz) * ((1 / (inst.numIntervals : ℝ)) * _) = _
+        field_simp [hTne]
+      rw [hcoef, add_mul]
+      refine add_le_add ?_ ?_
+      · rw [Finset.sum_comm, Finset.mul_sum]; refine Finset.sum_le_sum fun s _ ↦ ?_
+        rw [Finset.mul_sum]; refine Finset.sum_le_sum fun t _ ↦ ?_
+        have hle : mw ≤ inst.serviceCost p r b s t :=
+          Finset.inf'_le (f := fun q : ZMod inst.numIntervals × Fin (inst.batteryCap b) ↦
+            inst.serviceCost p r b q.2 q.1) (Finset.mem_univ (t, s))
+        exact mul_le_mul_of_nonneg_right hle (hnn.1 r b s t)
+      · rw [inst.sum_w_eq_sum_z_reordered hc r b]
+        rw [Finset.sum_comm (s := (Finset.univ : Finset (Fin (inst.batteryCap b))))]
+        have hsw : ∑ i : I, ∑ s : Fin (inst.batteryCap b), ∑ k : K, ∑ t : ZMod inst.numIntervals,
+            ((inst.batteryCap b - s.1 : ℕ) : ℝ) * y.z r b i k s t =
+            ∑ i : I, ∑ k : K, ∑ s : Fin (inst.batteryCap b), ∑ t : ZMod inst.numIntervals,
+              ((inst.batteryCap b - s.1 : ℕ) : ℝ) * y.z r b i k s t :=
+          Finset.sum_congr rfl fun i _ ↦ Finset.sum_comm
+        rw [hsw, Finset.mul_sum]; refine Finset.sum_le_sum fun i _ ↦ ?_
+        rw [Finset.mul_sum]; refine Finset.sum_le_sum fun k _ ↦ ?_
+        rw [Finset.mul_sum]; refine Finset.sum_le_sum fun s _ ↦ ?_
+        rw [Finset.mul_sum]; refine Finset.sum_le_sum fun t _ ↦ ?_
+        have hle : mz ≤ inst.chargeCost p r b i k s t / ((inst.batteryCap b - s.1 : ℕ) : ℝ) :=
+          Finset.inf'_le (f := fun q : ZMod inst.numIntervals × I × K × Fin (inst.batteryCap b) ↦
+            inst.chargeCost p r b q.2.1 q.2.2.1 q.2.2.2 q.1 /
+              ((inst.batteryCap b - q.2.2.2.1 : ℕ) : ℝ)) (Finset.mem_univ (t, i, k, s))
+        have hpos : (0 : ℝ) < ((inst.batteryCap b - s.1 : ℕ) : ℝ) :=
+          Nat.cast_pos.mpr (Nat.sub_pos_of_lt s.2)
+        rw [← mul_assoc]
+        exact mul_le_mul_of_nonneg_right ((le_div_iff₀ hpos).mp hle) (hnn.2.2.1 r b i k s t)
+    · have hW := inst.sum_w_eq_sum_z_reordered hc r b
+      have hsum0 : ∑ s : Fin (inst.batteryCap b), ∑ i : I, ∑ k : K,
+          ∑ t : ZMod inst.numIntervals, ((inst.batteryCap b - s.1 : ℕ) : ℝ) * y.z r b i k s t = 0 :=
+        Finset.sum_eq_zero fun s _ ↦ by
+          by_cases hI : Nonempty I
+          · have : IsEmpty K := not_nonempty_iff.mp fun hK ↦ hIK ⟨⟨hI.some, hK.some⟩⟩; simp
+          · have : IsEmpty I := not_nonempty_iff.mp hI; simp
+      rw [hsum0] at hW
+      rw [approxServiceOfVars_omegaBar, hW, mul_zero, mul_zero]
+      refine add_nonneg
+        (Finset.sum_nonneg fun s _ ↦ Finset.sum_nonneg fun t _ ↦
+          mul_nonneg (inst.serviceCost_nonneg p r b s t) (hnn.1 r b s t))
+        (Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun k _ ↦
+          Finset.sum_nonneg fun s _ ↦ Finset.sum_nonneg fun t _ ↦
+            mul_nonneg (inst.chargeCost_nonneg p r b i k s t) (hnn.2.2.1 r b i k s t))
   have hidle : 0 ≤ ∑ b : B, ∑ s : Fin (inst.batteryCap b + 1), ∑ t : ZMod inst.numIntervals,
       inst.idleCost p r b s t * y.v r b s t :=
     Finset.sum_nonneg fun b _ ↦ Finset.sum_nonneg fun s _ ↦ Finset.sum_nonneg fun t _ ↦
@@ -1362,7 +1413,6 @@ theorem exists_trimmed_operationalLPFeasible {p : Fin inst.numPeriods}
 `y` yields a feasible approximate solution `ω` whose approximate route and total costs lower-bound
 those of `y`, and which lies in `conv(hypo(M'_{pr}))` directly on `[0, peakDemand]`. -/
 theorem exists_approxOperationalFeasible_of_operationalLPFeasible
-    [Nonempty R] [Nonempty B] [Nonempty I] [Nonempty K]
     {p : Fin inst.numPeriods} {xp : StrategicState R B I J K}
     {y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ}
     (hy : inst.IsOperationalLPFeasible p xp y) :
@@ -1402,7 +1452,6 @@ theorem exists_approxOperationalFeasible_of_operationalLPFeasible
 
 /-- The approximate operational model lower-bounds the LP-relaxation operational value. -/
 theorem approxOperationalValue_le_operationalLPValue
-    [Nonempty R] [Nonempty B] [Nonempty I] [Nonempty K]
     (p : Fin inst.numPeriods) (xp : StrategicState R B I J K) :
     inst.approxOperationalValue p xp ≤ inst.operationalLPValue p xp := by
   rw [approxOperationalValue_def, operationalLPValue_def]
@@ -1417,7 +1466,6 @@ theorem approxOperationalValue_le_operationalLPValue
 
 /-- The approximate operational model lower-bounds the integer operational value. -/
 theorem approxOperationalValue_le_operationalValue
-    [Nonempty R] [Nonempty B] [Nonempty I] [Nonempty K]
     (p : Fin inst.numPeriods) (xp : StrategicState R B I J K) :
     inst.approxOperationalValue p xp ≤ inst.operationalValue p xp :=
   (inst.approxOperationalValue_le_operationalLPValue p xp).trans

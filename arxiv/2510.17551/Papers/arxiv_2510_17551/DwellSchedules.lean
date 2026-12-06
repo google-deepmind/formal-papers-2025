@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.MetricSpace.Lipschitz
 /-!
 # Fixed-Stop Decompression Schedules and Recursive Suffix Risk
 
-Section 5.5 of Benjamin Marsh, *The Algorithmic Geometry of Decompression Schedules*
+Section 4.5 of Benjamin Marsh, *The Algorithmic Geometry of Decompression Schedules*
 (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ Section 5.5 of Benjamin Marsh, *The Algorithmic Geometry of Decompression Schedu
   `dwellRisk`, `dwellScalarCost`, `forwardTerminalState`: schedule recursions and monotonicity.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology NNReal
@@ -49,20 +49,22 @@ namespace Papers.arxiv_2510_17551
 
 /-- Upper depth of transit stage `r : Fin (kStops + 1)` given initial depth `zStart` and stop
 depths `zStop`. -/
-def stageTop {kStops : ℕ} (zStart : ℝ) (zStop : Fin kStops → ℝ) (r : Fin (kStops + 1)) : ℝ :=
+@[expose] def stageTop {kStops : ℕ} (zStart : ℝ) (zStop : Fin kStops → ℝ) (r : Fin (kStops + 1)) :
+    ℝ :=
   if hr : r.val = 0 then zStart else zStop ⟨r.val - 1, by omega⟩
 theorem stageTop_def {kStops : ℕ} (zStart : ℝ) (zStop : Fin kStops → ℝ) (r : Fin (kStops + 1)) :
     stageTop zStart zStop r =
       if hr : r.val = 0 then zStart else zStop ⟨r.val - 1, by omega⟩ := rfl
 
 /-- Lower depth of transit stage `r : Fin (kStops + 1)` given stop depths `zStop`. -/
-def stageBot {kStops : ℕ} (zStop : Fin kStops → ℝ) (r : Fin (kStops + 1)) : ℝ :=
+@[expose] def stageBot {kStops : ℕ} (zStop : Fin kStops → ℝ) (r : Fin (kStops + 1)) : ℝ :=
   if hr : r.val < kStops then zStop ⟨r.val, hr⟩ else 0
 theorem stageBot_def {kStops : ℕ} (zStop : Fin kStops → ℝ) (r : Fin (kStops + 1)) :
     stageBot zStop r = if hr : r.val < kStops then zStop ⟨r.val, hr⟩ else 0 := rfl
 
 /-- Componentwise clamping retraction onto `ODE.nonnegOrthant ι`, mapping `P i` to `max 0 (P i)`. -/
-noncomputable def clampNonneg {ι : Type*} (P : EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
+@[expose] noncomputable def clampNonneg {ι : Type*} (P : EuclideanSpace ℝ ι) :
+    EuclideanSpace ℝ ι :=
   WithLp.toLp 2 fun i => max 0 (P i)
 @[simp, grind =] theorem clampNonneg_apply {ι : Type*} (P : EuclideanSpace ℝ ι) (i : ι) :
     clampNonneg P i = max 0 (P i) := rfl
@@ -92,9 +94,9 @@ theorem lipschitzWith_one_clampNonneg (ι : Type*) [Fintype ι] :
 and measurable feasible max-rate transit gas policies. -/
 structure FixedStopSequence {G : Type*} [MeasurableSpace G] (m : DecompressionModel G)
     (kStops : ℕ) where
-  /-- Constant stop depths `z_j ∈ [0, z_start]`. -/
+  /-- Constant stop depths `z_j ∈ [z_exit, z_start]`. -/
   zStop : Fin kStops → ℝ
-  hzStop_nonneg : ∀ j, 0 ≤ zStop j
+  hzStop_ge_exit : ∀ j, m.zExit ≤ zStop j
   hzStop_le_start : ∀ j, zStop j ≤ m.zStart
   hzStop_anti : Antitone zStop
   /-- Constant breathing gas `g_j` held at stop `j`. -/
@@ -110,61 +112,66 @@ namespace FixedStopSequence
 variable {G : Type*} [MeasurableSpace G] {m : DecompressionModel G} {kStops : ℕ}
   (seq : FixedStopSequence m kStops)
 
+/-- Every stop depth is nonnegative (`0 < z_exit ≤ z_j`). -/
+theorem hzStop_nonneg (j : Fin kStops) : 0 ≤ seq.zStop j :=
+  m.hzExit_pos.le.trans (seq.hzStop_ge_exit j)
+
 /-- Upper depth of transit arc `r`. -/
-def arcTop (r : Fin (kStops + 1)) : ℝ := stageTop m.zStart seq.zStop r
+@[expose] def arcTop (r : Fin (kStops + 1)) : ℝ := stageTop m.zStart seq.zStop r
 theorem arcTop_def (r : Fin (kStops + 1)) : seq.arcTop r = stageTop m.zStart seq.zStop r := rfl
 /-- Lower depth of transit arc `r`. -/
-def arcBot (r : Fin (kStops + 1)) : ℝ := stageBot seq.zStop r
+@[expose] def arcBot (r : Fin (kStops + 1)) : ℝ := stageBot seq.zStop r
 theorem arcBot_def (r : Fin (kStops + 1)) : seq.arcBot r = stageBot seq.zStop r := rfl
 /-- Duration of max-rate transit arc `r`. -/
-noncomputable def transitDur (r : Fin (kStops + 1)) : ℝ :=
+@[expose] noncomputable def transitDur (r : Fin (kStops + 1)) : ℝ :=
   (seq.arcTop r - seq.arcBot r) / m.zDotMax
 theorem transitDur_def (r : Fin (kStops + 1)) :
     seq.transitDur r = (seq.arcTop r - seq.arcBot r) / m.zDotMax := rfl
 /-- Sum of all fixed max-rate transit durations. -/
-noncomputable def fixedTransitTime : ℝ := ∑ r : Fin (kStops + 1), seq.transitDur r
+@[expose] noncomputable def fixedTransitTime : ℝ := ∑ r : Fin (kStops + 1), seq.transitDur r
 theorem fixedTransitTime_def :
     seq.fixedTransitTime = ∑ r : Fin (kStops + 1), seq.transitDur r := rfl
 /-- Depth along transit arc `r` at local elapsed time `s`. -/
-def transitDepth (r : Fin (kStops + 1)) (s : ℝ) : ℝ := seq.arcTop r - m.zDotMax * s
+@[expose] def transitDepth (r : Fin (kStops + 1)) (s : ℝ) : ℝ := seq.arcTop r - m.zDotMax * s
 theorem transitDepth_def (r : Fin (kStops + 1)) (s : ℝ) :
     seq.transitDepth r s = seq.arcTop r - m.zDotMax * s := rfl
 /-- Inspired inert gas partial pressure along transit arc `r` at local time `s`. -/
-def transitInput (r : Fin (kStops + 1)) (s : ℝ) : ℝ :=
+@[expose] def transitInput (r : Fin (kStops + 1)) (s : ℝ) : ℝ :=
   m.inspiredInert (seq.gTrans r (seq.transitDepth r s)) (seq.transitDepth r s)
 theorem transitInput_def (r : Fin (kStops + 1)) (s : ℝ) :
     seq.transitInput r s =
       m.inspiredInert (seq.gTrans r (seq.transitDepth r s)) (seq.transitDepth r s) := rfl
 /-- Tissue state along transit arc `r` at local time `s` from entry state `P`. -/
-noncomputable def transitFlow (r : Fin (kStops + 1)) (s : ℝ)
+@[expose] noncomputable def transitFlow (r : Fin (kStops + 1)) (s : ℝ)
     (P : EuclideanSpace ℝ (Fin m.n)) : EuclideanSpace ℝ (Fin m.n) :=
   WithLp.toLp 2 fun i => tissueCoord (m.rateConst i) (P i) (seq.transitInput r) s
 @[simp, grind =] theorem transitFlow_apply (r : Fin (kStops + 1)) (s : ℝ)
     (P : EuclideanSpace ℝ (Fin m.n)) (i : Fin m.n) :
     seq.transitFlow r s P i = tissueCoord (m.rateConst i) (P i) (seq.transitInput r) s := rfl
 /-- Tissue exit state of transit arc `r` from entry state `P`. -/
-noncomputable def transitExit (r : Fin (kStops + 1)) (P : EuclideanSpace ℝ (Fin m.n)) :
+@[expose] noncomputable def transitExit (r : Fin (kStops + 1)) (P : EuclideanSpace ℝ (Fin m.n)) :
     EuclideanSpace ℝ (Fin m.n) := seq.transitFlow r (seq.transitDur r) P
 theorem transitExit_def (r : Fin (kStops + 1)) (P : EuclideanSpace ℝ (Fin m.n)) :
     seq.transitExit r P = seq.transitFlow r (seq.transitDur r) P := rfl
 /-- Integrated oversaturation risk accrued along transit arc `r` from entry state `P`. -/
-noncomputable def transitRisk (r : Fin (kStops + 1)) (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
+@[expose] noncomputable def transitRisk (r : Fin (kStops + 1)) (P : EuclideanSpace ℝ (Fin m.n)) :
+    ℝ :=
   ∫ s in (0 : ℝ)..seq.transitDur r, m.runningPenalty (seq.transitDepth r s) (seq.transitFlow r s P)
 theorem transitRisk_def (r : Fin (kStops + 1)) (P : EuclideanSpace ℝ (Fin m.n)) :
     seq.transitRisk r P = ∫ s in (0 : ℝ)..seq.transitDur r,
       m.runningPenalty (seq.transitDepth r s) (seq.transitFlow r s P) := rfl
 /-- Constant inspired inert pressure `q_j` during hold `j`. -/
-def holdInspired (j : Fin kStops) : ℝ := m.inspiredInert (seq.gStop j) (seq.zStop j)
+@[expose] def holdInspired (j : Fin kStops) : ℝ := m.inspiredInert (seq.gStop j) (seq.zStop j)
 theorem holdInspired_def (j : Fin kStops) :
     seq.holdInspired j = m.inspiredInert (seq.gStop j) (seq.zStop j) := rfl
 /-- Affine tissue ODE vector field `f_j(P) = K (q_j 1 - P)` during hold `j`. -/
-noncomputable def holdField (j : Fin kStops) (P : EuclideanSpace ℝ (Fin m.n)) :
+@[expose] noncomputable def holdField (j : Fin kStops) (P : EuclideanSpace ℝ (Fin m.n)) :
     EuclideanSpace ℝ (Fin m.n) :=
   WithLp.toLp 2 fun i => m.rateConst i * (seq.holdInspired j - P i)
 @[simp, grind =] theorem holdField_apply (j : Fin kStops) (P : EuclideanSpace ℝ (Fin m.n))
     (i : Fin m.n) : seq.holdField j P i = m.rateConst i * (seq.holdInspired j - P i) := rfl
 /-- Exact tissue flow `Φ_j^t(P)` during hold `j` of duration `t`. -/
-noncomputable def holdFlow (j : Fin kStops) (t : ℝ) (P : EuclideanSpace ℝ (Fin m.n)) :
+@[expose] noncomputable def holdFlow (j : Fin kStops) (t : ℝ) (P : EuclideanSpace ℝ (Fin m.n)) :
     EuclideanSpace ℝ (Fin m.n) :=
   WithLp.toLp 2 fun i =>
     seq.holdInspired j + (P i - seq.holdInspired j) * Real.exp (-m.rateConst i * t)
@@ -174,7 +181,8 @@ noncomputable def holdFlow (j : Fin kStops) (t : ℝ) (P : EuclideanSpace ℝ (F
 @[simp] theorem holdFlow_zero (j : Fin kStops) (P : EuclideanSpace ℝ (Fin m.n)) :
     seq.holdFlow j 0 P = P := by ext i; simp
 /-- Integrated oversaturation risk during hold `j` of duration `t` from entry state `P`. -/
-noncomputable def holdRisk (j : Fin kStops) (t : ℝ) (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
+@[expose] noncomputable def holdRisk (j : Fin kStops) (t : ℝ) (P : EuclideanSpace ℝ (Fin m.n)) :
+    ℝ :=
   ∫ s in (0 : ℝ)..t, m.runningPenalty (seq.zStop j) (seq.holdFlow j s P)
 theorem holdRisk_def (j : Fin kStops) (t : ℝ) (P : EuclideanSpace ℝ (Fin m.n)) :
     seq.holdRisk j t P =
@@ -353,8 +361,9 @@ theorem holdRisk_mono (j : Fin kStops) {t : ℝ} (ht : 0 ≤ t)
 end FixedStopSequence
 
 /-- Coordinate update on `EuclideanSpace ℝ (Fin kStops)` replacing entry `j` by `t`. -/
-noncomputable def updateDwell {kStops : ℕ} (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops)
-    (t : ℝ) : EuclideanSpace ℝ (Fin kStops) := WithLp.toLp 2 (Function.update τ j t)
+@[expose] noncomputable def updateDwell {kStops : ℕ} (τ : EuclideanSpace ℝ (Fin kStops))
+    (j : Fin kStops) (t : ℝ) : EuclideanSpace ℝ (Fin kStops) :=
+  WithLp.toLp 2 (Function.update τ j t)
 @[simp, grind =] theorem updateDwell_apply {kStops : ℕ} (τ : EuclideanSpace ℝ (Fin kStops))
     (j i : Fin kStops) (t : ℝ) : updateDwell τ j t i = Function.update τ j t i := rfl
 @[simp] theorem updateDwell_self {kStops : ℕ} (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops) :
@@ -379,7 +388,7 @@ variable {G : Type*} [MeasurableSpace G] {m : DecompressionModel G} {kStops : �
   (seq : FixedStopSequence m kStops)
 
 /-- Tissue state entering transit arc `r : ℕ`. -/
-noncomputable def segmentEntry (τ : EuclideanSpace ℝ (Fin kStops)) :
+@[expose] noncomputable def segmentEntry (τ : EuclideanSpace ℝ (Fin kStops)) :
     ℕ → EuclideanSpace ℝ (Fin m.n)
   | 0 => m.pInit
   | r + 1 =>
@@ -396,23 +405,23 @@ theorem segmentEntry_succ (τ : EuclideanSpace ℝ (Fin kStops)) (r : ℕ) :
         seq.holdFlow j (τ j) (seq.transitExit j.castSucc (segmentEntry seq τ r))
       else segmentEntry seq τ r := rfl
 /-- Tissue state entering hold `j : Fin kStops`. -/
-noncomputable def holdEntry (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops) :
+@[expose] noncomputable def holdEntry (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops) :
     EuclideanSpace ℝ (Fin m.n) := seq.transitExit j.castSucc (segmentEntry seq τ j.val)
 theorem holdEntry_def (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops) :
     holdEntry seq τ j = seq.transitExit j.castSucc (segmentEntry seq τ j.val) := rfl
 /-- Tissue state exiting hold `j : Fin kStops`. -/
-noncomputable def holdExit (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops) :
+@[expose] noncomputable def holdExit (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops) :
     EuclideanSpace ℝ (Fin m.n) := seq.holdFlow j (τ j) (holdEntry seq τ j)
 theorem holdExit_def (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops) :
     holdExit seq τ j = seq.holdFlow j (τ j) (holdEntry seq τ j) := rfl
 /-- Terminal tissue state at surface arrival (`z = 0`). -/
-noncomputable def terminalState (τ : EuclideanSpace ℝ (Fin kStops)) :
+@[expose] noncomputable def terminalState (τ : EuclideanSpace ℝ (Fin kStops)) :
     EuclideanSpace ℝ (Fin m.n) :=
   seq.transitExit ⟨kStops, Nat.lt_succ_self kStops⟩ (segmentEntry seq τ kStops)
 theorem terminalState_def (τ : EuclideanSpace ℝ (Fin kStops)) : terminalState seq τ =
     seq.transitExit ⟨kStops, Nat.lt_succ_self kStops⟩ (segmentEntry seq τ kStops) := rfl
 /-- Forward risk accumulated before transit arc `r : ℕ`. -/
-noncomputable def prefixRiskAux (τ : EuclideanSpace ℝ (Fin kStops)) : ℕ → ℝ
+@[expose] noncomputable def prefixRiskAux (τ : EuclideanSpace ℝ (Fin kStops)) : ℕ → ℝ
   | 0 => 0
   | r + 1 =>
     if hr : r < kStops then
@@ -421,13 +430,13 @@ noncomputable def prefixRiskAux (τ : EuclideanSpace ℝ (Fin kStops)) : ℕ →
         seq.holdRisk j (τ j) (holdEntry seq τ j)
     else prefixRiskAux τ r
 /-- Forward risk accumulated prior to hold `j : Fin kStops` (including transit arc `j`). -/
-noncomputable def prefixRisk (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops) : ℝ :=
+@[expose] noncomputable def prefixRisk (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops) : ℝ :=
   prefixRiskAux seq τ j.val + seq.transitRisk j.castSucc (segmentEntry seq τ j.val)
 theorem prefixRisk_def (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops) :
     prefixRisk seq τ j =
       prefixRiskAux seq τ j.val + seq.transitRisk j.castSucc (segmentEntry seq τ j.val) := rfl
 /-- Suffix risk starting at entry of transit arc `r` with incoming tissue state `P`. -/
-noncomputable def transitSuffixRisk (τ : EuclideanSpace ℝ (Fin kStops)) (r : ℕ)
+@[expose] noncomputable def transitSuffixRisk (τ : EuclideanSpace ℝ (Fin kStops)) (r : ℕ)
     (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
   if hr : r < kStops then
     let j : Fin kStops := ⟨r, hr⟩
@@ -440,31 +449,31 @@ noncomputable def transitSuffixRisk (τ : EuclideanSpace ℝ (Fin kStops)) (r : 
   else 0
 termination_by kStops - r
 /-- Suffix risk starting at entry of hold `j` with incoming tissue state `P`. -/
-noncomputable def holdEntrySuffixRisk (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops)
-    (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
+@[expose] noncomputable def holdEntrySuffixRisk (τ : EuclideanSpace ℝ (Fin kStops))
+    (j : Fin kStops) (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
   seq.holdRisk j (τ j) P + transitSuffixRisk seq τ (j.val + 1) (seq.holdFlow j (τ j) P)
 theorem holdEntrySuffixRisk_def (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops)
     (P : EuclideanSpace ℝ (Fin m.n)) : holdEntrySuffixRisk seq τ j P =
       seq.holdRisk j (τ j) P + transitSuffixRisk seq τ (j.val + 1) (seq.holdFlow j (τ j) P) := rfl
 /-- Suffix risk `W_{j+1}(y)` starting immediately after hold `j` with exit state `y`. -/
-noncomputable def postHoldSuffix (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops)
+@[expose] noncomputable def postHoldSuffix (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops)
     (y : EuclideanSpace ℝ (Fin m.n)) : ℝ := transitSuffixRisk seq τ (j.val + 1) y
 theorem postHoldSuffix_def (τ : EuclideanSpace ℝ (Fin kStops)) (j : Fin kStops)
     (y : EuclideanSpace ℝ (Fin m.n)) :
     postHoldSuffix seq τ j y = transitSuffixRisk seq τ (j.val + 1) y := rfl
 /-- Total risk `R(τ)` of the fixed-stop schedule with dwell vector `τ`. -/
-noncomputable def dwellRisk (τ : EuclideanSpace ℝ (Fin kStops)) : ℝ :=
+@[expose] noncomputable def dwellRisk (τ : EuclideanSpace ℝ (Fin kStops)) : ℝ :=
   transitSuffixRisk seq τ 0 m.pInit
 theorem dwellRisk_def (τ : EuclideanSpace ℝ (Fin kStops)) :
     dwellRisk seq τ = transitSuffixRisk seq τ 0 m.pInit := rfl
 /-- Scalarized objective `J_λ(τ) = ∑ j, τ j + fixedTransitTime + λ * R(τ)`. -/
-noncomputable def dwellScalarCost (lam : ℝ) (τ : EuclideanSpace ℝ (Fin kStops)) : ℝ :=
+@[expose] noncomputable def dwellScalarCost (lam : ℝ) (τ : EuclideanSpace ℝ (Fin kStops)) : ℝ :=
   (∑ j : Fin kStops, τ j) + seq.fixedTransitTime + lam * dwellRisk seq τ
 theorem dwellScalarCost_def (lam : ℝ) (τ : EuclideanSpace ℝ (Fin kStops)) :
     dwellScalarCost seq lam τ =
       (∑ j : Fin kStops, τ j) + seq.fixedTransitTime + lam * dwellRisk seq τ := rfl
 /-- Forward terminal state starting from transit arc `r` with incoming state `P`. -/
-noncomputable def forwardTerminalState (τ : EuclideanSpace ℝ (Fin kStops)) (r : ℕ)
+@[expose] noncomputable def forwardTerminalState (τ : EuclideanSpace ℝ (Fin kStops)) (r : ℕ)
     (P : EuclideanSpace ℝ (Fin m.n)) : EuclideanSpace ℝ (Fin m.n) :=
   if hr : r < kStops then
     let j : Fin kStops := ⟨r, hr⟩

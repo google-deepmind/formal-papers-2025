@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Katherine J. Pearce, Anna Yesypenko, James
    Levitt, Per-Gunnar Martinsson, "Randomized Block Low-Rank Matrix Compression by Tagging",
-   arXiv:2501.05528, https://arxiv.org/abs/2501.05528, DOI: https://doi.org/10.1137/25m175857x.
+   arXiv:2501.05528v2, https://arxiv.org/abs/2501.05528v2, DOI: https://doi.org/10.1137/25m175857x.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 # Core Definitions for Uniform BLR Compression by Tagging
 
 Foundational definitions and algebraic lemmas for randomized compression of strongly admissible
-uniform Block Low-Rank (BLR) matrices in `arXiv:2501.05528` (*"Randomized Rank-Structured
+uniform Block Low-Rank (BLR) matrices in `arXiv:2501.05528v2` (*"Randomized Rank-Structured
 Matrix Compression by Tagging"* / *"Randomized Block Low-Rank Matrix Compression by Tagging"*
 by Katherine J. Pearce, Anna Yesypenko, James Levitt, and Per-Gunnar Martinsson):
 
@@ -62,14 +62,14 @@ by Katherine J. Pearce, Anna Yesypenko, James Levitt, and Per-Gunnar Martinsson)
 
 ## Source correspondence
 
-- `sec_bg.tex`, Sections `\label{sec:preliminaries_on_basis}` and `\label{sec:blr_main}`:
+- `sec_bg.tex`, Sections 2.3 and 2.5:
   - `\col(\mB, k)` and `\nullsp(\mB, k)`: `colBasis`, `nullBasis`.
   - Neighbor sets `\mathcal{N}_\ell` and far-field
     `\mathcal{F}_\ell = [b] \setminus \mathcal{N}_\ell`: `closedNeighbors`, `farField`.
   - `fig_BLR2_matrix.tex`: `oneDimNeighborGraph`,
     `card_closedNeighbors_oneDimNeighborGraph_le`, `closedNeighbors_oneDim_eight_two`,
     `farField_oneDim_eight_two`.
-  - `\label{eq:uniformBLRfull}` and `\label{eq:discrepancymatrix}`:
+  - Eq. (2.5) and Eq. (2.9):
     `blockDiagMat`, `UniformBLRFactors`, `UniformBLRFactors.toMatrix`, `discrepancyMatrix`.
 
 ## Formalization Notes
@@ -77,7 +77,7 @@ by Katherine J. Pearce, Anna Yesypenko, James Levitt, and Per-Gunnar Martinsson)
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix ComplexOrder
 
@@ -92,6 +92,7 @@ variable {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
 /-- Orthonormal column-space basis operator `col(B, k)`: returns an `m × k` matrix with
 orthonormal columns formed from the leading `k` columns of a unitary QR factor of `B`. When
 `B.rank ≤ k`, its column space contains the column space of `B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def colBasis (B : Matrix (Fin m) (Fin n) 𝕜) (k : ℕ) (hkm : k ≤ m) :
     Matrix (Fin m) (Fin k) 𝕜 :=
   ((Matrix.exists_unitary_colBasis B).choose : Matrix (Fin m) (Fin m) 𝕜).submatrix
@@ -102,7 +103,7 @@ noncomputable def colBasis (B : Matrix (Fin m) (Fin n) 𝕜) (k : ℕ) (hkm : k 
 theorem colBasis_def (B : Matrix (Fin m) (Fin n) 𝕜) (k : ℕ) (hkm : k ≤ m) :
     colBasis B k hkm =
       ((Matrix.exists_unitary_colBasis B).choose : Matrix (Fin m) (Fin m) 𝕜).submatrix
-        id (Fin.castLE hkm) := rfl
+        id (Fin.castLE hkm) := by rfl
 
 /-- The columns of `colBasis B k hkm` are orthonormal (`Qᴴ * Q = 1`). -/
 theorem colBasis_isUnitaryCols (B : Matrix (Fin m) (Fin n) 𝕜) (k : ℕ) (hkm : k ≤ m) :
@@ -168,6 +169,7 @@ theorem range_mulVecLin_le_colBasis (B : Matrix (Fin m) (Fin n) 𝕜) (k : ℕ)
 /-- Orthonormal null-space basis operator `null(B, k)`: returns an `n × k` matrix whose columns
 are the trailing `k` columns of a unitary row-basis factor of `B`. When `B.rank + k ≤ n`, its
 columns are orthonormal and lie in `ker(B)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nullBasis (B : Matrix (Fin m) (Fin n) 𝕜) (k : ℕ) (hkn : k ≤ n) :
     Matrix (Fin n) (Fin k) 𝕜 :=
   ((Matrix.exists_unitary_rowBasis B).choose : Matrix (Fin n) (Fin n) 𝕜).submatrix
@@ -177,7 +179,7 @@ noncomputable def nullBasis (B : Matrix (Fin m) (Fin n) 𝕜) (k : ℕ) (hkn : k
 theorem nullBasis_def (B : Matrix (Fin m) (Fin n) 𝕜) (k : ℕ) (hkn : k ≤ n) :
     nullBasis B k hkn =
       ((Matrix.exists_unitary_rowBasis B).choose : Matrix (Fin n) (Fin n) 𝕜).submatrix
-        id (fun t : Fin k ↦ ⟨(n - k) + t.1, by omega⟩) := rfl
+        id (fun t : Fin k ↦ ⟨(n - k) + t.1, by omega⟩) := by rfl
 
 /-- The columns of `nullBasis B k hkn` are orthonormal (`Zᴴ * Z = 1`). -/
 theorem nullBasis_isUnitaryCols (B : Matrix (Fin m) (Fin n) 𝕜) (k : ℕ) (hkn : k ≤ n) :
@@ -235,6 +237,7 @@ section BlockStructure
 
 /-- The `(i, j)` subblock of size `m × n` extracted from a `b × b` block-partitioned matrix
 `A : Matrix (Fin b × Fin m) (Fin b × Fin n) 𝕜`. -/
+@[nolint defsWithUnderscore]
 def blockSubmatrix {b m n : ℕ} {𝕜 : Type*}
     (A : Matrix (Fin b × Fin m) (Fin b × Fin n) 𝕜) (i j : Fin b) :
     Matrix (Fin m) (Fin n) 𝕜 :=
@@ -243,13 +246,13 @@ def blockSubmatrix {b m n : ℕ} {𝕜 : Type*}
 /-- Definitional formula for `blockSubmatrix`. -/
 theorem blockSubmatrix_def {b m n : ℕ} {𝕜 : Type*}
     (A : Matrix (Fin b × Fin m) (Fin b × Fin n) 𝕜) (i j : Fin b) :
-    blockSubmatrix A i j = A.submatrix (Prod.mk i) (Prod.mk j) := rfl
+    blockSubmatrix A i j = A.submatrix (Prod.mk i) (Prod.mk j) := by rfl
 
 /-- Entrywise evaluation of `blockSubmatrix`. -/
 @[simp, grind =]
 theorem blockSubmatrix_apply {b m n : ℕ} {𝕜 : Type*}
     (A : Matrix (Fin b × Fin m) (Fin b × Fin n) 𝕜) (i j : Fin b) (r : Fin m) (c : Fin n) :
-    blockSubmatrix A i j r c = A (i, r) (j, c) := rfl
+    blockSubmatrix A i j r c = A (i, r) (j, c) := by rfl
 
 /-- Extensionality for `b × b` block-partitioned matrices: two matrices are equal if and only if
 all of their `m × n` subblocks agree. -/
@@ -261,19 +264,20 @@ theorem blockSubmatrix_ext {b m n : ℕ} {𝕜 : Type*}
 
 /-- The `i`-th block-row `Y(I_i, :)` of size `m × α` extracted from a row-partitioned matrix
 `Y : Matrix (Fin b × Fin m) α 𝕜`. -/
+@[nolint defsWithUnderscore]
 def rowBlock {b m : ℕ} {α 𝕜 : Type*} (Y : Matrix (Fin b × Fin m) α 𝕜) (i : Fin b) :
     Matrix (Fin m) α 𝕜 :=
   Y.submatrix (Prod.mk i) id
 
 /-- Definitional formula for `rowBlock`. -/
 theorem rowBlock_def {b m : ℕ} {α 𝕜 : Type*} (Y : Matrix (Fin b × Fin m) α 𝕜) (i : Fin b) :
-    rowBlock Y i = Y.submatrix (Prod.mk i) id := rfl
+    rowBlock Y i = Y.submatrix (Prod.mk i) id := by rfl
 
 /-- Entrywise evaluation of `rowBlock`. -/
 @[simp, grind =]
 theorem rowBlock_apply {b m : ℕ} {α 𝕜 : Type*} (Y : Matrix (Fin b × Fin m) α 𝕜)
     (i : Fin b) (r : Fin m) (c : α) :
-    rowBlock Y i r c = Y (i, r) c := rfl
+    rowBlock Y i r c = Y (i, r) c := by rfl
 
 /-- Extensionality for row-partitioned matrices via `rowBlock`. -/
 theorem rowBlock_ext {b m : ℕ} {α 𝕜 : Type*} {Y Z : Matrix (Fin b × Fin m) α 𝕜}
@@ -284,12 +288,12 @@ theorem rowBlock_ext {b m : ℕ} {α 𝕜 : Type*} {Y Z : Matrix (Fin b × Fin m
 @[simp, grind =]
 theorem rowBlock_add {b m : ℕ} {α 𝕜 : Type*} [Add 𝕜]
     (Y Z : Matrix (Fin b × Fin m) α 𝕜) (i : Fin b) :
-    rowBlock (Y + Z) i = rowBlock Y i + rowBlock Z i := rfl
+    rowBlock (Y + Z) i = rowBlock Y i + rowBlock Z i := by rfl
 
 @[simp, grind =]
 theorem rowBlock_smul {b m : ℕ} {α R 𝕜 : Type*} [SMul R 𝕜]
     (a : R) (Y : Matrix (Fin b × Fin m) α 𝕜) (i : Fin b) :
-    rowBlock (a • Y) i = a • rowBlock Y i := rfl
+    rowBlock (a • Y) i = a • rowBlock Y i := by rfl
 
 @[simp, grind =]
 theorem rowBlock_sum {b m : ℕ} {α ι 𝕜 : Type*} [AddCommMonoid 𝕜]
@@ -301,12 +305,12 @@ theorem rowBlock_sum {b m : ℕ} {α ι 𝕜 : Type*} [AddCommMonoid 𝕜]
 @[simp, grind =]
 theorem blockSubmatrix_conjTranspose {b m n : ℕ} {𝕜 : Type*} [Star 𝕜]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin n) 𝕜) (i : Fin b) (j : Fin b) :
-    blockSubmatrix Aᴴ i j = (blockSubmatrix A j i)ᴴ := rfl
+    blockSubmatrix Aᴴ i j = (blockSubmatrix A j i)ᴴ := by rfl
 
 @[simp, grind =]
 theorem blockSubmatrix_add {b m n : ℕ} {𝕜 : Type*} [Add 𝕜]
     (A B : Matrix (Fin b × Fin m) (Fin b × Fin n) 𝕜) (i : Fin b) (j : Fin b) :
-    blockSubmatrix (A + B) i j = blockSubmatrix A i j + blockSubmatrix B i j := rfl
+    blockSubmatrix (A + B) i j = blockSubmatrix A i j + blockSubmatrix B i j := by rfl
 
 @[simp, grind =]
 theorem blockSubmatrix_one_eq {b m : ℕ} {𝕜 : Type*} [Zero 𝕜] [One 𝕜] (i : Fin b) :
@@ -341,22 +345,24 @@ theorem rowBlock_mul_apply {b m p : ℕ} {α 𝕜 : Type*} [Semiring 𝕜]
 
 /-- Closed neighbor index set `𝒩_i = {i} ∪ {j | G.Adj i j}` of block `i` in a symmetric
 block-neighbor graph `G : SimpleGraph (Fin b)`. -/
+@[expose, nolint defsWithUnderscore]
 def closedNeighbors {b : ℕ} (G : SimpleGraph (Fin b)) [DecidableRel G.Adj] (i : Fin b) :
     Finset (Fin b) :=
   insert i (G.neighborFinset i)
 
 /-- Far-field admissible index set `ℱ_i = [b] \ 𝒩_i` of block `i`. -/
+@[expose, nolint defsWithUnderscore]
 def farField {b : ℕ} (G : SimpleGraph (Fin b)) [DecidableRel G.Adj] (i : Fin b) :
     Finset (Fin b) :=
   Finset.univ \ closedNeighbors G i
 
 /-- Definitional formula for `closedNeighbors`. -/
 theorem closedNeighbors_def {b : ℕ} (G : SimpleGraph (Fin b)) [DecidableRel G.Adj] (i : Fin b) :
-    closedNeighbors G i = insert i (G.neighborFinset i) := rfl
+    closedNeighbors G i = insert i (G.neighborFinset i) := by rfl
 
 /-- Definitional formula for `farField`. -/
 theorem farField_def {b : ℕ} (G : SimpleGraph (Fin b)) [DecidableRel G.Adj] (i : Fin b) :
-    farField G i = Finset.univ \ closedNeighbors G i := rfl
+    farField G i = Finset.univ \ closedNeighbors G i := by rfl
 
 /-- Every block is a neighbor of itself (`i ∈ 𝒩_i`). -/
 @[simp]
@@ -405,11 +411,13 @@ theorem sum_univ_eq_closedNeighbors_add_farField {b : ℕ} {M : Type*} [AddCommM
 
 /-- Standard 1D strong-admissibility neighbor graph on `b` ordered blocks, where distinct blocks
 `i ≠ j` are neighbors iff `|i - j| ≤ 1` (`|𝒩_i| ≤ 3 = 3^1`). -/
+@[expose, nolint defsWithUnderscore]
 def oneDimNeighborGraph (b : ℕ) : SimpleGraph (Fin b) where
   Adj i j := i ≠ j ∧ Int.natAbs ((i : ℤ) - (j : ℤ)) ≤ 1
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by omega⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelOneDimNeighborGraphAdj (b : ℕ) :
     DecidableRel (oneDimNeighborGraph b).Adj :=
   fun i j ↦ inferInstanceAs (Decidable (i ≠ j ∧ Int.natAbs ((i : ℤ) - (j : ℤ)) ≤ 1))
@@ -459,6 +467,7 @@ section UniformBLRDefs
 
 /-- Block-diagonal matrix `diag(U_1, ..., U_b)` of size `(b * m) × (b * k)` assembled from
 `b` local basis matrices `U i : Matrix (Fin m) (Fin k) 𝕜`. -/
+@[nolint defsWithUnderscore]
 def blockDiagMat {b m k : ℕ} {𝕜 : Type*} [Zero 𝕜]
     (U : Fin b → Matrix (Fin m) (Fin k) 𝕜) :
     Matrix (Fin b × Fin m) (Fin b × Fin k) 𝕜 :=
@@ -467,7 +476,7 @@ def blockDiagMat {b m k : ℕ} {𝕜 : Type*} [Zero 𝕜]
 /-- Definitional formula for `blockDiagMat`. -/
 theorem blockDiagMat_def {b m k : ℕ} {𝕜 : Type*} [Zero 𝕜]
     (U : Fin b → Matrix (Fin m) (Fin k) 𝕜) :
-    blockDiagMat U = Matrix.of fun (i, r) (j, c) ↦ if i = j then U i r c else 0 := rfl
+    blockDiagMat U = Matrix.of fun (i, r) (j, c) ↦ if i = j then U i r c else 0 := by rfl
 
 @[simp, grind =]
 theorem blockDiagMat_apply_eq {b m k : ℕ} {𝕜 : Type*} [Zero 𝕜]
@@ -567,8 +576,12 @@ structure UniformBLRFactors (b m k : ℕ) (𝕜 : Type*) where
   /-- Block-sparse near-field discrepancy matrix `B = A - U * Ã * Vᴴ`. -/
   B : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜
 
+attribute [nolint defsWithUnderscore]
+  UniformBLRFactors.U UniformBLRFactors.V UniformBLRFactors.Atilde UniformBLRFactors.B
+
 /-- Assembled `(b * m) × (b * m)` matrix `blockDiagMat U * Ã * (blockDiagMat V)ᴴ + B` of a
 `UniformBLRFactors` decomposition, expressed directly via `Matrix.h2OneLevelMatrix`. -/
+@[nolint defsWithUnderscore]
 def UniformBLRFactors.toMatrix {b m k : ℕ} {𝕜 : Type*} [Semiring 𝕜] [StarRing 𝕜]
     (F : UniformBLRFactors b m k 𝕜) :
     Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜 :=
@@ -600,6 +613,7 @@ theorem UniformBLRFactors.blockSubmatrix_toMatrix {b m k : ℕ} {𝕜 : Type*} [
 /-- Near-field discrepancy matrix `B` for `A` with respect to neighbor graph `G` and shared
 bases `U, V`: equals `A_{i, j} - U_i * (U_iᴴ * A_{i, j} * V_j) * V_jᴴ` on near-field blocks
 `i ∈ 𝒩_j`, and `0` on all far-field blocks `i ∉ 𝒩_j`. -/
+@[nolint defsWithUnderscore]
 def discrepancyMatrix {b m k : ℕ} {𝕜 : Type*} [CommRing 𝕜] [StarRing 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)

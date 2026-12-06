@@ -10,7 +10,6 @@ module
 -/
 
 public import PaperLib.Analysis.Bifurcation.Basic
-public import PaperLib.Analysis.Bifurcation.ScalarNormalForm
 public import PaperLib.Analysis.ODE.AutonomousFlow
 public import PaperLib.Analysis.ODE.LotkaVolterra.Logistic
 public import PaperLib.Analysis.ReproducingKernel.ProductKernel
@@ -50,8 +49,8 @@ synthetic ODE benchmarks (§5.1.B–C) from Cutforth, Fan, Zahtila, Doostan, and
    `toy_gaussian_multiModalID_exact`).
 2. **Pitchfork bifurcation ODE benchmark** (`§5.1.B`): `pitchforkRHS` equilibria and stability
    derivatives, supercritical pitchfork bifurcation at `0` via `Bifurcation.IsBifurcationPoint`
-   and `Bifurcation.exists_pitchfork_supercritical`, exact closed-form global forward solution
-   `pitchforkSol` with uniqueness via `ODE.eqOn_Ici_of_contDiffOn_open`, branch limits
+   and coupled branch `exists_pitchfork_supercritical_pitchforkRHS`, exact closed-form forward
+   solution `pitchforkSol` with uniqueness via `ODE.eqOn_Ici_of_contDiffOn_open`, branch limits
    `tendsto_pitchforkSol_pos` / `_neg` to `±√ξ`, and initial law
    `pitchforkInitMeasure = 10⁻³ × Uniform{-1, 1}` reaching `+√ξ` and `-√ξ` with probability `1/2`.
 3. **Stochastic Lotka–Volterra ODE benchmark** (`§5.1.C`): `lotkaVolterraRHS` linked to
@@ -93,7 +92,7 @@ synthetic ODE benchmarks (§5.1.B–C) from Cutforth, Fan, Zahtila, Doostan, and
 
 ## Source correspondence
 
-- `sections/3-method.tex`, §3.4 (`eq:toy`, `eq:T`, lines 191–227) & `sections/5-experiments.tex`,
+- `sections/3-method.tex`, §3.4 (Eqs. (19)–(20), lines 191–227) & `sections/5-experiments.tex`,
   §5.1.A, §5.2 (lines 15–26, 87): `bimodalSignedParam`, `bimodalQuadraticMatrix`,
   `rank_bimodalQuadraticMatrix_*`, `gaussianKernelMatrix`, `posDef_gaussianKernelMatrix`,
   `gaussianConvMatrix`, `isUnit_gaussianConvMatrix`, `toy_gaussian_*`,
@@ -103,7 +102,7 @@ synthetic ODE benchmarks (§5.1.B–C) from Cutforth, Fan, Zahtila, Doostan, and
   `exists_pitchfork_supercritical_pitchforkRHS`, `pitchforkSol`, `hasDerivAt_pitchforkSol`,
   `eqOn_pitchforkSol_of_hasDerivWithinAt`, `tendsto_pitchforkSol_{pos,neg}`,
   `pitchforkInitMeasure`, `pitchforkInitMeasure_tendsto_{pos,neg}`.
-- `sections/5-experiments.tex`, §5.1.C (lines 39–79, Eq. `eqn:mix_lotka`): `lotkaVolterraRHS`,
+- `sections/5-experiments.tex`, §5.1.C (lines 39–79, Eq. (33)): `lotkaVolterraRHS`,
   `lotkaVolterraRHS_eq_field`, `isLogisticLotkaVolterraSol_iff_lotkaVolterraRHS`,
   `lotkaModeParams`, `lotkaHyperplaneScore`, `lotkaPrintedPhi`,
   `lotkaPrintedPhi_not_unitInterval_on_unitSquare`, `lotkaLogisticPhi`,
@@ -140,7 +139,8 @@ open scoped Matrix Topology
 section ToyBimodalAndGaussian
 
 /-- Mode-signed parameter `(-ξ)` in mode `0` and `(+ξ)` in mode `1` for `bimodalQuadraticQoI`. -/
-@[expose] def bimodalSignedParam (ξ : ℝ) (ω : Fin 2) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def bimodalSignedParam (ξ : ℝ) (ω : Fin 2) : ℝ :=
   if ω = 0 then -ξ else ξ
 
 /-- Definitional formula for `bimodalSignedParam`. -/
@@ -167,7 +167,8 @@ theorem bimodalQuadraticQoI_eq_sq_add_signed {M : ℕ} (x : Fin M → ℝ) (ξ :
   fin_cases ω <;> simp [bimodalQuadraticQoI_apply, sub_eq_add_neg]
 
 /-- Bimodal quadratic snapshot matrix assembling `N` evaluations across `M` spatial grid nodes. -/
-@[expose] def bimodalQuadraticMatrix {M N : ℕ} (x : Fin M → ℝ) (ξ : Fin N → ℝ)
+@[expose, nolint defsWithUnderscore]
+def bimodalQuadraticMatrix {M N : ℕ} (x : Fin M → ℝ) (ξ : Fin N → ℝ)
     (ω : Fin N → Fin 2) : Matrix (Fin M) (Fin N) ℝ :=
   Matrix.of fun i j ↦ bimodalQuadraticQoI x (ξ j) (ω j) i
 
@@ -265,7 +266,8 @@ theorem rank_bimodalQuadraticMatrix_eq_three_of_nonneg {M N : ℕ} {x : Fin M �
 
 /-- Unnormalized Gaussian kernel matrix `K_{ij} = exp(-(x_i - x_j)^2 / (2 σ^2))`, realized as the
 canonical RKHS Gram matrix `RKHS.gramMatrix (RKHS.gaussianKernel (Real.sqrt 2 * σ)) x`. -/
-@[expose] noncomputable def gaussianKernelMatrix {M : ℕ} (x : Fin M → ℝ) (σ : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def gaussianKernelMatrix {M : ℕ} (x : Fin M → ℝ) (σ : ℝ) :
     Matrix (Fin M) (Fin M) ℝ :=
   RKHS.gramMatrix (RKHS.gaussianKernel (Real.sqrt 2 * σ)) x
 
@@ -318,7 +320,8 @@ theorem posDef_gaussianKernelMatrix {M : ℕ} {x : Fin M → ℝ} (hx : Function
   exact (RKHS.isStrictPdKernel_gaussianKernel hbw).posDef_gramMatrix hx
 
 /-- Row-normalization factor `Z_i = ∑ j, exp(-(x_i - x_j)^2 / (2 σ^2))` at spatial node `i`. -/
-@[expose] noncomputable def gaussianRowNorm {M : ℕ} (x : Fin M → ℝ) (σ : ℝ) (i : Fin M) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def gaussianRowNorm {M : ℕ} (x : Fin M → ℝ) (σ : ℝ) (i : Fin M) : ℝ :=
   ∑ j : Fin M, Real.exp (-((x i - x j) ^ 2) / (2 * σ ^ 2))
 
 /-- Definitional formula for `gaussianRowNorm`. -/
@@ -339,7 +342,8 @@ theorem gaussianRowNorm_pos {M : ℕ} (x : Fin M → ℝ) (σ : ℝ) (i : Fin M)
   lt_of_lt_of_le zero_lt_one (one_le_gaussianRowNorm x σ i)
 
 /-- Row-normalized Gaussian convolution matrix `T_{ij} = exp(-(x_i - x_j)^2 / (2 σ^2)) / Z_i`. -/
-@[expose] noncomputable def gaussianConvMatrix {M : ℕ} (x : Fin M → ℝ) (σ : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def gaussianConvMatrix {M : ℕ} (x : Fin M → ℝ) (σ : ℝ) :
     Matrix (Fin M) (Fin M) ℝ :=
   Matrix.of fun i j ↦ Real.exp (-((x i - x j) ^ 2) / (2 * σ ^ 2)) / gaussianRowNorm x σ i
 
@@ -518,7 +522,8 @@ end ToyBimodalAndGaussian
 section PitchforkBenchmark
 
 /-- Scalar pitchfork bifurcation vector field `f_ξ(x) = ξ * x - x^3`. -/
-@[expose] def pitchforkRHS (ξ x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def pitchforkRHS (ξ x : ℝ) : ℝ :=
   ξ * x - x ^ 3
 
 /-- Definitional formula for `pitchforkRHS`. -/
@@ -619,23 +624,55 @@ theorem isBifurcationPoint_pitchforkRHS_zero :
   exact ⟨by rw [pitchforkRHS_def]; ring, hs⟩
 
 /-- Supercritical pitchfork normal-form bifurcation theorem specialized to `pitchforkRHS`:
-local `C^∞` branch `μCurve` with `μCurve 0 = 0`, `deriv μCurve 0 = 0`,
-`deriv (deriv μCurve) 0 = 2 > 0`, and `1`-to-`3` equilibrium multiplicity across `ξ = 0`. -/
+local `C^∞` branch `μCurve` satisfying `f (μCurve u, u) = 0` with `μCurve 0 = 0`,
+`deriv μCurve 0 = 0`, `deriv (deriv μCurve) 0 = 2 > 0`, and `1`-to-`3` equilibrium multiplicity
+across `ξ = 0`. -/
 theorem exists_pitchfork_supercritical_pitchforkRHS :
     let f : ℝ × ℝ → ℝ := fun p ↦ pitchforkRHS p.1 p.2
     ∃ ε > (0 : ℝ), ∃ η > (0 : ℝ), ∃ μCurve : ℝ → ℝ,
       ContDiffOn ℝ ((⊤ : ℕ∞) : WithTop ℕ∞) μCurve (Ioo (-ε) ε) ∧
       μCurve 0 = 0 ∧ deriv μCurve 0 = 0 ∧ deriv (deriv μCurve) 0 = 2 ∧
+      (∀ u ∈ Ioo (-ε) ε, f (μCurve u, u) = 0) ∧
       (∀ μ ∈ Ioc (-η) 0, {u ∈ Ioo (-ε) ε | f (μ, u) = 0} = {0}) ∧
       (∃ η₀ ∈ Ioo 0 η, ∀ μ ∈ Ioo 0 η₀,
         ∃ u₁ ∈ Ioo (-ε) 0, ∃ u₂ ∈ Ioo 0 ε, {u ∈ Ioo (-ε) ε | f (μ, u) = 0} = {0, u₁, u₂}) := by
   intro f
-  simp only [f, pitchforkRHS_def]
-  exact Bifurcation.exists_supercritical_pitchfork_witness
+  let μCurve : ℝ → ℝ := fun u ↦ u ^ 2
+  have hderiv1 : ∀ x : ℝ, deriv μCurve x = 2 * x := fun x ↦ by
+    simp [μCurve]
+  have hd1 : deriv μCurve = fun x : ℝ ↦ 2 * x := funext hderiv1
+  have hderiv2 : deriv (deriv μCurve) 0 = 2 := by
+    rw [hd1]
+    simp
+  refine ⟨1, one_pos, 1, one_pos, μCurve, (contDiff_id.pow 2).contDiffOn,
+    by norm_num [μCurve], by simp [hderiv1], hderiv2, fun u _ ↦ ?_, fun μ hμ ↦ ?_,
+    1 / 2, by norm_num, fun μ hμ ↦ ?_⟩
+  · simp [f, μCurve, pitchforkRHS_def]; ring
+  · ext u
+    simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff]
+    refine ⟨fun ⟨_, hf0⟩ ↦ ?_, fun hu ↦ ⟨⟨by linarith, by linarith⟩, by rw [hu]; simp [f]⟩⟩
+    have hmem : u ∈ ({x : ℝ | pitchforkRHS μ x = 0} : Set ℝ) := hf0
+    rw [setOf_pitchforkRHS_eq_zero_of_nonpos hμ.2] at hmem
+    exact hmem
+  · have hsqrt_pos : 0 < Real.sqrt μ := Real.sqrt_pos.mpr hμ.1
+    have hsqrt_lt : Real.sqrt μ < 1 := by
+      rw [← Real.sqrt_one]
+      exact Real.sqrt_lt_sqrt hμ.1.le (by linarith [hμ.2])
+    refine ⟨-Real.sqrt μ, ⟨by linarith, by linarith⟩, Real.sqrt μ, ⟨hsqrt_pos, hsqrt_lt⟩, ?_⟩
+    ext u
+    simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
+    refine ⟨fun ⟨_, hf0⟩ ↦ ?_, fun hu ↦ ?_⟩
+    · have heq := (pitchforkRHS_eq_zero_iff_of_pos hμ.1 (x := u)).mp hf0
+      rcases heq with rfl | rfl | rfl <;> [left; right; right] <;> simp
+    · refine ⟨?_, ?_⟩
+      · rcases hu with rfl | rfl | rfl <;> constructor <;> linarith
+      · exact (pitchforkRHS_eq_zero_iff_of_pos hμ.1 (x := u)).mpr
+          (by rcases hu with rfl | rfl | rfl <;> [left; (right; right); (right; left)] <;> rfl)
 
 /-- Exact closed-form forward solution `x(t) = x₀ / √(x₀² / ξ + (1 - x₀² / ξ) exp(-2 ξ t))` of
 the pitchfork ODE `x'(t) = ξ x - x^3` with `x(0) = x₀`. -/
-@[expose] noncomputable def pitchforkSol (ξ x₀ t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def pitchforkSol (ξ x₀ t : ℝ) : ℝ :=
   x₀ / Real.sqrt (x₀ ^ 2 / ξ + (1 - x₀ ^ 2 / ξ) * Real.exp (-2 * ξ * t))
 
 /-- Definitional formula for `pitchforkSol`. -/
@@ -742,7 +779,8 @@ theorem tendsto_pitchforkSol_neg {ξ x₀ : ℝ} (hξ : 0 < ξ) (hx₀ : x₀ < 
 
 /-- Initial-data law `10⁻³ × Uniform{-1, 1}` on `ℝ` (`sections/5-experiments.tex`, §5.1.B line 32).
 -/
-@[expose] noncomputable def pitchforkInitMeasure : Measure ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def pitchforkInitMeasure : Measure ℝ :=
   Measure.map (fun s : ℝ ↦ (10 : ℝ) ^ (-3 : ℤ) * s)
     (Measure.uniformOfFinset ({(-1 : ℝ), 1} : Finset ℝ))
 
@@ -830,7 +868,8 @@ section LotkaVolterraBenchmark
 open PaperLib
 
 /-- Predator–prey Lotka–Volterra vector field with logistic prey carrying capacity. -/
-@[expose] noncomputable def lotkaVolterraRHS (α K β γ : ℝ) (u : Fin 2 → ℝ) : Fin 2 → ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lotkaVolterraRHS (α K β γ : ℝ) (u : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![α * u 0 * (1 - u 0 / K) - β * u 0 * u 1, β * u 0 * u 1 - γ * u 1]
 
 /-- Definitional formula for `lotkaVolterraRHS`. -/
@@ -898,7 +937,8 @@ theorem lotkaVolterraRHS_coexistence_eq_zero {α K β γ : ℝ} (hK : K ≠ 0) (
 
 /-- Two-mode parameter branches `(α, K, β, γ) : Fin 4 → ℝ` of the stochastic Lotka–Volterra
 mixture. -/
-@[expose] noncomputable def lotkaModeParams (ξ : Fin 2 → ℝ) (k : Fin 2) : Fin 4 → ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lotkaModeParams (ξ : Fin 2 → ℝ) (k : Fin 2) : Fin 4 → ℝ :=
   if k = 0 then ![1 / 2, 5, 2 + (1 / 2) * (ξ 0 + ξ 1), 1]
   else ![1 / 2, 10, (1 / 4) * (ξ 0 + ξ 1), 1]
 
@@ -927,7 +967,8 @@ theorem lotkaModeParams_zero_ne_one (ξ : Fin 2 → ℝ) :
   norm_num [lotkaModeParams_zero, lotkaModeParams_one] at h1
 
 /-- Affine hyperplane score `(10 / √2) * (ξ₀ + ξ₁) - (5√2 - 1/2)` on `ξ : Fin 2 → ℝ`. -/
-@[expose] noncomputable def lotkaHyperplaneScore (ξ : Fin 2 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lotkaHyperplaneScore (ξ : Fin 2 → ℝ) : ℝ :=
   (10 / Real.sqrt 2) * (ξ 0 + ξ 1) - (5 * Real.sqrt 2 - 1 / 2)
 
 /-- Definitional formula for `lotkaHyperplaneScore`. -/
@@ -945,7 +986,8 @@ theorem lotkaHyperplaneScore_eq (ξ : Fin 2 → ℝ) :
 
 /-- Literal rational expression `1 / (1 + lotkaHyperplaneScore ξ)` printed without the logistic
 exponential. -/
-@[expose] noncomputable def lotkaPrintedPhi (ξ : Fin 2 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lotkaPrintedPhi (ξ : Fin 2 → ℝ) : ℝ :=
   1 / (1 + lotkaHyperplaneScore ξ)
 
 /-- Definitional formula for `lotkaPrintedPhi`. -/
@@ -997,7 +1039,8 @@ theorem lotkaPrintedPhi_not_unitInterval_on_unitSquare :
     dsimp [t]; field_simp [hsqrt_pos.ne']; ring
 
 /-- Smooth logistic sigmoid mixture weight `1 / (1 + exp(-lotkaHyperplaneScore ξ))`. -/
-@[expose] noncomputable def lotkaLogisticPhi (ξ : Fin 2 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lotkaLogisticPhi (ξ : Fin 2 → ℝ) : ℝ :=
   1 / (1 + Real.exp (-lotkaHyperplaneScore ξ))
 
 /-- Definitional formula for `lotkaLogisticPhi`. -/
@@ -1061,7 +1104,8 @@ theorem integral_condMixtureDensity_lotkaLogistic_eq_one {E : Type*} [Measurable
 
 /-- Predicate asserting global existence, strict positivity, and uniqueness of the forward
 solution to `lotkaVolterraRHS (p 0) (p 1) (p 2) (p 3)` starting from `(1 / 2, 1 / 2)`. -/
-@[expose] def HasUniqueLotkaGlobalPos (p : Fin 4 → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def HasUniqueLotkaGlobalPos (p : Fin 4 → ℝ) : Prop :=
   ∃ x y : ℝ → ℝ, x 0 = 1 / 2 ∧ y 0 = 1 / 2 ∧
     (∀ t ∈ Ici (0 : ℝ),
       HasDerivAt (fun s ↦ ![x s, y s])
@@ -1167,9 +1211,10 @@ theorem existsUnique_lotkaMode1_global_pos {ξ : Fin 2 → ℝ} (hξ_pos : 0 < �
     (by simp) (by simp) (by rw [hp2]; linarith) (by simp)
 
 /-- Discrete two-mode mixture probability measure on parameter space `(α, K, β, γ) : Fin 4 → ℝ`
-(`sections/5-experiments.tex`, §5.1.C Eq. `eqn:mix_lotka`) using the smooth logistic weight
+(`sections/5-experiments.tex`, §5.1.C, Eq. (33)) using the smooth logistic weight
 `lotkaLogisticPhi ξ`. -/
-@[expose] noncomputable def lotkaMixtureMeasure (ξ : Fin 2 → ℝ) : Measure (Fin 4 → ℝ) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lotkaMixtureMeasure (ξ : Fin 2 → ℝ) : Measure (Fin 4 → ℝ) :=
   Measure.map (lotkaModeParams ξ) (simplexFinMeasure (isSimplexWeights_lotkaLogistic ξ))
 
 /-- Definitional formula for `lotkaMixtureMeasure`. -/

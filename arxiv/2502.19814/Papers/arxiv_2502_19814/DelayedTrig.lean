@@ -58,7 +58,8 @@ Nazim I. Mahmudov, *Explicit solution of second-order delayed discrete equations
   `Papers.arxiv_2502_19814.delayedSin_zero_left`,
   `Papers.arxiv_2502_19814.delayedCos_zero_left`.
 - `Papers.arxiv_2502_19814.norm_determiningMatrix_le`,
-  `Papers.arxiv_2502_19814.delayedSinBound`, `Papers.arxiv_2502_19814.delayedCosBound`,
+  `Papers.arxiv_2502_19814.delayedSinBound`, `Papers.arxiv_2502_19814.delayedSinBound_def`,
+  `Papers.arxiv_2502_19814.delayedCosBound`, `Papers.arxiv_2502_19814.delayedCosBound_def`,
   `Papers.arxiv_2502_19814.norm_delayedSin_le`, `Papers.arxiv_2502_19814.norm_delayedCos_le`,
   `Papers.arxiv_2502_19814.delayedSinBound_le_pow`,
   `Papers.arxiv_2502_19814.delayedCosBound_le_pow`.
@@ -77,9 +78,24 @@ Anchored to compiled `main.tex`:
   `delayedSinBound`, `delayedCosBound`, `norm_delayedSin_le`, `norm_delayedCos_le`.
 - Section 3 Lemma 8, Eqs. (3.2)–(3.5) (lines 979–1120):
   `fwdDiff_delayedCos`, `fwdDiff_delayedSin`, `fwdDiffSq_delayedCos`, `fwdDiffSq_delayedSin`.
+
+## Formalization Notes
+
+- Section 2, Definition 4 (lines 366–391): the outer summation limits `\lfloor (t - 1) / (m + 2)
+  \rfloor` and `\lfloor t / (m + 2) \rfloor` omit nonzero terms when `A ≠ 0`
+  (`not_delayedSin_trunc_paper`); `delayedSin` and `delayedCos` follow Definition 5
+  (lines 576–599).
+- Section 2, Lemma 6, Eq. (2.3) (lines 601–640): `main.tex` leaves `l_s(t)` and `l_c(t)`
+  unexpanded in Eq. (2.3) and writes `\lfloor (t - m - 1) / (m + 2) \rfloor` in the proof (which
+  drops nonzero terms even at `t = 1, m = 1`); formalized concretely via `delayedSinBound` and
+  `delayedCosBound` (`norm_delayedSin_le`, `norm_delayedCos_le`, `delayedSinBound_le_pow`,
+  `delayedCosBound_le_pow`).
+- Section 3, Lemma 8, Eq. (3.4) (lines 979–993): the right-hand arguments are printed as `t - 1`
+  and `t - 1 - m` instead of `t` and `t - m` (`not_fwdDiffSq_delayedCos_paper`, repaired in
+  `fwdDiffSq_delayedCos`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_19814
 
@@ -93,7 +109,7 @@ variable {R : Type*} [Ring R]
 
 /-- **Definition 2**: delayed discrete matrix cosine `M_c(t, A, m)` in a ring `R`:
 `0` for `t < -m`, and `∑_{k=0}^{(t+m).toNat} (-1)^k • A^k * \binom{t - (k-1)m}{2k}` for `-m ≤ t`. -/
-def delayedMatrixCos (t : ℤ) (A : R) (m : ℕ) : R :=
+@[expose] def delayedMatrixCos (t : ℤ) (A : R) (m : ℕ) : R :=
   if t < -(m : ℤ) then 0
   else ∑ k ∈ Finset.range ((t + m).toNat + 1),
     ((-1 : ℤ) ^ k) • (A ^ k * (intChoose (t - ((k : ℤ) - 1) * m) (2 * k) : R))
@@ -152,7 +168,7 @@ theorem delayedMatrixCos_of_Icc_block {t : ℤ} {m l : ℕ} (_hm : 1 ≤ m) (hl 
 /-- **Definition 3**: delayed discrete matrix sine `M_s(t, A, m)` in a ring `R`:
 `0` for `t ≤ -m`, and `∑_{k=0}^{(t+m).toNat} (-1)^k • A^k * \binom{t - (k-1)m}{2k+1}` for `-m < t`.
 -/
-def delayedMatrixSin (t : ℤ) (A : R) (m : ℕ) : R :=
+@[expose] def delayedMatrixSin (t : ℤ) (A : R) (m : ℕ) : R :=
   if t ≤ -(m : ℤ) then 0
   else ∑ k ∈ Finset.range ((t + m).toNat + 1),
     ((-1 : ℤ) ^ k) • (A ^ k * (intChoose (t - ((k : ℤ) - 1) * m) (2 * k + 1) : R))
@@ -216,7 +232,7 @@ variable {R : Type*} [Ring R]
 /-- **Definition 5**: delayed discrete matrix sine `\mathrm{Sin}^{A,B}(t)` in a ring `R`:
 `\sum_{l=0}^{\infty} \sum_{i=0}^{l} (-1)^l \binom{t - i m}{2l + 1} Q(l + 1; i)` (truncated at
 `t.toNat + 1`, beyond which all binomial coefficients vanish). -/
-def delayedSin (A B : R) (m : ℕ) (t : ℤ) : R :=
+@[expose] def delayedSin (A B : R) (m : ℕ) (t : ℤ) : R :=
   ∑ l ∈ Finset.range (t.toNat + 1), ∑ i ∈ Finset.range (l + 1),
     ((-1 : ℤ) ^ l) • ((intChoose (t - (i : ℤ) * m) (2 * l + 1) : R) *
       determiningMatrix A B (l + 1) i)
@@ -232,7 +248,7 @@ theorem delayedSin_def (A B : R) (m : ℕ) (t : ℤ) :
 /-- **Definition 5**: delayed discrete matrix cosine `\mathrm{Cos}^{A,B}(t)` in a ring `R`:
 `\sum_{l=0}^{\infty} \sum_{i=0}^{l} (-1)^l \binom{t - i m}{2l} Q(l + 1; i)` (truncated at
 `t.toNat + 1`, beyond which all binomial coefficients vanish). -/
-def delayedCos (A B : R) (m : ℕ) (t : ℤ) : R :=
+@[expose] def delayedCos (A B : R) (m : ℕ) (t : ℤ) : R :=
   ∑ l ∈ Finset.range (t.toNat + 1), ∑ i ∈ Finset.range (l + 1),
     ((-1 : ℤ) ^ l) • ((intChoose (t - (i : ℤ) * m) (2 * l) : R) *
       determiningMatrix A B (l + 1) i)
@@ -465,16 +481,32 @@ theorem norm_determiningMatrix_le [NormOneClass R] (A B : R) (l i : ℕ) :
         simp
 
 /-- Binomial-norm majorant `l_s(t)` for `‖\mathrm{Sin}^{A,B}(t)‖` (Lemma 6). -/
-def delayedSinBound (A B : R) (m t : ℕ) : ℝ :=
+@[expose] def delayedSinBound (A B : R) (m t : ℕ) : ℝ :=
   ∑ l ∈ Finset.range (t + 1), ∑ i ∈ Finset.range (l + 1),
     (intChoose ((t : ℤ) - (i : ℤ) * m) (2 * l + 1) : ℝ) *
       ((l.choose i : ℝ) * ‖A‖ ^ (l - i) * ‖B‖ ^ i)
 
+/-- Definitional unfolding of `delayedSinBound`. -/
+theorem delayedSinBound_def (A B : R) (m t : ℕ) :
+    delayedSinBound A B m t =
+      ∑ l ∈ Finset.range (t + 1), ∑ i ∈ Finset.range (l + 1),
+        (intChoose ((t : ℤ) - (i : ℤ) * m) (2 * l + 1) : ℝ) *
+          ((l.choose i : ℝ) * ‖A‖ ^ (l - i) * ‖B‖ ^ i) :=
+  rfl
+
 /-- Binomial-norm majorant `l_c(t)` for `‖\mathrm{Cos}^{A,B}(t)‖` (Lemma 6). -/
-def delayedCosBound (A B : R) (m t : ℕ) : ℝ :=
+@[expose] def delayedCosBound (A B : R) (m t : ℕ) : ℝ :=
   ∑ l ∈ Finset.range (t + 1), ∑ i ∈ Finset.range (l + 1),
     (intChoose ((t : ℤ) - (i : ℤ) * m) (2 * l) : ℝ) *
       ((l.choose i : ℝ) * ‖A‖ ^ (l - i) * ‖B‖ ^ i)
+
+/-- Definitional unfolding of `delayedCosBound`. -/
+theorem delayedCosBound_def (A B : R) (m t : ℕ) :
+    delayedCosBound A B m t =
+      ∑ l ∈ Finset.range (t + 1), ∑ i ∈ Finset.range (l + 1),
+        (intChoose ((t : ℤ) - (i : ℤ) * m) (2 * l) : ℝ) *
+          ((l.choose i : ℝ) * ‖A‖ ^ (l - i) * ‖B‖ ^ i) :=
+  rfl
 
 private lemma norm_neg_one_zpow_smul_eq (l : ℕ) (x : R) :
     ‖((-1 : ℤ) ^ l) • x‖ = ‖x‖ := by
@@ -715,7 +747,7 @@ theorem fwdDiff_delayedCos (A B : R) (m : ℕ) {t : ℤ} (ht : 0 ≤ t) :
     ← Finset.mul_sum, ← Finset.mul_sum,
     ← delayedSin_eq_sum_range A B m hNs0, ← delayedSin_eq_sum_range A B m hNsm]
 
-/-- **Lemma 8 (repaired `\label{c2}`)**:
+/-- **Lemma 8 (repaired Eq. (3.4))**:
 `\Delta^2 \mathrm{Cos}^{A,B}(t) = -A \mathrm{Cos}^{A,B}(t) - B \mathrm{Cos}^{A,B}(t - m)` for
 all `0 ≤ t`. -/
 theorem fwdDiffSq_delayedCos (A B : R) (m : ℕ) {t : ℤ} (ht : 0 ≤ t) :
@@ -746,7 +778,7 @@ theorem fwdDiffSq_delayedSin (A B : R) (m : ℕ) {t : ℤ} (ht : 0 ≤ t) :
     funext (fwdDiff_delayedSin A B m)
   rw [fwdDiffSq_def, hfun, fwdDiff_delayedCos A B m ht]
 
-/-- Counterexample to Lemma 8, equation `\label{c2}` (line 988): for `d = 1, A = 1, B = 0, m = 1`,
+/-- Counterexample to Lemma 8, Eq. (3.4) (line 988): for `d = 1, A = 1, B = 0, m = 1`,
 at `t = 0`,
 `\Delta^2 \mathrm{Cos}^{A,B}(0) = -1 ≠ 0 = -A \mathrm{Cos}^{A,B}(-1) - B \mathrm{Cos}^{A,B}(-2)`. -/
 theorem not_fwdDiffSq_delayedCos_paper :

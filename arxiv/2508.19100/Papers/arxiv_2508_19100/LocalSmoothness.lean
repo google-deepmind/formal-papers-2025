@@ -45,23 +45,25 @@ standard Lean axioms.
   $L_k \alpha_k \in (0, 1/2)$.
 * `Papers.arxiv_2508_19100.exists_convex_differentiable_localSmoothness_tight`: constructive
   existence for every $\beta \in (0, 1)$ of a convex differentiable function $f_\beta$ and points
-  $y, x$ realizing $f_\beta(y) \ge f_\beta(x) + \langle \nabla f_\beta(x), y - x \rangle +
-  \beta L(y, x)\|y - x\|^2$.
+  $y \ne x$ with $L(y, x) > 0$ realizing $f_\beta(y) \ge f_\beta(x) + \langle \nabla f_\beta(x),
+  y - x \rangle + \beta L(y, x)\|y - x\|^2$.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2508.19100`), Section 3.1:
+From `main.tex` (`arXiv:2508.19100v1`), Section 3.1:
 
-* `\label{lem:L_k_prop_1}`: `apply_le_add_inner_add_localSmoothnessEst`,
+* Lemma 1 (`main.tex:239-257`, Eqs. `(10)`–`(12)`): `apply_le_add_inner_add_localSmoothnessEst`,
   `apply_succ_le_of_localSmoothness`, `optGap_succ_le_of_localSmoothness`,
   `lyapunovSmooth_sub_le_of_localSmoothness_half`,
   `lyapunovSmooth_sub_le_of_localSmoothness_mem_Ioo`.
-* `\label{lem:L_k_prop-2}` (`\label{L_k_prop_2}`, citing Proposition 2.3 of Mishkin et al., 2024):
+* Lemma 2 (`main.tex:263-268`, Eq. `(13)`, citing Proposition 2.3 of Mishkin et al., 2024):
   `exists_convex_differentiable_localSmoothness_tight`.
 
 ## Formalization Notes
 
-None.
+In Lemma 2 (`main.tex:263-268`, Eq. `(13)`), non-degeneracy (`y ≠ x`) and nontrivial local
+smoothness (`0 < localSmoothnessEst f y x`) are stated explicitly in
+`exists_convex_differentiable_localSmoothness_tight` to rule out trivial `0 / 0 = 0` witnesses.
 -/
 
 public section
@@ -323,14 +325,16 @@ private lemma convexOn_tightnessWitness1D {δ : ℝ} (hδ : 0 < δ) :
     deriv_eq (hasDerivAt_tightnessWitness1D hδ)
   exact Monotone.convexOn_univ_of_deriv hdiff (hderiv ▸ monotone_tightnessWitness1DDeriv hδ)
 
-/-- **Tightness of the local smoothness upper bound** (`\label{lem:L_k_prop-2}`, citing
-Mishkin et al., 2024): on any nontrivial real Hilbert space `E` and for every `β ∈ (0, 1)`,
-there exist a convex differentiable function `f : E → ℝ` and points `y, x : E` such that
+/-- **Tightness of the local smoothness upper bound** (Lemma 2, `main.tex:263-268`, Eq. `(13)`,
+citing Mishkin et al., 2024): on any nontrivial real Hilbert space `E` and for every
+`β ∈ (0, 1)`, there exist a convex differentiable function `f : E → ℝ` and points `y, x : E` with
+`y ≠ x` and `0 < localSmoothnessEst f y x` such that
 $f(y) \ge f(x) + \langle \nabla f(x), y - x \rangle + \beta L(y, x)\|y - x\|^2$. -/
 theorem exists_convex_differentiable_localSmoothness_tight
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [Nontrivial E]
     {β : ℝ} (hβ : β ∈ Ioo (0 : ℝ) 1) :
     ∃ (f : E → ℝ) (y x : E), ConvexOn ℝ univ f ∧ Differentiable ℝ f ∧
+      y ≠ x ∧ 0 < localSmoothnessEst f y x ∧
       f y ≥ f x + ⟪gradient f x, y - x⟫ + β * localSmoothnessEst f y x * ‖y - x‖ ^ 2 := by
   set δ : ℝ := 1 - β
   have hδ0 : 0 < δ := sub_pos.mpr hβ.2
@@ -341,6 +345,7 @@ theorem exists_convex_differentiable_localSmoothness_tight
   have he_norm : ‖e‖ = 1 := by
     simp only [e, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg v)),
       inv_mul_cancel₀ hv_norm]
+  have he_ne : e ≠ 0 := norm_ne_zero_iff.mp (by rw [he_norm]; exact one_ne_zero)
   have he_inner : ⟪e, e⟫ = 1 := by
     rw [real_inner_self_eq_norm_sq, he_norm, one_pow]
   let f : E → ℝ := fun z ↦ tightnessWitness1D δ ⟪e, z⟫
@@ -358,7 +363,6 @@ theorem exists_convex_differentiable_localSmoothness_tight
     ext w
     simp [mul_comm]
   have hdiff : Differentiable ℝ f := fun z ↦ (hgrad z).differentiableAt
-  refine ⟨f, e, 0, hconv, hdiff, ?_⟩
   have hf0 : f 0 = 0 := by
     simp only [f, inner_zero_right, tightnessWitness1D_of_nonpos le_rfl]
   have hfe : f e = δ / 2 + (1 - δ) := by
@@ -372,6 +376,7 @@ theorem exists_convex_differentiable_localSmoothness_tight
       ↓reduceIte, one_smul]
   have hL : localSmoothnessEst f e 0 = 1 := by
     rw [localSmoothnessEst_apply, hge, hg0, sub_zero, he_norm, div_one]
+  refine ⟨f, e, 0, hconv, hdiff, he_ne, by rw [hL]; exact zero_lt_one, ?_⟩
   rw [hf0, hfe, hg0, inner_zero_left, sub_zero, hL, he_norm]
   dsimp only [δ]
   linarith [hβ.2]

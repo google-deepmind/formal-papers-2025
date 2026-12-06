@@ -16,25 +16,24 @@ public import Papers.arxiv_2503_19927.Defs
 /-!
 # Parametric Controllability of Classical PageRank
 
-Formalization of Sections 4.1 and 4.2 (`\label{subsec:PRlocalization}` and
-`\label{subsec:paramPRcontrol}`) of Contreras-Aso, Criado, and Romance (`arXiv:2503.19927v1`),
-proved under standard Lean axioms:
+Formalization of Sections 4.1 and 4.2 (`content_PRcontrol.tex:333-486`) of Contreras-Aso, Criado,
+and Romance (`arXiv:2503.19927v1`), proved under standard Lean axioms:
 
-1. **Localization of classical PageRank** (`\label{def:localizationPageRank}` and
-   `\label{thm:localizationPageRank}`): for a row-stochastic transition matrix `P` on a
+1. **Localization of classical PageRank** (Definition 1 and Theorem 6,
+   `content_PRcontrol.tex:342-356`): for a row-stochastic transition matrix `P` on a
    nontrivial finite vertex set `V` and damping factor `α ∈ (0, 1)`, the set of achievable
    PageRank scores `prLocalization P α i` at node `i` as the personalization vector `v` varies
    over the open probability simplex `stdSimplexInterior V` equals the open interval
    `(min_j X j i, X i i)`, where `X = (1 - α) • (1 - α • P)⁻¹`.
-2. **Complete control characterization**: a target positive
-   probability vector `π₀ ∈ stdSimplexInterior V` is realized as `pageRankVec P α v` for some
-   `v ∈ stdSimplexInterior V` if and only if `α * (π₀ ᵥ* P) j < π₀ j` for every node `j`.
-3. **Barycenter and ranking control characterization** (`\label{thm:ranking}`,
-   `\eqref{eq-rankingcenter}`, and `\eqref{eq-necessary}`): the uniform barycenter
+2. **Complete control characterization** (Theorem 7, `content_PRcontrol.tex:426-428`): a target
+   positive probability vector `π₀ ∈ stdSimplexInterior V` is realized as `pageRankVec P α v` for
+   some `v ∈ stdSimplexInterior V` if and only if `α * (π₀ ᵥ* P) j < π₀ j` for every node `j`.
+3. **Barycenter and ranking control characterization** (Theorem 8, Eq. (15), and Eq. (16),
+   `content_PRcontrol.tex:450-462`): the uniform barycenter
    `(1 / |V|, ..., 1 / |V|)` is achievable, and every total preorder (`IsPreorder`, `Std.Total`,
    realized via `RepresentsTotalPreorder`) or strict linear order on `V` is realizable by some
    `v ∈ stdSimplexInterior V`, if and only if `α * ∑ i, P i j < 1` for every node `j`,
-   equivalently `max_j ∑ i, P i j < α⁻¹` (`\eqref{eq-necessary}`).
+   equivalently `max_j ∑ i, P i j < α⁻¹` (Eq. (16)).
 
 ## Main declarations
 
@@ -50,29 +49,32 @@ proved under standard Lean axioms:
 - `Papers.arxiv_2503_19927.barycenter_mem_range_pageRankVec_iff`: characterization of when
   the simplex barycenter lies in the PageRank image.
 - `Papers.arxiv_2503_19927.colSum_sup'_lt_inv_iff`: equivalence between
-  `∀ j, α * ∑ i, P i j < 1` and `sup'_j ∑ i, P i j < α⁻¹` (`\eqref{eq-necessary}`).
+  `∀ j, α * ∑ i, P i j < 1` and `sup'_j ∑ i, P i j < α⁻¹` (Eq. (16)).
 - `Papers.arxiv_2503_19927.preorder_rankingControl_iff` and
   `Papers.arxiv_2503_19927.preorder_rankingControl_iff_sup'`: characterization of total preorder
-  ranking control (`\label{thm:ranking}`, `\eqref{eq-necessary}`).
+  ranking control (Theorem 8, Eq. (16)).
 - `Papers.arxiv_2503_19927.strictOrder_rankingControl_iff` and
   `Papers.arxiv_2503_19927.strictOrder_rankingControl_iff_sup'`: characterization of strict
-  linear ranking control (`\label{thm:ranking}`, `\eqref{eq-necessary}`).
+  linear ranking control (Theorem 8, Eq. (16)).
 
 ## Source correspondence
 
 - `content_PRcontrol.tex` (`arXiv:2503.19927v1`):
-  - Section 4.1: Definition `\label{def:localizationPageRank}`
-    (`prLocalization`) and Theorem `\label{thm:localizationPageRank}` (`prLocalization_eq_Ioo`).
-  - Section 4.2.1: Theorem `\label{prop-existencev}` (`exists_posSimplex_pageRankVec_iff`).
-  - Section 4.2.2: Equation `\eqref{eq-rankingcenter}`
-    (`barycenter_mem_range_pageRankVec_iff`) and Theorem `\label{thm:ranking}` with
-    `\eqref{eq-necessary}` (`colSum_sup'_lt_inv_iff`, `preorder_rankingControl_iff`,
+  - Section 4.1: Definition 1 (`content_PRcontrol.tex:342-347`, `prLocalization`) and Theorem 6
+    (`content_PRcontrol.tex:350-356`, `prLocalization_eq_Ioo`).
+  - Section 4.2.1: Theorem 7 (`content_PRcontrol.tex:426-428`,
+    `exists_posSimplex_pageRankVec_iff`).
+  - Section 4.2.2: Eq. (15) (`content_PRcontrol.tex:450`,
+    `barycenter_mem_range_pageRankVec_iff`) and Theorem 8 with Eq. (16)
+    (`content_PRcontrol.tex:457-462`, `colSum_sup'_lt_inv_iff`, `preorder_rankingControl_iff`,
     `preorder_rankingControl_iff_sup'`, `strictOrder_rankingControl_iff`,
     `strictOrder_rankingControl_iff_sup'`).
 
 ## Formalization Notes
 
-- None in Sections 4.1–4.2; see `README.md#formalization-notes` for Section 4.3 notes.
+- `prLocalization_eq_Ioo` requires `[Nontrivial V]` (`|V| ≥ 2`) because on a 1-vertex graph,
+  `stdSimplexInterior V` is a singleton `{1}` whereas `Set.Ioo 1 1 = ∅`. See
+  `README.md#formalization-notes`.
 -/
 
 namespace Papers.arxiv_2503_19927
@@ -436,8 +438,8 @@ section RankingControl
 variable {V : Type*} [Fintype V]
 
 /-- Explicit maximum column-sum reformulation of the ranking-control condition
-(`\eqref{eq-necessary}`): for `α ∈ (0, 1)`, `α * ∑ i, P i j < 1` for every `j : V` if and only
-if `max_j ∑ i, P i j < α⁻¹`. -/
+(Eq. (16), `content_PRcontrol.tex:459`): for `α ∈ (0, 1)`, `α * ∑ i, P i j < 1` for every `j : V`
+if and only if `max_j ∑ i, P i j < α⁻¹`. -/
 theorem colSum_sup'_lt_inv_iff [Nonempty V] {P : Matrix V V ℝ} {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
     (∀ j : V, α * ∑ i, P i j < 1) ↔
       Finset.univ.sup' Finset.univ_nonempty (fun j ↦ ∑ i, P i j) < α⁻¹ := by
@@ -446,9 +448,10 @@ theorem colSum_sup'_lt_inv_iff [Nonempty V] {P : Matrix V V ℝ} {α : ℝ} (hα
 
 variable [DecidableEq V]
 
-/-- Barycenter reachability characterization (`\eqref{eq-rankingcenter}` and
-`\eqref{eq-necessary}`): the uniform vector `fun _ ↦ |V|⁻¹` is attained as `pageRankVec P α v`
-for some `v ∈ stdSimplexInterior V` if and only if `α * ∑ i, P i j < 1` for every node `j`. -/
+/-- Barycenter reachability characterization (Eq. (15) and Eq. (16),
+`content_PRcontrol.tex:450,459`): the uniform vector `fun _ ↦ |V|⁻¹` is attained as
+`pageRankVec P α v` for some `v ∈ stdSimplexInterior V` if and only if `α * ∑ i, P i j < 1` for
+every node `j`. -/
 theorem barycenter_mem_range_pageRankVec_iff [Nonempty V] {P : Matrix V V ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ V) {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
     (∃ v ∈ stdSimplexInterior V, pageRankVec P α v = fun _ ↦ (Fintype.card V : ℝ)⁻¹) ↔
@@ -637,8 +640,8 @@ theorem preorder_rankingControl_iff [Nonempty V] {P : Matrix V V ℝ}
       have hcast : (preorderRank r i : ℝ) ≤ (preorderRank r j : ℝ) := by nlinarith
       exact Nat.cast_le.mp hcast
 
-/-- Total-preorder ranking control in the explicit `\eqref{eq-necessary}` maximum column-sum
-form: every total preorder on `V` is realized by `pageRankVec P α v`
+/-- Total-preorder ranking control in the explicit Eq. (16) (`content_PRcontrol.tex:459`) maximum
+column-sum form: every total preorder on `V` is realized by `pageRankVec P α v`
 for some `v ∈ stdSimplexInterior V` if and only if `max_j ∑ i, P i j < α⁻¹`. -/
 theorem preorder_rankingControl_iff_sup' [Nonempty V] {P : Matrix V V ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ V) {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
@@ -708,8 +711,8 @@ theorem strictOrder_rankingControl_iff [Nonempty V] {P : Matrix V V ℝ}
     obtain ⟨v, hv, hreal⟩ := (preorder_rankingControl_iff hP hα).mpr hcol r hr₁ hr₂
     exact ⟨v, hv, realizesStrictOrder_iff_representsTotalPreorder.mpr hreal⟩
 
-/-- Strict-order ranking control in the explicit `\eqref{eq-necessary}` maximum column-sum form:
-every strict linear ranking `σ : V ≃ Fin (Fintype.card V)` is
+/-- Strict-order ranking control in the explicit Eq. (16) (`content_PRcontrol.tex:459`) maximum
+column-sum form: every strict linear ranking `σ : V ≃ Fin (Fintype.card V)` is
 realized by `pageRankVec P α v` for some `v ∈ stdSimplexInterior V` if and only if
 `max_j ∑ i, P i j < α⁻¹`. -/
 theorem strictOrder_rankingControl_iff_sup' [Nonempty V] {P : Matrix V V ℝ}

@@ -11,9 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2502_17215.Basic
-public import Papers.arxiv_2502_17215.Cumulative
 public import Papers.arxiv_2502_17215.TrivariateCopulas
 
+import Papers.arxiv_2502_17215.Cumulative
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
@@ -80,6 +80,7 @@ namespace Papers.arxiv_2502_17215
 
 /-- Semiparametric copula Rényi inaccuracy functional
 `ψ(γ) log ∫_{[0, 1]^d} C₁(u) {C₂(u)}^{γ - 1} du` between `d`-copulas `C₁` and `C₂`. -/
+@[nolint defsWithUnderscore]
 def semiparametricCcri {d : ℕ} (γ : ℝ) (C₁ C₂ : MultivariateCopula d) : ℝ :=
   cubeRenyiInaccuracy γ C₁ C₂
 
@@ -317,16 +318,19 @@ theorem semiparametricCcri_joe_gumbel_tendsto_of_lt_one {γ θ φ : ℝ} (hγ0 :
 /-! ### 2. Section 7 Real Data Models and Model Ordering -/
 
 /-- Fitted trivariate Frank copula (`θ = 1.3776`) on the Pima Indians Diabetes data. -/
+@[nolint defsWithUnderscore]
 def pimaFrank : MultivariateCopula 3 := frankCopula3 (1.3776 : ℝ) (by norm_num)
 
 /-- Fitted trivariate Gumbel-Hougaard copula (`φ = 1.1542`) on the Pima Indians Diabetes data. -/
+@[nolint defsWithUnderscore]
 def pimaGumbel : MultivariateCopula 3 := gumbelCopula3 (1.1542 : ℝ) (by norm_num)
 
 /-- Fitted trivariate Joe copula (`θ = 1.1977`) on the Pima Indians Diabetes data. -/
+@[nolint defsWithUnderscore]
 def pimaJoe : MultivariateCopula 3 := joeCopula3 (1.1977 : ℝ) (by norm_num)
 
 /-- Fitted trivariate Product (independence) copula on the Pima Indians Diabetes data. -/
-def pimaProduct : MultivariateCopula 3 := MultivariateCopula.indep 3
+@[nolint defsWithUnderscore] def pimaProduct : MultivariateCopula 3 := MultivariateCopula.indep 3
 
 /-- Nonnegativity of `semiparametricCcri` when `γ > 1` for any pair of `MultivariateCopula d`
 (`d ≥ 1`). -/

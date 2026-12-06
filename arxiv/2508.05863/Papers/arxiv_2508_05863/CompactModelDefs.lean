@@ -188,27 +188,27 @@ def OperationalVars.routeVec
 @[simp] lemma OperationalVars.routeVec_w
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ)
     (r : R) (b : B) (s : Fin (inst.batteryCap b)) (t : ZMod inst.numIntervals) :
-    y.routeVec inst r (.w b s t) = y.w r b s t := (rfl)
+    y.routeVec inst r (.w b s t) = y.w r b s t := by rfl
 
 @[simp] lemma OperationalVars.routeVec_v
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ)
     (r : R) (b : B) (s : Fin (inst.batteryCap b + 1)) (t : ZMod inst.numIntervals) :
-    y.routeVec inst r (.v b s t) = y.v r b s t := (rfl)
+    y.routeVec inst r (.v b s t) = y.v r b s t := by rfl
 
 @[simp] lemma OperationalVars.routeVec_z
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ)
     (r : R) (b : B) (i : I) (k : K) (s : Fin (inst.batteryCap b)) (t : ZMod inst.numIntervals) :
-    y.routeVec inst r (.z b i k s t) = y.z r b i k s t := (rfl)
+    y.routeVec inst r (.z b i k s t) = y.z r b i k s t := by rfl
 
 @[simp] lemma OperationalVars.routeVec_wTilde
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ)
     (r : R) (j : J) (t : ZMod inst.numIntervals) :
-    y.routeVec inst r (.wTilde j t) = y.wTilde r j t := (rfl)
+    y.routeVec inst r (.wTilde j t) = y.wTilde r j t := by rfl
 
 @[simp] lemma OperationalVars.routeVec_wHat
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ)
     (r : R) (t : ZMod inst.numIntervals) :
-    y.routeVec inst r (.wHat t) = y.wHat r t := (rfl)
+    y.routeVec inst r (.wHat t) = y.wHat r t := by rfl
 
 /-- Reconstructs `OperationalVars` from a combined vector `OpTotalCol → ℝ`. -/
 def operationalVarsOfTotalVec
@@ -223,7 +223,7 @@ def operationalVarsOfTotalVec
 @[simp] lemma operationalVarsOfTotalVec_routeVec
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ) :
     operationalVarsOfTotalVec inst (fun ⟨r, idx⟩ ↦ y.routeVec inst r idx) = y := by
-  ext r b s t <;> rfl
+  cases y; ext r b s t <;> rfl
 
 @[simp] lemma operationalVarsOfTotalVec_routeVec_apply
     (vec : OpTotalCol R B I J K inst.batteryCap inst.numIntervals → ℝ) (r : R)

@@ -16,9 +16,8 @@ public import Papers.arxiv_2509_13678.CircuitMetropolis
 /-!
 # Leakage-Extended Circuit Metropolis Markov Chain
 
-Formalizes Section 3.1 (`\subsection{Extension to Leakage}\label{sec:leakage}`,
-`circuits.tex:39-81`) of Mayer et al., *Rare Event Simulation of Quantum Error-Correcting Circuits*
-(`arXiv:2509.13678v4`):
+Formalizes Section 3.1 ("Extension to Leakage", `circuits.tex:39-81`) of Mayer et al.,
+*Rare Event Simulation of Quantum Error-Correcting Circuits* (`arXiv:2509.13678v4`):
 
 1. **Leakage fault-path events and distribution** (`circuits.tex:41-59`):
    `LeakageFault`, `LeakageEvent`, `leakageFaultProb`, `sum_leakageFaultProb_eq_one`,
@@ -1148,37 +1147,38 @@ theorem inv_card_leakageTriples_lt {G : Type*} {F : G → Type*} {L : (g : G) �
   exact inv_strictAnti₀ hpos hlt
 
 /-- Non-vacuous joint convergence and leakage-invariance witness (`circuits.tex:67-81`): on
-`G = Fin 2` with one fault per gate (`F _ = Unit`), one empty path on gate `0` (`L 0 () = Fin 1`),
-two leakage paths on gate `1` (`L 1 () = Fin 2`), uniform gate-fault rate `p = 1 / 4`, uniform
-path weights (`r 0 () _ = 1`, `r 1 () _ = 1 / 2`), and threshold failing set `|E| ≥ 1`:
-1. The triple state space grows strictly (`|pairs| = 2 < 3 = |triples|`) with per-gate fault-path
-   multiplicities `1` and `2`.
+`G = Fin 2` with two faults per gate (`F _ = Bool`, uniform `q _ _ = 1 / 2`), one empty path per
+fault on gate `0` (`L 0 _ = Fin 1`), two leakage paths per fault on gate `1` (`L 1 _ = Fin 2`),
+uniform gate-fault rate `p = 1 / 4`, uniform path weights (`r 0 _ _ = 1`, `r 1 _ _ = 1 / 2`),
+and threshold failing set `|E| ≥ 1`:
+1. The triple state space grows strictly (`|pairs| = 4 < 6 = |triples|`) with per-gate fault-path
+   multiplicities `2` and `4`.
 2. Failing states `E₀, E₁ ∈ ℱ` (inactive at `0` and `1` respectively) satisfy gate-addition
-   probabilities `1 / 9` and ratio `1`.
+   probabilities `1 / 18` and ratio `1`.
 3. `leakageMatrix p q r ℱ` is stochastic, reversible, stationary for
    `condSubDist ℱ (leakageProb p q r)`, irreducible, aperiodic, primitive, converges in total
    variation distance to `condSubDist ℱ (leakageProb p q r)`, and agrees with
    `leakageMetropolisMatrix p q r ℱ`. -/
 theorem leakageMatrix_joint_witness :
     let G := Fin 2
-    let F : G → Type := fun _ ↦ Unit
+    let F : G → Type := fun _ ↦ Bool
     let L : (g : G) → F g → Type := fun g _ ↦ Fin (g.1 + 1)
     let p : G → ℝ := fun _ ↦ 1 / 4
-    let q : (g : G) → F g → ℝ := fun _ _ ↦ 1
+    let q : (g : G) → F g → ℝ := fun _ _ ↦ 1 / 2
     let r : (g : G) → (f : F g) → L g f → ℝ := fun g _ _ ↦ ((g.1 + 1 : ℕ) : ℝ)⁻¹
     let ℱ : Finset (LeakageEvent G F L) := thresholdEvents G (LeakageFault F L) 1
     let P := leakageMatrix p q r ℱ
     let πCond := condSubDist ℱ (leakageProb p q r)
-    Fintype.card (Σ g : G, F g) = 2 ∧
-      Fintype.card (Σ g : G, LeakageFault F L g) = 3 ∧
-      Fintype.card (LeakageFault F L 0) = 1 ∧
-      Fintype.card (LeakageFault F L 1) = 2 ∧
+    Fintype.card (Σ g : G, F g) = 4 ∧
+      Fintype.card (Σ g : G, LeakageFault F L g) = 6 ∧
+      Fintype.card (LeakageFault F L 0) = 2 ∧
+      Fintype.card (LeakageFault F L 1) = 4 ∧
       (∃ (E₀ E₁ : ℱ)
         (hmem₀ : ∀ fl : LeakageFault F L 0, leakageStep E₀.1 ⟨0, fl⟩ ∈ ℱ)
         (hmem₁ : ∀ fl : LeakageFault F L 1, leakageStep E₁.1 ⟨1, fl⟩ ∈ ℱ),
         (0 : G) ∉ E₀.1.activeGates ∧ (1 : G) ∉ E₁.1.activeGates ∧
-          (∑ fl : LeakageFault F L 0, P E₀ ⟨leakageStep E₀.1 ⟨0, fl⟩, hmem₀ fl⟩) = 1 / 9 ∧
-          (∑ fl : LeakageFault F L 1, P E₁ ⟨leakageStep E₁.1 ⟨1, fl⟩, hmem₁ fl⟩) = 1 / 9 ∧
+          (∑ fl : LeakageFault F L 0, P E₀ ⟨leakageStep E₀.1 ⟨0, fl⟩, hmem₀ fl⟩) = 1 / 18 ∧
+          (∑ fl : LeakageFault F L 1, P E₁ ⟨leakageStep E₁.1 ⟨1, fl⟩, hmem₁ fl⟩) = 1 / 18 ∧
           (∑ fl : LeakageFault F L 0, P E₀ ⟨leakageStep E₀.1 ⟨0, fl⟩, hmem₀ fl⟩) /
           (∑ fl : LeakageFault F L 1, P E₁ ⟨leakageStep E₁.1 ⟨1, fl⟩, hmem₁ fl⟩) = 1) ∧
       IsStochasticMatrix P ∧
@@ -1196,7 +1196,7 @@ theorem leakageMatrix_joint_witness :
   have hq0 : ∀ (g : G) (f : F g), 0 < q g f := fun _ _ ↦ by norm_num [q]
   have hq1 : ∀ (g : G) (f : F g), q g f ≤ 1 := fun _ _ ↦ by norm_num [q]
   have hq_sum : ∀ g : G, ∑ f : F g, q g f = 1 := fun g ↦ by
-    dsimp only [F, q]; rw [Fintype.sum_unique]
+    dsimp only [F, q]; rw [Fintype.sum_bool]; norm_num
   have hr0 : ∀ (g : G) (f : F g) (ρ : L g f), 0 < r g f ρ := fun g _ _ ↦ by
     dsimp only [r]; positivity
   have hr1 : ∀ (g : G) (f : F g) (ρ : L g f), r g f ρ ≤ 1 := fun g _ _ ↦ by
@@ -1212,18 +1212,18 @@ theorem leakageMatrix_joint_witness :
       have hqr : q g f * r g f ρ ≤ 1 :=
         (mul_le_of_le_one_right (hq0 g f).le (hr1 g f ρ)).trans (hq1 g f)
       exact (mul_le_of_le_one_right (div_nonneg (hp0 g).le hp1g.le) hqr).trans hfrac
-  have hcard_pairs : Fintype.card (Σ g : G, F g) = 2 := by
+  have hcard_pairs : Fintype.card (Σ g : G, F g) = 4 := by
     rw [Fintype.card_sigma, Fin.sum_univ_two]
-    dsimp only [F]; rw [Fintype.card_unique]
-  have hcard_L0 : Fintype.card (LeakageFault F L 0) = 1 := by
+    dsimp only [F]; simp
+  have hcard_L0 : Fintype.card (LeakageFault F L 0) = 2 := by
     rw [Fintype.card_sigma]; dsimp only [LeakageFault, F, L]
-    rw [Fintype.sum_unique, Fintype.card_fin]; rfl
-  have hcard_L1 : Fintype.card (LeakageFault F L 1) = 2 := by
+    rw [Fintype.sum_bool, Fintype.card_fin]; simp
+  have hcard_L1 : Fintype.card (LeakageFault F L 1) = 4 := by
     rw [Fintype.card_sigma]; dsimp only [LeakageFault, F, L]
-    rw [Fintype.sum_unique, Fintype.card_fin]; rfl
-  have hcard_triples : Fintype.card (Σ g : G, LeakageFault F L g) = 3 := by
+    rw [Fintype.sum_bool, Fintype.card_fin]; simp
+  have hcard_triples : Fintype.card (Σ g : G, LeakageFault F L g) = 6 := by
     rw [Fintype.card_sigma, Fin.sum_univ_two, hcard_L0, hcard_L1]
-  let fl0 (g : G) : LeakageFault F L g := ⟨(), (0 : Fin (g.1 + 1))⟩
+  let fl0 (g : G) : LeakageFault F L g := ⟨false, (0 : Fin (g.1 + 1))⟩
   let E₀_raw : LeakageEvent G F L :=
     optionToCircuitEvent (fun g ↦ if g = (1 : G) then some (fl0 g) else none)
   let E₁_raw : LeakageEvent G F L :=
@@ -1260,11 +1260,11 @@ theorem leakageMatrix_joint_witness :
     refine Finset.card_pos.mpr ⟨⟨1, fl⟩, ?_⟩
     rw [leakageStep_case1 hg1]
     exact Finset.mem_insert_self _ _
-  have hadd₀ : (∑ fl : LeakageFault F L 0, P E₀ ⟨leakageStep E₀.1 ⟨0, fl⟩, hmem₀ fl⟩) = 1 / 9 := by
+  have hadd₀ : (∑ fl : LeakageFault F L 0, P E₀ ⟨leakageStep E₀.1 ⟨0, fl⟩, hmem₀ fl⟩) = 1 / 18 := by
     dsimp only [P]
     rw [leakageMatrix_gateAddProb_eq E₀ 0 hg0 hmem₀ (hq_sum 0) (hr_sum 0), hcard_triples]
     norm_num [p]
-  have hadd₁ : (∑ fl : LeakageFault F L 1, P E₁ ⟨leakageStep E₁.1 ⟨1, fl⟩, hmem₁ fl⟩) = 1 / 9 := by
+  have hadd₁ : (∑ fl : LeakageFault F L 1, P E₁ ⟨leakageStep E₁.1 ⟨1, fl⟩, hmem₁ fl⟩) = 1 / 18 := by
     dsimp only [P]
     rw [leakageMatrix_gateAddProb_eq E₁ 1 hg1 hmem₁ (hq_sum 1) (hr_sum 1), hcard_triples]
     norm_num [p]
@@ -1330,45 +1330,67 @@ theorem leakageMatrix_joint_witness :
         (0 : G) ∈ M₂.1.activeGates → (1 : G) ∈ M₂.1.activeGates →
         Relation.ReflTransGen rel M₁ M₂ := by
       intro M₁ M₂ h10 h11 h20 h21
-      have h0_eq : circuitEventToOption M₁.1 0 = circuitEventToOption M₂.1 0 := by
-        obtain ⟨a, ha⟩ := mem_activeGates.mp h10
-        obtain ⟨b, hb⟩ := mem_activeGates.mp h20
-        have heq : a = b := by
-          dsimp only [LeakageFault, F, L] at a b
-          rcases a with ⟨⟨⟩, ⟨i, hi⟩⟩
-          rcases b with ⟨⟨⟩, ⟨j, hj⟩⟩
-          simp only [Fin.val_zero, zero_add] at hi hj
-          have hi0 : i = 0 := by omega
-          have hj0 : j = 0 := by omega
-          subst hi0; subst hj0; rfl
-        rw [(circuitEventToOption_eq_some_iff M₁.1 0 a).mpr ha,
-          (circuitEventToOption_eq_some_iff M₂.1 0 b).mpr hb, heq]
+      obtain ⟨a₀, ha₀⟩ := mem_activeGates.mp h10
+      obtain ⟨b₀, hb₀⟩ := mem_activeGates.mp h20
       obtain ⟨a₁, ha₁⟩ := mem_activeGates.mp h11
       obtain ⟨b₁, hb₁⟩ := mem_activeGates.mp h21
-      by_cases hab : a₁ = b₁
-      · have hEq : M₁ = M₂ := Subtype.ext (circuitEventEquivPiOption.injective (funext fun g ↦ by
+      have hreach_mid : ∃ Mmid : ℱ,
+          ((⟨0, b₀⟩ : Σ g : G, LeakageFault F L g) ∈ Mmid.1.pairs) ∧
+          ((⟨1, a₁⟩ : Σ g : G, LeakageFault F L g) ∈ Mmid.1.pairs) ∧
+          Relation.ReflTransGen rel M₁ Mmid := by
+        by_cases hab0 : a₀ = b₀
+        · exact ⟨M₁, hab0 ▸ ha₀, ha₁, Relation.ReflTransGen.refl⟩
+        · have hnot0 : circuitEventToOption M₁.1 0 ≠ some b₀ := by
+            rw [(circuitEventToOption_eq_some_iff M₁.1 0 a₀).mpr ha₀]
+            exact fun hs ↦ hab0 (Option.some.inj hs)
+          let Mmid_raw : LeakageEvent G F L := leakageStep M₁.1 ⟨0, b₀⟩
+          have hm0_opt : circuitEventToOption Mmid_raw 0 = some b₀ := by
+            dsimp only [Mmid_raw]
+            rw [leakageStep_apply, circuitEventToOption_circuitStep]
+            dsimp only
+            rw [Function.update_self, ite_eq_right_iff.mpr (fun hp ↦ absurd hp hnot0)]
+          have hm1_opt : circuitEventToOption Mmid_raw 1 = some a₁ := by
+            dsimp only [Mmid_raw]
+            rw [leakageStep_apply, circuitEventToOption_circuitStep]
+            dsimp only
+            rw [Function.update_of_ne (by decide : (1 : G) ≠ 0),
+              (circuitEventToOption_eq_some_iff M₁.1 1 a₁).mpr ha₁]
+          have hm0 : (⟨0, b₀⟩ : Σ g : G, LeakageFault F L g) ∈ Mmid_raw.pairs :=
+            (circuitEventToOption_eq_some_iff Mmid_raw 0 b₀).mp hm0_opt
+          have hm1 : (⟨1, a₁⟩ : Σ g : G, LeakageFault F L g) ∈ Mmid_raw.pairs :=
+            (circuitEventToOption_eq_some_iff Mmid_raw 1 a₁).mp hm1_opt
+          have hmem : Mmid_raw ∈ ℱ :=
+            (mem_thresholdEvents_iff 1 Mmid_raw).mpr (Finset.card_pos.mpr ⟨_, hm0⟩)
+          exact ⟨⟨Mmid_raw, hmem⟩, hm0, hm1, Relation.ReflTransGen.single ⟨⟨0, b₀⟩, rfl⟩⟩
+      obtain ⟨Mmid, hm0, hm1, hM1_mid⟩ := hreach_mid
+      refine hM1_mid.trans ?_
+      by_cases hab1 : a₁ = b₁
+      · have hEq : Mmid = M₂ := Subtype.ext (circuitEventEquivPiOption.injective (funext fun g ↦ by
           rcases (show g = 0 ∨ g = 1 by fin_cases g <;> decide) with rfl | rfl
-          · exact h0_eq
           · rw [circuitEventEquivPiOption_apply, circuitEventEquivPiOption_apply,
-              (circuitEventToOption_eq_some_iff M₁.1 1 a₁).mpr ha₁,
-              (circuitEventToOption_eq_some_iff M₂.1 1 b₁).mpr hb₁, hab]))
+              (circuitEventToOption_eq_some_iff Mmid.1 0 b₀).mpr hm0,
+              (circuitEventToOption_eq_some_iff M₂.1 0 b₀).mpr hb₀]
+          · rw [circuitEventEquivPiOption_apply, circuitEventEquivPiOption_apply,
+              (circuitEventToOption_eq_some_iff Mmid.1 1 a₁).mpr hm1,
+              (circuitEventToOption_eq_some_iff M₂.1 1 b₁).mpr hb₁, hab1]))
         subst hEq; exact Relation.ReflTransGen.refl
-      · have hstep : leakageStep M₁.1 ⟨1, b₁⟩ = M₂.1 := by
+      · have hstep : leakageStep Mmid.1 ⟨1, b₁⟩ = M₂.1 := by
           apply circuitEventEquivPiOption.injective
           funext g
           rcases (show g = 0 ∨ g = 1 by fin_cases g <;> decide) with rfl | rfl
           · rw [circuitEventEquivPiOption_apply, circuitEventEquivPiOption_apply,
               leakageStep_apply, circuitEventToOption_circuitStep]
             dsimp only
-            rw [Function.update_of_ne (by decide : (0 : G) ≠ 1)]
-            exact h0_eq
-          · have hnot : circuitEventToOption M₁.1 1 ≠ some b₁ := by
-              rw [(circuitEventToOption_eq_some_iff M₁.1 1 a₁).mpr ha₁]
-              exact fun hs ↦ hab (Option.some.inj hs)
+            rw [Function.update_of_ne (by decide : (0 : G) ≠ 1),
+              (circuitEventToOption_eq_some_iff Mmid.1 0 b₀).mpr hm0,
+              (circuitEventToOption_eq_some_iff M₂.1 0 b₀).mpr hb₀]
+          · have hnot1 : circuitEventToOption Mmid.1 1 ≠ some b₁ := by
+              rw [(circuitEventToOption_eq_some_iff Mmid.1 1 a₁).mpr hm1]
+              exact fun hs ↦ hab1 (Option.some.inj hs)
             rw [circuitEventEquivPiOption_apply, circuitEventEquivPiOption_apply,
               leakageStep_apply, circuitEventToOption_circuitStep]
             dsimp only
-            rw [Function.update_self, ite_eq_right_iff.mpr (fun hp ↦ absurd hp hnot),
+            rw [Function.update_self, ite_eq_right_iff.mpr (fun hp ↦ absurd hp hnot1),
               (circuitEventToOption_eq_some_iff M₂.1 1 b₁).mpr hb₁]
         exact Relation.ReflTransGen.single ⟨⟨1, b₁⟩, hstep⟩
     obtain ⟨MA, hMA0, hMA1, hAMA⟩ := hto_full A
@@ -1389,5 +1411,9 @@ theorem leakageMatrix_joint_witness :
     leakageMetropolisMatrix_eq_leakageMatrix_of_le_half ℱ hp0 hp_half hq0 hq1 hr0 hr1⟩
 
 end LeakageInvariance
+
+attribute [nolint defsWithUnderscore]
+  LeakageFault LeakageEvent leakageFaultProb leakageProb leakageStep leakageAccept
+  leakageMetropolisAccept leakageMatrix leakageMetropolisMatrix
 
 end Papers.arxiv_2509_13678

@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module constructs an explicit lacunary continuous, strictly positive, bounded base mortality
 rate `lacunaryMuB` and proves `thm1_counterexample_non_oh_continuous_muB`, demonstrating that the
-uniform `O(h)` Forward-Euler error bound in Theorem 1 (`\label{thm1}`, `arXiv:2502.19748v2`)
+uniform `O(h)` Forward-Euler error bound in Theorem 1 (`arXiv:2502.19748v2`)
 fails under continuity of `B_tilde` and `μ_B` alone when `IsPiecewiseSmoothOn` is omitted, both in
 the full-horizon norm (`N₂ * h = maxAge τ_0max T`) and on every dyadic sub-horizon (`N₂ * h =
 maxAge τ_0max T₁`). Proved under standard Lean axioms.
@@ -41,6 +41,7 @@ private noncomputable def lacunaryTerm (m : ℕ) (τ : ℝ) : ℝ :=
   (1 / 2 : ℝ) ^ m * Real.cos (2 ^ (6 * m + 1) * Real.pi * τ)
 
 /-- Continuous, strictly positive, bounded lacunary oscillatory base mortality rate. -/
+@[nolint defsWithUnderscore]
 noncomputable def lacunaryMuB (τ : ℝ) : ℝ :=
   3 + ∑' m : ℕ, (1 / 2 : ℝ) ^ m * Real.cos (2 ^ (6 * m + 1) * Real.pi * τ)
 

@@ -67,9 +67,8 @@ route partitions of a customer set `S` (S-cuts) and edge-restricted route partit
 ## Source correspondence
 
 - `main_v2.tex`:
-  - Section 5.5: DP allocation formulation
-    `\eqref{genLB:obj}`--`\eqref{LB_kd_DP}`, general lower bound, and
-    Poisson subcustomer lower bound.
+  - Section 5.5: DP allocation formulation Eqs. (5.6)--(5.10), general lower bound
+    (Proposition 5), and Poisson subcustomer lower bound (Proposition 6).
   - Section 5.1: edge-restricted path partitions
     $\bar{\Pi}(E_S, m)$ and bounds $\mathcal{L}^1_{E_S}$, $\mathcal{L}^2_{E_S}$ with
     $c^P_e = +\infty$ (`⊤`) off $E_S$.
@@ -1450,5 +1449,9 @@ theorem lb2_poisson_lower_bound_nat {ι : Type*} {c : MetricCost ι} {bF bP : �
   exact lb2_edgeSubset_lower_bound_nat hbF hbP hQ S ord (edgeSetOf S) mS μNat hμ_gcd hν f
 
 end PoissonLowerBound
+
+attribute [nolint defsWithUnderscore] dpAlloc tailSet edgePreventiveCost minFailureCostFrom
+  tailEdges minPreventiveCostFromEdges minPreventiveCostFrom minRecourseActionCostFromEdges
+  minRecourseActionCostFrom minRecoursePartitionEdges subcustomerProceed subcustomerCostToGo
 
 end Papers.arxiv_2508_05877

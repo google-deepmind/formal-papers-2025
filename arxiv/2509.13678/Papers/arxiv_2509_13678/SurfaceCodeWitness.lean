@@ -16,27 +16,39 @@ public import PaperLib.Probability.MarkovChain.FiniteMixing
 public import PaperLib.Probability.MarkovChain.Unichain
 public import PaperLib.Probability.ProbabilityMassFunction.Basic
 public import Papers.arxiv_2509_13678.CircuitMetropolis
+public import Papers.arxiv_2509_13678.GeneralRotatedCircuits
+public import Papers.arxiv_2509_13678.SectorConvergence
 public import Papers.arxiv_2509_13678.SurfaceCodeCircuits
 
 /-!
 # Surface Code Parameters, Threshold Containment, and Circuit-Metropolis Convergence Witnesses
 
-Formalizes the surface-code threshold bridge (`simulation.tex`, `result.tex`) and convergence
-results for monotone circuit-noise Metropolis chains on the 40-gate rotated `[[9, 1, 3]]`
-syndrome-extraction circuit (`RotatedSC3Gate`, `arXiv:2509.13678v4`):
+Formalizes the surface-code threshold bridge (`simulation.tex`, `result.tex`) and direct
+circuit-noise Metropolis convergence results on the decoder failure sets of rotated surface-code
+syndrome-extraction circuits (`arXiv:2509.13678v4`):
 
 1. **Planar tie-in & sub-threshold vanishing**: `planarSurfaceCode22_params` and
    `rotatedSurfaceCode3_condFailureProbAt_zero` (`splitting.tex:21`, `simulation.tex:15-16`).
 2. **Structural convergence**: `isIrreducible_circuitMatrix_of_activeMono`,
-   `isPrimitive_circuitMatrix_of_threshold`, `tendsto_maxTvDist_circuitMatrix_of_threshold`, and
-   `tendsto_maxTvDist_circuitMatrix_of_irred` (`splitting.tex:125, 137`, `circuits.tex:5-36`).
+   `isPrimitive_circuitMatrix_of_threshold`, `tendsto_maxTvDist_circuitMatrix_of_threshold`,
+   `tendsto_maxTvDist_circuitMatrix_of_irred`, `failureEvents`, and orthogonal `X`/`Z`-sector
+   irreducibility `isIrreducible_circuitMatrix_of_xzSector` (`splitting.tex:125, 137`,
+   `circuits.tex:5-36`).
 3. **Circuit-level logical failure & threshold bridge**: `rotatedSC3CausesFailure`,
    `mem_thresholdEvents_of_rotatedSC3CausesFailure`, `exists_rotatedSC3CausesFailure_card_two`,
-   and `not_activeMono_rotatedSC3CausesFailure`.
-4. **40-gate `RotatedSC3Gate` joint witnesses**: `syndromeCircuit_symmetric_witness`,
-   `isMiddleColGate`, and `syndromeCircuit_asymmetric_witness` (`result.tex:12-16, 45, 66-67`).
-   The convergence witnesses apply to the monotone threshold superset `thresholdEvents G F 2`
-   (while `rotatedSC3CausesFailure` itself is not active-gate monotone).
+   and `not_activeMono_rotatedSC3CausesFailure` (demonstrating non-monotonicity under active-gate
+   supersets, resolved directly by orthogonal `X`/`Z`-sector step-connectedness).
+4. **Spacetime & general-distance symmetric and asymmetric witnesses (`result.tex:12-21, 66-67`)**:
+   - `syndromeCircuit_symmetric_witness`: `2d = 6`-round (`240`-gate) `RotatedSC3SpacetimeGate`
+     convergence directly on the non-monotone decoder failure set
+     `failureEvents rotatedSC3SpacetimeCausesFailure` (`p = 10^{-3}`).
+   - `syndromeCircuit_asymmetric_witness`: `d = 11` (`k = 5`, `2d = 22` rounds)
+     `RotatedSCSpacetimeGate 5` convergence directly on
+     `failureEvents (rotatedSCSpacetimeCausesFailure 5)` with `10×` elevated highlighted-column
+     noise (`isHighlightedColGate 5 ⟨2, _⟩`, Fig. 11(a)), together with the general odd-distance
+     theorem `syndromeCircuit_d_asymmetric_witness`, `d = 3` spacetime witness
+     `syndromeCircuit_d3_asymmetric_witness`, and 1-round witness
+     `syndromeCircuit_singleRound_symmetric_witness`.
 -/
 
 public section
@@ -465,7 +477,7 @@ theorem rotatedSC3CausesFailure_def
     (E : CircuitEvent RotatedSC3Gate (fun g ↦ CircuitGateFault g.kind)) :
     rotatedSC3CausesFailure E ↔
       CausesLogicalFailure rotatedSurfaceCode3
-        (propagateRotatedSC3Event E).1 (propagateRotatedSC3Event E).2 := Iff.rfl
+        (propagateRotatedSC3Event E).1 (propagateRotatedSC3Event E).2 := by rfl
 
 /-- Every fault configuration on the 40-gate `RotatedSC3Gate` circuit that induces a logical
 failure under minimum-weight decoding contains at least
@@ -561,33 +573,14 @@ theorem exists_rotatedSC3CausesFailure_card_two :
     · rw [hpropX, hsum]; exact rotatedSurfaceCode3LogicalX_notMem_xStabilizerCode
   exact ⟨E, hcard, hmem, hlast⟩
 
-private lemma unique_fault_of_list {G : Type*} {F : G → Type*}
-    [DecidableEq G] [∀ g, DecidableEq (F g)]
-    (l : List (Σ g : G, F g)) (hnodup : (l.map Sigma.fst).Nodup) :
-    ∀ g f₁ f₂, (⟨g, f₁⟩ : Σ x, F x) ∈ l.toFinset →
-      (⟨g, f₂⟩ : Σ x, F x) ∈ l.toFinset → f₁ = f₂ := by
-  intro g f₁ f₂ h₁ h₂
-  rw [List.mem_toFinset] at h₁ h₂
-  induction l with
-  | nil => simp at h₁
-  | cons a t ih =>
-    simp only [List.map_cons, List.nodup_cons, List.mem_cons] at hnodup h₁ h₂
-    rcases h₁ with h₁h | h₁t <;> rcases h₂ with h₂h | h₂t
-    · exact eq_of_heq (Sigma.mk.inj_iff.mp (h₁h.trans h₂h.symm)).2
-    · have hga : g = a.1 := congrArg Sigma.fst h₁h
-      exact absurd (List.mem_map.mpr ⟨⟨g, f₂⟩, h₂t, hga⟩) hnodup.1
-    · have hga : g = a.1 := congrArg Sigma.fst h₂h
-      exact absurd (List.mem_map.mpr ⟨⟨g, f₁⟩, h₁t, hga⟩) hnodup.1
-    · exact ih hnodup.2 h₁t h₂t
-
 /-- **Non-monotonicity of circuit-level logical failure (`circuits.tex`, `simulation.tex`)**:
 `rotatedSC3CausesFailure` is NOT closed under active-gate supersets on `RotatedSC3Gate`:
 starting from `{.xBdyCnot 0 0, .zPlaqCnot 0 1, .zBdyCnot 1 1}` (propagating to
 `(rotatedSurfaceCode3LogicalX, 0)`, which fails), adding faults on
 `{.xBdyCnot 0 1, .xPlaqCnot 0 2, .xBdyCnot 1 0}` propagates to the `X`-stabilizer
 `(rotatedSurfaceCode3HX.row 1 + rotatedSurfaceCode3HX.row 2, 0)`, which does not fail.
-Hence the Metropolis convergence witnesses apply to the monotone threshold superset
-`thresholdEvents G F 2` rather than `{E | rotatedSC3CausesFailure E}`. -/
+Section 2's `isIrreducible_circuitMatrix_of_xzSector` resolves this non-monotonicity directly via
+CSS `X`/`Z`-sector factorization without passing to a monotone threshold superset. -/
 theorem not_activeMono_rotatedSC3CausesFailure :
     ¬ ∀ E E' : CircuitEvent RotatedSC3Gate (fun g ↦ CircuitGateFault g.kind),
       rotatedSC3CausesFailure E → E.activeGates ⊆ E'.activeGates →
@@ -670,12 +663,36 @@ theorem not_activeMono_rotatedSC3CausesFailure :
   intro hmono
   exact hnot_fail (hmono E E' hfail hsub)
 
+private lemma not_rotatedSC3CausesFailure_empty :
+    ¬ rotatedSC3CausesFailure emptyCircuitEvent := by
+  intro hfail
+  exact absurd (mem_thresholdEvents_of_rotatedSC3CausesFailure emptyCircuitEvent hfail)
+    (by rw [mem_thresholdEvents_iff, rotatedSurfaceCode3_dist, faultThreshold_def]; simp)
+
 end RotatedSC3ThresholdBridge
 
-/-! ### 4. 40-gate `RotatedSC3Gate` symmetric & asymmetric witnesses (`result.tex:12-16, 45,
-  66-67`) -/
+/-! ### 4. Spacetime `2d`-round & `d = 11` decoder-failure-set convergence witnesses
+  (`simulation.tex:27-40`, `result.tex:12-21, 66-67`) -/
 
 section ConcreteWitnesses
+
+/-- Joint non-vacuity, Markov-chain regularity, TV-convergence, and Metropolis-clamping conclusion
+for circuit-noise Metropolis on `ℱ`. -/
+@[expose] def CircuitConvergenceWitness {G : Type*} {F : G → Type*}
+    [Fintype G] [DecidableEq G] [∀ g, Fintype (F g)] [∀ g, DecidableEq (F g)]
+    (p : G → ℝ) (q : (g : G) → F g → ℝ) (ℱ : Finset (CircuitEvent G F)) : Prop :=
+  let P := circuitMatrix p q ℱ
+  let πCond := condSubDist ℱ (circuitProb p q)
+  IsProbDist (circuitProb p q) ∧
+    IsProbDist πCond ∧
+    IsStochasticMatrix P ∧
+    IsReversibleMeasure P πCond ∧
+    IsStationaryMeasure P πCond ∧
+    P.IsIrreducible ∧
+    P.IsAperiodic ∧
+    P.IsPrimitive ∧
+    Tendsto (P.maxTvDist πCond) atTop (𝓝 0) ∧
+    circuitMetropolisMatrix p q ℱ = P
 
 private lemma card_circuitGateFault_eq_three_or_fifteen (k : CircuitGateKind) :
     Fintype.card (CircuitGateFault k) = 3 ∨ Fintype.card (CircuitGateFault k) = 15 := by
@@ -686,17 +703,152 @@ private lemma card_circuitGateFault_eq_three_or_fifteen (k : CircuitGateKind) :
   · exact Or.inl card_circuitGateFault_measZ
   · exact Or.inr card_circuitGateFault_cnot
 
-/-- Joint non-vacuity and convergence witness on the full 40-gate `RotatedSC3Gate`
-syndrome-extraction circuit (`F g = CircuitGateFault g.kind`, monotone threshold superset
-`thresholdEvents G F 2` since `t = ⌈3/2⌉ = 2` while `rotatedSC3CausesFailure` itself is not
-active-gate monotone, uniform gate failure probability `p = 10^{-3}`, depolarizing fault weights
-`q g _ = |F g|⁻¹`). -/
+private lemma xzSector_witness_aux {G : Type*} [Fintype G] [DecidableEq G] [Nonempty G]
+    (gKind : G → CircuitGateKind)
+    {p : G → ℝ} {q : (g : G) → CircuitGateFault (gKind g) → ℝ}
+    (xFails zFails : CircuitEvent G (fun g ↦ CircuitGateFault (gKind g)) → Prop)
+    (hp0 : ∀ g, 0 < p g) (hp1 : ∀ g, p g < 1)
+    (hq0 : ∀ g f, 0 < q g f) (hq1 : ∀ g f, q g f ≤ 1)
+    (hqsum : ∀ g, ∑ f : CircuitGateFault (gKind g), q g f = 1)
+    (hcase1 : ∀ g f, p g / (1 - p g) * q g f ≤ 1)
+    (hx_inv : ∀ A B,
+      (∀ g, optXBit (circuitEventToOption A g) = optXBit (circuitEventToOption B g)) →
+      (xFails A ↔ xFails B))
+    (hz_inv : ∀ A B,
+      (∀ g, optZBit (circuitEventToOption A g) = optZBit (circuitEventToOption B g)) →
+      (zFails A ↔ zFails B))
+    (Estar : CircuitEvent G (fun g ↦ CircuitGateFault (gKind g)))
+    (hxStar : xFails Estar) (hzStar : zFails Estar)
+    (hnot_empty : ¬ (xFails emptyCircuitEvent ∨ zFails emptyCircuitEvent)) :
+    CircuitConvergenceWitness p q (failureEvents (fun E ↦ xFails E ∨ zFails E)) := by
+  let ℱ := failureEvents (fun E ↦ xFails E ∨ zFails E)
+  have hirr : (circuitMatrix p q ℱ).IsIrreducible :=
+    isIrreducible_circuitMatrix_of_xzSector gKind xFails zFails hx_inv hz_inv
+      Estar hxStar hzStar hp0 hp1 hq0 hq1 hcase1
+  have hℱ : ℱ.Nonempty := ⟨Estar, (mem_failureEvents_iff _ _).mpr (Or.inl hxStar)⟩
+  have hnot : emptyCircuitEvent ∉ ℱ := by
+    rw [mem_failureEvents_iff]; exact hnot_empty
+  obtain ⟨E₀, hself⟩ := exists_pos_self_circuitMatrix_of_notMem_empty ℱ hq1 hcase1 hℱ hnot
+  have hap_prim := isAperiodic_circuitMatrix_of_pos_self ℱ (fun g ↦ (hp0 g).le) hp1
+    (fun g f ↦ (hq0 g f).le) hq1 hcase1 hirr E₀ hself
+  have hpos : ∀ E ∈ ℱ, 0 < circuitProb p q E := fun E _ ↦ circuitProb_pos hp0 hp1 hq0 E
+  have hsum : 0 < ∑ E ∈ ℱ, circuitProb p q E := Finset.sum_pos (fun E hE ↦ hpos E hE) hℱ
+  refine ⟨isProbDist_circuitProb (fun g ↦ (hp0 g).le) (fun g ↦ (hp1 g).le)
+      (fun g f ↦ (hq0 g f).le) hqsum,
+    isProbDist_condSubDist (fun E hE ↦ (hpos E hE).le) hsum,
+    isStochasticMatrix_circuitMatrix ℱ (fun g ↦ (hp0 g).le) hp1
+      (fun g f ↦ (hq0 g f).le) hq1 hcase1,
+    isReversibleMeasure_circuitMatrix p q ℱ hp1,
+    isStationaryMeasure_circuitMatrix ℱ hp0 hp1 hq0 hq1 hcase1,
+    hirr, hap_prim.1, hap_prim.2,
+    tendsto_maxTvDist_circuitMatrix_of_irred ℱ hp0 hp1 hq0 hq1 hcase1 hirr hℱ hnot,
+    circuitMetropolisMatrix_eq_circuitMatrix_of_le_one ℱ hp0 hp1 hq0 hcase1⟩
+
+private lemma depolarizing_xzSector_witness_aux {G : Type*} [Fintype G] [DecidableEq G]
+    [Nonempty G] (gKind : G → CircuitGateKind)
+    (xFails zFails : CircuitEvent G (fun g ↦ CircuitGateFault (gKind g)) → Prop)
+    (hx_inv : ∀ A B,
+      (∀ g, optXBit (circuitEventToOption A g) = optXBit (circuitEventToOption B g)) →
+      (xFails A ↔ xFails B))
+    (hz_inv : ∀ A B,
+      (∀ g, optZBit (circuitEventToOption A g) = optZBit (circuitEventToOption B g)) →
+      (zFails A ↔ zFails B))
+    (Estar : CircuitEvent G (fun g ↦ CircuitGateFault (gKind g)))
+    (hxStar : xFails Estar) (hzStar : zFails Estar)
+    (hnot_empty : ¬ (xFails emptyCircuitEvent ∨ zFails emptyCircuitEvent)) :
+    let F : G → Type := fun g ↦ CircuitGateFault (gKind g)
+    let p : G → ℝ := fun _ ↦ 1 / 1000
+    let q : (g : G) → F g → ℝ := fun g _ ↦ (Fintype.card (CircuitGateFault (gKind g)) : ℝ)⁻¹
+    CircuitConvergenceWitness p q (failureEvents (fun E ↦ xFails E ∨ zFails E)) := by
+  intro F p q
+  have hp0 : ∀ g, 0 < p g := fun _ ↦ by norm_num
+  have hp1 : ∀ g, p g < 1 := fun _ ↦ by norm_num
+  have hq0 : ∀ g f, 0 < q g f := fun g _ ↦ by
+    dsimp [q]; exact inv_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)
+  have hq1 : ∀ g f, q g f ≤ 1 := fun g _ ↦ by
+    dsimp [q]
+    have hc : (1 : ℝ) ≤ Fintype.card (CircuitGateFault (gKind g)) := by
+      exact_mod_cast (Fintype.card_pos (α := CircuitGateFault (gKind g)))
+    exact inv_le_one_of_one_le₀ hc
+  have hqsum : ∀ g, ∑ f : F g, q g f = 1 := fun g ↦ by
+    dsimp only [q]
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    have hpos : (Fintype.card (CircuitGateFault (gKind g)) : ℝ) ≠ 0 :=
+      (Nat.cast_pos (α := ℝ)).mpr (Fintype.card_pos (α := CircuitGateFault (gKind g))) |>.ne'
+    exact mul_inv_cancel₀ hpos
+  have hcase1 : ∀ g f, p g / (1 - p g) * q g f ≤ 1 := fun g f ↦ by
+    have hp_le : p g / (1 - p g) ≤ 1 := by dsimp [p]; norm_num
+    calc p g / (1 - p g) * q g f ≤ 1 * q g f :=
+          mul_le_mul_of_nonneg_right hp_le (hq0 g f).le
+      _ = q g f := one_mul _
+      _ ≤ 1 := hq1 g f
+  exact xzSector_witness_aux gKind xFails zFails hp0 hp1 hq0 hq1 hqsum hcase1
+    hx_inv hz_inv Estar hxStar hzStar hnot_empty
+
+private lemma masked_biased_xzSector_witness_aux {G : Type*} [Fintype G] [DecidableEq G]
+    [Nonempty G] (gKind : G → CircuitGateKind) (mask : G → Bool)
+    (xFails zFails : CircuitEvent G (fun g ↦ CircuitGateFault (gKind g)) → Prop)
+    (hx_inv : ∀ A B,
+      (∀ g, optXBit (circuitEventToOption A g) = optXBit (circuitEventToOption B g)) →
+      (xFails A ↔ xFails B))
+    (hz_inv : ∀ A B,
+      (∀ g, optZBit (circuitEventToOption A g) = optZBit (circuitEventToOption B g)) →
+      (zFails A ↔ zFails B))
+    (Estar : CircuitEvent G (fun g ↦ CircuitGateFault (gKind g)))
+    (hxStar : xFails Estar) (hzStar : zFails Estar)
+    (hnot_empty : ¬ (xFails emptyCircuitEvent ∨ zFails emptyCircuitEvent)) :
+    let F : G → Type := fun g ↦ CircuitGateFault (gKind g)
+    let p : G → ℝ := fun g ↦ if mask g then 1 / 100 else 1 / 1000
+    let q : (g : G) → F g → ℝ := fun g f ↦
+      if f = Classical.arbitrary (CircuitGateFault (gKind g)) then 1 / 2
+      else (1 / 2) / ((Fintype.card (CircuitGateFault (gKind g)) - 1 : ℕ) : ℝ)
+    CircuitConvergenceWitness p q (failureEvents (fun E ↦ xFails E ∨ zFails E)) := by
+  intro F p q
+  have hp0 : ∀ g, 0 < p g := fun g ↦ by dsimp [p]; split_ifs <;> norm_num
+  have hp1 : ∀ g, p g < 1 := fun g ↦ by dsimp [p]; split_ifs <;> norm_num
+  have hq0 : ∀ g f, 0 < q g f := fun g f ↦ by
+    rcases card_circuitGateFault_eq_three_or_fifteen (gKind g) with hc | hc <;>
+      dsimp [q] <;> split_ifs <;> simp [hc]
+  have hq1 : ∀ g f, q g f ≤ 1 := fun g f ↦ by
+    rcases card_circuitGateFault_eq_three_or_fifteen (gKind g) with hc | hc <;>
+      dsimp [q] <;> split_ifs <;> simp [hc] <;> norm_num
+  have hqsum : ∀ g, ∑ f : F g, q g f = 1 := fun g ↦ by
+    let f₀ := Classical.arbitrary (CircuitGateFault (gKind g))
+    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ f₀)]
+    have hfirst : q g f₀ = 1 / 2 := by dsimp [q, f₀]; simp
+    have hrest : ∑ f ∈ Finset.univ.erase f₀, q g f =
+        ((Fintype.card (CircuitGateFault (gKind g)) - 1 : ℕ) : ℝ) *
+          ((1 / 2) / ((Fintype.card (CircuitGateFault (gKind g)) - 1 : ℕ) : ℝ)) := by
+      have hcongr : ∑ f ∈ Finset.univ.erase f₀, q g f =
+          ∑ _f ∈ Finset.univ.erase f₀,
+            (1 / 2) / ((Fintype.card (CircuitGateFault (gKind g)) - 1 : ℕ) : ℝ) :=
+        Finset.sum_congr rfl fun f hf ↦ by
+          dsimp [q]; exact ite_eq_right_iff.mpr fun heq ↦ absurd heq (Finset.ne_of_mem_erase hf)
+      rw [hcongr, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ f₀),
+        Finset.card_univ, nsmul_eq_mul]
+    have hden_ne : ((Fintype.card (CircuitGateFault (gKind g)) - 1 : ℕ) : ℝ) ≠ 0 := by
+      rcases card_circuitGateFault_eq_three_or_fifteen (gKind g) with hc | hc <;> simp [hc]
+    rw [hfirst, hrest, mul_div_cancel₀ _ hden_ne]
+    norm_num
+  have hcase1 : ∀ g f, p g / (1 - p g) * q g f ≤ 1 := fun g f ↦ by
+    have hple : p g / (1 - p g) ≤ 1 := by dsimp [p]; split_ifs <;> norm_num
+    calc p g / (1 - p g) * q g f ≤ 1 * q g f :=
+          mul_le_mul_of_nonneg_right hple (hq0 g f).le
+      _ = q g f := one_mul _
+      _ ≤ 1 := hq1 g f
+  exact xzSector_witness_aux gKind xFails zFails hp0 hp1 hq0 hq1 hqsum hcase1
+    hx_inv hz_inv Estar hxStar hzStar hnot_empty
+
+/-- Joint non-vacuity and TV-convergence witness on the `2d = 6`-round (`240`-gate)
+`RotatedSC3SpacetimeGate` noisy-measurement syndrome-extraction circuit (`simulation.tex:27-40`,
+`result.tex:12-21`) directly on the non-monotone decoder failure set
+`failureEvents rotatedSC3SpacetimeCausesFailure` (`p = 10^{-3}`, depolarizing Pauli weights). -/
 theorem syndromeCircuit_symmetric_witness :
-    let G := RotatedSC3Gate
-    let F : G → Type := fun g ↦ CircuitGateFault g.kind
+    let G := RotatedSC3SpacetimeGate
+    let F : G → Type := fun rg ↦ CircuitGateFault rg.kind
     let p : G → ℝ := fun _ ↦ 1 / 1000
     let q : (g : G) → F g → ℝ := fun g _ ↦ (Fintype.card (CircuitGateFault g.kind) : ℝ)⁻¹
-    let ℱ := thresholdEvents G F (faultThreshold rotatedSurfaceCode3.dist)
+    let ℱ := failureEvents rotatedSC3SpacetimeCausesFailure
     let P := circuitMatrix p q ℱ
     let πCond := condSubDist ℱ (circuitProb p q)
     IsProbDist (circuitProb p q) ∧
@@ -709,54 +861,30 @@ theorem syndromeCircuit_symmetric_witness :
       P.IsPrimitive ∧
       Tendsto (P.maxTvDist πCond) atTop (𝓝 0) ∧
       circuitMetropolisMatrix p q ℱ = P := by
-  intro G F p q ℱ P πCond
-  have ht : faultThreshold rotatedSurfaceCode3.dist = 2 := by
-    rw [rotatedSurfaceCode3_dist, faultThreshold_def]
-  have hp0 : ∀ g, 0 < p g := fun _ ↦ by norm_num
-  have hp1 : ∀ g, p g < 1 := fun _ ↦ by norm_num
-  have hq0 : ∀ g f, 0 < q g f := fun g _ ↦ by
-    dsimp [q]; exact inv_pos.mpr (Nat.cast_pos.mpr Fintype.card_pos)
-  have hq1 : ∀ g f, q g f ≤ 1 := fun g _ ↦ by
-    dsimp [q]
-    have hc : (1 : ℝ) ≤ Fintype.card (CircuitGateFault g.kind) := by
-      exact_mod_cast (Fintype.card_pos (α := CircuitGateFault g.kind))
-    exact inv_le_one_of_one_le₀ hc
-  have hqsum : ∀ g, ∑ f : F g, q g f = 1 := fun g ↦ by
-    dsimp only [q]
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    have hpos : (Fintype.card (CircuitGateFault g.kind) : ℝ) ≠ 0 :=
-      (Nat.cast_pos (α := ℝ)).mpr (Fintype.card_pos (α := CircuitGateFault g.kind)) |>.ne'
-    exact mul_inv_cancel₀ hpos
-  have hcase1 : ∀ g f, p g / (1 - p g) * q g f ≤ 1 := fun g f ↦ by
-    have hle1 : q g f ≤ 1 := hq1 g f
-    have hp_le : p g / (1 - p g) ≤ 1 := by dsimp [p]; norm_num
-    calc p g / (1 - p g) * q g f ≤ 1 * q g f :=
-          mul_le_mul_of_nonneg_right hp_le (hq0 g f).le
-      _ = q g f := one_mul _
-      _ ≤ 1 := hle1
-  obtain ⟨E₀_raw, hcard⟩ :=
-    exists_circuitEvent_card_eq (G := G) (F := F) (t := 2) (by rw [card_rotatedSC3Gate]; omega)
-  have hE₀_mem : E₀_raw ∈ ℱ := by
-    rw [show ℱ = thresholdEvents G F 2 by dsimp only [ℱ]; rw [ht], mem_thresholdEvents_iff]
-    omega
-  have hpos : ∀ E ∈ ℱ, 0 < circuitProb p q E := fun E _ ↦ circuitProb_pos hp0 hp1 hq0 E
-  have hsum : 0 < ∑ E ∈ ℱ, circuitProb p q E :=
-    Finset.sum_pos (s := ℱ) hpos ⟨E₀_raw, hE₀_mem⟩
-  have hprim := isPrimitive_circuitMatrix_of_threshold (G := G) (F := F) (p := p) (q := q)
-    (t := faultThreshold rotatedSurfaceCode3.dist) (by rw [ht]; decide)
-    (by rw [ht, card_rotatedSC3Gate]; decide) hp0 hp1 hq0 hq1 hcase1
-  refine ⟨isProbDist_circuitProb (fun g ↦ (hp0 g).le) (fun g ↦ (hp1 g).le)
-      (fun g f ↦ (hq0 g f).le) hqsum,
-    isProbDist_condSubDist (fun E hE ↦ (hpos E hE).le) hsum,
-    isStochasticMatrix_circuitMatrix ℱ (fun g ↦ (hp0 g).le) hp1
-      (fun g f ↦ (hq0 g f).le) hq1 hcase1,
-    isReversibleMeasure_circuitMatrix p q ℱ hp1,
-    isStationaryMeasure_circuitMatrix ℱ hp0 hp1 hq0 hq1 hcase1,
-    hprim.1, hprim.2.1, hprim.2.2,
-    tendsto_maxTvDist_circuitMatrix_of_threshold (G := G) (F := F) (p := p) (q := q)
-      (t := faultThreshold rotatedSurfaceCode3.dist) (by rw [ht]; decide)
-      (by rw [ht, card_rotatedSC3Gate]; decide) hp0 hp1 hq0 hq1 hcase1,
-    circuitMetropolisMatrix_eq_circuitMatrix_of_le_one ℱ hp0 hp1 hq0 hcase1⟩
+  let inst : Nonempty RotatedSC3SpacetimeGate :=
+    ⟨(⟨0, by rw [syndromeExtractionRounds_def]; decide⟩, .xPlaqPrep 0)⟩
+  obtain ⟨Estar, hxStar, hzStar⟩ := exists_rotatedSC3SpacetimeCausesFailure_joint
+  exact @depolarizing_xzSector_witness_aux RotatedSC3SpacetimeGate _ _ inst
+    RotatedSC3SpacetimeGate.kind
+    rotatedSC3SpacetimeCausesXFailure rotatedSC3SpacetimeCausesZFailure
+    rotatedSC3SpacetimeCausesXFailure_iff_of_optXBit
+    rotatedSC3SpacetimeCausesZFailure_iff_of_optZBit
+    Estar hxStar hzStar not_rotatedSC3SpacetimeCausesFailure_empty
+
+/-- Direct decoder-failure-set TV-convergence witness on the 1-round `40`-gate `RotatedSC3Gate`
+circuit (`failureEvents rotatedSC3CausesFailure`, `p = 10^{-3}`). -/
+theorem syndromeCircuit_singleRound_symmetric_witness :
+    let G := RotatedSC3Gate
+    let F : G → Type := fun g ↦ CircuitGateFault g.kind
+    let p : G → ℝ := fun _ ↦ 1 / 1000
+    let q : (g : G) → F g → ℝ := fun g _ ↦ (Fintype.card (CircuitGateFault g.kind) : ℝ)⁻¹
+    CircuitConvergenceWitness p q (failureEvents rotatedSC3CausesFailure) := by
+  obtain ⟨Estar, hxStar, hzStar⟩ := exists_rotatedSC3CausesFailure_joint
+  exact depolarizing_xzSector_witness_aux RotatedSC3Gate.kind
+    rotatedSC3CausesXFailure rotatedSC3CausesZFailure
+    rotatedSC3CausesXFailure_iff_of_optXBit
+    rotatedSC3CausesZFailure_iff_of_optZBit
+    Estar hxStar hzStar not_rotatedSC3CausesFailure_empty
 
 /-- Marks the 10 CNOT gates in `RotatedSC3Gate` coupled to middle-column data qubits `{1, 4, 7}`
 (`result.tex:66-67`, Fig. 11(a)). -/
@@ -783,20 +911,66 @@ theorem syndromeCircuit_symmetric_witness :
 theorem card_isMiddleColGate :
     (Finset.univ.filter fun g ↦ isMiddleColGate g = true).card = 10 := by decide
 
-/-- Asymmetric circuit-noise witness on the full 40-gate `RotatedSC3Gate` circuit
-(`result.tex:66-67`): `10×` elevated gate error probability (`1/100` vs. `1/1000`) on the 10
-middle-column CNOT gates and biased Pauli fault weights (`1/2` on `Classical.arbitrary` and
-`(1/2)/(|F g| - 1)` on the remaining faults) jointly satisfy all hypotheses and converge in total
-variation distance on the monotone threshold superset `thresholdEvents G F 2` (while
-`rotatedSC3CausesFailure` itself is not active-gate monotone). -/
-theorem syndromeCircuit_asymmetric_witness :
-    let G := RotatedSC3Gate
+/-- Highlighted check column `(2*jMid, 2*jMid + 1)` across all `2d` rounds (`asymmetric_plots.tex`,
+Fig. 11(a)): for `d = 11` (`k = 5`) and `jMid = 2`, this selects the hatched vertical column of
+`xBdy (.inl 2)`, `xPlaq (.inr (_, 2))`, and `zPlaq (.inl (_, 2))` checks in `[4, 5]`. -/
+@[expose] def isHighlightedColGate (k : ℕ) (jMid : Fin k) : RotatedSCSpacetimeGate k → Bool
+  | (_, .xBdyPrep (.inl j)) | (_, .xBdyCnot (.inl j) _) | (_, .xBdyMeas (.inl j)) => j = jMid
+  | (_, .xPlaqPrep (.inr (_, j))) | (_, .xPlaqCnot (.inr (_, j)) _)
+  | (_, .xPlaqMeas (.inr (_, j))) => j = jMid
+  | (_, .zPlaqPrep (.inl (_, j))) | (_, .zPlaqCnot (.inl (_, j)) _)
+  | (_, .zPlaqMeas (.inl (_, j))) => j = jMid
+  | _ => false
+
+/-- Asymmetric circuit-noise Metropolis convergence witness directly on the non-monotone spacetime
+decoder failure set `failureEvents (rotatedSCSpacetimeCausesFailure k)` for any odd distance
+`d = 2k + 1 ≥ 3` (`1 ≤ k`, `2d` rounds), with `10×` elevated noise on the highlighted column
+`isHighlightedColGate k jMid`. -/
+theorem syndromeCircuit_d_asymmetric_witness (k : ℕ) (hk : 1 ≤ k) (jMid : Fin k) :
+    let G := RotatedSCSpacetimeGate k
     let F : G → Type := fun g ↦ CircuitGateFault g.kind
-    let p : G → ℝ := fun g ↦ if isMiddleColGate g then 1 / 100 else 1 / 1000
+    let p : G → ℝ := fun g ↦ if isHighlightedColGate k jMid g then 1 / 100 else 1 / 1000
     let q : (g : G) → F g → ℝ := fun g f ↦
       if f = Classical.arbitrary (CircuitGateFault g.kind) then 1 / 2
       else (1 / 2) / ((Fintype.card (CircuitGateFault g.kind) - 1 : ℕ) : ℝ)
-    let ℱ := thresholdEvents G F (faultThreshold rotatedSurfaceCode3.dist)
+    CircuitConvergenceWitness p q (failureEvents (rotatedSCSpacetimeCausesFailure k)) := by
+  let inst : Nonempty (RotatedSCSpacetimeGate k) :=
+    ⟨(⟨0, by rw [syndromeExtractionRounds_def]; omega⟩, .xBdyPrep (.inl ⟨0, by omega⟩))⟩
+  obtain ⟨hxStar, hzStar⟩ := canonicalLogicalXZEvent_fails_both k hk
+  exact @masked_biased_xzSector_witness_aux (RotatedSCSpacetimeGate k) _ _ inst
+    RotatedSCSpacetimeGate.kind (isHighlightedColGate k jMid)
+    (rotatedSCSpacetimeCausesXFailure k) (rotatedSCSpacetimeCausesZFailure k)
+    rotatedSCSpacetimeCausesXFailure_iff_of_optXBit
+    rotatedSCSpacetimeCausesZFailure_iff_of_optZBit
+    (canonicalLogicalXZEvent k hk) hxStar hzStar (not_rotatedSCSpacetimeCausesFailure_empty k)
+
+/-- Asymmetric `d = 3` (`k = 1`, `2d = 6` rounds) spacetime convergence witness on
+`failureEvents (rotatedSCSpacetimeCausesFailure 1)`. -/
+theorem syndromeCircuit_d3_asymmetric_witness :
+    let G := RotatedSCSpacetimeGate 1
+    let F : G → Type := fun g ↦ CircuitGateFault g.kind
+    let p : G → ℝ := fun g ↦
+      if isHighlightedColGate 1 ⟨0, by decide⟩ g then 1 / 100 else 1 / 1000
+    let q : (g : G) → F g → ℝ := fun g f ↦
+      if f = Classical.arbitrary (CircuitGateFault g.kind) then 1 / 2
+      else (1 / 2) / ((Fintype.card (CircuitGateFault g.kind) - 1 : ℕ) : ℝ)
+    CircuitConvergenceWitness p q (failureEvents (rotatedSCSpacetimeCausesFailure 1)) :=
+  syndromeCircuit_d_asymmetric_witness 1 (by decide) ⟨0, by decide⟩
+
+/-- **Distance-11 (`k = 5`, `2d = 22` rounds) asymmetric circuit-noise witness (`result.tex:66-67`,
+Fig. 11(a))**: `10×` elevated gate failure probability (`1/100` vs. `1/1000`) on the highlighted
+check column `isHighlightedColGate 5 ⟨2, _⟩` and biased Pauli fault weights jointly satisfy all
+hypotheses and converge in total variation distance directly on the non-monotone decoder failure set
+`failureEvents (rotatedSCSpacetimeCausesFailure 5)`. -/
+theorem syndromeCircuit_asymmetric_witness :
+    let G := RotatedSCSpacetimeGate 5
+    let F : G → Type := fun g ↦ CircuitGateFault g.kind
+    let p : G → ℝ := fun g ↦
+      if isHighlightedColGate 5 ⟨2, by decide⟩ g then 1 / 100 else 1 / 1000
+    let q : (g : G) → F g → ℝ := fun g f ↦
+      if f = Classical.arbitrary (CircuitGateFault g.kind) then 1 / 2
+      else (1 / 2) / ((Fintype.card (CircuitGateFault g.kind) - 1 : ℕ) : ℝ)
+    let ℱ := failureEvents (rotatedSCSpacetimeCausesFailure 5)
     let P := circuitMatrix p q ℱ
     let πCond := condSubDist ℱ (circuitProb p q)
     IsProbDist (circuitProb p q) ∧
@@ -804,70 +978,17 @@ theorem syndromeCircuit_asymmetric_witness :
       IsStochasticMatrix P ∧
       IsReversibleMeasure P πCond ∧
       IsStationaryMeasure P πCond ∧
+      P.IsIrreducible ∧
+      P.IsAperiodic ∧
       P.IsPrimitive ∧
       Tendsto (P.maxTvDist πCond) atTop (𝓝 0) ∧
       circuitMetropolisMatrix p q ℱ = P := by
-  intro G F p q ℱ P πCond
-  have ht : faultThreshold rotatedSurfaceCode3.dist = 2 := by
-    rw [rotatedSurfaceCode3_dist, faultThreshold_def]
-  have hp0 : ∀ g, 0 < p g := fun g ↦ by dsimp [p]; split_ifs <;> norm_num
-  have hp1 : ∀ g, p g < 1 := fun g ↦ by dsimp [p]; split_ifs <;> norm_num
-  have hq0 : ∀ g f, 0 < q g f := fun g f ↦ by
-    rcases card_circuitGateFault_eq_three_or_fifteen g.kind with hc | hc <;>
-      dsimp [q] <;> split_ifs <;> simp [hc]
-  have hq1 : ∀ g f, q g f ≤ 1 := fun g f ↦ by
-    rcases card_circuitGateFault_eq_three_or_fifteen g.kind with hc | hc <;>
-      dsimp [q] <;> split_ifs <;> simp [hc] <;> norm_num
-  have hqsum : ∀ g, ∑ f : F g, q g f = 1 := fun g ↦ by
-    let f₀ := Classical.arbitrary (CircuitGateFault g.kind)
-    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ f₀)]
-    have hfirst : q g f₀ = 1 / 2 := by dsimp [q, f₀]; simp
-    have hrest : ∑ f ∈ Finset.univ.erase f₀, q g f =
-        ((Fintype.card (CircuitGateFault g.kind) - 1 : ℕ) : ℝ) *
-          ((1 / 2) / ((Fintype.card (CircuitGateFault g.kind) - 1 : ℕ) : ℝ)) := by
-      have hcongr : ∑ f ∈ Finset.univ.erase f₀, q g f =
-          ∑ _f ∈ Finset.univ.erase f₀,
-            (1 / 2) / ((Fintype.card (CircuitGateFault g.kind) - 1 : ℕ) : ℝ) :=
-        Finset.sum_congr rfl fun f hf ↦ by
-          dsimp [q]; exact ite_eq_right_iff.mpr fun heq ↦ absurd heq (Finset.ne_of_mem_erase hf)
-      rw [hcongr, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ f₀),
-        Finset.card_univ, nsmul_eq_mul]
-    have hden_ne : ((Fintype.card (CircuitGateFault g.kind) - 1 : ℕ) : ℝ) ≠ 0 := by
-      rcases card_circuitGateFault_eq_three_or_fifteen g.kind with hc | hc <;>
-        simp [hc]
-    rw [hfirst, hrest, mul_div_cancel₀ _ hden_ne]
-    norm_num
-  have hcase1 : ∀ g f, p g / (1 - p g) * q g f ≤ 1 := fun g f ↦ by
-    have hqle : q g f ≤ 1 := hq1 g f
-    have hple : p g / (1 - p g) ≤ 1 := by dsimp [p]; split_ifs <;> norm_num
-    calc p g / (1 - p g) * q g f ≤ 1 * q g f :=
-          mul_le_mul_of_nonneg_right hple (hq0 g f).le
-      _ = q g f := one_mul _
-      _ ≤ 1 := hqle
-  obtain ⟨E₀_raw, hcard⟩ :=
-    exists_circuitEvent_card_eq (G := G) (F := F) (t := 2) (by rw [card_rotatedSC3Gate]; omega)
-  have hE₀_mem : E₀_raw ∈ ℱ := by
-    rw [show ℱ = thresholdEvents G F 2 by dsimp only [ℱ]; rw [ht], mem_thresholdEvents_iff]
-    omega
-  have hpos : ∀ E ∈ ℱ, 0 < circuitProb p q E := fun E _ ↦ circuitProb_pos hp0 hp1 hq0 E
-  have hsum : 0 < ∑ E ∈ ℱ, circuitProb p q E :=
-    Finset.sum_pos (s := ℱ) hpos ⟨E₀_raw, hE₀_mem⟩
-  have hprim := isPrimitive_circuitMatrix_of_threshold (G := G) (F := F) (p := p) (q := q)
-    (t := faultThreshold rotatedSurfaceCode3.dist) (by rw [ht]; decide)
-    (by rw [ht, card_rotatedSC3Gate]; decide) hp0 hp1 hq0 hq1 hcase1
-  refine ⟨isProbDist_circuitProb (fun g ↦ (hp0 g).le) (fun g ↦ (hp1 g).le)
-      (fun g f ↦ (hq0 g f).le) hqsum,
-    isProbDist_condSubDist (fun E hE ↦ (hpos E hE).le) hsum,
-    isStochasticMatrix_circuitMatrix ℱ (fun g ↦ (hp0 g).le) hp1
-      (fun g f ↦ (hq0 g f).le) hq1 hcase1,
-    isReversibleMeasure_circuitMatrix p q ℱ hp1,
-    isStationaryMeasure_circuitMatrix ℱ hp0 hp1 hq0 hq1 hcase1,
-    hprim.2.2,
-    tendsto_maxTvDist_circuitMatrix_of_threshold (G := G) (F := F) (p := p) (q := q)
-      (t := faultThreshold rotatedSurfaceCode3.dist) (by rw [ht]; decide)
-      (by rw [ht, card_rotatedSC3Gate]; decide) hp0 hp1 hq0 hq1 hcase1,
-    circuitMetropolisMatrix_eq_circuitMatrix_of_le_one ℱ hp0 hp1 hq0 hcase1⟩
+  simpa only [CircuitConvergenceWitness] using
+    syndromeCircuit_d_asymmetric_witness 5 (by decide) ⟨2, by decide⟩
 
 end ConcreteWitnesses
+
+attribute [nolint defsWithUnderscore]
+  rotatedSC3CausesFailure CircuitConvergenceWitness isMiddleColGate isHighlightedColGate
 
 end Papers.arxiv_2509_13678

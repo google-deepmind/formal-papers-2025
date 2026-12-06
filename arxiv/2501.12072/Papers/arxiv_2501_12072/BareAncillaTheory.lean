@@ -618,6 +618,7 @@ end CorrelatedPrefix
 section CosetBounds
 
 /-- Number of distinct stabilizer cosets `E · S` represented by a finite error set `U`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stabilizerCosetCount {r ι : Type*} (HX HZ : Matrix r ι (ZMod 2))
     (U : Finset ((ι → ZMod 2) × (ι → ZMod 2))) : ℕ := by
   classical

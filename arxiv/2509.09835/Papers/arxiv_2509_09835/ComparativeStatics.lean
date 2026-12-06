@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Gwee, Mihail Zervos, "A
-   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835,
-   https://arxiv.org/abs/2509.09835, DOI: https://doi.org/10.1137/24m166557x. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835v1,
+   https://arxiv.org/abs/2509.09835v1, DOI: https://doi.org/10.1137/24m166557x. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,12 +25,12 @@ import Mathlib.Topology.Sequences
 import Papers.arxiv_2509_09835.Examples
 
 /-!
-# Continuity and Comparative Statics in the Risk-Sensitivity Parameter (Lemma 3)
+# Continuity and Comparative Statics in the Risk-Sensitivity Parameter (Lemma 5)
 
 Lean 4 formalization of the continuity of $(\alpha_\star, \beta_\star, \lambda_\star)$ on
-$(0, \infty)$ (used in the verification proof of Theorem 2) and Lemma 3 of Gwee and Zervos,
-*A Risk-Sensitive Ergodic Singular Stochastic Control Problem* (`arXiv:2509.09835`), together
-with formal disproofs and sharp repairs for the two mathematical errata in Lemma 3(I)–(II),
+$(0, \infty)$ (used in the verification proof of Theorem 4) and Lemma 5 of Gwee and Zervos,
+*A Risk-Sensitive Ergodic Singular Stochastic Control Problem* (`arXiv:2509.09835v1`), together
+with formal disproofs and sharp repairs for the two mathematical discrepancies in Lemma 5(I)–(II),
 under standard Lean axioms.
 
 ## Main declarations
@@ -41,7 +41,7 @@ under standard Lean axioms.
 - `hasDerivAt_lambdaStar`, `deriv_lambdaStar_eq`, `deriv_lambdaStar_pos`,
   `strictMonoOn_lambdaStar`: envelope-theorem derivative identity
   $\lambda_\star'(\theta) = \uplambda_\theta(\alpha_\star(\theta), \beta_\star(\theta), \theta)
-  > 0$ and strict monotonicity of $\lambda_\star$ on $(0, \infty)$ (first part of Lemma 3(I)).
+  > 0$ and strict monotonicity of $\lambda_\star$ on $(0, \infty)$ (first part of Lemma 5(I)).
 - `deriv_lambdaStar_lt_bound`, `exists_deriv_lambdaStar_lt_bound`,
   `not_tendsto_deriv_lambdaStar_atTop`, `example3_deriv_lambdaStar_lt_half`: uniform upper
   bound $\lambda_\star'(\theta) < \frac{1}{2} C K^2$ for all $\theta > 0$, universal disproof of
@@ -62,13 +62,13 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `GweeZervos.tex` (`arXiv:2509.09835`), Section 5:
-  - Continuity of $\lambda_\star$ in the proof of Theorem 2: `continuousOn_alphaStar`,
+- `GweeZervos.tex` (`arXiv:2509.09835v1`), Section 4:
+  - Continuity of $\lambda_\star$ in the proof of Theorem 4: `continuousOn_alphaStar`,
     `continuousOn_betaStar`, `continuousOn_lambdaStar`.
-  - Lemma 3(I): `hasDerivAt_lambdaStar`, `deriv_lambdaStar_pos`, `strictMonoOn_lambdaStar`,
+  - Lemma 5(I): `hasDerivAt_lambdaStar`, `deriv_lambdaStar_pos`, `strictMonoOn_lambdaStar`,
     `deriv_lambdaStar_lt_bound`, `not_tendsto_deriv_lambdaStar_atTop`,
     `example3_deriv_lambdaStar_lt_half`.
-  - Lemma 3(II): `deriv_lambdaStar_lt_const_bound`, `lambdaStar_sub_half_sq_strictAnti`,
+  - Lemma 5(II): `deriv_lambdaStar_lt_const_bound`, `lambdaStar_sub_half_sq_strictAnti`,
     `strictMonoOn_alphaStar_of_const`, `strictAntiOn_betaStar_of_const`,
     `hasDerivAt_alphaStar_of_const`, `deriv_alphaStar_pos_of_const`,
     `hasDerivAt_betaStar_of_const`, `deriv_betaStar_neg_of_const`,
@@ -77,12 +77,12 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-- In Lemma 3(I), the paper claims $\lim_{\theta \downarrow 0} \lambda_\star'(\theta) = \infty$.
+- In Lemma 5(I), the paper claims $\lim_{\theta \downarrow 0} \lambda_\star'(\theta) = \infty$.
   Because $\phi'(y) = \theta w'(y) \phi(y)$ and $|w'(y)| < K$ on $[\alpha_\star, \beta_\star]$,
   normalization of $\phi$ yields $\lambda_\star'(\theta) < \frac{1}{2} C K^2$ for all
   $\theta > 0$ (`deriv_lambdaStar_lt_bound`, `not_tendsto_deriv_lambdaStar_atTop`,
   `example3_deriv_lambdaStar_lt_half`).
-- In Lemma 3(II), for constant $\sigma = \sigma_0$ and $k_+ = k_- = K > 0$, the paper claims
+- In Lemma 5(II), for constant $\sigma = \sigma_0$ and $k_+ = k_- = K > 0$, the paper claims
   $\alpha_\star'(\theta) < 0$ and $\beta_\star'(\theta) > 0$. Because
   $\lambda_\star'(\theta) < \frac{1}{2}\sigma_0^2 K^2$ (`deriv_lambdaStar_lt_const_bound`), the
   true signs are reversed: $\alpha_\star$ is strictly increasing with $\alpha_\star'(\theta) > 0$
@@ -381,11 +381,11 @@ theorem continuousOn_lambdaStar {b σ h kPos kNeg : ℝ → ℝ} (h1 : Assumptio
 
 end Continuity
 
-/-! ### 2. Envelope Theorem, Lemma 3(I), and Erratum Disproof -/
+/-! ### 2. Envelope Theorem, Lemma 5(I), and Disproof -/
 
 section Lemma3I
 
-/-- Envelope-theorem derivative of $\lambda_\star(\theta)$ (first part of Lemma 3(I)):
+/-- Envelope-theorem derivative of $\lambda_\star(\theta)$ (first part of Lemma 5(I)):
 $\lambda_\star'(\theta) = \uplambda_\theta(\alpha_\star(\theta), \beta_\star(\theta), \theta)$
 for all $\theta > 0$. -/
 theorem hasDerivAt_lambdaStar {b σ h kPos kNeg : ℝ → ℝ} (h1 : Assumption1 b σ)
@@ -514,7 +514,7 @@ theorem deriv_lambdaStar_eq {b σ h kPos kNeg : ℝ → ℝ} (h1 : Assumption1 b
         scaleDensity b σ y * deriv (slEigenfun b σ h kPos kNeg α β θ) y ^ 2 :=
   (hasDerivAt_lambdaStar h1 h2 hθ).deriv
 
-/-- First part of Lemma 3(I): $\lambda_\star'(\theta) > 0$ for all $\theta > 0$. -/
+/-- First part of Lemma 5(I): $\lambda_\star'(\theta) > 0$ for all $\theta > 0$. -/
 theorem deriv_lambdaStar_pos {b σ h kPos kNeg : ℝ → ℝ} (h1 : Assumption1 b σ)
     (h2 : Assumption2 b σ h kPos kNeg) {θ : ℝ} (hθ : 0 < θ) :
     0 < deriv (lambdaStar b σ h kPos kNeg) θ := by
@@ -640,10 +640,10 @@ theorem exists_deriv_lambdaStar_lt_bound {b σ h kPos kNeg : ℝ → ℝ} (h1 : 
     deriv_lambdaStar_lt_bound h1 h2 hK (fun x ↦ (hσ x).2)
       (fun x ↦ ⟨(hk x).2.1, (hk x).2.2.2⟩) hθ⟩
 
-/-- Universal disproof of the second claim in Lemma 3(I) (`\lim_{\theta \downarrow 0}
-\lambda_\star'(\theta) = \infty`): under `Assumption1` and `Assumption2`, `deriv lambdaStar` is
-uniformly bounded above on $(0, \infty)$ and therefore never tends to $+\infty$ as
-$\theta \downarrow 0$. -/
+/-- Universal disproof of the second claim in Lemma 5(I)
+($\lim_{\theta \downarrow 0} \lambda_\star'(\theta) = \infty$): under `Assumption1` and
+`Assumption2`, `deriv lambdaStar` is uniformly bounded above on $(0, \infty)$ and therefore
+never tends to $+\infty$ as $\theta \downarrow 0$. -/
 theorem not_tendsto_deriv_lambdaStar_atTop {b σ h kPos kNeg : ℝ → ℝ} (h1 : Assumption1 b σ)
     (h2 : Assumption2 b σ h kPos kNeg) :
     ¬ Tendsto (deriv (lambdaStar b σ h kPos kNeg)) (𝓝[>] 0) atTop := by
@@ -657,7 +657,7 @@ theorem not_tendsto_deriv_lambdaStar_atTop {b σ h kPos kNeg : ℝ → ℝ} (h1 
 
 end Lemma3I
 
-/-! ### 3. Lemma 3(II): Reversed Monotonicity, Derivatives, and Counterexamples -/
+/-! ### 3. Lemma 5(II): Reversed Monotonicity, Derivatives, and Counterexamples -/
 
 section Lemma3II
 
@@ -690,7 +690,7 @@ theorem deriv_lambdaStar_lt_const_bound {b h : ℝ → ℝ} {σ₀ K θ : ℝ} (
       exact mul_pos (sq_pos_of_ne_zero hσ₀) (sq_pos_of_pos hK)⟩
   linarith
 
-/-- Concrete Example 3 counterexample to the second claim of Lemma 3(I): for Brownian motion
+/-- Concrete Example 3 counterexample to the second claim of Lemma 5(I): for Brownian motion
 ($b = 0, \sigma = 1$), $h(x) = x^2$, and $k_+ = k_- = 1$, `Assumption1` and `Assumption2` hold,
 $0 < \lambda_\star'(\theta) < \frac{1}{2}$ for every $\theta > 0$, and
 $\lambda_\star'(\theta) \not\to \infty$ as $\theta \downarrow 0$. -/
@@ -935,7 +935,7 @@ theorem mul_deriv_alphaStar_eq_mul_deriv_betaStar_of_const {b h : ℝ → ℝ}
     mul_div_cancel₀ _ hdm.ne, mul_div_cancel₀ _ hdp.ne']
   exact ⟨rfl, sub_neg.mpr (deriv_lambdaStar_lt_const_bound hσ₀ hK h1 h2 hθ₀)⟩
 
-/-- Concrete Example 3 counterexample to Lemma 3(II): for any $\sigma_0 \ne 0$, $c > 0$, $K > 0$,
+/-- Concrete Example 3 counterexample to Lemma 5(II): for any $\sigma_0 \ne 0$, $c > 0$, $K > 0$,
 and $\theta > 0$, Brownian dynamics with $h(y) = c y^2$ and $k_+ = k_- = K$ satisfy `Assumption1`
 and `Assumption2`, with $\alpha_\star$ strictly increasing, $\beta_\star$ strictly decreasing,
 $\alpha_\star'(\theta) > 0$, and $\beta_\star'(\theta) < 0$, directly disproving the paper's

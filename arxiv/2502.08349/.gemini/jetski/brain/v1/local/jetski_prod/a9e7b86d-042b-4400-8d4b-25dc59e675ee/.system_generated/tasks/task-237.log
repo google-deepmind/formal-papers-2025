@@ -1,0 +1,22 @@
+✔ [7400/7414] Built Papers.arxiv_2502_08349.ModelEquilibria (14s)
+✔ [7402/7414] Built Papers.arxiv_2502_08349.MatchingSpectrum (25s)
+✖ [7410/7414] Building Papers.arxiv_2502_08349.HeteroclinicLoop (9.5s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2502_08349/HeteroclinicLoop.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_08349/HeteroclinicLoop.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_08349/HeteroclinicLoop.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2502_08349/HeteroclinicLoop.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2502_08349/HeteroclinicLoop.setup.json --json
+error: Papers/arxiv_2502_08349/HeteroclinicLoop.lean:55:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2502_08349/HeteroclinicLoop.lean:633:69: Application type mismatch: The argument
+  hq₂
+has type
+  ∀ (ξ : ℝ), HasDerivAt (deriv q) (Φ (q ξ) (deriv q ξ) u₀ D μ) ξ
+but is expected to have type
+  ∀ (ξ : ℝ), HasDerivAt (deriv q) (?m.397 (q ξ) (deriv q ξ)) ξ
+in the application
+  PaperLib.Dynamics.isAdjointVariationalSol_abelFastAdjoint ?m.399 hq₁ hq₂
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instMul ↦ 2
+  fderiv ↦ 5
+Some required targets logged failures:
+- Papers.arxiv_2502_08349.HeteroclinicLoop
+error: build failed

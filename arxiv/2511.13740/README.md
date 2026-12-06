@@ -39,7 +39,7 @@ Notes on source-statement discrepancies and transcription typos observed while f
 7. **Section 6.1, Eq. `(6.11)` (`paper.tex:706`) — Missing secular `-15 t \sin(2t)` term in `A₃₁(t)`.**
    - *Source text*: Prints the `O(ε²)` contribution to `A₃₁(t)` as `\frac{ε²}{144 y₀^6}(-9 \cos 3t + 4 \cos 2t + 5 \cos t)`.
    - *Discrepancy*: Differentiating `y₀ exp(ε ρ₁ + ε² ρ₂ + ε³ ρ₃)` (or expanding the Volterra integral `(6.6)`) yields an additional `-15 t \sin(2t)` inside the `\frac{ε²}{144 y₀^6}` bracket (i.e., `-(5/48) ε² y₀^{-6} t \sin(2t)`). Without this term, the printed `A₃₁` fails to approximate `\frac{1}{2} α₂''(t)` even to `O(ε³)`.
-   - *Counterexample & repair*: `Papers.arxiv_2511_13740.approxA31_printed_611_counterexample` proves that at `y₀ = 1, t = π / 4`, the deviation of `approxA31_printed` from `(1/2) (pertYOrder3 1 ε)''` exceeds `C |ε|³` for every `C` and suitably small `ε > 0`; repaired in `approxA31` and `approxA31_error_bound` (`O(ε⁴)` uniform agreement).
+   - *Counterexample & repair*: `Papers.arxiv_2511_13740.approxA31_printed_611_counterexample` proves that at `y₀ = 1, t = π / 4`, the deviation of `approxA31Printed` from `(1/2) (pertYOrder3 1 ε)''` exceeds `C |ε|³` for every `C` and suitably small `ε > 0`; repaired in `approxA31` and `approxA31_error_bound` (`O(ε⁴)` uniform agreement).
 
 8. **Section 6.1, Eq. `(6.13)` (`paper.tex:731`) — Sign typo in the `O(ε)` term of `A₄(t) = -α₂'(t)`.**
    - *Source text*: Prints `+\frac{ε}{3 y₀^{5/2}}(\cos t - \cos 2t)` for the `O(ε)` term of `A₄(t)`.
@@ -59,11 +59,11 @@ Notes on source-statement discrepancies and transcription typos observed while f
 - **Source**: https://arxiv.org/abs/2511.13740 (`arXiv:2511.13740v1`); arXiv math.DS (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Content
 
-The mathematical definitions, constructions, lemmas, propositions, theorems, and asymptotic analyses across Sections 1–6 of `paper.tex` (`arXiv:2511.13740v1`) are proved under standard Lean axioms, subject to the verified scope boundaries and formalization notes noted below:
+The mathematical definitions, constructions, lemmas, propositions, theorems, and asymptotic analyses across Sections 1–6 of `paper.tex` (`arXiv:2511.13740v1`) are proved under standard Lean axioms, subject to the formalization notes and disclosed non-theorem material below:
 
 1. **Quadratic invariant & determining system (Section 2)**:
    Equivalence between conservation of the quadratic-in-momentum ansatz `I(z, p, t) = a₀(z, t) + a₁(z, t) p + a₂(t) p²` along trajectories of `z'' + ω² z + g(t) z² = 0` and the coupled determining equations `(2.1)–(2.3)`, integration of `(2.1)` and `(2.3)` to `α₁(t) = (1/2)(C₁ cos ωt + C₂ sin ωt)` and `g(t) = c α₂(t)^(-5/2)`, local Cauchy existence via `ODE.nonautFlow`, and exact conservation of `(S4)` on extended phase-space surfaces.
@@ -80,10 +80,9 @@ Numerical Runge–Kutta plots and visual comparisons (`fig2.pdf`–`fig13.pdf` i
 
 ## Module Map
 
-- `Papers/arxiv_2511_13740.lean`: root re-export module for `Papers.arxiv_2511_13740`.
 - `Papers/arxiv_2511_13740/Defs.lean`: core ODE predicates, quadratic ansatz `(S1)–(S4)`, bivariate polynomial invariants, tube/torus integrability, and linearized operator `linearizedOpL`.
 - `Papers/arxiv_2511_13740/QuadraticInvariant.lean`: Section 2 determining-system equivalences, local oscillator Cauchy existence, and Section 3 tube/torus integrability, Ermakov–Pinney, Subsection 3.1 periodicity counterexample, and logistic-driver theorems.
 - `Papers/arxiv_2511_13740/PeriodicityObstruction.lean`: Section 4 time rescaling, complexified positivity, phase shift, Parseval/`L^∞` coercivity, Proposition 4.1 non-existence of small `2π`-periodic solutions, Remark 4.1 `C₁ = 0, C₂ ≠ 0` counterexample, and Subsection 4.5 Fourier analysis.
 - `Papers/arxiv_2511_13740/Perturbation.lean`: Section 5 Volterra/exponential master reductions, exact `ρ₀–ρ₃`, scaling invariance, and `O(ε³)`/`O(ε⁴)` ODE residual bounds.
 - `Papers/arxiv_2511_13740/ApproximateInvariant.lean`: Section 6 Volterra `α₂''` elimination, repaired coefficients `A₁–A₆`, `O(ε⁴)` invariant conservation along trajectories, and Section 6 counterexamples.
-- Shared textbook prerequisite added in `PaperLib/`: `PaperLib/Analysis/ODE/ErmakovPinney.lean` (Ermakov–Pinney equation, Lewis–Ermakov invariant conservation, Pinney global existence, and periodicity transfer).
+- Shared textbook prerequisites used from `PaperLib/`: `PaperLib/Analysis/ODE/ErmakovPinney.lean`, `PaperLib/Analysis/ODE/HarmonicOscillator.lean`, `PaperLib/Analysis/ODE/NonautonomousFlow.lean`, and `PaperLib/Dynamics/IntervalMap/TentLogistic.lean`.

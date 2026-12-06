@@ -294,7 +294,7 @@ theorem normalizedReducedHopfOp_gradeBasis (hq : 0 ≤ q) (l : ℕ) :
   rw [normalizedReducedHopfOp, (gradeBasis q 1).constr_basis ℝ _ l, reducedHopfOp_gradeBasis,
     smul_add, smul_smul, hc0, hc1]
 
-/-- **Equation `\ref{eq:probs}` from `U_q(sl₂)`** (lines 155–157 & 308–310): for all `0 ≤ q`
+/-- **Eq. (1) from `U_q(sl₂)`** (lines 155–157 & 308–310): for all `0 ≤ q`
 (`q ≠ 0`), the matrix of `normalizedReducedHopfOp q` in `gradeBasis q 1` equals
 `HopfSquare.hopfTransition q`. -/
 theorem repr_normalizedReducedHopfOp_eq_hopfTransition (hq : 0 ≤ q) (l j : ℕ) :

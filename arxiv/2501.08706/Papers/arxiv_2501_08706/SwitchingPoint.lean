@@ -20,10 +20,10 @@ import Mathlib.Analysis.Convex.Deriv
 # Optimal Controls, Switching Point, and Section 5.1 Sign Erratum
 
 Formalization of the interior optimal controls (`Section 6.2` L1165--1201 and `Section 5.1`
-`\eqref{eq:vopt}`), second-order control convexity, constrained Pontryagin Hamiltonian minimization
+Eq. `(39)`), second-order control convexity, constrained Pontryagin Hamiltonian minimization
 over `controlSet = [0, ∞) × [0, ∞)`, the fire-control switching point `x^S` (`Section 3`
 L275--282 and `Section 5.1` L567--582), and the compiled-TeX exponential-sign discrepancy in
-`\eqref{eq:vopt}` for Bayón--Fortuny Ayuso--García-Nieto--Grau--Ruiz, *"Optimal Control of
+Eq. `(39)` for Bayón--Fortuny Ayuso--García-Nieto--Grau--Ruiz, *"Optimal Control of
 Counter-Terrorism Tactics"* (`arXiv:2501.08706`).
 
 ## Main declarations
@@ -75,16 +75,16 @@ Counter-Terrorism Tactics"* (`arXiv:2501.08706`).
   regimes, and Table 1 value `1 / 16`.
 - `Papers.arxiv_2501_08706.paperVoptWrong`,
   `Papers.arxiv_2501_08706.erratum_eqVopt_sign_counterexample`: compiled-TeX Section 5.1 sign
-  discrepancy in `\eqref{eq:vopt}` and failure of optimality at `baseCase`.
+  discrepancy in Eq. `(39)` and failure of optimality at `baseCase`.
 
 ## Source correspondence
 
 - `20181002-terror-pfa-LUIS.tex` (Section 3 L275--282; Section 5.1
-  `\eqref{eq:vopt}` L549--555 and switching point L564--582; Section 6.2 L1156--1201).
+  Eq. `(39)` L549--555 and switching point L564--582; Section 6.2 L1156--1201).
 
 ## Formalization Notes
 
-- Section 5.1 `\eqref{eq:vopt}` (L549--555) and its rewritten form (L564--565) write `e^{-rt}`
+- Section 5.1 Eq. `(39)` (L549--555) and its rewritten form (L564--565) write `e^{-rt}`
   instead of `e^{rt}` (and L560, L564--565 omit the `1/4` factor, while L553, L565, L571, L575,
   L579 write `\nu` for `\gamma`). Because `e^{-rt}` and `e^{rt}` are both positive, the sign test
   for `v^*(t) ≤ 0` still yields the exact switching threshold `x^S = (ρ k / γ)^{1/(1-α)} = 1/16`,
@@ -92,7 +92,7 @@ Counter-Terrorism Tactics"* (`arXiv:2501.08706`).
   (`erratum_eqVopt_sign_counterexample` at `baseCase`, `t = 1`, `x = 1`, `lam = 1`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -105,7 +105,7 @@ open Dynamics
 
 /-- Unconstrained optimal water control `u⁰(t, x, λ) = (√(2 β λ e^{rt} x^θ + 1) - 1) / 2`
 solving `H_u = 0` (Section 6.2 L1185--1186). -/
-noncomputable def optWater (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
+@[expose] noncomputable def optWater (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
   (Real.sqrt (2 * p.β * lam * Real.exp (p.r * t) * x ^ p.θ + 1) - 1) / 2
 
 /-- Definitional unfolding of `optWater`. -/
@@ -163,7 +163,7 @@ lemma neg_one_lt_optWater (p : CounterTerrorParams) (t : ℝ) {x lam : ℝ}
 
 /-- Unconstrained interior fire control `v⁰(t, x, λ)` solving `H_v = 0` (Section 6.2 L1187--1189;
 see also Section 5.1 with corrected `e^{rt}` exponent). -/
-noncomputable def optFire (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
+@[expose] noncomputable def optFire (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
   (Real.sqrt ((p.k * lam * p.ρ * Real.exp (p.r * t) * x ^ p.α - 2) ^ 2 +
       8 * p.γ * lam * x * Real.exp (p.r * t)) -
     p.k * lam * p.ρ * Real.exp (p.r * t) * x ^ p.α - 2) / 4
@@ -296,7 +296,7 @@ theorem optFire_pos_iff (p : CounterTerrorParams) (t : ℝ) {x lam : ℝ}
   rw [← not_le, optFire_le_zero_iff p t hlam hx hk hρ, not_le]
 
 /-- Nonnegatively projected optimal fire control `max 0 (optFire p t x lam)` on `[0, ∞)`. -/
-noncomputable def optFirePos (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
+@[expose] noncomputable def optFirePos (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
   max 0 (optFire p t x lam)
 
 /-- Definitional unfolding of `optFirePos`. -/
@@ -313,7 +313,7 @@ lemma optFirePos_apply (p : CounterTerrorParams) (t x lam : ℝ) :
 /-- Nonnegativity of the projected fire control `optFirePos`. -/
 theorem optFirePos_nonneg (p : CounterTerrorParams) (t x lam : ℝ) :
     0 ≤ optFirePos p t x lam :=
-  le_max_left 0 _
+  le_max_left 0 (optFire p t x lam)
 
 /-- At zero costate `lam = 0`, the projected fire control vanishes identically. -/
 lemma optFirePos_lam_zero (p : CounterTerrorParams) (t x : ℝ) : optFirePos p t x 0 = 0 := by
@@ -1036,7 +1036,7 @@ theorem minimizedHamiltonian_quadCost_eq (p : CounterTerrorParams) (t : ℝ)
 
 /-- Fire-control switching threshold `x^S = (ρ k / γ)^{1 / (1 - α)}` (Section 3 L275--282 and
 Section 5.1 L579). -/
-noncomputable def switchingPoint (p : CounterTerrorParams) : ℝ :=
+@[expose] noncomputable def switchingPoint (p : CounterTerrorParams) : ℝ :=
   (p.ρ * p.k / p.γ) ^ (1 / (1 - p.α))
 
 /-- Definitional unfolding of `switchingPoint`. -/
@@ -1189,11 +1189,11 @@ theorem baseCase_switching_regimes_witness :
     minimizedHamiltonian_linearCost_eq baseCase 1 hβ.le hγ hρ hk.le zero_le_one zero_lt_one,
     minimizedHamiltonian_quadCost_eq baseCase 1 hβ.le hγ hρ hk.le zero_le_one zero_lt_one⟩
 
-/-! ### Compiled-TeX sign erratum in Section 5.1 (`\eqref{eq:vopt}`) -/
+/-! ### Compiled-TeX sign erratum in Section 5.1 (Eq. `(39)`) -/
 
-/-- Literal formula printed in Section 5.1 `\eqref{eq:vopt}` (L549--555) using `e^{-rt}` in place
+/-- Literal formula printed in Section 5.1 Eq. `(39)` (L549--555) using `e^{-rt}` in place
 of `e^{rt}` (with `\nu` identified with `p.γ`). -/
-noncomputable def paperVoptWrong (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
+@[expose] noncomputable def paperVoptWrong (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
   (Real.sqrt ((p.ρ * p.k * x ^ p.α * lam * Real.exp (-p.r * t) - 2) ^ 2 +
       8 * lam * Real.exp (-p.r * t) * p.γ * x) -
     p.ρ * p.k * x ^ p.α * lam * Real.exp (-p.r * t) - 2) / 4
@@ -1215,7 +1215,7 @@ lemma paperVoptWrong_apply (p : CounterTerrorParams) (t x lam : ℝ) :
         p.ρ * p.k * x ^ p.α * lam * Real.exp (-p.r * t) - 2) / 4 :=
   rfl
 
-/-- Counterexample to Section 5.1 `\eqref{eq:vopt}` (L549--555): at `baseCase`, `t = 1`, `x = 1`,
+/-- Counterexample to Section 5.1 Eq. `(39)` (L549--555): at `baseCase`, `t = 1`, `x = 1`,
 `lam = 1`, `paperVoptWrong` is strictly positive, yet differs from `optFire`, gives a strictly
 negative fire-control derivative `H_v < 0` (so `H_v ≠ 0`), and fails constrained minimization of
 both `linearHamiltonian` and `quadHamiltonian` over `controlSet`. -/
@@ -1336,5 +1336,7 @@ theorem erratum_eqVopt_sign_counterexample :
     dsimp only at hlt
     linarith
   exact ⟨hv_pos, hne, hderiv_neg, hnot_lin, hnot_quad⟩
+
+attribute [nolint defsWithUnderscore] optWater optFire optFirePos switchingPoint paperVoptWrong
 
 end Papers.arxiv_2501_08706

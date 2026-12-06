@@ -55,34 +55,36 @@ cocycles on commutative monoids.
 
 ## Source correspondence (`arXiv:2501.08942v1`)
 
-* `\label{sect:cohomology}` — Section 2.1–2.3 setup and definitions of `Z²(S, Γ)`, `B²(S, Γ)`,
-  and `H²(S, Γ)`.
-* `\label{eq:cocycle}` — Normalized 2-cocycle condition `MonoidTwoCocycle`.
-* Section 3.2 Definition (`\mu^f`) — Pullback `MonoidTwoCocycle.comap` and
-  `secondCohomologyComap`.
-* `\label{eq:restriction_on_cocycles}` — Product restriction `restrictProd` and
+* Section 2.1–2.3 (`Segre_maps_via_twists.tex:235–449`) — setup and definitions of `Z²(S, Γ)`,
+  `B²(S, Γ)`, and `H²(S, Γ)`.
+* Definition 2.1 & Eq. (2.1) (`Segre_maps_via_twists.tex:247–268`) — normalized 2-cocycle condition
+  `MonoidTwoCocycle`.
+* Section 3.2 Definition 3.4 (`μ^f`, `Segre_maps_via_twists.tex:604–609`) — pullback
+  `MonoidTwoCocycle.comap` and `secondCohomologyComap`.
+* Eq. (2.2) (`Segre_maps_via_twists.tex:274`) — product restriction `restrictProd` and
   `restrictProd_surjective`.
-* `\label{eq:restriction}` — Cohomology restriction `restrictCohomology` and
+* Eq. (2.3) (`Segre_maps_via_twists.tex:281`) — cohomology restriction `restrictCohomology` and
   `restrictCohomology_surjective`.
-* `\label{eq:pairing}` — Bimultiplicative pairings `BimultPairing`.
-* `\label{prop:yamazaki_cocycles}`, `\label{eq:cocycle-sigma}` —
-  `yamazakiPairing`, `pairingLeftCocycle`, `yamazakiMap`, and `yamazakiMap_surjective`.
-* `\label{thm:yamazaki}`, `\label{eq:yamazaki_cohomology}` — `yamazakiCohomologyEquiv`,
+* Eq. (2.4) (`Segre_maps_via_twists.tex:303`) — bimultiplicative pairings `BimultPairing`.
+* Proposition 2.3 & Eq. (2.6) (`Segre_maps_via_twists.tex:309–340`) — `yamazakiPairing`,
+  `pairingLeftCocycle`, `yamazakiMap`, and `yamazakiMap_surjective`.
+* Theorem 2.4 & Eq. (2.7) (`Segre_maps_via_twists.tex:348–355`) — `yamazakiCohomologyEquiv`,
   `eq_coboundary_mul_pairingLeftCocycle`, and `eq_coboundary_mul_pairingRightCocycle`.
-* `\label{cor:factorizable}` — `isFactorizable_iff_yamazakiPairing_eq_one` and
+* Corollary 2.5 (`Segre_maps_via_twists.tex:384–386`) —
+  `isFactorizable_iff_yamazakiPairing_eq_one` and
   `isCohomologous_restrictLeft_prod_restrictRight_of_yamazakiPairing_eq_one`.
-* `\label{eq:antisymmetric}` — Antisymmetric bimultiplicative pairings `AntisymPairing` and
-  `antisymMap`.
-* `\label{eq:SES}` — Exactness `ker_antisymCohomologyHom` at `MonoidSecondCohomology S Γ`.
-* `\label{lem:abelian_direct_product}`, `\label{eq:restriction_abel}` —
-  `abelianCohomologyProdEquiv`.
+* Eq. (2.8) (`Segre_maps_via_twists.tex:416`) — antisymmetric bimultiplicative pairings
+  `AntisymPairing` and `antisymMap`.
+* Eq. (2.9) (`Segre_maps_via_twists.tex:429`) — exactness `ker_antisymCohomologyHom` at
+  `MonoidSecondCohomology S Γ`.
+* Lemma 2.7 & Eq. (2.10) (`Segre_maps_via_twists.tex:434–442`) — `abelianCohomologyProdEquiv`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_08942
 
@@ -167,6 +169,7 @@ theorem inv_apply (μ : MonoidTwoCocycle S Γ) (x y : S) : μ⁻¹ x y = (μ x y
 theorem div_apply (μ ν : MonoidTwoCocycle S Γ) (x y : S) : (μ / ν) x y = μ x y / ν x y := rfl
 
 /-- Pointwise evaluation `(x, y) ↦ μ x y` as a group homomorphism `Z²(S, Γ) →* Γ`. -/
+@[expose]
 def evalHom (x y : S) : MonoidTwoCocycle S Γ →* Γ where
   toFun μ := μ x y
   map_one' := rfl
@@ -185,6 +188,7 @@ theorem zpow_apply (μ : MonoidTwoCocycle S Γ) (n : ℤ) (x y : S) : (μ ^ n) x
 
 /-- Pullback `μ^f` of a normalized 2-cocycle `μ` on `T` along a monoid homomorphism `f : S →* T`,
 defined by `(μ.comap f) s s' = μ (f s) (f s')`. -/
+@[expose]
 def comap (f : S →* T) (μ : MonoidTwoCocycle T Γ) : MonoidTwoCocycle S Γ where
   toFun s s' := μ (f s) (f s')
   cocycle' _ _ _ := by simp only [map_mul, μ.cocycle]
@@ -204,6 +208,7 @@ theorem comap_comp (g : R →* S) (f : S →* T) (μ : MonoidTwoCocycle T Γ) :
 
 /-- Pullback of normalized 2-cocycles along `f : S →* T` bundled as a group homomorphism
 `Z²(T, Γ) →* Z²(S, Γ)`. -/
+@[expose]
 def comapHom (f : S →* T) : MonoidTwoCocycle T Γ →* MonoidTwoCocycle S Γ where
   toFun := comap f
   map_one' := by ext; rfl
@@ -222,6 +227,7 @@ theorem comapHom_comp (g : R →* S) (f : S →* T) :
 
 /-- Multiplicative equivalence `Z²(T, Γ) ≃* Z²(S, Γ)` induced by a monoid isomorphism
 `e : S ≃* T`. -/
+@[expose]
 def comapMulEquiv (e : S ≃* T) : MonoidTwoCocycle T Γ ≃* MonoidTwoCocycle S Γ where
   toFun := comap e.toMonoidHom
   invFun := comap e.symm.toMonoidHom
@@ -249,6 +255,7 @@ variable {R S T Γ : Type*} [Monoid R] [Monoid S] [Monoid T] [CommGroup Γ]
 
 /-- The coboundary `δh` of a normalized function `h : S → Γ` (`h 1 = 1`), given by
 `δh(x, y) = (h x * h y) / h (x * y)`. -/
+@[expose]
 def coboundary (h : S → Γ) (hh : h 1 = 1) : MonoidTwoCocycle S Γ where
   toFun x y := (h x * h y) / h (x * y)
   cocycle' x y z := by
@@ -300,6 +307,7 @@ theorem eq_one_of_coboundary_mul {μ ν : MonoidTwoCocycle S Γ} {h : S → Γ}
 end SecondCohomology
 
 /-- The subgroup `B²(S, Γ) ≤ Z²(S, Γ)` of coboundaries of normalized 1-cochains `h : S → Γ`. -/
+@[expose]
 def coboundarySubgroup (S Γ : Type*) [Monoid S] [CommGroup Γ] :
     Subgroup (MonoidTwoCocycle S Γ) where
   carrier := { μ | ∃ (h : S → Γ) (hh : h 1 = 1), μ = coboundary h hh }
@@ -313,6 +321,7 @@ def coboundarySubgroup (S Γ : Type*) [Monoid S] [CommGroup Γ] :
 
 /-- The second cohomology group `H²(S, Γ) = Z²(S, Γ) / B²(S, Γ)` of a multiplicative monoid `S`
 with values in a multiplicative commutative group `Γ`. -/
+@[expose]
 def MonoidSecondCohomology (S Γ : Type*) [Monoid S] [CommGroup Γ] : Type _ :=
   MonoidTwoCocycle S Γ ⧸ coboundarySubgroup S Γ
 
@@ -340,6 +349,7 @@ theorem mem_coboundarySubgroup_iff_exists {μ : MonoidTwoCocycle S Γ} :
     MonoidTwoCocycle.ext H⟩
 
 /-- The canonical quotient homomorphism `Z²(S, Γ) →* H²(S, Γ)`. -/
+@[expose]
 def cohomologyMk : MonoidTwoCocycle S Γ →* MonoidSecondCohomology S Γ :=
   QuotientGroup.mk' (coboundarySubgroup S Γ)
 
@@ -369,6 +379,7 @@ theorem MonoidSecondCohomology.induction_on {motive : MonoidSecondCohomology S �
 
 /-- Two normalized 2-cocycles `μ` and `ν` are cohomologous if they represent the same class in
 `H²(S, Γ)`. -/
+@[expose]
 def IsCohomologous (μ ν : MonoidTwoCocycle S Γ) : Prop :=
   cohomologyMk μ = cohomologyMk ν
 
@@ -418,6 +429,7 @@ theorem isCohomologous_iff_exists {μ ν : MonoidTwoCocycle S Γ} :
 
 /-- Contravariant pullback `H²(T, Γ) →* H²(S, Γ)` on second cohomology induced by a monoid
 homomorphism `f : S →* T`. -/
+@[expose]
 def secondCohomologyComap (f : S →* T) :
     MonoidSecondCohomology T Γ →* MonoidSecondCohomology S Γ :=
   QuotientGroup.map (coboundarySubgroup T Γ) (coboundarySubgroup S Γ)
@@ -443,6 +455,7 @@ theorem secondCohomologyComap_comp (g : R →* S) (f : S →* T) :
 
 /-- Multiplicative isomorphism `H²(T, Γ) ≃* H²(S, Γ)` induced by a monoid isomorphism
 `e : S ≃* T`. -/
+@[expose]
 def secondCohomologyCongr (e : S ≃* T) :
     MonoidSecondCohomology T Γ ≃* MonoidSecondCohomology S Γ where
   toFun := secondCohomologyComap e.toMonoidHom
@@ -473,6 +486,7 @@ section ProductRestriction
 variable {S T Γ : Type*} [Monoid S] [Monoid T] [CommGroup Γ]
 
 /-- Restriction `μ|_S` of a 2-cocycle `μ` on `S × T` to the first factor `S × {1}`. -/
+@[expose]
 def restrictLeft : MonoidTwoCocycle (S × T) Γ →* MonoidTwoCocycle S Γ :=
   MonoidTwoCocycle.comapHom (MonoidHom.inl S T)
 
@@ -481,6 +495,7 @@ theorem restrictLeft_apply (μ : MonoidTwoCocycle (S × T) Γ) (s s' : S) :
     restrictLeft μ s s' = μ (s, 1) (s', 1) := rfl
 
 /-- Restriction `μ|_T` of a 2-cocycle `μ` on `S × T` to the second factor `{1} × T`. -/
+@[expose]
 def restrictRight : MonoidTwoCocycle (S × T) Γ →* MonoidTwoCocycle T Γ :=
   MonoidTwoCocycle.comapHom (MonoidHom.inr S T)
 
@@ -490,7 +505,9 @@ theorem restrictRight_apply (μ : MonoidTwoCocycle (S × T) Γ) (t t' : T) :
 
 /-- Combined restriction homomorphism `Z²(S × T, Γ) →* Z²(S, Γ) × Z²(T, Γ)` sending `μ` to
 `(μ|_S, μ|_T)`. -/
-def restrictProd : MonoidTwoCocycle (S × T) Γ →* MonoidTwoCocycle S Γ × MonoidTwoCocycle T Γ :=
+@[expose]
+def restrictProd :
+    MonoidTwoCocycle (S × T) Γ →* MonoidTwoCocycle S Γ × MonoidTwoCocycle T Γ :=
   restrictLeft.prod restrictRight
 
 @[simp, grind =]
@@ -499,6 +516,7 @@ theorem restrictProd_apply (μ : MonoidTwoCocycle (S × T) Γ) :
 
 /-- The direct product `ν × ξ` of cocycles `ν ∈ Z²(S, Γ)` and `ξ ∈ Z²(T, Γ)` on `S × T`, defined
 by `(ν × ξ) ((s, t), (s', t')) = ν s s' * ξ t t'`. -/
+@[expose]
 def cocycleProd (ν : MonoidTwoCocycle S Γ) (ξ : MonoidTwoCocycle T Γ) :
     MonoidTwoCocycle (S × T) Γ :=
   ν.comap (MonoidHom.fst S T) * ξ.comap (MonoidHom.snd S T)
@@ -508,6 +526,7 @@ theorem cocycleProd_apply (ν : MonoidTwoCocycle S Γ) (ξ : MonoidTwoCocycle T 
     cocycleProd ν ξ p q = ν p.1 q.1 * ξ p.2 q.2 := rfl
 
 /-- Direct product of cocycles bundled as a homomorphism `Z²(S, Γ) × Z²(T, Γ) →* Z²(S × T, Γ)`. -/
+@[expose]
 def cocycleProdHom :
     MonoidTwoCocycle S Γ × MonoidTwoCocycle T Γ →* MonoidTwoCocycle (S × T) Γ where
   toFun p := cocycleProd p.1 p.2
@@ -546,6 +565,7 @@ theorem cocycleProd_coboundary (f : S → Γ) (hf : f 1 = 1) (g : T → Γ) (hg 
   simp only [mul_comm, mul_left_comm]
 
 /-- Restriction homomorphism `H²(S × T, Γ) →* H²(S, Γ) × H²(T, Γ)` on second cohomology. -/
+@[expose]
 def restrictCohomology :
     MonoidSecondCohomology (S × T) Γ →*
       MonoidSecondCohomology S Γ × MonoidSecondCohomology T Γ :=
@@ -558,6 +578,7 @@ theorem restrictCohomology_mk (μ : MonoidTwoCocycle (S × T) Γ) :
 
 /-- Direct product homomorphism `H²(S, Γ) × H²(T, Γ) →* H²(S × T, Γ)` on second cohomology,
 right-inverse to `restrictCohomology`. -/
+@[expose]
 def cohomologyProd :
     MonoidSecondCohomology S Γ × MonoidSecondCohomology T Γ →*
       MonoidSecondCohomology (S × T) Γ :=
@@ -586,6 +607,7 @@ theorem restrictCohomology_surjective :
 
 /-- A cocycle `μ ∈ Z²(S × T, Γ)` is factorizable if it is cohomologous to a direct product
 `cocycleProd ν ξ` for some `ν ∈ Z²(S, Γ)` and `ξ ∈ Z²(T, Γ)`. -/
+@[expose]
 def IsFactorizable (μ : MonoidTwoCocycle (S × T) Γ) : Prop :=
   ∃ (ν : MonoidTwoCocycle S Γ) (ξ : MonoidTwoCocycle T Γ), IsCohomologous μ (cocycleProd ν ξ)
 
@@ -674,6 +696,7 @@ theorem inv_apply (α : BimultPairing S T Γ) (s : S) (t : T) : α⁻¹ s t = (�
 theorem div_apply (α β : BimultPairing S T Γ) (s : S) (t : T) : (α / β) s t = α s t / β s t := rfl
 
 /-- Evaluation `(s, t) ↦ α s t` as a group homomorphism `P(S, T, Γ) →* Γ`. -/
+@[expose]
 def evalHom (s : S) (t : T) : BimultPairing S T Γ →* Γ where
   toFun α := α s t
   map_one' := rfl
@@ -692,7 +715,9 @@ theorem zpow_apply (α : BimultPairing S T Γ) (n : ℤ) (s : S) (t : T) : (α ^
 
 /-- Contravariant pullback `P(S, T, Γ) →* P(S', T', Γ)` along monoid homomorphisms
 `f : S' →* S` and `g : T' →* T`. -/
-def comap (f : S' →* S) (g : T' →* T) : BimultPairing S T Γ →* BimultPairing S' T' Γ where
+@[expose]
+def comap (f : S' →* S) (g : T' →* T) :
+    BimultPairing S T Γ →* BimultPairing S' T' Γ where
   toFun α := ⟨fun s' t' ↦ α (f s') (g t'),
     fun _ _ _ ↦ by simp [α.map_mul_left], fun _ _ _ ↦ by simp [α.map_mul_right]⟩
   map_one' := by ext; rfl
@@ -704,7 +729,9 @@ theorem comap_apply (f : S' →* S) (g : T' →* T) (α : BimultPairing S T Γ) 
 
 /-- Multiplicative isomorphism `P(S, T, Γ) ≃* P(S', T', Γ)` induced by monoid isomorphisms
 `e₁ : S' ≃* S` and `e₂ : T' ≃* T`. -/
-def congr (e₁ : S' ≃* S) (e₂ : T' ≃* T) : BimultPairing S T Γ ≃* BimultPairing S' T' Γ where
+@[expose]
+def congr (e₁ : S' ≃* S) (e₂ : T' ≃* T) :
+    BimultPairing S T Γ ≃* BimultPairing S' T' Γ where
   toFun := comap e₁.toMonoidHom e₂.toMonoidHom
   invFun := comap e₁.symm.toMonoidHom e₂.symm.toMonoidHom
   left_inv α := by ext s t; simp
@@ -756,6 +783,7 @@ private lemma div_swap_mul_right {M : Type*} [Monoid M] (μ : MonoidTwoCocycle M
 
 /-- The Yamazaki bimultiplicative pairing homomorphism `Z²(S × T, Γ) →* P(S, T, Γ)` sending
 `μ` to `α_μ(s, t) = μ (s, 1) (1, t) / μ (1, t) (s, 1)`. -/
+@[expose]
 def yamazakiPairing : MonoidTwoCocycle (S × T) Γ →* BimultPairing S T Γ where
   toFun μ :=
     { toFun := fun s t ↦ μ (s, 1) (1, t) / μ (1, t) (s, 1)
@@ -789,6 +817,7 @@ theorem yamazakiPairing_cocycleProd (ν : MonoidTwoCocycle S Γ) (ξ : MonoidTwo
 
 /-- Left cross-pairing cocycle homomorphism `P(S, T, Γ) →* Z²(S × T, Γ)` sending a
 bimultiplicative pairing `α` to `σ((s, t), (s', t')) = α s t'`. -/
+@[expose]
 def pairingLeftCocycle : BimultPairing S T Γ →* MonoidTwoCocycle (S × T) Γ where
   toFun α :=
     { toFun := fun p q ↦ α p.1 q.2
@@ -817,6 +846,7 @@ theorem yamazakiPairing_pairingLeftCocycle (α : BimultPairing S T Γ) :
 
 /-- Right cross-pairing cocycle homomorphism `P(S, T, Γ) →* Z²(S × T, Γ)` sending a
 bimultiplicative pairing `α` to `τ((s, t), (s', t')) = α s' t`. -/
+@[expose]
 def pairingRightCocycle : BimultPairing S T Γ →* MonoidTwoCocycle (S × T) Γ where
   toFun α :=
     { toFun := fun p q ↦ α q.1 p.2
@@ -845,6 +875,7 @@ theorem yamazakiPairing_pairingRightCocycle (α : BimultPairing S T Γ) :
 
 /-- The Yamazaki factorization homomorphism
 `Y : Z²(S × T, Γ) →* Z²(S, Γ) × Z²(T, Γ) × P(S, T, Γ)` sending `μ` to `(μ|_S, μ|_T, α_μ)`. -/
+@[expose]
 def yamazakiMap :
     MonoidTwoCocycle (S × T) Γ →*
       MonoidTwoCocycle S Γ × MonoidTwoCocycle T Γ × BimultPairing S T Γ :=
@@ -978,6 +1009,7 @@ theorem isCohomologous_cocycleProd_mul_pairingRightCocycle (μ : MonoidTwoCocycl
   simp [map_mul]
 
 /-- The Yamazaki pairing descended to second cohomology `H²(S × T, Γ) →* P(S, T, Γ)`. -/
+@[expose]
 def yamazakiCohomologyPairing :
     MonoidSecondCohomology (S × T) Γ →* BimultPairing S T Γ :=
   QuotientGroup.lift (coboundarySubgroup (S × T) Γ) yamazakiPairing (by
@@ -996,6 +1028,7 @@ theorem IsCohomologous.yamazakiPairing_eq {μ ν : MonoidTwoCocycle (S × T) Γ}
 /-- The Yamazaki multiplicative isomorphism
 `H²(S × T, Γ) ≃* H²(S, Γ) × H²(T, Γ) × P(S, T, Γ)` for arbitrary multiplicative monoids `S`, `T`
 and commutative group `Γ`. -/
+@[expose]
 def yamazakiCohomologyEquiv :
     MonoidSecondCohomology (S × T) Γ ≃*
       MonoidSecondCohomology S Γ × MonoidSecondCohomology T Γ × BimultPairing S T Γ where
@@ -1076,7 +1109,8 @@ namespace AntisymPairing
 variable {S S' Γ : Type*} [Monoid S] [Monoid S'] [CommGroup Γ]
 
 /-- Coercion of an antisymmetric bimultiplicative pairing to `S → S → Γ`. -/
-instance instCoeFun : CoeFun (AntisymPairing S Γ) (fun _ ↦ S → S → Γ) := ⟨fun b ↦ b.toFun⟩
+instance instCoeFun : CoeFun (AntisymPairing S Γ) (fun _ ↦ S → S → Γ) :=
+  ⟨fun b ↦ b.toFun⟩
 
 /-- Two antisymmetric bimultiplicative pairings are equal if and only if they agree pointwise. -/
 @[ext]
@@ -1146,6 +1180,7 @@ theorem inv_apply (b : AntisymPairing S Γ) (x y : S) : b⁻¹ x y = (b x y)⁻�
 theorem div_apply (a b : AntisymPairing S Γ) (x y : S) : (a / b) x y = a x y / b x y := rfl
 
 /-- Evaluation `(x, y) ↦ b x y` as a group homomorphism `P_{a.s.}(S, Γ) →* Γ`. -/
+@[expose]
 def evalHom (x y : S) : AntisymPairing S Γ →* Γ where
   toFun b := b x y
   map_one' := rfl
@@ -1164,6 +1199,7 @@ theorem zpow_apply (b : AntisymPairing S Γ) (n : ℤ) (x y : S) : (b ^ n) x y =
 
 /-- Contravariant pullback `P_{a.s.}(S, Γ) →* P_{a.s.}(S', Γ)` along a monoid homomorphism
 `f : S' →* S`. -/
+@[expose]
 def comap (f : S' →* S) : AntisymPairing S Γ →* AntisymPairing S' Γ where
   toFun b := ⟨BimultPairing.comap f f b.toBimultPairing,
     fun x' ↦ b.diag_eq_one (f x'), fun x' y' ↦ b.mul_swap_eq_one (f x') (f y')⟩
@@ -1176,6 +1212,7 @@ theorem comap_apply (f : S' →* S) (b : AntisymPairing S Γ) (x' y' : S') :
 
 /-- Multiplicative isomorphism `P_{a.s.}(S, Γ) ≃* P_{a.s.}(S', Γ)` induced by a monoid
 isomorphism `e : S' ≃* S`. -/
+@[expose]
 def congr (e : S' ≃* S) : AntisymPairing S Γ ≃* AntisymPairing S' Γ where
   toFun := comap e.toMonoidHom
   invFun := comap e.symm.toMonoidHom
@@ -1199,6 +1236,7 @@ variable {S T Γ : Type*} [CommMonoid S] [CommMonoid T] [CommGroup Γ]
 
 /-- The antisymmetrization homomorphism `β : Z²(S, Γ) →* P_{a.s.}(S, Γ)` on a commutative monoid
 `S`, sending a cocycle `μ` to `β_μ(x, y) = μ x y / μ y x`. -/
+@[expose]
 def antisymMap : MonoidTwoCocycle S Γ →* AntisymPairing S Γ where
   toFun μ :=
     { toFun := fun x y ↦ μ x y / μ y x
@@ -1224,6 +1262,7 @@ theorem antisymMap_coboundary (h : S → Γ) (hh : h 1 = 1) :
 
 /-- The antisymmetrization homomorphism descended to second cohomology
 `H²(S, Γ) →* P_{a.s.}(S, Γ)` on a commutative monoid `S`. -/
+@[expose]
 def antisymCohomologyHom : MonoidSecondCohomology S Γ →* AntisymPairing S Γ :=
   QuotientGroup.lift (coboundarySubgroup S Γ) antisymMap (by
     rintro _ ⟨h, hh, rfl⟩
@@ -1235,6 +1274,7 @@ theorem antisymCohomologyHom_mk (μ : MonoidTwoCocycle S Γ) :
 
 /-- A normalized 2-cocycle `μ` on a commutative monoid `S` is abelian (symmetric) if
 `μ x y = μ y x` for all `x, y ∈ S`. -/
+@[expose]
 def IsAbelianCocycle (μ : MonoidTwoCocycle S Γ) : Prop :=
   ∀ x y : S, μ x y = μ y x
 
@@ -1298,6 +1338,7 @@ end AbelianCohomology
 
 /-- The subgroup `H²_{abel}(S, Γ) ≤ H²(S, Γ)` of abelian cohomology classes on a commutative
 monoid `S`, defined as those cohomology classes containing at least one abelian 2-cocycle. -/
+@[expose]
 def abelianCohomologySubgroup (S Γ : Type*) [CommMonoid S] [CommGroup Γ] :
     Subgroup (MonoidSecondCohomology S Γ) where
   carrier := { c | ∃ μ : MonoidTwoCocycle S Γ, μ.IsAbelianCocycle ∧ cohomologyMk μ = c }
@@ -1331,6 +1372,7 @@ theorem ker_antisymCohomologyHom :
 
 /-- For commutative monoids `S` and `T`, the cohomology restriction homomorphism induces a
 multiplicative isomorphism `H²_{abel}(S × T, Γ) ≃* H²_{abel}(S, Γ) × H²_{abel}(T, Γ)`. -/
+@[expose]
 def abelianCohomologyProdEquiv :
     abelianCohomologySubgroup (S × T) Γ ≃*
       abelianCohomologySubgroup S Γ × abelianCohomologySubgroup T Γ where

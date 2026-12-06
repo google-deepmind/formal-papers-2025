@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2504_09709.DynkinAction
 public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import Papers.arxiv_2504_09709.QIntegers
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -348,6 +350,7 @@ section Eigenvalues
 
 /-- Left multiplication by `\mathbf{V}_n^{(q)}` as a `k`-linear endomorphism of Solomon's
 descent algebra `descentSubalgebra k n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dynkinLeftMul (k : Type*) [CommRing k] (n : ℕ) (q : k) :
     Module.End k (descentSubalgebra k n) where
   toFun f := ⟨dynkinQ k n q * f.1, (descentSubalgebra k n).mul_mem
@@ -364,6 +367,7 @@ theorem dynkinLeftMul_apply (k : Type*) [CommRing k] (n : ℕ) (q : k)
   rw [dynkinLeftMul]; rfl
 
 /-- The diagonal eigenvalue candidate `e_I = (1 - q)^{|I|} \prod_{v \in \comp(I)} [v]_q`. -/
+@[nolint defsWithUnderscore]
 def dynkinEigenval (k : Type*) [CommRing k] (n : ℕ) (q : k) (I : Finset (Fin (n - 1))) : k :=
   (1 - q) ^ I.card *
     ((DualEquivalence.descentSetToComp n I).map fun v : ℕ+ ↦ qInt q (v : ℕ)).prod

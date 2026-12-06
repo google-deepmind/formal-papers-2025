@@ -21,8 +21,9 @@ import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 This module formalizes the unbounded-support counterexample (`periodicEvenGeom*`), universal
 aperiodicity refutation (`not_erdos_feller_pollard_without_aperiodicity`), constant-unit witness
-(`constantOne*`), and heavy-tailed infinite-mean witness (`heavyTail*`) on canonical product
-spaces (`Papers.«arxiv-2510.14020».pmfProductMeasure`).
+(`constantOne*`), heavy-tailed infinite-mean witness (`heavyTail*`), and periodic infinite-mean
+witness (`periodicEvenHeavyTail*`) on canonical product spaces
+(`Papers.«arxiv-2510.14020».pmfProductMeasure`).
 
 ## Main declarations
 
@@ -41,6 +42,14 @@ spaces (`Papers.«arxiv-2510.14020».pmfProductMeasure`).
   `Papers.«arxiv-2510.14020».heavyTail_jumpMeanENN_eq_top`,
   `Papers.«arxiv-2510.14020».heavyTail_tendsto_zero`: heavy-tailed infinite-mean aperiodic witness
   (`fⱼ = (j * (j + 1))⁻¹`, `uₙ → 0`).
+* `Papers.«arxiv-2510.14020».periodicEvenHeavyTailPMF`,
+  `Papers.«arxiv-2510.14020».periodicEvenHeavyTailMeasure`,
+  `Papers.«arxiv-2510.14020».periodicEvenHeavyTailJump`,
+  `Papers.«arxiv-2510.14020».not_isAperiodicJump_periodicEvenHeavyTail`,
+  `Papers.«arxiv-2510.14020».periodicEvenHeavyTail_jumpMeanENN_eq_top`,
+  `Papers.«arxiv-2510.14020».periodicEvenHeavyTail_tendsto_zero`,
+  `Papers.«arxiv-2510.14020».periodicEvenHeavyTail_witness`: periodic (`f_{2m} = (m * (m + 1))⁻¹`,
+  `f_{2m+1} = 0`) infinite-mean witness showing `uₙ → 0` holds without `IsAperiodicJump`.
 -/
 
 public section
@@ -78,6 +87,7 @@ private lemma hasSum_periodicEvenGeom_aux :
 
 /-- Geometric probability mass function supported on positive even integers, with
 `p (2 * m) = 2⁻¹ ^ m` for `m ≥ 1`. -/
+@[nolint defsWithUnderscore]
 def periodicEvenGeomPMF : PMF ℕ :=
   ⟨fun j ↦ if Even j ∧ 0 < j then ((2 : ℝ≥0∞)⁻¹) ^ (j / 2) else 0, hasSum_periodicEvenGeom_aux⟩
 
@@ -86,6 +96,7 @@ theorem periodicEvenGeomPMF_apply (j : ℕ) :
     periodicEvenGeomPMF j = if Even j ∧ 0 < j then ((2 : ℝ≥0∞)⁻¹) ^ (j / 2) else 0 := (rfl)
 
 /-- Canonical product probability measure for i.i.d. geometric jumps on positive even integers. -/
+@[nolint defsWithUnderscore]
 def periodicEvenGeomMeasure : Measure (ℕ → ℕ) := pmfProductMeasure periodicEvenGeomPMF
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».periodicEvenGeomMeasure`. -/
@@ -98,6 +109,7 @@ instance isProbabilityMeasure_periodicEvenGeomMeasure :
   rw [periodicEvenGeomMeasure_def]; infer_instance
 
 /-- The `n`-th jump of the geometric positive-even renewal process. -/
+@[nolint defsWithUnderscore]
 def periodicEvenGeomJump (n : ℕ) (w : ℕ → ℕ) : ℕ := w n
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».periodicEvenGeomJump`. -/
@@ -332,6 +344,7 @@ end PeriodicEvenGeom
 section ConstantOne
 
 /-- Point mass distribution concentrated at unit jump size `1`. -/
+@[nolint defsWithUnderscore]
 def constantOnePMF : PMF ℕ := PMF.pure 1
 
 /-- Pointwise evaluation of `Papers.«arxiv-2510.14020».constantOnePMF`. -/
@@ -341,6 +354,7 @@ theorem constantOnePMF_apply (j : ℕ) :
   by_cases hj : j = 1 <;> simp [hj]
 
 /-- Canonical product probability measure for deterministic unit jumps (`X₀ = 1` a.s.). -/
+@[nolint defsWithUnderscore]
 def constantOneMeasure : Measure (ℕ → ℕ) := pmfProductMeasure constantOnePMF
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».constantOneMeasure`. -/
@@ -353,6 +367,7 @@ instance isProbabilityMeasure_constantOneMeasure :
   rw [constantOneMeasure_def]; infer_instance
 
 /-- The `n`-th jump of the constant-one renewal process. -/
+@[nolint defsWithUnderscore]
 def constantOneJump (n : ℕ) (w : ℕ → ℕ) : ℕ := w n
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».constantOneJump`. -/
@@ -475,6 +490,7 @@ private lemma hasSum_heavyTail_aux :
 
 /-- Heavy-tailed positive integer probability mass function with `p j = (j * (j + 1))⁻¹` for
 `j ≥ 1` and `p 0 = 0`. -/
+@[nolint defsWithUnderscore]
 def heavyTailPMF : PMF ℕ :=
   ⟨fun j ↦ if 1 ≤ j then ((j * (j + 1) : ℕ) : ℝ≥0∞)⁻¹ else 0, hasSum_heavyTail_aux⟩
 
@@ -484,6 +500,7 @@ theorem heavyTailPMF_apply (j : ℕ) :
 
 /-- Canonical product probability measure for i.i.d. heavy-tailed jumps with law `heavyTailPMF`.
 -/
+@[nolint defsWithUnderscore]
 def heavyTailMeasure : Measure (ℕ → ℕ) := pmfProductMeasure heavyTailPMF
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».heavyTailMeasure`. -/
@@ -494,6 +511,7 @@ instance isProbabilityMeasure_heavyTailMeasure : IsProbabilityMeasure heavyTailM
   rw [heavyTailMeasure_def]; infer_instance
 
 /-- The `n`-th jump of the heavy-tailed renewal process. -/
+@[nolint defsWithUnderscore]
 def heavyTailJump (n : ℕ) (w : ℕ → ℕ) : ℕ := w n
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».heavyTailJump`. -/
@@ -571,9 +589,166 @@ theorem heavyTail_jumpMeanENN_eq_top :
 theorem heavyTail_tendsto_zero :
     Tendsto (renewalProb heavyTailMeasure heavyTailJump) atTop (𝓝 0) :=
   erdos_feller_pollard_infinite_mean iIndepFun_heavyTailJump
-    (fun n ↦ identDistrib_heavyTailJump n 0) heavyTail_zero_prob isAperiodicJump_heavyTail
-    heavyTail_jumpMeanENN_eq_top
+    (fun n ↦ identDistrib_heavyTailJump n 0) heavyTail_zero_prob heavyTail_jumpMeanENN_eq_top
 
 end HeavyTail
+
+section PeriodicEvenHeavyTail
+
+private lemma hasSum_periodicEvenHeavyTail_aux :
+    HasSum
+      (fun j : ℕ ↦
+        if Even j ∧ 2 ≤ j then (((j / 2) * (j / 2 + 1) : ℕ) : ℝ≥0∞)⁻¹ else 0) 1 := by
+  have hinj : Function.Injective (fun m : ℕ ↦ 2 * m) := fun a b h ↦ by dsimp at h; omega
+  have hzero : ∀ j ∉ Set.range (fun m : ℕ ↦ 2 * m),
+      (if Even j ∧ 2 ≤ j then (((j / 2) * (j / 2 + 1) : ℕ) : ℝ≥0∞)⁻¹ else 0) = 0 := by
+    intro j hj
+    rw [ite_eq_right_iff]
+    rintro ⟨heven, _⟩
+    obtain ⟨m, rfl⟩ := even_iff_two_dvd.1 heven
+    exact False.elim (hj ⟨m, rfl⟩)
+  rw [← Function.Injective.hasSum_iff hinj hzero]
+  refine hasSum_heavyTail_aux.congr_fun fun m ↦ ?_
+  dsimp only [Function.comp_apply]
+  by_cases hm : 1 ≤ m
+  · have hcond : Even (2 * m) ∧ 2 ≤ 2 * m := ⟨even_two_mul m, by omega⟩
+    rw [ite_eq_left_iff.2 fun h ↦ absurd hcond h, ite_eq_left_iff.2 fun h ↦ absurd hm h,
+      Nat.mul_div_cancel_left m (by norm_num : 0 < 2)]
+  · have hm0 : m = 0 := by omega
+    simp [hm0]
+
+/-- Periodic (period-`2`) heavy-tailed probability mass function supported on positive even
+integers, with `p (2 * m) = (m * (m + 1))⁻¹` for `m ≥ 1`. -/
+@[nolint defsWithUnderscore]
+def periodicEvenHeavyTailPMF : PMF ℕ :=
+  ⟨fun j ↦ if Even j ∧ 2 ≤ j then (((j / 2) * (j / 2 + 1) : ℕ) : ℝ≥0∞)⁻¹ else 0,
+    hasSum_periodicEvenHeavyTail_aux⟩
+
+/-- Pointwise evaluation of `Papers.«arxiv-2510.14020».periodicEvenHeavyTailPMF`. -/
+theorem periodicEvenHeavyTailPMF_apply (j : ℕ) :
+    periodicEvenHeavyTailPMF j =
+      if Even j ∧ 2 ≤ j then (((j / 2) * (j / 2 + 1) : ℕ) : ℝ≥0∞)⁻¹ else 0 := (rfl)
+
+/-- Canonical product probability measure for i.i.d. periodic heavy-tailed jumps with law
+`periodicEvenHeavyTailPMF`. -/
+@[nolint defsWithUnderscore]
+def periodicEvenHeavyTailMeasure : Measure (ℕ → ℕ) :=
+  pmfProductMeasure periodicEvenHeavyTailPMF
+
+/-- Definitional formula for `Papers.«arxiv-2510.14020».periodicEvenHeavyTailMeasure`. -/
+theorem periodicEvenHeavyTailMeasure_def :
+    periodicEvenHeavyTailMeasure = pmfProductMeasure periodicEvenHeavyTailPMF := (rfl)
+
+/-- `periodicEvenHeavyTailMeasure` is a probability measure. -/
+instance isProbabilityMeasure_periodicEvenHeavyTailMeasure :
+    IsProbabilityMeasure periodicEvenHeavyTailMeasure := by
+  rw [periodicEvenHeavyTailMeasure_def]; infer_instance
+
+/-- The `n`-th jump of the periodic heavy-tailed renewal process. -/
+@[nolint defsWithUnderscore]
+def periodicEvenHeavyTailJump (n : ℕ) (w : ℕ → ℕ) : ℕ := w n
+
+/-- Definitional formula for `Papers.«arxiv-2510.14020».periodicEvenHeavyTailJump`. -/
+theorem periodicEvenHeavyTailJump_def (n : ℕ) (w : ℕ → ℕ) :
+    periodicEvenHeavyTailJump n w = w n := (rfl)
+
+/-- Pointwise evaluation of `Papers.«arxiv-2510.14020».periodicEvenHeavyTailJump`. -/
+@[simp]
+theorem periodicEvenHeavyTailJump_apply (n : ℕ) (w : ℕ → ℕ) :
+    periodicEvenHeavyTailJump n w = w n := (rfl)
+
+/-- Measurability of the `n`-th periodic heavy-tailed jump coordinate. -/
+@[fun_prop]
+theorem measurable_periodicEvenHeavyTailJump (n : ℕ) :
+    Measurable (periodicEvenHeavyTailJump n) :=
+  measurable_pi_apply n
+
+/-- The periodic heavy-tailed jump lengths are mutually independent under
+`periodicEvenHeavyTailMeasure`. -/
+theorem iIndepFun_periodicEvenHeavyTailJump :
+    iIndepFun periodicEvenHeavyTailJump periodicEvenHeavyTailMeasure :=
+  iIndepFun_eval_pmfProductMeasure periodicEvenHeavyTailPMF
+
+/-- Any two periodic heavy-tailed jump lengths are identically distributed under
+`periodicEvenHeavyTailMeasure`. -/
+theorem identDistrib_periodicEvenHeavyTailJump (n m : ℕ) :
+    IdentDistrib (periodicEvenHeavyTailJump n) (periodicEvenHeavyTailJump m)
+      periodicEvenHeavyTailMeasure periodicEvenHeavyTailMeasure :=
+  identDistrib_eval_pmfProductMeasure periodicEvenHeavyTailPMF n m
+
+/-- The periodic heavy-tailed jump vanishes with probability `0`. -/
+theorem periodicEvenHeavyTail_zero_prob :
+    periodicEvenHeavyTailMeasure {w : ℕ → ℕ | periodicEvenHeavyTailJump 0 w = 0} = 0 :=
+  pmfProductMeasure_eval_zero_eq_zero (p := periodicEvenHeavyTailPMF)
+    (by simp [periodicEvenHeavyTailPMF_apply])
+
+/-- Single-jump probability of the periodic heavy-tailed process: `((j / 2) * (j / 2 + 1))⁻¹`
+for positive even `j` and `0` otherwise. -/
+theorem jumpProb_periodicEvenHeavyTail (j : ℕ) :
+    jumpProb periodicEvenHeavyTailMeasure periodicEvenHeavyTailJump j =
+      if Even j ∧ 2 ≤ j then (((j / 2) * (j / 2 + 1) : ℕ) : ℝ)⁻¹ else 0 := by
+  change jumpProb (pmfProductMeasure periodicEvenHeavyTailPMF) (fun n w ↦ w n) j = _
+  rw [jumpProb_pmfProductMeasure, periodicEvenHeavyTailPMF_apply]
+  split_ifs
+  · rw [ENNReal.toReal_inv, ENNReal.toReal_natCast]
+  · simp
+
+/-- The periodic heavy-tailed jump distribution is not aperiodic (all positive-probability
+jumps are even). -/
+theorem not_isAperiodicJump_periodicEvenHeavyTail :
+    ¬ IsAperiodicJump periodicEvenHeavyTailMeasure periodicEvenHeavyTailJump := by
+  refine not_isAperiodicJump_of_even fun j hj ↦ ?_
+  rw [jumpProb_periodicEvenHeavyTail] at hj
+  split_ifs at hj with h
+  · exact h.1
+  · linarith
+
+/-- The periodic heavy-tailed jump distribution has infinite extended mean. -/
+theorem periodicEvenHeavyTail_jumpMeanENN_eq_top :
+    jumpMeanENN periodicEvenHeavyTailMeasure periodicEvenHeavyTailJump = ⊤ := by
+  by_contra hne
+  change jumpMeanENN (pmfProductMeasure periodicEvenHeavyTailPMF) (fun n w ↦ w n) ≠ ⊤ at hne
+  rw [jumpMeanENN_pmfProductMeasure] at hne
+  have hsum_all : Summable fun j : ℕ ↦ ((j : ℝ≥0∞) * periodicEvenHeavyTailPMF j).toReal :=
+    ENNReal.summable_toReal hne
+  have hsum_even :
+      Summable fun m : ℕ ↦ (((2 * (m + 1) : ℕ) : ℝ≥0∞) *
+        periodicEvenHeavyTailPMF (2 * (m + 1))).toReal :=
+    (hsum_all.comp_injective
+      (fun a b h ↦ Nat.mul_left_cancel (by norm_num : 0 < 2) h)).comp_injective Nat.succ_injective
+  have hsum_inv : Summable fun m : ℕ ↦ ((m + 2 : ℕ) : ℝ)⁻¹ := by
+    refine (hsum_even.mul_left (1 / 2 : ℝ)).congr fun m ↦ ?_
+    have hcond : Even (2 * (m + 1)) ∧ 2 ≤ 2 * (m + 1) := ⟨even_two_mul (m + 1), by omega⟩
+    rw [periodicEvenHeavyTailPMF_apply, ite_eq_left_iff.2 fun h ↦ absurd hcond h,
+      Nat.mul_div_cancel_left (m + 1) (by norm_num : 0 < 2),
+      ENNReal.toReal_mul, ENNReal.toReal_natCast, ENNReal.toReal_inv, ENNReal.toReal_natCast]
+    push_cast
+    have hm1 : (m : ℝ) + 1 ≠ 0 := by positivity
+    field_simp; ring
+  exact Real.not_summable_natCast_inv ((summable_nat_add_iff 2).1 hsum_inv)
+
+/-- For the periodic heavy-tailed infinite-mean jump process, `renewalProb` still converges to
+`0` even though `¬ IsAperiodicJump`. -/
+theorem periodicEvenHeavyTail_tendsto_zero :
+    Tendsto (renewalProb periodicEvenHeavyTailMeasure periodicEvenHeavyTailJump) atTop (𝓝 0) :=
+  erdos_feller_pollard_infinite_mean iIndepFun_periodicEvenHeavyTailJump
+    (fun n ↦ identDistrib_periodicEvenHeavyTailJump n 0)
+    periodicEvenHeavyTail_zero_prob periodicEvenHeavyTail_jumpMeanENN_eq_top
+
+/-- Unconditional joint witness of a periodic infinite-mean jump process satisfying `uₙ → 0`
+(`¬ IsAperiodicJump`, `jumpMeanENN = ⊤`, and `Tendsto renewalProb atTop (𝓝 0)`). -/
+theorem periodicEvenHeavyTail_witness :
+    iIndepFun periodicEvenHeavyTailJump periodicEvenHeavyTailMeasure ∧
+      (∀ n, IdentDistrib (periodicEvenHeavyTailJump n) (periodicEvenHeavyTailJump 0)
+        periodicEvenHeavyTailMeasure periodicEvenHeavyTailMeasure) ∧
+      periodicEvenHeavyTailMeasure {w : ℕ → ℕ | periodicEvenHeavyTailJump 0 w = 0} = 0 ∧
+      ¬ IsAperiodicJump periodicEvenHeavyTailMeasure periodicEvenHeavyTailJump ∧
+      jumpMeanENN periodicEvenHeavyTailMeasure periodicEvenHeavyTailJump = ⊤ ∧
+      Tendsto (renewalProb periodicEvenHeavyTailMeasure periodicEvenHeavyTailJump) atTop (𝓝 0) :=
+  ⟨iIndepFun_periodicEvenHeavyTailJump, fun n ↦ identDistrib_periodicEvenHeavyTailJump n 0,
+    periodicEvenHeavyTail_zero_prob, not_isAperiodicJump_periodicEvenHeavyTail,
+    periodicEvenHeavyTail_jumpMeanENN_eq_top, periodicEvenHeavyTail_tendsto_zero⟩
+
+end PeriodicEvenHeavyTail
 
 end Papers.arxiv_2510_14020

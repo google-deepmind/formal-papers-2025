@@ -55,7 +55,7 @@ Poincaré/Hodge dual-cell equivalence $\Lambda_D(L) \simeq \widehat{\Lambda}_D(L
 ## Source correspondence
 
 - Source: `arXiv_ver1.tex` (`arXiv:2507.06555v1`),
-  Section 2 (`\label{sec:2}`, lines 235–286), Section 3.1 (lines 540–555, 695), and
+  Section 2 (lines 235–286), Section 3.1 (lines 540–555, 695), and
   Section 5.1 (lines 1942–1961, 2018–2038).
 
 ## Formalization Notes
@@ -677,7 +677,7 @@ lemma chainWeight_def {D L p : ℕ} [NeZero L] (C : HypercubicCell D L p → ℤ
 @[simp]
 lemma chainWeight_neg {D L p : ℕ} [NeZero L] (C : HypercubicCell D L p → ℤ) :
     chainWeight (-C) = chainWeight C := by
-  simp [chainWeight_def]
+  simp [chainWeight_def (-C), chainWeight_def C]
 
 lemma chainWeight_pos_of_ne_zero {D L p : ℕ} [NeZero L] {C : HypercubicCell D L p → ℤ}
     (hC : C ≠ 0) : 0 < chainWeight C := by
@@ -692,12 +692,13 @@ def IsClosedChain {D L : ℕ} [NeZero L] : {p : ℕ} → (HypercubicCell D L p �
   | 0, _ => True
   | _ + 1, C => bdry C = 0
 
-@[simp]
-lemma isClosedChain_zero {D L : ℕ} [NeZero L] (C : HypercubicCell D L 0 → ℤ) :
-    IsClosedChain C := trivial
-
 lemma isClosedChain_zero_iff {D L : ℕ} [NeZero L] (C : HypercubicCell D L 0 → ℤ) :
     IsClosedChain C ↔ True := by rfl
+
+@[simp]
+lemma isClosedChain_zero {D L : ℕ} [NeZero L] (C : HypercubicCell D L 0 → ℤ) :
+    IsClosedChain C :=
+  (isClosedChain_zero_iff C).mpr trivial
 
 @[simp]
 lemma isClosedChain_succ_iff {D L p : ℕ} [NeZero L] (C : HypercubicCell D L (p + 1) → ℤ) :
@@ -721,24 +722,379 @@ lemma isClosedChain_plaquette {D L p : ℕ} [NeZero L] (c₁ : HypercubicCell D 
   | zero => trivial
   | succ q => exact bdry_bdry_eq_zero (Pi.single c₁ 1)
 
-/-- Non-branching condition for a self-avoiding $p$-surface: every $(p-1)$-cell lies in the
-boundary of at most two active $p$-links of `C` (excludes figure-eight self-intersections as in
-the right panel of Figure 2, `lattice.pdf`). -/
+/-- `v` is a `q`-face of a `p`-cell `c`, defined inductively as a chain of nonzero incidences
+`inc ≠ 0` from `c` down to `v`. -/
+inductive IsCellFace {D L : ℕ} :
+    {q p : ℕ} → HypercubicCell D L q → HypercubicCell D L p → Prop
+  | refl {p : ℕ} (c : HypercubicCell D L p) : IsCellFace c c
+  | step {q p : ℕ} {v : HypercubicCell D L q} {e : HypercubicCell D L (q + 1)}
+      {c : HypercubicCell D L p} : inc e v ≠ 0 → IsCellFace e c → IsCellFace v c
+
+lemma IsCellFace.trans {D L : ℕ} {r q p : ℕ} {u : HypercubicCell D L r}
+    {v : HypercubicCell D L q} {w : HypercubicCell D L p}
+    (h1 : IsCellFace u v) (h2 : IsCellFace v w) : IsCellFace u w := by
+  induction h1 with
+  | refl => exact h2
+  | step hinc _ ih => exact IsCellFace.step hinc (ih h2)
+
+lemma isCellFace_of_inc {D L p : ℕ} {c₁ : HypercubicCell D L (p + 1)}
+    {c₀ : HypercubicCell D L p} (h : inc c₁ c₀ ≠ 0) : IsCellFace c₀ c₁ :=
+  IsCellFace.step h (IsCellFace.refl c₁)
+
+lemma isCellFace_equiv_iff {D L : ℕ} (φ : ∀ {k}, HypercubicCell D L k ≃ HypercubicCell D L k)
+    (hinc : ∀ {k} (c : HypercubicCell D L (k + 1)) (e : HypercubicCell D L k),
+      inc (φ c) (φ e) ≠ 0 ↔ inc c e ≠ 0)
+    {q p : ℕ} (v : HypercubicCell D L q) (c : HypercubicCell D L p) :
+    IsCellFace (φ v) (φ c) ↔ IsCellFace v c := by
+  have fwd : ∀ {q p} {v : HypercubicCell D L q} {c : HypercubicCell D L p},
+      IsCellFace v c → IsCellFace (φ v) (φ c) := by
+    intro q p v c h
+    induction h with
+    | refl x => exact IsCellFace.refl (φ x)
+    | step h _ ih => exact IsCellFace.step ((hinc _ _).mpr h) ih
+  have bwd : ∀ {q p} {v : HypercubicCell D L q} {c : HypercubicCell D L p},
+      IsCellFace v c → IsCellFace (φ.symm v) (φ.symm c) := by
+    intro q p v c h
+    induction h with
+    | refl x => exact IsCellFace.refl (φ.symm x)
+    | @step q p v e c h _ ih =>
+        have h' : inc (φ (φ.symm e)) (φ (φ.symm v)) ≠ 0 := by
+          simpa [Equiv.apply_symm_apply] using h
+        exact IsCellFace.step ((hinc _ _).mp h') ih
+  refine ⟨fun h ↦ ?_, fwd⟩
+  simpa [Equiv.symm_apply_apply] using bwd h
+
+lemma isCellFace_pos_dirs {D L : ℕ} (hL : 2 ≤ L) :
+    ∀ {q p : ℕ} {v : HypercubicCell D L q} {c : HypercubicCell D L p},
+      IsCellFace v c →
+        v.dirs ⊆ c.dirs ∧
+        (∀ μ, μ ∈ v.dirs → v.pos μ = c.pos μ) ∧
+        (∀ μ, μ ∉ c.dirs → v.pos μ = c.pos μ) ∧
+        (∀ μ, μ ∈ c.dirs \ v.dirs → v.pos μ = c.pos μ ∨ v.pos μ = c.pos μ + 1) := by
+  intro q p v c h
+  induction h with
+  | refl c =>
+      refine ⟨Subset.rfl, fun _ _ ↦ rfl, fun _ _ ↦ rfl, fun μ hμ ↦ ?_⟩
+      simp at hμ
+  | @step q p v e c hinc _ ih =>
+      rcases (inc_ne_zero_iff hL e v).mp hinc with ⟨α, hα, hdirs, hpos⟩
+      rcases ih with ⟨hsub, hv_in, hv_out, hv_diff⟩
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · intro μ hμ
+        rw [hdirs] at hμ
+        exact hsub (mem_erase.mp hμ).2
+      · intro μ hμ
+        rw [hdirs] at hμ
+        have hne : μ ≠ α := (mem_erase.mp hμ).1
+        have hμe : μ ∈ e.dirs := (mem_erase.mp hμ).2
+        have hpe : v.pos μ = e.pos μ := by
+          rcases hpos with h1 | h2
+          · rw [h1]
+          · rw [h2, Pi.add_apply, unitVec_ne D L hne, add_zero]
+        exact hpe.trans (hv_in μ hμe)
+      · intro μ hμ
+        have hμe : μ ∉ e.dirs := fun hm ↦ hμ (hsub hm)
+        have hne : μ ≠ α := fun heq ↦ hμe (heq ▸ hα)
+        have hpe : v.pos μ = e.pos μ := by
+          rcases hpos with h1 | h2
+          · rw [h1]
+          · rw [h2, Pi.add_apply, unitVec_ne D L hne, add_zero]
+        exact hpe.trans (hv_out μ hμ)
+      · intro μ hμ
+        rcases mem_sdiff.mp hμ with ⟨hμc, hμv⟩
+        by_cases hμα : μ = α
+        · subst hμα
+          have hec : e.pos μ = c.pos μ := hv_in μ hα
+          rcases hpos with h1 | h2
+          · left; rw [h1, hec]
+          · right; rw [h2, Pi.add_apply, unitVec_self, hec]
+        · have hμe : μ ∉ e.dirs := fun hm ↦ hμv (hdirs ▸ mem_erase.mpr ⟨hμα, hm⟩)
+          have hpe : v.pos μ = e.pos μ := by
+            rcases hpos with h1 | h2
+            · rw [h1]
+            · rw [h2, Pi.add_apply, unitVec_ne D L hμα, add_zero]
+          simpa [hpe] using hv_diff μ (mem_sdiff.mpr ⟨hμc, hμe⟩)
+
+private lemma isCellFace_of_pos_dirs_aux {D L : ℕ} (hL : 2 ≤ L) :
+    ∀ k {q : ℕ} (v : HypercubicCell D L q) (c : HypercubicCell D L (q + k)),
+      v.dirs ⊆ c.dirs →
+      (∀ μ, μ ∈ v.dirs → v.pos μ = c.pos μ) →
+      (∀ μ, μ ∉ c.dirs → v.pos μ = c.pos μ) →
+      (∀ μ, μ ∈ c.dirs \ v.dirs → v.pos μ = c.pos μ ∨ v.pos μ = c.pos μ + 1) →
+      IsCellFace v c := by
+  intro k
+  induction k with
+  | zero =>
+      intro q v c hsub hin hout _
+      have heq_dirs : v.dirs = c.dirs :=
+        eq_of_subset_of_card_le hsub (by rw [v.card_eq, c.card_eq, Nat.add_zero])
+      have heq_pos : v.pos = c.pos := by
+        ext μ
+        by_cases hμ : μ ∈ c.dirs
+        · exact hin μ (heq_dirs ▸ hμ)
+        · exact hout μ hμ
+      have hvc : v = c := HypercubicCell.ext heq_pos heq_dirs
+      exact hvc ▸ IsCellFace.refl c
+  | succ k ih =>
+      intro q v c hsub hin hout hdiff
+      have hcard_lt : v.dirs.card < c.dirs.card := by rw [v.card_eq, c.card_eq]; omega
+      obtain ⟨α, hαc, hαv⟩ : ∃ α, α ∈ c.dirs ∧ α ∉ v.dirs := by
+        by_contra h
+        push Not at h
+        exact absurd (card_le_card fun x hx ↦ h x hx) (not_le.mpr hcard_lt)
+      have hα_pos := hdiff α (mem_sdiff.mpr ⟨hαc, hαv⟩)
+      let epos : Fin D → ZMod L := fun μ ↦ if μ = α then c.pos α else v.pos μ
+      let e : HypercubicCell D L (q + 1) :=
+        ⟨epos, insert α v.dirs, by rw [card_insert_of_notMem hαv, v.card_eq]⟩
+      have hinc : inc e v ≠ 0 := by
+        rw [inc_ne_zero_iff hL]
+        refine ⟨α, mem_insert_self α v.dirs, (erase_insert hαv).symm, ?_⟩
+        rcases hα_pos with h1 | h2
+        · left; ext μ; by_cases hμ : μ = α <;> simp [e, epos, hμ, h1]
+        · right; ext μ; by_cases hμ : μ = α
+          · subst hμ; simp [e, epos, h2]
+          · simp [e, epos, hμ]
+      have he_sub : e.dirs ⊆ c.dirs := insert_subset_iff.mpr ⟨hαc, hsub⟩
+      have he_in : ∀ μ, μ ∈ e.dirs → e.pos μ = c.pos μ := by
+        intro μ hμ
+        rcases mem_insert.mp hμ with rfl | hμv
+        · simp [e, epos]
+        · have hne : μ ≠ α := fun heq ↦ hαv (heq ▸ hμv)
+          simp [e, epos, hne, hin μ hμv]
+      have he_out : ∀ μ, μ ∉ c.dirs → e.pos μ = c.pos μ := by
+        intro μ hμ
+        have hne : μ ≠ α := fun heq ↦ hμ (heq ▸ hαc)
+        simp [e, epos, hne, hout μ hμ]
+      have he_diff : ∀ μ, μ ∈ c.dirs \ e.dirs →
+          e.pos μ = c.pos μ ∨ e.pos μ = c.pos μ + 1 := by
+        intro μ hμ
+        rcases mem_sdiff.mp hμ with ⟨hμc, hμe⟩
+        have hne : μ ≠ α := fun heq ↦ hμe (heq ▸ mem_insert_self α v.dirs)
+        have hμv : μ ∉ v.dirs := fun hm ↦ hμe (mem_insert_of_mem hm)
+        simpa [e, epos, hne] using hdiff μ (mem_sdiff.mpr ⟨hμc, hμv⟩)
+      have hadd : q + (k + 1) = (q + 1) + k := by omega
+      have hrec : IsCellFace e (c.reindex hadd) :=
+        ih e (c.reindex hadd) he_sub he_in he_out he_diff
+      have hrec' : IsCellFace e c := by
+        have aux : ∀ {r} {c' : HypercubicCell D L r} (hr : r = q + (k + 1)),
+            IsCellFace e c' → IsCellFace e (c'.reindex hr) := by
+          intro r c' hr hf; subst hr; simpa using hf
+        simpa [HypercubicCell.reindex] using aux hadd.symm hrec
+      exact IsCellFace.step hinc hrec'
+
+lemma isCellFace_iff_pos_dirs {D L q p : ℕ} (hL : 2 ≤ L) (hqp : q ≤ p)
+    (v : HypercubicCell D L q) (c : HypercubicCell D L p) :
+    IsCellFace v c ↔
+      v.dirs ⊆ c.dirs ∧
+      (∀ μ, μ ∈ v.dirs → v.pos μ = c.pos μ) ∧
+      (∀ μ, μ ∉ c.dirs → v.pos μ = c.pos μ) ∧
+      (∀ μ, μ ∈ c.dirs \ v.dirs → v.pos μ = c.pos μ ∨ v.pos μ = c.pos μ + 1) := by
+  refine ⟨isCellFace_pos_dirs hL, fun ⟨hsub, hin, hout, hdiff⟩ ↦ ?_⟩
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hqp
+  exact isCellFace_of_pos_dirs_aux hL k v c hsub hin hout hdiff
+
+/-- Codimension-1 face-adjacency relation in the link of a `q`-cell `v` inside a `(p + 1)`-chain
+`C`: two active `(p + 1)`-cells containing `v` are adjacent iff they share a `p`-face `e`
+containing `v`. -/
+def LinkAdj {D L p q : ℕ} (C : HypercubicCell D L (p + 1) → ℤ)
+    (v : HypercubicCell D L q) (c₁ c₂ : HypercubicCell D L (p + 1)) : Prop :=
+  C c₁ ≠ 0 ∧ C c₂ ≠ 0 ∧ IsCellFace v c₁ ∧ IsCellFace v c₂ ∧
+    ∃ e : HypercubicCell D L p, IsCellFace v e ∧ inc c₁ e ≠ 0 ∧ inc c₂ e ≠ 0
+
+lemma linkAdj_iff {D L p q : ℕ} (C : HypercubicCell D L (p + 1) → ℤ)
+    (v : HypercubicCell D L q) (c₁ c₂ : HypercubicCell D L (p + 1)) :
+    LinkAdj C v c₁ c₂ ↔ C c₁ ≠ 0 ∧ C c₂ ≠ 0 ∧ IsCellFace v c₁ ∧ IsCellFace v c₂ ∧
+      ∃ e : HypercubicCell D L p, IsCellFace v e ∧ inc c₁ e ≠ 0 ∧ inc c₂ e ≠ 0 := by rfl
+
+lemma linkAdj_neg_iff {D L p q : ℕ} (C : HypercubicCell D L (p + 1) → ℤ)
+    (v : HypercubicCell D L q) (c₁ c₂ : HypercubicCell D L (p + 1)) :
+    LinkAdj (-C) v c₁ c₂ ↔ LinkAdj C v c₁ c₂ := by
+  simp [linkAdj_iff (-C) v, linkAdj_iff C v]
+
+lemma linkAdj_symm {D L p q : ℕ} {C : HypercubicCell D L (p + 1) → ℤ}
+    {v : HypercubicCell D L q} {c₁ c₂ : HypercubicCell D L (p + 1)}
+    (h : LinkAdj C v c₁ c₂) : LinkAdj C v c₂ c₁ :=
+  ⟨h.2.1, h.1, h.2.2.2.1, h.2.2.1, h.2.2.2.2.elim fun e ⟨hve, h1, h2⟩ ↦ ⟨e, hve, h2, h1⟩⟩
+
+lemma eq_or_linkAdj_plaquette_of_isCellFace {D L k q : ℕ} [NeZero L] (hL : 2 ≤ L)
+    (c₁ : HypercubicCell D L (k + 2)) (v : HypercubicCell D L q)
+    {a b : HypercubicCell D L (k + 1)}
+    (ha : plaquette c₁ a ≠ 0) (hb : plaquette c₁ b ≠ 0)
+    (hva : IsCellFace v a) (hvb : IsCellFace v b) :
+    a = b ∨ LinkAdj (plaquette c₁) v a b := by
+  rcases (inc_ne_zero_iff hL c₁ a).mp (by simpa [plaquette_apply] using ha) with
+    ⟨α, hα, hadirs, hapos⟩
+  rcases (inc_ne_zero_iff hL c₁ b).mp (by simpa [plaquette_apply] using hb) with
+    ⟨β, hβ, hbdirs, hbpos⟩
+  have hva_pd := isCellFace_pos_dirs hL hva
+  have hvb_pd := isCellFace_pos_dirs hL hvb
+  have hv_c₁ := isCellFace_pos_dirs hL (hva.trans (isCellFace_of_inc (by simpa using ha)))
+  by_cases hαβ : α = β
+  · subst hαβ
+    have hα_not_a : α ∉ a.dirs := by rw [hadirs]; exact notMem_erase α c₁.dirs
+    have hα_not_b : α ∉ b.dirs := by rw [hbdirs]; exact notMem_erase α c₁.dirs
+    have hv_a := hva_pd.2.2.1 α hα_not_a
+    have hv_b := hvb_pd.2.2.1 α hα_not_b
+    have hab_α : a.pos α = b.pos α := hv_a.symm.trans hv_b
+    have hab_pos : a.pos = b.pos := by
+      rcases hapos with ha1 | ha2 <;> rcases hbpos with hb1 | hb2
+      · rw [ha1, hb1]
+      · exfalso
+        have h : c₁.pos α = c₁.pos α + 1 := by simpa [ha1, hb2] using hab_α
+        exact (add_unitVec_ne_self hL c₁.pos α).symm (by
+          ext μ; by_cases hμ : μ = α
+          · subst hμ; simpa using h.symm
+          · simp [unitVec_ne D L hμ])
+      · exfalso
+        have h : c₁.pos α + 1 = c₁.pos α := by simpa [ha2, hb1] using hab_α
+        exact add_unitVec_ne_self hL c₁.pos α (by
+          ext μ; by_cases hμ : μ = α
+          · subst hμ; simpa using h
+          · simp [unitVec_ne D L hμ])
+      · rw [ha2, hb2]
+    have hab : a = b := HypercubicCell.ext hab_pos (hadirs.trans hbdirs.symm)
+    exact Or.inl hab
+  · have hα_not_a : α ∉ a.dirs := by rw [hadirs]; exact notMem_erase α c₁.dirs
+    have hβ_not_b : β ∉ b.dirs := by rw [hbdirs]; exact notMem_erase β c₁.dirs
+    have hβ_in_a : β ∈ a.dirs := hadirs ▸ mem_erase.mpr ⟨Ne.symm hαβ, hβ⟩
+    have hα_in_b : α ∈ b.dirs := hbdirs ▸ mem_erase.mpr ⟨hαβ, hα⟩
+    let epos : Fin D → ZMod L := fun μ ↦
+      if μ = α then v.pos α else if μ = β then v.pos β else c₁.pos μ
+    have hecard : ((c₁.dirs.erase α).erase β).card = k := by
+      rw [card_erase_of_mem (mem_erase.mpr ⟨Ne.symm hαβ, hβ⟩), card_erase_of_mem hα, c₁.card_eq]
+      omega
+    let e : HypercubicCell D L k := ⟨epos, (c₁.dirs.erase α).erase β, hecard⟩
+    have hinc_a : inc a e ≠ 0 := by
+      rw [inc_ne_zero_iff hL]
+      refine ⟨β, hβ_in_a, by rw [hadirs], ?_⟩
+      have haβ : a.pos β = c₁.pos β := by
+        rcases hapos with ha1 | ha2
+        · rw [ha1]
+        · rw [ha2, Pi.add_apply, unitVec_ne D L (Ne.symm hαβ), add_zero]
+      have hva_α : v.pos α = a.pos α := hva_pd.2.2.1 α hα_not_a
+      have hvb_β : v.pos β = b.pos β := hvb_pd.2.2.1 β hβ_not_b
+      rcases hbpos with hb1 | hb2
+      · left; ext μ
+        by_cases hμα : μ = α
+        · rw [hμα]; simp [e, epos, hva_α]
+        · by_cases hμβ : μ = β
+          · rw [hμβ]; simp [e, epos, Ne.symm hαβ, hvb_β, hb1, haβ]
+          · simp only [e, epos, hμα, hμβ, ↓reduceIte]
+            rcases hapos with ha1 | ha2
+            · rw [ha1]
+            · rw [ha2, Pi.add_apply, unitVec_ne D L hμα, add_zero]
+      · right; ext μ
+        by_cases hμα : μ = α
+        · rw [hμα]; simp [e, epos, unitVec_ne D L hαβ, hva_α]
+        · by_cases hμβ : μ = β
+          · rw [hμβ]; simp [e, epos, Ne.symm hαβ, hvb_β, hb2, haβ]
+          · simp only [e, epos, hμα, hμβ, ↓reduceIte,
+              Pi.add_apply, unitVec_ne D L hμβ, add_zero]
+            rcases hapos with ha1 | ha2
+            · rw [ha1]
+            · rw [ha2, Pi.add_apply, unitVec_ne D L hμα, add_zero]
+    have hinc_b : inc b e ≠ 0 := by
+      rw [inc_ne_zero_iff hL]
+      refine ⟨α, hα_in_b, by rw [hbdirs]; ext x; simp only [e, mem_erase]; tauto, ?_⟩
+      have hbα : b.pos α = c₁.pos α := by
+        rcases hbpos with hb1 | hb2
+        · rw [hb1]
+        · rw [hb2, Pi.add_apply, unitVec_ne D L hαβ, add_zero]
+      have hva_α : v.pos α = a.pos α := hva_pd.2.2.1 α hα_not_a
+      have hvb_β : v.pos β = b.pos β := hvb_pd.2.2.1 β hβ_not_b
+      rcases hapos with ha1 | ha2
+      · left; ext μ
+        by_cases hμα : μ = α
+        · rw [hμα]; simp [e, epos, hva_α, ha1, hbα]
+        · by_cases hμβ : μ = β
+          · rw [hμβ]; simp [e, epos, Ne.symm hαβ, hvb_β]
+          · simp only [e, epos, hμα, hμβ, ↓reduceIte]
+            rcases hbpos with hb1 | hb2
+            · rw [hb1]
+            · rw [hb2, Pi.add_apply, unitVec_ne D L hμβ, add_zero]
+      · right; ext μ
+        by_cases hμα : μ = α
+        · rw [hμα]; simp [e, epos, hva_α, ha2, hbα]
+        · by_cases hμβ : μ = β
+          · rw [hμβ]; simp [e, epos, Ne.symm hαβ, hvb_β]
+          · simp only [e, epos, hμα, hμβ, ↓reduceIte,
+              Pi.add_apply, unitVec_ne D L hμα, add_zero]
+            rcases hbpos with hb1 | hb2
+            · rw [hb1]
+            · rw [hb2, Pi.add_apply, unitVec_ne D L hμβ, add_zero]
+    have hve : IsCellFace v e := by
+      have hsub_e : v.dirs ⊆ e.dirs := by
+        intro μ hμ
+        exact mem_erase.mpr ⟨fun heq ↦ hβ_not_b (heq ▸ hvb_pd.1 hμ),
+          mem_erase.mpr ⟨fun heq ↦ hα_not_a (heq ▸ hva_pd.1 hμ), hv_c₁.1 hμ⟩⟩
+      have hqk : q ≤ k := by
+        simpa [v.card_eq, e.card_eq] using card_le_card hsub_e
+      rw [isCellFace_iff_pos_dirs hL hqk]
+      refine ⟨hsub_e, ?_, ?_, ?_⟩
+      · intro μ hμ
+        have hμα : μ ≠ α := fun heq ↦ hα_not_a (heq ▸ hva_pd.1 hμ)
+        have hμβ : μ ≠ β := fun heq ↦ hβ_not_b (heq ▸ hvb_pd.1 hμ)
+        simp [e, epos, hμα, hμβ, hv_c₁.2.1 μ hμ]
+      · intro μ hμ
+        by_cases hμα : μ = α
+        · rw [hμα]; simp [e, epos]
+        · by_cases hμβ : μ = β
+          · rw [hμβ]; simp [e, epos, Ne.symm hαβ]
+          · have hμc₁ : μ ∉ c₁.dirs :=
+              fun hm ↦ hμ (mem_erase.mpr ⟨hμβ, mem_erase.mpr ⟨hμα, hm⟩⟩)
+            simp [e, epos, hμα, hμβ, hv_c₁.2.2.1 μ hμc₁]
+      · intro μ hμ
+        rcases mem_sdiff.mp hμ with ⟨hμe, hμv⟩
+        have hμα : μ ≠ α := (mem_erase.mp (mem_erase.mp hμe).2).1
+        have hμβ : μ ≠ β := (mem_erase.mp hμe).1
+        have hμc₁ : μ ∈ c₁.dirs := (mem_erase.mp (mem_erase.mp hμe).2).2
+        simpa [e, epos, hμα, hμβ] using hv_c₁.2.2.2 μ (mem_sdiff.mpr ⟨hμc₁, hμv⟩)
+    exact Or.inr ⟨ha, hb, hva, hvb, e, hve, hinc_a, hinc_b⟩
+
+lemma linkAdj_plaquette_of_isCellFace {D L k q : ℕ} [NeZero L] (hL : 2 ≤ L)
+    (c₁ : HypercubicCell D L (k + 2)) (v : HypercubicCell D L q)
+    {a b : HypercubicCell D L (k + 1)}
+    (ha : plaquette c₁ a ≠ 0) (hb : plaquette c₁ b ≠ 0)
+    (hva : IsCellFace v a) (hvb : IsCellFace v b) :
+    Relation.ReflTransGen (LinkAdj (plaquette c₁) v) a b :=
+  (eq_or_linkAdj_plaquette_of_isCellFace hL c₁ v ha hb hva hvb).elim
+    (fun h ↦ h ▸ Relation.ReflTransGen.refl) Relation.ReflTransGen.single
+
+/-- Non-branching condition for a self-avoiding $p$-surface (Section 2, `arXiv_ver1.tex:246`):
+every $(p-1)$-cell lies in the boundary of at most two active $p$-links of `C`, and for `p ≥ 2`
+every lower-dimensional $q$-cell (`q ≤ p - 2`) has a connected face-adjacency link in `C`
+(excluding self-intersections along both codimension-1 and lower-dimensional $q$-cells). -/
 def IsNonBranching {D L : ℕ} [NeZero L] : {p : ℕ} → (HypercubicCell D L p → ℤ) → Prop
   | 0, _ => True
-  | _ + 1, C => ∀ e, (Finset.univ.filter fun c ↦ C c ≠ 0 ∧ inc c e ≠ 0).card ≤ 2
-
-@[simp]
-lemma isNonBranching_zero {D L : ℕ} [NeZero L] (C : HypercubicCell D L 0 → ℤ) :
-    IsNonBranching C := trivial
+  | p + 1, C =>
+      (∀ e : HypercubicCell D L p,
+        (Finset.univ.filter fun c ↦ C c ≠ 0 ∧ inc c e ≠ 0).card ≤ 2) ∧
+      (∀ (q : ℕ), q < p → ∀ v : HypercubicCell D L q,
+        ∀ c₁ c₂ : HypercubicCell D L (p + 1),
+          C c₁ ≠ 0 → C c₂ ≠ 0 → IsCellFace v c₁ → IsCellFace v c₂ →
+            Relation.ReflTransGen (LinkAdj C v) c₁ c₂)
 
 lemma isNonBranching_zero_iff {D L : ℕ} [NeZero L] (C : HypercubicCell D L 0 → ℤ) :
     IsNonBranching C ↔ True := by rfl
 
 @[simp]
+lemma isNonBranching_zero {D L : ℕ} [NeZero L] (C : HypercubicCell D L 0 → ℤ) :
+    IsNonBranching C :=
+  (isNonBranching_zero_iff C).mpr trivial
+
 lemma isNonBranching_succ_iff {D L p : ℕ} [NeZero L] (C : HypercubicCell D L (p + 1) → ℤ) :
-    IsNonBranching C ↔ ∀ e, (Finset.univ.filter fun c ↦ C c ≠ 0 ∧ inc c e ≠ 0).card ≤ 2 := by
-  rfl
+    IsNonBranching C ↔
+      (∀ e : HypercubicCell D L p,
+        (Finset.univ.filter fun c ↦ C c ≠ 0 ∧ inc c e ≠ 0).card ≤ 2) ∧
+      (∀ (q : ℕ), q < p → ∀ v : HypercubicCell D L q,
+        ∀ c₁ c₂ : HypercubicCell D L (p + 1),
+          C c₁ ≠ 0 → C c₂ ≠ 0 → IsCellFace v c₁ → IsCellFace v c₂ →
+            Relation.ReflTransGen (LinkAdj C v) c₁ c₂) := by rfl
+
+lemma isNonBranching_one_iff {D L : ℕ} [NeZero L] (C : HypercubicCell D L 1 → ℤ) :
+    IsNonBranching C ↔ ∀ e : HypercubicCell D L 0,
+      (Finset.univ.filter fun c ↦ C c ≠ 0 ∧ inc c e ≠ 0).card ≤ 2 := by
+  simpa using (isNonBranching_succ_iff C)
 
 /-- Self-avoiding closed $p$-dimensional surface $C_p \in \Gamma_p$ (line 246): a nonzero, closed,
 unit-coefficient ($\{-1, 0, 1\}$), non-branching $p$-chain. -/
@@ -747,8 +1103,7 @@ def IsSelfAvoidingSurface {D L p : ℕ} [NeZero L] (C : HypercubicCell D L p →
 
 lemma isSelfAvoidingSurface_iff {D L p : ℕ} [NeZero L] (C : HypercubicCell D L p → ℤ) :
     IsSelfAvoidingSurface C ↔
-      C ≠ 0 ∧ IsClosedChain C ∧ (∀ c, C c = -1 ∨ C c = 0 ∨ C c = 1) ∧ IsNonBranching C := by
-  rfl
+      C ≠ 0 ∧ IsClosedChain C ∧ (∀ c, C c = -1 ∨ C c = 0 ∨ C c = 1) ∧ IsNonBranching C := by rfl
 
 lemma IsSelfAvoidingSurface.ne_zero {D L p : ℕ} [NeZero L] {C : HypercubicCell D L p → ℤ}
     (hC : IsSelfAvoidingSurface C) : C ≠ 0 := hC.1
@@ -770,8 +1125,13 @@ lemma isSelfAvoidingSurface_neg {D L p : ℕ} [NeZero L] {C : HypercubicCell D L
   · cases p with
     | zero => trivial
     | succ q =>
-      intro e
-      simpa [neg_ne_zero] using hnb e
+      refine ⟨fun e ↦ by simpa [neg_ne_zero] using hnb.1 e, ?_⟩
+      intro r hr v c₁ c₂ hc₁ hc₂ hv₁ hv₂
+      have hconn := hnb.2 r hr v c₁ c₂ (neg_ne_zero.mp hc₁) (neg_ne_zero.mp hc₂) hv₁ hv₂
+      clear hc₁ hc₂ hv₁ hv₂
+      induction hconn with
+      | refl => exact Relation.ReflTransGen.refl
+      | tail _ hab ih => exact Relation.ReflTransGen.tail ih ((linkAdj_neg_iff C v _ _).mpr hab)
 
 /-- An oriented $p$-plaquette shares at least one active $p$-link with a $p$-chain `C` iff their
 supports intersect. -/
@@ -789,7 +1149,7 @@ instance instDecidableSharesLink {D L p : ℕ} [NeZero L] (C : HypercubicCell D 
 
 lemma sharesLink_rev_iff {D L p : ℕ} [NeZero L] (C : HypercubicCell D L p → ℤ)
     (P : OrientedPlaquette D L p) : SharesLink C P.rev ↔ SharesLink C P := by
-  simp [SharesLink]
+  simp [sharesLink_iff C P.rev, sharesLink_iff C P]
 
 /-- Every $p$-plaquette is a self-avoiding surface when `2 ≤ L`. -/
 theorem isSelfAvoidingSurface_plaquette {D L p : ℕ} [NeZero L] (hL : 2 ≤ L)
@@ -807,7 +1167,8 @@ theorem isSelfAvoidingSurface_plaquette {D L p : ℕ} [NeZero L] (hL : 2 ≤ L)
   · cases p with
     | zero => trivial
     | succ q =>
-      intro e
+      refine ⟨fun e ↦ ?_, fun r _ v a b ha hb hva hvb ↦
+        linkAdj_plaquette_of_isCellFace hL c₁ v ha hb hva hvb⟩
       by_cases hsub : e.dirs ⊆ c₁.dirs
       · have hcard2 : (c₁.dirs \ e.dirs).card = 2 := by
           rw [card_sdiff_of_subset hsub, c₁.card_eq, e.card_eq]; omega
@@ -884,7 +1245,7 @@ lemma orientSign_sq {D : ℕ} (I : Finset (Fin D)) : orientSign I * orientSign I
 
 lemma orientSign_mul_erase {D : ℕ} {I : Finset (Fin D)} {μ : Fin D} (hμ : μ ∈ I) :
     orientSign I * orientSign (I.erase μ) = (-1 : ℤ) ^ (μ.val + 1) := by
-  unfold orientSign
+  rw [orientSign_def I, orientSign_def (I.erase μ)]
   rw [← Finset.mul_prod_erase I _ hμ, mul_assoc, ← Finset.prod_mul_distrib]
   have h1 : ∏ ν ∈ I.erase μ, (-1 : ℤ) ^ (ν.val + 1) * (-1 : ℤ) ^ (ν.val + 1) = 1 := by
     refine Finset.prod_eq_one fun ν _ ↦ ?_
@@ -934,22 +1295,22 @@ def dualCell {D L p : ℕ} (hp : p ≤ D) :
 @[simp]
 lemma dualCell_pos {D L p : ℕ} (hp : p ≤ D) (c : HypercubicCell D L p) :
     (dualCell hp c).pos = dualPos c.pos c.dirs := by
-  rw [dualCell]; rfl
+  cases c; rw [dualCell]; rfl
 
 @[simp]
 lemma dualCell_dirs {D L p : ℕ} (hp : p ≤ D) (c : HypercubicCell D L p) :
     (dualCell hp c).dirs = c.dirsᶜ := by
-  rw [dualCell]; rfl
+  cases c; rw [dualCell]; rfl
 
 @[simp]
 lemma dualCell_symm_pos {D L p : ℕ} (hp : p ≤ D) (d : HypercubicCell D L (D - p)) :
     ((dualCell hp).symm d).pos = d.pos - ∑ ν ∈ d.dirsᶜ, unitVec D L ν := by
-  rw [dualCell]; rfl
+  cases d; rw [dualCell]; rfl
 
 @[simp]
 lemma dualCell_symm_dirs {D L p : ℕ} (hp : p ≤ D) (d : HypercubicCell D L (D - p)) :
     ((dualCell hp).symm d).dirs = d.dirsᶜ := by
-  rw [dualCell]; rfl
+  cases d; rw [dualCell]; rfl
 
 lemma dirRank_add_compl_erase {D : ℕ} {I : Finset (Fin D)} {μ : Fin D} :
     dirRank I μ + dirRank (I.erase μ)ᶜ μ = μ.val := by
@@ -1079,5 +1440,14 @@ theorem dualCell_inc {D L p : ℕ} (hp : p + 1 ≤ D)
       inc_eq_zero_of_forall_erase_ne d₀ d₁ hexd, mul_zero, mul_zero]
 
 end DualLattice
+
+-- Suppress `defsWithUnderscore` triggered by the underscore in `Papers.arxiv_2507_06555`.
+attribute [nolint defsWithUnderscore]
+  HypercubicCell.pos HypercubicCell.dirs instDecidableEqHypercubicCell
+  instDecidableEqHypercubicCell.decEq HypercubicCell.reindex hypercubicCellEquiv
+  instFintypeHypercubicCell unitVec dirRank inc bdry cobdry hypercubicChainComplex
+  plaquette OrientedPlaquette OrientedPlaquette.toChain OrientedPlaquette.rev
+  chainWeight IsClosedChain LinkAdj IsNonBranching IsSelfAvoidingSurface SharesLink
+  instDecidableSharesLink orientSign dualPos dualCell
 
 end Papers.arxiv_2507_06555

@@ -12,6 +12,7 @@ See README.md. -/
 
 public import Papers.arxiv_2511_00223.Defs
 public import Papers.arxiv_2511_00223.MiuraOri
+public import Papers.arxiv_2511_00223.MiuraOriModes
 
 /-!
 # Explicit Flexure and Membrane Modes, Counterexamples, and Miura-ori Duality
@@ -44,9 +45,15 @@ duality bridge for rigid Miura-ori folding.
   `Papers.arxiv_2511_00223.obliqueMembraneDisp`, `Papers.arxiv_2511_00223.obliqueFlexureDisp`,
   nonzero-shear effective strains, and the unequal-period raw-vs-normalized effective strain
   counterexample.
-- **Miura-ori duality bridge**: `Papers.arxiv_2511_00223.MiuraOri.effectiveStrainMatrix`,
-  `Papers.arxiv_2511_00223.MiuraOri.det_effectiveStrainMatrix_pos`, and
-  `Papers.arxiv_2511_00223.MiuraOri.miuraOri_anticlastic_curvature_of_duality`.
+- **Miura-ori duality bridge and piecewise-$C^2$ Theorem 1 derivation (via `MiuraOriModes`)**:
+  `Papers.arxiv_2511_00223.MiuraOri.effectiveStrainMatrix`,
+  `Papers.arxiv_2511_00223.MiuraOri.det_effectiveStrainMatrix_pos`,
+  `Papers.arxiv_2511_00223.MiuraOri.miuraOri_anticlastic_curvature_of_duality`,
+  `Papers.arxiv_2511_00223.MiuraOri.miuraOriSurf`,
+  `Papers.arxiv_2511_00223.MiuraOri.miuraOriTwistingDisp`,
+  `Papers.arxiv_2511_00223.MiuraOri.miuraOriMembraneDisp`,
+  `Papers.arxiv_2511_00223.MiuraOri.rigidStrain12_eq_zero_of_theorem1`, and
+  `Papers.arxiv_2511_00223.MiuraOri.miuraOri_anticlastic_curvature_of_theorem1`.
 
 ## Source correspondence
 
@@ -65,7 +72,10 @@ Anchored to `main.tex` (`arXiv:2511.00223v1`):
   `not_isIsometricDeflection_vertical_xy_cosCosSurf`.
 - Section 3, Examples 4–5 (`main.tex` lines 202–204 & 206–212):
   `MiuraOri.effectiveStrainMatrix`, `MiuraOri.det_effectiveStrainMatrix_pos`,
-  `MiuraOri.miuraOri_anticlastic_curvature_of_duality`.
+  `MiuraOri.miuraOri_anticlastic_curvature_of_duality`,
+  `MiuraOri.miuraOriSurf`, `MiuraOri.miuraOriTwistingDisp`, `MiuraOri.miuraOriMembraneDisp`,
+  `MiuraOri.rigidStrain12_eq_zero_of_theorem1`,
+  `MiuraOri.miuraOri_anticlastic_curvature_of_theorem1`.
 
 ## Formalization Notes
 
@@ -182,6 +192,7 @@ private lemma hasDerivAt_sq_div_two (x : ℝ) : HasDerivAt (fun t : ℝ ↦ t ^ 
 /-! ### 1. Flat Plane Flexure Modes -/
 
 /-- Height function `f(x, y) = 0` of the flat planar surface. -/
+@[nolint defsWithUnderscore]
 def flatPlaneSurf : ℝ² → ℝ := fun _ ↦ 0
 /-- Definitional unfolding of `flatPlaneSurf`. -/
 theorem flatPlaneSurf_def : flatPlaneSurf = fun _ ↦ 0 := by rfl
@@ -193,10 +204,13 @@ theorem contDiff_flatPlaneSurf : ContDiff ℝ ⊤ flatPlaneSurf := contDiff_cons
 theorem isDoublyPeriodic_flatPlaneSurf (L₁ L₂ : ℝ) : IsDoublyPeriodic L₁ L₂ flatPlaneSurf :=
   IsDoublyPeriodic.const L₁ L₂ 0
 /-- Pure `x`-bending flexure displacement `(x, y) ↦ (0, 0, x² / 2)` of the flat plane. -/
+@[nolint defsWithUnderscore]
 def flatFlexureX : ℝ² → ℝ³ := mkDisp (fun _ ↦ 0) (fun _ ↦ 0) (fun p ↦ p 0 ^ 2 / 2)
 /-- Pure `y`-bending flexure displacement `(x, y) ↦ (0, 0, y² / 2)` of the flat plane. -/
+@[nolint defsWithUnderscore]
 def flatFlexureY : ℝ² → ℝ³ := mkDisp (fun _ ↦ 0) (fun _ ↦ 0) (fun p ↦ p 1 ^ 2 / 2)
 /-- Pure twisting flexure displacement `(x, y) ↦ (0, 0, x y)` of the flat plane. -/
+@[nolint defsWithUnderscore]
 def flatFlexureXY : ℝ² → ℝ³ := mkDisp (fun _ ↦ 0) (fun _ ↦ 0) (fun p ↦ p 0 * p 1)
 /-- Definitional unfolding of `flatFlexureX`. -/
 theorem flatFlexureX_def :
@@ -254,6 +268,7 @@ theorem isEffectiveFlexureMode_flatFlexureXY (L₁ L₂ : ℝ) :
 /-! ### 2. Simply Corrugated Plane -/
 
 /-- Height function `f(x, y) = cos x` of the simply corrugated plane. -/
+@[nolint defsWithUnderscore]
 def corrugatedSurf : ℝ² → ℝ := fun p ↦ Real.cos (p 0)
 /-- Definitional unfolding of `corrugatedSurf`. -/
 theorem corrugatedSurf_def : corrugatedSurf = fun p ↦ Real.cos (p 0) := by rfl
@@ -271,6 +286,7 @@ theorem isDoublyPeriodic_corrugatedSurf (L₂ : ℝ) :
 
 /-- Explicit `x`-bending flexure displacement `(x, y) ↦ (sin x - x cos x, 0, x² / 2)` for the
 simply corrugated plane `cos x`. -/
+@[nolint defsWithUnderscore]
 def corrugatedFlexureDisp : ℝ² → ℝ³ :=
   mkDisp (fun p ↦ Real.sin (p 0) - p 0 * Real.cos (p 0)) (fun _ ↦ 0) (fun p ↦ p 0 ^ 2 / 2)
 /-- Definitional unfolding of `corrugatedFlexureDisp`. -/
@@ -320,6 +336,7 @@ theorem isEffectiveFlexureMode_corrugatedFlexureDisp (L₂ : ℝ) :
   rw [corrugatedFlexureDisp_def, dispW_mkDisp, quadraticDisplacement_def]; ring
 /-- Explicit `x`-stretching membrane displacement
 `(x, y) ↦ (-x / 2 + sin(2x) / 4, 0, cos x)` for the simply corrugated plane `cos x`. -/
+@[nolint defsWithUnderscore]
 def corrugatedMembraneDisp : ℝ² → ℝ³ :=
   mkDisp (fun p ↦ -(p 0 / 2) + Real.sin (2 * p 0) / 4) (fun _ ↦ 0) (fun p ↦ Real.cos (p 0))
 /-- Definitional unfolding of `corrugatedMembraneDisp`. -/
@@ -432,6 +449,7 @@ theorem hessian_twisting_translationGraphFun_deriv {f₁ f₂ : ℝ → ℝ}
   linarith
 /-- Explicit 3D twisting flexure displacement field with vertical component `w(x, y) = x y` on
 the translation surface `f₁(x) + f₂(y)`. -/
+@[nolint defsWithUnderscore]
 def twistingFlexureDisp (f₁ f₂ : ℝ → ℝ) : ℝ² → ℝ³ :=
   mkDisp
     (fun p ↦ -(p 1 * f₁ (p 0)) + 2 * (∫ t in (0 : ℝ)..p 1, f₂ t) - p 1 * f₂ (p 1))
@@ -522,6 +540,7 @@ theorem isEffectiveFlexureMode_twistingFlexureDisp {f₁ f₂ : ℝ → ℝ}
   refine ⟨hiso, hasEffectiveCurvature_of_dispW_eq fun p ↦ ?_, Or.inr (Or.inr one_ne_zero)⟩
   rw [dispW_twistingFlexureDisp, quadraticDisplacement_def]; ring
 /-- Smooth doubly corrugated translation surface `f(x, y) = cos x + cos y`. -/
+@[nolint defsWithUnderscore]
 def cosCosSurf : ℝ² → ℝ := TauCeti.translationGraphFun Real.cos Real.cos
 /-- Definitional unfolding of `cosCosSurf`. -/
 theorem cosCosSurf_def : cosCosSurf = TauCeti.translationGraphFun Real.cos Real.cos := by rfl
@@ -538,6 +557,7 @@ theorem isDoublyPeriodic_cosCosSurf : IsDoublyPeriodic (2 * Real.pi) (2 * Real.p
 /-- Explicit `C^∞` anauxetic effective membrane displacement field on `cosCosSurf` with
 `u(x, y) = -x / 2 + sin(2x) / 4`, `v(x, y) = y / 2 - sin(2y) / 4`, and
 `w(x, y) = cos x - cos y`. -/
+@[nolint defsWithUnderscore]
 def cosCosMembraneDisp : ℝ² → ℝ³ :=
   mkDisp
     (fun p ↦ -(p 0 / 2) + Real.sin (2 * p 0) / 4)
@@ -718,6 +738,7 @@ theorem gaussCurvature_cosCosSurf_ne_sqrt_denom :
 /-! ### 4. Obliquely Corrugated Surface & Unequal-Period Counterexample -/
 
 /-- Height function `f(x, y) = cos(x + y)` of the obliquely corrugated surface. -/
+@[nolint defsWithUnderscore]
 def obliqueSurf : ℝ² → ℝ := fun p ↦ Real.cos (p 0 + p 1)
 /-- Definitional unfolding of `obliqueSurf`. -/
 theorem obliqueSurf_def : obliqueSurf = fun p ↦ Real.cos (p 0 + p 1) := by rfl
@@ -744,10 +765,12 @@ theorem isDoublyPeriodic_obliqueSurf_two_pi_four_pi :
     Real.cos_add_two_pi, Real.cos_add_two_pi]
 /-- Nonzero-shear effective membrane displacement field on `obliqueSurf` with
 `u(x, y) = v(x, y) = -(x + y)/2 + sin(2(x + y))/4` and `w(x, y) = cos(x + y)`. -/
+@[nolint defsWithUnderscore]
 def obliqueMembraneDisp : ℝ² → ℝ³ :=
   mkDisp (fun p ↦ -((p 0 + p 1) / 2) + Real.sin (2 * (p 0 + p 1)) / 4)
     (fun p ↦ -((p 0 + p 1) / 2) + Real.sin (2 * (p 0 + p 1)) / 4) (fun p ↦ Real.cos (p 0 + p 1))
 /-- Explicit flexure displacement field on `obliqueSurf` with effective curvatures `(1, 1, 1)`. -/
+@[nolint defsWithUnderscore]
 def obliqueFlexureDisp : ℝ² → ℝ³ :=
   mkDisp (fun p ↦ Real.sin (p 0 + p 1) - (p 0 + p 1) * Real.cos (p 0 + p 1))
     (fun p ↦ Real.sin (p 0 + p 1) - (p 0 + p 1) * Real.cos (p 0 + p 1))
@@ -949,6 +972,7 @@ local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 
 /-- Symmetric `2 × 2` normalized effective strain tensor of a Miura-ori unit cell with period
 vectors `p₁, p₂` and infinitesimal deflections `p₁', p₂'`. -/
+@[nolint defsWithUnderscore]
 def effectiveStrainMatrix (p₁ p₂ p₁' p₂' : ℝ³) : Matrix (Fin 2) (Fin 2) ℝ :=
   Papers.arxiv_2511_00223.symm2x2 (rigidStrain11 p₁ p₁') (rigidStrain22 p₂ p₂')
     (rigidStrain12 p₁ p₂ p₁' p₂')

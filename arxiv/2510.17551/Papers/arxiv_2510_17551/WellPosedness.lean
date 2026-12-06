@@ -48,7 +48,7 @@ Section 3.4 of Benjamin Marsh, *The Algorithmic Geometry of Decompression Schedu
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology
@@ -77,7 +77,7 @@ private lemma inspiredInert_lip (g : G) (z₁ z₂ : ℝ) :
 /-! ## No-Hold Ascent Baseline -/
 
 /-- Explicit no-hold maximum-rate ascent depth trajectory `z(t) = z_start - ż_max * t`. -/
-noncomputable def noHoldTrajectory : DepthTrajectory m 0 :=
+@[expose] noncomputable def noHoldTrajectory : DepthTrajectory m 0 :=
   have hd_lin : ∀ t, HasDerivAt (fun s => m.zStart - m.zDotMax * s) (-m.zDotMax) t := fun t => by
     convert (hasDerivAt_const t m.zStart).sub ((hasDerivAt_id' t).const_mul m.zDotMax) using 1
     ring
@@ -102,7 +102,7 @@ noncomputable def noHoldTrajectory : DepthTrajectory m 0 :=
 theorem noHoldTrajectory_horizon : (noHoldTrajectory m).horizon = m.zStart / m.zDotMax := rfl
 
 /-- Explicit feasible pure-gas no-hold ascent baseline profile (`lem:existence`). -/
-noncomputable def noHoldProfile [Finite G] [MeasurableSpace G] : PureProfile m :=
+@[expose] noncomputable def noHoldProfile [Finite G] [MeasurableSpace G] : PureProfile m :=
   let hsel := exists_measurable_gas_selection m (T := (noHoldTrajectory m).horizon)
     (clampedPath_measurable (noHoldTrajectory m)) (fun t _ => clampedPath_range _ t)
   { toDepthTrajectory := noHoldTrajectory m, g := hsel.choose, hg_meas := hsel.choose_spec.1,

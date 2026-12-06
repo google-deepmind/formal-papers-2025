@@ -27,14 +27,14 @@ mix formula and the sum of derivation heights.
 - `Papers.arxiv_2501_00498.PosSeqDeriv.height`,
   `Papers.arxiv_2501_00498.SeqDeriv.height`: structural height of cut-free derivations in
   `PosSeqDeriv` and `SeqDeriv`, together with positivity lemmas `height_pos`.
-- `Papers.arxiv_2501_00498.PosSeqDeriv.mix_ljPlus`,
-  `Papers.arxiv_2501_00498.PosSeqDeriv.cut_ljPlus`,
-  `Papers.arxiv_2501_00498.PosSeqDeriv.cutElim_ljPlus`,
+- `Papers.arxiv_2501_00498.PosSeqDeriv.mixLjPlus`,
+  `Papers.arxiv_2501_00498.PosSeqDeriv.cutLjPlus`,
+  `Papers.arxiv_2501_00498.PosSeqDeriv.cutElimLjPlus`,
   `Papers.arxiv_2501_00498.cut_elimination_ljPlus`: Gentzen mix-elimination, admissibility of
   $(\mathrm{cut})$, and cut-elimination for $\mathrm{LJ}^+$.
 - `Papers.arxiv_2501_00498.SeqDeriv.mix`,
-  `Papers.arxiv_2501_00498.SeqDeriv.cut_of_noPeirce`,
-  `Papers.arxiv_2501_00498.SeqDeriv.cutElim_of_noPeirce`,
+  `Papers.arxiv_2501_00498.SeqDeriv.cutOfNoPeirce`,
+  `Papers.arxiv_2501_00498.SeqDeriv.cutElimOfNoPeirce`,
   `Papers.arxiv_2501_00498.cut_elimination_of_noPeirce`: uniform mix-elimination and
   cut-elimination for every connexive sequent calculus `L : SeqSystem` with
   `L.hasPeirce = false`.
@@ -57,7 +57,7 @@ None for the cut-elimination theorems proved in this module.
 
 universe u
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_00498
 
@@ -362,29 +362,29 @@ mutual
 end
 
 /-- Admissibility of Gentzen's `(mix)` rule in cut-free $\mathrm{LJ}^+$. -/
-noncomputable def mix_ljPlus {Γ Ξ : Finset (PosFormula α)} {φ γ : PosFormula α}
+noncomputable def mixLjPlus {Γ Ξ : Finset (PosFormula α)} {φ γ : PosFormula α}
     (d₁ : PosSeqDeriv .ljPlus false Γ φ) (d₂ : PosSeqDeriv .ljPlus false Ξ γ) :
     PosSeqDeriv .ljPlus false (Γ ∪ Ξ.erase φ) γ :=
   mixAux d₁ d₂
 
 /-- Admissibility of `(cut)` in cut-free $\mathrm{LJ}^+$. -/
-noncomputable def cut_ljPlus {Γ Ξ : Finset (PosFormula α)} {φ γ : PosFormula α}
+noncomputable def cutLjPlus {Γ Ξ : Finset (PosFormula α)} {φ γ : PosFormula α}
     (d₁ : PosSeqDeriv .ljPlus false Γ φ) (d₂ : PosSeqDeriv .ljPlus false (insert φ Ξ) γ) :
     PosSeqDeriv .ljPlus false (Γ ∪ Ξ) γ :=
-  (mix_ljPlus d₁ d₂).weaken (union_erase_insert_subset Γ Ξ φ)
+  (mixLjPlus d₁ d₂).weaken (union_erase_insert_subset Γ Ξ φ)
 
 /-- Derivation-level cut-elimination for $\mathrm{LJ}^+$. -/
-noncomputable def cutElim_ljPlus {Γ : Finset (PosFormula α)} {γ : PosFormula α} :
+noncomputable def cutElimLjPlus {Γ : Finset (PosFormula α)} {γ : PosFormula α} :
     PosSeqDeriv .ljPlus true Γ γ → PosSeqDeriv .ljPlus false Γ γ
   | .init1 p Γ => .init1 p Γ
-  | .cut _ _ d₁ d₂ => cut_ljPlus d₁.cutElim_ljPlus d₂.cutElim_ljPlus
-  | .impL φ ψ d₁ d₂ => .impL φ ψ d₁.cutElim_ljPlus d₂.cutElim_ljPlus
-  | .impR φ ψ d => .impR φ ψ d.cutElim_ljPlus
-  | .andL φ ψ d => .andL φ ψ d.cutElim_ljPlus
-  | .andR φ ψ d₁ d₂ => .andR φ ψ d₁.cutElim_ljPlus d₂.cutElim_ljPlus
-  | .orL φ ψ d₁ d₂ => .orL φ ψ d₁.cutElim_ljPlus d₂.cutElim_ljPlus
-  | .orR1 φ ψ d => .orR1 φ ψ d.cutElim_ljPlus
-  | .orR2 φ ψ d => .orR2 φ ψ d.cutElim_ljPlus
+  | .cut _ _ d₁ d₂ => cutLjPlus d₁.cutElimLjPlus d₂.cutElimLjPlus
+  | .impL φ ψ d₁ d₂ => .impL φ ψ d₁.cutElimLjPlus d₂.cutElimLjPlus
+  | .impR φ ψ d => .impR φ ψ d.cutElimLjPlus
+  | .andL φ ψ d => .andL φ ψ d.cutElimLjPlus
+  | .andR φ ψ d₁ d₂ => .andR φ ψ d₁.cutElimLjPlus d₂.cutElimLjPlus
+  | .orL φ ψ d₁ d₂ => .orL φ ψ d₁.cutElimLjPlus d₂.cutElimLjPlus
+  | .orR1 φ ψ d => .orR1 φ ψ d.cutElimLjPlus
+  | .orR2 φ ψ d => .orR2 φ ψ d.cutElimLjPlus
   | .peirce h _ _ _ => absurd h Bool.false_ne_true
 
 end PosSeqDeriv
@@ -395,7 +395,7 @@ theorem cut_elimination_ljPlus {α : Type u} [DecidableEq α]
     PosSeqProves .ljPlus Γ γ ↔ PosSeqCutFreeProves .ljPlus Γ γ :=
   ⟨fun h ↦ by
     rcases (posSeqProves_iff .ljPlus Γ γ).mp h with ⟨d⟩
-    exact (posSeqCutFreeProves_iff .ljPlus Γ γ).mpr ⟨d.cutElim_ljPlus⟩,
+    exact (posSeqCutFreeProves_iff .ljPlus Γ γ).mpr ⟨d.cutElimLjPlus⟩,
    fun h ↦ by
     rcases (posSeqCutFreeProves_iff .ljPlus Γ γ).mp h with ⟨d⟩
     exact (posSeqProves_iff .ljPlus Γ γ).mpr ⟨d.toWithCut⟩⟩
@@ -738,43 +738,43 @@ noncomputable def mix {L : SeqSystem} (hP : L.hasPeirce = false)
   mixAux hP d₁ d₂
 
 /-- Admissibility of `(cut)` in any cut-free Peirce-free connexive sequent calculus. -/
-noncomputable def cut_of_noPeirce {L : SeqSystem} (hP : L.hasPeirce = false)
+noncomputable def cutOfNoPeirce {L : SeqSystem} (hP : L.hasPeirce = false)
     {Γ Ξ : Finset (Formula α)} {φ γ : Formula α}
     (d₁ : SeqDeriv L false Γ φ) (d₂ : SeqDeriv L false (insert φ Ξ) γ) :
     SeqDeriv L false (Γ ∪ Ξ) γ :=
   (mix hP d₁ d₂).weaken (union_erase_insert_subset Γ Ξ φ)
 
 /-- Derivation-level cut-elimination for any Peirce-free connexive sequent calculus. -/
-noncomputable def cutElim_of_noPeirce {L : SeqSystem} (hP : L.hasPeirce = false)
+noncomputable def cutElimOfNoPeirce {L : SeqSystem} (hP : L.hasPeirce = false)
     {Γ : Finset (Formula α)} {γ : Formula α} :
     SeqDeriv L true Γ γ → SeqDeriv L false Γ γ
   | .init1 p Γ => .init1 p Γ
   | .init2 p Γ => .init2 p Γ
   | .cut _ _ d₁ d₂ =>
-      cut_of_noPeirce hP (cutElim_of_noPeirce hP d₁) (cutElim_of_noPeirce hP d₂)
-  | .impL φ ψ d₁ d₂ => .impL φ ψ (cutElim_of_noPeirce hP d₁) (cutElim_of_noPeirce hP d₂)
-  | .impR φ ψ d => .impR φ ψ (cutElim_of_noPeirce hP d)
-  | .andL φ ψ d => .andL φ ψ (cutElim_of_noPeirce hP d)
-  | .andR φ ψ d₁ d₂ => .andR φ ψ (cutElim_of_noPeirce hP d₁) (cutElim_of_noPeirce hP d₂)
-  | .orL φ ψ d₁ d₂ => .orL φ ψ (cutElim_of_noPeirce hP d₁) (cutElim_of_noPeirce hP d₂)
-  | .orR1 φ ψ d => .orR1 φ ψ (cutElim_of_noPeirce hP d)
-  | .orR2 φ ψ d => .orR2 φ ψ (cutElim_of_noPeirce hP d)
-  | .cnegCnegL φ d => .cnegCnegL φ (cutElim_of_noPeirce hP d)
-  | .cnegCnegR φ d => .cnegCnegR φ (cutElim_of_noPeirce hP d)
+      cutOfNoPeirce hP (cutElimOfNoPeirce hP d₁) (cutElimOfNoPeirce hP d₂)
+  | .impL φ ψ d₁ d₂ => .impL φ ψ (cutElimOfNoPeirce hP d₁) (cutElimOfNoPeirce hP d₂)
+  | .impR φ ψ d => .impR φ ψ (cutElimOfNoPeirce hP d)
+  | .andL φ ψ d => .andL φ ψ (cutElimOfNoPeirce hP d)
+  | .andR φ ψ d₁ d₂ => .andR φ ψ (cutElimOfNoPeirce hP d₁) (cutElimOfNoPeirce hP d₂)
+  | .orL φ ψ d₁ d₂ => .orL φ ψ (cutElimOfNoPeirce hP d₁) (cutElimOfNoPeirce hP d₂)
+  | .orR1 φ ψ d => .orR1 φ ψ (cutElimOfNoPeirce hP d)
+  | .orR2 φ ψ d => .orR2 φ ψ (cutElimOfNoPeirce hP d)
+  | .cnegCnegL φ d => .cnegCnegL φ (cutElimOfNoPeirce hP d)
+  | .cnegCnegR φ d => .cnegCnegR φ (cutElimOfNoPeirce hP d)
   | .cnegImpL φ ψ d₁ d₂ =>
-      .cnegImpL φ ψ (cutElim_of_noPeirce hP d₁) (cutElim_of_noPeirce hP d₂)
-  | .cnegImpR φ ψ d => .cnegImpR φ ψ (cutElim_of_noPeirce hP d)
+      .cnegImpL φ ψ (cutElimOfNoPeirce hP d₁) (cutElimOfNoPeirce hP d₂)
+  | .cnegImpR φ ψ d => .cnegImpR φ ψ (cutElimOfNoPeirce hP d)
   | .cnegAndL φ ψ d₁ d₂ =>
-      .cnegAndL φ ψ (cutElim_of_noPeirce hP d₁) (cutElim_of_noPeirce hP d₂)
-  | .cnegAndR1 φ ψ d => .cnegAndR1 φ ψ (cutElim_of_noPeirce hP d)
-  | .cnegAndR2 φ ψ d => .cnegAndR2 φ ψ (cutElim_of_noPeirce hP d)
-  | .cnegOrL φ ψ d => .cnegOrL φ ψ (cutElim_of_noPeirce hP d)
-  | .cnegOrR φ ψ d₁ d₂ => .cnegOrR φ ψ (cutElim_of_noPeirce hP d₁) (cutElim_of_noPeirce hP d₂)
+      .cnegAndL φ ψ (cutElimOfNoPeirce hP d₁) (cutElimOfNoPeirce hP d₂)
+  | .cnegAndR1 φ ψ d => .cnegAndR1 φ ψ (cutElimOfNoPeirce hP d)
+  | .cnegAndR2 φ ψ d => .cnegAndR2 φ ψ (cutElimOfNoPeirce hP d)
+  | .cnegOrL φ ψ d => .cnegOrL φ ψ (cutElimOfNoPeirce hP d)
+  | .cnegOrR φ ψ d₁ d₂ => .cnegOrR φ ψ (cutElimOfNoPeirce hP d₁) (cutElimOfNoPeirce hP d₂)
   | .exMiddle h φ d₁ d₂ =>
-      .exMiddle h φ (cutElim_of_noPeirce hP d₁) (cutElim_of_noPeirce hP d₂)
+      .exMiddle h φ (cutElimOfNoPeirce hP d₁) (cutElimOfNoPeirce hP d₂)
   | .peirce h _ _ _ => absurd h (by simp [hP])
   | .gExMiddle h φ ψ d₁ d₂ =>
-      .gExMiddle h φ ψ (cutElim_of_noPeirce hP d₁) (cutElim_of_noPeirce hP d₂)
+      .gExMiddle h φ ψ (cutElimOfNoPeirce hP d₁) (cutElimOfNoPeirce hP d₂)
 
 end SeqDeriv
 
@@ -791,7 +791,7 @@ theorem cut_elimination_of_noPeirce {L : SeqSystem} (hP : L.hasPeirce = false)
     SeqProves L Γ γ ↔ SeqCutFreeProves L Γ γ :=
   ⟨fun h ↦ by
     rcases (seqProves_iff L Γ γ).mp h with ⟨d⟩
-    exact (seqCutFreeProves_iff L Γ γ).mpr ⟨d.cutElim_of_noPeirce hP⟩,
+    exact (seqCutFreeProves_iff L Γ γ).mpr ⟨d.cutElimOfNoPeirce hP⟩,
    fun h ↦ by
     rcases (seqCutFreeProves_iff L Γ γ).mp h with ⟨d⟩
     exact (seqProves_iff L Γ γ).mpr ⟨d.toWithCut⟩⟩
@@ -818,7 +818,7 @@ theorem cut_elimination_sCNStar {Γ : Finset (Formula α)} {γ : Formula α} :
 
 /-- Sanity witness in $\mathrm{LJ}^+$: transitivity of implication via `(cut)` eliminates to a
 genuine cut-free derivation. -/
-noncomputable def ljPlus_cutElim_example (p q r : α) :
+noncomputable def ljPlusCutElimExample (p q r : α) :
     PosSeqDeriv .ljPlus false {.imp (.var p) (.var q), .imp (.var q) (.var r)}
       (.imp (.var p) (.var r)) :=
   let d₁ : PosSeqDeriv .ljPlus true {.imp (.var p) (.var q), .var p} (.var q) :=
@@ -835,17 +835,17 @@ noncomputable def ljPlus_cutElim_example (p q r : α) :
       (PosSeqDeriv.castAnt
         (by ext x; simp; tauto)
         (.cut rfl (.var q) d₁ d₂))
-  dCut.cutElim_ljPlus
+  dCut.cutElimLjPlus
 
 /-- Sanity theorem: the $\mathrm{LJ}^+$ cut-elimination example is cut-free provable. -/
 theorem ljPlus_cutElim_example_proves (p q r : α) :
     PosSeqCutFreeProves .ljPlus {.imp (.var p) (.var q), .imp (.var q) (.var r)}
       (.imp (.var p) (.var r)) :=
-  (posSeqCutFreeProves_iff .ljPlus _ _).mpr ⟨ljPlus_cutElim_example p q r⟩
+  (posSeqCutFreeProves_iff .ljPlus _ _).mpr ⟨ljPlusCutElimExample p q r⟩
 
 /-- Sanity witness in $\mathrm{sC3}$: deriving $\sim\sim(\sim p \lor p)$ via `(cut)` on
-$\sim p \lor p$ yields a cut-free derivation via `cutElim_of_noPeirce`. -/
-noncomputable def sC3_cutElim_example (p : α) :
+$\sim p \lor p$ yields a cut-free derivation via `cutElimOfNoPeirce`. -/
+noncomputable def sC3CutElimExample (p : α) :
     SeqDeriv .sC3 false ∅ (.cneg (.cneg (.or (.cneg (.var p)) (.var p)))) :=
   let lem : SeqDeriv .sC3 true ∅ (.or (.cneg (.var p)) (.var p)) :=
     .exMiddle rfl (.var p)
@@ -858,16 +858,16 @@ noncomputable def sC3_cutElim_example (p : α) :
   let dCut : SeqDeriv .sC3 true ∅ (.cneg (.cneg (.or (.cneg (.var p)) (.var p)))) :=
     SeqDeriv.castAnt (Finset.empty_union ∅)
       (.cut rfl (.or (.cneg (.var p)) (.var p)) lem dni)
-  dCut.cutElim_of_noPeirce SeqSystem.hasPeirce_sC3
+  dCut.cutElimOfNoPeirce SeqSystem.hasPeirce_sC3
 
 /-- Sanity theorem: the $\mathrm{sC3}$ cut-elimination example is cut-free provable. -/
 theorem sC3_cutElim_example_proves (p : α) :
     SeqCutFreeProves .sC3 ∅ (.cneg (.cneg (.or (.cneg (.var p)) (.var p)))) :=
-  (seqCutFreeProves_iff .sC3 _ _).mpr ⟨sC3_cutElim_example p⟩
+  (seqCutFreeProves_iff .sC3 _ _).mpr ⟨sC3CutElimExample p⟩
 
 /-- Sanity witness in $\mathrm{sMC}^*$ and $\mathrm{sCN}^*$: deriving $\sim\sim((p \to q) \lor p)$
 via `(cut)` eliminates to a cut-free derivation. -/
-noncomputable def sMCStar_cutElim_example (p q : α) :
+noncomputable def sMCStarCutElimExample (p q : α) :
     SeqDeriv .sMCStar false ∅ (.cneg (.cneg (.or (.imp (.var p) (.var q)) (.var p)))) :=
   let glem : SeqDeriv .sMCStar true ∅ (.or (.imp (.var p) (.var q)) (.var p)) :=
     .gExMiddle rfl (.var p) (.var q)
@@ -881,13 +881,13 @@ noncomputable def sMCStar_cutElim_example (p q : α) :
       (.cneg (.cneg (.or (.imp (.var p) (.var q)) (.var p)))) :=
     SeqDeriv.castAnt (Finset.empty_union ∅)
       (.cut rfl (.or (.imp (.var p) (.var q)) (.var p)) glem dni)
-  dCut.cutElim_of_noPeirce SeqSystem.hasPeirce_sMCStar
+  dCut.cutElimOfNoPeirce SeqSystem.hasPeirce_sMCStar
 
 /-- Sanity theorem: the $\mathrm{sCN}^*$ cut-elimination example is cut-free provable. -/
 theorem sCNStar_cutElim_example_proves (p q : α) :
     SeqCutFreeProves .sCNStar ∅ (.cneg (.cneg (.or (.imp (.var p) (.var q)) (.var p)))) :=
   (seqCutFreeProves_iff .sCNStar _ _).mpr
-    ⟨(sMCStar_cutElim_example p q).lift
+    ⟨(sMCStarCutElimExample p q).lift
       (fun h ↦ by simp at h)
       (fun h ↦ by simp at h)
       (fun _ ↦ rfl)⟩

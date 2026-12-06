@@ -28,8 +28,8 @@ import Mathlib.Tactic.Ring
 This module formalizes under standard Lean axioms the numerical linear algebra, stability
 analysis, and solve-cost heuristics from Section 4 of Filippo Zanetti and Jacek Gondzio,
 *"A factorisation-based regularised interior point method using the augmented system"*,
-`arXiv:2508.04370v1` (Subsections 4.1, 4.4, 4.5, and 4.7, lines 283–287, 360–428, 586–596,
-727–731):
+`arXiv:2508.04370v1` (Subsections 4.1, 4.4, 4.5, and 4.7, lines 276–287, 331–378, 386–429,
+586–596):
 
 1. **Three-stage `LDLᵀ` solves and blocked frontal Schur updates**: unit lower-triangular
    invertibility (`isUnit_of_unitLowerTriangular`), forward, block-diagonal, and backward solves
@@ -57,14 +57,14 @@ analysis, and solve-cost heuristics from Section 4 of Filippo Zanetti and Jacek 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2508.04370v1`):
-- Section 4 intro & Subsection 4.1 (`\label{sec:linearsystem}`, lines 276–287): 3-stage `LDLᵀ`
+- Section 4 intro & Subsection 4.1 (`main.tex:276-287`): 3-stage `LDLᵀ`
   factorisation and solve.
-- Subsection 4.4 (Dense matrices, `\label{fig:blocks}`, lines 331–378): blocked frontal Schur
+- Subsection 4.4 (Dense matrices, `main.tex:331-378`): blocked frontal Schur
   complement updates and `3 × 3` symmetric `LDLᵀ` reconstruction.
-- Subsection 4.5 (Pivoting and regularisation, `\label{sec:stability}`, lines 386–429): modified
+- Subsection 4.5 (Pivoting and regularisation, `main.tex:386-429`): modified
   5-branch Bunch–Kaufman pivoting, dynamic pivot lifting, iterative refinement, and
   Arioli–Demmel–Duff / Oettli–Prager sparse componentwise backward error.
-- Subsection 4.7 (Cost of solves, `\label{sec:correctors}`, lines 586–596): effort-balanced
+- Subsection 4.7 (Cost of solves, `main.tex:586-596`): effort-balanced
   centrality corrector count selection.
 
 ## Formalization notes
@@ -99,21 +99,25 @@ section WithDecidableEq
 variable {n R : Type*} [Fintype n] [DecidableEq n] [CommRing R]
 
 /-- Forward substitution stage `L⁻¹ *ᵥ f` of a three-stage `LDLᵀ` linear system solve. -/
+@[nolint defsWithUnderscore]
 noncomputable def ldltForwardSolve (L : Matrix n n R) (f : n → R) : n → R := L⁻¹ *ᵥ f
 theorem ldltForwardSolve_def (L : Matrix n n R) (f : n → R) :
     ldltForwardSolve L f = L⁻¹ *ᵥ f := by rfl
 
 /-- Block-diagonal solve stage `D⁻¹ *ᵥ y` of a three-stage `LDLᵀ` linear system solve. -/
+@[nolint defsWithUnderscore]
 noncomputable def ldltDiagSolve (D : Matrix n n R) (y : n → R) : n → R := D⁻¹ *ᵥ y
 theorem ldltDiagSolve_def (D : Matrix n n R) (y : n → R) :
     ldltDiagSolve D y = D⁻¹ *ᵥ y := by rfl
 
 /-- Backward substitution stage `(Lᵀ)⁻¹ *ᵥ z` of a three-stage `LDLᵀ` linear system solve. -/
+@[nolint defsWithUnderscore]
 noncomputable def ldltBackwardSolve (L : Matrix n n R) (z : n → R) : n → R := (Lᵀ)⁻¹ *ᵥ z
 theorem ldltBackwardSolve_def (L : Matrix n n R) (z : n → R) :
     ldltBackwardSolve L z = (Lᵀ)⁻¹ *ᵥ z := by rfl
 
 /-- Three-stage `LDLᵀ` linear system solve `(Lᵀ)⁻¹ *ᵥ (D⁻¹ *ᵥ (L⁻¹ *ᵥ f))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ldltSolve (L D : Matrix n n R) (f : n → R) : n → R :=
   (Lᵀ)⁻¹ *ᵥ (D⁻¹ *ᵥ (L⁻¹ *ᵥ f))
 theorem ldltSolve_def (L D : Matrix n n R) (f : n → R) :
@@ -182,6 +186,7 @@ end LDLTSolve
 section BlockedFrontalUpdate
 
 /-- Blocked frontal diagonal Schur update `B_D - B_V * D_V * B_Vᵀ`. -/
+@[nolint defsWithUnderscore]
 def frontalDiagUpdate {v d R : Type*} [Fintype v] [CommRing R]
     (B_D : Matrix d d R) (B_V : Matrix d v R) (D_V : Matrix v v R) : Matrix d d R :=
   B_D - B_V * D_V * B_Vᵀ
@@ -190,6 +195,7 @@ theorem frontalDiagUpdate_def {v d R : Type*} [Fintype v] [CommRing R]
     frontalDiagUpdate B_D B_V D_V = B_D - B_V * D_V * B_Vᵀ := by rfl
 
 /-- Blocked frontal subdiagonal Schur update `B_P - B_U * D_V * B_Vᵀ` on the panel below `B_D`. -/
+@[nolint defsWithUnderscore]
 def frontalSubdiagUpdate {v d p R : Type*} [Fintype v] [CommRing R]
     (B_P : Matrix p d R) (B_U : Matrix p v R) (B_V : Matrix d v R) (D_V : Matrix v v R) :
     Matrix p d R := B_P - B_U * D_V * B_Vᵀ
@@ -206,6 +212,7 @@ theorem isSymm_frontalDiagUpdate {v d R : Type*} [Fintype v] [CommRing R]
     Matrix.transpose_mul, Matrix.transpose_transpose, hDV.eq, Matrix.mul_assoc]
 
 /-- Triangular right-solve panel update `B_P' * (L_BDᵀ)⁻¹` (`dtrsm`). -/
+@[nolint defsWithUnderscore]
 noncomputable def frontalPanelTrsm {d p R : Type*} [Fintype d] [DecidableEq d] [CommRing R]
     (B_P' : Matrix p d R) (L_BD : Matrix d d R) : Matrix p d R := B_P' * (L_BDᵀ)⁻¹
 theorem frontalPanelTrsm_def {d p R : Type*} [Fintype d] [DecidableEq d] [CommRing R]
@@ -213,6 +220,7 @@ theorem frontalPanelTrsm_def {d p R : Type*} [Fintype d] [DecidableEq d] [CommRi
     frontalPanelTrsm B_P' L_BD = B_P' * (L_BDᵀ)⁻¹ := by rfl
 
 /-- Complete subdiagonal `LDLᵀ` factor block `(B_P - B_U * D_V * B_Vᵀ) * (L_BDᵀ)⁻¹ * D_BD⁻¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def frontalSubdiagFactor {v d p R : Type*} [Fintype v] [Fintype d] [DecidableEq d]
     [CommRing R] (B_P : Matrix p d R) (B_U : Matrix p v R) (B_V : Matrix d v R)
     (D_V : Matrix v v R) (L_BD D_BD : Matrix d d R) : Matrix p d R :=
@@ -247,17 +255,20 @@ theorem frontalSubdiagFactor_mul_diag_mul_transpose_add {v d p R : Type*} [Finty
   exact frontalPanelTrsm_mul_transpose_add B_P B_U B_V D_V hL
 
 /-- Three-block lower-triangular frontal factor on `v ⊕ (d ⊕ p)`. -/
+@[nolint defsWithUnderscore]
 def frontalBlockL {v d p R : Type*} [Zero R] (L_V : Matrix v v R) (B_V : Matrix d v R)
     (B_U : Matrix p v R) (L_BD : Matrix d d R) (L_P : Matrix p d R) (L_R : Matrix p p R) :
     Matrix (v ⊕ (d ⊕ p)) (v ⊕ (d ⊕ p)) R :=
   Matrix.fromBlocks L_V 0 (Matrix.of (Sum.elim B_V B_U)) (Matrix.fromBlocks L_BD 0 L_P L_R)
 
 /-- Three-block diagonal pivot factor `diag(D_V, D_BD, D_R)` on `v ⊕ (d ⊕ p)`. -/
+@[nolint defsWithUnderscore]
 def frontalBlockD {v d p R : Type*} [Zero R] (D_V : Matrix v v R) (D_BD : Matrix d d R)
     (D_R : Matrix p p R) : Matrix (v ⊕ (d ⊕ p)) (v ⊕ (d ⊕ p)) R :=
   Matrix.fromBlocks D_V 0 0 (Matrix.fromBlocks D_BD 0 0 D_R)
 
 /-- Full `3 × 3` symmetric frontal matrix on `v ⊕ (d ⊕ p)`. -/
+@[nolint defsWithUnderscore]
 def frontalMatrix {v d p R : Type*} [Fintype v] [CommRing R] (L_V D_V : Matrix v v R)
     (B_V : Matrix d v R) (B_U : Matrix p v R) (B_D : Matrix d d R) (B_P : Matrix p d R)
     (B_R : Matrix p p R) : Matrix (v ⊕ (d ⊕ p)) (v ⊕ (d ⊕ p)) R :=
@@ -314,6 +325,7 @@ end BlockedFrontalUpdate
 section BunchKaufmanPivoting
 
 /-- Canonical Bunch–Kaufman pivot threshold parameter `α = (√17 + 1) / 8 ≈ 0.6404`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bunchKaufmanAlpha : ℝ := (Real.sqrt 17 + 1) / 8
 theorem bunchKaufmanAlpha_def : bunchKaufmanAlpha = (Real.sqrt 17 + 1) / 8 := by rfl
 
@@ -338,47 +350,56 @@ theorem bunchKaufmanAlpha_pos : 0 < bunchKaufmanAlpha :=
 theorem bunchKaufmanAlpha_lt_one : bunchKaufmanAlpha < 1 :=
   lt_trans bunchKaufmanAlpha_lt_three_quarters (by norm_num)
 
-/-- Guarded matrix `1`-norm `‖M‖₁ = max_j ∑_i |M_{ij}|` on finite row and nonempty finite column
-index types. -/
-noncomputable def matrixOneNorm {m n : Type*} [Fintype m] [Fintype n] [Nonempty n]
-    (M : Matrix m n ℝ) : ℝ :=
-  Finset.univ.sup' Finset.univ_nonempty fun j ↦ ∑ i, |M i j|
-theorem matrixOneNorm_def {m n : Type*} [Fintype m] [Fintype n] [Nonempty n]
-    (M : Matrix m n ℝ) :
-    matrixOneNorm M = Finset.univ.sup' Finset.univ_nonempty fun j ↦ ∑ i, |M i j| := by rfl
+/-- Matrix `1`-norm `‖M‖₁ = max_j ∑_i |M_{ij}|` (defaulting to `0` on an empty column index type).
+-/
+@[nolint defsWithUnderscore]
+noncomputable def matrixOneNorm {m n : Type*} [Fintype m] [Fintype n] (M : Matrix m n ℝ) : ℝ :=
+  if h : (Finset.univ : Finset n).Nonempty then Finset.univ.sup' h fun j ↦ ∑ i, |M i j| else 0
+theorem matrixOneNorm_def {m n : Type*} [Fintype m] [Fintype n] (M : Matrix m n ℝ) :
+    matrixOneNorm M =
+      if h : (Finset.univ : Finset n).Nonempty then
+        Finset.univ.sup' h fun j ↦ ∑ i, |M i j|
+      else 0 := by rfl
 
-theorem colOneNorm_le_matrixOneNorm {m n : Type*} [Fintype m] [Fintype n] [Nonempty n]
-    (M : Matrix m n ℝ) (j : n) : (∑ i, |M i j|) ≤ matrixOneNorm M :=
-  Finset.le_sup' (fun k ↦ ∑ i, |M i k|) (Finset.mem_univ j)
+theorem colOneNorm_le_matrixOneNorm {m n : Type*} [Fintype m] [Fintype n]
+    (M : Matrix m n ℝ) (j : n) : (∑ i, |M i j|) ≤ matrixOneNorm M := by
+  have h : (Finset.univ : Finset n).Nonempty := ⟨j, Finset.mem_univ j⟩
+  simp only [matrixOneNorm, h, ↓reduceDIte]
+  exact Finset.le_sup' (fun k ↦ ∑ i, |M i k|) (Finset.mem_univ j)
 
 /-- Entrywise bound `|M i j| ≤ matrixOneNorm M`. -/
-theorem abs_entry_le_matrixOneNorm {m n : Type*} [Fintype m] [Fintype n] [Nonempty n]
+theorem abs_entry_le_matrixOneNorm {m n : Type*} [Fintype m] [Fintype n]
     (M : Matrix m n ℝ) (i : m) (j : n) : |M i j| ≤ matrixOneNorm M :=
   (Finset.single_le_sum (fun i' _ ↦ abs_nonneg (M i' j)) (Finset.mem_univ i)).trans
     (colOneNorm_le_matrixOneNorm M j)
 
-theorem matrixOneNorm_nonneg {m n : Type*} [Fintype m] [Fintype n] [Nonempty n]
-    (M : Matrix m n ℝ) : 0 ≤ matrixOneNorm M := by
-  obtain ⟨j₀⟩ := ‹Nonempty n›
-  exact (Finset.sum_nonneg fun i _ ↦ abs_nonneg (M i j₀)).trans (colOneNorm_le_matrixOneNorm M j₀)
+theorem matrixOneNorm_nonneg {m n : Type*} [Fintype m] [Fintype n] (M : Matrix m n ℝ) :
+    0 ≤ matrixOneNorm M := by
+  by_cases h : (Finset.univ : Finset n).Nonempty
+  · obtain ⟨j₀, _⟩ := h
+    exact (Finset.sum_nonneg fun i _ ↦ abs_nonneg (M i j₀)).trans (colOneNorm_le_matrixOneNorm M j₀)
+  · simp [matrixOneNorm, h]
 
-@[simp, grind =] theorem matrixOneNorm_zero {m n : Type*} [Fintype m] [Fintype n] [Nonempty n] :
+@[simp, grind =] theorem matrixOneNorm_zero {m n : Type*} [Fintype m] [Fintype n] :
     matrixOneNorm (0 : Matrix m n ℝ) = 0 := by
   refine le_antisymm ?_ (matrixOneNorm_nonneg 0)
-  rw [matrixOneNorm, Finset.sup'_le_iff]; intro j _; simp
+  by_cases h : (Finset.univ : Finset n).Nonempty
+  · simp only [matrixOneNorm, h, ↓reduceDIte, Finset.sup'_le_iff]; intro j _; simp
+  · simp [matrixOneNorm, h]
 
 /-- Definiteness of the matrix `1`-norm: `matrixOneNorm M = 0 ↔ M = 0`. -/
 @[simp, grind =] theorem matrixOneNorm_eq_zero_iff {m n : Type*} [Fintype m] [Fintype n]
-    [Nonempty n] (M : Matrix m n ℝ) : matrixOneNorm M = 0 ↔ M = 0 := by
+    (M : Matrix m n ℝ) : matrixOneNorm M = 0 ↔ M = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ h ▸ matrixOneNorm_zero⟩
   ext i j; exact abs_nonpos_iff.mp ((abs_entry_le_matrixOneNorm M i j).trans (le_of_eq h))
 
-theorem matrixOneNorm_pos_iff {m n : Type*} [Fintype m] [Fintype n] [Nonempty n]
-    (M : Matrix m n ℝ) : 0 < matrixOneNorm M ↔ M ≠ 0 := by
+theorem matrixOneNorm_pos_iff {m n : Type*} [Fintype m] [Fintype n] (M : Matrix m n ℝ) :
+    0 < matrixOneNorm M ↔ M ≠ 0 := by
   rw [lt_iff_le_and_ne, and_iff_right (matrixOneNorm_nonneg M), ne_comm, Ne,
     matrixOneNorm_eq_zero_iff]
 
 /-- Off-diagonal column supremum `max_{j ≠ p} |M j p|` on a nontrivial finite index type. -/
+@[nolint defsWithUnderscore]
 noncomputable def colOffDiagSup {n : Type*} [Fintype n] [DecidableEq n] [Nontrivial n]
     (M : Matrix n n ℝ) (p : n) : ℝ :=
   (Finset.univ.erase p).sup'
@@ -402,13 +423,14 @@ theorem colOffDiagSup_nonneg {n : Type*} [Fintype n] [DecidableEq n] [Nontrivial
 
 /-- Off-diagonal column-maximum specification: `r ≠ p` and `|M r p|` attains the maximum
 off-diagonal entry magnitude in column `p` of `M`. -/
+@[nolint defsWithUnderscore]
 def IsMaxOffDiagInCol {n : Type*} (M : Matrix n n ℝ) (p r : n) : Prop :=
   r ≠ p ∧ ∀ j ≠ p, |M j p| ≤ |M r p|
 
 theorem isMaxOffDiagInCol_def {n : Type*} (M : Matrix n n ℝ) (p r : n) :
     IsMaxOffDiagInCol M p r ↔ r ≠ p ∧ ∀ j ≠ p, |M j p| ≤ |M r p| := Iff.rfl
 
-@[simp, grind =] theorem isMaxOffDiagInCol_iff {n : Type*} {M : Matrix n n ℝ} {p r : n} :
+@[grind =] theorem isMaxOffDiagInCol_iff {n : Type*} {M : Matrix n n ℝ} {p r : n} :
     IsMaxOffDiagInCol M p r ↔ r ≠ p ∧ ∀ j ≠ p, |M j p| ≤ |M r p| := Iff.rfl
 
 theorem colOffDiagSup_eq_abs_of_isMaxOffDiagInCol {n : Type*} [Fintype n] [DecidableEq n]
@@ -421,10 +443,15 @@ theorem colOffDiagSup_eq_abs_of_isMaxOffDiagInCol {n : Type*} [Fintype n] [Decid
 /-- Target sign of a regularized `1 × 1` pivot: negative on the primal `(1, 1)` block and
 positive on the dual `(2, 2)` block (and normal equations). -/
 inductive PivotSign : Type where | neg | pos deriving DecidableEq, Repr
+attribute [nolint defsWithUnderscore]
+  Papers.arxiv_2508_04370.instDecidableEqPivotSign
+  Papers.arxiv_2508_04370.instReprPivotSign
+  Papers.arxiv_2508_04370.instReprPivotSign.repr
 
 instance : Nontrivial PivotSign := ⟨⟨.neg, .pos, PivotSign.noConfusion⟩⟩
 
 /-- Sign-preserving dynamic pivot perturbation lifting a small pivot candidate to `±(δ * norm1)`. -/
+@[nolint defsWithUnderscore]
 def liftPivot (sgn : PivotSign) (δ norm1 : ℝ) : ℝ :=
   match sgn with | .neg => -(δ * norm1) | .pos => δ * norm1
 theorem liftPivot_def (sgn : PivotSign) (δ norm1 : ℝ) :
@@ -445,7 +472,7 @@ theorem liftPivot_strict_sign {δ norm1 : ℝ} (hδ : 0 < δ) (hnorm : 0 < norm1
 
 /-- Perturbation bound `|liftPivot sgn δ (matrixOneNorm M) - M p p| ≤ 2 * (δ * matrixOneNorm M)`
 when `|M p p| ≤ δ * matrixOneNorm M`, sharpening to `δ * matrixOneNorm M` on same sign. -/
-theorem abs_liftPivot_sub_le {n : Type*} [Fintype n] [Nonempty n]
+theorem abs_liftPivot_sub_le {n : Type*} [Fintype n]
     (M : Matrix n n ℝ) (p : n) (sgn : PivotSign) {δ : ℝ} (hδ : 0 ≤ δ)
     (hp : |M p p| ≤ δ * matrixOneNorm M) :
     |liftPivot sgn δ (matrixOneNorm M) - M p p| ≤ 2 * (δ * matrixOneNorm M) := by
@@ -454,7 +481,7 @@ theorem abs_liftPivot_sub_le {n : Type*} [Fintype n] [Nonempty n]
     _ = δ * matrixOneNorm M + |M p p| := by rw [abs_liftPivot sgn hδ (matrixOneNorm_nonneg M)]
     _ ≤ 2 * (δ * matrixOneNorm M) := by linarith
 
-theorem abs_liftPivot_sub_le_of_same_sign {n : Type*} [Fintype n] [Nonempty n]
+theorem abs_liftPivot_sub_le_of_same_sign {n : Type*} [Fintype n]
     (M : Matrix n n ℝ) (p : n) {δ : ℝ} (hδ : 0 ≤ δ)
     (hp : |M p p| ≤ δ * matrixOneNorm M) :
     (M p p ≤ 0 → |liftPivot .neg δ (matrixOneNorm M) - M p p| ≤ δ * matrixOneNorm M) ∧
@@ -471,9 +498,15 @@ inductive PivotAction (n : Type*) : Type _ where
   | acceptRow1x1 (r : n)
   | accept2x2 (p r : n)
   deriving DecidableEq, Repr
+attribute [nolint defsWithUnderscore]
+  Papers.arxiv_2508_04370.instDecidableEqPivotAction
+  Papers.arxiv_2508_04370.instDecidableEqPivotAction.decEq
+  Papers.arxiv_2508_04370.instReprPivotAction
+  Papers.arxiv_2508_04370.instReprPivotAction.repr
 
 /-- Five-branch modified Bunch–Kaufman pivot selection rule combining dynamic pivot lifting at
 threshold `δ * matrixOneNorm M` with `1 × 1` vs. `2 × 2` Bunch–Kaufman tests at parameter `α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def selectBunchKaufmanPivot {n : Type*} [Fintype n] [DecidableEq n]
     [Nontrivial n] (M : Matrix n n ℝ) (p r : n) (α δ : ℝ) : PivotAction n :=
   let γ_p := |M r p|
@@ -622,9 +655,11 @@ theorem abs_col_multiplier_and_schur_update_le_of_acceptCand1x1_branch3
   · exact (abs_sub _ _).trans (add_le_add_right hschur_ub _)
 
 /-- Two-element index map `0 ↦ p`, `1 ↦ r` extracting the `2 × 2` Bunch–Kaufman pivot block. -/
+@[nolint defsWithUnderscore]
 def pivot2x2Index {n : Type*} (p r : n) : Fin 2 → n | 0 => p | 1 => r
 
 /-- The `2 × 2` principal pivot submatrix `[[M p p, M p r], [M r p, M r r]]` on `Fin 2`. -/
+@[nolint defsWithUnderscore]
 def pivot2x2Matrix {n : Type*} (M : Matrix n n ℝ) (p r : n) : Matrix (Fin 2) (Fin 2) ℝ :=
   M.submatrix (pivot2x2Index p r) (pivot2x2Index p r)
 theorem pivot2x2Matrix_def {n : Type*} (M : Matrix n n ℝ) (p r : n) :
@@ -732,6 +767,7 @@ theorem pivot2x2Matrix_pos_neg_eigenvalues_of_accept2x2
 
 /-- Concrete `3 × 3` symmetric test matrix with nonzero diagonal entries `1 / 10` and `1` whose
 modified Bunch–Kaufman evaluation at `α = bunchKaufmanAlpha` and `δ = 1 / 10` reaches Branch 5. -/
+@[nolint defsWithUnderscore]
 noncomputable def bkWitness3x3 : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 ∧ j = 0 then 1 / 10
@@ -757,7 +793,8 @@ theorem selectBunchKaufmanPivot_bkWitness3x3 :
   have hnorm : matrixOneNorm bkWitness3x3 = 4 := by
     refine le_antisymm ?_ (le_trans (by norm_num [bkWitness3x3, Fin.sum_univ_three])
       (colOneNorm_le_matrixOneNorm bkWitness3x3 1))
-    rw [matrixOneNorm, Finset.sup'_le_iff]
+    have hne : (Finset.univ : Finset (Fin 3)).Nonempty := Finset.univ_nonempty
+    simp only [matrixOneNorm, hne, ↓reduceDIte, Finset.sup'_le_iff]
     intro j _; fin_cases j <;> norm_num [bkWitness3x3, Fin.sum_univ_three]
   have hγr : colOffDiagSup bkWitness3x3 1 = 2 := by
     refine le_antisymm ?_ (le_trans (by norm_num [bkWitness3x3])
@@ -784,6 +821,7 @@ end BunchKaufmanPivoting
 section IterativeRefinement
 
 /-- Single step `d + invM *ᵥ (f - M *ᵥ d)` of iterative refinement for `M *ᵥ d = f`. -/
+@[nolint defsWithUnderscore]
 def refineStep {n R : Type*} [Fintype n] [CommRing R]
     (M invM : Matrix n n R) (f d : n → R) : n → R := d + invM *ᵥ (f - M *ᵥ d)
 theorem refineStep_def {n R : Type*} [Fintype n] [CommRing R]
@@ -845,6 +883,7 @@ end IterativeRefinement
 section BackwardError
 
 /-- Entrywise absolute value `|M|` of a real matrix `M : Matrix m n ℝ`. -/
+@[nolint defsWithUnderscore]
 def absMatrix {m n : Type*} (M : Matrix m n ℝ) : Matrix m n ℝ := Matrix.of fun i j ↦ |M i j|
 theorem absMatrix_def {m n : Type*} (M : Matrix m n ℝ) :
     absMatrix M = Matrix.of fun i j ↦ |M i j| := by rfl
@@ -852,6 +891,7 @@ theorem absMatrix_def {m n : Type*} (M : Matrix m n ℝ) :
     absMatrix M i j = |M i j| := by rfl
 
 /-- Entrywise absolute value `|v|` of a real vector `v : m → ℝ`. -/
+@[nolint defsWithUnderscore]
 def absVec {m : Type*} (v : m → ℝ) : m → ℝ := fun i ↦ |v i|
 theorem absVec_def {m : Type*} (v : m → ℝ) : absVec v = fun i ↦ |v i| := by rfl
 @[simp, grind =] theorem absVec_apply {m : Type*} (v : m → ℝ) (i : m) :
@@ -865,26 +905,37 @@ section FiniteCols
 
 variable {m n : Type*} [Fintype n]
 
-/-- Guarded `ℓ∞` vector norm `‖d‖_∞ = max_j |d_j|` on a nonempty finite index type. -/
-noncomputable def vecInfNorm [Nonempty n] (d : n → ℝ) : ℝ :=
-  Finset.univ.sup' Finset.univ_nonempty fun j ↦ |d j|
-theorem vecInfNorm_def [Nonempty n] (d : n → ℝ) :
-    vecInfNorm d = Finset.univ.sup' Finset.univ_nonempty fun j ↦ |d j| := by rfl
+/-- `ℓ∞` vector norm `‖d‖_∞ = max_j |d_j|` (defaulting to `0` on an empty index type). -/
+@[nolint defsWithUnderscore]
+noncomputable def vecInfNorm (d : n → ℝ) : ℝ :=
+  if h : (Finset.univ : Finset n).Nonempty then Finset.univ.sup' h fun j ↦ |d j| else 0
+theorem vecInfNorm_def (d : n → ℝ) :
+    vecInfNorm d =
+      if h : (Finset.univ : Finset n).Nonempty then
+        Finset.univ.sup' h fun j ↦ |d j|
+      else 0 := by rfl
 
-theorem abs_le_vecInfNorm [Nonempty n] (d : n → ℝ) (j : n) : |d j| ≤ vecInfNorm d :=
-  Finset.le_sup' (fun k ↦ |d k|) (Finset.mem_univ j)
+theorem abs_le_vecInfNorm (d : n → ℝ) (j : n) : |d j| ≤ vecInfNorm d := by
+  have h : (Finset.univ : Finset n).Nonempty := ⟨j, Finset.mem_univ j⟩
+  simp only [vecInfNorm, h, ↓reduceDIte]
+  exact Finset.le_sup' (fun k ↦ |d k|) (Finset.mem_univ j)
 
-theorem vecInfNorm_nonneg [Nonempty n] (d : n → ℝ) : 0 ≤ vecInfNorm d := by
-  obtain ⟨j₀⟩ := ‹Nonempty n›
-  exact (abs_nonneg (d j₀)).trans (abs_le_vecInfNorm d j₀)
+theorem vecInfNorm_nonneg (d : n → ℝ) : 0 ≤ vecInfNorm d := by
+  by_cases h : (Finset.univ : Finset n).Nonempty
+  · obtain ⟨j₀, _⟩ := h
+    exact (abs_nonneg (d j₀)).trans (abs_le_vecInfNorm d j₀)
+  · simp [vecInfNorm, h]
 
-@[simp, grind =] theorem vecInfNorm_eq_zero_iff [Nonempty n] (d : n → ℝ) :
+@[simp, grind =] theorem vecInfNorm_eq_zero_iff (d : n → ℝ) :
     vecInfNorm d = 0 ↔ d = 0 := by
   refine ⟨fun h ↦ funext fun j ↦ abs_nonpos_iff.mp ((abs_le_vecInfNorm d j).trans h.le), ?_⟩
   rintro rfl; refine le_antisymm ?_ (vecInfNorm_nonneg 0)
-  rw [vecInfNorm, Finset.sup'_le_iff]; intro j _; simp
+  by_cases h : (Finset.univ : Finset n).Nonempty
+  · simp only [vecInfNorm, h, ↓reduceDIte, Finset.sup'_le_iff]; intro j _; simp
+  · simp [vecInfNorm, h]
 
 /-- Standard Arioli–Demmel–Duff componentwise backward-error denominator `|M| |d| + |f|`. -/
+@[nolint defsWithUnderscore]
 def addDenom (M : Matrix m n ℝ) (f : m → ℝ) (d : n → ℝ) : m → ℝ :=
   absMatrix M *ᵥ absVec d + absVec f
 theorem addDenom_def (M : Matrix m n ℝ) (f : m → ℝ) (d : n → ℝ) :
@@ -894,17 +945,19 @@ theorem addDenom_def (M : Matrix m n ℝ) (f : m → ℝ) (d : n → ℝ) :
   simp [addDenom, Matrix.mulVec, dotProduct]
 
 /-- Safeguarded Arioli–Demmel–Duff denominator `|M| |d| + ‖d‖_∞ • (|M| e)`. -/
-noncomputable def safeguardedDenom [Nonempty n] (M : Matrix m n ℝ) (d : n → ℝ) : m → ℝ :=
+@[nolint defsWithUnderscore]
+noncomputable def safeguardedDenom (M : Matrix m n ℝ) (d : n → ℝ) : m → ℝ :=
   absMatrix M *ᵥ absVec d + vecInfNorm d • (absMatrix M *ᵥ fun _ ↦ 1)
-theorem safeguardedDenom_def [Nonempty n] (M : Matrix m n ℝ) (d : n → ℝ) :
+theorem safeguardedDenom_def (M : Matrix m n ℝ) (d : n → ℝ) :
     safeguardedDenom M d =
       absMatrix M *ᵥ absVec d + vecInfNorm d • (absMatrix M *ᵥ fun _ ↦ 1) := by rfl
-@[simp, grind =] theorem safeguardedDenom_apply [Nonempty n]
+@[simp, grind =] theorem safeguardedDenom_apply
     (M : Matrix m n ℝ) (d : n → ℝ) (i : m) :
     safeguardedDenom M d i = (∑ j, |M i j| * |d j|) + vecInfNorm d * ∑ j, |M i j| := by
   simp [safeguardedDenom, Matrix.mulVec, dotProduct]
 
 /-- Componentwise Arioli–Demmel–Duff backward-error ratio `|(M *ᵥ d - f) i| / addDenom M f d i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compBackwardError (M : Matrix m n ℝ) (f : m → ℝ) (d : n → ℝ) (i : m) : ℝ :=
   |(M *ᵥ d - f) i| / addDenom M f d i
 theorem compBackwardError_def (M : Matrix m n ℝ) (f : m → ℝ) (d : n → ℝ) (i : m) :
@@ -942,7 +995,7 @@ theorem compBackwardError_le_one (M : Matrix m n ℝ) (f : m → ℝ) (d : n →
   · exact (div_le_one hpos).mpr (abs_residual_le_addDenom M f d i)
 
 /-- Strict positivity of `safeguardedDenom M d i` on every non-empty row `i` when `d ≠ 0`. -/
-theorem safeguardedDenom_pos_of_row_ne_zero [Nonempty n] {M : Matrix m n ℝ} {d : n → ℝ}
+theorem safeguardedDenom_pos_of_row_ne_zero {M : Matrix m n ℝ} {d : n → ℝ}
     (hd : d ≠ 0) {i : m} (hrow : ∃ j : n, M i j ≠ 0) :
     0 < safeguardedDenom M d i := by
   obtain ⟨j₀, hj₀⟩ := hrow
@@ -957,7 +1010,7 @@ theorem safeguardedDenom_pos_of_row_ne_zero [Nonempty n] {M : Matrix m n ℝ} {d
   exact add_pos_of_nonneg_of_pos hsum_nn (mul_pos hd_pos hrow_pos)
 
 /-- Upper bound `safeguardedDenom M d i ≤ 2 * vecInfNorm d * ∑ j, |M i j|`. -/
-theorem safeguardedDenom_le_two_mul [Nonempty n] (M : Matrix m n ℝ) (d : n → ℝ) (i : m) :
+theorem safeguardedDenom_le_two_mul (M : Matrix m n ℝ) (d : n → ℝ) (i : m) :
     safeguardedDenom M d i ≤ 2 * vecInfNorm d * ∑ j, |M i j| := by
   rw [safeguardedDenom_apply]
   have h1 : (∑ j, |M i j| * |d j|) ≤ ∑ j, |M i j| * vecInfNorm d :=
@@ -966,7 +1019,7 @@ theorem safeguardedDenom_le_two_mul [Nonempty n] (M : Matrix m n ℝ) (d : n →
 
 /-- Whenever `|f i| ≤ ‖d‖_∞ * ∑ j, |M i j|`, the standard Arioli–Demmel–Duff denominator
 `addDenom M f d i` is bounded above by the safeguarded denominator `safeguardedDenom M d i`. -/
-theorem addDenom_le_safeguardedDenom [Nonempty n] (M : Matrix m n ℝ) (f : m → ℝ) (d : n → ℝ)
+theorem addDenom_le_safeguardedDenom (M : Matrix m n ℝ) (f : m → ℝ) (d : n → ℝ)
     (i : m) (hf : |f i| ≤ vecInfNorm d * ∑ j, |M i j|) :
     addDenom M f d i ≤ safeguardedDenom M d i := by
   rw [addDenom_apply, safeguardedDenom_apply]
@@ -1050,14 +1103,17 @@ end BackwardError
 section CorrectorSelection
 
 /-- Minimum solves per interior-point iteration `1 + k`. -/
+@[nolint defsWithUnderscore]
 def minSolvesPerIter (k : ℝ) : ℝ := 1 + k
 theorem minSolvesPerIter_def (k : ℝ) : minSolvesPerIter k = 1 + k := by rfl
 
 /-- Estimated solves per interior-point iteration `(1 + k) * (1 + f / 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def estSolvesPerIter (k f : ℝ) : ℝ := (1 + k) * (1 + f / 2)
 theorem estSolvesPerIter_def (k f : ℝ) : estSolvesPerIter k f = (1 + k) * (1 + f / 2) := by rfl
 
 /-- Maximum solves per interior-point iteration `(1 + k) * (1 + f)`. -/
+@[nolint defsWithUnderscore]
 def maxSolvesPerIter (k f : ℝ) : ℝ := (1 + k) * (1 + f)
 theorem maxSolvesPerIter_def (k f : ℝ) : maxSolvesPerIter k f = (1 + k) * (1 + f) := by rfl
 
@@ -1089,6 +1145,7 @@ theorem estSolvesPerIter_mul_eq_iff {k f Es Ef αF : ℝ} (hf : 0 ≤ f) (hEs : 
   rw [mul_assoc, ← eq_div_iff hden]; exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
 /-- Clamped integer corrector selector `min kMax (max 1 ⌊Ef * αF / ((1 + f / 2) * Es) - 1⌋₊)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def selectCorrectorCount (f Es Ef αF : ℝ) (kMax : ℕ) : ℕ :=
   min kMax (max 1 ⌊Ef * αF / ((1 + f / 2) * Es) - 1⌋₊)
 theorem selectCorrectorCount_def (f Es Ef αF : ℝ) (kMax : ℕ) :

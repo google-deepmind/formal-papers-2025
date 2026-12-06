@@ -32,21 +32,21 @@ import Mathlib.Tactic.Ring
 /-!
 # Love-Wave Ansatz, Depth-Profile ODEs, and the Limiting Speed
 
-Formalizes Section 4 (through Subsection 4.1) of `arXiv:2505.11103v1` under standard Lean axioms:
+Formalizes Section 4 (through Subsection 4.1) of `arXiv:2505.11103v2` under standard Lean axioms:
 the unrescaled and inertia-normalized depth-profile matrix triples `(X, Y, Z)` and
 `(𝒳, 𝒴, 𝒵)`, the equivalence between the complex depth ODE systems and the reduced Love-wave
 PDE/BC system, Lemma 4.1 (symmetry and positive definiteness of `𝒳` and `𝒵`), Definition 4.2
-(the limiting speed `v̂`), Proposition 4.3 (`\label{lemmaGH}`: existence, uniqueness, positivity,
+(the limiting speed `v̂`), Proposition 4.3 (existence, uniqueness, positivity,
 and subsonic directional positive definiteness), and the rotational positive-definiteness bridge
 `Matrix.IsRotationalPosDef (loveMatrixX M k) (loveMatrixY M k) (loveShiftedZ M k v)` for
 `0 ≤ v < v̂`.
 
 ## Main declarations
 
-- **Depth-profile matrix triples (`\eqref{x47}`, `\eqref{nTQ}`, `\eqref{21}`)**:
+- **Depth-profile matrix triples (Eqs. (4.4), (4.6), (4.31))**:
   `loveRawX`, `loveRawY`, `loveRawZ`, `loveMatrixX`, `loveMatrixY`, `loveMatrixZ`, `loveShiftedZ`,
   and inertia congruence identities `loveMatrix{X,Y,Z}_eq_congruence`.
-- **Ansatz & depth ODE equivalence (`\eqref{x5}`, `\eqref{11}`, `\eqref{n11}`)**:
+- **Ansatz & depth ODE equivalence (Eqs. (4.1), (4.3), (4.7))**:
   `SatisfiesRawDepthSystem`, `SatisfiesRescaledDepthSystem`,
   `rescaledDepthSystem_iff_rawDepthSystem`, `loveAnsatzU3`, `loveAnsatzTheta1`,
   `loveAnsatzTheta2`, `satisfiesLovePDE_and_BC_of_rawDepthSystem`.
@@ -54,7 +54,7 @@ and subsonic directional positive definiteness), and the rotational positive-def
   `loveRaw{X,Z}_det`, `loveRaw{X,Z}_minor2`, `lemma_loveMatrixX_posDef`,
   `lemma_loveMatrixZ_posDef`, `acousticMatrixQ2_posDef_of_unit`,
   `acousticMatrixTildeQ2_posDef_of_unit`.
-- **Definition 4.2 & Proposition 4.3 (`\label{lemmaGH}`, `\eqref{x9}`, `\eqref{lims}`)**:
+- **Definition 4.2 & Proposition 4.3 (Eqs. (4.12), (4.18))**:
   `loveCharMatrix`, `IsLimitingSpeed`, `isLimitingSpeed_unique`, `loveDirectionalZ`,
   `loveDirectionalShiftedZ`, `loveDirectionalZ_eq_cos_sq_smul_acousticMatrixTildeQ2`,
   `prop_loveDirectionalZ_posDef`, `limitingSpeed`, `limitingSpeed_pos_and_attained`,
@@ -63,10 +63,9 @@ and subsonic directional positive definiteness), and the rotational positive-def
 
 ## Source correspondence
 
-- `Nou-Love_waves-CosseratMilkeMethod.tex` (`arXiv:2505.11103v1`):
-  Section 4 (`\label{anzsec}`, `\eqref{x5}`–`\eqref{n11}`, Lemma 4.1), Subsection 4.1
-  (`\eqref{x7}`–`\eqref{x11n}`, Definition 4.2, Proposition 4.3 `\label{lemmaGH}`), and
-  Subsection 4.2 (`\eqref{21}`).
+- `Revised-Nou-Love_waves-CosseratMilkeMethod.tex` (`arXiv:2505.11103v2`):
+  Section 4 (Eqs. (4.1)–(4.7), Lemma 4.1), Subsection 4.1
+  (Eqs. (4.10)–(4.22), Definition 4.2, Proposition 4.3), and Subsection 4.2 (Eq. (4.31)).
 
 ## Formalization Notes
 
@@ -79,9 +78,10 @@ namespace Papers.arxiv_2505_11103
 
 open Matrix
 
-/-! ### Section 4 (`\eqref{x47}`, `\eqref{nTQ}`): Unrescaled & Rescaled Depth-Profile Matrices -/
+/-! ### Section 4 (Eqs. (4.4), (4.6)): Unrescaled & Rescaled Depth-Profile Matrices -/
 
 /-- Unrescaled `3 × 3` second-order depth matrix `X` in ordering `(z₃, z₁, z₂)`. -/
+@[nolint defsWithUnderscore]
 def loveRawX (M : CosseratMaterial) (k : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal ![k ^ 2 * (M.μ_e + M.μ_c), k ^ 2 * (M.μ_e * M.L_c ^ 2 * (M.α₁ + M.α₂)),
     k ^ 2 * (M.μ_e * M.L_c ^ 2 * (2 * M.α₁ + M.α₃))]
@@ -95,11 +95,12 @@ theorem loveRawX_def (M : CosseratMaterial) (k : ℝ) : loveRawX M k =
 @[simp, grind =] theorem loveRawX_apply_22 (M : CosseratMaterial) (k : ℝ) :
     loveRawX M k 2 2 = k ^ 2 * (M.μ_e * M.L_c ^ 2 * (2 * M.α₁ + M.α₃)) := by rfl
 theorem loveRawX_apply_of_ne (M : CosseratMaterial) (k : ℝ) {i j : Fin 3} (h : i ≠ j) :
-    loveRawX M k i j = 0 := by rw [loveRawX_def]; exact diagonal_apply_ne _ h
+    loveRawX M k i j = 0 := by rw [loveRawX_def M]; exact diagonal_apply_ne _ h
 theorem isSymm_loveRawX (M : CosseratMaterial) (k : ℝ) : (loveRawX M k).IsSymm := by
-  rw [loveRawX_def]; exact isSymm_diagonal _
+  rw [loveRawX_def M]; exact isSymm_diagonal _
 
 /-- Unrescaled `3 × 3` first-order coupling matrix `Y` in ordering `(z₃, z₁, z₂)`. -/
+@[nolint defsWithUnderscore]
 def loveRawY (M : CosseratMaterial) (k : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![0, 0, 0], ![-2 * k * M.μ_c, 0, k ^ 2 * M.μ_e * M.L_c ^ 2 * M.α₃],
     ![0, k ^ 2 * M.μ_e * M.L_c ^ 2 * (M.α₁ - M.α₂), 0]]
@@ -126,6 +127,7 @@ theorem loveRawY_def (M : CosseratMaterial) (k : ℝ) : loveRawY M k =
     loveRawY M k 2 2 = 0 := by rfl
 
 /-- Unrescaled `3 × 3` zero-order stiffness matrix `Z` in ordering `(z₃, z₁, z₂)`. -/
+@[nolint defsWithUnderscore]
 def loveRawZ (M : CosseratMaterial) (k : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![k ^ 2 * (M.μ_e + M.μ_c), 0, 2 * k * M.μ_c],
     ![0, M.μ_e * M.L_c ^ 2 * k ^ 2 * (2 * M.α₁ + M.α₃) + 4 * M.μ_c, 0],
@@ -156,6 +158,7 @@ theorem isSymm_loveRawZ (M : CosseratMaterial) (k : ℝ) : (loveRawZ M k).IsSymm
   ext i j; fin_cases i <;> fin_cases j <;> simp
 
 /-- Inertia-normalized `3 × 3` second-order matrix `𝒳 = Î^{-1/2} X Î^{-1/2}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveMatrixX (M : CosseratMaterial) (k : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal ![k ^ 2 * ((M.μ_e + M.μ_c) / M.ρ),
     k ^ 2 * (M.L_c ^ 2 * (M.α₁ + M.α₂) / (M.ρ * M.j * M.τ_c ^ 2)),
@@ -172,11 +175,12 @@ theorem loveMatrixX_def (M : CosseratMaterial) (k : ℝ) : loveMatrixX M k =
     loveMatrixX M k 2 2 =
       k ^ 2 * (M.L_c ^ 2 * (2 * M.α₁ + M.α₃) / (M.ρ * M.j * M.τ_c ^ 2)) := by rfl
 theorem loveMatrixX_apply_of_ne (M : CosseratMaterial) (k : ℝ) {i j : Fin 3} (h : i ≠ j) :
-    loveMatrixX M k i j = 0 := by rw [loveMatrixX_def]; exact diagonal_apply_ne _ h
+    loveMatrixX M k i j = 0 := by rw [loveMatrixX_def M]; exact diagonal_apply_ne _ h
 theorem isSymm_loveMatrixX (M : CosseratMaterial) (k : ℝ) : (loveMatrixX M k).IsSymm := by
-  rw [loveMatrixX_def]; exact isSymm_diagonal _
+  rw [loveMatrixX_def M]; exact isSymm_diagonal _
 
 /-- Inertia-normalized `3 × 3` first-order coupling matrix `𝒴 = Î^{-1/2} Y Î^{-1/2}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveMatrixY (M : CosseratMaterial) (k : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![0, 0, 0],
     ![-2 * k * M.μ_c / (M.ρ * M.τ_c * √(M.j * M.μ_e)), 0,
@@ -207,6 +211,7 @@ theorem loveMatrixY_def (M : CosseratMaterial) (k : ℝ) : loveMatrixY M k =
     loveMatrixY M k 2 2 = 0 := by rfl
 
 /-- Inertia-normalized `3 × 3` zero-order stiffness matrix `𝒵 = Î^{-1/2} Z Î^{-1/2}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveMatrixZ (M : CosseratMaterial) (k : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![k ^ 2 * (M.μ_e + M.μ_c) / M.ρ, 0, 2 * k * M.μ_c / (M.ρ * M.τ_c * √(M.j * M.μ_e))],
     ![0, (M.μ_e * M.L_c ^ 2 * k ^ 2 * (2 * M.α₁ + M.α₃) + 4 * M.μ_c) /
@@ -246,11 +251,11 @@ theorem isSymm_loveMatrixZ (M : CosseratMaterial) (k : ℝ) : (loveMatrixZ M k).
   ext i j; fin_cases i <;> fin_cases j <;> simp
 
 /-- Velocity-shifted stiffness matrix `𝒵̃(k, v) = 𝒵(k) - k² v² 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveShiftedZ (M : CosseratMaterial) (k v : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   loveMatrixZ M k - (k ^ 2 * v ^ 2) • (1 : Matrix (Fin 3) (Fin 3) ℝ)
-theorem loveShiftedZ_def (M : CosseratMaterial) (k v : ℝ) :
-    loveShiftedZ M k v = loveMatrixZ M k - (k ^ 2 * v ^ 2) • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by
-  rfl
+theorem loveShiftedZ_def (M : CosseratMaterial) (k v : ℝ) : loveShiftedZ M k v =
+    loveMatrixZ M k - (k ^ 2 * v ^ 2) • (1 : Matrix (Fin 3) (Fin 3) ℝ) := by rfl
 @[simp, grind =] theorem loveShiftedZ_apply (M : CosseratMaterial) (k v : ℝ) (i j : Fin 3) :
     loveShiftedZ M k v i j =
       loveMatrixZ M k i j - (k ^ 2 * v ^ 2) * (1 : Matrix (Fin 3) (Fin 3) ℝ) i j := by
@@ -389,9 +394,10 @@ theorem loveMatrixZ_eq_acousticMatrixTildeQ2 {M : CosseratMaterial} (hI : M.HasP
   rw [loveMatrixZ_eq_congruence hI hμ k, loveRawZ_eq_acousticMatrixQ2]
   ext i j; rw [acousticMatrixTildeQ2_apply, inertia_inv_sqrt_diag_mul]
 
-/-! ### Section 4 (`\eqref{x5}`, `\eqref{11}`, `\eqref{n11}`): Depth ODE Systems & Love Ansatz -/
+/-! ### Section 4 (Eqs. (4.1), (4.3), (4.7)): Depth ODE Systems & Love Ansatz -/
 
 /-- Unrescaled second-order complex depth ODE system and surface boundary condition. -/
+@[nolint defsWithUnderscore]
 def SatisfiesRawDepthSystem (M : CosseratMaterial) (k v : ℝ)
     (z : ℝ → (Fin 3 → ℂ)) : Prop :=
   (∀ x₂ : ℝ, 0 ≤ x₂ →
@@ -427,6 +433,7 @@ theorem satisfiesRawDepthSystem_def (M : CosseratMaterial) (k v : ℝ) (z : ℝ 
         ((Complex.I / k) • (loveRawY M k)ᵀ.map (algebraMap ℝ ℂ)) *ᵥ z 0 = 0) := by rfl
 
 /-- Inertia-normalized second-order complex depth ODE system and surface boundary condition. -/
+@[nolint defsWithUnderscore]
 def SatisfiesRescaledDepthSystem (M : CosseratMaterial) (k v : ℝ)
     (y : ℝ → (Fin 3 → ℂ)) : Prop :=
   (∀ x₂ : ℝ, 0 ≤ x₂ →
@@ -574,14 +581,17 @@ theorem rescaledDepthSystem_iff_rawDepthSystem {M : CosseratMaterial} (hI : M.Ha
   · simp only [hy₁ 0, smul_mulVec, hX, hYt, ← mulVec_smul, ← mulVec_add, hS_inj]
 
 /-- Real Love-wave displacement `u₃(x₁, x₂, t) = Re(i z₃(x₂) exp(i k (x₁ - v t)))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveAnsatzU3 (k v : ℝ) (z : ℝ → (Fin 3 → ℂ)) (x₁ x₂ t : ℝ) : ℝ :=
   (Complex.I * z x₂ 0 * Complex.exp (Complex.I * (k : ℂ) * ((x₁ : ℂ) - (v : ℂ) * (t : ℂ)))).re
 
 /-- Real Love-wave microrotation `ϑ₁(x₁, x₂, t) = Re(z₁(x₂) exp(i k (x₁ - v t)))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveAnsatzTheta1 (k v : ℝ) (z : ℝ → (Fin 3 → ℂ)) (x₁ x₂ t : ℝ) : ℝ :=
   (z x₂ 1 * Complex.exp (Complex.I * (k : ℂ) * ((x₁ : ℂ) - (v : ℂ) * (t : ℂ)))).re
 
 /-- Real Love-wave microrotation `ϑ₂(x₁, x₂, t) = Re(z₂(x₂) exp(i k (x₁ - v t)))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveAnsatzTheta2 (k v : ℝ) (z : ℝ → (Fin 3 → ℂ)) (x₁ x₂ t : ℝ) : ℝ :=
   (z x₂ 2 * Complex.exp (Complex.I * (k : ℂ) * ((x₁ : ℂ) - (v : ℂ) * (t : ℂ)))).re
 
@@ -824,23 +834,23 @@ theorem loveRawX_minor2 (M : CosseratMaterial) (k : ℝ) :
 theorem loveRawX_det (M : CosseratMaterial) (k : ℝ) :
     (loveRawX M k).det =
       k ^ 6 * M.μ_e ^ 2 * M.L_c ^ 4 * (M.μ_e + M.μ_c) * (M.α₁ + M.α₂) * (2 * M.α₁ + M.α₃) := by
-  simp only [loveRawX_def, Matrix.det_diagonal, Fin.prod_univ_three, Fin.isValue, cons_val_zero,
+  simp only [loveRawX_def M, Matrix.det_diagonal, Fin.prod_univ_three, Fin.isValue, cons_val_zero,
     cons_val_one, cons_val]; ring
 
 /-- Second principal minor formula for `loveRawZ M k`. -/
 theorem loveRawZ_minor2 (M : CosseratMaterial) (k : ℝ) :
     loveRawZ M k 0 0 * loveRawZ M k 1 1 - loveRawZ M k 0 1 * loveRawZ M k 1 0 =
       k ^ 2 * (M.μ_e + M.μ_c) * (M.μ_e * M.L_c ^ 2 * k ^ 2 * (2 * M.α₁ + M.α₃) + 4 * M.μ_c) := by
-  simp
+  rw [loveRawZ_apply_00 M, loveRawZ_apply_11 M, loveRawZ_apply_01 M, zero_mul, sub_zero]
 
 /-- Determinant formula for `loveRawZ M k`. -/
 theorem loveRawZ_det (M : CosseratMaterial) (k : ℝ) :
     (loveRawZ M k).det =
       M.μ_e * k ^ 2 * (M.μ_e * M.L_c ^ 2 * k ^ 2 * (2 * M.α₁ + M.α₃) + 4 * M.μ_c) *
         (M.L_c ^ 2 * k ^ 2 * (M.μ_e + M.μ_c) * (M.α₁ + M.α₂) + 4 * M.μ_c) := by
-  simp only [Matrix.det_fin_three, loveRawZ_apply_00, loveRawZ_apply_01, loveRawZ_apply_02,
-    loveRawZ_apply_10, loveRawZ_apply_11, loveRawZ_apply_12, loveRawZ_apply_20,
-    loveRawZ_apply_21, loveRawZ_apply_22]; ring
+  simp only [Matrix.det_fin_three, loveRawZ_apply_00 M, loveRawZ_apply_01 M, loveRawZ_apply_02 M,
+    loveRawZ_apply_10 M, loveRawZ_apply_11 M, loveRawZ_apply_12 M, loveRawZ_apply_20 M,
+    loveRawZ_apply_21 M, loveRawZ_apply_22 M]; ring
 
 private lemma posDef_congruence_of_isSymm_isUnit {A P : Matrix (Fin 3) (Fin 3) ℝ}
     (hA : A.PosDef) (hP : P.IsSymm) (hPu : IsUnit P) : (P * A * P).PosDef := by
@@ -975,6 +985,7 @@ theorem lemma_loveMatrixZ_posDef {M : CosseratMaterial} (hI : M.HasPositiveInert
 -/
 
 /-- Characteristic quadratic pencil `r² 𝒳 + r (𝒴 + 𝒴ᵀ) + 𝒵 - k² v² 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveCharMatrix (M : CosseratMaterial) (k v : ℝ) (r : ℂ) :
     Matrix (Fin 3) (Fin 3) ℂ :=
   r ^ 2 • (loveMatrixX M k).map (algebraMap ℝ ℂ) +
@@ -993,6 +1004,7 @@ private lemma loveCharMatrix_ofReal (M : CosseratMaterial) (k v r : ℝ) :
 
 /-- `vHat > 0` is the limiting speed at wavenumber `k` if for all `v ≥ 0`, the characteristic
 equation `det(loveCharMatrix M k v r) = 0` has no real roots `r` iff `v < vHat`. -/
+@[nolint defsWithUnderscore]
 def IsLimitingSpeed (M : CosseratMaterial) (k vHat : ℝ) : Prop :=
   0 < vHat ∧ ∀ v : ℝ, 0 ≤ v → ((∀ r : ℝ, (loveCharMatrix M k v (r : ℂ)).det ≠ 0) ↔ v < vHat)
 theorem isLimitingSpeed_def (M : CosseratMaterial) (k vHat : ℝ) : IsLimitingSpeed M k vHat =
@@ -1012,6 +1024,7 @@ theorem isLimitingSpeed_unique {M : CosseratMaterial} {k v₁ v₂ : ℝ}
   · exact (lt_irrefl v₂) ((h₂.2 v₂ h₂.1.le).mp ((h₁.2 v₂ h₂.1.le).mpr hgt))
 
 /-- Directional acoustic matrix `𝒵_θ = sin² θ 𝒳 + sin θ cos θ (𝒴 + 𝒴ᵀ) + cos² θ 𝒵`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveDirectionalZ (M : CosseratMaterial) (k θ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Real.sin θ ^ 2 • loveMatrixX M k +
     (Real.sin θ * Real.cos θ) • (loveMatrixY M k + (loveMatrixY M k)ᵀ) +
@@ -1038,6 +1051,7 @@ theorem isSymm_loveDirectionalZ (M : CosseratMaterial) (k θ : ℝ) :
   ext i j; simp [loveDirectionalZ_apply, neg_div]
 
 /-- Shifted directional matrix `𝒵̃_θ = 𝒵_θ - k² v² cos² θ 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveDirectionalShiftedZ (M : CosseratMaterial) (k v θ : ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   loveDirectionalZ M k θ - (k ^ 2 * v ^ 2 * Real.cos θ ^ 2) • (1 : Matrix (Fin 3) (Fin 3) ℝ)
@@ -1125,12 +1139,14 @@ theorem prop_loveDirectionalZ_posDef {M : CosseratMaterial} (hI : M.HasPositiveI
 
 /-- Minimum eigenvalue `λ_min(𝒵_θ)` of the symmetric directional matrix
 `loveDirectionalZ M k θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def directionalMinEig (M : CosseratMaterial) (k θ : ℝ) : ℝ :=
   (isHermitian_iff_isSymm.mpr (isSymm_loveDirectionalZ M k θ)).minEigenvalue
 theorem directionalMinEig_def (M : CosseratMaterial) (k θ : ℝ) : directionalMinEig M k θ =
     (isHermitian_iff_isSymm.mpr (isSymm_loveDirectionalZ M k θ)).minEigenvalue := by rfl
 
 /-- Directional bulk wave speed `v_θ = √(λ_min(𝒵_θ) / (k² cos² θ))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def directionalPhaseSpeed (M : CosseratMaterial) (k θ : ℝ) : ℝ :=
   Real.sqrt (directionalMinEig M k θ / (k ^ 2 * Real.cos θ ^ 2))
 theorem directionalPhaseSpeed_def (M : CosseratMaterial) (k θ : ℝ) :
@@ -1138,6 +1154,7 @@ theorem directionalPhaseSpeed_def (M : CosseratMaterial) (k θ : ℝ) :
       Real.sqrt (directionalMinEig M k θ / (k ^ 2 * Real.cos θ ^ 2)) := by rfl
 
 /-- The limiting speed `v̂ = inf_{θ ∈ (-π/2, π/2)} v_θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def limitingSpeed (M : CosseratMaterial) (k : ℝ) : ℝ :=
   sInf (directionalPhaseSpeed M k '' Set.Ioo (-Real.pi / 2) (Real.pi / 2))
 theorem limitingSpeed_def (M : CosseratMaterial) (k : ℝ) : limitingSpeed M k =

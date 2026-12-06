@@ -36,7 +36,7 @@ public section
 
 namespace Papers.arxiv_2503_01343
 
-/-! ### 1. Claim 1 and Corollary 1 (`claim1`, `cor-1`) -/
+/-! ### 1. Claim 1 and Corollary 1 (`main.tex:248-294`) -/
 
 section Claim1
 
@@ -55,8 +55,9 @@ theorem claim_1_balanced {V : Type*} [Fintype V] (G : SimpleGraph V)
     (hmax.eq_of_le hle).symm
   exact operation_A_eq G hu hv hne hnot heq
 
-/-- **Claim 1** (`claim1`): for any distinct nonadjacent vertices `u, v ∈ X` in an extremal graph
-`G`, `d_G(u) = d_G(v)`, and every third vertex `w ∈ X \ {u, v}` satisfies `d_G(w) ≠ d_G(u)`. -/
+/-- **Claim 1** (`main.tex:248-250`): for any distinct nonadjacent vertices `u, v ∈ X` in an
+extremal graph `G`, `d_G(u) = d_G(v)`, and every third vertex `w ∈ X \ {u, v}` satisfies
+`d_G(w) ≠ d_G(u)`. -/
 theorem claim_1 {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hmax : IsMaxComplementarySecondZagreb G)
     {u v : V} (hu : u ∈ xFinset G) (hv : v ∈ xFinset G) (hne : u ≠ v) (hnot : ¬ G.Adj u v) :
@@ -217,8 +218,8 @@ theorem degree_induce_xFinset_eq_card_filter {V : Type*} [Fintype V] (G : Simple
   · rw [Finset.mem_filter] at hv
     exact ⟨⟨v, hv.1⟩, (SimpleGraph.mem_neighborFinset _ _ _).mpr hv.2, rfl⟩
 
-/-- **Corollary 1** (`cor-1`, filter-card form): for any `u ∈ X`, at least `|X| - 2` vertices of
-`X` are adjacent to `u`. -/
+/-- **Corollary 1** (filter-card form, `main.tex:288-290`): for any `u ∈ X`, at least `|X| - 2`
+vertices of `X` are adjacent to `u`. -/
 theorem corollary_1_card {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hmax : IsMaxComplementarySecondZagreb G)
     {u : V} (hu : u ∈ xFinset G) :
@@ -252,7 +253,7 @@ theorem corollary_1_card {V : Type*} [Fintype V] (G : SimpleGraph V)
   have hle := Finset.card_le_card hsup
   omega
 
-/-- **Corollary 1** (`cor-1`): for any `u ∈ X`, `d_{G[X]}(u) ≥ |X| - 2`. -/
+/-- **Corollary 1** (`main.tex:288-290`): for any `u ∈ X`, `d_{G[X]}(u) ≥ |X| - 2`. -/
 theorem corollary_1 {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hmax : IsMaxComplementarySecondZagreb G)
     {u : V} (hu : u ∈ xFinset G) :
@@ -262,12 +263,12 @@ theorem corollary_1 {V : Type*} [Fintype V] (G : SimpleGraph V)
 
 end Claim1
 
-/-! ### 2. Claim 2 (`claim2`) -/
+/-! ### 2. Claim 2 (`main.tex:296-298`) -/
 
 section Claim2
 
-/-- **Claim 2** (`claim2`): no edge `uv` with `u, v ∈ Y` belongs to the digon set `E(F)` of
-`F = degreeOrient G`. -/
+/-- **Claim 2** (`main.tex:296-298`): no edge `uv` with `u, v ∈ Y` belongs to the digon set `E(F)`
+of `F = degreeOrient G`. -/
 theorem claim_2 {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hmax : IsMaxComplementarySecondZagreb G)
     {u v : V} (hu : u ∈ yFinset G) (hv : v ∈ yFinset G) (_hadj : G.Adj u v) :
@@ -320,7 +321,7 @@ theorem claim_2 {V : Type*} [Fintype V] (G : SimpleGraph V)
 
 end Claim2
 
-/-! ### 3. Claim 3 (`claim3`) -/
+/-! ### 3. Claim 3 (`main.tex:313-315`) -/
 
 section Claim3
 
@@ -460,8 +461,8 @@ private lemma claim_3_not_digon {V : Type*} [Fintype V] (G : SimpleGraph V)
     nlinarith
   exact hmax.not_lt (addEdge G u x) hlt
 
-/-- **Claim 3** (`claim3`): if `v ∈ Y` satisfies `N⁻_F(v) ⊆ X`, then every edge `uv` with `u ∈ X`
-is oriented from `u` to `v` in `F = degreeOrient G`. -/
+/-- **Claim 3** (`main.tex:313-315`): if `v ∈ Y` satisfies `N⁻_F(v) ⊆ X`, then every edge `uv`
+with `u ∈ X` is oriented from `u` to `v` in `F = degreeOrient G`. -/
 theorem claim_3 {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hmax : IsMaxComplementarySecondZagreb G)
     {v : V} (hv : v ∈ yFinset G)
@@ -502,11 +503,11 @@ theorem claim_3 {V : Type*} [Fintype V] (G : SimpleGraph V)
 
 end Claim3
 
-/-! ### 4. Claim 4 and Corollary 2 (`claim4`, `cor-2`) -/
+/-! ### 4. Claim 4 and Corollary 2 (`main.tex:348-379`) -/
 
 section Claim4
 
-/-- **Claim 4** (`claim4`): no two vertices of `Y` are adjacent in `G`. -/
+/-- **Claim 4** (`main.tex:348-350`): no two vertices of `Y` are adjacent in `G`. -/
 theorem claim_4 {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hmax : IsMaxComplementarySecondZagreb G) :
     ∀ u ∈ yFinset G, ∀ v ∈ yFinset G, ¬ G.Adj u v := by
@@ -692,7 +693,8 @@ theorem claim_4 {V : Type*} [Fintype V] (G : SimpleGraph V)
     linarith
   exact hmax.not_lt (delEdgesFrom G u T) hlt
 
-/-- **Claim 4** (`claim4`, induced-subgraph form): the induced subgraph `G[Y]` is edgeless (`⊥`). -/
+/-- **Claim 4** (induced-subgraph form, `main.tex:348-350`): the induced subgraph `G[Y]` is
+edgeless (`⊥`). -/
 theorem claim_4_induce_eq_bot {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hmax : IsMaxComplementarySecondZagreb G) :
     G.induce (yFinset G : Set V) = ⊥ := by
@@ -700,7 +702,7 @@ theorem claim_4_induce_eq_bot {V : Type*} [Fintype V] (G : SimpleGraph V)
   simp only [SimpleGraph.induce_adj, SimpleGraph.bot_adj, iff_false]
   exact claim_4 G hmax u hu v hv
 
-/-- **Corollary 2** (`cor-2`): for any `u ∈ X` and `v ∈ Y`, if `G.Adj u v`, then
+/-- **Corollary 2** (`main.tex:374-376`): for any `u ∈ X` and `v ∈ Y`, if `G.Adj u v`, then
 `(degreeOrient G).arc u v`. -/
 theorem corollary_2 {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] (hmax : IsMaxComplementarySecondZagreb G)

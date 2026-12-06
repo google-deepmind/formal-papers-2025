@@ -9,8 +9,10 @@ module
    author is implied. See README.md.
 -/
 
-public import Papers.arxiv_2510_25686.CyclicPowerGraph
+public import PaperLib.Combinatorics.TopologicalIndex.Szeged
+public import PaperLib.GroupTheory.PowerGraph.CyclicDihedral
 
+import Papers.arxiv_2510_25686.CyclicPowerGraph
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Linarith
 
@@ -41,7 +43,7 @@ with Section 4 dihedral-group benchmark evaluations:
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2510.25686»`:
+All declarations live in `namespace Papers.arxiv_2510_25686`:
 
 - `dihedral_sr_sq`, `dihedral_r_one_mul_sr_zero`, `dihedral_closure_r_one_sr_zero`,
   `dihedral_presentation_spec`, `dihedral_existsUnique_monoidHom_of_relations`.
@@ -97,7 +99,7 @@ All declarations live in `namespace Papers.«arxiv-2510.25686»`:
   annotates the adjacency relation on nontrivial proper divisors as "$d_k \sim d_i$ only when
   $d_k \mid d_i$" (which holds in Section 3.1 for ordered indices $k < i$, whereas undirected
   adjacency in $\mathcal{G}$ across arbitrary indices $k \neq i$ is $d_k \mid d_i$ or
-  $d_i \mid d_k$; additionally Eq. (21) on line 696 omits the Case 1 term
+  $d_i \mid d_k$; additionally Eq. (21) on line 717 omits the Case 1 term
   $(n + 1)\varphi(n)$, which is restored on line 753). With the undirected divisor-join relation
   `((Nat.divisorJoinBase n)ᶜ).Adj k.succ i.succ`, Theorem 3.3 holds for all $n \ge 2$
   (`szegedIndex_powerGraph_dihedral`), whereas the literal directed reading
@@ -108,7 +110,7 @@ All declarations live in `namespace Papers.«arxiv-2510.25686»`:
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -677,7 +679,7 @@ theorem szegedIndex_properPowerGraph_zmod_eight :
 
 /-- Comparison formula replacing undirected non-adjacency `((Nat.divisorJoinBase n)ᶜ).Adj k.succ
 i.succ` with the asymmetric non-divisibility condition `k ≠ i ∧ ¬ (d k ∣ d i)`. -/
-noncomputable def dihedralPowerDirectedDivFormula (n : ℕ) : ℕ :=
+@[expose] noncomputable def dihedralPowerDirectedDivFormula (n : ℕ) : ℕ :=
   (Group.properPowerGraph (Multiplicative (ZMod n))).szegedIndex +
     (∑ i : Fin n.nontrivialDivisors.card,
       (n + 1 + ∑ k ∈ Finset.univ.filter (fun k : Fin n.nontrivialDivisors.card ↦

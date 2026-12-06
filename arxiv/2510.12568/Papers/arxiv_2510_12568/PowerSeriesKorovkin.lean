@@ -51,18 +51,18 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3, Theorem `\label{boyanov}`: `tendsto_boyanov_veselinov` (and
+* Section 3, Theorem 2 (`main.tex:241-256`): `tendsto_boyanov_veselinov` (and
   `tendsto_boyanov_veselinov_bConv`).
-* Section 3, Theorem `\label{theorem2}`, equations `(2a)`, `(2a1)`, `(5d)`:
+* Section 3, Theorem 3 (`main.tex:260-282`), Eqs. (3.1), (3.2), and (3.4) (`main.tex:269-305`):
   `korovkin_apply_sub_abs_le`, `powerSeriesOpAvg`, `tendsto_powerSeries_korovkin`.
-* Section 3, Corollary `\label{Borel corollary copy(1)}`, equation `(6a)`:
+* Section 3, Corollary 1 (`main.tex:369-391`), Eq. (3.6) (`main.tex:378`):
   `tendsto_borel_korovkin`.
 
 ## Formalization Notes
 
-Minor typographical omission of the power-series weight `p_m` in the source displays of Theorem
-`\label{theorem2}` and its Borel corollary is corrected to `P.coeff m` (matching the proof of
-Theorem `\label{theorem2}` and Section 4).
+Minor typographical omission of the power-series weight `p_m` in the source displays of Theorem 3
+(`main.tex:268-280`) and `1 / m!` in Corollary 1 (`main.tex:377`) is corrected to `P.coeff m` and
+`(m !)⁻¹` (matching the proof of Theorem 3 at `main.tex:318-356` and Section 4).
 -/
 
 public section
@@ -78,6 +78,7 @@ namespace Papers.arxiv_2510_12568
 /-! ### 1. Pointwise Evaluation and Infinite Sums in `BConv` -/
 
 /-- Pointwise evaluation `f ↦ f(ξ)` on `BConv` as a positive linear map. -/
+@[nolint defsWithUnderscore]
 def bConvEvalPLM (ξ : HalfLine) : BConv →ₚ[ℝ] ℝ where
   toFun f := f.1 ξ
   map_add' _ _ := rfl
@@ -89,6 +90,7 @@ def bConvEvalPLM (ξ : HalfLine) : BConv →ₚ[ℝ] ℝ where
 theorem bConvEvalPLM_apply (ξ : HalfLine) (f : BConv) : bConvEvalPLM ξ f = f.1 ξ := by rfl
 
 /-- Pointwise evaluation `f ↦ f(ξ)` on `BConv` as a continuous linear map of norm at most `1`. -/
+@[nolint defsWithUnderscore]
 def bConvEvalCLM (ξ : HalfLine) : BConv →L[ℝ] ℝ :=
   (bConvEvalPLM ξ).toLinearMap.mkContinuous 1 fun f ↦ by
     change |f.1 ξ| ≤ 1 * ‖f‖
@@ -497,6 +499,7 @@ theorem summable_powerSeries_sub (P : PowerSeriesMethod) (R : ℕ → CConv →�
 
 /-- The power-series averaged positive linear operator `(P.eval y)⁻¹ • ∑' m, (P.coeff m * y ^ m)
 • R m` from `C_*[0, ∞)` to `B_*[0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def powerSeriesOpAvg (P : PowerSeriesMethod) (R : ℕ → CConv →ₚ[ℝ] BConv)
     (y : ℝ) (hy0 : 0 ≤ y) (hyR : ENNReal.ofReal y < P.radius)
     (hsum : Summable (fun m : ℕ ↦ ‖R m (expTestFun 0)‖ * P.coeff m * y ^ m)) :
@@ -675,6 +678,7 @@ theorem tendsto_borel_korovkin (R : ℕ → CConv →ₚ[ℝ] BConv)
 
 /-- Oscillating positive linear operators `R_m = (1 + (-1)^m) • cConvToBConv` from `C_*[0, ∞)` to
 `B_*[0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def oscBorelTestOp (m : ℕ) : CConv →ₚ[ℝ] BConv where
   toFun φ := (1 + (-1 : ℝ) ^ m) • cConvToBConv φ
   map_add' φ ψ := by rw [map_add, smul_add]

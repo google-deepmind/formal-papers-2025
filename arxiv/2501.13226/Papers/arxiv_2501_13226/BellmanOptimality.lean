@@ -19,25 +19,25 @@ of Kriouile, Assaad, and Soleymani (`arXiv:2501.13226v1`).
 
 ## Main declarations
 
-* **Bellman operators & RVI iterates**: `Papers.«arxiv-2501.13226».bellmanActionVal`,
-  `Papers.«arxiv-2501.13226».bellmanActionVal_eq`, `Papers.«arxiv-2501.13226».bellmanOp`,
-  `Papers.«arxiv-2501.13226».bellmanOp_le_iff`,
-  `Papers.«arxiv-2501.13226».exists_min_bellmanActionVal`,
-  `Papers.«arxiv-2501.13226».IsBellmanSolution`, `Papers.«arxiv-2501.13226».rawRviIterate`,
-  `Papers.«arxiv-2501.13226».rviIterate`.
-* **Monotonicity (Lemma 1)**: `Papers.«arxiv-2501.13226».bellmanActionVal_succ_sub_self`,
-  `Papers.«arxiv-2501.13226».le_bellmanActionVal_one_sub_zero`,
-  `Papers.«arxiv-2501.13226».monotone_bellmanOp`,
-  `Papers.«arxiv-2501.13226».monotone_rawRviIterate`,
-  `Papers.«arxiv-2501.13226».monotone_rviIterate`,
-  `Papers.«arxiv-2501.13226».monotone_of_tendsto_rvi`.
+* **Bellman operators & RVI iterates**: `Papers.arxiv_2501_13226.bellmanActionVal`,
+  `Papers.arxiv_2501_13226.bellmanActionVal_eq`, `Papers.arxiv_2501_13226.bellmanOp`,
+  `Papers.arxiv_2501_13226.bellmanOp_le_iff`,
+  `Papers.arxiv_2501_13226.exists_min_bellmanActionVal`,
+  `Papers.arxiv_2501_13226.IsBellmanSolution`, `Papers.arxiv_2501_13226.rawRviIterate`,
+  `Papers.arxiv_2501_13226.rviIterate`.
+* **Monotonicity (Lemma 1)**: `Papers.arxiv_2501_13226.bellmanActionVal_succ_sub_self`,
+  `Papers.arxiv_2501_13226.le_bellmanActionVal_one_sub_zero`,
+  `Papers.arxiv_2501_13226.monotone_bellmanOp`,
+  `Papers.arxiv_2501_13226.monotone_rawRviIterate`,
+  `Papers.arxiv_2501_13226.monotone_rviIterate`,
+  `Papers.arxiv_2501_13226.monotone_of_tendsto_rvi`.
 * **Optimal multi-threshold policy (Theorem 1)**:
-  `Papers.«arxiv-2501.13226».bellmanActionVal_one_sub_zero`,
-  `Papers.«arxiv-2501.13226».bellmanActionVal_two_sub_zero`,
-  `Papers.«arxiv-2501.13226».bellmanActionVal_two_sub_one`,
-  `Papers.«arxiv-2501.13226».bellman_optimal_enatMultiThresholdPolicy`,
-  `Papers.«arxiv-2501.13226».bellman_optimal_multiThresholdPolicy`,
-  `Papers.«arxiv-2501.13226».bellmanSolution_optimal_multiThresholdPolicy`.
+  `Papers.arxiv_2501_13226.bellmanActionVal_one_sub_zero`,
+  `Papers.arxiv_2501_13226.bellmanActionVal_two_sub_zero`,
+  `Papers.arxiv_2501_13226.bellmanActionVal_two_sub_one`,
+  `Papers.arxiv_2501_13226.bellman_optimal_enatMultiThresholdPolicy`,
+  `Papers.arxiv_2501_13226.bellman_optimal_multiThresholdPolicy`,
+  `Papers.arxiv_2501_13226.bellmanSolution_optimal_multiThresholdPolicy`.
 
 ## Source correspondence
 
@@ -54,9 +54,8 @@ of Kriouile, Assaad, and Soleymani (`arXiv:2501.13226v1`).
 
 ## Formalization notes
 
-See `Papers/arxiv-2501.13226/README.md` regarding centered RVI normalization, the finite-threshold
-positivity guards `0 < r₁` and `0 < ρ` alongside `p < q`, and `ENat`-valued thresholds at boundary
-parameters.
+See `README.md` regarding centered RVI normalization, the finite-threshold positivity guards
+`0 < r₁` and `0 < ρ` alongside `p < q`, and `ENat`-valued thresholds at boundary parameters.
 -/
 
 public section
@@ -72,6 +71,7 @@ open scoped Topology
 
 /-- State-action Bellman Q-value `V^{δ}(s)` at AoSI state `s` and sensor action `δ : Fin 3` for
 relative value function `V : ℕ → ℝ`. -/
+@[nolint defsWithUnderscore]
 def bellmanActionVal (r₀ r₁ ρ p q lam₁ lam₂ : ℝ) (V : ℕ → ℝ) (s : ℕ) (δ : Fin 3) : ℝ :=
   aosiStageCost lam₁ lam₂ s δ + ∑' s', aosiTransProb r₀ r₁ ρ p q s δ s' * V s'
 
@@ -139,6 +139,7 @@ theorem bellmanActionVal_mono {r₀ r₁ ρ p q lam₁ lam₂ : ℝ}
   linarith
 
 /-- Average-cost Bellman optimality operator minimizing `bellmanActionVal` over `δ : Fin 3`. -/
+@[nolint defsWithUnderscore]
 def bellmanOp (r₀ r₁ ρ p q lam₁ lam₂ : ℝ) (V : ℕ → ℝ) (s : ℕ) : ℝ :=
   min (bellmanActionVal r₀ r₁ ρ p q lam₁ lam₂ V s 0)
     (min (bellmanActionVal r₀ r₁ ρ p q lam₁ lam₂ V s 1)
@@ -211,6 +212,7 @@ theorem bellmanOp_mono {r₀ r₁ ρ p q lam₁ lam₂ : ℝ}
 
 /-- Average-cost Bellman optimality equation `θ + V(s) = bellmanOp V s` for all `s : ℕ`
 (Section III.A, eq. (2)). -/
+@[nolint defsWithUnderscore]
 def IsBellmanSolution (r₀ r₁ ρ p q lam₁ lam₂ θ : ℝ) (V : ℕ → ℝ) : Prop :=
   ∀ s : ℕ, θ + V s = bellmanOp r₀ r₁ ρ p q lam₁ lam₂ V s
 
@@ -220,6 +222,7 @@ theorem isBellmanSolution_def (r₀ r₁ ρ p q lam₁ lam₂ θ : ℝ) (V : ℕ
   unfold IsBellmanSolution; rfl
 
 /-- Unnormalized value-iteration sequence starting from `0` (Appendix A). -/
+@[nolint defsWithUnderscore]
 def rawRviIterate (r₀ r₁ ρ p q lam₁ lam₂ : ℝ) : ℕ → ℕ → ℝ
   | 0 => fun _ ↦ 0
   | t + 1 => bellmanOp r₀ r₁ ρ p q lam₁ lam₂ (rawRviIterate r₀ r₁ ρ p q lam₁ lam₂ t)
@@ -234,6 +237,7 @@ def rawRviIterate (r₀ r₁ ρ p q lam₁ lam₂ : ℝ) : ℕ → ℕ → ℝ
   conv_lhs => unfold rawRviIterate
 
 /-- Normalized relative value-iteration sequence pinned at state `0`. -/
+@[nolint defsWithUnderscore]
 def rviIterate (r₀ r₁ ρ p q lam₁ lam₂ : ℝ) : ℕ → ℕ → ℝ
   | 0 => fun _ ↦ 0
   | t + 1 => fun s ↦

@@ -50,14 +50,13 @@ Subsection 3.4 of Ruchi and Lalit Kumar Vashisht,
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2501.16949v1`, Subsection 3.4
-`\label{Sec.V}`):
+From `main.tex` (`arXiv:2501.16949v1`, Subsection 3.4):
 
 - Example 3.20 (unlabelled, ll. 1375–1407, repaired): `ex318Submodule`, `ex318Op`,
   `spectralRadius_ex318Op`, `ex318Evolution`, `ex318Evolution_isLinearEvolution`,
   `ex318_projected_isHilbertFrame`, `ex318_isStablyRecoverableInfinite`,
   `errata_ex318_rawSpan_not_closed`, `errata_ex318_adjoint_and_linear_diverge`.
-- Theorem 3.21 (`\label{Th3.19}`, proof inequality at ll. 1464–1467):
+- Theorem 3.21 (proof inequality at ll. 1464–1467):
   `errata_th319_norm_lower_bound`.
 - Example 3.22 (unlabelled, ll. 1474–1504): `ex320Submodule`, `ex320Op`,
   `spectralRadius_ex320Op_lt_one`, `ex320_projected_eq`, `ex320_projected_isHilbertFrame`,
@@ -83,6 +82,7 @@ section Example318
 
 /-- Algebraic `ℂ`-linear span `span {e_j : j ≠ 0, -2}` in `ℓ²(Λ)` omitting the basis vectors at
 `0` and `-2`. -/
+@[nolint defsWithUnderscore]
 def ex318RawSpan (N r : ℕ) : Submodule ℂ (lp (fun _ : NonuniformIdx N r ↦ ℂ) 2) :=
   let _ := Classical.decEq (NonuniformIdx N r)
   Submodule.span ℂ
@@ -91,13 +91,14 @@ def ex318RawSpan (N r : ℕ) : Submodule ℂ (lp (fun _ : NonuniformIdx N r ↦ 
         v = lp.single 2 j (1 : ℂ)}
 
 /-- Closed subspace `W = (ℂ ∙ e₀ ⊔ ℂ ∙ e_{-2})ᗮ` of `ℓ²(Λ)` repairing `ex318RawSpan`. -/
+@[nolint defsWithUnderscore]
 def ex318Submodule (N r : ℕ) : Submodule ℂ (lp (fun _ : NonuniformIdx N r ↦ ℂ) 2) :=
   (Submodule.span ℂ
     ({lp.single 2 (evenPt N r 0) (1 : ℂ), lp.single 2 (evenPt N r (-1)) (1 : ℂ)} :
       Set (lp (fun _ : NonuniformIdx N r ↦ ℂ) 2)))ᗮ
 
 /-- Completeness of the orthogonal complement subspace `ex318Submodule N r`. -/
-instance instCompleteSpaceEx318Submodule (N r : ℕ) : CompleteSpace ↥(ex318Submodule N r) :=
+scoped instance instCompleteSpaceEx318Submodule (N r : ℕ) : CompleteSpace ↥(ex318Submodule N r) :=
   Submodule.instOrthogonalCompleteSpace _
 
 private lemma mem_ex318Submodule_iff (N r : ℕ)
@@ -222,6 +223,7 @@ theorem errata_ex318_rawSpan_not_closed {N r : ℕ} (h : IsNonuniformParam N r) 
   exact hw_not (hclosed.mem_of_tendsto hsum_nat.tendsto_sum_nat (Eventually.of_forall hseq_mem))
 
 /-- Eigenvalues of `ex318Op`: `1` on `{0, -2}` and `2` elsewhere (`spectralRadius = 2`). -/
+@[nolint defsWithUnderscore]
 def ex318Eig (N r : ℕ) (j : NonuniformIdx N r) : ℂ :=
   let _ := Classical.decEq (NonuniformIdx N r)
   if j = evenPt N r 0 ∨ j = evenPt N r (-1) then 1 else 2
@@ -230,6 +232,7 @@ private lemma norm_ex318Eig_le_two (N r : ℕ) (j : NonuniformIdx N r) : ‖ex31
   classical rw [ex318Eig]; split_ifs <;> norm_num
 
 /-- Bounded diagonal operator on `ℓ²(Λ)` with eigenvalues `1` on `{0, -2}` and `2` elsewhere. -/
+@[nolint defsWithUnderscore]
 def ex318Op (N r : ℕ) :
     lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 →L[ℂ] lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 :=
   diagL2Op (ex318Eig N r) (by norm_num) (norm_ex318Eig_le_two N r)
@@ -298,6 +301,7 @@ theorem spectralRadius_ex318Op {N r : ℕ} (h : IsNonuniformParam N r) :
 /-- Convergent generalized evolution on `ex318Submodule N r` with step map
 `F(hist, w) = (1/2) • hist_last + (1/2) • (1 - ex318Op N r) w`, converging exponentially along
 both rays to stationary state `S w = -w` for every initial pair `(x0, xNeg2)` and `w ∈ W`. -/
+@[nolint defsWithUnderscore]
 def ex318Evolution {N r : ℕ} (h : IsNonuniformParam N r) :
     GeneralizedEvolution N r (lp (fun _ : NonuniformIdx N r ↦ ℂ) 2) (ex318Submodule N r) where
   posStep k hist w := (1 / 2 : ℂ) • hist (Fin.last k) +
@@ -615,6 +619,7 @@ end Theorem319Erratum
 section Example320
 
 /-- Closed two-dimensional subspace `span {e₀, e_{r/N}}` in `ℓ²(Λ)`. -/
+@[nolint defsWithUnderscore]
 def ex320Submodule (N r : ℕ) : Submodule ℂ (lp (fun _ : NonuniformIdx N r ↦ ℂ) 2) :=
   let _ := Classical.decEq (NonuniformIdx N r)
   Submodule.span ℂ
@@ -622,12 +627,13 @@ def ex320Submodule (N r : ℕ) : Submodule ℂ (lp (fun _ : NonuniformIdx N r �
       Set (lp (fun _ : NonuniformIdx N r ↦ ℂ) 2))
 
 /-- Completeness of the two-dimensional subspace `ex320Submodule N r`. -/
-instance instCompleteSpaceEx320Submodule (N r : ℕ) : CompleteSpace ↥(ex320Submodule N r) :=
+scoped instance instCompleteSpaceEx320Submodule (N r : ℕ) : CompleteSpace ↥(ex320Submodule N r) :=
   have : FiniteDimensional ℂ ↥(ex320Submodule N r) :=
     FiniteDimensional.span_of_finite ℂ (Set.toFinite _)
   FiniteDimensional.completeSpace ℂ _
 
 /-- Scalar contraction operator `(1 / 4 : ℂ) • id` on `ℓ²(Λ)`. -/
+@[nolint defsWithUnderscore]
 def ex320Op (N r : ℕ) :
     lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 →L[ℂ] lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 :=
   (1 / 4 : ℂ) • ContinuousLinearMap.id ℂ _

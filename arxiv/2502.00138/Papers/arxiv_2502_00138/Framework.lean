@@ -88,7 +88,7 @@ The formalization establishes five groups of results matching Section 3 of `arXi
   (Definition 3.26).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_00138
 
@@ -445,7 +445,7 @@ theorem Ontology.prospection (O : Ontology) (c c' : O.Config) (a : O.Action)
 
 /-- Constructive decision combinator determining whether action `a` is permitted in configuration
 `c` from decisions for sourcing, basedness, and static validity. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def Ontology.decidePermittedVia (O : Ontology) (c : O.Config) (a : O.Action)
     (hs : Decision (O.Sourced c a)) (hb : Decision (O.Based c a))
     (hv : Decision (O.ValidAct a)) : Decision (O.Permitted c a) :=
@@ -461,7 +461,7 @@ def Ontology.decidePermittedVia (O : Ontology) (c : O.Config) (a : O.Action)
 
 /-- Tuple-bundled constructive decision combinator for action permission, matching the three-way
 decision product of sourcing, basedness, and static validity. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def Ontology.decideVia (O : Ontology) (c : O.Config) (a : O.Action)
     (h : Decision (O.Sourced c a) × Decision (O.Based c a) × Decision (O.ValidAct a)) :
     Decision (O.Permitted c a) :=
@@ -475,7 +475,7 @@ def Ontology.decideVia (O : Ontology) (c : O.Config) (a : O.Action)
 
 /-- Constructive decision combinator for action prohibition obtained by inverting a permission
 decision. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def Ontology.decideProhibitedOfDecidePermitted (O : Ontology) (c : O.Config) (a : O.Action)
     (hp : Decision (O.Permitted c a)) : Decision (O.Prohibited c a) :=
   match hp with
@@ -492,7 +492,7 @@ theorem Ontology.decide_prohibited_eq_true_iff (O : Ontology) (c : O.Config)
 
 /-- Constructs an `Ontology.DecPermitted` operator from context-sensitive decision procedures for
 sourcing, basedness, and static validity on enacted actions. -/
-def Ontology.mkDecPermitted (O : Ontology)
+@[expose] def Ontology.mkDecPermitted (O : Ontology)
     (hs : ∀ c a, a ∈ O.enacted c → Decision (O.Sourced c a))
     (hb : ∀ c a, a ∈ O.enacted c → Decision (O.Based c a))
     (hv : ∀ a, Decision (O.ValidAct a)) : O.DecPermitted :=
@@ -508,7 +508,7 @@ def Ontology.mkDecPermitted (O : Ontology)
 
 /-- Constructively decides bounded universal quantification `∀ x ∈ l, P x` over a finite list `l`
 from a pointwise decision procedure `dec`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def Ontology.decideBallList {α : Type*} {P : α → Prop} (dec : ∀ x : α, Decision (P x)) :
     (l : List α) → Decision (∀ x ∈ l, P x)
   | [] => .isTrue fun _ hx ↦ nomatch hx
@@ -526,7 +526,7 @@ def Ontology.decideBallList {α : Type*} {P : α → Prop} (dec : ∀ x : α, De
 
 /-- Constructively decides bounded existential quantification `∃ x ∈ l, P x` over a finite list `l`
 from a pointwise decision procedure `dec`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def Ontology.decideBexList {α : Type*} {P : α → Prop} (dec : ∀ x : α, Decision (P x)) :
     (l : List α) → Decision (∃ x ∈ l, P x)
   | [] => .isFalse fun ⟨_, hx, _⟩ ↦ nomatch hx
@@ -545,7 +545,7 @@ def Ontology.decideBexList {α : Type*} {P : α → Prop} (dec : ∀ x : α, Dec
 
 /-- Constructive decision combinator deciding whether action `a` is sourced in configuration `c`
 given a pointwise decision procedure for statement membership in `c`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def Ontology.decideSourcedOfDecideStated (O : Ontology) (c : O.Config) (a : O.Action)
     (h : ∀ m : O.Message, Decision (m ∈ O.stated c)) : Decision (O.Sourced c a) :=
   match Ontology.decideBallList h (O.payload a) with
@@ -554,7 +554,7 @@ def Ontology.decideSourcedOfDecideStated (O : Ontology) (c : O.Config) (a : O.Ac
 
 /-- Constructive decision combinator deciding `Ontology.Based c a` from decisions for payload
 membership and agreement membership of `O.basis a`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def Ontology.decideBasedOfDecideAgreed (O : Ontology) (c : O.Config) (a : O.Action)
     (hBasis : Decision (O.basis a ∈ O.payload a))
     (hAgreed : Decision (O.basis a ∈ O.agreed c)) : Decision (O.Based c a) :=
@@ -565,7 +565,7 @@ def Ontology.decideBasedOfDecideAgreed (O : Ontology) (c : O.Config) (a : O.Acti
 
 /-- End-to-end constructive decision combinator for `O.Permitted c a` from statement decisions,
 basis-payload and basis-agreement decisions, and static validity. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def Ontology.decidePermittedOfDecideStatedAgreed (O : Ontology) (c : O.Config) (a : O.Action)
     (hStated : ∀ m : O.Message, Decision (m ∈ O.stated c))
     (hBasis : Decision (O.basis a ∈ O.payload a))
@@ -592,7 +592,7 @@ theorem Ontology.decidePermittedOfDecideStatedAgreed_eq_true_iff (O : Ontology)
 
 /-- Constructive decision combinator deciding `Ontology.WeakBased c a` given a pointwise decision
 procedure for agreement membership in `c`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def Ontology.decideWeakBasedOfDecideAgreed (O : Ontology) (c : O.Config) (a : O.Action)
     (h : ∀ m : O.Message, Decision (m ∈ O.agreed c)) : Decision (O.WeakBased c a) :=
   match Ontology.decideBexList h (O.payload a) with
@@ -609,7 +609,7 @@ theorem Ontology.decideWeakBasedOfDecideAgreed_eq_true_iff (O : Ontology) (c : O
 
 /-- Constructive decision combinator deciding `Ontology.Based c a` from payload sourcing `hs`
 whenever agreed messages in `c` are precisely stated messages authored by a fixed authority `α`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def Ontology.decideBasedOfAuthorAgreed (O : Ontology) [DecidableEq O.Agent] (α : O.Agent)
     (c : O.Config) (a : O.Action) (hBasis : Decision (O.basis a ∈ O.payload a))
     (hAgreed : ∀ m, m ∈ O.agreed c ↔ m ∈ O.stated c ∧ O.author m = α)
@@ -636,7 +636,7 @@ theorem Ontology.decideBasedOfAuthorAgreed_eq_true_iff (O : Ontology)
 
 /-- Constructively decides `O.EffectOf a e` by testing membership in the list returned by an
 `Ontology.EnumEffectsOf` operator. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def Ontology.decideEffectOf (O : Ontology) [DecidableEq O.Agent] [DecidableEq O.Fact]
     (enum : O.EnumEffectsOf) (a : O.Action) (e : O.Effect) : Decision (O.EffectOf a e) :=
   if he : e ∈ (enum a).1 then
@@ -709,7 +709,7 @@ theorem Ontology.justifies_iff_mem_enumEffectsOf_and_permitted (O : Ontology)
 
 /-- Constructively decides whether configuration `c` and action `a` justify effect `e`, combining
 an effect enumerator `enum` with a decision for `O.Permitted c a`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def Ontology.decideJustifies (O : Ontology) [DecidableEq O.Agent] [DecidableEq O.Fact]
     (enum : O.EnumEffectsOf) (c : O.Config) (a : O.Action) (e : O.Effect)
     (hp : Decision (O.Permitted c a)) : Decision (O.Justifies c a e) :=

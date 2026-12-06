@@ -65,7 +65,7 @@ Corresponds to `Araki-final-oct25.tex`, lines 1738–1843:
 - Projections `P, Q, E` and `2 × 2` basis `{p, q, 1}` (`lines 1749–1819`): `mu3`, `projP`,
   `projQ`, `projE`, `mu3_eq_linear_comb`, `projP_sub_projQ_sq`, `projE_mul_mu3`, `matP2`, `matQ2`,
   `sym2Decomp`.
-- Convexity Lemma `(i)–(iii)` (`lines 1820–1831`): `convexity_lemma_i`, `convexity_lemma_ii`,
+- Lemma B.2 `(i)–(iii)` (`lines 1820–1831`): `convexity_lemma_i`, `convexity_lemma_ii`,
   `convexity_lemma_iii`.
 - Proposition B.3 (1)–(3) and second proof of Proposition B.1
   (`lines 1738–1747` and `1836–1843`): `convexity_prop_one`, `convexity_prop_two`,
@@ -74,9 +74,9 @@ Corresponds to `Araki-final-oct25.tex`, lines 1738–1843:
 
 ## Formalization notes
 
-In the Proposition on `lines 1836–1842`, the case split on `T = μ(a, b, c) ∈ C_+` writes `a > 0`
+In Proposition B.3 (`lines 1836–1842`), the case split on `T = μ(a, b, c) ∈ C_+` writes `a > 0`
 in `(1)` and `a = 0` in `(2)–(3)`, whereas the third eigenvalue of `μ(a, b, c)` on
-`ℝ (1, 0, -1)` is `a - c` (the half-space boundary of `H` in Lemma `(ii)` is `a - c = 0`). The
+`ℝ (1, 0, -1)` is `a - c` (the half-space boundary of `H` in Lemma B.2 `(ii)` is `a - c = 0`). The
 sharp hypotheses are `a - c > 0` in `(1)` and `a - c = 0` in `(2)–(3)`, witnessed by
 `T = μ(1, 2, 1)` (`a = 1 > 0`, `a - c = 0`) in `convexity_prop_a_pos_counterexample`.
 -/

@@ -61,10 +61,12 @@ theorem lem_sa_witness_gaussian :
   intro D hD R fHat
   let f : ℝ → ℂ := fun x ↦ Complex.exp (-(x : ℂ) ^ 2)
   have hf := LinearPMap.isArakiSmoothClass_zero_gaussian
-  let b : OrthonormalBasis Unit ℂ ℂ := OrthonormalBasis.singleton Unit ℂ
-  have hb_dom : ∀ i : Unit, b i ∈ D.domain := fun _ ↦ trivial
-  have hb_eig : ∀ i : Unit, D ⟨b i, hb_dom i⟩ = ((0 : ℝ) : ℂ) • b i := fun _ ↦ by
-    change (0 : ℂ →L[ℂ] ℂ) (b ()) = (0 : ℂ) • b ()
+  let b : OrthonormalBasis (Fin 1) ℂ ℂ :=
+    (Module.Basis.singleton (Fin 1) ℂ).toOrthonormalBasis (by simp)
+  have hb_val : ∀ i : Fin 1, b i = 1 := fun i ↦ by simp [b]
+  have hb_dom : ∀ i : Fin 1, b i ∈ D.domain := fun _ ↦ trivial
+  have hb_eig : ∀ i : Fin 1, D ⟨b i, hb_dom i⟩ = ((0 : ℝ) : ℂ) • b i := fun i ↦ by
+    change (0 : ℂ →L[ℂ] ℂ) (b i) = (0 : ℂ) • b i
     simp
   have h0 := lem_sa_finite_zero hf D hD R b (fun _ ↦ 0) hb_dom hb_eig
   have hf_d1 : deriv f = fun x : ℝ ↦ (-2 * (x : ℂ)) * Complex.exp (-(x : ℂ) ^ 2) := by
@@ -93,15 +95,16 @@ theorem lem_sa_witness_gaussian :
     ext k; fin_cases k <;> rfl
   rw [hconst1, Lagrange.hermiteGenocchi_const_nodes] at h1
   rw [hconst2, Lagrange.hermiteGenocchi_const_nodes] at h2
-  simp only [Fintype.sum_unique] at h0
+  simp only [Fin.sum_univ_one] at h0
   simp only [Nat.zero_add, Nat.factorial_one, Nat.cast_one, inv_one, one_smul, one_mul,
-    iteratedDeriv_one, Fintype.sum_unique, b, OrthonormalBasis.singleton_apply] at h1
-  simp only [Fintype.sum_unique, b, OrthonormalBasis.singleton_apply] at h2
+    iteratedDeriv_one, hb_val] at h1
+  simp only [Fin.prod_univ_succ, Fin.prod_univ_zero, hb_val,
+    R, one_apply_eq_self, inner_self_eq_norm_sq_to_K, norm_one, mul_one] at h2
   rw [show (fun x : ℝ ↦ Complex.exp (-(x : ℂ) ^ 2)) = f from rfl, hf_d1] at h1
   rw [show (1 + 1 : ℕ) = 2 from rfl, Nat.factorial_two, Nat.cast_ofNat, Complex.real_smul,
     show iteratedDeriv 2 (fun x : ℝ ↦ Complex.exp (-(x : ℂ) ^ 2)) 0 = -2 from hf_d2] at h2
-  refine ⟨by simpa [f] using h0, by simpa using h1, ?_⟩
-  simpa [R] using h2
+  refine ⟨by simpa [f] using h0, by simpa [R] using h1, ?_⟩
+  simpa using h2
 
 private lemma isArakiAdmissible_const_mul {f fHat : ℝ → ℂ} {C : ℝ}
     (hf : LinearPMap.IsArakiAdmissible f fHat C) (a : ℂ) :

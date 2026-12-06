@@ -902,4 +902,10 @@ theorem nonvacuity_financial_network_witness :
     fun i ↦ by simp [p], fun i ↦ by simp [β], fun i ↦ by simp [ubarV],
     hDp_sub_β, hr_nonneg, hinv, heq, hopen, hmplus⟩
 
+attribute [nolint defsWithUnderscore]
+  maximalPositiveInvariantRegion totalCashInjection IsFeasibleCashInjection
+  IsMinimalCashInjection sampleX0 sampleV l2Norm assetAllocationObjective HasColSumsAtMostOne
+  SatisfiesEquilibriumConstraint IsFeasibleAssetMatrix Alg1State alg1Step alg1Traj
+  uniformCrossHoldingMatrix ex3C ex3UbarV ex3p ex3β ex3SampleD
+
 end Papers.arxiv_2501_12156

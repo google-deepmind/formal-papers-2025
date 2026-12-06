@@ -22,9 +22,9 @@ import Mathlib.Data.Fintype.Basic
 Formalizes Section 2 of Schmid–Tohmé–Chin (`arXiv:2510.23580`), together with the vertex-set
 combinatorics of paths used in Section 6:
 - `roots`: the set $r(Q)$ of root vertices (vertices with no incoming arrows).
-- `roots_nonempty` (Lemma 2.1, `\label{res:2-1}`): every nonempty finite acyclic quiver has at
+- `roots_nonempty` (Lemma 2.1): every nonempty finite acyclic quiver has at
   least one root.
-- `wellFounded_incoming` and `dist` (Definition 2.2, `\label{res:2-2}`): distance from the roots
+- `wellFounded_incoming` and `dist` (Definition 2.2): distance from the roots
   defined recursively by $\mathrm{dist}(v) = 0$ on roots and
   $\mathrm{dist}(v) = 1 + \max \{ \mathrm{dist}(u) \mid u \to v \}$ otherwise, together with
   strict monotonicity along arrows and paths and the characterization $\mathrm{dist}(v) = 0 \iff
@@ -96,14 +96,14 @@ theorem wellFounded_incoming [Finite Q] (hQ : Quiver.IsAcyclic Q) :
   refine ⟨fun v ↦ acc_incoming_of_length_le (Fintype.card Q) v fun w p ↦ ?_⟩
   exact Nat.le_of_lt (hQ.length_lt_card p)
 
-/-- Lemma 2.1 (`\label{res:2-1}`): if $Q$ is a nonempty finite quiver without cycles, then the
+/-- Lemma 2.1: if $Q$ is a nonempty finite quiver without cycles, then the
 root set $r(Q)$ is nonempty. -/
 theorem roots_nonempty [Finite Q] [Nonempty Q] (hQ : Quiver.IsAcyclic Q) :
     (roots Q).Nonempty := by
   obtain ⟨r, -, hr_min⟩ := (wellFounded_incoming hQ).has_min Set.univ Set.univ_nonempty
   exact ⟨r, fun u ↦ ⟨fun a ↦ hr_min u (Set.mem_univ u) ⟨a⟩⟩⟩
 
-/-- Definition 2.2 (`\label{res:2-2}`): distance $\mathrm{dist} : Q_0 \to \mathbb{N}$ from the
+/-- Definition 2.2: distance $\mathrm{dist} : Q_0 \to \mathbb{N}$ from the
 roots of a finite acyclic quiver $Q$, defined recursively by $\mathrm{dist}(v) = 0$ if $v \in r(Q)$
 and $\mathrm{dist}(v) = 1 + \max \{ \mathrm{dist}(u) \mid u \to v \}$ otherwise. -/
 noncomputable def dist [Finite Q] (hQ : Quiver.IsAcyclic Q) : Q → ℕ :=
@@ -150,7 +150,7 @@ theorem dist_lt_of_length_pos [Finite Q] (hQ : Quiver.IsAcyclic Q) {u v : Q}
     | cons q' e' =>
       exact Nat.lt_trans (ih (by simp)) (dist_lt_of_arrow hQ e)
 
-/-- Definition 2.2 (`\label{res:2-2}`, line 260): roots are precisely the vertices of distance $0$.
+/-- Definition 2.2 (line 260): roots are precisely the vertices of distance $0$.
 -/
 theorem dist_eq_zero_iff_mem_roots [Finite Q] (hQ : Quiver.IsAcyclic Q) {v : Q} :
     dist hQ v = 0 ↔ v ∈ roots Q := by
@@ -158,7 +158,7 @@ theorem dist_eq_zero_iff_mem_roots [Finite Q] (hQ : Quiver.IsAcyclic Q) {v : Q} 
   have hlt := dist_lt_of_arrow hQ a
   omega
 
-/-- Explicit recursive formula of Definition 2.2 (`\label{res:2-2}`, lines 251–253): if $v$ is not
+/-- Explicit recursive formula of Definition 2.2 (lines 251–253): if $v$ is not
 a root, then $\mathrm{dist}(v) = 1 + \max \{ \mathrm{dist}(u) \mid u \to v \}$. -/
 theorem dist_eq_one_add_sup_of_not_mem_roots [Fintype Q] (hQ : Quiver.IsAcyclic Q) {v : Q}
     [DecidablePred fun u : Q ↦ Nonempty (u ⟶ v)] (hv : v ∉ roots Q) :

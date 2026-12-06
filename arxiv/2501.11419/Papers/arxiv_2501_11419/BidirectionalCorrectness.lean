@@ -992,4 +992,6 @@ theorem ln_path_planning_nonvacuity :
     · exact ⟨(walkReverseEquiv (N.zeroSourceFees 0).graph 0 3).symm q, hpath, hlow,
         by rw [hcs, hfee]⟩
 
+attribute [nolint defsWithUnderscore] alg2Step alg2
+
 end Papers.arxiv_2501_11419

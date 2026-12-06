@@ -47,14 +47,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "Section 3.3 (line 390) width threshold n <= 2*ceil(log2 W) countered at W=3, n=4 (erratum_w3_n4_exceeds_W, erratum_w3_n4_sortObj_not_isExact_forall, erratum_w3_n4_sortObj_not_isExact, erratum_w3_n4_partialObj_not_isExact, erratum_w3_n4_sortObjRestrict_not_isExact) and sharply proved for n <= 2*floor(log2 W)+1 (mwisp_dd_exact_of_le_two_mul_log_add_one) plus strict n < 2*ceil(log2 W) (mwisp_dd_exact_of_lt_two_mul_clog); see README.md ## Formalization Notes."
+  divergences: "Section 3.3 (line 390) width threshold n <= 2*ceil(log2 W) countered at W=3, n=4 (erratum_w3_n4_exceeds_W, erratum_w3_n4_sortObj_not_isExact_forall, erratum_w3_n4_sortObj_not_isExact, erratum_w3_n4_partialObj_not_isExact, erratum_w3_n4_sortObjRestrict_not_isExact) and sharply proved for n <= 2*floor(log2 W)+1 (mwisp_dd_exact_of_le_two_mul_log_add_one) plus strict n < 2*ceil(log2 W) (mwisp_dd_exact_of_lt_two_mul_clog); Section 3.3 (line 397) adaptive cluster count n_c = Max(R/2, 1) uses natural-number floor division R / 2 (adaptiveClusterCount_eq_natFloor_real); see README.md ## Formalization Notes."
 
 review:
   status: "agent-reviewed"

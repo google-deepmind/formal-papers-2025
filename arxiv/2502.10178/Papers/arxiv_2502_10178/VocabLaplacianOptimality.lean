@@ -56,10 +56,12 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 From `arXiv:2502.10178`:
 - `background.tex`:
   general-alphabet next-token Bayesian cross-entropy loss and add-`β` Laplacian smoothing.
-- `theory.tex` (`\label{sec:main_thm}` Remark): KL divergence as excess cross-entropy penalty
+- `theory.tex` (`sec:main_thm` Remark): KL divergence as excess cross-entropy penalty
   for general finite state space `Fin S`.
 - `appendix.tex`: Bayesian optimality of add-`β` Laplacian smoothing
-  extended from binary sequences to arbitrary finite alphabets (`0 < S`).
+  extended from binary sequences to arbitrary finite alphabets (`0 < S`) for order `k = 1` and
+  uniform initial distribution (see `VocabOrderKOptimality.lean` for arbitrary order `k : ℕ`
+  and arbitrary kernel-independent initial distribution `ν : PMF (Fin k → Fin S)`).
 -/
 
 public section

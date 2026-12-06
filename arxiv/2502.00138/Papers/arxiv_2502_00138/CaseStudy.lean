@@ -33,9 +33,9 @@ The development is organized into six parts:
    inputs/outputs, execution-order dependencies, worker read/write effects, and transitive checker
    authorisation.
 3. **Isolated authorisation and execution (Scenario 1)**: the workflow statements of SURF, Amy,
-   St. Antonius, and Disruptor Dan, together with single-evaluation `wfsEval 8` derivations proving
-   permission and the four data-plane effects for `stAntoniusCountAct`, static invalidity for
-   `danPoisonedCountAct` and `amyPrematureEndAct`, and permission/effect for `amyEndAct`.
+   St. Antonius, and Disruptor Dan, together with single-evaluation `wfsEval 30000` derivations
+   proving permission and the four data-plane effects for `stAntoniusCountAct`, static invalidity
+   for `danPoisonedCountAct` and `amyPrematureEndAct`, and permission/effect for `amyEndAct`.
 4. **Distributed workflow execution (Scenario 2)**: Bob's four-step consented-patient workflow
    (`bob 1`), SURF's execution of Step 2 (`surf 2`), and St. Antonius's execution/authorisations
    (`st-antonius 4`), proving validity and enumerated effects for `bobStep4Act`.
@@ -80,7 +80,7 @@ The development is organized into six parts:
   break-the-glass pause/resume): Section 6 (Usage Scenarios) of `arXiv:2502.00138v5`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_00138
 
@@ -121,7 +121,7 @@ private theorem agreed_runtime_eq_empty_of_agreedList_nil (eval : Policy → Lis
 /-! ### Framework Illustrative Examples -/
 
 /-- Illustrative message authored by Amy carrying `egPolicy1` (`error if bob reads data1.`). -/
-def egAmyMessage : Message := ⟨.leaf "amy", egPolicy1⟩
+@[expose] def egAmyMessage : Message := ⟨.leaf "amy", egPolicy1⟩
 
 /-- The author of `egAmyMessage` is `amy`. -/
 theorem egAmyMessage_author : egAmyMessage.author = .leaf "amy" := rfl
@@ -131,11 +131,11 @@ theorem egAmyMessage_author : egAmyMessage.author = .leaf "amy" := rfl
 theorem extract_egAmyMessage_eq : extract [egAmyMessage] = egPolicy3 := rfl
 
 /-- Illustrative message authored by Bob unconditionally stating `bob reads data1.`. -/
-def egBobReadMessage : Message := ⟨.leaf "bob", [groundSafeRule bobReadsData1 []]⟩
+@[expose] def egBobReadMessage : Message := ⟨.leaf "bob", [groundSafeRule bobReadsData1 []]⟩
 
 /-- Illustrative action in which Bob acts on basis `egAmyMessage` with extra message
 `egBobReadMessage`. -/
-def egBobAction : Action := ⟨.leaf "bob", egAmyMessage, [egBobReadMessage]⟩
+@[expose] def egBobAction : Action := ⟨.leaf "bob", egAmyMessage, [egBobReadMessage]⟩
 
 /-- The actor of `egBobAction` is `bob`. -/
 theorem egBobAction_actor : egBobAction.actor = .leaf "bob" := rfl
@@ -190,94 +190,109 @@ theorem effectOf_egBobAction_iff (e : Agent × Fact) :
   rw [effectOf_runtime_iff (wfsEval 10) egBobAction e runtimeEnumEffectsOf_egBobAction,
     List.mem_singleton]
 
+/-- Literal printed basis from Example 3.3 (`error if bob reads data.`), contrasting with `data1`
+in Examples 3.2 and 3.10. -/
+@[expose] def egBobActionLiteralEx33 : Action :=
+  ⟨.leaf "bob",
+    ⟨.leaf "amy", [groundSafeRule errorFact
+      [(.pos, .trueAtom (.node [litAtom "bob", litAtom "reads", litAtom "data"]))]]⟩,
+    [egBobReadMessage]⟩
+
+/-- Under Example 3.3's literal `data` typo, `egBobActionLiteralEx33` remains statically valid
+because `bob reads data1` does not match `bob reads data`. -/
+theorem validAct_egBobActionLiteralEx33 :
+    (runtimeOntology (wfsEval 10)).ValidAct egBobActionLiteralEx33 := by
+  rw [validAct_runtime_iff]; decide
+
 /-! ### Brane Entities, Fact Builders, and Initial Agreement (`consortium 1`) -/
 
-/-- Bounded well-founded Slick evaluator (`bound = 8`) used across the Brane case study. -/
-def braneEval : Policy → List Fact := wfsEval 8
+/-- Bounded well-founded Slick evaluator (`bound = 30000`, matching Section 4.5) used across the
+Brane case study. -/
+@[expose] def braneEval : Policy → List Fact := wfsEval 30000
 
-/-- Pointwise evaluation equation relating `braneEval` to `wfsEval 8`. -/
-theorem braneEval_apply (p : Policy) : braneEval p = wfsEval 8 p := rfl
+/-- Pointwise evaluation equation relating `braneEval` to `wfsEval 30000`. -/
+theorem braneEval_apply (p : Policy) : braneEval p = wfsEval 30000 p := rfl
 
 /-- Agreement-authoring consensus agent `consortium`. -/
-def consortiumAgent : Agent := .leaf "consortium"
+@[expose] def consortiumAgent : Agent := .leaf "consortium"
 /-- Dutch research-institute domain agent `surf`. -/
-def surfAgent : Agent := .leaf "surf"
+@[expose] def surfAgent : Agent := .leaf "surf"
 /-- Data-scientist agent `amy`. -/
-def amyAgent : Agent := .leaf "amy"
+@[expose] def amyAgent : Agent := .leaf "amy"
 /-- Hospital domain agent `st-antonius`. -/
-def stAntoniusAgent : Agent := .leaf "st-antonius"
+@[expose] def stAntoniusAgent : Agent := .leaf "st-antonius"
 /-- Unauthorised challenger agent `dan`. -/
-def danAgent : Agent := .leaf "dan"
+@[expose] def danAgent : Agent := .leaf "dan"
 /-- Bookkeeper / downstream data-scientist agent `bob`. -/
-def bobAgent : Agent := .leaf "bob"
+@[expose] def bobAgent : Agent := .leaf "bob"
 
 /-- Zero-input utility task driven by `surf`: `(surf utils)`. -/
-def surfUtilsTask : Fact := .node [.leaf "surf", .leaf "utils"]
+@[expose] def surfUtilsTask : Fact := .node [.leaf "surf", .leaf "utils"]
 /-- Hospital dataset-providing task driven by `st-antonius`: `(st-antonius patients-2024)`. -/
-def stAntoniusPatientsTask : Fact := .node [.leaf "st-antonius", .leaf "patients-2024"]
+@[expose] def stAntoniusPatientsTask : Fact := .node [.leaf "st-antonius", .leaf "patients-2024"]
 /-- Patient-counting task driven by `amy`: `(amy count-patients)`. -/
-def amyCountPatientsTask : Fact := .node [.leaf "amy", .leaf "count-patients"]
+@[expose] def amyCountPatientsTask : Fact := .node [.leaf "amy", .leaf "count-patients"]
 /-- Terminal read task driven by `amy`: `(amy end)`. -/
-def amyEndTask : Fact := .node [.leaf "amy", .leaf "end"]
+@[expose] def amyEndTask : Fact := .node [.leaf "amy", .leaf "end"]
 /-- Downstream report task driven by `bob`: `(bob report)`. -/
-def bobReportTask : Fact := .node [.leaf "bob", .leaf "report"]
+@[expose] def bobReportTask : Fact := .node [.leaf "bob", .leaf "report"]
 /-- Scenario 2 Step 1 task driven by `bob`: `(bob step1)`. -/
-def bobStep1Task : Fact := .node [.leaf "bob", .leaf "step1"]
+@[expose] def bobStep1Task : Fact := .node [.leaf "bob", .leaf "step1"]
 /-- Scenario 2 Step 2 task driven by `bob`: `(bob step2)`. -/
-def bobStep2Task : Fact := .node [.leaf "bob", .leaf "step2"]
+@[expose] def bobStep2Task : Fact := .node [.leaf "bob", .leaf "step2"]
 /-- Scenario 2 Step 3 task driven by `bob`: `(bob step3)`. -/
-def bobStep3Task : Fact := .node [.leaf "bob", .leaf "step3"]
+@[expose] def bobStep3Task : Fact := .node [.leaf "bob", .leaf "step3"]
 /-- Scenario 2 Step 4 task driven by `bob`: `(bob step4)`. -/
-def bobStep4Task : Fact := .node [.leaf "bob", .leaf "step4"]
+@[expose] def bobStep4Task : Fact := .node [.leaf "bob", .leaf "step4"]
 
 /-- Variable `((surf utils) entry-count)`. -/
-def entryCountVar : Fact := .node [surfUtilsTask, .leaf "entry-count"]
+@[expose] def entryCountVar : Fact := .node [surfUtilsTask, .leaf "entry-count"]
 /-- Variable `((st-antonius patients-2024) patients)`. -/
-def patientsVar : Fact := .node [stAntoniusPatientsTask, .leaf "patients"]
+@[expose] def patientsVar : Fact := .node [stAntoniusPatientsTask, .leaf "patients"]
 /-- Variable `((amy count-patients) num-patients)`. -/
-def numPatientsVar : Fact := .node [amyCountPatientsTask, .leaf "num-patients"]
+@[expose] def numPatientsVar : Fact := .node [amyCountPatientsTask, .leaf "num-patients"]
 /-- Variable `((bob step1) filter-consented)`. -/
-def filterConsentedVar : Fact := .node [bobStep1Task, .leaf "filter-consented"]
+@[expose] def filterConsentedVar : Fact := .node [bobStep1Task, .leaf "filter-consented"]
 /-- Variable `((bob step2) consented)`. -/
-def consentedVar : Fact := .node [bobStep2Task, .leaf "consented"]
+@[expose] def consentedVar : Fact := .node [bobStep2Task, .leaf "consented"]
 /-- Variable `((bob step3) num-consented)`. -/
-def numConsentedVar : Fact := .node [bobStep3Task, .leaf "num-consented"]
+@[expose] def numConsentedVar : Fact := .node [bobStep3Task, .leaf "num-consented"]
 
 /-- Ground Slick fact `sayer says f`. -/
-def braneSays (sayer f : Fact) : Fact := .node [sayer, .leaf "says", f]
+@[expose] def braneSays (sayer f : Fact) : Fact := .node [sayer, .leaf "says", f]
 /-- Ground Slick fact `task has output lbl`. -/
-def braneHasOutput (t : Fact) (lbl : String) : Fact :=
+@[expose] def braneHasOutput (t : Fact) (lbl : String) : Fact :=
   .node [t, .leaf "has", .leaf "output", .leaf lbl]
 /-- Ground Slick fact `task has input var`. -/
-def braneHasInput (t v : Fact) : Fact := .node [t, .leaf "has", .leaf "input", v]
+@[expose] def braneHasInput (t v : Fact) : Fact := .node [t, .leaf "has", .leaf "input", v]
 /-- Ground Slick fact `task executed`. -/
-def braneExecuted (t : Fact) : Fact := .node [t, .leaf "executed"]
+@[expose] def braneExecuted (t : Fact) : Fact := .node [t, .leaf "executed"]
 /-- Ground Slick fact `checker controls var`. -/
-def braneControls (c v : Fact) : Fact := .node [c, .leaf "controls", v]
+@[expose] def braneControls (c v : Fact) : Fact := .node [c, .leaf "controls", v]
 /-- Ground Slick fact `var involves checker`. -/
-def braneInvolves (v c : Fact) : Fact := .node [v, .leaf "involves", c]
+@[expose] def braneInvolves (v c : Fact) : Fact := .node [v, .leaf "involves", c]
 /-- Ground Slick fact `worker reads var`. -/
-def braneReads (w v : Fact) : Fact := .node [w, .leaf "reads", v]
+@[expose] def braneReads (w v : Fact) : Fact := .node [w, .leaf "reads", v]
 /-- Ground Slick fact `worker writes var`. -/
-def braneWrites (w v : Fact) : Fact := .node [w, .leaf "writes", v]
+@[expose] def braneWrites (w v : Fact) : Fact := .node [w, .leaf "writes", v]
 /-- Ground Slick fact `authorise read of var for task by worker`. -/
-def braneAuthoriseRead (v t w : Fact) : Fact :=
+@[expose] def braneAuthoriseRead (v t w : Fact) : Fact :=
   .node [.leaf "authorise", .leaf "read", .leaf "of", v, .leaf "for", t, .leaf "by", w]
 /-- Ground Slick fact `var is insensitive`. -/
-def braneInsensitive (v : Fact) : Fact := .node [v, .leaf "is", .leaf "insensitive"]
+@[expose] def braneInsensitive (v : Fact) : Fact := .node [v, .leaf "is", .leaf "insensitive"]
 /-- Ground Slick diagnostic fact for an unauthorised read by `w` of `v` involving `c`. -/
-def braneIllegalRead (w v c : Fact) : Fact :=
+@[expose] def braneIllegalRead (w v c : Fact) : Fact :=
   .node [.leaf "error",
     .node [.leaf "illegal", .leaf "read", .leaf "by", w, .leaf "of", v,
       .leaf "without", c, .leaf "authorisation"]]
 
 /-- Initial agreement rule 1: `error if error Reason.` -/
-def consortium1Rule1 : SafeRule :=
+@[expose] def consortium1Rule1 : SafeRule :=
   mkSafeRule ⟨litAtom "error",
     [(.pos, .trueAtom (.node [litAtom "error", varAtom "Reason"]))]⟩
 
 /-- Initial agreement rule 2: forbids nested `Sayer says (Agent says Fact)`. -/
-def consortium1Rule2 : SafeRule :=
+@[expose] def consortium1Rule2 : SafeRule :=
   mkSafeRule ⟨.node [litAtom "error", .node [litAtom "illegal",
       .node [varAtom "Sayer", litAtom "says",
         .node [varAtom "Agent", litAtom "says", varAtom "Fact"]]]],
@@ -285,7 +300,7 @@ def consortium1Rule2 : SafeRule :=
       .node [varAtom "Agent", litAtom "says", varAtom "Fact"]]))]⟩
 
 /-- Initial agreement rule 3: forbids distinct simultaneous actors `X` and `Y`. -/
-def consortium1Rule3 : SafeRule :=
+@[expose] def consortium1Rule3 : SafeRule :=
   mkSafeRule ⟨.node [litAtom "error",
       .node [litAtom "two", litAtom "actors", varAtom "X", litAtom "also", varAtom "Y"]],
     [(.pos, .trueAtom (.node [litAtom "actor", varAtom "X"])),
@@ -293,7 +308,7 @@ def consortium1Rule3 : SafeRule :=
      (.pos, .diff [varAtom "X", varAtom "Y"])]⟩
 
 /-- Initial agreement rule 4: only driver `Driver` may declare inputs of `(Driver Name)`. -/
-def consortium1Rule4 : SafeRule :=
+@[expose] def consortium1Rule4 : SafeRule :=
   mkSafeRule ⟨.node [litAtom "error",
       .node [varAtom "Sayer", litAtom "defined", litAtom "input", varAtom "Variable",
         litAtom "for", .node [varAtom "Driver", varAtom "Name"], litAtom "illegally"]],
@@ -303,7 +318,7 @@ def consortium1Rule4 : SafeRule :=
      (.pos, .diff [varAtom "Sayer", varAtom "Driver"])]⟩
 
 /-- Initial agreement rule 5: only driver `Driver` may declare outputs of `(Driver Name)`. -/
-def consortium1Rule5 : SafeRule :=
+@[expose] def consortium1Rule5 : SafeRule :=
   mkSafeRule ⟨.node [litAtom "error",
       .node [varAtom "Sayer", litAtom "defined", litAtom "output", varAtom "Label",
         litAtom "for", .node [varAtom "Driver", varAtom "Name"], litAtom "illegally"]],
@@ -314,7 +329,7 @@ def consortium1Rule5 : SafeRule :=
 
 /-- Initial agreement rule 6: forbids executing `Task2` when its input task `Task1` is not
 executed. -/
-def consortium1Rule6 : SafeRule :=
+@[expose] def consortium1Rule6 : SafeRule :=
   mkSafeRule ⟨.node [litAtom "error",
       .node [litAtom "illegal", .node [varAtom "Task2", litAtom "executed"],
         litAtom "when", litAtom "input", .node [varAtom "Task1", varAtom "Label"],
@@ -325,7 +340,7 @@ def consortium1Rule6 : SafeRule :=
      (.neg, .trueAtom (.node [varAtom "Task1", litAtom "executed"]))]⟩
 
 /-- Initial agreement rule 7: infers `Worker reads Variable` for executed tasks of the actor. -/
-def consortium1Rule7 : SafeRule :=
+@[expose] def consortium1Rule7 : SafeRule :=
   mkSafeRule ⟨.node [varAtom "Worker", litAtom "reads", varAtom "Variable"],
     [(.pos, .trueAtom (.node [varAtom "Task", litAtom "has", litAtom "input", varAtom "Variable"])),
      (.pos, .trueAtom (.node [litAtom "actor", varAtom "Worker"])),
@@ -334,7 +349,7 @@ def consortium1Rule7 : SafeRule :=
 
 /-- Initial agreement rule 8: infers `Worker writes (Task Label)` for executed tasks of the
 actor. -/
-def consortium1Rule8 : SafeRule :=
+@[expose] def consortium1Rule8 : SafeRule :=
   mkSafeRule ⟨.node [varAtom "Worker", litAtom "writes",
       .node [varAtom "Task", varAtom "Label"]],
     [(.pos, .trueAtom (.node [varAtom "Task", litAtom "has", litAtom "output", varAtom "Label"])),
@@ -344,7 +359,7 @@ def consortium1Rule8 : SafeRule :=
 
 /-- Initial agreement rule 9: prevents non-`consortium` agents from forging `reads`/`writes`
 effects. -/
-def consortium1Rule9 : SafeRule :=
+@[expose] def consortium1Rule9 : SafeRule :=
   mkSafeRule ⟨.node [litAtom "error",
       .node [litAtom "illegal", .node [varAtom "Worker", varAtom "Verb", varAtom "Variable"],
         litAtom "mimicking", litAtom "effect"]],
@@ -355,7 +370,7 @@ def consortium1Rule9 : SafeRule :=
 
 /-- Initial agreement rule 10: forbids reading a variable involving `Checker` without
 `Checker`'s authorisation. -/
-def consortium1Rule10 : SafeRule :=
+@[expose] def consortium1Rule10 : SafeRule :=
   mkSafeRule ⟨.node [litAtom "error",
       .node [litAtom "illegal", litAtom "read", litAtom "by", varAtom "Worker",
         litAtom "of", varAtom "Variable", litAtom "without", varAtom "Checker",
@@ -370,12 +385,12 @@ def consortium1Rule10 : SafeRule :=
         litAtom "for", varAtom "Task", litAtom "by", varAtom "Worker"]]))]⟩
 
 /-- Initial agreement rule 11a: `Checker controls Variable` implies `Variable involves Checker`. -/
-def consortium1Rule11a : SafeRule :=
+@[expose] def consortium1Rule11a : SafeRule :=
   mkSafeRule ⟨.node [varAtom "Variable", litAtom "involves", varAtom "Checker"],
     [(.pos, .trueAtom (.node [varAtom "Checker", litAtom "controls", varAtom "Variable"]))]⟩
 
 /-- Initial agreement rule 11b: checker involvement propagates from task inputs to task outputs. -/
-def consortium1Rule11b : SafeRule :=
+@[expose] def consortium1Rule11b : SafeRule :=
   mkSafeRule ⟨.node [.node [varAtom "Task", varAtom "Label"],
       litAtom "involves", varAtom "Checker"],
     [(.pos, .trueAtom (.node [varAtom "Variable", litAtom "involves", varAtom "Checker"])),
@@ -384,13 +399,13 @@ def consortium1Rule11b : SafeRule :=
 
 /-- Complete Brane initial agreement policy (`consortium 1`) containing all 12 distinct Slick
 rules. -/
-def consortium1Policy : Policy :=
+@[expose] def consortium1Policy : Policy :=
   [consortium1Rule1, consortium1Rule2, consortium1Rule3, consortium1Rule4, consortium1Rule5,
    consortium1Rule6, consortium1Rule7, consortium1Rule8, consortium1Rule9, consortium1Rule10,
    consortium1Rule11a, consortium1Rule11b]
 
 /-- Initial agreement message `consortium 1` authored by `consortium`. -/
-def consortium1Msg : Message := ⟨consortiumAgent, consortium1Policy⟩
+@[expose] def consortium1Msg : Message := ⟨consortiumAgent, consortium1Policy⟩
 
 /-- Every rule in `consortium1Policy` is syntactically range-restricted. -/
 theorem consortium1Policy_all_rangeRestricted :
@@ -399,14 +414,14 @@ theorem consortium1Policy_all_rangeRestricted :
 /-! ### Scenario 1: Isolated Authorisation and Execution -/
 
 /-- Statement `surf 1`: defines and executes `(surf utils)` outputting `entry-count`. -/
-def surf1Msg : Message :=
+@[expose] def surf1Msg : Message :=
   ⟨surfAgent,
     [groundSafeRule (braneHasOutput surfUtilsTask "entry-count") [],
      groundSafeRule (braneExecuted surfUtilsTask) []]⟩
 
 /-- Statement `amy 1`: defines workflow task `(amy count-patients)` reading `entry-count` and
 `patients` and outputting `num-patients`. -/
-def amy1Msg : Message :=
+@[expose] def amy1Msg : Message :=
   ⟨amyAgent,
     [groundSafeRule (braneHasInput amyCountPatientsTask entryCountVar) [],
      groundSafeRule (braneHasInput amyCountPatientsTask patientsVar) [],
@@ -414,56 +429,56 @@ def amy1Msg : Message :=
 
 /-- Statement `st-antonius 1`: defines, asserts control over, and executes
 `(st-antonius patients-2024)`. -/
-def stAntonius1Msg : Message :=
+@[expose] def stAntonius1Msg : Message :=
   ⟨stAntoniusAgent,
     [groundSafeRule (braneHasOutput stAntoniusPatientsTask "patients") [],
      groundSafeRule (braneControls stAntoniusAgent patientsVar) [],
      groundSafeRule (braneExecuted stAntoniusPatientsTask) []]⟩
 
 /-- Statement `dan 1`: Disruptor Dan attempts to assert control over `patients`. -/
-def dan1Msg : Message :=
+@[expose] def dan1Msg : Message :=
   ⟨danAgent, [groundSafeRule (braneControls danAgent patientsVar) []]⟩
 
 /-- Statement `st-antonius 2`: authorises `st-antonius` to read `patients` in `(amy count-patients)`
 and declares `(amy count-patients)` executed. -/
-def stAntonius2Msg : Message :=
+@[expose] def stAntonius2Msg : Message :=
   ⟨stAntoniusAgent,
     [groundSafeRule (braneAuthoriseRead patientsVar amyCountPatientsTask stAntoniusAgent) [],
      groundSafeRule (braneExecuted amyCountPatientsTask) []]⟩
 
 /-- Statement `amy 2`: defines and executes terminal read task `(amy end)` taking `num-patients`
 as input. -/
-def amy2Msg : Message :=
+@[expose] def amy2Msg : Message :=
   ⟨amyAgent,
     [groundSafeRule (braneHasInput amyEndTask numPatientsVar) [],
      groundSafeRule (braneExecuted amyEndTask) []]⟩
 
 /-- Statement `st-antonius 3`: authorises `amy` to read `num-patients` in `(amy end)`. -/
-def stAntonius3Msg : Message :=
+@[expose] def stAntonius3Msg : Message :=
   ⟨stAntoniusAgent,
     [groundSafeRule (braneAuthoriseRead numPatientsVar amyEndTask amyAgent) []]⟩
 
 /-- St. Antonius's action executing `(amy count-patients)` without Dan's `dan 1`. -/
-def stAntoniusCountAct : Action :=
+@[expose] def stAntoniusCountAct : Action :=
   ⟨stAntoniusAgent, consortium1Msg, [surf1Msg, amy1Msg, stAntonius1Msg, stAntonius2Msg]⟩
 
 /-- Counterfactual action poisoning `stAntoniusCountAct` with `dan 1` lacking Dan's
 authorisation. -/
-def danPoisonedCountAct : Action :=
+@[expose] def danPoisonedCountAct : Action :=
   ⟨stAntoniusAgent, consortium1Msg, [surf1Msg, amy1Msg, stAntonius1Msg, dan1Msg, stAntonius2Msg]⟩
 
 /-- Amy's premature attempt at `(amy end)` omitting `st-antonius 3`. -/
-def amyPrematureEndAct : Action :=
+@[expose] def amyPrematureEndAct : Action :=
   ⟨amyAgent, consortium1Msg, [surf1Msg, amy1Msg, stAntonius1Msg, stAntonius2Msg, amy2Msg]⟩
 
 /-- Amy's complete action executing `(amy end)` with `st-antonius 3`. -/
-def amyEndAct : Action :=
+@[expose] def amyEndAct : Action :=
   ⟨amyAgent, consortium1Msg,
     [surf1Msg, amy1Msg, stAntonius1Msg, stAntonius2Msg, amy2Msg, stAntonius3Msg]⟩
 
 /-- Shared ground facts and `says`-reflections contributed by `surf 1`, `amy 1`, and
 `st-antonius 1`. -/
-def scenario1PreDanFacts : List Fact :=
+@[expose] def scenario1PreDanFacts : List Fact :=
   [braneHasOutput surfUtilsTask "entry-count",
    braneSays surfAgent (braneHasOutput surfUtilsTask "entry-count"),
    braneExecuted surfUtilsTask,
@@ -483,7 +498,7 @@ def scenario1PreDanFacts : List Fact :=
 
 /-- Shared ground facts and `says`-reflections contributed by `surf 1`, `amy 1`, `st-antonius 1`,
 and `st-antonius 2`. -/
-def scenario1BaseFacts : List Fact :=
+@[expose] def scenario1BaseFacts : List Fact :=
   scenario1PreDanFacts ++
   [braneAuthoriseRead patientsVar amyCountPatientsTask stAntoniusAgent,
    braneSays stAntoniusAgent
@@ -508,7 +523,8 @@ theorem wfsEval_extract_stAntoniusCountAct_eq :
        braneInvolves patientsVar stAntoniusAgent,
        braneSays consortiumAgent (braneInvolves patientsVar stAntoniusAgent),
        braneInvolves numPatientsVar stAntoniusAgent,
-       braneSays consortiumAgent (braneInvolves numPatientsVar stAntoniusAgent)] := by decide
+       braneSays consortiumAgent (braneInvolves numPatientsVar stAntoniusAgent)] := by
+  rw [braneEval_apply, wfsEval_eq_of_le (b₁ := 8) (by decide) (by decide)]; decide
 
 /-- The policy extracted from `stAntoniusCountAct` is Slick-valid under `braneEval`. -/
 theorem slickValid_extract_stAntoniusCountAct :
@@ -577,7 +593,8 @@ theorem wfsEval_extract_danPoisonedCountAct_eq :
        braneSays consortiumAgent (braneInvolves numPatientsVar stAntoniusAgent),
        braneSays consortiumAgent (braneInvolves numPatientsVar danAgent),
        errorFact,
-       braneSays consortiumAgent errorFact] := by decide
+       braneSays consortiumAgent errorFact] := by
+  rw [braneEval_apply, wfsEval_eq_of_le (b₁ := 8) (by decide) (by decide)]; decide
 
 /-- Including `dan 1` without Dan's authorisation renders `danPoisonedCountAct` statically
 invalid. -/
@@ -611,7 +628,8 @@ theorem wfsEval_extract_amyPrematureEndAct_eq :
        braneIllegalRead amyAgent numPatientsVar stAntoniusAgent,
        braneSays consortiumAgent (braneIllegalRead amyAgent numPatientsVar stAntoniusAgent),
        errorFact,
-       braneSays consortiumAgent errorFact] := by decide
+       braneSays consortiumAgent errorFact] := by
+  rw [braneEval_apply, wfsEval_eq_of_le (b₁ := 8) (by decide) (by decide)]; decide
 
 /-- Omitting `st-antonius 3` leaves `amyPrematureEndAct` statically invalid because
 `num-patients` transitively involves `st-antonius`. -/
@@ -642,7 +660,8 @@ theorem wfsEval_extract_amyEndAct_eq :
        braneInvolves patientsVar stAntoniusAgent,
        braneSays consortiumAgent (braneInvolves patientsVar stAntoniusAgent),
        braneInvolves numPatientsVar stAntoniusAgent,
-       braneSays consortiumAgent (braneInvolves numPatientsVar stAntoniusAgent)] := by decide
+       braneSays consortiumAgent (braneInvolves numPatientsVar stAntoniusAgent)] := by
+  rw [braneEval_apply, wfsEval_eq_of_le (b₁ := 8) (by decide) (by decide)]; decide
 
 /-- The policy extracted from `amyEndAct` is Slick-valid under `braneEval`. -/
 theorem slickValid_extract_amyEndAct :
@@ -675,7 +694,7 @@ theorem effectOf_amyEndAct_iff (e : Agent × Fact) :
 
 /-- Statement `bob 1`: defines Bob's four-step consented-patient workflow, conditional blanket
 authorisation rule, and execution of Steps 1 and 4. -/
-def bob1Msg : Message :=
+@[expose] def bob1Msg : Message :=
   ⟨bobAgent,
     [groundSafeRule (braneHasOutput bobStep1Task "filter-consented") [],
      groundSafeRule (braneHasInput bobStep2Task filterConsentedVar) [],
@@ -695,12 +714,12 @@ def bob1Msg : Message :=
      groundSafeRule (braneExecuted bobStep4Task) []]⟩
 
 /-- Statement `surf 2`: SURF states execution of Step 2 (`(bob step2)`). -/
-def surf2Msg : Message :=
+@[expose] def surf2Msg : Message :=
   ⟨surfAgent, [groundSafeRule (braneExecuted bobStep2Task) []]⟩
 
 /-- Statement `st-antonius 4`: St. Antonius states execution of Step 3 and authorises Steps 2, 3,
 and 4 for `surf`, `st-antonius`, and `bob` respectively. -/
-def stAntonius4Msg : Message :=
+@[expose] def stAntonius4Msg : Message :=
   ⟨stAntoniusAgent,
     [groundSafeRule (braneExecuted bobStep3Task) [],
      groundSafeRule (braneAuthoriseRead patientsVar bobStep2Task surfAgent) [],
@@ -708,7 +727,7 @@ def stAntonius4Msg : Message :=
      groundSafeRule (braneAuthoriseRead numConsentedVar bobStep4Task bobAgent) []]⟩
 
 /-- Bob's distributed workflow action enacting Step 1 and Step 4 under `consortium 1`. -/
-def bobStep4Act : Action :=
+@[expose] def bobStep4Act : Action :=
   ⟨bobAgent, consortium1Msg, [surf1Msg, stAntonius1Msg, bob1Msg, surf2Msg, stAntonius4Msg]⟩
 
 /-- Single kernel evaluation of `braneEval` on the policy extracted from `bobStep4Act`. -/
@@ -766,7 +785,8 @@ theorem wfsEval_extract_bobStep4Act_eq :
        braneInvolves consentedVar stAntoniusAgent,
        braneSays consortiumAgent (braneInvolves consentedVar stAntoniusAgent),
        braneInvolves numConsentedVar stAntoniusAgent,
-       braneSays consortiumAgent (braneInvolves numConsentedVar stAntoniusAgent)] := by decide
+       braneSays consortiumAgent (braneInvolves numConsentedVar stAntoniusAgent)] := by
+  rw [braneEval_apply, wfsEval_eq_of_le (b₁ := 8) (by decide) (by decide)]; decide
 
 /-- Action `bobStep4Act` is statically valid under `braneEval`. -/
 theorem validAct_bobStep4Act : (runtimeOntology braneEval).ValidAct bobStep4Act := by
@@ -792,11 +812,11 @@ theorem effectOf_bobStep4Act_iff (e : Agent × Fact) :
 /-! ### Scenario 5: Dynamic Agreement Amendment (`consortium 2`) and Insensitive Opt-Out -/
 
 /-- Agreement amendment rule granting `surf` direct involvement in `entry-count`. -/
-def consortium2SurfInvolvesRule : SafeRule :=
+@[expose] def consortium2SurfInvolvesRule : SafeRule :=
   groundSafeRule (braneInvolves entryCountVar surfAgent) []
 
 /-- Amended base `involves` rule conditioned on `not Checker says (Variable is insensitive)`. -/
-def consortium2InvolvesBaseRule : SafeRule :=
+@[expose] def consortium2InvolvesBaseRule : SafeRule :=
   mkSafeRule ⟨.node [varAtom "Variable", litAtom "involves", varAtom "Checker"],
     [(.pos, .trueAtom (.node [varAtom "Checker", litAtom "controls", varAtom "Variable"])),
      (.neg, .trueAtom (.node [varAtom "Checker", litAtom "says",
@@ -804,7 +824,7 @@ def consortium2InvolvesBaseRule : SafeRule :=
 
 /-- Amended inductive `involves` rule conditioned on `not Checker says ((Task Label) is
 insensitive)`. -/
-def consortium2InvolvesStepRule : SafeRule :=
+@[expose] def consortium2InvolvesStepRule : SafeRule :=
   mkSafeRule ⟨.node [.node [varAtom "Task", varAtom "Label"],
       litAtom "involves", varAtom "Checker"],
     [(.pos, .trueAtom (.node [varAtom "Variable", litAtom "involves", varAtom "Checker"])),
@@ -814,44 +834,44 @@ def consortium2InvolvesStepRule : SafeRule :=
       .node [.node [varAtom "Task", varAtom "Label"], litAtom "is", litAtom "insensitive"]]))]⟩
 
 /-- Complete amended policy `consortium 2` replacing the `involves` rules of `consortium 1`. -/
-def consortium2Policy : Policy :=
+@[expose] def consortium2Policy : Policy :=
   [consortium1Rule1, consortium1Rule2, consortium1Rule3, consortium1Rule4, consortium1Rule5,
    consortium1Rule6, consortium1Rule7, consortium1Rule8, consortium1Rule9, consortium1Rule10,
    consortium2SurfInvolvesRule, consortium2InvolvesBaseRule, consortium2InvolvesStepRule]
 
 /-- Amended agreement message `consortium 2` authored by `consortium`. -/
-def consortium2Msg : Message := ⟨consortiumAgent, consortium2Policy⟩
+@[expose] def consortium2Msg : Message := ⟨consortiumAgent, consortium2Policy⟩
 
 /-- Statement `st-antonius 7`: declares `((amy count-patients) num-patients)` insensitive. -/
-def stAntonius7Msg : Message :=
+@[expose] def stAntonius7Msg : Message :=
   ⟨stAntoniusAgent, [groundSafeRule (braneInsensitive numPatientsVar) []]⟩
 
 /-- SURF's authorisation allowing `bob` to read `num-patients` in `(bob report)`. -/
-def surfAuthoriseBobReportMsg : Message :=
+@[expose] def surfAuthoriseBobReportMsg : Message :=
   ⟨surfAgent, [groundSafeRule (braneAuthoriseRead numPatientsVar bobReportTask bobAgent) []]⟩
 
 /-- Bob's statement declaring and executing `(bob report)` with input `num-patients`. -/
-def bobReportMsg : Message :=
+@[expose] def bobReportMsg : Message :=
   ⟨bobAgent,
     [groundSafeRule (braneHasInput bobReportTask numPatientsVar) [],
      groundSafeRule (braneExecuted bobReportTask) []]⟩
 
 /-- Downstream action by Bob reading `num-patients` under `consortium 2` without any per-task
 authorisation from St. Antonius, relying on `st-antonius 7` (`is insensitive`). -/
-def bobReportAct : Action :=
+@[expose] def bobReportAct : Action :=
   ⟨bobAgent, consortium2Msg,
     [surf1Msg, amy1Msg, stAntonius1Msg, stAntonius2Msg, stAntonius7Msg,
       surfAuthoriseBobReportMsg, bobReportMsg]⟩
 
 /-- Counterfactual counterpart to `bobReportAct` omitting `stAntonius7Msg`. -/
-def bobReportNoInsensitiveAct : Action :=
+@[expose] def bobReportNoInsensitiveAct : Action :=
   ⟨bobAgent, consortium2Msg,
     [surf1Msg, amy1Msg, stAntonius1Msg, stAntonius2Msg,
       surfAuthoriseBobReportMsg, bobReportMsg]⟩
 
 /-- Counterfactual action repeating `stAntoniusCountAct` under `consortium 2` without SURF's
 authorisation for `entry-count`. -/
-def stAntoniusCountConsortium2Act : Action :=
+@[expose] def stAntoniusCountConsortium2Act : Action :=
   ⟨stAntoniusAgent, consortium2Msg, [surf1Msg, amy1Msg, stAntonius1Msg, stAntonius2Msg]⟩
 
 /-- Single kernel evaluation of `braneEval` on the policy extracted from `bobReportAct`. -/
@@ -875,7 +895,8 @@ theorem wfsEval_extract_bobReportAct_eq :
        braneInvolves patientsVar stAntoniusAgent,
        braneSays consortiumAgent (braneInvolves patientsVar stAntoniusAgent),
        braneInvolves numPatientsVar surfAgent,
-       braneSays consortiumAgent (braneInvolves numPatientsVar surfAgent)] := by decide
+       braneSays consortiumAgent (braneInvolves numPatientsVar surfAgent)] := by
+  rw [braneEval_apply, wfsEval_eq_of_le (b₁ := 8) (by decide) (by decide)]; decide
 
 /-- With `st-antonius 7`, `num-patients` no longer involves `st-antonius` in `bobReportAct`. -/
 theorem not_involves_stAntonius_bobReportAct :
@@ -928,7 +949,8 @@ theorem wfsEval_extract_bobReportNoInsensitiveAct_eq :
        braneIllegalRead bobAgent numPatientsVar stAntoniusAgent,
        braneSays consortiumAgent (braneIllegalRead bobAgent numPatientsVar stAntoniusAgent),
        errorFact,
-       braneSays consortiumAgent errorFact] := by decide
+       braneSays consortiumAgent errorFact] := by
+  rw [braneEval_apply, wfsEval_eq_of_le (b₁ := 8) (by decide) (by decide)]; decide
 
 /-- Without `st-antonius 7`, `num-patients` still involves `st-antonius` under `consortium 2`. -/
 theorem involves_stAntonius_bobReportNoInsensitiveAct :
@@ -940,10 +962,10 @@ theorem involves_stAntonius_bobReportNoInsensitiveAct :
 /-- Without `st-antonius 7`, `bobReportNoInsensitiveAct` is statically invalid and therefore
 prohibited in every configuration. -/
 theorem prohibited_bobReportNoInsensitiveAct (c : Config) :
-    (runtimeOntology braneEval).Prohibited c bobReportNoInsensitiveAct := by
-  apply (runtimeOntology braneEval).prohibited_of_not_validAct
-  rw [validAct_runtime_iff, wfsEval_extract_bobReportNoInsensitiveAct_eq]
-  decide
+    (runtimeOntology braneEval).Prohibited c bobReportNoInsensitiveAct :=
+  (runtimeOntology braneEval).prohibited_of_not_validAct c (by
+    rw [validAct_runtime_iff, wfsEval_extract_bobReportNoInsensitiveAct_eq]
+    decide)
 
 /-- Single kernel evaluation of `braneEval` on `stAntoniusCountConsortium2Act`. -/
 theorem wfsEval_extract_stAntoniusCountConsortium2Act_eq :
@@ -970,36 +992,52 @@ theorem wfsEval_extract_stAntoniusCountConsortium2Act_eq :
        braneInvolves numPatientsVar stAntoniusAgent,
        braneSays consortiumAgent (braneInvolves numPatientsVar stAntoniusAgent),
        errorFact,
-       braneSays consortiumAgent errorFact] := by decide
+       braneSays consortiumAgent errorFact] := by
+  rw [braneEval_apply, wfsEval_eq_of_le (b₁ := 8) (by decide) (by decide)]; decide
 
 /-- Under `consortium 2`, SURF regains control over `entry-count`, rendering
 `stAntoniusCountConsortium2Act` statically invalid and prohibited in every configuration. -/
 theorem prohibited_stAntoniusCountConsortium2Act (c : Config) :
-    (runtimeOntology braneEval).Prohibited c stAntoniusCountConsortium2Act := by
-  apply (runtimeOntology braneEval).prohibited_of_not_validAct
-  rw [validAct_runtime_iff, wfsEval_extract_stAntoniusCountConsortium2Act_eq]
+    (runtimeOntology braneEval).Prohibited c stAntoniusCountConsortium2Act :=
+  (runtimeOntology braneEval).prohibited_of_not_validAct c (by
+    rw [validAct_runtime_iff, wfsEval_extract_stAntoniusCountConsortium2Act_eq]
+    decide)
+
+/-- Literal `consortium 2` from Section 6.3.5 with `(surf utils) involves surf.` (task vs
+asset variable `entryCountVar`), failing to grant `surf` control over `entry-count`. -/
+@[expose] def consortium2LiteralMsg : Message :=
+  ⟨consortiumAgent,
+    consortium1Policy.take 10 ++ [groundSafeRule (braneInvolves surfUtilsTask surfAgent) [],
+      consortium2InvolvesBaseRule, consortium2InvolvesStepRule]⟩
+/-- Counterfactual `stAntoniusCountAct` based on `consortium2LiteralMsg`. -/
+@[expose] def stAntoniusCountConsortium2LiteralAct : Action :=
+  ⟨stAntoniusAgent, consortium2LiteralMsg, [surf1Msg, amy1Msg, stAntonius1Msg, stAntonius2Msg]⟩
+/-- Under `(surf utils) involves surf.`, `entry-count` does not involve `surf` and the action
+remains statically valid without SURF's authorisation. -/
+theorem validAct_stAntoniusCountConsortium2LiteralAct :
+    braneInvolves entryCountVar surfAgent ∉
+      braneEval (extract stAntoniusCountConsortium2LiteralAct.payload) ∧
+    (runtimeOntology braneEval).ValidAct stAntoniusCountConsortium2LiteralAct := by
+  rw [validAct_runtime_iff, braneEval_apply,
+    wfsEval_eq_of_le (b₁ := 8) (by decide) (by decide)]
   decide
 
 /-! ### Reachable End-to-End Trace -/
 
 /-- Runtime step recording a newly stated message in `s.config` and `s.views α`. -/
-def braneStateStep (s : System) (α : Agent) (m : Message) : System :=
+@[expose] def braneStateStep (s : System) (α : Agent) (m : Message) : System :=
   ⟨reconfigure s.config (.state m), updateView s.views α (m :: s.views α)⟩
-
 /-- Runtime step forwarding message `m` into agent `α`'s local view. -/
-def braneGossipStep (s : System) (α : Agent) (m : Message) : System :=
+@[expose] def braneGossipStep (s : System) (α : Agent) (m : Message) : System :=
   ⟨s.config, updateView s.views α (m :: s.views α)⟩
-
 /-- Runtime step dropping message `m` from agent `α`'s local view. -/
-def braneForgetStep (s : System) (α : Agent) (m : Message) : System :=
+@[expose] def braneForgetStep (s : System) (α : Agent) (m : Message) : System :=
   ⟨s.config, updateView s.views α ((s.views α).filter (· != m))⟩
-
 /-- Runtime step synchronously replacing the current agreement list with `M`. -/
-def braneAgreeStep (s : System) (M : List Message) : System :=
+@[expose] def braneAgreeStep (s : System) (M : List Message) : System :=
   ⟨reconfigure s.config (.agree M), s.views⟩
-
 /-- Runtime step enacting action `a`. -/
-def braneEnactStep (s : System) (a : Action) : System :=
+@[expose] def braneEnactStep (s : System) (a : Action) : System :=
   ⟨reconfigure s.config (.enact a), s.views⟩
 
 private theorem braneStateStep_config (s : System) (α : Agent) (m : Message) :
@@ -1048,10 +1086,10 @@ private theorem chain_enact {s₀ s : System} (h : UpdateChain s₀ s) (a : Acti
     UpdateChain s₀ (braneEnactStep s a) :=
   UpdateChain.step h (by
     change UpdateStep ⟨s.config, s.views⟩ ⟨reconfigure s.config (.enact a), s.views⟩
-    exact UpdateStep.enact hview)
+    exact UpdateStep.enactActor hview)
 
 /-- Runtime state reached immediately after St. Antonius enacts `stAntoniusCountAct`. -/
-def braneStateAfterStAntonius : System :=
+@[expose] def braneStateAfterStAntonius : System :=
   let s01 := braneStateStep initialSystem consortiumAgent consortium1Msg
   let s02 := braneGossipStep s01 stAntoniusAgent consortium1Msg
   let s03 := braneGossipStep s02 amyAgent consortium1Msg
@@ -1072,7 +1110,7 @@ def braneStateAfterStAntonius : System :=
   braneEnactStep s17 stAntoniusCountAct
 
 /-- Runtime state reached immediately after Amy enacts `amyEndAct`. -/
-def braneStateAfterAmy : System :=
+@[expose] def braneStateAfterAmy : System :=
   let s18 := braneStateStep braneStateAfterStAntonius amyAgent (actorMessage amyAgent)
   let s19 := braneStateStep s18 amyAgent amy2Msg
   let s20 := braneStateStep s19 stAntoniusAgent stAntonius3Msg
@@ -1081,12 +1119,12 @@ def braneStateAfterAmy : System :=
 
 /-- Runtime state reached after dynamically amending agreements from `[consortium 1]` to
 `[consortium 2]`. -/
-def braneStateAfterAgree2 : System :=
+@[expose] def braneStateAfterAgree2 : System :=
   let s22 := braneStateStep braneStateAfterAmy consortiumAgent consortium2Msg
   braneAgreeStep s22 [consortium2Msg]
 
 /-- Runtime state reached after Bob enacts `bobReportAct` under `consortium 2`. -/
-def braneStateAfterBob : System :=
+@[expose] def braneStateAfterBob : System :=
   let s23 := braneGossipStep braneStateAfterAgree2 bobAgent consortium2Msg
   let s24 := braneStateStep s23 bobAgent (actorMessage bobAgent)
   let s25 := braneGossipStep s24 bobAgent surf1Msg
@@ -1101,10 +1139,10 @@ def braneStateAfterBob : System :=
   braneEnactStep s33 bobReportAct
 
 /-- Runtime state reached when the administrator invokes emergency break-the-glass `agree []`. -/
-def braneStatePaused : System := braneAgreeStep braneStateAfterBob []
+@[expose] def braneStatePaused : System := braneAgreeStep braneStateAfterBob []
 
 /-- Runtime state reached when the administrator restores `[consortium2Msg]`. -/
-def braneStateRestored : System := braneAgreeStep braneStatePaused [consortium2Msg]
+@[expose] def braneStateRestored : System := braneAgreeStep braneStatePaused [consortium2Msg]
 
 /-- Multi-step transition chain from `initialSystem` to `braneStateAfterStAntonius`. -/
 theorem updateChain_init_to_stAntonius :
@@ -1183,17 +1221,6 @@ theorem updateChain_amy_to_agree2 :
 /-- Multi-step transition chain from `braneStateAfterAgree2` to `braneStateAfterBob`. -/
 theorem updateChain_agree2_to_bob :
     UpdateChain braneStateAfterAgree2 braneStateAfterBob := by
-  let s23 := braneGossipStep braneStateAfterAgree2 bobAgent consortium2Msg
-  let s24 := braneStateStep s23 bobAgent (actorMessage bobAgent)
-  let s25 := braneGossipStep s24 bobAgent surf1Msg
-  let s26 := braneGossipStep s25 bobAgent amy1Msg
-  let s27 := braneGossipStep s26 bobAgent stAntonius1Msg
-  let s28 := braneGossipStep s27 bobAgent stAntonius2Msg
-  let s29 := braneStateStep s28 stAntoniusAgent stAntonius7Msg
-  let s30 := braneGossipStep s29 bobAgent stAntonius7Msg
-  let s31 := braneStateStep s30 surfAgent surfAuthoriseBobReportMsg
-  let s32 := braneGossipStep s31 bobAgent surfAuthoriseBobReportMsg
-  let s33 := braneStateStep s32 bobAgent bobReportMsg
   have h23 := chain_gossip (UpdateChain.refl braneStateAfterAgree2) consortiumAgent bobAgent
     consortium2Msg (by decide)
   have h24 := chain_state h23 bobAgent (actorMessage bobAgent) (by decide) rfl
@@ -1346,10 +1373,12 @@ theorem permitted_bobReportAct_afterBob :
 /-- During the emergency break-the-glass pause (`agree []`), every action is prohibited in
 `braneStatePaused.config`. -/
 theorem prohibited_all_actions_when_paused (a : Action) :
-    (runtimeOntology braneEval).Prohibited braneStatePaused.config a := by
-  apply (runtimeOntology braneEval).prohibited_of_agreed_eq_empty
-  apply agreed_runtime_eq_empty_of_agreedList_nil
-  simp only [braneStatePaused, braneAgreeStep_config, reconfigure_agree]
+    (runtimeOntology braneEval).Prohibited braneStatePaused.config a :=
+  (runtimeOntology braneEval).prohibited_of_agreed_eq_empty
+    (by
+      apply agreed_runtime_eq_empty_of_agreedList_nil
+      simp only [braneStatePaused, braneAgreeStep_config, reconfigure_agree])
+    a
 
 /-- Restoring agreements to `[consortium2Msg]` restores permission of `bobReportAct` in
 `braneStateRestored.config` by `Ontology.prospection`. -/

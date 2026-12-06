@@ -37,7 +37,7 @@ coefficients, and finite-time forward trajectory approximations.
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-Proposition 3.10 eq. `(3.15)` (`\label{eq: derivative bound without extra decay}`).
+Proposition 3.10 eq. `(3.15)`.
 
 ## Formalization notes
 
@@ -60,7 +60,7 @@ local notation "E3" => EuclideanSpace ℝ (Fin 3)
 section TransverseApprox
 
 /-- `(x₀, x₀)` variational coefficient of the forward characteristic flow. -/
-@[expose] def jacCoeffA (η₀ τ : ℝ) (z : E3 × E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def jacCoeffA (η₀ τ : ℝ) (z : E3 × E3) : ℝ :=
   (fderiv ℝ (fun w : E3 × E3 ↦ charFlow 1 (transverseWaveField η₀) τ 0 w.1 w.2) z (e0, 0)).1 0
 
 /-- Unapplied definitional equality for `jacCoeffA`. -/
@@ -76,7 +76,7 @@ lemma jacCoeffA_def (η₀ τ : ℝ) :
         (e0, 0)).1 0 := rfl
 
 /-- `(x₀, p₁)` variational coefficient of the forward characteristic flow. -/
-@[expose] def jacCoeffB (η₀ τ : ℝ) (z : E3 × E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def jacCoeffB (η₀ τ : ℝ) (z : E3 × E3) : ℝ :=
   (fderiv ℝ (fun w : E3 × E3 ↦ charFlow 1 (transverseWaveField η₀) τ 0 w.1 w.2) z (0, e1)).1 0
 
 /-- Unapplied definitional equality for `jacCoeffB`. -/
@@ -92,7 +92,7 @@ lemma jacCoeffB_def (η₀ τ : ℝ) :
         (0, e1)).1 0 := rfl
 
 /-- `(p₁, x₀)` variational coefficient of the forward characteristic flow. -/
-@[expose] def jacCoeffC (η₀ τ : ℝ) (z : E3 × E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def jacCoeffC (η₀ τ : ℝ) (z : E3 × E3) : ℝ :=
   (fderiv ℝ (fun w : E3 × E3 ↦ charFlow 1 (transverseWaveField η₀) τ 0 w.1 w.2) z (e0, 0)).2 1
 
 /-- Unapplied definitional equality for `jacCoeffC`. -/
@@ -108,7 +108,7 @@ lemma jacCoeffC_def (η₀ τ : ℝ) :
         (e0, 0)).2 1 := rfl
 
 /-- `(p₁, p₁)` variational coefficient of the forward characteristic flow. -/
-@[expose] def jacCoeffD (η₀ τ : ℝ) (z : E3 × E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def jacCoeffD (η₀ τ : ℝ) (z : E3 × E3) : ℝ :=
   (fderiv ℝ (fun w : E3 × E3 ↦ charFlow 1 (transverseWaveField η₀) τ 0 w.1 w.2) z (0, e1)).2 1
 
 /-- Unapplied definitional equality for `jacCoeffD`. -/
@@ -124,7 +124,7 @@ lemma jacCoeffD_def (η₀ τ : ℝ) :
         (0, e1)).2 1 := rfl
 
 /-- Cross-coupling derivative $\partial_{p_1} v_{1,0}(p) = -p_0 p_1 / \gamma_1(p)^3$. -/
-@[expose] def velCrossKappa (p : E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def velCrossKappa (p : E3) : ℝ :=
   -(p 0 * p 1) / KineticTransport.lorentzFactor 1 p ^ 3
 
 /-- Unapplied definitional equality for `velCrossKappa`. -/
@@ -662,7 +662,7 @@ lemma jacCoeffA_global_bounds {η₀ : ℝ} (hη₀ : 0 ≤ η₀) (hη₀_le : 
   exact ⟨hbd_ac, by linarith, by linarith⟩
 
 /-- Speed-of-light defect $1 - v_{1,0}(p)$ in the `e0` direction. -/
-@[expose] def relVelDiff0 (p : E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def relVelDiff0 (p : E3) : ℝ :=
   1 - (KineticTransport.relativisticVelocity 1 p) 0
 
 /-- Quantitative asymptotic upper and remainder bounds for `relVelDiff0`. -/

@@ -23,6 +23,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Sine-Gordon and Exponential Nonlinear Wave FOM and ROM Models
@@ -42,8 +43,8 @@ standard Lift & Learn, and the 1D exponential nonlinear wave equation from `arXi
 
 ## Source correspondence
 - `main.tex` (`arXiv:2507.00301v2`): `sec:motivation`, `eq:sg_pde`,
-  `eq:sg_cons`, `eq:sg_lifted` (lines 402–434); `sec:comp_numerical`, `eq:ll_sg` (lines 634–647);
-  `sec:exp`, `eq:exp_wave` (lines 678–720); `sec:sg_2d`, `eq:sg_2d_pde` (lines 774–809).
+  `eq:sg_cons`, `eq:sg_lifted` (lines 419–444); `sec:comp_numerical`, `eq:ll_sg` (lines 688–698);
+  `sec:exp`, `eq:exp_wave` (lines 732–773); `sec:sg_2d`, `eq:sg_2d_pde` (lines 828–856).
 -/
 
 namespace Papers.arxiv_2507_00301
@@ -127,6 +128,7 @@ private lemma crossProjection_cancel {ι ρ : Type*} [Fintype ι] [Fintype ρ]
 /-! ### 1. Sine-Gordon FOM, Quadratic Lifted FOM, and Lifting Equivalence -/
 
 /-- Space-discretized nonlinear sine-Gordon FOM energy. -/
+@[nolint defsWithUnderscore]
 noncomputable def sineGordonFOMEnergy {ι : Type*} [Fintype ι] (D : Matrix ι ι ℝ)
     (q p : ι → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (p ⬝ᵥ p) - (1 / 2 : ℝ) * (q ⬝ᵥ (D *ᵥ q)) + ∑ i : ι, (1 - Real.cos (q i))
@@ -135,6 +137,7 @@ theorem sineGordonFOMEnergy_def {ι : Type*} [Fintype ι] (D : Matrix ι ι ℝ)
       ∑ i : ι, (1 - Real.cos (q i)) := by rfl
 
 /-- Trajectory predicate for the space-discretized sine-Gordon FOM `q̇ = p`, `ṗ = D q - sin(q)`. -/
+@[nolint defsWithUnderscore]
 def IsSineGordonFOMTrajectoryOn {ι : Type*} [Fintype ι] (D : Matrix ι ι ℝ) (q p : ℝ → ι → ℝ)
     (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt q (p t) t ∧ HasDerivAt p (D *ᵥ q t - fun i ↦ Real.sin (q t i)) t
@@ -151,6 +154,7 @@ theorem sineGordonFOMEnergy_conserved {ι : Type*} [Fintype ι] {D : Matrix ι �
     (fun x ↦ by simpa using (Real.hasDerivAt_cos x).const_sub (1 : ℝ)) hs htraj ht ht₀
 
 /-- Quadratic lifted energy `E_lift(q, p, w₁) = (1/2) pᵀ p - (1/2) qᵀ D q + 2 w₁ᵀ w₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sineGordonLiftedEnergy {ι : Type*} [Fintype ι] (D : Matrix ι ι ℝ)
     (q p w₁ : ι → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (p ⬝ᵥ p) - (1 / 2 : ℝ) * (q ⬝ᵥ (D *ᵥ q)) + 2 * (w₁ ⬝ᵥ w₁)
@@ -169,6 +173,7 @@ theorem sineGordonLiftedEnergy_lift_eq {ι : Type*} [Fintype ι] (D : Matrix ι 
   rw [hcos]; ring
 
 /-- Trajectory predicate for the four-block quadratic lifted sine-Gordon FOM. -/
+@[nolint defsWithUnderscore]
 def IsSineGordonLiftedFOMTrajectoryOn {ι : Type*} [Fintype ι] (D : Matrix ι ι ℝ)
     (q p w₁ w₂ : ℝ → ι → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt q (p t) t ∧ HasDerivAt p (D *ᵥ q t - (2 : ℝ) • (w₁ t * w₂ t)) t ∧
@@ -259,24 +264,28 @@ theorem IsSineGordonLiftedFOMTrajectoryOn.to_fom {ι : Type*} [Fintype ι] {D : 
 /-! ### 2. Sine-Gordon Structure-Preserving Lift & Learn ROM -/
 
 /-- Analytical reduced quadratic operator `Ĥ_p = -2 quadCrossOp Φ V₁ V₂` for sine-Gordon. -/
+@[nolint defsWithUnderscore]
 def sgHp {ι ρ : Type*} [Fintype ι] (Φ V₁ V₂ : Matrix ι ρ ℝ) : Matrix ρ (ρ × ρ) ℝ :=
   (-2 : ℝ) • quadCrossOp Φ V₁ V₂
 theorem sgHp_def {ι ρ : Type*} [Fintype ι] (Φ V₁ V₂ : Matrix ι ρ ℝ) :
     sgHp Φ V₁ V₂ = (-2 : ℝ) • quadCrossOp Φ V₁ V₂ := by rfl
 
 /-- Analytical reduced quadratic operator `Ĥ_{w₁} = (1/2) quadCrossOp V₁ V₂ Φ` for sine-Gordon. -/
+@[nolint defsWithUnderscore]
 noncomputable def sgHw1 {ι ρ : Type*} [Fintype ι] (Φ V₁ V₂ : Matrix ι ρ ℝ) : Matrix ρ (ρ × ρ) ℝ :=
   (1 / 2 : ℝ) • quadCrossOp V₁ V₂ Φ
 theorem sgHw1_def {ι ρ : Type*} [Fintype ι] (Φ V₁ V₂ : Matrix ι ρ ℝ) :
     sgHw1 Φ V₁ V₂ = (1 / 2 : ℝ) • quadCrossOp V₁ V₂ Φ := by rfl
 
 /-- Analytical reduced quadratic operator `Ĥ_{w₂,₁} = -(1/2) quadCrossOp V₂ V₁ Φ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sgHw21 {ι ρ : Type*} [Fintype ι] (Φ V₁ V₂ : Matrix ι ρ ℝ) : Matrix ρ (ρ × ρ) ℝ :=
   (-1 / 2 : ℝ) • quadCrossOp V₂ V₁ Φ
 theorem sgHw21_def {ι ρ : Type*} [Fintype ι] (Φ V₁ V₂ : Matrix ι ρ ℝ) :
     sgHw21 Φ V₁ V₂ = (-1 / 2 : ℝ) • quadCrossOp V₂ V₁ Φ := by rfl
 
 /-- Trajectory predicate for the four-block sine-Gordon ROM in projected Hadamard form. -/
+@[nolint defsWithUnderscore]
 def IsSineGordonSpROMHadamardTrajectoryOn {ι ρ : Type*} [Fintype ι] [Fintype ρ]
     (Φ V₁ V₂ : Matrix ι ρ ℝ) (Dhat : Matrix ρ ρ ℝ) (qhat phat what₁ what₂ : ℝ → ρ → ℝ)
     (s : Set ℝ) : Prop :=
@@ -293,6 +302,7 @@ def IsSineGordonSpROMHadamardTrajectoryOn {ι ρ : Type*} [Fintype ι] [Fintype 
         HasDerivAt what₂ ((-1 / 2 : ℝ) • (V₂ᵀ *ᵥ ((V₁ *ᵥ what₁ t) * (Φ *ᵥ phat t)))) t := by rfl
 
 /-- Trajectory predicate for the four-block sine-Gordon ROM in Kronecker-operator form. -/
+@[nolint defsWithUnderscore]
 def IsSineGordonSpROMKroneckerTrajectoryOn {ι ρ : Type*} [Fintype ι] [Fintype ρ]
     (Φ V₁ V₂ : Matrix ι ρ ℝ) (Dhat : Matrix ρ ρ ℝ) (qhat phat what₁ what₂ : ℝ → ρ → ℝ)
     (s : Set ℝ) : Prop :=
@@ -323,6 +333,7 @@ theorem isSineGordonSpROMKroneckerTrajectoryOn_iff_hadamard {ι ρ : Type*} [Fin
     Matrix.smul_mulVec, quadCrossOp_mulVec_vecKronecker]
 
 /-- Perturbed lifted sine-Gordon energy conserved by the structure-preserving Lift & Learn ROM. -/
+@[nolint defsWithUnderscore]
 noncomputable def sineGordonPerturbedEnergy {ι ρ : Type*} [Fintype ι] [Fintype ρ]
     (D : Matrix ι ι ℝ) (Φ V₁ : Matrix ι ρ ℝ) (Dhat : Matrix ρ ρ ℝ) (qhat phat what₁ : ρ → ℝ) : ℝ :=
   sineGordonLiftedEnergy D (Φ *ᵥ qhat) (Φ *ᵥ phat) (V₁ *ᵥ what₁) + deltaLiftedEnergy D Φ Dhat qhat
@@ -369,6 +380,7 @@ private def stdLiftMomentumDriftOp (ρ : Type*) [DecidableEq ρ] : Matrix (ρ ×
   Matrix.of fun u v ↦ if u = v ∧ u.2 = 1 then 1 else 0
 
 /-- Packing four reduced block vectors `(q̂, p̂, ŵ₁, ŵ₂)` into `ρ × Fin 4 → ℝ`. -/
+@[nolint defsWithUnderscore]
 def packFourBlockState {ρ : Type*} (qhat phat what₁ what₂ : ρ → ℝ) : ρ × Fin 4 → ℝ
   | (r, 0) => qhat r | (r, 1) => phat r | (r, 2) => what₁ r | (r, 3) => what₂ r
 theorem packFourBlockState_def {ρ : Type*} (qhat phat what₁ what₂ : ρ → ℝ) :
@@ -425,6 +437,7 @@ theorem IsColumnOrthonormal.kronecker {ι₁ ι₂ ρ₁ ρ₂ : Type*} [Fintype
   exact Matrix.one_kronecker_one
 
 /-- Unit-norm constant-mode basis matrix on the 1D periodic grid `ZMod N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def periodicUnitModeBasis (N : ℕ) : Matrix (ZMod N) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ 1 / Real.sqrt (N : ℝ)
 theorem periodicUnitModeBasis_def (N : ℕ) :
@@ -490,6 +503,7 @@ theorem periodic2DSineGordon_instantiation (N : ℕ) [NeZero N] :
 /-! ### 4. Nonlinear Wave Equation with Exponential Nonlinearity (FOM, Lifted FOM, and ROM) -/
 
 /-- Space-discretized nonlinear FOM energy for the exponential wave equation. -/
+@[nolint defsWithUnderscore]
 noncomputable def expWaveFOMEnergy {ι : Type*} [Fintype ι] (D : Matrix ι ι ℝ) (q p : ι → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (p ⬝ᵥ p) - (1 / 2 : ℝ) * (q ⬝ᵥ (D *ᵥ q)) + ∑ i : ι, Real.exp (-q i)
 theorem expWaveFOMEnergy_def {ι : Type*} [Fintype ι] (D : Matrix ι ι ℝ) (q p : ι → ℝ) :
@@ -497,6 +511,7 @@ theorem expWaveFOMEnergy_def {ι : Type*} [Fintype ι] (D : Matrix ι ι ℝ) (q
       ∑ i : ι, Real.exp (-q i) := by rfl
 
 /-- Trajectory predicate for the exponential nonlinear wave FOM `q̇ = p`, `ṗ = D q + exp(-q)`. -/
+@[nolint defsWithUnderscore]
 def IsExpWaveFOMTrajectoryOn {ι : Type*} [Fintype ι] (D : Matrix ι ι ℝ) (q p : ℝ → ι → ℝ)
     (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt q (p t) t ∧ HasDerivAt p (D *ᵥ q t + fun i ↦ Real.exp (-q t i)) t
@@ -515,6 +530,7 @@ theorem expWaveFOMEnergy_conserved {ι : Type*} [Fintype ι] {D : Matrix ι ι �
     (fun τ hτ ↦ ⟨(htraj τ hτ).1, (htraj τ hτ).2.congr_deriv (by ext i; simp)⟩) ht ht₀
 
 /-- Quadratic lifted energy `E_lift(q, p, w) = (1/2) pᵀ p - (1/2) qᵀ D q + wᵀ w`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expWaveLiftedEnergy {ι : Type*} [Fintype ι] (D : Matrix ι ι ℝ)
     (q p w : ι → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (p ⬝ᵥ p) - (1 / 2 : ℝ) * (q ⬝ᵥ (D *ᵥ q)) + (w ⬝ᵥ w)
@@ -529,6 +545,7 @@ theorem expWaveLiftedEnergy_lift_eq {ι : Type*} [Fintype ι] (D : Matrix ι ι 
   rw [dotProduct]; exact Finset.sum_congr rfl fun i _ ↦ by rw [← Real.exp_add]; congr 1; ring
 
 /-- Trajectory predicate for the three-block lifted exponential wave FOM. -/
+@[nolint defsWithUnderscore]
 def IsExpWaveLiftedFOMTrajectoryOn {ι : Type*} [Fintype ι] (D : Matrix ι ι ℝ)
     (q p w : ℝ → ι → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt q (p t) t ∧ HasDerivAt p (D *ᵥ q t + w t * w t) t ∧
@@ -592,6 +609,7 @@ theorem IsExpWaveLiftedFOMTrajectoryOn.to_fom {ι : Type*} [Fintype ι] {D : Mat
   congr 1; congr 1; ring
 
 /-- Three-block basis matrix `blkdiag(Φ, Φ, V)` preserving the coupling between `(q, p)` and `w`. -/
+@[nolint defsWithUnderscore]
 def expWaveBlockBasis {ι ρ : Type*} (Φ V : Matrix ι ρ ℝ) : Matrix (ι × Fin 3) (ρ × Fin 3) ℝ :=
   Matrix.blockDiagonal ![Φ, Φ, V]
 theorem expWaveBlockBasis_def {ι ρ : Type*} (Φ V : Matrix ι ρ ℝ) :
@@ -610,18 +628,21 @@ theorem IsColumnOrthonormal.expWaveBlockBasis {ι ρ : Type*} [Fintype ι] [Deci
   rw [hblk, Matrix.blockDiagonal_one]
 
 /-- Analytical reduced quadratic operator `Ĥ_p = quadCrossOp Φ V V` for the exponential wave ROM. -/
+@[nolint defsWithUnderscore]
 def expWaveHp {ι ρ : Type*} [Fintype ι] (Φ V : Matrix ι ρ ℝ) : Matrix ρ (ρ × ρ) ℝ :=
   quadCrossOp Φ V V
 theorem expWaveHp_def {ι ρ : Type*} [Fintype ι] (Φ V : Matrix ι ρ ℝ) :
     expWaveHp Φ V = quadCrossOp Φ V V := by rfl
 
 /-- Analytical reduced quadratic operator `Ĥ_w = -(1/2) quadCrossOp V V Φ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expWaveHw {ι ρ : Type*} [Fintype ι] (Φ V : Matrix ι ρ ℝ) : Matrix ρ (ρ × ρ) ℝ :=
   (-1 / 2 : ℝ) • quadCrossOp V V Φ
 theorem expWaveHw_def {ι ρ : Type*} [Fintype ι] (Φ V : Matrix ι ρ ℝ) :
     expWaveHw Φ V = (-1 / 2 : ℝ) • quadCrossOp V V Φ := by rfl
 
 /-- Trajectory predicate for the three-block exponential wave ROM in projected Hadamard form. -/
+@[nolint defsWithUnderscore]
 def IsExpWaveSpROMHadamardTrajectoryOn {ι ρ : Type*} [Fintype ι] [Fintype ρ]
     (Φ V : Matrix ι ρ ℝ) (Dhat : Matrix ρ ρ ℝ) (qhat phat what : ℝ → ρ → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt qhat (phat t) t ∧
@@ -635,6 +656,7 @@ def IsExpWaveSpROMHadamardTrajectoryOn {ι ρ : Type*} [Fintype ι] [Fintype ρ]
         HasDerivAt what ((-1 / 2 : ℝ) • (Vᵀ *ᵥ ((V *ᵥ what t) * (Φ *ᵥ phat t)))) t := by rfl
 
 /-- Trajectory predicate for the three-block exponential wave ROM in Kronecker-operator form. -/
+@[nolint defsWithUnderscore]
 def IsExpWaveSpROMKroneckerTrajectoryOn {ι ρ : Type*} [Fintype ι] [Fintype ρ]
     (Φ V : Matrix ι ρ ℝ) (Dhat : Matrix ρ ρ ℝ) (qhat phat what : ℝ → ρ → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt qhat (phat t) t ∧
@@ -658,6 +680,7 @@ theorem isExpWaveSpROMKroneckerTrajectoryOn_iff_hadamard {ι ρ : Type*} [Fintyp
     quadCrossOp_mulVec_vecKronecker]
 
 /-- Perturbed lifted energy conserved by the three-block exponential wave Lift & Learn ROM. -/
+@[nolint defsWithUnderscore]
 noncomputable def expWavePerturbedEnergy {ι ρ : Type*} [Fintype ι] [Fintype ρ]
     (D : Matrix ι ι ℝ) (Φ V : Matrix ι ρ ℝ) (Dhat : Matrix ρ ρ ℝ) (qhat phat what : ρ → ℝ) : ℝ :=
   expWaveLiftedEnergy D (Φ *ᵥ qhat) (Φ *ᵥ phat) (V *ᵥ what) + deltaLiftedEnergy D Φ Dhat qhat
@@ -696,6 +719,7 @@ theorem expWavePerturbedEnergy_conserved {ι ρ : Type*} [Fintype ι] [Fintype �
 /-! ### 5. Concrete Homogeneous Dirichlet Instantiation via Truncated DST-I Bases -/
 
 /-- Tall `m × r` basis formed by the first `r` columns (`r ≤ m`) of `Matrix.dstOneMatrix m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dstTruncatedBasis {m r : ℕ} (hr : r ≤ m) : Matrix (Fin m) (Fin r) ℝ :=
   (Matrix.dstOneMatrix m).submatrix id (Fin.castLE hr)
 theorem dstTruncatedBasis_def {m r : ℕ} (hr : r ≤ m) :

@@ -30,12 +30,12 @@ Katharina Mueller, "Understanding ramification of branched `ℤ_p`-covers", `arX
 
 * Segment subgraphs and general block-partition spanning-tree engine (`segGraph`, `segRamified`,
   `BlockPart`, `BlockPart.spanningTreeCount_eq_sum`, `segBlockPart`).
-* Lemma 5.8:
+* Lemma 5.10:
   `card_twoSegmentTreeIndices_eq_card_ramified_sub_one`.
 * Observation (`main.tex:2235-2236`): `spanningTree_segment_observation`.
-* Definition 5.9 (`main.tex:2205-2210`): `IsAdmissibleSegmentSet`, `IsAdmissibleTreeFamily`,
+* Definition 5.11 (`main.tex:2205-2210`): `IsAdmissibleSegmentSet`, `IsAdmissibleTreeFamily`,
   `spanningTreeCount_eq_sum_admissible`.
-* Theorem 5.19, Definition 5.20, and Claim: `IsAdmissibleAtLevel`,
+* Theorem 5.23, Definition 5.24, and Claim: `IsAdmissibleAtLevel`,
   `isAdmissibleAtLevel_iff`, `spanningTreeCount_layerGraph_eq_sum_admissible`.
 
 ## Formalization notes
@@ -297,12 +297,12 @@ def blockRam (P : BlockPart Γ R ι) (i : ι) : Set (P.block i).V := {u | u.1 �
 
 /-- Unfolding characterization of `BlockPart.blockRam`. -/
 theorem blockRam_def (P : BlockPart Γ R ι) (i : ι) :
-    P.blockRam i = {u | u.1 ∈ R} := by unfold blockRam; rfl
+    P.blockRam i = {u | u.1 ∈ R} := by rfl
 
 /-- Membership in `P.blockRam i`. -/
 @[simp, grind =]
 theorem mem_blockRam_iff (P : BlockPart Γ R ι) (i : ι) {u : (P.block i).V} :
-    u ∈ P.blockRam i ↔ u.1 ∈ R := by rw [blockRam_def]; rfl
+    u ∈ P.blockRam i ↔ u.1 ∈ R := by rfl
 
 /-- Predicate asserting that block `i` meets `R` in `2` vertices. -/
 def isTwo (P : BlockPart Γ R ι) (i : ι) : Prop :=
@@ -310,7 +310,7 @@ def isTwo (P : BlockPart Γ R ι) (i : ι) : Prop :=
 
 /-- Unfolding characterization of `BlockPart.isTwo`. -/
 theorem isTwo_def (P : BlockPart Γ R ι) (i : ι) :
-    P.isTwo i ↔ Nat.card {u : Γ.V // u ∈ P.V i ∧ u ∈ R} = 2 := by unfold isTwo; rfl
+    P.isTwo i ↔ Nat.card {u : Γ.V // u ∈ P.V i ∧ u ∈ R} = 2 := by rfl
 
 private noncomputable def restrict (P : BlockPart Γ R ι) (F : Set Γ.Edge) (i : ι) :
     Set (P.block i).Edge := incEdge (P.hVE i) ⁻¹' F
@@ -386,7 +386,7 @@ def contractedGraph (P : BlockPart Γ R ι) : Graph R ι where
 /-- Every edge in a spanning tree of `P.contractedGraph` is a 2-block. -/
 theorem isTwo_of_mem_contracted_spanningTreeSets (P : BlockPart Γ R ι) {I : Set ι}
     (hI : I ∈ P.contractedGraph.spanningTreeSets) {i : ι} (hi : i ∈ I) : P.isTwo i :=
-  hI.1 hi
+  (hI.1 hi : P.isTwo i)
 
 /-- Every spanning tree `I` of `P.contractedGraph` has cardinality `|R| - 1`. -/
 theorem ncard_eq_card_ram_sub_one_of_mem_contracted (P : BlockPart Γ R ι) [Finite Γ.V] [Finite ι]
@@ -898,7 +898,7 @@ private theorem segBlockPart_isTwo_iff {Γ : SerreGraph} {R : Set Γ.V}
 
 end BlockPartition
 
-/-! ### 3. Lemma 5.8, Observation, Definition 5.9, and Base Sum-Product Formula -/
+/-! ### 3. Lemma 5.10, Observation, Definition 5.11, and Base Sum-Product Formula -/
 
 section BaseDecomposition
 
@@ -951,7 +951,7 @@ theorem spanningTree_segment_observation {Γ : SerreGraph} {R : Set Γ.V} [Finit
   exact (segBlockPart hconn hR hseg).mem_spanningTreeSets_of_reach_pair hT (i := .inl C) hpair
     hreach
 
-/-- Lemma 5.8: for any spanning tree `T` of a finite connected
+/-- Lemma 5.10: for any spanning tree `T` of a finite connected
 Serre graph `Γ` with segment decomposition, `T ∩ S^i` is a spanning tree on exactly `|R| - 1`
 many 2-segments `S^i`. -/
 theorem card_twoSegmentTreeIndices_eq_card_ramified_sub_one {Γ : SerreGraph} {R : Set Γ.V}
@@ -971,7 +971,7 @@ theorem card_twoSegmentTreeIndices_eq_card_ramified_sub_one {Γ : SerreGraph} {R
   change (P.twoTreeSet T).ncard + 1 = (Set.univ : Set R).ncard at ht
   rw [Set.ncard_univ, hEq] at ht; omega
 
-/-- Definition 5.9 (`main.tex:2205-2210`): a family of spanning trees `(T^s)_{s ∈ I}` over a
+/-- Definition 5.11 (`main.tex:2205-2210`): a family of spanning trees `(T^s)_{s ∈ I}` over a
 subset `I` of 2-segments of size `|R| - 1` is admissible if it extends to a spanning tree `T`
 of `Γ` with `restrictToSegment s T = T^s` for all `s ∈ I`. -/
 def IsAdmissibleTreeFamily (Γ : SerreGraph) (R : Set Γ.V) (I : Set (SegmentId Γ R))
@@ -989,7 +989,7 @@ theorem isAdmissibleTreeFamily_def (Γ : SerreGraph) (R : Set Γ.V) (I : Set (Se
         ∃ T ∈ Γ.toGraph.spanningTreeSets, ∀ s : I, restrictToSegment s.1 T = fam s := by
   unfold IsAdmissibleTreeFamily; rfl
 
-/-- Definition 5.9 (`main.tex:2205-2210`): a subset `I` of 2-segments of size `|R| - 1` is
+/-- Definition 5.11 (`main.tex:2205-2210`): a subset `I` of 2-segments of size `|R| - 1` is
 admissible if it admits an admissible spanning-tree family `(T^s)_{s ∈ I}`. -/
 def IsAdmissibleSegmentSet (Γ : SerreGraph) (R : Set Γ.V) (I : Set (SegmentId Γ R)) : Prop :=
   ∃ fam : ∀ s : I, Set (segGraph Γ R s.1).Edge, IsAdmissibleTreeFamily Γ R I fam
@@ -1058,7 +1058,7 @@ theorem spanningTreeCount_eq_sum_admissible {Γ : SerreGraph} {R : Set Γ.V}
 
 end BaseDecomposition
 
-/-! ### 4. Theorem 5.19, Definition 5.20, and Claim -/
+/-! ### 4. Theorem 5.23, Definition 5.24, and Claim -/
 
 section LayerDecomposition
 
@@ -1219,7 +1219,7 @@ noncomputable def restrictToSegmentLayer {p : ℕ} [Fact p.Prime] (T : BranchedT
     Set ((segmentIdTower T hweak s).layerGraph n).Edge :=
   homEdgeMap ((incHom (layerSeg_hVE T n s)).comp (layerSegBlockIso T hweak s n).toHom) ⁻¹' F
 
-/-- Definition 5.20 (`main.tex:2800-2803`): a subset `I` of 2-segments is admissible at level `n`
+/-- Definition 5.24 (`main.tex:2800-2803`): a subset `I` of 2-segments is admissible at level `n`
 if `|I| = |R_n| - 1` and there exists a spanning tree `T_n` of `T.layerGraph n` whose restriction
 to `(segmentIdTower T hweak s).layerGraph n` is a spanning tree for every `s ∈ I`. -/
 def IsAdmissibleAtLevel {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
@@ -1240,8 +1240,7 @@ theorem isAdmissibleAtLevel_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
         I.ncard = Nat.card {x : (T.layerGraph n).V | x.1 ∈ T.ramified} - 1 ∧
         ∃ Tn ∈ (T.layerGraph n).toGraph.spanningTreeSets,
           ∀ s ∈ I, restrictToSegmentLayer T hweak s n Tn ∈
-            ((segmentIdTower T hweak s).layerGraph n).toGraph.spanningTreeSets := by
-  unfold IsAdmissibleAtLevel; rfl
+            ((segmentIdTower T hweak s).layerGraph n).toGraph.spanningTreeSets := by rfl
 
 private theorem serreGraphIso_mem_spanningTreeSets_iff {Γ Δ : SerreGraph} (e : SerreGraphIso Γ Δ)
     (F : Set Δ.Edge) :
@@ -1326,7 +1325,7 @@ theorem isAdmissibleAtLevel_iff {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
     rw [homEdgeMap_edge, homEdgeMap_edge, incEdge, homEdgeMap_edge, SerreGraph.Hom.comp_mapE]; rfl
   rw [hcomp]; exact serreGraphIso_mem_spanningTreeSets_iff (layerSegBlockIso T hweak s n) _
 
-/-- Theorem 5.19: for any totally ramified branched `ℤ_p`-tower over
+/-- Theorem 5.23: for any totally ramified branched `ℤ_p`-tower over
 a finite connected graph with segment decomposition (allowing arbitrary voltages), the spanning
 tree count of the `n`-th layer `T.layerGraph n` is given by the sum over base-admissible sets `I`
 of the product of segment-layer spanning-tree counts on `I` and segment-layer segmental forest

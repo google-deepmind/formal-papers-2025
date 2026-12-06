@@ -14,6 +14,7 @@ module
 public import Papers.arxiv_2509_08072.ForceBootstrap
 public import Papers.arxiv_2509_08072.Scattering
 
+import PaperLib.Analysis.KineticTransport.KernelInterpolation
 import Mathlib.Analysis.Calculus.BumpFunction.Basic
 import Mathlib.Analysis.Calculus.BumpFunction.InnerProduct
 import Mathlib.Analysis.Calculus.MeanValue
@@ -49,8 +50,8 @@ classical solutions of the 3D relativistic and non-relativistic Vlasov equations
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-- Section 1.2 (`\label{T1}`), lines 207--218.
-- Section 4.1 (`\label{GE}`), lines 853--963.
+- Section 1.2 (Theorem 1.1), lines 207--218.
+- Section 4.1 (Global existence and uniqueness), lines 853--963.
 
 ## Formalization notes
 
@@ -74,7 +75,8 @@ section PicardIteration
 
 /-- Picard force-field sequence $\{E_c^{(n)}\}_{n \in \mathbb{N}}$ starting from $E_c^{(0)} = 0$
 and iterating $E_c^{(n+1)} = \beta \nabla w * \rho_{f_c^{(n)}}$. -/
-@[expose] def picardForceField (c : WithTop ℝ) (β : ℝ) (w : E3 → ℝ) (f₀ : E3 → E3 → ℝ) :
+@[expose, nolint defsWithUnderscore]
+def picardForceField (c : WithTop ℝ) (β : ℝ) (w : E3 → ℝ) (f₀ : E3 → E3 → ℝ) :
     ℕ → ℝ → E3 → E3
   | 0 => fun _ _ ↦ 0
   | n + 1 => selfForceField β w (perturbedFlowDist c (picardForceField c β w f₀ n) f₀)
@@ -92,7 +94,7 @@ lemma picardForceField_succ_def (c : WithTop ℝ) (β : ℝ) (w : E3 → ℝ) (f
 
 /-- Uniform-in-$c$ dispersive amplitude $\eta_0(\alpha) =
 \min\bigl(\alpha / 2,\, (2 C_W(\alpha))^{-1}\bigr) > 0$. -/
-@[expose] def picardAmplitude (α : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def picardAmplitude (α : ℝ) : ℝ :=
   min (α / 2) (1 / (2 * waveOpDerivConst α))
 
 lemma picardAmplitude_def :
@@ -148,7 +150,7 @@ section BieleckiContraction
 
 /-- Spatial $L^\infty$ difference $\sup_{x \in \mathbb{R}^3} \|E_1(\tau, x) - E_2(\tau, x)\|$
 between two force fields at time $\tau$. -/
-@[expose] def fieldSupDiff (E₁ E₂ : ℝ → E3 → E3) (τ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def fieldSupDiff (E₁ E₂ : ℝ → E3 → E3) (τ : ℝ) : ℝ :=
   sSup (Set.range fun x : E3 ↦ ‖E₁ τ x - E₂ τ x‖)
 
 lemma fieldSupDiff_def (E₁ E₂ : ℝ → E3 → E3) :
@@ -426,7 +428,7 @@ private lemma integrable_and_bound_momentumAverage_perturbedFlowDist {E : ℝ �
     (hp5.const_mul _) (hpt y)).trans_eq (integral_const_mul _ _))
 
 /-- Explicit Bielecki contraction constant $A_T$ on $[0, T]$ for `selfForceField` difference. -/
-@[expose] def bieleckiLipConst (α C_w s η β T M L : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def bieleckiLipConst (α C_w s η β T M L : ℝ) : ℝ :=
   let K_interp := 2 * C_w * max (3 * volume.real (Metric.ball (0 : E3) 1) / (2 - α)) 1
   let I_s := ∫ x : E3, TauCeti.PDE.japaneseBracket x ^ (-s)
   let J_9 := ∫ p : E3, TauCeti.PDE.japaneseBracket p ^ (-9 : ℝ)
@@ -797,7 +799,8 @@ theorem picardForceField_cauchy_on_Icc {c : WithTop ℝ} {α C_w η₀ s η β T
     (hB_pow n) (hP n).2.2.1 (Real.exp_pos _).le).trans_eq (by ring))
 
 /-- Pointwise limit (clamped to $t \ge 0$) of the Picard force-field sequence. -/
-@[expose] def picardLimitForceField (c : WithTop ℝ) (β : ℝ) (w : E3 → ℝ) (f₀ : E3 → E3 → ℝ)
+@[expose, nolint defsWithUnderscore]
+def picardLimitForceField (c : WithTop ℝ) (β : ℝ) (w : E3 → ℝ) (f₀ : E3 → E3 → ℝ)
     (t : ℝ) (x : E3) : E3 :=
   Filter.limUnder Filter.atTop (fun n ↦ picardForceField c β w f₀ n (max t 0) x)
 
@@ -859,7 +862,7 @@ section LimitRegularity
 /-- Explicit smallness threshold $\eta_{\star}(\alpha, C_w, s, \beta) > 0$ ensuring
 dispersive bootstrap closure and strict separation $\eta < \mathrm{picardAmplitude}(\alpha)$
 uniformly in $1 \le c \le \infty$. -/
-@[expose] def globalExistenceThreshold (α C_w s β : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def globalExistenceThreshold (α C_w s β : ℝ) : ℝ :=
   picardAmplitude α / max (forceBootstrapConst α C_w s * |β| + 1) 2
 
 lemma globalExistenceThreshold_def : globalExistenceThreshold = fun α C_w s β ↦

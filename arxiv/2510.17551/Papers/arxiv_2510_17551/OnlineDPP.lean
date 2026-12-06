@@ -165,7 +165,8 @@ theorem OnlineArc.tissueState_def {z0 h : ℝ} (arc : OnlineArc m z0 h)
     arc.tissueState P t i = tissueCoord (m.rateConst i) (P i) arc.drivingInput t := by rfl
 /-- Initial tissue state along an `OnlineArc` at `t = 0`. -/
 @[simp] theorem OnlineArc.tissueState_zero {z0 h : ℝ} (arc : OnlineArc m z0 h)
-    (P : EuclideanSpace ℝ (Fin m.n)) : arc.tissueState P 0 = P := by ext i; simp
+    (P : EuclideanSpace ℝ (Fin m.n)) : arc.tissueState P 0 = P := by
+  ext i; rw [arc.tissueState_apply]; simp
 
 /-- Inspired inert gas partial pressure along an `OnlineControl`. -/
 def OnlineControl.drivingInput {z0 : ℝ} (c : OnlineControl m z0) (t : ℝ) : ℝ :=
@@ -190,7 +191,8 @@ theorem OnlineControl.tissueState_def {z0 : ℝ} (c : OnlineControl m z0)
     c.tissueState P t i = tissueCoord (m.rateConst i) (P i) c.drivingInput t := by rfl
 /-- Initial tissue state along an `OnlineControl` at `t = 0`. -/
 @[simp] theorem OnlineControl.tissueState_zero {z0 : ℝ} (c : OnlineControl m z0)
-    (P : EuclideanSpace ℝ (Fin m.n)) : c.tissueState P 0 = P := by ext i; simp
+    (P : EuclideanSpace ℝ (Fin m.n)) : c.tissueState P 0 = P := by
+  ext i; rw [c.tissueState_apply]; simp
 
 /-- Total scalarized cost `J_λ(c; P)` of a complete control `c` (`eq:V-def`). -/
 noncomputable def OnlineControl.cost {z0 : ℝ} (c : OnlineControl m z0) (lam : ℝ)

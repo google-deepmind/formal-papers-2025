@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -44,17 +44,17 @@ Dafermos relative-energy convergence under standard Lean axioms.
   linear bi-harmonic `2π`-periodic witness in `SpatialEvenWitness.lean`).
 
 ## Source correspondence
-* `\label{sec:spatial}`, `\eqref{eq:ketcheson_biswas_hyperbolic}`, `\eqref{eq:spatial_energy}`,
-  dissipation identity line 591 (lines 539–595 of `arXiv:2508.04112`).
-* Section 3.4: `\eqref{eq:spatial_even_limit}`, `\eqref{eq:spatial_even_hyperbolic}`,
-  `\eqref{eq:spatial_even_res}`, `\label{thm:convergence_spatial_even}`,
-  `\eqref{eq:linear_biharmonic}` (lines 1572–1804).
-* Implementation notes: in line 1631, running the two-step loop up to `k = m/2 - 1` (`p - 1`)
+* Section 3, Eq. (3.2), Eq. (3.3),
+  dissipation identity line 595 (lines 541–599 of `arXiv:2508.04112v2`).
+* Section 3.4: Eq. (3.65), Eq. (3.66),
+  Eq. (3.67), Theorem 3.5,
+  Eq. (3.76) (lines 1576–1808).
+* Implementation notes: in line 1635, running the two-step loop up to `k = m/2 - 1` (`p - 1`)
   already determines all components `q̄_0, ..., q̄_{m-1}` (since step 2 at `k = p - 1` defines
-  `q̄_0`, while `j = 0` is the residual equation); in lines 1695 and 1705–1706, the displayed
+  `q̄_0`, while `j = 0` is the residual equation); in lines 1699 and 1709–1710, the displayed
   algebraic steps print `(q_{m-j-1} - q_{m-j-1})` and `-σ₀ (-1)^{m/2} ∫ q_{m/2}^2 dx` in place of
   `(q_{m-j-1} - \bar{q}_{m-j-1})` and `-σ₀ (-1)^{m/2} ∫ (q_{m/2} - \bar{q}_{m/2})^2 dx`, while the
-  resulting differential inequality (line 1708) and Theorem 3.5 hold verbatim.
+  resulting differential inequality (line 1712) and Theorem 3.5 hold verbatim.
 
 ## Formalization notes
 None.

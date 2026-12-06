@@ -1,0 +1,15 @@
+Build completed successfully (12194 jobs).
+duplicate-declarations: checked 13 local modules and 7799 dependency modules; no duplicate declarations.
+axioms: audited 1050 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+ M Papers/arxiv_2508_19037/EquivariantMappingSpaces.lean
+ M Papers/arxiv_2508_19037/HomotopyColimits.lean
+ M Papers/arxiv_2508_19037/MappingCylinder.lean
+ M Papers/arxiv_2508_19037/MappingCylinderCofibrations.lean
+ M Papers/arxiv_2508_19037/MappingSpaceHocolim.lean
+ M Papers/arxiv_2508_19037/MappingSpacePreservation.lean
+ M README.md
+ M formalization.yaml
+ M google-status.yaml
+?? .gemini/
+?? google-audits/2026-12-06-mega-repair.yaml

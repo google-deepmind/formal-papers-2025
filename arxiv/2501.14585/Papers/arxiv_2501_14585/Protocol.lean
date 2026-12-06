@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Derek Egolf, Stavros Tripakis,
    "Accelerating Protocol Synthesis and Detecting Unrealizability with Interpretation
-   Reduction", arXiv:2501.14585, https://arxiv.org/abs/2501.14585. Original paper copyright (c)
+   Reduction", arXiv:2501.14585v1, https://arxiv.org/abs/2501.14585. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Data.Fintype.Sum
 This module formalizes TLA⁺ symbolic protocols, protocol sketches, completions, finite runs,
 lassos, strong/weak fairness over infinite executions (`Cslib.LTS.OmegaExecution`), temporal
 properties (`Cslib.ωLanguage`), and the four counterexample classes (safety, deadlock,
-liveness, and stuttering) from Sections 2 and 4 of `arXiv:2501.14585`.
+liveness, and stuttering) from Sections 2 and 4 of `arXiv:2501.14585v1`.
 
 ## Main definitions
 
@@ -84,9 +84,9 @@ theorem Fairness.isFair_eq_true_iff (f : Fairness) :
 actions with fairness annotations (`main.tex:311-393`). -/
 structure Protocol {Var : Type u₁} (Act : Type u₂) (Val : Var → Type w) where
   /-- Initial state predicate `Init`. -/
-  init : ((v : Var) → Val v) → Prop
+  init : Set ((v : Var) → Val v)
   /-- Action pre-condition (enabledness at a state). -/
-  enabled : Act → ((v : Var) → Val v) → Prop
+  enabled : Act → Set ((v : Var) → Val v)
   /-- Deterministic post-clauses giving the next value of each state variable. -/
   post : Act → (v : Var) → ((v : Var) → Val v) → Val v
   /-- Fairness annotation of each action. -/
@@ -112,16 +112,16 @@ theorem nextState_apply (P : Protocol Act Val) (a : Act) (s : State Val) (v : Va
 /-- The `Cslib.LTS` induced by protocol `P`: `s —[a]→ t` holds iff `a` is enabled at `s`
 and `t = P.nextState a s`. -/
 def toLTS (P : Protocol Act Val) : Cslib.LTS (State Val) Act where
-  Tr s a t := P.enabled a s ∧ t = P.nextState a s
+  Tr s a t := s ∈ P.enabled a ∧ t = P.nextState a s
 
 /-- Characterization of transitions in `P.toLTS`. -/
 theorem toLTS_tr_iff (P : Protocol Act Val) (s : State Val) (a : Act) (t : State Val) :
-    P.toLTS.Tr s a t ↔ P.enabled a s ∧ t = P.nextState a s := Iff.rfl
+    P.toLTS.Tr s a t ↔ s ∈ P.enabled a ∧ t = P.nextState a s := by rfl
 
 /-- A state is terminal in `P.toLTS` iff no action is enabled there (deadlock,
 `main.tex:557-558`). -/
 theorem isTerminal_iff_forall_not_enabled (P : Protocol Act Val) (s : State Val) :
-    P.toLTS.IsTerminal s ↔ ∀ a, ¬ P.enabled a s := by
+    P.toLTS.IsTerminal s ↔ ∀ a, s ∉ P.enabled a := by
   constructor
   · intro hterm a hen
     exact hterm a (P.nextState a s) ⟨hen, rfl⟩
@@ -133,9 +133,9 @@ theorem isTerminal_iff_forall_not_enabled (P : Protocol Act Val) (s : State Val)
 def IsFairOmegaRun (P : Protocol Act Val)
     (ss : Cslib.ωSequence (State Val)) (as : Cslib.ωSequence Act) : Prop :=
   (∀ a, P.fairness a = .strong →
-    (∃ i, ∀ j, i ≤ j → ¬ P.enabled a (ss j)) ∨ (∀ i, ∃ j, i ≤ j ∧ as j = a)) ∧
+    (∃ i, ∀ j, i ≤ j → ss j ∉ P.enabled a) ∨ (∀ i, ∃ j, i ≤ j ∧ as j = a)) ∧
   (∀ a, P.fairness a = .weak →
-    (∀ i, ∃ j, i ≤ j ∧ ¬ P.enabled a (ss j)) ∨ (∀ i, ∃ j, i ≤ j ∧ as j = a))
+    (∀ i, ∃ j, i ≤ j ∧ ss j ∉ P.enabled a) ∨ (∀ i, ∃ j, i ≤ j ∧ as j = a))
 
 end Protocol
 
@@ -178,13 +178,15 @@ def actionAt (r : FiniteRun State Act) (i : ℕ) (hi : i < r.actions.length) : A
 theorem stateAt_congr (r : FiniteRun State Act) {i j : ℕ}
     (hi : i ≤ r.actions.length) (hj : j ≤ r.actions.length) (h : i = j) :
     r.stateAt i hi = r.stateAt j hj := by
-  subst h; rfl
+  subst h
+  exact congrArg (r.stateAt i) rfl
 
 /-- Congruence for `FiniteRun.actionAt`. -/
 theorem actionAt_congr (r : FiniteRun State Act) {i j : ℕ}
     (hi : i < r.actions.length) (hj : j < r.actions.length) (h : i = j) :
     r.actionAt i hi = r.actionAt j hj := by
-  subst h; rfl
+  subst h
+  exact congrArg (r.actionAt i) rfl
 
 /-- The infinite stuttering state sequence `s₀, ..., sₖ, sₖ, sₖ, ...` induced by repeating
 a self-loop at `r.lastState` (`main.tex:573-574`). -/
@@ -194,7 +196,8 @@ def stutterSeq (r : FiniteRun State Act) : Cslib.ωSequence State :=
 /-- At positions `n ≤ r.actions.length`, `r.stutterSeq n` equals `r.stateAt n`. -/
 theorem stutterSeq_of_le (r : FiniteRun State Act) {n : ℕ} (hn : n ≤ r.actions.length) :
     r.stutterSeq n = r.stateAt n hn := by
-  simp [stutterSeq, hn]
+  have hr : n ≤ r.actions.length := hn
+  simp [stutterSeq, hr]
 
 /-- At positions `n ≥ r.actions.length`, `r.stutterSeq n` stays at `r.lastState`. -/
 theorem stutterSeq_of_ge (r : FiniteRun State Act) {n : ℕ} (hn : r.actions.length ≤ n) :
@@ -254,8 +257,6 @@ theorem mem_cycleStateList_iff (L : Lasso State Act) (s : State) :
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hs
     have hj_len : j < L.loopLen := by omega
     refine ⟨L.loopStart + j, Nat.le_add_right _ _, by dsimp only [loopLen] at hj_len; omega, ?_⟩
-    have hj' : j < (L.run.states.drop L.loopStart).length - 1 := by
-      simp [L.run.length_eq]; dsimp only [loopLen] at hj_len; omega
     simp only [cycleStateList, List.getElem_dropLast, List.getElem_drop, FiniteRun.stateAt]
   · rintro ⟨i, hge, hlt, rfl⟩
     have hj : i - L.loopStart < L.cycleStateList.length := by
@@ -416,8 +417,7 @@ private theorem omegaStates_succ_eq (L : Lasso State Act) (n : ℕ) :
       have hidx : L.lassoIdx (n + 1) = L.lassoIdx n + 1 := by
         simp [lassoIdx, h0, heq]
       exact L.run.stateAt_congr (Nat.le_of_lt (L.lassoIdx_lt (n + 1))) (L.lassoIdx_lt n) hidx
-    · have hge : L.loopStart ≤ n := Nat.le_of_not_lt h0
-      have hpos := L.loopLen_pos
+    · have hpos := L.loopLen_pos
       have hsub1 : n + 1 - L.loopStart = (n - L.loopStart) + 1 := by omega
       have hmodlt := Nat.mod_lt (n - L.loopStart) hpos
       by_cases hwrap : (n - L.loopStart) % L.loopLen + 1 < L.loopLen
@@ -454,14 +454,14 @@ end Lasso
 ω-language liveness property (`Cslib.ωLanguage`, `main.tex:355-360`). -/
 structure ProtocolProperty (State : Type u) where
   /-- Finite-run safety predicate (e.g. every visited state satisfies an invariant). -/
-  safety : List State → Prop
+  safety : Set (List State)
   /-- Infinite-run liveness ω-language (`Cslib.ωLanguage State`). -/
   liveness : Cslib.ωLanguage State
 
 /-- Construct a protocol property from a state invariant and a liveness ω-language. -/
 def ProtocolProperty.ofInvariantAndLiveness {State : Type u} (inv : State → Prop)
     (liveness : Cslib.ωLanguage State) : ProtocolProperty State where
-  safety ss := ∀ s ∈ ss, inv s
+  safety := { ss | ∀ s ∈ ss, inv s }
   liveness := liveness
 
 /-- Typed counterexample returned by the verifier (`main.tex:553-575`, `698-701`). -/
@@ -482,11 +482,11 @@ variable {Var : Type u₁} {Act : Type u₂} {Val : Var → Type w}
 /-- A finite action-annotated sequence `r` is a valid run of protocol `P` iff `r.startState`
 is initial and `P.toLTS.Execution` holds along `r` (`main.tex:345-347`, `553-554`). -/
 def IsRun (P : Protocol Act Val) (r : FiniteRun (State Val) Act) : Prop :=
-  P.init r.startState ∧ P.toLTS.Execution r.startState r.actions r.lastState r.states
+  r.startState ∈ P.init ∧ P.toLTS.Execution r.startState r.actions r.lastState r.states
 
 /-- Index-wise characterization of `P.IsRun r`. -/
 theorem isRun_iff (P : Protocol Act Val) (r : FiniteRun (State Val) Act) :
-    P.IsRun r ↔ P.init r.startState ∧
+    P.IsRun r ↔ r.startState ∈ P.init ∧
       ∀ i (hi : i < r.actions.length),
         P.toLTS.Tr (r.stateAt i (Nat.le_of_lt hi)) (r.actionAt i hi) (r.stateAt (i + 1) hi) := by
   unfold IsRun
@@ -501,7 +501,7 @@ theorem isRun_iff (P : Protocol Act Val) (r : FiniteRun (State Val) Act) :
 /-- A valid run `L.run` of `P` induces an initial `Cslib.LTS.OmegaExecution` of `P.toLTS`. -/
 theorem IsRun.lasso_omegaExecution {P : Protocol Act Val} {L : Lasso (State Val) Act}
     (hrun : P.IsRun L.run) :
-    P.init (L.omegaStates 0) ∧ P.toLTS.OmegaExecution L.omegaStates L.omegaActions := by
+    L.omegaStates 0 ∈ P.init ∧ P.toLTS.OmegaExecution L.omegaStates L.omegaActions := by
   have ⟨hinit, htr⟩ := (P.isRun_iff L.run).mp hrun
   refine ⟨by rwa [L.omegaStates_zero], fun n ↦ ?_⟩
   rw [L.omegaStates_succ_eq n]
@@ -510,24 +510,24 @@ theorem IsRun.lasso_omegaExecution {P : Protocol Act Val} {L : Lasso (State Val)
 /-- Strongly fair cycle (`main.tex:564-565`): there is a strongly fair action not taken
 in the loop that is enabled at some state in the loop. -/
 def IsStronglyFairCycle (P : Protocol Act Val) (L : Lasso (State Val) Act) : Prop :=
-  ∃ a, P.fairness a = .strong ∧ a ∉ L.loopActions ∧ ∃ s ∈ L.cycleStates, P.enabled a s
+  ∃ a, P.fairness a = .strong ∧ a ∉ L.loopActions ∧ ∃ s ∈ L.cycleStates, s ∈ P.enabled a
 
 /-- Characterization of `IsStronglyFairCycle`. -/
 theorem isStronglyFairCycle_iff (P : Protocol Act Val) (L : Lasso (State Val) Act) :
     P.IsStronglyFairCycle L ↔
-      ∃ a, P.fairness a = .strong ∧ a ∉ L.loopActions ∧ ∃ s ∈ L.cycleStates, P.enabled a s :=
-  Iff.rfl
+      ∃ a, P.fairness a = .strong ∧ a ∉ L.loopActions ∧ ∃ s ∈ L.cycleStates, s ∈ P.enabled a :=
+  by rfl
 
 /-- Weakly fair cycle (`main.tex:567-568`): there is a weakly fair action not taken
 in the loop that is enabled at all states in the loop. -/
 def IsWeaklyFairCycle (P : Protocol Act Val) (L : Lasso (State Val) Act) : Prop :=
-  ∃ a, P.fairness a = .weak ∧ a ∉ L.loopActions ∧ ∀ s ∈ L.cycleStates, P.enabled a s
+  ∃ a, P.fairness a = .weak ∧ a ∉ L.loopActions ∧ ∀ s ∈ L.cycleStates, s ∈ P.enabled a
 
 /-- Characterization of `IsWeaklyFairCycle`. -/
 theorem isWeaklyFairCycle_iff (P : Protocol Act Val) (L : Lasso (State Val) Act) :
     P.IsWeaklyFairCycle L ↔
-      ∃ a, P.fairness a = .weak ∧ a ∉ L.loopActions ∧ ∀ s ∈ L.cycleStates, P.enabled a s :=
-  Iff.rfl
+      ∃ a, P.fairness a = .weak ∧ a ∉ L.loopActions ∧ ∀ s ∈ L.cycleStates, s ∈ P.enabled a :=
+  by rfl
 
 /-- Unfair cycle (`main.tex:570`): a loop that is neither a strongly fair cycle nor a
 weakly fair cycle (so its induced infinite execution satisfies all fairness constraints). -/
@@ -536,7 +536,7 @@ def IsUnfairCycle (P : Protocol Act Val) (L : Lasso (State Val) Act) : Prop :=
 
 /-- Characterization of `IsUnfairCycle`. -/
 theorem isUnfairCycle_iff (P : Protocol Act Val) (L : Lasso (State Val) Act) :
-    P.IsUnfairCycle L ↔ ¬ P.IsStronglyFairCycle L ∧ ¬ P.IsWeaklyFairCycle L := Iff.rfl
+    P.IsUnfairCycle L ↔ ¬ P.IsStronglyFairCycle L ∧ ¬ P.IsWeaklyFairCycle L := by rfl
 
 /-- The infinite execution induced by lasso `L` is fair iff `L` is an unfair cycle. -/
 theorem isFairOmegaRun_lasso_iff_isUnfairCycle (P : Protocol Act Val)
@@ -569,7 +569,7 @@ theorem isFairOmegaRun_lasso_iff_isUnfairCycle (P : Protocol Act Val)
       by_cases hmem : a ∈ L.loopActions
       · exact Or.inr (fun i ↦ L.exists_ge_omegaActions_eq hmem i)
       · left
-        have hex : ∃ s ∈ L.cycleStates, ¬ P.enabled a s := by
+        have hex : ∃ s ∈ L.cycleStates, s ∉ P.enabled a := by
           by_contra hcontra
           push Not at hcontra
           exact hnotWeak ⟨a, hfa, hmem, hcontra⟩
@@ -583,36 +583,36 @@ all finite runs satisfy `Φ.safety`, no finite run deadlocks, all fair infinite 
 lie in `Φ.liveness`, and all fair stuttering extensions of non-deadlock reachable states
 lie in `Φ.liveness`. -/
 def Satisfies (P : Protocol Act Val) (Φ : ProtocolProperty (State Val)) : Prop :=
-  (∀ r : FiniteRun (State Val) Act, P.IsRun r → Φ.safety r.states) ∧
+  (∀ r : FiniteRun (State Val) Act, P.IsRun r → r.states ∈ Φ.safety) ∧
   (∀ r : FiniteRun (State Val) Act, P.IsRun r → ¬ P.toLTS.IsTerminal r.lastState) ∧
-  (∀ ss as, P.init (ss 0) → P.toLTS.OmegaExecution ss as → P.IsFairOmegaRun ss as →
+  (∀ ss as, ss 0 ∈ P.init → P.toLTS.OmegaExecution ss as → P.IsFairOmegaRun ss as →
     ss ∈ Φ.liveness) ∧
   (∀ r : FiniteRun (State Val) Act, P.IsRun r → ¬ P.toLTS.IsTerminal r.lastState →
-    (∀ a, (P.fairness a).isFair = true → P.enabled a r.lastState →
+    (∀ a, (P.fairness a).isFair = true → r.lastState ∈ P.enabled a →
       P.nextState a r.lastState = r.lastState) →
     r.stutterSeq ∈ Φ.liveness)
 
 /-- Characterization of `Protocol.Satisfies`. -/
 theorem satisfies_iff (P : Protocol Act Val) (Φ : ProtocolProperty (State Val)) :
     P.Satisfies Φ ↔
-      (∀ r : FiniteRun (State Val) Act, P.IsRun r → Φ.safety r.states) ∧
+      (∀ r : FiniteRun (State Val) Act, P.IsRun r → r.states ∈ Φ.safety) ∧
       (∀ r : FiniteRun (State Val) Act, P.IsRun r → ¬ P.toLTS.IsTerminal r.lastState) ∧
-      (∀ ss as, P.init (ss 0) → P.toLTS.OmegaExecution ss as → P.IsFairOmegaRun ss as →
+      (∀ ss as, ss 0 ∈ P.init → P.toLTS.OmegaExecution ss as → P.IsFairOmegaRun ss as →
         ss ∈ Φ.liveness) ∧
       (∀ r : FiniteRun (State Val) Act, P.IsRun r → ¬ P.toLTS.IsTerminal r.lastState →
-        (∀ a, (P.fairness a).isFair = true → P.enabled a r.lastState →
+        (∀ a, (P.fairness a).isFair = true → r.lastState ∈ P.enabled a →
           P.nextState a r.lastState = r.lastState) →
-        r.stutterSeq ∈ Φ.liveness) := Iff.rfl
+        r.stutterSeq ∈ Φ.liveness) := by rfl
 
 /-- Safety violation (`main.tex:555-556`). -/
 def IsSafetyCex (P : Protocol Act Val) (Φ : ProtocolProperty (State Val))
     (r : FiniteRun (State Val) Act) : Prop :=
-  P.IsRun r ∧ ¬ Φ.safety r.states
+  P.IsRun r ∧ r.states ∉ Φ.safety
 
 /-- Characterization of `IsSafetyCex`. -/
 theorem isSafetyCex_iff (P : Protocol Act Val) (Φ : ProtocolProperty (State Val))
     (r : FiniteRun (State Val) Act) :
-    P.IsSafetyCex Φ r ↔ P.IsRun r ∧ ¬ Φ.safety r.states := Iff.rfl
+    P.IsSafetyCex Φ r ↔ P.IsRun r ∧ r.states ∉ Φ.safety := by rfl
 
 /-- Deadlock violation (`main.tex:557-558`). -/
 def IsDeadlockCex (P : Protocol Act Val) (r : FiniteRun (State Val) Act) : Prop :=
@@ -620,7 +620,7 @@ def IsDeadlockCex (P : Protocol Act Val) (r : FiniteRun (State Val) Act) : Prop 
 
 /-- Characterization of `IsDeadlockCex`. -/
 theorem isDeadlockCex_iff (P : Protocol Act Val) (r : FiniteRun (State Val) Act) :
-    P.IsDeadlockCex r ↔ P.IsRun r ∧ P.toLTS.IsTerminal r.lastState := Iff.rfl
+    P.IsDeadlockCex r ↔ P.IsRun r ∧ P.toLTS.IsTerminal r.lastState := by rfl
 
 /-- Liveness violation (`main.tex:558-561`). -/
 def IsLivenessCex (P : Protocol Act Val) (Φ : ProtocolProperty (State Val))
@@ -631,13 +631,13 @@ def IsLivenessCex (P : Protocol Act Val) (Φ : ProtocolProperty (State Val))
 theorem isLivenessCex_iff (P : Protocol Act Val) (Φ : ProtocolProperty (State Val))
     (L : Lasso (State Val) Act) :
     P.IsLivenessCex Φ L ↔ P.IsRun L.run ∧ P.IsUnfairCycle L ∧ L.omegaStates ∉ Φ.liveness :=
-  Iff.rfl
+  by rfl
 
 /-- Stuttering violation (`main.tex:570-574`). -/
 def IsStutteringCex (P : Protocol Act Val) (Φ : ProtocolProperty (State Val))
     (r : FiniteRun (State Val) Act) : Prop :=
   P.IsRun r ∧
-  (∀ a, (P.fairness a).isFair = true → P.enabled a r.lastState →
+  (∀ a, (P.fairness a).isFair = true → r.lastState ∈ P.enabled a →
     P.nextState a r.lastState = r.lastState) ∧
   r.stutterSeq ∉ Φ.liveness ∧
   ¬ P.toLTS.IsTerminal r.lastState
@@ -647,10 +647,10 @@ theorem isStutteringCex_iff (P : Protocol Act Val) (Φ : ProtocolProperty (State
     (r : FiniteRun (State Val) Act) :
     P.IsStutteringCex Φ r ↔
       P.IsRun r ∧
-      (∀ a, (P.fairness a).isFair = true → P.enabled a r.lastState →
+      (∀ a, (P.fairness a).isFair = true → r.lastState ∈ P.enabled a →
         P.nextState a r.lastState = r.lastState) ∧
       r.stutterSeq ∉ Φ.liveness ∧
-      ¬ P.toLTS.IsTerminal r.lastState := Iff.rfl
+      ¬ P.toLTS.IsTerminal r.lastState := by rfl
 
 /-- Unified counterexample predicate dispatching on the counterexample's violation type. -/
 def IsCounterexample (P : Protocol Act Val) (Φ : ProtocolProperty (State Val)) :
@@ -760,11 +760,11 @@ structure ProtocolSketch (Var : Type u₁) (Act : Type u₂)
   /-- Sort of each state variable. -/
   varSrt : Var → Option DataSrt
   /-- Initial state predicate `Init` (contains no holes). -/
-  init : ((v : Var) → SortVal DataVal (varSrt v)) → Prop
+  init : Set ((v : Var) → SortVal DataVal (varSrt v))
   /-- Fairness annotation of each action. -/
   fairness : Act → Fairness
   /-- Conjunction of fixed (non-hole) pre-conditions of each action (`can-enable`). -/
-  fixedPre : Act → ((v : Var) → SortVal DataVal (varSrt v)) → Prop
+  fixedPre : Act → Set ((v : Var) → SortVal DataVal (varSrt v))
   /-- Type indexing the pre-holes of the sketch. -/
   PreHole : Type u₄
   /-- The unique action containing each pre-hole. -/
@@ -864,18 +864,18 @@ def grammar (S : ProtocolSketch Var Act DataSrt DataVal Op) :
     (h : S.Hole) → ExprGrammar S.State (SortVal DataVal) Op (S.holeSrt h)
   | .pre h => S.preGrammar h
   | .post h =>
-    match hspec : S.postSpec h.action h.var, h.isHole with
+    match S.postSpec h.action h.var, h.isHole with
     | .hole G, _ => G
     | .fixed _, his => absurd his (by simp [PostClauseSpec.isHole])
 
 /-- An action `a` is *can-enable* at state `s` iff all non-hole pre-conditions of `a` hold
 at `s` (`main.tex:656-657`). -/
 def CanEnable (S : ProtocolSketch Var Act DataSrt DataVal Op) (a : Act) (s : S.State) : Prop :=
-  S.fixedPre a s
+  s ∈ S.fixedPre a
 
 /-- Characterization of `CanEnable`. -/
 theorem canEnable_iff (S : ProtocolSketch Var Act DataSrt DataVal Op) (a : Act) (s : S.State) :
-    S.CanEnable a s ↔ S.fixedPre a s := Iff.rfl
+    S.CanEnable a s ↔ s ∈ S.fixedPre a := by rfl
 
 /-- An action `a` is *`s`-equivalent* iff all non-hole post-clauses of `a` leave their
 associated state variable unchanged at `s` (`main.tex:1456-1459`). -/
@@ -884,7 +884,7 @@ def IsStateEquiv (S : ProtocolSketch Var Act DataSrt DataVal Op) (a : Act) (s : 
 
 /-- Characterization of `IsStateEquiv`. -/
 theorem isStateEquiv_iff (S : ProtocolSketch Var Act DataSrt DataVal Op) (a : Act) (s : S.State) :
-    S.IsStateEquiv a s ↔ ∀ v f, S.postSpec a v = .fixed f → f s = s v := Iff.rfl
+    S.IsStateEquiv a s ↔ ∀ v f, S.postSpec a v = .fixed f → f s = s v := by rfl
 
 end ProtocolSketch
 
@@ -921,7 +921,7 @@ def evalPre (e : Completion S) (h : S.PreHole) (s : S.State) : Bool :=
 (`main.tex:454-456`). -/
 def toProtocol (e : Completion S) : Protocol Act (fun v ↦ SortVal DataVal (S.varSrt v)) where
   init := S.init
-  enabled a s := S.CanEnable a s ∧ ∀ h : S.PreHole, S.preAction h = a → e.evalPre h s = true
+  enabled a := { s | S.CanEnable a s ∧ ∀ h : S.PreHole, S.preAction h = a → e.evalPre h s = true }
   post a v s :=
     match hspec : S.postSpec a v with
     | .fixed f => f s
@@ -930,14 +930,15 @@ def toProtocol (e : Completion S) : Protocol Act (fun v ↦ SortVal DataVal (S.v
 
 /-- Characterization of action enabledness in `e.toProtocol`. -/
 theorem toProtocol_enabled_iff (e : Completion S) (a : Act) (s : S.State) :
-    e.toProtocol.enabled a s ↔
-      S.CanEnable a s ∧ ∀ h : S.PreHole, S.preAction h = a → e.evalPre h s = true := Iff.rfl
+    s ∈ e.toProtocol.enabled a ↔
+      S.CanEnable a s ∧ ∀ h : S.PreHole, S.preAction h = a → e.evalPre h s = true := by rfl
 
 /-- Post-clause value for a fixed `(action, var)` pair in `e.toProtocol`. -/
 theorem toProtocol_post_fixed (e : Completion S) {a : Act} {v : Var}
     {f : S.State → SortVal DataVal (S.varSrt v)} (hspec : S.postSpec a v = .fixed f)
     (s : S.State) :
     e.toProtocol.post a v s = f s := by
+  cases e
   dsimp only [toProtocol]
   split
   · rename_i f' hf'
@@ -951,6 +952,7 @@ theorem toProtocol_post_fixed (e : Completion S) {a : Act} {v : Var}
 /-- Post-clause value for a post-hole `h` in `e.toProtocol`. -/
 theorem toProtocol_post_hole (e : Completion S) (h : S.PostHole) (s : S.State) :
     e.toProtocol.post h.action h.var s = e.evalHole (.post h) s := by
+  cases e
   dsimp only [toProtocol]
   split
   · rename_i f hf
@@ -966,7 +968,7 @@ theorem toProtocol_fairness (e : Completion S) (a : Act) :
 /-- Initial states of `e.toProtocol` are inherited directly from `S`. -/
 @[simp]
 theorem toProtocol_init (e : Completion S) (s : S.State) :
-    e.toProtocol.init s ↔ S.init s := by rfl
+    s ∈ e.toProtocol.init ↔ s ∈ S.init := by rfl
 
 /-- Two completions are interpretation equivalent with respect to a set of states `𝒜`
 (`e₁ ≡_𝒜 e₂`, `main.tex:889-892`) iff every hole expression agrees on every `s ∈ 𝒜`. -/

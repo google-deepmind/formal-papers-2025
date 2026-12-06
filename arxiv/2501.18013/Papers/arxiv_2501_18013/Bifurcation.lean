@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Burcu Gürbüz, Aytül Gökçe, and Mahmut
    Modanlı, "A comprehensive numerical investigation of a coupled mathematical model of neuronal
-   excitability", arXiv:2501.18013, https://arxiv.org/abs/2501.18013. Original paper copyright
+   excitability", arXiv:2501.18013v1, https://arxiv.org/abs/2501.18013. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Formalization of the current-dependent equilibrium theory, Hopf bifurcation locu
 switching, and concrete parameter regimes (`a = 0.22`, `γ = 1.18`, `μ = 0.008` with
 `I ∈ {0.05, 0.2, 0.6}`) from Section 2 (Subsections 2.1–2.2, lines 256–302) of
 Burcu Gürbüz, Aytül Gökçe, and Mahmut Modanlı, *A comprehensive numerical investigation of a
-coupled mathematical model of neuronal excitability* (`arXiv:2501.18013`).
+coupled mathematical model of neuronal excitability* (`arXiv:2501.18013v1`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ coupled mathematical model of neuronal excitability* (`arXiv:2501.18013`).
   `benchmark_I005_stableFocus`, `benchmark_I020_unstableNode`, `benchmark_I060_stableNode`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix
 
@@ -70,7 +70,7 @@ section SteadyCurrent
 
 /-- Input current `I(v) = v / γ - f(v, a)` required for `(v, v / γ)` to be an equilibrium of
 `fhnField a μ γ I`. -/
-noncomputable def fhnSteadyCurrent (a γ v : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def fhnSteadyCurrent (a γ v : ℝ) : ℝ :=
   v / γ - fhnNonlin a v
 
 theorem fhnSteadyCurrent_def (a γ v : ℝ) :
@@ -293,17 +293,17 @@ end HopfAndStability
 section Benchmark
 
 /-- Paper benchmark threshold parameter `a = 0.22` (line 261). -/
-noncomputable def benchmarkA : ℝ := 22 / 100
+@[expose, nolint defsWithUnderscore] noncomputable def benchmarkA : ℝ := 22 / 100
 
 theorem benchmarkA_def : benchmarkA = 22 / 100 := rfl
 
 /-- Paper benchmark recovery depletion parameter `γ = 1.18` (line 261). -/
-noncomputable def benchmarkGamma : ℝ := 118 / 100
+@[expose, nolint defsWithUnderscore] noncomputable def benchmarkGamma : ℝ := 118 / 100
 
 theorem benchmarkGamma_def : benchmarkGamma = 118 / 100 := rfl
 
 /-- Paper benchmark time-scale parameter `μ = 0.008` (line 261). -/
-noncomputable def benchmarkMu : ℝ := 8 / 1000
+@[expose, nolint defsWithUnderscore] noncomputable def benchmarkMu : ℝ := 8 / 1000
 
 theorem benchmarkMu_def : benchmarkMu = 8 / 1000 := rfl
 
@@ -463,15 +463,22 @@ private lemma benchmark_eq_interval_data {I lo hi wLo wHi fpLo fpHi : ℝ} (hlo 
 
 /-- Benchmark case `I = 0.05` (lines 263, 273): the unique equilibrium `(v_*, ω_*)` satisfies
 `v_* ∈ (0.049, 0.050)`, `ω_* ∈ (0.041, 0.043)`, is locally asymptotically stable, and is a stable
-focus/spiral (`M.trace ^ 2 < 4 * M.det`, non-real complex conjugate eigenvalues). -/
+focus/spiral (`M.trace < 0`, `0 < M.det`, `M.trace ^ 2 < 4 * M.det`, non-real complex conjugate
+eigenvalues). -/
 theorem benchmark_I005_stableFocus :
     let I : ℝ := 5 / 100
     ∃! p : ℝ × ℝ, fhnField benchmarkA benchmarkMu benchmarkGamma I p = 0 ∧
       p.1 ∈ Set.Ioo (49 / 1000 : ℝ) (50 / 1000) ∧
       p.2 ∈ Set.Ioo (41 / 1000 : ℝ) (43 / 1000) ∧
       ODE.IsLocallyAsymptoticallyStable (fhnField benchmarkA benchmarkMu benchmarkGamma I) p ∧
-      (fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).trace ^ 2 <
-        4 * (fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).det := by
+      ((fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).trace < 0 ∧
+       0 < (fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).det ∧
+       (fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).trace ^ 2 <
+         4 * (fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).det) ∧
+      ∃ ω > 0, ∀ lam : ℂ, ((fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).map
+        Complex.ofReal).charpoly.eval lam = 0 ↔
+          lam = ⟨(fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).trace / 2, ω⟩ ∨
+          lam = ⟨(fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).trace / 2, -ω⟩ := by
   intro I
   obtain ⟨p, hp_uniq, hp_eq, hp_oo, hp2, hp2_eq, hp_sc, hfp_lo, hfp_hi⟩ :=
     benchmark_eq_interval_data (I := I) (lo := 49 / 1000) (hi := 50 / 1000) (wLo := 41 / 1000)
@@ -494,7 +501,9 @@ theorem benchmark_I005_stableFocus :
     rw [show p = (p.1, p.1 / benchmarkGamma) from Prod.ext rfl hp2_eq]
     exact fhnEquilibrium_stable_of_trace_neg hp_sc (by norm_num [benchmarkMu])
       (by norm_num [benchmarkGamma]) htr hdet
-  exact ⟨p, ⟨hp_eq, hp_oo, hp2, hstab, hdisc⟩, fun q ⟨hq_eq, hq_oo, _⟩ ↦ hp_uniq q ⟨hq_eq, hq_oo⟩⟩
+  have hfocus := ODE.charpoly_finTwo_stableFocus htr hdisc
+  exact ⟨p, ⟨hp_eq, hp_oo, hp2, hstab, ⟨htr, hdet, hdisc⟩, ⟨_, hfocus.1, hfocus.2.2.2.2.2.2⟩⟩,
+    fun q ⟨hq_eq, hq_oo, _⟩ ↦ hp_uniq q ⟨hq_eq, hq_oo⟩⟩
 
 /-- Benchmark case `I = 0.2` (lines 263, 273): the unique equilibrium `(v_*, ω_*)` satisfies
 `v_* ∈ (0.240, 0.241)`, `ω_* ∈ (0.203, 0.205)`, and its Jacobian has two distinct strictly
@@ -567,15 +576,21 @@ theorem benchmark_I020_unstableNode :
 
 /-- Benchmark case `I = 0.6` (lines 263, 273): the unique equilibrium `(v_*, ω_*)` satisfies
 `v_* ∈ (0.814, 0.815)`, `ω_* ∈ (0.689, 0.691)`, is locally asymptotically stable, and is a stable
-node (`4 * M.det < M.trace ^ 2`, two distinct strictly negative real eigenvalues). -/
+node (`M.trace < 0`, `0 < M.det`, `4 * M.det < M.trace ^ 2`, two distinct strictly negative real
+eigenvalues). -/
 theorem benchmark_I060_stableNode :
     let I : ℝ := 6 / 10
     ∃! p : ℝ × ℝ, fhnField benchmarkA benchmarkMu benchmarkGamma I p = 0 ∧
       p.1 ∈ Set.Ioo (814 / 1000 : ℝ) (815 / 1000) ∧
       p.2 ∈ Set.Ioo (689 / 1000 : ℝ) (691 / 1000) ∧
       ODE.IsLocallyAsymptoticallyStable (fhnField benchmarkA benchmarkMu benchmarkGamma I) p ∧
-      4 * (fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).det <
-        (fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).trace ^ 2 := by
+      ((fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).trace < 0 ∧
+       0 < (fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).det ∧
+       4 * (fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).det <
+         (fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).trace ^ 2) ∧
+      ∃ r₁ r₂ : ℝ, r₂ < r₁ ∧ r₁ < 0 ∧
+        ∀ lam : ℂ, ((fhnJacobian benchmarkA benchmarkMu benchmarkGamma p.1).map
+          Complex.ofReal).charpoly.eval lam = 0 ↔ lam = (r₁ : ℂ) ∨ lam = (r₂ : ℂ) := by
   intro I
   obtain ⟨p, hp_uniq, hp_eq, hp_oo, hp2, hp2_eq, hp_sc, hfp_lo, hfp_hi⟩ :=
     benchmark_eq_interval_data (I := I) (lo := 814 / 1000) (hi := 815 / 1000) (wLo := 689 / 1000)
@@ -598,7 +613,9 @@ theorem benchmark_I060_stableNode :
     rw [show p = (p.1, p.1 / benchmarkGamma) from Prod.ext rfl hp2_eq]
     exact fhnEquilibrium_stable_of_trace_neg hp_sc (by norm_num [benchmarkMu])
       (by norm_num [benchmarkGamma]) htr hdet
-  exact ⟨p, ⟨hp_eq, hp_oo, hp2, hstab, hdisc⟩, fun q ⟨hq_eq, hq_oo, _⟩ ↦ hp_uniq q ⟨hq_eq, hq_oo⟩⟩
+  have hnode := ODE.charpoly_finTwo_stableNode htr hdet hdisc
+  exact ⟨p, ⟨hp_eq, hp_oo, hp2, hstab, ⟨htr, hdet, hdisc⟩, ⟨_, _, hnode.1, hnode.2.1, hnode.2.2.2⟩⟩,
+    fun q ⟨hq_eq, hq_oo, _⟩ ↦ hp_uniq q ⟨hq_eq, hq_oo⟩⟩
 
 end Benchmark
 

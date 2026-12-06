@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Varsha Jarali, Prasanna Poojary, Vadiraja
    Bhatta G. R, "Some more constructions of $n-$cycle permutation polynomials",
-   arXiv:2506.21936, https://arxiv.org/abs/2506.21936. Original paper copyright (c) 2025 the
+   arXiv:2506.21936v1, https://arxiv.org/abs/2506.21936. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.FieldTheory.Finite.GaloisField
 
 This module formalizes the first part of Section 3 of Varsha Jarali, Prasanna Poojary, and
 Vadiraja Bhatta G. R., *Some more constructions of $n$-cycle permutation polynomials*
-(`arXiv:2506.21936`), characterizing when a $2$-linearized polynomial
+(`arXiv:2506.21936v1`), characterizing when a $2$-linearized polynomial
 $L(x) = \sum_{i=0}^{m-1} a_i x^{2^i}$ over $F \cong \mathbb{F}_{2^m}$ is an $n$-cycle
 permutation polynomial:
 
@@ -46,43 +46,42 @@ permutation polynomial:
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.21936».iterLinearizedCoeff`,
-  `Papers.«arxiv-2506.21936».iterLinearizedCoeff_zero`,
-  `Papers.«arxiv-2506.21936».iterLinearizedCoeff_succ`,
-  `Papers.«arxiv-2506.21936».iterLinearizedCoeff_one`,
-  `Papers.«arxiv-2506.21936».iterLinearizedCoeff_two`,
-  `Papers.«arxiv-2506.21936».iterLinearizedCoeff_succ_eq_split`,
-  `Papers.«arxiv-2506.21936».eval_iterate_linearizedPoly`: recursive coefficients of $L^{(r)}(x)$
+- `Papers.arxiv_2506_21936.iterLinearizedCoeff`,
+  `Papers.arxiv_2506_21936.iterLinearizedCoeff_zero`,
+  `Papers.arxiv_2506_21936.iterLinearizedCoeff_succ`,
+  `Papers.arxiv_2506_21936.iterLinearizedCoeff_one`,
+  `Papers.arxiv_2506_21936.iterLinearizedCoeff_two`,
+  `Papers.arxiv_2506_21936.iterLinearizedCoeff_succ_eq_split`,
+  `Papers.arxiv_2506_21936.eval_iterate_linearizedPoly`: recursive coefficients of $L^{(r)}(x)$
   and evaluation identity over $\mathbb{F}_{2^m}$.
-- `Papers.«arxiv-2506.21936».wuLiu_isCyclePermPoly_iff`,
-  `Papers.«arxiv-2506.21936».wuLiu_isCyclePermPoly_iff_split`: general $n$-cycle characterization
+- `Papers.arxiv_2506_21936.wuLiu_isCyclePermPoly_iff`,
+  `Papers.arxiv_2506_21936.wuLiu_isCyclePermPoly_iff_split`: general $n$-cycle characterization
   for $2$-linearized polynomials.
-- `Papers.«arxiv-2506.21936».linearizedPoly_isCyclePermPoly_three_iff`,
-  `Papers.«arxiv-2506.21936».linearizedPoly_isCyclePermPoly_three_iff_split`: triple-cycle
+- `Papers.arxiv_2506_21936.linearizedPoly_isCyclePermPoly_three_iff`,
+  `Papers.arxiv_2506_21936.linearizedPoly_isCyclePermPoly_three_iff_split`: triple-cycle
   characterization for $2$-linearized polynomials.
-- `Papers.«arxiv-2506.21936».twoTermCoeff`,
-  `Papers.«arxiv-2506.21936».eval_iterate_two_twoTermLinearized`,
-  `Papers.«arxiv-2506.21936».twoTermLinearized_eval_two`,
-  `Papers.«arxiv-2506.21936».twoTermLinearized_isCyclePermPoly_three_iff`,
-  `Papers.«arxiv-2506.21936».frobenius_gf8_isCyclePermPoly_three`,
-  `Papers.«arxiv-2506.21936».twoTermLinearized_erratum_counterexample_gf8`,
-  `Papers.«arxiv-2506.21936».wrapIndex_erratum_counterexample_gf8`: two-term triple-cycle
-  formulas for $L(x) = a_0 x + a_1 x^2$ ($m \ge 3$), $\mathbb{F}_8$ benchmark, and errata
-  counterexamples.
+- `Papers.arxiv_2506_21936.twoTermCoeff`,
+  `Papers.arxiv_2506_21936.eval_iterate_two_twoTermLinearized`,
+  `Papers.arxiv_2506_21936.twoTermLinearized_eval_two`,
+  `Papers.arxiv_2506_21936.twoTermLinearized_isCyclePermPoly_three_iff`,
+  `Papers.arxiv_2506_21936.frobenius_gf8_isCyclePermPoly_three`,
+  `Papers.arxiv_2506_21936.twoTermLinearized_erratum_counterexample_gf8`,
+  `Papers.arxiv_2506_21936.wrapIndex_erratum_counterexample_gf8`: two-term triple-cycle formulas
+  for $L(x) = a_0 x + a_1 x^2$ ($m \ge 3$), $\mathbb{F}_8$ benchmark, and errata counterexamples.
 
 ## Source correspondence
 
-- `archive_format.tex` (`arXiv:2506.21936`):
-  - Proposition `\ref{p11}` (Eqs. (4)–(9)): `linearizedPoly_isCyclePermPoly_three_iff`,
+- `archive_format.tex` (`arXiv:2506.21936v1`):
+  - Proposition 3.1 (Eqs. (4)–(9)): `linearizedPoly_isCyclePermPoly_three_iff`,
     `linearizedPoly_isCyclePermPoly_three_iff_split`.
   - Example 3.1 (Eqs. (10)–(11)): `twoTermCoeff`, `eval_iterate_two_twoTermLinearized`,
     `twoTermLinearized_eval_two`, `twoTermLinearized_isCyclePermPoly_three_iff`.
-  - Theorem `\ref{t2}` (Eqs. (12)–(26)): `iterLinearizedCoeff`,
+  - Theorem 3.1 (Eqs. (12)–(26)): `iterLinearizedCoeff`,
     `iterLinearizedCoeff_succ_eq_split`, `eval_iterate_linearizedPoly`,
     `wuLiu_isCyclePermPoly_iff`, `wuLiu_isCyclePermPoly_iff_split`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Matrix Polynomial
 
@@ -95,8 +94,9 @@ section IteratedLinearized
 /-- Recursive coefficients $c^{(r)} : \mathrm{Fin}\, m \to F$ of the $r$-fold composition
 iterate $L^{(r)}(x) \equiv \sum_{k=0}^{m-1} c^{(r)}_k x^{2^k} \pmod{x^{2^m} - x}$ for a
 $2$-linearized polynomial $L(x) = \sum_{i=0}^{m-1} a_i x^{2^i}$. -/
-def iterLinearizedCoeff {F : Type*} [CommRing F] {m : ℕ} (hm : 0 < m) (a : Fin m → F) :
-    ℕ → Fin m → F
+@[expose, nolint defsWithUnderscore]
+def iterLinearizedCoeff {F : Type*} [CommRing F] {m : ℕ}
+    (hm : 0 < m) (a : Fin m → F) : ℕ → Fin m → F
   | 0 => fun k ↦ if k.1 = 0 then 1 else 0
   | r + 1 => fun k ↦
     ∑ j : Fin m, iterLinearizedCoeff hm a r j *
@@ -369,7 +369,9 @@ section TwoTermLinearized
 
 /-- Coefficient tuple for the two-term $2$-linearized polynomial $L(x) = a_0 x + a_1 x^2$ over a
 degree-$m$ extension ($m \ge 3$), with $a_i = 0$ for $2 \le i < m$. -/
-def twoTermCoeff {F : Type*} [Zero F] {m : ℕ} (hm3 : 3 ≤ m) (a₀ a₁ : F) : Fin m → F :=
+@[expose, nolint defsWithUnderscore]
+def twoTermCoeff {F : Type*} [Zero F] {m : ℕ}
+    (hm3 : 3 ≤ m) (a₀ a₁ : F) : Fin m → F :=
   fun i ↦
     let _ := hm3
     if i.1 = 0 then a₀ else if i.1 = 1 then a₁ else 0

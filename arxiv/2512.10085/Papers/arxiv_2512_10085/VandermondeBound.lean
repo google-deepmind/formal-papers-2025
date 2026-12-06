@@ -29,49 +29,45 @@ numerator transposition in the corollary statement of the source paper.
 
 ## Main declarations
 
-* `Papers.«arxiv-2512.10085».colVandermonde`: column-oriented Vandermonde matrix
-  `(Matrix.vandermonde z)ᵀ`
-  with `(i, j)`-entry `z j ^ (i : ℕ)`.
-* `Papers.«arxiv-2512.10085».matrixInfNorm`: maximum absolute row-sum (`ℓ∞`-operator) norm of a
-  complex
-  `q × q` matrix, with nonnegativity, row-sum domination, characterization, and vector-norm bound.
-* `Papers.«arxiv-2512.10085».isUnit_det_colVandermonde` and
-  `Papers.«arxiv-2512.10085».colVandermonde_inv_apply`:
+* `Papers.arxiv_2512_10085.colVandermonde`: column-oriented Vandermonde matrix
+  `(Matrix.vandermonde z)ᵀ` with `(i, j)`-entry `z j ^ (i : ℕ)`.
+* `Papers.arxiv_2512_10085.matrixInfNorm`: maximum absolute row-sum (`ℓ∞`-operator) norm of a
+  complex `q × q` matrix, with nonnegativity, row-sum domination, characterization, and vector-norm
+  bound.
+* `Papers.arxiv_2512_10085.isUnit_det_colVandermonde` and
+  `Papers.arxiv_2512_10085.colVandermonde_inv_apply`:
   invertibility of `colVandermonde z` for injective nodes `z` and identification of row `j` of
   `(colVandermonde z)⁻¹` with the coefficients of the `j`-th Lagrange basis polynomial.
-* `Papers.«arxiv-2512.10085».matrixInfNorm_colVandermonde_inv_le`: Gautschi's (1962) bound on the
-  infinity
-  norm of `(colVandermonde z)⁻¹`.
-* `Papers.«arxiv-2512.10085».colVandermonde_inv_mulVec_pow`: Lagrange product formula for
+* `Papers.arxiv_2512_10085.matrixInfNorm_colVandermonde_inv_le`: Gautschi's (1962) bound on the
+  infinity norm of `(colVandermonde z)⁻¹`.
+* `Papers.arxiv_2512_10085.colVandermonde_inv_mulVec_pow`: Lagrange product formula for
   `C'_j = ((colVandermonde z)⁻¹ *ᵥ (fun i ↦ x₁ ^ (i : ℕ))) j`, its polynomial-derivative rewrite
   `colVandermonde_inv_mulVec_pow_eq_eval_div`, the mean-value representations
   `exists_mean_value_const1`, and the bounds `const1_zero_bounds` and `const1_bounds_of_ne_zero`.
-* `Papers.«arxiv-2512.10085».colVandermonde_inv_mulVec_eq_cramer_div` and
-  `Papers.«arxiv-2512.10085».norm_colVandermonde_inv_mulVec_le`: Cramer's rule formula and
-  infinity-norm
-  bound for `C'' = V⁻¹ (I - I')`.
-* `Papers.«arxiv-2512.10085».matrixInfNorm_colVandermonde_inv_charPoly_le`: repaired corollary
-  bounding
-  `matrixInfNorm (colVandermonde z)⁻¹` for the roots of `X ^ q - X ^ (q - 1) - C (d : ℂ)`.
-* `Papers.«arxiv-2512.10085».vandermondeCor_literal_counterexample`: explicit counterexample at `q =
-  3`,
-  `d = 121 / 1000` refuting the literal corollary bound with swapped numerators.
+* `Papers.arxiv_2512_10085.colVandermonde_inv_mulVec_eq_cramer_div` and
+  `Papers.arxiv_2512_10085.norm_colVandermonde_inv_mulVec_le`: Cramer's rule formula and
+  infinity-norm bound for `C'' = V⁻¹ (I - I')`.
+* `Papers.arxiv_2512_10085.matrixInfNorm_colVandermonde_inv_charPoly_le`: repaired corollary
+  bounding `matrixInfNorm (colVandermonde z)⁻¹` for the roots of
+  `X ^ q - X ^ (q - 1) - C (d : ℂ)`.
+* `Papers.arxiv_2512_10085.vandermondeCor_literal_counterexample`: explicit counterexample at
+  `q = 3`, `d = 121 / 1000` refuting the literal corollary bound with swapped numerators.
 
 ## Source correspondence
 
 Formalizes the constant-estimation arguments and Vandermonde appendix of Miguel Abadi,
 "Large Deviation inequalities for sums of positive correlated variables with clustering",
-`arXiv:2512.10085` (`2021-06-25.tex`):
+`arXiv:2512.10085v1` (`2021-06-25.tex`):
 
-* Matrix `V` and `C' = V⁻¹ I'`: eq. `const1=`, `const1bound0`, `const1boundj` (lines 1013–1065).
-* Perturbation `C'' = V⁻¹ (I - I')`: eq. `const2=`, `const2bound` (lines 1076–1087).
-* Theorem `Vandermonde` (Gautschi 1962, lines 1503–1509):
-  `Papers.«arxiv-2512.10085».matrixInfNorm_colVandermonde_inv_le`.
-* Corollary `VandermondeCor` (lines 1513–1536): repaired as
-  `Papers.«arxiv-2512.10085».matrixInfNorm_colVandermonde_inv_charPoly_le`.
+* Matrix `V` and `C' = V⁻¹ I'`: Eqs. (14)–(16) (lines 1013–1065).
+* Perturbation `C'' = V⁻¹ (I - I')`: Eqs. (17)–(18) (lines 1076–1087).
+* Theorem 3 (Gautschi 1962, lines 1503–1509):
+  `Papers.arxiv_2512_10085.matrixInfNorm_colVandermonde_inv_le`.
+* Corollary 1 (lines 1513–1536): repaired as
+  `Papers.arxiv_2512_10085.matrixInfNorm_colVandermonde_inv_charPoly_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_10085
 
@@ -82,6 +78,7 @@ open Finset Matrix Polynomial
 
 /-- The column-oriented Vandermonde matrix `(Matrix.vandermonde z)ᵀ` with `(i, j)`-entry
 `z j ^ (i : ℕ)`. -/
+@[expose, nolint defsWithUnderscore]
 def colVandermonde {q : ℕ} (z : Fin q → ℂ) : Matrix (Fin q) (Fin q) ℂ :=
   (Matrix.vandermonde z)ᵀ
 
@@ -92,6 +89,7 @@ theorem colVandermonde_apply {q : ℕ} (z : Fin q → ℂ) (i j : Fin q) :
 
 /-- The maximum absolute row-sum (`ℓ∞`-operator) norm of a complex `q × q` matrix, defined to be
 `0` when `q = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matrixInfNorm {q : ℕ} (A : Matrix (Fin q) (Fin q) ℂ) : ℝ :=
   if h : 0 < q then
     Finset.univ.sup' ⟨⟨0, h⟩, Finset.mem_univ _⟩ (fun j : Fin q ↦ ∑ i : Fin q, ‖A j i‖)
@@ -517,7 +515,7 @@ theorem exists_mean_value_const1 {q : ℕ} (hq : 2 ≤ q) {d x₁ z₀ : ℝ}
     push_cast
     rfl
 
-/-- Bounds `const1bound0`: for `q ≥ 2`, `1 < x₁ < z₀`, and `z₀` a root of `X ^ q - X ^ (q - 1) - d`,
+/-- Bounds (Eq. (15)): for `q ≥ 2`, `1 < x₁ < z₀`, and `z₀` a root of `X ^ q - X ^ (q - 1) - d`,
 the `0`-th constant `C'_0` is real and satisfies
 `a_p'(x₁) / a_p'(z₀) < (C'_0).re < 1`. -/
 theorem const1_zero_bounds {q : ℕ} (hq : 2 ≤ q) {d x₁ z₀ : ℝ}
@@ -542,7 +540,7 @@ theorem const1_zero_bounds {q : ℕ} (hq : 2 ≤ q) {d x₁ z₀ : ℝ}
   rw [hc0, Complex.ofReal_re, Complex.ofReal_im]
   exact ⟨div_lt_div_of_pos_right hlow hden_pos, (div_lt_one hden_pos).mpr hhigh, rfl⟩
 
-/-- Bounds `const1boundj` (with norms on the complex denominator): for `q ≥ 2`, `1 < x₁ < z₀`,
+/-- Bounds (Eq. (16), with norms on the complex denominator): for `q ≥ 2`, `1 < x₁ < z₀`,
 and `j ≠ 0` with `(x₁ : ℂ) ≠ z j`, `‖C'_j‖` is sandwiched between
 `(a_p'(x₁) * (z₀ - x₁)) / (‖P'(z_j)‖ * ‖x₁ - z_j‖)` and
 `(a_p'(z₀) * (z₀ - x₁)) / (‖P'(z_j)‖ * ‖x₁ - z_j‖)`. -/
@@ -589,7 +587,7 @@ theorem const1_bounds_of_ne_zero {q : ℕ} (hq : 2 ≤ q) {d x₁ z₀ : ℝ}
 
 /-! ### Cramer's rule and infinity-norm bound for `C'' = V⁻¹ (I - I')` -/
 
-/-- Cramer's rule formula for `C'' = (colVandermonde z)⁻¹ *ᵥ (I - I')` (eq. `const2=`):
+/-- Cramer's rule formula for `C'' = (colVandermonde z)⁻¹ *ᵥ (I - I')` (Eq. (17)):
 the `j`-th entry equals `det (V.updateCol j (I - I')) / det V`. -/
 theorem colVandermonde_inv_mulVec_eq_cramer_div {q : ℕ} {z : Fin q → ℂ}
     (hz : Function.Injective z) (I I' : Fin q → ℂ) (j : Fin q) :
@@ -601,7 +599,7 @@ theorem colVandermonde_inv_mulVec_eq_cramer_div {q : ℕ} {z : Fin q → ℂ}
   rw [eq_div_iff hdet.ne_zero, mul_comm]
   exact hcr
 
-/-- Infinity-norm bound for `C'' = (colVandermonde z)⁻¹ *ᵥ (I - I')` (eq. `const2bound`, corrected
+/-- Infinity-norm bound for `C'' = (colVandermonde z)⁻¹ *ᵥ (I - I')` (Eq. (18), corrected
 from `=` to `≤`): `‖C''_j‖ ≤ matrixInfNorm (colVandermonde z)⁻¹ * max_k ‖I k - I' k‖`. -/
 theorem norm_colVandermonde_inv_mulVec_le {q : ℕ} (hq : 0 < q) (z : Fin q → ℂ)
     (I I' : Fin q → ℂ) (j : Fin q) :
@@ -610,9 +608,9 @@ theorem norm_colVandermonde_inv_mulVec_le {q : ℕ} (hq : 0 < q) (z : Fin q → 
         Finset.univ.sup' ⟨⟨0, hq⟩, Finset.mem_univ _⟩ (fun k : Fin q ↦ ‖I k - I' k‖) :=
   norm_mulVec_le_matrixInfNorm_mul hq (colVandermonde z)⁻¹ (I - I') j
 
-/-! ### Repaired Corollary `VandermondeCor` -/
+/-! ### Repaired Corollary 1 -/
 
-/-- Repaired Corollary `VandermondeCor`: for `q ≥ 2`, `d > 0`, `r₁ ≥ 0`, injective roots
+/-- Repaired Corollary 1: for `q ≥ 2`, `d > 0`, `r₁ ≥ 0`, injective roots
 `z : Fin q → ℂ` of `P = X ^ q - X ^ (q - 1) - C (d : ℂ)` satisfying `‖z 0‖ < 1 + d` and
 `‖z j‖ ≤ r₁` for `j ≠ 0`, `matrixInfNorm (colVandermonde z)⁻¹` is at most
 `(1 + r₁) ^ (q - 2) * max ((1 + r₁) / ‖P'(z₀)‖) (sup_{j ≠ 0} (2 + d) / ‖P'(z_j)‖)`. -/
@@ -700,7 +698,7 @@ theorem matrixInfNorm_colVandermonde_inv_charPoly_le {q : ℕ} (hq : 2 ≤ q) {d
           (Finset.le_sup' (fun k : {k : Fin q // k ≠ j0} ↦ (2 + d) / ‖P.derivative.eval (z k.1)‖)
             (Finset.mem_univ ⟨j, hj⟩))
 
-/-! ### Errata counterexample for the literal statement of Corollary `VandermondeCor` -/
+/-! ### Counterexample for the literal statement of Corollary 1 -/
 
 /-- Counterexample nodes for `q = 3, d = 121 / 1000`:
 `z 0 = 11 / 10`, `z 1 = -1/20 + i * √43 / 20`, `z 2 = -1/20 - i * √43 / 20`. -/
@@ -805,7 +803,7 @@ private theorem norm_cexRoots_two : ‖cexRoots 2‖ = Real.sqrt (11 / 100) := b
   have h43 : Real.sqrt 43 * Real.sqrt 43 = 43 := Real.mul_self_sqrt (by norm_num)
   nlinarith
 
-/-- Errata counterexample for the literal bound of Corollary `VandermondeCor`: at `q = 3` and
+/-- Counterexample for the literal bound of Corollary 1: at `q = 3` and
 `d = 121 / 1000`, the polynomial `P = X ^ 3 - X ^ 2 - C (d : ℂ)` factors over the three distinct
 roots `z 0 = 11 / 10`, `z 1 = -1/20 + i * √43 / 20`, `z 2 = -1/20 - i * √43 / 20` with
 `r₁ = ‖z 1‖ = ‖z 2‖ = √(11 / 100)`, and the paper's literal RHS

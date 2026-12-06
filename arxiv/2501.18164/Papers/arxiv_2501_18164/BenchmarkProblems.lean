@@ -27,32 +27,31 @@ import Mathlib.Data.Matrix.Mul
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
-# Benchmark Manifold Formulations, Sphere Retraction, Proposition 11, and Curved `S²` Witness
+# Benchmark Manifold Formulations, Sphere Retraction, Proposition 1, and Curved `S²` Witness
 
-Formalization of Sections 4.1–4.2 (`\label{nume:pca}`, `\label{nume:lrmc}`,
-`\label{table:evd_pca}`), Appendix C (`\label{apdix:new_opt_prob}`, Proposition 11), and a joint
-curved-`S²` non-vacuity witness for Kanata Oowada and Hideaki Iiduka, *Faster Convergence of
-Riemannian Stochastic Gradient Descent with Increasing Batch Size*, `arXiv:2501.18164v1`, proved
-under standard Lean axioms:
+Formalization of Sections 4.1–4.2 (`main.tex:248–300`), Appendix C (`main.tex:505`,
+Proposition 1 at `main.tex:514`), and a joint curved-`S²` non-vacuity witness for Kanata Oowada and
+Hideaki Iiduka, *Faster Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch
+Size*, `arXiv:2501.18164v1`, proved under standard Lean axioms:
 
-1. **Principal component analysis on the Stiefel manifold (Section 4.1, `\label{nume:pca}`,
-   Table 3 `\label{table:evd_pca}`)**: column-frame linear equivalence `matrixFrameEquiv` /
+1. **Principal component analysis on the Stiefel manifold (Section 4.1, `main.tex:248`,
+   Table 3)**: column-frame linear equivalence `matrixFrameEquiv` /
    `matrixToFrame`, canonical bridge `mem_stiefelMatrixSet_iff_mem_stiefel` between
    `Matrix.stiefelMatrixSet (Fin n) (Fin r)` and `TauCeti.stiefel (EuclideanSpace ℝ (Fin n)) r`,
    PCA reconstruction objectives `pcaStiefelObj` and `pcaObj` bridged to `empiricalRisk`, and
    subspace projector discrepancy `pcaSubspaceDiff`.
-2. **Low-rank matrix completion on the Grassmann manifold (Section 4.2, `\label{nume:lrmc}`)**:
+2. **Low-rank matrix completion on the Grassmann manifold (Section 4.2, `main.tex:273`)**:
    coordinate mask projector `lrmcMaskProj` (idempotence and self-adjointness), subspace residual
    loss `lrmcSubspaceResidualSq`, Grassmannian empirical-risk objective `lrmcGrassmannObj` on
    `TauCeti.finiteGrassmannian ℝ r n`, and full-rank frame lift `lrmcFrameResidualSq` /
    `lrmcFrameObj` on `TauCeti.finiteFullRankFrame ℝ r n` with `GL (Fin r) ℝ` action invariance.
 3. **Unit-sphere projection retraction and unbounded-gradient benchmark (Appendix C,
-   `\label{apdix:new_opt_prob}`, Proposition 11)**: ambient normalization `sphereProjRetraction`,
+   `main.tex:505`, Proposition 1)**: ambient normalization `sphereProjRetraction`,
    tangent-bundle lift `sphereRetraction` on `Metric.sphere (0 : E) 1` with proof of Definition 1
    (`isRetraction_sphereRetraction`), square-root inner-product objective `sphereSqrtInnerObj`,
    exact Riemannian gradient `mvfderiv_coe_mgradient_sphereSqrtInnerObj`, concrete `S¹`
    counterexample `prop11_displayed_grad_factor_counterexample` to the omitted `1/2` factor in the
-   displayed intermediate formula, and Proposition 11 (`unbounded_mgradient_sphereSqrtInnerObj`).
+   displayed intermediate formula, and Proposition 1 (`unbounded_mgradient_sphereSqrtInnerObj`).
 4. **Curved `S²` joint non-vacuity witness (`s2_rsgd_nonconstant_witness`)**: simultaneous
    verification of `IsRetraction`, `IsRetractionSmooth`, `IsBoundedVarianceEstimator`, lower
    boundedness, non-constancy, non-vanishing Riemannian gradient, and strictly positive stochastic
@@ -60,38 +59,38 @@ under standard Lean axioms:
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.18164».matrixToFrame`,
-  `Papers.«arxiv-2501.18164».matrixFrameEquiv`,
-  `Papers.«arxiv-2501.18164».mem_stiefelMatrixSet_iff_mem_stiefel`,
-  `Papers.«arxiv-2501.18164».pcaStiefelObj`,
-  `Papers.«arxiv-2501.18164».pcaObj`,
-  `Papers.«arxiv-2501.18164».pcaObj_eq_empiricalRisk`,
-  `Papers.«arxiv-2501.18164».pcaSubspaceDiff`,
-  `Papers.«arxiv-2501.18164».stiefel_transpose_shape_empty_of_lt`
-* `Papers.«arxiv-2501.18164».lrmcMaskProj`,
-  `Papers.«arxiv-2501.18164».lrmcSubspaceResidualSq`,
-  `Papers.«arxiv-2501.18164».lrmcGrassmannObj`,
-  `Papers.«arxiv-2501.18164».lrmcFrameResidualSq`,
-  `Papers.«arxiv-2501.18164».lrmcFrameObj`,
-  `Papers.«arxiv-2501.18164».lrmcFrameObj_smul`
-* `Papers.«arxiv-2501.18164».sphereProjRetraction`,
-  `Papers.«arxiv-2501.18164».sphereRetraction`,
-  `Papers.«arxiv-2501.18164».isRetraction_sphereRetraction`,
-  `Papers.«arxiv-2501.18164».sphereSqrtInnerObj`,
-  `Papers.«arxiv-2501.18164».mvfderiv_coe_mgradient_sphereSqrtInnerObj`,
-  `Papers.«arxiv-2501.18164».prop11_displayed_grad_factor_counterexample`,
-  `Papers.«arxiv-2501.18164».unbounded_mgradient_sphereSqrtInnerObj`
-* `Papers.«arxiv-2501.18164».s2WitnessComp`,
-  `Papers.«arxiv-2501.18164».s2_rsgd_nonconstant_witness`
+* `Papers.arxiv_2501_18164.matrixToFrame`,
+  `Papers.arxiv_2501_18164.matrixFrameEquiv`,
+  `Papers.arxiv_2501_18164.mem_stiefelMatrixSet_iff_mem_stiefel`,
+  `Papers.arxiv_2501_18164.pcaStiefelObj`,
+  `Papers.arxiv_2501_18164.pcaObj`,
+  `Papers.arxiv_2501_18164.pcaObj_eq_empiricalRisk`,
+  `Papers.arxiv_2501_18164.pcaSubspaceDiff`,
+  `Papers.arxiv_2501_18164.stiefel_transpose_shape_empty_of_lt`
+* `Papers.arxiv_2501_18164.lrmcMaskProj`,
+  `Papers.arxiv_2501_18164.lrmcSubspaceResidualSq`,
+  `Papers.arxiv_2501_18164.lrmcGrassmannObj`,
+  `Papers.arxiv_2501_18164.lrmcFrameResidualSq`,
+  `Papers.arxiv_2501_18164.lrmcFrameObj`,
+  `Papers.arxiv_2501_18164.lrmcFrameObj_smul`
+* `Papers.arxiv_2501_18164.sphereProjRetraction`,
+  `Papers.arxiv_2501_18164.sphereRetraction`,
+  `Papers.arxiv_2501_18164.isRetraction_sphereRetraction`,
+  `Papers.arxiv_2501_18164.sphereSqrtInnerObj`,
+  `Papers.arxiv_2501_18164.mvfderiv_coe_mgradient_sphereSqrtInnerObj`,
+  `Papers.arxiv_2501_18164.prop11_displayed_grad_factor_counterexample`,
+  `Papers.arxiv_2501_18164.unbounded_mgradient_sphereSqrtInnerObj`
+* `Papers.arxiv_2501_18164.s2WitnessComp`,
+  `Papers.arxiv_2501_18164.s2_rsgd_nonconstant_witness`
 
 ## Source correspondence
 
-* Section 4.1 (`\label{nume:pca}`) and Table 3 (`\label{table:evd_pca}`): `matrixToFrame`,
+* Section 4.1 (`main.tex:248`) and Table 3: `matrixToFrame`,
   `mem_stiefelMatrixSet_iff_mem_stiefel`, `pcaStiefelObj`, `pcaObj`, `pcaSubspaceDiff`,
   `stiefel_transpose_shape_empty_of_lt`.
-* Section 4.2 (`\label{nume:lrmc}`): `lrmcMaskProj`, `lrmcSubspaceResidualSq`,
+* Section 4.2 (`main.tex:273`): `lrmcMaskProj`, `lrmcSubspaceResidualSq`,
   `lrmcGrassmannObj`, `lrmcFrameResidualSq`, `lrmcFrameObj`, `lrmcFrameObj_smul`.
-* Appendix C (`\label{apdix:new_opt_prob}`), retraction on `S^{n-1}` and Proposition 11:
+* Appendix C (`main.tex:505`), retraction on `S^{n-1}` and Proposition 1 (`main.tex:514`):
   `sphereRetraction`, `isRetraction_sphereRetraction`, `sphereSqrtInnerObj`,
   `mvfderiv_coe_mgradient_sphereSqrtInnerObj`, `unbounded_mgradient_sphereSqrtInnerObj`.
 
@@ -106,7 +105,7 @@ under standard Lean axioms:
   `w ↦ √|⟪x_j, w⟫|` omits the scalar factor `1 / 2` from
   `(d/du) √|u| = (1 / 2) sign(u) |u|^{-1/2}`, giving prefactor `1 / N` instead of `1 / (2 N)`
   (`prop11_displayed_grad_factor_counterexample`); the exact prefactor `1 / (2 N)` is proved in
-  `mvfderiv_coe_mgradient_sphereSqrtInnerObj`, and Proposition 11
+  `mvfderiv_coe_mgradient_sphereSqrtInnerObj`, and Proposition 1
   (`unbounded_mgradient_sphereSqrtInnerObj`) holds unchanged.
 -/
 
@@ -207,7 +206,7 @@ theorem pcaStiefelObj_nonneg {N n r : ℕ} (x : Fin N → EuclideanSpace ℝ (Fi
   exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg N)) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
 /-- Matrix-form PCA reconstruction objective `f(U) = N⁻¹ * ∑ j : Fin N, ‖x_j - U Uᵀ x_j‖ ^ 2`
-from Section 4.1 (`\label{nume:pca}`). -/
+from Section 4.1 (`main.tex:248`). -/
 def pcaObj {N n r : ℕ} (x : Fin N → EuclideanSpace ℝ (Fin n))
     (U : Matrix (Fin n) (Fin r) ℝ) : ℝ :=
   (N : ℝ)⁻¹ * ∑ j : Fin N,
@@ -247,7 +246,7 @@ theorem pcaObj_nonneg {N n r : ℕ} (x : Fin N → EuclideanSpace ℝ (Fin n))
   mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg N)) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
 
 /-- Subspace projector discrepancy `U₁ U₁ᵀ - U₂ U₂ᵀ` comparing two Stiefel PCA solutions `U₁` and
-`U₂` (Table 3, `\label{table:evd_pca}`). -/
+`U₂` (Table 3, `main.tex:248`). -/
 def pcaSubspaceDiff {n r : ℕ} (U₁ U₂ : Matrix (Fin n) (Fin r) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   U₁ * U₁ᵀ - U₂ * U₂ᵀ
 
@@ -266,7 +265,7 @@ theorem pcaSubspaceDiff_anticomm {n r : ℕ} (U₁ U₂ : Matrix (Fin n) (Fin r)
     pcaSubspaceDiff U₂ U₁ = -pcaSubspaceDiff U₁ U₂ := by
   rw [pcaSubspaceDiff_def, pcaSubspaceDiff_def, neg_sub]
 
-/-- Disproof of the literal Section 4.1 (`\label{nume:pca}`, `main.tex` line 271) matrix-shape
+/-- Disproof of the literal Section 4.1 (`main.tex:271`) matrix-shape
 typo `{U ∈ ℝ^{r × n} | Uᵀ U = I_n}`: whenever `r < n`, no `r × n` real matrix `U` satisfies
 `Uᵀ * U = 1`, whereas `n × r` matrices with `Uᵀ * U = 1` (`Matrix.stiefelMatrixSet (Fin n) (Fin r)`)
 match `U * Uᵀ * x_j` and Section 4.2. -/
@@ -401,7 +400,7 @@ theorem lrmcSubspaceResidualSq_eq_zero_of_mem {N n : ℕ} (Ω : Set (Fin N × Fi
   rwa [hz_eq, sub_self, lrmcMaskProj_zero, norm_zero, zero_pow two_ne_zero] at hle
 
 /-- Low-rank matrix completion (LRMC) empirical-risk objective directly on the canonical Grassmann
-manifold `TauCeti.finiteGrassmannian ℝ r n` (Section 4.2, `\label{nume:lrmc}`). -/
+manifold `TauCeti.finiteGrassmannian ℝ r n` (Section 4.2, `main.tex:273`). -/
 def lrmcGrassmannObj {N n r : ℕ} (Ω : Set (Fin N × Fin n))
     (z : Fin N → EuclideanSpace ℝ (Fin n)) (V : TauCeti.finiteGrassmannian ℝ r n) : ℝ :=
   empiricalRisk (fun j V' ↦ lrmcSubspaceResidualSq Ω j (z j) V'.1) V
@@ -509,9 +508,9 @@ theorem lrmcFrameObj_nonneg {N n r : ℕ} (Ω : Set (Fin N × Fin n))
 
 end GrassmannLRMC
 
-/-! ### 3. Appendix C: Unit-Sphere Projection Retraction and Proposition 11 -/
+/-! ### 3. Appendix C: Unit-Sphere Projection Retraction and Proposition 1 -/
 
-section SphereRetractionAndProp11
+section SphereRetractionAndProp1
 
 /-- Ambient radial normalization `R_x(d) = ‖x + d‖⁻¹ • (x + d)` onto the unit sphere. -/
 def sphereProjRetraction {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (x d : E) : E :=
@@ -586,7 +585,7 @@ theorem add_mvfderiv_coe_sphere_ne_zero
   exact Real.sqrt_ne_zero'.mpr (by positivity)
 
 /-- Projection retraction `R_x(v) = (x + d_v) / ‖x + d_v‖` on the unit round sphere
-`Metric.sphere (0 : E) 1` (Appendix C, `\label{apdix:new_opt_prob}`, line 513). -/
+`Metric.sphere (0 : E) 1` (Appendix C, `main.tex:505, 513`). -/
 def sphereRetraction
     (x : Metric.sphere (0 : E) 1) (v : TangentSpace (𝓡 n) x) : Metric.sphere (0 : E) 1 :=
   ⟨sphereProjRetraction (x : E) (mvfderiv (𝓡 n) ((↑) : Metric.sphere (0 : E) 1 → E) x v),
@@ -684,8 +683,8 @@ theorem isRetraction_sphereRetraction :
 
 end SphereManifoldRetraction
 
-/-- Proposed benchmark objective function on the unit sphere (Appendix C,
-`\label{apdix:new_opt_prob}`): `f(w) = N⁻¹ * ∑ j : Fin N, √|⟪x_j, w⟫|`. -/
+/-- Proposed benchmark objective function on the unit sphere (Appendix C, `main.tex:505`):
+`f(w) = N⁻¹ * ∑ j : Fin N, √|⟪x_j, w⟫|`. -/
 def sphereSqrtInnerObj {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {N : ℕ} (x : Fin N → Metric.sphere (0 : E) 1) (w : Metric.sphere (0 : E) 1) : ℝ :=
   (N : ℝ)⁻¹ * ∑ j : Fin N, Real.sqrt |inner ℝ (x j : E) (w : E)|
@@ -993,7 +992,7 @@ private lemma exists_unit_orthogonal_avoiding
     rw [← sq_abs, hnorm', one_pow]
   exact ⟨hxj_sq, hxj_eq⟩
 
-/-- **Proposition 11** (`\label{apdix:new_opt_prob}`): for any non-empty dataset
+/-- **Proposition 1** (Appendix C, `main.tex:514`): for any non-empty dataset
 `x : Fin N → Metric.sphere (0 : E) 1` on a unit round sphere of dimension `n ≥ 1` and any bound
 `B : ℝ`, there exists `w : Metric.sphere (0 : E) 1` in the smooth locus (`∀ j, ⟪x_j, w⟫ ≠ 0`) at
 which `B < ‖grad f(w)‖`. -/
@@ -1209,7 +1208,7 @@ theorem unbounded_mgradient_sphereSqrtInnerObj
         rw [hv_norm, mul_one, ← TauCeti.norm_tangentSpace_sphere]
   exact lt_of_lt_of_le hinner_gt hcs
 
-end SphereRetractionAndProp11
+end SphereRetractionAndProp1
 
 /-! ### 4. Curved-`S²` Joint Non-Vacuity Witness for RSGD -/
 

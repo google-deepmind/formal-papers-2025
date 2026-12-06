@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Sorci, "Analyzing and improving a
-   classical Betti number estimation algorithm", arXiv:2509.16171,
+   classical Betti number estimation algorithm", arXiv:2509.16171v1,
    https://arxiv.org/abs/2509.16171. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,18 +20,17 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # General Erdős–Rényi Random Graphs: Definition 4 and Lemmas 13–14
 
-Formalization of Definition 4 and Lemmas 13 and 14 of `arXiv:2509.16171` (`main.tex:597-668`):
+Formalization of Definition 4 and Lemmas 13 and 14 of `arXiv:2509.16171v1` (`main.tex:597-668`):
 
-- `erdosRenyiMeasure`, `erdosRenyi_prob_isClique`: Definition 4 (`\label{def:er}`,
-  `main.tex:601-604`).
+- `erdosRenyiMeasure`, `erdosRenyi_prob_isClique`: Definition 4 (`main.tex:601-604`).
 - `isAllButOneAdj`, `isAllAdj`, `erVertexContrib`,
   `simplexDeg_sub_upDegree_eq_sum_erVertexContrib`, `generalER_erVertexContrib_iIndepFun`,
   `generalER_erVertexContrib_prob_one`, `generalER_erVertexContrib_prob_neg_one`,
   `generalER_erVertexContrib_prob_zero`, `generalER_cond_erVertexContrib_law`:
-  Lemma 13 (`\label{lem:gen_er_deg_distr}`, `main.tex:608-626`).
+  Lemma 13 (`main.tex:608-626`).
 - `generalER_cond_expectation_deg_sub_upDegree`, `generalER_prob_exists_dev_ge_le`,
   `generalER_almostAlways_deg_sub_upDegree_near_mean`:
-  Lemma 14 (`\label{lem:gen_er_deg_interval}`, `main.tex:629-667`).
+  Lemma 14 (`main.tex:629-667`).
 -/
 
 public section
@@ -42,9 +41,10 @@ open MeasureTheory ProbabilityTheory Finset Filter Asymptotics
 
 /-! ### Definition 4: Erdős–Rényi Random Graph `G_{n,p}` -/
 
-/-- Definition 4 (`\label{def:er}`, `main.tex:601-604`): the Erdős–Rényi random graph measure
+/-- Definition 4 (`main.tex:601-604`): the Erdős–Rényi random graph measure
 `G_{n,p}` on `SimpleGraph (Fin n)`, where every unordered pair of distinct vertices is included
 independently with probability `p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def erdosRenyiMeasure (n : ℕ) (p : Set.Icc (0 : ℝ) 1) :
     Measure (SimpleGraph (Fin n)) :=
   indepEdgeGraphMeasure (fun _ ↦ p)
@@ -71,6 +71,7 @@ theorem erdosRenyi_prob_isClique {n : ℕ} (p : Set.Icc (0 : ℝ) 1) (σ : Finse
 
 /-- Predicate `Y_t`: vertex `t` is adjacent to all but exactly one vertex of `σ`
 (`main.tex:618-620`). -/
+@[nolint defsWithUnderscore]
 def isAllButOneAdj {n : ℕ} (G : SimpleGraph (Fin n)) (σ : Finset (Fin n)) (t : Fin n) : Prop :=
   ∃! u : Fin n, u ∈ σ ∧ ¬ G.Adj t u
 
@@ -80,6 +81,7 @@ theorem isAllButOneAdj_iff {n : ℕ} {G : SimpleGraph (Fin n)} {σ : Finset (Fin
   rfl
 
 /-- Predicate `Z_t`: vertex `t` is adjacent to every vertex of `σ` (`main.tex:618-620`). -/
+@[nolint defsWithUnderscore]
 def isAllAdj {n : ℕ} (G : SimpleGraph (Fin n)) (σ : Finset (Fin n)) (t : Fin n) : Prop :=
   ∀ u ∈ σ, G.Adj t u
 
@@ -99,6 +101,7 @@ theorem not_isAllAdj_of_isAllButOneAdj {n : ℕ} {G : SimpleGraph (Fin n)} {σ :
 /-- Vertex contribution `X_t = Y_t - Z_t` from Lemma 13 (`main.tex:612-625`): `1` if `t` is
 adjacent to all but one vertex of `σ`, `-1` if `t` is adjacent to every vertex of `σ`, and `0`
 otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def erVertexContrib {n : ℕ} (σ : Finset (Fin n)) (t : Fin n)
     (G : SimpleGraph (Fin n)) : ℝ :=
   @ite ℝ (isAllButOneAdj G σ t) (Classical.propDecidable _) 1
@@ -146,7 +149,7 @@ theorem erVertexContrib_mem_Icc {n : ℕ} (σ : Finset (Fin n)) (t : Fin n)
   unfold erVertexContrib
   split_ifs <;> norm_num
 
-/-- Lemma 13, pointwise identity (`\label{lem:gen_er_deg_distr}`, `main.tex:612, 622`):
+/-- Lemma 13, pointwise identity (`main.tex:612, 622`):
 for any graph `G` and any `k`-simplex `σ` of its clique complex,
 `\deg(\sigma) - d_{\mathrm{up}}(\sigma) = \sum_{t \in V \setminus \sigma} X_t`. -/
 theorem simplexDeg_sub_upDegree_eq_sum_erVertexContrib {n k : ℕ} (G : SimpleGraph (Fin n))
@@ -778,7 +781,7 @@ theorem generalER_erVertexContrib_integral {n k : ℕ} (p : Set.Icc (0 : ℝ) 1)
     generalER_erVertexContrib_prob_neg_one p hσ ht]
   ring
 
-/-- Lemma 14, conditional expectation (`\label{lem:gen_er_deg_interval}`, `main.tex:631-634`):
+/-- Lemma 14, conditional expectation (`main.tex:631-634`):
 for any `(k + 1)`-subset `σ ⊆ Fin n` and `0 < (p : ℝ)`, the conditional expectation of
 `\deg(\sigma) - d_{\mathrm{up}}(\sigma)` given that `σ` is a clique in `G_{n,p}` equals
 `(n - k - 1) p^k ((k + 1) - (k + 2) p)`. -/
@@ -1059,7 +1062,7 @@ private lemma choose_le_pow (n r : ℕ) : n.choose r ≤ n ^ r := by
     exact Nat.div_le_self _ _
   exact h1.trans (Nat.descFactorial_le_pow n r)
 
-/-- Lemma 14, asymptotic concentration (`\label{lem:gen_er_deg_interval}`, `main.tex:635-667`):
+/-- Lemma 14, asymptotic concentration (`main.tex:635-667`):
 if `k_n \in o(n / (\log n)^2)` and `\epsilon_n = n / \sqrt{\log n}`, then `G_{n, p_n}` almost
 always satisfies `|\deg(\sigma) - d_{\mathrm{up}}(\sigma) - \mu_n| \le \epsilon_n` simultaneously
 for every `(k_n + 1)`-clique `\sigma`. -/

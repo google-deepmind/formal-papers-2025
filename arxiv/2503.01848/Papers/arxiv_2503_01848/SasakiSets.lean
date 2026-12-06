@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2503_01848.OrthogonalitySpaces
+import Papers.arxiv_2503_01848.Preliminaries
 
 /-!
 # Sasaki Sets of Projections on Implicative Ortholattices
@@ -27,23 +28,30 @@ Sasaki set of projections. All proofs use only standard Lean axioms.
 
 Corresponds to Section 6 of `Implicative-ortholattices_as_orthogonality_spaces.tex`:
 
-- `\label{ssioml-10}`: `IsSasakiProjSet`, `isSasakiProjSet_def`, `isSasakiProjSet_iff`,
-  `IsSasakiProjSet.mono`, `IsSasakiProjSet.comp_eq_left`,
-  `IsSasakiProjSet.proj_bCompl_proj_leL`.
-- `\label{ssioml-20}`: `isSasakiProjSet_zero_id`.
-- `\label{ssioml-30}`: `IsSasakiProjSet.comp_eq_both`, `IsSasakiProjSet.comp_eq_right`,
+- Definition 6.1 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1513`): `IsSasakiProjSet`,
+  `isSasakiProjSet_def`, `isSasakiProjSet_iff`, `IsSasakiProjSet.mono`,
+  `IsSasakiProjSet.comp_eq_left`, `IsSasakiProjSet.proj_bCompl_proj_leL`.
+- Example 6.2 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1524`):
+  `isSasakiProjSet_zero_id`.
+- Proposition 6.3 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1529`):
+  `IsSasakiProjSet.comp_eq_both`, `IsSasakiProjSet.comp_eq_right`,
   `IsSasakiProjSet.eq_of_apply_one_eq`, `IsSasakiProjSet.comp_self`,
   `IsSasakiProjSet.apply_apply_one`, `IsSasakiProjSet.apply_eq_zero_iff`,
   `IsSasakiProjSet.iolOrtho_left_of_apply`, `IsSasakiProjSet.iolOrtho_apply_iff`.
-- `\label{ssioml-60-20}`: `IsSasakiProjSet.map_imp`, `IsSasakiProjSet.map_oplus`.
-- `\label{ssioml-40}`, `\label{ssioml-50}`: `IsFullSasakiProjSet`, `isFullSasakiProjSet_def`,
-  `isFullSasakiProjSet_iff`, `existsUnique_of_isFullSasakiProjSet`, `fullSasakiMap`,
-  `fullSasakiMap_mem`, `fullSasakiMap_apply_one`, `fullSasakiMap_eq`.
-- `\label{ssioml-60}`: `fullSasakiMap_leL_apply_bCompl_apply_bCompl`,
-  `fullSasakiMap_le_apply_bCompl_apply_bCompl`, `fullSasakiMap_apply_bCompl_apply_bCompl`,
-  `fullSasakiMap_apply_bCompl_apply_bCompl_eq_odot`, `fullSasakiMap_apply_bCompl_self`.
-- `\label{ssioml-60-10}`: `fullSasakiMap_apply_eq_cap`, `isFullSasakiProjSet_apply_eq_cap`.
-- `\label{ssioml-70}`: `ioml_iff_exists_isFullSasakiProjSet`.
+- Proposition 6.4 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1572`):
+  `IsSasakiProjSet.map_imp`, `IsSasakiProjSet.map_oplus`.
+- Definition 6.5 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1594`) and Remark 6.6
+  (`:1601`): `IsFullSasakiProjSet`, `isFullSasakiProjSet_def`, `isFullSasakiProjSet_iff`,
+  `existsUnique_of_isFullSasakiProjSet`, `fullSasakiMap`, `fullSasakiMap_mem`,
+  `fullSasakiMap_apply_one`, `fullSasakiMap_eq`.
+- Proposition 6.7 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1605`):
+  `fullSasakiMap_leL_apply_bCompl_apply_bCompl`, `fullSasakiMap_le_apply_bCompl_apply_bCompl`,
+  `fullSasakiMap_apply_bCompl_apply_bCompl`, `fullSasakiMap_apply_bCompl_apply_bCompl_eq_odot`,
+  `fullSasakiMap_apply_bCompl_self`.
+- Proposition 6.8 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1634`):
+  `fullSasakiMap_apply_eq_cap`, `isFullSasakiProjSet_apply_eq_cap`.
+- Theorem 6.9 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1655`):
+  `ioml_iff_exists_isFullSasakiProjSet`.
 -/
 
 public section
@@ -502,6 +510,9 @@ theorem ioml_iff_exists_isFullSasakiProjSet :
     exact leL_antisymm (iol_leL_iff_bCompl.mpr hle_bCompl) hyx
 
 end FullSasakiProjSet
+
+attribute [nolint defsWithUnderscore]
+  IsSasakiProjSet IsFullSasakiProjSet fullSasakiMap
 
 end Papers.arxiv_2503_01848
 

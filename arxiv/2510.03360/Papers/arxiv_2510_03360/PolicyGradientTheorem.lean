@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Order
 # Deterministic Policy Gradient Theorem for Neural Operators in Function Spaces
 
 This module formalizes the Leibniz integral exchange
-(`\label{proof1-line7}`–`\label{proof1-line10}`), the Banach-space Deterministic Policy Gradient
+(Eq. (23)–Eq. (26), `texts/6_appendix.tex:70`), the Banach-space Deterministic Policy Gradient
 Theorem for neural operators, and its Hilbert-space Riesz gradient corollary from Appendix B
 ("Theoretical results of DDPG", `texts/6_appendix.tex`) of Z. Zhao et al., *Physics-informed
 Neural-operator Predictive Control for Drag Reduction in Turbulent Flows*, `arXiv:2510.03360v1`.
@@ -34,8 +34,7 @@ All results are proved under standard Lean axioms.
 
 * `Papers.arxiv_2510_03360.hasFDerivAt_performanceObjective_integral_stateValue` and
   `Papers.arxiv_2510_03360.fderiv_performanceObjective_iterated_integral`: Leibniz rule and
-  iterated-integral expansion for $D_\theta J(\mu_\theta)$ (`\label{proof1-line7}` through
-  `\label{proof1-line10}`).
+  iterated-integral expansion for $D_\theta J(\mu_\theta)$ (Eq. (23) through Eq. (26)).
 * `Papers.arxiv_2510_03360.deterministic_policy_gradient_neural_operator`,
   `Papers.arxiv_2510_03360.deterministic_policy_gradient_of_global_bound`, and
   `Papers.arxiv_2510_03360.gradient_performanceObjective_eq`: the Banach-space and

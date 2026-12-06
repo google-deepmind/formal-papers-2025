@@ -42,6 +42,10 @@ Constructs a concrete prime-order short Weierstrass elliptic curve `E₅ : y² =
 * `Papers.arxiv_2507_12670.card_points_curveE5`: `Nat.card curveE5.toAffine.Point = 7`.
 * `Papers.arxiv_2507_12670.ecdsaIbs_nonvacuity`: unconditional non-degenerate inhabitation of
   `ECDSAIBSParams`, repaired ECDSA-IBS verification, and `ecdsaIbsVerify_not_mpk_independent`.
+* `Papers.arxiv_2507_12670.ecdsaIbsScheme_nonvacuity`: probabilistic `ecdsaIbsScheme`
+  non-vacuity witness on `E₅(𝔽₅)`.
+* `Papers.arxiv_2507_12670.ecdsaPointCertIBS_nonvacuity`: `certIBS` security reduction and
+  KGC domain-separation non-vacuity witness on `E₅(𝔽₅)`.
 * `Papers.arxiv_2507_12670.literal_yFlag_q_half_fails`: counterexample to `main.tex:249`.
 * `Papers.arxiv_2507_12670.literal_keyDer_uses_user_key_fails`: counterexample to `main.tex:306`.
 * `Papers.arxiv_2507_12670.literal_ibsSign_uses_cert_nonce_fails`: counterexample to
@@ -248,10 +252,98 @@ theorem ecdsaIbs_nonvacuity :
     decide
   have hok := paramsE5.ecdsaIbsVerify_sign (dKgc := 2) (d := 3) (r := 2) (r' := 3) (id := 1)
     (m := [2]) smul_two_basePointE5 smul_three_basePointE5
-    (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hs hs'
+    (by decide) (by decide) hs hs'
   refine ⟨hok, ?_⟩
   obtain ⟨_, ibssig, _, _, hver⟩ := hok
   exact paramsE5.ecdsaIbsVerify_not_mpk_independent ⟨_, 1, ibssig, [2], hver⟩
+
+/-- **Probabilistic Non-Vacuity Witness on `E₅(𝔽₅)`**:
+`ecdsaIbsScheme` admits a setup keypair in its support together with derived user key and
+signature in the support of `keyDer` and `sign` that pass `verify`. -/
+theorem ecdsaIbsScheme_nonvacuity :
+    ∃ usk ibssig,
+      some usk ∈ (Cslib.ProbComp.eval (paramsE5.ecdsaIbsScheme.keyDer 2 1)).support ∧
+      some ibssig ∈ (Cslib.ProbComp.eval (paramsE5.ecdsaIbsScheme.sign (some usk) [2])).support ∧
+      paramsE5.ecdsaIbsScheme.verify (paramsE5.ecdsaIbsSetup 2).2.2 1 (some ibssig) [2] = true := by
+  have hsetup :
+      ((paramsE5.ecdsaIbsSetup 2).2.2, (2 : ZMod 7)) ∈
+        (Cslib.ProbComp.eval paramsE5.ecdsaIbsScheme.setup).support := by
+    rw [ECDSAIBSParams.ecdsaIbsScheme_setup, ECDSAParams.mem_support_ecdsaKeyGenProb_iff]
+    exact paramsE5.ecdsaIbsSetup_snd_snd 2
+  have hs : (paramsE5.hashMsg (paramsE5.pairPointId
+      (paramsE5.toECDSAParams.smul 3 paramsE5.basePoint) 1) +
+      (2 : ZMod 7) * xToScalar (1 : ZMod 5)) / 2 ≠ 0 := by
+    rw [smul_three_basePointE5]
+    refine div_ne_zero ?_ (by decide)
+    change ((([1, (3 : ZMod 5).val, (3 : ZMod 5).val, 1].sum : ℕ) : ZMod 7) +
+      (2 : ZMod 7) * ((1 : ZMod 5).val : ZMod 7)) ≠ 0
+    decide
+  have hs' : (paramsE5.hashMsg [2] + (3 : ZMod 7) * xToScalar (3 : ZMod 5)) / 3 ≠ 0 := by
+    refine div_ne_zero ?_ (by decide)
+    change ((([2].sum : ℕ) : ZMod 7) + (3 : ZMod 7) * ((3 : ZMod 5).val : ZMod 7)) ≠ 0
+    decide
+  exact paramsE5.ecdsaIbsScheme_verify_of_nondegen hsetup 1 smul_two_basePointE5
+    smul_three_basePointE5 (by decide) (by decide) hs hs'
+
+/-- `paramsE5.pairPointId` is injective on `(P, id)`. -/
+theorem pairPointIdE5_injective : Function.Injective (Function.uncurry paramsE5.pairPointId) := by
+  rintro ⟨P₁, id₁⟩ ⟨P₂, id₂⟩ h
+  dsimp only [Function.uncurry, paramsE5, pairPointIdE5] at h
+  cases P₁ with
+  | zero =>
+    cases P₂ with
+    | zero =>
+      simp only [List.cons.injEq] at h
+      exact Prod.ext rfl h.2.1
+    | some x₂ y₂ _ => simp at h
+  | some x₁ y₁ _ =>
+    cases P₂ with
+    | zero => simp at h
+    | some x₂ y₂ _ =>
+      simp only [List.cons.injEq] at h
+      rcases h with ⟨_, hx, hy, hid, _⟩
+      have hx' : x₁ = x₂ := ZMod.val_injective 5 hx
+      have hy' : y₁ = y₂ := ZMod.val_injective 5 hy
+      subst hx' hy' hid
+      rfl
+
+/-- **Non-Vacuity Witness for ECDSA-Point Certificate IBS Security Reduction and Domain
+Separation on `E₅(𝔽₅)`**: instantiates `ecdsaPointCertIBS_ufIdCma_le_eufCma` with a concrete
+1-query adversary and applies `kgc_cert_msg_disjoint_of_domain_sep` to `paramsE5.pairPointId`. -/
+theorem ecdsaPointCertIBS_nonvacuity :
+    (∃ A : IBSAdversary paramsE5.curve.toAffine.Point ℕ
+        (CertIBSUserKey paramsE5.curve.toAffine.Point (ZMod 7) (Option (ECDSASig 5 7)))
+        (List ℕ) (CertIBSSig paramsE5.curve.toAffine.Point (Option (ECDSASig 5 7))),
+      (∀ mpk, (A mpk).IsQueryBounded 1) ∧
+      (ufIdCmaExperiment
+          (certIBS paramsE5.toECDSAParams.ecdsaPointSigScheme paramsE5.pairPointId)
+          A).succProbability ≤
+        (paramsE5.toECDSAParams.ecdsaPointSigScheme.eufCmaExperiment
+          (type1Forger paramsE5.toECDSAParams.ecdsaPointSigScheme
+            paramsE5.pairPointId A)).succProbability +
+          ((1 : ℕ) : NNReal) *
+            (paramsE5.toECDSAParams.ecdsaPointSigScheme.eufCmaExperiment
+              (type2Forger paramsE5.toECDSAParams.ecdsaPointSigScheme
+                paramsE5.pairPointId 0 A)).succProbability) ∧
+    (∀ P id, paramsE5.pairPointId P id ≠ [id]) := by
+  let A : IBSAdversary paramsE5.curve.toAffine.Point ℕ
+      (CertIBSUserKey paramsE5.curve.toAffine.Point (ZMod 7) (Option (ECDSASig 5 7)))
+      (List ℕ) (CertIBSSig paramsE5.curve.toAffine.Point (Option (ECDSASig 5 7))) :=
+    fun _ => Cslib.ProbOracleComp.query (IBSQuery.sign 0 [2]) >>= fun σ => pure (1, [3], σ)
+  have hQ : ∀ mpk, (A mpk).IsQueryBounded 1 := fun _ =>
+    (Cslib.ProbOracleComp.IsQueryBounded.query _).bind fun _ =>
+      Cslib.OracleComp.IsCostBounded.pure _ 0
+  have hbound := paramsE5.ecdsaPointCertIBS_ufIdCma_le_eufCma pairPointIdE5_injective 0 A hQ
+  refine ⟨⟨A, hQ, hbound⟩, fun P id => ?_⟩
+  let encP : paramsE5.curve.toAffine.Point → List ℕ := fun Q =>
+    match Q with
+    | .zero => [0]
+    | .some x y _ => [1, x.val, y.val]
+  have hencP : ∀ Q, encP Q ≠ [] := fun Q => by cases Q <;> simp [encP]
+  have hpair : ∀ Q i, paramsE5.pairPointId Q i = encP Q ++ [i] := fun Q i => by
+    cases Q <;> simp [paramsE5, pairPointIdE5, encP]
+  exact (ECDSAIBSParams.kgc_cert_msg_disjoint_of_domain_sep
+    paramsE5 encP hencP (fun i => [i]) hpair P id).1
 
 /-! ### Compiled-Source Discrepancy Counterexamples (Standard Lean Axioms) -/
 
@@ -305,8 +397,7 @@ theorem literal_keyDer_uses_user_key_fails :
   obtain ⟨usk, ibssig, hkd, hsg, _, hfail⟩ :=
     paramsE5.ecdsaIbsKeyDerLiteral_recovers_user_key (dKgc := 2) (d := 3) (r := 2) (r' := 3)
       (id := 1) (m := [2]) smul_two_basePointE5 smul_three_basePointE5
-      (by decide) (by decide) (by decide) (by decide) (by decide) (by decide)
-      hs_lit hs' haddr_ne
+      (by decide) (by decide) hs_lit hs' haddr_ne
   exact ⟨usk, ibssig, hkd, hsg, hfail⟩
 
 /-- **Counterexample to `main.tex:311` (`IBS.Sign` dividing by `r` instead of `r'`)**:
@@ -330,7 +421,7 @@ theorem literal_ibsSign_uses_cert_nonce_fails :
   obtain ⟨ibssig, P_wrong, hsg_lit, hrec_wrong, _⟩ :=
     paramsE5.ecdsaIbsSignLiteral_recovers_wrong_key (usk := usk) (m := [2]) (r := 2) (r' := 3)
       (hpub := husk_spec.2 ▸ husk_spec.1) smul_three_basePointE5
-      (by decide) (by decide) (by decide) (by decide) hnum
+      (by decide) (by decide) (by decide) hnum
   obtain ⟨rx', ry', hR', hR'_eq, hibssig_eq⟩ :=
     (paramsE5.ecdsaIbsSignLiteral_eq_some_iff usk [2] 2 3 ibssig).mp hsg_lit
   have hcoords : rx' = 3 ∧ ry' = 3 := by

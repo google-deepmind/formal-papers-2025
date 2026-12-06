@@ -50,7 +50,7 @@ coordinate integration-by-parts vanishing on $\mathbb{R}^3$.
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-- Section 5 (`\label{lemma: difference between force fields}`, lines 1162--1193): Step 1 radial
+- Section 5 (Lemma 5.3, lines 1162--1193): Step 1 radial
   momentum integration-by-parts field $w_\theta(p)$ and its divergence.
 -/
 
@@ -75,7 +75,7 @@ variable (c : WithTop ℝ) (θ : ℝ) (p : E3)
 /-- Scalar radial multiplier
 $\psi_{c,\theta}(p) = \frac{1 - \gamma_c(p)^{-1}}{\theta \gamma_c(p)^{-3} + (1 - \theta)}$
 defining the radial IBP vector field $w_\theta(p) = \psi_{c,\theta}(p) p$. -/
-@[expose] def nrIBPCoeff : ℝ :=
+@[expose, nolint defsWithUnderscore] def nrIBPCoeff : ℝ :=
   (1 - (KineticTransport.lorentzFactor c p)⁻¹) /
     (θ / KineticTransport.lorentzFactor c p ^ 3 + (1 - θ))
 
@@ -89,14 +89,14 @@ lemma nrIBPCoeff_def : nrIBPCoeff c θ = fun p : E3 ↦
 
 /-- Explicit closed-form radial IBP vector field
 $w_\theta(p) = [D v_{c,\theta}(p)]^{-1}(p - v_c(p)) = \psi_{c,\theta}(p) p$. -/
-@[expose] def nrIBPVec : E3 := nrIBPCoeff c θ p • p
+@[expose, nolint defsWithUnderscore] def nrIBPVec : E3 := nrIBPCoeff c θ p • p
 
 lemma nrIBPVec_def : nrIBPVec c θ = fun p : E3 ↦ nrIBPCoeff c θ p • p := rfl
 
 @[simp, grind =] lemma nrIBPVec_apply : nrIBPVec c θ p = nrIBPCoeff c θ p • p := rfl
 
 /-- Exact nonnegative momentum divergence $\nabla_p \cdot w_\theta(p)$ for $\theta \in [0, 1]$. -/
-@[expose] def nrIBPDiv : ℝ :=
+@[expose, nolint defsWithUnderscore] def nrIBPDiv : ℝ :=
   let γ := KineticTransport.lorentzFactor c p
   let a := KineticTransport.invSpeedSq c
   let d := θ / γ ^ 3 + (1 - θ)

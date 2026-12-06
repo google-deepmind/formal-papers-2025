@@ -44,19 +44,17 @@ and KL excess-risk framework under standard Lean axioms (`arXiv:2502.10178v2`).
 ## Source correspondence
 
 From `arXiv:2502.10178v2`:
-- `background.tex` (`\label{sec:markov_background}` at `10-13`, `\label{sec:mamba_background}` at
-  `44-86`, `\label{eq:loss}` at `109`): order-`k` Markov transition probability, full Mamba
-  causal architecture, and Bayesian next-token cross-entropy loss (including its path-law
-  integral form).
-- `theory.tex` (`\label{thm:order1}` at `40-46`, `\label{sec:main_thm}` Remark at `47`,
-  `\label{sec:proof_sketch}` at `49-78`): exact order-`1` add-`β` Laplacian representation,
-  zero excess cross-entropy loss as expected KL divergence, `w = 1` confusable-sequence
-  impossibility, and binary dimension reduction (`d = S = 2`).
-- `appendix.tex` (`\label{app:laplace}` at `16-61`, `\label{sec:warmup}` at `80-116`,
-  `\label{thm:binary}` at `158-164`): minimizer uniqueness in terms of add-`β` Laplacian
-  smoothing for general kernel-independent initial distributions, `w = 1` confusable-sequence
-  impossibility for full Mamba, and binary `d = N = 2` approximate order-`1` cross-entropy
-  bounds.
+- `background.tex` (Section 2.1 at `10-13`, Section 2.2 at `44-86`, Eq. (3) at `109`):
+  order-`k` Markov transition probability, full Mamba causal architecture, and Bayesian next-token
+  cross-entropy loss (including its path-law integral form).
+- `theory.tex` (Theorem 1 at `40-46`, Section 4.2 Remark at `47`, Section 4.2.1 at `49-78`):
+  exact order-`1` add-`β` Laplacian representation, zero excess cross-entropy loss as expected KL
+  divergence, `w = 1` confusable-sequence impossibility, and binary dimension reduction
+  (`d = S = 2`).
+- `appendix.tex` (Appendix A at `16-61`, Appendix C.1 at `80-116`, Theorem 4 at `158-164`):
+  minimizer uniqueness in terms of add-`β` Laplacian smoothing for general kernel-independent
+  initial distributions, `w = 1` confusable-sequence impossibility for full Mamba, and binary
+  `d = N = 2` approximate order-`1` cross-entropy bounds.
 
 ## Formalization notes
 
@@ -331,7 +329,7 @@ theorem mambaCrossEntropyLoss_ge_optimal {d e N w : ℕ} (θ : MambaParams d e N
   linarith
 
 /-- For any `β > 0`, `ε > 0`, arbitrary order-`1` initial distribution `ν`, and horizon `T`,
-there exists a `MambaZeroParams 2 1 2 2` model (`\label{thm:binary}` at `appendix.tex:158-164`)
+there exists a `MambaZeroParams 2 1 2 2` model (Theorem 4 at `appendix.tex:158-164`)
 with `0 ≤ θ.aParam` and `w_C = 1` whose excess Bayesian cross-entropy loss over the
 Bayes-optimal predictor is in `[0, ε]`. -/
 theorem mambaZero_order1_excess_cross_entropy_le (β : ℝ) (hβ : 0 < β) (ε : ℝ) (hε0 : 0 < ε)

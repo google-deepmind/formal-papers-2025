@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo L. Dattori da Silva, André Pedroso
-   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409,
+   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409v1,
    https://arxiv.org/abs/2510.05409. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,21 +10,23 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.ContDiff.Deriv
-public import Mathlib.Analysis.Calculus.Deriv.Add
-public import Mathlib.Analysis.Calculus.Deriv.Mul
 public import Mathlib.Analysis.Fourier.AddCircle
-public import Mathlib.Analysis.PSeries
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Papers.arxiv_2510_05409.SolvabilityAndTube
+
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import TauCeti.RepresentationTheory.Compact.FourierPeterWeyl
 
 /-!
 # Phase Conjugation, Constant-Coefficient Normal Form, and Circle-Fourier Bridge
 
 This module formalizes the product unitary dual skeleton, zero-mean phase primitive,
 constant-coefficient normal form `Y_0 = \partial_t + a_0 X`, and smooth `2\pi`-periodic
-circle-Fourier convolution/multiplier toolkit for Section 5 (`\label{sect_tube}`) of
+circle-Fourier convolution/multiplier toolkit for Section 5 of
 Dattori da Silva and Pedroso Kowacs (`arXiv:2510.05409v1`):
 
 * `tubeProductModel`, `tubeLaplacianEig`: unitary dual `\mathbb{Z} \times \widehat{G}` on
@@ -42,7 +44,7 @@ Dattori da Silva and Pedroso Kowacs (`arXiv:2510.05409v1`):
   `L^\infty`-multiplier bounds.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Matrix Real
 open scoped InnerProductSpace BigOperators ENNReal ContDiff
@@ -106,6 +108,7 @@ theorem isIrreducible_tubeProductRep (p : ℤ × ι) :
 
 /-- Irreducible unitary representation `(k, [\xi]) \in \mathbb{Z} \times \widehat{G}` on
 `\mathbb{T}^1 \times G`, acting by `(t, x) \mapsto e^{i k t} \xi(x)`. -/
+@[expose]
 noncomputable def tubeProductModel (p : ℤ × ι) : TauCeti.IrrepModel ℂ (CircleGroup × G) where
   dim := (models p.2).dim
   rep := tubeProductRep models p
@@ -114,13 +117,14 @@ noncomputable def tubeProductModel (p : ℤ × ι) : TauCeti.IrrepModel ℂ (Cir
   isIrreducible := isIrreducible_tubeProductRep models p
 
 @[scoped simp]
-theorem tubeProductModel_dim (p : ℤ × ι) : (tubeProductModel models p).dim = (models p.2).dim := rfl
+theorem tubeProductModel_dim (p : ℤ × ι) :
+    (tubeProductModel models p).dim = (models p.2).dim := (rfl)
 
 /-- Laplace--Beltrami eigenvalue `k^2 + \nu_\xi` on `\mathbb{T}^1 \times G`. -/
 def tubeLaplacianEig (ν : ι → ℝ) (p : ℤ × ι) : ℝ := (p.1 : ℝ) ^ 2 + ν p.2
 
 theorem tubeLaplacianEig_def (ν : ι → ℝ) (p : ℤ × ι) :
-    tubeLaplacianEig ν p = (p.1 : ℝ) ^ 2 + ν p.2 := rfl
+    tubeLaplacianEig ν p = (p.1 : ℝ) ^ 2 + ν p.2 := (rfl)
 
 theorem tubeLaplacianEig_nonneg {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i) (p : ℤ × ι) :
     0 ≤ tubeLaplacianEig ν p := add_nonneg (sq_nonneg _) (hν p.2)
@@ -157,7 +161,7 @@ noncomputable def tubeCircleMean (a : ℝ → ℝ) : ℝ :=
   (2 * Real.pi)⁻¹ * ∫ t in (0 : ℝ)..(2 * Real.pi), a t
 
 theorem tubeCircleMean_def (a : ℝ → ℝ) :
-    tubeCircleMean a = (2 * Real.pi)⁻¹ * ∫ t in (0 : ℝ)..(2 * Real.pi), a t := rfl
+    tubeCircleMean a = (2 * Real.pi)⁻¹ * ∫ t in (0 : ℝ)..(2 * Real.pi), a t := (rfl)
 
 /-- Variance `\mathrm{var}(a) = \sup_{0 \le s \le 2\pi} (a(s) - a_0)^2`. -/
 noncomputable def tubeCircleVar (a : ℝ → ℝ) : ℝ :=
@@ -165,19 +169,14 @@ noncomputable def tubeCircleVar (a : ℝ → ℝ) : ℝ :=
 
 theorem tubeCircleVar_def (a : ℝ → ℝ) :
     tubeCircleVar a =
-      sSup ((fun s => (a s - tubeCircleMean a) ^ 2) '' Set.Icc 0 (2 * Real.pi)) := rfl
+      sSup ((fun s => (a s - tubeCircleMean a) ^ 2) '' Set.Icc 0 (2 * Real.pi)) := (rfl)
 
 /-- Zero-mean primitive `A(t) = \int_0^t a(\tau)\,d\tau - a_0 t`. -/
 noncomputable def tubePhasePrim (a : ℝ → ℝ) (t : ℝ) : ℝ :=
   (∫ τ in (0 : ℝ)..t, a τ) - tubeCircleMean a * t
 
-theorem tubeCircleVar_nonneg (a : ℝ → ℝ) : 0 ≤ tubeCircleVar a := by
-  have hmem : (a 0 - tubeCircleMean a) ^ 2 ∈
-      (fun s => (a s - tubeCircleMean a) ^ 2) '' Set.Icc 0 (2 * Real.pi) :=
-    ⟨0, ⟨le_rfl, by positivity⟩, rfl⟩
-  by_cases hb : BddAbove ((fun s => (a s - tubeCircleMean a) ^ 2) '' Set.Icc 0 (2 * Real.pi))
-  · exact le_trans (sq_nonneg _) (le_csSup hb hmem)
-  · exact le_of_eq (Real.sSup_of_not_bddAbove hb).symm
+theorem tubeCircleVar_nonneg (a : ℝ → ℝ) : 0 ≤ tubeCircleVar a :=
+  Real.sSup_nonneg (by rintro _ ⟨s, _, rfl⟩; exact sq_nonneg _)
 
 theorem sq_sub_mean_le_tubeCircleVar {a : ℝ → ℝ} (ha : Continuous a)
     {s : ℝ} (hs : s ∈ Set.Icc 0 (2 * Real.pi)) :
@@ -239,7 +238,7 @@ noncomputable def tubePhaseExp (a : ℝ → ℝ) (w : ℝ) (t : ℝ) : ℂ :=
   Complex.exp (-Complex.I * (w : ℂ) * (tubePhasePrim a t : ℂ))
 
 theorem tubePhaseExp_def (a : ℝ → ℝ) (w : ℝ) (t : ℝ) :
-    tubePhaseExp a w t = Complex.exp (-Complex.I * (w : ℂ) * (tubePhasePrim a t : ℂ)) := rfl
+    tubePhaseExp a w t = Complex.exp (-Complex.I * (w : ℂ) * (tubePhasePrim a t : ℂ)) := (rfl)
 
 theorem tubePhaseExp_neg_coeff (a : ℝ → ℝ) (w : ℝ) (t : ℝ) :
     tubePhaseExp (-a) w t = Complex.exp (Complex.I * (w : ℂ) * (tubePhasePrim a t : ℂ)) := by
@@ -295,7 +294,7 @@ theorem contDiff_tubePhaseExp {a : ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (w : �
 end TubePhaseFunctions
 
 /-! ### 3. Constant-coefficient symbol $\sigma_{Y_0}$ and characterization
-(`\label{theo_poincare_tube}`) -/
+(Theorem 5.1) -/
 
 section TubeConstantCoeff
 
@@ -303,7 +302,7 @@ variable {G ι : Type*} [Group G] [TopologicalSpace G]
   {models : ι → TauCeti.IrrepModel ℂ G}
 
 /-- Diagonal matrix symbol
-`\sigma_{Y_0}(k, \xi) = i k \mathrm{Id}_{d_\xi} + a_0 \sigma_X(\xi)` (`\eqref{eq_symbol_y0}`)
+`\sigma_{Y_0}(k, \xi) = i k \mathrm{Id}_{d_\xi} + a_0 \sigma_X(\xi)` (Eq. (5.4))
 of the averaged tube vector field `Y_0 = \partial_t + a_0 X` on `\mathbb{T}^1 \times G`. -/
 noncomputable def tubeSymbolY0 (a₀ : ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ) (p : ℤ × ι) :
     Matrix (Fin (tubeProductModel models p).dim) (Fin (tubeProductModel models p).dim) ℂ :=
@@ -314,7 +313,7 @@ noncomputable def tubeSymbolY0 (a₀ : ℝ) (μ : ∀ i : ι, Fin (models i).dim
 theorem tubeSymbolY0_def (a₀ : ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ) (p : ℤ × ι) :
     tubeSymbolY0 (models := models) a₀ μ p = Matrix.diagonal fun r =>
       Complex.I * ((p.1 : ℂ) +
-        (a₀ : ℂ) * (μ p.2 ⟨r.1, by rw [← tubeProductModel_dim models p]; exact r.2⟩ : ℂ)) := rfl
+        (a₀ : ℂ) * (μ p.2 ⟨r.1, by rw [← tubeProductModel_dim models p]; exact r.2⟩ : ℂ)) := (rfl)
 
 private theorem toEuclideanLin_tubeSymbolY0_apply (a₀ : ℝ)
     (μ : ∀ i : ι, Fin (models i).dim → ℝ) (p : ℤ × ι)
@@ -330,7 +329,7 @@ private theorem toEuclideanLin_tubeSymbolY0_apply (a₀ : ℝ)
 /-- Bundled `FourierMultiplierSymbol` of order `1` for `Y_0 = \partial_t + a_0 X` on
 `\mathbb{T}^1 \times G`, whenever `\sigma_X(\xi) = \mathrm{diag}(i \mu_r(\xi))` is of
 order `1` (`|\mu_r(\xi)| \le B \langle \xi \rangle`). -/
-noncomputable def tubeMultiplierY0 {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
+@[expose] noncomputable def tubeMultiplierY0 {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
     (a₀ : ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ)
     (hμ_bound : ∃ B > 0, ∀ (i : ι) (r : Fin (models i).dim),
       |μ i r| ≤ B * laplacianWeight (ν i)) :
@@ -382,7 +381,7 @@ theorem tubeMultiplierY0_def {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
     (a₀ : ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ)
     (hμ_bound : ∃ B > 0, ∀ (i : ι) (r : Fin (models i).dim),
       |μ i r| ≤ B * laplacianWeight (ν i)) :
-    (tubeMultiplierY0 (models := models) hν a₀ μ hμ_bound).symbol = tubeSymbolY0 a₀ μ := rfl
+    (tubeMultiplierY0 (models := models) hν a₀ μ hμ_bound).symbol = tubeSymbolY0 a₀ μ := (rfl)
 
 /-- Smallest positive singular value of the diagonal matrix `\sigma_{Y_0}(k, i)` equals the
 minimum of `|k + a_0 \mu_r(i)|` over all nonzero modes `r` with `k + a_0 \mu_r(i) \ne 0`. -/
@@ -499,7 +498,7 @@ theorem tubeSymbolY0_smallestPosSingularValue_ge_iff (a₀ : ℝ)
                 (sq_nonneg _)
     nlinarith [norm_nonneg (Matrix.toEuclideanLin (tubeSymbolY0 a₀ μ p) v)]
 
-/-- **Theorem 5.1 (`\label{theo_poincare_tube}`), constant-coefficient characterization**:
+/-- **Theorem 5.1, constant-coefficient characterization**:
 Given `\delta \ge 1`, `Y_0 = \partial_t + a_0 X` satisfies the directional Poincaré inequality on
 `(\ker Y_0|_{H^1(\mathbb{T}^1 \times G)})^\perp` if and only if there exists `C > 0` such that
 `|k + a_0 \mu_r(\xi)| \ge C (|k| + \langle \xi \rangle)^{-(\delta - 1)}` for every
@@ -534,7 +533,7 @@ theorem theo_poincare_tube_Y0_iff {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
         _ ≤ (p.1 : ℝ) ^ 2 := hk1'
         _ ≤ (p.1 : ℝ) ^ 2 + ν p.2 := by linarith [hν p.2]
   have hZeroMode_tube : (tubeMultiplierY0 hν a₀ μ hμ_bound).symbol (0, i₀) = 0 := by
-    ext r s; simp [tubeMultiplierY0, tubeSymbolY0, hZeroMode_G]; rfl
+    ext r s; simp [tubeMultiplierY0, tubeSymbolY0, hZeroMode_G]
   have hmult := directional_poincare_multiplier_iff (tubeLaplacianEig_nonneg hν)
     (lt_min zero_lt_one hνMin_pos) hgap_tube
     (tubeMultiplierY0 hν a₀ μ hμ_bound) le_rfl hδ (Or.inr hZeroMode_tube)
@@ -590,7 +589,7 @@ def tubeConjIdx (conjIdx_G : ι ≃ ι) : (ℤ × ι) ≃ (ℤ × ι) where
   right_inv p := Prod.ext (neg_neg p.1) (conjIdx_G.apply_symm_apply p.2)
 
 theorem tubeConjIdx_def (conjIdx_G : ι ≃ ι) (p : ℤ × ι) :
-    tubeConjIdx conjIdx_G p = (-p.1, conjIdx_G p.2) := rfl
+    tubeConjIdx conjIdx_G p = (-p.1, conjIdx_G p.2) := (rfl)
 
 end TubeConstantCoeff
 
@@ -1002,7 +1001,7 @@ noncomputable def circleConvSeq (f : ℝ → ℂ) (c : ℤ → ℂ) (k : ℤ) : 
   ∑' m : ℤ, circleFourierCoeff f (k - m) * c m
 
 theorem circleConvSeq_def (f : ℝ → ℂ) (c : ℤ → ℂ) (k : ℤ) :
-    circleConvSeq f c k = ∑' m : ℤ, circleFourierCoeff f (k - m) * c m := rfl
+    circleConvSeq f c k = ∑' m : ℤ, circleFourierCoeff f (k - m) * c m := (rfl)
 
 @[scoped simp]
 theorem circleConvSeq_zero_right (f : ℝ → ℂ) (k : ℤ) :
@@ -1172,14 +1171,10 @@ theorem tsum_circleConvSeq_inner_unitary {f : ℝ → ℂ} (hf : ContDiff ℝ �
   let term : ℤ × (ℤ × ℤ) → ℂ := fun p =>
     star (circleFourierCoeff f (p.1 - p.2.1) * c₁ p.2.1) *
       (circleFourierCoeff f (p.1 - p.2.2) * c₂ p.2.2)
-  have htriple : Summable term :=
-    Summable.of_norm (htriple_norm.congr fun p => by
-      dsimp only [term]
-      rw [norm_mul, norm_star, norm_mul, norm_mul]
-      ring)
+  have htriple : Summable term := Summable.of_norm (htriple_norm.congr fun p => by
+    dsimp only [term]; rw [norm_mul, norm_star, norm_mul, norm_mul]; ring)
   have hrow_k : ∀ k : ℤ,
-      star (circleConvSeq f c₁ k) * circleConvSeq f c₂ k =
-        ∑' m : ℤ × ℤ, term (k, m) := fun k => by
+      star (circleConvSeq f c₁ k) * circleConvSeq f c₂ k = ∑' m : ℤ × ℤ, term (k, m) := fun k => by
     have hst : star (circleConvSeq f c₁ k) =
         ∑' m₁ : ℤ, star (circleFourierCoeff f (k - m₁) * c₁ m₁) := by
       dsimp only [circleConvSeq, star]; exact Complex.conjCLE.map_tsum
@@ -1189,8 +1184,7 @@ theorem tsum_circleConvSeq_inner_unitary {f : ℝ → ℂ} (hf : ContDiff ℝ �
         (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
       refine Summable.of_norm (hm.congr fun m => ?_)
       dsimp only [term]; rw [norm_mul (star _), norm_star]
-    rw [hst, ← tsum_mul_right]
-    simp_rw [circleConvSeq, ← tsum_mul_left]
+    rw [hst, ← tsum_mul_right]; simp_rw [circleConvSeq, ← tsum_mul_left]
     exact hprod_k.tsum_prod.symm
   have hsumm_lhs : Summable fun k : ℤ => star (circleConvSeq f c₁ k) * circleConvSeq f c₂ k :=
     htriple.prod.congr fun k => (hrow_k k).symm
@@ -1207,22 +1201,17 @@ theorem tsum_circleConvSeq_inner_unitary {f : ℝ → ℂ} (hf : ContDiff ℝ �
     fun t => congrArg star (hf_per t)
   have hcol_m : ∀ m : ℤ × ℤ,
       (∑' k : ℤ, term (k, m)) = if m.1 = m.2 then star (c₁ m.1) * c₂ m.2 else 0 := fun m => by
-    have hterm_eq : ∀ k : ℤ, term (k, m) =
-        (star (c₁ m.1) * c₂ m.2) *
-          (circleFourierCoeff (fun t => star (f t)) (m.1 - k) *
-            circleFourierCoeff f (k - m.2)) := fun k => by
-      dsimp only [term]
-      rw [star_mul', ← circleFourierCoeff_star f (k - m.1), neg_sub]
-      ring
+    have hterm_eq : ∀ k : ℤ, term (k, m) = (star (c₁ m.1) * c₂ m.2) *
+        (circleFourierCoeff (fun t => star (f t)) (m.1 - k) *
+          circleFourierCoeff f (k - m.2)) := fun k => by
+      dsimp only [term]; rw [star_mul', ← circleFourierCoeff_star f (k - m.1), neg_sub]; ring
     simp_rw [hterm_eq, tsum_mul_left, circleFourierCoeff_mul_conv hstar_cd hstar_per hf hf_per]
-    simp_rw [hunit, circleFourierCoeff_const, sub_eq_zero]
-    split_ifs <;> simp
+    simp_rw [hunit, circleFourierCoeff_const, sub_eq_zero]; split_ifs <;> simp
   simp_rw [hcol_m]
   have hc_inner : Summable fun m : ℤ => star (c₁ m) * c₂ m := by
     refine Summable.of_norm (Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun m => ?_)
       ((hc₁.add hc₂).mul_left (1 / 2 : ℝ)))
-    rw [norm_mul, norm_star]
-    nlinarith [sq_nonneg (‖c₁ m‖ - ‖c₂ m‖)]
+    rw [norm_mul, norm_star]; nlinarith [sq_nonneg (‖c₁ m‖ - ‖c₂ m‖)]
   have hprod_diag : Summable fun m : ℤ × ℤ =>
       if m.1 = m.2 then star (c₁ m.1) * c₂ m.2 else 0 := by
     have hinj : Function.Injective (fun n : ℤ => ((n, n) : ℤ × ℤ)) :=
@@ -1233,9 +1222,7 @@ theorem tsum_circleConvSeq_inner_unitary {f : ℝ → ℂ} (hf : ContDiff ℝ �
   rw [hprod_diag.tsum_prod' fun m₁ => summable_of_ne_finset_zero (s := {m₁}) fun m₂ hm₂ => by
     rw [Finset.mem_singleton] at hm₂; simp [Ne.symm hm₂]]
   refine tsum_congr fun m₁ => ?_
-  rw [tsum_eq_single m₁]
-  · simp
-  · intro m₂ hm₂; simp [Ne.symm hm₂]
+  rw [tsum_eq_single m₁] <;> simp (config := { contextual := true }) [Ne.symm]
 
 /-- Exact `\ell^2(\mathbb{Z})` norm preservation under smooth unitary phase convolution. -/
 theorem tsum_norm_sq_circleConvSeq_unitary {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f)
@@ -1278,13 +1265,10 @@ theorem tsum_norm_sq_circleConvSeq_le {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f
     have hprod_k : Summable fun m : ℤ × ℤ =>
         ‖circleFourierCoeff f (k - m.1) * c m.1‖ * ‖circleFourierCoeff f (k - m.2) * c m.2‖ :=
       hs_k.mul_of_nonneg hs_k (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
-    have hprod_eq :
-        (∑' m : ℤ, ‖circleFourierCoeff f (k - m) * c m‖) ^ 2 =
-          ∑' m : ℤ × ℤ,
-            ‖circleFourierCoeff f (k - m.1)‖ * ‖circleFourierCoeff f (k - m.2)‖ *
-              ‖c m.1‖ * ‖c m.2‖ := by
-      rw [sq, ← tsum_mul_right]
-      simp_rw [← tsum_mul_left]
+    have hprod_eq : (∑' m : ℤ, ‖circleFourierCoeff f (k - m) * c m‖) ^ 2 =
+        ∑' m : ℤ × ℤ, ‖circleFourierCoeff f (k - m.1)‖ * ‖circleFourierCoeff f (k - m.2)‖ *
+          ‖c m.1‖ * ‖c m.2‖ := by
+      rw [sq, ← tsum_mul_right]; simp_rw [← tsum_mul_left]
       exact hprod_k.tsum_prod.symm.trans (tsum_congr fun m => by simp only [norm_mul]; ring)
     exact hsq.trans (le_of_eq hprod_eq)
   refine ⟨hsumm_conv, hsumm_conv.tsum_le_of_sum_le fun K => ?_⟩
@@ -1316,15 +1300,13 @@ theorem tsum_norm_sq_circleConvSeq_le {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f
         refine hmul.congr_fun fun i => ?_
         simp only [Function.comp_apply, Equiv.coe_addRight, add_sub_cancel_right, smul_eq_mul,
           fourier_add]
-        change _ = circleFourierCoeff f i * (fourier i q : ℂ) * (c m * (fourier m q : ℂ))
-        ring
+        change _ = circleFourierCoeff f i * (fourier i q : ℂ) * (c m * (fourier m q : ℂ)); ring
       have hnorm : Summable fun j : ℤ => ‖circleFourierCoeff f (j - m) * c m‖ :=
         ((Equiv.subRight m).summable_iff.mpr (hf_l1.mul_right ‖c m‖)).congr
           fun j => (norm_mul _ _).symm
       exact congrFun (_root_.fourierCoeff_eq_of_hasSum_of_summable_norm hhas hnorm) k
-    have hfc_prod : ∀ k : ℤ,
-        _root_.fourierCoeff prodC k =
-          ∑ m ∈ S, circleFourierCoeff f (k - m) * c m := fun k => by
+    have hfc_prod : ∀ k : ℤ, _root_.fourierCoeff prodC k =
+        ∑ m ∈ S, circleFourierCoeff f (k - m) * c m := fun k => by
       have heq_fn : (prodC : AddCircle (2 * Real.pi) → ℂ) =
           ∑ m ∈ S, fun q : AddCircle (2 * Real.pi) => Fc q * (c m * (fourier m q : ℂ)) := by
         ext q; simp [prodC, gS, Finset.mul_sum]
@@ -1334,9 +1316,7 @@ theorem tsum_norm_sq_circleConvSeq_le {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f
           (hFc_cont.mul (continuous_const.mul (map_continuous (fourier m))))
           (.of_compactSpace _)) k]
       simp only [Finset.sum_apply, hshift_F]
-    have hfc_gS : ∀ k : ℤ,
-        _root_.fourierCoeff gSC k =
-          if k ∈ S then c k else 0 := fun k => by
+    have hfc_gS : ∀ k : ℤ, _root_.fourierCoeff gSC k = if k ∈ S then c k else 0 := fun k => by
       have heq_fn : (gSC : AddCircle (2 * Real.pi) → ℂ) =
           ∑ m ∈ S, fun q : AddCircle (2 * Real.pi) => c m * (fourier m q : ℂ) := by
         ext q; simp [gSC, gS]
@@ -1360,34 +1340,30 @@ theorem tsum_norm_sq_circleConvSeq_le {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f
       have hx2 : ((AddCircle.equivIoc (2 * Real.pi) 0 q) : ℝ) ≤ 0 + 2 * Real.pi :=
         (AddCircle.equivIoc (2 * Real.pi) 0 q).2.2
       exact hB _ ⟨hx1.le, by linarith⟩
-    have hint_prod_eq :
-        (∫ q : AddCircle (2 * Real.pi),
-          ‖(ContinuousMap.toLp (E := ℂ) 2 AddCircle.haarAddCircle ℂ prodC) q‖ ^ 2
-            ∂AddCircle.haarAddCircle) =
+    have hint_prod_eq : (∫ q : AddCircle (2 * Real.pi),
+        ‖(ContinuousMap.toLp (E := ℂ) 2 AddCircle.haarAddCircle ℂ prodC) q‖ ^ 2
+          ∂AddCircle.haarAddCircle) =
         ∫ q : AddCircle (2 * Real.pi), ‖Fc q * gS q‖ ^ 2 ∂AddCircle.haarAddCircle := by
       refine integral_congr_ae ?_
       filter_upwards [ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℂ)
         AddCircle.haarAddCircle prodC] with q hq
       rw [hq]; rfl
-    have hint_gS_eq :
-        (∫ q : AddCircle (2 * Real.pi),
-          ‖(ContinuousMap.toLp (E := ℂ) 2 AddCircle.haarAddCircle ℂ gSC) q‖ ^ 2
-            ∂AddCircle.haarAddCircle) =
+    have hint_gS_eq : (∫ q : AddCircle (2 * Real.pi),
+        ‖(ContinuousMap.toLp (E := ℂ) 2 AddCircle.haarAddCircle ℂ gSC) q‖ ^ 2
+          ∂AddCircle.haarAddCircle) =
         ∫ q : AddCircle (2 * Real.pi), ‖gS q‖ ^ 2 ∂AddCircle.haarAddCircle := by
       refine integral_congr_ae ?_
       filter_upwards [ContinuousMap.coeFn_toLp (p := 2) (𝕜 := ℂ)
         AddCircle.haarAddCircle gSC] with q hq
       rw [hq]; rfl
-    have hint_le :
-        (∫ q : AddCircle (2 * Real.pi), ‖Fc q * gS q‖ ^ 2 ∂AddCircle.haarAddCircle) ≤
-          B * ∫ q : AddCircle (2 * Real.pi), ‖gS q‖ ^ 2 ∂AddCircle.haarAddCircle := by
+    have hint_le : (∫ q : AddCircle (2 * Real.pi), ‖Fc q * gS q‖ ^ 2 ∂AddCircle.haarAddCircle) ≤
+        B * ∫ q : AddCircle (2 * Real.pi), ‖gS q‖ ^ 2 ∂AddCircle.haarAddCircle := by
       rw [← integral_const_mul]
       refine integral_mono_of_nonneg (Eventually.of_forall fun _ => sq_nonneg _)
         (Continuous.integrable_of_hasCompactSupport
           (continuous_const.mul (hgS_cont.norm.pow 2)) (.of_compactSpace _))
         (Eventually.of_forall fun q => ?_)
-      dsimp only
-      rw [norm_mul, mul_pow]
+      dsimp only; rw [norm_mul, mul_pow]
       exact mul_le_mul_of_nonneg_right (hFc_norm q) (sq_nonneg _)
     have hgS_sum : (∫ q : AddCircle (2 * Real.pi), ‖gS q‖ ^ 2 ∂AddCircle.haarAddCircle) =
         ∑ m ∈ S, ‖c m‖ ^ 2 := by
@@ -1413,4 +1389,104 @@ theorem tsum_norm_sq_circleConvSeq_le {f : ℝ → ℂ} (hf : ContDiff ℝ ∞ f
 
 end CircleFourierBridge
 
+/-! ### 4. Global symbol of the genuine vector field $Y_0 = \partial_t + a_0 X$ on
+$\mathbb{T}^1 \times G$ -/
+
+section TubeLieVectorField
+
+open scoped ContDiff Manifold
+
+attribute [local instance] instFactTwoPi circleGroupChartedSpace circleGroupIsManifold
+  circleGroupLieGroup
+
+/-- Matrix symbol of `Y_0 = \partial_t + a_0 X` on `tubeProductModel models`:
+`\sigma_{Y_0}(k, i) = i k I + a_0 \sigma_X(i)`. -/
+theorem lieVectorFieldSymbol_tubeLieVectorField0 {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {G ι : Type*} [Group G] [TopologicalSpace G]
+    [T2Space G] [CompactSpace G] [ChartedSpace E G] [LieGroup 𝓘(ℝ, E) ∞ G]
+    (models : ι → TauCeti.IrrepModel ℂ G) (X : LeftInvariantDerivation 𝓘(ℝ, E) G)
+    (a₀ : ℝ) (k : ℤ) (i : ι) :
+    let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+    lieVectorFieldSymbol (tubeProductModel models) (tubeLieVectorField0 a₀ X) (k, i) =
+      (Complex.I * (k : ℂ)) • (1 : Matrix (Fin (models i).dim) (Fin (models i).dim) ℂ) +
+        (a₀ : ℂ) • lieVectorFieldSymbol models X i := by
+  let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+  have hT_entry : ∀ r c : Fin (tubeProductModel models (k, i)).dim,
+      lieVectorFieldSymbol (tubeProductModel models) (tubePartialT (E := E) (G := G)) (k, i) r c =
+        if r = c then Complex.I * (k : ℂ) else 0 := fun r c => by
+    have hpi : (2 * Real.pi : ℂ) ≠ 0 := by exact_mod_cast (by positivity : (2 * Real.pi : ℝ) ≠ 0)
+    have hinf : ∀ v, infinitesimalRep (tubeProductModel models (k, i)).rep
+        (tubePartialT (E := E) (G := G)) v = (Complex.I * (k : ℂ)) • v := fun v => by
+      have hcurve : (fun t : ℝ => (tubeProductModel models (k, i)).rep
+          (lieExp (I := 𝓘(ℝ, ℝ × E)) (t • tubePartialT (E := E) (G := G))) v) =
+          fun t : ℝ => Complex.exp ((t : ℂ) * (Complex.I * (k : ℂ))) • v := funext fun t => by
+        rw [lieExp_smul_tubePartialT]
+        change (TauCeti.fourierChar (2 * Real.pi) k (Multiplicative.ofAdd
+          (t : AddCircle (2 * Real.pi))) : ℂ) • ((models i).rep 1 v) = _
+        simp [TauCeti.coe_fourierChar]; congr 1; field_simp [hpi]
+      have hd1 := hasDerivAt_comp_lieExp_smul_apply (tubeProductModel models (k, i)).rep
+        (tubeProductModel models (k, i)).continuous_rep (tubePartialT (E := E) (G := G)) v
+      rw [hcurve] at hd1
+      have hd : HasDerivAt (fun t : ℝ => (t : ℂ) * (Complex.I * (k : ℂ)))
+          (Complex.I * (k : ℂ)) 0 := by
+        simpa using (Complex.ofRealCLM.hasDerivAt (x := (0 : ℝ))).mul_const (Complex.I * (k : ℂ))
+      exact hd1.unique (by simpa using hd.cexp.smul_const v)
+    rw [lieVectorFieldSymbol_apply, hinf]
+    simp only [PiLp.smul_apply, smul_eq_mul, TauCeti.IrrepModel.basis_def,
+      EuclideanSpace.basisFun_apply, PiLp.ofLp_single, Pi.single_apply]
+    split_ifs <;> simp
+  have hX_entry : ∀ r c : Fin (models i).dim,
+      lieVectorFieldSymbol (tubeProductModel models) (tubeLiftX X) (k, i) r c =
+        lieVectorFieldSymbol models X i r c := fun r c => by
+    have hinf : ∀ v, infinitesimalRep (tubeProductModel models (k, i)).rep (tubeLiftX X) v =
+        infinitesimalRep (models i).rep X v := fun v => by
+      have hcurve : (fun t : ℝ => (tubeProductModel models (k, i)).rep
+          (lieExp (I := 𝓘(ℝ, ℝ × E)) (t • tubeLiftX X)) v) =
+          fun t : ℝ => (models i).rep (lieExp (I := 𝓘(ℝ, E)) (t • X)) v := funext fun t => by
+        rw [lieExp_smul_tubeLiftX]
+        change (TauCeti.fourierChar (2 * Real.pi) k 1 : ℂ) • ((models i).rep _ v) = _; simp
+      have hd1 := hasDerivAt_comp_lieExp_smul_apply (tubeProductModel models (k, i)).rep
+        (tubeProductModel models (k, i)).continuous_rep (tubeLiftX X) v
+      rw [hcurve] at hd1
+      exact hd1.unique (hasDerivAt_comp_lieExp_smul_apply (models i).rep
+        (models i).continuous_rep X v)
+    have hl := lieVectorFieldSymbol_apply (tubeProductModel models) (tubeLiftX X) (k, i) r c
+    rw [hl, hinf, lieVectorFieldSymbol_apply]
+    refine congrArg (fun v => (infinitesimalRep (models i).rep X v).ofLp r) ?_
+    ext j; simp only [TauCeti.IrrepModel.basis_def]; rfl
+  dsimp only
+  rw [tubeLieVectorField0_eq, lieVectorFieldSymbol_add, lieVectorFieldSymbol_smul]
+  have h_lhs : ∀ r c : Fin (tubeProductModel models (k, i)).dim,
+      (lieVectorFieldSymbol (tubeProductModel models) (tubePartialT (E := E) (G := G)) (k, i) +
+        (a₀ : ℂ) • lieVectorFieldSymbol (tubeProductModel models) (tubeLiftX X) (k, i)) r c =
+        (if r = c then Complex.I * (k : ℂ) else 0) +
+          (a₀ : ℂ) * lieVectorFieldSymbol models X i r c := fun r c => by
+    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, hT_entry r c, hX_entry r c]
+  symm; ext r c; symm
+  rw [h_lhs r c]
+  simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one,
+    mul_zero]; rfl
+
+/-- When `\sigma_X(i) = \mathrm{diag}(i\mu_r(i))`, `lieVectorFieldSymbol` of
+`tubeLieVectorField0 a₀ X` equals `tubeSymbolY0 a₀ μ (k, i)`. -/
+theorem lieVectorFieldSymbol_tubeLieVectorField0_eq_tubeSymbolY0 {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {G ι : Type*} [Group G] [TopologicalSpace G]
+    [T2Space G] [CompactSpace G] [ChartedSpace E G] [LieGroup 𝓘(ℝ, E) ∞ G]
+    (models : ι → TauCeti.IrrepModel ℂ G) (X : LeftInvariantDerivation 𝓘(ℝ, E) G)
+    (a₀ : ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ)
+    (hX : ∀ i : ι, lieVectorFieldSymbol models X i =
+      Matrix.diagonal fun r => Complex.I * (μ i r : ℂ)) (k : ℤ) (i : ι) :
+    let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+    lieVectorFieldSymbol (tubeProductModel models) (tubeLieVectorField0 a₀ X) (k, i) =
+      tubeSymbolY0 a₀ μ (k, i) := by
+  let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+  dsimp only; rw [lieVectorFieldSymbol_tubeLieVectorField0, hX i, tubeSymbolY0_def]
+  change ((Complex.I * (k : ℂ)) • (1 : Matrix (Fin (models i).dim) (Fin (models i).dim) ℂ) +
+      (a₀ : ℂ) • Matrix.diagonal fun r => Complex.I * (μ i r : ℂ)) =
+    Matrix.diagonal fun r : Fin (models i).dim =>
+      Complex.I * ((k : ℂ) + (a₀ : ℂ) * (μ i r : ℂ))
+  ext r s
+  simp only [Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, Matrix.diagonal_apply,
+    smul_eq_mul]; (split_ifs <;> simp); ring
+end TubeLieVectorField
 end Papers.arxiv_2510_05409

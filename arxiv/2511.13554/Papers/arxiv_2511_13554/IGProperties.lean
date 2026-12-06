@@ -81,7 +81,7 @@ open TauCeti.Probability
 
 /-- The real-valued Inverse Gaussian probability density on the positive half-line, extended by
 zero to nonpositive reals. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def igDensity (μ lam x : ℝ) : ℝ :=
   if 0 < x then
     Real.sqrt (lam / (2 * π * x ^ 3)) * Real.exp (-(lam * (x - μ) ^ 2) / (2 * μ ^ 2 * x))
@@ -864,7 +864,7 @@ theorem hasLaw_michaelSchucanyHaas_of_isUniform_Ioo {Ω : Type*} [MeasurableSpac
 /-! ### Riccati nonlinearity and quadratic root -/
 
 /-- The affine Volterra Riccati nonlinearity `F(u) = w + e^u - 1`. -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def riccatiF (w u : ℂ) : ℂ := w + Complex.exp u - 1
 
 /-- Unfolding lemma for `riccatiF`. -/
@@ -902,7 +902,7 @@ theorem riccatiF_taylor_bound_sharp (w : ℂ) {u : ℂ} (hu : ‖u‖ ≤ 1) :
 
 /-- Nonpositive-real-part root of the quadratic approximation `(k₀ / 2) z^2 - (1 - k₀) z + w k₀`.
 -/
-@[expose]
+@[expose, nolint defsWithUnderscore]
 def igQuadraticRoot (k₀ : ℝ) (w : ℂ) : ℂ :=
   ((1 - k₀) / k₀ : ℂ) * (1 - Complex.sqrt (1 - 2 * ((k₀ / (1 - k₀)) ^ 2 : ℂ) * w))
 

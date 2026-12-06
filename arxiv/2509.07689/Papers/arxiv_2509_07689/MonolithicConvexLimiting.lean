@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Paul Moujaes, Dmitri Kuzmin, and Christian Bäumer, "Realizability-preserving monolithic convex
 limiting in continuous Galerkin discretizations of the M1 model of radiative transfer",
-arXiv:2509.07689, https://arxiv.org/abs/2509.07689. Original paper copyright (c) 2025 the
+arXiv:2509.07689v1, https://arxiv.org/abs/2509.07689. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -14,138 +14,173 @@ public import Papers.arxiv_2509_07689.LowOrderIDP
 /-!
 # Monolithic Convex Limiting (MCL) for Continuous Galerkin $M_1$ Discretizations
 
-This module formalizes Section 4 (`\label{sec:MCL}`, lines 665–836) of `arXiv:2509.07689`,
+This module formalizes Section 4 (lines 665–836) of `arXiv:2509.07689v1`,
 constructing the two-step monolithic convex limiting (MCL) algorithm for high-order continuous
 Galerkin (CG) discretizations of the $M_1$ model and proving that the resulting fully discrete
-flux-corrected scheme (`\eqref{eq:fullydiscreteMCL}`) preserves the convex realizable cone
+flux-corrected scheme (Eq. (34)) preserves the convex realizable cone
 `realizableSet d` ($\mathcal{R}_1$).
 
 ## Main declarations
 
-- **Antidiffusive fluxes & target bar states (`\eqref{eq:CGADF}`–`\eqref{target2}`)**:
-  `Papers.«arxiv-2509.07689».rawCGAntidiffusiveFlux`,
-  `Papers.«arxiv-2509.07689».rawAntidiffusiveFlux`,
-  `Papers.«arxiv-2509.07689».rawAntidiffusiveFlux_skew`,
-  `Papers.«arxiv-2509.07689».sum_strictStencil_rawAntidiffusiveFlux_eq_zero`,
-  `Papers.«arxiv-2509.07689».highOrderBarState`,
-  `Papers.«arxiv-2509.07689».lowOrderFlux_add_antidiffusive_eq_highOrderBarState`.
-- **Step 1: Componentwise monolithic convex limiting
-(`\eqref{eq:localbp}`–`\eqref{eq:limitedfluxes}`)**:
-  `Papers.«arxiv-2509.07689».localBoundMax`,
-  `Papers.«arxiv-2509.07689».localBoundMin`,
-  `Papers.«arxiv-2509.07689».componentLimitedFlux`,
-  `Papers.«arxiv-2509.07689».componentLimitedBarState`,
-  `Papers.«arxiv-2509.07689».componentLimitedFlux_skew`,
-  `Papers.«arxiv-2509.07689».componentLimitedBarState_mem_Icc`,
-  `Papers.«arxiv-2509.07689».vectorComponentLimitedFlux`,
-  `Papers.«arxiv-2509.07689».vectorComponentLimitedBarState`,
-  `Papers.«arxiv-2509.07689».vectorComponentLimitedFlux_skew`,
-  `Papers.«arxiv-2509.07689».vectorComponentLimitedBarState_fst_pos`.
-- **Step 2: Synchronized IDP velocity fix & Main Theorem
-(`\eqref{eq:HOIDPbarstats}`–`\eqref{eq:pij<qij}`)**:
-  `Papers.«arxiv-2509.07689».mclQuadPoly`,
-  `Papers.«arxiv-2509.07689».mclSlackQ`,
-  `Papers.«arxiv-2509.07689».mclLinearBoundR`,
-  `Papers.«arxiv-2509.07689».mclDefaultEps`,
-  `Papers.«arxiv-2509.07689».mclTightSlackQ`,
-  `Papers.«arxiv-2509.07689».mclCorrectionFactor`,
-  `Papers.«arxiv-2509.07689».mclIDPFlux`,
-  `Papers.«arxiv-2509.07689».mclIDPBarState`,
-  `Papers.«arxiv-2509.07689».mclCorrectionFactor_symm`,
-  `Papers.«arxiv-2509.07689».mclIDPFlux_skew`,
-  `Papers.«arxiv-2509.07689».mclQuadPoly_le_mul_linearBoundR`,
-  `Papers.«arxiv-2509.07689».mclQuadPoly_correctionFactor_lt_slackQ`,
-  `Papers.«arxiv-2509.07689».mclIDPBarState_mem_realizableSet`,
-  `Papers.«arxiv-2509.07689».fullMCLStage`,
-  `Papers.«arxiv-2509.07689».fullMCLStage_mem_realizableSet`,
-  `Papers.«arxiv-2509.07689».sspRK2HeunMCLStage_mem_realizableSet`.
+- **Antidiffusive fluxes & target bar states (Eqs. (29)–(32))**:
+  `Papers.arxiv_2509_07689.rawCGAntidiffusiveFlux`,
+  `Papers.arxiv_2509_07689.stateEquivVec_rawCGAntidiffusiveFlux`,
+  `Papers.arxiv_2509_07689.rawAntidiffusiveFlux`,
+  `Papers.arxiv_2509_07689.rawAntidiffusiveFlux_skew`,
+  `Papers.arxiv_2509_07689.sum_strictStencil_rawAntidiffusiveFlux_eq_zero`,
+  `Papers.arxiv_2509_07689.highOrderBarState`,
+  `Papers.arxiv_2509_07689.lowOrderFlux_add_antidiffusive_eq_highOrderBarState`.
+- **Step 1: Componentwise monolithic convex limiting (Eqs. (35)–(38))**:
+  `Papers.arxiv_2509_07689.localBoundMax`,
+  `Papers.arxiv_2509_07689.localBoundMin`,
+  `Papers.arxiv_2509_07689.componentLimitedFlux`,
+  `Papers.arxiv_2509_07689.componentLimitedBarState`,
+  `Papers.arxiv_2509_07689.componentLimitedFlux_skew`,
+  `Papers.arxiv_2509_07689.componentLimitedBarState_mem_Icc`,
+  `Papers.arxiv_2509_07689.vectorComponentLimitedFlux`,
+  `Papers.arxiv_2509_07689.vectorComponentLimitedBarState`,
+  `Papers.arxiv_2509_07689.vectorComponentLimitedFlux_skew`,
+  `Papers.arxiv_2509_07689.vectorComponentLimitedBarState_fst_pos`.
+- **Step 2: Synchronized IDP velocity fix & Main Theorem (Eqs. (39)–(40))**:
+  `Papers.arxiv_2509_07689.mclQuadPoly`,
+  `Papers.arxiv_2509_07689.mclSlackQ`,
+  `Papers.arxiv_2509_07689.mclLinearBoundR`,
+  `Papers.arxiv_2509_07689.mclDefaultEps`,
+  `Papers.arxiv_2509_07689.mclTightSlackQ`,
+  `Papers.arxiv_2509_07689.mclCorrectionFactor`,
+  `Papers.arxiv_2509_07689.mclIDPFlux`,
+  `Papers.arxiv_2509_07689.mclIDPBarState`,
+  `Papers.arxiv_2509_07689.mclCorrectionFactor_symm`,
+  `Papers.arxiv_2509_07689.mclIDPFlux_skew`,
+  `Papers.arxiv_2509_07689.mclQuadPoly_le_mul_linearBoundR`,
+  `Papers.arxiv_2509_07689.mclQuadPoly_correctionFactor_lt_slackQ`,
+  `Papers.arxiv_2509_07689.mclIDPBarState_mem_realizableSet`,
+  `Papers.arxiv_2509_07689.mclQuadPoly_printed_unsound_witness`,
+  `Papers.arxiv_2509_07689.fullMCLStage`,
+  `Papers.arxiv_2509_07689.fullMCLStage_mem_realizableSet`,
+  `Papers.arxiv_2509_07689.endToEndMCLStage_mem_realizableSet`,
+  `Papers.arxiv_2509_07689.sspRK2HeunMCLStage_mem_realizableSet`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2509.07689`), Section 4:
-- Consistent-to-low-order antidiffusive fluxes `\eqref{eq:CGADF}`, `\eqref{eq:rawADF}`, target
-  scheme `\eqref{target}`, and high-order bar-state form `\eqref{target2}` (lines 667–705):
+Corresponds to `main.tex` (`arXiv:2509.07689v1`), Section 4:
+- Consistent-to-low-order antidiffusive fluxes Eq. (29), Eq. (30), target
+  scheme Eq. (31), and high-order bar-state form Eq. (32) (lines 667–705):
   `rawCGAntidiffusiveFlux`, `rawAntidiffusiveFlux`, `rawAntidiffusiveFlux_skew`,
+  `sum_strictStencil_rawAntidiffusiveFlux_eq_zero`,
   `highOrderBarState`, `lowOrderFlux_add_antidiffusive_eq_highOrderBarState`.
-- Componentwise bounds `\eqref{eq:localbounds}`, local maximum principle
-`\eqref{eq:localbp}`–`\eqref{eq:fluxbounds}`,
-  and limited fluxes `\eqref{eq:limitedfluxes}` (lines 726–770): `localBoundMax`, `localBoundMin`,
+- Componentwise bounds Eq. (36), local maximum principle Eqs. (35)–(37),
+  and limited fluxes Eq. (38) (lines 726–770): `localBoundMax`, `localBoundMin`,
   `componentLimitedFlux`, `componentLimitedBarState`, `componentLimitedFlux_skew`,
   `componentLimitedBarState_mem_Icc`, `vectorComponentLimitedFlux`,
   `vectorComponentLimitedBarState`.
-- Synchronized IDP fix `\eqref{eq:HOIDPbarstats}`–`\eqref{eq:pij<qij}` (lines 776–832):
+- Synchronized IDP fix Eqs. (39)–(40) (lines 776–832):
   `mclQuadPoly`, `mclSlackQ`, `mclLinearBoundR`, `mclTightSlackQ`, `mclCorrectionFactor`,
   `mclIDPFlux`, `mclIDPBarState`, `mclQuadPoly_correctionFactor_lt_slackQ`,
   `mclIDPBarState_mem_realizableSet`.
-- Fully discrete flux-corrected MCL scheme `\eqref{eq:fullydiscreteMCL}` (lines 720–722 & 833–836):
+- Fully discrete flux-corrected MCL scheme Eq. (34) (lines 720–722 & 833–836):
   `fullMCLStage`, `fullMCLStage_mem_realizableSet`.
 
 ## Formalization notes
 
 - In `main.tex` line 717, item 3 misprints skew-symmetry of the limited flux as `f_{ij}^* =
--f_{ij}^*`
-  instead of `f_{ji}^* = -f_{ij}^*` (as written in line 688 and line 734). Both
+  -f_{ij}^*` instead of `f_{ji}^* = -f_{ij}^*` (as written in line 688 and line 734). Both
   `componentLimitedFlux_skew` and `mclIDPFlux_skew` formalize `f_{ji}^* = -f_{ij}^*`.
-- In `main.tex` line 804, the linear coefficient of `P_{ij}(\alpha)` is misprinted with the
-  prelimited bar state `\bar{u}_{ij}^*` (`\bar{\boldsymbol{\psi}}_{ij}^{(1),*} \cdot
-  \mathbf{f}_{ij}^{*(1)} - \bar{\psi}_{ij}^{(0),*} f_{ij}^{*(0)}`)
-  instead of the low-order bar state `\bar{u}_{ij}` (`\bar{\boldsymbol{\psi}}_{ij}^{(1)} \cdot
-  \mathbf{f}_{ij}^{*(1)} - \bar{\psi}_{ij}^{(0)} f_{ij}^{*(0)}`).
-  Expanding `|\bar{\boldsymbol{\psi}}_{ij}^{(1)} + \frac{\alpha}{2
+- In `main.tex` lines 804 and 816 (Eq. (40)), the linear coefficients of `P_{ij}(\alpha)` and
+  `R_{ij}` are misprinted with the prelimited bar state `\bar{u}_{ij}^*`
+  (`\bar{\boldsymbol{\psi}}_{ij}^{(1),*} \cdot \mathbf{f}_{ij}^{*(1)} - \bar{\psi}_{ij}^{(0),*}
+  f_{ij}^{*(0)}`) instead of the low-order bar state `\bar{u}_{ij}`
+  (`\bar{\boldsymbol{\psi}}_{ij}^{(1)} \cdot \mathbf{f}_{ij}^{*(1)} - \bar{\psi}_{ij}^{(0)}
+  f_{ij}^{*(0)}`). Expanding `|\bar{\boldsymbol{\psi}}_{ij}^{(1)} + \frac{\alpha}{2
   d_{ij}}\mathbf{f}_{ij}^{*(1)}|^2 < (\bar{\psi}_{ij}^{(0)} + \frac{\alpha}{2 d_{ij}}
-  f_{ij}^{*(0)})^2`
-  with `Q_{ij} = (2 d_{ij})^2 ((\bar{\psi}_{ij}^{(0)})^2 - |\bar{\boldsymbol{\psi}}_{ij}^{(1)}|^2)`
-  requires the low-order bar state `\bar{u}_{ij}` in `P_{ij}(\alpha)`. `mclQuadPoly` and
-  `mclLinearBoundR` use the mathematically exact low-order bar state `\bar{u}_{ij}`.
+  f_{ij}^{*(0)})^2` with `Q_{ij} = (2 d_{ij})^2 ((\bar{\psi}_{ij}^{(0)})^2 -
+  |\bar{\boldsymbol{\psi}}_{ij}^{(1)}|^2)` requires the low-order bar state `\bar{u}_{ij}` in both
+  `P_{ij}(\alpha)` and `R_{ij}`. `mclQuadPoly` and `mclLinearBoundR` use the mathematically exact
+  low-order bar state `\bar{u}_{ij}`, and `mclQuadPoly_printed_unsound_witness` gives an explicit
+  counterexample where using `\bar{u}_{ij}^*` falsely accepts an unrealizable bar state.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
-open scoped InnerProductSpace
+open scoped InnerProductSpace Matrix
 
 namespace Papers.arxiv_2509_07689
 
-/-! ### 1. Antidiffusive Fluxes and High-Order Bar States (`\eqref{eq:CGADF}`–`\eqref{target2}`) -/
+/-! ### 1. Antidiffusive Fluxes and High-Order Bar States (Eqs. (29)–(32)) -/
 
 section AntidiffusiveFluxes
 
 variable {d : ℕ}
 
 /-- Raw CG antidiffusive flux decomposing the difference between consistent and low-order
-residuals (`\eqref{eq:CGADF}`, line 669):
-`f_{ij} = m_{ij} (\dot{u}_i - \dot{u}_j) + (d_{ij} + m_{ij}^\sigma) (u_i - u_j)`. -/
-def rawCGAntidiffusiveFlux (m_ij d_ij m_σij : ℝ) (u_i u_j uDot_i uDot_j : State d) : State d :=
-  m_ij • (uDot_i - uDot_j) + (d_ij + m_σij) • (u_i - u_j)
+residuals (Eq. (29), line 669):
+`f_{ij} = m_{ij} (\dot{u}_i - \dot{u}_j) + (d_{ij} I + m_{ij}^\sigma) (u_i - u_j)`,
+where `m_{ij}^\sigma = \mathrm{diag}(m_{ij}^{\sigma_a}, m_{ij}^{\sigma_t} I_d)` (lines 255–256,
+Eq. (15) line 396). -/
+@[nolint defsWithUnderscore]
+def rawCGAntidiffusiveFlux (m_ij d_ij m_σa_ij m_σt_ij : ℝ)
+    (u_i u_j uDot_i uDot_j : State d) : State d :=
+  m_ij • (uDot_i - uDot_j) +
+    ((d_ij + m_σa_ij) * (u_i.1 - u_j.1), (d_ij + m_σt_ij) • (u_i.2 - u_j.2))
 
 /-- Definitional unfolding of `rawCGAntidiffusiveFlux`. -/
-theorem rawCGAntidiffusiveFlux_def (m_ij d_ij m_σij : ℝ) (u_i u_j uDot_i uDot_j : State d) :
-    rawCGAntidiffusiveFlux m_ij d_ij m_σij u_i u_j uDot_i uDot_j =
-      m_ij • (uDot_i - uDot_j) + (d_ij + m_σij) • (u_i - u_j) :=
-  rfl
+theorem rawCGAntidiffusiveFlux_def (m_ij d_ij m_σa_ij m_σt_ij : ℝ)
+    (u_i u_j uDot_i uDot_j : State d) :
+    rawCGAntidiffusiveFlux m_ij d_ij m_σa_ij m_σt_ij u_i u_j uDot_i uDot_j =
+      m_ij • (uDot_i - uDot_j) +
+        ((d_ij + m_σa_ij) * (u_i.1 - u_j.1), (d_ij + m_σt_ij) • (u_i.2 - u_j.2)) :=
+  by rfl
+
+/-- Coordinate matrix-vector form of `rawCGAntidiffusiveFlux` showing the diagonal reaction matrix
+`m_{ij}^\sigma = \mathrm{diag}(m_{ij}^{\sigma_a}, m_{ij}^{\sigma_t}, \dots, m_{ij}^{\sigma_t})`
+(lines 255–256, Eq. (15) line 396, Eq. (29) line 669). -/
+theorem stateEquivVec_rawCGAntidiffusiveFlux (m_ij d_ij m_σa_ij m_σt_ij : ℝ)
+    (u_i u_j uDot_i uDot_j : State d) :
+    stateEquivVec d (rawCGAntidiffusiveFlux m_ij d_ij m_σa_ij m_σt_ij u_i u_j uDot_i uDot_j) =
+      m_ij • stateEquivVec d (uDot_i - uDot_j) +
+        (d_ij • (1 : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ) +
+          Matrix.diagonal (Fin.cons m_σa_ij fun _ ↦ m_σt_ij)) *ᵥ
+          stateEquivVec d (u_i - u_j) := by
+  rw [rawCGAntidiffusiveFlux_def, map_add, map_smul, Matrix.add_mulVec, Matrix.smul_mulVec,
+    Matrix.one_mulVec]
+  ext k
+  refine Fin.cases ?_ (fun j ↦ ?_) k
+  · simp [stateEquivVec_apply, Matrix.mulVec_diagonal]
+    ring
+  · simp [stateEquivVec_apply, Matrix.mulVec_diagonal]
+    ring
 
 /-- Modified raw antidiffusive flux using lumped nodal time derivatives `\dot{u}_i^L`
-(`\eqref{eq:rawADF}`, line 682):
-`f_{ij}^s = m_{ij} (\dot{u}_i^L - \dot{u}_j^L) + (d_{ij} + m_{ij}^\sigma) (u_i - u_j)`. -/
-def rawAntidiffusiveFlux (m_ij d_ij m_σij : ℝ) (u_i u_j uDotL_i uDotL_j : State d) : State d :=
-  rawCGAntidiffusiveFlux m_ij d_ij m_σij u_i u_j uDotL_i uDotL_j
+(Eq. (30), line 682):
+`f_{ij}^s = m_{ij} (\dot{u}_i^L - \dot{u}_j^L) + (d_{ij} I + m_{ij}^\sigma) (u_i - u_j)`,
+where `m_{ij}^\sigma = \mathrm{diag}(m_{ij}^{\sigma_a}, m_{ij}^{\sigma_t} I_d)`. -/
+@[nolint defsWithUnderscore]
+def rawAntidiffusiveFlux (m_ij d_ij m_σa_ij m_σt_ij : ℝ)
+    (u_i u_j uDotL_i uDotL_j : State d) : State d :=
+  rawCGAntidiffusiveFlux m_ij d_ij m_σa_ij m_σt_ij u_i u_j uDotL_i uDotL_j
 
 /-- Definitional unfolding of `rawAntidiffusiveFlux`. -/
-theorem rawAntidiffusiveFlux_def (m_ij d_ij m_σij : ℝ) (u_i u_j uDotL_i uDotL_j : State d) :
-    rawAntidiffusiveFlux m_ij d_ij m_σij u_i u_j uDotL_i uDotL_j =
-      m_ij • (uDotL_i - uDotL_j) + (d_ij + m_σij) • (u_i - u_j) :=
-  rfl
+theorem rawAntidiffusiveFlux_def (m_ij d_ij m_σa_ij m_σt_ij : ℝ)
+    (u_i u_j uDotL_i uDotL_j : State d) :
+    rawAntidiffusiveFlux m_ij d_ij m_σa_ij m_σt_ij u_i u_j uDotL_i uDotL_j =
+      m_ij • (uDotL_i - uDotL_j) +
+        ((d_ij + m_σa_ij) * (u_i.1 - u_j.1), (d_ij + m_σt_ij) • (u_i.2 - u_j.2)) :=
+  by rfl
 
 /-- Skew-symmetry of `rawAntidiffusiveFlux` (line 688): `f_{ji}^s = -f_{ij}^s` whenever
-`m_{ji} = m_{ij}`, `d_{ji} = d_{ij}`, and `m_{ji}^\sigma = m_{ij}^\sigma`. -/
-theorem rawAntidiffusiveFlux_skew {m_ij m_ji d_ij d_ji m_σij m_σji : ℝ}
-    (hm : m_ji = m_ij) (hd : d_ji = d_ij) (hσ : m_σji = m_σij)
+`m_{ji} = m_{ij}`, `d_{ji} = d_{ij}`, `m_{ji}^{\sigma_a} = m_{ij}^{\sigma_a}`, and
+`m_{ji}^{\sigma_t} = m_{ij}^{\sigma_t}`. -/
+theorem rawAntidiffusiveFlux_skew {m_ij m_ji d_ij d_ji m_σa_ij m_σa_ji m_σt_ij m_σt_ji : ℝ}
+    (hm : m_ji = m_ij) (hd : d_ji = d_ij)
+    (hσa : m_σa_ji = m_σa_ij) (hσt : m_σt_ji = m_σt_ij)
     (u_i u_j uDotL_i uDotL_j : State d) :
-    rawAntidiffusiveFlux m_ji d_ji m_σji u_j u_i uDotL_j uDotL_i =
-      -rawAntidiffusiveFlux m_ij d_ij m_σij u_i u_j uDotL_i uDotL_j := by
-  rw [rawAntidiffusiveFlux_def, rawAntidiffusiveFlux_def, hm, hd, hσ,
-    ← neg_sub uDotL_i uDotL_j, ← neg_sub u_i u_j, smul_neg, smul_neg, neg_add]
+    rawAntidiffusiveFlux m_ji d_ji m_σa_ji m_σt_ji u_j u_i uDotL_j uDotL_i =
+      -rawAntidiffusiveFlux m_ij d_ij m_σa_ij m_σt_ij u_i u_j uDotL_i uDotL_j := by
+  rw [rawAntidiffusiveFlux_def, rawAntidiffusiveFlux_def, hm, hd, hσa, hσt,
+    ← neg_sub uDotL_i uDotL_j, smul_neg]
+  ext <;> simp <;> ring
 
 /-- Global conservation of skew-symmetric edge fluxes over strict stencils:
 if `f_{ji} = -f_{ij}` on `strictStencil φ i`, then `\sum_i \sum_{j \in \mathcal{N}_i^*} f_{ij} =
@@ -194,8 +229,26 @@ theorem sum_strictStencil_skew_eq_zero {I : Type*} [Fintype I]
     exact htwice
   exact (smul_eq_zero.mp htwo).resolve_left two_ne_zero
 
+/-- Global mass/momentum conservation of `rawAntidiffusiveFlux` over strict stencils (line 688):
+`\sum_i \sum_{j \in \mathcal{N}_i^*} f_{ij}^s = 0` whenever `m_{ij}`, `d_{ij}`,
+`m_{ij}^{\sigma_a}`, and `m_{ij}^{\sigma_t}` are symmetric on `strictStencil`. -/
+theorem sum_strictStencil_rawAntidiffusiveFlux_eq_zero {I : Type*} [Fintype I]
+    {φ : I → Vec d → ℝ} {m_op d_op m_σa m_σt : I → I → ℝ}
+    (hm : ∀ i j, j ∈ strictStencil φ i → m_op j i = m_op i j)
+    (hd : ∀ i j, j ∈ strictStencil φ i → d_op j i = d_op i j)
+    (hσa : ∀ i j, j ∈ strictStencil φ i → m_σa j i = m_σa i j)
+    (hσt : ∀ i j, j ∈ strictStencil φ i → m_σt j i = m_σt i j)
+    (u uDotL : I → State d) :
+    ∑ i : I, ∑ j ∈ strictStencil φ i,
+      rawAntidiffusiveFlux (m_op i j) (d_op i j) (m_σa i j) (m_σt i j)
+        (u i) (u j) (uDotL i) (uDotL j) = 0 :=
+  sum_strictStencil_skew_eq_zero fun i j hj ↦
+    rawAntidiffusiveFlux_skew (hm i j hj) (hd i j hj) (hσa i j hj) (hσt i j hj)
+      (u i) (u j) (uDotL i) (uDotL j)
+
 /-- High-order / limited bar state `\bar{u}_{ij}^* = \bar{u}_{ij} + \frac{f_{ij}^*}{2 d_{ij}}`
-(`\eqref{target2}`, line 705 and `\eqref{eq:limitedbarstates}`, line 711). -/
+(Eq. (32), line 705 and Eq. (33), line 711). -/
+@[nolint defsWithUnderscore]
 def highOrderBarState (d_ij : ℝ) (c_ij : Vec d) (u_i u_j f_ij : State d) : State d :=
   lowOrderBarState d_ij c_ij u_i u_j + (1 / (2 * d_ij)) • f_ij
 
@@ -203,9 +256,9 @@ def highOrderBarState (d_ij : ℝ) (c_ij : Vec d) (u_i u_j f_ij : State d) : Sta
 theorem highOrderBarState_def (d_ij : ℝ) (c_ij : Vec d) (u_i u_j f_ij : State d) :
     highOrderBarState d_ij c_ij u_i u_j f_ij =
       lowOrderBarState d_ij c_ij u_i u_j + (1 / (2 * d_ij)) • f_ij :=
-  rfl
+  by rfl
 
-/-- Target / flux-corrected bar-state identity (`\eqref{target2}`, lines 700–702):
+/-- Target / flux-corrected bar-state identity (Eq. (32), lines 700–702):
 for `d_{ij} ≠ 0`, `2 d_{ij} (\bar{u}_{ij} - u_i) + f_{ij} = 2 d_{ij} (\bar{u}_{ij}^* - u_i)`. -/
 theorem lowOrderFlux_add_antidiffusive_eq_highOrderBarState {d_ij : ℝ} (hd : d_ij ≠ 0)
     (c_ij : Vec d) (u_i u_j f_ij : State d) :
@@ -218,8 +271,7 @@ theorem lowOrderFlux_add_antidiffusive_eq_highOrderBarState {d_ij : ℝ} (hd : d
 
 end AntidiffusiveFluxes
 
-/-! ### 2. Step 1: Componentwise Monolithic Convex Limiting
-(`\eqref{eq:localbp}`–`\eqref{eq:limitedfluxes}`) -/
+/-! ### 2. Step 1: Componentwise Monolithic Convex Limiting (Eqs. (35)–(38)) -/
 
 section ComponentwiseLimiting
 
@@ -227,21 +279,41 @@ variable {I : Type*} {d : ℕ}
 
 /-- Upper local bound `\phi_i^{\max} = \max\{\max_{j \in \mathcal{N}_i} \phi_j, \max_{j \in
 \mathcal{N}_i^*} \bar{\phi}_{ij}\}`
-(`\eqref{eq:localbounds}`, line 737). -/
+(Eq. (36), line 737). -/
+@[nolint defsWithUnderscore]
 def localBoundMax [Fintype I] [DecidableEq I] (φ : I → Vec d → ℝ) (φVal : I → ℝ)
     (barVal : I → I → ℝ) (i : I) : ℝ :=
   max ((insert i (stencil φ i)).sup' (Finset.insert_nonempty i _) φVal)
     ((insert i (strictStencil φ i)).sup' (Finset.insert_nonempty i _)
       fun j ↦ if j = i then φVal i else barVal i j)
 
+/-- Definitional unfolding of `localBoundMax`. -/
+theorem localBoundMax_def [Fintype I] [DecidableEq I] (φ : I → Vec d → ℝ) (φVal : I → ℝ)
+    (barVal : I → I → ℝ) (i : I) :
+    localBoundMax φ φVal barVal i =
+      max ((insert i (stencil φ i)).sup' (Finset.insert_nonempty i _) φVal)
+        ((insert i (strictStencil φ i)).sup' (Finset.insert_nonempty i _)
+          fun j ↦ if j = i then φVal i else barVal i j) := by
+  rfl
+
 /-- Lower local bound `\phi_i^{\min} = \min\{\min_{j \in \mathcal{N}_i} \phi_j, \min_{j \in
 \mathcal{N}_i^*} \bar{\phi}_{ij}\}`
-(`\eqref{eq:localbounds}`, line 738). -/
+(Eq. (36), line 738). -/
+@[nolint defsWithUnderscore]
 def localBoundMin [Fintype I] [DecidableEq I] (φ : I → Vec d → ℝ) (φVal : I → ℝ)
     (barVal : I → I → ℝ) (i : I) : ℝ :=
   min ((insert i (stencil φ i)).inf' (Finset.insert_nonempty i _) φVal)
     ((insert i (strictStencil φ i)).inf' (Finset.insert_nonempty i _)
       fun j ↦ if j = i then φVal i else barVal i j)
+
+/-- Definitional unfolding of `localBoundMin`. -/
+theorem localBoundMin_def [Fintype I] [DecidableEq I] (φ : I → Vec d → ℝ) (φVal : I → ℝ)
+    (barVal : I → I → ℝ) (i : I) :
+    localBoundMin φ φVal barVal i =
+      min ((insert i (stencil φ i)).inf' (Finset.insert_nonempty i _) φVal)
+        ((insert i (strictStencil φ i)).inf' (Finset.insert_nonempty i _)
+          fun j ↦ if j = i then φVal i else barVal i j) := by
+  rfl
 
 theorem localBoundMin_le_self [Fintype I] [DecidableEq I] (φ : I → Vec d → ℝ) (φVal : I → ℝ)
     (barVal : I → I → ℝ) (i : I) :
@@ -298,8 +370,9 @@ theorem localBoundMin_pos [Fintype I] [DecidableEq I] (φ : I → Vec d → ℝ)
   · have hne : j ≠ i := (mem_strictStencil_iff.mp hjS).1
     simp [hne, hbar_pos j hjS]
 
-/-- Componentwise limited antidiffusive flux `f_{ij}^{\phi,*}` (`\eqref{eq:limitedfluxes}`,
+/-- Componentwise limited antidiffusive flux `f_{ij}^{\phi,*}` (Eq. (38),
 lines 756–761). -/
+@[nolint defsWithUnderscore]
 def componentLimitedFlux (d_ij φMin_i φMax_i φMin_j φMax_j bar_ij bar_ji f_ij : ℝ) : ℝ :=
   if 0 < f_ij then
     min f_ij ((2 * d_ij) * min (φMax_i - bar_ij) (bar_ji - φMin_j))
@@ -313,18 +386,19 @@ theorem componentLimitedFlux_def (d_ij φMin_i φMax_i φMin_j φMax_j bar_ij ba
         min f_ij ((2 * d_ij) * min (φMax_i - bar_ij) (bar_ji - φMin_j))
       else
         max f_ij ((2 * d_ij) * max (φMin_i - bar_ij) (bar_ji - φMax_j)) :=
-  rfl
+  by rfl
 
 /-- Componentwise limited bar state `\bar{\phi}_{ij}^* = \bar{\phi}_{ij} +
 \frac{f_{ij}^{\phi,*}}{2 d_{ij}}`
-(`\eqref{eq:localbp}`, line 730). -/
+(Eq. (35), line 730). -/
+@[nolint defsWithUnderscore]
 def componentLimitedBarState (d_ij bar_ij f_star : ℝ) : ℝ :=
   bar_ij + f_star / (2 * d_ij)
 
 /-- Definitional unfolding of `componentLimitedBarState`. -/
 theorem componentLimitedBarState_def (d_ij bar_ij f_star : ℝ) :
     componentLimitedBarState d_ij bar_ij f_star = bar_ij + f_star / (2 * d_ij) :=
-  rfl
+  by rfl
 
 private lemma min_neg_neg_eq (a b : ℝ) : min (-a) (-b) = -max a b :=
   le_antisymm (le_neg.mpr (max_le (le_neg.mp (min_le_left _ _)) (le_neg.mp (min_le_right _ _))))
@@ -334,7 +408,7 @@ private lemma max_neg_neg_eq (a b : ℝ) : max (-a) (-b) = -min a b :=
   le_antisymm (max_le (neg_le_neg (min_le_left _ _)) (neg_le_neg (min_le_right _ _)))
     (neg_le.mpr (le_min (neg_le.mp (le_max_left _ _)) (neg_le.mp (le_max_right _ _))))
 
-/-- **Skew-symmetry of componentwise limited fluxes (`\eqref{eq:localbp}`, line 734 & line 762)**:
+/-- **Skew-symmetry of componentwise limited fluxes (Eq. (35), line 734 & line 762)**:
 for `f_{ji} = -f_{ij}`, `d_{ji} = d_{ij} ≥ 0`, and admissible local bounds containing
 `\bar{\phi}_{ij}` and `\bar{\phi}_{ji}`, `f_{ji}^{\phi,*} = -f_{ij}^{\phi,*}`. -/
 theorem componentLimitedFlux_skew
@@ -375,10 +449,10 @@ theorem componentLimitedFlux_skew
         min_neg_neg_eq]
     rw [hmin_eq, mul_neg, min_neg_neg_eq]
 
-/-- **Flux bounds `\eqref{eq:fluxbounds}` (lines 747–752)**:
+/-- **Flux bounds Eq. (37) (lines 747–752)**:
 for `0 ≤ d_{ij}` and `\phi_i^{\min} \le \bar{\phi}_{ij} \le \phi_i^{\max}`,
 `\phi_j^{\min} \le \bar{\phi}_{ji} \le \phi_j^{\max}`, the limited flux `f_{ij}^{\phi,*}`
-satisfies both two-sided flux constraints `\eqref{eq:fluxbounds}`. -/
+satisfies both two-sided flux constraints Eq. (37). -/
 theorem componentLimitedFlux_satisfies_fluxBounds
     {d_ij φMin_i φMax_i φMin_j φMax_j bar_ij bar_ji : ℝ}
     (hd_nn : 0 ≤ d_ij)
@@ -420,7 +494,7 @@ theorem componentLimitedFlux_satisfies_fluxBounds
     · linarith [mul_nonneg h2d (sub_nonneg.mpr hj_min)]
     · linarith
 
-/-- **Local maximum principle `\eqref{eq:localbp}` (lines 729–733 & 763–765)**:
+/-- **Local maximum principle Eq. (35) (lines 729–733 & 763–765)**:
 for `0 < d_{ij}`, `\bar{\phi}_{ij}^* \in [\phi_i^{\min}, \phi_i^{\max}]` and
 `\bar{\phi}_{ji}^* \in [\phi_j^{\min}, \phi_j^{\max}]`. -/
 theorem componentLimitedBarState_mem_Icc
@@ -460,6 +534,7 @@ theorem componentLimitedBarState_mem_Icc
 \mathbf{f}_{ij}^{*(1)})`
 obtained by applying `componentLimitedFlux` independently to each conserved variable
 `\phi \in \{\psi^{(0)}, \psi_1^{(1)}, \dots, \psi_d^{(1)}\}` (lines 726 & 776–778). -/
+@[nolint defsWithUnderscore]
 def vectorComponentLimitedFlux [Fintype I] [DecidableEq I] (φ : I → Vec d → ℝ) (d_op : I → I → ℝ)
     (u : I → State d) (ubar : I → I → State d) (f : I → I → State d) (i j : I) : State d :=
   (componentLimitedFlux (d_op i j)
@@ -476,23 +551,49 @@ def vectorComponentLimitedFlux [Fintype I] [DecidableEq I] (φ : I → Vec d →
       (localBoundMax φ (fun k ↦ (u k).2.ofLp m) (fun a b ↦ (ubar a b).2.ofLp m) j)
       ((ubar i j).2.ofLp m) ((ubar j i).2.ofLp m) ((f i j).2.ofLp m))
 
+/-- Definitional unfolding of `vectorComponentLimitedFlux`. -/
+theorem vectorComponentLimitedFlux_def [Fintype I] [DecidableEq I] (φ : I → Vec d → ℝ)
+    (d_op : I → I → ℝ) (u : I → State d) (ubar : I → I → State d)
+    (f : I → I → State d) (i j : I) :
+    vectorComponentLimitedFlux φ d_op u ubar f i j =
+      (componentLimitedFlux (d_op i j)
+          (localBoundMin φ (fun k ↦ (u k).1) (fun a b ↦ (ubar a b).1) i)
+          (localBoundMax φ (fun k ↦ (u k).1) (fun a b ↦ (ubar a b).1) i)
+          (localBoundMin φ (fun k ↦ (u k).1) (fun a b ↦ (ubar a b).1) j)
+          (localBoundMax φ (fun k ↦ (u k).1) (fun a b ↦ (ubar a b).1) j)
+          (ubar i j).1 (ubar j i).1 (f i j).1,
+       WithLp.toLp 2 fun m : Fin d ↦
+        componentLimitedFlux (d_op i j)
+          (localBoundMin φ (fun k ↦ (u k).2.ofLp m) (fun a b ↦ (ubar a b).2.ofLp m) i)
+          (localBoundMax φ (fun k ↦ (u k).2.ofLp m) (fun a b ↦ (ubar a b).2.ofLp m) i)
+          (localBoundMin φ (fun k ↦ (u k).2.ofLp m) (fun a b ↦ (ubar a b).2.ofLp m) j)
+          (localBoundMax φ (fun k ↦ (u k).2.ofLp m) (fun a b ↦ (ubar a b).2.ofLp m) j)
+          ((ubar i j).2.ofLp m) ((ubar j i).2.ofLp m) ((f i j).2.ofLp m)) := by
+  rfl
+
 /-- Componentwise limited bar state `\bar{u}_{ij}^* = \bar{u}_{ij} + \frac{f_{ij}^*}{2 d_{ij}}`
-(`\eqref{eq:limitedbarstates}`). -/
+(Eq. (33)). -/
+@[nolint defsWithUnderscore]
 def vectorComponentLimitedBarState (d_ij : ℝ) (ubar_ij fstar_ij : State d) : State d :=
   ubar_ij + (1 / (2 * d_ij)) • fstar_ij
 
+/-- Definitional unfolding of `vectorComponentLimitedBarState`. -/
+theorem vectorComponentLimitedBarState_def (d_ij : ℝ) (ubar_ij fstar_ij : State d) :
+    vectorComponentLimitedBarState d_ij ubar_ij fstar_ij =
+      ubar_ij + (1 / (2 * d_ij)) • fstar_ij := by
+  rfl
+
 /-- Skew-symmetry of `vectorComponentLimitedFlux`: `f_{ji}^* = -f_{ij}^*` on `strictStencil φ i`. -/
 theorem vectorComponentLimitedFlux_skew [Fintype I] [DecidableEq I] {φ : I → Vec d → ℝ}
-    {d_op : I → I → ℝ} (hd_symm : ∀ a b, d_op b a = d_op a b)
-    (hd_nn : ∀ a b, 0 ≤ d_op a b)
-    {u : I → State d} {ubar : I → I → State d} {f : I → I → State d}
-    {i j : I} (hj : j ∈ strictStencil φ i) (hf_skew : f j i = -f i j) :
+    {d_op : I → I → ℝ} {u : I → State d} {ubar : I → I → State d} {f : I → I → State d}
+    {i j : I} (hj : j ∈ strictStencil φ i) (hd_symm : d_op j i = d_op i j)
+    (hd_nn : 0 ≤ d_op i j) (hf_skew : f j i = -f i j) :
     vectorComponentLimitedFlux φ d_op u ubar f j i =
       -vectorComponentLimitedFlux φ d_op u ubar f i j := by
   have hi : i ∈ strictStencil φ j := mem_strictStencil_comm.mp hj
   refine Prod.ext ?_ ?_
   · have hf0 : (f j i).1 = -(f i j).1 := by simpa using congrArg Prod.fst hf_skew
-    exact componentLimitedFlux_skew (hd_symm i j) (hd_nn i j) hf0
+    exact componentLimitedFlux_skew hd_symm hd_nn hf0
       (localBoundMin_le_barState φ (fun k ↦ (u k).1) (fun a b ↦ (ubar a b).1) hj)
       (barState_le_localBoundMax φ (fun k ↦ (u k).1) (fun a b ↦ (ubar a b).1) hj)
       (localBoundMin_le_barState φ (fun k ↦ (u k).1) (fun a b ↦ (ubar a b).1) hi)
@@ -501,7 +602,7 @@ theorem vectorComponentLimitedFlux_skew [Fintype I] [DecidableEq I] {φ : I → 
     have hfm : (f j i).2.ofLp m = -(f i j).2.ofLp m := by
       simpa using congrArg (fun s : State d ↦ s.2.ofLp m) hf_skew
     simp only [vectorComponentLimitedFlux, Prod.snd_neg, WithLp.ofLp_neg, Pi.neg_apply]
-    exact componentLimitedFlux_skew (hd_symm i j) (hd_nn i j) hfm
+    exact componentLimitedFlux_skew hd_symm hd_nn hfm
       (localBoundMin_le_barState φ (fun k ↦ (u k).2.ofLp m) (fun a b ↦ (ubar a b).2.ofLp m) hj)
       (barState_le_localBoundMax φ (fun k ↦ (u k).2.ofLp m) (fun a b ↦ (ubar a b).2.ofLp m) hj)
       (localBoundMin_le_barState φ (fun k ↦ (u k).2.ofLp m) (fun a b ↦ (ubar a b).2.ofLp m) hi)
@@ -538,45 +639,78 @@ theorem vectorComponentLimitedBarState_fst_pos [Fintype I] [DecidableEq I] {φ :
 
 end ComponentwiseLimiting
 
-/-! ### 3. Step 2: Synchronized IDP Velocity Fix & Full MCL IDP Theorem
-(`\eqref{eq:HOIDPbarstats}`–`\eqref{eq:pij<qij}`) -/
+/-! ### 3. Step 2: Synchronized IDP Velocity Fix & Full MCL IDP Theorem (Eqs. (39)–(40)) -/
 
 section SynchronizedIDPFix
 
 variable {I : Type*} {d : ℕ}
 
-/-- Quadratic realizability polynomial `P_{ij}(\alpha)` (`\eqref{eq:pij<qij}`, lines 803–805):
+/-- Quadratic realizability polynomial `P_{ij}(\alpha)` (Eq. (40), lines 803–805):
 `P_{ij}(\alpha) = (|\mathbf{f}_{ij}^{*(1)}|^2 - (f_{ij}^{*(0)})^2)\alpha^2 + 4
 d_{ij}(\bar{\boldsymbol{\psi}}_{ij}^{(1)} \cdot \mathbf{f}_{ij}^{*(1)} - \bar{\psi}_{ij}^{(0)}
 f_{ij}^{*(0)})\alpha`. -/
+@[nolint defsWithUnderscore]
 def mclQuadPoly (d_ij : ℝ) (ubar_ij fstar_ij : State d) (α : ℝ) : ℝ :=
   (‖fstar_ij.2‖ ^ 2 - fstar_ij.1 ^ 2) * α ^ 2 +
     4 * d_ij * (⟪ubar_ij.2, fstar_ij.2⟫_ℝ - ubar_ij.1 * fstar_ij.1) * α
 
+/-- Definitional unfolding of `mclQuadPoly`. -/
+theorem mclQuadPoly_def (d_ij : ℝ) (ubar_ij fstar_ij : State d) (α : ℝ) :
+    mclQuadPoly d_ij ubar_ij fstar_ij α =
+      (‖fstar_ij.2‖ ^ 2 - fstar_ij.1 ^ 2) * α ^ 2 +
+        4 * d_ij * (⟪ubar_ij.2, fstar_ij.2⟫_ℝ - ubar_ij.1 * fstar_ij.1) * α := by
+  rfl
+
 /-- Positive realizability slack `Q_{ij} = (2 d_{ij})^2 ((\bar{\psi}_{ij}^{(0)})^2 -
 |\bar{\boldsymbol{\psi}}_{ij}^{(1)}|^2)`
 (lines 807–808). -/
+@[nolint defsWithUnderscore]
 def mclSlackQ (d_ij : ℝ) (ubar_ij : State d) : ℝ :=
   (2 * d_ij) ^ 2 * (ubar_ij.1 ^ 2 - ‖ubar_ij.2‖ ^ 2)
+
+/-- Definitional unfolding of `mclSlackQ`. -/
+theorem mclSlackQ_def (d_ij : ℝ) (ubar_ij : State d) :
+    mclSlackQ d_ij ubar_ij = (2 * d_ij) ^ 2 * (ubar_ij.1 ^ 2 - ‖ubar_ij.2‖ ^ 2) := by
+  rfl
 
 /-- Linear upper bound `R_{ij}` on `P_{ij}(\alpha)` for `\alpha \in [0, 1]` (line 816):
 `R_{ij} = \max\{0, |\mathbf{f}_{ij}^{*(1)}|^2 - (f_{ij}^{*(0)})^2\} + 4
 d_{ij}(\bar{\boldsymbol{\psi}}_{ij}^{(1)} \cdot \mathbf{f}_{ij}^{*(1)} - \bar{\psi}_{ij}^{(0)}
 f_{ij}^{*(0)})`. -/
+@[nolint defsWithUnderscore]
 def mclLinearBoundR (d_ij : ℝ) (ubar_ij fstar_ij : State d) : ℝ :=
   max 0 (‖fstar_ij.2‖ ^ 2 - fstar_ij.1 ^ 2) +
     4 * d_ij * (⟪ubar_ij.2, fstar_ij.2⟫_ℝ - ubar_ij.1 * fstar_ij.1)
 
+/-- Definitional unfolding of `mclLinearBoundR`. -/
+theorem mclLinearBoundR_def (d_ij : ℝ) (ubar_ij fstar_ij : State d) :
+    mclLinearBoundR d_ij ubar_ij fstar_ij =
+      max 0 (‖fstar_ij.2‖ ^ 2 - fstar_ij.1 ^ 2) +
+        4 * d_ij * (⟪ubar_ij.2, fstar_ij.2⟫_ℝ - ubar_ij.1 * fstar_ij.1) := by
+  rfl
+
 /-- Default safety tolerance `\varepsilon = 10^{-15}` in `\tilde{Q}_{ij} = (1 - \varepsilon) Q_{ij}`
 (line 818). -/
+@[nolint defsWithUnderscore]
 def mclDefaultEps : ℝ := (10 : ℝ) ^ (-15 : ℤ)
 
+/-- Definitional unfolding of `mclDefaultEps`. -/
+theorem mclDefaultEps_def : mclDefaultEps = (10 : ℝ) ^ (-15 : ℤ) := by
+  rfl
+
 /-- Tightened slack `\tilde{Q}_{ij} = (1 - \varepsilon) Q_{ij}` (line 818). -/
+@[nolint defsWithUnderscore]
 def mclTightSlackQ (eps d_ij : ℝ) (ubar_ij : State d) : ℝ :=
   (1 - eps) * mclSlackQ d_ij ubar_ij
 
+/-- Definitional unfolding of `mclTightSlackQ`. -/
+theorem mclTightSlackQ_def (eps d_ij : ℝ) (ubar_ij : State d) :
+    mclTightSlackQ eps d_ij ubar_ij = (1 - eps) * mclSlackQ d_ij ubar_ij := by
+  rfl
+
 /-- Symmetric synchronized IDP correction factor `\alpha_{ij}^{\mathrm{IDP}} \in [0, 1]`
 (lines 821–827). -/
+@[nolint defsWithUnderscore]
 def mclCorrectionFactor (eps d_ij d_ji : ℝ) (ubar_ij ubar_ji fstar_ij fstar_ji : State d) : ℝ :=
   let Qtilde_ij := mclTightSlackQ eps d_ij ubar_ij
   let Qtilde_ji := mclTightSlackQ eps d_ji ubar_ji
@@ -587,17 +721,46 @@ def mclCorrectionFactor (eps d_ij d_ji : ℝ) (ubar_ij ubar_ji fstar_ij fstar_ji
   else if Qtilde_ji < R_ji then Qtilde_ji / R_ji
   else 1
 
+/-- Definitional unfolding of `mclCorrectionFactor`. -/
+theorem mclCorrectionFactor_def (eps d_ij d_ji : ℝ)
+    (ubar_ij ubar_ji fstar_ij fstar_ji : State d) :
+    mclCorrectionFactor eps d_ij d_ji ubar_ij ubar_ji fstar_ij fstar_ji =
+      let Qtilde_ij := mclTightSlackQ eps d_ij ubar_ij
+      let Qtilde_ji := mclTightSlackQ eps d_ji ubar_ji
+      let R_ij := mclLinearBoundR d_ij ubar_ij fstar_ij
+      let R_ji := mclLinearBoundR d_ji ubar_ji fstar_ji
+      if Qtilde_ij < R_ij ∧ Qtilde_ji < R_ji then min (Qtilde_ij / R_ij) (Qtilde_ji / R_ji)
+      else if Qtilde_ij < R_ij then Qtilde_ij / R_ij
+      else if Qtilde_ji < R_ji then Qtilde_ji / R_ji
+      else 1 := by
+  rfl
+
 /-- Final physically admissible antidiffusive flux `f_{ij}^{\mathrm{IDP}} =
 \alpha_{ij}^{\mathrm{IDP}} f_{ij}^*`
 (line 781). -/
+@[nolint defsWithUnderscore]
 def mclIDPFlux (eps d_ij d_ji : ℝ) (ubar_ij ubar_ji fstar_ij fstar_ji : State d) : State d :=
   mclCorrectionFactor eps d_ij d_ji ubar_ij ubar_ji fstar_ij fstar_ji • fstar_ij
 
+/-- Definitional unfolding of `mclIDPFlux`. -/
+theorem mclIDPFlux_def (eps d_ij d_ji : ℝ) (ubar_ij ubar_ji fstar_ij fstar_ji : State d) :
+    mclIDPFlux eps d_ij d_ji ubar_ij ubar_ji fstar_ij fstar_ji =
+      mclCorrectionFactor eps d_ij d_ji ubar_ij ubar_ji fstar_ij fstar_ji • fstar_ij := by
+  rfl
+
 /-- Final physically admissible MCL bar state `\bar{u}_{ij}^{\mathrm{IDP}} = \bar{u}_{ij} +
 \frac{\alpha_{ij}^{\mathrm{IDP}} f_{ij}^*}{2 d_{ij}}`
-(`\eqref{eq:HOIDPbarstats}`, line 786). -/
+(Eq. (39), line 786). -/
+@[nolint defsWithUnderscore]
 def mclIDPBarState (eps d_ij d_ji : ℝ) (ubar_ij ubar_ji fstar_ij fstar_ji : State d) : State d :=
   ubar_ij + (1 / (2 * d_ij)) • mclIDPFlux eps d_ij d_ji ubar_ij ubar_ji fstar_ij fstar_ji
+
+/-- Definitional unfolding of `mclIDPBarState`. -/
+theorem mclIDPBarState_def (eps d_ij d_ji : ℝ) (ubar_ij ubar_ji fstar_ij fstar_ji : State d) :
+    mclIDPBarState eps d_ij d_ji ubar_ij ubar_ji fstar_ij fstar_ji =
+      ubar_ij + (1 / (2 * d_ij)) •
+        mclIDPFlux eps d_ij d_ji ubar_ij ubar_ji fstar_ij fstar_ji := by
+  rfl
 
 theorem mclDefaultEps_pos : 0 < mclDefaultEps := by
   rw [mclDefaultEps]; positivity
@@ -693,7 +856,7 @@ theorem mclQuadPoly_le_mul_linearBoundR (d_ij : ℝ) (ubar_ij fstar_ij : State d
           4 * d_ij * (⟪ubar_ij.2, fstar_ij.2⟫_ℝ - ubar_ij.1 * fstar_ij.1)) := by
         ring
 
-/-- **Strict quadratic slack inequality `\eqref{eq:pij<qij}` (lines 829–831)**:
+/-- **Strict quadratic slack inequality (Eq. (40), lines 829–831)**:
 for `0 < \varepsilon < 1`, `d_{ij}, d_{ji} ≠ 0`, and `\bar{u}_{ij}, \bar{u}_{ji} \in \mathcal{R}_1`,
 the correction factor `\alpha_{ij}^{\mathrm{IDP}}` satisfies
 `P_{ij}(\alpha_{ij}^{\mathrm{IDP}}) \le \alpha_{ij}^{\mathrm{IDP}} R_{ij} \le \tilde{Q}_{ij} <
@@ -832,10 +995,63 @@ theorem mclIDPBarState_mem_realizableSet {eps d_ij d_ji : ℝ}
   nlinarith [norm_nonneg (mclIDPBarState eps d_ij d_ji ubar_ij ubar_ji fstar_ij fstar_ji).2,
     hfst_pos]
 
-/-- Full discrete implicit-explicit MCL update `\eqref{eq:fullydiscreteMCL}` (lines 721 & 833–836):
+/-- **Counterexample to the printed `\bar{u}_{ij}^*` superscript in Eq. (40) (`main.tex`,
+lines 804 & 816)**:
+for `d = 1`, `d_{ij} = 1`, `\bar{u}_{ij} = (1, 1/2) \in \mathcal{R}_1`, and
+`f_{ij}^* = (-3/2, 0)`, the prelimited bar state `\bar{u}_{ij}^* = (1/4, 1/2)` satisfies
+`\bar{\psi}_{ij}^{(0),*} > 0` yet is unrealizable (`\bar{u}_{ij}^* \notin \mathcal{R}_1`),
+while evaluating the printed linear coefficient with `\bar{u}_{ij}^*` yields
+`P_{ij}^{\mathrm{printed}}(1) = -3/4 < 3 = Q_{ij}` and
+`R_{ij}^{\mathrm{printed}} = 3/2 < 3 = Q_{ij}`, falsely accepting `\alpha = 1`. Using the
+low-order bar state `\bar{u}_{ij}` gives the exact value `P_{ij}(1) = 15/4 > 3 = Q_{ij}`. -/
+theorem mclQuadPoly_printed_unsound_witness :
+    ∃ (ubar_ij fstar_ij : State 1),
+      ubar_ij ∈ realizableSet 1 ∧
+      0 < (vectorComponentLimitedBarState 1 ubar_ij fstar_ij).1 ∧
+      vectorComponentLimitedBarState 1 ubar_ij fstar_ij ∉ realizableSet 1 ∧
+      mclQuadPoly 1 (vectorComponentLimitedBarState 1 ubar_ij fstar_ij) fstar_ij 1 <
+        mclSlackQ 1 ubar_ij ∧
+      mclLinearBoundR 1 (vectorComponentLimitedBarState 1 ubar_ij fstar_ij) fstar_ij <
+        mclSlackQ 1 ubar_ij ∧
+      mclSlackQ 1 ubar_ij < mclQuadPoly 1 ubar_ij fstar_ij 1 := by
+  let v0 : Vec 1 := WithLp.toLp 2 ![((1 : ℝ) / 2)]
+  let ubar_ij : State 1 := ((1 : ℝ), v0)
+  let fstar_ij : State 1 := ((-3 / 2 : ℝ), 0)
+  have hnorm_sq : ‖v0‖ ^ 2 = 1 / 4 := by
+    rw [EuclideanSpace.real_norm_sq_eq]
+    simp [v0]
+    norm_num
+  have hnorm : ‖v0‖ = 1 / 2 := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) (by norm_num), hnorm_sq]
+    norm_num
+  refine ⟨ubar_ij, fstar_ij, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [mem_realizableSet]
+    refine ⟨zero_lt_one, ?_⟩
+    change ‖v0‖ < 1
+    linarith
+  · simp [vectorComponentLimitedBarState, ubar_ij, fstar_ij]
+    norm_num
+  · rw [mem_realizableSet]
+    rintro ⟨_, hlt⟩
+    have hfst : (vectorComponentLimitedBarState 1 ubar_ij fstar_ij).1 = 1 / 4 := by
+      simp [vectorComponentLimitedBarState, ubar_ij, fstar_ij]
+      norm_num
+    have hsnd : (vectorComponentLimitedBarState 1 ubar_ij fstar_ij).2 = v0 := by
+      simp [vectorComponentLimitedBarState, ubar_ij, fstar_ij]
+    rw [hsnd, hnorm, hfst] at hlt
+    linarith
+  · simp [mclQuadPoly, mclSlackQ, vectorComponentLimitedBarState, ubar_ij, fstar_ij, hnorm_sq]
+    norm_num
+  · simp [mclLinearBoundR, mclSlackQ, vectorComponentLimitedBarState, ubar_ij, fstar_ij, hnorm_sq]
+    norm_num
+  · simp [mclQuadPoly, mclSlackQ, ubar_ij, fstar_ij, hnorm_sq]
+    norm_num
+
+/-- Full discrete implicit-explicit MCL update Eq. (34) (lines 721 & 833–836):
 `u_i^{\mathrm{SSP}} = \frac{m_i}{m_i + \Delta t m_i^{\tilde\sigma}}\left[u_i + \frac{\Delta
 t}{m_i}\left(\sum_{j \in \mathcal{N}_i^*} 2 d_{ij}(\bar{u}_{ij}^{\mathrm{IDP}} - u_i) +
 s_i\right)\right]`. -/
+@[nolint defsWithUnderscore]
 def fullMCLStage [Fintype I] (φ : I → Vec d → ℝ) (m_i m_σa m_σt dt : ℝ)
     (d_op : I → I → ℝ) (ubarIDP : I → I → State d) (u : I → State d) (s_i : State d)
     (i : I) : State d :=
@@ -843,9 +1059,19 @@ def fullMCLStage [Fintype I] (φ : I → Vec d → ℝ) (m_i m_σa m_σt dt : �
     (u i + (dt / m_i) •
       ((∑ j ∈ strictStencil φ i, (2 * d_op i j) • (ubarIDP i j - u i)) + s_i))
 
-/-- **Main Theorem of `arXiv:2509.07689` (lines 720–722 & 833–836)**:
-the fully discrete flux-corrected MCL scheme (`\eqref{eq:fullydiscreteMCL}`) preserves the
-invariant domain `\mathcal{R}_1` (`realizableSet d`) under the CFL condition `\eqref{eq:CFL}`
+/-- Definitional unfolding of `fullMCLStage`. -/
+theorem fullMCLStage_def [Fintype I] (φ : I → Vec d → ℝ) (m_i m_σa m_σt dt : ℝ)
+    (d_op : I → I → ℝ) (ubarIDP : I → I → State d) (u : I → State d) (s_i : State d)
+    (i : I) :
+    fullMCLStage φ m_i m_σa m_σt dt d_op ubarIDP u s_i i =
+      reactionScaleState m_i m_σa m_σt dt
+        (u i + (dt / m_i) •
+          ((∑ j ∈ strictStencil φ i, (2 * d_op i j) • (ubarIDP i j - u i)) + s_i)) := by
+  rfl
+
+/-- **Main Theorem of `arXiv:2509.07689v1` (lines 720–722 & 833–836)**:
+the fully discrete flux-corrected MCL scheme (Eq. (34)) preserves the
+invariant domain `\mathcal{R}_1` (`realizableSet d`) under the CFL condition (Eq. (25))
 whenever the limited bar states `\bar{u}_{ij}^{\mathrm{IDP}}` belong to `\mathcal{R}_1`,
 the source load `s_i \in \overline{\mathcal{R}_1}`, and `0 \le m_i^{\sigma_a} \le m_i^{\sigma_t}`.
 -/

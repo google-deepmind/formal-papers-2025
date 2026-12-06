@@ -47,7 +47,7 @@ $G_n$ from Lager, Mordant, and Moscovich (`arXiv:2510.01015v3`, `ICML_camera_rea
     `gridMeasure_eq_posPart`, `gridMeasure_neg_eq_negPart`, `splitPosPartMeasure_univ`,
     `splitNegPartMeasure_univ`, `splitPosMass_sub_splitNegMass`, `splitPosMass_add_splitNegMass`,
     and `signedWassersteinEDist_discreteSignedMeasure`.
-  - Section 3 and Appendix `\label{sec: ProofThms}`: `torusGrid_dist_le`,
+  - Section 3 and Appendix A (`ICML_camera_ready_for_arxiv.tex:591-1386`): `torusGrid_dist_le`,
     `torusGrid_one_div_le_dist_of_ne`, `torusGrid_diam_le`, `torusGrid_diam_eq_of_even`, and
     `torusGrid_diam_eq_of_pow_two`.
 -/

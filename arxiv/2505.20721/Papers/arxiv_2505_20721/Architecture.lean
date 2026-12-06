@@ -11,7 +11,6 @@ module
 -/
 
 public import PaperLib.Analysis.Fourier.CircularConvolution2D
-public import PaperLib.NumericalAnalysis.NeuralNetwork.Defs
 public import Mathlib.Analysis.Normed.Operator.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -71,23 +70,22 @@ Multigrid Neural Operator (MgNO) V-cycle hierarchy from `arXiv:2505.20721v1`:
 
 From `RNO.tex` (`arXiv:2505.20721v1`):
 
-- Section 1, `\label{eq:base_problem}`: `EvolutionProblem`, `IsEvolutionSolution`.
-- Section 3.1, `\label{sec:methodology}` and `\label{eq:NO-LinearCombination}`:
-  `DeepNeuralOperator`, `DeepNeuralOperator.channelAct`, `DeepNeuralOperator.hiddenState`,
+- Section 1, Eq. (1) (`RNO.tex:76-85`): `EvolutionProblem`, `IsEvolutionSolution`.
+- Section 3.1, Eq. (2)–(3) (`RNO.tex:144-160`): `DeepNeuralOperator`,
+  `DeepNeuralOperator.channelAct`, `DeepNeuralOperator.hiddenState`,
   `DeepNeuralOperator.eval`, `affineBias`.
-- Appendix A.1, `\label{sec:formal representation of neural operators}`: `FNOLayer`,
-  `FNOLayer.eval`, `FNOLayer.unitaryDFT2D_mulVec_eval`, `FNOLayer.norm_sq_eval_le`.
-- Appendix A.2, `\label{sec:formal representation of neural operators}`:
-  `residualCorrectionStep`, `residualCorrection`, `mgnoRestrict`, `mgnoProlong`,
-  `MultigridLevelData`, `MultigridHierarchy`, `MultigridHierarchy.vCycleEval`, `conv2DGrid`,
-  `stridedRestrict2D`, `transposedProlong2D`.
+- Appendix A.1 (`RNO.tex:401-406`): `FNOLayer`, `FNOLayer.eval`,
+  `FNOLayer.unitaryDFT2D_mulVec_eval`, `FNOLayer.norm_sq_eval_le`.
+- Appendix A.2 (`RNO.tex:408-458`): `residualCorrectionStep`, `residualCorrection`,
+  `mgnoRestrict`, `mgnoProlong`, `MultigridLevelData`, `MultigridHierarchy`,
+  `MultigridHierarchy.vCycleEval`, `conv2DGrid`, `stridedRestrict2D`, `transposedProlong2D`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_20721
 
@@ -115,6 +113,15 @@ def IsEvolutionSolution {U F₁ F₃ : Type*} [NormedAddCommGroup U] [NormedSpac
   (∀ t : ℝ, 0 ≤ t → HasDerivAt u (prob.diffOp (u t) f₁) t) ∧
     u 0 = f₂ ∧
     (∀ t : ℝ, 0 ≤ t → prob.boundaryOp (u t) = f₃ t)
+
+/-- Characterization of `IsEvolutionSolution` across module boundaries. -/
+lemma isEvolutionSolution_iff {U F₁ F₃ : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
+    (prob : EvolutionProblem U F₁ U F₃ U) (f₁ : F₁) (f₂ : U) (f₃ : ℝ → F₃)
+    (u : ℝ → U) :
+    IsEvolutionSolution prob f₁ f₂ f₃ u ↔
+      (∀ t : ℝ, 0 ≤ t → HasDerivAt u (prob.diffOp (u t) f₁) t) ∧
+        u 0 = f₂ ∧
+        (∀ t : ℝ, 0 ≤ t → prob.boundaryOp (u t) = f₃ t) := by rfl
 
 end EvolutionEquation
 
@@ -153,7 +160,7 @@ def channelAct {L n : ℕ} (G : DeepNeuralOperator F U L n) (v : Fin n → U) : 
 
 @[simp, grind =]
 lemma channelAct_apply {L n : ℕ} (G : DeepNeuralOperator F U L n) (v : Fin n → U) (i : Fin n) :
-    G.channelAct v i = G.activation (v i) := rfl
+    G.channelAct v i = G.activation (v i) := by rfl
 
 /-- Hidden state after `k` steps (`k ≤ L`), where `k = 0` gives $g^1$ and `k = L` gives
 $g^{L+1}$. -/
@@ -167,7 +174,7 @@ def hiddenState {L n : ℕ} (G : DeepNeuralOperator F U L n) (f : F) :
 
 @[simp]
 lemma hiddenState_zero {L n : ℕ} (G : DeepNeuralOperator F U L n) (f : F) (hk : 0 ≤ L) :
-    G.hiddenState f 0 hk = G.channelAct (G.firstLinear f + G.firstBias f) := rfl
+    G.hiddenState f 0 hk = G.channelAct (G.firstLinear f + G.firstBias f) := by rfl
 
 @[simp]
 lemma hiddenState_succ {L n : ℕ} (G : DeepNeuralOperator F U L n) (f : F)
@@ -175,18 +182,18 @@ lemma hiddenState_succ {L n : ℕ} (G : DeepNeuralOperator F U L n) (f : F)
     G.hiddenState f (k + 1) hk =
       let idx : Fin L := ⟨k, Nat.lt_of_succ_le hk⟩
       let prev := G.hiddenState f k (Nat.le_of_succ_le hk)
-      G.channelAct (G.hiddenLinear idx prev + G.hiddenBias idx prev) := rfl
+      G.channelAct (G.hiddenLinear idx prev + G.hiddenBias idx prev) := by rfl
 
 /-- Forward evaluation $\mathcal{G}_\theta(f) = \mathcal{Q} g^{L+1}$ of a deep neural operator. -/
 def eval {L n : ℕ} (G : DeepNeuralOperator F U L n) (f : F) : U :=
   G.readout (G.hiddenState f L le_rfl)
 
 lemma eval_def {L n : ℕ} (G : DeepNeuralOperator F U L n) (f : F) :
-    G.eval f = G.readout (G.hiddenState f L le_rfl) := rfl
+    G.eval f = G.readout (G.hiddenState f L le_rfl) := by rfl
 
 @[simp]
 lemma eval_zero_layers {n : ℕ} (G : DeepNeuralOperator F U 0 n) (f : F) :
-    G.eval f = G.readout (G.channelAct (G.firstLinear f + G.firstBias f)) := rfl
+    G.eval f = G.readout (G.channelAct (G.firstLinear f + G.firstBias f)) := by rfl
 
 end DeepNeuralOperator
 
@@ -198,12 +205,12 @@ def affineBias {n : ℕ} (α : Matrix (Fin n) (Fin n) ℝ) (β : Fin n → U)
 
 lemma affineBias_def {n : ℕ} (α : Matrix (Fin n) (Fin n) ℝ) (β : Fin n → U)
     (g : Fin n → U) :
-    affineBias α β g = fun i ↦ (∑ j : Fin n, α i j • g j) + β i := rfl
+    affineBias α β g = fun i ↦ (∑ j : Fin n, α i j • g j) + β i := by rfl
 
 @[simp, grind =]
 lemma affineBias_apply {n : ℕ} (α : Matrix (Fin n) (Fin n) ℝ) (β : Fin n → U)
     (g : Fin n → U) (i : Fin n) :
-    affineBias α β g i = (∑ j : Fin n, α i j • g j) + β i := rfl
+    affineBias α β g i = (∑ j : Fin n, α i j • g j) + β i := by rfl
 
 /-- Difference of `affineBias` cancels the constant offset `β`. -/
 lemma affineBias_sub {n : ℕ} (α : Matrix (Fin n) (Fin n) ℝ) (β : Fin n → U)
@@ -285,7 +292,11 @@ theorem unitaryDFT2D_mulVec_eval {n nr nc : ℕ} [NeZero nr] [NeZero nc]
       if L.modeMask k then
         ∑ j : Fin n, L.weights i j k * ((Matrix.unitaryDFT2D nr nc).mulVec (g j) k)
       else 0 := by
-  unfold eval
+  change (Matrix.unitaryDFT2D nr nc).mulVec
+      ((Matrix.unitaryDFT2D nr nc).conjTranspose.mulVec fun m ↦
+        if L.modeMask m then
+          ∑ j : Fin n, L.weights i j m * ((Matrix.unitaryDFT2D nr nc).mulVec (g j) m)
+        else 0) k = _
   rw [Matrix.mulVec_mulVec, Matrix.unitaryDFT2D_mul_conjTranspose, Matrix.one_mulVec]
 
 /-- Additivity of `FNOLayer.eval`. -/
@@ -415,7 +426,7 @@ def residualCorrectionStep {V : Type*} [AddCommGroup V] (A B : V → V) (f u : V
 
 @[simp, grind =]
 lemma residualCorrectionStep_apply {V : Type*} [AddCommGroup V] (A B : V → V) (f u : V) :
-    residualCorrectionStep A B f u = u + B (f - A u) := rfl
+    residualCorrectionStep A B f u = u + B (f - A u) := by rfl
 
 /-- Multi-step residual correction operator $\mathcal{I}_\kappa^{(a)}(f^{(a)}, u^{(a)})$ applying
 successive smoothing pairs `(A_k, B_k)`. -/
@@ -427,7 +438,7 @@ def residualCorrection {V : Type*} [AddCommGroup V] :
 
 @[simp]
 lemma residualCorrection_nil_left {V : Type*} [AddCommGroup V] (Bs : List (V → V)) (f u : V) :
-    residualCorrection [] Bs f u = u := rfl
+    residualCorrection [] Bs f u = u := by rfl
 
 @[simp]
 lemma residualCorrection_nil_right {V : Type*} [AddCommGroup V] (As : List (V → V)) (f u : V) :
@@ -438,7 +449,7 @@ lemma residualCorrection_nil_right {V : Type*} [AddCommGroup V] (As : List (V �
 lemma residualCorrection_cons {V : Type*} [AddCommGroup V] (A : V → V) (As : List (V → V))
     (B : V → V) (Bs : List (V → V)) (f u : V) :
     residualCorrection (A :: As) (B :: Bs) f u =
-      residualCorrection As Bs f (residualCorrectionStep A B f u) := rfl
+      residualCorrection As Bs f (residualCorrectionStep A B f u) := by rfl
 
 /-- Multigrid restriction operator
 $\mathcal{R}_a^b(f^{(a)}, u^{(a)}) = (\mathcal{R}(f^{(a)} - \mathcal{A} u^{(a)}), 0)$. -/
@@ -449,12 +460,12 @@ def mgnoRestrict {V_fine V_coarse : Type*} [Sub V_fine] [Zero V_coarse]
 @[simp, grind =]
 lemma mgnoRestrict_fst {V_fine V_coarse : Type*} [Sub V_fine] [Zero V_coarse]
     (A : V_fine → V_fine) (R : V_fine → V_coarse) (f u : V_fine) :
-    (mgnoRestrict A R f u).1 = R (f - A u) := rfl
+    (mgnoRestrict A R f u).1 = R (f - A u) := by rfl
 
 @[simp, grind =]
 lemma mgnoRestrict_snd {V_fine V_coarse : Type*} [Sub V_fine] [Zero V_coarse]
     (A : V_fine → V_fine) (R : V_fine → V_coarse) (f u : V_fine) :
-    (mgnoRestrict A R f u).2 = 0 := rfl
+    (mgnoRestrict A R f u).2 = 0 := by rfl
 
 /-- Multigrid prolongation operator
 $\mathcal{P}_b^a((f^{(a)}, u^{(a)}), u^{(b)}) = (f^{(a)}, u^{(a)} + \mathcal{P} u^{(b)})$
@@ -466,12 +477,12 @@ def mgnoProlong {V_fine V_coarse : Type*} [Add V_fine]
 @[simp, grind =]
 lemma mgnoProlong_fst {V_fine V_coarse : Type*} [Add V_fine]
     (P : V_coarse → V_fine) (f_fine u_fine : V_fine) (u_coarse : V_coarse) :
-    (mgnoProlong P f_fine u_fine u_coarse).1 = f_fine := rfl
+    (mgnoProlong P f_fine u_fine u_coarse).1 = f_fine := by rfl
 
 @[simp, grind =]
 lemma mgnoProlong_snd {V_fine V_coarse : Type*} [Add V_fine]
     (P : V_coarse → V_fine) (f_fine u_fine : V_fine) (u_coarse : V_coarse) :
-    (mgnoProlong P f_fine u_fine u_coarse).2 = u_fine + P u_coarse := rfl
+    (mgnoProlong P f_fine u_fine u_coarse).2 = u_fine + P u_coarse := by rfl
 
 /-- Pre- and post-smoothing linear operators on a single grid level `V`. -/
 structure MultigridLevelData (V : Type*) [NormedAddCommGroup V] [NormedSpace ℝ V] where
@@ -521,7 +532,7 @@ lemma MultigridHierarchy.vCycleEval_coarsest {V : Type u} [NormedAddCommGroup V]
     (level : MultigridLevelData V) (g : V) :
     (MultigridHierarchy.coarsest level).vCycleEval g =
       residualCorrection (level.preA.map fun T ↦ (T : V → V))
-        (level.preB.map fun T ↦ (T : V → V)) g 0 := rfl
+        (level.preB.map fun T ↦ (T : V → V)) g 0 := by rfl
 
 @[simp]
 lemma MultigridHierarchy.vCycleEval_refine {J : ℕ} {V_fine V_coarse : Type u}
@@ -539,7 +550,7 @@ lemma MultigridHierarchy.vCycleEval_refine {J : ℕ} {V_fine V_coarse : Type u}
       let u_coarse := coarse.vCycleEval f_coarse
       let u_prolong := (mgnoProlong prolongP g u_pre u_coarse).2
       residualCorrection (fine.postA.map fun T ↦ (T : V_fine → V_fine))
-        (fine.postB.map fun T ↦ (T : V_fine → V_fine)) g u_prolong := rfl
+        (fine.postB.map fun T ↦ (T : V_fine → V_fine)) g u_prolong := by rfl
 
 /-- Joint `ℝ`-linearity of `residualCorrection` when the system and smoother operators are
 `ℝ`-linear. -/
@@ -679,6 +690,10 @@ noncomputable def conv2DGridCLM {nr nc : ℕ} (K : Fin nr × Fin nc → ℝ) :
           refine Finset.sum_le_sum fun q _ ↦ ?_
           exact mul_le_mul_of_nonneg_left (norm_le_pi_norm u _) (abs_nonneg (K q))
 
+@[simp]
+lemma conv2DGridCLM_apply {nr nc : ℕ} (K u : Fin nr × Fin nc → ℝ) :
+    conv2DGridCLM K u = conv2DGrid K u := by rfl
+
 /-- 2D strided convolution `R *_2 u` with stride `2`, downsampling `2h × 2w` to `h × w`. -/
 def stridedRestrict2D {h w : ℕ} (R : Fin (2 * h) × Fin (2 * w) → ℝ)
     (u : Fin (2 * h) × Fin (2 * w) → ℝ) : Fin h × Fin w → ℝ :=
@@ -688,7 +703,7 @@ def stridedRestrict2D {h w : ℕ} (R : Fin (2 * h) × Fin (2 * w) → ℝ)
 lemma stridedRestrict2D_apply {h w : ℕ} (R : Fin (2 * h) × Fin (2 * w) → ℝ)
     (u : Fin (2 * h) × Fin (2 * w) → ℝ) (p : Fin h × Fin w) :
     stridedRestrict2D R u p =
-      conv2DGrid R u (⟨2 * p.1.val, by omega⟩, ⟨2 * p.2.val, by omega⟩) := rfl
+      conv2DGrid R u (⟨2 * p.1.val, by omega⟩, ⟨2 * p.2.val, by omega⟩) := by rfl
 
 /-- `stridedRestrict2D R` as a continuous `ℝ`-linear operator from `2h × 2w` to `h × w`. -/
 noncomputable def stridedRestrict2DCLM {h w : ℕ} (R : Fin (2 * h) × Fin (2 * w) → ℝ) :
@@ -708,6 +723,10 @@ noncomputable def stridedRestrict2DCLM {h w : ℕ} (R : Fin (2 * h) × Fin (2 * 
     intro p
     exact (norm_le_pi_norm (conv2DGridCLM R u) _).trans ((conv2DGridCLM R).le_opNorm u)
 
+lemma stridedRestrict2DCLM_apply {h w : ℕ} (R : Fin (2 * h) × Fin (2 * w) → ℝ)
+    (u : Fin (2 * h) × Fin (2 * w) → ℝ) :
+    stridedRestrict2DCLM R u = stridedRestrict2D R u := by rfl
+
 /-- 2D transposed convolution `P *^2 u` with stride `2`, upsampling `h × w` to `2h × 2w`. -/
 def transposedProlong2D {h w : ℕ} (P : Fin (2 * h) × Fin (2 * w) → ℝ)
     (u : Fin h × Fin w → ℝ) : Fin (2 * h) × Fin (2 * w) → ℝ :=
@@ -718,6 +737,16 @@ def transposedProlong2D {h w : ℕ} (P : Fin (2 * h) × Fin (2 * w) → ℝ)
       else 0
     else 0
   conv2DGrid P up
+
+lemma transposedProlong2D_def {h w : ℕ} (P : Fin (2 * h) × Fin (2 * w) → ℝ)
+    (u : Fin h × Fin w → ℝ) :
+    transposedProlong2D P u =
+      conv2DGrid P (fun q ↦
+        if h1 : q.1.val % 2 = 0 then
+          if h2 : q.2.val % 2 = 0 then
+            u (⟨q.1.val / 2, by omega⟩, ⟨q.2.val / 2, by omega⟩)
+          else 0
+        else 0) := by rfl
 
 /-- `transposedProlong2D P` as a continuous `ℝ`-linear operator from `h × w` to `2h × 2w`. -/
 noncomputable def transposedProlong2DCLM {h w : ℕ} (P : Fin (2 * h) × Fin (2 * w) → ℝ) :
@@ -745,6 +774,25 @@ noncomputable def transposedProlong2DCLM {h w : ℕ} (P : Fin (2 * h) × Fin (2 
       · simp [norm_nonneg u]
   (conv2DGridCLM P).comp zeroUpsample
 
+lemma transposedProlong2DCLM_apply {h w : ℕ} (P : Fin (2 * h) × Fin (2 * w) → ℝ)
+    (u : Fin h × Fin w → ℝ) :
+    transposedProlong2DCLM P u = transposedProlong2D P u := by rfl
+
 end MultigridNeuralOperator
+
+attribute [nolint defsWithUnderscore]
+  EvolutionProblem.diffOp EvolutionProblem.boundaryOp IsEvolutionSolution
+  DeepNeuralOperator.firstLinear DeepNeuralOperator.hiddenLinear
+  DeepNeuralOperator.firstBias DeepNeuralOperator.hiddenBias
+  DeepNeuralOperator.activation DeepNeuralOperator.readout
+  DeepNeuralOperator.channelAct DeepNeuralOperator.hiddenState
+  DeepNeuralOperator.eval affineBias
+  FNOLayer.weights FNOLayer.modeMask FNOLayer.eval
+  residualCorrectionStep residualCorrection mgnoRestrict mgnoProlong
+  MultigridLevelData.preA MultigridLevelData.preB
+  MultigridLevelData.postA MultigridLevelData.postB
+  MultigridHierarchy.vCycleEval
+  conv2DGrid conv2DGridCLM stridedRestrict2D stridedRestrict2DCLM
+  transposedProlong2D transposedProlong2DCLM
 
 end Papers.arxiv_2505_20721

@@ -11,12 +11,12 @@ module
 -/
 
 public import Papers.arxiv_2510_15043.LegendreOperators
-public import Papers.arxiv_2510_15043.ReferenceElement
+import Papers.arxiv_2510_15043.ReferenceElement
 
 /-!
 # Linearly Stable Generalizations of ESFR Schemes (EESFR and SSDG)
 
-Formalizes Sections 3.1–3.2 (Equations (25)–(36)) of Dufresne-Piché and Nadarajah
+Formalizes Sections 3.1–3.2 (Equations (33)–(44)) of Dufresne-Piché and Nadarajah
 (`arXiv:2510.15043v1`):
 
 * General Extended Energy Stable Flux Reconstruction (EESFR) conditions on the symmetric
@@ -38,7 +38,8 @@ Formalizes Sections 3.1–3.2 (Equations (25)–(36)) of Dufresne-Piché and Nad
 
 * `IsGeneralEESFR`, `legendreParityMat_mul_massAdd_inv`, `eesfr_corr_symmetry`.
 * `eesfrBeta`, `eesfrMatrix`, `eesfrMatrix_isSymm`, `eesfrMatrix_comm_parity`,
-  `eesfrMatrix_conservative`, `eesfr_posDef_iff`, `eesfrMatrix_q1_zero`,
+  `eesfrMatrix_conservative`, `eesfrMatrix_mul_diffMatrix_skew`, `eesfr_posDef_iff`,
+  `eesfrMatrix_isGeneralEESFR`, `eesfrMatrix_isGeneralEESFR_iff`, `eesfrMatrix_q1_zero`,
   `tendsto_eesfr_inv_atTop`.
 * `ssdgFilterMatrix`, `ssdgFilterMatrix_isSymm`, `ssdgFilterMatrix_conservative`,
   `ssdgFilterMatrix_posDef_of_nonneg`, `ssdgTwoParamMatrix`, `ssdgTwoParamMatrix_eq_diagonal`,
@@ -47,7 +48,7 @@ Formalizes Sections 3.1–3.2 (Equations (25)–(36)) of Dufresne-Piché and Nad
 
 ## Source correspondence
 
-* `paper.tex` (`sec:gen`, Subsections 3.1–3.2, Eqs. (25)–(36)).
+* `paper.tex` (`sec:gen`, Subsections 3.1–3.2, Eqs. (33)–(44)).
 
 ## Formalization Notes
 
@@ -131,6 +132,7 @@ private lemma elemMat_mul_elemMat {n : ℕ} (a b c d : Fin n) (x y : ℝ) :
 (EESFR) matrix $\mathbf{Q}$ in the Legendre basis: vanishing first row and column, symmetry,
 skew-symmetry of $\mathbf{Q}\mathbf{D}$, positive definiteness of $\mathbf{M} + \mathbf{Q}$, and
 commutation with the parity reflection matrix $\mathbf{J}$. -/
+@[nolint defsWithUnderscore]
 def IsGeneralEESFR (p : ℕ) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) : Prop :=
   (∀ j, Q ⟨0, Nat.succ_pos p⟩ j = 0) ∧
     (∀ i, Q i ⟨0, Nat.succ_pos p⟩ = 0) ∧
@@ -230,6 +232,7 @@ theorem IsGeneralEESFR.corr_symmetry {p : ℕ}
 /-! ## Two-Parameter EESFR Schemes -/
 
 /-- Coupling ratio $\beta_p := \frac{2p - 1}{2p - 3}$ for two-parameter EESFR schemes. -/
+@[nolint defsWithUnderscore]
 def eesfrBeta (p : ℕ) : ℝ :=
   (2 * (p : ℝ) - 1) / (2 * (p : ℝ) - 3)
 
@@ -247,6 +250,7 @@ lemma eesfrBeta_pos {p : ℕ} (hp : 2 ≤ p) : 0 < eesfrBeta p := by
 /-- Two-parameter EESFR matrix $\mathbf{Q}_{EESFR}(q_0, q_1)$ in the Legendre basis, with
 entries $-\beta_p q_1$ at $(p - 2, p)$ and $(p, p - 2)$, $q_1$ at $(p - 1, p - 1)$, $q_0$ at
 $(p, p)$, and $0$ elsewhere. -/
+@[nolint defsWithUnderscore]
 def eesfrMatrix (p : ℕ) (q₀ q₁ : ℝ) : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ :=
   Matrix.of fun i j =>
     if (i.1 = p - 2 ∧ j.1 = p) ∨ (i.1 = p ∧ j.1 = p - 2) then -eesfrBeta p * q₁
@@ -303,72 +307,11 @@ theorem eesfrMatrix_comm_parity {p : ℕ} (hp : 2 ≤ p) (q₀ q₁ : ℝ) :
     rw [pow_add]; norm_num
   ext i j
   simp only [Matrix.mul_apply, legendreParityMat_apply, eesfrMatrix_apply]
-  have hl :
-      (∑ x : Fin (p + 1),
-        (if i = x then (-1 : ℝ) ^ i.1 else 0) *
-          (if (x.1 = p - 2 ∧ j.1 = p) ∨ (x.1 = p ∧ j.1 = p - 2) then -eesfrBeta p * q₁
-            else if x.1 = p - 1 ∧ j.1 = p - 1 then q₁
-            else if x.1 = p ∧ j.1 = p then q₀
-            else 0)) =
-        (-1 : ℝ) ^ i.1 *
-          (if (i.1 = p - 2 ∧ j.1 = p) ∨ (i.1 = p ∧ j.1 = p - 2) then -eesfrBeta p * q₁
-            else if i.1 = p - 1 ∧ j.1 = p - 1 then q₁
-            else if i.1 = p ∧ j.1 = p then q₀
-            else 0) := by
-    have hsum :
-        (∑ x : Fin (p + 1),
-          (if i = x then (-1 : ℝ) ^ i.1 else 0) *
-            (if (x.1 = p - 2 ∧ j.1 = p) ∨ (x.1 = p ∧ j.1 = p - 2) then -eesfrBeta p * q₁
-              else if x.1 = p - 1 ∧ j.1 = p - 1 then q₁
-              else if x.1 = p ∧ j.1 = p then q₀
-              else 0)) =
-          ∑ x : Fin (p + 1),
-            if x = i then
-              (-1 : ℝ) ^ i.1 *
-                (if (i.1 = p - 2 ∧ j.1 = p) ∨ (i.1 = p ∧ j.1 = p - 2) then -eesfrBeta p * q₁
-                  else if i.1 = p - 1 ∧ j.1 = p - 1 then q₁
-                  else if i.1 = p ∧ j.1 = p then q₀
-                  else 0)
-            else 0 := by
-      refine Finset.sum_congr rfl fun x _ => ?_
-      by_cases hxi : x = i
-      · subst hxi; simp
-      · have hix : i ≠ x := fun h => hxi h.symm
-        simp [hxi, hix]
-    rw [hsum, Finset.sum_ite_eq']
-    simp
-  have hr :
-      (∑ x : Fin (p + 1),
-        (if (i.1 = p - 2 ∧ x.1 = p) ∨ (i.1 = p ∧ x.1 = p - 2) then -eesfrBeta p * q₁
-          else if i.1 = p - 1 ∧ x.1 = p - 1 then q₁
-          else if i.1 = p ∧ x.1 = p then q₀
-          else 0) *
-        (if x = j then (-1 : ℝ) ^ x.1 else 0)) =
-        (if (i.1 = p - 2 ∧ j.1 = p) ∨ (i.1 = p ∧ j.1 = p - 2) then -eesfrBeta p * q₁
-          else if i.1 = p - 1 ∧ j.1 = p - 1 then q₁
-          else if i.1 = p ∧ j.1 = p then q₀
-          else 0) * (-1 : ℝ) ^ j.1 := by
-    have hsum :
-        (∑ x : Fin (p + 1),
-          (if (i.1 = p - 2 ∧ x.1 = p) ∨ (i.1 = p ∧ x.1 = p - 2) then -eesfrBeta p * q₁
-            else if i.1 = p - 1 ∧ x.1 = p - 1 then q₁
-            else if i.1 = p ∧ x.1 = p then q₀
-            else 0) *
-          (if x = j then (-1 : ℝ) ^ x.1 else 0)) =
-          ∑ x : Fin (p + 1),
-            if x = j then
-              (if (i.1 = p - 2 ∧ j.1 = p) ∨ (i.1 = p ∧ j.1 = p - 2) then -eesfrBeta p * q₁
-                else if i.1 = p - 1 ∧ j.1 = p - 1 then q₁
-                else if i.1 = p ∧ j.1 = p then q₀
-                else 0) * (-1 : ℝ) ^ j.1
-            else 0 := by
-      refine Finset.sum_congr rfl fun x _ => ?_
-      by_cases hxj : x = j
-      · subst hxj; simp
-      · simp [hxj]
-    rw [hsum, Finset.sum_ite_eq']
-    simp
-  rw [hl, hr]
+  rw [Finset.sum_eq_single i (fun k _ hki => by simp [Ne.symm hki])
+      (fun h => absurd (Finset.mem_univ i) h),
+    Finset.sum_eq_single j (fun k _ hkj => by simp [hkj])
+      (fun h => absurd (Finset.mem_univ j) h)]
+  simp only [ite_true]
   split_ifs with h1 h2 h3
   · rcases h1 with ⟨hi, hj⟩ | ⟨hi, hj⟩ <;> rw [hi, hj, hpar] <;> ring
   · rcases h2 with ⟨hi, hj⟩; rw [hi, hj, mul_comm]
@@ -382,6 +325,79 @@ theorem eesfrMatrix_conservative {p : ℕ} (hp : 3 ≤ p) (q₀ q₁ : ℝ) :
   refine ⟨fun j => ?_, fun i => ?_⟩
   · simp only [eesfrMatrix_apply]; split_ifs <;> simp_all <;> omega
   · simp only [eesfrMatrix_apply]; split_ifs <;> simp_all <;> omega
+
+private lemma elemMat_mul_matrix {n : ℕ} (a b : Fin n) (x : ℝ)
+    (M : Matrix (Fin n) (Fin n) ℝ) (i j : Fin n) :
+    (elemMat a b x * M) i j = if i = a then x * M b j else 0 := by
+  simp only [Matrix.mul_apply, elemMat_apply]
+  rw [Finset.sum_eq_single b]
+  · by_cases hia : i = a <;> simp [hia]
+  · intro k _ hkb; simp [hkb]
+  · intro hb; exact absurd (Finset.mem_univ b) hb
+
+/-- Skew-symmetry identity $\mathbf{Q}_{EESFR}\mathbf{D} + \mathbf{D}^T\mathbf{Q}_{EESFR}^T = 0$
+for two-parameter EESFR matrices ($p \ge 2$). -/
+theorem eesfrMatrix_mul_diffMatrix_skew {p : ℕ} (hp : 2 ≤ p) (q₀ q₁ : ℝ) :
+    eesfrMatrix p q₀ q₁ * legendreDiffMatrix p +
+      (legendreDiffMatrix p)ᵀ * (eesfrMatrix p q₀ q₁)ᵀ = 0 := by
+  let ip : Fin (p + 1) := ⟨p, Nat.lt_succ_self p⟩
+  let ip1 : Fin (p + 1) := ⟨p - 1, by omega⟩
+  let ip2 : Fin (p + 1) := ⟨p - 2, by omega⟩
+  have hDp : ∀ b : Fin (p + 1), legendreDiffMatrix p ip b = 0 := fun b => by
+    simp [legendreDiffMatrix_apply, ip, not_lt.mpr (Nat.lt_succ_iff.mp b.2)]
+  have hD1 : ∀ b : Fin (p + 1),
+      legendreDiffMatrix p ip1 b = if b = ip then 2 * (p : ℝ) - 1 else 0 := fun b => by
+    have hcast : ((p - 1 : ℕ) : ℝ) = (p : ℝ) - 1 := by rw [Nat.cast_sub (by omega)]; norm_num
+    simp only [legendreDiffMatrix_apply, ip1, ip, Fin.ext_iff]
+    by_cases hb : b.1 = p
+    · have h1p : p - 1 < p := by omega
+      have hodd : Odd (p - (p - 1)) := by rw [show p - (p - 1) = 1 by omega]; exact odd_one
+      rw [hb]; simp [h1p, hodd, hcast]; ring
+    · have hnb : ¬ (p - 1 < b.1 ∧ Odd (b.1 - (p - 1))) := fun ⟨h, _⟩ =>
+        hb (by have := b.2; omega)
+      simp [hb, hnb]
+  have hD2 : ∀ b : Fin (p + 1),
+      legendreDiffMatrix p ip2 b = if b = ip1 then 2 * (p : ℝ) - 3 else 0 := fun b => by
+    have hcast : ((p - 2 : ℕ) : ℝ) = (p : ℝ) - 2 := by rw [Nat.cast_sub hp]; norm_num
+    simp only [legendreDiffMatrix_apply, ip2, ip1, Fin.ext_iff]
+    by_cases hb : b.1 = p - 1
+    · have h21 : p - 2 < p - 1 := by omega
+      have hodd : Odd (p - 1 - (p - 2)) := by
+        rw [show p - 1 - (p - 2) = 1 by omega]; exact odd_one
+      rw [hb]; simp [h21, hodd, hcast]; ring
+    · have hnb : ¬ (p - 2 < b.1 ∧ Odd (b.1 - (p - 2))) := by
+        rintro ⟨h1, h2⟩
+        have hbp : b.1 = p := by have := b.2; omega
+        rw [hbp, show p - (p - 2) = 2 by omega] at h2
+        exact Nat.not_odd_iff_even.mpr even_two h2
+      simp [hb, hnb]
+  have hne3 : 2 * (p : ℝ) - 3 ≠ 0 := by
+    have hp2 : (2 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp
+    linarith
+  have hbeta : -eesfrBeta p * q₁ * (2 * (p : ℝ) - 3) = -(2 * (p : ℝ) - 1) * q₁ := by
+    rw [eesfrBeta_def]; field_simp [hne3]
+  have hQD : ∀ a b : Fin (p + 1), (eesfrMatrix p q₀ q₁ * legendreDiffMatrix p) a b =
+      (if a = ip1 ∧ b = ip then (2 * (p : ℝ) - 1) * q₁ else 0) +
+      (if a = ip ∧ b = ip1 then -(2 * (p : ℝ) - 1) * q₁ else 0) := fun a b => by
+    rw [eesfrMatrix_eq_elemMat hp]
+    simp only [Matrix.add_mul, Matrix.add_apply, elemMat_mul_matrix]
+    change (if a = ip2 then -eesfrBeta p * q₁ * legendreDiffMatrix p ip b else 0) +
+      (if a = ip then -eesfrBeta p * q₁ * legendreDiffMatrix p ip2 b else 0) +
+      (if a = ip1 then q₁ * legendreDiffMatrix p ip1 b else 0) +
+      (if a = ip then q₀ * legendreDiffMatrix p ip b else 0) = _
+    rw [hDp b, hD1 b, hD2 b]
+    have h10 : ip1 ≠ ip := by simp [ip1, ip, Fin.ext_iff]; omega
+    simp only [mul_zero, ite_self, zero_add, add_zero, mul_ite, hbeta]
+    by_cases ha0 : a = ip
+    · by_cases hb1 : b = ip1 <;> simp [ha0, hb1, h10, h10.symm]
+    · by_cases ha1 : a = ip1 <;> by_cases hb0 : b = ip <;>
+        simp [ha0, ha1, hb0, h10, h10.symm]; ring
+  ext i j
+  rw [Matrix.add_apply, Matrix.zero_apply,
+    ← Matrix.transpose_mul (eesfrMatrix p q₀ q₁) (legendreDiffMatrix p),
+    Matrix.transpose_apply, hQD i j, hQD j i]
+  simp only [and_comm (a := j = ip1), and_comm (a := j = ip)]
+  split_ifs <;> ring
 
 private lemma quadForm_eesfr_add_mass {p : ℕ} (hp : 2 ≤ p) (q₀ q₁ : ℝ) (v : Fin (p + 1) → ℝ) :
     star v ⬝ᵥ (legendreMassMatrix p + eesfrMatrix p q₀ q₁).mulVec v =
@@ -630,6 +646,30 @@ theorem eesfr_posDef_iff {p : ℕ} (hp : 2 ≤ p) (q₀ q₁ : ℝ) :
         · have hle_p : i.1 ≤ p := Nat.lt_succ_iff.mp i.2
           have hi0 : i.1 = p := by omega
           rw [show i = ⟨p, Nat.lt_succ_self p⟩ from Fin.ext hi0]; exact hvp
+
+/-- Every positive-definite two-parameter EESFR matrix with $p \ge 3$ satisfies all structural
+conditions of `IsGeneralEESFR` (`paper.tex` Eqs. (33)–(37)). -/
+theorem eesfrMatrix_isGeneralEESFR {p : ℕ} (hp : 3 ≤ p) {q₀ q₁ : ℝ}
+    (hq₁ : -2 / (2 * (p : ℝ) - 1) < q₁)
+    (hq₀ : q₁ ^ 2 < (2 * (2 * (p : ℝ) - 3) / (2 * (p : ℝ) - 1) ^ 2) *
+      (2 / (2 * (p : ℝ) + 1) + q₀)) :
+    IsGeneralEESFR p (eesfrMatrix p q₀ q₁) :=
+  ⟨(eesfrMatrix_conservative hp q₀ q₁).1,
+    (eesfrMatrix_conservative hp q₀ q₁).2,
+    eesfrMatrix_isSymm p q₀ q₁,
+    eesfrMatrix_mul_diffMatrix_skew (by omega) q₀ q₁,
+    (eesfr_posDef_iff (by omega) q₀ q₁).mpr ⟨hq₁, hq₀⟩,
+    eesfrMatrix_comm_parity (by omega) q₀ q₁⟩
+
+/-- Equivalence between `IsGeneralEESFR p (eesfrMatrix p q₀ q₁)` and the positivity inequalities
+for $p \ge 3$. -/
+theorem eesfrMatrix_isGeneralEESFR_iff {p : ℕ} (hp : 3 ≤ p) (q₀ q₁ : ℝ) :
+    IsGeneralEESFR p (eesfrMatrix p q₀ q₁) ↔
+      (-2 / (2 * (p : ℝ) - 1) < q₁) ∧
+        (q₁ ^ 2 < (2 * (2 * (p : ℝ) - 3) / (2 * (p : ℝ) - 1) ^ 2) *
+          (2 / (2 * (p : ℝ) + 1) + q₀)) :=
+  ⟨fun h => (eesfr_posDef_iff (by omega) q₀ q₁).mp h.2.2.2.2.1,
+    fun h => eesfrMatrix_isGeneralEESFR hp h.1 h.2⟩
 
 /-- Recovery of the one-parameter ESFR matrix when $q_1 = 0$ and $q_0 = k_p^2 c_p$. -/
 theorem eesfrMatrix_q1_zero {p : ℕ} (hp : 2 ≤ p) (c_p : ℝ) :
@@ -919,6 +959,7 @@ theorem tendsto_eesfr_inv_atTop {p : ℕ} (hp : 2 ≤ p) {q₁ : ℝ}
 /-- General Sobolev Stable Discontinuous Galerkin (SSDG) filter matrix
 $\mathbf{K}_{SSDG} := \frac{1}{2} \sum_{k=1}^p c_k (\mathbf{D}^k)^T \mathbf{M} \mathbf{D}^k$
 (0-indexed over $k \in \{0, \dots, p - 1\}$). -/
+@[nolint defsWithUnderscore]
 def ssdgFilterMatrix (p : ℕ) (c : Fin p → ℝ) : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ :=
   (1 / 2 : ℝ) •
     ∑ k : Fin p,
@@ -1018,6 +1059,7 @@ theorem ssdgFilterMatrix_posDef_of_nonneg {p : ℕ} {c : Fin p → ℝ} (hc : �
 penalties:
 $\mathbf{K}_{SSDG}(c_{p-1}, c_p) = \frac{c_{p-1}}{2} (\mathbf{D}^{p-1})^T \mathbf{M}
 \mathbf{D}^{p-1} + \frac{c_p}{2} (\mathbf{D}^p)^T \mathbf{M} \mathbf{D}^p$. -/
+@[nolint defsWithUnderscore]
 def ssdgTwoParamMatrix (p : ℕ) (c_pred c_p : ℝ) : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ :=
   (c_pred / 2) •
       ((legendreDiffMatrix p ^ (p - 1))ᵀ * legendreMassMatrix p *

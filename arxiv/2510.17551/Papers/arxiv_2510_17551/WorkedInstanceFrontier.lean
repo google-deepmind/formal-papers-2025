@@ -50,9 +50,9 @@ realized three-schedule menu at `ρ = 0.0555`, and strict scalarization dominanc
 * `worked_witness_risk_enclosures`: certified `< 5 / 10 ^ 10` enclosures matching all four
   9-digit values reported in `main.tex:1819–1827`.
 * `worked_realized_frontier_witness`: nonconvexity and Pareto efficiency of `workedTauB` on the
-  realized menu.
-* `worked_realized_cap_optimality`: risk-cap feasibility and optimality of `workedTauB` at
-  `ρ = 0.0555`.
+  three-schedule realized menu `workedRealizedMenu`.
+* `worked_realized_cap_optimality`: risk-cap feasibility and time optimality of `workedTauB` on
+  `workedRealizedMenu` at `ρ = 0.0555`.
 * `worked_realized_scalarization_gap`: universal `λ ≥ 0` scalarization suboptimality of
   `workedTauB` over `{0, ..., 8}^6` and `ℝ₊^6`.
 
@@ -63,7 +63,15 @@ realized three-schedule menu at `ρ = 0.0555`, and strict scalarization dominanc
 
 ## Formalization notes
 
-None in this module.
+`worked_witness_times`, `worked_witness_risk_enclosures`, and `worked_realized_scalarization_gap`
+certify the exact times, all four 9-digit risk values (`< 5 / 10 ^ 10`), strict midpoint risk
+concavity, and non-scalarizability of `workedTauB` over the full integer menu
+`workedIntDwellMenu` (`{0, ..., 8}^6`) and `ℝ₊^6`. However, `worked_realized_frontier_witness`
+and `worked_realized_cap_optimality` establish Pareto efficiency and `ρ = 0.0555` risk-cap
+optimality only over the three-schedule subset `workedRealizedMenu = {y(τ_-), y(τ_B), y(τ_+)}`,
+rather than by an exhaustive enumeration of all `9^6 = 531,441` integer schedules in `{0, ..., 8}^6`
+(and infeasibility of 9-minute integer schedules under `R ≤ 0.0555` is likewise not checked
+exhaustively).
 -/
 
 public section

@@ -1,11 +1,11 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, Shadman Shahriar, "Simple
-   Quantum Algorithm for Approximate $k$-Mismatch Problem", arXiv:2510.02399,
-   https://arxiv.org/abs/2510.02399. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, "Simple Quantum Algorithm for
+   Approximate $k$-Mismatch Problem", arXiv:2510.02399 (v1), https://arxiv.org/abs/2510.02399.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -169,6 +169,121 @@ theorem length_qsearchCircuit_le {p m ancChi sChi sFlag : ℕ} (A : Circuit m)
   rw [hamp]
   have hsel : (qsearchStage3 p m ancChi).length ≤ 6 * (m + 8 * 6 + 7) :=
     length_selectFirstCircuit_le _ _ _ _ _ _ _ _ _ _ _ _ _
+  omega
+
+private theorem isOver_qsearchStage3 (p m ancChi : ℕ) :
+    (qsearchStage3 p m ancChi).IsOver ElementaryGateSet :=
+  isOver_selectFirstCircuit _ _ _ _ _ _ _ _ _ _ _ _ _
+
+/-- Structured `QueryOp` representation of `qsearchCircuit` parameterized by `Aops`, `invTag`,
+`ctrlSchiOps`, and `flagOps`. -/
+noncomputable def qsearchOps {p m ancChi : ℕ} {Tag : Type*}
+    (Aops : List (QueryOp m Tag)) (invTag : Tag → Tag)
+    (ctrlSchiOps : Fin p → List (QueryOp (trialWidth p m ancChi) Tag))
+    (flagOps : Fin 6 → List (QueryOp (qsearchWidth p m ancChi) Tag)) :
+    List (QueryOp (qsearchWidth p m ancChi) Tag) :=
+  let trial := qsearchTrialOps Aops invTag ctrlSchiOps
+  let stage1 :=
+    QueryOp.mapWires (blockEmb 0 (by unfold qsearchWidth; omega)) Aops ++
+    QueryOp.mapWires (blockEmb m (by unfold qsearchWidth; omega)) Aops ++
+    (List.finRange 4).flatMap fun j ↦ QueryOp.mapWires (qsearchAmpBlock p m ancChi j) trial
+  let stage2 := (List.finRange 6).flatMap flagOps
+  stage1 ++ stage2 ++ QueryOp.ofElemCircuit (qsearchStage3 p m ancChi)
+
+theorem toCircuit_qsearchOps {p m ancChi : ℕ} {Tag : Type*}
+    {A : Circuit m} {Aops : List (QueryOp m Tag)} (hA : QueryOp.toCircuit Aops = A)
+    (invTag : Tag → Tag)
+    {ctrlSchiAt : Fin p → Circuit (trialWidth p m ancChi)}
+    {ctrlSchiOps : Fin p → List (QueryOp (trialWidth p m ancChi) Tag)}
+    (hSchi : ∀ r, QueryOp.toCircuit (ctrlSchiOps r) = ctrlSchiAt r)
+    {flagAt : Fin 6 → Circuit (qsearchWidth p m ancChi)}
+    {flagOps : Fin 6 → List (QueryOp (qsearchWidth p m ancChi) Tag)}
+    (hflag : ∀ s, QueryOp.toCircuit (flagOps s) = flagAt s) :
+    QueryOp.toCircuit (qsearchOps Aops invTag ctrlSchiOps flagOps) =
+      qsearchCircuit A ctrlSchiAt flagAt := by
+  unfold qsearchOps qsearchCircuit
+  simp only [QueryOp.toCircuit_append, QueryOp.toCircuit_mapWires, hA,
+    QueryOp.toCircuit_flatMap, toCircuit_qsearchTrialOps hA invTag hSchi, hflag,
+    QueryOp.toCircuit_ofElemCircuit]
+
+theorem allElemOver_qsearchOps {p m ancChi : ℕ} {Tag : Type*}
+    {Aops : List (QueryOp m Tag)} (hA : QueryOp.AllElemOver ElementaryGateSet Aops)
+    (invTag : Tag → Tag)
+    {ctrlSchiOps : Fin p → List (QueryOp (trialWidth p m ancChi) Tag)}
+    (hSchi : ∀ r, QueryOp.AllElemOver ElementaryGateSet (ctrlSchiOps r))
+    {flagOps : Fin 6 → List (QueryOp (qsearchWidth p m ancChi) Tag)}
+    (hflag : ∀ s, QueryOp.AllElemOver ElementaryGateSet (flagOps s)) :
+    QueryOp.AllElemOver ElementaryGateSet (qsearchOps Aops invTag ctrlSchiOps flagOps) := by
+  unfold qsearchOps
+  simp only [QueryOp.allElemOver_append, QueryOp.allElemOver_flatMap]
+  refine ⟨⟨⟨⟨QueryOp.allElemOver_mapWires _ hA, QueryOp.allElemOver_mapWires _ hA⟩,
+    fun j _ ↦ QueryOp.allElemOver_mapWires _ (allElemOver_qsearchTrialOps hA invTag hSchi)⟩,
+    fun s _ ↦ hflag s⟩, QueryOp.allElemOver_ofElemCircuit (isOver_qsearchStage3 p m ancChi)⟩
+
+theorem allCallsSat_qsearchOps {p m ancChi : ℕ} {Tag : Type*}
+    {Aops : List (QueryOp m Tag)}
+    {P : Tag → Circuit (qsearchWidth p m ancChi) → Prop}
+    {P_A : Tag → Circuit m → Prop} (invTag : Tag → Tag)
+    (hPA : ∀ (e : Fin m ↪ Fin (qsearchWidth p m ancChi)) t C,
+      P_A t C → P t (C.mapWires e))
+    (hPAInv : ∀ (e : Fin m ↪ Fin (qsearchWidth p m ancChi)) t C,
+      P_A t C → P (invTag t) ((circuitInv C).mapWires e))
+    (hA : QueryOp.AllCallsSat P_A Aops)
+    {ctrlSchiOps : Fin p → List (QueryOp (trialWidth p m ancChi) Tag)}
+    (hSchi : ∀ (r : Fin p) (j : Fin 4),
+      QueryOp.AllCallsSat (fun t C ↦ P t (C.mapWires (qsearchAmpBlock p m ancChi j)))
+        (ctrlSchiOps r))
+    {flagOps : Fin 6 → List (QueryOp (qsearchWidth p m ancChi) Tag)}
+    (hflag : ∀ s, QueryOp.AllCallsSat P (flagOps s)) :
+    QueryOp.AllCallsSat P (qsearchOps Aops invTag ctrlSchiOps flagOps) := by
+  unfold qsearchOps
+  simp only [QueryOp.allCallsSat_append, QueryOp.allCallsSat_flatMap]
+  refine ⟨⟨⟨⟨QueryOp.allCallsSat_mapWires _ (hPA _) hA,
+    QueryOp.allCallsSat_mapWires _ (hPA _) hA⟩,
+    fun j _ ↦ ?_⟩, fun s _ ↦ hflag s⟩, QueryOp.allCallsSat_ofElemCircuit _ _⟩
+  refine QueryOp.allCallsSat_mapWires (qsearchAmpBlock p m ancChi j) (fun _ _ h ↦ h) ?_
+  refine allCallsSat_qsearchTrialOps invTag (fun t C ht ↦ ?_) (fun t C ht ↦ ?_) hA
+    (fun r ↦ hSchi r j)
+  · rw [mapWires_mapWires]; exact hPA _ t C ht
+  · rw [mapWires_mapWires]; exact hPAInv _ t C ht
+
+theorem callCountPred_qsearchOps {p m ancChi : ℕ} {Tag : Type*}
+    (pred : Tag → Bool) (Aops : List (QueryOp m Tag)) (invTag : Tag → Tag)
+    (ctrlSchiOps : Fin p → List (QueryOp (trialWidth p m ancChi) Tag))
+    (flagOps : Fin 6 → List (QueryOp (qsearchWidth p m ancChi) Tag))
+    {sChi sFlag : ℕ}
+    (hsChi : ∀ r, QueryOp.callCountPred pred (ctrlSchiOps r) = sChi)
+    (hsFlag : ∀ s, QueryOp.callCountPred pred (flagOps s) = sFlag) :
+    QueryOp.callCountPred pred (qsearchOps Aops invTag ctrlSchiOps flagOps) =
+      2 * QueryOp.callCountPred pred Aops +
+        4 * (QueryOp.callCountPred pred Aops +
+          (2 ^ p - 1) * (sChi + QueryOp.callCountPred (fun t ↦ pred (invTag t)) Aops +
+            QueryOp.callCountPred pred Aops)) +
+        6 * sFlag := by
+  unfold qsearchOps
+  simp only [QueryOp.callCountPred_append, QueryOp.callCountPred_mapWires,
+    QueryOp.callCountPred_ofElemCircuit, add_zero, QueryOp.callCountPred_flatMap,
+    callCountPred_qsearchTrialOps pred Aops invTag ctrlSchiOps hsChi]
+  have h1 :
+      ((List.finRange 4).map fun _ ↦
+        QueryOp.callCountPred pred Aops +
+          (2 ^ p - 1) * (sChi + QueryOp.callCountPred (fun t ↦ pred (invTag t)) Aops +
+            QueryOp.callCountPred pred Aops)).sum =
+      4 * (QueryOp.callCountPred pred Aops +
+        (2 ^ p - 1) * (sChi + QueryOp.callCountPred (fun t ↦ pred (invTag t)) Aops +
+          QueryOp.callCountPred pred Aops)) := by
+    simp only [List.finRange_succ, List.finRange_zero, List.map_cons, List.map_nil,
+      List.sum_cons, List.sum_nil]
+    ring
+  have h2 : ((List.finRange 6).map fun s ↦ QueryOp.callCountPred pred (flagOps s)).sum =
+      6 * sFlag := by
+    have hmap : ((List.finRange 6).map fun s ↦ QueryOp.callCountPred pred (flagOps s)) =
+        (List.finRange 6).map fun _ ↦ sFlag := List.map_congr_left fun s _ ↦ hsFlag s
+    rw [hmap]
+    simp only [List.finRange_succ, List.finRange_zero, List.map_cons, List.map_nil,
+      List.sum_cons, List.sum_nil]
+    ring
+  rw [h1, h2]
   omega
 
 /-- Product-of-amplitudes lemma for 6 independent circuits on disjoint blocks followed by a
@@ -977,7 +1092,18 @@ theorem amplitudeAmplification {m : ℕ} (A : Circuit m) (χ : (Fin m → Bool) 
     -- (3) Gate size bound: uses `O(√T)` calls to `A`, `A⁻¹`, and `xorQuery χ`
     ((Q.length : ℝ) ≤
       (64 * Real.sqrt T + 16) * ((A.length : ℝ) + 2 * (m : ℝ) + 4) +
-      4 * (p : ℝ) + 6 * (m : ℝ) + 350) := by
+      4 * (p : ℝ) + 6 * (m : ℝ) + 350) ∧
+    -- (4) Formal query decomposition over `ElementaryGateSet` with `O(√T)` calls
+    (∃ ops : List (QueryOp W QSearchOp),
+      QueryOp.toCircuit ops = Q ∧
+      QueryOp.AllElemOver ElementaryGateSet ops ∧
+      QueryOp.AllCallsSat (fun tag sub ↦ match tag with
+        | .callA => ∃ e : Fin m ↪ Fin W, sub = A.mapWires e
+        | .callAInv => ∃ e : Fin m ↪ Fin W, sub = (circuitInv A).mapWires e
+        | .queryChi => IsXorQueryCall H sub) ops ∧
+      (QueryOp.callCount .callA ops : ℝ) ≤ 32 * Real.sqrt T + 10 ∧
+      (QueryOp.callCount .callAInv ops : ℝ) ≤ 32 * Real.sqrt T + 4 ∧
+      (QueryOp.callCount .queryChi ops : ℝ) ≤ 64 * Real.sqrt T + 14) := by
   intro p H W ctrlSchiAt flagAt Q ψ
   have hSchi : ∀ (r : Fin p) (k : Fin p → Bool) (z : Fin m → Bool),
       Circuit.eval (ctrlSchiAt r)
@@ -1062,7 +1188,7 @@ theorem amplitudeAmplification {m : ℕ} (A : Circuit m) (χ : (Fin m → Bool) 
     have h2 : (Nat.ceil (4 * Real.sqrt T) : ℝ) < 4 * Real.sqrt T + 1 :=
       Nat.ceil_lt_add_one (by positivity)
     linarith
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · -- Case `a = 0`
     intro ha0
     have hpt0 : pt = 0 := by
@@ -1141,5 +1267,93 @@ theorem amplitudeAmplification {m : ℕ} (A : Circuit m) (χ : (Fin m → Bool) 
     have hm_nn : (0 : ℝ) ≤ m := Nat.cast_nonneg _
     have hfac_nn : (0 : ℝ) ≤ (A.length : ℝ) + 2 * (m : ℝ) + 4 := by positivity
     nlinarith [h2p_le, hlen_real]
+  · -- Query decomposition and counts
+    let Aops : List (QueryOp m QSearchOp) := [.call .callA A]
+    let ctrlOps : Fin p → List (QueryOp (trialWidth p m 1) QSearchOp) := fun r ↦
+      ctrlSchiOfXorOps χ (trialRegK p m 1 r) (trialRegA p m 1) (trialRegAncChi p m 1 0)
+        (by intro h; have := congrArg Fin.val h; simp at this; omega)
+        (fun i h ↦ by have := congrArg Fin.val h; simp at this; omega)
+    let flagOps : Fin 6 → List (QueryOp W QSearchOp) := fun s ↦ [.call .queryChi (flagAt s)]
+    let ops := qsearchOps Aops QSearchOp.inv ctrlOps flagOps
+    refine ⟨ops, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · exact toCircuit_qsearchOps (by simp [Aops]) QSearchOp.inv
+        (fun r ↦ toCircuit_ctrlSchiOfXorOps χ _ _ _ _ _)
+        (fun s ↦ by simp [flagOps])
+    · exact allElemOver_qsearchOps (by simp [Aops]) QSearchOp.inv
+        (fun r ↦ allElemOver_ctrlSchiOfXorOps χ _ _ _ _ _)
+        (fun s ↦ by simp [flagOps])
+    · let P_A : QSearchOp → Circuit m → Prop := fun tag sub ↦ tag = .callA ∧ sub = A
+      refine allCallsSat_qsearchOps (P_A := P_A) QSearchOp.inv
+        (fun e t C ⟨ht, hC⟩ ↦ by subst ht; exact ⟨e, congrArg (Circuit.mapWires e) hC⟩)
+        (fun e t C ⟨ht, hC⟩ ↦ by
+          subst ht; exact ⟨e, congrArg (fun C' ↦ (circuitInv C').mapWires e) hC⟩)
+        (by simp [Aops, P_A])
+        (fun r j ↦ by
+          have hs := allCallsSat_ctrlSchiOfXorOps χ (trialRegK p m 1 r) (trialRegA p m 1)
+            (trialRegAncChi p m 1 0)
+            (fun h ↦ by have := congrArg Fin.val h; simp at this; omega)
+            (fun i h ↦ by have := congrArg Fin.val h; simp at this; omega)
+          refine QueryOp.allCallsSat_mono (fun t C ⟨ht, hC⟩ ↦ ?_) hs
+          subst ht
+          exact isXorQueryCall_mapWires _ hC)
+        (fun s ↦ by
+          simp only [flagOps, QueryOp.allCallsSat_cons_call, QueryOp.allCallsSat_nil, flagAt]
+          exact ⟨isXorQueryCall_singleton H _, trivial⟩)
+    · have hcnt := callCountPred_qsearchOps (fun t ↦ decide (t = .callA))
+        Aops QSearchOp.inv ctrlOps flagOps (sChi := 0) (sFlag := 0)
+        (fun r ↦ by simp [ctrlOps, callCountPred_ctrlSchiOfXorOps])
+        (fun s ↦ by simp [flagOps])
+      have hA1 : QueryOp.callCountPred (fun t ↦ decide (t = .callA)) Aops = 1 := by
+        simp [Aops]
+      have hAi0 : QueryOp.callCountPred (fun t ↦ decide (QSearchOp.inv t = .callA)) Aops = 0 := by
+        simp [Aops]
+      change (QueryOp.callCountPred (fun t ↦ decide (t = .callA)) ops : ℝ) ≤ _
+      rw [hcnt, hA1, hAi0]
+      have h1 : (1 : ℕ) ≤ 2 ^ p := Nat.one_le_two_pow
+      have hcast : ((2 ^ p - 1 : ℕ) : ℝ) = (2 ^ p : ℝ) - 1 := by
+        rw [Nat.cast_sub h1]; push_cast; rfl
+      have hnat : ((2 * 1 + 4 * (1 + (2 ^ p - 1) * (0 + 0 + 1)) + 6 * 0 : ℕ) : ℝ) =
+          2 + 4 * (1 + ((2 ^ p : ℝ) - 1)) := by
+        push_cast [hcast]; ring
+      rw [hnat]
+      linarith
+    · have hcnt := callCountPred_qsearchOps (fun t ↦ decide (t = .callAInv))
+        Aops QSearchOp.inv ctrlOps flagOps (sChi := 0) (sFlag := 0)
+        (fun r ↦ by simp [ctrlOps, callCountPred_ctrlSchiOfXorOps])
+        (fun s ↦ by simp [flagOps])
+      have hA0 : QueryOp.callCountPred (fun t ↦ decide (t = .callAInv)) Aops = 0 := by
+        simp [Aops]
+      have hAi1 : QueryOp.callCountPred (fun t ↦ decide (QSearchOp.inv t = .callAInv)) Aops =
+          1 := by
+        simp [Aops]
+      change (QueryOp.callCountPred (fun t ↦ decide (t = .callAInv)) ops : ℝ) ≤ _
+      rw [hcnt, hA0, hAi1]
+      have h1 : (1 : ℕ) ≤ 2 ^ p := Nat.one_le_two_pow
+      have hcast : ((2 ^ p - 1 : ℕ) : ℝ) = (2 ^ p : ℝ) - 1 := by
+        rw [Nat.cast_sub h1]; push_cast; rfl
+      have hnat : ((2 * 0 + 4 * (0 + (2 ^ p - 1) * (0 + 1 + 0)) + 6 * 0 : ℕ) : ℝ) =
+          4 * ((2 ^ p : ℝ) - 1) := by
+        push_cast [hcast]; ring
+      rw [hnat]
+      linarith
+    · have hcnt := callCountPred_qsearchOps (fun t ↦ decide (t = .queryChi))
+        Aops QSearchOp.inv ctrlOps flagOps (sChi := 2) (sFlag := 1)
+        (fun r ↦ by simp [ctrlOps, callCountPred_ctrlSchiOfXorOps])
+        (fun s ↦ by simp [flagOps])
+      have hA0 : QueryOp.callCountPred (fun t ↦ decide (t = .queryChi)) Aops = 0 := by
+        simp [Aops]
+      have hAi0 : QueryOp.callCountPred (fun t ↦ decide (QSearchOp.inv t = .queryChi)) Aops =
+          0 := by
+        simp [Aops]
+      change (QueryOp.callCountPred (fun t ↦ decide (t = .queryChi)) ops : ℝ) ≤ _
+      rw [hcnt, hA0, hAi0]
+      have h1 : (1 : ℕ) ≤ 2 ^ p := Nat.one_le_two_pow
+      have hcast : ((2 ^ p - 1 : ℕ) : ℝ) = (2 ^ p : ℝ) - 1 := by
+        rw [Nat.cast_sub h1]; push_cast; rfl
+      have hnat : ((2 * 0 + 4 * (0 + (2 ^ p - 1) * (2 + 0 + 0)) + 6 * 1 : ℕ) : ℝ) =
+          8 * ((2 ^ p : ℝ) - 1) + 6 := by
+        push_cast [hcast]; ring
+      rw [hnat]
+      linarith
 
 end Papers.arxiv_2510_02399

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,6 +27,7 @@ orthogonality of generalized Hoeffding kernels $h_s^{(i)}$ and $h_s^{(s)} - \the
 - `measurable_hoeffdingCondProj`, `measurable_hoeffdingKernel`, `measurable_hoeffdingTopKernelZero`,
   `memLp_hoeffdingKernel`, `memLp_hoeffdingTopKernelZero`: measurability and $L^2$ integrability.
 - `isSymmetricKernel_hoeffdingKernel`: permutation invariance of $h_s^{(i)}$.
+- `integral_comp_hasLaw`: change-of-variables integration helper via `HasLaw`.
 - `ae_integral_piSplitAt_hoeffdingKernel_eq_zero`, `integral_hoeffdingKernel_eq_zero`,
   `integral_hoeffdingTopKernelZero`: canonical degeneracy and zero expectation.
 - `integral_hoeffdingKernel_mul_eq_zero_of_ne`, `integral_hoeffdingKernel_mul_eq_zero_of_lt`,
@@ -36,7 +37,7 @@ orthogonality of generalized Hoeffding kernels $h_s^{(i)}$ and $h_s^{(s)} - \the
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Main_GenUStat.tex`, `def:gen_HDecomp`, `eq:Var_decomp`) under
+From `arXiv:2509.12356` (`Parts/Main_GenUStat.tex`, `def:gen_HDecomp`, `eq:Var_decomp`) under
 standard Lean axioms.
 
 ## Formalization notes

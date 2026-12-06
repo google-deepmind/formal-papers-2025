@@ -66,7 +66,7 @@ This module formalizes the Hilbert-space operator framework of Vater, Foglia, Co
   `C = [0, 1] ⊆ ℝ` with `B = id`, `β = 1`, `η = 1`
   (`cocoercive_forwardStep_not_averaged_into_self`). `IsAveragedNonexpansiveOnHilbert` follows
   `Optimization.IsAveragedOn` (`R : H → H` nonexpansive on `C`).
-  See `Papers/arxiv_2510_25716/README.md#formalization-notes`.
+  See `README.md#formalization-notes`.
 -/
 
 public section
@@ -81,7 +81,8 @@ section SkewCorrectedBasics
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- The zero set `{z ∈ U | F z = 0}` of an operator `F : H → H` on a subset `U ⊆ H`. -/
-@[expose] def zeroSetOn (U : Set H) (F : H → H) : Set H :=
+@[nolint defsWithUnderscore, expose]
+def zeroSetOn (U : Set H) (F : H → H) : Set H :=
   {z ∈ U | F z = 0}
 
 omit [InnerProductSpace ℝ H] in
@@ -96,7 +97,8 @@ theorem mem_zeroSetOn_iff {U : Set H} {F : H → H} {z : H} :
   Iff.rfl
 
 /-- The variable skew-corrected operator `Γ_τ(z) = (Id - τ A(z)) F(z)`. -/
-@[expose] def skewCorrectedOp (F : H → H) (A : H → H →L[ℝ] H) (τ : ℝ) (z : H) : H :=
+@[nolint defsWithUnderscore, expose]
+def skewCorrectedOp (F : H → H) (A : H → H →L[ℝ] H) (τ : ℝ) (z : H) : H :=
   F z - τ • A z (F z)
 
 theorem skewCorrectedOp_def (F : H → H) (A : H → H →L[ℝ] H) (τ : ℝ) :
@@ -109,7 +111,8 @@ theorem skewCorrectedOp_apply (F : H → H) (A : H → H →L[ℝ] H) (τ : ℝ)
   rfl
 
 /-- The SGA fixed-point iteration map `T_{η, τ}(z) = z - η Γ_τ(z)`. -/
-@[expose] def sgaStepOp (F : H → H) (A : H → H →L[ℝ] H) (η τ : ℝ) (z : H) : H :=
+@[nolint defsWithUnderscore, expose]
+def sgaStepOp (F : H → H) (A : H → H →L[ℝ] H) (η τ : ℝ) (z : H) : H :=
   z - η • skewCorrectedOp F A τ z
 
 theorem sgaStepOp_def (F : H → H) (A : H → H →L[ℝ] H) (η τ : ℝ) :
@@ -122,7 +125,8 @@ theorem sgaStepOp_apply (F : H → H) (A : H → H →L[ℝ] H) (η τ : ℝ) (z
   rfl
 
 /-- Forward-step operator `T_η(z) = z - η B(z)`. -/
-@[expose] def forwardStepOp (B : H → H) (η : ℝ) (z : H) : H :=
+@[nolint defsWithUnderscore, expose]
+def forwardStepOp (B : H → H) (η : ℝ) (z : H) : H :=
   z - η • B z
 
 theorem forwardStepOp_def (B : H → H) (η : ℝ) :
@@ -194,7 +198,8 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- `h`-strong monotonicity (`h`-coercivity, `h > 0`) of `T : H → H` on `C ⊆ H`, equivalent to
 `0 < h ∧ GameTheory.IsStronglyMonotoneOperatorOn C h T`. -/
-@[expose] def IsStronglyMonotoneOnHilbert (C : Set H) (h : ℝ) (T : H → H) : Prop :=
+@[nolint defsWithUnderscore, expose]
+def IsStronglyMonotoneOnHilbert (C : Set H) (h : ℝ) (T : H → H) : Prop :=
   0 < h ∧ GameTheory.IsStronglyMonotoneOperatorOn C h T
 
 theorem isStronglyMonotoneOnHilbert_def (C : Set H) (h : ℝ) (T : H → H) :
@@ -208,7 +213,8 @@ theorem isStronglyMonotoneOnHilbert_iff {C : Set H} {h : ℝ} {T : H → H} :
   rw [IsStronglyMonotoneOnHilbert, GameTheory.isStronglyMonotoneOperatorOn_iff]
 
 /-- `L`-Lipschitz continuity (`L ≥ 0`) of `T : E → F` on `C ⊆ E`. -/
-@[expose] def IsLipschitzOnHilbert {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
+@[nolint defsWithUnderscore, expose]
+def IsLipschitzOnHilbert {E F : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
     (C : Set E) (L : ℝ) (T : E → F) : Prop :=
   0 ≤ L ∧ ∀ ⦃z⦄, z ∈ C → ∀ ⦃v⦄, v ∈ C → ‖T z - T v‖ ≤ L * ‖z - v‖
 
@@ -235,7 +241,8 @@ theorem isLipschitzOnHilbert_iff_lipschitzOnWith {E F : Type*} [NormedAddCommGro
   · simpa [dist_eq_norm, Real.coe_toNNReal L hL] using h z hz v hv
 
 /-- `α`-averaged nonexpansiveness (`α ∈ (0, 1)`) of `T : H → H` on `C ⊆ H`. -/
-@[expose] def IsAveragedNonexpansiveOnHilbert (C : Set H) (α : ℝ) (T : H → H) : Prop :=
+@[nolint defsWithUnderscore, expose]
+def IsAveragedNonexpansiveOnHilbert (C : Set H) (α : ℝ) (T : H → H) : Prop :=
   α ∈ Set.Ioo (0 : ℝ) 1 ∧
     ∃ R : H → H, IsNonexpansiveOn C R ∧ ∀ ⦃z⦄, z ∈ C → T z = (1 - α) • z + α • R z
 
@@ -251,7 +258,8 @@ theorem isAveragedNonexpansiveOnHilbert_iff {C : Set H} {α : ℝ} {T : H → H}
   Iff.rfl
 
 /-- `β`-cocoercivity (`β > 0`) of `T : H → H` on `C ⊆ H`. -/
-@[expose] def IsCocoerciveOnHilbert (C : Set H) (β : ℝ) (T : H → H) : Prop :=
+@[nolint defsWithUnderscore, expose]
+def IsCocoerciveOnHilbert (C : Set H) (β : ℝ) (T : H → H) : Prop :=
   0 < β ∧ MonotoneOperator.IsCocoerciveOn C β T
 
 theorem isCocoerciveOnHilbert_def (C : Set H) (β : ℝ) (T : H → H) :
@@ -265,7 +273,8 @@ theorem isCocoerciveOnHilbert_iff {C : Set H} {β : ℝ} {T : H → H} :
 
 /-- A property `P : Set H → Prop` holds locally at `zBar ∈ C` on `C` if it holds on `C ∩ U`
 for some neighbourhood `U ∈ 𝓝 zBar`. -/
-@[expose] def HoldsLocallyAt (C : Set H) (zBar : H) (P : Set H → Prop) : Prop :=
+@[nolint defsWithUnderscore, expose]
+def HoldsLocallyAt (C : Set H) (zBar : H) (P : Set H → Prop) : Prop :=
   ∃ U ∈ nhds zBar, P (C ∩ U)
 
 omit [InnerProductSpace ℝ H] in
@@ -378,7 +387,7 @@ theorem fixedPointsOn_forwardStep_eq_zeroSet {C : Set H} {η : ℝ} (hη : η �
   rw [sub_eq_self, smul_eq_zero]
   simp [hη]
 
-/-- **Erratum counterexample for literal `Def 4.1(iv)` (`R : C → C`) in `Prop 4.3`**:
+/-- **Counterexample for literal `Def 4.1(iv)` (`R : C → C`) in `Prop 4.3`**:
 for `C = [0, 1] ⊆ ℝ`, `B = id`, `β = 1`, and `η = 1 ∈ (0, 2β)`, `C` is nonempty, closed, and
 convex, `B` is `1`-cocoercive on `C`, and `T_η = Id - η B` maps `C` into `C`, yet for every
 `α ∈ (0, 1)` (in particular `α = η / (2β) = 1 / 2`), no nonexpansive operator `R : ℝ → ℝ`
@@ -408,16 +417,21 @@ theorem cocoercive_forwardStep_not_averaged_into_self :
     have hR1_nonneg : 0 ≤ R 1 := hR1_mem.1
     nlinarith
 
-/-- **Proposition (`prop:avnonexp`)**: if `B` is `L`-Lipschitz (`0 < L`) and `h`-strongly monotone
+/-- **Proposition (`prop:avnonexp`)**: if `B` is `L`-Lipschitz and `h`-strongly monotone
 on `C`, then for every `η ∈ (0, 2h / L²)`, `forwardStepOp B η` is a contraction on `C` with
 Lipschitz constant `√(1 - η (2h - η L²)) < 1`. -/
 theorem stronglyMonotone_forwardStep_contraction {C : Set H} {L h η : ℝ} {B : H → H}
-    (hL : IsLipschitzOnHilbert C L B) (hLpos : 0 < L)
+    (hL : IsLipschitzOnHilbert C L B)
     (hh : IsStronglyMonotoneOnHilbert C h B)
     (hη0 : 0 < η) (hη : η < 2 * h / L ^ 2) :
     ∃ q : NNReal, (q : ℝ) = Real.sqrt (1 - η * (2 * h - η * L ^ 2)) ∧ q < 1 ∧
       ∀ ⦃z⦄, z ∈ C → ∀ ⦃v⦄, v ∈ C →
         ‖forwardStepOp B η z - forwardStepOp B η v‖ ≤ (q : ℝ) * ‖z - v‖ := by
+  have hLpos : 0 < L := by
+    refine lt_of_le_of_ne hL.1 fun h0 ↦ ?_
+    rw [← h0] at hη
+    norm_num at hη
+    linarith
   have hηL : η * L ^ 2 < 2 * h := (lt_div_iff₀ (sq_pos_of_pos hLpos)).mp hη
   have hrad_lt : 1 - η * (2 * h - η * L ^ 2) < 1 := by nlinarith
   let q : NNReal := ⟨Real.sqrt (1 - η * (2 * h - η * L ^ 2)), Real.sqrt_nonneg _⟩
@@ -457,7 +471,7 @@ theorem stronglyMonotone_forwardStep_contraction {C : Set H} {L h η : ℝ} {B :
 unique zero of `B` in `C` when `C` is nonempty, closed, and invariant under `T_η`. -/
 theorem stronglyMonotone_forwardStep_tendsto [CompleteSpace H] {C : Set H}
     (hne : C.Nonempty) (hcl : IsClosed C) {L h η : ℝ} {B : H → H}
-    (hL : IsLipschitzOnHilbert C L B) (hLpos : 0 < L)
+    (hL : IsLipschitzOnHilbert C L B)
     (hh : IsStronglyMonotoneOnHilbert C h B)
     (hη0 : 0 < η) (hη : η < 2 * h / L ^ 2)
     (hMaps : Set.MapsTo (forwardStepOp B η) C C) :
@@ -467,7 +481,7 @@ theorem stronglyMonotone_forwardStep_tendsto [CompleteSpace H] {C : Set H}
         ∀ x₀ ∈ C, (∀ k : ℕ, ‖(forwardStepOp B η)^[k] x₀ - p‖ ≤ q ^ k * ‖x₀ - p‖) ∧
           Tendsto (fun k ↦ (forwardStepOp B η)^[k] x₀) atTop (𝓝 p) := by
   obtain ⟨q, -, hq1, hcontr⟩ :=
-    stronglyMonotone_forwardStep_contraction hL hLpos hh hη0 hη
+    stronglyMonotone_forwardStep_contraction hL hh hη0 hη
   have : CompleteSpace ↥C := hcl.completeSpace_coe
   have hcw : ContractingWith q (hMaps.restrict (forwardStepOp B η) C C) := by
     refine ⟨hq1, ?_⟩

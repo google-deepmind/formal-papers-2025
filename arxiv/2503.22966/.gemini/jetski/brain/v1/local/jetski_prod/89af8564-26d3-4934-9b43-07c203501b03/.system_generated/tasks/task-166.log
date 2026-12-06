@@ -1,0 +1,8 @@
+✖ [15262/15264] Building Papers.arxiv_2503_22966.PrimeOrderNonSolvable (11s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2503_22966/PrimeOrderNonSolvable.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2503_22966/PrimeOrderNonSolvable.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2503_22966/PrimeOrderNonSolvable.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2503_22966/PrimeOrderNonSolvable.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2503_22966/PrimeOrderNonSolvable.setup.json --json
+error: Papers/arxiv_2503_22966/PrimeOrderNonSolvable.lean:1370:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+Some required targets logged failures:
+- Papers.arxiv_2503_22966.PrimeOrderNonSolvable
+error: build failed

@@ -52,7 +52,7 @@ identity on all integers `T ≥ n`, hence identically and at `T = 0`. Concrete e
 ## Source correspondence
 
 * `rooksn.tex`:
-  - Section 1.6, Theorem `\label{thm.Nabla-alg.ass}` (`lines 1636–1654`): `NablaPair`,
+  - Section 1.6, Theorem `thm.Nabla-alg.ass` (`lines 1636–1654`): `NablaPair`,
     `card_nablaPair`, `AbstractNabla`, `AbstractNabla.moduleBasis`, `basis_mul_basis`,
     `instNonUnitalRing`, `instIsScalarTower`, `instSMulCommClass`.
 
@@ -61,7 +61,7 @@ identity on all integers `T ≥ n`, hence identically and at `T = 0`. Concrete e
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_22386
 
@@ -142,6 +142,7 @@ section AdditiveModule
 variable {k : Type*} {n : ℕ}
 
 /-- Coordinate of `x : AbstractNabla k n` at `p : NablaPair n`. -/
+@[expose]
 def coeff [Zero k] (x : AbstractNabla k n) (p : NablaPair n) : k :=
   x.toFinsupp p
 
@@ -167,6 +168,7 @@ theorem ext_coeff [Zero k] {x y : AbstractNabla k n} (h : ∀ p, x.coeff p = y.c
   toFinsupp_injective (Finsupp.ext h)
 
 /-- Equivalence between `AbstractNabla k n` and `NablaPair n →₀ k`. -/
+@[expose]
 def toFinsuppEquiv [Zero k] : AbstractNabla k n ≃ (NablaPair n →₀ k) where
   toFun := toFinsupp
   invFun := ofFinsupp
@@ -196,6 +198,7 @@ noncomputable instance [AddCommGroup k] : AddCommGroup (AbstractNabla k n) :=
     (fun _ _ ↦ rfl) (fun _ _ ↦ rfl)
 
 /-- Additive equivalence between `AbstractNabla k n` and `NablaPair n →₀ k`. -/
+@[expose]
 noncomputable def toFinsuppAddEquiv [AddCommMonoid k] :
     AbstractNabla k n ≃+ (NablaPair n →₀ k) where
   toEquiv := toFinsuppEquiv
@@ -239,9 +242,11 @@ theorem toFinsupp_sum {ι : Type*} [AddCommMonoid k] (s : Finset ι)
 theorem coeff_sum {ι : Type*} [AddCommMonoid k] (s : Finset ι)
     (f : ι → AbstractNabla k n) (p : NablaPair n) :
     (∑ i ∈ s, f i).coeff p = ∑ i ∈ s, (f i).coeff p := by
-  simp [coeff]
+  rw [coeff, toFinsupp_sum, Finsupp.finsetSum_apply]
+  exact Finset.sum_congr rfl fun i _ ↦ (coeff_ofFinsupp (f i).toFinsupp p).symm
 
 /-- Single basis multiple `r • Δ_{p.left, p.right}` in `AbstractNabla k n`. -/
+@[expose]
 noncomputable def single [Zero k] (p : NablaPair n) (r : k) : AbstractNabla k n :=
   ⟨Finsupp.single p r⟩
 
@@ -256,6 +261,7 @@ theorem coeff_single [Zero k] (p q : NablaPair n) (r : k) :
   simp [coeff, Finsupp.single_apply]
 
 /-- The basis vector `Δ_{p.left, p.right}` in `AbstractNabla k n`. -/
+@[expose]
 noncomputable def basis [Semiring k] (p : NablaPair n) : AbstractNabla k n :=
   single p (1 : k)
 
@@ -282,11 +288,13 @@ theorem eq_sum_coeff_smul_basis [Semiring k] (x : AbstractNabla k n) :
   · intro hnot; exact absurd (Finset.mem_univ q) hnot
 
 /-- Canonical linear equivalence between `AbstractNabla k n` and `NablaPair n →₀ k`. -/
+@[expose]
 noncomputable def toFinsuppLinearEquiv (k : Type*) [Semiring k] (n : ℕ) :
     AbstractNabla k n ≃ₗ[k] (NablaPair n →₀ k) :=
   toFinsuppAddEquiv.linearEquiv k
 
 /-- The canonical basis `(Δ_{p.left, p.right})_{p : NablaPair n}` of `AbstractNabla k n`. -/
+@[expose]
 noncomputable def moduleBasis (k : Type*) [Semiring k] (n : ℕ) :
     Module.Basis (NablaPair n) k (AbstractNabla k n) :=
   Module.Basis.ofRepr (toFinsuppLinearEquiv k n)
@@ -305,6 +313,7 @@ end AdditiveModule
 section Multiplication
 
 /-- Integer structure constant for `Δ_{D,C} * Δ_{B,A}` at basis element `Δ_{U,V}`. -/
+@[expose]
 def mulCoeff (n : ℕ) (p₁ p₂ p : NablaPair n) : ℤ :=
   if p.left ⊆ p₁.left ∧ p.right ⊆ p₂.right then
     (omegaBC p₂.left p₁.right : ℤ) *
@@ -434,6 +443,7 @@ open AbstractNabla
 /-- Polynomial specialization of `ω_{B,C}` with variable `X` replacing `|[n] \ (B ∪ C)|`
 extension size `T`:
 `ωPoly_{B,C}(X) = |B ∩ C|! · |B \ C|! · |C \ B|! · ∏_{j=0}^{n - |B ∪ C| - 1} (X + j + 1)`. -/
+@[expose]
 noncomputable def omegaPoly {n : ℕ} (B C : Finset (Fin n)) : Polynomial ℤ :=
   Polynomial.C
     ((Nat.factorial (B ∩ C).card * Nat.factorial (B \ C).card *

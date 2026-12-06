@@ -22,28 +22,29 @@ import TauCeti.LinearAlgebra.Eigenspace.Matrix
 # Shift Selection, Splitting Choices, and SPPS Preconditioners
 
 This module formalizes Sections 4–5 and the splitting/preconditioner theory of Section 6 from
-Masoudi and Salkuyeh (2026) on top of `Papers/arxiv-2503.02361/Convergence.lean`.
+Masoudi and Salkuyeh (2026) on top of `Papers/arxiv_2503_02361/Convergence.lean`.
 
 ## Main declarations
 
 - `posDef_fromBlocks_diag`, `isAccretive_fromBlocks_diag`, `posDef_diagonal_of_posDef`: block
   diagonal HPD/PSD closure and diagonal extraction from HPD matrices.
-- `ppsIterMatrix_self_left`, `spectralRadius_ppsIterMatrix_self_left`, `ppsHalfStep_self_left`,
-  `mulVec_ppsHalfStep_self_left`, `hermitianPart_add_hermitianPart_eq`,
+- `ppsIterMatrix_self_left`, `spectralRadius_ppsIterMatrix_self_left`, `ppsStep_self_left`,
+  `mulVec_ppsStep_self_left`, `ppsHalfStep_self_left`, `mulVec_ppsHalfStep_self_left`,
+  `ppsHalfStep_self_right`, `hermitianPart_add_hermitianPart_eq`,
   `posSemidef_hermitianPart_of_isAccretive`, `posDef_hermitianPart_of_isStrictlyAccretive`,
   `posDef_real_smul_one_add_posSemidef`: Section 4 ideal shift $\Sigma = \mathcal{P}_1$ and
   Hermitian-part shift $\frac{1}{2}(\mathcal{H}_1 + \mathcal{H}_2) = \frac{1}{4}(\mathcal{A} +
-  \mathcal{A}^*)$ (`\eqref{RemS}`).
+  \mathcal{A}^*)$ (Eq. (24)).
 - `ppsN_real_smul`, `two_mul_alpha_smul_ppsN_real_smul`, `ppsN_real_smul_eq_zero_iff`,
   `phiOptAlpha`, `optAlphaStar`, `isMinOn_phiOptAlpha_optAlphaStar`,
   `phiOptAlpha_optAlphaStar_lt_of_ne`, `optAlphaStar_pos`, `optAlphaStar_real_smul_left`,
   `optAlphaStar_smul_eq_invariant`, `optAlphaStar_smul_eq_normalized`: scalar-shift remainder
-  equation `\eqref{optalpha}`, optimal parameter `\eqref{alpha2star}`, and scaling invariance.
+  equation Eq. (25), optimal parameter Eq. (26), and scaling invariance.
 - `choice_i_isPPSplitting`, `choice_i_spectralRadius_lt_one`, `choice_ii_isPPSplitting`,
   `choice_ii_ghss_isPPSplitting`, `choice_ii_ghss_spectralRadius_lt_one`,
   `choice_iii_isPPSplitting`, `choice_iii_I_smul_isPPSplitting`,
   `exists_choice_iii_strictly_reduces_spectralRadius_fin_two`: Section 5 splitting choices
-  (i)–(iii) and strict spectral-radius reduction under skew-Hermitian shifting.
+  (i)–(ii) and strict spectral-radius reduction under skew-Hermitian transfer.
 - `strictLowerPart`, `strictUpperPart`, `blockDiagPart`, `blockStrictLowerPart`,
   `blockStrictUpperPart`, `split1P1`, `split1P2`, `split2P1`, `split2P2`, `split3P1`, `split3P2`,
   `isPPSplitting_split1`, `isPPSplitting_split2`, `isPPSplitting_split3`,
@@ -57,18 +58,18 @@ Masoudi and Salkuyeh (2026) on top of `Papers/arxiv-2503.02361/Convergence.lean`
   `algPPS2Solve_eq_inv_spps2Precond_mulVec`, `approxHermitianShift`,
   `posDef_approxHermitianShift`, `posDef_spps1_approxSigma`, `posDef_diagPartialApproxSigma`,
   `posDef_spps1_diagApproxSigma`, `posDef_spps2_diagApproxSigma`: `SPPS1`/`SPPS2` four-factor
-  Schur inverses, Algorithms `alg-PPS1`/`alg-PPS2`, and approximate Hermitian shifts.
+  Schur inverses, Algorithms 6.1–6.2, and approximate Hermitian shifts.
 
 ## Source correspondence
 
 - `NMTA0134.tex` (`arXiv:2503.02361v2`):
-  - Section 4, Equations (4.1)–(4.3): `IdealAndHermitianShift`, `ShiftMatrixSelection`.
+  - Section 4, Equations (24)–(26): `IdealAndHermitianShift`, `ShiftMatrixSelection`.
   - Section 5, items (i)–(ii) and skew-shift reduction: `SplittingChoices`.
-  - Section 6, Equation (6.1), splittings (1)–(4), `SPPS1`/`SPPS2`, Algorithms 1–2, and
+  - Section 6, Equation (28), splittings (1)–(4), `SPPS1`/`SPPS2`, Algorithms 6.1–6.2, and
     approximate shifts `\Sigma`: `TriangularAndBlockSplittings`, `SPPSFactorizationsAndAlgorithms`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -146,8 +147,12 @@ private lemma spectralRadius_ppsIterMatrix_lt_one_of_ker_hermitianPart {ι : Typ
     [DecidableEq ι] {A P₁ P₂ Sigma : Matrix ι ι ℂ} (hsplit : IsPPSplitting A P₁ P₂)
     (hA : A.IsStrictlyAccretive) (hSigma : Sigma.PosDef)
     (hker : ∀ v : ι → ℂ, (P₁ + P₁ᴴ) *ᵥ v = 0 → P₁ *ᵥ v = 0) :
-    spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 :=
-  spectralRadius_lt_one_of_ker_hermitianPart_subset_ker hsplit hSigma hA fun v _ hv ↦ hker v hv
+    spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 := by
+  rw [spectralRadius_ppsIterMatrix_swap hSigma hsplit.isAccretive_left hsplit.isAccretive_right]
+  exact spectralRadius_lt_one_of_ker_hermitianPart_subset_ker
+    (isPPSplitting_iff.mpr ⟨hsplit.eq_add.trans (add_comm _ _),
+      hsplit.isAccretive_right, hsplit.isAccretive_left⟩)
+    hSigma hA fun v _ hv ↦ hker v hv
 
 end CoreAndConvergenceBridge
 
@@ -163,19 +168,61 @@ theorem ppsIterMatrix_self_left [Fintype ι] [DecidableEq ι] (P₁ P₂ : Matri
 theorem spectralRadius_ppsIterMatrix_self_left [Fintype ι] [DecidableEq ι] (P₁ P₂ : Matrix ι ι ℂ) :
     spectralRadius ℂ (ppsIterMatrix P₁ P₁ P₂) = 0 := by rw [ppsIterMatrix_self_left]; simp
 
-/-- Ideal shift `Sigma = P₁` gives `ppsHalfStep P₁ P₁ P₂ b u = (P₁ + P₂)⁻¹ *ᵥ b`. -/
-theorem ppsHalfStep_self_left [Fintype ι] [DecidableEq ι] (P₁ P₂ : Matrix ι ι ℂ) (b u : ι → ℂ) :
-    ppsHalfStep P₁ P₁ P₂ b u = (P₁ + P₂)⁻¹ *ᵥ b := by simp [ppsHalfStep_def]
+/-- Ideal shift `Sigma = P₁` gives `ppsStep P₁ P₁ P₂ b u = (P₁ + P₂)⁻¹ *ᵥ b`. -/
+theorem ppsStep_self_left [Fintype ι] [DecidableEq ι] (P₁ P₂ : Matrix ι ι ℂ) (b u : ι → ℂ) :
+    ppsStep P₁ P₁ P₂ b u = (P₁ + P₂)⁻¹ *ᵥ b := by simp [ppsStep_def]
 
-/-- Under ideal shift `Sigma = P₁`, the half-step solves `A *ᵥ u^{k+1/2} = b` directly. -/
-theorem mulVec_ppsHalfStep_self_left [Fintype ι] [DecidableEq ι] {A P₁ P₂ : Matrix ι ι ℂ}
+/-- Under ideal shift `Sigma = P₁`, the second step solves `A *ᵥ u^{k+1} = b` directly. -/
+theorem mulVec_ppsStep_self_left [Fintype ι] [DecidableEq ι] {A P₁ P₂ : Matrix ι ι ℂ}
     (hA_eq : A = P₁ + P₂) (hA : IsUnit A) (b u : ι → ℂ) :
-    A *ᵥ ppsHalfStep P₁ P₁ P₂ b u = b ∧ ppsHalfStep P₁ P₁ P₂ b u = A⁻¹ *ᵥ b := by
-  rw [ppsHalfStep_self_left, ← hA_eq]
+    A *ᵥ ppsStep P₁ P₁ P₂ b u = b ∧ ppsStep P₁ P₁ P₂ b u = A⁻¹ *ᵥ b := by
+  rw [ppsStep_self_left, ← hA_eq]
   exact ⟨by rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv A
     (A.isUnit_iff_isUnit_det.mp hA), Matrix.one_mulVec], rfl⟩
 
-/-- Average of Hermitian parts `\eqref{RemS}`:
+/-- Ideal shift `Sigma = P₁` gives
+`ppsHalfStep P₁ P₁ P₂ b u = ((2 : ℂ) • P₁)⁻¹ *ᵥ ((P₁ - P₂) *ᵥ u + b)`. -/
+theorem ppsHalfStep_self_left [Fintype ι] [DecidableEq ι] (P₁ P₂ : Matrix ι ι ℂ) (b u : ι → ℂ) :
+    ppsHalfStep P₁ P₁ P₂ b u = ((2 : ℂ) • P₁)⁻¹ *ᵥ ((P₁ - P₂) *ᵥ u + b) := by
+  simp [ppsHalfStep_def, two_smul]
+
+/-- Under ideal shift `Sigma = P₁` with `IsUnit P₁`, the half-step satisfies
+`((2 : ℂ) • P₁) *ᵥ ppsHalfStep P₁ P₁ P₂ b u = (P₁ - P₂) *ᵥ u + b`, and for `A = P₁ + P₂`
+it fixes `u` iff `A *ᵥ u = b`. -/
+theorem mulVec_ppsHalfStep_self_left [Fintype ι] [DecidableEq ι] {A P₁ P₂ : Matrix ι ι ℂ}
+    (hA_eq : A = P₁ + P₂) (hP₁ : IsUnit P₁) (b u : ι → ℂ) :
+    ((2 : ℂ) • P₁) *ᵥ ppsHalfStep P₁ P₁ P₂ b u = (P₁ - P₂) *ᵥ u + b ∧
+      (ppsHalfStep P₁ P₁ P₂ b u = u ↔ A *ᵥ u = b) := by
+  have h2P₁ : IsUnit ((2 : ℂ) • P₁) := by
+    rw [Algebra.smul_def]
+    exact ((Units.mk0 (2 : ℂ) two_ne_zero).isUnit.map (algebraMap ℂ (Matrix ι ι ℂ))).mul hP₁
+  have hdet : IsUnit ((2 : ℂ) • P₁).det := ((2 : ℂ) • P₁).isUnit_iff_isUnit_det.mp h2P₁
+  have hmul : ((2 : ℂ) • P₁) *ᵥ ppsHalfStep P₁ P₁ P₂ b u = (P₁ - P₂) *ᵥ u + b := by
+    rw [ppsHalfStep_self_left, Matrix.mulVec_mulVec,
+      Matrix.mul_nonsing_inv ((2 : ℂ) • P₁) hdet, Matrix.one_mulVec]
+  refine ⟨hmul, ?_⟩
+  constructor
+  · intro hfix
+    have h1 := congrArg (((2 : ℂ) • P₁) *ᵥ ·) hfix
+    rw [hmul, two_smul, Matrix.add_mulVec, Matrix.sub_mulVec] at h1
+    have h2 : (P₁ + P₂) *ᵥ u = b := by
+      rw [Matrix.add_mulVec]
+      ext i
+      simp only [Pi.add_apply]
+      have hi := congrFun h1 i
+      dsimp at hi
+      linear_combination -hi
+    rwa [hA_eq]
+  · intro hAu
+    apply Matrix.mulVec_injective_of_isUnit h2P₁
+    rw [hmul, two_smul, Matrix.add_mulVec, Matrix.sub_mulVec, ← hAu, hA_eq, Matrix.add_mulVec]
+    abel
+
+/-- Ideal shift `Sigma = P₂` gives `ppsHalfStep P₂ P₁ P₂ b u = (P₁ + P₂)⁻¹ *ᵥ b`. -/
+theorem ppsHalfStep_self_right [Fintype ι] [DecidableEq ι] (P₁ P₂ : Matrix ι ι ℂ) (b u : ι → ℂ) :
+    ppsHalfStep P₂ P₁ P₂ b u = (P₁ + P₂)⁻¹ *ᵥ b := by simp [ppsHalfStep_def, add_comm]
+
+/-- Average of Hermitian parts (Eq. (24)):
 `(1 / 2) • (H₁ + H₂) = (1 / 4) • (A + Aᴴ)` when `A = P₁ + P₂`. -/
 theorem hermitianPart_add_hermitianPart_eq {A P₁ P₂ : Matrix ι ι ℂ} (hA : A = P₁ + P₂) :
     let H₁ : Matrix ι ι ℂ := (1 / 2 : ℂ) • (P₁ + P₁ᴴ)
@@ -213,7 +260,7 @@ variable {ι : Type*} [Fintype ι]
 theorem ppsN_real_smul [DecidableEq ι] {α : ℝ} (hα : α ≠ 0) {Q : Matrix ι ι ℂ} (hQ : IsUnit Q)
     {A P₁ P₂ : Matrix ι ι ℂ} (hA : A = P₁ + P₂) :
     ppsN ((α : ℂ) • Q) P₁ P₂ =
-      ((α / 2 : ℝ) : ℂ) • Q - (1 / 2 : ℂ) • A + ((1 / (2 * α) : ℝ) : ℂ) • (P₂ * Q⁻¹ * P₁) := by
+      ((α / 2 : ℝ) : ℂ) • Q - (1 / 2 : ℂ) • A + ((1 / (2 * α) : ℝ) : ℂ) • (P₁ * Q⁻¹ * P₂) := by
   have hαc : (α : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hα
   have hdetQ := Q.isUnit_iff_isUnit_det.mp hQ
   simp only [ppsN_def, inv_smul_matrix hαc, Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul,
@@ -222,36 +269,36 @@ theorem ppsN_real_smul [DecidableEq ι] {α : ℝ} (hα : α ≠ 0) {Q : Matrix 
   ext i j; simp only [Matrix.smul_apply, Matrix.sub_apply, Matrix.add_apply, smul_eq_mul]
   push_cast; field_simp; ring
 
-/-- Cleared remainder identity `2α • ppsN (α • Q) P₁ P₂ = α² Q + P₂ Q⁻¹ P₁ - α A`. -/
+/-- Cleared remainder identity `2α • ppsN (α • Q) P₁ P₂ = α² Q + P₁ Q⁻¹ P₂ - α A`. -/
 theorem two_mul_alpha_smul_ppsN_real_smul [DecidableEq ι] {α : ℝ} (hα : α ≠ 0)
     {Q : Matrix ι ι ℂ} (hQ : IsUnit Q) {A P₁ P₂ : Matrix ι ι ℂ} (hA : A = P₁ + P₂) :
     ((2 * α : ℝ) : ℂ) • ppsN ((α : ℂ) • Q) P₁ P₂ =
-      ((α ^ 2 : ℝ) : ℂ) • Q + P₂ * Q⁻¹ * P₁ - (α : ℂ) • A := by
+      ((α ^ 2 : ℝ) : ℂ) • Q + P₁ * Q⁻¹ * P₂ - (α : ℂ) • A := by
   rw [ppsN_real_smul hα hQ hA]
   ext i j; simp only [Matrix.smul_apply, Matrix.sub_apply, Matrix.add_apply, smul_eq_mul]
   push_cast; field_simp; ring
 
-/-- Equivalence `\eqref{optalpha}`: `ppsN (α • Q) P₁ P₂ = 0` iff
-`α² Q + P₂ Q⁻¹ P₁ = α A` (`α ≠ 0`, `IsUnit Q`). -/
+/-- Equivalence (Eq. (25)): `ppsN (α • Q) P₁ P₂ = 0` iff
+`α² Q + P₁ Q⁻¹ P₂ = α A` (`α ≠ 0`, `IsUnit Q`). -/
 theorem ppsN_real_smul_eq_zero_iff [DecidableEq ι] {α : ℝ} (hα : α ≠ 0) {Q : Matrix ι ι ℂ}
     (hQ : IsUnit Q) {A P₁ P₂ : Matrix ι ι ℂ} (hA : A = P₁ + P₂) :
-    ppsN ((α : ℂ) • Q) P₁ P₂ = 0 ↔ ((α ^ 2 : ℝ) : ℂ) • Q + P₂ * Q⁻¹ * P₁ = (α : ℂ) • A := by
+    ppsN ((α : ℂ) • Q) P₁ P₂ = 0 ↔ ((α ^ 2 : ℝ) : ℂ) • Q + P₁ * Q⁻¹ * P₂ = (α : ℂ) • A := by
   have h2α : ((2 * α : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (mul_ne_zero two_ne_zero hα)
   rw [← smul_eq_zero_iff_right h2α, two_mul_alpha_smul_ppsN_real_smul hα hQ hA, sub_eq_zero]
 
-/-- Frobenius-norm scalar objective `φ(α) := α² ‖Q‖_F + ‖P₂ Q⁻¹ P₁‖_F - α ‖A‖_F`. -/
+/-- Frobenius-norm scalar objective `φ(α) := α² ‖Q‖_F + ‖P₁ Q⁻¹ P₂‖_F - α ‖A‖_F`. -/
 def phiOptAlpha [DecidableEq ι] (Q P₁ P₂ A : Matrix ι ι ℂ) (α : ℝ) : ℝ :=
-  α ^ 2 * ‖Q‖ + ‖P₂ * Q⁻¹ * P₁‖ - α * ‖A‖
+  α ^ 2 * ‖Q‖ + ‖P₁ * Q⁻¹ * P₂‖ - α * ‖A‖
 
 /-- Definitional formula for `phiOptAlpha`. -/
 theorem phiOptAlpha_def [DecidableEq ι] (Q P₁ P₂ A : Matrix ι ι ℂ) (α : ℝ) :
-    phiOptAlpha Q P₁ P₂ A α = α ^ 2 * ‖Q‖ + ‖P₂ * Q⁻¹ * P₁‖ - α * ‖A‖ := rfl
+    phiOptAlpha Q P₁ P₂ A α = α ^ 2 * ‖Q‖ + ‖P₁ * Q⁻¹ * P₂‖ - α * ‖A‖ := by rfl
 
-/-- Optimal shift scalar `\eqref{alpha2star}`: `α_* := ‖A‖_F / (2 ‖Q‖_F)`. -/
+/-- Optimal shift scalar (Eq. (26)): `α_* := ‖A‖_F / (2 ‖Q‖_F)`. -/
 def optAlphaStar (Q A : Matrix ι ι ℂ) : ℝ := ‖A‖ / (2 * ‖Q‖)
 
 /-- Definitional formula for `optAlphaStar`. -/
-theorem optAlphaStar_def (Q A : Matrix ι ι ℂ) : optAlphaStar Q A = ‖A‖ / (2 * ‖Q‖) := rfl
+theorem optAlphaStar_def (Q A : Matrix ι ι ℂ) : optAlphaStar Q A = ‖A‖ / (2 * ‖Q‖) := by rfl
 
 /-- Completing-the-square identity `φ(α) = φ(α_*) + ‖Q‖_F (α - α_*)²` (`Q ≠ 0`). -/
 theorem phiOptAlpha_eq_min_add_sq [DecidableEq ι] {Q : Matrix ι ι ℂ} (hQ : Q ≠ 0)
@@ -397,8 +444,9 @@ theorem choice_ii_ghss_spectralRadius_lt_one {A G K Sigma : Matrix ι ι ℂ}
       show K + S + (Kᴴ + -S) = K + Kᴴ by abel]
     exact Matrix.isStrictlyAccretive_iff_posDef_add_conjTranspose.mp hK_pd
 
-/-- Choice (iii) skew-Hermitian transfer: if `(P₁', P₂')` is a PP splitting of `A` and `S` is
-skew-Hermitian, then `(P₁' + S, P₂' - S)` is also a PP splitting of `A`. -/
+/-- Skew-Hermitian transfer (retained beyond Section 5 (i)–(ii) of `NMTA0134.tex`): if
+`(P₁', P₂')` is a PP splitting of `A` and `S` is skew-Hermitian, then `(P₁' + S, P₂' - S)` is also
+a PP splitting of `A`. -/
 theorem choice_iii_isPPSplitting {A P₁' P₂' S : Matrix ι ι ℂ}
     (hsplit : IsPPSplitting A P₁' P₂') (hS : Sᴴ = -S) :
     IsPPSplitting A (P₁' + S) (P₂' - S) := by
@@ -408,7 +456,8 @@ theorem choice_iii_isPPSplitting {A P₁' P₂' S : Matrix ι ι ℂ}
   rw [sub_eq_add_neg]
   exact isAccretive_add hsplit.isAccretive_right (isAccretive_of_skewHermitian hnegS)
 
-/-- Choice (iii) with `S = i • H` for any Hermitian matrix `H`. -/
+/-- Skew-Hermitian transfer with `S = i • H` for any Hermitian matrix `H` (retained beyond Section 5
+(i)–(ii) of `NMTA0134.tex`). -/
 theorem choice_iii_I_smul_isPPSplitting {A P₁' P₂' H : Matrix ι ι ℂ}
     (hsplit : IsPPSplitting A P₁' P₂') (hH : H.IsHermitian) :
     IsPPSplitting A (P₁' + Complex.I • H) (P₂' - Complex.I • H) :=
@@ -416,7 +465,7 @@ theorem choice_iii_I_smul_isPPSplitting {A P₁' P₂' H : Matrix ι ι ℂ}
     (by rw [Matrix.conjTranspose_smul, Complex.star_def, Complex.conj_I, hH.eq, neg_smul])
 
 /-- Concrete `Fin 2` witness demonstrating that shifting a PP splitting by a skew-Hermitian matrix
-via choice (iii) can strictly reduce `ρ(Γ_PPS)`. -/
+via skew-Hermitian transfer can strictly reduce `ρ(Γ_PPS)`. -/
 theorem exists_choice_iii_strictly_reduces_spectralRadius_fin_two :
     ∃ A P₁' P₂' S : Matrix (Fin 2) (Fin 2) ℂ,
       IsPPSplitting A P₁' P₂' ∧ Sᴴ = -S ∧ IsPPSplitting A (P₁' + S) (P₂' - S) ∧
@@ -464,11 +513,11 @@ def strictLowerPart [LinearOrder ι] [Zero R] (A : Matrix ι ι R) : Matrix ι �
 
 /-- Definitional formula for `strictLowerPart`. -/
 theorem strictLowerPart_def [LinearOrder ι] [Zero R] (A : Matrix ι ι R) :
-    strictLowerPart A = Matrix.of fun i j ↦ if j < i then A i j else 0 := rfl
+    strictLowerPart A = Matrix.of fun i j ↦ if j < i then A i j else 0 := by rfl
 
 /-- Entry formula for `strictLowerPart`. -/
 @[simp, grind =] theorem strictLowerPart_apply [LinearOrder ι] [Zero R] (A : Matrix ι ι R)
-    (i j : ι) : strictLowerPart A i j = if j < i then A i j else 0 := rfl
+    (i j : ι) : strictLowerPart A i j = if j < i then A i j else 0 := by rfl
 
 /-- Strictly upper triangular part `U_A` of a matrix indexed by a linear order. -/
 def strictUpperPart [LinearOrder ι] [Zero R] (A : Matrix ι ι R) : Matrix ι ι R :=
@@ -476,11 +525,11 @@ def strictUpperPart [LinearOrder ι] [Zero R] (A : Matrix ι ι R) : Matrix ι �
 
 /-- Definitional formula for `strictUpperPart`. -/
 theorem strictUpperPart_def [LinearOrder ι] [Zero R] (A : Matrix ι ι R) :
-    strictUpperPart A = Matrix.of fun i j ↦ if i < j then A i j else 0 := rfl
+    strictUpperPart A = Matrix.of fun i j ↦ if i < j then A i j else 0 := by rfl
 
 /-- Entry formula for `strictUpperPart`. -/
 @[simp, grind =] theorem strictUpperPart_apply [LinearOrder ι] [Zero R] (A : Matrix ι ι R)
-    (i j : ι) : strictUpperPart A i j = if i < j then A i j else 0 := rfl
+    (i j : ι) : strictUpperPart A i j = if i < j then A i j else 0 := by rfl
 
 /-- Relationship between `strictLowerPart` and `Matrix.strictLowerNegPart`. -/
 theorem strictLowerPart_eq_neg_strictLowerNegPart [LinearOrder ι] [AddGroup R]
@@ -525,7 +574,7 @@ def blockDiagPart [Zero R] (M : Matrix (ι ⊕ κ) (ι ⊕ κ) R) : Matrix (ι �
 
 /-- Definitional formula for `blockDiagPart`. -/
 theorem blockDiagPart_def [Zero R] (M : Matrix (ι ⊕ κ) (ι ⊕ κ) R) :
-    blockDiagPart M = Matrix.fromBlocks M.toBlocks₁₁ 0 0 M.toBlocks₂₂ := rfl
+    blockDiagPart M = Matrix.fromBlocks M.toBlocks₁₁ 0 0 M.toBlocks₂₂ := by rfl
 
 /-- Block strictly lower part `BL_M = [[0, 0], [M₂₁, 0]]` of a `2 × 2` block matrix. -/
 def blockStrictLowerPart [Zero R] (M : Matrix (ι ⊕ κ) (ι ⊕ κ) R) : Matrix (ι ⊕ κ) (ι ⊕ κ) R :=
@@ -533,7 +582,7 @@ def blockStrictLowerPart [Zero R] (M : Matrix (ι ⊕ κ) (ι ⊕ κ) R) : Matri
 
 /-- Definitional formula for `blockStrictLowerPart`. -/
 theorem blockStrictLowerPart_def [Zero R] (M : Matrix (ι ⊕ κ) (ι ⊕ κ) R) :
-    blockStrictLowerPart M = Matrix.fromBlocks 0 0 M.toBlocks₂₁ 0 := rfl
+    blockStrictLowerPart M = Matrix.fromBlocks 0 0 M.toBlocks₂₁ 0 := by rfl
 
 /-- Block strictly upper part `BU_M = [[0, M₁₂], [0, 0]]` of a `2 × 2` block matrix. -/
 def blockStrictUpperPart [Zero R] (M : Matrix (ι ⊕ κ) (ι ⊕ κ) R) : Matrix (ι ⊕ κ) (ι ⊕ κ) R :=
@@ -541,22 +590,22 @@ def blockStrictUpperPart [Zero R] (M : Matrix (ι ⊕ κ) (ι ⊕ κ) R) : Matri
 
 /-- Definitional formula for `blockStrictUpperPart`. -/
 theorem blockStrictUpperPart_def [Zero R] (M : Matrix (ι ⊕ κ) (ι ⊕ κ) R) :
-    blockStrictUpperPart M = Matrix.fromBlocks 0 M.toBlocks₁₂ 0 0 := rfl
+    blockStrictUpperPart M = Matrix.fromBlocks 0 M.toBlocks₁₂ 0 0 := by rfl
 
 /-- Evaluation of `blockDiagPart` on `Matrix.fromBlocks`. -/
 @[simp, grind =] theorem blockDiagPart_fromBlocks [Zero R] (A : Matrix ι ι R) (B : Matrix ι κ R)
     (C : Matrix κ ι R) (D : Matrix κ κ R) :
-    blockDiagPart (Matrix.fromBlocks A B C D) = Matrix.fromBlocks A 0 0 D := rfl
+    blockDiagPart (Matrix.fromBlocks A B C D) = Matrix.fromBlocks A 0 0 D := by rfl
 
 /-- Evaluation of `blockStrictLowerPart` on `Matrix.fromBlocks`. -/
 @[simp, grind =] theorem blockStrictLowerPart_fromBlocks [Zero R] (A : Matrix ι ι R)
     (B : Matrix ι κ R) (C : Matrix κ ι R) (D : Matrix κ κ R) :
-    blockStrictLowerPart (Matrix.fromBlocks A B C D) = Matrix.fromBlocks 0 0 C 0 := rfl
+    blockStrictLowerPart (Matrix.fromBlocks A B C D) = Matrix.fromBlocks 0 0 C 0 := by rfl
 
 /-- Evaluation of `blockStrictUpperPart` on `Matrix.fromBlocks`. -/
 @[simp, grind =] theorem blockStrictUpperPart_fromBlocks [Zero R] (A : Matrix ι ι R)
     (B : Matrix ι κ R) (C : Matrix κ ι R) (D : Matrix κ κ R) :
-    blockStrictUpperPart (Matrix.fromBlocks A B C D) = Matrix.fromBlocks 0 B 0 0 := rfl
+    blockStrictUpperPart (Matrix.fromBlocks A B C D) = Matrix.fromBlocks 0 B 0 0 := by rfl
 
 /-- Block decomposition `M = blockDiagPart M + blockStrictLowerPart M + blockStrictUpperPart M`. -/
 theorem eq_blockDiagPart_add_blockStrictLowerPart_add_blockStrictUpperPart [AddCommMonoid R]
@@ -590,25 +639,25 @@ def split3P2 (_A : Matrix ι ι ℂ) : Matrix ι ι ℂ := 0
 
 /-- Definitional formula for `split1P1`. -/
 theorem split1P1_def [LinearOrder ι] (A : Matrix ι ι ℂ) :
-    split1P1 A = A.diagPart + strictLowerPart A + (strictUpperPart A)ᴴ := rfl
+    split1P1 A = A.diagPart + strictLowerPart A + (strictUpperPart A)ᴴ := by rfl
 
 /-- Definitional formula for `split1P2`. -/
 theorem split1P2_def [LinearOrder ι] (A : Matrix ι ι ℂ) :
-    split1P2 A = strictUpperPart A - (strictUpperPart A)ᴴ := rfl
+    split1P2 A = strictUpperPart A - (strictUpperPart A)ᴴ := by rfl
 
 /-- Definitional formula for `split2P1`. -/
 theorem split2P1_def (M : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ) :
-    split2P1 M = blockDiagPart M + blockStrictLowerPart M + (blockStrictUpperPart M)ᴴ := rfl
+    split2P1 M = blockDiagPart M + blockStrictLowerPart M + (blockStrictUpperPart M)ᴴ := by rfl
 
 /-- Definitional formula for `split2P2`. -/
 theorem split2P2_def (M : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ) :
-    split2P2 M = blockStrictUpperPart M - (blockStrictUpperPart M)ᴴ := rfl
+    split2P2 M = blockStrictUpperPart M - (blockStrictUpperPart M)ᴴ := by rfl
 
 /-- Definitional formula for `split3P1`. -/
-theorem split3P1_def (A : Matrix ι ι ℂ) : split3P1 A = A := rfl
+theorem split3P1_def (A : Matrix ι ι ℂ) : split3P1 A = A := by rfl
 
 /-- Definitional formula for `split3P2`. -/
-theorem split3P2_def (A : Matrix ι ι ℂ) : split3P2 A = 0 := rfl
+theorem split3P2_def (A : Matrix ι ι ℂ) : split3P2 A = 0 := by rfl
 
 /-- Additive identity `split1P1 A + split1P2 A = A`. -/
 theorem split1P1_add_split1P2 [LinearOrder ι] (A : Matrix ι ι ℂ) :
@@ -692,7 +741,7 @@ theorem btss_reduces_to_pss_hss_of_skew_offDiag [Fintype ι] [DecidableEq ι] [F
     let M := Matrix.fromBlocks A B (-Bᴴ) D
     split2P1 M = Matrix.fromBlocks A 0 0 D ∧ split2P2 M = Matrix.fromBlocks 0 B (-Bᴴ) 0 ∧
       (∀ α : ℝ, 0 < α → ppsPrecond ((α : ℂ) • 1) (split2P1 M) (split2P2 M) =
-        (α⁻¹ : ℂ) • (((α : ℂ) • 1 + split2P2 M) * ((α : ℂ) • 1 + split2P1 M))) ∧
+        (α⁻¹ : ℂ) • (((α : ℂ) • 1 + split2P1 M) * ((α : ℂ) • 1 + split2P2 M))) ∧
       (A.IsHermitian → D.IsHermitian →
         split2P1 M = (1 / 2 : ℂ) • (M + Mᴴ) ∧ split2P2 M = (1 / 2 : ℂ) • (M - Mᴴ)) := by
   intro M
@@ -718,19 +767,19 @@ section SPPSFactorizationsAndAlgorithms
 
 variable {ι κ : Type*}
 
-/-- First summand `[[A, B], [C, 0]]` of the SPPS1 splitting. -/
-def spps1P1 (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) :
+/-- First summand `[[0, 0], [0, D]]` of the SPPS1 splitting. -/
+def spps1P1 (D : Matrix κ κ ℂ) : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ := Matrix.fromBlocks 0 0 0 D
+
+/-- Second summand `[[A, B], [C, 0]]` of the SPPS1 splitting. -/
+def spps1P2 (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) :
     Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ := Matrix.fromBlocks A B C 0
 
-/-- Second summand `[[0, 0], [0, D]]` of the SPPS1 splitting. -/
-def spps1P2 (D : Matrix κ κ ℂ) : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ := Matrix.fromBlocks 0 0 0 D
+/-- First summand `[[A, 0], [0, 0]]` of the SPPS2 splitting. -/
+def spps2P1 (A : Matrix ι ι ℂ) : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ := Matrix.fromBlocks A 0 0 0
 
-/-- First summand `[[0, B], [C, D]]` of the SPPS2 splitting. -/
-def spps2P1 (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) (D : Matrix κ κ ℂ) :
+/-- Second summand `[[0, B], [C, D]]` of the SPPS2 splitting. -/
+def spps2P2 (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) (D : Matrix κ κ ℂ) :
     Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ := Matrix.fromBlocks 0 B C D
-
-/-- Second summand `[[A, 0], [0, 0]]` of the SPPS2 splitting. -/
-def spps2P2 (A : Matrix ι ι ℂ) : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ := Matrix.fromBlocks A 0 0 0
 
 /-- Block-diagonal shift matrix `diag(α Q₁, α Q₂)`. -/
 def blockScalarHpdSigma (α : ℝ) (Q₁ : Matrix ι ι ℂ) (Q₂ : Matrix κ κ ℂ) :
@@ -750,53 +799,53 @@ def spps2Schur [Fintype ι] [DecidableEq ι] (α : ℝ) (B : Matrix ι κ ℂ) (
 def spps1Precond [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (α : ℝ)
     (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) (D : Matrix κ κ ℂ)
     (Q₁ : Matrix ι ι ℂ) (Q₂ : Matrix κ κ ℂ) : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ :=
-  ppsPrecond (blockScalarHpdSigma α Q₁ Q₂) (spps1P1 A B C) (spps1P2 D)
+  ppsPrecond (blockScalarHpdSigma α Q₁ Q₂) (spps1P1 D) (spps1P2 A B C)
 
 /-- Preconditioner `P_SPPS2` induced by SPPS2. -/
 def spps2Precond [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (α : ℝ)
     (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) (D : Matrix κ κ ℂ)
     (Q₁ : Matrix ι ι ℂ) (Q₂ : Matrix κ κ ℂ) : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ :=
-  ppsPrecond (blockScalarHpdSigma α Q₁ Q₂) (spps2P1 B C D) (spps2P2 A)
+  ppsPrecond (blockScalarHpdSigma α Q₁ Q₂) (spps2P1 A) (spps2P2 B C D)
 
 /-- Definitional formula for `spps1P1`. -/
-theorem spps1P1_def (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) :
-    spps1P1 A B C = Matrix.fromBlocks A B C 0 := rfl
+theorem spps1P1_def (D : Matrix κ κ ℂ) : spps1P1 (ι := ι) D = Matrix.fromBlocks 0 0 0 D := by rfl
 
 /-- Definitional formula for `spps1P2`. -/
-theorem spps1P2_def (D : Matrix κ κ ℂ) : spps1P2 (ι := ι) D = Matrix.fromBlocks 0 0 0 D := rfl
+theorem spps1P2_def (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) :
+    spps1P2 A B C = Matrix.fromBlocks A B C 0 := by rfl
 
 /-- Definitional formula for `spps2P1`. -/
-theorem spps2P1_def (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) (D : Matrix κ κ ℂ) :
-    spps2P1 B C D = Matrix.fromBlocks 0 B C D := rfl
+theorem spps2P1_def (A : Matrix ι ι ℂ) : spps2P1 (κ := κ) A = Matrix.fromBlocks A 0 0 0 := by rfl
 
 /-- Definitional formula for `spps2P2`. -/
-theorem spps2P2_def (A : Matrix ι ι ℂ) : spps2P2 (κ := κ) A = Matrix.fromBlocks A 0 0 0 := rfl
+theorem spps2P2_def (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) (D : Matrix κ κ ℂ) :
+    spps2P2 B C D = Matrix.fromBlocks 0 B C D := by rfl
 
 /-- Definitional formula for `blockScalarHpdSigma`. -/
 theorem blockScalarHpdSigma_def (α : ℝ) (Q₁ : Matrix ι ι ℂ) (Q₂ : Matrix κ κ ℂ) :
-    blockScalarHpdSigma α Q₁ Q₂ = Matrix.fromBlocks ((α : ℂ) • Q₁) 0 0 ((α : ℂ) • Q₂) := rfl
+    blockScalarHpdSigma α Q₁ Q₂ = Matrix.fromBlocks ((α : ℂ) • Q₁) 0 0 ((α : ℂ) • Q₂) := by rfl
 
 /-- Definitional formula for `spps1Schur`. -/
 theorem spps1Schur_def [Fintype κ] [DecidableEq κ] (α : ℝ) (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ)
     (C : Matrix κ ι ℂ) (Q₁ : Matrix ι ι ℂ) (Q₂ : Matrix κ κ ℂ) :
-    spps1Schur α A B C Q₁ Q₂ = A + (α : ℂ) • Q₁ - (α⁻¹ : ℂ) • (B * Q₂⁻¹ * C) := rfl
+    spps1Schur α A B C Q₁ Q₂ = A + (α : ℂ) • Q₁ - (α⁻¹ : ℂ) • (B * Q₂⁻¹ * C) := by rfl
 
 /-- Definitional formula for `spps2Schur`. -/
 theorem spps2Schur_def [Fintype ι] [DecidableEq ι] (α : ℝ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ)
     (D : Matrix κ κ ℂ) (Q₁ : Matrix ι ι ℂ) (Q₂ : Matrix κ κ ℂ) :
-    spps2Schur α B C D Q₁ Q₂ = D + (α : ℂ) • Q₂ - (α⁻¹ : ℂ) • (C * Q₁⁻¹ * B) := rfl
+    spps2Schur α B C D Q₁ Q₂ = D + (α : ℂ) • Q₂ - (α⁻¹ : ℂ) • (C * Q₁⁻¹ * B) := by rfl
 
 /-- Definitional formula for `spps1Precond`. -/
 theorem spps1Precond_def [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (α : ℝ)
     (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) (D : Matrix κ κ ℂ)
     (Q₁ : Matrix ι ι ℂ) (Q₂ : Matrix κ κ ℂ) : spps1Precond α A B C D Q₁ Q₂ =
-      ppsPrecond (blockScalarHpdSigma α Q₁ Q₂) (spps1P1 A B C) (spps1P2 D) := rfl
+      ppsPrecond (blockScalarHpdSigma α Q₁ Q₂) (spps1P1 D) (spps1P2 A B C) := by rfl
 
 /-- Definitional formula for `spps2Precond`. -/
 theorem spps2Precond_def [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (α : ℝ)
     (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) (D : Matrix κ κ ℂ)
     (Q₁ : Matrix ι ι ℂ) (Q₂ : Matrix κ κ ℂ) : spps2Precond α A B C D Q₁ Q₂ =
-      ppsPrecond (blockScalarHpdSigma α Q₁ Q₂) (spps2P1 B C D) (spps2P2 A) := rfl
+      ppsPrecond (blockScalarHpdSigma α Q₁ Q₂) (spps2P1 A) (spps2P2 B C D) := by rfl
 
 /-- `blockScalarHpdSigma α Q₁ Q₂` is HPD when `0 < α` and `Q₁, Q₂` are HPD. -/
 theorem posDef_blockScalarHpdSigma [Finite ι] [Finite κ] {α : ℝ} (hα : 0 < α)
@@ -804,34 +853,34 @@ theorem posDef_blockScalarHpdSigma [Finite ι] [Finite κ] {α : ℝ} (hα : 0 <
     (blockScalarHpdSigma α Q₁ Q₂).PosDef :=
   posDef_fromBlocks_diag (real_smul_posDef hα hQ₁) (real_smul_posDef hα hQ₂)
 
-/-- SPPS1 gives a PP splitting of `[[A, B], [C, D]]` whenever `[[A, B], [C, 0]]` and `D` are
+/-- SPPS1 gives a PP splitting of `[[A, B], [C, D]]` whenever `D` and `[[A, B], [C, 0]]` are
 accretive. -/
 theorem isPPSplitting_spps1 [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     {A : Matrix ι ι ℂ} {B : Matrix ι κ ℂ} {C : Matrix κ ι ℂ} {D : Matrix κ κ ℂ}
-    (h1 : (spps1P1 A B C).IsAccretive) (hD : D.IsAccretive) :
-    IsPPSplitting (Matrix.fromBlocks A B C D) (spps1P1 A B C) (spps1P2 D) :=
-  isPPSplitting_iff.mpr ⟨by ext (i | i) (j | j) <;> simp [spps1P1, spps1P2], h1, by
-    simpa [spps1P2] using isAccretive_fromBlocks_diag (isAccretive_zero (ι := ι)) hD⟩
+    (hD : D.IsAccretive) (h2 : (spps1P2 A B C).IsAccretive) :
+    IsPPSplitting (Matrix.fromBlocks A B C D) (spps1P1 D) (spps1P2 A B C) :=
+  isPPSplitting_iff.mpr ⟨by ext (i | i) (j | j) <;> simp [spps1P1, spps1P2], by
+    simpa [spps1P1] using isAccretive_fromBlocks_diag (isAccretive_zero (ι := ι)) hD, h2⟩
 
-/-- SPPS2 gives a PP splitting of `[[A, B], [C, D]]` whenever `[[0, B], [C, D]]` and `A` are
+/-- SPPS2 gives a PP splitting of `[[A, B], [C, D]]` whenever `A` and `[[0, B], [C, D]]` are
 accretive. -/
 theorem isPPSplitting_spps2 [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     {A : Matrix ι ι ℂ} {B : Matrix ι κ ℂ} {C : Matrix κ ι ℂ} {D : Matrix κ κ ℂ}
-    (h1 : (spps2P1 B C D).IsAccretive) (hA : A.IsAccretive) :
-    IsPPSplitting (Matrix.fromBlocks A B C D) (spps2P1 B C D) (spps2P2 A) :=
-  isPPSplitting_iff.mpr ⟨by ext (i | i) (j | j) <;> simp [spps2P1, spps2P2], h1, by
-    simpa [spps2P2] using isAccretive_fromBlocks_diag hA (isAccretive_zero (ι := κ))⟩
+    (hA : A.IsAccretive) (h2 : (spps2P2 B C D).IsAccretive) :
+    IsPPSplitting (Matrix.fromBlocks A B C D) (spps2P1 A) (spps2P2 B C D) :=
+  isPPSplitting_iff.mpr ⟨by ext (i | i) (j | j) <;> simp [spps2P1, spps2P2], by
+    simpa [spps2P1] using isAccretive_fromBlocks_diag hA (isAccretive_zero (ι := κ)), h2⟩
 
 /-- Invertibility of the SPPS1 Schur complement `spps1Schur α A B C Q₁ Q₂`. -/
 theorem isUnit_spps1Schur [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     {α : ℝ} (hα : 0 < α) {A : Matrix ι ι ℂ} {B : Matrix ι κ ℂ} {C : Matrix κ ι ℂ}
     {Q₁ : Matrix ι ι ℂ} {Q₂ : Matrix κ κ ℂ} (hQ₁ : Q₁.PosDef) (hQ₂ : Q₂.PosDef)
-    (h1 : (spps1P1 A B C).IsAccretive) : IsUnit (spps1Schur α A B C Q₁ Q₂) := by
-  have hU := isUnit_posDef_add_isAccretive (posDef_blockScalarHpdSigma hα hQ₁ hQ₂) h1
+    (h2 : (spps1P2 A B C).IsAccretive) : IsUnit (spps1Schur α A B C Q₁ Q₂) := by
+  have hU := isUnit_posDef_add_isAccretive (posDef_blockScalarHpdSigma hα hQ₁ hQ₂) h2
   obtain ⟨_⟩ := (isStrictlyAccretive_of_posDef (real_smul_posDef hα hQ₂)).isUnit.nonempty_invertible
-  have hblk : blockScalarHpdSigma α Q₁ Q₂ + spps1P1 A B C =
+  have hblk : blockScalarHpdSigma α Q₁ Q₂ + spps1P2 A B C =
       Matrix.fromBlocks (A + (α : ℂ) • Q₁) B C ((α : ℂ) • Q₂) := by
-    ext (i | i) (j | j) <;> simp [blockScalarHpdSigma, spps1P1, add_comm]
+    ext (i | i) (j | j) <;> simp [blockScalarHpdSigma, spps1P2, add_comm]
   rw [hblk, Matrix.isUnit_fromBlocks_iff_of_invertible₂₂, Matrix.invOf_eq_nonsing_inv,
     inv_smul_matrix (Complex.ofReal_ne_zero.mpr hα.ne'), Matrix.mul_smul, Matrix.smul_mul] at hU
   exact hU
@@ -840,12 +889,12 @@ theorem isUnit_spps1Schur [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableE
 theorem isUnit_spps2Schur [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     {α : ℝ} (hα : 0 < α) {B : Matrix ι κ ℂ} {C : Matrix κ ι ℂ} {D : Matrix κ κ ℂ}
     {Q₁ : Matrix ι ι ℂ} {Q₂ : Matrix κ κ ℂ} (hQ₁ : Q₁.PosDef) (hQ₂ : Q₂.PosDef)
-    (h1 : (spps2P1 B C D).IsAccretive) : IsUnit (spps2Schur α B C D Q₁ Q₂) := by
-  have hU := isUnit_posDef_add_isAccretive (posDef_blockScalarHpdSigma hα hQ₁ hQ₂) h1
+    (h2 : (spps2P2 B C D).IsAccretive) : IsUnit (spps2Schur α B C D Q₁ Q₂) := by
+  have hU := isUnit_posDef_add_isAccretive (posDef_blockScalarHpdSigma hα hQ₁ hQ₂) h2
   obtain ⟨_⟩ := (isStrictlyAccretive_of_posDef (real_smul_posDef hα hQ₁)).isUnit.nonempty_invertible
-  have hblk : blockScalarHpdSigma α Q₁ Q₂ + spps2P1 B C D =
+  have hblk : blockScalarHpdSigma α Q₁ Q₂ + spps2P2 B C D =
       Matrix.fromBlocks ((α : ℂ) • Q₁) B C (D + (α : ℂ) • Q₂) := by
-    ext (i | i) (j | j) <;> simp [blockScalarHpdSigma, spps2P1, add_comm]
+    ext (i | i) (j | j) <;> simp [blockScalarHpdSigma, spps2P2, add_comm]
   rw [hblk, Matrix.isUnit_fromBlocks_iff_of_invertible₁₁, Matrix.invOf_eq_nonsing_inv,
     inv_smul_matrix (Complex.ofReal_ne_zero.mpr hα.ne'), Matrix.mul_smul, Matrix.smul_mul] at hU
   exact hU
@@ -869,32 +918,32 @@ private lemma mul_inv_smul_left_eq [Fintype ι] [DecidableEq ι] {α : ℝ} (hα
 theorem inv_spps1Precond_eq [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     {α : ℝ} (hα : 0 < α) (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ)
     {D : Matrix κ κ ℂ} {Q₁ : Matrix ι ι ℂ} {Q₂ : Matrix κ κ ℂ}
-    (hQ₁ : Q₁.PosDef) (hQ₂ : Q₂.PosDef) (h1 : (spps1P1 A B C).IsAccretive)
-    (hD : D.IsAccretive) :
+    (hQ₁ : Q₁.PosDef) (hQ₂ : Q₂.PosDef) (hD : D.IsAccretive)
+    (h2 : (spps1P2 A B C).IsAccretive) :
     (spps1Precond α A B C D Q₁ Q₂)⁻¹ =
       Matrix.fromBlocks 1 0 (-(α⁻¹ : ℂ) • (Q₂⁻¹ * C)) 1 *
       Matrix.fromBlocks (spps1Schur α A B C Q₁ Q₂)⁻¹ 0 0 1 *
       Matrix.fromBlocks 1 (-B) 0 1 * Matrix.fromBlocks 1 0 0 (D + (α : ℂ) • Q₂)⁻¹ := by
-  let S := blockScalarHpdSigma α Q₁ Q₂; let P₁ := spps1P1 A B C
-  let P₂ : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ := spps1P2 D
+  let S := blockScalarHpdSigma α Q₁ Q₂; let P₁ : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ := spps1P1 D
+  let P₂ := spps1P2 A B C
   have hSig := posDef_blockScalarHpdSigma hα hQ₁ hQ₂
-  have hP₂ : P₂.IsAccretive := by
-    simpa [P₂, spps1P2] using isAccretive_fromBlocks_diag (isAccretive_zero (ι := ι)) hD
-  have hdet₁ := (S + P₁).isUnit_iff_isUnit_det.mp (isUnit_posDef_add_isAccretive hSig h1)
+  have hP₁ : P₁.IsAccretive := by
+    simpa [P₁, spps1P1] using isAccretive_fromBlocks_diag (isAccretive_zero (ι := ι)) hD
+  have hdet₂ := (S + P₂).isUnit_iff_isUnit_det.mp (isUnit_posDef_add_isAccretive hSig h2)
   have hU₁ := (isStrictlyAccretive_of_posDef (real_smul_posDef hα hQ₁)).isUnit
   have hU_D : IsUnit (D + (α : ℂ) • Q₂) := by
     rw [add_comm]
     exact (isStrictlyAccretive_posDef_add_isAccretive (real_smul_posDef hα hQ₂) hD).isUnit
   have hdetS₁ := (spps1Schur α A B C Q₁ Q₂).isUnit_iff_isUnit_det.mp
-    (isUnit_spps1Schur hα hQ₁ hQ₂ h1)
-  have hinv₂ :
-      S * (S + P₂)⁻¹ = Matrix.fromBlocks 1 0 0 (((α : ℂ) • Q₂) * (D + (α : ℂ) • Q₂)⁻¹) := by
-    rw [show S + P₂ = Matrix.fromBlocks ((α : ℂ) • Q₁) 0 0 (D + (α : ℂ) • Q₂) by
-      ext (i | i) (j | j) <;> simp [S, P₂, blockScalarHpdSigma, spps1P2, add_comm],
+    (isUnit_spps1Schur hα hQ₁ hQ₂ h2)
+  have hinv₁ :
+      S * (S + P₁)⁻¹ = Matrix.fromBlocks 1 0 0 (((α : ℂ) • Q₂) * (D + (α : ℂ) • Q₂)⁻¹) := by
+    rw [show S + P₁ = Matrix.fromBlocks ((α : ℂ) • Q₁) 0 0 (D + (α : ℂ) • Q₂) by
+      ext (i | i) (j | j) <;> simp [S, P₁, blockScalarHpdSigma, spps1P1, add_comm],
       inv_fromBlocks_diag hU₁ hU_D]
     dsimp only [S]; rw [blockScalarHpdSigma_def, Matrix.fromBlocks_multiply,
       Matrix.mul_nonsing_inv _ (((α : ℂ) • Q₁).isUnit_iff_isUnit_det.mp hU₁)]; simp
-  have hprod : (S + P₁) * (Matrix.fromBlocks 1 0 (-(α⁻¹ : ℂ) • (Q₂⁻¹ * C)) 1 *
+  have hprod : (S + P₂) * (Matrix.fromBlocks 1 0 (-(α⁻¹ : ℂ) • (Q₂⁻¹ * C)) 1 *
       Matrix.fromBlocks (spps1Schur α A B C Q₁ Q₂)⁻¹ 0 0 1 *
       Matrix.fromBlocks 1 (-B) 0 1) = Matrix.fromBlocks 1 0 0 ((α : ℂ) • Q₂) := by
     have hQ₂C := mul_inv_smul_left_eq hα hQ₂ C
@@ -903,8 +952,8 @@ theorem inv_spps1Precond_eq [Fintype ι] [DecidableEq ι] [Fintype κ] [Decidabl
       rw [Matrix.smul_mul, Matrix.mul_smul, ← Matrix.mul_assoc B (Q₂⁻¹ * C),
         ← Matrix.mul_assoc B Q₂⁻¹ C, ← Matrix.smul_mul, ← Matrix.sub_mul, ← spps1Schur_def,
         Matrix.mul_nonsing_inv _ hdetS₁]
-    rw [show S + P₁ = Matrix.fromBlocks (A + (α : ℂ) • Q₁) B C ((α : ℂ) • Q₂) by
-      ext (i | i) (j | j) <;> simp [S, P₁, blockScalarHpdSigma, spps1P1, add_comm]]
+    rw [show S + P₂ = Matrix.fromBlocks (A + (α : ℂ) • Q₁) B C ((α : ℂ) • Q₂) by
+      ext (i | i) (j | j) <;> simp [S, P₂, blockScalarHpdSigma, spps1P2, add_comm]]
     simp only [Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.mul_one, Matrix.one_mul,
       add_zero, zero_add, Matrix.mul_neg]
     congr 1
@@ -922,43 +971,43 @@ theorem inv_spps1Precond_eq [Fintype ι] [DecidableEq ι] [Fintype κ] [Decidabl
     · simp only [neg_smul, Matrix.neg_mul, neg_neg, Matrix.mul_add, Matrix.mul_one]
       rw [← Matrix.mul_assoc ((α : ℂ) • Q₂), ← Matrix.mul_assoc ((α : ℂ) • Q₂), hQ₂C,
         ← Matrix.mul_assoc C, neg_add_cancel_left]
-  rw [spps1Precond_def, inv_ppsPrecond_eq hSig h1 hP₂, Matrix.mul_assoc _ S, hinv₂,
+  rw [spps1Precond_def, inv_ppsPrecond_eq hSig hP₁ h2, Matrix.mul_assoc _ S, hinv₁,
     show Matrix.fromBlocks (1 : Matrix ι ι ℂ) 0 0 (((α : ℂ) • Q₂) * (D + (α : ℂ) • Q₂)⁻¹) =
       Matrix.fromBlocks 1 0 0 ((α : ℂ) • Q₂) * Matrix.fromBlocks 1 0 0 (D + (α : ℂ) • Q₂)⁻¹ by
         simp [Matrix.fromBlocks_multiply], ← Matrix.mul_assoc,
-    show (S + P₁)⁻¹ * Matrix.fromBlocks 1 0 0 ((α : ℂ) • Q₂) = _ from by
-      rw [← hprod, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hdet₁, Matrix.one_mul]]
+    show (S + P₂)⁻¹ * Matrix.fromBlocks 1 0 0 ((α : ℂ) • Q₂) = _ from by
+      rw [← hprod, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hdet₂, Matrix.one_mul]]
 
 /-- Four-factor block UDL inverse factorization of `spps2Precond`. -/
 theorem inv_spps2Precond_eq [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     {α : ℝ} (hα : 0 < α) {A : Matrix ι ι ℂ} (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ)
     (D : Matrix κ κ ℂ) {Q₁ : Matrix ι ι ℂ} {Q₂ : Matrix κ κ ℂ}
-    (hQ₁ : Q₁.PosDef) (hQ₂ : Q₂.PosDef) (h1 : (spps2P1 B C D).IsAccretive)
-    (hA : A.IsAccretive) :
+    (hQ₁ : Q₁.PosDef) (hQ₂ : Q₂.PosDef) (hA : A.IsAccretive)
+    (h2 : (spps2P2 B C D).IsAccretive) :
     (spps2Precond α A B C D Q₁ Q₂)⁻¹ =
       Matrix.fromBlocks 1 (-(α⁻¹ : ℂ) • (Q₁⁻¹ * B)) 0 1 *
       Matrix.fromBlocks 1 0 0 (spps2Schur α B C D Q₁ Q₂)⁻¹ *
       Matrix.fromBlocks 1 0 (-C) 1 * Matrix.fromBlocks (A + (α : ℂ) • Q₁)⁻¹ 0 0 1 := by
-  let S := blockScalarHpdSigma α Q₁ Q₂; let P₁ := spps2P1 B C D
-  let P₂ : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ := spps2P2 A
+  let S := blockScalarHpdSigma α Q₁ Q₂; let P₁ : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ := spps2P1 A
+  let P₂ := spps2P2 B C D
   have hSig := posDef_blockScalarHpdSigma hα hQ₁ hQ₂
-  have hP₂ : P₂.IsAccretive := by
-    simpa [P₂, spps2P2] using isAccretive_fromBlocks_diag hA (isAccretive_zero (ι := κ))
-  have hdet₁ := (S + P₁).isUnit_iff_isUnit_det.mp (isUnit_posDef_add_isAccretive hSig h1)
+  have hP₁ : P₁.IsAccretive := by
+    simpa [P₁, spps2P1] using isAccretive_fromBlocks_diag hA (isAccretive_zero (ι := κ))
+  have hdet₂ := (S + P₂).isUnit_iff_isUnit_det.mp (isUnit_posDef_add_isAccretive hSig h2)
   have hU₂ := (isStrictlyAccretive_of_posDef (real_smul_posDef hα hQ₂)).isUnit
   have hU_A : IsUnit (A + (α : ℂ) • Q₁) := by
     rw [add_comm]
     exact (isStrictlyAccretive_posDef_add_isAccretive (real_smul_posDef hα hQ₁) hA).isUnit
   have hdetS₂ := (spps2Schur α B C D Q₁ Q₂).isUnit_iff_isUnit_det.mp
-    (isUnit_spps2Schur hα hQ₁ hQ₂ h1)
-  have hinv₂ :
-      S * (S + P₂)⁻¹ = Matrix.fromBlocks (((α : ℂ) • Q₁) * (A + (α : ℂ) • Q₁)⁻¹) 0 0 1 := by
-    rw [show S + P₂ = Matrix.fromBlocks (A + (α : ℂ) • Q₁) 0 0 ((α : ℂ) • Q₂) by
-      ext (i | i) (j | j) <;> simp [S, P₂, blockScalarHpdSigma, spps2P2, add_comm],
+    (isUnit_spps2Schur hα hQ₁ hQ₂ h2)
+  have hinv₁ :
+      S * (S + P₁)⁻¹ = Matrix.fromBlocks (((α : ℂ) • Q₁) * (A + (α : ℂ) • Q₁)⁻¹) 0 0 1 := by
+    rw [show S + P₁ = Matrix.fromBlocks (A + (α : ℂ) • Q₁) 0 0 ((α : ℂ) • Q₂) by
+      ext (i | i) (j | j) <;> simp [S, P₁, blockScalarHpdSigma, spps2P1, add_comm],
       inv_fromBlocks_diag hU_A hU₂]
     dsimp only [S]; rw [blockScalarHpdSigma_def, Matrix.fromBlocks_multiply,
       Matrix.mul_nonsing_inv _ (((α : ℂ) • Q₂).isUnit_iff_isUnit_det.mp hU₂)]; simp
-  have hprod : (S + P₁) * (Matrix.fromBlocks 1 (-(α⁻¹ : ℂ) • (Q₁⁻¹ * B)) 0 1 *
+  have hprod : (S + P₂) * (Matrix.fromBlocks 1 (-(α⁻¹ : ℂ) • (Q₁⁻¹ * B)) 0 1 *
       Matrix.fromBlocks 1 0 0 (spps2Schur α B C D Q₁ Q₂)⁻¹ *
       Matrix.fromBlocks 1 0 (-C) 1) = Matrix.fromBlocks ((α : ℂ) • Q₁) 0 0 1 := by
     have hQ₁B := mul_inv_smul_left_eq hα hQ₁ B
@@ -967,8 +1016,8 @@ theorem inv_spps2Precond_eq [Fintype ι] [DecidableEq ι] [Fintype κ] [Decidabl
       rw [Matrix.smul_mul, Matrix.mul_smul, ← Matrix.mul_assoc C (Q₁⁻¹ * B),
         ← Matrix.mul_assoc C Q₁⁻¹ B, ← Matrix.smul_mul, ← Matrix.sub_mul, ← spps2Schur_def,
         Matrix.mul_nonsing_inv _ hdetS₂]
-    rw [show S + P₁ = Matrix.fromBlocks ((α : ℂ) • Q₁) B C (D + (α : ℂ) • Q₂) by
-      ext (i | i) (j | j) <;> simp [S, P₁, blockScalarHpdSigma, spps2P1, add_comm]]
+    rw [show S + P₂ = Matrix.fromBlocks ((α : ℂ) • Q₁) B C (D + (α : ℂ) • Q₂) by
+      ext (i | i) (j | j) <;> simp [S, P₂, blockScalarHpdSigma, spps2P2, add_comm]]
     simp only [Matrix.fromBlocks_multiply, Matrix.mul_zero, Matrix.mul_one, Matrix.one_mul,
       add_zero, zero_add, Matrix.mul_neg]
     congr 1
@@ -988,14 +1037,14 @@ theorem inv_spps2Precond_eq [Fintype ι] [DecidableEq ι] [Fintype κ] [Decidabl
         _ = (D + (α : ℂ) • Q₂) * ((spps2Schur α B C D Q₁ Q₂)⁻¹ * C) := by
               rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_assoc, sub_add_cancel]
     · rw [neg_smul, Matrix.neg_mul, Matrix.mul_neg, ← sub_eq_neg_add, hsch]
-  rw [spps2Precond_def, inv_ppsPrecond_eq hSig h1 hP₂, Matrix.mul_assoc _ S, hinv₂,
+  rw [spps2Precond_def, inv_ppsPrecond_eq hSig hP₁ h2, Matrix.mul_assoc _ S, hinv₁,
     show Matrix.fromBlocks (((α : ℂ) • Q₁) * (A + (α : ℂ) • Q₁)⁻¹) 0 0 (1 : Matrix κ κ ℂ) =
       Matrix.fromBlocks ((α : ℂ) • Q₁) 0 0 1 * Matrix.fromBlocks (A + (α : ℂ) • Q₁)⁻¹ 0 0 1 by
         simp [Matrix.fromBlocks_multiply], ← Matrix.mul_assoc,
-    show (S + P₁)⁻¹ * Matrix.fromBlocks ((α : ℂ) • Q₁) 0 0 1 = _ from by
-      rw [← hprod, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hdet₁, Matrix.one_mul]]
+    show (S + P₂)⁻¹ * Matrix.fromBlocks ((α : ℂ) • Q₁) 0 0 1 = _ from by
+      rw [← hprod, ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hdet₂, Matrix.one_mul]]
 
-/-- Four-step Schur-complement solver corresponding to Algorithm `alg-PPS1`. -/
+/-- Four-step Schur-complement solver corresponding to Algorithm 6.1. -/
 def algPPS1Solve [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (α : ℝ)
     (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) (D : Matrix κ κ ℂ)
     (Q₁ : Matrix ι ι ℂ) (Q₂ : Matrix κ κ ℂ) (r : ι ⊕ κ → ℂ) : ι ⊕ κ → ℂ :=
@@ -1003,7 +1052,7 @@ def algPPS1Solve [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (α
   let z₁ := (spps1Schur α A B C Q₁ Q₂)⁻¹ *ᵥ (r ∘ Sum.inl - B *ᵥ y)
   Sum.elim z₁ (y - (α⁻¹ : ℂ) • (Q₂⁻¹ *ᵥ (C *ᵥ z₁)))
 
-/-- Four-step Schur-complement solver corresponding to Algorithm `alg-PPS2`. -/
+/-- Four-step Schur-complement solver corresponding to Algorithm 6.2. -/
 def algPPS2Solve [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (α : ℝ)
     (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ) (C : Matrix κ ι ℂ) (D : Matrix κ κ ℂ)
     (Q₁ : Matrix ι ι ℂ) (Q₂ : Matrix κ κ ℂ) (r : ι ⊕ κ → ℂ) : ι ⊕ κ → ℂ :=
@@ -1018,7 +1067,7 @@ theorem algPPS1Solve_def [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq
     algPPS1Solve α A B C D Q₁ Q₂ r =
       let y := (D + (α : ℂ) • Q₂)⁻¹ *ᵥ (r ∘ Sum.inr)
       let z₁ := (spps1Schur α A B C Q₁ Q₂)⁻¹ *ᵥ (r ∘ Sum.inl - B *ᵥ y)
-      Sum.elim z₁ (y - (α⁻¹ : ℂ) • (Q₂⁻¹ *ᵥ (C *ᵥ z₁))) := rfl
+      Sum.elim z₁ (y - (α⁻¹ : ℂ) • (Q₂⁻¹ *ᵥ (C *ᵥ z₁))) := by rfl
 
 /-- Definitional formula for `algPPS2Solve`. -/
 theorem algPPS2Solve_def [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] (α : ℝ)
@@ -1027,16 +1076,16 @@ theorem algPPS2Solve_def [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq
     algPPS2Solve α A B C D Q₁ Q₂ r =
       let x := (A + (α : ℂ) • Q₁)⁻¹ *ᵥ (r ∘ Sum.inl)
       let z₂ := (spps2Schur α B C D Q₁ Q₂)⁻¹ *ᵥ (r ∘ Sum.inr - C *ᵥ x)
-      Sum.elim (x - (α⁻¹ : ℂ) • (Q₁⁻¹ *ᵥ (B *ᵥ z₂))) z₂ := rfl
+      Sum.elim (x - (α⁻¹ : ℂ) • (Q₁⁻¹ *ᵥ (B *ᵥ z₂))) z₂ := by rfl
 
 /-- Exact equivalence `algPPS1Solve α A B C D Q₁ Q₂ r = (spps1Precond α A B C D Q₁ Q₂)⁻¹ *ᵥ r`. -/
 theorem algPPS1Solve_eq_inv_spps1Precond_mulVec [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] {α : ℝ} (hα : 0 < α) (A : Matrix ι ι ℂ) (B : Matrix ι κ ℂ)
     (C : Matrix κ ι ℂ) {D : Matrix κ κ ℂ} {Q₁ : Matrix ι ι ℂ} {Q₂ : Matrix κ κ ℂ}
-    (hQ₁ : Q₁.PosDef) (hQ₂ : Q₂.PosDef) (h1 : (spps1P1 A B C).IsAccretive)
-    (hD : D.IsAccretive) (r : ι ⊕ κ → ℂ) :
+    (hQ₁ : Q₁.PosDef) (hQ₂ : Q₂.PosDef) (hD : D.IsAccretive)
+    (h2 : (spps1P2 A B C).IsAccretive) (r : ι ⊕ κ → ℂ) :
     algPPS1Solve α A B C D Q₁ Q₂ r = (spps1Precond α A B C D Q₁ Q₂)⁻¹ *ᵥ r := by
-  rw [inv_spps1Precond_eq hα A B C hQ₁ hQ₂ h1 hD, algPPS1Solve_def]
+  rw [inv_spps1Precond_eq hα A B C hQ₁ hQ₂ hD h2, algPPS1Solve_def]
   conv_rhs => rw [show r = Sum.elim (r ∘ Sum.inl) (r ∘ Sum.inr) by ext x; cases x <;> rfl]
   simp only [← Matrix.mulVec_mulVec, Matrix.fromBlocks_mulVec, Matrix.neg_mulVec,
     Matrix.smul_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr, Matrix.one_mulVec,
@@ -1047,10 +1096,10 @@ theorem algPPS1Solve_eq_inv_spps1Precond_mulVec [Fintype ι] [DecidableEq ι] [F
 theorem algPPS2Solve_eq_inv_spps2Precond_mulVec [Fintype ι] [DecidableEq ι] [Fintype κ]
     [DecidableEq κ] {α : ℝ} (hα : 0 < α) {A : Matrix ι ι ℂ} (B : Matrix ι κ ℂ)
     (C : Matrix κ ι ℂ) (D : Matrix κ κ ℂ) {Q₁ : Matrix ι ι ℂ} {Q₂ : Matrix κ κ ℂ}
-    (hQ₁ : Q₁.PosDef) (hQ₂ : Q₂.PosDef) (h1 : (spps2P1 B C D).IsAccretive)
-    (hA : A.IsAccretive) (r : ι ⊕ κ → ℂ) :
+    (hQ₁ : Q₁.PosDef) (hQ₂ : Q₂.PosDef) (hA : A.IsAccretive)
+    (h2 : (spps2P2 B C D).IsAccretive) (r : ι ⊕ κ → ℂ) :
     algPPS2Solve α A B C D Q₁ Q₂ r = (spps2Precond α A B C D Q₁ Q₂)⁻¹ *ᵥ r := by
-  rw [inv_spps2Precond_eq hα B C D hQ₁ hQ₂ h1 hA, algPPS2Solve_def]
+  rw [inv_spps2Precond_eq hα B C D hQ₁ hQ₂ hA h2, algPPS2Solve_def]
   conv_rhs => rw [show r = Sum.elim (r ∘ Sum.inl) (r ∘ Sum.inr) by ext x; cases x <;> rfl]
   simp only [← Matrix.mulVec_mulVec, Matrix.fromBlocks_mulVec, Matrix.neg_mulVec,
     Matrix.smul_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr, Matrix.one_mulVec,
@@ -1063,7 +1112,7 @@ def approxHermitianShift [DecidableEq ι] (ε : ℝ) (A : Matrix ι ι ℂ) : Ma
 
 /-- Definitional formula for `approxHermitianShift`. -/
 theorem approxHermitianShift_def [DecidableEq ι] (ε : ℝ) (A : Matrix ι ι ℂ) :
-    approxHermitianShift ε A = (1 / 2 : ℂ) • (A + Aᴴ) + (ε : ℂ) • 1 := rfl
+    approxHermitianShift ε A = (1 / 2 : ℂ) • (A + Aᴴ) + (ε : ℂ) • 1 := by rfl
 
 /-- `approxHermitianShift ε A` is HPD whenever `0 < ε` and `A` is accretive. -/
 theorem posDef_approxHermitianShift [Fintype ι] [DecidableEq ι] {ε : ℝ} (hε : 0 < ε)

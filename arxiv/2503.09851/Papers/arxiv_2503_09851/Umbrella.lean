@@ -12,8 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2503_09851.Anisotropy
-public import Papers.arxiv_2503_09851.Peanut
-public import Papers.arxiv_2503_09851.VonMisesFisher
+import Papers.arxiv_2503_09851.Peanut
+import Papers.arxiv_2503_09851.VonMisesFisher
 
 /-!
 # Moments and Fractional Anisotropy of General von Mises–Fisher and Peanut Distributions
@@ -28,14 +28,14 @@ Root export module for the Lean 4 formalization of:
 * `Papers.arxiv_2503_09851.VonMisesFisher`: expectation and variance-covariance matrix of the
   $n$-dimensional unimodal and bimodal von Mises–Fisher distributions, half-integer modified
   Bessel ratio identities, and three-dimensional
-  $\coth$ specializations (`\eqref{bessel_formula2}`, `\eqref{bessel_formula3}`).
+  $\coth$ specializations (Eqs. (23)–(24)).
 * `Papers.arxiv_2503_09851.Peanut`: antipodal vanishing of expectation and all odd moments for
   even spherical densities of the form $F(\theta^T A \theta)$ or $F(\theta^T A^{-1} \theta)$
-  (`\label{Ezero}`, including the ODF and Bingham forms), fourth-moment polarization on
+  (Lemma 3.1, including the ODF Eq. (25) and Bingham Eq. (26) forms), fourth-moment polarization on
   $\mathbb{S}^{n-1}$, and the expectation and variance-covariance matrix of the $n$-dimensional
   peanut distribution.
 * `Papers.arxiv_2503_09851.Anisotropy`: velocity-jump diffusion tensor
-  `\label{diff_tensor_def}`, two- and three-dimensional fractional anisotropy indices
+  (Definition 4.1, Eq. (30)), two- and three-dimensional fractional anisotropy indices
   $\mathrm{FA}_2, \mathrm{FA}_3$ and anisotropy ratio $R$, eigenvalues and
   uniform anisotropy bounds for the peanut distribution, and eigenvalues,
   bounds, and small/large-concentration asymptotic limits for the bimodal von Mises–Fisher
@@ -48,7 +48,7 @@ namespace Papers.arxiv_2503_09851
 
 open Real
 
-/-- Machine-checked counterexample to the printed sign in `\eqref{FA3_peanut}` (`main.tex:495`,
+/-- Machine-checked counterexample to the printed sign in Eq. (36) (`main.tex:495`,
 `arXiv:2503.09851v1`): for $A = I_3$ ($\hat{\lambda}_1 = \hat{\lambda}_2 = \hat{\lambda}_3 = 1$,
 $\mathrm{tr}(A) = 3$), the true three-dimensional fractional anisotropy is $0$, whereas the
 printed expression with $+ \hat{\lambda}_2$ in the first numerator term evaluates to

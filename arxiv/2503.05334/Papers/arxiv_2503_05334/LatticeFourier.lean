@@ -61,7 +61,7 @@ decomposition used in Sections 2 and 3 of `median_main.tex`. The unboundedness r
 by $\varphi(N)$ at a fixed exponent $\lambda$ requires an $\varepsilon$-slack adjustment.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal BigOperators ComplexConjugate Real Interval
 open MeasureTheory Set Finset
@@ -74,12 +74,13 @@ section LatticeGenerators
 
 /-- Admissible rank-1 lattice generator coordinates modulo $N$:
 $G_N = \{a \in \{1, \dots, N\} : \gcd(a, N) = 1\}$. -/
+@[nolint defsWithUnderscore]
 def coprimeUnits (N : ℕ) : Finset ℕ :=
   (Finset.Icc 1 N).filter fun a ↦ Nat.Coprime a N
 
 /-- Definitional equation for `coprimeUnits`. -/
 lemma coprimeUnits_def (N : ℕ) :
-    coprimeUnits N = (Finset.Icc 1 N).filter fun a ↦ Nat.Coprime a N := rfl
+    coprimeUnits N = (Finset.Icc 1 N).filter fun a ↦ Nat.Coprime a N := by rfl
 
 /-- Membership characterization for `coprimeUnits`. -/
 @[simp, grind =]
@@ -139,12 +140,13 @@ theorem card_coprimeUnits (N : ℕ) : (coprimeUnits N).card = N.totient := by
   exact Nat.filter_coprime_Ico_eq_totient N 1
 
 /-- The $s$-dimensional admissible generating vector set $G_N^s \subset \mathbb{N}^s$. -/
+@[nolint defsWithUnderscore]
 def coprimeVectors (s N : ℕ) : Finset (Fin s → ℕ) :=
   Fintype.piFinset fun _ ↦ coprimeUnits N
 
 /-- Definitional equation for `coprimeVectors`. -/
 lemma coprimeVectors_def (s N : ℕ) :
-    coprimeVectors s N = Fintype.piFinset fun _ ↦ coprimeUnits N := rfl
+    coprimeVectors s N = Fintype.piFinset fun _ ↦ coprimeUnits N := by rfl
 
 /-- Membership characterization for `coprimeVectors`. -/
 @[simp, grind =]
@@ -163,20 +165,22 @@ theorem card_coprimeVectors (s N : ℕ) : (coprimeVectors s N).card = N.totient 
   simp [card_coprimeUnits]
 
 /-- Uniform probability measure on `coprimeUnits N` (for $N \ne 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def coprimeUnitMeasure (N : ℕ) : Measure ℕ :=
   Measure.uniformOfFinset (coprimeUnits N)
 
 /-- Definitional equation for `coprimeUnitMeasure`. -/
 lemma coprimeUnitMeasure_def (N : ℕ) :
-    coprimeUnitMeasure N = Measure.uniformOfFinset (coprimeUnits N) := rfl
+    coprimeUnitMeasure N = Measure.uniformOfFinset (coprimeUnits N) := by rfl
 
 /-- Uniform probability measure on `coprimeVectors s N` (for $N \ne 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def coprimeVectorMeasure (s N : ℕ) : Measure (Fin s → ℕ) :=
   Measure.uniformOfFinset (coprimeVectors s N)
 
 /-- Definitional equation for `coprimeVectorMeasure`. -/
 lemma coprimeVectorMeasure_def (s N : ℕ) :
-    coprimeVectorMeasure s N = Measure.uniformOfFinset (coprimeVectors s N) := rfl
+    coprimeVectorMeasure s N = Measure.uniformOfFinset (coprimeVectors s N) := by rfl
 
 private lemma isProbabilityMeasure_uniformOfFinset {α : Type*} [MeasurableSpace α]
     [MeasurableSingletonClass α] {S : Finset α} (hS : S.Nonempty) :
@@ -381,6 +385,7 @@ section ModularOrthogonality
 
 /-- Congruence condition $\sum_{j \in u} h_j z_j \equiv 0 \pmod{N}$ for a coordinate subset
 $u \subseteq \{0, \dots, s - 1\}$. -/
+@[nolint defsWithUnderscore]
 def latticeDotZero {s : ℕ} {u : Finset (Fin s)} (h : u → ℤ) (z : Fin s → ℕ) (N : ℕ) : Prop :=
   (N : ℤ) ∣ ∑ j : u, h j * (z j.1 : ℤ)
 
@@ -389,6 +394,7 @@ lemma latticeDotZero_def {s : ℕ} {u : Finset (Fin s)} (h : u → ℤ) (z : Fin
     latticeDotZero h z N ↔ (N : ℤ) ∣ ∑ j : u, h j * (z j.1 : ℤ) := Iff.rfl
 
 /-- Decidability instance for `latticeDotZero`. -/
+@[nolint defsWithUnderscore]
 instance decidableLatticeDotZero {s : ℕ} {u : Finset (Fin s)} (h : u → ℤ) (z : Fin s → ℕ)
     (N : ℕ) : Decidable (latticeDotZero h z N) :=
   inferInstanceAs (Decidable ((N : ℤ) ∣ ∑ j : u, h j * (z j.1 : ℤ)))
@@ -424,6 +430,7 @@ theorem sum_exp_div_eq_ite_dvd (N : ℕ) [NeZero N] (k : ℤ) :
     simp [hzero]
 
 /-- Equivalence between `coprimeUnits N` and `(ZMod N)ˣ` for $N \ne 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def coprimeUnitsEquivZModUnits (N : ℕ) [NeZero N] :
     coprimeUnits N ≃ (ZMod N)ˣ where
   toFun a := ZMod.unitOfCoprime a.1 (coprime_of_mem_coprimeUnits a.2)
@@ -881,12 +888,13 @@ section CircleParseval
 
 /-- Symmetric one-dimensional shift-overlap kernel
 `shiftWindow p u = max (p - u) 0 + max (p - (1 - u)) 0 - p ^ 2`. -/
+@[nolint defsWithUnderscore]
 def shiftWindow (p : ℝ) (u : ℝ) : ℝ :=
   max (p - u) 0 + max (p - (1 - u)) 0 - p ^ 2
 
 /-- Definitional equation for `shiftWindow`. -/
 lemma shiftWindow_def (p u : ℝ) :
-    shiftWindow p u = max (p - u) 0 + max (p - (1 - u)) 0 - p ^ 2 := rfl
+    shiftWindow p u = max (p - u) 0 + max (p - (1 - u)) 0 - p ^ 2 := by rfl
 
 /-- At shift $0$, `shiftWindow p 0 = p * (1 - p)` for $p \in [0, 1]$. -/
 @[simp]
@@ -1042,13 +1050,14 @@ theorem integral_shiftIndicator_mul {p : ℝ} (hp : p ∈ Icc (0 : ℝ) 1) (u : 
 
 /-- Centered step function on the unit circle `UnitAddCircle`, lifting
 $\Delta \mapsto p - \mathbf{1}_{\le p}(\Delta)$ from $[0, 1)$ to $\mathbb{R}/\mathbb{Z}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def centeredStepCircle (p : ℝ) : UnitAddCircle → ℂ :=
   AddCircle.liftIco 1 0 fun Δ : ℝ ↦ ((p - if Δ ≤ p then (1 : ℝ) else 0 : ℝ) : ℂ)
 
 /-- Definitional equation for `centeredStepCircle`. -/
 lemma centeredStepCircle_def (p : ℝ) :
     centeredStepCircle p =
-      AddCircle.liftIco 1 0 fun Δ : ℝ ↦ ((p - if Δ ≤ p then (1 : ℝ) else 0 : ℝ) : ℂ) := rfl
+      AddCircle.liftIco 1 0 fun Δ : ℝ ↦ ((p - if Δ ≤ p then (1 : ℝ) else 0 : ℝ) : ℂ) := by rfl
 
 private lemma measurable_centeredStepCircle (p : ℝ) : Measurable (centeredStepCircle p) := by
   let φ : ℝ → ℂ := fun Δ ↦ ((p - if Δ ≤ p then (1 : ℝ) else 0 : ℝ) : ℂ)

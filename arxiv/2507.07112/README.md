@@ -38,7 +38,7 @@ The notes below record two minor formula discrepancies identified in `main_arxiv
 - **Source**: https://arxiv.org/abs/2507.07112 (`arXiv:2507.07112`); arXiv `math.AP` (2025-09-19)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification
 
@@ -48,9 +48,9 @@ All definitions, geometric constructions, stepwise Pfaffian integration theorems
 
 | Module | Source Section | Contents |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2507_07112.lean` | Umbrella | Public export of all formalization modules |
 | `Papers/arxiv_2507_07112/CInfStructure.lean` | Section 2 (Def. 1, Step 1) | Jet space $J^{m-1}(\mathbb{R}, \mathbb{R})$, smooth constant-rank involutive distributions, exterior calculus and volume form $\boldsymbol{\Omega}$, prolongation–integral-curve equivalence, `IsCInfStructureOn`, Pfaffian $1$-forms $\omega_1, \ldots, \omega_m$, and kernel filtration |
-| `Papers/arxiv_2507_07112/PfaffianIntegration.lean` | Section 2 (Steps 2–7) | Equivalence of $dI_m \wedge \omega_m = 0$ with the linear homogeneous first-order PDE system, local Frobenius existence of first integrals, level-set pullbacks, inductive reduction chains, and parametric and implicit general ODE solution theorems |
+| `Papers/arxiv_2507_07112/PfaffianLocal.lean` | Section 2 (Steps 2–7) | Local Euclidean differential-geometry helpers: Frobenius first integrals, level-set parametrizations, pullback distribution frames, 1D local inverse theorem, $1$-form wedge/pullback criteria, and ODE solution congruence |
+| `Papers/arxiv_2507_07112/PfaffianIntegration.lean` | Section 2 (Steps 2–7) | Equivalence of $dI_m \wedge \omega_m = 0$ with the linear homogeneous first-order PDE system, local Frobenius existence of $I_m$ and arbitrary reduction stages $I_k, \iota_k$, inductive `PfaffianReductionChain` construction, pullback annihilation, and general parametric (via local reparametrization) and implicit ODE solution theorems |
 | `Papers/arxiv_2507_07112/TravelingWave.lean` | Section 3 | Equivalence between traveling-wave solutions $u(x, t) = y(x - ct)$ of $u_t + u_{xxx} + a(u)u_x = 0$ and the third-order ODE $-c y_1 + y_3 + a(y) y_1 = 0$, Lie symmetry $\partial_z$, determining PDEs for $X_2 = \partial_{y_1} + \eta \partial_{y_2}$, verification of the $\mathcal{C}^\infty$-structure for $\eta = y_1 / y$, explicit $1$-forms $\omega_1, \omega_2, \omega_3$, stepwise integrals $I_3, I_2, I_1$, and implicit/inverse traveling-wave solutions |
 | `Papers/arxiv_2507_07112/ParticularCases.lean` | Section 4 (4.1) | First-integral differential-equation verification bridge, explicit $\mathrm{sech}^2$ ($c > 0$) and $\mathrm{sec}^2$ ($c < 0$) traveling-wave families for classical KdV ($a(u) = 6u$), and the counterexample and adjusted formulation for the Subsection 4.1 first-integral formula |
 | `Papers/arxiv_2507_07112/NonlinearCases.lean` | Section 4 (4.2–4.5) | Explicit traveling-wave families for power-law gKdV ($a(u) = u^n / n$, including the counterexample and adjusted formulation for $c < 0$), Schamel--KdV ($a(u) = \alpha \sqrt{u} + \beta u$), Gardner ($a(u) = 2\alpha u - \beta u^2$), and modified KdV ($a(u) = u^2$) |

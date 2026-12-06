@@ -15,7 +15,7 @@ import Mathlib.Topology.MetricSpace.Contracting
 /-!
 # Refined Matrix-Equation Perturbation Bounds for the QX Decomposition
 
-This module proves Theorem 2.1 (`\label{thm2.1}`, equations `(2.1)`–`(2.15)`) of
+This module proves Theorem 2.1 (equations `(2.1)`–`(2.15)`) of
 `arXiv:2502.04698v1` for the `QX` decomposition of centrosymmetric matrices via the refined
 matrix-equation approach under standard Lean axioms. Remarks `2.16`–`2.18`, Section 2.2 Remark
 `(2.33)`–`(2.35)`, and the source discrepancy counterexamples are formalized in
@@ -37,8 +37,8 @@ matrix-equation approach under standard Lean axioms. Remarks `2.16`–`2.18`, Se
 - **Theorem 2.1**:
   - `frobNorm_deltaX_le_of_centroPosDiag` and `frobNorm_deltaX_le`: perturbation bound `(2.2)` on
     `frobNorm ΔX` with constant `Real.sqrt 6 + Real.sqrt 3`.
-  - `frobNorm_deltaQ_le_of_centroPosDiag` and `frobNorm_deltaQ_le`: perturbation bound `(2.3)` on
-    `frobNorm ΔQ` for general rectangular `m ≥ n` centrosymmetric matrices.
+  - `frobNorm_deltaQ_le_of_centroPosDiag` and `frobNorm_deltaQ_le`: exact perturbation bound `(2.3)`
+    on `frobNorm ΔQ` for general rectangular `m ≥ n` centrosymmetric matrices.
   - `refined_perturbation_thm21` and `refined_perturbation_thm21_of_sq`: unified Theorem 2.1
     statement and its square-matrix specialization.
 
@@ -48,14 +48,14 @@ matrix-equation approach under standard Lean axioms. Remarks `2.16`–`2.18`, Se
   Printed `(2.4)` requires only `‖Qᵀ ΔA X⁻¹‖_F ≤ √(3/2) - 1` alongside `‖ΔA A†‖_2 < 1`. When
   `m > n`, a centrosymmetric perturbation `ΔA` in `ker(Qᵀ)` satisfies `Qᵀ ΔA X⁻¹ = 0` and
   `ΔA A† = 0` while `‖ΔA X⁻¹‖_F` can be arbitrarily large, causing `‖ΔX X⁻¹‖_F > 1 / √2`
-  (see `erratum_thm21_square_assumption_counterexample` in `RefinedMatrixEquationRemarks`). The
-  repaired hypothesis is `frobNorm (ΔA * X⁻¹) ≤ Real.sqrt (3 / 2) - 1`, which agrees with `(2.4)`
-  when `m = n` since `Q * Qᵀ = 1`.
+  (see `erratum_thm21_square_assumption_counterexample` in `RefinedMatrixEquationRemarks`). Under
+  the repaired hypothesis `frobNorm (ΔA * X⁻¹) ≤ Real.sqrt (3 / 2) - 1` (which agrees with `(2.4)`
+  when `m = n` since `Q * Qᵀ = 1`), exact `(2.3)` holds for all rectangular `m ≥ n`.
 
 ## Source correspondence
 
-- `arXiv:2502.04698v1`, Section 2.1 (Refined Matrix Equation Method), Theorem 2.1 (`\label{thm2.1}`,
-  Equations `(2.1)`–`(2.15)`, pp. 6–8): `qx_perturbed_sylvester_eq`, `qx_perturbed_upx_eq`,
+- `arXiv:2502.04698v1`, Section 2.1 (Refined Matrix Equation Method), Theorem 2.1
+  (Equations `(2.1)`–`(2.15)`, pp. 6–8): `qx_perturbed_sylvester_eq`, `qx_perturbed_upx_eq`,
   `frobNorm_deltaX_mul_inv_le`, `frobNorm_deltaX_mul_inv_sq_le`,
   `frobNorm_deltaX_mul_scaled_inv_le`, `qx_perturbed_deltaQ_eq`,
   `qx_perturbed_transpose_mul_deltaQ_eq`, `frobNorm_deltaX_le`, `frobNorm_deltaQ_le`,
@@ -1011,54 +1011,13 @@ theorem frobNorm_deltaX_le {m n : ℕ} {A Q ΔA : Matrix (Fin m) (Fin n) ℝ}
     (fun D ↦ (frobNorm_deltaX_le_of_centroPosDiag hQX hΔA hQX' hcond D).trans_eq
       (by ring))).trans_eq (by ring)
 
-private lemma spectralNorm_one_sub_mul_transpose_le_one {m n : ℕ}
-    {Q : Matrix (Fin m) (Fin n) ℝ} (hQ : Qᵀ * Q = 1) : spectralNorm (1 - Q * Qᵀ) ≤ 1 := by
-  rw [spectralNorm_le_iff zero_le_one]
-  intro x; simp only [one_mul]
-  let P : Matrix (Fin m) (Fin m) ℝ := 1 - Q * Qᵀ
-  have hP_symm : Pᵀ = P := by
-    dsimp only [P]; rw [transpose_sub, transpose_one, transpose_mul, transpose_transpose]
-  have hP_idem : P * P = P := by
-    dsimp only [P]
-    calc (1 - Q * Qᵀ) * (1 - Q * Qᵀ)
-        = 1 - (Q * Qᵀ) - (Q * Qᵀ) + Q * (Qᵀ * Q) * Qᵀ := by
-            simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one,
-              Matrix.mul_assoc]
-            abel
-      _ = 1 - Q * Qᵀ := by rw [hQ, Matrix.mul_one]; abel
-  have hsq : ‖WithLp.toLp 2 (P *ᵥ x)‖ ^ 2 ≤ ‖WithLp.toLp 2 x‖ ^ 2 := by
-    have hinner : ‖WithLp.toLp 2 (P *ᵥ x)‖ ^ 2 = ∑ i : Fin m, x i * (P *ᵥ x) i := by
-      rw [EuclideanSpace.norm_sq_eq]; simp only [Real.norm_eq_abs, sq_abs]
-      have hdot : ∑ i : Fin m, (P *ᵥ x) i * (P *ᵥ x) i = ∑ i : Fin m, x i * (P *ᵥ x) i := by
-        calc ∑ i : Fin m, (P *ᵥ x) i * (P *ᵥ x) i
-            = dotProduct (P *ᵥ x) (P *ᵥ x) := by simp [dotProduct]
-          _ = dotProduct x (Pᵀ *ᵥ (P *ᵥ x)) := by
-              rw [dotProduct_mulVec, ← mulVec_transpose, dotProduct_comm]
-          _ = dotProduct x ((P * P) *ᵥ x) := by rw [hP_symm, mulVec_mulVec]
-          _ = ∑ i : Fin m, x i * (P *ᵥ x) i := by rw [hP_idem]; simp [dotProduct]
-      simpa only [sq] using hdot
-    have hQtx : ∑ i : Fin m, x i * ((Q * Qᵀ) *ᵥ x) i = ‖WithLp.toLp 2 (Qᵀ *ᵥ x)‖ ^ 2 := by
-      rw [EuclideanSpace.norm_sq_eq]; simp only [Real.norm_eq_abs, sq_abs, ← mulVec_mulVec]
-      calc ∑ i : Fin m, x i * (Q *ᵥ (Qᵀ *ᵥ x)) i
-          = dotProduct x (Q *ᵥ (Qᵀ *ᵥ x)) := by simp [dotProduct]
-        _ = dotProduct (Qᵀ *ᵥ x) (Qᵀ *ᵥ x) := by
-            rw [dotProduct_mulVec, ← mulVec_transpose, dotProduct_comm]
-        _ = ∑ j : Fin n, (Qᵀ *ᵥ x) j ^ 2 := by simp [dotProduct, sq]
-    rw [hinner, EuclideanSpace.norm_sq_eq]; simp only [Real.norm_eq_abs, sq_abs]
-    have hsplit : ∑ i : Fin m, x i * (P *ᵥ x) i =
-        (∑ i : Fin m, x i ^ 2) - ∑ i : Fin m, x i * ((Q * Qᵀ) *ᵥ x) i := by
-      dsimp only [P]
-      simp only [sub_mulVec, one_mulVec, Pi.sub_apply, mul_sub, Finset.sum_sub_distrib, sq]
-    rw [hsplit, hQtx]; linarith [sq_nonneg ‖WithLp.toLp 2 (Qᵀ *ᵥ x)‖]
-  nlinarith [norm_nonneg (WithLp.toLp 2 (P *ᵥ x)), norm_nonneg (WithLp.toLp 2 x)]
-
 private lemma frobNorm_one_sub_mul_transpose_mul_deltaQ_le {m n : ℕ}
     {A Q ΔA : Matrix (Fin m) (Fin n) ℝ} {X ΔX : Matrix (Fin n) (Fin n) ℝ}
     {ΔQ : Matrix (Fin m) (Fin n) ℝ} (hQX : IsQXFactorization A Q X)
     (hΔA : IsCentrosymmetric ΔA)
     (hQX' : IsQXFactorization (A + ΔA) (Q + ΔQ) (X + ΔX))
     (hcond : frobNorm (ΔA * X⁻¹) ≤ Real.sqrt (3 / 2) - 1) :
-    frobNorm ((1 - Q * Qᵀ) * ΔQ) ≤ (2 + Real.sqrt 2) * frobNorm (ΔA * X⁻¹) := by
+    frobNorm ((1 - Q * Qᵀ) * ΔQ) ≤ (2 + Real.sqrt 2) * frobNorm ((1 - Q * Qᵀ) * (ΔA * X⁻¹)) := by
   obtain ⟨hQP, _, _, _⟩ := (isQXFactorization_def A Q X).mp hQX
   obtain ⟨_, h28_half⟩ := frobNorm_deltaX_mul_inv_le hQX hΔA hQX' hcond
   let P : Matrix (Fin m) (Fin m) ℝ := 1 - Q * Qᵀ
@@ -1071,146 +1030,198 @@ private lemma frobNorm_one_sub_mul_transpose_mul_deltaQ_le {m n : ℕ}
       Matrix.mul_add P (Q * ΔX * X⁻¹) (ΔQ * ΔX * X⁻¹), ← Matrix.mul_assoc P (Q * ΔX) X⁻¹,
       ← Matrix.mul_assoc P Q ΔX, hPQ, Matrix.zero_mul, Matrix.zero_mul, zero_add] at hmul
     simpa only [Matrix.mul_assoc] using hmul
-  have h1 : frobNorm (P * (ΔA * X⁻¹)) ≤ frobNorm (ΔA * X⁻¹) :=
-    (frobNorm_mul_le_spectralNorm_mul_frobNorm P _).trans
-      (mul_le_of_le_one_left (frobNorm_nonneg _)
-        (spectralNorm_one_sub_mul_transpose_le_one hQP.transpose_mul_self))
   have h2 : frobNorm ((P * ΔQ) * (ΔX * X⁻¹)) ≤ (1 / Real.sqrt 2) * frobNorm (P * ΔQ) :=
     (frobNorm_mul_le _ _).trans
       ((mul_le_mul_of_nonneg_left h28_half (frobNorm_nonneg _)).trans_eq (mul_comm _ _))
-  have hsum : frobNorm (P * ΔQ) ≤ frobNorm (ΔA * X⁻¹) + (1 / Real.sqrt 2) * frobNorm (P * ΔQ) := by
-    have htri : frobNorm (P * ΔQ) ≤
-        frobNorm (P * (ΔA * X⁻¹)) + frobNorm ((P * ΔQ) * (ΔX * X⁻¹)) := by
-      conv_lhs => rw [hP_eq]
-      exact frobNorm_sub_le _ _
-    linarith
-  have hsqrt2_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr zero_lt_two
+  have htri : frobNorm (P * ΔQ) ≤
+      frobNorm (P * (ΔA * X⁻¹)) + frobNorm ((P * ΔQ) * (ΔX * X⁻¹)) := by
+    conv_lhs => rw [hP_eq]
+    exact frobNorm_sub_le _ _
   have h1_lt_sqrt2 : (1 : ℝ) < Real.sqrt 2 := (Real.lt_sqrt zero_le_one).mpr (by norm_num)
   have hden_pos : 0 < 1 - 1 / Real.sqrt 2 := by
-    have : 1 / Real.sqrt 2 < 1 := (div_lt_one hsqrt2_pos).mpr h1_lt_sqrt2; linarith
+    have : 1 / Real.sqrt 2 < 1 := (div_lt_one (Real.sqrt_pos.mpr zero_lt_two)).mpr h1_lt_sqrt2
+    linarith
   have hdiv := (le_div_iff₀' hden_pos).mpr (show (1 - 1 / Real.sqrt 2) * frobNorm (P * ΔQ) ≤
-    frobNorm (ΔA * X⁻¹) by linarith)
-  rw [div_eq_mul_one_div, mul_comm, one_div_one_sub_inv_sqrt_two] at hdiv
-  exact hdiv
+    frobNorm (P * (ΔA * X⁻¹)) by linarith)
+  rwa [div_eq_mul_one_div, mul_comm, one_div_one_sub_inv_sqrt_two] at hdiv
 
-private lemma frobNorm_transpose_mul_deltaQ_le {m n : ℕ}
-    {A Q ΔA : Matrix (Fin m) (Fin n) ℝ} {X ΔX : Matrix (Fin n) (Fin n) ℝ}
-    {ΔQ : Matrix (Fin m) (Fin n) ℝ} (hQX : IsQXFactorization A Q X)
-    (hΔA : IsCentrosymmetric ΔA)
-    (hQX' : IsQXFactorization (A + ΔA) (Q + ΔQ) (X + ΔX))
-    (hcond : frobNorm (ΔA * X⁻¹) ≤ Real.sqrt (3 / 2) - 1) :
-    frobNorm (Qᵀ * ΔQ) ≤
-      (2 * Real.sqrt 2 + 2) * frobNorm (Qᵀ * ΔA * X⁻¹) +
-        (2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (ΔA * X⁻¹) := by
-  obtain ⟨_, h28_half⟩ := frobNorm_deltaX_mul_inv_le hQX hΔA hQX' hcond
-  have h214 := frobNorm_deltaX_mul_inv_sq_le hQX hΔA hQX' hcond
-  have h212 := qx_perturbed_transpose_mul_deltaQ_eq hQX hQX'
-  have ht1 := frobNorm_lowx_sub_transpose_le (Qᵀ * ΔA * X⁻¹)
-  have ht2 : frobNorm (upx (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹)) ≤
-      (1 / Real.sqrt 2) * frobNorm (ΔA * X⁻¹) ^ 2 := by
-    have hprod : X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹ = (ΔA * X⁻¹)ᵀ * (ΔA * X⁻¹) := by
-      rw [transpose_mul]; simp only [Matrix.mul_assoc]
-    have hsym : (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹).IsSymm := by
-      rw [hprod, IsSymm, transpose_mul, transpose_transpose]
-    calc frobNorm (upx (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹))
-        ≤ (1 / Real.sqrt 2) * frobNorm (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹) := frobNorm_upx_le_of_isSymm hsym
-      _ = (1 / Real.sqrt 2) * frobNorm ((ΔA * X⁻¹)ᵀ * (ΔA * X⁻¹)) := by rw [hprod]
-      _ ≤ (1 / Real.sqrt 2) * (frobNorm (ΔA * X⁻¹)ᵀ * frobNorm (ΔA * X⁻¹)) :=
-          mul_le_mul_of_nonneg_left (frobNorm_mul_le _ _) (by positivity)
-      _ = (1 / Real.sqrt 2) * frobNorm (ΔA * X⁻¹) ^ 2 := by rw [frobNorm_transpose, sq]
-  have ht3 : frobNorm (upx (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹)) ≤
-      (1 / Real.sqrt 2) * frobNorm (ΔX * X⁻¹) ^ 2 := by
-    have hprod : X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹ = (ΔX * X⁻¹)ᵀ * (ΔX * X⁻¹) := by
-      rw [transpose_mul]; simp only [Matrix.mul_assoc]
-    have hsym : (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹).IsSymm := by
-      rw [hprod, IsSymm, transpose_mul, transpose_transpose]
-    calc frobNorm (upx (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹))
-        ≤ (1 / Real.sqrt 2) * frobNorm (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹) := frobNorm_upx_le_of_isSymm hsym
-      _ = (1 / Real.sqrt 2) * frobNorm ((ΔX * X⁻¹)ᵀ * (ΔX * X⁻¹)) := by rw [hprod]
-      _ ≤ (1 / Real.sqrt 2) * (frobNorm (ΔX * X⁻¹)ᵀ * frobNorm (ΔX * X⁻¹)) :=
-          mul_le_mul_of_nonneg_left (frobNorm_mul_le _ _) (by positivity)
-      _ = (1 / Real.sqrt 2) * frobNorm (ΔX * X⁻¹) ^ 2 := by rw [frobNorm_transpose, sq]
-  have ht4 : frobNorm (Qᵀ * ΔQ * ΔX * X⁻¹) ≤ (1 / Real.sqrt 2) * frobNorm (Qᵀ * ΔQ) := by
-    calc frobNorm (Qᵀ * ΔQ * ΔX * X⁻¹) = frobNorm ((Qᵀ * ΔQ) * (ΔX * X⁻¹)) := by
-          simp only [Matrix.mul_assoc]
-      _ ≤ frobNorm (Qᵀ * ΔQ) * frobNorm (ΔX * X⁻¹) := frobNorm_mul_le _ _
-      _ ≤ (1 / Real.sqrt 2) * frobNorm (Qᵀ * ΔQ) :=
-          (mul_le_mul_of_nonneg_left h28_half (frobNorm_nonneg _)).trans_eq (mul_comm _ _)
-  have hquad_comb :
-      (1 / Real.sqrt 2) * frobNorm (ΔA * X⁻¹) ^ 2 + (1 / Real.sqrt 2) * frobNorm (ΔX * X⁻¹) ^ 2 ≤
-        Real.sqrt 3 * frobNorm (ΔA * X⁻¹) := by
-    have hsqrt2_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr zero_lt_two
-    have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
-    have h2_32 := sqrt_two_mul_sqrt_three_halves
-    have h2_3 := sqrt_two_mul_sqrt_three
-    have hid : (1 / Real.sqrt 2) * (6 + 2 * Real.sqrt 6) * (Real.sqrt (3 / 2) - 1) =
-        Real.sqrt 3 := by
-      field_simp [hsqrt2_pos.ne']
-      calc (6 + 2 * Real.sqrt 6) * (Real.sqrt (3 / 2) - 1)
-          = 3 * (Real.sqrt 2 ^ 2 * Real.sqrt (3 / 2)) - 6 +
-              2 * ((Real.sqrt 2 * Real.sqrt 3) * Real.sqrt (3 / 2)) - 2 * Real.sqrt 6 := by
-            rw [hsq2, h2_3]; ring
-        _ = 3 * (Real.sqrt 2 * (Real.sqrt 2 * Real.sqrt (3 / 2))) - 6 +
-              2 * (Real.sqrt 3 * (Real.sqrt 2 * Real.sqrt (3 / 2))) - 2 * Real.sqrt 6 := by ring
-        _ = 3 * (Real.sqrt 2 * Real.sqrt 3) - 6 + 2 * Real.sqrt 3 ^ 2 - 2 * Real.sqrt 6 := by
-            rw [h2_32]; ring
-        _ = Real.sqrt 2 * Real.sqrt 3 := by
-            rw [Real.sq_sqrt (by norm_num), h2_3]; ring
-    calc (1 / Real.sqrt 2) * frobNorm (ΔA * X⁻¹) ^ 2 + (1 / Real.sqrt 2) * frobNorm (ΔX * X⁻¹) ^ 2
-        ≤ (1 / Real.sqrt 2) * (6 + 2 * Real.sqrt 6) * frobNorm (ΔA * X⁻¹) ^ 2 := by
-          have := mul_le_mul_of_nonneg_left h214 (show (0 : ℝ) ≤ 1 / Real.sqrt 2 by positivity)
-          linarith
-      _ = ((1 / Real.sqrt 2) * (6 + 2 * Real.sqrt 6) * frobNorm (ΔA * X⁻¹)) *
-            frobNorm (ΔA * X⁻¹) := by ring
-      _ ≤ ((1 / Real.sqrt 2) * (6 + 2 * Real.sqrt 6) * (Real.sqrt (3 / 2) - 1)) *
-            frobNorm (ΔA * X⁻¹) :=
-          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hcond (by positivity))
-            (frobNorm_nonneg _)
-      _ = Real.sqrt 3 * frobNorm (ΔA * X⁻¹) := by rw [hid]
-  have hsum : frobNorm (Qᵀ * ΔQ) ≤
-      Real.sqrt 2 * frobNorm (Qᵀ * ΔA * X⁻¹) + Real.sqrt 3 * frobNorm (ΔA * X⁻¹) +
-        (1 / Real.sqrt 2) * frobNorm (Qᵀ * ΔQ) := by
-    have htri : frobNorm (Qᵀ * ΔQ) ≤
-        frobNorm (lowx (Qᵀ * ΔA * X⁻¹) - (lowx (Qᵀ * ΔA * X⁻¹))ᵀ) +
-          frobNorm (upx (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹)) +
-          frobNorm (upx (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹)) +
-          frobNorm (Qᵀ * ΔQ * ΔX * X⁻¹) := by
-      conv_lhs => rw [h212]
-      calc frobNorm ((lowx (Qᵀ * ΔA * X⁻¹) - (lowx (Qᵀ * ΔA * X⁻¹))ᵀ) -
-              upx (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹) + upx (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹) -
-              Qᵀ * ΔQ * ΔX * X⁻¹)
-          ≤ frobNorm ((lowx (Qᵀ * ΔA * X⁻¹) - (lowx (Qᵀ * ΔA * X⁻¹))ᵀ) -
-              upx (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹) + upx (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹)) +
-              frobNorm (Qᵀ * ΔQ * ΔX * X⁻¹) := frobNorm_sub_le _ _
-        _ ≤ frobNorm ((lowx (Qᵀ * ΔA * X⁻¹) - (lowx (Qᵀ * ΔA * X⁻¹))ᵀ) -
-              upx (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹)) +
-              frobNorm (upx (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹)) +
-              frobNorm (Qᵀ * ΔQ * ΔX * X⁻¹) := add_le_add_left (frobNorm_add_le _ _) _
-        _ ≤ _ := add_le_add_left (add_le_add_left (frobNorm_sub_le _ _) _) _
-    linarith
+private lemma frobNorm_sq_eq_transpose_add_one_sub {m n : ℕ} {Q : Matrix (Fin m) (Fin n) ℝ}
+    (hQ : Qᵀ * Q = 1) (M : Matrix (Fin m) (Fin n) ℝ) :
+    frobNorm M ^ 2 = frobNorm (Qᵀ * M) ^ 2 + frobNorm ((1 - Q * Qᵀ) * M) ^ 2 := by
+  have hsplit : M = Q * (Qᵀ * M) + (1 - Q * Qᵀ) * M := by
+    rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_assoc, add_sub_cancel]
+  have horth : (Q * (Qᵀ * M))ᵀ * ((1 - Q * Qᵀ) * M) = 0 := by
+    have hq0 : Qᵀ * (1 - Q * Qᵀ) = 0 := by
+      rw [Matrix.mul_sub, Matrix.mul_one, ← Matrix.mul_assoc, hQ, Matrix.one_mul, sub_self]
+    calc (Q * (Qᵀ * M))ᵀ * ((1 - Q * Qᵀ) * M)
+        = Mᵀ * (Q * (Qᵀ * (1 - Q * Qᵀ))) * M := by
+          rw [transpose_mul, transpose_mul, transpose_transpose]; simp only [Matrix.mul_assoc]
+      _ = 0 := by rw [hq0, Matrix.mul_zero, Matrix.mul_zero, Matrix.zero_mul]
+  have horth2 : ((1 - Q * Qᵀ) * M)ᵀ * (Q * (Qᵀ * M)) = 0 := by
+    rw [← transpose_transpose (((1 - Q * Qᵀ) * M)ᵀ * (Q * (Qᵀ * M))), transpose_mul,
+      transpose_transpose, horth, transpose_zero]
+  rw [frobNorm_sq_eq_trace_transpose_mul, frobNorm_sq_eq_trace_transpose_mul,
+    frobNorm_sq_eq_trace_transpose_mul, ← frobNorm_sq_eq_trace_transpose_mul (Qᵀ * M),
+    ← frobNorm_mul_of_transpose_mul_self hQ (Qᵀ * M),
+    frobNorm_sq_eq_trace_transpose_mul]
+  conv_lhs => rw [hsplit]
+  rw [transpose_add, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, horth, horth2,
+    add_zero, zero_add, trace_add]
+
+private lemma real_transpose_deltaQ_comb {q f y t : ℝ} (hq_nn : 0 ≤ q) (hf_nn : 0 ≤ f)
+    (hy_nn : 0 ≤ y) (hq_le_f : q ≤ f) (hf_le : f ≤ Real.sqrt (3 / 2) - 1)
+    (hy_le : y ≤ (1 / Real.sqrt 2) * (1 - Real.sqrt (1 - 4 * q - 2 * f ^ 2)))
+    (ht_le : t ≤ Real.sqrt 2 * q + (1 / Real.sqrt 2) * f ^ 2 + (1 / Real.sqrt 2) * y ^ 2 +
+      (1 / Real.sqrt 2) * t) :
+    let f₀ : ℝ := Real.sqrt (3 / 2) - 1
+    let a0 : ℝ := (Real.sqrt 2 + 1) * (f₀ + 2 * f₀ ^ 3)
+    let b0 : ℝ := (Real.sqrt 2 + 1) * (8 * f₀ + 8 * f₀ ^ 2)
+    t ≤ (2 * Real.sqrt 2 + 2 + b0) * q + a0 * f := by
+  dsimp only
+  set f₀ : ℝ := Real.sqrt (3 / 2) - 1
+  set a0 : ℝ := (Real.sqrt 2 + 1) * (f₀ + 2 * f₀ ^ 3)
+  set b0 : ℝ := (Real.sqrt 2 + 1) * (8 * f₀ + 8 * f₀ ^ 2)
+  have hf₀_nn : 0 ≤ f₀ := zero_lt_sqrt_three_halves_sub_one.le
   have hsqrt2_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr zero_lt_two
+  have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
+  have hy_lin : y ≤ 2 * Real.sqrt 2 * q + Real.sqrt 2 * f₀ * f := by
+    have hdisc_nn : 0 ≤ 1 - 4 * q - 2 * f ^ 2 := by
+      have h1 := two_mul_add_sq_sqrt_three_halves_sub_one
+      nlinarith
+    have h1_sub : 1 - Real.sqrt (1 - 4 * q - 2 * f ^ 2) ≤ 4 * q + 2 * f ^ 2 := by
+      set s := Real.sqrt (1 - 4 * q - 2 * f ^ 2)
+      have hs_nn : 0 ≤ s := Real.sqrt_nonneg _
+      have hs_sq : s ^ 2 = 1 - 4 * q - 2 * f ^ 2 := Real.sq_sqrt hdisc_nn
+      have hs_le1 : s ≤ 1 :=
+        (sq_le_sq₀ hs_nn zero_le_one).mp (by rw [hs_sq]; nlinarith)
+      nlinarith
+    have hy1 : y ≤ (1 / Real.sqrt 2) * (4 * q + 2 * f ^ 2) :=
+      hy_le.trans (mul_le_mul_of_nonneg_left h1_sub (by positivity))
+    have heq1 : (1 / Real.sqrt 2) * (4 * q + 2 * f ^ 2) =
+        2 * Real.sqrt 2 * q + Real.sqrt 2 * f * f := by
+      have hnum : 4 * q + 2 * f ^ 2 =
+          Real.sqrt 2 * (2 * Real.sqrt 2 * q + Real.sqrt 2 * f * f) := by
+        calc 4 * q + 2 * f ^ 2 = 2 * Real.sqrt 2 ^ 2 * q + Real.sqrt 2 ^ 2 * f * f := by
+              rw [hsq2]; ring
+          _ = Real.sqrt 2 * (2 * Real.sqrt 2 * q + Real.sqrt 2 * f * f) := by ring
+      rw [one_div, inv_mul_eq_iff_eq_mul₀ hsqrt2_pos.ne', hnum]
+    have hf2 : Real.sqrt 2 * f * f ≤ Real.sqrt 2 * f₀ * f :=
+      mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hf_le hsqrt2_pos.le) hf_nn
+    linarith
+  have hy_sq : y ^ 2 ≤ 8 * q ^ 2 + 8 * f₀ * q * f + 2 * f₀ ^ 2 * f ^ 2 := by
+    have hsq_le : y ^ 2 ≤ (2 * Real.sqrt 2 * q + Real.sqrt 2 * f₀ * f) ^ 2 :=
+      pow_le_pow_left₀ hy_nn hy_lin 2
+    have heq2 : (2 * Real.sqrt 2 * q + Real.sqrt 2 * f₀ * f) ^ 2 =
+        8 * q ^ 2 + 8 * f₀ * q * f + 2 * f₀ ^ 2 * f ^ 2 := by
+      calc (2 * Real.sqrt 2 * q + Real.sqrt 2 * f₀ * f) ^ 2
+          = 4 * Real.sqrt 2 ^ 2 * q ^ 2 + 4 * Real.sqrt 2 ^ 2 * f₀ * q * f +
+              Real.sqrt 2 ^ 2 * f₀ ^ 2 * f ^ 2 := by ring
+        _ = 8 * q ^ 2 + 8 * f₀ * q * f + 2 * f₀ ^ 2 * f ^ 2 := by rw [hsq2]; ring
+    linarith
+  have hcomb : f ^ 2 + y ^ 2 ≤ (f₀ + 2 * f₀ ^ 3) * f + (8 * f₀ + 8 * f₀ ^ 2) * q := by
+    have hq2 : q ^ 2 ≤ f₀ * q := by nlinarith
+    have hqf : q * f ≤ q * f₀ := mul_le_mul_of_nonneg_left hf_le hq_nn
+    have hf2 : f ^ 2 ≤ f₀ * f := by nlinarith
+    have hf2' : f ^ 2 ≤ f₀ ^ 2 := pow_le_pow_left₀ hf_nn hf_le 2
+    nlinarith [sq_nonneg f₀]
+  have hquad_comb : (1 / Real.sqrt 2) * f ^ 2 + (1 / Real.sqrt 2) * y ^ 2 ≤
+      (1 / Real.sqrt 2) * ((f₀ + 2 * f₀ ^ 3) * f + (8 * f₀ + 8 * f₀ ^ 2) * q) := by
+    have := mul_le_mul_of_nonneg_left hcomb (show (0 : ℝ) ≤ 1 / Real.sqrt 2 by positivity)
+    linarith
   have h1_lt_sqrt2 : (1 : ℝ) < Real.sqrt 2 := (Real.lt_sqrt zero_le_one).mpr (by norm_num)
   have hden_pos : 0 < 1 - 1 / Real.sqrt 2 := by
     have : 1 / Real.sqrt 2 < 1 := (div_lt_one hsqrt2_pos).mpr h1_lt_sqrt2; linarith
-  have hconst2 : (2 + Real.sqrt 2) * Real.sqrt 2 = 2 * Real.sqrt 2 + 2 := by
-    have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt zero_le_two; nlinarith
-  have hconst3 : (2 + Real.sqrt 2) * Real.sqrt 3 = 2 * Real.sqrt 3 + Real.sqrt 6 := by
-    have h2_3 := sqrt_two_mul_sqrt_three; nlinarith
-  have hdiv := (le_div_iff₀' hden_pos).mpr (show (1 - 1 / Real.sqrt 2) * frobNorm (Qᵀ * ΔQ) ≤
-    Real.sqrt 2 * frobNorm (Qᵀ * ΔA * X⁻¹) + Real.sqrt 3 * frobNorm (ΔA * X⁻¹) by linarith)
-  rw [div_eq_mul_one_div, mul_comm, one_div_one_sub_inv_sqrt_two, mul_add, ← mul_assoc, hconst2,
-    ← mul_assoc, hconst3] at hdiv
-  exact hdiv
+  have hconst2 : (2 + Real.sqrt 2) * Real.sqrt 2 = 2 * Real.sqrt 2 + 2 := by nlinarith
+  have hconst_inv2 : (2 + Real.sqrt 2) * (1 / Real.sqrt 2) = Real.sqrt 2 + 1 := by
+    field_simp [hsqrt2_pos.ne']; linarith
+  have hdiv := (le_div_iff₀' hden_pos).mpr (show (1 - 1 / Real.sqrt 2) * t ≤
+    Real.sqrt 2 * q + (1 / Real.sqrt 2) * ((f₀ + 2 * f₀ ^ 3) * f + (8 * f₀ + 8 * f₀ ^ 2) * q) by
+    linarith)
+  rw [div_eq_mul_one_div, mul_comm, one_div_one_sub_inv_sqrt_two] at hdiv
+  calc t ≤ (2 + Real.sqrt 2) * (Real.sqrt 2 * q +
+        (1 / Real.sqrt 2) * ((f₀ + 2 * f₀ ^ 3) * f + (8 * f₀ + 8 * f₀ ^ 2) * q)) := hdiv
+    _ = ((2 + Real.sqrt 2) * Real.sqrt 2) * q +
+          ((2 + Real.sqrt 2) * (1 / Real.sqrt 2)) *
+            ((f₀ + 2 * f₀ ^ 3) * f + (8 * f₀ + 8 * f₀ ^ 2) * q) := by ring
+    _ = (2 * Real.sqrt 2 + 2 + b0) * q + a0 * f := by
+          rw [hconst2, hconst_inv2]; dsimp only [a0, b0]; ring
 
-private lemma frobNorm_deltaQ_le_add_ortho {m n : ℕ} {Q : Matrix (Fin m) (Fin n) ℝ}
-    (hQ : Qᵀ * Q = 1) (ΔQ : Matrix (Fin m) (Fin n) ℝ) :
-    frobNorm ΔQ ≤ frobNorm (Qᵀ * ΔQ) + frobNorm ((1 - Q * Qᵀ) * ΔQ) := by
-  have hsplit : ΔQ = Q * (Qᵀ * ΔQ) + (1 - Q * Qᵀ) * ΔQ := by
-    rw [Matrix.sub_mul, Matrix.one_mul, Matrix.mul_assoc, add_sub_cancel]
-  calc frobNorm ΔQ = frobNorm (Q * (Qᵀ * ΔQ) + (1 - Q * Qᵀ) * ΔQ) := by rw [← hsplit]
-    _ ≤ frobNorm (Q * (Qᵀ * ΔQ)) + frobNorm ((1 - Q * Qᵀ) * ΔQ) := frobNorm_add_le _ _
-    _ = frobNorm (Qᵀ * ΔQ) + frobNorm ((1 - Q * Qᵀ) * ΔQ) := by
-        rw [frobNorm_mul_of_transpose_mul_self hQ (Qᵀ * ΔQ)]
+private lemma real_deltaQ_sq_comb {q f β dq dq_t dq_p : ℝ} (hq_nn : 0 ≤ q) (hf_nn : 0 ≤ f)
+    (hdq_nn : 0 ≤ dq) (hdq_t_nn : 0 ≤ dq_t) (hq_le_f : q ≤ f) (hpyth_A : q ^ 2 + β ^ 2 = f ^ 2)
+    (hpyth_Q : dq ^ 2 = dq_t ^ 2 + dq_p ^ 2)
+    (h1 : dq_t ≤ (2 * Real.sqrt 2 + 2 +
+        (Real.sqrt 2 + 1) * (8 * (Real.sqrt (3 / 2) - 1) + 8 * (Real.sqrt (3 / 2) - 1) ^ 2)) * q +
+        (Real.sqrt 2 + 1) * ((Real.sqrt (3 / 2) - 1) + 2 * (Real.sqrt (3 / 2) - 1) ^ 3) * f)
+    (h2 : 0 ≤ dq_p ∧ dq_p ≤ (2 + Real.sqrt 2) * β) :
+    dq ≤ (2 * Real.sqrt 2 + 2) * f + (2 * Real.sqrt 3 + Real.sqrt 6) * q := by
+  set f₀ : ℝ := Real.sqrt (3 / 2) - 1
+  set a0 : ℝ := (Real.sqrt 2 + 1) * (f₀ + 2 * f₀ ^ 3)
+  set b0 : ℝ := (Real.sqrt 2 + 1) * (8 * f₀ + 8 * f₀ ^ 2)
+  set c1 : ℝ := 2 * Real.sqrt 2 + 2
+  set c2 : ℝ := 2 * Real.sqrt 3 + Real.sqrt 6
+  set c3 : ℝ := 2 + Real.sqrt 2
+  have hf₀_nn : 0 ≤ f₀ := zero_lt_sqrt_three_halves_sub_one.le
+  have hb0_nn : 0 ≤ b0 := by positivity
+  have hab_sum : a0 + b0 = c2 := by
+    have hrel : 2 * f₀ ^ 2 = 1 - 4 * f₀ := by
+      have h := two_mul_add_sq_sqrt_three_halves_sub_one; linarith
+    have hf3 : f₀ + 2 * f₀ ^ 3 + (8 * f₀ + 8 * f₀ ^ 2) = 2 * Real.sqrt (3 / 2) := by
+      calc f₀ + 2 * f₀ ^ 3 + (8 * f₀ + 8 * f₀ ^ 2)
+          = f₀ + f₀ * (2 * f₀ ^ 2) + 8 * f₀ + 4 * (2 * f₀ ^ 2) := by ring
+        _ = f₀ + f₀ * (1 - 4 * f₀) + 8 * f₀ + 4 * (1 - 4 * f₀) := by rw [hrel]
+        _ = 4 - 6 * f₀ - 2 * (2 * f₀ ^ 2) := by ring
+        _ = 4 - 6 * f₀ - 2 * (1 - 4 * f₀) := by rw [hrel]
+        _ = 2 + 2 * f₀ := by ring
+        _ = 2 * Real.sqrt (3 / 2) := by ring
+    have h6 : 2 * Real.sqrt (3 / 2) = Real.sqrt 6 := by
+      refine (sq_eq_sq₀ (by positivity) (Real.sqrt_nonneg _)).mp ?_
+      rw [mul_pow, Real.sq_sqrt (by norm_num), Real.sq_sqrt (by norm_num)]; norm_num
+    calc a0 + b0 = (Real.sqrt 2 + 1) * (f₀ + 2 * f₀ ^ 3 + (8 * f₀ + 8 * f₀ ^ 2)) := by
+          dsimp only [a0, b0]; ring
+      _ = (Real.sqrt 2 + 1) * (2 * Real.sqrt (3 / 2)) := by rw [hf3]
+      _ = 2 * (Real.sqrt 2 * Real.sqrt (3 / 2)) + 2 * Real.sqrt (3 / 2) := by ring
+      _ = c2 := by rw [sqrt_two_mul_sqrt_three_halves, h6]
+  have ha0_le1 : a0 ≤ 1 := by
+    have hf₀_lt : f₀ < 1 / 4 := by
+      have h : Real.sqrt (3 / 2) < 5 / 4 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+      linarith
+    have hs2_lt : Real.sqrt 2 < 3 / 2 := (Real.sqrt_lt' (by norm_num)).mpr (by norm_num)
+    have hf₀_sq : f₀ ^ 2 < 1 / 16 := by nlinarith
+    have h1_bound : f₀ + 2 * f₀ ^ 3 < 9 / 32 := by nlinarith
+    dsimp only [a0]
+    nlinarith [Real.sqrt_nonneg 2]
+  have ha0_nn : 0 ≤ a0 := by positivity
+  have hgap : c3 ^ 2 ≤ c1 ^ 2 - a0 ^ 2 := by
+    have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
+    have hc1_sq : c1 ^ 2 = 12 + 8 * Real.sqrt 2 := by dsimp only [c1]; nlinarith
+    have hc3_sq : c3 ^ 2 = 6 + 4 * Real.sqrt 2 := by dsimp only [c3]; nlinarith
+    have ha0_sq : a0 ^ 2 ≤ 1 := by nlinarith
+    nlinarith [Real.sqrt_nonneg 2]
+  have hQ_t_sq : dq_t ^ 2 ≤ ((c1 + b0) * q + a0 * f) ^ 2 := pow_le_pow_left₀ hdq_t_nn h1 2
+  have hQ_p_sq : dq_p ^ 2 ≤ (c3 * β) ^ 2 := pow_le_pow_left₀ h2.1 h2.2 2
+  have hβ_sq : β ^ 2 = f ^ 2 - q ^ 2 := by linarith
+  have halg : (c1 * f + c2 * q) ^ 2 - (((c1 + b0) * q + a0 * f) ^ 2 + c3 ^ 2 * (f ^ 2 - q ^ 2)) =
+      (f - q) * ((c1 ^ 2 - a0 ^ 2 - c3 ^ 2) * f +
+        ((c1 - a0) * (c1 + a0 + 2 * b0) - c3 ^ 2) * q) := by
+    rw [← hab_sum]; ring
+  have hc1_sub_a0 : 0 ≤ c1 - a0 := by
+    have : 1 ≤ c1 := by dsimp only [c1]; linarith [Real.sqrt_nonneg 2]
+    linarith
+  have hterm1 : 0 ≤ c1 ^ 2 - a0 ^ 2 - c3 ^ 2 := by linarith
+  have hterm2 : 0 ≤ (c1 - a0) * (c1 + a0 + 2 * b0) - c3 ^ 2 := by
+    have h1_prod : c1 ^ 2 - a0 ^ 2 ≤ (c1 - a0) * (c1 + a0 + 2 * b0) := by
+      have : 0 ≤ (c1 - a0) * (2 * b0) := mul_nonneg hc1_sub_a0 (by linarith)
+      linarith
+    linarith
+  have hdiff_nn : 0 ≤ (f - q) * ((c1 ^ 2 - a0 ^ 2 - c3 ^ 2) * f +
+      ((c1 - a0) * (c1 + a0 + 2 * b0) - c3 ^ 2) * q) :=
+    mul_nonneg (sub_nonneg.mpr hq_le_f)
+      (add_nonneg (mul_nonneg hterm1 hf_nn) (mul_nonneg hterm2 hq_nn))
+  have hsq_bound : dq ^ 2 ≤ (c1 * f + c2 * q) ^ 2 := by
+    calc dq ^ 2 ≤ ((c1 + b0) * q + a0 * f) ^ 2 + (c3 * β) ^ 2 := by linarith
+      _ = ((c1 + b0) * q + a0 * f) ^ 2 + c3 ^ 2 * (f ^ 2 - q ^ 2) := by rw [mul_pow, hβ_sq]
+      _ ≤ (c1 * f + c2 * q) ^ 2 := by linarith
+  exact (sq_le_sq₀ hdq_nn (by positivity)).mp hsq_bound
 
 /-- Fixed-scaling form of **Equation `(2.3)`** for general rectangular `m ≥ n` and any
 `D : CentroPosDiag n`. -/
@@ -1223,8 +1234,7 @@ theorem frobNorm_deltaQ_le_of_centroPosDiag {m n : ℕ} {A Q ΔA : Matrix (Fin m
       (2 * Real.sqrt 2 + 2) *
         (spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix)) *
         spectralNorm Q * frobNorm ΔA +
-      ((2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (ΔA * X⁻¹) +
-        (2 + Real.sqrt 2) * frobNorm (ΔA * X⁻¹)) := by
+      (2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (Qᵀ * ΔA * X⁻¹) := by
   by_cases hn0 : n = 0
   · subst hn0
     have h0 : ΔQ = 0 := Subsingleton.elim _ _
@@ -1233,14 +1243,79 @@ theorem frobNorm_deltaQ_le_of_centroPosDiag {m n : ℕ} {A Q ΔA : Matrix (Fin m
       (mul_nonneg (mul_nonneg (mul_nonneg (by positivity)
         (mul_nonneg (spectralNorm_nonneg _) (spectralNorm_nonneg _)))
         (spectralNorm_nonneg _)) (frobNorm_nonneg _))
-      (add_nonneg (mul_nonneg (by positivity) (frobNorm_nonneg _))
-        (mul_nonneg (by positivity) (frobNorm_nonneg _)))
+      (mul_nonneg (by positivity) (frobNorm_nonneg _))
   · have hn_pos : 0 < n := Nat.pos_of_ne_zero hn0
     obtain ⟨hQP, _, _, _⟩ := (isQXFactorization_def A Q X).mp hQX
     have hQ_eq : spectralNorm Q = 1 := hQP.spectralNorm_eq_one hn_pos
-    have h1 := frobNorm_transpose_mul_deltaQ_le hQX hΔA hQX' hcond
+    obtain ⟨h28, h28_half⟩ := frobNorm_deltaX_mul_inv_le hQX hΔA hQX' hcond
+    have h212 := qx_perturbed_transpose_mul_deltaQ_eq hQX hQX'
+    have ht1 := frobNorm_lowx_sub_transpose_le (Qᵀ * ΔA * X⁻¹)
+    have ht2 : frobNorm (upx (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹)) ≤
+        (1 / Real.sqrt 2) * frobNorm (ΔA * X⁻¹) ^ 2 := by
+      have hprod : X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹ = (ΔA * X⁻¹)ᵀ * (ΔA * X⁻¹) := by
+        rw [transpose_mul]; simp only [Matrix.mul_assoc]
+      have hsym : (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹).IsSymm := by
+        rw [hprod, IsSymm, transpose_mul, transpose_transpose]
+      calc frobNorm (upx (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹))
+          ≤ (1 / Real.sqrt 2) * frobNorm (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹) := frobNorm_upx_le_of_isSymm hsym
+        _ = (1 / Real.sqrt 2) * frobNorm ((ΔA * X⁻¹)ᵀ * (ΔA * X⁻¹)) := by rw [hprod]
+        _ ≤ (1 / Real.sqrt 2) * (frobNorm (ΔA * X⁻¹)ᵀ * frobNorm (ΔA * X⁻¹)) :=
+            mul_le_mul_of_nonneg_left (frobNorm_mul_le _ _) (by positivity)
+        _ = (1 / Real.sqrt 2) * frobNorm (ΔA * X⁻¹) ^ 2 := by rw [frobNorm_transpose, sq]
+    have ht3 : frobNorm (upx (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹)) ≤
+        (1 / Real.sqrt 2) * frobNorm (ΔX * X⁻¹) ^ 2 := by
+      have hprod : X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹ = (ΔX * X⁻¹)ᵀ * (ΔX * X⁻¹) := by
+        rw [transpose_mul]; simp only [Matrix.mul_assoc]
+      have hsym : (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹).IsSymm := by
+        rw [hprod, IsSymm, transpose_mul, transpose_transpose]
+      calc frobNorm (upx (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹))
+          ≤ (1 / Real.sqrt 2) * frobNorm (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹) := frobNorm_upx_le_of_isSymm hsym
+        _ = (1 / Real.sqrt 2) * frobNorm ((ΔX * X⁻¹)ᵀ * (ΔX * X⁻¹)) := by rw [hprod]
+        _ ≤ (1 / Real.sqrt 2) * (frobNorm (ΔX * X⁻¹)ᵀ * frobNorm (ΔX * X⁻¹)) :=
+            mul_le_mul_of_nonneg_left (frobNorm_mul_le _ _) (by positivity)
+        _ = (1 / Real.sqrt 2) * frobNorm (ΔX * X⁻¹) ^ 2 := by rw [frobNorm_transpose, sq]
+    have ht4 : frobNorm (Qᵀ * ΔQ * ΔX * X⁻¹) ≤ (1 / Real.sqrt 2) * frobNorm (Qᵀ * ΔQ) := by
+      calc frobNorm (Qᵀ * ΔQ * ΔX * X⁻¹) = frobNorm ((Qᵀ * ΔQ) * (ΔX * X⁻¹)) := by
+            simp only [Matrix.mul_assoc]
+        _ ≤ frobNorm (Qᵀ * ΔQ) * frobNorm (ΔX * X⁻¹) := frobNorm_mul_le _ _
+        _ ≤ (1 / Real.sqrt 2) * frobNorm (Qᵀ * ΔQ) :=
+            (mul_le_mul_of_nonneg_left h28_half (frobNorm_nonneg _)).trans_eq (mul_comm _ _)
+    have ht_le : frobNorm (Qᵀ * ΔQ) ≤
+        Real.sqrt 2 * frobNorm (Qᵀ * ΔA * X⁻¹) +
+          (1 / Real.sqrt 2) * frobNorm (ΔA * X⁻¹) ^ 2 +
+          (1 / Real.sqrt 2) * frobNorm (ΔX * X⁻¹) ^ 2 +
+          (1 / Real.sqrt 2) * frobNorm (Qᵀ * ΔQ) := by
+      have htri : frobNorm (Qᵀ * ΔQ) ≤
+          frobNorm (lowx (Qᵀ * ΔA * X⁻¹) - (lowx (Qᵀ * ΔA * X⁻¹))ᵀ) +
+            frobNorm (upx (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹)) +
+            frobNorm (upx (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹)) +
+            frobNorm (Qᵀ * ΔQ * ΔX * X⁻¹) := by
+        conv_lhs => rw [h212]
+        calc frobNorm ((lowx (Qᵀ * ΔA * X⁻¹) - (lowx (Qᵀ * ΔA * X⁻¹))ᵀ) -
+                upx (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹) + upx (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹) -
+                Qᵀ * ΔQ * ΔX * X⁻¹)
+            ≤ frobNorm ((lowx (Qᵀ * ΔA * X⁻¹) - (lowx (Qᵀ * ΔA * X⁻¹))ᵀ) -
+                upx (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹) + upx (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹)) +
+                frobNorm (Qᵀ * ΔQ * ΔX * X⁻¹) := frobNorm_sub_le _ _
+          _ ≤ frobNorm ((lowx (Qᵀ * ΔA * X⁻¹) - (lowx (Qᵀ * ΔA * X⁻¹))ᵀ) -
+                upx (X⁻¹ᵀ * ΔAᵀ * ΔA * X⁻¹)) +
+                frobNorm (upx (X⁻¹ᵀ * ΔXᵀ * ΔX * X⁻¹)) +
+                frobNorm (Qᵀ * ΔQ * ΔX * X⁻¹) := add_le_add_left (frobNorm_add_le _ _) _
+          _ ≤ _ := add_le_add_left (add_le_add_left (frobNorm_sub_le _ _) _) _
+      linarith
+    have h1 := real_transpose_deltaQ_comb (frobNorm_nonneg _) (frobNorm_nonneg _)
+      (frobNorm_nonneg _) (frobNorm_transpose_mul_mul_inv_le hQX) hcond h28 ht_le
     have h2 := frobNorm_one_sub_mul_transpose_mul_deltaQ_le hQX hΔA hQX' hcond
-    have hq_le := frobNorm_transpose_mul_mul_inv_le (ΔA := ΔA) hQX
+    have hpyth_A : frobNorm (Qᵀ * ΔA * X⁻¹) ^ 2 + frobNorm ((1 - Q * Qᵀ) * (ΔA * X⁻¹)) ^ 2 =
+        frobNorm (ΔA * X⁻¹) ^ 2 := by
+      have h := (frobNorm_sq_eq_transpose_add_one_sub hQP.transpose_mul_self (ΔA * X⁻¹)).symm
+      rwa [← Matrix.mul_assoc] at h
+    have hpyth_Q : frobNorm ΔQ ^ 2 =
+        frobNorm (Qᵀ * ΔQ) ^ 2 + frobNorm ((1 - Q * Qᵀ) * ΔQ) ^ 2 :=
+      frobNorm_sq_eq_transpose_add_one_sub hQP.transpose_mul_self ΔQ
+    have hΔQ_le := real_deltaQ_sq_comb (frobNorm_nonneg _) (frobNorm_nonneg _) (frobNorm_nonneg _)
+      (frobNorm_nonneg _) (frobNorm_transpose_mul_mul_inv_le hQX) hpyth_A hpyth_Q h1
+      ⟨frobNorm_nonneg _, h2⟩
     have hf_le : frobNorm (ΔA * X⁻¹) ≤
         spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix) *
           spectralNorm Q * frobNorm ΔA := by
@@ -1260,15 +1335,12 @@ theorem frobNorm_deltaQ_le_of_centroPosDiag {m n : ℕ} {A Q ΔA : Matrix (Fin m
               (frobNorm_mul_le_frobNorm_mul_spectralNorm _ _) (spectralNorm_nonneg _)
         _ = spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix) *
               spectralNorm Q * frobNorm ΔA := by rw [hQ_eq]; ring
-    have horth := frobNorm_deltaQ_le_add_ortho hQP.transpose_mul_self ΔQ
-    have hc1 : (0 : ℝ) ≤ 2 * Real.sqrt 2 + 2 := by positivity
-    have hstep1 := mul_le_mul_of_nonneg_left (hq_le.trans hf_le) hc1
-    linarith [show (2 * Real.sqrt 2 + 2) *
-        (spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix)) *
-        spectralNorm Q * frobNorm ΔA =
-      (2 * Real.sqrt 2 + 2) *
-        (spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix) *
-          spectralNorm Q * frobNorm ΔA) by ring]
+    have hc1_nn : 0 ≤ (2 * Real.sqrt 2 + 2 : ℝ) := by positivity
+    have hstep1 := mul_le_mul_of_nonneg_left hf_le hc1_nn
+    linarith [show (2 * Real.sqrt 2 + 2) * (spectralNorm (Q * D.toMatrix⁻¹) *
+          spectralNorm (X⁻¹ * D.toMatrix) * spectralNorm Q * frobNorm ΔA) =
+        (2 * Real.sqrt 2 + 2) * (spectralNorm (Q * D.toMatrix⁻¹) *
+          spectralNorm (X⁻¹ * D.toMatrix)) * spectralNorm Q * frobNorm ΔA by ring]
 
 /-- **Equation `(2.3)`** in Theorem 2.1 for general rectangular `m ≥ n`: infimum over all
 centrosymmetric positive diagonal scalings `D : CentroPosDiag n`. -/
@@ -1282,13 +1354,11 @@ theorem frobNorm_deltaQ_le {m n : ℕ} {A Q ΔA : Matrix (Fin m) (Fin n) ℝ}
         (⨅ D : CentroPosDiag n,
           spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix)) *
         spectralNorm Q * frobNorm ΔA +
-      ((2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (ΔA * X⁻¹) +
-        (2 + Real.sqrt 2) * frobNorm (ΔA * X⁻¹)) := by
+      (2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (Qᵀ * ΔA * X⁻¹) := by
   have hc_nn : 0 ≤ (2 * Real.sqrt 2 + 2) * spectralNorm Q * frobNorm ΔA :=
     mul_nonneg (mul_nonneg (by positivity) (spectralNorm_nonneg Q)) (frobNorm_nonneg ΔA)
   have h := le_mul_ciInf_of_forall
-    (frobNorm ΔQ - ((2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (ΔA * X⁻¹) +
-      (2 + Real.sqrt 2) * frobNorm (ΔA * X⁻¹)))
+    (frobNorm ΔQ - (2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (Qᵀ * ΔA * X⁻¹))
     ((2 * Real.sqrt 2 + 2) * spectralNorm Q * frobNorm ΔA) hc_nn
     (fun D : CentroPosDiag n ↦ spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix))
     (fun D ↦ mul_nonneg (spectralNorm_nonneg _) (spectralNorm_nonneg _))
@@ -1307,8 +1377,8 @@ theorem frobNorm_deltaQ_le {m n : ℕ} {A Q ΔA : Matrix (Fin m) (Fin n) ℝ}
         spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix)) *
       spectralNorm Q * frobNorm ΔA by ring]
 
-/-- Square-matrix specialization (`m = n`) of **Equation `(2.3)`**: because `Q * Qᵀ = 1`, the
-orthogonal-complement term `(1 - Q * Qᵀ) * ΔQ` vanishes identically. -/
+/-- Square-matrix specialization (`m = n`) of **Equation `(2.3)`**: because `Q * Qᵀ = 1`,
+`frobNorm (Qᵀ * ΔA * X⁻¹) = frobNorm (ΔA * X⁻¹)`. -/
 theorem frobNorm_deltaQ_le_of_sq {n : ℕ} {A Q ΔA X ΔX ΔQ : Matrix (Fin n) (Fin n) ℝ}
     (hQX : IsQXFactorization A Q X) (hΔA : IsCentrosymmetric ΔA)
     (hQX' : IsQXFactorization (A + ΔA) (Q + ΔQ) (X + ΔX))
@@ -1319,73 +1389,8 @@ theorem frobNorm_deltaQ_le_of_sq {n : ℕ} {A Q ΔA X ΔX ΔQ : Matrix (Fin n) (
           spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix)) *
         spectralNorm Q * frobNorm ΔA +
       (2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (ΔA * X⁻¹) := by
-  obtain ⟨hQP, _, _, _⟩ := (isQXFactorization_def A Q X).mp hQX
-  have hQeq : frobNorm ΔQ = frobNorm (Qᵀ * ΔQ) := by
-    calc frobNorm ΔQ = frobNorm (Q * (Qᵀ * ΔQ)) := by
-          rw [← Matrix.mul_assoc, hQP.mul_transpose_eq_one, Matrix.one_mul]
-      _ = frobNorm (Qᵀ * ΔQ) := frobNorm_mul_of_transpose_mul_self hQP.transpose_mul_self _
-  have h1 := frobNorm_transpose_mul_deltaQ_le hQX hΔA hQX' hcond
-  have hc_nn : 0 ≤ (2 * Real.sqrt 2 + 2) * spectralNorm Q * frobNorm ΔA :=
-    mul_nonneg (mul_nonneg (by positivity) (spectralNorm_nonneg Q)) (frobNorm_nonneg ΔA)
-  have h := le_mul_ciInf_of_forall
-    (frobNorm ΔQ - (2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (ΔA * X⁻¹))
-    ((2 * Real.sqrt 2 + 2) * spectralNorm Q * frobNorm ΔA) hc_nn
-    (fun D : CentroPosDiag n ↦ spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix))
-    (fun D ↦ mul_nonneg (spectralNorm_nonneg _) (spectralNorm_nonneg _))
-    (fun D ↦ by
-      by_cases hn0 : n = 0
-      · subst hn0
-        have h0 : ΔQ = 0 := Subsingleton.elim _ _
-        rw [h0, frobNorm_zero]
-        have : 0 ≤ (spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix)) *
-            ((2 * Real.sqrt 2 + 2) * spectralNorm Q * frobNorm ΔA) :=
-          mul_nonneg (mul_nonneg (spectralNorm_nonneg _) (spectralNorm_nonneg _)) hc_nn
-        have : 0 ≤ (2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (ΔA * X⁻¹) :=
-          mul_nonneg (by positivity) (frobNorm_nonneg _)
-        linarith
-      · have hn_pos : 0 < n := Nat.pos_of_ne_zero hn0
-        have hQ_eq : spectralNorm Q = 1 := hQP.spectralNorm_eq_one hn_pos
-        have hq_le := frobNorm_transpose_mul_mul_inv_le (ΔA := ΔA) hQX
-        have hf_le : frobNorm (ΔA * X⁻¹) ≤
-            spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix) *
-              spectralNorm Q * frobNorm ΔA := by
-          have hfac : ΔA * X⁻¹ = ΔA * (X⁻¹ * D.toMatrix) * D.toMatrix⁻¹ := by
-            calc ΔA * X⁻¹ = ΔA * X⁻¹ * (D.toMatrix * D.toMatrix⁻¹) := by
-                  rw [D.toMatrix_mul_inv, Matrix.mul_one]
-              _ = ΔA * (X⁻¹ * D.toMatrix) * D.toMatrix⁻¹ := by simp only [Matrix.mul_assoc]
-          have hD_norm : spectralNorm D.toMatrix⁻¹ = spectralNorm (Q * D.toMatrix⁻¹) :=
-            (spectralNorm_mul_of_transpose_mul_self hQP.transpose_mul_self D.toMatrix⁻¹).symm
-          calc frobNorm (ΔA * X⁻¹)
-              = frobNorm (ΔA * (X⁻¹ * D.toMatrix) * D.toMatrix⁻¹) := by rw [hfac]
-            _ ≤ frobNorm (ΔA * (X⁻¹ * D.toMatrix)) * spectralNorm D.toMatrix⁻¹ :=
-                frobNorm_mul_le_frobNorm_mul_spectralNorm _ _
-            _ ≤ (frobNorm ΔA * spectralNorm (X⁻¹ * D.toMatrix)) *
-                  spectralNorm (Q * D.toMatrix⁻¹) := by
-                rw [hD_norm]
-                exact mul_le_mul_of_nonneg_right
-                  (frobNorm_mul_le_frobNorm_mul_spectralNorm _ _) (spectralNorm_nonneg _)
-            _ = spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix) *
-                  spectralNorm Q * frobNorm ΔA := by rw [hQ_eq]; ring
-        have hc1 : (0 : ℝ) ≤ 2 * Real.sqrt 2 + 2 := by positivity
-        have hstep1 := mul_le_mul_of_nonneg_left (hq_le.trans hf_le) hc1
-        linarith [show (2 * Real.sqrt 2 + 2) *
-            (spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix)) *
-            spectralNorm Q * frobNorm ΔA =
-          (spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix)) *
-            ((2 * Real.sqrt 2 + 2) * spectralNorm Q * frobNorm ΔA) by ring,
-          show (2 * Real.sqrt 2 + 2) *
-            (spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix)) *
-            spectralNorm Q * frobNorm ΔA =
-          (2 * Real.sqrt 2 + 2) *
-            (spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix) *
-              spectralNorm Q * frobNorm ΔA) by ring])
-  linarith [show (⨅ D : CentroPosDiag n,
-      spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix)) *
-      ((2 * Real.sqrt 2 + 2) * spectralNorm Q * frobNorm ΔA) =
-    (2 * Real.sqrt 2 + 2) *
-      (⨅ D : CentroPosDiag n,
-        spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix)) *
-      spectralNorm Q * frobNorm ΔA by ring]
+  have h := frobNorm_deltaQ_le hQX hΔA hQX' hcond
+  rwa [frobNorm_transpose_mul_mul_inv_eq_of_sq hQX] at h
 
 /-- **Theorem 2.1**: unified existence, uniqueness, sharp quadratic bound
 `(2.8)`, `X`-factor bound `(2.2)`, and `Q`-factor bound `(2.3)` for centrosymmetric perturbations
@@ -1411,8 +1416,7 @@ theorem refined_perturbation_thm21 {m n : ℕ} {A Q ΔA : Matrix (Fin m) (Fin n)
               (⨅ D : CentroPosDiag n,
                 spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix)) *
               spectralNorm Q * frobNorm ΔA +
-            ((2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (ΔA * X⁻¹) +
-              (2 + Real.sqrt 2) * frobNorm (ΔA * X⁻¹)) := by
+            (2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (Qᵀ * ΔA * X⁻¹) := by
   have hpert : spectralNorm (ΔA * A.pinv) < 1 := by
     rw [hQX.spectralNorm_mul_pinv_eq]
     exact (spectralNorm_le_frobNorm _).trans_lt (hcond.trans_lt sqrt_three_halves_sub_one_lt_one)
@@ -1452,16 +1456,20 @@ theorem refined_perturbation_thm21_of_sq {n : ℕ} {A Q ΔA X : Matrix (Fin n) (
             (2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (ΔA * X⁻¹) := by
   have hcond : frobNorm (ΔA * X⁻¹) ≤ Real.sqrt (3 / 2) - 1 := by
     rw [← frobNorm_transpose_mul_mul_inv_eq_of_sq hQX]; exact h24
-  obtain ⟨hpert, _, dQX, ⟨hdQX, h28, h28_half, h22, _⟩, huniq⟩ :=
+  obtain ⟨hpert, _, dQX, ⟨hdQX, h28, h28_half, h22, h23⟩, huniq⟩ :=
     refined_perturbation_thm21 hQX hΔA hcond
+  have h23_sq : frobNorm dQX.1 ≤
+      (2 * Real.sqrt 2 + 2) *
+        (⨅ D : CentroPosDiag n,
+          spectralNorm (Q * D.toMatrix⁻¹) * spectralNorm (X⁻¹ * D.toMatrix)) *
+        spectralNorm Q * frobNorm ΔA +
+      (2 * Real.sqrt 3 + Real.sqrt 6) * frobNorm (ΔA * X⁻¹) := by
+    rwa [frobNorm_transpose_mul_mul_inv_eq_of_sq hQX] at h23
   exact ⟨hpert, dQX,
-    ⟨hdQX, h28, h28_half, h22, frobNorm_deltaQ_le_of_sq hQX hΔA hdQX hcond⟩,
+    ⟨hdQX, h28, h28_half, h22, h23_sq⟩,
     fun dQX' ⟨hdQX', h1', h2', h3', h4'⟩ ↦
-      huniq dQX' ⟨hdQX', h1', h2', h3',
-        h4'.trans (by
-          have hnn : 0 ≤ (2 + Real.sqrt 2) * frobNorm (ΔA * X⁻¹) :=
-            mul_nonneg (by positivity) (frobNorm_nonneg _)
-          linarith)⟩⟩
+      huniq dQX' ⟨hdQX', h1', h2', h3', by
+        rwa [frobNorm_transpose_mul_mul_inv_eq_of_sq hQX]⟩⟩
 
 end Theorem21
 

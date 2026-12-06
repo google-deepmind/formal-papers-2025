@@ -45,14 +45,12 @@ Adam: An Online Learning Perspective* (`arXiv:2510.03478v1`).
 ## Source correspondence
 
 Corresponds to `alt2026-sample.tex`:
-- Section 3: Theorem 9 (`\label{theorem:RegretBoundPlargerthan1}`,
-  `\eqref{eq:RegretBoundPlargerthan1}`, Eq. 27) and Remark 10
-  (`\label{eq:discountedRegretBoundPlargerthan1}`, Eq. 28).
-- Section 4: Theorem 11 (`\label{theorem:notoptimal}`, Eq. 37) and Lemma 12.
+- Section 3: Theorem 9 (Eq. 27) and Remark 10 (Eq. 28).
+- Section 4: Theorem 11 (Eq. 37) and Lemma 12.
 
 ## Formalization notes
 
-Two Case-1 source divergences in `alt2026-sample.tex`
+Two documented source discrepancies in `alt2026-sample.tex`
 (`arXiv:2510.03478v1`):
 1. Equation `(27)` in Theorem 9 (`alt2026-sample.tex:481`) writes
    `\sum_{t=1}^T \beta_2^{-t} g_t^2` instead of `\sum_{t=0}^T \beta_2^{-t} g_t^2` (as used in
@@ -63,13 +61,14 @@ Two Case-1 source divergences in `alt2026-sample.tex`
    (counterexamples without `a < b^2` in `ErrataAndWitnesses.lean`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_03478
 
 /-! ### Section 3: Exponentially decaying step sizes for `p ≥ 1` -/
 
 /-- Exponentially decaying step-size schedule `α_t = α / p^(t - 1)` from Section 3. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def expDecayStepSize (α p : ℝ) (t : ℕ) : ℝ :=
   α / p ^ (t - 1)
 
@@ -325,7 +324,7 @@ theorem abs_ftrlUpdate_expDecay_sub_succ_le {p D α : ℝ} (hp1 : 1 ≤ p) (hD :
 
 /-! ### Theorem 9 and Remark 10 (`β₁ ≥ √β₂`) -/
 
-/-- Theorem 9 (`\label{theorem:RegretBoundPlargerthan1}`, `\eqref{eq:RegretBoundPlargerthan1}`) over
+/-- Theorem 9 (Equation 27) over
 an arbitrary convex domain `𝒳 ⊆ ℝ` (`0 < β₁`, `0 < β₂`, `√β₂ ≤ β₁`, `α > 0`, `1 ≤ T`,
 `α_t = α / p^(t - 1)`). -/
 theorem adam_regret_bound_of_pRatio_ge_one_of_convex {β₁ β₂ α : ℝ} (hβ₁ : 0 < β₁) (hβ₂ : 0 < β₂)
@@ -628,6 +627,7 @@ theorem adam_oblivious_bound_ge_one_minimized_at_beta_eq {β₁ β₂ α u D_T :
 /-! ### Section 4: Sub-optimality of `β₁ = √β₂` under a non-oblivious adversary -/
 
 /-- Normalization scale `K = max { 1 / (1 - a), 1 / (1 - b) }` from Section 4. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nonObliviousScale (a b : ℝ) : ℝ :=
   max (1 / (1 - a)) (1 / (1 - b))
 
@@ -636,6 +636,7 @@ theorem nonObliviousScale_def (a b : ℝ) :
     nonObliviousScale a b = max (1 / (1 - a)) (1 / (1 - b)) := rfl
 
 /-- Constant step size `α = 1 / K` from Section 4. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def nonObliviousAlpha (a b : ℝ) : ℝ :=
   1 / nonObliviousScale a b
 
@@ -644,6 +645,7 @@ theorem nonObliviousAlpha_def (a b : ℝ) :
     nonObliviousAlpha a b = 1 / nonObliviousScale a b := rfl
 
 /-- Geometric loss sequence `v_t = r^t * v` used by the non-oblivious adversary in Section 4. -/
+@[expose, nolint defsWithUnderscore]
 def geomLossSeq (r v : ℝ) (t : ℕ) : ℝ :=
   r ^ t * v
 
@@ -652,6 +654,7 @@ theorem geomLossSeq_def (r v : ℝ) (t : ℕ) :
     geomLossSeq r v t = r ^ t * v := rfl
 
 /-- Per-round regret `f_𝒜(t, -1) = v_t (Δ_t - (-1))` of algorithm `𝒜` (`p < 1`) in Section 4. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def perRoundRegretA (p a b v : ℝ) (t : ℕ) : ℝ :=
   geomLossSeq a v t *
     (ftrlUpdate p 1 (fun _ ↦ nonObliviousAlpha a b) (geomLossSeq a v) t - (-1))
@@ -664,6 +667,7 @@ theorem perRoundRegretA_def (p a b v : ℝ) (t : ℕ) :
 
 /-- Per-round regret `f_{𝒜'}(t, -1) = v'_t (Δ'_t - (-1))` of algorithm `𝒜'` (`p' = 1`)
 in Section 4. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def perRoundRegretAPrime (a b v : ℝ) (t : ℕ) : ℝ :=
   geomLossSeq b v t *
     (ftrlUpdate 1 1 (fun _ ↦ nonObliviousAlpha a b) (geomLossSeq b v) t - (-1))

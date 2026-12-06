@@ -24,9 +24,8 @@ import Papers.arxiv_2512_07373.CopositivityExamples
 /-!
 # Generic Finiteness of Viro Critical Solutions
 
-Formalization of Proposition 4.3 (`\label{prop:generic:coefficients:isolated}`,
-`main.tex:2019-2029`) from Feliu, Ferrer, and Telek (`arXiv:2512.07373v3`,
-`main.tex`, updated 2026-07-07), proved completely under standard
+Formalization of Proposition 4.3 (`main.tex:2019-2029`) from Feliu, Ferrer, and Telek
+(`arXiv:2512.07373v3`, `main.tex`, updated 2026-07-07), proved completely under standard
 Lean axioms via transcendence-basis reduction on the pivot-minor elimination variety.
 -/
 
@@ -406,7 +405,7 @@ private lemma gfPoly_root_of_param {A I₁ : Type*} (n M_exp : ℕ)
   exact (mul_eq_zero.mp hev).resolve_right (pow_ne_zero Dj hZ_nz)
 
 /-- **Proposition 4.3 (generic finiteness of Viro critical solutions)**
-(`\label{prop:generic:coefficients:isolated}`, `main.tex:2019-2029`): under full dimensionality,
+(`main.tex:2019-2029`): under full dimensionality,
 $\varnothing \neq \mathcal{A}_- \subseteq \mathrm{int}(\mathrm{conv}(\mathcal{A}_+))$, and an
 integer lifting height $h \colon \mathcal{A} \to \mathbb{Z}$ on $\mathcal{A}_-$, there is a nonzero
 polynomial $P \in \mathbb{R}[\mathcal{A}]$ whose nonvanishing locus

@@ -54,12 +54,10 @@ minimum attainment under `IsClosed P.X` and standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2502.21249v2`):
-- Section 3.2: binary `SOS2` formulation `\eqref{eq:sos2-binaries}`, fixed
-  `NLP` subproblem `\eqref{eq:nlp-subproblem}`, consecutive-breakpoint cell localization, and
-  ceiling rounding `\eqref{eq:rounding}`.
-- Section 3.3: zero-gap optimality certificate, complement inclusions,
-  strict combinatorial cut `\eqref{eq:cut}`, binary-selector no-good cut `\eqref{eq:no-good-cut}`,
-  and exact finite subproblem covers `\eqref{eq:union-subproblems}`.
+- Section 3.2: binary `SOS2` formulation Eq. (19), fixed `NLP` subproblem Eq. (20),
+  consecutive-breakpoint cell localization, and ceiling rounding Eq. (21).
+- Section 3.3: zero-gap optimality certificate, complement inclusions, strict combinatorial cut
+  Eq. (24), binary-selector no-good cut Eq. (25), and exact finite subproblem covers Eq. (26).
 
 ## Formalization Notes
 
@@ -196,7 +194,7 @@ private lemma one_le_noGoodCutExpr_of_binary_not_le_and_eq {n p : ℕ} {dims : F
 
 namespace MultilinearMINLP
 
-/-! ### 2. Binary `SOS2` reformulation (`\eqref{eq:sos2-binaries}`) -/
+/-! ### 2. Binary `SOS2` reformulation (Eq. (19)) -/
 
 section BinarySOS2
 
@@ -354,7 +352,7 @@ theorem exists_hyperrectangle_of_isSOS2Selector (P : MultilinearMINLP n dims m p
   choose k hkMinlp hkMilp using fun j ↦ P.exists_cell_interval_of_isSOS2Selector hζ₀ j (hdims j)
   exact ⟨k, fun y₀ q hq j ↦ hkMinlp j y₀ q hq, fun y₀ q hq j ↦ hkMilp j y₀ q hq⟩
 
-/-- Ceiling rounding `\eqref{eq:rounding}`: `(ξ, y) ∈ P.minlpFeasibleSet` belongs to
+/-- Ceiling rounding Eq. (21): `(ξ, y) ∈ P.minlpFeasibleSet` belongs to
 `P.fixedMinlpSet (fun j ↦ ceilVec (ξ j)) y`. -/
 theorem mem_fixedMinlpSet_ceilVec {ξ : ∀ j : Fin n, Fin (dims j + 1) → ℝ} {y : Fin p → ℝ}
     (h : (ξ, y) ∈ P.minlpFeasibleSet) : (ξ, y) ∈ P.fixedMinlpSet (fun j ↦ ceilVec (ξ j)) y :=
@@ -381,7 +379,7 @@ theorem mem_milpFeasibleSet_iff_mem_fixedMilpSet_ceilVec
 
 end FixingAndRounding
 
-/-! ### 4. Exact finite subproblem covers (`\eqref{eq:union-subproblems}`) -/
+/-! ### 4. Exact finite subproblem covers (Eq. (26)) -/
 
 section FiniteCovers
 
@@ -401,8 +399,7 @@ theorem iUnion_fixedMinlpSet_eq (P : MultilinearMINLP n dims m p) :
   exact Set.mem_iUnion₂.mpr ⟨y, (P.minlpFeasible_iff.mp hfeas).2.2.1, Set.mem_iUnion₂.mpr
     ⟨fun j ↦ ceilVec (ξ j), isSOS2Selector_ceilVec hunit hsos, mem_fixedMinlpSet_ceilVec hmem⟩⟩
 
-/-- Exact finite cover of `P.milpFeasibleSet` by `P.fixedMilpSet ζ y`
-(`\eqref{eq:union-subproblems}`). -/
+/-- Exact finite cover of `P.milpFeasibleSet` by `P.fixedMilpSet ζ y` (Eq. (26)). -/
 theorem iUnion_fixedMilpSet_eq (P : MultilinearMINLP n dims m p) :
     (⋃ (y : Fin p → ℝ) (_ : IsBinaryVec y)
       (ζ : ∀ j : Fin n, Fin (dims j + 1) → ℝ) (_ : IsSOS2Selector ζ),
@@ -548,7 +545,7 @@ theorem noGoodCutExpr_eq_zero_iff_mem_fixedMilpSet
     (P.milpFeasible_iff.mp hfeas).2.2.2.2.1, P.mem_fixedMilpSet_iff]
   exact ⟨fun ⟨hle, hyEq⟩ ↦ ⟨hfeas, hyEq, hle⟩, fun ⟨_, hyEq, hle⟩ ↦ ⟨hle, hyEq⟩⟩
 
-/-- **Exactness of the strict combinatorial cut `\eqref{eq:cut}`**: on `P.milpFeasibleSet` for
+/-- **Exactness of the strict combinatorial cut Eq. (24)**: on `P.milpFeasibleSet` for
 binary `(ζ₀, y₀)`, `0 < noGoodCutExpr ζ₀ y₀ ξ y ↔ (ξ, lam, y) ∉ P.fixedMilpSet ζ₀ y₀`. -/
 theorem noGoodCutExpr_pos_iff_not_mem_fixedMilpSet
     {ζ₀ : ∀ j : Fin n, Fin (dims j + 1) → ℝ} {y₀ : Fin p → ℝ}
@@ -565,7 +562,7 @@ theorem noGoodCutExpr_pos_iff_not_mem_fixedMilpSet
     fun hnot ↦ ⟨hnonneg, fun hzero ↦ hnot
       ((noGoodCutExpr_eq_zero_iff_mem_fixedMilpSet hmilp hζ₀ hy₀).mp hzero.symm)⟩⟩
 
-/-- **Validity of the binary-selector no-good cut `\eqref{eq:no-good-cut}`**: any
+/-- **Validity of the binary-selector no-good cut Eq. (25)**: any
 `MINLP`-feasible `(ξ, y)` outside `P.fixedMinlpSet ζ₀ y₀` satisfies
 `1 ≤ noGoodCutExpr ζ₀ y₀ (fun j ↦ ceilVec (ξ j)) y`. -/
 theorem one_le_noGoodCutExpr_ceilVec_of_not_mem_fixedMinlpSet
@@ -597,7 +594,7 @@ theorem mem_excludedExtMilpSet_of_not_mem_fixedMinlpSet
   rcases hcuts c hc with ⟨hc1, hc2, hnot⟩
   exact one_le_noGoodCutExpr_ceilVec_of_not_mem_fixedMinlpSet hfeas hnot hc1 hc2
 
-/-- **Interior-cell exclusion under ceiling cut `\eqref{eq:no-good-cut}`**: if
+/-- **Interior-cell exclusion under ceiling cut Eq. (25)**: if
 `(ξ, lam, ζ, y) ∈ P.extMilpFeasibleSet` lies in `P.fixedMilpSet (ceilVec ∘ ξ₀) y₀` and every axis
 satisfies `2 ≤ {i | ξ j i ≠ 0}.ncard`, then `noGoodCutExpr (ceilVec ∘ ξ₀) y₀ ζ y = 0`. -/
 theorem noGoodCutExpr_ceilVec_eq_zero_of_interior

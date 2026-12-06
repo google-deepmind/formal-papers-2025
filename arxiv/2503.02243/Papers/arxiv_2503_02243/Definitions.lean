@@ -91,7 +91,7 @@ Szasz-Durrmeyer variant, and the formal disproofs/witnesses for the two introduc
   evaluation $\Theta_0(nx) f(0)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_02243
 
@@ -390,48 +390,58 @@ structure BoasBuckSetup where
 
 namespace BoasBuckSetup
 
+attribute [nolint defsWithUnderscore]
+  BoasBuckSetup.ρ BoasBuckSetup.ξc BoasBuckSetup.Sc
+  BoasBuckSetup.Tc BoasBuckSetup.Uc BoasBuckSetup.Vc
+
 variable (B : BoasBuckSetup)
 
 /-- Real restriction of the analytic function $\xi$. -/
-noncomputable def ξ (t : ℝ) : ℝ := (B.ξc t).re
+@[expose, nolint defsWithUnderscore] noncomputable def ξ (t : ℝ) : ℝ := (B.ξc t).re
 /-- Real restriction of the analytic function $\mathcal{S}$. -/
-noncomputable def S (s : ℝ) : ℝ := (B.Sc s).re
+@[expose, nolint defsWithUnderscore] noncomputable def S (s : ℝ) : ℝ := (B.Sc s).re
 /-- Real restriction of the analytic function $\mathcal{T}$. -/
-noncomputable def T (s : ℝ) : ℝ := (B.Tc s).re
+@[expose, nolint defsWithUnderscore] noncomputable def T (s : ℝ) : ℝ := (B.Tc s).re
 /-- Real restriction of the analytic function $\mathcal{U}$. -/
-noncomputable def U (s : ℝ) : ℝ := (B.Uc s).re
+@[expose, nolint defsWithUnderscore] noncomputable def U (s : ℝ) : ℝ := (B.Uc s).re
 /-- Real restriction of the analytic function $\mathcal{V}$. -/
-noncomputable def V (s : ℝ) : ℝ := (B.Vc s).re
+@[expose, nolint defsWithUnderscore] noncomputable def V (s : ℝ) : ℝ := (B.Vc s).re
 
 /-- Complex composite generating function
 $z \mapsto \mathcal{S}(z)\,\xi(x^2 \mathcal{T}(z) + x \mathcal{U}(z) + \mathcal{V}(z))$. -/
-noncomputable def genFunC (x : ℝ) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def genFunC (x : ℝ) (z : ℂ) : ℂ :=
   B.Sc z * B.ξc ((x : ℂ) ^ 2 * B.Tc z + (x : ℂ) * B.Uc z + B.Vc z)
 
 /-- Real composite generating function
 $(x, s) \mapsto \mathcal{S}(s)\,\xi(x^2 \mathcal{T}(s) + x \mathcal{U}(s) + \mathcal{V}(s))$. -/
-noncomputable def genFun (x s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def genFun (x s : ℝ) : ℝ :=
   B.S s * B.ξ (x ^ 2 * B.T s + x * B.U s + B.V s)
 
 /-- Quadratic scale argument $p_n(x) = n^2 x^2 \mathcal{T}(1) + n x \mathcal{U}(1) + \mathcal{V}(1)$
 appearing in the normalization of Boas-Buck operators. -/
-noncomputable def quadArg (n : ℕ) (x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def quadArg (n : ℕ) (x : ℝ) : ℝ :=
   (n : ℝ) ^ 2 * x ^ 2 * B.T 1 + (n : ℝ) * x * B.U 1 + B.V 1
 
 /-- Evaluation $\Theta_j(x)$ of the $j$-th Boas-Buck-Goyal polynomial, defined as the $j$-th
 Taylor coefficient at $0$ of the complex generating function `genFunC x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def boasBuckPoly (j : ℕ) (x : ℝ) : ℝ :=
   (iteratedDeriv j (B.genFunC x) 0 / (j ! : ℂ)).re
 
 /-- Power-series coefficient $p_j$ of $\xi(s) = \sum_{j=0}^\infty p_j s^j$. -/
+@[nolint defsWithUnderscore]
 noncomputable def coeffP (j : ℕ) : ℝ := (iteratedDeriv j B.ξc 0 / (j ! : ℂ)).re
 /-- Power-series coefficient $q_j$ of $\mathcal{S}(s) = \sum_{j=0}^\infty q_j s^j$. -/
+@[nolint defsWithUnderscore]
 noncomputable def coeffQ (j : ℕ) : ℝ := (iteratedDeriv j B.Sc 0 / (j ! : ℂ)).re
 /-- Shifted power-series coefficient $r_j$ of $\mathcal{T}(s) = \sum_{j=0}^\infty r_j s^{j+1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def coeffR (j : ℕ) : ℝ := (iteratedDeriv (j + 1) B.Tc 0 / ((j + 1)! : ℂ)).re
 /-- Shifted power-series coefficient $u_j$ of $\mathcal{U}(s) = \sum_{j=0}^\infty u_j s^{j+2}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def coeffU (j : ℕ) : ℝ := (iteratedDeriv (j + 2) B.Uc 0 / ((j + 2)! : ℂ)).re
 /-- Shifted power-series coefficient $v_j$ of $\mathcal{V}(s) = \sum_{j=0}^\infty v_j s^{j+3}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def coeffV (j : ℕ) : ℝ := (iteratedDeriv (j + 3) B.Vc 0 / ((j + 3)! : ℂ)).re
 
 lemma ξ_def (t : ℝ) : B.ξ t = (B.ξc t).re := by rfl
@@ -859,7 +869,7 @@ theorem exists_polynomial_boasBuckPoly (j : ℕ) :
 /-- Ergonomic constructor for `BoasBuckSetup` when $\xi, \mathcal{S}, \mathcal{T}, \mathcal{U},
 \mathcal{V}$ are entire complex functions real-valued on $\mathbb{R}$. Uses $\rho = 2$ and
 discharges all local analyticity, composite analyticity, and $C^2$ regularity obligations. -/
-noncomputable def ofEntire (ξc Sc Tc Uc Vc : ℂ → ℂ)
+@[expose, nolint defsWithUnderscore] noncomputable def ofEntire (ξc Sc Tc Uc Vc : ℂ → ℂ)
     (hξ : Differentiable ℂ ξc) (hS : Differentiable ℂ Sc) (hT : Differentiable ℂ Tc)
     (hU : Differentiable ℂ Uc) (hV : Differentiable ℂ Vc)
     (him_ξ : ∀ t : ℝ, (ξc t).im = 0) (him_S : ∀ s : ℝ, (Sc s).im = 0)
@@ -1032,6 +1042,7 @@ private lemma nonneg_taylor_canonical_quad (ξc : ℂ → ℂ)
 /-- Canonical-scale constructor for `BoasBuckSetup` with $\mathcal{S}(z) = e^z$,
 $\mathcal{T}(z) = 0$, $\mathcal{U}(z) = z^2 / 2$, $\mathcal{V}(z) = z^3$, and $\rho = 2$,
 parameterized by an entire real-positive $\xi$ with nonnegative Taylor coefficients at $0$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def BoasBuckSetup.ofCanonicalQuad (ξc : ℂ → ℂ)
     (hξ : Differentiable ℂ ξc) (him_ξ : ∀ t : ℝ, (ξc t).im = 0)
     (hξ_pos : ∀ t : ℝ, 0 < (ξc t).re)
@@ -1055,7 +1066,7 @@ noncomputable def BoasBuckSetup.ofCanonicalQuad (ξc : ℂ → ℂ)
 /-- Canonical non-degenerate exponential `BoasBuckSetup` witness with $\xi(z) = e^z$,
 $\mathcal{S}(z) = e^z$, $\mathcal{T}(z) = 0$, $\mathcal{U}(z) = z^2 / 2$, and
 $\mathcal{V}(z) = z^3$ on $|z| < 2$. -/
-noncomputable def canonicalBoasBuckSetup : BoasBuckSetup :=
+@[expose, nolint defsWithUnderscore] noncomputable def canonicalBoasBuckSetup : BoasBuckSetup :=
   BoasBuckSetup.ofCanonicalQuad Complex.exp Complex.differentiable_exp
     (fun t ↦ by rw [← Complex.ofReal_exp, Complex.ofReal_im])
     (fun t ↦ by rw [← Complex.ofReal_exp, Complex.ofReal_re]; exact Real.exp_pos t)
@@ -1079,6 +1090,7 @@ private lemma nonneg_iteratedDeriv_one_add_sq_mul_exp (k : ℕ) :
 $\mathcal{S}(z) = e^z$, $\mathcal{T}(z) = 0$, $\mathcal{U}(z) = z^2 / 2$, and
 $\mathcal{V}(z) = z^3$ on $|z| < 2$. Here $\xi'(t)/\xi(t) \to 1$ and $\xi''(t)/\xi(t) \to 1$ as
 $t \to +\infty$ while $\xi$ is not a pure exponential. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonExpBoasBuckSetup : BoasBuckSetup :=
   BoasBuckSetup.ofCanonicalQuad (fun z ↦ (1 + z ^ 2) * Complex.exp z) (by fun_prop)
     (fun t ↦ by
@@ -1178,6 +1190,7 @@ $z \neq 0$, $\xi(0) = 1$), $\mathcal{S}(z) = e^{z/2}$, $\mathcal{T}(z) = 0$,
 $\mathcal{U}(z) = z^2 / 2$, and $\mathcal{V}(z) = 0$ on $|z| < 2$. This setup exhibits a negative
 asymptotic drift parameter ($\mathcal{S}'(1)/\mathcal{S}(1) + \mathcal{V}'(1) - 2 =
 1/2 + 0 - 2 = -3/2 < 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def negDriftBoasBuckSetup : BoasBuckSetup :=
   BoasBuckSetup.ofEntire (dslope Complex.exp 0) (fun z ↦ Complex.exp (z / 2)) 0
     (fun z ↦ z ^ 2 / 2) 0
@@ -1208,11 +1221,12 @@ noncomputable def negDriftBoasBuckSetup : BoasBuckSetup :=
 /-- Membership in the polynomial-growth continuous function space $C_\sigma[0, \infty)$:
 $f$ is continuous on $[0, \infty)$ and satisfies $|f(s)| \le M (1 + s^\sigma)$ on $[0, \infty)$
 for some constant $M > 0$. -/
-def MemPolyGrowth (σ : ℝ) (f : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def MemPolyGrowth (σ : ℝ) (f : ℝ → ℝ) : Prop :=
   ContinuousOn f (Ici 0) ∧ ∃ M > 0, ∀ s : ℝ, 0 ≤ s → |f s| ≤ M * (1 + s ^ σ)
 
 /-- Weighted supremum norm $\|f\|_\sigma = \sup_{s \in [0, \infty)} \frac{|f(s)|}{1 + s^\sigma}$
 on $C_\sigma[0, \infty)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def polyGrowthNorm (σ : ℝ) (f : ℝ → ℝ) : ℝ :=
   sSup ((fun s : ℝ ↦ |f s| / (1 + s ^ σ)) '' Ici 0)
 
@@ -1275,6 +1289,7 @@ theorem MemPolyGrowth.mono {σ₁ σ₂ : ℝ} {f : ℝ → ℝ} (hσ₁ : 0 < �
 /-- Discrete Verma-Sucu Boas-Buck operator
 $$\mathcal{B}_n(f; x) = \frac{1}{\mathcal{S}(1)\,\xi(p_n(x))}
   \sum_{j=0}^\infty \Theta_j(nx)\, f\!\left(\frac{j}{n}\right).$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def vermaSucuOp (B : BoasBuckSetup) (n : ℕ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   (1 / (B.S 1 * B.ξ (B.quadArg n x))) *
     ∑' j : ℕ, B.boasBuckPoly j ((n : ℝ) * x) * f ((j : ℝ) / (n : ℝ))
@@ -1287,6 +1302,7 @@ lemma vermaSucuOp_def (B : BoasBuckSetup) (n : ℕ) (f : ℝ → ℝ) (x : ℝ) 
 /-- Continuous $j \ge 1$ Baskakov-Durrmeyer kernel associated with `BoasBuckSetup`:
 $$\underline{\mathcal{V}}_n(x, s) = \frac{1}{\mathcal{S}(1)\,\xi(p_n(x))}
   \sum_{j=0}^\infty \frac{\Theta_{j+1}(nx)}{B(j+1, n+1)} \frac{s^j}{(1+s)^{n+j+2}}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def durrmeyerKernel (B : BoasBuckSetup) (n : ℕ) (x s : ℝ) : ℝ :=
   (1 / (B.S 1 * B.ξ (B.quadArg n x))) *
     ∑' j : ℕ,
@@ -1319,6 +1335,7 @@ $j = 0$ point-evaluation term $\Theta_0(nx) f(0)$ from the $j \ge 1$ Beta-prime 
 $$\tilde{\mathcal{B}}_n(f; x) = \frac{1}{\mathcal{S}(1)\,\xi(p_n(x))}
   \left(\Theta_0(nx) f(0) + \sum_{j=0}^\infty \frac{\Theta_{j+1}(nx)}{B(j+1, n+1)}
     \int_0^\infty \frac{s^j}{(1+s)^{n+j+2}} f(s)\,ds\right).$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def boasBuckDurrmeyerOp (B : BoasBuckSetup) (n : ℕ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   (1 / (B.S 1 * B.ξ (B.quadArg n x))) *
     (B.boasBuckPoly 0 ((n : ℝ) * x) * f 0 +
@@ -1352,6 +1369,7 @@ theorem integral_boasBuckDurrmeyer_weight_eq_rpow (n j : ℕ) (f : ℝ → ℝ) 
 /-- Szasz-Durrmeyer variant $\mathcal{B}_n^*(f; x)$ linked with Boas-Buck-Goyal polynomials:
 $$\mathcal{B}_n^*(f; x) = \frac{n}{\mathcal{S}(1)\,\xi(p_n(x))}
   \sum_{j=0}^\infty \Theta_j(nx) \int_0^\infty e^{-ns} \frac{(ns)^j}{j!} f(s)\,ds.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def szaszDurrmeyerOp (B : BoasBuckSetup) (n : ℕ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   ((n : ℝ) / (B.S 1 * B.ξ (B.quadArg n x))) *
     ∑' j : ℕ, B.boasBuckPoly j ((n : ℝ) * x) *

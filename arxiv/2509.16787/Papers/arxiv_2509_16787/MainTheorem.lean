@@ -27,7 +27,7 @@ limit-periodic Jacobi Matrices* (`arXiv:2509.16787v1`), proved under standard Le
   $\mathfrak{J}_{a,b} \in \mathcal{J}(R)$ and $\mathfrak{J}_{q_n} \to \mathfrak{J}_{a,b}$ in
   operator norm, then eventually $\mathfrak{J}_{q_n} \in \mathcal{J}_{q_n}(R')$ for every $R' > R$.
 - Section 5.1 (`norm_groupVelocityOp_sub_succ_le`, `summable_norm_groupVelocityOp_sub_succ`,
-  `limitingGroupVelocityOp`): Cauchy bound `(5.12)` on $\ell^1(\mathbb{Z}) \to \ell^2(\mathbb{Z})$,
+  `limitingGroupVelocityOp`): Cauchy bound Eq. (84) on $\ell^1(\mathbb{Z}) \to \ell^2(\mathbb{Z})$,
   strong summability, and construction of the self-adjoint strong limit $Q_{\mathfrak{J}}$ on
   $\ell^2(\mathbb{Z})$.
 - Section 5.2 (`tendsto_heisenbergPosition_limitingGroupVelocityOp`): strong convergence
@@ -35,14 +35,14 @@ limit-periodic Jacobi Matrices* (`arXiv:2509.16787v1`), proved under standard Le
 - Section 5.3 (`limitingGroupVelocityOp_ne_zero_of_mem_l1`): triviality of
   $\ker(Q_{\mathfrak{J}}) \cap \ell^1(\mathbb{Z})$.
 - Headline Theorem 1.1 (`isStrongBallistic_of_gt_seven_c1Last`,
-  `exists_eta_ballistic_of_exponentialClass`), degenerate periodic counterexample for Remark 1.2
+  `exists_eta_ballistic_of_exponentialClass`), degenerate periodic counterexample for Remark 1.3
   (`not_isStrongBallistic_of_periodic_zero`), and a genuinely non-periodic ballistic witness in
   $\mathcal{J}(2) \cap \mathrm{EC}(\eta)$ (`exists_nonperiodic_exponentialClass_ballistic`).
 
 ## Source correspondence
 
 Corresponds to `Ballistic_paper.tex` (`arXiv:2509.16787v1`):
-- Section 1 (`\label{exponential class}`, Remark 1.2):
+- Section 1 (Definition 1.2, Theorem 1.1, Remark 1.3):
   `isLimitPeriodic_of_isExponentialClass`, `isStrongBallistic_of_gt_seven_c1Last`,
   `exists_eta_ballistic_of_exponentialClass`, `not_isStrongBallistic_of_periodic_zero`.
 - Section 2.1 (line 349): `eventually_isPeriodicRBounded_of_gt`.
@@ -245,7 +245,7 @@ private lemma exists_rescaled_shifted_approximants {R η : ℝ} {a b : LInftyRea
   rw [gammaSeq_def]
   linarith [happrox n, (happrox (n + 1)).trans hmono_bd, hhalf]
 
-/-! ### Section 5.1: Bound `(5.12)`, Summability, and Strong Limit $Q_{\mathfrak{J}}$ -/
+/-! ### Section 5.1: Eq. (84), Summability, and Strong Limit $Q_{\mathfrak{J}}$ -/
 
 private def eta0Choice (R η : ℝ) : ℝ :=
   (5 * c1Last R + min η ((4 * η - 3 * c1Last R) / 5)) / 2
@@ -430,7 +430,7 @@ private lemma estimateII_algebra_le {R η₀ : ℝ} {q : ℕ → ℕ} {n : ℕ} 
     _ = 20 * (R ^ 2 * Real.exp (((c1Last R - η₀) / 2) * x)) := by rw [hterm1, hterm2]; ring
     _ ≤ 25 * R ^ 2 * Real.exp (((c1Last R - η₀) / 2) * x) := by linarith
 
-/-- Equation `(5.12)` (`\label{eq:Qn-Qn+1}`, line 761): for any `n` with `16 ≤ q n` and every
+/-- Eq. (84) (line 760): for any `n` with `16 ≤ q n` and every
 $\phi \in \ell^1(\mathbb{Z})$,
 $\|(Q_{q_n} - Q_{q_{n+1}})\phi\|_{\ell^2} \le
 (8 R e^{(c_1(R) - \eta_0) q_n / 4} + 2(R + 1) e^{(5\eta_0 - c_1(R) - 4\eta) q_n / 4})
@@ -534,7 +534,7 @@ theorem norm_groupVelocityOp_sub_succ_le {R η η₀ : ℝ} {q : ℕ → ℕ}
     exact (norm_sub_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
   linarith
 
-/-- Strong summability `\label{eq: Q is strong summable}` (line 707):
+/-- Strong summability (Eq. (70), line 706):
 $\sum_{n=0}^\infty \|(Q_{q_n} - Q_{q_{n+1}})\phi\|_{\ell^2} < \infty$ for every
 $\phi \in \ell^1(\mathbb{Z})$. -/
 theorem summable_norm_groupVelocityOp_sub_succ {R η : ℝ} {q : ℕ → ℕ}
@@ -722,6 +722,7 @@ private lemma isSelfAdjoint_strongLimitCLM (T : ℕ → L2Z →L[ℂ] L2Z) {C : 
 
 /-- The limiting ballistic group-velocity operator $Q_{\mathfrak{J}} = \text{s-}\lim_{n\to\infty}
 Q_{q_n}$ on $\ell^2(\mathbb{Z}; \mathbb{C})$ (`Section 5.1`, line 763). -/
+@[nolint defsWithUnderscore]
 def limitingGroupVelocityOp {R η : ℝ} {q : ℕ → ℕ} {aPer bPer : ℕ → LInftyReal}
     (hR_per : ∀ n : ℕ, isPeriodicRBounded (q n) R (aPer n) (bPer n))
     (hq_step : ∀ n : ℕ, q n ∣ q (n + 1) ∧ q n ≠ q (n + 1))
@@ -918,7 +919,7 @@ private lemma heisenberg_step_terms_le {R η η₀ : ℝ} {a b : LInftyReal}
               ‖toL1OfPositionDomain ϕ hϕ‖ := by dsimp only [m]; ring
 
 /-- Strong convergence $Q_{\mathfrak{J}}\phi = \lim_{t \to \infty} t^{-1} X_{\mathfrak{J}}(t)\phi$
-for every $\phi \in \mathfrak{D}(X)$ (`Section 5.2`, `(5.13)`). -/
+for every $\phi \in \mathfrak{D}(X)$ (`Section 5.2`, lines 765–789). -/
 theorem tendsto_heisenbergPosition_limitingGroupVelocityOp {R η : ℝ} {a b : LInftyReal}
     {q : ℕ → ℕ} {aPer bPer : ℕ → LInftyReal}
     (hR : isRBounded R a b)
@@ -1155,7 +1156,7 @@ theorem limitingGroupVelocityOp_ne_zero_of_mem_l1 {R η : ℝ} {q : ℕ → ℕ}
       _ ≤ ‖QJ ϕ‖ := hrev
   exact norm_pos_iff.mp hpos_norm
 
-/-! ### Section 1: Main Theorem, Remark 1.2, and Non-Periodic Witness -/
+/-! ### Section 1: Main Theorem, Remark 1.3, and Non-Periodic Witness -/
 
 /-- Sharp quantitative Theorem 1.1 (`Section 1`, lines 321–322): for every $R > 0$ and every
 $\eta > 7 c_1(R)$, any $\mathfrak{J}_{a,b} \in \mathcal{J}(R) \cap \mathrm{EC}(\eta)$ exhibits
@@ -1199,7 +1200,7 @@ theorem isLimitPeriodic_of_isExponentialClass {η : ℝ} {a b : LInftyReal}
     (norm_nonneg (JacobiOperator.jacobiOperator a b -
       JacobiOperator.jacobiOperator (aPer n) (bPer n)))
 
-/-- Theorem 1.1 (`\label{thm:main}`, lines 310–320): for every $R > 0$, there exists $\eta > 0$
+/-- Theorem 1.1 (`Section 1`, lines 310–320): for every $R > 0$, there exists $\eta > 0$
 such that every $\mathfrak{J}_{a,b} \in \mathcal{J}(R) \cap \mathrm{EC}(\eta)$ exhibits strong
 ballistic transport and satisfies $\beta_\phi^\pm(p) = 1$ for all nonzero
 $\phi \in \mathcal{S}(\mathbb{Z})$ and $p > 0$. -/
@@ -1213,7 +1214,7 @@ theorem exists_eta_ballistic_of_exponentialClass (R : ℝ) (_hR_pos : 0 < R) :
   ⟨7 * c1Last R + 1, by linarith [c1Last_pos R],
     fun _ _ hR hEC ↦ isStrongBallistic_of_gt_seven_c1Last hR (by linarith) hEC⟩
 
-/-- Remark 1.2 (`line 328`): the uniform positivity assumption $\inf_n a_n \ge 1/R > 0$ cannot be
+/-- Remark 1.3 (`line 328`): the uniform positivity assumption $\inf_n a_n \ge 1/R > 0$ cannot be
 omitted; if a $q$-periodic Jacobi matrix has $a_{n_0} = 0$ at some site $n_0$, strong ballistic
 transport fails. -/
 theorem not_isStrongBallistic_of_periodic_zero {q : ℕ} {a b : LInftyReal}

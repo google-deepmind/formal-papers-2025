@@ -48,7 +48,7 @@ under standard Lean axioms.
 * Section 4, Corollary 4.1 (lines 348-361): `tendsto_higherWeightedNorm_boasBuckDurrmeyerOp`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_02243
 
@@ -59,16 +59,16 @@ open Filter MeasureTheory Set
 
 /-- Membership in $C_B^{x^2}[0, \infty)$: $f$ is continuous on $[0, \infty)$ and satisfies
 $|f(x)| \le K (1 + x^2)$ for all $x \ge 0$ and some constant $K \ge 0$. -/
-def MemQuadGrowth (f : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def MemQuadGrowth (f : ℝ → ℝ) : Prop :=
   ContinuousOn f (Ici 0) ∧ ∃ K : ℝ, 0 ≤ K ∧ ∀ x : ℝ, 0 ≤ x → |f x| ≤ K * (1 + x ^ 2)
 
 /-- Membership in $C_B^*[0, \infty)$: $f \in C_B^{x^2}[0, \infty)$ and
 $\lim_{x \to \infty} f(x) / (1 + x^2)$ exists in $\mathbb{R}$. -/
-def MemWeightedConv (f : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def MemWeightedConv (f : ℝ → ℝ) : Prop :=
   MemQuadGrowth f ∧ ∃ L : ℝ, Tendsto (fun x : ℝ ↦ f x / (1 + x ^ 2)) atTop (𝓝 L)
 
 /-- Weighted supremum norm $\|f\|_{x^2} = \sup_{x \in [0, \infty)} \frac{|f(x)|}{1 + x^2}$. -/
-noncomputable def weightedNorm (f : ℝ → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def weightedNorm (f : ℝ → ℝ) : ℝ :=
   sSup (Set.range fun x : ℝ ↦ if 0 ≤ x then |f x| / (1 + x ^ 2) else 0)
 
 lemma memQuadGrowth_def (f : ℝ → ℝ) :
@@ -172,6 +172,7 @@ theorem MemWeightedConv.memQuadGrowth {f : ℝ → ℝ} (hf : MemWeightedConv f)
 `arXiv:2503.02243v1`:
 $$\vartheta(f, \delta) = \sup_{x \in [0, \infty),\, 0 < h \le \delta}
   \frac{|f(x + h) - f(x)|}{1 + (x + h)^2}.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def weightedModulus (f : ℝ → ℝ) (δ : ℝ) : ℝ :=
   sSup {y : ℝ | ∃ x h : ℝ, 0 ≤ x ∧ 0 < h ∧ h ≤ δ ∧ y = |f (x + h) - f x| / (1 + (x + h) ^ 2)}
 

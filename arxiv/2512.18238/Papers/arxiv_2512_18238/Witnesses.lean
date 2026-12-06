@@ -983,6 +983,7 @@ theorem counterexample_literal_alg1_self_conflict {n m : ℕ} (hm : 1 ≤ m)
 
 /-- Literal loop of Algorithm 2 (`main.tex:294-304`) without flushing the final clique `G` after
 the loop exits. -/
+@[nolint defsWithUnderscore]
 noncomputable def literalAlg2Loop {n m : ℕ} (W : AlignedTuple n m → ℝ)
     (R_m : Finset (AlignedTuple n m)) (G : List (AlignedTuple n m)) :
     List (AlignedTuple n m) → Finset (AlignedTuple n m)

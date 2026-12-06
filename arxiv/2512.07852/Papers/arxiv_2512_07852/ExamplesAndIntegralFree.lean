@@ -163,7 +163,7 @@ section Example32
 
 /-- Cartesian parametrization of $\mathcal{H}_{(1,1)}$ at `λ = 1 + i`
 (`Henneberg_arXiv_corrected.tex`, lines 569–590). -/
-@[expose] def example32Cartesian (u v : ℝ) : ℝ⁴ :=
+@[expose, nolint defsWithUnderscore] def example32Cartesian (u v : ℝ) : ℝ⁴ :=
   let r2 := u ^ 2 + v ^ 2
   WithLp.toLp 2
     ![u - 1 / 3 * (u ^ 3 - 3 * u * v ^ 2) - u / r2 + (u ^ 3 - 3 * u * v ^ 2) / (3 * r2 ^ 3) +
@@ -199,7 +199,7 @@ theorem henneberg11Surface_one_add_I_eq_example32Cartesian (u v : ℝ) :
 
 /-- Polar parametrization of $\mathcal{H}_{(1,1)}$ at `λ = 1 + i`
 (`Henneberg_arXiv_corrected.tex`, lines 591–613). -/
-@[expose] def example32Polar (r th : ℝ) : ℝ⁴ :=
+@[expose, nolint defsWithUnderscore] def example32Polar (r th : ℝ) : ℝ⁴ :=
   WithLp.toLp 2
     ![(r - 1 / r) * Real.cos th - 2 / r * Real.sin th -
         1 / 3 * (r ^ 3 - 1 / r ^ 3) * Real.cos (3 * th) + 2 / 3 * r ^ 3 * Real.sin (3 * th),
@@ -279,12 +279,12 @@ end NegZpowHelpers
 section OneAddIMetricFactor
 
 /-- Expanded degree-8 numerator polynomial for `‖1 - ω⁻⁴‖² * (u² + v²)⁴`. -/
-def branchPolyExpanded (u v : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def branchPolyExpanded (u v : ℝ) : ℝ :=
   u ^ 8 + 4 * u ^ 6 * v ^ 2 + 6 * u ^ 4 * v ^ 4 + 4 * u ^ 2 * v ^ 6 + v ^ 8 -
     2 * u ^ 4 - 2 * v ^ 4 + 12 * u ^ 2 * v ^ 2 + 1
 
 /-- Compact sum-of-squares form `((u² + v²)² - 1)² + (4 u v)²`. -/
-def branchPolySumSq (u v : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def branchPolySumSq (u v : ℝ) : ℝ :=
   ((u ^ 2 + v ^ 2) ^ 2 - 1) ^ 2 + (4 * u * v) ^ 2
 
 /-- Exact algebraic reduction between `branchPolyExpanded` and `branchPolySumSq`. -/
@@ -396,7 +396,7 @@ section AlgebraicSeed
 /-- Algebraic seed function `Φ_{(m,n)}(ω) = 2 / ((m+n-1)(m+n)(m+n+1)) (ω^(m+n+1) + ω^(-m-n+1))`
 determining the higher-order Henneberg-type family $\mathcal{H}_{(m,n)}$ in the integral-free
 Toda--Güler representation (`Henneberg_arXiv_corrected.tex`, lines 841–843). -/
-@[expose] def hennebergAlgebraicSeed (m n : ℕ) (w : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] def hennebergAlgebraicSeed (m n : ℕ) (w : ℂ) : ℂ :=
   2 / (((m : ℂ) + n - 1) * ((m : ℂ) + n) * ((m : ℂ) + n + 1)) *
     (w ^ ((m : ℤ) + n + 1) + w ^ (-((m : ℤ) + n) + 1))
 
@@ -414,7 +414,7 @@ theorem hennebergAlgebraicSeed_one_one (w : ℂ) :
   norm_num
 
 /-- First complex derivative `Φ'_{(m,n)}(ω)` of `hennebergAlgebraicSeed m n`. -/
-@[expose] def hennebergSeedDeriv1 (m n : ℕ) (w : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] def hennebergSeedDeriv1 (m n : ℕ) (w : ℂ) : ℂ :=
   2 / (((m : ℂ) + n - 1) * ((m : ℂ) + n)) * w ^ ((m : ℤ) + n) -
     2 / (((m : ℂ) + n) * ((m : ℂ) + n + 1)) * w ^ (-((m : ℤ) + n))
 
@@ -425,7 +425,7 @@ theorem hennebergSeedDeriv1_def (m n : ℕ) (w : ℂ) :
         2 / (((m : ℂ) + n) * ((m : ℂ) + n + 1)) * w ^ (-((m : ℤ) + n)) := rfl
 
 /-- Second complex derivative `Φ''_{(m,n)}(ω)` of `hennebergAlgebraicSeed m n`. -/
-@[expose] def hennebergSeedDeriv2 (m n : ℕ) (w : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] def hennebergSeedDeriv2 (m n : ℕ) (w : ℂ) : ℂ :=
   2 / ((m : ℂ) + n - 1) * w ^ ((m : ℤ) + n - 1) +
     2 / ((m : ℂ) + n + 1) * w ^ (-((m : ℤ) + n + 1))
 

@@ -18,9 +18,10 @@ under standard Lean axioms on canonical `Mathlib`, `Cslib.Complexity`, and `Pape
 
 ## Module and Result Overview
 
-All paper-specific declarations live in `namespace Papers.arxiv_2504_14390` and are exported by
-`Papers/arxiv-2504.14390.lean`. Reusable textbook results on closed-interval graphs are formalized
-in `PaperLib/Combinatorics/SimpleGraph/IntervalGraph.lean` (under `namespace PaperLib`), and
+All paper-specific declarations live in `namespace Papers.arxiv_2504_14390` across the modules
+under `Papers/arxiv_2504_14390/`. Reusable textbook results on closed-interval graphs and
+polynomial-time interval reconstruction are formalized under
+`PaperLib/Combinatorics/SimpleGraph/IntervalGraph/` (under `namespace PaperLib`), and
 complexity classes (`P`, `NP`, `coNP`, `SigmaP 2`, `W 1`) and standard benchmark problems
 (`DominatingSet`, `Clique`, `SigmaSAT 2`) are reused directly from `Cslib.Complexity`.
 
@@ -28,11 +29,11 @@ complexity classes (`P`, `NP`, `coNP`, `SigmaP 2`, `W 1`) and standard benchmark
 | --- | --- | --- |
 | `Sigma2ThreeSAT.lean` | Appendix A Problem 11 & strict `c > 6` normal form | `Sigma2ThreeCNF`, `sigma2ThreeCNF`, `strictSigma2ThreeCNF`, `sigma2ThreeCNF_sigmaPComplete`, `toStrictSigma2ThreeCNF`, `strictSigma2ThreeCNF_sigmaPComplete` |
 | `Defs.lean` | §1 Observation 1, star separation `K_{1, t}`, Problems 1–11 | `isDefensiveDominatingSet_iff_hall`, `isDefensiveDominatingMultiset_iff_hall`, `le_card_of_isDefensiveDominatingSet_two_starGraph`, `exists_isDefensiveDominatingMultiset_two_starGraph`, `defensiveDominatingSet`, `defensiveDominatingMultiset`, `kDefensiveDominatingSet`, `aDefensiveDominatingMultiset`, `existential2LevelSAT_sigmaPComplete`, `existential2Level3CNF_sigmaPComplete`, `goodDefense`, `badDefense`, `hallSet`, `cliqueNodeDeletion` |
-| `ClassicalComplexity.lean` | §1 Lemma 1 (`lem:npcomplete`) | `dominatingSetAtMost_npComplete`, `kDefensiveDominatingSet_npComplete`, `aDefensiveDominatingMultiset_npComplete` |
+| `ClassicalComplexity.lean` | §1 Classical NP-completeness (`defensive_domination.tex:157, 175–194`) | `dominatingSetAtMost_npComplete`, `kDefensiveDominatingSet_npComplete`, `aDefensiveDominatingMultiset_npComplete` |
 | `Parameterized.lean` | §1 Lemma 2 (`lem:w1`) | `hallSet_npComplete`, `hallSet_wHard`, `badDefense_npComplete`, `badDefense_wHard`, `goodDefense_coNPComplete` |
 | `RutenburgGadget.lean`, `CliqueNodeDeletion.lean` | §2 Theorem 3 (`thm:rutenburg`) & Appendix A | `rutenburgReduction`, `rutenburgReduction_mem_iff`, `computableInPolyTime_rutenburgReduction`, `cliqueNodeDeletion_sigmaPComplete` |
 | `MainReductionGadget.lean`, `MainReduction.lean` | §1 & §2 Theorem 1 (`thm:main`) | `defensiveDominatingSet_mem_SigmaP`, `defensiveDominatingMultiset_mem_SigmaP`, `cndToDefensiveDom`, `cndToDefensiveDom_mem_set_iff`, `cndToDefensiveDom_mem_multiset_iff`, `computableInPolyTime_cndToDefensiveDom`, `defensiveDominatingSet_sigmaPComplete`, `defensiveDominatingMultiset_sigmaPComplete` |
-| `IntervalGreedy.lean`, `IntervalGraphs.lean` | §3 Observations 2–3 (`obs:proper`, `obs:span`), Lemma 3 (`lem:block`), Algorithm 1 (`alg:greedy`), Theorem 2 (`thm:interval`) | `exists_isProperMultiset_counters`, `multisetCount_closedNbr_lt_of_intervalSum_subset`, `setCount_closedNbr_lt_of_intervalSum_subset`, `IsBlockDefense.isDefensiveDominatingMultiset`, `greedyDefense`, `greedyDefense_isDefensiveDominatingMultiset`, `card_greedyDefense_le`, `execGreedyDefense`, `computableInPolyTime_execGreedyDefense`, `intervalDefensiveDominatingMultiset_mem_P`, `exists_intervalMultisetDomInstance_of_isIntervalGraph` |
+| `IntervalGreedy.lean`, `IntervalGraphs.lean` | §3 Observations 2–3 (`obs:proper`, `obs:span`), Lemma 3 (`lem:block`), Algorithm 1 (`alg:greedy`), Theorem 2 (`thm:interval`) | `exists_isProperMultiset_counters`, `multisetCount_closedNbr_lt_of_intervalSum_subset`, `setCount_closedNbr_lt_of_intervalSum_subset`, `IsBlockDefense.isDefensiveDominatingMultiset`, `greedyDefense`, `greedyDefense_isDefensiveDominatingMultiset`, `card_greedyDefense_le`, `execGreedyDefense`, `computableInPolyTime_execGreedyDefense`, `isIntervalGraph_mem_P`, `defensiveDominatingMultisetOnIntervalGraphs_mem_P`, `defensiveDominatingMultiset_intervalSubtype_mem_P`, `intervalDefensiveDominatingMultiset_mem_P`, `exists_intervalMultisetDomInstance_of_isIntervalGraph`, `defensiveDominatingMultisetOnIntervalGraphs_witness` |
 
 ## Formalization Notes
 

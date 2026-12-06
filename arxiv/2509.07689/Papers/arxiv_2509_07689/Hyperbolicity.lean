@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Paul Moujaes, Dmitri Kuzmin, and Christian Bäumer, "Realizability-preserving monolithic convex
 limiting in continuous Galerkin discretizations of the M1 model of radiative transfer",
-arXiv:2509.07689, https://arxiv.org/abs/2509.07689. Original paper copyright (c) 2025 the
+arXiv:2509.07689v1, https://arxiv.org/abs/2509.07689. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,55 +16,54 @@ public import Papers.arxiv_2509_07689.Model
 
 Formalization of the remaining Section 2 results of Paul Moujaes, Dmitri Kuzmin, and
 Christian Bäumer, *Realizability-preserving monolithic convex limiting in continuous Galerkin
-discretizations of the $M_1$ model of radiative transfer* (`arXiv:2509.07689`,
+discretizations of the $M_1$ model of radiative transfer* (`arXiv:2509.07689v1`,
 `main.tex`): Eddington factor bounds, smooth extension of the
 $M_1$ flux to an open neighborhood of the realizable cone and its nonzero frontier, $d = 1$ moment
 characterization on $S^0$, $2 \le d$ boundary $L^2$ rigidity, the directional flux Jacobian
-`\eqref{eq:dirJac}`, hyperbolicity with wave speeds bounded strictly below $1$ on
+Eq. (10), hyperbolicity with wave speeds bounded strictly below $1$ on
 $\mathcal{R}_1$, and breakdown of diagonalizability on $\partial \mathcal{R}_1 \setminus \{0\}$.
 
 ## Main declarations
 
 - **Eddington factor bounds & smooth flux extension**:
-  `Papers.«arxiv-2509.07689».eddingtonFactor_le_one`,
-  `Papers.«arxiv-2509.07689».sq_le_eddingtonFactor`,
-  `Papers.«arxiv-2509.07689».eddingtonTensor_eq_smooth_of_sq_le`,
-  `Papers.«arxiv-2509.07689».m1Flux_eq_smooth`,
-  `Papers.«arxiv-2509.07689».isOpen_m1FluxSmoothDomain`,
-  `Papers.«arxiv-2509.07689».realizableSet_subset_m1FluxSmoothDomain`,
-  `Papers.«arxiv-2509.07689».frontier_realizableSet_sdiff_zero_subset_m1FluxSmoothDomain`,
-  `Papers.«arxiv-2509.07689».contDiffOn_m1Flux`.
+  `Papers.arxiv_2509_07689.eddingtonFactor_le_one`,
+  `Papers.arxiv_2509_07689.sq_le_eddingtonFactor`,
+  `Papers.arxiv_2509_07689.eddingtonTensor_eq_smooth_of_sq_le`,
+  `Papers.arxiv_2509_07689.m1Flux_eq_smooth`,
+  `Papers.arxiv_2509_07689.isOpen_m1FluxSmoothDomain`,
+  `Papers.arxiv_2509_07689.realizableSet_subset_m1FluxSmoothDomain`,
+  `Papers.arxiv_2509_07689.frontier_realizableSet_sdiff_zero_subset_m1FluxSmoothDomain`,
+  `Papers.arxiv_2509_07689.contDiffOn_m1Flux`.
 - **Boundary rigidity (`2 ≤ d`) and `d = 1` moment characterization**:
-  `Papers.«arxiv-2509.07689».ae_eq_zero_of_momentState_mem_frontier`,
-  `Papers.«arxiv-2509.07689».sphereMeasure_one_integral_eq`,
-  `Papers.«arxiv-2509.07689».momentState_mem_closedRealizableSet_fin_one`,
-  `Papers.«arxiv-2509.07689».momentState_mem_realizableSet_iff_fin_one`,
-  `Papers.«arxiv-2509.07689».momentState_mem_frontier_fin_one_iff`,
-  `Papers.«arxiv-2509.07689».exists_memLp_momentState_eq_fin_one`.
-- **Directional flux Jacobian**: `Papers.«arxiv-2509.07689».m1FluxJacobianCLM`,
-  `Papers.«arxiv-2509.07689».m1FluxJacobianMatrix`, `Papers.«arxiv-2509.07689».hasFDerivAt_m1Flux`,
-  `Papers.«arxiv-2509.07689».fderiv_m1Flux`, `Papers.«arxiv-2509.07689».differentiableAt_m1Flux`.
+  `Papers.arxiv_2509_07689.ae_eq_zero_of_momentState_mem_frontier`,
+  `Papers.arxiv_2509_07689.sphereMeasure_one_integral_eq`,
+  `Papers.arxiv_2509_07689.momentState_mem_closedRealizableSet_fin_one`,
+  `Papers.arxiv_2509_07689.momentState_mem_realizableSet_iff_fin_one`,
+  `Papers.arxiv_2509_07689.momentState_mem_frontier_fin_one_iff`,
+  `Papers.arxiv_2509_07689.exists_memLp_momentState_eq_fin_one`.
+- **Directional flux Jacobian**: `Papers.arxiv_2509_07689.m1FluxJacobianCLM`,
+  `Papers.arxiv_2509_07689.m1FluxJacobianMatrix`, `Papers.arxiv_2509_07689.hasFDerivAt_m1Flux`,
+  `Papers.arxiv_2509_07689.fderiv_m1Flux`, `Papers.arxiv_2509_07689.differentiableAt_m1Flux`.
 - **Hyperbolicity and wave-speed bound (`≤ 1`)**:
-  `Papers.«arxiv-2509.07689».exists_eigenbasis_fderiv_m1Flux`,
-  `Papers.«arxiv-2509.07689».iSup_eigenspace_fderiv_m1Flux_eq_top`,
-  `Papers.«arxiv-2509.07689».abs_eigenvalue_fderiv_m1Flux_lt_one`.
+  `Papers.arxiv_2509_07689.exists_eigenbasis_fderiv_m1Flux`,
+  `Papers.arxiv_2509_07689.iSup_eigenspace_fderiv_m1Flux_eq_top`,
+  `Papers.arxiv_2509_07689.abs_eigenvalue_fderiv_m1Flux_lt_one`.
 - **Breakdown of diagonalizability on `frontier (realizableSet d)`**:
-  `Papers.«arxiv-2509.07689».boundary_fderiv_m1Flux_sub_id_pow_three`,
-  `Papers.«arxiv-2509.07689».not_iSup_eigenspace_fderiv_m1Flux_eq_top_on_frontier`,
-  `Papers.«arxiv-2509.07689».not_exists_eigenbasis_fderiv_m1Flux_on_frontier`,
-  `Papers.«arxiv-2509.07689».jordan_witness_frontier_fin_one`.
+  `Papers.arxiv_2509_07689.boundary_fderiv_m1Flux_sub_id_pow_three`,
+  `Papers.arxiv_2509_07689.not_iSup_eigenspace_fderiv_m1Flux_eq_top_on_frontier`,
+  `Papers.arxiv_2509_07689.not_exists_eigenbasis_fderiv_m1Flux_on_frontier`,
+  `Papers.arxiv_2509_07689.jordan_witness_frontier_fin_one`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2509.07689`), Section 2 (`\label{sec:M1}`)
-  and Section 3 (`\label{sec:LO}`):
+- `main.tex` (`arXiv:2509.07689v1`), Section 2 (lines 186–340) and Section 3 (lines 348–373):
   - Line 302 (`f^2 ≤ χ(f) ≤ 1`): `eddingtonFactor_le_one`, `sq_le_eddingtonFactor`.
-  - Lines 195–197, 307–318 (`\eqref{eq:realizableset}`), Remark 3 (lines 337–340):
+  - Lines 195–197, 307–318 (Eq. (9)), Remark 3 (lines 337–340):
     `ae_eq_zero_of_momentState_mem_frontier`, `sphereMeasure_one_integral_eq`,
     `momentState_mem_closedRealizableSet_fin_one`,
     `momentState_mem_realizableSet_iff_fin_one`, `momentState_mem_frontier_fin_one_iff`,
     `exists_memLp_momentState_eq_fin_one`.
-  - Directional Jacobian `\eqref{eq:dirJac}` (lines 320–327, 371):
+  - Directional Jacobian Eq. (10) (lines 320–327, 371):
     `m1FluxJacobianCLM`, `m1FluxJacobianMatrix`, `hasFDerivAt_m1Flux`,
     `exists_eigenbasis_fderiv_m1Flux`, `iSup_eigenspace_fderiv_m1Flux_eq_top`,
     `abs_eigenvalue_fderiv_m1Flux_lt_one`.
@@ -74,7 +73,7 @@ $\mathcal{R}_1$, and breakdown of diagonalizability on $\partial \mathcal{R}_1 \
     `not_exists_eigenbasis_fderiv_m1Flux_on_frontier`, `jordan_witness_frontier_fin_one`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -504,6 +503,7 @@ theorem exists_memLp_momentState_eq_fin_one {u : State 1} (hu : u ∈ realizable
 
 /-- Directional `M₁` flux Jacobian `f'_n(u) = ∂(f(u)·n)/∂u` as a continuous linear map on
 `State d`, expressed in singularity-free form via `R = √(4 u₀² - 3 ‖u₁‖²)`. -/
+@[nolint defsWithUnderscore]
 def m1FluxJacobianCLM {d : ℕ} (u : State d) (n : Vec d) : State d →L[ℝ] State d :=
   let R : ℝ := Real.sqrt (4 * u.1 ^ 2 - 3 * ‖u.2‖ ^ 2)
   let S : ℝ := 2 * u.1 + R
@@ -530,7 +530,7 @@ theorem m1FluxJacobianCLM_def {d : ℕ} (u : State d) (n : Vec d) :
       let dS : State d →L[ℝ] ℝ := (2 : ℝ) • fstCLM + dR
       let da : State d →L[ℝ] ℝ := (3 : ℝ)⁻¹ • (dR - fstCLM)
       let db : State d →L[ℝ] ℝ := (3 / S) • innerN - (3 * ⟪u.2, n⟫_ℝ / S ^ 2) • dS
-      innerN.prod (da.smulRight n + db.smulRight u.2 + (3 * ⟪u.2, n⟫_ℝ / S) • sndCLM) := rfl
+      innerN.prod (da.smulRight n + db.smulRight u.2 + (3 * ⟪u.2, n⟫_ℝ / S) • sndCLM) := by rfl
 
 @[simp, grind =]
 theorem m1FluxJacobianCLM_fst {d : ℕ} (u : State d) (n : Vec d) (h : State d) :
@@ -559,9 +559,10 @@ theorem m1FluxJacobianCLM_snd {d : ℕ} (u : State d) (n : Vec d) (h : State d) 
 /-- Componentwise evaluation formula for `m1FluxJacobianCLM`. -/
 theorem m1FluxJacobianCLM_apply {d : ℕ} (u : State d) (n : Vec d) (h : State d) :
     m1FluxJacobianCLM u n h =
-      ((m1FluxJacobianCLM u n h).1, (m1FluxJacobianCLM u n h).2) := rfl
+      ((m1FluxJacobianCLM u n h).1, (m1FluxJacobianCLM u n h).2) := by rfl
 
 /-- Directional `M₁` flux Jacobian matrix in coordinates via `stateEquivVec d`. -/
+@[nolint defsWithUnderscore]
 def m1FluxJacobianMatrix {d : ℕ} (u : State d) (n : Vec d) :
     Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
   LinearMap.toMatrix'
@@ -573,7 +574,7 @@ theorem m1FluxJacobianMatrix_def {d : ℕ} (u : State d) (n : Vec d) :
     m1FluxJacobianMatrix u n =
       LinearMap.toMatrix'
         ((stateEquivVec d).toLinearMap.comp
-          ((m1FluxJacobianCLM u n).toLinearMap.comp (stateEquivVec d).symm.toLinearMap)) := rfl
+          ((m1FluxJacobianCLM u n).toLinearMap.comp (stateEquivVec d).symm.toLinearMap)) := by rfl
 
 @[simp, grind =]
 theorem m1FluxJacobianMatrix_apply {d : ℕ} (u : State d) (n : Vec d) (i j : Fin (d + 1)) :

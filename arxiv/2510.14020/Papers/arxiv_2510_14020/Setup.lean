@@ -54,7 +54,7 @@ positive integer jumps `X : ℕ → Ω → ℕ` on a probability space `(Ω, P)`
 ## Source correspondence
 
 * `1.Probabilistic_Sequence.tex`:
-  - `\label{ev}` (lines 15--17): `one_div_integral_eq_toReal_inv_jumpMeanENN`.
+  - Eq. (1) (lines 15--17): `one_div_integral_eq_toReal_inv_jumpMeanENN`.
 * `2.Convergence.tex`:
   - Lines 41--42: `jumpMeanENN_eq_tsum_tail`, `integral_eq_tsum_jumpTailProb`,
     `integral_eq_sum_jumpTailProb_of_hasBoundedJumpSupport`.

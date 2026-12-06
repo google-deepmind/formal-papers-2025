@@ -71,6 +71,7 @@ lemma intervalIntegral_mono_on_Ioo {f g : ℝ → ℝ} {a b : ℝ} (hab : a ≤ 
 
 /-- Ditzian-Totik weight function $\chi^\gamma(x) = (x(1 + x))^{\gamma / 2}$ on $[0, \infty)$
 for $0 \le \gamma \le 1$, where $\chi(x) = \sqrt{x(1 + x)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ditzianWeight (γ x : ℝ) : ℝ :=
   (x * (1 + x)) ^ (γ / 2)
 
@@ -126,6 +127,7 @@ $$\varpi_{\chi^\gamma}(f, \delta) = \sup_{0 \le h \le \delta}
   \sup_{x \pm h \chi^\gamma(x) / 2 \in [0, \infty)}
   \left|f\!\left(x + \frac{h \chi^\gamma(x)}{2}\right) -
     f\!\left(x - \frac{h \chi^\gamma(x)}{2}\right)\right|.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def ditzianTotikModulus (γ : ℝ) (f : ℝ → ℝ) (δ : ℝ) : ℝ :=
   sSup {y : ℝ | ∃ h x : ℝ, 0 ≤ h ∧ h ≤ δ ∧ 0 ≤ x - h * ditzianWeight γ x / 2 ∧
     y = |f (x + h * ditzianWeight γ x / 2) - f (x - h * ditzianWeight γ x / 2)|}
@@ -173,6 +175,7 @@ lemma le_ditzianTotikModulus {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
 $\psi$ is continuous on $[0, \infty)$, satisfies the fundamental theorem of calculus
 $\psi(b) - \psi(a) = \int_a^b \psi'(u)\,du$ for $0 \le a \le b$, has locally integrable
 $|\psi'|$ on $[0, u]$, and satisfies $\|\chi^\gamma \psi'\|_\infty < \infty$. -/
+@[nolint defsWithUnderscore]
 def MemDitzianSobolev (γ : ℝ) (ψ ψ' : ℝ → ℝ) : Prop :=
   ContinuousOn ψ (Ici 0) ∧
     (∀ a b : ℝ, 0 ≤ a → a ≤ b → (∫ u in a..b, ψ' u) = ψ b - ψ a) ∧
@@ -196,18 +199,24 @@ lemma memDitzianSobolev_iff {γ : ℝ} {ψ ψ' : ℝ → ℝ} :
           if 0 < u then ditzianWeight γ u * |ψ' u| else 0) := by rfl
 
 /-- Weighted supremum seminorm $\|\chi^\gamma \psi'\| = \sup_{u > 0} \chi^\gamma(u) |\psi'(u)|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def peetreWeightNorm (γ : ℝ) (ψ' : ℝ → ℝ) : ℝ :=
   sSup (Set.range fun u : ℝ ↦ if 0 < u then ditzianWeight γ u * |ψ' u| else 0)
 
 /-- Supremum norm $\|g\| = \sup_{u \ge 0} |g(u)|$ on $[0, \infty)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def supNormIci (g : ℝ → ℝ) : ℝ :=
   sSup (Set.range fun u : ℝ ↦ if 0 ≤ u then |g u| else 0)
 
 /-- Peetre's $K$-functional $K_{\chi^\gamma}(f, \delta) =
-\inf_{(\psi, \psi') \in W_\gamma} (\|f - \psi\| + \delta \|\chi^\gamma \psi'\|)$
-(repairing the minus sign typo in line 240 of `arXiv:2503.02243v1`). -/
+\inf_{(\psi, \psi') \in W_\gamma,\ \|f - \psi\|_\infty < \infty}
+(\|f - \psi\| + \delta \|\chi^\gamma \psi'\|)$
+(repairing the minus sign typo in line 240 of `arXiv:2503.02243v1`, and requiring
+boundedness of $f - \psi$ on $[0, \infty)$ so the supremum norm is finite). -/
+@[nolint defsWithUnderscore]
 noncomputable def ditzianPeetreK (γ : ℝ) (f : ℝ → ℝ) (δ : ℝ) : ℝ :=
   sInf {y : ℝ | ∃ ψ ψ' : ℝ → ℝ, MemDitzianSobolev γ ψ ψ' ∧
+    BddAbove (Set.range fun u : ℝ ↦ if 0 ≤ u then |f u - ψ u| else 0) ∧
     y = supNormIci (fun u ↦ f u - ψ u) + δ * peetreWeightNorm γ ψ'}
 
 lemma peetreWeightNorm_def (γ : ℝ) (ψ' : ℝ → ℝ) :
@@ -220,6 +229,7 @@ lemma supNormIci_def (g : ℝ → ℝ) :
 lemma ditzianPeetreK_def (γ : ℝ) (f : ℝ → ℝ) (δ : ℝ) :
     ditzianPeetreK γ f δ =
       sInf {y : ℝ | ∃ ψ ψ' : ℝ → ℝ, MemDitzianSobolev γ ψ ψ' ∧
+        BddAbove (Set.range fun u : ℝ ↦ if 0 ≤ u then |f u - ψ u| else 0) ∧
         y = supNormIci (fun u ↦ f u - ψ u) + δ * peetreWeightNorm γ ψ'} := by rfl
 
 lemma peetreWeightNorm_nonneg (γ : ℝ) (ψ' : ℝ → ℝ) :
@@ -240,6 +250,12 @@ lemma supNormIci_nonneg (g : ℝ → ℝ) :
   · exact abs_nonneg _
   · exact le_rfl
 
+lemma ditzianPeetreK_nonneg (γ : ℝ) (f : ℝ → ℝ) {δ : ℝ} (hδ : 0 ≤ δ) :
+    0 ≤ ditzianPeetreK γ f δ := by
+  refine Real.sInf_nonneg ?_
+  rintro _ ⟨η, η', _, _, rfl⟩
+  exact add_nonneg (supNormIci_nonneg _) (mul_nonneg hδ (peetreWeightNorm_nonneg γ η'))
+
 lemma ditzianWeight_mul_abs_le_peetreWeightNorm {γ : ℝ} {ψ ψ' : ℝ → ℝ}
     (hψ : MemDitzianSobolev γ ψ ψ') {u : ℝ} (hu : 0 < u) :
     ditzianWeight γ u * |ψ' u| ≤ peetreWeightNorm γ ψ' := by
@@ -257,10 +273,11 @@ lemma abs_le_supNormIci {g : ℝ → ℝ}
   exact hle.trans_eq' hite
 
 lemma ditzianPeetreK_le {γ : ℝ} {f ψ ψ' : ℝ → ℝ} (hψ : MemDitzianSobolev γ ψ ψ')
+    (hbdd : BddAbove (Set.range fun u : ℝ ↦ if 0 ≤ u then |f u - ψ u| else 0))
     {δ : ℝ} (hδ : 0 ≤ δ) :
     ditzianPeetreK γ f δ ≤ supNormIci (fun u ↦ f u - ψ u) + δ * peetreWeightNorm γ ψ' := by
-  refine csInf_le ⟨0, ?_⟩ ⟨ψ, ψ', hψ, rfl⟩
-  rintro _ ⟨η, η', _, rfl⟩
+  refine csInf_le ⟨0, ?_⟩ ⟨ψ, ψ', hψ, hbdd, rfl⟩
+  rintro _ ⟨η, η', _, _, rfl⟩
   exact add_nonneg (supNormIci_nonneg _) (mul_nonneg hδ (peetreWeightNorm_nonneg γ η'))
 
 /-! ### Weight-Adapted Coordinate $\Phi_\gamma$ and Ditzian-Totik Theorem 2.1.1 Upper Bound -/
@@ -967,9 +984,61 @@ theorem ditzianPeetreK_le_mul_ditzianTotikModulus
     (hf_bdd : Bornology.IsBounded (f '' Ici 0))
     {δ : ℝ} (hδ : 0 < δ) :
     ditzianPeetreK γ f δ ≤ 8 * ditzianTotikModulus γ f δ := by
-  obtain ⟨ψ, ψ', hmem_sob, _, hsup_norm, hmul_le⟩ :=
+  obtain ⟨ψ, ψ', hmem_sob, hbdd_diff, hsup_norm, hmul_le⟩ :=
     exists_steklov_ditzianSobolev hγ0 hγ1 hf_cont hf_bdd hδ
-  have hk_le := ditzianPeetreK_le (f := f) hmem_sob hδ.le
+  have hk_le := ditzianPeetreK_le (f := f) hmem_sob hbdd_diff hδ.le
+  linarith
+
+/-- Non-degeneracy witness for `ditzianPeetreK`: for `f(u) = min u 1`, `γ = 0`, and `δ = 1`,
+`K_{\chi^0}(f, 1) ≥ 1 / 2 > 0`, ruling out `Real.sSup` totalization collapse. -/
+theorem ditzianPeetreK_min_pos :
+    0 < ditzianPeetreK 0 (fun u : ℝ ↦ min u 1) 1 := by
+  set f : ℝ → ℝ := fun u ↦ min u 1
+  have hmem0 : MemDitzianSobolev 0 (fun _ : ℝ ↦ (0 : ℝ)) (fun _ : ℝ ↦ (0 : ℝ)) := by
+    refine ⟨continuousOn_const, fun a b _ _ ↦ by simp, fun u _ ↦ by simp, ⟨0, ?_⟩⟩
+    rintro _ ⟨u, rfl⟩
+    dsimp only
+    split_ifs <;> simp
+  have hbdd0 : BddAbove (Set.range fun u : ℝ ↦ if 0 ≤ u then |f u - 0| else 0) := by
+    refine ⟨1, ?_⟩
+    rintro _ ⟨u, rfl⟩
+    dsimp only
+    split_ifs with hu
+    · rw [sub_zero, abs_of_nonneg (le_min hu zero_le_one)]
+      exact min_le_right _ _
+    · exact zero_le_one
+  have hne : {y : ℝ | ∃ ψ ψ' : ℝ → ℝ, MemDitzianSobolev 0 ψ ψ' ∧
+      BddAbove (Set.range fun u : ℝ ↦ if 0 ≤ u then |f u - ψ u| else 0) ∧
+      y = supNormIci (fun u ↦ f u - ψ u) + 1 * peetreWeightNorm 0 ψ'}.Nonempty :=
+    ⟨_, _, _, hmem0, hbdd0, rfl⟩
+  have hlow : (1 / 2 : ℝ) ≤ ditzianPeetreK 0 f 1 := by
+    refine le_csInf hne ?_
+    rintro _ ⟨ψ, ψ', hψ, hbdd, rfl⟩
+    set E : ℝ := supNormIci (fun u ↦ f u - ψ u)
+    set W : ℝ := peetreWeightNorm 0 ψ'
+    have hW_nn : 0 ≤ W := peetreWeightNorm_nonneg 0 ψ'
+    have h0 : |f 0 - ψ 0| ≤ E := abs_le_supNormIci hbdd le_rfl
+    have h1 : |f 1 - ψ 1| ≤ E := abs_le_supNormIci hbdd zero_le_one
+    have hftc : (∫ u in (0 : ℝ)..1, ψ' u) = ψ 1 - ψ 0 := hψ.2.1 0 1 le_rfl zero_le_one
+    have hint_le : |ψ 1 - ψ 0| ≤ W := by
+      rw [← hftc]
+      calc |∫ u in (0 : ℝ)..1, ψ' u|
+          ≤ ∫ u in (0 : ℝ)..1, |ψ' u| := intervalIntegral.abs_integral_le_integral_abs zero_le_one
+        _ ≤ ∫ _ in (0 : ℝ)..1, W := by
+            refine intervalIntegral_mono_on_Ioo zero_le_one (hψ.2.2.1 1 zero_lt_one)
+              intervalIntegrable_const fun u hu ↦ ?_
+            have hw := ditzianWeight_mul_abs_le_peetreWeightNorm hψ hu.1
+            rwa [ditzianWeight_zero_left, one_mul] at hw
+        _ = W := by simp
+    have hf0 : f 0 = 0 := min_eq_left zero_le_one
+    have hf1 : f 1 = 1 := min_eq_left le_rfl
+    have htri : (1 : ℝ) ≤ |f 1 - ψ 1| + |ψ 1 - ψ 0| + |f 0 - ψ 0| := by
+      have ht1 := abs_sub_le (f 1) (ψ 1) (f 0)
+      have ht2 := abs_sub_le (ψ 1) (ψ 0) (f 0)
+      have h10 : |f 1 - f 0| = 1 := by rw [hf1, hf0, sub_zero, abs_one]
+      rw [abs_sub_comm (ψ 0) (f 0)] at ht2
+      linarith
+    linarith
   linarith
 
 end Papers.arxiv_2503_02243

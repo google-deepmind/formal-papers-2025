@@ -2,7 +2,7 @@
 
 ## Formalization Notes
 
-The notes below document eight minor typographical, sign, or coefficient discrepancies in `current_draft.tex` (`arXiv:2509.05081v1`). Each literal paper expression is proved false via an explicit counterexample theorem in `namespace Papers.arxiv_2509_05081` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and its amended form together with all downstream results is formalized and proved in full.
+The notes below document nine minor typographical, sign, coefficient, or implicit-domain discrepancies in `current_draft.tex` (`arXiv:2509.05081v1`). Each literal paper expression is proved false via an explicit counterexample theorem in `namespace Papers.arxiv_2509_05081` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and its amended form together with all downstream results is formalized and proved in full. In Section 4 (`Papers/arxiv_2509_05081/InstantonPreservation.lean`), Lagrangians are modeled over first-order jets $L(g, \varphi, \partial\varphi)$ (closed under the algebraic Hilbert stress-tensor flow $\partial_\gamma \mathcal{L} = f(g, T)$ with explicit background-metric contractions $g$).
 
 ### 1. Complex-Coordinate Chiral Derivative Identity — Eq. (2.36) (`current_draft.tex`, line 963)
 
@@ -34,15 +34,15 @@ The notes below document eight minor typographical, sign, or coefficient discrep
 
 ### 5. Chiral Coset Current Trace Normalization — Eq. (5.46) (`current_draft.tex`, line 2153)
 
-- **Source location**: `current_draft.tex`, line 2153 (Section 5.2.2, Eq. (5.46)).
+- **Source location**: `current_draft.tex`, line 2153 (Section 5.3, Eq. (5.46)).
 - **Note**: With $j_\pm = \frac{1}{2}(j_0 \mp i j_1)$ and $\langle X, Y \rangle = -\frac{1}{2}\mathrm{tr}(XY)$, the paper equates $\mathrm{tr}((j_\pm^{(2)})^2)$ directly with $(D_\mp \phi)^\dagger (D_\pm \phi)$ without the factor of $-2$: the exact identity is $\mathrm{tr}((j_\pm^{(2)})^2) = -2 (D_\mp \phi)^\dagger (D_\pm \phi) = -T_{\pm\pm}$.
 - **Formal counterexample**: `Papers.arxiv_2509_05081.erratum_eq_2153_counterexample` (`Papers/arxiv_2509_05081/CPNCosetSurface.lean`) evaluates both sides on $\phi(x) = (\cos x^0, \sin x^0)$ at $x = 0$, obtaining $-\frac{1}{2} \neq \frac{1}{4}$.
 - **Formalization**: Proved in `Papers.arxiv_2509_05081.cpnCoset_trace_pm` (`Papers/arxiv_2509_05081/CPNCosetSurface.lean`).
 
 ### 6. Root-$T\bar{T}$ Auxiliary-Field Parameterization — Eq. (5.58) vs. Eq. (B.12) (`current_draft.tex`, lines 2227 and 2764)
 
-- **Source location**: `current_draft.tex`, line 2227 (Section 5.2.3) vs. line 2764 (Appendix B).
-- **Note**: Eq. (5.58) in Section 5.2.3 (`current_draft.tex`, line 2227) includes a spurious half-angle factor $\gamma/2$ in the hyperbolic functions ($\cosh(\gamma/2), \sinh(\gamma/2)$), whereas eliminating the auxiliary field $v$ from $E = \tanh(\gamma/2)\sqrt{\nu_2}$ (matching Appendix B, Eq. (B.12), line 2764) yields $\cosh(\gamma)$ and $\sinh(\gamma)$.
+- **Source location**: `current_draft.tex`, line 2227 (Section 5.3.1) vs. line 2764 (Appendix B).
+- **Note**: Eq. (5.58) in Section 5.3.1 (`current_draft.tex`, line 2227) includes a spurious half-angle factor $\gamma/2$ in the hyperbolic functions ($\cosh(\gamma/2), \sinh(\gamma/2)$), whereas eliminating the auxiliary field $v$ from $E = \tanh(\gamma/2)\sqrt{\nu_2}$ (matching Appendix B, Eq. (B.12), line 2764) yields $\cosh(\gamma)$ and $\sinh(\gamma)$.
 - **Formal counterexample**: `Papers.arxiv_2509_05081.rootTT_eq2227_discrepancy` (`Papers/arxiv_2509_05081/SSSMBase.lean`) proves that at $\gamma = 2$, the unscaled and half-angle formulas disagree.
 - **Formalization**: Proved in `Papers.arxiv_2509_05081.rootTT_lagrangian_cosh_sinh` (`Papers/arxiv_2509_05081/SSSMBase.lean`).
 
@@ -64,6 +64,13 @@ The notes below document eight minor typographical, sign, or coefficient discrep
 - **Formal counterexample**: `Papers.arxiv_2509_05081.erratum_eq_2561_counterexample` (`Papers/arxiv_2509_05081/GeometricInterpretation.lean`) provides an explicit diagonal $2 \times 2$ witness refuting the misordered conjugation formulas.
 - **Formalization**: Proved in `Papers.arxiv_2509_05081.symTafelTangent_afSSSM_repaired` (`Papers/arxiv_2509_05081/GeometricInterpretation.lean`).
 
+### 9. Positive-Branch Euclidean $\sqrt{T\bar{T}}$ Action Minimization — Section 5.3.1 (`current_draft.tex`, lines 2240–2248)
+
+- **Source location**: `current_draft.tex`, lines 2240–2248 (Section 5.3.1).
+- **Note**: On the positive square-root branch $+\sqrt{\rho_2}$ of the Euclidean $\sqrt{T\bar{T}}$ Lagrangian $\mathcal{L}_{\mathrm{Euc}} = \frac{1}{2}\cosh(\gamma)(-s_{+-}) + \frac{1}{2}\sinh(\gamma)\sqrt{\rho_2}$, the claim that instantons ($\rho_2 = 0$) minimize the action relies implicitly on $\gamma \ge 0$ (matching $0 \le \gamma$ in Section 3) so that $\sinh(\gamma) \ge 0$. For any $\gamma < 0$, $\sinh(\gamma) < 0$ flips the $\sqrt{\rho_2}$ contribution negative, so configurations with $\rho_2 > 0$ strictly lower both the pointwise Lagrangian and its integrated action relative to the instanton.
+- **Formal counterexample**: `Papers.arxiv_2509_05081.erratum_rootTTEuclid_neg_gamma_counterexample` (`Papers/arxiv_2509_05081/SSSMBase.lean`) proves that for every $\gamma < 0$, $\mathcal{L}_{\mathrm{Euc}}(\gamma, -1, 1) < \mathcal{L}_{\mathrm{Euc}}(\gamma, -1, 0)$ both pointwise and integrated over $[0, 1]$ with respect to Lebesgue measure.
+- **Formalization**: Proved with explicit $\gamma \ge 0$, $\rho_2 \ge 0$, and finite-action integrability guards in `Papers.arxiv_2509_05081.rootTTEuclidLagrangian_min_pointwise` and `Papers.arxiv_2509_05081.rootTTEuclidAction_min` (with continuum witness `rootTTEuclidAction_min_witness`, `Papers/arxiv_2509_05081/SSSMBase.lean`).
+
 ## Source & Attribution
 
 - **Title**: *Soliton Surfaces and the Geometry of Integrable Deformations of the $\mathbb{CP}^{N-1}$ Model*
@@ -76,13 +83,12 @@ The notes below document eight minor typographical, sign, or coefficient discrep
 
 ## Overview
 
-This package formalizes the mathematical results, algebraic/differential identities, soliton-surface immersion formulas, stress-tensor flows, auxiliary-field sigma model (AF-SSSM) reductions, and geometric frame interpretations of Ferko, Galli, Huang, and Tartaglino-Mazzucchelli (`arXiv:2509.05081v1`). During formalization, eight minor typographical/sign/coefficient discrepancies in `current_draft.tex` were identified, proved not holding as written via explicit Lean 4 counterexamples, and repaired with full proofs of all downstream results (see `## Formalization Notes`).
+This package formalizes the mathematical results, algebraic/differential identities, soliton-surface immersion formulas, stress-tensor flows, auxiliary-field sigma model (AF-SSSM) reductions, and geometric frame interpretations of Ferko, Galli, Huang, and Tartaglino-Mazzucchelli (`arXiv:2509.05081v1`). During formalization, nine minor typographical/sign/coefficient/implicit-domain discrepancies in `current_draft.tex` were identified, proved not holding as written via explicit Lean 4 counterexamples, and repaired with full proofs of all downstream results (see `## Formalization Notes`).
 
 All declarations live in `namespace Papers.arxiv_2509_05081` and build on canonical `TauCeti.ComplexProjectiveSpace`, `PaperLib.Topology.ComplexProjectiveSpace`, `PaperLib.Geometry.DifferentialGeometry.ParametricSurface`, and `Mathlib` linear/differential/Lie-algebraic carriers.
 
 ## Module Structure
 
-- `Papers/arxiv_2509_05081.lean` — Root export module re-exporting all 13 submodules.
 - `Papers/arxiv_2509_05081/CPNModel.lean` — Unit $\mathbb{C}^N$ multiplets, $U(1)$ gauge connection $A_\mu$, covariant derivatives $D_\mu\phi$, Lagrangian, Euler–Lagrange equations of motion, and stress-energy tensor $T^{\mu\nu}$.
 - `Papers/arxiv_2509_05081/CPNInstantons.lean` — Topological charge $Q$, Bogomol'nyi energy-charge inequality, self-dual/anti-self-dual instanton equations, and explicit $Q = \pm 1$ BPST instanton configurations.
 - `Papers/arxiv_2509_05081/CPNComplex.lean` — Light-cone / complex coordinates $\partial_\pm$, $D_\pm$, $T_{\pm\pm}$, chiral current conservation, and counterexample `erratum_eq_963_bpst_counterexample` for Eq. (2.36) (`current_draft.tex:963`).
@@ -92,14 +98,14 @@ All declarations live in `namespace Papers.arxiv_2509_05081` and build on canoni
 - `Papers/arxiv_2509_05081/CP1Surface.lean` — Isometric isomorphism $\mathfrak{su}(2) \simeq \mathbb{R}^3$, Gauss curvature $K = -\frac{1}{2}(1 - z^2)^2$, and mean curvature $H$ for $\mathbb{CP}^1$ soliton surfaces.
 - `Papers/arxiv_2509_05081/CP1Parametric.lean` — Real spectral derivative, $SU(2)$ Sym–Tafel immersion, and bridge to `PaperLib.Geometry.DifferentialGeometry.ParametricSurface`.
 - `Papers/arxiv_2509_05081/TTbarCPN.lean` — $T\bar{T}$ flow PDE, closed-form deformed Lagrangians, Picard iteration, Cauchy–Schwarz positivity, and counterexamples/repairs `erratum_eq_1355_paper_dLY_ne_seed`, `erratum_eq_1355_multiplet_counterexample`, `erratum_eq_1404_picardL2_diff`, and `erratum_eq_1404_taylorL3_diff`.
-- `Papers/arxiv_2509_05081/InstantonPreservation.lean` — $d$-dimensional first-order stress-tensor deformation flow, first-order and all-orders Taylor recursion for instanton preservation, and non-vacuity witnesses.
-- `Papers/arxiv_2509_05081/SSSMBase.lean` — $\mathbb{Z}_2$-graded symmetric Lie algebra $\mathfrak{g}^{(0)} \oplus \mathfrak{g}^{(2)}$, Maurer–Cartan splitting, AF-SSSM EOM/Lax flatness, coset trace collapse, analytic instanton lifting, and Root-$T\bar{T}$ elimination (`rootTT_eq2227_discrepancy`).
+- `Papers/arxiv_2509_05081/InstantonPreservation.lean` — $d$-dimensional first-order stress-tensor deformation flow with explicit metric-dependent density $f(g, T)$, first-order and all-orders Taylor recursion for instanton preservation, and non-vacuity witnesses.
+- `Papers/arxiv_2509_05081/SSSMBase.lean` — $\mathbb{Z}_2$-graded symmetric Lie algebra $\mathfrak{g}^{(0)} \oplus \mathfrak{g}^{(2)}$, Maurer–Cartan splitting, AF-SSSM EOM/Lax flatness, coset trace collapse, analytic instanton lifting, and Root-$T\bar{T}$ elimination (`rootTT_eq2227_discrepancy`, `erratum_rootTTEuclid_neg_gamma_counterexample`).
 - `Papers/arxiv_2509_05081/CPNCosetSurface.lean` — Coset section $A(\phi) \in U(n+1)$, chiral coset traces (`erratum_eq_2153_counterexample`), deformed $\mathbb{CP}^1$ soliton surface curvatures, and mean-curvature sign repair (`erratum_eq_2138_meanCurvature_counterexample`).
 - `Papers/arxiv_2509_05081/GeometricInterpretation.lean` — Field-dependent metric $h_{\mu\nu}$, Lemma 6.1 commutator identities, Lemma 6.2 counterexample (`erratum_lemma_6_2_euclidean_counterexample`) + two adjusted formulations, and moving frame $\widetilde{\Lambda}(z)$ (`erratum_eq_2561_counterexample`).
 
 ## Summary of Counterexamples and Repairs
 
-All eight minor source discrepancies in `arXiv:2509.05081v1` (`current_draft.tex`) are documented in full detail in `## Formalization Notes` with formal counterexamples and amended theorems:
+All nine minor source discrepancies in `arXiv:2509.05081v1` (`current_draft.tex`) are documented in full detail in `## Formalization Notes` with formal counterexamples and amended theorems:
 
 1. `Papers.arxiv_2509_05081.erratum_eq_963_bpst_counterexample` (`current_draft.tex:963`)
 2. `Papers.arxiv_2509_05081.erratum_eq_1355_paper_dLY_ne_seed` / `erratum_eq_1355_multiplet_counterexample` (`current_draft.tex:1355`)
@@ -109,3 +115,4 @@ All eight minor source discrepancies in `arXiv:2509.05081v1` (`current_draft.tex
 6. `Papers.arxiv_2509_05081.rootTT_eq2227_discrepancy` (`current_draft.tex:2227` vs. `2764`)
 7. `Papers.arxiv_2509_05081.erratum_lemma_6_2_euclidean_counterexample` (`current_draft.tex:2430`)
 8. `Papers.arxiv_2509_05081.erratum_eq_2561_counterexample` (`current_draft.tex:2561`)
+9. `Papers.arxiv_2509_05081.erratum_rootTTEuclid_neg_gamma_counterexample` (`current_draft.tex:2240–2248`)

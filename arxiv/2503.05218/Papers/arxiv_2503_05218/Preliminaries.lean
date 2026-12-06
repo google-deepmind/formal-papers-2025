@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyang Guo, Klas Markström, "Density
-   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218,
+   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218v1,
    https://arxiv.org/abs/2503.05218, DOI: https://doi.org/10.1002/jgt.70079. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -33,22 +33,22 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the preliminary lemmas, propositions, conjectures, and open problem from
 Sections 1 and 2 of Mingyang Guo and Klas Markström, *Density conditions for $k$ vertex-disjoint
-triangles in tripartite graphs* (`arXiv:2503.05218`, DOI `10.1002/jgt.70079`), proved strictly
+triangles in tripartite graphs* (`arXiv:2503.05218v1`, DOI `10.1002/jgt.70079`), proved strictly
 under standard Lean axioms.
 
 ## Main declarations
 
 - `aharoni_howard_balanced_partite_matching`, `aharoni_howard_balanced_partite_matching_tight`:
-  `Lemma \ref{3-graph-matching}` (Aharoni--Howard 2017, Observation 1.9; `arxiv.tex:202-205`) and
+  `Lemma 2.2` (Aharoni--Howard 2017, Observation 1.9; `arxiv.tex:202-205`) and
   its tightness construction on `Fin r × Fin n`.
 - `exists_deleteEdges_cliqueFree_of_intersecting_triangles`:
-  `Lemma \ref{intersecting-triangle}` (`arxiv.tex:216-233`), deleting at most `2` edges per
+  `Lemma 2.3` (`arxiv.tex:216-233`), deleting at most `2` edges per
   bipartition and `E(T)` to eliminate all triangles via König's theorem
   (`SimpleGraph.exists_isMatching_and_isVertexCover_between`).
-- `isKNCyclic_of_ordered_ineqs`: `Proposition \ref{cyclic-condition}` (`arxiv.tex:238-261`).
-- `isKNCyclic_iff_isKNCyclicPrime`: `Proposition \ref{equivalence}` (`arxiv.tex:290-299`).
-- `LinearThresholdDisjointTrianglesConjecture`: `Conjecture \ref{conj1}` (`arxiv.tex:130-132`).
-- `GuaranteesMultipartiteCliquePacking`, `MultipartiteCliquePackingThresholdProblem`: `Problem`
+- `isKNCyclic_of_ordered_ineqs`: `Proposition 2.4` (`arxiv.tex:238-261`).
+- `isKNCyclic_iff_isKNCyclicPrime`: `Proposition 2.5` (`arxiv.tex:290-299`).
+- `LinearThresholdDisjointTrianglesConjecture`: `Conjecture 1.1` (`arxiv.tex:130-132`).
+- `GuaranteesMultipartiteCliquePacking`, `MultipartiteCliquePackingThresholdProblem`: `Problem 1.1`
   (`arxiv.tex:152-154`) stated via `SimpleGraph.IsMultipartiteWith` and `SimpleGraph.cliqueUnion`,
   together with basic bounds and boundary evaluations.
 

@@ -27,7 +27,7 @@ import TauCeti.Probability.Renewal.Exponential.Basic
 
 This module proves under standard Lean axioms Sevastyanov's integral representation for the
 probability generating function of the discrete-stable branching process with immigration $Y(t)$
-constructed in `Papers.«arxiv-2503.23180».ImmigrationProcess`, following Maroussia
+constructed in `Papers.arxiv_2503_23180.ImmigrationProcess`, following Maroussia
 Slavtchova-Bojkova and Penka Mayster, *"Transformation of the discrete stable process via
 branching reproduction environment"*, `arXiv:2503.23180v1`:
 
@@ -44,16 +44,16 @@ branching reproduction environment"*, `arXiv:2503.23180v1`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2503.23180».pgf_branchingImmProcess`
-- `Papers.«arxiv-2503.23180».probReal_branchingImmProcess_eq_zero`
-- `Papers.«arxiv-2503.23180».integral_exp_neg_mul_branchingImmProcess`
-- `Papers.«arxiv-2503.23180».not_integrable_natCast_branchingImmProcess`
+- `Papers.arxiv_2503_23180.pgf_branchingImmProcess`
+- `Papers.arxiv_2503_23180.probReal_branchingImmProcess_eq_zero`
+- `Papers.arxiv_2503_23180.integral_exp_neg_mul_branchingImmProcess`
+- `Papers.arxiv_2503_23180.not_integrable_natCast_branchingImmProcess`
 
 ## Source correspondence
 
 - `main.tex`, Section 1.2 (lines 123–129) and Section 3
   (lines 208–218): Sevastyanov's integral representation $\Phi(t, s) = \mathbb{E}[s^{Y(t)}]$
-  (Eq. `\label{integral_repr}`), infinite mean of $Y(t)$, extinction probability $\Phi(t, 0)$, and
+  (Eq. (4)), infinite mean of $Y(t)$, extinction probability $\Phi(t, 0)$, and
   Laplace transform $\Psi(t, \lambda) = \Phi(t, e^{-\lambda z})$.
 -/
 
@@ -572,15 +572,15 @@ theorem pgf_branchingImmProcess {θ γ β K : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ
   rw [TauCeti.Probability.pgf_def, modelMeasure_def, integral_prod _ hint]
   -- Step 1 & Step 2: integrate over `(batchSeqMeasure.prod seedSeqMeasure)` for each fixed `x`
   have hinner (x : ℕ → ℝ≥0) :
-      (∫ yz : (ℕ → ℕ) × (ℕ × ℕ → ℝ),
+      (∫ yz : (ℕ → ℕ) × (ℕ × ℕ → (List ℕ → ℝ × ℝ)),
         s ^ branchingImmProcess β K hβ0 hβ1 hK t (x, yz)
           ∂((batchSeqMeasure γ hγ0 hγ1).prod seedSeqMeasure)) =
         renewalProdAux γ β K s t x := by
-    have hmeas_yz : Measurable fun yz : (ℕ → ℕ) × (ℕ × ℕ → ℝ) ↦
+    have hmeas_yz : Measurable fun yz : (ℕ → ℕ) × (ℕ × ℕ → (List ℕ → ℝ × ℝ)) ↦
         s ^ branchingImmProcess β K hβ0 hβ1 hK t (x, yz) :=
       ((measurable_branchingImmProcess β K hβ0 hβ1 hK t).const_pow s).comp
         (measurable_const.prodMk measurable_id)
-    have hint_yz : Integrable (fun yz : (ℕ → ℕ) × (ℕ × ℕ → ℝ) ↦
+    have hint_yz : Integrable (fun yz : (ℕ → ℕ) × (ℕ × ℕ → (List ℕ → ℝ × ℝ)) ↦
         s ^ branchingImmProcess β K hβ0 hβ1 hK t (x, yz))
         ((batchSeqMeasure γ hγ0 hγ1).prod seedSeqMeasure) :=
       Integrable.of_bound hmeas_yz.aestronglyMeasurable 1 (ae_of_all _ fun yz ↦ by
@@ -589,34 +589,43 @@ theorem pgf_branchingImmProcess {θ γ β K : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ
     let n := TauCeti.Probability.renewalCountNat seqT t x
     -- Step 1: integrate over `z ∂seedSeqMeasure` for fixed `y`
     have hstep1 (y : ℕ → ℕ) :
-        (∫ z : ℕ × ℕ → ℝ, s ^ branchingImmProcess β K hβ0 hβ1 hK t (x, (y, z))
+        (∫ z : ℕ × ℕ → (List ℕ → ℝ × ℝ), s ^ branchingImmProcess β K hβ0 hβ1 hK t (x, (y, z))
           ∂seedSeqMeasure) =
           ∏ i ∈ Finset.Icc 1 n,
             (mbpPGF β K ((t - TauCeti.Probability.arrival seqT i x : ℝ≥0) : ℝ) s) ^ (y i) := by
       let u_age : ℕ × ℕ → ℝ≥0 := fun ij ↦ t - TauCeti.Probability.arrival seqT ij.1 x
-      let Z : (ℕ × ℕ) → (ℕ × ℕ → ℝ) → ℕ := fun ij z ↦
-        natQuantile (mbpPMF β K hβ0 hβ1 hK (u_age ij : ℝ) (u_age ij).coe_nonneg) (z ij)
+      let Z : (ℕ × ℕ) → (ℕ × ℕ → (List ℕ → ℝ × ℝ)) → ℕ := fun ij z ↦
+        ProbabilityTheory.bhPopSize (mbpTreeConfig β K hβ0 hβ1 hK (z ij)) (u_age ij)
+      have hZ_meas (ij : ℕ × ℕ) : Measurable (Z ij) :=
+        (ProbabilityTheory.measurable_bhPopSize (u_age ij)).comp
+          ((measurable_mbpTreeConfig β K hβ0 hβ1 hK).comp (measurable_pi_apply ij))
+      let μ_tree : Measure (List ℕ → ℝ × ℝ) :=
+        Measure.infinitePi fun _ : List ℕ ↦ unitUniformMeasure.prod unitUniformMeasure
+      let _ : IsProbabilityMeasure μ_tree := by
+        dsimp only [μ_tree]; infer_instance
       have hZ_indep : iIndepFun Z seedSeqMeasure := by
-        have heval : iIndepFun (fun (ij : ℕ × ℕ) (z : ℕ × ℕ → ℝ) ↦ z ij) seedSeqMeasure := by
+        have heval : iIndepFun (fun (ij : ℕ × ℕ) (z : ℕ × ℕ → (List ℕ → ℝ × ℝ)) ↦ z ij)
+            seedSeqMeasure := by
           rw [seedSeqMeasure_def]
-          change iIndepFun (fun (ij : ℕ × ℕ) (z : ℕ × ℕ → ℝ) ↦ z ij)
-            (Measure.infinitePi fun _ : ℕ × ℕ ↦ unitUniformMeasure)
+          change iIndepFun (fun (ij : ℕ × ℕ) (z : ℕ × ℕ → (List ℕ → ℝ × ℝ)) ↦ z ij)
+            (Measure.infinitePi fun _ : ℕ × ℕ ↦ μ_tree)
           exact TauCeti.Probability.iIndepFun_eval_infinitePi _
         exact heval.comp
-          (fun ij ↦ natQuantile (mbpPMF β K hβ0 hβ1 hK (u_age ij : ℝ) (u_age ij).coe_nonneg))
-          fun ij ↦ measurable_natQuantile _
+          (fun ij tr ↦ ProbabilityTheory.bhPopSize (mbpTreeConfig β K hβ0 hβ1 hK tr) (u_age ij))
+          fun ij ↦ (ProbabilityTheory.measurable_bhPopSize (u_age ij)).comp
+            (measurable_mbpTreeConfig β K hβ0 hβ1 hK)
       have hZ_pgf (ij : ℕ × ℕ) : TauCeti.Probability.pgf (Z ij) seedSeqMeasure s =
           mbpPGF β K (u_age ij : ℝ) s := by
-        have heval_law : HasLaw (fun z : ℕ × ℕ → ℝ ↦ z ij)
-            (volume.restrict (Ico (0 : ℝ) 1)) seedSeqMeasure := by
+        have heval_law : HasLaw (fun z : ℕ × ℕ → (List ℕ → ℝ × ℝ) ↦ z ij) μ_tree
+            seedSeqMeasure := by
           refine ⟨(measurable_pi_apply ij).aemeasurable, ?_⟩
           rw [seedSeqMeasure_def]
-          change (Measure.infinitePi fun _ : ℕ × ℕ ↦ unitUniformMeasure).map (fun z ↦ z ij) =
-            unitUniformMeasure
+          change (Measure.infinitePi fun _ : ℕ × ℕ ↦ μ_tree).map (fun z ↦ z ij) = μ_tree
           exact Measure.infinitePi_map_eval _ ij
         have hlaw_Z : HasLaw (Z ij)
-            (mbpLaw β K hβ0 hβ1 hK (u_age ij : ℝ) (u_age ij).coe_nonneg) seedSeqMeasure := by
-          rw [mbpLaw_def]; exact (hasLaw_natQuantile _).comp heval_law
+            (mbpLaw β K hβ0 hβ1 hK (u_age ij : ℝ) (u_age ij).coe_nonneg) seedSeqMeasure :=
+          (hasLaw_bhPopSize_offspringLaw_nnrealExpMeasure hβ0 hβ1 hK (u_age ij)).comp
+            ((hasLaw_mbpTreeConfig β K hβ0 hβ1 hK).comp heval_law)
         rw [TauCeti.Probability.HasLaw.pgf_eq hlaw_Z,
           pgf_mbpLaw hβ0 hβ1 hK (u_age ij).coe_nonneg hs]
       let emb : (Σ _ : ℕ, ℕ) ↪ ℕ × ℕ :=
@@ -624,7 +633,8 @@ theorem pgf_branchingImmProcess {θ γ β K : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ
       have hemb (a b : ℕ) : emb ⟨a, b⟩ = (a, b) := rfl
       let S : Finset (ℕ × ℕ) :=
         ((Finset.Icc 1 n).sigma fun i ↦ Finset.Icc 1 (y i)).map emb
-      have hsum_eq : (fun z : ℕ × ℕ → ℝ ↦ s ^ branchingImmProcess β K hβ0 hβ1 hK t (x, (y, z))) =
+      have hsum_eq : (fun z : ℕ × ℕ → (List ℕ → ℝ × ℝ) ↦
+          s ^ branchingImmProcess β K hβ0 hβ1 hK t (x, (y, z))) =
           fun z ↦ s ^ ((∑ ij ∈ S, Z ij) z) := by
         ext z
         congr 1
@@ -638,12 +648,11 @@ theorem pgf_branchingImmProcess {θ γ β K : ℝ} (hθ : 0 < θ) (hγ0 : 0 < γ
         have harr (i : ℕ) : arrivalTime i (x, (y, z)) = TauCeti.Probability.arrival seqT i x := by
           rw [arrivalTime_def, TauCeti.Probability.arrival_def, TauCeti.Probability.arrival_def]
           exact Finset.sum_congr rfl fun k _ ↦ interarrival_def k (x, (y, z))
-        simp only [branchingImmProcess_def, hrc, immigrantBatch_def, mbpCopy_def, harr, S,
-          Finset.sum_apply, Finset.sum_map, Finset.sum_sigma, hemb, Z, u_age]
+        simp only [branchingImmProcess_def, hrc, immigrantBatch_def, mbpCopy_def, mbpTree_def,
+          harr, S, Finset.sum_apply, Finset.sum_map, Finset.sum_sigma, hemb, Z, u_age]
       rw [hsum_eq, ← TauCeti.Probability.pgf_def,
         TauCeti.Probability.iIndepFun.pgf_sum_of_abs_le_one hZ_indep S
-          (fun ij _ ↦ ((measurable_natQuantile _).comp (measurable_pi_apply ij)).aemeasurable)
-          hs_abs]
+          (fun ij _ ↦ (hZ_meas ij).aemeasurable) hs_abs]
       simp only [S, Finset.prod_map, Finset.prod_sigma, hemb, hZ_pgf]
       refine Finset.prod_congr rfl fun i _ ↦ ?_
       dsimp only [u_age]

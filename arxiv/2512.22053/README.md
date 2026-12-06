@@ -1,16 +1,16 @@
 # Local Identifiability of a Parameter Function in a System of Differential Equations (`arXiv:2512.22053v1`)
 
-Lean 4 formalization of V. S. Shalgin (В. С. Шалгин), *"Local identifiability of a parameter function in a system of differential equations"* (*"Локальная идентифицируемость параметра-функции в системе дифференциальных уравнений"*), `arXiv:2512.22053v1` (`arXiv:2512.22053v1`, submitted 2025-12-26).
+Lean 4 formalization of V. S. Shalgin (В. С. Шалгин), *"Local identifiability of a parameter function in a system of differential equations"* (*"Локальная идентифицируемость параметра-функции в системе дифференциальных уравнений"*), `arXiv:2512.22053v1` (submitted 2025-12-26).
 
 ## Formalization Notes
 
-Source paper: V. S. Shalgin (В. С. Шалгин), *"Local identifiability of a parameter function in a system of differential equations"* (*"Локальная идентифицируемость параметра-функции в системе дифференциальных уравнений"*), `arXiv:2512.22053v1` (`arXiv:2512.22053v1`, submitted 2025-12-26; compiled source `main.tex`).
+Source paper: V. S. Shalgin (В. С. Шалгин), *"Local identifiability of a parameter function in a system of differential equations"* (*"Локальная идентифицируемость параметра-функции в системе дифференциальных уравнений"*), `arXiv:2512.22053v1` (submitted 2025-12-26; compiled source `main.tex`).
 
 ### 1. Quantifier Order for the Subinterval Constants $(\alpha_k, \beta_k, \gamma_k, \kappa_k)$ in $K(\tau_k, \tau_{k+1})$ and $H(\tau_k, \tau_{k+1})$
 
 - **Compiled source location (`arXiv:2512.22053v1`)**:
-  - Section 2, `main.tex` lines 226–253 and Theorem 1 (`\label{th_diff_K}`, lines 333–339), compared with lines 288 and 528–554.
-  - Section 3, `main.tex` lines 597–624 and Theorem 2 (`\label{th_diff_C}`, lines 631–637), compared with line 887.
+  - Section 2, `main.tex` lines 226–253 and Theorem 1 (`main.tex:333–339`), compared with lines 288 and 528–554.
+  - Section 3, `main.tex` lines 597–624 and Theorem 2 (`main.tex:631–637`), compared with line 887.
 - **Note**:
   - When introducing membership of $p \in C^1(\mathcal{I})$ in the subinterval classes $K(\tau, \theta)$ (lines 226–253) and $H(\tau, \theta)$ (lines 597–624), the text writes *"существуют такие числа $\alpha > 0$, $\beta > 0$, зависящие от промежутка $[\tau, \theta]$, что $\|\Delta p\|_{i,\tau,\theta} \ge \alpha \|\Delta p\|_{\tau,\theta}$, $|\Psi_{\tau,\theta}(\Delta p)| \ge \beta \|\mathcal{D}\Delta p\|_{i,\tau,\theta}$"* (and similarly *"существуют такие $\gamma > 0$ и $\kappa > 0$, зависящие от промежутка $[\tau, \theta]$"* in $(K_1)$–$(K_3)$ and $(H_1)$–$(H_3)$), without displaying $(\alpha, \beta, \gamma, \kappa)$ in the notation $K(\tau, \theta)$, $\mathcal{P}_K$, $H(\tau, \theta)$, or $\mathcal{P}_H$.
   - Read literally as an existential quantifier inside set comprehension ($\{p \in C^1(\mathcal{I}) : \exists \alpha, \beta, \gamma, \kappa > 0, \dots\}$), the constants $(\alpha, \beta, \gamma, \kappa)$ may depend on the individual parameter function $p$, allowing $\beta(p) \to 0$ as $\|p - p_0\|_{0, T} \to 0$ so that the quadratic linearization remainder $G_{\tau_k, \tau_{k+1}}(\Delta p) = o(\|\Delta p\|_{\tau_k, \tau_{k+1}})$ cancels the linear variational term $Y_{\tau_k}(\tau_{k+1}) \Psi_{\tau_k, \tau_{k+1}}(\Delta p)$.
@@ -25,21 +25,21 @@ Source paper: V. S. Shalgin (В. С. Шалгин), *"Local identifiability of a
     $$x(0, \{p_r\}) = 0 = x(0, \{p_0\}) \qquad \text{and} \qquad x(1, \{p_r\}) = \int_0^1 \bigl(p_r(t) + p_r(t)^2\bigr)\,dt = 0 = x(1, \{p_0\}),$$
     so $p_r$ is indistinguishable from $p_0$ on $\Theta_{\mathcal{K}}(p_0) = \Theta(p_0) = \{0, 1\}$. This yields the formal disproofs `Papers.arxiv_2512_22053.not_isLocallyIdentifiable_existentialClassPK` and `Papers.arxiv_2512_22053.not_isLocallyIdentifiable_existentialClassPH` under standard Lean axioms.
 - **Formalized resolution**:
-  - In `Papers/arxiv_2512_22053/IdentifiabilityDefs.lean` and `Papers/arxiv_2512_22053/GramClassH.lean`, the subinterval predicates `InKInterval` and `InHInterval` and intersection classes `classPK` and `classPH` take explicit subinterval parameter tuples $\alpha, \beta, \gamma, \kappa : \mathrm{Fin}(s + 1) \to \mathbb{R}$, matching lines 288 and 528–554 of `main.tex`. Under positive subinterval constants (`∀ k, 0 < α k`, `0 < β k`, `0 < γ k`, `0 < κ k`), `IdentifiabilityTheorems.lean` proves Theorems 1 and 2 (`Papers.arxiv_2512_22053.isLocallyIdentifiable_classPK` and `Papers.arxiv_2512_22053.isLocallyIdentifiable_classPH`), while `classPK_subset_existentialClassPK` and `classPH_subset_existentialClassPH` link the fixed-constant classes to their per-parameter existential counterparts.
+  - In `Papers/arxiv_2512_22053/IdentifiabilityDefs.lean` and `Papers/arxiv_2512_22053/GramClassH.lean`, the subinterval predicates `InKInterval` and `InHInterval` take explicit scalar subinterval constants $\alpha, \beta, \gamma, \kappa \in \mathbb{R}$ and the intersection classes `classPK` and `classPH` take explicit subinterval parameter tuples $\alpha, \beta, \gamma, \kappa : \mathrm{Fin}(s + 1) \to \mathbb{R}$, matching lines 288 and 528–554 of `main.tex`. Under positive subinterval constants (`∀ k, 0 < α k`, `0 < β k`, `0 < γ k`, `0 < κ k`), `IdentifiabilityTheorems.lean` proves Theorems 1 and 2 (`Papers.arxiv_2512_22053.isLocallyIdentifiable_classPK` and `Papers.arxiv_2512_22053.isLocallyIdentifiable_classPH`), while `classPK_subset_existentialClassPK` and `classPH_subset_existentialClassPH` link the fixed-constant classes to their per-parameter existential counterparts.
 
 ## Source & Attribution
 
 - **Title**: *Local identifiability of a parameter function in a system of differential equations* (*Локальная идентифицируемость параметра-функции в системе дифференциальных уравнений*)
 - **Author(s)**: V. S. Shalgin (В. С. Шалгин)
 - **Copyright**: Copyright © 2025 V. S. Shalgin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.22053 (`arXiv:2512.22053v1`, formalized version `arXiv:2512.22053v1`, submitted 2025-12-26); arXiv math.DS (2025)
+- **Source**: https://arxiv.org/abs/2512.22053 (`arXiv:2512.22053v1`, submitted 2025-12-26); arXiv math.DS (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All declarations live in `namespace Papers.arxiv_2512_22053`, exported via `Papers/arxiv_2512_22053.lean`, and are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). No external megatheorem axioms or unproved open-conjecture hypotheses are used; in particular, the spectral continuation and one-sided differentiability results for singular values / matrix mininorms cited from Kato (1966) and Dieci–Eirola (1999) in Section 3 are proved from first principles on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
+All declarations live in `namespace Papers.arxiv_2512_22053` across the concrete leaf modules under `Papers/arxiv_2512_22053/`, and are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). No external megatheorem axioms or unproved open-conjecture hypotheses are used; in particular, the spectral continuation and one-sided differentiability results for singular values / matrix mininorms cited from Kato (1966) and Dieci–Eirola (1999) in Section 3 are proved from first principles on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 One statement-level quantifier-order clarification for the subinterval constants $(\alpha_k, \beta_k, \gamma_k, \kappa_k)$ in the classes $K(\tau_k, \tau_{k+1})$ and $H(\tau_k, \tau_{k+1})$ — matching the paper's perturbation calculation (`main.tex` line 288) and main proof (`main.tex` lines 528–554), together with compiling smooth nonlinear counterexamples to the per-parameter existential reading — is documented in `## Formalization Notes` and formalized in `Papers/arxiv_2512_22053/QuantifierCounterexamples.lean`.
 

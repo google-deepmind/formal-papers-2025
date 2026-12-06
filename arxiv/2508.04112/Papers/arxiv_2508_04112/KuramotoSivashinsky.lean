@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,12 +35,14 @@ four-component hyperbolic relaxation of the Kuramoto-Sivashinsky and generalized
 Kuramoto-Sivashinsky equations, together with non-constant smooth periodic steady witnesses and the
 odd-order dispersion PDE discrepancy check under standard Lean axioms.
 
-## Source correspondence & errata
-* Section 3.5 of `arXiv:2508.04112` (lines 1893–2010):
-  `\label{thm:convergence_kuramoto_sivashinsky}` and the general-flux remark (lines 1933–1935).
-* In `\label{thm:convergence_kuramoto_sivashinsky}` (lines 1922–1924), the equations and initial
-  tuple cite `\eqref{eq:spatial_odd_limit}`, `\eqref{eq:spatial_odd_hyperbolic}`, and
-  `\partial_x^{m-1} u_0` instead of `\eqref{eq:KS_limit}`, `\eqref{eq:KS_hyperbolic}`, and
+## Source correspondence
+* Section 3.5 of `arXiv:2508.04112v2` (lines 1897–2014):
+  Theorem 3.7 and Remark 3.8 (lines 1937–1939).
+
+## Formalization notes
+* In Theorem 3.7 (lines 1925–1928), the equations and initial
+  tuple cite Eq. (3.6), Eq. (3.7), and
+  `\partial_x^{m-1} u_0` instead of Eq. (3.79), Eq. (3.81), and
   `\partial_x^3 u_0`; `ks_wave_not_spatial_odd_limit` and `convergence_kuramoto_sivashinsky`
   establish both the odd-order discrepancy and the repaired `O(τ)` convergence theorem.
 -/
@@ -693,7 +695,7 @@ theorem ks_wave_not_spatial_odd_limit {T : ℝ} (hT : 0 < T) :
     ∃ (L : ℝ) (hL : 0 < L), have : Fact (0 < L) := ⟨hL⟩
       ∃ (u₀ : AddCircle L → ℝ) (u : ℝ → AddCircle L → ℝ),
         MemPeriodicWkp L T ⊤ 4 u ∧ MemPeriodicSpaceWkp L ⊤ 4 u₀ ∧
-        (∃ x : AddCircle L, u₀ x ≠ u₀ 0) ∧ IsKSLimitSolution L T u₀ u ∧
+        Continuous u₀ ∧ (∃ x : AddCircle L, u₀ x ≠ u₀ 0) ∧ IsKSLimitSolution L T u₀ u ∧
         ∀ σ₀ : ℝ, σ₀ ≠ 0 →
           ¬ (∀ᵐ z : ℝ × AddCircle L ∂((volume.restrict (Ioo 0 T)).prod volume),
             weakPartial L T ⊤ 3 1 0 u z.1 z.2 +
@@ -723,7 +725,12 @@ theorem ks_wave_not_spatial_odd_limit {T : ℝ} (hT : 0 < T) :
         hϕ_per.lift_coe y, iteratedPeriodicPartial_steady_lift hϕ_per 1 t y,
         iteratedPeriodicPartial_steady_lift hϕ_per 2 t y,
         iteratedPeriodicPartial_steady_lift hϕ_per 4 t y, iteratedDeriv_one]; exact hode y
-  refine ⟨L, hL_pos, u₀, u, hu_wkp, hu₀_wkp, ⟨(x₀ : AddCircle L), by
+  have hu₀_cont : Continuous u₀ := by
+    rw [continuous_coinduced_dom]
+    convert hϕ_smooth.continuous
+    ext y
+    exact (hϕ_per.lift_coe y).symm
+  refine ⟨L, hL_pos, u₀, u, hu_wkp, hu₀_wkp, hu₀_cont, ⟨(x₀ : AddCircle L), by
     dsimp only [u₀]; rw [← QuotientAddGroup.mk_zero, hϕ_per.lift_coe, hϕ_per.lift_coe]; exact hx₀⟩,
     hks, fun σ₀ hσ₀ hodd_ae ↦ ?_⟩
   rw [weakPartial_eq_iteratedPeriodicPartial_of_contDiff (p := ⊤) hu_cov (by simp) (by omega),
@@ -819,9 +826,9 @@ theorem exists_nonconst_steady_ks_limit_solution {T : ℝ} (hT : 0 < T) :
     ∃ (L : ℝ) (hL : 0 < L), have : Fact (0 < L) := ⟨hL⟩
       ∃ (u₀ : AddCircle L → ℝ) (u : ℝ → AddCircle L → ℝ),
         MemPeriodicWkp L T ⊤ 4 u ∧ MemPeriodicSpaceWkp L ⊤ 4 u₀ ∧
-        (∃ x : AddCircle L, u₀ x ≠ u₀ 0) ∧ IsKSLimitSolution L T u₀ u := by
-  obtain ⟨L, hL, u₀, u, hu, hu₀, hnc, hks, _⟩ := ks_wave_not_spatial_odd_limit hT
-  exact ⟨L, hL, u₀, u, hu, hu₀, hnc, hks⟩
+        Continuous u₀ ∧ (∃ x : AddCircle L, u₀ x ≠ u₀ 0) ∧ IsKSLimitSolution L T u₀ u := by
+  obtain ⟨L, hL, u₀, u, hu, hu₀, hcont, hnc, hks, _⟩ := ks_wave_not_spatial_odd_limit hT
+  exact ⟨L, hL, u₀, u, hu, hu₀, hcont, hnc, hks⟩
 
 /-- Non-constant smooth `2π`-periodic witness satisfying all hypotheses and the `O(τ)` convergence
 conclusion of `convergence_gen_ks` (`f = 0`, `u(t, x) = sin x`). -/
@@ -830,7 +837,7 @@ theorem exists_nonconst_gen_ks_convergence_witness {T : ℝ} (hT : 0 < T) :
     ∃ (u₀ : AddCircle (2 * Real.pi) → ℝ) (u : ℝ → AddCircle (2 * Real.pi) → ℝ)
       (q : ℝ → Fin 4 → ℝ → AddCircle (2 * Real.pi) → ℝ),
       MemPeriodicWkp (2 * Real.pi) T ⊤ 4 u ∧ MemPeriodicSpaceWkp (2 * Real.pi) ⊤ 4 u₀ ∧
-      (∃ x : AddCircle (2 * Real.pi), u₀ x ≠ u₀ 0) ∧
+      Continuous u₀ ∧ (∃ x : AddCircle (2 * Real.pi), u₀ x ≠ u₀ 0) ∧
       IsGenKSLimitSolution (2 * Real.pi) T 0 u₀ u ∧
       (∀ τ > 0, IsGenKSEntropySolution (2 * Real.pi) T 0 τ
         ![u₀, spaceWeakDeriv 1 u₀, spaceWeakDeriv 2 u₀, spaceWeakDeriv 3 u₀] (q τ)) ∧
@@ -854,6 +861,11 @@ theorem exists_nonconst_gen_ks_convergence_witness {T : ℝ} (hT : 0 < T) :
   have hu_wkp : MemPeriodicWkp (2 * Real.pi) T ⊤ 4 u := memPeriodicWkp_of_contDiff hu_cov (by simp)
   have hu₀_wkp : MemPeriodicSpaceWkp (2 * Real.pi) ⊤ 4 u₀ :=
     memPeriodicSpaceWkp_zero_of_contDiff hu_cov (by simp)
+  have hu₀_cont : Continuous u₀ := by
+    rw [continuous_coinduced_dom]
+    convert Real.continuous_sin
+    ext y
+    exact (hper.lift_coe y).symm
   have hnc : ∃ x : AddCircle (2 * Real.pi), u₀ x ≠ u₀ 0 :=
     ⟨((Real.pi / 2 : ℝ) : AddCircle (2 * Real.pi)), by
       dsimp only [u₀]; rw [← QuotientAddGroup.mk_zero, hper.lift_coe, hper.lift_coe]; simp⟩
@@ -902,7 +914,7 @@ theorem exists_nonconst_gen_ks_convergence_witness {T : ℝ} (hT : 0 < T) :
     refine hasBoundedSecondWeakDeriv_iff.2 ⟨fun _ ↦ 0, ?_, MemLp.zero⟩
     rw [show deriv (0 : ℝ → ℝ) = fun _ ↦ 0 by ext; exact deriv_const _ 0]
     exact TauCeti.hasWeakLineDerivOn_zero
-  exact ⟨u₀, u, q, hu_wkp, hu₀_wkp, hnc, hlim, hq_ent,
+  exact ⟨u₀, u, q, hu_wkp, hu₀_wkp, hu₀_cont, hnc, hlim, hq_ent,
     convergence_gen_ks hT hf0_loc hf0_bdd hu_wkp hu₀_wkp hlim hq_ent⟩
 
 end Papers.arxiv_2508_04112

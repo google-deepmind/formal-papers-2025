@@ -46,7 +46,7 @@ Coverage of `Araki-final-oct25.tex`, Appendix A (
 lines 1612–1656):
 - Rank-4 kernel `r(x, y)` and sum `α(x - y) + r(x, y)` (`lines 1612–1635`): `rKernel`,
   `rKernel_eq`, `alphaPer_add_rKernel_eq`, `muKernel`.
-- Integral operator realization of `μ` on `L²([0, 1])` (`Proposition (i)`, `lines 1636–1656`):
+- Integral operator realization of `μ` on `L²([0, 1])` (`Proposition A.3 (i)`, `lines 1626–1656`):
   `muOp`, `coeFn_muOp`, `norm_muOp_le`, `inner_basisULp_muOp`.
 
 ## Formalization notes

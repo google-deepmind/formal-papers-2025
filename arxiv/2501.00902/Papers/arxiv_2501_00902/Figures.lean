@@ -79,7 +79,7 @@ Corresponds to `p.tex` (arXiv:2501.00902, lines 46–138):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Complex Filter Metric Polynomial Set Topology
 
@@ -1393,8 +1393,9 @@ private lemma fig4_poly_rate :
 
 /-- For `f(z) = √((3/2 - z)((3/2)i - z))` on `closedBall 0 1`, branch points outside the disk
 force type-`(n, n)` rational approximation to slow down from superexponential to exponential
-convergence (`Θ(q^n)`), while polynomial approximation converges exponentially at exact rate `3/2`.
--/
+convergence (with separate existential exponential lower and upper bounds `c_lb * R₀ ^ (-n)` and
+`C_rat * q_rat ^ n`, `1 < R₀`, `0 < q_rat < 1`), while polynomial approximation converges
+exponentially at exact rate `3/2`. -/
 theorem fig4_two_branch_points_unitDisk :
     let f : ℂ → ℂ := fun z ↦ ((3 / 2 - z) * ((3 / 2 : ℂ) * I - z)) ^ (1 / 2 : ℂ)
     ¬ IsSuperexpDecay (fun n ↦ ratBestError (closedBall 0 1) n f) ∧

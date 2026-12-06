@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.04132"
+  description: "Lean 4 formalization of \"A Fresh Look at Bivariate Binomial Distributions\" (arXiv:2512.04132)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Fresh Look at Bivariate Binomial Distributions"
+    authors:
+      - "Bart Jacobs"
+    id: "https://arxiv.org/abs/2512.04132"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.04132"
+    source_category: "arxiv"
+    arxiv: "2512.04132"
+    arxiv_version: "v4"
+    updated_date: "2026-03-03"
+    doi: "10.46298/entics.17042"
+    venue: "Electronic Notes in Theoretical Informatics and Computer Science, Volume 5 - Proceedings of MFPS XLI (December 20, 2025) entics:17042"
+    note: "source_tarball_sha256=57a22c06b4c8098c7b6297a5e3aeac142643e8fba62bd6f79af2fa70cd0f072b"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

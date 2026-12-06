@@ -73,7 +73,7 @@ Corresponds to `Araki-final-oct25.tex`, lines 1695–1747:
    (`not_prop_simplest_of_smul_one`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,6 +88,7 @@ private lemma forall_fin3 {P : Fin 3 → Prop} : (∀ i, P i) ↔ P 0 ∧ P 1 �
 /-! ### 0. Matrix helpers, `2 × 2` / `3 × 3` positivity, and Fourier transforms -/
 
 /-- Explicit `2 × 2` matrix constructor avoiding nested `!![...]` notation. -/
+@[expose]
 def mat2 {α : Type*} (a00 a01 a10 a11 : α) : Matrix (Fin 2) (Fin 2) α :=
   Matrix.of fun i j ↦ match i.1, j.1 with
     | 0, 0 => a00 | 0, 1 => a01
@@ -124,6 +125,7 @@ theorem det_mat2 {R : Type*} [CommRing R] (a00 a01 a10 a11 : R) :
   rw [Matrix.det_fin_two]; rfl
 
 /-- Explicit `3 × 3` matrix constructor avoiding nested `!![...]` notation. -/
+@[expose]
 def mat3 {α : Type*} (a00 a01 a02 a10 a11 a12 a20 a21 a22 : α) :
     Matrix (Fin 3) (Fin 3) α :=
   Matrix.of fun i j ↦ match i.1, j.1 with
@@ -261,6 +263,7 @@ theorem posDef_mat2_iff {A : Matrix (Fin 2) (Fin 2) ℝ} :
     · linarith [mul_pos hdet' (sq_pos_of_ne_zero hx1), sq_nonneg (A 0 0 * x 0 + A 0 1 * x 1)]
 
 /-- Sum of the three `2 × 2` principal minors of a `3 × 3` real matrix. -/
+@[expose]
 def minorsSum3 (A : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
   (A 0 0 * A 1 1 - A 0 1 * A 1 0) + (A 0 0 * A 2 2 - A 0 2 * A 2 0) +
     (A 1 1 * A 2 2 - A 1 2 * A 2 1)
@@ -412,6 +415,7 @@ theorem complex_sq_eq_real_iff_nonneg {r : ℝ} :
 
 /-- Lagrange interpolation polynomial `∑ k, ξ_k ∏_{j ≠ k} (s - 2 π j)` for `j, k ∈ {-N, ..., N}`
 indexed by `Fin (2 * N + 1)`. -/
+@[expose]
 def lagrangePoly (N : ℕ) (ξ : Fin (2 * N + 1) → ℝ) (s : ℂ) : ℂ :=
   ∑ k : Fin (2 * N + 1),
     (ξ k : ℂ) * ∏ j ∈ Finset.univ.erase k, (s - 2 * Real.pi * ((j : ℤ) - (N : ℤ)))
@@ -444,6 +448,7 @@ theorem lagrangePoly_one_eq (ξ : Fin 3 → ℝ) (s : ℂ) :
 
 /-- Fourier transform `∫_0^1 (∑ k, ξ_k exp(2π i k x)) exp(-i s x) dx` on `[0, 1]` for
 `k ∈ {-N, ..., N}` indexed by `Fin (2 * N + 1)`. -/
+@[expose]
 def intervalFourier (N : ℕ) (ξ : Fin (2 * N + 1) → ℝ) (s : ℂ) : ℂ :=
   ∫ x in (0 : ℝ)..1,
     (∑ k : Fin (2 * N + 1),
@@ -620,6 +625,7 @@ theorem intervalFourier_roots_real_iff_lagrange {N : ℕ} {ξ : Fin (2 * N + 1) 
 
 /-- The `3 × 3` symmetric model matrix `M(c)` with diagonal `(0, c, 0)` and off-diagonal entries
 `-1`. -/
+@[expose]
 def matM (c : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   mat3 0 (-1) (-1) (-1) c (-1) (-1) (-1) 0
 
@@ -640,18 +646,21 @@ theorem matM_isHermitian (c : ℝ) : (matM c).IsHermitian :=
   Matrix.isHermitian_iff_isSymm.mpr (matM_transpose c)
 
 /-- The smaller even-subspace eigenvalue `x(c) = (c - 1 - √(c² + 2c + 9)) / 2` of `M(c)`. -/
+@[expose]
 def lamMinus (c : ℝ) : ℝ := (c - 1 - Real.sqrt (c ^ 2 + 2 * c + 9)) / 2
 
 /-- Definitional formula for `lamMinus`. -/
 theorem lamMinus_def (c : ℝ) : lamMinus c = (c - 1 - Real.sqrt (c ^ 2 + 2 * c + 9)) / 2 := rfl
 
 /-- The larger even-subspace eigenvalue `y(c) = (c - 1 + √(c² + 2c + 9)) / 2` of `M(c)`. -/
+@[expose]
 def lamPlus (c : ℝ) : ℝ := (c - 1 + Real.sqrt (c ^ 2 + 2 * c + 9)) / 2
 
 /-- Definitional formula for `lamPlus`. -/
 theorem lamPlus_def (c : ℝ) : lamPlus c = (c - 1 + Real.sqrt (c ^ 2 + 2 * c + 9)) / 2 := rfl
 
 /-- Middle component `X(c)` of the eigenvector `(1, X(c), 1)` of `M(c)` for `lamMinus c`. -/
+@[expose]
 def Xfun (c : ℝ) : ℝ :=
   -(-Real.sqrt (c ^ 2 + 2 * c + 9) + c - 3) / (Real.sqrt (c ^ 2 + 2 * c + 9) + c + 3)
 
@@ -662,6 +671,7 @@ theorem Xfun_def (c : ℝ) :
 
 /-- Middle component `Y(c)` of the eigenvector `(1, Y(c), 1)` of `M(c)` for `lamPlus c`,
 extended smoothly across the `0 / 0` removable singularity at `c = 0` (`Yfun 0 = -2`). -/
+@[expose]
 def Yfun (c : ℝ) : ℝ := -(Real.sqrt (c ^ 2 + 2 * c + 9) + c + 1) / 2
 
 /-- Definitional formula for `Yfun`. -/
@@ -786,6 +796,7 @@ theorem lam_order_of_zero :
   rw [lamMinus_def, lamPlus_def, h9]; norm_num
 
 /-- The quadratic polynomial `s^2 (-x) - 2 s^2 + 4 π^2 x` associated to `(1, x, 1)`. -/
+@[expose]
 def polyM1 (x : ℝ) (s : ℂ) : ℂ := s ^ 2 * (-x) - 2 * s ^ 2 + 4 * Real.pi ^ 2 * x
 
 /-- Definitional formula for `polyM1`. -/
@@ -830,6 +841,7 @@ theorem polyM1_roots_real_iff (x : ℝ) :
 
 /-- A `3 × 3` real matrix `R` has the `N = 1` even-diagonal constant-off-diagonal spectral-action
 form `mat3 d1 a a a d0 a a a d1`. -/
+@[expose]
 def IsFormN1 (R : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   ∃ a d0 d1 : ℝ, R = mat3 d1 a a a d0 a a a d1
 

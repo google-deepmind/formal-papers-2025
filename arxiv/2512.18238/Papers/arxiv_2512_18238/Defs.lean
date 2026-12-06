@@ -83,8 +83,12 @@ structure IncompleteTimeSeries (n m : ℕ) where
   /-- Value entry `V_{i,j}` at row `i` of the `j`-th time series (`none` if missing). -/
   value : Fin n → Fin m → Option ℝ
 
+attribute [nolint defsWithUnderscore]
+  IncompleteTimeSeries.timestamp IncompleteTimeSeries.value
+
 /-- An aligned tuple selects one row index `I[(T_k, V_k)] ∈ Fin n` from each of the `m` time
 series (`main.tex:127, 146, 188`). -/
+@[nolint defsWithUnderscore]
 abbrev AlignedTuple (n m : ℕ) : Type := Fin m → Fin n
 
 /-- A time series prediction model `M` assigning a predicted value `M_{i,j}` to each tuple `r`
@@ -93,6 +97,8 @@ and series `j` of a composed aligned result `R_m` (`main.tex:153-159`, MARSS in 
 structure TimeSeriesModel (n m : ℕ) where
   /-- Predicted value for tuple `r` in column `j` given the composed alignment `R_m`. -/
   predict : Finset (AlignedTuple n m) → AlignedTuple n m → Fin m → ℝ
+
+attribute [nolint defsWithUnderscore] TimeSeriesModel.predict
 
 /-- Parameters `(k₁, k₂, b, c)` governing the tuple weight
 `W(r) = (k₁ · p(r) + b) / (k₂ · d(r) + c)` (`def:weight`, `main.tex:172-183, 724`). -/
@@ -114,6 +120,9 @@ structure WeightParams where
   hb : 0 < b
   /-- Positivity of denominator bias `c`. -/
   hc : 0 < c
+
+attribute [nolint defsWithUnderscore]
+  WeightParams.k₁ WeightParams.k₂ WeightParams.b WeightParams.c
 
 section Constraints
 
@@ -244,7 +253,7 @@ theorem seriesMin_le_seriesMax (D : IncompleteTimeSeries n m) (j : Fin m) :
     seriesMin D j ≤ seriesMax D j := by
   unfold seriesMin seriesMax
   split_ifs with h
-  · exact Finset.min'_le _ _ (Finset.max'_mem _ h)
+  · exact Finset.min'_le _ _ (Finset.max'_mem (columnValues D j) h)
   · exact le_refl 0
 
 /-- `seriesRange` is always nonnegative. -/
@@ -282,13 +291,15 @@ theorem entryLoss_nonneg (D : IncompleteTimeSeries n m) (M : TimeSeriesModel n m
 theorem entryLoss_of_none (D : IncompleteTimeSeries n m) (M : TimeSeriesModel n m)
     (R : Finset (AlignedTuple n m)) {r : AlignedTuple n m} {j : Fin m}
     (h : D.value (r j) j = none) : entryLoss D M R r j = 0 := by
-  simp [entryLoss, h]
+  unfold entryLoss
+  rw [show D.value (r j) j = none from h]
 
 /-- `entryLoss` equals `|M.predict R r j - v|` on non-missing entries. -/
 theorem entryLoss_of_some (D : IncompleteTimeSeries n m) (M : TimeSeriesModel n m)
     (R : Finset (AlignedTuple n m)) {r : AlignedTuple n m} {j : Fin m} {v : ℝ}
     (h : D.value (r j) j = some v) : entryLoss D M R r j = |M.predict R r j - v| := by
-  simp [entryLoss, h]
+  unfold entryLoss
+  rw [show D.value (r j) j = some v from h]
 
 /-- Normalized mean absolute error `L_j = ∑_{r ∈ R_m} A_{r,j} / μ_j` of the `j`-th time series
 (`main.tex:153`). -/
@@ -321,7 +332,9 @@ theorem modelConsistency_nonneg (D : IncompleteTimeSeries n m) (M : TimeSeriesMo
 @[simp]
 theorem modelConsistency_empty (D : IncompleteTimeSeries n m) (M : TimeSeriesModel n m) :
     modelConsistency D M ∅ = 0 := by
-  simp [modelConsistency, seriesNMAE]
+  change (1 / (m : ℝ)) *
+    ∑ j : Fin m, ∑ r ∈ (∅ : Finset (AlignedTuple n m)), entryLoss D M ∅ r j / normFactor D j = 0
+  simp
 
 /-- If `M` predicts every non-missing entry in `R` exactly, then `Δ(R, M) = 0`. -/
 theorem modelConsistency_eq_zero_of_exact (D : IncompleteTimeSeries n m) (M : TimeSeriesModel n m)
@@ -389,14 +402,19 @@ def SatisfiesModelConstraint (D : IncompleteTimeSeries n m) (M : TimeSeriesModel
 /-- Characterization of `SatisfiesModelConstraint`. -/
 theorem satisfiesModelConstraint_iff (D : IncompleteTimeSeries n m) (M : TimeSeriesModel n m)
     (δ : ℝ) (R : Finset (AlignedTuple n m)) :
-    SatisfiesModelConstraint D M δ R ↔ modelConsistency D M R ≤ δ := by
-  rfl
+    SatisfiesModelConstraint D M δ R ↔ modelConsistency D M R ≤ δ := by rfl
 
 /-- The empty alignment satisfies the model constraint whenever `0 ≤ δ`. -/
 theorem satisfiesModelConstraint_empty (D : IncompleteTimeSeries n m) (M : TimeSeriesModel n m)
     {δ : ℝ} (hδ : 0 ≤ δ) : SatisfiesModelConstraint D M δ ∅ := by
-  rw [satisfiesModelConstraint_iff, modelConsistency_empty]
+  rw [satisfiesModelConstraint_iff, modelConsistency_empty D M]
   exact hδ
+
+attribute [nolint defsWithUnderscore]
+  pairTimestampDiff timestampSimilarity SatisfiesTimeConstraint positionSimilarity
+  SatisfiesPositionConstraint instDecidableSatisfiesPositionConstraint nonMissingCount
+  seriesMax seriesMin seriesRange normFactor entryLoss seriesNMAE modelConsistency
+  SatisfiesModelConstraint
 
 end Constraints
 
@@ -420,7 +438,7 @@ theorem nonMissingInTuple_le (D : IncompleteTimeSeries n m) (r : AlignedTuple n 
 theorem nonMissingInTuple_eq_sum (D : IncompleteTimeSeries n m) (r : AlignedTuple n m) :
     nonMissingInTuple D r = ∑ j : Fin m, if (D.value (r j) j).isSome then 1 else 0 := by
   unfold nonMissingInTuple
-  rw [Finset.card_filter]
+  rw [Finset.card_filter (fun j : Fin m ↦ (D.value (r j) j).isSome)]
 
 /-- Number of non-missing aligned pairs `p(r) = λ(λ - 1) / 2` in Eq. (4) (`main.tex:175`). -/
 def pairCount (D : IncompleteTimeSeries n m) (r : AlignedTuple n m) : ℕ :=
@@ -430,7 +448,7 @@ def pairCount (D : IncompleteTimeSeries n m) (r : AlignedTuple n m) : ℕ :=
 theorem pairCount_eq_choose (D : IncompleteTimeSeries n m) (r : AlignedTuple n m) :
     pairCount D r = (nonMissingInTuple D r).choose 2 := by
   unfold pairCount
-  rw [Nat.choose_two_right]
+  rw [Nat.choose_two_right (nonMissingInTuple D r)]
 
 /-- Real-valued formula `p(r) = λ(λ - 1) / 2` matching Eq. (4) (`main.tex:175`). -/
 theorem pairCount_cast_eq (D : IncompleteTimeSeries n m) (r : AlignedTuple n m) :
@@ -557,7 +575,7 @@ theorem tupleWeight_eq_div_of_eq (D : IncompleteTimeSeries n m) (wp : WeightPara
     (hp : pairCount D r = p) (hd : positionDistance r = d) :
     tupleWeight D wp r = (wp.k₁ * (p : ℝ) + wp.b) / (wp.k₂ * (d : ℝ) + wp.c) := by
   unfold tupleWeight
-  rw [hp, hd]
+  rw [show pairCount D r = p from hp, hd]
 
 /-- Lower weight envelope `W_min = (k₁ · p_min + b) / (k₂ · d_max + c)` from `main.tex:743`. -/
 noncomputable def weightMinFormula (wp : WeightParams) (pMin dMax : ℕ) : ℝ :=
@@ -683,6 +701,10 @@ theorem tupleWeight_eq_theoreticalMaxWeight (D : IncompleteTimeSeries n m) (wp :
   rw [tupleWeight_eq_div_of_eq D wp hp hd, theoreticalMaxWeight_eq_div]
   simp
 
+attribute [nolint defsWithUnderscore]
+  nonMissingInTuple pairCount positionDistance tupleWeight
+  weightMinFormula weightMaxFormula theoreticalMinWeight theoreticalMaxWeight
+
 end Weights
 
 section ProblemStatement
@@ -766,7 +788,9 @@ theorem mem_candidateSet_iff (D : IncompleteTimeSeries n m) (θ : ℝ) (β : ℕ
     r ∈ candidateSet D θ β ↔
       SatisfiesTimeConstraint D θ r ∧ SatisfiesPositionConstraint β r := by
   classical
-  simp [candidateSet]
+  change r ∈ Finset.univ.filter
+    (fun r ↦ SatisfiesTimeConstraint D θ r ∧ SatisfiesPositionConstraint β r) ↔ _
+  simp
 
 /-- Problem 1 feasibility (`problem statement`, `main.tex:186-191`): an alignment `R` satisfies
 requirements (1)–(4) (pairwise non-conflict, time constraint, position constraint, and model
@@ -785,8 +809,7 @@ theorem isFeasibleAlignment_iff (D : IncompleteTimeSeries n m) (M : TimeSeriesMo
       PairwiseNonConflicting R ∧
         (∀ r ∈ R, SatisfiesTimeConstraint D θ r) ∧
         (∀ r ∈ R, SatisfiesPositionConstraint β r) ∧
-        SatisfiesModelConstraint D M δ R := by
-  rfl
+        SatisfiesModelConstraint D M δ R := by rfl
 
 /-- Every feasible alignment is a subset of `candidateSet D θ β`. -/
 theorem IsFeasibleAlignment.subset_candidateSet {D : IncompleteTimeSeries n m}
@@ -803,14 +826,14 @@ noncomputable def totalWeight (D : IncompleteTimeSeries n m) (wp : WeightParams)
 /-- Sum expression for `totalWeight`. -/
 theorem totalWeight_eq_sum (D : IncompleteTimeSeries n m) (wp : WeightParams)
     (R : Finset (AlignedTuple n m)) :
-    totalWeight D wp R = ∑ r ∈ R, tupleWeight D wp r := by
-  rfl
+    totalWeight D wp R = ∑ r ∈ R, tupleWeight D wp r := by rfl
 
 /-- Total weight of the empty alignment is `0`. -/
 @[simp]
 theorem totalWeight_empty (D : IncompleteTimeSeries n m) (wp : WeightParams) :
-    totalWeight D wp ∅ = 0 :=
-  Finset.sum_empty
+    totalWeight D wp ∅ = 0 := by
+  change ∑ r ∈ (∅ : Finset (AlignedTuple n m)), tupleWeight D wp r = 0
+  exact Finset.sum_empty
 
 /-- Total weight is nonnegative on any alignment. -/
 theorem totalWeight_nonneg (D : IncompleteTimeSeries n m) (wp : WeightParams)
@@ -827,8 +850,9 @@ theorem totalWeight_pos_of_nonempty (D : IncompleteTimeSeries n m) (wp : WeightP
 /-- Insertion formula for `totalWeight`. -/
 theorem totalWeight_insert (D : IncompleteTimeSeries n m) (wp : WeightParams)
     {R : Finset (AlignedTuple n m)} {r : AlignedTuple n m} (hr : r ∉ R) :
-    totalWeight D wp (insert r R) = tupleWeight D wp r + totalWeight D wp R :=
-  Finset.sum_insert hr
+    totalWeight D wp (insert r R) = tupleWeight D wp r + totalWeight D wp R := by
+  unfold totalWeight
+  exact Finset.sum_insert (f := fun r ↦ tupleWeight D wp r) hr
 
 /-- Upper bound `totalWeight D wp R ≤ R.card * wMax` from a pointwise upper bound. -/
 theorem totalWeight_le_card_mul (D : IncompleteTimeSeries n m) (wp : WeightParams)
@@ -864,8 +888,7 @@ theorem isOptimalAlignment_iff (D : IncompleteTimeSeries n m) (M : TimeSeriesMod
     IsOptimalAlignment D M wp θ δ β R_opt ↔
       IsFeasibleAlignment D M θ δ β R_opt ∧
         ∀ R : Finset (AlignedTuple n m),
-          IsFeasibleAlignment D M θ δ β R → totalWeight D wp R ≤ totalWeight D wp R_opt := by
-  rfl
+          IsFeasibleAlignment D M θ δ β R → totalWeight D wp R ≤ totalWeight D wp R_opt := by rfl
 
 /-- Extract pairwise non-conflict from `IsFeasibleAlignment`. -/
 theorem IsFeasibleAlignment.pairwiseNonConflicting {D : IncompleteTimeSeries n m}
@@ -893,6 +916,11 @@ theorem IsOptimalAlignment.weight_le {D : IncompleteTimeSeries n m}
     {R : Finset (AlignedTuple n m)} (hR : IsFeasibleAlignment D M θ δ β R) :
     totalWeight D wp R ≤ totalWeight D wp R_opt :=
   h.2 R hR
+
+attribute [nolint defsWithUnderscore]
+  Conflicts instDecidableRelConflicts PairwiseNonConflicting
+  instDecidablePairwiseNonConflicting candidateSet IsFeasibleAlignment totalWeight
+  IsOptimalAlignment
 
 end ProblemStatement
 
@@ -1027,6 +1055,8 @@ theorem card_clique_le_four_mul_beta_add_one_pow {β : ℕ}
     _ ≤ ∏ _j : Fin m, (4 * β + 1) := Finset.prod_le_prod fun j _ ↦ hcoord j
     _ = (4 * β + 1) ^ m := by simp
 
+attribute [nolint defsWithUnderscore] IsMaximalPacking
+
 end CombinatorialBounds
 
 section ExactAlgorithm
@@ -1035,6 +1065,7 @@ variable {n m : ℕ}
 
 /-- Finite family of all feasible alignments drawn from `candidateSet D θ β`
 (search space of Algorithm 1, `pseudo-exact`, `main.tex:225-254`). -/
+@[nolint defsWithUnderscore]
 noncomputable def feasibleAlignments (D : IncompleteTimeSeries n m) (M : TimeSeriesModel n m)
     (θ δ : ℝ) (β : ℕ) : Finset (Finset (AlignedTuple n m)) := by
   classical
@@ -1057,6 +1088,7 @@ theorem mem_feasibleAlignments_iff (D : IncompleteTimeSeries n m) (M : TimeSerie
 /-- Algorithm 1 (`Time Series Compose`, `pseudo-exact`, `main.tex:225-254`): exhaustively
 enumerates all feasible subsets of `R_c` and returns one maximizing total weight `W_O`
 (or `none` if no alignment satisfies the model constraint). -/
+@[nolint defsWithUnderscore]
 noncomputable def exactCompose (D : IncompleteTimeSeries n m) (M : TimeSeriesModel n m)
     (wp : WeightParams) (θ δ : ℝ) (β : ℕ) : Option (Finset (AlignedTuple n m)) := by
   classical

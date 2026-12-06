@@ -1,11 +1,11 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, Shadman Shahriar, "Simple
-   Quantum Algorithm for Approximate $k$-Mismatch Problem", arXiv:2510.02399,
-   https://arxiv.org/abs/2510.02399. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, "Simple Quantum Algorithm for
+   Approximate $k$-Mismatch Problem", arXiv:2510.02399 (v1), https://arxiv.org/abs/2510.02399.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -482,6 +482,10 @@ theorem measureProb_iter_amplitudeAmpOp_subset_le {m : ℕ} (A : Qubits m ≃ₗ
 def repeatCircuit {w : ℕ} (k : ℕ) (C : Circuit w) : Circuit w :=
   (List.replicate k C).flatten
 
+theorem repeatCircuit_eq {w : ℕ} (k : ℕ) (C : Circuit w) :
+    repeatCircuit k C = (List.replicate k C).flatten := by
+  unfold repeatCircuit; rfl
+
 /-- Length of `repeatCircuit k C` is `k * C.length`. -/
 @[simp] theorem length_repeatCircuit {w : ℕ} (k : ℕ) (C : Circuit w) :
     (repeatCircuit k C).length = k * C.length := by
@@ -709,6 +713,15 @@ noncomputable def ctrlGroverStep {m w : ℕ} (A : Circuit m) (ctrl : Fin w)
     (circuitInv A).mapWires regA ++
     ctrlReflectZero ctrl regA regAnc0 hrc hac hra ++
     A.mapWires regA
+
+theorem ctrlGroverStep_eq {m w : ℕ} (A : Circuit m) (ctrl : Fin w)
+    (regA regAnc0 : Fin m ↪ Fin w) (ctrlSchi : Circuit w)
+    (hrc : ∀ i, regA i ≠ ctrl) (hac : ∀ i, regAnc0 i ≠ ctrl)
+    (hra : ∀ i j, regA i ≠ regAnc0 j) :
+    ctrlGroverStep A ctrl regA regAnc0 ctrlSchi hrc hac hra =
+      ctrlSchi ++ (circuitInv A).mapWires regA ++
+        ctrlReflectZero ctrl regA regAnc0 hrc hac hra ++ A.mapWires regA := by
+  unfold ctrlGroverStep; rfl
 
 /-- Length of `ctrlGroverStep` is `ctrlSchi.length + 2 * A.length + 4 * m + 2`. -/
 theorem length_ctrlGroverStep {m w : ℕ} (A : Circuit m) (ctrl : Fin w)
@@ -1213,5 +1226,266 @@ theorem measureProb_qsearchTrialCircuit_subset_le {p m ancChi : ℕ} (A : Circui
         rw [sum_const, card_range, nsmul_eq_mul]
         push_cast; ring
 
+/-! ### Query-accounting helpers for `xorQuery`, `ctrlSchiOfXor`, and `qsearchTrialCircuit` -/
+
+private theorem place_injective {k n : ℕ} (A : Fin k ↪ Fin n) : Function.Injective (place A) := by
+  intro U V h
+  apply Subtype.ext; apply Matrix.ext; intro b c
+  let r : {j // ¬∃ i, A i = j} → Bool := fun _ ↦ false
+  let y := (splitEquiv A).symm (b, r); let x := (splitEquiv A).symm (c, r)
+  have hxy : ∀ j, (¬∃ i, A i = j) → y j = x j := fun j hj ↦ by
+    simp only [y, x, splitEquiv_symm_apply_of_not A _ r j hj]
+  have hy : y ∘ A = b := funext fun i ↦ splitEquiv_symm_apply_wire A b r i
+  have hx : x ∘ A = c := funext fun i ↦ splitEquiv_symm_apply_wire A c r i
+  have hU : (place A U : Matrix (Fin n → Bool) (Fin n → Bool) ℂ) y x =
+      (U : Matrix (Fin k → Bool) (Fin k → Bool) ℂ) b c := by
+    rw [place_apply]; split_ifs; rw [hy, hx]
+  have hV : (place A V : Matrix (Fin n → Bool) (Fin n → Bool) ℂ) y x =
+      (V : Matrix (Fin k → Bool) (Fin k → Bool) ℂ) b c := by
+    rw [place_apply]; split_ifs; rw [hy, hx]
+  rw [h] at hU; exact hU.symm.trans hV
+
+/-- `xorQuery H e` is self-inverse as a `PlacedGate`. -/
+theorem placedGateInv_xorQuery {a b w : ℕ} (H : (Fin a → Bool) → Fin b → Bool)
+    (e : Fin (a + b) ↪ Fin w) :
+    placedGateInv (xorQuery H e) = xorQuery H e := by
+  let g := xorQuery H e
+  have hg_mat_sq : g.matrix * g.matrix = 1 := by
+    apply Subtype.ext
+    apply Matrix.ext
+    intro y x
+    have htw := xorQuery_eval_twice H e (ket x)
+    have hL : (unitaryEquiv (g.matrix * g.matrix) (ket x)).ofLp y =
+        ((g.matrix * g.matrix : Matrix.unitaryGroup (Fin w → Bool) ℂ) :
+          Matrix (Fin w → Bool) (Fin w → Bool) ℂ) y x := by
+      simp only [unitaryEquiv_apply, Matrix.mulVec, dotProduct, ket_apply, mul_ite, mul_one,
+        mul_zero, Finset.sum_ite_eq', mem_univ, ↓reduceIte]
+    have hL2 : (unitaryEquiv (g.matrix * g.matrix) (ket x)).ofLp y = (ket x).ofLp y := by
+      rw [unitaryEquiv_mul]
+      exact congrArg (fun ψ : Qubits w ↦ ψ.ofLp y) htw
+    have hR : (ket x).ofLp y = (1 : Matrix (Fin w → Bool) (Fin w → Bool) ℂ) y x := by
+      by_cases h : y = x
+      · subst h; simp [ket_apply]
+      · simp [ket_apply, h]
+    exact hL.symm.trans (hL2.trans hR)
+  have hsq : g.gate * g.gate = 1 := by
+    refine place_injective g.wires ?_
+    rw [map_mul, map_one]
+    exact hg_mat_sq
+  have hinv : g.gate⁻¹ = g.gate := inv_eq_of_mul_eq_one_left hsq
+  exact congrArg (fun gt ↦ PlacedGate.mk g.arity gt g.wires) hinv
+
+/-- Inverting a singleton `[xorQuery H e]` circuit returns itself. -/
+theorem circuitInv_singleton_xorQuery {a b w : ℕ} (H : (Fin a → Bool) → Fin b → Bool)
+    (e : Fin (a + b) ↪ Fin w) :
+    circuitInv [xorQuery H e] = [xorQuery H e] := by
+  rw [circuitInv_cons, circuitInv_nil, List.nil_append, placedGateInv_xorQuery]
+
+/-- `sub : Circuit W` is a single coherent XOR-oracle call to `H : (Fin a → Bool) → Fin b → Bool`
+(possibly wire-lifted through an embedding `Fin w' ↪ Fin W`). -/
+@[expose] def IsXorQueryCall {a b W : ℕ} (H : (Fin a → Bool) → Fin b → Bool)
+    (sub : Circuit W) : Prop :=
+  ∃ (w' : ℕ) (e : Fin (a + b) ↪ Fin w') (f : Fin w' ↪ Fin W),
+    sub = Circuit.mapWires f [xorQuery H e]
+
+theorem isXorQueryCall_singleton {a b W : ℕ} (H : (Fin a → Bool) → Fin b → Bool)
+    (e : Fin (a + b) ↪ Fin W) : IsXorQueryCall H [xorQuery H e] :=
+  ⟨W, e, (Equiv.refl (Fin W)).toEmbedding, by
+    simp only [Circuit.mapWires, List.map_cons, List.map_nil, PlacedGate.mapWires]
+    rfl⟩
+
+theorem isXorQueryCall_mapWires {a b W W' : ℕ} {H : (Fin a → Bool) → Fin b → Bool}
+    {sub : Circuit W} (f' : Fin W ↪ Fin W') (h : IsXorQueryCall H sub) :
+    IsXorQueryCall H (Circuit.mapWires f' sub) := by
+  obtain ⟨w', e, f, rfl⟩ := h
+  exact ⟨w', e, f.trans f', mapWires_mapWires f f' _⟩
+
+theorem isXorQueryCall_circuitInv {a b W : ℕ} {H : (Fin a → Bool) → Fin b → Bool}
+    {sub : Circuit W} (h : IsXorQueryCall H sub) :
+    IsXorQueryCall H (circuitInv sub) := by
+  obtain ⟨w', e, f, rfl⟩ := h
+  refine ⟨w', e, f, ?_⟩
+  rw [circuitInv_mapWires, circuitInv_cons, circuitInv_nil, List.nil_append,
+    placedGateInv_xorQuery]
+
+/-- Operation tags for Amplitude Amplification (`QSearch`): calls to `A`, `A⁻¹`, and `xorQuery χ`.
+-/
+inductive QSearchOp where
+  | callA
+  | callAInv
+  | queryChi
+  deriving DecidableEq
+
+/-- `QueryOp` inversion map for `QSearchOp` (swapping `callA` and `callAInv`). -/
+@[expose] def QSearchOp.inv : QSearchOp → QSearchOp
+  | .callA => .callAInv
+  | .callAInv => .callA
+  | .queryChi => .queryChi
+
+@[simp] theorem QSearchOp.inv_callA : QSearchOp.inv .callA = .callAInv := rfl
+@[simp] theorem QSearchOp.inv_callAInv : QSearchOp.inv .callAInv = .callA := rfl
+@[simp] theorem QSearchOp.inv_queryChi : QSearchOp.inv .queryChi = .queryChi := rfl
+
+/-- Structured `QueryOp` representation of `ctrlSchiOfXor` with `2` `xorQuery` calls and `1`
+elementary `CZ` gate. -/
+noncomputable def ctrlSchiOfXorOps {m w : ℕ} (χ : (Fin m → Bool) → Bool)
+    (ctrl : Fin w) (regA : Fin m ↪ Fin w) (ancBit : Fin w)
+    (hac : ancBit ≠ ctrl) (hra : ∀ i, regA i ≠ ancBit) :
+    List (QueryOp w QSearchOp) :=
+  let eQ : Fin (m + 1) ↪ Fin w := appendEmb regA (wire1 ancBit) (fun i _ h ↦ hra i h)
+  let H : (Fin m → Bool) → Fin 1 → Bool := fun x _ ↦ χ x
+  [.call .queryChi [xorQuery H eQ],
+   .elem (placeCtrlZ hac.symm),
+   .call .queryChi [xorQuery H eQ]]
+
+theorem toCircuit_ctrlSchiOfXorOps {m w : ℕ} (χ : (Fin m → Bool) → Bool)
+    (ctrl : Fin w) (regA : Fin m ↪ Fin w) (ancBit : Fin w)
+    (hac : ancBit ≠ ctrl) (hra : ∀ i, regA i ≠ ancBit) :
+    QueryOp.toCircuit (ctrlSchiOfXorOps χ ctrl regA ancBit hac hra) =
+      ctrlSchiOfXor χ ctrl regA ancBit hac hra := by
+  simp [ctrlSchiOfXorOps, ctrlSchiOfXor]
+
+theorem allElemOver_ctrlSchiOfXorOps {m w : ℕ} (χ : (Fin m → Bool) → Bool)
+    (ctrl : Fin w) (regA : Fin m ↪ Fin w) (ancBit : Fin w)
+    (hac : ancBit ≠ ctrl) (hra : ∀ i, regA i ≠ ancBit) :
+    QueryOp.AllElemOver ElementaryGateSet (ctrlSchiOfXorOps χ ctrl regA ancBit hac hra) := by
+  refine ⟨IsElementaryGate.ctrlZ, trivial⟩
+
+theorem allCallsSat_ctrlSchiOfXorOps {m w : ℕ} (χ : (Fin m → Bool) → Bool)
+    (ctrl : Fin w) (regA : Fin m ↪ Fin w) (ancBit : Fin w)
+    (hac : ancBit ≠ ctrl) (hra : ∀ i, regA i ≠ ancBit) :
+    QueryOp.AllCallsSat (fun tag sub ↦
+      tag = .queryChi ∧ IsXorQueryCall (fun (x : Fin m → Bool) (_ : Fin 1) ↦ χ x) sub)
+      (ctrlSchiOfXorOps χ ctrl regA ancBit hac hra) := by
+  simp only [ctrlSchiOfXorOps, QueryOp.allCallsSat_cons_call, QueryOp.allCallsSat_cons_elem,
+    QueryOp.allCallsSat_nil]
+  exact ⟨⟨trivial, isXorQueryCall_singleton _ _⟩, ⟨trivial, isXorQueryCall_singleton _ _⟩, trivial⟩
+
+theorem callCountPred_ctrlSchiOfXorOps {m w : ℕ} (pred : QSearchOp → Bool)
+    (χ : (Fin m → Bool) → Bool) (ctrl : Fin w) (regA : Fin m ↪ Fin w) (ancBit : Fin w)
+    (hac : ancBit ≠ ctrl) (hra : ∀ i, regA i ≠ ancBit) :
+    QueryOp.callCountPred pred (ctrlSchiOfXorOps χ ctrl regA ancBit hac hra) =
+      if pred .queryChi then 2 else 0 := by
+  simp only [ctrlSchiOfXorOps, QueryOp.callCountPred_cons_call, QueryOp.callCountPred_cons_elem,
+    QueryOp.callCountPred_nil]
+  cases pred .queryChi <;> simp
+
+/-- Structured `QueryOp` representation of `qsearchTrialCircuit` parameterized by tags for `A`,
+`A⁻¹`, and `ctrlSchiOps`. -/
+noncomputable def qsearchTrialOps {p m ancChi : ℕ} {Tag : Type*}
+    (Aops : List (QueryOp m Tag)) (invTag : Tag → Tag)
+    (ctrlSchiOps : Fin p → List (QueryOp (trialWidth p m ancChi) Tag)) :
+    List (QueryOp (trialWidth p m ancChi) Tag) :=
+  let regK := trialRegK p m ancChi
+  let regA := trialRegA p m ancChi
+  let regAnc0 := trialRegAnc0 p m ancChi
+  have hrc (r : Fin p) (i : Fin m) : regA i ≠ regK r := by
+    intro h; have := congrArg Fin.val h; simp [regA, regK, trialRegA, trialRegK] at this; omega
+  have hac (r : Fin p) (i : Fin m) : regAnc0 i ≠ regK r := by
+    intro h; have := congrArg Fin.val h
+    simp [regAnc0, regK, trialRegAnc0, trialRegK] at this; omega
+  have hra (i j : Fin m) : regA i ≠ regAnc0 j := by
+    intro h; have := congrArg Fin.val h
+    simp [regA, regAnc0, trialRegA, trialRegAnc0] at this; omega
+  QueryOp.ofElemCircuit (hadamardLayer regK) ++
+    QueryOp.mapWires regA Aops ++
+    (List.finRange p).flatMap fun r ↦
+      QueryOp.repeatOp (2 ^ r.val)
+        (ctrlSchiOps r ++
+          QueryOp.mapWires regA (QueryOp.invOp invTag Aops) ++
+          QueryOp.ofElemCircuit (ctrlReflectZero (regK r) regA regAnc0 (hrc r) (hac r) hra) ++
+          QueryOp.mapWires regA Aops)
+
+theorem toCircuit_qsearchTrialOps {p m ancChi : ℕ} {Tag : Type*}
+    {A : Circuit m} {Aops : List (QueryOp m Tag)} (hA : QueryOp.toCircuit Aops = A)
+    (invTag : Tag → Tag)
+    {ctrlSchiAt : Fin p → Circuit (trialWidth p m ancChi)}
+    {ctrlSchiOps : Fin p → List (QueryOp (trialWidth p m ancChi) Tag)}
+    (hSchi : ∀ r, QueryOp.toCircuit (ctrlSchiOps r) = ctrlSchiAt r) :
+    QueryOp.toCircuit (qsearchTrialOps Aops invTag ctrlSchiOps) =
+      qsearchTrialCircuit A ctrlSchiAt := by
+  unfold qsearchTrialOps qsearchTrialCircuit
+  simp only [QueryOp.toCircuit_append, QueryOp.toCircuit_ofElemCircuit,
+    QueryOp.toCircuit_mapWires, hA, QueryOp.toCircuit_flatMap, QueryOp.toCircuit_repeatOp,
+    QueryOp.toCircuit_invOp, hSchi]
+  rfl
+
+theorem allElemOver_qsearchTrialOps {p m ancChi : ℕ} {Tag : Type*}
+    {Aops : List (QueryOp m Tag)} (hA : QueryOp.AllElemOver ElementaryGateSet Aops)
+    (invTag : Tag → Tag)
+    {ctrlSchiOps : Fin p → List (QueryOp (trialWidth p m ancChi) Tag)}
+    (hSchi : ∀ r, QueryOp.AllElemOver ElementaryGateSet (ctrlSchiOps r)) :
+    QueryOp.AllElemOver ElementaryGateSet (qsearchTrialOps Aops invTag ctrlSchiOps) := by
+  unfold qsearchTrialOps
+  simp only [QueryOp.allElemOver_append, QueryOp.allElemOver_flatMap]
+  refine ⟨⟨QueryOp.allElemOver_ofElemCircuit (isOver_hadamardLayer _),
+    QueryOp.allElemOver_mapWires _ hA⟩, fun r _ ↦ QueryOp.allElemOver_repeatOp _ ?_⟩
+  simp only [QueryOp.allElemOver_append]
+  exact ⟨⟨⟨hSchi r, QueryOp.allElemOver_mapWires _
+    (QueryOp.allElemOver_invOp mem_elementaryGateSet_inv invTag hA)⟩,
+    QueryOp.allElemOver_ofElemCircuit (isOver_ctrlReflectZero _ _ _ _ _ _)⟩,
+    QueryOp.allElemOver_mapWires _ hA⟩
+
+theorem allCallsSat_qsearchTrialOps {p m ancChi : ℕ} {Tag : Type*}
+    {Aops : List (QueryOp m Tag)}
+    {P : Tag → Circuit (trialWidth p m ancChi) → Prop}
+    {P_A : Tag → Circuit m → Prop} (invTag : Tag → Tag)
+    (hPA : ∀ t C, P_A t C → P t (C.mapWires (trialRegA p m ancChi)))
+    (hPAInv : ∀ t C, P_A t C → P (invTag t) ((circuitInv C).mapWires (trialRegA p m ancChi)))
+    (hA : QueryOp.AllCallsSat P_A Aops)
+    {ctrlSchiOps : Fin p → List (QueryOp (trialWidth p m ancChi) Tag)}
+    (hSchi : ∀ r, QueryOp.AllCallsSat P (ctrlSchiOps r)) :
+    QueryOp.AllCallsSat P (qsearchTrialOps Aops invTag ctrlSchiOps) := by
+  unfold qsearchTrialOps
+  simp only [QueryOp.allCallsSat_append, QueryOp.allCallsSat_flatMap]
+  refine ⟨⟨QueryOp.allCallsSat_ofElemCircuit _ _, QueryOp.allCallsSat_mapWires _ hPA hA⟩,
+    fun r _ ↦ QueryOp.allCallsSat_repeatOp _ ?_⟩
+  simp only [QueryOp.allCallsSat_append]
+  have hInv : QueryOp.AllCallsSat (fun t C ↦ P t (C.mapWires (trialRegA p m ancChi)))
+      (QueryOp.invOp invTag Aops) :=
+    QueryOp.allCallsSat_invOp' hPAInv hA
+  exact ⟨⟨⟨hSchi r, QueryOp.allCallsSat_mapWires (trialRegA p m ancChi) (fun _ _ h ↦ h) hInv⟩,
+    QueryOp.allCallsSat_ofElemCircuit _ _⟩,
+    QueryOp.allCallsSat_mapWires _ hPA hA⟩
+
+theorem callCountPred_qsearchTrialOps {p m ancChi : ℕ} {Tag : Type*}
+    (pred : Tag → Bool) (Aops : List (QueryOp m Tag)) (invTag : Tag → Tag)
+    (ctrlSchiOps : Fin p → List (QueryOp (trialWidth p m ancChi) Tag))
+    {sChi : ℕ} (hsChi : ∀ r, QueryOp.callCountPred pred (ctrlSchiOps r) = sChi) :
+    QueryOp.callCountPred pred (qsearchTrialOps Aops invTag ctrlSchiOps) =
+      QueryOp.callCountPred pred Aops +
+        (2 ^ p - 1) * (sChi + QueryOp.callCountPred (fun t ↦ pred (invTag t)) Aops +
+          QueryOp.callCountPred pred Aops) := by
+  unfold qsearchTrialOps
+  simp only [QueryOp.callCountPred_append, QueryOp.callCountPred_ofElemCircuit, zero_add,
+    QueryOp.callCountPred_mapWires, QueryOp.callCountPred_flatMap]
+  congr 1
+  have hmap :
+      ((List.finRange p).map fun r ↦
+        QueryOp.callCountPred pred
+          (QueryOp.repeatOp (2 ^ r.val)
+            (ctrlSchiOps r ++
+              QueryOp.mapWires (trialRegA p m ancChi) (QueryOp.invOp invTag Aops) ++
+              QueryOp.ofElemCircuit (ctrlReflectZero (trialRegK p m ancChi r)
+                (trialRegA p m ancChi) (trialRegAnc0 p m ancChi)
+                (fun i h ↦ by
+                  have := congrArg Fin.val h; simp [trialRegA, trialRegK] at this; omega)
+                (fun i h ↦ by
+                  have := congrArg Fin.val h; simp [trialRegAnc0, trialRegK] at this; omega)
+                (fun i j h ↦ by
+                  have := congrArg Fin.val h; simp [trialRegA, trialRegAnc0] at this; omega)) ++
+              QueryOp.mapWires (trialRegA p m ancChi) Aops))) =
+      (List.finRange p).map fun r ↦
+        2 ^ r.val * (sChi + QueryOp.callCountPred (fun t ↦ pred (invTag t)) Aops +
+          QueryOp.callCountPred pred Aops) := by
+    refine List.map_congr_left fun r _ ↦ ?_
+    simp [QueryOp.callCountPred_repeatOp, QueryOp.callCountPred_append, hsChi r,
+      QueryOp.callCountPred_invOp]
+    ring
+  rw [hmap, ← List.ofFn_eq_map, List.sum_ofFn, ← sum_mul]
+  congr 1; rw [Fin.sum_univ_eq_sum_range (fun i ↦ 2 ^ i)]
+  have hgeom : ∀ n : ℕ, (∑ i ∈ range n, 2 ^ i) + 1 = 2 ^ n := fun n ↦ by
+    induction n with | zero => simp | succ n ih => rw [sum_range_succ, pow_succ]; linarith
+  rw [← hgeom p, Nat.add_sub_cancel]
 
 end Papers.arxiv_2510_02399

@@ -65,18 +65,20 @@ namespace Papers.arxiv_2511_03598
 open Matrix TensorTrain ProbabilityTheory MeasureTheory
 open scoped Kronecker Matrix.Norms.Frobenius InnerProductSpace
 
-/-! ### 1. Baseline Orthogonalize-then-Randomize TT-rounding and prose erratum -/
+/-! ### 1. Baseline Orthogonalize-then-Randomize TT-rounding and prose discrepancy -/
 
 section OrthRandBaseline
 variable {d : ℕ} {n : Fin d → ℕ} {r ℓ : Fin (d + 1) → ℕ}
 
 /-- Output bond-rank profile of Orthogonalize-then-Randomize TT-rounding. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev ttRoundingOrthRandRank (T : TTDecomposition d n r ℝ)
     (ℓ : Fin (d + 1) → ℕ) : Fin (d + 1) → ℕ :=
   orthProjLRSweepRank n (orthRLRank n r T) ℓ
 
 /-- Orthogonalize-then-Randomize TT-rounding: right-to-left orthogonalization `orthogonalizeRL T`
 followed by a left-to-right randomized range-finder projection sweep. -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingOrthRand (T : TTDecomposition d n r ℝ) (ℓ : Fin (d + 1) → ℕ)
     (Ω : ∀ (m : ℕ) (hm : m + 1 < d),
       Matrix (Fin (orthRLRank n r T ⟨m + 1, Nat.lt_succ_of_lt hm⟩))
@@ -195,6 +197,7 @@ section RandOrthBaseline
 variable {d : ℕ} {n : Fin d → ℕ} {r ℓ : Fin (d + 1) → ℕ}
 
 /-- Mode-3 contraction core `Z_k = X_k ×_3 W` whose vertical unfolding is `V(X_k) * W`. -/
+@[nolint defsWithUnderscore]
 def contractCoreRight {rL m rR ℓR : ℕ} (G : Fin rL → Fin m → Fin rR → ℝ)
     (W : Matrix (Fin rR) (Fin ℓR) ℝ) : Fin rL → Fin m → Fin ℓR → ℝ :=
   (vertUnfoldEquiv rL m ℓR ℝ).symm (vertUnfold G * W)
@@ -228,6 +231,7 @@ private lemma horizUnfold_contractCoreRight_mul_transpose {rL m rR ℓL ℓR : �
   rw [one_apply_eq, mul_one]
 
 /-- Right-to-left TT partial contractions between two TT decompositions `X` and `R`. -/
+@[nolint defsWithUnderscore]
 def ttPartialContractionsRL (X : TTDecomposition d n r ℝ) (R : TTDecomposition d n ℓ ℝ)
     (k : ℕ) (hk : k ≤ d) : Matrix (Fin (r ⟨k, by omega⟩)) (Fin (ℓ ⟨k, by omega⟩)) ℝ :=
   if hlt : k < d then
@@ -345,6 +349,7 @@ theorem ttPartialContractionsRL_eq_mul_transpose (X : TTDecomposition d n r ℝ)
 
 /-- Randomize-then-Orthogonalize TT-rounding contracting `X` against a sketch TT tensor `R` via
 `ttPartialContractionsRL` followed by a left-to-right QR projection sweep. -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingRandOrth (X : TTDecomposition d n r ℝ) (R : TTDecomposition d n ℓ ℝ) :
     TTDecomposition d n (orthProjLRSweepRank n r ℓ) ℝ :=
   orthProjLRSweep X ℓ (fun m hm ↦ ttPartialContractionsRL X R (m + 1) hm.le)
@@ -388,6 +393,7 @@ theorem eval_ttRoundingRandOrth_eq_of_colRange_le [NeZero (r 0)] [NeZero (r (Fin
 
 /-- Gaussian TT core scaled by `1 / √(ℓL * nk * ℓR)` so that entries have variance
 `1 / (ℓL * nk * ℓR)` and expected squared Frobenius norm `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaledGaussianCore {ℓL nk ℓR : ℕ}
     (ω : Fin ℓL × Fin nk × Fin ℓR → ℝ) : Fin ℓL → Fin nk → Fin ℓR → ℝ :=
   fun α i β ↦ (1 / Real.sqrt ((ℓL : ℝ) * nk * ℓR)) * ω (α, i, β)

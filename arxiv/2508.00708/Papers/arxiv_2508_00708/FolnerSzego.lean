@@ -48,21 +48,21 @@ Section 2 of Arya Gayathri Memana, *Szegő-Type Limit Theorem in the Drury-Arves
   property $\lim_{N \to \infty} \|A P_N - P_N A\|_2 / \|P_N\|_2 = 0$ and its equivalence with
   $\lim_{N \to \infty} \|(I - P_N) A P_N\|_2 / \|P_N\|_2 = 0$ (Lemma 2.5 / Bédos Lemma 1).
 * `Papers.arxiv_2508_00708.empiricalSpectralMeasure`: the normalized empirical eigenvalue
-  measure $\mu_A^N$ of the compression $P_N A|_{K_N}$ (`\label{eq15}`).
+  measure $\mu_A^N$ of the compression $P_N A|_{K_N}$ (Eq. (3)).
 * `Papers.arxiv_2508_00708.gnsSpectralMeasure`, `gnsSpectralMeasure_eq_gns_diagMeasure`: the
   spectral probability measure $\mu_a^\chi$ induced by the GNS representation of a state $\chi$.
 * `Papers.arxiv_2508_00708.IsSzegoPair`: Definition 2.6 of a Szegő pair $\{\{P_N\}, \chi\}$.
-* `Papers.arxiv_2508_00708.isSzegoPair_iff`: Theorem 2.7 (`\label{eq20}`, Bédos Theorem 6),
+* `Papers.arxiv_2508_00708.isSzegoPair_iff`: Theorem 2.7 (Bédos Theorem 6),
   characterizing Szegő pairs by trace-per-unit-volume convergence and the Følner condition.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2508.00708`):
-  * Section 1 (`\label{eq15}`): `empiricalSpectralMeasure`.
+  * Section 1, Eq. (3): `empiricalSpectralMeasure`.
   * Section 2, Lemma 2.5 (`\cite{MR1458766}`, Lemma 1): `IsFolnerSequence`,
     `isFolnerSequence_iff_one_sub`.
   * Section 2, Definition 2.6 (`\cite{MR1458766}`): `IsSzegoPair`.
-  * Section 2, Theorem 2.7 (`\label{eq20}`, `\cite{MR1458766}`, Theorem 6): `isSzegoPair_iff`.
+  * Section 2, Theorem 2.7 (`\cite{MR1458766}`, Theorem 6): `isSzegoPair_iff`.
 -/
 
 public section
@@ -89,6 +89,7 @@ private instance instHasOrthogonalProjectionFiniteDimensionalSubmodule
   Submodule.HasOrthogonalProjection.ofCompleteSpace K
 
 /-- Scoped $C^*$-algebra structure on a norm-closed unital $*$-subalgebra of $B(H)$. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instCStarAlgebraStarSubalgebra {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     (𝒜 : StarSubalgebra ℂ (H →L[ℂ] H)) [IsClosed (𝒜 : Set (H →L[ℂ] H))] :
@@ -144,6 +145,7 @@ theorem isPositive_of_starSubalgebra_nonneg {H : Type*} [NormedAddCommGroup H]
 
 /-- The orthogonal projection $P_N \in \mathcal{B}(H)$ onto the $N$-th finite-dimensional subspace
 $K_N \subseteq H$. -/
+@[nolint defsWithUnderscore]
 noncomputable def subspaceProj {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (K : ℕ → Submodule ℂ H) [∀ N, FiniteDimensional ℂ (K N)] (N : ℕ) :
     H →L[ℂ] H :=
@@ -155,13 +157,14 @@ theorem subspaceProj_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
   unfold subspaceProj; rfl
 
 /-- The rank $\mathrm{rank}(P_N) = \dim_{\mathbb{C}} K_N$. -/
-@[expose] public noncomputable def subspaceRank {H : Type*} [NormedAddCommGroup H]
-    [InnerProductSpace ℂ H] (K : ℕ → Submodule ℂ H) (N : ℕ) :
+@[expose, nolint defsWithUnderscore] public noncomputable def subspaceRank {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] (K : ℕ → Submodule ℂ H) (N : ℕ) :
     ℕ :=
   Module.finrank ℂ (K N)
 
 /-- The trace $\mathrm{Tr}(P_N A P_N)$ computed on the finite-dimensional compression
 $P_N A|_{K_N} \in \mathcal{B}(K_N)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def subspaceTrace {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (K : ℕ → Submodule ℂ H) [∀ N, FiniteDimensional ℂ (K N)] (N : ℕ)
     (A : H →L[ℂ] H) : ℂ :=
@@ -259,6 +262,7 @@ theorem hilbertSchmidtNorm_subspaceProj {H : Type*} [NormedAddCommGroup H]
 /-- A sequence of finite-dimensional subspaces $\{K_N\}$ (with projections $P_N$) is a **Følner
 sequence** for $\mathcal{A} \subseteq \mathcal{B}(H)$ if
 $\lim_{N \to \infty} \|A P_N - P_N A\|_2 / \|P_N\|_2 = 0$ for every $A \in \mathcal{A}$. -/
+@[nolint defsWithUnderscore]
 def IsFolnerSequence {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (K : ℕ → Submodule ℂ H) [∀ N, FiniteDimensional ℂ (K N)]
     (𝒜 : StarSubalgebra ℂ (H →L[ℂ] H)) : Prop :=
@@ -419,9 +423,10 @@ theorem isFolnerSequence_iff_one_sub {H : Type*} [NormedAddCommGroup H] [InnerPr
 
 /-! ### 3. Empirical Eigenvalue Distributions, GNS Measures, and Szegő Pairs -/
 
-/-- The normalized empirical eigenvalue distribution $\mu_A^N$ (`\label{eq15}`) of the
+/-- The normalized empirical eigenvalue distribution $\mu_A^N$ (Eq. (3)) of the
 finite-dimensional compression $P_N A|_{K_N}$ for a self-adjoint operator $A \in \mathcal{B}(H)$,
 counting eigenvalues according to multiplicity. -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalSpectralMeasure {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] (K : ℕ → Submodule ℂ H)
     [∀ N, FiniteDimensional ℂ (K N)] (N : ℕ) {A : H →L[ℂ] H} (hA : IsSelfAdjoint A) :
@@ -552,12 +557,13 @@ theorem empiricalSpectralMeasure_compl_Icc {H : Type*} [NormedAddCommGroup H]
 
 /-- The Borel spectral probability measure $\mu_a^\chi$ on $\mathbb{R}$ associated with a state
 $\chi$ on a unital $C^*$-algebra $\mathcal{A}$ and a self-adjoint element $a \in \mathcal{A}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gnsSpectralMeasure {𝒜 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜]
     [StarOrderedRing 𝒜] (χ : 𝒜 →ₚ[ℂ] ℂ) (a : 𝒜) : Measure ℝ :=
   χ.law a
 
 /-- Identification of `gnsSpectralMeasure χ a` with the scalar spectral measure of the GNS
-operator $\pi_\chi(a)$ at the canonical GNS cyclic vector $\xi_\chi$ (`\label{eq20}`). -/
+operator $\pi_\chi(a)$ at the canonical GNS cyclic vector $\xi_\chi$ (Section 2). -/
 theorem gnsSpectralMeasure_eq_gns_diagMeasure {𝒜 : Type*} [CStarAlgebra 𝒜] [PartialOrder 𝒜]
     [StarOrderedRing 𝒜] (χ : 𝒜 →ₚ[ℂ] ℂ) {a : 𝒜} (ha : IsSelfAdjoint a) :
     let _ : IsStarNormal (χ.gnsStarAlgHom a) := (ha.map χ.gnsStarAlgHom).isStarNormal
@@ -570,6 +576,7 @@ theorem gnsSpectralMeasure_eq_gns_diagMeasure {𝒜 : Type*} [CStarAlgebra 𝒜]
 unital $C^*$-subalgebra $\mathcal{A} \subseteq \mathcal{B}(H)$ if for every self-adjoint
 $A \in \mathcal{A}$ and every continuous function $g \in C(\mathbb{R}, \mathbb{R})$,
 $$\lim_{N \to \infty} \int_{\mathbb{R}} g\, d\mu_A^N = \int_{\mathbb{R}} g\, d\mu_A^\chi.$$ -/
+@[nolint defsWithUnderscore]
 def IsSzegoPair {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] (K : ℕ → Submodule ℂ H) [∀ N, FiniteDimensional ℂ (K N)]
     (𝒜 : StarSubalgebra ℂ (H →L[ℂ] H)) [IsClosed (𝒜 : Set (H →L[ℂ] H))]
@@ -592,7 +599,7 @@ theorem isSzegoPair_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
           (nhds (∫ x, g x ∂(gnsSpectralMeasure χ a))) := by
   unfold IsSzegoPair; rfl
 
-/-! ### 4. Bédos's Characterization of Szegő Pairs (Theorem 2.7, `\label{eq20}`) -/
+/-! ### 4. Bédos's Characterization of Szegő Pairs (Theorem 2.7) -/
 
 private theorem sum_norm_one_sub_subspaceProj_mul_le {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] (K : ℕ → Submodule ℂ H)
@@ -976,7 +983,7 @@ private theorem tendsto_compression_pow_trace_sub_subspaceTrace {H : Type*} [Nor
                 Real.sqrt (subspaceRank K N : ℝ)) := by
               field_simp [hne]
 
-/-- **Theorem 2.7** (`\label{eq20}`, `\cite{MR1458766}`, Theorem 6): Let $\{P_N\}$ be a sequence of
+/-- **Theorem 2.7** (`\cite{MR1458766}`, Theorem 6): Let $\{P_N\}$ be a sequence of
 finite-rank projections on $H$ with $\mathrm{rank}(P_N) > 0$ eventually, $\mathcal{A} \subseteq
 \mathcal{B}(H)$ a unital $C^*$-subalgebra, and $\chi$ a state on $\mathcal{A}$. Then
 $\{\{P_N\}, \chi\}$ is a Szegő pair for $\mathcal{A}$ if and only if:

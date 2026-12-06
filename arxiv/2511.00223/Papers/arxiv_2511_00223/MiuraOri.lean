@@ -142,29 +142,35 @@ private lemma tan_pos_of_mem_Ioo_zero_pi_div_two {θ : ℝ}
 
 /-- Forward ridge/valley crease vector `(a cos φ, 0, a sin φ)` emanating from the central
 interior vertex of a Miura-ori unit cell with crease length `a` and elevation angle `φ`. -/
+@[nolint defsWithUnderscore]
 def edgeUPlus (a φ : ℝ) : ℝ³ :=
   WithLp.toLp 2 ![a * Real.cos φ, 0, a * Real.sin φ]
 
 /-- Backward ridge/valley crease vector `(-a cos φ, 0, a sin φ)` emanating from the central
 interior vertex of a Miura-ori unit cell with crease length `a` and elevation angle `φ`. -/
+@[nolint defsWithUnderscore]
 def edgeUMinus (a φ : ℝ) : ℝ³ :=
   WithLp.toLp 2 ![-a * Real.cos φ, 0, a * Real.sin φ]
 
 /-- Positive-`y` zigzag crease vector `(b cos ψ, b sin ψ, 0)` emanating from the central
 interior vertex of a Miura-ori unit cell with crease length `b` and zigzag half-angle `ψ`. -/
+@[nolint defsWithUnderscore]
 def edgeVPlus (b ψ : ℝ) : ℝ³ :=
   WithLp.toLp 2 ![b * Real.cos ψ, b * Real.sin ψ, 0]
 
 /-- Negative-`y` zigzag crease vector `(b cos ψ, -b sin ψ, 0)` emanating from the central
 interior vertex of a Miura-ori unit cell with crease length `b` and zigzag half-angle `ψ`. -/
+@[nolint defsWithUnderscore]
 def edgeVMinus (b ψ : ℝ) : ℝ³ :=
   WithLp.toLp 2 ![b * Real.cos ψ, -b * Real.sin ψ, 0]
 
 /-- First lattice period vector of the Miura-ori unit cell, `edgeUPlus a φ - edgeUMinus a φ`. -/
+@[nolint defsWithUnderscore]
 def periodVec1 (a φ : ℝ) : ℝ³ :=
   edgeUPlus a φ - edgeUMinus a φ
 
 /-- Second lattice period vector of the Miura-ori unit cell, `edgeVPlus b ψ - edgeVMinus b ψ`. -/
+@[nolint defsWithUnderscore]
 def periodVec2 (b ψ : ℝ) : ℝ³ :=
   edgeVPlus b ψ - edgeVMinus b ψ
 
@@ -444,21 +450,25 @@ theorem hasDerivAt_periodVec2 (b : ℝ) {ψ : ℝ → ℝ} {ψ' t₀ : ℝ} (hψ
 
 /-- Effective axial strain `⟪p₁, p₁'⟫_ℝ / ‖p₁‖ ^ 2` along the first lattice vector `p₁`
 under infinitesimal deflection `p₁'`. -/
+@[nolint defsWithUnderscore]
 def rigidStrain11 (p₁ p₁' : ℝ³) : ℝ :=
   ⟪p₁, p₁'⟫_ℝ / ‖p₁‖ ^ 2
 
 /-- Effective axial strain `⟪p₂, p₂'⟫_ℝ / ‖p₂‖ ^ 2` along the second lattice vector `p₂`
 under infinitesimal deflection `p₂'`. -/
+@[nolint defsWithUnderscore]
 def rigidStrain22 (p₂ p₂' : ℝ³) : ℝ :=
   ⟪p₂, p₂'⟫_ℝ / ‖p₂‖ ^ 2
 
 /-- Effective shear strain `(⟪p₁, p₂'⟫_ℝ + ⟪p₂, p₁'⟫_ℝ) / (2 * ‖p₁‖ * ‖p₂‖)` of a
 unit cell with period vectors `p₁, p₂` and infinitesimal deflections `p₁', p₂'`. -/
+@[nolint defsWithUnderscore]
 def rigidStrain12 (p₁ p₂ p₁' p₂' : ℝ³) : ℝ :=
   (⟪p₁, p₂'⟫_ℝ + ⟪p₂, p₁'⟫_ℝ) / (2 * ‖p₁‖ * ‖p₂‖)
 
 /-- In-plane Poisson's ratio `-(rigidStrain22 p₂ p₂' / rigidStrain11 p₁ p₁')` for unit-cell
 period vectors `p₁, p₂` and infinitesimal deflections `p₁', p₂'`. -/
+@[nolint defsWithUnderscore]
 def inPlanePoissonRatio (p₁ p₂ p₁' p₂' : ℝ³) : ℝ :=
   -(rigidStrain22 p₂ p₂' / rigidStrain11 p₁ p₁')
 
@@ -627,10 +637,12 @@ theorem inPlanePoissonRatio_neg {a b γ : ℝ} {φ ψ : ℝ → ℝ} {φ' ψ' t�
 /-! ### Concrete Non-Vacuity Witness -/
 
 /-- Elevation angle trajectory `t ↦ t` for the explicit rigid-folding witness near `π / 4`. -/
+@[nolint defsWithUnderscore]
 def witnessPhi (t : ℝ) : ℝ := t
 
 /-- Zigzag half-angle trajectory `t ↦ arccos (cos (π / 3) / cos t)` maintaining panel sector
 angle `γ = π / 3` along `witnessPhi` near `t₀ = π / 4`. -/
+@[nolint defsWithUnderscore]
 def witnessPsi (t : ℝ) : ℝ :=
   Real.arccos (Real.cos (Real.pi / 3) / Real.cos t)
 

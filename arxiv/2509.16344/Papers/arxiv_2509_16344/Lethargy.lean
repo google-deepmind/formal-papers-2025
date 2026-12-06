@@ -12,11 +12,11 @@ module
 
 public import Papers.arxiv_2509_16344.Defs
 public import Mathlib.LinearAlgebra.Dimension.Finite
-public import Mathlib.Topology.Algebra.Module.Basic
 
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.RCLike.Lemmas
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.Topology.Algebra.Module.Basic
 import Mathlib.Topology.Compactness.Compact
 import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Topology.Sequences
@@ -511,7 +511,7 @@ private theorem borodin_theorem_one_pos {𝕜 X : Type*} [RCLike 𝕜] [NormedAd
     [NormedSpace 𝕜 X] [CompleteSpace X] {Y : ℕ → Submodule 𝕜 X} {d : ℕ → ℝ} {n₀ : ℕ}
     (hY_mono : Monotone Y)
     (hY_step : ∀ n : ℕ, ∃ v ∈ Y (n + 1), v ∉ closure (Y n : Set X))
-    (hd_pos : ∀ n, 0 < d n) (hd_strict : ∀ n, 0 < d n → d (n + 1) < d n)
+    (hd_pos : ∀ n, 0 < d n) (hd_strict : ∀ n < n₀, 0 < d n → d (n + 1) < d n)
     (hbor : SatisfiesBorodinCondition d n₀) :
     ∃ x : X, ∀ n : ℕ, Metric.infDist x (Y n : Set X) = d n := by
   rcases borodin_choose_slack hd_pos hbor with ⟨ε, hε_pos, hsum, hlt⟩
@@ -619,7 +619,7 @@ private theorem borodin_theorem_one_pos {𝕜 X : Type*} [RCLike 𝕜] [NormedAd
       have hk1 : k + 1 = n₀ - m := by omega
       have hlt_k : Metric.infDist x' (Y (k + 1) : Set X) < d k := by
         rw [hx' (k + 1) (by omega)]
-        exact hd_strict k (hd_pos k)
+        exact hd_strict k (by omega) (hd_pos k)
       rcases (Metric.infDist_lt_iff ⟨0, (Y (k + 1)).zero_mem⟩).mp hlt_k with ⟨y₀, hy₀_mem, hy₀_dist⟩
       rcases hY_step k with ⟨v, hv_mem, hv_not_cl⟩
       have hle_dk : Metric.infDist (x' - y₀) (Y k : Set X) ≤ d k :=
@@ -644,14 +644,14 @@ private theorem borodin_theorem_one_pos {𝕜 X : Type*} [RCLike 𝕜] [NormedAd
 
 /-- Borodin's first lethargy theorem: in a Banach space over `RCLike 𝕜`, if `Y` is a monotone
 sequence of subspaces with each `closure (Y n)` strictly contained in `Y (n + 1)` and `d` is an
-antitone nonnegative sequence that is strictly decreasing while positive and satisfies Borodin's
-fast-decay condition from `n₀`, then there exists `x : X` with
+antitone nonnegative sequence that is strictly decreasing while positive on the prefix `n < n₀`
+and satisfies Borodin's fast-decay condition from `n₀`, then there exists `x : X` with
 `Metric.infDist x (Y n : Set X) = d n` for all `n`. -/
 theorem borodin_theorem_one {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
     [CompleteSpace X] {Y : ℕ → Submodule 𝕜 X} {d : ℕ → ℝ} {n₀ : ℕ} (hY_mono : Monotone Y)
     (hY_step : ∀ n : ℕ, ∃ v ∈ Y (n + 1), v ∉ closure (Y n : Set X))
     (hd_nonneg : ∀ n, 0 ≤ d n) (hd_anti : Antitone d)
-    (hd_strict : ∀ n, 0 < d n → d (n + 1) < d n)
+    (hd_strict : ∀ n < n₀, 0 < d n → d (n + 1) < d n)
     (hbor : SatisfiesBorodinCondition d n₀) :
     ∃ x : X, ∀ n : ℕ, Metric.infDist x (Y n : Set X) = d n := by
   classical
@@ -679,7 +679,15 @@ theorem borodin_theorem_one {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X
       have hd'_strict : StrictAnti d' := by
         intro i j hij
         have hi_lt : i.val < m := by omega
-        have hstep : d (i.val + 1) < d i.val := hd_strict i.val (hm_pos i.val hi_lt)
+        have hstep : d (i.val + 1) < d i.val := by
+          by_cases hin0 : i.val < n₀
+          · exact hd_strict i.val hin0 (hm_pos i.val hi_lt)
+          · rcases (satisfiesBorodinCondition_iff d n₀).mp hbor with ⟨hsum_d, htail_d⟩
+            have hsum_shift : Summable (fun j : ℕ ↦ d (i.val + 1 + j)) := by
+              simpa [add_comm] using (summable_nat_add_iff (i.val + 1)).mpr hsum_d
+            have hle_tsum : d (i.val + 1) ≤ ∑' j : ℕ, d (i.val + 1 + j) :=
+              Summable.le_tsum hsum_shift 0 (fun j _ ↦ hd_nonneg _)
+            exact lt_of_le_of_lt hle_tsum (htail_d i.val (by omega) (hm_pos i.val hi_lt))
         exact lt_of_le_of_lt (hd_anti (Nat.succ_le_of_lt hij)) hstep
       have hd'_nonneg : 0 ≤ d' (Fin.last k) := hd_nonneg k
       rcases finite_bernstein_lethargy_strict hY'_mono hY'_step hz_not_cl hd'_strict hd'_nonneg

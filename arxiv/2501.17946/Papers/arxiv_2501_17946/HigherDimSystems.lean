@@ -78,21 +78,22 @@ and S. Rebollo-Perdomo, "A new family of integrable differential systems in arbi
 ## Source correspondence
 
 From `main.tex` (`arXiv:2501.17946v1`, Section 5, lines 1193–1347):
--  (Example 15, lines 1200–1242): `kolmogorov4DPhi`, `kolmogorov4DG`,
+- Example 15 (lines 1200–1242): `kolmogorov4DPhi`, `kolmogorov4DG`,
   `kolmogorov4DField`, `kolmogorov4DFirstIntegrals`,
   `isLocallyCompletelyIntegrableAt_kolmogorov4DField`,
   `isPolynomiallyCompletelyIntegrableOn_kolmogorov4DField`.
--  (Example 16, lines 1244–1278): `nilpotent4DPhi`, `nilpotent4DG`,
+- Example 16 (lines 1244–1278): `nilpotent4DPhi`, `nilpotent4DG`,
   `nilpotent4DField`, `nilpotent4DGFirstIntegrals`, `nilpotent4DField_jacobian_nilpotent`,
   `isPolynomiallyCompletelyIntegrableOn_nilpotent4DG`,
   `isPolynomiallyCompletelyIntegrableOn_nilpotent4DField`,
   `isPolynomiallyCompletelyIntegrableOn_nilpotent4DField_of_zero_ne_zero`,
   `nilpotent4DPhi_zero_ne_zero`.
--  (Example 17, lines 1280–1346): `kolmogorovFamilyPhi`,
+- Example 17 (lines 1280–1346): `kolmogorovFamilyPhi`,
   `kolmogorovFamilyP`, `kolmogorovFamilyAdj`, `kolmogorovFamilyG`, `kolmogorovFamilyField`,
   `det_coordJacobianMatrix_kolmogorovFamilyPhi`,
   `adjugate_coordJacobianMatrix_kolmogorovFamilyPhi`,
-  `isLocallyCompletelyIntegrableAt_kolmogorovFamilyField`.
+  `isLocallyCompletelyIntegrableAt_kolmogorovFamilyField`,
+  `isLocallyCompletelyIntegrableAt_kolmogorovFamilyField_two`.
 
 ## Formalization Notes
 
@@ -102,9 +103,14 @@ From `main.tex` (`arXiv:2501.17946v1`, Section 5, lines 1193–1347):
   unconditionally (`isPolynomiallyCompletelyIntegrableOn_nilpotent4DField`).
 - In `arXiv:2501.17946v1` line 1333 (Example 17), the second coordinate equation prints
   `P₂₂ (1 + G₁(Φ(x)))` instead of `P₂₂ (1 + G₂(Φ(x)))` (`kolmogorovFamilyField_apply_of_two_le`).
+- In `arXiv:2501.17946v1` lines 1291 and 1337 (Example 17), the coordinates `1 + G₂(u), ...,
+  1 + G_{n-1}(u)` and sum `∑_{j=2}^{n-1}` implicitly require `3 ≤ n` so that `G(0) ≠ 0` holds
+  without constraining `G₁(0)` (`isLocallyCompletelyIntegrableAt_kolmogorovFamilyField`); for
+  `n = 2`, local `C^r` complete integrability at `0` holds when `G₀(0) ≠ 0`
+  (`isLocallyCompletelyIntegrableAt_kolmogorovFamilyField_two`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_17946
 
@@ -227,21 +233,22 @@ end Helpers
 section Example15
 
 /-- Map `Φ(x) = (x₀, x₀ x₂, x₁ x₃, ∑ i, xᵢ ^ l)` for the 4D Kolmogorov system. -/
-def kolmogorov4DPhi (l : ℕ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[nolint defsWithUnderscore] def kolmogorov4DPhi (l : ℕ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![x 0, x 0 * x 2, x 1 * x 3, ∑ i : Fin 4, x i ^ l]
 
 /-- Reduced vector field `G(u) = (l⁻¹, 0, 0, 0)` for the 4D Kolmogorov system. -/
-noncomputable def kolmogorov4DG (l : ℕ) (_ : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[nolint defsWithUnderscore] noncomputable def kolmogorov4DG (l : ℕ) (_ : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![(l : ℝ)⁻¹, 0, 0, 0]
 
 /-- 4D polynomial Kolmogorov vector field
 `F(x) = (x₀(x₁^l - x₃^l), x₁(x₂^l - x₀^l), x₂(x₃^l - x₁^l), x₃(x₀^l - x₂^l))`. -/
-def kolmogorov4DField (l : ℕ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
+@[nolint defsWithUnderscore] def kolmogorov4DField (l : ℕ) (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![x 0 * (x 1 ^ l - x 3 ^ l), x 1 * (x 2 ^ l - x 0 ^ l), x 2 * (x 3 ^ l - x 1 ^ l),
     x 3 * (x 0 ^ l - x 2 ^ l)]
 
 /-- Explicit triple of polynomial first integrals `(X₀ X₂, X₁ X₃, ∑ i, Xᵢ ^ l)` for
 `kolmogorov4DField l`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kolmogorov4DFirstIntegrals (l : ℕ) : Fin 3 → MvPolynomial (Fin 4) ℝ :=
   ![MvPolynomial.X 0 * MvPolynomial.X 2, MvPolynomial.X 1 * MvPolynomial.X 3,
     ∑ i : Fin 4, MvPolynomial.X i ^ l]
@@ -453,16 +460,19 @@ section Example16
 
 /-- Affine map `Φ(x) = (x₀, x₁ + a₁ + b₁ x₀, x₂ + (a₂ + b₂ x₀)/d₂, x₃ + (a₃ + b₃ x₀)/d₃)`
 for the 4D nilpotent system. -/
+@[nolint defsWithUnderscore]
 noncomputable def nilpotent4DPhi (d₂ d₃ a₁ b₁ a₂ b₂ a₃ b₃ : ℝ) (x : Fin 4 → ℝ) :
     Fin 4 → ℝ :=
   ![x 0, x 1 + (a₁ + b₁ * x 0), x 2 + (a₂ + b₂ * x 0) / d₂, x 3 + (a₃ + b₃ * x 0) / d₃]
 
 /-- Reduced polynomial vector field `G(u) = (P₁(u₁), P₂(u₂), P₃(u₃), 0)` for the 4D nilpotent
 system. -/
+@[nolint defsWithUnderscore]
 def nilpotent4DG (P₁ P₂ P₃ : Polynomial ℝ) (u : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![P₁.eval (u 1), P₂.eval (u 2), P₃.eval (u 3), 0]
 
 /-- 4D polynomial nilpotent vector field matching the pulled-back system. -/
+@[nolint defsWithUnderscore]
 noncomputable def nilpotent4DField (P₁ P₂ P₃ : Polynomial ℝ) (d₂ d₃ a₁ b₁ a₂ b₂ a₃ b₃ : ℝ)
     (x : Fin 4 → ℝ) : Fin 4 → ℝ :=
   ![P₁.eval (x 1 + (a₁ + b₁ * x 0)),
@@ -471,7 +481,7 @@ noncomputable def nilpotent4DField (P₁ P₂ P₃ : Polynomial ℝ) (d₂ d₃ 
     -(b₃ / d₃) * P₁.eval (x 1 + (a₁ + b₁ * x 0))]
 
 /-- Formal polynomial antiderivative `∫ P(s) ds = ∑ k ∈ P.support, (c_k / (k + 1)) s^(k+1)`. -/
-noncomputable def polyInt (P : Polynomial ℝ) : Polynomial ℝ :=
+@[nolint defsWithUnderscore] noncomputable def polyInt (P : Polynomial ℝ) : Polynomial ℝ :=
   ∑ k ∈ P.support, Polynomial.C (P.coeff k / ((k : ℝ) + 1)) * Polynomial.X ^ (k + 1)
 
 private lemma derivative_polyInt (P : Polynomial ℝ) : (polyInt P).derivative = P := by
@@ -484,6 +494,7 @@ private lemma derivative_polyInt (P : Polynomial ℝ) : (polyInt P).derivative =
 
 /-- Explicit triple of polynomial first integrals `(I₀, I₁, I₂)` for the reduced 4D system
 `nilpotent4DG P₁ P₂ P₃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nilpotent4DGFirstIntegrals (P₁ P₂ P₃ : Polynomial ℝ) :
     Fin 3 → MvPolynomial (Fin 4) ℝ :=
   let d₁ := P₁.natDegree
@@ -996,17 +1007,18 @@ section Example17
 
 /-- Map `Φ(x) = (x₀, x₀ x₁, x₁ x₂, ..., x_{n-2} x_{n-1})` for the `n`-dimensional Kolmogorov
 family. -/
-def kolmogorovFamilyPhi (n : ℕ) (x : Fin n → ℝ) : Fin n → ℝ :=
+@[nolint defsWithUnderscore] def kolmogorovFamilyPhi (n : ℕ) (x : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ if h : i.val = 0 then x i else x ⟨i.val - 1, by omega⟩ * x i
 
 /-- Sign-product factor `P_{ij} = (-1)^(i+j) (∏_{μ+1 < j} x_μ) (∏_{j < ν < n-1} x_ν)`. -/
-def kolmogorovFamilyP (n : ℕ) (x : Fin n → ℝ) (i j : Fin n) : ℝ :=
+@[nolint defsWithUnderscore] def kolmogorovFamilyP (n : ℕ) (x : Fin n → ℝ) (i j : Fin n) : ℝ :=
   ((-1 : ℝ) ^ (i.val + j.val)) *
     (∏ μ ∈ Finset.univ.filter (fun μ : Fin n ↦ μ.val + 1 < j.val), x μ) *
     (∏ ν ∈ Finset.univ.filter (fun ν : Fin n ↦ j.val < ν.val ∧ ν.val + 1 < n), x ν)
 
 /-- Closed-form adjugate matrix of `DΦ(x)` for the `n`-dimensional Kolmogorov family:
 `0` for `i < j`, `xᵢ P_{ij}` for `j ≤ i` and `j + 1 < n`, and `P_{ij}` for `j + 1 = n` (`i = j`). -/
+@[nolint defsWithUnderscore]
 def kolmogorovFamilyAdj (n : ℕ) (x : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦
     if i < j then 0
@@ -1015,10 +1027,12 @@ def kolmogorovFamilyAdj (n : ℕ) (x : Fin n → ℝ) : Matrix (Fin n) (Fin n) �
 
 /-- Reduced vector field `G̃(u) = (G₀(u), 1 + G₁(u), ..., 1 + G_{n-2}(u), 0)` for the
 `n`-dimensional Kolmogorov family. -/
+@[nolint defsWithUnderscore]
 def kolmogorovFamilyG {n : ℕ} (G : Fin n → (Fin n → ℝ) → ℝ) (u : Fin n → ℝ) : Fin n → ℝ :=
   fun i ↦ if i.val + 1 < n then (if i.val = 0 then G i u else 1 + G i u) else 0
 
 /-- Pulled-back `n`-dimensional Kolmogorov vector field `adj(DΦ(x)) *ᵥ G̃(Φ(x))`. -/
+@[nolint defsWithUnderscore]
 def kolmogorovFamilyField (n : ℕ) (G : Fin n → (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) :
     Fin n → ℝ :=
   fun i ↦
@@ -1415,9 +1429,8 @@ theorem preservesDimensionOn_kolmogorovFamilyPhi (n : ℕ) :
     analyticOnNhd_kolmogorovFamilyPhi n
   have hdet_an : AnalyticOnNhd ℝ (fun x ↦ (coordJacobianMatrix (kolmogorovFamilyPhi n) x).det)
       Set.univ := analyticOnNhd_det_coordJacobianMatrix hPhi
-  have hne : ∃ x : Fin n → ℝ, (coordJacobianMatrix (kolmogorovFamilyPhi n) x).det ≠ 0 := by
-    refine ⟨fun _ ↦ 1, ?_⟩
-    rw [det_coordJacobianMatrix_kolmogorovFamilyPhi]; simp
+  have hne : ∃ x : Fin n → ℝ, (coordJacobianMatrix (kolmogorovFamilyPhi n) x).det ≠ 0 :=
+    ⟨fun _ ↦ 1, by rw [det_coordJacobianMatrix_kolmogorovFamilyPhi]; simp⟩
   have hW : IsFullMeasureOpenOn
       {x : Fin n → ℝ | (coordJacobianMatrix (kolmogorovFamilyPhi n) x).det ≠ 0} Set.univ :=
     isFullMeasureOpenOn_ne_zero_of_analyticOnNhd hdet_an hne
@@ -1443,24 +1456,37 @@ theorem isLocallyCompletelyIntegrableAt_kolmogorovFamilyField {n : ℕ} {r : ℕ
     have hGi1 : G i1 0 = 0 := hG_zero i1 (by dsimp [i1]; omega) hlt
     simp [kolmogorovFamilyG, hlt, hne0, hGi1] at hval
   have hG_cont : ContDiffOn ℝ r (kolmogorovFamilyG G) Ω' := by
-    rw [contDiffOn_pi]
-    intro i
-    by_cases hlt : i.val + 1 < n
+    rw [contDiffOn_pi]; intro i; by_cases hlt : i.val + 1 < n
     · by_cases hi0 : i.val = 0
-      · have hfun : (fun u ↦ kolmogorovFamilyG G u i) = G i := by
-          ext u; dsimp [kolmogorovFamilyG]; split_ifs; rfl
-        rw [hfun]; exact hG i
-      · have hfun : (fun u ↦ kolmogorovFamilyG G u i) = fun u ↦ 1 + G i u := by
-          ext u; dsimp [kolmogorovFamilyG]; split_ifs; rfl
-        rw [hfun]; exact contDiffOn_const.add (hG i)
-    · have hfun : (fun u ↦ kolmogorovFamilyG G u i) = fun _ ↦ 0 := by
-        ext u; dsimp [kolmogorovFamilyG]; split_ifs; rfl
-      rw [hfun]; exact contDiffOn_const
+      · exact (hG i).congr fun u _ ↦ by dsimp [kolmogorovFamilyG]; split_ifs; rfl
+      · exact (contDiffOn_const.add (hG i)).congr fun u _ ↦ by
+          dsimp [kolmogorovFamilyG]; split_ifs; rfl
+    · exact contDiffOn_const.congr fun u _ ↦ by dsimp [kolmogorovFamilyG]; split_ifs; rfl
   exact isLocallyCompletelyIntegrableAt_adjugate_of_analytic (R := fun _ ↦ (1 : ℝ)) hr
     isOpen_univ hΩ' (mem_univ 0) h0 hPhi0 hG0 hG_cont (analyticOnNhd_kolmogorovFamilyPhi n)
     (preservesDimensionOn_kolmogorovFamilyPhi n) fun x _ ↦ by
       rw [one_smul, adjugate_coordJacobianMatrix_kolmogorovFamilyPhi_mulVec]
 
-end Example17
+/-- Local `C^r` complete integrability at `0` of `kolmogorovFamilyField 2 G` when `1 ≤ r`, `G` is
+`C^r` on an open neighborhood `Ω'` of `0`, and `G 0 0 ≠ 0`. -/
+theorem isLocallyCompletelyIntegrableAt_kolmogorovFamilyField_two {r : ℕ∞ω}
+    (hr : 1 ≤ r) {G : Fin 2 → (Fin 2 → ℝ) → ℝ} {Ω' : Set (Fin 2 → ℝ)}
+    (hΩ' : IsOpen Ω') (h0 : (0 : Fin 2 → ℝ) ∈ Ω')
+    (hG : ∀ i : Fin 2, ContDiffOn ℝ r (G i) Ω') (hG₀ : G 0 0 ≠ 0) :
+    IsLocallyCompletelyIntegrableAt r (kolmogorovFamilyField 2 G) 0 := by
+  have hPhi0 : kolmogorovFamilyPhi 2 0 = 0 := by
+    ext i; by_cases hi : i.val = 0 <;> simp [kolmogorovFamilyPhi, hi]
+  have hG0 : kolmogorovFamilyG G 0 ≠ 0 := fun h ↦ hG₀ <| by
+    have hval := congrFun h 0; dsimp [kolmogorovFamilyG] at hval
+    simpa only [Fin.val_zero, Nat.zero_add, Nat.one_lt_ofNat, ↓reduceIte] using hval
+  have hG_cont : ContDiffOn ℝ r (kolmogorovFamilyG G) Ω' := by
+    rw [contDiffOn_pi]; intro i; fin_cases i
+    · exact (hG 0).congr fun u _ ↦ by dsimp [kolmogorovFamilyG]
+    · exact contDiffOn_const.congr fun u _ ↦ by dsimp [kolmogorovFamilyG]
+  exact isLocallyCompletelyIntegrableAt_adjugate_of_analytic (R := fun _ ↦ (1 : ℝ)) hr
+    isOpen_univ hΩ' (mem_univ 0) h0 hPhi0 hG0 hG_cont (analyticOnNhd_kolmogorovFamilyPhi 2)
+    (preservesDimensionOn_kolmogorovFamilyPhi 2) fun x _ ↦ by
+      rw [one_smul, adjugate_coordJacobianMatrix_kolmogorovFamilyPhi_mulVec]
 
+end Example17
 end Papers.arxiv_2501_17946

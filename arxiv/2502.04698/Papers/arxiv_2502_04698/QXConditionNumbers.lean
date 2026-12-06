@@ -15,12 +15,12 @@ public import Papers.arxiv_2502_04698.ModifiedMatrixVector
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 
 /-!
-# Fréchet Differentiability and Theorem 3.2 Condition Numbers for the QX Decomposition
+# Fréchet Differentiability and Theorem 3.1 Condition Numbers for the QX Decomposition
 
 This module proves Fréchet differentiability of the strict thin `QX` factors `(Q, X)` of a
 full-column-rank centrosymmetric matrix along the centrosymmetric subspace (`(3.1)`) and derives
-the closed-form mixed and componentwise condition number formulas of Theorem 3.2 (`(3.2)`–`(3.3)`).
-Computable matrix upper bounds (`Corollary 3.3`), Section 3 source discrepancy counterexamples, and
+the closed-form mixed and componentwise condition number formulas of Theorem 3.1 (`(3.2)`–`(3.3)`).
+Computable matrix upper bounds (`Corollary 3.2`), Section 3 source discrepancy counterexamples, and
 Section 4 Example 4.3 appear in `Papers.arxiv_2502_04698.QXConditionNumbersBounds`.
 
 All proofs are checked under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -37,23 +37,32 @@ All proofs are checked under standard Lean axioms (`propext`, `Classical.choice`
 - `qxMixedCondX`, `qxCompCondX`, `qxMixedCondQ`, `qxCompCondQ`, `qxMixedCondX_eq`,
   `qxCompCondX_eq`, `qxMixedCondQ_eq`, `qxCompCondQ_eq`, `qxMixedCondX_le_unstructured`,
   `qxCompCondX_le_unstructured`, `qxMixedCondQ_le_unstructured`, `qxCompCondQ_le_unstructured`:
-  Theorem 3.2 exact structured condition number formulas and unstructured Jacobian bounds
+  Theorem 3.1 exact structured condition number formulas and unstructured Jacobian bounds
   (`(3.2)`–`(3.3)`).
 
 ## Source correspondence
 
 Corresponds to `arXiv:2502.04698v1` (`paper_2.tex`):
-- Section 3 (`\label{sec.3}`, `(3.1)`, lines 776–797): `centroInvolution`, `qxMapX`, `qxMapQ`,
+- Section 3 (`(3.1)`, lines 776–797): `centroInvolution`, `qxMapX`, `qxMapQ`,
   `hasFDerivWithinAt_qxMapX`, `hasFDerivWithinAt_qxMapQ`.
-- Section 3, Theorem 3.2 (`\label{thm3.2}`, `(3.2)`–`(3.3)`, lines 798–804): `qxMixedCondX`,
+- Section 3, Theorem 3.1 (`(3.2)`–`(3.3)`, lines 798–804): `qxMixedCondX`,
   `qxCompCondX`, `qxMixedCondQ`, `qxCompCondQ`, `qxMixedCondX_eq`, `qxCompCondX_eq`,
   `qxMixedCondQ_eq`, `qxCompCondQ_eq`, and `*_le_unstructured`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for full details:
-1. In Theorem 3.2, Equation `(3.3)`, `m_Q` is printed with `vec(|Q|)` instead of `vec(|A|)`;
-   `qxMixedCondQ_eq` formalizes the mathematically valid formula with `A.entryAbs.vec`.
+1. Along the centrosymmetric subspace `involutionFixedSet (centroInvolution m n)`, the exact
+   Jacobian of `qxMapX` and `qxMapQ` restricts via `involutionProjMatrix (centroInvolution m n)`,
+   yielding `(3.2)`–`(3.3)` with `qxGX Q X * involutionProjMatrix (centroInvolution m n)` and
+   `qxGQ Q X * involutionProjMatrix (centroInvolution m n)`. Omitting this projector can strictly
+   inflate all condition numbers (see `erratum_thm31_unprojected_counterexample` in
+   `QXConditionNumbersBounds`).
+2. Theorem 3.1 explicitly guards `hn : 0 < n` so
+   that `A`, `Q`, `X` are nonzero (`x ≠ 0` and `F(x) ≠ 0` in Definition 1.2).
+3. In Theorem 3.1, Equation `(3.3)`, `m_Q` is printed with `vec(|Q|)` instead
+   of `vec(|A|)`; `qxMixedCondQ_eq` formalizes the mathematically valid formula with
+   `A.entryAbs.vec`.
 -/
 
 public section
@@ -638,7 +647,7 @@ theorem hasFDerivWithinAt_qxMapQ {m n : ℕ} {A Q : Matrix (Fin m) (Fin n) ℝ}
 
 end FrechetDifferentiability
 
-/-! ### 3. Theorem 3.2: Mixed and componentwise condition numbers (`(3.2)`–`(3.3)`) -/
+/-! ### 3. Theorem 3.1: Mixed and componentwise condition numbers (`(3.2)`–`(3.3)`) -/
 
 section Theorem32
 
@@ -733,8 +742,9 @@ private lemma vecAbs_xvec {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) :
   ext ij
   rw [vecAbs_apply, xvec_apply, xvec_apply, entryAbs_apply]
 
-/-- **Theorem 3.2 (`\label{thm3.2}`, Equation `(3.2)`, `m_X`)**: closed-form structured mixed
-condition number of `X`. -/
+/-- **Theorem 3.1 (Equation `(3.2)`, `m_X`)**: closed-form structured mixed
+condition number of `X` for `0 < n`, projecting `qxGX Q X` onto the centrosymmetric subspace via
+`involutionProjMatrix (centroInvolution m n)`. -/
 theorem qxMixedCondX_eq {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) ℝ}
     {X : Matrix (Fin n) (Fin n) ℝ} (hQX : (IsQXFactorization A) Q X) :
     qxMixedCondX A =
@@ -752,8 +762,9 @@ theorem qxMixedCondX_eq {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) �
     clmMatrix_matrixCLM, vecAbs_vec, qxMapX_vec_of_isQXFactorization hQX,
     norm_xvec_eq_maxNorm_of_isDoubleCone hXX.isDoubleCone]
 
-/-- **Theorem 3.2 (`\label{thm3.2}`, Equation `(3.2)`, `c_X`)**: closed-form structured
-componentwise condition number of `X`. -/
+/-- **Theorem 3.1 (Equation `(3.2)`, `c_X`)**: closed-form structured
+componentwise condition number of `X` for `0 < n`, projecting `qxGX Q X` onto the
+centrosymmetric subspace via `involutionProjMatrix (centroInvolution m n)`. -/
 theorem qxCompCondX_eq {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) ℝ}
     {X : Matrix (Fin n) (Fin n) ℝ} (hQX : (IsQXFactorization A) Q X) :
     qxCompCondX A =
@@ -770,8 +781,9 @@ theorem qxCompCondX_eq {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) �
       (hasFDerivWithinAt_qxMapX hQX),
     clmMatrix_matrixCLM, vecAbs_vec, qxMapX_vec_of_isQXFactorization hQX, vecAbs_xvec]
 
-/-- **Theorem 3.2 (`\label{thm3.2}`, repaired Equation `(3.3)`, `m_Q`)**: closed-form structured
-mixed condition number of `Q`. -/
+/-- **Theorem 3.1 (repaired Equation `(3.3)`, `m_Q`)**: closed-form structured
+mixed condition number of `Q` for `0 < n`, with `A.entryAbs.vec` and centrosymmetric subspace
+projection via `involutionProjMatrix (centroInvolution m n)`. -/
 theorem qxMixedCondQ_eq {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) ℝ}
     {X : Matrix (Fin n) (Fin n) ℝ} (hQX : (IsQXFactorization A) Q X) :
     qxMixedCondQ A =
@@ -786,8 +798,9 @@ theorem qxMixedCondQ_eq {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) �
       (hasFDerivWithinAt_qxMapQ hQX),
     clmMatrix_matrixCLM, vecAbs_vec, qxMapQ_vec_of_isQXFactorization hQX, norm_vec_eq_maxNorm]
 
-/-- **Theorem 3.2 (`\label{thm3.2}`, Equation `(3.3)`, `c_Q`)**: closed-form structured
-componentwise condition number of `Q`. -/
+/-- **Theorem 3.1 (Equation `(3.3)`, `c_Q`)**: closed-form structured
+componentwise condition number of `Q` for `0 < n`, projecting `qxGQ Q X` onto the
+centrosymmetric subspace via `involutionProjMatrix (centroInvolution m n)`. -/
 theorem qxCompCondQ_eq {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) ℝ}
     {X : Matrix (Fin n) (Fin n) ℝ} (hQX : (IsQXFactorization A) Q X) :
     qxCompCondQ A =
@@ -803,7 +816,7 @@ theorem qxCompCondQ_eq {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) �
       (hasFDerivWithinAt_qxMapQ hQX),
     clmMatrix_matrixCLM, vecAbs_vec, qxMapQ_vec_of_isQXFactorization hQX, vecAbs_vec]
 
-/-- **Theorem 3.2 (`(3.2)`, `m_X` unstructured upper bound)**: structured `qxMixedCondX A` is
+/-- **Theorem 3.1 (`(3.2)`, `m_X` unstructured upper bound)**: structured `qxMixedCondX A` is
 bounded above by the unstructured Jacobian formula `‖|G_X| vec(|A|)‖_∞ / ‖X‖_max`. -/
 theorem qxMixedCondX_le_unstructured {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) ℝ}
     {X : Matrix (Fin n) (Fin n) ℝ} (hQX : (IsQXFactorization A) Q X) :
@@ -820,7 +833,7 @@ theorem qxMixedCondX_le_unstructured {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin
       (by rw [qxMapX_vec_of_isQXFactorization hQX]; exact hxvec_ne)
       (hasFDerivWithinAt_qxMapX hQX)
 
-/-- **Theorem 3.2 (`(3.2)`, `c_X` unstructured upper bound)**: structured `qxCompCondX A` is
+/-- **Theorem 3.1 (`(3.2)`, `c_X` unstructured upper bound)**: structured `qxCompCondX A` is
 bounded above by the unstructured Jacobian formula `‖|G_X| vec(|A|) / xvec(|X|)‖_∞`. -/
 theorem qxCompCondX_le_unstructured {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) ℝ}
     {X : Matrix (Fin n) (Fin n) ℝ} (hQX : (IsQXFactorization A) Q X) :
@@ -835,7 +848,7 @@ theorem qxCompCondX_le_unstructured {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin 
   simpa only [qxCompCondX_def, clmMatrix_matrixCLM, vecAbs_vec,
     qxMapX_vec_of_isQXFactorization hQX, vecAbs_xvec] using hbase
 
-/-- **Theorem 3.2 (repaired `(3.3)`, `m_Q` unstructured upper bound)**: structured `qxMixedCondQ A`
+/-- **Theorem 3.1 (repaired `(3.3)`, `m_Q` unstructured upper bound)**: structured `qxMixedCondQ A`
 is bounded above by the unstructured Jacobian formula `‖|G_Q| vec(|A|)‖_∞ / ‖Q‖_max`. -/
 theorem qxMixedCondQ_le_unstructured {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) ℝ}
     {X : Matrix (Fin n) (Fin n) ℝ} (hQX : (IsQXFactorization A) Q X) :
@@ -849,7 +862,7 @@ theorem qxMixedCondQ_le_unstructured {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin
       (by rw [qxMapQ_vec_of_isQXFactorization hQX]; exact vec_ne_zero_of_ne_zero hQ_ne)
       (hasFDerivWithinAt_qxMapQ hQX)
 
-/-- **Theorem 3.2 (`(3.3)`, `c_Q` unstructured upper bound)**: structured `qxCompCondQ A` is
+/-- **Theorem 3.1 (`(3.3)`, `c_Q` unstructured upper bound)**: structured `qxCompCondQ A` is
 bounded above by the unstructured Jacobian formula `‖|G_Q| vec(|A|) / vec(|Q|)‖_∞`. -/
 theorem qxCompCondQ_le_unstructured {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) ℝ}
     {X : Matrix (Fin n) (Fin n) ℝ} (hQX : (IsQXFactorization A) Q X) :

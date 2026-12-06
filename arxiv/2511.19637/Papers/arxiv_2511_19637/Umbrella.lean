@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Nilsson, Anton Åkerman, Pontus Giselsson,
-   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v1),
+   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v2),
    https://arxiv.org/abs/2511.19637. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,17 +18,20 @@ public import Papers.arxiv_2511_19637.ErgodicRates
 public import Papers.arxiv_2511_19637.ChambollePock
 public import Papers.arxiv_2511_19637.Applications
 public import Papers.arxiv_2511_19637.ParallelSplitting
+public import Papers.arxiv_2511_19637.GeneralizedAlternatingProjections
 public import Papers.arxiv_2511_19637.ConicComposition
 public import Papers.arxiv_2511_19637.FeasibilityExample
 
 /-!
-# Extending Douglas–Rachford Splitting for Convex Optimization (`arXiv:2511.19637v1`)
+# Extending Douglas–Rachford Splitting for Convex Optimization (`arXiv:2511.19637v2`)
 
 Formalization under standard Lean axioms of Max Nilsson, Anton Åkerman, and Pontus Giselsson,
-*"Extending Douglas-Rachford Splitting for Convex Optimization"*, `arXiv:2511.19637v1` (2025-12-11).
+*"Extending Douglas-Rachford Splitting for Convex Optimization"*, `arXiv:2511.19637v2` (2025-12-12),
+together with the conic-composition and 2D feasibility material from Section 7 of `v1` (commented
+out in `main.tex` of `v2`).
 
 All proved results in Sections 2–7 and Appendix A are established under standard Lean axioms
-(`propext`, `Classical.choice`, `Quot.sound`); Conjecture 8.1 is stated as a
+(`propext`, `Classical.choice`, `Quot.sound`); Conjecture 7.1 is stated as a
 `Prop` definition (`ReversedMixedUnconditionalConvergenceConjecture`).
 
 ## Module Organization and Source Correspondence
@@ -40,7 +43,7 @@ All proved results in Sections 2–7 and Appendix A are established under standa
     `edrX1Seq`, `edrX2Seq`), fixed-point characterization (`extendedDRFix`), and unconditional
     convergence regions (`uncondConvRegion`, `paramRegionS1`, `paramRegionS2`,
     `ryuMonotoneRegion`).
-  - Section 8: open conjecture `ReversedMixedUnconditionalConvergenceConjecture`
+  - Section 7: open conjecture `ReversedMixedUnconditionalConvergenceConjecture`
     for $S(\mathcal{A} \times \partial\mathcal{F})$.
 - `Papers.arxiv_2511_19637.RyuCharacterization`:
   - Section 3: equivalence of frugal,
@@ -75,12 +78,16 @@ All proved results in Sections 2–7 and Appendix A are established under standa
   - Section 6.3:
     extended parallel splitting on product consensus spaces, exact equivalence with extended
     Douglas–Rachford, and weak and finite-dimensional strong convergence.
+- `Papers.arxiv_2511_19637.GeneralizedAlternatingProjections`:
+  - Section 6.4 (Algorithm 6): extended generalized alternating projections via squared-distance
+    penalties, proximal and relaxed-projection calculus, exact reduction to extended
+    Douglas–Rachford, and weak and finite-dimensional strong convergence.
 - `Papers.arxiv_2511_19637.ConicComposition`:
-  - Section 7: $\lambda$-conic and
+  - Section 7 (`v1`): $\lambda$-conic and
     averaged operators, conic composition rules, relaxed-resolvent averaging representation
     (`extendedDROp`), three-way conic trichotomy, and averagedness characterization.
 - `Papers.arxiv_2511_19637.FeasibilityExample`:
-  - Section 7: two-dimensional
+  - Section 7 (`v1`): two-dimensional
     convex feasibility problem on intersecting lines, Friedrichs rate $2/\sqrt{5}$ for classical
     Douglas–Rachford, optimal parameter families with $\sigma = 9 - 4\sqrt{5}$ achieving strict
     spectral-radius improvement while having operator norm $> 1$ (hence neither nonexpansive nor
@@ -88,17 +95,17 @@ All proved results in Sections 2–7 and Appendix A are established under standa
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for two statement notes in `arXiv:2511.19637v1`:
-1. Fact 7.1(iii) and the three-way conic trichotomy
-   (`sections/7_Operator_Interpretation.tex`, lines 82–95) require $\dim \mathcal{H} \ge 2$
-   (`not_fact_conic_composition_dim_one` and `not_three_way_conic_trichotomy_dim_one` vs.
-   `exists_isConic_comp_not_isConic` and `three_way_conic_trichotomy`).
-2. Algorithm 3 (`\label{alg::ADMM_extended}`, line 71) writes $L_\alpha(\theta x^{k+1}, y, u^k)$
-   including $f(\theta x^{k+1})$, whereas the derivation omits $f(\theta x^{k+1})$
-   (`exists_literalExtADMM_vacuous_counterexample` vs. `IsExtADMMNext`).
+See `README.md#formalization-notes` for two statement notes:
+1. Fact 7.1(iii) and the three-way conic trichotomy (`v1` Section 7) require
+   $\dim \mathcal{H} \ge 2$ (`not_fact_conic_composition_dim_one` and
+   `not_three_way_conic_trichotomy_dim_one` vs. `exists_isConic_comp_not_isConic` and
+   `three_way_conic_trichotomy`).
+2. Algorithm 3 (`sections/6_ADMM_and_CP.tex`, line 71) writes
+   $L_\alpha(\theta x^{k+1}, y, u^k)$ including $f(\theta x^{k+1})$, whereas the derivation omits
+   $f(\theta x^{k+1})$ (`exists_literalExtADMM_vacuous_counterexample` vs. `IsExtADMMNext`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_19637
 

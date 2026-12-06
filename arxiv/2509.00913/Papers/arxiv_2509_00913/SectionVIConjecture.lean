@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Disha Shetty, Supriyo Dutta, Palak Chawla,
-   Akshaya Jayashankar, Jordi Riu, Jan Nogue, K. Sugisaki, V. S. Prasannaa, "Do quantum linear
+   Akshaya Jayashankar, Jordi Riu, Jan Nogué, K. Sugisaki, V. S. Prasannaa, "Do quantum linear
    solvers offer advantage for networks-based system of linear equations?", arXiv:2509.00913
    (v1), https://arxiv.org/abs/2509.00913. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -22,46 +22,44 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Section VI: Sparsity vs. Maximum Degree, Edge Spawning, and Conjecture 1
 
-This module formalizes Section VI (`\label{sec:lessons}`) of Shetty et al., *"Do quantum linear
-solvers offer advantage for networks-based system of linear equations?"* (`arXiv:2509.00913v1`),
-under standard Lean axioms:
+This module formalizes Section VI of Shetty et al., *"Do quantum linear solvers offer advantage for
+networks-based system of linear equations?"* (`arXiv:2509.00913v1`), under standard Lean axioms:
 1. The degree–sparsity identity $s(L(G)) = d_{\max}(G) + 1$ (`main.tex:863`).
 2. The Cheeger boundary cut bound relating edge cuts $|\partial_G S|$ to algebraic connectivity
    `G.algebraicConnectivity`, together with structural criteria for slow degree growth and edge
    spawning.
 3. Canonical `Prop` predicates `HasSlowDegreeGrowth`, `HasEdgeSpawning`, and the Section VI
-   conjecture `EdgeSpawningConjecture` (`\label{conj:patterns}`, `main.tex:878-884`).
+   conjecture `EdgeSpawningConjecture` (Conjecture 1, `main.tex:878-884`).
 4. Section VI illustrations (`main.tex:859, 886`, Fig. 6 and Fig. S.12(m)) for modified
    Margulis–Gabber–Galil graphs, binary hypercubes, and complete graphs (lattice and repetitive-unit
    illustrations live in `SectionVILatticeEdgeSpawning` and `SectionVIRepetitiveUnits`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2509.00913».matrixSparsity_lapMatrix_eq_maxDegree_add_one`,
-  `Papers.«arxiv-2509.00913».matrixSparsity_lapMatrix_eq_ite_maxDegree`:
+* `Papers.arxiv_2509_00913.matrixSparsity_lapMatrix_eq_maxDegree_add_one`,
+  `Papers.arxiv_2509_00913.matrixSparsity_lapMatrix_eq_ite_maxDegree`:
   degree–sparsity identities $s(L(G)) = d_{\max}(G) + 1$.
-* `Papers.«arxiv-2509.00913».card_edgeBoundaryFinset_ge_of_algebraicConnectivity`:
+* `Papers.arxiv_2509_00913.card_edgeBoundaryFinset_ge_of_algebraicConnectivity`:
   Cheeger cut lower bound $a(G) |S| |S^c| / |V| \le |\partial_G S|$.
-* `Papers.«arxiv-2509.00913».HasSlowDegreeGrowth`,
-  `Papers.«arxiv-2509.00913».HasEdgeSpawning`,
-  `Papers.«arxiv-2509.00913».EdgeSpawningConjecture`:
-  Section VI Conjecture `\label{conj:patterns}` (`Prop` formulation).
-* `Papers.«arxiv-2509.00913».modifiedMggGraph_slowDegree_and_edgeSpawning`,
-  `Papers.«arxiv-2509.00913».hypercube_slowDegree_and_edgeSpawning`,
-  `Papers.«arxiv-2509.00913».completeGraph_edgeSpawning_not_slowDegree`:
+* `Papers.arxiv_2509_00913.HasSlowDegreeGrowth`,
+  `Papers.arxiv_2509_00913.HasEdgeSpawning`,
+  `Papers.arxiv_2509_00913.EdgeSpawningConjecture`:
+  Section VI Conjecture 1 (`Prop` formulation).
+* `Papers.arxiv_2509_00913.modifiedMggGraph_slowDegree_and_edgeSpawning`,
+  `Papers.arxiv_2509_00913.hypercube_slowDegree_and_edgeSpawning`,
+  `Papers.arxiv_2509_00913.completeGraph_edgeSpawning_not_slowDegree`:
   Section VI classifications for diffuse expanders, hypercubes, and complete graphs.
 
 ## Source correspondence
 
-* Section VI (`\label{sec:lessons}`, `main.tex:827-889`), Conjecture `\label{conj:patterns}`,
-  and Figures 6 and S.12(m).
+* Section VI (`main.tex:827-889`), Conjecture 1, and Figures 6 and S.12(m).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open Filter SimpleGraph
@@ -214,13 +212,13 @@ theorem card_edgeBoundaryFinset_ge_of_algebraicConnectivity {V : Type*} [Fintype
 
 end DegreeSparsityAndCheeger
 
-/-! ### 2. Section VI Predicates, Conjecture `\label{conj:patterns}`, and Cut Criteria -/
+/-! ### 2. Section VI Predicates, Conjecture 1, and Cut Criteria -/
 
 section ConjectureAndCriteria
 
 /-- Polylogarithmic maximum-degree growth (`main.tex:878-884`): `(G n).maxDegree` grows at most
 polylogarithmically in the vertex count `|V n|`. -/
-def HasSlowDegreeGrowth {V : ℕ → Type*} [∀ n, Fintype (V n)]
+@[expose, nolint defsWithUnderscore] def HasSlowDegreeGrowth {V : ℕ → Type*} [∀ n, Fintype (V n)]
     (G : ∀ n, SimpleGraph (V n)) [∀ n, DecidableRel (G n).Adj] : Prop :=
   ∃ p : ℕ, ∃ C : ℝ, 0 < C ∧ ∀ᶠ n in atTop,
     ((G n).maxDegree : ℝ) ≤ C * (max (Real.log (Fintype.card (V n) : ℝ)) 1) ^ p
@@ -235,8 +233,9 @@ theorem hasSlowDegreeGrowth_iff {V : ℕ → Type*} [∀ n, Fintype (V n)]
 
 /-- Edge-spawning expansion (`main.tex:872, 878-884`): every nontrivial vertex bipartition
 `(S, Sᶜ)` (`1 ≤ |S|, |Sᶜ|`) has edge cut at least `δ * min(|S|, |Sᶜ|) / (max (log |V n|) 1)^q`. -/
-def HasEdgeSpawning {V : ℕ → Type*} [∀ n, Fintype (V n)] [∀ n, DecidableEq (V n)]
-    (G : ∀ n, SimpleGraph (V n)) [∀ n, DecidableRel (G n).Adj] : Prop :=
+@[expose, nolint defsWithUnderscore] def HasEdgeSpawning {V : ℕ → Type*} [∀ n, Fintype (V n)]
+    [∀ n, DecidableEq (V n)] (G : ∀ n, SimpleGraph (V n)) [∀ n, DecidableRel (G n).Adj] :
+    Prop :=
   ∃ q : ℕ, ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop, ∀ S : Finset (V n),
     1 ≤ S.card → 1 ≤ Sᶜ.card →
     δ * (min S.card Sᶜ.card : ℝ) / (max (Real.log (Fintype.card (V n) : ℝ)) 1) ^ q ≤
@@ -252,10 +251,10 @@ theorem hasEdgeSpawning_iff {V : ℕ → Type*} [∀ n, Fintype (V n)] [∀ n, D
           ((G n).edgeBoundaryFinset S).card :=
   Iff.rfl
 
-/-- **Section VI Conjecture 1 (`\label{conj:patterns}`, `main.tex:878-884`)**: any connected
-growing graph family whose maximum degree grows at most polylogarithmically and whose cuts exhibit
-edge spawning yields an HHL quantum advantage for its Laplacian system. -/
-def EdgeSpawningConjecture.{u} : Prop :=
+/-- **Section VI Conjecture 1** (`main.tex:878-884`): any connected growing graph family whose
+maximum degree grows at most polylogarithmically and whose cuts exhibit edge spawning yields an
+HHL quantum advantage for its Laplacian system. -/
+@[expose, nolint defsWithUnderscore] def EdgeSpawningConjecture.{u} : Prop :=
   ∀ (V : ℕ → Type u) [∀ n, Fintype (V n)] [∀ n, DecidableEq (V n)]
     (G : ∀ n, SimpleGraph (V n)) [∀ n, DecidableRel (G n).Adj],
     (∀ᶠ n in atTop, (G n).Connected ∧ Nontrivial (V n)) →
@@ -375,9 +374,9 @@ private lemma tendsto_rpow_div_log_pow_sec6 {δ : ℝ} (hδ : 0 < δ) (k : ℕ) 
   filter_upwards [eventually_gt_atTop (1 : ℝ)] with x _
   simp only [Function.comp_apply, inv_div]
 
-/-- Balanced sublinear-cut criterion refuting `HasEdgeSpawning`: if a growing graph family admits
-balanced vertex bipartitions `(S n, (S n)ᶜ)` with edge boundary `O(N^θ)` (`θ < 1`), then it
-cannot exhibit edge spawning. -/
+/-- Balanced sublinear-cut criterion refuting `HasEdgeSpawning`: if a growing graph family
+admits balanced vertex bipartitions `(S n, (S n)ᶜ)` with edge boundary `O(N^θ)` (`θ < 1`), then
+it cannot exhibit edge spawning. -/
 theorem not_hasEdgeSpawning_of_sublinear_cut {V : ℕ → Type*} [∀ n, Fintype (V n)]
     [∀ n, DecidableEq (V n)] (G : ∀ n, SimpleGraph (V n)) [∀ n, DecidableRel (G n).Adj]
     (hN : Tendsto (fun n ↦ (Fintype.card (V n) : ℝ)) atTop atTop)

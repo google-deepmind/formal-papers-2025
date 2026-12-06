@@ -459,18 +459,35 @@ theorem exists_direct_mcf_of_isSimple (G : CapacitatedDigraph K V) [∀ u v, Fin
 /-! ### Theorem 2 & Corollaries 1–2: Mean-Capacity Ratio Bounds -/
 
 /-- The parallel-edge factor `θ`: `2` if `G` is simple (no parallel edges), `1` otherwise. -/
-noncomputable def parallelFactor (G : CapacitatedDigraph K V) : K := by
-  classical
-  exact if G.IsSimple then 2 else 1
+@[expose] noncomputable def parallelFactor (G : CapacitatedDigraph K V) : K :=
+  @ite K G.IsSimple (Classical.propDecidable G.IsSimple) 2 1
+
+omit [IsStrictOrderedRing K] [Fintype V] [DecidableEq V] in
+/-- For a simple digraph `G`, `G.parallelFactor = 2`. -/
+@[simp]
+theorem parallelFactor_of_isSimple (G : CapacitatedDigraph K V) (hsimp : G.IsSimple) :
+    G.parallelFactor = 2 := by
+  change @ite K G.IsSimple (Classical.propDecidable G.IsSimple) 2 1 = 2
+  split_ifs
+  rfl
+
+omit [IsStrictOrderedRing K] [Fintype V] [DecidableEq V] in
+/-- For a non-simple digraph `G` (containing parallel edges), `G.parallelFactor = 1`. -/
+@[simp]
+theorem parallelFactor_of_not_isSimple (G : CapacitatedDigraph K V) (hnsimp : ¬ G.IsSimple) :
+    G.parallelFactor = 1 := by
+  change @ite K G.IsSimple (Classical.propDecidable G.IsSimple) 2 1 = 1
+  split_ifs
+  rfl
 
 omit [Fintype V] [DecidableEq V] in
 theorem parallelFactor_pos (G : CapacitatedDigraph K V) : 0 < G.parallelFactor := by
-  classical
-  unfold parallelFactor
-  split_ifs <;> norm_num
+  by_cases hsimp : G.IsSimple
+  · rw [G.parallelFactor_of_isSimple hsimp]; norm_num
+  · rw [G.parallelFactor_of_not_isSimple hsimp]; norm_num
 
 /-- Mean edge capacity `\overline{cap_A} = (∑ e ∈ A, cap e) / |A|` of an edge set `A`. -/
-def meanCap (G : CapacitatedDigraph K V) (A : Finset G.Edge) : K :=
+@[expose] def meanCap (G : CapacitatedDigraph K V) (A : Finset G.Edge) : K :=
   (∑ e ∈ A, G.ecap e) / (A.card : K)
 
 omit [Fintype V] [DecidableEq V] in
@@ -485,7 +502,7 @@ theorem meanCap_pos (G : CapacitatedDigraph K V) {A : Finset G.Edge} (hA : A.Non
 omit [Fintype V] [DecidableEq V] in
 theorem card_mul_meanCap (G : CapacitatedDigraph K V) {A : Finset G.Edge} (hA : A.Nonempty) :
     (A.card : K) * G.meanCap A = ∑ e ∈ A, G.ecap e := by
-  unfold meanCap
+  change (A.card : K) * ((∑ e ∈ A, G.ecap e) / (A.card : K)) = _
   have hne : (A.card : K) ≠ 0 := (Nat.cast_pos.2 hA.card_pos).ne'
   exact mul_div_cancel₀ _ hne
 

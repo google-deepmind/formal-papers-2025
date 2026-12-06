@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Gwee, Mihail Zervos, "A
-   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835,
-   https://arxiv.org/abs/2509.09835, DOI: https://doi.org/10.1137/24m166557x. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835v1,
+   https://arxiv.org/abs/2509.09835v1, DOI: https://doi.org/10.1137/24m166557x. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,12 +24,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Papers.arxiv_2509_09835.Examples
 
 /-!
-# Classical Solution to the Variational HJB Equation (Section 4, Theorem 1(II))
+# Classical Solution to the Variational HJB Equation (Section 4, Theorem 3(II))
 
-Lean 4 formalization of Theorem 1(II) (`\label{HJBsoln}` (II), eqs. `\label{wdef}`) and the
-global variational
+Lean 4 formalization of Theorem 3(II) (eq. (41)) and the global variational
 Rayleigh lower bound `lambdaStar_le_slEigenvalue` for Gwee and Zervos, *A Risk-Sensitive
-Ergodic Singular Stochastic Control Problem* (`arXiv:2509.09835`), under standard Lean axioms.
+Ergodic Singular Stochastic Control Problem* (`arXiv:2509.09835v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +40,7 @@ Ergodic Singular Stochastic Control Problem* (`arXiv:2509.09835`), under standar
   `optimalValue_pde_eq_zero_of_mem_Icc`, `slValueDeriv_lt_kNeg_of_mem_Ioo`,
   `neg_kPos_lt_slValueDeriv_of_mem_Ioo`, `optimalValueDeriv_mem_Icc`: exterior PDE inequalities
   and unconditional integrating-factor interior gradient bounds.
-- `isHJBSolution_optimalValue`: Theorem 1(II) (`IsHJBSolution` for `optimalValue` and
+- `isHJBSolution_optimalValue`: Theorem 3(II) (`IsHJBSolution` for `optimalValue` and
   `lambdaStar`).
 - `optimalValue_unique_up_to_const`: uniqueness of the primitive up to an additive constant.
 - `le_slEigenvalue_of_isHJBSolution`, `lambdaStar_le_slEigenvalue`: global variational lower
@@ -50,8 +49,8 @@ Ergodic Singular Stochastic Control Problem* (`arXiv:2509.09835`), under standar
 
 ## Source correspondence
 
-- `GweeZervos.tex` (`arXiv:2509.09835`), Section 4:
-  - Theorem 1(II) (`\label{HJBsoln}` (II), eq. `\label{wdef}`): `optimalValueDeriv`,
+- `GweeZervos.tex` (`arXiv:2509.09835v1`), Section 4:
+  - Theorem 3(II) (eq. (41)): `optimalValueDeriv`,
     `optimalValue`, `contDiff_two_optimalValue`, `isHJBSolution_optimalValue`,
     `optimalValue_unique_up_to_const`.
   - Verification inequalities:
@@ -177,6 +176,7 @@ section OptimalValueDefs
 /-- Piecewise gradient $w_x(\cdot, \theta)$ of the candidate HJB value function, equal to $-k_+$
 below $\alpha_\star(\theta)$, the Riccati logarithmic derivative `slValueDeriv` on
 $(\alpha_\star(\theta), \beta_\star(\theta))$, and $k_-$ above $\beta_\star(\theta)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalValueDeriv (b σ h kPos kNeg : ℝ → ℝ) (θ x : ℝ) : ℝ :=
   if x ≤ alphaStar b σ h kPos kNeg θ then -kPos x
   else if x < betaStar b σ h kPos kNeg θ then
@@ -202,6 +202,7 @@ theorem optimalValueDeriv_apply (b σ h kPos kNeg : ℝ → ℝ) (θ x : ℝ) :
 
 /-- Normalized candidate HJB value function
 $w(x, \theta) = \int_0^x w_x(y, \theta)\,\mathrm{d}y$ with $w(0, \theta) = 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalValue (b σ h kPos kNeg : ℝ → ℝ) (θ x : ℝ) : ℝ :=
   ∫ y in (0 : ℝ)..x, optimalValueDeriv b σ h kPos kNeg θ y
 

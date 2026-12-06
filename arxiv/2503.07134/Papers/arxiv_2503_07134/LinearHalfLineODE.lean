@@ -72,7 +72,7 @@ end point* (`arXiv:2503.07134`) in Lean with standard axioms, developing:
   `existsUnique_isPiecewiseC1HalfLine_linearODE_top`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 
@@ -181,6 +181,7 @@ section HalfLineExtended
 
 /-- Extended evaluation of `x ∈ C_lim([0, ∞), E)` on `WithTop ℝ`, taking `x.limAtInf` at `⊤`,
 `x ⟨t, ht⟩` for `t ≥ 0`, and `0` for `t < 0`. -/
+@[expose]
 noncomputable def LimitContinuousFun.evalTop {E : Type*} [NormedAddCommGroup E]
     (x : LimitContinuousFun E) : WithTop ℝ → E
   | ⊤ => x.limAtInf
@@ -199,21 +200,23 @@ lemma LimitContinuousFun.evalTop_top {E : Type*} [NormedAddCommGroup E]
     (x : LimitContinuousFun E) : x.evalTop ⊤ = x.limAtInf :=
   rfl
 
-@[simp]
-lemma LimitContinuousFun.evalTop_coe_of_nonneg {E : Type*} [NormedAddCommGroup E]
-    (x : LimitContinuousFun E) {t : ℝ} (ht : 0 ≤ t) :
-    x.evalTop (t : ℝ) = x ⟨t, ht⟩ :=
-  dite_eq_left ht
-
-lemma LimitContinuousFun.evalTop_coe_of_lt {E : Type*} [NormedAddCommGroup E]
-    (x : LimitContinuousFun E) {t : ℝ} (ht : t < 0) :
-    x.evalTop (t : ℝ) = 0 :=
-  dite_eq_right (not_le.mpr ht)
-
 lemma LimitContinuousFun.evalTop_coe {E : Type*} [NormedAddCommGroup E]
     (x : LimitContinuousFun E) (t : ℝ) :
     x.evalTop (t : ℝ) = if ht : 0 ≤ t then x ⟨t, ht⟩ else 0 :=
   rfl
+
+@[simp]
+lemma LimitContinuousFun.evalTop_coe_of_nonneg {E : Type*} [NormedAddCommGroup E]
+    (x : LimitContinuousFun E) {t : ℝ} (ht : 0 ≤ t) :
+    x.evalTop (t : ℝ) = x ⟨t, ht⟩ := by
+  rw [LimitContinuousFun.evalTop_coe x t]
+  exact dite_eq_left ht
+
+lemma LimitContinuousFun.evalTop_coe_of_lt {E : Type*} [NormedAddCommGroup E]
+    (x : LimitContinuousFun E) {t : ℝ} (ht : t < 0) :
+    x.evalTop (t : ℝ) = 0 := by
+  rw [LimitContinuousFun.evalTop_coe x t]
+  exact dite_eq_right (not_le.mpr ht)
 
 @[simp]
 lemma LimitContinuousFun.evalTop_zero {E : Type*} [NormedAddCommGroup E] (t : WithTop ℝ) :
@@ -253,7 +256,7 @@ lemma LimitContinuousFun.evalTop_smul {E : Type*} [NormedAddCommGroup E] [Normed
     (c : ℝ) (x : LimitContinuousFun E) (t : WithTop ℝ) :
     (c • x).evalTop t = c • x.evalTop t := by
   cases t with
-  | top => simp
+  | top => simp [LimitContinuousFun.evalTop_top x]
   | coe r => by_cases hr : 0 ≤ r <;> simp [LimitContinuousFun.evalTop_coe, hr]
 
 theorem LimitContinuousFun.evalTop_norm_le {E : Type*} [NormedAddCommGroup E]
@@ -290,6 +293,7 @@ theorem LimitContinuousFun.continuousOn_evalTop {E : Type*} [NormedAddCommGroup 
   rw [LimitContinuousFun.evalTop_coe_of_nonneg x ht, ← hmax]
 
 /-- Extended Bochner integral `∫ τ..t, f(s) ds` for `τ, t ∈ [0, ∞]` (`WithTop ℝ`). -/
+@[expose]
 noncomputable def halfLineExtendedIntegral {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : ℝ → E) (τ t : WithTop ℝ) : E :=
   match τ, t with

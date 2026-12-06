@@ -10,13 +10,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2502_17215.Basic
-public import Papers.arxiv_2502_17215.Cumulative
+public import PaperLib.Probability.Copula.Multivariate.Basic
 
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.MeanInequalitiesPow
+import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 /-!
@@ -305,7 +306,7 @@ private lemma cont_snd2_box {s : Set ℝ} :
 /-! ### 2. Trivariate Joe Copula (`θ ≥ 1`) -/
 
 /-- Underlying real formula for the trivariate Joe copula (`θ ≥ 1`). -/
-def joe3Fun (θ x y z : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def joe3Fun (θ x y z : ℝ) : ℝ :=
   1 - (1 - (1 - (1 - x) ^ θ) * (1 - (1 - y) ^ θ) * (1 - (1 - z) ^ θ)) ^ (1 / θ)
 
 theorem joe3Fun_def (θ x y z : ℝ) :
@@ -556,7 +557,7 @@ private lemma joe3_isMultivariateCopula {θ : ℝ} (hθ : 1 ≤ θ) :
   · intro a b hab; exact joe3_hyperrectVol_nonneg hθ a b hab
 
 /-- Trivariate Joe copula (`θ ≥ 1`). -/
-def joeCopula3 (θ : ℝ) (hθ : 1 ≤ θ) : MultivariateCopula 3 :=
+@[nolint defsWithUnderscore] def joeCopula3 (θ : ℝ) (hθ : 1 ≤ θ) : MultivariateCopula 3 :=
   MultivariateCopula.ofIsMultivariateCopula _ (joe3_isMultivariateCopula hθ)
 
 @[simp, grind =]
@@ -774,7 +775,7 @@ theorem joeCopula3_ge_indep {θ : ℝ} (hθ : 1 ≤ θ) (u : Fin 3 → unitInter
 /-! ### 3. Trivariate Gumbel-Hougaard Copula (`φ ≥ 1`) -/
 
 /-- Underlying real formula for the trivariate Gumbel-Hougaard copula (`φ ≥ 1`). -/
-def gumbel3Fun (φ x y z : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def gumbel3Fun (φ x y z : ℝ) : ℝ :=
   if x = 0 ∨ y = 0 ∨ z = 0 then 0
   else Real.exp (-((-Real.log x) ^ φ + (-Real.log y) ^ φ + (-Real.log z) ^ φ) ^ (1 / φ))
 
@@ -1131,7 +1132,7 @@ private lemma gumbel3_isMultivariateCopula {φ : ℝ} (hφ : 1 ≤ φ) :
   · intro a b hab; exact gumbel3_hyperrectVol_nonneg hφ a b hab
 
 /-- Trivariate Gumbel-Hougaard copula (`φ ≥ 1`). -/
-def gumbelCopula3 (φ : ℝ) (hφ : 1 ≤ φ) : MultivariateCopula 3 :=
+@[nolint defsWithUnderscore] def gumbelCopula3 (φ : ℝ) (hφ : 1 ≤ φ) : MultivariateCopula 3 :=
   MultivariateCopula.ofIsMultivariateCopula _ (gumbel3_isMultivariateCopula hφ)
 
 @[simp, grind =]
@@ -1176,7 +1177,7 @@ theorem gumbelCopula3_ge_indep {φ : ℝ} (hφ : 1 ≤ φ) (u : Fin 3 → unitIn
 /-! ### 4. Trivariate Frank Copula (`θ > 0`) -/
 
 /-- Underlying real formula for the trivariate Frank copula (`θ > 0`). -/
-def frank3Fun (θ x y z : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def frank3Fun (θ x y z : ℝ) : ℝ :=
   -(1 / θ) * Real.log (1 + (Real.exp (-θ * x) - 1) * (Real.exp (-θ * y) - 1) *
     (Real.exp (-θ * z) - 1) / (Real.exp (-θ) - 1) ^ 2)
 
@@ -1402,7 +1403,7 @@ private lemma frank3_isMultivariateCopula {θ : ℝ} (hθ : 0 < θ) :
   · intro a b hab; exact frank3_hyperrectVol_nonneg hθ a b hab
 
 /-- Trivariate Frank copula (`θ > 0`). -/
-def frankCopula3 (θ : ℝ) (hθ : 0 < θ) : MultivariateCopula 3 :=
+@[nolint defsWithUnderscore] def frankCopula3 (θ : ℝ) (hθ : 0 < θ) : MultivariateCopula 3 :=
   MultivariateCopula.ofIsMultivariateCopula _ (frank3_isMultivariateCopula hθ)
 
 @[simp, grind =]

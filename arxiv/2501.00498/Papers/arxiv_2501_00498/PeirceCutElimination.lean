@@ -11,7 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2501_00498.Syntax
-public import Papers.arxiv_2501_00498.MixElimination
+import Papers.arxiv_2501_00498.MixElimination
 import PaperLib.Logic.Intuitionistic.Glivenko
 
 /-!
@@ -882,7 +882,7 @@ private noncomputable def seq_of_fTrans_eq {α : Type u} [DecidableEq α]
       (by rw [(fTrans_normPair φ).1, (fTrans_normPair γ).1, h])
   let d₁ := (seq_to_norm_pair φ).1.1
   let d₂ : SeqDeriv .sC false {(normPair φ).1} γ := hNorm ▸ (seq_to_norm_pair γ).1.2
-  (SeqDeriv.cut_of_noPeirce SeqSystem.hasPeirce_sC d₁
+  (SeqDeriv.cutOfNoPeirce SeqSystem.hasPeirce_sC d₁
     (SeqDeriv.castAnt (Γ₂ := insert (normPair φ).1 ∅) (by rfl) d₂)).weaken (by simp)
 
 private def applyImpR {α : Type u} [DecidableEq α] {hasCut : Bool}

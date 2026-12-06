@@ -37,12 +37,12 @@ map of Section 6.2 of `arXiv:2508.03942` under standard Lean axioms
    `OneDimFastData`, its slow-manifold and tangency levels `yslPlus`, `yslMinus`, `TPlus`, `TMinus`,
    and its canonical bridge `OneDimFastData.toLinearized : LinearizedSlowFast E ℝ` in the repelling
    sliding regime `S_- < T_- < T_+ < S_+`.
-2. **Period-1 cycle equations & exact drift (`Eqs. (41)–(46)`)**: equivalence of period-1
-   switching conditions with `\eqref{eq:p1c1}`–`\eqref{eq:p1c4}`, exact time ratio
-   `t₁ / (t₁ + t₂) = α_{rd}^0` (`\eqref{eq:ftr}`), and exact slow drift equal to `f_{rd,s}^0`.
+2. **Period-1 cycle equations & exact drift (Eqs. (64)–(73))**: equivalence of period-1
+   switching conditions with Eqs. (67)–(70), exact time ratio
+   `t₁ / (t₁ + t₂) = α_{rd}^0` (Eq. (71)), and exact slow drift equal to `f_{rd,s}^0`.
 3. **Half-return travel times `t₁(y₀)`, `t₂(y₁)`, and return map `returnMap1D`**: existence and
    uniqueness of positive switching times via strict convexity/concavity and the Intermediate Value
-   Theorem, explicit exponential formula `\eqref{eq:mpy}`, and invariance
+   Theorem, explicit exponential formula Eq. (75), and invariance
    `MapsTo returnMap1D (Ioc TMinus yslPlus) (Ioo TPlus yslPlus)` (continued with derivative and
    stable fixed-point analysis in `Papers.arxiv_2508_03942.OneDimStableCycle`).
 
@@ -61,8 +61,7 @@ map of Section 6.2 of `arXiv:2508.03942` under standard Lean axioms
 
 ## Source correspondence
 
-- Compiled source `main.tex` (`arXiv:2508.03942`), Section 6
-  (`\label{sec:1dfast}`, Eqs. `\eqref{eq:C1}`–`\eqref{eq:mpy}`).
+- Compiled source `main.tex` (`arXiv:2508.03942`), Section 6 (Eqs. (64)–(75)).
 -/
 
 public section
@@ -347,7 +346,7 @@ theorem toLinearized_flowXMinus (D : OneDimFastData E) (t : ℝ) (x : E) :
 
 /-! ### 2. Switching Functionals `phiMinus`, `phiPlus` and Period-1 Cycle Equations -/
 
-/-- Switching functional along `F_-` starting from `(x₀, y₀) ∈ ℋ₀` (`Eq. \eqref{eq:py0}`). -/
+/-- Switching functional along `F_-` starting from `(x₀, y₀) ∈ ℋ₀` (Eq. (72)). -/
 noncomputable def phiMinus (D : OneDimFastData E) (y₀ t : ℝ) : ℝ :=
   -y₀ + (D.TMinus - D.yslMinus) * t + Real.exp (-t) * (y₀ - D.yslMinus) + D.yslMinus
 
@@ -436,7 +435,7 @@ theorem toLinearized_switchAlongPlus (D : OneDimFastData E) (t y : ℝ) :
   linarith [show f t = D.toLinearized.switchAlongPlus t y - D.phiPlus y t from rfl]
 
 /-- Period-1 switching cycle starting at `(x₀, y₀)` with positive excursion times `t₁, t₂ > 0`
-along `F_-` and `F_+` (`main.tex:1011–1020`, Eqs. `\eqref{eq:C1}`–`\eqref{eq:C3}`). -/
+along `F_-` and `F_+` (`main.tex:1011–1020`, Eqs. (64)–(66)). -/
 def IsPeriodOneCycle (D : OneDimFastData E) (x₀ : E) (y₀ t₁ t₂ : ℝ) : Prop :=
   0 < t₁ ∧ 0 < t₂ ∧ D.toLinearized.switchFun x₀ y₀ = 0 ∧
   let x₁ := D.toLinearized.flowXMinus t₁ x₀
@@ -446,7 +445,7 @@ def IsPeriodOneCycle (D : OneDimFastData E) (x₀ : E) (y₀ t₁ t₂ : ℝ) : 
   D.toLinearized.switchFun x₁ y₁ = 0 ∧ D.toLinearized.switchFun x₂ y₂ = 0 ∧
     D.hrdx₀ x₂ = D.hrdx₀ x₀ ∧ y₂ = y₀
 
-/-- Equivalence of period-1 switching and periodicity with Eqs. `\eqref{eq:p1c1}`–`\eqref{eq:p1c4}`
+/-- Equivalence of period-1 switching and periodicity with Eqs. (67)–(70)
 for positive excursion times `t₁, t₂ > 0` (`main.tex:1021–1026`). -/
 theorem isPeriodOneCycle_iff_equations (D : OneDimFastData E) (x₀ : E) (y₀ t₁ t₂ : ℝ)
     (ht₁ : 0 < t₁) (ht₂ : 0 < t₂) :
@@ -512,7 +511,7 @@ theorem isPeriodOneCycle_iff_equations (D : OneDimFastData E) (x₀ : E) (y₀ t
       exact h1
     exact ⟨ht₁, ht₂, hH0, hH1, hH2, hx2, hy2⟩
 
-/-- Exact occupation-time ratio `t₁ / (t₁ + t₂) = α_{rd}^0` (`Eq. \eqref{eq:ftr}`,
+/-- Exact occupation-time ratio `t₁ / (t₁ + t₂) = α_{rd}^0` (Eq. (71),
 `main.tex:1031–1034`). -/
 theorem periodOne_time_ratio_eq_alphaRd (D : OneDimFastData E) {t₁ t₂ : ℝ}
     (ht₁ : 0 < t₁) (ht₂ : 0 < t₂)
@@ -557,7 +556,7 @@ theorem periodOne_drift_eq_frds₀ (D : OneDimFastData E) {t₁ t₂ : ℝ}
 /-! ### 3. Half-Return Travel Times `t₁(y₀)`, `t₂(y₁)` and 1D Return Map `returnMap1D` -/
 
 /-- Existence and uniqueness of the positive first-excursion switching time `t₁ > 0` for
-`y₀ > T_-` (`Eq. \eqref{eq:py0}`). -/
+`y₀ > T_-` (Eq. (72)). -/
 theorem existsUnique_pos_phiMinus (D : OneDimFastData E) {y₀ : ℝ} (hy₀ : D.TMinus < y₀) :
     ∃! t₁ : ℝ, 0 < t₁ ∧ D.phiMinus y₀ t₁ = 0 := by
   let f : ℝ → ℝ := fun t ↦ D.phiMinus y₀ t
@@ -818,7 +817,7 @@ theorem y₂_mem_Ioo (D : OneDimFastData E) {y₁ : ℝ} (hy₁ : y₁ < D.TPlus
       mul_neg_of_pos_of_neg (Real.exp_pos _) hy_neg
     linarith
 
-/-- One-dimensional Poincaré return map `R(y₀) = y₂(y₁(y₀))` on `ℋ₀` (`Eq. \eqref{eq:mpy}`). -/
+/-- One-dimensional Poincaré return map `R(y₀) = y₂(y₁(y₀))` on `ℋ₀` (Eq. (75)). -/
 noncomputable def returnMap1D (D : OneDimFastData E) (y₀ : ℝ) : ℝ :=
   D.y₂ (D.y₁ y₀)
 
@@ -826,7 +825,7 @@ theorem returnMap1D_def (D : OneDimFastData E) (y₀ : ℝ) :
     D.returnMap1D y₀ = D.y₂ (D.y₁ y₀) := by
   dsimp [returnMap1D]
 
-/-- Explicit exponential representation of `returnMap1D` (`Eq. \eqref{eq:mpy}`,
+/-- Explicit exponential representation of `returnMap1D` (Eq. (75),
 `main.tex:1072`). -/
 theorem returnMap1D_eq_exp_formula (D : OneDimFastData E) (y₀ : ℝ) :
     D.returnMap1D y₀ =

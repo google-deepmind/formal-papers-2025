@@ -53,17 +53,18 @@ measure estimate.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2509.04366`):
-  - Lemma 2.4 (`\label{vollema}`, lines 64–70):
+  - Lemma 2.4 (lines 64–70):
     `boundaryProdSublevel`, `weightedBidiscMeasure_boundaryProdSublevel_eq`,
     `weightedBidiscMeasure_boundaryProdSublevel_eq_ofReal`, `lemma_vollema_on_Ioc`,
-    `lemma_vollema_global`, `lemma_vollema_counterexample`, `not_lemma_vollema_global_log`.
-  - Proof of Theorem 2.5 (`\label{bounded}`, lines 83–99):
+    `lemma_vollema_global`, `lemma_vollema_global_lower`, `lemma_vollema_counterexample`,
+    `not_lemma_vollema_global_log`.
+  - Proof of Theorem 2.5 (lines 83–99):
     `log_one_div_le_rpow_inv`, `weightedBidiscMeasure_boundaryProdSublevel_le_rpow`,
     `weightedBidiscMeasure_preimage_le_of_two_bounds`.
 
 ## Formalization Notes
 
-* In Lemma 2.4 (`\label{vollema}`, `main.tex`, lines 64–68,
+* In Lemma 2.4 (`main.tex`, lines 64–68,
   `arXiv:2509.04366`), the two-sided equivalence
   $V_\beta(\{z \in \mathbb{D}^2 : (1 - |z_1|^2)(1 - |z_2|^2) \le \delta\})
   \simeq \delta^{\beta + 1} \log(1/\delta)$ is stated for all $\delta \in (0, 1)$ with a constant
@@ -91,6 +92,7 @@ section SublevelSet
 
 /-- The boundary-product sublevel set
 $\{z = (z_1, z_2) \in \mathbb{D}^2 : (1 - |z_1|^2)(1 - |z_2|^2) \le \delta\}$. -/
+@[nolint defsWithUnderscore]
 def boundaryProdSublevel (δ : ℝ) : Set (ℂ × ℂ) :=
   {z ∈ Complex.bidisc | (1 - ‖z.1‖ ^ 2) * (1 - ‖z.2‖ ^ 2) ≤ δ}
 
@@ -465,6 +467,23 @@ theorem lemma_vollema_global (β : ℝ) [Fact (-1 < β)] :
         ≤ δ ^ (β + 1) / (β + 1) * (max (1 / (β + 1)) 1 * (1 + Real.log (1 / δ))) :=
           mul_le_mul_of_nonneg_left hhigh (by positivity)
       _ = max (1 / (β + 1)) 1 / (β + 1) * (δ ^ (β + 1) * (1 + Real.log (1 / δ))) := by ring
+
+/-- Globally on $(0, 1)$, for every $\beta > -1$, the lower bound in Lemma 2.4 holds with
+constant $c_1 = (\beta + 1)^{-1}$. -/
+theorem lemma_vollema_global_lower (β : ℝ) [Fact (-1 < β)] :
+    ∃ c₁ : ℝ, 0 < c₁ ∧ ∀ δ ∈ Ioo (0 : ℝ) 1,
+      c₁ * (δ ^ (β + 1) * Real.log (1 / δ)) ≤
+        (Complex.weightedBidiscMeasure β).real (boundaryProdSublevel δ) := by
+  have hβ1 : 0 < β + 1 := by linarith [(Fact.out : -1 < β)]
+  refine ⟨1 / (β + 1), by positivity, fun δ ⟨hδ0, hδ1⟩ ↦ ?_⟩
+  rw [weightedBidiscMeasure_boundaryProdSublevel_eq β hδ0 hδ1.le]
+  have hpow : 0 ≤ δ ^ (β + 1) := (Real.rpow_pos_of_pos hδ0 (β + 1)).le
+  have hsum : Real.log (1 / δ) ≤ 1 / (β + 1) + Real.log (1 / δ) := by
+    linarith [div_pos one_pos hβ1]
+  calc (1 / (β + 1)) * (δ ^ (β + 1) * Real.log (1 / δ))
+      = δ ^ (β + 1) / (β + 1) * Real.log (1 / δ) := by ring
+    _ ≤ δ ^ (β + 1) / (β + 1) * (1 / (β + 1) + Real.log (1 / δ)) :=
+        mul_le_mul_of_nonneg_left hsum (by positivity)
 
 /-- Counterexample showing that for every $\beta > 0$ and every constant $C \in \mathbb{R}$,
 there exists $\delta \in (0, 1)$ (close to $1$) at which the weighted Bergman volume of

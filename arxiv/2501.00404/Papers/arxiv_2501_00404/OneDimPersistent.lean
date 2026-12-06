@@ -52,20 +52,17 @@ Cartis, Hauser, Liu, Welzel, and Zhu (`arXiv:2501.00404v3`), proved under standa
 - `one_dimensional_persistent_minimizers_empty`,
   `one_dimensional_persistent_minimizers_nonempty`: interval characterization of persistent
   regularized minimizers when $t'(0) < 0$.
-- Companion module `OneDimExamples`: Corollary 1 (`exists_maximal_bounded_zeroPersistent_iff`,
-  `exists_bounded_zeroPersistent_iff`), reflection symmetry (`rem:negative_derivative_t`), and
+- Companion module `OneDimExamples`: Corollary 4.8 (`exists_maximal_bounded_zeroPersistent_iff`,
+  `exists_bounded_zeroPersistent_iff`), reflection symmetry (Remark 4.10), and
   the concrete $p = 3$ minimizer-curve discontinuity example (`fig4Poly`).
 
 ## Source correspondence
 
 - `ARp.tex` (lines 663–681, 736–748, 750–898):
-  `\label{fig:discontinuity}`, `\label{thm:one_dimensional_persistent_minimizers}`,
-  `\label{eqn:alpha_necessary_m}`, `\label{eqn:regularization_first_order}`,
-  `\label{eqn:alpha_necessary_t}`, `\label{eqn:alpha_arp}`, `\label{eqn:alpha_sigma_of_alpha}`,
-  `\label{thm:0_persistent}`, `\label{rem:simple_root}`, `\label{rem:negative_derivative_t}`,
-  `\label{fig:prerejection_illustration}`.
+  Figure 6, Theorem 4.7, Eq. (20), Eq. (21), Eq. (22), Eq. (23), Eq. (24),
+  Corollary 4.8, Remark 4.9, Remark 4.10, Figure 7.
 - `appendix.tex` (lines 265–279):
-  `\label{sec:thm_prf_0_persistent}`.
+  Appendix B.3 (Proof of Corollary 4.8).
 -/
 
 public section

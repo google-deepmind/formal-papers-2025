@@ -15,25 +15,25 @@ public import Papers.arxiv_2501_01655.ClassicalElimination
 /-!
 # Generalized LSE Formulation and First Decomposed-Form Solution
 
-This module formalizes the first half of Section 3 (`\label{sec3}`, lines 291–379) of Haibo Li,
+This module formalizes the first half of Section 3 (`manuscript.tex` lines 291–379) of Haibo Li,
 *"Krylov iterative methods for linear least squares problems with linear equality constraints"*
 (`arXiv:2501.01655v1`), under standard Lean axioms, developing the generalized equality-constrained
 least-squares formulation, its generalized linear least-squares (GLS) reduction, and the first
 decomposed-form minimum 2-norm solution:
 
-1. **Generalized LSE formulation (`Papers.«arxiv-2501.01655».IsLSESol`)**: minimization of
+1. **Generalized LSE formulation (`Papers.arxiv_2501_01655.IsLSESol`)**: minimization of
    $\|A x - b\|_2$ over the Euclidean least-squares solution set
    $\mathcal{S} = \{x \in \mathbb{R}^n : \|C x - d\|_2 = \min\}$, unconditional solvability,
    specialization to generalized linear least squares at $b = 0$, and equivalence with
-   `Papers.«arxiv-2501.01655».IsStrictLSESol` whenever $d \in \mathrm{range}(C)$.
-2. **Generalized linear least-squares structure (`Papers.«arxiv-2501.01655».gls_solv_properties`,
-   `Papers.«arxiv-2501.01655».gramRangeOp_min_norm_iff_isGLSSol_min_norm`)**: bundled real
+   `Papers.arxiv_2501_01655.IsStrictLSESol` whenever $d \in \mathrm{range}(C)$.
+2. **Generalized linear least-squares structure (`Papers.arxiv_2501_01655.gls_solv_properties`,
+   `Papers.arxiv_2501_01655.gramRangeOp_min_norm_iff_isGLSSol_min_norm`)**: bundled real
    characterization combining the normal-equation and joint-Gram orthogonality criterion, unique
    selection in $\mathrm{range}(K^{\mathsf{T}} K + L^{\mathsf{T}} L)$ via Eldén's weighted
    pseudoinverse $K_L^\dagger g$, and identification with the operator Moore–Penrose solution on
    `Matrix.GramRangeSpace K L`.
-3. **First decomposed-form minimum-norm LSE solution (`Papers.«arxiv-2501.01655».lseFirstComp`,
-   `Papers.«arxiv-2501.01655».lseSecondComp`, `Papers.«arxiv-2501.01655».lseMinNormSol`)**:
+3. **First decomposed-form minimum-norm LSE solution (`Papers.arxiv_2501_01655.lseFirstComp`,
+   `Papers.arxiv_2501_01655.lseSecondComp`, `Papers.arxiv_2501_01655.lseMinNormSol`)**:
    splitting $x^\dagger = x_1^\dagger + x_2^\dagger$ with $x_1^\dagger = C_A^\dagger d$ and
    $x_2^\dagger = (\mathcal{P}_{\mathcal{R}(G)} - C_A^\dagger C) A^\dagger b$ for
    $G = A^{\mathsf{T}} A + C^{\mathsf{T}} C$, shifted GLS reformulation via
@@ -43,74 +43,71 @@ decomposed-form minimum 2-norm solution:
 
 ## Main declarations
 
-- `Papers.«arxiv-2501.01655».IsLSESol`,
-  `Papers.«arxiv-2501.01655».isLSESol_iff_isStrictLSESol_of_mem_range`.
-- `Papers.«arxiv-2501.01655».gls_solv_properties`,
-  `Papers.«arxiv-2501.01655».gramRangeOp_min_norm_iff_isGLSSol_min_norm`.
-- `Papers.«arxiv-2501.01655».lseFirstComp`,
-  `Papers.«arxiv-2501.01655».lseSecondComp`,
-  `Papers.«arxiv-2501.01655».lseMinNormSol`,
-  `Papers.«arxiv-2501.01655».isGLSSol_lseFirstComp`,
-  `Papers.«arxiv-2501.01655».eq_lseFirstComp_iff_isGLSSol_and_forall_norm_le`,
-  `Papers.«arxiv-2501.01655».val_moorePenroseInverse_gramRangeOp_eq_lseFirstComp`,
-  `Papers.«arxiv-2501.01655».isLSESol_iff_isGLSSol_sub_pinv`,
-  `Papers.«arxiv-2501.01655».isLSESol_iff_sub_mem_ker_jointGram`,
-  `Papers.«arxiv-2501.01655».isLSESol_lseMinNormSol`,
-  `Papers.«arxiv-2501.01655».setOf_isLSESol_eq`,
-  `Papers.«arxiv-2501.01655».mem_range_jointGram_and_isLSESol_iff`,
-  `Papers.«arxiv-2501.01655».existsUnique_mem_range_jointGram_isLSESol`,
-  `Papers.«arxiv-2501.01655».eq_lseMinNormSol_iff_isLSESol_and_forall_norm_le`,
-  `Papers.«arxiv-2501.01655».exists_inconsistent_isLSESol_fin_three`.
+- `Papers.arxiv_2501_01655.IsLSESol`,
+  `Papers.arxiv_2501_01655.isLSESol_iff_isStrictLSESol_of_mem_range`.
+- `Papers.arxiv_2501_01655.gls_solv_properties`,
+  `Papers.arxiv_2501_01655.gramRangeOp_min_norm_iff_isGLSSol_min_norm`.
+- `Papers.arxiv_2501_01655.lseFirstComp`,
+  `Papers.arxiv_2501_01655.lseSecondComp`,
+  `Papers.arxiv_2501_01655.lseMinNormSol`,
+  `Papers.arxiv_2501_01655.isGLSSol_lseFirstComp`,
+  `Papers.arxiv_2501_01655.eq_lseFirstComp_iff_isGLSSol_and_forall_norm_le`,
+  `Papers.arxiv_2501_01655.val_moorePenroseInverse_gramRangeOp_eq_lseFirstComp`,
+  `Papers.arxiv_2501_01655.isLSESol_iff_isGLSSol_sub_pinv`,
+  `Papers.arxiv_2501_01655.isLSESol_iff_sub_mem_ker_jointGram`,
+  `Papers.arxiv_2501_01655.isLSESol_lseMinNormSol`,
+  `Papers.arxiv_2501_01655.setOf_isLSESol_eq`,
+  `Papers.arxiv_2501_01655.mem_range_jointGram_and_isLSESol_iff`,
+  `Papers.arxiv_2501_01655.existsUnique_mem_range_jointGram_isLSESol`,
+  `Papers.arxiv_2501_01655.eq_lseMinNormSol_iff_isLSESol_and_forall_norm_le`,
+  `Papers.arxiv_2501_01655.exists_inconsistent_isLSESol_fin_three`.
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2501.01655v1`), Section 3
-  (`\label{sec3}`, lines 291–379):
-  - `\label{LSE2}` (lines 293–297):
-    `Papers.«arxiv-2501.01655».IsLSESol`,
-    `Papers.«arxiv-2501.01655».isLSESol_def`,
-    `Papers.«arxiv-2501.01655».isLSESol_iff`,
-    `Papers.«arxiv-2501.01655».IsLSESol.isLeastSquaresSol`,
-    `Papers.«arxiv-2501.01655».IsLSESol.norm_sub_le`,
-    `Papers.«arxiv-2501.01655».isLSESol_zero_constraints`,
-    `Papers.«arxiv-2501.01655».isLSESol_zero_objective_rhs`,
-    `Papers.«arxiv-2501.01655».isLSESol_iff_isStrictLSESol_of_mem_range`.
-  - Theorem 3.1 (`\label{thm:GLS_solv}`, `\label{GLS}`, `\label{GLS_criterion}`,
-    `\label{operator_ls}`, lines 301–328):
-    `Papers.«arxiv-2501.01655».gls_solv_properties`,
-    `Papers.«arxiv-2501.01655».gramRangeOp_min_norm_iff_isGLSSol_min_norm`.
-  - Theorem 3.2 (`\label{LSE_criterion}`, `\label{decomp1}`, `\label{GLS2}`, `\label{GLS_CA}`,
-    lines 332–379):
-    `Papers.«arxiv-2501.01655».lseFirstComp`,
-    `Papers.«arxiv-2501.01655».lseFirstComp_def`,
-    `Papers.«arxiv-2501.01655».lseFirstComp_zero_rhs`,
-    `Papers.«arxiv-2501.01655».isGLSSol_lseFirstComp`,
-    `Papers.«arxiv-2501.01655».eq_lseFirstComp_iff_isGLSSol_and_forall_norm_le`,
-    `Papers.«arxiv-2501.01655».val_moorePenroseInverse_gramRangeOp_eq_lseFirstComp`,
-    `Papers.«arxiv-2501.01655».lseFirstComp_mem_range_jointGram`,
-    `Papers.«arxiv-2501.01655».lseSecondComp`,
-    `Papers.«arxiv-2501.01655».lseSecondComp_def`,
-    `Papers.«arxiv-2501.01655».lseSecondComp_zero_rhs`,
-    `Papers.«arxiv-2501.01655».lseSecondComp_mem_range_jointGram`,
-    `Papers.«arxiv-2501.01655».isLSESol_iff_isGLSSol_sub_pinv`,
-    `Papers.«arxiv-2501.01655».lseMinNormSol`,
-    `Papers.«arxiv-2501.01655».lseMinNormSol_def`,
-    `Papers.«arxiv-2501.01655».lseMinNormSol_mem_range_jointGram`,
-    `Papers.«arxiv-2501.01655».isLSESol_iff_sub_mem_ker_jointGram`,
-    `Papers.«arxiv-2501.01655».isLSESol_lseMinNormSol`,
-    `Papers.«arxiv-2501.01655».setOf_isLSESol_eq`,
-    `Papers.«arxiv-2501.01655».mem_range_jointGram_and_isLSESol_iff`,
-    `Papers.«arxiv-2501.01655».existsUnique_mem_range_jointGram_isLSESol`,
-    `Papers.«arxiv-2501.01655».norm_sq_eq_norm_lseMinNormSol_sq_add_norm_sub_sq`,
-    `Papers.«arxiv-2501.01655».norm_lseMinNormSol_le_of_isLSESol`,
-    `Papers.«arxiv-2501.01655».eq_lseMinNormSol_iff_isLSESol_and_forall_norm_le`,
-    `Papers.«arxiv-2501.01655».exists_inconsistent_isLSESol_fin_three`.
+- `manuscript.tex` (`arXiv:2501.01655v1`), Section 3 (lines 291–379):
+  - Eq. (3.1) (lines 293–297):
+    `Papers.arxiv_2501_01655.IsLSESol`,
+    `Papers.arxiv_2501_01655.isLSESol_def`,
+    `Papers.arxiv_2501_01655.isLSESol_iff`,
+    `Papers.arxiv_2501_01655.IsLSESol.isLeastSquaresSol`,
+    `Papers.arxiv_2501_01655.IsLSESol.norm_sub_le`,
+    `Papers.arxiv_2501_01655.isLSESol_zero_constraints`,
+    `Papers.arxiv_2501_01655.isLSESol_zero_objective_rhs`,
+    `Papers.arxiv_2501_01655.isLSESol_iff_isStrictLSESol_of_mem_range`.
+  - Theorem 3.1, Eqs. (3.2)–(3.3) and Eq. (3.5) (lines 301–328):
+    `Papers.arxiv_2501_01655.gls_solv_properties`,
+    `Papers.arxiv_2501_01655.gramRangeOp_min_norm_iff_isGLSSol_min_norm`.
+  - Theorem 3.2, Eqs. (3.6)–(3.7) and Eq. (3.10) (lines 332–379):
+    `Papers.arxiv_2501_01655.lseFirstComp`,
+    `Papers.arxiv_2501_01655.lseFirstComp_def`,
+    `Papers.arxiv_2501_01655.lseFirstComp_zero_rhs`,
+    `Papers.arxiv_2501_01655.isGLSSol_lseFirstComp`,
+    `Papers.arxiv_2501_01655.eq_lseFirstComp_iff_isGLSSol_and_forall_norm_le`,
+    `Papers.arxiv_2501_01655.val_moorePenroseInverse_gramRangeOp_eq_lseFirstComp`,
+    `Papers.arxiv_2501_01655.lseFirstComp_mem_range_jointGram`,
+    `Papers.arxiv_2501_01655.lseSecondComp`,
+    `Papers.arxiv_2501_01655.lseSecondComp_def`,
+    `Papers.arxiv_2501_01655.lseSecondComp_zero_rhs`,
+    `Papers.arxiv_2501_01655.lseSecondComp_mem_range_jointGram`,
+    `Papers.arxiv_2501_01655.isLSESol_iff_isGLSSol_sub_pinv`,
+    `Papers.arxiv_2501_01655.lseMinNormSol`,
+    `Papers.arxiv_2501_01655.lseMinNormSol_def`,
+    `Papers.arxiv_2501_01655.lseMinNormSol_mem_range_jointGram`,
+    `Papers.arxiv_2501_01655.isLSESol_iff_sub_mem_ker_jointGram`,
+    `Papers.arxiv_2501_01655.isLSESol_lseMinNormSol`,
+    `Papers.arxiv_2501_01655.setOf_isLSESol_eq`,
+    `Papers.arxiv_2501_01655.mem_range_jointGram_and_isLSESol_iff`,
+    `Papers.arxiv_2501_01655.existsUnique_mem_range_jointGram_isLSESol`,
+    `Papers.arxiv_2501_01655.norm_sq_eq_norm_lseMinNormSol_sq_add_norm_sub_sq`,
+    `Papers.arxiv_2501_01655.norm_lseMinNormSol_le_of_isLSESol`,
+    `Papers.arxiv_2501_01655.eq_lseMinNormSol_iff_isLSESol_and_forall_norm_le`,
+    `Papers.arxiv_2501_01655.exists_inconsistent_isLSESol_fin_three`.
 
 ## Formalization notes
 
-- **Section 3 notation slip (`manuscript.tex` lines 312, 325)**: in `(3.2)` (`\label{GLS}`), the
+- **Section 3 notation slip (`manuscript.tex` lines 312, 325)**: in Eq. (3.2), the
   right-hand side vector is $g \in \mathbb{R}^m$ (matching $x = K_L^\dagger g$ in part (2)),
-  whereas `(3.3)` and `(3.5)` print $b$ in place of $g$.
+  whereas Eqs. (3.3) and (3.5) print $b$ in place of $g$.
 -/
 
 public section

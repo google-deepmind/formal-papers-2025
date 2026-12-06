@@ -365,6 +365,7 @@ private lemma stabilizerStates_compBasis_subgroup {n : ℕ} (x : QubitIdx n) :
     rw [hbij, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
   refine ⟨H, s, hcard, ?_, ?_, ?_⟩
   · intro α hα; simp only [H, Finset.mem_filter, Finset.mem_univ, true_and] at hα
+    dsimp only [s]; rw [pauliString_apply]
     exact prod_pm_one fun i ↦ singlePauli_diag_pm_one (hα i) (x i)
   · intro α hα β hβ; simp only [H, Finset.mem_filter, Finset.mem_univ, true_and] at hα hβ
     refine ⟨?_, Finset.mem_filter.mpr ⟨Finset.mem_univ _, fun i ↦ ?_⟩⟩

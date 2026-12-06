@@ -10,9 +10,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Normed.Lp.lpSpace
 public import PaperLib.Analysis.Normed.JamesReflexivity
 public import Papers.arxiv_2509_16344.Defs
 
+import Mathlib.Analysis.InnerProductSpace.l2Space
 import Mathlib.Analysis.RCLike.Lemmas
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.Topology.Bases
@@ -551,17 +553,9 @@ theorem nikolskii_theorem_from_one {𝕜 X : Type*} [RCLike 𝕜] [NormedAddComm
 
 end Nikolskii
 
-end Papers.arxiv_2509_16344
-
-namespace ContinuousLinearMap
-export PaperLib.ContinuousLinearMap (IsNormAttaining isNormAttaining_iff isNormAttaining_zero)
-end ContinuousLinearMap
-
-namespace Papers.arxiv_2509_16344
-
-open scoped ZeroAtInfty
-
 section PropertyB
+
+open PaperLib.ContinuousLinearMap (IsNormAttaining isNormAttaining_iff isNormAttaining_zero)
 
 /-- Property `(B)` implies Nikol'skii's finite-step Property `(B_f)`. -/
 theorem hasPropertyBf_of_hasPropertyB {𝕜 X : Type*} [RCLike 𝕜] [SeminormedAddCommGroup X]
@@ -801,10 +795,10 @@ theorem surjective_of_hasPropertyBDense {𝕜 X : Type*} [RCLike 𝕜] [NormedAd
 then every continuous linear functional on `X` attains its operator norm. -/
 theorem forall_isNormAttaining_of_hasPropertyBPair {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X]
     [NormedSpace 𝕜 X] (hBP : HasPropertyBPair 𝕜 X) (f : StrongDual 𝕜 X) :
-    f.IsNormAttaining := by
+    IsNormAttaining f := by
   by_cases hf : f = 0
   · subst hf
-    exact ContinuousLinearMap.isNormAttaining_zero
+    exact isNormAttaining_zero
   · let Y : Submodule 𝕜 X := LinearMap.ker f.toLinearMap
     have hY_closed : IsClosed (Y : Set X) := f.isClosed_ker
     have hex : ∃ u : X, f u ≠ 0 := by
@@ -842,7 +836,7 @@ theorem forall_isNormAttaining_of_hasPropertyBPair {𝕜 X : Type*} [RCLike 𝕜
         exact heq.symm.le
       have hfx_eq : ‖f x‖ = ‖f‖ :=
         le_antisymm (by simpa [hx_norm] using f.le_opNorm x) hf_le
-      exact (ContinuousLinearMap.isNormAttaining_iff f).mpr ⟨x, hx_norm.le, hfx_eq⟩
+      exact (isNormAttaining_iff f).mpr ⟨x, hx_norm.le, hfx_eq⟩
     · obtain ⟨x, hx_norm, hx_dist⟩ :=
         (hasPropertyBPair_iff 𝕜 X).mp hBP Y hY_closed hY_bot hY_ne_top
       have hdiv : ‖f x‖ / ‖f‖ = 1 := by
@@ -850,7 +844,7 @@ theorem forall_isNormAttaining_of_hasPropertyBPair {𝕜 X : Type*} [RCLike 𝕜
       have hf_norm_ne : ‖f‖ ≠ 0 := norm_ne_zero_iff.mpr hf
       have hfx_eq : ‖f x‖ = ‖f‖ := by
         rwa [div_eq_one_iff_eq hf_norm_ne] at hdiv
-      exact (ContinuousLinearMap.isNormAttaining_iff f).mpr ⟨x, hx_norm.le, hfx_eq⟩
+      exact (isNormAttaining_iff f).mpr ⟨x, hx_norm.le, hfx_eq⟩
 
 /-- Every separable Banach space satisfying `HasPropertyBPair` is reflexive, via James's
 separable reflexivity theorem. -/
@@ -897,11 +891,11 @@ section BorodinCounterexamples
 /-- Counterexample in the non-reflexive Banach space `C₀(ℕ, ℝ)` showing that Borodin's
 sequence-condition lethargy theorem fails without strict decrease on positive prefix terms:
 there exist a strictly increasing sequence of closed subspaces `Y`, a nonnegative antitone null
-sequence `d`, and an index `n₀` satisfying `SatisfiesBorodinCondition d n₀` such that no
+sequence `d`, and an index `n₀ > 0` satisfying `SatisfiesBorodinCondition d n₀` such that no
 `x : C₀(ℕ, ℝ)` realizes `Metric.infDist x (Y n) = d n` for all `n`. -/
 theorem borodin_theorem_one_counterexample_non_strict :
     ∃ (Y : ℕ → Submodule ℝ C₀(ℕ, ℝ)) (d : ℕ → ℝ) (n₀ : ℕ),
-      StrictMono Y ∧ (∀ n, IsClosed (Y n : Set C₀(ℕ, ℝ))) ∧
+      0 < n₀ ∧ StrictMono Y ∧ (∀ n, IsClosed (Y n : Set C₀(ℕ, ℝ))) ∧
       (∀ n, 0 ≤ d n) ∧ Antitone d ∧ Filter.Tendsto d Filter.atTop (nhds 0) ∧
       SatisfiesBorodinCondition d n₀ ∧
       ¬ ∃ x : C₀(ℕ, ℝ), ∀ n : ℕ, Metric.infDist x (Y n : Set C₀(ℕ, ℝ)) = d n := by
@@ -912,7 +906,7 @@ theorem borodin_theorem_one_counterexample_non_strict :
   push Not at hnot
   rcases hnot with ⟨Y, _, hY_mono, hY_closed, N, e, he_anti, he_nonneg, hno⟩
   let d : ℕ → ℝ := fun n ↦ if h : n < N + 1 then e ⟨n, h⟩ else 0
-  refine ⟨Y, d, N + 1, hY_mono, hY_closed, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨Y, d, N + 1, Nat.succ_pos N, hY_mono, hY_closed, ?_, ?_, ?_, ?_, ?_⟩
   · intro n
     dsimp only [d]
     split_ifs with h
@@ -959,13 +953,13 @@ there exist a strictly increasing sequence of closed subspaces `Y` and a nonnega
 `d` satisfying `SatisfiesBorodinCondition d 2` with `d 0 < d 1` that cannot be realized. -/
 theorem borodin_theorem_one_counterexample_nonmonotone_witness :
     ∃ (Y : ℕ → Submodule ℝ C₀(ℕ, ℝ)) (d : ℕ → ℝ) (n₀ : ℕ),
-      StrictMono Y ∧ (∀ n, IsClosed (Y n : Set C₀(ℕ, ℝ))) ∧
+      0 < n₀ ∧ d 0 < d 1 ∧ StrictMono Y ∧ (∀ n, IsClosed (Y n : Set C₀(ℕ, ℝ))) ∧
       (∀ n, 0 ≤ d n) ∧ Filter.Tendsto d Filter.atTop (nhds 0) ∧
       SatisfiesBorodinCondition d n₀ ∧
       ¬ ∃ x : C₀(ℕ, ℝ), ∀ n : ℕ, Metric.infDist x (Y n : Set C₀(ℕ, ℝ)) = d n := by
-  rcases borodin_theorem_one_counterexample_non_strict with ⟨Y, _, _, hY_mono, hY_closed, _⟩
+  rcases borodin_theorem_one_counterexample_non_strict with ⟨Y, _, _, _, hY_mono, hY_closed, _⟩
   let d : ℕ → ℝ := fun n ↦ if n = 1 then 1 else 0
-  refine ⟨Y, d, 2, hY_mono, hY_closed, ?_, ?_, ?_, ?_⟩
+  refine ⟨Y, d, 2, by decide, by norm_num [d], hY_mono, hY_closed, ?_, ?_, ?_, ?_⟩
   · intro n
     dsimp only [d]
     split_ifs <;> norm_num
@@ -991,5 +985,253 @@ theorem borodin_theorem_one_counterexample_nonmonotone_witness :
     norm_num [d] at hle
 
 end BorodinCounterexamples
+
+section HilbertWitnesses
+
+open scoped ENNReal
+
+/-- **Tyuriemskih's theorem (1965)**: every real Hilbert space satisfies Property `(B)`. -/
+theorem hasPropertyB_of_innerProductSpace {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℝ H] [CompleteSpace H] :
+    HasPropertyB ℝ H := by
+  rw [hasPropertyB_iff]
+  intro Y hY_mono hY_closed d hd_anti hd_nonneg hd_tendsto
+  have hex : ∀ n : ℕ, ∃ e : H, ‖e‖ = 1 ∧ e ∈ Y (n + 1) ∧ e ∈ (Y n)ᗮ := by
+    intro n
+    have : CompleteSpace (Y n) := (hY_closed n).isComplete.completeSpace_coe
+    have hsup : Y n ⊔ (Y n)ᗮ ⊓ Y (n + 1) = Y (n + 1) :=
+      Submodule.sup_orthogonal_inf_of_hasOrthogonalProjection
+        (hY_mono (Nat.lt_succ_self n)).le
+    have hne : (Y n)ᗮ ⊓ Y (n + 1) ≠ ⊥ := by
+      intro hbot
+      rw [hbot, sup_bot_eq] at hsup
+      exact (hY_mono (Nat.lt_succ_self n)).ne hsup
+    obtain ⟨w, hw_mem, hw_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+    have hw_pos : 0 < ‖w‖ := norm_pos_iff.mpr hw_ne
+    refine ⟨‖w‖⁻¹ • w, ?_, (Y (n + 1)).smul_mem _ hw_mem.2,
+      (Y n).orthogonal.smul_mem _ hw_mem.1⟩
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hw_pos),
+      inv_mul_cancel₀ hw_pos.ne']
+  choose e he_norm he_mem he_orth using hex
+  have he_ortho : Orthonormal ℝ e := by
+    refine orthonormal_iff_ite.mpr fun i j ↦ ?_
+    rcases lt_trichotomy i j with hij | rfl | hij
+    · simp only [hij.ne, ↓reduceIte]
+      have hi_mem : e i ∈ Y j := hY_mono.monotone (Nat.succ_le_of_lt hij) (he_mem i)
+      exact (Submodule.mem_orthogonal (Y j) (e j)).mp (he_orth j) (e i) hi_mem
+    · simp only [↓reduceIte, real_inner_self_eq_norm_sq, he_norm, one_pow]
+    · simp only [hij.ne', ↓reduceIte]
+      have hj_mem : e j ∈ Y i := hY_mono.monotone (Nat.succ_le_of_lt hij) (he_mem j)
+      rw [real_inner_comm]
+      exact (Submodule.mem_orthogonal (Y i) (e i)).mp (he_orth i) (e j) hj_mem
+  let c : ℕ → ℝ := fun n ↦ Real.sqrt (d n ^ 2 - d (n + 1) ^ 2)
+  have hc_nonneg : ∀ n, 0 ≤ d n ^ 2 - d (n + 1) ^ 2 := fun n ↦ by
+    have hle : d (n + 1) ≤ d n := hd_anti (Nat.le_succ n)
+    nlinarith [hd_nonneg n, hd_nonneg (n + 1)]
+  have hc_sq : ∀ n, c n ^ 2 = d n ^ 2 - d (n + 1) ^ 2 := fun n ↦
+    Real.sq_sqrt (hc_nonneg n)
+  have hsum_sq_range : ∀ m N : ℕ,
+      ∑ k ∈ Finset.range N, c (m + k) ^ 2 = d m ^ 2 - d (m + N) ^ 2 := by
+    intro m N
+    induction N with
+    | zero => simp
+    | succ N ih =>
+      rw [Finset.sum_range_succ, ih, hc_sq (m + N)]
+      have hidx : m + N + 1 = m + (N + 1) := by omega
+      rw [hidx]
+      ring
+  have hmemℓp_shift : ∀ m : ℕ, Memℓp (fun k : ℕ ↦ c (m + k)) 2 := by
+    intro m
+    refine memℓp_gen ?_
+    have hsumm : Summable (fun k : ℕ ↦ c (m + k) ^ 2) := by
+      refine summable_of_sum_range_le (fun k ↦ sq_nonneg (c (m + k))) (c := d m ^ 2) fun N ↦ ?_
+      rw [hsum_sq_range m N]
+      linarith [sq_nonneg (d (m + N))]
+    simpa [Real.norm_eq_abs, sq_abs] using hsumm
+  have hsumm_H : ∀ m : ℕ, Summable (fun k : ℕ ↦ c (m + k) • e (m + k)) := by
+    intro m
+    have horth_shift : Orthonormal ℝ (fun k ↦ e (m + k)) :=
+      he_ortho.comp (fun k ↦ m + k) (add_right_injective m)
+    let Vm : ℕ → ℝ →ₗᵢ[ℝ] H := fun k ↦ LinearIsometry.toSpanSingleton ℝ H (horth_shift.1 k)
+    have hVm : OrthogonalFamily ℝ (fun _ : ℕ ↦ ℝ) Vm := horth_shift.orthogonalFamily
+    let f : lp (fun _ : ℕ ↦ ℝ) 2 := ⟨fun k ↦ c (m + k), hmemℓp_shift m⟩
+    simpa [Vm, LinearIsometry.toSpanSingleton_apply] using hVm.summable_of_lp f
+  have hnorm_tail : ∀ m : ℕ, ‖∑' k : ℕ, c (m + k) • e (m + k)‖ = d m := by
+    intro m
+    have horth_shift : Orthonormal ℝ (fun k ↦ e (m + k)) :=
+      he_ortho.comp (fun k ↦ m + k) (add_right_injective m)
+    let Vm : ℕ → ℝ →ₗᵢ[ℝ] H := fun k ↦ LinearIsometry.toSpanSingleton ℝ H (horth_shift.1 k)
+    have hVm : OrthogonalFamily ℝ (fun _ : ℕ ↦ ℝ) Vm := horth_shift.orthogonalFamily
+    let f : lp (fun _ : ℕ ↦ ℝ) 2 := ⟨fun k ↦ c (m + k), hmemℓp_shift m⟩
+    have hnorm_eq : ‖∑' k : ℕ, c (m + k) • e (m + k)‖ = ‖f‖ := by
+      simpa [Vm, LinearIsometry.toSpanSingleton_apply, OrthogonalFamily.linearIsometry_apply] using
+        hVm.linearIsometry.norm_map f
+    have hhasSum_sq : HasSum (fun k : ℕ ↦ c (m + k) ^ 2) (d m ^ 2) := by
+      refine (hasSum_iff_tendsto_nat_of_nonneg (fun k ↦ sq_nonneg _) _).mpr ?_
+      have ht :
+          Filter.Tendsto (fun N ↦ d (N + m) ^ 2) Filter.atTop (nhds ((0 : ℝ) ^ 2)) :=
+        (hd_tendsto.comp (Filter.tendsto_add_atTop_nat m)).pow 2
+      have ht2 :
+          Filter.Tendsto (fun N ↦ d m ^ 2 - d (m + N) ^ 2) Filter.atTop
+            (nhds (d m ^ 2 - 0 ^ 2)) := by
+        refine Filter.Tendsto.sub tendsto_const_nhds ?_
+        simpa [add_comm] using ht
+      simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero] at ht2
+      exact ht2.congr' (Filter.Eventually.of_forall fun N ↦ (hsum_sq_range m N).symm)
+    have hnorm_f_sq : ‖f‖ ^ 2 = d m ^ 2 := by
+      have H0 : 0 < (2 : ℝ≥0∞).toReal := by norm_num
+      have hhas : HasSum (fun k : ℕ ↦ ‖f k‖ ^ (2 : ℝ≥0∞).toReal) (‖f‖ ^ (2 : ℝ≥0∞).toReal) :=
+        lp.hasSum_norm H0 f
+      have hhas' : HasSum (fun k : ℕ ↦ c (m + k) ^ 2) (‖f‖ ^ 2) := by
+        simpa [f, Real.norm_eq_abs, sq_abs] using hhas
+      exact hhas'.unique hhasSum_sq
+    have hsq_eq : ‖∑' k : ℕ, c (m + k) • e (m + k)‖ ^ 2 = d m ^ 2 := by
+      rw [hnorm_eq, hnorm_f_sq]
+    nlinarith [norm_nonneg (∑' k : ℕ, c (m + k) • e (m + k)), hd_nonneg m]
+  let x : H := ∑' k : ℕ, c (0 + k) • e (0 + k)
+  refine ⟨x, fun m ↦ ?_⟩
+  let p : H := ∑ k ∈ Finset.range m, c k • e k
+  let r : H := ∑' k : ℕ, c (m + k) • e (m + k)
+  have hx_split : x = p + r := by
+    have hsp := ((hsumm_H 0).sum_add_tsum_nat_add m).symm
+    simpa [x, p, r, add_comm] using hsp
+  have hp_mem : p ∈ Y m := by
+    refine Submodule.sum_mem (Y m) fun k hk ↦ ?_
+    rw [Finset.mem_range] at hk
+    exact (Y m).smul_mem _ (hY_mono.monotone (Nat.succ_le_of_lt hk) (he_mem k))
+  have hr_orth : r ∈ (Y m)ᗮ := by
+    have hcl : IsClosed (((Y m)ᗮ : Submodule ℝ H) : Set H) := (Y m).isClosed_orthogonal
+    refine hcl.mem_of_tendsto (hsumm_H m).hasSum (Filter.Eventually.of_forall fun s ↦ ?_)
+    refine Submodule.sum_mem (Y m)ᗮ fun k _ ↦ (Y m).orthogonal.smul_mem _ ?_
+    exact Submodule.orthogonal_le (hY_mono.monotone (Nat.le_add_right m k)) (he_orth (m + k))
+  have hle : ∀ y ∈ Y m, ‖r‖ ≤ dist x y := by
+    intro y hy
+    have hpy : p - y ∈ Y m := (Y m).sub_mem hp_mem hy
+    have hinner : inner ℝ (p - y) r = 0 :=
+      (Submodule.mem_orthogonal (Y m) r).mp hr_orth (p - y) hpy
+    have hsq : ‖(p - y) + r‖ ^ 2 = ‖p - y‖ ^ 2 + ‖r‖ ^ 2 := by
+      rw [norm_add_sq_real, hinner]
+      ring
+    have heq : x - y = (p - y) + r := by rw [hx_split]; abel
+    rw [dist_eq_norm, heq]
+    have hsq_le : ‖r‖ ^ 2 ≤ ‖(p - y) + r‖ ^ 2 := by linarith [sq_nonneg ‖p - y‖]
+    nlinarith [norm_nonneg r, norm_nonneg ((p - y) + r)]
+  have heq_p : dist x p = ‖r‖ := by
+    rw [dist_eq_norm, hx_split, add_sub_cancel_left]
+  have hinf : Metric.infDist x (Y m : Set H) = ‖r‖ :=
+    le_antisymm (heq_p ▸ Metric.infDist_le_dist_of_mem hp_mem)
+      ((Metric.le_infDist ⟨0, (Y m).zero_mem⟩).mpr hle)
+  rw [hinf, hnorm_tail m]
+
+/-- Non-vacuity witness: the real Hilbert space `ℓ²(ℕ, ℝ)` satisfies Property `(B)`. -/
+theorem hasPropertyB_l2_nat : HasPropertyB ℝ (lp (fun _ : ℕ ↦ ℝ) 2) :=
+  hasPropertyB_of_innerProductSpace
+
+/-- Non-vacuity witness: `ℓ²(ℕ, ℝ)` satisfies dense-union Property `(B)`. -/
+theorem hasPropertyBDense_l2_nat : HasPropertyBDense ℝ (lp (fun _ : ℕ ↦ ℝ) 2) := by
+  rw [hasPropertyBDense_iff]
+  intro Y hY_mono hY_closed _ d hd_anti hd_nonneg hd_tendsto
+  exact (hasPropertyB_iff ℝ _).mp hasPropertyB_l2_nat Y hY_mono hY_closed d hd_anti hd_nonneg
+    hd_tendsto
+
+/-- Non-vacuity witness: `ℓ²(ℕ, ℝ)` satisfies Property `(B_f)`. -/
+theorem hasPropertyBf_l2_nat : HasPropertyBf ℝ (lp (fun _ : ℕ ↦ ℝ) 2) :=
+  hasPropertyBf_of_hasPropertyB hasPropertyB_l2_nat
+
+/-- Non-vacuity witness: `ℓ²(ℕ, ℝ)` satisfies positive-index Property `(B_f)`. -/
+theorem hasPropertyBfFromOne_l2_nat : HasPropertyBfFromOne ℝ (lp (fun _ : ℕ ↦ ℝ) 2) := by
+  rw [hasPropertyBfFromOne_iff]
+  intro Y hY0 hY_mono hY_closed N e he_anti he_nonneg
+  obtain ⟨x, hx_eq, hx_zero⟩ :=
+    (hasPropertyBf_iff ℝ _).mp hasPropertyBf_l2_nat Y hY0 hY_mono hY_closed N e he_anti he_nonneg
+  exact ⟨x, fun k _ ↦ hx_eq k, hx_zero⟩
+
+/-- Non-vacuity witness: `ℓ²(ℕ, ℝ)` satisfies the two-subspace unit-distance property
+`HasPropertyBPair`. -/
+theorem hasPropertyBPair_l2_nat : HasPropertyBPair ℝ (lp (fun _ : ℕ ↦ ℝ) 2) := by
+  rw [hasPropertyBPair_iff]
+  intro Y hY_closed _ hY_ne_top
+  have : CompleteSpace Y := hY_closed.isComplete.completeSpace_coe
+  have hsup : Y ⊔ Yᗮ = ⊤ := Submodule.sup_orthogonal_of_hasOrthogonalProjection
+  have hne : Yᗮ ≠ ⊥ := by
+    intro hbot
+    rw [hbot, sup_bot_eq] at hsup
+    exact hY_ne_top hsup
+  obtain ⟨w, hw_orth, hw_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
+  have hw_pos : 0 < ‖w‖ := norm_pos_iff.mpr hw_ne
+  let x : lp (fun _ : ℕ ↦ ℝ) 2 := ‖w‖⁻¹ • w
+  have hx_norm : ‖x‖ = 1 := by
+    dsimp [x]
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hw_pos), inv_mul_cancel₀ hw_pos.ne']
+  have hx_orth : x ∈ Yᗮ := Y.orthogonal.smul_mem _ hw_orth
+  refine ⟨x, hx_norm, le_antisymm ?_ ?_⟩
+  · simpa [dist_zero_right, hx_norm] using Metric.infDist_le_dist_of_mem (x := x) Y.zero_mem
+  · refine (Metric.le_infDist ⟨0, Y.zero_mem⟩).mpr fun y hy ↦ ?_
+    have hinner : inner ℝ (-y) x = 0 :=
+      (Submodule.mem_orthogonal Y x).mp hx_orth (-y) (Y.neg_mem hy)
+    have hsq : ‖-y + x‖ ^ 2 = ‖-y‖ ^ 2 + ‖x‖ ^ 2 := by
+      rw [norm_add_sq_real, hinner]
+      ring
+    have heq : x - y = -y + x := by abel
+    rw [dist_eq_norm, heq]
+    have hsq_le : ‖x‖ ^ 2 ≤ ‖-y + x‖ ^ 2 := by linarith [sq_nonneg ‖-y‖]
+    have hle_norm : ‖x‖ ≤ ‖-y + x‖ := by nlinarith [norm_nonneg x, norm_nonneg (-y + x)]
+    simpa [hx_norm] using hle_norm
+
+/-- Non-vacuity of the subspace quantifiers on `ℓ²(ℕ, ℝ)`: `ℓ²(ℕ, ℝ)` admits a strictly
+increasing sequence of closed subspaces starting at `⊥` with dense union. -/
+theorem exists_strictMono_closed_dense_l2_nat :
+    ∃ Y : ℕ → Submodule ℝ (lp (fun _ : ℕ ↦ ℝ) 2),
+      Y 0 = ⊥ ∧ StrictMono Y ∧ (∀ n, IsClosed (Y n : Set (lp (fun _ : ℕ ↦ ℝ) 2))) ∧
+        Dense (⋃ n : ℕ, (Y n : Set (lp (fun _ : ℕ ↦ ℝ) 2))) := by
+  let b : HilbertBasis ℕ ℝ (lp (fun _ : ℕ ↦ ℝ) 2) := default
+  let Y : ℕ → Submodule ℝ (lp (fun _ : ℕ ↦ ℝ) 2) := fun n ↦
+    Submodule.span ℝ ((Finset.range n : Set ℕ).image b)
+  refine ⟨Y, by simp [Y], strictMono_nat_of_lt_succ fun n ↦ ?_, fun n ↦ ?_, ?_⟩
+  · refine lt_of_le_of_ne (Submodule.span_mono ?_) ?_
+    · exact Set.image_mono (Finset.coe_subset.mpr (Finset.range_mono (Nat.le_succ n)))
+    · intro heq
+      have hmem : b n ∈ Y n := by
+        rw [heq]
+        exact Submodule.subset_span
+          ⟨n, Finset.mem_coe.mpr (Finset.mem_range.mpr (Nat.lt_succ_self n)), rfl⟩
+      have hperp : b n ∈ (Y n)ᗮ := by
+        refine (Submodule.mem_orthogonal (Y n) (b n)).mpr fun y hy ↦ ?_
+        induction hy using Submodule.span_induction with
+        | mem z hz =>
+          rcases hz with ⟨k, hk, rfl⟩
+          rw [Finset.mem_coe, Finset.mem_range] at hk
+          have hne : k ≠ n := hk.ne
+          simpa [hne] using (orthonormal_iff_ite.mp b.orthonormal) k n
+        | zero => simp
+        | add _ _ _ _ ih1 ih2 => rw [inner_add_left, ih1, ih2, add_zero]
+        | smul a _ _ ih => rw [inner_smul_left, ih, mul_zero]
+      have h0 : inner ℝ (b n) (b n) = 0 :=
+        (Submodule.mem_orthogonal (Y n) (b n)).mp hperp (b n) hmem
+      have h1 : inner ℝ (b n) (b n) = 1 := by
+        simpa using (orthonormal_iff_ite.mp b.orthonormal) n n
+      linarith
+  · have : FiniteDimensional ℝ (Y n) :=
+      FiniteDimensional.span_of_finite ℝ (Set.Finite.image b (Finset.range n).finite_toSet)
+    exact Submodule.isClosed_of_finiteDimensional (Y n)
+  · have hdense : (Submodule.span ℝ (Set.range b)).topologicalClosure = ⊤ := b.dense_span
+    rw [Dense]
+    intro x
+    have hx : x ∈ closure (Submodule.span ℝ (Set.range b) : Set (lp (fun _ : ℕ ↦ ℝ) 2)) := by
+      rw [← Submodule.topologicalClosure_coe, hdense]
+      exact Submodule.mem_top
+    refine closure_mono ?_ hx
+    intro z hz
+    rw [SetLike.mem_coe, Finsupp.mem_span_range_iff_exists_finsupp] at hz
+    rcases hz with ⟨c, rfl⟩
+    have hsub : ∀ i ∈ c.support, b i ∈ Y (c.support.sup id + 1) := by
+      intro i hi
+      exact Submodule.subset_span ⟨i, Finset.mem_coe.mpr
+        (Finset.mem_range.mpr (Nat.lt_succ_of_le (Finset.le_sup (f := id) hi))), rfl⟩
+    have hmem : c.sum (fun i a ↦ a • b i) ∈ Y (c.support.sup id + 1) :=
+      Submodule.sum_mem _ fun i hi ↦ (Y _).smul_mem _ (hsub i hi)
+    exact Set.mem_iUnion.mpr ⟨c.support.sup id + 1, hmem⟩
+
+end HilbertWitnesses
 
 end Papers.arxiv_2509_16344

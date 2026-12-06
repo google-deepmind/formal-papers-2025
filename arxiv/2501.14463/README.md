@@ -19,14 +19,15 @@ under standard Lean axioms with zero `sorry`.
 ### 1. Identity Membership in `K` in Lemma 2.10 (`main.tex:395–403`)
 
 - **Source text**: Given nonempty finite subsets $K, F \Subset G$ with $K$ symmetric, there exists
-  $U \subset F$ such that $|U| \ge |F| / |K|^2$ and $(g K) \cap (h K) = \varnothing$ for distinct
-  $g, h \in U$. The proof chooses a maximal separated subset $U \subset F$ and claims
-  $F \subset U K^2$.
-- **Observation**: If $1_G \notin K$, the translate $u K$ need not contain $u$, so maximality of a
-  separated subset $U \subset F$ gives $F \subset U \cup U K K^{-1}$ rather than $F \subset U K^2$.
-  On $G = \mathbb{Z}/2\mathbb{Z}$ with $K = \{1\}$ (symmetric, with $1_G = 0 \notin K$ and
-  $|K| = 1$) and $F = \{0, 1\}$, we have $(0 + K) \cap (1 + K) = \{1\} \neq \varnothing$, so any
-  subset $U \subset F$ with pairwise disjoint translates $\{u + K\}_{u \in U}$ has $|U| \le 1 < 2 = |F| / |K|^2$
+  $U \subset F$ with $|U||K| \ge |F|$ such that $(\{g\})_{g \in U}$ is $K$-separated
+  ($g K \cap (U \smallsetminus \{g\}) = \varnothing$ for all $g \in U$). The proof chooses a
+  maximal $K$-separated subset $U \subset F$ and claims $F \subset U K$.
+- **Observation**: If $1_G \notin K$, an element $u \in U$ need not belong to $u K$, so maximality
+  of $U \subset F$ only gives $F \subset U \cup U K$ rather than $F \subset U K$.
+  On $G = \mathbb{Z}/2\mathbb{Z}$ with $K = \{1\}$ (nonempty and symmetric, with $1_G = 0 \notin K$
+  and $|K| = 1$) and $F = \{0, 1\}$, we have $0 + K = \{1\} \subset F \smallsetminus \{0\}$ and
+  $1 + K = \{0\} \subset F \smallsetminus \{1\}$, so any $K$-separated subset $U \subset F$ has
+  $|U| \le 1$, giving $|U||K| \le 1 < 2 = |F|$
   (`not_lem_separated_subset_without_one_mem` in `StronglyIrreducible.lean`).
 - **Formalization**: `lem_separated_subset` (`StronglyIrreducible.lean`) adds the hypothesis
   `1 ∈ K`. In the downstream application (`prop_lang_exponential` and `prop_lang_two_pow`,
@@ -40,19 +41,19 @@ under standard Lean axioms with zero `sorry`.
 ### 2. Boundary Sinks in the Rigid Cone Example 2.16 (`main.tex:477–592`)
 
 - **Source text**: On $F_2 = \langle a, b \rangle$ with alphabet $A = \{a, a^{-1}, b, b^{-1}\}$,
-  line 478 defines $X \subset A^{F_2}$ by a 4-element forbidden list requiring arrows across every
-  generator edge $(g, g s)$ not to point away from each other:
-  $x(g) = s \implies x(g s) \neq s^{-1}$. The example claims that every configuration in $X$ has a
-  unique sink or infinite geodesic ray toward which all arrows point, deducing that $X$ is minimal
-  and $\mathrm{Aut}(X)$ is trivial.
-- **Observation**: Prohibiting only outward-pointing pairs $(x(g) = s,\; x(g s) = s^{-1})$ still
-  permits two adjacent vertices to point toward each other across their shared edge (`edgeSinkConfig t`
-  in `Examples.lean`, where every vertex steps along the first edge of its geodesic toward a fixed
-  generator edge, creating a 2-cycle sink across that edge). Such configurations form a proper
-  countable closed shift-invariant subset inside `rawConeSubshift`, so `rawConeSubshift` is neither
-  minimal (`not_minimal_rawConeSubshift`) nor rigid (`nontrivial_autSubshift_rawConeSubshift`).
+  line 478 defines $X \subset A^{F_2}$ by the rule: for every $g \in F_2$, if $x(g) = t$, then
+  $x(g s) = s^{-1}$ for every $s \in A \smallsetminus \{t\}$. The example claims that every
+  configuration in $X$ has a unique sink or infinite geodesic ray toward which all arrows point,
+  deducing that $X$ is minimal and $\mathrm{Aut}(X)$ is trivial.
+- **Observation**: Requiring only the one-way implication ($s \neq x(g) \implies x(g s) = s^{-1}$)
+  still permits $x(g) = t$ and $x(g t) = t^{-1}$ simultaneously—that is, two adjacent vertices
+  pointing toward each other across their shared edge (`edgeSinkConfig t` in `Examples.lean`, where
+  $x(1) = t$ and every non-identity vertex points along its geodesic back toward $1$, creating a
+  2-cycle sink across $(1, t)$). Consequently, `rawConeSubshift` is neither minimal
+  (`not_minimal_rawConeSubshift`) nor rigid (`nontrivial_autSubshift_rawConeSubshift`, via the
+  local involution swapping inward-sink labels).
 - **Formalization**: `Examples.lean` formalizes both `rawConeSubshift` (`main.tex:478`) with its
-  counterexample theorems and the local radius-2 SFT `coneSubshift` ruling out 2-edge sinks,
+  counterexample theorems and the local radius-2 SFT `coneSubshift` (`x (g * s) = s⁻¹ ↔ s ≠ x g`),
   establishing SFT structure (`coneSubshift_isOfFiniteType`), uncountability
   (`not_countable_coneSubshift`), minimality (`minimal_coneSubshift`), and triviality of the
   automorphism group (`subsingleton_autSubshift_coneSubshift`).
@@ -63,8 +64,9 @@ under standard Lean axioms with zero `sorry`.
 
 - **Source text**: Proposition 2.19(2) (`main.tex:630`) states that if
   $X \subset A^G$ is strongly irreducible with constant $K \subset H \le G$, then
-  $\mathrm{Fix}(X|_H) = \mathrm{Fix}(X)$. In `main.tex:638`, the proof evaluates $(h y)(1_G)$ as
-  $x(g h^{-1})$ for $y = g^{-1} x$, whereas $(h (g^{-1} x))(1_G) = (g^{-1} x)(h^{-1}) = x(g h^{-1})$
+  $\mathrm{Fix}(X|_H) = \mathrm{Fix}(X)$. In `main.tex:638`, assuming $(h x)(g) \neq x(g)$
+  (i.e., $x(h^{-1} g) \neq x(g)$), the proof sets $y = g^{-1} x$ and claims
+  $(h y)(1_G) \neq y(1_G)$, whereas $(h (g^{-1} x))(1_G) = (g^{-1} x)(h^{-1}) = x(g h^{-1})$
   tests invariance of $x$ under the conjugate $g h g^{-1}$ rather than $h$. Observation 3.15
   (`main.tex:924–928`) uses $\mathrm{Fix}(X|_H) = \mathrm{Fix}(X)$ to identify markers on $X|_H$
   with $H$-supported markers on $X$.
@@ -194,51 +196,52 @@ under standard Lean axioms with zero `sorry`.
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (including `## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Scope, Foundations & Megatheorem Disclosure
+## Scope & Foundations
 
-All declarations live in `namespace Papers.arxiv_2501_14463` and are exported through the root
-module `Papers/arxiv_2501_14463.lean` with zero `sorry`:
+All declarations live in `namespace Papers.arxiv_2501_14463` across the standalone modules under
+`Papers/arxiv_2501_14463/` with zero `sorry`. Every result in this package is **proved
+unconditionally under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with
+zero external megatheorem axioms:
 
-1. **Results proved unconditionally under standard Lean axioms** (`propext`, `Classical.choice`,
-   `Quot.sound`):
-   - **Main Theorem A (`thm_ryan`, `thm_ryan_of_isFaithful`)**: generalized Ryan's theorem
-     identifying $Z(\mathrm{Aut}(X)) \cong Z(G / \mathrm{Fix}(X))$ for every nonempty strongly
-     irreducible subshift $X$ on an infinite group $G$, together with the negative answer to
-     Hochman's question (`cor_hochman_answer`, `not_nonempty_aut_fullShift_zm_mulEquiv_zn`).
-   - **Main Theorem B (`thm_roots_of_shift_in_groups`)**: for any infinite group $G$ admitting an
-     epimorphism $\psi : G \to \mathbb{Z}$ with $\psi(Z(G)) = \mathbb{Z}$ and any $n \ge 2$,
-     $\mathrm{Aut}(\{1,\dots,n^k\}^G) \cong \mathrm{Aut}(\{1,\dots,n^\ell\}^G) \iff k = \ell$
-     (including the full algebraic walk-trace proof of `lem_algebraic_roots`).
-   - **Main Theorem C (`thm_embedding_Z`, `thm_embedding_Z_part_one`, `thm_embedding_Z_part_two`)**:
-     embeddings $\mathrm{Aut}(A^{\mathbb{Z}}) \hookrightarrow \mathrm{Aut}(X)$ when $G$ has an
-     element of infinite order, and $\mathrm{Aut}(A^{F_k}) \hookrightarrow \mathrm{Aut}(X)$ when
-     $F_2$ embeds into $G$, for every non-trivial strongly irreducible $G$-subshift $X$.
-   - **Main Theorem D, Part (1) (`thm_embedding_F2_part_one`, `thm_embeddingF2_finitely_gen_part_one`)**:
-     embedding $\mathrm{Aut}(A^{\mathbb{Z}}) \hookrightarrow \mathrm{Aut}(X)$ for every non-trivial
-     strongly irreducible $G$-subshift $X$ with the strong TMP on any non-locally-finite group $G$
-     (using ShortLex bi-infinite geodesics and Justin's linear word-growth theorem from
-     `PaperLib.GroupTheory.Growth.LinearGrowth`), together with the local-finiteness necessity
-     theorems (`isOfFinOrder_aut_fullShift_of_isLocallyFinite`,
-     `not_exists_aut_fullShift_Z_embed_of_isLocallyFinite`), full-shift subgroup universality on
-     non-abelian free groups (`cor_embed_fullShift_freeGroup_universal`), and the Section 7
-     property `(♡)` embedding (`thm_embedding_Z_of_hasPropertyHeart`).
-   - **Main Theorem E (`thm_markers`, `thm_markers_for_G_fg`, `thm_markers_locally_finite`)**:
-     every nonempty strongly irreducible subshift on an infinite group is markable, with linear
-     $(B(r), B(37r))$ marker scale on finitely generated infinite groups.
-   - **Generalized Ward's Theorem (`prop_generalized_ward`, `cor_generalized_ward`)**: every finite
-     group embeds into $\mathrm{Aut}(X)$ for any non-trivial strongly irreducible subshift $X$ on
-     an infinite group $G$, including infinite locally finite groups.
-   - **Lemma 6.5 (`lem_fat_nonamenable`)** and Whyte's converse (`not_hasFoelnerSets_of_hasTranslationLikeAction_freeGroup`).
-
-2. **Single external megatheorem dependency (Section 6.2 / Main Theorem D, Part (2) only)**:
-   - Whyte's forward theorem (K. Whyte, *Amenability, bi-Lipschitz equivalence, and the von Neumann
-     conjecture*, Duke Math. J. 99(1), 1999, 93–112, Theorem 6.1) is imported via the registered
-     `PaperLib` megatheorem `Group.whyte_not_hasFoelnerSets_hasTranslationLike_freeGroup` in
-     `PaperLib.GroupTheory.Amenable.TranslationLike`.
-   - Within this package, that megatheorem is used only in `thm_whyte_1999`
-     (`thm_whyte_1999_amenable`), `lem_fat_whyte` (`lem_fat_whyte_of_not_amenable`),
-     `thm_embeddingF2_finitely_gen_part_two` (`thm_embeddingF2_finitely_gen`), and
-     `thm_embedding_F2_part_two` (`thm_embedding_F2_part_two_amenable`, `thm_embedding_F2`).
+- **Main Theorem A (`thm_ryan`, `thm_ryan_of_isFaithful`)**: generalized Ryan's theorem
+  identifying $Z(\mathrm{Aut}(X)) \cong Z(G / \mathrm{Fix}(X))$ for every nonempty strongly
+  irreducible subshift $X$ on an infinite group $G$, together with the negative answer to
+  Hochman's question (`cor_hochman_answer`, `not_nonempty_aut_fullShift_zm_mulEquiv_zn`).
+- **Main Theorem B (`thm_roots_of_shift_in_groups`)**: for any group $G$ admitting a homomorphism
+  $\psi : G \to \mathbb{Z}$ with $\psi(Z(G)) = \mathbb{Z}$ (which automatically implies $G$ is
+  infinite) and any $n \ge 2$,
+  $\mathrm{Aut}(\{1,\dots,n^k\}^G) \cong \mathrm{Aut}(\{1,\dots,n^\ell\}^G) \iff k = \ell$
+  (including the full algebraic walk-trace proof of `lem_algebraic_roots`).
+- **Main Theorem C (`thm_embedding_Z`, `thm_embedding_Z_part_one`, `thm_embedding_Z_part_two`)**:
+  embeddings $\mathrm{Aut}(A^{\mathbb{Z}}) \hookrightarrow \mathrm{Aut}(X)$ when $G$ has an
+  element of infinite order, and $\mathrm{Aut}(A^{F_k}) \hookrightarrow \mathrm{Aut}(X)$ when
+  $F_2$ embeds into $G$, for every non-trivial strongly irreducible $G$-subshift $X$.
+- **Main Theorem D, Part (1) (`thm_embedding_F2_part_one`, `thm_embeddingF2_finitely_gen_part_one`)**:
+  embedding $\mathrm{Aut}(A^{\mathbb{Z}}) \hookrightarrow \mathrm{Aut}(X)$ for every non-trivial
+  strongly irreducible $G$-subshift $X$ with the strong TMP on any non-locally-finite group $G$
+  (using ShortLex bi-infinite geodesics and Justin's linear word-growth theorem from
+  `PaperLib.GroupTheory.Growth.LinearGrowth`), together with the local-finiteness necessity
+  theorems (`isOfFinOrder_aut_fullShift_of_isLocallyFinite`,
+  `not_exists_aut_fullShift_Z_embed_of_isLocallyFinite`), full-shift subgroup universality on
+  non-abelian free groups (`cor_embed_fullShift_freeGroup_universal`), and the Section 7
+  property `(♡)` embedding (`thm_embedding_Z_of_hasPropertyHeart`).
+- **Main Theorem D, Part (2) (`thm_embedding_F2_part_two`, `thm_embeddingF2_finitely_gen_part_two`,
+  `thm_whyte_1999`, `lem_fat_whyte`)**: embedding
+  $\mathrm{Aut}(A^{F_k}) \hookrightarrow \mathrm{Aut}(X)$ for every non-trivial strongly
+  irreducible $G$-subshift $X$ with the strong TMP on any nonamenable group $G$, using Whyte's
+  1999 theorem (K. Whyte, *Duke Math. J.* 99(1), 1999, 93–112, Theorem 6.1), proved
+  unconditionally under standard Lean axioms as
+  `Group.whyte_not_hasFoelnerSets_hasTranslationLike_freeGroup` in
+  `PaperLib.GroupTheory.Amenable.TranslationLike`.
+- **Main Theorem E (`thm_markers`, `thm_markers_for_G_fg`, `thm_markers_locally_finite`)**:
+  every nonempty strongly irreducible subshift on an infinite group is markable, with linear
+  $(B(r), B(37r))$ marker scale on finitely generated infinite groups.
+- **Generalized Ward's Theorem (`prop_generalized_ward`, `cor_generalized_ward`)**: every finite
+  group embeds into $\mathrm{Aut}(X)$ for any non-trivial strongly irreducible subshift $X$ on
+  an infinite group $G$, including infinite locally finite groups.
+- **Lemma 6.5 (`lem_fat_nonamenable`)** and Whyte's converse
+  (`Group.not_hasFoelnerSets_of_hasTranslationLikeAction_freeGroup` in
+  `PaperLib.GroupTheory.Amenable.TranslationLike`).
 
 ## Module Map & Source Correspondence
 
@@ -248,7 +251,7 @@ module `Papers/arxiv_2501_14463.lean` with zero `sorry`:
 | `StronglyIrreducible.lean` | §2.3 (`L348–422`) | `IsKDisjoint`, `IsStronglyIrreducibleWith`, `IsStronglyIrreducible`, `lem_k_irreducible_main`, `lem_fix_subset_const`, `lem_separated_subset`, `not_lem_separated_subset_without_one_mem`, `prop_lang_exponential`, `prop_lang_two_pow` |
 | `Automorphisms.lean` | §2.4 (`L444–624`) | `EndSubshift`, `thm_curtis_lyndon_hedlund`, `AutSubshift`, `countable_autSubshift`, `rightShiftHom`, `prop_G_embeds_in_aut_fullShift`, `centralRightShiftAut`, `centerQuotShiftHom`, `prop_center_quotient_embeds_in_center_aut`, `thm_residually_finite_aut`, `thm_residually_finite_fullShift_iff` |
 | `SubshiftRestrictions.lean` | §2.4 (`L625–655`) | `restrictSubshift`, `prop_basic_SI_one`, `fixSubgroup_eq_normalCore_restrictSubshift`, `map_fixSubgroup_restrictSubshift_eq_of_witness`, `not_prop_basic_SI_two_perm3`, `prop_basic_SI_three`, `prop_basic_SI_four`, `prop_basic_SI_five`, `extendAutHom`, `prop_basic_SI_six` |
-| `Examples.lean` | §§2.3, 2.4, 5.1, 7 | `torsionFixSubshift`, `rawConeSubshift`, `not_minimal_rawConeSubshift`, `nontrivial_autSubshift_rawConeSubshift`, `coneSubshift`, `not_countable_coneSubshift`, `minimal_coneSubshift`, `subsingleton_autSubshift_coneSubshift`, `finiteRyanSubshift`, `aut_finiteRyanSubshift_mulEquiv`, `center_aut_finiteRyanSubshift_mulEquiv`, `HasPropertyHeartWith`, `HasPropertyHeart`, `hasPropertyHeartWith_one_iff_exists_not_isOfFinOrder` |
+| `Examples.lean` | §§2.3, 2.4, 5, 7 | `torsionFixSubshift`, `rawConeSubshift`, `not_minimal_rawConeSubshift`, `nontrivial_autSubshift_rawConeSubshift`, `coneSubshift`, `not_countable_coneSubshift`, `minimal_coneSubshift`, `subsingleton_autSubshift_coneSubshift`, `finiteRyanSubshift`, `aut_finiteRyanSubshift_mulEquiv`, `center_aut_finiteRyanSubshift_mulEquiv`, `HasPropertyHeartWith`, `HasPropertyHeart`, `hasPropertyHeartWith_one_iff_exists_not_isOfFinOrder` |
 | `Markers.lean` | §§3.1–3.2 (`L660–778`) | `IsGOverlapping`, `obs_monotony_of_overlappings`, `obs_patterns_with_overlappings`, `IsMarker`, `IsMarkable`, `obs_markers_can_be_completed`, `prop_alternative_notions_for_markers`, `z2VerticalSubshift`, `wordRing`, `lem_most_very_ugliest` |
 | `MarkersFG.lean` | §3.2 (`L779–883`) | `rightFixSubgroup`, `IsRightFixWitness`, `exists_rightFixWitness_wordBall`, `ncard_isGOverlapping_wordRing_le`, `not_long_range_disjoint_midpoint_freeGroup`, `not_mid_range_embed_int`, `not_mid_range_shift_non_overlapping_freeGroup`, `not_short_range_proof_perm3`, `not_short_range_radius_eq` |
 | `MarkersFGRange.lean` | §§3.1–3.3 (`L720–921`) | `lem_long_range_markers`, `lem_mid_range_markers_comm`, `lem_short_range_markers_comm`, `prop_non_overlapping_multiuso`, `thm_markers_for_G_fg` |
@@ -260,10 +263,3 @@ module `Papers/arxiv_2501_14463.lean` with zero `sorry`:
 | `ConveyorBelt.lean` | §6 (`L1440–1693`) | `embedFullShiftAutOfGroupInj`, `obs_trivial_embedding_when_group_and_alphabet_is_same`, `conveyorEquiv`, `conveyorTape`, `conveyorPsi`, `prop_embed_Z_easy`, `prop_embed_Z_easy_fullShiftAut` |
 | `EmbeddingFreeGroup.lean` | §§1, 6.1 (`L231–236, 1694–1795`) | `freeGroupEmbedFin2`, `freeGroupEmbedFin2_injective`, `lem_fat_free_group`, `EggConveyorLens`, `eggConveyorHom`, `eggConveyorHom_injective_of_witness`, `thm_embedding_Z_countable`, `thm_embedding_Z`, `thm_embedding_Z_fullShiftAut` |
 | `EmbeddingNonamenable.lean` | §§1, 6.2, 7 (`L246–255, 1805–2012`) | `IsWordSeparated`, `IsWordCovering`, `lem_fat_nonamenable`, `thm_whyte_1999`, `lem_fat_whyte`, `thm_embeddingF2_finitely_gen`, `thm_embedding_F2`, `isOfFinOrder_aut_fullShift_of_isLocallyFinite`, `cor_embed_fullShift_Z_of_not_locallyFinite`, `cor_embed_fullShift_freeGroup_universal`, `thm_embedding_Z_of_hasPropertyHeart` |
-
-## Statement Discrepancies & Formalization Notes
-
-Several intermediate lemmas, examples, and non-abelian proof steps in `arXiv:2501.14463v1` involve
-minor omitted hypotheses or boundary/conjugacy subtleties that do not affect the five main theorems.
-Each is documented in [Formalization Notes](#formalization-notes) alongside an explicit counterexample to the literal
-unqualified step and a sharp repaired formulation proved under standard Lean axioms.

@@ -235,6 +235,9 @@ def IsBestImpResult (R_c : Finset (AlignedTuple n m)) (W : AlignedTuple n m → 
     (R_f : Finset (AlignedTuple n m)) : Prop :=
   ∃ s A, IsBestImpTrace R_c W s A ∧ A (Fin.last s) = R_f
 
+attribute [nolint defsWithUnderscore] IsGreedyPacking greedyInit clawNeighbors IsClaw
+  IsBestImpStep IsBestImpTerminal IsBestImpTrace IsBestImpResult
+
 end BestImpDefs
 
 section Termination

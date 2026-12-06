@@ -30,11 +30,12 @@ $\mathcal{A} u = b$.
 
 ## Main declarations
 
-- `IsPPSplitting`: positive semidefinite/positive semidefinite splitting
+- `isAccretive_of_posSemidef`, `isStrictlyAccretive_of_posDef`, `isAccretive_zero`,
+  `IsPPSplitting`: positive semidefinite/positive semidefinite splitting
   $\mathcal{A} = \mathcal{P}_1 + \mathcal{P}_2$, built directly on `Matrix.IsAccretive` (PSD) and
   `Matrix.IsStrictlyAccretive` (PD), together with the auxiliary splittings
-  $\mathcal{A} = (\Sigma + \mathcal{P}_2) - (\Sigma - \mathcal{P}_1) =
-  (\Sigma + \mathcal{P}_1) - (\Sigma - \mathcal{P}_2)$.
+  $\mathcal{A} = (\Sigma + \mathcal{P}_1) - (\Sigma - \mathcal{P}_2) =
+  (\Sigma + \mathcal{P}_2) - (\Sigma - \mathcal{P}_1)$.
 - `ppsHalfStep`, `ppsStep`, `ppsIterMatrix`, `ppsConstVec`: the two-step PPS iteration, the
   iteration matrix $\Gamma_{\mathrm{PPS}}$, and elimination of $u^{k+1/2}$.
 - `tildeMat`, `tildePlus`, `tildeMinus`: normalized matrices via Mathlib's `CFC.sqrt Sigma`
@@ -52,15 +53,12 @@ $\mathcal{A} u = b$.
 
 - `NMTA0134.tex` (`arXiv:2503.02361v2`):
   - Section 1: PSD/PD definitions via `Matrix.IsAccretive` and `Matrix.IsStrictlyAccretive`.
-  - Section 2, Equations (2.1)–(2.2): `IsPPSplitting`, auxiliary splittings, `ppsHalfStep`,
-    `ppsStep` (note: `ppsHalfStep`/`ppsStep`/`ppsIterMatrix`/`ppsM`/`ppsN`/`ppsPrecond`
-    parameterize `(P₁, P₂)` in the `arXiv:2503.02361v1` order, which corresponds to `(P₂, P₁)` in
-    `NMTA0134.tex`; equivalence holds by `IsPPSplitting.symm` and
-    `spectralRadius_ppsIterMatrix_swap`).
+  - Section 2, Equations (2)–(3): `IsPPSplitting`, auxiliary splittings, `ppsHalfStep`,
+    `ppsStep`.
   - Section 2: PHSS, EPSS, SS, HSS, PSS, NSS, and GHSS specialization theorems.
-  - Section 2, Equations (2.3)–(2.6): `ppsIterMatrix`, `ppsConstVec`,
+  - Section 2, Equations (5)–(8): `ppsIterMatrix`, `ppsConstVec`,
     `ppsStep_eq_ppsIterMatrix_mulVec_add`, `tildeMat` (via `CFC.sqrt`), and similarity formulas.
-  - Section 2, Equations (2.7)–(2.8): `ppsM`, `ppsN`, `ppsPrecond`, `isMatrixSplitting_pps`,
+  - Section 2, Equations (9)–(10): `ppsM`, `ppsN`, `ppsPrecond`, `isMatrixSplitting_pps`,
     `ppsIterMatrix_eq_splittingIterMatrix`, `ppsStep_eq_splittingStep`, and
     `forall_tendsto_ppsStep_iff_spectralRadius_lt_one`.
   - Section 3 (normalized similarity): `tildePlus`, `tildeMinus`,
@@ -232,8 +230,8 @@ def IsPPSplitting (A P₁ P₂ : Matrix ι ι ℂ) : Prop :=
 theorem isPPSplitting_def (A P₁ P₂ : Matrix ι ι ℂ) :
     IsPPSplitting A P₁ P₂ ↔ A = P₁ + P₂ ∧ P₁.IsAccretive ∧ P₂.IsAccretive := by rfl
 
-/-- Simplification characterization of `IsPPSplitting`. -/
-@[simp, grind =] theorem isPPSplitting_iff {A P₁ P₂ : Matrix ι ι ℂ} :
+/-- Characterization of `IsPPSplitting`. -/
+@[grind =] theorem isPPSplitting_iff {A P₁ P₂ : Matrix ι ι ℂ} :
     IsPPSplitting A P₁ P₂ ↔ A = P₁ + P₂ ∧ P₁.IsAccretive ∧ P₂.IsAccretive := by rfl
 
 /-- A PP splitting satisfies `A = P₁ + P₂`. -/
@@ -267,27 +265,27 @@ theorem IsPPSplitting.isUnit_add_right {A P₁ P₂ Sigma : Matrix ι ι ℂ}
     (h : IsPPSplitting A P₁ P₂) (hSigma : Sigma.PosDef) : IsUnit (Sigma + P₂) :=
   isUnit_posDef_add_isAccretive hSigma h.isAccretive_right
 
-/-- First auxiliary splitting identity `A = (Sigma + P₂) - (Sigma - P₁)`. -/
+/-- First auxiliary splitting identity `A = (Sigma + P₁) - (Sigma - P₂)`. -/
 theorem IsPPSplitting.eq_sub_left {A P₁ P₂ : Matrix ι ι ℂ} (h : IsPPSplitting A P₁ P₂)
-    (Sigma : Matrix ι ι ℂ) : A = (Sigma + P₂) - (Sigma - P₁) := by
-  rw [h.eq_add, add_comm P₁ P₂]; abel
-
-/-- Second auxiliary splitting identity `A = (Sigma + P₁) - (Sigma - P₂)`. -/
-theorem IsPPSplitting.eq_sub_right {A P₁ P₂ : Matrix ι ι ℂ} (h : IsPPSplitting A P₁ P₂)
     (Sigma : Matrix ι ι ℂ) : A = (Sigma + P₁) - (Sigma - P₂) := by
   rw [h.eq_add]; abel
+
+/-- Second auxiliary splitting identity `A = (Sigma + P₂) - (Sigma - P₁)`. -/
+theorem IsPPSplitting.eq_sub_right {A P₁ P₂ : Matrix ι ι ℂ} (h : IsPPSplitting A P₁ P₂)
+    (Sigma : Matrix ι ι ℂ) : A = (Sigma + P₂) - (Sigma - P₁) := by
+  rw [h.eq_add, add_comm P₁ P₂]; abel
 
 /-- First auxiliary `Matrix.IsMatrixSplitting` associated with the half-step of PPS. -/
 theorem IsPPSplitting.isMatrixSplitting_left {A P₁ P₂ Sigma : Matrix ι ι ℂ}
     (h : IsPPSplitting A P₁ P₂) (hSigma : Sigma.PosDef) :
-    A.IsMatrixSplitting (Sigma + P₂) (Sigma - P₁) :=
-  A.isMatrixSplitting_iff.mpr ⟨h.isUnit_add_right hSigma, h.eq_sub_left Sigma⟩
+    A.IsMatrixSplitting (Sigma + P₁) (Sigma - P₂) :=
+  A.isMatrixSplitting_iff.mpr ⟨h.isUnit_add_left hSigma, h.eq_sub_left Sigma⟩
 
 /-- Second auxiliary `Matrix.IsMatrixSplitting` associated with the full step of PPS. -/
 theorem IsPPSplitting.isMatrixSplitting_right {A P₁ P₂ Sigma : Matrix ι ι ℂ}
     (h : IsPPSplitting A P₁ P₂) (hSigma : Sigma.PosDef) :
-    A.IsMatrixSplitting (Sigma + P₁) (Sigma - P₂) :=
-  A.isMatrixSplitting_iff.mpr ⟨h.isUnit_add_left hSigma, h.eq_sub_right Sigma⟩
+    A.IsMatrixSplitting (Sigma + P₂) (Sigma - P₁) :=
+  A.isMatrixSplitting_iff.mpr ⟨h.isUnit_add_right hSigma, h.eq_sub_right Sigma⟩
 
 end PPSplitting
 
@@ -295,90 +293,90 @@ section Iteration
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Half-step map `u ↦ (Sigma + P₂)⁻¹ *ᵥ ((Sigma - P₁) *ᵥ u + b)` of the PPS iteration. -/
+/-- Half-step map `u ↦ (Sigma + P₁)⁻¹ *ᵥ ((Sigma - P₂) *ᵥ u + b)` of the PPS iteration. -/
 noncomputable def ppsHalfStep (Sigma P₁ P₂ : Matrix ι ι ℂ) (b u : ι → ℂ) : ι → ℂ :=
-  (Sigma + P₂)⁻¹ *ᵥ ((Sigma - P₁) *ᵥ u + b)
+  (Sigma + P₁)⁻¹ *ᵥ ((Sigma - P₂) *ᵥ u + b)
 
 /-- Definitional formula for `ppsHalfStep`. -/
 theorem ppsHalfStep_def (Sigma P₁ P₂ : Matrix ι ι ℂ) (b u : ι → ℂ) :
-    ppsHalfStep Sigma P₁ P₂ b u = (Sigma + P₂)⁻¹ *ᵥ ((Sigma - P₁) *ᵥ u + b) := by rfl
+    ppsHalfStep Sigma P₁ P₂ b u = (Sigma + P₁)⁻¹ *ᵥ ((Sigma - P₂) *ᵥ u + b) := by rfl
 
-/-- Evaluating `ppsHalfStep` at `u = 0` yields `(Sigma + P₂)⁻¹ *ᵥ b`. -/
+/-- Evaluating `ppsHalfStep` at `u = 0` yields `(Sigma + P₁)⁻¹ *ᵥ b`. -/
 @[simp, grind =] theorem ppsHalfStep_zero_vec (Sigma P₁ P₂ : Matrix ι ι ℂ) (b : ι → ℂ) :
-    ppsHalfStep Sigma P₁ P₂ b 0 = (Sigma + P₂)⁻¹ *ᵥ b := by simp [ppsHalfStep_def]
+    ppsHalfStep Sigma P₁ P₂ b 0 = (Sigma + P₁)⁻¹ *ᵥ b := by simp [ppsHalfStep_def]
 
-/-- `ppsHalfStep` agrees with `Matrix.splittingStep (Sigma + P₂) (Sigma - P₁)`. -/
+/-- `ppsHalfStep` agrees with `Matrix.splittingStep (Sigma + P₁) (Sigma - P₂)`. -/
 theorem ppsHalfStep_eq_splittingStep (Sigma P₁ P₂ : Matrix ι ι ℂ) (b u : ι → ℂ) :
-    ppsHalfStep Sigma P₁ P₂ b u = Matrix.splittingStep (Sigma + P₂) (Sigma - P₁) b u := by
+    ppsHalfStep Sigma P₁ P₂ b u = Matrix.splittingStep (Sigma + P₁) (Sigma - P₂) b u := by
   rw [ppsHalfStep_def, Matrix.splittingStep_def]
 
-/-- Full-step map `u ↦ (Sigma + P₁)⁻¹ *ᵥ ((Sigma - P₂) *ᵥ ppsHalfStep Sigma P₁ P₂ b u + b)`
+/-- Full-step map `u ↦ (Sigma + P₂)⁻¹ *ᵥ ((Sigma - P₁) *ᵥ ppsHalfStep Sigma P₁ P₂ b u + b)`
 of the PPS iteration. -/
 noncomputable def ppsStep (Sigma P₁ P₂ : Matrix ι ι ℂ) (b u : ι → ℂ) : ι → ℂ :=
-  (Sigma + P₁)⁻¹ *ᵥ ((Sigma - P₂) *ᵥ ppsHalfStep Sigma P₁ P₂ b u + b)
+  (Sigma + P₂)⁻¹ *ᵥ ((Sigma - P₁) *ᵥ ppsHalfStep Sigma P₁ P₂ b u + b)
 
 /-- Definitional formula for `ppsStep`. -/
 theorem ppsStep_def (Sigma P₁ P₂ : Matrix ι ι ℂ) (b u : ι → ℂ) :
     ppsStep Sigma P₁ P₂ b u =
-      (Sigma + P₁)⁻¹ *ᵥ ((Sigma - P₂) *ᵥ ppsHalfStep Sigma P₁ P₂ b u + b) := by rfl
+      (Sigma + P₂)⁻¹ *ᵥ ((Sigma - P₁) *ᵥ ppsHalfStep Sigma P₁ P₂ b u + b) := by rfl
 
 /-- `ppsStep` as the composition of the two auxiliary `Matrix.splittingStep` maps. -/
 theorem ppsStep_eq_splittingStep_comp (Sigma P₁ P₂ : Matrix ι ι ℂ) (b u : ι → ℂ) :
     ppsStep Sigma P₁ P₂ b u =
-      Matrix.splittingStep (Sigma + P₁) (Sigma - P₂) b
-        (Matrix.splittingStep (Sigma + P₂) (Sigma - P₁) b u) := by
+      Matrix.splittingStep (Sigma + P₂) (Sigma - P₁) b
+        (Matrix.splittingStep (Sigma + P₁) (Sigma - P₂) b u) := by
   rw [ppsStep_def, ppsHalfStep_def]; simp only [Matrix.splittingStep_def]
 
-/-- The PPS iteration matrix `(Sigma + P₁)⁻¹ * (Sigma - P₂) * (Sigma + P₂)⁻¹ * (Sigma - P₁)`. -/
+/-- The PPS iteration matrix `(Sigma + P₂)⁻¹ * (Sigma - P₁) * (Sigma + P₁)⁻¹ * (Sigma - P₂)`. -/
 noncomputable def ppsIterMatrix (Sigma P₁ P₂ : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
-  (Sigma + P₁)⁻¹ * (Sigma - P₂) * (Sigma + P₂)⁻¹ * (Sigma - P₁)
+  (Sigma + P₂)⁻¹ * (Sigma - P₁) * (Sigma + P₁)⁻¹ * (Sigma - P₂)
 
 /-- Definitional formula for `ppsIterMatrix`. -/
 theorem ppsIterMatrix_def (Sigma P₁ P₂ : Matrix ι ι ℂ) :
     ppsIterMatrix Sigma P₁ P₂ =
-      (Sigma + P₁)⁻¹ * (Sigma - P₂) * (Sigma + P₂)⁻¹ * (Sigma - P₁) := by rfl
+      (Sigma + P₂)⁻¹ * (Sigma - P₁) * (Sigma + P₁)⁻¹ * (Sigma - P₂) := by rfl
 
 /-- Parenthesized two-factor association of `ppsIterMatrix`. -/
 theorem ppsIterMatrix_eq_assoc (Sigma P₁ P₂ : Matrix ι ι ℂ) :
     ppsIterMatrix Sigma P₁ P₂ =
-      ((Sigma + P₁)⁻¹ * (Sigma - P₂)) * ((Sigma + P₂)⁻¹ * (Sigma - P₁)) := by
+      ((Sigma + P₂)⁻¹ * (Sigma - P₁)) * ((Sigma + P₁)⁻¹ * (Sigma - P₂)) := by
   simp only [ppsIterMatrix_def, Matrix.mul_assoc]
 
 /-- `ppsIterMatrix` is the product of the two auxiliary `Matrix.splittingIterMatrix` matrices. -/
 theorem ppsIterMatrix_eq_mul_splittingIterMatrix (Sigma P₁ P₂ : Matrix ι ι ℂ) :
     ppsIterMatrix Sigma P₁ P₂ =
-      Matrix.splittingIterMatrix (Sigma + P₁) (Sigma - P₂) *
-        Matrix.splittingIterMatrix (Sigma + P₂) (Sigma - P₁) := by
+      Matrix.splittingIterMatrix (Sigma + P₂) (Sigma - P₁) *
+        Matrix.splittingIterMatrix (Sigma + P₁) (Sigma - P₂) := by
   simp only [ppsIterMatrix_eq_assoc, Matrix.splittingIterMatrix_def]
 
-/-- Constant affine vector `2 • ((Sigma + P₁)⁻¹ *ᵥ (Sigma *ᵥ ((Sigma + P₂)⁻¹ *ᵥ b)))`
+/-- Constant affine vector `2 • ((Sigma + P₂)⁻¹ *ᵥ (Sigma *ᵥ ((Sigma + P₁)⁻¹ *ᵥ b)))`
 of the eliminated PPS iteration. -/
 noncomputable def ppsConstVec (Sigma P₁ P₂ : Matrix ι ι ℂ) (b : ι → ℂ) : ι → ℂ :=
-  (2 : ℂ) • ((Sigma + P₁)⁻¹ *ᵥ (Sigma *ᵥ ((Sigma + P₂)⁻¹ *ᵥ b)))
+  (2 : ℂ) • ((Sigma + P₂)⁻¹ *ᵥ (Sigma *ᵥ ((Sigma + P₁)⁻¹ *ᵥ b)))
 
 /-- Definitional formula for `ppsConstVec`. -/
 theorem ppsConstVec_def (Sigma P₁ P₂ : Matrix ι ι ℂ) (b : ι → ℂ) :
     ppsConstVec Sigma P₁ P₂ b =
-      (2 : ℂ) • ((Sigma + P₁)⁻¹ *ᵥ (Sigma *ᵥ ((Sigma + P₂)⁻¹ *ᵥ b))) := by rfl
+      (2 : ℂ) • ((Sigma + P₂)⁻¹ *ᵥ (Sigma *ᵥ ((Sigma + P₁)⁻¹ *ᵥ b))) := by rfl
 
 /-- Evaluating `ppsConstVec` at `b = 0` yields `0`. -/
 @[simp, grind =] theorem ppsConstVec_zero (Sigma P₁ P₂ : Matrix ι ι ℂ) :
     ppsConstVec Sigma P₁ P₂ 0 = 0 := by simp [ppsConstVec_def]
 
-/-- Elimination of `u^{k+1/2}` under `IsUnit (Sigma + P₂)`. -/
+/-- Elimination of `u^{k+1/2}` under `IsUnit (Sigma + P₁)`. -/
 theorem ppsStep_eq_ppsIterMatrix_mulVec_add_of_isUnit {Sigma P₁ P₂ : Matrix ι ι ℂ}
-    (hU₂ : IsUnit (Sigma + P₂)) (b u : ι → ℂ) :
+    (hU₁ : IsUnit (Sigma + P₁)) (b u : ι → ℂ) :
     ppsStep Sigma P₁ P₂ b u = ppsIterMatrix Sigma P₁ P₂ *ᵥ u + ppsConstVec Sigma P₁ P₂ b := by
-  have hdet₂ : IsUnit (Sigma + P₂).det := (Sigma + P₂).isUnit_iff_isUnit_det.mp hU₂
-  have hsum : (Sigma - P₂) * (Sigma + P₂)⁻¹ + 1 = ((2 : ℂ) • Sigma) * (Sigma + P₂)⁻¹ := by
-    have htwo : (Sigma - P₂) + (Sigma + P₂) = (2 : ℂ) • Sigma := by
+  have hdet₁ : IsUnit (Sigma + P₁).det := (Sigma + P₁).isUnit_iff_isUnit_det.mp hU₁
+  have hsum : (Sigma - P₁) * (Sigma + P₁)⁻¹ + 1 = ((2 : ℂ) • Sigma) * (Sigma + P₁)⁻¹ := by
+    have htwo : (Sigma - P₁) + (Sigma + P₁) = (2 : ℂ) • Sigma := by
       ext i j; simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]; ring
-    nth_rw 1 [← Matrix.mul_nonsing_inv (Sigma + P₂) hdet₂]; rw [← Matrix.add_mul, htwo]
-  have h1 : (Sigma - P₂) *ᵥ ((Sigma + P₂)⁻¹ *ᵥ ((Sigma - P₁) *ᵥ u + b)) + b =
-      ((Sigma - P₂) * (Sigma + P₂)⁻¹) *ᵥ ((Sigma - P₁) *ᵥ u) +
-        ((Sigma - P₂) * (Sigma + P₂)⁻¹ + 1) *ᵥ b := by
+    nth_rw 1 [← Matrix.mul_nonsing_inv (Sigma + P₁) hdet₁]; rw [← Matrix.add_mul, htwo]
+  have h1 : (Sigma - P₁) *ᵥ ((Sigma + P₁)⁻¹ *ᵥ ((Sigma - P₂) *ᵥ u + b)) + b =
+      ((Sigma - P₁) * (Sigma + P₁)⁻¹) *ᵥ ((Sigma - P₂) *ᵥ u) +
+        ((Sigma - P₁) * (Sigma + P₁)⁻¹ + 1) *ᵥ b := by
     rw [Matrix.mulVec_mulVec, Matrix.mulVec_add, add_assoc, Matrix.add_mulVec, Matrix.one_mulVec]
-  have hconst : ((Sigma + P₁)⁻¹ * (((2 : ℂ) • Sigma) * (Sigma + P₂)⁻¹)) *ᵥ b =
+  have hconst : ((Sigma + P₂)⁻¹ * (((2 : ℂ) • Sigma) * (Sigma + P₁)⁻¹)) *ᵥ b =
       ppsConstVec Sigma P₁ P₂ b := by
     rw [ppsConstVec_def, Matrix.smul_mul, Matrix.mul_smul, Matrix.smul_mulVec,
       ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
@@ -386,19 +384,19 @@ theorem ppsStep_eq_ppsIterMatrix_mulVec_add_of_isUnit {Sigma P₁ P₂ : Matrix 
     Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hconst, ppsIterMatrix_def]
   simp only [Matrix.mul_assoc]
 
-/-- Elimination of `u^{k+1/2}` for an HPD shift `Sigma` and accretive `P₂`:
+/-- Elimination of `u^{k+1/2}` for an HPD shift `Sigma` and accretive `P₁`:
 `ppsStep Sigma P₁ P₂ b u = ppsIterMatrix Sigma P₁ P₂ *ᵥ u + ppsConstVec Sigma P₁ P₂ b`. -/
 theorem ppsStep_eq_ppsIterMatrix_mulVec_add {Sigma P₁ P₂ : Matrix ι ι ℂ}
-    (hSigma : Sigma.PosDef) (hP₂ : P₂.IsAccretive) (b u : ι → ℂ) :
+    (hSigma : Sigma.PosDef) (hP₁ : P₁.IsAccretive) (b u : ι → ℂ) :
     ppsStep Sigma P₁ P₂ b u = ppsIterMatrix Sigma P₁ P₂ *ᵥ u + ppsConstVec Sigma P₁ P₂ b :=
-  ppsStep_eq_ppsIterMatrix_mulVec_add_of_isUnit (isUnit_posDef_add_isAccretive hSigma hP₂) b u
+  ppsStep_eq_ppsIterMatrix_mulVec_add_of_isUnit (isUnit_posDef_add_isAccretive hSigma hP₁) b u
 
-/-- Evaluating `ppsStep` at `u = 0` yields `ppsConstVec` when `Sigma` is HPD and `P₂` is
+/-- Evaluating `ppsStep` at `u = 0` yields `ppsConstVec` when `Sigma` is HPD and `P₁` is
 accretive. -/
 theorem ppsStep_zero_vec {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
-    (hP₂ : P₂.IsAccretive) (b : ι → ℂ) :
+    (hP₁ : P₁.IsAccretive) (b : ι → ℂ) :
     ppsStep Sigma P₁ P₂ b 0 = ppsConstVec Sigma P₁ P₂ b := by
-  rw [ppsStep_eq_ppsIterMatrix_mulVec_add hSigma hP₂, Matrix.mulVec_zero, zero_add]
+  rw [ppsStep_eq_ppsIterMatrix_mulVec_add hSigma hP₁, Matrix.mulVec_zero, zero_add]
 
 end Iteration
 
@@ -603,21 +601,21 @@ theorem skewHermitian_tildeMat_iff {Sigma : Matrix ι ι ℂ} (hSigma : Sigma.Po
     (P : Matrix ι ι ℂ) : (tildeMat Sigma P)ᴴ = -(tildeMat Sigma P) ↔ Pᴴ = -P := by
   rw [tildeMat_def]; exact (skewHermitian_congr_inv_cfcSqrt hSigma P).symm
 
-/-- Product `(1 + tildeMat Sigma P₂) * (1 + tildeMat Sigma P₁)`. -/
+/-- Product `(1 + tildeMat Sigma P₁) * (1 + tildeMat Sigma P₂)`. -/
 noncomputable def tildePlus (Sigma P₁ P₂ : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
-  (1 + tildeMat Sigma P₂) * (1 + tildeMat Sigma P₁)
+  (1 + tildeMat Sigma P₁) * (1 + tildeMat Sigma P₂)
 
 /-- Definitional formula for `tildePlus`. -/
 theorem tildePlus_def (Sigma P₁ P₂ : Matrix ι ι ℂ) :
-    tildePlus Sigma P₁ P₂ = (1 + tildeMat Sigma P₂) * (1 + tildeMat Sigma P₁) := by rfl
+    tildePlus Sigma P₁ P₂ = (1 + tildeMat Sigma P₁) * (1 + tildeMat Sigma P₂) := by rfl
 
-/-- Product `(1 - tildeMat Sigma P₂) * (1 - tildeMat Sigma P₁)`. -/
+/-- Product `(1 - tildeMat Sigma P₁) * (1 - tildeMat Sigma P₂)`. -/
 noncomputable def tildeMinus (Sigma P₁ P₂ : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
-  (1 - tildeMat Sigma P₂) * (1 - tildeMat Sigma P₁)
+  (1 - tildeMat Sigma P₁) * (1 - tildeMat Sigma P₂)
 
 /-- Definitional formula for `tildeMinus`. -/
 theorem tildeMinus_def (Sigma P₁ P₂ : Matrix ι ι ℂ) :
-    tildeMinus Sigma P₁ P₂ = (1 - tildeMat Sigma P₂) * (1 - tildeMat Sigma P₁) := by rfl
+    tildeMinus Sigma P₁ P₂ = (1 - tildeMat Sigma P₁) * (1 - tildeMat Sigma P₂) := by rfl
 
 /-- `1 + tildeMat Sigma P` is invertible when `Sigma` is HPD and `P` is accretive. -/
 theorem isUnit_one_add_tildeMat {Sigma P : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
@@ -628,7 +626,7 @@ theorem isUnit_one_add_tildeMat {Sigma P : Matrix ι ι ℂ} (hSigma : Sigma.Pos
 theorem isUnit_tildePlus {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
     (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive) : IsUnit (tildePlus Sigma P₁ P₂) := by
   rw [tildePlus_def]
-  exact (isUnit_one_add_tildeMat hSigma hP₂).mul (isUnit_one_add_tildeMat hSigma hP₁)
+  exact (isUnit_one_add_tildeMat hSigma hP₁).mul (isUnit_one_add_tildeMat hSigma hP₂)
 
 /-- Similarity formula
 `1 + tildeMat Sigma P = (CFC.sqrt Sigma)⁻¹ * (Sigma + P) * (CFC.sqrt Sigma)⁻¹` for HPD `Sigma`. -/
@@ -657,10 +655,10 @@ theorem inv_one_add_tildeMat_eq {Sigma P : Matrix ι ι ℂ} (hSigma : Sigma.Pos
     Matrix.one_mul, ← Matrix.mul_assoc (Sigma + P), Matrix.mul_nonsing_inv (Sigma + P) hdetSP,
     Matrix.one_mul, inv_cfcSqrt_mul_cfcSqrt hSigma]
 
-/-- Inverse factorization `(tildePlus Sigma P₁ P₂)⁻¹ = (1 + tildeMat Sigma P₁)⁻¹ *
-(1 + tildeMat Sigma P₂)⁻¹`. -/
+/-- Inverse factorization `(tildePlus Sigma P₁ P₂)⁻¹ = (1 + tildeMat Sigma P₂)⁻¹ *
+(1 + tildeMat Sigma P₁)⁻¹`. -/
 theorem inv_tildePlus_eq (Sigma P₁ P₂ : Matrix ι ι ℂ) :
-    (tildePlus Sigma P₁ P₂)⁻¹ = (1 + tildeMat Sigma P₁)⁻¹ * (1 + tildeMat Sigma P₂)⁻¹ := by
+    (tildePlus Sigma P₁ P₂)⁻¹ = (1 + tildeMat Sigma P₂)⁻¹ * (1 + tildeMat Sigma P₁)⁻¹ := by
   rw [tildePlus_def, Matrix.mul_inv_rev]
 
 private lemma inv_add_eq_conj_inv_cfcSqrt {Sigma P : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
@@ -694,11 +692,11 @@ theorem ppsIterMatrix_eq_conj_tilde {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma
     (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive) :
     ppsIterMatrix Sigma P₁ P₂ =
       (CFC.sqrt Sigma)⁻¹ *
-        ((1 + tildeMat Sigma P₁)⁻¹ * (1 - tildeMat Sigma P₂) *
-          (1 + tildeMat Sigma P₂)⁻¹ * (1 - tildeMat Sigma P₁)) *
+        ((1 + tildeMat Sigma P₂)⁻¹ * (1 - tildeMat Sigma P₁) *
+          (1 + tildeMat Sigma P₁)⁻¹ * (1 - tildeMat Sigma P₂)) *
         CFC.sqrt Sigma := by
-  rw [ppsIterMatrix_def, inv_add_eq_conj_inv_cfcSqrt hSigma hP₁, sub_eq_conj_cfcSqrt hSigma P₂,
-    inv_add_eq_conj_inv_cfcSqrt hSigma hP₂, sub_eq_conj_cfcSqrt hSigma P₁]
+  rw [ppsIterMatrix_def, inv_add_eq_conj_inv_cfcSqrt hSigma hP₂, sub_eq_conj_cfcSqrt hSigma P₁,
+    inv_add_eq_conj_inv_cfcSqrt hSigma hP₁, sub_eq_conj_cfcSqrt hSigma P₂]
   simp only [Matrix.mul_assoc]
   rw [← Matrix.mul_assoc ((CFC.sqrt Sigma)⁻¹) (CFC.sqrt Sigma), inv_cfcSqrt_mul_cfcSqrt hSigma,
     Matrix.one_mul, ← Matrix.mul_assoc (CFC.sqrt Sigma) ((CFC.sqrt Sigma)⁻¹),
@@ -715,43 +713,43 @@ theorem ppsIterMatrix_eq_conj_tildePlus_inv_mul_tildeMinus {Sigma P₁ P₂ : Ma
         CFC.sqrt Sigma := by
   rw [ppsIterMatrix_eq_conj_tilde hSigma hP₁ hP₂, inv_tildePlus_eq, tildeMinus_def]
   simp only [Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc (1 - tildeMat Sigma P₂) (1 + tildeMat Sigma P₂)⁻¹,
-    Matrix.one_sub_mul_inv_one_add (tildeMat Sigma P₂), Matrix.mul_assoc]
+  rw [← Matrix.mul_assoc (1 - tildeMat Sigma P₁) (1 + tildeMat Sigma P₁)⁻¹,
+    Matrix.one_sub_mul_inv_one_add (tildeMat Sigma P₁), Matrix.mul_assoc]
 
-/-- Direct `(CFC.sqrt Sigma)⁻¹`-conjugation formula via `(tildeMat Sigma P₂).accretiveCayley`. -/
+/-- Direct `(CFC.sqrt Sigma)⁻¹`-conjugation formula via `(tildeMat Sigma P₁).accretiveCayley`. -/
 theorem ppsIterMatrix_eq_conj_inv_one_add_accretiveCayley {Sigma P₁ P₂ : Matrix ι ι ℂ}
     (hSigma : Sigma.PosDef) (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive) :
     ppsIterMatrix Sigma P₁ P₂ =
       (CFC.sqrt Sigma)⁻¹ *
-        ((1 + tildeMat Sigma P₁)⁻¹ * (tildeMat Sigma P₂).accretiveCayley *
-          (1 - tildeMat Sigma P₁)) *
+        ((1 + tildeMat Sigma P₂)⁻¹ * (tildeMat Sigma P₁).accretiveCayley *
+          (1 - tildeMat Sigma P₂)) *
         CFC.sqrt Sigma := by
   rw [ppsIterMatrix_eq_conj_tilde hSigma hP₁ hP₂, Matrix.accretiveCayley_def]
   simp only [Matrix.mul_assoc]
 
 /-- Conjugacy of `ppsIterMatrix` to the product of the two normalized accretive Cayley
-transforms `(tildeMat Sigma P₂).accretiveCayley * (tildeMat Sigma P₁).accretiveCayley` via the
-invertible similarity `(Sigma + P₁)⁻¹ * CFC.sqrt Sigma`. -/
+transforms `(tildeMat Sigma P₁).accretiveCayley * (tildeMat Sigma P₂).accretiveCayley` via the
+invertible similarity `(Sigma + P₂)⁻¹ * CFC.sqrt Sigma`. -/
 theorem ppsIterMatrix_eq_conj_cayley {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
     (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive) :
     ppsIterMatrix Sigma P₁ P₂ =
-      ((Sigma + P₁)⁻¹ * CFC.sqrt Sigma) *
-        ((tildeMat Sigma P₂).accretiveCayley * (tildeMat Sigma P₁).accretiveCayley) *
-        ((CFC.sqrt Sigma)⁻¹ * (Sigma + P₁)) := by
-  have hdetU₁ : IsUnit (1 + tildeMat Sigma P₁).det :=
-    (1 + tildeMat Sigma P₁).isUnit_iff_isUnit_det.mp (isUnit_one_add_tildeMat hSigma hP₁)
+      ((Sigma + P₂)⁻¹ * CFC.sqrt Sigma) *
+        ((tildeMat Sigma P₁).accretiveCayley * (tildeMat Sigma P₂).accretiveCayley) *
+        ((CFC.sqrt Sigma)⁻¹ * (Sigma + P₂)) := by
+  have hdetU₂ : IsUnit (1 + tildeMat Sigma P₂).det :=
+    (1 + tildeMat Sigma P₂).isUnit_iff_isUnit_det.mp (isUnit_one_add_tildeMat hSigma hP₂)
   have hmul_left :
-      (Sigma + P₁)⁻¹ * CFC.sqrt Sigma = (CFC.sqrt Sigma)⁻¹ * (1 + tildeMat Sigma P₁)⁻¹ := by
-    rw [inv_add_eq_conj_inv_cfcSqrt hSigma hP₁]
+      (Sigma + P₂)⁻¹ * CFC.sqrt Sigma = (CFC.sqrt Sigma)⁻¹ * (1 + tildeMat Sigma P₂)⁻¹ := by
+    rw [inv_add_eq_conj_inv_cfcSqrt hSigma hP₂]
     simp only [Matrix.mul_assoc, inv_cfcSqrt_mul_cfcSqrt hSigma, Matrix.mul_one]
   have hmul_right :
-      (CFC.sqrt Sigma)⁻¹ * (Sigma + P₁) = (1 + tildeMat Sigma P₁) * CFC.sqrt Sigma := by
-    rw [one_add_tildeMat_eq hSigma P₁, Matrix.mul_assoc, Matrix.mul_assoc,
+      (CFC.sqrt Sigma)⁻¹ * (Sigma + P₂) = (1 + tildeMat Sigma P₂) * CFC.sqrt Sigma := by
+    rw [one_add_tildeMat_eq hSigma P₂, Matrix.mul_assoc, Matrix.mul_assoc,
       inv_cfcSqrt_mul_cfcSqrt hSigma, Matrix.mul_one]
   rw [ppsIterMatrix_eq_conj_inv_one_add_accretiveCayley hSigma hP₁ hP₂, hmul_left, hmul_right]
   simp only [Matrix.accretiveCayley_def, Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc (1 + tildeMat Sigma P₁)⁻¹ (1 + tildeMat Sigma P₁),
-    Matrix.nonsing_inv_mul (1 + tildeMat Sigma P₁) hdetU₁, Matrix.one_mul]
+  rw [← Matrix.mul_assoc (1 + tildeMat Sigma P₂)⁻¹ (1 + tildeMat Sigma P₂),
+    Matrix.nonsing_inv_mul (1 + tildeMat Sigma P₂) hdetU₂, Matrix.one_mul]
 
 /-- Commuting special case: when `P₁ * Sigma⁻¹ * P₂ = P₂ * Sigma⁻¹ * P₁`, `ppsIterMatrix` is
 `(CFC.sqrt Sigma)⁻¹`-conjugate to the product of the two normalized Cayley transforms. -/
@@ -771,62 +769,55 @@ theorem ppsIterMatrix_eq_conj_cayley_of_commute {Sigma P₁ P₂ : Matrix ι ι 
         inv_cfcSqrt_mul_inv_cfcSqrt hSigma]
     change tildeMat Sigma P₁ * tildeMat Sigma P₂ = tildeMat Sigma P₂ * tildeMat Sigma P₁
     rw [hmul P₁ P₂, hmul P₂ P₁, hcomm]
-  have hC1 : Commute (1 + tildeMat Sigma P₁)⁻¹ (tildeMat Sigma P₂) :=
-    commute_inv_left ((Commute.one_left _).add_left hTcomm) (isUnit_one_add_tildeMat hSigma hP₁)
-  have hC4 : Commute (1 + tildeMat Sigma P₁)⁻¹ (tildeMat Sigma P₂).accretiveCayley := by
-    rw [Matrix.accretiveCayley_def]
-    exact ((Commute.one_right _).sub_right hC1).mul_right
-      (commute_inv_right ((Commute.one_right _).add_right hC1)
-        (isUnit_one_add_tildeMat hSigma hP₂))
-  have hC5 : Commute (1 - tildeMat Sigma P₁) (tildeMat Sigma P₂) :=
-    (Commute.one_left _).sub_left hTcomm
-  have hC6 : Commute (1 - tildeMat Sigma P₁) (tildeMat Sigma P₂).accretiveCayley := by
-    rw [Matrix.accretiveCayley_def]
-    exact ((Commute.one_right _).sub_right hC5).mul_right
-      (commute_inv_right ((Commute.one_right _).add_right hC5)
-        (isUnit_one_add_tildeMat hSigma hP₂))
+  have hC1 : Commute (tildeMat Sigma P₁) (1 + tildeMat Sigma P₂)⁻¹ :=
+    commute_inv_right ((Commute.one_right _).add_right hTcomm) (isUnit_one_add_tildeMat hSigma hP₂)
+  have hC2 : Commute (1 - tildeMat Sigma P₁) (1 + tildeMat Sigma P₂)⁻¹ :=
+    (Commute.one_left _).sub_left hC1
+  have hC3 : Commute (1 + tildeMat Sigma P₁)⁻¹ (1 + tildeMat Sigma P₂)⁻¹ :=
+    commute_inv_left ((Commute.one_left _).add_left hC1) (isUnit_one_add_tildeMat hSigma hP₁)
+  have hC4 : Commute (tildeMat Sigma P₁).accretiveCayley (1 + tildeMat Sigma P₂)⁻¹ := by
+    rw [Matrix.accretiveCayley_def]; exact hC2.mul_left hC3
   have hmid :
-      (1 + tildeMat Sigma P₁)⁻¹ * (tildeMat Sigma P₂).accretiveCayley * (1 - tildeMat Sigma P₁) =
+      (1 + tildeMat Sigma P₂)⁻¹ * (tildeMat Sigma P₁).accretiveCayley * (1 - tildeMat Sigma P₂) =
         (tildeMat Sigma P₁).accretiveCayley * (tildeMat Sigma P₂).accretiveCayley := by
-    rw [hC4.eq, Matrix.mul_assoc, ← Matrix.one_sub_mul_inv_one_add, ← Matrix.mul_assoc, ← hC6.eq,
-      Matrix.mul_assoc, ← hC4.eq, ← Matrix.mul_assoc, ← Matrix.accretiveCayley_def]
+    rw [← hC4.eq, Matrix.mul_assoc, ← Matrix.one_sub_mul_inv_one_add, ← Matrix.accretiveCayley_def]
   rw [ppsIterMatrix_eq_conj_inv_one_add_accretiveCayley hSigma hP₁ hP₂, hmid]
 
 /-- Unnormalized `Sigma`-factorization of `ppsIterMatrix`:
-`ppsIterMatrix Sigma P₁ P₂ = (Sigma + P₁)⁻¹ * Sigma * (Sigma + P₂)⁻¹ * (Sigma - P₂) *
-Sigma⁻¹ * (Sigma - P₁)`. -/
+`ppsIterMatrix Sigma P₁ P₂ = (Sigma + P₂)⁻¹ * Sigma * (Sigma + P₁)⁻¹ * (Sigma - P₁) *
+Sigma⁻¹ * (Sigma - P₂)`. -/
 theorem ppsIterMatrix_eq_sigma_factor_of_isUnit {Sigma P₁ P₂ : Matrix ι ι ℂ}
-    (hSigma : IsUnit Sigma) (hU₂ : IsUnit (Sigma + P₂)) :
+    (hSigma : IsUnit Sigma) (hU₁ : IsUnit (Sigma + P₁)) :
     ppsIterMatrix Sigma P₁ P₂ =
-      (Sigma + P₁)⁻¹ * Sigma * (Sigma + P₂)⁻¹ * (Sigma - P₂) * Sigma⁻¹ * (Sigma - P₁) := by
+      (Sigma + P₂)⁻¹ * Sigma * (Sigma + P₁)⁻¹ * (Sigma - P₁) * Sigma⁻¹ * (Sigma - P₂) := by
   have hdetS : IsUnit Sigma.det := Sigma.isUnit_iff_isUnit_det.mp hSigma
-  have hdet₂ : IsUnit (Sigma + P₂).det := (Sigma + P₂).isUnit_iff_isUnit_det.mp hU₂
-  let X : Matrix ι ι ℂ := P₂ * Sigma⁻¹
-  have h1X : 1 + X = (Sigma + P₂) * Sigma⁻¹ := by
+  have hdet₁ : IsUnit (Sigma + P₁).det := (Sigma + P₁).isUnit_iff_isUnit_det.mp hU₁
+  let X : Matrix ι ι ℂ := P₁ * Sigma⁻¹
+  have h1X : 1 + X = (Sigma + P₁) * Sigma⁻¹ := by
     rw [Matrix.add_mul, Matrix.mul_nonsing_inv Sigma hdetS]
-  have h1sX : 1 - X = (Sigma - P₂) * Sigma⁻¹ := by
+  have h1sX : 1 - X = (Sigma - P₁) * Sigma⁻¹ := by
     rw [Matrix.sub_mul, Matrix.mul_nonsing_inv Sigma hdetS]
-  have h1X_inv : (1 + X)⁻¹ = Sigma * (Sigma + P₂)⁻¹ := Matrix.inv_eq_right_inv (by
+  have h1X_inv : (1 + X)⁻¹ = Sigma * (Sigma + P₁)⁻¹ := Matrix.inv_eq_right_inv (by
     rw [h1X, Matrix.mul_assoc, ← Matrix.mul_assoc Sigma⁻¹ Sigma, Matrix.nonsing_inv_mul Sigma hdetS,
-      Matrix.one_mul, Matrix.mul_nonsing_inv (Sigma + P₂) hdet₂])
-  have hcomm : Sigma * (Sigma + P₂)⁻¹ * (Sigma - P₂) * Sigma⁻¹ = (Sigma - P₂) * (Sigma + P₂)⁻¹ := by
-    calc Sigma * (Sigma + P₂)⁻¹ * (Sigma - P₂) * Sigma⁻¹
+      Matrix.one_mul, Matrix.mul_nonsing_inv (Sigma + P₁) hdet₁])
+  have hcomm : Sigma * (Sigma + P₁)⁻¹ * (Sigma - P₁) * Sigma⁻¹ = (Sigma - P₁) * (Sigma + P₁)⁻¹ := by
+    calc Sigma * (Sigma + P₁)⁻¹ * (Sigma - P₁) * Sigma⁻¹
         = (1 + X)⁻¹ * (1 - X) := by
-          rw [← h1X_inv, Matrix.mul_assoc (1 + X)⁻¹ (Sigma - P₂) Sigma⁻¹, ← h1sX]
+          rw [← h1X_inv, Matrix.mul_assoc (1 + X)⁻¹ (Sigma - P₁) Sigma⁻¹, ← h1sX]
       _ = (1 - X) * (1 + X)⁻¹ := (Matrix.one_sub_mul_inv_one_add X).symm
-      _ = (Sigma - P₂) * (Sigma + P₂)⁻¹ := by
+      _ = (Sigma - P₁) * (Sigma + P₁)⁻¹ := by
           rw [h1sX, h1X_inv]; simp only [Matrix.mul_assoc]
           rw [← Matrix.mul_assoc Sigma⁻¹ Sigma, Matrix.nonsing_inv_mul Sigma hdetS, Matrix.one_mul]
   rw [ppsIterMatrix_def]; simp only [Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc (Sigma - P₂) (Sigma + P₂)⁻¹ (Sigma - P₁), ← hcomm]
+  rw [← Matrix.mul_assoc (Sigma - P₁) (Sigma + P₁)⁻¹ (Sigma - P₂), ← hcomm]
   simp only [Matrix.mul_assoc]
 
-/-- Unnormalized `Sigma`-factorization of `ppsIterMatrix` for HPD `Sigma` and accretive `P₂`. -/
+/-- Unnormalized `Sigma`-factorization of `ppsIterMatrix` for HPD `Sigma` and accretive `P₁`. -/
 theorem ppsIterMatrix_eq_sigma_factor {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
-    (hP₂ : P₂.IsAccretive) :
+    (hP₁ : P₁.IsAccretive) :
     ppsIterMatrix Sigma P₁ P₂ =
-      (Sigma + P₁)⁻¹ * Sigma * (Sigma + P₂)⁻¹ * (Sigma - P₂) * Sigma⁻¹ * (Sigma - P₁) :=
-  ppsIterMatrix_eq_sigma_factor_of_isUnit hSigma.isUnit (isUnit_posDef_add_isAccretive hSigma hP₂)
+      (Sigma + P₂)⁻¹ * Sigma * (Sigma + P₁)⁻¹ * (Sigma - P₁) * Sigma⁻¹ * (Sigma - P₂) :=
+  ppsIterMatrix_eq_sigma_factor_of_isUnit hSigma.isUnit (isUnit_posDef_add_isAccretive hSigma hP₁)
 
 /-- Spectrum equality `spectrum ℂ (ppsIterMatrix Sigma P₁ P₂) =
 spectrum ℂ ((tildePlus Sigma P₁ P₂)⁻¹ * tildeMinus Sigma P₁ P₂)`. -/
@@ -842,20 +833,20 @@ theorem spectrum_ppsIterMatrix_eq_spectrum_tilde {Sigma P₁ P₂ : Matrix ι ι
   exact spectrum.units_conjugate'
 
 /-- Spectrum equality `spectrum ℂ (ppsIterMatrix Sigma P₁ P₂) =
-spectrum ℂ ((tildeMat Sigma P₂).accretiveCayley * (tildeMat Sigma P₁).accretiveCayley)`. -/
+spectrum ℂ ((tildeMat Sigma P₁).accretiveCayley * (tildeMat Sigma P₂).accretiveCayley)`. -/
 theorem spectrum_ppsIterMatrix_eq_spectrum_cayley {Sigma P₁ P₂ : Matrix ι ι ℂ}
     (hSigma : Sigma.PosDef) (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive) :
     spectrum ℂ (ppsIterMatrix Sigma P₁ P₂) =
-      spectrum ℂ ((tildeMat Sigma P₂).accretiveCayley * (tildeMat Sigma P₁).accretiveCayley) := by
-  have hunitL : IsUnit ((Sigma + P₁)⁻¹ * CFC.sqrt Sigma) :=
-    (Matrix.isUnit_nonsing_inv_iff.mpr (isUnit_posDef_add_isAccretive hSigma hP₁)).mul
+      spectrum ℂ ((tildeMat Sigma P₁).accretiveCayley * (tildeMat Sigma P₂).accretiveCayley) := by
+  have hunitL : IsUnit ((Sigma + P₂)⁻¹ * CFC.sqrt Sigma) :=
+    (Matrix.isUnit_nonsing_inv_iff.mpr (isUnit_posDef_add_isAccretive hSigma hP₂)).mul
       (isUnit_cfcSqrt hSigma)
   let u : (Matrix ι ι ℂ)ˣ := hunitL.unit
-  have hu : (u : Matrix ι ι ℂ) = (Sigma + P₁)⁻¹ * CFC.sqrt Sigma := rfl
-  have hu_inv : (↑u⁻¹ : Matrix ι ι ℂ) = (CFC.sqrt Sigma)⁻¹ * (Sigma + P₁) := by
+  have hu : (u : Matrix ι ι ℂ) = (Sigma + P₂)⁻¹ * CFC.sqrt Sigma := rfl
+  have hu_inv : (↑u⁻¹ : Matrix ι ι ℂ) = (CFC.sqrt Sigma)⁻¹ * (Sigma + P₂) := by
     rw [Matrix.coe_units_inv, hu, Matrix.mul_inv_rev,
       Matrix.nonsing_inv_nonsing_inv _
-        ((Sigma + P₁).isUnit_iff_isUnit_det.mp (isUnit_posDef_add_isAccretive hSigma hP₁))]
+        ((Sigma + P₂).isUnit_iff_isUnit_det.mp (isUnit_posDef_add_isAccretive hSigma hP₂))]
   rw [ppsIterMatrix_eq_conj_cayley hSigma hP₁ hP₂, ← hu, ← hu_inv]
   exact spectrum.units_conjugate
 
@@ -869,12 +860,12 @@ theorem spectralRadius_ppsIterMatrix_eq_tilde {Sigma P₁ P₂ : Matrix ι ι �
     spectrum_ppsIterMatrix_eq_spectrum_tilde hSigma hP₁ hP₂]
 
 /-- Spectral radius equality `spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) =
-spectralRadius ℂ ((tildeMat Sigma P₂).accretiveCayley * (tildeMat Sigma P₁).accretiveCayley)`. -/
+spectralRadius ℂ ((tildeMat Sigma P₁).accretiveCayley * (tildeMat Sigma P₂).accretiveCayley)`. -/
 theorem spectralRadius_ppsIterMatrix_eq_cayley {Sigma P₁ P₂ : Matrix ι ι ℂ}
     (hSigma : Sigma.PosDef) (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive) :
     spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) =
       spectralRadius ℂ
-        ((tildeMat Sigma P₂).accretiveCayley * (tildeMat Sigma P₁).accretiveCayley) := by
+        ((tildeMat Sigma P₁).accretiveCayley * (tildeMat Sigma P₂).accretiveCayley) := by
   rw [spectralRadius_eq_of_unital, spectralRadius_eq_of_unital,
     spectrum_ppsIterMatrix_eq_spectrum_cayley hSigma hP₁ hP₂]
 
@@ -910,29 +901,29 @@ section SplittingAndPreconditioner
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Stationary splitting matrix `M_PPS := (1 / 2) • ((Sigma + P₂) * Sigma⁻¹ * (Sigma + P₁))`. -/
+/-- Stationary splitting matrix `M_PPS := (1 / 2) • ((Sigma + P₁) * Sigma⁻¹ * (Sigma + P₂))`. -/
 noncomputable def ppsM (Sigma P₁ P₂ : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
-  (1 / 2 : ℂ) • ((Sigma + P₂) * Sigma⁻¹ * (Sigma + P₁))
+  (1 / 2 : ℂ) • ((Sigma + P₁) * Sigma⁻¹ * (Sigma + P₂))
 
 /-- Definitional formula for `ppsM`. -/
 theorem ppsM_def (Sigma P₁ P₂ : Matrix ι ι ℂ) :
-    ppsM Sigma P₁ P₂ = (1 / 2 : ℂ) • ((Sigma + P₂) * Sigma⁻¹ * (Sigma + P₁)) := by rfl
+    ppsM Sigma P₁ P₂ = (1 / 2 : ℂ) • ((Sigma + P₁) * Sigma⁻¹ * (Sigma + P₂)) := by rfl
 
-/-- Stationary splitting remainder `N_PPS := (1 / 2) • ((Sigma - P₂) * Sigma⁻¹ * (Sigma - P₁))`. -/
+/-- Stationary splitting remainder `N_PPS := (1 / 2) • ((Sigma - P₁) * Sigma⁻¹ * (Sigma - P₂))`. -/
 noncomputable def ppsN (Sigma P₁ P₂ : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
-  (1 / 2 : ℂ) • ((Sigma - P₂) * Sigma⁻¹ * (Sigma - P₁))
+  (1 / 2 : ℂ) • ((Sigma - P₁) * Sigma⁻¹ * (Sigma - P₂))
 
 /-- Definitional formula for `ppsN`. -/
 theorem ppsN_def (Sigma P₁ P₂ : Matrix ι ι ℂ) :
-    ppsN Sigma P₁ P₂ = (1 / 2 : ℂ) • ((Sigma - P₂) * Sigma⁻¹ * (Sigma - P₁)) := by rfl
+    ppsN Sigma P₁ P₂ = (1 / 2 : ℂ) • ((Sigma - P₁) * Sigma⁻¹ * (Sigma - P₂)) := by rfl
 
-/-- The PPS preconditioner `P_PPS := (Sigma + P₂) * Sigma⁻¹ * (Sigma + P₁)`. -/
+/-- The PPS preconditioner `P_PPS := (Sigma + P₁) * Sigma⁻¹ * (Sigma + P₂)`. -/
 noncomputable def ppsPrecond (Sigma P₁ P₂ : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
-  (Sigma + P₂) * Sigma⁻¹ * (Sigma + P₁)
+  (Sigma + P₁) * Sigma⁻¹ * (Sigma + P₂)
 
 /-- Definitional formula for `ppsPrecond`. -/
 theorem ppsPrecond_def (Sigma P₁ P₂ : Matrix ι ι ℂ) :
-    ppsPrecond Sigma P₁ P₂ = (Sigma + P₂) * Sigma⁻¹ * (Sigma + P₁) := by rfl
+    ppsPrecond Sigma P₁ P₂ = (Sigma + P₁) * Sigma⁻¹ * (Sigma + P₂) := by rfl
 
 /-- `ppsPrecond = (2 : ℂ) • ppsM`. -/
 theorem ppsPrecond_eq_two_smul_ppsM (Sigma P₁ P₂ : Matrix ι ι ℂ) :
@@ -947,13 +938,13 @@ theorem ppsM_eq_half_smul_ppsPrecond (Sigma P₁ P₂ : Matrix ι ι ℂ) :
 theorem ppsM_sub_ppsN_eq_of_isUnit {Sigma : Matrix ι ι ℂ} (hSigma : IsUnit Sigma)
     (P₁ P₂ : Matrix ι ι ℂ) : ppsM Sigma P₁ P₂ - ppsN Sigma P₁ P₂ = P₁ + P₂ := by
   have hdet : IsUnit Sigma.det := Sigma.isUnit_iff_isUnit_det.mp hSigma
-  have h1 : (Sigma + P₂) * Sigma⁻¹ * (Sigma + P₁) = Sigma + P₁ + P₂ + P₂ * Sigma⁻¹ * P₁ := by
+  have h1 : (Sigma + P₁) * Sigma⁻¹ * (Sigma + P₂) = Sigma + P₁ + P₂ + P₁ * Sigma⁻¹ * P₂ := by
     rw [Matrix.add_mul, Matrix.mul_nonsing_inv Sigma hdet, Matrix.add_mul, Matrix.one_mul,
-      Matrix.mul_add, Matrix.mul_assoc P₂ Sigma⁻¹ Sigma, Matrix.nonsing_inv_mul Sigma hdet,
+      Matrix.mul_add, Matrix.mul_assoc P₁ Sigma⁻¹ Sigma, Matrix.nonsing_inv_mul Sigma hdet,
       Matrix.mul_one]; abel
-  have h2 : (Sigma - P₂) * Sigma⁻¹ * (Sigma - P₁) = Sigma - P₁ - P₂ + P₂ * Sigma⁻¹ * P₁ := by
+  have h2 : (Sigma - P₁) * Sigma⁻¹ * (Sigma - P₂) = Sigma - P₁ - P₂ + P₁ * Sigma⁻¹ * P₂ := by
     rw [Matrix.sub_mul, Matrix.mul_nonsing_inv Sigma hdet, Matrix.sub_mul, Matrix.one_mul,
-      Matrix.mul_sub, Matrix.mul_assoc P₂ Sigma⁻¹ Sigma, Matrix.nonsing_inv_mul Sigma hdet,
+      Matrix.mul_sub, Matrix.mul_assoc P₁ Sigma⁻¹ Sigma, Matrix.nonsing_inv_mul Sigma hdet,
       Matrix.mul_one]; abel
   rw [ppsM_def, ppsN_def, ← smul_sub, h1, h2]
   ext i j; simp only [Matrix.smul_apply, Matrix.sub_apply, Matrix.add_apply, smul_eq_mul]; ring
@@ -972,9 +963,9 @@ theorem ppsM_sub_ppsN_eq_self {A P₁ P₂ Sigma : Matrix ι ι ℂ} (h : IsPPSp
 theorem isUnit_ppsPrecond {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
     (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive) : IsUnit (ppsPrecond Sigma P₁ P₂) := by
   rw [ppsPrecond_def]
-  exact ((isUnit_posDef_add_isAccretive hSigma hP₂).mul
+  exact ((isUnit_posDef_add_isAccretive hSigma hP₁).mul
     (Matrix.isUnit_nonsing_inv_iff.mpr hSigma.isUnit)).mul
-      (isUnit_posDef_add_isAccretive hSigma hP₁)
+      (isUnit_posDef_add_isAccretive hSigma hP₂)
 
 /-- Invertibility of `ppsM` under HPD `Sigma` and accretive `P₁, P₂`. -/
 theorem isUnit_ppsM {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
@@ -984,38 +975,38 @@ theorem isUnit_ppsM {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
 /-- Explicit inverse of `ppsPrecond`. -/
 theorem inv_ppsPrecond_eq_of_isUnit {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : IsUnit Sigma)
     (hU₁ : IsUnit (Sigma + P₁)) (hU₂ : IsUnit (Sigma + P₂)) :
-    (ppsPrecond Sigma P₁ P₂)⁻¹ = (Sigma + P₁)⁻¹ * Sigma * (Sigma + P₂)⁻¹ := by
+    (ppsPrecond Sigma P₁ P₂)⁻¹ = (Sigma + P₂)⁻¹ * Sigma * (Sigma + P₁)⁻¹ := by
   have hdetS : IsUnit Sigma.det := Sigma.isUnit_iff_isUnit_det.mp hSigma
   have hdet₁ : IsUnit (Sigma + P₁).det := (Sigma + P₁).isUnit_iff_isUnit_det.mp hU₁
   have hdet₂ : IsUnit (Sigma + P₂).det := (Sigma + P₂).isUnit_iff_isUnit_det.mp hU₂
   refine Matrix.inv_eq_right_inv ?_
-  calc ppsPrecond Sigma P₁ P₂ * ((Sigma + P₁)⁻¹ * Sigma * (Sigma + P₂)⁻¹)
-      = (Sigma + P₂) * Sigma⁻¹ * ((Sigma + P₁) * (Sigma + P₁)⁻¹) * Sigma * (Sigma + P₂)⁻¹ := by
+  calc ppsPrecond Sigma P₁ P₂ * ((Sigma + P₂)⁻¹ * Sigma * (Sigma + P₁)⁻¹)
+      = (Sigma + P₁) * Sigma⁻¹ * ((Sigma + P₂) * (Sigma + P₂)⁻¹) * Sigma * (Sigma + P₁)⁻¹ := by
         simp only [ppsPrecond_def, Matrix.mul_assoc]
     _ = 1 := by
-        rw [Matrix.mul_nonsing_inv (Sigma + P₁) hdet₁, Matrix.mul_one]
+        rw [Matrix.mul_nonsing_inv (Sigma + P₂) hdet₂, Matrix.mul_one]
         simp only [Matrix.mul_assoc]; rw [← Matrix.mul_assoc Sigma⁻¹ Sigma,
           Matrix.nonsing_inv_mul Sigma hdetS, Matrix.one_mul,
-          Matrix.mul_nonsing_inv (Sigma + P₂) hdet₂]
+          Matrix.mul_nonsing_inv (Sigma + P₁) hdet₁]
 
 /-- Explicit inverse of `ppsPrecond` for HPD `Sigma` and accretive `P₁, P₂`. -/
 theorem inv_ppsPrecond_eq {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
     (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive) :
-    (ppsPrecond Sigma P₁ P₂)⁻¹ = (Sigma + P₁)⁻¹ * Sigma * (Sigma + P₂)⁻¹ :=
+    (ppsPrecond Sigma P₁ P₂)⁻¹ = (Sigma + P₂)⁻¹ * Sigma * (Sigma + P₁)⁻¹ :=
   inv_ppsPrecond_eq_of_isUnit hSigma.isUnit (isUnit_posDef_add_isAccretive hSigma hP₁)
     (isUnit_posDef_add_isAccretive hSigma hP₂)
 
 /-- Explicit inverse of `ppsM`. -/
 theorem inv_ppsM_eq_of_isUnit {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : IsUnit Sigma)
     (hU₁ : IsUnit (Sigma + P₁)) (hU₂ : IsUnit (Sigma + P₂)) :
-    (ppsM Sigma P₁ P₂)⁻¹ = (2 : ℂ) • ((Sigma + P₁)⁻¹ * Sigma * (Sigma + P₂)⁻¹) := by
+    (ppsM Sigma P₁ P₂)⁻¹ = (2 : ℂ) • ((Sigma + P₂)⁻¹ * Sigma * (Sigma + P₁)⁻¹) := by
   rw [ppsM_eq_half_smul_ppsPrecond, inv_smul_matrix (by norm_num),
     show (1 / 2 : ℂ)⁻¹ = (2 : ℂ) by norm_num, inv_ppsPrecond_eq_of_isUnit hSigma hU₁ hU₂]
 
 /-- Explicit inverse of `ppsM` for HPD `Sigma` and accretive `P₁, P₂`. -/
 theorem inv_ppsM_eq {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)
     (hP₁ : P₁.IsAccretive) (hP₂ : P₂.IsAccretive) :
-    (ppsM Sigma P₁ P₂)⁻¹ = (2 : ℂ) • ((Sigma + P₁)⁻¹ * Sigma * (Sigma + P₂)⁻¹) :=
+    (ppsM Sigma P₁ P₂)⁻¹ = (2 : ℂ) • ((Sigma + P₂)⁻¹ * Sigma * (Sigma + P₁)⁻¹) :=
   inv_ppsM_eq_of_isUnit hSigma.isUnit (isUnit_posDef_add_isAccretive hSigma hP₁)
     (isUnit_posDef_add_isAccretive hSigma hP₂)
 
@@ -1029,7 +1020,7 @@ theorem ppsPrecond_eq_conj_tildePlus {Sigma : Matrix ι ι ℂ} (hSigma : Sigma.
     rw [one_add_tildeMat_eq hSigma P]
     simp only [← Matrix.mul_assoc, cfcSqrt_mul_inv_cfcSqrt hSigma, Matrix.one_mul]
     simp only [Matrix.mul_assoc, inv_cfcSqrt_mul_cfcSqrt hSigma, Matrix.mul_one]
-  rw [ppsPrecond_def, hadd P₂, hadd P₁, tildePlus_def, ← inv_cfcSqrt_mul_inv_cfcSqrt hSigma]
+  rw [ppsPrecond_def, hadd P₁, hadd P₂, tildePlus_def, ← inv_cfcSqrt_mul_inv_cfcSqrt hSigma]
   simp only [Matrix.mul_assoc]
   rw [← Matrix.mul_assoc (CFC.sqrt Sigma) ((CFC.sqrt Sigma)⁻¹), cfcSqrt_mul_inv_cfcSqrt hSigma,
     Matrix.one_mul, ← Matrix.mul_assoc ((CFC.sqrt Sigma)⁻¹) (CFC.sqrt Sigma),
@@ -1050,7 +1041,7 @@ theorem ppsIterMatrix_eq_splittingIterMatrix {Sigma P₁ P₂ : Matrix ι ι ℂ
       Matrix.splittingIterMatrix (ppsM Sigma P₁ P₂) (ppsN Sigma P₁ P₂) := by
   rw [Matrix.splittingIterMatrix_def, inv_ppsM_eq hSigma hP₁ hP₂, ppsN_def,
     Matrix.smul_mul, Matrix.mul_smul, smul_smul, show (2 : ℂ) * (1 / 2 : ℂ) = 1 by norm_num,
-    one_smul, ppsIterMatrix_eq_sigma_factor hSigma hP₂]
+    one_smul, ppsIterMatrix_eq_sigma_factor hSigma hP₁]
   simp only [Matrix.mul_assoc]
 
 /-- Residual representation `ppsIterMatrix Sigma P₁ P₂ = 1 - (ppsM Sigma P₁ P₂)⁻¹ * A`. -/
@@ -1075,7 +1066,7 @@ theorem ppsStep_eq_splittingStep {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : 
     ppsStep Sigma P₁ P₂ b u = Matrix.splittingStep (ppsM Sigma P₁ P₂) (ppsN Sigma P₁ P₂) b u := by
   have hU₁ := isUnit_posDef_add_isAccretive hSigma hP₁
   have hU₂ := isUnit_posDef_add_isAccretive hSigma hP₂
-  rw [ppsStep_eq_ppsIterMatrix_mulVec_add hSigma hP₂,
+  rw [ppsStep_eq_ppsIterMatrix_mulVec_add hSigma hP₁,
     Matrix.splittingStep_eq_splittingIterMatrix_mulVec_add,
     ppsIterMatrix_eq_splittingIterMatrix hSigma hP₁ hP₂,
     inv_ppsM_eq_of_isUnit hSigma.isUnit hU₁ hU₂, ppsConstVec_def, Matrix.smul_mulVec,
@@ -1154,10 +1145,10 @@ theorem tildeMat_real_smul_one {α : ℝ} (hα : 0 < α) (P : Matrix ι ι ℂ) 
     Real.mul_self_sqrt hα.le, Complex.ofReal_inv]
 
 /-- Preconditioner formula for scalar shift `Sigma = (α : ℂ) • 1`:
-`ppsPrecond ((α : ℂ) • 1) P₁ P₂ = (α⁻¹ : ℂ) • (((α : ℂ) • 1 + P₂) * ((α : ℂ) • 1 + P₁))`. -/
+`ppsPrecond ((α : ℂ) • 1) P₁ P₂ = (α⁻¹ : ℂ) • (((α : ℂ) • 1 + P₁) * ((α : ℂ) • 1 + P₂))`. -/
 theorem ppsPrecond_real_smul_one {α : ℝ} (hα : 0 < α) (P₁ P₂ : Matrix ι ι ℂ) :
     ppsPrecond ((α : ℂ) • 1) P₁ P₂ =
-      (α⁻¹ : ℂ) • (((α : ℂ) • 1 + P₂) * ((α : ℂ) • 1 + P₁)) := by
+      (α⁻¹ : ℂ) • (((α : ℂ) • 1 + P₁) * ((α : ℂ) • 1 + P₂)) := by
   rw [ppsPrecond_def, inv_smul_matrix (Complex.ofReal_ne_zero.mpr hα.ne'), inv_one,
     Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one]
 
@@ -1231,23 +1222,39 @@ theorem ss_specialization {A : Matrix ι ι ℂ} (hA : A.IsAccretive) {α : ℝ}
       ppsPrecond ((α : ℂ) • 1) A 0 = (α : ℂ) • 1 + A := by
   have hSdet : IsUnit ((α : ℂ) • (1 : Matrix ι ι ℂ)).det :=
     ((α : ℂ) • (1 : Matrix ι ι ℂ)).isUnit_iff_isUnit_det.mp (posDef_real_smul_one hα).isUnit
+  have hU_A : IsUnit ((α : ℂ) • (1 : Matrix ι ι ℂ) + A) :=
+    isUnit_posDef_add_isAccretive (posDef_real_smul_one hα) hA
+  have hcomm_sub : Commute ((α : ℂ) • (1 : Matrix ι ι ℂ) - A) ((α : ℂ) • 1 + A) := by
+    have hs : Commute ((α : ℂ) • (1 : Matrix ι ι ℂ)) A := by
+      simp [Commute, SemiconjBy]
+    exact ((Commute.refl _).sub_left hs.symm).add_right (hs.sub_left (Commute.refl A))
+  have hcomm_inv : ((α : ℂ) • (1 : Matrix ι ι ℂ) - A) * ((α : ℂ) • 1 + A)⁻¹ =
+      ((α : ℂ) • 1 + A)⁻¹ * ((α : ℂ) • 1 - A) :=
+    (commute_inv_right hcomm_sub hU_A).eq
   have hIter : ppsIterMatrix ((α : ℂ) • 1) A 0 = ((α : ℂ) • 1 + A)⁻¹ * ((α : ℂ) • 1 - A) := by
-    rw [ppsIterMatrix_def, sub_zero, add_zero, Matrix.mul_assoc _ ((α : ℂ) • 1) _,
-      Matrix.mul_nonsing_inv ((α : ℂ) • 1) hSdet, Matrix.mul_one]
+    rw [ppsIterMatrix_def, add_zero, sub_zero,
+      inv_smul_matrix (Complex.ofReal_ne_zero.mpr hα.ne'), inv_one]
+    simp only [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one, smul_smul,
+      mul_inv_cancel₀ (Complex.ofReal_ne_zero.mpr hα.ne'), one_smul, hcomm_inv]
   have hConst : ppsConstVec ((α : ℂ) • 1) A 0 b = (2 : ℂ) • (((α : ℂ) • 1 + A)⁻¹ *ᵥ b) := by
-    have hSinv : ((α : ℂ) • (1 : Matrix ι ι ℂ)) *ᵥ ((α : ℂ) • 1)⁻¹ *ᵥ b = b := by
-      rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv ((α : ℂ) • 1) hSdet, Matrix.one_mulVec]
+    have hSinv : ((α : ℂ) • (1 : Matrix ι ι ℂ))⁻¹ *ᵥ
+        (((α : ℂ) • (1 : Matrix ι ι ℂ)) *ᵥ (((α : ℂ) • 1 + A)⁻¹ *ᵥ b)) =
+        ((α : ℂ) • 1 + A)⁻¹ *ᵥ b := by
+      rw [Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul ((α : ℂ) • 1) hSdet, Matrix.one_mulVec]
     rw [ppsConstVec_def, add_zero, hSinv]
   refine ⟨⟨(add_zero A).symm, hA, isAccretive_zero⟩, hIter, ?_, ?_, ?_, ?_⟩
-  · rw [ppsStep_eq_ppsIterMatrix_mulVec_add (posDef_real_smul_one hα) isAccretive_zero, hIter,
+  · rw [ppsStep_eq_ppsIterMatrix_mulVec_add (posDef_real_smul_one hα) hA, hIter,
       hConst, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_smul, ← Matrix.mulVec_add]
-  · rw [ppsM_def, add_zero, Matrix.mul_nonsing_inv ((α : ℂ) • 1) hSdet, Matrix.one_mul]
-  · rw [ppsN_def, sub_zero, Matrix.mul_nonsing_inv ((α : ℂ) • 1) hSdet, Matrix.one_mul]
-  · rw [ppsPrecond_def, add_zero, Matrix.mul_nonsing_inv ((α : ℂ) • 1) hSdet, Matrix.one_mul]
+  · rw [ppsM_def, add_zero, Matrix.mul_assoc, Matrix.nonsing_inv_mul ((α : ℂ) • 1) hSdet,
+      Matrix.mul_one]
+  · rw [ppsN_def, sub_zero, Matrix.mul_assoc, Matrix.nonsing_inv_mul ((α : ℂ) • 1) hSdet,
+      Matrix.mul_one]
+  · rw [ppsPrecond_def, add_zero, Matrix.mul_assoc, Matrix.nonsing_inv_mul ((α : ℂ) • 1) hSdet,
+      Matrix.mul_one]
 
 /-- **HSS specialization**: for `A` accretive, `H := (1 / 2) • (A + Aᴴ)` and
 `S := (1 / 2) • (A - Aᴴ)` form a PP splitting of `A`, and with `Sigma = (α : ℂ) • 1` (`0 < α`),
-`ppsPrecond` reduces to `(α⁻¹ : ℂ) • (((α : ℂ) • 1 + S) * ((α : ℂ) • 1 + H))` and
+`ppsPrecond` reduces to `(α⁻¹ : ℂ) • (((α : ℂ) • 1 + H) * ((α : ℂ) • 1 + S))` and
 `(tildeMat ((α : ℂ) • 1) S).accretiveCayley` is unitary; moreover
 `H.PosDef ↔ A.IsStrictlyAccretive`. -/
 theorem hss_specialization {A : Matrix ι ι ℂ} (hA : A.IsAccretive) {α : ℝ} (hα : 0 < α) :
@@ -1255,7 +1262,7 @@ theorem hss_specialization {A : Matrix ι ι ℂ} (hA : A.IsAccretive) {α : ℝ
     let S : Matrix ι ι ℂ := (1 / 2 : ℂ) • (A - Aᴴ)
     IsPPSplitting A H S ∧ H.IsHermitian ∧ Sᴴ = -S ∧ (H.PosDef ↔ A.IsStrictlyAccretive) ∧
       ppsPrecond ((α : ℂ) • 1) H S =
-        (α⁻¹ : ℂ) • (((α : ℂ) • 1 + S) * ((α : ℂ) • 1 + H)) ∧
+        (α⁻¹ : ℂ) • (((α : ℂ) • 1 + H) * ((α : ℂ) • 1 + S)) ∧
       (tildeMat ((α : ℂ) • 1) S).accretiveCayley ∈ Matrix.unitaryGroup ι ℂ := by
   intro H S
   have hadd : H + S = A := by
@@ -1286,7 +1293,7 @@ theorem pss_specialization {A P₁ P₂ : Matrix ι ι ℂ} (hA : A = P₁ + P�
     (hP₁ : P₁.IsStrictlyAccretive) (hP₂ : P₂ᴴ = -P₂) {α : ℝ} (hα : 0 < α) :
     IsPPSplitting A P₁ P₂ ∧
       ppsPrecond ((α : ℂ) • 1) P₁ P₂ =
-        (α⁻¹ : ℂ) • (((α : ℂ) • 1 + P₂) * ((α : ℂ) • 1 + P₁)) ∧
+        (α⁻¹ : ℂ) • (((α : ℂ) • 1 + P₁) * ((α : ℂ) • 1 + P₂)) ∧
       (tildeMat ((α : ℂ) • 1) P₂).accretiveCayley ∈ Matrix.unitaryGroup ι ℂ :=
   ⟨⟨hA, hP₁.isAccretive, isAccretive_of_skewHermitian hP₂⟩, ppsPrecond_real_smul_one hα P₁ P₂,
     accretiveCayley_mem_unitaryGroup_of_skewHermitian
@@ -1308,7 +1315,7 @@ theorem nss_specialization {A P₁ P₂ : Matrix ι ι ℂ} (hA : A = P₁ + P�
     IsPPSplitting A P₁ P₂ ∧
       IsStarNormal (tildeMat ((α : ℂ) • 1) P₁) ∧
       ppsPrecond ((α : ℂ) • 1) P₁ P₂ =
-        (α⁻¹ : ℂ) • (((α : ℂ) • 1 + P₂) * ((α : ℂ) • 1 + P₁)) :=
+        (α⁻¹ : ℂ) • (((α : ℂ) • 1 + P₁) * ((α : ℂ) • 1 + P₂)) :=
   ⟨⟨hA, hP₁.isAccretive, isAccretive_of_skewHermitian hP₂⟩,
     isStarNormal_tildeMat_real_smul_one hα, ppsPrecond_real_smul_one hα P₁ P₂⟩
 
@@ -1319,11 +1326,11 @@ theorem ghss_specialization {A H₁ H₂ S : Matrix ι ι ℂ} (hA : A = H₁ + 
     (hH₁ : H₁.PosSemidef) (hH₂ : H₂.PosSemidef) (hS : Sᴴ = -S) {α : ℝ} (hα : 0 < α) :
     IsPPSplitting A H₁ (H₂ + S) ∧
       ppsPrecond ((α : ℂ) • 1) H₁ (H₂ + S) =
-        (α⁻¹ : ℂ) • (((α : ℂ) • 1 + H₂ + S) * ((α : ℂ) • 1 + H₁)) := by
+        (α⁻¹ : ℂ) • (((α : ℂ) • 1 + H₁) * ((α : ℂ) • 1 + (H₂ + S))) := by
   have hP₂ : (H₂ + S).IsAccretive :=
     isAccretive_add (isAccretive_of_posSemidef hH₂) (isAccretive_of_skewHermitian hS)
   refine ⟨⟨by rw [hA, add_assoc], isAccretive_of_posSemidef hH₁, hP₂⟩, ?_⟩
-  rw [ppsPrecond_real_smul_one hα, add_assoc]
+  rw [ppsPrecond_real_smul_one hα]
 
 end Specializations
 

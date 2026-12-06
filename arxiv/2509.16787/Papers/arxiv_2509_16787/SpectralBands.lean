@@ -57,6 +57,7 @@ namespace Papers.arxiv_2509_16787
 
 /-- The $k$-th ascending eigenvalue $\lambda_{q,k}(\theta)$ ($0 \le k \le q - 1$) of the Hermitian
 $q \times q$ Floquet matrix $\mathfrak{J}_q(\theta)$. -/
+@[nolint defsWithUnderscore]
 def floquetEigenvalue (q : ℕ) (a b : LInftyReal) (θ : ℝ) (k : Fin q) : ℝ :=
   (isHermitian_floquetMatrix q a b θ).eigenvaluesInc (Fin.cast (Fintype.card_fin q).symm k)
 
@@ -425,7 +426,7 @@ theorem norm_floquetMatrix_le_norm_jacobiOperator {q : ℕ} (hq : 0 < q)
     mul_nonneg (norm_nonneg (JacobiOperator.jacobiOperator a b)) (norm_nonneg v)]
 
 /-- Weyl perturbation bound for $q$-periodic Jacobi matrices
-(`Proposition \ref{proposition: distance of eigenvalues}`):
+(Proposition 3.1, lines 500–509):
 $|\lambda_{q,k}^{(1)}(\theta) - \lambda_{q,k}^{(2)}(\theta)| \le
 \|\mathfrak{J}_{a_1,b_1} - \mathfrak{J}_{a_2,b_2}\|$. -/
 theorem abs_floquetEigenvalue_sub_le_jacobi_norm {q : ℕ} (hq : 0 < q)
@@ -550,6 +551,7 @@ lemma floquetEigenvalue_one_sub (q : ℕ) (a b : LInftyReal) (θ : ℝ) (k : Fin
 /-! ### Floquet Discriminant and Polynomial Representation -/
 
 /-- The Floquet discriminant $\Delta_q(z) = \mathrm{tr}(M^{(q)}(z; a, b))$. -/
+@[nolint defsWithUnderscore]
 def floquetDiscriminant (q : ℕ) (a b : LInftyReal) (z : ℂ) : ℂ :=
   Matrix.trace (JacobiOperator.transferProd a b z q)
 
@@ -557,6 +559,7 @@ lemma floquetDiscriminant_def (q : ℕ) (a b : LInftyReal) (z : ℂ) :
     floquetDiscriminant q a b z = Matrix.trace (JacobiOperator.transferProd a b z q) := by rfl
 
 /-- Real polynomial representation of the first-kind Dirichlet determinant $P_N(X; a, b)$. -/
+@[nolint defsWithUnderscore]
 def dirichletPolyPReal (a b : LInftyReal) : ℕ → Polynomial ℝ
   | 0 => 1
   | 1 => Polynomial.X - Polynomial.C (b 0)
@@ -577,6 +580,7 @@ lemma dirichletPolyPReal_add_two (a b : LInftyReal) (N : ℕ) :
         Polynomial.C ((a N) ^ 2) * dirichletPolyPReal a b N := by rfl
 
 /-- Real polynomial representation of the second-kind Dirichlet determinant $Q_N(X; a, b)$. -/
+@[nolint defsWithUnderscore]
 def dirichletPolyQReal (a b : LInftyReal) : ℕ → Polynomial ℝ
   | 0 => 0
   | 1 => 1
@@ -596,6 +600,7 @@ lemma dirichletPolyQReal_add_two (a b : LInftyReal) (N : ℕ) :
         Polynomial.C ((a N) ^ 2) * dirichletPolyQReal a b N := by rfl
 
 /-- Real polynomial representation of the Floquet discriminant $\Delta_q(X)$ ($q \ge 1$). -/
+@[nolint defsWithUnderscore]
 def floquetDiscriminantPoly (q : ℕ) (a b : LInftyReal) : Polynomial ℝ :=
   Polynomial.C ((∏ j ∈ Finset.range q, a j)⁻¹) *
     (dirichletPolyPReal a b q -

@@ -73,21 +73,21 @@ $AA^+$, together with right-unit invariance of $AA^+$.
 
 ## Source correspondence
 
-- Section 1 (`compact.tex`, lines 174–183), Theorem 1.1 (`\label{th:lu1p1}`):
+- Section 1 (`compact.tex`, lines 174–183), Theorem 1.1:
   `exists_lu_rank_decomposition`, `permMatrix_mul_eq_luLower_mul_luUpper`,
   `pinv_eq_of_perm_lu`, `luFactor_pinv_eq`.
 - Section 1.2 (`compact.tex`, line 271) and Section 1.3 (`compact.tex`, lines 306–309,
-  `\label{eq:ldl1pc6}`): `pinv_mul_self_eq_of_perm_lu`, `self_mul_pinv_eq_of_perm_lu`,
+  `(1.17)`): `pinv_mul_self_eq_of_perm_lu`, `self_mul_pinv_eq_of_perm_lu`,
   `self_mul_pinv_eq_of_perm_lu_mul_isUnit`, `luFactor_pinv_mul_self_eq`,
   `luFactor_self_mul_pinv_eq`.
 - Appendix A (`compact.tex`, lines 442–534):
   - Single-assignment remark (line 447): `luRunSteps_single_assignment`.
-  - Algorithm A.1 (`\label{al:lu1p1}`, `\label{eq:lu1p0}`–`\label{eq:lu1p6}`):
+  - Algorithm A.1 (`(A.1)`–`(A.7)`):
     `LUState`, `luInitState`, `luStep`, `luRunSteps`, `luFactor`.
-  - Factor extraction (`\label{eq:lu1p7}`–`\label{eq:lu1p8}`): `luUpper`, `luLower`.
-  - Lemma A.1 (`\label{le:lu1p1}`, `\label{eq:lu1p9}`–`\label{eq:lu1p12}`):
+  - Factor extraction (`(A.8)`–`(A.9)`): `luUpper`, `luLower`.
+  - Lemma A.1 (`(A.10)`–`(A.13)`):
     `luFirstPivotCol`, `lu_step_properties`.
-  - Lemma A.2 (`\label{le:lu1p2}`, `\label{eq:lu1p31}`–`\label{eq:lu1p32}`):
+  - Lemma A.2 (`(A.14)`–`(A.15)`):
     `lu_partial_mul_eq`.
 -/
 
@@ -101,6 +101,7 @@ namespace Papers.arxiv_2511_12855
 
 /-- The canonical $\ell_\infty$ (supremum) norm on row vectors `Fin n → 𝕜` packaged as an
 additive group norm. -/
+@[nolint defsWithUnderscore]
 noncomputable def supRowNorm (n : ℕ) (𝕜 : Type*) [RCLike 𝕜] : AddGroupNorm (Fin n → 𝕜) where
   toFun v := ‖v‖
   map_zero' := norm_zero
@@ -119,6 +120,7 @@ theorem supRowNorm_apply {n : ℕ} {𝕜 : Type*} [RCLike 𝕜] (v : Fin n → �
 
 /-- The canonical Euclidean ($\ell_2$) norm on row vectors `Fin n → 𝕜` packaged as an additive
 group norm via `EuclideanSpace 𝕜 (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclideanRowNorm (n : ℕ) (𝕜 : Type*) [RCLike 𝕜] :
     AddGroupNorm (Fin n → 𝕜) where
   toFun v := ‖WithLp.toLp 2 v‖
@@ -182,6 +184,7 @@ theorem isUnit_permMatrix {m : ℕ} {𝕜 : Type*} [RCLike 𝕜] (ρ : Equiv.Per
 
 /-- A rectangular matrix `L : Matrix (Fin m) (Fin r) 𝕜` is *lower trapezoidal* if all entries
 strictly above the main diagonal vanish (`p < q → L p q = 0`). -/
+@[nolint defsWithUnderscore]
 def IsLowerTrapezoidal {m r : ℕ} {𝕜 : Type*} [RCLike 𝕜] (L : Matrix (Fin m) (Fin r) 𝕜) : Prop :=
   ∀ (p : Fin m) (q : Fin r), p.1 < q.1 → L p q = 0
 
@@ -215,7 +218,11 @@ structure LUState (m n : ℕ) (𝕜 : Type*) where
   /-- Auxiliary integer array $R$ recording $r - 1$ at the end of each column iteration $\ell$. -/
   colRankVec : Fin n → ℤ
 
+attribute [nolint defsWithUnderscore] LUState.mat LUState.rho LUState.gamma LUState.rankCount
+  LUState.pivotRow LUState.colRankVec
+
 /-- Initial state of the compact $LU$ factorization algorithm on `A : Matrix (Fin m) (Fin n) 𝕜`. -/
+@[nolint defsWithUnderscore]
 def luInitState {m n : ℕ} {𝕜 : Type*} (A : Matrix (Fin m) (Fin n) 𝕜) :
     LUState m n 𝕜 where
   mat := A
@@ -492,6 +499,7 @@ private lemma luPivotRowLoop_apply {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
 
 /-- Single outer iteration `ℓ : Fin n` of the compact in-place $LU$ factorization algorithm for
 row norm `rowNorm` and initial matrix `A₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def luStep {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (rowNorm : AddGroupNorm (Fin n → 𝕜)) (A₀ : Matrix (Fin m) (Fin n) 𝕜)
     (st : LUState m n 𝕜) (ℓ : Fin n) : LUState m n 𝕜 :=
@@ -512,6 +520,7 @@ noncomputable def luStep {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
 
 /-- Runs the first `steps` outer iterations (`0 ≤ ℓ < min steps n`) of the compact in-place $LU$
 factorization algorithm starting from `luInitState A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def luRunSteps {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (rowNorm : AddGroupNorm (Fin n → 𝕜)) (A : Matrix (Fin m) (Fin n) 𝕜) : ℕ → LUState m n 𝕜
   | 0 => luInitState A
@@ -521,6 +530,7 @@ noncomputable def luRunSteps {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
 
 /-- Full execution of the compact in-place $LU$ factorization algorithm across all `n` columns of
 `A : Matrix (Fin m) (Fin n) 𝕜`. -/
+@[nolint defsWithUnderscore]
 noncomputable def luFactor {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (rowNorm : AddGroupNorm (Fin n → 𝕜)) (A : Matrix (Fin m) (Fin n) 𝕜) : LUState m n 𝕜 :=
   luRunSteps rowNorm A n
@@ -542,6 +552,7 @@ theorem luRunSteps_succ_of_lt {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
 /-! ### Step Invariants, Factor Extraction, and Single Assignment -/
 
 /-- Predicate recording whether outer iteration `ℓ : Fin n` selects a nonzero pivot (`C > 0`). -/
+@[nolint defsWithUnderscore]
 def luStepHasPivot {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (rowNorm : AddGroupNorm (Fin n → 𝕜)) (A : Matrix (Fin m) (Fin n) 𝕜) (ℓ : Fin n) : Prop :=
   0 < (luInnerLoop rowNorm A (luRunSteps rowNorm A ℓ.1) ℓ m le_rfl).2.1
@@ -688,6 +699,7 @@ private lemma luRunSteps_prefix_freeze {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
 
 /-- Embedding of the active pivot row indices `Fin (luFactor rowNorm A).rankCount` into `Fin m`
 via `(luFactor rowNorm A).rho`. -/
+@[nolint defsWithUnderscore]
 noncomputable def luRowEmb {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (rowNorm : AddGroupNorm (Fin n → 𝕜)) (A : Matrix (Fin m) (Fin n) 𝕜) :
     Fin (luFactor rowNorm A).rankCount ↪ Fin m :=
@@ -704,6 +716,7 @@ theorem luRowEmb_apply {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
 
 /-- Strictly increasing order embedding `Fin (luFactor rowNorm A).rankCount ↪o Fin n` sending
 `i` to the `i`-th pivot column `γ_i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def luColOrderEmb {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (rowNorm : AddGroupNorm (Fin n → 𝕜)) (A : Matrix (Fin m) (Fin n) 𝕜) :
     Fin (luFactor rowNorm A).rankCount ↪o Fin n :=
@@ -722,6 +735,7 @@ theorem val_luColOrderEmb {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
       (luFactor rowNorm A).gamma (Fin.castLE (luFactor_rankCount_le_cols rowNorm A) i) := by rfl
 
 /-- Lower-trapezoidal factor $L$ of shape `m × r` extracted from `luFactor rowNorm A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def luLower {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (rowNorm : AddGroupNorm (Fin n → 𝕜)) (A : Matrix (Fin m) (Fin n) 𝕜) :
     Matrix (Fin m) (Fin (luFactor rowNorm A).rankCount) 𝕜 :=
@@ -749,6 +763,7 @@ theorem luLower_apply {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
       else 0 := by rfl
 
 /-- Upper row-echelon factor $U$ of shape `r × n` extracted from `luFactor rowNorm A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def luUpper {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (rowNorm : AddGroupNorm (Fin n → 𝕜)) (A : Matrix (Fin m) (Fin n) 𝕜) :
     Matrix (Fin (luFactor rowNorm A).rankCount) (Fin n) 𝕜 :=
@@ -834,6 +849,7 @@ theorem luLower_diag_ne_zero {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
 
 /-- Predicate recording that outer step `ℓ : Fin n` executes an in-place assignment (either in the
 inner elimination loop or in the pivot-row normalization loop) at matrix position `(s, j)`. -/
+@[nolint defsWithUnderscore]
 def luStepAssigns {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (rowNorm : AddGroupNorm (Fin n → 𝕜)) (A : Matrix (Fin m) (Fin n) 𝕜)
     (ℓ : Fin n) (s : Fin m) (j : Fin n) : Prop :=
@@ -1416,5 +1432,57 @@ theorem luRunSteps_prefix_invariants {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (∀ row : Fin m, ∀ q : Fin n, q.1 < s → stt.mat row q = sts.mat row q) ∧
     (∀ q : Fin n, q.1 < s → stt.colRankVec q = sts.colRankVec q) :=
   luRunSteps_prefix_freeze rowNorm A hst ht
+
+/-- Characterization of `luStep rowNorm A₀ st ℓ` when `st.rankCount = 0`. -/
+theorem luStep_of_rankCount_zero {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
+    (rowNorm : AddGroupNorm (Fin n → 𝕜)) (A₀ : Matrix (Fin m) (Fin n) 𝕜)
+    (st : LUState m n 𝕜) (hr0 : st.rankCount = 0) (ℓ : Fin n) :
+    let st' := luStep rowNorm A₀ st ℓ
+    ((∀ i : Fin m, 0 < rowNorm (A₀ (st.rho i)) → st.mat (st.rho i) ℓ = 0) →
+      st'.mat = st.mat ∧ st'.rho = st.rho ∧ st'.gamma = st.gamma ∧ st'.rankCount = 0) ∧
+    ((∃ i : Fin m, 0 < rowNorm (A₀ (st.rho i)) ∧ st.mat (st.rho i) ℓ ≠ 0) →
+      st'.rankCount = 1 ∧ (∀ h0 : 0 < n, st'.gamma ⟨0, h0⟩ = ℓ.1) ∧
+      (∀ row : Fin m, row.1 ≠ 0 → ∀ j : Fin n,
+        st'.mat (st'.rho row) j = st.mat (st'.rho row) j) ∧
+      (∀ (hm : 0 < m) (j : Fin n), ℓ < j →
+        st'.mat (st'.rho ⟨0, hm⟩) j =
+          st.mat (st'.rho ⟨0, hm⟩) j / st.mat (st'.rho ⟨0, hm⟩) ℓ)) := by
+  have hinner_mat : (luInnerLoop rowNorm A₀ st ℓ m le_rfl).1 = st.mat := by
+    ext s j
+    rw [luInnerLoop_mat_apply rowNorm A₀ st ℓ m le_rfl s j, hr0]
+    simp only [Finset.range_zero, Finset.sum_empty, sub_zero]
+    split_ifs with h
+    · rw [h.2.2.2]
+    · rfl
+  refine ⟨fun hzero ↦ ?_, fun ⟨i, hi_norm, hi_nz⟩ ↦ ?_⟩
+  · have hnotC : ¬ 0 < (luInnerLoop rowNorm A₀ st ℓ m le_rfl).2.1 := by
+      intro hC
+      obtain ⟨hp, _, hnorm, heq⟩ := luInnerLoop_pos_spec rowNorm A₀ st ℓ m le_rfl hC
+      have h0 : (luInnerLoop rowNorm A₀ st ℓ m le_rfl).1 (st.rho ⟨_, hp⟩) ℓ = 0 := by
+        rw [hinner_mat]; exact hzero ⟨_, hp⟩ hnorm
+      rw [h0, norm_zero, zero_div] at heq; linarith
+    rw [luStep, dite_eq_right_of_eq_false (eq_false hnotC)]
+    exact ⟨hinner_mat, rfl, rfl, hr0⟩
+  · have hC : 0 < (luInnerLoop rowNorm A₀ st ℓ m le_rfl).2.1 := by
+      have hbd := (luInnerLoop_nonneg_and_bound rowNorm A₀ st ℓ m le_rfl).2 i i.2
+        (by omega) hi_norm
+      have hpos : 0 < ‖(luInnerLoop rowNorm A₀ st ℓ m le_rfl).1 (st.rho i) ℓ‖ /
+          rowNorm (A₀ (st.rho i)) := by
+        rw [hinner_mat]; exact div_pos (norm_pos_iff.mpr hi_nz) hi_norm
+      exact lt_of_lt_of_le hpos hbd
+    rw [luStep, dite_eq_left_of_eq_true (eq_true hC)]
+    dsimp only
+    set spec := luInnerLoop_pos_spec rowNorm A₀ st ℓ m le_rfl hC
+    set rFin : Fin m := ⟨st.rankCount, lt_of_le_of_lt spec.2.1 spec.1⟩
+    set ρ' : Equiv.Perm (Fin m) := (Equiv.swap ⟨_, spec.1⟩ rFin).trans st.rho
+    refine ⟨by omega, fun h0 ↦ by simp [hr0], fun row hrow j ↦ ?_, fun hm j hj ↦ ?_⟩
+    · have hne : ρ' row ≠ ρ' rFin := fun h ↦
+        hrow (by simpa [rFin, hr0] using congrArg Fin.val (ρ'.injective h))
+      rw [luPivotRowLoop_unchanged _ _ _ _ _ _ _ _ _ (Or.inl hne)]
+      exact congrFun (congrFun hinner_mat _) j
+    · rw [luPivotRowLoop_apply _ _ _ _ _ (fun k hk _ ↦ absurd hk (by simp [rFin, hr0])) n le_rfl]
+      have hrFin : rFin = ⟨0, hm⟩ := Fin.ext hr0
+      simp only [hrFin, hr0, Finset.range_zero, Finset.sum_empty, sub_zero,
+        Fin.lt_def.mp hj, j.2, and_self, ↓reduceIte, hinner_mat]
 
 end Papers.arxiv_2511_12855

@@ -1,0 +1,165 @@
+ℹ [6811/6865] Replayed PaperLib.RingTheory.LaurentSeries.ChristolUniformPart
+info: PaperLib/RingTheory/LaurentSeries/ChristolUniformPart.lean:700:87: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✖ [6944/6945] Building Papers.arxiv_2502_00768.CartierCongruence (21s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2502_00768/CartierCongruence.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_00768/CartierCongruence.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_00768/CartierCongruence.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2502_00768/CartierCongruence.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2502_00768/CartierCongruence.setup.json --json
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:90:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:622:56: Type mismatch
+  mul_comm ?m.1619 ?m.1620
+has type
+  ?m.1619 * ?m.1620 = ?m.1620 * ?m.1619
+but is expected to have type
+  ↑(M i k) * AnalyticElement.eulerDeriv ↑(N k j) = AnalyticElement.eulerDeriv ↑(M i k) * ↑(N k j)
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  tsum ↦ 4
+  nhds ↦ 148
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:625:44: unsolved goals
+p : ℕ
+inst✝² : Fact (Nat.Prime p)
+K : IntermediateField ℚ_[p] ℂ_[p]
+inst✝¹ : CompleteSpace ↥K
+n : ℕ
+inst✝ : NeZero n
+a : Fin n → ↥(E0K p K)
+ha_mom : IsMomAtZero fun j ↦ (e0kToPS p K) (a j)
+hA : MemMK p K ((eulerCompanion a).map Subtype.val)
+hp : Nat.Prime p
+hp_ne : p ≠ 0
+hpK_ne : ↑p ≠ 0
+Y : Matrix (Fin n) (Fin n) (↥K)⟦X⟧ := uniformPart (eulerCompanion fun j ↦ (e0kToPS p K) (a j))
+hC1_mat : Matrix.map 1 ⇑PowerSeries.C = 1
+m : ℕ
+hnorm_m : matNorm ((compPassageE0K p a m).map Subtype.val) ≤ 1
+heval_m : matEvalZero ((compPassageE0K p a m).map ⇑(e0kToPS p K)) = powDiag (↑p ^ m) n
+hps_m :
+  (compPassageE0K p a m).map ⇑(e0kToPS p K) =
+    uniformPart (eulerCompanion fun j ↦ (e0kToPS p K) (a j)) *
+        ((matCartier (p ^ m) (uniformPart (eulerCompanion fun j ↦ (e0kToPS p K) (a j)))).map
+            ⇑(PowerSeries.expand (p ^ m) ⋯))⁻¹ *
+      (powDiag (↑p ^ m) n).map ⇑PowerSeries.C
+hunit_m : IsUnit (compPassageE0K p a m)
+hode_m :
+  (compPassageE0K p a m).map (e0kEulerDeriv p K) =
+    eulerCompanion a * compPassageE0K p a m -
+      ↑p ^ m • (compPassageE0K p a m * (eulerCompanion ((frobAntecedentE0K p)^[m] a)).map ⇑(e0kExpand p K (p ^ m) ⋯))
+hpm' : p ^ m ≠ 0
+am : Fin n → ↥(E0K p K) := (frobAntecedentE0K p)^[m] a
+am_ps : Fin n → (↥K)⟦X⟧ := fun j ↦ (e0kToPS p K) (am j)
+hall_m :
+  have ak := (frobAntecedentE0K p)^[m] a;
+  have ak_ps := fun j ↦ (e0kToPS p K) (ak j);
+  IsMomAtZero ak_ps ∧
+    MemMK p K ((eulerCompanion ak).map Subtype.val) ∧
+      (∀ (f : (↥K)⟦X⟧),
+          InOneAddZ (↥K) f →
+            eulerDiffEval (⇑(psEulerDeriv ↥K)) (fun j ↦ (e0kToPS p K) (a j)) f = 0 →
+              eulerDiffEval (⇑(psEulerDeriv ↥K)) ak_ps ((PowerSeries.cartier (↥K) (p ^ m) 0) f) = 0) ∧
+        uniformPart (eulerCompanion ak_ps) =
+          (powDiag (↑p ^ m)⁻¹ n).map ⇑PowerSeries.C *
+              matCartier (p ^ m) (uniformPart (eulerCompanion fun j ↦ (e0kToPS p K) (a j))) *
+            (powDiag (↑p ^ m) n).map ⇑PowerSeries.C
+hstep :
+  have hp_ne := ⋯;
+  have a_ps := fun j ↦ (e0kToPS p K) ((frobAntecedentE0K p)^[m] a j);
+  have a₁ := frobAntecedentE0K p ((frobAntecedentE0K p)^[m] a);
+  have a₁_ps := fun j ↦ (e0kToPS p K) (a₁ j);
+  have H₁ := frobPassageE0K p ((frobAntecedentE0K p)^[m] a);
+  a₁_ps = frobAntecedentCoeff p a_ps ∧
+    IsMomAtZero a₁_ps ∧
+      (∀ (f : (↥K)⟦X⟧),
+          InOneAddZ (↥K) f →
+            eulerDiffEval (⇑(psEulerDeriv ↥K)) a_ps f = 0 →
+              eulerDiffEval (⇑(psEulerDeriv ↥K)) a₁_ps ((PowerSeries.cartier (↥K) p 0) f) = 0) ∧
+        uniformPart (eulerCompanion a₁_ps) =
+            (powDiag (↑p)⁻¹ n).map ⇑PowerSeries.C * matCartier p (uniformPart (eulerCompanion a_ps)) *
+              (powDiag (↑p) n).map ⇑PowerSeries.C ∧
+          MemMK p K ((eulerCompanion a₁).map Subtype.val) ∧
+            matNorm ((eulerCompanion a₁).map Subtype.val) ≤ 1 ∧
+              (↑H₁).map ⇑(e0kToPS p K) =
+                  uniformPart (eulerCompanion a_ps) *
+                      ((matCartier p (uniformPart (eulerCompanion a_ps))).map ⇑(PowerSeries.expand p hp_ne))⁻¹ *
+                    (powDiag (↑p) n).map ⇑PowerSeries.C ∧
+                matEvalZero ((↑H₁).map ⇑(e0kToPS p K)) = powDiag (↑p) n ∧
+                  matNorm ((↑H₁).map Subtype.val) = 1 ∧
+                    (↑H₁).map (e0kEulerDeriv p K) =
+                      eulerCompanion ((frobAntecedentE0K p)^[m] a) * ↑H₁ -
+                        ↑p • (↑H₁ * (eulerCompanion a₁).map ⇑(e0kExpand p K p hp_ne))
+Gm : Matrix (Fin n) (Fin n) ↥(E0K p K)
+hGm_def : Gm = ↑(frobPassageE0K p am)
+hGm_norm : matNorm (Gm.map Subtype.val) = 1
+hGm_eval : matEvalZero (Gm.map ⇑(e0kToPS p K)) = powDiag (↑p) n
+hGm_ps :
+  Gm.map ⇑(e0kToPS p K) =
+    uniformPart (eulerCompanion am_ps) *
+        ((matCartier p (uniformPart (eulerCompanion am_ps))).map ⇑(PowerSeries.expand p hp_ne))⁻¹ *
+      (powDiag (↑p) n).map ⇑PowerSeries.C
+hGm_ode :
+  Gm.map (e0kEulerDeriv p K) =
+    eulerCompanion am * Gm - ↑p • (Gm * (eulerCompanion (frobAntecedentE0K p am)).map ⇑(e0kExpand p K p hp_ne))
+hexp_norm : matNorm ((Gm.map ⇑(e0kExpand p K (p ^ m) hpm')).map Subtype.val) ≤ 1
+hsucc_eq : compPassageE0K p a (m + 1) = compPassageE0K p a m * Gm.map ⇑(e0kExpand p K (p ^ m) hpm')
+hcoe_sum : ∀ (s : Finset (Fin n)) (f : Fin n → ↥(E0K p K)), ↑(∑ x ∈ s, f x) = ∑ x ∈ s, ↑(f x)
+hmul_sub :
+  (compPassageE0K p a (m + 1)).map Subtype.val =
+    (compPassageE0K p a m).map Subtype.val * (Gm.map ⇑(e0kExpand p K (p ^ m) hpm')).map Subtype.val
+hmul_ps :
+  (compPassageE0K p a (m + 1)).map ⇑(e0kToPS p K) =
+    (compPassageE0K p a m).map ⇑(e0kToPS p K) * (Gm.map ⇑(e0kToPS p K)).map ⇑(PowerSeries.expand (p ^ m) hpm')
+φ : ↥(E0K p K) →+* ↥(E0K p K) := e0kExpand p K (p ^ m) hpm'
+hderiv_mul :
+  ∀ (M N : Matrix (Fin n) (Fin n) ↥(E0K p K)),
+    (M * N).map (e0kEulerDeriv p K) = M.map (e0kEulerDeriv p K) * N + M * N.map (e0kEulerDeriv p K)
+i j : Fin n
+⊢ ↑p ^ m * (AnalyticElement.expand (p ^ m) hpm') (AnalyticElement.eulerDeriv ↑(Gm i j)) =
+    ↑(↑p ^ m * (e0kExpand p K (p ^ m) hpm') (e0kEulerDeriv p K (Gm i j)))
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:631:55: Tactic `simp` failed with a nested error:
+(deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:629:6: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:498:0: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:627:31: This simp argument is unused:
+  Subalgebra.coe_smul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Matrix.map_apply, Matrix.smul_apply, coe_e0kEulerDeriv, φ, coe_e0kExpand, eulerDeriv_expand,
+    Algebra.smul_def, map_pow, map_natCast, Nat.cast_pow]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:655:8: (kernel) unknown constant '_private.Papers.arxiv_2502_00768.CartierCongruence.0.Papers.arxiv_2502_00768.compPassageE0K_main'
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:783:11: Invalid `⟨...⟩` notation: The expected type
+  IsEKEquivalent p ((eulerCompanion a).map Subtype.val)
+    (↑p ^ (k + 1) •
+      ((eulerCompanion ((frobAntecedentE0K p)^[k + 1] a)).map Subtype.val).map
+        ⇑(AnalyticElement.expand (p ^ (k + 1)) hpm))
+is not an inductive type
+
+Note: This notation can only be used when the expected type is an inductive type with a single constructor
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:784:8: No goals to be solved
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:727:8: (kernel) unknown constant '_private.Papers.arxiv_2502_00768.CartierCongruence.0.Papers.arxiv_2502_00768.compPassageE0K_main'
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1559:0: This file is 1559 lines long, but the limit is 1500.
+
+You can extend the allowed length of the file using `set_option linter.style.longFile 1700`.
+You can completely disable this linter by setting the length limit to `0`.
+
+Note: This linter can be disabled with `set_option linter.style.longFile 0`
+Some required targets logged failures:
+- Papers.arxiv_2502_00768.CartierCongruence
+error: build failed

@@ -46,7 +46,7 @@ Theorem 3.1 `prop:toalgebraicGrassmannian`) on the canonical Grassmannian
   repaired **Theorem 3.1 (`prop:toalgebraicGrassmannian`)** on `Grassmannian ℝ n (Fin (n + n) → ℝ)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00165
 
@@ -104,11 +104,11 @@ section ParameterMatrix
 abbrev PluckerBasis (n : ℕ) := {S : Finset (Fin (n + n)) // S.card = n}
 
 /-- Strictly increasing enumeration `Fin n ↪o Fin (n + n)` of a Plücker basis `S`. -/
-def PluckerBasis.emb {n : ℕ} (S : PluckerBasis n) : Fin n ↪o Fin (n + n) :=
+@[expose] def PluckerBasis.emb {n : ℕ} (S : PluckerBasis n) : Fin n ↪o Fin (n + n) :=
   S.1.orderEmbOfFin S.2
 
 /-- The Plücker coordinate `p_S(M) = det(M_S)` of an `n × 2n` matrix `M` at basis `S`. -/
-def pluckerCoord {R : Type*} [CommRing R] {n : ℕ} (M : Matrix (Fin n) (Fin (n + n)) R)
+@[expose] def pluckerCoord {R : Type*} [CommRing R] {n : ℕ} (M : Matrix (Fin n) (Fin (n + n)) R)
     (S : PluckerBasis n) : R :=
   M.pluckerMinor S.emb
 
@@ -130,8 +130,8 @@ theorem pluckerCoord_eq_tauCeti_plucker {R : Type*} [CommRing R] {n : ℕ}
   congr 1
 
 /-- The block parameter matrix `M = [diag(a) | B] ∈ R^{n × 2n}`. -/
-def paramMatrix {R : Type*} [Zero R] {n : ℕ} (a : Fin n → R) (B : Matrix (Fin n) (Fin n) R) :
-    Matrix (Fin n) (Fin (n + n)) R :=
+@[expose] def paramMatrix {R : Type*} [Zero R] {n : ℕ} (a : Fin n → R)
+    (B : Matrix (Fin n) (Fin n) R) : Matrix (Fin n) (Fin (n + n)) R :=
   Matrix.of fun i j ↦
     if h : j.val < n then Matrix.diagonal a i ⟨j.val, h⟩
     else B i ⟨j.val - n, by omega⟩
@@ -180,6 +180,11 @@ noncomputable def ecologicalSubspace {n : ℕ} {a : Fin n → ℝ} (B : Matrix (
     (ha : ∀ i : Fin n, a i ≠ 0) : Grassmannian ℝ n (Fin (n + n) → ℝ) :=
   ((inPluckerChart_paramMatrix_iff a B).mpr ha).toGrassmannian
 
+theorem ecologicalSubspace_coe {n : ℕ} {a : Fin n → ℝ} (B : Matrix (Fin n) (Fin n) ℝ)
+    (ha : ∀ i : Fin n, a i ≠ 0) :
+    (ecologicalSubspace B ha : Submodule ℝ (Fin (n + n) → ℝ)) =
+      Submodule.span ℝ (Set.range (paramMatrix a B).row) := by rfl
+
 end ParameterMatrix
 
 /-! ### 2. Distinguished Plücker Bases and Exact Minor Identities -/
@@ -187,14 +192,14 @@ end ParameterMatrix
 section MinorIdentities
 
 /-- The left block basis `[1, ..., n]` (`Fin.castAdd n` image). -/
-def leftBasis (n : ℕ) : PluckerBasis n :=
+@[expose] def leftBasis (n : ℕ) : PluckerBasis n :=
   ⟨Finset.univ.map (Fin.castAddOrderEmb n).toEmbedding, by simp⟩
 
 theorem leftBasis_val (n : ℕ) :
     (leftBasis n).1 = Finset.univ.map (Fin.castAddOrderEmb n).toEmbedding := rfl
 
 /-- The right block basis `[n+1, ..., 2n]` (`Fin.natAdd n` image). -/
-def rightBasis (n : ℕ) : PluckerBasis n :=
+@[expose] def rightBasis (n : ℕ) : PluckerBasis n :=
   ⟨Finset.univ.map (Fin.natAddOrderEmb n).toEmbedding, by simp⟩
 
 @[simp]
@@ -234,7 +239,7 @@ theorem pluckerCoord_paramMatrix_rightBasis {R : Type*} [CommRing R] {n : ℕ} (
   rw [hsub]
 
 /-- The single-replacement basis `T_i ∪ {n + k}` where `T_i = [n] \ {i}`. -/
-def singleReplaceBasis {n : ℕ} (i k : Fin n) : PluckerBasis n :=
+@[expose] def singleReplaceBasis {n : ℕ} (i k : Fin n) : PluckerBasis n :=
   ⟨insert (Fin.natAdd n k) ((leftBasis n).1.erase (Fin.castAdd n i)), by
     have hnot : Fin.natAdd n k ∉ (leftBasis n).1.erase (Fin.castAdd n i) := by
       intro hmem
@@ -334,7 +339,7 @@ theorem pluckerCoord_paramMatrix_singleReplace {R : Type*} [CommRing R] {n : ℕ
   · intro hnot; exact absurd (Finset.mem_univ _) hnot
 
 /-- The feasibility basis `{j} ∪ S_i` where `S_i = [n+1,...,2n] \ {n+i}`. -/
-def feasBasis {n : ℕ} (j i : Fin n) : PluckerBasis n :=
+@[expose] def feasBasis {n : ℕ} (j i : Fin n) : PluckerBasis n :=
   ⟨insert (Fin.castAdd n j) ((rightBasis n).1.erase (Fin.natAdd n i)), by
     have hnot : Fin.castAdd n j ∉ (rightBasis n).1.erase (Fin.natAdd n i) := by
       intro hmem
@@ -454,7 +459,7 @@ theorem steadyState_eq_sum_pluckerCoord {n : ℕ} (a : Fin n → ℝ)
 /-! #### General Mixed Minors `[I, n + Iᶜ]` and Characteristic Polynomial Coefficients -/
 
 /-- The mixed basis `[I, n + Iᶜ]` corresponding to subset `I ⊆ Fin n`. -/
-def mixedBasis {n : ℕ} (I : Finset (Fin n)) : PluckerBasis n :=
+@[expose] def mixedBasis {n : ℕ} (I : Finset (Fin n)) : PluckerBasis n :=
   ⟨I.map (Fin.castAddOrderEmb n).toEmbedding ∪ Iᶜ.map (Fin.natAddOrderEmb n).toEmbedding, by
     have hdisj : Disjoint (I.map (Fin.castAddOrderEmb n).toEmbedding)
         (Iᶜ.map (Fin.natAddOrderEmb n).toEmbedding) := by
@@ -485,7 +490,7 @@ private lemma orderEmbOfFin_orderIsoOfFin_symm {n : ℕ} (s : Finset (Fin n)) {x
   congrArg Subtype.val ((s.orderIsoOfFin rfl).apply_symm_apply ⟨x, hx⟩)
 
 /-- The `(I, Iᶜ)` block-shuffle equivalence `Fin I.card ⊕ Fin Iᶜ.card ≃ Fin n`. -/
-def shuffleSumEquiv {n : ℕ} (I : Finset (Fin n)) : Fin I.card ⊕ Fin Iᶜ.card ≃ Fin n where
+@[expose] def shuffleSumEquiv {n : ℕ} (I : Finset (Fin n)) : Fin I.card ⊕ Fin Iᶜ.card ≃ Fin n where
   toFun := Sum.elim (fun r ↦ I.orderEmbOfFin rfl r) (fun r ↦ Iᶜ.orderEmbOfFin rfl r)
   invFun x :=
     if hx : x ∈ I then Sum.inl ((I.orderIsoOfFin rfl).symm ⟨x, hx⟩)
@@ -505,7 +510,7 @@ def shuffleSumEquiv {n : ℕ} (I : Finset (Fin n)) : Fin I.card ⊕ Fin Iᶜ.car
     · simp [hx, orderEmbOfFin_orderIsoOfFin_symm]
 
 /-- The `(I, Iᶜ)` shuffle permutation `Equiv.Perm (Fin n)` sorting `[I, Iᶜ]` in ascending order. -/
-def shufflePerm {n : ℕ} (I : Finset (Fin n)) : Equiv.Perm (Fin n) :=
+@[expose] def shufflePerm {n : ℕ} (I : Finset (Fin n)) : Equiv.Perm (Fin n) :=
   let hcard : I.card + Iᶜ.card = n := by rw [Finset.card_add_card_compl, Fintype.card_fin]
   (finSumFinEquiv.trans (finCongr hcard)).symm.trans (shuffleSumEquiv I)
 
@@ -733,6 +738,10 @@ section Theorem31
 /-- Steady state vector `x_*(p)` evaluated from Plücker coordinates `p`. -/
 noncomputable def pluckerXStar {n : ℕ} (p : PluckerBasis n → ℝ) (i : Fin n) : ℝ :=
   (-1 : ℝ) ^ i.val * ∑ j : Fin n, p (feasBasis j i) / p (rightBasis n)
+
+theorem pluckerXStar_def {n : ℕ} (p : PluckerBasis n → ℝ) (i : Fin n) :
+    pluckerXStar p i = (-1 : ℝ) ^ i.val * ∑ j : Fin n, p (feasBasis j i) / p (rightBasis n) := by
+  rfl
 
 /-- Characteristic polynomial coefficient `c_i(p, a)` evaluated from Plücker coordinates `p` and
 growth-rate vector `a`. -/

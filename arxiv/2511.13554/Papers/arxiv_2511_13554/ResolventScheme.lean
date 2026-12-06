@@ -10,11 +10,14 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.RCLike.Sqrt
 public import Mathlib.Probability.Kernel.IonescuTulcea.Traj
 public import Mathlib.Probability.Martingale.Basic
-public import Papers.arxiv_2511_13554.IGProperties
 public import Papers.arxiv_2511_13554.KernelsBase
+public import TauCeti.Probability.Distributions.InverseGaussian.Basic
 public import TauCeti.Probability.Distributions.Poisson.Basic
+
+import Papers.arxiv_2511_13554.IGProperties
 
 import Mathlib.Probability.Kernel.CondDistrib
 import TauCeti.Probability.Distributions.Poisson.Measurability
@@ -22,17 +25,17 @@ import TauCeti.Probability.Distributions.Poisson.Measurability
 /-!
 # Resolvent iVi Scheme and Cubic Riccati Approximation
 
-This file formalizes the resolvent iVi simulation scheme (`\label{subsec:resolvent_scheme}`,
-Algorithm `\label{algo:ivi_res}`) of Abi Jaber, Attal, and Sotnikov (`arXiv:2511.13554`):
+This file formalizes the resolvent iVi simulation scheme (Subsection 4.3,
+Algorithm 4) of Abi Jaber, Attal, and Sotnikov (`arXiv:2511.13554`):
 
-1. **Resolvent Riccati nonlinearity** (`\label{eq:F_R_def}`, `\label{eq:F_R_approx}`):
+1. **Resolvent Riccati nonlinearity** (Equation (4.8), Equation (4.9)):
    `riccatiFR w u = w + exp(u) - 1 - u` with the cubic Taylor error bound
    `norm_riccatiFR_sub_quadratic_le` (`‖F^R(u) - (w + u^2 / 2)‖ ≤ (2 / 9) ‖u‖^3` for
    `‖u‖ ≤ 1`), and the quadratic-root Laplace transform match `resIgQuadraticRoot_satisfies`
    for `IG(α, (α / r₀)^2)`.
 2. **Resolvent Inverse Gaussian transition kernel** (`resIgKernel`) and discrete scheme sequences
-   (`resAlphaFun`, `resZhatFun`, `resLamHatFun`) matching `\label{eq:alphai_res}`,
-   `\label{eq:hatNsample_res}`, and `\label{eq:lam_inc_res}`.
+   (`resAlphaFun`, `resZhatFun`, `resLamHatFun`) matching Equation (4.4),
+   Equation (4.5), and Equation (4.7).
 3. **General `ResolventIviScheme` structure, canonical Ionescu–Tulcea realization**
    (`canonicalResolventIviScheme`), and inductive `L²` integrability plus exact one-step
    conditional moments (`E[ξ_i | ℱ_i] = E[N̂_i | ℱ_i] = E[Λ̂_i | ℱ_i] = α_i`,
@@ -40,9 +43,9 @@ Algorithm `\label{algo:ivi_res}`) of Abi Jaber, Attal, and Sotnikov (`arXiv:2511
 
 ## Source correspondence
 
-* Section `\label{subsec:resolvent_scheme}` (`\label{algo:ivi_res}`, `\label{eq:F_R_def}`,
-  `\label{eq:F_R_approx}`, `\label{eq:alphai_res}`, `\label{eq:hatNsample_res}`,
-  `\label{eq:lam_inc_res}`): all sections of this file.
+* Subsection 4.3 (Algorithm 4, Equation (4.8),
+  Equation (4.9), Equation (4.4), Equation (4.5),
+  Equation (4.7)): all sections of this file.
 
 ## Formalization notes
 None.
@@ -63,12 +66,12 @@ open TauCeti.Probability
 
 section ResolventRiccati
 
-/-- Resolvent Riccati nonlinearity (`\label{eq:F_R_def}`): `F^R(u) = w + exp(u) - 1 - u`. -/
-@[expose] def riccatiFR (w u : ℂ) : ℂ := w + Complex.exp u - 1 - u
+/-- Resolvent Riccati nonlinearity (Equation (4.8)): `F^R(u) = w + exp(u) - 1 - u`. -/
+@[expose, nolint defsWithUnderscore] def riccatiFR (w u : ℂ) : ℂ := w + Complex.exp u - 1 - u
 
 theorem riccatiFR_def (w u : ℂ) : riccatiFR w u = w + Complex.exp u - 1 - u := rfl
 
-/-- Cubic Taylor remainder bound for `riccatiFR` (`\label{eq:F_R_approx}`):
+/-- Cubic Taylor remainder bound for `riccatiFR` (Equation (4.9)):
 `‖F^R(u) - (w + u^2 / 2)‖ ≤ (2 / 9) * ‖u‖^3` for `‖u‖ ≤ 1`. -/
 theorem norm_riccatiFR_sub_quadratic_le (w : ℂ) {u : ℂ} (hu : ‖u‖ ≤ 1) :
     ‖riccatiFR w u - (w + u ^ 2 / 2)‖ ≤ (2 / 9 : ℝ) * ‖u‖ ^ 3 := by
@@ -79,7 +82,7 @@ theorem norm_riccatiFR_sub_quadratic_le (w : ℂ) {u : ℂ} (hu : ‖u‖ ≤ 1)
 
 /-- Nonpositive-real-part root `z = (1 / r₀)(1 - sqrt(1 - 2 r₀^2 w))` of the resolvent quadratic
 Riccati equation `(r₀ / 2) z^2 - z + w r₀ = 0`. -/
-@[expose] def resIgQuadraticRoot (r₀ : ℝ) (w : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] def resIgQuadraticRoot (r₀ : ℝ) (w : ℂ) : ℂ :=
   ((1 : ℂ) / r₀) * (1 - Complex.sqrt (1 - 2 * ((r₀ : ℂ) ^ 2) * w))
 
 theorem resIgQuadraticRoot_def (r₀ : ℝ) (w : ℂ) :
@@ -138,9 +141,9 @@ end ResolventRiccati
 
 section ResIgKernel
 
-/-- Inverse Gaussian transition kernel for Algorithm `\label{algo:ivi_res}`:
+/-- Inverse Gaussian transition kernel for Algorithm 4:
 `IG(α, (α / r₀)^2)` when `0 < α` and `0 < r₀`, and `Measure.dirac (max α 0)` otherwise. -/
-@[expose] def resIgKernel (α r₀ : ℝ) : Measure ℝ :=
+@[expose, nolint defsWithUnderscore] def resIgKernel (α r₀ : ℝ) : Measure ℝ :=
   if 0 < α ∧ 0 < r₀ then inverseGaussianMeasure α ((α / r₀) ^ 2) else Measure.dirac (max α 0)
 
 theorem resIgKernel_def (α r₀ : ℝ) :
@@ -210,15 +213,15 @@ end ResIgKernel
 section DiscreteResolventQuantities
 
 /-- Deterministic baseline increment `G_0^R(t_{i+1}^n) - G_0^R(t_i^n)`. -/
-@[expose] def resG0Inc (G₀R : ℝ → ℝ) (T : ℝ) (n i : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def resG0Inc (G₀R : ℝ → ℝ) (T : ℝ) (n i : ℕ) : ℝ :=
   G₀R (stepGridPt T n (i + 1)) - G₀R (stepGridPt T n i)
 
 theorem resG0Inc_def (G₀R : ℝ → ℝ) (T : ℝ) (n i : ℕ) :
     resG0Inc G₀R T n i = G₀R (stepGridPt T n (i + 1)) - G₀R (stepGridPt T n i) := rfl
 
-/-- Resolvent iVi pre-intensity increment (`\label{eq:alphai_res}`):
+/-- Resolvent iVi pre-intensity increment (Equation (4.4)):
 `α_i^n = max( (G_0^R(t_{i+1}^n) - G_0^R(t_i^n)) + ∑_{j < i} r_{i-j}^n (N̂_j - ξ_j), 0 )`. -/
-@[expose] def resAlphaFun {Ω : Type*} (G₀R R : ℝ → ℝ) (T : ℝ) (n : ℕ)
+@[expose, nolint defsWithUnderscore] def resAlphaFun {Ω : Type*} (G₀R R : ℝ → ℝ) (T : ℝ) (n : ℕ)
     (xi : ℕ → Ω → ℝ) (Nhat : ℕ → Ω → ℕ) (i : ℕ) (ω : Ω) : ℝ :=
   max (resG0Inc G₀R T n i + ∑ j ∈ Finset.range i,
     stepWeight R T n (i - j) * ((Nhat j ω : ℝ) - xi j ω)) 0
@@ -238,17 +241,19 @@ theorem resAlphaFun_nonneg {Ω : Type*} (G₀R R : ℝ → ℝ) (T : ℝ) (n : �
     (xi : ℕ → Ω → ℝ) (Nhat : ℕ → Ω → ℕ) (i : ℕ) (ω : Ω) :
     0 ≤ resAlphaFun G₀R R T n xi Nhat i ω := le_max_right _ _
 
-/-- Resolvent residual increment (`\label{eq:hatNsample_res}`):
+/-- Resolvent residual increment (Equation (4.5)):
 `Ẑ_{i,i+1}^n = N̂_{i,i+1}^n - ξ_i^n`. -/
-@[expose] def resZhatFun {Ω : Type*} (Nhat : ℕ → Ω → ℕ) (xi : ℕ → Ω → ℝ) (i : ℕ) (ω : Ω) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def resZhatFun {Ω : Type*} (Nhat : ℕ → Ω → ℕ) (xi : ℕ → Ω → ℝ) (i : ℕ) (ω : Ω) : ℝ :=
   (Nhat i ω : ℝ) - xi i ω
 
 theorem resZhatFun_def {Ω : Type*} (Nhat : ℕ → Ω → ℕ) (xi : ℕ → Ω → ℝ) (i : ℕ) (ω : Ω) :
     resZhatFun Nhat xi i ω = (Nhat i ω : ℝ) - xi i ω := rfl
 
-/-- Resolvent integrated intensity increment (`\label{eq:lam_inc_res}`):
+/-- Resolvent integrated intensity increment (Equation (4.7)):
 `Λ̂_{i,i+1}^n = (α_i^n + r_0^n N̂_{i,i+1}^n) / (1 + r_0^n)`. -/
-@[expose] def resLamHatFun {Ω : Type*} (r₀ : ℝ) (alpha : ℕ → Ω → ℝ) (Nhat : ℕ → Ω → ℕ)
+@[expose, nolint defsWithUnderscore]
+def resLamHatFun {Ω : Type*} (r₀ : ℝ) (alpha : ℕ → Ω → ℝ) (Nhat : ℕ → Ω → ℕ)
     (i : ℕ) (ω : Ω) : ℝ :=
   (alpha i ω + r₀ * (Nhat i ω : ℝ)) / (1 + r₀)
 
@@ -311,7 +316,7 @@ private lemma stepGridPt_floor_eq {T : ℝ} (hT : 0 < T) {n : ℕ} (hn : 1 ≤ n
 
 /-- Raw discrete-time filtration for the resolvent iVi scheme:
 `ℱ̂_t^n = σ((ξ_i, N̂_{i,i+1}) : i < ⌊n t / T⌋₊)`. -/
-@[expose] def rawResFiltration {Ω : Type*} [m : MeasurableSpace Ω]
+@[expose, nolint defsWithUnderscore] def rawResFiltration {Ω : Type*} [m : MeasurableSpace Ω]
     (xi : ℕ → Ω → ℝ) (hxi : ∀ i, Measurable (xi i))
     (Nhat : ℕ → Ω → ℕ) (hNhat : ∀ i, Measurable (Nhat i))
     (T : ℝ) (hT : 0 < T) (n : ℕ) : Filtration ℝ m where
@@ -384,6 +389,7 @@ lemma stronglyMeasurable_resAlphaFun {Ω : Type*} [m : MeasurableSpace Ω]
       (hj.trans_le hfl))).stronglyMeasurable
 
 /-- Null-augmented discrete-time filtration `ℱ_t^n` for the resolvent iVi scheme. -/
+@[nolint defsWithUnderscore]
 def resFiltration {Ω : Type*} [m : MeasurableSpace Ω] (P : Measure Ω)
     (xi : ℕ → Ω → ℝ) (hxi : ∀ i, Measurable (xi i))
     (Nhat : ℕ → Ω → ℕ) (hNhat : ∀ i, Measurable (Nhat i))
@@ -594,7 +600,7 @@ private lemma condExp_self_of_sm_sup {Ω : Type*} {m₀ : MeasurableSpace Ω} {P
     P[f | m₁] =ᵐ[P] f :=
   (condExp_of_stronglyMeasurable hm₁ hf hfi).eventuallyEq
 
-/-- Abstract resolvent Hawkes iVi simulation scheme (`\label{algo:ivi_res}`) on a probability
+/-- Abstract resolvent Hawkes iVi simulation scheme (Algorithm 4) on a probability
 space `(Ω, m, P)` for time horizon `T > 0`, `L¹` resolvent `R` with `0 < r_0^n`, baseline
 integrated intensity `G_0^R`, and `n ≥ 1` steps. -/
 structure ResolventIviScheme {Ω : Type*} [m : MeasurableSpace Ω] (P : Measure Ω)
@@ -603,10 +609,10 @@ structure ResolventIviScheme {Ω : Type*} [m : MeasurableSpace Ω] (P : Measure 
   hR_int : IntegrableOn R (Ioc 0 T)
   hn : 1 ≤ n
   hr0 : 0 ≤ stepWeight R T n 0
-  /-- Auxiliary Inverse Gaussian step increments `ξ_i^n` in Algorithm `\label{algo:ivi_res}`. -/
+  /-- Auxiliary Inverse Gaussian step increments `ξ_i^n` in Algorithm 4. -/
   xi : ℕ → Ω → ℝ
   measurable_xi : ∀ i, Measurable (xi i)
-  /-- Discrete Poisson jump increments `N̂_{i,i+1}^n` in Algorithm `\label{algo:ivi_res}`. -/
+  /-- Discrete Poisson jump increments `N̂_{i,i+1}^n` in Algorithm 4. -/
   Nhat : ℕ → Ω → ℕ
   measurable_Nhat : ∀ i, Measurable (Nhat i)
   condLaw_xi : ∀ i : ℕ, ∀ A : Set ℝ, MeasurableSet A →
@@ -619,6 +625,8 @@ structure ResolventIviScheme {Ω : Type*} [m : MeasurableSpace Ω] (P : Measure 
         MeasurableSpace.comap (xi i) inferInstance] =ᵐ[P]
       fun ω ↦ (poissonMeasure (xi i ω).toNNReal).real B
 
+attribute [nolint defsWithUnderscore] ResolventIviScheme.xi ResolventIviScheme.Nhat
+
 namespace ResolventIviScheme
 
 section Moments
@@ -627,20 +635,25 @@ variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω} {T : ℝ} {G₀R
   [IsProbabilityMeasure P] (S : ResolventIviScheme P T G₀R R n)
 
 /-- Raw filtration generated by the resolvent scheme increments `(ξ, N̂)`. -/
+@[nolint defsWithUnderscore]
 def rawFiltration : Filtration ℝ m :=
   rawResFiltration S.xi S.measurable_xi S.Nhat S.measurable_Nhat T S.hT n
 
 /-- Null-augmented filtration of the resolvent scheme. -/
+@[nolint defsWithUnderscore]
 def filtration : Filtration ℝ m :=
   resFiltration P S.xi S.measurable_xi S.Nhat S.measurable_Nhat T S.hT n
 
-/-- Predictable step drift `α_i^n` (`\label{eq:alphai_res}`) of the resolvent scheme. -/
+/-- Predictable step drift `α_i^n` (Equation (4.4)) of the resolvent scheme. -/
+@[nolint defsWithUnderscore]
 def alpha (i : ℕ) (ω : Ω) : ℝ := resAlphaFun G₀R R T n S.xi S.Nhat i ω
 
 /-- Compensated step increment `Ẑ_{i,i+1}^n = N̂_{i,i+1}^n - ξ_i^n`. -/
+@[nolint defsWithUnderscore]
 def Zhat (i : ℕ) (ω : Ω) : ℝ := resZhatFun S.Nhat S.xi i ω
 
-/-- Step intensity increment `Λ̂_{i,i+1}^n` (`\label{eq:lam_inc_res}`) of the resolvent scheme. -/
+/-- Step intensity increment `Λ̂_{i,i+1}^n` (Equation (4.7)) of the resolvent scheme. -/
+@[nolint defsWithUnderscore]
 def lamHat (i : ℕ) (ω : Ω) : ℝ := resLamHatFun (stepWeight R T n 0) S.alpha S.Nhat i ω
 
 lemma alpha_nonneg (i : ℕ) (ω : Ω) : 0 ≤ S.alpha i ω :=
@@ -979,8 +992,9 @@ private lemma canonicalResKappa_isMarkov (T : ℝ) (G₀R R : ℝ → ℝ) (n i 
   have _ := canonicalResStepPairKernel_isMarkov (stepWeight R T n 0)
   unfold canonicalResKappa; infer_instance
 
-/-- Canonical probability measure on `ℕ → ℝ × ℕ` realizing Algorithm `\label{algo:ivi_res}`
+/-- Canonical probability measure on `ℕ → ℝ × ℕ` realizing Algorithm 4
 via Ionescu–Tulcea. -/
+@[nolint defsWithUnderscore]
 def canonicalResSchemeMeasure (T : ℝ) (G₀R R : ℝ → ℝ) (n : ℕ) : Measure (ℕ → ℝ × ℕ) :=
   have _ := canonicalResKappa_isMarkov T G₀R R n
   Kernel.trajMeasure (canonicalResMu0 T G₀R R n) (canonicalResKappa T G₀R R n)
@@ -1111,6 +1125,7 @@ private lemma resCondExp_pi_sup_comap_eq {Ω β γ : Type*} [m₀ : MeasurableSp
 
 /-- Canonical `ResolventIviScheme` on `(ℕ → ℝ × ℕ, canonicalResSchemeMeasure T G₀R R n)` for
 any valid parameters `(T, G₀R, R, n)` with `0 < r_0^n`. -/
+@[nolint defsWithUnderscore]
 def canonicalResolventIviScheme (T : ℝ) (G₀R R : ℝ → ℝ) (n : ℕ)
     (hT : 0 < T) (hR_int : IntegrableOn R (Ioc 0 T)) (hn : 1 ≤ n)
     (hr0 : 0 ≤ stepWeight R T n 0) :

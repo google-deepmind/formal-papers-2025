@@ -58,6 +58,7 @@ variable {S : Type*} [Semigroup S]
 
 /-- The 8-family classification of all solutions `f, g : S → ℂ` of the integral Kannappan–Sine
 subtraction law (Theorem 3.6). -/
+@[expose, nolint defsWithUnderscore]
 def IsIntegralKannappanSineSubClassification (σ : S ≃* S) (μ : S →₀ ℂ) (f g : S → ℂ) : Prop :=
   f = 0 ∨
   (f ≠ 0 ∧ (∀ x y : S, discreteIntegral μ (fun t ↦ f (x * y * t)) = 0) ∧
@@ -107,6 +108,60 @@ def IsIntegralKannappanSineSubClassification (σ : S ≃* S) (μ : S →₀ ℂ)
     discreteIntegral μ φ = 0 ∧
     f = φ ∧
     g = (fun x ↦ discreteIntegral μ χ * (χ x + c * φ x)))
+
+/-- Definitional unfolding equivalence for `IsIntegralKannappanSineSubClassification`. -/
+theorem isIntegralKannappanSineSubClassification_def (σ : S ≃* S) (μ : S →₀ ℂ)
+    (f g : S → ℂ) :
+    IsIntegralKannappanSineSubClassification σ μ f g ↔
+      f = 0 ∨
+      (f ≠ 0 ∧ (∀ x y : S, discreteIntegral μ (fun t ↦ f (x * y * t)) = 0) ∧
+        ∃ k : ℂ, g = fun x ↦ k * f x) ∨
+      (∃ (γ b c : ℂ) (χ : S → ℂ),
+        γ ≠ 0 ∧ b ≠ 0 ∧ c ≠ 1 ∧ c ≠ -1 ∧
+        IsExponential χ ∧ χ ≠ χ ∘ σ ∧
+        discreteIntegral μ χ = -2 * b / (1 + c) ∧
+        discreteIntegral μ (χ ∘ σ) = 2 * b / (1 - c) ∧
+        f = (fun x ↦ (χ x + χ (σ x)) / (2 * γ) + c * ((χ x - χ (σ x)) / (2 * γ))) ∧
+        g = (fun x ↦ b * (χ x - χ (σ x)))) ∨
+      (∃ (β b c : ℂ) (χ : S → ℂ),
+        β ≠ 0 ∧ b ≠ 0 ∧
+        IsExponential χ ∧ χ ≠ χ ∘ σ ∧
+        discreteIntegral μ χ = 1 / β ∧
+        discreteIntegral μ (χ ∘ σ) = 1 / β ∧
+        f = (fun x ↦ b * (χ x - χ (σ x))) ∧
+        g = (fun x ↦ (χ x + χ (σ x)) / (2 * β) + c * ((χ x - χ (σ x)) / (2 * β)))) ∨
+      (∃ (α δ b c : ℂ) (χ : S → ℂ),
+        α ≠ 0 ∧ δ ≠ 0 ∧ b ≠ 0 ∧
+        α ≠ 2 * b * δ + α * c ∧ α ≠ -(2 * b * δ + α * c) ∧
+        IsExponential χ ∧ χ ≠ χ ∘ σ ∧
+        discreteIntegral μ χ = 2 * b / (α * (1 + c) + 2 * b * δ) ∧
+        discreteIntegral μ (χ ∘ σ) = 2 * b / (α * (c - 1) + 2 * b * δ) ∧
+        f = (fun x ↦ α * ((χ x + χ (σ x)) / (2 * δ)) +
+          (α * c + 2 * b * δ) * ((χ x - χ (σ x)) / (2 * δ))) ∧
+        g = (fun x ↦ (χ x + χ (σ x)) / (2 * δ) + c * ((χ x - χ (σ x)) / (2 * δ)))) ∨
+      (∃ (γ : ℂ) (χ φ : S → ℂ),
+        γ ≠ 0 ∧ IsExponential χ ∧ IsSpecialSineAdd χ φ ∧ φ ≠ 0 ∧
+        χ ∘ σ = χ ∧ φ ∘ σ = -φ ∧
+        discreteIntegral μ χ ≠ 0 ∧
+        discreteIntegral μ φ = (discreteIntegral μ χ) ^ 2 ∧
+        f = (fun x ↦ (1 / γ) * (χ x - (1 / discreteIntegral μ χ) * φ x)) ∧
+        g = φ) ∨
+      (∃ (α c δ : ℂ) (χ φ : S → ℂ),
+        δ ≠ 0 ∧ α * c + δ ≠ 0 ∧
+        IsExponential χ ∧ IsSpecialSineAdd χ φ ∧ φ ≠ 0 ∧
+        χ ∘ σ = χ ∧ φ ∘ σ = -φ ∧
+        discreteIntegral μ χ = 1 / (α * c + δ) ∧
+        discreteIntegral μ φ = -α / (α * c + δ) ^ 2 ∧
+        f = (fun x ↦ (1 / δ) * (α * χ x + (α * c + δ) * φ x)) ∧
+        g = (fun x ↦ (1 / δ) * (χ x + c * φ x))) ∨
+      (∃ (c : ℂ) (χ φ : S → ℂ),
+        IsExponential χ ∧ IsSpecialSineAdd χ φ ∧ φ ≠ 0 ∧
+        χ ∘ σ = χ ∧ φ ∘ σ = -φ ∧
+        discreteIntegral μ χ ≠ 0 ∧
+        discreteIntegral μ φ = 0 ∧
+        f = φ ∧
+        g = (fun x ↦ discreteIntegral μ χ * (χ x + c * φ x))) :=
+  Iff.rfl
 
 omit [Semigroup S] in
 private theorem eq_zero_of_mul_sub_mul_eq_zero {χ φ : S → ℂ}

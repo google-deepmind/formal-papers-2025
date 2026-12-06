@@ -27,11 +27,11 @@ Section 4 of Gilani et al. (`arXiv:2504.14730v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.14730».contConstraintMatrix`, `contConstraintRHS`, `discConstraintMatrix`,
+- `Papers.arxiv_2504_14730.contConstraintMatrix`, `contConstraintRHS`, `discConstraintMatrix`,
   `discConstraintRHS`, `contConstraintMatrix_mulVec_eq_iff`, `discConstraintMatrix_mulVec_eq_iff`,
   `surjective_contConstraintMatrix`, `surjective_discConstraintMatrix`: matrix encoding
   $\mathbf{A}\mathbf{p} = \mathbf{b}$ of normalization and variance constraints and full row rank.
-- `Papers.«arxiv-2504.14730».precondMatrix`, `precondInvMatrix`, `transformedConstraintMatrix`,
+- `Papers.arxiv_2504_14730.precondMatrix`, `precondInvMatrix`, `transformedConstraintMatrix`,
   `moorePenroseRightInverse`, `posDef_transformedConstraintMatrix_mul_transpose`,
   `moorePenroseRightInverse_mul_left`, `isMoorePenroseInverse_moorePenroseRightInverse`:
   diagonal preconditioner $\mathbf{M} = \mathrm{diag}(\mathbf{p})^{-1}$, transformed matrix
@@ -43,7 +43,7 @@ Section 4 of Gilani et al. (`arXiv:2504.14730v1`).
 From `main.tex` (`arXiv:2504.14730v1`):
 - Notation (`main.tex:231`): `precondMatrix`, `precondInvMatrix`, `moorePenroseRightInverse`,
   `isMoorePenroseInverse_moorePenroseRightInverse`.
-- Constraint system $\mathbf{A}\mathbf{p} = \mathbf{b}$ (`\eqref{eq:cost-norm-cons1}`,
+- Constraint system $\mathbf{A}\mathbf{p} = \mathbf{b}$ (`eq:cost-norm-cons1`,
   `main.tex:616, 841-845`): `contConstraintMatrix`, `contConstraintRHS`, `discConstraintMatrix`,
   `discConstraintRHS`, `contConstraintMatrix_mulVec_eq_iff`, `discConstraintMatrix_mulVec_eq_iff`,
   `surjective_contConstraintMatrix`, `surjective_discConstraintMatrix`.
@@ -67,6 +67,7 @@ section LinearConstraints
 /-- Linear constraint matrix $\mathbf{A} \in \mathbb{R}^{2 \times (N+1)}$ for continuous
 piecewise-constant symmetric noise distributions, with row $0$ encoding probability normalization
 and row $1$ encoding quadratic expected cost $\mathbb{E}[Z^2]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def contConstraintMatrix (N : ℕ) (r Δ : ℝ) : Matrix (Fin 2) (Fin (N + 1)) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 then
@@ -77,11 +78,13 @@ noncomputable def contConstraintMatrix (N : ℕ) (r Δ : ℝ) : Matrix (Fin 2) (
       else 2 * (Δ ^ 2 * tailSqMoment N r + (Δ ^ 2 / 12) / (1 - r))
 
 /-- Right-hand side vector $\mathbf{b} = (1, \sigma^2)^T$ for the continuous constraint system. -/
+@[nolint defsWithUnderscore]
 noncomputable def contConstraintRHS (σ : ℝ) : Fin 2 → ℝ := ![1, σ ^ 2]
 
 /-- Linear constraint matrix $\mathbf{A} \in \mathbb{R}^{2 \times (N+1)}$ for discrete symmetric
 noise distributions, with row $0$ encoding probability normalization and row $1$ encoding
 discrete variance $\mathrm{Var}(Z)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def discConstraintMatrix (N : ℕ) (r : ℝ) : Matrix (Fin 2) (Fin (N + 1)) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 then
@@ -90,6 +93,7 @@ noncomputable def discConstraintMatrix (N : ℕ) (r : ℝ) : Matrix (Fin 2) (Fin
       if j.1 = 0 then 0 else if j.1 < N then 2 * (j.1 : ℝ) ^ 2 else 2 * tailSqMoment N r
 
 /-- Right-hand side vector $\mathbf{b} = (1, \sigma^2)^T$ for the discrete constraint system. -/
+@[nolint defsWithUnderscore]
 noncomputable def discConstraintRHS (σ : ℝ) : Fin 2 → ℝ := ![1, σ ^ 2]
 
 @[simp] lemma contConstraintMatrix_zero_apply (N : ℕ) (r Δ : ℝ) (j : Fin (N + 1)) :
@@ -301,21 +305,25 @@ section PreconditioningAndMoorePenrose
 
 /-- Diagonal preconditioning matrix $\mathbf{M} = \mathrm{diag}(\mathbf{p})^{-1}$ with diagonal
 entries $p_i^{-1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def precondMatrix {N : ℕ} (p : Fin (N + 1) → ℝ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ := Matrix.diagonal fun i ↦ (p i)⁻¹
 
 /-- Inverse preconditioning matrix $\mathbf{M}^{-1} = \mathrm{diag}(\mathbf{p})$ with diagonal
 entries $p_i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def precondInvMatrix {N : ℕ} (p : Fin (N + 1) → ℝ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ := Matrix.diagonal p
 
 /-- Transformed linear constraint matrix $\mathbf{B} = \mathbf{A}\mathbf{M}^{-1} =
 \mathbf{A}\,\mathrm{diag}(\mathbf{p})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def transformedConstraintMatrix {N : ℕ} (A : Matrix (Fin 2) (Fin (N + 1)) ℝ)
     (p : Fin (N + 1) → ℝ) : Matrix (Fin 2) (Fin (N + 1)) ℝ := A * precondInvMatrix p
 
 /-- Closed-form Moore–Penrose right inverse
 $\mathbf{B}^+ = \mathbf{B}^T (\mathbf{B}\mathbf{B}^T)^{-1}$ of a $2 \times (N+1)$ matrix. -/
+@[nolint defsWithUnderscore]
 noncomputable def moorePenroseRightInverse {N : ℕ} (B : Matrix (Fin 2) (Fin (N + 1)) ℝ) :
     Matrix (Fin (N + 1)) (Fin 2) ℝ := Bᵀ * (B * Bᵀ)⁻¹
 

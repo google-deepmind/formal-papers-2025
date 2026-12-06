@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Paul Moujaes, Dmitri Kuzmin, and Christian Bäumer, "Realizability-preserving monolithic convex
 limiting in continuous Galerkin discretizations of the M1 model of radiative transfer",
-arXiv:2509.07689, https://arxiv.org/abs/2509.07689. Original paper copyright (c) 2025 the
+arXiv:2509.07689v1, https://arxiv.org/abs/2509.07689. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -14,9 +14,9 @@ public import Papers.arxiv_2509_07689.MonolithicConvexLimiting
 /-!
 # CFL Time-Step Selection and Benchmark Realizability Properties
 
-This module formalizes Section 5 (`\label{sec:examples}`, lines 841–1107) of `arXiv:2509.07689`,
-proving that the global CFL time-step formula `\eqref{eq:timestepsize}` satisfies the local CFL
-restriction `\eqref{eq:CFL}` at every mesh node, and verifying that all initial states, material
+This module formalizes Section 5 (lines 841–1107) of `arXiv:2509.07689v1`,
+proving that the global CFL time-step formula (Eq. (41)) satisfies the local CFL
+restriction (Eq. (25)) at every mesh node, and verifying that all initial states, material
 coefficients, and isotropic/anisotropic particle sources of the four numerical benchmarks
 (line source, flash test, homogeneous disk, and lattice problem) satisfy the paper's
 realizability assumptions (`realizableSet 2`, `closedRealizableSet 2`, and
@@ -24,42 +24,42 @@ realizability assumptions (`realizableSet 2`, `closedRealizableSet 2`, and
 
 ## Main declarations
 
-- **Global CFL time-step formula (`\eqref{eq:timestepsize}`)**:
-  `Papers.«arxiv-2509.07689».cflTimeStep`,
-  `Papers.«arxiv-2509.07689».cflTimeStep_nonneg`,
-  `Papers.«arxiv-2509.07689».cflTimeStep_pos`,
-  `Papers.«arxiv-2509.07689».cflTimeStep_satisfies_localCFL`.
+- **Global CFL time-step formula (Eq. (41))**:
+  `Papers.arxiv_2509_07689.cflTimeStep`,
+  `Papers.arxiv_2509_07689.cflTimeStep_nonneg`,
+  `Papers.arxiv_2509_07689.cflTimeStep_pos`,
+  `Papers.arxiv_2509_07689.cflTimeStep_satisfies_localCFL`.
 - **Section 5.1 Line source**:
-  `Papers.«arxiv-2509.07689».lineSourceInitCond`,
-  `Papers.«arxiv-2509.07689».lineSourceInitCond_mem_realizableSet`.
+  `Papers.arxiv_2509_07689.lineSourceInitCond`,
+  `Papers.arxiv_2509_07689.lineSourceInitCond_mem_realizableSet`.
 - **Section 5.2 Flash test**:
-  `Papers.«arxiv-2509.07689».flashTestDisk`,
-  `Papers.«arxiv-2509.07689».flashTestInitCond`,
-  `Papers.«arxiv-2509.07689».flashTestInitCond_mem_realizableSet`.
+  `Papers.arxiv_2509_07689.flashTestDisk`,
+  `Papers.arxiv_2509_07689.flashTestInitCond`,
+  `Papers.arxiv_2509_07689.flashTestInitCond_mem_realizableSet`.
 - **Section 5.3 Homogeneous disk**:
-  `Papers.«arxiv-2509.07689».unitDisk2D`,
-  `Papers.«arxiv-2509.07689».homogDiskSigmaA`,
-  `Papers.«arxiv-2509.07689».homogDiskSource`,
-  `Papers.«arxiv-2509.07689».homogDiskInitCond`,
-  `Papers.«arxiv-2509.07689».homogDiskInitCond_mem_realizableSet`,
-  `Papers.«arxiv-2509.07689».homogDiskSource_mem_closedRealizableSet`.
-- **Section 5.4 Lattice problem (`\eqref{eq:D_a}`–`\eqref{eq:Lattice_init}`)**:
-  `Papers.«arxiv-2509.07689».latticeAbsorbingRegion`,
-  `Papers.«arxiv-2509.07689».latticeSigmaA`,
-  `Papers.«arxiv-2509.07689».latticeSigmaS`,
-  `Papers.«arxiv-2509.07689».latticeIsoSource`,
-  `Papers.«arxiv-2509.07689».latticeAnisoSource`,
-  `Papers.«arxiv-2509.07689».latticeInitCond`,
-  `Papers.«arxiv-2509.07689».mclSteadyResidualNode`,
-  `Papers.«arxiv-2509.07689».latticeInitCond_mem_realizableSet`,
-  `Papers.«arxiv-2509.07689».latticeIsoSource_mem_closedRealizableSet`,
-  `Papers.«arxiv-2509.07689».latticeAnisoSource_mem_closedRealizableSet`,
-  `Papers.«arxiv-2509.07689».latticeAnisoSource_mem_frontier_of_mem_square`.
+  `Papers.arxiv_2509_07689.unitDisk2D`,
+  `Papers.arxiv_2509_07689.homogDiskSigmaA`,
+  `Papers.arxiv_2509_07689.homogDiskSource`,
+  `Papers.arxiv_2509_07689.homogDiskInitCond`,
+  `Papers.arxiv_2509_07689.homogDiskInitCond_mem_realizableSet`,
+  `Papers.arxiv_2509_07689.homogDiskSource_mem_closedRealizableSet`.
+- **Section 5.4 Lattice problem (Eqs. (44)–(47))**:
+  `Papers.arxiv_2509_07689.latticeAbsorbingRegion`,
+  `Papers.arxiv_2509_07689.latticeSigmaA`,
+  `Papers.arxiv_2509_07689.latticeSigmaS`,
+  `Papers.arxiv_2509_07689.latticeIsoSource`,
+  `Papers.arxiv_2509_07689.latticeAnisoSource`,
+  `Papers.arxiv_2509_07689.latticeInitCond`,
+  `Papers.arxiv_2509_07689.mclSteadyResidualNode`,
+  `Papers.arxiv_2509_07689.latticeInitCond_mem_realizableSet`,
+  `Papers.arxiv_2509_07689.latticeIsoSource_mem_closedRealizableSet`,
+  `Papers.arxiv_2509_07689.latticeAnisoSource_mem_closedRealizableSet`,
+  `Papers.arxiv_2509_07689.latticeAnisoSource_mem_frontier_of_mem_square`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2509.07689`), Section 5:
-- Global CFL time-step formula `\eqref{eq:timestepsize}` (lines 845–850): `cflTimeStep`,
+Corresponds to `main.tex` (`arXiv:2509.07689v1`), Section 5:
+- Global CFL time-step formula Eq. (41) (lines 845–850): `cflTimeStep`,
   `cflTimeStep_satisfies_localCFL`.
 - Section 5.1 Line source initial condition (lines 866–869): `lineSourceInitCond`,
   `lineSourceInitCond_mem_realizableSet`.
@@ -68,20 +68,19 @@ Corresponds to `main.tex` (`arXiv:2509.07689`), Section 5:
 - Section 5.3 Homogeneous disk parameters & initial condition (lines 943–954): `unitDisk2D`,
   `homogDiskSigmaA`, `homogDiskSource`, `homogDiskInitCond`,
   `homogDiskInitCond_mem_realizableSet`, `homogDiskSource_mem_closedRealizableSet`.
-- Section 5.4 Lattice problem absorbing region `\eqref{eq:D_a}`, isotropic/anisotropic sources
-  `\eqref{eq:lattice_source1}`–`\eqref{eq:lattice_source2}`, initial condition
-  `\eqref{eq:Lattice_init}`, and steady-state residual `r_i` (lines 986–1046):
+- Section 5.4 Lattice problem absorbing region Eq. (44), isotropic/anisotropic sources
+  Eqs. (45)–(46), initial condition Eq. (47), and steady-state residual `r_i` (lines 986–1046):
   `latticeAbsorbingRegion`, `latticeIsoSource`, `latticeAnisoSource`, `latticeInitCond`,
   `mclSteadyResidualNode`, `latticeAnisoSource_mem_frontier_of_mem_square`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 namespace Papers.arxiv_2509_07689
 
-/-! ### 1. Global CFL Time-Step Selection (`\eqref{eq:timestepsize}`) -/
+/-! ### 1. Global CFL Time-Step Selection (Eq. (41)) -/
 
 section CFLTimeStep
 
@@ -89,11 +88,20 @@ variable {I : Type*} {d : ℕ}
 
 /-- Global CFL time step `\Delta t = \frac{\mathrm{CFL}}{\max_i \frac{2}{m_i} \sum_{j \in
 \mathcal{N}_i^*} d_{ij}}`
-(`\eqref{eq:timestepsize}`, lines 845–848). -/
+(Eq. (41), lines 845–848). -/
+@[nolint defsWithUnderscore]
 def cflTimeStep [Fintype I] [Nonempty I] (cfl : ℝ) (φ : I → Vec d → ℝ)
     (m_op : I → ℝ) (d_op : I → I → ℝ) : ℝ :=
   cfl / (Finset.univ.sup' ⟨Classical.arbitrary I, Finset.mem_univ _⟩ fun i : I ↦
     (2 / m_op i) * ∑ j ∈ strictStencil φ i, d_op i j)
+
+/-- Definitional unfolding of `cflTimeStep`. -/
+theorem cflTimeStep_def [Fintype I] [Nonempty I] (cfl : ℝ) (φ : I → Vec d → ℝ)
+    (m_op : I → ℝ) (d_op : I → I → ℝ) :
+    cflTimeStep cfl φ m_op d_op =
+      cfl / (Finset.univ.sup' ⟨Classical.arbitrary I, Finset.mem_univ _⟩ fun i : I ↦
+        (2 / m_op i) * ∑ j ∈ strictStencil φ i, d_op i j) := by
+  rfl
 
 /-- Nonnegativity of `cflTimeStep` for `0 ≤ cfl` and nonnegative nodal CFL rates. -/
 theorem cflTimeStep_nonneg [Fintype I] [Nonempty I] {cfl : ℝ} (hcfl : 0 ≤ cfl)
@@ -127,8 +135,8 @@ theorem cflTimeStep_pos [Fintype I] [Nonempty I] {cfl : ℝ} (hcfl : 0 < cfl)
       (Finset.mem_univ i₀))
 
 /-- **Global-to-local CFL guarantee (lines 849–850)**:
-setting `\Delta t` via `\eqref{eq:timestepsize}` with `0 ≤ \mathrm{CFL} ≤ 1` ensures the local
-CFL condition `\eqref{eq:CFL}`, `\frac{2 \Delta t}{m_i} \sum_{j \in \mathcal{N}_i^*} d_{ij} \le 1`,
+setting `\Delta t` via Eq. (41) with `0 ≤ \mathrm{CFL} ≤ 1` ensures the local
+CFL condition (Eq. (25)), `\frac{2 \Delta t}{m_i} \sum_{j \in \mathcal{N}_i^*} d_{ij} \le 1`,
 at every node `i : I`. -/
 theorem cflTimeStep_satisfies_localCFL [Fintype I] [Nonempty I] {cfl : ℝ} (hcfl0 : 0 ≤ cfl)
     (hcfl1 : cfl ≤ 1)
@@ -160,15 +168,22 @@ theorem cflTimeStep_satisfies_localCFL [Fintype I] [Nonempty I] {cfl : ℝ} (hcf
 
 end CFLTimeStep
 
-/-! ### 2. Numerical Benchmark Initial Conditions and Material Parameters (`sec:examples`) -/
+/-! ### 2. Numerical Benchmark Initial Conditions and Material Parameters (Section 5) -/
 
 section BenchmarkSetups
 
 /-- Section 5.1 Line source initial condition (lines 866–869):
 `\psi^{(0)}(0, x, y) = \max(\exp(-10 (x^2 + y^2)/\theta^2), 10^{-4})`, `\boldsymbol{\psi}^{(1)}(0,
 x, y) = 0`. -/
+@[nolint defsWithUnderscore]
 def lineSourceInitCond (θ x y : ℝ) : State 2 :=
   (max (Real.exp (-10 * (x ^ 2 + y ^ 2) / θ ^ 2)) ((10 : ℝ) ^ (-4 : ℤ)), 0)
+
+/-- Definitional unfolding of `lineSourceInitCond`. -/
+theorem lineSourceInitCond_def (θ x y : ℝ) :
+    lineSourceInitCond θ x y =
+      (max (Real.exp (-10 * (x ^ 2 + y ^ 2) / θ ^ 2)) ((10 : ℝ) ^ (-4 : ℤ)), 0) := by
+  rfl
 
 /-- The line source initial state belongs to `realizableSet 2` everywhere. -/
 theorem lineSourceInitCond_mem_realizableSet (θ x y : ℝ) :
@@ -182,15 +197,31 @@ theorem lineSourceInitCond_mem_realizableSet (θ x y : ℝ) :
 /-- Section 5.2 Flash test initial mass disk `\mathcal{D}_{1/2} = \{(x, y) : \sqrt{x^2 + y^2} \le
 1/2\}`
 (line 894). -/
+@[nolint defsWithUnderscore]
 def flashTestDisk : Set (ℝ × ℝ) :=
   {p | Real.sqrt (p.1 ^ 2 + p.2 ^ 2) ≤ 1 / 2}
 
+/-- Definitional unfolding of `flashTestDisk`. -/
+theorem flashTestDisk_def :
+    flashTestDisk = {p : ℝ × ℝ | Real.sqrt (p.1 ^ 2 + p.2 ^ 2) ≤ 1 / 2} := by
+  rfl
+
 /-- Section 5.2 Flash test initial condition (lines 897–900). -/
+@[nolint defsWithUnderscore]
 def flashTestInitCond (x y : ℝ) : State 2 :=
   if Real.sqrt (x ^ 2 + y ^ 2) ≤ 1 / 2 then
     (1, WithLp.toLp 2 ![0.9, 0])
   else
     ((10 : ℝ) ^ (-10 : ℤ), 0)
+
+/-- Definitional unfolding of `flashTestInitCond`. -/
+theorem flashTestInitCond_def (x y : ℝ) :
+    flashTestInitCond x y =
+      if Real.sqrt (x ^ 2 + y ^ 2) ≤ 1 / 2 then
+        (1, WithLp.toLp 2 ![0.9, 0])
+      else
+        ((10 : ℝ) ^ (-10 : ℤ), 0) := by
+  rfl
 
 /-- The flash test initial state belongs to `realizableSet 2` everywhere (`f = 0.9 < 1` on
 `\mathcal{D}_{1/2}` and `f = 0 < 1` outside). -/
@@ -209,20 +240,43 @@ theorem flashTestInitCond_mem_realizableSet (x y : ℝ) :
 
 /-- Section 5.3 Unit disk `\mathcal{D}_1 = \{(x, y) \in \mathbb{R}^2 : x^2 + y^2 \le 1\}` (line
 943). -/
+@[nolint defsWithUnderscore]
 def unitDisk2D : Set (ℝ × ℝ) :=
   {p | p.1 ^ 2 + p.2 ^ 2 ≤ 1}
 
+/-- Definitional unfolding of `unitDisk2D`. -/
+theorem unitDisk2D_def : unitDisk2D = {p : ℝ × ℝ | p.1 ^ 2 + p.2 ^ 2 ≤ 1} := by
+  rfl
+
 /-- Section 5.3 Homogeneous disk absorption cross section `\sigma_a` (line 946). -/
+@[nolint defsWithUnderscore]
 def homogDiskSigmaA (x y : ℝ) : ℝ :=
   if x ^ 2 + y ^ 2 ≤ 1 then 10 else 0
 
+/-- Definitional unfolding of `homogDiskSigmaA`. -/
+theorem homogDiskSigmaA_def (x y : ℝ) :
+    homogDiskSigmaA x y = if x ^ 2 + y ^ 2 ≤ 1 then 10 else 0 := by
+  rfl
+
 /-- Section 5.3 Homogeneous disk isotropic source `q = (q^{(0)}, \mathbf{q}^{(1)})` (line 947). -/
+@[nolint defsWithUnderscore]
 def homogDiskSource (x y : ℝ) : State 2 :=
   if x ^ 2 + y ^ 2 ≤ 1 then (1, 0) else (0, 0)
 
+/-- Definitional unfolding of `homogDiskSource`. -/
+theorem homogDiskSource_def (x y : ℝ) :
+    homogDiskSource x y = if x ^ 2 + y ^ 2 ≤ 1 then (1, 0) else (0, 0) := by
+  rfl
+
 /-- Section 5.3 Homogeneous disk initial condition (line 953). -/
+@[nolint defsWithUnderscore]
 def homogDiskInitCond (_x _y : ℝ) : State 2 :=
   ((10 : ℝ) ^ (-10 : ℤ), 0)
+
+/-- Definitional unfolding of `homogDiskInitCond`. -/
+theorem homogDiskInitCond_def (x y : ℝ) :
+    homogDiskInitCond x y = ((10 : ℝ) ^ (-10 : ℤ), 0) := by
+  rfl
 
 theorem homogDiskInitCond_mem_realizableSet (x y : ℝ) :
     homogDiskInitCond x y ∈ realizableSet 2 := by
@@ -236,42 +290,83 @@ theorem homogDiskSource_mem_closedRealizableSet (x y : ℝ) :
   split_ifs <;> simp
 
 /-- Decidable membership predicate for the checkerboard absorbing region `\mathcal{D}_a`
-(`\eqref{eq:D_a}`, lines 987–991). -/
+(Eq. (44), lines 987–991). -/
+@[nolint defsWithUnderscore]
 abbrev inLatticeAbsorbing (x y : ℝ) : Prop :=
   (((1 ≤ x ∧ x ≤ 2) ∨ (5 ≤ x ∧ x ≤ 6)) ∧
       ((1 ≤ y ∧ y ≤ 2) ∨ (3 ≤ y ∧ y ≤ 4) ∨ (5 ≤ y ∧ y ≤ 6))) ∨
     (((2 ≤ x ∧ x ≤ 3) ∨ (4 ≤ x ∧ x ≤ 5)) ∧ ((2 ≤ y ∧ y ≤ 3) ∨ (4 ≤ y ∧ y ≤ 5))) ∨
     ((3 ≤ x ∧ x ≤ 4) ∧ (1 ≤ y ∧ y ≤ 2))
 
-/-- Section 5.4 Lattice problem checkerboard absorbing region `\mathcal{D}_a` (`\eqref{eq:D_a}`,
+/-- Section 5.4 Lattice problem checkerboard absorbing region `\mathcal{D}_a` (Eq. (44),
 lines 987–991). -/
+@[nolint defsWithUnderscore]
 def latticeAbsorbingRegion : Set (ℝ × ℝ) :=
   {p | inLatticeAbsorbing p.1 p.2}
 
+/-- Definitional unfolding of `latticeAbsorbingRegion`. -/
+theorem latticeAbsorbingRegion_def :
+    latticeAbsorbingRegion = {p : ℝ × ℝ | inLatticeAbsorbing p.1 p.2} := by
+  rfl
+
 /-- Section 5.4 Lattice problem absorption coefficient `\sigma_a` (lines 996–999). -/
+@[nolint defsWithUnderscore]
 def latticeSigmaA (x y : ℝ) : ℝ :=
   if inLatticeAbsorbing x y then 10 else 0
 
+/-- Definitional unfolding of `latticeSigmaA`. -/
+theorem latticeSigmaA_def (x y : ℝ) :
+    latticeSigmaA x y = if inLatticeAbsorbing x y then 10 else 0 := by
+  rfl
+
 /-- Section 5.4 Lattice problem scattering coefficient `\sigma_s` on `\mathcal{D} = (0, 7)^2`
 (lines 1000–1003). -/
+@[nolint defsWithUnderscore]
 def latticeSigmaS (x y : ℝ) : ℝ :=
   if (0 < x ∧ x < 7) ∧ (0 < y ∧ y < 7) ∧ ¬inLatticeAbsorbing x y then 1 else 0
 
-/-- Section 5.4 Isotropic lattice particle source (`\eqref{eq:lattice_source1}`, lines 1007–1012).
+/-- Definitional unfolding of `latticeSigmaS`. -/
+theorem latticeSigmaS_def (x y : ℝ) :
+    latticeSigmaS x y =
+      if (0 < x ∧ x < 7) ∧ (0 < y ∧ y < 7) ∧ ¬inLatticeAbsorbing x y then 1 else 0 := by
+  rfl
+
+/-- Section 5.4 Isotropic lattice particle source (Eq. (45), lines 1007–1012).
 -/
+@[nolint defsWithUnderscore]
 def latticeIsoSource (x y : ℝ) : State 2 :=
   if (x, y) ∈ Set.Icc 3 4 ×ˢ Set.Icc 3 4 then (1, 0) else (0, 0)
 
+/-- Definitional unfolding of `latticeIsoSource`. -/
+theorem latticeIsoSource_def (x y : ℝ) :
+    latticeIsoSource x y =
+      if (x, y) ∈ Set.Icc 3 4 ×ˢ Set.Icc 3 4 then (1, 0) else (0, 0) := by
+  rfl
+
 /-- Section 5.4 Anisotropic downward-collimated lattice particle source
-(`\eqref{eq:lattice_source2}`, lines 1016–1024). -/
+(Eq. (46), lines 1016–1024). -/
+@[nolint defsWithUnderscore]
 def latticeAnisoSource (x y : ℝ) : State 2 :=
   if (x, y) ∈ Set.Icc 3 4 ×ˢ Set.Icc 3 4 then (1, WithLp.toLp 2 ![0, -1]) else (0, 0)
 
-/-- Section 5.4 Lattice problem initial condition (`\eqref{eq:Lattice_init}`, line 1033). -/
+/-- Definitional unfolding of `latticeAnisoSource`. -/
+theorem latticeAnisoSource_def (x y : ℝ) :
+    latticeAnisoSource x y =
+      if (x, y) ∈ Set.Icc 3 4 ×ˢ Set.Icc 3 4 then (1, WithLp.toLp 2 ![0, -1]) else (0, 0) := by
+  rfl
+
+/-- Section 5.4 Lattice problem initial condition (Eq. (47), line 1033). -/
+@[nolint defsWithUnderscore]
 def latticeInitCond (_x _y : ℝ) : State 2 :=
   ((10 : ℝ) ^ (-10 : ℤ), 0)
 
+/-- Definitional unfolding of `latticeInitCond`. -/
+theorem latticeInitCond_def (x y : ℝ) :
+    latticeInitCond x y = ((10 : ℝ) ^ (-10 : ℤ), 0) := by
+  rfl
+
 /-- Nodal steady-state MCL residual `r_i` (line 1044). -/
+@[nolint defsWithUnderscore]
 def mclSteadyResidualNode {I : Type*} {d : ℕ} [Fintype I] (φ : I → Vec d → ℝ)
     (m_i m_σa m_σt : ℝ) (d_op : I → I → ℝ) (ubarIDP : I → I → State d)
     (u : I → State d) (bTilde_i s_i : State d) (i : I) : State d :=
@@ -279,6 +374,17 @@ def mclSteadyResidualNode {I : Type*} {d : ℕ} [Fintype I] (φ : I → Vec d �
     (bTilde_i +
       (∑ j ∈ strictStencil φ i, (2 * d_op i j) • (ubarIDP i j - u i)) -
       (m_σa * (u i).1, m_σt • (u i).2) + s_i)
+
+/-- Definitional unfolding of `mclSteadyResidualNode`. -/
+theorem mclSteadyResidualNode_def {I : Type*} {d : ℕ} [Fintype I] (φ : I → Vec d → ℝ)
+    (m_i m_σa m_σt : ℝ) (d_op : I → I → ℝ) (ubarIDP : I → I → State d)
+    (u : I → State d) (bTilde_i s_i : State d) (i : I) :
+    mclSteadyResidualNode φ m_i m_σa m_σt d_op ubarIDP u bTilde_i s_i i =
+      (1 / m_i) •
+        (bTilde_i +
+          (∑ j ∈ strictStencil φ i, (2 * d_op i j) • (ubarIDP i j - u i)) -
+          (m_σa * (u i).1, m_σt • (u i).2) + s_i) := by
+  rfl
 
 theorem latticeInitCond_mem_realizableSet (x y : ℝ) :
     latticeInitCond x y ∈ realizableSet 2 := by
@@ -303,7 +409,7 @@ theorem latticeAnisoSource_mem_closedRealizableSet (x y : ℝ) :
   · simp
 
 /-- Collimated beam boundary realizability (lines 1025–1027): on `[3, 4] × [3, 4]`, the
-anisotropic lattice source `\eqref{eq:lattice_source2}` lies on the topological frontier
+anisotropic lattice source Eq. (46) lies on the topological frontier
 `\partial \mathcal{R}_1` (`frontier (realizableSet 2)`). -/
 theorem latticeAnisoSource_mem_frontier_of_mem_square {x y : ℝ}
     (hxy : (x, y) ∈ Set.Icc 3 4 ×ˢ Set.Icc 3 4) :

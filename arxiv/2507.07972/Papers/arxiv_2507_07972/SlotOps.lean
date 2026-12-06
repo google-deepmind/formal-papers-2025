@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Karthik Garimella, Austin Ebel, Brandon
    Reagen, "EinHops: Einsum Notation for Expressive Homomorphic Operations on RNS-CKKS Tensors",
-   arXiv:2507.07972, https://arxiv.org/abs/2507.07972. Original paper copyright (c) 2025 the
+   arXiv:2507.07972v1, https://arxiv.org/abs/2507.07972. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,10 +20,11 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Data.Nat.Sqrt
 import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 
 /-!
-# Slot-Vector Primitives, Halevi–Shoup, BSGS, and Rotate-and-Sum (Section 4 of `arXiv:2507.07972`)
+# Slot-Vector Primitives, Halevi–Shoup, BSGS, and Rotate-and-Sum (Section 4 of `arXiv:2507.07972v1`)
 
 This module formalizes the one-dimensional CKKS slot-space operations used by EinHops
 (`main.tex`, Sections 4 and 6.1):
@@ -56,11 +57,13 @@ open Matrix
 
 /-- Cyclic rotation up (left shift) of an `S`-slot vector by `k` positions:
 slot `i` receives slot `(i + k) mod S`. Used in Halevi–Shoup, BSGS, and reductions. -/
+@[nolint defsWithUnderscore]
 public def rotUp {R : Type*} {S : ℕ} [NeZero S] (k : ℕ) (v : Fin S → R) : Fin S → R :=
   fun i ↦ v ⟨(i.val + k) % S, Nat.mod_lt _ (NeZero.pos S)⟩
 
 /-- Cyclic rotation down (right shift) of an `S`-slot vector by `k` positions:
 slot `i` receives slot `(i - k) mod S`. Used in broadcasting and BSGS diagonal pre-rotation. -/
+@[nolint defsWithUnderscore]
 public def rotDown {R : Type*} {S : ℕ} [NeZero S] (k : ℕ) (v : Fin S → R) : Fin S → R :=
   fun i ↦ v ⟨(i.val + (S - k % S)) % S, Nat.mod_lt _ (NeZero.pos S)⟩
 
@@ -222,6 +225,7 @@ public theorem rotDown_sum {R ι : Type*} [AddCommMonoid R] {S : ℕ} [NeZero S]
 /-! ### Power-of-Two Rotation Key Decomposition (`main.tex:592`) -/
 
 /-- Auxiliary binary-expansion driver applying only power-of-two shifts `2^j, 2^(j+1), …`. -/
+@[nolint defsWithUnderscore]
 public def rotUpPow2Go {R : Type*} {S : ℕ} [NeZero S] :
     ℕ → ℕ → ℕ → (Fin S → R) → (Fin S → R)
   | 0, _, _, v => v
@@ -231,10 +235,12 @@ public def rotUpPow2Go {R : Type*} {S : ℕ} [NeZero S] :
 
 /-- Decomposes an upward rotation by `k < 2^m` into power-of-two rotations from `{2^0, …, 2^(m-1)}`
 (`main.tex:592`, e.g., `m = 14` keys for `16384` slots). -/
+@[nolint defsWithUnderscore]
 public def rotUpPow2 {R : Type*} {S : ℕ} [NeZero S] (m k : ℕ) (v : Fin S → R) : Fin S → R :=
   rotUpPow2Go m 0 k v
 
 /-- Number of power-of-two homomorphic rotations performed by `rotUpPow2 m k`. -/
+@[nolint defsWithUnderscore]
 public def rotUpPow2Count : ℕ → ℕ → ℕ
   | 0, _ => 0
   | fuel + 1, k => (if k % 2 = 1 then 1 else 0) + rotUpPow2Count fuel (k / 2)
@@ -279,12 +285,14 @@ public theorem rotUpPow2Count_le : ∀ (m k : ℕ), rotUpPow2Count m k ≤ m
 /-! ### Halevi–Shoup Diagonal Matrix-Vector Product (`main.tex:409, 432`) -/
 
 /-- The `k`-th cyclic diagonal of an `S × S` matrix `M`: entry `i` is `M i ((i + k) mod S)`. -/
+@[nolint defsWithUnderscore]
 public def cyclicDiag {R : Type*} {S : ℕ} [NeZero S]
     (M : Matrix (Fin S) (Fin S) R) (k : ℕ) : Fin S → R :=
   fun i ↦ M i ⟨(i.val + k) % S, Nat.mod_lt _ (NeZero.pos S)⟩
 
 /-- Halevi–Shoup diagonal matrix-vector product (`main.tex:409, 432`):
 `∑ k : Fin S, cyclicDiag M k * rotUp k v`. -/
+@[nolint defsWithUnderscore]
 public def haleviShoup {R : Type*} [CommSemiring R] {S : ℕ} [NeZero S]
     (M : Matrix (Fin S) (Fin S) R) (v : Fin S → R) : Fin S → R :=
   ∑ k : Fin S, cyclicDiag M k.val * rotUp k.val v
@@ -319,20 +327,31 @@ public theorem haleviShoup_eq_mulVec {R : Type*} [CommSemiring R] {S : ℕ} [NeZ
 
 /-- Pre-rotated cleartext diagonal for giant step `g` and baby step `b` in BSGS
 (`main.tex:409, 432`). Diagonals with `g * n₁ + b ≥ S` are zero-padded. -/
+@[nolint defsWithUnderscore]
 public def bsgsDiag {R : Type*} [Zero R] {S : ℕ} [NeZero S]
     (M : Matrix (Fin S) (Fin S) R) (n₁ g b : ℕ) : Fin S → R :=
   if g * n₁ + b < S then rotDown (g * n₁) (cyclicDiag M (g * n₁ + b)) else 0
 
 /-- Baby-Step Giant-Step (BSGS) matrix-vector product with baby-step count `n₁` and giant-step
 count `n₂` (`main.tex:409, 432, 515–516`). -/
+@[nolint defsWithUnderscore]
 public def bsgsMatVec {R : Type*} [CommSemiring R] {S : ℕ} [NeZero S]
     (M : Matrix (Fin S) (Fin S) R) (n₁ n₂ : ℕ) (v : Fin S → R) : Fin S → R :=
   ∑ g : Fin n₂, rotUp (g.val * n₁)
     (∑ b : Fin n₁, bsgsDiag M n₁ g.val b.val * rotUp b.val v)
 
+/-- Expansion of `bsgsMatVec`. -/
+public theorem bsgsMatVec_eq {R : Type*} [CommSemiring R] {S : ℕ} [NeZero S]
+    (M : Matrix (Fin S) (Fin S) R) (n₁ n₂ : ℕ) (v : Fin S → R) :
+    bsgsMatVec M n₁ n₂ v =
+      ∑ g : Fin n₂, rotUp (g.val * n₁)
+        (∑ b : Fin n₁, bsgsDiag M n₁ g.val b.val * rotUp b.val v) := by
+  rfl
+
 /-- Number of non-trivial homomorphic rotations in hoisted BSGS:
 `n₁ - 1` baby-step rotations of the input ciphertext plus `n₂ - 1` giant-step rotations
 (`main.tex:409, 432, 516`). -/
+@[nolint defsWithUnderscore]
 public def bsgsRotationCount (n₁ n₂ : ℕ) : ℕ :=
   (n₁ - 1) + (n₂ - 1)
 
@@ -443,6 +462,7 @@ public theorem bsgs_general_rotation_bound {S : ℕ} (hS : 1 ≤ S) :
 /-- Matrix placing source slot `src i` (when `some j`) into target slot `i` and zeroing
 placeholder slots (when `src i = none`). Captures both permutations and inner-dimension expansion
 slot placement (`main.tex:429, 432`). -/
+@[nolint defsWithUnderscore]
 public def slotAlignMatrix {R : Type*} [Zero R] [One R] {S : ℕ}
     (src : Fin S → Option (Fin S)) : Matrix (Fin S) (Fin S) R :=
   fun i j ↦ if src i = some j then 1 else 0
@@ -475,6 +495,7 @@ public theorem bsgsMatVec_slotAlignMatrix {R : Type*} [CommSemiring R] {S : ℕ}
 
 /-- Permutation matrix realizing `π : Equiv.Perm (Fin S)`: `(permMatrix π *ᵥ v) i = v (π.symm i)`
 (`main.tex:409, 432`). -/
+@[nolint defsWithUnderscore]
 public def permMatrix {R : Type*} [Zero R] [One R] {S : ℕ} (π : Equiv.Perm (Fin S)) :
     Matrix (Fin S) (Fin S) R :=
   slotAlignMatrix (fun i ↦ some (π.symm i))
@@ -492,6 +513,7 @@ public theorem bsgsMatVec_permMatrix {R : Type*} [CommSemiring R] {S : ℕ} [NeZ
 
 /-- Logarithmic downward rotate-and-sum (`e` homomorphic rotations and `e` additions, 0 levels):
 broadcasts along a power-of-two dimension of size `2^e` and stride `stride` (`main.tex:450`). -/
+@[nolint defsWithUnderscore]
 public def rotSumDown {R : Type*} [Add R] {S : ℕ} [NeZero S] (stride : ℕ) :
     ℕ → (Fin S → R) → (Fin S → R)
   | 0, v => v
@@ -502,6 +524,7 @@ public def rotSumDown {R : Type*} [Add R] {S : ℕ} [NeZero S] (stride : ℕ) :
 /-- Logarithmic upward rotate-and-sum (`e` homomorphic rotations and `e` additions, 0 levels):
 reduces along a power-of-two contraction dimension of size `2^e` and stride `stride`
 (`main.tex:457, 495`). -/
+@[nolint defsWithUnderscore]
 public def rotSumUp {R : Type*} [Add R] {S : ℕ} [NeZero S] (stride : ℕ) :
     ℕ → (Fin S → R) → (Fin S → R)
   | 0, v => v
@@ -519,6 +542,20 @@ public theorem rotSumDown_zero {R : Type*} [Add R] {S : ℕ} [NeZero S] (stride 
 public theorem rotSumUp_zero {R : Type*} [Add R] {S : ℕ} [NeZero S] (stride : ℕ)
     (v : Fin S → R) :
     rotSumUp stride 0 v = v := by
+  rfl
+
+/-- Step equation for `rotSumDown`. -/
+public theorem rotSumDown_succ {R : Type*} [Add R] {S : ℕ} [NeZero S] (stride e : ℕ)
+    (v : Fin S → R) :
+    rotSumDown stride (e + 1) v =
+      rotSumDown stride e v + rotDown (2 ^ e * stride) (rotSumDown stride e v) := by
+  rfl
+
+/-- Step equation for `rotSumUp`. -/
+public theorem rotSumUp_succ {R : Type*} [Add R] {S : ℕ} [NeZero S] (stride e : ℕ)
+    (v : Fin S → R) :
+    rotSumUp stride (e + 1) v =
+      rotSumUp stride e v + rotUp (2 ^ e * stride) (rotSumUp stride e v) := by
   rfl
 
 private theorem fin_pow_two_succ_sum {R : Type*} [AddCommMonoid R] (e : ℕ) (f : ℕ → R) :

@@ -16,8 +16,8 @@ Subarsha Banerjee, *The Szeged Index of Power Graph of Finite Groups* (`arXiv:25
   https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY
   4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv-2510.25686.lean` and
-  `Papers/arxiv-2510.25686/*.lean`) and companion [Formalization Notes](#formalization-notes) are an AI-generated
+- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2510_25686/*.lean`) and
+  companion [Formalization Notes](#formalization-notes) are an AI-generated
   mathematical formalization adapted from the source preprint `arXiv:2510.25686v1`, translating and
   formalizing the paper's definitions, theorems, propositions, proofs, and numerical benchmarks in
   Lean 4 together with statement-discrepancy repairs documented in [Formalization Notes](#formalization-notes). No
@@ -25,7 +25,10 @@ Subarsha Banerjee, *The Szeged Index of Power Graph of Finite Groups* (`arXiv:25
 
 ## Scope
 
-- **Root umbrella**: `Papers/arxiv-2510.25686.lean` (`Papers.arxiv_2510_25686`)
+- **Lean modules**: `Papers/arxiv_2510_25686/GeneralizedJoin.lean`,
+  `Papers/arxiv_2510_25686/CyclicPowerGraph.lean`, and
+  `Papers/arxiv_2510_25686/DihedralPowerGraph.lean` (all declarations under
+  `namespace Papers.arxiv_2510_25686`; no root umbrella module).
 - **Coverage & mathematical scope**:
   - **Sections 1–3 (Sections 2, 3.1, and 3.2)**: Every mathematical definition,
     numbered equation, theorem, and proposition is formalized inside
@@ -34,7 +37,8 @@ Subarsha Banerjee, *The Szeged Index of Power Graph of Finite Groups* (`arXiv:25
     carriers. Three statement discrepancies in `arXiv:2510.25686v1` (in Theorem 2.1, Theorem 3.2,
     and Theorem 3.3) are accompanied by compiling finite counterexamples and literal-statement
     disproofs satisfying all standing assumptions of the paper alongside proved sharp repaired
-    statements (see [Formalization Notes](#formalization-notes)).
+    statements, and explicit domain hypotheses for Proposition 3.3 are documented alongside them
+    (see [Formalization Notes](#formalization-notes)).
   - **Section 4 (SageMath scripts)**: Section 4 consists of four short SageMath
     plotting and evaluation scripts (Listings 1–4) illustrating $\mathcal{P}(\mathbb{Z}_n)$
     at $n = 21$ and $\mathcal{P}(\mathrm{D}_n)$ at $n = 10$. Rather than transcribing imperative
@@ -47,7 +51,7 @@ Subarsha Banerjee, *The Szeged Index of Power Graph of Finite Groups* (`arXiv:25
     `SimpleGraph.szegedIndex`)
   - `PaperLib.Combinatorics.StructuralDecomposition.Modular` (`SimpleGraph.subst`,
     `SimpleGraph.IsModularPartition`)
-  - `PaperLib.Combinatorics.TopologicalIndex.Wiener` (`SimpleGraph.wienerIndex`)
+  - `PaperLib.Combinatorics.SimpleGraph.WienerIndex` (`SimpleGraph.wienerIndex`)
   - `PaperLib.Combinatorics.TopologicalIndex.Szeged` (`SimpleGraph.edgeSzegedWeight`,
     `SimpleGraph.IsTree.wienerIndex_eq_szegedIndex`, `SimpleGraph.szegedIndex_subst_of_nontrivial`,
     `SimpleGraph.szegedIndex_subst_top_linearOrder_of_edist_le_two`)
@@ -127,13 +131,14 @@ Subarsha Banerjee, *The Szeged Index of Power Graph of Finite Groups* (`arXiv:25
 
 ## Formalization Notes
 
-This section records three statement discrepancies encountered while formalizing Subarsha Banerjee,
+This section records three statement discrepancies and one explicit domain-hypothesis
+clarification encountered while formalizing Subarsha Banerjee,
 *The Szeged Index of Power Graph of Finite Groups*, `arXiv:2510.25686v1`
 (`Submission.tex`). Each item cites the exact compiled location in
-`arXiv:2510.25686v1`, explains the mathematical discrepancy under the paper's standing assumptions,
-provides compiling Lean 4 counterexamples and literal-statement disproofs proved under standard
-Lean axioms alongside standing-hypothesis non-vacuity witnesses, and points to the proved repaired
-statements.
+`arXiv:2510.25686v1`, explains the mathematical discrepancy or implicit domain condition under the
+paper's standing assumptions, provides compiling Lean 4 counterexamples and literal-statement
+disproofs (where applicable) proved under standard Lean axioms alongside standing-hypothesis
+non-vacuity witnesses, and points to the proved repaired statements.
 
 ---
 
@@ -167,7 +172,7 @@ statements.
      $|G_j| - 1 - \deg_{G_j}(b)$ vertices of $G_j$ non-adjacent to $b$ lie at distance $1$ from $a$
      and distance $2$ from $b$, contributing to $n_1(ab \mid G)$; moreover, intra-fiber distances
      exceeding $2$ in $G_i$ are truncated to $2$ in $G$.
-- **Compiling counterexamples and non-vacuity witness (`Papers/arxiv-2510.25686/GeneralizedJoin.lean`)**:
+- **Compiling counterexamples and non-vacuity witness (`Papers/arxiv_2510_25686/GeneralizedJoin.lean`)**:
   - `Papers.arxiv_2510_25686.pathGraph_four_subst_counterexample`: $\mathcal{G} = P_4$
     (`pathGraph 4` on `Fin 4`, connected) and $G_i = K_1$ (`⊤ : SimpleGraph (Fin 1)`, connected of
     order $1$), so $G = P_4[K_1, K_1, K_1, K_1] \cong P_4$ is connected with $Sz(G) = 10$, whereas
@@ -180,7 +185,7 @@ statements.
     unguarded universal statement across finite connected base and constituent graphs.
   - `Papers.arxiv_2510_25686.p3Join_standing_hypotheses_nonvacuous`: exhibits $P_3[K_1, K_2, K_3]$
     satisfying all standing and repaired hypotheses with Szeged index $24$.
-- **Proved repaired statements (`Papers/arxiv-2510.25686/GeneralizedJoin.lean`)**:
+- **Proved repaired statements (`Papers/arxiv_2510_25686/GeneralizedJoin.lean`)**:
   - `Papers.arxiv_2510_25686.szegedIndex_subst_fin_eq_paper_formula`: proves Theorem 2.1's exact
     displayed formula under `(hcomplete : ∀ i, G i = ⊤)` and `(hdiam : ∀ i j, calG.edist i j ≤ 2)`.
   - `Papers.arxiv_2510_25686.szegedIndex_subst_fin_of_connected` and
@@ -209,17 +214,17 @@ statements.
   the expression $n - \ell - \varphi(d_i)$ sums $\varphi(d_k)$ over all $k \neq i$, omitting the
   subtraction of $\sum_{k \neq i,\, d_k \sim d_i} \varphi(d_k)$ whenever $d_i$ is comparable under
   divisibility to another nontrivial proper divisor $d_k$.
-- **Compiling counterexample and non-vacuity witness (`Papers/arxiv-2510.25686/CyclicPowerGraph.lean`)**:
+- **Compiling counterexample and non-vacuity witness (`Papers/arxiv_2510_25686/CyclicPowerGraph.lean`)**:
   - `Papers.arxiv_2510_25686.szegedIndex_powerGraph_zmod_eight_ne_paperStmtFormula` and
     `Papers.arxiv_2510_25686.not_forall_szegedIndex_powerGraph_zmod_eq_paperStmtFormula`: for
     $n = 8 > 2$ (nontrivial proper divisors $d_1 = 2$ and $d_2 = 4$ with $2 \mid 4$),
     `Papers.arxiv_2510_25686.szegedIndex_powerGraph_zmod_eight` proves
-    $Sz(\mathcal{P}(\mathbb{Z}_8)) = \binom{8}{2} = 28$ (matching Proposition 3.3 and the proof's
+    $Sz(\mathcal{P}(\mathbb{Z}_8)) = \binom{8}{2} = 28$ (matching Proposition 3.1 and the proof's
     formula), whereas `Papers.arxiv_2510_25686.cyclicPowerPaperStmtFormula_eight` shows that the
     line-351 expression evaluates to $48$.
   - `Papers.arxiv_2510_25686.cyclicPowerGraph_standing_hypotheses_nonvacuous`: witnesses $n = 12 > 2$
     with $D = 4$ nontrivial proper divisors and $Sz(\mathcal{P}(\mathbb{Z}_{12})) = 180$.
-- **Proved repaired statements (`Papers/arxiv-2510.25686/CyclicPowerGraph.lean`)**:
+- **Proved repaired statements (`Papers/arxiv_2510_25686/CyclicPowerGraph.lean`)**:
   - `Papers.arxiv_2510_25686.szegedIndex_powerGraph_zmod` and
     `Papers.arxiv_2510_25686.szegedIndex_powerGraph_isCyclic`: prove the exact proof formula for
     all $n \ge 2$ (generalizing $n > 2$).
@@ -233,7 +238,7 @@ statements.
 ### 3. Theorem 3.3 (`Submission.tex`, line 636) — Symmetric vs. Directed Divisibility Adjacency on Nontrivial Proper Divisors
 
 - **Compiled source location (`arXiv:2510.25686v1`)**: Section 3.2, Theorem 3.3
-  (line 636; see also proof step Eq. (21) on line 696, which
+  (line 636; see also proof step Eq. (21) on line 717, which
   omits the Case 1 term $(n + 1)\varphi(n)$ before restoring it on line 753).
 - **Statement in paper**: Theorem 3.3 expresses $Sz(\mathcal{P}(\mathrm{D}_n))$ using the inner sum
   $\sum_{k=1,\, d_k \nsim d_i}^D \varphi(d_k)$ as both $i$ and $k$ range independently over
@@ -246,7 +251,7 @@ statements.
   ($k \neq i$) whenever $d_k \mid d_i$ *or* $d_i \mid d_k$. Reading "$d_k \sim d_i$ only when
   $d_k \mid d_i$" literally as a directed divisibility condition includes multiples $d_k$ of $d_i$
   ($d_i \mid d_k$, $d_k \nmid d_i$) among the non-neighbors of $d_i$.
-- **Compiling counterexample and non-vacuity witness (`Papers/arxiv-2510.25686/DihedralPowerGraph.lean`)**:
+- **Compiling counterexample and non-vacuity witness (`Papers/arxiv_2510_25686/DihedralPowerGraph.lean`)**:
   - `Papers.arxiv_2510_25686.szegedIndex_powerGraph_dihedral_eight_ne_directedDivFormula` and
     `Papers.arxiv_2510_25686.not_forall_szegedIndex_powerGraph_dihedral_eq_directedDivFormula`:
     at $n = 8 > 2$ ($d_1 = 2$, $d_2 = 4$),
@@ -257,10 +262,33 @@ statements.
     directed reading evaluates to $206$ because $4 \nmid 2$.
   - `Papers.arxiv_2510_25686.dihedralPowerGraph_standing_hypotheses_nonvacuous`: witnesses
     $n = 6 > 2$ with $Sz(\mathcal{P}(\mathrm{D}_6)) = 121$.
-- **Proved repaired statements (`Papers/arxiv-2510.25686/DihedralPowerGraph.lean`)**:
+- **Proved repaired statements (`Papers/arxiv_2510_25686/DihedralPowerGraph.lean`)**:
   - `Papers.arxiv_2510_25686.szegedIndex_powerGraph_dihedral`: proves Theorem 3.3 for all
     $n \ge 2$ using the symmetric undirected divisor-graph relation
     `((Nat.divisorJoinBase n)ᶜ).Adj k.succ i.succ` (neither $d_k \mid d_i$ nor $d_i \mid d_k$).
   - `Papers.arxiv_2510_25686.szegedIndex_powerGraph_dihedral_eq_directedDivFormula_iff`: proves
     that the directed formula coincides with $Sz(\mathcal{P}(\mathrm{D}_n))$ if and only if
     `n.nontrivialDivisors` is a divisibility antichain.
+
+---
+
+### 4. Proposition 3.3 (`Submission.tex`, lines 472–486) — Explicit Distinct-Primes Hypotheses and Domain Generalizations
+
+- **Compiled source location (`arXiv:2510.25686v1`)**: Section 3.1, Proposition 3.3 (lines 472–480;
+  proof lines 483–486); see also Proposition 3.2 (lines 427–432) and Proposition 3.4
+  (lines 762–768).
+- **Implicit domain hypotheses in Proposition 3.3**: Continuing immediately from Proposition 3.2,
+  the statement of Proposition 3.3 on line 472 writes "If $n = pq^2$" without repeating that
+  $p$ and $q$ are distinct primes. Its proof (lines 484–486) explicitly uses the four distinct
+  positive proper divisors $\{p, q, q^2, pq\}$ ($D = 4$) and the multiplicative totient identity
+  $\varphi(pq^2) = q(p - 1)(q - 1)$, both of which presuppose that $p$ and $q$ are primes with
+  $p \neq q$ (for example, at $p = q = 2$ one has $n = 8$ and $Sz(\mathcal{P}(\mathbb{Z}_8)) = 28$,
+  whereas the displayed expression evaluates to $99$). Accordingly,
+  `Papers.arxiv_2510_25686.szegedIndex_powerGraph_zmod_prime_mul_prime_sq` (`CyclicPowerGraph.lean`)
+  states the explicit hypotheses `(hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)` and casts the
+  identity to `ℤ` so the alternating degree-6 polynomial requires no truncated `ℕ`-subtraction
+  guards.
+- **Strict domain generalizations**: Propositions 3.2 and 3.4 are formalized symmetrically for all
+  distinct primes `p ≠ q` (strictly generalizing `p < q` in `Submission.tex`, lines 428 and 763),
+  and Theorems 3.2 and 3.3 are formalized for all `n ≥ 2` (strictly generalizing `n > 2` in
+  `Submission.tex`, lines 348 and 629).

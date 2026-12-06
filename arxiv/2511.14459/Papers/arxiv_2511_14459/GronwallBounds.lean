@@ -23,22 +23,21 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 /-!
 # Exact State-Adjoint System, Assumption 2, and Grönwall Bounds (`arXiv:2511.14459`)
 
-This module formalizes the exact state-adjoint system `(3)`–`(6)`, Assumption 2 (`\label{A2}`),
+This module formalizes the exact state-adjoint system `(3)`–`(6)`, Assumption 2,
 Hamiltonian state-gradient Lipschitz estimates, and the forward/backward Grönwall perturbation
-bounds used in the proof of Theorem 1 (`\label{T1}`) of Alberto Domínguez Corella and Vladimir M.
+bounds used in the proof of Theorem 2.1 of Alberto Domínguez Corella and Vladimir M.
 Veliov, *Hölder Regularity in Bang-Bang Type Affine Optimal Control Problems* (`arXiv:2511.14459`,
 `Sozopol_rev1.tex`), Sections 2 and 3.
 
 ## Main declarations
 
 - `Papers.«arxiv-2511.14459».AffineControlProblem.IsStateAdjointSolution`: exact solution
-  predicate for equations `(3)`–`(6)` (`\label{Exm}`–`\label{EpTm}`) associated to a control
-  `u ∈ 𝒰`.
+  predicate for equations `(3)`–`(6)` associated to a control `u ∈ 𝒰`.
 - `Papers.«arxiv-2511.14459».AffineControlProblem`
   (`isStateAdjointSolution_of_zero_mem_optimalityMap`):
   every solution of `0 ∈ Φ(y)` yields an exact state-adjoint solution.
 - `Papers.«arxiv-2511.14459».AffineControlProblem.SatisfiesAssumption2`: Assumption 2
-  (`\label{A2}`, lines 332–338), stated over exact state-adjoint solutions `(x, p)` for
+  (lines 332–338), stated over exact state-adjoint solutions `(x, p)` for
   `u ∈ 𝒰` with `‖u - uHat‖₁ ≤ α₀`.
 - `Papers.«arxiv-2511.14459».AffineControlProblem.exists_state_adjoint_gronwall_bounds`:
   the uniform Grönwall stability estimates for perturbed vs. exact state-adjoint pairs (providing
@@ -47,13 +46,13 @@ Veliov, *Hölder Regularity in Bang-Bang Type Affine Optimal Control Problems* (
 ## Source correspondence
 
 - `Sozopol_rev1.tex` (`arXiv:2511.14459`):
-  - Lines 210–217 (`\label{Exm}`–`\label{EpTm}`), lines 326–338 (`\label{A2}`):
+  - Lines 210–217 (Eqs. `(3)`–`(6)`), lines 326–338 (Assumption 2):
     `IsStateAdjointSolution`, `SatisfiesAssumption2`.
   - Lines 471–496: `exists_state_adjoint_gronwall_bounds`.
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,9 +68,10 @@ variable {n m : ℕ} (P : AffineControlProblem n m)
 /-! ### 1. Exact State-Adjoint System and Assumption 2 -/
 
 /-- Exact solution predicate for the unperturbed state-adjoint boundary value system
-`(3)`–`(6)` (`\label{Exm}`–`\label{EpTm}`) corresponding to a control `u`:
+`(3)`–`(6)` corresponding to a control `u`:
 1. $\dot x(t) = f(t, x(t), u(t))$ a.e. on $[0, T]$, $x(0) = x_0$,
 2. $\dot p(t) = -\nabla_x H(t, x(t), u(t), p(t))$ a.e. on $[0, T]$, $p(T) = \nabla l(x(T))$. -/
+@[expose, nolint defsWithUnderscore]
 def IsStateAdjointSolution {Z : Set ℝ} (u : AdmissibleControl P.T P.U Z)
     (x p : W11Interval P.T n) : Prop :=
   (∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) P.T),
@@ -119,7 +119,7 @@ theorem isStateAdjointSolution_of_zero_mem_optimalityMap {Z : Set ℝ}
   · change (0 : EuclideanSpace ℝ (Fin n)) = y.adjoint P.T - P.gradL (y.state P.T) at hzeta
     exact sub_eq_zero.mp hzeta.symm
 
-/-- **Assumption 2** (`\label{A2}`, Section 2, lines 332–338): there exist $\gamma_0 > 0$,
+/-- **Assumption 2** (Section 2, lines 332–338): there exist $\gamma_0 > 0$,
 $\alpha_0 > 0$, and $\nu \ge 1$ such that for every admissible control $u \in \mathcal{U}$ with
 $\|u - \hat u\|_1 \le \alpha_0$, there exists an exact state-adjoint solution $(x_u, p_u)$ of
 `(3)`–`(6)` for $u$, and
@@ -128,6 +128,7 @@ $\|u - \hat u\|_1 \le \alpha_0$, there exists an exact state-adjoint solution $(
     \gamma_0 \|u - \hat u\|_1^{\nu + 1},
 \]
 where $\sigma[u](t) = B(t, x_u(t))^\top p_u(t) + s(t, x_u(t))$. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesAssumption2 {Z : Set ℝ} (uHat : AdmissibleControl P.T P.U Z) (ν : ℝ) : Prop :=
   1 ≤ ν ∧ ∃ γ₀ > (0 : ℝ), ∃ α₀ > (0 : ℝ),
     ∀ u : AdmissibleControl P.T P.U Z, l1Dist P.T u.rep uHat.rep ≤ α₀ →

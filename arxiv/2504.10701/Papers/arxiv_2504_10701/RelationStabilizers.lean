@@ -21,23 +21,23 @@ all of Section 4 (Proposition 4.1 through Theorem 4.8) of Blom, Hokamp, Jimenez,
 
 - Definition (`main.tex:369-375`): `relationStabilizer` (`ℰ(x) = {γ ∈ G | γ • x ~ x}`), shown to be
   a subgroup of `G` containing the classical stabilizer `MulAction.stabilizer G x`.
-- Equivalence classes `kernelEquivClass` (`[x]`), repaired Lemma 3.13 (`\label{lemclass}`,
-  `nontrivial_kernelEquivClass_iff_stabilizer_lt` and the free-action form
+- Equivalence classes `kernelEquivClass` (`[x]`), repaired Lemma 3.13
+  (`nontrivial_kernelEquivClass_iff_stabilizer_lt` and the free-action form
   `nontrivial_kernelEquivClass_iff_nontrivial_relationStabilizer`), Proposition 3.14
-  (`\label{propclass}`, `nontrivial_kernelEquivClass_iff_forall`), and Theorem 3.15
-  (`\label{thmforward}`, `relationStabilizer_eq_of_kernelRel`).
+  (`nontrivial_kernelEquivClass_iff_forall`), and Theorem 3.15
+  (`relationStabilizer_eq_of_kernelRel`).
 - Proposition 4.1 (`conj_mem_relationStabilizer_of_le`,
   `commutator_left_mem_relationStabilizer_of_le`,
   `commutator_right_mem_relationStabilizer_of_le`): conjugation and commutators inherited from
   `ℰ(α • x) ≤ ℰ(x)`.
-- Lemma 4.2 (`\label{lemeprop}`, `mem_relationStabilizer_iff_mem_smul`,
+- Lemma 4.2 (`mem_relationStabilizer_iff_mem_smul`,
   `relationStabilizer_smul_eq`), Proposition 4.3 (`relationStabilizer_smul_le_iff`), Lemma 4.4
-  (`\label{Normdiste}`, `mem_normalizer_relationStabilizer_iff_mem_smul`,
-  `normalizer_relationStabilizer_smul_eq`), Proposition 4.5 (`\label{conjugateGroups}`,
-  `exists_conj_relationStabilizer`, `exists_conj_normalizer_relationStabilizer`), Corollary 4.6
+  (`mem_normalizer_relationStabilizer_iff_mem_smul`,
+  `normalizer_relationStabilizer_smul_eq`), Proposition 4.5
+  (`exists_conj_relationStabilizer`, `exists_conj_normalizer_relationStabilizer`), Corollary 4.6
   (`nonempty_mulEquiv_relationStabilizer`, `nonempty_mulEquiv_normalizer_relationStabilizer`),
-  Lemma 4.7 (`\label{lemnormelement}`, `relationStabilizer_smul_eq_iff_mem_normalizer`), and
-  repaired Theorem 4.8 (`\label{tfaecon}`, `selfNormalizing_relationStabilizer_tfae`).
+  Lemma 4.7 (`relationStabilizer_smul_eq_iff_mem_normalizer`), and
+  repaired Theorem 4.8 (`selfNormalizing_relationStabilizer_tfae`).
 
 ## Main declarations
 
@@ -73,41 +73,41 @@ all of Section 4 (Proposition 4.1 through Theorem 4.8) of Blom, Hokamp, Jimenez,
 `main.tex` (`arXiv:2504.10701`):
 - Definition (`main.tex:369-375`): `relationStabilizer`, `mem_relationStabilizer_iff`,
   `stabilizer_le_relationStabilizer`.
-- Lemma 3.13 (`\label{lemclass}`, `main.tex:379-386`): `kernelEquivClass`,
+- Lemma 3.13 (`main.tex:379-386`): `kernelEquivClass`,
   `nontrivial_kernelEquivClass_iff_stabilizer_lt`,
   `nontrivial_kernelEquivClass_iff_nontrivial_relationStabilizer`.
-- Proposition 3.14 (`\label{propclass}`, `main.tex:388-403`):
+- Proposition 3.14 (`main.tex:388-403`):
   `nontrivial_kernelEquivClass_iff_forall`.
-- Theorem 3.15 (`\label{thmforward}`, `main.tex:409-418`): `relationStabilizer_eq_of_kernelRel`.
+- Theorem 3.15 (`main.tex:409-418`): `relationStabilizer_eq_of_kernelRel`.
 - Proposition 4.1 (`main.tex:430-452`): `conj_mem_relationStabilizer_of_le`,
   `commutator_left_mem_relationStabilizer_of_le`,
   `commutator_right_mem_relationStabilizer_of_le`.
-- Lemma 4.2 (`\label{lemeprop}`, `main.tex:456-479`):
+- Lemma 4.2 (`main.tex:456-479`):
   `mem_relationStabilizer_iff_mem_smul`, `relationStabilizer_smul_eq`.
 - Proposition 4.3 (`main.tex:483-493`): `relationStabilizer_smul_le_iff`.
-- Lemma 4.4 (`\label{Normdiste}`, `main.tex:497-532`):
+- Lemma 4.4 (`main.tex:497-532`):
   `mem_normalizer_relationStabilizer_iff_mem_smul`, `normalizer_relationStabilizer_smul_eq`.
-- Proposition 4.5 (`\label{conjugateGroups}`, `main.tex:536-555`):
+- Proposition 4.5 (`main.tex:536-555`):
   `exists_conj_relationStabilizer`, `exists_conj_normalizer_relationStabilizer`.
 - Corollary 4.6 (`main.tex:557-566`): `nonempty_mulEquiv_relationStabilizer`,
   `nonempty_mulEquiv_normalizer_relationStabilizer`.
-- Lemma 4.7 (`\label{lemnormelement}`, `main.tex:570-577`):
+- Lemma 4.7 (`main.tex:570-577`):
   `relationStabilizer_smul_eq_iff_mem_normalizer`.
-- Theorem 4.8 (`\label{tfaecon}`, `main.tex:581-595`):
+- Theorem 4.8 (`main.tex:581-595`):
   `selfNormalizing_relationStabilizer_tfae`.
 
 ## Formalization Notes
 
 Two statements in `main.tex` omit or mis-scope hypotheses:
-1. Lemma 3.13 (`\label{lemclass}`, `main.tex:379-386`) states `|[x]| > 1 ↔ |ℰ(x)| > 1`, implicitly
+1. Lemma 3.13 (`main.tex:379-386`) states `|[x]| > 1 ↔ |ℰ(x)| > 1`, implicitly
    assuming in the converse proof (`α ≠ e → α • x ≠ x`) that the point stabilizer `Stab_G(x)` is
    trivial; without freeness, `|[x]| > 1` is equivalent to `Stab_G(x) < ℰ(x)` (proved in
    `nontrivial_kernelEquivClass_iff_stabilizer_lt`, with the original statement proved under
    `MulAction.stabilizer G x = ⊥` in
    `nontrivial_kernelEquivClass_iff_nontrivial_relationStabilizer`).
-   Proposition 3.14 (`\label{propclass}`, `main.tex:388-403`) is proved unconditionally without
+   Proposition 3.14 (`main.tex:388-403`) is proved unconditionally without
    freeness via `nontrivial_kernelEquivClass_iff_stabilizer_lt`.
-2. Theorem 4.8 (`\label{tfaecon}`, `main.tex:581-595`) fixes `x, y ∈ X` outside the equivalence and
+2. Theorem 4.8 (`main.tex:581-595`) fixes `x, y ∈ X` outside the equivalence and
    writes `(a) If ℰ(x) = ℰ(y), then x ~ y`, while instantiating `(a)` at `(β • z, z)` in the proof
    of `(a) ⇒ (b)`. We formalise the repaired equivalence with universal quantification over
    `u, v` (or over `y` for fixed `x`) in `selfNormalizing_relationStabilizer_tfae`.
@@ -119,6 +119,8 @@ open MeasureTheory
 
 namespace Papers.arxiv_2504_10701
 
+open PaperLib.Analysis.ReproducingKernel
+
 section RelationStabilizers
 
 variable (G : Type*) (X : Type*)
@@ -129,9 +131,10 @@ variable [MeasurableSpace X] [BorelSpace X]
 
 /-- Section 3 Definition (`main.tex:369-375`): the relation stabilizer subgroup
 `ℰ(x) = {γ ∈ G | γ • x ~ x}` of `x : X`. -/
+@[nolint defsWithUnderscore]
 def relationStabilizer (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) : Subgroup G where
+    (hH : IsActionInvariant G H) (x : X) : Subgroup G where
   carrier := {γ : G | kernelRel G X H (γ • x) x}
   one_mem' := by
     change kernelRel G X H ((1 : G) • x) x
@@ -153,20 +156,21 @@ def relationStabilizer (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
 @[simp]
 theorem mem_relationStabilizer_iff (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) (γ : G) :
+    (hH : IsActionInvariant G H) (x : X) (γ : G) :
     γ ∈ relationStabilizer G X H hH x ↔ kernelRel G X H (γ • x) x :=
   Iff.rfl
 
 /-- The classical point stabilizer `MulAction.stabilizer G x` is contained in `ℰ(x)`. -/
 theorem stabilizer_le_relationStabilizer (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) :
+    (hH : IsActionInvariant G H) (x : X) :
     MulAction.stabilizer G x ≤ relationStabilizer G X H hH x := by
   intro γ hγ
   rw [mem_relationStabilizer_iff, MulAction.mem_stabilizer_iff.mp hγ]
   exact (equivalence_kernelRel G X H).refl x
 
 /-- The equivalence class `[x] = {y ∈ X | x ~ y}` under `kernelRel` (`main.tex:377`). -/
+@[nolint defsWithUnderscore]
 def kernelEquivClass (H : Submodule ℂ C(X, ℂ))
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
     (x : X) : Set X :=
@@ -185,11 +189,11 @@ theorem mem_kernelEquivClass_self (H : Submodule ℂ C(X, ℂ))
     x ∈ kernelEquivClass G X H x :=
   (equivalence_kernelRel G X H).refl x
 
-/-- Repaired Section 3 Lemma 3.13 (`\label{lemclass}`, `main.tex:379-386`):
+/-- Repaired Section 3 Lemma 3.13 (`main.tex:379-386`):
 `[x]` is nontrivial (`|[x]| > 1`) if and only if `Stab_G(x) < ℰ(x)`. -/
 theorem nontrivial_kernelEquivClass_iff_stabilizer_lt (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) :
+    (hH : IsActionInvariant G H) (x : X) :
     (kernelEquivClass G X H x).Nontrivial ↔
       MulAction.stabilizer G x < relationStabilizer G X H hH x := by
   constructor
@@ -214,23 +218,23 @@ theorem nontrivial_kernelEquivClass_iff_stabilizer_lt (H : Submodule ℂ C(X, �
     refine ⟨x, mem_kernelEquivClass_self G X H x, α • x, ?_, Ne.symm hα_stab⟩
     exact (equivalence_kernelRel G X H).symm hα_rel
 
-/-- Verbatim Section 3 Lemma 3.13 (`\label{lemclass}`, `main.tex:379-386`) when `G` acts freely at
+/-- Verbatim Section 3 Lemma 3.13 (`main.tex:379-386`) when `G` acts freely at
 `x` (`MulAction.stabilizer G x = ⊥`): `|[x]| > 1 ↔ |ℰ(x)| > 1`. -/
 theorem nontrivial_kernelEquivClass_iff_nontrivial_relationStabilizer (H : Submodule ℂ C(X, ℂ))
     [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X)
+    (hH : IsActionInvariant G H) (x : X)
     (hfree : MulAction.stabilizer G x = ⊥) :
     (kernelEquivClass G X H x).Nontrivial ↔ Nontrivial (relationStabilizer G X H hH x) := by
   rw [nontrivial_kernelEquivClass_iff_stabilizer_lt G X H hH x, hfree, bot_lt_iff_ne_bot,
     Subgroup.nontrivial_iff_ne_bot]
 
-/-- Section 3 Proposition 3.14 (`\label{propclass}`, `main.tex:388-403`):
+/-- Section 3 Proposition 3.14 (`main.tex:388-403`):
 `|[y]| > 1` if and only if `|[x]| > 1` for all `x ∈ X` (proved unconditionally without assuming
 freeness). -/
 theorem nontrivial_kernelEquivClass_iff_forall (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (y : X) :
+    (hH : IsActionInvariant G H) (y : X) :
     (kernelEquivClass G X H y).Nontrivial ↔
       ∀ x : X, (kernelEquivClass G X H x).Nontrivial := by
   constructor
@@ -259,11 +263,11 @@ theorem nontrivial_kernelEquivClass_iff_forall (H : Submodule ℂ C(X, ℂ)) [No
   · intro hall
     exact hall y
 
-/-- Section 3 Theorem 3.15 (`\label{thmforward}`, `main.tex:409-418`):
+/-- Section 3 Theorem 3.15 (`main.tex:409-418`):
 if `x ~ y`, then `ℰ(x) = ℰ(y)`. -/
 theorem relationStabilizer_eq_of_kernelRel (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) {x y : X} (hxy : kernelRel G X H x y) :
+    (hH : IsActionInvariant G H) {x y : X} (hxy : kernelRel G X H x y) :
     relationStabilizer G X H hH x = relationStabilizer G X H hH y := by
   have hsub : ∀ u v : X, kernelRel G X H u v →
       relationStabilizer G X H hH u ≤ relationStabilizer G X H hH v := by
@@ -279,7 +283,7 @@ theorem relationStabilizer_eq_of_kernelRel (H : Submodule ℂ C(X, ℂ)) [Nontri
 if `ℰ(α • x) ≤ ℰ(x)` and `β ∈ ℰ(α • x)`, then `α * β * α⁻¹ ∈ ℰ(α • x)`. -/
 theorem conj_mem_relationStabilizer_of_le (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) {x : X} {α β : G}
+    (hH : IsActionInvariant G H) {x : X} {α β : G}
     (hle : relationStabilizer G X H hH (α • x) ≤ relationStabilizer G X H hH x)
     (hβ : β ∈ relationStabilizer G X H hH (α • x)) :
     α * β * α⁻¹ ∈ relationStabilizer G X H hH (α • x) := by
@@ -291,7 +295,7 @@ theorem conj_mem_relationStabilizer_of_le (H : Submodule ℂ C(X, ℂ)) [Nontriv
 if `ℰ(α • x) ≤ ℰ(x)` and `β ∈ ℰ(α • x)`, then `α * β * α⁻¹ * β⁻¹ ∈ ℰ(α • x)`. -/
 theorem commutator_left_mem_relationStabilizer_of_le (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) {x : X} {α β : G}
+    (hH : IsActionInvariant G H) {x : X} {α β : G}
     (hle : relationStabilizer G X H hH (α • x) ≤ relationStabilizer G X H hH x)
     (hβ : β ∈ relationStabilizer G X H hH (α • x)) :
     α * β * α⁻¹ * β⁻¹ ∈ relationStabilizer G X H hH (α • x) :=
@@ -303,7 +307,7 @@ theorem commutator_left_mem_relationStabilizer_of_le (H : Submodule ℂ C(X, ℂ
 if `ℰ(α • x) ≤ ℰ(x)` and `β ∈ ℰ(α • x)`, then `β⁻¹ * α⁻¹ * β * α ∈ ℰ(x)`. -/
 theorem commutator_right_mem_relationStabilizer_of_le (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) {x : X} {α β : G}
+    (hH : IsActionInvariant G H) {x : X} {α β : G}
     (hle : relationStabilizer G X H hH (α • x) ≤ relationStabilizer G X H hH x)
     (hβ : β ∈ relationStabilizer G X H hH (α • x)) :
     β⁻¹ * α⁻¹ * β * α ∈ relationStabilizer G X H hH x := by
@@ -320,11 +324,11 @@ theorem commutator_right_mem_relationStabilizer_of_le (H : Submodule ℂ C(X, �
   rw [h2, h3] at h1
   exact (equivalence_kernelRel G X H).trans h1 hβinv_x
 
-/-- Section 4 Lemma 4.2(i) (`\label{lemeprop}`, `main.tex:456-467`):
+/-- Section 4 Lemma 4.2(i) (`main.tex:456-467`):
 `β ∈ ℰ(x)` if and only if `β ∈ ℰ(β • x)`. -/
 theorem mem_relationStabilizer_iff_mem_smul (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) (β : G) :
+    (hH : IsActionInvariant G H) (x : X) (β : G) :
     β ∈ relationStabilizer G X H hH x ↔ β ∈ relationStabilizer G X H hH (β • x) := by
   constructor
   · intro hβ
@@ -338,7 +342,7 @@ theorem mem_relationStabilizer_iff_mem_smul (H : Submodule ℂ C(X, ℂ)) [Nontr
 /-- Membership characterization for `ℰ(β • x)`: `γ ∈ ℰ(β • x)` iff `β⁻¹ * γ * β ∈ ℰ(x)`. -/
 theorem mem_relationStabilizer_smul_iff (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) (β γ : G) :
+    (hH : IsActionInvariant G H) (x : X) (β γ : G) :
     γ ∈ relationStabilizer G X H hH (β • x) ↔
       β⁻¹ * γ * β ∈ relationStabilizer G X H hH x := by
   constructor
@@ -353,11 +357,11 @@ theorem mem_relationStabilizer_smul_iff (H : Submodule ℂ C(X, ℂ)) [Nontrivia
       simp [mul_smul]
     rwa [h2] at h1
 
-/-- Section 4 Lemma 4.2(ii) (`\label{lemeprop}`, `main.tex:460`):
+/-- Section 4 Lemma 4.2(ii) (`main.tex:460`):
 `ℰ(β • x) = β ℰ(x) β⁻¹`. -/
 theorem relationStabilizer_smul_eq (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) (β : G) :
+    (hH : IsActionInvariant G H) (x : X) (β : G) :
     relationStabilizer G X H hH (β • x) =
       Subgroup.map (MulAut.conj β).toMonoidHom (relationStabilizer G X H hH x) := by
   ext γ
@@ -373,7 +377,7 @@ theorem relationStabilizer_smul_eq (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
 `ℰ(α • x) ≤ ℰ(x)` if and only if `ℰ(x) ≤ ℰ(α⁻¹ • x)`. -/
 theorem relationStabilizer_smul_le_iff (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) (α : G) :
+    (hH : IsActionInvariant G H) (x : X) (α : G) :
     relationStabilizer G X H hH (α • x) ≤ relationStabilizer G X H hH x ↔
       relationStabilizer G X H hH x ≤ relationStabilizer G X H hH (α⁻¹ • x) := by
   constructor
@@ -390,10 +394,10 @@ theorem relationStabilizer_smul_le_iff (H : Submodule ℂ C(X, ℂ)) [Nontrivial
     simpa [mul_assoc] using h1
 
 /-- Membership characterization for `N_G(ℰ(x))`: `α ∈ N_G(ℰ(x))` iff `ℰ(α • x) = ℰ(x)`
-(Section 4 Lemma 4.7 `\label{lemnormelement}`, `main.tex:570-577`). -/
+(Section 4 Lemma 4.7, `main.tex:570-577`). -/
 theorem relationStabilizer_smul_eq_iff_mem_normalizer (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) (α : G) :
+    (hH : IsActionInvariant G H) (x : X) (α : G) :
     relationStabilizer G X H hH (α • x) = relationStabilizer G X H hH x ↔
       α ∈ Subgroup.normalizer (relationStabilizer G X H hH x) := by
   rw [Subgroup.mem_normalizer_iff]
@@ -415,11 +419,11 @@ theorem relationStabilizer_smul_eq_iff_mem_normalizer (H : Submodule ℂ C(X, �
     · intro hg
       exact (hnorm (α⁻¹ * g * α)).mpr (by simpa [mul_assoc] using hg)
 
-/-- Section 4 Lemma 4.4(i) (`\label{Normdiste}`, `main.tex:497-515`):
+/-- Section 4 Lemma 4.4(i) (`main.tex:497-515`):
 `β ∈ N_G(ℰ(x))` if and only if `β ∈ N_G(ℰ(β • x))`. -/
 theorem mem_normalizer_relationStabilizer_iff_mem_smul (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) (β : G) :
+    (hH : IsActionInvariant G H) (x : X) (β : G) :
     β ∈ Subgroup.normalizer (relationStabilizer G X H hH x) ↔
       β ∈ Subgroup.normalizer (relationStabilizer G X H hH (β • x)) := by
   rw [← relationStabilizer_smul_eq_iff_mem_normalizer G X H hH x β,
@@ -447,11 +451,11 @@ theorem mem_normalizer_relationStabilizer_iff_mem_smul (H : Submodule ℂ C(X, �
         simpa [mul_assoc] using hg
     rwa [hmap (β • x), hmap x] at h1
 
-/-- Section 4 Lemma 4.4(ii) (`\label{Normdiste}`, `main.tex:501`):
+/-- Section 4 Lemma 4.4(ii) (`main.tex:501`):
 `N_G(ℰ(β • x)) = β N_G(ℰ(x)) β⁻¹`. -/
 theorem normalizer_relationStabilizer_smul_eq (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) (β : G) :
+    (hH : IsActionInvariant G H) (x : X) (β : G) :
     Subgroup.normalizer (relationStabilizer G X H hH (β • x)) =
       Subgroup.map (MulAut.conj β).toMonoidHom
         (Subgroup.normalizer (relationStabilizer G X H hH x)) := by
@@ -478,22 +482,22 @@ theorem normalizer_relationStabilizer_smul_eq (H : Submodule ℂ C(X, ℂ)) [Non
       relationStabilizer G X H hH (β • x)
     rw [hconj_eq δ, hδ, relationStabilizer_smul_eq G X H hH x β]
 
-/-- Section 4 Proposition 4.5(i) (`\label{conjugateGroups}`, `main.tex:536-548`):
+/-- Section 4 Proposition 4.5(i) (`main.tex:536-548`):
 for any `x, y ∈ X`, `ℰ(x)` and `ℰ(y)` are conjugate subgroups of `G`. -/
 theorem exists_conj_relationStabilizer (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x y : X) :
+    (hH : IsActionInvariant G H) (x y : X) :
     ∃ α : G,
       Subgroup.map (MulAut.conj α).toMonoidHom (relationStabilizer G X H hH x) =
         relationStabilizer G X H hH y := by
   obtain ⟨α, rfl⟩ := MulAction.exists_smul_eq G x y
   exact ⟨α, (relationStabilizer_smul_eq G X H hH x α).symm⟩
 
-/-- Section 4 Proposition 4.5(ii) (`\label{conjugateGroups}`, `main.tex:536-555`):
+/-- Section 4 Proposition 4.5(ii) (`main.tex:536-555`):
 for any `x, y ∈ X`, `N_G(ℰ(x))` and `N_G(ℰ(y))` are conjugate subgroups of `G`. -/
 theorem exists_conj_normalizer_relationStabilizer (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x y : X) :
+    (hH : IsActionInvariant G H) (x y : X) :
     ∃ α : G,
       Subgroup.map (MulAut.conj α).toMonoidHom
         (Subgroup.normalizer (relationStabilizer G X H hH x)) =
@@ -504,7 +508,7 @@ theorem exists_conj_normalizer_relationStabilizer (H : Submodule ℂ C(X, ℂ)) 
 /-- Section 4 Corollary 4.6(i) (`main.tex:557-566`): `ℰ(x) ≃* ℰ(y)` for all `x, y ∈ X`. -/
 theorem nonempty_mulEquiv_relationStabilizer (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x y : X) :
+    (hH : IsActionInvariant G H) (x y : X) :
     Nonempty (relationStabilizer G X H hH x ≃* relationStabilizer G X H hH y) := by
   obtain ⟨α, hα⟩ := exists_conj_relationStabilizer G X H hH x y
   exact ⟨(Subgroup.equivMapOfInjective _ _ (MulAut.conj α).injective).trans
@@ -514,19 +518,19 @@ theorem nonempty_mulEquiv_relationStabilizer (H : Submodule ℂ C(X, ℂ)) [Nont
 `N_G(ℰ(x)) ≃* N_G(ℰ(y))` for all `x, y ∈ X`. -/
 theorem nonempty_mulEquiv_normalizer_relationStabilizer (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x y : X) :
+    (hH : IsActionInvariant G H) (x y : X) :
     Nonempty (Subgroup.normalizer (relationStabilizer G X H hH x : Set G) ≃*
       Subgroup.normalizer (relationStabilizer G X H hH y : Set G)) := by
   obtain ⟨α, hα⟩ := exists_conj_normalizer_relationStabilizer G X H hH x y
   exact ⟨(Subgroup.equivMapOfInjective _ _ (MulAut.conj α).injective).trans
     (MulEquiv.subgroupCongr hα)⟩
 
-/-- Repaired Section 4 Theorem 4.8 (`\label{tfaecon}`, `main.tex:581-595`):
+/-- Repaired Section 4 Theorem 4.8 (`main.tex:581-595`):
 equivalent characterizations of the converse of Theorem 3.15 (`ℰ(u) = ℰ(v) → u ~ v`) and
 self-normalizing relation stabilizers (`N_G(ℰ(z)) = ℰ(z)`). -/
 theorem selfNormalizing_relationStabilizer_tfae (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) :
+    (hH : IsActionInvariant G H) (x : X) :
     List.TFAE [
       ∀ u v : X, relationStabilizer G X H hH u = relationStabilizer G X H hH v →
         kernelRel G X H u v,

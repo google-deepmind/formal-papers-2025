@@ -50,7 +50,7 @@ Formalizes Section 2.1 (Equations (1)–(9)) of Dufresne-Piché and Nadarajah
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,9 +75,13 @@ structure ElementInterval where
   /-- Non-degeneracy $x_k < x_{k+1}$. -/
   lt : left < right
 
+
 namespace ElementInterval
 
+attribute [nolint defsWithUnderscore] left right
+
 /-- Element length $|\Omega_k| := x_{k+1} - x_k$. -/
+@[expose, nolint defsWithUnderscore]
 def length (I : ElementInterval) : ℝ := I.right - I.left
 
 lemma length_def (I : ElementInterval) : I.length = I.right - I.left := rfl
@@ -88,6 +92,7 @@ lemma length_ne_zero (I : ElementInterval) : I.length ≠ 0 := I.length_pos.ne'
 
 /-- Affine map $\Gamma_k(x) := 2\frac{x - x_k}{x_{k+1} - x_k} - 1$ from $\Omega_k$ to $[-1, 1]$
 (Eq. 3). -/
+@[expose, nolint defsWithUnderscore]
 def toRef (I : ElementInterval) (x : ℝ) : ℝ :=
   2 * (x - I.left) / I.length - 1
 
@@ -96,6 +101,7 @@ lemma toRef_def (I : ElementInterval) (x : ℝ) :
 
 /-- Inverse affine map $\Gamma_k^{-1}(\xi) := \frac{1 - \xi}{2} x_k + \frac{1 + \xi}{2} x_{k+1}$
 (Eq. 4). -/
+@[expose, nolint defsWithUnderscore]
 def fromRef (I : ElementInterval) (ξ : ℝ) : ℝ :=
   (1 - ξ) / 2 * I.left + (1 + ξ) / 2 * I.right
 
@@ -118,7 +124,7 @@ lemma fromRef_toRef (I : ElementInterval) (x : ℝ) : I.fromRef (I.toRef x) = x 
 
 @[simp]
 lemma toRef_left (I : ElementInterval) : I.toRef I.left = -1 := by
-  rw [toRef_def]; ring
+  rw [toRef_def I]; ring
 
 @[simp]
 lemma toRef_right (I : ElementInterval) : I.toRef I.right = 1 := by
@@ -129,13 +135,14 @@ lemma toRef_right (I : ElementInterval) : I.toRef I.right = 1 := by
 
 @[simp]
 lemma fromRef_neg_one (I : ElementInterval) : I.fromRef (-1) = I.left := by
-  rw [fromRef_def]; ring
+  rw [fromRef_def I]; ring
 
 @[simp]
 lemma fromRef_one (I : ElementInterval) : I.fromRef 1 = I.right := by
-  rw [fromRef_def]; ring
+  rw [fromRef_def I]; ring
 
 /-- Normalized advection speed $\hat{a}_k := 2a / |\Omega_k|$ (Eq. 12). -/
+@[expose, nolint defsWithUnderscore]
 def normalizedSpeed (I : ElementInterval) (a : ℝ) : ℝ :=
   2 * a / I.length
 
@@ -166,10 +173,14 @@ structure PolyBasis (p : ℕ) where
   /-- Exact differentiation action in the basis. -/
   deriv_eq : ∀ j, Polynomial.derivative (poly j) = ∑ i, derivMatrix i j • poly i
 
+
 namespace PolyBasis
+
+attribute [nolint defsWithUnderscore] poly derivMatrix
 
 /-- Elemental mass matrix $(\mathbf{M})_{ij} := \int_{-1}^{1} \chi_i(\xi)\chi_j(\xi)\,d\xi$
 (Eq. 9). -/
+@[expose, nolint defsWithUnderscore]
 def massMatrix {p : ℕ} (B : PolyBasis p) : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ :=
   Matrix.of fun i j => ∫ ξ in (-1 : ℝ)..1, (B.poly i).eval ξ * (B.poly j).eval ξ
 
@@ -182,6 +193,7 @@ lemma massMatrix_apply {p : ℕ} (B : PolyBasis p) (i j : Fin (p + 1)) :
     B.massMatrix i j = ∫ ξ in (-1 : ℝ)..1, (B.poly i).eval ξ * (B.poly j).eval ξ := rfl
 
 /-- Right boundary evaluation vector $\mathbf{r}_i := \chi_i(1)$ (Section 2.2). -/
+@[expose, nolint defsWithUnderscore]
 def rightVec {p : ℕ} (B : PolyBasis p) : Fin (p + 1) → ℝ :=
   fun i => (B.poly i).eval 1
 
@@ -193,6 +205,7 @@ lemma rightVec_apply {p : ℕ} (B : PolyBasis p) (i : Fin (p + 1)) :
     B.rightVec i = (B.poly i).eval 1 := rfl
 
 /-- Left boundary evaluation vector $\mathbf{l}_i := \chi_i(-1)$ (Section 2.2). -/
+@[expose, nolint defsWithUnderscore]
 def leftVec {p : ℕ} (B : PolyBasis p) : Fin (p + 1) → ℝ :=
   fun i => (B.poly i).eval (-1)
 
@@ -206,7 +219,7 @@ lemma leftVec_apply {p : ℕ} (B : PolyBasis p) (i : Fin (p + 1)) :
 /-- Symmetry $\mathbf{M}^T = \mathbf{M}$ of the elemental mass matrix. -/
 theorem massMatrix_isSymm {p : ℕ} (B : PolyBasis p) : B.massMatrix.IsSymm := by
   ext i j
-  simp only [Matrix.transpose_apply, massMatrix_apply, mul_comm]
+  simp only [Matrix.transpose_apply, B.massMatrix_apply, mul_comm]
 
 /-- Quadratic form identity $\mathbf{v}^T \mathbf{M} \mathbf{v} =
 $\int_{-1}^1 (\sum_i v_i \chi_i(\xi))^2\,d\xi$. -/
@@ -317,6 +330,7 @@ theorem massMatrix_mul_derivMatrix_sbp {p : ℕ} (B : PolyBasis p) :
 
 /-- Change of polynomial basis $\tilde{\chi}_i = \sum_k T_{ik} \chi_k$ by an invertible matrix
 $T \in \mathrm{GL}_{p+1}(\mathbb{R})$. -/
+@[expose, nolint defsWithUnderscore]
 def transform {p : ℕ} (B : PolyBasis p) (T : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
     (hT : IsUnit T.det) : PolyBasis p where
   poly i := ∑ k, T i k • B.poly k
@@ -426,6 +440,7 @@ theorem transform_rightVec {p : ℕ} (B : PolyBasis p)
     (T : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) (hT : IsUnit T.det) :
     (B.transform T hT).rightVec = T.mulVec B.rightVec := by
   ext i
+  rw [B.rightVec_def]
   simp [transform, rightVec, Matrix.mulVec, dotProduct, Polynomial.eval_finsetSum,
     Polynomial.smul_eq_C_mul]
 
@@ -433,6 +448,7 @@ theorem transform_leftVec {p : ℕ} (B : PolyBasis p)
     (T : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) (hT : IsUnit T.det) :
     (B.transform T hT).leftVec = T.mulVec B.leftVec := by
   ext i
+  rw [B.leftVec_def]
   simp [transform, leftVec, Matrix.mulVec, dotProduct, Polynomial.eval_finsetSum,
     Polynomial.smul_eq_C_mul]
 

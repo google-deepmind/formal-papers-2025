@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emer Lopera, Nsoki Mavinga, Diana Sanchez,
    "Nonresonance for problems involving $(p,q)$-Laplacian equations with nonlinear
-   perturbations", arXiv:2507.08229, https://arxiv.org/abs/2507.08229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   perturbations", arXiv:2507.08229 (v1), https://arxiv.org/abs/2507.08229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,18 +19,18 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Nonlinear Euler–Lagrange Functional and Critical-Point Equivalence (`arxiv-2507.08229`)
 
 In Lean with standard Lean axioms, this module formalizes the nonlinear energy functional setup of
-Section 4 of `arXiv:2507.08229`:
+Section 4 of `arXiv:2507.08229v1`:
 * Primitives `primitiveF` ($F(x,u) = \int_0^u f(x,s)\,ds$) and `primitiveG`
   ($G(x,u) = \int_0^u g(x,s)\,ds$), with continuity on $\overline{\Omega} \times \mathbb{R}$,
   pointwise derivatives, and Nemytskii Sobolev integrability under `(C3)`–`(C5)`.
 * Strict subcritical witness exponents `exists_strict_subcritical_interior_exp` and
   `exists_strict_subcritical_boundary_exp` lifting `(C4)` and `(C5)` to strict power exponents
   $m_1, m_2 > 1$.
-* The nonlinear Euler–Lagrange energy functional `nonlinearFunctional` (`\label{def_J}`) on
-  $W = W^{1,\max\{p,q\}}(\Omega)$ and its bundled Fréchet derivative `nonlinearFunctionalFDeriv`
-  (`\label{form_J'}`).
+* The nonlinear Euler–Lagrange energy functional `nonlinearFunctional` (Eq. (57),
+  `Manuscript.tex:770`) on $W = W^{1,\max\{p,q\}}(\Omega)$ and its bundled Fréchet derivative
+  `nonlinearFunctionalFDeriv` (Eq. (58), `Manuscript.tex:774`).
 * `hasFDerivAt_nonlinearFunctional`, `contDiff_nonlinearFunctional`, and the critical-point
-  characterization `isWeakSolution_iff_fderiv_eq_zero` (`\label{def-sol-nonlin}`).
+  characterization `isWeakSolution_iff_fderiv_eq_zero` (Definition 1, `Manuscript.tex:132`).
 
 ## Main declarations
 
@@ -46,8 +46,8 @@ Section 4 of `arXiv:2507.08229`:
 
 ## Source correspondence
 
-Corresponds to `Manuscript.tex` (`arXiv:2507.08229`), lines
-195–201 and 769–788 (`\label{def_J}`, `\label{form_J'}`, `\label{def-sol-nonlin}`).
+Corresponds to `Manuscript.tex` (`arXiv:2507.08229v1`), lines 132–138 and 769–788
+(Definition 1 and Eqs. (57)–(58)).
 -/
 
 public section
@@ -63,7 +63,8 @@ namespace Papers.arxiv_2507_08229
 
 section NonlinearFunctional
 
-/-- Interior primitive `F(x, u) = \int_0^u f(x, s)\,ds` (`Theorem \ref{main_theo}`). -/
+/-- Interior primitive `F(x, u) = \int_0^u f(x, s)\,ds` (Theorem 2, `Manuscript.tex:201`). -/
+@[nolint defsWithUnderscore]
 def primitiveF {N : ℕ} (f : EuclideanSpace ℝ (Fin N) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin N)) (u : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..u, f x s
@@ -80,7 +81,8 @@ theorem primitiveF_zero {N : ℕ} (f : EuclideanSpace ℝ (Fin N) → ℝ → �
     primitiveF f x 0 = 0 := by
   rw [primitiveF_def, intervalIntegral.integral_same]
 
-/-- Boundary primitive `G(x, u) = \int_0^u g(x, s)\,ds` (`Theorem \ref{main_theo}`). -/
+/-- Boundary primitive `G(x, u) = \int_0^u g(x, s)\,ds` (Theorem 2, `Manuscript.tex:201`). -/
+@[nolint defsWithUnderscore]
 def primitiveG {N : ℕ} (g : EuclideanSpace ℝ (Fin N) → ℝ → ℝ)
     (x : EuclideanSpace ℝ (Fin N)) (u : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..u, g x s
@@ -377,7 +379,8 @@ theorem integrable_primitiveG_traceLq {N : ℕ} (hN : 2 ≤ N)
 /-- The nonlinear Euler–Lagrange energy functional
 `J(u) = \frac{1}{p}\|u\|_{c_1,p}^p + \frac{1}{q}\|u\|_{c_2,q}^q
   - \int_\Omega F(x,u) - \int_{\partial\Omega} G(x,u)`
-from `\label{def_J}`. -/
+from Eq. (57) (`Manuscript.tex:770`). -/
+@[nolint defsWithUnderscore]
 def nonlinearFunctional {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₁ c₂ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -608,7 +611,9 @@ private noncomputable def boundaryNemytskiiData {N : ℕ} (hN : 2 ≤ N)
       filter_upwards [hae_eq u, hae_eq φ] with x hu hφ
       rw [hu, hφ] }
 
-/-- Bundled Fréchet derivative `J'(u) \in W^*` (`\label{form_J'}`) of `nonlinearFunctional`. -/
+/-- Bundled Fréchet derivative `J'(u) \in W^*` (Eq. (58), `Manuscript.tex:774`)
+of `nonlinearFunctional`. -/
+@[nolint defsWithUnderscore]
 def nonlinearFunctionalFDeriv {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -635,7 +640,7 @@ def nonlinearFunctionalFDeriv {N : ℕ} (hN : 2 ≤ N)
 
 /-- Evaluation formula `\langle J'(u), \varphi \rangle = B(u, \varphi)
   - \int_\Omega f(x,u)\varphi - \int_{\partial\Omega} g(x,u)\varphi`
-(`\label{form_J'}`). -/
+(Eq. (58), `Manuscript.tex:774`). -/
 theorem nonlinearFunctionalFDeriv_apply {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -751,7 +756,7 @@ theorem contDiff_nonlinearFunctional {N : ℕ} (hN : 2 ≤ N)
   exact (hc_d1.add hc_d2).sub (hc_F.add hc_G)
 
 /-- Critical points of `nonlinearFunctional` coincide with weak solutions of `(1)`
-(`\label{def-sol-nonlin}`). -/
+(Definition 1, `Manuscript.tex:132`). -/
 theorem isWeakSolution_iff_fderiv_eq_zero {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))

@@ -35,7 +35,7 @@ import TauCeti.Topology.Instances.Matrix
 
 This module formalizes the exact pushforward distribution of the bipartite linear entanglement
 entropy $E_{\mathrm{lin}}(U \rho U^\dagger)$ under the normalized Haar measure on
-$\mathrm{U}(2^{1 + n_B})$ for $1 + n_B$ qubits (Section 5, Eq. 40, `\label{eq:PE2_marginal}` of
+$\mathrm{U}(2^{1 + n_B})$ for $1 + n_B$ qubits (Section 5, Eq. 40 of
 Iannotti–Esposito–Campos Venuti–Hamma, `arXiv:2501.19261v1`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -50,7 +50,7 @@ Iannotti–Esposito–Campos Venuti–Hamma, `arXiv:2501.19261v1`), under standa
 ## Source correspondence
 
 - `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`):
-  - Section 5, Eq. (40) (`\label{eq:PE2_marginal}`, line 688).
+  - Section 5, Eq. (40) (line 688).
 
 ## Formalization Notes
 

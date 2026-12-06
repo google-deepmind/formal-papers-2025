@@ -15,14 +15,15 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2505_11688.SubGaussian
 
 /-!
-# Concrete Contractive RNN Instantiations of `Theorem \ref{main}`
+# Concrete Contractive RNN Instantiations of `Theorem 3.1`
 
 This module provides end-to-end concrete instantiations of `prob_isL2Estimator_error_le`
-(`Theorem \ref{main}`) for both nonlinear activation families considered in the numerical
-experiments of `arXiv:2505.11688v3` (`example_paper.tex`, `\eqref{dynamicexperiment}` and
-`\eqref{twosigmas}`):
+(`Theorem 3.1`) for both nonlinear activation families considered in the numerical
+experiments of `arXiv:2505.11688v3` (`example_paper.tex`, Section 4 synthetic RNN dynamics and
+`Eq. (83)`):
 - **Bounded `Real.tanh` RNN (`exists_concrete_tanh_l2Estimator_error_le`)**: contractive dynamics
   `x_{t+1} = tanh(A x_t + B u_t + w_t)` with `A = (1 / 2) • 1`, `B = Cg = Dg = 1`, `C = 2`,
   `L = 1`, `ρ = 1 / 2`, `τ = 1`, `p = 1 / 4`, nonzero attacks, and `approxError = 0` with
@@ -476,7 +477,7 @@ private lemma signedLogAct_one_eq_and_bounds :
     exact Real.log_le_log zero_lt_two (by linarith [Real.add_one_le_exp (1 : ℝ)])
   exact ⟨h1, hpos, hle⟩
 
-/-- End-to-end concrete instantiation of `prob_isL2Estimator_error_le` (`Theorem \ref{main}`) on a
+/-- End-to-end concrete instantiation of `prob_isL2Estimator_error_le` (`Theorem 3.1`) on a
 genuine nonlinear contractive `Real.tanh` recurrent neural network (`f x u w = tanh(A x + B u + w)`,
 `g x u = Cg x + Dg u`) with `A = (1 / 2) • 1`, `B = Cg = Dg = 1`, `C = 2`, `L = 1`, `ρ = 1 / 2`,
 memory `τ = 1`, attack rate `p = 1 / 4 < 1 / 2` with nonzero adversarial attacks (`∃ ω, w 0 ω ≠ 0`),
@@ -541,7 +542,7 @@ theorem exists_concrete_tanh_l2Estimator_error_le {T : ℕ} {δ : ℝ} (hδ : δ
     show max (1 : ℝ) 2 = 2 by norm_num, Nat.cast_one, Nat.cast_ofNat, mul_zero, zero_div,
     add_zero] using hmain
 
-/-- End-to-end concrete instantiation of `prob_isL2Estimator_error_le` (`Theorem \ref{main}`) on a
+/-- End-to-end concrete instantiation of `prob_isL2Estimator_error_le` (`Theorem 3.1`) on a
 genuine nonlinear contractive `signedLogAct` recurrent neural network
 (`f x u w = sgn(A x + B u + w) * log(|A x + B u + w| + 1)`, `g x u = Cg x + Dg u`) with
 `A = (1 / 2) • 1`, `B = Cg = Dg = 1`, `C = 2`, `L = 1`, `ρ = 1 / 2`, memory `τ = 1`, attack rate

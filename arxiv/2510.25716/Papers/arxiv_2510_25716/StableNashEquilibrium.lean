@@ -77,7 +77,8 @@ open scoped InnerProductSpace Matrix
 section LocalAndStableNE
 
 /-- Partial gradient `∂_x f(x, y)` in Euclidean coordinates `ℝ^m`. -/
-@[expose] noncomputable def partialGradX {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def partialGradX {m n : ℕ}
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (w : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin m) :=
   (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin m))).symm
@@ -100,7 +101,8 @@ theorem inner_partialGradX_eq {m n : ℕ}
   InnerProductSpace.toDual_symm_apply
 
 /-- Partial gradient `∂_y g(x, y)` in Euclidean coordinates `ℝ^n`. -/
-@[expose] noncomputable def partialGradY {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def partialGradY {m n : ℕ}
     (g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (w : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))).symm
@@ -124,7 +126,8 @@ theorem inner_partialGradY_eq {m n : ℕ}
 
 /-- The game gradient `F(x, y) = (∂_x f(x, y), ∂_y g(x, y))` on
 `EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)`. -/
-@[expose] noncomputable def gameGradient {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def gameGradient {m n : ℕ}
     (f g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (w : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) :=
@@ -489,7 +492,8 @@ theorem isLocalTwoPlayerNashEquilibrium_of_strict_secondOrder {m n : ℕ}
     fun x hx ↦ hx.2, fun y hy ↦ hy.2⟩
 
 /-- The game Hessian `H(w) = DF(w)` represented as a matrix on `(Fin m) ⊕ (Fin n)`. -/
-@[expose] noncomputable def gameHessian {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def gameHessian {m n : ℕ}
     (f g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (w : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℝ :=
@@ -525,7 +529,8 @@ theorem gameHessian_apply {m n : ℕ}
   rfl
 
 /-- Symmetric part `S(w) = (1/2) (H(w) + H(w)ᵀ)` of the game Hessian. -/
-@[expose] noncomputable def gameHessianSymm {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def gameHessianSymm {m n : ℕ}
     (f g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (w : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℝ :=
@@ -546,7 +551,8 @@ theorem gameHessianSymm_apply {m n : ℕ}
   rfl
 
 /-- Antisymmetric part `A(w) = (1/2) (H(w) - H(w)ᵀ)` of the game Hessian. -/
-@[expose] noncomputable def gameHessianSkew {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def gameHessianSkew {m n : ℕ}
     (f g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (w : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℝ :=
@@ -736,7 +742,8 @@ theorem isIsolatedLocalTwoPlayerNashEquilibrium_of_isUnit_gameHessian {m n : ℕ
 /-- A Nash equilibrium `wStar ∈ X ×ˢ Y` is *stable* (SNE) if the game Hessian `H(wStar)` is
 invertible (`IsUnit (gameHessian f g wStar)`) and positive semidefinite in the quadratic-form
 sense (`∀ z, 0 ≤ dotProduct z ((gameHessian f g wStar).mulVec z)`). -/
-@[expose] def IsStableNashEquilibrium {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+def IsStableNashEquilibrium {m n : ℕ}
     (X : Set (EuclideanSpace ℝ (Fin m))) (Y : Set (EuclideanSpace ℝ (Fin n)))
     (f g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (wStar : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) : Prop :=

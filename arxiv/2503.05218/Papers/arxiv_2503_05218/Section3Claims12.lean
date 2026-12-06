@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyang Guo, Klas Markström, "Density
-   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218,
+   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218v1,
    https://arxiv.org/abs/2503.05218, DOI: https://doi.org/10.1002/jgt.70079. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,12 +25,12 @@ import Mathlib.Tactic.Ring
 This module formalizes the tripartite density deletion helpers, seeing-triangle pigeonhole
 lemmas, and Claims `S₁` and `S₂` from Section 3 of Mingyang Guo and Klas Markström,
 *Density conditions for $k$ vertex-disjoint triangles in tripartite graphs*
-(`arXiv:2503.05218`, DOI `10.1002/jgt.70079`), strictly under standard Lean axioms.
+(`arXiv:2503.05218v1`, DOI `10.1002/jgt.70079`), strictly under standard Lean axioms.
 
 ## Main declarations
 
-- `claim_s1_cover`: `Claim \ref{s1}` (`arxiv.tex:472-484`).
-- `claim_s2_empty`: `Claim \ref{s2}` (`arxiv.tex:486-508`).
+- `claim_s1_cover`: `Eq. (14)` (`S₁` cover bound, `arxiv.tex:504-515`).
+- `claim_s2_empty`: `Claim 1` (`arxiv.tex:520-525`).
 -/
 
 public section
@@ -706,8 +706,7 @@ lemma contradict_via_seeing_triangles {V : Type*} [Fintype V] [DecidableEq V]
           · exact (Finset.mem_union.mp (hextra_sub P hP hzP)).elim hzV hzF)
     (by rw [Finset.card_union_of_disjoint hdisj_rn, h𝓣new_card, hcard_sum]))
 
-/-- `Claim
-ef{s2}` (`arxiv.tex:486-508`): no `K_3` disjoint from `V₁ ∪ V(𝓣₂)`. -/
+/-- `Claim 1` (`arxiv.tex:520-525`): no `K_3` disjoint from `V₁ ∪ V(𝓣₂)`. -/
 lemma claim_s2_empty {V : Type*} [Fintype V] [DecidableEq V]
     {G : SimpleGraph V} {A B C : Finset V} (hG : G.IsTripartiteWith A B C)
     {k : ℕ} (hno : ¬ HasDisjointTriangles G k)
@@ -967,8 +966,7 @@ private lemma claim_s1_cover_ti {V : Type*} [Fintype V] [DecidableEq V]
         (Finset.mem_inter.mpr ⟨Finset.mem_subtype.mp hx, Finset.mem_subtype.mp heTᵢ.1⟩)
         y.1 (Finset.mem_inter.mpr ⟨Finset.mem_subtype.mp hy, Finset.mem_subtype.mp heTᵢ.2⟩)))
 
-/-- `Claim
-ef{s1}` (`arxiv.tex:472-484`): edge cover of `S₁` triangles. -/
+/-- `Eq. (14)` (`S₁` cover bound, `arxiv.tex:504-515`): edge cover of `S₁` triangles. -/
 lemma claim_s1_cover {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {A B C : Finset V} (hG : G.IsTripartiteWith A B C)
     {k : ℕ} (hno : ¬ HasDisjointTriangles G k)

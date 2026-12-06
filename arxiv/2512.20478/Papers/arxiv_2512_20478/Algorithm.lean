@@ -56,7 +56,7 @@ Anchored to `main.tex` (`arXiv:2512.20478v1`, Section 2):
   at `k = 0`; see `README.md` for details).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -83,10 +83,10 @@ theorem tSeq_def (m t₀ : ℝ) (k : ℕ) :
       | n + 1 => (m + Real.sqrt (m ^ 2 + 4 * tSeq m t₀ n ^ 2)) / 2 := by
   cases k <;> rfl
 
-@[simp, grind =] theorem tSeq_zero (m t₀ : ℝ) : tSeq m t₀ 0 = t₀ := rfl
+@[simp, grind =] theorem tSeq_zero (m t₀ : ℝ) : tSeq m t₀ 0 = t₀ := by rfl
 
 @[simp, grind =] theorem tSeq_succ (m t₀ : ℝ) (k : ℕ) :
-    tSeq m t₀ (k + 1) = (m + Real.sqrt (m ^ 2 + 4 * tSeq m t₀ k ^ 2)) / 2 := rfl
+    tSeq m t₀ (k + 1) = (m + Real.sqrt (m ^ 2 + 4 * tSeq m t₀ k ^ 2)) / 2 := by rfl
 
 /-- Fundamental quadratic recurrence `t_{k+1}^2 = t_k^2 + m * t_{k+1}`. -/
 theorem tSeq_sq (m t₀ : ℝ) (k : ℕ) :
@@ -188,7 +188,7 @@ def coeffA (m t₀ : ℝ) (k : ℕ) : ℝ :=
 
 /-- Defining formula for `coeffA`. -/
 theorem coeffA_def (m t₀ : ℝ) (k : ℕ) :
-    coeffA m t₀ k = (tSeq m t₀ (k + 1) - m) / (tSeq m t₀ (k + 1) - 1) := rfl
+    coeffA m t₀ k = (tSeq m t₀ (k + 1) - m) / (tSeq m t₀ (k + 1) - 1) := by rfl
 
 /-- Ratio form `A_k = t_k^2 / (t_{k+1} * (t_{k+1} - 1))` for `0 < m` and `1 ≤ t₀`. -/
 theorem coeffA_eq_sq_div {m t₀ : ℝ} (hm : 0 < m) (ht₀ : 1 ≤ t₀) (k : ℕ) :
@@ -207,7 +207,7 @@ def coeffB (m t₀ β γ : ℝ) (k : ℕ) : ℝ :=
 
 /-- Defining formula for `coeffB`. -/
 theorem coeffB_def (m t₀ β γ : ℝ) (k : ℕ) :
-    coeffB m t₀ β γ k = (2 / ((1 + β) * γ)) * (1 - 1 / tSeq m t₀ (k + 1)) := rfl
+    coeffB m t₀ β γ k = (2 / ((1 + β) * γ)) * (1 - 1 / tSeq m t₀ (k + 1)) := by rfl
 
 /-- Adaptive curvature coefficient `C_k`. -/
 def coeffC (m t₀ ω δ β γ : ℝ) (k : ℕ) : ℝ :=
@@ -218,31 +218,32 @@ def coeffC (m t₀ ω δ β γ : ℝ) (k : ℕ) : ℝ :=
 theorem coeffC_def (m t₀ ω δ β γ : ℝ) (k : ℕ) :
     coeffC m t₀ ω δ β γ k =
       (1 - ω) / ((1 + β) * γ * tSeq m t₀ (k + 1) / (tSeq m t₀ (k + 1) - 1) +
-        tSeq m t₀ (k + 1) * (tSeq m t₀ (k + 1) - 1) / (β * (1 - δ) * γ * tSeq m t₀ k ^ 2)) := rfl
+        tSeq m t₀ (k + 1) * (tSeq m t₀ (k + 1) - 1) / (β * (1 - δ) * γ * tSeq m t₀ k ^ 2)) := by
+  rfl
 
-/-- Uniform step-size lower-bound constant `q` (`\eqref{E: kappa}`). -/
+/-- Uniform step-size lower-bound constant `q` (Eq. (2.7), `main.tex:229-232`). -/
 def kappaQ (t₀ ω δ β γ : ℝ) : ℝ :=
   (1 - ω) / ((1 + β) * γ * t₀ / (t₀ - 1) + 1 / (β * γ * (1 - δ)))
 
 /-- Defining formula for `kappaQ`. -/
 theorem kappaQ_def (t₀ ω δ β γ : ℝ) :
     kappaQ t₀ ω δ β γ =
-      (1 - ω) / ((1 + β) * γ * t₀ / (t₀ - 1) + 1 / (β * γ * (1 - δ))) := rfl
+      (1 - ω) / ((1 + β) * γ * t₀ / (t₀ - 1) + 1 / (β * γ * (1 - δ))) := by rfl
 
-/-- Condition `\eqref{E: B>1}` ensuring `B_k > 1`. -/
+/-- Condition Eq. (2.6) (`main.tex:212-214`) ensuring `B_k > 1`. -/
 def StepParamCond (t₀ β γ : ℝ) : Prop :=
   1 ≤ (2 / ((1 + β) * γ)) * (1 - 1 / t₀)
 
 /-- Defining formula for `StepParamCond`. -/
 theorem stepParamCond_def (t₀ β γ : ℝ) :
-    StepParamCond t₀ β γ = (1 ≤ (2 / ((1 + β) * γ)) * (1 - 1 / t₀)) := rfl
+    StepParamCond t₀ β γ = (1 ≤ (2 / ((1 + β) * γ)) * (1 - 1 / t₀)) := by rfl
 
 /-- Unfolding equivalence for `StepParamCond`. -/
 @[simp, grind =]
 theorem stepParamCond_iff {t₀ β γ : ℝ} :
-    StepParamCond t₀ β γ ↔ 1 ≤ (2 / ((1 + β) * γ)) * (1 - 1 / t₀) := Iff.rfl
+    StepParamCond t₀ β γ ↔ 1 ≤ (2 / ((1 + β) * γ)) * (1 - 1 / t₀) := by exact Iff.rfl
 
-/-- Standing parameter assumption (`Hypothesis \ref{Hypo: s_k}`). -/
+/-- Standing parameter assumption (Hypothesis 2.3, `main.tex:276-278`). -/
 def AdaAgmParamHypothesis (L m t₀ ω δ β γ s₀ : ℝ) : Prop :=
   0 < L ∧ 0 < m ∧ m < 1 ∧ 0 ≤ ω ∧ ω < 1 ∧ 0 ≤ δ ∧ δ < 1 ∧
     0 < β ∧ 0 < γ ∧ γ < 2 ∧ 1 ≤ t₀ ∧ kappaQ t₀ ω δ β γ / L ≤ s₀ ∧ StepParamCond t₀ β γ
@@ -251,15 +252,16 @@ def AdaAgmParamHypothesis (L m t₀ ω δ β γ s₀ : ℝ) : Prop :=
 theorem adaAgmParamHypothesis_def (L m t₀ ω δ β γ s₀ : ℝ) :
     AdaAgmParamHypothesis L m t₀ ω δ β γ s₀ =
       (0 < L ∧ 0 < m ∧ m < 1 ∧ 0 ≤ ω ∧ ω < 1 ∧ 0 ≤ δ ∧ δ < 1 ∧
-        0 < β ∧ 0 < γ ∧ γ < 2 ∧ 1 ≤ t₀ ∧ kappaQ t₀ ω δ β γ / L ≤ s₀ ∧ StepParamCond t₀ β γ) := rfl
+        0 < β ∧ 0 < γ ∧ γ < 2 ∧ 1 ≤ t₀ ∧ kappaQ t₀ ω δ β γ / L ≤ s₀ ∧ StepParamCond t₀ β γ) := by
+  rfl
 
 /-- Unfolding equivalence for `AdaAgmParamHypothesis`. -/
-@[simp, grind =]
+@[grind =]
 theorem adaAgmParamHypothesis_iff {L m t₀ ω δ β γ s₀ : ℝ} :
     AdaAgmParamHypothesis L m t₀ ω δ β γ s₀ ↔
       0 < L ∧ 0 < m ∧ m < 1 ∧ 0 ≤ ω ∧ ω < 1 ∧ 0 ≤ δ ∧ δ < 1 ∧
-        0 < β ∧ 0 < γ ∧ γ < 2 ∧ 1 ≤ t₀ ∧ kappaQ t₀ ω δ β γ / L ≤ s₀ ∧ StepParamCond t₀ β γ :=
-  Iff.rfl
+        0 < β ∧ 0 < γ ∧ γ < 2 ∧ 1 ≤ t₀ ∧ kappaQ t₀ ω δ β γ / L ≤ s₀ ∧ StepParamCond t₀ β γ := by
+  exact Iff.rfl
 
 /-- From `StepParamCond t₀ β γ` with `1 ≤ t₀`, we necessarily have `1 < t₀`. -/
 theorem one_lt_init_of_stepParamCond {t₀ β γ : ℝ} (ht₀ : 1 ≤ t₀)
@@ -393,7 +395,7 @@ section AdaAgmIteration
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Local smoothness estimate `L_{k+1}` (`\eqref{E: L_k}`): `0` if `g u = g v`, and
+/-- Local smoothness estimate `L_{k+1}` (Eq. (2.3), `main.tex:171-178`): `0` if `g u = g v`, and
 `(1 / 2 * ‖g u - g v‖ ^ 2) / (⟪g u, u - v⟫_ℝ - (f u - f v))` otherwise. -/
 def localSmoothEst (f : H → ℝ) (g : H → H) (u v : H) : ℝ := by
   classical
@@ -406,7 +408,7 @@ theorem localSmoothEst_def (f : H → ℝ) (g : H → H) (u v : H) :
       by
         classical
         exact if g u = g v then 0
-        else ((1 / 2 : ℝ) * ‖g u - g v‖ ^ 2) / (⟪g u, u - v⟫_ℝ - (f u - f v)) := rfl
+        else ((1 / 2 : ℝ) * ‖g u - g v‖ ^ 2) / (⟪g u, u - v⟫_ℝ - (f u - f v)) := by rfl
 
 @[simp, grind =] theorem localSmoothEst_of_eq {f : H → ℝ} {g : H → H} {u v : H}
     (h : g u = g v) : localSmoothEst f g u v = 0 := by
@@ -474,7 +476,7 @@ theorem localSmoothEst_pos_of_ne {L : ℝ} {f : H → ℝ} {g : H → H} (hL : 0
   have hsq : 0 < ‖g u - g v‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr (sub_ne_zero.mpr h))
   positivity
 
-/-- Bregman identity `\eqref{E: f_bound_3}`:
+/-- Bregman identity (Eq. (3.8), `main.tex:387-389`):
 `⟪g u, u - v⟫_ℝ = f u - f v + (1 / (2 * localSmoothEst f g u v)) * ‖g u - g v‖ ^ 2`. -/
 theorem localSmoothEst_bregman_eq {L : ℝ} {f : H → ℝ} {g : H → H} (hL : 0 < L)
     (hf : ConvexOn ℝ univ f) (hsmooth : TauCeti.HasLipschitzGrad L f g) (u v : H) :
@@ -508,7 +510,8 @@ structure AdaAgmState (H : Type*) where
   /-- Adaptive step size `s_k`. -/
   s : ℝ
 
-/-- Inductive trajectory `(x_k, y_k, L_k, s_k)_{k ≥ 0}` generated by `\eqref{Algo: A-AGM}`. -/
+/-- Inductive trajectory `(x_k, y_k, L_k, s_k)_{k ≥ 0}` generated by `(AdaAGM)`
+(`main.tex:127-136`). -/
 def adaAgmState (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ) :
     ℕ → AdaAgmState H
   | 0 => ⟨x₀, y₀, 0, s₀⟩
@@ -544,24 +547,25 @@ def adaAgmS (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ 
   (adaAgmState f g m t₀ ω δ β γ x₀ y₀ s₀ k).s
 
 @[simp, grind =] theorem adaAgmX_zero (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H)
-    (s₀ : ℝ) : adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ 0 = x₀ := rfl
+    (s₀ : ℝ) : adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ 0 = x₀ := by rfl
 
 @[simp, grind =] theorem adaAgmY_zero (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H)
-    (s₀ : ℝ) : adaAgmY f g m t₀ ω δ β γ x₀ y₀ s₀ 0 = y₀ := rfl
+    (s₀ : ℝ) : adaAgmY f g m t₀ ω δ β γ x₀ y₀ s₀ 0 = y₀ := by rfl
 
 @[simp, grind =] theorem adaAgmL_zero (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H)
-    (s₀ : ℝ) : adaAgmL f g m t₀ ω δ β γ x₀ y₀ s₀ 0 = 0 := rfl
+    (s₀ : ℝ) : adaAgmL f g m t₀ ω δ β γ x₀ y₀ s₀ 0 = 0 := by rfl
 
 @[simp, grind =] theorem adaAgmS_zero (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H)
-    (s₀ : ℝ) : adaAgmS f g m t₀ ω δ β γ x₀ y₀ s₀ 0 = s₀ := rfl
+    (s₀ : ℝ) : adaAgmS f g m t₀ ω δ β γ x₀ y₀ s₀ 0 = s₀ := by rfl
 
 /-- Step formula for `y_{k+1} = x_k - s_k • g(x_k)`. -/
 theorem adaAgmY_succ (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ) (k : ℕ) :
     adaAgmY f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1) =
       adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k -
-        adaAgmS f g m t₀ ω δ β γ x₀ y₀ s₀ k • g (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k) := rfl
+        adaAgmS f g m t₀ ω δ β γ x₀ y₀ s₀ k • g (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k) := by
+  rfl
 
-/-- Step formula for `x_{k+1}` (`\eqref{Algo: A-AGM}`). -/
+/-- Step formula for `x_{k+1}` (`(AdaAGM)`, `main.tex:127-136`). -/
 theorem adaAgmX_succ (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ) (k : ℕ) :
     adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1) =
       adaAgmY f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1) +
@@ -570,15 +574,15 @@ theorem adaAgmX_succ (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x
             adaAgmY f g m t₀ ω δ β γ x₀ y₀ s₀ k) +
         (((γ - 1) * tSeq m t₀ k) / tSeq m t₀ (k + 1)) •
           (adaAgmY f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1) -
-            adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k) := rfl
+            adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k) := by rfl
 
-/-- Step formula for `L_{k+1}` (`\eqref{E: L_k}`). -/
+/-- Step formula for `L_{k+1}` (Eq. (2.3), `main.tex:171-178`). -/
 theorem adaAgmL_succ (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ) (k : ℕ) :
     adaAgmL f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1) =
       localSmoothEst f g (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1))
-        (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k) := rfl
+        (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k) := by rfl
 
-/-- Step formula for `s_{k+1}` (`\eqref{E: s_k}`). -/
+/-- Step formula for `s_{k+1}` (Eq. (2.5), `main.tex:195-203`). -/
 theorem adaAgmS_succ (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ) (k : ℕ) :
     adaAgmS f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1) =
       if adaAgmL f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1) = 0 then
@@ -587,9 +591,9 @@ theorem adaAgmS_succ (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x
       else
         min (min (coeffA m t₀ k * adaAgmS f g m t₀ ω δ β γ x₀ y₀ s₀ k)
             (coeffB m t₀ β γ k * adaAgmS f g m t₀ ω δ β γ x₀ y₀ s₀ k))
-          (coeffC m t₀ ω δ β γ k / adaAgmL f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1)) := rfl
+          (coeffC m t₀ ω δ β γ k / adaAgmL f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1)) := by rfl
 
-/-- Inertial iterate identity `\eqref{E: inertial_iterate}`:
+/-- Inertial iterate identity (Eq. (2.1), `main.tex:138-144`):
 `t_{k+1} • (x_{k+1} - y_{k+1}) = t_k • (x_k - y_k) + (γ * t_k) • (y_{k+1} - x_k) -
 (y_{k+1} - y_k)`. -/
 theorem adaAgm_inertial_identity (f : H → ℝ) (g : H → H) {m t₀ : ℝ} (hm : 0 ≤ m) (ht₀ : 1 ≤ t₀)
@@ -619,8 +623,8 @@ theorem adaAgm_inertial_identity (f : H → ℝ) (g : H → H) {m t₀ : ℝ} (h
 
 /-! ### Uniform lower bound and repaired polynomial upper bound for `(s_k)` -/
 
-/-- **Proposition 2.1 (`\ref{Prop: s_k_lower_bound}`):** under `m ∈ (0, 1]`, `\eqref{E: B>1}`, and
-`s_0 ≥ q / L`, every step size satisfies `s_k ≥ q / L`. -/
+/-- **Proposition 2.1 (`main.tex:235-238`):** under `m ∈ (0, 1]`, Eq. (2.6) (`main.tex:212-214`),
+and `s_0 ≥ q / L`, every step size satisfies `s_k ≥ q / L`. -/
 theorem adaAgmS_ge_div {L : ℝ} {f : H → ℝ} {g : H → H} (hL : 0 < L)
     (hf : ConvexOn ℝ univ f) (hsmooth : TauCeti.HasLipschitzGrad L f g)
     {m t₀ ω δ β γ s₀ : ℝ} (hm0 : 0 < m) (hm1 : m ≤ 1) (hω1 : ω < 1) (hδ1 : δ < 1)
@@ -739,57 +743,73 @@ private lemma log_step_le_two_mul_div_succ {m t₀ : ℝ} (hm0 : 0 < m) (hm1 : m
     linarith
   linarith
 
-/-- **Repaired Proposition 2.2 (`\ref{Prop: s_k_upper_bound}`):** for `m ∈ (0, 1]` and all `k ≥ 1`,
-`s_k ≤ [s_0 * exp(2 * (1 - m) / m)] * k ^ (2 * (1 - m) / m)`. -/
-theorem adaAgmS_le_rpow {L : ℝ} {f : H → ℝ} {g : H → H} (hL : 0 < L)
-    (hf : ConvexOn ℝ univ f) (hsmooth : TauCeti.HasLipschitzGrad L f g)
-    {m t₀ ω δ β γ s₀ : ℝ} (hm0 : 0 < m) (hm1 : m ≤ 1) (hω1 : ω < 1) (hδ1 : δ < 1)
-    (hβ : 0 < β) (hγ : 0 < γ) (ht₀ : 1 ≤ t₀) (hB : StepParamCond t₀ β γ)
-    (hs₀ : kappaQ t₀ ω δ β γ / L ≤ s₀) (x₀ y₀ : H) {k : ℕ} (hk : 1 ≤ k) :
+/-- **Repaired Proposition 2.2 (`main.tex:250-253`):** for `m ∈ (0, 1]`, `t₀ ≥ 1`, `s₀ > 0`, and
+all `k ≥ 1`, `s_k ≤ [s_0 * exp(2 * (1 - m) / m)] * k ^ (2 * (1 - m) / m)`. -/
+theorem adaAgmS_le_rpow (f : H → ℝ) (g : H → H) {m t₀ : ℝ}
+    (hm0 : 0 < m) (hm1 : m ≤ 1) (ht₀ : 1 ≤ t₀) (ω δ β γ : ℝ)
+    (x₀ y₀ : H) {s₀ : ℝ} (hs₀ : 0 < s₀) {k : ℕ} (hk : 1 ≤ k) :
     adaAgmS f g m t₀ ω δ β γ x₀ y₀ s₀ k ≤
       s₀ * Real.exp (2 * (1 - m) / m) * (k : ℝ) ^ (2 * (1 - m) / m) := by
   let s := adaAgmS f g m t₀ ω δ β γ x₀ y₀ s₀
-  have hs_pos : ∀ j, 0 < s j :=
-    adaAgmS_pos hL hf hsmooth hm0 hm1 hω1 hδ1 hβ hγ ht₀ hB hs₀ x₀ y₀
-  have hs0_pos : 0 < s₀ := hs_pos 0
-  have hsum : Real.log (s k) - Real.log s₀ ≤
-      (2 * (1 - m) / m) * ∑ j ∈ Finset.range k, (1 / ((j : ℝ) + 1)) := by
-    have htele : ∑ j ∈ Finset.range k, (Real.log (s (j + 1)) - Real.log (s j)) =
-        Real.log (s k) - Real.log (s 0) :=
-      Finset.sum_range_sub (fun j ↦ Real.log (s j)) k
-    have hs0_eq : s 0 = s₀ := rfl
-    rw [hs0_eq] at htele
-    rw [← htele, Finset.mul_sum]
-    refine Finset.sum_le_sum fun j _ ↦ ?_
-    exact log_step_le_two_mul_div_succ hm0 hm1 ht₀ (hs_pos j) (hs_pos (j + 1)) j
-      (adaAgmS_succ_le_coeffA_mul f g m t₀ ω δ β γ x₀ y₀ s₀ j)
-  have hharm : ∑ j ∈ Finset.range k, (1 / ((j : ℝ) + 1)) ≤ 1 + Real.log (k : ℝ) := by
-    obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hk
-    rw [Finset.sum_range_succ']
-    simp only [Nat.cast_zero, zero_add, div_one]
-    have hcast : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := Nat.cast_succ n
-    rw [hcast]
-    have h3 : ∑ i ∈ Finset.range n, (1 / (((i + 1 : ℕ) : ℝ) + 1)) ≤ Real.log ((n : ℝ) + 1) := by
-      simpa [one_div, Nat.cast_succ, add_assoc, one_add_one_eq_two] using
-        Optimization.sum_range_inv_add_two_le_log n
-    linarith
-  have hc_nonneg : 0 ≤ 2 * (1 - m) / m := by
-    have : 0 ≤ 1 - m := sub_nonneg.mpr hm1
-    positivity
   have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr (lt_of_lt_of_le zero_lt_one hk)
-  have hrhs_pos1 : 0 < s₀ * Real.exp (2 * (1 - m) / m) := mul_pos hs0_pos (Real.exp_pos _)
+  have hrhs_pos1 : 0 < s₀ * Real.exp (2 * (1 - m) / m) := mul_pos hs₀ (Real.exp_pos _)
   have hrhs_pos2 : 0 < (k : ℝ) ^ (2 * (1 - m) / m) := Real.rpow_pos_of_pos hk_pos _
-  have hlog_bound : Real.log (s k) ≤
-      Real.log (s₀ * Real.exp (2 * (1 - m) / m) * (k : ℝ) ^ (2 * (1 - m) / m)) := by
-    have h1 : Real.log (s k) ≤ Real.log s₀ + (2 * (1 - m) / m) * (1 + Real.log (k : ℝ)) := by
-      nlinarith
-    rw [Real.log_mul hrhs_pos1.ne' hrhs_pos2.ne',
-      Real.log_mul hs0_pos.ne' (Real.exp_pos _).ne',
-      Real.log_exp, Real.log_rpow hk_pos]
-    linarith
-  exact (Real.log_le_log_iff (hs_pos k) (mul_pos hrhs_pos1 hrhs_pos2)).mp hlog_bound
+  by_cases hsk_pos : 0 < s k
+  · have hs_nonpos_prop : ∀ j d : ℕ, s j ≤ 0 → s (j + d) ≤ 0 := by
+      intro j d hj
+      induction d with
+      | zero => simpa using hj
+      | succ n ih =>
+        have hstep : s (j + n + 1) ≤ coeffA m t₀ (j + n) * s (j + n) :=
+          adaAgmS_succ_le_coeffA_mul f g m t₀ ω δ β γ x₀ y₀ s₀ (j + n)
+        have hA_nonneg : 0 ≤ coeffA m t₀ (j + n) :=
+          zero_le_one.trans (one_le_coeffA hm0 hm1 ht₀ (j + n))
+        exact hstep.trans (mul_nonpos_of_nonneg_of_nonpos hA_nonneg ih)
+    have hs_pos : ∀ j : ℕ, j ≤ k → 0 < s j := by
+      intro j hjk
+      by_contra hj_nonpos
+      have hle : s j ≤ 0 := not_lt.mp hj_nonpos
+      have hk_nonpos : s k ≤ 0 := by
+        have hsum := hs_nonpos_prop j (k - j) hle
+        rwa [Nat.add_sub_of_le hjk] at hsum
+      exact (not_le.mpr hsk_pos) hk_nonpos
+    have hsum : Real.log (s k) - Real.log s₀ ≤
+        (2 * (1 - m) / m) * ∑ j ∈ Finset.range k, (1 / ((j : ℝ) + 1)) := by
+      have htele : ∑ j ∈ Finset.range k, (Real.log (s (j + 1)) - Real.log (s j)) =
+          Real.log (s k) - Real.log (s 0) :=
+        Finset.sum_range_sub (fun j ↦ Real.log (s j)) k
+      have hs0_eq : s 0 = s₀ := rfl
+      rw [hs0_eq] at htele
+      rw [← htele, Finset.mul_sum]
+      refine Finset.sum_le_sum fun j hj ↦ ?_
+      have hj_lt : j < k := Finset.mem_range.mp hj
+      exact log_step_le_two_mul_div_succ hm0 hm1 ht₀ (hs_pos j hj_lt.le) (hs_pos (j + 1) hj_lt) j
+        (adaAgmS_succ_le_coeffA_mul f g m t₀ ω δ β γ x₀ y₀ s₀ j)
+    have hharm : ∑ j ∈ Finset.range k, (1 / ((j : ℝ) + 1)) ≤ 1 + Real.log (k : ℝ) := by
+      obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hk
+      rw [Finset.sum_range_succ']
+      simp only [Nat.cast_zero, zero_add, div_one]
+      have hcast : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := Nat.cast_succ n
+      rw [hcast]
+      have h3 : ∑ i ∈ Finset.range n, (1 / (((i + 1 : ℕ) : ℝ) + 1)) ≤ Real.log ((n : ℝ) + 1) := by
+        simpa [one_div, Nat.cast_succ, add_assoc, one_add_one_eq_two] using
+          Optimization.sum_range_inv_add_two_le_log n
+      linarith
+    have hc_nonneg : 0 ≤ 2 * (1 - m) / m := by
+      have : 0 ≤ 1 - m := sub_nonneg.mpr hm1
+      positivity
+    have hlog_bound : Real.log (s k) ≤
+        Real.log (s₀ * Real.exp (2 * (1 - m) / m) * (k : ℝ) ^ (2 * (1 - m) / m)) := by
+      have h1 : Real.log (s k) ≤ Real.log s₀ + (2 * (1 - m) / m) * (1 + Real.log (k : ℝ)) := by
+        nlinarith
+      rw [Real.log_mul hrhs_pos1.ne' hrhs_pos2.ne',
+        Real.log_mul hs₀.ne' (Real.exp_pos _).ne',
+        Real.log_exp, Real.log_rpow hk_pos]
+      linarith
+    exact (Real.log_le_log_iff hsk_pos (mul_pos hrhs_pos1 hrhs_pos2)).mp hlog_bound
+  · exact (not_lt.mp hsk_pos).trans (mul_pos hrhs_pos1 hrhs_pos2).le
 
-/-- **Counterexample to Proposition 2.2 (`\ref{Prop: s_k_upper_bound}`) at `k = 0`:**
+/-- **Counterexample to Proposition 2.2 (`main.tex:250-253`) at `k = 0`:**
 on `ℝ` with `f(x) = x^2 / 2` (`L = 1`), `m = 1 / 2`, `t₀ = 2`, `ω = 0`, `δ = 0`, `β = 1`,
 `γ = 1 / 2`, and `s₀ = 1 / 4`, all hypotheses of Proposition 2.2 hold, yet at `k = 0` we have
 `s_0 = 1 / 4 > 0 = [s_0 * exp(2 * (1 - m) / m)] * 0 ^ (2 * (1 - m) / m)`. -/

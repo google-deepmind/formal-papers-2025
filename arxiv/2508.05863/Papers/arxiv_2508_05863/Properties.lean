@@ -26,20 +26,20 @@ import Mathlib.Tactic.Ring
 # Structural Properties of the Operational Subproblem and Illustrative Example
 
 Formalizes the structural properties of the detailed operational model from Sections 3.3–3.4 and
-the illustrative multi-day scheduling example from Appendix 1.2 of Legault, Cabral, and Sun
+the illustrative multi-day scheduling example from Appendix Sec. 2 of Legault, Cabral, and Sun
 (`arXiv:2508.05863v3`) under standard Lean axioms:
 
 - **General cyclic conservation laws**: weighted battery-level conservation
   `BFEPInstance.sum_w_eq_sum_sub_batteryCap_mul_z`, cyclic fleet-size time invariance
   `BFEPInstance.depotBeb_cyclic_fleet_invariant`, and total time-budget fleet inequality
   `BFEPInstance.depotBeb_cyclic_fleet_sum_le`.
-- **Recourse monotonicity (Remark 3)**: monotonicity of operational constraints in the strategic
+- **Recourse monotonicity (Remark 3.3)**: monotonicity of operational constraints in the strategic
   state and antitonicity of the integer and LP operational value functions.
-- **Lack of the integrality property (Remark 2)**: an explicit strategically feasible instance
+- **Lack of the integrality property (Remark 3.2)**: an explicit strategically feasible instance
   (`integralityGapXP_strategicFeasible`) with a strict integrality gap
-  `operationalLPValue < operationalValue` (see `OperationalIntegralityGap.lean` for v3
-  Proposition 4).
-- **Illustrative operational example (Appendix 1.2)**: the six-interval, three-BEB instance,
+  `operationalLPValue < operationalValue` (see `OperationalIntegralityGap.lean` for Proposition
+  7.1).
+- **Illustrative operational example (Appendix Sec. 2)**: the six-interval, three-BEB instance,
   its 1-day and 2-day staggered cycles, feasibility of their combined circulation, and the sharp
   bound showing that daily-repeating single-bus schedules require at least four BEBs.
 
@@ -59,13 +59,13 @@ the illustrative multi-day scheduling example from Appendix 1.2 of Legault, Cabr
 
 ## Source correspondence
 
-- `main_revision_arxiv.tex:359-361` (`\label{remark2:IP_operational_model}`, Remark 2):
+- `main_revision_arxiv.tex:359-361` (Remark 3.2):
   `operational_lacks_integrality_property`, `integralityGapXP_strategicFeasible`,
-  `integralityGap_lp_lt_ip` (v3 Proposition 4, is formalized in
+  `integralityGap_lp_lt_ip` (Proposition 7.1 is formalized in
   `OperationalIntegralityGap.lean`).
-- `main_revision_arxiv.tex:363-365` (`\label{remark3:monotonicity}`, Remark 3):
+- `main_revision_arxiv.tex:363-365` (Remark 3.3):
   `BFEPInstance.operationalValue_antitone`, `BFEPInstance.operationalLPValue_antitone`.
-- `main_revision_arxiv.tex:962-975` (`\label{ec:Example_operational_model}`,
+- `main_revision_arxiv.tex:962-975` (Appendix Sec. 2,
   `plots/example_schedules.tex`, `plots/1_bus_schedule.tex`, `plots/2_buses_schedule.tex`):
   `exampleOperationalInst`, `exampleCycle1`, `exampleCycle2`, `exampleCirculation_feasible`,
   `example_single_bus_service_le_three`, `example_daily_schedules_need_four_buses`.

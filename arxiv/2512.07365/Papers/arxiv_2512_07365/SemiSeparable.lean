@@ -80,7 +80,7 @@ from Sections 1.3, 3, and 4 of Arieh Iserles,
 
 - Section 1.3 (`SemiSeparability_paper.tex`, lines 133–136) and Section 4 (lines 459–463):
   `IsSemiSeparableRankLe` through `not_isClosed_semiSeparableSetExact_one`.
-- Equation `\label{eq:3.1}` (`SemiSeparability_paper.tex`, lines 320–330) and Section 4 (line 459):
+- Equation `(3.1)` (`SemiSeparability_paper.tex`, lines 320–330) and Section 4 (line 459):
   `SemiSeparableGen` through `not_isOffDiagSemiseparable_one_superdiagShiftFin3`.
 - Section 3, Footnote 3 (`SemiSeparability_paper.tex`, line 346):
   `transpose_pow_odd_of_skewSymm` through `not_posSemidef_neg_pow_two_mul_add_two_skewSymmFin2`.
@@ -115,7 +115,8 @@ variable {I R : Type*} [Preorder I] [CommSemiring R]
 /-- A matrix `A` on a preordered index set `I` is semi-separable of rank at most `r` if every
 finite submatrix whose row indices lie strictly below all of its column indices (strictly upper
 part) or strictly above all of its column indices (strictly lower part) has rank at most `r`. -/
-@[expose] def IsSemiSeparableRankLe (r : ℕ) (A : Matrix I I R) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsSemiSeparableRankLe (r : ℕ) (A : Matrix I I R) : Prop :=
   ∀ (m n : ℕ) (rows : Fin m → I) (cols : Fin n → I),
     ((∀ i j, rows i < cols j) ∨ (∀ i j, cols j < rows i)) →
       (A.submatrix rows cols).rank ≤ r
@@ -161,7 +162,8 @@ theorem IsSemiSeparableRankLe.mono {r s : ℕ} {A : Matrix I I R} (hrs : r ≤ s
 
 /-- A matrix `A` is semi-separable of exact rank `r` if it is semi-separable of rank at most `r`
 and not semi-separable of rank at most `s` for any `s < r`. -/
-@[expose] def IsSemiSeparableExactRank (r : ℕ) (A : Matrix I I R) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsSemiSeparableExactRank (r : ℕ) (A : Matrix I I R) : Prop :=
   IsSemiSeparableRankLe r A ∧ ∀ s < r, ¬ IsSemiSeparableRankLe s A
 
 theorem isSemiSeparableExactRank_def (r : ℕ) (A : Matrix I I R) :
@@ -189,7 +191,8 @@ section SemiSeparableSets
 
 /-- The set $\mathbf{T}_{I, r}$ of matrices on `I` over `R` that are semi-separable of rank at
 most `r`. -/
-@[expose] def semiSeparableSetLe (I R : Type*) [Preorder I] [CommSemiring R] (r : ℕ) :
+@[expose, nolint defsWithUnderscore]
+def semiSeparableSetLe (I R : Type*) [Preorder I] [CommSemiring R] (r : ℕ) :
     Set (Matrix I I R) :=
   {A | IsSemiSeparableRankLe r A}
 
@@ -205,7 +208,8 @@ theorem mem_semiSeparableSetLe {I R : Type*} [Preorder I] [CommSemiring R] {r : 
 
 /-- The set $\mathbf{S}_{I, r}$ of matrices on `I` over `R` that are semi-separable of exact rank
 `r`. -/
-@[expose] def semiSeparableSetExact (I R : Type*) [Preorder I] [CommSemiring R] (r : ℕ) :
+@[expose, nolint defsWithUnderscore]
+def semiSeparableSetExact (I R : Type*) [Preorder I] [CommSemiring R] (r : ℕ) :
     Set (Matrix I I R) :=
   {A | IsSemiSeparableExactRank r A}
 
@@ -485,12 +489,16 @@ structure SemiSeparableGen (I R : Type*) (r : ℕ) where
   /-- Right (column) factors of the strictly lower-triangular outer-product expansion. -/
   lowerCol : Fin r → I → R
 
+attribute [nolint defsWithUnderscore] SemiSeparableGen.upperRow SemiSeparableGen.upperCol
+  SemiSeparableGen.diag SemiSeparableGen.lowerRow SemiSeparableGen.lowerCol
+
 section Generators
 
 /-- Assemble the matrix on `I` determined by a semi-separable generator `G`:
 `∑ i, G.upperRow i m * G.upperCol i n` for `m < n`, `G.diag n` for `m = n`, and
 `∑ i, G.lowerRow i m * G.lowerCol i n` for `n < m`. -/
-@[expose] def SemiSeparableGen.toMatrix {I R : Type*} [LinearOrder I] [Semiring R] {r : ℕ}
+@[expose, nolint defsWithUnderscore]
+def SemiSeparableGen.toMatrix {I R : Type*} [LinearOrder I] [Semiring R] {r : ℕ}
     (G : SemiSeparableGen I R r) : Matrix I I R :=
   Matrix.of fun m n ↦
     if m < n then ∑ i : Fin r, G.upperRow i m * G.upperCol i n
@@ -509,22 +517,23 @@ theorem SemiSeparableGen.toMatrix_def {I R : Type*} [LinearOrder I] [Semiring R]
 theorem SemiSeparableGen.toMatrix_apply_of_lt {I R : Type*} [LinearOrder I] [Semiring R]
     {r : ℕ} (G : SemiSeparableGen I R r) {m n : I} (h : m < n) :
     G.toMatrix m n = ∑ i : Fin r, G.upperRow i m * G.upperCol i n := by
-  simp [SemiSeparableGen.toMatrix, h]
+  simp [G.toMatrix_def, h]
 
 @[simp, grind =]
 theorem SemiSeparableGen.toMatrix_apply_diag {I R : Type*} [LinearOrder I] [Semiring R]
     {r : ℕ} (G : SemiSeparableGen I R r) (n : I) :
     G.toMatrix n n = G.diag n := by
-  simp [SemiSeparableGen.toMatrix]
+  simp [G.toMatrix_def]
 
 theorem SemiSeparableGen.toMatrix_apply_of_gt {I R : Type*} [LinearOrder I] [Semiring R]
     {r : ℕ} (G : SemiSeparableGen I R r) {m n : I} (h : n < m) :
     G.toMatrix m n = ∑ i : Fin r, G.lowerRow i m * G.lowerCol i n := by
-  simp [SemiSeparableGen.toMatrix, h.not_gt, h.ne']
+  simp [G.toMatrix_def, h.not_gt, h.ne']
 
 /-- Canonical skew-symmetric semi-separable generator built from strictly upper factor families
 `a, b : Fin r → I → R`, setting `diag = 0`, `lowerRow = b`, and `lowerCol = -a`. -/
-@[expose] def SemiSeparableGen.skewSymm {I R : Type*} [Zero R] [Neg R] {r : ℕ}
+@[expose, nolint defsWithUnderscore]
+def SemiSeparableGen.skewSymm {I R : Type*} [Zero R] [Neg R] {r : ℕ}
     (a b : Fin r → I → R) : SemiSeparableGen I R r where
   upperRow := a
   upperCol := b
@@ -617,7 +626,8 @@ theorem SemiSeparableGen.isSemiSeparableRankLe_toMatrix {I K : Type*} [LinearOrd
 
 /-- The `k`-th rank-1 generator slice of `G`, carrying the `k`-th upper and lower outer-product
 pairs and placing `G.diag` on slice `0` (with zero diagonal on slices `k.val ≠ 0`). -/
-@[expose] def SemiSeparableGen.rankOneComponent {I R : Type*} [Zero R] {r : ℕ}
+@[expose, nolint defsWithUnderscore]
+def SemiSeparableGen.rankOneComponent {I R : Type*} [Zero R] {r : ℕ}
     (G : SemiSeparableGen I R r) (k : Fin r) : SemiSeparableGen I R 1 where
   upperRow := fun _ ↦ G.upperRow k
   upperCol := fun _ ↦ G.upperCol k
@@ -697,6 +707,7 @@ theorem exists_semiSeparableGen_iff_exists_rank_le {I K : Type*} [LinearOrder I]
 
 /-- The `3 × 3` superdiagonal shift matrix with `1` at `(0, 1)` and `(1, 2)` and `0` elsewhere,
 which is semi-separable of submatrix rank `1` yet admits no rank-1 global generator. -/
+@[nolint defsWithUnderscore]
 def superdiagShiftFin3 : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i.val + 1 = j.val then 1 else 0
 
@@ -823,6 +834,7 @@ theorem posSemidef_pow_four_mul_of_skewSymm {D : Matrix I I ℝ} (hD : Dᵀ = -D
 
 /-- Standard `2 × 2` real skew-symmetric rank-1 semi-separable matrix with `(0, 1)` entry `1` and
 `(1, 0)` entry `-1`. -/
+@[nolint defsWithUnderscore]
 def skewSymmFin2 : Matrix (Fin 2) (Fin 2) ℝ :=
   (SemiSeparableGen.skewSymm (fun _ : Fin 1 ↦ fun _ : Fin 2 ↦ (1 : ℝ))
     (fun _ _ ↦ 1)).toMatrix

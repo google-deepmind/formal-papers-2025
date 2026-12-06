@@ -29,11 +29,10 @@ import TauCeti.Probability.Distributions.Pareto.PDF
 /-!
 # GROW Optimality for the Pareto Shape Problem
 
-This module completes the formalization of Section 3.2 (`sec:pareto-grow`, `main.tex:423-436`) and
-Appendix B.2 (`proof:pareto-grow`, `main.tex:571-633`) of `arXiv:2512.16759`, proving that the
-likelihood ratio of the log-spacing statistic is growth-rate optimal in worst case (GROW) for
-testing `α = α₀` against `α = α₁` in an i.i.d. `Pareto(m, α)` sample of size `n ≥ 2` with
-unknown scale `m > 0` when `n * α₁ > 1`.
+This module completes the formalization of Appendix B.3 (`sec:pareto-grow`, `main.tex:370-440`) of
+`arXiv:2512.16759v2`, proving that the likelihood ratio of the log-spacing statistic is growth-rate
+optimal in worst case (GROW) for testing `α = α₀` against `α = α₁` in an i.i.d. `Pareto(m, α)`
+sample of size `n ≥ 2` with unknown scale `m > 0` when `n * α₁ > 1`.
 
 ## Main declarations
 
@@ -53,16 +52,16 @@ unknown scale `m > 0` when `n * α₁ > 1`.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2512.16759`):
+From `main.tex` (`arXiv:2512.16759v2`):
 
-- Section 3.2 (`main.tex:423-436`): finite KL divergence, well-defined GROW criterion, candidate
+- Appendix B.3 (`main.tex:376-409`): finite KL divergence, well-defined GROW criterion, candidate
   e-variable `E*`, and statement of GROW optimality for `n α₁ > 1`.
-- Appendix B.2 (`main.tex:571-633`): sufficient-statistic reduction, `Gamma(u, u)` Bayes mixture
+- Appendix B.3 (`main.tex:408-440`): sufficient-statistic reduction, `Gamma(u, u)` Bayes mixture
   upper bound via KL tensorization, and limit `u ↓ 0`.
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` for `main.tex:421`.
+None in this module; see `README.md#formalization-notes` for `main.tex:373`.
 -/
 
 public section
@@ -77,7 +76,8 @@ namespace Papers.arxiv_2512_16759
 section ParameterAndWellDefinedness
 
 /-- Null or alternative Pareto parameter subset `{p : ParetoParam | p.1.2 = α}` with fixed shape
-`α` and unknown scale `m > 0` (`main.tex:423`). -/
+`α` and unknown scale `m > 0` (`main.tex:375-379`). -/
+@[nolint defsWithUnderscore]
 def paretoShapeHyp (α : ℝ) : Set ParetoParam :=
   {p : ParetoParam | p.1.2 = α}
 
@@ -154,7 +154,7 @@ private lemma integrable_log_div_paretoMeasure {m α : ℝ} (hm : 0 < m) (hα : 
           rw [Real.rpow_neg hm.le, div_eq_mul_inv]; ring
 
 /-- Finite KL divergence between two `n`-sample `Pareto(m, α)` laws sharing scale `m > 0`
-(`main.tex:423`). -/
+(`main.tex:381`). -/
 theorem klDiv_paretoSampleMeasure_lt_top {n : ℕ} {m α₀ α₁ : ℝ} (hm : 0 < m) (hα₀ : 0 < α₀)
     (hα₁ : 0 < α₁) :
     klDiv (paretoSampleMeasure n m α₁) (paretoSampleMeasure n m α₀) < ⊤ := by
@@ -241,7 +241,7 @@ theorem klDiv_paretoSampleMeasure_lt_top {n : ℕ} {m α₀ α₁ : ℝ} (hm : 0
   exact lt_top_iff_ne_top.mpr (klDiv_ne_top_iff.mpr ⟨hac, hint⟩)
 
 /-- Every null e-variable for `paretoShapeHyp α₀` has well-defined log-utility expectation strictly
-below `⊤` under every alternative `paretoSampleMeasure n m α₁` (`main.tex:423`). -/
+below `⊤` under every alternative `paretoSampleMeasure n m α₁` (`main.tex:381`). -/
 theorem hasWellDefinedExpectation_extendLogUtility_paretoSample {n : ℕ} {m α₀ α₁ : ℝ}
     (hm : 0 < m) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) {E : (Fin n → ℝ) → ℝ≥0∞}
     (hE : IsNullEVariable (fun p : ParetoParam ↦ paretoSampleMeasure n p.1.1 p.1.2)
@@ -267,7 +267,8 @@ end ParameterAndWellDefinedness
 section CandidateEVariable
 
 /-- Candidate GROW e-variable `E* = (α₁ / α₀)^{n - 1} exp(-(α₁ - α₀) ∑ᵢ log(Xᵢ / X_{(1)}))`
-(`main.tex:433`). -/
+(`main.tex:395-397`). -/
+@[nolint defsWithUnderscore]
 noncomputable def paretoGROWEVar (n : ℕ) (α₀ α₁ : ℝ) (x : Fin n → ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal ((α₁ / α₀) ^ (n - 1 : ℕ) * Real.exp (-(α₁ - α₀) * paretoLogSpacing x))
 
@@ -284,7 +285,7 @@ lemma measurable_paretoGROWEVar (n : ℕ) (α₀ α₁ : ℝ) :
   fun_prop
 
 /-- Marginal law of the log-spacing sum `∑ᵢ log(Xᵢ / X_{(1)})` under `paretoSampleMeasure n m α`
-when `n ≥ 2` (`main.tex:429-431`). -/
+when `n ≥ 2` (`main.tex:385-387`). -/
 theorem map_paretoLogSpacing {n : ℕ} (hn : 2 ≤ n) {m α : ℝ} (hm : 0 < m) (hα : 0 < α) :
     (paretoSampleMeasure n m α).map paretoLogSpacing = gammaMeasure ((n : ℝ) - 1) α := by
   have hnα : 0 < (n : ℝ) * α := mul_pos (Nat.cast_pos.mpr (by omega)) hα
@@ -297,7 +298,7 @@ theorem map_paretoLogSpacing {n : ℕ} (hn : 2 ≤ n) {m α : ℝ} (hm : 0 < m) 
     map_paretoSufficientStat hn hm hα, Measure.map_snd_prod, measure_univ, one_smul]
 
 /-- The candidate `paretoGROWEVar n α₀ α₁` is a valid null e-variable under `paretoShapeHyp α₀`
-for `n ≥ 2` (`main.tex:433-435`). -/
+for `n ≥ 2` (`main.tex:394-398`). -/
 theorem isNullEVariable_paretoGROWEVar {n : ℕ} (hn : 2 ≤ n) {α₀ α₁ : ℝ} (hα₀ : 0 < α₀)
     (hα₁ : 0 < α₁) :
     IsNullEVariable (fun p : ParetoParam ↦ paretoSampleMeasure n p.1.1 p.1.2)
@@ -332,7 +333,7 @@ theorem isNullEVariable_paretoGROWEVar {n : ℕ} (hn : 2 ≤ n) {α₀ α₁ : �
   rw [measure_univ]
 
 /-- Expected log-utility of `paretoGROWEVar n α₀ α₁` under any alternative
-`paretoSampleMeasure n m α₁` (`main.tex:596`). -/
+`paretoSampleMeasure n m α₁` (`main.tex:406`). -/
 theorem erealExpectation_extendLogUtility_paretoGROWEVar {n : ℕ} (hn : 2 ≤ n) {m α₀ α₁ : ℝ}
     (hm : 0 < m) (hα₀ : 0 < α₀) (hα₁ : 0 < α₁) :
     erealExpectation (paretoSampleMeasure n m α₁)
@@ -401,7 +402,8 @@ section GROWOptimality
 
 /-- Lifting map from `(sampleMin, paretoLogSpacing)` coordinates `s : ℝ × ℝ` back to `Fin n → ℝ`.
 When `n ≥ 2`, `0 < s.1`, and `0 ≤ s.2`, `(sampleMin, paretoLogSpacing) (liftParetoStat n s) = s`
-(`main.tex:577-581`). -/
+(`main.tex:387-392`). -/
+@[nolint defsWithUnderscore]
 noncomputable def liftParetoStat (n : ℕ) (s : ℝ × ℝ) : Fin n → ℝ :=
   fun i ↦ if i.1 = 0 then s.1 * Real.exp (max s.2 0) else s.1
 
@@ -524,7 +526,7 @@ private lemma ereal_le_sub_of_lintegral_ineq {r : ℝ} {a b : ℝ≥0∞} (ha : 
   rw [ha_eq, hb_eq, ← EReal.coe_sub, EReal.coe_le_coe_iff]
   linarith
 
-/-- **GROW optimality** (`main.tex:435-436`, Appendix B.2 `proof:pareto-grow`, `main.tex:571-633`):
+/-- **GROW optimality** (Appendix B.3 `sec:pareto-grow`, `main.tex:370-440`):
 for `n ≥ 2` i.i.d. `Pareto(m, α)` observations with unknown scale `m > 0`, when `n * α₁ > 1`, the
 candidate e-variable `paretoGROWEVar n α₀ α₁` is growth-rate optimal in worst case (GROW) for
 testing `α = α₀` against `α = α₁`. -/

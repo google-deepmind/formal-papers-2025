@@ -23,21 +23,21 @@ Formalization of Section 3.2 of
 
 1. **Algorithm 3.2**: `IsSRFBSSeq` and well-definedness
    (`exists_isSRFBSSeq`) via the warped resolvent $(M_k + A)^{-1}$.
-2. **Lyapunov potentials (`\eqref{Gammak}`, `\eqref{Xik}`) and Lemma 3.2**:
+2. **Lyapunov potentials (Eq. (24), Eq. (37)) and Lemma 3.2**:
    `srfbsGamma`, `srfbsXi`, and the one-step descent estimate `srfbsGamma_succ_le` for all
    $k \ge 2$.
-3. **Weak convergence (`\label{theorem3}`, Theorem 3.3) and special cases (`\label{remark2}`,
-   Remark 3.2)**: `srfbs_tendsto_toWeakSpace`, reduction to classical SRFBS when $S = \mathrm{Id}$
+3. **Weak convergence (Theorem 3.3) and special cases (Remark 3.2)**:
+   `srfbs_tendsto_toWeakSpace`, reduction to classical SRFBS when $S = \mathrm{Id}$
    and $M_k \equiv \gamma^{-1}\mathrm{Id}$, and equivalence/convergence of the corrected
-   four-operator splitting scheme `\eqref{remark2+}` when $A = A_1 + A_2$ with $A_2$ monotone
-   and Lipschitz.
-4. **Linear convergence (`\label{linear2}`, Theorem 3.4)**: `srfbs_rlinear_of_stronglyMonotone_A`
+   four-operator splitting scheme Eq. (41) when $A = A_1 + A_2$ is maximally monotone
+   with $A_1$ maximally monotone and $A_2$ $L$-Lipschitz.
+4. **Linear convergence (Theorem 3.4)**: `srfbs_rlinear_of_stronglyMonotone_A`
    establishing $R$-linear convergence when $A$ is $\rho$-strongly monotone w.r.t. $S$.
 
 ## Source correspondence
 
 - `momentum.tex:536-553`: `IsSRFBSSeq`, `exists_isSRFBSSeq`.
-- `momentum.tex:556-561` (`\eqref{Gammak}`): `srfbsGamma`.
+- `momentum.tex:556-561` (Eq. (24)): `srfbsGamma`.
 - `momentum.tex:564-716`: `srfbsGamma_succ_le`.
 - `momentum.tex:719-798`: `srfbsXi`, `srfbs_tendsto_toWeakSpace`.
 - `momentum.tex:800-821`: `srfbs_remark2_i_step_eq_resolvent`,
@@ -62,7 +62,8 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- Iteration predicate for the nonlinear semi-reflected-forward-backward splitting algorithm
 with momentum with constant step size $\gamma > 0$ and initial
 predecessor $x_{-1} = x_{\mathrm{prev},0}$. -/
-@[expose] def IsSRFBSSeq (S : H →L[ℝ] H) (A : H → Set H) (B C : H → H) (M : ℕ → H → H)
+@[nolint defsWithUnderscore, expose]
+def IsSRFBSSeq (S : H →L[ℝ] H) (A : H → Set H) (B C : H → H) (M : ℕ → H → H)
     (γ : ℝ) (xPrev₀ : H) (x y u : ℕ → H) : Prop :=
   ∀ k : ℕ,
     y k = (2 : ℝ) • x k - seqPrev xPrev₀ x k ∧
@@ -119,9 +120,10 @@ theorem exists_isSRFBSSeq [CompleteSpace H] {S : H →L[ℝ] H} {lMin lMax : ℝ
         C (state k).2.1 + γ⁻¹ • (state k).2.2)).exists
   simpa only [x, u, y, state, step, hprev k] using hspec
 
-/-- Lyapunov potential $\Gamma_k(x)$ from `\eqref{Gammak}` for the nonlinear SRFBS method with
+/-- Lyapunov potential $\Gamma_k(x)$ from Eq. (24) for the nonlinear SRFBS method with
 momentum. -/
-@[expose] noncomputable def srfbsGamma
+@[nolint defsWithUnderscore, expose]
+noncomputable def srfbsGamma
     {S : H →L[ℝ] H} {lMin lMax : ℝ} (_hS : IsMetricOperator S lMin lMax)
     (B : H → H) (γ : ℝ) (xPrev₀ yPrev₀ : H) (x y u : ℕ → H) (k : ℕ) (xStar : H) : ℝ :=
   metricNorm S (x k - xStar) ^ 2 + 2 * ⟪u k, x k - xStar⟫_ℝ +
@@ -136,9 +138,10 @@ theorem srfbsGamma_def
         2 * γ * ⟪B (seqPrev yPrev₀ y k) - B xStar, x k - seqPrev xPrev₀ x k⟫_ℝ +
         2 * ⟪u k - u (k - 1), x k - seqPrev xPrev₀ x k⟫_ℝ := rfl
 
-/-- Augmented Lyapunov function $\Xi_k(x^*)$ from `\eqref{Xik}` for the nonlinear SRFBS method
+/-- Augmented Lyapunov function $\Xi_k(x^*)$ from Eq. (37) for the nonlinear SRFBS method
 with momentum. -/
-@[expose] noncomputable def srfbsXi
+@[nolint defsWithUnderscore, expose]
+noncomputable def srfbsXi
     {S : H →L[ℝ] H} {lMin lMax : ℝ} (hS : IsMetricOperator S lMin lMax)
     (B : H → H) (L : ℕ → ℝ) (γ β μ ε₂ : ℝ) (xPrev₀ yPrev₀ : H)
     (x y u : ℕ → H) (k : ℕ) (xStar : H) : ℝ :=
@@ -293,7 +296,7 @@ private lemma lipschitz_B_y_cross_le {S : H →L[ℝ] H} {lMin lMax : ℝ}
 
 /-- Strong-monotonicity generalization of **Lemma 3.2**: for every
 $k \ge 2$ and every $x^* \in \mathrm{zer}(A + B + C)$, when $A$ is $\rho$-strongly monotone w.r.t.
-$S$ ($\rho \ge 0$), the Lyapunov potential $\Gamma_k(x^*)$ satisfies `\eqref{30}` with an extra
+$S$ ($\rho \ge 0$), the Lyapunov potential $\Gamma_k(x^*)$ satisfies Eq. (25) with an extra
 $2\gamma\rho \|x_{k+1} - x^*\|_S^2$ dissipation term. -/
 private theorem srfbsGamma_succ_strong_le {S : H →L[ℝ] H} {lMin lMax : ℝ}
     {hS : IsMetricOperator S lMin lMax} {A : H → Set H} {B C : H → H} {μ β ρ : ℝ}
@@ -534,7 +537,7 @@ private theorem srfbsGamma_succ_strong_le {S : H →L[ℝ] H} {lMin lMax : ℝ}
   linarith
 
 /-- **Lemma 3.2**: for every $k \ge 2$ and every
-$x^* \in \mathrm{zer}(A + B + C)$, the Lyapunov potential $\Gamma_k(x^*)$ satisfies `\eqref{30}`.
+$x^* \in \mathrm{zer}(A + B + C)$, the Lyapunov potential $\Gamma_k(x^*)$ satisfies Eq. (25).
 -/
 theorem srfbsGamma_succ_le {S : H →L[ℝ] H} {lMin lMax : ℝ}
     {hS : IsMetricOperator S lMin lMax} {A : H → Set H} {B C : H → H} {μ β : ℝ}
@@ -693,10 +696,10 @@ section WeakAndLinearConvergence
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- **Theorem 3.3 (`\label{theorem3}`, weak convergence of Algorithm 3.2)**:
+/-- **Theorem 3.3 (`momentum.tex:719-798`, weak convergence of Algorithm 3.2)**:
 under `ThreeOperatorAssumption`, `MomentumKernelAssumption` with constant step size
 $\gamma_k \equiv \gamma > 0$, $\varepsilon_2 > 0$, $\varepsilon > 0$, and the step-size
-conditions `\eqref{47}` for all $k \ge 2$, every sequence $\{x_k\}$ generated by Algorithm 3.2
+conditions Eq. (36) for all $k \ge 2$, every sequence $\{x_k\}$ generated by Algorithm 3.2
 converges weakly to a unique zero $x^* \in \mathrm{zer}(A + B + C)$. -/
 theorem srfbs_tendsto_toWeakSpace {S : H →L[ℝ] H} {lMin lMax : ℝ}
     {hS : IsMetricOperator S lMin lMax} {A : H → Set H} {B C : H → H} {μ β : ℝ}
@@ -707,7 +710,7 @@ theorem srfbs_tendsto_toWeakSpace {S : H →L[ℝ] H} {lMin lMax : ℝ}
       1 - 3 * L k - (2 + ε₂ + 2 * ε₂ ^ 2) * γ * β / (2 * ε₂) - L (k - 1) -
         γ * μ * (Real.sqrt 2 + 1) ≥ ε ∧
       1 - L (k - 1) - L (k - 2) - γ * μ * (Real.sqrt 2 + 1) ≥ ε)
-    {xPrev₀ yPrev₀ : H} {x y u : ℕ → H}
+    {xPrev₀ : H} {x y u : ℕ → H}
     (hseq : IsSRFBSSeq S A B C M γ xPrev₀ x y u) :
     ∃! xStar : H, xStar ∈ zeroSet (opAdd A (ofFun fun x ↦ B x + C x)) ∧
       Tendsto (fun k ↦ toWeakSpace ℝ H (x k)) atTop (𝓝 (toWeakSpace ℝ H xStar)) := by
@@ -730,31 +733,31 @@ theorem srfbs_tendsto_toWeakSpace {S : H →L[ℝ] H} {lMin lMax : ℝ}
     (add_nonneg (mul_nonneg hε.le (sq_nonneg _)) (mul_nonneg hε.le (sq_nonneg _))).trans
       (hd_ge k hk)
   have hXi_tendsto : ∀ z ∈ zeroSet (opAdd A (ofFun fun x ↦ B x + C x)),
-      (∀ k ≥ 2, srfbsXi hS B L γ β μ ε₂ xPrev₀ yPrev₀ x y u k z ≤
-        srfbsXi hS B L γ β μ ε₂ xPrev₀ yPrev₀ x y u 2 z) ∧
-      ∃ l ≥ 0, Tendsto (fun k ↦ srfbsXi hS B L γ β μ ε₂ xPrev₀ yPrev₀ x y u k z) atTop (𝓝 l) := by
+      (∀ k ≥ 2, srfbsXi hS B L γ β μ ε₂ xPrev₀ (0 : H) x y u k z ≤
+        srfbsXi hS B L γ β μ ε₂ xPrev₀ (0 : H) x y u 2 z) ∧
+      ∃ l ≥ 0, Tendsto (fun k ↦ srfbsXi hS B L γ β μ ε₂ xPrev₀ (0 : H) x y u k z) atTop (𝓝 l) := by
     intro z hz
-    have hV_nn : ∀ k ≥ 2, 0 ≤ srfbsXi hS B L γ β μ ε₂ xPrev₀ yPrev₀ x y u k z := fun k hk ↦
+    have hV_nn : ∀ k ≥ 2, 0 ≤ srfbsXi hS B L γ β μ ε₂ xPrev₀ (0 : H) x y u k z := fun k hk ↦
       (mul_nonneg hε.le (sq_nonneg _)).trans
         (srfbsXi_lower_bound h hM hε₂ (fun j hj ↦ (hcond j hj).2) hseq z hk)
     have hdesc : ∀ k ≥ 2,
-        srfbsXi hS B L γ β μ ε₂ xPrev₀ yPrev₀ x y u (k + 1) z + d k ≤
-        srfbsXi hS B L γ β μ ε₂ xPrev₀ yPrev₀ x y u k z := by
+        srfbsXi hS B L γ β μ ε₂ xPrev₀ (0 : H) x y u (k + 1) z + d k ≤
+        srfbsXi hS B L γ β μ ε₂ xPrev₀ (0 : H) x y u k z := by
       intro k hk
-      have hst := srfbsXi_succ_strong_le (yPrev₀ := yPrev₀) h le_rfl hA0 hM hε₂ hseq hz hk
+      have hst := srfbsXi_succ_strong_le (yPrev₀ := (0 : H)) h le_rfl hA0 hM hε₂ hseq hz hk
       linarith
     obtain ⟨hbd, _, _, l, hl0, hl⟩ := lyapunov_descent_summable_and_tendsto hV_nn hd_nn hdesc
     exact ⟨hbd, l, hl0, hl⟩
   obtain ⟨x₀Star, hx₀Star⟩ := h.nonempty_zer
   have hd_lim : Tendsto d atTop (𝓝 0) := by
-    have hV_nn : ∀ k ≥ 2, 0 ≤ srfbsXi hS B L γ β μ ε₂ xPrev₀ yPrev₀ x y u k x₀Star := fun k hk ↦
+    have hV_nn : ∀ k ≥ 2, 0 ≤ srfbsXi hS B L γ β μ ε₂ xPrev₀ (0 : H) x y u k x₀Star := fun k hk ↦
       (mul_nonneg hε.le (sq_nonneg _)).trans
         (srfbsXi_lower_bound h hM hε₂ (fun j hj ↦ (hcond j hj).2) hseq x₀Star hk)
     have hdesc : ∀ k ≥ 2,
-        srfbsXi hS B L γ β μ ε₂ xPrev₀ yPrev₀ x y u (k + 1) x₀Star + d k ≤
-        srfbsXi hS B L γ β μ ε₂ xPrev₀ yPrev₀ x y u k x₀Star := by
+        srfbsXi hS B L γ β μ ε₂ xPrev₀ (0 : H) x y u (k + 1) x₀Star + d k ≤
+        srfbsXi hS B L γ β μ ε₂ xPrev₀ (0 : H) x y u k x₀Star := by
       intro k hk
-      have hst := srfbsXi_succ_strong_le (yPrev₀ := yPrev₀) h le_rfl hA0 hM hε₂ hseq hx₀Star hk
+      have hst := srfbsXi_succ_strong_le (yPrev₀ := (0 : H)) h le_rfl hA0 hM hε₂ hseq hx₀Star hk
       linarith
     exact (lyapunov_descent_summable_and_tendsto hV_nn hd_nn hdesc).2.2.1
   have hdx_sq_lim : Tendsto (fun k ↦ metricNorm S (x (k + 1) - x k) ^ 2) atTop (𝓝 0) := by
@@ -788,7 +791,7 @@ theorem srfbs_tendsto_toWeakSpace {S : H →L[ℝ] H} {lMin lMax : ℝ}
       ∃ l : ℝ, Tendsto (fun k ↦ metricNorm S (x k - z)) atTop (𝓝 l) := by
     intro z hz
     obtain ⟨hbd_z, l, hl0, hl_Xi⟩ := hXi_tendsto z hz
-    set V₂ := max (srfbsXi hS B L γ β μ ε₂ xPrev₀ yPrev₀ x y u 2 z) 0
+    set V₂ := max (srfbsXi hS B L γ β μ ε₂ xPrev₀ (0 : H) x y u 2 z) 0
     have hV₂_nn : 0 ≤ V₂ := le_max_right _ _
     set R : ℝ := Real.sqrt (V₂ / ε)
     have hR_nn : 0 ≤ R := Real.sqrt_nonneg _
@@ -802,7 +805,7 @@ theorem srfbs_tendsto_toWeakSpace {S : H →L[ℝ] H} {lMin lMax : ℝ}
           = Real.sqrt (metricNorm S (x k - z) ^ 2) := (Real.sqrt_sq (metricNorm_nonneg S _)).symm
         _ ≤ R := Real.sqrt_le_sqrt h2
     let rem : ℕ → ℝ := fun m ↦
-      srfbsXi hS B L γ β μ ε₂ xPrev₀ yPrev₀ x y u (m + 2) z -
+      srfbsXi hS B L γ β μ ε₂ xPrev₀ (0 : H) x y u (m + 2) z -
         metricNorm S (x (m + 2) - z) ^ 2
     let dom : ℕ → ℝ := fun m ↦
       2 * R * metricNorm S (x (m + 2) - x (m + 1)) +
@@ -956,7 +959,7 @@ theorem srfbs_tendsto_toWeakSpace {S : H →L[ℝ] H} {lMin lMax : ℝ}
       simpa only [Real.norm_eq_abs] using
         tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hdom_lim
           (fun _ ↦ abs_nonneg _) hrem_abs
-    have hXi_shift : Tendsto (fun m ↦ srfbsXi hS B L γ β μ ε₂ xPrev₀ yPrev₀ x y u (m + 2) z)
+    have hXi_shift : Tendsto (fun m ↦ srfbsXi hS B L γ β μ ε₂ xPrev₀ (0 : H) x y u (m + 2) z)
         atTop (𝓝 l) := (tendsto_add_atTop_iff_nat 2).mpr hl_Xi
     have hsq_shift : Tendsto (fun m ↦ metricNorm S (x (m + 2) - z) ^ 2) atTop (𝓝 l) := by
       simpa [rem] using hXi_shift.sub hrem_lim
@@ -1092,7 +1095,7 @@ theorem srfbs_remark2_i_step_eq_resolvent {A : H → Set H} (hA : IsMaximalMonot
 $\gamma > 0$ satisfying
 $\gamma < \left(\frac{(2 + \varepsilon_2 + 2\varepsilon_2^2)\beta}{2\varepsilon_2} +
   \mu(\sqrt{2} + 1)\right)^{-1}$
-satisfies condition `\eqref{47}` with a uniform margin $\varepsilon > 0$. -/
+satisfies condition Eq. (36) with a uniform margin $\varepsilon > 0$. -/
 theorem srfbs_remark2_i_cond_of_gamma_lt {μ β γ ε₂ : ℝ}
     (hμ : 0 ≤ μ) (hβ : 0 < β) (hγ : 0 < γ) (hε₂ : 0 < ε₂)
     (hstep : γ < ((2 + ε₂ + 2 * ε₂ ^ 2) * β / (2 * ε₂) + μ * (Real.sqrt 2 + 1))⁻¹) :
@@ -1113,9 +1116,9 @@ theorem srfbs_remark2_i_cond_of_gamma_lt {μ β γ ε₂ : ℝ}
   norm_num
   exact ⟨by linarith, by linarith⟩
 
-/-- **Remark 3.2 (ii) (equivalence with the corrected four-operator splitting iteration
-`\eqref{remark2+}`)**: for $A = A_1 + A_2$ with $A_1$ maximally monotone and $A_2$ monotone
-and Lipschitz, $S = \mathrm{Id}$, $M_k \equiv \gamma^{-1}\mathrm{Id} - A_2$, and
+/-- **Remark 3.2 (ii) (equivalence with the corrected four-operator splitting iteration,
+Eq. (41))**: for $A = A_1 + A_2$ with $A_1$ maximally monotone,
+$S = \mathrm{Id}$, $M_k \equiv \gamma^{-1}\mathrm{Id} - A_2$, and
 $u_0 = -\gamma(A_2 x_0 - A_2 x_{-1})$, Algorithm 3.2 is equivalent for all $k \in \mathbb{N}$
 to the four-operator scheme
 $y_k = 2x_k - x_{k-1}$,
@@ -1166,11 +1169,12 @@ theorem srfbs_fourOp_iff_isSRFBSSeq {A₁ : H → Set H} (hA₁ : IsMaximalMonot
 /-- **Remark 3.2 (ii) (convergence of the four-operator splitting scheme)**:
 under the step-size condition
 $1 - 4\gamma L - \frac{(2 + \varepsilon_2 + 2\varepsilon_2^2)\gamma\beta}{2\varepsilon_2} -
-  \gamma\mu(\sqrt{2} + 1) \ge \varepsilon > 0$,
-the corrected four-operator iteration `\eqref{remark2+}` converges weakly to the unique zero
+  \gamma\mu(\sqrt{2} + 1) \ge \varepsilon > 0$
+with $A_1$ and $A_1 + A_2$ maximally monotone and $A_2$ $L$-Lipschitz,
+the corrected four-operator iteration Eq. (41) converges weakly to the unique zero
 of $A_1 + A_2 + B + C$. -/
 theorem srfbs_fourOp_tendsto_toWeakSpace {A₁ : H → Set H} (hA₁ : IsMaximalMonotone A₁)
-    {A₂ : H → H} {L : ℝ} (hL : 0 ≤ L) (hA₂_mono : IsMonotoneOperator A₂)
+    {A₂ : H → H} {L : ℝ} (hL : 0 ≤ L) (hA₁₂ : IsMaximalMonotone (opAdd A₁ (ofFun A₂)))
     (hA₂_lip : LipschitzWith ⟨L, hL⟩ A₂)
     {B C : H → H} {μ β γ ε₂ ε : ℝ}
     (hB_mono : IsMonotoneOperator B) (hμ : 0 ≤ μ)
@@ -1180,7 +1184,7 @@ theorem srfbs_fourOp_tendsto_toWeakSpace {A₁ : H → Set H} (hA₁ : IsMaximal
     (hγ : 0 < γ) (hε₂ : 0 < ε₂) (hε : 0 < ε)
     (hstep : 1 - 4 * γ * L - (2 + ε₂ + 2 * ε₂ ^ 2) * γ * β / (2 * ε₂) -
       γ * μ * (Real.sqrt 2 + 1) ≥ ε)
-    {xPrev₀ yPrev₀ : H} {x y : ℕ → H}
+    {xPrev₀ : H} {x y : ℕ → H}
     (hfour : ∀ k : ℕ,
       y k = (2 : ℝ) • x k - seqPrev xPrev₀ x k ∧
       x (k + 1) = resolvent A₁ γ
@@ -1189,11 +1193,9 @@ theorem srfbs_fourOp_tendsto_toWeakSpace {A₁ : H → Set H} (hA₁ : IsMaximal
     ∃! xStar : H,
       xStar ∈ zeroSet (opAdd (opAdd A₁ (ofFun A₂)) (ofFun fun x ↦ B x + C x)) ∧
       Tendsto (fun k ↦ toWeakSpace ℝ H (x k)) atTop (𝓝 (toWeakSpace ℝ H xStar)) := by
-  have hA : IsMaximalMonotone (opAdd A₁ (ofFun A₂)) :=
-    hA₁.add_ofFun_of_lipschitzWith hA₂_mono hA₂_lip
   have hthree : ThreeOperatorAssumption isMetricOperator_id
       (opAdd A₁ (ofFun A₂)) B C μ β :=
-    ⟨hA, hB_mono, hμ, hB_lip, hβ, hC, hzer⟩
+    ⟨hA₁₂, hB_mono, hμ, hB_lip, hβ, hC, hzer⟩
   have hgL_nn : 0 ≤ γ * L := mul_nonneg hγ.le hL
   have hgL_lt : γ * L < 1 := by
     have h1 : 0 ≤ (2 + ε₂ + 2 * ε₂ ^ 2) * γ * β / (2 * ε₂) := by positivity
@@ -1229,12 +1231,12 @@ theorem srfbs_fourOp_tendsto_toWeakSpace {A₁ : H → Set H} (hA₁ : IsMaximal
     refine ⟨by linarith, ?_⟩
     have h1 : 0 ≤ (2 + ε₂ + 2 * ε₂ ^ 2) * γ * β / (2 * ε₂) := by positivity
     linarith
-  exact srfbs_tendsto_toWeakSpace (yPrev₀ := yPrev₀) hthree hM hε₂ hε hcond
+  exact srfbs_tendsto_toWeakSpace hthree hM hε₂ hε hcond
     ((srfbs_fourOp_iff_isSRFBSSeq hA₁ A₂ B C hγ).mp hfour)
 
-/-- **Theorem 3.4 (`\label{linear2}`, $R$-linear convergence of Algorithm 3.2)**:
+/-- **Theorem 3.4 (`momentum.tex:828-906`, $R$-linear convergence of Algorithm 3.2)**:
 under `ThreeOperatorAssumption`, `MomentumKernelAssumption` with constant step size
-$\gamma_k \equiv \gamma > 0$, step-size conditions `\eqref{47}`
+$\gamma_k \equiv \gamma > 0$, step-size conditions Eq. (36)
 ($\varepsilon_2 > 0, \varepsilon > 0$), and $\rho$-strong monotonicity of $A$ w.r.t. $S$
 ($\rho > 0$), every sequence $\{x_k\}$ generated by Algorithm 3.2 converges $R$-linearly to a
 zero $x^* \in \mathrm{zer}(A + B + C)$. -/
@@ -1248,13 +1250,13 @@ theorem srfbs_rlinear_of_stronglyMonotone_A {S : H →L[ℝ] H} {lMin lMax : ℝ
       1 - 3 * L k - (2 + ε₂ + 2 * ε₂ ^ 2) * γ * β / (2 * ε₂) - L (k - 1) -
         γ * μ * (Real.sqrt 2 + 1) ≥ ε ∧
       1 - L (k - 1) - L (k - 2) - γ * μ * (Real.sqrt 2 + 1) ≥ ε)
-    {xPrev₀ yPrev₀ : H} {x y u : ℕ → H}
+    {xPrev₀ : H} {x y u : ℕ → H}
     (hseq : IsSRFBSSeq S A B C M γ xPrev₀ x y u) :
     ∃ xStar ∈ zeroSet (opAdd A (ofFun fun x ↦ B x + C x)),
       ∃ K ≥ 0, ∃ r ∈ Set.Ioo (0 : ℝ) 1, ∀ k : ℕ, ‖x k - xStar‖ ≤ K * r ^ k := by
   obtain ⟨xStar, hxStar⟩ := h.nonempty_zer
   refine ⟨xStar, hxStar, ?_⟩
-  let V : ℕ → ℝ := fun k ↦ srfbsXi hS B L γ β μ ε₂ xPrev₀ yPrev₀ x y u k xStar
+  let V : ℕ → ℝ := fun k ↦ srfbsXi hS B L γ β μ ε₂ xPrev₀ (0 : H) x y u k xStar
   let c : ℕ → ℝ := fun k ↦ V k - metricNorm S (x k - xStar) ^ 2
   have hγ : 0 < γ := hM.gamma_pos
   have hgm : 0 ≤ γ * μ := mul_nonneg hγ.le h.mu_nonneg
@@ -1359,7 +1361,7 @@ theorem srfbs_rlinear_of_stronglyMonotone_A {S : H →L[ℝ] H} {lMin lMax : ℝ
   have hstep : ∀ k ≥ 2, (1 + t) * V (k + 1) ≤ V k := by
     intro k hk
     obtain ⟨hp, hq⟩ := hcond k hk
-    have hxi := srfbsXi_succ_strong_le (yPrev₀ := yPrev₀) h hρ.le hA_strong hM hε₂ hseq hxStar hk
+    have hxi := srfbsXi_succ_strong_le (yPrev₀ := (0 : H)) h hρ.le hA_strong hM hε₂ hseq hxStar hk
     have hc := hc_upper k hk
     have ht1 : t * C₁ ≤ 2 * γ * ρ - t := by
       have h1 : t ≤ 2 * γ * ρ / (1 + C₁) := min_le_left _ _

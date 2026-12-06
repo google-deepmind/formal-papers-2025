@@ -534,7 +534,7 @@ theorem flowConserves_singleEdgeFlow [DecidableEq V] (G : CapacitatedDigraph K V
     [∀ u v, Fintype (G.Hom u v)] [DecidableEq G.Edge] (e : G.Edge) (q : K) :
     G.FlowConserves e.1 e.2.1 q (singleEdgeFlow e q) := by
   intro v
-  rw [toAssignment_singleEdgeFlow, excessAt_single]
+  rw [G.toAssignment_singleEdgeFlow, excessAt_single]
 
 omit [IsStrictOrderedRing K] in
 theorem flowConserves_zero [DecidableEq V] (G : CapacitatedDigraph K V)
@@ -572,7 +572,7 @@ theorem flowConserves_walkAssignment [DecidableEq V] (G : CapacitatedDigraph K V
     [∀ u v, Fintype (G.Hom u v)] {s t : V} (p : ArrowWalk G.Hom s t) (q : K) :
     G.FlowConserves s t q (G.ofAssignment (walkAssignment p q)) := by
   intro v
-  rw [toAssignment_ofAssignment, excessAt_walkAssignment]
+  rw [G.toAssignment_ofAssignment, excessAt_walkAssignment]
 
 omit [IsStrictOrderedRing K] in
 theorem excessAt_toAssignment_sum {ι : Type*} (G : CapacitatedDigraph K V)
@@ -871,17 +871,20 @@ theorem lpObj_eq_sum (G : CapacitatedDigraph K V) [Fintype G.Edge] (x : G.Edge �
 omit [IsStrictOrderedRing K] [Fintype V] [DecidableEq V] in
 theorem lpObj_const (G : CapacitatedDigraph K V) [Fintype G.Edge] (c : K) :
     G.lpObj (fun _ ↦ c) = (Fintype.card G.Edge : K) * c := by
-  simp [lpObj]
+  rw [G.lpObj_eq_sum]
+  simp
 
 omit [IsStrictOrderedRing K] [Fintype V] [DecidableEq V] in
 theorem lpObj_add (G : CapacitatedDigraph K V) [Fintype G.Edge] (x y : G.Edge → K) :
-    G.lpObj (x + y) = G.lpObj x + G.lpObj y :=
-  Finset.sum_add_distrib
+    G.lpObj (x + y) = G.lpObj x + G.lpObj y := by
+  rw [G.lpObj_eq_sum, G.lpObj_eq_sum, G.lpObj_eq_sum]
+  exact Finset.sum_add_distrib
 
 omit [IsStrictOrderedRing K] [Fintype V] [DecidableEq V] in
 theorem lpObj_smul (G : CapacitatedDigraph K V) [Fintype G.Edge] (c : K) (x : G.Edge → K) :
     G.lpObj (c • x) = c * G.lpObj x := by
-  simp [lpObj, Finset.mul_sum]
+  rw [G.lpObj_eq_sum, G.lpObj_eq_sum]
+  simp [Finset.mul_sum]
 
 /-- Optimality of a feasible LP state `(x, f)` for the LP relaxation of ILP (1). -/
 @[expose] def IsLPOptimal (G : CapacitatedDigraph K V) [∀ u v, Fintype (G.Hom u v)]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Deepshikha and Aniruddha Samanta, "On spectrally optimal duals for r-erasures of frames generated
-by graphs", arXiv:2507.20347, https://arxiv.org/abs/2507.20347. Original paper copyright (c) 2025
+by graphs", arXiv:2507.20347v1, https://arxiv.org/abs/2507.20347. Original paper copyright (c) 2025
 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -14,7 +14,7 @@ public import Papers.arxiv_2507_20347.GraphDual
 # Spectrally Optimal Duals for Disconnected Graphs
 
 Formalizes the spectral radius and spectrally optimal dual (`SOD^r`) results for frames generated
-by disconnected simple graphs in `arXiv:2507.20347` under standard Lean axioms:
+by disconnected simple graphs in `arXiv:2507.20347v1` under standard Lean axioms:
 * Componentwise decomposition and cubic annihilation of canonical-dual erasure operators, yielding
   `clmSpectralRadius (erasureOp Φ (canonicalDual ℂ Φ) Λ) ≤ 1` for every simple graph `G` and every
   erasure subset `Λ`.
@@ -23,10 +23,10 @@ by disconnected simple graphs in `arXiv:2507.20347` under standard Lean axioms:
   `G ≠ ⊥` and `2 ≤ r ≤ Fintype.card V` (Theorem 3.3 part 1 and Theorem 3.4).
 * Explicit construction of a non-canonical spectrally optimal dual frame for every disconnected
   non-null graph (`1 < Fintype.card G.ConnectedComponent` and `G ≠ ⊥`), establishing non-uniqueness
-  of `SOD^r` frames for `1 ≤ r < Fintype.card V` (Theorems 2.8, 3.3, and 3.6).
+  of `SOD^r` frames for `1 ≤ r < Fintype.card V` (Theorems 2.6, 3.3, and 3.6).
 * Counterexamples on null graphs `⊥ : SimpleGraph (Fin 2)` and `⊥ : SimpleGraph (Fin 3)` showing
-  that the hypothesis `G ≠ ⊥` (used implicitly inside the paper's proofs) is required in the
-  statements of Theorems 2.8, 3.3, 3.4, and 3.6.
+  that the hypothesis `G ≠ ⊥` (used inside the paper's proofs at `main.tex:297,379`) is required
+  in the statements of Theorems 2.6, 3.3, 3.4, and 3.6.
 
 ## Main declarations
 
@@ -39,23 +39,25 @@ by disconnected simple graphs in `arXiv:2507.20347` under standard Lean axioms:
   `ρ^{(r)}_{Φ, S_Φ⁻¹ Φ} = 1` when `G ≠ ⊥` and `2 ≤ r ≤ |V|` (Theorem 3.4).
 * `Papers.arxiv_2507_20347.IsGraphFrame.isSODFrame_canonicalDual_and_exists_ne`,
   `Papers.arxiv_2507_20347.IsLGFrame.isSODFrame_canonicalDual_and_exists_ne`: canonical dual is
-  a non-unique `SOD^r` frame for disconnected non-null graphs (Theorems 2.8 and 3.6).
+  a non-unique `SOD^r` frame for disconnected non-null graphs (Theorems 2.6 and 3.6).
 * `Papers.arxiv_2507_20347.exists_isLGFrame_isSODFrame_canonicalDual_and_exists_ne`: existence of
   an `L_G(n, n - k)`-frame with unit canonical erasure spectral radius and non-unique `SOD^r` duals
   (Theorem 3.3).
 * `Papers.arxiv_2507_20347.nullGraphFinTwo_erasureSpectralRadius_eq_zero`,
-  `Papers.arxiv_2507_20347.nullGraphFinThree_erasureSpectralRadius_eq_zero`: null-graph
+  `Papers.arxiv_2507_20347.nullGraphFinThree_erasureSpectralRadius_eq_zero`,
+  `Papers.arxiv_2507_20347.exists_nullGraphFinThree_counterexample`: null-graph
   counterexamples when `G = ⊥`.
+* `Papers.arxiv_2507_20347.exists_disconnected_ne_bot_isLGFrame_witness`: unconditional
+  non-vacuity witness for disconnected non-null graphs on `Fin 3`.
 
 ## Source correspondence
 
-Formalizes Theorem 2.8 (`\label{thm2.8}`, `main.tex:121-123`), Theorem 3.3 (`\label{thm3.3}`,
-`main.tex:240-333`), Theorem 3.4 (`\label{thm4.3}`, `main.tex:337-342`), and Theorem 3.6
-(`main.tex:367-419`) of `arXiv:2507.20347v1`.
+Formalizes Theorem 2.6 (`main.tex:121-123`), Theorem 3.3 (`main.tex:240-333`), Theorem 3.4
+(`main.tex:337-342`), and Theorem 3.6 (`main.tex:367-419`) of `arXiv:2507.20347v1`.
 
 ## Formalization Notes
 
-In `arXiv:2507.20347v1`, Theorems 2.8, 3.3, 3.4, and 3.6 state only `k > 1` connected components
+In `arXiv:2507.20347v1`, Theorems 2.6, 3.3, 3.4, and 3.6 state only `k > 1` connected components
 without excluding the edgeless (null) graph `G = ⊥` (although the proofs of Theorems 3.3 and 3.6 at
 `main.tex:297` and `main.tex:379` explicitly assume `G` is not a null graph). When `G = ⊥`, we have
 `k = n`, so the ambient space `ℂ^{n - k}` is zero-dimensional, every erasure operator has spectral
@@ -547,12 +549,14 @@ theorem IsGraphFrame.erasureSpectralRadius_canonicalDual_eq_one_of_ne_bot {G : S
   exact erasureSpectralRadius_le_of_forall_card_eq Φ (canonicalDual ℂ Φ) zero_le_one
     fun Λ _ ↦ hΦ.clmSpectralRadius_erasureOp_canonicalDual_le_one Λ
 
+omit [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E] in
 /-- For any non-null graph `G ≠ ⊥`, any `L_G(n, n - k)`-frame `Φ`, and any
 `2 ≤ r ≤ Fintype.card V`, the canonical-dual erasure spectral radius equals `1` (Theorem 3.4,
 `main.tex:337-342`). -/
 theorem IsLGFrame.erasureSpectralRadius_canonicalDual_eq_one_of_ne_bot {G : SimpleGraph V}
-    [DecidableRel G.Adj] (hG : G ≠ ⊥) {Φ : V → E} (hΦ : IsLGFrame G Φ) {r : ℕ}
-    (hr2 : 2 ≤ r) (hrn : r ≤ Fintype.card V) :
+    [DecidableRel G.Adj] (hG : G ≠ ⊥)
+    {Φ : V → EuclideanSpace ℂ (Fin (Fintype.card V - Fintype.card G.ConnectedComponent))}
+    (hΦ : IsLGFrame G Φ) {r : ℕ} (hr2 : 2 ≤ r) (hrn : r ≤ Fintype.card V) :
     erasureSpectralRadius Φ (canonicalDual ℂ Φ) r = 1 :=
   hΦ.isGraphFrame.erasureSpectralRadius_canonicalDual_eq_one_of_ne_bot hG hr2 hrn
 
@@ -567,7 +571,7 @@ theorem IsGraphFrame.minErasureSpectralRadius_eq_one_of_ne_bot {G : SimpleGraph 
   · calc minErasureSpectralRadius Φ r
         ≤ erasureSpectralRadius Φ (canonicalDual ℂ Φ) r := minErasureSpectralRadius_le r hcd
       _ = 1 := hΦ.erasureSpectralRadius_canonicalDual_eq_one_of_ne_bot hG hr2 hrn
-  · exact le_minErasureSpectralRadius ⟨canonicalDual ℂ Φ, hcd⟩
+  · exact le_minErasureSpectralRadius ⟨canonicalDual ℂ Φ, mem_dualFrameSet_iff.mpr hcd⟩
       fun Ψ hΨ ↦ hΦ.one_le_erasureSpectralRadius_of_ne_bot hG hΨ hr2 hrn
 
 end NonNullBounds
@@ -1033,33 +1037,41 @@ theorem IsGraphFrame.isSODFrame_canonicalDual_and_exists_ne {G : SimpleGraph V}
     isSODFrame_perturbedDual hG hΦ u₀ hν_orth hr1 hrn,
     perturbedDual_ne_canonicalDual G Φ u₀ hν_ne⟩
 
+omit [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E] in
 /-- For any disconnected non-null graph `G` (`1 < Fintype.card G.ConnectedComponent` and `G ≠ ⊥`),
 any `L_G(n, n - k)`-frame `Φ`, and any `1 ≤ r < Fintype.card V`, the canonical dual frame is a
 non-unique spectrally optimal dual frame of `Φ` for `r`-erasures (Theorem 3.6,
 `main.tex:367-419`). -/
 theorem IsLGFrame.isSODFrame_canonicalDual_and_exists_ne {G : SimpleGraph V}
     [DecidableRel G.Adj] (hdisc : 1 < Fintype.card G.ConnectedComponent) (hG : G ≠ ⊥)
-    {Φ : V → E} (hΦ : IsLGFrame G Φ) {r : ℕ} (hr1 : 1 ≤ r) (hrn : r < Fintype.card V) :
+    {Φ : V → EuclideanSpace ℂ (Fin (Fintype.card V - Fintype.card G.ConnectedComponent))}
+    (hΦ : IsLGFrame G Φ) {r : ℕ} (hr1 : 1 ≤ r) (hrn : r < Fintype.card V) :
     IsSODFrame r Φ (canonicalDual ℂ Φ) ∧
-      ∃ Ψ : V → E, IsSODFrame r Φ Ψ ∧ Ψ ≠ canonicalDual ℂ Φ :=
+      ∃ Ψ : V → EuclideanSpace ℂ (Fin (Fintype.card V - Fintype.card G.ConnectedComponent)),
+        IsSODFrame r Φ Ψ ∧ Ψ ≠ canonicalDual ℂ Φ :=
   hΦ.isGraphFrame.isSODFrame_canonicalDual_and_exists_ne hdisc hG hr1 hrn
 
+omit [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E] in
 /-- For any disconnected non-null graph `G` (`1 < Fintype.card G.ConnectedComponent` and `G ≠ ⊥`)
 and any `L_G(n, n - k)`-frame `Φ`, the canonical dual frame is a non-unique spectrally optimal
-dual frame of `Φ` for both `1`-erasures and `2`-erasures (Theorem 2.8,
+dual frame of `Φ` for both `1`-erasures and `2`-erasures (Theorem 2.6,
 `main.tex:121-123`). -/
 theorem IsLGFrame.isSODFrame_one_and_two_and_exists_ne {G : SimpleGraph V}
     [DecidableRel G.Adj] (hdisc : 1 < Fintype.card G.ConnectedComponent) (hG : G ≠ ⊥)
-    {Φ : V → E} (hΦ : IsLGFrame G Φ) :
+    {Φ : V → EuclideanSpace ℂ (Fin (Fintype.card V - Fintype.card G.ConnectedComponent))}
+    (hΦ : IsLGFrame G Φ) :
     (IsSODFrame 1 Φ (canonicalDual ℂ Φ) ∧
-      ∃ Ψ : V → E, IsSODFrame 1 Φ Ψ ∧ Ψ ≠ canonicalDual ℂ Φ) ∧
+      ∃ Ψ : V → EuclideanSpace ℂ (Fin (Fintype.card V - Fintype.card G.ConnectedComponent)),
+        IsSODFrame 1 Φ Ψ ∧ Ψ ≠ canonicalDual ℂ Φ) ∧
     (IsSODFrame 2 Φ (canonicalDual ℂ Φ) ∧
-      ∃ Ψ : V → E, IsSODFrame 2 Φ Ψ ∧ Ψ ≠ canonicalDual ℂ Φ) := by
+      ∃ Ψ : V → EuclideanSpace ℂ (Fin (Fintype.card V - Fintype.card G.ConnectedComponent)),
+        IsSODFrame 2 Φ Ψ ∧ Ψ ≠ canonicalDual ℂ Φ) := by
   obtain ⟨_, _, _, hcard⟩ := card_bound_of_disconnected_ne_bot hdisc hG
   have hcard3 : 3 ≤ Fintype.card V := by omega
   exact ⟨hΦ.isSODFrame_canonicalDual_and_exists_ne hdisc hG (le_refl 1) (by omega),
     hΦ.isSODFrame_canonicalDual_and_exists_ne hdisc hG (by omega) (by omega)⟩
 
+omit [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E] in
 /-- For any disconnected non-null graph `G` (`1 < Fintype.card G.ConnectedComponent` and `G ≠ ⊥`),
 there exists an `L_G(n, n - k)`-frame `Φ` in `ℂ^{n - k}` whose canonical-dual `r`-erasure spectral
 radius equals `1` for all `2 ≤ r < n` and whose canonical dual is a non-unique `SOD^r` frame for
@@ -1119,10 +1131,11 @@ theorem IsGraphFrame.erasureSpectralRadius_eq_zero_and_unique_of_bot
 `L_G(2, 0)`-frame `Φ`, `erasureSpectralRadius Φ (canonicalDual ℂ Φ) 2 = 0` and the canonical dual
 is the unique dual frame of `Φ`. -/
 theorem nullGraphFinTwo_erasureSpectralRadius_eq_zero
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-    {Φ : Fin 2 → E} (hΦ : IsLGFrame (⊥ : SimpleGraph (Fin 2)) Φ) :
+    {Φ : Fin 2 → EuclideanSpace ℂ
+      (Fin (Fintype.card (Fin 2) - Fintype.card (⊥ : SimpleGraph (Fin 2)).ConnectedComponent))}
+    (hΦ : IsLGFrame (⊥ : SimpleGraph (Fin 2)) Φ) :
     erasureSpectralRadius Φ (canonicalDual ℂ Φ) 2 = 0 ∧
-      ∀ Ψ : Fin 2 → E, IsDualFrame Φ Ψ → Ψ = canonicalDual ℂ Φ :=
+      ∀ Ψ, IsDualFrame Φ Ψ → Ψ = canonicalDual ℂ Φ :=
   hΦ.isGraphFrame.erasureSpectralRadius_eq_zero_and_unique_of_bot 2
 
 /-- Counterexample on the 3-vertex null graph `⊥ : SimpleGraph (Fin 3)` (`k = 3 > 1` connected
@@ -1130,15 +1143,86 @@ components and `r = 2 ∈ [n - 1] \ {1}`): for every `L_G(3, 0)`-frame `Φ`,
 `erasureSpectralRadius Φ (canonicalDual ℂ Φ) 2 = 0 ≠ 1` and the canonical dual is the unique dual
 frame of `Φ`. -/
 theorem nullGraphFinThree_erasureSpectralRadius_eq_zero
-    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
-    {Φ : Fin 3 → E} (hΦ : IsLGFrame (⊥ : SimpleGraph (Fin 3)) Φ) :
+    {Φ : Fin 3 → EuclideanSpace ℂ
+      (Fin (Fintype.card (Fin 3) - Fintype.card (⊥ : SimpleGraph (Fin 3)).ConnectedComponent))}
+    (hΦ : IsLGFrame (⊥ : SimpleGraph (Fin 3)) Φ) :
     1 < Fintype.card (⊥ : SimpleGraph (Fin 3)).ConnectedComponent ∧
       erasureSpectralRadius Φ (canonicalDual ℂ Φ) 2 = 0 ∧
-      ∀ Ψ : Fin 3 → E, IsDualFrame Φ Ψ → Ψ = canonicalDual ℂ Φ := by
+      ∀ Ψ, IsDualFrame Φ Ψ → Ψ = canonicalDual ℂ Φ := by
   refine ⟨?_, hΦ.isGraphFrame.erasureSpectralRadius_eq_zero_and_unique_of_bot 2⟩
   rw [card_connectedComponent_bot (Fin 3), Fintype.card_fin]
   omega
 
+/-- Unconditional existence of a counterexample on `⊥ : SimpleGraph (Fin 3)` showing that
+Theorems 2.6, 3.3, 3.4, and 3.6 fail without the non-null hypothesis `G ≠ ⊥`. -/
+theorem exists_nullGraphFinThree_counterexample :
+    ∃ Φ : Fin 3 → EuclideanSpace ℂ
+        (Fin (Fintype.card (Fin 3) - Fintype.card (⊥ : SimpleGraph (Fin 3)).ConnectedComponent)),
+      IsLGFrame (⊥ : SimpleGraph (Fin 3)) Φ ∧
+      1 < Fintype.card (⊥ : SimpleGraph (Fin 3)).ConnectedComponent ∧
+      erasureSpectralRadius Φ (canonicalDual ℂ Φ) 2 = 0 ∧
+      ∀ Ψ, IsDualFrame Φ Ψ → Ψ = canonicalDual ℂ Φ := by
+  obtain ⟨Φ, hΦ⟩ := exists_isLGFrame (⊥ : SimpleGraph (Fin 3))
+  exact ⟨Φ, hΦ, nullGraphFinThree_erasureSpectralRadius_eq_zero hΦ⟩
+
 end NullGraphCounterexample
+
+/-! ### Non-Vacuity Witness for Disconnected Non-Null Graphs -/
+
+section Witness
+
+/-- Unconditional non-vacuity witness for disconnected non-null graph theorems (`Fin 3` with
+one edge and one isolated vertex): `1 < |π₀(G)|`, `G ≠ ⊥`, an `L_G(3, 1)`-frame `Φ` exists,
+`erasureSpectralRadius Φ (canonicalDual ℂ Φ) 2 = 1`, and the canonical dual is a non-unique
+`SOD^1` and `SOD^2` frame. -/
+theorem exists_disconnected_ne_bot_isLGFrame_witness :
+    ∃ (G : SimpleGraph (Fin 3)) (_ : DecidableRel G.Adj)
+      (Φ : Fin 3 → EuclideanSpace ℂ
+        (Fin (Fintype.card (Fin 3) - Fintype.card G.ConnectedComponent))),
+      1 < Fintype.card G.ConnectedComponent ∧
+      G ≠ ⊥ ∧
+      IsLGFrame G Φ ∧
+      erasureSpectralRadius Φ (canonicalDual ℂ Φ) 2 = 1 ∧
+      (IsSODFrame 1 Φ (canonicalDual ℂ Φ) ∧
+        ∃ Ψ, IsSODFrame 1 Φ Ψ ∧ Ψ ≠ canonicalDual ℂ Φ) ∧
+      (IsSODFrame 2 Φ (canonicalDual ℂ Φ) ∧
+        ∃ Ψ, IsSODFrame 2 Φ Ψ ∧ Ψ ≠ canonicalDual ℂ Φ) := by
+  let G : SimpleGraph (Fin 3) :=
+    { Adj := fun u v ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0)
+      symm := ⟨by
+        rintro u v (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) <;> simp⟩
+      loopless := ⟨by
+        intro u h
+        omega⟩ }
+  let : DecidableRel G.Adj := inferInstanceAs
+    (DecidableRel fun u v : Fin 3 ↦ (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0))
+  have hG : G ≠ ⊥ := by
+    intro h
+    have hadj : G.Adj 0 1 := by simp [G]
+    rw [h] at hadj
+    simp at hadj
+  have hreach2 : ∀ {x y : Fin 3}, G.Reachable x y → (x = 2 ↔ y = 2) := by
+    intro x y hxy
+    rcases hxy with ⟨w⟩
+    induction w with
+    | nil => rfl
+    | @cons u v w hadj _ ih =>
+      have huv : u = 2 ↔ v = 2 := by
+        rcases hadj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+      exact huv.trans ih
+  have hcomp_ne : G.connectedComponentMk 0 ≠ G.connectedComponentMk 2 := by
+    intro heq
+    have h02 : (0 : Fin 3) = 2 ↔ (2 : Fin 3) = 2 :=
+      hreach2 (SimpleGraph.ConnectedComponent.eq.mp heq)
+    simp at h02
+  have hdisc : 1 < Fintype.card G.ConnectedComponent :=
+    Fintype.one_lt_card_iff.mpr ⟨_, _, hcomp_ne⟩
+  obtain ⟨Φ, hΦ⟩ := exists_isLGFrame G
+  have hrad := hΦ.erasureSpectralRadius_canonicalDual_eq_one_of_ne_bot hG
+    (le_refl 2) (by decide)
+  have hsod := hΦ.isSODFrame_one_and_two_and_exists_ne hdisc hG
+  exact ⟨G, inferInstance, Φ, hdisc, hG, hΦ, hrad, hsod⟩
+
+end Witness
 
 end Papers.arxiv_2507_20347

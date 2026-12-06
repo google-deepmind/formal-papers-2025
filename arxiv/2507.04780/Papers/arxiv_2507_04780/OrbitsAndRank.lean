@@ -3,23 +3,11 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi, Marcus
    Hutter, Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic Information Theory
-   Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
+   Approach", arXiv:2507.04780v2, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi,
-Marcus Hutter, and Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic
-Information Theory Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780.
-Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties
-(see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.InformationTheory.Entropy.Shannon
@@ -32,7 +20,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 Formalization of the deterministic dynamical system set-up, candidate preimage sets, exponential
 branching, uniform Shannon entropy baseline, and candidate rank coding from Section II ("Problem
 set-up") of Kamal Dingle, Boumediene Hamzi, Marcus Hutter, and Houman Owhadi, *Retrodicting Chaotic
-Systems: An Algorithmic Information Theory Approach*, `arXiv:2507.04780`
+Systems: An Algorithmic Information Theory Approach*, `arXiv:2507.04780v2`
 (`main_PhysD_revision.tex`).
 
 ## Main declarations
@@ -62,11 +50,11 @@ Systems: An Algorithmic Information Theory Approach*, `arXiv:2507.04780`
 
 ## Source correspondence
 
-In `main_PhysD_revision.tex` (`\label{sec:prob}`, Section II):
-* Eqs. (1)–(4) (lines 155–179): orbit recurrence, forward $n$-step iteration, invertibility under
+In `main_PhysD_revision.tex` (`arXiv:2507.04780v2`, Section II):
+* Eqs. (1)–(4) (lines 182–204): orbit recurrence, forward $n$-step iteration, invertibility under
   injectivity/bijectivity, candidate preimage set $\mathcal{X}_0 = \bar{g}(y)$, surjectivity
   nonemptiness, and $k$-to-$1$ / $2$-to-$1$ exponential branching $|\mathcal{X}_0| = 2^n$.
-* Uniform baseline and rank coding (lines 180–186, 212): base-2 Shannon entropy $\log_2 m$ of the
+* Uniform baseline and rank coding (lines 206–212, 238): base-2 Shannon entropy $\log_2 m$ of the
   uniform distribution on $\mathcal{X}_0$, candidate ranking $1 \le r \le m$, plain rank code length
   $\log_2 r$, and bit savings $\log_2 m - \log_2 r$.
 
@@ -75,7 +63,7 @@ In `main_PhysD_revision.tex` (`\label{sec:prob}`, Section II):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_04780
 
@@ -110,24 +98,25 @@ theorem orbit_mem_of_mapsTo {f : α → α} {X : Set α} (hmaps : Set.MapsTo f X
 
 /-- Candidate starting-state preimage set inside a domain `X : Set α` after `n` iterations of `f`
 terminating at `y`: $\mathcal{X}_0 = \{x \in X \mid f^n(x) = y\}$. -/
+@[nolint defsWithUnderscore]
 def retrodictionCandidatesOn (f : α → α) (X : Set α) (n : ℕ) (y : α) : Set α :=
   {x ∈ X | (f^[n]) x = y}
 
 /-- Definitional unfolding of `retrodictionCandidatesOn`. -/
 lemma retrodictionCandidatesOn_def (f : α → α) (X : Set α) (n : ℕ) (y : α) :
-    retrodictionCandidatesOn f X n y = {x ∈ X | (f^[n]) x = y} := rfl
+    retrodictionCandidatesOn f X n y = {x ∈ X | (f^[n]) x = y} := by rfl
 
 /-- Membership characterization for `retrodictionCandidatesOn`. -/
 @[simp, grind =] lemma mem_retrodictionCandidatesOn_iff {f : α → α} {X : Set α} {n : ℕ}
     {y x : α} : x ∈ retrodictionCandidatesOn f X n y ↔ x ∈ X ∧ (f^[n]) x = y := Iff.rfl
 
 /-- Ambient candidate starting-state preimage set `(f^[n]) ⁻¹' {y}` after `n` iterations of `f`. -/
-def retrodictionCandidates (f : α → α) (n : ℕ) (y : α) : Set α :=
+@[nolint defsWithUnderscore] def retrodictionCandidates (f : α → α) (n : ℕ) (y : α) : Set α :=
   (f^[n]) ⁻¹' {y}
 
 /-- Definitional unfolding of `retrodictionCandidates`. -/
 lemma retrodictionCandidates_def (f : α → α) (n : ℕ) (y : α) :
-    retrodictionCandidates f n y = (f^[n]) ⁻¹' {y} := rfl
+    retrodictionCandidates f n y = (f^[n]) ⁻¹' {y} := by rfl
 
 /-- Membership characterization for `retrodictionCandidates`. -/
 @[simp, grind =] lemma mem_retrodictionCandidates_iff {f : α → α} {n : ℕ} {y x : α} :
@@ -160,7 +149,7 @@ lemma mem_retrodictionCandidatesOn_self (f : α → α) {X : Set α} (n : ℕ) {
 
 /-- Any starting point `x₀` belongs to the ambient `n`-step candidate set of `(f^[n]) x₀`. -/
 lemma mem_retrodictionCandidates_self (f : α → α) (n : ℕ) (x₀ : α) :
-    x₀ ∈ retrodictionCandidates f n ((f^[n]) x₀) := rfl
+    x₀ ∈ retrodictionCandidates f n ((f^[n]) x₀) := by rfl
 
 /-- One-step recursive decomposition of the candidate preimage set on an invariant domain `X`. -/
 theorem retrodictionCandidatesOn_succ {f : α → α} {X : Set α} (hmaps : Set.MapsTo f X X)
@@ -397,13 +386,14 @@ theorem pmfEntropyBase_two_uniformFintype_two_to_one {α : Type*} {f : α → α
 
 /-- Strict rank of `x` within finite candidate set `C` with respect to a scoring function
 `score : α → β`: one plus the number of candidates with strictly lower score. -/
+@[nolint defsWithUnderscore]
 def strictRank {α β : Type*} [LT β] (C : Finset α) (score : α → β) (x : α) : ℕ := by
   classical exact (C.filter (fun z ↦ score z < score x)).card + 1
 
 /-- Definitional unfolding of `strictRank`. -/
 lemma strictRank_def {α β : Type*} [LT β] (C : Finset α) (score : α → β) (x : α) :
     strictRank C score x =
-      by classical exact (C.filter (fun z ↦ score z < score x)).card + 1 := rfl
+      by classical exact (C.filter (fun z ↦ score z < score x)).card + 1 := by rfl
 
 /-- `strictRank` is always at least `1`. -/
 lemma one_le_strictRank {α β : Type*} [LT β] (C : Finset α) (score : α → β) (x : α) :
@@ -427,6 +417,7 @@ theorem strictRank_le_card {α β : Type*} [Preorder β] {C : Finset α} (score 
 
 /-- Deterministic tie-broken rank of `x` within `C`: ranks candidates first by `score` and breaks
 ties by `<` on `α`. -/
+@[nolint defsWithUnderscore]
 def tieBrokenRank {α β : Type*} [LT α] [LT β] (C : Finset α) (score : α → β) (x : α) : ℕ := by
   classical exact (C.filter (fun z ↦ score z < score x ∨ (score z = score x ∧ z < x))).card + 1
 
@@ -434,7 +425,7 @@ def tieBrokenRank {α β : Type*} [LT α] [LT β] (C : Finset α) (score : α �
 lemma tieBrokenRank_def {α β : Type*} [LT α] [LT β] (C : Finset α) (score : α → β) (x : α) :
     tieBrokenRank C score x =
       by classical exact
-        (C.filter (fun z ↦ score z < score x ∨ (score z = score x ∧ z < x))).card + 1 := rfl
+        (C.filter (fun z ↦ score z < score x ∨ (score z = score x ∧ z < x))).card + 1 := by rfl
 
 /-- `tieBrokenRank` is always at least `1`. -/
 lemma one_le_tieBrokenRank {α β : Type*} [LT α] [LT β] (C : Finset α) (score : α → β)
@@ -533,17 +524,17 @@ theorem bijOn_tieBrokenRank {α β : Type*} [LinearOrder α] [LinearOrder β] (C
   exact ⟨x, Finset.mem_coe.mpr hx, rfl⟩
 
 /-- Plain (non-prefix-free) rank code length `log₂ r` in bits. -/
-def plainRankCodeLength (r : ℕ) : ℝ := Real.logb 2 r
+@[nolint defsWithUnderscore] def plainRankCodeLength (r : ℕ) : ℝ := Real.logb 2 r
 
 /-- Definitional unfolding of `plainRankCodeLength`. -/
-lemma plainRankCodeLength_def (r : ℕ) : plainRankCodeLength r = Real.logb 2 r := rfl
+lemma plainRankCodeLength_def (r : ℕ) : plainRankCodeLength r = Real.logb 2 r := by rfl
 
 /-- Bits saved by plain rank coding relative to the uniform baseline over `m` candidates:
 `log₂ m - log₂ r`. -/
-def rankBitsSaved (m r : ℕ) : ℝ := Real.logb 2 m - Real.logb 2 r
+@[nolint defsWithUnderscore] def rankBitsSaved (m r : ℕ) : ℝ := Real.logb 2 m - Real.logb 2 r
 
 /-- Definitional unfolding of `rankBitsSaved`. -/
-lemma rankBitsSaved_def (m r : ℕ) : rankBitsSaved m r = Real.logb 2 m - Real.logb 2 r := rfl
+lemma rankBitsSaved_def (m r : ℕ) : rankBitsSaved m r = Real.logb 2 m - Real.logb 2 r := by rfl
 
 /-- At rank `1`, `plainRankCodeLength 1 = 0`. -/
 @[simp] lemma plainRankCodeLength_one : plainRankCodeLength 1 = 0 := by

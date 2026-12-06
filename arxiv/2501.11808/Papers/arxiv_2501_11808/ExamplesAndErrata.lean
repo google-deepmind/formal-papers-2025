@@ -47,21 +47,21 @@ sign discrepancy in Appendix C (`mainMultiplex.tex:740`).
 ## Source correspondence
 
 * Source preprint: `arXiv:2501.11808` (`mainMultiplex.tex`).
-* Section V.A–B (`Eq. (31)`, `mainMultiplex.tex:479`): quadratic local cost functions
+* Section V.A–B (`Eq. (30)`, `mainMultiplex.tex:478-480`): quadratic local cost functions
   `quadraticAgentCost`, gradient Lipschitz verification (`hasLipschitzGrad_quadraticAgentCost`),
   strict convexity (`strictConvexOn_quadraticAgentCost`), closed-form consensus minimizer
-  (`isMinOn_primalObjective_quadraticAgentCost`), and specialization of Theorem 2
+  (`isMinOn_primalObjective_quadraticAgentCost`), and specialization of Theorem 1
   (`theorem2_quadratic_convergence`).
-* Section V.A (`Fig. multi1`, `mainMultiplex.tex:474-489`): two-layer heterogeneous path network
+* Section V.A (`Fig. 3`, `mainMultiplex.tex:474-489`): two-layer heterogeneous path network
   with layer sizes `3` and `5` (`twoLayerSizes`, `twoLayerHeterogeneousNet`) and two interlayer
   bridges `(0, 0) ↔ (1, 1)` and `(0, 2) ↔ (1, 3)`.
-* Section V.C (`Fig. multi3`, `mainMultiplex.tex:534-553`): two-layer multiplex network with
+* Section V.C (`Fig. 8`, `mainMultiplex.tex:534-553`): two-layer multiplex network with
   `N` replica nodes (`multiplexNetwork`), block supra-Laplacian decomposition
   (`multiplexLaplacian_apply_same_layer`, `multiplexLaplacian_apply_diff_layer`), and cross-layer
   connectivity (`multiplexNetwork_isConnected`).
 * Appendix C (`mainMultiplex.tex:740`): erroneous printed primal right-hand side
   `appendixCPrintedPrimalRhs` with `+` before the gradient term, contrasted against the true
-  Equation `(29)` flow on the single-node network `oneNodeNet` in `appendixC_plus_sign_diverges`.
+  Equation `(28)` flow on the single-node network `oneNodeNet` in `appendixC_plus_sign_diverges`.
 -/
 
 public section
@@ -76,7 +76,8 @@ namespace Papers.arxiv_2501_11808
 section QuadraticCosts
 
 /-- Local quadratic cost function $f(y) = \frac{1}{2} c y^2 + \gamma y$. -/
-@[expose] noncomputable def quadraticAgentCost (c γ y : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def quadraticAgentCost (c γ y : ℝ) : ℝ :=
   (1 / 2 : ℝ) * c * y ^ 2 + γ * y
 
 /-- Definitional expansion of `quadraticAgentCost`. -/
@@ -218,7 +219,8 @@ section TwoLayerExample
 
 /-- Node counts per layer for the heterogeneous two-layer example: 3 nodes in layer 0 and 5
 nodes in layer 1. -/
-@[expose] def twoLayerSizes : Fin 2 → ℕ
+@[expose, nolint defsWithUnderscore]
+def twoLayerSizes : Fin 2 → ℕ
   | 0 => 3
   | 1 => 5
 
@@ -227,7 +229,8 @@ nodes in layer 1. -/
 ($0 \leftrightarrow 1 \leftrightarrow 2 \leftrightarrow 3 \leftrightarrow 4$), coupled by two
 undirected interlayer bridges $(0, 0) \leftrightarrow (1, 1)$ and $(0, 2) \leftrightarrow (1, 3)$
 of weight `D : ℝ`. -/
-@[expose] def twoLayerHeterogeneousNet (D : ℝ) :
+@[expose, nolint defsWithUnderscore]
+def twoLayerHeterogeneousNet (D : ℝ) :
     MultilayerNetwork (Fin 2) (fun h ↦ Fin (twoLayerSizes h)) where
   weight a b :=
     if a.1 = 0 ∧ b.1 = 0 then
@@ -309,7 +312,8 @@ section MultiplexExample
 
 /-- Positive-weight undirected simple graph on vertex type `V` induced by a weight function
 `w : V → V → ℝ`. -/
-@[expose] def singleSimpleGraph {V : Type*} (w : V → V → ℝ) : SimpleGraph V where
+@[expose, nolint defsWithUnderscore]
+def singleSimpleGraph {V : Type*} (w : V → V → ℝ) : SimpleGraph V where
   Adj i j := i ≠ j ∧ (0 < w i j ∨ 0 < w j i)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
@@ -317,7 +321,8 @@ section MultiplexExample
 /-- Two-layer multiplex network on `N` replica nodes per layer with intra-layer weight matrices
 `w₁, w₂ : Fin N → Fin N → ℝ` and diagonal inter-layer coupling weight `D : ℝ` between replica
 nodes `(0, i)` and `(1, i)`. -/
-@[expose] def multiplexNetwork {N : ℕ} (w₁ w₂ : Fin N → Fin N → ℝ) (D : ℝ) :
+@[expose, nolint defsWithUnderscore]
+def multiplexNetwork {N : ℕ} (w₁ w₂ : Fin N → Fin N → ℝ) (D : ℝ) :
     MultilayerNetwork (Fin 2) (fun _ ↦ Fin N) where
   weight a b :=
     if a.1 = b.1 then
@@ -490,14 +495,16 @@ section AppendixCErratum
 
 /-- Primal vector field with a `+` sign in front of the gradient term, capturing the sign
 misprint in the explicit componentwise ODE of Appendix C. -/
-@[expose] noncomputable def appendixCPrintedPrimalRhs
+@[expose, nolint defsWithUnderscore]
+noncomputable def appendixCPrintedPrimalRhs
     {L : Type*} {V : L → Type*} [Fintype L] [DecidableEq L]
     [∀ h, Fintype (V h)] [∀ h, DecidableEq (V h)]
     (net : MultilayerNetwork L V) (f : NodeLayer V → ℝ → ℝ) (Y Λ : Tensor2 V) : Tensor2 V :=
   liftedGrad f Y - multilayerLaplacian net *ᵥ Y - multilayerLaplacian net *ᵥ Λ
 
 /-- Single-layer, single-node multilayer network with zero self-loop weight. -/
-@[expose] def oneNodeNet : MultilayerNetwork Unit (fun _ ↦ Unit) :=
+@[expose, nolint defsWithUnderscore]
+def oneNodeNet : MultilayerNetwork Unit (fun _ ↦ Unit) :=
   ⟨fun _ _ ↦ 0⟩
 
 /-- `oneNodeNet` is undirected. -/

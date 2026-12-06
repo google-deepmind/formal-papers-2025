@@ -1,0 +1,15 @@
+ M Papers/arxiv_2503_22966/DenseNormalizers.lean
+ M Papers/arxiv_2503_22966/FewNonNormalizers.lean
+ M Papers/arxiv_2503_22966/FourNonNormalizers.lean
+ M Papers/arxiv_2503_22966/NonNormalizerCount.lean
+ M Papers/arxiv_2503_22966/PGroupUniqueSubgroup.lean
+ M Papers/arxiv_2503_22966/PrimeOrderChiefSeries.lean
+ M Papers/arxiv_2503_22966/PrimeOrderGroups.lean
+ M Papers/arxiv_2503_22966/PrimeOrderNonSolvable.lean
+ M README.md
+ M formalization.yaml
+ M google-status.yaml
+?? .gemini/
+?? google-audits/2026-12-06-mega-repair.yaml
+OK   /work/paper/formalization.yaml
+Build completed successfully (15264 jobs).

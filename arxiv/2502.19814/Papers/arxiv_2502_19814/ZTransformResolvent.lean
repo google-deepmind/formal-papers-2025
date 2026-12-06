@@ -66,18 +66,21 @@ Nazim I. Mahmudov, *Explicit solution of second-order delayed discrete equations
   `Papers.arxiv_2502_19814.characteristicPoly_mul_zTransform_delayedSin_sub_one`,
   `Papers.arxiv_2502_19814.characteristicPoly_mul_zTransform_delayedSin_sub_nat`,
   `Papers.arxiv_2502_19814.characteristicPoly_mul_zTransform_delayedSin_nat`,
-  `Papers.arxiv_2502_19814.characteristicPoly_mul_zTransform_delayedCos_nat`.
+  `Papers.arxiv_2502_19814.characteristicPoly_mul_zTransform_delayedCos_nat`,
+  `Papers.arxiv_2502_19814.zTransform_delayedSin_sub_one_eq_inverse`,
+  `Papers.arxiv_2502_19814.zTransform_delayedSin_sub_nat_eq_inverse`,
+  `Papers.arxiv_2502_19814.zTransform_delayedCos_nat_eq_inverse`.
 
 ## Source correspondence
 
 Anchored to compiled `main.tex`:
 - Section 2 Lemma 2(5) (lines 238–245): `not_zTransform_choose_zero` (together with
-  `Analysis.zTransform_choose_sub_one` in `PaperLib.Analysis.ZTransform.Basic`).
+  `Analysis.zTransform_choose_sub_one` in `PaperLib.Analysis.ZTransform.BasicExt`).
 - Section 2 Lemma 4 (lines 450–465): `discrete_gronwall_sum`, `not_discrete_gronwall_paper`.
-- Section 2 Lemma 5 (`\label{lem:2}`, lines 467–498): `add_zPow_inv_smul_pow`,
+- Section 2 Lemma 5 (lines 467–498): `add_zPow_inv_smul_pow`,
   `delayShiftOp_iterate_eq_sum_determiningMatrix`, `not_delayShiftOp_trunc_paper`,
   `not_polynomial_trunc_paper`, and the resolvent $\mathcal{Z}$-transform identities.
-- Section 2 Lemma 7 (`\label{lem:eb}`, lines 642–827): `isDelayedDiscreteSol_volterra_eq`,
+- Section 2 Lemma 7 (lines 642–827): `isDelayedDiscreteSol_volterra_eq`,
   `IsDelayedDiscreteSol.isExpBounded`.
 
 ## Formalization Notes
@@ -87,15 +90,19 @@ Anchored to compiled `main.tex`:
   true inverse transform is `\delta(0, t)`.
 - Section 2, Lemma 4 (lines 450–465): the product factor is written `\prod_{i=j+1}^{t-1}
   (1 + a(j) f(i))` instead of `\prod_{i=j+1}^{t-1} (1 + a(i) f(i))` (counterexample in
-  `not_discrete_gronwall_paper`).
+  `not_discrete_gronwall_paper`), and nonnegativity `0 ≤ a t`, `0 ≤ f t` is implicitly assumed
+  (required for the inequality and satisfied in Lemma 7).
 - Section 2, Lemma 5 (lines 471–474): the summation restriction `i(m + 1) \le t` prematurely
   truncates both `(A + B \sigma^{-m})^t` (alongside the `Q(t + 1 - im; i)` index typo) and
   `(A + B z^{-m})^t = \sum_{i=0}^t z^{-im} Q(t + 1; i)` (counterexamples in
   `not_delayShiftOp_trunc_paper` and `not_polynomial_trunc_paper`; the proof on line 524 uses
-  `0 \le i \le t`).
+  `0 \le i \le t`). Identities (3)–(5) are formalized both multiplicatively
+  (`characteristicPoly_mul_zTransform_*`) and via `Ring.inverse` (`zTransform_*_eq_inverse`).
+- Section 2, Lemma 7 proof (lines 701–716): the intermediate discrete Volterra summation weight
+  written `(t - j)` in `main.tex` is `(t - 1 - j)` (`isDelayedDiscreteSol_volterra_eq`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_19814
 
@@ -464,6 +471,7 @@ theorem add_zPow_inv_smul_pow {𝕜 R : Type*} [Field 𝕜] [Ring R] [Algebra �
 
 /-- One-step delayed linear operator `(L_{A, B, m} x)(s) = A • x(s) + B • x(s - m)` on `ℤ → E`
 (Lemma 5, identity 1). -/
+@[expose]
 def delayShiftOp {R E : Type*} [Semiring R] [AddCommGroup E] [Module R E]
     (A B : R) (m : ℕ) (x : ℤ → E) (s : ℤ) : E :=
   A • x s + B • x (s - m)
@@ -632,6 +640,7 @@ theorem isExpBounded_delayedCos_nat (A B : R) (m : ℕ) :
   exact (norm_delayedCos_le A B m t).trans (delayedCosBound_le_pow A B m t)
 
 /-- Characteristic matrix polynomial `(z - 1)^2 I + A + z^{-m} B` in a normed `ℝ`-algebra. -/
+@[expose]
 noncomputable def characteristicPoly [NormedAlgebra ℝ R] (A B : R) (m : ℕ) (z : ℝ) : R :=
   ((z - 1) ^ 2) • (1 : R) + A + (z ^ m)⁻¹ • B
 
@@ -916,6 +925,85 @@ theorem characteristicPoly_mul_zTransform_delayedCos_nat
     congr 1
   rw [hcos_eq, mul_smul_comm,
     characteristicPoly_mul_zTransform_delayedSin_nat A B hm hz, smul_smul, mul_comm (z - 1) z]
+
+omit [NormOneClass R] in
+private lemma isUnit_characteristicPoly_of_four_lt [NormedAlgebra ℝ R] [CompleteSpace R]
+    (A B : R) (m : ℕ) {z : ℝ} (hz : max 2 (4 * (1 + ‖A‖ + ‖B‖)) < z) :
+    IsUnit (characteristicPoly A B m z) := by
+  refine isUnit_characteristicPoly A B m ?_
+  have hle : max 2 (2 + ‖A‖ + ‖B‖) ≤ max 2 (4 * (1 + ‖A‖ + ‖B‖)) :=
+    max_le_max_left 2 (by linarith [norm_nonneg A, norm_nonneg B])
+  exact hle.trans_lt hz
+
+/-- **Lemma 5, identity (3) (inverse form)**: for `1 ≤ m` and `max 2 (4 * (1 + ‖A‖ + ‖B‖)) < z`,
+`\mathcal{Z}\{t \mapsto \mathrm{Sin}^{A,B}(t - 1)\}(z) = (characteristicPoly A B m z)⁻¹`. -/
+theorem zTransform_delayedSin_sub_one_eq_inverse [NormedAlgebra ℝ R] [CompleteSpace R]
+    (A B : R) {m : ℕ} (hm : 1 ≤ m) {z : ℝ} (hz : max 2 (4 * (1 + ‖A‖ + ‖B‖)) < z) :
+    Analysis.zTransform (fun t : ℕ ↦ delayedSin A B m ((t : ℤ) - 1)) z =
+      Ring.inverse (characteristicPoly A B m z) := by
+  rcases isUnit_characteristicPoly_of_four_lt A B m hz with ⟨u, hu_eq⟩
+  have hinv : Ring.inverse (characteristicPoly A B m z) * characteristicPoly A B m z = 1 := by
+    rw [← hu_eq, Ring.inverse_unit, Units.inv_mul]
+  have hmul := characteristicPoly_mul_zTransform_delayedSin_sub_one A B hm hz
+  calc
+    Analysis.zTransform (fun t : ℕ ↦ delayedSin A B m ((t : ℤ) - 1)) z
+        = 1 * Analysis.zTransform (fun t : ℕ ↦ delayedSin A B m ((t : ℤ) - 1)) z :=
+          (one_mul _).symm
+    _ = (Ring.inverse (characteristicPoly A B m z) * characteristicPoly A B m z) *
+          Analysis.zTransform (fun t : ℕ ↦ delayedSin A B m ((t : ℤ) - 1)) z := by rw [hinv]
+    _ = Ring.inverse (characteristicPoly A B m z) *
+          (characteristicPoly A B m z *
+            Analysis.zTransform (fun t : ℕ ↦ delayedSin A B m ((t : ℤ) - 1)) z) :=
+          mul_assoc _ _ _
+    _ = Ring.inverse (characteristicPoly A B m z) := by rw [hmul, mul_one]
+
+/-- **Lemma 5, identity (4) (inverse form)**: for `1 ≤ m`, `k : ℕ`, and
+`max 2 (4 * (1 + ‖A‖ + ‖B‖)) < z`,
+`\mathcal{Z}\{t \mapsto \mathrm{Sin}^{A,B}(t - k - 1)\}(z) =
+  (z ^ k)⁻¹ • (characteristicPoly A B m z)⁻¹`. -/
+theorem zTransform_delayedSin_sub_nat_eq_inverse [NormedAlgebra ℝ R] [CompleteSpace R]
+    (A B : R) {m : ℕ} (hm : 1 ≤ m) (k : ℕ) {z : ℝ} (hz : max 2 (4 * (1 + ‖A‖ + ‖B‖)) < z) :
+    Analysis.zTransform (fun t : ℕ ↦ delayedSin A B m ((t : ℤ) - k - 1)) z =
+      (z ^ k)⁻¹ • Ring.inverse (characteristicPoly A B m z) := by
+  rcases isUnit_characteristicPoly_of_four_lt A B m hz with ⟨u, hu_eq⟩
+  have hinv : Ring.inverse (characteristicPoly A B m z) * characteristicPoly A B m z = 1 := by
+    rw [← hu_eq, Ring.inverse_unit, Units.inv_mul]
+  have hmul := characteristicPoly_mul_zTransform_delayedSin_sub_nat A B hm k hz
+  calc
+    Analysis.zTransform (fun t : ℕ ↦ delayedSin A B m ((t : ℤ) - k - 1)) z
+        = 1 * Analysis.zTransform (fun t : ℕ ↦ delayedSin A B m ((t : ℤ) - k - 1)) z :=
+          (one_mul _).symm
+    _ = (Ring.inverse (characteristicPoly A B m z) * characteristicPoly A B m z) *
+          Analysis.zTransform (fun t : ℕ ↦ delayedSin A B m ((t : ℤ) - k - 1)) z := by rw [hinv]
+    _ = Ring.inverse (characteristicPoly A B m z) *
+          (characteristicPoly A B m z *
+            Analysis.zTransform (fun t : ℕ ↦ delayedSin A B m ((t : ℤ) - k - 1)) z) :=
+          mul_assoc _ _ _
+    _ = (z ^ k)⁻¹ • Ring.inverse (characteristicPoly A B m z) := by
+          rw [hmul, mul_smul_comm, mul_one]
+
+/-- **Lemma 5, identity (5) (inverse form)**: for `1 ≤ m` and `max 2 (4 * (1 + ‖A‖ + ‖B‖)) < z`,
+`\mathcal{Z}\{t \mapsto \mathrm{Cos}^{A,B}(t)\}(z) =
+  (z * (z - 1)) • (characteristicPoly A B m z)⁻¹`. -/
+theorem zTransform_delayedCos_nat_eq_inverse [NormedAlgebra ℝ R] [CompleteSpace R]
+    (A B : R) {m : ℕ} (hm : 1 ≤ m) {z : ℝ} (hz : max 2 (4 * (1 + ‖A‖ + ‖B‖)) < z) :
+    Analysis.zTransform (fun t : ℕ ↦ delayedCos A B m t) z =
+      (z * (z - 1)) • Ring.inverse (characteristicPoly A B m z) := by
+  rcases isUnit_characteristicPoly_of_four_lt A B m hz with ⟨u, hu_eq⟩
+  have hinv : Ring.inverse (characteristicPoly A B m z) * characteristicPoly A B m z = 1 := by
+    rw [← hu_eq, Ring.inverse_unit, Units.inv_mul]
+  have hmul := characteristicPoly_mul_zTransform_delayedCos_nat A B hm hz
+  calc
+    Analysis.zTransform (fun t : ℕ ↦ delayedCos A B m t) z
+        = 1 * Analysis.zTransform (fun t : ℕ ↦ delayedCos A B m t) z := (one_mul _).symm
+    _ = (Ring.inverse (characteristicPoly A B m z) * characteristicPoly A B m z) *
+          Analysis.zTransform (fun t : ℕ ↦ delayedCos A B m t) z := by rw [hinv]
+    _ = Ring.inverse (characteristicPoly A B m z) *
+          (characteristicPoly A B m z *
+            Analysis.zTransform (fun t : ℕ ↦ delayedCos A B m t) z) :=
+          mul_assoc _ _ _
+    _ = (z * (z - 1)) • Ring.inverse (characteristicPoly A B m z) := by
+          rw [hmul, mul_smul_comm, mul_one]
 
 end ResolventIdentities
 

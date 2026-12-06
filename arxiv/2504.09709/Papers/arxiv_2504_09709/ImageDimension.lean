@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2504_09709.IdempotenceAndSpectrum
+public import Papers.arxiv_2504_09709.QIntegers
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.NormNum
@@ -325,6 +326,7 @@ theorem finrank_range_dynkinLeftMul_of_not_rootOfUnity (k : Type*) [Field k] {n 
 
 /-- The finset of subsets `I ⊆ [n - 1]` whose associated composition `comp(I)` contains no
 multiple of `p`. -/
+@[nolint defsWithUnderscore]
 def goodSubsets (p n : ℕ) : Finset (Finset (Fin (n - 1))) :=
   Finset.univ.filter fun I : Finset (Fin (n - 1)) ↦
     ∀ v ∈ DualEquivalence.descentSetToComp n I, ¬ p ∣ (v : ℕ)

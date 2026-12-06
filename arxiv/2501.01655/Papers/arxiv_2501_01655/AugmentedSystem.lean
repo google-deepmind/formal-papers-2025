@@ -20,66 +20,66 @@ squares problems with linear equality constraints"* (`arXiv:2501.01655v1`), unde
 axioms, developing the Lagrange multiplier formulation, symmetric $3 \times 3$ block augmented KKT
 system, and concrete `Fin 3` benchmark witnesses for the classical LSE methods:
 
-1. **Lagrangian and primal gradient stationarity (`Papers.«arxiv-2501.01655».lseLagrangian`,
-   `Papers.«arxiv-2501.01655».hasGradientAt_lseLagrangian`,
-   `Papers.«arxiv-2501.01655».gradient_lseLagrangian_eq_zero_iff`)**: quadratic Lagrangian
+1. **Lagrangian and primal gradient stationarity (`Papers.arxiv_2501_01655.lseLagrangian`,
+   `Papers.arxiv_2501_01655.hasGradientAt_lseLagrangian`,
+   `Papers.arxiv_2501_01655.gradient_lseLagrangian_eq_zero_iff`)**: quadratic Lagrangian
    $f(x, \lambda) = \frac{1}{2}\|A x - b\|_2^2 + \langle \lambda, d - C x\rangle$ and Fréchet
    gradient stationarity $\nabla_x f(x, \lambda) = A^{\mathsf{T}} A x - A^{\mathsf{T}} b -
    C^{\mathsf{T}} \lambda = 0$.
-2. **Symmetric $3 \times 3$ augmented KKT system (`Papers.«arxiv-2501.01655».lseAugmentedMatrix`,
-   `Papers.«arxiv-2501.01655».isStrictLSESol_iff_exists_lseAugmentedMatrix`,
-   `Papers.«arxiv-2501.01655».isUnit_lseAugmentedMatrix_iff`)**: block symmetry, homogeneous
+2. **Symmetric $3 \times 3$ augmented KKT system (`Papers.arxiv_2501_01655.lseAugmentedMatrix`,
+   `Papers.arxiv_2501_01655.isStrictLSESol_iff_exists_lseAugmentedMatrix`,
+   `Papers.arxiv_2501_01655.isUnit_lseAugmentedMatrix_iff`)**: block symmetry, homogeneous
    kernel decoupling, unconditional KKT optimality equivalence for `IsStrictLSESol`, and sharp
    nonsingularity characterization under full column rank of
    $\begin{pmatrix} A \\ C \end{pmatrix}$ and full row rank of $C$.
 3. **Non-degenerate `Fin 3` benchmark witnesses
-   (`Papers.«arxiv-2501.01655».exists_strictLSE_classical_methods_fin_three`,
-   `Papers.«arxiv-2501.01655».exists_not_isStrictLSESol_fin_three`)**: joint satisfiability of
+   (`Papers.arxiv_2501_01655.exists_strictLSE_classical_methods_fin_three`,
+   `Papers.arxiv_2501_01655.exists_not_isStrictLSESol_fin_three`)**: joint satisfiability of
    unique `IsStrictLSESol`, null-space substitution, direct elimination, and nonsingular symmetric
    `lseAugmentedMatrix` on a coupled $m = 2, n = 3, p = 1$ system, paired with a negative
    separation witness.
 
 ## Main declarations
 
-- `Papers.«arxiv-2501.01655».lseLagrangian`,
-  `Papers.«arxiv-2501.01655».lseLagrangian_add`,
-  `Papers.«arxiv-2501.01655».hasGradientAt_lseLagrangian`,
-  `Papers.«arxiv-2501.01655».gradient_lseLagrangian_eq_zero_iff`.
-- `Papers.«arxiv-2501.01655».lseAugmentedMatrix`,
-  `Papers.«arxiv-2501.01655».isSymm_lseAugmentedMatrix`,
-  `Papers.«arxiv-2501.01655».lseAugmentedMatrix_mulVec_eq_zero_iff`,
-  `Papers.«arxiv-2501.01655».isStrictLSESol_iff_kkt`,
-  `Papers.«arxiv-2501.01655».isStrictLSESol_iff_exists_lseAugmentedMatrix`,
-  `Papers.«arxiv-2501.01655».isStrictLSESol_iff_exists_mulVec_lseAugmentedMatrix`,
-  `Papers.«arxiv-2501.01655».isUnit_lseAugmentedMatrix_iff`.
-- `Papers.«arxiv-2501.01655».exists_strictLSE_classical_methods_fin_three`,
-  `Papers.«arxiv-2501.01655».exists_not_isStrictLSESol_fin_three`.
+- `Papers.arxiv_2501_01655.lseLagrangian`,
+  `Papers.arxiv_2501_01655.lseLagrangian_add`,
+  `Papers.arxiv_2501_01655.hasGradientAt_lseLagrangian`,
+  `Papers.arxiv_2501_01655.gradient_lseLagrangian_eq_zero_iff`.
+- `Papers.arxiv_2501_01655.lseAugmentedMatrix`,
+  `Papers.arxiv_2501_01655.isSymm_lseAugmentedMatrix`,
+  `Papers.arxiv_2501_01655.lseAugmentedMatrix_mulVec_eq_zero_iff`,
+  `Papers.arxiv_2501_01655.isStrictLSESol_iff_kkt`,
+  `Papers.arxiv_2501_01655.isStrictLSESol_iff_exists_lseAugmentedMatrix`,
+  `Papers.arxiv_2501_01655.isStrictLSESol_iff_exists_mulVec_lseAugmentedMatrix`,
+  `Papers.arxiv_2501_01655.isUnit_lseAugmentedMatrix_iff`.
+- `Papers.arxiv_2501_01655.exists_strictLSE_classical_methods_fin_three`,
+  `Papers.arxiv_2501_01655.exists_not_isStrictLSESol_fin_three`.
 
 ## Source correspondence
 
 - `manuscript.tex` (`arXiv:2501.01655v1`), Section 2.3:
-  - `\label{LSE_aug}` (lines 265–287):
-    `Papers.«arxiv-2501.01655».lseLagrangian`,
-    `Papers.«arxiv-2501.01655».lseLagrangian_def`,
-    `Papers.«arxiv-2501.01655».lseLagrangian_add`,
-    `Papers.«arxiv-2501.01655».hasGradientAt_lseLagrangian`,
-    `Papers.«arxiv-2501.01655».gradient_lseLagrangian_eq_zero_iff`,
-    `Papers.«arxiv-2501.01655».lseAugmentedMatrix`,
-    `Papers.«arxiv-2501.01655».lseAugmentedMatrix_def`,
-    `Papers.«arxiv-2501.01655».isSymm_lseAugmentedMatrix`,
-    `Papers.«arxiv-2501.01655».lseAugmentedMatrix_mulVec`,
-    `Papers.«arxiv-2501.01655».lseAugmentedMatrix_mulVec_eq_iff`,
-    `Papers.«arxiv-2501.01655».lseAugmentedMatrix_mulVec_eq_zero_iff`,
-    `Papers.«arxiv-2501.01655».isStrictLSESol_iff_kkt`,
-    `Papers.«arxiv-2501.01655».isStrictLSESol_iff_exists_lseAugmentedMatrix`,
-    `Papers.«arxiv-2501.01655».isStrictLSESol_iff_exists_mulVec_lseAugmentedMatrix`,
-    `Papers.«arxiv-2501.01655».isUnit_lseAugmentedMatrix_iff`.
+  - Eq. (2.8) (lines 265–287):
+    `Papers.arxiv_2501_01655.lseLagrangian`,
+    `Papers.arxiv_2501_01655.lseLagrangian_def`,
+    `Papers.arxiv_2501_01655.lseLagrangian_add`,
+    `Papers.arxiv_2501_01655.hasGradientAt_lseLagrangian`,
+    `Papers.arxiv_2501_01655.gradient_lseLagrangian_eq_zero_iff`,
+    `Papers.arxiv_2501_01655.lseAugmentedMatrix`,
+    `Papers.arxiv_2501_01655.lseAugmentedMatrix_def`,
+    `Papers.arxiv_2501_01655.isSymm_lseAugmentedMatrix`,
+    `Papers.arxiv_2501_01655.lseAugmentedMatrix_mulVec`,
+    `Papers.arxiv_2501_01655.lseAugmentedMatrix_mulVec_eq_iff`,
+    `Papers.arxiv_2501_01655.lseAugmentedMatrix_mulVec_eq_zero_iff`,
+    `Papers.arxiv_2501_01655.isStrictLSESol_iff_kkt`,
+    `Papers.arxiv_2501_01655.isStrictLSESol_iff_exists_lseAugmentedMatrix`,
+    `Papers.arxiv_2501_01655.isStrictLSESol_iff_exists_mulVec_lseAugmentedMatrix`,
+    `Papers.arxiv_2501_01655.isUnit_lseAugmentedMatrix_iff`.
 
 ## Formalization notes
 
-- **Section 2.3, lines 274–287**: the augmented system `(2.6)` uses $C^{\mathsf{T}}, C$ for the
+- **Section 2.3, lines 274–287**: the augmented system Eq. (2.8) uses $C^{\mathsf{T}}, C$ for the
   constraint blocks, with nonsingularity characterized by
-  `Papers.«arxiv-2501.01655».isUnit_lseAugmentedMatrix_iff`.
+  `Papers.arxiv_2501_01655.isUnit_lseAugmentedMatrix_iff`.
 -/
 
 public section

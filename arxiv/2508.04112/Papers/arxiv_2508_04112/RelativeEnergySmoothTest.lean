@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,9 +48,8 @@ general `L^1` fluxes/sources).
 
 ## Source correspondence
 
-* Section 1, Section 2.1 (`ssec:bica`), Section 2.2 (`thm:convergence_mixed`), and Section 3
-  (`thm:convergence_spatial_odd`, `thm:convergence_kawahara`, `thm:convergence_spatial_even`,
-  `thm:convergence_kuramoto_sivashinsky`): weak balance pairing and time integration-by-parts for
+* Section 1, Section 2.1, Section 2.2 (Theorem 2.1), and Section 3 (Theorems 3.2, 3.3, 3.5, and
+  3.7): weak balance pairing and time integration-by-parts for
   smooth-approximable test fields in the Dafermos relative-energy method.
 
 ## Formalization notes

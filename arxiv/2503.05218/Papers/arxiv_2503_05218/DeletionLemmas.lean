@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyang Guo, Klas Markström, "Density
-   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218,
+   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218v1,
    https://arxiv.org/abs/2503.05218, DOI: https://doi.org/10.1002/jgt.70079. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the three vertex-deletion density lemmas from Section 3 of Mingyang Guo and
 Klas Markström, *Density conditions for $k$ vertex-disjoint triangles in tripartite graphs*
-(`arXiv:2503.05218`, DOI `10.1002/jgt.70079`), together with induced-subgraph density bridges.
+(`arXiv:2503.05218v1`, DOI `10.1002/jgt.70079`), together with induced-subgraph density bridges.
 
 ## Main declarations
 
@@ -40,9 +40,9 @@ Klas Markström, *Density conditions for $k$ vertex-disjoint triangles in tripar
 ## Source correspondence
 
 Corresponds to `arxiv.tex:307-470`:
-- `arxiv.tex:307-321, 323-388`: `Lemma \ref{delete1}` (`edgeDensity_delete_two_parts`)
-- `arxiv.tex:390-403, 407-435`: `Lemma \ref{delete2}` (`edgeDensity_delete_one_part`)
-- `arxiv.tex:439-450, 452-470`: `Lemma \ref{delete3}` (`edgeDensity_delete_balanced`,
+- `arxiv.tex:307-321, 323-388`: `Lemma 3.1` (`edgeDensity_delete_two_parts`)
+- `arxiv.tex:390-403, 407-435`: `Lemma 3.2` (`edgeDensity_delete_one_part`)
+- `arxiv.tex:439-450, 452-470`: `Lemma 3.3` (`edgeDensity_delete_balanced`,
   `edgeDensity_delete_balanced_of_perm`)
 -/
 

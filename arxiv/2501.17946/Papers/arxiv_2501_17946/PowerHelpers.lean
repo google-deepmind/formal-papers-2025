@@ -52,7 +52,7 @@ coordinate partial-derivative chain rules and complete-integrability bridges on 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_17946
 
@@ -64,6 +64,7 @@ open scoped ContDiff Topology
 section PosPow
 
 /-- Truncated positive real power: `x ^ p` for `0 < x`, and `0` for `x ≤ 0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def posPow (p x : ℝ) : ℝ := if 0 < x then x ^ p else 0
 
 /-- Definitional unfolding of `posPow`. -/
@@ -204,7 +205,7 @@ section SignedOrAbsRpow
 
 /-- Signed real power for integer exponents (`x ^ p`), and `|x| ^ p` for non-integer real
 exponents `p`. -/
-noncomputable def signedOrAbsRpow (p x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def signedOrAbsRpow (p x : ℝ) : ℝ :=
   @ite ℝ (∃ m : ℤ, (m : ℝ) = p) (Classical.propDecidable _) (x ^ p) (|x| ^ p)
 
 /-- Definitional unfolding of `signedOrAbsRpow`. -/

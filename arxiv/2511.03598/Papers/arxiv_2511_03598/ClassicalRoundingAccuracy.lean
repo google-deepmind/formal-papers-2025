@@ -18,7 +18,7 @@ public import Papers.arxiv_2511_03598.AdaptiveRounding
 /-!
 # Iterated Kronecker Unfoldings, Classical TT-Rounding Accuracy, and Adaptive Range Finder
 
-Formalizes the `(d - k + 1)`-factor iterated Kronecker-lift unfoldings of Equations (2.3) and
+Formalizes the `(d - k + 1)`-factor iterated Kronecker-lift unfoldings of Equations (2.4) and
 (3.2), the singular-value tail Pythagorean identity, exactness, and relative Frobenius-error bounds
 for classical TT-rounding (Algorithm 1, `ttRoundingFixedRank`, `ttRounding`, `ttRoundingFrob`), and
 the full Adaptive Randomized Range Finder loop (Algorithm 2) from Sections 2.1, 2.3–2.4, and 3.1
@@ -29,7 +29,7 @@ under standard Lean axioms.
 
 - `TTMidIdx`, `suffixCoreKronChain`, `ttUnfold_eval_eq_iterated_kronecker`,
   `krpPartialContractionsRL_eq_iterated_kronecker`: iterated Kronecker-lift suffix product for
-  `\label{eq:unfold_2}` and `\label{eq:partial_seq1}`.
+  Equations (2.4) and (3.2) (`main.tex:126-130, 205-209`).
 - `compressLRStateAt`, `compressLRRankL`, `compressLRRankR`, `compressLRRMat`,
   `frobeniusNorm_sq_sub_ttRoundingFixedRank`, `eval_ttRoundingFixedRank_eq_of_rank_le`,
   `frobeniusNorm_sub_ttRounding_le`, `frobeniusNorm_sub_ttRounding_le_maxCoreRank`,
@@ -56,11 +56,12 @@ namespace Papers.arxiv_2511_03598
 open Matrix TensorTrain
 open scoped Kronecker Matrix.Norms.Frobenius InnerProductSpace
 
-/-! ### 1. Iterated Kronecker suffix chain for Equations (2.3) and (3.2) -/
+/-! ### 1. Iterated Kronecker suffix chain for Equations (2.4) and (3.2) -/
 
 section IteratedKroneckerChain
 
 /-- Index tuple across modes `j, j + 1, …, s - 1` inside `Fin d` (`s ≤ d`). -/
+@[nolint defsWithUnderscore]
 abbrev TTMidIdx {d : ℕ} (n : Fin d → ℕ) (j s : ℕ) (hs : s ≤ d) : Type :=
   (t : Fin (s - j)) → Fin (n ⟨j + t.1, by omega⟩)
 
@@ -76,6 +77,7 @@ private def midIdxCongr {d : ℕ} (n : Fin d → ℕ) {j s₁ s₂ : ℕ} (hs₁
   right_inv _ := funext fun _ ↦ Fin.ext rfl
 
 /-- Split `TTMidIdx n j (m + 1)` into mode `m` and `TTMidIdx n j m`. -/
+@[nolint defsWithUnderscore]
 def midIdxSnocEquiv {d : ℕ} (n : Fin d → ℕ) (j m : ℕ) (hjm : j ≤ m) (hm : m < d) :
     TTMidIdx n j (m + 1) hm ≃ Fin (n ⟨m, hm⟩) × TTMidIdx n j m hm.le where
   toFun I :=
@@ -93,6 +95,7 @@ def midIdxSnocEquiv {d : ℕ} (n : Fin d → ℕ) (j m : ℕ) (hjm : j ≤ m) (h
 
 /-- Column equivalence merging `((Fin rR × Fin (n m)) × TTMidIdx n j m)` with
 `Fin rR × TTMidIdx n j (m + 1)`. -/
+@[nolint defsWithUnderscore]
 def midLiftColEquiv {d : ℕ} (n : Fin d → ℕ) (rR j m : ℕ) (hjm : j ≤ m) (hm : m < d) :
     Fin rR × TTMidIdx n j (m + 1) hm ≃
       (Fin rR × Fin (n ⟨m, hm⟩)) × TTMidIdx n j m hm.le :=
@@ -100,6 +103,7 @@ def midLiftColEquiv {d : ℕ} (n : Fin d → ℕ) (rR j m : ℕ) (hjm : j ≤ m)
     (Equiv.prodAssoc _ _ _).symm
 
 /-- Equivalence merging `TTSuffixIdx n m × TTMidIdx n j m` with `TTSuffixIdx n j`. -/
+@[nolint defsWithUnderscore]
 def suffixMidEquiv {d : ℕ} (n : Fin d → ℕ) (j m : ℕ) (hjm : j ≤ m) (hm : m ≤ d) :
     TTSuffixIdx n j ≃ TTSuffixIdx n m × TTMidIdx n j m hm where
   toFun I :=
@@ -121,6 +125,7 @@ def suffixMidEquiv {d : ℕ} (n : Fin d → ℕ) (j m : ℕ) (hjm : j ≤ m) (hm
     (funext fun t ↦ Fin.ext (by simp))
 
 /-- Single Kronecker-lifted core factor `H(X_m) ⊗ I_{n_{m-1}} ⊗ ⋯ ⊗ I_{n_j}`. -/
+@[nolint defsWithUnderscore]
 def suffixLiftFactor {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ} {R : Type*} [CommSemiring R]
     (T : TTDecomposition d n r R) (j m : ℕ) (hjm : j ≤ m) (hm : m < d) :
     Matrix (Fin (r ⟨m, by omega⟩) × TTMidIdx n j m hm.le)
@@ -130,6 +135,7 @@ def suffixLiftFactor {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ} {R 
     id (midLiftColEquiv n (r ⟨m + 1, by omega⟩) j m hjm hm)
 
 /-- Iterated Kronecker-lifted core product from mode `j` through `s - 1` (`j ≤ s ≤ d`). -/
+@[nolint defsWithUnderscore]
 def suffixCoreKronChain {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ} {R : Type*}
     [CommSemiring R] (T : TTDecomposition d n r R) (j : ℕ)
     (s : ℕ) (hjs : j ≤ s) (hs : s ≤ d) :
@@ -300,7 +306,7 @@ theorem suffixHorizUnfold_eq_suffixCoreKronChain {d : ℕ} {n : Fin d → ℕ} {
     (fun h ↦ absurd (Finset.mem_univ _) h)]
   simp
 
-/-- **Equation (2.3) (`\label{eq:unfold_2}`, `main.tex:126-130`)**:
+/-- **Equation (2.4) (`main.tex:126-130`)**:
 iterated `(d - k + 1)`-factor Kronecker-lift factorization of the mode-`(k + 1)` unfolding
 `ttUnfold (k + 1) hk T.eval`. -/
 theorem ttUnfold_eval_eq_iterated_kronecker {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
@@ -322,7 +328,7 @@ theorem ttUnfold_eval_eq_iterated_kronecker {d : ℕ} {n : Fin d → ℕ} {r : F
   have hβ := congr_fun (congr_fun hsuf (β, fun t ↦ False.elim (by have := t.2; omega))) I₂
   simpa only [submatrix_apply, id_eq] using hβ
 
-/-- **Equation (3.2) (`\label{eq:partial_seq1}`, `main.tex:205-209`)**:
+/-- **Equation (3.2) (`main.tex:205-209`)**:
 right-to-left KRP partial contraction `W_s = krpPartialContractionsRL T Ω s hs` equals the
 iterated Kronecker-lift chain `suffixCoreKronChain T s d` multiplied by `suffixKRP Ω s`. -/
 theorem krpPartialContractionsRL_eq_iterated_kronecker {d ℓ : ℕ} {n : Fin d → ℕ}
@@ -404,6 +410,7 @@ private lemma tt_sigma_cores_acc {d : ℕ} {n : Fin d → ℕ}
 
 /-- Recursive state `(r_curr, T_curr)` reached at mode `target` (`target + 1 < d`) along
 `compressLRAux`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressLRStateAt {d : ℕ} (n : Fin d → ℕ) (sel : LocalRankSelector d) :
     (m : ℕ) → (r : Fin (d + 1) → ℕ) → TTDecomposition d n r ℝ →
     (target : ℕ) → (ht : target + 1 < d) → (hmt : m ≤ target) →
@@ -422,18 +429,21 @@ termination_by m _ _ target _ _ => target - m
 decreasing_by omega
 
 /-- Left bond rank `r_curr target` entering mode `target` during `compressLRAux`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressLRRankL {d : ℕ} (n : Fin d → ℕ) (sel : LocalRankSelector d)
     (m : ℕ) (r : Fin (d + 1) → ℕ) (T : TTDecomposition d n r ℝ)
     (target : ℕ) (ht : target + 1 < d) (hmt : m ≤ target) : ℕ :=
   (compressLRStateAt n sel m r T target ht hmt).1 ⟨target, Nat.lt_succ_of_lt (Nat.lt_of_succ_lt ht)⟩
 
 /-- Right bond rank `r_curr (target + 1)` entering mode `target` during `compressLRAux`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressLRRankR {d : ℕ} (n : Fin d → ℕ) (sel : LocalRankSelector d)
     (m : ℕ) (r : Fin (d + 1) → ℕ) (T : TTDecomposition d n r ℝ)
     (target : ℕ) (ht : target + 1 < d) (hmt : m ≤ target) : ℕ :=
   (compressLRStateAt n sel m r T target ht hmt).1 ⟨target + 1, Nat.lt_succ_of_lt ht⟩
 
 /-- Economy QR `R`-factor `econQRR (coreVertUnfold T_curr target _)` entering mode `target`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressLRRMat {d : ℕ} (n : Fin d → ℕ) (sel : LocalRankSelector d)
     (m : ℕ) (r : Fin (d + 1) → ℕ) (T : TTDecomposition d n r ℝ)
     (target : ℕ) (ht : target + 1 < d) (hmt : m ≤ target) :
@@ -1151,6 +1161,7 @@ private lemma mul_transpose_mul_eq_self_of_card_eq {m n : Type*} [Fintype m] [Fi
 /-- Iterative `while` loop of Algorithm 2: starting from an
 orthonormal basis `Q`, repeatedly forms residual sketch `S = X * Ω - Q * (Qᵀ * (X * Ω))` and
 expands `Q` via `expandOrthonormalBasis` until `‖X - Q * Qᵀ * X‖_F ≤ ε` or `colQ = |m|`. -/
+@[nolint defsWithUnderscore]
 noncomputable def adapRangeFinderLoop {m n : Type*} [Fintype m] [Fintype n]
     (X : Matrix m n ℝ) (ε : ℝ) (b : ℕ)
     (Ω_stream : ℕ → ∀ w : ℕ, Matrix n (Fin w) ℝ) :
@@ -1174,6 +1185,7 @@ noncomputable def adapRangeFinderLoop {m n : Type*} [Fintype m] [Fintype n]
 /-- **Algorithm 2 (`adapRangeFinder`)**:
 initializes `Q = thinQRQ (X * Ω_init)` with width `min b |m|` and executes `adapRangeFinderLoop`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def adapRangeFinder {m n : Type*} [Fintype m] [Fintype n]
     (X : Matrix m n ℝ) (ε : ℝ) (b : ℕ)
     (Ω_init : Matrix n (Fin (min b (Fintype.card m))) ℝ)

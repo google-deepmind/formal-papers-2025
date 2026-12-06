@@ -22,14 +22,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Counterexamples to Unguarded Proposition 1
+# Counterexamples to Unguarded Proposition 4.1
 
 Formalizes five counterexamples showing that each of the five structural hypotheses in
 `BFEPInstance.prop_bound_dominated_terminals` (`Preprocessing.lean`)—in addition to
 terminal-invariant marginal investment costs (`hInvestEq`, `main_revision_arxiv.tex:376`)—is
-genuinely needed for the dual-reduction statement of Proposition 1
-(`\label{prop1:bound_dominated_terminals}`,
-`main_revision_arxiv.tex:387-392, 954-958`) of Legault, Cabral, and Sun (`arXiv:2508.05863v3`) to
+genuinely needed for the dual-reduction statement of Proposition 4.1
+(`main_revision_arxiv.tex:387-392, 954-958`) of Legault, Cabral, and Sun (`arXiv:2508.05863v3`) to
 hold:
 
 1. `prop_bound_dominated_terminals_non_nat_rho_counterexample`: positive integer throughput
@@ -54,7 +53,7 @@ hold:
 
 ## Source correspondence
 
-- `main_revision_arxiv.tex:387-392, 954-958`: Proposition 1, eq. `(4)`, and its proof.
+- `main_revision_arxiv.tex:387-392, 954-958`: Proposition 4.1, Eq. `(4)`, and its proof.
 -/
 
 public section
@@ -130,8 +129,8 @@ private lemma bfepTotalCost_singlePeriod_ge
     hdisc, EReal.coe_one, one_mul, BFEPInstance.periodOperCost_def]
   exact hc
 
-/-- Counterexample showing that Proposition 1 (`\label{prop1:bound_dominated_terminals}`,
-`main_revision_arxiv.tex:387-392, 954-958`) fails when the fast-charger sharing factor `\rho` is
+/-- Counterexample showing that Proposition 4.1 (`main_revision_arxiv.tex:387-392, 954-958`) fails
+when the fast-charger sharing factor `\rho` is
 non-integer (`\rho = 3/2`): splitting chargers across terminals reduces their combined integer
 throughput (`2 * ⌊3/2⌋ = 2 < 3`). -/
 theorem prop_bound_dominated_terminals_non_nat_rho_counterexample :
@@ -558,8 +557,8 @@ private lemma mkDomFin2Inst_wHat_eq_zero
   rw [OperationalVars.toReal_wHat] at h ⊢
   exact le_antisymm h (Nat.cast_nonneg _)
 
-/-- Counterexample showing that Proposition 1 (`\label{prop1:bound_dominated_terminals}`,
-`main_revision_arxiv.tex:387-392, 954-958`) fails when the initial state has nonzero chargers
+/-- Counterexample showing that Proposition 4.1 (`main_revision_arxiv.tex:387-392, 954-958`) fails
+when the initial state has nonzero chargers
 installed at a dominated terminal (`initialState.termCharger ≠ 0`). -/
 theorem prop_bound_dominated_terminals_initTermCharger_counterexample :
     ∃ (inst : BFEPInstance Unit Empty Empty (Fin 2) Empty),
@@ -606,8 +605,8 @@ theorem prop_bound_dominated_terminals_initTermCharger_counterexample :
     fun _ _ _ _ _ _ _ ↦ rfl, dom_cex_refutes_of_lt_sInf inst hxStar
       (hcost0.trans_lt (hsInf ▸ EReal.coe_lt_top 0))⟩
 
-/-- Counterexample showing that Proposition 1 (`\label{prop1:bound_dominated_terminals}`,
-`main_revision_arxiv.tex:387-392, 954-958`) fails when the marginal investment cost of a terminal
+/-- Counterexample showing that Proposition 4.1 (`main_revision_arxiv.tex:387-392, 954-958`) fails
+when the marginal investment cost of a terminal
 fast charger is negative. -/
 theorem prop_bound_dominated_terminals_negInvest_counterexample :
     ∃ (inst : BFEPInstance Unit Empty Empty (Fin 2) Empty),
@@ -662,8 +661,8 @@ theorem prop_bound_dominated_terminals_negInvest_counterexample :
     fun _ j₁ j₂ ↦ by fin_cases j₁ <;> fin_cases j₂ <;> simp [inst, invCost],
     fun _ _ _ ↦ rfl, fun _ _ _ _ _ _ _ ↦ rfl, dom_cex_refutes_of_lt_sInf inst hxStar hlt⟩
 
-/-- Counterexample showing that Proposition 1 (`\label{prop1:bound_dominated_terminals}`,
-`main_revision_arxiv.tex:387-392, 954-958`) fails when the fixed maintenance cost `H_p` depends on
+/-- Counterexample showing that Proposition 4.1 (`main_revision_arxiv.tex:387-392, 954-958`) fails
+when the fixed maintenance cost `H_p` depends on
 which terminal hosts the charger. -/
 theorem prop_bound_dominated_terminals_maintCost_counterexample :
     ∃ (inst : BFEPInstance Unit Empty Empty (Fin 2) Empty),
@@ -744,8 +743,8 @@ theorem prop_bound_dominated_terminals_maintCost_counterexample :
   exact ⟨inst, ⟨1, Nat.one_pos, by simp [inst]⟩, fun _ ↦ rfl, fun _ _ _ ↦ rfl, fun _ _ ↦ le_rfl,
     fun _ _ _ _ _ _ _ ↦ rfl, dom_cex_refutes_of_lt_sInf inst hxStar hlt⟩
 
-/-- Counterexample showing that Proposition 1 (`\label{prop1:bound_dominated_terminals}`,
-`main_revision_arxiv.tex:387-392, 954-958`) fails when the on-route operating cost
+/-- Counterexample showing that Proposition 4.1 (`main_revision_arxiv.tex:387-392, 954-958`) fails
+when the on-route operating cost
 `c^{\widetilde{w}}_{ptrj}` depends on the terminal `j`. -/
 theorem prop_bound_dominated_terminals_onRouteCost_counterexample :
     ∃ (inst : BFEPInstance Unit Empty Empty (Fin 2) Empty),

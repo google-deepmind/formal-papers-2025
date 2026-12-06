@@ -1,0 +1,3 @@
+{'paper_id': 'formal-papers-2025/arxiv/2512.12973', 'status': 'fixed_ready', 'resolved_issues': [], 'summary': 'Fixed PaperLib@9207e598ef4a namespace call in Cohomology.lean (vanEstCohomologyIso), renamed vanEst_cochainMap/vanEst_cohomologyIso to lowerCamelCase to pass all 15 runLinter checks, added (hk : k < -1) to gamma2_source_tau_offDiag_eq_neg_of_lt_neg_one in TwoDimRigidity.lean, added ## Axioms to README.md, stamped canonical status.axioms in formalization.yaml, and cleared use: [public] after full lake build, kernel axiom audit, and linter verification.'}
+Build completed successfully (7996 jobs).
+eligible for public

@@ -42,13 +42,13 @@ All declarations from `Papers.arxiv_2512_07373.PentagonExamplesBase` and
 Source: Elisenda Feliu, Joan Ferrer, Máté L. Telek, *Copositivity, discriminants and nonseparable
 signed supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{fig:pentagons}` top-right (`main.tex:1045-1046`) and bottom-right
+- Figure 3.1 top-right (`main.tex:1045-1046`) and bottom-right
   (`main.tex:1171-1242`): `pentagon_topRight_tikz_erratum`, `isSeparable_pentagon_bottomRight`,
   `pentagonX1425`, `isSeparable_pentagon_bottomRight_six`.
 
 ## Formalization notes
 
-- In `fig:pentagons` top-right (`main.tex:1045-1046`, `arXiv:2512.07373v3`), the plotted blue
+- In Figure 3.1 top-right (`main.tex:1045-1046`, `arXiv:2512.07373v3`), the plotted blue
   coordinates `(0.325, 0)` and `(0.265, 0.16)` lie strictly on opposite sides of chord `v_0 v_2`
   (`v_1 v_3` in 1-based clockwise order), so they belong to `D_2` and `D_1` respectively and
   are separable (`pentagon_topRight_tikz_erratum`); placing two points on the shared edge

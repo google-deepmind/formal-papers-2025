@@ -50,11 +50,11 @@ This module formalizes Sections 1 and 2 of Blom, Hokamp, Jimenez, and Laubacher,
 
 `main.tex` (`arXiv:2504.10701`):
 - Section 1 Conjecture (`main.tex:95-97`): `nagelRudinHokampConjecture`.
-- Section 2 Equations (`\label{intinv}`, `main.tex:113-120`):
+- Section 2 Equations (2.1)–(2.2) (`main.tex:113-120`):
   `groupMeasure`, `actionMap`, `paperInner`, `rkhsInner`.
 - Section 2 Lemma (`main.tex:123-129`): `paperInner_smulComp_smulComp`,
   `paperInner_smulComp_left`.
-- Section 2 Theorem 2.2 (`\label{oldThm}`, `main.tex:135-148`): `kernelAt`,
+- Section 2 Theorem 2.2 (`main.tex:135-148`): `kernelAt`,
   `reproducing_kernelAt`, `unique_kernelAt`, `hokamp_theorem_3_5`.
 - Section 2 Theorem 2.3 (`main.tex:156-162`): `cauchy_schwarz_inequality`,
   `cauchy_schwarz_eq_iff`, `cauchy_schwarz_eq_iff_of_ne_zero`.
@@ -72,46 +72,38 @@ public section
 open scoped InnerProductSpace
 open MeasureTheory
 
-namespace ContinuousMap
-
-export PaperLib.Analysis.ReproducingKernel (
-  smulComp smulComp_apply smulComp_mul smulComp_one
-  IsActionInvariant isActionInvariant_iff
-  l2Submodule mem_l2Submodule_iff
-  toL2Equiv coe_l2Submodule_apply coe_toL2Equiv_apply inner_l2Submodule_eq_integral
-  kerAt reproducing_kerAt unique_kerAt
-  kerAt_apply_symm kerAt_smul_apply kerAt_apply_smul_of_stabilizer
-  kerAt_diag_eq kerAt_diag_eq_ofReal kerAt_diag_re_pos eq_integral_smul_kerAt
-)
-
-end ContinuousMap
-
 namespace Papers.arxiv_2504_10701
 
-/-- Section 1 Conjecture (`main.tex:95-97`, Nagel–Rudin–Hokamp): every closed `G`-invariant
-subspace of `C(X, ℂ)` is the closed direct sum of a unique subcollection of minimal, pairwise
-`L²`-orthogonal closed `G`-invariant subspaces. -/
+open PaperLib.Analysis.ReproducingKernel
+
+/-- Section 1 Conjecture (`main.tex:95-97`, Nagel–Rudin–Hokamp): for a compact group `G` acting
+continuously and transitively on a compact Hausdorff space `X`, there exists a collection `𝒢` of
+closed, pairwise `L²`-orthogonal, minimal `G`-invariant subspaces of `C(X, ℂ)` such that every
+closed `G`-invariant subspace `H ≤ C(X, ℂ)` is the closed direct sum of a unique subcollection
+`𝒮 ⊆ 𝒢`. -/
+@[nolint defsWithUnderscore]
 def nagelRudinHokampConjecture.{u, v} : Prop :=
   ∀ (G : Type u) (X : Type v)
     [Group G] [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
-    [TopologicalSpace X] [CompactSpace X] [Nonempty X]
+    [TopologicalSpace X] [CompactSpace X] [T2Space X] [Nonempty X]
     [MulAction G X] [ContinuousSMul G X] [MulAction.IsPretransitive G X]
-    [MeasurableSpace X] [BorelSpace X]
-    (H : Submodule ℂ C(X, ℂ)),
-    IsClosed (H : Set C(X, ℂ)) →
-    ContinuousMap.IsActionInvariant G H →
-    ∃! 𝒮 : Set (Submodule ℂ C(X, ℂ)),
-      (∀ K ∈ 𝒮, IsClosed (K : Set C(X, ℂ)) ∧
-        PaperLib.Analysis.ReproducingKernel.IsMinimalActionInvariant G K) ∧
-      𝒮.Pairwise (PaperLib.Analysis.ReproducingKernel.IsL2Orthogonal
-        (MeasureTheory.homogeneousMeasure G X)) ∧
-      (sSup 𝒮).topologicalClosure = H
+    [MeasurableSpace X] [BorelSpace X],
+    ∃ 𝒢 : Set (Submodule ℂ C(X, ℂ)),
+      (∀ K ∈ 𝒢, IsClosed (K : Set C(X, ℂ)) ∧
+        IsMinimalActionInvariant G K) ∧
+      𝒢.Pairwise (IsL2Orthogonal (MeasureTheory.homogeneousMeasure G X)) ∧
+      ∀ (H : Submodule ℂ C(X, ℂ)),
+        IsClosed (H : Set C(X, ℂ)) →
+        IsActionInvariant G H →
+        ∃! 𝒮 : Set (Submodule ℂ C(X, ℂ)),
+          𝒮 ⊆ 𝒢 ∧ (sSup 𝒮).topologicalClosure = H
 
 section ActionMap
 
 variable (G : Type*) (X : Type*) [SMul G X]
 
 /-- The translation map `φ_α : X → X` given by `φ_α(x) = α • x` (`main.tex:109`). -/
+@[nolint defsWithUnderscore]
 abbrev actionMap (α : G) (x : X) : X :=
   α • x
 
@@ -126,15 +118,17 @@ variable [MulAction G X] [ContinuousSMul G X]
 variable [MeasurableSpace X] [BorelSpace X]
 
 /-- The unique regular `G`-invariant Borel probability measure `μ` on `X` (`main.tex:113`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev groupMeasure : Measure X :=
   MeasureTheory.homogeneousMeasure G X
 
 /-- The paper's sesquilinear inner product `[f, g] = ∫ x, f(x) * conj (g(x)) dμ(x)` on `C(X, ℂ)`
 (`main.tex:119`), linear in the first argument and conjugate-linear in the second. -/
+@[nolint defsWithUnderscore]
 noncomputable def paperInner (f g : C(X, ℂ)) : ℂ :=
   ∫ x, f x * starRingEnd ℂ (g x) ∂groupMeasure G X
 
-/-- Equation (2.1) (`\label{intinv}`, `main.tex:114-116`): `G`-invariance of the integral
+/-- Equation (2.1) (`main.tex:114-116`): `G`-invariance of the integral
 against `groupMeasure G X`. -/
 theorem integral_groupMeasure_smul (f : C(X, ℂ)) (α : G) :
     ∫ x, f (actionMap G X α x) ∂groupMeasure G X = ∫ x, f x ∂groupMeasure G X :=
@@ -142,33 +136,35 @@ theorem integral_groupMeasure_smul (f : C(X, ℂ)) (α : G) :
 
 /-- Section 2 Lemma (`main.tex:123-129`), part (1): `[f ∘ φ_α, g ∘ φ_α] = [f, g]`. -/
 theorem paperInner_smulComp_smulComp (f g : C(X, ℂ)) (α : G) :
-    paperInner G X (f.smulComp α) (g.smulComp α) = paperInner G X f g := by
+    paperInner G X (smulComp α f) (smulComp α g) = paperInner G X f g := by
   unfold paperInner
-  simpa [ContinuousMap.smulComp_apply] using
+  simpa [smulComp_apply] using
     MeasureTheory.integral_homogeneousMeasure_smul
       (fun x ↦ f x * starRingEnd ℂ (g x)) α
 
 /-- Section 2 Lemma (`main.tex:123-129`), part (2): `[f ∘ φ_α, g] = [f, g ∘ φ_{α⁻¹}]`. -/
 theorem paperInner_smulComp_left (f g : C(X, ℂ)) (α : G) :
-    paperInner G X (f.smulComp α) g = paperInner G X f (g.smulComp α⁻¹) := by
+    paperInner G X (smulComp α f) g = paperInner G X f (smulComp α⁻¹ g) := by
   calc
-    paperInner G X (f.smulComp α) g
-        = paperInner G X ((f.smulComp α).smulComp α⁻¹) (g.smulComp α⁻¹) :=
-          (paperInner_smulComp_smulComp G X (f.smulComp α) g α⁻¹).symm
-    _ = paperInner G X f (g.smulComp α⁻¹) := by
-          rw [← ContinuousMap.smulComp_mul, mul_inv_cancel, ContinuousMap.smulComp_one]
+    paperInner G X (smulComp α f) g
+        = paperInner G X (smulComp α⁻¹ (smulComp α f)) (smulComp α⁻¹ g) :=
+          (paperInner_smulComp_smulComp G X (smulComp α f) g α⁻¹).symm
+    _ = paperInner G X f (smulComp α⁻¹ g) := by
+          rw [← smulComp_mul, mul_inv_cancel, smulComp_one]
 
 section L2Space
 
 variable [CompactSpace X]
 
 /-- The `L²(μ)` subspace realization of a subspace `H ≤ C(X, ℂ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev HSpace (H : Submodule ℂ C(X, ℂ)) : Submodule ℂ (Lp ℂ 2 (groupMeasure G X)) :=
-  ContinuousMap.l2Submodule (groupMeasure G X) H
+  l2Submodule (groupMeasure G X) H
 
 /-- The paper's inner product `[u, v] = ⟪v, u⟫_ℂ` on `HSpace G X H`, matching `[f, g]` in
-Equation (2.2) (`\label{intinn}`, `main.tex:119`). -/
-@[expose] noncomputable def rkhsInner {H : Submodule ℂ C(X, ℂ)} (u v : HSpace G X H) : ℂ :=
+Equation (2.2) (`main.tex:119`). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def rkhsInner {H : Submodule ℂ C(X, ℂ)} (u v : HSpace G X H) : ℂ :=
   ⟪v, u⟫_ℂ
 
 theorem rkhsInner_def {H : Submodule ℂ C(X, ℂ)} (u v : HSpace G X H) :
@@ -192,18 +188,19 @@ theorem rkhsInner_eq_paperInner (H : Submodule ℂ C(X, ℂ))
     (u v : HSpace G X H) :
     rkhsInner G X u v =
       paperInner G X
-        ((ContinuousMap.toL2Equiv (groupMeasure G X) H).symm u : C(X, ℂ))
-        ((ContinuousMap.toL2Equiv (groupMeasure G X) H).symm v : C(X, ℂ)) := by
+        ((toL2Equiv (groupMeasure G X) H).symm u : C(X, ℂ))
+        ((toL2Equiv (groupMeasure G X) H).symm v : C(X, ℂ)) := by
   unfold rkhsInner paperInner
-  rw [ContinuousMap.inner_l2Submodule_eq_integral]
+  rw [inner_l2Submodule_eq_integral]
   refine integral_congr_ae (Filter.Eventually.of_forall fun x ↦ ?_)
   simp [mul_comm]
 
 /-- The reproducing kernel `K_x ∈ HSpace G X H` at `x : X` (`main.tex:136`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev kernelAt (H : Submodule ℂ C(X, ℂ))
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
     (x : X) : HSpace G X H :=
-  ContinuousMap.kerAt (groupMeasure G X) H x
+  kerAt (groupMeasure G X) H x
 
 /-- Reproducing property `f(x) = [f, K_x]` (`main.tex:138`). -/
 @[simp]
@@ -211,7 +208,7 @@ theorem reproducing_kernelAt (H : Submodule ℂ C(X, ℂ))
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
     (u : HSpace G X H) (x : X) :
     rkhsInner G X u (kernelAt G X H x) = (u : X → ℂ) x :=
-  ContinuousMap.reproducing_kerAt (groupMeasure G X) H u x
+  reproducing_kerAt (groupMeasure G X) H u x
 
 /-- Uniqueness of the reproducing kernel `K_x` (`main.tex:136`). -/
 theorem unique_kernelAt (H : Submodule ℂ C(X, ℂ))
@@ -219,16 +216,16 @@ theorem unique_kernelAt (H : Submodule ℂ C(X, ℂ))
     (x : X) (w : HSpace G X H)
     (hw : ∀ u : HSpace G X H, rkhsInner G X u w = (u : X → ℂ) x) :
     w = kernelAt G X H x :=
-  ContinuousMap.unique_kerAt (groupMeasure G X) H x w hw
+  unique_kerAt (groupMeasure G X) H x w hw
 
-/-- Theorem 2.2 (`\label{oldThm}`, Theorem 3.5 from Hokamp 2023, `main.tex:135-148`):
+/-- Theorem 2.2 (Theorem 3.5 from Hokamp 2023, `main.tex:135-148`):
 for a nontrivial, closed `G`-invariant subspace `H ≤ C(X, ℂ)` that is closed in `L²(μ)`,
 `HSpace G X H` is a reproducing kernel Hilbert space whose kernels `K_x` satisfy properties
 (1)–(5). -/
 theorem hokamp_theorem_3_5
     (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) :
+    (hH : IsActionInvariant G H) :
     (∀ (u : HSpace G X H) (x : X), rkhsInner G X u (kernelAt G X H x) = (u : X → ℂ) x) ∧
     (∀ x y : X, (kernelAt G X H x : X → ℂ) y = starRingEnd ℂ ((kernelAt G X H y : X → ℂ) x)) ∧
     (∀ u : HSpace G X H,
@@ -243,15 +240,15 @@ theorem hokamp_theorem_3_5
       ((kernelAt G X H x : X → ℂ) x).im = 0 ∧
       0 < ((kernelAt G X H x : X → ℂ) x).re) := by
   refine ⟨fun u x ↦ reproducing_kernelAt G X H u x,
-    fun x y ↦ ContinuousMap.kerAt_apply_symm (groupMeasure G X) H x y,
-    fun u ↦ ContinuousMap.eq_integral_smul_kerAt H hH u,
-    fun α x y ↦ ContinuousMap.kerAt_smul_apply H hH α x y,
-    fun α x y hα ↦ ContinuousMap.kerAt_apply_smul_of_stabilizer H hH hα y, ?_⟩
+    fun x y ↦ kerAt_apply_symm (groupMeasure G X) H x y,
+    fun u ↦ eq_integral_smul_kerAt H hH u,
+    fun α x y ↦ kerAt_smul_apply H hH α x y,
+    fun α x y hα ↦ kerAt_apply_smul_of_stabilizer H hH hα y, ?_⟩
   intro x y
-  refine ⟨ContinuousMap.kerAt_diag_eq H hH x y, ?_,
-    ContinuousMap.kerAt_diag_re_pos H hH x⟩
+  refine ⟨kerAt_diag_eq H hH x y, ?_,
+    kerAt_diag_re_pos H hH x⟩
   exact Complex.conj_eq_iff_im.mp
-    (ContinuousMap.kerAt_apply_symm (groupMeasure G X) H x x).symm
+    (kerAt_apply_symm (groupMeasure G X) H x x).symm
 
 end L2Space
 

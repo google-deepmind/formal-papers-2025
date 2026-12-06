@@ -28,28 +28,28 @@ import TauCeti.Probability.Independence.Process.HasIndepIncrements
 Formalizes Section 2 Remarks 2.1–2.3 of Cinque and Orsingher (*Interacting point processes*,
 `arXiv:2510.12531v1`, lines 283–318) under standard Lean axioms:
 
-- **Remark 2.1 (`(2.9)`, event counting)**: `isNonhomogeneousPoissonProcess_sum_of_iIndepFun`,
+- **Remark 2.1 (`(2.11)`, event counting)**: `isNonhomogeneousPoissonProcess_sum_of_iIndepFun`,
   `isNonhomogeneousPoissonProcess_fourSkellam_totalJump`,
   `hasDerivWithinAt_fourSkellam_totalJump`, `exists_tenPoisson_interactingSkellam`,
   `IsInteractingSkellamProcess.hasDerivWithinAt_ne`,
   `isNonhomogeneousPoissonProcess_of_interactingSkellam_jumpCount`, and
   `identDistrib_finset_interactingSkellam_jumpCount`.
-- **Remark 2.2 (`(2.10)`, covariance)**: `IsNonhomogeneousSkellamProcess.memLp_two_eval`,
+- **Remark 2.2 (`(2.12)`, covariance)**: `IsNonhomogeneousSkellamProcess.memLp_two_eval`,
   `IsNonhomogeneousSkellamProcess.variance_eval`,
   `IsNonhomogeneousSkellamProcess.covariance_eval`, `IsInteractingSkellamProcess.memLp_two_fst`,
   `IsInteractingSkellamProcess.memLp_two_snd`, `IsInteractingSkellamProcess.covariance_eval`, and
   `IsInteractingSkellamProcess.covariance_eq_self`.
-- **Remark 2.3 (`(2.11)`, repaired joint PMF)**: `interactingSkellam_pmf_hasSum_skellamMeasure`
+- **Remark 2.3 (`(2.13)`, repaired joint PMF)**: `interactingSkellam_pmf_hasSum_skellamMeasure`
   and `interactingSkellam_pmf_hasSum_besselI`.
 
 ## Source correspondence
 
-- Remarks 2.1–2.3 and Eq. `(2.9)`–`(2.11)`,
+- Remarks 2.1–2.3 and Eq. `(2.11)`–`(2.13)`,
   lines 283–318.
 
 ## Formalization Notes
 
-- Remark 2.3 (`(2.11)`, lines 311–316): indices $(h, k)$ range over $\mathbb{Z} \times \mathbb{Z}$
+- Remark 2.3 (`(2.13)`, lines 311–316): indices $(h, k)$ range over $\mathbb{Z} \times \mathbb{Z}$
   rather than $\mathbb{N}^2$, initial state $(n_1, n_2)$ shifts $(m, n)$ to $(m - n_1, n - n_2)$,
   parity $(m - h - n_1) + (n - k - n_2) \in 2\mathbb{Z}$ is required, and the exponents on
   $\Lambda_3^+/\Lambda_3^-$ and $\Lambda_4^+/\Lambda_4^-$ are
@@ -317,7 +317,7 @@ private lemma tenPoisson_couple {Ω₀ : Type*} [MeasurableSpace Ω₀] {P₀ : 
 
 end Helpers
 
-/-! ### 1. Remark 2.1: Event Counting and Total Jump Poisson Process `(2.9)` -/
+/-! ### 1. Remark 2.1: Event Counting and Total Jump Poisson Process `(2.11)` -/
 
 section Remark21
 
@@ -370,7 +370,7 @@ theorem isNonhomogeneousPoissonProcess_sum_of_iIndepFun {κ : Type*} [Fintype κ
       (eq_tsub_of_add_eq (by rw [← Finset.sum_add_distrib]
                              exact Finset.sum_congr rfl fun j _ ↦ Nat.sub_add_cancel (hω j))).symm)
 
-/-- **Total jump counter of four independent classical Skellam processes (`Eq. (2.9)`)**: for eight
+/-- **Total jump counter of four independent classical Skellam processes (`Eq. (2.11)`)**: for eight
 mutually independent non-homogeneous Poisson processes `(Mp i, Mm i)` (`i : Fin 4`) representing
 the positive and negative jumps of the four Skellam components, `∑ i, (Mp i + Mm i)` is a
 non-homogeneous Poisson process with rate `interactingSkellamTotalRate`. -/
@@ -423,7 +423,7 @@ theorem isNonhomogeneousPoissonProcess_fourSkellam_totalJump {Mp Mm : Fin 4 → 
       funext x; rw [Fintype.sum_prod_type, Fin.sum_univ_four]
       simp_rw [Fin.sum_univ_two]; rw [interactingSkellamTotalRate_eq]; dsimp [r]; ring] at hsum
 
-/-- Infinitesimal jump rates of the four-Skellam total jump counter (`Eq. (2.9)`): stay rate
+/-- Infinitesimal jump rates of the four-Skellam total jump counter (`Eq. (2.11)`): stay rate
 $-\bar{\lambda}(t)$, unit-jump rate $\bar{\lambda}(t)$, and $o(dt)$ orderliness for jumps $\ge 2$.
 -/
 theorem hasDerivWithinAt_fourSkellam_totalJump {Mp Mm : Fin 4 → ℝ → Ω → ℕ}
@@ -459,7 +459,7 @@ theorem hasDerivWithinAt_fourSkellam_totalJump {Mp Mm : Fin 4 → ℝ → Ω →
         rate_nonneg hlam₁ hlam₂ hmu₁ hmu₂ hdelta₁ hdelta₂ heta₁₂ heta₂₁ j hx)
     (totalRate_continuousOn hc_lam₁ hc_lam₂ hc_mu₁ hc_mu₂ hc_delta₁ hc_delta₂ hc_eta₁₂ hc_eta₂₁) ht
 
-/-- **Canonical $10$-Poisson realization (`(2.7)` + `(2.9)`)**: simultaneously realizes an
+/-- **Canonical $10$-Poisson realization (`(2.8)` + `(2.11)`)**: simultaneously realizes an
 `IsInteractingSkellamProcess` `(N₁, N₂)`, its four independent classical Skellam processes
 `S₁, S₂, S₃, S₄`, the coupled total event-counting Poisson process `N` of rate
 `interactingSkellamTotalRate`, and the coupled migration Poisson processes `M₁₂` (`1 → 2`, rate
@@ -612,7 +612,7 @@ theorem IsInteractingSkellamProcess.hasDerivWithinAt_ne
         ext ω; simp only [Set.mem_compl_iff, mem_ofPred_eq]; tauto,
     measureReal_compl hmA, probReal_univ]
 
-/-- **General `IsInteractingSkellamProcess` jump-counting characterization (`Eq. (2.9)`)**: any
+/-- **General `IsInteractingSkellamProcess` jump-counting characterization (`Eq. (2.11)`)**: any
 orderly $\mathbb{N}$-valued counting process `N` tracking state changes of `(N₁, N₂)` is a
 non-homogeneous Poisson process with rate `interactingSkellamTotalRate`. -/
 theorem isNonhomogeneousPoissonProcess_of_interactingSkellam_jumpCount
@@ -722,7 +722,7 @@ theorem isNonhomogeneousPoissonProcess_of_interactingSkellam_jumpCount
   exact ⟨((hmN (hs.trans hst)).sub (hmN hs)).aemeasurable,
     hmap_nat.trans ((hid_int.comp (Measurable.of_discrete (f := Int.toNat))).map_eq.trans hmap_rhs)⟩
 
-/-- **Finite-dimensional equality in law (`Eq. (2.9)`)**: any orderly jump-counting process `N` of
+/-- **Finite-dimensional equality in law (`Eq. (2.11)`)**: any orderly jump-counting process `N` of
 `(N₁, N₂)` has identical finite-dimensional distributions to any `IsNonhomogeneousPoissonProcess`
 of rate `interactingSkellamTotalRate`. -/
 theorem identDistrib_finset_interactingSkellam_jumpCount
@@ -760,7 +760,7 @@ theorem identDistrib_finset_interactingSkellam_jumpCount
 
 end Remark21
 
-/-! ### 2. Remark 2.2: Covariance of Components `(2.10)` -/
+/-! ### 2. Remark 2.2: Covariance of Components `(2.12)` -/
 
 section Remark22
 
@@ -845,7 +845,7 @@ theorem IsInteractingSkellamProcess.memLp_two_snd {t : ℝ} (ht : 0 ≤ t) :
   (hproc.marginal_snd hlam₁ hlam₂ hmu₁ hmu₂ hdelta₁ hdelta₂ heta₁₂ heta₂₁ hc_lam₁ hc_lam₂
     hc_mu₁ hc_mu₂ hc_delta₁ hc_delta₂ hc_eta₁₂ hc_eta₂₁).memLp_two_eval ht
 
-/-- **Covariance between components `(2.10)`**: for $0 \le s \le t$,
+/-- **Covariance between components `(2.12)`**: for $0 \le s \le t$,
 $$\mathrm{Cov}\bigl(N_1(s), N_2(t)\bigr) = \int_0^s \bigl[(\lambda_1(r) - \mu_1(r))
   (\lambda_2(r) - \mu_2(r)) - (\eta_{12}(r) + \eta_{21}(r))\bigr]\,dr,$$
 proved via the four-Skellam decomposition reducing to $\mathrm{Var}(S_3(s)) - \mathrm{Var}(S_4(s))$.
@@ -925,9 +925,9 @@ theorem IsInteractingSkellamProcess.covariance_eq_self {s t : ℝ} (hs : 0 ≤ s
     hproc.covariance_eval hc_lam₁ hc_lam₂ hc_mu₁ hc_mu₂ hc_delta₁ hc_delta₂ hc_eta₁₂ hc_eta₂₁
       hlam₁ hlam₂ hmu₁ hmu₂ hdelta₁ hdelta₂ heta₁₂ heta₂₁ hs le_rfl]
 
-/-! ### 3. Remark 2.3: Repaired Joint Probability Mass Function `(2.11)` -/
+/-! ### 3. Remark 2.3: Repaired Joint Probability Mass Function `(2.13)` -/
 
-/-- **Repaired joint PMF series `(2.11)` via `TauCeti.Probability.skellamMeasure`**: for every
+/-- **Repaired joint PMF series `(2.13)` via `TauCeti.Probability.skellamMeasure`**: for every
 $t \ge 0$ and $(m, n) \in \mathbb{Z}^2$, the joint probability $P(N_1(t) = m, N_2(t) = n)$ is
 given by the convergent double series over $(h, k) \in \mathbb{Z} \times \mathbb{Z}$ with parity
 constraint $2 \mid (m - h - n_1) + (n - k - n_2)$. -/
@@ -1022,7 +1022,7 @@ theorem interactingSkellam_pmf_hasSum_skellamMeasure {t : ℝ} (ht : 0 ≤ t) (m
   · have hgF : g p ∉ F := fun ⟨h1, h2⟩ ↦ hev ⟨g p 2, by dsimp [g] at h1 h2 ⊢; omega⟩
     rw [Function.comp_apply, Set.indicator_of_notMem hgF, ENNReal.toReal_zero]
 
-/-- **Repaired modified Bessel series `(2.11)`**: when all eight cumulative interaction rates on
+/-- **Repaired modified Bessel series `(2.13)`**: when all eight cumulative interaction rates on
 $(0, t]$ are strictly positive, `interactingSkellam_pmf_hasSum_skellamMeasure` expands into the
 modified Bessel series over $(h, k) \in \mathbb{Z} \times \mathbb{Z}$ with parity constraint and
 corrected exponents $((m - h - n_1) \pm (n - k - n_2))/4$. -/

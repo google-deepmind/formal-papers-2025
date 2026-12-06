@@ -1,0 +1,398 @@
+✔ [9528/9548] Built Papers.arxiv_2501_16882.BicubicPlate (6.7s)
+✔ [9530/9548] Built Papers.arxiv_2501_16882.MembraneModel (7.4s)
+✔ [9532/9548] Built Papers.arxiv_2501_16882.HybridForms (16s)
+✔ [9534/9548] Built Papers.arxiv_2501_16882.InterfaceModels (19s)
+✔ [9536/9548] Built Papers.arxiv_2501_16882.HybridNitsche (8.6s)
+✔ [9538/9548] Built Papers.arxiv_2501_16882.HybridConvergence (12s)
+✔ [9540/9548] Built Papers.arxiv_2501_16882.ContactWitnesses (22s)
+✖ [9542/9548] Building Papers.arxiv_2501_16882.ConformingElasticity (43s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2501_16882/ConformingElasticity.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2501_16882/ConformingElasticity.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2501_16882/ConformingElasticity.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2501_16882/ConformingElasticity.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2501_16882/ConformingElasticity.setup.json --json
+error: Papers/arxiv_2501_16882/ConformingElasticity.lean:1227:48: Application type mismatch: The argument
+  fun h ↦ ?m.2790
+has type
+  (h : ?m.2788) → ?m.2791 h
+but is expected to have type
+  (HybridCase.case1 = HybridCase.case2 → ∀ (v₀ : V₀), min α₀ α₁ * ‖v₀‖ ^ 2 ≤ (a₀ v₀) v₀) ∧
+    ∀ (i : Fin 2) (w : ↥(Vh i)), min α₀ α₁ * ‖w‖ ^ 2 ≤ ((aBody i) ↑w) ↑w
+in the application
+  ⟨lt_min hα₀_pos hα₁_pos, fun h ↦ ?m.2790⟩
+error: Papers/arxiv_2501_16882/ConformingElasticity.lean:1227:59: Missing eliminator: An eliminator must be provided when multiple induction targets are specified and no default eliminator has been registered
+
+Hint: Write `using <eliminator-name>` to specify an eliminator, or register a default eliminator with the attribute `[cases_eliminator]`
+error: Papers/arxiv_2501_16882/ConformingElasticity.lean:1325:65: unsolved goals
+d : ℕ
+inst✝⁵ : NeZero d
+Ω : Fin 2 → Set Euc[d]
+hΩ_open : ∀ (i : Fin 2), IsOpen (Ω i)
+hΩ : ∀ (i : Fin 2), IsBoundedLipschitzDomain (Ω i)
+hconn : ∀ (i : Fin 2), IsConnected (Ω i)
+Γ_D_set : Fin 2 → Set Euc[d]
+hΓD_meas : ∀ (i : Fin 2), MeasurableSet (Γ_D_set i)
+hΓD_front : ∀ (i : Fin 2), Γ_D_set i ⊆ frontier (Ω i)
+hΓD_pos : ∀ (i : Fin 2), 0 < (TauCeti.PDE.euclideanSurfaceMeasure (Ω i)) (Γ_D_set i)
+σ Q : Fin 2 → ℝ
+k : Fin 2 → ℕ
+lam μ : Fin 2 → ℝ
+hμ : ∀ (i : Fin 2), 0 < μ i
+hbulk : ∀ (i : Fin 2), 0 < 2 * μ i + ↑d * lam i
+α₀ : ℝ
+hα₀_pos : α₀ > 0
+hcoer₀ :
+  ∀ {mesh : Finset (Affine.Simplex ℝ Euc[d] d)} {σ Q : ℝ} (hmesh : FiniteElement.IsConformingMesh (Ω 0) mesh σ Q)
+    (k : ℕ) {Γ_D : Finset (Affine.Simplex ℝ Euc[d] d × Fin (d + 1))},
+    Γ_D_set 0 ⊆ conformingClampedSet Γ_D →
+      (∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule hmesh k Γ_D,
+          α₀ * ‖(conformingVecFEToSobolev hmesh k) u‖ ^ 2 ≤ ((conformingElasticBilin hmesh k (lam 0) (μ 0)) u) u) ∧
+        ∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule hmesh k Γ_D,
+          α₀ * ‖u‖ ^ 2 ≤ ((conformingElasticBilin hmesh k (lam 0) (μ 0)) u) u
+α₁ : ℝ
+hα₁_pos : α₁ > 0
+hcoer₁ :
+  ∀ {mesh : Finset (Affine.Simplex ℝ Euc[d] d)} {σ Q : ℝ} (hmesh : FiniteElement.IsConformingMesh (Ω 1) mesh σ Q)
+    (k : ℕ) {Γ_D : Finset (Affine.Simplex ℝ Euc[d] d × Fin (d + 1))},
+    Γ_D_set 1 ⊆ conformingClampedSet Γ_D →
+      (∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule hmesh k Γ_D,
+          α₁ * ‖(conformingVecFEToSobolev hmesh k) u‖ ^ 2 ≤ ((conformingElasticBilin hmesh k (lam 1) (μ 1)) u) u) ∧
+        ∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule hmesh k Γ_D,
+          α₁ * ‖u‖ ^ 2 ≤ ((conformingElasticBilin hmesh k (lam 1) (μ 1)) u) u
+C₀ : ℝ
+hC₀_nn : C₀ ≥ 0
+hinv₀ :
+  ∀ {mesh : Finset (Affine.Simplex ℝ Euc[d] d)} (hmesh : FiniteElement.IsConformingMesh (Ω 0) mesh (σ 0) (Q 0))
+    {Γ_D Γ_C : Finset (Affine.Simplex ℝ Euc[d] d × Fin (d + 1))},
+    Γ_D_set 0 ⊆ conformingClampedSet Γ_D →
+      ∀ (hΓC : Γ_C ⊆ FiniteElement.boundaryMeshFacets (Ω 0) mesh),
+        ∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule hmesh (k 0) Γ_D,
+          FiniteElement.simplexMeshDiam mesh * ‖(conformingNormalStress hmesh hΓC (k 0) (lam 0) (μ 0)) u‖ ^ 2 ≤
+            C₀ * ((conformingElasticBilin hmesh (k 0) (lam 0) (μ 0)) u) u
+C₁ : ℝ
+hC₁_nn : C₁ ≥ 0
+hinv₁ :
+  ∀ {mesh : Finset (Affine.Simplex ℝ Euc[d] d)} (hmesh : FiniteElement.IsConformingMesh (Ω 1) mesh (σ 1) (Q 1))
+    {Γ_D Γ_C : Finset (Affine.Simplex ℝ Euc[d] d × Fin (d + 1))},
+    Γ_D_set 1 ⊆ conformingClampedSet Γ_D →
+      ∀ (hΓC : Γ_C ⊆ FiniteElement.boundaryMeshFacets (Ω 1) mesh),
+        ∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule hmesh (k 1) Γ_D,
+          FiniteElement.simplexMeshDiam mesh * ‖(conformingNormalStress hmesh hΓC (k 1) (lam 1) (μ 1)) u‖ ^ 2 ≤
+            C₁ * ((conformingElasticBilin hmesh (k 1) (lam 1) (μ 1)) u) u
+mesh : Fin 2 → Finset (Affine.Simplex ℝ Euc[d] d)
+hmesh : ∀ (i : Fin 2), FiniteElement.IsConformingMesh (Ω i) (mesh i) (σ i) (Q i)
+Γ_D Γ_C : Fin 2 → Finset (Affine.Simplex ℝ Euc[d] d × Fin (d + 1))
+hΓD_cover : ∀ (i : Fin 2), Γ_D_set i ⊆ conformingClampedSet (Γ_D i)
+hΓC : ∀ (i : Fin 2), Γ_C i ⊆ FiniteElement.boundaryMeshFacets (Ω i) (mesh i)
+V : Fin 2 → Type := fun i ↦ FiniteElement.ConformingVecFE ⋯ (k i)
+Vh : (i : Fin 2) → Submodule ℝ (FiniteElement.ConformingVecFE ⋯ (k i)) :=
+  fun i ↦ FiniteElement.zeroOnFacetsVecSubmodule ⋯ (k i) (Γ_D i)
+aBody : (i : Fin 2) → FiniteElement.ConformingVecFE ⋯ (k i) →L[ℝ] FiniteElement.ConformingVecFE ⋯ (k i) →L[ℝ] ℝ :=
+  fun i ↦ conformingElasticBilin ⋯ (k i) (lam i) (μ i)
+μC : Fin 2 → Measure Euc[d] := fun i ↦ conformingContactMeasure (Γ_C i)
+σn : (i : Fin 2) → FiniteElement.ConformingVecFE ⋯ (k i) →ₗ[ℝ] ↥(Lp ℝ 2 (conformingContactMeasure (Γ_C i))) :=
+  fun i ↦ conformingNormalStress ⋯ ⋯ (k i) (lam i) (μ i)
+h : Fin 2 → ℝ := fun i ↦ FiniteElement.simplexMeshDiam (mesh i)
+hcoerL2₀ :
+  ∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule ⋯ (k 0) (Γ_D 0),
+    α₀ * ‖u‖ ^ 2 ≤ ((conformingElasticBilin ⋯ (k 0) (lam 0) (μ 0)) u) u
+hcoerL2₁ :
+  ∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule ⋯ (k 1) (Γ_D 1),
+    α₁ * ‖u‖ ^ 2 ≤ ((conformingElasticBilin ⋯ (k 1) (lam 1) (μ 1)) u) u
+hcoer_all : ∀ (i : Fin 2), ∀ w ∈ Vh i, min α₀ α₁ * ‖w‖ ^ 2 ≤ ((aBody i) w) w
+V₀ : Type
+inst✝⁴ : NormedAddCommGroup V₀
+inst✝³ : NormedSpace ℝ V₀
+hc : HybridCase
+a₀ : V₀ →L[ℝ] V₀ →L[ℝ] ℝ
+l₀ : StrongDual ℝ V₀
+lBody : (i : Fin 2) → StrongDual ℝ (V i)
+Vh₀ : Submodule ℝ V₀
+inst✝² : FiniteDimensional ℝ ↥Vh₀
+jumpHybrid : (i : Fin 2) → V₀ →L[ℝ] ↥(Lp ℝ 2 (μC i))
+jumpBody : (i : Fin 2) → V i →L[ℝ] ↥(Lp ℝ 2 (μC i))
+ρ : (i : Fin 2) → ↥(Lp ℝ 2 (μC i))
+γ₀ : ℝ
+hγ : 0 < γ₀
+hγ_large : 6 * max C₀ C₁ < γ₀
+mode : Fin 2 → ConstraintMode
+ha₀_symm : hc = HybridCase.case2 → ∀ (x y : V₀), (a₀ x) y = (a₀ y) x
+ha₀_coer : hc = HybridCase.case2 → ∃ α₀, 0 < α₀ ∧ ∀ (v₀ : V₀), α₀ * ‖v₀‖ ^ 2 ≤ (a₀ v₀) v₀
+hl₀_case1 : hc = HybridCase.case1 → l₀ = 0
+hcase1_eq :
+  hc = HybridCase.case1 → ∃ i₀, mode i₀ = ConstraintMode.equality ∧ ∀ v₀ ∈ Vh₀, (jumpHybrid i₀) v₀ = 0 → v₀ = 0
+hC_nn : 0 ≤ max C₀ C₁
+hh_pos : ∀ (i : Fin 2), 0 < h i
+haBody_nn : ∀ (i : Fin 2) (w : V i), 0 ≤ ((aBody i) w) w
+ha₀_nn : hc = HybridCase.case2 → ∀ (v₀ : V₀), 0 ≤ (a₀ v₀) v₀
+hinv_all :
+  ∀ w ∈ discreteProductSubmodule Vh₀ Vh,
+    stressSeminormSq μC σn γ₀ h w ≤ max C₀ C₁ * γ₀⁻¹ * activeEnergyNormSq hc a₀ aBody w
+haBody_coer_sub : ∀ (i : Fin 2) (w : ↥(Vh i)), min α₀ α₁ * ‖w‖ ^ 2 ≤ ((aBody i) ↑w) ↑w
+α_eff : ℝ
+hα_eff_pos : 0 < α_eff
+ha₀_coer_eff : hc = HybridCase.case2 → ∀ (v₀ : V₀), α_eff * ‖v₀‖ ^ 2 ≤ (a₀ v₀) v₀
+haBody_coer_eff : ∀ (i : Fin 2) (w : ↥(Vh i)), α_eff * ‖w‖ ^ 2 ≤ ((aBody i) ↑w) ↑w
+aBodySub : (i : Fin 2) → ↥(Vh i) →L[ℝ] ↥(Vh i) →L[ℝ] ℝ :=
+  fun i ↦ ((aBody i ∘SL (Vh i).subtypeL).flip ∘SL (Vh i).subtypeL).flip
+lBodySub : (i : Fin 2) → StrongDual ℝ ↥(Vh i) := fun i ↦ lBody i ∘SL (Vh i).subtypeL
+σnSub : (i : Fin 2) → ↥(Vh i) →ₗ[ℝ] ↥(Lp ℝ 2 (μC i)) := fun i ↦ σn i ∘ₗ (Vh i).subtype
+jumpBodySub : (i : Fin 2) → ↥(Vh i) →L[ℝ] ↥(Lp ℝ 2 (μC i)) := fun i ↦ jumpBody i ∘SL (Vh i).subtypeL
+Wh : Submodule ℝ (ProductDisp V₀ fun i ↦ FiniteElement.ConformingVecFE ⋯ (k i)) := discreteProductSubmodule Vh₀ Vh
+WhSub : Submodule ℝ (ProductDisp V₀ fun i ↦ ↥(Vh i)) := discreteProductSubmodule Vh₀ fun i ↦ ⊤
+emb : (ProductDisp V₀ fun i ↦ ↥(Vh i)) →ₗ[ℝ] ProductDisp V₀ V :=
+  { toFun := fun x ↦ mkProductDisp (WithLp.fst x) fun i ↦ ↑((WithLp.snd x).ofLp i), map_add' := ⋯, map_smul' := ⋯ }
+hemb_mem : ∀ (x : ↥WhSub), emb ↑x ∈ Wh
+hmem_emb : ∀ v ∈ Wh, ∃ x, emb ↑x = v
+hemb_formA :
+  ∀ (x y : ProductDisp V₀ fun i ↦ ↥(Vh i)),
+    formA μC hc a₀ aBodySub σnSub jumpHybrid jumpBodySub ρ γ₀ h mode x y =
+      formA μC hc a₀ aBody σn jumpHybrid jumpBody ρ γ₀ h mode (emb x) (emb y)
+hemb_formL : ∀ (y : ProductDisp V₀ fun i ↦ ↥(Vh i)), formL l₀ lBodySub y = formL l₀ lBody (emb y)
+hinv_sub : ∀ w ∈ WhSub, stressSeminormSq μC σnSub γ₀ h w ≤ max C₀ C₁ * γ₀⁻¹ * activeEnergyNormSq hc a₀ aBodySub w
+hC_lt : max C₀ C₁ < γ₀
+hex_sub :
+  ∃! u_h,
+    ∀ (v : ↥(discreteProductSubmodule Vh₀ fun x ↦ ⊤)),
+      formA μC hc a₀ aBodySub σnSub jumpHybrid jumpBodySub ρ γ₀ h mode ↑u_h ↑v = formL l₀ lBodySub ↑v
+u_h : ↥(discreteProductSubmodule Vh₀ Vh)
+huh_sol :
+  ∀ (v : ↥(discreteProductSubmodule Vh₀ Vh)),
+    formA μC hc a₀ aBody σn jumpHybrid jumpBody ρ γ₀ h mode ↑u_h ↑v = formL l₀ lBody ↑v
+W_body : Fin 2 → Type
+inst✝¹ : (i : Fin 2) → NormedAddCommGroup (W_body i)
+inst✝ : (i : Fin 2) → NormedSpace ℝ (W_body i)
+ι : (i : Fin 2) → ↥(Vh i) →ₗ[ℝ] W_body i
+aBody_amb : (i : Fin 2) → W_body i →L[ℝ] W_body i →L[ℝ] ℝ
+lBody_amb : (i : Fin 2) → StrongDual ℝ (W_body i)
+σn_amb : (i : Fin 2) → W_body i →ₗ[ℝ] ↥(Lp ℝ 2 (μC i))
+jumpBody_amb : (i : Fin 2) → W_body i →L[ℝ] ↥(Lp ℝ 2 (μC i))
+haBody_amb_symm : ∀ (i : Fin 2) (x y : W_body i), ((aBody_amb i) x) y = ((aBody_amb i) y) x
+haBody_amb_nn : ∀ (i : Fin 2) (x : W_body i), 0 ≤ ((aBody_amb i) x) x
+haBody_compat : ∀ (i : Fin 2) (x y : ↥(Vh i)), ((aBody_amb i) ((ι i) x)) ((ι i) y) = ((aBody i) ↑x) ↑y
+hlBody_compat : ∀ (i : Fin 2) (x : ↥(Vh i)), (lBody_amb i) ((ι i) x) = (lBody i) ↑x
+hσn_compat : ∀ (i : Fin 2) (x : ↥(Vh i)), (σn_amb i) ((ι i) x) = (σn i) ↑x
+hjump_compat : ∀ (i : Fin 2) (x : ↥(Vh i)), (jumpBody_amb i) ((ι i) x) = (jumpBody i) ↑x
+Vh_amb : (i : Fin 2) → Submodule ℝ (W_body i) := fun i ↦ (ι i).range
+u_h_amb : ProductDisp V₀ W_body := mkProductDisp (WithLp.fst ↑u_h) fun i ↦ (ι i) ⟨(WithLp.snd ↑u_h).ofLp i, ⋯⟩
+u : ProductDisp V₀ W_body
+hu_sol :
+  ∀ v ∈ discreteProductSubmodule Vh₀ Vh_amb,
+    formA μC hc a₀ aBody_amb σn_amb jumpHybrid jumpBody_amb ρ γ₀ h mode u v = formL l₀ lBody_amb v
+v_h : ProductDisp V₀ W_body
+hv_h : v_h ∈ discreteProductSubmodule Vh₀ Vh_amb
+hu_h_amb_mem : u_h_amb ∈ discreteProductSubmodule Vh₀ Vh_amb
+x y : ↥(discreteProductSubmodule Vh₀ Vh)
+ha_eq :
+  activeFormA hc a₀ aBody_amb (mkProductDisp (WithLp.fst ↑x) fun i ↦ (ι i) ⟨(WithLp.snd ↑x).ofLp i, ⋯⟩)
+      (mkProductDisp (WithLp.fst ↑y) fun i ↦ (ι i) ⟨(WithLp.snd ↑y).ofLp i, ⋯⟩) =
+    activeFormA hc a₀ aBody ↑x ↑y
+hc_eq :
+  formC μC σn_amb γ₀ h (mkProductDisp (WithLp.fst ↑x) fun i ↦ (ι i) ⟨(WithLp.snd ↑x).ofLp i, ⋯⟩)
+      (mkProductDisp (WithLp.fst ↑y) fun i ↦ (ι i) ⟨(WithLp.snd ↑y).ofLp i, ⋯⟩) =
+    formC μC σn γ₀ h ↑x ↑y
+i : Fin 2
+x✝ : i ∈ Finset.univ
+⊢ γ₀⁻¹ * h i *
+      ⟪lpConstraintOp (mode i)
+          ((σn i) ((WithLp.snd ↑x).ofLp i) -
+            nitschePenalty γ₀ (h i) • ((jumpHybrid i) (WithLp.fst ↑x) - (jumpBody i) ((WithLp.snd ↑x).ofLp i) - ρ i)),
+        (σn i) ((WithLp.snd ↑y).ofLp i) -
+          nitschePenalty γ₀ (h i) • ((jumpHybrid i) (WithLp.fst ↑y) - (jumpBody i) ((WithLp.snd ↑y).ofLp i))⟫_ℝ =
+    γ₀⁻¹ * h i *
+      ⟪lpConstraintOp (mode i)
+          ((σn i) ((WithLp.snd ↑x).ofLp i) - nitschePenalty γ₀ (h i) • (jumpDisp μC jumpHybrid jumpBody i ↑x - ρ i)),
+        (σn i) ((WithLp.snd ↑y).ofLp i) - nitschePenalty γ₀ (h i) • jumpDisp μC jumpHybrid jumpBody i ↑y⟫_ℝ
+error: Papers/arxiv_2501_16882/ConformingElasticity.lean:1364:43: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  formL l₀ lBody_amb v
+in the target expression
+  formA μC hc a₀ aBody σn jumpHybrid jumpBody ρ γ₀ h mode ↑u_h ↑v_disc =
+    formL l₀ lBody_amb (mkProductDisp (WithLp.fst ↑v_disc) fun i ↦ (ι i) ⟨(WithLp.snd ↑v_disc).ofLp i, ⋯⟩)
+
+d : ℕ
+inst✝⁵ : NeZero d
+Ω : Fin 2 → Set Euc[d]
+hΩ_open : ∀ (i : Fin 2), IsOpen (Ω i)
+hΩ : ∀ (i : Fin 2), IsBoundedLipschitzDomain (Ω i)
+hconn : ∀ (i : Fin 2), IsConnected (Ω i)
+Γ_D_set : Fin 2 → Set Euc[d]
+hΓD_meas : ∀ (i : Fin 2), MeasurableSet (Γ_D_set i)
+hΓD_front : ∀ (i : Fin 2), Γ_D_set i ⊆ frontier (Ω i)
+hΓD_pos : ∀ (i : Fin 2), 0 < (TauCeti.PDE.euclideanSurfaceMeasure (Ω i)) (Γ_D_set i)
+σ Q : Fin 2 → ℝ
+k : Fin 2 → ℕ
+lam μ : Fin 2 → ℝ
+hμ : ∀ (i : Fin 2), 0 < μ i
+hbulk : ∀ (i : Fin 2), 0 < 2 * μ i + ↑d * lam i
+α₀ : ℝ
+hα₀_pos : α₀ > 0
+hcoer₀ :
+  ∀ {mesh : Finset (Affine.Simplex ℝ Euc[d] d)} {σ Q : ℝ} (hmesh : FiniteElement.IsConformingMesh (Ω 0) mesh σ Q)
+    (k : ℕ) {Γ_D : Finset (Affine.Simplex ℝ Euc[d] d × Fin (d + 1))},
+    Γ_D_set 0 ⊆ conformingClampedSet Γ_D →
+      (∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule hmesh k Γ_D,
+          α₀ * ‖(conformingVecFEToSobolev hmesh k) u‖ ^ 2 ≤ ((conformingElasticBilin hmesh k (lam 0) (μ 0)) u) u) ∧
+        ∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule hmesh k Γ_D,
+          α₀ * ‖u‖ ^ 2 ≤ ((conformingElasticBilin hmesh k (lam 0) (μ 0)) u) u
+α₁ : ℝ
+hα₁_pos : α₁ > 0
+hcoer₁ :
+  ∀ {mesh : Finset (Affine.Simplex ℝ Euc[d] d)} {σ Q : ℝ} (hmesh : FiniteElement.IsConformingMesh (Ω 1) mesh σ Q)
+    (k : ℕ) {Γ_D : Finset (Affine.Simplex ℝ Euc[d] d × Fin (d + 1))},
+    Γ_D_set 1 ⊆ conformingClampedSet Γ_D →
+      (∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule hmesh k Γ_D,
+          α₁ * ‖(conformingVecFEToSobolev hmesh k) u‖ ^ 2 ≤ ((conformingElasticBilin hmesh k (lam 1) (μ 1)) u) u) ∧
+        ∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule hmesh k Γ_D,
+          α₁ * ‖u‖ ^ 2 ≤ ((conformingElasticBilin hmesh k (lam 1) (μ 1)) u) u
+C₀ : ℝ
+hC₀_nn : C₀ ≥ 0
+hinv₀ :
+  ∀ {mesh : Finset (Affine.Simplex ℝ Euc[d] d)} (hmesh : FiniteElement.IsConformingMesh (Ω 0) mesh (σ 0) (Q 0))
+    {Γ_D Γ_C : Finset (Affine.Simplex ℝ Euc[d] d × Fin (d + 1))},
+    Γ_D_set 0 ⊆ conformingClampedSet Γ_D →
+      ∀ (hΓC : Γ_C ⊆ FiniteElement.boundaryMeshFacets (Ω 0) mesh),
+        ∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule hmesh (k 0) Γ_D,
+          FiniteElement.simplexMeshDiam mesh * ‖(conformingNormalStress hmesh hΓC (k 0) (lam 0) (μ 0)) u‖ ^ 2 ≤
+            C₀ * ((conformingElasticBilin hmesh (k 0) (lam 0) (μ 0)) u) u
+C₁ : ℝ
+hC₁_nn : C₁ ≥ 0
+hinv₁ :
+  ∀ {mesh : Finset (Affine.Simplex ℝ Euc[d] d)} (hmesh : FiniteElement.IsConformingMesh (Ω 1) mesh (σ 1) (Q 1))
+    {Γ_D Γ_C : Finset (Affine.Simplex ℝ Euc[d] d × Fin (d + 1))},
+    Γ_D_set 1 ⊆ conformingClampedSet Γ_D →
+      ∀ (hΓC : Γ_C ⊆ FiniteElement.boundaryMeshFacets (Ω 1) mesh),
+        ∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule hmesh (k 1) Γ_D,
+          FiniteElement.simplexMeshDiam mesh * ‖(conformingNormalStress hmesh hΓC (k 1) (lam 1) (μ 1)) u‖ ^ 2 ≤
+            C₁ * ((conformingElasticBilin hmesh (k 1) (lam 1) (μ 1)) u) u
+mesh : Fin 2 → Finset (Affine.Simplex ℝ Euc[d] d)
+hmesh : ∀ (i : Fin 2), FiniteElement.IsConformingMesh (Ω i) (mesh i) (σ i) (Q i)
+Γ_D Γ_C : Fin 2 → Finset (Affine.Simplex ℝ Euc[d] d × Fin (d + 1))
+hΓD_cover : ∀ (i : Fin 2), Γ_D_set i ⊆ conformingClampedSet (Γ_D i)
+hΓC : ∀ (i : Fin 2), Γ_C i ⊆ FiniteElement.boundaryMeshFacets (Ω i) (mesh i)
+V : Fin 2 → Type := fun i ↦ FiniteElement.ConformingVecFE ⋯ (k i)
+Vh : (i : Fin 2) → Submodule ℝ (FiniteElement.ConformingVecFE ⋯ (k i)) :=
+  fun i ↦ FiniteElement.zeroOnFacetsVecSubmodule ⋯ (k i) (Γ_D i)
+aBody : (i : Fin 2) → FiniteElement.ConformingVecFE ⋯ (k i) →L[ℝ] FiniteElement.ConformingVecFE ⋯ (k i) →L[ℝ] ℝ :=
+  fun i ↦ conformingElasticBilin ⋯ (k i) (lam i) (μ i)
+μC : Fin 2 → Measure Euc[d] := fun i ↦ conformingContactMeasure (Γ_C i)
+σn : (i : Fin 2) → FiniteElement.ConformingVecFE ⋯ (k i) →ₗ[ℝ] ↥(Lp ℝ 2 (conformingContactMeasure (Γ_C i))) :=
+  fun i ↦ conformingNormalStress ⋯ ⋯ (k i) (lam i) (μ i)
+h : Fin 2 → ℝ := fun i ↦ FiniteElement.simplexMeshDiam (mesh i)
+hcoerL2₀ :
+  ∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule ⋯ (k 0) (Γ_D 0),
+    α₀ * ‖u‖ ^ 2 ≤ ((conformingElasticBilin ⋯ (k 0) (lam 0) (μ 0)) u) u
+hcoerL2₁ :
+  ∀ u ∈ FiniteElement.zeroOnFacetsVecSubmodule ⋯ (k 1) (Γ_D 1),
+    α₁ * ‖u‖ ^ 2 ≤ ((conformingElasticBilin ⋯ (k 1) (lam 1) (μ 1)) u) u
+hcoer_all : ∀ (i : Fin 2), ∀ w ∈ Vh i, min α₀ α₁ * ‖w‖ ^ 2 ≤ ((aBody i) w) w
+V₀ : Type
+inst✝⁴ : NormedAddCommGroup V₀
+inst✝³ : NormedSpace ℝ V₀
+hc : HybridCase
+a₀ : V₀ →L[ℝ] V₀ →L[ℝ] ℝ
+l₀ : StrongDual ℝ V₀
+lBody : (i : Fin 2) → StrongDual ℝ (V i)
+Vh₀ : Submodule ℝ V₀
+inst✝² : FiniteDimensional ℝ ↥Vh₀
+jumpHybrid : (i : Fin 2) → V₀ →L[ℝ] ↥(Lp ℝ 2 (μC i))
+jumpBody : (i : Fin 2) → V i →L[ℝ] ↥(Lp ℝ 2 (μC i))
+ρ : (i : Fin 2) → ↥(Lp ℝ 2 (μC i))
+γ₀ : ℝ
+hγ : 0 < γ₀
+hγ_large : 6 * max C₀ C₁ < γ₀
+mode : Fin 2 → ConstraintMode
+ha₀_symm : hc = HybridCase.case2 → ∀ (x y : V₀), (a₀ x) y = (a₀ y) x
+ha₀_coer : hc = HybridCase.case2 → ∃ α₀, 0 < α₀ ∧ ∀ (v₀ : V₀), α₀ * ‖v₀‖ ^ 2 ≤ (a₀ v₀) v₀
+hl₀_case1 : hc = HybridCase.case1 → l₀ = 0
+hcase1_eq :
+  hc = HybridCase.case1 → ∃ i₀, mode i₀ = ConstraintMode.equality ∧ ∀ v₀ ∈ Vh₀, (jumpHybrid i₀) v₀ = 0 → v₀ = 0
+hC_nn : 0 ≤ max C₀ C₁
+hh_pos : ∀ (i : Fin 2), 0 < h i
+haBody_nn : ∀ (i : Fin 2) (w : V i), 0 ≤ ((aBody i) w) w
+ha₀_nn : hc = HybridCase.case2 → ∀ (v₀ : V₀), 0 ≤ (a₀ v₀) v₀
+hinv_all :
+  ∀ w ∈ discreteProductSubmodule Vh₀ Vh,
+    stressSeminormSq μC σn γ₀ h w ≤ max C₀ C₁ * γ₀⁻¹ * activeEnergyNormSq hc a₀ aBody w
+haBody_coer_sub : ∀ (i : Fin 2) (w : ↥(Vh i)), min α₀ α₁ * ‖w‖ ^ 2 ≤ ((aBody i) ↑w) ↑w
+α_eff : ℝ
+hα_eff_pos : 0 < α_eff
+ha₀_coer_eff : hc = HybridCase.case2 → ∀ (v₀ : V₀), α_eff * ‖v₀‖ ^ 2 ≤ (a₀ v₀) v₀
+haBody_coer_eff : ∀ (i : Fin 2) (w : ↥(Vh i)), α_eff * ‖w‖ ^ 2 ≤ ((aBody i) ↑w) ↑w
+aBodySub : (i : Fin 2) → ↥(Vh i) →L[ℝ] ↥(Vh i) →L[ℝ] ℝ :=
+  fun i ↦ ((aBody i ∘SL (Vh i).subtypeL).flip ∘SL (Vh i).subtypeL).flip
+lBodySub : (i : Fin 2) → StrongDual ℝ ↥(Vh i) := fun i ↦ lBody i ∘SL (Vh i).subtypeL
+σnSub : (i : Fin 2) → ↥(Vh i) →ₗ[ℝ] ↥(Lp ℝ 2 (μC i)) := fun i ↦ σn i ∘ₗ (Vh i).subtype
+jumpBodySub : (i : Fin 2) → ↥(Vh i) →L[ℝ] ↥(Lp ℝ 2 (μC i)) := fun i ↦ jumpBody i ∘SL (Vh i).subtypeL
+Wh : Submodule ℝ (ProductDisp V₀ fun i ↦ FiniteElement.ConformingVecFE ⋯ (k i)) := discreteProductSubmodule Vh₀ Vh
+WhSub : Submodule ℝ (ProductDisp V₀ fun i ↦ ↥(Vh i)) := discreteProductSubmodule Vh₀ fun i ↦ ⊤
+emb : (ProductDisp V₀ fun i ↦ ↥(Vh i)) →ₗ[ℝ] ProductDisp V₀ V :=
+  { toFun := fun x ↦ mkProductDisp (WithLp.fst x) fun i ↦ ↑((WithLp.snd x).ofLp i), map_add' := ⋯, map_smul' := ⋯ }
+hemb_mem : ∀ (x : ↥WhSub), emb ↑x ∈ Wh
+hmem_emb : ∀ v ∈ Wh, ∃ x, emb ↑x = v
+hemb_formA :
+  ∀ (x y : ProductDisp V₀ fun i ↦ ↥(Vh i)),
+    formA μC hc a₀ aBodySub σnSub jumpHybrid jumpBodySub ρ γ₀ h mode x y =
+      formA μC hc a₀ aBody σn jumpHybrid jumpBody ρ γ₀ h mode (emb x) (emb y)
+hemb_formL : ∀ (y : ProductDisp V₀ fun i ↦ ↥(Vh i)), formL l₀ lBodySub y = formL l₀ lBody (emb y)
+hinv_sub : ∀ w ∈ WhSub, stressSeminormSq μC σnSub γ₀ h w ≤ max C₀ C₁ * γ₀⁻¹ * activeEnergyNormSq hc a₀ aBodySub w
+hC_lt : max C₀ C₁ < γ₀
+hex_sub :
+  ∃! u_h,
+    ∀ (v : ↥(discreteProductSubmodule Vh₀ fun x ↦ ⊤)),
+      formA μC hc a₀ aBodySub σnSub jumpHybrid jumpBodySub ρ γ₀ h mode ↑u_h ↑v = formL l₀ lBodySub ↑v
+u_h : ↥(discreteProductSubmodule Vh₀ Vh)
+huh_sol :
+  ∀ (v : ↥(discreteProductSubmodule Vh₀ Vh)),
+    formA μC hc a₀ aBody σn jumpHybrid jumpBody ρ γ₀ h mode ↑u_h ↑v = formL l₀ lBody ↑v
+W_body : Fin 2 → Type
+inst✝¹ : (i : Fin 2) → NormedAddCommGroup (W_body i)
+inst✝ : (i : Fin 2) → NormedSpace ℝ (W_body i)
+ι : (i : Fin 2) → ↥(Vh i) →ₗ[ℝ] W_body i
+aBody_amb : (i : Fin 2) → W_body i →L[ℝ] W_body i →L[ℝ] ℝ
+lBody_amb : (i : Fin 2) → StrongDual ℝ (W_body i)
+σn_amb : (i : Fin 2) → W_body i →ₗ[ℝ] ↥(Lp ℝ 2 (μC i))
+jumpBody_amb : (i : Fin 2) → W_body i →L[ℝ] ↥(Lp ℝ 2 (μC i))
+haBody_amb_symm : ∀ (i : Fin 2) (x y : W_body i), ((aBody_amb i) x) y = ((aBody_amb i) y) x
+haBody_amb_nn : ∀ (i : Fin 2) (x : W_body i), 0 ≤ ((aBody_amb i) x) x
+haBody_compat : ∀ (i : Fin 2) (x y : ↥(Vh i)), ((aBody_amb i) ((ι i) x)) ((ι i) y) = ((aBody i) ↑x) ↑y
+hlBody_compat : ∀ (i : Fin 2) (x : ↥(Vh i)), (lBody_amb i) ((ι i) x) = (lBody i) ↑x
+hσn_compat : ∀ (i : Fin 2) (x : ↥(Vh i)), (σn_amb i) ((ι i) x) = (σn i) ↑x
+hjump_compat : ∀ (i : Fin 2) (x : ↥(Vh i)), (jumpBody_amb i) ((ι i) x) = (jumpBody i) ↑x
+Vh_amb : (i : Fin 2) → Submodule ℝ (W_body i) := fun i ↦ (ι i).range
+u_h_amb : ProductDisp V₀ W_body := mkProductDisp (WithLp.fst ↑u_h) fun i ↦ (ι i) ⟨(WithLp.snd ↑u_h).ofLp i, ⋯⟩
+u : ProductDisp V₀ W_body
+hu_sol :
+  ∀ v ∈ discreteProductSubmodule Vh₀ Vh_amb,
+    formA μC hc a₀ aBody_amb σn_amb jumpHybrid jumpBody_amb ρ γ₀ h mode u v = formL l₀ lBody_amb v
+v_h : ProductDisp V₀ W_body
+hv_h : v_h ∈ discreteProductSubmodule Vh₀ Vh_amb
+hu_h_amb_mem : u_h_amb ∈ discreteProductSubmodule Vh₀ Vh_amb
+hcompat_formA :
+  ∀ (x y : ↥(discreteProductSubmodule Vh₀ Vh)),
+    formA μC hc a₀ aBody_amb σn_amb jumpHybrid jumpBody_amb ρ γ₀ h mode
+        (mkProductDisp (WithLp.fst ↑x) fun i ↦ (ι i) ⟨(WithLp.snd ↑x).ofLp i, ⋯⟩)
+        (mkProductDisp (WithLp.fst ↑y) fun i ↦ (ι i) ⟨(WithLp.snd ↑y).ofLp i, ⋯⟩) =
+      formA μC hc a₀ aBody σn jumpHybrid jumpBody ρ γ₀ h mode ↑x ↑y
+hinv_amb :
+  ∀ w ∈ discreteProductSubmodule Vh₀ Vh_amb,
+    stressSeminormSq μC σn_amb γ₀ h w ≤ max C₀ C₁ * γ₀⁻¹ * activeEnergyNormSq hc a₀ aBody_amb w
+v : ProductDisp V₀ W_body
+hv : v ∈ discreteProductSubmodule Vh₀ Vh_amb
+x : (i : Fin 2) → ↥(Vh i)
+hx : ∀ (i : Fin 2), (ι i) (x i) = (WithLp.snd v).ofLp i
+v_disc : ↥(discreteProductSubmodule Vh₀ Vh) := ⟨mkProductDisp (WithLp.fst v) fun i ↦ ↑(x i), ⋯⟩
+hv_eq : v = mkProductDisp (WithLp.fst ↑v_disc) fun i ↦ (ι i) ⟨(WithLp.snd ↑v_disc).ofLp i, ⋯⟩
+hl_eq : formL l₀ lBody_amb v = formL l₀ lBody ↑v_disc
+⊢ formA μC hc a₀ aBody σn jumpHybrid jumpBody ρ γ₀ h mode ↑u_h ↑v_disc =
+    formL l₀ lBody_amb (mkProductDisp (WithLp.fst ↑v_disc) fun i ↦ (ι i) ⟨(WithLp.snd ↑v_disc).ofLp i, ⋯⟩)
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  Application type mismatch: The argument
+    v_disc.property
+  has type
+    ↑v_disc ∈ discreteProductSubmodule Vh₀ Vh
+  but is expected to have type
+    WithLp.fst ↑v_disc ∈ Vh₀ ∧ ∀ (i : Fin 2), (WithLp.snd ↑v_disc).ofLp i ∈ Vh i
+  in the application
+    v_disc.property.right
+✔ [9546/9548] Built Papers.arxiv_2501_16882.ContactCounterexamples (32s)
+Some required targets logged failures:
+- Papers.arxiv_2501_16882.ConformingElasticity
+error: build failed

@@ -76,7 +76,7 @@ Anchored to `main.tex` (`arXiv:2512.22053v1`, V. S. Shalgin):
 - Lines 589–590 (square-case determinant identity
   $\det(\mathcal{D}^T \mathcal{D}) = (\det \mathcal{D})^2$ and kernel coincidence):
   `det_transpose_mul_self_sq`, `ker_toEuclideanLin_transpose_mul_self`.
-- Lines 639–675 and `\eqref{mu_formula}` (kernel/dimension degeneracy, Rayleigh/eigenvalue
+- Lines 639–675 and Eq. (32) (`main.tex:645`, kernel/dimension degeneracy, Rayleigh/eigenvalue
   formula $\mu(A) = \min_i \sqrt{\lambda_i(A^T A)}$, singular-value characterization
   $\mu(A) = \min_{1 \le i \le l} \sigma_i(A)$, Lipschitz continuity):
   `mininorm_nonneg`, `mininorm_le_norm_toEuclideanLin`,
@@ -107,6 +107,7 @@ section Mininorm
 
 /-- The Euclidean mininorm $\mu(A) = \inf_{\|v\|_2 = 1} \|A v\|_2$ of a real $n \times l$
 matrix (evaluating to `0` when `l = 0`, where the unit sphere is empty). -/
+@[nolint defsWithUnderscore]
 noncomputable def mininorm {n l : ℕ} (A : Matrix (Fin n) (Fin l) ℝ) : ℝ :=
   sInf ((fun v : EuclideanSpace ℝ (Fin l) ↦ ‖A.toEuclideanLin v‖) '' Metric.sphere 0 1)
 
@@ -285,7 +286,7 @@ theorem isSymm_transpose_mul_self_rect {m n α : Type*} [Fintype m] [NonUnitalCo
 
 /-- For any real rectangular matrix `A : Matrix m n ℝ`, the Gram matrix `Aᵀ * A` is positive
 semidefinite. -/
-theorem posSemidef_transpose_mul_self_rect {m n : Type*} [Fintype m] [Finite n]
+theorem posSemidef_transpose_mul_self_rect {m n : Type*} [Fintype m]
     (A : Matrix m n ℝ) : (Aᵀ * A).PosSemidef := by
   simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
     Matrix.posSemidef_conjTranspose_mul_self A

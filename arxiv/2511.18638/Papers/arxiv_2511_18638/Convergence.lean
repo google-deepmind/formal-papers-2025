@@ -28,18 +28,18 @@ import TauCeti.Analysis.Normed.Module.WeakSpace.Bounded
 
 Formalization of the Lyapunov dissipation lemma and weak convergence theorem of Section 3 of
 Nwakpa, Izuchukwu, and Okeke (`arXiv:2511.18638`):
-- Lyapunov inner-product dissipation inequality (Lemma `\ref{DS1}`),
+- Lyapunov inner-product dissipation inequality (Lemma 3.4),
 - Monotonicity of $\|x(t) - \bar{x}\|^2$, $L^2$-integrability of $\|x(t) - y(t)\|$, and asymptotic
-  regularity $\lim_{t \to +\infty} \|x(t) - y(t)\| = 0$ (Lemma `\ref{Lemma bdd}`),
+  regularity $\lim_{t \to +\infty} \|x(t) - y(t)\| = 0$ (Lemma 3.5),
 - Weak convergence of both trajectories $x(t)$ and
   $y(t) = \mathrm{prox}_{\lambda h}(x(t) - \lambda \mathcal{T}x(t))$ to a solution in
   $S^{MVI(\mathcal{T}; h; \mathcal{C})}$ (Theorem 3.6).
 
 ## Main declarations
 
-* Lemma `\ref{DS1}`: `inner_fbfVectorField_sub_le`, `inner_deriv_sub_le_of_hasDerivAt`,
+* Lemma 3.4: `inner_fbfVectorField_sub_le`, `inner_deriv_sub_le_of_hasDerivAt`,
   `ae_inner_deriv_sub_le`.
-* Lemma `\ref{Lemma bdd}`: `antitoneOn_norm_sub_sq`, `norm_sub_le_initial`,
+* Lemma 3.5: `antitoneOn_norm_sub_sq`, `norm_sub_le_initial`,
   `exists_tendsto_norm_sub`, `integrableOn_norm_sub_fbfAuxMap_sq`,
   `tendsto_norm_sub_fbfAuxMap_zero`.
 * Weak convergence (Theorem 3.6): `weakClusterPoint_mem_mviSolutionSet`,
@@ -48,9 +48,9 @@ Nwakpa, Izuchukwu, and Okeke (`arXiv:2511.18638`):
 ## Source correspondence
 
 - `Dynamical_system_for_MVIP.tex` (`arXiv:2511.18638`):
-  - Lemma `\ref{DS1}`: `inner_fbfVectorField_sub_le`, `inner_deriv_sub_le_of_hasDerivAt`,
+  - Lemma 3.4: `inner_fbfVectorField_sub_le`, `inner_deriv_sub_le_of_hasDerivAt`,
     `ae_inner_deriv_sub_le`.
-  - Lemma `\ref{Lemma bdd}`: `antitoneOn_norm_sub_sq`, `norm_sub_le_initial`,
+  - Lemma 3.5: `antitoneOn_norm_sub_sq`, `norm_sub_le_initial`,
     `exists_tendsto_norm_sub`, `integrableOn_norm_sub_fbfAuxMap_sq`,
     `tendsto_norm_sub_fbfAuxMap_zero`.
   - Theorem 3.6 (Weak convergence): `weakClusterPoint_mem_mviSolutionSet`,
@@ -70,7 +70,7 @@ section LyapunovDissipation
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- Lemma 3.4 (`\label{DS1}`, pointwise vector-field form): Under `(C_1)`–`(C_4)`, for every
+/-- Lemma 3.4 (pointwise vector-field form): Under `(C_1)`–`(C_4)`, for every
 $x \in \mathcal{H}$, $\bar{x} \in S^{MVI(\mathcal{T}; h; \mathcal{C})}$, and $\lambda > 0$,
 $\langle V(x), x - \bar{x} \rangle \le -[1 - \lambda(1 + \beta^2)] \|x - y(x)\|^2$. -/
 theorem inner_fbfVectorField_sub_le {C : Set H} {h : H → EReal} {T : H → H} {β : ℝ}
@@ -151,7 +151,7 @@ theorem inner_deriv_sub_le_of_hasDerivAt {C : Set H} {h : H → EReal} {T : H �
   rw [ht.deriv]
   exact inner_fbfVectorField_sub_le hA hlam hxBar (x t)
 
-/-- Lemma 3.4 (`\label{DS1}`, a.e. form for strong global solutions): For any strong global
+/-- Lemma 3.4 (a.e. form for strong global solutions): For any strong global
 solution $x$, the dissipation inequality holds for almost every $t \in [0, +\infty)$. -/
 theorem ae_inner_deriv_sub_le {C : Set H} {h : H → EReal} {T : H → H} {β : ℝ}
     (hA : HasMVILyapunovAssumptions C h T β)
@@ -214,7 +214,7 @@ private lemma ae_deriv_norm_sub_sq_le {C : Set H} {h : H → EReal} {T : H → H
   have hdiss := inner_fbfVectorField_sub_le hA hlam hxBar (x t)
   linarith
 
-/-- Lemma 3.5 (`\label{Lemma bdd}`, part 1): Under `(C_1)`–`(C_4)` and
+/-- Lemma 3.5 (part 1): Under `(C_1)`–`(C_4)` and
 $0 < \lambda < \frac{1}{1 + \beta^2}$, the Lyapunov function $t \mapsto \|x(t) - \bar{x}\|^2$ is
 nonincreasing on $[0, +\infty)$ for every $\bar{x} \in S^{MVI(\mathcal{T}; h; \mathcal{C})}$. -/
 theorem antitoneOn_norm_sub_sq {C : Set H} {h : H → EReal} {T : H → H} {β : ℝ}
@@ -243,7 +243,7 @@ theorem antitoneOn_norm_sub_sq {C : Set H} {h : H → EReal} {T : H → H} {β :
     hφ_ac (locallyIntegrableOn_const 0) hae
   simpa using hant
 
-/-- Lemma 3.5 (`\label{Lemma bdd}`, part 2): Every strong global trajectory satisfies
+/-- Lemma 3.5 (part 2): Every strong global trajectory satisfies
 $\|x(t) - \bar{x}\| \le \|x_0 - \bar{x}\|$ for all $t \ge 0$, hence is bounded on $[0, +\infty)$. -/
 theorem norm_sub_le_initial {C : Set H} {h : H → EReal} {T : H → H} {β : ℝ}
     (hA : HasMVILyapunovAssumptions C h T β)
@@ -257,7 +257,7 @@ theorem norm_sub_le_initial {C : Set H} {h : H → EReal} {T : H → H} {β : �
   rw [hx.2.2] at hsq
   nlinarith [norm_nonneg (x t - xBar), norm_nonneg (x₀ - xBar)]
 
-/-- Lemma 3.5 (`\label{Lemma bdd}`, part 3): $\lim_{t \to +\infty} \|x(t) - \bar{x}\|$ exists for
+/-- Lemma 3.5 (part 3): $\lim_{t \to +\infty} \|x(t) - \bar{x}\|$ exists for
 every $\bar{x} \in S^{MVI(\mathcal{T}; h; \mathcal{C})}$. -/
 theorem exists_tendsto_norm_sub {C : Set H} {h : H → EReal} {T : H → H} {β : ℝ}
     (hA : HasMVILyapunovAssumptions C h T β)
@@ -293,7 +293,7 @@ private lemma continuousOn_norm_sub_fbfAuxMap_sq {C : Set H} {h : H → EReal} {
     hy_lip.continuous.comp_continuousOn hx_cont
   exact ((hx_cont.sub hy_cont).norm).pow 2
 
-/-- Lemma 3.5 (`\label{Lemma bdd}`, part 4): The residual $\|x(t) - y(t)\|^2$ is integrable on
+/-- Lemma 3.5 (part 4): The residual $\|x(t) - y(t)\|^2$ is integrable on
 $[0, +\infty)$ with integral bound
 $\int_0^{+\infty} \|x(t) - y(t)\|^2\,dt \le
 \frac{1}{2(1 - \lambda(1 + \beta^2))} \|x_0 - \bar{x}\|^2$. -/
@@ -361,7 +361,7 @@ theorem integrableOn_norm_sub_fbfAuxMap_sq {C : Set H} {h : H → EReal} {T : H 
     le_of_tendsto htend ((eventually_ge_atTop (0 : ℝ)).mono fun b hb ↦ hinterval_bound b hb)
   rwa [integral_Ici_eq_integral_Ioi]
 
-/-- Lemma 3.5 (`\label{Lemma bdd}`, part 5): Under `(C_1)`–`(C_4)` and
+/-- Lemma 3.5 (part 5): Under `(C_1)`–`(C_4)` and
 $0 < \lambda < \frac{1}{1 + \beta^2}$, $\lim_{t \to +\infty} \|x(t) - y(t)\| = 0$. -/
 theorem tendsto_norm_sub_fbfAuxMap_zero {C : Set H} {h : H → EReal} {T : H → H} {β : ℝ}
     (hA : HasMVILyapunovAssumptions C h T β)

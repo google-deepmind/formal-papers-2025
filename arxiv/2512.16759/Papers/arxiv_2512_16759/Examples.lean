@@ -23,16 +23,16 @@ import TauCeti.Probability.Distributions.Cauchy.Basic
 /-!
 # Examples of Rao-Blackwellized E-Variables and Limitations
 
-This module formalizes the illustrative examples in Section 2 of `arXiv:2512.16759`:
+This module formalizes the illustrative examples in Section 2 of `arXiv:2512.16759v2`:
 
 - **Bernoulli naive e-variable and strict utility improvement (`ex:bern-naive-eval`,
-  `main.tex:147-178`)**: sufficiency of `bernSum` (`isSufficientStatistic_bernSum`), null
+  `main.tex:110-125`)**: sufficiency of `bernSum` (`isSufficientStatistic_bernSum`), null
   validity and conditional expectation coincidence of `bernNaiveEVar` and `bernRBEVar`, and strict
   expected utility improvement (`erealExpectation_extendConcaveUtility_bernNaiveEVar_lt_bernRBEVar`)
   for every strictly concave utility on `(0, ∞)`.
-- **Non-optimality remark (`main.tex:180`)**: `bernRBEVar` is never equal (even `P_{p₁}`-a.s.) to
+- **Non-optimality remark (`main.tex:129`)**: `bernRBEVar` is never equal (even `P_{p₁}`-a.s.) to
   the likelihood-ratio GRO e-variable `bernLikelihoodRatio` when `n ≥ 2` and `p₀ ≠ p₁`.
-- **Gaussian vs. Cauchy counterexample (`ex:cauchy`, `main.tex:226-230, 265-272`)**: sufficiency of
+- **Gaussian vs. Cauchy counterexample (`ex:cauchy`, `main.tex:148-156, 168-174`)**: sufficiency of
   `|X|` (`isSufficientStatistic_abs_cauchyEx`), symmetrization formula
   (`nonnegCondExp_abs_cauchyEx_ae_eq`), nonexistence of `E_{Cauchy}[log E]` alongside
   `E_{Cauchy}[log G] = ∞`, and `E_{Cauchy}[log(E / G)] = -∞`
@@ -57,10 +57,10 @@ This module formalizes the illustrative examples in Section 2 of `arXiv:2512.167
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2512.16759`):
-Bernoulli strict utility improvement (`ex:bern-naive-eval`, `main.tex:147-178`), non-optimality
-remark (`main.tex:180`), and Gaussian vs. Cauchy counterexample (`ex:cauchy`, `main.tex:226-230`
-and `main.tex:265-272`).
+From `main.tex` (`arXiv:2512.16759v2`):
+Bernoulli strict utility improvement (`ex:bern-naive-eval`, `main.tex:110-125`), non-optimality
+remark (`main.tex:129`), and Gaussian vs. Cauchy counterexample (`ex:cauchy`, `main.tex:148-156`
+and `main.tex:168-174`).
 
 ## Formalization Notes
 
@@ -79,7 +79,8 @@ namespace Papers.arxiv_2512_16759
 section BernoulliExample
 
 /-- Joint distribution of `n` i.i.d. `Ber(p)` random variables supported on `{0, 1}ⁿ ⊆ ℝⁿ`
-(`main.tex:149`). -/
+(`main.tex:112`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bernSampleMeasure (n : ℕ) (p : unitInterval) : Measure (Fin n → ℝ) :=
   Measure.pi fun _ : Fin n ↦ bernoulliMeasure (1 : ℝ) 0 p
 
@@ -91,7 +92,8 @@ instance instIsProbabilityMeasureBernSampleMeasure (n : ℕ) (p : unitInterval) 
     IsProbabilityMeasure (bernSampleMeasure n p) := by
   rw [bernSampleMeasure_def]; infer_instance
 
-/-- Total number of successes `S(x) = ∑ᵢ xᵢ` (`main.tex:152`). -/
+/-- Total number of successes `S(x) = ∑ᵢ xᵢ` (`main.tex:115`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bernSum {n : ℕ} (x : Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, x i
 
@@ -202,7 +204,7 @@ private lemma prod_bern_eq_pow_sum {n : ℕ} {p : unitInterval}
     _ = (2 : ℝ) ^ n * (p : ℝ) ^ S₁.card * (1 - (p : ℝ)) ^ S₀.card := by rw [← pow_add, hcard]
 
 /-- Sufficiency of the sample sum `bernSum` for the i.i.d. Bernoulli family
-`{Ber(p)⊗ⁿ : p ∈ (0, 1)}` (`main.tex:152`). -/
+`{Ber(p)⊗ⁿ : p ∈ (0, 1)}` (`main.tex:115`). -/
 theorem isSufficientStatistic_bernSum (n : ℕ) :
     IsSufficientStatistic (bernSampleMeasure n)
       {p : unitInterval | 0 < (p : ℝ) ∧ (p : ℝ) < 1} (bernSum (n := n)) := by
@@ -235,8 +237,8 @@ theorem isSufficientStatistic_bernSum (n : ℕ) :
       exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp [hi0, hi1])
     simp [h, hx, hzero]
 
-/-- Cumulant-generating function `ψ(λ) = log(p₀ e^λ + 1 - p₀)` for `Ber(p₀)`
-(`main.tex:157-158`). -/
+/-- Cumulant-generating function `ψ(λ) = log(p₀ e^λ + 1 - p₀)` for `Ber(p₀)` (`main.tex:115`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bernPsi (p₀ : unitInterval) (lam : ℝ) : ℝ :=
   Real.log ((p₀ : ℝ) * Real.exp lam + (1 - (p₀ : ℝ)))
 
@@ -252,7 +254,8 @@ private lemma bernPsi_arg_pos (p₀ : unitInterval) (lam : ℝ) :
   · linarith [mul_pos hpos hexp, sub_nonneg.mpr p₀.2.2]
 
 /-- Naive Bernoulli e-variable `E(x) = exp(λ x₀ - ψ(λ))` using only the first coordinate
-(`main.tex:155`). -/
+(`main.tex:115`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bernNaiveEVar {n : ℕ} (hn : 0 < n) (p₀ : unitInterval) (lam : ℝ)
     (x : Fin n → ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (Real.exp (lam * x ⟨0, hn⟩ - bernPsi p₀ lam))
@@ -267,7 +270,8 @@ lemma measurable_bernNaiveEVar {n : ℕ} (hn : 0 < n) (p₀ : unitInterval) (lam
   simp_rw [funext (bernNaiveEVar_def hn p₀ lam)]; fun_prop
 
 /-- Rao-Blackwellized Bernoulli e-variable `G(x) = exp(-ψ(λ)) (1 + (e^λ - 1) S(x) / n)`
-(`main.tex:171`). -/
+(`main.tex:116-120`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bernRBEVar (n : ℕ) (p₀ : unitInterval) (lam : ℝ) (x : Fin n → ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (Real.exp (-bernPsi p₀ lam) * (1 + (Real.exp lam - 1) * (bernSum x / (n : ℝ))))
 
@@ -291,8 +295,7 @@ private lemma measurable_comap_bernRBEVar (n : ℕ) (p₀ : unitInterval) (lam :
   rw [hcomp]
   exact fun s hs ↦ ⟨g₀ ⁻¹' s, (by fun_prop : Measurable g₀) hs, rfl⟩
 
-/-- Exact unit expectation `E_{p₀}[E] = 1` for the naive Bernoulli e-variable
-(`main.tex:159`). -/
+/-- Exact unit expectation `E_{p₀}[E] = 1` for the naive Bernoulli e-variable (`main.tex:115`). -/
 theorem lintegral_bernNaiveEVar_eq_one {n : ℕ} (hn : 0 < n) (p₀ : unitInterval) (lam : ℝ) :
     ∫⁻ x, bernNaiveEVar hn p₀ lam x ∂bernSampleMeasure n p₀ = 1 := by
   let f : ℝ → ℝ≥0∞ := fun y ↦ ENNReal.ofReal (Real.exp (lam * y - bernPsi p₀ lam))
@@ -317,7 +320,7 @@ theorem lintegral_bernNaiveEVar_eq_one {n : ℕ} (hn : 0 < n) (p₀ : unitInterv
     have hpos := (bernPsi_arg_pos p₀ lam).ne'; field_simp
   rw [hval, ENNReal.ofReal_one]
 
-/-- Null validity of `bernNaiveEVar` under `{p₀}` (`main.tex:159`). -/
+/-- Null validity of `bernNaiveEVar` under `{p₀}` (`main.tex:115`). -/
 theorem isNullEVariable_bernNaiveEVar {n : ℕ} (hn : 0 < n) {p₀ : unitInterval}
     (hp₀ : 0 < (p₀ : ℝ) ∧ (p₀ : ℝ) < 1) (lam : ℝ) :
     IsNullEVariable (bernSampleMeasure n) {p₀} (bernNaiveEVar hn p₀ lam) := by
@@ -361,7 +364,7 @@ private lemma bernSampleMeasure_swap_mp {n : ℕ} (p : unitInterval) (i j : Fin 
     (Equiv.swap i j)
 
 /-- Explicit formula for the conditional expectation `E_p[E | S]` of the naive Bernoulli
-e-variable (`main.tex:159-172`). -/
+e-variable (`main.tex:115-120`). -/
 theorem nonnegCondExp_bernNaiveEVar_ae_eq {n : ℕ} (hn : 0 < n) (p₀ p : unitInterval) (lam : ℝ) :
     bernRBEVar n p₀ lam =ᵐ[bernSampleMeasure n p]
       nonnegCondExp (MeasurableSpace.comap (bernSum (n := n)) inferInstance)
@@ -418,7 +421,7 @@ theorem nonnegCondExp_bernNaiveEVar_ae_eq {n : ℕ} (hn : 0 < n) (p₀ p : unitI
     (ENNReal.natCast_ne_top n)).mp hsum_int).symm
 
 /-- Exact unit expectation `E_{p₀}[G] = 1` for the Rao-Blackwellized Bernoulli e-variable
-(`main.tex:173`). -/
+(`main.tex:122`). -/
 theorem lintegral_bernRBEVar_eq_one {n : ℕ} (hn : 0 < n) (p₀ : unitInterval) (lam : ℝ) :
     ∫⁻ x, bernRBEVar n p₀ lam x ∂bernSampleMeasure n p₀ = 1 := by
   rw [lintegral_congr_ae (nonnegCondExp_bernNaiveEVar_ae_eq hn p₀ p₀ lam),
@@ -426,7 +429,7 @@ theorem lintegral_bernRBEVar_eq_one {n : ℕ} (hn : 0 < n) (p₀ : unitInterval)
       (measurable_bernNaiveEVar hn p₀ lam)]
   exact lintegral_bernNaiveEVar_eq_one hn p₀ lam
 
-/-- Null validity of `bernRBEVar` under `{p₀}` (`main.tex:173`). -/
+/-- Null validity of `bernRBEVar` under `{p₀}` (`main.tex:122`). -/
 theorem isNullEVariable_bernRBEVar {n : ℕ} (hn : 0 < n) {p₀ : unitInterval}
     (hp₀ : 0 < (p₀ : ℝ) ∧ (p₀ : ℝ) < 1) (lam : ℝ) :
     IsNullEVariable (bernSampleMeasure n) {p₀} (bernRBEVar n p₀ lam) := by
@@ -485,7 +488,7 @@ private lemma hasWellDefinedExpectation_of_ae_coe_integrable {Ω : Type*} [Measu
   rw [hpos_eq]; exact ENNReal.ofReal_lt_top
 
 /-- Strict expected concave utility improvement `E_p[f(E)] < E_p[f(G)]` for any strictly
-concave utility `f` on `(0, ∞)` when `n ≥ 2`, `p ∈ (0, 1)`, and `λ ≠ 0` (`main.tex:174-177`). -/
+concave utility `f` on `(0, ∞)` when `n ≥ 2`, `p ∈ (0, 1)`, and `λ ≠ 0` (`main.tex:122-124`). -/
 theorem erealExpectation_extendConcaveUtility_bernNaiveEVar_lt_bernRBEVar
     {n : ℕ} (hn : 2 ≤ n) (p₀ p : unitInterval) (hp : 0 < (p : ℝ) ∧ (p : ℝ) < 1)
     {lam : ℝ} (hlam : lam ≠ 0) {f : ℝ → ℝ} (hf : StrictConcaveOn ℝ (Ioi 0) f) :
@@ -631,7 +634,8 @@ theorem erealExpectation_extendConcaveUtility_bernNaiveEVar_lt_bernRBEVar
   linarith
 
 /-- Likelihood-ratio GRO e-variable `Lₙ(x) = ∏ᵢ p₁(xᵢ) / p₀(xᵢ)` for `Ber(p₁)` vs. `Ber(p₀)`
-(`main.tex:180`). -/
+(`main.tex:129`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bernLikelihoodRatio (n : ℕ) (p₀ p₁ : unitInterval) (x : Fin n → ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (∏ i : Fin n,
     if x i = 1 then (p₁ : ℝ) / (p₀ : ℝ)
@@ -668,7 +672,7 @@ private lemma prod_bernLR_indicator {n : ℕ} (s : Finset (Fin n)) (r₁ r₀ : 
   simp_rw [hterm, Finset.prod_ite, hfilt, Finset.prod_const, hcard]
 
 /-- For `n ≥ 2` and `p₀ ≠ p₁`, `bernRBEVar` is not even `P_{p₁}`-almost surely equal to the
-likelihood-ratio e-variable `bernLikelihoodRatio` for any `λ : ℝ` (`main.tex:180`). -/
+likelihood-ratio e-variable `bernLikelihoodRatio` for any `λ : ℝ` (`main.tex:129`). -/
 theorem not_bernRBEVar_ae_eq_bernLikelihoodRatio {n : ℕ} (hn : 2 ≤ n)
     {p₀ p₁ : unitInterval} (hp₀ : 0 < (p₀ : ℝ) ∧ (p₀ : ℝ) < 1)
     (hp₁ : 0 < (p₁ : ℝ) ∧ (p₁ : ℝ) < 1) (hne : (p₀ : ℝ) ≠ (p₁ : ℝ)) (lam : ℝ) :
@@ -719,7 +723,7 @@ theorem not_bernRBEVar_ae_eq_bernLikelihoodRatio {n : ℕ} (hn : 2 ≤ n)
   linarith
 
 /-- For `n ≥ 2` and `p₀ ≠ p₁`, `bernRBEVar n p₀ lam ≠ bernLikelihoodRatio n p₀ p₁` for every
-`λ : ℝ` (`main.tex:180`). -/
+`λ : ℝ` (`main.tex:129`). -/
 theorem bernRBEVar_ne_bernLikelihoodRatio {n : ℕ} (hn : 2 ≤ n)
     {p₀ p₁ : unitInterval} (hp₀ : 0 < (p₀ : ℝ) ∧ (p₀ : ℝ) < 1)
     (hp₁ : 0 < (p₁ : ℝ) ∧ (p₁ : ℝ) < 1) (hne : (p₀ : ℝ) ≠ (p₁ : ℝ)) (lam : ℝ) :
@@ -727,7 +731,7 @@ theorem bernRBEVar_ne_bernLikelihoodRatio {n : ℕ} (hn : 2 ≤ n)
   not_bernRBEVar_ae_eq_bernLikelihoodRatio hn hp₀ hp₁ hne lam (h ▸ Filter.EventuallyEq.rfl)
 
 /-- For any `n`, `p₀, p₁ ∈ (0, 1)`, the likelihood ratio `bernLikelihoodRatio n p₀ p₁` is GRO
-for testing `{p₀}` against `{p₁}` under `bernSampleMeasure n` (`main.tex:180`). -/
+for testing `{p₀}` against `{p₁}` under `bernSampleMeasure n` (`main.tex:129`). -/
 theorem isGROEVariable_bernLikelihoodRatio (n : ℕ) {p₀ p₁ : unitInterval}
     (hp₀ : 0 < (p₀ : ℝ) ∧ (p₀ : ℝ) < 1) (hp₁ : 0 < (p₁ : ℝ) ∧ (p₁ : ℝ) < 1) :
     IsGROEVariable (bernSampleMeasure n) {p₀} p₁ (bernLikelihoodRatio n p₀ p₁) := by
@@ -910,8 +914,9 @@ end BernoulliExample
 
 section CauchyExample
 
-/-- Two-point statistical model `{N(0, 1), Cauchy(0, 1)}` on `ℝ` (`main.tex:227`), indexed by
+/-- Two-point statistical model `{N(0, 1), Cauchy(0, 1)}` on `ℝ` (`main.tex:150`), indexed by
 `θ : Bool` with `false ↦ N(0, 1)` and `true ↦ Cauchy(0, 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cauchyExMeasure (θ : Bool) : Measure ℝ :=
   if θ then cauchyMeasure 0 1 else gaussianReal 0 1
 
@@ -931,7 +936,7 @@ instance instIsProbabilityMeasureCauchyExMeasure (θ : Bool) :
     IsProbabilityMeasure (cauchyExMeasure θ) := by
   cases θ <;> [rw [cauchyExMeasure_false]; rw [cauchyExMeasure_true]] <;> infer_instance
 
-/-- Sufficiency of `|X|` for `{N(0, 1), Cauchy(0, 1)}` (`main.tex:227-228`). -/
+/-- Sufficiency of `|X|` for `{N(0, 1), Cauchy(0, 1)}` (`main.tex:152`). -/
 theorem isSufficientStatistic_abs_cauchyEx :
     IsSufficientStatistic cauchyExMeasure Set.univ (abs : ℝ → ℝ) := by
   rw [isSufficientStatistic_iff]
@@ -970,7 +975,7 @@ private lemma cauchyExMeasure_map_neg (θ : Bool) :
           hmp.setLIntegral_comp_preimage_emb e.measurableEmbedding (cauchyPDF 0 1) s
 
 /-- Explicit symmetrization formula `E_θ[h(X) | |X|] = (h(X) + h(-X)) / 2` for symmetric models
-(`main.tex:228`). -/
+(`main.tex:152`). -/
 theorem nonnegCondExp_abs_cauchyEx_ae_eq {h : ℝ → ℝ≥0∞} (hh : Measurable h) (θ : Bool) :
     (fun x ↦ (h x + h (-x)) / 2) =ᵐ[cauchyExMeasure θ]
       nonnegCondExp (MeasurableSpace.comap (abs : ℝ → ℝ) inferInstance) (cauchyExMeasure θ) h := by
@@ -1010,7 +1015,8 @@ theorem nonnegCondExp_abs_cauchyEx_ae_eq {h : ℝ → ℝ≥0∞} (hh : Measurab
       _ = (2 : ℝ≥0∞) * ∫⁻ x in abs ⁻¹' B, h x ∂cauchyExMeasure θ := by rw [hneg_int, two_mul]
   exact (ENNReal.mul_right_inj (by norm_num) (by norm_num)).mp hmul2
 
-/-- Naive Gaussian e-variable `E(x) = exp(x - 1/2)` (`main.tex:228`). -/
+/-- Naive Gaussian e-variable `E(x) = exp(x - 1/2)` (`main.tex:152`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cauchyNaiveEVar (x : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (Real.exp (x - 1 / 2))
 
@@ -1022,8 +1028,8 @@ lemma cauchyNaiveEVar_def (x : ℝ) :
 lemma measurable_cauchyNaiveEVar : Measurable cauchyNaiveEVar := by
   simp_rw [funext cauchyNaiveEVar_def]; fun_prop
 
-/-- Rao-Blackwellized e-variable `G(x) = (exp(x - 1/2) + exp(-x - 1/2)) / 2`
-(`main.tex:228`). -/
+/-- Rao-Blackwellized e-variable `G(x) = (exp(x - 1/2) + exp(-x - 1/2)) / 2` (`main.tex:152`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cauchyRBEVar (x : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal ((Real.exp (x - 1 / 2) + Real.exp (-x - 1 / 2)) / 2)
 
@@ -1035,7 +1041,7 @@ lemma cauchyRBEVar_def (x : ℝ) :
 lemma measurable_cauchyRBEVar : Measurable cauchyRBEVar := by
   simp_rw [funext cauchyRBEVar_def]; fun_prop
 
-/-- `E(x) = exp(x - 1/2)` is an e-variable under `N(0, 1)` (`main.tex:228`). -/
+/-- `E(x) = exp(x - 1/2)` is an e-variable under `N(0, 1)` (`main.tex:152`). -/
 theorem isExtendedEVariable_cauchyNaiveEVar :
     IsExtendedEVariable cauchyNaiveEVar (gaussianReal 0 1) := by
   rw [isExtendedEVariable_iff]; refine ⟨measurable_cauchyNaiveEVar, ?_⟩
@@ -1054,7 +1060,7 @@ theorem isExtendedEVariable_cauchyNaiveEVar :
     hval, ENNReal.ofReal_one]
 
 /-- Conditional expectation identity `G = E_θ[E | |X|]` for `θ ∈ {N(0, 1), Cauchy(0, 1)}`
-(`main.tex:228`). -/
+(`main.tex:152`). -/
 theorem cauchyRBEVar_ae_eq_nonnegCondExp (θ : Bool) :
     cauchyRBEVar =ᵐ[cauchyExMeasure θ]
       nonnegCondExp (MeasurableSpace.comap (abs : ℝ → ℝ) inferInstance)
@@ -1065,7 +1071,7 @@ theorem cauchyRBEVar_ae_eq_nonnegCondExp (θ : Bool) :
       ENNReal.ofReal_add (Real.exp_pos _).le (Real.exp_pos _).le, ENNReal.ofReal_ofNat]
   rw [hpt]; exact nonnegCondExp_abs_cauchyEx_ae_eq measurable_cauchyNaiveEVar θ
 
-/-- `G` is also an e-variable under `N(0, 1)` (`main.tex:228`). -/
+/-- `G` is also an e-variable under `N(0, 1)` (`main.tex:152`). -/
 theorem isExtendedEVariable_cauchyRBEVar :
     IsExtendedEVariable cauchyRBEVar (gaussianReal 0 1) := by
   rw [isExtendedEVariable_iff]; refine ⟨measurable_cauchyRBEVar, ?_⟩
@@ -1124,7 +1130,7 @@ private lemma false_of_lintegral_sub_half_le_add_const {g : ℝ → ℝ≥0∞} 
   exact hfin.ne lintegral_ofReal_sub_half_cauchy_eq_top
 
 /-- Nonexistence of `E_{Cauchy}[log E]` since `E_{Cauchy}[(log E)^+] = E_{Cauchy}[(log E)^-] = ∞`
-(`main.tex:229`). -/
+(`main.tex:152`). -/
 theorem not_hasWellDefinedExpectation_extendLogUtility_cauchyNaiveEVar :
     ¬ HasWellDefinedExpectation (cauchyMeasure 0 1)
       (fun x ↦ extendLogUtility (cauchyNaiveEVar x)) := by
@@ -1152,7 +1158,7 @@ private lemma cauchyRBReal_ge_exp_neg_half (x : ℝ) :
     rw [sub_eq_add_neg, Real.exp_add, sub_eq_add_neg, Real.exp_add]; ring
   rw [hexp]; nlinarith [Real.exp_pos (-1 / 2)]
 
-/-- Well-definedness of `E_{Cauchy}[log G]` because `log G ≥ -1/2` (`main.tex:229`). -/
+/-- Well-definedness of `E_{Cauchy}[log G]` because `log G ≥ -1/2` (`main.tex:152`). -/
 theorem hasWellDefinedExpectation_extendLogUtility_cauchyRBEVar :
     HasWellDefinedExpectation (cauchyMeasure 0 1)
       (fun x ↦ extendLogUtility (cauchyRBEVar x)) := by
@@ -1164,7 +1170,7 @@ theorem hasWellDefinedExpectation_extendLogUtility_cauchyRBEVar :
     _ ≤ Real.log ((Real.exp (x - 1 / 2) + Real.exp (-x - 1 / 2)) / 2) :=
         Real.log_le_log (Real.exp_pos _) hge
 
-/-- Divergence `E_{Cauchy}[log G] = ∞` (`main.tex:229`). -/
+/-- Divergence `E_{Cauchy}[log G] = ∞` (`main.tex:152`). -/
 theorem erealExpectation_extendLogUtility_cauchyRBEVar_eq_top :
     erealExpectation (cauchyMeasure 0 1) (fun x ↦ extendLogUtility (cauchyRBEVar x)) = ⊤ := by
   have hpos_top : ∫⁻ x, erealPosPart (extendLogUtility (cauchyRBEVar x)) ∂cauchyMeasure 0 1 =
@@ -1192,7 +1198,7 @@ theorem erealExpectation_extendLogUtility_cauchyRBEVar_eq_top :
   rw [erealExpectation_def, hpos_top, EReal.coe_ennreal_top,
     EReal.top_sub (by simpa [EReal.coe_ennreal_eq_top_iff] using hneg_lt.ne)]
 
-/-- Explicit ratio `E / G = 2 / (1 + exp(-2 x))` (`main.tex:266`). -/
+/-- Explicit ratio `E / G = 2 / (1 + exp(-2 x))` (`main.tex:169`). -/
 theorem eRatio_cauchyNaiveEVar_cauchyRBEVar (x : ℝ) :
     eRatio (cauchyNaiveEVar x) (cauchyRBEVar x) = ENNReal.ofReal (2 / (1 + Real.exp (-2 * x))) := by
   rw [cauchyNaiveEVar_def, cauchyRBEVar_def, eRatio_of_ne_top ENNReal.ofReal_ne_top]
@@ -1204,7 +1210,7 @@ theorem eRatio_cauchyNaiveEVar_cauchyRBEVar (x : ℝ) :
   rw [mul_add, mul_one, h1]; ring
 
 /-- Pointwise upper bounds `log(E / G) ≤ log 2` and `log(E / G) ≤ log 2 + 2 x`
-(`main.tex:266`). -/
+(`main.tex:169-171`). -/
 theorem extendLogUtility_eRatio_cauchy_le (x : ℝ) :
     extendLogUtility (eRatio (cauchyNaiveEVar x) (cauchyRBEVar x)) ≤ (Real.log 2 : EReal) ∧
       extendLogUtility (eRatio (cauchyNaiveEVar x) (cauchyRBEVar x)) ≤
@@ -1221,7 +1227,7 @@ theorem extendLogUtility_eRatio_cauchy_le (x : ℝ) :
         rw [Real.log_div two_ne_zero (Real.exp_pos _).ne', Real.log_exp]; ring
 
 /-- Under `Cauchy(0, 1)`, `E_{Cauchy}[log(E / G)] = -∞` is well-defined and equal to `⊥`, whereas
-`E_{Cauchy}[log E]` is undefined (`main.tex:267-271`). -/
+`E_{Cauchy}[log E]` is undefined (`main.tex:169-172`). -/
 theorem erealExpectation_extendLogUtility_eRatio_cauchy_eq_bot :
     HasWellDefinedExpectation (cauchyMeasure 0 1)
       (fun x ↦ extendLogUtility (eRatio (cauchyNaiveEVar x) (cauchyRBEVar x))) ∧

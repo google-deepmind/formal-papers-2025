@@ -16,68 +16,67 @@ public import Papers.arxiv_2508_01100.MultiparametricLP
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Active-Set Theory, Surrogate Cut Equivalence, and Algorithm 2 (`arXiv:2508.01100`, Sec. 2.4–2.5)
 
-Formalization of scenario-dependent multiparametric Benders subproblems (`eq:BD_sub_scen` and
-`eq:BD_sub_scen_mp`), active-set KKT optimality and critical-region sensitivity (`eq:
-mpLPproblem_active_set`, `eq: Lagrangian_function`), exact equivalence between classical Benders
-cuts and mp-surrogate affine cuts (`eq:Benders_cut_mp`), Algorithm 2 (`alg: mp-Plsmo-Benders`)
-convergence preservation, and counterexamples to the source formulation discrepancies.
+Formalization of scenario-dependent multiparametric Benders subproblems (Eq. (8) and
+Eq. (9)), active-set KKT optimality and critical-region sensitivity (Eq. (12), Eq. (13)),
+exact equivalence between classical Benders cuts and mp-surrogate affine cuts (Eq. (11)),
+Algorithm 2 (`main.tex:499-537`) convergence preservation, and counterexamples to the source
+formulation discrepancies.
 
 ## Main declarations
 
 - `ScenarioSubproblem`, `ScenarioSubproblem.toPolyhedralSubproblem`,
-  `ScenarioSubproblem.toMPLPProblem`: scenario-parameterized subproblem (`eq:BD_sub_scen`) and
-  its exact multiparametric LP embedding (`eq:BD_sub_scen_mp`).
+  `ScenarioSubproblem.toMPLPProblem`: scenario-parameterized subproblem (Eq. (8)) and
+  its exact multiparametric LP embedding (Eq. (9)).
 - `ScenarioSubproblem.toMPLPProblem_optVal_eq`,
   `ScenarioSubproblem.toMPLPProblem_isDualFeasible_iff`:
   primal value and dual variable bridges between the copy-variable subproblem and mp-LP.
 - `activeSetMatrix`, `activeSetRhsB`, `activeSetRhsF`, `activeSetPiece`,
-  `activeSet_isKKTPoint_and_optimal`: active-set equality mp-LP (`eq: mpLPproblem_active_set`) and
+  `activeSet_isKKTPoint_and_optimal`: active-set equality mp-LP (Eq. (12)) and
   KKT sensitivity inside a critical region.
 - `mpSurrogateCut`, `activeSet_dual_eq_mpGradient`,
   `cutEquivalence_classical_eq_mpSurrogate`, `isBendersCut_mpSurrogate`,
-  `hasFDerivAt_valueFun_of_eventually_activeSet`, `mpBendersStep_eq_classical`:
+  `hasFDerivAt_valueFun_of_eventually_activeSet`, `mpBendersStep_eq_classical`,
+  `mpMultiCutBendersStep_eq_classical`, `mpMultiCutBendersStep_valid`:
   exact equivalence between classical Benders cuts and mp-based cuts, differentiability on
   active-set regions, global cut validity (`Optimization.IsBendersCut`), and Algorithm 2 =
-  Algorithm 1 iteration equivalence.
+  Algorithm 1 iteration equivalence (both single-cut and batch multi-cut).
 - `erratum_printedSubproblemBlocks_mismatch`, `erratum_activeSetPrintedDual_unbounded`:
   compiling counterexamples to the printed `(c, H)` block definitions (`main.tex:328-333`) and
-  the printed equality-dual inequalities (`eq: mpLPproblem_active_set_dual`, `main.tex:444-451`).
+  the printed equality-dual inequalities (Eq. (15), `main.tex:444-451`).
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2508.01100`), Section 2.4
-  (`\eqref{eq:BD_sub_scen}`, `\eqref{eq:BD_sub_scen_mp}`), Section 2.4.1
-  (`\eqref{eq:phi_mp}`, `\eqref{eq:Benders_cut_mp}`, `\eqref{eq: mpLPproblem_active_set}`,
-  `\eqref{eq: Lagrangian_function}`, `\eqref{eq: mpLPproblem_active_set_dual}`), and Section 2.5
-  (Algorithm `\ref{alg: mp-Plsmo-Benders}`).
+- `main.tex` (`arXiv:2508.01100`), Section 2.4 (Eq. (8), Eq. (9)), Section 2.4.1 (Eq. (10),
+  Eq. (11), Eq. (12), Eq. (13), Eq. (15)), and Section 2.5 (Algorithm 2).
 
 ## Formalization Notes
 
 1. `main.tex:327-333`: the printed `(c, H)` blocks swap `[c_{w,f}, 0]` and place `I` in the
    `(z_w, \bar{x}_m^i)` block rather than `(x_{w,r}, c_{w,k})`, omitting `c_{w,k}` and breaking
    `\bar{x}_m^i`-independence of the objective (`erratum_printedSubproblemBlocks_mismatch`).
-2. `main.tex:436-470` (`\eqref{eq: mpLPproblem_active_set_dual}`): the printed dual of the
-   equality-constrained active-set mp-LP enforces `A_{AS}^\top \lambda \ge c + H\theta,
-   \lambda \ge 0` instead of equality `A_{AS}^\top \nu = c + H\theta` with sign-unrestricted
-   `\nu = -\lambda`, making the dual unbounded above (`erratum_activeSetPrintedDual_unbounded`).
+2. `main.tex:436-470` (Eq. (15)): the printed dual of the equality-constrained active-set mp-LP
+   enforces `A_{AS}^\top \lambda \ge c + H\theta, \lambda \ge 0` instead of equality
+   `A_{AS}^\top \nu = c + H\theta` with sign-unrestricted `\nu = -\lambda`, making the dual
+   unbounded above (`erratum_activeSetPrintedDual_unbounded`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators
 
 namespace Papers.arxiv_2508_01100
 
-/-! ### 1. Scenario-Parameterized Benders Subproblems (`eq:BD_sub_scen`, `eq:BD_sub_scen_mp`) -/
+/-! ### 1. Scenario-Parameterized Benders Subproblems (Eq. (8), Eq. (9)) -/
 
 section ScenarioSubproblemSection
 
-/-- Scenario-dependent Benders subproblem (`eq:BD_sub_scen`): local decisions `x_w = (x_{w,f},
+/-- Scenario-dependent Benders subproblem (Eq. (8)): local decisions `x_w = (x_{w,f},
 x_{w,r})` split into fixed-cost (`nwF`) and scenario-cost (`nwR`) components, linking constraints
 split into fixed (`mLinkF`) and scenario-dependent (`mLinkR`) rows, and parameter vector
 `θ = (\bar{x}_m, c_{w,k}, q_{w,k})` constrained by `A_θ θ ≤ b_θ`. -/
@@ -104,7 +103,7 @@ namespace ScenarioSubproblem
 variable {nm nwF nwR mAw mLinkF mLinkR r : Type*}
 
 /-- Realize `ScenarioSubproblem` at scenario `(cwk, qwk)` as a `PolyhedralSubproblem`. -/
-def toPolyhedralSubproblem (S : ScenarioSubproblem nm nwF nwR mAw mLinkF mLinkR r)
+@[expose] def toPolyhedralSubproblem (S : ScenarioSubproblem nm nwF nwR mAw mLinkF mLinkR r)
     (cwk : nwR → ℝ) (qwk : mLinkR → ℝ) :
     PolyhedralSubproblem nm (nwF ⊕ nwR) mAw (mLinkF ⊕ mLinkR) where
   cw := Sum.elim S.cwf cwk
@@ -124,10 +123,10 @@ theorem toPolyhedralSubproblem_qw (S : ScenarioSubproblem nm nwF nwR mAw mLinkF 
     (cwk : nwR → ℝ) (qwk : mLinkR → ℝ) :
     (S.toPolyhedralSubproblem cwk qwk).qw = Sum.elim S.qwf qwk := rfl
 
-/-- Embed `ScenarioSubproblem` as an `MPLPProblem` (`eq:BD_sub_scen_mp`) on combined decisions
+/-- Embed `ScenarioSubproblem` as an `MPLPProblem` (Eq. (9)) on combined decisions
 `x = (x_w, z_w)` and parameter `θ = (\bar{x}_m, c_{w,k}, q_{w,k})`, using corrected `(c, H)`
 block matrices so the objective equals `c_{w,f}ᵀ x_{w,f} + c_{w,k}ᵀ x_{w,r}`. -/
-def toMPLPProblem [DecidableEq nm] [DecidableEq nwR] [DecidableEq mLinkR]
+@[expose] def toMPLPProblem [DecidableEq nm] [DecidableEq nwR] [DecidableEq mLinkR]
     (S : ScenarioSubproblem nm nwF nwR mAw mLinkF mLinkR r) :
     MPLPProblem ((nwF ⊕ nwR) ⊕ nm) (nm ⊕ nwR ⊕ mLinkR) (mAw ⊕ (mLinkF ⊕ mLinkR)) nm r where
   c := Sum.elim (Sum.elim S.cwf (0 : nwR → ℝ)) (0 : nm → ℝ)
@@ -195,6 +194,16 @@ theorem toMPLPProblem_beq_apply [DecidableEq nm] [DecidableEq nwR] [DecidableEq 
     (S : ScenarioSubproblem nm nwF nwR mAw mLinkF mLinkR r) (i : nm) :
     S.toMPLPProblem.beq i = 0 := rfl
 
+@[simp]
+theorem toMPLPProblem_Aθ [DecidableEq nm] [DecidableEq nwR] [DecidableEq mLinkR]
+    (S : ScenarioSubproblem nm nwF nwR mAw mLinkF mLinkR r) :
+    S.toMPLPProblem.Aθ = S.Aθ := rfl
+
+@[simp]
+theorem toMPLPProblem_bθ [DecidableEq nm] [DecidableEq nwR] [DecidableEq mLinkR]
+    (S : ScenarioSubproblem nm nwF nwR mAw mLinkF mLinkR r) :
+    S.toMPLPProblem.bθ = S.bθ := rfl
+
 private lemma dotProduct_sumElim {α β : Type*} [Fintype α] [Fintype β]
     (u₁ v₁ : α → ℝ) (u₂ v₂ : β → ℝ) :
     Sum.elim u₁ u₂ ⬝ᵥ Sum.elim v₁ v₂ = u₁ ⬝ᵥ v₁ + u₂ ⬝ᵥ v₂ := by
@@ -208,10 +217,16 @@ theorem toMPLPProblem_c_add_H_mulVec [Fintype nm] [Fintype nwR]
     (xmBar : nm → ℝ) (cwk : nwR → ℝ) (qwk : mLinkR → ℝ) :
     S.toMPLPProblem.c + S.toMPLPProblem.H *ᵥ Sum.elim xmBar (Sum.elim cwk qwk) =
       Sum.elim (Sum.elim S.cwf cwk) (0 : nm → ℝ) := by
-  dsimp [toMPLPProblem]
-  rw [Matrix.fromRows_mulVec, Matrix.fromCols_mulVec_sumElim, Matrix.fromCols_mulVec_sumElim,
-    Matrix.fromRows_mulVec, Matrix.zero_mulVec, Matrix.zero_mulVec, Matrix.zero_mulVec,
-    Matrix.one_mulVec, zero_add, add_zero]
+  have hc : S.toMPLPProblem.c = Sum.elim (Sum.elim S.cwf (0 : nwR → ℝ)) (0 : nm → ℝ) := rfl
+  have hH : S.toMPLPProblem.H = Matrix.fromRows
+      (Matrix.fromCols (0 : Matrix (nwF ⊕ nwR) nm ℝ)
+        (Matrix.fromCols
+          (Matrix.fromRows (0 : Matrix nwF nwR ℝ) (1 : Matrix nwR nwR ℝ))
+          (0 : Matrix (nwF ⊕ nwR) mLinkR ℝ)))
+      (0 : Matrix nm (nm ⊕ nwR ⊕ mLinkR) ℝ) := rfl
+  rw [hc, hH, Matrix.fromRows_mulVec, Matrix.fromCols_mulVec_sumElim,
+    Matrix.fromCols_mulVec_sumElim, Matrix.fromRows_mulVec, Matrix.zero_mulVec,
+    Matrix.zero_mulVec, Matrix.zero_mulVec, Matrix.one_mulVec, zero_add, add_zero]
   ext ((jf | jr) | jm) <;> simp
 
 /-- Parametric inequality RHS shift `F θ` for `S.toMPLPProblem` evaluates to
@@ -222,8 +237,11 @@ theorem toMPLPProblem_F_mulVec [Fintype nm] [Fintype nwR]
     (xmBar : nm → ℝ) (cwk : nwR → ℝ) (qwk : mLinkR → ℝ) :
     S.toMPLPProblem.F *ᵥ Sum.elim xmBar (Sum.elim cwk qwk) =
       Sum.elim (0 : mAw → ℝ) (Sum.elim (0 : mLinkF → ℝ) qwk) := by
-  dsimp [toMPLPProblem]
-  rw [Matrix.fromRows_mulVec, Matrix.fromCols_mulVec_sumElim, Matrix.fromCols_mulVec_sumElim,
+  have hF : S.toMPLPProblem.F = Matrix.fromRows (0 : Matrix mAw (nm ⊕ nwR ⊕ mLinkR) ℝ)
+      (Matrix.fromCols (0 : Matrix (mLinkF ⊕ mLinkR) nm ℝ)
+        (Matrix.fromCols (0 : Matrix (mLinkF ⊕ mLinkR) nwR ℝ)
+          (Matrix.fromRows (0 : Matrix mLinkF mLinkR ℝ) (1 : Matrix mLinkR mLinkR ℝ)))) := rfl
+  rw [hF, Matrix.fromRows_mulVec, Matrix.fromCols_mulVec_sumElim, Matrix.fromCols_mulVec_sumElim,
     Matrix.fromRows_mulVec, Matrix.zero_mulVec, Matrix.zero_mulVec, Matrix.zero_mulVec,
     Matrix.one_mulVec]
   ext (i | j | k) <;> simp
@@ -234,8 +252,9 @@ theorem toMPLPProblem_Feq_mulVec [Fintype nm] [Fintype nwR]
     (S : ScenarioSubproblem nm nwF nwR mAw mLinkF mLinkR r)
     (xmBar : nm → ℝ) (cwk : nwR → ℝ) (qwk : mLinkR → ℝ) :
     S.toMPLPProblem.Feq *ᵥ Sum.elim xmBar (Sum.elim cwk qwk) = xmBar := by
-  dsimp [toMPLPProblem]
-  rw [Matrix.fromCols_mulVec_sumElim, Matrix.one_mulVec, Matrix.zero_mulVec, add_zero]
+  have hFeq : S.toMPLPProblem.Feq =
+      Matrix.fromCols (1 : Matrix nm nm ℝ) (0 : Matrix nm (nwR ⊕ mLinkR) ℝ) := rfl
+  rw [hFeq, Matrix.fromCols_mulVec_sumElim, Matrix.one_mulVec, Matrix.zero_mulVec, add_zero]
 
 /-- Combined inequality RHS `b + F θ` for `S.toMPLPProblem`. -/
 theorem toMPLPProblem_b_add_F_mulVec [Fintype nm] [Fintype nwR]
@@ -248,7 +267,7 @@ theorem toMPLPProblem_b_add_F_mulVec [Fintype nm] [Fintype nwR]
   dsimp [toMPLPProblem]
   ext (i | j | k) <;> simp
 
-/-- Objective identity between `S.toMPLPProblem` (`eq:BD_sub_scen_mp`) and the scenario subproblem
+/-- Objective identity between `S.toMPLPProblem` (Eq. (9)) and the scenario subproblem
 objective `(Sum.elim S.cwf cwk) ⬝ᵥ xw` (independent of `xmBar` and `zw`). -/
 theorem toMPLPProblem_obj_eq [Fintype nm] [Fintype nwF] [Fintype nwR] [Fintype mLinkR]
     [DecidableEq nm] [DecidableEq nwR] [DecidableEq mLinkR]
@@ -277,13 +296,13 @@ theorem toMPLPProblem_isConstraintsFeasible_iff [Fintype nm] [Fintype nwF] [Fint
   · rintro ⟨⟨hA, hD⟩, hEq⟩
     refine ⟨fun i ↦ ?_, ⟨fun i ↦ ?_, fun i ↦ ?_⟩, funext hEq⟩
     · simpa using hA i
-    · simpa using hD.1 i
-    · simpa using hD.2 i
+    · simpa using hD.left i
+    · simpa using hD.right i
   · rintro ⟨hA, hD, hEq⟩
     refine ⟨⟨fun i ↦ ?_, ⟨fun i ↦ ?_, fun i ↦ ?_⟩⟩, fun j ↦ ?_⟩
     · simpa using hA i
-    · simpa using hD.1 i
-    · simpa using hD.2 i
+    · simpa using hD.left i
+    · simpa using hD.right i
     · simpa using congrFun hEq j
 
 /-- Exact value-function equality between `S.toMPLPProblem` and `S.toPolyhedralSubproblem cwk qwk`
@@ -392,7 +411,7 @@ end ScenarioSubproblem
 
 end ScenarioSubproblemSection
 
-/-! ### 2. Active-Set Equality mp-LP, Sensitivity & Main Cut Equivalence (`eq:Benders_cut_mp`) -/
+/-! ### 2. Active-Set Equality mp-LP, Sensitivity & Main Cut Equivalence (Eq. (11)) -/
 
 section ActiveSetAndCutEquivalence
 
@@ -400,36 +419,36 @@ section ActiveSetGeneral
 
 variable {ιx ιθ m s r : Type*}
 
-/-- Active-set constraint matrix `A_{AS} = [A_K ; A_{eq}]` (`eq: mpLPproblem_active_set`). -/
-def activeSetMatrix (P : MPLPProblem ιx ιθ m s r) (K : Finset m) :
+/-- Active-set constraint matrix `A_{AS} = [A_K ; A_{eq}]` (Eq. (12)). -/
+@[expose] def activeSetMatrix (P : MPLPProblem ιx ιθ m s r) (K : Finset m) :
     Matrix ({i : m // i ∈ K} ⊕ s) ιx ℝ :=
-  Matrix.fromRows (Matrix.of fun i j ↦ P.A i.1 j) P.Aeq
+  Matrix.fromRows (Matrix.of fun i j ↦ P.A i.val j) P.Aeq
 
 /-- Active-set base RHS `b_{AS} = [b_K ; b_{eq}]`. -/
-def activeSetRhsB (P : MPLPProblem ιx ιθ m s r) (K : Finset m) :
+@[expose] def activeSetRhsB (P : MPLPProblem ιx ιθ m s r) (K : Finset m) :
     ({i : m // i ∈ K} ⊕ s) → ℝ :=
-  Sum.elim (fun i ↦ P.b i.1) P.beq
+  Sum.elim (fun i ↦ P.b i.val) P.beq
 
 /-- Active-set parameter RHS matrix `F_{AS} = [F_K ; F_{eq}]`. -/
-def activeSetRhsF (P : MPLPProblem ιx ιθ m s r) (K : Finset m) :
+@[expose] def activeSetRhsF (P : MPLPProblem ιx ιθ m s r) (K : Finset m) :
     Matrix ({i : m // i ∈ K} ⊕ s) ιθ ℝ :=
-  Matrix.fromRows (Matrix.of fun i j ↦ P.F i.1 j) P.Feq
+  Matrix.fromRows (Matrix.of fun i j ↦ P.F i.val j) P.Feq
 
 /-- Affine primal sensitivity matrix `A^v = A_{AS}^{-1} F_{AS}` (`main.tex:441`). -/
-def activeSetAffineMatrix [Fintype s]
+@[expose] def activeSetAffineMatrix [Fintype s]
     (P : MPLPProblem ιx ιθ m s r) (K : Finset m)
     (A_AS_inv : Matrix ιx ({i : m // i ∈ K} ⊕ s) ℝ) : Matrix ιx ιθ ℝ :=
   A_AS_inv * activeSetRhsF P K
 
 /-- Affine primal intercept `b^v = A_{AS}^{-1} b_{AS}` (`main.tex:441`). -/
-def activeSetAffineConst [Fintype s]
+@[expose] def activeSetAffineConst [Fintype s]
     (P : MPLPProblem ιx ιθ m s r) (K : Finset m)
     (A_AS_inv : Matrix ιx ({i : m // i ∈ K} ⊕ s) ℝ) : ιx → ℝ :=
   A_AS_inv *ᵥ activeSetRhsB P K
 
 /-- Active-set Lagrange multiplier vector `λ = -(A_{AS}^\top)^{-1} (c + H θ)`
-(`eq: Lagrangian_function`, `main.tex:436`). -/
-def activeSetMultiplier [Fintype ιx] [Fintype ιθ]
+(Eq. (13), `main.tex:436`). -/
+@[expose] def activeSetMultiplier [Fintype ιx] [Fintype ιθ]
     (P : MPLPProblem ιx ιθ m s r) (K : Finset m)
     (A_AS_inv : Matrix ιx ({i : m // i ∈ K} ⊕ s) ℝ) (θ : ιθ → ℝ) :
     ({i : m // i ∈ K} ⊕ s) → ℝ :=
@@ -443,7 +462,7 @@ theorem activeSetMultiplier_apply [Fintype ιx] [Fintype ιθ]
 
 theorem activeSetMatrix_inl (P : MPLPProblem ιx ιθ m s r) (K : Finset m)
     (i : {i : m // i ∈ K}) (j : ιx) :
-    activeSetMatrix P K (.inl i) j = P.A i.1 j := rfl
+    activeSetMatrix P K (.inl i) j = P.A i.val j := rfl
 
 theorem activeSetMatrix_inr (P : MPLPProblem ιx ιθ m s r) (K : Finset m)
     (i : s) (j : ιx) :
@@ -451,14 +470,14 @@ theorem activeSetMatrix_inr (P : MPLPProblem ιx ιθ m s r) (K : Finset m)
 
 theorem activeSetRhsB_inl (P : MPLPProblem ιx ιθ m s r) (K : Finset m)
     (i : {i : m // i ∈ K}) :
-    activeSetRhsB P K (.inl i) = P.b i.1 := rfl
+    activeSetRhsB P K (.inl i) = P.b i.val := rfl
 
 theorem activeSetRhsB_inr (P : MPLPProblem ιx ιθ m s r) (K : Finset m) (i : s) :
     activeSetRhsB P K (.inr i) = P.beq i := rfl
 
 theorem activeSetRhsF_mulVec_inl [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r) (K : Finset m)
     (θ : ιθ → ℝ) (i : {i : m // i ∈ K}) :
-    (activeSetRhsF P K *ᵥ θ) (.inl i) = (P.F *ᵥ θ) i.1 := by
+    (activeSetRhsF P K *ᵥ θ) (.inl i) = (P.F *ᵥ θ) i.val := by
   simp [activeSetRhsF, Matrix.mulVec, dotProduct]
 
 theorem activeSetRhsF_mulVec_inr [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r) (K : Finset m)
@@ -508,7 +527,7 @@ theorem activeSet_stationarity [Fintype ιx] [Fintype ιθ] [Fintype s] [Decidab
 
 /-- Active-set critical region piece: stores inequality description `(E^v, f^v)` of the region
 and affine primal map `x*(θ) = A^v θ + b^v`. -/
-def activeSetPiece [Fintype s]
+@[expose] def activeSetPiece [Fintype s]
     (P : MPLPProblem ιx ιθ m s r) (K : Finset m)
     (A_AS_inv : Matrix ιx ({i : m // i ∈ K} ⊕ s) ℝ)
     {mCR : Type*} (E : Matrix mCR ιθ ℝ) (f : mCR → ℝ) :
@@ -519,6 +538,7 @@ def activeSetPiece [Fintype s]
   b := activeSetAffineConst P K A_AS_inv
 
 /-- Extension of active-set inequality multipliers `λ_K` by zero on inactive indices `i ∉ K`. -/
+@[expose]
 def extendActiveIneqMultiplier [DecidableEq m] (K : Finset m) (lam : {i : m // i ∈ K} ⊕ s → ℝ) :
     m → ℝ :=
   fun i ↦ if h : i ∈ K then lam (.inl ⟨i, h⟩) else 0
@@ -553,11 +573,11 @@ theorem activeSet_isKKTPoint_and_optimal [Fintype ιx] [Fintype ιθ] [Fintype m
       · have hrow := congrFun hActiveEq (.inl ⟨i, hi⟩)
         simp only [activeSetMatrix, activeSetRhsB, activeSetRhsF, Matrix.fromRows_mulVec,
           Sum.elim_inl, Pi.add_apply] at hrow
-        have hA : (Matrix.of (fun r : {i : m // i ∈ K} ↦ fun c ↦ P.A r.1 c) *ᵥ xStar) ⟨i, hi⟩ =
-            (P.A *ᵥ xStar) i := by
+        have hA : (Matrix.of (fun r : {i : m // i ∈ K} ↦ fun c ↦ P.A r.val c) *ᵥ xStar)
+              ⟨i, hi⟩ = (P.A *ᵥ xStar) i := by
           simp [Matrix.mulVec, dotProduct]
-        have hF : (Matrix.of (fun r : {i : m // i ∈ K} ↦ fun c ↦ P.F r.1 c) *ᵥ θ) ⟨i, hi⟩ =
-            (P.F *ᵥ θ) i := by
+        have hF : (Matrix.of (fun r : {i : m // i ∈ K} ↦ fun c ↦ P.F r.val c) *ᵥ θ)
+              ⟨i, hi⟩ = (P.F *ᵥ θ) i := by
           simp [Matrix.mulVec, dotProduct]
         rw [hA, hF] at hrow
         exact hrow.le
@@ -592,7 +612,7 @@ theorem activeSet_isKKTPoint_and_optimal [Fintype ιx] [Fintype ιθ] [Fintype m
           dsimp [extendActiveIneqMultiplier]
           simp only [hi, ↓reduceDIte, mul_zero]
         have hval : ∀ i : {i : m // i ∈ K},
-            extendActiveIneqMultiplier K lam i.1 = lam (.inl i) := by
+            extendActiveIneqMultiplier K lam i.val = lam (.inl i) := by
           rintro ⟨i, hi⟩
           dsimp [extendActiveIneqMultiplier]
           simp only [hi, ↓reduceDIte]
@@ -607,11 +627,11 @@ theorem activeSet_isKKTPoint_and_optimal [Fintype ιx] [Fintype ιθ] [Fintype m
     · have hrow := congrFun hActiveEq (.inl ⟨i, hi⟩)
       simp only [activeSetMatrix, activeSetRhsB, activeSetRhsF, Matrix.fromRows_mulVec,
         Sum.elim_inl, Pi.add_apply] at hrow
-      have hA : (Matrix.of (fun r : {i : m // i ∈ K} ↦ fun c ↦ P.A r.1 c) *ᵥ xStar) ⟨i, hi⟩ =
-          (P.A *ᵥ xStar) i := by
+      have hA : (Matrix.of (fun r : {i : m // i ∈ K} ↦ fun c ↦ P.A r.val c) *ᵥ xStar)
+            ⟨i, hi⟩ = (P.A *ᵥ xStar) i := by
         simp [Matrix.mulVec, dotProduct]
-      have hF : (Matrix.of (fun r : {i : m // i ∈ K} ↦ fun c ↦ P.F r.1 c) *ᵥ θ) ⟨i, hi⟩ =
-          (P.F *ᵥ θ) i := by
+      have hF : (Matrix.of (fun r : {i : m // i ∈ K} ↦ fun c ↦ P.F r.val c) *ᵥ θ)
+            ⟨i, hi⟩ = (P.F *ᵥ θ) i := by
         simp [Matrix.mulVec, dotProduct]
       rw [hA, hF] at hrow
       simp [Pi.add_apply, hrow]
@@ -628,7 +648,7 @@ variable {nm nwF nwR mAw mLinkF mLinkR r : Type*}
 
 /-- Master-variable sensitivity column block `A^v_{x_m}` (`main.tex:384-391`) extracted from the
 active-set affine solution matrix `A^v` of `S.toMPLPProblem`. -/
-def mpMasterSensitivity [Fintype nm]
+@[expose] def mpMasterSensitivity [Fintype nm]
     [DecidableEq nm] [DecidableEq nwR] [DecidableEq mLinkR]
     (S : ScenarioSubproblem nm nwF nwR mAw mLinkF mLinkR r)
     (K : Finset (mAw ⊕ (mLinkF ⊕ mLinkR)))
@@ -637,8 +657,8 @@ def mpMasterSensitivity [Fintype nm]
   Matrix.of fun row j ↦ (activeSetAffineMatrix S.toMPLPProblem K A_AS_inv) row (.inl j)
 
 /-- Multiparametric surrogate cut slope `(A^v_{x_m})^\top (c + H \bar{\theta})`
-(`eq:Benders_cut_mp`, `main.tex:390, 400`). -/
-def mpSurrogateSlope [Fintype nm] [Fintype nwF] [Fintype nwR] [Fintype mLinkR]
+(Eq. (11), `main.tex:390, 400`). -/
+@[expose] def mpSurrogateSlope [Fintype nm] [Fintype nwF] [Fintype nwR] [Fintype mLinkR]
     [DecidableEq nm] [DecidableEq nwR] [DecidableEq mLinkR]
     (S : ScenarioSubproblem nm nwF nwR mAw mLinkF mLinkR r)
     (K : Finset (mAw ⊕ (mLinkF ⊕ mLinkR)))
@@ -646,9 +666,9 @@ def mpSurrogateSlope [Fintype nm] [Fintype nwF] [Fintype nwR] [Fintype mLinkR]
     (θBar : nm ⊕ nwR ⊕ mLinkR → ℝ) : nm → ℝ :=
   (mpMasterSensitivity S K A_AS_inv)ᵀ *ᵥ (S.toMPLPProblem.c + S.toMPLPProblem.H *ᵥ θBar)
 
-/-- Multiparametric surrogate affine Benders cut (`eq:Benders_cut_mp`):
+/-- Multiparametric surrogate affine Benders cut (Eq. (11)):
 `xm ↦ phiBar + ((A^v_{x_m})^\top (c + H \bar{\theta})) \cdot (xm - \bar{x}_m)`. -/
-def mpSurrogateCut [Fintype nm] [Fintype nwF] [Fintype nwR] [Fintype mLinkR]
+@[expose] def mpSurrogateCut [Fintype nm] [Fintype nwF] [Fintype nwR] [Fintype mLinkR]
     [DecidableEq nm] [DecidableEq nwR] [DecidableEq mLinkR]
     (S : ScenarioSubproblem nm nwF nwR mAw mLinkF mLinkR r)
     (K : Finset (mAw ⊕ (mLinkF ⊕ mLinkR)))
@@ -728,7 +748,7 @@ at an optimal active-set critical region for `θBar = (xmBar, cwk, qwk)` with tw
    `phiBar = (S.toPolyhedralSubproblem cwk qwk).valueFun xmBar`.
 2. The induced dual multipliers `(muA, muC, lam)` are dual feasible for `S.toPolyhedralSubproblem`
    and attain exact dual value `phiBar` at `xmBar`.
-3. The mp-surrogate cut `mpSurrogateCut` (`eq:Benders_cut_mp`) is **pointwise identical** across
+3. The mp-surrogate cut `mpSurrogateCut` (Eq. (11)) is **pointwise identical** across
    all `xm : nm → ℝ` to the classical Benders cut `xm ↦ phiBar + lam ⬝ᵥ (xm - xmBar)`. -/
 theorem cutEquivalence_classical_eq_mpSurrogate [Fintype nm] [Fintype nwF] [Fintype nwR]
     [Fintype mAw] [Fintype mLinkF] [Fintype mLinkR]
@@ -767,13 +787,13 @@ theorem cutEquivalence_classical_eq_mpSurrogate [Fintype nm] [Fintype nwF] [Fint
         phiBar + lamBenders ⬝ᵥ (xm - xmBar) =
           mpSurrogateCut S K A_AS_inv θBar phiBar xmBar xm) := by
   intro θBar xStar lamAS μIneq muA muC lamBenders phiBar
-  obtain ⟨_, hOpt, hValEq, hGapEq⟩ :=
+  obtain ⟨hKKT, hOpt, hValEq, hGapEq⟩ :=
     activeSet_isKKTPoint_and_optimal hL hR hθ hInactive hDualPos
   have hμSplit : μIneq = Sum.elim muA muC := by ext (i | j) <;> rfl
   have hDualMPLP : S.toMPLPProblem.IsDualFeasible θBar (Sum.elim muA muC)
       (fun j ↦ lamAS (.inr j)) := by
     rw [← hμSplit]
-    exact (activeSet_isKKTPoint_and_optimal hL hR hθ hInactive hDualPos).1.2.1
+    exact hKKT.right.left
   have hDualBenders : (S.toPolyhedralSubproblem cwk qwk).IsDualFeasible muA muC lamBenders :=
     (S.toMPLPProblem_isDualFeasible_iff xmBar cwk qwk muA muC _).mp hDualMPLP
   have hValSub : phiBar = (S.toPolyhedralSubproblem cwk qwk).valueFun xmBar := by
@@ -818,7 +838,7 @@ theorem isBendersCut_mpSurrogate [Fintype nm] [Fintype nwF] [Fintype nwR]
     let phiBar := S.toMPLPProblem.obj θBar
       (activeSetAffineMatrix S.toMPLPProblem K A_AS_inv *ᵥ θBar +
         activeSetAffineConst S.toMPLPProblem K A_AS_inv)
-    Optimization.IsBendersCut P (S.toPolyhedralSubproblem cwk qwk).valueFun
+    PaperLib.Optimization.IsBendersCut P (S.toPolyhedralSubproblem cwk qwk).valueFun
       (mpSurrogateCut S K A_AS_inv θBar phiBar xmBar) := by
   intro θBar phiBar
   let : Fintype mAw := Fintype.ofFinite mAw
@@ -832,7 +852,7 @@ theorem isBendersCut_mpSurrogate [Fintype nm] [Fintype nwF] [Fintype nwR]
   exact hCut xm hx
 
 /-- Continuous linear functional on `nm → ℝ` paired with a slope vector `v : nm → ℝ`. -/
-noncomputable def masterLinearFunctional [Fintype nm] (v : nm → ℝ) :
+@[expose] noncomputable def masterLinearFunctional [Fintype nm] (v : nm → ℝ) :
     StrongDual ℝ (nm → ℝ) :=
   ∑ j : nm, v j • ContinuousLinearMap.proj j
 
@@ -929,7 +949,7 @@ theorem hasFDerivAt_valueFun_of_eventually_activeSet [Fintype nm] [Fintype nwF] 
     cutEquivalence_classical_eq_mpSurrogate S K A_AS_inv hL hR xm cwk qwk hθ hInact hDual
   exact hVal.symm
 
-/-- **Algorithm 2 vs. Algorithm 1 Equivalence (`alg: mp-Plsmo-Benders` vs. `alg: benders`)**:
+/-- **Single-cut Algorithm 2 vs. Algorithm 1 equivalence (`main.tex:221-241, 499-537`)**:
 appending the mp-surrogate cut produces the exact same `BendersIterate` (cuts, lower bound, upper
 bound) as appending the classical Benders cut, preserving Algorithm 1's monotonicity, bound
 bracketing, and `ε`-optimality certificates. -/
@@ -958,6 +978,129 @@ theorem mpBendersStep_eq_classical [Fintype nm] [Fintype nwF] [Fintype nwR] [Fin
 
 end CutEquivalenceMain
 
+section MultiCutAlgorithm2
+
+/-- **Batch multi-cut Algorithm 2 vs. Algorithm 1 equivalence (`main.tex:221-241, 499-537`)**:
+evaluating mp-surrogate cuts across all subproblems `w : W` simultaneously and appending the full
+batch of `|W|` cuts to a `MultiCutBendersIterate` produces the exact same iterate (cuts, multi-cut
+lower bound, and upper bound) as appending the classical Benders cuts. -/
+theorem mpMultiCutBendersStep_eq_classical
+    {W nm : Type*} {nwF nwR mAw mLinkF mLinkR r : W → Type*}
+    [Fintype nm] [DecidableEq nm]
+    [∀ w, Fintype (nwF w)] [∀ w, Fintype (nwR w)] [∀ w, Fintype (mLinkR w)]
+    [∀ w, DecidableEq (nwR w)] [∀ w, DecidableEq (mLinkR w)]
+    (s : MultiCutBendersIterate (nm → ℝ) W)
+    (S : ∀ w : W, ScenarioSubproblem nm (nwF w) (nwR w) (mAw w) (mLinkF w) (mLinkR w) (r w))
+    (K : ∀ w : W, Finset (mAw w ⊕ (mLinkF w ⊕ mLinkR w)))
+    (A_AS_inv : ∀ w : W, Matrix ((nwF w ⊕ nwR w) ⊕ nm)
+      ({i : mAw w ⊕ (mLinkF w ⊕ mLinkR w) // i ∈ K w} ⊕ nm) ℝ)
+    (xmBar : nm → ℝ) (cwk : ∀ w : W, nwR w → ℝ) (qwk : ∀ w : W, mLinkR w → ℝ)
+    (phiBar : W → ℝ) (candObj : ℝ) :
+    let θBar := fun w ↦ Sum.elim xmBar (Sum.elim (cwk w) (qwk w))
+    let lamBenders := fun w j ↦
+      -activeSetMultiplier (S w).toMPLPProblem (K w) (A_AS_inv w) (θBar w) (.inr j)
+    s.step (fun w ↦ mpSurrogateCut (S w) (K w) (A_AS_inv w) (θBar w) (phiBar w) xmBar)
+        candObj =
+      s.step (fun w xm ↦ phiBar w + lamBenders w ⬝ᵥ (xm - xmBar)) candObj := by
+  intro θBar lamBenders
+  have hEq : (fun w ↦ mpSurrogateCut (S w) (K w) (A_AS_inv w) (θBar w) (phiBar w) xmBar) =
+      (fun w xm ↦ phiBar w + lamBenders w ⬝ᵥ (xm - xmBar)) := by
+    ext w xm
+    rw [mpSurrogateCut_apply]
+    change phiBar w + mpSurrogateSlope (S w) (K w) (A_AS_inv w) (θBar w) ⬝ᵥ (xm - xmBar) =
+      phiBar w +
+        (-(fun j ↦ activeSetMultiplier (S w).toMPLPProblem (K w) (A_AS_inv w) (θBar w) (.inr j))) ⬝ᵥ
+          (xm - xmBar)
+    rw [activeSet_dual_eq_mpGradient]
+  rw [hEq]
+
+/-- **Full batch multi-cut Algorithm 2 step soundness (`main.tex:525-534`)**: when every subproblem
+`w : W` lies in a primal-dual optimal active-set critical region `(K w, A_AS_inv w)` at
+`(xmBar, cwk w, qwk w)`, the Algorithm 2 batch step coincides with classical multi-cut Algorithm 1,
+computes exact subproblem values `phiBar w` and candidate upper bound `cm xmBar + ∑ w, phiBar w`,
+and preserves per-subproblem `IsBendersCutFamily` validity on `P`. -/
+theorem mpMultiCutBendersStep_valid
+    {W nm : Type*} {nwF nwR mAw mLinkF mLinkR r : W → Type*}
+    [Fintype W] [Fintype nm] [DecidableEq nm]
+    [∀ w, Fintype (nwF w)] [∀ w, Fintype (nwR w)]
+    [∀ w, Finite (mAw w)] [∀ w, Finite (mLinkF w)] [∀ w, Fintype (mLinkR w)]
+    [∀ w, DecidableEq (nwF w)] [∀ w, DecidableEq (nwR w)] [∀ w, DecidableEq (mLinkR w)]
+    [∀ w, DecidableEq (mAw w ⊕ (mLinkF w ⊕ mLinkR w))]
+    (s : MultiCutBendersIterate (nm → ℝ) W)
+    (P : Set (nm → ℝ)) (cm : (nm → ℝ) → ℝ)
+    (S : ∀ w : W, ScenarioSubproblem nm (nwF w) (nwR w) (mAw w) (mLinkF w) (mLinkR w) (r w))
+    (K : ∀ w : W, Finset (mAw w ⊕ (mLinkF w ⊕ mLinkR w)))
+    (A_AS_inv : ∀ w : W, Matrix ((nwF w ⊕ nwR w) ⊕ nm)
+      ({i : mAw w ⊕ (mLinkF w ⊕ mLinkR w) // i ∈ K w} ⊕ nm) ℝ)
+    (hL : ∀ w, A_AS_inv w * activeSetMatrix (S w).toMPLPProblem (K w) = 1)
+    (hR : ∀ w, activeSetMatrix (S w).toMPLPProblem (K w) * A_AS_inv w = 1)
+    (xmBar : nm → ℝ) (cwk : ∀ w : W, nwR w → ℝ) (qwk : ∀ w : W, mLinkR w → ℝ)
+    (hθ : ∀ w, Sum.elim xmBar (Sum.elim (cwk w) (qwk w)) ∈ (S w).toMPLPProblem.paramSet)
+    (hInactive : ∀ w, ∀ i, i ∉ K w →
+      ((S w).toMPLPProblem.A *ᵥ
+        (activeSetAffineMatrix (S w).toMPLPProblem (K w) (A_AS_inv w) *ᵥ
+            Sum.elim xmBar (Sum.elim (cwk w) (qwk w)) +
+          activeSetAffineConst (S w).toMPLPProblem (K w) (A_AS_inv w))) i ≤
+        (S w).toMPLPProblem.b i +
+          ((S w).toMPLPProblem.F *ᵥ Sum.elim xmBar (Sum.elim (cwk w) (qwk w))) i)
+    (hDualPos : ∀ w, ∀ i : {i : mAw w ⊕ (mLinkF w ⊕ mLinkR w) // i ∈ K w},
+      0 ≤ activeSetMultiplier (S w).toMPLPProblem (K w) (A_AS_inv w)
+        (Sum.elim xmBar (Sum.elim (cwk w) (qwk w))) (.inl i))
+    (hFeas : ∀ w, ∀ xm ∈ P, ∃ xw zw,
+      ((S w).toPolyhedralSubproblem (cwk w) (qwk w)).IsPrimalFeasible xm xw zw)
+    (hCuts : ∀ w, PaperLib.Optimization.IsBendersCutFamily P
+      (fun xm ↦ ((S w).toPolyhedralSubproblem (cwk w) (qwk w)).valueFun xm) (s.cuts w)) :
+    let θBar := fun w ↦ Sum.elim xmBar (Sum.elim (cwk w) (qwk w))
+    let phiBar := fun w ↦ (S w).toMPLPProblem.obj (θBar w)
+      (activeSetAffineMatrix (S w).toMPLPProblem (K w) (A_AS_inv w) *ᵥ θBar w +
+        activeSetAffineConst (S w).toMPLPProblem (K w) (A_AS_inv w))
+    let lamBenders := fun w j ↦
+      -activeSetMultiplier (S w).toMPLPProblem (K w) (A_AS_inv w) (θBar w) (.inr j)
+    let candObj := cm xmBar + ∑ w : W, phiBar w
+    let nextS := s.step (fun w ↦ mpSurrogateCut (S w) (K w) (A_AS_inv w) (θBar w)
+      (phiBar w) xmBar) candObj
+    nextS = s.step (fun w xm ↦ phiBar w + lamBenders w ⬝ᵥ (xm - xmBar)) candObj ∧
+      (∀ w, phiBar w = ((S w).toPolyhedralSubproblem (cwk w) (qwk w)).valueFun xmBar) ∧
+      candObj = cm xmBar +
+        ∑ w : W, ((S w).toPolyhedralSubproblem (cwk w) (qwk w)).valueFun xmBar ∧
+      ∀ w, PaperLib.Optimization.IsBendersCutFamily P
+        (fun xm ↦ ((S w).toPolyhedralSubproblem (cwk w) (qwk w)).valueFun xm) (nextS.cuts w) := by
+  intro θBar phiBar lamBenders candObj nextS
+  have hStep : nextS =
+      s.step (fun w xm ↦ phiBar w + lamBenders w ⬝ᵥ (xm - xmBar)) candObj :=
+    mpMultiCutBendersStep_eq_classical s S K A_AS_inv xmBar cwk qwk phiBar candObj
+  have hPhi : ∀ w, phiBar w = ((S w).toPolyhedralSubproblem (cwk w) (qwk w)).valueFun xmBar := by
+    intro w
+    let : Fintype (mAw w) := Fintype.ofFinite (mAw w)
+    let : Fintype (mLinkF w) := Fintype.ofFinite (mLinkF w)
+    exact (cutEquivalence_classical_eq_mpSurrogate (S w) (K w) (A_AS_inv w) (hL w) (hR w)
+      xmBar (cwk w) (qwk w) (hθ w) (hInactive w) (hDualPos w)).right.left
+  have hCand : candObj = cm xmBar +
+      ∑ w : W, ((S w).toPolyhedralSubproblem (cwk w) (qwk w)).valueFun xmBar := by
+    dsimp only [candObj]
+    congr 1
+    exact Finset.sum_congr rfl fun w _ ↦ hPhi w
+  have hNextCuts : ∀ w, PaperLib.Optimization.IsBendersCutFamily P
+      (fun xm ↦ ((S w).toPolyhedralSubproblem (cwk w) (qwk w)).valueFun xm) (nextS.cuts w) := by
+    intro w ℓ
+    have hℓ : ∀ i : Fin (s.nIters + 1),
+        PaperLib.Optimization.IsBendersCut P
+          (fun xm ↦ ((S w).toPolyhedralSubproblem (cwk w) (qwk w)).valueFun xm)
+          ((s.step (fun w ↦ mpSurrogateCut (S w) (K w) (A_AS_inv w) (θBar w) (phiBar w) xmBar)
+            candObj).cuts w i) := by
+      intro i
+      rw [MultiCutBendersIterate.step_cuts]
+      refine Fin.lastCases ?_ (fun j ↦ ?_) i
+      · rw [Fin.snoc_last]
+        exact isBendersCut_mpSurrogate (S w) (K w) (A_AS_inv w) (hL w) (hR w)
+          xmBar (cwk w) (qwk w) (hθ w) (hInactive w) (hDualPos w) (hFeas w)
+      · rw [Fin.snoc_castSucc]
+        exact hCuts w j
+    exact hℓ ℓ
+  exact ⟨hStep, hPhi, hCand, hNextCuts⟩
+
+end MultiCutAlgorithm2
+
 end ActiveSetAndCutEquivalence
 
 /-! ### 3. Counterexamples to Source Discrepancies (`main.tex:327-333`, `main.tex:444-451`) -/
@@ -967,13 +1110,13 @@ section CutEquivalenceErrata
 /-- Literal printed objective of `main.tex:328-333` (`c = [[0, c_{w,f}], 0]`,
 `H = [[0, 0, 0], [I, 0, 0]]`) on 1-dimensional blocks: swaps `[c_{w,f}, 0]` and places `I` in
 the `(z_w, \bar{x}_m)` block instead of `(x_{w,r}, c_{w,k})`. -/
-def printedSubproblemMPObjective (cwf xmBar xwf xwr zw : ℝ) : ℝ :=
+@[expose] def printedSubproblemMPObjective (cwf xmBar xwf xwr zw : ℝ) : ℝ :=
   (0 * xwf + cwf * xwr + 0 * zw) + (xmBar * zw)
 
-/-- **Erratum 1 counterexample (`main.tex:327-333`)**: there exist `cwf, cwk, xmBar, xwf, xwr, zw`
-with linking equality `zw = xmBar` where the literal `(c, H)` definition printed in
-`main.tex:328-333` disagrees with `eq:BD_sub_scen_mp` (`main.tex:310`), and strictly changes value
-when `xmBar` varies. -/
+/-- **Source block-indexing discrepancy counterexample (`main.tex:327-333`)**: there exist
+`cwf, cwk, xmBar, xwf, xwr, zw` with linking equality `zw = xmBar` where the literal `(c, H)`
+definition printed in `main.tex:328-333` disagrees with Eq. (9) (`main.tex:310`), and strictly
+changes value when `xmBar` varies. -/
 theorem erratum_printedSubproblemBlocks_mismatch :
     ∃ (cwf cwk xmBar xwf xwr zw : ℝ),
       zw = xmBar ∧
@@ -982,13 +1125,13 @@ theorem erratum_printedSubproblemBlocks_mismatch :
         printedSubproblemMPObjective cwf 1 xwf xwr 1 := by
   refine ⟨2, 5, 1, 1, 0, 1, rfl, ?_, ?_⟩ <;> norm_num [printedSubproblemMPObjective]
 
-/-- Literal printed dual feasibility condition (`main.tex:447-448`,
-`eq: mpLPproblem_active_set_dual`): `A_{AS}^\top λ ≥ c + H θ` and `λ ≥ 0`. -/
-def printedActiveSetDualFeasible {ιx ιAS : Type*} [Fintype ιAS]
+/-- Literal printed dual feasibility condition (`main.tex:447-448`, Eq. (15)):
+`A_{AS}^\top λ ≥ c + H θ` and `λ ≥ 0`. -/
+@[expose] def printedActiveSetDualFeasible {ιx ιAS : Type*} [Fintype ιAS]
     (A_AS : Matrix ιAS ιx ℝ) (cost : ιx → ℝ) (lam : ιAS → ℝ) : Prop :=
   (∀ j : ιx, cost j ≤ (A_ASᵀ *ᵥ lam) j) ∧ ∀ i : ιAS, 0 ≤ lam i
 
-/-- **Erratum 2 counterexample (`main.tex:436-470`, `eq: mpLPproblem_active_set_dual`)**:
+/-- **Source active-set dual discrepancy counterexample (`main.tex:436-470`, Eq. (15))**:
 for the 1×1 invertible active-set equality LP `min { 1*x | 1*x = 1 }` (`A_AS = 1, b_AS = 1,
 c = 1, H = 0`), the optimal primal value is `1` and the KKT multiplier (`main.tex:436`) is
 `λ = -1`; however:
@@ -1060,7 +1203,7 @@ theorem erratum_activeSetPrintedDual_unbounded :
     have hPrimal : P.IsPrimalOptimal θ (fun _ ↦ 1) := by
       refine ⟨⟨hθ, fun i ↦ Empty.elim i, fun j ↦ ?_⟩, fun x' hx' ↦ ?_⟩
       · fin_cases j; simp [P, θ]
-      · have h0 := hx'.2.2 0
+      · have h0 := hx'.right.right 0
         simpa [P, θ, MPLPProblem.obj_apply, dotProduct] using h0.ge
     rw [hPrimal.optVal_eq]
     simp [P, θ, MPLPProblem.obj_apply, dotProduct]
@@ -1075,7 +1218,7 @@ theorem erratum_activeSetPrintedDual_unbounded :
       z = μ ⬝ᵥ (activeSetRhsB P K + activeSetRhsF P K *ᵥ θ)} := by
     rintro ⟨M, hM⟩
     let μ : ({i : Empty // i ∈ K} ⊕ Fin 1) → ℝ :=
-      Sum.elim (fun e ↦ Empty.elim e.1) (fun _ ↦ max 1 (M + 1))
+      Sum.elim (fun e ↦ Empty.elim e.val) (fun _ ↦ max 1 (M + 1))
     have hμFeas : printedActiveSetDualFeasible A_AS (P.c + P.H *ᵥ θ) μ := by
       refine ⟨fun j ↦ ?_, fun i ↦ ?_⟩
       · fin_cases j
@@ -1106,5 +1249,13 @@ theorem erratum_activeSetPrintedDual_unbounded :
   exact ⟨hCompact, hParamEq, hL, hR, hVal, hlam, hNotPrinted, hUnbdd, hStatCorr, hDualValCorr⟩
 
 end CutEquivalenceErrata
+
+attribute [nolint defsWithUnderscore]
+  ScenarioSubproblem.cwf ScenarioSubproblem.Aw ScenarioSubproblem.bw ScenarioSubproblem.Cw
+  ScenarioSubproblem.Dw ScenarioSubproblem.qwf ScenarioSubproblem.Aθ ScenarioSubproblem.bθ
+  ScenarioSubproblem.toPolyhedralSubproblem ScenarioSubproblem.toMPLPProblem activeSetMatrix
+  activeSetRhsB activeSetRhsF activeSetAffineMatrix activeSetAffineConst activeSetMultiplier
+  activeSetPiece extendActiveIneqMultiplier mpMasterSensitivity mpSurrogateSlope mpSurrogateCut
+  masterLinearFunctional printedSubproblemMPObjective printedActiveSetDualFeasible
 
 end Papers.arxiv_2508_01100

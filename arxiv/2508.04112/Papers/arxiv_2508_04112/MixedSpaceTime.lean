@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,11 +28,11 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Mixed Space-Time Dispersive Equations: Relative-Energy Convergence and Smooth Witness
 
 Proves the relative-energy `O(τ)` convergence theorems, compact-range `C^2` flux extension, and
-non-constant smooth `2π`-periodic witness for Giesselmann and Ranocha (`arXiv:2508.04112`):
+non-constant smooth `2π`-periodic witness for Giesselmann and Ranocha (`arXiv:2508.04112v2`):
 * `convergence_mixed_of_taylor_bound`, `convergence_mixed`, `convergence_mixed_full`: rate-`O(τ)`
-  convergence of periodic weak entropy solutions `q τ` to `u` (`\label{thm:convergence_mixed}`).
+  convergence of periodic weak entropy solutions `q τ` to `u` (Theorem 2.1).
 * `convergence_mixed_of_compact_range`: compact-range `C^2(ℝ)` flux convergence without global
-  boundedness of `f''` (`\label{rem:convergence_mixed}`; re-exports `MixedSpaceTimeDefs`).
+  boundedness of `f''` (Remark 2.2; re-exports `MixedSpaceTimeDefs`).
 * `exists_nonconst_mixed_convergence_witness`: smooth `2π`-periodic witness `u(t, x) = sin(x - t)`
   on `f(a) = 2a` with exact matrix-exponential Fourier entropy solutions `q τ` for all `τ > 0`.
 -/

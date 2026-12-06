@@ -36,40 +36,33 @@ Cartis, Hauser, Liu, Welzel, and Zhu (`arXiv:2501.00404v3`):
 ## Main declarations
 
 - `SimpleUpdateParams`, `SimpleUpdateState`, `simplePredictedDecrease`, `simpleDecreaseRatio`,
-  `simpleUpdateStep`: simple AR$p$ update (`\label{alg:simple_sigma_update}`) and invariant
-  `σMin ≤ σNext`.
+  `simpleUpdateStep`: simple AR$p$ update (Procedure 1.2) and invariant `σMin ≤ σNext`.
 - `BgmsParams`, `BgmsState`, `bgmsAcceptCondition`, `bgmsUpdateStep`: BGMS update
-  (`\label{alg:bgms_sigma_update}`) and invariants `σMin ≤ σIniNext`, `0 ≤ σNext`.
+  (Procedure 4.2) and invariants `σMin ≤ σIniNext`, `0 ≤ σNext`.
 - `rayTaylorPoly`, `rayModel`, `rayInterpPoly`, `rayInterpPoly_unique`: ray Taylor model and
-  unique degree-$(p+1)$ interpolating polynomial (`\label{eqn:t_m}`).
+  unique degree-$(p+1)$ interpolating polynomial (Eq. (5)).
 - `polyRegModel`, `raySigmaOfAlpha`, `deriv_polyRegModel_eq_zero_iff`,
   `iteratedDeriv_two_polyRegModel_nonneg_iff`, `antitoneOn_raySigmaOfAlpha`,
   `interpUpdateStep`: interpolation optimization equivalence, derivative monotonicity, and
-  full safeguarded interpolation update (`\label{alg:interpolation_sigma_update_full}`).
+  full safeguarded interpolation update (Procedure 3.2).
 - `prerejectRelaxParam`, `prerejectRelaxParam_le_norm_grad`, `rayRelaxedSigmaOfAlpha`,
   `antitoneOn_rayRelaxedSigmaOfAlpha`, `prerejectRootSet`, `prerejectAlphaBar`,
-  `prerejectStep`: relaxed directional pre-rejection (`\label{alg:prerejection}`).
+  `prerejectStep`: relaxed directional pre-rejection (Procedure 4.1).
+- `interpPlusSuccFeasible`, `interpPlusUnsuccFeasible`, `IsInterpPlusSuccOpt`,
+  `IsInterpPlusUnsuccOpt`, `interpPlusUpdateStep`, `interpPlusStep`: `Interp^+` adaptation
+  adding the directional-persistence constraint `α ≤ αBar` (Remark 4.11).
 
 ## Source correspondence
 
-- `ARp.tex`: `\label{alg:simple_sigma_update}`,
-  `\label{alg:interpolation_sigma_update}`, `\label{eqn:t_m}`,
-  `\label{eqn:interpolation_unsuccessful_constraint}`,
-  `\label{eqn:interpolation_successful_constraint_fgeqt}`,
-  `\label{eqn:interpolation_successful_constraint_fltt}`,
-  `\label{eqn:interpolation_optimization_formulation}`,
-  `\label{eqn:sigma_formula_alpha}`,
-  `\label{eqn:interpolation_optimization_formulation_alpha}`,
-  `\label{alg:interpolation_sigma_update_full}`, `\label{alg:prerejection}`,
-  `\label{eqn:persistent_sigma}`, `\label{eqn:alpha_relaxed_optimality}`,
-  `\label{alg:bgms_sigma_update}`.
+- `ARp.tex`: Procedure 1.2 (`Simple update`), Procedure 3.1 (`Interpolation update`, general
+  structure), Eq. (5), Eq. (9), Eq. (10), Eq. (11), Eq. (12), Eq. (13), Eq. (14),
+  Procedure 3.2 (`Interpolation update`), Procedure 4.1 (`Transient minimizer pre-rejection
+  update`), Remark 4.11, Eq. (26), Eq. (27), Procedure 4.2 (`BGMS update`).
 
 ## Formalization notes
 
-- In `\label{eqn:interpolation_successful_constraint_fltt_alpha}` (display for `f < t`), the
-  printed term `+(1/(p+1)) t'_→(α) α` has the wrong sign: substituting
-  `m_{→,σ}(α) = t_→(α) - (1/(p+1)) t'_→(α) α` into
-  `\label{eqn:interpolation_successful_constraint_fltt}` gives
+- In Eq. (17) (`ARp.tex:511`, display for `f < t`), the printed term `+(1/(p+1)) t'_→(α) α` has
+  the wrong sign: substituting `m_{→,σ}(α) = t_→(α) - (1/(p+1)) t'_→(α) α` into Eq. (11) gives
   `-(1/(p+1)) t'_→(α) α - β (m_k(s_k) - t_k(s_k)) ≤ 0`. Formalized with the corrected minus
   sign in `interp_successful_fltt_constraint_iff`, with `interp_fltt_printed_sign_trivial` and
   `interp_fltt_sign_discrepancy_example` witnessing the printed-sign discrepancy.
@@ -84,10 +77,9 @@ namespace Papers.arxiv_2501_00404
 
 section AlgorithmicUpdates
 
-/-! ### Simple Update (`alg:simple_sigma_update`) -/
+/-! ### Simple Update (Procedure 1.2) -/
 
-/-- Parameter configuration for the simple AR$p$ regularization update
-(`\label{alg:simple_sigma_update}`). -/
+/-- Parameter configuration for the simple AR$p$ regularization update (Procedure 1.2). -/
 structure SimpleUpdateParams where
   /-- Acceptance threshold `η₁`, very-successful threshold `η₂`, contraction/expansion factors
   `γ₁, γ₂`, and lower safeguard `σMin`. -/
@@ -109,7 +101,7 @@ structure SimpleUpdateState (E : Type*) where
   /-- Current regularization parameter `σ`. -/
   σ : ℝ
 
-/-- Predicted decrease `t 0 - t s` of the base Taylor model (`\label{alg:simple_sigma_update}`). -/
+/-- Predicted decrease `t 0 - t s` of the base Taylor model (Procedure 1.2). -/
 def simplePredictedDecrease {E : Type*} [Zero E] (t : E → ℝ) (s : E) : ℝ :=
   t 0 - t s
 
@@ -136,7 +128,7 @@ lemma simpleDecreaseRatio_apply {E : Type*} [Add E] [Zero E] (f t : E → ℝ) (
     simpleDecreaseRatio f t x s = (f x - f (x + s)) / (t 0 - t s) := by
   rw [simpleDecreaseRatio_def, simplePredictedDecrease_apply]
 
-/-- One step of the simple AR$p$ regularization update (`\label{alg:simple_sigma_update}`). -/
+/-- One step of the simple AR$p$ regularization update (Procedure 1.2). -/
 noncomputable def simpleUpdateStep {E : Type*} [Add E] [Zero E] (prm : SimpleUpdateParams)
     (f t : E → ℝ) (st : SimpleUpdateState E) (s : E) : SimpleUpdateState E := by
   classical
@@ -163,12 +155,9 @@ theorem simpleUpdateStep_sigma_ge_min {E : Type*} [Add E] [Zero E]
     prm.σMin ≤ (simpleUpdateStep prm f t st s).σ := by
   classical
   rw [simpleUpdateStep_def]
-  dsimp only
-  split_ifs
-  · exact le_max_right _ _
-  · exact hσ
-  · have hpos : 0 < prm.σMin := prm.hσMin
-    nlinarith [prm.hγ₂]
+  have hpos : 0 < prm.σMin := prm.hσMin
+  dsimp only; split_ifs
+  exacts [le_max_right _ _, hσ, by nlinarith [prm.hγ₂]]
 
 /-- If `η₁ ≤ ρ`, then `simpleUpdateStep` accepts `x + s`. -/
 theorem simpleUpdateStep_x_eq_add_of_le {E : Type*} [Add E] [Zero E]
@@ -176,9 +165,7 @@ theorem simpleUpdateStep_x_eq_add_of_le {E : Type*} [Add E] [Zero E]
     (hρ : prm.η₁ ≤ simpleDecreaseRatio f t st.x s) :
     (simpleUpdateStep prm f t st s).x = st.x + s := by
   classical
-  rw [simpleUpdateStep_def]
-  dsimp only
-  split_ifs <;> rfl
+  rw [simpleUpdateStep_def]; dsimp only; split_ifs <;> rfl
 
 /-- If `ρ < η₁`, then `simpleUpdateStep` rejects `s` and keeps `x`. -/
 theorem simpleUpdateStep_x_eq_of_lt {E : Type*} [Add E] [Zero E]
@@ -186,12 +173,8 @@ theorem simpleUpdateStep_x_eq_of_lt {E : Type*} [Add E] [Zero E]
     (hρ : simpleDecreaseRatio f t st.x s < prm.η₁) :
     (simpleUpdateStep prm f t st s).x = st.x := by
   classical
-  rw [simpleUpdateStep_def]
-  dsimp only
-  split_ifs with h1 h2
-  · exfalso; linarith [prm.hη₁₂, h1, hρ]
-  · exfalso; linarith [h2, hρ]
-  · rfl
+  rw [simpleUpdateStep_def]; dsimp only
+  split_ifs <;> first | (exfalso; linarith [prm.hη₁₂]) | rfl
 
 /-- For a nonzero step `s ≠ 0`, `simpleUpdateStep` accepts `x + s` iff `η₁ ≤ ρ`. -/
 theorem simpleUpdateStep_x_eq_add_iff {E : Type*} [AddCommGroup E]
@@ -207,9 +190,9 @@ theorem simpleUpdateStep_x_eq_add_iff {E : Type*} [AddCommGroup E]
     exact hs (by simpa using hx.symm)
   · exact simpleUpdateStep_x_eq_add_of_le prm f t st s
 
-/-! ### BGMS Update (`alg:bgms_sigma_update`) -/
+/-! ### BGMS Update (Procedure 4.2) -/
 
-/-- Parameter configuration for the BGMS step-control strategy (`\label{alg:bgms_sigma_update}`). -/
+/-- Parameter configuration for the BGMS step-control strategy (Procedure 4.2). -/
 structure BgmsParams where
   /-- Safeguarded thresholds `η̂₁, η̂₂`. -/
   (ηHat₁ ηHat₂ : ℝ)
@@ -242,7 +225,7 @@ structure BgmsState (d : ℕ) where
 def BgmsState.init {d : ℕ} (x₀ : EuclideanSpace ℝ (Fin d)) (σ₀Ini : ℝ) : BgmsState d :=
   ⟨x₀, 0, 0, σ₀Ini⟩
 
-/-- Safeguarded pre-rejection admissibility condition in `\label{alg:bgms_sigma_update}`. -/
+/-- Safeguarded pre-rejection admissibility condition in Procedure 4.2. -/
 def bgmsAcceptCondition {d : ℕ} (prm : BgmsParams)
     (t : EuclideanSpace ℝ (Fin d) → ℝ) (st : BgmsState d)
     (s : EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -257,7 +240,7 @@ lemma bgmsAcceptCondition_def {d : ℕ} (prm : BgmsParams)
       (prm.J ≤ st.j ∨
         ((t 0 - t s) / max 1 |t 0| ≤ prm.ηHat₁ ∧
           ‖s.ofLp‖ / max 1 ‖st.x.ofLp‖ ≤ prm.ηHat₂)) := by
-  rw [bgmsAcceptCondition]
+  cases st; rw [bgmsAcceptCondition]
 
 @[simp, grind =]
 lemma bgmsAcceptCondition_iff {d : ℕ} (prm : BgmsParams)
@@ -267,9 +250,9 @@ lemma bgmsAcceptCondition_iff {d : ℕ} (prm : BgmsParams)
       prm.J ≤ st.j ∨
         ((t 0 - t s) / max 1 |t 0| ≤ prm.ηHat₁ ∧
           ‖s.ofLp‖ / max 1 ‖st.x.ofLp‖ ≤ prm.ηHat₂) := by
-  rw [bgmsAcceptCondition_def]
+  rw [bgmsAcceptCondition_def prm t st s]
 
-/-- One step of the BGMS step-control update (`\label{alg:bgms_sigma_update}`). `s? = none`
+/-- One step of the BGMS step-control update (Procedure 4.2). `s? = none`
 models the case where no subproblem step `s` could be found. -/
 noncomputable def bgmsUpdateStep {d : ℕ} (prm : BgmsParams)
     (f t : EuclideanSpace ℝ (Fin d) → ℝ) (p : ℕ) (st : BgmsState d)
@@ -336,7 +319,7 @@ section RayPolynomials
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- One-dimensional Taylor polynomial along the ray `{α s / ‖s‖ | α ≥ 0}` (`\label{eqn:t_m}`). -/
+/-- One-dimensional Taylor polynomial along the ray `{α s / ‖s‖ | α ≥ 0}` (Eq. (5)). -/
 noncomputable def rayTaylorPoly (f : E → ℝ) (p : ℕ) (x s : E) : Polynomial ℝ :=
   ∑ j ∈ Finset.range (p + 1),
     Polynomial.C (1 / (j.factorial : ℝ) *
@@ -380,7 +363,7 @@ theorem rayTaylorPoly_eval (f : E → ℝ) (p : ℕ) (x s : E) (α : ℝ) :
   ring
 
 /-- On `0 ≤ α` for `s ≠ 0`, `(rayTaylorPoly f p x s).eval α = taylorExpansion f p x ((α / ‖s‖) • s)`
-(`\label{eqn:t_m}`). -/
+(Eq. (5)). -/
 theorem rayTaylorPoly_eval_nonneg (f : E → ℝ) (p : ℕ) (x : E) {s : E} (_hs : s ≠ 0)
     {α : ℝ} (_hα : 0 ≤ α) :
     (rayTaylorPoly f p x s).eval α = taylorExpansion f p x ((α / ‖s‖) • s) :=
@@ -559,7 +542,7 @@ lemma polyRegModel_zero (t : Polynomial ℝ) (p : ℕ) (σ : ℝ) :
   rw [polyRegModel_def, regModel_zero_step]
 
 /-- Explicit regularization parameter `σ(α) = -t'(α) / α^p` solving `m'_σ(α) = 0` for `α > 0`
-(`\label{eqn:sigma_formula_alpha}`). -/
+(Eq. (13)). -/
 noncomputable def raySigmaOfAlpha (t : Polynomial ℝ) (p : ℕ) (α : ℝ) : ℝ :=
   -(t.derivative.eval α) / α ^ p
 
@@ -669,8 +652,7 @@ theorem polyRegModel_raySigmaOfAlpha (t : Polynomial ℝ) (p : ℕ) {α : ℝ} (
   field_simp [hα.ne', (by positivity : (p + 1 : ℝ) ≠ 0), pow_ne_zero p hα.ne']
   ring
 
-/-- Equivalence for the interpolation constraint in the extremely unsuccessful case
-(`\label{eqn:interpolation_unsuccessful_constraint}`). -/
+/-- Equivalence for the interpolation constraint in the extremely unsuccessful case (Eq. (9)). -/
 theorem interp_unsuccessful_constraint_iff (t pf : Polynomial ℝ) (p : ℕ) (η₁ : ℝ) {α : ℝ}
     (hα : 0 < α)
     (hpos : 0 < polyRegModel t p (raySigmaOfAlpha t p α) 0 -
@@ -684,7 +666,7 @@ theorem interp_unsuccessful_constraint_iff (t pf : Polynomial ℝ) (p : ℕ) (η
   constructor <;> intro h <;> linarith
 
 /-- Equivalence for the interpolation constraint in the extremely successful `f ≥ t` case
-(`\label{eqn:interpolation_successful_constraint_fgeqt}`). -/
+(Eq. (10)). -/
 theorem interp_successful_fgeqt_constraint_iff (t pf : Polynomial ℝ) (p : ℕ) (β Δ : ℝ)
     {α : ℝ} (hα : 0 < α) :
     polyRegModel t p (raySigmaOfAlpha t p α) α - pf.eval α ≤ β * Δ ↔
@@ -693,7 +675,7 @@ theorem interp_successful_fgeqt_constraint_iff (t pf : Polynomial ℝ) (p : ℕ)
   constructor <;> intro h <;> linarith
 
 /-- Corrected equivalence for the interpolation constraint in the extremely successful `f < t`
-case (`\label{eqn:interpolation_successful_constraint_fltt}`). -/
+case (Eq. (11)). -/
 theorem interp_successful_fltt_constraint_iff (t : Polynomial ℝ) (p : ℕ) (β Δ : ℝ) {α : ℝ}
     (hα : 0 < α) :
     polyRegModel t p (raySigmaOfAlpha t p α) α - t.eval α ≤ β * Δ ↔
@@ -701,8 +683,8 @@ theorem interp_successful_fltt_constraint_iff (t : Polynomial ℝ) (p : ℕ) (β
   rw [polyRegModel_raySigmaOfAlpha t p hα]
   constructor <;> intro h <;> linarith
 
-/-- Whenever `t'(α) ≤ 0`, `α > 0`, `β > 0`, and `Δ > 0`, the printed LHS of
-`\label{eqn:interpolation_successful_constraint_fltt_alpha}` (with `+` sign) is negative. -/
+/-- Whenever `t'(α) ≤ 0`, `α > 0`, `β > 0`, and `Δ > 0`, the printed LHS of Eq. (17)
+(`ARp.tex:511`, with `+` sign) is negative. -/
 theorem interp_fltt_printed_sign_trivial (t : Polynomial ℝ) (p : ℕ) {β Δ α : ℝ}
     (hα : 0 < α) (hβ : 0 < β) (hΔ : 0 < Δ) (ht' : t.derivative.eval α ≤ 0) :
     (1 / (p + 1 : ℝ)) * t.derivative.eval α * α - β * Δ < 0 := by
@@ -710,8 +692,7 @@ theorem interp_fltt_printed_sign_trivial (t : Polynomial ℝ) (p : ℕ) {β Δ �
     mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos (by positivity) ht') hα.le
   nlinarith [mul_pos hβ hΔ]
 
-/-- Concrete witness demonstrating the sign discrepancy in
-`\label{eqn:interpolation_successful_constraint_fltt_alpha}`. -/
+/-- Concrete witness demonstrating the sign discrepancy in Eq. (17) (`ARp.tex:511`). -/
 theorem interp_fltt_sign_discrepancy_example :
     let t : Polynomial ℝ := -Polynomial.X
     let p : ℕ := 2
@@ -764,14 +745,13 @@ theorem antitoneOn_raySigmaOfAlpha (t : Polynomial ℝ) (p : ℕ) {I : Set ℝ}
       linarith [hcond α hαI]
     exact div_nonpos_of_nonpos_of_nonneg hnum (pow_pos (hIsub hαI) (p + 1)).le
 
-/-! ### Full Interpolation Update (`alg:interpolation_sigma_update_full`) -/
+/-! ### Full Interpolation Update (Procedure 3.2) -/
 
-/-- Parameter configuration for the safeguarded interpolation-based update
-(`\label{alg:interpolation_sigma_update_full}`). -/
+/-- Parameter configuration for the safeguarded interpolation-based update (Procedure 3.2). -/
 structure InterpUpdateParams where
   /-- Thresholds `η₁, η₂`, factors `γMin, γ₁, γ₂, γMax`, `β`, `αMax`, `χMin`, `σMin`. -/
   (η₁ η₂ γMin γ₁ γ₂ γMax β αMax χMin σMin : ℝ)
-  /-- Parameter inequalities from `\label{alg:interpolation_sigma_update_full}`. -/
+  /-- Parameter inequalities from Procedure 3.2. -/
   (hη₁ : 0 < η₁) (hη₁₂ : η₁ ≤ η₂) (hη₂ : η₂ < 1)
   (hγMin : 0 < γMin) (hγMin₁ : γMin < γ₁) (hγ₁ : γ₁ < 1) (hγ₂ : 1 < γ₂) (hγ₂Max : γ₂ < γMax)
   (hβ₀ : 0 < β) (hβ₁ : β < 1) (hαMax : 1 < αMax) (hχMin : 0 < χMin) (hσMin : 0 < σMin)
@@ -816,7 +796,7 @@ theorem interpPredictedDecrease_lt_taylor (f : E → ℝ) (p : ℕ) (x : E) {σ 
   linarith
 
 /-- Feasible set for the polynomial `α`-reformulation in the extremely successful case
-(`\label{eqn:interpolation_optimization_formulation_alpha}-max`). -/
+(Eq. (14)-max). -/
 noncomputable def interpSuccFeasible (f : E → ℝ) (p : ℕ) (x s : E) (σ β α : ℝ) : Prop :=
   let t := rayTaylorPoly f p x s
   let pf := rayInterpPoly f p x s
@@ -830,7 +810,7 @@ noncomputable def interpSuccFeasible (f : E → ℝ) (p : ℕ) (x s : E) (σ β 
         β * (arpModel f p x σ s - taylorExpansion f p x s) ≤ 0)
 
 /-- Feasible set for the polynomial `α`-reformulation in the extremely unsuccessful case
-(`\label{eqn:interpolation_optimization_formulation_alpha}-min`). -/
+(Eq. (14)-min). -/
 noncomputable def interpUnsuccFeasible (f : E → ℝ) (p : ℕ) (x s : E) (σ η₁ α : ℝ) : Prop :=
   let t := rayTaylorPoly f p x s
   let pf := rayInterpPoly f p x s
@@ -871,56 +851,107 @@ noncomputable def interpOptUnsucc? (f : E → ℝ) (p : ℕ) (x s : E) (σ η₁
     some (αStar, raySigmaOfAlpha (rayTaylorPoly f p x s) p αStar)
   else none
 
-/-- Regularization parameter selected on the extremely successful branch (`ρ_k ≥ 1`). -/
-noncomputable def interpExtrSuccSigma (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
-    (x : E) (σ : ℝ) (s : E) : ℝ := by
+private noncomputable def interpExtrSuccSigmaWith (prm : InterpUpdateParams) (f : E → ℝ)
+    (p : ℕ) (x : E) (σ : ℝ) (s : E) (optSucc? : Option (ℝ × ℝ)) : ℝ := by
   classical
   let χ := arpModel f p x σ s - max (f (x + s)) (taylorExpansion f p x s)
   exact if prm.χMin ≤ χ then
-      (interpOptSucc? f p x s σ prm.β).elim (max (prm.γMin * σ) prm.σMin) fun pStar ↦
+      optSucc?.elim (max (prm.γMin * σ) prm.σMin) fun pStar ↦
         if pStar.1 ≤ prm.αMax * ‖s‖ then max pStar.2 prm.σMin else max (prm.γMin * σ) prm.σMin
     else max (prm.γ₁ * σ) prm.σMin
 
-/-- Regularization parameter selected on the extremely unsuccessful branch (`ρ_k < 0`). -/
-noncomputable def interpExtrUnsuccSigma (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
-    (x : E) (σ : ℝ) (s : E) : ℝ :=
-  (interpOptUnsucc? f p x s σ prm.η₁).elim (prm.γ₂ * σ) fun pStar ↦
-    min (max pStar.2 (prm.γ₂ * σ)) (prm.γMax * σ)
+private noncomputable def interpExtrUnsuccSigmaWith (prm : InterpUpdateParams) (σ : ℝ)
+    (optUnsucc? : Option (ℝ × ℝ)) : ℝ :=
+  optUnsucc?.elim (prm.γ₂ * σ) fun pStar ↦ min (max pStar.2 (prm.γ₂ * σ)) (prm.γMax * σ)
 
-private lemma interpExtrSuccSigma_ge_min (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
-    (x : E) (σ : ℝ) (s : E) : prm.σMin ≤ interpExtrSuccSigma prm f p x σ s := by
+private lemma interpExtrSuccSigmaWith_ge_min (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
+    (x : E) (σ : ℝ) (s : E) (optSucc? : Option (ℝ × ℝ)) :
+    prm.σMin ≤ interpExtrSuccSigmaWith prm f p x σ s optSucc? := by
   classical
-  rw [interpExtrSuccSigma]
+  rw [interpExtrSuccSigmaWith]
   split_ifs
-  · cases interpOptSucc? f p x s σ prm.β with
+  · cases optSucc? with
     | none => exact le_max_right _ _
     | some pStar => simp only [Option.elim_some]; split_ifs <;> exact le_max_right _ _
   · exact le_max_right _ _
 
-private lemma interpExtrUnsuccSigma_bounds (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
-    (x : E) {σ : ℝ} (hσ : 0 < σ) (s : E) :
-    prm.γ₂ * σ ≤ interpExtrUnsuccSigma prm f p x σ s ∧
-      interpExtrUnsuccSigma prm f p x σ s ≤ prm.γMax * σ := by
-  rw [interpExtrUnsuccSigma]
+private lemma interpExtrUnsuccSigmaWith_bounds (prm : InterpUpdateParams) {σ : ℝ} (hσ : 0 < σ)
+    (optUnsucc? : Option (ℝ × ℝ)) :
+    prm.γ₂ * σ ≤ interpExtrUnsuccSigmaWith prm σ optUnsucc? ∧
+      interpExtrUnsuccSigmaWith prm σ optUnsucc? ≤ prm.γMax * σ := by
+  rw [interpExtrUnsuccSigmaWith]
   have hband : prm.γ₂ * σ ≤ prm.γMax * σ := by nlinarith [prm.hγ₂Max]
-  cases interpOptUnsucc? f p x s σ prm.η₁ with
+  cases optUnsucc? with
   | none => exact ⟨le_rfl, hband⟩
   | some pStar =>
     simp only [Option.elim_some]
     exact ⟨le_min (le_max_right _ _) hband, min_le_right _ _⟩
 
-/-- One step of the full safeguarded interpolation update
-(`\label{alg:interpolation_sigma_update_full}`). -/
-noncomputable def interpUpdateStep (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
-    (st : SimpleUpdateState E) (s : E) : SimpleUpdateState E :=
+private noncomputable def interpUpdateStepWith (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
+    (st : SimpleUpdateState E) (s : E) (σSucc σUnsucc : ℝ) : SimpleUpdateState E :=
   let ρ := interpDecreaseRatio f p st.x st.σ s
   by
     classical
-    exact if 1 ≤ ρ then ⟨st.x + s, interpExtrSuccSigma prm f p st.x st.σ s⟩
+    exact if 1 ≤ ρ then ⟨st.x + s, σSucc⟩
       else if prm.η₂ ≤ ρ then ⟨st.x + s, max (prm.γ₁ * st.σ) prm.σMin⟩
       else if prm.η₁ ≤ ρ then ⟨st.x + s, st.σ⟩
       else if 0 ≤ ρ then ⟨st.x, prm.γ₂ * st.σ⟩
-      else ⟨st.x, interpExtrUnsuccSigma prm f p st.x st.σ s⟩
+      else ⟨st.x, σUnsucc⟩
+
+private lemma interpUpdateStepWith_sigma_ge_min (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
+    (st : SimpleUpdateState E) (s : E) {σSucc σUnsucc : ℝ} (hσ : prm.σMin ≤ st.σ)
+    (hSucc : prm.σMin ≤ σSucc) (hUnsucc : prm.γ₂ * st.σ ≤ σUnsucc) :
+    prm.σMin ≤ (interpUpdateStepWith prm f p st s σSucc σUnsucc).σ := by
+  classical
+  rw [interpUpdateStepWith]
+  have hγ₂σ : prm.σMin ≤ prm.γ₂ * st.σ := by nlinarith [prm.hγ₂, prm.hσMin]
+  split_ifs
+  exacts [hSucc, le_max_right _ _, hσ, hγ₂σ, le_trans hγ₂σ hUnsucc]
+
+private lemma interpUpdateStepWith_extremely_unsuccessful_bounds (prm : InterpUpdateParams)
+    (f : E → ℝ) (p : ℕ) (st : SimpleUpdateState E) (s : E) {σSucc σUnsucc : ℝ}
+    (hρ : interpDecreaseRatio f p st.x st.σ s < 0)
+    (hUnsucc : prm.γ₂ * st.σ ≤ σUnsucc ∧ σUnsucc ≤ prm.γMax * st.σ) :
+    prm.γ₂ * st.σ ≤ (interpUpdateStepWith prm f p st s σSucc σUnsucc).σ ∧
+      (interpUpdateStepWith prm f p st s σSucc σUnsucc).σ ≤ prm.γMax * st.σ := by
+  classical
+  rw [interpUpdateStepWith]
+  split_ifs
+  · exfalso; linarith
+  · exfalso; linarith [prm.hη₁, prm.hη₁₂]
+  · exfalso; linarith [prm.hη₁]
+  · exfalso; linarith
+  · exact hUnsucc
+
+private lemma interpUpdateStepWith_x_eq_add_iff (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
+    (st : SimpleUpdateState E) {s : E} (hs : s ≠ 0) (σSucc σUnsucc : ℝ) :
+    (interpUpdateStepWith prm f p st s σSucc σUnsucc).x = st.x + s ↔
+      prm.η₁ ≤ interpDecreaseRatio f p st.x st.σ s := by
+  classical
+  rw [interpUpdateStepWith]
+  have hη₁₁ : prm.η₁ < 1 := lt_of_le_of_lt prm.hη₁₂ prm.hη₂
+  split_ifs with h1 h2 h3
+  · exact ⟨fun _ ↦ le_trans hη₁₁.le h1, fun _ ↦ rfl⟩
+  · exact ⟨fun _ ↦ le_trans prm.hη₁₂ h2, fun _ ↦ rfl⟩
+  · exact ⟨fun _ ↦ h3, fun _ ↦ rfl⟩
+  · exact ⟨fun hx ↦ absurd (by simpa using hx.symm) hs, fun hle ↦ absurd hle h3⟩
+  · exact ⟨fun hx ↦ absurd (by simpa using hx.symm) hs, fun hle ↦ absurd hle h3⟩
+
+/-- Regularization parameter selected on the extremely successful branch (`ρ_k ≥ 1`). -/
+noncomputable def interpExtrSuccSigma (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
+    (x : E) (σ : ℝ) (s : E) : ℝ :=
+  interpExtrSuccSigmaWith prm f p x σ s (interpOptSucc? f p x s σ prm.β)
+
+/-- Regularization parameter selected on the extremely unsuccessful branch (`ρ_k < 0`). -/
+noncomputable def interpExtrUnsuccSigma (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
+    (x : E) (σ : ℝ) (s : E) : ℝ :=
+  interpExtrUnsuccSigmaWith prm σ (interpOptUnsucc? f p x s σ prm.η₁)
+
+/-- One step of the full safeguarded interpolation update (Procedure 3.2). -/
+noncomputable def interpUpdateStep (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
+    (st : SimpleUpdateState E) (s : E) : SimpleUpdateState E :=
+  interpUpdateStepWith prm f p st s (interpExtrSuccSigma prm f p st.x st.σ s)
+    (interpExtrUnsuccSigma prm f p st.x st.σ s)
 
 lemma interpUpdateStep_def (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
     (st : SimpleUpdateState E) (s : E) :
@@ -933,23 +964,15 @@ lemma interpUpdateStep_def (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
           else if prm.η₁ ≤ ρ then ⟨st.x + s, st.σ⟩
           else if 0 ≤ ρ then ⟨st.x, prm.γ₂ * st.σ⟩
           else ⟨st.x, interpExtrUnsuccSigma prm f p st.x st.σ s⟩ := by
-  rw [interpUpdateStep]
+  rw [interpUpdateStep, interpUpdateStepWith]
 
 /-- Lower bound invariant: `σMin ≤ st.σ` is preserved across every branch of `interpUpdateStep`. -/
 theorem interpUpdateStep_sigma_ge_min (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
     (st : SimpleUpdateState E) (s : E) (hσ : prm.σMin ≤ st.σ) :
-    prm.σMin ≤ (interpUpdateStep prm f p st s).σ := by
-  classical
-  rw [interpUpdateStep_def]
-  dsimp only
-  have hγ₂σ : prm.σMin ≤ prm.γ₂ * st.σ := by nlinarith [prm.hγ₂, prm.hσMin]
-  have hpos : 0 < st.σ := lt_of_lt_of_le prm.hσMin hσ
-  split_ifs
-  · exact interpExtrSuccSigma_ge_min prm f p st.x st.σ s
-  · exact le_max_right _ _
-  · exact hσ
-  · exact hγ₂σ
-  · exact le_trans hγ₂σ (interpExtrUnsuccSigma_bounds prm f p st.x hpos s).1
+    prm.σMin ≤ (interpUpdateStep prm f p st s).σ :=
+  interpUpdateStepWith_sigma_ge_min prm f p st s hσ
+    (interpExtrSuccSigmaWith_ge_min prm f p st.x st.σ s _)
+    (interpExtrUnsuccSigmaWith_bounds prm (lt_of_lt_of_le prm.hσMin hσ) _).1
 
 /-- On the extremely unsuccessful branch (`ρ < 0`) with `0 < st.σ`, `interpUpdateStep` satisfies
 `γ₂ * σ ≤ σNext ≤ γMax * σ`. -/
@@ -957,32 +980,16 @@ theorem interpUpdateStep_extremely_unsuccessful_bounds (prm : InterpUpdateParams
     (p : ℕ) (st : SimpleUpdateState E) (s : E)
     (hρ : interpDecreaseRatio f p st.x st.σ s < 0) (hσ : 0 < st.σ) :
     prm.γ₂ * st.σ ≤ (interpUpdateStep prm f p st s).σ ∧
-      (interpUpdateStep prm f p st s).σ ≤ prm.γMax * st.σ := by
-  classical
-  rw [interpUpdateStep_def]
-  dsimp only
-  split_ifs with h1 h2 h3 h4
-  · exfalso; linarith
-  · exfalso; linarith [prm.hη₁, prm.hη₁₂]
-  · exfalso; linarith [prm.hη₁]
-  · exfalso; linarith
-  · exact interpExtrUnsuccSigma_bounds prm f p st.x hσ s
+      (interpUpdateStep prm f p st s).σ ≤ prm.γMax * st.σ :=
+  interpUpdateStepWith_extremely_unsuccessful_bounds prm f p st s hρ
+    (interpExtrUnsuccSigmaWith_bounds prm hσ _)
 
 /-- For `s ≠ 0`, `interpUpdateStep` accepts `x + s` iff `η₁ ≤ interpDecreaseRatio f p x σ s`. -/
 theorem interpUpdateStep_x_eq_add_iff (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
     (st : SimpleUpdateState E) {s : E} (hs : s ≠ 0) :
     (interpUpdateStep prm f p st s).x = st.x + s ↔
-      prm.η₁ ≤ interpDecreaseRatio f p st.x st.σ s := by
-  classical
-  rw [interpUpdateStep_def]
-  dsimp only
-  have hη₁₁ : prm.η₁ < 1 := lt_of_le_of_lt prm.hη₁₂ prm.hη₂
-  split_ifs with h1 h2 h3
-  · exact ⟨fun _ ↦ le_trans hη₁₁.le h1, fun _ ↦ rfl⟩
-  · exact ⟨fun _ ↦ le_trans prm.hη₁₂ h2, fun _ ↦ rfl⟩
-  · exact ⟨fun _ ↦ h3, fun _ ↦ rfl⟩
-  · exact ⟨fun hx ↦ absurd (by simpa using hx.symm) hs, fun hle ↦ absurd hle h3⟩
-  · exact ⟨fun hx ↦ absurd (by simpa using hx.symm) hs, fun hle ↦ absurd hle h3⟩
+      prm.η₁ ≤ interpDecreaseRatio f p st.x st.σ s :=
+  interpUpdateStepWith_x_eq_add_iff prm f p st hs _ _
 
 end InterpUpdateTheory
 
@@ -992,9 +999,9 @@ section PreRejection
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-! ### Pre-Rejection and Relaxed Persistent Conditions (`alg:prerejection`) -/
+/-! ### Pre-Rejection and Relaxed Persistent Conditions (Procedure 4.1) -/
 
-/-- Relaxation parameter `ξ = max 0 (m'_{→, σ_k}(‖s‖))` (`\label{alg:prerejection}`). -/
+/-- Relaxation parameter `ξ = max 0 (m'_{→, σ_k}(‖s‖))` (Procedure 4.1). -/
 noncomputable def prerejectRelaxParam (f : E → ℝ) (p : ℕ) (x : E) (σ : ℝ) (s : E) : ℝ :=
   max 0 (deriv (fun α ↦ rayModel f p x s σ α) ‖s‖)
 
@@ -1074,12 +1081,10 @@ private lemma hasDerivAt_abs_pow_succ_zero {p : ℕ} (hp : 1 ≤ p) :
   have hlt1 : |α| ≤ 1 := (lt_of_lt_of_le hα (min_le_left _ _)).le
   have hltc : |α| ≤ c := (lt_of_lt_of_le hα (min_le_right _ _)).le
   rw [Real.norm_eq_abs, abs_of_nonneg (pow_nonneg (abs_nonneg α) _), Real.norm_eq_abs, pow_succ']
-  have hp_le : |α| ^ p ≤ |α| ^ 1 := pow_le_pow_of_le_one (abs_nonneg α) hlt1 hp
-  calc
-    |α| * |α| ^ p ≤ |α| * |α| ^ 1 := mul_le_mul_of_nonneg_left hp_le (abs_nonneg α)
-    _ ≤ c * |α| := by rw [pow_one, mul_comm]; exact mul_le_mul_of_nonneg_right hltc (abs_nonneg α)
+  exact (mul_le_mul_of_nonneg_left (pow_le_pow_of_le_one (abs_nonneg α) hlt1 hp)
+    (abs_nonneg α)).trans (by rw [pow_one]; nlinarith [abs_nonneg α])
 
-/-- Bound `ξ ≤ ‖∇ m_k(s)‖` via Cauchy–Schwarz (`\label{alg:prerejection}`). -/
+/-- Bound `ξ ≤ ‖∇ m_k(s)‖` via Cauchy–Schwarz (Procedure 4.1). -/
 theorem prerejectRelaxParam_le_norm_grad [CompleteSpace E] (f : E → ℝ) {p : ℕ} (hp : 1 ≤ p)
     {x : E} (hf : ContDiffAt ℝ p f x) (σ : ℝ) (s : E) :
     prerejectRelaxParam f p x σ s ≤ ‖∇ (arpModel f p x σ) s‖ := by
@@ -1087,24 +1092,22 @@ theorem prerejectRelaxParam_le_norm_grad [CompleteSpace E] (f : E → ℝ) {p : 
   refine max_le (norm_nonneg _) ?_
   by_cases hs : s = 0
   · subst hs
-    have h2 : HasDerivAt (fun α : ℝ ↦ (σ / (p + 1 : ℝ)) * |α| ^ (p + 1)) 0 0 := by
-      simpa using (hasDerivAt_abs_pow_succ_zero hp).const_mul (σ / (p + 1 : ℝ))
+    have h2 := (hasDerivAt_abs_pow_succ_zero hp).const_mul (σ / (p + 1 : ℝ))
     have hpoly := (rayTaylorPoly f p x 0).hasDerivAt 0
     rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_derivative, zero_add,
       rayTaylorPoly_coeff_of_le f hp x 0] at hpoly
     simp only [norm_zero, inv_zero, zero_smul,
       Optimization.iteratedDirectionalDeriv_zero_right f one_ne_zero x, mul_zero] at hpoly
     have hrm : HasDerivAt (fun α ↦ rayModel f p x 0 σ α) 0 0 := by
-      simpa [rayModel_def] using hpoly.fun_add h2
-    rw [norm_zero, hrm.deriv]
-    exact norm_nonneg _
+      simpa [rayModel_def, mul_zero] using hpoly.fun_add h2
+    rw [norm_zero, hrm.deriv]; exact norm_nonneg _
   · rw [deriv_rayModel_eq_inner_gradient f hp hf σ hs]
     have hunit : ‖‖s‖⁻¹ • s‖ = 1 := by
       rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (norm_nonneg s)),
         inv_mul_cancel₀ (norm_ne_zero_iff.mpr hs)]
     simpa [hunit] using real_inner_le_norm (∇ (arpModel f p x σ) s) (‖s‖⁻¹ • s)
 
-/-- Relaxed regularization upper curve `α ↦ (ξ - t'(α)) / α^p` (`\label{eqn:persistent_sigma}`). -/
+/-- Relaxed regularization upper curve `α ↦ (ξ - t'(α)) / α^p` (Eq. (26)). -/
 noncomputable def rayRelaxedSigmaOfAlpha (t : Polynomial ℝ) (p : ℕ) (ξ α : ℝ) : ℝ :=
   (ξ - t.derivative.eval α) / α ^ p
 
@@ -1120,7 +1123,7 @@ theorem rayRelaxedSigmaOfAlpha_eq_raySigmaOfAlpha (t : Polynomial ℝ) (p : ℕ)
   simp [Polynomial.derivative_sub]
 
 /-- Relaxed first-order inequality `m'_{→, σ}(α) ≤ ξ` (`α > 0`) iff `σ ≤ (ξ - t'(α)) / α^p`
-(`\label{eqn:persistent_sigma}`). -/
+(Eq. (26)). -/
 theorem deriv_polyRegModel_le_iff (t : Polynomial ℝ) (p : ℕ) (σ ξ : ℝ) {α : ℝ}
     (hα : 0 < α) :
     deriv (polyRegModel t p σ) α ≤ ξ ↔ σ ≤ rayRelaxedSigmaOfAlpha t p ξ α := by
@@ -1128,7 +1131,7 @@ theorem deriv_polyRegModel_le_iff (t : Polynomial ℝ) (p : ℕ) (σ ξ : ℝ) {
   constructor <;> intro h <;> linarith
 
 /-- Under `0 ≤ σ` and `α > 0`, `m'_{→, σ}(α) ≤ ξ` implies `σ ≤ (ξ - t'(α)) / α^p` and
-`0 ≤ ξ - t'(α)` (`\label{eqn:alpha_relaxed_optimality}`). -/
+`0 ≤ ξ - t'(α)` (Eq. (27)). -/
 theorem relaxed_stationary_nonneg_of_le (t : Polynomial ℝ) (p : ℕ) {σ ξ α : ℝ}
     (hα : 0 < α) (hσ : 0 ≤ σ) (hle : deriv (polyRegModel t p σ) α ≤ ξ) :
     σ ≤ rayRelaxedSigmaOfAlpha t p ξ α ∧ 0 ≤ ξ - t.derivative.eval α := by
@@ -1138,7 +1141,7 @@ theorem relaxed_stationary_nonneg_of_le (t : Polynomial ℝ) (p : ℕ) {σ ξ α
   exact ⟨h1, h2⟩
 
 /-- Second-order condition `m''_{→, σ}(α) ≥ 0` at `σ = (ξ - t'(α)) / α^p` (`1 ≤ p`, `α > 0`) iff
-`t''(α) * α + p * (ξ - t'(α)) ≥ 0` (`\label{eqn:alpha_relaxed_optimality}`). -/
+`t''(α) * α + p * (ξ - t'(α)) ≥ 0` (Eq. (27)). -/
 theorem iteratedDeriv_two_polyRegModel_rayRelaxedSigmaOfAlpha_nonneg_iff (t : Polynomial ℝ)
     {p : ℕ} (hp : 1 ≤ p) (ξ : ℝ) {α : ℝ} (hα : 0 < α) :
     0 ≤ iteratedDeriv 2 (polyRegModel t p (rayRelaxedSigmaOfAlpha t p ξ α)) α ↔
@@ -1181,14 +1184,14 @@ theorem antitoneOn_rayRelaxedSigmaOfAlpha (t : Polynomial ℝ) (p : ℕ) (ξ : �
     sub_zero, Polynomial.eval_sub, Polynomial.eval_C]
   linarith
 
-/-- Positive root set `R` for the relaxed persistent-minimizer test (`\label{alg:prerejection}`). -/
+/-- Positive root set `R` for the relaxed persistent-minimizer test (Procedure 4.1). -/
 def prerejectRootSet (t : Polynomial ℝ) (p : ℕ) (ξ : ℝ) : Set ℝ :=
   {α : ℝ | 0 < α ∧
     (ξ - t.derivative.eval α = 0 ∨
       t.derivative.derivative.eval α * α + (p : ℝ) * (ξ - t.derivative.eval α) = 0)}
 
 /-- Smallest positive root `αBar ∈ WithTop ℝ` of `prerejectRootSet t p ξ`, or `⊤` if empty
-(`\label{alg:prerejection}`). -/
+(Procedure 4.1). -/
 noncomputable def prerejectAlphaBar (t : Polynomial ℝ) (p : ℕ) (ξ : ℝ) : WithTop ℝ := by
   classical
   exact if (prerejectRootSet t p ξ).Nonempty then
@@ -1237,7 +1240,7 @@ theorem prerejectRootSet_finite (t : Polynomial ℝ) {p : ℕ} (hp : 1 ≤ p) {�
   · left; simpa [P₁] using h
   · right; simpa [P₂, P₁] using h
 
-/-- One step of the transient-minimizer pre-rejection procedure (`\label{alg:prerejection}`). -/
+/-- One step of the transient-minimizer pre-rejection procedure (Procedure 4.1). -/
 noncomputable def prerejectStep [CompleteSpace E] (γ₂ : ℝ)
     (update : SimpleUpdateState E → E → SimpleUpdateState E)
     (f : E → ℝ) (p : ℕ) (st : SimpleUpdateState E) (s : E) : SimpleUpdateState E :=
@@ -1267,10 +1270,7 @@ theorem prerejectStep_nondescent [CompleteSpace E] (γ₂ : ℝ)
     (update : SimpleUpdateState E → E → SimpleUpdateState E)
     (f : E → ℝ) (p : ℕ) (st : SimpleUpdateState E) (s : E) (h : 0 ≤ ⟪∇ f st.x, s⟫) :
     prerejectStep γ₂ update f p st s = ⟨st.x, γ₂ * st.σ⟩ := by
-  classical
-  rw [prerejectStep_def]
-  dsimp only
-  split_ifs; rfl
+  classical rw [prerejectStep_def]; dsimp only; split_ifs; rfl
 
 /-- A directionally persistent descent step delegates to `update st s`. -/
 theorem prerejectStep_persistent [CompleteSpace E] (γ₂ : ℝ)
@@ -1280,12 +1280,8 @@ theorem prerejectStep_persistent [CompleteSpace E] (γ₂ : ℝ)
     (hpers : (‖s‖ : WithTop ℝ) ≤
       prerejectAlphaBar (rayTaylorPoly f p st.x s) p (prerejectRelaxParam f p st.x st.σ s)) :
     prerejectStep γ₂ update f p st s = update st s := by
-  classical
-  rw [prerejectStep_def]
-  dsimp only
-  split_ifs with h0
-  · exact absurd h0 (not_le.mpr hdesc)
-  · rfl
+  classical rw [prerejectStep_def]; dsimp only
+  split_ifs with h0 <;> [exact absurd h0 (not_le.mpr hdesc); rfl]
 
 /-- `prerejectStep` preserves `σMin ≤ st.σ` whenever `1 ≤ γ₂` and `update` preserves it. -/
 theorem prerejectStep_sigma_ge_min [CompleteSpace E] {γ₂ σMin : ℝ} (hγ₂ : 1 ≤ γ₂)
@@ -1293,13 +1289,8 @@ theorem prerejectStep_sigma_ge_min [CompleteSpace E] {γ₂ σMin : ℝ} (hγ₂
     (hup : ∀ st s, σMin ≤ st.σ → σMin ≤ (update st s).σ)
     (f : E → ℝ) (p : ℕ) (st : SimpleUpdateState E) (s : E) (hσ : σMin ≤ st.σ) :
     σMin ≤ (prerejectStep γ₂ update f p st s).σ := by
-  classical
-  rw [prerejectStep_def]
-  dsimp only
-  split_ifs
-  · nlinarith
-  · exact hup st s hσ
-  · nlinarith
+  classical rw [prerejectStep_def]; dsimp only
+  split_ifs <;> first | nlinarith | exact hup st s hσ
 
 /-- Whenever `s ≠ 0` is a descent step passing the relaxed pre-rejection test (`‖s‖ ≤ αBar`),
 both relaxed optimality inequalities hold on `(0, ‖s‖]` and `rayRelaxedSigmaOfAlpha` is
@@ -1323,50 +1314,173 @@ theorem prereject_antitoneOn_rayRelaxedSigmaOfAlpha [CompleteSpace E]
     have hcoeff : t.derivative.eval 0 =
         Optimization.iteratedDirectionalDeriv f 1 st.x (‖s‖⁻¹ • s) := by
       rw [← Polynomial.coeff_zero_eq_eval_zero, Polynomial.coeff_derivative, zero_add,
-        rayTaylorPoly_coeff_of_le f hp st.x s]
-      simp
-    rw [hcoeff, Optimization.iteratedDirectionalDeriv_one, ← inner_gradient_left,
-      inner_smul_right]
+        rayTaylorPoly_coeff_of_le f hp st.x s]; simp
+    rw [hcoeff, Optimization.iteratedDirectionalDeriv_one, ← inner_gradient_left, inner_smul_right]
     exact mul_neg_of_pos_of_neg (inv_pos.mpr hsn) hdesc
   have hg₁_0 : 0 < g₁ 0 := by
     have hξ : 0 ≤ ξ := prerejectRelaxParam_nonneg f p st.x st.σ s
-    change 0 < ξ - t.derivative.eval 0
-    linarith
+    change 0 < ξ - t.derivative.eval 0; linarith
   have hg₂_0 : 0 < g₂ 0 := by
     have hp_pos : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp
-    simp only [g₂, mul_zero, zero_add]
-    exact mul_pos hp_pos hg₁_0
+    simp only [g₂, mul_zero, zero_add]; exact mul_pos hp_pos hg₁_0
   have hg₁_cont : Continuous g₁ := continuous_const.sub t.derivative.differentiable.continuous
   have hg₂_cont : Continuous g₂ :=
     (t.derivative.derivative.differentiable.continuous.mul continuous_id).add
       (continuous_const.mul hg₁_cont)
-  have hopen : ∀ α ∈ Set.Ioo 0 ‖s‖, 0 ≤ g₁ α ∧ 0 ≤ g₂ α := by
-    intro α hα
-    refine ⟨?_, ?_⟩
-    · by_contra hneg
-      push Not at hneg
-      obtain ⟨r, hr, hgr⟩ :=
-        intermediate_value_Icc' hα.1.le hg₁_cont.continuousOn ⟨hneg.le, hg₁_0.le⟩
+  have hnonneg_of : ∀ (g : ℝ → ℝ), Continuous g → 0 < g 0 →
+      (∀ r > 0, g r = 0 → r ∈ prerejectRootSet t p ξ) →
+      ∀ α ∈ Set.Ioc 0 ‖s‖, 0 ≤ g α := fun g hg_cont hg0 hmem α hα ↦ by
+    have hopen : ∀ u ∈ Set.Ioo 0 ‖s‖, 0 ≤ g u := fun u hu ↦ by
+      by_contra hneg; push Not at hneg
+      obtain ⟨r, hr, hgr⟩ := intermediate_value_Icc' hu.1.le hg_cont.continuousOn ⟨hneg.le, hg0.le⟩
       have hr_pos : 0 < r := (eq_or_lt_of_le hr.1).elim (fun h ↦ by subst h; linarith) id
-      linarith [hle_roots r ⟨hr_pos, Or.inl hgr⟩, hr.2, hα.2]
-    · by_contra hneg
-      push Not at hneg
-      obtain ⟨r, hr, hgr⟩ :=
-        intermediate_value_Icc' hα.1.le hg₂_cont.continuousOn ⟨hneg.le, hg₂_0.le⟩
-      have hr_pos : 0 < r := (eq_or_lt_of_le hr.1).elim (fun h ↦ by subst h; linarith) id
-      linarith [hle_roots r ⟨hr_pos, Or.inr hgr⟩, hr.2, hα.2]
-  have hclosed1 : Set.Icc 0 ‖s‖ ⊆ {α | 0 ≤ g₁ α} :=
-    closure_Ioo hsn.ne ▸ (isClosed_le continuous_const hg₁_cont).closure_subset_iff.mpr
-      fun α hα ↦ (hopen α hα).1
-  have hclosed2 : Set.Icc 0 ‖s‖ ⊆ {α | 0 ≤ g₂ α} :=
-    closure_Ioo hsn.ne ▸ (isClosed_le continuous_const hg₂_cont).closure_subset_iff.mpr
-      fun α hα ↦ (hopen α hα).2
+      linarith [hle_roots r (hmem r hr_pos hgr), hr.2, hu.2]
+    exact (closure_Ioo hsn.ne ▸ (isClosed_le continuous_const hg_cont).closure_subset_iff.mpr hopen)
+      ⟨hα.1.le, hα.2⟩
   have hIoc : ∀ α ∈ Set.Ioc 0 ‖s‖, 0 ≤ g₁ α ∧ 0 ≤ g₂ α := fun α hα ↦
-    ⟨hclosed1 ⟨hα.1.le, hα.2⟩, hclosed2 ⟨hα.1.le, hα.2⟩⟩
+    ⟨hnonneg_of g₁ hg₁_cont hg₁_0 (fun r hr hgr ↦ ⟨hr, Or.inl hgr⟩) α hα,
+      hnonneg_of g₂ hg₂_cont hg₂_0 (fun r hr hgr ↦ ⟨hr, Or.inr hgr⟩) α hα⟩
   refine ⟨hIoc, antitoneOn_rayRelaxedSigmaOfAlpha t p ξ Set.Ioc_subset_Ioi_self
     Set.ordConnected_Ioc fun α hα ↦ (hIoc α hα).2⟩
 
 end PreRejection
+
+section InterpPlus
+/-! ### `Interp^+` Interpolation Adaptation (Remark 4.11) -/
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- `Interp^+` extremely successful feasible set with `α ≤ αBar` (Remark 4.11). -/
+noncomputable def interpPlusSuccFeasible (f : E → ℝ) (p : ℕ) (x s : E) (σ β α : ℝ) : Prop :=
+  interpSuccFeasible f p x s σ β α ∧
+    (α : WithTop ℝ) ≤ prerejectAlphaBar (rayTaylorPoly f p x s) p (prerejectRelaxParam f p x σ s)
+
+/-- `Interp^+` extremely unsuccessful feasible set with `α ≤ αBar` (Remark 4.11). -/
+noncomputable def interpPlusUnsuccFeasible (f : E → ℝ) (p : ℕ) (x s : E) (σ η₁ α : ℝ) : Prop :=
+  interpUnsuccFeasible f p x s σ η₁ α ∧
+    (α : WithTop ℝ) ≤ prerejectAlphaBar (rayTaylorPoly f p x s) p (prerejectRelaxParam f p x σ s)
+
+/-- Optimality predicate maximizing `raySigmaOfAlpha` over `interpPlusSuccFeasible`. -/
+def IsInterpPlusSuccOpt (f : E → ℝ) (p : ℕ) (x s : E) (σ β αStar : ℝ) : Prop :=
+  interpPlusSuccFeasible f p x s σ β αStar ∧ ∀ α : ℝ, interpPlusSuccFeasible f p x s σ β α →
+    raySigmaOfAlpha (rayTaylorPoly f p x s) p α ≤ raySigmaOfAlpha (rayTaylorPoly f p x s) p αStar
+
+/-- Optimality predicate minimizing `raySigmaOfAlpha` over `interpPlusUnsuccFeasible`. -/
+def IsInterpPlusUnsuccOpt (f : E → ℝ) (p : ℕ) (x s : E) (σ η₁ αStar : ℝ) : Prop :=
+  interpPlusUnsuccFeasible f p x s σ η₁ αStar ∧ ∀ α : ℝ, interpPlusUnsuccFeasible f p x s σ η₁ α →
+    raySigmaOfAlpha (rayTaylorPoly f p x s) p αStar ≤ raySigmaOfAlpha (rayTaylorPoly f p x s) p α
+
+/-- Restricting the extremely successful search to `α ≤ αBar` cannot increase `σ*`. -/
+theorem isInterpPlusSuccOpt_sigma_le {f : E → ℝ} {p : ℕ} {x s : E} {σ β αPlus αOpt : ℝ}
+    (hPlus : IsInterpPlusSuccOpt f p x s σ β αPlus) (hOpt : IsInterpSuccOpt f p x s σ β αOpt) :
+    raySigmaOfAlpha (rayTaylorPoly f p x s) p αPlus ≤
+      raySigmaOfAlpha (rayTaylorPoly f p x s) p αOpt := hOpt.2 αPlus hPlus.1.1
+
+/-- Restricting the extremely unsuccessful search to `α ≤ αBar` cannot decrease `σ*`. -/
+theorem isInterpPlusUnsuccOpt_sigma_ge {f : E → ℝ} {p : ℕ} {x s : E} {σ η₁ αPlus αOpt : ℝ}
+    (hPlus : IsInterpPlusUnsuccOpt f p x s σ η₁ αPlus)
+    (hOpt : IsInterpUnsuccOpt f p x s σ η₁ αOpt) :
+    raySigmaOfAlpha (rayTaylorPoly f p x s) p αOpt ≤
+      raySigmaOfAlpha (rayTaylorPoly f p x s) p αPlus := hOpt.2 αPlus hPlus.1.1
+
+/-- Optimal `(α*, σ*)` for the `Interp^+` extremely successful subproblem, if one exists. -/
+noncomputable def interpPlusOptSucc? (f : E → ℝ) (p : ℕ) (x s : E) (σ β : ℝ) : Option (ℝ × ℝ) := by
+  classical
+  exact if h : ∃ αStar : ℝ, IsInterpPlusSuccOpt f p x s σ β αStar then
+    some (Classical.choose h, raySigmaOfAlpha (rayTaylorPoly f p x s) p (Classical.choose h))
+  else none
+
+/-- Optimal `(α*, σ*)` for the `Interp^+` extremely unsuccessful subproblem, if one exists. -/
+noncomputable def interpPlusOptUnsucc? (f : E → ℝ) (p : ℕ) (x s : E) (σ η₁ : ℝ) :
+    Option (ℝ × ℝ) := by
+  classical
+  exact if h : ∃ αStar : ℝ, IsInterpPlusUnsuccOpt f p x s σ η₁ αStar then
+    some (Classical.choose h, raySigmaOfAlpha (rayTaylorPoly f p x s) p (Classical.choose h))
+  else none
+
+/-- Safeguarded interpolation update using the `α ≤ αBar`-restricted `Interp^+` subproblem
+(Remark 4.11, Procedure 3.2). -/
+noncomputable def interpPlusUpdateStep (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
+    (st : SimpleUpdateState E) (s : E) : SimpleUpdateState E :=
+  interpUpdateStepWith prm f p st s
+    (interpExtrSuccSigmaWith prm f p st.x st.σ s (interpPlusOptSucc? f p st.x s st.σ prm.β))
+    (interpExtrUnsuccSigmaWith prm st.σ (interpPlusOptUnsucc? f p st.x s st.σ prm.η₁))
+
+/-- `interpPlusUpdateStep` preserves `σMin ≤ st.σ`. -/
+theorem interpPlusUpdateStep_sigma_ge_min (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
+    (st : SimpleUpdateState E) (s : E) (hσ : prm.σMin ≤ st.σ) :
+    prm.σMin ≤ (interpPlusUpdateStep prm f p st s).σ :=
+  interpUpdateStepWith_sigma_ge_min prm f p st s hσ
+    (interpExtrSuccSigmaWith_ge_min prm f p st.x st.σ s _)
+    (interpExtrUnsuccSigmaWith_bounds prm (lt_of_lt_of_le prm.hσMin hσ) _).1
+
+/-- On the extremely unsuccessful branch (`ρ < 0`) with `0 < st.σ`, `interpPlusUpdateStep`
+satisfies `γ₂ * σ ≤ σNext ≤ γMax * σ`. -/
+theorem interpPlusUpdateStep_extremely_unsuccessful_bounds (prm : InterpUpdateParams) (f : E → ℝ)
+    (p : ℕ) (st : SimpleUpdateState E) (s : E)
+    (hρ : interpDecreaseRatio f p st.x st.σ s < 0) (hσ : 0 < st.σ) :
+    prm.γ₂ * st.σ ≤ (interpPlusUpdateStep prm f p st s).σ ∧
+      (interpPlusUpdateStep prm f p st s).σ ≤ prm.γMax * st.σ :=
+  interpUpdateStepWith_extremely_unsuccessful_bounds prm f p st s hρ
+    (interpExtrUnsuccSigmaWith_bounds prm hσ _)
+
+/-- For `s ≠ 0`, `interpPlusUpdateStep` accepts `x + s` iff
+`η₁ ≤ interpDecreaseRatio f p x σ s`. -/
+theorem interpPlusUpdateStep_x_eq_add_iff (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
+    (st : SimpleUpdateState E) {s : E} (hs : s ≠ 0) :
+    (interpPlusUpdateStep prm f p st s).x = st.x + s ↔
+      prm.η₁ ≤ interpDecreaseRatio f p st.x st.σ s :=
+  interpUpdateStepWith_x_eq_add_iff prm f p st hs _ _
+
+/-- One step of `ARp-Interp^+` combining pre-rejection (Procedure 4.1) with the
+`α ≤ αBar`-restricted interpolation update (Remark 4.11). -/
+noncomputable def interpPlusStep [CompleteSpace E] (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
+    (st : SimpleUpdateState E) (s : E) : SimpleUpdateState E :=
+  prerejectStep prm.γ₂ (interpPlusUpdateStep prm f p) f p st s
+
+lemma interpPlusStep_def [CompleteSpace E] (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
+    (st : SimpleUpdateState E) (s : E) :
+    interpPlusStep prm f p st s = prerejectStep prm.γ₂ (interpPlusUpdateStep prm f p) f p st s := by
+  rw [interpPlusStep]
+
+/-- `interpPlusStep` preserves `σMin ≤ st.σ`. -/
+theorem interpPlusStep_sigma_ge_min [CompleteSpace E] (prm : InterpUpdateParams) (f : E → ℝ)
+    (p : ℕ) (st : SimpleUpdateState E) (s : E) (hσ : prm.σMin ≤ st.σ) :
+    prm.σMin ≤ (interpPlusStep prm f p st s).σ :=
+  prerejectStep_sigma_ge_min prm.hγ₂.le prm.hσMin (interpPlusUpdateStep prm f p)
+    (interpPlusUpdateStep_sigma_ge_min prm f p) f p st s hσ
+
+/-- `interpPlusStep` rejects non-descent (`⟪∇ f x, s⟫ ≥ 0`) and transient (`¬ ‖s‖ ≤ αBar`)
+steps, and delegates persistent descent steps to `interpPlusUpdateStep`. -/
+theorem interpPlusStep_cases [CompleteSpace E] (prm : InterpUpdateParams) (f : E → ℝ) (p : ℕ)
+    (st : SimpleUpdateState E) (s : E) :
+    (0 ≤ ⟪∇ f st.x, s⟫ → interpPlusStep prm f p st s = ⟨st.x, prm.γ₂ * st.σ⟩) ∧
+      (¬ (‖s‖ : WithTop ℝ) ≤ prerejectAlphaBar (rayTaylorPoly f p st.x s) p
+          (prerejectRelaxParam f p st.x st.σ s) →
+        interpPlusStep prm f p st s = ⟨st.x, prm.γ₂ * st.σ⟩) ∧
+      (⟪∇ f st.x, s⟫ < 0 → (‖s‖ : WithTop ℝ) ≤ prerejectAlphaBar (rayTaylorPoly f p st.x s) p
+          (prerejectRelaxParam f p st.x st.σ s) →
+        interpPlusStep prm f p st s = interpPlusUpdateStep prm f p st s) := by
+  refine ⟨prerejectStep_nondescent prm.γ₂ _ f p st s, fun htrans ↦ ?_,
+    prerejectStep_persistent prm.γ₂ _ f p st s⟩
+  classical rw [interpPlusStep, prerejectStep_def]; dsimp only; split_ifs <;> rfl
+
+/-- For `s ≠ 0`, `interpPlusStep` accepts `x + s` iff `s` is a directionally persistent descent
+step with `η₁ ≤ interpDecreaseRatio f p x σ s`. -/
+theorem interpPlusStep_x_eq_add_iff [CompleteSpace E] (prm : InterpUpdateParams) (f : E → ℝ)
+    (p : ℕ) (st : SimpleUpdateState E) {s : E} (hs : s ≠ 0) :
+    (interpPlusStep prm f p st s).x = st.x + s ↔
+      ⟪∇ f st.x, s⟫ < 0 ∧
+        (‖s‖ : WithTop ℝ) ≤
+          prerejectAlphaBar (rayTaylorPoly f p st.x s) p (prerejectRelaxParam f p st.x st.σ s) ∧
+        prm.η₁ ≤ interpDecreaseRatio f p st.x st.σ s := by
+  classical rw [interpPlusStep, prerejectStep_def]; dsimp only
+  split_ifs with h0 hpers
+  · exact ⟨fun hx ↦ absurd (by simpa using hx.symm) hs, fun h ↦ absurd h.1 (not_lt.mpr h0)⟩
+  · rw [interpPlusUpdateStep_x_eq_add_iff prm f p st hs]
+    exact ⟨fun h ↦ ⟨lt_of_not_ge h0, hpers, h⟩, fun h ↦ h.2.2⟩
+  · exact ⟨fun hx ↦ absurd (by simpa using hx.symm) hs, fun h ↦ absurd h.2.1 hpers⟩
+
+end InterpPlus
 
 end Papers.arxiv_2501_00404
 

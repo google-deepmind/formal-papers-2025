@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Sobolev.WeakDeriv.Classical
 /-!
 # Even-Order Spatial Hyperbolizations: Convergence Theorems and Bi-Harmonic Witness
 
-Completes Section 3.4 of Giesselmann and Ranocha (`arXiv:2508.04112`) on top of
+Completes Section 3.4 of Giesselmann and Ranocha (`arXiv:2508.04112v2`) on top of
 `SpatialEven.lean`, proving the `O(τ)` convergence theorems (`spatialEven_isBigO_of_taylor`,
 `convergence_spatial_even`, and `convergence_spatial_even_of_compact_range`) and constructing a
 non-constant smooth `2π`-periodic witness (`exists_nonconst_biharmonic_convergence_witness`) for
@@ -40,11 +40,13 @@ the linear bi-harmonic equation `∂_t u + ∂_x^4 u = 0` (`m = 4`, `σ₀ = 1`,
 * `exists_nonconst_biharmonic_convergence_witness`.
 
 ## Source correspondence
-* Section 3.4: `\label{thm:convergence_spatial_even}`, `\eqref{eq:linear_biharmonic}`, and
-  Section 3.4.1 (lines 1690–1804 of `arXiv:2508.04112`).
+* Section 3.4: Theorem 3.5, Eq. (3.76), and
+  Section 3.4.1 (lines 1725–1807 of `arXiv:2508.04112v2`).
 
 ## Formalization notes
-None.
+* In Theorem 3.5 (line 1725), `hm : 2 ≤ m` explicitly
+  excludes `m = 0` in Lean's `ℕ` (`Even 0`), matching the paper's positive even leading order
+  `m = 2p ≥ 2` (`p = m / 2 ≥ 1`).
 -/
 
 public section

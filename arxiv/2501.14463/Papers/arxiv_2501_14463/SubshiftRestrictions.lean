@@ -17,7 +17,7 @@ public import Mathlib.GroupTheory.Perm.Fin
 /-!
 # Restrictions of Strongly Irreducible Subshifts to Subgroups
 
-This module formalizes the second part of Section 2.4 (`\label{prop:basic-things-SI}`, lines
+This module formalizes the second part of Section 2.4 (Proposition 2.19, lines
 625–655) of Barbieri, Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a strongly
 irreducible subshift on a group"* (`arXiv:2501.14463`), under standard Lean axioms.
 
@@ -40,7 +40,7 @@ irreducible subshift on a group"* (`arXiv:2501.14463`), under standard Lean axio
 
 ## Formalization Notes
 
-* Proposition 2.16(2) (`\label{prop:basic-things-SI}`, `main.tex:630,638`) states
+* Proposition 2.19(2) (`main.tex:630,638`) states
   `Fix(X|_H) = Fix(X)` for every subgroup `H ≤ G` with `K ⊆ H`; in line 638 the proof sets
   `y = g⁻¹ x` and evaluates `(h y)(1_G) = x(g h⁻¹)`, conflating `g h⁻¹` with `h⁻¹ g` when `G` is
   non-abelian and `H` is non-normal. `not_prop_basic_SI_two_perm3` exhibits an explicit
@@ -64,6 +64,7 @@ section PureSubgroupOps
 variable {A G : Type*} [Group G]
 
 /-- Restriction of `x : G → A` to a subgroup `H : Subgroup G`. -/
+@[nolint defsWithUnderscore]
 def resH (H : Subgroup G) (x : G → A) : H → A := fun h ↦ x h.1
 
 /-- Definitional expansion of `resH`. -/
@@ -80,6 +81,7 @@ theorem resH_leftShift_coe (H : Subgroup G) (h : H) (x : G → A) :
   funext t; simp
 
 /-- Preimage of a finite subset `K ⊆ G` under `H.subtype` as a `Finset H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def liftFinsetSubgroup (H : Subgroup G) (K : Finset G) : Finset H :=
   K.preimage H.subtype H.subtype_injective.injOn
 
@@ -90,6 +92,7 @@ theorem mem_liftFinsetSubgroup_iff {H : Subgroup G} {K : Finset G} {h : H} :
   Finset.mem_preimage
 
 /-- Splicing `y : H → A` on `H` with `x : G → A` on `G \ H` (`x|_{G \ H} ∨ y`). -/
+@[nolint defsWithUnderscore]
 noncomputable def spliceH (H : Subgroup G) (x : G → A) (y : H → A) : G → A :=
   fun g ↦ @dite _ (g ∈ H) (Classical.propDecidable _) (fun hg ↦ y ⟨g, hg⟩) (fun _ ↦ x g)
 
@@ -123,6 +126,7 @@ theorem continuous_resH (H : Subgroup G) : Continuous (resH H : (G → A) → (H
   continuous_pi fun h ↦ continuous_apply h.1
 
 /-- Restricted `H`-subshift `X|_H = {x|_H | x ∈ X}` for compact `T2` alphabet `A`. -/
+@[nolint defsWithUnderscore]
 def restrictSubshift [CompactSpace A] [T2Space A] (X : MulSubshift A G) (H : Subgroup G) :
     MulSubshift A H where
   carrier := resH H '' (X : Set (G → A))
@@ -138,6 +142,7 @@ theorem mem_restrictSubshift_iff [CompactSpace A] [T2Space A] {X : MulSubshift A
     y ∈ restrictSubshift X H ↔ ∃ x ∈ X, resH H x = y := Iff.rfl
 
 /-- Canonical continuous restriction map `X → restrictSubshift X H`. -/
+@[nolint defsWithUnderscore]
 def resHSub [CompactSpace A] [T2Space A] (X : MulSubshift A G) (H : Subgroup G) (x : X) :
     restrictSubshift X H :=
   ⟨resH H x.1, mem_restrictSubshift_iff.mpr ⟨x.1, x.2, rfl⟩⟩
@@ -257,6 +262,7 @@ theorem map_fixSubgroup_restrictSubshift_eq_iff_normal [CompactSpace A] [T2Space
 /-- Finite witness set separating every element of `K \ fixSubgroup X` from `fixSubgroup X`: for
 each `k ∈ K` not in `fixSubgroup X`, picks one group element `g_k` at which `leftShift k` fails to
 fix some configuration of `X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fixWitnessFinset (X : MulSubshift A G) (K : Finset G) : Finset G := by
   classical
   let bad := K.filter fun k ↦ k ∉ fixSubgroup X
@@ -665,6 +671,7 @@ private theorem extendAutRaw_comp [CompactSpace A] [T2Space A] (X : MulSubshift 
 
 /-- Canonical injective group homomorphism extending automorphisms of `restrictSubshift X H` to
 automorphisms of `X` when `X` is strongly irreducible with constant `K ⊆ H`. -/
+@[nolint defsWithUnderscore]
 def extendAutHom [CompactSpace A] [T2Space A] {X : MulSubshift A G} {K : Finset G}
     {H : Subgroup G} (hne : (X : Set (G → A)).Nonempty)
     (hSI : IsStronglyIrreducibleWith X K) (hKH : (K : Set G) ⊆ H) :

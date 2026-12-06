@@ -19,11 +19,10 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 /-!
 # All-Qubit Fixing for Graph Laplacian Systems and Effective Resistance
 
-This module formalizes Section VII.2 (`\label{app:symm}`) and Supplemental Material Section S.7
-(`\label{sec:aqf}`, Theorems `\label{th:lapmat}`, `\label{th:condonlapmat}`, `\label{th:new_graph}`,
-`\label{th:aqf}`), along with the effective-resistance formulation of Section S.3 Example 1, from
-Shetty et al., *"Do quantum linear solvers offer advantage for networks-based system of linear
-equations?"* (`arXiv:2509.00913v1`).
+This module formalizes Section VII.2 and Supplemental Material Section S.7 (Theorems 1–4), along
+with the effective-resistance formulation of Section S.3 Example 1, from Shetty et al.,
+*"Do quantum linear solvers offer advantage for networks-based system of linear equations?"*
+(`arXiv:2509.00913v1`).
 
 All unit-demand vector and Moore–Penrose effective resistance definitions reuse
 `ElectricalNetwork.unitDemand`, `ElectricalNetwork.ResistorNetwork.mpEffectiveResistance`, and
@@ -56,6 +55,7 @@ All unit-demand vector and Moore–Penrose effective resistance definitions reus
   Theorem 2 matrix and twin-vertex neighbor characterizations.
 * `Papers.arxiv_2509_00913.twinExtensionGraph`,
   `Papers.arxiv_2509_00913.lapMatrix_twinExtensionGraph_mulVec_unitDemand`,
+  `Papers.arxiv_2509_00913.lapMatrix_twinExtensionGraph_mulVec_unitDemand_of_injective`,
   `Papers.arxiv_2509_00913.laplacianEffectiveResistance_twinExtensionGraph`,
   `Papers.arxiv_2509_00913.twinExtensionGraph_allQubitFixing_overlap_sq_eq_one`,
   `Papers.arxiv_2509_00913.degree_twinExtensionGraph_image_lt_of_not_injective`:
@@ -73,7 +73,7 @@ All unit-demand vector and Moore–Penrose effective resistance definitions reus
 * `main.tex`, Sections VII.2 and S.7: Theorems 1–4, Example 1, and Section S.1.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -146,7 +146,8 @@ theorem simpleGraph_lapMatrix_eq_resistorNetwork (G : SimpleGraph V) [DecidableR
 /-- The effective resistance $r_{\mathrm{eff}}^{ij} = (\vec{\delta}_i - \vec{\delta}_j)^{\mathsf{T}}
 L^{+} (\vec{\delta}_i - \vec{\delta}_j)$ between vertices `i` and `j` with respect to a Laplacian
 matrix `L`, using the Hermitian spectral pseudoinverse `Matrix.hermitianPseudoInverse`. -/
-def laplacianEffectiveResistance (L : Matrix V V ℝ) (i j : V) : ℝ :=
+@[expose, nolint defsWithUnderscore] def laplacianEffectiveResistance (L : Matrix V V ℝ)
+    (i j : V) : ℝ :=
   unitDemand i j ⬝ᵥ L.hermitianPseudoInverse.mulVec (unitDemand i j)
 
 /-- Definitional expansion of `laplacianEffectiveResistance`. -/
@@ -192,7 +193,7 @@ theorem laplacianEffectiveResistance_symm (L : Matrix V V ℝ) (i j : V) :
 
 end UnitDemandIdentities
 
-/-! ### 2. One-Qubit HHL Reduction via All-Qubit Fixing (`\label{th:lapmat}`) -/
+/-! ### 2. One-Qubit HHL Reduction via All-Qubit Fixing (Theorem 1) -/
 
 section AllQubitFixingEigenstate
 
@@ -229,7 +230,7 @@ theorem allQubitFixing_solution_norm_sq {L : Matrix V V ℝ} (hL : L.IsHermitian
     dotProduct_unitDemand_self hij, smul_eq_mul, smul_eq_mul]
   ring
 
-/-- **All-qubit fixing unit state overlap** (`\label{th:lapmat}`): when `unitDemand i j`
+/-- **All-qubit fixing unit state overlap** (Theorem 1): when `unitDemand i j`
 (`i ≠ j`) is an eigenvector of Hermitian `L` with nonzero eigenvalue `μ`, the normalized squared
 overlap $|\langle x | b \rangle|^2$ equals `1`. -/
 theorem allQubitFixing_overlap_sq_eq_one {L : Matrix V V ℝ} (hL : L.IsHermitian)
@@ -255,7 +256,7 @@ theorem laplacianEffectiveResistance_of_eigenvector {L : Matrix V V ℝ} (hL : L
 
 /-- The post-selection probability $P(1) = (C / \mu)^2$ of measuring `1` on the single HHL
 ancillary qubit after an all-qubit-fixed controlled rotation at eigenvalue `μ`. -/
-def allQubitFixingAncillaProb (C μ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def allQubitFixingAncillaProb (C μ : ℝ) : ℝ :=
   (C / μ) ^ 2
 
 /-- Definitional expansion of `allQubitFixingAncillaProb`. -/
@@ -276,7 +277,7 @@ theorem laplacianEffectiveResistance_eq_of_allQubitFixingAncillaProb {L : Matrix
 
 end AllQubitFixingEigenstate
 
-/-! ### 3. Necessary and Sufficient Matrix & Twin-Vertex Conditions (`\label{th:condonlapmat}`) -/
+/-! ### 3. Necessary and Sufficient Matrix & Twin-Vertex Conditions (Theorem 2) -/
 
 section EigenvectorConditions
 
@@ -305,7 +306,7 @@ theorem mulVec_unitDemand_eq_sub_smul_of_cond {L : Matrix V V ℝ} (hL : L.IsSym
       · rw [hpj, unitDemand_apply_right hij, mul_neg_one, neg_sub, h_diag, hL.apply i j]
       · rw [h_off p hpi hpj, sub_self, unitDemand_apply_of_ne hpi hpj, mul_zero]
 
-/-- **Theorem `\label{th:condonlapmat}`**: for distinct indices `i ≠ j` and a symmetric matrix `L`,
+/-- **Theorem 2**: for distinct indices `i ≠ j` and a symmetric matrix `L`,
 `unitDemand i j` is an eigenvector of `L` if and only if `L p i = L p j` for all `p ∉ {i, j}`
 and `L i i = L j j`. -/
 theorem mulVec_unitDemand_eq_smul_iff {L : Matrix V V ℝ} (hL : L.IsSymm) {i j : V}
@@ -358,8 +359,8 @@ theorem lapMatrix_mulVec_unitDemand_of_cond {i j : V}
     rw [mulVec_unitDemand_eq_sub_smul_of_cond (G.isSymm_lapMatrix ℝ) h_off h_diag,
       lapMatrix_diag_apply, lapMatrix_offDiag_apply G hij, sub_neg_eq_add]
 
-/-- Graph-theoretic twin-vertex equivalence for `G.lapMatrix ℝ` to admit `unitDemand i j` as an
-eigenvector when `i ≠ j`. -/
+/-- Graph-theoretic twin-vertex equivalence for `G.lapMatrix ℝ` to admit `unitDemand i j` as
+an eigenvector when `i ≠ j`. -/
 theorem lapMatrix_isEigenvector_unitDemand_iff {i j : V} (hij : i ≠ j) :
     (∃ β : ℝ, (G.lapMatrix ℝ).mulVec (unitDemand i j) = β • unitDemand i j) ↔
       (∀ p : V, p ≠ i → p ≠ j → (G.Adj p i ↔ G.Adj p j)) ∧ G.degree i = G.degree j := by
@@ -376,7 +377,7 @@ end SimpleGraphLapMatrix
 
 end EigenvectorConditions
 
-/-! ### 4. Twin-Vertex Graph Extension (`\label{th:new_graph}`) -/
+/-! ### 4. Twin-Vertex Graph Extension (Theorem 3) -/
 
 section TwinExtensionGraph
 
@@ -385,14 +386,15 @@ variable {V : Type*}
 /-- The adjacency relation of the twin-vertex extension graph $H$ obtained from `G` and a subset
 $S \subseteq V(G)$ by adjoining two non-adjacent twin vertices `Sum.inr 0` and `Sum.inr 1` each
 adjacent to every vertex in `S`. -/
+@[expose, nolint defsWithUnderscore]
 def twinExtensionAdj (G : SimpleGraph V) (S : Finset V) : V ⊕ Fin 2 → V ⊕ Fin 2 → Prop
   | Sum.inl u, Sum.inl v => G.Adj u v
   | Sum.inl u, Sum.inr _ => u ∈ S
   | Sum.inr _, Sum.inl u => u ∈ S
   | Sum.inr _, Sum.inr _ => False
 
-/-- The twin-vertex extension graph $H$ on $V \oplus \mathrm{Fin}\,2$ from Theorem
-`\label{th:new_graph}`. -/
+/-- The twin-vertex extension graph $H$ on $V \oplus \mathrm{Fin}\,2$ from Theorem 3. -/
+@[expose, nolint defsWithUnderscore]
 def twinExtensionGraph (G : SimpleGraph V) (S : Finset V) : SimpleGraph (V ⊕ Fin 2) where
   Adj := twinExtensionAdj G S
   symm := ⟨fun x y h ↦ by
@@ -406,6 +408,7 @@ def twinExtensionGraph (G : SimpleGraph V) (S : Finset V) : SimpleGraph (V ⊕ F
     | inl u => exact G.loopless.irrefl u
     | inr a => exact not_false⟩
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelTwinExtensionAdj (G : SimpleGraph V) [DecidableRel G.Adj]
     [DecidableEq V] (S : Finset V) : DecidableRel (twinExtensionAdj G S)
   | Sum.inl u, Sum.inl v => inferInstanceAs (Decidable (G.Adj u v))
@@ -413,6 +416,7 @@ instance instDecidableRelTwinExtensionAdj (G : SimpleGraph V) [DecidableRel G.Ad
   | Sum.inr _, Sum.inl u => inferInstanceAs (Decidable (u ∈ S))
   | Sum.inr _, Sum.inr _ => inferInstanceAs (Decidable False)
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelTwinExtensionGraphAdj (G : SimpleGraph V) [DecidableRel G.Adj]
     [DecidableEq V] (S : Finset V) : DecidableRel (twinExtensionGraph G S).Adj :=
   instDecidableRelTwinExtensionAdj G S
@@ -449,7 +453,7 @@ theorem degree_twinExtensionGraph_inr (a : Fin 2) :
     (twinExtensionGraph G S).degree (Sum.inr a) = S.card := by
   rw [← card_neighborFinset_eq_degree, neighborFinset_twinExtensionGraph_inr, card_map]
 
-/-- **Theorem `\label{th:new_graph}`**: for any simple graph `G` and finite subset
+/-- **Theorem 3** (`main.tex:966–969, 1554–1557`): for any simple graph `G` and finite subset
 $S \subseteq V(G)$ of cardinality $k = |S|$, the Laplacian matrix of `twinExtensionGraph G S` has
 eigenvalue $k$ with eigenvector `unitDemand (Sum.inr 0) (Sum.inr 1)`. -/
 theorem lapMatrix_twinExtensionGraph_mulVec_unitDemand :
@@ -464,6 +468,18 @@ theorem lapMatrix_twinExtensionGraph_mulVec_unitDemand :
       | inr a => simp)
     (by simp)
   simpa using h
+
+/-- **Theorem 3** (distinct-tuple form, `main.tex:966–969, 1554–1557`): for any simple graph `G`
+and injective neighbor tuple `u : Fin k → V`, the Laplacian matrix of
+`twinExtensionGraph G (Finset.univ.image u)` has eigenvalue `k` with eigenvector
+`unitDemand (Sum.inr 0) (Sum.inr 1)`. -/
+theorem lapMatrix_twinExtensionGraph_mulVec_unitDemand_of_injective {k : ℕ}
+    {u : Fin k → V} (hu : Function.Injective u) :
+    ((twinExtensionGraph G (Finset.univ.image u)).lapMatrix ℝ).mulVec
+      (unitDemand (Sum.inr 0 : V ⊕ Fin 2) (Sum.inr 1)) =
+      (k : ℝ) • unitDemand (Sum.inr 0 : V ⊕ Fin 2) (Sum.inr 1) := by
+  rw [lapMatrix_twinExtensionGraph_mulVec_unitDemand,
+    Finset.card_image_of_injective _ hu, Finset.card_univ, Fintype.card_fin]
 
 /-- Pseudoinverse scaling for `twinExtensionGraph G S` on `unitDemand (Sum.inr 0) (Sum.inr 1)`. -/
 theorem hermitianPseudoInverse_lapMatrix_twinExtensionGraph_mulVec_unitDemand :
@@ -500,7 +516,7 @@ theorem twinExtensionGraph_allQubitFixing_overlap_sq_eq_one (hS : S.Nonempty) :
     (lapMatrix_twinExtensionGraph_mulVec_unitDemand G S)
     (Nat.cast_ne_zero.mpr hS.card_ne_zero)
 
-/-- Sharpness for Theorem `\label{th:new_graph}` under simple-graph semantics: if a vertex family
+/-- Sharpness for Theorem 3 under simple-graph semantics: if a vertex family
 `u : Fin k → V` is not injective, then collapsing duplicate incident pairs yields degree strictly
 smaller than `k` on the twin vertices. -/
 theorem degree_twinExtensionGraph_image_lt_of_not_injective {k : ℕ} {u : Fin k → V}
@@ -527,7 +543,7 @@ theorem degree_twinExtensionGraph_image_lt_of_not_injective {k : ℕ} {u : Fin k
 
 end TwinExtensionGraph
 
-/-! ### 5. Complete Graphs and $K_6$/$K_8$ Hardware Instances (`\label{th:aqf}`) -/
+/-! ### 5. Complete Graphs and $K_6$/$K_8$ Hardware Instances (Theorem 4) -/
 
 section CompleteGraph
 
@@ -573,7 +589,7 @@ theorem completeGraph_hermitianPseudoInverse_mulVec_unitDemand (i j : V) :
     ((⊤ : SimpleGraph V).isHermitian_lapMatrix ℝ)
     (completeGraph_lapMatrix_mulVec_unitDemand i j)
 
-/-- **Theorem `\label{th:aqf}`**: for any distinct vertices `i ≠ j` of `(⊤ : SimpleGraph V)`,
+/-- **Theorem 4**: for any distinct vertices `i ≠ j` of `(⊤ : SimpleGraph V)`,
 all-qubit fixing achieves unit normalized overlap $|\langle x | b \rangle|^2 = 1$. -/
 theorem completeGraph_allQubitFixing_overlap_sq_eq_one {i j : V} (hij : i ≠ j) :
     (((⊤ : SimpleGraph V).lapMatrix ℝ).hermitianPseudoInverse.mulVec (unitDemand i j) ⬝ᵥ
@@ -601,8 +617,8 @@ theorem hexagonCompleteGraph_lapMatrix_mulVec_unitDemand (i j : Fin 6) :
       (6 : ℝ) • unitDemand i j := by
   simpa using completeGraph_lapMatrix_mulVec_unitDemand i j
 
-/-- Effective resistance on $K_6$ (`(⊤ : SimpleGraph (Fin 6))`) is `1 / 3` (Theorem
-`\label{th:aqf}` and Table `\label{tab:hardware}`). -/
+/-- Effective resistance on $K_6$ (`(⊤ : SimpleGraph (Fin 6))`) is `1 / 3` (Theorem 4 and
+Table VI). -/
 theorem hexagonCompleteGraph_laplacianEffectiveResistance {i j : Fin 6} (hij : i ≠ j) :
     laplacianEffectiveResistance ((⊤ : SimpleGraph (Fin 6)).lapMatrix ℝ) i j = 1 / 3 := by
   rw [completeGraph_laplacianEffectiveResistance hij]
@@ -614,8 +630,8 @@ theorem octagonCompleteGraph_lapMatrix_mulVec_unitDemand (i j : Fin 8) :
       (8 : ℝ) • unitDemand i j := by
   simpa using completeGraph_lapMatrix_mulVec_unitDemand i j
 
-/-- Effective resistance on $K_8$ (`(⊤ : SimpleGraph (Fin 8))`) is `1 / 4` (Theorem
-`\label{th:aqf}` and Table `\label{tab:hardware}`). -/
+/-- Effective resistance on $K_8$ (`(⊤ : SimpleGraph (Fin 8))`) is `1 / 4` (Theorem 4 and
+Table VI). -/
 theorem octagonCompleteGraph_laplacianEffectiveResistance {i j : Fin 8} (hij : i ≠ j) :
     laplacianEffectiveResistance ((⊤ : SimpleGraph (Fin 8)).lapMatrix ℝ) i j = 1 / 4 := by
   rw [completeGraph_laplacianEffectiveResistance hij]

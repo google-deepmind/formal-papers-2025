@@ -16,9 +16,9 @@ public import Papers.arxiv_2504_19933.TraceAPI
 /-!
 # Episode Reward–Cycle-Time Equivalence Theorems (Theorem 1)
 
-Formalizes Theorem 1 (`\label{proof:reward}`, `\label{eq:sum_rewards}`) of Section 4.4 of
+Formalizes Theorem 1 (Eq. (4)) of Section 4.4 of
 `arXiv:2504.19933v1` under standard Lean axioms on `DTAPTrace` from
-`Papers.«arxiv-2504.19933».Trace`:
+`Papers.arxiv_2504_19933.Trace`:
 
 - **Horizontal-vs-vertical sojourn-area invariance**: `DTAPTrace.cumulativeArea_eq_totalCycleTime`
   and `DTAPTrace.intervalIntegral_fullTraceSegment_eq_totalCycleTime`.
@@ -32,30 +32,30 @@ Formalizes Theorem 1 (`\label{proof:reward}`, `\label{eq:sum_rewards}`) of Secti
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.19933».DTAPTrace.cumulativeArea_eq_totalCycleTime`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.intervalIntegral_fullTraceSegment_eq_totalCycleTime`.
-- `Papers.«arxiv-2504.19933».DTAPTrace.episodeDecisionReturn_one_add_terminalHorizonReward`
+- `Papers.arxiv_2504_19933.DTAPTrace.cumulativeArea_eq_totalCycleTime`,
+  `Papers.arxiv_2504_19933.DTAPTrace.intervalIntegral_fullTraceSegment_eq_totalCycleTime`.
+- `Papers.arxiv_2504_19933.DTAPTrace.episodeDecisionReturn_one_add_terminalHorizonReward`
   and `DTAPTrace.episodeDecisionReturn_one_add_terminalHorizonReward_eq_neg_totalCycleTime`.
-- `Papers.«arxiv-2504.19933».DTAPTrace.avgCycleTime_eq_neg_div_of_pos`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.episodeDecisionReturn_one_eq_neg_mul_avgCycleTime_iff`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.episodeDecisionReturn_one_eq_of_lastDecision_at_horizon`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.horizon_integral_stepCaseCount_eq_mul_avgCycleTime`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.fullEpisodeReturn_le_iff_avgCycleTime_ge`.
+- `Papers.arxiv_2504_19933.DTAPTrace.avgCycleTime_eq_neg_div_of_pos`,
+  `Papers.arxiv_2504_19933.DTAPTrace.episodeDecisionReturn_one_eq_neg_mul_avgCycleTime_iff`,
+  `Papers.arxiv_2504_19933.DTAPTrace.episodeDecisionReturn_one_eq_of_lastDecision_at_horizon`,
+  `Papers.arxiv_2504_19933.DTAPTrace.horizon_integral_stepCaseCount_eq_mul_avgCycleTime`,
+  `Papers.arxiv_2504_19933.DTAPTrace.fullEpisodeReturn_le_iff_avgCycleTime_ge`.
 
 ## Source correspondence
 
 Corresponds to `04_method.tex` (`arXiv:2504.19933v1`,
-L168–237, `\label{proof:reward}`, `\label{eq:sum_rewards}`).
+L168–237, Theorem 1, Eq. (4)).
 
 ## Formalization notes
 
-In `04_method.tex:168-177` (`\label{proof:reward}`, `\label{eq:sum_rewards}` of
+In `04_method.tex:168-177` (Theorem 1, Eq. (4) of
 `arXiv:2504.19933v1`), rewards `r_t` are emitted at assignment decisions `t = 0, …, t_max`. When
 the last decision timestamp `θ_{t_max}` strictly precedes `τ_max`, case sojourn time on
 `[θ_{t_max}, τ_max]` enters `- C_max * W` via `terminalHorizonReward` rather than `R_{t_max}`
-alone (`counterexampleEpisode` in `Papers/arxiv-2504.19933/Episodes.lean` exhibits
+alone (`counterexampleEpisode` in `Papers/arxiv_2504_19933/Episodes.lean` exhibits
 `R_{t_max} = -3 ≠ -6 = - C_max * W` on `loanProcessDTAP`). In addition, prose line 171 retains the
-phrase `"and the total simulation time"`, whereas display equation `\label{eq:sum_rewards}` and
+phrase `"and the total simulation time"`, whereas display Eq. (4) and
 `04_method.tex:207-237` involve `- C_max * W`. See `README.md#formalization-notes`.
 -/
 
@@ -226,8 +226,8 @@ theorem DTAPTrace.mul_avgCycleTime_eq_totalCycleTime (tr : DTAPTrace P) :
   · rw [DTAPTrace.avgCycleTime_def, mul_div_cancel₀]
     exact Nat.cast_ne_zero.mpr hpos.ne'
 
-/-- Exact Episode Reward–Cycle-Time Decomposition (sharp form of `\label{proof:reward}`,
-`\label{eq:sum_rewards}`): for discount factor `γ = 1`, the sum of MDP decision rewards `R_{t_max}`
+/-- Exact Episode Reward–Cycle-Time Decomposition (sharp form of Theorem 1,
+Eq. (4)): for discount factor `γ = 1`, the sum of MDP decision rewards `R_{t_max}`
 plus the post-`t_max` horizon flush reward `terminalHorizonReward` equals `- C_max * W`. -/
 theorem DTAPTrace.episodeDecisionReturn_one_add_terminalHorizonReward (tr : DTAPTrace P) :
     tr.episodeDecisionReturn 1 + tr.terminalHorizonReward =
@@ -245,7 +245,7 @@ theorem DTAPTrace.avgCycleTime_eq_neg_div_of_pos {tr : DTAPTrace P}
   rw [tr.episodeDecisionReturn_one_add_terminalHorizonReward, neg_mul, neg_neg,
     mul_div_cancel_left₀ _ hne]
 
-/-- Necessary and sufficient criterion for unadjusted `\label{eq:sum_rewards}`:
+/-- Necessary and sufficient criterion for unadjusted Eq. (4):
 `R_{t_max} = - C_max * W` holds if and only if `terminalHorizonReward = 0`. -/
 theorem DTAPTrace.episodeDecisionReturn_one_eq_neg_mul_avgCycleTime_iff (tr : DTAPTrace P) :
     tr.episodeDecisionReturn 1 = - (tr.totalEnteredCases : ℝ) * tr.avgCycleTime ↔

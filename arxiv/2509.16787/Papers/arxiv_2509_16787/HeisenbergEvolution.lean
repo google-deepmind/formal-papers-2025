@@ -169,7 +169,7 @@ theorem hasDerivAt_schrodingerPropagator_apply (T : L2Z →L[ℂ] L2Z) (t : ℝ)
   let ev : (L2Z →L[ℂ] L2Z) →L[ℝ] L2Z := (ContinuousLinearMap.apply ℂ L2Z ψ).restrictScalars ℝ
   exact HasFDerivAt.comp_hasDerivAt t ev.hasFDerivAt (hasDerivAt_schrodingerPropagator T t)
 
-/-! ### Section 2: Domain Invariance, Heisenberg Position, and Duhamel `(4.24)` -/
+/-! ### Section 2: Domain Invariance, Heisenberg Position, and Duhamel Eq. (67) -/
 
 private lemma l2_norm_sq_eq_tsum (ψ : L2Z) :
     Summable (fun n : ℤ ↦ ‖ψ n‖ ^ 2) ∧ ‖ψ‖ ^ 2 = ∑' n : ℤ, ‖ψ n‖ ^ 2 := by
@@ -181,6 +181,7 @@ private lemma l2_norm_sq_eq_tsum (ψ : L2Z) :
 
 /-- Operator-valued Heisenberg momentum integral
 $\int_0^t e^{is\mathfrak{J}_{a,b}} A_a e^{-is\mathfrak{J}_{a,b}}\,ds$. -/
+@[nolint defsWithUnderscore]
 def heisenbergMomentumIntegral (a b : LInftyReal) (t : ℝ) : L2Z →L[ℂ] L2Z :=
   ∫ s in (0 : ℝ)..t,
     schrodingerPropagator (JacobiOperator.jacobiOperator a b) (-s) ∘L
@@ -498,6 +499,7 @@ theorem inPositionDomain_schrodingerPropagator (a b : LInftyReal) (t : ℝ) {ϕ 
 
 /-- Heisenberg-evolved position operator $X_{\mathfrak{J}_{a,b}}(t)\phi =
 e^{it\mathfrak{J}_{a,b}} X e^{-it\mathfrak{J}_{a,b}} \phi$ on $\mathfrak{D}(X)$. -/
+@[nolint defsWithUnderscore]
 def heisenbergPosition (a b : LInftyReal) (t : ℝ) (ϕ : L2Z) (hϕ : inPositionDomain ϕ) : L2Z :=
   schrodingerPropagator (JacobiOperator.jacobiOperator a b) (-t)
     (positionOp (schrodingerPropagator (JacobiOperator.jacobiOperator a b) t ϕ)
@@ -542,6 +544,7 @@ theorem heisenbergPosition_eq_add_integral (a b : LInftyReal) (t : ℝ) {ϕ : L2
 self-adjoint operator $Q$ with $\ker(Q) \cap \ell^1(\mathbb{Z}) = \{0\}$ such that
 $\lim_{t \to \infty} t^{-1} X_{\mathfrak{J}_{a,b}}(t)\phi = Q\phi$ in $\ell^2(\mathbb{Z})$ for
 every $\phi \in \mathfrak{D}(X)$. -/
+@[nolint defsWithUnderscore]
 def IsStrongBallistic (a b : LInftyReal) : Prop :=
   ∃ Q : L2Z →L[ℂ] L2Z, IsSelfAdjoint Q ∧
     (∀ ϕ : L2Z, Memℓp (ϕ : ℤ → ℂ) 1 → Q ϕ = 0 → ϕ = 0) ∧
@@ -742,7 +745,7 @@ private lemma norm_l2_le_norm_toL1 {ϕ : L2Z} (hϕ : inPositionDomain ϕ) :
   nlinarith [norm_nonneg ϕ, norm_nonneg ϕ₁]
 
 /-- Perturbation estimate for the Heisenberg-evolved position operator on $\mathfrak{D}(X)$
-(`\label{eq:XJt}`, `[Fil2017, Theorem A.1]`). -/
+(Eq. (86), line 774; `[Fil2017, Theorem A.1]`). -/
 theorem norm_heisenbergPosition_sub_le {R : ℝ} {a₁ b₁ a₂ b₂ : LInftyReal}
     (hR₁ : isRBounded R a₁ b₁) (hR₂ : isRBounded R a₂ b₂) {t : ℝ} (ht : 1 ≤ t) {ϕ : L2Z}
     (hϕ : inPositionDomain ϕ) :

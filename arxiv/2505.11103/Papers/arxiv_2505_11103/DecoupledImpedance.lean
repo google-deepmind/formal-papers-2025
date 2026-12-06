@@ -32,26 +32,26 @@ import Mathlib.Tactic.Ring
 /-!
 # Decoupled Limiting Speed and Closed-Form Surface Impedance at `μ_c = 0`
 
-Formalizes the first part of Subsection 6.2 (`\label{Classic}`, lines 987–1160) of
-`arXiv:2505.11103v1` under standard Lean axioms: the explicit decoupled limiting speed
+Formalizes the first part of Subsection 6.2 (lines 1011–1195) of
+`arXiv:2505.11103v2` under standard Lean axioms: the explicit decoupled limiting speed
 `decoupledLimitingSpeed` and its bound by `classicShearSpeed`, the `1 ⊕ 2` block-diagonal
 factorization of `Matrix.surfaceImpedance` at `μ_c = 0`, and the exact closed-form expressions for
 the macroscopic `(1,1)` block and the `2 × 2` microrotation impedance `decoupledMicroImpedanceN`
-via Fu–Mielke quadratic uniqueness (together with the `\eqref{notz}` counterexample).
+via Fu–Mielke quadratic uniqueness (together with the Eq. (6.19) counterexample).
 
 ## Main declarations
 
-- **Decoupled bulk speeds and limiting speed (`\eqref{Xc}`–`\eqref{fmv0}`)**:
+- **Decoupled bulk speeds and limiting speed (Eqs. (6.6)–(6.18))**:
   `classicShearSpeed`, `CosseratMaterial.HasDecoupledWaveConditions`, `decoupledMicroSpeedC`,
   `decoupledLimitingSpeed`, `loveCharMatrix_det_of_μ_c_eq_zero`,
   `isLimitingSpeed_decoupledLimitingSpeed`.
-- **`1 ⊕ 2` block factorization & rotational positivity (`L1115–1127`)**:
+- **`1 ⊕ 2` block factorization & rotational positivity (Eqs. (6.7)–(6.8), (6.17)–(6.18))**:
   `blockDiag12`, `decoupledMacroT`, `decoupledMacroQ`, `decoupledMicroT`, `decoupledMicroR`,
   `decoupledMicroQ`, `decoupledMicroImpedanceN`, `isRotationalPosDef_decoupledMacro`,
   `isRotationalPosDef_decoupledMicro`, `isRotationalPosDef_love_of_lt_decoupledLimitingSpeed`,
   `surfaceImpedance_love_eq_blockDiag12_of_μ_c_eq_zero`,
   `surfaceDecayGenerator_love_eq_blockDiag12_of_μ_c_eq_zero`.
-- **Exact closed-form blocks (`\eqref{notz}`, `(6.20)` repaired) & secular criterion**:
+- **Exact closed-form blocks (Eqs. (6.19), (6.21) repaired) & secular criterion**:
   `surfaceImpedance_decoupledMacro_eq`, `surfaceImpedance_love_apply_00_of_μ_c_eq_zero`,
   `surfaceImpedance_love_det_eq_zero_iff_of_μ_c_eq_zero`,
   `surfaceImpedance_love_mulVec_eq_zero_apply_zero_of_μ_c_eq_zero`,
@@ -61,23 +61,23 @@ via Fu–Mielke quadratic uniqueness (together with the `\eqref{notz}` counterex
 
 ## Source correspondence
 
-- `Nou-Love_waves-CosseratMilkeMethod.tex` (`arXiv:2505.11103v1`):
-  Section 6 (`\eqref{Xc}`, `\eqref{d12}`, `\eqref{fmv0}`, `\eqref{notz}`, `(6.20)`, `L1132–1136`).
+- `Revised-Nou-Love_waves-CosseratMilkeMethod.tex` (`arXiv:2505.11103v2`):
+  Section 6 (Eqs. (6.6), (6.8), (6.14), (6.18), (6.19), (6.20), (6.21), lines 1011–1170).
 
 ## Formalization Notes
 
-1. **Equation `\eqref{notz}` (`arXiv:2505.11103v1`, Section 6, line 1130)**: For
+1. **Equation (6.19) (`arXiv:2505.11103v2`, Section 6, lines 1153–1155)**: For
    `0 ≤ v < classicShearSpeed M`, the `(1,1)` surface-impedance entry equals
    `(k ^ 2 / M.ρ) * √(M.μ_e * (M.μ_e - M.ρ * v ^ 2))` rather than the printed fraction
    `(2 i k^2 √μ_e √(ρ v^2 - μ_e)) / (ρ (2 μ_e - ρ v^2 + 2 π))`
    (`counterexample_printed_notz_formula`).
-2. **Displayed matrix `(6.20)` (`arXiv:2505.11103v1`, Section 6, lines 1142–1143)**: Entry
+2. **Displayed matrix (6.21) (`arXiv:2505.11103v2`, Section 6, lines 1163–1170)**: Entry
    `(1,2)` places `2 α₁` outside `(c^2 - √(...) - v^2)` rather than multiplying `c^2 - √(...)`
    alone (with `k = 1`); the repaired Hermitian matrix is proved in
    `decoupledMicroImpedanceN_eq_closedForm` (see `DecoupledSecularLimit` for the non-Hermiticity
    witness).
-3. **Decoupled secular existence & macro-displacement vanishing (`arXiv:2505.11103v1`, Section 6,
-   lines 1080, 1132–1136, 1186)**: `thm_decoupled_secular_unique_and_iff` establishes uniqueness
+3. **Decoupled secular existence & macro-displacement vanishing (`arXiv:2505.11103v2`, Section 6,
+   lines 1104, 1156–1160, 1210)**: `thm_decoupled_secular_unique_and_iff` establishes uniqueness
    and the exact sign-change existence `iff` at `μ_c = 0`, while
    `surfaceImpedance_love_mulVec_eq_zero_apply_zero_of_μ_c_eq_zero` shows `y₀ 0 = 0` for any
    subsonic kernel vector `y₀`.
@@ -93,6 +93,7 @@ open scoped ComplexOrder
 /-! ### 1. Decoupled Wave-Condition Primitives & Characteristic Speeds -/
 
 /-- Classical isotropic shear-wave speed `c_T = √(μ_e / ρ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def classicShearSpeed (M : CosseratMaterial) : ℝ := Real.sqrt (M.μ_e / M.ρ)
 theorem classicShearSpeed_def (M : CosseratMaterial) :
     classicShearSpeed M = Real.sqrt (M.μ_e / M.ρ) := by rfl
@@ -103,8 +104,9 @@ theorem classicShearSpeed_sq {M : CosseratMaterial} (hμ : 0 ≤ M.μ_e) (hρ : 
 
 namespace CosseratMaterial
 
-/-- Constitutive conditions `\eqref{d12}` (`2 α₁ + α₃ > 0`, `μ_e > 0`, `α₁ + α₂ > 0`) for real
+/-- Constitutive conditions (Eq. (6.14)) (`2 α₁ + α₃ > 0`, `μ_e > 0`, `α₁ + α₂ > 0`) for real
 bulk plane-wave propagation in the decoupled (`μ_c = 0`) Cosserat system. -/
+@[nolint defsWithUnderscore]
 def HasDecoupledWaveConditions (M : CosseratMaterial) : Prop :=
   0 < 2 * M.α₁ + M.α₃ ∧ 0 < M.μ_e ∧ 0 < M.α₁ + M.α₂
 theorem hasDecoupledWaveConditions_def (M : CosseratMaterial) :
@@ -127,13 +129,15 @@ theorem HasPositiveEnergy.hasDecoupledWaveConditions {M : CosseratMaterial}
 
 end CosseratMaterial
 
-/-- Characteristic microrotation speed scale `c = √(L_c² / (ρ j τ_c²))` (`L1034`). -/
+/-- Characteristic microrotation speed scale `c = √(L_c² / (ρ j τ_c²))` (cf. line 1070). -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledMicroSpeedC (M : CosseratMaterial) : ℝ :=
   Real.sqrt (M.L_c ^ 2 / (M.ρ * M.j * M.τ_c ^ 2))
 theorem decoupledMicroSpeedC_def (M : CosseratMaterial) :
     decoupledMicroSpeedC M = Real.sqrt (M.L_c ^ 2 / (M.ρ * M.j * M.τ_c ^ 2)) := by rfl
-theorem decoupledMicroSpeedC_nonneg (M : CosseratMaterial) : 0 ≤ decoupledMicroSpeedC M :=
-  Real.sqrt_nonneg _
+theorem decoupledMicroSpeedC_nonneg (M : CosseratMaterial) : 0 ≤ decoupledMicroSpeedC M := by
+  rw [decoupledMicroSpeedC_def M]
+  exact Real.sqrt_nonneg _
 
 theorem decoupledMicroSpeedC_pos {M : CosseratMaterial} (hI : M.HasPositiveInertia) :
     0 < decoupledMicroSpeedC M := by
@@ -146,7 +150,8 @@ theorem decoupledMicroSpeedC_sq {M : CosseratMaterial} (hI : M.HasPositiveInerti
   exact Real.sq_sqrt (div_nonneg (sq_nonneg _) (by positivity))
 
 /-- Explicit limiting speed `\hat{v} = min(c_T, c √(α₁ + α₂), c √(2 α₁ + α₃))` of the decoupled
-Cosserat system at `μ_c = 0` (`L1101–1104`). -/
+Cosserat system at `μ_c = 0` (lines 1124–1128). -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledLimitingSpeed (M : CosseratMaterial) : ℝ :=
   min (classicShearSpeed M)
     (min (decoupledMicroSpeedC M * Real.sqrt (M.α₁ + M.α₂))
@@ -157,7 +162,9 @@ theorem decoupledLimitingSpeed_def (M : CosseratMaterial) :
         (min (decoupledMicroSpeedC M * Real.sqrt (M.α₁ + M.α₂))
           (decoupledMicroSpeedC M * Real.sqrt (2 * M.α₁ + M.α₃))) := by rfl
 theorem decoupledLimitingSpeed_le_classicShearSpeed (M : CosseratMaterial) :
-    decoupledLimitingSpeed M ≤ classicShearSpeed M := min_le_left _ _
+    decoupledLimitingSpeed M ≤ classicShearSpeed M := by
+  rw [decoupledLimitingSpeed_def M]
+  exact min_le_left _ _
 
 theorem decoupledLimitingSpeed_pos {M : CosseratMaterial} (hI : M.HasPositiveInertia)
     (hDW : M.HasDecoupledWaveConditions) : 0 < decoupledLimitingSpeed M := by
@@ -170,7 +177,7 @@ theorem decoupledLimitingSpeed_pos {M : CosseratMaterial} (hI : M.HasPositiveIne
 
 /-! ### 2. Decoupled Characteristic Determinant & Limiting Speed Equivalence -/
 
-/-- Exact factored form of `det(loveCharMatrix M k v r)` at `M.μ_c = 0` (`\eqref{fmv0}`). -/
+/-- Exact factored form of `det(loveCharMatrix M k v r)` at `M.μ_c = 0` (Eq. (6.6)). -/
 theorem loveCharMatrix_det_of_μ_c_eq_zero {M : CosseratMaterial} (hI : M.HasPositiveInertia)
     (hμe : M.μ_e ≠ 0) (hμc : M.μ_c = 0) (k v : ℝ) (r : ℂ) :
     (loveCharMatrix M k v r).det =
@@ -289,6 +296,7 @@ theorem isLimitingSpeed_decoupledLimitingSpeed {M : CosseratMaterial}
 
 /-- `1 ⊕ 2` block-diagonal `3 × 3` matrix assembling a `1 × 1` scalar block `A` and a `2 × 2`
 block `B` along the diagonal in coordinate ordering `(0, (1, 2))`. -/
+@[nolint defsWithUnderscore]
 def blockDiag12 {α : Type*} [Zero α] (A : Matrix (Fin 1) (Fin 1) α)
     (B : Matrix (Fin 2) (Fin 2) α) : Matrix (Fin 3) (Fin 3) α :=
   Matrix.of ![![A 0 0, 0, 0], ![0, B 0 0, B 0 1], ![0, B 1 0, B 1 1]]
@@ -463,6 +471,7 @@ private lemma surfaceImpedance_blockDiag12
     blockDiag12_map _ (map_zero _), ← blockDiag12_smul, ← blockDiag12_sub]
 
 /-- Decoupled `1 × 1` macroscopic second-order coefficient `T_macro = [k² μ_e / ρ]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledMacroT (M : CosseratMaterial) (k : ℝ) : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of ![![k ^ 2 * (M.μ_e / M.ρ)]]
 theorem decoupledMacroT_def (M : CosseratMaterial) (k : ℝ) :
@@ -471,6 +480,7 @@ theorem decoupledMacroT_def (M : CosseratMaterial) (k : ℝ) :
     decoupledMacroT M k 0 0 = k ^ 2 * (M.μ_e / M.ρ) := by rfl
 
 /-- Decoupled `1 × 1` macroscopic shifted stiffness `Q_macro = [k² (μ_e / ρ - v²)]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledMacroQ (M : CosseratMaterial) (k v : ℝ) : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of ![![k ^ 2 * (M.μ_e / M.ρ - v ^ 2)]]
 theorem decoupledMacroQ_def (M : CosseratMaterial) (k v : ℝ) :
@@ -478,7 +488,8 @@ theorem decoupledMacroQ_def (M : CosseratMaterial) (k v : ℝ) :
 @[simp, grind =] theorem decoupledMacroQ_apply_00 (M : CosseratMaterial) (k v : ℝ) :
     decoupledMacroQ M k v 0 0 = k ^ 2 * (M.μ_e / M.ρ - v ^ 2) := by rfl
 
-/-- Decoupled `2 × 2` microrotation second-order matrix `T_micro` (`L1119`). -/
+/-- Decoupled `2 × 2` microrotation second-order matrix `T_micro` (Eq. (6.8), lines 1055–1061). -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledMicroT (M : CosseratMaterial) (k : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal ![k ^ 2 * (M.L_c ^ 2 * (M.α₁ + M.α₂) / (M.ρ * M.j * M.τ_c ^ 2)),
     k ^ 2 * (M.L_c ^ 2 * (2 * M.α₁ + M.α₃) / (M.ρ * M.j * M.τ_c ^ 2))]
@@ -497,7 +508,8 @@ theorem decoupledMicroT_def (M : CosseratMaterial) (k : ℝ) :
     decoupledMicroT M k 1 1 =
       k ^ 2 * (M.L_c ^ 2 * (2 * M.α₁ + M.α₃) / (M.ρ * M.j * M.τ_c ^ 2)) := by rfl
 
-/-- Decoupled `2 × 2` microrotation first-order coupling matrix `R_micro` (`L1120`). -/
+/-- Decoupled `2 × 2` microrotation first-order coupling matrix `R_micro` (Eq. (6.6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledMicroR (M : CosseratMaterial) (k : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![0, k ^ 2 * M.L_c ^ 2 * M.α₃ / (M.ρ * M.j * M.τ_c ^ 2)],
     ![k ^ 2 * M.L_c ^ 2 * (M.α₁ - M.α₂) / (M.ρ * M.j * M.τ_c ^ 2), 0]]
@@ -515,7 +527,8 @@ theorem decoupledMicroR_def (M : CosseratMaterial) (k : ℝ) :
 @[simp, grind =] theorem decoupledMicroR_apply_11 (M : CosseratMaterial) (k : ℝ) :
     decoupledMicroR M k 1 1 = 0 := by rfl
 
-/-- Decoupled `2 × 2` microrotation velocity-shifted stiffness `Q_micro` (`L1121`). -/
+/-- Decoupled `2 × 2` microrotation velocity-shifted stiffness `Q_micro` (Eq. (6.6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledMicroQ (M : CosseratMaterial) (k v : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.diagonal
     ![k ^ 2 * (M.L_c ^ 2 * (2 * M.α₁ + M.α₃) / (M.ρ * M.j * M.τ_c ^ 2) - v ^ 2),
@@ -536,7 +549,8 @@ theorem decoupledMicroQ_def (M : CosseratMaterial) (k v : ℝ) :
     decoupledMicroQ M k v 1 1 =
       k ^ 2 * (M.L_c ^ 2 * (M.α₁ + M.α₂) / (M.ρ * M.j * M.τ_c ^ 2) - v ^ 2) := by rfl
 
-/-- `2 × 2` microrotation surface-impedance block `\boldsymbol{\mathcal{N}}(v)` (`L1125`). -/
+/-- `2 × 2` microrotation surface-impedance block `\boldsymbol{\mathcal{N}}(v)` (Eq. (6.18)). -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledMicroImpedanceN (M : CosseratMaterial) (k v : ℝ) :
     Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.surfaceImpedance (decoupledMicroT M k) (decoupledMicroR M k) (decoupledMicroQ M k v)
@@ -712,7 +726,8 @@ theorem isRotationalPosDef_love_of_lt_decoupledLimitingSpeed {M : CosseratMateri
   rw [hX, hY, hZ]
   exact isRotationalPosDef_blockDiag12 hmacro hmicro
 
-/-- `1 ⊕ 2` block-diagonal factorization of `Matrix.surfaceImpedance` at `M.μ_c = 0` (`L1125`). -/
+/-- `1 ⊕ 2` block-diagonal factorization of `Matrix.surfaceImpedance` at `M.μ_c = 0`
+(Eq. (6.17)). -/
 theorem surfaceImpedance_love_eq_blockDiag12_of_μ_c_eq_zero {M : CosseratMaterial}
     (hI : M.HasPositiveInertia) (hDW : M.HasDecoupledWaveConditions) (hμc : M.μ_c = 0)
     {k v : ℝ} (hk : k ≠ 0) (hv0 : 0 ≤ v) (hv : v < decoupledLimitingSpeed M) :
@@ -738,7 +753,7 @@ theorem surfaceDecayGenerator_love_eq_blockDiag12_of_μ_c_eq_zero {M : CosseratM
 
 /-! ### 4. Closed-Form `\mathcal{M}_{11}(v)` and `\boldsymbol{\mathcal{N}}(v)` -/
 
-/-- Exact closed form of the `1 × 1` macroscopic surface-impedance block (`\eqref{notz}`
+/-- Exact closed form of the `1 × 1` macroscopic surface-impedance block (Eq. (6.19)
 repaired): `M₁₁(v) = (k² / ρ) √(μ_e (μ_e - ρ v²)) > 0`. -/
 theorem surfaceImpedance_decoupledMacro_eq {M : CosseratMaterial} (hμe : 0 < M.μ_e)
     (hρ : 0 < M.ρ) {k v : ℝ} (hk : k ≠ 0) (hv0 : 0 ≤ v) (hv : v < classicShearSpeed M) :
@@ -786,7 +801,7 @@ theorem surfaceImpedance_decoupledMacro_eq {M : CosseratMaterial} (hμe : 0 < M.
   ext i j; fin_cases i; fin_cases j
   simp [E, Matrix.mul_apply, hc_eq]
 
-/-- Exact `(0, 0)` entry of `Matrix.surfaceImpedance` at `M.μ_c = 0` (`\eqref{notz}` repaired). -/
+/-- Exact `(0, 0)` entry of `Matrix.surfaceImpedance` at `M.μ_c = 0` (Eq. (6.19) repaired). -/
 theorem surfaceImpedance_love_apply_00_of_μ_c_eq_zero {M : CosseratMaterial}
     (hI : M.HasPositiveInertia) (hDW : M.HasDecoupledWaveConditions) (hμc : M.μ_c = 0)
     {k v : ℝ} (hk : k ≠ 0) (hv0 : 0 ≤ v) (hv : v < decoupledLimitingSpeed M) :
@@ -801,7 +816,7 @@ theorem surfaceImpedance_love_apply_00_of_μ_c_eq_zero {M : CosseratMaterial}
   rfl
 
 /-- At `M.μ_c = 0` and `0 ≤ v < decoupledLimitingSpeed M`, the `3 × 3` secular equation
-`det M_v = 0` reduces to `det(decoupledMicroImpedanceN M k v) = 0` (`L1135`). -/
+`det M_v = 0` reduces to `det(decoupledMicroImpedanceN M k v) = 0` (Eq. (6.20)). -/
 theorem surfaceImpedance_love_det_eq_zero_iff_of_μ_c_eq_zero {M : CosseratMaterial}
     (hI : M.HasPositiveInertia) (hDW : M.HasDecoupledWaveConditions) (hμc : M.μ_c = 0)
     {k v : ℝ} (hk : k ≠ 0) (hv0 : 0 ≤ v) (hv : v < decoupledLimitingSpeed M) :
@@ -822,7 +837,7 @@ theorem surfaceImpedance_love_det_eq_zero_iff_of_μ_c_eq_zero {M : CosseratMater
     cons_val_zero, mul_eq_zero]
   exact ⟨fun h ↦ h.resolve_left (Complex.ofReal_ne_zero.mpr hm11_pos.ne'), fun h ↦ Or.inr h⟩
 
-/-- **Macro-amplitude vanishing at `M.μ_c = 0` (`L1080, L1136, L1186`)**: for any subsonic speed
+/-- **Macro-amplitude vanishing at `M.μ_c = 0` (`lines 1104, 1160, 1210`)**: for any subsonic speed
 `0 ≤ v < decoupledLimitingSpeed M` (`k ≠ 0`), any kernel vector `y₀` of the surface-impedance
 matrix satisfies `y₀ 0 = 0`, because `M_{00}(v) > 0` decouples from the microrotation block. -/
 theorem surfaceImpedance_love_mulVec_eq_zero_apply_zero_of_μ_c_eq_zero {M : CosseratMaterial}
@@ -850,7 +865,7 @@ theorem surfaceImpedance_love_mulVec_eq_zero_apply_zero_of_μ_c_eq_zero {M : Cos
     add_zero, Pi.zero_apply, mul_eq_zero] at hrow0
   exact hrow0.resolve_left (Complex.ofReal_ne_zero.mpr hm11_pos.ne')
 
-/-- **Secular uniqueness and sharp sign-change criterion at `M.μ_c = 0` (`L1132–1136`)**:
+/-- **Secular uniqueness and sharp sign-change criterion at `M.μ_c = 0` (`lines 1156–1160`)**:
 under `M.HasPositiveInertia`, `M.HasDecoupledWaveConditions`, `M.μ_c = 0`, and `0 < k`, there is at
 most one subsonic root `v ∈ [0, decoupledLimitingSpeed M)` of `det M_v = 0` (equivalently
 `det N_v = 0`), and a root exists if and only if `Re det N_0 ≥ 0` and `Re det N_{v₁} ≤ 0` for
@@ -960,9 +975,9 @@ theorem thm_decoupled_secular_unique_and_iff {M : CosseratMaterial}
     Matrix.re_det_surfaceImpedance_lt_zero_of_gt_secular_root_fin3 hk.ne' Matrix.PosDef.one hrot
       hvStar hdetStar hv⟩
 
-/-- **Erratum witness for `\eqref{notz}` (`arXiv:2505.11103v1`, Section 6, line 1130)**: at
+/-- **Witness for Eq. (6.19) (`arXiv:2505.11103v2`, Section 6, lines 1153–1155)**: at
 `μ_e = 4`, `μ_c = 0`, `ρ = 1`, `k = 2`, `v = 1` (`0 ≤ 1 < classicShearSpeed = 2`), the `(0, 0)`
-surface-impedance entry disagrees with the printed formula in `\eqref{notz}` for every complex
+surface-impedance entry disagrees with the printed formula in Eq. (6.19) for every complex
 square root `z` of `ρ v² - μ_e`. -/
 theorem counterexample_printed_notz_formula :
     let M₀ : CosseratMaterial := { unitCosseratMaterial with μ_e := 4, μ_c := 0, ρ := 1 }
@@ -1017,30 +1032,34 @@ theorem counterexample_printed_notz_formula :
   have hpi_lb : 7 < 7 + 2 * Real.pi := by linarith [Real.pi_pos]
   nlinarith [sq_nonneg (7 + 2 * Real.pi - 7)]
 
-/-- First microrotation decay radicand root `rA = √(c² - v² / (α₁ + α₂))` (`L1142`). -/
+/-- First microrotation decay radicand root `rA = √(c² - v² / (α₁ + α₂))` (Eq. (6.21)). -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledMicroRadA (M : CosseratMaterial) (v : ℝ) : ℝ :=
   Real.sqrt (decoupledMicroSpeedC M ^ 2 - v ^ 2 / (M.α₁ + M.α₂))
 theorem decoupledMicroRadA_def (M : CosseratMaterial) (v : ℝ) :
-    decoupledMicroRadA M v = Real.sqrt (decoupledMicroSpeedC M ^ 2 - v ^ 2 / (M.α₁ + M.α₂)) := by
-  rfl
+    decoupledMicroRadA M v =
+      Real.sqrt (decoupledMicroSpeedC M ^ 2 - v ^ 2 / (M.α₁ + M.α₂)) := by rfl
 
-/-- Second microrotation decay radicand root `rB = √(c² - v² / (2 α₁ + α₃))` (`L1142`). -/
+/-- Second microrotation decay radicand root `rB = √(c² - v² / (2 α₁ + α₃))` (Eq. (6.21)). -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledMicroRadB (M : CosseratMaterial) (v : ℝ) : ℝ :=
   Real.sqrt (decoupledMicroSpeedC M ^ 2 - v ^ 2 / (2 * M.α₁ + M.α₃))
 theorem decoupledMicroRadB_def (M : CosseratMaterial) (v : ℝ) :
     decoupledMicroRadB M v =
       Real.sqrt (decoupledMicroSpeedC M ^ 2 - v ^ 2 / (2 * M.α₁ + M.α₃)) := by rfl
 
-/-- Denominator `d = c² - rA rB` entering the closed-form microrotation impedance `(6.20)`. -/
+/-- Denominator `d = c² - rA rB` entering the closed-form microrotation impedance
+(Eq. (6.21)). -/
+@[nolint defsWithUnderscore]
 noncomputable def decoupledMicroDenom (M : CosseratMaterial) (v : ℝ) : ℝ :=
   decoupledMicroSpeedC M ^ 2 - decoupledMicroRadA M v * decoupledMicroRadB M v
 theorem decoupledMicroDenom_def (M : CosseratMaterial) (v : ℝ) :
     decoupledMicroDenom M v =
       decoupledMicroSpeedC M ^ 2 - decoupledMicroRadA M v * decoupledMicroRadB M v := by rfl
 
-/-- Positivity of the radicands in `\eqref{limp}` and strict positivity of
+/-- Positivity of the radicands in Eq. (6.23) and strict positivity of
 `decoupledMicroDenom M v = c² - rA rB` for `0 < v < min (c √(α₁ + α₂)) (c √(2 α₁ + α₃))`
-(confirming that the third inequality in `\eqref{limp}` is redundant). -/
+(confirming that the third inequality in Eq. (6.23) is redundant). -/
 theorem decoupledMicroRadicands_pos_and_prod_lt {M : CosseratMaterial}
     (hI : M.HasPositiveInertia) (hα₁₂ : 0 < M.α₁ + M.α₂) (hα₁₃ : 0 < 2 * M.α₁ + M.α₃)
     {v : ℝ} (hv0 : 0 < v)
@@ -1078,9 +1097,10 @@ theorem decoupledMicroRadicands_pos_and_prod_lt {M : CosseratMaterial}
     rw [sq]; exact mul_lt_mul'' hrA_lt hrB_lt hrA_pos.le hrB_pos.le
   exact ⟨by linarith, by linarith, hrA_pos, hrB_pos, sub_pos.mpr hprod⟩
 
-/-- **Exact closed-form `2 × 2` microrotation surface impedance** (`(6.20)` repaired): for `k ≠ 0`
-and `0 < v < min (c √(α₁ + α₂)) (c √(2 α₁ + α₃))`, `decoupledMicroImpedanceN M k v` is given
-explicitly in terms of `c`, `rA`, `rB`, and `d = c² - rA rB` via Fu–Mielke quadratic uniqueness. -/
+/-- **Exact closed-form `2 × 2` microrotation surface impedance** (Eq. (6.21) repaired): for
+`k ≠ 0` and `0 < v < min (c √(α₁ + α₂)) (c √(2 α₁ + α₃))`, `decoupledMicroImpedanceN M k v` is
+given explicitly in terms of `c`, `rA`, `rB`, and `d = c² - rA rB` via Fu–Mielke quadratic
+uniqueness. -/
 theorem decoupledMicroImpedanceN_eq_closedForm {M : CosseratMaterial}
     (hI : M.HasPositiveInertia) (hα₁₂ : 0 < M.α₁ + M.α₂) (hα₁₃ : 0 < 2 * M.α₁ + M.α₃)
     {k v : ℝ} (hk : k ≠ 0) (hv0 : 0 < v)

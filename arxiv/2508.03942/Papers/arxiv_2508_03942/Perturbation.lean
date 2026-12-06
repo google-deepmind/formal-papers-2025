@@ -26,11 +26,11 @@ import Mathlib.Topology.Order.ProjIcc
 import TauCeti.Analysis.Normed.Operator.Exponential
 
 /-!
-# Singular Perturbation Theorem 1 & Initial-Condition Disproof
+# Singular Perturbation Theorem 2.1 & Initial-Condition Disproof
 
-Formalizes the main singular perturbation theorem of Section 2 (`\label{sec:spfs}`,
-`Theorem \ref{thm:main:approx}`, `main.tex:299–319`) and Section 3 of
-`arXiv:2508.03942` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+Formalizes the main singular perturbation theorem of Section 2 (Theorem 2.1, `main.tex:299–319`)
+and Section 3 of `arXiv:2508.03942` under standard Lean axioms (`propext`, `Classical.choice`,
+`Quot.sound`):
 
 1. **Disproof of the literal `∃ ρ_f > 0, ∀ ρ_x ρ_y ρ_t > 0` quantifier order (`main.tex:300`)**:
    explicit nonlinear slow-fast Filippov system `counterexampleSystem` (`f_+ = 1`, `f_- = -3/2`,
@@ -42,10 +42,10 @@ Formalizes the main singular perturbation theorem of Section 2 (`\label{sec:spfs
    `ρ_y = 2 e^{ρ_t} (ρ_t + 2)` yields fast transient excursion `‖y(ε t) - y(0)‖ > ρ_f ε`. This
    disproves both the literal printed statement (`thm_main_approx_literal_false`) and the
    statement with repaired `-` drift sign (`thm_main_approx_quantifier_order_false`).
-2. **Repaired Theorem 1 (`thm_main_approx`)**: reversing the quantifier order so `ρ_f > 0` may
+2. **Repaired Theorem 2.1 (`thm_main_approx`)**: reversing the quantifier order so `ρ_f > 0` may
    depend on `(ρ_x, ρ_y)` while remaining uniform in the rescaled time horizon `ρ_t > 0`, every
    non-sliding full-system trajectory starting from `(x₀ + ε δ_x, y_c(x₀) + ε δ_y)` with
-   `‖δ_x‖ ≤ ρ_x`, `‖δ_y‖ ≤ ρ_y`, `0 < ε < ε_max` satisfies Eq. `\eqref{main:eq:approx}` on
+   `‖δ_x‖ ≤ ρ_x`, `‖δ_y‖ ≤ ρ_y`, `0 < ε < ε_max` satisfies Eq. (11) on
    `t ∈ [0, ρ_t]` with a continuous perturbation `r` bounded uniformly by `ρ_f` across all
    `t ∈ ℝ`, `ε ∈ [0, ε_max]`, `‖δ_x‖ ≤ ρ_x`, `‖δ_y‖ ≤ ρ_y`.
 
@@ -56,23 +56,21 @@ Formalizes the main singular perturbation theorem of Section 2 (`\label{sec:spfs
 * `Papers.arxiv_2508_03942.counterexampleSystem_nonSlidingFullTraj`: joint non-vacuity witness
   of `SlowFastFilippovSystem` and `NonSlidingFullTraj`.
 * `Papers.arxiv_2508_03942.thm_main_approx_literal_false`: disproof of the literal quantifier
-  order and printed `+` sign in `Theorem \ref{thm:main:approx}` (`main.tex:300, 313`) under all
-  Section 2 assumptions.
+  order and printed `+` sign in Theorem 2.1 (`main.tex:300, 313`) under all Section 2 assumptions.
 * `Papers.arxiv_2508_03942.thm_main_approx_quantifier_order_false`: disproof of the quantifier
   order `∃ ρ_f > 0, ∀ ρ_x ρ_y ρ_t > 0` (`main.tex:300`) even with the repaired `-` fast-drift sign.
-* `Papers.arxiv_2508_03942.SlowFastFilippovSystem.thm_main_approx`: repaired Theorem 1
+* `Papers.arxiv_2508_03942.SlowFastFilippovSystem.thm_main_approx`: repaired Theorem 2.1
   (`∀ ρ_x > 0, ∀ ρ_y > 0, ∃ ρ_f > 0, ∀ ρ_t > 0, ∃ ε_max > 0, ...`) with `ρ_f` independent of
   the rescaled time horizon `ρ_t`.
 
 ## Source correspondence
 
 - Compiled source `main.tex` (`arXiv:2508.03942`), Section 2
-  (`\label{sec:spfs}`, lines 299–327, Theorem `\ref{thm:main:approx}`, Eq. `\eqref{main:eq:approx}`)
-  and Section 3 (`\label{sec:reslom}`, lines 350–452).
+  (`main.tex:299–327`, Theorem 2.1, Eq. (11)) and Section 3 (`main.tex:350–452`).
 
 ## Formalization notes
 
-- In `main.tex:300–318` (Theorem `\ref{thm:main:approx}`), `ρ_f > 0` is quantified before
+- In `main.tex:300–318` (Theorem 2.1), `ρ_f > 0` is quantified before
   `ρ_x, ρ_y > 0`. Because `r(0, δ_x, δ_y, ε) = 0` whereas at time `τ = 1`, `‖y(ε) - y(0)‖ / ε`
   grows linearly with `‖δ_y‖ ≤ ρ_y`, no `ρ_f` can be uniform over all `ρ_y > 0` even after fixing
   the drift sign. Quantifying `ρ_f` after `(ρ_x, ρ_y)` and independently of `ρ_t > 0` yields
@@ -468,7 +466,7 @@ private lemma counterexampleSystem_no_uniform_rho_f (v : ℝ) (hv : v = 0) :
     mul_lt_mul_of_pos_left hlarge hε
   linarith
 
-/-- Disproof of the literal quantifier order and printed `+` sign in Theorem `\ref{thm:main:approx}`
+/-- Disproof of the literal quantifier order and printed `+` sign in Theorem 2.1
 (`main.tex:300–318`), even under all global Section 2 standing assumptions (Assumptions 1–3,
 `U = univ`, `g(x, y_c(x), 0) = 0`, `C^2` slow manifold, uniform Hurwitz stability and exponential
 decay, global reduced attracting sliding, and `h_{rd,x}^0 ≠ 0`): for any `ρ_f > 0`, taking
@@ -521,7 +519,7 @@ theorem thm_main_approx_literal_false :
     (by rw [counterexampleSystem_levels.2.2.2.2, map_zero, map_zero]) hinst
 
 /-- Disproof of the literal quantifier order `∃ ρ_f > 0, ∀ ρ_x ρ_y ρ_t > 0` in
-Theorem `\ref{thm:main:approx}` (`main.tex:300`) even with the **repaired** `-` fast-drift sign
+Theorem 2.1 (`main.tex:300`) even with the **repaired** `-` fast-drift sign
 `-[g_y^0]^{-1} g_x^0 f_{rd,s}(x_0)` and all global Section 2 standing assumptions: because
 `f_{rd,s}^0 = 0` on `counterexampleSystem`, both drift signs give `(0, 0)`, isolating the
 quantifier-order discrepancy independently of the drift sign. -/
@@ -570,7 +568,7 @@ theorem thm_main_approx_quantifier_order_false :
   exact counterexampleSystem_no_uniform_rho_f _
     (by rw [counterexampleSystem_levels.2.2.2.2, map_zero, map_zero, neg_zero]) hinst
 
-/-! ### 2. Repaired Singular Perturbation Theorem 1 -/
+/-! ### 2. Repaired Singular Perturbation Theorem 2.1 -/
 
 section General
 
@@ -745,8 +743,7 @@ private lemma rescaledYOld_drift_norm_le {S : SlowFastFilippovSystem E F} {ε : 
   exact (ContinuousLinearMap.le_opNorm L.gx₀ _).trans
     (mul_le_mul_of_nonneg_left hX_drift (norm_nonneg _))
 
-/-- **Theorem 1 (`Theorem \ref{thm:main:approx}`, Eq. `\eqref{main:eq:approx}`,
-`main.tex:299–319`) — Repaired Quantifier Order and Sign**:
+/-- **Theorem 2.1 (Eq. (11), `main.tex:299–319`) — Repaired Quantifier Order and Sign**:
 For every slow-fast Filippov system `S` with repelling sliding `S_- < T_- < T_+ < S_+` and
 initial perturbation bounds `ρ_x, ρ_y > 0`, there exists a uniform perturbation bound `ρ_f > 0`
 (independent of the rescaled time horizon `ρ_t > 0`) such that for every `ρ_t > 0` there exists

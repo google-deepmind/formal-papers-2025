@@ -104,6 +104,7 @@ structure MultiprocessProblem (E : Type*) (k : ℕ) (X : Fin k → Type*) where
 
 /-- Composite integral objective `J(x, u, 𝒜) = ∫_{t₀}^{t₁} (χ_𝒜(t) ∘ f(t, x(t), u(t))) dt` of a
 multiprocess control problem. -/
+@[expose]
 noncomputable def MultiprocessProblem.objective {E : Type*} {k : ℕ} {X : Fin k → Type*}
     (P : MultiprocessProblem E k X) (x : ℝ → E) (u : ∀ s : Fin k, ℝ → X s)
     (A : PartitionK k (Icc P.t₀ P.t₁)) : ℝ :=
@@ -120,12 +121,12 @@ lemma MultiprocessProblem.objective_def {E : Type*} {k : ℕ} {X : Fin k → Typ
 lemma MultiprocessProblem.objective_apply {E : Type*} {k : ℕ} {X : Fin k → Type*}
     (P : MultiprocessProblem E k X) (x : ℝ → E) (u : ∀ s : Fin k, ℝ → X s)
     (A : PartitionK k (Icc P.t₀ P.t₁)) :
-    P.objective x u A = ∫ t in P.t₀..P.t₁, partitionCompose A P.f t (x t) (fun s ↦ u s t) := by
-  rfl
+    P.objective x u A = ∫ t in P.t₀..P.t₁, partitionCompose A P.f t (x t) (fun s ↦ u s t) := rfl
 
 /-- A triple `(x, u, A)` is an **admissible multiprocess** if `t₀ < t₁`, `x ∈ PC₁([t₀, t₁], E)`,
 each mode control satisfies `u s ∈ PC([t₀, t₁], U s)`, `x(t₀) = x₀`, and the piecewise derivative
 satisfies `pwDeriv x t₁ t = χ_A(t) ∘ φ(t, x(t), u(t))` on `[t₀, t₁]`. -/
+@[expose]
 def MultiprocessProblem.IsAdmissible {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {k : ℕ} {X : Fin k → Type*} [∀ s, TopologicalSpace (X s)] (P : MultiprocessProblem E k X)
     (x : ℝ → E) (u : ∀ s : Fin k, ℝ → X s) (A : PartitionK k (Icc P.t₀ P.t₁)) : Prop :=
@@ -141,8 +142,7 @@ lemma MultiprocessProblem.isAdmissible_def {E : Type*} [NormedAddCommGroup E] [N
     P.IsAdmissible x u A = (P.t₀ < P.t₁ ∧ TauCeti.IsPiecewiseC1On x P.t₀ P.t₁ ∧
       (∀ s : Fin k, IsPiecewiseContinuousOn (u s) P.t₀ P.t₁ ∧
         MapsTo (u s) (Icc P.t₀ P.t₁) (P.U s)) ∧ x P.t₀ = P.x₀ ∧
-      ∀ t ∈ Icc P.t₀ P.t₁, pwDeriv x P.t₁ t = partitionCompose A P.φ t (x t) (fun s ↦ u s t)) := by
-  rfl
+      ∀ t ∈ Icc P.t₀ P.t₁, pwDeriv x P.t₁ t = partitionCompose A P.φ t (x t) (fun s ↦ u s t)) := rfl
 
 /-- Equivalence characterization of `MultiprocessProblem.IsAdmissible`. -/
 @[simp, grind =]
@@ -152,8 +152,9 @@ lemma MultiprocessProblem.isAdmissible_iff {E : Type*} [NormedAddCommGroup E] [N
     P.IsAdmissible x u A ↔ P.t₀ < P.t₁ ∧ TauCeti.IsPiecewiseC1On x P.t₀ P.t₁ ∧
       (∀ s : Fin k, IsPiecewiseContinuousOn (u s) P.t₀ P.t₁ ∧
         MapsTo (u s) (Icc P.t₀ P.t₁) (P.U s)) ∧ x P.t₀ = P.x₀ ∧
-      ∀ t ∈ Icc P.t₀ P.t₁, pwDeriv x P.t₁ t = partitionCompose A P.φ t (x t) (fun s ↦ u s t) := by
-  rfl
+      ∀ t ∈ Icc P.t₀ P.t₁,
+        pwDeriv x P.t₁ t = partitionCompose A P.φ t (x t) (fun s ↦ u s t) :=
+  by rfl
 
 /-- Any admissible multiprocess witnesses that every mode control set `P.U s` is nonempty. -/
 theorem MultiprocessProblem.IsAdmissible.controlSet_nonempty {E : Type*} [NormedAddCommGroup E]
@@ -167,6 +168,7 @@ theorem MultiprocessProblem.IsAdmissible.controlSet_nonempty {E : Type*} [Normed
 /-- An admissible multiprocess `(x_star, u_star, A_star)` is a **strong local minimum** if there
 exists `ε > 0` such that `J(x_star, u_star, A_star) ≤ J(x, u, A)` for every admissible `(x, u, A)`
 satisfying `‖x t - x_star t‖ < ε` on `[t₀, t₁]`. -/
+@[expose]
 def MultiprocessProblem.IsStrongLocalMin {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {k : ℕ} {X : Fin k → Type*} [∀ s, TopologicalSpace (X s)] (P : MultiprocessProblem E k X)
     (x_star : ℝ → E) (u_star : ∀ s : Fin k, ℝ → X s)
@@ -184,8 +186,7 @@ lemma MultiprocessProblem.isStrongLocalMin_def {E : Type*} [NormedAddCommGroup E
     P.IsStrongLocalMin x_star u_star A_star = (P.IsAdmissible x_star u_star A_star ∧
       ∃ ε > 0, ∀ (x : ℝ → E) (u : ∀ s : Fin k, ℝ → X s) (A : PartitionK k (Icc P.t₀ P.t₁)),
         P.IsAdmissible x u A → (∀ t ∈ Icc P.t₀ P.t₁, ‖x t - x_star t‖ < ε) →
-        P.objective x_star u_star A_star ≤ P.objective x u A) := by
-  rfl
+        P.objective x_star u_star A_star ≤ P.objective x u A) := rfl
 
 /-- Equivalence characterization of `MultiprocessProblem.IsStrongLocalMin`. -/
 @[simp, grind =]
@@ -196,8 +197,7 @@ lemma MultiprocessProblem.isStrongLocalMin_iff {E : Type*} [NormedAddCommGroup E
     P.IsStrongLocalMin x_star u_star A_star ↔ P.IsAdmissible x_star u_star A_star ∧
       ∃ ε > 0, ∀ (x : ℝ → E) (u : ∀ s : Fin k, ℝ → X s) (A : PartitionK k (Icc P.t₀ P.t₁)),
         P.IsAdmissible x u A → (∀ t ∈ Icc P.t₀ P.t₁, ‖x t - x_star t‖ < ε) →
-        P.objective x_star u_star A_star ≤ P.objective x u A := by
-  rfl
+        P.objective x_star u_star A_star ≤ P.objective x u A := by rfl
 
 /-- Spatial `C¹` regularity of a multiprocess problem on the open tube of radius `γ > 0` around a
 reference trajectory `x_star` over `[t₀, t₁]`. -/
@@ -230,8 +230,7 @@ lemma MultiprocessProblem.isLipRegularWith_def {E : Type*} [NormedAddCommGroup E
       ContinuousOn (fun q : ℝ × E × X s ↦ fderiv ℝ (fun y ↦ P.f s q.1 y q.2.2) q.2.1)
         {q | q.1 ∈ Icc P.t₀ P.t₁ ∧ ‖q.2.1 - x_star q.1‖ < γ} ∧
       ContinuousOn (fun q : ℝ × E × X s ↦ fderiv ℝ (fun y ↦ P.φ s q.1 y q.2.2) q.2.1)
-        {q | q.1 ∈ Icc P.t₀ P.t₁ ∧ ‖q.2.1 - x_star q.1‖ < γ}) := by
-  rfl
+        {q | q.1 ∈ Icc P.t₀ P.t₁ ∧ ‖q.2.1 - x_star q.1‖ < γ}) := by rfl
 
 /-- Equivalence characterization of `MultiprocessProblem.IsLipRegularWith`. -/
 @[simp, grind =]
@@ -248,8 +247,7 @@ lemma MultiprocessProblem.isLipRegularWith_iff {E : Type*} [NormedAddCommGroup E
       ContinuousOn (fun q : ℝ × E × X s ↦ fderiv ℝ (fun y ↦ P.f s q.1 y q.2.2) q.2.1)
         {q | q.1 ∈ Icc P.t₀ P.t₁ ∧ ‖q.2.1 - x_star q.1‖ < γ} ∧
       ContinuousOn (fun q : ℝ × E × X s ↦ fderiv ℝ (fun y ↦ P.φ s q.1 y q.2.2) q.2.1)
-        {q | q.1 ∈ Icc P.t₀ P.t₁ ∧ ‖q.2.1 - x_star q.1‖ < γ} := by
-  rfl
+        {q | q.1 ∈ Icc P.t₀ P.t₁ ∧ ‖q.2.1 - x_star q.1‖ < γ} := by rfl
 
 /-- Spatial `C¹` regularity around a reference trajectory `x_star`: existence of a tube radius
 `γ > 0` on which all mode integrands `f_s`, vector fields `φ_s`, and their spatial Fréchet
@@ -283,8 +281,7 @@ lemma MultiprocessProblem.isLipRegular_def {E : Type*} [NormedAddCommGroup E] [N
       ContinuousOn (fun q : ℝ × E × X s ↦ fderiv ℝ (fun y ↦ P.f s q.1 y q.2.2) q.2.1)
         {q | q.1 ∈ Icc P.t₀ P.t₁ ∧ ‖q.2.1 - x_star q.1‖ < γ} ∧
       ContinuousOn (fun q : ℝ × E × X s ↦ fderiv ℝ (fun y ↦ P.φ s q.1 y q.2.2) q.2.1)
-        {q | q.1 ∈ Icc P.t₀ P.t₁ ∧ ‖q.2.1 - x_star q.1‖ < γ}) := by
-  rfl
+        {q | q.1 ∈ Icc P.t₀ P.t₁ ∧ ‖q.2.1 - x_star q.1‖ < γ}) := by rfl
 
 /-- Equivalence between `MultiprocessProblem.IsLipRegular` and existence of a radius `γ` satisfying
 `MultiprocessProblem.IsLipRegularWith`. -/
@@ -306,19 +303,18 @@ noncomputable def multiprocessModePontryagin {E : Type*} [NormedAddCommGroup E]
 /-- Unapplied definitional unfolding of `multiprocessModePontryagin`. -/
 lemma multiprocessModePontryagin_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {k : ℕ} {X : Fin k → Type*} (P : MultiprocessProblem E k X) :
-    multiprocessModePontryagin P = fun s t x u_s p ↦ ⟪p, P.φ s t x u_s⟫_ℝ - P.f s t x u_s := by
-  rfl
+    multiprocessModePontryagin P = fun s t x u_s p ↦ ⟪p, P.φ s t x u_s⟫_ℝ - P.f s t x u_s := by rfl
 
 /-- Evaluation of `multiprocessModePontryagin`. -/
 @[simp, grind =]
 lemma multiprocessModePontryagin_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {k : ℕ} {X : Fin k → Type*} (P : MultiprocessProblem E k X) (s : Fin k) (t : ℝ) (x : E)
     (u_s : X s) (p : E) :
-    multiprocessModePontryagin P s t x u_s p = ⟪p, P.φ s t x u_s⟫_ℝ - P.f s t x u_s := by
-  rfl
+    multiprocessModePontryagin P s t x u_s p = ⟪p, P.φ s t x u_s⟫_ℝ - P.f s t x u_s := by rfl
 
 /-- Composite Pontryagin function `H^M(t, x, u, p, 𝒜) = χ_𝒜(t) ∘ H(t, x, u, p)` of a multiprocess
 control problem. -/
+@[expose]
 noncomputable def multiprocessPontryagin {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {k : ℕ} {X : Fin k → Type*} {I : Set ℝ}
     (P : MultiprocessProblem E k X) (A : PartitionK k I) (t : ℝ) (x : E)
@@ -329,8 +325,7 @@ noncomputable def multiprocessPontryagin {E : Type*} [NormedAddCommGroup E]
 lemma multiprocessPontryagin_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {k : ℕ} {X : Fin k → Type*} {I : Set ℝ} (P : MultiprocessProblem E k X) (A : PartitionK k I) :
     multiprocessPontryagin P A = fun t x u p ↦
-      partitionCompose A (fun s τ y v ↦ multiprocessModePontryagin P s τ y v p) t x u := by
-  rfl
+      partitionCompose A (fun s τ y v ↦ multiprocessModePontryagin P s τ y v p) t x u := rfl
 
 /-- Evaluation of `multiprocessPontryagin`. -/
 @[simp, grind =]
@@ -338,8 +333,7 @@ lemma multiprocessPontryagin_apply {E : Type*} [NormedAddCommGroup E] [InnerProd
     {k : ℕ} {X : Fin k → Type*} {I : Set ℝ} (P : MultiprocessProblem E k X) (A : PartitionK k I)
     (t : ℝ) (x : E) (u : ∀ s : Fin k, X s) (p : E) :
     multiprocessPontryagin P A t x u p =
-      partitionCompose A (fun s τ y v ↦ multiprocessModePontryagin P s τ y v p) t x u := by
-  rfl
+      partitionCompose A (fun s τ y v ↦ multiprocessModePontryagin P s τ y v p) t x u := rfl
 
 /-- On component `A.part s`, `multiprocessPontryagin` reduces to
 `multiprocessModePontryagin P s`. -/
@@ -371,16 +365,14 @@ noncomputable def multiprocessHamiltonian {E : Type*} [NormedAddCommGroup E]
 lemma multiprocessHamiltonian_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {k : ℕ} {X : Fin k → Type*} (P : MultiprocessProblem E k X) :
     multiprocessHamiltonian P = fun t x p ↦
-      sSup {r : ℝ | ∃ s : Fin k, ∃ v ∈ P.U s, r = multiprocessModePontryagin P s t x v p} := by
-  rfl
+      sSup {r : ℝ | ∃ s : Fin k, ∃ v ∈ P.U s, r = multiprocessModePontryagin P s t x v p} := by rfl
 
 /-- Evaluation of `multiprocessHamiltonian`. -/
 @[simp, grind =]
 lemma multiprocessHamiltonian_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {k : ℕ} {X : Fin k → Type*} (P : MultiprocessProblem E k X) (t : ℝ) (x : E) (p : E) :
     multiprocessHamiltonian P t x p =
-      sSup {r : ℝ | ∃ s : Fin k, ∃ v ∈ P.U s, r = multiprocessModePontryagin P s t x v p} := by
-  rfl
+      sSup {r : ℝ | ∃ s : Fin k, ∃ v ∈ P.U s, r = multiprocessModePontryagin P s t x v p} := by rfl
 
 /-- Every admissible mode-control pair `(s, v)` with `v ∈ P.U s` is bounded above by
 `multiprocessHamiltonian P t x p` whenever the mode-control Pontryagin values are bounded above. -/
@@ -486,6 +478,7 @@ theorem IsPiecewiseCompositeInterval.exists_finset_sdiff_Ico {S : Set ℝ}
 
 /-- Partition surgery `PartitionK.needleSwitch`: modifies a `k`-fold partition `A : PartitionK k I`
 by switching the active mode on `[c, d) ⊆ I` (`c < d`) to `s₀ : Fin k`. -/
+@[expose]
 noncomputable def PartitionK.needleSwitch {k : ℕ} {I : Set ℝ} (A : PartitionK k I) (s₀ : Fin k)
     (c d : ℝ) (hcd : c < d) (hsub : Ico c d ⊆ I)
     (hrem : ∀ j : Fin k, IsPiecewiseCompositeInterval (A.part j \ Ico c d)) :
@@ -535,8 +528,7 @@ lemma PartitionK.needleSwitch_part {k : ℕ} {I : Set ℝ} (A : PartitionK k I) 
     (c d : ℝ) (hcd : c < d) (hsub : Ico c d ⊆ I)
     (hrem : ∀ j : Fin k, IsPiecewiseCompositeInterval (A.part j \ Ico c d)) (j : Fin k) :
     (A.needleSwitch s₀ c d hcd hsub hrem).part j =
-      (A.part j \ Ico c d) ∪ (if j = s₀ then Ico c d else ∅) := by
-  rfl
+      (A.part j \ Ico c d) ∪ (if j = s₀ then Ico c d else ∅) := rfl
 
 /-- Inside `[c, d)`, `PartitionK.needleSwitch` selects mode `s₀`. -/
 theorem partitionCompose_needleSwitch_of_mem_Ico {k : ℕ} {I : Set ℝ} {X Y : Type*}

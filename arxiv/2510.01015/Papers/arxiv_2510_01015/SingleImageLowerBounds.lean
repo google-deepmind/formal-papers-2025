@@ -44,11 +44,12 @@ two-noise measurability, integrability, and fractional half-normal moment lemmas
 ## Source correspondence
 
 - `ICML_camera_ready_for_arxiv.tex` (`arXiv:2510.01015v3`):
-  - Section 3.3 and Appendix `\label{sec: ProofThms}`:
-    - Theorem 3.4 (`\label{thm: W1 between a measure and its noisy counterpart}`, equality and
-      lower bound): `thm_w1_between_measure_and_noisy_counterpart_eq` and
+  - Section 3.3 and Appendix A (`ICML_camera_ready_for_arxiv.tex:848-1138`):
+    - Theorem 3.4 (`ICML_camera_ready_for_arxiv.tex:331-340`, equality and lower bound):
+      `thm_w1_between_measure_and_noisy_counterpart_eq` and
       `thm_w1_between_measure_and_noisy_counterpart_ge`.
-    - Theorem 3.5 (`\label{thm: WavBound1Pic}`, lower bound): `thm_wavBound1Pic_ge`.
+    - Theorem 3.5 (`ICML_camera_ready_for_arxiv.tex:347-371`, lower bound):
+      `thm_wavBound1Pic_ge`.
 -/
 
 public section

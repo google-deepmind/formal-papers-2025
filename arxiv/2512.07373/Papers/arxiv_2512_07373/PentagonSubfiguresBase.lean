@@ -21,7 +21,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 # Figure 3.1 Pentagon Subfigures Base: Top-Center, Bottom-Left & Six-Vertex Setup
 
 Base formalization of the top-center and bottom-left pentagon panels of Figure 3.1
-(`\label{fig:pentagons}`, `main.tex:898-1249`) and the six-vertex positive support setup for the
+(`main.tex:898-1249`) and the six-vertex positive support setup for the
 bottom-center panel from Feliu, Ferrer, and Telek (`arXiv:2512.07373 (v3)`), proved completely
 under standard Lean axioms.
 
@@ -37,7 +37,7 @@ under standard Lean axioms.
 
 ## Formalization notes
 
-- In `fig:pentagons` bottom-left (`main.tex:1096-1098`, `arXiv:2512.07373 (v3)`), the third TikZ
+- In Figure 3.1 bottom-left (`main.tex:1096-1098`, `arXiv:2512.07373v3`), the third TikZ
   blue point `(0, -0.82)` lies strictly below the bottom pentagon edge `y = -(1 + \sqrt{5})/4`
   and outside `supportHull pentagonPosSupport` (`pentagon_bottomLeft_tikz_erratum`). Replacing it
   with the bottom-edge midpoint `![0, -(1 + Real.sqrt 5) / 4]` on the boundary of

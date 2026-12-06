@@ -34,34 +34,35 @@ convergence"* (`arXiv:2510.12568`), under standard Lean axioms.
   with `expModulus_eq_sSup`, `tendsto_expModulus_nhds_zero`, and `omegaCompact_le_expModulus`.
 * `Papers.arxiv_2510_12568.abs_extendToUnitInterval_sub_le` and
   `Papers.arxiv_2510_12568.abs_sub_le_one_add_sq_div_sq_mul_expModulus`: quadratic modulus
-  estimates `\eqref{5g}` and `\eqref{5h}`.
+  estimates Eq. (5.3) and Eq. (5.4) (`main.tex:1109-1118`).
 * `Papers.arxiv_2510_12568.expSecondMoment`, `Papers.arxiv_2510_12568.expKorovkinScale`, and
   `Papers.arxiv_2510_12568.isLittleO_korovkin_exp_of_posLinearMap`: quantitative modulus-based
   convergence rates for arbitrary families of positive linear operators `CConv →ₚ[ℝ] BConv`.
 * `Papers.arxiv_2510_12568.isLittleO_powerSeries_korovkin_rate` and
   `Papers.arxiv_2510_12568.isLittleO_integral_powerSeries_korovkin_rate`: repaired quantitative
-  rate theorems `\label{rate1}` and `\label{rate2}` for power series and integral-power-series
+  rate Theorems 5 and 6 (`main.tex:1124-1211`) for power series and integral-power-series
   averaging.
 
 ## Source correspondence
 
-* Section 5, equation `(sur-mod)` (`main.tex`): `omegaCompact`.
-* Section 5, equation `(ex-sur-mod)`: `expModulus`, `expModulus_eq_sSup`.
-* Section 5, equations `(5g)` and `(5h)`: `abs_extendToUnitInterval_sub_le`,
+* Section 5, Eq. (5.1) (`main.tex:1094-1098`): `omegaCompact`.
+* Section 5, Eq. (5.2) (`main.tex:1101-1105`): `expModulus`, `expModulus_eq_sSup`.
+* Section 5, Eqs. (5.3) and (5.4) (`main.tex:1109-1118`): `abs_extendToUnitInterval_sub_le`,
   `abs_sub_le_one_add_sq_div_sq_mul_expModulus`.
-* Section 5, Theorem `\label{rate1}`: `isLittleO_powerSeries_korovkin_rate`,
+* Section 5, Theorem 5 (`main.tex:1124-1148`): `isLittleO_powerSeries_korovkin_rate`,
   `tendsto_powerSeries_korovkin_rate_div`.
-* Section 5, Theorem `\label{rate2}`: `isLittleO_integral_powerSeries_korovkin_rate`,
+* Section 5, Theorem 6 (`main.tex:1188-1211`): `isLittleO_integral_powerSeries_korovkin_rate`,
   `tendsto_integral_powerSeries_korovkin_rate_div`.
 
 ## Formalization Notes
 
-* In Section 5 (`\label{rate1}` and `\label{rate2}`), the source sets `δ = √‖R_m μ‖_∞` with
-  `μ(t) = sup_{ξ ≥ 0} (e^{-t} - e^{-ξ})^2` (which forces `μ(t) ≥ 1/4` identically and leaves `m`
-  unbound), writes a stray `m!` and missing `p_m` / `∑` in `\label{rate1}`, and writes global
-  `max_{y > 0}` / `max_{s ≥ 0}` instead of pointwise maxima. Both theorems are repaired here using
-  `expKorovkinScale` on the averaged operators `powerSeriesOpAvg` / `integralPowerSeriesOp` and
-  pointwise `max`. Counterexamples to the unamended displays appear in `ErrataCounterexamples.lean`.
+* In Section 5 (Theorem 5 at `main.tex:1124-1148` and Theorem 6 at `main.tex:1188-1211`), the
+  source sets `δ = √‖R_m μ‖_∞` with `μ(t) = sup_{ξ ≥ 0} (e^{-t} - e^{-ξ})^2` (which forces
+  `μ(t) ≥ 1/4` identically and leaves `m` unbound), writes a stray `m!` and missing `p_m` / `∑`
+  in Theorem 5, and writes global `max_{y > 0}` / `max_{s ≥ 0}` instead of pointwise maxima. Both
+  theorems are repaired here using `expKorovkinScale` on the averaged operators `powerSeriesOpAvg`
+  / `integralPowerSeriesOp` and pointwise `max`. Counterexamples to the unamended displays appear
+  in `ErrataCounterexamples.lean`.
 -/
 
 public section
@@ -78,7 +79,7 @@ namespace Papers.arxiv_2510_12568
 
 /-- Compact-interval modulus of continuity `ω(φ, δ)` of `φ ∈ C_*[0, ∞)` on `[0, a]`, defined
 via `Metric.modulusOfContinuityOn`. -/
-@[expose] def omegaCompact (φ : CConv) (a δ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def omegaCompact (φ : CConv) (a δ : ℝ) : ℝ :=
   Metric.modulusOfContinuityOn (fun t : HalfLine ↦ φ.1 t) {t : HalfLine | (t : ℝ) ≤ a} δ
 
 /-- Definitional unfolding of `omegaCompact`. -/
@@ -124,7 +125,7 @@ theorem tendsto_omegaCompact_nhds_zero (φ : CConv) (a : ℝ) :
     rw [← nhdsWithin_univ (0 : ℝ), ← Set.Iic_union_Ioi, nhdsWithin_union]
   exact (hle.sup (tendsto_omegaCompact_nhdsWithin_zero φ a)).mono_left hdom.le
 
-/-- Supremum formula matching `\eqref{sur-mod}` for `0 ≤ δ`. -/
+/-- Supremum formula matching Eq. (5.1) (`main.tex:1094-1098`) for `0 ≤ δ`. -/
 theorem omegaCompact_eq_sSup (φ : CConv) (a : ℝ) {δ : ℝ} (hδ : 0 ≤ δ) :
     omegaCompact φ a δ =
       sSup {r : ℝ | ∃ t ξ : HalfLine,
@@ -139,7 +140,7 @@ theorem omegaCompact_eq_sSup (φ : CConv) (a : ℝ) {δ : ℝ} (hδ : 0 ≤ δ) 
 
 /-- Holhoş's exponential modulus of continuity `\hat{ω}(φ, δ)` on `C_*[0, ∞)`, realized as
 `Metric.modulusOfContinuity (extendToUnitInterval φ) δ`. -/
-@[expose] def expModulus (φ : CConv) (δ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def expModulus (φ : CConv) (δ : ℝ) : ℝ :=
   Metric.modulusOfContinuity (extendToUnitInterval φ) δ
 
 /-- Definitional unfolding of `expModulus`. -/
@@ -162,7 +163,7 @@ theorem expModulus_const (c δ : ℝ) : expModulus (cConvConst c) δ = 0 := by
   have heq : ⇑(extendToUnitInterval (cConvConst c)) = fun _ : Set.Icc (0 : ℝ) 1 ↦ c := by
     ext u
     by_cases hu : (u : ℝ) = 0
-    · have hu0 : u = ⟨0, le_rfl, zero_le_one⟩ := Subtype.ext hu
+    · have hu0 : u = 0 := Subtype.ext hu
       rw [hu0, extendToUnitInterval_zero, cConvLim_const]
     · rw [extendToUnitInterval_of_pos _ (lt_of_le_of_ne u.2.1 (Ne.symm hu)), cConvConst_apply]
   rw [expModulus_def, Metric.modulusOfContinuity_def]
@@ -279,8 +280,8 @@ private lemma exists_halfLine_near_expModulus (φ : CConv) {u v : Set.Icc (0 : �
       rw [htval, hξval]
       linarith
 
-/-- Exact agreement of `expModulus φ δ` with Holhoş's supremum definition `\eqref{ex-sur-mod}`
-for `δ ≥ 0`. -/
+/-- Exact agreement of `expModulus φ δ` with Holhoş's supremum definition Eq. (5.2)
+(`main.tex:1101`) for `δ ≥ 0`. -/
 theorem expModulus_eq_sSup (φ : CConv) {δ : ℝ} (hδ : 0 ≤ δ) :
     expModulus φ δ =
       sSup {r : ℝ | ∃ t ξ : HalfLine,
@@ -374,7 +375,7 @@ theorem expModulus_expTestFun_one_le (δ : ℝ) : expModulus (expTestFun 1) δ �
     rintro r ⟨t, ξ, hle, rfl⟩
     simpa only [expTestFun_one_apply] using hle
 
-/-! ### 2. Quadratic Exponential Modulus Inequalities (`\eqref{5g}` and `\eqref{5h}`) -/
+/-! ### 2. Quadratic Exponential Modulus Inequalities (Eqs. (5.3) and (5.4)) -/
 
 private lemma extend_unitInterval_modulus_eq (φ : CConv) (δ : ℝ) :
     expModulus φ δ = Metric.modulusOfContinuityOn
@@ -392,8 +393,8 @@ private lemma isBounded_extend_unitInterval (φ : CConv) :
   (isCompact_Icc.image_of_continuousOn
     ((extendToUnitInterval φ).continuous.comp continuous_projIcc).continuousOn).isBounded
 
-/-- Inequality `\eqref{5g}`: for `g = extendToUnitInterval φ`, `u, v ∈ [0, 1]`, and `δ > 0`,
-`|g(u) - g(v)| ≤ (1 + (u - v)^2 / δ^2) * \hat{ω}(φ, δ)`. -/
+/-- Inequality Eq. (5.3) (`main.tex:1109`): for `g = extendToUnitInterval φ`, `u, v ∈ [0, 1]`, and
+`δ > 0`, `|g(u) - g(v)| ≤ (1 + (u - v)^2 / δ^2) * \hat{ω}(φ, δ)`. -/
 theorem abs_extendToUnitInterval_sub_le (φ : CConv) (u v : Set.Icc (0 : ℝ) 1) {δ : ℝ}
     (hδ : 0 < δ) :
     |extendToUnitInterval φ u - extendToUnitInterval φ v| ≤
@@ -404,7 +405,7 @@ theorem abs_extendToUnitInterval_sub_le (φ : CConv) (u v : Set.Icc (0 : ℝ) 1)
     ← extend_unitInterval_modulus_eq φ δ] at hb
   simpa only [Real.norm_eq_abs, Subtype.coe_eta, sq_abs] using hb
 
-/-- Inequality `\eqref{5h}`: for `φ ∈ C_*[0, ∞)`, `t, ξ ≥ 0`, and `δ > 0`,
+/-- Inequality Eq. (5.4) (`main.tex:1114`): for `φ ∈ C_*[0, ∞)`, `t, ξ ≥ 0`, and `δ > 0`,
 `|φ(t) - φ(ξ)| ≤ (1 + (e^{-t} - e^{-ξ})^2 / δ^2) * \hat{ω}(φ, δ)`. -/
 theorem abs_sub_le_one_add_sq_div_sq_mul_expModulus (φ : CConv) (t ξ : HalfLine) {δ : ℝ}
     (hδ : 0 < δ) :
@@ -420,7 +421,7 @@ theorem abs_sub_le_one_add_sq_div_sq_mul_expModulus (φ : CConv) (t ξ : HalfLin
 
 /-- Supremum second exponential moment `sup_{ξ ≥ 0} T((e^{-t} - e^{-ξ})^2)(ξ)` of a positive
 linear operator `T : CConv →ₚ[ℝ] BConv`. -/
-@[expose] def expSecondMoment (T : CConv →ₚ[ℝ] BConv) : ℝ :=
+@[expose, nolint defsWithUnderscore] def expSecondMoment (T : CConv →ₚ[ℝ] BConv) : ℝ :=
   ⨆ ξ : HalfLine, (T (korovkinQuadFun ξ)).1 ξ
 
 /-- Definitional unfolding of `expSecondMoment`. -/
@@ -460,7 +461,7 @@ theorem expSecondMoment_le_testFuns (T : CConv →ₚ[ℝ] BConv) :
 
 /-- Canonical quantitative scale `δ(T) = √(sup_{ξ ≥ 0} T((e^{-t} - e^{-ξ})^2)(ξ))` for a
 positive linear operator `T : CConv →ₚ[ℝ] BConv`. -/
-@[expose] def expKorovkinScale (T : CConv →ₚ[ℝ] BConv) : ℝ :=
+@[expose, nolint defsWithUnderscore] def expKorovkinScale (T : CConv →ₚ[ℝ] BConv) : ℝ :=
   Real.sqrt (expSecondMoment T)
 
 /-- Definitional unfolding of `expKorovkinScale`. -/
@@ -660,11 +661,11 @@ theorem isLittleO_korovkin_exp_of_posLinearMap {ι : Type*} (L : ι → CConv �
         field_simp [hpos]
         ring
 
-/-! ### 4. Repaired Theorems `\label{rate1}` and `\label{rate2}` -/
+/-! ### 4. Repaired Theorem 5 (`main.tex:1124`) and Theorem 6 (`main.tex:1188`) -/
 
-/-- Repaired **Theorem `\label{rate1}`**: quantitative convergence rate for Korovkin approximation
-via a power series method `P` (`0 < y → R⁻`), using `expKorovkinScale` on the averaged operator
-`powerSeriesOpAvg P R y` and pointwise `max (ς y) (lam y)`. -/
+/-- Repaired **Theorem 5** (`main.tex:1124-1148`): quantitative convergence rate for Korovkin
+approximation via a power series method `P` (`0 < y → R⁻`), using `expKorovkinScale` on the
+averaged operator `powerSeriesOpAvg P R y` and pointwise `max (ς y) (lam y)`. -/
 theorem isLittleO_powerSeries_korovkin_rate (P : PowerSeriesMethod) (R : ℕ → CConv →ₚ[ℝ] BConv)
     (hsum : ∀ {y : ℝ}, 0 < y → ENNReal.ofReal y < P.radius →
       Summable (fun m : ℕ ↦ ‖R m (expTestFun 0)‖ * P.coeff m * y ^ m))
@@ -709,8 +710,8 @@ theorem isLittleO_powerSeries_korovkin_rate (P : PowerSeriesMethod) (R : ℕ →
     dsimp [L]; split_ifs; rfl
   rw [hLy, norm_powerSeriesOpAvg_sub P R y hy.1.le hy.2 (hsum hy.1 hy.2) φ]
 
-/-- Quotient formulation of **Theorem `\label{rate1}`**: the ratio of the uniform power-series
-approximation error to `max (ς y) (lam y)` tends to `0` along `P.leftFilter`. -/
+/-- Quotient formulation of **Theorem 5** (`main.tex:1124-1148`): the ratio of the uniform
+power-series approximation error to `max (ς y) (lam y)` tends to `0` along `P.leftFilter`. -/
 theorem tendsto_powerSeries_korovkin_rate_div (P : PowerSeriesMethod)
     (R : ℕ → CConv →ₚ[ℝ] BConv)
     (hsum : ∀ {y : ℝ}, 0 < y → ENNReal.ofReal y < P.radius →
@@ -727,9 +728,9 @@ theorem tendsto_powerSeries_korovkin_rate_div (P : PowerSeriesMethod)
       P.leftFilter (𝓝 0) :=
   (isLittleO_powerSeries_korovkin_rate P R hsum hς hlam h0 φ hω).tendsto_div_nhds_zero
 
-/-- Repaired **Theorem `\label{rate2}`**: quantitative convergence rate for Korovkin approximation
-via a regular integral summability method `K` and a non-polynomial Borel-type power series method
-`P`, using `expKorovkinScale` on `integralPowerSeriesOp K P hR R hM` and pointwise
+/-- Repaired **Theorem 6** (`main.tex:1188-1211`): quantitative convergence rate for Korovkin
+approximation via a regular integral summability method `K` and a non-polynomial Borel-type power
+series method `P`, using `expKorovkinScale` on `integralPowerSeriesOp K P hR R hM` and pointwise
 `max (π₁ s) (π₂ s)`, for any positive functions `π₁, π₂` on `[0, ∞)` (generalizing positive
 non-increasing functions). -/
 theorem isLittleO_integral_powerSeries_korovkin_rate (K : IntegralSummabilityMethod)
@@ -752,8 +753,8 @@ theorem isLittleO_integral_powerSeries_korovkin_rate (K : IntegralSummabilityMet
     ((eventually_ge_atTop (0 : ℝ)).mono fun s hs ↦ (hπ₂ s hs).le)
     h0 φ hω
 
-/-- Quotient formulation of **Theorem `\label{rate2}`**: the ratio of `‖ℱ_{P, R}^s φ - φ‖` to
-`max (π₁ s) (π₂ s)` tends to `0` as `s → ∞`. -/
+/-- Quotient formulation of **Theorem 6** (`main.tex:1188-1211`): the ratio of
+`‖ℱ_{P, R}^s φ - φ‖` to `max (π₁ s) (π₂ s)` tends to `0` as `s → ∞`. -/
 theorem tendsto_integral_powerSeries_korovkin_rate_div (K : IntegralSummabilityMethod)
     (P : PowerSeriesMethod) (hR : P.radius = ⊤) (R : ℕ → CConv →ₚ[ℝ] BConv) {M : ℝ}
     (hM : UniformPowerSeriesBound P R M)

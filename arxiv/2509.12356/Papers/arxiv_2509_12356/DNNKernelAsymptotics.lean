@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,18 +30,18 @@ Dirac-type convergence for coupled 1-NN selector kernel products $\kappa(x; Z_i,
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Supp_TDNN_KernelResults.tex`, `Parts/Supp_DNN_Covariances.tex`)
+From `arXiv:2509.12356` (`Parts/Supp_TDNN_KernelResults.tex`, `Parts/Supp_DNN_Covariances.tex`)
 under standard Lean axioms:
 
-- `\label{eq:reciprocal_binomial_identity}`: `reciprocal_binomial_identity`.
-- `\label{lem:expec_kernel_prod}`: `integral_dnnSelector_coupled_mul_*`,
+- Eq. (7.17): `reciprocal_binomial_identity`.
+- Lemma 8: `integral_dnnSelector_coupled_mul_*`,
   `isLittleO_exp_neg_integral_dnnSelector_coupled_mul_*`.
-- `\label{lem:expec_kernel_prod_bound}`: `integral_dnnSelector_coupled_mul_*_le`, `*_bounds`.
-- `\label{lem:kernel_prod_dirac_convergence}`: `abs_integral_mul_condProdKernel*_sub_le`,
+- Lemma 11: `integral_dnnSelector_coupled_mul_*_le`, `*_bounds`.
+- Lemma 10: `abs_integral_mul_condProdKernel*_sub_le`,
   `forall_abs_integral_mul_condProdKernel*_sub_lt`, `tendsto_integral_mul_condProdKernel*`,
   `tendsto_integral_mul_condExp_dnnSelector_coupled_*`,
   `tendsto_integral_sq_mul_condExp_dnnSelector_coupled_*`.
-- `\label{lem:omega_sc}` (`Supp_DNN_Covariances.tex`, lines 96--147):
+- Lemma 15 (`Supp_DNN_Covariances.tex`, lines 96--147):
   `integral_Y_sq_mul_dnnSelector_coupled_same`, `integral_Y_mul_Y_mul_dnnSelector_coupled_*`,
   `forall_abs_integral_mu_*`, `tendsto_integral_Y_*`.
 -/

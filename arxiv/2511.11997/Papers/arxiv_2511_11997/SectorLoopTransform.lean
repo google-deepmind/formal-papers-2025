@@ -33,21 +33,20 @@ transformation normalization to $[-1, 1]$.
 
 ## Main declarations & source correspondence (`main.tex`)
 
-* `\label{eq:local_sc_matrix}`, `\label{eq:ineq_sector_condition}`,
-  `\label{lemma:sector_condition}`, and polyhedral set $\mathcal{Z}$ (`main.tex` l. 637):
+* Eqs. (16), (17), Lemma 1, and polyhedral set $\mathcal{Z}$ (`main.tex` l. 637):
   `InScalarSector`, `InVectorSector`, `sectorQuadMatrix`, `tanhSectorLower`, `symmetricPolytope`,
   `hypercubeSet`, `IsolatedController.preActLower`, `IsolatedController.preActUpper`,
   `IsolatedController.preAct_mem_bounds`, `lemma_sector_condition`,
   `FeedforwardController.lemma_sector_condition`.
-* `\label{lemma:loop_transformation}`, `\label{eq:loop_transform}`--`\label{eq:nn_normalized}`:
+* Lemma 2 and Eqs. (18)--(21), (30):
   `LinearIsolatedBlock`, `NormalizedControllerBlock`, `sectorCenter`, `sectorRadius`,
-  `normalizedScalarAct`, `normalizedVecAct`, `loopTransformMap`, `normalizedSectorMatrix`,
-  `loopTransform_equiv`, `normalized_sector_quadForm_nonneg`, `lemma_loop_transformation`,
+  `normalizedScalarAct`, `normalizedVecAct`, `shiftedTanhSectorLower`,
+  `shiftedNormalizedVecAct`, `loopTransformMap`, `normalizedSectorMatrix`, `loopTransform_equiv`,
+  `normalized_sector_quadForm_nonneg`, `lemma_loop_transformation`,
   `IsolatedController.loopTransform_eval_and_sector`,
   `FeedforwardController.loopTransform_eval_and_sector`.
-* **Formalization note (`\label{eq:local_sc_matrix}`)**: `\label{eq:local_sc_matrix}` reverses the
-  second factor relative to $(\varphi(\nu) - m\nu)(r\nu - \varphi(\nu)) \ge 0$;
-  `counterexample_literal_local_sc_matrix` and
+* **Formalization note (Eq. (16))**: Eq. (16) reverses the second factor relative to
+  $(\varphi(\nu) - m\nu)(r\nu - \varphi(\nu)) \ge 0$; `counterexample_literal_local_sc_matrix` and
   `not_literalLocalSectorExpr_nonneg_of_inScalarSector_tanh` prove strict negativity at $1/2$.
 -/
 
@@ -749,54 +748,243 @@ theorem lemma_loop_transformation_of_strictLowerTriangular {n₀ nᵤ nφ : ℕ}
       (∀ i, |x i| ≤ |ν i|) ∧ ∀ lam : Fin nφ → ℝ, (∀ i, 0 ≤ lam i) →
         0 ≤ dotProduct (Sum.elim ν x) (normalizedSectorMatrix lam *ᵥ Sum.elim ν x)) :=
   lemma_loop_transformation N φ hmr (isUnit_one_sub_C4_of_strictLowerTriangular htri m r)
-/-- Closed-loop evaluation and normalized sector certificate for zero-bias isolated $\tanh$. -/
+/-- Shifted lower sector slope for $\tanh$ around an equilibrium pre-activation $\nu^*$:
+matches `tanhSectorLower (max |νMin| |νMax|)` at $\nu^* = 0$ and uses
+$\min(1/2, \mathrm{sech}^2(\max(|\nu_{\min}|, |\nu_{\max}|)))$ when $\nu^* \ne 0$. -/
+noncomputable def shiftedTanhSectorLower (νStar νMin νMax : ℝ) : ℝ :=
+  if νStar = 0 then tanhSectorLower (max |νMin| |νMax|)
+  else min (1 / 2) (1 / Real.cosh (max |νMin| |νMax|) ^ 2)
+theorem shiftedTanhSectorLower_def (νStar νMin νMax : ℝ) :
+    shiftedTanhSectorLower νStar νMin νMax =
+      if νStar = 0 then tanhSectorLower (max |νMin| |νMax|)
+      else min (1 / 2) (1 / Real.cosh (max |νMin| |νMax|) ^ 2) := by rfl
+@[simp, grind =] theorem shiftedTanhSectorLower_zero (νMin νMax : ℝ) :
+    shiftedTanhSectorLower 0 νMin νMax = tanhSectorLower (max |νMin| |νMax|) := by
+  simp [shiftedTanhSectorLower_def]
+theorem shiftedTanhSectorLower_pos (νStar νMin νMax : ℝ) :
+    0 < shiftedTanhSectorLower νStar νMin νMax := by
+  by_cases h0 : νStar = 0
+  · subst h0; simp [tanhSectorLower_pos]
+  · simp only [shiftedTanhSectorLower_def, h0, ↓reduceIte]
+    exact lt_min (by norm_num) (div_pos zero_lt_one (sq_pos_of_pos (Real.cosh_pos _)))
+theorem shiftedTanhSectorLower_lt_one (νStar νMin νMax : ℝ) :
+    shiftedTanhSectorLower νStar νMin νMax < 1 := by
+  by_cases h0 : νStar = 0
+  · subst h0; simp [tanhSectorLower_lt_one]
+  · simp only [shiftedTanhSectorLower_def, h0, ↓reduceIte]
+    exact (min_le_left _ _).trans_lt (by norm_num)
+/-- Vector of shifted lower $\tanh$ sector slopes relative to equilibrium $\nu^*$. -/
+noncomputable def shiftedTanhSectorLowerVec {nφ : ℕ} (νStar νMin νMax : Fin nφ → ℝ) :
+    Fin nφ → ℝ := fun i ↦ shiftedTanhSectorLower (νStar i) (νMin i) (νMax i)
+theorem shiftedTanhSectorLowerVec_def {nφ : ℕ} (νStar νMin νMax : Fin nφ → ℝ) :
+    shiftedTanhSectorLowerVec νStar νMin νMax =
+      fun i ↦ shiftedTanhSectorLower (νStar i) (νMin i) (νMax i) := by rfl
+@[simp, grind =] theorem shiftedTanhSectorLowerVec_zero {nφ : ℕ} (νMin νMax : Fin nφ → ℝ) :
+    shiftedTanhSectorLowerVec (0 : Fin nφ → ℝ) νMin νMax = tanhSectorLowerVec νMin νMax := by
+  ext i
+  simp [shiftedTanhSectorLowerVec_def]
+private lemma sech_sq_le_one (ξ : ℝ) : 1 / Real.cosh ξ ^ 2 ≤ 1 := by
+  have hge : 1 ≤ Real.cosh ξ := Real.one_le_cosh ξ
+  have hsq : 1 ≤ Real.cosh ξ ^ 2 := by nlinarith
+  exact div_le_one_of_le₀ hsq (by positivity)
+private lemma sech_sq_ge_of_abs_le {ξ M : ℝ} (hξ : |ξ| ≤ M) :
+    1 / Real.cosh M ^ 2 ≤ 1 / Real.cosh ξ ^ 2 := by
+  have hcξ : 0 < Real.cosh ξ := Real.cosh_pos ξ
+  have hM : 0 ≤ M := (abs_nonneg ξ).trans hξ
+  have hle : Real.cosh ξ ≤ Real.cosh M :=
+    Real.cosh_le_cosh.mpr (by simpa [abs_of_nonneg hM] using hξ)
+  have hsq : Real.cosh ξ ^ 2 ≤ Real.cosh M ^ 2 :=
+    sq_le_sq' (by linarith [hcξ]) hle
+  exact one_div_le_one_div_of_le (sq_pos_of_pos hcξ) hsq
+/-- Equilibrium-shifted scalar sector bound for $\tanh$ around any $\nu^* \in [\nu_{\min},
+\nu_{\max}]$. -/
+theorem inScalarSector_shifted_tanh {νStar νMin νMax : ℝ} (hStar : νStar ∈ Set.Icc νMin νMax) :
+    InScalarSector (fun t ↦ Real.tanh (νStar + t) - Real.tanh νStar)
+      (shiftedTanhSectorLower νStar νMin νMax) 1 (Set.Icc (νMin - νStar) (νMax - νStar)) := by
+  by_cases h0 : νStar = 0
+  · subst h0
+    intro t ht
+    simp only [sub_zero, zero_add, Real.tanh_zero, shiftedTanhSectorLower_zero]
+    let M : ℝ := max |νMin| |νMax|
+    have htM : t ∈ Set.Icc (-M) M := by
+      have h1 : -M ≤ νMin := by linarith [neg_le_abs νMin, le_max_left |νMin| |νMax|]
+      have h2 : νMax ≤ M := (le_abs_self νMax).trans (le_max_right _ _)
+      exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
+    exact (inScalarSector_iff.mp (inScalarSector_tanh_tanhSectorLower M)) t htM
+  · intro t ht
+    simp only [shiftedTanhSectorLower_def, h0, ↓reduceIte]
+    set m : ℝ := min (1 / 2) (1 / Real.cosh (max |νMin| |νMax|) ^ 2)
+    have ht_mem : νStar + t ∈ Set.Icc νMin νMax := ⟨by linarith [ht.1], by linarith [ht.2]⟩
+    have hslope : ∃ ξ, |ξ| ≤ max |νMin| |νMax| ∧
+        Real.tanh (νStar + t) - Real.tanh νStar = (1 / Real.cosh ξ ^ 2) * t := by
+      rcases lt_trichotomy t 0 with ht_neg | rfl | ht_pos
+      · have hlt : νStar + t < νStar := by linarith
+        obtain ⟨ξ, hξ_mem, hξ⟩ := exists_hasDerivAt_eq_slope Real.tanh (fun x ↦ 1 / Real.cosh x ^ 2)
+          hlt Real.continuous_tanh.continuousOn (fun x _ ↦ Real.hasDerivAt_tanh x)
+        have hξ_eq : Real.tanh (νStar + t) - Real.tanh νStar = (1 / Real.cosh ξ ^ 2) * t := by
+          have hsub : νStar - (νStar + t) ≠ 0 := by linarith
+          have hmul := (eq_div_iff hsub).mp hξ
+          linarith
+        refine ⟨ξ, ?_, hξ_eq⟩
+        have hξ_icc : ξ ∈ Set.Icc νMin νMax :=
+          ⟨ht_mem.1.trans hξ_mem.1.le, hξ_mem.2.le.trans hStar.2⟩
+        exact abs_le.mpr ⟨by linarith [neg_le_abs νMin, le_max_left |νMin| |νMax|, hξ_icc.1],
+          by linarith [le_abs_self νMax, le_max_right |νMin| |νMax|, hξ_icc.2]⟩
+      · refine ⟨0, by simp, by simp⟩
+      · have hlt : νStar < νStar + t := by linarith
+        obtain ⟨ξ, hξ_mem, hξ⟩ := exists_hasDerivAt_eq_slope Real.tanh (fun x ↦ 1 / Real.cosh x ^ 2)
+          hlt Real.continuous_tanh.continuousOn (fun x _ ↦ Real.hasDerivAt_tanh x)
+        have hξ_eq : Real.tanh (νStar + t) - Real.tanh νStar = (1 / Real.cosh ξ ^ 2) * t := by
+          have hsub : νStar + t - νStar ≠ 0 := by linarith
+          have hmul := (eq_div_iff hsub).mp hξ
+          linarith
+        refine ⟨ξ, ?_, hξ_eq⟩
+        have hξ_icc : ξ ∈ Set.Icc νMin νMax :=
+          ⟨hStar.1.trans hξ_mem.1.le, hξ_mem.2.le.trans ht_mem.2⟩
+        exact abs_le.mpr ⟨by linarith [neg_le_abs νMin, le_max_left |νMin| |νMax|, hξ_icc.1],
+          by linarith [le_abs_self νMax, le_max_right |νMin| |νMax|, hξ_icc.2]⟩
+    obtain ⟨ξ, hξ_abs, hξ_eq⟩ := hslope
+    have hm_le : m ≤ 1 / Real.cosh ξ ^ 2 :=
+      (min_le_right _ _).trans (sech_sq_ge_of_abs_le hξ_abs)
+    have hhi : 1 / Real.cosh ξ ^ 2 ≤ 1 := sech_sq_le_one ξ
+    change 0 ≤ ((Real.tanh (νStar + t) - Real.tanh νStar) - m * t) *
+      (1 * t - (Real.tanh (νStar + t) - Real.tanh νStar))
+    rw [hξ_eq]
+    have hfac :
+        ((1 / Real.cosh ξ ^ 2) * t - m * t) * (1 * t - (1 / Real.cosh ξ ^ 2) * t) =
+          (1 / Real.cosh ξ ^ 2 - m) * (1 - 1 / Real.cosh ξ ^ 2) * t ^ 2 := by ring
+    rw [hfac]
+    exact mul_nonneg (mul_nonneg (sub_nonneg.mpr hm_le) (sub_nonneg.mpr hhi)) (sq_nonneg t)
+/-- Coordinatewise shifted normalized nonlinearity $\tilde{\phi}_i(\nu_i - \nu_i^*)$ for the
+shifted nonlinearity $t \mapsto \varphi(\nu_i^* + t) - \varphi(\nu_i^*)$. -/
+noncomputable def shiftedNormalizedVecAct (φ : ℝ → ℝ) {nφ : ℕ} (νStar m r ν : Fin nφ → ℝ) :
+    Fin nφ → ℝ :=
+  fun i ↦ normalizedScalarAct (fun t ↦ φ (νStar i + t) - φ (νStar i)) (m i) (r i) (ν i - νStar i)
+theorem shiftedNormalizedVecAct_def (φ : ℝ → ℝ) {nφ : ℕ} (νStar m r ν : Fin nφ → ℝ) :
+    shiftedNormalizedVecAct φ νStar m r ν =
+      fun i ↦ normalizedScalarAct (fun t ↦ φ (νStar i + t) - φ (νStar i)) (m i) (r i)
+        (ν i - νStar i) := by rfl
+@[simp, grind =] theorem shiftedNormalizedVecAct_apply (φ : ℝ → ℝ) {nφ : ℕ}
+    (νStar m r ν : Fin nφ → ℝ) (i : Fin nφ) :
+    shiftedNormalizedVecAct φ νStar m r ν i =
+      normalizedScalarAct (fun t ↦ φ (νStar i + t) - φ (νStar i)) (m i) (r i)
+        (ν i - νStar i) := by rfl
+@[simp, grind =] theorem shiftedNormalizedVecAct_zero {φ : ℝ → ℝ} (hφ0 : φ 0 = 0) {nφ : ℕ}
+    (m r ν : Fin nφ → ℝ) :
+    shiftedNormalizedVecAct φ (0 : Fin nφ → ℝ) m r ν = normalizedVecAct φ m r ν := by
+  ext i
+  simp [hφ0]
+/-- If `ic.Nvb = 0` and `ic.φ 0 = 0`, then zero state induces `ic.preAct htri 0 = 0`. -/
+theorem IsolatedController.preAct_zero_eq_zero_of_nvb_zero {n₀ nᵤ nφ : ℕ}
+    (ic : IsolatedController n₀ nᵤ nφ) (htri : IsStrictLowerTriangular ic.Nvw)
+    (hvb : ic.Nvb = 0) (hφ0 : ic.φ 0 = 0) : ic.preAct htri 0 = 0 := by
+  ext i
+  induction hlt : i.1 using Nat.strong_induction_on generalizing i with
+  | ind m ih =>
+    rw [ic.preAct_apply_eq_sum_lt htri 0 i, Matrix.mulVec_zero, Pi.zero_apply, zero_add]
+    have hvb_i : ic.Nvb i = 0 := by rw [hvb]; rfl
+    rw [hvb_i, add_zero]
+    exact Finset.sum_eq_zero fun j _ ↦ by
+      have hj := ih j.1 (hlt ▸ j.2) ⟨j.1, j.2.trans i.2⟩ rfl
+      simp [hj, hφ0]
+/-- If `ic.Nub = 0`, `ic.Nvb = 0`, and `ic.φ 0 = 0`, then `ic.eval htri 0 = 0`. -/
+theorem IsolatedController.eval_zero_eq_zero_of_zero_biases {n₀ nᵤ nφ : ℕ}
+    (ic : IsolatedController n₀ nᵤ nφ) (htri : IsStrictLowerTriangular ic.Nvw)
+    (hub : ic.Nub = 0) (hvb : ic.Nvb = 0) (hφ0 : ic.φ 0 = 0) : ic.eval htri 0 = 0 := by
+  have hpre := ic.preAct_zero_eq_zero_of_nvb_zero htri hvb hφ0
+  have hpost : ic.postAct htri 0 = 0 := by
+    rw [ic.postAct_eq_multidimAct, hpre]
+    exact multidimAct_zero_of_map_zero hφ0 nφ
+  rw [ic.eval_eq htri 0, Matrix.mulVec_zero, hpost, Matrix.mulVec_zero, zero_add, zero_add, hub]
+/-- Closed-loop evaluation and normalized sector certificate for equilibrium-shifted isolated
+$\tanh$ with arbitrary biases satisfying `ic.eval htri 0 = 0`. -/
 theorem IsolatedController.loopTransform_eval_and_sector {n₀ nᵤ nφ : ℕ}
     (ic : IsolatedController n₀ nᵤ nφ) (htri : IsStrictLowerTriangular ic.Nvw)
-    (hφ : ic.φ = Real.tanh) (hub : ic.Nub = 0) (hvb : ic.Nvb = 0)
-    {zMin zMax Z : Fin n₀ → ℝ} (hZ : Z ∈ hypercubeSet zMin zMax) :
-    let mφ := tanhSectorLowerVec (ic.preActLower zMin zMax) (ic.preActUpper zMin zMax)
-    let rφ := tanhSectorUpperVec nφ; let B := loopTransformMap ic.linearBlock mφ rφ
-    let ν := ic.preAct htri Z; let x := normalizedVecAct ic.φ mφ rφ ν
+    (hφ : ic.φ = Real.tanh) {zMin zMax Z : Fin n₀ → ℝ}
+    (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax)
+    (heq0 : ic.eval htri 0 = 0) (hZ : Z ∈ hypercubeSet zMin zMax) :
+    let νStar := ic.preAct htri 0
+    let mφ := shiftedTanhSectorLowerVec νStar (ic.preActLower zMin zMax)
+      (ic.preActUpper zMin zMax)
+    let rφ := tanhSectorUpperVec nφ
+    let B := loopTransformMap ic.linearBlock mφ rφ
+    let Δν := ic.preAct htri Z - νStar
+    let x := shiftedNormalizedVecAct ic.φ νStar mφ rφ (ic.preAct htri Z)
     ic.eval htri Z = B.tildeNuz *ᵥ Z + B.tildeNux *ᵥ x ∧
-      ν = B.tildeNvz *ᵥ Z + B.tildeNvx *ᵥ x ∧ (∀ i, |x i| ≤ |ν i|) ∧
+      Δν = B.tildeNvz *ᵥ Z + B.tildeNvx *ᵥ x ∧ (∀ i, |x i| ≤ |Δν i|) ∧
       ∀ lam : Fin nφ → ℝ, (∀ i, 0 ≤ lam i) →
-        0 ≤ dotProduct (Sum.elim ν x) (normalizedSectorMatrix lam *ᵥ Sum.elim ν x) := by
-  dsimp only; let rφ := tanhSectorUpperVec nφ
-  let mφ := tanhSectorLowerVec (ic.preActLower zMin zMax) (ic.preActUpper zMin zMax)
-  have hmr : ∀ i, mφ i < rφ i := fun _ ↦ by simp [mφ, rφ, tanhSectorLower_lt_one]
+        0 ≤ dotProduct (Sum.elim Δν x) (normalizedSectorMatrix lam *ᵥ Sum.elim Δν x) := by
+  dsimp only
+  let νStar := ic.preAct htri 0
+  let rφ := tanhSectorUpperVec nφ
+  let mφ := shiftedTanhSectorLowerVec νStar (ic.preActLower zMin zMax) (ic.preActUpper zMin zMax)
+  have hmr : ∀ i, mφ i < rφ i := fun i ↦ by
+    simp [mφ, rφ, shiftedTanhSectorLowerVec_def, shiftedTanhSectorLower_lt_one]
   have hU := isUnit_one_sub_C4_of_strictLowerTriangular (N := ic.linearBlock)
     (by simpa using htri) mφ rφ
-  obtain ⟨hnl, hlin⟩ := loopTransform_equiv ic.linearBlock ic.φ hmr hU Z
-    (ic.eval htri Z) (ic.preAct htri Z) (ic.postAct htri Z)
-    (normalizedVecAct ic.φ mφ rφ (ic.preAct htri Z))
-  have huν : ic.eval htri Z = ic.linearBlock.Nuz *ᵥ Z + ic.linearBlock.Nuw *ᵥ ic.postAct htri Z ∧
-      ic.preAct htri Z = ic.linearBlock.Nvz *ᵥ Z + ic.linearBlock.Nvw *ᵥ ic.postAct htri Z :=
-    ⟨by simpa [hub] using ic.eval_eq htri Z, by simpa [hvb] using ic.preAct_eq htri Z⟩
-  obtain ⟨hu_tilde, hν_tilde⟩ := (hlin ((hnl.mpr ⟨ic.postAct_eq_multidimAct htri Z, rfl⟩).1)).mp
-    huν
-  have hbnd := ic.preAct_mem_bounds htri (hφ ▸ Real.tanh_strictMono.monotone) hZ
-  have hsec : ∀ i, 0 ≤ (ic.φ (ic.preAct htri Z i) - mφ i * ic.preAct htri Z i) *
-      (rφ i * ic.preAct htri Z i - ic.φ (ic.preAct htri Z i)) := fun i ↦ by
-    rw [hφ]; exact (inScalarSector_iff.mp (inScalarSector_tanh_coordwise _ _ i))
-      (ic.preAct htri Z i) (hbnd i)
-  obtain ⟨habs, _, hquad⟩ := normalized_sector_quadForm_nonneg hmr hsec
-  exact ⟨hu_tilde, hν_tilde, habs, hquad⟩
-/-- Feedforward zero-bias $\tanh$ specialization of `loopTransform_eval_and_sector`. -/
+  let Δν := ic.preAct htri Z - νStar
+  let Δω := ic.postAct htri Z - ic.postAct htri 0
+  let x := shiftedNormalizedVecAct ic.φ νStar mφ rφ (ic.preAct htri Z)
+  have hΔω_eq : Δω = sectorRadius mφ rφ *ᵥ x + sectorCenter mφ rφ *ᵥ Δν := by
+    ext i
+    have hΔωi : Δω i = ic.φ (νStar i + Δν i) - ic.φ (νStar i) := by
+      simp [Δω, Δν, νStar, add_sub_cancel]
+    have hne : rφ i - mφ i ≠ 0 := sub_ne_zero.mpr (hmr i).ne'
+    have hsc : x i = (2 * Δω i - (mφ i + rφ i) * Δν i) / (rφ i - mφ i) := by
+      dsimp only [x]
+      rw [shiftedNormalizedVecAct_apply, normalizedScalarAct_def, hΔωi]
+      rfl
+    simp only [Pi.add_apply, sectorRadius_def, sectorCenter_def, Matrix.mulVec_diagonal]
+    rw [hsc]
+    field_simp [hne]
+    ring
+  obtain ⟨-, hlin⟩ := loopTransform_equiv ic.linearBlock ic.φ hmr hU Z
+    (ic.eval htri Z) Δν Δω x
+  have hsub := IsolatedController.linearBlock_sub_eq_of_isIsolatedResponse
+    (ic.isIsolatedResponse_eval htri Z) (ic.isIsolatedResponse_eval htri 0)
+  rw [heq0, sub_zero, sub_zero] at hsub
+  obtain ⟨hu_tilde, hν_tilde⟩ := (hlin hΔω_eq).mp hsub
+  have hbnd0 := ic.preAct_mem_bounds htri (hφ ▸ Real.tanh_strictMono.monotone) h0
+  have hbndZ := ic.preAct_mem_bounds htri (hφ ▸ Real.tanh_strictMono.monotone) hZ
+  have hsec : ∀ i, 0 ≤ ((ic.φ (νStar i + Δν i) - ic.φ (νStar i)) - mφ i * Δν i) *
+      (rφ i * Δν i - (ic.φ (νStar i + Δν i) - ic.φ (νStar i))) := fun i ↦ by
+    have hsec_i := inScalarSector_shifted_tanh (νStar := νStar i)
+      (νMin := ic.preActLower zMin zMax i) (νMax := ic.preActUpper zMin zMax i) (hbnd0 i)
+    rw [inScalarSector_iff] at hsec_i
+    have hΔν_mem : Δν i ∈ Set.Icc (ic.preActLower zMin zMax i - νStar i)
+        (ic.preActUpper zMin zMax i - νStar i) :=
+      ⟨sub_le_sub_right (hbndZ i).1 _, sub_le_sub_right (hbndZ i).2 _⟩
+    have hres := hsec_i (Δν i) hΔν_mem
+    simpa [hφ, mφ, rφ, shiftedTanhSectorLowerVec_def] using hres
+  have hcoord : ∀ i, |x i| ≤ |Δν i| ∧ 0 ≤ Δν i ^ 2 - x i ^ 2 := fun i ↦ by
+    have habs := (abs_normalizedScalarAct_le_abs (φ := fun t ↦ ic.φ (νStar i + t) - ic.φ (νStar i))
+      (hmr i) (hsec i)).1
+    have hsq : 0 ≤ Δν i ^ 2 - x i ^ 2 := by
+      have h' : x i ^ 2 ≤ Δν i ^ 2 := sq_le_sq.mpr habs
+      linarith
+    exact ⟨habs, hsq⟩
+  refine ⟨hu_tilde, hν_tilde, fun i ↦ (hcoord i).1, fun lam hlam ↦ ?_⟩
+  rw [normalizedSectorMatrix_quadForm_eq]
+  exact Finset.sum_nonneg fun i _ ↦ mul_nonneg (hlam i) (hcoord i).2
+/-- Feedforward equilibrium-shifted $\tanh$ specialization of `loopTransform_eval_and_sector`. -/
 theorem FeedforwardController.loopTransform_eval_and_sector {n₀ nᵤ ℓ : ℕ}
     (nn : FeedforwardController n₀ nᵤ ℓ) (hφ : nn.φ = Real.tanh)
-    (hb : ∀ i, nn.b i = 0) (hbOut : nn.bOut = 0)
-    {zMin zMax Z : Fin n₀ → ℝ} (hZ : Z ∈ hypercubeSet zMin zMax) :
-    let mφ := tanhSectorLowerVec (nn.toIsolated.preActLower zMin zMax)
+    {zMin zMax Z : Fin n₀ → ℝ} (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax)
+    (heq0 : nn.eval 0 = 0) (hZ : Z ∈ hypercubeSet zMin zMax) :
+    let νStar := nn.stackedPreAct 0
+    let mφ := shiftedTanhSectorLowerVec νStar (nn.toIsolated.preActLower zMin zMax)
       (nn.toIsolated.preActUpper zMin zMax)
     let rφ := tanhSectorUpperVec nn.totalNeurons
     let B := loopTransformMap nn.toIsolated.linearBlock mφ rφ
-    let ν := nn.stackedPreAct Z; let x := normalizedVecAct nn.φ mφ rφ ν
+    let Δν := nn.stackedPreAct Z - νStar
+    let x := shiftedNormalizedVecAct nn.φ νStar mφ rφ (nn.stackedPreAct Z)
     nn.eval Z = B.tildeNuz *ᵥ Z + B.tildeNux *ᵥ x ∧
-      ν = B.tildeNvz *ᵥ Z + B.tildeNvx *ᵥ x ∧ (∀ i, |x i| ≤ |ν i|) ∧
+      Δν = B.tildeNvz *ᵥ Z + B.tildeNvx *ᵥ x ∧ (∀ i, |x i| ≤ |Δν i|) ∧
       ∀ lam : Fin nn.totalNeurons → ℝ, (∀ i, 0 ≤ lam i) →
-        0 ≤ dotProduct (Sum.elim ν x) (normalizedSectorMatrix lam *ᵥ Sum.elim ν x) := by
-  obtain ⟨hub, hvb⟩ := nn.toIsolated_zero_biases hb hbOut
+        0 ≤ dotProduct (Sum.elim Δν x) (normalizedSectorMatrix lam *ᵥ Sum.elim Δν x) := by
+  have heq0' : nn.toIsolated.eval nn.isStrictLowerTriangular_toIsolated 0 = 0 := by
+    rw [nn.toIsolated_eval_eq]; exact heq0
   simpa only [nn.toIsolated_φ, nn.toIsolated_eval_eq, nn.toIsolated_preAct_eq] using
     nn.toIsolated.loopTransform_eval_and_sector nn.isStrictLowerTriangular_toIsolated
-      (nn.toIsolated_φ.trans hφ) hub hvb hZ
+      (nn.toIsolated_φ.trans hφ) h0 heq0' hZ
 end Papers.arxiv_2511_11997

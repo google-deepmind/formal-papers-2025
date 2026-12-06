@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -59,9 +59,9 @@ instantiate the theorem on analytic Fourier jets and cosine series.
 
 ## Source correspondence
 
-* Equation `\eqref{eq:kawahara_hyperbolic}`: five-component energy-conservative hyperbolic
+* Equation (3.35): five-component energy-conservative hyperbolic
   approximation to the Kawahara equation with $f(q_0) = q_0^2 / 2$.
-* `\ref{thm:convergence_kawahara}` (smooth entropy solution witness infrastructure): provides
+* Theorem 3.3 (smooth entropy solution witness infrastructure): provides
   $\tau$-uniform smooth $2\pi$-periodic solutions initialized at
   $(u_0, \partial_x u_0, \dots, \partial_x^4 u_0)$ on a common time interval $[0, T_0]$.
 

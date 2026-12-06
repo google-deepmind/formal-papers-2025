@@ -18,23 +18,24 @@ public import TauCeti.Topology.PL.Map
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Multiparametric Linear Programming and Critical-Region Partitions (`arXiv:2508.01100`, Sec. 2.3)
 
-Formalization of general multiparametric optimization (`eq: mpproblem`), multiparametric linear
-programs (`eq: mpLPproblem`), KKT optimality characterization bridged to
+Formalization of general multiparametric optimization (Eq. (5)), multiparametric linear
+programs (Eq. (6)), KKT optimality characterization bridged to
 `Optimization.NonlinearProgram` and `LinearProgramming.IsUnrestrictedIneqDualFeasible`, and
-explicit piecewise-affine critical-region partitions (`eq: mpSol`) on `TauCeti.IsConvexPolyhedron`
+explicit piecewise-affine critical-region partitions (Eq. (7)) on `TauCeti.IsConvexPolyhedron`
 and `TauCeti.IsPiecewiseAffineOn`.
 
 ## Main declarations
 
 - `GeneralMPProblem`, `GeneralMPProblem.IsFeasible`, `GeneralMPProblem.optVal`: general
-  multiparametric program (`eq: mpproblem`).
+  multiparametric program (Eq. (5)).
 - `MPLPProblem`, `MPLPProblem.paramSet`, `MPLPProblem.isConvexPolyhedron_paramSet`,
   `MPLPProblem.IsPrimalFeasible`, `MPLPProblem.obj`, `MPLPProblem.IsPrimalOptimal`,
-  `MPLPProblem.optVal`: multiparametric linear program (`eq: mpLPproblem`) and polyhedrality of
+  `MPLPProblem.optVal`: multiparametric linear program (Eq. (6)) and polyhedrality of
   `Θ`.
 - `MPLPProblem.IsKKTPoint`, `MPLPProblem.toNonlinearProgram`,
   `MPLPProblem.isKKTPoint_iff_nonlinearProgram`, `MPLPProblem.weak_duality`,
@@ -45,30 +46,29 @@ and `TauCeti.IsPiecewiseAffineOn`.
   `CriticalRegionPiece.isConvexPolyhedron_region`, `CriticalRegionPiece.affineMap`,
   `IsCriticalRegionPartition`, `isPiecewiseAffineOn_of_criticalPartition`,
   `optVal_eq_eval_on_criticalRegion`: critical-region polytopes, `TauCeti.IsPiecewiseAffineOn`
-  explicit policy representation (`eq: mpSol`), and value evaluation.
+  explicit policy representation (Eq. (7)), and value evaluation.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2508.01100`), Section 2.3 (`\eqref{eq:
-  mpproblem}`, `\eqref{eq: mpLPproblem}`, `\eqref{eq: mpSol}`).
+- `main.tex` (`arXiv:2508.01100`), Section 2.3 (Eq. (5), Eq. (6), Eq. (7)).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators
 
 namespace Papers.arxiv_2508_01100
 
-/-! ### 1. General Multiparametric Programming (`eq: mpproblem`) -/
+/-! ### 1. General Multiparametric Programming (Eq. (5)) -/
 
 section GeneralMP
 
-/-- General multiparametric optimization problem (`eq: mpproblem`):
+/-- General multiparametric optimization problem (Eq. (5)):
 `J^*(θ) = min { f x θ | g k x θ ≤ 0 ∀ k, θ ∈ Θ }`. -/
 structure GeneralMPProblem (ιx ιθ ιg : Type*) where
   /-- Parametric objective `f(x, θ)`. -/
@@ -83,7 +83,7 @@ namespace GeneralMPProblem
 variable {ιx ιθ ιg : Type*}
 
 /-- Feasibility of `(θ, x)` for `GeneralMPProblem`. -/
-def IsFeasible (P : GeneralMPProblem ιx ιθ ιg) (θ : ιθ → ℝ) (x : ιx → ℝ) : Prop :=
+@[expose] def IsFeasible (P : GeneralMPProblem ιx ιθ ιg) (θ : ιθ → ℝ) (x : ιx → ℝ) : Prop :=
   θ ∈ P.Theta ∧ ∀ k : ιg, P.g k x θ ≤ 0
 
 lemma isFeasible_def (P : GeneralMPProblem ιx ιθ ιg) (θ : ιθ → ℝ) (x : ιx → ℝ) :
@@ -94,7 +94,7 @@ theorem isFeasible_iff {P : GeneralMPProblem ιx ιθ ιg} {θ : ιθ → ℝ} {
     P.IsFeasible θ x ↔ θ ∈ P.Theta ∧ ∀ k : ιg, P.g k x θ ≤ 0 := Iff.rfl
 
 /-- Parametric optimal value function `J^*(θ)`. -/
-noncomputable def optVal (P : GeneralMPProblem ιx ιθ ιg) (θ : ιθ → ℝ) : ℝ :=
+@[expose] noncomputable def optVal (P : GeneralMPProblem ιx ιθ ιg) (θ : ιθ → ℝ) : ℝ :=
   sInf ((fun x ↦ P.f x θ) '' {x | P.IsFeasible θ x})
 
 lemma optVal_def (P : GeneralMPProblem ιx ιθ ιg) (θ : ιθ → ℝ) :
@@ -104,11 +104,11 @@ end GeneralMPProblem
 
 end GeneralMP
 
-/-! ### 2. Multiparametric Linear Programming (`eq: mpLPproblem`) -/
+/-! ### 2. Multiparametric Linear Programming (Eq. (6)) -/
 
 section MPLP
 
-/-- Multiparametric linear program (`eq: mpLPproblem`):
+/-- Multiparametric linear program (Eq. (6)):
 `min { cᵀ x + θᵀ Hᵀ x | A x ≤ b + F θ, A_eq x = b_eq + F_eq θ, A_θ θ ≤ b_θ }`. -/
 structure MPLPProblem (ιx ιθ m s r : Type*) where
   /-- Linear cost vector `c`. -/
@@ -136,8 +136,8 @@ namespace MPLPProblem
 
 variable {ιx ιθ m s r : Type*}
 
-/-- Parameter polytope `Θ = {θ | A_θ θ ≤ b_θ}` (`eq: mpLPproblem`). -/
-def paramSet [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r) : Set (ιθ → ℝ) :=
+/-- Parameter polytope `Θ = {θ | A_θ θ ≤ b_θ}` (Eq. (6)). -/
+@[expose] def paramSet [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r) : Set (ιθ → ℝ) :=
   {θ | ∀ k : r, (P.Aθ *ᵥ θ) k ≤ P.bθ k}
 
 lemma paramSet_def [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r) :
@@ -167,7 +167,7 @@ theorem isConvexPolyhedron_paramSet [Fintype ιθ] [Finite r] (P : MPLPProblem �
   exact TauCeti.isConvexPolyhedron_setOf_forall (affineHalfspaceFun P.Aθ P.bθ)
 
 /-- Constraint-only feasibility of `x` at parameter `θ` (without checking `θ ∈ P.paramSet`). -/
-def IsConstraintsFeasible [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r)
+@[expose] def IsConstraintsFeasible [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r)
     (θ : ιθ → ℝ) (x : ιx → ℝ) : Prop :=
   (∀ i : m, (P.A *ᵥ x) i ≤ P.b i + (P.F *ᵥ θ) i) ∧
     (∀ j : s, (P.Aeq *ᵥ x) j = P.beq j + (P.Feq *ᵥ θ) j)
@@ -186,7 +186,7 @@ theorem isConstraintsFeasible_iff [Fintype ιx] [Fintype ιθ] {P : MPLPProblem 
         (∀ j : s, (P.Aeq *ᵥ x) j = P.beq j + (P.Feq *ᵥ θ) j) := Iff.rfl
 
 /-- Full primal feasibility of `(θ, x)` for `MPLPProblem` (`θ ∈ Θ` and linear constraints hold). -/
-def IsPrimalFeasible [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r)
+@[expose] def IsPrimalFeasible [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r)
     (θ : ιθ → ℝ) (x : ιx → ℝ) : Prop :=
   θ ∈ P.paramSet ∧ P.IsConstraintsFeasible θ x
 
@@ -200,7 +200,7 @@ theorem isPrimalFeasible_iff [Fintype ιx] [Fintype ιθ] {P : MPLPProblem ιx �
     P.IsPrimalFeasible θ x ↔ θ ∈ P.paramSet ∧ P.IsConstraintsFeasible θ x := Iff.rfl
 
 /-- Parametric objective `cᵀ x + θᵀ Hᵀ x` of `MPLPProblem`. -/
-def obj [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r)
+@[expose] def obj [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r)
     (θ : ιθ → ℝ) (x : ιx → ℝ) : ℝ :=
   P.c ⬝ᵥ x + θ ⬝ᵥ (P.Hᵀ *ᵥ x)
 
@@ -222,7 +222,7 @@ theorem obj_eq_dotProduct [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ
   rw [obj_apply, hswap, add_dotProduct]
 
 /-- Primal optimality of `x` at parameter `θ` for `MPLPProblem`. -/
-def IsPrimalOptimal [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r)
+@[expose] def IsPrimalOptimal [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r)
     (θ : ιθ → ℝ) (x : ιx → ℝ) : Prop :=
   P.IsPrimalFeasible θ x ∧ ∀ x', P.IsPrimalFeasible θ x' → P.obj θ x ≤ P.obj θ x'
 
@@ -238,7 +238,7 @@ theorem isPrimalOptimal_iff [Fintype ιx] [Fintype ιθ] {P : MPLPProblem ιx ι
       P.IsPrimalFeasible θ x ∧ ∀ x', P.IsPrimalFeasible θ x' → P.obj θ x ≤ P.obj θ x' := Iff.rfl
 
 /-- Parametric optimal value function `z(θ)` of `MPLPProblem`. -/
-noncomputable def optVal [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r)
+@[expose] noncomputable def optVal [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r)
     (θ : ιθ → ℝ) : ℝ :=
   sInf ((P.obj θ ·) '' {x | P.IsPrimalFeasible θ x})
 
@@ -249,15 +249,15 @@ theorem IsPrimalOptimal.optVal_eq [Fintype ιx] [Fintype ιθ] {P : MPLPProblem 
     {θ : ιθ → ℝ} {x : ιx → ℝ} (hopt : P.IsPrimalOptimal θ x) :
     P.optVal θ = P.obj θ x := by
   rw [optVal_def]
-  refine le_antisymm ?_ (le_csInf ⟨P.obj θ x, x, hopt.1, rfl⟩ ?_)
+  refine le_antisymm ?_ (le_csInf ⟨P.obj θ x, x, hopt.left, rfl⟩ ?_)
   · have hBdd : BddBelow ((P.obj θ ·) '' {x' | P.IsPrimalFeasible θ x'}) :=
-      ⟨P.obj θ x, by rintro _ ⟨x', hx', rfl⟩; exact hopt.2 x' hx'⟩
-    exact csInf_le hBdd ⟨x, hopt.1, rfl⟩
+      ⟨P.obj θ x, by rintro _ ⟨x', hx', rfl⟩; exact hopt.right x' hx'⟩
+    exact csInf_le hBdd ⟨x, hopt.left, rfl⟩
   · rintro _ ⟨x', hx', rfl⟩
-    exact hopt.2 x' hx'
+    exact hopt.right x' hx'
 
 /-- Embed `MPLPProblem` into `GeneralMPProblem` with inequality family `m ⊕ s ⊕ s`. -/
-def toGeneralMPProblem [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r) :
+@[expose] def toGeneralMPProblem [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r) :
     GeneralMPProblem ιx ιθ (m ⊕ s ⊕ s) where
   f x θ := P.obj θ x
   g
@@ -291,7 +291,7 @@ theorem toGeneralMPProblem_optVal_eq [Fintype ιx] [Fintype ιθ]
 
 /-- Dual feasibility for `MPLPProblem` at `θ`: `0 ≤ μIneq` and Lagrangian stationarity
 `c + H θ + Aᵀ μIneq + A_eqᵀ μEq = 0`. -/
-def IsDualFeasible [Fintype ιθ] [Fintype m] [Fintype s]
+@[expose] def IsDualFeasible [Fintype ιθ] [Fintype m] [Fintype s]
     (P : MPLPProblem ιx ιθ m s r) (θ : ιθ → ℝ) (μIneq : m → ℝ) (μEq : s → ℝ) : Prop :=
   (∀ i : m, 0 ≤ μIneq i) ∧ P.c + P.H *ᵥ θ + P.Aᵀ *ᵥ μIneq + P.Aeqᵀ *ᵥ μEq = 0
 
@@ -307,7 +307,7 @@ theorem isDualFeasible_iff [Fintype ιθ] [Fintype m] [Fintype s]
       (∀ i : m, 0 ≤ μIneq i) ∧ P.c + P.H *ᵥ θ + P.Aᵀ *ᵥ μIneq + P.Aeqᵀ *ᵥ μEq = 0 := Iff.rfl
 
 /-- Dual objective value `-(μIneq ⬝ᵥ (b + F θ) + μEq ⬝ᵥ (b_eq + F_eq θ))` at `θ`. -/
-def dualObj [Fintype ιθ] [Fintype m] [Fintype s]
+@[expose] def dualObj [Fintype ιθ] [Fintype m] [Fintype s]
     (P : MPLPProblem ιx ιθ m s r) (θ : ιθ → ℝ) (μIneq : m → ℝ) (μEq : s → ℝ) : ℝ :=
   -(μIneq ⬝ᵥ (P.b + P.F *ᵥ θ) + μEq ⬝ᵥ (P.beq + P.Feq *ᵥ θ))
 
@@ -345,18 +345,18 @@ theorem weak_duality [Fintype ιx] [Fintype ιθ] [Fintype m] [Fintype s]
     {P : MPLPProblem ιx ιθ m s r} {θ : ιθ → ℝ} {x : ιx → ℝ} {μIneq : m → ℝ} {μEq : s → ℝ}
     (hp : P.IsConstraintsFeasible θ x) (hd : P.IsDualFeasible θ μIneq μEq) :
     P.dualObj θ μIneq μEq ≤ P.obj θ x := by
-  have hgap := P.primalObj_sub_dualObj_eq θ x μIneq μEq hd.2
+  have hgap := P.primalObj_sub_dualObj_eq θ x μIneq μEq hd.right
   have hEq : P.beq + P.Feq *ᵥ θ - P.Aeq *ᵥ x = 0 := by
     ext j
-    simp [hp.2 j]
+    simp [hp.right j]
   have hIneq : 0 ≤ μIneq ⬝ᵥ (P.b + P.F *ᵥ θ - P.A *ᵥ x) := by
-    refine Finset.sum_nonneg fun i _ ↦ mul_nonneg (hd.1 i) ?_
-    simp [hp.1 i]
+    refine Finset.sum_nonneg fun i _ ↦ mul_nonneg (hd.left i) ?_
+    simp [hp.left i]
   rw [hEq, dotProduct_zero, add_zero] at hgap
   linarith
 
 /-- Karush–Kuhn–Tucker optimality conditions `(x, μIneq, μEq)` for `MPLPProblem` at `θ`. -/
-def IsKKTPoint [Fintype ιx] [Fintype ιθ] [Fintype m] [Fintype s]
+@[expose] def IsKKTPoint [Fintype ιx] [Fintype ιθ] [Fintype m] [Fintype s]
     (P : MPLPProblem ιx ιθ m s r) (θ : ιθ → ℝ) (x : ιx → ℝ)
     (μIneq : m → ℝ) (μEq : s → ℝ) : Prop :=
   P.IsPrimalFeasible θ x ∧ P.IsDualFeasible θ μIneq μEq ∧
@@ -379,7 +379,7 @@ theorem isKKTPoint_iff [Fintype ιx] [Fintype ιθ] [Fintype m] [Fintype s]
 
 /-- Canonical `Optimization.NonlinearProgram` (`PaperLib.Optimization.NonlinearProgramming`)
 representing `P` at fixed parameter `θ`. -/
-def toNonlinearProgram [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r)
+@[expose] def toNonlinearProgram [Fintype ιx] [Fintype ιθ] (P : MPLPProblem ιx ιθ m s r)
     (θ : ιθ → ℝ) : Optimization.NonlinearProgram (ιx → ℝ) s m where
   obj x := P.obj θ x
   eqCon j x := (P.Aeq *ᵥ x) j - (P.beq j + (P.Feq *ᵥ θ) j)
@@ -503,17 +503,17 @@ theorem isPrimalOptimal_of_isKKTPoint [Fintype ιx] [Fintype ιθ] [Fintype m] [
     (hkkt : P.IsKKTPoint θ x μIneq μEq) :
     P.IsPrimalOptimal θ x ∧ P.obj θ x = P.dualObj θ μIneq μEq := by
   rcases hkkt with ⟨hp, hd, hcs⟩
-  have hgap := P.primalObj_sub_dualObj_eq θ x μIneq μEq hd.2
+  have hgap := P.primalObj_sub_dualObj_eq θ x μIneq μEq hd.right
   have hIneqZero : μIneq ⬝ᵥ (P.b + P.F *ᵥ θ - P.A *ᵥ x) = 0 := by
     rw [dotProduct]
     exact Finset.sum_eq_zero fun i _ ↦ hcs i
   have hEqZero : P.beq + P.Feq *ᵥ θ - P.Aeq *ᵥ x = 0 := by
     ext j
-    simp [hp.2.2 j]
+    simp [hp.right.right j]
   rw [hIneqZero, hEqZero, dotProduct_zero, add_zero, sub_eq_zero] at hgap
   refine ⟨⟨hp, fun x' hx' ↦ ?_⟩, hgap⟩
   rw [hgap]
-  exact P.weak_duality hx'.2 hd
+  exact P.weak_duality hx'.right hd
 
 /-- **KKT necessity for `MPLPProblem`**: over `ℝ`, every primal optimal point `x` at `θ` admits
 KKT multipliers `(μIneq, μEq)` via `LinearProgramming.UnrestrictedDual`. -/
@@ -540,9 +540,9 @@ theorem exists_isKKTPoint_of_isPrimalOptimal [Fintype ιx] [Fintype ιθ] [Finty
     · rintro ⟨hA, hE⟩
       exact ⟨hA, fun j ↦ (hE j).ge, fun j ↦ (hE j).le⟩
   have hUnrOpt : LinearProgramming.IsUnrestrictedIneqPrimalOptimal M rhs (P.c + P.H *ᵥ θ) x := by
-    refine ⟨(hM x).mpr hopt.1.2, fun x' hx' ↦ ?_⟩
+    refine ⟨(hM x).mpr hopt.left.right, fun x' hx' ↦ ?_⟩
     rw [← P.obj_eq_dotProduct, ← P.obj_eq_dotProduct]
-    exact hopt.2 x' ⟨hopt.1.1, (hM x').mp hx'⟩
+    exact hopt.right x' ⟨hopt.left.left, (hM x').mp hx'⟩
   obtain ⟨y, hyDual, hGapEq⟩ :=
     LinearProgramming.exists_isUnrestrictedIneqDualFeasible_of_isUnrestrictedIneqPrimalOptimal
       hUnrOpt
@@ -570,23 +570,23 @@ theorem exists_isKKTPoint_of_isPrimalOptimal [Fintype ιx] [Fintype ιθ] [Finty
     linarith
   have hCs : ∀ i : m, μIneq i * ((P.b + P.F *ᵥ θ) i - (P.A *ᵥ x) i) = 0 := by
     have hcsAll := (LinearProgramming.unrestrictedIneq_complementary_slackness_iff
-      ((hM x).mpr hopt.1.2) hyDual').mp hGapEq.symm
+      ((hM x).mpr hopt.left.right) hyDual').mp hGapEq.symm
     intro i
     have hi := hcsAll (.inl i)
     simp only [M, rhs, Matrix.fromRows_mulVec, Matrix.neg_mulVec, Sum.elim_inl,
       Pi.neg_apply] at hi
     linarith
-  exact ⟨μIneq, μEq, hopt.1, hDual, hCs⟩
+  exact ⟨μIneq, μEq, hopt.left, hDual, hCs⟩
 
 end MPLPProblem
 
 end MPLP
 
-/-! ### 4. Explicit Critical-Region Solution Map (`eq: mpSol`) -/
+/-! ### 4. Explicit Critical-Region Solution Map (Eq. (7)) -/
 
 section CriticalRegionPartition
 
-/-- Explicit critical-region affine solution piece (`eq: mpSol`): polyhedral critical region
+/-- Explicit critical-region affine solution piece (Eq. (7)): polyhedral critical region
 `CR^v = {θ | E^v θ ≤ f^v}` and affine primal decision map `x*(θ) = A^v θ + b^v`. -/
 structure CriticalRegionPiece (ιx ιθ mCR : Type*) where
   /-- Critical region inequality matrix `E^v`. -/
@@ -603,7 +603,7 @@ namespace CriticalRegionPiece
 variable {ιx ιθ mCR : Type*}
 
 /-- Polyhedral critical region `CR^v = {θ | E^v θ ≤ f^v}`. -/
-def region [Fintype ιθ] (piece : CriticalRegionPiece ιx ιθ mCR) : Set (ιθ → ℝ) :=
+@[expose] def region [Fintype ιθ] (piece : CriticalRegionPiece ιx ιθ mCR) : Set (ιθ → ℝ) :=
   {θ | ∀ i : mCR, (piece.E *ᵥ θ) i ≤ piece.f i}
 
 lemma region_def [Fintype ιθ] (piece : CriticalRegionPiece ιx ιθ mCR) :
@@ -635,7 +635,7 @@ theorem isConvexPolyhedron_region [Fintype ιθ] [Finite mCR]
   exact TauCeti.isConvexPolyhedron_setOf_forall (regionInequality piece.E piece.f)
 
 /-- Affine primal decision map `x*(θ) = A^v θ + b^v`. -/
-def eval [Fintype ιθ] (piece : CriticalRegionPiece ιx ιθ mCR) (θ : ιθ → ℝ) : ιx → ℝ :=
+@[expose] def eval [Fintype ιθ] (piece : CriticalRegionPiece ιx ιθ mCR) (θ : ιθ → ℝ) : ιx → ℝ :=
   piece.A *ᵥ θ + piece.b
 
 lemma eval_def [Fintype ιθ] (piece : CriticalRegionPiece ιx ιθ mCR) (θ : ιθ → ℝ) :
@@ -646,7 +646,7 @@ theorem eval_apply [Fintype ιθ] (piece : CriticalRegionPiece ιx ιθ mCR) (θ
     piece.eval θ = piece.A *ᵥ θ + piece.b := rfl
 
 /-- Bundled continuous affine map realizing `piece.eval`. -/
-noncomputable def affineMap [Fintype ιθ] (piece : CriticalRegionPiece ιx ιθ mCR) :
+@[expose] noncomputable def affineMap [Fintype ιθ] (piece : CriticalRegionPiece ιx ιθ mCR) :
     (ιθ → ℝ) →ᴬ[ℝ] (ιx → ℝ) :=
   (ContinuousLinearMap.pi fun i ↦
     ∑ j : ιθ, piece.A i j • ContinuousLinearMap.proj j).toContinuousAffineMap +
@@ -660,10 +660,10 @@ theorem affineMap_apply [Fintype ιθ] (piece : CriticalRegionPiece ιx ιθ mCR
 
 end CriticalRegionPiece
 
-/-- Explicit critical-region partition (`eq: mpSol`) of `P.paramSet`: `pieces v` cover
+/-- Explicit critical-region partition (Eq. (7)) of `P.paramSet`: `pieces v` cover
 `P.paramSet`, and on each `P.paramSet ∩ (pieces v).region`, `pol θ` agrees with
 `(pieces v).eval θ` and solves `P` optimally. -/
-def IsCriticalRegionPartition {ιx ιθ m s r V mCR : Type*} [Fintype ιx] [Fintype ιθ]
+@[expose] def IsCriticalRegionPartition {ιx ιθ m s r V mCR : Type*} [Fintype ιx] [Fintype ιθ]
     (P : MPLPProblem ιx ιθ m s r) (pieces : V → CriticalRegionPiece ιx ιθ mCR)
     (pol : (ιθ → ℝ) → (ιx → ℝ)) : Prop :=
   P.paramSet ⊆ (⋃ v : V, (pieces v).region) ∧
@@ -687,9 +687,9 @@ theorem isPiecewiseAffineOn_of_criticalPartition {ιx ιθ m s r V mCR : Type*}
     TauCeti.IsPiecewiseAffineOn pol P.paramSet := by
   refine TauCeti.isPiecewiseAffineOn_of_finite
     (A := fun v ↦ (pieces v).affineMap)
-    (fun v ↦ (pieces v).isConvexPolyhedron_region) hpart.1 fun v θ hθ ↦ ?_
+    (fun v ↦ (pieces v).isConvexPolyhedron_region) hpart.left fun v θ hθ ↦ ?_
   rw [CriticalRegionPiece.affineMap_apply]
-  exact (hpart.2 v θ hθ).1
+  exact (hpart.right v θ hθ).left
 
 /-- On any critical region `v`, `P.optVal θ = (P.c + P.H θ) ⬝ᵥ (A^v θ + b^v)`. -/
 theorem optVal_eq_eval_on_criticalRegion {ιx ιθ m s r V mCR : Type*}
@@ -698,8 +698,19 @@ theorem optVal_eq_eval_on_criticalRegion {ιx ιθ m s r V mCR : Type*}
     {pol : (ιθ → ℝ) → (ιx → ℝ)} (hpart : IsCriticalRegionPartition P pieces pol)
     {v : V} {θ : ιθ → ℝ} (hθ : θ ∈ P.paramSet ∩ (pieces v).region) :
     P.optVal θ = (P.c + P.H *ᵥ θ) ⬝ᵥ ((pieces v).A *ᵥ θ + (pieces v).b) := by
-  rw [(hpart.2 v θ hθ).2.optVal_eq, P.obj_eq_dotProduct, CriticalRegionPiece.eval_apply]
+  rw [(hpart.right v θ hθ).right.optVal_eq, P.obj_eq_dotProduct, CriticalRegionPiece.eval_apply]
 
 end CriticalRegionPartition
+
+attribute [nolint defsWithUnderscore]
+  GeneralMPProblem.f GeneralMPProblem.g GeneralMPProblem.Theta GeneralMPProblem.IsFeasible
+  GeneralMPProblem.optVal MPLPProblem.c MPLPProblem.H MPLPProblem.A MPLPProblem.b MPLPProblem.F
+  MPLPProblem.Aeq MPLPProblem.beq MPLPProblem.Feq MPLPProblem.Aθ MPLPProblem.bθ
+  MPLPProblem.paramSet MPLPProblem.IsConstraintsFeasible MPLPProblem.IsPrimalFeasible
+  MPLPProblem.obj MPLPProblem.IsPrimalOptimal MPLPProblem.optVal MPLPProblem.toGeneralMPProblem
+  MPLPProblem.IsDualFeasible MPLPProblem.dualObj MPLPProblem.IsKKTPoint
+  MPLPProblem.toNonlinearProgram CriticalRegionPiece.E CriticalRegionPiece.f CriticalRegionPiece.A
+  CriticalRegionPiece.b CriticalRegionPiece.region CriticalRegionPiece.eval
+  CriticalRegionPiece.affineMap IsCriticalRegionPartition
 
 end Papers.arxiv_2508_01100

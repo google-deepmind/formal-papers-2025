@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Figure 3.1 Pentagon Subfigures Mid: Six-Vertex Triangulation & Bottom-Center Chamber
 
-Middle module for Figure 3.1 bottom-center (`\label{fig:pentagons}`, `main.tex:1105-1170`) from
+Middle module for Figure 3.1 bottom-center (`main.tex:1105-1170`) from
 Feliu, Ferrer, and Telek (`arXiv:2512.07373 (v3)`), classifying the 18 full-dimensional simplices
 of `pentagonSixPosSupport` and establishing interior containment for the repaired negative support
 `pentagonBottomCenterNegSupport` inside `pentagonBottomCenterCell`.

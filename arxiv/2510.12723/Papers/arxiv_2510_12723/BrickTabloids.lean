@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Data.PNat.Basic
 /-!
 # Brick and Polybrick Tabloids
 
-Formalizes the tabloid structures of Section 6.1-6.4 of `arXiv:2510.12723` (`psymTM_draft7.tex`,
+Formalizes the tabloid structures of Section 6.1-6.4 of `arXiv:2510.12723v1` (`psymTM_draft7.tex`,
 lines 1555-3139) on `Composition`, `Nat.Partition`, `PolyComp`, and `PolyType`:
 
 - Classical brick tabloids (`BrickTabloid`, `OrderedBrickTabloid`) and `partitionRows`, including
@@ -482,7 +482,7 @@ theorem lastProd_eq_prod_lastSize {n : ℕ} {σ τ : PolyType n} (T : SimplePoly
     T.lastProd = ∏ i : Fin σ.toPolyComp.blocks.length,
       (PolyComp.ofComposition (T.rowTilings i)).lastSize := by
   refine Finset.prod_congr rfl fun i _ ↦ ?_
-  rw [PolyComp.lastSize_eq_getLast _
+  rw [PolyComp.lastSize_eq_getLast (PolyComp.ofComposition (T.rowTilings i))
     (PolyComp.blocks_nonempty_of_pos σ.toPolyComp.blocks[i].deg.pos _)]
   simp only [List.getLast_eq_getElem, PolyComp.ofComposition_blocks, List.length_pmap,
     List.getElem_pmap, PolyBlock.size_def, PNat.val_ofNat, mul_one]; rfl
@@ -730,13 +730,13 @@ def IsHDouble {n : ℕ} {σ τ : PolyType n} (T : DoublePolybrick σ τ) : Prop 
 
 /-- Defining formula for `DoublePolybrick.ell1`. -/
 theorem ell1_def {n : ℕ} {σ τ : PolyType n} (T : DoublePolybrick σ τ) :
-    T.ell1 = ∑ i : Fin σ.toPolyComp.blocks.length, ((T.rows i).filter (!·.isDouble)).length := by
-  rfl
+    T.ell1 = ∑ i : Fin σ.toPolyComp.blocks.length, ((T.rows i).filter (!·.isDouble)).length :=
+  by rfl
 
 /-- Defining formula for `DoublePolybrick.ell2`. -/
 theorem ell2_def {n : ℕ} {σ τ : PolyType n} (T : DoublePolybrick σ τ) :
-    T.ell2 = ∑ i : Fin σ.toPolyComp.blocks.length, ((T.rows i).filter (·.isDouble)).length := by
-  rfl
+    T.ell2 = ∑ i : Fin σ.toPolyComp.blocks.length, ((T.rows i).filter (·.isDouble)).length :=
+  by rfl
 
 /-- Unfolding characterization of `DoublePolybrick.IsEDouble`. -/
 theorem isEDouble_iff {n : ℕ} {σ τ : PolyType n} {T : DoublePolybrick σ τ} :

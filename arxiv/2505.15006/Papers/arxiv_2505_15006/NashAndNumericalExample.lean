@@ -13,6 +13,8 @@ module
 public import PaperLib.Optimization.MonotoneOperator.ResolventCalculus
 public import Papers.arxiv_2505_15006.QuasiVariationalInequalities
 
+import Mathlib.Analysis.Convex.Continuous
+
 /-!
 # Applications to Nash Games and Numerical Example (Sections 5 and 6)
 
@@ -44,36 +46,50 @@ Computation of Set-Valued Lur'e Dynamical Systems* (`arXiv:2505.15006`):
      `ex6F`).
    - Verification of maximal monotonicity (`ex6_isMaximalMonotone_F`), standing Assumptions 1–3
      with $P = I$ and $L_f = 10$ (`ex6_assumptions_1_2_3`), uniqueness of the equilibrium
-     $x^* = (0, 0)$ (`ex6_zero_is_unique_equilibrium`), and strong convergence of Algorithm 1 to
-     $(0, 0)$ from any initial state including $x_0 = (1, 2)^\top$ (`ex6_alg1_converges_to_zero`).
+     $x^* = (0, 0)$ (`ex6_zero_is_unique_equilibrium`), strong convergence of Algorithm 1 to
+     $(0, 0)$ for $0 < \gamma < 0.1$ (`ex6_alg1_converges_to_zero`,
+     `ex6_alg1_converges_to_zero_at_one_twentieth`), and divergence at the printed value
+     $\gamma = 0.5$ from $x_0 = (1, 2)^\top$ (`ex6_alg1_diverges_at_half`).
 
 ## Main declarations
 
 - `IsNashQuasiEquilibrium`, `blockDiagOp`, `isPosSemidef_blockDiagOp`,
   `example1_separable_nashQuasiEquilibrium_iff_qvi`.
 - `subdifferentialProd`, `example2_isMaximalMonotone_subdifferentialProd`,
+  `example2_isMaximalMonotone_subdifferentialProd_of_finiteDimensional`,
   `example2_composite_nashQuasiEquilibrium_iff_inclusion`,
   `example2_bilinear_nashQuasiEquilibrium_iff_lureInclusion`.
 - `ex6f`, `ex6D`, `ex6Sign`, `ex6F`, `ex6_isMaximalMonotone_F`, `ex6_assumptions_1_2_3`,
-  `ex6_zero_is_unique_equilibrium`, `ex6_alg1_converges_to_zero`.
+  `ex6_zero_is_unique_equilibrium`, `ex6_alg1_converges_to_zero`,
+  `ex6_alg1_converges_to_zero_at_one_twentieth`, `ex6_alg1_diverges_at_half`.
 
 ## Source correspondence
 
 Anchored to `Khanh_Khiet_2025.tex`
-(`arXiv:2505.15006`, Sections 5–6):
+(`arXiv:2505.15006v1`, Sections 5–6):
 - Definition 2: `IsNashQuasiEquilibrium`.
 - Example 1 (Section 5): `blockDiagOp`, `isPosSemidef_blockDiagOp`,
   `example1_separable_nashQuasiEquilibrium_iff_qvi`.
-- Example 2 (Section 5, `\label{decompo}`–`\label{stat}`): `subdifferentialProd`,
+- Example 2 (Section 5, `Khanh_Khiet_2025.tex:738-773`): `subdifferentialProd`,
   `example2_isMaximalMonotone_subdifferentialProd`,
+  `example2_isMaximalMonotone_subdifferentialProd_of_finiteDimensional`,
   `example2_composite_nashQuasiEquilibrium_iff_inclusion`,
   `example2_bilinear_nashQuasiEquilibrium_iff_lureInclusion`.
-- Section 6 Numerical Example: `ex6f`, `ex6D`, `ex6Sign`, `ex6F`, `ex6_isMaximalMonotone_F`,
-  `ex6_assumptions_1_2_3`, `ex6_zero_is_unique_equilibrium`, `ex6_alg1_converges_to_zero`.
+- Section 6 Numerical Example (`Khanh_Khiet_2025.tex:775-822`): `ex6f`, `ex6D`, `ex6Sign`,
+  `ex6F`, `ex6_isMaximalMonotone_F`, `ex6_assumptions_1_2_3`, `ex6_zero_is_unique_equilibrium`,
+  `ex6_alg1_converges_to_zero`, `ex6_alg1_converges_to_zero_at_one_twentieth`,
+  `ex6_alg1_diverges_at_half`.
 
 ## Formalization Notes
 
-None.
+- `example2_isMaximalMonotone_subdifferentialProd` generalizes Example 2 from $\mathbb{R}^n$ to
+  general real Hilbert spaces $H_i$, where `Continuous (h i)` is mathematically required; on
+  finite-dimensional spaces, `example2_isMaximalMonotone_subdifferentialProd_of_finiteDimensional`
+  derives continuity automatically from convexity on `Set.univ`.
+- In Section 6 (`Khanh_Khiet_2025.tex:808`), the manuscript prints $\gamma = 0.5$ with
+  $x_0 = (1, 2)^\top$, which violates the Theorem 1 bound $\gamma < (\|P\| L_f)^{-1}$ and fails to
+  converge (`ex6_alg1_diverges_at_half`), while `ex6_alg1_converges_to_zero` establishes
+  convergence for all $0 < \gamma < 0.1$ (e.g. $\gamma = 0.05$).
 -/
 
 public section
@@ -90,10 +106,22 @@ section NashGames
 /-- **Definition 2**: a strategy profile $x = (x^i)_{i \in \iota}$ is a
 *Nash quasi-equilibrium* if for every player $i$, $x^i \in C^i(x^{-i})$ and $x^i$ minimizes
 $g_i(\cdot, x^{-i})$ over $C^i(x^{-i})$. -/
+@[nolint defsWithUnderscore]
 def IsNashQuasiEquilibrium {ι : Type*} [DecidableEq ι] {H : ι → Type*}
     (g : ι → (∀ j : ι, H j) → ℝ) (C : ∀ i : ι, (∀ j : ι, H j) → Set (H i))
     (x : ∀ j : ι, H j) : Prop :=
   ∀ i : ι, x i ∈ C i x ∧ IsMinOn (fun xi ↦ g i (Function.update x i xi)) (C i x) (x i)
+
+/-- Product constraint set $\prod_{i \in \iota} K_i$ in `PiLp 2 H`. -/
+@[nolint defsWithUnderscore]
+def prodConstraintSet {ι : Type*} {H : ι → Type*} (K : ∀ i : ι, Set (H i)) : Set (PiLp 2 H) :=
+  {z : PiLp 2 H | ∀ i : ι, z.ofLp i ∈ K i}
+
+/-- Product operator $z \mapsto (\mathrm{op}_i(z))_{i \in \iota}$ on `PiLp 2 H`. -/
+@[nolint defsWithUnderscore]
+def prodPlayerOp {ι : Type*} {H : ι → Type*} (op : ∀ i : ι, (∀ j : ι, H j) → H i)
+    (z : PiLp 2 H) : PiLp 2 H :=
+  WithLp.toLp 2 (fun i ↦ op i z.ofLp)
 
 section ProductHilbert
 
@@ -102,6 +130,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Diagonal block scaling operator $D = \mathrm{diag}(c_i)_{i \in \iota}$ on $\ell^2$-product
 Hilbert space `PiLp 2 H`. -/
+@[nolint defsWithUnderscore]
 noncomputable def blockDiagOp (c : ι → ℝ) : PiLp 2 H →L[ℝ] PiLp 2 H :=
   LinearMap.mkContinuous
     { toFun := fun x ↦ WithLp.toLp 2 (fun i ↦ c i • x.ofLp i)
@@ -144,6 +173,19 @@ theorem isPosSemidef_blockDiagOp {c : ι → ℝ} (hc : ∀ i : ι, 0 ≤ c i) :
   rw [blockDiagOp_apply, real_inner_smul_left, real_inner_self_eq_norm_sq]
   exact mul_nonneg (hc i) (sq_nonneg _)
 
+/-- Separable player cost $g_i(x^i, x^{-i}) = \langle g_{i1}(x^{-i}), x^i \rangle + g_{i2}(x^{-i})$
+of Example 1 (Section 5). -/
+@[nolint defsWithUnderscore]
+def separableNashCost (g₁ : ∀ i : ι, (∀ j : ι, H j) → H i) (g₂ : ι → (∀ j : ι, H j) → ℝ)
+    (i : ι) (z : ∀ j : ι, H j) : ℝ :=
+  ⟪g₁ i z, z i⟫_ℝ + g₂ i z
+
+/-- Moving strategy set $C^i(x^{-i}) = K_i - c_i g_{i1}(x^{-i})$ of Example 1 (Section 5). -/
+@[nolint defsWithUnderscore]
+def separableNashStrategySet (g₁ : ∀ i : ι, (∀ j : ι, H j) → H i)
+    (K : ∀ i : ι, Set (H i)) (c : ι → ℝ) (i : ι) (z : ∀ j : ι, H j) : Set (H i) :=
+  {xi : H i | xi + c i • g₁ i z ∈ K i}
+
 /-- **Example 1 (Section 5)**: if each player's cost has the separable form
 $g_i(x^i, x^{-i}) = \langle g_{i1}(x^{-i}), x^i \rangle + g_{i2}(x^{-i})$ and strategy set
 $C^i(x^{-i}) = K_i - c_i g_{i1}(x^{-i})$ with $c_i \ge 0$, then $x$ is a Nash quasi-equilibrium
@@ -155,14 +197,15 @@ theorem example1_separable_nashQuasiEquilibrium_iff_qvi [DecidableEq ι]
     (g₂ : ι → (∀ j : ι, H j) → ℝ)
     (hg₂_indep : ∀ (i : ι) (x y : ∀ j : ι, H j), (∀ j ≠ i, x j = y j) → g₂ i x = g₂ i y)
     (K : ∀ i : ι, Set (H i)) (c : ι → ℝ) (x : ∀ j : ι, H j) :
-    let g : ι → (∀ j : ι, H j) → ℝ := fun i z ↦ ⟪g₁ i z, z i⟫_ℝ + g₂ i z
-    let C : ∀ i : ι, (∀ j : ι, H j) → Set (H i) :=
-      fun i z ↦ {xi : H i | xi + c i • g₁ i z ∈ K i}
-    let Ω : Set (PiLp 2 H) := {z : PiLp 2 H | ∀ i : ι, z.ofLp i ∈ K i}
-    let f : PiLp 2 H → PiLp 2 H := fun z ↦ WithLp.toLp 2 (fun i ↦ g₁ i z.ofLp)
-    IsNashQuasiEquilibrium g C x ↔
-      @IsQVISol (PiLp 2 H) inferInstance inferInstance Ω (blockDiagOp c) f (WithLp.toLp 2 x) := by
-  intro g C Ω f
+    IsNashQuasiEquilibrium (separableNashCost g₁ g₂) (separableNashStrategySet g₁ K c) x ↔
+      @IsQVISol (PiLp 2 H) inferInstance inferInstance
+        (prodConstraintSet K) (blockDiagOp c) (prodPlayerOp g₁) (WithLp.toLp 2 x) := by
+  let g := separableNashCost g₁ g₂
+  let C := separableNashStrategySet g₁ K c
+  let Ω := prodConstraintSet K
+  let f := prodPlayerOp g₁
+  change IsNashQuasiEquilibrium g C x ↔
+    @IsQVISol (PiLp 2 H) inferInstance inferInstance Ω (blockDiagOp c) f (WithLp.toLp 2 x)
   rw [IsNashQuasiEquilibrium, @isQVISol_iff (PiLp 2 H) inferInstance inferInstance]
   have hg₁_upd : ∀ (i : ι) (xi : H i), g₁ i (Function.update x i xi) = g₁ i x :=
     fun i xi ↦ hg₁_indep i _ x fun j hj ↦ Function.update_of_ne hj xi x
@@ -182,7 +225,7 @@ theorem example1_separable_nashQuasiEquilibrium_iff_qvi [DecidableEq ι]
       rw [sub_add_cancel]
       exact hy i
     have hineq := hmin (y.ofLp i - c i • g₁ i x) hyi_mem
-    simp only [g, hg₁_upd, hg₂_upd, Function.update_self] at hineq
+    simp only [g, separableNashCost, hg₁_upd, hg₂_upd, Function.update_self] at hineq
     have hlin : ⟪g₁ i x, (y.ofLp i - c i • g₁ i x) - x i⟫_ℝ ≥ 0 := by
       rw [inner_sub_right]
       linarith
@@ -196,7 +239,7 @@ theorem example1_separable_nashQuasiEquilibrium_iff_qvi [DecidableEq ι]
     rw [isMinOn_iff]
     intro xi hxi
     change xi + c i • g₁ i x ∈ K i at hxi
-    simp only [g, hg₁_upd, hg₂_upd, Function.update_self]
+    simp only [g, separableNashCost, hg₁_upd, hg₂_upd, Function.update_self]
     let y : PiLp 2 H := WithLp.toLp 2
       (Function.update (fun j ↦ x j + c j • g₁ j x) i (xi + c i • g₁ i x))
     have hyΩ : y ∈ Ω := by
@@ -204,7 +247,7 @@ theorem example1_separable_nashQuasiEquilibrium_iff_qvi [DecidableEq ι]
       by_cases hji : j = i
       · subst hji
         simpa [y] using hxi
-      · simpa [y, hji] using hxΩ j
+      · simpa [y, f, prodPlayerOp, hji] using hxΩ j
     have hineq := hvi y hyΩ
     rw [PiLp.inner_apply] at hineq
     have hsum_single :
@@ -212,10 +255,10 @@ theorem example1_separable_nashQuasiEquilibrium_iff_qvi [DecidableEq ι]
           (y - (WithLp.toLp 2 x + blockDiagOp c (f (WithLp.toLp 2 x)))).ofLp j⟫_ℝ =
         ⟪-g₁ i x, xi - x i⟫_ℝ := by
       rw [Finset.sum_eq_single i]
-      · dsimp only [f]
+      · dsimp only [f, prodPlayerOp]
         simp [y]
       · intro j _ hji
-        dsimp only [f]
+        dsimp only [f, prodPlayerOp]
         simp [y, hji]
       · intro hi
         exact False.elim (hi (Finset.mem_univ i))
@@ -224,6 +267,7 @@ theorem example1_separable_nashQuasiEquilibrium_iff_qvi [DecidableEq ι]
 
 /-- Product subdifferential operator $F(x) = \prod_{i \in \iota} \partial h_i(x^i)$ on
 `PiLp 2 H`. -/
+@[nolint defsWithUnderscore]
 def subdifferentialProd (h : ∀ i : ι, H i → EReal) (x : PiLp 2 H) : Set (PiLp 2 H) :=
   {v : PiLp 2 H | ∀ i : ι, v.ofLp i ∈ TauCeti.subdifferential (innerₗ (H i)) (h i) (x.ofLp i)}
 
@@ -259,6 +303,17 @@ theorem example2_isMaximalMonotone_subdifferentialProd [∀ i, CompleteSpace (H 
   refine ⟨WithLp.toLp 2 x_i, fun i ↦ ?_⟩
   simpa using hx_i i
 
+/-- **Example 2 (Section 5, finite-dimensional specialization matching $\mathbb{R}^n$)**:
+on finite-dimensional Hilbert spaces (such as $\mathbb{R}^n$), convexity of $h_i$ on `Set.univ`
+automatically implies continuity, so $F(x) = (\partial h_1(x^1), \dots, \partial h_m(x^m))$ is
+maximal monotone without an explicit continuity hypothesis. -/
+theorem example2_isMaximalMonotone_subdifferentialProd_of_finiteDimensional
+    [∀ i, FiniteDimensional ℝ (H i)]
+    (h : ∀ i : ι, H i → ℝ) (hh_conv : ∀ i : ι, ConvexOn ℝ Set.univ (h i)) :
+    IsMaximalMonotone (subdifferentialProd (fun i xi ↦ (h i xi : EReal))) :=
+  example2_isMaximalMonotone_subdifferentialProd h hh_conv fun i ↦
+    continuousOn_univ.mp ((hh_conv i).continuousOn isOpen_univ)
+
 end ProductHilbert
 
 private lemma convexOn_hasGradientAt_sub_le {E : Type*} [NormedAddCommGroup E]
@@ -289,7 +344,15 @@ private lemma convexOn_hasGradientAt_sub_le {E : Type*} [NormedAddCommGroup E]
     have hlim_le : ⟪g, y - x⟫_ℝ ≤ φ y - φ x := le_of_tendsto hslope hev
     linarith
 
-/-- **Example 2 (Section 5, equation `\label{statec}`)**: for composite player costs
+/-- Composite player cost $g_i(x^i, x^{-i}) = f_i(x^i, x^{-i}) + h_i(x^i + u_i(x^{-i}))$
+of Example 2 (Section 5). -/
+@[nolint defsWithUnderscore]
+def compositeNashCost {ι : Type*} {H : ι → Type*} [∀ i, Add (H i)]
+    (f₁ : ι → (∀ j : ι, H j) → ℝ) (u : ∀ i : ι, (∀ j : ι, H j) → H i)
+    (h : ∀ i : ι, H i → ℝ) (i : ι) (z : ∀ j : ι, H j) : ℝ :=
+  f₁ i z + h i (z i + u i z)
+
+/-- **Example 2 (Section 5, `Khanh_Khiet_2025.tex:766`)**: for composite player costs
 $g_i(x^i, x^{-i}) = f_i(x^i, x^{-i}) + h_i(x^i + u_i(x^{-i}))$ with convex differentiable
 $f_i(\cdot, x^{-i})$ and convex $h_i$, $x$ is an unconstrained Nash quasi-equilibrium if and only
 if $0 \in f(x) + F(x + u(x))$ where $f(x)_i = \nabla_{x^i} f_i(x^i, x^{-i})$ and
@@ -307,14 +370,17 @@ theorem example2_composite_nashQuasiEquilibrium_iff_inclusion {ι : Type*} [Deci
     (hu_indep : ∀ (i : ι) (x y : ∀ j : ι, H j), (∀ j ≠ i, x j = y j) → u i x = u i y)
     (h : ∀ i : ι, H i → ℝ) (hh_conv : ∀ i : ι, ConvexOn ℝ Set.univ (h i))
     (x : ∀ j : ι, H j) :
-    let g : ι → (∀ j : ι, H j) → ℝ := fun i z ↦ f₁ i z + h i (z i + u i z)
-    let f_op : PiLp 2 H → PiLp 2 H := fun z ↦ WithLp.toLp 2 (fun i ↦ gradF i z.ofLp)
-    let u_op : PiLp 2 H → PiLp 2 H := fun z ↦ WithLp.toLp 2 (fun i ↦ u i z.ofLp)
-    let F_op : PiLp 2 H → Set (PiLp 2 H) :=
-      subdifferentialProd (fun i xi ↦ (h i xi : EReal))
-    IsNashQuasiEquilibrium g (fun _ _ ↦ Set.univ) x ↔
-      0 ∈ opAdd (ofFun f_op) (fun z ↦ F_op (z + u_op z)) (WithLp.toLp 2 x) := by
-  intro g f_op u_op F_op
+    IsNashQuasiEquilibrium (compositeNashCost f₁ u h) (fun _ _ ↦ Set.univ) x ↔
+      0 ∈ opAdd (ofFun (prodPlayerOp gradF))
+        (fun z ↦ subdifferentialProd (fun i xi ↦ (h i xi : EReal)) (z + prodPlayerOp u z))
+        (WithLp.toLp 2 x) := by
+  let g := compositeNashCost f₁ u h
+  let f_op := prodPlayerOp gradF
+  let u_op := prodPlayerOp u
+  let F_op : PiLp 2 H → Set (PiLp 2 H) :=
+    subdifferentialProd (fun i xi ↦ (h i xi : EReal))
+  change IsNashQuasiEquilibrium g (fun _ _ ↦ Set.univ) x ↔
+    0 ∈ opAdd (ofFun f_op) (fun z ↦ F_op (z + u_op z)) (WithLp.toLp 2 x)
   rw [IsNashQuasiEquilibrium, mem_opAdd_iff]
   have hu_upd : ∀ (i : ι) (xi : H i), u i (Function.update x i xi) = u i x :=
     fun i xi ↦ hu_indep i _ x fun j hj ↦ Function.update_of_ne hj xi x
@@ -342,7 +408,8 @@ theorem example2_composite_nashQuasiEquilibrium_iff_inclusion {ι : Type*} [Deci
             t⁻¹ * (f₁ i (Function.update x i (x i + t • v)) - f₁ i x) := by
         filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with t ht
         have hmin_t := hmin (x i + t • v) (Set.mem_univ _)
-        simp only [g, hu_upd, Function.update_self, Function.update_eq_self] at hmin_t
+        simp only [g, compositeNashCost, hu_upd, Function.update_self, Function.update_eq_self]
+          at hmin_t
         have hcomb : x i + t • v + u i x = (1 - t) • (x i + u i x) + t • yi := by
           dsimp only [v]
           rw [smul_sub, sub_smul, one_smul]
@@ -366,7 +433,7 @@ theorem example2_composite_nashQuasiEquilibrium_iff_inclusion {ι : Type*} [Deci
       rw [real_inner_comm] at hconv_le
       have hdiff : (xi + u i x) - (x i + u i x) = xi - x i := add_sub_add_right_eq_sub _ _ _
       rw [hdiff] at hsub_xi
-      simp only [g, hu_upd, Function.update_self]
+      simp only [g, compositeNashCost, hu_upd, Function.update_self]
       linarith
   constructor
   · intro hne
@@ -377,7 +444,17 @@ theorem example2_composite_nashQuasiEquilibrium_iff_inclusion {ι : Type*} [Deci
     rw [hv_eq] at hv
     exact ⟨Set.mem_univ _, (hsub_iff i).mpr (hv i)⟩
 
-/-- **Example 2 specialization (Section 5, equation `\label{stat}`)**: when
+/-- Bilinear-composite player cost
+$g_i(x^i, x^{-i}) = (\langle f_{i1}(x^{-i}), x^i \rangle + f_{i2}(x^{-i})) +
+h_i(x^i + d_i f_{i1}(x^{-i}))$ of Example 2 (Section 5). -/
+@[nolint defsWithUnderscore]
+def bilinearNashCost {ι : Type*} {H : ι → Type*} [∀ i, NormedAddCommGroup (H i)]
+    [∀ i, InnerProductSpace ℝ (H i)] (f₁_lin : ∀ i : ι, (∀ j : ι, H j) → H i)
+    (f₂ : ι → (∀ j : ι, H j) → ℝ) (d : ι → ℝ) (h : ∀ i : ι, H i → ℝ)
+    (i : ι) (z : ∀ j : ι, H j) : ℝ :=
+  (⟪f₁_lin i z, z i⟫_ℝ + f₂ i z) + h i (z i + d i • f₁_lin i z)
+
+/-- **Example 2 specialization (Section 5, `Khanh_Khiet_2025.tex:770`)**: when
 $f_i(x^i, x^{-i}) = \langle f_{i1}(x^{-i}), x^i \rangle + f_{i2}(x^{-i})$ and
 $u_i(x^{-i}) = d_i f_{i1}(x^{-i})$, the inclusion reduces to $0 \in f(x) + F(x + D f(x))$
 with $D = \mathrm{diag}(d_1, \dots, d_m)$. -/
@@ -390,14 +467,17 @@ theorem example2_bilinear_nashQuasiEquilibrium_iff_lureInclusion {ι : Type*} [F
     (hf₂_indep : ∀ (i : ι) (x y : ∀ j : ι, H j), (∀ j ≠ i, x j = y j) → f₂ i x = f₂ i y)
     (d : ι → ℝ) (h : ∀ i : ι, H i → ℝ) (hh_conv : ∀ i : ι, ConvexOn ℝ Set.univ (h i))
     (x : ∀ j : ι, H j) :
-    let g : ι → (∀ j : ι, H j) → ℝ :=
-      fun i z ↦ (⟪f₁_lin i z, z i⟫_ℝ + f₂ i z) + h i (z i + d i • f₁_lin i z)
-    let f_op : PiLp 2 H → PiLp 2 H := fun z ↦ WithLp.toLp 2 (fun i ↦ f₁_lin i z.ofLp)
-    let F_op : PiLp 2 H → Set (PiLp 2 H) :=
-      subdifferentialProd (fun i xi ↦ (h i xi : EReal))
-    IsNashQuasiEquilibrium g (fun _ _ ↦ Set.univ) x ↔
-      0 ∈ opAdd (ofFun f_op) (fun z ↦ F_op (z + blockDiagOp d (f_op z))) (WithLp.toLp 2 x) := by
-  intro g f_op F_op
+    IsNashQuasiEquilibrium (bilinearNashCost f₁_lin f₂ d h) (fun _ _ ↦ Set.univ) x ↔
+      0 ∈ opAdd (ofFun (prodPlayerOp f₁_lin))
+        (fun z ↦ subdifferentialProd (fun i xi ↦ (h i xi : EReal))
+          (z + blockDiagOp d (prodPlayerOp f₁_lin z)))
+        (WithLp.toLp 2 x) := by
+  let g := bilinearNashCost f₁_lin f₂ d h
+  let f_op := prodPlayerOp f₁_lin
+  let F_op : PiLp 2 H → Set (PiLp 2 H) :=
+    subdifferentialProd (fun i xi ↦ (h i xi : EReal))
+  change IsNashQuasiEquilibrium g (fun _ _ ↦ Set.univ) x ↔
+    0 ∈ opAdd (ofFun f_op) (fun z ↦ F_op (z + blockDiagOp d (f_op z))) (WithLp.toLp 2 x)
   have hf₁_conv : ∀ (i : ι) (z : ∀ j : ι, H j),
       ConvexOn ℝ Set.univ (fun xi ↦ ⟪f₁_lin i (Function.update z i xi),
         Function.update z i xi i⟫_ℝ + f₂ i (Function.update z i xi)) := by
@@ -436,10 +516,13 @@ theorem example2_bilinear_nashQuasiEquilibrium_iff_lureInclusion {ι : Type*} [F
   have hmain := example2_composite_nashQuasiEquilibrium_iff_inclusion
     (fun i z ↦ ⟪f₁_lin i z, z i⟫_ℝ + f₂ i z) hf₁_conv f₁_lin hf₁_grad
     (fun i z ↦ d i • f₁_lin i z) hu_indep h hh_conv x
-  have hu_eq : (fun z : PiLp 2 H ↦ WithLp.toLp 2 (fun i ↦ d i • f₁_lin i z.ofLp)) =
+  have hu_eq : prodPlayerOp (fun i z ↦ d i • f₁_lin i z) =
       fun z ↦ blockDiagOp d (f_op z) := by
     ext z i
-    simp [f_op]
+    simp [f_op, prodPlayerOp]
+  change IsNashQuasiEquilibrium g (fun _ _ ↦ Set.univ) x ↔
+    0 ∈ opAdd (ofFun f_op) (fun z ↦ F_op (z + prodPlayerOp (fun i z ↦ d i • f₁_lin i z) z))
+      (WithLp.toLp 2 x) at hmain
   rw [hu_eq] at hmain
   exact hmain
 
@@ -450,9 +533,11 @@ end NashGames
 section NumericalExample
 
 /-- State and output space $\mathbb{R}^2$ for the numerical example in Section 6. -/
+@[nolint defsWithUnderscore]
 abbrev Ex6Space := EuclideanSpace ℝ (Fin 2)
 
 /-- Linear map $f(x_1, x_2) = (9 x_1 - x_2, x_1 + 8 x_2)^\top$ of Section 6. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex6f : Ex6Space →L[ℝ] Ex6Space :=
   LinearMap.mkContinuous
     { toFun := fun x ↦ WithLp.toLp 2 ![9 * x.ofLp 0 - x.ofLp 1, x.ofLp 0 + 8 * x.ofLp 1]
@@ -480,6 +565,7 @@ theorem ex6f_apply_one (x : Ex6Space) : (ex6f x).ofLp 1 = x.ofLp 0 + 8 * x.ofLp 
   simp [ex6f]
 
 /-- Feedthrough matrix $D = \mathrm{diag}(0, 1)$ of Section 6. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex6D : Ex6Space →L[ℝ] Ex6Space :=
   blockDiagOp ![0, 1]
 
@@ -492,11 +578,13 @@ theorem ex6D_apply_one (x : Ex6Space) : (ex6D x).ofLp 1 = x.ofLp 1 := by
   simp [ex6D]
 
 /-- Scalar set-valued sign operator $\mathrm{Sign}(\alpha)$ of Section 6. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex6Sign (α : ℝ) : Set ℝ :=
   if 0 < α then {1} else if α < 0 then {-1} else Set.Icc (-1) 1
 
 /-- Componentwise set-valued sign operator
 $\mathcal{F}(x) = (\mathrm{Sign}(x_1), \mathrm{Sign}(x_2))^\top$ of Section 6. -/
+@[nolint defsWithUnderscore]
 def ex6F (x : Ex6Space) : Set Ex6Space :=
   {v : Ex6Space | v.ofLp 0 ∈ ex6Sign (x.ofLp 0) ∧ v.ofLp 1 ∈ ex6Sign (x.ofLp 1)}
 
@@ -643,6 +731,138 @@ theorem ex6_alg1_converges_to_zero {γ : ℝ} (hγ : 0 < γ)
   obtain ⟨xStar, ⟨hxStar_eq, hxStar_conv⟩, _⟩ :=
     theorem1_alg1_strong_convergence_of_finiteDimensional h1 h2 h3 hγ hγL hzer x₀
   rwa [(ex6_zero_is_unique_equilibrium xStar).mp hxStar_eq] at hxStar_conv
+
+/-- Concrete specialization of `ex6_alg1_converges_to_zero` at the valid step size $\gamma = 0.05$
+starting from $x_0 = (1, 2)^\top$. -/
+theorem ex6_alg1_converges_to_zero_at_one_twentieth :
+    Tendsto
+      (alg1Iter (ContinuousLinearMap.id ℝ Ex6Space) ex6f
+        (ContinuousLinearMap.id ℝ Ex6Space) ex6D ex6F (1 / 20 : ℝ) (WithLp.toLp 2 ![1, 2]))
+      atTop (𝓝 0) := by
+  have hγ : (0 : ℝ) < 1 / 20 := by norm_num
+  have hnorm_le : ‖ContinuousLinearMap.id ℝ Ex6Space‖ ≤ 1 :=
+    ContinuousLinearMap.norm_id_le
+  have hγL : (1 / 20 : ℝ) * (‖ContinuousLinearMap.id ℝ Ex6Space‖ * 10) < 1 := by
+    nlinarith [norm_nonneg (ContinuousLinearMap.id ℝ Ex6Space)]
+  exact ex6_alg1_converges_to_zero hγ hγL (WithLp.toLp 2 ![1, 2])
+
+/-- At the step size $\gamma = 0.5$ printed in Section 6 (`Khanh_Khiet_2025.tex:808`),
+Algorithm 1 starting from $x_0 = (1, 2)^\top$ violates the Theorem 1 bound
+$\gamma < (\|P\| L_f)^{-1}$ and fails to converge to the unique equilibrium $(0, 0)$. -/
+theorem ex6_alg1_diverges_at_half :
+    (∀ n : ℕ, 2 ≤ ‖alg1Iter (ContinuousLinearMap.id ℝ Ex6Space) ex6f
+      (ContinuousLinearMap.id ℝ Ex6Space) ex6D ex6F (1 / 2 : ℝ) (WithLp.toLp 2 ![1, 2]) n‖) ∧
+    ¬ Tendsto (alg1Iter (ContinuousLinearMap.id ℝ Ex6Space) ex6f
+      (ContinuousLinearMap.id ℝ Ex6Space) ex6D ex6F (1 / 2 : ℝ) (WithLp.toLp 2 ![1, 2]))
+      atTop (𝓝 0) := by
+  let x₀ : Ex6Space := WithLp.toLp 2 ![1, 2]
+  change (∀ n : ℕ, 2 ≤ ‖alg1Iter (ContinuousLinearMap.id ℝ Ex6Space) ex6f
+      (ContinuousLinearMap.id ℝ Ex6Space) ex6D ex6F (1 / 2 : ℝ) x₀ n‖) ∧
+    ¬ Tendsto (alg1Iter (ContinuousLinearMap.id ℝ Ex6Space) ex6f
+      (ContinuousLinearMap.id ℝ Ex6Space) ex6D ex6F (1 / 2 : ℝ) x₀) atTop (𝓝 0)
+  set P : Ex6Space →L[ℝ] Ex6Space := ContinuousLinearMap.id ℝ Ex6Space
+  set G : Ex6Space → Set Ex6Space :=
+    adjointCompOp P (opInv (opAdd (opInv ex6F) (ofFun ex6D)))
+  obtain ⟨h1, h2, h3⟩ := ex6_assumptions_1_2_3
+  have hD_psd : IsPosSemidef ex6D := (assumption1_iff.mp h1).2.2.2.2.2.2
+  have hG_max : IsMaximalMonotone G :=
+    isMaximalMonotone_adjointComp_invAdd hD_psd h2 h3
+  have hstep_lb : ∀ x : Ex6Space, 2 ≤ ‖x‖ → 2 ≤ ‖alg1Step P ex6f P ex6D ex6F (1 / 2 : ℝ) x‖ := by
+    intro x hx
+    set y : Ex6Space := fbfMidpoint G (P ∘ ex6f) (1 / 2 : ℝ) x
+    have hy_mem : (1 / 2 : ℝ)⁻¹ • ((x - (1 / 2 : ℝ) • ex6f x) - y) ∈ G y :=
+      (hG_max.eq_resolvent_iff_mem (by norm_num : (0 : ℝ) < 1 / 2)).mp
+        (show y = resolvent G (1 / 2) (x - (1 / 2 : ℝ) • ex6f x) from rfl)
+    obtain ⟨u, hu, hu_eq⟩ := hy_mem
+    have hu_val : u = (2 : ℝ) • ((x - (1 / 2 : ℝ) • ex6f x) - y) := by
+      have h_adj : ContinuousLinearMap.adjoint P u = u := by
+        simp [P, ContinuousLinearMap.adjoint_id]
+      have hinv : ((1 / 2 : ℝ)⁻¹) = 2 := by norm_num
+      rw [h_adj, hinv] at hu_eq
+      exact hu_eq
+    have hy_eq : y = x - (1 / 2 : ℝ) • ex6f x - (1 / 2 : ℝ) • u := by
+      have hhalf := congrArg (fun z : Ex6Space ↦ (1 / 2 : ℝ) • z) hu_val
+      simp only [smul_smul, show (1 / 2 : ℝ) * 2 = 1 by norm_num, one_smul] at hhalf
+      rw [hhalf]
+      abel
+    have hu_in_F : u ∈ ex6F (y - ex6D u) := by
+      rw [mem_opInv_iff, mem_opAdd_iff] at hu
+      obtain ⟨p, hp, q, hq, hpq⟩ := hu
+      rw [mem_ofFun_iff] at hq
+      subst hq
+      rw [mem_opInv_iff] at hp
+      exact (eq_sub_of_add_eq hpq) ▸ hp
+    have hsign_sq : ∀ {α v : ℝ}, v ∈ ex6Sign α → v ^ 2 ≤ 1 := by
+      intro α v hv
+      simp only [ex6Sign] at hv
+      split_ifs at hv <;> simp only [Set.mem_singleton_iff, Set.mem_Icc] at hv <;> nlinarith
+    have hu_sq : ‖u‖ ^ 2 ≤ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
+      have h0 := hsign_sq hu_in_F.1
+      have h1 := hsign_sq hu_in_F.2
+      simp only [Real.norm_eq_abs, sq_abs]
+      linarith
+    have hu_norm : ‖u‖ ≤ 2 := by
+      nlinarith [norm_nonneg u]
+    have hstep_eq : alg1Step P ex6f P ex6D ex6F (1 / 2 : ℝ) x =
+        (x - (1 / 2 : ℝ) • ex6f x + (1 / 4 : ℝ) • ex6f (ex6f x)) +
+          (-(1 / 2 : ℝ) • u + (1 / 4 : ℝ) • ex6f u) := by
+      rw [alg1Step_def, fbfStep_apply]
+      dsimp only [Function.comp_apply, P, ContinuousLinearMap.id_apply]
+      change y - (1 / 2 : ℝ) • (ex6f y - ex6f x) = _
+      rw [hy_eq, map_sub, map_sub, map_smul, map_smul]
+      simp only [smul_sub, smul_smul]
+      norm_num
+      abel
+    set M : Ex6Space := x - (1 / 2 : ℝ) • ex6f x + (1 / 4 : ℝ) • ex6f (ex6f x)
+    set r : Ex6Space := -(1 / 2 : ℝ) • u + (1 / 4 : ℝ) • ex6f u
+    have hM_inner : 12 * ‖x‖ ^ 2 ≤ ⟪M, x⟫_ℝ := by
+      rw [EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two,
+        EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
+      simp only [M, star_trivial, PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul,
+        ex6f_apply_zero, ex6f_apply_one, Real.norm_eq_abs, sq_abs]
+      nlinarith [sq_nonneg (x.ofLp 0), sq_nonneg (x.ofLp 1)]
+    have hM_lb : 12 * ‖x‖ ≤ ‖M‖ := by
+      have hcs : ⟪M, x⟫_ℝ ≤ ‖M‖ * ‖x‖ := real_inner_le_norm M x
+      have hx_pos : 0 < ‖x‖ := by linarith
+      nlinarith
+    have hr_ub : ‖r‖ ≤ 6 := by
+      have hf_le : ‖ex6f u‖ ≤ 10 * ‖u‖ := by
+        calc ‖ex6f u‖ ≤ ‖ex6f‖ * ‖u‖ := ex6f.le_opNorm u
+          _ ≤ 10 * ‖u‖ :=
+              mul_le_mul_of_nonneg_right
+                (LinearMap.mkContinuous_norm_le _ (by norm_num) _) (norm_nonneg u)
+      calc ‖r‖ ≤ ‖-(1 / 2 : ℝ) • u‖ + ‖(1 / 4 : ℝ) • ex6f u‖ := norm_add_le _ _
+        _ = (1 / 2 : ℝ) * ‖u‖ + (1 / 4 : ℝ) * ‖ex6f u‖ := by
+            rw [norm_smul, norm_smul, Real.norm_eq_abs, Real.norm_eq_abs]
+            norm_num
+        _ ≤ (1 / 2 : ℝ) * ‖u‖ + (1 / 4 : ℝ) * (10 * ‖u‖) := by linarith
+        _ = 3 * ‖u‖ := by ring
+        _ ≤ 6 := by linarith
+    have htri : ‖M‖ - ‖r‖ ≤ ‖M + r‖ := by
+      have h := norm_le_norm_add_norm_sub' M (M + r)
+      have hsub : M - (M + r) = -r := by abel
+      rw [hsub, norm_neg] at h
+      linarith
+    rw [hstep_eq]
+    linarith
+  have hnorm_ge : ∀ n : ℕ, 2 ≤ ‖alg1Iter P ex6f P ex6D ex6F (1 / 2 : ℝ) x₀ n‖ := by
+    intro n
+    induction n with
+    | zero =>
+      rw [alg1Iter_zero]
+      rw [← sq_le_sq₀ (by norm_num) (norm_nonneg _), EuclideanSpace.norm_sq_eq, Fin.sum_univ_two]
+      simp only [x₀, Matrix.cons_val_zero, Matrix.cons_val_one, Real.norm_eq_abs, sq_abs]
+      norm_num
+    | succ k ih =>
+      rw [alg1Iter_succ]
+      exact hstep_lb _ ih
+  refine ⟨hnorm_ge, fun hlim ↦ ?_⟩
+  have hnorm_lim : Tendsto (fun n ↦ ‖alg1Iter P ex6f P ex6D ex6F (1 / 2 : ℝ) x₀ n‖)
+      atTop (𝓝 (0 : ℝ)) := by
+    simpa [norm_zero] using hlim.norm
+  have hle : (2 : ℝ) ≤ 0 := ge_of_tendsto hnorm_lim (Eventually.of_forall hnorm_ge)
+  norm_num at hle
 
 end NumericalExample
 

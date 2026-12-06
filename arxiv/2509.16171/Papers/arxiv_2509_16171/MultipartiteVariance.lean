@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Sorci, "Analyzing and improving a
-   classical Betti number estimation algorithm", arXiv:2509.16171,
+   classical Betti number estimation algorithm", arXiv:2509.16171v1,
    https://arxiv.org/abs/2509.16171. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,15 +19,15 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Multipartite Erdős–Rényi Concentration, Theorem 12, and Example 3
 
-Continuation of Section 5.1 of `arXiv:2509.16171` (`main.tex:523-595`):
+Continuation of Section 5.1 of `arXiv:2509.16171v1` (`main.tex:523-595`):
 
 - `multipartiteER_prob_empty_kSimplices_le`: greedy clique-extension bound showing `S_k` is
   nonempty almost always in `G_{n,k,p}`.
 - `multipartiteER_almostAlways_minDeg_ge_of_delta`, `multipartiteER_almostAlways_minDeg_ge`:
-  Lemma 11 (`\label{lem:degree_interval}`, `main.tex:523-555`).
+  Lemma 11 (`main.tex:523-555`).
 - `multipartiteER_almostAlways_variance_exponential_fixed_ell`,
-  `multipartiteER_almostAlways_variance_exponential_as_ell`: Theorem 12 (`\label{thm:main}`,
-  `main.tex:561-587`), establishing exponential variance growth in both fixed-`\ell` and
+  `multipartiteER_almostAlways_variance_exponential_as_ell`: Theorem 12
+  (`main.tex:561-587`), establishing exponential variance growth in both fixed-`\ell` and
   `\ell \to \infty` regimes.
 - `one_sub_inv_pow_lt_exp_neg_one`, `one_sub_inv_pow_ge_quarter`,
   `example_multipartite_exp_variance_exists`: Example 3 (`main.tex:589-594`) and clarification of
@@ -563,7 +563,7 @@ private lemma tendsto_add_one_div_of_isLittleO_div_log {k : ℕ → ℕ}
   rw [mul_one] at hmul
   exact div_le_div_of_nonneg_right hmul (Nat.cast_nonneg n)
 
-/-- General `(1 - δ)` version of Lemma 11 (`\label{lem:degree_interval}`, `main.tex:523-555`):
+/-- General `(1 - δ)` version of Lemma 11 (`main.tex:523-555`):
 if `k_n \in o(n / \log n)`, `0 < k_n` eventually, `p_n^{k_n} \in \Omega(1)`, and `0 < \delta`, then
 `G_{n, k_n, p_n}` almost always is `(k_n + 1)`-partite, has clique-complex dimension `k_n`
 (in particular `S_{k_n} \ne \emptyset`), and has
@@ -797,7 +797,7 @@ theorem multipartiteER_almostAlways_minDeg_ge_of_delta
   dsimp only [err]
   linarith
 
-/-- Lemma 11 (`\label{lem:degree_interval}`, `main.tex:523-555`):
+/-- Lemma 11 (`main.tex:523-555`):
 let `d = (n - k - 1) p^k`. If `k \in o(n / \log n)`, `0 < k`, and `p^k \in \Omega(1)`, then
 `G_{n,k,p}` almost always has a nonempty `k`-simplex graph of dimension `k` with minimum degree at
 least `d / 2`. -/
@@ -848,9 +848,9 @@ private lemma variance_pathEstimator_ge_secondMoment_sub_one {n k ℓ : ℕ}
     nlinarith [hm.1, hm.2]
   linarith
 
-/-! ### Theorem 12 (`\label{thm:main}`, `main.tex:561-587`): Exponential Variance Growth -/
+/-! ### Theorem 12 (`main.tex:561-587`): Exponential Variance Growth -/
 
-/-- Theorem 12 (`\label{thm:main}`, `main.tex:561-587`), fixed-`\ell` formulation:
+/-- Theorem 12 (`main.tex:561-587`), fixed-`\ell` formulation:
 if `k_n \in o(n / \log n)`, `0 < k_n`, and `p_n^{k_n} \ge c > 0` eventually, then for every fixed
 path length `\ell \ge 1` there exists a positive constant `C > 0` (independent of `n`) such that
 `G_{n, k_n, p_n}` almost always has a `k_n`-dimensional clique complex with
@@ -962,7 +962,7 @@ theorem multipartiteER_almostAlways_variance_exponential_fixed_ell
   have hmul_α := mul_le_mul_of_nonneg_left hhalf_pow hα_pos.le
   linarith
 
-/-- Theorem 12 (`\label{thm:main}`, `main.tex:561-587`), growing-`\ell` formulation:
+/-- Theorem 12 (`main.tex:561-587`), growing-`\ell` formulation:
 under the same hypotheses `k_n \in o(n / \log n)`, `0 < k_n`, and `p_n^{k_n} \in \Omega(1)`,
 `G_{n, k_n, p_n}` almost always is `(k_n + 1)`-partite with `k_n`-dimensional clique complex AND
 has variance growing at least as `(1 + p_n^{k_n})^\ell` as `\ell \to \infty` (in fact
@@ -1077,7 +1077,7 @@ theorem multipartiteER_almostAlways_variance_exponential_as_ell
 
 /-- Counterexample to the inequality `p^k \ge 1/e` stated in Example 3 (`main.tex:590`) for
 `p = 1 - 1/k`: in fact `(1 - 1/k)^k < e^{-1}` for EVERY positive integer `k \ge 1`.
-See `Papers/arxiv_2509_16171/README.md` (`## Formalization Notes`). -/
+See `README.md` (`## Formalization Notes`). -/
 theorem one_sub_inv_pow_lt_exp_neg_one {k : ℕ} (hk : 0 < k) :
     (1 - (k : ℝ)⁻¹) ^ k < Real.exp (-1) := by
   have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk

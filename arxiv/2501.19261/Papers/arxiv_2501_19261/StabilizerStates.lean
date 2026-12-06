@@ -75,7 +75,7 @@ stabilizer states, tensor-product additivity, and Hilbert–Schmidt and trace-no
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder Matrix Kronecker InnerProductSpace
 
@@ -86,14 +86,15 @@ namespace Papers.arxiv_2501_19261
 /-- A matrix $\rho \in \mathrm{Mat}_{\iota \times \iota}(\mathbb{C})$ is a pure state density
 matrix if it is Hermitian, idempotent ($\rho^2 = \rho$), and has unit trace
 ($\mathrm{Tr}(\rho) = 1$). -/
+@[expose, nolint defsWithUnderscore]
 def IsPureStateMatrix {ι : Type*} [Fintype ι] (ρ : Matrix ι ι ℂ) : Prop :=
   ρ.IsHermitian ∧ ρ * ρ = ρ ∧ ρ.trace = 1
 
 /-- Unfolding characterization of `IsPureStateMatrix`. -/
 @[simp, grind =]
 lemma isPureStateMatrix_iff {ι : Type*} [Fintype ι] (ρ : Matrix ι ι ℂ) :
-    IsPureStateMatrix ρ ↔ ρ.IsHermitian ∧ ρ * ρ = ρ ∧ ρ.trace = 1 :=
-  Iff.rfl
+    IsPureStateMatrix ρ ↔ ρ.IsHermitian ∧ ρ * ρ = ρ ∧ ρ.trace = 1 := by
+  exact Iff.rfl
 
 /-- Every pure state density matrix is a `Matrix.IsDensityMatrix`. -/
 theorem IsPureStateMatrix.isDensityMatrix {ι : Type*} [Fintype ι]
@@ -126,14 +127,14 @@ theorem isPureStateMatrix_compBasisState {ι : Type*} [Fintype ι] [DecidableEq 
 
 /-- Unitary conjugation $\rho \mapsto U \rho U^{\dagger}$ of a matrix $\rho$ by
 $U \in \mathrm{U}(\iota)$. -/
-def unitaryConj {ι : Type*} [Fintype ι] [DecidableEq ι]
+@[expose, nolint defsWithUnderscore] def unitaryConj {ι : Type*} [Fintype ι] [DecidableEq ι]
     (U : Matrix.unitaryGroup ι ℂ) (ρ : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
   (U : Matrix ι ι ℂ) * ρ * (U : Matrix ι ι ℂ)ᴴ
 
 /-- Definitional unfolding of `unitaryConj`. -/
 lemma unitaryConj_def {ι : Type*} [Fintype ι] [DecidableEq ι]
     (U : Matrix.unitaryGroup ι ℂ) (ρ : Matrix ι ι ℂ) :
-    unitaryConj U ρ = (U : Matrix ι ι ℂ) * ρ * (U : Matrix ι ι ℂ)ᴴ := rfl
+    unitaryConj U ρ = (U : Matrix ι ι ℂ) * ρ * (U : Matrix ι ι ℂ)ᴴ := by rfl
 
 /-- Unitary conjugation preserves `IsPureStateMatrix`. -/
 theorem IsPureStateMatrix.unitaryConj {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -177,6 +178,7 @@ theorem purity_unitaryConj {m : Type*} [Fintype m] [DecidableEq m]
 $E_{\mathrm{lin}}(\rho) = 1 - \mathrm{Pur}(\mathrm{Tr}_B(\rho)) =
 1 - \mathrm{Re}\,\mathrm{Tr}((\mathrm{Tr}_B \rho)^2)$
 of a bipartite state $\rho \in \mathrm{Mat}_{(m \times n) \times (m \times n)}(\mathbb{C})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def linearEntanglementEntropy {m n : Type*} [Fintype m] [Fintype n]
     (ρ : Matrix (m × n) (m × n) ℂ) : ℝ :=
   ρ.partialTraceRight.linearEntropy
@@ -184,9 +186,10 @@ noncomputable def linearEntanglementEntropy {m n : Type*} [Fintype m] [Fintype n
 /-- Definitional unfolding of `linearEntanglementEntropy`. -/
 lemma linearEntanglementEntropy_def {m n : Type*} [Fintype m] [Fintype n]
     (ρ : Matrix (m × n) (m × n) ℂ) :
-    linearEntanglementEntropy ρ = 1 - ρ.partialTraceRight.purity := rfl
+    linearEntanglementEntropy ρ = 1 - ρ.partialTraceRight.purity := by rfl
 
 /-- The bipartite concurrence $\mathcal{C}_A(\rho) = \sqrt{2 E_{\mathrm{lin}}(\rho)}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def concurrence {m n : Type*} [Fintype m] [Fintype n]
     (ρ : Matrix (m × n) (m × n) ℂ) : ℝ :=
   Real.sqrt (2 * linearEntanglementEntropy ρ)
@@ -194,10 +197,11 @@ noncomputable def concurrence {m n : Type*} [Fintype m] [Fintype n]
 /-- Definitional unfolding of `concurrence`. -/
 lemma concurrence_def {m n : Type*} [Fintype m] [Fintype n]
     (ρ : Matrix (m × n) (m × n) ℂ) :
-    concurrence ρ = Real.sqrt (2 * linearEntanglementEntropy ρ) := rfl
+    concurrence ρ = Real.sqrt (2 * linearEntanglementEntropy ρ) := by rfl
 
 /-- The bipartite entanglement 2-Rényi entropy
 $S_2(\rho_A) = -\log(1 - E_{\mathrm{lin}}(\rho)) = -\log(\mathrm{Pur}(\rho_A))$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def entanglementRenyi2 {m n : Type*} [Fintype m] [Fintype n]
     (ρ : Matrix (m × n) (m × n) ℂ) : ℝ :=
   -Real.log (1 - linearEntanglementEntropy ρ)
@@ -205,11 +209,12 @@ noncomputable def entanglementRenyi2 {m n : Type*} [Fintype m] [Fintype n]
 /-- Definitional unfolding of `entanglementRenyi2`. -/
 lemma entanglementRenyi2_def {m n : Type*} [Fintype m] [Fintype n]
     (ρ : Matrix (m × n) (m × n) ℂ) :
-    entanglementRenyi2 ρ = -Real.log (1 - linearEntanglementEntropy ρ) := rfl
+    entanglementRenyi2 ρ = -Real.log (1 - linearEntanglementEntropy ρ) := by rfl
 
 /-- The reduced-density anti-flatness
 $\mathcal{F}_A(\rho) = \mathrm{Re}\,\mathrm{Tr}(\rho_A^3) - (\mathrm{Re}\,\mathrm{Tr}(\rho_A^2))^2$
 where $\rho_A = \mathrm{Tr}_B(\rho)$. -/
+@[expose, nolint defsWithUnderscore]
 def antiFlatness {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
     (ρ : Matrix (m × n) (m × n) ℂ) : ℝ :=
   (ρ.partialTraceRight ^ 3).trace.re - ((ρ.partialTraceRight ^ 2).trace.re) ^ 2
@@ -218,7 +223,7 @@ def antiFlatness {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
 lemma antiFlatness_def {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m]
     (ρ : Matrix (m × n) (m × n) ℂ) :
     antiFlatness ρ =
-      (ρ.partialTraceRight ^ 3).trace.re - ((ρ.partialTraceRight ^ 2).trace.re) ^ 2 := rfl
+      (ρ.partialTraceRight ^ 3).trace.re - ((ρ.partialTraceRight ^ 2).trace.re) ^ 2 := by rfl
 
 /-- Partial trace over the second factor is invariant under unitary conjugation on the second
 factor and equivariant under conjugation on the first factor:
@@ -520,14 +525,14 @@ theorem abs_linearEntanglementEntropy_sub_le {m n : Type*} [Fintype m] [Fintype 
 /-- The Pauli tomography weight
 $\Xi_\alpha(\rho) = \frac{1}{2^n} (\mathrm{Re}\,\mathrm{Tr}(P_\alpha \rho))^2$ of an $n$-qubit
 matrix $\rho$ at Pauli string label $\alpha \in \mathrm{PauliLabel}\,n$. -/
-noncomputable def pauliTomography {n : ℕ}
+@[expose, nolint defsWithUnderscore] noncomputable def pauliTomography {n : ℕ}
     (ρ : Matrix (QubitIdx n) (QubitIdx n) ℂ) (α : PauliLabel n) : ℝ :=
   ((pauliString α * ρ).trace.re) ^ 2 / (2 : ℝ) ^ n
 
 /-- Definitional unfolding of `pauliTomography`. -/
 lemma pauliTomography_def {n : ℕ}
     (ρ : Matrix (QubitIdx n) (QubitIdx n) ℂ) (α : PauliLabel n) :
-    pauliTomography ρ α = ((pauliString α * ρ).trace.re) ^ 2 / (2 : ℝ) ^ n := rfl
+    pauliTomography ρ α = ((pauliString α * ρ).trace.re) ^ 2 / (2 : ℝ) ^ n := by rfl
 
 /-- Every Pauli tomography weight is non-negative: $0 \le \Xi_\alpha(\rho)$. -/
 theorem pauliTomography_nonneg {n : ℕ}
@@ -670,7 +675,7 @@ namespace Papers.arxiv_2501_19261
 
 /-- The 4-copy Pauli operator $Q = \frac{1}{d^2} \sum_{P \in \mathbb{P}_n} P^{\otimes 4}$ on
 four copies of the $n$-qubit space ($d = 2^n$). -/
-@[irreducible] noncomputable def pauliQ (n : ℕ) :
+@[irreducible, nolint defsWithUnderscore] noncomputable def pauliQ (n : ℕ) :
     Matrix (Fin 4 → QubitIdx n) (Fin 4 → QubitIdx n) ℂ :=
   ((4 : ℂ) ^ n)⁻¹ • ∑ α : PauliLabel n, (pauliString α).kroneckerPower (Fin 4)
 
@@ -698,7 +703,7 @@ theorem trace_pauliQ_mul_kroneckerPower {n : ℕ}
 
 /-- The stabilizer purity $\mathrm{SP}(\rho) = 2^n \mathrm{Re}\,\mathrm{Tr}(Q \rho^{\otimes 4})$
 of an $n$-qubit matrix $\rho$. -/
-@[irreducible] noncomputable def stabilizerPurity {n : ℕ}
+@[irreducible, nolint defsWithUnderscore] noncomputable def stabilizerPurity {n : ℕ}
     (ρ : Matrix (QubitIdx n) (QubitIdx n) ℂ) : ℝ :=
   (2 : ℝ) ^ n * (pauliQ n * ρ.kroneckerPower (Fin 4)).trace.re
 
@@ -782,7 +787,7 @@ theorem IsPureStateMatrix.stabilizerPurity_le_one {n : ℕ}
 
 /-- The linear stabilizer entropy $M_{\mathrm{lin}}(\rho) = 1 - \mathrm{SP}(\rho) =
 1 - 2^n \mathrm{Re}\,\mathrm{Tr}(Q \rho^{\otimes 4})$. -/
-@[irreducible] noncomputable def linearStabilizerEntropy {n : ℕ}
+@[irreducible, nolint defsWithUnderscore] noncomputable def linearStabilizerEntropy {n : ℕ}
     (ρ : Matrix (QubitIdx n) (QubitIdx n) ℂ) : ℝ :=
   1 - stabilizerPurity ρ
 
@@ -792,7 +797,7 @@ lemma linearStabilizerEntropy_def {n : ℕ} (ρ : Matrix (QubitIdx n) (QubitIdx 
   delta linearStabilizerEntropy; rfl
 
 /-- The 2-stabilizer Rényi entropy $M_2(\rho) = -\log(\mathrm{SP}(\rho))$. -/
-@[irreducible] noncomputable def stabilizerRenyi2 {n : ℕ}
+@[irreducible, nolint defsWithUnderscore] noncomputable def stabilizerRenyi2 {n : ℕ}
     (ρ : Matrix (QubitIdx n) (QubitIdx n) ℂ) : ℝ :=
   -Real.log (stabilizerPurity ρ)
 
@@ -982,7 +987,7 @@ theorem stabilizerRenyi2_eq_zero_of_mem_stabilizerStates {n : ℕ}
 end Papers.arxiv_2501_19261
 end
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder Matrix Kronecker InnerProductSpace
 
@@ -990,7 +995,8 @@ namespace Papers.arxiv_2501_19261
 
 /-- Canonical splitting equivalence between $(n_A + n_B)$-qubit computational basis indices and
 bipartite pairs $\mathrm{QubitIdx}\,n_A \times \mathrm{QubitIdx}\,n_B$. -/
-def qubitSplitEquiv (nA nB : ℕ) : QubitIdx (nA + nB) ≃ QubitIdx nA × QubitIdx nB :=
+@[expose, nolint defsWithUnderscore] def qubitSplitEquiv (nA nB : ℕ) :
+    QubitIdx (nA + nB) ≃ QubitIdx nA × QubitIdx nB :=
   (Equiv.arrowCongr finSumFinEquiv.symm (Equiv.refl (Fin 2))).trans
     (Equiv.sumArrowEquivProdArrow (Fin nA) (Fin nB) (Fin 2))
 
@@ -998,10 +1004,11 @@ def qubitSplitEquiv (nA nB : ℕ) : QubitIdx (nA + nB) ≃ QubitIdx nA × QubitI
 lemma qubitSplitEquiv_def (nA nB : ℕ) :
     qubitSplitEquiv nA nB =
       (Equiv.arrowCongr finSumFinEquiv.symm (Equiv.refl (Fin 2))).trans
-        (Equiv.sumArrowEquivProdArrow (Fin nA) (Fin nB) (Fin 2)) := rfl
+        (Equiv.sumArrowEquivProdArrow (Fin nA) (Fin nB) (Fin 2)) := by rfl
 
 /-- Canonical splitting equivalence for $(n_A + n_B)$-qubit Pauli labels. -/
-def pauliLabelSplitEquiv (nA nB : ℕ) : PauliLabel (nA + nB) ≃ PauliLabel nA × PauliLabel nB :=
+@[expose, nolint defsWithUnderscore] def pauliLabelSplitEquiv (nA nB : ℕ) :
+    PauliLabel (nA + nB) ≃ PauliLabel nA × PauliLabel nB :=
   (Equiv.arrowCongr finSumFinEquiv.symm (Equiv.refl (Fin 4))).trans
     (Equiv.sumArrowEquivProdArrow (Fin nA) (Fin nB) (Fin 4))
 
@@ -1009,11 +1016,11 @@ def pauliLabelSplitEquiv (nA nB : ℕ) : PauliLabel (nA + nB) ≃ PauliLabel nA 
 lemma pauliLabelSplitEquiv_def (nA nB : ℕ) :
     pauliLabelSplitEquiv nA nB =
       (Equiv.arrowCongr finSumFinEquiv.symm (Equiv.refl (Fin 4))).trans
-        (Equiv.sumArrowEquivProdArrow (Fin nA) (Fin nB) (Fin 4)) := rfl
+        (Equiv.sumArrowEquivProdArrow (Fin nA) (Fin nB) (Fin 4)) := by rfl
 
 /-- Embedding a bipartite Kronecker product $A \otimes B$ on $\mathrm{QubitIdx}\,n_A \times
 \mathrm{QubitIdx}\,n_B$ as an $(n_A + n_B)$-qubit matrix. -/
-def bipartiteTensor {nA nB : ℕ}
+@[expose, nolint defsWithUnderscore] def bipartiteTensor {nA nB : ℕ}
     (A : Matrix (QubitIdx nA) (QubitIdx nA) ℂ)
     (B : Matrix (QubitIdx nB) (QubitIdx nB) ℂ) :
     Matrix (QubitIdx (nA + nB)) (QubitIdx (nA + nB)) ℂ :=
@@ -1024,7 +1031,8 @@ lemma bipartiteTensor_def {nA nB : ℕ}
     (A : Matrix (QubitIdx nA) (QubitIdx nA) ℂ)
     (B : Matrix (QubitIdx nB) (QubitIdx nB) ℂ) :
     bipartiteTensor A B =
-      Matrix.reindex (qubitSplitEquiv nA nB).symm (qubitSplitEquiv nA nB).symm (A ⊗ₖ B) := rfl
+      Matrix.reindex (qubitSplitEquiv nA nB).symm
+        (qubitSplitEquiv nA nB).symm (A ⊗ₖ B) := by rfl
 
 /-- Entrywise evaluation of `bipartiteTensor`. -/
 @[simp, grind =]
@@ -1034,7 +1042,7 @@ lemma bipartiteTensor_apply {nA nB : ℕ}
     (x y : QubitIdx (nA + nB)) :
     bipartiteTensor A B x y =
       A (qubitSplitEquiv nA nB x).1 (qubitSplitEquiv nA nB y).1 *
-        B (qubitSplitEquiv nA nB x).2 (qubitSplitEquiv nA nB y).2 := rfl
+        B (qubitSplitEquiv nA nB x).2 (qubitSplitEquiv nA nB y).2 := by rfl
 
 /-- Every $(n_A + n_B)$-qubit Pauli string splits as the bipartite tensor product of its $A$ and
 $B$ factors. -/

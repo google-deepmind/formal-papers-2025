@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyang Guo, Klas Markström, "Density
-   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218,
+   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218v1,
    https://arxiv.org/abs/2503.05218, DOI: https://doi.org/10.1002/jgt.70079. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,13 +24,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Section 4 Preliminaries: `Proposition \ref{density=1}` and Small-Degree Vertex Cover
+# Section 4 Preliminaries: `Proposition 4.1` and Small-Degree Vertex Cover
 
 Formalization of the first half of Section 4 of Mingyang Guo and Klas Markström, *Density
-conditions for $k$ vertex-disjoint triangles in tripartite graphs* (`arXiv:2503.05218`,
+conditions for $k$ vertex-disjoint triangles in tripartite graphs* (`arXiv:2503.05218v1`,
 DOI `10.1002/jgt.70079`), strictly under standard Lean axioms (see `TriangleFactorMain.lean` for
-the main Section 4 theorem, `Theorem \ref{main-theorem2}`, the Section 1 `Remark`, and Case-1
-disproofs).
+the main Section 4 theorem, `Theorem 1.5`, the Section 1 `Remark`, and literal counterexamples).
 
 ## Main declarations
 
@@ -38,17 +37,17 @@ disproofs).
 - `exists_perfectMatching_between_of_interedges_gt`: perfect matching from `> n * (n - 1)` edges.
 - `sum_crossDegree_eq_card_interedges`, `edgeDensity_real_eq`: cross-degree sum and real edge
   density helpers.
-- `triangleFactor_of_complete_and_perfectMatchings`: `Proposition \ref{density=1}`
+- `triangleFactor_of_complete_and_perfectMatchings`: `Proposition 4.1`
   (`arxiv.tex:597-602`).
-- `mem_triangle_of_factorDensityCond`: `Claim \ref{triangle-cover}` (`arxiv.tex:635-642`).
+- `mem_triangle_of_factorDensityCond`: `Claim 3` (`arxiv.tex:635-642`).
 - `smallCrossDegreeVerts`: `S_{ij} := {v ∈ V_i ∪ V_j : d_{ij}(v) < n / 2}`.
-- `exists_disjoint_triangles_cover_small_degree`: `Claim \ref{cover-small-degree-vertex}`
+- `exists_disjoint_triangles_cover_small_degree`: `Claim 4`
   (`arxiv.tex:645-670`).
 
 ## Source correspondence
 
-- `arxiv.tex:597-602, 635-670`: matches `Proposition \ref{density=1}`,
-  `Claim \ref{triangle-cover}`, and `Claim \ref{cover-small-degree-vertex}` (`Claim` proof
+- `arxiv.tex:597-602, 635-670`: matches `Proposition 4.1`,
+  `Claim 3`, and `Claim 4` (`Claim` proof
   handles `d_{23}(y_3) ≥ n - 1` at `arxiv.tex:655`, opposite-part non-adjacency at `661`/`669`,
   and `y ∈ T₁, z ∉ T₁`).
 -/

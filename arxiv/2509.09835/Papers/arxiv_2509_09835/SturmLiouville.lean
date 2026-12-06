@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Gwee, Mihail Zervos, "A
-   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835,
-   https://arxiv.org/abs/2509.09835, DOI: https://doi.org/10.1137/24m166557x. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835v1,
+   https://arxiv.org/abs/2509.09835v1, DOI: https://doi.org/10.1137/24m166557x. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,7 +31,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 Lean 4 formalization of the Sturm–Liouville reduction, Riccati transformation, principal
 eigenpair, joint $C^1$ regularity, and boundary/parameter derivative identities (Lemma 1) from
 Section 3 of Gwee and Zervos, *A Risk-Sensitive Ergodic Singular Stochastic Control Problem*
-(`arXiv:2509.09835`), under standard Lean axioms.
+(`arXiv:2509.09835v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -57,11 +57,11 @@ Section 3 of Gwee and Zervos, *A Risk-Sensitive Ergodic Singular Stochastic Cont
 
 ## Source correspondence
 
-- `GweeZervos.tex` (`arXiv:2509.09835`), Section 3:
-  - Eq. (16), (19), (20)–(25): `scaleDensity`, `slWeight`, `slPotential`,
+- `GweeZervos.tex` (`arXiv:2509.09835v1`), Section 3:
+  - Eqs. (16)–(28): `scaleDensity`, `slWeight`, `slPotential`,
     `slKappaLeft`, `slKappaRight`, `slEigenvalue`, `slEigenfun`, `slValueDeriv`, and their
     ODE, boundary, normalization, Rayleigh, and Riccati identities.
-  - Lemma 1 (`\label{uplambda-props}`, eqs. (26)–(28)): `slEigenvalue_contDiffOn`,
+  - Lemma 1 (eqs. (29)–(31)): `slEigenvalue_contDiffOn`,
     `slEigenvalue_continuousOn`, `hasDerivAt_slEigenvalue_left`, `hasDerivAt_slEigenvalue_right`,
     `hasDerivAt_slEigenvalue_theta`, `slEigenvalue_theta_deriv_pos`.
 
@@ -82,7 +82,8 @@ open scoped ContDiff Topology
 section Coefficients
 
 /-- Scale density $q(x) = \exp\bigl(\int_0^x 2 b(y) / \sigma(y)^2\,\mathrm{d}y\bigr)$ from
-eq. (21). -/
+eq. (24). -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleDensity (b σ : ℝ → ℝ) (x : ℝ) : ℝ :=
   Real.exp (∫ y in (0 : ℝ)..x, 2 * b y / σ y ^ 2)
 
@@ -165,7 +166,8 @@ theorem continuous_scaleDensity {b σ : ℝ → ℝ} (h1 : Assumption1 b σ) :
     Continuous (scaleDensity b σ) :=
   (contDiff_one_scaleDensity h1).continuous
 
-/-- Sturm–Liouville weight function $w_\theta(x) = 2\theta q(x) / \sigma(x)^2$ from eq. (20). -/
+/-- Sturm–Liouville weight function $w_\theta(x) = 2\theta q(x) / \sigma(x)^2$ from eq. (23). -/
+@[nolint defsWithUnderscore]
 noncomputable def slWeight (b σ : ℝ → ℝ) (θ x : ℝ) : ℝ :=
   2 * θ * scaleDensity b σ x / σ x ^ 2
 
@@ -177,6 +179,7 @@ theorem slWeight_apply (b σ : ℝ → ℝ) (θ x : ℝ) :
     slWeight b σ θ x = 2 * θ * scaleDensity b σ x / σ x ^ 2 := by rfl
 
 /-- $\theta$-derivative $2 q(x) / \sigma(x)^2$ of `slWeight`. -/
+@[nolint defsWithUnderscore]
 noncomputable def slWeightDeriv (b σ : ℝ → ℝ) (x : ℝ) : ℝ :=
   2 * scaleDensity b σ x / σ x ^ 2
 
@@ -230,7 +233,8 @@ theorem hasDerivAt_slWeight_theta (b σ : ℝ → ℝ) (θ x : ℝ) :
   rw [heq]
   simpa only [id_eq, one_mul] using (hasDerivAt_id θ).mul_const (slWeightDeriv b σ x)
 
-/-- Sturm–Liouville potential $r_\theta(x) = 2\theta h(x) q(x) / \sigma(x)^2$ from eq. (20). -/
+/-- Sturm–Liouville potential $r_\theta(x) = 2\theta h(x) q(x) / \sigma(x)^2$ from eq. (23). -/
+@[nolint defsWithUnderscore]
 noncomputable def slPotential (b σ h : ℝ → ℝ) (θ x : ℝ) : ℝ :=
   2 * θ * h x * scaleDensity b σ x / σ x ^ 2
 
@@ -242,6 +246,7 @@ theorem slPotential_apply (b σ h : ℝ → ℝ) (θ x : ℝ) :
     slPotential b σ h θ x = 2 * θ * h x * scaleDensity b σ x / σ x ^ 2 := by rfl
 
 /-- $\theta$-derivative $2 h(x) q(x) / \sigma(x)^2$ of `slPotential`. -/
+@[nolint defsWithUnderscore]
 noncomputable def slPotentialDeriv (b σ h : ℝ → ℝ) (x : ℝ) : ℝ :=
   2 * h x * scaleDensity b σ x / σ x ^ 2
 
@@ -299,7 +304,8 @@ theorem hasDerivAt_slPotential_theta (b σ h : ℝ → ℝ) (θ x : ℝ) :
   rw [heq]
   simpa only [id_eq, one_mul] using (hasDerivAt_id θ).mul_const (slPotentialDeriv b σ h x)
 
-/-- Left Robin boundary parameter $\kappa_a(\theta, a) = \theta q(a) k_+(a)$ from eq. (22). -/
+/-- Left Robin boundary parameter $\kappa_a(\theta, a) = \theta q(a) k_+(a)$ from eq. (25). -/
+@[nolint defsWithUnderscore]
 noncomputable def slKappaLeft (b σ kPos : ℝ → ℝ) (θ a : ℝ) : ℝ :=
   θ * scaleDensity b σ a * kPos a
 
@@ -310,7 +316,8 @@ theorem slKappaLeft_def (b σ kPos : ℝ → ℝ) :
 theorem slKappaLeft_apply (b σ kPos : ℝ → ℝ) (θ a : ℝ) :
     slKappaLeft b σ kPos θ a = θ * scaleDensity b σ a * kPos a := by rfl
 
-/-- Right Robin boundary parameter $\kappa_b(\theta, b) = \theta q(b) k_-(b)$ from eq. (22). -/
+/-- Right Robin boundary parameter $\kappa_b(\theta, b) = \theta q(b) k_-(b)$ from eq. (25). -/
+@[nolint defsWithUnderscore]
 noncomputable def slKappaRight (b σ kNeg : ℝ → ℝ) (θ b_end : ℝ) : ℝ :=
   θ * scaleDensity b σ b_end * kNeg b_end
 
@@ -403,7 +410,8 @@ end Coefficients
 section PrincipalEigenpair
 
 /-- Principal Robin Sturm–Liouville eigenvalue $\uplambda(\alpha, \beta, \theta)$ associated
-with eqs. (20)–(22) and normalized by eq. (24). -/
+with eqs. (23)–(25) and (28), normalized by eq. (27). -/
+@[nolint defsWithUnderscore]
 noncomputable def slEigenvalue (b σ h kPos kNeg : ℝ → ℝ) (α β θ : ℝ) : ℝ :=
   ODE.robinPrincipalEigenvalue (scaleDensity b σ) (slPotential b σ h θ) (slWeight b σ θ) α β
     (slKappaLeft b σ kPos θ α) (slKappaRight b σ kNeg θ β)
@@ -420,7 +428,8 @@ theorem slEigenvalue_apply (b σ h kPos kNeg : ℝ → ℝ) (α β θ : ℝ) :
         (slKappaLeft b σ kPos θ α) (slKappaRight b σ kNeg θ β) := by rfl
 
 /-- Normalized positive principal Robin eigenfunction $\phi_{\alpha, \beta, \theta}$ associated
-with eqs. (20)–(24). -/
+with eqs. (23)–(27). -/
+@[nolint defsWithUnderscore]
 noncomputable def slEigenfun (b σ h kPos kNeg : ℝ → ℝ) (α β θ : ℝ) : ℝ → ℝ :=
   ODE.robinPrincipalEigenfun (scaleDensity b σ) (slPotential b σ h θ) (slWeight b σ θ) α β
     (slKappaLeft b σ kPos θ α) (slKappaRight b σ kNeg θ β)
@@ -436,7 +445,8 @@ theorem slEigenfun_apply (b σ h kPos kNeg : ℝ → ℝ) (α β θ x : ℝ) :
       ODE.robinPrincipalEigenfun (scaleDensity b σ) (slPotential b σ h θ) (slWeight b σ θ) α β
         (slKappaLeft b σ kPos θ α) (slKappaRight b σ kNeg θ β) x := by rfl
 
-/-- Riccati logarithmic derivative $w'(x, \theta) = \phi'(x) / (\theta \phi(x))$ from eq. (19). -/
+/-- Riccati logarithmic derivative $w'(x, \theta) = \phi'(x) / (\theta \phi(x))$ from eq. (22). -/
+@[nolint defsWithUnderscore]
 noncomputable def slValueDeriv (b σ h kPos kNeg : ℝ → ℝ) (α β θ x : ℝ) : ℝ :=
   deriv (slEigenfun b σ h kPos kNeg α β θ) x / (θ * slEigenfun b σ h kPos kNeg α β θ x)
 
@@ -519,7 +529,7 @@ theorem contDiff_three_slEigenfun {b σ h kPos kNeg : ℝ → ℝ} {α β θ : �
     ContDiff ℝ 3 (slEigenfun b σ h kPos kNeg α β θ) :=
   contDiff_three_slEigenfun_of_contDiff h1 h2.contDiff_h hab hθ
 
-/-- Normalization identity (24):
+/-- Normalization identity (27):
 $\int_\alpha^\beta \frac{2\theta q(y)}{\sigma^2(y)}\,
 \phi_{\alpha,\beta,\theta}^2(y)\,\mathrm{d}y = 1$. -/
 theorem slEigenfun_norm_eq_one_of_continuous {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
@@ -532,14 +542,14 @@ theorem slEigenfun_norm_eq_one_of_continuous {b σ h kPos kNeg : ℝ → ℝ} {�
     (fun x _ ↦ scaleDensity_pos b σ x)
     (fun x _ ↦ slWeight_pos h1 hθ x)
 
-/-- Normalization identity (24) under `Assumption1` and `Assumption2`. -/
+/-- Normalization identity (27) under `Assumption1` and `Assumption2`. -/
 theorem slEigenfun_norm_eq_one {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg) (hab : α < β) (hθ : 0 < θ) :
     ∫ y in α..β, (2 * θ * scaleDensity b σ y / σ y ^ 2) *
       slEigenfun b σ h kPos kNeg α β θ y ^ 2 = 1 :=
   slEigenfun_norm_eq_one_of_continuous h1 h2.continuous_h hab hθ
 
-/-- Rayleigh representation (25) for `slEigenvalue`. -/
+/-- Rayleigh representation (26) for `slEigenvalue`. -/
 theorem slEigenvalue_eq_rayleigh_of_continuous {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (hh : Continuous h) (hab : α < β) (hθ : 0 < θ) :
     let φ := slEigenfun b σ h kPos kNeg α β θ
@@ -571,7 +581,7 @@ theorem slEigenvalue_eq_rayleigh_of_continuous {b σ h kPos kNeg : ℝ → ℝ} 
   rw [hint]
   ring
 
-/-- Rayleigh representation (25) under `Assumption1` and `Assumption2`. -/
+/-- Rayleigh representation (26) under `Assumption1` and `Assumption2`. -/
 theorem slEigenvalue_eq_rayleigh {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg) (hab : α < β) (hθ : 0 < θ) :
     let φ := slEigenfun b σ h kPos kNeg α β θ
@@ -679,7 +689,7 @@ theorem slEigenfun_ode_on_Icc {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
       (1 / 2) * σ y ^ 2 * deriv (deriv φ) y + b y * deriv φ y + θ * (h y - lam) * φ y = 0 :=
   slEigenfun_ode_on_Icc_of_continuous h1 h2.continuous_h hab hθ
 
-/-- Left Robin boundary condition (22): $\phi'(\alpha) = -\theta k_+(\alpha)\phi(\alpha)$
+/-- Left Robin boundary condition (25): $\phi'(\alpha) = -\theta k_+(\alpha)\phi(\alpha)$
 (under continuity of `h`). -/
 theorem slEigenfun_bc_left_of_continuous {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (hh : Continuous h) (hab : α < β) (hθ : 0 < θ) :
@@ -698,14 +708,14 @@ theorem slEigenfun_bc_left_of_continuous {b σ h kPos kNeg : ℝ → ℝ} {α β
   have hsum : deriv φ α + θ * kPos α * φ α = 0 := (mul_eq_zero.mp hq_mul).resolve_left hq
   linarith
 
-/-- Left Robin boundary condition (22) under `Assumption1` and `Assumption2`. -/
+/-- Left Robin boundary condition (25) under `Assumption1` and `Assumption2`. -/
 theorem slEigenfun_bc_left {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg) (hab : α < β) (hθ : 0 < θ) :
     let φ := slEigenfun b σ h kPos kNeg α β θ
     deriv φ α = -θ * kPos α * φ α :=
   slEigenfun_bc_left_of_continuous h1 h2.continuous_h hab hθ
 
-/-- Right Robin boundary condition (22): $\phi'(\beta) = \theta k_-(\beta)\phi(\beta)$
+/-- Right Robin boundary condition (25): $\phi'(\beta) = \theta k_-(\beta)\phi(\beta)$
 (under continuity of `h`). -/
 theorem slEigenfun_bc_right_of_continuous {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (hh : Continuous h) (hab : α < β) (hθ : 0 < θ) :
@@ -724,7 +734,7 @@ theorem slEigenfun_bc_right_of_continuous {b σ h kPos kNeg : ℝ → ℝ} {α �
   have hdiff : deriv φ β - θ * kNeg β * φ β = 0 := (mul_eq_zero.mp hq_mul).resolve_left hq
   linarith
 
-/-- Right Robin boundary condition (22) under `Assumption1` and `Assumption2`. -/
+/-- Right Robin boundary condition (25) under `Assumption1` and `Assumption2`. -/
 theorem slEigenfun_bc_right {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg) (hab : α < β) (hθ : 0 < θ) :
     let φ := slEigenfun b σ h kPos kNeg α β θ
@@ -824,7 +834,7 @@ theorem contDiffOn_one_deriv_slValueDeriv {b σ h kPos kNeg : ℝ → ℝ} {α �
     h1 h2.continuous_h hab hθ hx
   exact (hda.deriv ▸ hda.hasDerivWithinAt.derivWithin (huniq x hx)).symm
 
-/-- Riccati ODE (16) on `[α, β]` for `slValueDeriv` (under continuity of `h`):
+/-- Riccati ODE (17) on `[α, β]` for `slValueDeriv` (under continuity of `h`):
 $\frac{1}{2}\sigma^2(x)w''(x) + \frac{1}{2}\theta(\sigma(x)w'(x))^2 + b(x)w'(x) + h(x) - \uplambda
 = 0$. -/
 theorem slValueDeriv_riccati_of_continuous {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
@@ -856,7 +866,7 @@ theorem slValueDeriv_riccati_of_continuous {b σ h kPos kNeg : ℝ → ℝ} {α 
     ring
   rw [heq, hode, zero_div]
 
-/-- Riccati ODE (16) on `[α, β]` for `slValueDeriv` under `Assumption1` and `Assumption2`. -/
+/-- Riccati ODE (17) on `[α, β]` for `slValueDeriv` under `Assumption1` and `Assumption2`. -/
 theorem slValueDeriv_riccati {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg) (hab : α < β) (hθ : 0 < θ)
     {x : ℝ} (hx : x ∈ Icc α β) :
@@ -913,7 +923,7 @@ theorem slValueDeriv_deriv_right_eq {b σ h kPos kNeg : ℝ → ℝ} {α β θ :
     (slValueDeriv_right h1 h2 hab hθ)
 
 /-- Left smooth pasting of the second derivative when $\uplambda(\alpha, \beta, \theta) =
-H_-(\alpha, \theta)$ (eq. (17) `\label{a-eq1}`). -/
+H_-(\alpha, \theta)$ (eq. (19)). -/
 theorem slValueDeriv_deriv_left {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg) (hab : α < β) (hθ : 0 < θ)
     (hlam : slEigenvalue b σ h kPos kNeg α β θ = HMinus b σ h kPos α θ) :
@@ -923,7 +933,7 @@ theorem slValueDeriv_deriv_left {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ
   linarith
 
 /-- Right smooth pasting of the second derivative when $\uplambda(\alpha, \beta, \theta) =
-H_+(\beta, \theta)$ (eq. (18) `\label{b-eq1}`). -/
+H_+(\beta, \theta)$ (eq. (20)). -/
 theorem slValueDeriv_deriv_right {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg) (hab : α < β) (hθ : 0 < θ)
     (hlam : slEigenvalue b σ h kPos kNeg α β θ = HPlus b σ h kNeg β θ) :
@@ -1027,7 +1037,7 @@ theorem Assumption2.slEigenvalue_continuousOn {b σ h kPos kNeg : ℝ → ℝ}
       {q : ℝ × ℝ × ℝ | q.1 < q.2.1 ∧ 0 < q.2.2} :=
   (h2.slEigenvalue_contDiffOn h1).continuousOn
 
-/-- Eq. (26) under minimal regularity hypotheses. -/
+/-- Eq. (29) under minimal regularity hypotheses. -/
 theorem hasDerivAt_slEigenvalue_left_of_reg {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (hh : Continuous h) (hkPos : DifferentiableAt ℝ kPos α)
     (hab : α < β) (hθ : 0 < θ) :
@@ -1053,7 +1063,7 @@ theorem hasDerivAt_slEigenvalue_left_of_reg {b σ h kPos kNeg : ℝ → ℝ} {α
   field_simp [hq, hσ]
   ring
 
-/-- Lemma 1, eq. (26): left-endpoint partial derivative of $\uplambda$
+/-- Lemma 1, eq. (29): left-endpoint partial derivative of $\uplambda$
 under `Assumption1` and `Assumption2`. -/
 theorem hasDerivAt_slEigenvalue_left {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg) (hab : α < β) (hθ : 0 < θ) :
@@ -1064,7 +1074,7 @@ theorem hasDerivAt_slEigenvalue_left {b σ h kPos kNeg : ℝ → ℝ} {α β θ 
   hasDerivAt_slEigenvalue_left_of_reg h1 h2.continuous_h
     (h2.contDiff_kPos.differentiable two_ne_zero α) hab hθ
 
-/-- Eq. (27) under minimal regularity hypotheses. -/
+/-- Eq. (30) under minimal regularity hypotheses. -/
 theorem hasDerivAt_slEigenvalue_right_of_reg {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (hh : Continuous h) (hkNeg : DifferentiableAt ℝ kNeg β)
     (hab : α < β) (hθ : 0 < θ) :
@@ -1089,7 +1099,7 @@ theorem hasDerivAt_slEigenvalue_right_of_reg {b σ h kPos kNeg : ℝ → ℝ} {�
   field_simp [hq, hσ]
   ring
 
-/-- Lemma 1, eq. (27): right-endpoint partial derivative of $\uplambda$
+/-- Lemma 1, eq. (30): right-endpoint partial derivative of $\uplambda$
 under `Assumption1` and `Assumption2`. -/
 theorem hasDerivAt_slEigenvalue_right {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg) (hab : α < β) (hθ : 0 < θ) :
@@ -1100,7 +1110,7 @@ theorem hasDerivAt_slEigenvalue_right {b σ h kPos kNeg : ℝ → ℝ} {α β θ
   hasDerivAt_slEigenvalue_right_of_reg h1 h2.continuous_h
     (h2.contDiff_kNeg.differentiable two_ne_zero β) hab hθ
 
-/-- Eq. (28) under continuity of `h`. -/
+/-- Eq. (31) under continuity of `h`. -/
 theorem hasDerivAt_slEigenvalue_theta_of_continuous {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (hh : Continuous h) (hab : α < β) (hθ : 0 < θ) :
     HasDerivAt (fun t ↦ slEigenvalue b σ h kPos kNeg α β t)
@@ -1238,7 +1248,7 @@ theorem hasDerivAt_slEigenvalue_theta_of_continuous {b σ h kPos kNeg : ℝ → 
   rw [← htheta_lhs]
   field_simp [hθ.ne']
 
-/-- Lemma 1, eq. (28): $\theta$-derivative of $\uplambda$ under
+/-- Lemma 1, eq. (31): $\theta$-derivative of $\uplambda$ under
 `Assumption1` and `Assumption2`. -/
 theorem hasDerivAt_slEigenvalue_theta {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg) (hab : α < β) (hθ : 0 < θ) :
@@ -1287,7 +1297,7 @@ private lemma integral_pos_of_nonneg_continuousOn {g : ℝ → ℝ} {a b : ℝ} 
       intervalIntegral.integral_add_adjacent_intervals (hi1.trans hi2) hi3]
   linarith
 
-/-- Positivity of the $\theta$-derivative expression in eq. (28) whenever $k_+(\alpha) \neq 0$. -/
+/-- Positivity of the $\theta$-derivative expression in eq. (31) whenever $k_+(\alpha) \neq 0$. -/
 theorem slEigenvalue_theta_deriv_pos_of_ne_zero {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (hh : Continuous h) (hk : kPos α ≠ 0) (hab : α < β) (hθ : 0 < θ) :
     0 < (1 / θ) * ∫ y in α..β,
@@ -1314,7 +1324,7 @@ theorem slEigenvalue_theta_deriv_pos_of_ne_zero {b σ h kPos kNeg : ℝ → ℝ}
     integral_pos_of_nonneg_continuousOn hab hg_cont hg_nn (left_mem_Icc.2 hab.le) hg_pos
   exact mul_pos (one_div_pos.2 hθ) hint_pos
 
-/-- Lemma 1, eq. (28): strict positivity of $\uplambda_\theta(\alpha, \beta, \theta)$ under
+/-- Lemma 1, eq. (31): strict positivity of $\uplambda_\theta(\alpha, \beta, \theta)$ under
 `Assumption1` and `Assumption2`. -/
 theorem slEigenvalue_theta_deriv_pos {b σ h kPos kNeg : ℝ → ℝ} {α β θ : ℝ}
     (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg) (hab : α < β) (hθ : 0 < θ) :
@@ -1408,7 +1418,7 @@ private lemma example3_assumption2 {c K : ℝ} (hc : 0 < c) (hK : 0 < K) :
 
 /-- Non-vacuity witness on Example 3 ($b = 0$, $\sigma = 1$, $h(x) = c x^2$, $k_+ = k_- = K$):
 joint satisfaction of `Assumption1` and `Assumption2`, `scaleDensity = 1`, `0 < slEigenvalue`,
-eq. (28) `HasDerivAt`, and strict positivity of the $\theta$-derivative. -/
+eq. (31) `HasDerivAt`, and strict positivity of the $\theta$-derivative. -/
 theorem example3_sl_witness {c K α β θ : ℝ} (hc : 0 < c) (hK : 0 < K)
     (hab : α < β) (hθ : 0 < θ) :
     let b : ℝ → ℝ := fun _ ↦ 0

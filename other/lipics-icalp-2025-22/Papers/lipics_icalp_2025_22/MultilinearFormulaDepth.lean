@@ -58,6 +58,7 @@ open Cslib.Logic.PL.Algebraic
 /-! ### Reciprocal Extraction for Formula-`IPS_{LIN'}` Refutations -/
 
 /-- Substitute `(x, y₀, z) ↦ (x, 1, 0)` into a single-axiom `SPFormula` refutation. -/
+@[nolint defsWithUnderscore]
 noncomputable def ipsReciprocalFormula {F' : Type*} [CommRing F'] {N : ℕ}
     (Φ : SPFormula F' (N + 1 + N)) : SPFormula F' N :=
   let ρ : Fin (N + 1 + N) → Fin N ⊕ F' := fun v =>
@@ -137,6 +138,7 @@ namespace CleanML
 variable {F' : Type*} [Field F'] {n : ℕ}
 
 /-- Polynomial computed by a `CleanML` tree. -/
+@[nolint defsWithUnderscore]
 noncomputable def poly : CleanML F' n → MvPolynomial (Fin (matchingVarCount n)) F'
   | .zero => 0
   | .const a => MvPolynomial.C a
@@ -145,6 +147,7 @@ noncomputable def poly : CleanML F' n → MvPolynomial (Fin (matchingVarCount n)
   | .mul args => ∏ j, (args j).poly
 
 /-- Node count (`zero` contributes `0`). -/
+@[nolint defsWithUnderscore]
 def size : CleanML F' n → ℕ
   | .zero => 0
   | .const _ => 1
@@ -153,6 +156,7 @@ def size : CleanML F' n → ℕ
   | .mul args => 1 + ∑ j, (args j).size
 
 /-- Product depth (maximum number of `mul` gates on any root-to-leaf path). -/
+@[nolint defsWithUnderscore]
 def prodDepth : CleanML F' n → ℕ
   | .zero => 0
   | .const _ => 0
@@ -161,6 +165,7 @@ def prodDepth : CleanML F' n → ℕ
   | .mul args => 1 + Finset.univ.sup fun j => (args j).prodDepth
 
 /-- Syntactic `x`-variable support projected onto `Fin (2 * (n / 2))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def xSupp : CleanML F' n → Finset (Fin (2 * (n / 2)))
   | .zero => ∅
   | .const _ => ∅
@@ -171,6 +176,7 @@ noncomputable def xSupp : CleanML F' n → Finset (Fin (2 * (n / 2)))
   | .mul args => Finset.univ.biUnion fun j => (args j).xSupp
 
 /-- A `CleanML` tree is clean when every `mul` gate has pairwise disjoint children `xSupp`s. -/
+@[nolint defsWithUnderscore]
 def IsClean : CleanML F' n → Prop
   | .zero => True
   | .const _ => True

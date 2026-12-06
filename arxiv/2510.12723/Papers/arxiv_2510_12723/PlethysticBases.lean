@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,18 +24,18 @@ helpers for the Section 6 transition-matrix formulas of `arXiv:2510.12723v1`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2510.12723».mulPolyComp`, `Papers.«arxiv-2510.12723».concatRowComps`:
+- `Papers.arxiv_2510_12723.mulPolyComp`, `Papers.arxiv_2510_12723.concatRowComps`:
   multiplicity-sorted combination and row-scaled concatenation of polycompositions.
-- `Papers.«arxiv-2510.12723».span_evalType_eq_top_of_block_span`: generic span-transfer theorem
+- `Papers.arxiv_2510_12723.span_evalType_eq_top_of_block_span`: generic span-transfer theorem
   from block expansions to `PSymDeg R n`.
-- `Papers.«arxiv-2510.12723».evalType_prod_sum_adams`,
-  `Papers.«arxiv-2510.12723».basis_repr_evalType_eq_sum_fiber`,
-  `Papers.«arxiv-2510.12723».basis_repr_evalType_eq_sum_equiv`: generic Section 6 fiber and
+- `Papers.arxiv_2510_12723.evalType_prod_sum_adams`,
+  `Papers.arxiv_2510_12723.basis_repr_evalType_eq_sum_fiber`,
+  `Papers.arxiv_2510_12723.basis_repr_evalType_eq_sum_equiv`: generic Section 6 fiber and
   bijection coordinate-extraction lemmas.
-- `Papers.«arxiv-2510.12723».span_evalType_H`, `Papers.«arxiv-2510.12723».span_evalType_E`,
-  `Papers.«arxiv-2510.12723».span_evalType_EPlus`: spanning of `PSymDeg R n` over `[Algebra ℚ R]`.
-- `Papers.«arxiv-2510.12723».basisH`, `Papers.«arxiv-2510.12723».basisE`,
-  `Papers.«arxiv-2510.12723».basisEPlus`: the `H`, `E`, and `E^+` `Module.Basis` objects of
+- `Papers.arxiv_2510_12723.span_evalType_H`, `Papers.arxiv_2510_12723.span_evalType_E`,
+  `Papers.arxiv_2510_12723.span_evalType_EPlus`: spanning of `PSymDeg R n` over `[Algebra ℚ R]`.
+- `Papers.arxiv_2510_12723.basisH`, `Papers.arxiv_2510_12723.basisE`,
+  `Papers.arxiv_2510_12723.basisEPlus`: the `H`, `E`, and `E^+` `Module.Basis` objects of
   `PSymDeg R n` over any `[CommRing R] [Algebra ℚ R]`, with `@[simp]` evaluation lemmas and linear
   independence theorems.
 

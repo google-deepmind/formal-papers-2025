@@ -27,7 +27,7 @@ import Mathlib.Data.Nat.Choose.Basic
 /-!
 # Parameterized Complexity of Defense Verification (Lemma 2)
 
-Proof of **Lemma 2** (`\label{lem:w1}`, `defensive_domination.tex:225–245`) of *A Note on the
+Proof of **Lemma 2** (`defensive_domination.tex:225–245`) of *A Note on the
 Complexity of Defensive Domination* (`arXiv:2504.14390`) under standard Lean axioms, using upstream
 `Cslib.Complexity.Clique_npComplete` and `Cslib.Complexity.Clique_wHard`.
 
@@ -45,7 +45,7 @@ Complexity of Defensive Domination* (`arXiv:2504.14390`) under standard Lean axi
   (`defensive_domination.tex:233`).
 * `polyTimeReducible_hallSet_badDefense`, `fptReducible_hallSet_badDefense`,
   `badDefense_npComplete`, `badDefense_wHard`, `goodDefense_coNPComplete`: **Lemma 2**
-  (`\label{lem:w1}`, `defensive_domination.tex:225–245`) — `GoodDefense` is `coNP`-complete, and
+  (`defensive_domination.tex:225–245`) — `GoodDefense` is `coNP`-complete, and
   `BadDefense` is `NP`-complete and `W[1]`-hard parameterized by `k`.
 * `badDefense_and_goodDefense_star_witness`: non-degenerate joint witness on `K_{1, 3}` with
   `k = 2`.
@@ -291,6 +291,7 @@ private def cliqueHallAdj (es : List (ℕ × ℕ)) (n : ℕ) (p q : Bool × ℕ)
   | _, _ => false
 
 /-- Polynomial-time FPT reduction from `Clique` (parameter `m`) to `HallSet` (parameter `k'`). -/
+@[nolint defsWithUnderscore]
 def cliqueToHallSet (x : CliqueInstance) : HallSetInstance :=
   if x.m ≤ 3 then
     if hasSmallClique x.graph x.m then hallYes else hallNo
@@ -865,7 +866,7 @@ theorem hallSet_npComplete : NPComplete encHallSet hallSet :=
 theorem hallSet_wHard : WHard 1 encHallSet (·.bound) hallSet :=
   Clique_wHard.trans fptReducible_Clique_hallSet
 
-/-! ### 2. Lemma 2 (`\label{lem:w1}`): `BadDefense` and `GoodDefense` complexity -/
+/-! ### 2. Lemma 2: `BadDefense` and `GoodDefense` complexity -/
 
 private def isDefenseWFBool (x : DefenseCheckInstance) : Bool :=
   decide (1 ≤ x.attackSize) && x.defense.all fun d => decide (d ∈ x.graph.vertices)
@@ -883,7 +884,7 @@ private theorem computableInPolyTime_isDefenseWFBool :
       encDefenseCheck encBool := allWithInput (by fun_prop) (by fun_prop)
   fun_prop
 
-/-- `BadDefense` belongs to `NP` (`\label{lem:w1}`, `defensive_domination.tex:225`). -/
+/-- `BadDefense` belongs to `NP` (`defensive_domination.tex:225`). -/
 theorem badDefense_mem_NP : badDefense ∈ NP encDefenseCheck := by
   let check : DefenseCheckInstance × List ℕ → Bool := fun p =>
     isDefenseWFBool p.1 && decide (p.2.length ≤ p.1.attackSize) &&
@@ -965,6 +966,7 @@ private def hallBadAdj (G : Graph) (us ws : List ℕ) (p q : ℕ × ℕ) : Bool 
 
 /-- Polynomial-time FPT reduction from `HallSet` to `BadDefense`
 (`defensive_domination.tex:234–245`). -/
+@[nolint defsWithUnderscore]
 def hallSetToBadDefense (x : HallSetInstance) : DefenseCheckInstance :=
   if !isBipartitionBool x then badDefNo
   else
@@ -1387,19 +1389,19 @@ theorem fptReducible_hallSet_badDefense :
         simp [hf, badDefNo])
     fun x => (hallSetToBadDefense_mem_iff x).symm
 
-/-- **Lemma 2 (`BadDefense` `NP`-completeness)** (`\label{lem:w1}`,
-`defensive_domination.tex:225`): `BadDefense` is `NP`-complete. -/
+/-- **Lemma 2 (`BadDefense` `NP`-completeness)** (`defensive_domination.tex:225`):
+`BadDefense` is `NP`-complete. -/
 theorem badDefense_npComplete : NPComplete encDefenseCheck badDefense :=
   ⟨badDefense_mem_NP, hallSet_npComplete.2.trans polyTimeReducible_hallSet_badDefense⟩
 
-/-- **Lemma 2 (`BadDefense` `W[1]`-hardness)** (`\label{lem:w1}`,
-`defensive_domination.tex:225–245`): `BadDefense` is `W[1]`-hard parameterized by the attack size
-`k`, proved under standard Lean axioms via `Clique ≤_FPT HallSet ≤_FPT BadDefense`. -/
+/-- **Lemma 2 (`BadDefense` `W[1]`-hardness)** (`defensive_domination.tex:225–245`):
+`BadDefense` is `W[1]`-hard parameterized by the attack size `k`, proved under standard Lean axioms
+via `Clique ≤_FPT HallSet ≤_FPT BadDefense`. -/
 theorem badDefense_wHard : WHard 1 encDefenseCheck (·.attackSize) badDefense :=
   hallSet_wHard.trans fptReducible_hallSet_badDefense
 
-/-- **Lemma 2 (`GoodDefense` `coNP`-completeness)** (`\label{lem:w1}`,
-`defensive_domination.tex:225–227`): `GoodDefense` is `coNP`-complete. -/
+/-- **Lemma 2 (`GoodDefense` `coNP`-completeness)** (`defensive_domination.tex:225–227`):
+`GoodDefense` is `coNP`-complete. -/
 theorem goodDefense_coNPComplete : coNPComplete encDefenseCheck goodDefense := by
   have hwf := computableInPolyTime_isDefenseWFBool
   have hmem_red : PolyTimeReducible encDefenseCheck encDefenseCheck goodDefense badDefenseᶜ :=

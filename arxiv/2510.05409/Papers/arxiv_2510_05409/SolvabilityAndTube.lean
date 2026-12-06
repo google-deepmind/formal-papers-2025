@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo L. Dattori da Silva, André Pedroso
-   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409,
+   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409v1,
    https://arxiv.org/abs/2510.05409. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,20 +10,22 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.Deriv.Add
-public import Mathlib.Analysis.Calculus.Deriv.Mul
-public import Mathlib.Analysis.Fourier.AddCircle
-public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Papers.arxiv_2510_05409.DirectionalPoincare
 public import Papers.arxiv_2510_05409.SphereSU2
 public import Papers.arxiv_2510_05409.TorusTwoApplications
 
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Fourier.AddCircle
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import TauCeti.Geometry.Lie.Exponential.Classification
+
 /-!
 # Global Solvability on Compact Lie Groups and Tube-Type Vector Fields on $\mathbb{T}^1 \times G$
 
-This module formalizes Section 4 (`\label{sect_solvability}`) and Remark 5.1
-(`\label{remark_normal_ran_ker}`) of Dattori da Silva and Pedroso Kowacs (`arXiv:2510.05409v1`):
+This module formalizes Section 4 (`main.tex:886`) and Remark 2
+(`main.tex:1092`) of Dattori da Silva and Pedroso Kowacs (`arXiv:2510.05409v1`):
 
 1. **Global solvability of left-invariant multipliers (Section 4)**:
    * Definition 4.1 (`IsGloballySolvable`): solvability of `P u = f` in `C^\infty(G)` for every
@@ -38,38 +40,45 @@ This module formalizes Section 4 (`\label{sect_solvability}`) and Remark 5.1
      solvability of `P` and the directional Poincaré inequality for some `\delta \ge 1`.
    * Corollary 4.5 (`coro_GS_sphere`): every real left-invariant vector field on
      `SU(2) \cong \mathbb{S}^3` is globally solvable.
-2. **Normal symbols and kernel annihilators (Remark 5.1)**:
-   * Remark 5.1 (`remark_normal_ran_ker`): equality
+2. **Normal symbols, kernel annihilators (Remark 2), and product Lie fields**:
+   * Remark 2 (`remark_normal_ran_ker`): equality
      `(\ker {}^t P)^0 = (\ker P|_{H^1(G)})^\perp \cap C^\infty(G)` for normal symbols.
+   * Tube product Lie group and left-invariant vector fields (`tubeProdIsManifold`,
+     `tubeProdLieGroup`, `tubePartialT`, `tubeLiftX`, `tubeLieVectorField0`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.05409».IsGloballySolvable`
-* `Papers.«arxiv-2510.05409».prop_kernel_annihi_range`,
-  `Papers.«arxiv-2510.05409».prop_globally_solvable`,
-  `Papers.«arxiv-2510.05409».coro_globally_solvable_iff_directional_poincare`,
-  `Papers.«arxiv-2510.05409».coro_GS_sphere`
-* `Papers.«arxiv-2510.05409».remark_normal_ran_ker`
+* `Papers.arxiv_2510_05409.IsGloballySolvable`
+* `Papers.arxiv_2510_05409.prop_kernel_annihi_range`,
+  `Papers.arxiv_2510_05409.prop_globally_solvable`,
+  `Papers.arxiv_2510_05409.coro_globally_solvable_iff_directional_poincare`,
+  `Papers.arxiv_2510_05409.coro_GS_sphere`
+* `Papers.arxiv_2510_05409.remark_normal_ran_ker`
+* `Papers.arxiv_2510_05409.tubeProdIsManifold`,
+  `Papers.arxiv_2510_05409.tubeProdLieGroup`,
+  `Papers.arxiv_2510_05409.tubePartialT`,
+  `Papers.arxiv_2510_05409.tubeLiftX`,
+  `Papers.arxiv_2510_05409.tubeLieVectorField0`
 
 ## Source correspondence
 
 * `main.tex`:
-  * Definition 4.1 & Proposition (`\label{prop_kernel_annihi_range}`): `IsGloballySolvable`,
+  * Definition 4.1 & Proposition 4.2: `IsGloballySolvable`,
     `prop_kernel_annihi_range`.
-  * Proposition (`\label{prop_globally_solvable}`): `prop_globally_solvable`.
-  * Corollary 4.4 & Corollary (`\label{coro_GS_sphere}`):
+  * Proposition 4.3: `prop_globally_solvable`.
+  * Corollary 4.4 & Corollary 4.5:
     `coro_globally_solvable_iff_directional_poincare`, `coro_GS_sphere`.
-  * Remark (`\label{remark_normal_ran_ker}`): `remark_normal_ran_ker`.
+  * Remark 2: `remark_normal_ran_ker`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Matrix Real
 open scoped InnerProductSpace BigOperators ENNReal
 
 namespace Papers.arxiv_2510_05409
 
-/-! ### 1. Global solvability of Fourier multipliers (`\label{sect_solvability}`) -/
+/-! ### 1. Global solvability of Fourier multipliers (Section 4) -/
 
 section GlobalSolvability
 
@@ -84,7 +93,7 @@ def recastMat {d₁ d₂ : ℕ} (hd : d₁ = d₂) (A : Matrix (Fin d₁) (Fin d
 @[scoped simp]
 theorem recastMat_apply {d₁ d₂ : ℕ} (hd : d₁ = d₂) (A : Matrix (Fin d₁) (Fin d₁) ℂ)
     (r c : Fin d₂) :
-    recastMat hd A r c = A ⟨r.1, hd ▸ r.2⟩ ⟨c.1, hd ▸ c.2⟩ := rfl
+    recastMat hd A r c = A ⟨r.1, hd ▸ r.2⟩ ⟨c.1, hd ▸ c.2⟩ := (rfl)
 
 @[simp]
 theorem recastMat_refl {d : ℕ} (A : Matrix (Fin d) (Fin d) ℂ) :
@@ -99,7 +108,7 @@ theorem recastMat_transpose {d₁ d₂ : ℕ} (hd : d₁ = d₂) (A : Matrix (Fi
     recastMat hd Aᵀ = (recastMat hd A)ᵀ := by
   subst hd; simp
 
-/-- Fourier duality pairing (`\eqref{eq_Fourier_duality}`):
+/-- Fourier duality pairing (Eq. (4.1)):
 `\langle u, f \rangle = \sum_{[\xi]} d_\xi`
 `\mathrm{Tr}(\widehat{f}(\xi) \widehat{u}(\overline{\xi})^t)`
 relative to the contragredient involution `conjIdx : ι ≃ ι` (`d_{\overline{\xi}} = d_\xi`). -/
@@ -114,7 +123,7 @@ theorem fourierDualityPair_def (conjIdx : ι ≃ ι)
     (u f : FourierSeq models) :
     fourierDualityPair conjIdx hdim u f =
       ∑' i : ι, ((models i).dim : ℂ) *
-        Matrix.trace (f i * (recastMat (hdim i) (u (conjIdx i)))ᵀ) := rfl
+        Matrix.trace (f i * (recastMat (hdim i) (u (conjIdx i)))ᵀ) := (rfl)
 
 /-- Symbol of the formal transpose `{}^t P`: `\sigma_{{}^t P}(\xi) = \sigma_P(\overline{\xi})^t`. -/
 def transposeDualSymbol (conjIdx : ι ≃ ι)
@@ -129,7 +138,7 @@ theorem transposeDualSymbol_apply (conjIdx : ι ≃ ι)
     (r c : Fin (models i).dim) :
     transposeDualSymbol conjIdx hdim σ i r c =
       σ (conjIdx i) ⟨c.1, Nat.lt_of_lt_of_eq c.2 (hdim i).symm⟩
-        ⟨r.1, Nat.lt_of_lt_of_eq r.2 (hdim i).symm⟩ := rfl
+        ⟨r.1, Nat.lt_of_lt_of_eq r.2 (hdim i).symm⟩ := (rfl)
 
 private lemma entry_eq_of_eq
     (σ : ∀ i : ι, Matrix (Fin (models i).dim) (Fin (models i).dim) ℂ)
@@ -175,7 +184,7 @@ theorem fourierDualityPair_apply_right (conjIdx : ι ≃ ι)
 
 /-- Annihilator of the transpose kernel (`(\ker {}^t P)^0` in Definition 4.1):
 sequences `f` orthogonal to every distribution `u \in \ker {}^t P`. -/
-def InKerTransposeAnnihilator (ν : ι → ℝ) (conjIdx : ι ≃ ι)
+@[expose] def InKerTransposeAnnihilator (ν : ι → ℝ) (conjIdx : ι ≃ ι)
     (hdim : ∀ i : ι, (models (conjIdx i)).dim = (models i).dim)
     (σ : ∀ i : ι, Matrix (Fin (models i).dim) (Fin (models i).dim) ℂ)
     (f : FourierSeq models) : Prop :=
@@ -186,14 +195,14 @@ def InKerTransposeAnnihilator (ν : ι → ℝ) (conjIdx : ι ≃ ι)
 /-- **Definition 4.1 (`IsGloballySolvable`)**:
 A left-invariant operator `P` with matrix symbol `\sigma` is globally solvable if for every
 `f \in C^\infty(G) \cap (\ker {}^t P)^0` there exists `u \in C^\infty(G)` such that `P u = f`. -/
-def IsGloballySolvable (ν : ι → ℝ) (conjIdx : ι ≃ ι)
+@[expose] def IsGloballySolvable (ν : ι → ℝ) (conjIdx : ι ≃ ι)
     (hdim : ∀ i : ι, (models (conjIdx i)).dim = (models i).dim)
     (σ : ∀ i : ι, Matrix (Fin (models i).dim) (Fin (models i).dim) ℂ) : Prop :=
   ∀ f : FourierSeq models, MemSmooth ν f →
     InKerTransposeAnnihilator ν conjIdx hdim σ f →
     ∃ u : FourierSeq models, MemSmooth ν u ∧ multiplierApply σ u = f
 
-/-- **Proposition 4.2 (`\label{prop_kernel_annihi_range}`)**:
+/-- **Proposition 4.2**:
 A sequence `f` belongs to `(\ker {}^t P)^0` if and only if for every `[\xi] \in \widehat{G}` and
 every column index `1 \le j \le d_\xi`, the `j`-th column of `\widehat{f}(\xi)` lies in
 `\mathrm{ran} \sigma_P(\xi)`. -/
@@ -352,7 +361,7 @@ theorem prop_kernel_annihi_range {ν : ι → ℝ}
     rw [hzero_fn]
     exact tsum_zero
 
-/-- **Proposition 4.3 (`\label{prop_globally_solvable}`)**:
+/-- **Proposition 4.3**:
 A left-invariant Fourier multiplier `P` with matrix symbol `\sigma` is globally solvable if and
 only if there exist `C, k > 0` such that
 `\lambda_{\min}^{>0}[\sigma_P(\xi)] \ge C \langle \xi \rangle^{-k}` for every
@@ -871,7 +880,7 @@ theorem coro_globally_solvable_iff_directional_poincare {ν : ι → ℝ} (hν :
         _ = C₀ := mul_one _
         _ ≤ smallestPosSingularValue (P.symbol i) := hEll i hσi
 
-/-- **Corollary 4.5 (`\label{coro_GS_sphere}`)**:
+/-- **Corollary 4.5**:
 Every real left-invariant vector field `Y = \alpha_1 D_1 + \alpha_2 D_2 + \alpha_3 D_3` on
 `SU(2) \cong \mathbb{S}^3` is globally solvable. -/
 theorem coro_GS_sphere (α : Fin 3 → ℝ)
@@ -945,14 +954,14 @@ theorem coro_GS_sphere (α : Fin 3 → ℝ)
 
 end GlobalSolvability
 
-/-! ### 2. Normal symbols and orthogonal complement of kernel (`\label{remark_normal_ran_ker}`) -/
+/-! ### 2. Normal symbols and orthogonal complement of kernel (Remark 2) -/
 
 section NormalSymbols
 
 variable {G ι : Type*} [Group G] [TopologicalSpace G]
   {models : ι → TauCeti.IrrepModel ℂ G}
 
-/-- **Remark 5.1 (`\label{remark_normal_ran_ker}`)**:
+/-- **Remark 2**:
 For any Fourier multiplier `P` whose matrix symbol `\sigma_P(\xi)` is normal
 (`\sigma_P(\xi) \sigma_P(\xi)^* = \sigma_P(\xi)^* \sigma_P(\xi)`), we have
 `(\ker \sigma_P(\xi))^\perp = \mathrm{ran} \sigma_P(\xi)`, and consequently
@@ -1014,5 +1023,145 @@ theorem remark_normal_ran_ker {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
   rw [hker_eq, horth_range]
 
 end NormalSymbols
+
+section TubeProdLie
+
+open scoped ContDiff Manifold
+
+attribute [local instance] instFactTwoPi circleGroupChartedSpace circleGroupIsManifold
+  circleGroupLieGroup
+
+/-- Product charted-space structure on `CircleGroup × G` over `ℝ × E`. -/
+@[instance_reducible]
+noncomputable def tubeProdChartedSpace {E : Type*} [TopologicalSpace E]
+    {G : Type*} [TopologicalSpace G] [ChartedSpace E G] :
+    ChartedSpace (ℝ × E) (CircleGroup × G) :=
+  (inferInstance : ChartedSpace (ModelProd ℝ E) (CircleGroup × G))
+
+/-- Smooth manifold structure on `CircleGroup × G` over `𝓘(ℝ, ℝ × E)`. -/
+theorem tubeProdIsManifold {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {G : Type*} [TopologicalSpace G] [ChartedSpace E G] [IsManifold 𝓘(ℝ, E) ∞ G] :
+    let _ := tubeProdChartedSpace (E := E) (G := G)
+    IsManifold 𝓘(ℝ, ℝ × E) ∞ (CircleGroup × G) := by
+  let _ := tubeProdChartedSpace (E := E) (G := G)
+  have h : IsManifold (𝓘(ℝ).prod 𝓘(ℝ, E)) ∞ (CircleGroup × G) := inferInstance
+  refine { compatible := fun {e e'} he he' => ?_ }
+  rcases h.compatible he he' with ⟨h1, h2⟩
+  refine ⟨fun x hx => ?_, fun x hx => ?_⟩
+  · exact (h1 x (by simpa using hx)).congr (fun _ _ => rfl) rfl
+  · exact (h2 x (by simpa using hx)).congr (fun _ _ => rfl) rfl
+
+/-- Smooth Lie group structure on `CircleGroup × G` over `𝓘(ℝ, ℝ × E)`. -/
+theorem tubeProdLieGroup {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {G : Type*} [Group G] [TopologicalSpace G] [ChartedSpace E G]
+    [LieGroup 𝓘(ℝ, E) ∞ G] :
+    let _ := tubeProdChartedSpace (E := E) (G := G)
+    LieGroup 𝓘(ℝ, ℝ × E) ∞ (CircleGroup × G) := by
+  let _ := tubeProdChartedSpace (E := E) (G := G)
+  have _ := tubeProdIsManifold (E := E) (G := G)
+  have h : LieGroup (𝓘(ℝ).prod 𝓘(ℝ, E)) ∞ (CircleGroup × G) := inferInstance
+  let I₁ : ModelWithCorners ℝ (ℝ × E) (ℝ × E) := 𝓘(ℝ).prod 𝓘(ℝ, E)
+  let I₂ := 𝓘(ℝ, ℝ × E)
+  have mkId : ∀ (Ia Ib : ModelWithCorners ℝ (ℝ × E) (ℝ × E)),
+      (∀ x z, extChartAt Ia x z = chartAt (ℝ × E) x z) →
+      (∀ x z, extChartAt Ib x z = chartAt (ℝ × E) x z) →
+      (∀ x y, (extChartAt Ib x).symm y = (chartAt (ℝ × E) x).symm y) →
+      ContMDiff Ib Ia ∞ (id : CircleGroup × G → CircleGroup × G) := fun Ia Ib ha hb hsb x => by
+    rw [contMDiffAt_iff]
+    refine ⟨continuousAt_id, contDiffWithinAt_id.congr_of_eventuallyEq ?_ ?_⟩
+    · have ht : (chartAt (ℝ × E) x).target ∈ nhds (extChartAt Ib x x) := by
+        rw [hb]; exact (chartAt (ℝ × E) x).open_target.mem_nhds (mem_chart_target _ x)
+      filter_upwards [nhdsWithin_le_nhds ht] with y hy
+      dsimp only [Function.comp_def, id_eq]; rw [hsb, ha, (chartAt (ℝ × E) x).right_inv hy]
+    · dsimp only [Function.comp_def, id_eq]
+      rw [hsb, ha, hb, (chartAt (ℝ × E) x).right_inv (mem_chart_target _ x)]
+  have hid_to : ContMDiff I₂ I₁ ∞ (id : CircleGroup × G → CircleGroup × G) :=
+    mkId I₁ I₂ (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+  have hid_from : ContMDiff I₁ I₂ ∞ (id : CircleGroup × G → CircleGroup × G) :=
+    mkId I₂ I₁ (fun _ _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+  exact
+    { contMDiff_mul := hid_from.comp (h.contMDiff_mul.comp
+        ((hid_to.comp contMDiff_fst).prodMk (hid_to.comp contMDiff_snd)))
+      contMDiff_inv := hid_from.comp (h.contMDiff_inv.comp hid_to) }
+
+/-- Canonical time-derivative left-invariant vector field `\partial_t` on `\mathbb{T}^1 \times G`.
+-/
+noncomputable def tubePartialT {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {G : Type*} [Group G] [TopologicalSpace G] [T2Space G]
+    [ChartedSpace E G] [LieGroup 𝓘(ℝ, E) ∞ G] :
+    let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+    LeftInvariantDerivation 𝓘(ℝ, ℝ × E) (CircleGroup × G) :=
+  let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+  (oneParameterSubgroupEquiv (I := 𝓘(ℝ, ℝ × E)) (G := CircleGroup × G)).symm
+    { toFun := fun t => (Multiplicative.ofAdd (t.toAdd : AddCircle (2 * Real.pi)), 1)
+      map_one' := rfl
+      map_mul' := fun _ _ => by simp [ofAdd_add]
+      continuous_toFun :=
+        (continuous_ofAdd.comp ((AddCircle.continuous_mk' _).comp continuous_toAdd)).prodMk
+          continuous_const }
+
+/-- Spatial lift `(0, X)` of a left-invariant vector field `X` on `G` to `\mathbb{T}^1 \times G`.
+-/
+noncomputable def tubeLiftX {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {G : Type*} [Group G] [TopologicalSpace G] [T2Space G]
+    [ChartedSpace E G] [LieGroup 𝓘(ℝ, E) ∞ G] (X : LeftInvariantDerivation 𝓘(ℝ, E) G) :
+    let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+    LeftInvariantDerivation 𝓘(ℝ, ℝ × E) (CircleGroup × G) :=
+  let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+  (oneParameterSubgroupEquiv (I := 𝓘(ℝ, ℝ × E)) (G := CircleGroup × G)).symm
+    { toFun := fun t => (1, oneParameterSubgroup (I := 𝓘(ℝ, E)) X t)
+      map_one' := by simp
+      map_mul' := fun s t => by simp
+      continuous_toFun :=
+        continuous_const.prodMk (oneParameterSubgroup (I := 𝓘(ℝ, E)) X).continuous }
+
+/-- Averaged tube left-invariant vector field `Y_0 = \partial_t + a_0 X` on `\mathbb{T}^1 \times G`.
+-/
+noncomputable def tubeLieVectorField0 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {G : Type*} [Group G] [TopologicalSpace G] [T2Space G]
+    [ChartedSpace E G] [LieGroup 𝓘(ℝ, E) ∞ G] (a₀ : ℝ)
+    (X : LeftInvariantDerivation 𝓘(ℝ, E) G) :
+    let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+    LeftInvariantDerivation 𝓘(ℝ, ℝ × E) (CircleGroup × G) :=
+  let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+  tubePartialT + a₀ • tubeLiftX X
+
+/-- Exponential flow of `t • tubePartialT` on `\mathbb{T}^1 \times G`. -/
+theorem lieExp_smul_tubePartialT {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {G : Type*} [Group G] [TopologicalSpace G] [T2Space G]
+    [ChartedSpace E G] [LieGroup 𝓘(ℝ, E) ∞ G] (t : ℝ) :
+    let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+    lieExp (I := 𝓘(ℝ, ℝ × E)) (t • (tubePartialT (E := E) (G := G))) =
+      (Multiplicative.ofAdd (t : AddCircle (2 * Real.pi)), (1 : G)) := by
+  let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+  dsimp only
+  conv_lhs =>
+    rw [← oneParameterSubgroup_apply, tubePartialT, ← oneParameterSubgroupEquiv_apply,
+      Equiv.apply_symm_apply]
+  rfl
+
+/-- Exponential flow of `t • tubeLiftX X` on `\mathbb{T}^1 \times G`. -/
+theorem lieExp_smul_tubeLiftX {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {G : Type*} [Group G] [TopologicalSpace G] [T2Space G]
+    [ChartedSpace E G] [LieGroup 𝓘(ℝ, E) ∞ G] (X : LeftInvariantDerivation 𝓘(ℝ, E) G)
+    (t : ℝ) :
+    let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+    lieExp (I := 𝓘(ℝ, ℝ × E)) (t • tubeLiftX X) = (1, lieExp (I := 𝓘(ℝ, E)) (t • X)) := by
+  let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+  dsimp only
+  conv_lhs =>
+    rw [← oneParameterSubgroup_apply, tubeLiftX, ← oneParameterSubgroupEquiv_apply,
+      Equiv.apply_symm_apply]
+  exact Prod.ext rfl (oneParameterSubgroup_apply X t)
+
+/-- Unfolding identity for `tubeLieVectorField0 a₀ X`. -/
+theorem tubeLieVectorField0_eq {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {G : Type*} [Group G] [TopologicalSpace G] [T2Space G]
+    [ChartedSpace E G] [LieGroup 𝓘(ℝ, E) ∞ G] (a₀ : ℝ)
+    (X : LeftInvariantDerivation 𝓘(ℝ, E) G) :
+    let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+    tubeLieVectorField0 a₀ X = tubePartialT + a₀ • tubeLiftX X := (rfl)
+
+end TubeProdLie
 
 end Papers.arxiv_2510_05409

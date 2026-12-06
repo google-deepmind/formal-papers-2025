@@ -63,7 +63,7 @@ and the active edge-set selection illustration:
   `Papers.arxiv_2508_05877.wheel_minRecoursePartition_univ_eq_zero`,
   `Papers.arxiv_2508_05877.wheel_isValidSCutSpec_eq_zero`,
   `Papers.arxiv_2508_05877.wheel_n_dl_cuts_needed`.
-- **Remark 6, Lemma 3 & Theorem 8**: `Papers.arxiv_2508_05877.SatisfiesRouteSplit`,
+- **Remark 5, Lemma 3 & Theorem 8**: `Papers.arxiv_2508_05877.SatisfiesRouteSplit`,
   `Papers.arxiv_2508_05877.SatisfiesPartialRouteInequality`,
   `Papers.arxiv_2508_05877.IsMultiRouteSplitActivation`,
   `Papers.arxiv_2508_05877.SatisfiesMultiRouteSplit`,
@@ -243,7 +243,7 @@ private lemma wheel_ecut_rhs_nonboundary {n : ℕ} (hn : 4 ≤ n) {μ : ℝ} (h�
   rw [Finset.card_fin, Nat.cast_one]
   exact mul_nonpos_of_nonneg_of_nonpos hq0 (by linarith)
 
-/-- The single boundary E-cut `\eqref{eq:wheel-ecut}` with `θ ≥ 0` represents the exact OR
+/-- The single boundary E-cut Eq. (5.4) with `θ ≥ 0` represents the exact OR
 recourse function `wheelQfn` at every single-route feasible flow `x`. -/
 theorem wheel_one_ecut_recourse_exact {n : ℕ} (hn : 4 ≤ n) {μ f : ℝ} (hμ0 : 0 < μ) (hμ1 : μ < 1)
     (_hf : (n : ℝ) * μ ≤ f * ((n : ℝ) - 1)) {p : List (Fin n)} (hnodup : p.Nodup)
@@ -662,7 +662,7 @@ theorem wheel_n_dl_cuts_needed_total {n : ℕ} (hn : 4 ≤ n) {μ f : ℝ} (hμ0
 
 end Theorem7DL
 
-/-! ### 4. Remark 6, Lemma 3, and Theorem 8 (Hoogendoorn & Spliet 2023 inequalities) -/
+/-! ### 4. Remark 5, Lemma 3, and Theorem 8 (Hoogendoorn & Spliet 2023 inequalities) -/
 
 section Remark6Lemma3Theorem8
 
@@ -675,7 +675,7 @@ def SatisfiesRouteSplit {ι : Type*} (h : PartialRoute ι) (Ph : ℝ)
 
 lemma satisfiesRouteSplit_def {ι : Type*} (h : PartialRoute ι) (Ph : ℝ)
     (W : (Sym2 (Option ι) → ℝ) → ℝ) (v : ι) (x : Sym2 (Option ι) → ℝ) (θ : ι → ℝ) :
-    SatisfiesRouteSplit h Ph W v x θ ↔ SatisfiesPartialRouteSplit h Ph W v x θ := Iff.rfl
+    SatisfiesRouteSplit h Ph W v x θ ↔ SatisfiesPartialRouteSplit h Ph W v x θ := by rfl
 
 /-- Partial route inequality of Hoogendoorn & Spliet (2023) eq. (12) when `M = {1}` and
 `L(N, 1) = 0`: `∑ i, θ i ≥ P_h * W_h(x)`. -/
@@ -719,13 +719,13 @@ lemma satisfiesMultiRouteSplit_def {ι : Type*} (S : Finset ι) (P : ℝ)
     (W : (Sym2 (Option ι) → ℝ) → ℝ) (x : Sym2 (Option ι) → ℝ) (θ : ι → ℝ) :
     SatisfiesMultiRouteSplit S P W x θ ↔ P * W x ≤ ∑ i ∈ S, θ i := Iff.rfl
 
-/-- **Remark 6, part (i)**: a route-split inequality is the special
+/-- **Remark 5, part (i)**: a route-split inequality is the special
 case of a partial route-split inequality where `h` is fully structured. -/
 theorem rem_subsumption_routeSplit {ι : Type*} {h : PartialRoute ι} (_hs : h.isFullyStructured)
     (Ph : ℝ) (W : (Sym2 (Option ι) → ℝ) → ℝ) (v : ι) (x : Sym2 (Option ι) → ℝ) (θ : ι → ℝ) :
     SatisfiesPartialRouteSplit h Ph W v x θ ↔ SatisfiesRouteSplit h Ph W v x θ := Iff.rfl
 
-/-- **Remark 6, part (ii)**: when `M = {1}`, a partial route
+/-- **Remark 5, part (ii)**: when `M = {1}`, a partial route
 inequality is inactive at every single-route feasible flow if `h.nodes ≠ Finset.univ`, and is
 implied by PRS together with `θ ≥ 0` in general. -/
 theorem rem_subsumption_partialRoute {ι : Type*} [Fintype ι] {μ : ι → ℝ} {f Q : ℝ}
@@ -750,7 +750,7 @@ theorem rem_subsumption_partialRoute {ι : Type*} [Fintype ι] {μ : ι → ℝ}
   · rw [satisfiesPartialRouteSplit_def] at hprs; rw [satisfiesPartialRouteInequality_def]
     exact hprs.trans (Finset.single_le_sum (fun i _ ↦ hθ i) (Finset.mem_univ v))
 
-/-- **Remark 6, part (iii)**: when `M = {1}`, a multi-route-split
+/-- **Remark 5, part (iii)**: when `M = {1}`, a multi-route-split
 inequality with `H.Nonempty` is inactive at every single-route feasible flow if `S ≠ Finset.univ`;
 for `S = Finset.univ` and `H = {h}`, it reduces to the partial route inequality and is implied by
 PRS together with `θ ≥ 0`. -/
@@ -1143,7 +1143,7 @@ private lemma wheel_exists_nonboundary_adheres_of_not_boundary_full {n : ℕ} (h
         exact ⟨p, hp_adh, fun hb ↦ hbj (hb.2.2 (Sym2.eq_swap ▸ hp_e))⟩
 
 /-- **Lemma 3**: on wheel-graph instances, the only
-partial routes producing nontrivial PRS inequalities `\eqref{eq:prs}` are those corresponding to
+partial routes producing nontrivial PRS inequalities (Eq. (5.2)) are those corresponding to
 the `n` boundary routes `h^{(k)}`. -/
 theorem wheel_prs_characterization {n : ℕ} (hn : 4 ≤ n) {μ f : ℝ} (hμ0 : 0 < μ) (hμ1 : μ < 1)
     (hf : (n : ℝ) * μ ≤ f * ((n : ℝ) - 1)) (h : PartialRoute (Fin n)) :
@@ -1477,5 +1477,8 @@ theorem wheelCuts_nonvacuity :
 
 end Remark6Lemma3Theorem8
 
-end Papers.arxiv_2508_05877
+attribute [nolint defsWithUnderscore] wheelQfn WheelRMPFeasible SatisfiesRouteSplit
+  SatisfiesPartialRouteInequality IsMultiRouteSplitActivation SatisfiesMultiRouteSplit
+  wheelBoundaryPartialRoute IsValidWheelHSCut SatisfiesWheelHSCut
 
+end Papers.arxiv_2508_05877

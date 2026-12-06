@@ -13,7 +13,9 @@ module
 
 public import Papers.arxiv_2502_04045.VMFRenyi
 public import PaperLib.InformationTheory.DifferentialPrivacy.AdvancedComposition
+public import PaperLib.InformationTheory.DifferentialPrivacy.AdaptiveAdvancedComposition
 
+import Papers.arxiv_2502_04045.AdaptiveKOV
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
@@ -24,13 +26,14 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Privacy Accounting: RDP-to-DP Conversion, VMF Convexity, and First Approach
 
-Formalization of Proposition 4 (`\label{prop:rdp:delta}`) and Section 3.3.1 (`\label{sec:first}`)
-of `arXiv:2502.04045v1` under standard Lean axioms (Section 3.3.2 is formalized in
-`Papers.«arxiv-2502.04045».SecondApproach`), built directly on
-`PaperLib.InformationTheory.DifferentialPrivacy.{Renyi,AdvancedComposition}`,
-`PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Ratio`, and `VMFRenyi`:
+Formalization of Proposition 4 (Eq. (8)) and Section 3.1.1 (First Approach)
+of `arXiv:2502.04045v1` under standard Lean axioms (Section 3.1.2, Second Approach, is formalized
+in `Papers.arxiv_2502_04045.SecondApproach`), built directly on
+`PaperLib.InformationTheory.DifferentialPrivacy.Renyi`, `AdvancedComposition`,
+`AdaptiveAdvancedComposition`, `PaperLib.Analysis.SpecialFunctions.ModifiedBessel.Ratio`, and
+`VMFRenyi`:
 
-1. **Proposition 4 (`\label{prop:rdp:delta}`, Eq. `\label{eq:delta:alpha}`)**: optimal conversion
+1. **Proposition 4 (Eq. (8))**: optimal conversion
    from $(\alpha, \tau)$-RDP to $(\varepsilon, \delta)$-DP, infimum over supercritical orders
    $\alpha \in (1, \infty)$, and target-$\delta$ conversion (`rdpDelta`, `rdpEps`).
 2. **VMF $\delta_\alpha$ convexity and stationary order $\alpha^*$**: exact derivative of
@@ -40,56 +43,63 @@ of `arXiv:2502.04045v1` under standard Lean axioms (Section 3.3.2 is formalized 
    $-\varepsilon + 2\kappa I_{\nu+1}((2\alpha^* - 1)\kappa) / I_\nu((2\alpha^* - 1)\kappa)
    + \log(1 - 1/\alpha^*) = 0$, global minimality, and existence/uniqueness of $\alpha^*$ for
    $\kappa > 0$ and $\varepsilon < 2\kappa$.
-3. **First Approach (`\label{sec:first}`)**: Poisson subsampling privacy amplification
-   (Balle--Barthe--Gaboardi, 2018), repaired Kairouz--Oh--Viswanath $N$-fold composition,
-   end-to-end RDP-to-DP-to-subsampling-to-composition accounting (including direct VMF mechanism
-   specializations), and a genuine-carrier counterexample refuting the paper's printed KOV
-   formula (missing factor $N\varepsilon_s$).
+3. **First Approach (Section 3.1.1)**: Poisson subsampling privacy amplification
+   (Balle--Barthe--Gaboardi, 2018), repaired Kairouz--Oh--Viswanath $N$-fold composition (both
+   interactive adaptive composition `firstApproach_kovComposition_adaptive` /
+   `firstApproach_kovComposition_adaptiveKernel` and its non-adaptive product-measure
+   specialization `firstApproach_kovComposition`), end-to-end RDP-to-DP accounting
+   (with Poisson subsampling and VMF specializations), and a genuine-carrier counterexample
+   refuting the paper's printed KOV formula (missing factor $N\varepsilon_s$).
 
 ## Main declarations
 
-- `Papers.«arxiv-2502.04045».rdpDelta`, `Papers.«arxiv-2502.04045».rdpEps`
-- `Papers.«arxiv-2502.04045».prop_rdp_to_approxDP`,
-  `Papers.«arxiv-2502.04045».prop_rdp_to_approxDP_sInf`,
-  `Papers.«arxiv-2502.04045».prop_rdp_to_approxDP_targetDelta`
-- `Papers.«arxiv-2502.04045».vmfRdpDelta`,
-  `Papers.«arxiv-2502.04045».vmfRdpDeltaLogDeriv`
-- `Papers.«arxiv-2502.04045».hasDerivAt_log_vmfRdpDelta`,
-  `Papers.«arxiv-2502.04045».hasDerivAt_vmfRdpDelta`,
-  `Papers.«arxiv-2502.04045».strictConvexOn_log_vmfRdpDelta`,
-  `Papers.«arxiv-2502.04045».strictConvexOn_vmfRdpDelta`,
-  `Papers.«arxiv-2502.04045».deriv_vmfRdpDelta_eq_zero_iff`,
-  `Papers.«arxiv-2502.04045».vmfRdpDelta_lt_of_stationary`,
-  `Papers.«arxiv-2502.04045».existsUnique_stationary_vmfRdpDelta`
-- `Papers.«arxiv-2502.04045».subsampledEps`,
-  `Papers.«arxiv-2502.04045».firstApproach_poissonSubsampling`,
-  `Papers.«arxiv-2502.04045».firstApproach_kovComposition`,
-  `Papers.«arxiv-2502.04045».firstApproach_rdp_subsampled_kov`,
-  `Papers.«arxiv-2502.04045».vmfMechMeasure_isApproxDP_of_stationary`,
-  `Papers.«arxiv-2502.04045».vmfMechMeasure_firstApproach_subsampled_kov`,
-  `Papers.«arxiv-2502.04045».paperKovCompositionEps`,
-  `Papers.«arxiv-2502.04045».counterexample_paperKOV_missing_N_eps`
+- `Papers.arxiv_2502_04045.rdpDelta`, `Papers.arxiv_2502_04045.rdpEps`
+- `Papers.arxiv_2502_04045.prop_rdp_to_approxDP`,
+  `Papers.arxiv_2502_04045.prop_rdp_to_approxDP_sInf`,
+  `Papers.arxiv_2502_04045.prop_rdp_to_approxDP_targetDelta`
+- `Papers.arxiv_2502_04045.vmfRdpDelta`,
+  `Papers.arxiv_2502_04045.vmfRdpDeltaLogDeriv`
+- `Papers.arxiv_2502_04045.hasDerivAt_log_vmfRdpDelta`,
+  `Papers.arxiv_2502_04045.hasDerivAt_vmfRdpDelta`,
+  `Papers.arxiv_2502_04045.strictConvexOn_log_vmfRdpDelta`,
+  `Papers.arxiv_2502_04045.strictConvexOn_vmfRdpDelta`,
+  `Papers.arxiv_2502_04045.deriv_vmfRdpDelta_eq_zero_iff`,
+  `Papers.arxiv_2502_04045.vmfRdpDelta_lt_of_stationary`,
+  `Papers.arxiv_2502_04045.existsUnique_stationary_vmfRdpDelta`
+- `Papers.arxiv_2502_04045.subsampledEps`,
+  `Papers.arxiv_2502_04045.firstApproach_poissonSubsampling`,
+  `Papers.arxiv_2502_04045.firstApproach_kovComposition`,
+  `Papers.arxiv_2502_04045.firstApproach_kovComposition_adaptiveKernel`,
+  `Papers.arxiv_2502_04045.firstApproach_kovComposition_adaptive`,
+  `Papers.arxiv_2502_04045.firstApproach_rdp_subsampled_kov`,
+  `Papers.arxiv_2502_04045.vmfMechMeasure_isApproxDP_of_stationary`,
+  `Papers.arxiv_2502_04045.vmfMechMeasure_firstApproach_subsampled_kov`,
+  `Papers.arxiv_2502_04045.paperKovCompositionEps`,
+  `Papers.arxiv_2502_04045.counterexample_paperKOV_missing_N_eps`
 
 ## Source correspondence
 
-- `\label{prop:rdp:delta}` / `\label{eq:delta:alpha}`: `rdpDelta`, `rdpEps`,
+- Proposition 4 / Eq. (8): `rdpDelta`, `rdpEps`,
   `prop_rdp_to_approxDP`, `prop_rdp_to_approxDP_sInf`, `prop_rdp_to_approxDP_targetDelta`.
-- Section 3.3.1 (`\label{sec:first}`): `strictConvexOn_vmfRdpDelta`,
+- Section 3.1.1 (First Approach) and Theorem 2: `strictConvexOn_vmfRdpDelta`,
   `deriv_vmfRdpDelta_eq_zero_iff`, `existsUnique_stationary_vmfRdpDelta`,
   `firstApproach_poissonSubsampling`, `firstApproach_kovComposition`,
+  `firstApproach_kovComposition_adaptiveKernel`, `firstApproach_kovComposition_adaptive`,
   `firstApproach_rdp_subsampled_kov`, `vmfMechMeasure_isApproxDP_of_stationary`,
   `vmfMechMeasure_firstApproach_subsampled_kov`, `counterexample_paperKOV_missing_N_eps`.
 
 ## Formalization notes
 
-One compiled statement in Section 3.3.1 of `arXiv:2502.04045v1` is mathematically false as
+One compiled statement in Section 3.1.1 of `arXiv:2502.04045v1` is mathematically false as
 printed and is refuted here by a genuine-carrier counterexample alongside its sharp repair:
 
-1. **KOV $N$-fold composition (Section 3.3.1, Theorem 2)**: the printed formula
+1. **KOV $N$-fold composition (Section 3.1.1, Theorem 2)**: the printed formula
    `paperKovCompositionEps` omits the factor $N \varepsilon_s$ multiplying
    $(e^{\varepsilon_s} - 1)/(e^{\varepsilon_s} + 1)$ in both sub-Gaussian branches; refuted on
    $100$-fold Boolean randomized response in `counterexample_paperKOV_missing_N_eps` and repaired
-   in `firstApproach_kovComposition`.
+   for both interactive adaptive composition (`firstApproach_kovComposition_adaptive`,
+   `firstApproach_kovComposition_adaptiveKernel`) and non-adaptive product composition
+   (`firstApproach_kovComposition`).
 -/
 
 public section
@@ -106,6 +116,7 @@ section RDPToDPConversion
 /-- Closed-form conversion $\delta_\alpha(\tau, \varepsilon) =
 \frac{e^{(\alpha - 1)(\tau - \varepsilon)}}{\alpha - 1}(1 - 1/\alpha)^\alpha$ from
 $(\alpha, \tau)$-RDP to $(\varepsilon, \delta)$-DP (Canonne--Kamath--Steinke, 2022). -/
+@[nolint defsWithUnderscore]
 noncomputable def rdpDelta (α τ ε : ℝ) : ℝ :=
   InformationTheory.rdpToApproxDPDelta α τ ε
 
@@ -120,6 +131,7 @@ lemma rdpDelta_apply (α τ ε : ℝ) :
 /-- Target-$\delta$ privacy budget $\varepsilon(\alpha, \tau, \delta) =
 \frac{\alpha}{\alpha - 1}\log(1 - 1/\alpha) + \tau - \frac{1}{\alpha - 1}\log((\alpha - 1)\delta)$
 inverting `rdpDelta` at $\delta > 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdpEps (α τ δ : ℝ) : ℝ :=
   InformationTheory.rdpToApproxDPEps α τ δ
 
@@ -207,6 +219,7 @@ section VMFDeltaConvexity
 
 /-- Privacy curve $\alpha \mapsto \delta_\alpha$ obtained by substituting the VMF Rényi DP curve
 `vmfTau p κ α` into `rdpDelta`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vmfRdpDelta (p : ℕ) (κ ε α : ℝ) : ℝ :=
   rdpDelta α (vmfTau p κ α) ε
 
@@ -220,6 +233,7 @@ lemma vmfRdpDelta_apply (p : ℕ) (κ ε α : ℝ) :
 /-- Logarithmic derivative of `vmfRdpDelta p κ ε` with respect to $\alpha$:
 $-\varepsilon + 2\kappa\,\frac{I_{\nu + 1}((2\alpha - 1)\kappa)}{I_\nu((2\alpha - 1)\kappa)}
 + \log(1 - 1/\alpha)$ where $\nu = p/2 - 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def vmfRdpDeltaLogDeriv (p : ℕ) (κ ε α : ℝ) : ℝ :=
   -ε + 2 * κ * Real.besselIRatio ((p : ℝ) / 2 - 1) ((2 * α - 1) * κ) + Real.log (1 - 1 / α)
 
@@ -585,6 +599,7 @@ section FirstApproach
 
 /-- Poisson subsampling privacy budget $\varepsilon_s(\gamma, \varepsilon) =
 \log(1 + \gamma(e^\varepsilon - 1))$ (Balle--Barthe--Gaboardi, 2018). -/
+@[nolint defsWithUnderscore]
 noncomputable def subsampledEps (γ ε : ℝ) : ℝ :=
   InformationTheory.subsampledApproxDPEps γ ε
 
@@ -639,6 +654,66 @@ theorem firstApproach_kovComposition {X : Type*} {N : ℕ}
   exact InformationTheory.IsApproxIndistinguishable.pi_kov hε_s hδ_s1 hδT0 hδT1 fun i ↦
     (InformationTheory.isMeasureApproxDP_iff.1
       ((isApproxDP_iff_isMeasureApproxDP hSymm (M i) ε_s δ_s).1 (hDP i)).2.2.2) hAdj
+
+/-- **Interactive adaptive Kairouz--Oh--Viswanath $N$-fold composition (Markov-kernel form)**
+(Kairouz--Oh--Viswanath, 2017, Theorem 3.3): on a countably generated output space $Y$, if each
+adaptive step kernel $K_i(x) : \mathrm{Kernel}(\mathrm{Fin}\,i \to Y, Y)$ is
+$(\varepsilon_s, \delta_s)$-DP at every history $h : \mathrm{Fin}\,i \to Y$ under a symmetric
+adjacency relation, then the $N$-step adaptive transcript
+`adaptiveKernelCompose N (fun i ↦ K i x)` satisfies
+$(\varepsilon_{\mathrm{KOV}}(N, \varepsilon_s, \tilde\delta),
+1 - (1 - \delta_s)^N (1 - \tilde\delta))$-DP for every $\tilde\delta \in (0, 1)$. -/
+theorem firstApproach_kovComposition_adaptiveKernel {X Y : Type*} [MeasurableSpace Y]
+    [MeasurableSpace.CountablyGenerated Y] {N : ℕ}
+    {Adj : X → X → Prop} (hSymm : Std.Symm Adj)
+    {K : (i : Fin N) → X → Kernel (Fin i → Y) Y}
+    [∀ i x, IsMarkovKernel (K i x)]
+    {ε_s δ_s δTilde : ℝ} (hDP : ∀ i h, isApproxDP Adj (fun x ↦ K i x h) ε_s δ_s)
+    (hδT0 : 0 < δTilde) (hδT1 : δTilde < 1) :
+    0 ≤ ε_s → 0 ≤ δ_s → δ_s < 1 →
+      isApproxDP Adj
+        (fun x ↦ PaperLib.InformationTheory.adaptiveKernelCompose N fun i ↦ K i x)
+        (InformationTheory.kovCompositionEps N ε_s δTilde)
+        (InformationTheory.kovCompositionDelta N δ_s δTilde) := by
+  intro hε_s hδ_s0 hδ_s1
+  rw [isApproxDP_iff_isMeasureApproxDP hSymm]
+  have hmem := InformationTheory.kovCompositionDelta_mem_Ico N hδ_s0 hδ_s1 hδT0.le hδT1
+  refine ⟨InformationTheory.kovCompositionEps_nonneg hε_s, hmem.1, hmem.2, ?_⟩
+  rw [InformationTheory.isMeasureApproxDP_iff]
+  intro x x' hAdj
+  exact adaptiveKernelCompose_kov_indistinguishable hε_s hδ_s0 hδ_s1 hδT0 hδT1 fun i h ↦
+    (InformationTheory.isMeasureApproxDP_iff.1
+      ((isApproxDP_iff_isMeasureApproxDP hSymm (fun d ↦ K i d h) ε_s δ_s).1
+        (hDP i h)).2.2.2) hAdj
+
+/-- **Interactive adaptive Kairouz--Oh--Viswanath $N$-fold composition (measurable-family form)**
+(Kairouz--Oh--Viswanath, 2017, Theorem 3.3): on a countably generated output space $Y$, if an
+adaptive sequence of mechanisms $M_i(h, \cdot) : X \to \mathrm{Measure}\,Y$ is
+$(\varepsilon_s, \delta_s)$-DP at every prefix $h : \mathrm{Fin}\,i \to Y$ under a symmetric
+adjacency relation, then the $N$-step adaptive transcript
+`adaptiveCompose N (fun i h ↦ M i h x) (fun i ↦ hM i x)` satisfies
+$(\varepsilon_{\mathrm{KOV}}(N, \varepsilon_s, \tilde\delta),
+1 - (1 - \delta_s)^N (1 - \tilde\delta))$-DP for every $\tilde\delta \in (0, 1)$. -/
+theorem firstApproach_kovComposition_adaptive {X Y : Type*} [MeasurableSpace Y]
+    [MeasurableSpace.CountablyGenerated Y] {N : ℕ}
+    {Adj : X → X → Prop} (hSymm : Std.Symm Adj)
+    {M : (i : Fin N) → (Fin i → Y) → X → Measure Y}
+    (hM : ∀ i x, Measurable (fun h ↦ M i h x))
+    (hProb : ∀ i h x, IsProbabilityMeasure (M i h x))
+    {ε_s δ_s δTilde : ℝ} (hDP : ∀ i h, isApproxDP Adj (M i h) ε_s δ_s)
+    (hδT0 : 0 < δTilde) (hδT1 : δTilde < 1) :
+    0 ≤ ε_s → 0 ≤ δ_s → δ_s < 1 →
+      isApproxDP Adj
+        (fun x ↦ PaperLib.InformationTheory.adaptiveCompose N
+          (fun i h ↦ M i h x) (fun i ↦ hM i x))
+        (InformationTheory.kovCompositionEps N ε_s δTilde)
+        (InformationTheory.kovCompositionDelta N δ_s δTilde) := by
+  intro hε_s hδ_s0 hδ_s1
+  let K : (i : Fin N) → X → Kernel (Fin i → Y) Y := fun i x ↦ ⟨fun h ↦ M i h x, hM i x⟩
+  have _ : ∀ i x, IsMarkovKernel (K i x) := fun i x ↦ ⟨fun h ↦ hProb i h x⟩
+  have hDP_K : ∀ i h, isApproxDP Adj (fun x ↦ K i x h) ε_s δ_s := hDP
+  simpa [PaperLib.InformationTheory.adaptiveCompose_def, K] using
+    firstApproach_kovComposition_adaptiveKernel hSymm hDP_K hδT0 hδT1 hε_s hδ_s0 hδ_s1
 
 /-- **End-to-end First Approach accounting**: converting $(\alpha, \tau)$-RDP to
 $(\varepsilon, \delta_\alpha)$-DP via Proposition 4, amplifying by Poisson subsampling at rate
@@ -712,9 +787,10 @@ theorem vmfMechMeasure_firstApproach_subsampled_kov {p : ℕ} (hp : 2 ≤ p)
   exact firstApproach_rdp_subsampled_kov hSymm N (isRenyiDP_vmfMechMeasure hp hκ hα)
     hε hδ1 hγ hδT0 hδT1 trivial
 
-/-- **Erroneous KOV composition formula printed in Section 3.3.1 of `arXiv:2502.04045v1`**:
+/-- **Erroneous KOV composition formula printed in Section 3.1.1 of `arXiv:2502.04045v1`**:
 omits the factor $N \varepsilon_s$ multiplying $(e^{\varepsilon_s} - 1) / (e^{\varepsilon_s} + 1)$
 in both sub-Gaussian branches. -/
+@[nolint defsWithUnderscore]
 noncomputable def paperKovCompositionEps (N : ℕ) (ε_s δTilde : ℝ) : ℝ :=
   min ((N : ℝ) * ε_s)
     (min

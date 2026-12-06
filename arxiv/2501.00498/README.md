@@ -64,7 +64,6 @@ All formalizable definitions, propositions, lemmas, and theorems in Sections 2 a
 
 | Module | Mathematical Content |
 |:--- |:--- |
-| [Papers/arxiv_2501_00498.lean](Papers/arxiv_2501_00498/) | Top-level umbrella module re-exporting all five submodules |
 | [Syntax.lean](Papers/arxiv_2501_00498/Syntax.lean) | Formulas (`PosFormula`, `Formula`), embedding translation (`Formula.fTrans`), sequent calculi (`PosSeqDeriv`, `SeqDeriv`), generalized initial sequents, and weakening |
 | [MixElimination.lean](Papers/arxiv_2501_00498/MixElimination.lean) | Direct Gentzen $(\mathrm{mix})$-elimination and cut-elimination for $\mathrm{LJ}^+$ and Peirce-free connexive calculi ($\mathrm{sC}$, $\mathrm{sC3}$, $\mathrm{sMC}^*$, $\mathrm{sCN}^*$) |
 | [NaturalDeduction.lean](Papers/arxiv_2501_00498/NaturalDeduction.lean) | Locally-nameless natural deduction systems (`NatDedSystem`, `NDeriv`), open assumptions `oa`, `IsNormal`, capture-free substitution/abstraction, and reduction $\gg$ (`Reduces`) |

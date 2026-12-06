@@ -91,7 +91,7 @@ namespace Papers.arxiv_2502_17215
 section BackgroundInaccuracy
 
 /-- The Rényi inaccuracy scaling factor `ψ(γ) = (1 - γ)⁻¹`. -/
-def renyiFactor (γ : ℝ) : ℝ := (1 - γ)⁻¹
+@[nolint defsWithUnderscore] def renyiFactor (γ : ℝ) : ℝ := (1 - γ)⁻¹
 theorem renyiFactor_def (γ : ℝ) : renyiFactor γ = (1 - γ)⁻¹ := (rfl)
 theorem renyiFactor_eq_one_div (γ : ℝ) : renyiFactor γ = 1 / (1 - γ) := (one_div _).symm
 theorem renyiFactor_pos_of_lt_one {γ : ℝ} (hγ : γ < 1) : 0 < renyiFactor γ :=
@@ -106,14 +106,14 @@ theorem renyiFactor_mul_log_le_of_lt_one {γ I₁ I₂ : ℝ} (hγ : γ < 1) (hI
   mul_le_mul_of_nonneg_left (Real.log_le_log hI₁ hle) (renyiFactor_pos_of_lt_one hγ).le
 
 /-- Kerridge inaccuracy `-∫_{x > 0} f(x) log g(x) dx`. -/
-def kerridgeInaccuracy (f g : ℝ → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def kerridgeInaccuracy (f g : ℝ → ℝ) : ℝ :=
   -∫ x in Set.Ioi (0 : ℝ), f x * Real.log (g x)
 
 theorem kerridgeInaccuracy_def (f g : ℝ → ℝ) :
     kerridgeInaccuracy f g = -∫ x in Set.Ioi (0 : ℝ), f x * Real.log (g x) := (rfl)
 
 /-- Differential Shannon entropy `-∫_{x > 0} f(x) log f(x) dx`. -/
-def shannonEntropyDensity (f : ℝ → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def shannonEntropyDensity (f : ℝ → ℝ) : ℝ :=
   -∫ x in Set.Ioi (0 : ℝ), f x * Real.log (f x)
 
 theorem shannonEntropyDensity_def (f : ℝ → ℝ) :
@@ -135,11 +135,11 @@ theorem kerridgeInaccuracy_eq_integral_neg_log {μ : Measure ℝ} {f g : ℝ →
   exact integral_congr_ae (ae_of_all _ fun x ↦ by simp [smul_eq_mul])
 
 /-- Differential Rényi entropy `ψ(γ) log ∫_{x > 0} f(x)^γ dx`. -/
-def renyiEntropyDensity (γ : ℝ) (f : ℝ → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def renyiEntropyDensity (γ : ℝ) (f : ℝ → ℝ) : ℝ :=
   renyiFactor γ * Real.log (∫ x in Set.Ioi (0 : ℝ), f x ^ γ)
 
 /-- Nath's Rényi inaccuracy measure `ψ(γ) log ∫_{x > 0} f(x) g(x)^{γ - 1} dx`. -/
-def nathRenyiInaccuracy (γ : ℝ) (f g : ℝ → ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def nathRenyiInaccuracy (γ : ℝ) (f g : ℝ → ℝ) : ℝ :=
   renyiFactor γ * Real.log (∫ x in Set.Ioi (0 : ℝ), f x * g x ^ (γ - 1))
 
 private lemma mul_rpow_sub_one_eq_rpow {x γ : ℝ} (hx : 0 ≤ x) (hγ : γ ≠ 0) :
@@ -158,11 +158,11 @@ theorem nathRenyiInaccuracy_self {γ : ℝ} (hγ : γ ≠ 0) {f : ℝ → ℝ}
   exact setIntegral_congr_fun measurableSet_Ioi fun x hx ↦ mul_rpow_sub_one_eq_rpow (hf x hx) hγ
 
 /-- Univariate cumulative residual Rényi inaccuracy `CRI_γ(μ, ν)` on `(0, ∞)`. -/
-def cumResidualInaccuracy (γ : ℝ) (μ ν : Measure ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def cumResidualInaccuracy (γ : ℝ) (μ ν : Measure ℝ) : ℝ :=
   renyiFactor γ * Real.log (∫ x in Set.Ioi (0 : ℝ), survivalFun μ x * survivalFun ν x ^ (γ - 1))
 
 /-- Univariate cumulative residual Rényi entropy `ψ(γ) log ∫_{x > 0} S_μ(x)^γ dx`. -/
-def cumResidualEntropy (γ : ℝ) (μ : Measure ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def cumResidualEntropy (γ : ℝ) (μ : Measure ℝ) : ℝ :=
   renyiFactor γ * Real.log (∫ x in Set.Ioi (0 : ℝ), survivalFun μ x ^ γ)
 
 theorem cumResidualInaccuracy_self {γ : ℝ} (hγ : γ ≠ 0) (μ : Measure ℝ) :
@@ -173,11 +173,11 @@ theorem cumResidualInaccuracy_self {γ : ℝ} (hγ : γ ≠ 0) (μ : Measure ℝ
     mul_rpow_sub_one_eq_rpow (survivalFun_nonneg μ x) hγ
 
 /-- Univariate cumulative past Rényi inaccuracy `CRI^*_γ(μ, ν)` on `(0, ∞)`. -/
-def cumPastInaccuracy (γ : ℝ) (μ ν : Measure ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def cumPastInaccuracy (γ : ℝ) (μ ν : Measure ℝ) : ℝ :=
   renyiFactor γ * Real.log (∫ x in Set.Ioi (0 : ℝ), cdf μ x * cdf ν x ^ (γ - 1))
 
 /-- Univariate cumulative past Rényi entropy `ψ(γ) log ∫_{x > 0} F_μ(x)^γ dx`. -/
-def cumPastEntropy (γ : ℝ) (μ : Measure ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def cumPastEntropy (γ : ℝ) (μ : Measure ℝ) : ℝ :=
   renyiFactor γ * Real.log (∫ x in Set.Ioi (0 : ℝ), cdf μ x ^ γ)
 
 theorem cumPastInaccuracy_self {γ : ℝ} (hγ : γ ≠ 0) (μ : Measure ℝ) :
@@ -189,6 +189,7 @@ theorem cumPastInaccuracy_self {γ : ℝ} (hγ : γ ≠ 0) (μ : Measure ℝ) :
 
 /-- Multivariate joint cumulative distribution function `F_μ(x) = μ.real {y | ∀ i, y i ≤ x i}`
 on `Fin d → ℝ`. -/
+@[nolint defsWithUnderscore]
 def jointCdfPi {d : ℕ} (μ : Measure (Fin d → ℝ)) (x : Fin d → ℝ) : ℝ := μ.real (Set.Iic x)
 theorem jointCdfPi_def {d : ℕ} (μ : Measure (Fin d → ℝ)) (x : Fin d → ℝ) :
     jointCdfPi μ x = μ.real (Set.Iic x) := (rfl)
@@ -209,6 +210,7 @@ theorem jointCdfPi_pi {d : ℕ} (μ : Fin d → Measure ℝ) [∀ i, IsProbabili
 
 /-- Multivariate joint survival function `S_μ(x) = μ.real {y | ∀ i, x i < y i}` on
 `Fin d → ℝ`. -/
+@[nolint defsWithUnderscore]
 def jointSurvivalPi {d : ℕ} (μ : Measure (Fin d → ℝ)) (x : Fin d → ℝ) : ℝ :=
   μ.real {y : Fin d → ℝ | ∀ i, x i < y i}
 theorem jointSurvivalPi_def {d : ℕ} (μ : Measure (Fin d → ℝ)) (x : Fin d → ℝ) :
@@ -248,12 +250,14 @@ theorem jointSurvivalPi_eq_jointSurvival (π : Measure (Fin 2 → ℝ)) (x : Fin
   congr 1; ext y; simp [MeasurableEquiv.finTwoArrow, Fin.forall_fin_two]
 
 /-- Multivariate cumulative residual Rényi inaccuracy `MCRI_γ(μ, ν)` on `(0, ∞)^d`. -/
+@[nolint defsWithUnderscore]
 def multivariateCumResidualInaccuracy {d : ℕ} (γ : ℝ) (μ ν : Measure (Fin d → ℝ)) : ℝ :=
   renyiFactor γ *
     Real.log (∫ x in {x : Fin d → ℝ | ∀ i, 0 < x i},
       jointSurvivalPi μ x * jointSurvivalPi ν x ^ (γ - 1))
 
 /-- Multivariate cumulative past Rényi inaccuracy `MCRI^*_γ(μ, ν)` on `(0, ∞)^d`. -/
+@[nolint defsWithUnderscore]
 def multivariateCumPastInaccuracy {d : ℕ} (γ : ℝ) (μ ν : Measure (Fin d → ℝ)) : ℝ :=
   renyiFactor γ *
     Real.log (∫ x in {x : Fin d → ℝ | ∀ i, 0 < x i},
@@ -276,6 +280,7 @@ private lemma dense_range_pi_fun {d : ℕ} {f : Fin d → ℝ → unitInterval}
   rw [hpi]; exact dense_pi Set.univ fun i _ ↦ hf i
 
 /-- **Multivariate survival Sklar copula** `(multivariateSklarCopula π).survival`. -/
+@[nolint defsWithUnderscore]
 def survivalSklarCopula {d : ℕ} (π : Measure (Fin d → ℝ)) [IsProbabilityMeasure π]
     [∀ i : Fin d, NullSingletonClass (π.map (fun x ↦ x i))] : MultivariateCopula d :=
   (multivariateSklarCopula π).survival
@@ -402,11 +407,13 @@ theorem equivBivariate_survivalSklarCopula (π : Measure (Fin 2 → ℝ)) [IsPro
   rw [hjoint, MultivariateCopula.equivBivariate_apply]
   congr 1; ext i; fin_cases i <;> simp [hfst, hsnd]
 /-- The **multivariate co-copula** `C^*(u) = 1 - C(1 - u)`. -/
+@[nolint defsWithUnderscore]
 def coCopula {d : ℕ} (C : MultivariateCopula d) (u : Fin d → unitInterval) : ℝ :=
   1 - C (fun i ↦ unitInterval.symm (u i))
 theorem coCopula_def {d : ℕ} (C : MultivariateCopula d) (u : Fin d → unitInterval) :
     coCopula C u = 1 - C (fun i ↦ unitInterval.symm (u i)) := (rfl)
 /-- The **multivariate dual copula** `C̃(u) = 1 - Ĉ(1 - u)`. -/
+@[nolint defsWithUnderscore]
 def dualCopula {d : ℕ} (C : MultivariateCopula d) (u : Fin d → unitInterval) : ℝ :=
   1 - C.survival (fun i ↦ unitInterval.symm (u i))
 theorem dualCopula_def {d : ℕ} (C : MultivariateCopula d) (u : Fin d → unitInterval) :
@@ -570,6 +577,7 @@ end SurvivalSklarAndCoDual
 section RadialSymmetryAndOrders
 
 /-- Radial symmetry of `μ` about `a : Fin d → ℝ`. -/
+@[nolint defsWithUnderscore]
 def IsRadiallySymmetricLaw {d : ℕ} (μ : Measure (Fin d → ℝ)) (a : Fin d → ℝ) : Prop :=
   μ.map (fun x i ↦ x i - a i) = μ.map (fun x i ↦ a i - x i)
 
@@ -794,7 +802,7 @@ theorem product_isRadiallySymmetricLaw_zero {d : ℕ} (μ : Fin d → Measure �
   exact congrArg Measure.pi (funext fun i ↦ (μ i).neg_eq_self)
 
 /-- **Lower orthant order** `X ≤_{LO} Y`: `F_X(x) ≥ F_Y(x)` for all `x : Fin d → ℝ`. -/
-def LowerOrthantLe {d : ℕ} (μ ν : Measure (Fin d → ℝ)) : Prop :=
+@[nolint defsWithUnderscore] def LowerOrthantLe {d : ℕ} (μ ν : Measure (Fin d → ℝ)) : Prop :=
   ∀ x : Fin d → ℝ, jointCdfPi ν x ≤ jointCdfPi μ x
 
 theorem lowerOrthantLe_def {d : ℕ} (μ ν : Measure (Fin d → ℝ)) :
@@ -806,7 +814,7 @@ theorem lowerOrthantLe_trans {d : ℕ} {μ ν ρ : Measure (Fin d → ℝ)} (h�
     (h₂ : LowerOrthantLe ν ρ) : LowerOrthantLe μ ρ := fun x ↦ (h₂ x).trans (h₁ x)
 
 /-- **Upper orthant order** `X ≤_{UO} Y`: `S_X(x) ≤ S_Y(x)` for all `x : Fin d → ℝ`. -/
-def UpperOrthantLe {d : ℕ} (μ ν : Measure (Fin d → ℝ)) : Prop :=
+@[nolint defsWithUnderscore] def UpperOrthantLe {d : ℕ} (μ ν : Measure (Fin d → ℝ)) : Prop :=
   ∀ x : Fin d → ℝ, jointSurvivalPi μ x ≤ jointSurvivalPi ν x
 
 theorem upperOrthantLe_def {d : ℕ} (μ ν : Measure (Fin d → ℝ)) :
@@ -971,6 +979,7 @@ end RadialSymmetryAndOrders
 section CoreKernelAndCalculus
 
 /-- Unnormalized Rényi inaccuracy integral `∫ K₁(u) K₂(u)^{γ - 1} du` over `[0, 1]^d`. -/
+@[nolint defsWithUnderscore]
 def cubeRenyiIntegral {d : ℕ} (γ : ℝ) (K₁ K₂ : (Fin d → unitInterval) → ℝ) : ℝ :=
   ∫ u : Fin d → unitInterval, K₁ u * K₂ u ^ (γ - 1)
 
@@ -978,6 +987,7 @@ theorem cubeRenyiIntegral_def {d : ℕ} (γ : ℝ) (K₁ K₂ : (Fin d → unitI
     cubeRenyiIntegral γ K₁ K₂ = ∫ u : Fin d → unitInterval, K₁ u * K₂ u ^ (γ - 1) := (rfl)
 
 /-- Rényi inaccuracy `ψ(γ) log ∫ K₁(u) K₂(u)^{γ - 1} du` on `[0, 1]^d`. -/
+@[nolint defsWithUnderscore]
 def cubeRenyiInaccuracy {d : ℕ} (γ : ℝ) (K₁ K₂ : (Fin d → unitInterval) → ℝ) : ℝ :=
   renyiFactor γ * Real.log (cubeRenyiIntegral γ K₁ K₂)
 
@@ -985,6 +995,7 @@ theorem cubeRenyiInaccuracy_def {d : ℕ} (γ : ℝ) (K₁ K₂ : (Fin d → uni
     cubeRenyiInaccuracy γ K₁ K₂ = renyiFactor γ * Real.log (cubeRenyiIntegral γ K₁ K₂) := (rfl)
 
 /-- Kerridge inaccuracy `-∫ K₁(u) log K₂(u) du` on `[0, 1]^d`. -/
+@[nolint defsWithUnderscore]
 def cubeKerridgeInaccuracy {d : ℕ} (K₁ K₂ : (Fin d → unitInterval) → ℝ) : ℝ :=
   -∫ u : Fin d → unitInterval, K₁ u * Real.log (K₂ u)
 
@@ -1151,6 +1162,7 @@ theorem cubeRenyiInaccuracy_add_log_le_of_lt_one {d : ℕ} {γ c : ℝ} (hγ : �
   linarith [cubeRenyiInaccuracy_le_of_left_le_of_lt_one hγ hintK hintL hposK hK₂ hle]
 
 /-- Power map `p ↦ clamp_{[0,1]}(p^a)` on `unitInterval`. -/
+@[nolint defsWithUnderscore]
 def rpowUnit (a : ℝ) (p : unitInterval) : unitInterval := Set.projIcc 0 1 zero_le_one ((p : ℝ) ^ a)
 
 @[simp]

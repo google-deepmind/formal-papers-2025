@@ -1,0 +1,133 @@
+✖ [3471/3733] Running PaperLib.NumberTheory.Mersenne.EuclidEuler
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/NumberTheory/Mersenne/EuclidEuler.lean
+✖ [3473/3733] Running PaperLib.NumberTheory.Mersenne.Wagstaff
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/NumberTheory/Mersenne/Wagstaff.lean
+✔ [4517/4751] Built TauCeti.NumberTheory.ArithmeticFunction.Sigma.Basic (2.0s)
+✖ [4909/5011] Running Papers.arxiv_2505_08160.Defs
+error: Papers/arxiv_2505_08160/Defs.lean: bad import 'PaperLib.NumberTheory.Mersenne.EuclidEuler'
+error: Papers/arxiv_2505_08160/Defs.lean: bad import 'PaperLib.NumberTheory.Mersenne.Wagstaff'
+✔ [5891/6425] Built TauCeti.Data.Nat.ExactDivisor (2.7s)
+✔ [6690/6931] Built TauCeti.Topology.Order.DecreasingRearrangement (2.6s)
+✔ [6971/7119] Built TauCeti.NumberTheory.SumPrimeReciprocals (2.6s)
+✔ [7431/7519] Built PaperLib.NumberTheory.ExplicitPrimeAbundancy.OddAbundancy (4.6s)
+✔ [7551/7639] Built TauCeti.NumberTheory.DirichletCharacter.Conductor (2.1s)
+✔ [7601/7691] Built TauCeti.NumberTheory.MulChar.Basic (2.4s)
+✔ [7669/7837] Built TauCeti.Data.ZMod.FinEquiv (2.1s)
+✔ [7807/7927] Built TauCeti.Topology.Order.OrderClosed (2.7s)
+✔ [7818/7933] Built TauCeti.NumberTheory.LegendreSymbol.AddCharacter (3.6s)
+✔ [7824/7939] Built TauCeti.LinearAlgebra.Complex.Determinant (3.9s)
+✔ [7833/7941] Built PaperLib.NumberTheory.Sieve.Defs (4.0s)
+✔ [7837/7941] Built PaperLib.Probability.Exchangeability.AsymptoticDensity (5.5s)
+✔ [7839/7941] Built TauCeti.LinearAlgebra.Complex.Module (4.7s)
+✔ [7842/7947] Built TauCeti.Analysis.SpecialFunctions.Trigonometric.Arctan (5.0s)
+✔ [7845/7949] Built PaperLib.NumberTheory.Analytic.FareyArcs.Defs (5.8s)
+✔ [7849/7953] Built TauCeti.Data.ZMod.Count (4.2s)
+✔ [7850/7953] Built PaperLib.NumberTheory.Analytic.VaughanIdentity (6.7s)
+✔ [7853/7953] Built TauCeti.Analysis.Meromorphic.Divisor (5.0s)
+✔ [7857/7953] Built TauCeti.Analysis.Meromorphic.Order (5.7s)
+✔ [7859/7953] Built TauCeti.Analysis.MellinTransform.Basic (5.8s)
+✔ [7863/7965] Built TauCeti.Analysis.Asymptotics.Lemmas (5.0s)
+✔ [7866/7965] Built TauCeti.Topology.Algebra.Support (5.4s)
+✔ [7868/7965] Built PaperLib.NumberTheory.ArithmeticFunction.NearPerfect (10s)
+✔ [7871/7969] Built TauCeti.Analysis.Calculus.RealCharts (6.8s)
+✔ [7873/7979] Built PaperLib.NumberTheory.SmoothNumbers.DivisorTotient (10s)
+✔ [7880/7979] Built TauCeti.Analysis.Real.Sqrt (7.3s)
+✔ [7882/7981] Built TauCeti.Analysis.Complex.Coordinates (6.6s)
+✔ [7890/7985] Built TauCeti.Analysis.Complex.BranchLogRoot (8.5s)
+✔ [7892/7985] Built TauCeti.NumberTheory.DirichletCharacter.PartialSum (3.7s)
+✔ [7905/7987] Built TauCeti.Analysis.SpecialFunctions.Log.Deriv (4.1s)
+✔ [7928/8017] Built TauCeti.Analysis.SpecialFunctions.Gamma.Basic (8.6s)
+✔ [7973/8075] Built PaperLib.NumberTheory.Sieve.Basic (9.6s)
+✔ [7991/8085] Built TauCeti.Analysis.Fourier.ZMod (6.6s)
+✔ [7993/8085] Built TauCeti.Analysis.SpecialFunctions.Integrals.MellinWeight (7.4s)
+✔ [7994/8085] Built TauCeti.MeasureTheory.Integral.RpowLaplace (6.8s)
+✔ [8001/8109] Built TauCeti.Analysis.SpecialFunctions.Log.Base (4.8s)
+✔ [8008/8109] Built TauCeti.Analysis.SpecificLimits.ReciprocalSeries (5.9s)
+✔ [8011/8115] Built TauCeti.Algebra.BigOperators.Intervals (5.6s)
+✔ [8013/8115] Built TauCeti.NumberTheory.LSeries.Conjugate (3.3s)
+✔ [8016/8117] Built PaperLib.NumberTheory.Analytic.FareyArcs.Basic (11s)
+✔ [8018/8117] Built TauCeti.NumberTheory.LSeries.RiemannZeta.LogDerivNearOne (4.4s)
+✔ [8021/8119] Built TauCeti.Analysis.SpecialFunctions.Log.Bounds (3.9s)
+✔ [8022/8119] Built TauCeti.Analysis.SpecialFunctions.Trigonometric.NonnegCombination (4.2s)
+✔ [8025/8119] Built TauCeti.Analysis.SpecialFunctions.Sqrt (13s)
+✔ [8027/8127] Built TauCeti.NumberTheory.DirichletCharacter.GaussSum (5.4s)
+✔ [8029/8139] Built TauCeti.MeasureTheory.Function.LocallyIntegrable (10s)
+✔ [8031/8141] Built TauCeti.NumberTheory.ArithmeticDirichletSeries.Perron.Basic (9.3s)
+✔ [8032/8141] Built TauCeti.Analysis.SpecialFunctions.LogIntegral (8.6s)
+✖ [8034/8141] Running Papers.arxiv_2505_08160.DensityAndTypeII
+error: Papers/arxiv_2505_08160/DensityAndTypeII.lean: bad import 'Papers.arxiv_2505_08160.Defs'
+✔ [8038/8148] Built TauCeti.NumberTheory.Chebyshev.PrimeTail (10s)
+✖ [8040/8148] Running PaperLib.NumberTheory.PalindromicDigits.Goormaghtigh
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/NumberTheory/PalindromicDigits/Goormaghtigh.lean
+✖ [8042/8148] Running PaperLib.NumberTheory.Quasiperfect.LowerBounds
+error: no such file or directory (error code: 2)
+  file: /paperlib/PaperLib/NumberTheory/Quasiperfect/LowerBounds.lean
+✖ [8044/8148] Running Papers.arxiv_2505_08160.OddKalitaSaikia
+error: Papers/arxiv_2505_08160/OddKalitaSaikia.lean: bad import 'PaperLib.NumberTheory.PalindromicDigits.Goormaghtigh'
+error: Papers/arxiv_2505_08160/OddKalitaSaikia.lean: bad import 'Papers.arxiv_2505_08160.Defs'
+error: Papers/arxiv_2505_08160/OddKalitaSaikia.lean: bad import 'PaperLib.NumberTheory.Quasiperfect.LowerBounds'
+✖ [8046/8148] Running Papers.arxiv_2505_08160.SearchPruning
+error: Papers/arxiv_2505_08160/SearchPruning.lean: bad import 'Papers.arxiv_2505_08160.Defs'
+✔ [8047/8148] Built TauCeti.Order.SuccPred.IntermediateValue (4.9s)
+✔ [8050/8148] Built TauCeti.Data.Nat.GCD (3.4s)
+✔ [8052/8148] Built PaperLib.NumberTheory.Analytic.FareyArcs.ReciprocalSum (16s)
+✔ [8054/8148] Built TauCeti.NumberTheory.Chebyshev.LogFactorial (5.7s)
+✔ [8056/8148] Built TauCeti.NumberTheory.DirichletCharacter.Quadratic (5.2s)
+✔ [8058/8148] Built TauCeti.NumberTheory.LSeries.ThreeFourOne (4.3s)
+✔ [8060/8148] Built TauCeti.NumberTheory.LSeries.ZetaMul (4.9s)
+✔ [8062/8148] Built TauCeti.NumberTheory.DirichletCharacter.LFunction.Conjugate (6.9s)
+✔ [8064/8148] Built TauCeti.NumberTheory.LSeries.Convergence (6.3s)
+✔ [8066/8148] Built TauCeti.Order.Filter.AtTopBot (2.5s)
+✔ [8068/8148] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (4.6s)
+✔ [8070/8148] Built TauCeti.Analysis.SpecialFunctions.Log.Factorial (8.7s)
+✔ [8072/8148] Built TauCeti.Analysis.MellinTransform.UpperTail (4.9s)
+✔ [8074/8148] Built TauCeti.NumberTheory.ArithmeticDirichletSeries.Perron.Formula (5.9s)
+✔ [8076/8148] Built TauCeti.NumberTheory.SumPrimePow (5.4s)
+✔ [8078/8148] Built TauCeti.Data.ZMod.Units (5.7s)
+✔ [8080/8148] Built TauCeti.NumberTheory.PrimeCounting (4.3s)
+✔ [8082/8148] Built PaperLib.NumberTheory.Analytic.PolyaVinogradov (8.1s)
+✔ [8084/8148] Built TauCeti.NumberTheory.LSeries.Quadratic.Character (5.3s)
+✔ [8086/8148] Built PaperLib.NumberTheory.Sieve.LinearFormSieve (16s)
+✔ [8088/8148] Built TauCeti.Analysis.PSeries (5.5s)
+✔ [8090/8148] Built TauCeti.NumberTheory.ArithmeticFunction.VonMangoldt (3.7s)
+✔ [8092/8148] Built PaperLib.NumberTheory.Analytic.LargeSieve.Basic (8.5s)
+✔ [8094/8148] Built TauCeti.NumberTheory.DirichletCharacter.Basic (3.7s)
+✔ [8096/8148] Built TauCeti.Analysis.SpecialFunctions.Beta.Basic (9.0s)
+✔ [8098/8148] Built TauCeti.NumberTheory.DirichletCharacter.ArithmeticFunction (2.6s)
+✔ [8100/8148] Built TauCeti.NumberTheory.DirichletCharacter.LFunction.LogDeriv (4.2s)
+✔ [8102/8148] Built Papers.arxiv_2505_08160.IntroTwoNearPerfect (13s)
+✔ [8105/8148] Built PaperLib.NumberTheory.Sieve.VaughanCharacterSum (7.0s)
+✔ [8107/8148] Built PaperLib.NumberTheory.Analytic.LargeSieve.Inequality (4.6s)
+✔ [8109/8148] Built TauCeti.NumberTheory.LSeries.Quadratic.Pair.Basic (2.5s)
+✔ [8111/8148] Built TauCeti.Analysis.SpecialFunctions.ImproperIntegrals (3.6s)
+✔ [8113/8148] Built TauCeti.NumberTheory.AbelSummation (3.5s)
+✔ [8115/8148] Built TauCeti.NumberTheory.LSeries.SumCoeff (2.2s)
+✔ [8117/8148] Built TauCeti.NumberTheory.Chebyshev.Mertens (2.7s)
+✔ [8119/8148] Built PaperLib.NumberTheory.Analytic.LargeSieve.Arithmetic (8.2s)
+✔ [8121/8148] Built TauCeti.NumberTheory.DirichletCharacter.LFunction.Bounds (2.9s)
+✔ [8123/8148] Built TauCeti.NumberTheory.PrimeFactors.Bounds (2.4s)
+✔ [8125/8148] Built TauCeti.NumberTheory.LSeries.RiemannZeta (3.2s)
+✔ [8127/8148] Built TauCeti.NumberTheory.DirichletCharacter.LFunction.ChangeLevel (2.9s)
+✔ [8129/8148] Built TauCeti.NumberTheory.LSeries.Quadratic.Pair.Bounds (3.6s)
+✔ [8131/8148] Built PaperLib.NumberTheory.Sieve.BrunTitchmarsh (6.1s)
+✔ [8133/8148] Built PaperLib.NumberTheory.Sieve.BilinearLargeSieve (7.0s)
+✔ [8135/8148] Built PaperLib.Dynamics.NilfactorGowers.LandauLogDeriv (8.1s)
+✔ [8137/8148] Built PaperLib.NumberTheory.Sieve.BombieriVinogradov (6.2s)
+✔ [8139/8148] Built PaperLib.Dynamics.NilfactorGowers.ZeroFreeRegion (17s)
+✔ [8141/8148] Built PaperLib.Dynamics.NilfactorGowers.PerronContour (22s)
+✔ [8143/8148] Built PaperLib.Dynamics.NilfactorGowers.SiegelTheorem (13s)
+✔ [8145/8148] Built PaperLib.Dynamics.NilfactorGowers.SiegelWalfisz (29s)
+✔ [8147/8148] Built PaperLib.NumberTheory.Sieve.ProgressionReciprocal (9.9s)
+Some required targets logged failures:
+- PaperLib.NumberTheory.Mersenne.EuclidEuler
+- PaperLib.NumberTheory.Mersenne.Wagstaff
+- Papers.arxiv_2505_08160.Defs
+- Papers.arxiv_2505_08160.DensityAndTypeII
+- PaperLib.NumberTheory.PalindromicDigits.Goormaghtigh
+- PaperLib.NumberTheory.Quasiperfect.LowerBounds
+- Papers.arxiv_2505_08160.OddKalitaSaikia
+- Papers.arxiv_2505_08160.SearchPruning
+error: build failed

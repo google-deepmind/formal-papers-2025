@@ -19,16 +19,16 @@ import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 
 /-! # Geometric Interpretation: Field-Dependent Metrics and Moving-Frame Soliton Surfaces
-Formalizes Section 6 (`\label{sec:field_dep_metric}`, lines 2265–2568) of `arXiv:2509.05081v1`
+Formalizes Section 6 (lines 2265–2568) of `arXiv:2509.05081v1`
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 1. **Section 6.1 (Lemma 6.1)**: lightcone metric $\eta$, $\eta^{-1}$, $R = \eta M \in SL(2)$,
    `lemma_6_1_commutator_identities`, explicit AF-SSSM $R$, $h^{-1}$, $h$, EOM equivalence, and
    the singular $\pm\sqrt{\nu_2}$ vs. $\sqrt{T\bar{T}}$ locus.
-2. **Section 6.1 (Lemma 6.2 — Case 1 erratum + 2 repairs)**: `trace_sq_j_eq_factor`,
+2. **Section 6.1 (Lemma 6.2 — counterexample + two repairs)**: `trace_sq_j_eq_factor`,
    `erratum_lemma_6_2_euclidean_counterexample`, `lemma_6_2_repair_nondegenerate_branch`, and
    `lemma_6_2_repair_lorentzian_skewAdjoint`.
-3. **Section 6.2 (Moving frame & Case 1 erratum Eq. (2561))**: `fixedBodyTangent_afSSSM`,
-   `fixedBodyTangent_sssm`, `matDerivZ_afSSSMLax`, `movingFrameLambda`,
+3. **Section 6.2 (Moving frame & Eq. (2561) counterexample)**: `fixedBodyTangentAfSSSM`,
+   `fixedBodyTangentSssm`, `matDerivZ_afSSSMLax`, `movingFrameLambda`,
    `fixedBodyTangent_afSSSM_eq_movingFrameLambda_mul`,
    `solitonMetric_afSSSM_eq_movingFrameLambda_conj`, `symTafelTangent_afSSSM_repaired`, and
    `erratum_eq_2561_counterexample`. -/
@@ -364,7 +364,7 @@ theorem afSSSMMetricR_singular_iff_rootTT (E : ℝ → ℝ) {ν₂ : ℝ} (hν :
   field_simp [hch]; linear_combination Real.cosh_sq_sub_sinh_sq (γ / 2)
 end FieldDependentMetric
 
-/-! ### 2. Lemma 6.2: Case 1 erratum and two sharp repairs -/
+/-! ### 2. Lemma 6.2: counterexample and two sharp repairs -/
 section Lemma62
 private theorem trace_add_smul_sq {n : ℕ} (a b : Mat n) (c : ℂ) :
     ((a + c • b) ^ 2).trace = (a ^ 2).trace + 2 * c * (a * b).trace + c ^ 2 * (b ^ 2).trace := by
@@ -407,7 +407,7 @@ private theorem skewAdjoint_sub_conjTranspose {n : ℕ} (A : Matrix (Fin n) (Fin
     simp only [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_add, Matrix.conjTranspose_sub,
       Matrix.conjTranspose_smul, Matrix.conjTranspose_neg, Matrix.conjTranspose_conjTranspose,
       Complex.star_def, Complex.conj_I, neg_smul] <;> module
-/-- Case 1 erratum for Lemma 6.2: concrete Euclidean $N = 2$ configuration with vanishing stress
+/-- Counterexample for Lemma 6.2: concrete Euclidean $N = 2$ configuration with vanishing stress
 tensor $\mathrm{tr}(j_\pm^2) = 0$, regular denominator $1 - 4(E')^2\nu_2 = 3/4 \neq 0$,
 constant-field AF-SSSM EOM satisfied, yet $\nu_2 = 16 \neq 0$ and $h \neq \eta$. -/
 theorem erratum_lemma_6_2_euclidean_counterexample :
@@ -614,35 +614,35 @@ theorem lemma_6_2_repair_lorentzian_skewAdjoint {n : ℕ} (E' : ℝ) {v₀ v₁ 
   exact lemma_6_2_repair_nondegenerate_branch (E' : ℂ) hj0 hj1 hv hbranch
 end Lemma62
 
-/-! ### 3. Moving frame $\widetilde{\Lambda}$ and Case 1 erratum for Eq. (2561) -/
+/-! ### 3. Moving frame $\widetilde{\Lambda}$ and Eq. (2561) counterexample -/
 section MovingFrame
 /-- Fixed-body tangent vectors $t_\pm^{\text{AF-SSSM}} = \partial_z L_\pm^{\text{AF-SSSM}}$. -/
-def fixedBodyTangent_afSSSM {n : ℕ} (j2p j2m J2p J2m : Mat n) (z : ℂ) : Fin 2 → Mat n :=
+def fixedBodyTangentAfSSSM {n : ℕ} (j2p j2m J2p J2m : Mat n) (z : ℂ) : Fin 2 → Mat n :=
   fun μ ↦ if μ = 0 then (-(2 / (z ^ 2 - 1) ^ 2)) • ((1 + z ^ 2) • J2p - (2 * z) • j2p) else
     (2 / (z ^ 2 - 1) ^ 2) • ((1 + z ^ 2) • J2m + (2 * z) • j2m)
 theorem fixedBodyTangent_afSSSM_def {n : ℕ} (j2p j2m J2p J2m : Mat n) (z : ℂ) :
-    fixedBodyTangent_afSSSM j2p j2m J2p J2m z = fun μ ↦ if μ = 0 then
+    fixedBodyTangentAfSSSM j2p j2m J2p J2m z = fun μ ↦ if μ = 0 then
       (-(2 / (z ^ 2 - 1) ^ 2)) • ((1 + z ^ 2) • J2p - (2 * z) • j2p)
     else (2 / (z ^ 2 - 1) ^ 2) • ((1 + z ^ 2) • J2m + (2 * z) • j2m) := by rfl
 @[simp] theorem fixedBodyTangent_afSSSM_apply {n : ℕ} (j2p j2m J2p J2m : Mat n) (z : ℂ)
-    (μ : Fin 2) : fixedBodyTangent_afSSSM j2p j2m J2p J2m z μ = if μ = 0 then
+    (μ : Fin 2) : fixedBodyTangentAfSSSM j2p j2m J2p J2m z μ = if μ = 0 then
       (-(2 / (z ^ 2 - 1) ^ 2)) • ((1 + z ^ 2) • J2p - (2 * z) • j2p)
     else (2 / (z ^ 2 - 1) ^ 2) • ((1 + z ^ 2) • J2m + (2 * z) • j2m) := by rfl
 /-- Undeformed SSSM fixed-body tangent vectors $t_\pm^{\text{SSSM}}$. -/
-def fixedBodyTangent_sssm {n : ℕ} (j2p j2m : Mat n) (z : ℂ) : Fin 2 → Mat n :=
+def fixedBodyTangentSssm {n : ℕ} (j2p j2m : Mat n) (z : ℂ) : Fin 2 → Mat n :=
   fun μ ↦ if μ = 0 then (-(2 / (z + 1) ^ 2)) • j2p else (2 / (z - 1) ^ 2) • j2m
 theorem fixedBodyTangent_sssm_def {n : ℕ} (j2p j2m : Mat n) (z : ℂ) :
-    fixedBodyTangent_sssm j2p j2m z =
+    fixedBodyTangentSssm j2p j2m z =
       fun μ ↦ if μ = 0 then (-(2 / (z + 1) ^ 2)) • j2p else (2 / (z - 1) ^ 2) • j2m := by rfl
 @[simp] theorem fixedBodyTangent_sssm_apply {n : ℕ} (j2p j2m : Mat n) (z : ℂ) (μ : Fin 2) :
-    fixedBodyTangent_sssm j2p j2m z μ =
+    fixedBodyTangentSssm j2p j2m z μ =
       if μ = 0 then (-(2 / (z + 1) ^ 2)) • j2p else (2 / (z - 1) ^ 2) • j2m := by rfl
 /-- Spectral derivative $\partial_z L_\pm^{\text{AF-SSSM}}(z) = t_\pm^{\text{AF-SSSM}}$. -/
 theorem matDerivZ_afSSSMLax {n : ℕ} {E : Type*}
     (hcompl : IsCompl (cpnCosetG0 n) (cpnCosetG2 n)) (j v : Fin 2 → E → Mat n) {z : ℂ}
     (hz1 : z ^ 2 - 1 ≠ 0) (μ : Fin 2) (x : E) :
     matDerivZ (fun w ↦ afSSSMLax (cpnCosetG0 n) (cpnCosetG2 n) hcompl j v w μ x) z =
-      fixedBodyTangent_afSSSM (cpnProj2 hcompl (j 0 x)) (cpnProj2 hcompl (j 1 x))
+      fixedBodyTangentAfSSSM (cpnProj2 hcompl (j 0 x)) (cpnProj2 hcompl (j 1 x))
         (afSSSMJ2 (cpnCosetG0 n) (cpnCosetG2 n) hcompl j v 0 x)
         (afSSSMJ2 (cpnCosetG0 n) (cpnCosetG2 n) hcompl j v 1 x) z μ := by
   have hd_den : HasDerivAt (fun w : ℂ ↦ w ^ 2 - 1) (2 * z) z := by
@@ -670,14 +670,14 @@ theorem matDerivZ_afSSSMLax {n : ℕ} {E : Type*}
       ((hdB.const_mul s).mul_const J2μ) using 1; ring
   rw [hd_entry.deriv]; fin_cases μ <;> simp [s, p2μ, J2μ] <;> ring
 /-- At $v_\pm^{(2)} = -j_\pm^{(2)}$, the AF-SSSM fixed-body tangent reduces to
-`fixedBodyTangent_sssm`. -/
+`fixedBodyTangentSssm`. -/
 theorem matDerivZ_afSSSMLax_undeformed {n : ℕ} {E : Type*}
     (hcompl : IsCompl (cpnCosetG0 n) (cpnCosetG2 n))
     (j v : Fin 2 → E → Mat n) {z : ℂ} (hz1 : z ^ 2 - 1 ≠ 0) (x : E)
     (hv0 : cpnProj2 hcompl (v 0 x) = -cpnProj2 hcompl (j 0 x))
     (hv1 : cpnProj2 hcompl (v 1 x) = -cpnProj2 hcompl (j 1 x)) (μ : Fin 2) :
     matDerivZ (fun w ↦ afSSSMLax (cpnCosetG0 n) (cpnCosetG2 n) hcompl j v w μ x) z =
-      fixedBodyTangent_sssm (cpnProj2 hcompl (j 0 x)) (cpnProj2 hcompl (j 1 x)) z μ := by
+      fixedBodyTangentSssm (cpnProj2 hcompl (j 0 x)) (cpnProj2 hcompl (j 1 x)) z μ := by
   have hzp : z + 1 ≠ 0 := fun h ↦ hz1 (by linear_combination (z - 1) * h)
   have hzm : z - 1 ≠ 0 := fun h ↦ hz1 (by linear_combination (z + 1) * h)
   have hJ (α : Fin 2) (hα : cpnProj2 hcompl (v α x) = -cpnProj2 hcompl (j α x)) :
@@ -693,7 +693,7 @@ theorem matDerivZ_afSSSMLax_undeformed {n : ℕ} {E : Type*}
     ext a b
     simp only [Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul]
     rw [show z ^ 2 - 1 = (z + 1) * (z - 1) by ring]; field_simp [hzp, hzm]; ring
-  · simp only [fixedBodyTangent_afSSSM_apply, fixedBodyTangent_sssm_apply, h10, ↓reduceIte]
+  · simp only [fixedBodyTangent_afSSSM_apply, h10, ↓reduceIte, fixedBodyTangent_sssm_apply]
     ext a b
     simp only [Matrix.smul_apply, Matrix.add_apply, smul_eq_mul]
     rw [show z ^ 2 - 1 = (z + 1) * (z - 1) by ring]; field_simp [hzp, hzm]; ring
@@ -720,8 +720,8 @@ theorem fixedBodyTangent_afSSSM_eq_movingFrameLambda_mul {n : ℕ} (E' tpp tmm z
     (hD : 1 - 4 * E' ^ 2 * (tpp * tmm) ≠ 0) (hz1 : z ^ 2 - 1 ≠ 0) {j2p j2m v2p v2m : Mat n}
     (hv : afSSSMvEOM (fun μ ↦ if μ = 0 then j2p else j2m) (fun μ ↦ if μ = 0 then v2p else v2m)
       (fun μ ↦ if μ = 0 then (2 * E' * tpp) • v2m else (2 * E' * tmm) • v2p)) (μ : Fin 2) :
-    fixedBodyTangent_afSSSM j2p j2m (afSSSMJ j2p v2p) (afSSSMJ j2m v2m) z μ =
-      ∑ ν : Fin 2, movingFrameLambda E' tpp tmm z μ ν • fixedBodyTangent_sssm j2p j2m z ν := by
+    fixedBodyTangentAfSSSM j2p j2m (afSSSMJ j2p v2p) (afSSSMJ j2m v2m) z μ =
+      ∑ ν : Fin 2, movingFrameLambda E' tpp tmm z μ ν • fixedBodyTangentSssm j2p j2m z ν := by
   have h10 : (1 : Fin 2) ≠ 0 := by decide
   have hR := afSSSM_J_eq_R_mul_j hD hv
   dsimp only at hR; simp only [↓reduceIte, h10] at hR
@@ -764,8 +764,8 @@ theorem solitonMetric_afSSSM_eq_movingFrameLambda_conj {n : ℕ} (E' tpp tmm z :
     (hD : 1 - 4 * E' ^ 2 * (tpp * tmm) ≠ 0) (hz1 : z ^ 2 - 1 ≠ 0) {j2p j2m v2p v2m : Mat n}
     (hv : afSSSMvEOM (fun μ ↦ if μ = 0 then j2p else j2m) (fun μ ↦ if μ = 0 then v2p else v2m)
       (fun μ ↦ if μ = 0 then (2 * E' * tpp) • v2m else (2 * E' * tmm) • v2p)) :
-    let t_AF := fixedBodyTangent_afSSSM j2p j2m (afSSSMJ j2p v2p) (afSSSMJ j2m v2m) z
-    let t_0 := fixedBodyTangent_sssm j2p j2m z; let Λ := movingFrameLambda E' tpp tmm z
+    let t_AF := fixedBodyTangentAfSSSM j2p j2m (afSSSMJ j2p v2p) (afSSSMJ j2m v2m) z
+    let t_0 := fixedBodyTangentSssm j2p j2m z; let Λ := movingFrameLambda E' tpp tmm z
     Matrix.of (fun μ ν : Fin 2 ↦ -(t_AF μ * t_AF ν).trace) =
       Λ * Matrix.of (fun μ ν : Fin 2 ↦ -(t_0 μ * t_0 ν).trace) * Λᵀ :=
   solitonMetric_eq_movingFrameLambda_conj_of_tangent _ _ _
@@ -817,7 +817,7 @@ private theorem diag2_inv (a b : ℂ) (ha : a ≠ 0) (hb : b ≠ 0) :
   have hdet : (!![a, 0; 0, b]).det = a * b := by rw [Matrix.det_fin_two]; simp
   rw [Matrix.inv_def, hdet, Matrix.adjugate_fin_two]
   ext i j; fin_cases i <;> fin_cases j <;> simp <;> field_simp [ha, hb]
-/-- Case 1 erratum for Eq. (2561): explicit diagonal $2 \times 2$ invertible $\Phi^{\text{AF}},
+/-- Counterexample for Eq. (2561): explicit diagonal $2 \times 2$ invertible $\Phi^{\text{AF}},
 \Phi^{\text{SSSM}}$ and moving frame $\widetilde{\Lambda}(1, 1, 0, 0)$ satisfying every hypothesis
 of `symTafelTangent_afSSSM_repaired`, for which the literal paper formula and partially-corrected
 variants fail. -/

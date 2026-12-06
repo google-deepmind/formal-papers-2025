@@ -52,11 +52,11 @@ involutive coordinate permutation (such as vectorized centrosymmetric matrix per
 ## Source correspondence
 
 Corresponds to `arXiv:2502.04698v1` (`paper_2.tex`):
-* Section 1 (`\label{sec.1}`, lines 248–261): `vecAbs`, `entrywiseDiv`,
+* Section 1 (lines 248–261): `vecAbs`, `entrywiseDiv`,
   `matrixEntrywiseDiv`, `compDist`, `compRelBall`.
-* Section 1, Definition 1.2 (`\label{dfn2.2}`, lines 263–273): `mixedCondQuotSup`,
+* Section 1, Definition 1.2 (lines 263–273): `mixedCondQuotSup`,
   `compCondQuotSup`, `mixedCondNumber`, `componentwiseCondNumber`.
-* Section 1, Lemma 1.3 (`\label{lem2.1}`, lines 277–284): `clmMatrix`,
+* Section 1, Lemma 1.3 (lines 277–284): `clmMatrix`,
   `mixedCondNumber_eq_of_hasFDerivAt`, `componentwiseCondNumber_eq_of_hasFDerivAt`,
   `mixedCondNumber_eq_of_isOpen`, `componentwiseCondNumber_eq_of_isOpen`.
 * Section 3: structured involution-subspace condition number infrastructure

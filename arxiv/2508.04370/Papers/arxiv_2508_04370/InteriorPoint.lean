@@ -90,22 +90,21 @@ formalized in `Papers.«arxiv-2508.04370».Regularisation`):
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2508.04370v1`):
-- Section 1 (`\label{intro}`, line 95) and Subsection 4.2 (Ordering and symbolic factorisation,
+- Section 1 (Introduction, line 95) and Subsection 4.2 (Ordering and symbolic factorisation,
   line 311): dense-column fill-in in normal equations versus sparsity preservation in the augmented
   system.
-- Section 3 (`\label{sec:ipm}`, lines 166–235): unreduced `(5n + m) × (5n + m)` Newton system
-  (`\label{eq:big_system}`), complementarity measure $\mu$, infinite-bound residual masking,
-  reduction to the augmented system (`\label{eq:augsys}`), and further reduction to the normal
-  equations (`\label{eq:normeq}`). Predictor–corrector superposition and Subsection 3.2
-  regularisation (`\label{eq:regul_matrix}`) are formalized in
-  `Papers.«arxiv-2508.04370».Regularisation`.
+- Section 3 (Interior point method, lines 166–235): unreduced `(5n + m) × (5n + m)` Newton system
+  (Equation (5)), complementarity measure $\mu$, infinite-bound residual masking, reduction to the
+  augmented system (Equation (6)), and further reduction to the normal equations (Equation (7)).
+  Predictor–corrector superposition and Subsection 3.2 regularisation (Equation (8)) are formalized
+  in `Papers.arxiv_2508_04370.Regularisation`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04370
 
@@ -118,22 +117,24 @@ section ComplementarityAndMasking
 /-- Active-bound complementarity measure
 $\mu = \bigl(\sum_{i \in \mathcal{L}} x^l_i z^l_i + \sum_{i \in \mathcal{U}} x^u_i z^u_i\bigr) /
 (|\mathcal{L}| + |\mathcal{U}|)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def activeComplementarityMu {n : Type*}
     (L U : Finset n) (xl xu zl zu : n → ℝ) : ℝ :=
   ((∑ i ∈ L, xl i * zl i) + (∑ i ∈ U, xu i * zu i)) / ((L.card + U.card : ℕ) : ℝ)
 
 lemma activeComplementarityMu_def {n : Type*} (L U : Finset n) (xl xu zl zu : n → ℝ) :
     activeComplementarityMu L U xl xu zl zu =
-      ((∑ i ∈ L, xl i * zl i) + (∑ i ∈ U, xu i * zu i)) / ((L.card + U.card : ℕ) : ℝ) := rfl
+      ((∑ i ∈ L, xl i * zl i) + (∑ i ∈ U, xu i * zu i)) / ((L.card + U.card : ℕ) : ℝ) := by rfl
 
 /-- Boxed complementarity measure $\mu = (x^{l\top} z^l + x^{u\top} z^u) / (2n)$ when all lower and
 upper bounds are finite. -/
+@[nolint defsWithUnderscore]
 noncomputable def boxedComplementarityMu {n : Type*} [Fintype n] (xl xu zl zu : n → ℝ) : ℝ :=
   (xl ⬝ᵥ zl + xu ⬝ᵥ zu) / ((2 * Fintype.card n : ℕ) : ℝ)
 
 lemma boxedComplementarityMu_def {n : Type*} [Fintype n] (xl xu zl zu : n → ℝ) :
     boxedComplementarityMu xl xu zl zu =
-      (xl ⬝ᵥ zl + xu ⬝ᵥ zu) / ((2 * Fintype.card n : ℕ) : ℝ) := rfl
+      (xl ⬝ᵥ zl + xu ⬝ᵥ zu) / ((2 * Fintype.card n : ℕ) : ℝ) := by rfl
 
 /-- When all lower and upper bounds are active (`Finset.univ`), `activeComplementarityMu` coincides
 with `boxedComplementarityMu`. -/
@@ -215,11 +216,12 @@ theorem card_mul_boxedComplementarityMu_eq_gap {m n : Type*} [Fintype m] [Fintyp
 
 /-- Active-set vector masking operator setting entries outside `S` to zero, modeling the zeroing of
 bound and complementarity residuals at infinite bounds. -/
+@[nolint defsWithUnderscore]
 noncomputable def maskVec {n : Type*} (S : Finset n) (v : n → ℝ) : n → ℝ :=
   fun j ↦ @ite ℝ (j ∈ S) (Classical.propDecidable (j ∈ S)) (v j) 0
 
 lemma maskVec_def {n : Type*} (S : Finset n) (v : n → ℝ) (j : n) :
-    maskVec S v j = @ite ℝ (j ∈ S) (Classical.propDecidable (j ∈ S)) (v j) 0 := rfl
+    maskVec S v j = @ite ℝ (j ∈ S) (Classical.propDecidable (j ∈ S)) (v j) 0 := by rfl
 
 @[simp, grind =]
 lemma maskVec_apply_of_mem {n : Type*} {S : Finset n} {v : n → ℝ} {j : n} (hj : j ∈ S) :
@@ -244,15 +246,16 @@ lemma maskVec_idem {n : Type*} (S : Finset n) (v : n → ℝ) :
 
 /-- Perturbed barrier complementarity residual $\sigma \mu e - X^B Z^B e$ with coordinatewise form
 $j \mapsto \sigma \mu - x^B_j z^B_j$. -/
+@[nolint defsWithUnderscore]
 def barrierCompRes {n : Type*} (σ μ : ℝ) (xB zB : n → ℝ) : n → ℝ :=
   fun j ↦ σ * μ - xB j * zB j
 
 lemma barrierCompRes_def {n : Type*} (σ μ : ℝ) (xB zB : n → ℝ) :
-    barrierCompRes σ μ xB zB = fun j ↦ σ * μ - xB j * zB j := rfl
+    barrierCompRes σ μ xB zB = fun j ↦ σ * μ - xB j * zB j := by rfl
 
 @[simp, grind =]
 lemma barrierCompRes_apply {n : Type*} (σ μ : ℝ) (xB zB : n → ℝ) (j : n) :
-    barrierCompRes σ μ xB zB j = σ * μ - xB j * zB j := rfl
+    barrierCompRes σ μ xB zB j = σ * μ - xB j * zB j := by rfl
 
 /-- Masked lower/upper bound and barrier complementarity residuals vanish outside `L` / `U` and
 reduce to unmasked residuals at `Finset.univ`. -/
@@ -280,6 +283,7 @@ theorem isActivePrimalFeasible_iff_masked_residuals {m n : Type*} [Fintype n]
       maskVec U (upperBoundRes u x xu) = 0 ∧ (∀ j ∈ L, 0 ≤ xl j) ∧ (∀ j ∈ U, 0 ≤ xu j) := by
   constructor
   · intro hp
+    rw [primalEqRes_def]
     refine ⟨sub_eq_zero.mpr hp.mulVec_eq.symm, ?_, ?_, fun j hj ↦ hp.xl_nonneg hj,
       fun j hj ↦ hp.xu_nonneg hj⟩
     · ext j; by_cases hj : j ∈ L
@@ -289,6 +293,8 @@ theorem isActivePrimalFeasible_iff_masked_residuals {m n : Type*} [Fintype n]
       · simp [hj, upperBoundRes_apply]; linarith [hp.add_eq hj]
       · simp [hj]
   · rintro ⟨hr1, hr2, hr3, hxl, hxu⟩
+    rw [primalEqRes_def] at hr1
+    rw [isActivePrimalFeasible_iff]
     refine ⟨(sub_eq_zero.mp hr1).symm, fun j hj ↦ ⟨?_, hxl j hj⟩, fun j hj ↦ ⟨?_, hxu j hj⟩⟩
     · have h2 := congr_fun hr2 j
       simp only [maskVec_apply_of_mem hj, lowerBoundRes_apply, Pi.zero_apply] at h2; linarith
@@ -303,6 +309,7 @@ section BigSystem
 
 /-- Six-block index sum `m ⊕ (n ⊕ (n ⊕ (n ⊕ (n ⊕ n))))` of cardinality `5n + m` for the unreduced
 interior-point Newton system. -/
+@[nolint defsWithUnderscore]
 abbrev BigSysIdx (m n : Type*) : Type _ :=
   m ⊕ (n ⊕ (n ⊕ (n ⊕ (n ⊕ n))))
 
@@ -314,6 +321,7 @@ theorem card_bigSysIdx (m n : Type*) [Fintype m] [Fintype n] :
 
 /-- Pack one `m`-vector and five `n`-vectors into `BigSysIdx m n → ℝ` (used for right-hand side
 `(r₁, r₂, r₃, r₄, r₅, r₆)` and Newton step `(Δy, Δx, Δx^l, Δx^u, Δz^l, Δz^u)`). -/
+@[nolint defsWithUnderscore]
 def packBigVec {m n : Type*}
     (v0 : m → ℝ) (v1 v2 v3 v4 v5 : n → ℝ) : BigSysIdx m n → ℝ :=
   Sum.elim v0 (Sum.elim v1 (Sum.elim v2 (Sum.elim v3 (Sum.elim v4 v5))))
@@ -321,7 +329,7 @@ def packBigVec {m n : Type*}
 lemma packBigVec_def {m n : Type*}
     (v0 : m → ℝ) (v1 v2 v3 v4 v5 : n → ℝ) :
     packBigVec v0 v1 v2 v3 v4 v5 =
-      Sum.elim v0 (Sum.elim v1 (Sum.elim v2 (Sum.elim v3 (Sum.elim v4 v5)))) := rfl
+      Sum.elim v0 (Sum.elim v1 (Sum.elim v2 (Sum.elim v3 (Sum.elim v4 v5)))) := by rfl
 
 @[simp, grind =]
 lemma packBigVec_eq_iff {m n : Type*}
@@ -336,6 +344,7 @@ column blocks relative to Eq. (5)'s `(Δx, Δy, Δx^l, Δx^u, Δz^l, Δz^u)` dis
 representing the exact same linear system, mapping `packBigVec dy dx dxl dxu dzl dzu` to
 `packBigVec (A *ᵥ dx) (dx - dxl) (dx + dxu) (Aᵀ *ᵥ dy + dzl - dzu) (Z^l dxl + X^l dzl)
   (Z^u dxu + X^u dzu)`, as certified by `bigSystemMatrix_mulVec_packBigVec_eq_iff`. -/
+@[nolint defsWithUnderscore]
 def bigSystemMatrix {m n : Type*} [DecidableEq n]
     (A : Matrix m n ℝ) (xl xu zl zu : n → ℝ) :
     Matrix (BigSysIdx m n) (BigSysIdx m n) ℝ :=
@@ -399,6 +408,7 @@ theorem bigSystemMatrix_mulVec_packBigVec {m n : Type*} [Fintype m] [Fintype n] 
 
 /-- Structured six-equation solution predicate for the unreduced `(5n + m) × (5n + m)`
 interior-point Newton system with right-hand side blocks `(r₁, r₂, r₃, r₄, r₅, r₆)`. -/
+@[nolint defsWithUnderscore]
 def IsBigSystemSol {m n : Type*} [Fintype m] [Fintype n]
     (A : Matrix m n ℝ) (xl xu zl zu : n → ℝ)
     (r1 : m → ℝ) (r2 r3 r4 r5 r6 : n → ℝ)
@@ -438,15 +448,16 @@ end BigSystem
 section AugmentedSystem
 
 /-- Inverse barrier scaling vector $\Theta_{jj}^{-1} = z^l_j / x^l_j + z^u_j / x^u_j$. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaInv {n : Type*} (xl xu zl zu : n → ℝ) : n → ℝ :=
   fun j ↦ zl j / xl j + zu j / xu j
 
 lemma thetaInv_def {n : Type*} (xl xu zl zu : n → ℝ) :
-    thetaInv xl xu zl zu = fun j ↦ zl j / xl j + zu j / xu j := rfl
+    thetaInv xl xu zl zu = fun j ↦ zl j / xl j + zu j / xu j := by rfl
 
 @[simp, grind =]
 lemma thetaInv_apply {n : Type*} (xl xu zl zu : n → ℝ) (j : n) :
-    thetaInv xl xu zl zu j = zl j / xl j + zu j / xu j := rfl
+    thetaInv xl xu zl zu j = zl j / xl j + zu j / xu j := by rfl
 
 /-- Coordinatewise nonnegativity of `thetaInv` for nonnegative slacks and multipliers. -/
 theorem thetaInv_nonneg {n : Type*} {xl xu zl zu : n → ℝ} {j : n}
@@ -463,13 +474,14 @@ theorem thetaInv_pos {n : Type*} {xl xu zl zu : n → ℝ} {j : n}
 
 /-- Active-bound inverse barrier scaling vector setting lower contributions outside `L` and upper
 contributions outside `U` to zero. -/
+@[nolint defsWithUnderscore]
 noncomputable def activeThetaInv {n : Type*}
     (L U : Finset n) (xl xu zl zu : n → ℝ) : n → ℝ :=
   fun j ↦ maskVec L (fun i ↦ zl i / xl i) j + maskVec U (fun i ↦ zu i / xu i) j
 
 lemma activeThetaInv_def {n : Type*} (L U : Finset n) (xl xu zl zu : n → ℝ) :
     activeThetaInv L U xl xu zl zu =
-      fun j ↦ maskVec L (fun i ↦ zl i / xl i) j + maskVec U (fun i ↦ zu i / xu i) j := rfl
+      fun j ↦ maskVec L (fun i ↦ zl i / xl i) j + maskVec U (fun i ↦ zu i / xu i) j := by rfl
 
 @[simp, grind =]
 lemma activeThetaInv_univ_eq_thetaInv {n : Type*} [Fintype n] (xl xu zl zu : n → ℝ) :
@@ -511,29 +523,32 @@ theorem activeThetaInv_pos {n : Type*} [Fintype n] [DecidableEq n]
     simp only [activeThetaInv]; linarith
 
 /-- Primal barrier scaling vector $\Theta_{jj} = (\Theta_{jj}^{-1})^{-1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaDiag {n : Type*} (θInv : n → ℝ) : n → ℝ :=
   fun j ↦ (θInv j)⁻¹
 
-lemma thetaDiag_def {n : Type*} (θInv : n → ℝ) : thetaDiag θInv = fun j ↦ (θInv j)⁻¹ := rfl
+lemma thetaDiag_def {n : Type*} (θInv : n → ℝ) : thetaDiag θInv = fun j ↦ (θInv j)⁻¹ := by rfl
 
 @[simp, grind =]
-lemma thetaDiag_apply {n : Type*} (θInv : n → ℝ) (j : n) : thetaDiag θInv j = (θInv j)⁻¹ := rfl
+lemma thetaDiag_apply {n : Type*} (θInv : n → ℝ) (j : n) : thetaDiag θInv j = (θInv j)⁻¹ := by rfl
 
 /-- Strict positivity of `thetaDiag` when `θInv` is strictly positive. -/
 theorem thetaDiag_pos {n : Type*} {θInv : n → ℝ} {j : n} (h : 0 < θInv j) :
     0 < thetaDiag θInv j := inv_pos.mpr h
 
 /-- Symmetric `(n + m) × (n + m)` augmented-system matrix `[[-diagonal θInv, Aᵀ], [A, 0]]`. -/
+@[nolint defsWithUnderscore]
 def augSysMatrix {m n : Type*} [DecidableEq n]
     (θInv : n → ℝ) (A : Matrix m n ℝ) : Matrix (n ⊕ m) (n ⊕ m) ℝ :=
   Matrix.fromBlocks (-Matrix.diagonal θInv) Aᵀ A 0
 
 lemma augSysMatrix_def {m n : Type*} [DecidableEq n] (θInv : n → ℝ) (A : Matrix m n ℝ) :
-    augSysMatrix θInv A = Matrix.fromBlocks (-Matrix.diagonal θInv) Aᵀ A 0 := rfl
+    augSysMatrix θInv A = Matrix.fromBlocks (-Matrix.diagonal θInv) Aᵀ A 0 := by rfl
 
 lemma augSysMatrix_eq_quasiDefBlock {m n : Type*} [DecidableEq n]
     (θInv : n → ℝ) (A : Matrix m n ℝ) :
-    augSysMatrix θInv A = quasiDefBlock (-Matrix.diagonal θInv) A 0 := rfl
+    augSysMatrix θInv A = quasiDefBlock (-Matrix.diagonal θInv) A 0 := by
+  rw [augSysMatrix_def, quasiDefBlock_def]
 
 /-- Symmetry of `augSysMatrix θInv A`. -/
 theorem isSymm_augSysMatrix {m n : Type*} [DecidableEq n]
@@ -554,57 +569,62 @@ lemma augSysMatrix_mulVec_elim {m n : Type*} [Fintype m] [Fintype n] [DecidableE
 
 /-- Reduced right-hand side vector
 $r_7 = r_4 - (X^l)^{-1}(r_5 + Z^l r_2) + (X^u)^{-1}(r_6 - Z^u r_3)$ for the augmented system. -/
+@[nolint defsWithUnderscore]
 noncomputable def augRhs7 {n : Type*} (xl xu zl zu r2 r3 r4 r5 r6 : n → ℝ) : n → ℝ :=
   fun j ↦ r4 j - (xl j)⁻¹ * (r5 j + zl j * r2 j) + (xu j)⁻¹ * (r6 j - zu j * r3 j)
 
 lemma augRhs7_def {n : Type*} (xl xu zl zu r2 r3 r4 r5 r6 : n → ℝ) :
     augRhs7 xl xu zl zu r2 r3 r4 r5 r6 =
-      fun j ↦ r4 j - (xl j)⁻¹ * (r5 j + zl j * r2 j) + (xu j)⁻¹ * (r6 j - zu j * r3 j) := rfl
+      fun j ↦ r4 j - (xl j)⁻¹ * (r5 j + zl j * r2 j) + (xu j)⁻¹ * (r6 j - zu j * r3 j) := by rfl
 
 @[simp, grind =]
 lemma augRhs7_apply {n : Type*} (xl xu zl zu r2 r3 r4 r5 r6 : n → ℝ) (j : n) :
     augRhs7 xl xu zl zu r2 r3 r4 r5 r6 j =
-      r4 j - (xl j)⁻¹ * (r5 j + zl j * r2 j) + (xu j)⁻¹ * (r6 j - zu j * r3 j) := rfl
+      r4 j - (xl j)⁻¹ * (r5 j + zl j * r2 j) + (xu j)⁻¹ * (r6 j - zu j * r3 j) := by rfl
 
 /-- Lower primal slack step recovery $\Delta x^l = \Delta x - r_2$. -/
+@[nolint defsWithUnderscore]
 def recoverDxl {n : Type*} (dx r2 : n → ℝ) : n → ℝ := dx - r2
 
-lemma recoverDxl_def {n : Type*} (dx r2 : n → ℝ) : recoverDxl dx r2 = dx - r2 := rfl
+lemma recoverDxl_def {n : Type*} (dx r2 : n → ℝ) : recoverDxl dx r2 = dx - r2 := by rfl
 
 @[simp, grind =]
 lemma recoverDxl_apply {n : Type*} (dx r2 : n → ℝ) (j : n) :
-    recoverDxl dx r2 j = dx j - r2 j := rfl
+    recoverDxl dx r2 j = dx j - r2 j := by rfl
 
 /-- Upper primal slack step recovery $\Delta x^u = r_3 - \Delta x$. -/
+@[nolint defsWithUnderscore]
 def recoverDxu {n : Type*} (dx r3 : n → ℝ) : n → ℝ := r3 - dx
 
-lemma recoverDxu_def {n : Type*} (dx r3 : n → ℝ) : recoverDxu dx r3 = r3 - dx := rfl
+lemma recoverDxu_def {n : Type*} (dx r3 : n → ℝ) : recoverDxu dx r3 = r3 - dx := by rfl
 
 @[simp, grind =]
 lemma recoverDxu_apply {n : Type*} (dx r3 : n → ℝ) (j : n) :
-    recoverDxu dx r3 j = r3 j - dx j := rfl
+    recoverDxu dx r3 j = r3 j - dx j := by rfl
 
 /-- Lower dual multiplier step recovery $\Delta z^l = (X^l)^{-1}(r_5 - Z^l \Delta x^l)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def recoverDzl {n : Type*} (xl zl dxl r5 : n → ℝ) : n → ℝ :=
   fun j ↦ (xl j)⁻¹ * (r5 j - zl j * dxl j)
 
 lemma recoverDzl_def {n : Type*} (xl zl dxl r5 : n → ℝ) :
-    recoverDzl xl zl dxl r5 = fun j ↦ (xl j)⁻¹ * (r5 j - zl j * dxl j) := rfl
+    recoverDzl xl zl dxl r5 = fun j ↦ (xl j)⁻¹ * (r5 j - zl j * dxl j) := by rfl
 
 @[simp, grind =]
 lemma recoverDzl_apply {n : Type*} (xl zl dxl r5 : n → ℝ) (j : n) :
-    recoverDzl xl zl dxl r5 j = (xl j)⁻¹ * (r5 j - zl j * dxl j) := rfl
+    recoverDzl xl zl dxl r5 j = (xl j)⁻¹ * (r5 j - zl j * dxl j) := by rfl
 
 /-- Upper dual multiplier step recovery $\Delta z^u = (X^u)^{-1}(r_6 - Z^u \Delta x^u)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def recoverDzu {n : Type*} (xu zu dxu r6 : n → ℝ) : n → ℝ :=
   fun j ↦ (xu j)⁻¹ * (r6 j - zu j * dxu j)
 
 lemma recoverDzu_def {n : Type*} (xu zu dxu r6 : n → ℝ) :
-    recoverDzu xu zu dxu r6 = fun j ↦ (xu j)⁻¹ * (r6 j - zu j * dxu j) := rfl
+    recoverDzu xu zu dxu r6 = fun j ↦ (xu j)⁻¹ * (r6 j - zu j * dxu j) := by rfl
 
 @[simp, grind =]
 lemma recoverDzu_apply {n : Type*} (xu zu dxu r6 : n → ℝ) (j : n) :
-    recoverDzu xu zu dxu r6 j = (xu j)⁻¹ * (r6 j - zu j * dxu j) := rfl
+    recoverDzu xu zu dxu r6 j = (xu j)⁻¹ * (r6 j - zu j * dxu j) := by rfl
 
 /-- **Exact bidirectional reduction to the augmented system**: whenever all primal slacks are
 nonzero (`∀ j, xl j ≠ 0` and `∀ j, xu j ≠ 0`), solving `IsBigSystemSol` is equivalent to solving
@@ -666,6 +686,7 @@ theorem isBigSystemSol_iff_augSys {m n : Type*} [Fintype m] [Fintype n] [Decidab
 entries of `r2`, `r5`, `zl`, `dzl` outside `L` (infinite lower bounds) and of `r3`, `r6`, `zu`,
 `dzu` outside `U` (infinite upper bounds) are ignored and treated as zero (`dxl j = dx j` and
 `dzl j = 0` for `j ∉ L`; `dxu j = -dx j` and `dzu j = 0` for `j ∉ U`). -/
+@[nolint defsWithUnderscore]
 def IsActiveBigSystemSol {m n : Type*} [Fintype m] [Fintype n]
     (L U : Finset n) (A : Matrix m n ℝ) (xl xu zl zu : n → ℝ)
     (r1 : m → ℝ) (r2 r3 r4 r5 r6 : n → ℝ)
@@ -707,6 +728,7 @@ theorem isActiveBigSystemSol_univ_iff {m n : Type*} [Fintype m] [Fintype n]
 
 /-- Active-bound reduced right-hand side vector `r_7` zeroing lower bound/complementarity terms
 outside `L` and upper bound/complementarity terms outside `U`. -/
+@[nolint defsWithUnderscore]
 noncomputable def activeAugRhs7 {n : Type*}
     (L U : Finset n) (xl xu zl zu r2 r3 r4 r5 r6 : n → ℝ) : n → ℝ :=
   fun j ↦
@@ -718,14 +740,14 @@ lemma activeAugRhs7_def {n : Type*}
     activeAugRhs7 L U xl xu zl zu r2 r3 r4 r5 r6 =
       fun j ↦
         r4 j - maskVec L (fun i ↦ (xl i)⁻¹ * (r5 i + zl i * r2 i)) j +
-          maskVec U (fun i ↦ (xu i)⁻¹ * (r6 i - zu i * r3 i)) j := rfl
+          maskVec U (fun i ↦ (xu i)⁻¹ * (r6 i - zu i * r3 i)) j := by rfl
 
 @[simp, grind =]
 lemma activeAugRhs7_apply {n : Type*}
     (L U : Finset n) (xl xu zl zu r2 r3 r4 r5 r6 : n → ℝ) (j : n) :
     activeAugRhs7 L U xl xu zl zu r2 r3 r4 r5 r6 j =
       r4 j - maskVec L (fun i ↦ (xl i)⁻¹ * (r5 i + zl i * r2 i)) j +
-        maskVec U (fun i ↦ (xu i)⁻¹ * (r6 i - zu i * r3 i)) j := rfl
+        maskVec U (fun i ↦ (xu i)⁻¹ * (r6 i - zu i * r3 i)) j := by rfl
 
 @[simp, grind =]
 lemma activeAugRhs7_univ_eq_augRhs7 {n : Type*} [Fintype n]
@@ -735,54 +757,58 @@ lemma activeAugRhs7_univ_eq_augRhs7 {n : Type*} [Fintype n]
   ext j; simp [activeAugRhs7, augRhs7]
 
 /-- Active-bound lower primal slack step recovery (`dx - r2` on `L`, `dx` outside `L`). -/
+@[nolint defsWithUnderscore]
 noncomputable def activeRecoverDxl {n : Type*} (L : Finset n) (dx r2 : n → ℝ) : n → ℝ :=
   recoverDxl dx (maskVec L r2)
 
 lemma activeRecoverDxl_def {n : Type*} (L : Finset n) (dx r2 : n → ℝ) :
-    activeRecoverDxl L dx r2 = recoverDxl dx (maskVec L r2) := rfl
+    activeRecoverDxl L dx r2 = recoverDxl dx (maskVec L r2) := by rfl
 
 @[simp, grind =]
 lemma activeRecoverDxl_apply {n : Type*} (L : Finset n) (dx r2 : n → ℝ) (j : n) :
-    activeRecoverDxl L dx r2 j = dx j - maskVec L r2 j := rfl
+    activeRecoverDxl L dx r2 j = dx j - maskVec L r2 j := by rfl
 
 /-- Active-bound upper primal slack step recovery (`r3 - dx` on `U`, `-dx` outside `U`). -/
+@[nolint defsWithUnderscore]
 noncomputable def activeRecoverDxu {n : Type*} (U : Finset n) (dx r3 : n → ℝ) : n → ℝ :=
   recoverDxu dx (maskVec U r3)
 
 lemma activeRecoverDxu_def {n : Type*} (U : Finset n) (dx r3 : n → ℝ) :
-    activeRecoverDxu U dx r3 = recoverDxu dx (maskVec U r3) := rfl
+    activeRecoverDxu U dx r3 = recoverDxu dx (maskVec U r3) := by rfl
 
 @[simp, grind =]
 lemma activeRecoverDxu_apply {n : Type*} (U : Finset n) (dx r3 : n → ℝ) (j : n) :
-    activeRecoverDxu U dx r3 j = maskVec U r3 j - dx j := rfl
+    activeRecoverDxu U dx r3 j = maskVec U r3 j - dx j := by rfl
 
 /-- Active-bound lower dual multiplier step recovery (`(xl j)⁻¹ * (r5 j - zl j * dxl j)` on `L`,
 and `0` outside `L`). -/
+@[nolint defsWithUnderscore]
 noncomputable def activeRecoverDzl {n : Type*}
     (L : Finset n) (xl zl dxl r5 : n → ℝ) : n → ℝ :=
   maskVec L (recoverDzl xl zl dxl r5)
 
 lemma activeRecoverDzl_def {n : Type*} (L : Finset n) (xl zl dxl r5 : n → ℝ) :
-    activeRecoverDzl L xl zl dxl r5 = maskVec L (recoverDzl xl zl dxl r5) := rfl
+    activeRecoverDzl L xl zl dxl r5 = maskVec L (recoverDzl xl zl dxl r5) := by rfl
 
 @[simp, grind =]
 lemma activeRecoverDzl_apply {n : Type*} (L : Finset n) (xl zl dxl r5 : n → ℝ) (j : n) :
     activeRecoverDzl L xl zl dxl r5 j =
-      maskVec L (fun i ↦ (xl i)⁻¹ * (r5 i - zl i * dxl i)) j := rfl
+      maskVec L (fun i ↦ (xl i)⁻¹ * (r5 i - zl i * dxl i)) j := by rfl
 
 /-- Active-bound upper dual multiplier step recovery (`(xu j)⁻¹ * (r6 j - zu j * dxu j)` on `U`,
 and `0` outside `U`). -/
+@[nolint defsWithUnderscore]
 noncomputable def activeRecoverDzu {n : Type*}
     (U : Finset n) (xu zu dxu r6 : n → ℝ) : n → ℝ :=
   maskVec U (recoverDzu xu zu dxu r6)
 
 lemma activeRecoverDzu_def {n : Type*} (U : Finset n) (xu zu dxu r6 : n → ℝ) :
-    activeRecoverDzu U xu zu dxu r6 = maskVec U (recoverDzu xu zu dxu r6) := rfl
+    activeRecoverDzu U xu zu dxu r6 = maskVec U (recoverDzu xu zu dxu r6) := by rfl
 
 @[simp, grind =]
 lemma activeRecoverDzu_apply {n : Type*} (U : Finset n) (xu zu dxu r6 : n → ℝ) (j : n) :
     activeRecoverDzu U xu zu dxu r6 j =
-      maskVec U (fun i ↦ (xu i)⁻¹ * (r6 i - zu i * dxu i)) j := rfl
+      maskVec U (fun i ↦ (xu i)⁻¹ * (r6 i - zu i * dxu i)) j := by rfl
 
 /-- **Exact bidirectional reduction from the active-bound Newton system to the augmented system**:
 whenever active primal slacks are nonzero (`∀ j ∈ L, xl j ≠ 0` and `∀ j ∈ U, xu j ≠ 0`), solving
@@ -891,18 +917,19 @@ section NormalEquationsAndSparsity
 
 /-- Schur-reduced `m × m` normal-equations matrix $A \Theta A^\top$, defined via
 `Matrix.normalMatrix A (thetaDiag θInv)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normEqMatrix {m n : Type*} [Fintype n] [DecidableEq n]
     (θInv : n → ℝ) (A : Matrix m n ℝ) : Matrix m m ℝ :=
   A.normalMatrix (thetaDiag θInv)
 
 lemma normEqMatrix_def {m n : Type*} [Fintype n] [DecidableEq n]
     (θInv : n → ℝ) (A : Matrix m n ℝ) :
-    normEqMatrix θInv A = A.normalMatrix (thetaDiag θInv) := rfl
+    normEqMatrix θInv A = A.normalMatrix (thetaDiag θInv) := by rfl
 
 /-- Explicit product form $A \mathrm{diag}(\Theta) A^\top$ of `normEqMatrix`. -/
 theorem normEqMatrix_eq_mul_diagonal_mul_transpose {m n : Type*} [Fintype n] [DecidableEq n]
     (θInv : n → ℝ) (A : Matrix m n ℝ) :
-    normEqMatrix θInv A = A * Matrix.diagonal (thetaDiag θInv) * Aᵀ := rfl
+    normEqMatrix θInv A = A * Matrix.diagonal (thetaDiag θInv) * Aᵀ := by rfl
 
 /-- Symmetry of `normEqMatrix θInv A`. -/
 theorem isSymm_normEqMatrix {m n : Type*} [Fintype n] [DecidableEq n]
@@ -910,27 +937,29 @@ theorem isSymm_normEqMatrix {m n : Type*} [Fintype n] [DecidableEq n]
   Matrix.isSymm_normalMatrix A (thetaDiag θInv)
 
 /-- Reduced normal-equations right-hand side $r_8 = r_1 + A \Theta r_7$. -/
+@[nolint defsWithUnderscore]
 noncomputable def normEqRhs8 {m n : Type*} [Fintype n]
     (θInv : n → ℝ) (A : Matrix m n ℝ) (r1 : m → ℝ) (r7 : n → ℝ) : m → ℝ :=
   r1 + A *ᵥ (fun j ↦ thetaDiag θInv j * r7 j)
 
 lemma normEqRhs8_def {m n : Type*} [Fintype n]
     (θInv : n → ℝ) (A : Matrix m n ℝ) (r1 : m → ℝ) (r7 : n → ℝ) :
-    normEqRhs8 θInv A r1 r7 = r1 + A *ᵥ (fun j ↦ thetaDiag θInv j * r7 j) := rfl
+    normEqRhs8 θInv A r1 r7 = r1 + A *ᵥ (fun j ↦ thetaDiag θInv j * r7 j) := by rfl
 
 /-- Primal Newton step recovery $\Delta x = \Theta (A^\top \Delta y - r_7)$ from the dual step. -/
+@[nolint defsWithUnderscore]
 noncomputable def recoverDx {m n : Type*} [Fintype m]
     (θInv : n → ℝ) (A : Matrix m n ℝ) (dy : m → ℝ) (r7 : n → ℝ) : n → ℝ :=
   fun j ↦ thetaDiag θInv j * ((Aᵀ *ᵥ dy) j - r7 j)
 
 lemma recoverDx_def {m n : Type*} [Fintype m]
     (θInv : n → ℝ) (A : Matrix m n ℝ) (dy : m → ℝ) (r7 : n → ℝ) :
-    recoverDx θInv A dy r7 = fun j ↦ thetaDiag θInv j * ((Aᵀ *ᵥ dy) j - r7 j) := rfl
+    recoverDx θInv A dy r7 = fun j ↦ thetaDiag θInv j * ((Aᵀ *ᵥ dy) j - r7 j) := by rfl
 
 @[simp, grind =]
 lemma recoverDx_apply {m n : Type*} [Fintype m]
     (θInv : n → ℝ) (A : Matrix m n ℝ) (dy : m → ℝ) (r7 : n → ℝ) (j : n) :
-    recoverDx θInv A dy r7 j = thetaDiag θInv j * ((Aᵀ *ᵥ dy) j - r7 j) := rfl
+    recoverDx θInv A dy r7 j = thetaDiag θInv j * ((Aᵀ *ᵥ dy) j - r7 j) := by rfl
 
 /-- **Exact bidirectional reduction from the augmented system to the normal equations**: whenever
 `∀ j, θInv j ≠ 0`, solving the `(n + m) × (n + m)` augmented system is equivalent to solving the
@@ -1243,15 +1272,16 @@ theorem nnz_normEqMatrix_eq_card_sq_of_dense_col {m n : Type*} [Fintype m] [Fint
 
 /-- Explicit `m × (m + 1)` full-row-rank arrow matrix `[I_m | e]` whose first `m` columns
 form the `m × m` identity matrix and whose final column `Fin.last m` is all ones. -/
+@[nolint defsWithUnderscore]
 def arrowDenseColMatrix (m : ℕ) : Matrix (Fin m) (Fin (m + 1)) ℝ :=
   Matrix.of fun i j ↦ if j.1 = i.1 ∨ j.1 = m then 1 else 0
 
 lemma arrowDenseColMatrix_def (m : ℕ) :
-    arrowDenseColMatrix m = Matrix.of fun i j ↦ if j.1 = i.1 ∨ j.1 = m then 1 else 0 := rfl
+    arrowDenseColMatrix m = Matrix.of fun i j ↦ if j.1 = i.1 ∨ j.1 = m then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma arrowDenseColMatrix_apply (m : ℕ) (i : Fin m) (j : Fin (m + 1)) :
-    arrowDenseColMatrix m i j = if j.1 = i.1 ∨ j.1 = m then 1 else 0 := rfl
+    arrowDenseColMatrix m i j = if j.1 = i.1 ∨ j.1 = m then 1 else 0 := by rfl
 
 /-- Full row rank of `arrowDenseColMatrix m`: for every `y : Fin m → ℝ`, setting
 `x (Fin.castSucc i) = y i` and `x (Fin.last m) = 0` yields `arrowDenseColMatrix m *ᵥ x = y`. -/

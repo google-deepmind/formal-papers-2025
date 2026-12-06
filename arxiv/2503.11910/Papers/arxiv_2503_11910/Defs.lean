@@ -51,11 +51,14 @@ $G^{\le \alpha}$, point-cloud metric graphs, and empirical $0.9$-quantile edge-w
 
 ## Formalization Notes
 
-None in this module (endpoint conventions for barcodes are handled in downstream modules and
-`README.md#formalization-notes`).
+- `ofPointCloud` carries an explicit `Function.Injective` hypothesis on the point cloud so that
+  off-diagonal pairwise distances are strictly positive (`PaperLib.SimpleGraph.WeightedGraph`),
+  matching `main.tex:951` (Appendix H), which assumes $A^{\le 0}$ and $C^{\le 0}$ are edgeless.
+- Endpoint conventions for barcodes are handled in downstream modules and
+  `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_11910
 
@@ -68,7 +71,7 @@ section AuxGraph
 variable {V : Type*}
 
 /-- Symmetric edge weight on `Sym2 V` induced by `G : SimpleGraph.WeightedGraph V`. -/
-def edgeWeight (G : WeightedGraph V) : Sym2 V → ℝ :=
+@[expose] def edgeWeight (G : WeightedGraph V) : Sym2 V → ℝ :=
   Sym2.lift ⟨G.weight, G.weight_symm⟩
 
 /-- Definitional formula for `edgeWeight`. -/
@@ -123,7 +126,7 @@ theorem extWeight_pos (G : WeightedGraph V) (e : Sym2 V) : (0 : WithTop ℝ) < e
 /-- The auxiliary weighted graph $C$ associated to two weighted graphs $A$ and $B$ on the same
 vertex set $V$: its edge set is `A.graph ⊔ B.graph` (the union of edge sets of $A$ and $B$), and
 each edge receives weight $\min(a_e, b_e)$ where absent edges have extended weight $+\infty$. -/
-noncomputable def auxGraph (A B : WeightedGraph V) : WeightedGraph V where
+@[expose] noncomputable def auxGraph (A B : WeightedGraph V) : WeightedGraph V where
   graph := A.graph ⊔ B.graph
   weight u v := by
     classical
@@ -234,7 +237,7 @@ theorem auxGraph_connected_right {A B : WeightedGraph V} (hB : B.graph.Connected
 
 /-- The threshold subgraph $G^{\le \alpha}$ on vertex set $V$, containing all edges of $G$ whose
 weight is at most $\alpha$. -/
-def sublevelGraph (G : WeightedGraph V) (α : ℝ) : SimpleGraph V where
+@[expose] def sublevelGraph (G : WeightedGraph V) (α : ℝ) : SimpleGraph V where
   Adj u v := G.graph.Adj u v ∧ G.weight u v ≤ α
   symm := ⟨fun _ _ ⟨hadj, hw⟩ ↦ ⟨hadj.symm, G.weight_symm _ _ ▸ hw⟩⟩
   loopless := ⟨fun _ h ↦ G.graph.loopless.irrefl _ h.1⟩
@@ -313,7 +316,7 @@ theorem sublevelGraph_right_le_auxGraph (A B : WeightedGraph V) (α : ℝ) :
 
 /-- Transport a weighted graph along a vertex bijection `e : V ≃ W` so two graphs on distinct
 vertex sets with a bijection can be compared on a common vertex type. -/
-def comapEquiv {W : Type*} (e : V ≃ W) (G : WeightedGraph W) : WeightedGraph V where
+@[expose] def comapEquiv {W : Type*} (e : V ≃ W) (G : WeightedGraph W) : WeightedGraph V where
   graph := G.graph.comap e
   weight u v := G.weight (e u) (e v)
   weight_symm u v := G.weight_symm (e u) (e v)
@@ -332,8 +335,8 @@ theorem comapEquiv_weight {W : Type*} (e : V ≃ W) (G : WeightedGraph W) (u v :
 
 /-- Complete weighted graph induced by pairwise distances of an injective indexed point cloud
 `x : V → E` in a metric space `E`. -/
-def ofPointCloud {E : Type*} [MetricSpace E] (x : V → E) (hx : Function.Injective x) :
-    WeightedGraph V where
+@[expose] def ofPointCloud {E : Type*} [MetricSpace E] (x : V → E)
+    (hx : Function.Injective x) : WeightedGraph V where
   graph := ⊤
   weight u v := dist (x u) (x v)
   weight_symm u v := dist_comm (x u) (x v)
@@ -354,7 +357,7 @@ theorem ofPointCloud_weight {E : Type*} [MetricSpace E] (x : V → E)
     (ofPointCloud x hx).weight u v = dist (x u) (x v) := rfl
 
 /-- Scale all edge weights of `G` by a strictly positive constant `c > 0`. -/
-def scaleGraph {c : ℝ} (hc : 0 < c) (G : WeightedGraph V) : WeightedGraph V where
+@[expose] def scaleGraph {c : ℝ} (hc : 0 < c) (G : WeightedGraph V) : WeightedGraph V where
   graph := G.graph
   weight u v := c * G.weight u v
   weight_symm u v := by rw [G.weight_symm]
@@ -445,7 +448,8 @@ noncomputable def edgeQuantile [Fintype V] (G : WeightedGraph V) : ℝ :=
 
 /-- Definitional formula for `edgeQuantile`. -/
 theorem edgeQuantile_def [Fintype V] (G : WeightedGraph V) :
-    edgeQuantile G = (edgeWeightMeasure G).quantile (9 / 10) := rfl
+    edgeQuantile G = (edgeWeightMeasure G).quantile (9 / 10) := by
+  unfold edgeQuantile; rfl
 
 /-- Positive homogeneity of `edgeQuantile`: scaling all edge weights of a nonempty-edge finite
 weighted graph `G` by `c > 0` multiplies its empirical `0.9`-quantile by `c`. -/
@@ -514,18 +518,21 @@ noncomputable def normalizeByQuantile [Fintype V] (G : WeightedGraph V) (hne : G
 
 /-- Definitional formula for `normalizeByQuantile`. -/
 theorem normalizeByQuantile_def [Fintype V] (G : WeightedGraph V) (hne : G.graph ≠ ⊥) :
-    normalizeByQuantile G hne = scaleGraph (inv_pos.mpr (edgeQuantile_pos G hne)) G := rfl
+    normalizeByQuantile G hne = scaleGraph (inv_pos.mpr (edgeQuantile_pos G hne)) G := by
+  unfold normalizeByQuantile; rfl
 
 /-- Underlying graph of `normalizeByQuantile G hne` equals `G.graph`. -/
 @[simp]
 theorem normalizeByQuantile_graph [Fintype V] (G : WeightedGraph V) (hne : G.graph ≠ ⊥) :
-    (normalizeByQuantile G hne).graph = G.graph := rfl
+    (normalizeByQuantile G hne).graph = G.graph := by
+  unfold normalizeByQuantile; rfl
 
 /-- Edge weight evaluation for `normalizeByQuantile G hne`. -/
 @[simp]
 theorem normalizeByQuantile_weight [Fintype V] (G : WeightedGraph V) (hne : G.graph ≠ ⊥)
     (u v : V) :
-    (normalizeByQuantile G hne).weight u v = (edgeQuantile G)⁻¹ * G.weight u v := rfl
+    (normalizeByQuantile G hne).weight u v = (edgeQuantile G)⁻¹ * G.weight u v := by
+  unfold normalizeByQuantile; rfl
 
 /-- Symmetric `edgeWeight` evaluation for `normalizeByQuantile G hne`. -/
 @[simp]
@@ -533,7 +540,7 @@ theorem edgeWeight_normalizeByQuantile [Fintype V] (G : WeightedGraph V) (hne : 
     (e : Sym2 V) :
     edgeWeight (normalizeByQuantile G hne) e = (edgeQuantile G)⁻¹ * edgeWeight G e := by
   induction e using Sym2.inductionOn with
-  | _ u v => rfl
+  | _ u v => simp [normalizeByQuantile]
 
 /-- Normalizing by `edgeQuantile` sets the empirical `0.9`-quantile of edge weights equal to `1`. -/
 @[simp]

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,9 +50,9 @@ standard Lean axioms.
   `linearIndependent_kawaharaEigenvec`.
 
 ## Source correspondence
-* Section 3.2 of `arXiv:2508.04112` (lines 1103–1200, 1386–1395): `\eqref{eq:kawahara}`,
-  `\eqref{eq:kawahara_hyperbolic}`, `\eqref{eq:generalized_kawahara}`, naive systems (lines
-  1118–1151), energy conservation (line 1172), and eigenstructure (lines 1175–1199).
+* Section 3.2 of `arXiv:2508.04112v2` (lines 1107–1204, 1390–1399): Eq. (3.31),
+  Eq. (3.35), Eq. (3.50), naive systems (lines
+  1122–1155), energy conservation (line 1176), and eigenstructure (lines 1179–1203).
 -/
 
 public section

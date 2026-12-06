@@ -27,8 +27,8 @@ import Mathlib.Topology.Order.MonotoneContinuity
 /-!
 # Cubic Regularization Subproblem: Global Optimality and Secular Spectral Curve
 
-Formalization of the cubic-regularized quadratic subproblem machinery for Theorem 2
-(`thm:ar2_global_min_persistent`, `appendix.tex` lines 199–264),
+Formalization of the cubic-regularized quadratic subproblem machinery for Theorem 4.6
+(`ARp.tex:723-726`, `appendix.tex` lines 199–264),
 proving Cartis–Gould–Toint (2022) Theorems 8.2.8 and 8.2.3 on `EuclideanSpace ℝ (Fin n)`:
 quadratic Taylor polynomial `quadPoly`, cubic-regularized model `cubicRegModel`, exact KKT + PSD
 global minimizer characterization, secular spectral curve `s₁(λ) = -(H + λ I)⁻¹ g` and

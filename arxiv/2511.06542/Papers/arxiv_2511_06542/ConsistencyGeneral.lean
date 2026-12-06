@@ -49,18 +49,19 @@ music regression models.
 Formalizes Sections 3.2, 3.3, 5, and 6, together with the general regression consistency theorem
 of Section 3.1, of `arXiv:2511.06542`
 (`Collapsing_Categories_for_Regression_with_Mixed_Predictors.tex`):
-- `\label{theorem:category collapsing: nonlinear case}` (`\label{eq:equation for hat gamma}`):
+- Theorem 3.1 and reduced KKT equation (Section 3.1):
   `deterministic_gpvf_recovery`, `theorem_category_collapsing_nonlinear_case`;
-- `\label{sec:glm}`: `glmLoss`, `glmLossGrad`, `hasGradientAt_glmLoss`,
+- Section 3.2 (Generalized linear models): `glmLoss`, `glmLossGrad`, `hasGradientAt_glmLoss`,
   `convexOn_glmLoss_canonical`, `tendsto_prob_glm_score_bound`;
-- `\label{sec:ada}`: `adaptivePairWeights`, `adaptivePvfLinearObj`, `adaptiveGpvfObj`,
-  `convexOn_adaptivePvfLinearObj`;
-- `\label{sec:sim}`: `simDistinctGamma`, `simTrueBeta`, `sim_partition_valid`,
+- Section 3.3 (Adaptive PVF-LASSO): `adaptivePairWeights`, `adaptivePvfLinearObj`,
+  `adaptiveGpvfObj`, `convexOn_adaptivePvfLinearObj`;
+- Section 5 (Simulation): `simDistinctGamma`, `simTrueBeta`, `sim_partition_valid`,
   `simDistinctGamma_pairwise`, `simTrueBeta_eq_iff`;
-- `\label{sec:spotify}`: `spotifyCategoryWeights`, `spotifyPvfObj`, `convexOn_spotifyPvfObj`.
+- Section 6 (Spotify music data): `spotifyCategoryWeights`, `spotifyPvfObj`,
+  `convexOn_spotifyPvfObj`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped BigOperators InnerProductSpace NNReal Pointwise
@@ -148,8 +149,14 @@ private lemma continuousAt_betweenSubgrad {m s p : ℕ} (sizes : Fin s → ℕ)
     (hsum : ∑ v, sizes v = m) {γ₀ : BlockVec s p} (hγ₀ : Pairwise (fun k r ↦ γ₀ k ≠ γ₀ r)) :
     ContinuousAt (betweenSubgrad (m := m) (p := p) sizes) γ₀ := by
   rw [continuousAt_def]
-  simp_rw [betweenSubgrad_def]
-  refine tendsto_finsetSum (activePairs sizes) fun q hq ↦ ?_
+  have hfn : betweenSubgrad (m := m) (p := p) sizes = fun γ : BlockVec s p ↦
+      ∑ q ∈ activePairs (m := m) sizes,
+        (blockEmbed (m := m) (p := p) q.1 - blockEmbed (m := m) (p := p) q.2)
+          (‖collapseOp sizes γ q.1 - collapseOp sizes γ q.2‖⁻¹ •
+            (collapseOp sizes γ q.1 - collapseOp sizes γ q.2)) :=
+    funext fun γ ↦ betweenSubgrad_def (m := m) (p := p) sizes γ
+  rw [hfn]
+  refine tendsto_finsetSum (activePairs (m := m) sizes) fun q hq ↦ ?_
   have hidx_ne : groupIdx sizes hsum q.1 ≠ groupIdx sizes hsum q.2 :=
     ((mem_activePairs_iff sizes hsum).1 hq).2
   have hdiff_ne : collapseOp sizes γ₀ q.1 - collapseOp sizes γ₀ q.2 ≠ 0 := by
@@ -165,8 +172,10 @@ private lemma continuousAt_betweenSubgrad {m s p : ℕ} (sizes : Fin s → ℕ)
   have hunit_cont : ContinuousAt (fun γ : BlockVec s p ↦ ‖d γ‖⁻¹ • d γ) γ₀ :=
     ((continuous_norm.comp hd_cont).continuousAt.inv₀
       (norm_ne_zero_iff.2 hdiff_ne)).smul hd_cont.continuousAt
-  exact (((blockEmbed q.1).continuous_of_finiteDimensional.continuousAt.comp hunit_cont).sub
-    ((blockEmbed q.2).continuous_of_finiteDimensional.continuousAt.comp hunit_cont)).tendsto
+  exact (((blockEmbed (m := m) (p := p) q.1).continuous_of_finiteDimensional.continuousAt.comp
+    hunit_cont).sub
+    ((blockEmbed (m := m) (p := p) q.2).continuous_of_finiteDimensional.continuousAt.comp
+      hunit_cont)).tendsto
 
 private lemma convex_combination_mem_sameGroupSubdiffSum {m s p : ℕ} (sizes : Fin s → ℕ)
     {η : ℝ} (hη₀ : 0 ≤ η) (hη₁ : η ≤ 1) {x y : BlockVec m p}
@@ -250,7 +259,7 @@ def totalN {m : ℕ} (n : ℕ → Fin m → ℕ) (N : ℕ) : ℕ :=
   ∑ u : Fin m, n N u
 
 theorem totalN_def {m : ℕ} (n : ℕ → Fin m → ℕ) (N : ℕ) :
-    totalN n N = ∑ u : Fin m, n N u := rfl
+    totalN n N = ∑ u : Fin m, n N u := by rfl
 
 /-- Hessian-weighted oblique projection `Xᵀ H X A (Aᵀ Xᵀ H X A)⁻¹ Aᵀ` on `BlockVec m p`. -/
 noncomputable def hessianProjOp {m s p : ℕ} {n : Fin m → ℕ} (sizes : Fin s → ℕ)
@@ -267,7 +276,7 @@ theorem hessianProjOp_def {m s p : ℕ} {n : Fin m → ℕ} (sizes : Fin s → �
     hessianProjOp sizes X H =
       (blockDesignOp X).adjoint ∘ₗ H ∘ₗ blockDesignOp X ∘ₗ collapseOp sizes ∘ₗ
         Ring.inverse ((collapseOp sizes).adjoint ∘ₗ (blockDesignOp X).adjoint ∘ₗ H ∘ₗ
-          blockDesignOp X ∘ₗ collapseOp sizes) ∘ₗ (collapseOp sizes).adjoint := rfl
+          blockDesignOp X ∘ₗ collapseOp sizes) ∘ₗ (collapseOp sizes).adjoint := by rfl
 
 @[simp, grind =] theorem hessianProjOp_apply {m s p : ℕ} {n : Fin m → ℕ} (sizes : Fin s → ℕ)
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ)
@@ -275,7 +284,7 @@ theorem hessianProjOp_def {m s p : ℕ} {n : Fin m → ℕ} (sizes : Fin s → �
     hessianProjOp sizes X H z =
       (blockDesignOp X).adjoint (H (blockDesignOp X (collapseOp sizes
         (Ring.inverse ((collapseOp sizes).adjoint ∘ₗ (blockDesignOp X).adjoint ∘ₗ H ∘ₗ
-          blockDesignOp X ∘ₗ collapseOp sizes) ((collapseOp sizes).adjoint z))))) := rfl
+          blockDesignOp X ∘ₗ collapseOp sizes) ((collapseOp sizes).adjoint z))))) := by rfl
 
 private lemma isSymmetric_hessianGram {m s p : ℕ} {n : Fin m → ℕ} (sizes : Fin s → ℕ)
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ)
@@ -353,7 +362,7 @@ private lemma adjoint_collapseOp_hessianProjOp {m s p : ℕ} {n : Fin m → ℕ}
     (collapseOp sizes).adjoint ∘ₗ (blockDesignOp X).adjoint ∘ₗ H ∘ₗ
       blockDesignOp X ∘ₗ collapseOp sizes
   have h1 : (collapseOp sizes).adjoint (hessianProjOp sizes X H z) =
-      (M * Ring.inverse M) ((collapseOp sizes).adjoint z) := rfl
+      (M * Ring.inverse M) ((collapseOp sizes).adjoint z) := by rfl
   rw [h1, Ring.mul_inverse_cancel M hM, one_apply_eq_self]
 
 private lemma norm_hessianProjOp_le {m s p : ℕ} {n : Fin m → ℕ} (sizes : Fin s → ℕ)
@@ -629,7 +638,7 @@ theorem theorem_category_collapsing_nonlinear_case {m s p s₀ : ℕ}
       change -(A.adjoint (Xop.adjoint gHat)) = l • A.adjoint (betweenSubgrad sizes (γHat N ω)) at hk
       rw [hgHat_eq, map_add, map_add, map_add, map_add] at hk
       have hM_app : A.adjoint (Xop.adjoint (H N ω (Xop (A (γHat N ω - γ₀))))) =
-          M (γHat N ω - γ₀) := rfl
+          M (γHat N ω - γ₀) := by rfl
       rw [hM_app] at hk
       calc M (γHat N ω - γ₀)
           = (A.adjoint (Xop.adjoint g₀) + M (γHat N ω - γ₀) + A.adjoint (Xop.adjoint r)) -
@@ -727,10 +736,10 @@ noncomputable def designRow {n p : ℕ} (A : Matrix (Fin n) (Fin p) ℝ) (i : Fi
   WithLp.toLp 2 (A i)
 
 theorem designRow_def {n p : ℕ} (A : Matrix (Fin n) (Fin p) ℝ) (i : Fin n) :
-    designRow A i = WithLp.toLp 2 (A i) := rfl
+    designRow A i = WithLp.toLp 2 (A i) := by rfl
 
 @[simp, grind =] theorem designRow_apply {n p : ℕ} (A : Matrix (Fin n) (Fin p) ℝ)
-    (i : Fin n) (k : Fin p) : designRow A i k = A i k := rfl
+    (i : Fin n) (k : Fin p) : designRow A i k = A i k := by rfl
 
 @[simp, grind =] theorem norm_sq_designRow {n p : ℕ} (A : Matrix (Fin n) (Fin p) ℝ) (i : Fin n) :
     ‖designRow A i‖ ^ 2 = ∑ k : Fin p, A i k ^ 2 := by
@@ -744,7 +753,7 @@ noncomputable def glmLoss {m : ℕ} {n : Fin m → ℕ} (b θ : ℝ → ℝ) (Y 
   -∑ u : Fin m, ∑ i : Fin (n u), (Y u i * θ (η u i) - b (θ (η u i)))
 
 theorem glmLoss_def {m : ℕ} {n : Fin m → ℕ} (b θ : ℝ → ℝ) (Y : RespVec n) (η : RespVec n) :
-    glmLoss b θ Y η = -∑ u : Fin m, ∑ i : Fin (n u), (Y u i * θ (η u i) - b (θ (η u i))) := rfl
+    glmLoss b θ Y η = -∑ u : Fin m, ∑ i : Fin (n u), (Y u i * θ (η u i) - b (θ (η u i))) := by rfl
 
 /-- Gradient `∇_η glmLoss b θ Y η` with coordinates `-θ'(η_{ui}) (Y_{ui} - b'(θ(η_{ui})))`. -/
 noncomputable def glmLossGrad {m : ℕ} {n : Fin m → ℕ} (b' θ θ' : ℝ → ℝ)
@@ -754,11 +763,11 @@ noncomputable def glmLossGrad {m : ℕ} {n : Fin m → ℕ} (b' θ θ' : ℝ →
 theorem glmLossGrad_def {m : ℕ} {n : Fin m → ℕ} (b' θ θ' : ℝ → ℝ) (Y η : RespVec n) :
     glmLossGrad b' θ θ' Y η =
       WithLp.toLp 2 (fun u ↦ WithLp.toLp 2 (fun i ↦ -θ' (η u i) * (Y u i - b' (θ (η u i))))) :=
-  rfl
+  by rfl
 
 @[simp, grind =] theorem glmLossGrad_apply {m : ℕ} {n : Fin m → ℕ} (b' θ θ' : ℝ → ℝ)
     (Y η : RespVec n) (u : Fin m) (i : Fin (n u)) :
-    glmLossGrad b' θ θ' Y η u i = -θ' (η u i) * (Y u i - b' (θ (η u i))) := rfl
+    glmLossGrad b' θ θ' Y η u i = -θ' (η u i) * (Y u i - b' (θ (η u i))) := by rfl
 
 /-- Exact Fréchet gradient of `glmLoss b θ Y` with respect to the linear predictor `η`. -/
 theorem hasGradientAt_glmLoss {m : ℕ} {n : Fin m → ℕ} {b θ b' θ' : ℝ → ℝ}
@@ -1089,10 +1098,10 @@ noncomputable def adaptivePairWeights {m p : ℕ} (βInit : BlockVec m p) (γ : 
   fun u v ↦ ‖βInit u - βInit v‖ ^ (-γ)
 
 theorem adaptivePairWeights_def {m p : ℕ} (βInit : BlockVec m p) (γ : ℝ) :
-    adaptivePairWeights βInit γ = fun u v ↦ ‖βInit u - βInit v‖ ^ (-γ) := rfl
+    adaptivePairWeights βInit γ = fun u v ↦ ‖βInit u - βInit v‖ ^ (-γ) := by rfl
 
 @[simp, grind =] theorem adaptivePairWeights_apply {m p : ℕ} (βInit : BlockVec m p) (γ : ℝ)
-    (u v : Fin m) : adaptivePairWeights βInit γ u v = ‖βInit u - βInit v‖ ^ (-γ) := rfl
+    (u v : Fin m) : adaptivePairWeights βInit γ u v = ‖βInit u - βInit v‖ ^ (-γ) := by rfl
 
 theorem adaptivePairWeights_nonneg {m p : ℕ} (βInit : BlockVec m p) (γ : ℝ) (u v : Fin m) :
     0 ≤ adaptivePairWeights βInit γ u v :=
@@ -1117,7 +1126,7 @@ theorem adaptivePvfLinearObj_def {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (Y : RespVec n)
     (βOls : BlockVec m p) (l γ : ℝ) :
     adaptivePvfLinearObj X Y βOls l γ =
-      pvfLinearObj X Y (fun _ ↦ 1) (fun u v ↦ l * adaptivePairWeights βOls γ u v) := rfl
+      pvfLinearObj X Y (fun _ ↦ 1) (fun u v ↦ l * adaptivePairWeights βOls γ u v) := by rfl
 
 /-- Adaptive GPVF-LASSO general regression objective using unpenalized estimator `βUnp`. -/
 noncomputable def adaptiveGpvfObj {m p : ℕ} {n : Fin m → ℕ} (ρ : RespVec n → RespVec n → ℝ)
@@ -1129,7 +1138,7 @@ theorem adaptiveGpvfObj_def {m p : ℕ} {n : Fin m → ℕ} (ρ : RespVec n → 
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (Y : RespVec n)
     (βUnp : BlockVec m p) (l γ : ℝ) :
     adaptiveGpvfObj ρ X Y βUnp l γ =
-      gpvfObj ρ X Y (fun u v ↦ l * adaptivePairWeights βUnp γ u v) := rfl
+      gpvfObj ρ X Y (fun u v ↦ l * adaptivePairWeights βUnp γ u v) := by rfl
 
 /-- Global convexity of `adaptivePvfLinearObj X Y βOls l γ` when `0 ≤ l`. -/
 theorem convexOn_adaptivePvfLinearObj {m p : ℕ} {n : Fin m → ℕ}
@@ -1166,18 +1175,19 @@ theorem simDistinctGamma_def :
       WithLp.toLp 2 ![(1 : ℝ), (1.3 : ℝ), (-1.3 : ℝ)],
       WithLp.toLp 2 ![(0.5 : ℝ), (-0.5 : ℝ), (0.5 : ℝ)],
       WithLp.toLp 2 ![(-1.5 : ℝ), (-0.8 : ℝ), (0.8 : ℝ)]
-    ] := rfl
+    ] := by rfl
 
 /-- True 6-category regression parameter `β₀ = A γ₀` with three collapsed pairs of size `2`. -/
 noncomputable def simTrueBeta : BlockVec 6 3 :=
   collapseOp ![2, 2, 2] simDistinctGamma
 
-theorem simTrueBeta_def : simTrueBeta = collapseOp ![2, 2, 2] simDistinctGamma := rfl
+theorem simTrueBeta_def : simTrueBeta = collapseOp ![2, 2, 2] simDistinctGamma := by rfl
 
 /-- The group-size vector `![2, 2, 2]` forms a valid contiguous partition of `6` into `3`
 non-singleton groups. -/
-theorem sim_partition_valid : IsContiguousPartition (m := 6) 3 ![2, 2, 2] :=
-  ⟨fun u ↦ by fin_cases u <;> decide, by decide, by decide, fun u ↦ by fin_cases u <;> decide⟩
+theorem sim_partition_valid : IsContiguousPartition (m := 6) 3 ![2, 2, 2] := by
+  rw [isContiguousPartition_def]
+  exact ⟨fun u ↦ by fin_cases u <;> decide, by decide, by decide, fun u ↦ by fin_cases u <;> decide⟩
 
 /-- The three distinct group vectors in `simDistinctGamma` are pairwise distinct. -/
 theorem simDistinctGamma_pairwise :
@@ -1274,10 +1284,10 @@ noncomputable def spotifyCategoryWeights (n : Fin 9 → ℕ) : Fin 9 → ℝ :=
   fun u ↦ (n u : ℝ)⁻¹
 
 theorem spotifyCategoryWeights_def (n : Fin 9 → ℕ) :
-    spotifyCategoryWeights n = fun u ↦ (n u : ℝ)⁻¹ := rfl
+    spotifyCategoryWeights n = fun u ↦ (n u : ℝ)⁻¹ := by rfl
 
 @[simp, grind =] theorem spotifyCategoryWeights_apply (n : Fin 9 → ℕ) (u : Fin 9) :
-    spotifyCategoryWeights n u = (n u : ℝ)⁻¹ := rfl
+    spotifyCategoryWeights n u = (n u : ℝ)⁻¹ := by rfl
 
 theorem spotifyCategoryWeights_nonneg (n : Fin 9 → ℕ) (u : Fin 9) :
     0 ≤ spotifyCategoryWeights n u :=
@@ -1295,13 +1305,17 @@ noncomputable def spotifyPvfObj {n : Fin 9 → ℕ}
 
 theorem spotifyPvfObj_def {n : Fin 9 → ℕ}
     (X : ∀ u : Fin 9, Matrix (Fin (n u)) (Fin 6) ℝ) (Y : RespVec n) (l : ℝ) :
-    spotifyPvfObj X Y l = weightedPvfObj X Y (spotifyCategoryWeights n) l := rfl
+    spotifyPvfObj X Y l = weightedPvfObj X Y (spotifyCategoryWeights n) l := by rfl
 
 /-- Global convexity of the Spotify weighted PVF-LASSO objective when `0 ≤ l`. -/
 theorem convexOn_spotifyPvfObj {n : Fin 9 → ℕ}
     (X : ∀ u : Fin 9, Matrix (Fin (n u)) (Fin 6) ℝ) (Y : RespVec n) {l : ℝ} (hl : 0 ≤ l) :
-    ConvexOn ℝ Set.univ (spotifyPvfObj X Y l) :=
-  convexOn_pvfLinearObj X Y (spotifyCategoryWeights_nonneg n) (fun _ _ _ ↦ hl)
+    ConvexOn ℝ Set.univ (spotifyPvfObj X Y l) := by
+  have heq : weightedPvfObj X Y (spotifyCategoryWeights n) l =
+      pvfLinearObj X Y (spotifyCategoryWeights n) (fun _ _ ↦ l) :=
+    funext fun β ↦ weightedPvfObj_def X Y (spotifyCategoryWeights n) l β
+  rw [spotifyPvfObj_def, heq]
+  exact convexOn_pvfLinearObj X Y (spotifyCategoryWeights_nonneg n) (fun _ _ _ ↦ hl)
 
 /-- Non-vacuity benchmark witness for logistic regression GLM loss: the logistic cumulant
 `b(x) = log(1 + exp(x))` with canonical link `θ = id` satisfies global convexity of `glmLoss`
@@ -1344,8 +1358,10 @@ theorem deterministic_gpvf_recovery_benchmark_witness :
       βHat = collapseOp sizes γHat ∧
       ∀ i j : Fin 3, i < j → (βHat i = βHat j ↔ β₀ i = β₀ j) := by
   intro sizes e₀ γ₀ β₀ X Y ρ γHat βHat
-  have hpart : IsContiguousPartition (m := 3) 1 sizes :=
-    ⟨fun u ↦ by fin_cases u <;> decide, by decide, by decide, fun u ↦ by fin_cases u <;> decide⟩
+  have hpart : IsContiguousPartition (m := 3) 1 sizes := by
+    rw [isContiguousPartition_def]
+    exact ⟨fun u ↦ by fin_cases u <;> decide, by decide, by decide,
+      fun u ↦ by fin_cases u <;> decide⟩
   have he₀_norm : ‖e₀‖ = 1 := by simp [e₀]
   have hγ₀ : Pairwise (fun k r ↦ γ₀ k ≠ γ₀ r) := by
     intro k r hkr heq

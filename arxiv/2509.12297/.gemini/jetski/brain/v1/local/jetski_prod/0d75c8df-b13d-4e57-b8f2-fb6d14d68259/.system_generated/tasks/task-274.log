@@ -1,0 +1,25 @@
+ℹ [9855/9943] Replayed PaperLib.NumberTheory.LFunctions.DirichletPerron
+info: PaperLib/NumberTheory/LFunctions/DirichletPerron.lean:625:0: Error in Linarith.normalizeDenominatorsLHS: Expr.rewrite may not produce subgoals.
+✔ [9966/9976] Built Papers.arxiv_2509_12297.WindowCurvature (14s)
+✔ [9968/9976] Built Papers.arxiv_2509_12297.TangentMatched (10s)
+✔ [9970/9976] Built Papers.arxiv_2509_12297.ErrataDetails (9.5s)
+✔ [9972/9976] Built Papers.arxiv_2509_12297.CompanionZeros (37s)
+ℹ [9974/9976] Built Papers.arxiv_2509_12297.Errata (55s)
+info: Papers/arxiv_2509_12297/Errata.lean:379:15: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: Papers/arxiv_2509_12297/Errata.lean:1011:19: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Build completed successfully (9976 jobs).
+duplicate-declarations: checked 17 local modules and 7386 dependency modules; no duplicate declarations.
+axioms: audited 1805 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.RiemannZeta.re_eq_half_of_eq_zero"]
+[«arxiv-2509-12297»/Papers_arxiv_2509_12297:default] Axiom audit: 4948 declarations checked; axioms used: [Quot.sound, Classical.choice, propext, _private.PaperLib.NumberTheory.LSeries.RiemannHypothesis.0.PaperLib.RiemannZeta.re_eq_half_of_eq_zero.megatheoremAx]
+-- Linting passed for «arxiv-2509-12297»/Papers_arxiv_2509_12297:default.

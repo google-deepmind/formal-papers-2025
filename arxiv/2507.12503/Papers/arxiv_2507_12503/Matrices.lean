@@ -45,7 +45,7 @@ axioms.
 
 - Keishi Sando and Hideitsu Hino, *Complex non-backtracking matrix for directed graphs*,
   `arXiv:2507.12503v1`, `main.tex`
-  (`\label{section:preliminaries}`, lines 191–244, 258–273).
+  (Section 2.1, Eqs. (1)–(4), lines 191–244, 258–273).
 
 ## Formalization Notes
 

@@ -70,27 +70,27 @@ The development proceeds in three parts:
   (Parameter 4.10, Definitions 4.11–4.12) of `arXiv:2502.00138v5`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_00138
 
 /-! ### Smart Constructors for Slick Syntax -/
 
 /-- Builds a Slick leaf atom carrying string literal `s`. -/
-def litAtom (s : String) : Atom := .leaf (.lit s)
+@[expose] def litAtom (s : String) : Atom := .leaf (.lit s)
 
 /-- Explicit rose-tree leaf equation for `litAtom`. -/
 @[simp] theorem litAtom_eq (s : String) : litAtom s = .leaf (.lit s) := rfl
 
 /-- Builds a Slick leaf atom carrying pattern variable `v`. -/
-def varAtom (v : String) : Atom := .leaf (.var v)
+@[expose] def varAtom (v : String) : Atom := .leaf (.var v)
 
 /-- Explicit rose-tree leaf equation for `varAtom`. -/
 @[simp] theorem varAtom_eq (v : String) : varAtom v = .leaf (.var v) := rfl
 
 /-- Packages an unrestricted Slick rule `r` with a safety proof `hr` (discharged by `decide` by
 default) as a `SafeRule`. -/
-def mkSafeRule (r : Rule) (hr : r.Safe := by decide) : SafeRule :=
+@[expose] def mkSafeRule (r : Rule) (hr : r.Safe := by decide) : SafeRule :=
   SafeRule.ofSafe r hr
 
 /-- Underlying rule of `mkSafeRule r hr` is `r`. -/
@@ -105,7 +105,7 @@ theorem groundRule_safe (f : Fact) (body : List (Sign × Cond)) :
 
 /-- Constructs a `SafeRule` with variable-free head `Fact.toAtom f` and arbitrary signed `body`
 without invoking `decide`. -/
-def groundSafeRule (f : Fact) (body : List (Sign × Cond)) : SafeRule :=
+@[expose] def groundSafeRule (f : Fact) (body : List (Sign × Cond)) : SafeRule :=
   SafeRule.ofSafe ⟨Fact.toAtom f, body⟩ (groundRule_safe f body)
 
 /-- Underlying unrestricted rule of `groundSafeRule f body`. -/
@@ -116,7 +116,7 @@ def groundSafeRule (f : Fact) (body : List (Sign × Cond)) : SafeRule :=
 
 /-- Substitutes every pattern variable `v` in Slick atom `a` with the ground fact `σ v`, while
 mapping string literals `.lit s` to ground leaves `.leaf s`. -/
-def Atom.subst (σ : String → Fact) : Atom → Fact
+@[expose] def Atom.subst (σ : String → Fact) : Atom → Fact
   | .leaf (.var v) => σ v
   | .leaf (.lit s) => .leaf s
   | .node l => .node (substList σ l)
@@ -189,7 +189,7 @@ decreasing_by
 
 /-- Declarative satisfaction of a signed Slick body condition `(s, c)` under substitution `σ`,
 interpreting positive truth checks in `posSet` and negative truth checks against `negSet`. -/
-def Cond.Holds (posSet negSet : Set Fact) (σ : String → Fact) : Sign → Cond → Prop
+@[expose] def Cond.Holds (posSet negSet : Set Fact) (σ : String → Fact) : Sign → Cond → Prop
   | .pos, .trueAtom a => Atom.subst σ a ∈ posSet
   | .neg, .trueAtom a => Atom.subst σ a ∉ negSet
   | .pos, .same l => (l.map (Atom.subst σ)).Pairwise (· = ·)
@@ -251,7 +251,7 @@ theorem Cond.Holds.anti_neg {posSet negSet₁ negSet₂ : Set Fact} {σ : String
 
 /-- A Slick rule `r` is declaratively applicable under substitution `σ` relative to `(posSet,
 negSet)` when every signed condition in `r.body` holds. -/
-def Rule.Applicable (posSet negSet : Set Fact) (σ : String → Fact) (r : Rule) : Prop :=
+@[expose] def Rule.Applicable (posSet negSet : Set Fact) (σ : String → Fact) (r : Rule) : Prop :=
   ∀ sc ∈ r.body, Cond.Holds posSet negSet σ sc.1 sc.2
 
 /-- Unfolding characterization of `Rule.Applicable`. -/
@@ -269,7 +269,7 @@ theorem Rule.Applicable.mono_anti {posSet₁ posSet₂ negSet₁ negSet₂ : Set
 
 /-- Proof-erased structural Boolean equality on ground Slick facts, avoiding proof-term allocation
 during kernel evaluation. -/
-def factEq : Fact → Fact → Bool
+@[expose] def factEq : Fact → Fact → Bool
   | .leaf x, .leaf y => x == y
   | .leaf _, .node _ => false
   | .node _, .leaf _ => false
@@ -311,18 +311,18 @@ decreasing_by
   rw [← Bool.not_eq_true, factEq_eq_true_iff]
 
 /-- Looks up variable `v` in an association-list environment `env`. -/
-def lookupEnv : List (String × Fact) → String → Option Fact
+@[expose] def lookupEnv : List (String × Fact) → String → Option Fact
   | [], _ => none
   | (k, f) :: rest, v => if k == v then some f else lookupEnv rest v
 
 /-- Converts a partial variable environment `env` into a total ground substitution, defaulting
 unbound variables to `errorFact`. -/
-def envSubst (env : List (String × Fact)) (v : String) : Fact :=
+@[expose] def envSubst (env : List (String × Fact)) (v : String) : Fact :=
   (lookupEnv env v).getD errorFact
 
 /-- Matches pattern atom `a` against ground fact `f` under variable environment `env`, checking
 binding consistency whenever a variable is already bound in `env`. -/
-def Atom.matchFact : Atom → Fact → List (String × Fact) → Option (List (String × Fact))
+@[expose] def Atom.matchFact : Atom → Fact → List (String × Fact) → Option (List (String × Fact))
   | .leaf (.var v), f, env =>
     match lookupEnv env v with
     | some f' => if factEq f f' then some env else none
@@ -477,7 +477,7 @@ decreasing_by
 
 /-- Threads candidate variable environments across positive antecedent atoms matched against
 ground facts in `facts`. -/
-def matchPosAntecedentsAux (facts : List Fact) :
+@[expose] def matchPosAntecedentsAux (facts : List Fact) :
     List Atom → List (List (String × Fact)) → List (List (String × Fact))
   | [], envs => envs
   | a :: as, envs =>
@@ -486,7 +486,7 @@ def matchPosAntecedentsAux (facts : List Fact) :
 
 /-- Collects all consistent variable-binding environments extending `[]` across every positive
 body atom in `posAtoms` matched against `facts`. -/
-def matchPosAntecedents (posAtoms : List Atom) (facts : List Fact) :
+@[expose] def matchPosAntecedents (posAtoms : List Atom) (facts : List Fact) :
     List (List (String × Fact)) :=
   matchPosAntecedentsAux facts posAtoms [[]]
 
@@ -523,7 +523,7 @@ private theorem matchPosAntecedentsAux_complete {facts : List Fact} {σ : String
 
 /-- Extracts all atoms occurring in positive truth-check conditions `(Sign.pos, .trueAtom a)` of a
 Slick rule's body. -/
-def Rule.posAtoms (r : Rule) : List Atom :=
+@[expose] def Rule.posAtoms (r : Rule) : List Atom :=
   r.body.filterMap fun
     | (.pos, .trueAtom a) => some a
     | _ => none
@@ -540,17 +540,17 @@ def Rule.posAtoms (r : Rule) : List Atom :=
   | (.neg, _) => nomatch hEq
 
 /-- Enumerates all variable names occurring in a Slick condition `c`. -/
-def Cond.vars : Cond → List String
+@[expose] def Cond.vars : Cond → List String
   | .trueAtom a => Atom.vars a
   | .same l => l.flatMap Atom.vars
   | .diff l => l.flatMap Atom.vars
 
 /-- Enumerates all variable names occurring in any condition of `r.body`. -/
-def Rule.bodyVars (r : Rule) : List String :=
+@[expose] def Rule.bodyVars (r : Rule) : List String :=
   r.body.flatMap fun sc ↦ Cond.vars sc.2
 
 /-- Enumerates all variable names occurring in either the head or the body of `r`. -/
-def Rule.vars (r : Rule) : List String :=
+@[expose] def Rule.vars (r : Rule) : List String :=
   Atom.vars r.head ++ Rule.bodyVars r
 
 /-- Membership characterization for `Rule.vars r`. -/
@@ -558,7 +558,7 @@ def Rule.vars (r : Rule) : List String :=
     v ∈ Rule.vars r ↔ v ∈ Atom.vars r.head ∨ v ∈ Rule.bodyVars r := List.mem_append
 
 /-- Pure Boolean string membership test on variable lists. -/
-def strMem (s : String) : List String → Bool
+@[expose] def strMem (s : String) : List String → Bool
   | [] => false
   | x :: xs => if s == x then true else strMem s xs
 
@@ -573,7 +573,7 @@ def strMem (s : String) : List String → Bool
 
 /-- Checks whether every variable in `Rule.vars r` (head and body) occurs in at least one positive
 truth-check atom in `r.body`. -/
-def Rule.isRangeRestricted (r : Rule) : Bool :=
+@[expose] def Rule.isRangeRestricted (r : Rule) : Bool :=
   let posVars := (Rule.posAtoms r).flatMap Atom.vars
   (Rule.vars r).all fun v ↦ strMem v posVars
 
@@ -581,7 +581,8 @@ def Rule.isRangeRestricted (r : Rule) : Bool :=
 theorem Rule.isRangeRestricted_eq_true_iff (r : Rule) :
     Rule.isRangeRestricted r = true ↔
       ∀ v ∈ Rule.vars r, ∃ a, (Sign.pos, Cond.trueAtom a) ∈ r.body ∧ v ∈ Atom.vars a := by
-  simp [Rule.isRangeRestricted, List.all_eq_true, List.mem_flatMap]
+  change (r.vars.all fun v ↦ strMem v (r.posAtoms.flatMap Atom.vars)) = true ↔ _
+  simp [List.all_eq_true, List.mem_flatMap]
 
 /-- Every range-restricted Slick rule is safe (`Rule.Safe`). -/
 theorem Rule.safe_of_isRangeRestricted {r : Rule} (h : Rule.isRangeRestricted r = true) :
@@ -623,7 +624,7 @@ theorem Rule.safe_of_isRangeRestricted {r : Rule} (h : Rule.isRangeRestricted r 
 /-! ### Bounded Positive Consequence and Van Gelder Alternating Fixpoint -/
 
 /-- Proof-erased Boolean membership test on lists of ground Slick facts. -/
-def factMem (f : Fact) : List Fact → Bool
+@[expose] def factMem (f : Fact) : List Fact → Bool
   | [] => false
   | g :: gs => if factEq f g then true else factMem f gs
 
@@ -641,7 +642,7 @@ def factMem (f : Fact) : List Fact → Bool
   rw [← Bool.not_eq_true, factMem_eq_true_iff]
 
 /-- Boolean check that all facts in a list are pairwise equal. -/
-def factsPairwiseSame : List Fact → Bool
+@[expose] def factsPairwiseSame : List Fact → Bool
   | [] => true
   | f :: fs => fs.all fun g ↦ factEq f g
 
@@ -667,7 +668,7 @@ private theorem pairwise_eq_of_all_eq {f : Fact} :
   rw [← Bool.not_eq_true, factsPairwiseSame_eq_true_iff]
 
 /-- Boolean check that all facts in a list are pairwise distinct. -/
-def factsPairwiseDiff : List Fact → Bool
+@[expose] def factsPairwiseDiff : List Fact → Bool
   | [] => true
   | f :: fs => (fs.all fun g ↦ !factEq f g) && factsPairwiseDiff fs
 
@@ -684,7 +685,7 @@ def factsPairwiseDiff : List Fact → Bool
 
 /-- Evaluates a signed Slick body condition `sc` as a Boolean against `posFacts`, `negFacts`, and
 variable environment `env` (defaulting unbound variables to `errorFact`). -/
-def evalSignCond (posFacts negFacts : List Fact) (env : List (String × Fact))
+@[expose] def evalSignCond (posFacts negFacts : List Fact) (env : List (String × Fact))
     (sc : Sign × Cond) : Bool :=
   let σ := envSubst env
   match sc with
@@ -722,7 +723,7 @@ private theorem holds_congr {posSet negSet : Set Fact} {σ₁ σ₂ : String →
 
 /-- Derives all ground head instances produced by firing rule `r` once against `posFacts` and
 `negFacts`. -/
-def fireRule (r : Rule) (posFacts negFacts : List Fact) : List Fact :=
+@[expose] def fireRule (r : Rule) (posFacts negFacts : List Fact) : List Fact :=
   (matchPosAntecedents (Rule.posAtoms r) posFacts).filterMap fun env ↦
     if r.body.all (evalSignCond posFacts negFacts env) then
       some (Atom.subst (envSubst env) r.head)
@@ -776,7 +777,7 @@ theorem fireRule_complete {r : Rule} {posFacts negFacts : List Fact} {σ : Strin
   exact ⟨env, hEnvMem, by simp [hAll, hHead]⟩
 
 /-- Appends ground fact `f` at the end of `acc` when `f` is not already in `acc`. -/
-def insertFact (f : Fact) : List Fact → List Fact
+@[expose] def insertFact (f : Fact) : List Fact → List Fact
   | [] => [f]
   | g :: gs => if factEq f g then g :: gs else g :: insertFact f gs
 
@@ -825,7 +826,7 @@ private theorem length_lt_insertFact_of_not_mem {f : Fact} :
     exact Nat.succ_lt_succ (length_lt_insertFact_of_not_mem hgs)
 
 /-- Inserts a list of derived facts into `acc` without introducing duplicates against `acc`. -/
-def insertFacts : List Fact → List Fact → List Fact
+@[expose] def insertFacts : List Fact → List Fact → List Fact
   | [], acc => acc
   | f :: fs, acc => insertFacts fs (insertFact f acc)
 
@@ -867,7 +868,7 @@ private theorem length_lt_insertFacts_of_not_mem :
 
 /-- Single-step positive consequence operator extending `posFacts` with all newly derived heads of
 policy `p` relative to fixed negative context `negFacts`, without duplicates. -/
-def posStep (p : Policy) (negFacts : List Fact) (posFacts : List Fact) : List Fact :=
+@[expose] def posStep (p : Policy) (negFacts : List Fact) (posFacts : List Fact) : List Fact :=
   insertFacts (p.flatMap fun sr ↦ fireRule sr.1 posFacts negFacts) posFacts
 
 /-- Membership characterization for `posStep p negFacts posFacts`. -/
@@ -903,7 +904,8 @@ theorem posStep_length_eq_iff {p : Policy} {negFacts posFacts : List Fact} :
 
 /-- Bounded iteration helper for `gammaBounded`, stepping `posStep` up to `fuel` times until
 stabilization and returning `none` if `fuel` expires first. -/
-def gammaBoundedAux (p : Policy) (negFacts : List Fact) : ℕ → List Fact → Option (List Fact)
+@[expose] def gammaBoundedAux (p : Policy) (negFacts : List Fact) :
+    ℕ → List Fact → Option (List Fact)
   | 0, _ => none
   | fuel + 1, posFacts =>
     let next := posStep p negFacts posFacts
@@ -912,7 +914,7 @@ def gammaBoundedAux (p : Policy) (negFacts : List Fact) : ℕ → List Fact → 
 
 /-- Bounded positive fixpoint operator $\Gamma_p$ iterating `posStep p negFacts` from `[]` for at
 most `fuel` steps (`none` if `fuel` steps are exhausted before stabilization). -/
-def gammaBounded (fuel : ℕ) (p : Policy) (negFacts : List Fact) : Option (List Fact) :=
+@[expose] def gammaBounded (fuel : ℕ) (p : Policy) (negFacts : List Fact) : Option (List Fact) :=
   gammaBoundedAux p negFacts fuel []
 
 /-- With zero fuel, `gammaBounded` immediately overflows and returns `none`. -/
@@ -961,7 +963,7 @@ theorem gammaBounded_isLeastFixpoint {fuel : ℕ} {p : Policy} {negFacts res : L
     fun Q hQClosed ↦ hLeast Q (fun _ hf ↦ nomatch hf) hQClosed⟩
 
 /-- Boolean check that two lists of ground facts have the exact same set of elements. -/
-def factListEquiv (l₁ l₂ : List Fact) : Bool :=
+@[expose] def factListEquiv (l₁ l₂ : List Fact) : Bool :=
   (l₁.all fun f ↦ factMem f l₂) && (l₂.all fun f ↦ factMem f l₁)
 
 /-- `factListEquiv l₁ l₂ = true` holds iff `l₁` and `l₂` have identical element membership. -/
@@ -972,7 +974,7 @@ def factListEquiv (l₁ l₂ : List Fact) : Bool :=
 
 /-- Outer Van Gelder alternating-fixpoint loop iterating `I ↦ gammaBounded bound p =<<
 gammaBounded bound p I` for at most `rounds` iterations and returning `[errorFact]` on overflow. -/
-def wfsEvalAux (bound : ℕ) (p : Policy) : ℕ → List Fact → List Fact
+@[expose] def wfsEvalAux (bound : ℕ) (p : Policy) : ℕ → List Fact → List Fact
   | 0, _ => [errorFact]
   | rounds + 1, current =>
     match gammaBounded bound p current with
@@ -987,7 +989,7 @@ def wfsEvalAux (bound : ℕ) (p : Policy) : ℕ → List Fact → List Fact
 /-- Bounded Van Gelder alternating-fixpoint evaluator for Slick policies: returns `[errorFact]` if
 any rule fails `Rule.isRangeRestricted` or if evaluation exceeds `bound` inner or outer steps, and
 otherwise returns the stabilized list of well-founded true facts. -/
-def wfsEval (bound : ℕ) (p : Policy) : List Fact :=
+@[expose] def wfsEval (bound : ℕ) (p : Policy) : List Fact :=
   if !(p.all fun sr ↦ Rule.isRangeRestricted sr.1) then [errorFact]
   else wfsEvalAux bound p bound []
 
@@ -1065,19 +1067,93 @@ theorem wfsEval_fixpoint_of_slickValid {bound : ℕ} {p : Policy}
     rw [slickTruth_iff]
     simp [wfsEval, hRR, hEq f]
 
+/-- Boolean witness that `wfsEvalAux bound p rounds current` terminates by alternating-fixpoint
+stabilization rather than exhausting `bound` or `rounds`. -/
+@[expose] def wfsAuxStabilizes (bound : ℕ) (p : Policy) : ℕ → List Fact → Bool
+  | 0, _ => false
+  | rounds + 1, current =>
+    match gammaBounded bound p current with
+    | none => false
+    | some over =>
+      match gammaBounded bound p over with
+      | none => false
+      | some next =>
+        if factListEquiv next current then true
+        else wfsAuxStabilizes bound p rounds next
+
+/-- Boolean witness that `wfsEval bound p` consists of range-restricted rules and stabilizes at
+an alternating fixpoint within `bound` steps and rounds. -/
+@[expose] def wfsStabilizes (bound : ℕ) (p : Policy) : Bool :=
+  (p.all fun sr ↦ Rule.isRangeRestricted sr.1) && wfsAuxStabilizes bound p bound []
+
+private theorem gammaBoundedAux_mono_fuel {p : Policy} {negFacts : List Fact} :
+    ∀ {f₁ f₂ : ℕ} {posFacts res : List Fact},
+      f₁ ≤ f₂ → gammaBoundedAux p negFacts f₁ posFacts = some res →
+      gammaBoundedAux p negFacts f₂ posFacts = some res
+  | 0, _, _, _, _, h => by simp [gammaBoundedAux] at h
+  | _ + 1, 0, _, _, hle, _ => by omega
+  | f₁ + 1, f₂ + 1, posFacts, res, hle, h => by
+    simp only [gammaBoundedAux] at h ⊢
+    split at h
+    · simp_all
+    · rename_i hne
+      simp only [hne]
+      exact gammaBoundedAux_mono_fuel (Nat.le_of_succ_le_succ hle) h
+
+/-- Monotonicity of `gammaBounded` in the step fuel: once `gammaBounded f₁ p negFacts` stabilizes
+at `some res`, every larger fuel `f₂ ≥ f₁` returns `some res`. -/
+theorem gammaBounded_mono_fuel {f₁ f₂ : ℕ} {p : Policy} {negFacts res : List Fact}
+    (hle : f₁ ≤ f₂) (h : gammaBounded f₁ p negFacts = some res) :
+    gammaBounded f₂ p negFacts = some res :=
+  gammaBoundedAux_mono_fuel hle h
+
+private theorem wfsEvalAux_mono_bound {b₁ b₂ : ℕ} {p : Policy} (hb : b₁ ≤ b₂) :
+    ∀ {r₁ r₂ : ℕ} {current : List Fact},
+      r₁ ≤ r₂ → wfsAuxStabilizes b₁ p r₁ current = true →
+      wfsEvalAux b₂ p r₂ current = wfsEvalAux b₁ p r₁ current
+  | 0, _, _, _, h => by simp [wfsAuxStabilizes] at h
+  | _ + 1, 0, _, hle, _ => by omega
+  | r₁ + 1, r₂ + 1, current, hle, h => by
+    simp only [wfsAuxStabilizes, wfsEvalAux] at h ⊢
+    cases hOver : gammaBounded b₁ p current with
+    | none => simp [hOver] at h
+    | some over =>
+      simp only [hOver] at h ⊢
+      rw [gammaBounded_mono_fuel hb hOver]
+      dsimp only
+      cases hNext : gammaBounded b₁ p over with
+      | none => simp [hNext] at h
+      | some next =>
+        simp only [hNext] at h ⊢
+        rw [gammaBounded_mono_fuel hb hNext]
+        dsimp only
+        split at h
+        · rename_i hEq; simp only [hEq, ↓reduceIte]
+        · rename_i hNe
+          simp only [hNe, Bool.false_eq_true, ↓reduceIte] at h ⊢
+          exact wfsEvalAux_mono_bound hb (Nat.le_of_succ_le_succ hle) h
+
+/-- Monotonicity of `wfsEval` in the step bound: once `wfsEval b₁ p` stabilizes at an alternating
+fixpoint (`wfsStabilizes b₁ p = true`), every larger bound `b₂ ≥ b₁` yields the identical list. -/
+theorem wfsEval_eq_of_le {b₁ b₂ : ℕ} {p : Policy} (hle : b₁ ≤ b₂)
+    (hStab : wfsStabilizes b₁ p = true) : wfsEval b₂ p = wfsEval b₁ p := by
+  simp only [wfsStabilizes, Bool.and_eq_true] at hStab
+  simp only [wfsEval, hStab.1, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+  exact wfsEvalAux_mono_bound hle hle hStab.2
+
 /-! ### Formal Verification of Illustrative Benchmark Policies -/
 
 /-- Ground Slick fact `bob reads data1`. -/
-def bobReadsData1 : Fact := .node [.leaf "bob", .leaf "reads", .leaf "data1"]
+@[expose] def bobReadsData1 : Fact := .node [.leaf "bob", .leaf "reads", .leaf "data1"]
 
 /-- Ground Slick fact `amy says error`. -/
-def amySaysError : Fact := .node [.leaf "amy", .leaf "says", errorFact]
+@[expose] def amySaysError : Fact := .node [.leaf "amy", .leaf "says", errorFact]
 
 /-- Ground Slick fact `bob says (bob reads data1)`. -/
-def bobSaysBobReadsData1 : Fact := .node [.leaf "bob", .leaf "says", bobReadsData1]
+@[expose] def bobSaysBobReadsData1 : Fact := .node [.leaf "bob", .leaf "says", bobReadsData1]
 
 /-- First illustrative Slick policy: `error if bob reads data1.` -/
-def egPolicy1 : Policy :=
+@[expose] def egPolicy1 : Policy :=
   [groundSafeRule errorFact [(.pos, .trueAtom (Fact.toAtom bobReadsData1))]]
 
 /-- Evaluating `egPolicy1` under `wfsEval 10` yields no truths (`[]`). -/
@@ -1093,7 +1169,7 @@ theorem slickValid_egPolicy1 : slickValid (wfsEval 10) egPolicy1 :=
   slickValid_of_eval_eq_nil wfsEval_egPolicy1
 
 /-- Second illustrative Slick policy: `error if not bob reads data1.` -/
-def egPolicy2 : Policy :=
+@[expose] def egPolicy2 : Policy :=
   [groundSafeRule errorFact [(.neg, .trueAtom (Fact.toAtom bobReadsData1))]]
 
 /-- Evaluating `egPolicy2` under `wfsEval 10` derives `[errorFact]`. -/
@@ -1109,7 +1185,7 @@ theorem not_slickValid_egPolicy2 : ¬ slickValid (wfsEval 10) egPolicy2 :=
   not_slickValid_of_eval_eq_error wfsEval_egPolicy2
 
 /-- Third illustrative Slick policy: `error and amy says error if bob reads data1.` -/
-def egPolicy3 : Policy :=
+@[expose] def egPolicy3 : Policy :=
   [groundSafeRule errorFact [(.pos, .trueAtom (Fact.toAtom bobReadsData1))],
    groundSafeRule amySaysError [(.pos, .trueAtom (Fact.toAtom bobReadsData1))]]
 
@@ -1127,7 +1203,7 @@ theorem slickValid_egPolicy3 : slickValid (wfsEval 10) egPolicy3 :=
   slickValid_of_eval_eq_nil wfsEval_egPolicy3
 
 /-- Fourth illustrative Slick policy: `bob reads data1 and bob says (bob reads data1).` -/
-def egPolicy4 : Policy :=
+@[expose] def egPolicy4 : Policy :=
   [groundSafeRule bobReadsData1 [], groundSafeRule bobSaysBobReadsData1 []]
 
 /-- Evaluating `egPolicy4` under `wfsEval 10` yields `[bobReadsData1, bobSaysBobReadsData1]`. -/
@@ -1153,7 +1229,7 @@ theorem slickTruth_egPolicy4_iff (f : Fact) :
 theorem slickValid_egPolicy4 : slickValid (wfsEval 10) egPolicy4 := by decide
 
 /-- Fifth illustrative Slick policy combining `egPolicy4` and `egPolicy3`. -/
-def egPolicy5 : Policy := egPolicy4 ++ egPolicy3
+@[expose] def egPolicy5 : Policy := egPolicy4 ++ egPolicy3
 
 /-- Evaluating `egPolicy5` under `wfsEval 10` derives all four illustrative facts. -/
 theorem wfsEval_egPolicy5 :
@@ -1189,7 +1265,7 @@ theorem not_slickValid_egPolicy5 : ¬ slickValid (wfsEval 10) egPolicy5 := by de
 
 /-- Non-stratified Slick policy `a. c if not c.` demonstrating three-valued robustness under cyclic
 negation (`a` evaluates to true while `c` is unknown and hence not true). -/
-def cyclicNegPolicy : Policy :=
+@[expose] def cyclicNegPolicy : Policy :=
   [groundSafeRule (.leaf "a") [],
    groundSafeRule (.leaf "c") [(.neg, .trueAtom (litAtom "c"))]]
 
@@ -1212,7 +1288,7 @@ theorem slickValid_cyclicNegPolicy : slickValid (wfsEval 10) cyclicNegPolicy := 
 
 /-- Nesting depth of a ground Slick fact rose tree (`0` on leaves, `1 + max child depth` on
 internal nodes). -/
-def Fact.depth : Fact → ℕ
+@[expose] def Fact.depth : Fact → ℕ
   | .leaf _ => 0
   | .node l => 1 + depthList l
 where
@@ -1239,7 +1315,7 @@ private theorem exists_max_depth_mem :
 
 /-- Non-terminating recursive Slick policy `f X if X. x.` generating arbitrarily deep terms
 `f (f (... (f x) ...))`. -/
-def infiniteChainPolicy : Policy :=
+@[expose] def infiniteChainPolicy : Policy :=
   [mkSafeRule ⟨.node [litAtom "f", varAtom "X"], [(.pos, .trueAtom (varAtom "X"))]⟩,
    groundSafeRule (.leaf "x") []]
 

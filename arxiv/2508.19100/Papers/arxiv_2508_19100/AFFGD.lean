@@ -48,11 +48,11 @@ bounds, and Theorem 2.
 
 ## Formalization Notes
 
-1. `\label{GD_LF_local_smooth_2}` (`main.tex:312`): $2 \sum_{i=1}^{k-1} \alpha_i = 0$ for
+1. Theorem 2 Eq. `(16b)` (`main.tex:312`): $2 \sum_{i=1}^{k-1} \alpha_i = 0$ for
    $k < 2$, so the literal bound needs $k \ge 2$ (`optGap_le_affgd`); retaining
    $2\alpha_0 / (1 - \gamma_0^2)$ yields `optGap_le_affgd_sharp` for all $k \ge 1$.
 2. `main.tex:700`: claims $\alpha_k \ge \gamma_k / L_k \ge \gamma_k / L_{D^\star} > 0$, whereas
-   $\alpha_k \le \gamma_k / L_k$ and `\label{GD_LF_local_smooth_3}` (`main.tex:314`) can fail if
+   $\alpha_k \le \gamma_k / L_k$ and Theorem 2 Eq. `(16c)` (`main.tex:314`) can fail if
    $\gamma_k \to 0$ or $\gamma_k \to 1$. Assuming $\limsup \gamma_k \ne 1$ and
    $\liminf \gamma_k \ne 0$, induction on $\alpha_k / (1 - \gamma_k^2)$ yields
    `affgd_step_ge_of_limsup_liminf` and global convergence.
@@ -442,7 +442,7 @@ theorem optGap_le_affgd_sharp_of_bounds {f : E → ℝ} {α_init γ_init : ℝ} 
   rw [sum_Ico_one_eq_sum_range]; have hct := hcoef_tele m; dsimp only [c] at hct
   rw [← hct, ← hd0_eq]; linarith
 
-/-- **Last-iterate optimality-gap bound (`\label{GD_LF_local_smooth_2}`, sharp $k \ge 1$ form)**
+/-- **Last-iterate optimality-gap bound (Theorem 2 Eq. `(16b)`, sharp $k \ge 1$ form)**
 for AFFGD in any real Hilbert space. -/
 theorem optGap_le_affgd_sharp {f : E → ℝ} {α_init γ_init : ℝ} {α γ : ℕ → ℝ} {x : ℕ → E}
     {xstar : E} (hsa : IsStandingAssumption f) (hgd : IsGDSeq f α x)
@@ -455,7 +455,7 @@ theorem optGap_le_affgd_sharp {f : E → ℝ} {α_init γ_init : ℝ} {α γ : �
     (fun j ↦ ((isAFFGDStepSeq_iff.mp hstep).2.2 j).1) (affgd_step_pos hstep)
     (affgd_mul_seqLocalSmoothness_le hstep) (affgd_le_bound2 hstep) hk
 
-/-- **Last-iterate optimality-gap bound (`\label{GD_LF_local_smooth_2}`, $k \ge 2$)** under
+/-- **Last-iterate optimality-gap bound (Theorem 2 Eq. `(16b)`, $k \ge 2$)** under
 relaxed stepsize bounds, valid in any real Hilbert space. -/
 theorem optGap_le_affgd_of_bounds {f : E → ℝ} {α_init γ_init : ℝ} {α γ : ℕ → ℝ} {x : ℕ → E}
     {xstar : E} (hf : ConvexOn ℝ univ f) (hdiff : Differentiable ℝ f)
@@ -478,7 +478,7 @@ theorem optGap_le_affgd_of_bounds {f : E → ℝ} {α_init γ_init : ℝ} {α γ
   exact (optGap_le_affgd_sharp_of_bounds hf hdiff hxstar hgd hγ hα_pos hα_L hα_b2
     (k := k) (by omega)).trans (div_le_div_of_nonneg_left hnum_nn hsum_pos (by linarith))
 
-/-- **Last-iterate optimality-gap bound (`\label{GD_LF_local_smooth_2}`, $k \ge 2$)** for AFFGD
+/-- **Last-iterate optimality-gap bound (Theorem 2 Eq. `(16b)`, $k \ge 2$)** for AFFGD
 in any real Hilbert space. -/
 theorem optGap_le_affgd {f : E → ℝ} {α_init γ_init : ℝ} {α γ : ℕ → ℝ} {x : ℕ → E}
     {xstar : E} (hsa : IsStandingAssumption f) (hgd : IsGDSeq f α x)

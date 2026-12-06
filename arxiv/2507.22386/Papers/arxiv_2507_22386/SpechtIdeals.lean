@@ -12,6 +12,7 @@ module
 public import Papers.arxiv_2507_22386.ArtinWedderburn
 public import Papers.arxiv_2507_22386.MainBasisTheorem
 public import Papers.arxiv_2507_22386.TensorAnnihilators
+import Papers.arxiv_2507_22386.SpechtStandardCommRing
 
 /-!
 # Specht Module Ideal Decompositions and Pattern-Avoidance Corollaries
@@ -42,18 +43,18 @@ description.
 ## Source correspondence
 
 * `rooksn.tex`:
-  - Section 2.9.1 (`lines 5787–6096`): `\label{lem.IUJV}`, `\label{thm.IJ.rep}`.
-  - Section 2.9.2 (`lines 6113–6178`): `\label{cor.num-avoid}`.
-  - Section 2.9.4 (`lines 6596–6750`): `\label{thm.TJ.rep}`, and Even–Zohar display equation `(23)`.
+  - Section 2.9.1 (`lines 5787–6096`): `lem.IUJV`, `thm.IJ.rep`.
+  - Section 2.9.2 (`lines 6113–6178`): `cor.num-avoid`.
+  - Section 2.9.4 (`lines 6596–6750`): `thm.TJ.rep`, and Even–Zohar display equation `(23)`.
 
 ## Formalization Notes
 
 * In `rooksn.tex` (`arXiv:2507.22386`, Section 2.9.4, lines
-  6713–6720), display equation `\label{eq.thm.TJ.rep.cor}` omits the exclusion `¬(n = 0 ∧ k₀ ≥ 1)`
-  inherited from Proposition `\label{prop.Nabbaspan}`. At `n = 0, k₀ = 1, k = ℚ`, `0! = 1` is a
+  6713–6720), display equation `eq.thm.TJ.rep.cor` omits the exclusion `¬(n = 0 ∧ k₀ ≥ 1)`
+  inherited from Proposition `prop.Nabbaspan`. At `n = 0, k₀ = 1, k = ℚ`, `0! = 1` is a
   unit, the tuple rook-sum span is `⊥`, while the right-hand side is `𝒜 = ⊤ ≠ ⊥`; see
   `counterexample_tj_rep_cor_zero`. Adding `0 < n ∨ k₀ = 0` repairs the identity.
-* In the proof of `\label{thm.TJ.rep}` (`rooksn.tex`, line 6670), the parenthetical remark for
+* In the proof of `thm.TJ.rep` (`rooksn.tex`, line 6670), the parenthetical remark for
   `k ≥ n` writes "(both sides are `0`)", whereas `J_{n-k-1} = 𝒜` for `n - k - 1 < 0` and every
   `λ ⊢ n` satisfies `λ₁ ≥ 0 ≥ n - k`, so both sides equal `𝒜 = ⊤`. The theorem statement itself
   at lines 6596–6604 holds unconditionally for all `k ∈ ℕ`.
@@ -557,7 +558,7 @@ both sides equal `𝒜 = ⊤` (fixing the parenthetical remark in `rooksn.tex` l
 theorem map_signTwist_idealJ_int_eq_idealAU (k : Type*) [CommRing k] {n k₀ : ℕ}
     (hn : IsUnit ((n.factorial : ℕ) : k)) :
     Submodule.map (TauCeti.signTwist k (Fin n)).toLinearMap
-        (idealJ_int k n ((n : ℤ) - k₀ - 1)) =
+        (idealJInt k n ((n : ℤ) - k₀ - 1)) =
       idealAU k n { μ : n.Partition | n - k₀ ≤ (YoungDiagram.ofPartition μ).rowLen 0 } := by
   by_cases hkn : k₀ < n
   · have hm : (n : ℤ) - k₀ - 1 = ((n - k₀ - 1 : ℕ) : ℤ) := by omega
@@ -589,7 +590,7 @@ with integer comparison `(n : ℤ) - k₀ ≤ μ₁`. -/
 theorem map_signTwist_idealJ_int_eq_idealAU_int (k : Type*) [CommRing k] {n k₀ : ℕ}
     (hn : IsUnit ((n.factorial : ℕ) : k)) :
     Submodule.map (TauCeti.signTwist k (Fin n)).toLinearMap
-        (idealJ_int k n ((n : ℤ) - k₀ - 1)) =
+        (idealJInt k n ((n : ℤ) - k₀ - 1)) =
       idealAU k n { μ : n.Partition |
         (n : ℤ) - k₀ ≤ ((YoungDiagram.ofPartition μ).rowLen 0 : ℤ) } := by
   have heq : { μ : n.Partition | (n : ℤ) - k₀ ≤ ((YoungDiagram.ofPartition μ).rowLen 0 : ℤ) } =

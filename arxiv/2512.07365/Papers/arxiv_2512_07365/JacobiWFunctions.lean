@@ -147,6 +147,7 @@ private lemma sqrt_jacobiWeight_eq_rpow_of_mem_Ioo (α β : ℝ) {x : ℝ}
 /-- The `n`-th Jacobi W-function
 `φ_n^{(α, β)}(x) = √(w_{α, β}(x)) * p_n^{(α, β)}(x)` built from the Jacobi weight and orthonormal
 Jacobi polynomials. -/
+@[nolint defsWithUnderscore]
 def jacobiWFunction (α β : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   wFunction (jacobiWeight α β) (orthonormalJacobiPoly α β) n x
 
@@ -158,6 +159,7 @@ theorem jacobiWFunction_def (α β : ℝ) (n : ℕ) (x : ℝ) :
 /-- The `n`-th Jacobi pre-W-function
 `φ̃_n^{(α, β)}(x) = √(w_{α, β}(x)) * P_n^{(α, β)}(x)` built from the Jacobi weight and classical
 Jacobi polynomials. -/
+@[nolint defsWithUnderscore]
 def jacobiPreWFunction (α β : ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   wFunction (jacobiWeight α β) (jacobiPoly ℝ α β) n x
 
@@ -441,6 +443,7 @@ private theorem coeFn_jacobiWeightL2IsometryAux_symm (α β : ℝ) {ν : Measure
 
 /-- Linear isometric equivalence `L²(jacobiMeasure α β) ≃ₗᵢ[ℝ] L²(-1, 1)` given forward by
 multiplication by `√(w_{α, β})` and backward by multiplication by `(√(w_{α, β}))⁻¹`. -/
+@[nolint defsWithUnderscore]
 def jacobiWeightL2Isometry (α β : ℝ) :
     Lp ℝ 2 (jacobiMeasure α β) ≃ₗᵢ[ℝ] Lp ℝ 2 (volume.restrict (Ioo (-1 : ℝ) 1)) :=
   jacobiWeightL2IsometryAux α β (jacobiMeasure_eq_withDensity_Ioo α β)
@@ -463,6 +466,7 @@ theorem coeFn_jacobiWeightL2Isometry_symm (α β : ℝ)
 
 /-- The Jacobi W-functions `φ_n^{(α, β)}` form a complete orthonormal Hilbert basis of the
 unweighted Hilbert space `L²(-1, 1)` for all `-1 < α` and `-1 < β`. -/
+@[nolint defsWithUnderscore]
 def jacobiWHilbertBasis {α β : ℝ} (hα : -1 < α) (hβ : -1 < β) :
     HilbertBasis ℕ ℝ (Lp ℝ 2 (volume.restrict (Ioo (-1 : ℝ) 1))) :=
   (jacobiHilbertBasis ℝ hα hβ).mapₗᵢ (jacobiWeightL2Isometry α β)
@@ -501,6 +505,7 @@ section JacobiDiffMatrixDefs
 
 /-- Orthonormalization constant `κ_n = (√(jacobiNormSq α β n))⁻¹` scaling the `n`-th classical
 Jacobi polynomial `P_n^{(α, β)}` to unit norm in `L²((-1, 1), w_{α, β})`. -/
+@[nolint defsWithUnderscore]
 def jacobiKappa (α β : ℝ) (n : ℕ) : ℝ :=
   (Real.sqrt (jacobiNormSq α β n))⁻¹
 
@@ -577,6 +582,7 @@ theorem jacobiWFunction_eq_jacobiKappa_mul (α β : ℝ) (n : ℕ) (x : ℝ) :
 
 /-- The infinite-dimensional Jacobi pre-differentiation matrix
 `𝒟̃_{m, n} = ∫ x in (-1)..1, φ̃_m'(x) * φ̃_n(x)` of `jacobiPreWFunction α β` on `(-1, 1)`. -/
+@[nolint defsWithUnderscore]
 def jacobiPreDiffMatrix (α β : ℝ) : Matrix ℕ ℕ ℝ :=
   diffMatrixOn (-1) 1 (jacobiPreWFunction α β)
 
@@ -617,6 +623,7 @@ theorem jacobiPreDiffMatrix_transpose {α β : ℝ} (hα : 0 < α) (hβ : 0 < β
 
 /-- The infinite-dimensional Jacobi differentiation matrix
 `𝒟_{m, n} = ∫ x in (-1)..1, φ_m'(x) * φ_n(x)` of `jacobiWFunction α β` on `(-1, 1)`. -/
+@[nolint defsWithUnderscore]
 def jacobiDiffMatrix (α β : ℝ) : Matrix ℕ ℕ ℝ :=
   diffMatrixOn (-1) 1 (jacobiWFunction α β)
 
@@ -771,6 +778,7 @@ theorem memLp_deriv_jacobiWFunction {α β : ℝ} (hα : 1 < α) (hβ : 1 < β) 
 
 /-- The derivative `φ_m'` of the `m`-th Jacobi W-function viewed as an element of `L²(-1, 1)` for
 `1 < α` and `1 < β`. -/
+@[nolint defsWithUnderscore]
 def jacobiWFunctionDerivLp {α β : ℝ} (hα : 1 < α) (hβ : 1 < β) (m : ℕ) :
     Lp ℝ 2 (volume.restrict (Ioo (-1 : ℝ) 1)) :=
   (memLp_deriv_jacobiWFunction hα hβ m).toLp _

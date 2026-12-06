@@ -62,6 +62,7 @@ section KramersMoyal
 
 /-- Jump-length transition integral `(3.3)`:
 `(∫ r, w(x - r, r) f(x - r) dr) - f(x) ∫ r, w(x, -r) dr`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jumpParamTransition (wJump : ℝ → ℝ → ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
   (∫ r : ℝ, wJump (x - r) r * f (x - r)) - f x * ∫ r : ℝ, wJump x (-r)
 
@@ -91,15 +92,13 @@ theorem integral_transition_eq_jumpParamTransition (wCond wJump : ℝ → ℝ �
         simpa [neg_sub] using integral_sub_left_eq_self (fun r ↦ wJump x (-r)) volume x)
 
 /-- First jump-length moment `φ(x) = ∫ r w(x, r) dr` from `(3.7)`. -/
-noncomputable def kramersMoyalDrift (wJump : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def kramersMoyalDrift (wJump : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ r : ℝ, r * wJump x r
-
 /-- Unfolding lemma for `kramersMoyalDrift`. -/
 theorem kramersMoyalDrift_def (wJump : ℝ → ℝ → ℝ) (x : ℝ) :
     kramersMoyalDrift wJump x = ∫ r : ℝ, r * wJump x r := by unfold kramersMoyalDrift; rfl
-
 /-- Second jump-length moment `ψ(x) = ∫ r² w(x, r) dr` from `(3.7)`. -/
-noncomputable def kramersMoyalDiff (wJump : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def kramersMoyalDiff (wJump : ℝ → ℝ → ℝ) (x : ℝ) : ℝ :=
   ∫ r : ℝ, r ^ 2 * wJump x r
 
 /-- Unfolding lemma for `kramersMoyalDiff`. -/
@@ -273,6 +272,7 @@ section DiffusionalPDE
 on time domain `T`, `∫ y, f y t = 1`, `z ↦ z f(z, t)` is integrable, and
 `∂_t f(x, t) = k(x - γ(t)) f(x, t) - ν ∂_x f(x, t) + ζ ∂_x^2 f(x, t)` where
 `γ(t) = ∫ z, z f(z, t)`. -/
+@[nolint defsWithUnderscore]
 def isDiffusionalPDESol (k ν ζ : ℝ) (f : ℝ → ℝ → ℝ) (T : Set ℝ) : Prop :=
   ∀ t ∈ T, (∫ y : ℝ, f y t = 1) ∧ Integrable (fun z : ℝ ↦ z * f z t) ∧ ∀ x : ℝ,
     DifferentiableAt ℝ (fun τ : ℝ ↦ f x τ) t ∧ DifferentiableAt ℝ (fun y : ℝ ↦ f y t) x ∧
@@ -525,21 +525,20 @@ theorem R_ode_and_explicit {k : ℝ} (hk : k ≠ 0) {Γ γ : ℝ → ℝ} {ρ ρ
 
 /-- Auxiliary function `ρ(y)` from `(3.20)`:
 `ρ(y) = F₀(y) * exp(-(ν / (2k)) y² + (i ζ / (3k)) y³)`. -/
-noncomputable def diffRho (k ν ζ : ℝ) (f₀ : ℝ → ℝ) (y : ℂ) : ℂ :=
+@[nolint defsWithUnderscore] noncomputable def diffRho (k ν ζ : ℝ) (f₀ : ℝ → ℝ) (y : ℂ) : ℂ :=
   fourierRep f₀ y *
     Complex.exp (-((ν : ℂ) / (2 * (k : ℂ))) * y ^ 2 + ((I * ζ) / (3 * (k : ℂ))) * y ^ 3)
-
 /-- Unfolding lemma for `diffRho`. -/
 theorem diffRho_def (k ν ζ : ℝ) (f₀ : ℝ → ℝ) (y : ℂ) :
     diffRho k ν ζ f₀ y = fourierRep f₀ y * Complex.exp (-((ν : ℂ) / (2 * (k : ℂ))) * y ^ 2 +
       ((I * ζ) / (3 * (k : ℂ))) * y ^ 3) := by unfold diffRho; rfl
-
 /-- Normalization `ρ(0) = F₀(0) = (2π)⁻¹` from `(3.20)` and `(1.1)`. -/
 theorem diffRho_zero {f₀ : ℝ → ℝ} (hf_int1 : ∫ z : ℝ, f₀ z = 1) (k ν ζ : ℝ) :
     diffRho k ν ζ f₀ 0 = (2 * π : ℂ)⁻¹ := by rw [diffRho_def, fourierRep_zero, hf_int1]; simp
 
 /-- Exact Fourier-space solution `(3.21)` of the diffusional PDE `(3.11)`:
 `F(ω, t) = (F₀(ω + ikt) / (2π F₀(ikt))) exp(-iω(νt + ζkt²) - ζω²t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def diffFourierSol (k ν ζ : ℝ) (f₀ : ℝ → ℝ) (ω : ℂ) (t : ℝ) : ℂ :=
   (fourierRep f₀ (ω + I * k * t) / (2 * π * fourierRep f₀ (I * k * t))) *
     Complex.exp (-I * ω * (ν * t + ζ * k * t ^ 2) - ζ * ω ^ 2 * t)
@@ -665,6 +664,7 @@ section MomentsAndDispersion
 
 /-- Mean productivity `(3.22)` at time `t`:
 `⟨x⟩(t) = tiltedMoment f₀ 1 (k t) + ν t + ζ k t²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def diffMeanFormula (k ν ζ : ℝ) (f₀ : ℝ → ℝ) (t : ℝ) : ℝ :=
   tiltedMoment f₀ 1 (k * t) + (ν * t + ζ * k * t ^ 2)
 
@@ -674,6 +674,7 @@ theorem diffMeanFormula_def (k ν ζ : ℝ) (f₀ : ℝ → ℝ) (t : ℝ) :
   unfold diffMeanFormula; rfl
 
 /-- Second moment `(3.23)` at time `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def diffSecondMomentFormula (k ν ζ : ℝ) (f₀ : ℝ → ℝ) (t : ℝ) : ℝ :=
   tiltedMoment f₀ 2 (k * t) + 2 * tiltedMoment f₀ 1 (k * t) * (ν * t + ζ * k * t ^ 2) +
     (ν * t + ζ * k * t ^ 2) ^ 2 + 2 * ζ * t
@@ -686,6 +687,7 @@ theorem diffSecondMomentFormula_def (k ν ζ : ℝ) (f₀ : ℝ → ℝ) (t : �
 
 /-- Dispersion `(3.24)` at time `t`:
 `⟨x²⟩ - ⟨x⟩² = tiltedVariance f₀ (k t) + 2 ζ t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def diffDispersionFormula (k ζ : ℝ) (f₀ : ℝ → ℝ) (t : ℝ) : ℝ :=
   tiltedVariance f₀ (k * t) + 2 * ζ * t
 
@@ -876,9 +878,8 @@ private theorem inv_two_sqrt_sq {a : ℝ} (ha : 0 ≤ a) : ((2 * √a)⁻¹) ^ 2
 
 /-- Exact Dirac-initial solution `(3.31)` of the diffusional PDE `(3.11)`:
 `f(x, t) = (2 √(π ζ t))⁻¹ exp(-(x - X - ν t - ζ k t²)² / (4 ζ t))`. -/
-noncomputable def diffDiracSol (k ν ζ X x t : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def diffDiracSol (k ν ζ X x t : ℝ) : ℝ :=
   (2 * √(π * ζ * t))⁻¹ * Real.exp (-(x - X - ν * t - ζ * k * t ^ 2) ^ 2 / (4 * ζ * t))
-
 /-- Unfolding lemma for `diffDiracSol`. -/
 theorem diffDiracSol_def (k ν ζ X x t : ℝ) :
     diffDiracSol k ν ζ X x t = (2 * √(π * ζ * t))⁻¹ *
@@ -1077,10 +1078,9 @@ theorem diffDiracSol_isDiffusionalPDESol (k ν : ℝ) {ζ : ℝ} (hζ : 0 < ζ) 
 density `f₀`:
 `(∫ z, f₀ z exp(k t z - (x - z - ν t - ζ k t²)² / (4 ζ t))) / (2 √(π ζ t) ∫ z, exp(k t z) f₀ z)`.
 -/
-noncomputable def diffRealSol (k ν ζ : ℝ) (f₀ : ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def diffRealSol (k ν ζ : ℝ) (f₀ : ℝ → ℝ) (x t : ℝ) : ℝ :=
   (∫ z : ℝ, f₀ z * Real.exp (k * t * z - (x - z - ν * t - ζ * k * t ^ 2) ^ 2 / (4 * ζ * t))) /
     (2 * √(π * ζ * t) * ∫ z : ℝ, Real.exp (k * t * z) * f₀ z)
-
 /-- Unfolding lemma for `diffRealSol`. -/
 theorem diffRealSol_def (k ν ζ : ℝ) (f₀ : ℝ → ℝ) (x t : ℝ) :
     diffRealSol k ν ζ f₀ x t = (∫ z : ℝ, f₀ z * Real.exp (k * t * z -

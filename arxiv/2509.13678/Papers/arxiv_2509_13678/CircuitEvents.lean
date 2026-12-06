@@ -151,7 +151,7 @@ end FintypeEvent
 theorem mem_thresholdEvents_iff {G : Type*} {F : G → Type*}
     [Fintype G] [DecidableEq G] [∀ g, Fintype (F g)] (t : ℕ) (E : CircuitEvent G F) :
     E ∈ thresholdEvents G F t ↔ t ≤ E.pairs.card := by
-  unfold thresholdEvents; simp
+  rw [thresholdEvents, Finset.mem_filter]; exact and_iff_right (Finset.mem_univ E)
 
 /-- Existence of a threshold-exact event `|E₀.pairs| = t` when `t ≤ |G|` and
 `∀ g, Nonempty (F g)`. -/
@@ -218,14 +218,14 @@ theorem circuitProb_eq_prod_option (p : G → ℝ) (q : (g : G) → F g → ℝ)
 theorem circuitProb_nonneg {p : G → ℝ} {q : (g : G) → F g → ℝ}
     (hp0 : ∀ g, 0 ≤ p g) (hp1 : ∀ g, p g ≤ 1) (hq0 : ∀ g f, 0 ≤ q g f)
     (E : CircuitEvent G F) : 0 ≤ circuitProb p q E :=
-  mul_nonneg (Finset.prod_nonneg fun e _ ↦ mul_nonneg (hp0 e.1) (hq0 e.1 e.2))
-    (Finset.prod_nonneg fun g _ ↦ sub_nonneg.mpr (hp1 g))
+  mul_nonneg (Finset.prod_nonneg (s := E.pairs) fun e _ ↦ mul_nonneg (hp0 e.1) (hq0 e.1 e.2))
+    (Finset.prod_nonneg (s := E.activeGatesᶜ) fun g _ ↦ sub_nonneg.mpr (hp1 g))
 
 theorem circuitProb_pos {p : G → ℝ} {q : (g : G) → F g → ℝ}
     (hp0 : ∀ g, 0 < p g) (hp1 : ∀ g, p g < 1) (hq0 : ∀ g f, 0 < q g f)
     (E : CircuitEvent G F) : 0 < circuitProb p q E :=
-  mul_pos (Finset.prod_pos fun e _ ↦ mul_pos (hp0 e.1) (hq0 e.1 e.2))
-    (Finset.prod_pos fun g _ ↦ sub_pos.mpr (hp1 g))
+  mul_pos (Finset.prod_pos (s := E.pairs) fun e _ ↦ mul_pos (hp0 e.1) (hq0 e.1 e.2))
+    (Finset.prod_pos (s := E.activeGatesᶜ) fun g _ ↦ sub_pos.mpr (hp1 g))
 
 section SumProb
 
@@ -768,6 +768,10 @@ theorem tendsto_condProb_minCard_circuit {ℱ : Finset (CircuitEvent G F)} {t : 
   exact h1'.congr' hcongr.symm
 
 end CircuitSubsetBridge
+
+attribute [nolint defsWithUnderscore]
+  circuitEventToOption optionToCircuitEvent circuitEventEquivPiOption instFintypeCircuitEvent
+  thresholdEvents gateOptionWeight literalPairProduct circuitFailureProb
 
 end Papers.arxiv_2509_13678
 

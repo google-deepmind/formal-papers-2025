@@ -17,12 +17,12 @@ public import Mathlib.MeasureTheory.VectorMeasure.Integral
 public import Mathlib.Topology.UniformSpace.UniformConvergence
 public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
 public import Papers.arxiv_2503_07134.HalfLineSpaces
-public import Papers.arxiv_2503_07134.PiecewiseSpaces
 public import Papers.arxiv_2503_07134.VolterraControlDefs
 public import Papers.arxiv_2503_07134.VolterraControlGradients
 
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.FDeriv.Comp
+import Papers.arxiv_2503_07134.PiecewiseSpaces
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Analysis.InnerProductSpace.Dual

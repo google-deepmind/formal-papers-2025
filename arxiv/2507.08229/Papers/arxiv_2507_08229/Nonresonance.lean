@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emer Lopera, Nsoki Mavinga, Diana Sanchez,
    "Nonresonance for problems involving $(p,q)$-Laplacian equations with nonlinear
-   perturbations", arXiv:2507.08229, https://arxiv.org/abs/2507.08229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   perturbations", arXiv:2507.08229 (v1), https://arxiv.org/abs/2507.08229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,16 +18,16 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Nonresonance Existence Theorems for Nonlinear $(p,q)$-Laplacian Problems (`arxiv-2507.08229`)
 
 In Lean with standard Lean axioms, this module formalizes the two headline nonresonance existence
-theorems of `arXiv:2507.08229` (repaired over the unconstrained Rayleigh infima $\Lambda_q$,
+theorems of `arXiv:2507.08229v1` (repaired over the unconstrained Rayleigh infima $\Lambda_q$,
 $\Pi_q = \Lambda_q(1,0)$, and $\Gamma_q = \Lambda_q(0,1)$; see `README.md#formalization-notes`
 and `ErrataCounterexamples.lean`), together with a concrete non-degenerate joint non-vacuity
 witness on `unitBallR2`:
-* Theorem `\label{main_theo}` (`exists_weakSolution_of_lt_Lambda_q`): if `(C1)`–`(C5)` hold and
-  $\limsup_{|u|\to\infty} q F(x,u)/|u|^q \le \lambda m(x)$,
+* Theorem 2 (`exists_weakSolution_of_lt_Lambda_q`, `Manuscript.tex:200`): if `(C1)`–`(C5)` hold
+  and $\limsup_{|u|\to\infty} q F(x,u)/|u|^q \le \lambda m(x)$,
   $\limsup_{|u|\to\infty} q G(x,u)/|u|^q \le \mu \rho(x)$ uniformly on $\overline{\Omega}$ with
   $\max\{\lambda, \mu\} < \Lambda_q$, then problem `(1)` admits at least one weak solution in
   $W^{1,\max\{p,q\}}(\Omega)$.
-* Theorem `\label{main_theo2}` (`exists_weakSolution_of_below_steklov_neumann_line`): if
+* Theorem 3 (`exists_weakSolution_of_below_steklov_neumann_line`, `Manuscript.tex:212`): if
   `(C1)`–`(C5)` hold and $\limsup_{|u|\to\infty} q F(x,u)/|u|^q \le \lambda < \Pi_q$,
   $\limsup_{|u|\to\infty} q G(x,u)/|u|^q \le \mu < \Gamma_q$ uniformly on $\overline{\Omega}$
   with $\Pi_q \mu + \Gamma_q \lambda < \Pi_q \Gamma_q$ (the shaded planar region $R$ of Figure 1),
@@ -39,16 +39,17 @@ witness on `unitBallR2`:
 
 ## Main declarations
 
-* `exists_weakSolution_of_lt_Lambda_q`: Theorem `\label{main_theo}` (repaired over $\Lambda_q$).
-* `exists_weakSolution_of_below_steklov_neumann_line`: Theorem `\label{main_theo2}` (repaired over
-  $\Pi_q = \Lambda_q(1,0)$ and $\Gamma_q = \Lambda_q(0,1)$).
+* `exists_weakSolution_of_lt_Lambda_q`: Theorem 2 (repaired over $\Lambda_q$,
+  `Manuscript.tex:200`).
+* `exists_weakSolution_of_below_steklov_neumann_line`: Theorem 3 (repaired over
+  $\Pi_q = \Lambda_q(1,0)$ and $\Gamma_q = \Lambda_q(0,1)$, `Manuscript.tex:212`).
 * `exists_nonresonance_weak_solution_witness_unitBallR2`: joint non-vacuity and non-triviality
   witness on `unitBallR2`.
 
 ## Source correspondence
 
-Corresponds to `Manuscript.tex` (`arXiv:2507.08229`), lines
-200–250 and 879–1090 (Theorems `\label{main_theo}` and `\label{main_theo2}`).
+Corresponds to `Manuscript.tex` (`arXiv:2507.08229v1`), lines
+200–250 and 879–1090 (Theorems 2 and 3).
 -/
 
 public section
@@ -482,8 +483,8 @@ private lemma nonlinearFunctional_ge_of_lt_Lambda_q {N : ℕ} (hN : 2 ≤ N)
   exact energy_lower_algebra_1 hq_pos hE1_nn hδ_le1 hδ_def hC_hat_def hF_int_le hG_int_le
     hK_bound hnorm_sum_le hε_pos.le
 
-/-- Theorem `\label{main_theo}` (repaired over unconstrained `\Lambda_q`): if `(C1)`--`(C5)` hold
-and `\limsup_{|u|\to\infty} q F(x,u)/|u|^q \le \lambda m(x)`,
+/-- Theorem 2 (`Manuscript.tex:200`, repaired over unconstrained `\Lambda_q`): if `(C1)`--`(C5)`
+hold and `\limsup_{|u|\to\infty} q F(x,u)/|u|^q \le \lambda m(x)`,
 `\limsup_{|u|\to\infty} q G(x,u)/|u|^q \le \mu \rho(x)` uniformly on `\overline{\Omega}` with
 `\max\{\lambda, \mu\} < \Lambda_q`, then `(1)` admits at least one weak solution in
 `W^{1,r}(\Omega)`. -/
@@ -687,7 +688,7 @@ private lemma nonlinearFunctional_ge_of_below_line {N : ℕ} (hN : 2 ≤ N)
       (sub_le_self 1 (div_nonneg hlamPos_nn hpiQ_pos.le))
   exact energy_lower_algebra_2 hE1_nn hδ_le1 hδ_def hC_hat_def hF_le hG_le
 
-/-- Theorem `\label{main_theo2}` (repaired over unconstrained `\Pi_q = \Lambda_q(1,0)` and
+/-- Theorem 3 (`Manuscript.tex:212`, repaired over unconstrained `\Pi_q = \Lambda_q(1,0)` and
 `\Gamma_q = \Lambda_q(0,1)`): if `(C1)`--`(C5)` hold and
 `\limsup_{|u|\to\infty} q F(x,u)/|u|^q \le \lambda < \Pi_q`,
 `\limsup_{|u|\to\infty} q G(x,u)/|u|^q \le \mu < \Gamma_q` uniformly on `\overline{\Omega}` with

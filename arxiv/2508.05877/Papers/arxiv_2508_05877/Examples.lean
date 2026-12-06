@@ -35,40 +35,40 @@ import TauCeti.Probability.Distributions.Poisson.Sum
 
 Concrete instances from Legault et al. (`arXiv:2508.05877` (v2)) plus a joint intended-domain
 non-vacuity witness for the general and Poisson DP lower bounds:
-1. **OR subsequence non-monotonicity** (`\label{prop:OR_non_monotonic_subseq}`, Proposition 2):
+1. **OR subsequence non-monotonicity** (Proposition 2):
    3-customer Poisson instance with `IsParadaMonotone` and
    $\mathcal{Q}^{\mathrm{OR}}_{(1,2,3)} < \mathcal{Q}^{\mathrm{OR}}_{(1,3)}$.
 2. **DTD monotonicity vs. superadditivity**
-   (`prop:monotonicity_subsequence_not_sufficient`, Proposition 3): 8-customer $\mathrm{Bern}(0.9)$
+   (Proposition 3): 8-customer $\mathrm{Bern}(0.9)$
    instance ($Q = 3$) dominating all subsequences yet violating superadditivity.
-3. **Vanishing S-cuts vs. nontrivial E-cuts** (`\label{fig:wheel_graphs}`, $n = 4, \mu = 1/2$ in
+3. **Vanishing S-cuts vs. nontrivial E-cuts** (Figure 2, $n = 4, \mu = 1/2$ in
    §5.3): 4-customer $\mathrm{Bern}(0.5)$ instance ($Q = 3$) with trivial S-cuts and
    $\bar{\mathcal{L}}(E_{\mathrm{cycle}}, 1) = 1/8$.
-4. **Joint witness for $\mathcal{L}^1_S$ and $\mathcal{L}^2_S$** (`\label{prop:LB1}`, §5.5):
+4. **Joint witness for $\mathcal{L}^1_S$ and $\mathcal{L}^2_S$** (Proposition 5, §5.5):
 3-customer Poisson instance ($b^F, b^P > 0$) with positive finite DP
    bounds.
 
 ## Main declarations
 
-- **OR subsequence non-monotonicity (`prop:OR_non_monotonic_subseq`, Proposition 2)**:
+- **OR subsequence non-monotonicity (Proposition 2)**:
   `orNonMonoCost`, `orNonMonoRate`, `orNonMonoLaw`, `orNonMono_isParadaMonotone`,
   `orNonMono_isFeasiblePath`, `or_non_monotonic_subseq`, `exists_or_non_monotonic_subseq`.
-- **DTD monotonicity vs. superadditivity (`prop:monotonicity_subsequence_not_sufficient`,
-  Proposition 3)**: `dtdNonSuperCost`, `dtdNonSuperLaw`, `dtd_counterex_isFeasiblePath`,
+- **DTD monotonicity vs. superadditivity (Proposition 3)**:
+  `dtdNonSuperCost`, `dtdNonSuperLaw`, `dtd_counterex_isFeasiblePath`,
   `dtd_counterex_subseq_le`, `dtd_counterex_not_superadditive`,
   `dtd_monotonicity_subseq_not_superadditive`.
-- **Section 5.3 wheel-graph E-cut separation ($n = 4, \mu = 1/2$, `fig:wheel_graphs`)**:
+- **Section 5.3 wheel-graph E-cut separation ($n = 4, \mu = 1/2$, Figure 2)**:
   `ecutExampleCost`, `ecutExampleLaw`, `ecutExampleCycleEdges`, `ecutExample_orRecourse_cycle`,
   `ecutExample_dtdRecourse_cycle`, `ecutExample_orRecourse_diag`, `ecutExample_sCut_trivial`,
   `ecutExample_eCut_nontrivial`.
-- **Joint LB1/LB2 witness (`prop:LB1`, `prop:LB2`, §5.5)**: `lbWitnessCost`, `lbWitnessMuNat`,
+- **Joint LB1/LB2 witness (Propositions 5--6, §5.5)**: `lbWitnessCost`, `lbWitnessMuNat`,
   `lbWitnessLaw`, `lbWitness_lb1_le`, `lbWitness_lb2_le`, `lbWitness_lb2_pos`,
   `lbWitness_lb1_and_lb2`.
 
 ## Source correspondence
 
 - `main_v2.tex`: §4.1,
-  §5.3 ($n = 4, \mu = 1/2$ specialization of `\label{fig:wheel_graphs}`), and §5.5.
+  §5.3 ($n = 4, \mu = 1/2$ specialization of Figure 2), and §5.5.
 
 ## Formalization notes
 
@@ -736,15 +736,15 @@ end ORNonMonotoneSubsequence
 
 section DTDMonotonicityNotSuperadditive
 
-/-- 1D node coordinates for the 8-customer DTD counterexample: `1` for customers `{0, 3, 4, 7}`
-and `0` for depot and `{1, 2, 5, 6}`. -/
-def dtdNonSuperPos : Option (Fin 8) → ℝ
-  | some 0 | some 3 | some 4 | some 7 => 1
+/-- 1D node coordinates for the 8-customer DTD counterexample: `1 / 2` for customers
+`{0, 3, 4, 7}` and `0` for depot and `{1, 2, 5, 6}`. -/
+noncomputable def dtdNonSuperPos : Option (Fin 8) → ℝ
+  | some 0 | some 3 | some 4 | some 7 => 1 / 2
   | _ => 0
 
-/-- 1D metric cost for the 8-customer DTD counterexample (`c_{0,i} = 1` for `{0, 3, 4, 7}`, `0`
-otherwise). -/
-def dtdNonSuperCost : MetricCost (Fin 8) where
+/-- 1D metric cost for the 8-customer DTD counterexample (`c_{0,i} = 1 / 2` for `{0, 3, 4, 7}`,
+`0` otherwise, giving `c^F_i = 1` for `{0, 3, 4, 7}`). -/
+noncomputable def dtdNonSuperCost : MetricCost (Fin 8) where
   cost := Sym2.lift ⟨fun u v ↦ |dtdNonSuperPos u - dtdNonSuperPos v|, fun _ _ ↦ abs_sub_comm _ _⟩
   nonneg e := by induction e using Sym2.ind with | _ u v => exact abs_nonneg _
   diag_zero u := by change |dtdNonSuperPos u - dtdNonSuperPos u| = 0; simp
@@ -774,7 +774,7 @@ theorem dtd_counterex_isFeasiblePath :
   norm_num [dtdNonSuperMean]
 
 private def dtdNonSuperStepWeightNat (j : ℕ) : ℕ :=
-  2 * (j.choose 3 * 9 ^ 4 * 10 ^ (7 - j) + j.choose 6 * 9 ^ 7 * 10 ^ (7 - j))
+  j.choose 3 * 9 ^ 4 * 10 ^ (7 - j) + j.choose 6 * 9 ^ 7 * 10 ^ (7 - j)
 
 private def dtdNonSuperIsExpensive (i : Fin 8) : Bool :=
   i == 0 || i == 3 || i == 4 || i == 7
@@ -783,16 +783,16 @@ private def dtdEvalBoolsNat (bs : List Bool) : ℕ :=
   ∑ j : Fin bs.length, if bs[j] then dtdNonSuperStepWeightNat j.1 else 0
 
 private lemma dtdNonSuper_failureCost_eq (i : Fin 8) :
-    failureCost dtdNonSuperCost 0 i = if dtdNonSuperIsExpensive i then 2 else 0 := by
+    failureCost dtdNonSuperCost 0 i = if dtdNonSuperIsExpensive i then 1 else 0 := by
   rw [failureCost_def]; change 0 + 2 * |dtdNonSuperPos none - dtdNonSuperPos (some i)| = _
-  fin_cases i <;> simp [dtdNonSuperPos, dtdNonSuperIsExpensive]
+  fin_cases i <;> norm_num [dtdNonSuperPos, dtdNonSuperIsExpensive]
 
 private lemma dtdNonSuper_step_formula (j : ℕ) (hj : j ≤ 7) :
-    ((j.choose 3 : ℝ) * (9 / 10) ^ 3 * (1 / 10) ^ (j - 3) * (9 / 10) +
-      (j.choose 6 : ℝ) * (9 / 10) ^ 6 * (1 / 10) ^ (j - 6) * (9 / 10)) * 2 =
+    (j.choose 3 : ℝ) * (9 / 10) ^ 3 * (1 / 10) ^ (j - 3) * (9 / 10) +
+      (j.choose 6 : ℝ) * (9 / 10) ^ 6 * (1 / 10) ^ (j - 6) * (9 / 10) =
       (dtdNonSuperStepWeightNat j : ℝ) / (10 ^ 8 : ℝ) := by
   have hw : ∀ k : Fin 8, dtdNonSuperStepWeightNat k.1 =
-      ![0, 0, 0, 131220000, 52488000, 13122000, 98283780, 67420836] k := by decide
+      ![0, 0, 0, 65610000, 26244000, 6561000, 49141890, 33710418] k := by decide
   have hc3 : ∀ k : Fin 8, k.1.choose 3 = ![0, 0, 0, 1, 4, 10, 20, 35] k := by decide
   have hc6 : ∀ k : Fin 8, k.1.choose 6 = ![0, 0, 0, 0, 0, 0, 1, 7] k := by decide
   have h1 := hw ⟨j, by omega⟩; have h2 := hc3 ⟨j, by omega⟩; have h3 := hc6 ⟨j, by omega⟩
@@ -875,17 +875,17 @@ private lemma sublist_bool_eight {bs : List Bool}
 private lemma dtd_canon_false_le : ∀ (x : Bool × Bool × Bool × Fin 3 × Fin 3),
     min (dtdEvalBoolsNat (dtdCanonBools false x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2))
       (dtdEvalBoolsNat (dtdCanonBools false x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2).reverse) ≤
-      251128836 := by decide
+      125564418 := by decide
 
 private lemma dtd_canon_true_le : ∀ (x : Bool × Bool × Bool × Fin 3 × Fin 3),
     min (dtdEvalBoolsNat (dtdCanonBools true x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2))
       (dtdEvalBoolsNat (dtdCanonBools true x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2).reverse) ≤
-      251128836 := by decide
+      125564418 := by decide
 
 private lemma dtd_full_eval_eq :
     min (dtdEvalBoolsNat ([0, 1, 2, 3, 4, 5, 6, 7].map dtdNonSuperIsExpensive))
       (dtdEvalBoolsNat ([0, 1, 2, 3, 4, 5, 6, 7].map dtdNonSuperIsExpensive).reverse) =
-      251128836 := by decide
+      125564418 := by decide
 
 /-- The feasible path `[0, 1, 2, 3, 4, 5, 6, 7]` dominates every subsequence `p'` under
 `dtdRecourse`. -/
@@ -920,9 +920,9 @@ theorem dtd_counterex_not_superadditive :
   rw [dtdNonSuper_recourse_eq _ (by decide), dtdNonSuper_recourse_eq _ (by decide),
     dtdNonSuper_recourse_eq _ (by decide), dtd_full_eval_eq,
     show min (dtdEvalBoolsNat ([0, 1, 2, 3].map dtdNonSuperIsExpensive))
-      (dtdEvalBoolsNat ([0, 1, 2, 3].map dtdNonSuperIsExpensive).reverse) = 131220000 by decide,
+      (dtdEvalBoolsNat ([0, 1, 2, 3].map dtdNonSuperIsExpensive).reverse) = 65610000 by decide,
     show min (dtdEvalBoolsNat ([4, 5, 6, 7].map dtdNonSuperIsExpensive))
-      (dtdEvalBoolsNat ([4, 5, 6, 7].map dtdNonSuperIsExpensive).reverse) = 131220000 by decide]
+      (dtdEvalBoolsNat ([4, 5, 6, 7].map dtdNonSuperIsExpensive).reverse) = 65610000 by decide]
   norm_num
 
 /-- Unified statement of Proposition 3:
@@ -1481,5 +1481,11 @@ theorem lbWitness_lb1_and_lb2 :
     lt_of_le_of_lt (minRecoursePartition_le_of_isPathPartition hπ) (WithTop.coe_lt_top _)⟩
 
 end LB1LB2Witness
+
+attribute [nolint defsWithUnderscore] orNonMonoDistNat orNonMonoCost orNonMonoRate
+  orNonMonoLaw dtdNonSuperPos dtdNonSuperCost dtdNonSuperProb dtdNonSuperLaw dtdNonSuperMean
+  ecutExampleDistNat ecutExampleCost ecutExampleProb ecutExampleLaw ecutExampleMean
+  ecutExampleCycleEdges lbWitnessPos lbWitnessCost lbWitnessMuNat lbWitnessLaw lbWitnessOrd
+  lbWitnessProbBound
 
 end Papers.arxiv_2508_05877

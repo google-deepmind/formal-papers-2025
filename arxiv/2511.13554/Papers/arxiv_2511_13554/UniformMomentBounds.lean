@@ -38,11 +38,11 @@ probability space realizations `S : HawkesIviScheme P T g₀ K n`.
 
 ## Source correspondence
 
-* Lemma `\label{lemma:estimates_process}` (`\label{eq:bound_exp_Lambda}`,
-  `\label{eq:bound_exp_Lambda_2}`):
+* Lemma 5.4 (Equation (5.6),
+  Equation (5.7)):
   `exists_uniform_bound_schemeLambda`, `exists_uniform_bound_schemeLambda_sq`,
   `bddAbove_range_integral_sup_schemeLambda`, `bddAbove_range_integral_sup_schemeLambda_sq`.
-* Remark `\label{remark:additional_bound}` (`\label{eq:bound_exp_Z}`):
+* Remark 5.5 (Equation (5.9)):
   `exists_uniform_bound_schemeZ_sq`, `bddAbove_range_integral_sup_schemeZ_sq`,
   `exists_uniform_bound_schemeCount_sq`, `exists_uniform_bound_schemeCount`,
   `bddAbove_range_integral_sup_schemeCount_sq`, `bddAbove_range_integral_sup_schemeCount`.

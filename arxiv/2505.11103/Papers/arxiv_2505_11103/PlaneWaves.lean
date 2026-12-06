@@ -28,19 +28,18 @@ import Mathlib.Tactic.Ring
 /-!
 # Bulk Antiplane Plane Waves and Proposition 2.1
 
-Formalization of Section 2.2 (`\label{Rpw}`, Proposition 2.1 `\label{proprealw2}`) of
-`arXiv:2505.11103v1`, proved under standard Lean axioms.
+Formalization of Section 2.2 (Proposition 2.1, Eq. (2.11)) of `arXiv:2505.11103v2`, proved under
+standard Lean axioms.
 
 ## Main declarations
 
-- **Complex Cosserat PDE & Re/Im splitting (`\eqref{PDE}`)**:
+- **Complex Cosserat PDE & Re/Im splitting (Eq. (2.6))**:
   `partialDerivComplex`, `SatisfiesComplexCosseratPDE`, `satisfiesComplexCosseratPDE_iff_re_im`.
-- **Plane-wave ansatz, algebraic reduction & planar isotropy (`\eqref{rwr}`, `\eqref{algPDE2}`,
-  `\eqref{vz1}`)**:
+- **Plane-wave ansatz, algebraic reduction & planar isotropy (Eqs. (2.7), (2.8), (4.19))**:
   `planeWavePhase`, `planeWaveU`, `planeWaveTheta`, `acousticMatrixQ2Planar`,
   `satisfiesComplexCosseratPDE_planeWave_iff`, `planarDirNorm`, `planarRotationMatrix`,
   `planarRotationMatrix_congr_acousticMatrixQ2Planar`.
-- **Proposition 2.1 (`\label{proprealw2}`, `\eqref{d12}`)**:
+- **Proposition 2.1 (Eq. (2.11))**:
   `AdmitsOnlyRealPositivePlaneWaves`, `posDef_acousticMatrixQ2_of_waveConditions`,
   `posDef_acousticMatrixTildeQ2_of_waveConditions`, `prop_real_plane_waves_of_waveConditions`,
   `admitsOnlyRealPositivePlaneWaves_iff_conditions`,
@@ -49,14 +48,14 @@ Formalization of Section 2.2 (`\label{Rpw}`, Proposition 2.1 `\label{proprealw2}
 
 ## Formalization Notes
 
-- **Proposition 2.1 (`\label{proprealw2}`, `arXiv:2505.11103v1`)**: Sufficiency of `\eqref{d12}`
+- **Proposition 2.1 (`arXiv:2505.11103v2`, lines 277–282)**: Sufficiency of Eq. (2.11)
   (`M.HasWaveConditions`) for `AdmitsOnlyRealPositivePlaneWaves` holds as stated
   (`prop_real_plane_waves_of_waveConditions`), whereas the unguarded converse omits two degenerate
   regimes that also admit only real positive `ω²` for every `k > 0`: uncoupled classical shear
   (`μ_c = 0`, `μ_e > 0`, `α₁ + α₂ > 0`, `2 α₁ + α₃ > 0`) and coupled zero-curvature Cosserat
   solids (`μ_e > 0`, `μ_c > 0`, `α₁ + α₂ = 0` or `2 α₁ + α₃ = 0`, witnessed by
   `zeroCurvatureCosseratMaterial` in `counterexample_prop_real_plane_waves_necessity`). The sharp
-  equivalence is proved in `admitsOnlyRealPositivePlaneWaves_iff_conditions`, and `\eqref{d12}` is
+  equivalence is proved in `admitsOnlyRealPositivePlaneWaves_iff_conditions`, and Eq. (2.11) is
   recovered in `hasWaveConditions_iff_planeWaves_and_elliptic` by adjoining `μ_c ≠ 0`,
   `α₁ + α₂ ≠ 0`, and `2 α₁ + α₃ ≠ 0`.
 -/
@@ -70,6 +69,7 @@ open Matrix
 /-! ### Section 2.2: Complex Cosserat PDE and Re/Im Splitting -/
 
 /-- Coordinate partial derivative `∂g/∂x_l` of a complex-valued scalar field `g` on `ℝ³`. -/
+@[nolint defsWithUnderscore]
 noncomputable def partialDerivComplex (l : Fin 3) (g : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) : ℂ :=
   deriv (fun s : ℝ ↦ g (Function.update x l s)) (x l)
 theorem partialDerivComplex_def (l : Fin 3) (g : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) :
@@ -78,7 +78,8 @@ theorem partialDerivComplex_def (l : Fin 3) (g : (Fin 3 → ℝ) → ℂ) (x : F
     (x : Fin 3 → ℝ) :
     partialDerivComplex l g x = deriv (fun s : ℝ ↦ g (Function.update x l s)) (x l) := by rfl
 
-/-- Complexified 3D isotropic Cosserat equations of motion `\eqref{PDE}` on `Ω ⊆ ℝ³`. -/
+/-- Complexified 3D isotropic Cosserat equations of motion (Eq. (2.6)) on `Ω ⊆ ℝ³`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesComplexCosseratPDE (M : CosseratMaterial)
     (u ϑ : (Fin 3 → ℝ) → ℝ → (Fin 3 → ℂ)) (Ω : Set (Fin 3 → ℝ)) : Prop :=
   ∀ x ∈ Ω, ∀ t : ℝ, ∀ i : Fin 3,
@@ -193,7 +194,7 @@ theorem satisfiesComplexCosseratPDE_iff_re_im (M : CosseratMaterial)
     SatisfiesComplexCosseratPDE M u ϑ Ω ↔
       SatisfiesCosseratPDE M (fun x t i ↦ (u x t i).re) (fun x t i ↦ (ϑ x t i).re) Ω ∧
       SatisfiesCosseratPDE M (fun x t i ↦ (u x t i).im) (fun x t i ↦ (ϑ x t i).im) Ω := by
-  rw [satisfiesComplexCosseratPDE_iff, satisfiesCosseratPDE_iff, satisfiesCosseratPDE_iff,
+  rw [satisfiesComplexCosseratPDE_iff M, satisfiesCosseratPDE_iff M, satisfiesCosseratPDE_iff M,
     forall4_and]
   have h1_u (x) (hx : x ∈ Ω) (t i l) := re_im_partialDerivComplex (g := fun y ↦ u y t i)
     (by simpa [Function.update_eq_self] using (hu_x x hx t i l l).1 (x l))
@@ -214,9 +215,10 @@ theorem satisfiesComplexCosseratPDE_iff_re_im (M : CosseratMaterial)
     (re_im_partialDerivComplex₂ (hϑ_x x hx t _ _ _).1 (hϑ_x x hx t _ _ _).2).2,
     (h1_u x hx t _ _).1, (h1_u x hx t _ _).2, (h1_ϑ x hx t _ _).1, (h1_ϑ x hx t _ _).2]; tauto
 
-/-! ### Section 2.2 (`\eqref{rwr}`, `\eqref{algPDE2}`): Plane-Wave Ansatz & Reduction -/
+/-! ### Section 2.2 (Eqs. (2.7), (2.8)): Plane-Wave Ansatz & Reduction -/
 
 /-- Harmonic plane-wave phase `exp(i (k ⟨ξ, x⟩ - ω t))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def planeWavePhase (ξ : Fin 3 → ℝ) (k : ℝ) (ω : ℂ) (x : Fin 3 → ℝ) (t : ℝ) : ℂ :=
   Complex.exp (Complex.I * (((k * (ξ ⬝ᵥ x) : ℝ) : ℂ) - ω * (t : ℂ)))
 theorem planeWavePhase_def (ξ : Fin 3 → ℝ) (k : ℝ) (ω : ℂ) (x : Fin 3 → ℝ) (t : ℝ) :
@@ -287,7 +289,8 @@ private lemma partialDerivComplex₂_const_planeWavePhase (ξ : Fin 3 → ℝ) (
   linear_combination (c * ((k : ℂ) ^ 2 * (ξ l : ℂ) * (ξ m : ℂ)) * planeWavePhase ξ k ω x t) *
     Complex.I_sq
 
-/-- Antiplane displacement ansatz `u(x, t) = (0, 0, û₃)ᵀ exp(i(k⟨ξ,x⟩ - ωt))` `\eqref{rwr}`. -/
+/-- Antiplane displacement ansatz `u(x, t) = (0, 0, û₃)ᵀ exp(i(k⟨ξ,x⟩ - ωt))` (Eq. (2.7)). -/
+@[nolint defsWithUnderscore]
 noncomputable def planeWaveU (ξ : Fin 3 → ℝ) (k : ℝ) (ω : ℂ) (w : Fin 3 → ℂ)
     (x : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℂ := ![0, 0, w 0 * planeWavePhase ξ k ω x t]
 theorem planeWaveU_def (ξ : Fin 3 → ℝ) (k : ℝ) (ω : ℂ) (w : Fin 3 → ℂ) (x : Fin 3 → ℝ) (t : ℝ) :
@@ -299,7 +302,8 @@ theorem planeWaveU_def (ξ : Fin 3 → ℝ) (k : ℝ) (ω : ℂ) (w : Fin 3 → 
 @[simp, grind =] theorem planeWaveU_apply_two (ξ : Fin 3 → ℝ) (k : ℝ) (ω : ℂ) (w : Fin 3 → ℂ)
     (x : Fin 3 → ℝ) (t : ℝ) : planeWaveU ξ k ω w x t 2 = w 0 * planeWavePhase ξ k ω x t := by rfl
 
-/-- Microrotation ansatz `ϑ(x, t) = i (ϑ̂₁, ϑ̂₂, 0)ᵀ exp(i(k⟨ξ,x⟩ - ωt))` `\eqref{rwr}`. -/
+/-- Microrotation ansatz `ϑ(x, t) = i (ϑ̂₁, ϑ̂₂, 0)ᵀ exp(i(k⟨ξ,x⟩ - ωt))` (Eq. (2.7)). -/
+@[nolint defsWithUnderscore]
 noncomputable def planeWaveTheta (ξ : Fin 3 → ℝ) (k : ℝ) (ω : ℂ) (w : Fin 3 → ℂ)
     (x : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℂ :=
   ![Complex.I * w 1 * planeWavePhase ξ k ω x t, Complex.I * w 2 * planeWavePhase ξ k ω x t, 0]
@@ -317,6 +321,7 @@ theorem planeWaveTheta_def (ξ : Fin 3 → ℝ) (k : ℝ) (ω : ℂ) (w : Fin 3 
 
 /-- Unnormalized planar antiplane acoustic matrix `Q₂^{\mathrm{rwr}}(ξ, k)` for any planar
 direction `ξ = (ξ₀, ξ₁, 0)` (coinciding with `acousticMatrixQ2 M ξ k` when `ξ₀² + ξ₁² = 1`). -/
+@[nolint defsWithUnderscore]
 def acousticMatrixQ2Planar (M : CosseratMaterial) (ξ : Fin 3 → ℝ) (k : ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ := Matrix.of ![![k ^ 2 * (ξ 0 ^ 2 + ξ 1 ^ 2) * (M.μ_e + M.μ_c),
       -2 * M.μ_c * k * ξ 1, 2 * M.μ_c * k * ξ 0], ![-2 * M.μ_c * k * ξ 1,
@@ -365,8 +370,8 @@ theorem acousticMatrixQ2Planar_eq_acousticMatrixQ2 (M : CosseratMaterial) {ξ : 
 private lemma forall_fin3_iff {P : Fin 3 → Prop} : (∀ i : Fin 3, P i) ↔ P 0 ∧ P 1 ∧ P 2 :=
   ⟨fun h ↦ ⟨h 0, h 1, h 2⟩, fun ⟨h0, h1, h2⟩ i ↦ by fin_cases i <;> assumption⟩
 
-/-- Algebraic reduction `\eqref{algPDE2}` / `\eqref{vz1}`: for `ξ = (ξ₀, ξ₁, 0)`, the plane-wave
-ansatz `\eqref{rwr}` solves the complexified Cosserat PDE on `ℝ³` if and only if
+/-- Algebraic reduction (Eqs. (2.8), (4.19)): for `ξ = (ξ₀, ξ₁, 0)`, the plane-wave
+ansatz (Eq. (2.7)) solves the complexified Cosserat PDE on `ℝ³` if and only if
 `Q₂^{\mathrm{rwr}}(ξ, k) w = ω² Î w`. -/
 theorem satisfiesComplexCosseratPDE_planeWave_iff (M : CosseratMaterial) {ξ : Fin 3 → ℝ}
     (hξ₂ : ξ 2 = 0) (k : ℝ) (ω : ℂ) (w : Fin 3 → ℂ) :
@@ -408,9 +413,10 @@ theorem satisfiesComplexCosseratPDE_planeWave_iff (M : CosseratMaterial) {ξ : F
       by linear_combination Complex.I * planeWavePhase ξ k ω x t * r2,
       by linear_combination planeWavePhase ξ k ω x t * r0⟩⟩
 
-/-! ### Section 2.2 (`L240`): Planar Rotational Isotropy -/
+/-! ### Section 2.2 (line 245): Planar Rotational Isotropy -/
 
 /-- Euclidean planar norm `√(ξ₀² + ξ₁²)` of a direction vector `ξ : Fin 3 → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def planarDirNorm (ξ : Fin 3 → ℝ) : ℝ := Real.sqrt (ξ 0 ^ 2 + ξ 1 ^ 2)
 theorem planarDirNorm_def (ξ : Fin 3 → ℝ) :
     planarDirNorm ξ = Real.sqrt (ξ 0 ^ 2 + ξ 1 ^ 2) := by rfl
@@ -422,6 +428,7 @@ theorem planarDirNorm_pos_of_ne {ξ : Fin 3 → ℝ} (hξ₂ : ξ 2 = 0) (hξ : 
   exact hξ (by ext i; fin_cases i <;> simp [h0, h1, hξ₂])
 
 /-- Orthogonal `SO(3)` rotation aligning `(ξ₀, ξ₁)` with `(1, 0)` in the `(ϑ₁, ϑ₂)` plane. -/
+@[nolint defsWithUnderscore]
 noncomputable def planarRotationMatrix (ξ : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   let r := planarDirNorm ξ
   Matrix.of ![![1, 0, 0], ![0, ξ 0 / r, -ξ 1 / r], ![0, ξ 1 / r, ξ 0 / r]]
@@ -485,6 +492,7 @@ theorem planarRotationMatrix_congr_acousticMatrixQ2Planar (M : CosseratMaterial)
 
 /-- Property that for every `k > 0`, plane waves in direction `ξ` exist and have strictly positive
 real squared frequency `ω² > 0`. -/
+@[nolint defsWithUnderscore]
 def AdmitsOnlyRealPositivePlaneWaves (M : CosseratMaterial) (ξ : Fin 3 → ℝ) : Prop :=
   ∀ k : ℝ, 0 < k → (∃ ω : ℂ, ∃ w : Fin 3 → ℂ, w ≠ 0 ∧
       SatisfiesComplexCosseratPDE M (planeWaveU ξ k ω w) (planeWaveTheta ξ k ω w) Set.univ) ∧
@@ -581,7 +589,7 @@ private lemma quad_form_e1_pos_of_coeffs {M : CosseratMaterial} {K : ℝ}
     linarith
 
 /-- Positive definiteness of `Q₂(ξ, k)` for any planar unit direction `ξ = (ξ₀, ξ₁, 0)` and
-`k > 0` under `\eqref{d12}` and `HasPositiveInertia`. -/
+`k > 0` under Eq. (2.11) and `HasPositiveInertia`. -/
 theorem posDef_acousticMatrixQ2_of_waveConditions {M : CosseratMaterial}
     (hI : M.HasPositiveInertia) (hW : M.HasWaveConditions)
     {ξ : Fin 3 → ℝ} (hξ₂ : ξ 2 = 0) (hξ : ξ 0 ^ 2 + ξ 1 ^ 2 = 1)
@@ -612,7 +620,7 @@ theorem posDef_acousticMatrixQ2_of_waveConditions {M : CosseratMaterial}
         4 * M.μ_e * M.μ_c) by ring]; positivity
 
 /-- Positive definiteness of the inertia-normalized acoustic matrix `Q̃₂(ξ, k)` for any planar
-unit direction `ξ = (ξ₀, ξ₁, 0)` and `k > 0` under `\eqref{d12}` and `HasPositiveInertia`. -/
+unit direction `ξ = (ξ₀, ξ₁, 0)` and `k > 0` under Eq. (2.11) and `HasPositiveInertia`. -/
 theorem posDef_acousticMatrixTildeQ2_of_waveConditions {M : CosseratMaterial}
     (hI : M.HasPositiveInertia) (hW : M.HasWaveConditions)
     {ξ : Fin 3 → ℝ} (hξ₂ : ξ 2 = 0) (hξ : ξ 0 ^ 2 + ξ 1 ^ 2 = 1)
@@ -767,7 +775,7 @@ private lemma coupled_block_det_pos_of_e1_modes {M : CosseratMaterial}
     dsimp [a, b, c, d]; field_simp [hρ, hJ]; ring] at hprod_pos
 
 /-- Sharp necessary and sufficient criterion for `AdmitsOnlyRealPositivePlaneWaves M ξ` under
-the standing positivity hypotheses `M.HasPositiveInertia` (`\label{proprealw2}`, repaired). -/
+the standing positivity hypotheses `M.HasPositiveInertia` (Proposition 2.1, repaired). -/
 theorem admitsOnlyRealPositivePlaneWaves_iff_conditions {M : CosseratMaterial}
     (hI : M.HasPositiveInertia) {ξ : Fin 3 → ℝ} (hξ₂ : ξ 2 = 0) (hξ : ξ ≠ 0) :
     AdmitsOnlyRealPositivePlaneWaves M ξ ↔ 0 < M.μ_e ∧
@@ -946,9 +954,9 @@ theorem admitsOnlyRealPositivePlaneWaves_iff_conditions {M : CosseratMaterial}
       exact real_symm_generalized_eigenvalue_pos (isSymm_acousticMatrixQ2 M ![1, 0, 0] K)
         (isSymm_inertiaMatrixHat M) hQ_pos hI_pos ((hRc_ne w).mp hw) heig'
 
-/-- Proposition 2.1 (`\label{proprealw2}`, forward direction): under `\eqref{d12}` and
-`HasPositiveInertia`, every nonzero planar direction `ξ = (ξ₀, ξ₁, 0)` admits only real
-positive plane-wave squared frequencies `ω² > 0` for all `k > 0`. -/
+/-- Proposition 2.1 (forward direction): under Eq. (2.11) and `HasPositiveInertia`, every
+nonzero planar direction `ξ = (ξ₀, ξ₁, 0)` admits only real positive plane-wave squared
+frequencies `ω² > 0` for all `k > 0`. -/
 theorem prop_real_plane_waves_of_waveConditions {M : CosseratMaterial}
     (hI : M.HasPositiveInertia) (hW : M.HasWaveConditions)
     {ξ : Fin 3 → ℝ} (hξ₂ : ξ 2 = 0) (hξ : ξ ≠ 0) : AdmitsOnlyRealPositivePlaneWaves M ξ := by
@@ -957,7 +965,7 @@ theorem prop_real_plane_waves_of_waveConditions {M : CosseratMaterial}
   rcases hW with ⟨hμe, hμc, hα12, hα13⟩; exact ⟨hμe, Or.inl ⟨hμc, hα12.le, hα13.le⟩⟩
 
 /-- Adjoining genuine Cosserat coupling (`μ_c ≠ 0`) and curvature non-degeneracy
-(`α₁ + α₂ ≠ 0`, `2 α₁ + α₃ ≠ 0`) to `AdmitsOnlyRealPositivePlaneWaves` recovers `\eqref{d12}`
+(`α₁ + α₂ ≠ 0`, `2 α₁ + α₃ ≠ 0`) to `AdmitsOnlyRealPositivePlaneWaves` recovers Eq. (2.11)
 (`M.HasWaveConditions`). -/
 theorem hasWaveConditions_iff_planeWaves_and_elliptic {M : CosseratMaterial}
     (hI : M.HasPositiveInertia) {ξ : Fin 3 → ℝ} (hξ₂ : ξ 2 = 0) (hξ : ξ ≠ 0) :
@@ -972,8 +980,9 @@ theorem hasWaveConditions_iff_planeWaves_and_elliptic {M : CosseratMaterial}
   · exact absurd hμc0 hμc_ne
 
 /-- Coupled zero-curvature Cosserat material (`μ_e = μ_c = 1`, `α₁ = α₂ = α₃ = 0`), witnessing
-that `AdmitsOnlyRealPositivePlaneWaves` does not imply `\eqref{d12}` without curvature
+that `AdmitsOnlyRealPositivePlaneWaves` does not imply Eq. (2.11) without curvature
 non-degeneracy. -/
+@[nolint defsWithUnderscore]
 def zeroCurvatureCosseratMaterial : CosseratMaterial := ⟨1, 1, 1, 1, 0, 0, 0, 1, 1, 1⟩
 theorem zeroCurvatureCosseratMaterial_def :
     zeroCurvatureCosseratMaterial = ⟨1, 1, 1, 1, 0, 0, 0, 1, 1, 1⟩ := by rfl
@@ -986,7 +995,7 @@ theorem not_zeroCurvatureCosseratMaterial_hasWaveConditions :
 
 /-- Counterexample to unguarded necessity in Proposition 2.1:
 `zeroCurvatureCosseratMaterial` has positive inertia and admits only real positive plane waves
-in every nonzero planar direction `ξ = (ξ₀, ξ₁, 0)`, yet violates `\eqref{d12}`. -/
+in every nonzero planar direction `ξ = (ξ₀, ξ₁, 0)`, yet violates Eq. (2.11). -/
 theorem counterexample_prop_real_plane_waves_necessity :
     zeroCurvatureCosseratMaterial.HasPositiveInertia ∧
       (∀ ξ : Fin 3 → ℝ, ξ 2 = 0 → ξ ≠ 0 →

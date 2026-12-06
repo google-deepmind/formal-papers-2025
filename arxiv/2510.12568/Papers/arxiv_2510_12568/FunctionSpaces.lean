@@ -48,12 +48,13 @@ and Sections 3–5 of `arXiv:2510.12568`.
 
 ## Source correspondence
 
-* Section 2, equation `(1f)` (`main.tex`): `BoundedHalfLineFun`,
+* Section 2, Eq. (2.1) (`main.tex:183`): `BoundedHalfLineFun`,
   `ConvAtInftyFun`, `BConv`, `CConv`, `cConvToBConv`.
-* Section 2, Proposition `\ref{pro1}`: `isClosed_bConv`, `instCompleteSpaceBConv`.
-* Section 3 (`\label{boyanov}`, equation `(5d)`) and Section 4
-  (`\label{theorem1}`, equation `(7b)`): `expTestFun`, `expTestFunB`, `korovkinQuadFun`,
-  `extendToUnitInterval`, `uniformContinuous_exp_cConv`, `abs_sub_le_add_mul_exp_sub_sq`.
+* Section 2, Proposition 1 (`main.tex:190-193`): `isClosed_bConv`, `instCompleteSpaceBConv`.
+* Section 3, Theorem 2 (`main.tex:241-256`), Eq. (3.4) (`main.tex:301`), and Section 4, Theorem 4
+  (`main.tex:664-687`), Eq. (4.12) (`main.tex:705`): `expTestFun`, `expTestFunB`,
+  `korovkinQuadFun`, `extendToUnitInterval`, `uniformContinuous_exp_cConv`,
+  `abs_sub_le_add_mul_exp_sub_sq`.
 
 ## Formalization Notes
 
@@ -72,18 +73,20 @@ namespace Papers.arxiv_2510_12568
 /-! ### 1. The Half-Line `[0, ∞)`, Bounded Functions `B[0, ∞)`, and Limits at Infinity -/
 
 /-- The closed half-line `[0, ∞)` in `ℝ`. -/
+@[nolint defsWithUnderscore]
 abbrev HalfLine : Type := Set.Ici (0 : ℝ)
 
 /-- The basepoint `0` in `[0, ∞)`. -/
-@[expose] def halfLineZero : HalfLine := ⟨0, le_rfl⟩
+@[expose, nolint defsWithUnderscore] def halfLineZero : HalfLine := ⟨0, le_rfl⟩
 
 @[simp, grind =] theorem halfLineZero_val : (halfLineZero : ℝ) = 0 := rfl
 
 /-- The space `B[0, ∞)` of bounded real-valued functions on `[0, ∞)` under the supremum norm. -/
+@[nolint defsWithUnderscore]
 abbrev BoundedHalfLineFun : Type := lp (fun _ : HalfLine ↦ ℝ) ∞
 
 /-- The constant function `ξ ↦ c` as an element of `BoundedHalfLineFun`. -/
-@[expose] def constHalfLine (c : ℝ) : BoundedHalfLineFun :=
+@[expose, nolint defsWithUnderscore] def constHalfLine (c : ℝ) : BoundedHalfLineFun :=
   ⟨fun _ ↦ c, memℓp_infty ⟨|c|, by rintro _ ⟨_, rfl⟩; simp [Real.norm_eq_abs]⟩⟩
 
 @[simp, grind =] theorem constHalfLine_apply (c : ℝ) (t : HalfLine) : constHalfLine c t = c := rfl
@@ -102,7 +105,7 @@ theorem norm_constHalfLine (c : ℝ) : ‖constHalfLine c‖ = |c| := by
 
 /-- Construct an element of `BoundedHalfLineFun` from a function bounded in absolute value by `C`.
 -/
-@[expose] def boundedHalfLineFunOfAbsLe (f : HalfLine → ℝ) (C : ℝ)
+@[expose, nolint defsWithUnderscore] def boundedHalfLineFunOfAbsLe (f : HalfLine → ℝ) (C : ℝ)
     (hC : ∀ t : HalfLine, |f t| ≤ C) : BoundedHalfLineFun :=
   ⟨f, memℓp_infty ⟨C, by rintro _ ⟨t, rfl⟩; exact (Real.norm_eq_abs _).trans_le (hC t)⟩⟩
 
@@ -131,7 +134,7 @@ theorem norm_boundedHalfLineFunOfAbsLe_le (f : HalfLine → ℝ) (C : ℝ) (hC :
 
 /-- A real-valued function `f` on `[0, ∞)` satisfies `ConvAtInftyFun f` if it admits a finite
 limit as `ξ → ∞` along `[0, ∞)`. -/
-@[expose] def ConvAtInftyFun (f : HalfLine → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def ConvAtInftyFun (f : HalfLine → ℝ) : Prop :=
   ∃ l : ℝ, Tendsto f (Filter.comap Subtype.val atTop) (𝓝 l)
 
 /-- Definitional unfolding of `ConvAtInftyFun`. -/
@@ -268,7 +271,7 @@ private lemma convAtInftyFun_of_tendsto_uniform {φ : ℕ → HalfLine → ℝ} 
 
 /-- The subspace `B_*[0, ∞)` of bounded functions on `[0, ∞)` having a finite limit at infinity.
 -/
-@[expose] def BConv : Submodule ℝ BoundedHalfLineFun where
+@[expose, nolint defsWithUnderscore] def BConv : Submodule ℝ BoundedHalfLineFun where
   carrier := { f : BoundedHalfLineFun | ConvAtInftyFun f }
   zero_mem' := convAtInftyFun_const 0
   add_mem' hf hg := hf.add hg
@@ -309,6 +312,7 @@ instance instPosSMulMonoBConv : PosSMulMono ℝ BConv where
 instance instSMulPosMonoBConv : SMulPosMono ℝ BConv where
   smul_le_smul_of_nonneg_right _ hf _ _ hcd t := smul_le_smul_of_nonneg_right hcd (hf t)
 
+@[nolint defsWithUnderscore]
 instance instLatticeBConv : Lattice BConv :=
   Subtype.lattice (fun _ _ hf hg ↦ hf.sup hg) (fun _ _ hf hg ↦ hf.inf hg)
 
@@ -331,7 +335,7 @@ instance instHasAMNormBConv : HasAMNorm BConv where
     (show (0 : BoundedHalfLineFun) ≤ x.1 from hx) (show (0 : BoundedHalfLineFun) ≤ y.1 from hy)
 
 /-- Constant function `ξ ↦ c` in `BConv`. -/
-@[expose] def bConvConst (c : ℝ) : BConv :=
+@[expose, nolint defsWithUnderscore] def bConvConst (c : ℝ) : BConv :=
   ⟨constHalfLine c, convAtInftyFun_const c⟩
 
 @[simp, grind =] theorem bConvConst_apply (c : ℝ) (t : HalfLine) : (bConvConst c).1 t = c := rfl
@@ -343,6 +347,7 @@ theorem norm_bConvConst (c : ℝ) : ‖bConvConst c‖ = |c| := by
 theorem bConvConst_nonneg_iff {c : ℝ} : 0 ≤ bConvConst c ↔ 0 ≤ c :=
   ⟨fun h ↦ h halfLineZero, fun hc _ ↦ hc⟩
 
+@[nolint defsWithUnderscore]
 instance instOneBConv : One BConv := ⟨bConvConst 1⟩
 
 @[simp, grind =] theorem bConv_one_apply (t : HalfLine) : (1 : BConv).1 t = 1 := rfl
@@ -371,8 +376,8 @@ theorem abs_bConv_le_norm_smul_one (f : BConv) : |f| ≤ ‖f‖ • (1 : BConv)
   sup_le (bConv_le_norm_smul_one f) (neg_le.mp (neg_norm_smul_one_le_bConv f))
 
 /-- Construct an element of `BConv` from a bounded function converging at infinity. -/
-@[expose] def bConvOfAbsLe (f : HalfLine → ℝ) (C : ℝ) (hC : ∀ t : HalfLine, |f t| ≤ C)
-    (hconv : ConvAtInftyFun f) : BConv :=
+@[expose, nolint defsWithUnderscore] def bConvOfAbsLe (f : HalfLine → ℝ) (C : ℝ)
+    (hC : ∀ t : HalfLine, |f t| ≤ C) (hconv : ConvAtInftyFun f) : BConv :=
   ⟨boundedHalfLineFunOfAbsLe f C hC, hconv⟩
 
 @[simp, grind =]
@@ -384,6 +389,7 @@ theorem norm_bConvOfAbsLe_le (f : HalfLine → ℝ) (C : ℝ) (hC : ∀ t, |f t|
   norm_boundedHalfLineFunOfAbsLe_le f C hC
 
 /-- The limit at infinity of a function in `BConv`. -/
+@[nolint defsWithUnderscore]
 def bConvLim (f : BConv) : ℝ :=
   Filter.limUnder (Filter.comap Subtype.val atTop) (f.1 : HalfLine → ℝ)
 
@@ -430,6 +436,7 @@ theorem abs_bConvLim_le_norm (f : BConv) : |bConvLim f| ≤ ‖f‖ := by
   exact le_of_tendsto (tendsto_bConvLim f).abs (Eventually.of_forall (bConv_abs_apply_le_norm f))
 
 /-- The limit functional `f ↦ lim_{ξ → ∞} f(ξ)` on `BConv` as a positive linear map. -/
+@[nolint defsWithUnderscore]
 def bConvLimPLM : BConv →ₚ[ℝ] ℝ where
   toFun := bConvLim
   map_add' := bConvLim_add
@@ -440,6 +447,7 @@ def bConvLimPLM : BConv →ₚ[ℝ] ℝ where
 
 /-- The limit functional `f ↦ lim_{ξ → ∞} f(ξ)` on `BConv` as a continuous linear map of norm `1`.
 -/
+@[nolint defsWithUnderscore]
 def bConvLimCLM : BConv →L[ℝ] ℝ :=
   bConvLimPLM.toLinearMap.mkContinuous 1 fun f ↦ by
     change |bConvLim f| ≤ 1 * ‖f‖
@@ -464,7 +472,7 @@ instance instCompleteSpaceBConv : CompleteSpace BConv :=
 
 /-- The subspace `C_*[0, ∞)` of bounded continuous functions on `[0, ∞)` having a finite limit
 at infinity. -/
-@[expose] def CConv : Submodule ℝ (HalfLine →ᵇ ℝ) where
+@[expose, nolint defsWithUnderscore] def CConv : Submodule ℝ (HalfLine →ᵇ ℝ) where
   carrier := { f : HalfLine →ᵇ ℝ | ConvAtInftyFun f }
   zero_mem' := convAtInftyFun_const 0
   add_mem' hf hg := hf.add hg
@@ -510,6 +518,7 @@ instance instPosSMulMonoCConv : PosSMulMono ℝ CConv where
 instance instSMulPosMonoCConv : SMulPosMono ℝ CConv where
   smul_le_smul_of_nonneg_right _ hf _ _ hcd t := smul_le_smul_of_nonneg_right hcd (hf t)
 
+@[nolint defsWithUnderscore]
 instance instLatticeCConv : Lattice CConv :=
   Subtype.lattice (fun _ _ hf hg ↦ hf.sup hg) (fun _ _ hf hg ↦ hf.inf hg)
 
@@ -550,7 +559,8 @@ instance instCompleteSpaceCConv : CompleteSpace CConv :=
   isClosed_cConv.isComplete.completeSpace_coe
 
 /-- Constant function `ξ ↦ c` in `CConv`. -/
-@[expose] def cConvConst (c : ℝ) : CConv :=
+@[expose, nolint defsWithUnderscore]
+def cConvConst (c : ℝ) : CConv :=
   ⟨BoundedContinuousFunction.const HalfLine c, convAtInftyFun_const c⟩
 
 @[simp, grind =] theorem cConvConst_apply (c : ℝ) (t : HalfLine) : (cConvConst c).1 t = c := rfl
@@ -564,6 +574,7 @@ theorem norm_cConvConst (c : ℝ) : ‖cConvConst c‖ = |c| := by
 theorem cConvConst_nonneg_iff {c : ℝ} : 0 ≤ cConvConst c ↔ 0 ≤ c :=
   ⟨fun h ↦ h halfLineZero, fun hc _ ↦ hc⟩
 
+@[nolint defsWithUnderscore]
 instance instOneCConv : One CConv := ⟨cConvConst 1⟩
 
 @[simp, grind =] theorem cConv_one_apply (t : HalfLine) : (1 : CConv).1 t = 1 := rfl
@@ -592,6 +603,7 @@ theorem abs_cConv_le_norm_smul_one (f : CConv) : |f| ≤ ‖f‖ • (1 : CConv)
 
 /-- Construct an element of `CConv` from any continuous function `g : HalfLine → ℝ` admitting a
 finite limit at infinity. -/
+@[nolint defsWithUnderscore]
 def cConvOfContinuousTendsto (g : HalfLine → ℝ) (hcont : Continuous g)
     (hconv : ConvAtInftyFun g) : CConv :=
   let hb := bounded_of_continuous_convAtInftyFun hcont hconv
@@ -604,7 +616,8 @@ theorem cConvOfContinuousTendsto_apply (g : HalfLine → ℝ) (hcont : Continuou
     (cConvOfContinuousTendsto g hcont hconv).1 t = g t := by rfl
 
 /-- The canonical positive linear isometric embedding `C_*[0, ∞) →ₚ[ℝ] B_*[0, ∞)`. -/
-@[expose] def cConvToBConv : CConv →ₚ[ℝ] BConv where
+@[expose, nolint defsWithUnderscore]
+def cConvToBConv : CConv →ₚ[ℝ] BConv where
   toFun f := bConvOfAbsLe (fun t ↦ f.1 t) ‖f‖ (cConv_abs_apply_le_norm f) f.2
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
@@ -629,6 +642,7 @@ theorem cConvToBConv_injective : Function.Injective cConvToBConv :=
   ext t; rfl
 
 /-- The limit at infinity of a function in `CConv`. -/
+@[nolint defsWithUnderscore]
 def cConvLim (f : CConv) : ℝ := bConvLim (cConvToBConv f)
 
 theorem tendsto_cConvLim (f : CConv) :
@@ -667,6 +681,7 @@ theorem abs_cConvLim_le_norm (f : CConv) : |cConvLim f| ≤ ‖f‖ :=
   (abs_bConvLim_le_norm (cConvToBConv f)).trans_eq (norm_cConvToBConv f)
 
 /-- The canonical inclusion `C_*[0, ∞) →L[ℝ] B_*[0, ∞)` as a continuous linear map. -/
+@[nolint defsWithUnderscore]
 def cConvToBConvCLM : CConv →L[ℝ] BConv :=
   cConvToBConv.toLinearMap.mkContinuous 1 fun f ↦ by
     change ‖cConvToBConv f‖ ≤ 1 * ‖f‖
@@ -711,6 +726,7 @@ private lemma expTestFun_convAtInfty (ν : ℕ) :
       (Filter.tendsto_neg_atTop_atBot.comp (ht.const_mul_atTop hν_pos))
 
 /-- The exponential test function `φ_ν(t) = e^{-ν t}` in `C_*[0, ∞)` for `ν : ℕ`. -/
+@[nolint defsWithUnderscore]
 def expTestFun (ν : ℕ) : CConv :=
   ⟨BoundedContinuousFunction.ofNormedAddCommGroup
     (fun t : HalfLine ↦ Real.exp (-((ν : ℝ) * (t : ℝ))))
@@ -763,6 +779,7 @@ theorem cConvLim_expTestFun_of_pos {ν : ℕ} (hν : 0 < ν) : cConvLim (expTest
     (Real.tendsto_exp_atBot.comp (Filter.tendsto_neg_atTop_atBot.comp (ht.const_mul_atTop hν_pos))))
 
 /-- The exponential test function `φ_ν(t) = e^{-ν t}` viewed in `B_*[0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def expTestFunB (ν : ℕ) : BConv := cConvToBConv (expTestFun ν)
 
 @[simp, grind =]
@@ -781,6 +798,7 @@ theorem expTestFunB_nonneg (ν : ℕ) : 0 ≤ expTestFunB ν := by
   exact (Real.exp_pos _).le
 
 /-- The Korovkin quadratic test function `t ↦ (e^{-t} - e^{-ξ})^2` in `C_*[0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def korovkinQuadFun (ξ : HalfLine) : CConv :=
   expTestFun 2 - (2 * Real.exp (-(ξ : ℝ))) • expTestFun 1 +
     (Real.exp (-(2 * (ξ : ℝ)))) • expTestFun 0
@@ -846,13 +864,14 @@ private lemma continuous_extendUnitFun (f : CConv) : Continuous (extendUnitFun f
 
 /-- Continuous extension of `f : CConv` to the compact unit interval `[0, 1]` via `u = e^{-t}`,
 sending `0` to `cConvLim f` and `u ∈ (0, 1]` to `f(-log u)`. -/
+@[nolint defsWithUnderscore]
 def extendToUnitInterval (f : CConv) : C(Set.Icc (0 : ℝ) 1, ℝ) where
   toFun := extendUnitFun f
   continuous_toFun := continuous_extendUnitFun f
 
 @[simp, grind =]
 theorem extendToUnitInterval_zero (f : CConv) :
-    extendToUnitInterval f ⟨0, le_rfl, zero_le_one⟩ = cConvLim f := by
+    extendToUnitInterval f 0 = cConvLim f := by
   change extendUnitFun f ⟨0, le_rfl, zero_le_one⟩ = cConvLim f
   simp [extendUnitFun]
 
@@ -875,14 +894,15 @@ theorem extendToUnitInterval_exp (f : CConv) (t : HalfLine) :
 
 @[simp, grind =]
 theorem extendToUnitInterval_one (f : CConv) :
-    extendToUnitInterval f ⟨1, zero_le_one, le_rfl⟩ = f.1 halfLineZero := by
+    extendToUnitInterval f 1 = f.1 halfLineZero := by
+  change extendToUnitInterval f ⟨1, zero_le_one, le_rfl⟩ = f.1 halfLineZero
   simpa only [halfLineZero_val, mul_zero, neg_zero, Real.exp_zero] using
     extendToUnitInterval_exp f halfLineZero
 
 theorem abs_extendToUnitInterval_le_norm (f : CConv) (u : Set.Icc (0 : ℝ) 1) :
     |extendToUnitInterval f u| ≤ ‖f‖ := by
   by_cases hu : (u : ℝ) = 0
-  · have hu0 : u = ⟨0, le_rfl, zero_le_one⟩ := Subtype.ext hu
+  · have hu0 : u = 0 := Subtype.ext hu
     rw [hu0, extendToUnitInterval_zero]
     exact abs_cConvLim_le_norm f
   · rw [extendToUnitInterval_of_pos f (lt_of_le_of_ne u.2.1 (Ne.symm hu))]

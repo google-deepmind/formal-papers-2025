@@ -10,8 +10,6 @@ module
 -/
 
 public import Papers.arxiv_2512_07373.CopositivityExamples
-import all Papers.arxiv_2512_07373.CopositivityCriterion
-import all Papers.arxiv_2512_07373.CopositivityExamples
 
 import Mathlib.Analysis.Calculus.LocalExtr.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -25,9 +23,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Computational Limitations on Non-Isolated Singular Zeros
 
-Formalization of Example 4.1 (`\label{example:wrong:outcome:criterion}`, `main.tex:2000-2007`)
-and Remark 4.2 (`\label{rmk:wrong:conclusion}`, `main.tex:2010-2012`) from Feliu, Ferrer, and
-Telek (`arXiv:2512.07373v3`, `main.tex`, updated 2026-07-07),
+Formalization of Example 4.1 (`main.tex:2000-2007`) and Remark 4.2 (`main.tex:2010-2012`) from
+Feliu, Ferrer, and Telek (`arXiv:2512.07373v3`, `main.tex`, updated 2026-07-07),
 proved completely under standard Lean axioms:
 
 - **Example 4.1 (`main.tex:2000-2007`)**: $f = (x_1 - 2)^2 + (x_2 - 2)^2 - 1$,
@@ -46,7 +43,7 @@ proved completely under standard Lean axioms:
 ## Formalization notes
 
 - On `main.tex:2005`, the text states that $g$ satisfies the assumptions of Corollary 2.10
-  (`\label{cor:copositivity:interior}`, which requires
+  (`main.tex:756-764`, which requires
   $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$). While
   $\mathcal{A}_- \subseteq \mathrm{conv}(\mathcal{A}_+)$ and
   $\mathrm{vertices}(\mathrm{conv}(\mathcal{A})) \subseteq \mathcal{A}_+$ (`limitation_hypotheses`),
@@ -605,7 +602,7 @@ theorem limitation_hypotheses :
   exact ⟨hfull, ⟨![1, 0], by simp [limitationNegSupport_def]⟩, hsub,
     hHull_eq ▸ polytopeVertices_supportHull_subset _⟩
 
-/-- **Case-1 boundary note for `main.tex:2005`**: while
+/-- **Boundary-regime note for Example 4.1** (`main.tex:2005`): while
 $\mathcal{A}_-(g) \subseteq \mathrm{conv}(\mathcal{A}_+(g))$ (`limitation_hypotheses`), the four
 negative exponents $\{(1,0), (3,0), (0,1), (0,3)\}$ lie on the boundary edges of
 $\mathrm{conv}(\mathcal{A}_+(g))$ and outside both its interior and intrinsic interior, so $g$
@@ -744,7 +741,7 @@ theorem t0_mem_limitation_critParamSet :
         (subset_negCarrierFace _ _ h12_neg))
   have hP_active : P ∈ negActiveFaces (castSupport limitationPosSupport)
       (castSupport limitationNegSupport) :=
-    ⟨hΓ_eq.symm ▸ Convex.isFace_self P,
+    mem_negActiveFaces_iff.mpr ⟨hΓ_eq.symm ▸ Convex.isFace_self P,
       ⟨castExp ![1, 2], subset_supportHull _ (Finset.mem_union_right _ h12_neg), h12_neg⟩⟩
   have hsing_viro :
       x₀ ∈ posSingSet (truncation (viroSignomial (castSupport limitationPosSupport)
@@ -759,17 +756,11 @@ theorem t0_mem_limitation_critParamSet :
   have hmem_crit : (1000 / 1001 : ℝ) ∈ laurentCritParamSet limitationPosSupport
       limitationNegSupport limitationCoeff
       (unitNegHeight limitationPosSupport limitationNegSupport) := by
-    change (1000 / 1001 : ℝ) ∈ critParamSet (castSupport limitationPosSupport)
-      (castSupport limitationNegSupport)
-      (castSignedFun limitationPosSupport limitationNegSupport limitationCoeff)
-      (castSignedFun limitationPosSupport limitationNegSupport
-        (unitNegHeight limitationPosSupport limitationNegSupport))
-    rw [mem_critParamSet_iff_posSingSet]
+    rw [laurentCritParamSet_def, mem_critParamSet_iff_posSingSet]
     exact ⟨by norm_num, P, hP_active, x₀, hsing_viro⟩
   have hc' : castSignedFun limitationPosSupport limitationNegSupport limitationCoeff ∈
       posCoeffOrthant ↑(castSupport limitationPosSupport ∪ castSupport limitationNegSupport) :=
-    mem_posCoeffOrthant_iff.mpr fun _ ↦ mem_posCoeffOrthant_iff.mp
-      limitationCoeff_mem_posCoeffOrthant _
+    castSignedFun_mem_posCoeffOrthant limitationCoeff_mem_posCoeffOrthant
   have hmem_all : (1000 / 1001 : ℝ) ∈ allFacesCritParamSet
       (castSupport limitationPosSupport) (castSupport limitationNegSupport)
       (castSignedFun limitationPosSupport limitationNegSupport limitationCoeff)
@@ -830,7 +821,7 @@ theorem evalLaurent_limitationLaurent_neg_on_posZeroSet :
 
 /-! ### 4. Remark 4.2: Soundness of computed bounds smaller than $1$ -/
 
-/-- **Remark 4.2** (`\label{rmk:wrong:conclusion}`, `main.tex:2010-2012`) under Theorem 2.9:
+/-- **Remark 4.2** (`main.tex:2010-2012`) under Theorem 2.9:
 if a computed subset $S' \subseteq S$ of critical parameters has minimum $t_{\mathrm{comp}}$, then
 $t_* \le t_{\mathrm{comp}}$. Whenever $t_{\mathrm{comp}} < 1$, the true minimum satisfies
 $t_* < 1$ and the signomial is guaranteed to attain strictly negative values on
@@ -865,10 +856,10 @@ theorem rmk_wrong_conclusion {n : ℕ} [DecidableEq (Fin n → ℝ)]
   exact ⟨hle_of, hneg_of_lt, fun hcop ↦ by
     by_contra hlt; push Not at hlt; exact (hneg_of_lt hlt).1 hcop⟩
 
-/-- **Remark 4.2 (interior Laurent specialization)** (`\label{rmk:wrong:conclusion}`,
-`main.tex:2010-2012`) under Corollary 2.10: for any computed subset $T' \subseteq T$ with minimum
-$t_{\mathrm{comp}}$, $t_* \le t_{\mathrm{comp}}$, and $t_{\mathrm{comp}} < 1$ certifies
-non-copositivity on $\mathbb{R}^n_{>0}$, proved under standard Lean axioms. -/
+/-- **Remark 4.2 (interior Laurent specialization)** (`main.tex:2010-2012`) under Corollary 2.10:
+for any computed subset $T' \subseteq T$ with minimum $t_{\mathrm{comp}}$,
+$t_* \le t_{\mathrm{comp}}$, and $t_{\mathrm{comp}} < 1$ certifies non-copositivity on
+$\mathbb{R}^n_{>0}$, proved under standard Lean axioms. -/
 theorem rmk_wrong_conclusion_interior {n : ℕ}
     [DecidableEq (Fin n → ℤ)] [DecidableEq (Fin n → ℝ)]
     {Apos Aneg : Finset (Fin n → ℤ)} (hdisj : Disjoint Apos Aneg) (hneg : Aneg.Nonempty)
@@ -914,8 +905,7 @@ theorem limitation_wrong_conclusion_example :
     castSupport_union _ _
   have hc' : castSignedFun limitationPosSupport limitationNegSupport limitationCoeff ∈
       posCoeffOrthant ↑(castSupport limitationPosSupport ∪ castSupport limitationNegSupport) :=
-    mem_posCoeffOrthant_iff.mpr fun _ ↦ mem_posCoeffOrthant_iff.mp
-      limitationCoeff_mem_posCoeffOrthant _
+    castSignedFun_mem_posCoeffOrthant limitationCoeff_mem_posCoeffOrthant
   have hneg' : (castSupport limitationNegSupport).Nonempty :=
     ⟨castExp ![1, 0], mem_castSupport_castExp_iff.mpr (by simp [limitationNegSupport_def])⟩
   obtain ⟨_, hneg_res, _⟩ := rmk_wrong_conclusion

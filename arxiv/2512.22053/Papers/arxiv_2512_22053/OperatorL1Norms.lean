@@ -71,6 +71,7 @@ variable {n l : ℕ}
 
 /-- Operator norm $\|\Psi_{\tau, \theta}\|_i$ of $\Psi_{\tau, \theta}$ with respect to
 `Papers.arxiv_2512_22053.l1NormOn τ θ` on $C([\tau, \theta], \mathbb{R}^l)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def psiL1Norm : ℝ := sSup ((fun q ↦ ‖psiOp f D x₀ T p₀ τ θ q‖) ''
   {q | ContinuousOn q (Set.Icc τ θ) ∧ l1NormOn τ θ q ≤ 1})
 
@@ -80,6 +81,7 @@ theorem psiL1Norm_def : psiL1Norm f D x₀ T p₀ τ θ = sSup ((fun q ↦ ‖ps
 
 /-- Operator norm $\|\mathcal{D}\|_{i, \tau, \theta}$ of multiplication by $\mathcal{D}(t)$
 with respect to `Papers.arxiv_2512_22053.l1NormOn τ θ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dmatL1Norm : ℝ :=
   sSup ((fun q ↦ l1NormOn τ θ (fun s ↦ (dmat f D x₀ T p₀ s).toEuclideanLin (q s))) ''
     {q | ContinuousOn q (Set.Icc τ θ) ∧ l1NormOn τ θ q ≤ 1})

@@ -102,7 +102,7 @@ Brosch–Schwiddessen–Wiegele (`arXiv:2507.20386`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set Filter Topology
 open scoped InnerProductSpace Matrix.Norms.Frobenius Gradient
@@ -148,7 +148,7 @@ theorem isBmPrimalFeasible_iff_exists_slack (P : MixedSdp n mₐ m_b)
 /-- Slack-variable Augmented Lagrangian
 $\bar{\mathcal{L}}(V, s, y^a, y^b; \mu)$ for the Burer–Monteiro formulation of a mixed SDP,
 obtained by introducing squared slacks $s_i^2$ into each inequality constraint. -/
-noncomputable def augLagWithSlack (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
+@[expose] noncomputable def augLagWithSlack (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
     (s : Fin m_b → ℝ) (yₐ : EuclideanSpace ℝ (Fin mₐ))
     (y_b : EuclideanSpace ℝ (Fin m_b)) (μ : ℝ) : ℝ :=
   P.bmObj V + ⟪yₐ, WithLp.toLp 2 P.a - P.eqOp (bmFactor V)⟫_ℝ +
@@ -212,7 +212,7 @@ theorem augLagWithSlack_eq_bmObj_of_slack_eq_zero (P : MixedSdp n mₐ m_b)
 
 /-- Rockafellar slack-eliminated Augmented Lagrangian $\mathcal{L}(V, y^a, y^b; \mu)$ for the
 Burer–Monteiro formulation of a mixed SDP. -/
-noncomputable def augLag (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
+@[expose] noncomputable def augLag (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) (μ : ℝ) : ℝ :=
   P.bmObj V + ⟪yₐ, WithLp.toLp 2 P.a - P.eqOp (bmFactor V)⟫_ℝ +
     (μ / 2) * ‖WithLp.toLp 2 P.a - P.eqOp (bmFactor V)‖ ^ 2 +
@@ -246,7 +246,7 @@ lemma augLag_apply (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
 /-- Optimal squared slack value
 $s_j^{*2} = \max\{0, -(y_j^b / \mu + b_j - \langle B_j, V^\top V \rangle)\}$
 minimizing `augLagWithSlack` over $s \in \mathbb{R}^{m_b}$ for fixed $V$. -/
-noncomputable def optimalSlackSq (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
+@[expose] noncomputable def optimalSlackSq (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
     (y_b : EuclideanSpace ℝ (Fin m_b)) (μ : ℝ) (j : Fin m_b) : ℝ :=
   max 0 (-(y_b.ofLp j / μ + (P.b j - (P.ineqOp (bmFactor V)).ofLp j)))
 
@@ -274,7 +274,7 @@ lemma optimalSlackSq_nonneg (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n
 /-- Optimal slack vector $s_j^* = \sqrt{\max\{0, -(y_j^b/\mu + b_j -
 \langle B_j, V^\top V \rangle)\}}$ minimizing `augLagWithSlack` over $s \in \mathbb{R}^{m_b}$
 for fixed $V$. -/
-noncomputable def optimalSlack (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
+@[expose] noncomputable def optimalSlack (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
     (y_b : EuclideanSpace ℝ (Fin m_b)) (μ : ℝ) (j : Fin m_b) : ℝ :=
   Real.sqrt (optimalSlackSq P V y_b μ j)
 
@@ -488,7 +488,7 @@ variable {k n mₐ m_b : ℕ}
 
 /-- Active inequality constraint index set
 $I = \{ j \in [m_b] : y_j^b + \mu(b_j - \langle B_j, V^\top V \rangle) > 0 \}$. -/
-noncomputable def activeIneqFinset (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
+@[expose] noncomputable def activeIneqFinset (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
     (y_b : EuclideanSpace ℝ (Fin m_b)) (μ : ℝ) : Finset (Fin m_b) :=
   let _ := Classical.propDecidable
   Finset.univ.filter fun j ↦ 0 < y_b.ofLp j + μ * (P.b j - (P.ineqOp (bmFactor V)).ofLp j)
@@ -513,6 +513,7 @@ lemma mem_activeIneqFinset_iff (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fi
 /-- Inactive inequality constraint index set
 $I^c = [m_b] \setminus I = \{ j \in [m_b] :
 y_j^b + \mu(b_j - \langle B_j, V^\top V \rangle) \le 0 \}$. -/
+@[expose]
 noncomputable def inactiveIneqFinset (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
     (y_b : EuclideanSpace ℝ (Fin m_b)) (μ : ℝ) : Finset (Fin m_b) :=
   Finset.univ \ activeIneqFinset P V y_b μ
@@ -627,7 +628,7 @@ variable {k n mₐ m_b : ℕ}
 
 /-- Explicit matrix gradient $\nabla_V \mathcal{L}(V, y^a, y^b; \mu) \in \mathbb{R}^{k \times n}$
 of the Rockafellar Augmented Lagrangian with respect to the Burer–Monteiro factor $V$. -/
-noncomputable def augLagGrad (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
+@[expose] noncomputable def augLagGrad (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) (μ : ℝ) :
     Matrix (Fin k) (Fin n) ℝ :=
   (2 : ℝ) • (V * (P.C.toMatrix -
@@ -745,7 +746,7 @@ private lemma add_frobenius_apply {k n : ℕ} (H₁ H₂ : Matrix (Fin k) (Fin n
 
 /-- Canonical Riesz dual functional $H \mapsto \langle G, H \rangle_F$ on
 `Matrix (Fin k) (Fin n) ℝ` viewed in `FrobeniusDual k n`. -/
-noncomputable def frobeniusDualCLM {k n : ℕ} (G : Matrix (Fin k) (Fin n) ℝ) :
+@[expose] noncomputable def frobeniusDualCLM {k n : ℕ} (G : Matrix (Fin k) (Fin n) ℝ) :
     FrobeniusDual k n :=
   @LinearMap.mkContinuous ℝ ℝ (Matrix (Fin k) (Fin n) ℝ) ℝ _ _
     Matrix.frobeniusSeminormedAddCommGroup _
@@ -778,7 +779,7 @@ lemma frobeniusDualCLM_apply {k n : ℕ} (G H : Matrix (Fin k) (Fin n) ℝ) :
 
 /-- Fréchet derivative linear functional $H \mapsto \langle \nabla_V \mathcal{L}, H \rangle_F$
 associated with `augLagGrad`. -/
-noncomputable def augLagGradCLM (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
+@[expose] noncomputable def augLagGradCLM (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b)) (μ : ℝ) :
     FrobeniusDual k n :=
   frobeniusDualCLM (augLagGrad P V yₐ y_b μ)
@@ -1376,5 +1377,8 @@ theorem augLag_fin2_witness :
   rwa [hbm_kkt] at hstat
 
 end Fin2Witness
+
+attribute [nolint defsWithUnderscore] augLagWithSlack augLag optimalSlackSq optimalSlack
+  activeIneqFinset inactiveIneqFinset augLagGrad FrobeniusDual frobeniusDualCLM augLagGradCLM
 
 end Papers.arxiv_2507_20386

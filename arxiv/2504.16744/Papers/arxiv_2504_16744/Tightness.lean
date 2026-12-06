@@ -1421,6 +1421,7 @@ theorem approx_ratio_tight [Archimedean K] {α : K} (hα0 : 0 < α) (hα1 : α <
           G.IsSimple ∧
           G.IsProjectedBasicLPOptimal α x ∧ G.IsBasicLPOptimal α (x, f) ∧
           (∀ e ∈ G.lowEdges α x, 0 < f e e) ∧ G.IsMMCFSOptimal hα0.le O ∧
+          0 < O.card ∧
           ((G.roundedEdges x).card : K) = max (1 / α) 2 * (O.card : K))) := by
   refine ⟨fun hhalf δ hδ ↦ ?_, fun ⟨q, hq, hαq⟩ ↦ ?_⟩
   · have hmax : max (1 / α) 2 = 2 := max_eq_right (by rw [div_le_iff₀ hα0]; linarith)
@@ -1434,9 +1435,9 @@ theorem approx_ratio_tight [Archimedean K] {α : K} (hα0 : 0 < α) (hα1 : α <
     have hmax : max (1 / ((1 : K) / (q : K))) 2 = 1 / ((1 : K) / (q : K)) := by
       have h1 : (1 : K) / ((1 : K) / (q : K)) = (q : K) := one_div_one_div (q : K)
       rw [h1, max_eq_left hq_ge2]
-    obtain ⟨_, _, V, hFV, hDV, G, hFH, x, f, H, hsimp, hproj, hfull, hdir, hH_opt, hEq⟩ :=
+    obtain ⟨_, _, V, hFV, hDV, G, hFH, x, f, H, hsimp, hproj, hfull, hdir, hH_opt, hH_pos, hEq⟩ :=
       approx_ratio_tight_inv_alpha (K := K) hq
     rw [hmax]
-    exact ⟨V, hFV, hDV, G, hFH, x, f, H, hsimp, hproj, hfull, hdir, hH_opt, hEq⟩
+    exact ⟨V, hFV, hDV, G, hFH, x, f, H, hsimp, hproj, hfull, hdir, hH_opt, hH_pos, hEq⟩
 
 end Papers.arxiv_2504_16744

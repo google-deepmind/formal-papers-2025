@@ -50,44 +50,43 @@ Pierre Youssef, *Intrinsic regularity in the discrete log-Sobolev inequality* (`
 
 ## Main declarations
 
-* `Papers.«arxiv-2503.02793».stepIter_le_sparsityParam_mul_exp_lipConst`,
-  `Papers.«arxiv-2503.02793».semigroup_le_sparsityParam_mul_exp_lipConst`,
-  `Papers.«arxiv-2503.02793».lipConst_log_semigroup_le`.
-* `Papers.«arxiv-2503.02793».dirichletForm_sq_eq_two_mul_expectation`,
-  `Papers.«arxiv-2503.02793».dirichletForm_sq_le_of_nonneg`,
-  `Papers.«arxiv-2503.02793».dirichletForm_sq_le`.
-* `Papers.«arxiv-2503.02793».add_mul_sq_log_sub_le`,
-  `Papers.«arxiv-2503.02793».expectation_mul_carreDuChamp_log_le_of_nonneg`,
-  `Papers.«arxiv-2503.02793».expectation_mul_carreDuChamp_log_le`.
-* `Papers.«arxiv-2503.02793».HasBakryEmeryCurvature`,
-  `Papers.«arxiv-2503.02793».bakryEmeryCurvature`,
-  `Papers.«arxiv-2503.02793».hasBakryEmeryCurvature_neg_one`,
-  `Papers.«arxiv-2503.02793».tendsto_semigroup_expectation`,
-  `Papers.«arxiv-2503.02793».tendsto_entropy_semigroup_zero`,
-  `Papers.«arxiv-2503.02793».l2Var_le_inv_mul_dirichletEnergy_of_hasBakryEmeryCurvature`,
-  `Papers.«arxiv-2503.02793».isGreatest_bakryEmeryCurvature`,
-  `Papers.«arxiv-2503.02793».hasDerivAt_entropy_semigroup`,
-  `Papers.«arxiv-2503.02793».dirichletForm_semigroup_log_le`,
-  `Papers.«arxiv-2503.02793».entropy_le_of_hasBakryEmeryCurvature`.
-* `Papers.«arxiv-2503.02793».HasOllivierRicciCurvature`,
-  `Papers.«arxiv-2503.02793».ollivierRicciCurvature`,
-  `Papers.«arxiv-2503.02793».lipConst_stepIter_le`,
-  `Papers.«arxiv-2503.02793».hasOllivierRicciCurvature_neg_two`,
-  `Papers.«arxiv-2503.02793».isGreatest_ollivierRicciCurvature`,
-  `Papers.«arxiv-2503.02793».hasBakryEmeryCurvature_rankOne_half`,
-  `Papers.«arxiv-2503.02793».hasOllivierRicciCurvature_rankOne_one`.
+* `Papers.arxiv_2503_02793.stepIter_le_sparsityParam_mul_exp_lipConst`,
+  `Papers.arxiv_2503_02793.semigroup_le_sparsityParam_mul_exp_lipConst`,
+  `Papers.arxiv_2503_02793.lipConst_log_semigroup_le`.
+* `Papers.arxiv_2503_02793.dirichletForm_sq_eq_two_mul_expectation`,
+  `Papers.arxiv_2503_02793.dirichletForm_sq_le_of_nonneg`,
+  `Papers.arxiv_2503_02793.dirichletForm_sq_le`.
+* `Papers.arxiv_2503_02793.add_mul_sq_log_sub_le`,
+  `Papers.arxiv_2503_02793.expectation_mul_carreDuChamp_log_le_of_nonneg`,
+  `Papers.arxiv_2503_02793.expectation_mul_carreDuChamp_log_le`.
+* `Papers.arxiv_2503_02793.HasBakryEmeryCurvature`,
+  `Papers.arxiv_2503_02793.bakryEmeryCurvature`,
+  `Papers.arxiv_2503_02793.hasBakryEmeryCurvature_neg_one`,
+  `Papers.arxiv_2503_02793.tendsto_semigroup_expectation`,
+  `Papers.arxiv_2503_02793.tendsto_entropy_semigroup_zero`,
+  `Papers.arxiv_2503_02793.l2Var_le_inv_mul_dirichletEnergy_of_hasBakryEmeryCurvature`,
+  `Papers.arxiv_2503_02793.isGreatest_bakryEmeryCurvature`,
+  `Papers.arxiv_2503_02793.hasDerivAt_entropy_semigroup`,
+  `Papers.arxiv_2503_02793.dirichletForm_semigroup_log_le`,
+  `Papers.arxiv_2503_02793.entropy_le_of_hasBakryEmeryCurvature`.
+* `Papers.arxiv_2503_02793.HasOllivierRicciCurvature`,
+  `Papers.arxiv_2503_02793.ollivierRicciCurvature`,
+  `Papers.arxiv_2503_02793.lipConst_stepIter_le`,
+  `Papers.arxiv_2503_02793.hasOllivierRicciCurvature_neg_two`,
+  `Papers.arxiv_2503_02793.isGreatest_ollivierRicciCurvature`,
+  `Papers.arxiv_2503_02793.hasBakryEmeryCurvature_rankOne_half`,
+  `Papers.arxiv_2503_02793.hasOllivierRicciCurvature_rankOne_one`.
 
 ## Source correspondence
 
 * `main.tex`, Section 1 (lines 123–162): Bakry–Émery curvature
-  (equation (9), `\label{eq: bakry-emery}`), rank-one chain remark, and Ollivier–Ricci curvature
-  (equation (11), `\label{def:ricci}`).
-* `main.tex`, Section 2.3 (lines 263–344): Lemma 3
-  (`\label{lm:regularity}`), Lemma 4 (`\label{lm:dirichlet}`), Lemma 5 (`\label{lm:approxchain}`),
+  (equation (9)), rank-one chain remark, and Ollivier–Ricci curvature
+  (equation (11)).
+* `main.tex`, Section 2.3 (lines 263–344): Lemma 3, Lemma 4, Lemma 5,
   entropy dissipation bounds (lines 320–338), and Bakry–Émery Poincaré inequality (line 343).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal Matrix NNReal Topology
 open Filter Finset MeasureTheory ProbabilityTheory
@@ -435,6 +434,7 @@ variable {X : Type*} [Fintype X]
 
 /-- Sub-commutation predicate $\Gamma(P_t f)(x) \le e^{-2\kappa t} (P_t \Gamma f)(x)$ for all
 $t \ge 0$, $f : X \to \mathbb{R}$, and $x \in X$. -/
+@[expose, nolint defsWithUnderscore]
 def HasBakryEmeryCurvature (T : Matrix X X ℝ) (κ : ℝ) : Prop :=
   ∀ t : ℝ, 0 ≤ t → ∀ f : X → ℝ, ∀ x : X,
     carreDuChamp T (semigroup T t f) x ≤ Real.exp (-2 * κ * t) * semigroup T t (carreDuChamp T f) x
@@ -459,6 +459,7 @@ theorem HasBakryEmeryCurvature.mono {T : Matrix X X ℝ} (hT_nn : ∀ x y, 0 ≤
 
 /-- Bakry–Émery curvature $\kappa(T) = \sup\{\kappa \in \mathbb{R} :
 \mathrm{HasBakryEmeryCurvature}\ T\ \kappa\}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def bakryEmeryCurvature (T : Matrix X X ℝ) : ℝ :=
   sSup {κ : ℝ | HasBakryEmeryCurvature T κ}
 
@@ -1031,6 +1032,7 @@ variable {X : Type*} [Fintype X]
 
 /-- Semigroup Lipschitz contraction predicate $\mathrm{Lip}_T(P_t f) \le e^{-\kappa t}
 \mathrm{Lip}_T(f)$ for all $t \ge 0$ and $f : X \to \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 def HasOllivierRicciCurvature (T : Matrix X X ℝ) (κ : ℝ) : Prop :=
   ∀ t : ℝ, 0 ≤ t → ∀ f : X → ℝ, lipConst T (semigroup T t f) ≤ Real.exp (-κ * t) * lipConst T f
 
@@ -1051,6 +1053,7 @@ theorem HasOllivierRicciCurvature.mono {T : Matrix X X ℝ} {κ₁ κ₂ : ℝ} 
 
 /-- Ollivier–Ricci curvature $\tilde{\kappa}(T) = \sup\{\kappa \in \mathbb{R} :
 \mathrm{HasOllivierRicciCurvature}\ T\ \kappa\}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ollivierRicciCurvature (T : Matrix X X ℝ) : ℝ :=
   sSup {κ : ℝ | HasOllivierRicciCurvature T κ}
 

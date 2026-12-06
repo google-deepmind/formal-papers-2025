@@ -23,8 +23,8 @@ import TauCeti.Topology.Instances.Matrix
 # Exact Schmidt-Orbit Averages, Proposition 2, and Bipartite Asymptotics
 
 This module proves the exact closed-form Schmidt-orbit average of linear stabilizer entropy
-(Proposition 2, Eqs. 28–29) and Appendix H (`\label{SE_mean_app}`,
-Eqs. 1869–1880) via $S_4$ representation-theoretic combinatorics, derives separable, maximally
+(Proposition 2, Eqs. 28–29) and Appendix H
+(lines 1869–1880) via $S_4$ representation-theoretic combinatorics, derives separable, maximally
 entangled, and stabilizer-flat corollaries, and proves repaired equal-dimension and
 asymmetric-dimension asymptotic expansions (Eqs. 31–34).
 
@@ -53,7 +53,7 @@ asymmetric-dimension asymptotic expansions (Eqs. 31–34).
 
 ## Formalization Notes
 
-- Section 4, Eq. (31) (`\label{mlambda_asymptotic}`, line 544): equal-dimension expansion omits
+- Section 4, Eq. (31) (line 544): equal-dimension expansion omits
   $+\frac{864}{d^{5/2}} \sum_i \lambda_i^4$.
 - Section 4, Eq. (32) (line 551): asymmetric-dimension expansion states remainder
   $O(1 / (d^2 d_A^2))$ instead of $O(1 / (d\,d_A^3) + d_A / d^2)$.
@@ -69,6 +69,7 @@ namespace Papers.arxiv_2501_19261
 
 /-- Canonical Schmidt basis vector
 $\sum_{i \in r} \sqrt{\lambda_i}\,|\iota(i), \kappa(i)\rangle$. -/
+@[nolint defsWithUnderscore]
 noncomputable def schmidtBasisVec {r m n : Type*} [Fintype r] [DecidableEq m] [DecidableEq n]
     (ι : r ↪ m) (κ : r ↪ n) (lam : r → ℝ) : EuclideanSpace ℂ (m × n) :=
   WithLp.toLp 2 fun p : m × n ↦
@@ -215,7 +216,7 @@ theorem trace_permOp_prod_schmidtRef_kroneckerPower {m n : Type*} [Fintype m] [D
   rw [schmidtRefState_def, heq]
   exact trace_permOp_prod_schmidtBasisVec_kroneckerPower π σ (Function.Embedding.refl m) ι hnonneg
 
-/-! ### Part 3: Proposition 2 (`\label{prop:M_AB}`, Eqs. 28–29) and Appendix H -/
+/-! ### Part 3: Proposition 2 (Eqs. 28–29) and Appendix H -/
 
 private abbrev P4 := Fin 4 × Fin 4 × Fin 4 × Fin 4
 
@@ -442,6 +443,7 @@ private lemma s4PairCount_eq_expected :
     ∀ t : Fin 5, ∀ a b : Fin 3, s4PairCount t a b = s4PairCountExpected t a b := by decide
 
 /-- Coefficient $\alpha$ of Proposition 2 (Section 4, Eq. 29). -/
+@[nolint defsWithUnderscore]
 noncomputable def schmidtAlpha (dA dB : ℝ) : ℝ :=
   1 - (4 / 3) * (8 / (dA * dB) + 5 / ((dA + 3) * (dB + 3)) - 1 / ((dA - 3) * (dB - 3)))
 
@@ -452,6 +454,7 @@ lemma schmidtAlpha_def (dA dB : ℝ) :
   rfl
 
 /-- Coefficient $\beta$ of Proposition 2 (Section 4, Eq. 29). -/
+@[nolint defsWithUnderscore]
 noncomputable def schmidtBeta (dA dB : ℝ) : ℝ :=
   8 / ((dA + 3) * (dB + 3)) + 16 / (dA * dB)
 
@@ -460,6 +463,7 @@ lemma schmidtBeta_def (dA dB : ℝ) :
     schmidtBeta dA dB = 8 / ((dA + 3) * (dB + 3)) + 16 / (dA * dB) := by rfl
 
 /-- Coefficient $\gamma$ of Proposition 2 (Section 4, Eq. 29). -/
+@[nolint defsWithUnderscore]
 noncomputable def schmidtGamma (dA dB : ℝ) : ℝ :=
   -(4 * (dA * dB + 9) / ((dA ^ 2 - 9) * (dB ^ 2 - 9)) + 8 / (dA * dB))
 
@@ -469,6 +473,7 @@ lemma schmidtGamma_def (dA dB : ℝ) :
   rfl
 
 /-- Coefficient $\delta$ of Proposition 2 (Section 4, Eq. 29). -/
+@[nolint defsWithUnderscore]
 noncomputable def schmidtDelta (dA dB : ℝ) : ℝ :=
   -(96 * (dA ^ 2 + dA * dB + dB ^ 2 - 9) / (dA * (dA ^ 2 - 9) * dB * (dB ^ 2 - 9)))
 
@@ -479,6 +484,7 @@ lemma schmidtDelta_def (dA dB : ℝ) :
   rfl
 
 /-- Coefficient $\mu$ of Proposition 2 (Section 4, Eq. 29). -/
+@[nolint defsWithUnderscore]
 noncomputable def schmidtMu (dA dB : ℝ) : ℝ :=
   24 * (dA + dB) / ((dA ^ 2 - 9) * (dB ^ 2 - 9))
 
@@ -487,6 +493,7 @@ lemma schmidtMu_def (dA dB : ℝ) :
     schmidtMu dA dB = 24 * (dA + dB) / ((dA ^ 2 - 9) * (dB ^ 2 - 9)) := by rfl
 
 /-- Appendix H coefficient $\alpha''$ (Eq. 1877). -/
+@[nolint defsWithUnderscore]
 noncomputable def schmidtAlpha'' (dA dB : ℝ) : ℝ :=
   1 - (1 / 3) * (8 / (dA * dB) + 2 / ((dA + 3) * (dB + 3)) + 2 / ((dA - 3) * (dB - 3)))
 
@@ -497,6 +504,7 @@ lemma schmidtAlpha''_def (dA dB : ℝ) :
   rfl
 
 /-- Appendix H coefficient $\beta''$ (Eq. 1878). -/
+@[nolint defsWithUnderscore]
 noncomputable def schmidtBeta'' (dA dB : ℝ) : ℝ :=
   24 * (dA + dB) / ((dA ^ 2 - 9) * (dB ^ 2 - 9))
 
@@ -505,6 +513,7 @@ lemma schmidtBeta''_def (dA dB : ℝ) :
     schmidtBeta'' dA dB = 24 * (dA + dB) / ((dA ^ 2 - 9) * (dB ^ 2 - 9)) := by rfl
 
 /-- Appendix H coefficient $\gamma''$ (Eq. 1879). -/
+@[nolint defsWithUnderscore]
 noncomputable def schmidtGamma'' (dA dB : ℝ) : ℝ :=
   4 * (dA * dB + 9) / ((dA ^ 2 - 9) * (dB ^ 2 - 9)) + 8 / (dA * dB)
 
@@ -563,7 +572,7 @@ private lemma appH_alg {dA dB s2 s3 s4 : ℝ}
   field_simp [hdA0, hdB0, hdA3m, hdB3m, hdA3p, hdB3p]
   ring
 
-/-- **Appendix H formula** (`\label{SE_mean_app}`, Eqs. 1869–1880, with the corrected
+/-- **Appendix H formula** (Eqs. 1869–1880, with the corrected
 $-\gamma'' (\sum_i \lambda_i^2)^2$ sign at line 1871): exact polynomial in $\sum_i \lambda_i^k$. -/
 theorem schmidtOrbitAvgM_schmidtRef_appH {nA nB : ℕ} (ι : QubitIdx nA ↪ QubitIdx nB)
     {lam : QubitIdx nA → ℝ} (hnonneg : ∀ i, 0 ≤ lam i) (hsum : ∑ i, lam i = 1) :
@@ -784,7 +793,7 @@ private lemma schmidtRef_alg {dA dB e s3 s4 : ℝ}
   field_simp [hdA0, hdB0, hdA3m, hdB3m, hdA3p, hdB3p]
   ring
 
-/-- **Proposition 2** (`\label{prop:M_AB}`, Section 4, Eqs. 28–29):
+/-- **Proposition 2** (Section 4, Eqs. 28–29):
 $\bar{M}(\psi^{\boldsymbol{\lambda}}) = \alpha + \beta e + \gamma e^2 + \delta \sum_i \lambda_i^3 +
 \mu \sum_i \lambda_i^4$, where $e = 1 - \sum_i \lambda_i^2$. -/
 theorem schmidtOrbitAvgM_schmidtRef {nA nB : ℕ} (ι : QubitIdx nA ↪ QubitIdx nB)
@@ -974,8 +983,8 @@ private lemma approx31_alg {x e s3 s4 : ℝ}
   field_simp [hx0, hx3m, hx3p]
   ring
 
-/-- Repaired equal-dimension asymptotic approximation (Section 4, Eq. 31
-`\label{mlambda_asymptotic}`, with the missing $+ \frac{864}{2^{5m}} \sum_i \lambda_i^4$ term
+/-- Repaired equal-dimension asymptotic approximation (Section 4, Eq. 31,
+with the missing $+ \frac{864}{2^{5m}} \sum_i \lambda_i^4$ term
 restored): exact algebraic remainder identity for $n_A = n_B = m$. -/
 theorem schmidtOrbitAvgM_eqDim_sub_approx31Repaired {m : ℕ}
     (ι : QubitIdx m ↪ QubitIdx m) {lam : QubitIdx m → ℝ}

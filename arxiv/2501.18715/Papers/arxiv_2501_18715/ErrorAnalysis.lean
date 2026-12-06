@@ -32,7 +32,9 @@ at rank $K = 1$, both results are completely unconditional.
 
 * `lemma1_injectivityRadius_pi_of_hypothesis`, `lemma1_injectivityRadius_one_pi`:
   injectivity radius $\pi$ of the Riemannian exponential map on $S_K(L^2([a, b]))$ for $a < b$.
-* `prop1_cubic_tangentProj_error_of_hypothesis`, `prop1_cubic_tangentProj_error_one`:
+* `prop1_cubic_tangentProj_error_of_hypothesis`,
+  `prop1_cubic_tangentProj_error_image_of_hypothesis`,
+  `prop1_cubic_tangentProj_error_one`, `prop1_cubic_tangentProj_error_image_one`:
   cubic approximation error $\|v - P_\phi(y - \phi)\|_H \le C \|y - \phi\|_H^3$ of the tangent
   projection for $y = \exp_\phi(v)$ with $\|v\|_H < \pi$.
 * `prop2_quadratic_retraction_error`, `prop2_quadratic_retraction_error_of_submanifold`:
@@ -51,14 +53,16 @@ at rank $K = 1$, both results are completely unconditional.
 
 ## Source correspondence
 
-* Section 3.1 & Appendix B, Lemma 1 (, `main.tex:560–564`, `905–911`):
+* Section 3.1 & Appendix B, Lemma 1 (`main.tex:560–564`, `905–911`):
   `lemma1_injectivityRadius_pi_of_hypothesis`, `lemma1_injectivityRadius_one_pi`,
   `lemma1_geodesicDist_eq_norm_of_hypothesis`, `lemma1_geodesicDist_eq_norm_one`.
-* Section 3.1 & Appendix B, Proposition 1 (, `main.tex:568–577`, `913–961`):
-  `prop1_cubic_tangentProj_error_of_hypothesis`, `prop1_cubic_tangentProj_error_one`.
-* Section 3.2 & Appendix B, Proposition 2 (, `main.tex:584–602`, `963–1026`):
+* Section 3.1 & Appendix B, Proposition 1 (`main.tex:568–577`, `913–961`):
+  `prop1_cubic_tangentProj_error_of_hypothesis`,
+  `prop1_cubic_tangentProj_error_image_of_hypothesis`,
+  `prop1_cubic_tangentProj_error_one`, `prop1_cubic_tangentProj_error_image_one`.
+* Section 3.2 & Appendix B, Proposition 2 (`main.tex:584–602`, `963–1026`):
   `prop2_quadratic_retraction_error`, `prop2_quadratic_retraction_error_of_submanifold`.
-* Section 3.2 & Appendix B, Lemma 2 (, `main.tex:605–636`, `1028–1074`):
+* Section 3.2 & Appendix B, Lemma 2 (`main.tex:605–636`, `1028–1074`):
   `lemma2_fullRankSet_eq`, `lemma2_isOpen_fullRankSet`, `lemma2_qf_contDiffOn`,
   `lemma2_qf_mem_stiefelSet`, `lemma2_qf_recursive`, `lemma2_qf_retraction_quadratic_error`.
 * Section 3.3 (`main.tex:638–640`): `lagrangeInterpVec_error_bound`,
@@ -188,6 +192,19 @@ theorem prop1_cubic_tangentProj_error_one {Ω : Set ℝ}
   refine ⟨C, hC, fun v hv ↦ ?_⟩
   obtain ⟨hv_tan, hv_lt⟩ := hU hv
   exact hbound v hv_tan hv_lt
+
+/-- Unconditional rank-$1$ image-set formulation of Proposition 1 on $(L^2(\Omega))^1$: for every
+$y \in W = \exp_\phi(U)$, there is a unique $v \in U$ with $y = \exp_\phi(v)$ and
+$\|v - P_\phi(y - \phi)\|_H \le C \|y - \phi\|_H^3$. -/
+theorem prop1_cubic_tangentProj_error_image_one {Ω : Set ℝ}
+    {ϕ : QuasimatrixSpace Ω 1} (hϕ : ϕ ∈ stiefelSet (L2Space Ω) 1)
+    {U : Set (QuasimatrixSpace Ω 1)}
+    (hU : U ⊆ {v ∈ tangentSubmodule (L2Space Ω) 1 ϕ | ‖v‖ < Real.pi}) :
+    ∃ C > 0, ∀ y ∈ hilbertStiefelExp ϕ '' U,
+      ∃! v ∈ U, hilbertStiefelExp ϕ v = y ∧
+        ‖v - tangentProjCLM ϕ (y - ϕ)‖ ≤ C * ‖y - ϕ‖ ^ 3 :=
+  prop1_cubic_tangentProj_error_image_of_hypothesis
+    finiteDimStiefelInjectivityRadiusHypothesis_one hϕ hU
 
 end PropositionOne
 

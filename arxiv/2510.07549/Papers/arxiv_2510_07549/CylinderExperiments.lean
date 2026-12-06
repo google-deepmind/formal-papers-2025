@@ -19,7 +19,7 @@ public import Papers.arxiv_2510_07549.TrainingAndLoss
 Formalization of Sections 4.3, 4.4, 4.5, and 4.6 of Qifan Chen, Zhongshu Xu, Jinjin Zhang, and
 Dongbin Xiu, *Targeted Digital Twin via Flow Map Learning and Its Application to Fluid Dynamics*
 (`arXiv:2510.07549v1`, `main.tex` lines 664–958, strictly before
-`\end{document}`, together with Table 1 `\label{tab:spec}` and Figs. 4–14).
+`\end{document}`, together with Table 1 and Figs. 4–16).
 
 ## Main declarations
 
@@ -103,7 +103,7 @@ Dongbin Xiu, *Targeted Digital Twin via Flow Map Learning and Its Application to
 
 ## Source correspondence
 
-* Section 4.3 (`\label{Re}`, `main.tex` lines 664–684):
+* Section 4.3 (`Eq. (31)`, `main.tex` lines 664–684):
   `Papers.arxiv_2510_07549.reynoldsSamplingInterval`,
   `Papers.arxiv_2510_07549.cylinderNumSims`,
   `Papers.arxiv_2510_07549.cylinderDeltaT`,
@@ -114,7 +114,7 @@ Dongbin Xiu, *Targeted Digital Twin via Flow Map Learning and Its Application to
   `Papers.arxiv_2510_07549.cylinderHorizon_eq`,
   `Papers.arxiv_2510_07549.cylinderDeltaT_div_spectralTimeStep`,
   `Papers.arxiv_2510_07549.reynolds_samples_in_interval`.
-* Section 4.4 (`\label{cylin_data}`, Figs. 4–5, `main.tex` lines 685–720):
+* Section 4.4 (`Eq. (33)`, Figs. 4–5, `main.tex` lines 685–720):
   `Papers.arxiv_2510_07549.cylinderMemorySteps`,
   `Papers.arxiv_2510_07549.cylinderRecurrentSteps`,
   `Papers.arxiv_2510_07549.cylinderBurstLength`,
@@ -151,7 +151,7 @@ Dongbin Xiu, *Targeted Digital Twin via Flow Map Learning and Its Application to
   `Papers.arxiv_2510_07549.CyclicLRSchedule.eval`,
   `Papers.arxiv_2510_07549.cylinderCyclicLR`, `Papers.arxiv_2510_07549.cyclicLR_bounds`,
   `Papers.arxiv_2510_07549.cyclicLR_pos`, `Papers.arxiv_2510_07549.decayFactor_lt_one`.
-* Section 4.6 (`\label{tab:spec}`, Figs. 6–14, `main.tex` lines 738–958):
+* Section 4.6 (Table 1, Figs. 6–16, `main.tex` lines 738–958):
   `Papers.arxiv_2510_07549.synchronizedPhysicalTime`,
   `Papers.arxiv_2510_07549.test1_1_physicalTimeWindow`,
   `Papers.arxiv_2510_07549.test1_2_physicalTimeWindow`,
@@ -178,7 +178,7 @@ Dongbin Xiu, *Targeted Digital Twin via Flow Map Learning and Its Application to
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -186,8 +186,8 @@ namespace Papers.arxiv_2510_07549
 
 /-! ### 1. Trajectory Generation Constants and Reynolds Sampling Range (Section 4.3) -/
 
-/-- Reynolds number sampling interval $I_P = (100, 2000)$ (`\label{Re}`, `main.tex` line 670). -/
-def reynoldsSamplingInterval : Set ℝ := Set.Ioo 100 2000
+/-- Reynolds number sampling interval $I_P = (100, 2000)$ (`Eq. (31)`, `main.tex` line 670). -/
+@[expose] def reynoldsSamplingInterval : Set ℝ := Set.Ioo 100 2000
 
 /-- Definitional unfolding of `reynoldsSamplingInterval`. -/
 theorem reynoldsSamplingInterval_def : reynoldsSamplingInterval = Set.Ioo 100 2000 := rfl
@@ -198,7 +198,7 @@ theorem mem_reynoldsSamplingInterval_iff (Re : ℝ) :
   Iff.rfl
 
 /-- Number of full digital twin simulations $N_{\mathrm{sim}} = 7{,}800$ (`main.tex` line 672). -/
-def cylinderNumSims : ℕ := 7800
+@[expose] def cylinderNumSims : ℕ := 7800
 
 /-- Definitional unfolding of `cylinderNumSims`. -/
 theorem cylinderNumSims_def : cylinderNumSims = 7800 := rfl
@@ -207,7 +207,7 @@ theorem cylinderNumSims_def : cylinderNumSims = 7800 := rfl
 theorem cylinderNumSims_eq : cylinderNumSims = 7800 := rfl
 
 /-- Constant QoI sampling time step $\Delta t = 0.1 = 1 / 10$ (`main.tex` line 677). -/
-def cylinderDeltaT : ℝ := 1 / 10
+@[expose] def cylinderDeltaT : ℝ := 1 / 10
 
 /-- Definitional unfolding of `cylinderDeltaT`. -/
 theorem cylinderDeltaT_def : cylinderDeltaT = 1 / 10 := rfl
@@ -221,8 +221,8 @@ theorem cylinderDeltaT_pos : 0 < cylinderDeltaT := by
   norm_num
 
 /-- Number of forward QoI recording steps $N_{\mathrm{step}} = 2{,}000$ per trajectory
-(`\label{cylin_traj}`, `main.tex` line 677). -/
-def cylinderNumSteps : ℕ := 2000
+(`Eq. (32)`, `main.tex` line 677). -/
+@[expose] def cylinderNumSteps : ℕ := 2000
 
 /-- Definitional unfolding of `cylinderNumSteps`. -/
 theorem cylinderNumSteps_def : cylinderNumSteps = 2000 := rfl
@@ -231,7 +231,7 @@ theorem cylinderNumSteps_def : cylinderNumSteps = 2000 := rfl
 theorem cylinderNumSteps_eq : cylinderNumSteps = 2000 := rfl
 
 /-- Physical time horizon $T = 200$ of each training trajectory (`main.tex` line 672). -/
-def cylinderPhysicalHorizon : ℝ := 200
+@[expose] def cylinderPhysicalHorizon : ℝ := 200
 
 /-- Definitional unfolding of `cylinderPhysicalHorizon`. -/
 theorem cylinderPhysicalHorizon_def : cylinderPhysicalHorizon = 200 := rfl
@@ -241,7 +241,7 @@ theorem cylinderPhysicalHorizon_eq : cylinderPhysicalHorizon = 200 := rfl
 
 /-- Explicit parameter dimension $n_\gamma = 0$ ($\gamma = \emptyset$), treating $Re$ as a hidden
 parameter (`main.tex` line 675). -/
-def cylinderExplicitParamDim : ℕ := 0
+@[expose] def cylinderExplicitParamDim : ℕ := 0
 
 /-- Definitional unfolding of `cylinderExplicitParamDim`. -/
 theorem cylinderExplicitParamDim_def : cylinderExplicitParamDim = 0 := rfl
@@ -251,7 +251,7 @@ theorem cylinderExplicitParamDim_eq : cylinderExplicitParamDim = 0 := rfl
 
 /-- Parameter partition for the cylinder experiments (`N_p = 1` for $Re$, `N_q = 0`, `n_γ = 0`,
 `n_hat = 1`), discarding $Re$ from the explicit parameter vector. -/
-def cylinderParamPartition :
+@[expose] def cylinderParamPartition :
     ParameterPartition 1 0 cylinderExplicitParamDim 1 :=
   emptyExplicitPartition 1 0
 
@@ -301,7 +301,7 @@ theorem reynolds_samples_in_interval :
 /-! ### 2. Training Bursts and Dataset Cardinalities (Section 4.4) -/
 
 /-- Memory step parameter $n_M = 49$ (`main.tex` line 687). -/
-def cylinderMemorySteps : ℕ := 49
+@[expose] def cylinderMemorySteps : ℕ := 49
 
 /-- Definitional unfolding of `cylinderMemorySteps`. -/
 theorem cylinderMemorySteps_def : cylinderMemorySteps = 49 := rfl
@@ -310,7 +310,7 @@ theorem cylinderMemorySteps_def : cylinderMemorySteps = 49 := rfl
 theorem cylinderMemorySteps_eq : cylinderMemorySteps = 49 := rfl
 
 /-- Multi-step recurrent loss horizon $n_R = 10$ (`main.tex` line 687). -/
-def cylinderRecurrentSteps : ℕ := 10
+@[expose] def cylinderRecurrentSteps : ℕ := 10
 
 /-- Definitional unfolding of `cylinderRecurrentSteps`. -/
 theorem cylinderRecurrentSteps_def : cylinderRecurrentSteps = 10 := rfl
@@ -319,7 +319,7 @@ theorem cylinderRecurrentSteps_def : cylinderRecurrentSteps = 10 := rfl
 theorem cylinderRecurrentSteps_eq : cylinderRecurrentSteps = 10 := rfl
 
 /-- Training burst length $n_L = (n_M + 1) + n_R$ (`main.tex` line 687). -/
-def cylinderBurstLength : ℕ := burstLength cylinderMemorySteps cylinderRecurrentSteps
+@[expose] def cylinderBurstLength : ℕ := burstLength cylinderMemorySteps cylinderRecurrentSteps
 
 /-- Definitional unfolding of `cylinderBurstLength`. -/
 theorem cylinderBurstLength_def :
@@ -351,7 +351,7 @@ theorem cylinderBurstTimeSpan_eq :
   norm_num
 
 /-- Number of bursts $n_B = 10$ sampled per trajectory in Case 1 (`main.tex` line 693). -/
-def case1BurstsPerSim : ℕ := 10
+@[expose] def case1BurstsPerSim : ℕ := 10
 
 /-- Definitional unfolding of `case1BurstsPerSim`. -/
 theorem case1BurstsPerSim_def : case1BurstsPerSim = 10 := rfl
@@ -360,7 +360,7 @@ theorem case1BurstsPerSim_def : case1BurstsPerSim = 10 := rfl
 theorem case1BurstsPerSim_eq : case1BurstsPerSim = 10 := rfl
 
 /-- Number of bursts $n_B = 20$ sampled per trajectory in Case 2 (`main.tex` line 693). -/
-def case2BurstsPerSim : ℕ := 20
+@[expose] def case2BurstsPerSim : ℕ := 20
 
 /-- Definitional unfolding of `case2BurstsPerSim`. -/
 theorem case2BurstsPerSim_def : case2BurstsPerSim = 20 := rfl
@@ -370,7 +370,7 @@ theorem case2BurstsPerSim_eq : case2BurstsPerSim = 20 := rfl
 
 /-- Total Case 1 training burst count $N_{\mathrm{data}} = n_B N_{\mathrm{sim}}$
 (`main.tex` line 693). -/
-def case1TotalBursts : ℕ := case1BurstsPerSim * cylinderNumSims
+@[expose] def case1TotalBursts : ℕ := case1BurstsPerSim * cylinderNumSims
 
 /-- Definitional unfolding of `case1TotalBursts`. -/
 theorem case1TotalBursts_def : case1TotalBursts = case1BurstsPerSim * cylinderNumSims := rfl
@@ -381,7 +381,7 @@ theorem case1TotalBursts_eq : case1TotalBursts = 78000 := by
 
 /-- Total Case 2 training burst count $N_{\mathrm{data}} = n_B N_{\mathrm{sim}}$
 (`main.tex` line 693). -/
-def case2TotalBursts : ℕ := case2BurstsPerSim * cylinderNumSims
+@[expose] def case2TotalBursts : ℕ := case2BurstsPerSim * cylinderNumSims
 
 /-- Definitional unfolding of `case2TotalBursts`. -/
 theorem case2TotalBursts_def : case2TotalBursts = case2BurstsPerSim * cylinderNumSims := rfl
@@ -393,7 +393,7 @@ theorem case2TotalBursts_eq : case2TotalBursts = 156000 := by
 /-- Concrete Case 1 QoI trajectory archive (`n_v = 2`, `n_γ = 0`, `N_sim = 7800`,
 `N_step = 2000`) recording oscillatory drag and lift time histories across the simulation
 ensemble. -/
-def case1SampleTrajectoryArchive :
+@[expose] def case1SampleTrajectoryArchive :
     TrajectoryArchive 2 cylinderExplicitParamDim cylinderNumSims cylinderNumSteps where
   trajectories j step :=
     let t := timeGrid cylinderDeltaT step.val
@@ -437,7 +437,7 @@ theorem case1BurstOffset_bound (_s : Fin cylinderNumSims) (b : Fin case1BurstsPe
 /-- Concrete Case 1 burst training archive (`n_v = 2`, `n_M = 49`, `n_R = 10`, `n_γ = 0`,
 `n_B = 10`, `N_sim = 7800`, total `78,000` bursts of length `60`) extracted from
 `case1SampleTrajectoryArchive`. -/
-def case1SampleBurstArchive :
+@[expose] def case1SampleBurstArchive :
     BurstArchive 2 cylinderMemorySteps cylinderRecurrentSteps cylinderExplicitParamDim
       case1BurstsPerSim cylinderNumSims :=
   extractBurstArchive case1SampleTrajectoryArchive cylinderMemorySteps cylinderRecurrentSteps
@@ -472,7 +472,7 @@ theorem case1SampleBurstArchive_totalCount :
 
 /-- Concrete Case 2 QoI trajectory archive (`n_v = 61`, `n_γ = 0`, `N_sim = 7800`,
 `N_step = 2000`) recording $N = 30$ surface-pressure Fourier modes across the ensemble. -/
-def case2SampleTrajectoryArchive :
+@[expose] def case2SampleTrajectoryArchive :
     TrajectoryArchive (2 * cylinderPressureModes + 1) cylinderExplicitParamDim
       cylinderNumSims cylinderNumSteps where
   trajectories j step :=
@@ -510,7 +510,7 @@ theorem case2BurstOffset_bound (_s : Fin cylinderNumSims) (b : Fin case2BurstsPe
 /-- Concrete Case 2 burst training archive (`n_v = 61`, `n_M = 49`, `n_R = 10`, `n_γ = 0`,
 `n_B = 20`, `N_sim = 7800`, total `156,000` bursts of length `60`) extracted from
 `case2SampleTrajectoryArchive`. -/
-def case2SampleBurstArchive :
+@[expose] def case2SampleBurstArchive :
     BurstArchive (2 * cylinderPressureModes + 1) cylinderMemorySteps cylinderRecurrentSteps
       cylinderExplicitParamDim case2BurstsPerSim cylinderNumSims :=
   extractBurstArchive case2SampleTrajectoryArchive cylinderMemorySteps cylinderRecurrentSteps
@@ -547,7 +547,7 @@ theorem case2SampleBurstArchive_totalCount :
 
 /-- Canonical non-degenerate `m`-to-`n` affine layer with positive harmonic weights
 $W_{i,j} = 1 / (i + j + 1)$ and biases $b_i = 1 / (i + 1)$. -/
-def canonicalAffineLayer (m n : ℕ) : NeuralNetwork.AffineLayer m n where
+@[expose] def canonicalAffineLayer (m n : ℕ) : NeuralNetwork.AffineLayer m n where
   weight := Matrix.of fun i j ↦ 1 / (((i : ℕ) + (j : ℕ) + 1 : ℕ) : ℝ)
   bias := fun i ↦ 1 / (((i : ℕ) + 1 : ℕ) : ℝ)
 
@@ -568,7 +568,7 @@ theorem canonicalAffineLayer_bias (m n : ℕ) (i : Fin n) :
 /-- Concrete feedforward neural network `tdt1Network` for Case 1 (`main.tex` line 726, Fig. 2)
 with layer widths `[100, 50, 50, 50, 50, 50, 2]`: input dimension `(49 + 1) * 2 = 100`, five
 hidden layers of width `50`, and output dimension `2`. -/
-def tdt1Network : NeuralNetwork.ANN where
+@[expose] def tdt1Network : NeuralNetwork.ANN where
   inDim := 100
   outDim := 2
   chain :=
@@ -632,7 +632,7 @@ theorem tdt1Network_paramCount : tdt1Network.paramCount = 15352 := by
     NeuralNetwork.ANNChain.paramCount_cons, NeuralNetwork.ANNChain.paramCount_single]
 
 /-- `NeuralTDT` wrapper for Case 1 (`n_v = 2`, `n_M = 49`, `n_γ = 0`) backed by `tdt1Network`. -/
-def tdt1NeuralTDT : NeuralTDT 2 49 0 where
+@[expose] def tdt1NeuralTDT : NeuralTDT 2 49 0 where
   net := tdt1Network
   inDim_eq := rfl
   outDim_eq := rfl
@@ -668,7 +668,7 @@ theorem tdt1_rollout_eq_recurrentRollout
 /-- Concrete feedforward neural network `tdt2Network` for Case 2 (`main.tex` line 728, Fig. 2)
 with layer widths `[3050, 256, 64, 64, 64, 64, 61]`: input dimension `(49 + 1) * 61 = 3050`,
 five hidden layers `[256, 64, 64, 64, 64]`, and output dimension `61`. -/
-def tdt2Network : NeuralNetwork.ANN where
+@[expose] def tdt2Network : NeuralNetwork.ANN where
   inDim := 3050
   outDim := 61
   chain :=
@@ -732,7 +732,7 @@ theorem tdt2Network_paramCount : tdt2Network.paramCount = 813949 := by
     NeuralNetwork.ANNChain.paramCount_cons, NeuralNetwork.ANNChain.paramCount_single]
 
 /-- `NeuralTDT` wrapper for Case 2 (`n_v = 61`, `n_M = 49`, `n_γ = 0`) backed by `tdt2Network`. -/
-def tdt2NeuralTDT : NeuralTDT 61 49 0 where
+@[expose] def tdt2NeuralTDT : NeuralTDT 61 49 0 where
   net := tdt2Network
   inDim_eq := rfl
   outDim_eq := rfl
@@ -795,7 +795,7 @@ structure CyclicLRSchedule where
 
 /-- Triangular cycle phase factor in `[0, 1]` at iteration `step` with half-cycle step size
 `cycleLen` (returning `0` when `cycleLen = 0`). -/
-def cyclicTriangularPhase (step cycleLen : ℕ) : ℝ :=
+@[expose] def cyclicTriangularPhase (step cycleLen : ℕ) : ℝ :=
   if cycleLen = 0 then 0
   else 1 - |((step % (2 * cycleLen) : ℕ) : ℝ) / (cycleLen : ℝ) - 1|
 
@@ -840,7 +840,7 @@ theorem cyclicTriangularPhase_le_one (step cycleLen : ℕ) :
 
 /-- Learning rate evaluated at optimization iteration `step` with half-cycle step size
 `cycleLen`. -/
-def CyclicLRSchedule.eval (sched : CyclicLRSchedule) (step cycleLen : ℕ) : ℝ :=
+@[expose] def CyclicLRSchedule.eval (sched : CyclicLRSchedule) (step cycleLen : ℕ) : ℝ :=
   sched.lrBase +
     (sched.lrMax - sched.lrBase) * cyclicTriangularPhase step cycleLen * sched.decayFactor ^ step
 
@@ -861,7 +861,7 @@ theorem CyclicLRSchedule.eval_apply (sched : CyclicLRSchedule) (step cycleLen : 
 /-- Concrete Adam cyclic learning rate schedule used to train `tDT-1` and `tDT-2`
 (`main.tex` line 732): `lrBase = 1e-7`, `lrMax = 1e-3`, `decayFactor = 999997 / 1000000`,
 `batchSize = 64`, `numEpochs = 3000`. -/
-def cylinderCyclicLR : CyclicLRSchedule := {}
+@[expose] def cylinderCyclicLR : CyclicLRSchedule := {}
 
 /-- Definitional unfolding of `cylinderCyclicLR`. -/
 theorem cylinderCyclicLR_def :
@@ -932,7 +932,7 @@ theorem decayFactor_lt_one : cylinderCyclicLR.decayFactor < 1 := by
 /-- Synchronized full-DT physical time $\hat{t} = \hat{t}_0 + t$ corresponding to post-memory
 tDT rollout elapsed time $t$ after loading an initial history window ending at $\hat{t}_0$
 (`main.tex` lines 740–752). -/
-def synchronizedPhysicalTime (tHat₀ t : ℝ) : ℝ := tHat₀ + t
+@[expose] def synchronizedPhysicalTime (tHat₀ t : ℝ) : ℝ := tHat₀ + t
 
 /-- Definitional unfolding of `synchronizedPhysicalTime`. -/
 theorem synchronizedPhysicalTime_def (tHat₀ t : ℝ) :
@@ -1019,7 +1019,7 @@ theorem test2_2_physicalTimeWindow :
   · rw [synchronizedPhysicalTime_image_Icc]; norm_num
 
 /-- Non-dimensional Strouhal number $St = \hat{f} L / U_\infty$ (`main.tex` line 752). -/
-def strouhalNumber (freq L U_inf : ℝ) : ℝ := freq * L / U_inf
+@[expose] def strouhalNumber (freq L U_inf : ℝ) : ℝ := freq * L / U_inf
 
 /-- Definitional unfolding of `strouhalNumber`. -/
 theorem strouhalNumber_def (freq L U_inf : ℝ) :
@@ -1043,8 +1043,8 @@ theorem strouhalNumber_nonDimCylinderFlow (freq ν : ℝ) (hν : 0 < ν) :
   simp [strouhalNumber_apply]
 
 /-- Top four dominating lift frequencies (`0.247`, `0.028`, `0.467`, `0.302`) from the full CFD
-simulation in Table 1 (`\label{tab:spec}`, `main.tex` line 799). -/
-def fullCFDFrequencies : Fin 4 → ℝ := ![0.247, 0.028, 0.467, 0.302]
+simulation in Table 1 (Fig. 9, `main.tex` line 799). -/
+@[expose] def fullCFDFrequencies : Fin 4 → ℝ := ![0.247, 0.028, 0.467, 0.302]
 
 /-- Definitional unfolding of `fullCFDFrequencies`. -/
 theorem fullCFDFrequencies_def :
@@ -1055,8 +1055,8 @@ theorem fullCFDFrequencies_apply (i : Fin 4) :
     fullCFDFrequencies i = (![0.247, 0.028, 0.467, 0.302] : Fin 4 → ℝ) i := rfl
 
 /-- Top four dominating lift frequencies (`0.247`, `0.027`, `0.467`, `0.302`) predicted by `tDT-1`
-in Table 1 (`\label{tab:spec}`, `main.tex` line 800). -/
-def fmlPredFrequencies : Fin 4 → ℝ := ![0.247, 0.027, 0.467, 0.302]
+in Table 1 (Fig. 9, `main.tex` line 800). -/
+@[expose] def fmlPredFrequencies : Fin 4 → ℝ := ![0.247, 0.027, 0.467, 0.302]
 
 /-- Definitional unfolding of `fmlPredFrequencies`. -/
 theorem fmlPredFrequencies_def :
@@ -1067,7 +1067,7 @@ theorem fmlPredFrequencies_apply (i : Fin 4) :
     fmlPredFrequencies i = (![0.247, 0.027, 0.467, 0.302] : Fin 4 → ℝ) i := rfl
 
 /-- Exact 3-significant-digit agreement between `tDT-1` and full CFD on frequency ranks 1, 3, and 4
-in Table 1 (`\label{tab:spec}`, `main.tex` lines 798–800). -/
+in Table 1 (Fig. 9, `main.tex` lines 798–800). -/
 theorem table_spec_exact_ranks_1_3_4 :
     fullCFDFrequencies 0 = fmlPredFrequencies 0 ∧
     fullCFDFrequencies 2 = fmlPredFrequencies 2 ∧
@@ -1076,7 +1076,7 @@ theorem table_spec_exact_ranks_1_3_4 :
   norm_num
 
 /-- Uniform absolute frequency discrepancy bound `≤ 10⁻³` across all four dominating modes in
-Table 1 (`\label{tab:spec}`, `main.tex` lines 798–800). -/
+Table 1 (Fig. 9, `main.tex` lines 798–800). -/
 theorem table_spec_max_abs_error :
     ∀ i : Fin 4, |fullCFDFrequencies i - fmlPredFrequencies i| ≤ 1 / 1000 := by
   intro i
@@ -1085,7 +1085,7 @@ theorem table_spec_max_abs_error :
 /-- Surface pressure $L^2([-\pi, \pi])$ error
 $e_2 = \left(\int_{-\pi}^{\pi} (p_{\mathrm{pred}}(\theta) - p_{\mathrm{ref}}(\theta))^2
 \,d\theta\right)^{1/2}$ (`main.tex` line 862). -/
-def surfacePressureL2Error (pPred pRef : ℝ → ℝ) : ℝ :=
+@[expose] def surfacePressureL2Error (pPred pRef : ℝ → ℝ) : ℝ :=
   Real.sqrt (∫ θ in (-Real.pi)..Real.pi, (pPred θ - pRef θ) ^ 2)
 
 /-- Definitional unfolding of `surfacePressureL2Error`. -/
@@ -1440,6 +1440,19 @@ theorem benchmarkSurfacePressure_l2Error_zero_sq :
     norm_num
   rw [hsum]
   ring
+
+attribute [nolint defsWithUnderscore]
+  reynoldsSamplingInterval cylinderNumSims cylinderDeltaT cylinderNumSteps
+  cylinderPhysicalHorizon cylinderExplicitParamDim cylinderParamPartition
+  cylinderMemorySteps cylinderRecurrentSteps cylinderBurstLength
+  case1BurstsPerSim case2BurstsPerSim case1TotalBursts case2TotalBursts
+  case1SampleTrajectoryArchive case1SampleBurstArchive
+  case2SampleTrajectoryArchive case2SampleBurstArchive
+  canonicalAffineLayer tdt1Network tdt1NeuralTDT tdt2Network tdt2NeuralTDT
+  CyclicLRSchedule.lrBase CyclicLRSchedule.lrMax CyclicLRSchedule.decayFactor
+  CyclicLRSchedule.batchSize CyclicLRSchedule.numEpochs cyclicTriangularPhase
+  CyclicLRSchedule.eval cylinderCyclicLR synchronizedPhysicalTime
+  strouhalNumber fullCFDFrequencies fmlPredFrequencies surfacePressureL2Error
 
 end Papers.arxiv_2510_07549
 

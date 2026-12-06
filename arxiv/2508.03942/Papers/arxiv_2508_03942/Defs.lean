@@ -59,16 +59,14 @@ and the explicit affine flows `F_±` along with their differentiation and switch
 ## Source correspondence
 
 - Compiled source `main.tex` (`arXiv:2508.03942`), Section 2
-  (`\label{sec:spfs}`, Eqs. `\eqref{eq:s1}`–`\eqref{main:TS}`, Assumptions
-  `\ref{ass:fast:stable}`–`\ref{ass:trans}`) and Section 3 (`\label{sec:reslom}`, Eqs.
-  `\eqref{eq:blow_up}`–`\eqref{eq:tanpoints}`).
+  (Eqs. (4)–(10), Assumptions 1–3) and Section 3 (Eqs. (16)–(43)).
 
 ## Formalization notes
 
-- In `main.tex:837` (Eq. `\eqref{proof:rep:switch:hpm}`), the switching function along the truncated
-  flow is printed with `+ h_y^0 [g_y^0]^{-1} [e^{t g_y^0} - I][y - y_{sl,±}]`; because
+- In `main.tex:837` (Eq. (55)), the switching function along the truncated flow is printed with
+  `+ h_y^0 [g_y^0]^{-1} [e^{t g_y^0} - I][y - y_{sl,±}]`; because
   `ℋ₀ = {h_{rd,x}^0 x - h_y^0 [g_y^0]^{-1} y = 0}`, the exact sign is minus, matching the derivative
-  formula `\eqref{proof:rep:switch:hprime0}` at `main.tex:841`.
+  formula Eq. (56) at `main.tex:841`.
   See `Papers/arxiv_2508_03942/README.md`.
 -/
 
@@ -179,7 +177,7 @@ theorem gyInv_gy₀ (L : LinearizedSlowFast E F) (y : F) : L.gyInv (L.gy₀ y) =
   exact gyInvEquiv_symm_apply_apply L.gy₀ L.gy₀_hurwitz y
 
 /-- Reduced switching differential `h_{rd,x}^0 = h_x^0 - h_y^0 [g_y^0]^{-1} g_x^0`
-(Eq. `\eqref{eq:hred}`). -/
+(Eq. (23)). -/
 noncomputable def hrdx₀ (L : LinearizedSlowFast E F) : E →L[ℝ] ℝ :=
   L.hx₀ - L.hy₀.comp (L.gyInv.comp L.gx₀)
 
@@ -193,12 +191,12 @@ theorem hrdx₀_apply (L : LinearizedSlowFast E F) (x : E) :
   dsimp [hrdx₀]; simp [sub_apply]
 
 /-- Positive-side slow-manifold offset `y_{sl,+} = [g_y^0]^{-1} g_x^0 f_+^0`
-(Eq. `\eqref{eq:slowman}`). -/
+(Eq. (38)). -/
 noncomputable def yslPlus (L : LinearizedSlowFast E F) : F :=
   L.gyInv (L.gx₀ L.fPlus₀)
 
 /-- Negative-side slow-manifold offset `y_{sl,-} = [g_y^0]^{-1} g_x^0 f_-^0`
-(Eq. `\eqref{eq:slowman}`). -/
+(Eq. (38)). -/
 noncomputable def yslMinus (L : LinearizedSlowFast E F) : F :=
   L.gyInv (L.gx₀ L.fMinus₀)
 
@@ -208,18 +206,18 @@ theorem yslPlus_def (L : LinearizedSlowFast E F) : L.yslPlus = L.gyInv (L.gx₀ 
 theorem yslMinus_def (L : LinearizedSlowFast E F) : L.yslMinus = L.gyInv (L.gx₀ L.fMinus₀) := by
   dsimp [yslMinus]
 
-/-- Positive-side tangency level `T_+ = h_x^0 f_+^0` (Eq. `\eqref{main:TS}`). -/
+/-- Positive-side tangency level `T_+ = h_x^0 f_+^0` (Eq. (10)). -/
 def TPlus (L : LinearizedSlowFast E F) : ℝ := L.hx₀ L.fPlus₀
 
-/-- Negative-side tangency level `T_- = h_x^0 f_-^0` (Eq. `\eqref{main:TS}`). -/
+/-- Negative-side tangency level `T_- = h_x^0 f_-^0` (Eq. (10)). -/
 def TMinus (L : LinearizedSlowFast E F) : ℝ := L.hx₀ L.fMinus₀
 
 /-- Positive-side slow-manifold level `S_+ = h_y^0 [g_y^0]^{-1} g_x^0 f_+^0`
-(Eq. `\eqref{main:TS}`). -/
+(Eq. (10)). -/
 noncomputable def SPlus (L : LinearizedSlowFast E F) : ℝ := L.hy₀ L.yslPlus
 
 /-- Negative-side slow-manifold level `S_- = h_y^0 [g_y^0]^{-1} g_x^0 f_-^0`
-(Eq. `\eqref{main:TS}`). -/
+(Eq. (10)). -/
 noncomputable def SMinus (L : LinearizedSlowFast E F) : ℝ := L.hy₀ L.yslMinus
 
 theorem TPlus_def (L : LinearizedSlowFast E F) : L.TPlus = L.hx₀ L.fPlus₀ := by
@@ -270,7 +268,7 @@ theorem hrdx₀_ne_zero (L : LinearizedSlowFast E F) : L.hrdx₀ ≠ 0 := by
   simp [h0] at this
 
 /-- Reduced Filippov sliding weight `α_{rd}^0 = -h_{rd,x}^0 f_+^0 / h_{rd,x}^0(f_-^0 - f_+^0)`
-(Eq. `\eqref{eq:alpha}`). -/
+(Eq. (32)). -/
 noncomputable def alphaRd (L : LinearizedSlowFast E F) : ℝ :=
   1 - ODE.filippovWeight L.hrdx₀.toLinearMap L.fPlus₀ L.fMinus₀
 
@@ -290,7 +288,7 @@ theorem alphaRd_mem_Ioo (L : LinearizedSlowFast E F) : L.alphaRd ∈ Ioo 0 1 := 
   exact ⟨by linarith, by linarith⟩
 
 /-- Reduced Filippov sliding vector field `f_{rd,s}^0 = f_+^0 + α_{rd}^0 (f_-^0 - f_+^0)`
-(Eqs. `\eqref{reduced:sliding}`, `\eqref{eq:slRf}`). -/
+(Eqs. (9), (31)). -/
 noncomputable def frds₀ (L : LinearizedSlowFast E F) : E :=
   ODE.filippovSlidingVec L.hrdx₀.toLinearMap L.fPlus₀ L.fMinus₀
 
@@ -302,7 +300,7 @@ theorem frds₀_eq (L : LinearizedSlowFast E F) :
 theorem hrdx₀_frds₀_eq_zero (L : LinearizedSlowFast E F) : L.hrdx₀ L.frds₀ = 0 :=
   L.reduced_sliding.isFilippovSliding.map_filippovSlidingVec_eq_zero
 
-/-- The repelling sliding regime `S_- < T_- < T_+ < S_+` (Eq. `\eqref{full:rep:slidingFT}`). -/
+/-- The repelling sliding regime `S_- < T_- < T_+ < S_+` (Eq. (52)). -/
 def IsRepellingSlidingCase (L : LinearizedSlowFast E F) : Prop :=
   L.SMinus < L.TMinus ∧ L.TMinus < L.TPlus ∧ L.TPlus < L.SPlus
 
@@ -311,7 +309,7 @@ theorem isRepellingSlidingCase_def (L : LinearizedSlowFast E F) :
   dsimp [IsRepellingSlidingCase]
 
 /-- Switching functional `H(x, y) = h_{rd,x}^0 x - h_y^0 [g_y^0]^{-1} y` in moving fast
-coordinates `y_{new} = -g_y^0 y_{old} - g_x^0 x` (Eq. `\eqref{eq:slfxy}`). -/
+coordinates `y_{new} = -g_y^0 y_{old} - g_x^0 x` (Eq. (37)). -/
 noncomputable def switchFun (L : LinearizedSlowFast E F) (x : E) (y : F) : ℝ :=
   L.hrdx₀ x - L.hy₀ (L.gyInv y)
 
@@ -341,12 +339,12 @@ def H0yPlus (L : LinearizedSlowFast E F) : Set F :=
   {y | L.TPlus ≤ L.hy₀ y}
 
 /-- Repelling sliding segment `ℋ_{0,su} = {(x, y) ∈ ℋ₀ : h_y^0 y ∈ [T_-, T_+]}`
-(Corollary `\ref{thm:reach}`). -/
+(Corollary 2). -/
 def H0su (L : LinearizedSlowFast E F) : Set (E × F) :=
   {p ∈ L.H0 | L.TMinus ≤ L.hy₀ p.2 ∧ L.hy₀ p.2 ≤ L.TPlus}
 
 /-- Tangency subspaces `ℋ_{tan,±} = {(x, y) ∈ ℋ₀ : h_y^0 y = T_±}`
-(Eq. `\eqref{eq:tanpoints}`). -/
+(Eq. (43)). -/
 def HtanPlus (L : LinearizedSlowFast E F) : Set (E × F) :=
   {p ∈ L.H0 | L.hy₀ p.2 = L.TPlus}
 
@@ -359,21 +357,21 @@ def HtanMinus (L : LinearizedSlowFast E F) : Set (E × F) :=
 noncomputable def projP (L : LinearizedSlowFast E F) (p : E × F) : ℝ × ℝ :=
   (L.switchFun p.1 p.2, L.hy₀ p.2)
 
-/-- Slow-variable flow `X_+^t(x) = x + t f_+^0` of `F_+` (Eq. `\eqref{eq:flow}`). -/
+/-- Slow-variable flow `X_+^t(x) = x + t f_+^0` of `F_+` (Eq. (53)). -/
 def flowXPlus (L : LinearizedSlowFast E F) (t : ℝ) (x : E) : E :=
   x + t • L.fPlus₀
 
-/-- Slow-variable flow `X_-^t(x) = x + t f_-^0` of `F_-` (Eq. `\eqref{eq:flow}`). -/
+/-- Slow-variable flow `X_-^t(x) = x + t f_-^0` of `F_-` (Eq. (53)). -/
 def flowXMinus (L : LinearizedSlowFast E F) (t : ℝ) (x : E) : E :=
   x + t • L.fMinus₀
 
 /-- Fast-variable flow `Y_+^t(y) = y_{sl,+} + e^{t g_y^0}(y - y_{sl,+})` of `F_+`
-(Eq. `\eqref{eq:flow}`). -/
+(Eq. (53)). -/
 noncomputable def flowYPlus (L : LinearizedSlowFast E F) (t : ℝ) (y : F) : F :=
   L.yslPlus + NormedSpace.exp (t • L.gy₀) (y - L.yslPlus)
 
 /-- Fast-variable flow `Y_-^t(y) = y_{sl,-} + e^{t g_y^0}(y - y_{sl,-})` of `F_-`
-(Eq. `\eqref{eq:flow}`). -/
+(Eq. (53)). -/
 noncomputable def flowYMinus (L : LinearizedSlowFast E F) (t : ℝ) (y : F) : F :=
   L.yslMinus + NormedSpace.exp (t • L.gy₀) (y - L.yslMinus)
 
@@ -430,13 +428,13 @@ theorem hasDerivAt_flowYMinus (L : LinearizedSlowFast E F) (y : F) (t : ℝ) :
   simpa [flowYMinus, hval] using happ.const_add L.yslMinus
 
 /-- Switching function `h_+(t; y)` along a trajectory of `F_+` starting in `ℋ₀`
-(Eq. `\eqref{proof:rep:switch:hpm}`). -/
+(Eq. (55)). -/
 noncomputable def switchAlongPlus (L : LinearizedSlowFast E F) (t : ℝ) (y : F) : ℝ :=
   t * L.hrdx₀ L.fPlus₀ -
     L.hy₀ (L.gyInv ((NormedSpace.exp (t • L.gy₀) - 1) (y - L.yslPlus)))
 
 /-- Switching function `h_-(t; y)` along a trajectory of `F_-` starting in `ℋ₀`
-(Eq. `\eqref{proof:rep:switch:hpm}`). -/
+(Eq. (55)). -/
 noncomputable def switchAlongMinus (L : LinearizedSlowFast E F) (t : ℝ) (y : F) : ℝ :=
   t * L.hrdx₀ L.fMinus₀ -
     L.hy₀ (L.gyInv ((NormedSpace.exp (t • L.gy₀) - 1) (y - L.yslMinus)))
@@ -621,7 +619,7 @@ end LinearizedSlowFast
 
 /-- Nonlinear slow-fast Filippov ODE system `\dot x = f_±(x, y, ε)`, `ε \dot y = g(x, y, ε)`
 with switching function `h(x, y, ε)` and slow-manifold equilibrium map `y_c(x)` near a point
-`(x₀, y_c(x₀)) ∈ ℋ_rd = ℋ₀ ∩ ℳ₀` (Section 2, Eq. `\eqref{eq:s1}`). -/
+`(x₀, y_c(x₀)) ∈ ℋ_rd = ℋ₀ ∩ ℳ₀` (Section 2, Eq. (4)). -/
 structure SlowFastFilippovSystem (E F : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [NormedAddCommGroup F] [InnerProductSpace ℝ F]
     [FiniteDimensional ℝ F] where
@@ -644,7 +642,7 @@ structure SlowFastFilippovSystem (E F : Type*) [NormedAddCommGroup E] [InnerProd
   /-- Base point membership `(x₀, y_c(x₀), 0) ∈ U`. -/
   mem_U : (x₀, yc x₀, 0) ∈ U
   /-- Slow-manifold equilibrium equation `g(x₀, y_c(x₀), 0) = 0`
-  (Eq. `\eqref{ass:fast:equilibrium}`). -/
+  (Eq. (5)). -/
   g_yc_zero : g x₀ (yc x₀) 0 = 0
   /-- Switching-manifold equation `h(x₀, y_c(x₀), 0) = 0` (`(x₀, y_c(x₀)) ∈ ℋ_rd`). -/
   h_yc_zero : h x₀ (yc x₀) 0 = 0
@@ -687,33 +685,27 @@ noncomputable def toLinearized (S : SlowFastFilippovSystem E F) : LinearizedSlow
 
 @[simp]
 theorem toLinearized_fPlus₀ (S : SlowFastFilippovSystem E F) :
-    S.toLinearized.fPlus₀ = S.fPlus S.x₀ (S.yc S.x₀) 0 := by
-  dsimp [toLinearized]
+    S.toLinearized.fPlus₀ = S.fPlus S.x₀ (S.yc S.x₀) 0 := by rfl
 
 @[simp]
 theorem toLinearized_fMinus₀ (S : SlowFastFilippovSystem E F) :
-    S.toLinearized.fMinus₀ = S.fMinus S.x₀ (S.yc S.x₀) 0 := by
-  dsimp [toLinearized]
+    S.toLinearized.fMinus₀ = S.fMinus S.x₀ (S.yc S.x₀) 0 := by rfl
 
 @[simp]
 theorem toLinearized_gx₀ (S : SlowFastFilippovSystem E F) :
-    S.toLinearized.gx₀ = fderiv ℝ (fun x ↦ S.g x (S.yc S.x₀) 0) S.x₀ := by
-  dsimp [toLinearized]
+    S.toLinearized.gx₀ = fderiv ℝ (fun x ↦ S.g x (S.yc S.x₀) 0) S.x₀ := by rfl
 
 @[simp]
 theorem toLinearized_gy₀ (S : SlowFastFilippovSystem E F) :
-    S.toLinearized.gy₀ = fderiv ℝ (fun y ↦ S.g S.x₀ y 0) (S.yc S.x₀) := by
-  dsimp [toLinearized]
+    S.toLinearized.gy₀ = fderiv ℝ (fun y ↦ S.g S.x₀ y 0) (S.yc S.x₀) := by rfl
 
 @[simp]
 theorem toLinearized_hx₀ (S : SlowFastFilippovSystem E F) :
-    S.toLinearized.hx₀ = fderiv ℝ (fun x ↦ S.h x (S.yc S.x₀) 0) S.x₀ := by
-  dsimp [toLinearized]
+    S.toLinearized.hx₀ = fderiv ℝ (fun x ↦ S.h x (S.yc S.x₀) 0) S.x₀ := by rfl
 
 @[simp]
 theorem toLinearized_hy₀ (S : SlowFastFilippovSystem E F) :
-    S.toLinearized.hy₀ = fderiv ℝ (fun y ↦ S.h S.x₀ y 0) (S.yc S.x₀) := by
-  dsimp [toLinearized]
+    S.toLinearized.hy₀ = fderiv ℝ (fun y ↦ S.h S.x₀ y 0) (S.yc S.x₀) := by rfl
 
 /-- Parameter derivative `g_ε^0 = D_ε g(x₀, y_c(x₀), 0)`. -/
 noncomputable def gε₀ (S : SlowFastFilippovSystem E F) : F :=

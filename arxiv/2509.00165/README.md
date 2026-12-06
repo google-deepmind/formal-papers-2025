@@ -11,7 +11,7 @@ All formalizations are placed inside `namespace Papers.arxiv_2509_00165` and bui
 `Polynomial.hurwitzDet`, `Matrix.principalMinor`, `TauCeti.IsSemialgebraic`, `Grassmannian`,
 `Matrix.pluckerMinor`, `OrientedMatroid.Chirotope`), together with the general-degree real
 Routh–Hurwitz determinant criterion proved under standard Lean axioms in
-`PaperLib.Analysis.Complex.FrankRouthHurwitz.HurwitzDeterminant`. Four source statement
+`PaperLib.Analysis.Complex.FrankRouthHurwitz.HurwitzDeterminant`. Five source statement
 discrepancies in `main_update.tex` are repaired and documented with machine-checked
 counterexamples on genuine carriers in [Formalization Notes](#formalization-notes) and `Errata.lean`.
 
@@ -27,7 +27,6 @@ counterexamples on genuine carriers in [Formalization Notes](#formalization-note
 
 ## Module Overview
 
-- `Papers/arxiv_2509_00165.lean`: Root export module importing all nine paper submodules.
 - `Papers/arxiv_2509_00165/Basic.lean`: Generalized Lotka–Volterra vector field
   (`lvVectorField`), steady state (`steadyState`), Jacobian (`jacobian`, proved equal to the
   Fréchet derivative `hasFDerivAt_lvVectorField`), adjugate normalization (`adjSteadyState`,
@@ -74,13 +73,43 @@ counterexamples on genuine carriers in [Formalization Notes](#formalization-note
   `facultativePredation3_impossible`), and the full `n = 3` impossibility classification
   (`compTwoObligateMutualists3_impossible`, `obligateCyclicPredation3_unique_completion`,
   `obligateCyclicPredation3_impossible`, `four_impossible_ecologies_fin_three`).
+- `Papers/arxiv_2509_00165/CompletionCounts.lean`: Chirotope completion predicate
+  (`IsDetPosChirotopeCompletion`), canonical `420`-triple GP3 checker (`checkGP3Fast4`,
+  `checkValidCompletionMaskFast4_sound`, `checkDetPosChirotopeMask4_sound`), and verified exact
+  enumeration / safe-cube partition verifiers (`MaskEnumTree`, `verifyValidEnumCount`,
+  `natCard_validSignCompletion_eq_of_verifyValidEnumCount`, `verifyDetPosEnumCount`,
+  `natCard_detPosChirotopeCompletion_eq_of_verifyDetPosEnumCount`, `CubeCert`,
+  `le_natCard_validSignCompletion_of_verifyCubeCertCount`).
+- `Papers/arxiv_2509_00165/UnboxedCounts.lean`: Exact enumeration certificates proving that
+  both unboxed symmetric `n = 4` patterns admit **exactly 64** valid sign completions
+  (`fig2Unboxed1_validSignCompletion_card`, `fig2Unboxed2_validSignCompletion_card`).
+- `Papers/arxiv_2509_00165/ChirotopeCounts1.lean` & `ChirotopeCounts2.lean`: Exact enumeration
+  certificates proving that with feasibility and higher stability checks disabled (`det(B) > 0`
+  and 3-term GP relations only), `fig2Unboxed1` and `fig2Unboxed2` each admit **exactly 256**
+  completions (`fig2Unboxed1_detPosChirotopeCompletion_card`,
+  `fig2Unboxed2_detPosChirotopeCompletion_card`).
+- `Papers/arxiv_2509_00165/AsymCounts.lean`: Safe-cube partition certificates proving that all
+  six asymmetric `n = 4` networks from Figure 2 admit strictly more than `1000` valid sign
+  completions (`fig2Asym0_gt_thousand_completions`..`fig2Asym5_gt_thousand_completions`,
+  `fig2Asym_gt_thousand_completions`).
 - `Papers/arxiv_2509_00165/SamplePoints.lean`: Section 6 complete `n = 2` feasibility–stability
   classification (`nonempty_feasibleStableStratum_fin_two_iff`,
   `nonempty_feasibleStableStratum_fin_two_iff_perm`, `exists_mem_and_notMem_allPos2`), all six
   irreducible `n = 3` sample points from Table 2 (`irred3Sample_1_mem`..`irred3Sample_6_mem`),
   and the irreducible `n = 4` sample point (`irred4Sample_mem`).
+- `Papers/arxiv_2509_00165/HypersurfaceRegions2.lean`: Exact topological and combinatorial
+  classification of the `n = 2` hypersurface arrangement complement (`Arrangement2`), proving
+  path-connectivity of every realizable 8-sign chamber (`isPathConnected_regionFiber2`), the
+  connected-component bijection (`connectedComponentsArrangement2Equiv`), exact global counts
+  `72` / `8` / `2` / `32` (`card_connectedComponents_arrangement2`,
+  `card_connectedComponents_arrangement2_feasibleStable`,
+  `card_connectedComponents_arrangement2_allNeg`,
+  `card_connectedComponents_arrangement2_realizablePat_fail`), bridges to Lotka–Volterra
+  feasibility and stability (`isFeasibleSign2_iff_adjSteadyState`,
+  `isFeasibleStableSign2_iff`), and the full Table 1 region-count classification
+  (`table1_exact_counts2`).
 - `Papers/arxiv_2509_00165/Errata.lean`: Compiling counterexamples on genuine carriers for all
-  four compiled-TeX discrepancies documented in [Formalization Notes](#formalization-notes).
+  five compiled-TeX discrepancies documented in [Formalization Notes](#formalization-notes).
 - `PaperLib/Analysis/Complex/FrankRouthHurwitz/HurwitzDeterminant.lean`: General-degree real
   Hurwitz matrices, Hurwitz determinants, and the full Routh–Hurwitz criterion
   (`Polynomial.isHurwitzStable_iff_forall_hurwitzDet_pos`,
@@ -92,29 +121,29 @@ counterexamples on genuine carriers in [Formalization Notes](#formalization-note
 | :--- | :--- | :--- |
 | Eqs. (1)–(4) (`eq:LotkaVolterra`, `eq:LotkaVolterraComponent`, `eq:steadyLotka`, `eq:Jac`, L157–172) | `lvVectorField`, `steadyState`, `IsFeasible`, `jacobian`, `hasFDerivAt_lvVectorField` (`Basic.lean`) | Faithful |
 | Eq. (5) (`eq:steadyLotkaadjugate`, L175–177) | `adjSteadyState`, `adjJacobian`, `feasibleStable_iff_adj` (`Basic.lean`) | Faithful |
-| Example 1.1 (`ex:n2`, L199–218) | `feasibleStable_fin_two_iff`, `obligateMutualism2_impossible` (`Basic.lean`); `erratum_ex1_1_universal_trace_neg`, `erratum1_*` (`Errata.lean`) | Trace sign repaired (Erratum 1) |
+| Example 1.1 (`ex:n2`, L199–218) | `feasibleStable_fin_two_iff`, `obligateMutualism2_impossible` (`Basic.lean`); `erratum_ex1_1_universal_trace_neg`, `erratum1_*` (`Errata.lean`) | Trace sign repaired (Discrepancy 1) |
 | Theorem 2.1 (`thm:Routh`, Eqs. (6)–(7), L241–288) | `Polynomial.isHurwitzStable_iff_forall_hurwitzDet_pos` (`HurwitzDeterminant.lean`); `routhHurwitz_criterion` (`Basic.lean`) | Faithful |
 | Definition 2.2 (`def:FSstratum`, Eq. (8), L291–310) | `EcologySignPattern`, `HasSignPattern`, `feasibleStableStratum`, `isSemialgebraic_feasibleStableStratum`, `isOpen_feasibleStableStratum` (`Basic.lean`) | Faithful |
 | Definition 2.3 (`def:stratification`, L319–332) & Problem 2.4 (`prob:feasible_ecology`, L334–337) | `coexistenceLocus`, `pairwise_disjoint_feasibleStableStratum`, `IsImpossibleEcology` (`Basic.lean`) | Faithful |
 | Example 2.5 (`ex:n_3`, L352–355) | `obligateMutualism3_impossible` (`Basic.lean`) | Faithful |
 | Eqs. (9)–(12) (`eq:parameter_pipeline`, `eq:param_matrix`, `eq:xstar_global`, `eq:feasibility_global`, L370–409) | `paramMatrix`, `ecologicalSubspace`, `pluckerCoord`, `steadyState_eq_sum_pluckerCoord` (`Grassmannian.lean`) | Faithful |
-| Eqs. (13)–(16) (`eq:charpolyJacobian`, `eq:charpolyCoeff`, `eq:pluckerMinorRelation`, `eq:stability_plucker_global`, L413–428) | `charpoly_jacobian_coeff_eq_sum_principalMinor`, `pluckerCoord_paramMatrix_mixedBasis`, `charpoly_jacobian_coeff_eq_sum_pluckerCoord` (`Grassmannian.lean`); `erratum2_eq15_*`, `erratum2_eq16_*` (`Errata.lean`) | Complement swap `I ↔ Iᶜ` in Eqs. (15)–(16) repaired (Erratum 2) |
-| Theorem 3.1 (`prop:toalgebraicGrassmannian`, Eq. (17), L442–477) | `exists_mem_feasibleStableStratum_iff_grassmannian` (`Grassmannian.lean`); `erratum3a_*`, `erratum3b_*` (`Errata.lean`) | Sign `(-1)^(n-i)` and lifted `(L, a)` dependence repaired (Erratum 3) |
-| Definition 3.2 (`def:partial_sign`, Eq. (18), L479–485) | `partialSignAssignment`, `partialSignAssignment_eq_some_iff` (`SignCompletion.lean`) | Alternating sign `(-1)^(n-i)` repaired (Erratum 3a) |
+| Eqs. (13)–(16) (`eq:charpolyJacobian`, `eq:charpolyCoeff`, `eq:pluckerMinorRelation`, `eq:stability_plucker_global`, L413–428) | `charpoly_jacobian_coeff_eq_sum_principalMinor`, `pluckerCoord_paramMatrix_mixedBasis`, `charpoly_jacobian_coeff_eq_sum_pluckerCoord` (`Grassmannian.lean`); `erratum2_eq15_*`, `erratum2_eq16_*` (`Errata.lean`) | Complement swap `I ↔ Iᶜ` in Eqs. (15)–(16) repaired (Discrepancy 2) |
+| Theorem 3.1 (`prop:toalgebraicGrassmannian`, Eq. (17), L442–477) | `exists_mem_feasibleStableStratum_iff_grassmannian` (`Grassmannian.lean`); `erratum3a_*`, `erratum3b_*` (`Errata.lean`) | Sign `(-1)^(n-i)` and lifted `(L, a)` dependence repaired (Discrepancy 3) |
+| Definition 3.2 (`def:partial_sign`, Eq. (18), L479–485) | `partialSignAssignment`, `partialSignAssignment_eq_some_iff` (`SignCompletion.lean`) | Alternating sign `(-1)^(n-i)` repaired (Discrepancy 3a) |
 | Eq. (19) (`ineq:3_term_gr_pl`, L493–500), Corollary 3.3 (`thm:comb_grass_gs`, L505–515), Definition 3.4 (`def:signcompletion`, L519–526) | `SatisfiesGrassmannPlucker3`, `SatisfiesFeasibilitySigns`, `SatisfiesStabilitySigns`, `IsValidSignCompletion`, `validSignCompletion_of_paramMatrix`, `isImpossibleEcology_of_no_validSignCompletion` (`SignCompletion.lean`) | Faithful |
-| Example 3.5 (`ex:n_3Continued`, Eq. (20), L561–632) | `pluckerCoord_paramMatrix_fin_three`, `example3_5_feasibility_identities`, `example3_5_partial_table_realizable`, `no_validSignCompletion_obligateMutualism3`, `obligateMutualism3_impossible_via_grassmannian` (`Impossibility.lean`); `erratum4a_*`, `erratum4b_*` (`Errata.lean`) | Local L617 sign and L628 index misprints repaired (Erratum 4) |
+| Example 3.5 (`ex:n_3Continued`, Eq. (20), L561–632) | `pluckerCoord_paramMatrix_fin_three`, `example3_5_feasibility_identities`, `example3_5_partial_table_realizable`, `no_validSignCompletion_obligateMutualism3`, `obligateMutualism3_impossible_via_grassmannian` (`Impossibility.lean`); `erratum4a_*`, `erratum4b_*` (`Errata.lean`) | Local L617 sign and L628 index misprints repaired (Discrepancy 4) |
 | Problem 4.1 (`prob:signcompletion`, L669–674), Eq. (21) (`eq:sign_assignement`, L661–666), Algorithm 1 (`alg:propagate_sign`, L683–726) | `PartialSignMap`, `propagateSignForBasis`, `propagate`, `branchAndComplete`, `completeSignPattern`, `mem_completeSignPattern_iff` (`Algorithm.lean`) | Faithful |
 | Theorem 4.2 (`thm:termination`, L728–743) | `termination_depth_le`, `termination_depth_le_choose` (`Algorithm.lean`) | Faithful |
 | Figures 1–2 (`fig:Pierregraph`, `fig:n4impossible`, L764–830, L847–1048) | `fig1Network5`, `fig2Boxed1..3`, `fig2Unboxed1..2`, `fig2Asym0..5` (`Networks.lean`) | Faithful |
 | Theorem 5.1 (`thm:impossible4`, L834–839) | `fig2Boxed1_impossible`, `fig2Boxed2_impossible`, `fig2Boxed3_impossible`, `thm_impossible4` (`Impossibility.lean`) | Faithful |
-| Section 5 `n = 3` & unboxed `n = 4` analysis (L841–845) | `compTwoObligateMutualists3_impossible`, `obligateCyclicPredation3_unique_completion`, `obligateCyclicPredation3_impossible`, `four_impossible_ecologies_fin_three`, `fig2Unboxed1_has_validSignCompletion`, `fig2Unboxed2_has_validSignCompletion` (`Impossibility.lean`) | Faithful |
+| Section 5 `n = 3` & unboxed/asymmetric `n = 4` counts (L841–845) | `compTwoObligateMutualists3_impossible`, `obligateCyclicPredation3_unique_completion`, `obligateCyclicPredation3_impossible`, `four_impossible_ecologies_fin_three`, `fig2Unboxed1_has_validSignCompletion`, `fig2Unboxed2_has_validSignCompletion` (`Impossibility.lean`); `fig2Unboxed1_validSignCompletion_card`, `fig2Unboxed2_validSignCompletion_card` (`UnboxedCounts.lean`); `fig2Unboxed1_detPosChirotopeCompletion_card` (`ChirotopeCounts1.lean`); `fig2Unboxed2_detPosChirotopeCompletion_card` (`ChirotopeCounts2.lean`); `fig2Asym0..5_gt_thousand_completions`, `fig2Asym_gt_thousand_completions` (`AsymCounts.lean`) | Faithful (exact `64` / `256` counts and `> 1000` bounds machine-verified) |
 | Example 5.2 (`Ex:N3Continued_second`, L1050–1115) | `facultativePredation3_unique_completion`, `facultativePredation3_table`, `facultativePredation3_plucker_rewrite_1`, `facultativePredation3_plucker_rewrite_2`, `facultativePredation3_impossible` (`Impossibility.lean`) | Faithful |
-| Section 6 diagonal reduction & `n = 2` classification (Table 1, L1127–1170) | `mem_feasibleStableStratum_mul_diagonal_iff`, `exists_diag_one_of_mem_feasibleStableStratum` (`Basic.lean`); `nonempty_feasibleStableStratum_fin_two_iff`, `nonempty_feasibleStableStratum_fin_two_iff_perm`, `exists_mem_and_notMem_allPos2` (`SamplePoints.lean`) | Faithful (analytical `n = 2` realizability classification; numerical region counts from `HypersurfaceRegions.jl` are empirical) |
-| Section 6 Table 2 (`n = 3` irreducible sample points, L1178–1199) & `n = 4` irreducible sample point (L1203–1213) | `irred3Sample_1_mem`..`irred3Sample_6_mem`, `irred4Sample_mem` (`SamplePoints.lean`) | Faithful |
+| Section 6 diagonal reduction & `n = 2` classification (`table:2by 2`, L1127–1170) | `mem_feasibleStableStratum_mul_diagonal_iff`, `exists_diag_one_of_mem_feasibleStableStratum` (`Basic.lean`); `nonempty_feasibleStableStratum_fin_two_iff`, `nonempty_feasibleStableStratum_fin_two_iff_perm`, `exists_mem_and_notMem_allPos2` (`SamplePoints.lean`); `card_connectedComponents_arrangement2`, `card_connectedComponents_arrangement2_feasibleStable`, `card_connectedComponents_arrangement2_allNeg`, `card_connectedComponents_arrangement2_realizablePat_fail`, `table1_exact_counts2` (`HypersurfaceRegions2.lean`); `erratum5_*` (`Errata.lean`) | Exact `72` / `8` / `2` / `32` counts & row totals machine-verified; 5 inner cells repaired (Discrepancy 5) |
+| Section 6 `n = 3` Table 2 sample points (L1178–1199) & `n = 4` irreducible sample point (L1203–1213) | `irred3Sample_1_mem`..`irred3Sample_6_mem`, `irred4Sample_mem` (`SamplePoints.lean`) | Faithful (all irreducible witnesses verified; empirical `HypersurfaceRegions.jl` `n = 3, 4` run statistics of `1207`/`343`/`30` and `50` trials are numerical software benchmarks) |
 
 ## Formalization Notes
 
-This document records four statement discrepancies encountered in the compiled LaTeX source
+This document records five statement discrepancies encountered in the compiled LaTeX source
 (`main_update.tex`, `arXiv:2509.00165`, dated 2025-08-29) of
 Türkü Özlüm Çelik, Pierre A. Haas, Georgy Scholten, Kexin Wang, and Giulio Zucal,
 *Strata of Ecological Coexistence via Grassmannians*. Each entry cites the exact compiled
@@ -123,6 +152,13 @@ to machine-checked counterexamples on genuine Lotka–Volterra and Grassmannian 
 `Papers/arxiv_2509_00165/Errata.lean` satisfying all standing assumptions of the paper
 ($b_{ii} > 0$, all $a_i, b_{ij} \neq 0$, $\det(\mathbf{B}) > 0$, and feasibility/stability
 where applicable).
+
+Note also that for the Section 5 observation (`main_update.tex` L845) that disabling feasibility
+and stability checks leaves `256` chirotope completions on each symmetric unboxed `n = 4` ecology,
+`IsDetPosChirotopeCompletion` (`CompletionCounts.lean`, proved in `ChirotopeCounts1.lean` and
+`ChirotopeCounts2.lean`) explicitly retains the standing $\det(\mathbf{B}) > 0$ orientation
+$\chi(\text{rightBasis } 4) = +1$ (the $i = 0$ condition from Eq. (5) and `main_update.tex`
+L175, L427) alongside `partialSignAssignment` and the 3-term Grassmann–Plücker relations.
 
 ---
 
@@ -169,14 +205,16 @@ where applicable).
 - **Discrepancy**: Choosing columns $I^{\mathrm{c}}$ from the diagonal left block
   $\mathrm{diag}(\mathbf{a})$ selects the diagonal entries $\{a_j : j \in I^{\mathrm{c}}\}$ and
   eliminates rows $I^{\mathrm{c}}$, leaving the principal submatrix of $\mathbf{B}$ indexed by
-  $I$ (not $I^{\mathrm{c}}$). Thus
-  $$p_{[I^{\mathrm{c}},\, n+I]} = (-1)^{\pi(I^{\mathrm{c}})} \Bigl(\prod_{j \in I^{\mathrm{c}}} a_j\Bigr) \det(\mathbf{B}_I),$$
-  or equivalently, exchanging $I$ and $I^{\mathrm{c}}$,
-  $$p_{[I,\, n+I^{\mathrm{c}}]} = (-1)^{\pi(I)} \Bigl(\prod_{j \in I} a_j\Bigr) \det(\mathbf{B}_{I^{\mathrm{c}}}).$$
+  $I$ (not $I^{\mathrm{c}}$). With $\pi(I)$ denoting the inversion number of $[I^{\mathrm{c}}, I]$
+  (`main_update.tex` L421), this gives
+  $$p_{[I^{\mathrm{c}},\, n+I]} = (-1)^{\pi(I)} \Bigl(\prod_{j \in I^{\mathrm{c}}} a_j\Bigr) \det(\mathbf{B}_I),$$
+  or equivalently, exchanging $I$ and $I^{\mathrm{c}}$ (where `shufflePerm I` in Lean sorts $[I, I^{\mathrm{c}}]$,
+  corresponding to sign $(-1)^{\pi(I^{\mathrm{c}})}$),
+  $$p_{[I,\, n+I^{\mathrm{c}}]} = (-1)^{\pi(I^{\mathrm{c}})} \Bigl(\prod_{j \in I} a_j\Bigr) \det(\mathbf{B}_{I^{\mathrm{c}}}).$$
   Substituting the repaired identity into Equation (14)
   ($c_i = \sum_{\lvert I \rvert = i} \bigl(\prod_{k \in I^{\mathrm{c}}} (\mathbf{x}_\star)_k\bigr) \det(\mathbf{B}_{I^{\mathrm{c}}})$)
   gives
-  $$c_i = \sum_{\substack{I \subseteq [n] \\ \lvert I \rvert = i}} (-1)^{\pi(I)}
+  $$c_i = \sum_{\substack{I \subseteq [n] \\ \lvert I \rvert = i}} (-1)^{\pi(I^{\mathrm{c}})}
     \Bigl(\prod_{j \in I^{\mathrm{c}}} a_j\Bigr)
     \Bigl(\prod_{k \in I^{\mathrm{c}}} (\mathbf{x}_\star)_k\Bigr)
     \frac{p_{[I,\, n+I^{\mathrm{c}}]}}{p_{[1,\dots,n]}}.$$
@@ -294,3 +332,41 @@ where applicable).
   `erratum4b_feasibility2_literal_mismatch` (`Errata.lean`) verifies that on
   `(erratum4A, erratum4B)` the literal left-hand side evaluates to $-5$ whereas
   $-p_{146} - p_{246} - p_{346} = -25$.
+
+---
+
+### 5. Inner-Column Region Counts in Table 1 (`table:2by 2`, `main_update.tex` L1147–1165)
+
+- **Compiled source statement (`main_update.tex` L1129–1165)**: For $n = 2$ with
+  $b_{11} = b_{22} = 1$, Section 6 defines the four feasibility/stability polynomials
+  $F_1 = a_1 - a_2 b_{12}$, $F_2 = a_2 - a_1 b_{21}$,
+  $T = F_1 + F_2 = a_1 + a_2 - a_1 b_{21} - a_2 b_{12}$, and $D = 1 - b_{12} b_{21}$ (L1129),
+  states that the arrangement in $\mathbb{R}^4$ with $a_i, b_{ij} \neq 0$ has $72$ contractible
+  regions in total (`8` with $(F, S)$, `2` in $[-,-,-,-]$, `32` non-$(F, S)$ regions on realizable
+  sign patterns, and `(1, 0, 2, 7)` out of `10` in $[+,+,+,+]$), and tabulates per-pattern
+  counts `(F, S), (F, not S), (S, not F), (not F, not S)` in Table 1.
+- **Discrepancy**: Machine-checked exact counting (`card_connectedComponents_arrangement2`,
+  `card_connectedComponents_arrangement2_feasibleStable`,
+  `card_connectedComponents_arrangement2_allNeg`,
+  `card_connectedComponents_arrangement2_realizablePat_fail`, and `table1_exact_counts2` in
+  `HypersurfaceRegions2.lean`) confirms every row total (`10, 2, 3, 3, 8, 2, 4, 3, 10, 3`, weighted
+  sum `72`) and every headline count (`8`, `2`, `32`, and `[+,+,+,+]` `(1, 0, 2, 7)`), as well as
+  rows `[+,+,-,-]`, `[+,-,-,-]`/`[-,+,-,-]`, `[-,-,-,-]`, and `[+,-,+,+]`/`[-,+,+,+]`, but reveals
+  inner-column miscounts in five rows of Table 1 under $F = (F_1 > 0 \land F_2 > 0)$ and
+  $S = (T > 0 \land D > 0)$:
+  1. `[-,-,+,-]` / `[-,-,-,+]` (L1165) prints `(0, 1, 1, 1)` whereas $F$ is algebraically empty
+     everywhere in these quadrants ($F_2 = b_{11}a_2 - a_1 b_{21} < 0$ for `[-,-,+,-]`, and
+     $F_1 = b_{22}a_1 - a_2 b_{12} < 0$ for `[-,-,-,+]`); the true counts are `(0, 0, 1, 2)`.
+  2. `[+,+,+,-]` / `[+,+,-,+]` (L1151) prints `(1, 0, 0, 2)` instead of `(1, 0, 1, 1)`.
+  3. `[+,-,+,-]` / `[-,+,-,+]` (L1153) prints `(1, 0, 0, 2)` instead of `(1, 0, 1, 1)`.
+  4. `[+,-,-,+]` / `[-,+,+,-]` (L1161) prints `(0, 0, 0, 3)` instead of `(0, 0, 1, 2)`.
+  5. `[-,-,+,+]` (L1163) prints `(0, 1, 1, 8)` instead of `(0, 1, 2, 7)`.
+- **Repaired formalization and counterexamples**: `table1_exact_counts2` (`HypersurfaceRegions2.lean`)
+  certifies all 16 exact `(F∧S, F∧¬S, ¬F∧S, ¬F∧¬S)` 4-tuples. In `Errata.lean`:
+  - `erratum5_mmpm_never_feasible`, `erratum5_mmmp_never_feasible`, and
+    `erratum5_mmpm_arrangement2_no_feasible` prove universally that no parameter pair in
+    `[-,-,+,-]` or `[-,-,-,+]` is feasible (for either `adjSteadyState` or `steadyState`).
+  - `erratum5_pppm_notF_S_witness`, `erratum5_pmpm_notF_S_witness`,
+    `erratum5_pmmp_notF_S_witness`, `erratum5_mmpm_notF_S_witness`, and
+    `erratum5_mmpp_two_notF_S_witnesses` exhibit explicit points in `Arrangement2` witnessing all
+    corrected `(¬F ∧ S)` regions (including two distinct connected components in `[-,-,+,+]`).

@@ -16,7 +16,7 @@ and amended theorems proved in `Papers.arxiv_2509_10132` under standard Lean axi
 - **Compiled source statement**: Definition 1 (`main.tex:201–203`) defines the local sphere
   $\mathcal{S}_D(p_k, r_k) = \{q \in \mathcal{M} : D(q \| p_k) \le r_k\}$ for radii
   $r_k \in [0, \infty)$ (and Remark 1 at `main.tex:217–219` varies $r_k \in [0, D(p_g \| p_k)]$).
-  Theorem 1 (`\label{theo:theo1}`, `main.tex:239–251`) states that under Assumption 2, the
+  Theorem 1 (`main.tex:239–251`) states that under Assumption 2, the
   projection solution $p_{g,k}$ equals the weighted barycenter $p^*_D(\{p_g, p_k\}, \{w_g, w_k\})$
   with $w_g = \frac{1}{\lambda + 1}$ and $w_k = \frac{\lambda}{\lambda + 1}$ for some finite $\lambda \in [0, \infty)$, justified in Appendix A
   (`main.tex:466`) by invoking Slater's condition on $\mathcal{S}_k$.
@@ -43,7 +43,7 @@ and amended theorems proved in `Papers.arxiv_2509_10132` under standard Lean axi
 
 ### 2. Solution-Set Equality Without Strict Convexity in Theorem 1 (`main.tex:230–251`)
 
-- **Compiled source statement**: Assumption 2 (`\label{ass:divergences}`, `main.tex:230–233`)
+- **Compiled source statement**: Assumption 2 (`main.tex:230–233`)
   requires $D(\cdot \| p)$ to be convex (not necessarily strictly convex) in its first argument, and
   Remark 2 (`main.tex:234–236`) includes the full family of Csiszár $f$-divergences. Theorem 1
   (`main.tex:239–251`) equates the solution of the projection problem with that of the weighted
@@ -105,7 +105,7 @@ and amended theorems proved in `Papers.arxiv_2509_10132` under standard Lean axi
 
 ### 5. Heterogeneous Vanishing Variances in the Reverse-KL Deterministic Limit (`main.tex:665`)
 
-- **Compiled source statement**: Appendix D.2 (`\label{app:nbl_fairness}`, `main.tex:665`) remarks
+- **Compiled source statement**: Appendix D.2 (`main.tex:665`) remarks
   that both Wasserstein barycentric aggregation (WB) and reverse-KL barycentric aggregation (RKLB)
   reduce to simple arithmetic averaging in the deterministic limit when posterior variances vanish.
 - **Boundary behavior**: Under squared 2-Wasserstein aggregation, the barycenter mean
@@ -256,5 +256,3 @@ matrices, and accuracy/ECE/NLL benchmark tables and plots in Section 5 and Appen
   off-diagonal correlation and loss of coordinatewise statistical independence for heterogeneous
   mean-field inputs (`fklApproxCov_meanFieldCov_apply_of_ne`, `fklApproxGaussian_notMem_meanFieldFamily`,
   `not_indepFun_fklApproxGaussian`); and a bivariate witness (`exists_bivariate_rkl_and_fkl_witness`).
-- [`Papers/arxiv_2509_10132.lean`](Papers/arxiv_2509_10132/): Root umbrella re-exporting all five
-  modules.

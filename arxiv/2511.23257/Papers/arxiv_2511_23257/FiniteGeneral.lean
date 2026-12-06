@@ -26,7 +26,7 @@ lines 1148–1286 and 1317–1362).
 Section 5.1 is formalized first for a general antisymmetric simple spectrum `lam : IccInt N → ℝ`,
 and the algebraic core of Section 5 is then obtained by specializing `lam j = (j : ℝ)` with zero
 duplication. The analytic Shannon sampling proposition, indicator Fourier transform
-(`finmain` (ii)), and concrete `N = 1` positive and sharpness witnesses live in `FiniteEven.lean`.
+(Theorem 5.6 (ii)), and concrete `N = 1` positive and sharpness witnesses live in `FiniteEven.lean`.
 
 ## Main declarations
 
@@ -70,7 +70,7 @@ Two minor omissions in `Araki-final-oct25.tex` are made explicit:
    without which `P ≡ 0` vanishes identically on `ℂ` (witnessed in `FiniteEven.lean`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Matrix
 
@@ -82,6 +82,7 @@ namespace Papers.arxiv_2511_23257
 abbrev IccInt (N : ℕ) : Type := {k : ℤ // k ∈ Finset.Icc (-(N : ℤ)) N}
 
 /-- Zero index in `IccInt N`. -/
+@[expose]
 def zeroIccInt (N : ℕ) : IccInt N := ⟨0, Finset.mem_Icc.mpr ⟨by omega, by omega⟩⟩
 
 theorem zeroIccInt_def (N : ℕ) :
@@ -91,6 +92,7 @@ theorem zeroIccInt_def (N : ℕ) :
 theorem zeroIccInt_val (N : ℕ) : ((zeroIccInt N : IccInt N) : ℤ) = 0 := rfl
 
 /-- Sign-reversal involution `k ↦ -k` on `IccInt N`. -/
+@[expose]
 def negIccInt {N : ℕ} (k : IccInt N) : IccInt N :=
   ⟨-(k : ℤ), Finset.mem_Icc.mpr
     ⟨by linarith [(Finset.mem_Icc.mp k.2).2], by linarith [(Finset.mem_Icc.mp k.2).1]⟩⟩
@@ -121,6 +123,7 @@ theorem negIccInt_eq_self_iff {N : ℕ} (k : IccInt N) : negIccInt k = k ↔ k =
 
 /-- Spectral-action divided-difference matrix `Q` attached to spectrum `lam` and parameters
 `a, b`. -/
+@[expose]
 noncomputable def specActionMatrix {N : ℕ} (lam a b : IccInt N → ℝ) :
     Matrix (IccInt N) (IccInt N) ℝ :=
   Matrix.of fun i j ↦ if i = j then a i else (b i - b j) / (lam i - lam j)
@@ -147,6 +150,7 @@ theorem isHermitian_specActionMatrix {N : ℕ} (lam a b : IccInt N → ℝ) :
   Matrix.isHermitian_iff_isSymm.mpr (specActionMatrix_transpose lam a b)
 
 /-- The `ℤ/2ℤ`-grading operator `γ` sending basis vector `e_j` to `e_{-j}`. -/
+@[expose]
 def gradingMap (N : ℕ) : Matrix (IccInt N) (IccInt N) ℝ :=
   Matrix.of fun i j ↦ if i = negIccInt j then 1 else 0
 
@@ -175,6 +179,7 @@ theorem gradingMap_mulVec_apply {N : ℕ} (v : IccInt N → ℝ) (i : IccInt N) 
   · exact fun h ↦ absurd (Finset.mem_univ _) h
 
 /-- The diagonal operator `D` with eigenvalues `lam j`. -/
+@[expose]
 def diagOp {N : ℕ} (lam : IccInt N → ℝ) : Matrix (IccInt N) (IccInt N) ℝ := Matrix.diagonal lam
 
 theorem diagOp_def {N : ℕ} (lam : IccInt N → ℝ) : diagOp lam = Matrix.diagonal lam := rfl
@@ -187,6 +192,7 @@ theorem diagOp_transpose {N : ℕ} (lam : IccInt N → ℝ) : (diagOp lam)ᵀ = 
   simp [diagOp]
 
 /-- The vector `β = ∑ b_j e_j`. -/
+@[expose]
 def betaVec {N : ℕ} (b : IccInt N → ℝ) : IccInt N → ℝ := b
 
 theorem betaVec_def {N : ℕ} (b : IccInt N → ℝ) : betaVec b = b := rfl
@@ -195,6 +201,7 @@ theorem betaVec_def {N : ℕ} (b : IccInt N → ℝ) : betaVec b = b := rfl
 theorem betaVec_apply {N : ℕ} (b : IccInt N → ℝ) (i : IccInt N) : betaVec b i = b i := rfl
 
 /-- The all-ones vector `η = ∑ e_j`. -/
+@[expose]
 def etaVec (N : ℕ) : IccInt N → ℝ := fun _ ↦ 1
 
 theorem etaVec_def (N : ℕ) : etaVec N = fun _ ↦ 1 := rfl
@@ -203,6 +210,7 @@ theorem etaVec_def (N : ℕ) : etaVec N = fun _ ↦ 1 := rfl
 theorem etaVec_apply (N : ℕ) (i : IccInt N) : etaVec N i = 1 := rfl
 
 /-- The rank-one operator `|u⟩⟨v| = Matrix.vecMulVec u v`. -/
+@[expose]
 def rankOneMat {α R : Type*} [Mul R] (u v : α → R) : Matrix α α R := Matrix.vecMulVec u v
 
 theorem rankOneMat_def {α R : Type*} [Mul R] (u v : α → R) :
@@ -213,6 +221,7 @@ theorem rankOneMat_apply {α R : Type*} [Mul R] (u v : α → R) (i j : α) :
     rankOneMat u v i j = u i * v j := rfl
 
 /-- The rank-one perturbed operator `D' := D - |D ξ⟩⟨η|`. -/
+@[expose]
 def perturbedDirac {N : ℕ} (lam ξ : IccInt N → ℝ) : Matrix (IccInt N) (IccInt N) ℝ :=
   diagOp lam - rankOneMat (diagOp lam *ᵥ ξ) (etaVec N)
 
@@ -390,6 +399,7 @@ theorem keyGeneral {N : ℕ} {lam a b ξ : IccInt N → ℝ}
 /-! #### Lemma 5.9 -/
 
 /-- The Lagrange-kernel polynomial `P(s) = ∑ k, ξ_k ∏_{j ≠ k} (lam j - s)` over `ℂ`. -/
+@[expose]
 def lagrangeKernelPoly {N : ℕ} (lam ξ : IccInt N → ℝ) (s : ℂ) : ℂ :=
   ∑ k : IccInt N, (ξ k : ℂ) * ∏ j ∈ Finset.univ.erase k, ((lam j : ℂ) - s)
 
@@ -398,6 +408,7 @@ theorem lagrangeKernelPoly_def {N : ℕ} (lam ξ : IccInt N → ℝ) (s : ℂ) :
       ∑ k : IccInt N, (ξ k : ℂ) * ∏ j ∈ Finset.univ.erase k, ((lam j : ℂ) - s) := rfl
 
 /-- Bundled `Polynomial ℂ` corresponding to `lagrangeKernelPoly`. -/
+@[expose]
 noncomputable def lagrangeKernelPolynomial {N : ℕ} (lam ξ : IccInt N → ℝ) : Polynomial ℂ :=
   ∑ k : IccInt N,
     Polynomial.C (ξ k : ℂ) * ∏ j ∈ Finset.univ.erase k, (Polynomial.C (lam j : ℂ) - Polynomial.X)
@@ -960,6 +971,7 @@ theorem propFinmain {N : ℕ} {lam a b ξ : IccInt N → ℝ}
 /-! ### 3. Circle `D` specialization (`λ_j = j`, Section 5) -/
 
 /-- The circle Dirac spectrum `lam j = (j : ℝ)` on `IccInt N`. -/
+@[expose]
 def diracSpec (N : ℕ) : IccInt N → ℝ := fun j ↦ (j : ℝ)
 
 theorem diracSpec_def (N : ℕ) : diracSpec N = fun j : IccInt N ↦ (j : ℝ) := rfl

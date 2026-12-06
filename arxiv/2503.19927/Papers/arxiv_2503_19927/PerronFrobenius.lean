@@ -52,8 +52,8 @@ canonical open probability simplex `TopologicalSpace.stdSimplexInterior`.
 
 ## Source correspondence
 
-- `content_PRcontrol.tex` (`arXiv:2503.19927v1`), Section 2
-  (`\label{thm:Perron-Frobenius}`, `\eqref{eq:eigcent_derivation}`) and Section 3.1.
+- `content_PRcontrol.tex` (`arXiv:2503.19927v1`), Section 2 (Theorem 1 at
+  `content_PRcontrol.tex:74-82`, Eq. (2) at `content_PRcontrol.tex:92`) and Section 3.1.
 
 ## Formalization Notes
 
@@ -142,7 +142,7 @@ private lemma perronRoot_eq_of_subsingleton {V : Type*} [Fintype V] [Nonempty V]
   exact le_antisymm hge hle
 
 /-- Existence and uniqueness of unit-sum positive eigenvector centrality
-(`\eqref{eq:eigcent_derivation}`) for any positive edge weighting of a strongly connected
+(Eq. (2), `content_PRcontrol.tex:92`) for any positive edge weighting of a strongly connected
 finite digraph. -/
 theorem exists_unique_eigenvectorCentrality {V : Type*} [Fintype V] [Nonempty V]
     {D : Digraph V} (hD : D.IsStronglyConnected) {W : Matrix V V ℝ}

@@ -38,11 +38,14 @@ standard Lean axioms.
   alignment, and exact invariance of the singular value expansion kernel and operator.
 * `tangentLift`, `lagrangeInterpVec`, `lagrangeInterpScalar`, `interpLeftQuasimatrix`,
   `interpRightQuasimatrix`, `interpSingularValues`, `interpLeftQuasimatrix_at_node`,
-  `interpRightQuasimatrix_at_node`: Stiefel tangent-space lifting, Lagrange interpolation,
-  Gram–Schmidt retraction back to $S_K(H)$, and exact interpolation-node reproduction.
-* `helmholtzSingularValue`, `helmholtz_mode_swap_iff`, `helmholtz_mode_swap_crit`:
+  `interpRightQuasimatrix_at_node`, `alg2Left`, `alg2Right`, `alg2SingularValues`,
+  `alg2_sveIntegralOp_eq`, `alg2_sveIntegralOp_at_node`: Stiefel tangent-space lifting, Lagrange
+  interpolation, Gram–Schmidt retraction back to $S_K(H)$, Step 4 post-ordering against
+  $\mathcal{U}_0$, and exact interpolation-node reproduction.
+* `helmholtzSingularValue`, `helmholtz_mode_swap_iff`, `helmholtz_mode_swap_crit`,
+  `helmholtzSingularValue_denom_eq_zero_iff`:
   exact crossover threshold $\theta_{\mathrm{crit}} = \sqrt{5/2}\,\pi$ for the first two modes of
-  the one-dimensional Helmholtz operator.
+  the one-dimensional Helmholtz operator away from the resonances $\theta = \pi, 2\pi$.
 * `poissonGreen`, `poissonGreen_l2_norm_sq`, `poissonGreen_integral_solves_bvp`:
   closed-form Dirichlet Green's function $G(x, s) = \min(x, s)(1 - \max(x, s))$ on $[0, 1]^2$,
   its squared $L^2([0, 1]^2)$ norm $1/90$, and verification of $-u'' = f$, $u(0) = u(1) = 0$.
@@ -51,17 +54,30 @@ standard Lean axioms.
 
 * Section 2 & 4 (`main.tex:164, 209, 223, 661, 667`): `greenSuperposition`,
   `relativeL2KernelError`, `empiricalTestError`.
-* Section 2.6, Algorithm 2 (, `main.tex:460–530`):
+* Section 2.6, Algorithm 2 (`main.tex:460–530`):
   `closestParamIndex`, `greedyMatch`, `greedyMatchPerm`, `signAlignFactor`, `alignedLeft`,
   `alignedRight`, `alignedSingularValues`, `tangentLift`, `lagrangeInterpVec`,
-  `lagrangeInterpScalar`, `interpLeftQuasimatrix`, `interpRightQuasimatrix`.
+  `lagrangeInterpScalar`, `interpLeftQuasimatrix`, `interpRightQuasimatrix`,
+  `interpSingularValues`, `alg2Left`, `alg2Right`, `alg2SingularValues`.
 * Section 2.6.1 (`main.tex:503–520`): `helmholtzSingularValue`, `helmholtz_mode_swap_iff`,
-  `helmholtz_mode_swap_crit`.
+  `helmholtz_mode_swap_crit`, `helmholtzSingularValue_denom_eq_zero_iff`.
 * Section 4.1 (`main.tex:673–696`, reading the typographical `x > x` in `main.tex:686` as
   `s < x`): `poissonGreen`, `poissonGreen_l2_norm_sq`, `poissonGreen_integral_solves_bvp`.
 
 ## Formalization Notes
 
+* In `main.tex:476` (Algorithm 2, Step 3.2), the display prints
+  `\{[\Gamma^{\mathcal{U}}_j, \Gamma^{\mathcal{U}}_j]\}` with a duplicated left symbol;
+  `interpRightQuasimatrix` interpolates the right tangent vectors $\Gamma^{\mathcal{V}}_j$
+  defined on `main.tex:473`. Step 4 (`main.tex:486`) post-orders `(U_*, σ_*, V_*)` against the
+  reference basis `U_0` (`alg2Left`, `alg2Right`, `alg2SingularValues`).
+* In `main.tex:505`, the mode-swap inequalities $|\sigma_1| > |\sigma_2|$ for
+  $\theta < \sqrt{5/2}\,\pi$ and $|\sigma_1| \le |\sigma_2|$ otherwise omit the resonant
+  Dirichlet eigenvalues $\theta = \pi$ and $\theta = 2\pi$ where $\sigma_k = 1/(\theta^2 -
+  (k\pi)^2)$ has a pole; `helmholtz_mode_swap_iff` and `helmholtz_mode_swap_ge_iff` include the
+  non-resonance guards `θ ≠ Real.pi` and `θ ≠ 2 * Real.pi`, and
+  `helmholtzSingularValue_denom_eq_zero_iff` characterizes these denominator zeros at $\theta =
+  k\pi$ for $\theta \ge 0$.
 * In `main.tex:686`, the second branch condition of the piecewise Poisson Green's function display
   is printed as `x > x` rather than `x > s` (`s < x`); `poissonGreen` uses the intended symmetric
   formula `min x s * (1 - max x s)`.
@@ -77,6 +93,7 @@ open Filter Topology MeasureTheory HilbertStiefel
 /-! ### Superposition solution operator and empirical error functionals -/
 
 /-- Superposition solution operator $u(x) = \int_\Omega G(x, s) f(s)\,ds + u_{\mathrm{hom}}(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def greenSuperposition (Ω : Set ℝ) (G : ℝ → ℝ → ℝ) (f u_hom : ℝ → ℝ)
     (x : ℝ) : ℝ :=
   (∫ s in Ω, G x s * f s) + u_hom x
@@ -154,6 +171,7 @@ theorem greenSuperposition_sveKernel_ae_eq {Ω : Set ℝ} {r : ℕ}
   rw [hpoint x, sveIntegralOp_apply, ← hx]
 
 /-- Analytical relative $L^2(\Omega \times \Omega)$ kernel error (`main.tex:661`). -/
+@[nolint defsWithUnderscore]
 noncomputable def relativeL2KernelError (Ω : Set ℝ) (G_approx G_exact : ℝ → ℝ → ℝ) : ℝ :=
   Real.sqrt (∫ p : ℝ × ℝ, (G_approx p.1 p.2 - G_exact p.1 p.2) ^ 2
       ∂((MeasureTheory.volume.restrict Ω).prod (MeasureTheory.volume.restrict Ω))) /
@@ -216,6 +234,7 @@ theorem relativeL2KernelError_eq_zero_iff {Ω : Set ℝ} {G_approx G_exact : ℝ
   · filter_upwards [h] with p hp; simp [hp]
 
 /-- Empirical relative $L^2(\Omega)$ test error (`main.tex:667`, with $100\% = 1$). -/
+@[nolint defsWithUnderscore]
 noncomputable def empiricalTestError (Ω : Set ℝ) {N : ℕ} (G_approx : ℝ → ℝ → ℝ)
     (H_approx : ℝ → ℝ) (f u : Fin N → ℝ → ℝ) : ℝ :=
   (N : ℝ)⁻¹ * ∑ i : Fin N,
@@ -308,6 +327,7 @@ theorem empiricalTestError_eq_zero_iff {Ω : Set ℝ} {N : ℕ} [NeZero N]
 /-! ### Algorithm 2: Manifold interpolation of continuous EGFs -/
 
 /-- Step 1 of Algorithm 2: index minimizing $|\theta_j - \theta_*|$. -/
+@[nolint defsWithUnderscore]
 noncomputable def closestParamIndex {N : ℕ} [NeZero N] (θ : Fin N → ℝ) (θ_star : ℝ) : Fin N :=
   Classical.choose
     (Finset.exists_min_image Finset.univ (fun j : Fin N ↦ |θ j - θ_star|) Finset.univ_nonempty)
@@ -360,6 +380,7 @@ private noncomputable def greedyMatchAux {E : Type*} [NormedAddCommGroup E]
 termination_by k
 
 /-- Step 2a of Algorithm 2 (`main.tex:506–512`): greedy mode-matching without replacement. -/
+@[nolint defsWithUnderscore]
 noncomputable def greedyMatch {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {K : ℕ} (U_j U_0 : PiLp 2 (fun _ : Fin K ↦ E)) (k : Fin K) : Fin K :=
   greedyMatchAux U_j U_0 k.1 k.2
@@ -437,6 +458,7 @@ theorem greedyMatch_bijective {E : Type*} [NormedAddCommGroup E] [InnerProductSp
   Finite.injective_iff_bijective.mp (greedyMatch_injective U_j U_0)
 
 /-- The greedy mode-matching permutation $\pi \in S_K$. -/
+@[nolint defsWithUnderscore]
 noncomputable def greedyMatchPerm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {K : ℕ} (U_j U_0 : PiLp 2 (fun _ : Fin K ↦ E)) : Equiv.Perm (Fin K) :=
   Equiv.ofBijective (greedyMatch U_j U_0) (greedyMatch_bijective U_j U_0)
@@ -483,6 +505,7 @@ theorem greedyMatchPerm_self {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
   Equiv.ext fun k ↦ greedyMatch_self hU k
 
 /-- Step 2b of Algorithm 2 (`main.tex:523–528`): sign-flip alignment factor in $\{-1, 1\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def signAlignFactor {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (u_j u_0 : E) : ℝ :=
   if ⟪u_j, u_0⟫_ℝ < 0 then -1 else 1
@@ -518,6 +541,7 @@ theorem signAlignFactor_self {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
     absurd real_inner_self_nonneg (not_le.mpr h))
 
 /-- Reordered and sign-aligned left singular quasimatrix $\tilde{\mathcal{U}}_j$. -/
+@[nolint defsWithUnderscore]
 noncomputable def alignedLeft {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {K : ℕ} (U_j U_0 : PiLp 2 (fun _ : Fin K ↦ E)) : PiLp 2 (fun _ : Fin K ↦ E) :=
   WithLp.toLp 2 fun k ↦
@@ -537,6 +561,7 @@ theorem alignedLeft_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace 
         U_j (greedyMatch U_j U_0 k) := by rfl
 
 /-- Reordered and sign-aligned right singular quasimatrix $\tilde{\mathcal{V}}_j$. -/
+@[nolint defsWithUnderscore]
 noncomputable def alignedRight {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {K : ℕ} (U_j U_0 V_j : PiLp 2 (fun _ : Fin K ↦ E)) : PiLp 2 (fun _ : Fin K ↦ E) :=
   WithLp.toLp 2 fun k ↦
@@ -556,6 +581,7 @@ theorem alignedRight_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace
         V_j (greedyMatch U_j U_0 k) := by rfl
 
 /-- Reordered singular values $\tilde{\sigma}_{j, k} = \sigma_{j, \pi(k)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def alignedSingularValues {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {K : ℕ} (U_j U_0 : PiLp 2 (fun _ : Fin K ↦ E))
     (σ_j : Fin K → ℝ) (k : Fin K) : ℝ :=
@@ -688,6 +714,7 @@ theorem aligned_sveIntegralOp_eq {E : Type*} [NormedAddCommGroup E] [InnerProduc
     (fun k ↦ signAlignFactor_eq_one_or_neg_one _ _)
 
 /-- Step 3.1 of Algorithm 2 (`main.tex:472–474`): tangent-space lift $P_{U_0}(U_j - U_0)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def tangentLift {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {K : ℕ} (U_0 U_j : PiLp 2 (fun _ : Fin K ↦ E)) : PiLp 2 (fun _ : Fin K ↦ E) :=
   tangentProjCLM U_0 (U_j - U_0)
@@ -718,6 +745,7 @@ theorem tangentLift_mem_tangentSubmodule {E : Type*} [NormedAddCommGroup E]
   tangentProjCLM_mem hU₀ (U_j - U_0)
 
 /-- Vector-valued Lagrange polynomial interpolant $\sum_{j=1}^N \ell_j(\theta_*)\, \Gamma_j$. -/
+@[nolint defsWithUnderscore]
 noncomputable def lagrangeInterpVec {V : Type*} [AddCommGroup V] [Module ℝ V] {N : ℕ}
     (θ : Fin N → ℝ) (Γ : Fin N → V) (θ_star : ℝ) : V :=
   ∑ j : Fin N, (Lagrange.basis Finset.univ θ j).eval θ_star • Γ j
@@ -748,6 +776,7 @@ theorem lagrangeInterpVec_at_node {V : Type*} [AddCommGroup V] [Module ℝ V] {N
   · exact fun hj ↦ absurd (Finset.mem_univ j) hj
 
 /-- Scalar Lagrange polynomial interpolant for singular values. -/
+@[nolint defsWithUnderscore]
 noncomputable def lagrangeInterpScalar {N : ℕ} (θ σ : Fin N → ℝ) (θ_star : ℝ) : ℝ :=
   ∑ j : Fin N, (Lagrange.basis Finset.univ θ j).eval θ_star * σ j
 
@@ -778,6 +807,7 @@ theorem lagrangeInterpScalar_const {N : ℕ} [NeZero N] {θ : Fin N → ℝ}
     Lagrange.sum_basis hθ.injOn Finset.univ_nonempty, Polynomial.eval_one, one_mul]
 
 /-- Interpolated left singular quasimatrix $\mathcal{U}(\cdot; \theta_*)$ (`main.tex:460–488`). -/
+@[nolint defsWithUnderscore]
 noncomputable def interpLeftQuasimatrix {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {N K : ℕ} [NeZero N] (θ : Fin N → ℝ)
     (U : Fin N → PiLp 2 (fun _ : Fin K ↦ E)) (θ_star : ℝ) :
@@ -809,6 +839,7 @@ theorem interpLeftQuasimatrix_apply {E : Type*} [NormedAddCommGroup E] [InnerPro
           θ_star) k := by rfl
 
 /-- Interpolated right singular quasimatrix $\mathcal{V}(\cdot; \theta_*)$ (`main.tex:460–488`). -/
+@[nolint defsWithUnderscore]
 noncomputable def interpRightQuasimatrix {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {N K : ℕ} [NeZero N] (θ : Fin N → ℝ)
     (U V : Fin N → PiLp 2 (fun _ : Fin K ↦ E)) (θ_star : ℝ) :
@@ -843,6 +874,7 @@ theorem interpRightQuasimatrix_apply {E : Type*} [NormedAddCommGroup E]
           θ_star) k := by rfl
 
 /-- Interpolated singular values $\Sigma(\theta_*)$ (`main.tex:476, 512`). -/
+@[nolint defsWithUnderscore]
 noncomputable def interpSingularValues {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] {N K : ℕ} [NeZero N] (θ : Fin N → ℝ)
     (U : Fin N → PiLp 2 (fun _ : Fin K ↦ E)) (σ : Fin N → Fin K → ℝ)
@@ -952,10 +984,172 @@ theorem interpLeftQuasimatrix_mem_subspace {E : Type*} [NormedAddCommGroup E]
   rw [alignedLeft_apply]
   exact W.smul_mem _ (hW j _)
 
+/-- Step 4 of Algorithm 2 (`main.tex:486`): post-order the interpolated left singular quasimatrix
+to match the reference basis $\mathcal{U}(\cdot; \theta_0)$. -/
+@[nolint defsWithUnderscore]
+noncomputable def alg2Left {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] (θ : Fin N → ℝ) (U : Fin N → PiLp 2 (fun _ : Fin K ↦ E))
+    (θ_star : ℝ) : PiLp 2 (fun _ : Fin K ↦ E) :=
+  let U_star := interpLeftQuasimatrix θ U θ_star
+  WithLp.toLp 2 fun k ↦ U_star (greedyMatch U_star (U (closestParamIndex θ θ_star)) k)
+
+theorem alg2Left_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] (θ : Fin N → ℝ) (U : Fin N → PiLp 2 (fun _ : Fin K ↦ E))
+    (θ_star : ℝ) :
+    alg2Left θ U θ_star =
+      let U_star := interpLeftQuasimatrix θ U θ_star
+      WithLp.toLp 2 fun k ↦ U_star (greedyMatch U_star (U (closestParamIndex θ θ_star)) k) := by
+  rfl
+
+@[simp, grind =]
+theorem alg2Left_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] (θ : Fin N → ℝ) (U : Fin N → PiLp 2 (fun _ : Fin K ↦ E))
+    (θ_star : ℝ) (k : Fin K) :
+    alg2Left θ U θ_star k = interpLeftQuasimatrix θ U θ_star
+      (greedyMatch (interpLeftQuasimatrix θ U θ_star)
+        (U (closestParamIndex θ θ_star)) k) := by
+  rfl
+
+/-- Step 4 of Algorithm 2 (`main.tex:486`): post-order the interpolated right singular quasimatrix
+using the left mode matching against $\mathcal{U}(\cdot; \theta_0)$. -/
+@[nolint defsWithUnderscore]
+noncomputable def alg2Right {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] (θ : Fin N → ℝ) (U V : Fin N → PiLp 2 (fun _ : Fin K ↦ E))
+    (θ_star : ℝ) : PiLp 2 (fun _ : Fin K ↦ E) :=
+  let U_star := interpLeftQuasimatrix θ U θ_star
+  let V_star := interpRightQuasimatrix θ U V θ_star
+  WithLp.toLp 2 fun k ↦ V_star (greedyMatch U_star (U (closestParamIndex θ θ_star)) k)
+
+theorem alg2Right_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] (θ : Fin N → ℝ) (U V : Fin N → PiLp 2 (fun _ : Fin K ↦ E))
+    (θ_star : ℝ) :
+    alg2Right θ U V θ_star =
+      let U_star := interpLeftQuasimatrix θ U θ_star
+      let V_star := interpRightQuasimatrix θ U V θ_star
+      WithLp.toLp 2 fun k ↦ V_star (greedyMatch U_star (U (closestParamIndex θ θ_star)) k) := by
+  rfl
+
+@[simp, grind =]
+theorem alg2Right_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] (θ : Fin N → ℝ) (U V : Fin N → PiLp 2 (fun _ : Fin K ↦ E))
+    (θ_star : ℝ) (k : Fin K) :
+    alg2Right θ U V θ_star k = interpRightQuasimatrix θ U V θ_star
+      (greedyMatch (interpLeftQuasimatrix θ U θ_star)
+        (U (closestParamIndex θ θ_star)) k) := by
+  rfl
+
+/-- Step 4 of Algorithm 2 (`main.tex:486`): post-order the interpolated singular values to match the
+reference basis $\mathcal{U}(\cdot; \theta_0)$. -/
+@[nolint defsWithUnderscore]
+noncomputable def alg2SingularValues {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] (θ : Fin N → ℝ) (U : Fin N → PiLp 2 (fun _ : Fin K ↦ E))
+    (σ : Fin N → Fin K → ℝ) (θ_star : ℝ) (k : Fin K) : ℝ :=
+  interpSingularValues θ U σ θ_star
+    (greedyMatch (interpLeftQuasimatrix θ U θ_star) (U (closestParamIndex θ θ_star)) k)
+
+theorem alg2SingularValues_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] (θ : Fin N → ℝ) (U : Fin N → PiLp 2 (fun _ : Fin K ↦ E))
+    (σ : Fin N → Fin K → ℝ) (θ_star : ℝ) :
+    alg2SingularValues θ U σ θ_star = fun k ↦ interpSingularValues θ U σ θ_star
+      (greedyMatch (interpLeftQuasimatrix θ U θ_star)
+        (U (closestParamIndex θ θ_star)) k) := by
+  rfl
+
+@[simp, grind =]
+theorem alg2SingularValues_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] (θ : Fin N → ℝ) (U : Fin N → PiLp 2 (fun _ : Fin K ↦ E))
+    (σ : Fin N → Fin K → ℝ) (θ_star : ℝ) (k : Fin K) :
+    alg2SingularValues θ U σ θ_star k = interpSingularValues θ U σ θ_star
+      (greedyMatch (interpLeftQuasimatrix θ U θ_star)
+        (U (closestParamIndex θ θ_star)) k) := by
+  rfl
+
+/-- Stiefel manifold preservation for the full Algorithm 2 output `alg2Left`. -/
+theorem alg2Left_mem_stiefelSet {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] (θ : Fin N → ℝ) {U : Fin N → PiLp 2 (fun _ : Fin K ↦ E)}
+    {θ_star : ℝ} (hU : U (closestParamIndex θ θ_star) ∈ stiefelSet E K) :
+    alg2Left θ U θ_star ∈ stiefelSet E K := by
+  rw [alg2Left_def]
+  simpa only [one_smul, greedyMatchPerm_apply] using
+    perm_sign_mem_stiefelSet (interpLeftQuasimatrix_mem_stiefelSet θ hU)
+      (greedyMatchPerm (interpLeftQuasimatrix θ U θ_star) (U (closestParamIndex θ θ_star)))
+      (fun _ ↦ 1) (fun _ ↦ by norm_num)
+
+/-- Stiefel manifold preservation for the full Algorithm 2 output `alg2Right`. -/
+theorem alg2Right_mem_stiefelSet {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] (θ : Fin N → ℝ) (U : Fin N → PiLp 2 (fun _ : Fin K ↦ E))
+    {V : Fin N → PiLp 2 (fun _ : Fin K ↦ E)} {θ_star : ℝ}
+    (hV : V (closestParamIndex θ θ_star) ∈ stiefelSet E K) :
+    alg2Right θ U V θ_star ∈ stiefelSet E K := by
+  rw [alg2Right_def]
+  simpa only [one_smul, greedyMatchPerm_apply] using
+    perm_sign_mem_stiefelSet (interpRightQuasimatrix_mem_stiefelSet θ U hV)
+      (greedyMatchPerm (interpLeftQuasimatrix θ U θ_star) (U (closestParamIndex θ θ_star)))
+      (fun _ ↦ 1) (fun _ ↦ by norm_num)
+
+/-- Step 4 post-ordering preserves `sveIntegralOp` identically. -/
+theorem alg2_sveIntegralOp_eq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] (θ : Fin N → ℝ) (U V : Fin N → PiLp 2 (fun _ : Fin K ↦ E))
+    (σ : Fin N → Fin K → ℝ) (θ_star : ℝ) :
+    sveIntegralOp (alg2Left θ U θ_star) (alg2SingularValues θ U σ θ_star)
+        (alg2Right θ U V θ_star) =
+      sveIntegralOp (interpLeftQuasimatrix θ U θ_star) (interpSingularValues θ U σ θ_star)
+        (interpRightQuasimatrix θ U V θ_star) := by
+  rw [alg2Left_def, alg2Right_def, alg2SingularValues_def]
+  simpa only [one_smul, Function.comp_def, greedyMatchPerm_apply] using
+    sveIntegralOp_invariant_under_perm_and_sign (interpLeftQuasimatrix θ U θ_star)
+      (interpSingularValues θ U σ θ_star) (interpRightQuasimatrix θ U V θ_star)
+      (greedyMatchPerm (interpLeftQuasimatrix θ U θ_star) (U (closestParamIndex θ θ_star)))
+      (fun _ ↦ 1) (fun _ ↦ Or.inl rfl)
+
+/-- Exact node reproduction for `alg2Left` at $\theta_* = \theta_j$. -/
+theorem alg2Left_at_node {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] {θ : Fin N → ℝ} (hθ : Function.Injective θ)
+    {U : Fin N → PiLp 2 (fun _ : Fin K ↦ E)} {j : Fin N} (hU : U j ∈ stiefelSet E K) :
+    alg2Left θ U (θ j) = U j := by
+  ext k; rw [alg2Left_apply, closestParamIndex_at_node hθ j, interpLeftQuasimatrix_at_node hθ hU,
+    greedyMatch_self hU k]
+
+/-- Exact node reproduction for `alg2Right` at $\theta_* = \theta_j$. -/
+theorem alg2Right_at_node {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] {θ : Fin N → ℝ} (hθ : Function.Injective θ)
+    {U V : Fin N → PiLp 2 (fun _ : Fin K ↦ E)} {j : Fin N}
+    (hU : U j ∈ stiefelSet E K) (hV : V j ∈ stiefelSet E K) :
+    alg2Right θ U V (θ j) = V j := by
+  ext k; rw [alg2Right_apply, closestParamIndex_at_node hθ j, interpLeftQuasimatrix_at_node hθ hU,
+    interpRightQuasimatrix_at_node hθ hU hV, greedyMatch_self hU k]
+
+/-- Exact node reproduction for `alg2SingularValues` at $\theta_* = \theta_j$. -/
+theorem alg2SingularValues_at_node {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] {θ : Fin N → ℝ} (hθ : Function.Injective θ)
+    {U : Fin N → PiLp 2 (fun _ : Fin K ↦ E)} (σ : Fin N → Fin K → ℝ) {j : Fin N}
+    (hU : U j ∈ stiefelSet E K) :
+    alg2SingularValues θ U σ (θ j) = σ j := by
+  ext k; rw [alg2SingularValues_apply, closestParamIndex_at_node hθ j,
+    interpLeftQuasimatrix_at_node hθ hU, interpSingularValues_at_node hθ σ hU,
+    greedyMatch_self hU k]
+
+/-- Exact operator reproduction for full Algorithm 2 at every training node $\theta_j$. -/
+theorem alg2_sveIntegralOp_at_node {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] {θ : Fin N → ℝ} (hθ : Function.Injective θ)
+    {U V : Fin N → PiLp 2 (fun _ : Fin K ↦ E)} (σ : Fin N → Fin K → ℝ) {j : Fin N}
+    (hU : U j ∈ stiefelSet E K) (hV : V j ∈ stiefelSet E K) :
+    sveIntegralOp (alg2Left θ U (θ j)) (alg2SingularValues θ U σ (θ j))
+        (alg2Right θ U V (θ j)) = sveIntegralOp (U j) (σ j) (V j) := by
+  rw [alg2Left_at_node hθ hU, alg2SingularValues_at_node hθ σ hU, alg2Right_at_node hθ hU hV]
+
+/-- Linear-subspace invariance of `alg2Left` (e.g., Dirichlet boundary conditions). -/
+theorem alg2Left_mem_subspace {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    {N K : ℕ} [NeZero N] (θ : Fin N → ℝ) {U : Fin N → PiLp 2 (fun _ : Fin K ↦ E)}
+    {W : Submodule ℝ E} (hW : ∀ j : Fin N, ∀ k : Fin K, U j k ∈ W) (θ_star : ℝ) (k : Fin K) :
+    alg2Left θ U θ_star k ∈ W := by
+  rw [alg2Left_apply]; exact interpLeftQuasimatrix_mem_subspace θ hW θ_star _
+
 /-! ### Helmholtz singular value mode-swap threshold -/
 
 /-- Exact $k$-th singular value $\sigma_k(\theta) = 1 / (\theta^2 - (k\pi)^2)$
 (`main.tex:504–505`). -/
+@[nolint defsWithUnderscore]
 noncomputable def helmholtzSingularValue (k : ℕ) (θ : ℝ) : ℝ :=
   1 / (θ ^ 2 - ((k : ℝ) * Real.pi) ^ 2)
 
@@ -1033,10 +1227,19 @@ theorem helmholtz_mode_swap_crit :
     field_simp
   exact ⟨hv1.trans hv2.symm, hv1, hv2⟩
 
+/-- Pole locus of $\sigma_k(\theta) = 1 / (\theta^2 - (k\pi)^2)$ for $\theta \ge 0$
+(`main.tex:504–505`): the denominator vanishes precisely at the Dirichlet eigenvalues
+$\theta = k\pi$ (in particular $\theta = \pi, 2\pi$ for $k = 1, 2$), where the Green's function
+does not exist. -/
+theorem helmholtzSingularValue_denom_eq_zero_iff (k : ℕ) {θ : ℝ} (hθ : 0 ≤ θ) :
+    θ ^ 2 - ((k : ℝ) * Real.pi) ^ 2 = 0 ↔ θ = (k : ℝ) * Real.pi := by
+  rw [sub_eq_zero, sq_eq_sq₀ hθ (mul_nonneg (Nat.cast_nonneg k) Real.pi_pos.le)]
+
 /-! ### Poisson closed-form Green's function and boundary value verification -/
 
 /-- Closed-form Dirichlet Green's function $G_{\mathrm{exact}}(x, s) = \min(x, s)(1 - \max(x, s))$
 for $-u'' = f$ on $[0, 1]$ (`main.tex:676–689`). -/
+@[nolint defsWithUnderscore]
 def poissonGreen (x s : ℝ) : ℝ :=
   min x s * (1 - max x s)
 

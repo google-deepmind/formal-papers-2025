@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2508_03987.TwoDimGaussian
+public import Papers.arxiv_2508_03987.Gaussian
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Nat.ModEq
 import Mathlib.Tactic.FieldSimp
@@ -262,6 +262,10 @@ theorem pairColor_lt {m : ℕ} {p : Fin m × Fin m} (hp : p ∈ strictPairs m) :
 /-- The pairs assigned to parallel layer `c : Fin (numPairLayers m)`. -/
 def layerPairs (m : ℕ) (c : Fin (numPairLayers m)) : Finset (Fin m × Fin m) :=
   (strictPairs m).filter fun p ↦ pairColor m p = c.1
+
+theorem mem_layerPairs {m : ℕ} {c : Fin (numPairLayers m)} {p : Fin m × Fin m} :
+    p ∈ layerPairs m c → p ∈ strictPairs m :=
+  fun h ↦ (Finset.mem_filter.mp h).1
 
 /-- Modular cancellation helper: if `a, b < M` and `(u + a) % M = (u + b) % M`, then `a = b`. -/
 private theorem eq_of_add_mod_eq {M u a b : ℕ} (ha : a < M) (hb : b < M)
@@ -530,6 +534,13 @@ noncomputable def padAncillaZero (a : ℕ) {n : ℕ} (φ : Qubits n) : Qubits (a
     if ∀ i : Fin a, z (Fin.castAdd n i) = false then
       φ.ofLp (fun j ↦ z (Fin.natAdd a j))
     else 0
+
+@[simp]
+theorem padAncillaZero_apply (a : ℕ) {n : ℕ} (φ : Qubits n) (z : Fin (a + n) → Bool) :
+    (padAncillaZero a φ).ofLp z =
+      if ∀ i : Fin a, z (Fin.castAdd n i) = false then
+        φ.ofLp (fun j ↦ z (Fin.natAdd a j))
+      else 0 := by rfl
 
 /-- Single ancilla-reused layer step: prepare `|0⟩^{⊗⌊m/2⌋} ⊗ φ`, apply `reusedLayerCircuit m α c`,
 and project the `⌊m/2⌋` ancillas onto `|0⟩^{⊗⌊m/2⌋}` (returning the unnormalized post-selected
@@ -1468,5 +1479,9 @@ theorem witness_fig9_seven_qubit_reused :
    fun c ↦ card_layerPairs 6 c,
    reusedGaussian_final_eq 6 (by norm_num) (by norm_num) 1,
    reusedGaussian_successProb_eq 6 (by norm_num) (by norm_num) 1⟩
+
+attribute [nolint defsWithUnderscore] numPairLayers pairColor layerPairs reusedLayerSpecs
+  reusedLayerCircuit padAncillaZero reusedLayerStep reusedGaussianInit reusedGaussianAfter
+  reusedGaussianFinal reusedGaussianLayerProb prefixProd totalSuccessProb expectedTDepth
 
 end Papers.arxiv_2508_03987

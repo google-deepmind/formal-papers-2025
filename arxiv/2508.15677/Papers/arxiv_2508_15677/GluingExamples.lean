@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2508_15677.IwasawaInvariants
 public import Papers.arxiv_2508_15677.LineGraphExamples
 public import Papers.arxiv_2508_15677.MotivatingExamples
 public import Papers.arxiv_2508_15677.SpanningTreeCount
@@ -21,6 +20,8 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
+import Papers.arxiv_2508_15677.IwasawaInvariants
+import Papers.arxiv_2508_15677.TrivialVoltageCovers
 
 /-!
 # Section 5 Gluing Examples and Partial Ramification
@@ -33,10 +34,10 @@ for the headline theorems:
 1. **Gluing examples (Examples 5.6–5.8, `main.tex:1867-2140`)**: 1-gluing (`t_1 = t_2 = 1` and
    `t_1 = 1, t_2 = 2`) and 2-gluing (`t_1 = t_2 = 2`) formulas for spanning trees and segmental
    spanning forests.
-2. **Segment decomposition on `C_5` (Example 5.13, `main.tex:2279-2307`)**: `C_5` decomposes into
+2. **Segment decomposition on `C_5` (Example 5.15, `main.tex:2279-2307`)**: `C_5` decomposes into
    two 2-segments of lengths `(1, 4)` (adjacent ramification) and `(2, 3)` (non-adjacent
    ramification).
-3. **Partial ramification (Examples 5.16–5.17, `main.tex:2510-2536`)**: general base-level count
+3. **Partial ramification (Examples 5.20–5.21, `main.tex:2510-2536`)**: general base-level count
    `spanningTreeCount_layerGraph_one_totally_ramified` and `cycle5TowerPartial`.
 4. **Joint non-vacuity witness (`headline_theorems_nonvacuous`)**: simultaneous non-degenerate
    witness for Theorem A, Proposition B, Theorem C, Theorem 5.18, and Theorem 5.23.
@@ -605,6 +606,64 @@ theorem headline_theorems_nonvacuous :
   · change 2 ≤ Nat.card ({3, 4} : Set (Fin 5)); omega
   · omega
   · omega
+
+/-- The infinite locally finite line graph on `ℤ` (infinite vertices and infinite darts). -/
+@[reducible, expose] def infiniteLineGraph : SerreGraph where
+  V := ℤ
+  E := ℤ × Bool
+  src e := e.1
+  rev e := if e.2 then (e.1 + 1, false) else (e.1 - 1, true)
+  rev_rev e := by
+    rcases e with ⟨k, b⟩
+    cases b <;> simp [add_sub_cancel_right, sub_add_cancel]
+  rev_ne e h := by
+    rcases e with ⟨k, b⟩
+    cases b <;> simp at h
+
+instance instLocallyFiniteInfiniteLineGraph : LocallyFinite infiniteLineGraph where
+  finite_incident (v : ℤ) := by
+    have hsub : {e : infiniteLineGraph.E | infiniteLineGraph.src e = v} ⊆
+        ({(v, true), (v, false)} : Set (ℤ × Bool)) := by
+      rintro ⟨k, b⟩ hk
+      change k = v at hk
+      subst hk
+      cases b <;> simp
+    exact ((Set.finite_singleton (v, false)).insert (v, true)).subset hsub
+
+/-- Translation action of `Multiplicative ℤ` on `infiniteLineGraph`. -/
+def infiniteLineShift : Multiplicative ℤ →* infiniteLineGraph.Aut where
+  toFun g :=
+    { equivV := Equiv.addRight (Multiplicative.toAdd g)
+      equivE := (Equiv.addRight (Multiplicative.toAdd g)).prodCongr (Equiv.refl Bool)
+      map_src := fun _ ↦ rfl
+      map_rev := fun ⟨k, b⟩ ↦ by
+        cases b <;> refine Prod.ext ?_ rfl <;> simp [infiniteLineGraph] <;> ring }
+  map_one' := by
+    ext x
+    · simp
+    · simp
+    · rfl
+  map_mul' g₁ g₂ := by
+    refine SerreGraph.Iso.ext (fun x ↦ ?_) (fun ⟨k, b⟩ ↦ ?_)
+    · change x + Multiplicative.toAdd (g₁ * g₂) =
+        (x + Multiplicative.toAdd g₂) + Multiplicative.toAdd g₁
+      rw [toAdd_mul]; ring
+    · refine Prod.ext ?_ rfl
+      change k + Multiplicative.toAdd (g₁ * g₂) =
+        (k + Multiplicative.toAdd g₂) + Multiplicative.toAdd g₁
+      rw [toAdd_mul]; ring
+
+/-- Lemma 2.6 witness on an infinite locally finite graph: `JacobianGroup infiniteLineGraph`
+carries a `MonoidAlgebra ℤ (Multiplicative ℤ)`-module structure under `infiniteLineShift`. -/
+theorem infiniteLineGraph_jacobianGroup_module :
+    ActsWithoutInversion infiniteLineShift ∧
+      ∃ _ : Module (MonoidAlgebra ℤ (Multiplicative ℤ))
+        (JacobianGroup infiniteLineGraph), True := by
+  have hni : ActsWithoutInversion infiniteLineShift := by
+    intro g ⟨k, b⟩ h
+    have heq := congrArg Prod.snd h
+    cases b <;> change _ = _ at heq <;> contradiction
+  exact ⟨hni, ⟨instModuleMonoidAlgebraJacobianGroup infiniteLineShift hni, trivial⟩⟩
 
 end NonVacuity
 

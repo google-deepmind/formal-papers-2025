@@ -24,11 +24,11 @@ import Mathlib.Topology.ContinuousMap.Compact
 /-!
 # Characteristic Uniqueness via the `𝒴`-Space Functional and Grönwall Estimates
 
-Appendix A.6 (`\label{lemma:unique}`, `\eqref{eq:ynorm}`, `\eqref{eq:yFrechet}`) of Luis Suarez,
-Maria K. Cameron, William F. Fagan, and Doron Levy, *A predator-prey model with age-structured
-role reversal* (`arXiv:2502.19748v2`): the `𝒴`-space functional `yNorm`, renewal-boundary IBP and
-differential Grönwall estimates, automatic `L¹` renewal regularity, Volterra integral Grönwall
-lemma, and unconditional uniqueness (`characteristicSolution_unique`, `lemma_unique`).
+Appendix A.6 (Lemma A.6) of Luis Suarez, Maria K. Cameron, William F. Fagan, and Doron Levy,
+*A predator-prey model with age-structured role reversal* (`arXiv:2502.19748v2`): the `𝒴`-space
+functional `yNorm`, renewal-boundary IBP and differential Grönwall estimates, automatic `L¹` renewal
+regularity, Volterra integral Grönwall lemma, and unconditional uniqueness
+(`characteristicSolution_unique`, `lemma_unique`).
 -/
 
 public section
@@ -38,9 +38,10 @@ namespace Papers.arxiv_2502_19748
 open Filter MeasureTheory Set
 open scoped Topology Interval
 
-/-! ## The `𝒴`-Space Difference Functional (`\eqref{eq:ynorm}`) -/
+/-! ## The `𝒴`-Space Difference Functional (Appendix A.6) -/
 
 /-- The `𝒴`-space difference functional between two `(x, u)` trajectories at time `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def yNorm (x₁ : ℝ → ℝ) (u₁ : ℝ → ℝ → ℝ) (x₂ : ℝ → ℝ) (u₂ : ℝ → ℝ → ℝ) (t : ℝ) : ℝ :=
   |x₁ t - x₂ t| + |u₁ t 0 - u₂ t 0| + ∫ τ in Ici 0, |u₁ t τ - u₂ t τ|
 /-- Function-level unfolding of `yNorm`. -/
@@ -79,7 +80,7 @@ theorem yNorm_sub_le (x₁ : ℝ → ℝ) (u₁ : ℝ → ℝ → ℝ) (x₂ : �
   linarith [abs_sub_abs_le_abs_sub (x₁ s - x₂ s) (x₁ t - x₂ t),
     abs_sub_abs_le_abs_sub (u₁ s 0 - u₂ s 0) (u₁ t 0 - u₂ t 0)]
 
-/-! ## Renewal Boundary Integration by Parts & Differential Grönwall (`\eqref{eq:yFrechet}`) -/
+/-! ## Renewal Boundary Integration by Parts & Differential Grönwall (Appendix A.6) -/
 
 /-- Integration-by-parts identity rewriting `∫ τ in 0..τ_max, B τ * u_t τ` via the predator PDE
 `u_t + u_τ = -μ u_val` when `u_val τ_max = 0`. -/
@@ -747,11 +748,12 @@ theorem lemma_unique
     (hsol₁ : IsCharacteristicSolution r a s b k g ζ μ_M ρ ν τ_star x₀ T_star B_tilde μ_B u₀ x₁ u₁)
     (hsol₂ : IsCharacteristicSolution r a s b k g ζ μ_M ρ ν τ_star x₀ T_star B_tilde μ_B u₀ x₂ u₂)
     (hT : 0 ≤ T_star) (hτ_star : 0 ≤ τ_star) (hτ0 : 0 ≤ τ_0max)
-    (hu₀ : ∀ τ, τ_0max < τ → u₀ τ = 0) (hB : Continuous B_tilde) (hμB : Continuous μ_B)
+    (hu₀ : ∀ τ, τ_0max < τ → u₀ τ = 0)
+    (hB : ContinuousOn B_tilde (Ici 0)) (hμB : ContinuousOn μ_B (Ici 0))
     (hB_bdd : ∃ B₀ : ℝ, ∀ τ : ℝ, 0 ≤ τ → |B_tilde τ| ≤ B₀) :
     (∀ t ∈ Icc 0 T_star, yNorm x₁ u₁ x₂ u₂ t = 0) ∧ (∀ t ∈ Icc 0 T_star, x₁ t = x₂ t) ∧
       (∀ t ∈ Icc 0 T_star, ∀ τ : ℝ, 0 ≤ τ → u₁ t τ = u₂ t τ) :=
-  characteristicSolution_unique hsol₁ hsol₂ hT hτ_star hτ0 hu₀ hμB.continuousOn
-    (hB.continuousOn.aestronglyMeasurable measurableSet_Ici) hB_bdd
+  characteristicSolution_unique hsol₁ hsol₂ hT hτ_star hτ0 hu₀ hμB
+    (hB.aestronglyMeasurable measurableSet_Ici) hB_bdd
 
 end Papers.arxiv_2502_19748

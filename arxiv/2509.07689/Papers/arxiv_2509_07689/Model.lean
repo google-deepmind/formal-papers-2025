@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Paul Moujaes, Dmitri Kuzmin, and Christian Bäumer, "Realizability-preserving monolithic convex
 limiting in continuous Galerkin discretizations of the M1 model of radiative transfer",
-arXiv:2509.07689, https://arxiv.org/abs/2509.07689. Original paper copyright (c) 2025 the
+arXiv:2509.07689v1, https://arxiv.org/abs/2509.07689. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,53 +19,52 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 Formalization of Section 2 of Paul Moujaes, Dmitri Kuzmin, and Christian Bäumer,
 *Realizability-preserving monolithic convex limiting in continuous Galerkin discretizations of the
-$M_1$ model of radiative transfer* (`arXiv:2509.07689`, `main.tex`).
+$M_1$ model of radiative transfer* (`arXiv:2509.07689v1`, `main.tex`).
 
 ## Main declarations
 
-- **Carriers and realizable cone**: `Papers.«arxiv-2509.07689».Vec`,
-`Papers.«arxiv-2509.07689».State`,
-  `Papers.«arxiv-2509.07689».stateEquivVec`, `Papers.«arxiv-2509.07689».realizableSet`,
-  `Papers.«arxiv-2509.07689».closedRealizableSet`, `Papers.«arxiv-2509.07689».convex_realizableSet`,
-  `Papers.«arxiv-2509.07689».convex_closedRealizableSet`,
-  `Papers.«arxiv-2509.07689».isOpen_realizableSet`,
-  `Papers.«arxiv-2509.07689».isClosed_closedRealizableSet`,
-  `Papers.«arxiv-2509.07689».closure_realizableSet`,
-  `Papers.«arxiv-2509.07689».frontier_realizableSet`,
-  `Papers.«arxiv-2509.07689».smul_mem_realizableSet`,
-  `Papers.«arxiv-2509.07689».smul_mem_closedRealizableSet`,
-  `Papers.«arxiv-2509.07689».add_mem_realizableSet_of_mem_closed`.
-- **Angular moments and LBE reduction**: `Papers.«arxiv-2509.07689».secondMoment`,
-  `Papers.«arxiv-2509.07689».momentState`, `Papers.«arxiv-2509.07689».lbeCollisionRHS`,
-  `Papers.«arxiv-2509.07689».reactionMatrix`,
-  `Papers.«arxiv-2509.07689».momentState_lbeCollisionRHS`.
+- **Carriers and realizable cone**: `Papers.arxiv_2509_07689.Vec`,
+  `Papers.arxiv_2509_07689.State`,
+  `Papers.arxiv_2509_07689.stateEquivVec`, `Papers.arxiv_2509_07689.realizableSet`,
+  `Papers.arxiv_2509_07689.closedRealizableSet`, `Papers.arxiv_2509_07689.convex_realizableSet`,
+  `Papers.arxiv_2509_07689.convex_closedRealizableSet`,
+  `Papers.arxiv_2509_07689.isOpen_realizableSet`,
+  `Papers.arxiv_2509_07689.isClosed_closedRealizableSet`,
+  `Papers.arxiv_2509_07689.closure_realizableSet`,
+  `Papers.arxiv_2509_07689.frontier_realizableSet`,
+  `Papers.arxiv_2509_07689.smul_mem_realizableSet`,
+  `Papers.arxiv_2509_07689.smul_mem_closedRealizableSet`,
+  `Papers.arxiv_2509_07689.add_mem_realizableSet_of_mem_closed`.
+- **Angular moments and LBE reduction**: `Papers.arxiv_2509_07689.secondMoment`,
+  `Papers.arxiv_2509_07689.momentState`, `Papers.arxiv_2509_07689.lbeCollisionRHS`,
+  `Papers.arxiv_2509_07689.reactionMatrix`,
+  `Papers.arxiv_2509_07689.momentState_lbeCollisionRHS`.
 - **Moment cone characterization (`2 ≤ d`)**:
-  `Papers.«arxiv-2509.07689».momentState_mem_realizableSet`,
-  `Papers.«arxiv-2509.07689».exists_memLp_momentState_eq`.
+  `Papers.arxiv_2509_07689.momentState_mem_realizableSet`,
+  `Papers.arxiv_2509_07689.exists_memLp_momentState_eq`.
 - **Levermore closure and second-moment realizability**:
-  `Papers.«arxiv-2509.07689».eddingtonFactor`, `Papers.«arxiv-2509.07689».eddingtonTensorWith`,
-  `Papers.«arxiv-2509.07689».eddingtonTensor`, `Papers.«arxiv-2509.07689».secondMomentClosure`,
-  `Papers.«arxiv-2509.07689».m1Flux`,
-  `Papers.«arxiv-2509.07689».exists_memLp_secondMoment_eq_closure`,
-  `Papers.«arxiv-2509.07689».liftVec3`, `Papers.«arxiv-2509.07689».projVec3`,
-  `Papers.«arxiv-2509.07689».exists_memLp_projected_secondMoment_eq_closure`.
+  `Papers.arxiv_2509_07689.eddingtonFactor`, `Papers.arxiv_2509_07689.eddingtonTensorWith`,
+  `Papers.arxiv_2509_07689.eddingtonTensor`, `Papers.arxiv_2509_07689.secondMomentClosure`,
+  `Papers.arxiv_2509_07689.m1Flux`,
+  `Papers.arxiv_2509_07689.exists_memLp_secondMoment_eq_closure`,
+  `Papers.arxiv_2509_07689.liftVec3`, `Papers.arxiv_2509_07689.projVec3`,
+  `Papers.arxiv_2509_07689.exists_memLp_projected_secondMoment_eq_closure`.
 
 ## Source correspondence
 
-- `main.tex`, Section 2 (`\label{sec:M1}`):
-  - `\eqref{eq:Boltzmann}` (`lbeCollisionRHS`), `\eqref{eq:0moment}`–`\eqref{eq:1moment}`
-    (`momentState`, `secondMoment`), `\eqref{eq:M1}` (`reactionMatrix`,
-    `momentState_lbeCollisionRHS`).
-  - `\eqref{eq:M1closure}`–`\eqref{eq:chi}` (`secondMomentClosure`, `eddingtonTensor`,
-    `eddingtonTensorWith`, `eddingtonFactor`, `m1Flux`).
-  - `\eqref{eq:m01realizable}` and `\eqref{eq:realizableset}` (`realizableSet`,
-    `closedRealizableSet`, `momentState_mem_realizableSet`, `exists_memLp_momentState_eq`).
+- `main.tex`, Section 2 (lines 186–340):
+  - Eq. (1) (`lbeCollisionRHS`), Eqs. (2)–(3) (`momentState`, `secondMoment`), Eq. (4)
+    (`reactionMatrix`, `momentState_lbeCollisionRHS`).
+  - Eqs. (5)–(7) (`secondMomentClosure`, `eddingtonTensor`, `eddingtonTensorWith`,
+    `eddingtonFactor`, `m1Flux`).
+  - Eq. (8) and Eq. (9) (`realizableSet`, `closedRealizableSet`, `momentState_mem_realizableSet`,
+    `exists_memLp_momentState_eq`).
   - Levermore second-moment realizability (Section 2, line 304):
     `exists_memLp_secondMoment_eq_closure` on `S²` and its 3D-to-`d`-dimensional projection
     `exists_memLp_projected_secondMoment_eq_closure` for `1 ≤ d ≤ 3`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,13 +76,16 @@ namespace Papers.arxiv_2509_07689
 /-! ### 1. Carriers and Realizable Cone -/
 
 /-- Euclidean velocity/moment vector space `ℝᵈ`. -/
+@[nolint defsWithUnderscore]
 abbrev Vec (d : ℕ) := EuclideanSpace ℝ (Fin d)
 
 /-- Conserved state space `ℝ × ℝᵈ` pairing zeroth and first moments. -/
+@[nolint defsWithUnderscore]
 abbrev State (d : ℕ) := ℝ × Vec d
 
 /-- Canonical linear equivalence identifying `State d` with `Fin (d + 1) → ℝ` via
 `(s, v) ↦ Fin.cons s v.ofLp`. -/
+@[nolint defsWithUnderscore]
 def stateEquivVec (d : ℕ) : State d ≃ₗ[ℝ] (Fin (d + 1) → ℝ) where
   toFun u := Fin.cons u.1 u.2.ofLp
   invFun w := (w 0, WithLp.toLp 2 (Fin.tail w))
@@ -94,39 +96,41 @@ def stateEquivVec (d : ℕ) : State d ≃ₗ[ℝ] (Fin (d + 1) → ℝ) where
 
 /-- Unfolding lemma for `stateEquivVec`. -/
 theorem stateEquivVec_def (d : ℕ) (u : State d) :
-    stateEquivVec d u = Fin.cons u.1 u.2.ofLp := rfl
+    stateEquivVec d u = Fin.cons u.1 u.2.ofLp := by rfl
 
 @[simp, grind =]
 theorem stateEquivVec_apply (d : ℕ) (u : State d) :
-    stateEquivVec d u = Fin.cons u.1 u.2.ofLp := rfl
+    stateEquivVec d u = Fin.cons u.1 u.2.ofLp := by rfl
 
 @[simp, grind =]
 theorem stateEquivVec_symm_apply (d : ℕ) (w : Fin (d + 1) → ℝ) :
-    (stateEquivVec d).symm w = (w 0, WithLp.toLp 2 (Fin.tail w)) := rfl
+    (stateEquivVec d).symm w = (w 0, WithLp.toLp 2 (Fin.tail w)) := by rfl
 
 /-- Open realizable cone `R₁ = {u = (u₀, u₁) ∈ ℝ × ℝᵈ : u₀ > 0 ∧ ‖u₁‖ < u₀}`. -/
+@[nolint defsWithUnderscore]
 def realizableSet (d : ℕ) : Set (State d) :=
   {u | 0 < u.1 ∧ ‖u.2‖ < u.1}
 
 /-- Unfolding lemma for `realizableSet`. -/
 theorem realizableSet_def (d : ℕ) :
-    realizableSet d = {u | 0 < u.1 ∧ ‖u.2‖ < u.1} := rfl
+    realizableSet d = {u | 0 < u.1 ∧ ‖u.2‖ < u.1} := by rfl
 
 @[simp, grind =]
 theorem mem_realizableSet {d : ℕ} {u : State d} :
-    u ∈ realizableSet d ↔ 0 < u.1 ∧ ‖u.2‖ < u.1 := Iff.rfl
+    u ∈ realizableSet d ↔ 0 < u.1 ∧ ‖u.2‖ < u.1 := by rfl
 
 /-- Closed realizable cone `{u = (u₀, u₁) ∈ ℝ × ℝᵈ : u₀ ≥ 0 ∧ ‖u₁‖ ≤ u₀}`. -/
+@[nolint defsWithUnderscore]
 def closedRealizableSet (d : ℕ) : Set (State d) :=
   {u | 0 ≤ u.1 ∧ ‖u.2‖ ≤ u.1}
 
 /-- Unfolding lemma for `closedRealizableSet`. -/
 theorem closedRealizableSet_def (d : ℕ) :
-    closedRealizableSet d = {u | 0 ≤ u.1 ∧ ‖u.2‖ ≤ u.1} := rfl
+    closedRealizableSet d = {u | 0 ≤ u.1 ∧ ‖u.2‖ ≤ u.1} := by rfl
 
 @[simp, grind =]
 theorem mem_closedRealizableSet {d : ℕ} {u : State d} :
-    u ∈ closedRealizableSet d ↔ 0 ≤ u.1 ∧ ‖u.2‖ ≤ u.1 := Iff.rfl
+    u ∈ closedRealizableSet d ↔ 0 ≤ u.1 ∧ ‖u.2‖ ≤ u.1 := by rfl
 
 /-- The open realizable cone is contained in the closed realizable cone. -/
 theorem realizableSet_subset_closedRealizableSet (d : ℕ) :
@@ -239,6 +243,7 @@ theorem add_mem_realizableSet_of_mem_closed {d : ℕ} {u v : State d}
 /-! ### 2. Angular Moments and Linear Boltzmann Moment Integration -/
 
 /-- Second angular moment matrix `ψ⁽²⁾ = ∫ Ω ⊗ Ω ψ(Ω) dσ(Ω)`. -/
+@[nolint defsWithUnderscore]
 def secondMoment {d : ℕ} (ψ : KineticTransport.UnitSphere d → ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i j ↦ ∫ Ω, ψ Ω * Ω.1.ofLp i * Ω.1.ofLp j ∂KineticTransport.sphereMeasure d
@@ -247,12 +252,12 @@ def secondMoment {d : ℕ} (ψ : KineticTransport.UnitSphere d → ℝ) :
 theorem secondMoment_def {d : ℕ} (ψ : KineticTransport.UnitSphere d → ℝ) :
     secondMoment ψ =
       Matrix.of fun i j ↦
-        ∫ Ω, ψ Ω * Ω.1.ofLp i * Ω.1.ofLp j ∂KineticTransport.sphereMeasure d := rfl
+        ∫ Ω, ψ Ω * Ω.1.ofLp i * Ω.1.ofLp j ∂KineticTransport.sphereMeasure d := by rfl
 
 @[simp, grind =]
 theorem secondMoment_apply {d : ℕ} (ψ : KineticTransport.UnitSphere d → ℝ) (i j : Fin d) :
     secondMoment ψ i j =
-      ∫ Ω, ψ Ω * Ω.1.ofLp i * Ω.1.ofLp j ∂KineticTransport.sphereMeasure d := rfl
+      ∫ Ω, ψ Ω * Ω.1.ofLp i * Ω.1.ofLp j ∂KineticTransport.sphereMeasure d := by rfl
 
 /-- The second angular moment matrix `secondMoment ψ` is symmetric. -/
 theorem isSymm_secondMoment {d : ℕ} (ψ : KineticTransport.UnitSphere d → ℝ) :
@@ -262,23 +267,25 @@ theorem isSymm_secondMoment {d : ℕ} (ψ : KineticTransport.UnitSphere d → �
   exact integral_congr_ae (ae_of_all _ fun _ ↦ by dsimp only; ring)
 
 /-- Combined zeroth and first angular moment state `(ψ⁽⁰⁾, ψ⁽¹⁾)`. -/
+@[nolint defsWithUnderscore]
 def momentState {d : ℕ} (ψ : KineticTransport.UnitSphere d → ℝ) : State d :=
   (KineticTransport.sphereZerothMoment ψ, KineticTransport.sphereFirstMoment ψ)
 
 /-- Unfolding lemma for `momentState`. -/
 theorem momentState_def {d : ℕ} (ψ : KineticTransport.UnitSphere d → ℝ) :
     momentState ψ = (KineticTransport.sphereZerothMoment ψ, KineticTransport.sphereFirstMoment ψ) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem momentState_fst {d : ℕ} (ψ : KineticTransport.UnitSphere d → ℝ) :
-    (momentState ψ).1 = KineticTransport.sphereZerothMoment ψ := rfl
+    (momentState ψ).1 = KineticTransport.sphereZerothMoment ψ := by rfl
 
 @[simp, grind =]
 theorem momentState_snd {d : ℕ} (ψ : KineticTransport.UnitSphere d → ℝ) :
-    (momentState ψ).2 = KineticTransport.sphereFirstMoment ψ := rfl
+    (momentState ψ).2 = KineticTransport.sphereFirstMoment ψ := by rfl
 
 /-- Collision-plus-source right-hand side of the 3D linear Boltzmann equation. -/
+@[nolint defsWithUnderscore]
 def lbeCollisionRHS (σa σs : ℝ) (Q ψ : KineticTransport.UnitSphere 3 → ℝ)
     (Ω : KineticTransport.UnitSphere 3) : ℝ :=
   -(σs + σa) * ψ Ω + (σs / (4 * Real.pi)) * ∫ Ω', ψ Ω' ∂KineticTransport.sphereMeasure 3 + Q Ω
@@ -287,22 +294,23 @@ def lbeCollisionRHS (σa σs : ℝ) (Q ψ : KineticTransport.UnitSphere 3 → �
 theorem lbeCollisionRHS_def (σa σs : ℝ) (Q ψ : KineticTransport.UnitSphere 3 → ℝ) :
     lbeCollisionRHS σa σs Q ψ = fun Ω ↦
       -(σs + σa) * ψ Ω +
-        (σs / (4 * Real.pi)) * ∫ Ω', ψ Ω' ∂KineticTransport.sphereMeasure 3 + Q Ω := rfl
+        (σs / (4 * Real.pi)) * ∫ Ω', ψ Ω' ∂KineticTransport.sphereMeasure 3 + Q Ω := by rfl
 
 @[simp, grind =]
 theorem lbeCollisionRHS_apply (σa σs : ℝ) (Q ψ : KineticTransport.UnitSphere 3 → ℝ)
     (Ω : KineticTransport.UnitSphere 3) :
     lbeCollisionRHS σa σs Q ψ Ω =
       -(σs + σa) * ψ Ω +
-        (σs / (4 * Real.pi)) * ∫ Ω', ψ Ω' ∂KineticTransport.sphereMeasure 3 + Q Ω := rfl
+        (σs / (4 * Real.pi)) * ∫ Ω', ψ Ω' ∂KineticTransport.sphereMeasure 3 + Q Ω := by rfl
 
 /-- Diagonal reaction matrix `diag(σa, σa + σs, …, σa + σs)` of the `M₁` system. -/
+@[nolint defsWithUnderscore]
 def reactionMatrix {d : ℕ} (σa σs : ℝ) : Matrix (Fin (d + 1)) (Fin (d + 1)) ℝ :=
   Matrix.diagonal (Fin.cons σa fun _ ↦ σa + σs)
 
 /-- Unfolding lemma for `reactionMatrix`. -/
 theorem reactionMatrix_def {d : ℕ} (σa σs : ℝ) :
-    reactionMatrix (d := d) σa σs = Matrix.diagonal (Fin.cons σa fun _ ↦ σa + σs) := rfl
+    reactionMatrix (d := d) σa σs = Matrix.diagonal (Fin.cons σa fun _ ↦ σa + σs) := by rfl
 
 @[simp, grind =]
 theorem reactionMatrix_apply {d : ℕ} (σa σs : ℝ) (i j : Fin (d + 1)) :
@@ -712,12 +720,13 @@ theorem exists_memLp_momentState_eq {d : ℕ} (hd : 2 ≤ d) {u : State d}
 /-! ### 4. Levermore Closure and Second-Moment Realizability -/
 
 /-- Levermore Eddington factor `χ(f) = (3 + 4 f²) / (5 + 2 √(4 - 3 f²))`. -/
+@[nolint defsWithUnderscore]
 def eddingtonFactor (f : ℝ) : ℝ :=
   (3 + 4 * f ^ 2) / (5 + 2 * Real.sqrt (4 - 3 * f ^ 2))
 
 /-- Unfolding lemma for `eddingtonFactor`. -/
 theorem eddingtonFactor_def (f : ℝ) :
-    eddingtonFactor f = (3 + 4 * f ^ 2) / (5 + 2 * Real.sqrt (4 - 3 * f ^ 2)) := rfl
+    eddingtonFactor f = (3 + 4 * f ^ 2) / (5 + 2 * Real.sqrt (4 - 3 * f ^ 2)) := by rfl
 
 @[simp, grind =]
 theorem eddingtonFactor_neg (f : ℝ) : eddingtonFactor (-f) = eddingtonFactor f := by
@@ -771,6 +780,7 @@ theorem one_third_le_eddingtonFactor {f : ℝ} (hf : f ^ 2 ≤ 4 / 3) :
   linarith
 
 /-- Parametrized Eddington tensor `D(χ; v) = ((1 - χ)/2) I + ((3χ - 1)/2 / ‖v‖²) v ⊗ v`. -/
+@[nolint defsWithUnderscore]
 def eddingtonTensorWith {d : ℕ} (χ : ℝ) (v : Vec d) : Matrix (Fin d) (Fin d) ℝ :=
   ((1 - χ) / 2) • (1 : Matrix (Fin d) (Fin d) ℝ) +
     ((3 * χ - 1) / 2 / ‖v‖ ^ 2) • Matrix.of fun i j ↦ v.ofLp i * v.ofLp j
@@ -779,7 +789,7 @@ def eddingtonTensorWith {d : ℕ} (χ : ℝ) (v : Vec d) : Matrix (Fin d) (Fin d
 theorem eddingtonTensorWith_def {d : ℕ} (χ : ℝ) (v : Vec d) :
     eddingtonTensorWith χ v =
       ((1 - χ) / 2) • (1 : Matrix (Fin d) (Fin d) ℝ) +
-        ((3 * χ - 1) / 2 / ‖v‖ ^ 2) • Matrix.of fun i j ↦ v.ofLp i * v.ofLp j := rfl
+        ((3 * χ - 1) / 2 / ‖v‖ ^ 2) • Matrix.of fun i j ↦ v.ofLp i * v.ofLp j := by rfl
 
 @[simp, grind =]
 theorem eddingtonTensorWith_apply {d : ℕ} (χ : ℝ) (v : Vec d) (i j : Fin d) :
@@ -789,16 +799,17 @@ theorem eddingtonTensorWith_apply {d : ℕ} (χ : ℝ) (v : Vec d) (i j : Fin d)
   simp [eddingtonTensorWith_def, Matrix.one_apply]
 
 /-- Levermore Eddington tensor `D(v) = D(χ(‖v‖); v)`. -/
+@[nolint defsWithUnderscore]
 def eddingtonTensor {d : ℕ} (v : Vec d) : Matrix (Fin d) (Fin d) ℝ :=
   eddingtonTensorWith (eddingtonFactor ‖v‖) v
 
 /-- Unfolding lemma for `eddingtonTensor`. -/
 theorem eddingtonTensor_def {d : ℕ} (v : Vec d) :
-    eddingtonTensor v = eddingtonTensorWith (eddingtonFactor ‖v‖) v := rfl
+    eddingtonTensor v = eddingtonTensorWith (eddingtonFactor ‖v‖) v := by rfl
 
 @[simp, grind =]
 theorem eddingtonTensor_apply {d : ℕ} (v : Vec d) (i j : Fin d) :
-    eddingtonTensor v i j = eddingtonTensorWith (eddingtonFactor ‖v‖) v i j := rfl
+    eddingtonTensor v i j = eddingtonTensorWith (eddingtonFactor ‖v‖) v i j := by rfl
 
 /-- At `v = 0`, the Eddington tensor equals `(1 / 3) • I`. -/
 @[simp, grind =]
@@ -878,16 +889,17 @@ theorem trace_eddingtonTensor_fin_three (v : Vec 3) :
     field_simp [hn2]; ring
 
 /-- Levermore second-moment closure `ψ⁽²⁾(u) = u₀ D(u₁ / u₀)`. -/
+@[nolint defsWithUnderscore]
 def secondMomentClosure {d : ℕ} (u : State d) : Matrix (Fin d) (Fin d) ℝ :=
   u.1 • eddingtonTensor (u.1⁻¹ • u.2)
 
 /-- Unfolding lemma for `secondMomentClosure`. -/
 theorem secondMomentClosure_def {d : ℕ} (u : State d) :
-    secondMomentClosure u = u.1 • eddingtonTensor (u.1⁻¹ • u.2) := rfl
+    secondMomentClosure u = u.1 • eddingtonTensor (u.1⁻¹ • u.2) := by rfl
 
 @[simp, grind =]
 theorem secondMomentClosure_apply {d : ℕ} (u : State d) (i j : Fin d) :
-    secondMomentClosure u i j = u.1 * eddingtonTensor (u.1⁻¹ • u.2) i j := rfl
+    secondMomentClosure u i j = u.1 * eddingtonTensor (u.1⁻¹ • u.2) i j := by rfl
 
 /-- `secondMomentClosure u` is symmetric for every state `u`. -/
 theorem isSymm_secondMomentClosure {d : ℕ} (u : State d) :
@@ -910,20 +922,21 @@ theorem trace_secondMomentClosure_fin_three (u : State 3) :
     smul_eq_mul, mul_one]
 
 /-- Directional `M₁` flux `f(u) · n = (⟪u₁, n⟫, ψ⁽²⁾(u) n)`. -/
+@[nolint defsWithUnderscore]
 def m1Flux {d : ℕ} (u : State d) (n : Vec d) : State d :=
   (⟪u.2, n⟫_ℝ, WithLp.toLp 2 (secondMomentClosure u *ᵥ n.ofLp))
 
 /-- Unfolding lemma for `m1Flux`. -/
 theorem m1Flux_def {d : ℕ} (u : State d) (n : Vec d) :
-    m1Flux u n = (⟪u.2, n⟫_ℝ, WithLp.toLp 2 (secondMomentClosure u *ᵥ n.ofLp)) := rfl
+    m1Flux u n = (⟪u.2, n⟫_ℝ, WithLp.toLp 2 (secondMomentClosure u *ᵥ n.ofLp)) := by rfl
 
 @[simp, grind =]
 theorem m1Flux_fst {d : ℕ} (u : State d) (n : Vec d) :
-    (m1Flux u n).1 = ⟪u.2, n⟫_ℝ := rfl
+    (m1Flux u n).1 = ⟪u.2, n⟫_ℝ := by rfl
 
 @[simp, grind =]
 theorem m1Flux_snd {d : ℕ} (u : State d) (n : Vec d) :
-    (m1Flux u n).2 = WithLp.toLp 2 (secondMomentClosure u *ᵥ n.ofLp) := rfl
+    (m1Flux u n).2 = WithLp.toLp 2 (secondMomentClosure u *ᵥ n.ofLp) := by rfl
 
 /-- Additivity of `m1Flux` in the direction `n`. -/
 theorem m1Flux_add_right {d : ℕ} (u : State d) (n₁ n₂ : Vec d) :
@@ -1361,30 +1374,32 @@ theorem exists_memLp_secondMoment_eq_closure {u : State 3} (hu : u ∈ realizabl
     exact hu.1
 
 /-- Canonical isometric embedding `ℝᵈ → ℝ³` zero-padding coordinates `i ≥ d`. -/
+@[nolint defsWithUnderscore]
 def liftVec3 {d : ℕ} (v : Vec d) : Vec 3 :=
   WithLp.toLp 2 (fun i : Fin 3 ↦ if h : i.1 < d then v.ofLp ⟨i.1, h⟩ else 0)
 
 /-- Unfolding lemma for `liftVec3`. -/
 theorem liftVec3_def {d : ℕ} (v : Vec d) :
     liftVec3 v = WithLp.toLp 2 (fun i : Fin 3 ↦ if h : i.1 < d then v.ofLp ⟨i.1, h⟩ else 0) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem liftVec3_apply {d : ℕ} (v : Vec d) (i : Fin 3) :
-    (liftVec3 v).ofLp i = if h : i.1 < d then v.ofLp ⟨i.1, h⟩ else 0 := rfl
+    (liftVec3 v).ofLp i = if h : i.1 < d then v.ofLp ⟨i.1, h⟩ else 0 := by rfl
 
 /-- Coordinate projection `ℝ³ → ℝᵈ` keeping coordinates `i < 3`. -/
+@[nolint defsWithUnderscore]
 def projVec3 {d : ℕ} (w : Vec 3) : Vec d :=
   WithLp.toLp 2 (fun i : Fin d ↦ if h : i.1 < 3 then w.ofLp ⟨i.1, h⟩ else 0)
 
 /-- Unfolding lemma for `projVec3`. -/
 theorem projVec3_def {d : ℕ} (w : Vec 3) :
     projVec3 (d := d) w =
-      WithLp.toLp 2 (fun i : Fin d ↦ if h : i.1 < 3 then w.ofLp ⟨i.1, h⟩ else 0) := rfl
+      WithLp.toLp 2 (fun i : Fin d ↦ if h : i.1 < 3 then w.ofLp ⟨i.1, h⟩ else 0) := by rfl
 
 @[simp, grind =]
 theorem projVec3_apply {d : ℕ} (w : Vec 3) (i : Fin d) :
-    (projVec3 w).ofLp i = if h : i.1 < 3 then w.ofLp ⟨i.1, h⟩ else 0 := rfl
+    (projVec3 w).ofLp i = if h : i.1 < 3 then w.ofLp ⟨i.1, h⟩ else 0 := by rfl
 
 /-- For `d ≤ 3`, `liftVec3` preserves Euclidean norms. -/
 theorem norm_liftVec3 {d : ℕ} (hd : d ≤ 3) (v : Vec d) : ‖liftVec3 v‖ = ‖v‖ := by

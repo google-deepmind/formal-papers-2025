@@ -1336,6 +1336,10 @@ theorem threeParticleJumpEq_literal_counterexample :
 
 end NParticleJumpResidual
 
+attribute [nolint defsWithUnderscore]
+  lightConeVec chamberIndicator nParticleAnsatz nSMatrix NParticleRel NParticlePBC nTransportOp
+  nParticleJumpResidual
+
 end Papers.arxiv_2510_14764
 
 end

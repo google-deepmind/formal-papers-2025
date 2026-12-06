@@ -1,0 +1,112 @@
+✔ [8456/8486] Built Papers.arxiv_2512_23946.SobolevSpaces (29s)
+✔ [8458/8486] Built Papers.arxiv_2512_23946.Defs (6.0s)
+✔ [8460/8486] Built Papers.arxiv_2512_23946.NonlinearBootstrap (9.2s)
+✔ [8462/8486] Built Papers.arxiv_2512_23946.CriticalViscosity (11s)
+✔ [8464/8486] Built Papers.arxiv_2512_23946.BilinearOperator (6.8s)
+✔ [8466/8486] Built Papers.arxiv_2512_23946.CriticalViscosityLimits (7.0s)
+✔ [8468/8486] Built Papers.arxiv_2512_23946.SharpGrowthRate (10s)
+✔ [8470/8486] Built Papers.arxiv_2512_23946.ShiftedOperatorPrimitives (13s)
+✔ [8472/8486] Built Papers.arxiv_2512_23946.HilbertSlabs (16s)
+✔ [8474/8486] Built Papers.arxiv_2512_23946.ShiftedOperator (2.0s)
+✔ [8476/8486] Built Papers.arxiv_2512_23946.ShiftedOperatorRegularity (8.7s)
+✖ [8478/8486] Building Papers.arxiv_2512_23946.LinearInstability (12s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2512_23946/LinearInstability.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2512_23946/LinearInstability.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2512_23946/LinearInstability.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2512_23946/LinearInstability.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2512_23946/LinearInstability.setup.json --json
+error: Papers/arxiv_2512_23946/LinearInstability.lean:277:14: unsolved goals
+k μ : ℝ
+hμ : 0 < μ
+Ξ : ℝ × ℝ
+M : ℝ := shiftedBilinearShift μ Ξ + 1
+B : H2ZeroHilbert →L[ℝ] H2ZeroHilbert →L[ℝ] ℝ := shiftedBilinearCLM k μ Ξ M
+hB : IsCoercive B
+hsymm : ∀ (u v : H2ZeroHilbert), (B u) v = (B v) u
+J : H2ZeroHilbert →L[ℝ] H1ZeroHilbert k := embeddingH2ToH1 k
+s : Set (H1ZeroHilbert k)
+b : HilbertBasis ↑s ℝ (H1ZeroHilbert k)
+kappa : ↑s → ℝ
+u : ↑s → H2ZeroHilbert
+hb : ⇑b = Subtype.val
+hkappa : ∀ (x : ↑s), 0 < kappa x
+hune : ∀ (x : ↑s), u x ≠ 0
+hJu : ∀ (x : ↑s), (embeddingH2ToH1 k) (u x) = ↑x
+heq : ∀ (x : ↑s) (v : H2ZeroHilbert), (B (u x)) v = kappa x * ⟪(embeddingH2ToH1 k) (u x), (embeddingH2ToH1 k) v⟫_ℝ
+right✝ :
+  ∀ (h : H1ZeroHilbert k),
+    HasSum (fun x ↦ (kappa x)⁻¹ • ↑(b.repr h) x • b x) ((hB.formSolutionOperator (embeddingH2ToH1 k)) h)
+x✝ : Infinite ↑s
+hTc : IsCompactOperator ⇑(hB.formSolutionOperator (embeddingH2ToH1 k))
+nu : ↑s → ℝ := fun x ↦ (kappa x)⁻¹
+hnu_pos : ∀ (x : ↑s), 0 < nu x
+hnorm_Tb : ∀ (x : ↑s), ‖(hB.formSolutionOperator J) (b x)‖ = nu x
+hfin_above : ∀ {r : ℝ}, 0 < r → {x | r ≤ nu x}.Finite
+hnext : ∀ (U : Finset ↑s), ∃ y ∉ U, ∀ z ∉ U, nu z ≤ nu y
+aux : ℕ → Finset ↑s := fun t ↦ Nat.rec ∅ (fun x S ↦ insert ⋯.choose S) t
+seq : ℕ → ↑s := fun n ↦ ⋯.choose
+haux_mono : ∀ {m n : ℕ}, m ≤ n → aux m ⊆ aux n
+hseq_inj : Function.Injective seq
+hnu_anti : Antitone fun n ↦ nu (seq n)
+htend_cof : Tendsto nu cofinite (𝓝 0)
+hnu_zero : Tendsto (fun n ↦ nu (seq n)) atTop (𝓝 0)
+hseq_surj : Function.Surjective seq
+seqEquiv : ℕ ≃ ↑s := Equiv.ofBijective seq ⋯
+lamSeq : ℕ → ℝ := fun n ↦ M - kappa (seq n)
+phiSeq : ℕ → H2ZeroSlab := fun n ↦ (u (seq n)).toSlab
+hJphi : ∀ (n : ℕ), { toSlab := (phiSeq n).toH1 } = b (seq n)
+hweak_n : ∀ (n : ℕ) (θ : H2ZeroSlab), navierBilinearForm k μ Ξ (phiSeq n) θ = lamSeq n * dirichletForm k (phiSeq n) θ
+hray_ub : ∀ (ϕ : H2ZeroSlab), navierBilinearForm k μ Ξ ϕ ϕ ≤ lamSeq 0 * dirichletForm k ϕ ϕ
+n : ℕ
+⊢ ?m.1429 = M
+error: Papers/arxiv_2512_23946/LinearInstability.lean:178:91: unsolved goals
+k μ : ℝ
+hμ : 0 < μ
+Ξ : ℝ × ℝ
+M : ℝ := shiftedBilinearShift μ Ξ + 1
+B : H2ZeroHilbert →L[ℝ] H2ZeroHilbert →L[ℝ] ℝ := shiftedBilinearCLM k μ Ξ M
+hB : IsCoercive B
+hsymm : ∀ (u v : H2ZeroHilbert), (B u) v = (B v) u
+J : H2ZeroHilbert →L[ℝ] H1ZeroHilbert k := embeddingH2ToH1 k
+s : Set (H1ZeroHilbert k)
+b : HilbertBasis ↑s ℝ (H1ZeroHilbert k)
+kappa : ↑s → ℝ
+u : ↑s → H2ZeroHilbert
+hb : ⇑b = Subtype.val
+hkappa : ∀ (x : ↑s), 0 < kappa x
+hune : ∀ (x : ↑s), u x ≠ 0
+hJu : ∀ (x : ↑s), (embeddingH2ToH1 k) (u x) = ↑x
+heq : ∀ (x : ↑s) (v : H2ZeroHilbert), (B (u x)) v = kappa x * ⟪(embeddingH2ToH1 k) (u x), (embeddingH2ToH1 k) v⟫_ℝ
+right✝ :
+  ∀ (h : H1ZeroHilbert k),
+    HasSum (fun x ↦ (kappa x)⁻¹ • ↑(b.repr h) x • b x) ((hB.formSolutionOperator (embeddingH2ToH1 k)) h)
+x✝ : Infinite ↑s
+hTc : IsCompactOperator ⇑(hB.formSolutionOperator (embeddingH2ToH1 k))
+nu : ↑s → ℝ := fun x ↦ (kappa x)⁻¹
+hnu_pos : ∀ (x : ↑s), 0 < nu x
+hnorm_Tb : ∀ (x : ↑s), ‖(hB.formSolutionOperator J) (b x)‖ = nu x
+hfin_above : ∀ {r : ℝ}, 0 < r → {x | r ≤ nu x}.Finite
+hnext : ∀ (U : Finset ↑s), ∃ y ∉ U, ∀ z ∉ U, nu z ≤ nu y
+aux : ℕ → Finset ↑s := fun t ↦ Nat.rec ∅ (fun x S ↦ insert ⋯.choose S) t
+seq : ℕ → ↑s := fun n ↦ ⋯.choose
+haux_mono : ∀ {m n : ℕ}, m ≤ n → aux m ⊆ aux n
+hseq_inj : Function.Injective seq
+hnu_anti : Antitone fun n ↦ nu (seq n)
+htend_cof : Tendsto nu cofinite (𝓝 0)
+hnu_zero : Tendsto (fun n ↦ nu (seq n)) atTop (𝓝 0)
+hseq_surj : Function.Surjective seq
+seqEquiv : ℕ ≃ ↑s := Equiv.ofBijective seq ⋯
+lamSeq : ℕ → ℝ := fun n ↦ M - kappa (seq n)
+phiSeq : ℕ → H2ZeroSlab := fun n ↦ (u (seq n)).toSlab
+hJphi : ∀ (n : ℕ), { toSlab := (phiSeq n).toH1 } = b (seq n)
+hweak_n : ∀ (n : ℕ) (θ : H2ZeroSlab), navierBilinearForm k μ Ξ (phiSeq n) θ = lamSeq n * dirichletForm k (phiSeq n) θ
+hray_ub : ∀ (ϕ : H2ZeroSlab), navierBilinearForm k μ Ξ ϕ ϕ ≤ lamSeq 0 * dirichletForm k ϕ ϕ
+⊢ ∃ lamSeq phiSeq,
+    Antitone lamSeq ∧
+      Tendsto lamSeq atTop atBot ∧
+        (∀ (n : ℕ), phiSeq n ≠ 0) ∧
+          (Orthonormal ℝ fun n ↦ { toSlab := (phiSeq n).toH1 }) ∧
+            (∀ (h : H1ZeroHilbert k),
+                HasSum (fun n ↦ ⟪{ toSlab := (phiSeq n).toH1 }, h⟫_ℝ • { toSlab := (phiSeq n).toH1 }) h) ∧
+              (∀ (n : ℕ) (θ : H2ZeroSlab),
+                  navierBilinearForm k μ Ξ (phiSeq n) θ = lamSeq n * dirichletForm k (phiSeq n) θ) ∧
+                ∀ (ϕ : H2ZeroSlab), navierBilinearForm k μ Ξ ϕ ϕ ≤ lamSeq 0 * dirichletForm k ϕ ϕ
+Some required targets logged failures:
+- Papers.arxiv_2512_23946.LinearInstability
+error: build failed

@@ -35,15 +35,15 @@ terms of `(T_+, T_-)`, and the six-case switching signature classification of Ta
   slow coordinate `x ∈ E` with `H(x, y) = 0`.
 * `Papers.arxiv_2508_03942.LinearizedSlowFast.toMovingFast`,
   `LinearizedSlowFast.fromMovingFast`, `LinearizedSlowFast.hasDerivAt_toMovingFast`: inverse
-  moving fast coordinate maps and ODE transformation into Eq. `\eqref{eq:slfxy}`.
+  moving fast coordinate maps and ODE transformation into Eq. (37).
 * `Papers.arxiv_2508_03942.LinearizedSlowFast.isFilippovAttracting_truncated_iff`,
   `LinearizedSlowFast.isFilippovEscaping_truncated_iff`: attracting and repelling sliding
-  conditions `\eqref{full:attr:sliding}` and `\eqref{full:rep:sliding}` on `ℋ₀`.
+  conditions Eq. (41) and Eq. (42) on `ℋ₀`.
 * `Papers.arxiv_2508_03942.LinearizedSlowFast.fullSlidingAlpha`,
   `LinearizedSlowFast.fullSlidingVec`, `LinearizedSlowFast.fullSlidingVec_eq_affine`,
   `LinearizedSlowFast.switchFun_fullSlidingVec_eq_zero`,
   `LinearizedSlowFast.fullSlidingLin_apply_fst_zero`: full truncated Filippov sliding weight,
-  affine decomposition `\eqref{eq:slidingFull}`, tangency to `ℋ₀`, and `n`-dimensional
+  affine decomposition Eq. (45), tangency to `ℋ₀`, and `n`-dimensional
   nullspace `{(x, 0) : x ∈ E}` of `A_s`.
 * `Papers.arxiv_2508_03942.SwitchingSignature`,
   `Papers.arxiv_2508_03942.LinearizedSlowFast.existsUnique_switchingSignature`,
@@ -52,9 +52,8 @@ terms of `(T_+, T_-)`, and the six-case switching signature classification of Ta
 
 ## Source correspondence
 
-- Compiled source `main.tex` (`arXiv:2508.03942`), Section 3
-  (Eqs. `\eqref{eq:slfxy}`–`\eqref{eq:slidingFull}`), Section 4 (`\label{sec:results}`,
-  Eqs. `\eqref{eq:tpm:spm}` and Table `\ref{tab:tab1}`), and Section 5 (`main.tex:924`).
+- Compiled source `main.tex` (`arXiv:2508.03942`), Section 3 (Eqs. (37)–(45)), Section 4
+  (Eq. (51) and Table 1), and Section 5 (`main.tex:924`).
 -/
 
 public section
@@ -63,7 +62,7 @@ namespace Papers.arxiv_2508_03942
 
 /-- Six possible vertical orderings of the tangency levels `T_±` and slow-manifold levels `S_±`
 compatible with reduced attracting sliding (`T_+ < S_+` and `S_- < T_-`), classifying the local
-switching topologies near `ℋ₀` (Table `\ref{tab:tab1}`, Section `\ref{sec:results}`). -/
+switching topologies near `ℋ₀` (Table 1, Section 4). -/
 inductive SwitchingSignature where
   /-- `S_- < T_- < T_+ < S_+` (Table 1, row 1): repelling sliding segment; switches `+-`, `-+`. -/
   | repellingPM
@@ -124,7 +123,7 @@ variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteD
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
 /-- Strict ordering condition on `(T_+, T_-, S_+, S_-)` defining each of the six rows of
-Table `\ref{tab:tab1}`. -/
+Table 1. -/
 def holds (L : LinearizedSlowFast E F) : SwitchingSignature → Prop
   | repellingPM => L.SMinus < L.TMinus ∧ L.TMinus < L.TPlus ∧ L.TPlus < L.SPlus
   | attractingFull => L.SMinus < L.TPlus ∧ L.TPlus < L.TMinus ∧ L.TMinus < L.SPlus
@@ -200,7 +199,7 @@ theorem exists_switchFun_eq_zero (L : LinearizedSlowFast E F) (y : F) :
 /-! ### Moving fast coordinates -/
 
 /-- Moving fast coordinate transformation `y_{new} = -g_y^0 y_{old} - g_x^0 x` eliminating
-the `x`-dependence in `\dot y` (`main.tex:515`, Eq. `\eqref{eq:slfxy}`). -/
+the `x`-dependence in `\dot y` (`main.tex:515`, Eq. (37)). -/
 noncomputable def toMovingFast (L : LinearizedSlowFast E F) (x : E) (yOld : F) : F :=
   -L.gy₀ yOld - L.gx₀ x
 
@@ -238,7 +237,7 @@ theorem toMovingFast_fromMovingFast (L : LinearizedSlowFast E F) (x : E) (yNew :
     add_sub_cancel_right]
 
 /-- The original linearized switching function `h_x^0 x + h_y^0 y_{old}` transforms to
-`H(x, y_{new}) = h_{rd,x}^0 x - h_y^0 [g_y^0]^{-1} y_{new}` (Eq. `\eqref{eq:slfxy}`). -/
+`H(x, y_{new}) = h_{rd,x}^0 x - h_y^0 [g_y^0]^{-1} y_{new}` (Eq. (37)). -/
 theorem hx₀_add_hy₀_eq_switchFun (L : LinearizedSlowFast E F) (x : E) (yOld : F) :
     L.hx₀ x + L.hy₀ yOld = L.switchFun x (L.toMovingFast x yOld) := by
   have hgy : L.gyInv (-L.gy₀ yOld - L.gx₀ x) = -yOld - L.gyInv (L.gx₀ x) := by
@@ -248,7 +247,7 @@ theorem hx₀_add_hy₀_eq_switchFun (L : LinearizedSlowFast E F) (x : E) (yOld 
 
 /-- Differential transformation under `y_{new} = -g_y^0 y_{old} - g_x^0 x`: if `\dot x = f` and
 `\dot y_{old} = g_x^0 x + g_y^0 y_{old}`, then `\dot y_{new} = g_y^0 y_{new} - g_x^0 f`
-(Eq. `\eqref{eq:slfxy}`). -/
+(Eq. (37)). -/
 theorem hasDerivAt_toMovingFast (L : LinearizedSlowFast E F) {x : ℝ → E} {yOld : ℝ → F}
     {f : E} {t : ℝ} (hx : HasDerivAt x f t)
     (hy : HasDerivAt yOld (L.gx₀ (x t) + L.gy₀ (yOld t)) t) :
@@ -281,12 +280,12 @@ theorem switchCLM_apply (L : LinearizedSlowFast E F) (p : E × F) :
   simp [switchFun_apply]
 
 /-- Positive-side truncated vector field `F_+(x, y) = (f_+^0, g_y^0 y - g_x^0 f_+^0)`
-(Eq. `\eqref{eq:slfxy}`). -/
+(Eq. (37)). -/
 def vecFieldPlus (L : LinearizedSlowFast E F) (y : F) : E × F :=
   (L.fPlus₀, L.gy₀ y - L.gx₀ L.fPlus₀)
 
 /-- Negative-side truncated vector field `F_-(x, y) = (f_-^0, g_y^0 y - g_x^0 f_-^0)`
-(Eq. `\eqref{eq:slfxy}`). -/
+(Eq. (37)). -/
 def vecFieldMinus (L : LinearizedSlowFast E F) (y : F) : E × F :=
   (L.fMinus₀, L.gy₀ y - L.gx₀ L.fMinus₀)
 
@@ -313,7 +312,7 @@ theorem switchFun_vecFieldMinus (L : LinearizedSlowFast E F) (y : F) :
   ring
 
 /-- Attracting sliding condition `T_+ < h_y^0 y < T_-` for `(F_+, F_-)` on `ℋ₀`
-(Eq. `\eqref{full:attr:sliding}`). -/
+(Eq. (41)). -/
 theorem isFilippovAttracting_truncated_iff (L : LinearizedSlowFast E F) (y : F) :
     ODE.IsFilippovAttracting L.switchCLM.toLinearMap (L.vecFieldPlus y) (L.vecFieldMinus y) ↔
       L.TPlus < L.hy₀ y ∧ L.hy₀ y < L.TMinus := by
@@ -326,7 +325,7 @@ theorem isFilippovAttracting_truncated_iff (L : LinearizedSlowFast E F) (y : F) 
   · rintro ⟨h1, h2⟩; exact ⟨by linarith, by linarith⟩
 
 /-- Repelling (escaping) sliding condition `T_- < h_y^0 y < T_+` for `(F_+, F_-)` on `ℋ₀`
-(Eq. `\eqref{full:rep:sliding}`). -/
+(Eq. (42)). -/
 theorem isFilippovEscaping_truncated_iff (L : LinearizedSlowFast E F) (y : F) :
     ODE.IsFilippovEscaping L.switchCLM.toLinearMap (L.vecFieldPlus y) (L.vecFieldMinus y) ↔
       L.TMinus < L.hy₀ y ∧ L.hy₀ y < L.TPlus := by
@@ -339,7 +338,7 @@ theorem isFilippovEscaping_truncated_iff (L : LinearizedSlowFast E F) (y : F) :
   · rintro ⟨h1, h2⟩; exact ⟨by linarith, by linarith⟩
 
 /-- Full-system Filippov convex combination weight `\alpha(y) = (T_+ - h_y^0 y) / (T_+ - T_-)`
-(Eq. `\eqref{eq:alpa_fs}`). -/
+(Eq. (44)). -/
 noncomputable def fullSlidingAlpha (L : LinearizedSlowFast E F) (y : F) : ℝ :=
   (L.TPlus - L.hy₀ y) / (L.TPlus - L.TMinus)
 
@@ -377,7 +376,7 @@ theorem fullSlidingAlpha_eq_one_sub_filippovWeight (L : LinearizedSlowFast E F)
   ring
 
 /-- Full truncated Filippov sliding vector field `F_s(x, y) = F_+ + \alpha(y)(F_- - F_+)`
-(Eq. `\eqref{eq:slidingFull}`). -/
+(Eq. (45)). -/
 noncomputable def fullSlidingVec (L : LinearizedSlowFast E F) (_x : E) (y : F) : E × F :=
   (L.fPlus₀ + L.fullSlidingAlpha y • (L.fMinus₀ - L.fPlus₀),
     L.gy₀ y - L.gx₀ L.fPlus₀ - L.fullSlidingAlpha y • L.gx₀ (L.fMinus₀ - L.fPlus₀))
@@ -396,7 +395,7 @@ theorem fullSlidingVec_apply (L : LinearizedSlowFast E F) (x : E) (y : F) :
   dsimp [fullSlidingVec]
 
 /-- Constant affine drift `b_s` of the full truncated sliding vector field `F_s`
-(Eq. `\eqref{eq:slidingFull}`). -/
+(Eq. (45)). -/
 noncomputable def fullSlidingConst (L : LinearizedSlowFast E F) : E × F :=
   let c₀ := L.TPlus / (L.TPlus - L.TMinus)
   (L.fPlus₀ + c₀ • (L.fMinus₀ - L.fPlus₀),
@@ -410,7 +409,7 @@ theorem fullSlidingConst_apply (L : LinearizedSlowFast E F) :
   dsimp [fullSlidingConst]
 
 /-- Linear part `A_s` of the full truncated sliding vector field `F_s`
-(Eq. `\eqref{eq:slidingFull}`). -/
+(Eq. (45)). -/
 noncomputable def fullSlidingLin (L : LinearizedSlowFast E F) : (E × F) →L[ℝ] (E × F) :=
   let row1 : (E × F) →L[ℝ] E :=
     ((-1 / (L.TPlus - L.TMinus)) • (L.hy₀.comp (ContinuousLinearMap.snd ℝ E F))).smulRight
@@ -429,7 +428,7 @@ theorem fullSlidingLin_apply (L : LinearizedSlowFast E F) (p : E × F) :
   dsimp [fullSlidingLin]
   ext <;> simp [div_eq_mul_inv] <;> module
 
-/-- Affine decomposition `F_s(x, y) = b_s + A_s(x, y)` (Eq. `\eqref{eq:slidingFull}`). -/
+/-- Affine decomposition `F_s(x, y) = b_s + A_s(x, y)` (Eq. (45)). -/
 theorem fullSlidingVec_eq_affine (L : LinearizedSlowFast E F) (x : E) (y : F) :
     L.fullSlidingVec x y = L.fullSlidingConst + L.fullSlidingLin (x, y) := by
   have halpha : L.fullSlidingAlpha y =
@@ -485,7 +484,7 @@ theorem repellingPM_iff_isRepellingSlidingCase (L : LinearizedSlowFast E F) :
 
 /-- Every linearized slow-fast Filippov system whose characteristic scalars `(T_+, T_-, S_+, S_-)`
 have no degeneracies (`T_+ ≠ T_-`, `S_+ ≠ S_-`, `T_+ ≠ S_-`, `T_- ≠ S_+`) realizes a unique
-switching signature from the six cases of Table `\ref{tab:tab1}`. -/
+switching signature from the six cases of Table 1. -/
 theorem existsUnique_switchingSignature (L : LinearizedSlowFast E F)
     (hTT : L.TPlus ≠ L.TMinus) (hSS : L.SPlus ≠ L.SMinus)
     (hTS : L.TPlus ≠ L.SMinus) (hST : L.TMinus ≠ L.SPlus) :

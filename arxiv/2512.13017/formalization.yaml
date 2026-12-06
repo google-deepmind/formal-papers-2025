@@ -1,0 +1,53 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2512.13017"
+  description: "Lean 4 formalization of \"Hinge-Proximal Stochastic Gradient Methods for Convex Optimization with Functional Constraints\" (arXiv:2512.13017)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Hinge-Proximal Stochastic Gradient Methods for Convex Optimization with Functional Constraints"
+    authors:
+      - "Vaibhav Rajoriya"
+      - "Prateek Priyaranjan Pradhan"
+      - "Ketan Rajawat"
+    id: "https://arxiv.org/abs/2512.13017"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2512.13017"
+    source_category: "arxiv"
+    arxiv: "2512.13017"
+    arxiv_version: "v2"
+    updated_date: "2026-08-06"
+    venue: "arXiv math.OC"
+    note: "source_tarball_sha256=6cc9f826efc98d19c3ec1ec6547e4898b56eb71e939380f2c19a9f51bbf46497"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."

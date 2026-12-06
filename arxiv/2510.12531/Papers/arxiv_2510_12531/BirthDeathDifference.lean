@@ -10,12 +10,17 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Mathlib.Probability.HasLaw
+public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 public import Papers.arxiv_2510_12531.BirthDeathMigration
 
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Probability.Distributions.Geometric
+import Mathlib.Probability.Independence.InfinitePi
 
 /-!
 # Difference of Two Independent Birth-Death Processes (Section 3.2)
@@ -23,11 +28,11 @@ import Mathlib.Probability.Distributions.Geometric
 Formalizes Section 3.2 (`CinqueOrsingher_InteractingPointProcesses_03.tex`, lines 773–801) of
 Cinque and Orsingher (*Interacting point processes*, `arXiv:2510.12531v1`) under standard Lean
 axioms:
-- the homogeneous 1D linear birth-death probability mass formula `(3.36)` (`birthDeathProb`,
+- the homogeneous 1D linear birth-death probability mass formula `(3.39)` (`birthDeathProb`,
   `birthDeathPMF`, `birthDeathLaw`), including its critical limit $\lambda = \mu$, initial
   condition $p_k(0) = \delta_{k, 1}$, zero-$\eta$ embedding into `IsBirthDeathMigrationProcess`,
   and verification of the 1D forward birth-death ODE system for $k = 0$ and $k \ge 1$;
-- the exact difference probabilities `(3.37)` for two independent birth-death processes
+- the exact difference probabilities `(3.40)` for two independent birth-death processes
   $N_1(t) - N_2(t)$ at $k > 0$, $k < 0$, and $k = 0$
   (`prob_sub_eq_of_indep_birthDeath_pos`, `prob_sub_eq_of_indep_birthDeath_neg`,
   `prob_sub_eq_of_indep_birthDeath_zero`), the geometric-series derivation from `PMF` convolution,
@@ -39,17 +44,17 @@ axioms:
 
 ## Source correspondence
 
-- Equation `(3.36)`, lines 776–783.
-- Equation `(3.37)` and unnumbered `k < 0`,
+- Equation `(3.39)`, lines 776–783.
+- Equation `(3.40)` and unnumbered `k < 0`,
   `k = 0`, and symmetric $\lambda_1 = \lambda_2, \mu_1 = \mu_2$ formulas, lines 785–800.
 
 ## Formalization Notes
 
-- Equation `(3.36)` (line 779): in the paper's convention $0 \notin \mathbb{N}$ (`k \in \mathbb{N}`
+- Equation `(3.39)` (line 779): in the paper's convention $0 \notin \mathbb{N}$ (`k \in \mathbb{N}`
   for $k \ge 1$); `birthDeathProb` dispatches $k = 0$ vs. $k \ge 1$ on `ℕ = {0, 1, 2, ...}` and
   assumes $\lambda \ne \mu$ for the rational exponential form (falling back to the critical
   $\lambda = \mu$ law `t^...` when $\lambda = \mu$).
-- Equation `(3.37)` (lines 792, 795, 798–800): divides by $\mu_1, \mu_2$ in
+- Equation `(3.40)` (lines 792, 795, 798–800): divides by $\mu_1, \mu_2$ in
   $\frac{\lambda_i}{\mu_i} P\{N_i(t) = 0\}$, which requires $\mu_1 > 0, \mu_2 > 0$ (and $\mu > 0$
   in the symmetric form); `prob_sub_eq_of_indep_birthDeath_*` states the division-by-$\mu$ forms
   under $0 < \mu_1, \mu_2$ alongside unconditional geometric-ratio forms using
@@ -65,7 +70,7 @@ open scoped ENNReal NNReal ProbabilityTheory Topology
 
 namespace Papers.arxiv_2510_12531
 
-/-! ### 1. Marginal Law of a 1D Linear Birth-Death Process `(3.36)` -/
+/-! ### 1. Marginal Law of a 1D Linear Birth-Death Process `(3.39)` -/
 
 /-- Geometric decay ratio $q(t) = \frac{\lambda (1 - e^{-(\lambda - \mu) t})}{\lambda - \mu
 e^{-(\lambda - \mu) t}}$ (or $\frac{\lambda t}{1 + \lambda t}$ when $\lambda = \mu$) for a 1D
@@ -81,7 +86,7 @@ lemma birthDeathRatio_def (lam mu t : ℝ) :
       else lam * (1 - Real.exp (-(lam - mu) * t)) / (lam - mu * Real.exp (-(lam - mu) * t)) :=
   by rfl
 
-/-- Marginal probability mass `(3.36)` of a homogeneous 1D linear birth-death process starting at
+/-- Marginal probability mass `(3.39)` of a homogeneous 1D linear birth-death process starting at
 $N(0) = 1$ with birth rate `lam ≥ 0` and death rate `mu ≥ 0`, extended continuously to the critical
 branch `lam = mu`. -/
 def birthDeathProb (lam mu t : ℝ) (k : ℕ) : ℝ :=
@@ -261,7 +266,7 @@ lemma hasSum_birthDeathProb {lam mu t : ℝ} (hlam : 0 ≤ lam) (hmu : 0 ≤ mu)
 
 end BirthDeathMarginalHelpers
 
-/-- The `PMF ℕ` induced by `(3.36)` for `lam ≥ 0`, `mu ≥ 0`, `t ≥ 0`. -/
+/-- The `PMF ℕ` induced by `(3.39)` for `lam ≥ 0`, `mu ≥ 0`, `t ≥ 0`. -/
 def birthDeathPMF {lam mu t : ℝ} (hlam : 0 ≤ lam) (hmu : 0 ≤ mu) (ht : 0 ≤ t) : PMF ℕ :=
   ⟨fun k ↦ ENNReal.ofReal (birthDeathProb lam mu t k), by
     have hsum : HasSum (fun k ↦ (birthDeathProb lam mu t k).toNNReal) (1 : ℝ≥0) := by
@@ -276,7 +281,7 @@ lemma birthDeathPMF_toReal {lam mu t : ℝ} (hlam : 0 ≤ lam) (hmu : 0 ≤ mu) 
   change (ENNReal.ofReal (birthDeathProb lam mu t k)).toReal = _
   exact ENNReal.toReal_ofReal (birthDeathProb_nonneg hlam hmu ht k)
 
-/-- Discrete probability measure on `ℕ` induced by `birthDeathPMF` (`(3.36)`). -/
+/-- Discrete probability measure on `ℕ` induced by `birthDeathPMF` (`(3.39)`). -/
 def birthDeathLaw {lam mu t : ℝ} (hlam : 0 ≤ lam) (hmu : 0 ≤ mu) (ht : 0 ≤ t) : Measure ℕ :=
   (birthDeathPMF hlam hmu ht).toMeasure
 
@@ -308,7 +313,7 @@ theorem birthDeathProb_zero (lam mu : ℝ) (k : ℕ) :
       rw [show (1 + 1 : ℕ) = 2 by rfl, one_mul, div_self (pow_ne_zero 2 (sub_ne_zero.mpr hlm))]
     · simp
 
-/-- Forward differential equation `(3.36)` for a homogeneous 1D linear birth-death process on
+/-- Forward differential equation `(3.39)` for a homogeneous 1D linear birth-death process on
 `t ≥ 0` (at both `k = 0` and `k ≥ 1`). -/
 theorem hasDerivWithinAt_birthDeathProb {lam mu : ℝ} (hmu : 0 ≤ mu)
     (hle : lam ≠ mu) {t : ℝ} (ht : 0 ≤ t) (k : ℕ) :
@@ -424,7 +429,7 @@ theorem hasDerivWithinAt_birthDeathProb {lam mu : ℝ} (hmu : 0 ≤ mu)
         field_simp [hdenD, hD_pow]; ring
       rw [hL, hR, hid]
 
-/-! ### 2. Difference of Two Independent Birth-Death Processes `(3.37)` -/
+/-! ### 2. Difference of Two Independent Birth-Death Processes `(3.40)` -/
 
 section DifferenceFormula
 
@@ -443,7 +448,7 @@ private lemma prob_zero_ratio {lam mu t : ℝ} (hmu : 0 < mu) (hle : lam ≠ mu)
   field_simp [hmu.ne', hden]
 
 /-- Convolution formula for the positive values $k \ge 1$ of the difference $N_1(t) - N_2(t)$ of
-two independent 1D linear birth-death processes (`(3.37)` in unconditional `birthDeathRatio`
+two independent 1D linear birth-death processes (`(3.40)` in unconditional `birthDeathRatio`
 form). -/
 theorem prob_sub_eq_of_indep_birthDeath_pos_ratio
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -544,7 +549,7 @@ theorem prob_sub_eq_of_indep_birthDeath_pos_ratio
         birthDeathProb lam₁ mu₁ t k * birthDeathRatio lam₁ mu₁ t * birthDeathProb lam₂ mu₂ t 1 /
           (1 - birthDeathRatio lam₁ mu₁ t * birthDeathRatio lam₂ mu₂ t) by ring]
 
-/-- **Equation `(3.37)`** for $k \ge 1$: when $\mu_1, \mu_2 > 0$ and $\lambda_i \ne \mu_i$, the
+/-- **Equation `(3.40)`** for $k \ge 1$: when $\mu_1, \mu_2 > 0$ and $\lambda_i \ne \mu_i$, the
 difference probability of two independent 1D linear birth-death processes satisfies the exact
 formula in terms of $\frac{\lambda_i}{\mu_i} P\{N_i(t) = 0\}$. -/
 theorem prob_sub_eq_of_indep_birthDeath_pos

@@ -58,29 +58,30 @@ descent algorithms" (`arXiv:2508.19100`).
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2508.19100`):
+From `main.tex` (`arXiv:2508.19100v1`):
 
-* `\label{Problem_start}`: `minimizerSet`, `optVal`.
-* `\label{Standing_ass}`, `\label{f_convex}`: `IsLocallySmooth`,
+* Eq. `(1)` (`main.tex:145`): `minimizerSet`, `optVal`.
+* Assumption 1 and Eq. `(3)` (`main.tex:153-170`): `IsLocallySmooth`,
   `IsStandingAssumption`.
-* `\label{GD_method}`: `IsGDSeq`, `optGap`.
-* `\label{LF_smooth}`: `lyapunovSmooth`.
-* `\label{def_L_k}`: `localSmoothnessEst`, `seqLocalSmoothness`.
-* `\label{AFFGD_law}`: `prevAlpha`, `prevGamma`, `affgdBound1`, `affgdBound2`, `IsAFFGDStepSeq`.
-* `\label{LF_local_smooth}`, `\label{GD_LF_local_smooth_vk}`: `lyapunovAFFGD`, `affgdDissipation`.
-* `\label{GD_LF_local_smooth_pert_candidate}`: `lyapunovPerturbed`, `lyapunovPerturbedUnsquared`.
-* `\label{Log_ref}`: `logisticRegressionLoss`.
+* Eq. `(4)` (`main.tex:174-177`): `IsGDSeq`, `optGap`.
+* Eq. `(7)` (`main.tex:191`): `lyapunovSmooth`.
+* Eq. `(9)` (`main.tex:219`): `localSmoothnessEst`, `seqLocalSmoothness`.
+* Eq. `(14)` (`main.tex:275-282`): `prevAlpha`, `prevGamma`, `affgdBound1`, `affgdBound2`,
+  `IsAFFGDStepSeq`.
+* Eqs. `(15)` and `(17)` (`main.tex:304, 318`): `lyapunovAFFGD`, `affgdDissipation`.
+* Eq. `(21)` (`main.tex:369-370`): `lyapunovPerturbed`, `lyapunovPerturbedUnsquared`.
+* Eq. `(24)` (`main.tex:404-405`): `logisticRegressionLoss`.
 
 ## Formalization Notes
 
-In `\label{GD_LF_local_smooth_pert_candidate}`, the paper defines $V^{\mathrm{p}}_k(x^\star)$
+In Eq. `(21)` (`main.tex:369-370`), the paper defines $V^{\mathrm{p}}_k(x^\star)$
 with first-power ratio $\alpha_{k-1} / \alpha_k$, whereas the proof step at `main.tex:724`
 requires the squared ratio $\alpha_{k-1}^2 / \alpha_k^2$. `lyapunovPerturbed` records the
 repaired squared-ratio Lyapunov function, while `lyapunovPerturbedUnsquared` preserves the literal
 expression for the counterexample in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped RealInnerProductSpace
@@ -91,6 +92,7 @@ section ScalarSequences
 
 /-- Previous stepsize $\alpha_{k-1}$ with initialization $\alpha_{-1} = \alpha_{\mathrm{init}}$
 at $k = 0$. -/
+@[expose, nolint defsWithUnderscore]
 def prevAlpha (α_init : ℝ) (α : ℕ → ℝ) (k : ℕ) : ℝ :=
   if k = 0 then α_init else α (k - 1)
 
@@ -110,6 +112,7 @@ theorem prevAlpha_succ (α_init : ℝ) (α : ℕ → ℝ) (k : ℕ) :
 
 /-- Previous parameter $\gamma_{k-1}$ with initialization $\gamma_{-1} = \gamma_{\mathrm{init}}$
 at $k = 0$. -/
+@[expose, nolint defsWithUnderscore]
 def prevGamma (γ_init : ℝ) (γ : ℕ → ℝ) (k : ℕ) : ℝ :=
   if k = 0 then γ_init else γ (k - 1)
 
@@ -129,6 +132,7 @@ theorem prevGamma_succ (γ_init : ℝ) (γ : ℕ → ℝ) (k : ℕ) :
 
 /-- Second AFFGD growth bound
 $\alpha_k^{(2)} = \frac{\alpha_{k-1}}{\gamma_k^2}\frac{1 - \gamma_k^2}{1 - \gamma_{k-1}^2}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def affgdBound2 (α_init γ_init : ℝ) (α γ : ℕ → ℝ) (k : ℕ) : ℝ :=
   (prevAlpha α_init α k / (γ k) ^ 2) *
     ((1 - (γ k) ^ 2) / (1 - (prevGamma γ_init γ k) ^ 2))
@@ -153,6 +157,7 @@ section ObjectiveBasic
 variable {E : Type*}
 
 /-- The set $X^\star = \arg\min_{x \in E} f(x)$ of global minimizers of `f`. -/
+@[expose, nolint defsWithUnderscore]
 def minimizerSet (f : E → ℝ) : Set E :=
   {xstar : E | IsMinOn f univ xstar}
 
@@ -166,6 +171,7 @@ theorem mem_minimizerSet_iff {f : E → ℝ} {xstar : E} :
     xstar ∈ minimizerSet f ↔ IsMinOn f univ xstar := Iff.rfl
 
 /-- The optimal value $f^\star = \inf_{x \in E} f(x)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def optVal (f : E → ℝ) : ℝ :=
   sInf (range f)
 
@@ -188,6 +194,7 @@ theorem optVal_le_of_nonempty {f : E → ℝ} (hne : (minimizerSet f).Nonempty) 
   exact hxstar (mem_univ x)
 
 /-- The optimality gap $F_k \coloneqq f(x_k) - f^\star$ at iteration `k`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def optGap (f : E → ℝ) (x : ℕ → E) (k : ℕ) : ℝ :=
   f (x k) - optVal f
 
@@ -219,6 +226,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 
 /-- Standard quadratic distance Lyapunov function $V^{\mathrm{s}}_k(x^\star) = \|x_k -
 x^\star\|^2$. -/
+@[expose, nolint defsWithUnderscore]
 def lyapunovSmooth (x : ℕ → E) (xstar : E) (k : ℕ) : ℝ :=
   ‖x k - xstar‖ ^ 2
 
@@ -239,6 +247,7 @@ theorem lyapunovSmooth_nonneg (x : ℕ → E) (xstar : E) (k : ℕ) :
 /-- Adaptive Lyapunov function
 $V^{\mathrm{a}}_k(x^\star) \coloneqq \|x_k - x^\star\|^2 +
 \frac{2 \alpha_{k-1}}{1 - \gamma_{k-1}^2} F_k$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lyapunovAFFGD (f : E → ℝ) (x : ℕ → E) (α_init γ_init : ℝ)
     (α γ : ℕ → ℝ) (xstar : E) (k : ℕ) : ℝ :=
   ‖x k - xstar‖ ^ 2 +
@@ -262,8 +271,9 @@ theorem lyapunovAFFGD_apply (f : E → ℝ) (x : ℕ → E) (α_init γ_init : �
 /-- Repaired perturbation Lyapunov function:
 $V^{\mathrm{p}}_k(x^\star) \coloneqq \|x_k - x^\star\|^2 +
 \frac{\alpha_{k-1}^2}{\alpha_k^2} \|x_{k+1} - x_k\|^2$. -/
-noncomputable def lyapunovPerturbed (x : ℕ → E) (α_init : ℝ) (α : ℕ → ℝ) (xstar : E) (k : ℕ) :
-    ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lyapunovPerturbed (x : ℕ → E) (α_init : ℝ) (α : ℕ → ℝ) (xstar : E)
+    (k : ℕ) : ℝ :=
   ‖x k - xstar‖ ^ 2 + (prevAlpha α_init α k / α k) ^ 2 * ‖x (k + 1) - x k‖ ^ 2
 
 /-- Defining equality for `lyapunovPerturbed`. -/
@@ -281,8 +291,9 @@ theorem lyapunovPerturbed_apply (x : ℕ → E) (α_init : ℝ) (α : ℕ → �
 $\|x_k - x^\star\|^2 + (\alpha_{k-1}/\alpha_k)\|x_{k+1} - x_k\|^2$, recorded to witness the
 counterexample in
 `README.md#formalization-notes`. -/
-noncomputable def lyapunovPerturbedUnsquared (x : ℕ → E) (α_init : ℝ) (α : ℕ → ℝ) (xstar : E)
-    (k : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lyapunovPerturbedUnsquared (x : ℕ → E) (α_init : ℝ) (α : ℕ → ℝ)
+    (xstar : E) (k : ℕ) : ℝ :=
   ‖x k - xstar‖ ^ 2 + (prevAlpha α_init α k / α k) * ‖x (k + 1) - x k‖ ^ 2
 
 /-- Defining equality for `lyapunovPerturbedUnsquared`. -/
@@ -310,6 +321,7 @@ theorem gradient_eq_zero_of_mem_minimizerSet {f : E → ℝ} {xstar : E}
 
 /-- Local smoothness of `f`: `f` is Fréchet differentiable everywhere and for every convex and
 compact subset `D ⊂ E`, there exists `L_D > 0` such that `gradient f` is `L_D`-Lipschitz on `D`. -/
+@[expose, nolint defsWithUnderscore]
 def IsLocallySmooth (f : E → ℝ) : Prop :=
   Differentiable ℝ f ∧
     ∀ D : Set E, Convex ℝ D → IsCompact D →
@@ -334,6 +346,7 @@ theorem isLocallySmooth_iff {f : E → ℝ} :
 
 /-- Standing assumptions: `f` is locally smooth, convex on `Set.univ`,
 and admits at least one global minimizer (`minimizerSet f` is nonempty, so `optVal f > -∞`). -/
+@[expose, nolint defsWithUnderscore]
 def IsStandingAssumption (f : E → ℝ) : Prop :=
   IsLocallySmooth f ∧ ConvexOn ℝ univ f ∧ (minimizerSet f).Nonempty
 
@@ -356,6 +369,7 @@ theorem isLocallySmooth_of_hasLipschitzGrad {L : ℝ} {f : E → ℝ} (hL : 0 < 
     fun _ _ _ ↦ ⟨L, hL, fun x _ y _ ↦ hsmooth.lipschitz y x⟩⟩
 
 /-- Gradient descent sequence $x_{k+1} = x_k - \alpha_k \nabla f(x_k)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsGDSeq (f : E → ℝ) (α : ℕ → ℝ) (x : ℕ → E) : Prop :=
   ∀ k : ℕ, x (k + 1) = x k - α k • gradient f (x k)
 
@@ -370,6 +384,7 @@ theorem isGDSeq_iff {f : E → ℝ} {α : ℕ → ℝ} {x : ℕ → E} :
 
 /-- Pairwise local smoothness estimate $L(y, x) \coloneqq \|\nabla f(y) - \nabla f(x)\| / \|y -
 x\|$, evaluating to `0` when `y = x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def localSmoothnessEst (f : E → ℝ) (y x : E) : ℝ :=
   ‖gradient f y - gradient f x‖ / ‖y - x‖
 
@@ -398,6 +413,7 @@ theorem localSmoothnessEst_symm (f : E → ℝ) (y x : E) :
   simp only [localSmoothnessEst_apply, norm_sub_rev]
 
 /-- Iterate local smoothness estimate $L_k \coloneqq L(x_{k+1}, x_k)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def seqLocalSmoothness (f : E → ℝ) (x : ℕ → E) (k : ℕ) : ℝ :=
   localSmoothnessEst f (x (k + 1)) (x k)
 
@@ -416,6 +432,7 @@ theorem seqLocalSmoothness_nonneg (f : E → ℝ) (x : ℕ → E) (k : ℕ) :
   localSmoothnessEst_nonneg f (x (k + 1)) (x k)
 
 /-- First AFFGD upper bound $\alpha_k^{(1)} = \gamma_k / L_k$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def affgdBound1 (f : E → ℝ) (x : ℕ → E) (γ : ℕ → ℝ) (k : ℕ) : ℝ :=
   γ k / seqLocalSmoothness f x k
 
@@ -432,6 +449,7 @@ theorem affgdBound1_apply (f : E → ℝ) (x : ℕ → E) (γ : ℕ → ℝ) (k 
 `0 < α_init`, `γ_init ∈ (0, 1)`, `γ k ∈ (0, 1)`, and at each iteration `k`,
 $\alpha_k = \min\{\alpha_k^{(1)}, \alpha_k^{(2)}\}$ when $L_k > 0$, and $\alpha_k = \alpha_k^{(2)}$
 in the degenerate flat case $L_k = 0$ (where $\alpha_k^{(1)} = +\infty$). -/
+@[expose, nolint defsWithUnderscore]
 def IsAFFGDStepSeq (f : E → ℝ) (x : ℕ → E) (α_init γ_init : ℝ) (α γ : ℕ → ℝ) : Prop :=
   0 < α_init ∧ γ_init ∈ Ioo (0 : ℝ) 1 ∧
     ∀ k : ℕ, γ k ∈ Ioo (0 : ℝ) 1 ∧
@@ -458,6 +476,7 @@ theorem isAFFGDStepSeq_iff {f : E → ℝ} {x : ℕ → E} {α_init γ_init : �
 /-- Nonnegative dissipation term
 $v_k \coloneqq \frac{\alpha_k}{L_{D_k}} \|\nabla f(x_k)\|^2 +
 \frac{\alpha_k^2}{1 - \gamma_k^2} \|\nabla f(x_{k+1})\|^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def affgdDissipation (f : E → ℝ) (x : ℕ → E) (α γ : ℕ → ℝ)
     (L_D : ℝ) (k : ℕ) : ℝ :=
   (α k / L_D) * ‖gradient f (x k)‖ ^ 2 +
@@ -494,6 +513,7 @@ open scoped BigOperators
 
 /-- Binary logistic regression objective:
 $f(x) = \frac{1}{N} \sum_{i=1}^N \log(1 + \exp(-y_i \langle x, s_i \rangle))$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def logisticRegressionLoss {N n : ℕ}
     (s : Fin N → EuclideanSpace ℝ (Fin n))
     (y : Fin N → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=

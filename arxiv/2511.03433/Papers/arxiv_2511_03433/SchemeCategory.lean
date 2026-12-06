@@ -42,7 +42,7 @@ open cover, verify that all stalks are local rings, and construct the forgetful 
 `LocallyRingedSpace` and `AlgebraicGeometry.Scheme`.
 
 Second, we define restriction `restrictSheafedSpaceHom` of `SheafedSpace` morphisms to open
-subsets and formalize the erratum counterexample for the literal text of Definition 6: requiring
+subsets and formalize the discrepancy counterexample for the literal text of Definition 6: requiring
 only a continuous map whose affine restrictions match `specComapTop φ` (`BareSchemeHom`)
 collapses morphisms `Spec ℂ → Spec ℂ` to a subsingleton, whereas `AlgebraicGeometry.Scheme`
 has distinct automorphisms (`id` and complex conjugation) with the same underlying map.
@@ -371,7 +371,7 @@ private theorem isLocalHom_restrictSheafedSpaceHom_stalkMap {X Y : SheafedSpace 
     isLocalHom_ofRestrict_stalkMap U x
   exact isLocalHom_commRing_comp h1 (isLocalHom_commRing_comp h2 (isLocalHom_commRing_comp h3 h4))
 
-/-! ### Erratum counterexample for literal Definition 6 (bare continuous maps) -/
+/-! ### Discrepancy counterexample for literal Definition 6 (bare continuous maps) -/
 
 /-- Restricted continuous map `U ⟶ V` induced by `f : X ⟶ Y` when `U ≤ f⁻¹(V)`. -/
 @[expose]
@@ -841,7 +841,7 @@ def categoricalSchemeEquivalence : CategoricalScheme.{u} ≌ AlgebraicGeometry.S
     rfl
 
 /-- Canonical isomorphism `categoricalSchemeToScheme.obj (categoricalSpec A) ≅ Spec A`. -/
-def categoricalSchemeToScheme_categoricalSpec_iso (A : CommRingCat.{u}) :
+def categoricalSchemeToSchemeCategoricalSpecIso (A : CommRingCat.{u}) :
     categoricalSchemeToScheme.obj (categoricalSpec A) ≅ AlgebraicGeometry.Spec A :=
   let e : (categoricalSchemeToScheme.obj (categoricalSpec A)).toLocallyRingedSpace ≅
       (AlgebraicGeometry.Spec A).toLocallyRingedSpace :=
@@ -1251,7 +1251,7 @@ theorem puncturedAffinePlane_not_iso_categoricalSpec :
   intro A
   refine ⟨fun e ↦ ?_⟩
   have e' : categoricalSchemeToScheme.obj puncturedAffinePlane ≅ AlgebraicGeometry.Spec A :=
-    categoricalSchemeToScheme.mapIso e ≪≫ categoricalSchemeToScheme_categoricalSpec_iso A
+    categoricalSchemeToScheme.mapIso e ≪≫ categoricalSchemeToSchemeCategoricalSpecIso A
   have : AlgebraicGeometry.IsAffine (categoricalSchemeToScheme.obj puncturedAffinePlane) :=
     AlgebraicGeometry.IsAffine.of_isIso e'.hom
   exact puncturedAffinePlane_not_isAffine inferInstance

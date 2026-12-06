@@ -1,0 +1,221 @@
+✔ [6603/6797] Built PaperLib.NumberTheory.ArithmeticFunction.DivisorPartition.Basic (5.2s)
+✔ [7315/7587] Built TauCeti.Topology.Algebra.Support (3.5s)
+✔ [7317/7587] Built TauCeti.Data.Set.PowersetCard (2.8s)
+✔ [7321/7587] Built TauCeti.Combinatorics.Enumerative.IncidenceAlgebra (3.2s)
+✔ [7325/7587] Built TauCeti.Analysis.SpecialFunctions.Log.Base (4.0s)
+✔ [7332/7593] Built TauCeti.Algebra.BigOperators.Intervals (4.1s)
+✔ [7375/7599] Built TauCeti.Analysis.SpecialFunctions.Log.Deriv (4.5s)
+✔ [7396/7601] Built TauCeti.NumberTheory.LSeries.Positivity (3.9s)
+✔ [7416/7613] Built TauCeti.Analysis.MellinTransform.Basic (4.0s)
+✔ [7418/7613] Built TauCeti.Analysis.Calculus.RealCharts (4.9s)
+✔ [7443/7627] Built TauCeti.Analysis.Real.Sqrt (5.2s)
+✔ [7457/7643] Built TauCeti.Analysis.Asymptotics.Lemmas (5.4s)
+✔ [7466/7643] Built TauCeti.Analysis.SpecialFunctions.Gamma.Basic (6.5s)
+✔ [7468/7643] Built TauCeti.Analysis.Asymptotics.Sum.Window (5.9s)
+✔ [7486/7647] Built TauCeti.Analysis.SpecialFunctions.Integrals.MellinWeight (6.7s)
+✔ [7535/7693] Built TauCeti.MeasureTheory.Integral.RpowLaplace (7.1s)
+✔ [7543/7693] Built TauCeti.Topology.Instances.AddCircle.UnitAddTorus (3.2s)
+✔ [7548/7693] Built TauCeti.Data.ENNReal.Inv (3.8s)
+✔ [7550/7693] Built TauCeti.LinearAlgebra.Matrix.Module (3.5s)
+✔ [7561/7697] Built TauCeti.Analysis.SpecialFunctions.Exp.Bounds (5.3s)
+✔ [7563/7701] Built TauCeti.Data.Finset.Basic (7.4s)
+✔ [7567/7701] Built TauCeti.MeasureTheory.Integral.Bochner.Star (4.5s)
+✔ [7569/7701] Built TauCeti.Analysis.Calculus.FDeriv.Comp (6.1s)
+✔ [7571/7701] Built TauCeti.NumberTheory.LSeries.Convergence (6.3s)
+✔ [7577/7713] Built TauCeti.Analysis.Normed.Lp.PiLp (7.4s)
+✔ [7579/7713] Built TauCeti.Analysis.Calculus.FDeriv.ConstantDirection (5.3s)
+✔ [7583/7715] Built TauCeti.Analysis.SpecialFunctions.Sqrt (12s)
+✔ [7587/7715] Built TauCeti.MeasureTheory.Function.LocallyIntegrable (9.5s)
+✔ [7589/7717] Built TauCeti.Analysis.SpecialFunctions.LogIntegral (7.7s)
+✔ [7592/7717] Built TauCeti.MeasureTheory.Function.LpSeminorm.ContinuousOn (6.5s)
+✔ [7595/7717] Built TauCeti.MeasureTheory.Function.Lp.LinearIsometry (8.7s)
+✔ [7603/7723] Built TauCeti.MeasureTheory.Function.LpSeminorm.AddMeasure (6.2s)
+✔ [7609/7723] Built TauCeti.Analysis.Fourier.Integrable (4.4s)
+✔ [7615/7727] Built TauCeti.MeasureTheory.Integral.Circle.Haar (4.9s)
+✔ [7653/7769] Built PaperLib.Combinatorics.Enumerative.IncidenceAlgebra (4.9s)
+✔ [7659/7785] Built TauCeti.Analysis.Fourier.RiemannLebesgue (5.5s)
+✔ [7661/7785] Built TauCeti.NumberTheory.LSeries.Continuity (3.0s)
+✔ [7673/7817] Built TauCeti.Analysis.Calculus.PeriodicDeriv (4.5s)
+✔ [7694/7845] Built TauCeti.Topology.Algebra.Module.Matrix (7.7s)
+✔ [7713/7869] Built TauCeti.MeasureTheory.Integral.Exp.Damped (4.8s)
+✔ [7783/7933] Built TauCeti.MeasureTheory.Function.AEEqOfIntegralContinuous (8.1s)
+✔ [7791/7935] Built TauCeti.Analysis.Calculus.IteratedFDeriv.CompLinear (5.3s)
+✔ [7807/7947] Built TauCeti.Analysis.Fourier.Continuous (4.9s)
+✔ [7829/7965] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (4.0s)
+✔ [7837/7969] Built TauCeti.Analysis.MellinTransform.UpperTail (5.3s)
+✔ [7838/7969] Built TauCeti.LinearAlgebra.Matrix.Block (3.6s)
+✔ [7839/7969] Built TauCeti.Analysis.SpecificLimits.SqLeMulDoubling (3.8s)
+✔ [7843/7969] Built TauCeti.Algebra.Order.Field.SquareGap (3.4s)
+✔ [7847/7979] Built TauCeti.Analysis.Fourier.FourierTransformDeriv (13s)
+✔ [7849/7979] Built TauCeti.Analysis.Bochner.CharFun.Basic (5.3s)
+✔ [7851/7979] Built TauCeti.Algebra.Order.BigOperators.Sum.ByParts (4.2s)
+✔ [7853/7979] Built TauCeti.Topology.Algebra.InfiniteSum.PiProd (3.8s)
+✔ [7859/8005] Built TauCeti.Analysis.Calculus.Deriv.AffineProfile (4.8s)
+✔ [7861/8005] Built TauCeti.LinearAlgebra.Multilinear.Basis (4.1s)
+✔ [7863/8007] Built TauCeti.MeasureTheory.Function.Lp.Basic (9.8s)
+✔ [7865/8007] Built TauCeti.NumberTheory.LSeries.WienerIkehara.Fourier (7.4s)
+✔ [7867/8009] Built TauCeti.Analysis.SpecialFunctions.JapaneseBracket.Peetre (7.2s)
+✔ [7869/8019] Built TauCeti.Algebra.Order.Field.Basic (9.9s)
+✔ [7873/8019] Built TauCeti.Analysis.Normed.Group.Real (5.8s)
+✔ [7877/8019] Built TauCeti.Topology.EMetricSpace.Lipschitz (6.2s)
+✔ [7879/8031] Built PaperLib.Meta.Megatheorem (5.9s)
+✔ [7880/8031] Built TauCeti.Analysis.SpecificLimits.DyadicSum (10s)
+✔ [7885/8035] Built TauCeti.Analysis.Bochner.CharFun.PosDef (8.2s)
+✔ [7887/8035] Built PaperLib.Order.MobiusInversion.MaximalChainBound (13s)
+✔ [7888/8035] Built TauCeti.Analysis.PSeries (10s)
+✔ [7891/8045] Built TauCeti.Analysis.SpecialFunctions.Pow.Bounds (13s)
+✔ [7892/8045] Built TauCeti.LinearAlgebra.Matrix.PosSemidef (11s)
+✔ [7895/8045] Built TauCeti.NumberTheory.LSeries.WienerIkehara.Limit (9.2s)
+✔ [7897/8045] Built TauCeti.Data.Nat.Periodic.Basic (8.6s)
+✔ [7898/8045] Built TauCeti.Analysis.SpecialFunctions.Beta.Basic (17s)
+✔ [7900/8045] Built TauCeti.Combinatorics.Pigeonhole.RepeatedRepresentatives (5.9s)
+✔ [7903/8045] Built TauCeti.MeasureTheory.Function.Lp.Norm (13s)
+✔ [7904/8045] Built TauCeti.Computability.DFAO (8.0s)
+✔ [7907/8045] Built TauCeti.Data.Nat.Periodic.Interval (4.8s)
+✔ [7909/8045] Built TauCeti.Computability.AutomaticSequence.LocalPeriod (7.4s)
+✔ [7910/8045] Built TauCeti.Analysis.Calculus.BumpFunction.LatticePartition (14s)
+✔ [7917/8093] Built TauCeti.Data.Nat.Digits (9.6s)
+✔ [7946/8132] Built TauCeti.MeasureTheory.Integral.Bochner.Set (12s)
+✔ [7966/8132] Built PaperLib.Combinatorics.Enumerative.BooleanChainBound (8.5s)
+✔ [7968/8132] Built TauCeti.Topology.MetricSpace.Holder (11s)
+✔ [7970/8132] Built TauCeti.Analysis.Calculus.FDeriv.ContinuousLinearMap (19s)
+✔ [7972/8132] Built TauCeti.Analysis.Matrix.PosSemidef.Basic (8.3s)
+✔ [7974/8132] Built TauCeti.NumberTheory.ExponentialEquation.ClosePowers (5.0s)
+✔ [7976/8132] Built TauCeti.Analysis.SpecialFunctions.SmoothTransition (13s)
+✔ [7978/8132] Built TauCeti.Data.Nat.Periodic.RadixWindows (5.3s)
+✔ [7980/8132] Built TauCeti.Computability.AutomaticSequence (6.6s)
+✔ [7982/8132] Built TauCeti.NumberTheory.LSeries.WienerIkehara.Asymptotic (7.7s)
+✔ [7984/8132] Built TauCeti.RingTheory.PowerSeries.CoeffProd (4.9s)
+✔ [7986/8132] Built TauCeti.Analysis.Calculus.ContDiff.Bounds (9.5s)
+✔ [7988/8132] Built TauCeti.Analysis.InnerProductSpace.Orthonormal.Multilinear (5.4s)
+✔ [7990/8132] Built TauCeti.Analysis.PositiveDefinite.Kernel.Bounds (5.7s)
+✔ [7992/8132] Built TauCeti.Analysis.Calculus.IteratedFDeriv.CompContinuousLinearEquiv (6.8s)
+✔ [7994/8132] Built TauCeti.Analysis.SpecialFunctions.ImproperIntegrals (11s)
+✔ [7996/8132] Built TauCeti.Analysis.PositiveDefinite.Basic (6.6s)
+✔ [7998/8132] Built PaperLib.NumberTheory.ArithmeticFunction.OrderedFactorization (8.6s)
+✔ [8000/8132] Built TauCeti.MeasureTheory.Function.Lp.PiLp (12s)
+✔ [8002/8132] Built TauCeti.Computability.AutomaticSequence.Kernel (6.1s)
+✔ [8004/8132] Built TauCeti.RingTheory.PowerSeries.PiTopology (5.4s)
+✔ [8006/8132] Built TauCeti.Analysis.Calculus.ContDiff.Scaling (3.6s)
+✔ [8008/8132] Built TauCeti.Analysis.PositiveDefinite.Function.Kernel (3.2s)
+✔ [8010/8132] Built PaperLib.NumberTheory.ArithmeticFunction.DivisorOrder (11s)
+✔ [8012/8132] Built TauCeti.Analysis.SpecialFunctions.Exp.Deriv (5.8s)
+✔ [8014/8132] Built TauCeti.Computability.AutomaticSequence.BoundedDigits (2.2s)
+✔ [8016/8132] Built TauCeti.Analysis.PositiveDefinite.Function.Closure (3.5s)
+✔ [8018/8132] Built TauCeti.Analysis.PositiveDefinite.Normalize (3.5s)
+✔ [8020/8132] Built TauCeti.Analysis.PositiveDefinite.Pullback (3.6s)
+✔ [8022/8132] Built PaperLib.NumberTheory.ArithmeticFunction.DivisorPartition.ChainMainTerm (29s)
+✔ [8024/8132] Built TauCeti.Analysis.PositiveDefinite.Continuity (4.7s)
+✔ [8026/8132] Built TauCeti.Analysis.Calculus.FDeriv.Norm (7.3s)
+✔ [8028/8132] Built TauCeti.Computability.AutomaticSequence.ReadingDirection (2.1s)
+✔ [8030/8132] Built TauCeti.NumberTheory.AbelSummation (6.0s)
+✔ [8032/8132] Built TauCeti.Analysis.PositiveDefinite.Limits (2.0s)
+✔ [8034/8132] Built TauCeti.Analysis.Bochner.Gaussian.Basic (3.8s)
+✔ [8036/8132] Built TauCeti.Computability.AutomaticSequence.Cobham (2.3s)
+✔ [8038/8132] Built TauCeti.Analysis.Fourier.Monomial (5.4s)
+✔ [8040/8132] Built PaperLib.Computability.AutomaticSequence.UniformMorphism (3.6s)
+✔ [8042/8132] Built TauCeti.Analysis.Calculus.FDeriv.RadialField (4.7s)
+✔ [8044/8132] Built TauCeti.NumberTheory.LSeries.Summable (4.3s)
+✔ [8046/8132] Built TauCeti.NumberTheory.LSeries.SumCoeff (4.7s)
+✔ [8048/8132] Built TauCeti.Analysis.Calculus.Gradient (5.5s)
+✔ [8050/8132] Built TauCeti.Analysis.PositiveDefinite.AddGroup (5.3s)
+✔ [8052/8132] Built PaperLib.Computability.AutomaticSequence.ThueMorse (2.5s)
+✔ [8054/8132] Built TauCeti.Analysis.Fourier.AddCircle (5.2s)
+✔ [8056/8132] Built TauCeti.Analysis.Bochner.CharFun.PositiveDefinite (2.8s)
+✔ [8058/8132] Built TauCeti.NumberTheory.LSeries.RiemannZeta (4.5s)
+✔ [8060/8132] Built TauCeti.Analysis.PositiveDefinite.FourierAtom (4.3s)
+✔ [8062/8132] Built PaperLib.NumberTheory.Additive.BinaryPartition.Basic (5.3s)
+✔ [8064/8132] Built TauCeti.Analysis.Calculus.BumpFunction.Cutoff (7.1s)
+✔ [8066/8132] Built TauCeti.Analysis.Fourier.Uniqueness (4.2s)
+✔ [8068/8132] Built TauCeti.Analysis.Bochner.Fourier.Convention (2.0s)
+✔ [8070/8132] Built TauCeti.Analysis.Fourier.SineSeries (4.5s)
+✔ [8072/8132] Built TauCeti.Analysis.Distribution.SchwartzSpace.Cutoff (5.0s)
+✔ [8074/8132] Built TauCeti.Analysis.Bochner.Fourier.Nonneg (5.1s)
+✔ [8076/8132] Built TauCeti.Analysis.Fourier.FourierCoeffOn (3.8s)
+✔ [8078/8132] Built TauCeti.Analysis.Fourier.NonnegTestFunction (3.5s)
+✔ [8080/8132] Built PaperLib.NumberTheory.Additive.BinaryPartition.GeneratingAsymptotics (14s)
+✔ [8082/8132] Built PaperLib.NumberTheory.ArithmeticFunction.DivisorPartition.ChainGrowth (28s)
+✔ [8084/8132] Built TauCeti.Analysis.Fourier.Decay (6.8s)
+✔ [8086/8132] Built PaperLib.NumberTheory.ArithmeticFunction.Kalmar.Constant (23s)
+✔ [8088/8132] Built TauCeti.NumberTheory.LSeries.WienerIkehara.BoundaryGrowth (5.3s)
+✔ [8090/8132] Built TauCeti.NumberTheory.LSeries.WienerIkehara.Chebyshev (3.0s)
+✔ [8092/8132] Built Papers.arxiv_2504_03446.PrefixTruncation (4.6s)
+✔ [8094/8132] Built Papers.arxiv_2504_03446.ConvexTail (5.2s)
+✔ [8096/8132] Built TauCeti.NumberTheory.LSeries.WienerIkehara.Approximation (3.8s)
+✔ [8098/8132] Built PaperLib.NumberTheory.ArithmeticFunction.DivisorPartition.GeneratingSeries (21s)
+✔ [8100/8132] Built TauCeti.NumberTheory.LSeries.WienerIkehara.SharpCutoff (10s)
+✔ [8102/8132] Built TauCeti.NumberTheory.LSeries.WienerIkehara.Variants (3.1s)
+✔ [8104/8132] Built Papers.arxiv_2504_03446.QuadratureBounds (17s)
+✔ [8106/8132] Built PaperLib.NumberTheory.ArithmeticFunction.Kalmar.Asymptotics (3.0s)
+✔ [8108/8132] Built Papers.arxiv_2504_03446.PrefixBounds (4.5s)
+✔ [8110/8132] Built Papers.arxiv_2504_03446.Bijection (7.4s)
+✔ [8112/8132] Built Papers.arxiv_2504_03446.PrefixLowerBound (4.2s)
+✔ [8114/8132] Built PaperLib.NumberTheory.ArithmeticFunction.DivisorPartition.PeriodicFactor (19s)
+✔ [8116/8132] Built Papers.arxiv_2504_03446.PrefixSeries (6.0s)
+✔ [8118/8132] Built PaperLib.NumberTheory.ArithmeticFunction.DivisorPartition.MinorArcBounds (15s)
+✔ [8120/8132] Built PaperLib.NumberTheory.ArithmeticFunction.DivisorPartition.MainArcRatio (16s)
+✔ [8122/8132] Built PaperLib.NumberTheory.ArithmeticFunction.DivisorPartition.SaddlePoint (16s)
+✔ [8124/8132] Built PaperLib.NumberTheory.ArithmeticFunction.DivisorPartition.ErdosLoxton (3.5s)
+✖ [8126/8132] Building Papers.arxiv_2504_03446.BoundsAndGrowth (2.8s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2504_03446/BoundsAndGrowth.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2504_03446/BoundsAndGrowth.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2504_03446/BoundsAndGrowth.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2504_03446/BoundsAndGrowth.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2504_03446/BoundsAndGrowth.setup.json --json
+error: Papers/arxiv_2504_03446/BoundsAndGrowth.lean:77:14: Unknown constant `Nat.divisorChainMainTerm_add_log_sub_log_log`
+error: Papers/arxiv_2504_03446/BoundsAndGrowth.lean:73:21: unsolved goals
+V : ℝ → ℝ
+hV : Function.Periodic V 1
+h :
+  ¬Tendsto
+      (fun n ↦
+        Real.log ↑n.divisorChainCount -
+          (PaperLib.NumberTheory.DivisorPartition.divisorChainMainTerm ↑n + 1 * (Real.log ↑n - Real.log (Real.log ↑n)) +
+            V ((Real.log ↑n - Real.log (Real.log ↑n)) / Real.log 2)))
+      atTop (𝓝 0)
+hlim :
+  Tendsto
+    (fun n ↦
+      Real.log ↑n.divisorChainCount -
+        (1 / (2 * Real.log 2) * (Real.log ↑n - Real.log (Real.log ↑n)) ^ 2 +
+              (1 / 2 + (1 + Real.log (Real.log 2)) / Real.log 2) * Real.log ↑n -
+            (1 + Real.log (Real.log 2) / Real.log 2) * Real.log (Real.log ↑n) +
+          V ((Real.log ↑n - Real.log (Real.log ↑n)) / Real.log 2)))
+    atTop (𝓝 0)
+n : ℕ
+⊢ Real.log ↑n.divisorChainCount -
+      (1 / (2 * Real.log 2) * (Real.log ↑n - Real.log (Real.log ↑n)) ^ 2 +
+            (1 / 2 + (1 + Real.log (Real.log 2)) / Real.log 2) * Real.log ↑n -
+          (1 + Real.log (Real.log 2) / Real.log 2) * Real.log (Real.log ↑n) +
+        V ((Real.log ↑n - Real.log (Real.log ↑n)) / Real.log 2)) =
+    Real.log ↑n.divisorChainCount -
+      (PaperLib.NumberTheory.DivisorPartition.divisorChainMainTerm ↑n + 1 * (Real.log ↑n - Real.log (Real.log ↑n)) +
+        V ((Real.log ↑n - Real.log (Real.log ↑n)) / Real.log 2))
+error: Papers/arxiv_2504_03446/BoundsAndGrowth.lean:89:16: Unknown constant `Nat.divisorChainMainTerm_def`
+error: Papers/arxiv_2504_03446/BoundsAndGrowth.lean:89:2: Type mismatch: After simplification, term
+  Nat.isBigO_log_divisorChainCount_sub
+ has type
+  (fun n ↦ Real.log ↑n.divisorChainCount - PaperLib.NumberTheory.DivisorPartition.divisorChainMainTerm ↑n) =O[atTop]
+    fun n ↦ Real.log (Real.log ↑n) ^ 2
+but is expected to have type
+  (fun n ↦
+      Real.log ↑n.divisorChainCount -
+        (1 / (2 * Real.log 2) * (Real.log ↑n - Real.log (Real.log ↑n)) ^ 2 +
+            (-(1 / 2) + (1 + Real.log (Real.log 2)) / Real.log 2) * Real.log ↑n -
+          Real.log (Real.log 2) / Real.log 2 * Real.log (Real.log ↑n))) =O[atTop]
+    fun n ↦ Real.log (Real.log ↑n) ^ 2
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  PaperLib.NumberTheory.DivisorPartition.divisorChainMainTerm ↦ 14
+  Real.instAdd ↦ 1
+  Asymptotics.IsBigO ↦ 4
+error: Papers/arxiv_2504_03446/BoundsAndGrowth.lean:115:2: Unknown constant `Nat.exists_periodic_log_divisorChainCount_expanded`
+error: Papers/arxiv_2504_03446/BoundsAndGrowth.lean:513:4: Unknown constant `Nat.DistinctDivisorChainOrderConjecture`
+error: Papers/arxiv_2504_03446/BoundsAndGrowth.lean:519:6: Unknown constant `Nat.distinctDivisorChainOrderConjecture_def`
+error: Papers/arxiv_2504_03446/BoundsAndGrowth.lean:518:60: unsolved goals
+⊢ sorry ↔
+    ((fun n ↦ ↑n.strictDivisorChainCount) =Θ[atTop ⊓ 𝓟 {n | 2 ≤ n ∧ ¬Nat.Prime n}] fun n ↦
+        ↑n ^ (Real.kalmarConstant - 1)) ∧
+      (fun n ↦ ↑n.distinctDivisorChainCount) =Θ[atTop] fun n ↦ ↑n ^ (Real.kalmarConstant - 1)
+error: Papers/arxiv_2504_03446/BoundsAndGrowth.lean:524:4: Unknown constant `Nat.DistinctDivisorChainOrderConjecture`
+error: Papers/arxiv_2504_03446/BoundsAndGrowth.lean:532:2: Unknown constant `Nat.distinctDivisorChainOrderConjecture_iff`
+error: Papers/arxiv_2504_03446/BoundsAndGrowth.lean:540:2: Unknown constant `Nat.not_strictDivisorChainCount_isTheta_all`
+Some required targets logged failures:
+- Papers.arxiv_2504_03446.BoundsAndGrowth
+error: build failed

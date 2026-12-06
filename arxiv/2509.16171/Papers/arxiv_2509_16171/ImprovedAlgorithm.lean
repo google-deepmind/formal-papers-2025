@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Sorci, "Analyzing and improving a
-   classical Betti number estimation algorithm", arXiv:2509.16171,
+   classical Betti number estimation algorithm", arXiv:2509.16171v1,
    https://arxiv.org/abs/2509.16171. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,12 +21,12 @@ import Mathlib.MeasureTheory.Constructions.Pi
 /-!
 # Algorithms 1 & 2 (`CBNE` and `CBNE-Var`), Lemma 8, and Theorem 9
 
-Formalization of Algorithm 1 (`\label{alg:betti}`, `main.tex:215-225`), Lemma 8
-(`\label{lem:betti2_num_samples}`, `main.tex:397-417`), Algorithm 2 (`\label{alg:betti2}`,
-`main.tex:462-480`), and Theorem 9 (`main.tex:425-459`) of `arXiv:2509.16171`:
+Formalization of Algorithm 1 (`main.tex:171-184`), Lemma 8
+(`main.tex:397-417`), Algorithm 2 (`main.tex:462-480`), and Theorem 9 (`main.tex:425-459`) of
+`arXiv:2509.16171v1`:
 
 - `cbneMeanEstimator`, `cbne_hoeffding_isEpsEtaEstimate`: Algorithm 1 (`CBNE`) path-average
-  estimator and Hoeffding sample complexity (`main.tex:215-225, 391`).
+  estimator and exact Hoeffding sample complexity (`main.tex:171-184, 212, 391`).
 - `uniformSimplexMeasure`, `varianceBoundMean`, `varianceBoundEstimator`: uniform simplex sampler
   and Stage-1 variance-bound estimator `\hat{V}`.
 - `lem_betti2_num_samples_counterexample`: counterexample showing that the literal threshold
@@ -53,7 +53,8 @@ open MeasureTheory ProbabilityTheory Finset
 /-! ### Algorithm 1 (`CBNE`) Path-Average Estimator -/
 
 /-- Sample average of `N_p` independent length-`ℓ` path estimators `f_k(\overline{\sigma}_i)`
-returned by Algorithms 1 and 2 (`main.tex:222, 477`). -/
+returned by Algorithms 1 and 2 (`main.tex:181, 477`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cbneMeanEstimator {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
     (k ℓ N_p : ℕ) (ωs : Fin N_p → Fin (ℓ + 1) → KSimplex Γ k) : ℝ :=
   (N_p : ℝ)⁻¹ * ∑ i : Fin N_p, pathEstimator Γ k ℓ (ωs i)
@@ -93,9 +94,10 @@ theorem abs_pathEstimator_le {n k ℓ : ℕ} (Γ : PreAbstractSimplicialComplex 
   have habs := Real.sqrt_le_sqrt hsq
   rwa [Real.sqrt_sq_eq_abs, Real.sqrt_sq (pow_nonneg hC_nn ℓ)] at habs
 
-/-- Algorithm 1 (`CBNE`, `main.tex:215-225, 391`) Hoeffding correctness:
+/-- Algorithm 1 (`CBNE`, `main.tex:171-184, 212, 391`) Hoeffding correctness:
 if `\|H\ket{\sigma}\|_1 \le C` for all `\sigma \in S_k` and
-`2 C^{2\ell} \epsilon^{-2} \ln(2/\eta) < N_p`, then averaging `N_p` i.i.d. path samples gives an
+`2 C^{2\ell} \epsilon^{-2} \ln(2/\eta) < N_p` (repaired factor `2` for `[-C^\ell, C^\ell]`
+interval width `2 C^\ell`), then averaging `N_p` i.i.d. path samples gives an
 `(\epsilon, \eta)`-estimate for the normalized trace `\frac{1}{|S_k|} \mathrm{tr}(H^\ell)`. -/
 theorem cbne_hoeffding_isEpsEtaEstimate {n k ℓ N_p : ℕ}
     (Γ : PreAbstractSimplicialComplex (Fin n)) [Nonempty (KSimplex Γ k)]
@@ -147,6 +149,7 @@ theorem cbne_hoeffding_isEpsEtaEstimate {n k ℓ N_p : ℕ}
 
 /-- The variance upper bound `\frac{1}{|S_k|} \sum_{\sigma \in S_k} \|H\ket{\sigma}\|_1^{2\ell}`
 estimated in Stage 1 of Algorithm 2 (`main.tex:395, 405`). -/
+@[nolint defsWithUnderscore]
 noncomputable def varianceBoundMean {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
     (k ℓ : ℕ) : ℝ :=
   (Fintype.card (KSimplex Γ k) : ℝ)⁻¹ * ∑ σ : KSimplex Γ k, (colOneNormH Γ k σ) ^ (2 * ℓ)
@@ -165,6 +168,7 @@ theorem varianceBoundMean_nonneg {n : ℕ} (Γ : PreAbstractSimplicialComplex (F
     (Finset.sum_nonneg fun σ _ ↦ pow_nonneg (colOneNormH_nonneg Γ σ) _)
 
 /-- Uniform probability measure on `KSimplex Γ k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformSimplexMeasure {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
     (k : ℕ) [Nonempty (KSimplex Γ k)] : Measure (KSimplex Γ k) :=
   (Cslib.Probability.PMF.uniformOfFintype (KSimplex Γ k)).toMeasure
@@ -181,7 +185,7 @@ theorem integral_uniformSimplexMeasure {n : ℕ} (Γ : PreAbstractSimplicialComp
     (k : ℕ) [Nonempty (KSimplex Γ k)] (f : KSimplex Γ k → ℝ) :
     ∫ σ, f σ ∂(uniformSimplexMeasure Γ k) =
       (Fintype.card (KSimplex Γ k) : ℝ)⁻¹ * ∑ σ : KSimplex Γ k, f σ := by
-  rw [uniformSimplexMeasure, integral_fintype Integrable.of_finite, Finset.mul_sum]
+  rw [uniformSimplexMeasure, integral_fintype (f := f) Integrable.of_finite, Finset.mul_sum]
   refine Finset.sum_congr rfl fun σ _ ↦ ?_
   rw [Measure.real_def, PMF.toMeasure_apply_singleton _ _ (measurableSet_singleton σ),
     Cslib.Probability.PMF.uniformOfFintype_apply, ENNReal.toReal_inv, ENNReal.toReal_natCast,
@@ -189,6 +193,7 @@ theorem integral_uniformSimplexMeasure {n : ℕ} (Γ : PreAbstractSimplicialComp
 
 /-- The Stage-1 estimator `\hat{V} = \frac{1}{N_s} \sum_i \|H\ket{\sigma_i}\|_1^{2\ell}`
 (`main.tex:401, 472`). -/
+@[nolint defsWithUnderscore]
 noncomputable def varianceBoundEstimator {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
     (k ℓ N_s : ℕ) (s : Fin N_s → KSimplex Γ k) : ℝ :=
   (N_s : ℝ)⁻¹ * ∑ i : Fin N_s, (colOneNormH Γ k (s i)) ^ (2 * ℓ)
@@ -208,12 +213,12 @@ theorem varianceBoundEstimator_nonneg {n : ℕ} (Γ : PreAbstractSimplicialCompl
   exact mul_nonneg (inv_nonneg.mpr (Nat.cast_nonneg _))
     (Finset.sum_nonneg fun i _ ↦ pow_nonneg (colOneNormH_nonneg Γ _) _)
 
-/-- Counterexample to the literal sample-size bound in Lemma 8 (`\label{lem:betti2_num_samples}`,
-`main.tex:399`): on `K_3 \sqcup K_2` (`n = 5`, `k = 1`, `\ell = 1`) with `C = 1`, `N_s = 1`,
+/-- Counterexample to the literal sample-size bound in Lemma 8 (`main.tex:399`):
+on `K_3 \sqcup K_2` (`n = 5`, `k = 1`, `\ell = 1`) with `C = 1`, `N_s = 1`,
 `\epsilon = 1/25`, `\eta = 999/1000`, all hypotheses of Lemma 8 hold (including
 `N_s \ge (C^{2\ell}/\epsilon)^2 \ln(1/\eta)`), yet every outcome deviates from the mean by at
 least `1/20 > \epsilon`, so `\Pr[|\hat{V} - \mu_V| > \epsilon] = 1 > \eta`.
-See `Papers/arxiv_2509_16171/README.md` (`## Formalization Notes`). -/
+See `README.md` (`## Formalization Notes`). -/
 theorem lem_betti2_num_samples_counterexample :
     ∃ (Γ : PreAbstractSimplicialComplex (Fin 5)) (_ : Nonempty (KSimplex Γ 1))
       (C ε η : ℝ) (N_s : ℕ),
@@ -424,7 +429,7 @@ theorem lem_betti2_num_samples_counterexample :
     rw [hall, probReal_univ]
     norm_num
 
-/-- Lemma 8 (`\label{lem:betti2_num_samples}`, `main.tex:397-417`), Repair 1 (exact sample-size
+/-- Lemma 8 (`main.tex:397-417`), Repair 1 (exact sample-size
 formula with `0 < \eta < 1/2`): if `\|H\ket{\sigma}\|_1 \le C` for all `\sigma \in S_k`,
 `0 < \eta < 1/2`, and `N_s \ge (C^{2\ell}/\epsilon)^2 \ln(1/\eta)`, then `\hat{V}` is an
 `(\epsilon, \eta)`-estimator for `\frac{1}{|S_k|} \sum_\sigma \|H\ket{\sigma}\|_1^{2\ell}`. -/
@@ -479,7 +484,7 @@ theorem varianceBoundEstimator_isEpsEtaEstimate_of_lt_half {n k ℓ N_s : ℕ}
       _ < η := by nlinarith
   exact (hmono.trans hhoeff).trans_lt hexp_lt
 
-/-- Lemma 8 (`\label{lem:betti2_num_samples}`, `main.tex:397-417`), Repair 2 (`\epsilon, \eta > 0`):
+/-- Lemma 8 (`main.tex:397-417`), Repair 2 (`\epsilon, \eta > 0`):
 if `\|H\ket{\sigma}\|_1 \le C` for all `\sigma \in S_k` and
 `\frac{1}{2} (C^{2\ell}/\epsilon)^2 \ln(2/\eta) < N_s`, then `\hat{V}` is an
 `(\epsilon, \eta)`-estimator for `\frac{1}{|S_k|} \sum_\sigma \|H\ket{\sigma}\|_1^{2\ell}`. -/
@@ -536,6 +541,7 @@ theorem varianceBoundEstimator_isEpsEtaEstimate {n k ℓ N_s : ℕ}
 
 /-- Stage-1 simplex sample count `N_s = \lceil C^{4\ell/3} \epsilon^{-4/3} \eta^{-2/3} \rceil`
 in Algorithm 2 (`main.tex:468`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cbneVarSimplexSamples (C ε η : ℝ) (ℓ : ℕ) : ℕ :=
   Nat.ceil (C ^ ((4 * (ℓ : ℝ)) / 3) * ε ^ (-(4 : ℝ) / 3) * η ^ (-(2 : ℝ) / 3))
 
@@ -555,6 +561,7 @@ theorem le_cbneVarSimplexSamples (C ε η : ℝ) (ℓ : ℕ) :
 
 /-- Stage-2 path sample count `N_p(\hat{V}) = \lceil \frac{1}{\eta \epsilon^2}
 (\hat{V} + \frac{C^{2\ell}}{\sqrt{N_s}}) \rceil` in Algorithm 2 (`main.tex:473`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cbneVarPathSamples (C ε η : ℝ) (ℓ N_s : ℕ) (Vhat : ℝ) : ℕ :=
   Nat.ceil ((η * ε ^ 2)⁻¹ * (Vhat + C ^ (2 * ℓ) / Real.sqrt (N_s : ℝ)))
 
@@ -574,6 +581,7 @@ theorem cbneVarPathSamples_pos {C ε η Vhat : ℝ} {ℓ N_s : ℕ}
 `main.tex:462-480`): Stage 1 draws `N_s` i.i.d. uniform `k`-simplices to form
 `\hat{V}`, and Stage 2 draws `N_p(\hat{V})` i.i.d. Markov-chain paths and returns the empirical mean
 of `f_k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cbneVarOutputMeasure {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
     (k ℓ N_s : ℕ) (C ε η : ℝ) [Nonempty (KSimplex Γ k)] : Measure ℝ :=
   ENNReal.ofReal ((Fintype.card (Fin N_s → KSimplex Γ k) : ℝ)⁻¹) •

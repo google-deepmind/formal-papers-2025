@@ -54,7 +54,7 @@ axioms:
 ## Source correspondence
 
 Corresponds to `Ballistic_paper.tex` (`arXiv:2509.16787v1`):
-- Section 4 (`\label{The Q operator}`, line 624) and Appendix B: `floquetEigenspace`,
+- Section 4 (Eq. (46), line 585; line 624) and Appendix B (line 997): `floquetEigenspace`,
   `floquetSpectralProj`,
   `floquetSpectralProj_mul_momentumMatrix_mul_floquetSpectralProj`, `groupVelocityMatrix`,
   `groupVelocityOp`.
@@ -79,6 +79,7 @@ namespace Papers.arxiv_2509_16787
 
 /-- Eigenspace $\ker(\mathfrak{J}_q(\theta) - \lambda_{q,k}(\theta) I) \subseteq \mathbb{C}^q$
 (`Appendix B`, line 986). -/
+@[nolint defsWithUnderscore]
 def floquetEigenspace (q : ℕ) (a b : LInftyReal) (θ : ℝ) (k : Fin q) :
     Submodule ℂ (EuclideanSpace ℂ (Fin q)) :=
   LinearMap.ker ((floquetMatrix q a b θ).toEuclideanLin -
@@ -97,6 +98,7 @@ lemma mem_floquetEigenspace_iff (q : ℕ) (a b : LInftyReal) (θ : ℝ) (k : Fin
   simp [floquetEigenspace_def, LinearMap.mem_ker, sub_eq_zero]
 
 /-- $q \times q$ orthogonal spectral projection matrix $P_k(\theta)$ onto `floquetEigenspace`. -/
+@[nolint defsWithUnderscore]
 def floquetSpectralProj (q : ℕ) (a b : LInftyReal) (θ : ℝ) (k : Fin q) :
     Matrix (Fin q) (Fin q) ℂ :=
   LinearMap.toMatrix (EuclideanSpace.basisFun (Fin q) ℂ).toBasis
@@ -668,8 +670,9 @@ theorem floquetSpectralProj_mul_momentumMatrix_mul_floquetSpectralProj {q : ℕ}
 
 /-- Fiberwise group-velocity matrix $Q_q(\theta) = \frac{q}{2\pi} \sum_{k=0}^{q-1}
 \dot{\lambda}_{q,k}(\theta) P_k(\theta)$ for $\sin(2\pi\theta) \neq 0$ (and $0$ on the
-measure-zero set $\sin(2\pi\theta) = 0$; `\label{The Q operator}`, see `README.md` for the
-$1/(2\pi)$ factor on $[0, 1)$). -/
+measure-zero set $\sin(2\pi\theta) = 0$; Eq. (46), line 585; Appendix B, line 997; see
+`README.md` for the $1/(2\pi)$ factor on $[0, 1)$). -/
+@[nolint defsWithUnderscore]
 def groupVelocityMatrix (q : ℕ) (a b : LInftyReal) (θ : ℝ) : Matrix (Fin q) (Fin q) ℂ :=
   if Real.sin (2 * Real.pi * θ) = 0 then 0
   else (((q : ℝ) / (2 * Real.pi) : ℝ) : ℂ) •
@@ -1072,6 +1075,7 @@ theorem norm_groupVelocityMatrix_le {q : ℕ} (hq : 0 < q) {a b : LInftyReal}
 /-- Asymptotic group-velocity operator $Q_q = \mathcal{F}_q^{-1}
 (\int^\oplus_{[0,1)} Q_q(\theta)\,d\theta) \mathcal{F}_q$ on $\ell^2(\mathbb{Z}; \mathbb{C})$
 (`Section 4`, line 589). -/
+@[nolint defsWithUnderscore]
 def groupVelocityOp {q : ℕ} (hq : 0 < q) (a b : LInftyReal) (ha : ∀ n : ℤ, 0 < a n) :
     L2Z →L[ℂ] L2Z :=
   floquetConjugate hq (groupVelocityMatrix q a b)

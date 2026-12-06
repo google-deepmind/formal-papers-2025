@@ -26,6 +26,7 @@ public import Papers.arxiv_2511_11997.TwoLayerTanhStability
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
@@ -594,6 +595,19 @@ private lemma det_cauchy3_ne_zero (a b μ : Fin 3 → ℝ)
       (sub_ne_zero.mpr hμ02.symm)) (sub_ne_zero.mpr hμ12.symm)
   exact hrhs hid.symm
 
+private lemma twoLayerTanhController_shiftedTanhNormalizedBlock_eq {n₀ : ℕ}
+    (K : Matrix (Fin 1) (Fin n₀) ℝ) (ε : ℝ) (zMin zMax : Fin n₀ → ℝ) :
+    (twoLayerTanhController K ε).toIsolated.shiftedTanhNormalizedBlock
+        (twoLayerTanhController K ε).isStrictLowerTriangular_toIsolated zMin zMax =
+      (twoLayerTanhController K ε).toIsolated.tanhNormalizedBlock zMin zMax := by
+  let nn := twoLayerTanhController K ε
+  obtain ⟨_, hvb⟩ := nn.toIsolated_zero_biases (twoLayerTanhController_b K ε)
+    (twoLayerTanhController_bOut K ε)
+  have hφ0 : nn.toIsolated.φ 0 = 0 := by
+    rw [nn.toIsolated_φ, twoLayerTanhController_φ, Real.tanh_zero]
+  exact nn.toIsolated.shiftedTanhNormalizedBlock_zero nn.isStrictLowerTriangular_toIsolated
+    hvb hφ0 zMin zMax
+
 /-- Joint Section 5.A stability, safety, convex synthesis recovery, and infinite-dimensional
 $L^2(0, 1)$ closed-loop exponential stabilization certificate ($q_c = 24$, $\delta = 5$,
 $n_0 = 2$, $\tau = 1/10$, $|z_1| \le 2$, $|z_2| \le 40$, $|u_\phi| \le 20$) for a genuinely
@@ -722,11 +736,22 @@ theorem section5a_certified_tanh_controller_exists :
   · rw [hv_eq]; exact hSynth
   · rw [hv_eq]; exact hrec
   · intro z₀Lp hz₀_ell
+    have h0_mem : (0 : Fin 2 → ℝ) ∈ hypercubeSet (-zMax) zMax := by
+      rw [mem_hypercubeSet_iff]; intro i
+      have hi : (0 : ℝ) ≤ zMax i := zero_le_one.trans (hzMax_ge1 i)
+      exact ⟨neg_nonpos.mpr hi, hi⟩
+    have heq0 : nn.eval 0 = 0 := nn.eval_zero_eq_zero (twoLayerTanhController_b K ε)
+      (twoLayerTanhController_bOut K ε) (by rw [twoLayerTanhController_φ]; exact Real.tanh_zero)
+    have hlmi1_sh : (-coreLyapunovMatrix (truncStateMatrix 2 canonicalEigenval qc)
+        (truncInputMatrix 2 canonicalBeta) P lam0 δ τ
+        (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+          (-zMax) zMax)).PosDef := by
+      rwa [twoLayerTanhController_shiftedTanhNormalizedBlock_eq K ε (-zMax) zMax]
     exact exists_l2Solution_of_dirichlet_certificate nn (twoLayerTanhController_φ K ε)
-      (twoLayerTanhController_b K ε) (twoLayerTanhController_bOut K ε)
-      canonicalEigenval canonicalBeta qc 1 (fun i ↦ zero_le_one.trans (hzMax_ge1 i))
-      (-zMax) zMax hBox hP (fun i ↦ (hlam i).le) (by norm_num [δ]) (by norm_num [τ])
-      hlmi1 hlmi4 section5_stable_modes hres_sum z₀Lp hz₀_ell
+      canonicalEigenval canonicalBeta qc canonicalHilbertBasis 1
+      (fun i ↦ zero_le_one.trans (hzMax_ge1 i)) (-zMax) zMax hBox h0_mem heq0 hP
+      (fun i ↦ (hlam i).le) (by norm_num [δ]) (by norm_num [τ])
+      hlmi1_sh hlmi4 section5_stable_modes hres_sum z₀Lp hz₀_ell
 
 /-- Joint Section 5.B modal-augmentation stability, safety, convex synthesis recovery, and
 infinite-dimensional $L^2(0, 1)$ closed-loop exponential stabilization certificate ($q_c = 24$,
@@ -871,18 +896,28 @@ theorem section5b_certified_three_mode_tanh_controller_exists :
   · rw [hv_eq]; exact hSynth
   · rw [hv_eq]; exact hrec
   · intro z₀Lp hz₀_ell
+    have h0_mem : (0 : Fin 3 → ℝ) ∈ hypercubeSet (-zMax) zMax := by
+      rw [mem_hypercubeSet_iff]; intro i
+      have hi : (0 : ℝ) ≤ zMax i := zero_le_one.trans (hzMax_ge1 i)
+      exact ⟨neg_nonpos.mpr hi, hi⟩
+    have heq0 : nn.eval 0 = 0 := nn.eval_zero_eq_zero (twoLayerTanhController_b K ε)
+      (twoLayerTanhController_bOut K ε) (by rw [twoLayerTanhController_φ]; exact Real.tanh_zero)
+    have hlmi1_sh : (-coreLyapunovMatrix (truncStateMatrix 3 canonicalEigenval qc)
+        (truncInputMatrix 3 canonicalBeta) P lam0 δ τ
+        (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+          (-zMax) zMax)).PosDef := by
+      rwa [twoLayerTanhController_shiftedTanhNormalizedBlock_eq K ε (-zMax) zMax]
     exact exists_l2Solution_of_dirichlet_certificate nn (twoLayerTanhController_φ K ε)
-      (twoLayerTanhController_b K ε) (twoLayerTanhController_bOut K ε)
-      canonicalEigenval canonicalBeta qc 1 (fun i ↦ zero_le_one.trans (hzMax_ge1 i))
-      (-zMax) zMax hBox hP (fun i ↦ (hlam i).le) (by norm_num [δ]) (by norm_num [τ])
-      hlmi1 hlmi4 hstab3 hres_sum z₀Lp hz₀_ell
+      canonicalEigenval canonicalBeta qc canonicalHilbertBasis 1
+      (fun i ↦ zero_le_one.trans (hzMax_ge1 i)) (-zMax) zMax hBox h0_mem heq0 hP
+      (fun i ↦ (hlam i).le) (by norm_num [δ]) (by norm_num [τ])
+      hlmi1_sh hlmi4 hstab3 hres_sum z₀Lp hz₀_ell
 
-/-- Unconditional, non-degenerate joint witness for
-`pde_closedLoop_l2_stability_of_dirichlet_certificate` on the Section 5.A certified two-layer
-`tanh` controller ($q_c = 24$, $\delta = 5$, $n_0 = 2$):
+/-- Unconditional, non-degenerate joint witness for `pde_closedLoop_l2_stability_of_spectral_data`
+on the Section 5.A certified two-layer `tanh` controller ($q_c = 24$, $\delta = 5$, $n_0 = 2$):
 the third-mode classical solution $z(t, x) = e^{(-\lambda_2 + 24) t} \Phi_2(x)$ satisfies
-$z(0, 0) = \sqrt{2}$, $\int_0^1 z(0, x)^2\,dx = 1$, and all closed-loop PDE and modal hypotheses,
-yielding forward invariance in $\mathcal{E}(P) \cap \mathcal{Z}$, exponential $L^2(0, 1)$ decay
+$z(0, 0) = \sqrt{2}$, $\int_0^1 z(0, x)^2\,dx = 1$, and all closed-loop PDE hypotheses, yielding
+forward invariance in $\mathcal{E}(P) \cap \mathcal{Z}$, exponential $L^2(0, 1)$ decay
 $\int_0^1 z(t, x)^2\,dx \le C e^{-10 t}$, and convergence to $0$ as $t \to \infty$. -/
 theorem nonvacuous_pde_closedLoop_l2_stability :
     ∃ (K : Matrix (Fin 1) (Fin 2) ℝ) (ε : ℝ) (P : Matrix (Fin 2) (Fin 2) ℝ)
@@ -906,146 +941,137 @@ theorem nonvacuous_pde_closedLoop_l2_stability :
     fun i ↦ lamW ⟨i.val, i.isLt.trans_eq (twoLayerTanhController_totalNeurons K ε)⟩
   let α : ℝ := -canonicalEigenval 2 + 24
   let z : ℝ → ℝ → ℝ := fun t x ↦ Real.exp (α * t) * canonicalEigenfun 2 x
-  let u' : ℝ → ℝ := fun _ ↦ 0
-  have hz0 : z 0 = canonicalEigenfun 2 := by
-    ext x
-    simp [z]
-  have hz00 : z 0 0 = Real.sqrt 2 := by
-    rw [hz0, canonicalEigenfun_apply]
-    simp
+  have hz0 : z 0 = canonicalEigenfun 2 := by ext x; simp [z]
+  have hz00 : z 0 0 = Real.sqrt 2 := by rw [hz0, canonicalEigenfun_apply]; simp
   have hz0_norm : (∫ x in (0 : ℝ)..1, (z 0 x) ^ 2) = 1 := by
     have hsq : (fun x : ℝ ↦ (z 0 x) ^ 2) =
-        fun x ↦ canonicalEigenfun 2 x * canonicalEigenfun 2 x := by
-      ext x
-      rw [hz0, sq]
-    rw [hsq, integral_canonicalEigenfun_mul 2 2]
-    simp
+        fun x ↦ canonicalEigenfun 2 x * canonicalEigenfun 2 x := by ext x; rw [hz0, sq]
+    rw [hsq, integral_canonicalEigenfun_mul 2 2]; simp
   have hz_modal : ∀ (n : ℕ) (t : ℝ),
       (∫ x in (0 : ℝ)..1, z t x * canonicalEigenfun n x) =
-        Real.exp (α * t) * (if 2 = n then 1 else 0) := by
-    intro n t
+        Real.exp (α * t) * (if 2 = n then 1 else 0) := fun n t ↦ by
     have hrew : (fun x : ℝ ↦ z t x * canonicalEigenfun n x) =
         fun x ↦ Real.exp (α * t) * (canonicalEigenfun 2 x * canonicalEigenfun n x) := by
-      ext x
-      dsimp only [z]
-      ring
+      ext x; dsimp only [z]; ring
     rw [hrew, intervalIntegral.integral_const_mul, integral_canonicalEigenfun_mul 2 n]
+  have hz_h2_eq : ∀ (n : ℕ) (t : ℝ),
+      (∫ x in (0 : ℝ)..1, z t x *
+        h2ValRep (canonicalEigenfunH2 n) (projIcc 0 1 zero_le_one x)) =
+      ∫ x in (0 : ℝ)..1, z t x * canonicalEigenfun n x := fun n t ↦ by
+    refine intervalIntegral.integral_congr fun x hx ↦ ?_
+    rw [uIcc_of_le zero_le_one] at hx
+    rw [h2ValRep_canonicalEigenfunH2 n, congrArg Subtype.val (projIcc_of_mem zero_le_one hx)]
   have hz_lead : ∀ t : ℝ,
-      (fun i : Fin 2 ↦ ∫ x in (0 : ℝ)..1, z t x * canonicalEigenfun i.val x) = 0 := by
-    intro t
-    ext i
-    rw [hz_modal i.val t, ite_eq_right_iff.mpr (by omega), mul_zero]
-    rfl
+      (fun i : Fin 2 ↦ ∫ x in (0 : ℝ)..1, z t x * canonicalEigenfun i.val x) = 0 := fun t ↦ by
+    ext i; rw [hz_modal i.val t, ite_eq_right_iff.mpr (by omega), mul_zero]; rfl
+  have hz_lead_h2 : ∀ t : ℝ,
+      (fun i : Fin 2 ↦ ∫ x in (0 : ℝ)..1, z t x *
+        h2ValRep (canonicalEigenfunH2 i.val) (projIcc 0 1 zero_le_one x)) =
+      fun i : Fin 2 ↦ ∫ x in (0 : ℝ)..1, z t x * canonicalEigenfun i.val x := fun t ↦ by
+    ext i; exact hz_h2_eq i.val t
+  have heq0 : nn.eval 0 = 0 := nn.eval_zero_eq_zero (twoLayerTanhController_b K ε)
+    (twoLayerTanhController_bOut K ε) (by rw [twoLayerTanhController_φ]; exact Real.tanh_zero)
   have hu_eq : ∀ t : ℝ,
       nn.evalScalar (fun i : Fin 2 ↦ ∫ x in (0 : ℝ)..1, z t x * canonicalEigenfun i.val x) = 0 :=
-    fun t ↦ by
-      rw [hz_lead t]
-      exact nn.evalScalar_zero_eq_zero (twoLayerTanhController_b K ε)
-        (twoLayerTanhController_bOut K ε) (by rw [twoLayerTanhController_φ]; exact Real.tanh_zero)
-  obtain ⟨hΦ₂_cd, hΦ₂_d0, hΦ₂_1⟩ := inSystemDomain_iff.mp (inSystemDomain_canonicalEigenfun 2)
+    fun t ↦ by rw [hz_lead t, FeedforwardController.evalScalar_def, heq0]; rfl
+  have hΦ₂_cd : ContDiff ℝ 2 (canonicalEigenfun 2) := contDiff_canonicalEigenfun 2
   have hexp_deriv : ∀ t : ℝ,
-      HasDerivAt (fun r : ℝ ↦ Real.exp (α * r)) (α * Real.exp (α * t)) t := by
-    intro t
-    have hlin : HasDerivAt (fun r : ℝ ↦ α * r) α t := by
-      simpa using (hasDerivAt_id t).const_mul α
-    exact ((Real.hasDerivAt_exp (α * t)).comp t hlin).congr_deriv (by ring)
-  have hz_spatial : ∀ t x : ℝ,
-      deriv (fun y ↦ (1 : ℝ) * deriv (z t) y) x + 24 * z t x = α * z t x := by
-    intro t x
-    have hzt_deriv : ∀ y : ℝ, deriv (z t) y =
-        Real.exp (α * t) * deriv (canonicalEigenfun 2) y := fun y ↦ by
-      have hd := (((hΦ₂_cd.of_le one_le_two).differentiable one_ne_zero y).hasDerivAt).const_mul
+      HasDerivAt (fun r : ℝ ↦ Real.exp (α * r)) (α * Real.exp (α * t)) t := fun t ↦
+    ((Real.hasDerivAt_exp (α * t)).comp t
+      (by simpa using (hasDerivAt_id t).const_mul α)).congr_deriv (by ring)
+  have hz_spatial : ∀ t : ℝ, ∀ x ∈ Icc (0 : ℝ) 1,
+      derivWithin (fun y ↦ (1 : ℝ) * derivWithin (z t) (Icc 0 1) y) (Icc 0 1) x + 24 * z t x =
+        α * z t x := fun t x hx ↦ by
+    have hzt_dw : EqOn (derivWithin (z t) (Icc 0 1))
+        (fun y ↦ Real.exp (α * t) * deriv (canonicalEigenfun 2) y) (Icc 0 1) := fun y hy ↦ by
+      have hd := ((hΦ₂_cd.of_le one_le_two).differentiable one_ne_zero y).hasDerivAt.const_mul
         (Real.exp (α * t))
-      exact hd.deriv
-    have hfun : (fun y : ℝ ↦ (1 : ℝ) * deriv (z t) y) =
-        fun y ↦ Real.exp (α * t) * ((1 : ℝ) * deriv (canonicalEigenfun 2) y) := by
-      ext y
-      rw [hzt_deriv y]
-      ring
-    have hdiff : DifferentiableAt ℝ
-        (fun y : ℝ ↦ (1 : ℝ) * deriv (canonicalEigenfun 2) y) x :=
+      exact hd.hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc zero_lt_one y hy)
+    have hmul_eq : EqOn (fun y ↦ (1 : ℝ) * derivWithin (z t) (Icc 0 1) y)
+        (fun y ↦ Real.exp (α * t) * ((1 : ℝ) * deriv (canonicalEigenfun 2) y)) (Icc 0 1) :=
+      fun y hy ↦ by dsimp only; rw [hzt_dw hy]; ring
+    have hdiff : DifferentiableAt ℝ (fun y ↦ (1 : ℝ) * deriv (canonicalEigenfun 2) y) x :=
       ((contDiff_const.mul hΦ₂_cd.deriv').differentiable one_ne_zero) x
-    have hderiv2 : deriv (fun y : ℝ ↦ (1 : ℝ) * deriv (z t) y) x =
-        Real.exp (α * t) * deriv (fun y : ℝ ↦ (1 : ℝ) * deriv (canonicalEigenfun 2) y) x := by
-      rw [hfun]
-      exact (hdiff.hasDerivAt.const_mul (Real.exp (α * t))).deriv
+    have hderiv2 : derivWithin (fun y ↦ (1 : ℝ) * derivWithin (z t) (Icc 0 1) y) (Icc 0 1) x =
+        Real.exp (α * t) * deriv (fun y ↦ (1 : ℝ) * deriv (canonicalEigenfun 2) y) x := by
+      rw [derivWithin_congr hmul_eq (hmul_eq hx)]
+      exact (hdiff.hasDerivAt.const_mul (Real.exp (α * t))).hasDerivWithinAt.derivWithin
+        (uniqueDiffOn_Icc zero_lt_one x hx)
     have heig := sturmLiouvilleOp_one_canonicalEigenfun 2 x
     rw [sturmLiouvilleOp_apply] at heig
-    have heig' : deriv (fun y : ℝ ↦ (1 : ℝ) * deriv (canonicalEigenfun 2) y) x =
-        -canonicalEigenval 2 * canonicalEigenfun 2 x := by
-      linarith
-    rw [hderiv2, heig']
-    dsimp only [z, α]
-    ring
+    have heig' : deriv (fun y ↦ (1 : ℝ) * deriv (canonicalEigenfun 2) y) x =
+        -canonicalEigenval 2 * canonicalEigenfun 2 x := by linarith
+    rw [hderiv2, heig']; dsimp only [z, α]; ring
   have hz : IsReactionDiffusionSol (fun _ ↦ 1) 24 z
       (fun t ↦ nn.evalScalar
         (fun i : Fin 2 ↦ ∫ x in (0 : ℝ)..1, z t x * canonicalEigenfun i.val x)) := by
-    rw [isReactionDiffusionSol_iff]
-    intro t _
-    refine ⟨contDiff_const.mul hΦ₂_cd, ?_, ?_, ?_⟩
-    · have hd0 := (((hΦ₂_cd.of_le one_le_two).differentiable one_ne_zero 0).hasDerivAt).const_mul
+    rw [isReactionDiffusionSol_iff]; intro t _
+    refine ⟨(contDiff_const.mul hΦ₂_cd).contDiffOn, ?_, ?_, fun x hx ↦ ?_⟩
+    · have hd0 := ((hΦ₂_cd.of_le one_le_two).differentiable one_ne_zero 0).hasDerivAt.const_mul
         (Real.exp (α * t))
-      rw [hd0.deriv, hΦ₂_d0, mul_zero]
-    · rw [hu_eq t]
-      dsimp only [z]
-      rw [hΦ₂_1, mul_zero]
-    · intro x _
-      rw [hz_spatial t x]
-      exact ((hexp_deriv t).mul_const (canonicalEigenfun 2 x)).congr_deriv
+      rw [hd0.hasDerivWithinAt.derivWithin
+        (uniqueDiffOn_Icc zero_lt_one 0 (left_mem_Icc.2 zero_le_one)),
+        deriv_canonicalEigenfun_zero 2, mul_zero]
+    · rw [hu_eq t]; dsimp only [z]; rw [canonicalEigenfun_one 2, mul_zero]
+    · rw [hz_spatial t x hx]
+      exact ((hexp_deriv t).mul_const (canonicalEigenfun 2 x)).hasDerivWithinAt.congr_deriv
         (by dsimp only [z]; ring)
+  have hz_h2 : IsReactionDiffusionSol (fun _ ↦ 1) 24 z
+      (fun t ↦ nn.evalScalar (fun i : Fin 2 ↦ ∫ x in (0 : ℝ)..1, z t x *
+        h2ValRep (canonicalEigenfunH2 i.val) (projIcc 0 1 zero_le_one x))) := by
+    simpa only [hz_lead_h2] using hz
   have hz_cont : ContinuousOn (fun q : ℝ × ℝ ↦
-      deriv (fun y ↦ (1 : ℝ) * deriv (z q.1) y) q.2 + 24 * z q.1 q.2)
-      (Ici 0 ×ˢ Icc 0 1) := by
-    have hfun : (fun q : ℝ × ℝ ↦
-        deriv (fun y ↦ (1 : ℝ) * deriv (z q.1) y) q.2 + 24 * z q.1 q.2) =
-        fun q ↦ α * (Real.exp (α * q.1) * canonicalEigenfun 2 q.2) := by
-      ext q
-      exact hz_spatial q.1 q.2
-    rw [hfun]
-    exact (continuous_const.mul
-      ((Real.continuous_exp.comp (continuous_const.mul continuous_fst)).mul
-        (hΦ₂_cd.continuous.comp continuous_snd))).continuousOn
-  have hu : ∀ t ≥ 0, HasDerivAt
-      (fun r ↦ nn.evalScalar (fun i : Fin 2 ↦
-        ∫ x in (0 : ℝ)..1, z r x * canonicalEigenfun i.val x)) (u' t) t := by
-    intro t _
-    have hfun : (fun r ↦ nn.evalScalar (fun i : Fin 2 ↦
-        ∫ x in (0 : ℝ)..1, z r x * canonicalEigenfun i.val x)) = fun _ ↦ 0 :=
-      funext hu_eq
-    rw [hfun]
-    exact hasDerivAt_const t (0 : ℝ)
-  have hu' : ContinuousOn u' (Ici 0) := continuousOn_const
-  have hModal0 : ∀ n : ℕ, HasDerivAt
-      (fun r ↦ ∫ x in (0 : ℝ)..1, z r x * canonicalEigenfun n x)
-      ((-canonicalEigenval n + 24) * (∫ x in (0 : ℝ)..1, z 0 x * canonicalEigenfun n x) +
-        canonicalBeta n * nn.evalScalar (fun i : Fin 2 ↦
-          ∫ x in (0 : ℝ)..1, z 0 x * canonicalEigenfun i.val x)) 0 := by
-    intro n
-    have hfun : (fun r ↦ ∫ x in (0 : ℝ)..1, z r x * canonicalEigenfun n x) =
-        fun r ↦ Real.exp (α * r) * (if 2 = n then 1 else 0) :=
-      funext (hz_modal n)
-    rw [hfun, hz_modal n 0, hu_eq 0]
-    have hd := (hexp_deriv 0).mul_const (if 2 = n then (1 : ℝ) else 0)
-    refine hd.congr_deriv ?_
-    split_ifs with h2n
-    · subst h2n
-      simp [α]
-    · simp
-  have hz₀_ell :
-      (fun i : Fin 2 ↦ ∫ x in (0 : ℝ)..1, z 0 x * canonicalEigenfun i.val x) ∈ ellipsoidSet P := by
-    rw [hz_lead 0, mem_ellipsoidSet_iff, Matrix.mulVec_zero, dotProduct_zero]
+      derivWithin (fun y ↦ (1 : ℝ) * derivWithin (z q.1) (Icc 0 1) y) (Icc 0 1) q.2 +
+        24 * z q.1 q.2) (Ici 0 ×ˢ Icc 0 1) :=
+    (continuousOn_const.mul ((Real.continuous_exp.comp
+      (continuous_const.mul continuous_fst)).continuousOn.mul
+      (hΦ₂_cd.continuous.comp continuous_snd).continuousOn)).congr
+      fun q hq ↦ hz_spatial q.1 q.2 hq.2
+  have hz₀_ell : (fun i : Fin 2 ↦ ∫ x in (0 : ℝ)..1, z 0 x *
+      h2ValRep (canonicalEigenfunH2 i.val) (projIcc 0 1 zero_le_one x)) ∈ ellipsoidSet P := by
+    rw [hz_lead_h2 0, hz_lead 0, mem_ellipsoidSet_iff, Matrix.mulVec_zero, dotProduct_zero]
     exact zero_le_one
   have hBox : symmetricPolytope (1 : Matrix (Fin 2) (Fin 2) ℝ) section5aStateBound ⊆
       hypercubeSet (-section5aStateBound) section5aStateBound := by
     rw [symmetricPolytope_one_eq_hypercubeSet]
   have hs : ∀ i : Fin 2, 0 ≤ section5aStateBound i := fun i ↦ by
     fin_cases i <;> norm_num [section5aStateBound]
-  obtain ⟨hinv, hdecay, htend⟩ := pde_closedLoop_l2_stability_of_dirichlet_certificate
-    nn (twoLayerTanhController_φ K ε) (twoLayerTanhController_b K ε)
-    (twoLayerTanhController_bOut K ε) 24 1 hs (-section5aStateBound) section5aStateBound
-    hBox hP (fun i ↦ (hlam i).le) (by norm_num : (0 : ℝ) < 5)
-    (by norm_num : (0 : ℝ) < 1 / 10) hlmi1 hlmi4 section5_stable_modes
-    hz hz_cont hu hu' hModal0 hz₀_ell
-  exact ⟨K, ε, P, z, hε, hP, hz00, hz0_norm, hz, hinv, hdecay, htend⟩
+  have h0_mem : (0 : Fin 2 → ℝ) ∈ hypercubeSet (-section5aStateBound) section5aStateBound := by
+    rw [mem_hypercubeSet_iff]; intro i; exact ⟨neg_nonpos.mpr (hs i), hs i⟩
+  have hlmi1_sh : (-coreLyapunovMatrix (truncStateMatrix 2 canonicalEigenval 24)
+      (truncInputMatrix 2 canonicalBeta) P lam20 5 (1 / 10)
+      (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+        (-section5aStateBound) section5aStateBound)).PosDef := by
+    rwa [twoLayerTanhController_shiftedTanhNormalizedBlock_eq K ε
+      (-section5aStateBound) section5aStateBound]
+  have hβ_eq : ∀ n : ℕ, canonicalBeta n = -(1 : ℝ) * h2Deriv1 (canonicalEigenfunH2 n) := fun n ↦ by
+    set ω : ℝ := ((n : ℝ) + 1 / 2) * Real.pi
+    have hlin : HasDerivAt (fun x : ℝ ↦ ω * x) ω 1 := by simpa using (hasDerivAt_id 1).const_mul ω
+    have hd : HasDerivAt (canonicalEigenfun n) (-Real.sqrt 2 * ω * Real.sin (ω * 1)) 1 := by
+      have hcos := ((Real.hasDerivAt_cos (ω * 1)).comp 1 hlin).const_mul (Real.sqrt 2)
+      refine (hcos.congr_of_eventuallyEq (Filter.Eventually.of_forall fun x ↦ ?_)).congr_deriv ?_
+      · rw [canonicalEigenfun_apply]; rfl
+      · rw [mul_one]; ring
+    rw [h2Deriv1_canonicalEigenfunH2, hd.deriv, canonicalBeta_def]
+    have harg : ω * 1 = (n : ℝ) * Real.pi + Real.pi / 2 := by dsimp only [ω]; ring
+    rw [harg, Real.sin_add_pi_div_two, Real.cos_nat_mul_pi]
+    dsimp only [ω]; ring
+  have hres_sum : Summable (fun k : ℕ ↦
+      (canonicalBeta (k + 2) / (canonicalEigenval (k + 2) - 24 - 5)) ^ 2) :=
+    summable_canonicalBeta_div_eigenval_sq section5_stable_modes
+  obtain ⟨hinv, hdecay, htend⟩ := pde_closedLoop_l2_stability_of_spectral_data
+    (p := fun _ ↦ (1 : ℝ)) contDiff_const canonicalEigenval canonicalBeta canonicalEigenfunH2
+    canonicalHilbertBasis inSystemDomain_canonicalEigenfun
+    (fun n ↦ (h2ValLp_canonicalEigenfunH2 n).trans (canonicalHilbertBasis_apply n).symm)
+    sturmLiouvilleOpH2_one_canonicalEigenfun hβ_eq nn (twoLayerTanhController_φ K ε) 24 1 hs
+    (-section5aStateBound) section5aStateBound hBox h0_mem heq0 hP (fun i ↦ (hlam i).le)
+    (by norm_num : (0 : ℝ) < 5) (by norm_num : (0 : ℝ) < 1 / 10) hlmi1_sh hlmi4
+    section5_stable_modes hres_sum hz_h2 hz_cont hz₀_ell
+  have hinv' : ∀ t ≥ 0,
+      (fun i : Fin 2 ↦ ∫ x in (0 : ℝ)..1, z t x * canonicalEigenfun i.val x) ∈ ellipsoidSet P ∧
+      (fun i : Fin 2 ↦ ∫ x in (0 : ℝ)..1, z t x * canonicalEigenfun i.val x) ∈
+        symmetricPolytope (1 : Matrix (Fin 2) (Fin 2) ℝ) section5aStateBound := fun t ht ↦ by
+    simpa only [hz_lead_h2 t] using hinv t ht
+  exact ⟨K, ε, P, z, hε, hP, hz00, hz0_norm, hz, hinv', hdecay, htend⟩
 
 end Papers.arxiv_2511_11997

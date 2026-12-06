@@ -52,8 +52,10 @@ under standard Lean axioms.
 * `Papers.arxiv_2508_17410.polyFunSubmoduleOn`,
   `Papers.arxiv_2508_17410.ridgeAtom_mem_polyFunSubmoduleOn`,
   `Papers.arxiv_2508_17410.integralFun_mem_polyFunSubmoduleOn`,
-  `Papers.arxiv_2508_17410.not_dense_integralClass_of_poly_slices`: finite-dimensional polynomial
-  containment and non-universality when all slices have degree $\le m$.
+  `Papers.arxiv_2508_17410.not_dense_integralClass_of_poly_slices`,
+  `Papers.arxiv_2508_17410.prop6_poly_d_zero_counterexample`: finite-dimensional polynomial
+  containment, non-universality when $d \ge 1$ and all slices have degree $\le m$, and
+  counterexample showing non-universality fails when $d = 0$.
 * `Papers.arxiv_2508_17410.sliceAtomSet`,
   `Papers.arxiv_2508_17410.dense_span_sliceAtomSet_of_not_poly`,
   `Papers.arxiv_2508_17410.prop6_literal_counterexample`,
@@ -66,7 +68,8 @@ under standard Lean axioms.
 
 * `random-nn.tex` (Section 2, `arXiv:2508.17410v1`):
   - Proposition 6(1): `polyFunSubmoduleOn`, `ridgeAtom_mem_polyFunSubmoduleOn`,
-    `integralFun_mem_polyFunSubmoduleOn`, `not_dense_integralClass_of_poly_slices`.
+    `integralFun_mem_polyFunSubmoduleOn`, `not_dense_integralClass_of_poly_slices`,
+    `prop6_poly_d_zero_counterexample`.
   - Proposition 6(2) (repaired; see `README.md`): `sliceAtomSet`,
     `dense_span_sliceAtomSet_of_not_poly`, `prop6_literal_counterexample`,
     `dense_integralFun_of_slice_subset_support`, `dense_rkhs_of_slice_subset_support`,
@@ -75,7 +78,7 @@ under standard Lean axioms.
 
 namespace Papers.arxiv_2508_17410
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,6 +91,7 @@ section PolynomialSlices
 
 /-- Multivariate polynomial representing `x ↦ p.eval (⟪a, x⟫_ℝ + b)` on `EuclideanSpace ℝ (Fin d)`.
 -/
+@[nolint defsWithUnderscore]
 def ridgePoly (d : ℕ) (a : EuclideanSpace ℝ (Fin d)) (b : ℝ) (p : Polynomial ℝ) :
     MvPolynomial (Fin d) ℝ :=
   p.sum fun k c ↦
@@ -152,6 +156,7 @@ theorem continuous_mvPoly_eval (d : ℕ) (q : MvPolynomial (Fin d) ℝ) :
     exact hp.mul ((PiLp.continuous_apply 2 (fun _ : Fin d ↦ ℝ) i).comp continuous_id)
 
 /-- Linear map evaluating bounded-degree multivariate polynomials as continuous functions on `X`. -/
+@[expose, nolint defsWithUnderscore]
 def polyEvalLinearMap (d m : ℕ) (X : Set (EuclideanSpace ℝ (Fin d))) :
     MvPolynomial.restrictTotalDegree (Fin d) ℝ m →ₗ[ℝ] C(X, ℝ) where
   toFun q :=
@@ -166,7 +171,9 @@ def polyEvalLinearMap (d m : ℕ) (X : Set (EuclideanSpace ℝ (Fin d))) :
 
 /-- Subspace of `C(X, ℝ)` consisting of restrictions of multivariate polynomials of total degree
 at most `m`. -/
-def polyFunSubmoduleOn (d m : ℕ) (X : Set (EuclideanSpace ℝ (Fin d))) : Submodule ℝ C(X, ℝ) :=
+@[expose, nolint defsWithUnderscore]
+def polyFunSubmoduleOn (d m : ℕ) (X : Set (EuclideanSpace ℝ (Fin d))) :
+    Submodule ℝ C(X, ℝ) :=
   LinearMap.range (polyEvalLinearMap d m X)
 
 /-- Membership in `polyFunSubmoduleOn d m X` in terms of `MvPolynomial.totalDegree ≤ m`. -/
@@ -552,6 +559,46 @@ theorem not_dense_integralClass_of_poly_slices {d m : ℕ} (hd : 1 ≤ d) {K : �
   rw [hclosed.closure_eq] at hg_clos
   exact hg_not_mem hg_clos
 
+/-- **Counterexample to Proposition 6(1) when `d = 0`**: in dimension `d = 0`,
+`EuclideanSpace ℝ (Fin 0)` is a singleton, so `X = Set.univ` is compact with nonempty interior,
+and the constant kernel `K s t = 1` has degree-`0` polynomial slices yet generates all of
+`C(X, ℝ)` via `ρ = Measure.dirac 0`. Thus the non-universality conclusion in
+`not_dense_integralClass_of_poly_slices` strictly requires `1 ≤ d`. -/
+theorem prop6_poly_d_zero_counterexample (m : ℕ) :
+    let X : Set (EuclideanSpace ℝ (Fin 0)) := Set.univ
+    let K : ℝ → ℝ → ℝ := fun _ _ ↦ 1
+    IsCompact X ∧ (interior X).Nonempty ∧
+      Continuous (Function.uncurry K) ∧ Matrix.PosSemidef K ∧ (∀ s t, |K s t| ≤ 1) ∧
+      (∀ t : ℝ, ∃ p : Polynomial ℝ, p.natDegree ≤ m ∧ ∀ s : ℝ, K s t = p.eval s) ∧
+      closure {f : C(X, ℝ) | ∃ (ρ : Measure (ParamSpace 0)) (_ : IsFiniteMeasure ρ)
+        (c : ParamSpace 0 → ℝ), MemLp c 2 ρ ∧ ∀ x : X, f x = integralFun K ρ c x.1} =
+        Set.univ := by
+  intro X K
+  have hX_comp : IsCompact X := isCompact_univ
+  have hX_int : (interior X).Nonempty := by
+    rw [interior_univ]
+    exact ⟨0, Set.mem_univ 0⟩
+  have hK_cont : Continuous (Function.uncurry K) := continuous_const
+  have hK_psd : Matrix.PosSemidef K :=
+    TauCeti.posSemidef_of_inner_eq (Φ₀ := fun _ : ℝ ↦ (1 : ℝ)) fun _ _ ↦ by simp [K]
+  have hK_bdd : ∀ s t, |K s t| ≤ 1 := fun _ _ ↦ by norm_num [K]
+  have hpoly : ∀ t : ℝ, ∃ p : Polynomial ℝ, p.natDegree ≤ m ∧ ∀ s : ℝ, K s t = p.eval s :=
+    fun _ ↦ ⟨Polynomial.C 1, by simp, fun _ ↦ by simp [K]⟩
+  refine ⟨hX_comp, hX_int, hK_cont, hK_psd, hK_bdd, hpoly, ?_⟩
+  have huniv : {f : C(X, ℝ) | ∃ (ρ : Measure (ParamSpace 0)) (_ : IsFiniteMeasure ρ)
+      (c : ParamSpace 0 → ℝ), MemLp c 2 ρ ∧ ∀ x : X, f x = integralFun K ρ c x.1} =
+      Set.univ := by
+    ext f
+    simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
+    let x₀ : X := ⟨0, Set.mem_univ 0⟩
+    let ρ : Measure (ParamSpace 0) := Measure.dirac 0
+    refine ⟨ρ, inferInstance, fun _ ↦ f x₀, memLp_const _, fun x ↦ ?_⟩
+    have hx : x = x₀ := Subtype.ext (Subsingleton.elim x.1 0)
+    subst hx
+    simp only [integralFun_apply, ridgeAtom_def, K, mul_one, ρ]
+    rw [integral_dirac (fun _ : ParamSpace 0 ↦ f x₀) 0]
+  rw [huniv, closure_univ]
+
 end PolynomialSlices
 
 /-! ### 2. Non-Polynomial Slice Dictionary Density, Counterexample, and Slice-Support Repair -/
@@ -560,6 +607,7 @@ section NonPolynomialSlice
 
 /-- The single-slice ridge dictionary
 `{x ↦ K (⟪a, x⟫_ℝ + b) t₀ : a ∈ EuclideanSpace ℝ (Fin d), b ∈ ℝ}` restricted to `X`. -/
+@[expose, nolint defsWithUnderscore]
 def sliceAtomSet {d : ℕ} (K : ℝ → ℝ → ℝ) (X : Set (EuclideanSpace ℝ (Fin d))) (t₀ : ℝ) :
     Set C(X, ℝ) :=
   {f | ∃ (a : EuclideanSpace ℝ (Fin d)) (b : ℝ), ∀ x : X, f x = ridgeAtom K (a, b, t₀) x.1}

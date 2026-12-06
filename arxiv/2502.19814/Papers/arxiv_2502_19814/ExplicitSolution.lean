@@ -21,11 +21,11 @@ discrete equations* (`arXiv:2502.19814v1`, `main.tex`):
 1. **Closed-form solution representation**:
    `explicitDelayedSol` defines the explicit solution candidate on `ℤ`, together with its
    interval-indexed and causal-convolution forms (`explicitDelayedSol_nat_eq`).
-2. **Theorem 1 (`\label{rep1}`, lines 836–977)**: `explicitDelayedSol_eq_of_isExpBounded`
+2. **Theorem 1 (Eq. (3.1), lines 836–977)**: `explicitDelayedSol_eq_of_isExpBounded`
    (and `explicitDelayedSol_eq_of_isExpBounded_of_two_le` on `t ≥ 2`), proved via the unilateral
    `ℤ`-transform (`Analysis.eq_of_zTransform_eq_on_gt` and the resolvent identities from
    `ZTransformResolvent`) whenever `f` is exponentially bounded.
-3. **Direct IVP verification & Theorem 2 (`\label{ff1}`, lines 1126–1140)**:
+3. **Direct IVP verification & Theorem 2 (Eq. (3.6), lines 1126–1140)**:
    `isDelayedDiscreteSol_explicitDelayedSol` verifies directly via Lemma 8 (`fwdDiffSq_delayedCos`,
    `fwdDiffSq_delayedSin`) that `explicitDelayedSol` solves the IVP for arbitrary forcing `f`
    without exponential boundedness, yielding `explicitDelayedSol_eq` (and
@@ -34,7 +34,7 @@ discrete equations* (`arXiv:2502.19814v1`, `main.tex`):
    explicit instance (`d = 1, m = 1, A = 0, B = 1, φ(-1) = 1, φ(0) = φ(1) = 0, f = 0, t = 2`)
    showing why the initial-history sum `\sum_{i=-m}^{-1} \mathrm{Sin}^{A,B}(t - i - m - 1) B`
    `\varphi(i)` carries a minus sign (matching line 950 of the proof) rather than the plus sign
-   printed in equations `\label{rep1}` and `\label{ff1}`.
+   printed in Eq. (3.1) and Eq. (3.6).
 
 ## Main declarations
 
@@ -51,20 +51,20 @@ discrete equations* (`arXiv:2502.19814v1`, `main.tex`):
 ## Source correspondence
 
 Anchored to compiled `main.tex`:
-- Section 3 Theorem 1 (`\label{rep1}`, lines 836–977): `explicitDelayedSol`,
+- Section 3 Theorem 1 (Eq. (3.1), lines 836–977): `explicitDelayedSol`,
   `explicitDelayedSol_eq_of_isExpBounded`, `explicitDelayedSol_eq_of_isExpBounded_of_two_le`.
-- Section 3 Theorem 2 (`\label{ff1}`, lines 1126–1140): `isDelayedDiscreteSol_explicitDelayedSol`,
+- Section 3 Theorem 2 (Eq. (3.6), lines 1126–1140): `isDelayedDiscreteSol_explicitDelayedSol`,
   `explicitDelayedSol_eq`, `explicitDelayedSol_eq_of_two_le`.
 
 ## Formalization Notes
 
-- Section 3, Theorem 1 (`\label{rep1}`, line 849) & Theorem 2 (`\label{ff1}`, line 1131): the
+- Section 3, Theorem 1 (Eq. (3.1), line 849) & Theorem 2 (Eq. (3.6), line 1131): the
   initial-history sum `\sum_{i=-m}^{-1} \mathrm{Sin}^{A,B}(t - i - m - 1) B \varphi(i)` is
   printed with a leading `+` sign instead of the `-` sign derived on line 950 of the proof (see
   `explicitDelayedSol` and `not_explicitDelayedSol_plus_paper`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_19814
 
@@ -82,6 +82,7 @@ delayed discrete IVP `\Delta^2 y(t) + A y(t) + B y(t - m) = f(t)` with initial h
 `y(t) = \mathrm{Cos}^{A,B}(t)\varphi(0) + \mathrm{Sin}^{A,B}(t)\Delta\varphi(0) -
   \sum_{i=-m}^{-1} \mathrm{Sin}^{A,B}(t - i - m - 1) B \varphi(i) +
   \sum_{j=0}^{t-2} \mathrm{Sin}^{A,B}(t - j - 1) f(j)` for `t ≥ 0`. -/
+@[expose]
 noncomputable def explicitDelayedSol (A B : Matrix (Fin d) (Fin d) ℝ) (m : ℕ)
     (φ : ℤ → EuclideanSpace ℝ (Fin d)) (f : ℕ → EuclideanSpace ℝ (Fin d))
     (t : ℤ) : EuclideanSpace ℝ (Fin d) :=
@@ -460,7 +461,7 @@ private lemma norm_delayedSin_sub_one_le [NeZero d] (A B : Matrix (Fin d) (Fin d
         (pow_le_pow_right₀ (by have := norm_nonneg A; have := norm_nonneg B; linarith)
           (Nat.le_succ s)))
 
-/-- **Theorem 1 (`\label{rep1}`, lines 836–977)**: when `1 ≤ m` and `f` is exponentially bounded,
+/-- **Theorem 1 (Eq. (3.1), lines 836–977)**: when `1 ≤ m` and `f` is exponentially bounded,
 the solution `y` of the second-order delayed discrete IVP equals `explicitDelayedSol A B m φ f`
 on `ℤ_{-m}^∞`, proved via the unilateral `\mathcal{Z}`-transform. -/
 theorem explicitDelayedSol_eq_of_isExpBounded {A B : Matrix (Fin d) (Fin d) ℝ} {m : ℕ}
@@ -952,7 +953,7 @@ theorem explicitDelayedSol_eq_of_isExpBounded {A B : Matrix (Fin d) (Fin d) ℝ}
       toEuclideanCLM_one_apply, toEuclideanCLM_one_apply] at hinv
     exact hinv
 
-/-- Specialization of Theorem 1 (`\label{rep1}`, line 853) to `t ≥ 2`. -/
+/-- Specialization of Theorem 1 (Eq. (3.1), line 853) to `t ≥ 2`. -/
 theorem explicitDelayedSol_eq_of_isExpBounded_of_two_le {A B : Matrix (Fin d) (Fin d) ℝ} {m : ℕ}
     (hm : 1 ≤ m) {φ : ℤ → EuclideanSpace ℝ (Fin d)} {f : ℕ → EuclideanSpace ℝ (Fin d)}
     {y : ℤ → EuclideanSpace ℝ (Fin d)} (hy : IsDelayedDiscreteSol A B m φ f y)

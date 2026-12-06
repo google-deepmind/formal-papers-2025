@@ -21,7 +21,7 @@ public import TauCeti.RepresentationTheory.LinearCharacter.Basic
 
 This module formalizes Section 3.3.3 (`Paper-AMC2025-nbvan-v6.tex`, lines 765–869) of
 Bich Van Nguyen and Nguyen Cao Manh Thang, *"Representation Theory of $UT_3(\mathbb{F}_3)$ and its
-Applications to Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397`).
+Applications to Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397v1`).
 
 Working directly on `TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)`, we construct the primitive
 third root of unity $\omega = e^{2\pi i / 3}$, classify all nine one-dimensional complex
@@ -64,8 +64,8 @@ matrices, and character formulas.
   `isPrimitiveRoot_cubeRootOmega`, `ut3LinearChar`, `coe_ut3LinearChar_ut3`, `ut3LinearCharEquiv`,
   `ut3OneDimRep`, `instIsIrreducibleUt3OneDimRep`, `character_ut3OneDimRep_ut3`,
   `isEmpty_equiv_ut3OneDimRep_of_ne`.
-* **§3.3.3(b), three-dimensional induced representations (`lines 790–868`, `\label{ind1}`–
-  `\label{ind4}`, eqs. `(3.21)`–`(3.27)`)**: `ut3CenterChar`, `ut3SubgroupHChar`,
+* **§3.3.3(b), three-dimensional induced representations (`lines 790–868`,
+  eqs. `(3.21)`–`(3.27)`)**: `ut3CenterChar`, `ut3SubgroupHChar`,
   `ut3InducedRep`, `finrank_ut3InducedRep`, `ut3InducedRep_apply_ut3_zero`,
   `ut3InducedRep_apply_ut3_one`, `ut3InducedRep_apply_ut3_two`, `ut3InducedRep_apply_ut3`,
   `ut3ThreeDimRep`, `ut3InducedEquivThreeDim`, `ut3ThreeDimMatrix`, `ut3ThreeDimMatrix_ut3_apply`,
@@ -73,14 +73,15 @@ matrices, and character formulas.
 
 ## Formalization Notes
 
-* **Intended-domain witness for Theorem 2.18 (`\label{char3}`, equation `(2.8)`)**:
+* **Intended-domain witness for Theorem 2.20 (`Paper-AMC2025-nbvan-v6.tex`, line 312,
+  eq. `(2.8)`)**:
   `character_ut3InducedRep_one_ne_unnormalized_sum` instantiates the missing $|H|^{-1} = 1/9$
-  normalization factor from Theorem 2.18 directly on $\rho_1 = \mathrm{Ind}_H^G(\tau_1)$ of
+  normalization factor from Theorem 2.20 directly on $\rho_1 = \mathrm{Ind}_H^G(\tau_1)$ of
   $\mathrm{UT}_3(\mathbb{F}_3)$, showing $\chi_{\rho_1}(I_3) = 3$ whereas the unnormalized sum over
   $s \in \mathrm{UT}_3(\mathbb{F}_3)$ evaluates to $27$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_08397
 
@@ -89,6 +90,7 @@ open Matrix Subgroup Representation
 /-! ### 1. Primitive Third Root of Unity $\omega = e^{2\pi i / 3}$ -/
 
 /-- The primitive third root of unity $\omega = \exp(2 \pi i / 3) \in \mathbb{C}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cubeRootOmega : ℂ := Complex.exp (2 * Real.pi * Complex.I / 3)
 
 /-- Defining formula for `cubeRootOmega`. -/
@@ -172,6 +174,7 @@ private lemma cubeRootOmega_pow_val_injective :
   · rfl
 
 /-- `cubeRootOmega` bundled as a unit in `ℂˣ`, with inverse `cubeRootOmega ^ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cubeRootOmegaUnit : ℂˣ where
   val := cubeRootOmega
   inv := cubeRootOmega ^ 2
@@ -220,6 +223,7 @@ theorem ut3CoordC_mul (g₁ g₂ : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod
 
 /-- Multiplicative complex character $\chi_{r, s} : \mathrm{UT}_3(\mathbb{F}_3) \to
 \mathbb{C}^\times$ sending $g(a, b, c) \mapsto \omega^{r a + s c}$ for $r, s \in \mathbb{F}_3$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3LinearChar (r s : ZMod 3) :
     TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3) →* ℂˣ where
   toFun g := cubeRootOmegaUnit ^ (r * ut3CoordA g + s * ut3CoordC g).val
@@ -315,6 +319,7 @@ theorem ut3LinearChar_bijective :
 
 /-- Bijection between `ZMod 3 × ZMod 3` and the group of complex linear characters
 `UT_3(𝔽_3) →* ℂˣ`, sending `(r, s) ↦ ut3LinearChar r s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3LinearCharEquiv :
     ZMod 3 × ZMod 3 ≃ (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3) →* ℂˣ) :=
   Equiv.ofBijective (fun p ↦ ut3LinearChar p.1 p.2) ut3LinearChar_bijective
@@ -330,6 +335,7 @@ theorem ut3LinearCharEquiv_apply (p : ZMod 3 × ZMod 3) :
 
 /-- The one-dimensional complex representation $\rho_{r, s}$ of $\mathrm{UT}_3(\mathbb{F}_3)$ on `ℂ`
 associated to `ut3LinearChar r s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3OneDimRep (r s : ZMod 3) :
     Representation ℂ (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)) ℂ :=
   Representation.ofLinearCharacter (ut3LinearChar r s)
@@ -376,12 +382,14 @@ theorem isEmpty_equiv_ut3OneDimRep_of_ne {r s r' s' : ZMod 3} (h : (r, s) ≠ (r
 /-! ### 3. Three-Dimensional Induced and Matrix Representations $\rho_1, \rho_2$ -/
 
 /-- Membership in `ut3SubgroupH` is decidable via `ut3CoordA g = 0`. -/
+@[nolint defsWithUnderscore]
 scoped instance instDecidablePredMemUt3SubgroupH :
     DecidablePred (· ∈ ut3SubgroupH) :=
   fun g ↦ decidable_of_iff (ut3CoordA g = 0) mem_ut3SubgroupH_iff.symm
 
 /-- Multiplicative character $\psi_k : Z(\mathrm{UT}_3(\mathbb{F}_3)) \to \mathbb{C}^\times$ sending
 a central matrix $g(0, b, 0) \mapsto \omega^{k b}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3CenterChar (k : ZMod 3) :
     Subgroup.center (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)) →* ℂˣ where
   toFun z := cubeRootOmegaUnit ^ (k * ut3CoordB z.1).val
@@ -410,6 +418,7 @@ theorem coe_ut3CenterChar_mk (k b : ZMod 3) :
 
 /-- Extension $\tau_k : H \to \mathbb{C}^\times$ of `ut3CenterChar k` to the abelian normal subgroup
 $H = \{g(0, b, c)\}$, sending $g(0, b, c) \mapsto \omega^{k b}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3SubgroupHChar (k : ZMod 3) : ut3SubgroupH →* ℂˣ where
   toFun h := cubeRootOmegaUnit ^ (k * ut3CoordB h.1).val
   map_one' := by simp
@@ -441,6 +450,7 @@ theorem ut3SubgroupHChar_extends_ut3CenterChar (k : ZMod 3)
 
 /-- The coinduced complex representation $\rho_k = \mathrm{Ind}_H^G(\tau_k)$ of
 $\mathrm{UT}_3(\mathbb{F}_3)$ from `ut3SubgroupHChar k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3InducedRep (k : ZMod 3) :
     Representation ℂ (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3))
       (Representation.coindV ut3SubgroupH.subtype
@@ -503,6 +513,7 @@ theorem ut3InducedRep_apply_ut3_two (k a b c : ZMod 3)
 
 /-- Explicit monomial three-dimensional representation of $\mathrm{UT}_3(\mathbb{F}_3)$ on
 `ZMod 3 → ℂ` given by `(ρ_k(g) v)(n) = ω^{k(b + n c)} v(a + n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3ThreeDimRep (k : ZMod 3) :
     Representation ℂ (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)) (ZMod 3 → ℂ) where
   toFun g :=
@@ -562,6 +573,7 @@ theorem coindV_ext_ut3_coset {k : ZMod 3}
 /-- Explicit $\mathrm{UT}_3(\mathbb{F}_3)$-equivariant isomorphism between the coinduced
 representation `ut3InducedRep k` and the coordinate representation `ut3ThreeDimRep k`, evaluating
 `φ` at the right-coset representatives `ut3 n 0 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3InducedEquivThreeDim (k : ZMod 3) :
     (ut3InducedRep k).Equiv (ut3ThreeDimRep k) :=
   Representation.Equiv.mk
@@ -603,6 +615,7 @@ theorem ut3InducedEquivThreeDim_symm_apply (k : ZMod 3) (v : ZMod 3 → ℂ)
 
 /-- The $3 \times 3$ matrix of `ut3ThreeDimRep k g` in the standard coordinate basis
 `Pi.basisFun ℂ (ZMod 3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3ThreeDimMatrix (k : ZMod 3)
     (g : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)) : Matrix (ZMod 3) (ZMod 3) ℂ :=
   LinearMap.toMatrix (Pi.basisFun ℂ (ZMod 3)) (Pi.basisFun ℂ (ZMod 3)) (ut3ThreeDimRep k g)

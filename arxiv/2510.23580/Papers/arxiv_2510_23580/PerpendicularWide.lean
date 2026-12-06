@@ -11,29 +11,29 @@ module
 -/
 
 public import Papers.arxiv_2510_23580.LinearPicture
-public import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
-public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
-public import Mathlib.CategoryTheory.Abelian.Subcategory
-public import Mathlib.CategoryTheory.Preadditive.LeftExact
-public import TauCeti.RepresentationTheory.Quiver.Representation.Projective.Simple.Resolution
+import Mathlib.Algebra.Homology.DerivedCategory.Ext.EnoughProjectives
+import Mathlib.Algebra.Homology.DerivedCategory.Ext.Linear
+import Mathlib.CategoryTheory.Abelian.Subcategory
+import Mathlib.CategoryTheory.Preadditive.LeftExact
+import TauCeti.RepresentationTheory.Quiver.Representation.Projective.Simple.Resolution
 
 /-!
 # Sections 7 & 8: Perpendicular Categories, Wide & Serre Subcategories, and Intrinsic Recognition
 
 This module formalizes all results of Sections 7 and 8 of arXiv:2510.23580:
 
-* **Lemma 7.1 (`\label{lem:res}`, `\label{res:7-1}`)**:
+* **Lemma 7.1**:
   - Projective resolution `simpleModResolution` ($0 \to \bigoplus_{a : u \to v} P(u) \to P(v) \to
     S_v \to 0$) in `ModkQ k Q` and `shortExact_simpleModResolution`;
   - Linear identifications `homSimpleModEquivKerTheta` ($\mathrm{Hom}(S_v, M) \simeq_k
     \ker \theta^M_v$) and `extOneSimpleModEquivCokerTheta` ($\mathrm{Ext}^1(S_v, M) \simeq_k
     \mathrm{coker}\,\theta^M_v$), together with `rightPerp_simpleMod_iff_bijective_thetaLinear`.
-* **Theorem 7.2 (`\label{thm:perp}`, `\label{res:7-2}`)**:
+* **Theorem 7.2**:
   - `RightPerp` and `LeftPerp` in an abelian category;
   - `sheafSubcat_eq_rightPerp_biproduct` and `sheafSubcat_eq_iInf_rightPerp_simpleMod`
     ($\mathcal{S}_\Sigma = (\bigoplus_{v \notin \Sigma} S_v)^\perp = \bigcap_{v \notin \Sigma}
     S_v^\perp$).
-* **Proposition 7.3 (`\label{prop:wide}`, `\label{res:7-3}`)**:
+* **Proposition 7.3**:
   - `IsWideSubcategory`, closure under finite biproducts and retracts, abelianness of the full
     subcategory, and exactness of its inclusion;
   - Geigle–Lenzing Proposition 1.1 (`isWideSubcategory_rightPerp_of_hasProjectiveDimensionLT_two`);
@@ -41,7 +41,7 @@ This module formalizes all results of Sections 7 and 8 of arXiv:2510.23580:
     `ObjectProperty.ι (SheafSubcat k Q U)`, completion of Corollary 6.9 on $\mathcal{S}_\Sigma$
     (`projective_sheafSubcat_iff_exists_biproduct`), and heredity of $\mathcal{S}_\Sigma$
     (`hasProjectiveDimensionLT_two_sheafSubcat`).
- * **Proposition 7.4 (`\label{prop:serre}`, `\label{res:7-4}`)**:
+ * **Proposition 7.4**:
   - Sharp characterization of $S_v \in \mathcal{S}_\Sigma$ in both arrow form
     (`sheafSubcat_simpleMod_iff_no_arrow_out`) and $\Sigma$-reduced-path form
     (`sheafSubcat_simpleMod_iff_no_redPath_out`); see `WideClassification.lean` and
@@ -50,16 +50,16 @@ This module formalizes all results of Sections 7 and 8 of arXiv:2510.23580:
   - `IsSuccessorClosed`, Serre characterization `isSerreClass_sheafSubcat_iff_isSuccessorClosed`,
     support identification `sheafSubcat_eq_modOff_compl_of_isSuccessorClosed`, and full-subquiver
     arrow equivalence `reducedQuiverHomEquivOfIsSuccessorClosed`.
-* **Proposition 7.5 (`\label{prop:lattice}`, `\label{res:7-5}`)**:
+* **Proposition 7.5**:
   - Boolean topology anti-isomorphism `subcatTopologyOrderIso` and order embedding
     `sheafWideOrderEmbedding : Set Q ↪o WideSubcategory (ModkQ k Q)`.
-* **Proposition 8.1 (`\label{prop:intrinsic}`)**:
+* **Proposition 8.1**:
   - `eq_modOff_of_isSerreClass`, `leftPerp_sheafSubcat_eq_modOff`,
     `rightPerp_modOff_eq_sheafSubcat`, and the intrinsic characterization
     `exists_sheafSubcat_iff_doublePerp_and_isSerreClass`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_23580
 
@@ -74,13 +74,13 @@ section PerpendicularDefs
 
 /-- Right perpendicular subcategory $\mathcal{X}^\perp = \{ M \mid \mathrm{Hom}(X, M) = 0 =
 \mathrm{Ext}^1(X, M) \text{ for all } X \in \mathcal{X} \}$ (Section 7.1, lines 1029–1034). -/
-def RightPerp {C : Type*} [Category* C] [Abelian C] [HasExt C]
+@[expose] def RightPerp {C : Type*} [Category* C] [Abelian C] [HasExt C]
     (X : ObjectProperty C) : ObjectProperty C :=
   fun M ↦ ∀ A : C, X A → Subsingleton (A ⟶ M) ∧ Subsingleton (Ext A M 1)
 
 /-- Left perpendicular subcategory ${}^\perp\mathcal{Y} = \{ A \mid \mathrm{Hom}(A, M) = 0 =
 \mathrm{Ext}^1(A, M) \text{ for all } M \in \mathcal{Y} \}$ (Section 8.4, Proposition 8.1). -/
-def LeftPerp {C : Type*} [Category* C] [Abelian C] [HasExt C]
+@[expose] def LeftPerp {C : Type*} [Category* C] [Abelian C] [HasExt C]
     (Y : ObjectProperty C) : ObjectProperty C :=
   fun A ↦ ∀ M : C, Y M → Subsingleton (A ⟶ M) ∧ Subsingleton (Ext A M 1)
 
@@ -141,14 +141,14 @@ theorem incomingArrowSumToIndecProjMod_comp_toSimpleMod {Q : Type u} [Quiver.{u}
 
 /-- Projective resolution short complex
 $0 \to \bigoplus_{a : u \to v} P(u) \to P(v) \to S_v \to 0$ in `ModkQ k Q`
-(Lemma 7.1, `\label{lem:res}`, `\label{res:7-1}`, lines 1037–1041). -/
-noncomputable def simpleModResolution {Q : Type u} [Quiver.{u} Q] [Finite Q]
+(Lemma 7.1, lines 1037–1041). -/
+@[expose] noncomputable def simpleModResolution {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ x y : Q, Finite (x ⟶ y)] (hQ : Quiver.IsAcyclic Q) (v : Q) :
     ShortComplex (ModkQ k Q) :=
   ShortComplex.mk (incomingArrowSumToIndecProjMod k hQ v) (indecProjModToSimpleMod k hQ v)
     (incomingArrowSumToIndecProjMod_comp_toSimpleMod k hQ v)
 
-/-- Lemma 7.1, exactness of the projective resolution (`\label{lem:res}`, `\label{res:7-1}`):
+/-- Lemma 7.1, exactness of the projective resolution:
 $0 \to \bigoplus_{a : u \to v} P(u) \to P(v) \to S_v \to 0$ is short exact in `ModkQ k Q`. -/
 theorem shortExact_simpleModResolution {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ x y : Q, Finite (x ⟶ y)] (hQ : Quiver.IsAcyclic Q) (v : Q) :
@@ -300,7 +300,7 @@ theorem incomingArrowSumHomEquiv_precomp_eq_thetaLinear {Q : Type u} [Quiver.{u}
   rw [hcomp, happ, heqv, ← hbas]
   exact hnat'
 
-/-- Lemma 7.1, Hom part (`\label{lem:res}`, `\label{res:7-1}`, line 1044):
+/-- Lemma 7.1, Hom part (line 1044):
 $\mathrm{Hom}_{\mathrm{mod}\text{-}kQ}(S_v, M) \simeq_k \ker \theta^M_v$. -/
 noncomputable def homSimpleModEquivKerTheta {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ x y : Q, Finite (x ⟶ y)] (hQ : Quiver.IsAcyclic Q) (v : Q) (M : ModkQ k Q) :
@@ -343,7 +343,7 @@ noncomputable def homSimpleModEquivKerTheta {Q : Type u} [Quiver.{u} Q] [Finite 
     change indecProjModHomEquiv k hQ v M (indecProjModToSimpleMod k hQ v ≫ α) = x
     rw [hgα, LinearEquiv.apply_symm_apply]
 
-/-- Lemma 7.1, $\mathrm{Ext}^1$ part (`\label{lem:res}`, `\label{res:7-1}`, lines 1044–1045):
+/-- Lemma 7.1, $\mathrm{Ext}^1$ part (lines 1044–1045):
 $\mathrm{Ext}^1_{\mathrm{mod}\text{-}kQ}(S_v, M) \simeq_k \mathrm{coker}\,\theta^M_v$. -/
 noncomputable def extOneSimpleModEquivCokerTheta {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ x y : Q, Finite (x ⟶ y)] (hQ : Quiver.IsAcyclic Q) (v : Q) (M : ModkQ k Q) :
@@ -484,7 +484,7 @@ theorem rightPerp_biproduct_iff {C : Type*} [Category* C] [Abelian C] [HasFinite
           (h i (F i) ⟨()⟩).2.elim _ 0
         rw [hi0, Ext.comp_zero]
 
-/-- Theorem 7.2, intersection form (`\label{thm:perp}`, `\label{res:7-2}`, line 1071):
+/-- Theorem 7.2, intersection form (line 1071):
 $\mathcal{S}_\Sigma = \bigcap_{v \notin \Sigma} S_v^\perp$. -/
 theorem sheafSubcat_eq_iInf_rightPerp_simpleMod {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ x y : Q, Finite (x ⟶ y)] (hQ : Quiver.IsAcyclic Q) (U : Set Q) :
@@ -500,7 +500,7 @@ theorem sheafSubcat_eq_iInf_rightPerp_simpleMod {Q : Type u} [Quiver.{u} Q] [Fin
       iInf₂_le v hv
     exact (rightPerp_simpleMod_iff_bijective_thetaLinear k hQ v M).mp (hv_le M hM)
 
-/-- Theorem 7.2, biproduct form (`\label{thm:perp}`, `\label{res:7-2}`, lines 1070–1071):
+/-- Theorem 7.2, biproduct form (lines 1070–1071):
 $\mathcal{S}_\Sigma = (\bigoplus_{v \notin \Sigma} S_v)^\perp$. -/
 theorem sheafSubcat_eq_rightPerp_biproduct {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ x y : Q, Finite (x ⟶ y)] (hQ : Quiver.IsAcyclic Q) (U : Set Q) :
@@ -764,7 +764,7 @@ theorem isWideSubcategory_rightPerp_of_hasProjectiveDimensionLT_two
       IsColimit.coconePointUniqueUpToIso (colimit.isColimit (parallelPair f 0)) hc
     exact (RightPerp X).prop_of_iso isoC (hKer_Coker f hM₁ hM₂).2
 
-/-- Proposition 7.3 (`\label{prop:wide}`, `\label{res:7-3}`, lines 1094–1099): for a finite acyclic
+/-- Proposition 7.3 (lines 1094–1099): for a finite acyclic
 quiver $Q$ with finite arrow sets, every $\mathcal{S}_\Sigma = \mathrm{SheafSubcat}\ k\ Q\ U$ is a
 wide subcategory of $\mathrm{mod}\text{-}kQ$. -/
 theorem isWideSubcategory_sheafSubcat (k : Type u) [Field k] {Q : Type u} [Quiver.{u} Q]
@@ -775,7 +775,7 @@ theorem isWideSubcategory_sheafSubcat (k : Type u) [Field k] {Q : Type u} [Quive
   cases hA
   exact hasProjectiveDimensionLT_two_modkQ k hQ _
 
-/-- Proposition 7.3, abelian structure on $\mathcal{S}_\Sigma$ (`\label{prop:wide}`). -/
+/-- Proposition 7.3, abelian structure on $\mathcal{S}_\Sigma$. -/
 @[instance_reducible]
 noncomputable def abelianSheafSubcatFullSubcategory (k : Type u) [Field k] {Q : Type u}
     [Quiver.{u} Q] [Finite Q] [∀ x y : Q, Finite (x ⟶ y)] (hQ : Quiver.IsAcyclic Q)
@@ -799,7 +799,7 @@ theorem preservesFiniteColimits_sheafSubcat_iota (k : Type u) [Field k] {Q : Typ
   have _ := isWideSubcategory_sheafSubcat k hQ U
   exact inferInstance
 
-/-- Corollary 6.9 completed intrinsically on $\mathcal{S}_\Sigma$ (`\label{res:6-9}`): with respect
+/-- Corollary 6.9 completed intrinsically on $\mathcal{S}_\Sigma$: with respect
 to the abelian structure on $\mathcal{S}_\Sigma$, an object $X \in \mathcal{S}_\Sigma$ is projective
 if and only if it is isomorphic to a finite biproduct of `sheafIndecProjMod k hQ U u` ($u \in
 \Sigma$). -/
@@ -828,7 +828,7 @@ theorem projective_sheafSubcat_iff_exists_biproduct (k : Type u) [Field k] {Q : 
       eqv.functor.mapBiproduct (fun i ↦ sheafIndecProjMod k hQ U (u i)) ≪≫
       biproduct.mapIso fun i ↦ eqv.counitIso.app _⟩⟩
 
-/-- Proposition 7.3, heredity of $\mathcal{S}_\Sigma$ (`\label{prop:wide}`, lines 1097–1098): every
+/-- Proposition 7.3, heredity of $\mathcal{S}_\Sigma$ (lines 1097–1098): every
 object of the abelian category $\mathcal{S}_\Sigma$ has projective dimension at most $1$. -/
 theorem hasProjectiveDimensionLT_two_sheafSubcat (k : Type u) [Field k] {Q : Type u}
     [Quiver.{u} Q] [Finite Q] [∀ x y : Q, Finite (x ⟶ y)] (hQ : Quiver.IsAcyclic Q)
@@ -863,9 +863,9 @@ theorem thetaLinear_simpleMod_eq_zero (k : Type u) [Field k] (Q : Type u) [Quive
   rw [TauCeti.simpleRep_map_toPath]
   rfl
 
-/-- Sharp repaired form (arrow formulation) of the first claim of Proposition 7.4
-(`\label{prop:serre}`, `\label{res:7-4}`): $S_v \in \mathcal{S}_\Sigma$ if and only if $v \in
-\Sigma$ and no arrow in $Q$ leaves $v$ for a vertex outside $\Sigma$. -/
+/-- Sharp repaired form (arrow formulation) of the first claim of Proposition 7.4:
+$S_v \in \mathcal{S}_\Sigma$ if and only if $v \in \Sigma$ and no arrow in $Q$ leaves $v$ for a
+vertex outside $\Sigma$. -/
 theorem sheafSubcat_simpleMod_iff_no_arrow_out (k : Type u) [Field k] (Q : Type u) [Quiver.{u} Q]
     (U : Set Q) (v : Q) :
     SheafSubcat k Q U (simpleMod k Q v) ↔ v ∈ U ∧ ∀ w ∉ U, IsEmpty (v ⟶ w) := by
@@ -925,7 +925,7 @@ theorem exists_arrow_not_mem_of_disjoint_strictInterior {Q : Type u} [Quiver.{u}
       exact ih hg_pos hdisj_g hb_not
 
 /-- Sharp repaired form ($\Sigma$-reduced-path formulation, matching lines 1133–1135 of the paper's
-proof) of the first claim of Proposition 7.4 (`\label{prop:serre}`, `\label{res:7-4}`):
+proof) of the first claim of Proposition 7.4:
 $S_v \in \mathcal{S}_\Sigma$ if and only if $v \in \Sigma$ and no $\Sigma$-reduced path runs from
 $v$ to a vertex outside $\Sigma$. -/
 theorem sheafSubcat_simpleMod_iff_no_redPath_out (k : Type u) [Field k] (Q : Type u) [Quiver.{u} Q]
@@ -946,7 +946,7 @@ theorem sheafSubcat_simpleMod_iff_no_redPath_out (k : Type u) [Field k] (Q : Typ
 
 /-- Successor-closure of a vertex subset $\Sigma \subseteq Q_0$: every path starting in $\Sigma$
 ends in $\Sigma$ (Proposition 7.4, line 1122). -/
-def IsSuccessorClosed (Q : Type*) [Quiver Q] (U : Set Q) : Prop :=
+@[expose] def IsSuccessorClosed (Q : Type*) [Quiver Q] (U : Set Q) : Prop :=
   ∀ u ∈ U, ∀ w : Q, Nonempty (Path u w) → w ∈ U
 
 theorem isSuccessorClosed_iff_forall_arrow_mem (Q : Type*) [Quiver Q] (U : Set Q) :
@@ -1075,9 +1075,9 @@ theorem serre_iff_forall_eval_not_isZero (k : Type u) [Field k] {Q : Type u} [Qu
         refine ⟨hall u ((hsupp u).mpr (Or.inl rfl)), fun x hxc ↦ ?_⟩
         exact hall x ((hsupp x).mpr (Or.inr hxc))
 
-/-- Proposition 7.4, support identification when $\Sigma$ is successor-closed (`\label{prop:serre}`,
-lines 1123–1124 & 1146–1148): $\mathcal{S}_\Sigma$ is precisely the subcategory `ModOff k Q Uᶜ` of
-representations supported on $\Sigma$. -/
+/-- Proposition 7.4, support identification when $\Sigma$ is successor-closed
+(lines 1123–1124 & 1146–1148): $\mathcal{S}_\Sigma$ is precisely the subcategory `ModOff k Q Uᶜ`
+of representations supported on $\Sigma$. -/
 theorem sheafSubcat_eq_modOff_compl_of_isSuccessorClosed (k : Type u) [Field k] {Q : Type u}
     [Quiver.{u} Q] [Finite Q] (hQ : Quiver.IsAcyclic Q) {U : Set Q}
     (hU : IsSuccessorClosed Q U) :
@@ -1104,7 +1104,7 @@ theorem sheafSubcat_eq_modOff_compl_of_isSuccessorClosed (k : Type u) [Field k] 
       exact ModuleCat.subsingleton_of_isZero (hM v hvU)
     exact ⟨fun _ _ _ ↦ Subsingleton.elim _ _, fun y ↦ ⟨0, Subsingleton.elim _ y⟩⟩
 
-/-- Proposition 7.4, main Serre characterization (`\label{prop:serre}`, `\label{res:7-4}`, lines
+/-- Proposition 7.4, main Serre characterization (lines
 1120–1123): $\mathcal{S}_\Sigma$ is a Serre subcategory of $\mathrm{mod}\text{-}kQ$ if and only if
 $\Sigma$ is closed under successors. -/
 theorem isSerreClass_sheafSubcat_iff_isSuccessorClosed (k : Type u) [Field k] {Q : Type u}
@@ -1150,7 +1150,7 @@ theorem path_eq_toPath_of_isSuccessorClosed {Q : Type u} [Quiver.{u} Q] {U : Set
       rw [strictInteriorVertices_cons_of_length_pos hg_pos a] at hdisj
       exact Set.disjoint_left.mp hdisj (Set.mem_insert b _) (hU u₀ hu b ⟨g⟩)
 
-/-- Proposition 7.4, full-subquiver identification (`\label{prop:serre}`, lines 1122–1123 &
+/-- Proposition 7.4, full-subquiver identification (lines 1122–1123 &
 1148–1150): when $\Sigma$ is successor-closed, arrows $u \to w$ in the reduced quiver $Q_\Sigma$
 are canonically in bijection with arrows $u \to w$ of $Q$ (so $Q_\Sigma$ is the full subquiver on
 $\Sigma$). -/
@@ -1285,7 +1285,7 @@ theorem rightPerp_modOff_eq_sheafSubcat (k : Type u) [Field k] {Q : Type u} [Qui
   · rw [← leftPerp_sheafSubcat_eq_modOff k hQ U]
     exact le_rightPerp_leftPerp (SheafSubcat k Q U)
 
-/-- Proposition 8.1 (`\label{prop:intrinsic}`, lines 1385–1394): a full subcategory $\mathcal{W}
+/-- Proposition 8.1 (lines 1385–1394): a full subcategory $\mathcal{W}
 \subseteq \mathrm{mod}\text{-}kQ$ is a sheaf subcategory ($\mathcal{W} = \mathcal{S}_\Sigma$ for
 some $\Sigma \subseteq Q_0$) if and only if $\mathcal{W} = ({}^\perp\mathcal{W})^\perp$ and
 ${}^\perp\mathcal{W}$ is a Serre subcategory. -/
@@ -1304,9 +1304,8 @@ theorem exists_sheafSubcat_iff_doublePerp_and_isSerreClass (k : Type u) [Field k
     refine ⟨U, ?_⟩
     rw [hW, eq_modOff_of_isSerreClass k hQ (LeftPerp W), rightPerp_modOff_eq_sheafSubcat k hQ U]
 
-/-- Proposition 7.5, order-reflection & monotonicity (`\label{prop:lattice}`, `\label{res:7-5}`,
-lines 1182–1188): $\mathcal{S}_{\Sigma_1} \subseteq \mathcal{S}_{\Sigma_2} \iff \Sigma_1 \subseteq
-\Sigma_2$. -/
+/-- Proposition 7.5, order-reflection & monotonicity (lines 1182–1188):
+$\mathcal{S}_{\Sigma_1} \subseteq \mathcal{S}_{\Sigma_2} \iff \Sigma_1 \subseteq \Sigma_2$. -/
 theorem sheafSubcat_le_iff (k : Type u) [Field k] {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ x y : Q, Finite (x ⟶ y)] (hQ : Quiver.IsAcyclic Q) (U₁ U₂ : Set Q) :
     SheafSubcat k Q U₁ ≤ SheafSubcat k Q U₂ ↔ U₁ ⊆ U₂ := by
@@ -1323,12 +1322,27 @@ theorem sheafSubcat_le_iff (k : Type u) [Field k] {Q : Type u} [Quiver.{u} Q] [F
     exact hM w fun hw₁ ↦ hw₂ (hsub hw₁)
 
 /-- Bundled wide subcategory of an abelian category `C`, ordered by inclusion (Proposition 7.5). -/
+@[expose] def WideSubcategory (C : Type*) [Category* C] [Abelian C] : Type _ :=
+  { W : ObjectProperty C // IsWideSubcategory W }
+
+namespace WideSubcategory
+
+/-- Underlying predicate on objects of `C`. -/
+@[expose] def prop {C : Type*} [Category* C] [Abelian C] (W : WideSubcategory C) :
+    ObjectProperty C :=
+  W.1
+
+/-- Wide-subcategory proof (contains zero, closed under isos, kernels, cokernels, extensions). -/
+theorem isWide {C : Type*} [Category* C] [Abelian C] (W : WideSubcategory C) :
+    IsWideSubcategory W.prop :=
+  W.2
+
 @[ext]
-structure WideSubcategory (C : Type*) [Category* C] [Abelian C] where
-  /-- Underlying predicate on objects of `C`. -/
-  prop : ObjectProperty C
-  /-- Wide-subcategory proof (contains zero, closed under isos, kernels, cokernels, extensions). -/
-  isWide : IsWideSubcategory prop
+theorem ext {C : Type*} [Category* C] [Abelian C] {W₁ W₂ : WideSubcategory C}
+    (h : W₁.prop = W₂.prop) : W₁ = W₂ :=
+  Subtype.ext h
+
+end WideSubcategory
 
 instance instPartialOrderWideSubcategory (C : Type*) [Category* C] [Abelian C] :
     PartialOrder (WideSubcategory C) :=
@@ -1340,8 +1354,7 @@ theorem wideSubcategory_le_iff {C : Type*} [Category* C] [Abelian C]
   Iff.rfl
 
 /-- Proposition 7.5, Boolean anti-isomorphism $\Sigma \mapsto G_\Sigma$ from $2^{Q_0}$ onto the
-lattice of Grothendieck topologies on $\mathrm{Paths}(Q)$ (`\label{prop:lattice}`,
-`\label{res:7-5}`, lines 1162–1164). -/
+lattice of Grothendieck topologies on $\mathrm{Paths}(Q)$ (lines 1162–1164). -/
 noncomputable def subcatTopologyOrderIso {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ x y : Q, Finite (x ⟶ y)] (hQ : Quiver.IsAcyclic Q) :
     (Set Q)ᵒᵈ ≃o GrothendieckTopology (Paths Q) :=
@@ -1349,12 +1362,12 @@ noncomputable def subcatTopologyOrderIso {Q : Type u} [Quiver.{u} Q] [Finite Q]
 
 /-- Proposition 7.5, injective order-preserving map $\Sigma \mapsto \mathcal{S}_\Sigma$ from
 $2^{Q_0}$ into the poset of wide subcategories of $\mathrm{mod}\text{-}kQ$
-(`\label{prop:lattice}`, `\label{res:7-5}`, lines 1164–1166). -/
-noncomputable def sheafWideOrderEmbedding (k : Type u) [Field k] {Q : Type u} [Quiver.{u} Q]
-    [Finite Q] [∀ x y : Q, Finite (x ⟶ y)] (hQ : Quiver.IsAcyclic Q) :
+(lines 1164–1166). -/
+@[expose] noncomputable def sheafWideOrderEmbedding (k : Type u) [Field k] {Q : Type u}
+    [Quiver.{u} Q] [Finite Q] [∀ x y : Q, Finite (x ⟶ y)] (hQ : Quiver.IsAcyclic Q) :
     Set Q ↪o WideSubcategory (ModkQ k Q) :=
   OrderEmbedding.ofMapLEIff
-    (fun U ↦ ⟨SheafSubcat k Q U, isWideSubcategory_sheafSubcat k hQ U⟩)
+    (fun U ↦ Subtype.mk (SheafSubcat k Q U) (isWideSubcategory_sheafSubcat k hQ U))
     (fun U₁ U₂ ↦ sheafSubcat_le_iff k hQ U₁ U₂)
 
 end Proposition81And75

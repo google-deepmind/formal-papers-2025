@@ -42,9 +42,9 @@ ranges, spectral mapping for `B ↦ B.pow 2`, and domain density for accretive o
 ## Source correspondence
 
 - `arXiv_preprint-2.tex` (`arXiv:2504.21396v1`):
-  - Section 3 (`\label{prop:square-root-unique}`, proof line 232):
+  - Section 3, Proposition 3.1 (proof line 232):
     `spectrum_pow_two_subset_openRightHalfPlane`, `zero_mem_resolventSet_of_isOperatorSquareRoot`.
-  - Section 3 (`\label{prop:square-root-exist}`, proof lines 317–331):
+  - Section 3, Proposition 3.3 (proof lines 317–331):
     `spectrum_smul`, `isClosed_smul`, `numericalRange_smul`, `smul_pow_two`,
     `dense_domain_of_accretive`.
 
@@ -58,6 +58,7 @@ public section
 namespace Papers.arxiv_2504_21396
 
 open Complex Filter Metric Set Topology
+open PaperLib.LinearPMap (numericalRange)
 open scoped InnerProductSpace LinearPMap
 
 /-! ### Operator squares, scaling, and resolvent characterizations -/
@@ -270,7 +271,7 @@ theorem isClosed_smul {𝕜 X : Type*} [NontriviallyNormedField 𝕜] [Topologic
 /-- Numerical range under scalar multiplication. -/
 theorem numericalRange_smul {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (c : ℂ) (A : H →ₗ.[ℂ] H) :
-    (c • A).numericalRange = (c * ·) '' A.numericalRange := by
+    numericalRange (c • A) = (c * ·) '' numericalRange A := by
   ext z
   simp only [PaperLib.LinearPMap.mem_numericalRange_iff, Set.mem_image]
   constructor
@@ -509,10 +510,10 @@ private lemma inner_unit_smul_eq {H : Type*} [NormedAddCommGroup H] [InnerProduc
     push_cast
     ring
 
-/-- `LinearPMap.IsAccretive` is equivalent to `T.numericalRange ⊆ rightHalfPlane`. -/
+/-- `LinearPMap.IsAccretive` is equivalent to `numericalRange T ⊆ rightHalfPlane`. -/
 theorem isAccretive_iff_numericalRange_subset_rightHalfPlane {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] (T : H →ₗ.[ℂ] H) :
-    T.IsAccretive ↔ T.numericalRange ⊆ rightHalfPlane := by
+    T.IsAccretive ↔ numericalRange T ⊆ rightHalfPlane := by
   rw [LinearPMap.isAccretive_def]
   constructor
   · intro h z hz
@@ -532,10 +533,10 @@ theorem isAccretive_iff_numericalRange_subset_rightHalfPlane {H : Type*}
       exact nonneg_of_mul_nonneg_right hmem hsq_pos
 
 /-- `LinearPMap.IsSectorialWithAngle T (π / 4)` is equivalent to
-`T.numericalRange ⊆ quarterSector`. -/
+`numericalRange T ⊆ quarterSector`. -/
 theorem isSectorialWithAngle_pi_div_four_iff_quarterSector {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] (T : H →ₗ.[ℂ] H) :
-    T.IsSectorialWithAngle (Real.pi / 4) ↔ T.numericalRange ⊆ quarterSector := by
+    T.IsSectorialWithAngle (Real.pi / 4) ↔ numericalRange T ⊆ quarterSector := by
   have hpi : Real.pi / 4 ∈ Set.Ioo (0 : ℝ) (Real.pi / 2) :=
     ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩
   have hcot : Real.cot (Real.pi / 4) = 1 := by

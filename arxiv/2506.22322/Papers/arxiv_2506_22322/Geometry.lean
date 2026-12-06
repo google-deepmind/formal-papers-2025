@@ -34,7 +34,7 @@ Foundational geometric and algebraic lemmas for the extended non-local star grap
 
 namespace Papers.arxiv_2506_22322
 
-@[expose] public section
+public section
 
 open scoped ComplexConjugate
 
@@ -201,7 +201,7 @@ theorem double_sum_kirchhoff_eq_zero_iff {m : ℕ} (hm : 2 ≤ m) (A B : Fin m �
   MetricGraph.double_sum_kirchhoff_eq_zero_iff hm A B
 
 /-- Exact equivalence between the double-sum non-local Kirchhoff condition written in
-`\eqref{1.5}` and the separated single-sum condition used in `IsExtendedStarSystemSol`. -/
+Eq. (1.5) and the separated single-sum condition used in `IsExtendedStarSystemSol`. -/
 theorem isExtendedStarSystemSol_kirchhoff_double_sum_iff {m : ℕ} (T : StarGraphConfig m)
     (Q : EdgePotentials T) (_z : ℂ) (radial outer : EdgeProfile m) :
     (∑ j : Fin m, ∑ j' : Fin m,
@@ -215,7 +215,9 @@ theorem isExtendedStarSystemSol_kirchhoff_double_sum_iff {m : ℕ} (T : StarGrap
         (radial.deriv j' (T.edgeLen j') +
           outer.deriv (prevIdx T.two_le_edges j') (T.extEdgeLen (prevIdx T.two_le_edges j')) +
           outer.deriv j' 0) = 0) :=
-  double_sum_kirchhoff_eq_zero_iff T.two_le_edges _ _
+  double_sum_kirchhoff_eq_zero_iff T.two_le_edges
+    (fun j ↦ radial.deriv j 0 - ∫ x in (0 : ℝ)..T.edgeLen j, radial.val j x * conj (Q.pot j x))
+    _
 
 end
 

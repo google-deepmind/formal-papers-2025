@@ -47,7 +47,7 @@ This module formalizes the lexicographic reduction lemmas, the free quotient bas
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_22386
 
@@ -57,10 +57,12 @@ section LexicographicOrder
 
 /-- Strict lexicographic order on `Equiv.Perm (Fin n)` comparing one-line values
 `(w 0, ..., w (n - 1))`. -/
+@[expose]
 def permLexLT {n : ℕ} (u v : Equiv.Perm (Fin n)) : Prop :=
   toLex (⇑u : Fin n → Fin n) < toLex (⇑v : Fin n → Fin n)
 
 /-- Weak lexicographic order on `Equiv.Perm (Fin n)`. -/
+@[expose]
 def permLexLE {n : ℕ} (u v : Equiv.Perm (Fin n)) : Prop :=
   toLex (⇑u : Fin n → Fin n) ≤ toLex (⇑v : Fin n → Fin n)
 

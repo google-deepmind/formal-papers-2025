@@ -1,0 +1,63 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2502.00084"
+  description: "Lean 4 formalization of \"A uniform rate of convergence for the entropic potentials in the quadratic Euclidean setting\" (arXiv:2502.00084)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A uniform rate of convergence for the entropic potentials in the quadratic Euclidean setting"
+    authors:
+      - "Pablo López-Rivera"
+    id: "https://arxiv.org/abs/2502.00084"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2502.00084"
+    source_category: "arxiv"
+    arxiv: "2502.00084"
+    arxiv_version: "v3"
+    submitted_date: "2026-02-20"
+    updated_date: "2026-02-23"
+    note: "source_tarball_sha256=f0afc7eb442ca892ca322cc563771639e0c0dc2db1d17cb31e0b4764414c320d"
+
+classification:
+  arxiv:
+    - "math.CA"
+    - "math.AP"
+    - "math.OC"
+    - "math.PR"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "All main results of arXiv:2502.00084v3 (Proposition 1.1, Theorem 1.2, Theorem 1.3) are faithfully formalized; Theorems 1.2 and 1.3 strictly generalize the source statements by omitting Assumption (A3) and connectedness of K. The auxiliary O(ε) cost suboptimality bound `cost_suboptimality_le_mul_eps` is proved as an Assumption-(A1) + C^1 L-Lipschitz-gradient Brenier potential specialization of the cited Theorem 2.5 (Malamut–Sylvestre Theorem 3.7) rather than under the general (2+δ)-moment and finite-differential-entropy hypotheses; this specialization suffices for Eq. (13) and Theorems 1.2–1.3."
+
+review:
+  status: "agent-reviewed"

@@ -50,13 +50,13 @@ and `Papers.arxiv_2512_07373.Lemma36Counterexample`.
 Source: Elisenda Feliu, Joan Ferrer, Máté L. Telek, *Copositivity, discriminants and nonseparable
 signed supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{lemma:facet:conditions:nonseparable}` (`main.tex:1270-1295`):
+- Lemma 3.4 (`main.tex:1270-1295`):
   `exists_facet_of_cell_superset_iff_exists_simplex_facet`.
-- `\label{lemma:correspondance}` (`main.tex:1299-1337`):
+- Lemma 3.5 (`main.tex:1299-1337`):
   `existsUnique_facet_cone_mem_containingSimplices`, `simplexCorrespondenceFacet`,
   `simplexCorrespondence`, `simplexCorrespondence_spec`, `injective_simplexCorrespondence`,
   `card_containingSimplices_ge`.
-- `\label{lemma:dimensionality}` (`main.tex:1396-1417`):
+- Lemma 3.6 (`main.tex:1396-1417`):
   `affineDim_convexHull_biUnion_minimalFace_eq`,
   `affineDim_convexHull_biUnion_minimalFace_eq_of_mem_intrinsicInterior`,
   `affineDim_convexHull_biUnion_minimalFace_eq_of_le_two`,
@@ -64,7 +64,7 @@ signed supports*, `arXiv:2512.07373v3` (`main.tex`).
 
 ## Formalization notes
 
-- In `\label{lemma:dimensionality}` (`main.tex:1396-1417`, `arXiv:2512.07373v3`), the single-$b$
+- In Lemma 3.6 (`main.tex:1396-1417`, `arXiv:2512.07373v3`), the single-$b$
   full-dimension conclusion fails in dimension `d ≥ 3` when `dim Γ_{b,Δ} ≤ d - 2` (witnessed
   by `exists_counterexample_lemma_dimensionality_fin_three` in `Lemma36Counterexample`), and holds
   for any $b \in \mathcal{A}_- \cap \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$ under the
@@ -436,7 +436,7 @@ private lemma facet_superset_project_iff {d n : ℕ} (hd : d ≤ n)
     rw [embedFinLE_projFinLE_of_coord_zero hd (hneg0 (ψ b) (Finset.mem_image_of_mem _ hb))]
     exact ψ.symm_apply_apply b
 
-/-- **Lemma 3.4** (`\label{lemma:facet:conditions:nonseparable}`, `main.tex:1270-1295`): for a
+/-- **Lemma 3.4** (`main.tex:1270-1295`): for a
 nonseparable pair $(\mathcal{A}_+, \mathcal{A}_-)$ with $\mathcal{A}_- \subseteq D \in
 \mathcal{F}_d(\mathcal{A}_+)$, $\mathcal{A}_-$ is contained in a facet of $D$ if and only if
 $\mathcal{A}_-$ is contained in a facet of some simplex $\Delta \in \Lambda(\mathcal{A}_+, D)$,
@@ -540,7 +540,7 @@ private lemma sum_erase_two_eq_sum_coe {n : ℕ} [DecidableEq (Fin n → ℝ)]
   · dsimp [G]; simp [u₀.2, hu₀]
   · exact absurd hzV hfalse
 
-/-- **Lemma 3.5 (Unique facet cone)** (`\label{lemma:correspondance}`, `main.tex:1299-1337`):
+/-- **Lemma 3.5 (Unique facet cone)** (`main.tex:1299-1337`):
 given $D \in \mathcal{F}_d(\mathcal{A}_+)$, a simplex $\Delta \in \Lambda(\mathcal{A}_+, D)$,
 and a vector $a \in \mathcal{A}_+ \setminus \mathrm{vert}(\Delta)$, there exists a unique facet
 $\Gamma$ of $\Delta$ such that $\mathrm{conv}(\Gamma \cup \{a\}) \in \Lambda(\mathcal{A}_+, D)$,
@@ -872,7 +872,7 @@ private lemma mem_polytopeVertices_cone_simplexCorrespondenceFacet {n : ℕ}
     exact insert_subset_insert (Finset.coe_subset.mpr (Finset.erase_subset _ _))⟩
 
 /-- **Lemma 3.5 (Simplex correspondence map $\varphi_\Delta$)**
-(`\label{eq:correspondence:simplices}`, `main.tex:1307-1310`): maps each
+(Eq. (3.3), `main.tex:1307-1310`): maps each
 $a \in \mathcal{A}_+ \setminus \mathrm{vert}(\Delta)$ to
 $\mathrm{conv}(\Gamma_a \cup \{a\}) \in \Lambda(\mathcal{A}_+, D) \setminus \{\Delta\}$. -/
 noncomputable def simplexCorrespondence {n : ℕ}
@@ -918,7 +918,7 @@ theorem polytopeVertices_simplexCorrespondence_subset {n : ℕ}
       insert a.1 (polytopeVertices Δ) :=
   (mem_polytopeVertices_cone_simplexCorrespondenceFacet hD hΔ _ _).2
 
-/-- **Lemma 3.5 (Injectivity of $\varphi_\Delta$)** (`\label{lemma:correspondance}`,
+/-- **Lemma 3.5 (Injectivity of $\varphi_\Delta$)** (
 `main.tex:1306-1310`): `simplexCorrespondence` is injective, under standard Lean axioms. -/
 theorem injective_simplexCorrespondence {n : ℕ}
     [DecidableEq (Fin n → ℝ)] [DecidableEq (Set (Fin n → ℝ))]
@@ -937,7 +937,7 @@ theorem injective_simplexCorrespondence {n : ℕ}
       (isPolytope_of_mem_dSimplices (mem_containingSimplices_iff.mp hΔ).1)).mpr h)
       (Finset.mem_sdiff.mp a₁.2).2
 
-/-- **Lemma 3.5 (Cardinality lower bound)** (`\label{lemma:correspondance}`, `main.tex:1311`):
+/-- **Lemma 3.5 (Cardinality lower bound)** (`main.tex:1311`):
 for any nonseparable pair $(\mathcal{A}_+, \mathcal{A}_-)$ with
 $D \in \mathcal{F}_d(\mathcal{A}_+)$, $\#\Lambda(\mathcal{A}_+, D) \ge \#\mathcal{A}_+ - d$,
 under standard Lean axioms. -/
@@ -1145,7 +1145,7 @@ private lemma minimalFace_subset_pos_or_neg_halfspace {n : ℕ}
     · have hyF := mem_posHalfspace_iff.mp (hΔposF hy); rw [heval_F y hy] at hyF; nlinarith
     · exact absurd rfl hMF_eq_of_c0
 
-/-- **Lemma 3.6 (Repaired single-$b$ dimensionality theorem)** (`\label{lemma:dimensionality}`,
+/-- **Lemma 3.6 (Repaired single-$b$ dimensionality theorem)** (
 `main.tex:1396-1417`): for $b \in \mathcal{A}_- \cap \mathrm{relint}(\mathrm{conv}(
 \mathcal{A}_+))$, if every $\Gamma_{b,\Delta}$ ($\Delta \in \mathcal{D}'$) has codimension at
 most $1$ in $\Delta$, then $\dim(\mathrm{conv}(\bigcup_{\Delta \in \mathcal{D}'}

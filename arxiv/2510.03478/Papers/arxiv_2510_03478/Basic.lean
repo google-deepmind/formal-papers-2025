@@ -48,15 +48,17 @@ Section 1).
 ## Source correspondence
 
 Corresponds to `alt2026-sample.tex` (Section 1):
-- Equations `(1)`–`(5)`, `\eqref{eq:AdamUpdate}`, `\eqref{eq:discountedRegretFormula}`,
+- Equations `(1)`–`(5)` (Algorithm 1 update Eq. 1, discounted regret Eq. 3),
   Algorithm 1, and Algorithm 2.
 
 ## Formalization notes
 
-None.
+1. In Equation `(21)` (`alt2026-sample.tex:382`), the benchmark function
+   `B_{T, α, p, (v_t)_t}(u)` writes `(p^t g_t)^2` instead of `(p^t v_t)^2` inside the square root;
+   `regretBoundFunc` uses `(p^t v_t)^2`, matching the proof at `alt2026-sample.tex:442` (Eq. 25).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_03478
 
@@ -73,6 +75,7 @@ theorem nonempty_range_succ (T : ℕ) : (Finset.range (T + 1)).Nonempty :=
 /-! ### Momentum ratio, normalized losses, and clipping -/
 
 /-- The momentum ratio `p = β₁ / √β₂`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def pRatio (β₁ β₂ : ℝ) : ℝ := β₁ / Real.sqrt β₂
 
 /-- Definitional unfolding of `pRatio`. -/
@@ -93,6 +96,7 @@ theorem one_le_pRatio {β₁ β₂ : ℝ} (hβ₂ : 0 < β₂) (h : Real.sqrt β
   (one_le_div (Real.sqrt_pos.mpr hβ₂)).mpr h
 
 /-- Discount-normalized linear loss `v_s = β₁⁻ˢ g_s`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def normalizedLoss (β₁ : ℝ) (g : ℕ → ℝ) (s : ℕ) : ℝ :=
   (β₁ ^ s)⁻¹ * g s
 
@@ -101,6 +105,7 @@ theorem normalizedLoss_def (β₁ : ℝ) (g : ℕ → ℝ) (s : ℕ) :
     normalizedLoss β₁ g s = (β₁ ^ s)⁻¹ * g s := rfl
 
 /-- Euclidean projection onto the closed symmetric interval `[-D, D]`. -/
+@[expose, nolint defsWithUnderscore]
 def clipToRadius (D x : ℝ) : ℝ := max (-D) (min D x)
 
 /-- Definitional unfolding of `clipToRadius`. -/
@@ -203,6 +208,7 @@ theorem abs_clipToRadius_sub_le (D x y : ℝ) :
 
 /-- Effective FTRL learning rate in round `t` of Algorithm 1:
 `η_t = α_t * ((β₁ / √β₂)^(t - 1)) / √(∑_{s=0}^{t-1} β₂⁻ˢ g_s²)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def adamLearningRate (β₁ β₂ : ℝ) (α : ℕ → ℝ) (g : ℕ → ℝ) (t : ℕ) : ℝ :=
   α t * ((pRatio β₁ β₂) ^ (t - 1) /
     Real.sqrt (∑ s ∈ Finset.range t, (β₂ ^ s)⁻¹ * (g s) ^ 2))
@@ -215,6 +221,7 @@ theorem adamLearningRate_def (β₁ β₂ : ℝ) (α : ℕ → ℝ) (g : ℕ →
 
 /-- Regularized FTRL objective `F_t(x) = x² / (2 η_t) + (∑_{s=0}^{t-1} β₁⁻ˢ g_s) * x` in round `t`
 of Algorithm 1. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def adamObjective (β₁ β₂ : ℝ) (α : ℕ → ℝ) (g : ℕ → ℝ) (t : ℕ) (x : ℝ) : ℝ :=
   x ^ 2 / (2 * adamLearningRate β₁ β₂ α g t) + (∑ s ∈ Finset.range t, (β₁ ^ s)⁻¹ * g s) * x
 
@@ -225,6 +232,7 @@ theorem adamObjective_def (β₁ β₂ : ℝ) (α : ℕ → ℝ) (g : ℕ → �
         (∑ s ∈ Finset.range t, (β₁ ^ s)⁻¹ * g s) * x := rfl
 
 /-- Unclipped Adam update `Δ̄_t = -η_t ∑_{s=0}^{t-1} β₁⁻ˢ g_s` in round `t` of Algorithm 1. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def adamUnclippedUpdate (β₁ β₂ : ℝ) (α : ℕ → ℝ) (g : ℕ → ℝ) (t : ℕ) : ℝ :=
   -adamLearningRate β₁ β₂ α g t * ∑ s ∈ Finset.range t, (β₁ ^ s)⁻¹ * g s
 
@@ -234,6 +242,7 @@ theorem adamUnclippedUpdate_def (β₁ β₂ : ℝ) (α : ℕ → ℝ) (g : ℕ 
       -adamLearningRate β₁ β₂ α g t * ∑ s ∈ Finset.range t, (β₁ ^ s)⁻¹ * g s := rfl
 
 /-- Clipped Adam update `Δ_t = clip_D(Δ̄_t)` on `[-D, D]` in round `t` of Algorithm 1. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def adamUpdate (β₁ β₂ D : ℝ) (α : ℕ → ℝ) (g : ℕ → ℝ) (t : ℕ) : ℝ :=
   clipToRadius D (adamUnclippedUpdate β₁ β₂ α g t)
 
@@ -242,6 +251,7 @@ theorem adamUpdate_def (β₁ β₂ D : ℝ) (α : ℕ → ℝ) (g : ℕ → ℝ
     adamUpdate β₁ β₂ D α g t = clipToRadius D (adamUnclippedUpdate β₁ β₂ α g t) := rfl
 
 /-- `β₁`-discounted regret `R_{T, β₁}(u) = β₁^T ∑_{t=1}^T β₁⁻ᵗ g_t (Δ_t - u)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def discountedRegret (β₁ : ℝ) (g : ℕ → ℝ) (Δ : ℕ → ℝ) (T : ℕ) (u : ℝ) : ℝ :=
   β₁ ^ T * ∑ t ∈ Finset.Icc 1 T, (β₁ ^ t)⁻¹ * g t * (Δ t - u)
 
@@ -252,6 +262,7 @@ theorem discountedRegret_def (β₁ : ℝ) (g : ℕ → ℝ) (Δ : ℕ → ℝ) 
 
 /-- Effective FTRL learning rate in round `t` of Algorithm 2:
 `η_t = α_t * p^(t - 1) / √(∑_{s=0}^{t-1} (p^s v_s)²)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ftrlLearningRate (p : ℝ) (α : ℕ → ℝ) (v : ℕ → ℝ) (t : ℕ) : ℝ :=
   α t * (p ^ (t - 1) / Real.sqrt (∑ s ∈ Finset.range t, (p ^ s * v s) ^ 2))
 
@@ -262,6 +273,7 @@ theorem ftrlLearningRate_def (p : ℝ) (α : ℕ → ℝ) (v : ℕ → ℝ) (t :
 
 /-- Regularized FTRL objective `F_t(x) = x² / (2 η_t) + (∑_{s=0}^{t-1} v_s) * x` in round `t`
 of Algorithm 2. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ftrlObjective (p : ℝ) (α : ℕ → ℝ) (v : ℕ → ℝ) (t : ℕ) (x : ℝ) : ℝ :=
   x ^ 2 / (2 * ftrlLearningRate p α v t) + (∑ s ∈ Finset.range t, v s) * x
 
@@ -271,6 +283,7 @@ theorem ftrlObjective_def (p : ℝ) (α : ℕ → ℝ) (v : ℕ → ℝ) (t : �
       x ^ 2 / (2 * ftrlLearningRate p α v t) + (∑ s ∈ Finset.range t, v s) * x := rfl
 
 /-- Unclipped FTRL update `Δ̄_t = -η_t ∑_{s=0}^{t-1} v_s` in round `t` of Algorithm 2. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ftrlUnclippedUpdate (p : ℝ) (α : ℕ → ℝ) (v : ℕ → ℝ) (t : ℕ) : ℝ :=
   -ftrlLearningRate p α v t * ∑ s ∈ Finset.range t, v s
 
@@ -279,6 +292,7 @@ theorem ftrlUnclippedUpdate_def (p : ℝ) (α : ℕ → ℝ) (v : ℕ → ℝ) (
     ftrlUnclippedUpdate p α v t = -ftrlLearningRate p α v t * ∑ s ∈ Finset.range t, v s := rfl
 
 /-- Clipped FTRL update `Δ_t = clip_D(Δ̄_t)` on `[-D, D]` in round `t` of Algorithm 2. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ftrlUpdate (p D : ℝ) (α : ℕ → ℝ) (v : ℕ → ℝ) (t : ℕ) : ℝ :=
   clipToRadius D (ftrlUnclippedUpdate p α v t)
 
@@ -287,6 +301,7 @@ theorem ftrlUpdate_def (p D : ℝ) (α : ℕ → ℝ) (v : ℕ → ℝ) (t : ℕ
     ftrlUpdate p D α v t = clipToRadius D (ftrlUnclippedUpdate p α v t) := rfl
 
 /-- Standard non-discounted FTRL regret `R_T(u) = ∑_{t=1}^T v_t (Δ_t - u)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ftrlRegret (v Δ : ℕ → ℝ) (T : ℕ) (u : ℝ) : ℝ :=
   ∑ t ∈ Finset.Icc 1 T, v t * (Δ t - u)
 
@@ -295,6 +310,7 @@ theorem ftrlRegret_def (v Δ : ℕ → ℝ) (T : ℕ) (u : ℝ) :
     ftrlRegret v Δ T u = ∑ t ∈ Finset.Icc 1 T, v t * (Δ t - u) := rfl
 
 /-- Maximum update magnitude `D_T = max_{t ∈ [T]} |Δ_t|` for `1 ≤ T`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def maxUpdateNorm (Δ : ℕ → ℝ) {T : ℕ} (hT : 1 ≤ T) : ℝ :=
   (Finset.Icc 1 T).sup' (nonempty_Icc_one hT) (fun t ↦ |Δ t|)
 
@@ -303,7 +319,8 @@ theorem maxUpdateNorm_def (Δ : ℕ → ℝ) {T : ℕ} (hT : 1 ≤ T) :
     maxUpdateNorm Δ hT = (Finset.Icc 1 T).sup' (nonempty_Icc_one hT) (fun t ↦ |Δ t|) := rfl
 
 /-- Tight upper-bound benchmark function `B_{T, α, p, (v_t)_t}(u)` from Section 2.3
-(Equation 21). -/
+(Equation 21; repairing the source typo `(p^t g_t)^2` to `(p^t v_t)^2` as in Eq. 25). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def regretBoundFunc (T : ℕ) (α p : ℝ) (v : ℕ → ℝ) (D u : ℝ) : ℝ :=
   (u ^ 2 / α + α / p) * (1 / p ^ T) *
       Real.sqrt (∑ t ∈ Finset.range (T + 1), (p ^ t * v t) ^ 2) +

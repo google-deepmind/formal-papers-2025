@@ -16,6 +16,9 @@ public import PaperLib.Dynamics.Flow.AutonomousIntegrability.Straightening
 public import TauCeti.Analysis.Calculus.DifferentialForm.Basic
 
 import PaperLib.Analysis.Analytic.ZeroSet
+import Papers.arxiv_2501_17946.FatCantor
+import Mathlib.MeasureTheory.Constructions.Pi
+import TauCeti.Analysis.Calculus.InverseFunctionTheorem
 
 /-!
 # Main Results of arXiv:2501.17946: Integrable Differential Systems via Adjugate Pullbacks
@@ -31,7 +34,8 @@ integrable differential systems in arbitrary dimension" (`arXiv:2501.17946v1`).
   `Papers.arxiv_2501_17946.theoremOne_part_ii_repaired_det`,
   `Papers.arxiv_2501_17946.theoremOne_part_ii_repaired_analytic`,
   `Papers.arxiv_2501_17946.theoremOne_part_iii_repaired_det`,
-  `Papers.arxiv_2501_17946.theoremOne_part_iii_repaired_analytic`.
+  `Papers.arxiv_2501_17946.theoremOne_part_iii_repaired_analytic`,
+  `Papers.arxiv_2501_17946.theoremOne_fatCantor_counterexample`.
 - **Remark 1**: `Papers.arxiv_2501_17946.remarkOne_part_i_erratum`,
   `Papers.arxiv_2501_17946.remarkOne_part_i_repaired`,
   `Papers.arxiv_2501_17946.remarkOne_part_ii_erratum`,
@@ -58,27 +62,27 @@ integrable differential systems in arbitrary dimension" (`arXiv:2501.17946v1`).
 ## Source correspondence
 
 From `main.tex` (`arXiv:2501.17946v1`):
-- Section 1 & Section 2, Theorem 1 (, lines 240–260):
+- Section 1 & Section 2, Theorem 1 (lines 240–260):
   `theoremOne_part_i`, `theoremOne_part_ii_dense`, `theoremOne_part_ii_repaired_det`,
   `theoremOne_part_ii_repaired_analytic`, `theoremOne_part_iii_repaired_det`,
-  `theoremOne_part_iii_repaired_analytic`.
+  `theoremOne_part_iii_repaired_analytic`, `theoremOne_fatCantor_counterexample`.
 - Section 1, Remark 1 (lines 273–279):
   `remarkOne_part_i_erratum`, `remarkOne_part_i_repaired`,
   `remarkOne_part_ii_erratum`, `remarkOne_part_ii_repaired`.
-- Section 2, Remark 2 (, lines 409–417):
+- Section 2, Remark 2 (lines 409–417):
   `remarkTwo_repaired_det`, `remarkTwo_repaired_analytic`.
-- Section 2, Remark 3 (, lines 424–432):
+- Section 2, Remark 3 (lines 424–432):
   `remarkThree_repaired_det`, `remarkThree_repaired_analytic`.
 - Section 2, Remark 4 (lines 436–439):
   `remarkFour_global_det`, `remarkFour_global_analytic`.
-- Section 2, Lemma 1 (, lines 443–451):
+- Section 2, Lemma 1 (lines 443–451):
   `lemmaOne_preservesDimensionOn`.
-- Section 3, Corollary 1 (, lines 467–488):
+- Section 3, Corollary 1 (lines 467–488):
   `corollaryOne_planar_formula`, `corollaryOne_planar_repaired_det`,
   `corollaryOne_planar_repaired_analytic`.
 - Section 3, Remark 5 (lines 494–503):
   `planarOneForm`, `remarkFive_oneForm_pullback`, `remarkFive_erratum`.
-- Section 4, Corollary 2 (, lines 849–872):
+- Section 4, Corollary 2 (lines 849–872):
   `corollaryTwo_space_formula`, `corollaryTwo_space_repaired_det`,
   `corollaryTwo_space_repaired_analytic`.
 
@@ -95,22 +99,23 @@ From `main.tex` (`arXiv:2501.17946v1`):
 3. **Theorem 1(ii)–(iii), Remarks 2–3, and Corollaries 1–2 (lines 255–259, 409–432, 484–487,
    868–871)**: For general `C^k` maps `Φ`, `PreservesDimensionOn Φ Ω` alone yields dense
    independence (`theoremOne_part_ii_dense`), while full-measure functional independence and local
-   complete integrability follow when `det(DΦ) ≠ 0` on a full-measure open subset or when `Φ` is
-   real-analytic and preserves dimension. In Remark 2 (line 416), `k ≥ min{α, β}` reverses the
-   pullback regularity `k ≤ min{α, β}`.
+   complete integrability fail for general `C^∞` dimension-preserving maps
+   (`theoremOne_fatCantor_counterexample`), and hold when `det(DΦ) ≠ 0` on a full-measure open
+   subset or when `Φ` is real-analytic and preserves dimension. In Remark 2 (line 416),
+   `k ≥ min{α, β}` reverses the pullback regularity `k ≤ min{α, β}`.
 4. **Remark 5 (line 497)**: The pulled-back 1-form `Φ*(f dv - g du)` is printed as
    `f(φ, ψ) dψ - f(φ, ψ) dφ` instead of `f(φ, ψ) dψ - g(φ, ψ) dφ`
    (`remarkFive_oneForm_pullback`, `remarkFive_erratum`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_17946
 
 open PaperLib.Dynamics MeasureTheory Set
 open scoped ContDiff Matrix Topology
 
-/-! ### Theorem 1 (, lines 240–260) -/
+/-! ### Theorem 1 (lines 240–260) -/
 
 section TheoremOne
 
@@ -232,6 +237,310 @@ theorem theoremOne_part_iii_repaired_analytic
     isLocallyCompletelyIntegrableAt_adjugate_of_analytic
       hk hΩ hΩ' h0 h0' hΦ0 hG0 hG hΦ hpres hF
   exact ⟨hci, hci.of_le hr hrk⟩
+
+private noncomputable def fatCantorPhi (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
+  ![fatBump (x 0) + fatBump (x 1), x 1]
+
+private def fatCantorG (_ : Fin 2 → ℝ) : Fin 2 → ℝ := ![0, 1]
+
+private noncomputable def fatCantorF (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
+  ![-deriv fatBump (x 1), deriv fatBump (x 0)]
+
+private def fatCantorI (u : Fin 2 → ℝ) : ℝ := u 0
+
+private lemma contDiff_deriv_fatBump : ContDiff ℝ (⊤ : ℕ∞) (deriv fatBump) := by
+  have hfun : deriv fatBump = fun x : ℝ ↦ fderiv ℝ fatBump x 1 := funext fun x ↦ by
+    have hd := (contDiff_fatBump.differentiable (by norm_num) x).hasDerivAt.hasFDerivAt.fderiv
+    rw [hd]
+    simp
+  rw [hfun]
+  exact (contDiff_fatBump.fderiv_right (by norm_num)).clm_apply contDiff_const
+
+private lemma contDiff_fatCantorPhi : ContDiff ℝ (⊤ : ℕ∞) fatCantorPhi := by
+  rw [contDiff_pi]
+  intro i
+  fin_cases i
+  · exact (contDiff_fatBump.comp (contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 0)).add
+      (contDiff_fatBump.comp (contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 1))
+  · exact contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 1
+
+private lemma contDiff_fatCantorF : ContDiff ℝ (⊤ : ℕ∞) fatCantorF := by
+  rw [contDiff_pi]
+  intro i
+  fin_cases i
+  · exact (contDiff_deriv_fatBump.comp (contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 1)).neg
+  · exact contDiff_deriv_fatBump.comp (contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 0)
+
+private lemma partialDeriv_fatCantorPhi_0 (j : Fin 2) (x : Fin 2 → ℝ) :
+    partialDeriv j (fun y ↦ fatCantorPhi y 0) x =
+      if j = 0 then deriv fatBump (x 0) else deriv fatBump (x 1) := by
+  have hfun : (fun y ↦ fatCantorPhi y 0) = fun y ↦ fatBump (y 0) + fatBump (y 1) := rfl
+  have hd0 : DifferentiableAt ℝ (fun y : Fin 2 → ℝ ↦ fatBump (y 0)) x :=
+    (contDiff_fatBump.differentiable (by norm_num) _).comp x (by fun_prop)
+  have hd1 : DifferentiableAt ℝ (fun y : Fin 2 → ℝ ↦ fatBump (y 1)) x :=
+    (contDiff_fatBump.differentiable (by norm_num) _).comp x (by fun_prop)
+  rw [hfun, partialDeriv_add j hd0 hd1]
+  have hp : ∀ k : Fin 2, partialDeriv j (fun y : Fin 2 → ℝ ↦ fatBump (y k)) x =
+      deriv fatBump (x k) * if j = k then 1 else 0 := by
+    intro k
+    have hcomp : HasFDerivAt (fun y : Fin 2 → ℝ ↦ fatBump (y k))
+        ((deriv fatBump (x k)) • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) k)
+        x := by
+      have hfd : HasDerivAt fatBump (deriv fatBump (x k)) (x k) :=
+        (contDiff_fatBump.differentiable (by norm_num) _).hasDerivAt
+      exact (hfd.comp_hasFDerivAt x
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) k).hasFDerivAt)
+    rw [partialDeriv_apply, hcomp.fderiv]
+    simp [Pi.single_apply, eq_comm]
+  rw [hp 0, hp 1]
+  fin_cases j <;> simp
+
+private lemma partialDeriv_fatCantorPhi_1 (j : Fin 2) (x : Fin 2 → ℝ) :
+    partialDeriv j (fun y ↦ fatCantorPhi y 1) x = if j = 0 then 0 else 1 := by
+  have hfun : (fun y ↦ fatCantorPhi y 1) = fun y ↦ y 1 := rfl
+  rw [hfun, partialDeriv_apply]
+  have hfd : HasFDerivAt (fun y : Fin 2 → ℝ ↦ y 1)
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 1) x :=
+    (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 1).hasFDerivAt
+  rw [hfd.fderiv]
+  fin_cases j <;> simp
+
+private lemma adjugate_fatCantorPhi_mulVec (x : Fin 2 → ℝ) :
+    (coordJacobianMatrix fatCantorPhi x).adjugate *ᵥ fatCantorG (fatCantorPhi x) =
+      fatCantorF x := by
+  rw [adjugate_coordJacobianMatrix_two_mulVec]
+  ext i
+  fin_cases i <;>
+    simp only [partialDeriv_fatCantorPhi_0, partialDeriv_fatCantorPhi_1, fatCantorG, fatCantorF,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one] <;>
+    simp
+
+private lemma det_coordJacobianMatrix_fatCantorPhi (x : Fin 2 → ℝ) :
+    (coordJacobianMatrix fatCantorPhi x).det = deriv fatBump (x 0) := by
+  rw [Matrix.det_fin_two]
+  simp only [coordJacobianMatrix_apply, partialDeriv_fatCantorPhi_0, partialDeriv_fatCantorPhi_1]
+  simp
+
+private lemma preservesDimensionOn_fatCantorPhi : PreservesDimensionOn fatCantorPhi Set.univ := by
+  rw [preservesDimensionOn_iff]
+  intro U _ hUo hUne
+  obtain ⟨p, hpU⟩ := hUne
+  obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hUo p hpU
+  have hIoo_ne : (Set.Ioo (p 0 - δ) (p 0 + δ)).Nonempty := ⟨p 0, by linarith, by linarith⟩
+  obtain ⟨x₀, hx₀Ioo, hx₀ne⟩ :=
+    dense_deriv_fatBump_ne_zero.inter_open_nonempty _ isOpen_Ioo hIoo_ne
+  let q : Fin 2 → ℝ := ![x₀, p 1]
+  have hqU : q ∈ U := by
+    refine hball ?_
+    rw [Metric.mem_ball, dist_pi_lt_iff hδ]
+    intro i; fin_cases i
+    · change |x₀ - p 0| < δ
+      rw [abs_lt]; exact ⟨by linarith [hx₀Ioo.1], by linarith [hx₀Ioo.2]⟩
+    · simp [q, hδ]
+  let W : Set (Fin 2 → ℝ) := {x : Fin 2 → ℝ | deriv fatBump (x 0) ≠ 0}
+  have hW_open : IsOpen W :=
+    (contDiff_deriv_fatBump.continuous.comp (continuous_apply 0)).isOpen_preimage _
+      isOpen_compl_singleton
+  let V : Set (Fin 2 → ℝ) := U ∩ W
+  have hVo : IsOpen V := hUo.inter hW_open
+  have hinv : ∀ x ∈ interior V, (fderiv ℝ fatCantorPhi x).IsInvertible := by
+    intro x hx
+    have hxV : x ∈ V := interior_subset hx
+    have hΦx : DifferentiableAt ℝ fatCantorPhi x :=
+      (contDiff_fatCantorPhi.differentiable (by norm_num) x)
+    rw [isInvertible_fderiv_iff_det_coordJacobianMatrix_ne_zero hΦx,
+      det_coordJacobianMatrix_fatCantorPhi]
+    exact hxV.2
+  have hmaps := Set.MapsTo.interior_of_contDiffOn (mapsTo_image fatCantorPhi V)
+    (contDiff_fatCantorPhi.contDiffOn.of_le (by norm_num : (1 : ℕ∞ω) ≤ (⊤ : ℕ∞))) le_rfl hinv
+  have hqV : q ∈ interior V := hVo.interior_eq.symm ▸ ⟨hqU, hx₀ne⟩
+  exact ⟨fatCantorPhi q, interior_mono (image_mono inter_subset_left) (hmaps hqV)⟩
+
+/-- **Fat-Cantor counterexample to literal Theorem 1(ii)–(iii) (lines 255–259)**: There exist
+`C^∞` maps `Φ, G, F : ℝ² → ℝ²`, `R = 1`, and a `C^∞` first integral `I` of `G` satisfying all
+standing and local hypotheses of Theorem 1 on `ℝ²` (`Φ 0 = 0`, `F 0 = 0`, `G 0 ≠ 0`, `R x ≠ 0`
+everywhere, `PreservesDimensionOn Φ Set.univ`, `F(x) = R(x) adj(DΦ(x)) G(Φ(x))`, and
+`IsFunctionallyIndependentOn ![I] Set.univ`) such that:
+1. `I ∘ Φ` fails functional independence on every open neighborhood `Ω` of `0` (refuting literal
+   Theorem 1(ii) under `PreservesDimensionOn` alone);
+2. `F` is not locally `C^k` completely integrable at `0` for any `k ≥ 1` (refuting literal
+   Theorem 1(iii) under `PreservesDimensionOn` alone). -/
+theorem theoremOne_fatCantor_counterexample :
+    ∃ (Φ G F : (Fin 2 → ℝ) → Fin 2 → ℝ) (R I : (Fin 2 → ℝ) → ℝ),
+      Φ 0 = 0 ∧ F 0 = 0 ∧ G 0 ≠ 0 ∧ (∀ x, R x ≠ 0) ∧
+      ContDiff ℝ (⊤ : ℕ∞) Φ ∧ ContDiff ℝ (⊤ : ℕ∞) G ∧ ContDiff ℝ (⊤ : ℕ∞) F ∧
+      PreservesDimensionOn Φ Set.univ ∧
+      (∀ x, F x = R x • ((coordJacobianMatrix Φ x).adjugate *ᵥ G (Φ x))) ∧
+      IsFirstIntegralOn (⊤ : ℕ∞) G I Set.univ ∧
+      IsFunctionallyIndependentOn ![I] Set.univ ∧
+      (∀ Ω : Set (Fin 2 → ℝ), IsOpen Ω → (0 : Fin 2 → ℝ) ∈ Ω →
+        ¬ IsFunctionallyIndependentOn ![I ∘ Φ] Ω) ∧
+      (∀ k : ℕ∞ω, 1 ≤ k → ¬ IsLocallyCompletelyIntegrableAt k F 0) := by
+  refine ⟨fatCantorPhi, fatCantorG, fatCantorF, fun _ ↦ 1, fatCantorI, ?_⟩
+  have hΦ0 : fatCantorPhi 0 = 0 := by
+    ext i; fin_cases i <;> simp [fatCantorPhi, (fatBump_eq_zero_iff 0).2 zero_mem_fatCantorSet]
+  have hF0 : fatCantorF 0 = 0 := by
+    ext i; fin_cases i <;> simp [fatCantorF, deriv_fatBump_eq_zero_of_mem zero_mem_fatCantorSet]
+  have hG0 : fatCantorG 0 ≠ 0 := by
+    intro h; have h1 := congrFun h 1; simp [fatCantorG] at h1
+  have hG_cd : ContDiff ℝ (⊤ : ℕ∞) fatCantorG := by
+    rw [contDiff_pi]; intro i; fin_cases i <;> exact contDiff_const
+  have hI_cd : ContDiff ℝ (⊤ : ℕ∞) fatCantorI := contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) 0
+  have hgradI : ∀ u : Fin 2 → ℝ, grad fatCantorI u = ![1, 0] := fun u ↦ by
+    ext j
+    rw [grad_apply, partialDeriv_apply]
+    have hfd : HasFDerivAt fatCantorI
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0) u :=
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0).hasFDerivAt
+    rw [hfd.fderiv]; fin_cases j <;> simp
+  have hI_fi : IsFirstIntegralOn (⊤ : ℕ∞) fatCantorG fatCantorI Set.univ := by
+    rw [isFirstIntegralOn_pi_iff]
+    refine ⟨by norm_num, hI_cd.contDiffOn,
+      isLocallyNonconstantOn_of_grad_ne_zero_dense subset_closure fun u _ hz ↦ ?_,
+      fun u _ ↦ ?_⟩
+    · have h0 := congrFun hz 0; rw [hgradI u] at h0; simp at h0
+    · rw [hgradI u]; simp [fatCantorG, dotProduct, Fin.sum_univ_two]
+  have hI_ind : IsFunctionallyIndependentOn ![fatCantorI] Set.univ := by
+    rw [isFunctionallyIndependentOn_pi_iff]
+    refine ⟨Set.univ, isFullMeasureOpenOn_self isOpen_univ, fun u _ ↦ ?_⟩
+    rw [linearIndependent_unique_iff, default, Matrix.cons_val_fin_one]
+    intro hz; have h0 := congrFun hz 0; rw [hgradI u] at h0; simp at h0
+  refine ⟨hΦ0, hF0, hG0, fun _ ↦ one_ne_zero, contDiff_fatCantorPhi, hG_cd, contDiff_fatCantorF,
+    preservesDimensionOn_fatCantorPhi, fun x ↦ by rw [one_smul, adjugate_fatCantorPhi_mulVec],
+    hI_fi, hI_ind, ?_, ?_⟩
+  · intro Ω hΩ h0Ω hind
+    rw [isFunctionallyIndependentOn_pi_iff] at hind
+    obtain ⟨W, hW, hWli⟩ := hind
+    obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hΩ 0 h0Ω
+    let A : Set ℝ := fatCantorSet ∩ Set.Ioo (-δ) δ
+    let S : Set (Fin 2 → ℝ) := Set.pi Set.univ fun _ ↦ A
+    have hS_sub : S ⊆ Ω := fun z hz ↦ by
+      refine hball ?_
+      rw [Metric.mem_ball, dist_pi_lt_iff hδ]
+      intro i
+      have hi := (hz i (mem_univ i)).2
+      simp only [Pi.zero_apply, Real.dist_eq, sub_zero, abs_lt]
+      exact hi
+    have hS_diff : S ⊆ Ω \ W := by
+      intro z hz
+      refine ⟨hS_sub hz, fun hzW ↦ ?_⟩
+      have hli := hWli z hzW
+      rw [linearIndependent_unique_iff, default, Matrix.cons_val_fin_one] at hli
+      apply hli
+      ext j
+      rw [grad_apply]
+      change partialDeriv j (fun y ↦ fatCantorPhi y 0) z = 0
+      rw [partialDeriv_fatCantorPhi_0 j z]
+      fin_cases j
+      · exact deriv_fatBump_eq_zero_of_mem (hz 0 (mem_univ 0)).1
+      · exact deriv_fatBump_eq_zero_of_mem (hz 1 (mem_univ 1)).1
+    have hS_pos : 0 < volume S := by
+      have hA_pos : 0 < (volume : Measure ℝ) A := volume_fatCantorSet_inter_Ioo_pos hδ
+      rw [show S = Set.pi Set.univ fun _ : Fin 2 ↦ A from rfl, volume_pi_pi]
+      simp only [Fin.prod_univ_two]
+      exact ENNReal.mul_pos hA_pos.ne' hA_pos.ne'
+    exact hS_pos.ne' (measure_mono_null hS_diff hW.measure_diff_eq_zero)
+  · intro k hk hci
+    have hci1 : IsLocallyCompletelyIntegrableAt 1 fatCantorF 0 := hci.of_le le_rfl hk
+    obtain ⟨Ω, hΩ, h0Ω, H, hH_fi, hH_ind⟩ := hci1
+    rw [isFunctionallyIndependentOn_pi_iff] at hH_ind
+    obtain ⟨W, hW, hWli⟩ := hH_ind
+    have hrank : Module.finrank ℝ (Fin 2 → ℝ) = 2 := by simp
+    let j0 : Fin (Module.finrank ℝ (Fin 2 → ℝ) - 1) := ⟨0, by rw [hrank]; decide⟩
+    have hH0_fi := isFirstIntegralOn_pi_iff.mp (hH_fi j0)
+    obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hΩ 0 h0Ω
+    have hΩ_sub : ∀ z : Fin 2 → ℝ, z 0 ∈ Set.Ioo (-δ) δ → z 1 ∈ Set.Ioo (-δ) δ → z ∈ Ω := by
+      intro z hz0 hz1
+      refine hball ?_
+      rw [Metric.mem_ball, dist_pi_lt_iff hδ]
+      intro i; fin_cases i
+      · simp only [Pi.zero_apply, Real.dist_eq, sub_zero, abs_lt]; exact hz0
+      · simp only [Pi.zero_apply, Real.dist_eq, sub_zero, abs_lt]; exact hz1
+    have hH0_orth : ∀ z ∈ Ω,
+        fderiv ℝ (H j0) z (Pi.single 0 1) * (-deriv fatBump (z 1)) +
+          fderiv ℝ (H j0) z (Pi.single 1 1) * deriv fatBump (z 0) = 0 := fun z hz ↦ by
+      have horth := hH0_fi.2.2.2 z hz
+      simp only [dotProduct, Fin.sum_univ_two, grad_apply, partialDeriv_apply, fatCantorF,
+        Matrix.cons_val_zero, Matrix.cons_val_one] at horth
+      exact horth
+    have hpd0 : ∀ x ∈ fatCantorSet ∩ Set.Ioo (-δ) δ, ∀ y ∈ fatCantorSet ∩ Set.Ioo (-δ) δ,
+        fderiv ℝ (H j0) ![x, y] (Pi.single 0 1) = 0 :=
+      fatCantor_partialDeriv_zero_vanish hΩ hΩ_sub hH0_fi.2.1 hH0_orth
+    let Ω_flip : Set (Fin 2 → ℝ) := {z : Fin 2 → ℝ | ![z 1, z 0] ∈ Ω}
+    let H_flip : (Fin 2 → ℝ) → ℝ := fun z ↦ H j0 ![z 1, z 0]
+    have hswap_cont : Continuous (fun z : Fin 2 → ℝ ↦ (![z 1, z 0] : Fin 2 → ℝ)) := by
+      rw [continuous_pi_iff]; intro i; fin_cases i <;> exact continuous_apply _
+    have hΩ_flip_open : IsOpen Ω_flip := hΩ.preimage hswap_cont
+    have hΩ_flip_sub : ∀ z : Fin 2 → ℝ,
+        z 0 ∈ Set.Ioo (-δ) δ → z 1 ∈ Set.Ioo (-δ) δ → z ∈ Ω_flip :=
+      fun z hz0 hz1 ↦ hΩ_sub ![z 1, z 0] hz1 hz0
+    have hH_flip_cont : ContDiffOn ℝ 1 H_flip Ω_flip := by
+      have hswap_cd : ContDiff ℝ 1 (fun z : Fin 2 → ℝ ↦ (![z 1, z 0] : Fin 2 → ℝ)) := by
+        rw [contDiff_pi]; intro i; fin_cases i <;> exact contDiff_apply ℝ (fun _ : Fin 2 ↦ ℝ) _
+      exact hH0_fi.2.1.comp hswap_cd.contDiffOn (fun _ hz ↦ hz)
+    have hpd_flip_eq : ∀ z ∈ Ω_flip,
+        fderiv ℝ H_flip z (Pi.single 0 1) = fderiv ℝ (H j0) ![z 1, z 0] (Pi.single 1 1) ∧
+          fderiv ℝ H_flip z (Pi.single 1 1) = fderiv ℝ (H j0) ![z 1, z 0] (Pi.single 0 1) := by
+      intro z hz
+      let L : (Fin 2 → ℝ) →L[ℝ] Fin 2 → ℝ :=
+        ContinuousLinearMap.pi ![ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 1,
+          ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 2 ↦ ℝ) 0]
+      have hL_apply : ∀ w : Fin 2 → ℝ, L w = ![w 1, w 0] := fun w ↦ by
+        ext i; fin_cases i <;> rfl
+      have hH_diff : DifferentiableAt ℝ (H j0) (L z) := by
+        rw [hL_apply]
+        exact (hH0_fi.2.1.differentiableOn one_ne_zero).differentiableAt (hΩ.mem_nhds hz)
+      have hfderiv : fderiv ℝ H_flip z = (fderiv ℝ (H j0) ![z 1, z 0]).comp L := by
+        have hcomp := (hH_diff.hasFDerivAt.comp z L.hasFDerivAt).fderiv
+        have hfun : H_flip = H j0 ∘ L := funext fun w ↦ by simp [H_flip, hL_apply w]
+        rw [hL_apply] at hcomp
+        rw [hfun]
+        exact hcomp
+      constructor
+      · rw [hfderiv, ContinuousLinearMap.comp_apply]
+        congr 1; rw [hL_apply]; ext i; fin_cases i <;> simp
+      · rw [hfderiv, ContinuousLinearMap.comp_apply]
+        congr 1; rw [hL_apply]; ext i; fin_cases i <;> simp
+    have hH_flip_orth : ∀ z ∈ Ω_flip,
+        fderiv ℝ H_flip z (Pi.single 0 1) * (-deriv fatBump (z 1)) +
+          fderiv ℝ H_flip z (Pi.single 1 1) * deriv fatBump (z 0) = 0 := by
+      intro z hz
+      have horth := hH0_orth ![z 1, z 0] hz
+      obtain ⟨h0, h1⟩ := hpd_flip_eq z hz
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at horth
+      rw [h0, h1]
+      linarith
+    have hpd1_flip := fatCantor_partialDeriv_zero_vanish hΩ_flip_open hΩ_flip_sub
+      hH_flip_cont hH_flip_orth
+    let A : Set ℝ := fatCantorSet ∩ Set.Ioo (-δ) δ
+    let S : Set (Fin 2 → ℝ) := Set.pi Set.univ fun _ ↦ A
+    have hS_sub : S ⊆ Ω := fun z hz ↦ hΩ_sub z (hz 0 (mem_univ 0)).2 (hz 1 (mem_univ 1)).2
+    have hS_diff : S ⊆ Ω \ W := by
+      intro z hz
+      refine ⟨hS_sub hz, fun hzW ↦ ?_⟩
+      have hne := (hWli z hzW).ne_zero j0
+      apply hne
+      ext j
+      rw [grad_apply, partialDeriv_apply]
+      change fderiv ℝ (H j0) z (Pi.single j 1) = 0
+      have hz_eq : z = ![z 0, z 1] := by ext i; fin_cases i <;> rfl
+      fin_cases j
+      · rw [hz_eq]; exact hpd0 (z 0) (hz 0 (mem_univ 0)) (z 1) (hz 1 (mem_univ 1))
+      · change fderiv ℝ (H j0) z (Pi.single 1 1) = 0
+        have hz_flip : ![z 1, z 0] ∈ Ω_flip := by
+          change ![z 0, z 1] ∈ Ω; rw [← hz_eq]; exact hS_sub hz
+        have h0_flip := (hpd_flip_eq ![z 1, z 0] hz_flip).1
+        have hz_back : ![![z 1, z 0] 1, ![z 1, z 0] 0] = z := by
+          ext i; fin_cases i <;> rfl
+        rw [hz_back] at h0_flip
+        rw [← h0_flip]
+        exact hpd1_flip (z 1) (hz 1 (mem_univ 1)) (z 0) (hz 0 (mem_univ 0))
+    have hS_pos : 0 < volume S := by
+      have hA_pos : 0 < (volume : Measure ℝ) A := volume_fatCantorSet_inter_Ioo_pos hδ
+      rw [show S = Set.pi Set.univ fun _ : Fin 2 ↦ A from rfl, volume_pi_pi]
+      simp only [Fin.prod_univ_two]
+      exact ENNReal.mul_pos hA_pos.ne' hA_pos.ne'
+    exact hS_pos.ne' (measure_mono_null hS_diff hW.measure_diff_eq_zero)
 
 end TheoremOne
 
@@ -709,9 +1018,9 @@ private lemma fin_three_ne_zero_of_sq_add {a b c : ℝ} (h : a ^ 2 + b ^ 2 + c ^
   apply h
   simp [ha, hb, hc]
 
-/-- **Corollary 1 coordinate formula (`\eqref{main-system-n=2}`)**: For `Φ = (φ, ψ)` and
+/-- **Corollary 1 coordinate formula (Eq. (5))**: For `Φ = (φ, ψ)` and
 `G = (f, g)`, `R(x) adj(DΦ(x)) G(Φ(x))` agrees with the explicit `2 × 2` cofactor system in
-`\eqref{main-system-n=2}`. -/
+Eq. (5). -/
 theorem corollaryOne_planar_formula (φ ψ f g R : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) :
     R x • ((coordJacobianMatrix (fun y ↦ ![φ y, ψ y]) x).adjugate *ᵥ
         ![f ![φ x, ψ x], g ![φ x, ψ x]]) =
@@ -722,10 +1031,10 @@ theorem corollaryOne_planar_formula (φ ψ f g R : (Fin 2 → ℝ) → ℝ) (x :
   simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hmat
   rw [hmat]
 
-/-- **Corollary 1 (, repaired via nonvanishing Jacobian)**:
+/-- **Corollary 1 (Eq. (5), repaired via nonvanishing Jacobian)**:
 If `φ, ψ, f, g` are `C^k` near `0` (`1 ≤ r ≤ k`), `φ 0 = 0`, `ψ 0 = 0`, `f 0 ^ 2 + g 0 ^ 2 ≠ 0`,
-and `det(D(φ, ψ)) ≠ 0` on a full-measure open subset `W ⊆ Ω`, then the planar system
-`\eqref{main-system-n=2}` is locally `C^r` integrable at `0`. -/
+and `det(D(φ, ψ)) ≠ 0` on a full-measure open subset `W ⊆ Ω`, then the planar system (5)
+is locally `C^r` integrable at `0`. -/
 theorem corollaryOne_planar_repaired_det
     {r k : ℕ∞ω} (hr : 1 ≤ r) (hrk : r ≤ k)
     {F : (Fin 2 → ℝ) → Fin 2 → ℝ} {φ ψ f g R : (Fin 2 → ℝ) → ℝ}
@@ -747,10 +1056,10 @@ theorem corollaryOne_planar_repaired_det
     hW hdet fun x hx ↦ ?_
   rw [hF x hx, ← corollaryOne_planar_formula]
 
-/-- **Corollary 1 (, repaired for real-analytic `(φ, ψ)`)**:
+/-- **Corollary 1 (Eq. (5), repaired for real-analytic `(φ, ψ)`)**:
 If `φ, ψ` are real-analytic and `(φ, ψ)` preserves dimension on `Ω`, `f, g` are `C^k` near `0`
-(`1 ≤ r ≤ k`), `φ 0 = 0`, `ψ 0 = 0`, and `f 0 ^ 2 + g 0 ^ 2 ≠ 0`, then the planar system
-`\eqref{main-system-n=2}` is locally `C^r` integrable at `0`. -/
+(`1 ≤ r ≤ k`), `φ 0 = 0`, `ψ 0 = 0`, and `f 0 ^ 2 + g 0 ^ 2 ≠ 0`, then the planar system (5)
+is locally `C^r` integrable at `0`. -/
 theorem corollaryOne_planar_repaired_analytic
     {r k : ℕ∞ω} (hr : 1 ≤ r) (hrk : r ≤ k)
     {F : (Fin 2 → ℝ) → Fin 2 → ℝ} {φ ψ f g R : (Fin 2 → ℝ) → ℝ}
@@ -778,6 +1087,7 @@ theorem corollaryOne_planar_repaired_analytic
 
 /-- The planar differential 1-form `f(u) dv - g(u) du` at `u : Fin 2 → ℝ`, evaluating on a single
 tangent vector `v 0` as `f u * v 0 1 - g u * v 0 0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def planarOneForm (f g : (Fin 2 → ℝ) → ℝ) (u : Fin 2 → ℝ) :
     (Fin 2 → ℝ) [⋀^Fin 1]→L[ℝ] ℝ :=
   ContinuousAlternatingMap.ofSubsingleton ℝ (Fin 2 → ℝ) ℝ (0 : Fin 1)

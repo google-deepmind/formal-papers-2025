@@ -317,8 +317,9 @@ theorem isSimple_toDigraph_of_nodup (I : MMCFSInstance) (hI : I.IsWellFormed)
   Finset.univ.filter fun e ↦ (I.edgeEquiv hI e).1 ∈ L
 
 theorem coe_edgeFinsetOfList (I : MMCFSInstance) (hI : I.IsWellFormed) (L : List ℕ) :
-    (I.edgeFinsetOfList hI L : Set (I.toDigraph hI).Edge) = I.edgeSetOfList hI L := by
-  ext e; simp [edgeFinsetOfList, edgeSetOfList]
+    (I.edgeFinsetOfList hI L : Set (I.toDigraph hI).Edge) = I.edgeSetOfList hI L :=
+  show (I.edgeFinsetOfList hI L : Set (I.toDigraph hI).Edge) = I.edgeSetOfList hI L from by
+    ext e; simp [edgeFinsetOfList, edgeSetOfList]
 
 theorem card_edgeFinsetOfList_le (I : MMCFSInstance) (hI : I.IsWellFormed) (L : List ℕ) :
     (I.edgeFinsetOfList hI L).card ≤ L.length := by
@@ -345,7 +346,8 @@ noncomputable def medCard (I : MMCFSInstance) : ℕ := by
 theorem medCard_eq (I : MMCFSInstance) (hI : I.IsWellFormed) :
     I.medCard = (I.toDigraph hI).medFinset.card := by
   classical
-  simp [medCard, hI]
+  change (if h : I.IsWellFormed then (I.toDigraph h).medFinset.card else 0) = _
+  simp [hI]
 
 /-- Minimum excess `μ(I) = min_{A feasible} (|A| - med(G))` over feasible MMCFS solutions on
 `I.toDigraph hI` (defined as `0` if `I` is not well-formed or admits no feasible solution). -/

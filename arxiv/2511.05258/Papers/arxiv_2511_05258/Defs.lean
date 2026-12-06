@@ -43,15 +43,15 @@ optimization and quantum entanglement* (`arXiv:2511.05258v2`).
 ## Source correspondence
 
 Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`):
-- `\label{eq.psdt}`, `\label{eq.thre}`: multipartite ambient dimension,
+- Eq. (1), `(Threshold)`: multipartite ambient dimension,
   real/Hermitian tensor spaces, rank-one product states, density matrices, and the white-noise
   interpolation line segment.
-- `\label{eq:P}`, `\label{exp.ref1}`: `Papers.arxiv_2511_05258.ConicTensorProgram`,
+- `(SDTO)`, Example 1: `Papers.arxiv_2511_05258.ConicTensorProgram`,
   `Papers.arxiv_2511_05258.thresholdProgram`.
-- `\label{eq.dmmr}`, `\label{eq.rmmr}`: `Papers.arxiv_2511_05258.DichotomyTree`,
+- Eq. (19a–g), Eq. (18a–g): `Papers.arxiv_2511_05258.DichotomyTree`,
   `Papers.arxiv_2511_05258.DichotomyTree.leftSpine`.
-- `\label{eq.mcccs}`: `Papers.arxiv_2511_05258.IntervalBox`, underestimators and overestimators.
-- Section `\label{sec.rel4}`: `Papers.arxiv_2511_05258.BaseFactor`,
+- Eq. (23a–d): `Papers.arxiv_2511_05258.IntervalBox`, underestimators and overestimators.
+- Section 4.1.4: `Papers.arxiv_2511_05258.BaseFactor`,
   `Papers.arxiv_2511_05258.ExtFactor`, `Papers.arxiv_2511_05258.FactorAtom`.
 
 ## Formalization Notes
@@ -59,7 +59,7 @@ Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder Kronecker
 
@@ -71,7 +71,7 @@ namespace Papers.arxiv_2511_05258
 def ambientDim {m : ℕ} (d : Fin m → ℕ) : ℕ := ∏ k : Fin m, d k
 
 /-- Definitional formula for `Papers.arxiv_2511_05258.ambientDim`. -/
-lemma ambientDim_def {m : ℕ} (d : Fin m → ℕ) : ambientDim d = ∏ k : Fin m, d k := rfl
+lemma ambientDim_def {m : ℕ} (d : Fin m → ℕ) : ambientDim d = ∏ k : Fin m, d k := by rfl
 
 /-- Cardinality of the multipartite index type `∀ k : Fin m, Fin (d k)` equals `ambientDim d`. -/
 lemma card_tensorIdx_eq {m : ℕ} (d : Fin m → ℕ) :
@@ -108,16 +108,16 @@ theorem nonempty_tensorIdx {m : ℕ} {d : Fin m → ℕ} (hd : ∀ k, 0 < d k) :
 /-! ### Density matrices and compactness -/
 
 /-- Set of density matrices `𝒟^n = {ρ ∈ ℍ^n | ρ succeq 0 ∧ tr(ρ) = 1}` on index type `n`. -/
-def densitySet (n : Type*) [Fintype n] : Set (Matrix.HermFrobenius n) :=
+@[expose] def densitySet (n : Type*) [Fintype n] : Set (Matrix.HermFrobenius n) :=
   {ρ | ρ.toMatrix.PosSemidef ∧ ρ.toMatrix.trace = 1}
 
 /-- Definitional characterization of `Papers.arxiv_2511_05258.densitySet`. -/
 lemma densitySet_def (n : Type*) [Fintype n] :
-    densitySet n = {ρ | ρ.toMatrix.PosSemidef ∧ ρ.toMatrix.trace = 1} := rfl
+    densitySet n = {ρ | ρ.toMatrix.PosSemidef ∧ ρ.toMatrix.trace = 1} := by rfl
 
 /-- Membership in `densitySet n` means positive semidefiniteness and unit trace. -/
 @[simp, grind =] lemma mem_densitySet_iff {n : Type*} [Fintype n] {ρ : Matrix.HermFrobenius n} :
-    ρ ∈ densitySet n ↔ ρ.toMatrix.PosSemidef ∧ ρ.toMatrix.trace = 1 := .rfl
+    ρ ∈ densitySet n ↔ ρ.toMatrix.PosSemidef ∧ ρ.toMatrix.trace = 1 := by exact .rfl
 
 /-- `Papers.arxiv_2511_05258.densitySet n` is convex. -/
 theorem convex_densitySet (n : Type*) [Fintype n] : Convex ℝ (densitySet n) := by
@@ -171,19 +171,19 @@ theorem isCompact_densitySet (n : Type*) [Fintype n] : IsCompact (densitySet n) 
 
 /-- Diagonal matrix `d⁻¹ • I` representing the maximally mixed (white-noise) state when
 `0 < ambientDim d`. -/
-noncomputable def maximallyMixedState {m : ℕ} (d : Fin m → ℕ) : HermTensorSpace d :=
+@[expose] noncomputable def maximallyMixedState {m : ℕ} (d : Fin m → ℕ) : HermTensorSpace d :=
   ((ambientDim d : ℝ)⁻¹) • Matrix.HermFrobenius.ofIsHermitian
     (1 : Matrix (TensorIdx d) (TensorIdx d) ℂ) Matrix.isHermitian_one
 
 /-- Definitional formula for `Papers.arxiv_2511_05258.maximallyMixedState`. -/
 lemma maximallyMixedState_def {m : ℕ} (d : Fin m → ℕ) :
     maximallyMixedState d = ((ambientDim d : ℝ)⁻¹) • Matrix.HermFrobenius.ofIsHermitian
-      (1 : Matrix (TensorIdx d) (TensorIdx d) ℂ) Matrix.isHermitian_one := rfl
+      (1 : Matrix (TensorIdx d) (TensorIdx d) ℂ) Matrix.isHermitian_one := by rfl
 
 /-- Matrix representation of `Papers.arxiv_2511_05258.maximallyMixedState d`. -/
 @[simp, grind =] lemma toMatrix_maximallyMixedState {m : ℕ} (d : Fin m → ℕ) :
     (maximallyMixedState d).toMatrix =
-      ((ambientDim d : ℝ)⁻¹ : ℝ) • (1 : Matrix (TensorIdx d) (TensorIdx d) ℂ) := rfl
+      ((ambientDim d : ℝ)⁻¹ : ℝ) • (1 : Matrix (TensorIdx d) (TensorIdx d) ℂ) := by rfl
 
 /-- When all subsystem dimensions are positive, `maximallyMixedState d` is a density matrix. -/
 theorem maximallyMixedState_mem_densitySet {m : ℕ} {d : Fin m → ℕ} (hd : ∀ k, 0 < d k) :
@@ -254,7 +254,7 @@ noncomputable def realProdTensor {m : ℕ} {d : Fin m → ℕ}
 /-- Definitional formula for `Papers.arxiv_2511_05258.realProdTensor`. -/
 lemma realProdTensor_def {m : ℕ} {d : Fin m → ℕ} (x : ∀ k, EuclideanSpace ℝ (Fin (d k))) :
     (realProdTensor x).toMatrix =
-      Matrix.piKronecker fun k ↦ (Matrix.SymmFrobenius.outerSelf (x k)).toMatrix := rfl
+      Matrix.piKronecker fun k ↦ (Matrix.SymmFrobenius.outerSelf (x k)).toMatrix := by rfl
 
 /-- Entrywise formula for `Papers.arxiv_2511_05258.realProdTensor`. -/
 @[simp, grind =] lemma toMatrix_realProdTensor_apply {m : ℕ} {d : Fin m → ℕ}
@@ -325,7 +325,7 @@ noncomputable def hermProdTensor {m : ℕ} {d : Fin m → ℕ}
 /-- Definitional formula for `Papers.arxiv_2511_05258.hermProdTensor`. -/
 lemma hermProdTensor_def {m : ℕ} {d : Fin m → ℕ} (x : ∀ k, EuclideanSpace ℂ (Fin (d k))) :
     (hermProdTensor x).toMatrix =
-      Matrix.piKronecker fun k ↦ (Matrix.HermFrobenius.outerSelf (x k)).toMatrix := rfl
+      Matrix.piKronecker fun k ↦ (Matrix.HermFrobenius.outerSelf (x k)).toMatrix := by rfl
 
 /-- Entrywise formula for `Papers.arxiv_2511_05258.hermProdTensor`. -/
 @[simp, grind =] lemma toMatrix_hermProdTensor_apply {m : ℕ} {d : Fin m → ℕ}
@@ -382,7 +382,7 @@ noncomputable def hermDensityProd {m : ℕ} {d : Fin m → ℕ}
 /-- Definitional formula for `Papers.arxiv_2511_05258.hermDensityProd`. -/
 lemma hermDensityProd_def {m : ℕ} {d : Fin m → ℕ}
     (X : ∀ k, Matrix.HermFrobenius (Fin (d k))) :
-    (hermDensityProd X).toMatrix = Matrix.piKronecker fun k ↦ (X k).toMatrix := rfl
+    (hermDensityProd X).toMatrix = Matrix.piKronecker fun k ↦ (X k).toMatrix := by rfl
 
 /-- Entrywise formula for `Papers.arxiv_2511_05258.hermDensityProd`. -/
 @[simp, grind =] lemma toMatrix_hermDensityProd_apply {m : ℕ} {d : Fin m → ℕ}
@@ -430,7 +430,7 @@ inductive DichotomyTree : ℕ → Type
 namespace DichotomyTree
 
 /-- Local index type associated with a subtree `t : DichotomyTree m` and dimension vector `d`. -/
-def Idx {m : ℕ} (d : Fin m → ℕ) : DichotomyTree m → Type
+@[expose] def Idx {m : ℕ} (d : Fin m → ℕ) : DichotomyTree m → Type
   | .leaf k => Fin (d k)
   | .node l r => Idx d l × Idx d r
 
@@ -448,23 +448,23 @@ instance instDecidableEqIdx {m : ℕ} (d : Fin m → ℕ) (t : DichotomyTree m) 
   | .node l r => @instDecidableEqProd _ _ (instDecidableEqIdx d l) (instDecidableEqIdx d r)
 
 /-- Post-order list of subsystem leaf indices occurring in `t`. -/
-def leafList {m : ℕ} : DichotomyTree m → List (Fin m)
+@[expose] def leafList {m : ℕ} : DichotomyTree m → List (Fin m)
   | .leaf k => [k]
   | .node l r => l.leafList ++ r.leafList
 
 /-- Total number of nodes (leaves and internal nodes) in `t`. -/
-def nodeCount {m : ℕ} : DichotomyTree m → ℕ
+@[expose] def nodeCount {m : ℕ} : DichotomyTree m → ℕ
   | .leaf _ => 1
   | .node l r => 1 + l.nodeCount + r.nodeCount
 
 /-- Height (depth) of a dichotomy tree `t` (leaves have depth `0`). -/
-def depth {m : ℕ} : DichotomyTree m → ℕ
+@[expose] def depth {m : ℕ} : DichotomyTree m → ℕ
   | .leaf _ => 0
   | .node l r => 1 + max l.depth r.depth
 
 /-- Left-associative path dichotomy tree `((0 ⊗ 1) ⊗ 2) ... ⊗ k` on the first `k + 1` modes
 (representing the recursive `RMMR` factorization order). -/
-def leftSpine {m : ℕ} : (k : ℕ) → k < m → DichotomyTree m
+@[expose] def leftSpine {m : ℕ} : (k : ℕ) → k < m → DichotomyTree m
   | 0, hm => .leaf ⟨0, hm⟩
   | k + 1, hm => .node (leftSpine k (Nat.lt_of_succ_lt hm)) (.leaf ⟨k + 1, hm⟩)
 
@@ -496,87 +496,87 @@ relaxations and spatial branch-and-bound. -/
 namespace IntervalBox
 
 /-- Canonical `[0, 1]` interval for diagonal entries of density matrices. -/
-def unitBox : IntervalBox where
+@[expose] def unitBox : IntervalBox where
   lo := 0
   hi := 1
 
 /-- Canonical `[-1, 1]` interval for off-diagonal real/imaginary entries of density matrices. -/
-def symmUnitBox : IntervalBox where
+@[expose] def symmUnitBox : IntervalBox where
   lo := -1
   hi := 1
 
 /-- Degenerate `[0, 0]` interval for diagonal imaginary entries of Hermitian matrices. -/
-def zeroBox : IntervalBox where
+@[expose] def zeroBox : IntervalBox where
   lo := 0
   hi := 0
 
-@[simp] lemma lo_unitBox : unitBox.lo = 0 := rfl
-@[simp] lemma hi_unitBox : unitBox.hi = 1 := rfl
-@[simp] lemma lo_symmUnitBox : symmUnitBox.lo = -1 := rfl
-@[simp] lemma hi_symmUnitBox : symmUnitBox.hi = 1 := rfl
-@[simp] lemma lo_zeroBox : zeroBox.lo = 0 := rfl
-@[simp] lemma hi_zeroBox : zeroBox.hi = 0 := rfl
+@[simp] lemma lo_unitBox : unitBox.lo = 0 := by rfl
+@[simp] lemma hi_unitBox : unitBox.hi = 1 := by rfl
+@[simp] lemma lo_symmUnitBox : symmUnitBox.lo = -1 := by rfl
+@[simp] lemma hi_symmUnitBox : symmUnitBox.hi = 1 := by rfl
+@[simp] lemma lo_zeroBox : zeroBox.lo = 0 := by rfl
+@[simp] lemma hi_zeroBox : zeroBox.hi = 0 := by rfl
 
 /-- Membership predicate `lo ≤ x ∧ x ≤ hi` in an `IntervalBox`. -/
-def mem (B : IntervalBox) (x : ℝ) : Prop := B.lo ≤ x ∧ x ≤ B.hi
+@[expose] def mem (B : IntervalBox) (x : ℝ) : Prop := B.lo ≤ x ∧ x ≤ B.hi
 
 /-- Definitional formula for `IntervalBox.mem`. -/
-lemma mem_def (B : IntervalBox) (x : ℝ) : B.mem x = (B.lo ≤ x ∧ x ≤ B.hi) := rfl
+lemma mem_def (B : IntervalBox) (x : ℝ) : B.mem x = (B.lo ≤ x ∧ x ≤ B.hi) := by rfl
 
 /-- Characterization of `IntervalBox.mem`. -/
 @[simp, grind =] lemma mem_iff (B : IntervalBox) (x : ℝ) :
-    B.mem x ↔ B.lo ≤ x ∧ x ≤ B.hi := .rfl
+    B.mem x ↔ B.lo ≤ x ∧ x ≤ B.hi := by exact .rfl
 
 /-- Membership in `B` implies `B.lo ≤ B.hi`. -/
 theorem lo_le_hi_of_mem {B : IntervalBox} {x : ℝ} (hx : B.mem x) : B.lo ≤ B.hi :=
   hx.1.trans hx.2
 
 /-- Splits `B` at `p` into the left sub-box `[B.lo, p]`. -/
-def splitLeft (B : IntervalBox) (p : ℝ) : IntervalBox := ⟨B.lo, p⟩
+@[expose] def splitLeft (B : IntervalBox) (p : ℝ) : IntervalBox := ⟨B.lo, p⟩
 
 /-- Splits `B` at `p` into the right sub-box `[p, B.hi]`. -/
-def splitRight (B : IntervalBox) (p : ℝ) : IntervalBox := ⟨p, B.hi⟩
+@[expose] def splitRight (B : IntervalBox) (p : ℝ) : IntervalBox := ⟨p, B.hi⟩
 
-@[simp] lemma lo_splitLeft (B : IntervalBox) (p : ℝ) : (B.splitLeft p).lo = B.lo := rfl
-@[simp] lemma hi_splitLeft (B : IntervalBox) (p : ℝ) : (B.splitLeft p).hi = p := rfl
-@[simp] lemma lo_splitRight (B : IntervalBox) (p : ℝ) : (B.splitRight p).lo = p := rfl
-@[simp] lemma hi_splitRight (B : IntervalBox) (p : ℝ) : (B.splitRight p).hi = B.hi := rfl
+@[simp] lemma lo_splitLeft (B : IntervalBox) (p : ℝ) : (B.splitLeft p).lo = B.lo := by rfl
+@[simp] lemma hi_splitLeft (B : IntervalBox) (p : ℝ) : (B.splitLeft p).hi = p := by rfl
+@[simp] lemma lo_splitRight (B : IntervalBox) (p : ℝ) : (B.splitRight p).lo = p := by rfl
+@[simp] lemma hi_splitRight (B : IntervalBox) (p : ℝ) : (B.splitRight p).hi = B.hi := by rfl
 
 /-- First McCormick affine underestimator `B_2.hi * x + B_1.hi * y - B_1.hi * B_2.hi`. -/
-def underEstUpper (B₁ B₂ : IntervalBox) (x y : ℝ) : ℝ :=
+@[expose] def underEstUpper (B₁ B₂ : IntervalBox) (x y : ℝ) : ℝ :=
   B₂.hi * x + B₁.hi * y - B₁.hi * B₂.hi
 
 /-- Second McCormick affine underestimator `B_2.lo * x + B_1.lo * y - B_1.lo * B_2.lo`. -/
-def underEstLower (B₁ B₂ : IntervalBox) (x y : ℝ) : ℝ :=
+@[expose] def underEstLower (B₁ B₂ : IntervalBox) (x y : ℝ) : ℝ :=
   B₂.lo * x + B₁.lo * y - B₁.lo * B₂.lo
 
 /-- First McCormick affine overestimator `B_2.lo * x + B_1.hi * y - B_1.hi * B_2.lo`. -/
-def overEstLeft (B₁ B₂ : IntervalBox) (x y : ℝ) : ℝ :=
+@[expose] def overEstLeft (B₁ B₂ : IntervalBox) (x y : ℝ) : ℝ :=
   B₂.lo * x + B₁.hi * y - B₁.hi * B₂.lo
 
 /-- Second McCormick affine overestimator `B_2.hi * x + B_1.lo * y - B_1.lo * B_2.hi`. -/
-def overEstRight (B₁ B₂ : IntervalBox) (x y : ℝ) : ℝ :=
+@[expose] def overEstRight (B₁ B₂ : IntervalBox) (x y : ℝ) : ℝ :=
   B₂.hi * x + B₁.lo * y - B₁.lo * B₂.hi
 
 lemma underEstUpper_def (B₁ B₂ : IntervalBox) (x y : ℝ) :
-    underEstUpper B₁ B₂ x y = B₂.hi * x + B₁.hi * y - B₁.hi * B₂.hi := rfl
+    underEstUpper B₁ B₂ x y = B₂.hi * x + B₁.hi * y - B₁.hi * B₂.hi := by rfl
 
 lemma underEstLower_def (B₁ B₂ : IntervalBox) (x y : ℝ) :
-    underEstLower B₁ B₂ x y = B₂.lo * x + B₁.lo * y - B₁.lo * B₂.lo := rfl
+    underEstLower B₁ B₂ x y = B₂.lo * x + B₁.lo * y - B₁.lo * B₂.lo := by rfl
 
 lemma overEstLeft_def (B₁ B₂ : IntervalBox) (x y : ℝ) :
-    overEstLeft B₁ B₂ x y = B₂.lo * x + B₁.hi * y - B₁.hi * B₂.lo := rfl
+    overEstLeft B₁ B₂ x y = B₂.lo * x + B₁.hi * y - B₁.hi * B₂.lo := by rfl
 
 lemma overEstRight_def (B₁ B₂ : IntervalBox) (x y : ℝ) :
-    overEstRight B₁ B₂ x y = B₂.hi * x + B₁.lo * y - B₁.lo * B₂.hi := rfl
+    overEstRight B₁ B₂ x y = B₂.hi * x + B₁.lo * y - B₁.lo * B₂.hi := by rfl
 
 /-- Pair of affine underestimators for `x * y` over `B₁ × B₂`. -/
-def underPair (B₁ B₂ : IntervalBox) (x y : ℝ) : Fin 2 → ℝ
+@[expose] def underPair (B₁ B₂ : IntervalBox) (x y : ℝ) : Fin 2 → ℝ
   | 0 => underEstUpper B₁ B₂ x y
   | 1 => underEstLower B₁ B₂ x y
 
 /-- Pair of affine overestimators for `x * y` over `B₁ × B₂`. -/
-def overPair (B₁ B₂ : IntervalBox) (x y : ℝ) : Fin 2 → ℝ
+@[expose] def overPair (B₁ B₂ : IntervalBox) (x y : ℝ) : Fin 2 → ℝ
   | 0 => overEstLeft B₁ B₂ x y
   | 1 => overEstRight B₁ B₂ x y
 
@@ -649,13 +649,13 @@ inductive FactorAtom (N : Type*) : Type _
 /-! ### White-noise interpolation and concrete intended-domain witnesses -/
 
 /-- White-noise interpolated state $\rho(z; \phi, I) = (I / \bar{d} - \phi) z + \phi$. -/
-noncomputable def interpolatedState {m : ℕ} {d : Fin m → ℕ} (φ : HermTensorSpace d) (z : ℝ) :
-    HermTensorSpace d :=
+@[expose] noncomputable def interpolatedState {m : ℕ} {d : Fin m → ℕ} (φ : HermTensorSpace d)
+    (z : ℝ) : HermTensorSpace d :=
   z • (maximallyMixedState d - φ) + φ
 
 /-- Definitional formula for `Papers.arxiv_2511_05258.interpolatedState`. -/
 lemma interpolatedState_def {m : ℕ} {d : Fin m → ℕ} (φ : HermTensorSpace d) (z : ℝ) :
-    interpolatedState φ z = z • (maximallyMixedState d - φ) + φ := rfl
+    interpolatedState φ z = z • (maximallyMixedState d - φ) + φ := by rfl
 
 /-- White-noise interpolation preserves unit trace when `φ` is a density matrix and all local
 dimensions are positive. -/
@@ -668,7 +668,7 @@ theorem trace_interpolatedState {m : ℕ} {d : Fin m → ℕ} (hd : ∀ k, 0 < d
 
 /-- Conic program `(Threshold)` formulated as an `SDTO` instance over `ℝ` (`coneZ = [0, ∞)`) and
 a target tensor cone `K_H` in `HermTensorSpace d`. -/
-noncomputable def thresholdProgram {m : ℕ} {d : Fin m → ℕ}
+@[expose] noncomputable def thresholdProgram {m : ℕ} {d : Fin m → ℕ}
     (K : ProperCone ℝ (HermTensorSpace d)) (φ : HermTensorSpace d) :
     ConicTensorProgram ℝ (HermTensorSpace d) where
   coneZ := ProperCone.positive ℝ ℝ
@@ -699,12 +699,12 @@ noncomputable def ghzVec (m : ℕ) : EuclideanSpace ℂ (TensorIdx (fun _ : Fin 
 /-- Definitional formula for `Papers.arxiv_2511_05258.ghzVec`. -/
 lemma ghzVec_def (m : ℕ) :
     ghzVec m = WithLp.toLp 2 (fun σ : TensorIdx (fun _ : Fin m ↦ 2) ↦
-      if (∀ k, σ k = 0) ∨ (∀ k, σ k = 1) then (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) else 0) := rfl
+      if (∀ k, σ k = 0) ∨ (∀ k, σ k = 1) then (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) else 0) := by rfl
 
 /-- Evaluation of `(ghzVec m).ofLp σ`. -/
 @[simp, grind =] lemma ghzVec_apply (m : ℕ) (σ : TensorIdx (fun _ : Fin m ↦ 2)) :
     (ghzVec m).ofLp σ =
-      if (∀ k, σ k = 0) ∨ (∀ k, σ k = 1) then (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) else 0 := rfl
+      if (∀ k, σ k = 0) ∨ (∀ k, σ k = 1) then (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) else 0 := by rfl
 
 /-- Multi-qubit GHZ density matrix $|GHZ_m\rangle\langle GHZ_m|$ (`m ≥ 1`). -/
 noncomputable def ghzState (m : ℕ) : HermTensorSpace (fun _ : Fin m ↦ 2) :=
@@ -712,7 +712,7 @@ noncomputable def ghzState (m : ℕ) : HermTensorSpace (fun _ : Fin m ↦ 2) :=
 
 /-- Definitional formula for `Papers.arxiv_2511_05258.ghzState`. -/
 lemma ghzState_def (m : ℕ) :
-    ghzState m = Matrix.HermFrobenius.outerSelf (ghzVec m) := rfl
+    ghzState m = Matrix.HermFrobenius.outerSelf (ghzVec m) := by rfl
 
 /-- Bipartite Bell state (`m = 2`) as the 2-qubit GHZ state. -/
 noncomputable abbrev bellState : HermTensorSpace (fun _ : Fin 2 ↦ 2) := ghzState 2
@@ -756,7 +756,7 @@ def tripartiteDichotomyTree : DichotomyTree 3 :=
 
 /-- Non-degenerate bipartite SDP-relaxed `Threshold` conic program instance on `bellState`
 over `ProperCone.hermPsdCone`. -/
-noncomputable def bellThresholdProgram :
+@[expose] noncomputable def bellThresholdProgram :
     ConicTensorProgram ℝ (HermTensorSpace (fun _ : Fin 2 ↦ 2)) :=
   thresholdProgram (ProperCone.hermPsdCone _) bellState
 
@@ -766,7 +766,7 @@ def rltExampleAtoms : List (FactorAtom (Fin 3)) :=
   [.pos 0, .subFromId 1, .traceTransposeSubOne 2]
 
 lemma rltExampleAtoms_def :
-    rltExampleAtoms = [.pos 0, .subFromId 1, .traceTransposeSubOne 2] := rfl
+    rltExampleAtoms = [.pos 0, .subFromId 1, .traceTransposeSubOne 2] := by rfl
 
 /-- Intended-domain sanity check: `tripartiteDichotomyTree` has `5` nodes, depth `2`, covers all
 `3` modes, `bellState ∈ densitySet`, `rltExampleAtoms.length = 3`, and `unitBox`/`symmUnitBox`
@@ -783,5 +783,20 @@ theorem witness_check_defs :
   · simp [tripartiteDichotomyTree, DichotomyTree.leftSpine, DichotomyTree.leafList]
   · simp only [IntervalBox.mem_iff, IntervalBox.unitBox]; norm_num
   · simp only [IntervalBox.mem_iff, IntervalBox.symmUnitBox]; norm_num
+
+attribute [nolint defsWithUnderscore]
+  ambientDim TensorIdx RealTensorSpace HermTensorSpace densitySet maximallyMixedState
+  realProdTensor hermProdTensor hermDensityProd ConicTensorProgram.coneZ
+  ConicTensorProgram.coneT ConicTensorProgram.linMap ConicTensorProgram.offset
+  ConicTensorProgram.cost instDecidableEqDichotomyTree instDecidableEqDichotomyTree.decEq
+  DichotomyTree.Idx DichotomyTree.instFintypeIdx DichotomyTree.instDecidableEqIdx
+  DichotomyTree.leafList DichotomyTree.nodeCount DichotomyTree.depth DichotomyTree.leftSpine
+  IntervalBox.lo IntervalBox.hi IntervalBox.unitBox IntervalBox.symmUnitBox IntervalBox.zeroBox
+  IntervalBox.mem IntervalBox.splitLeft IntervalBox.splitRight IntervalBox.underEstUpper
+  IntervalBox.underEstLower IntervalBox.overEstLeft IntervalBox.overEstRight IntervalBox.underPair
+  IntervalBox.overPair instDecidableEqBaseFactor instDecidableEqBaseFactor.decEq
+  instDecidableEqExtFactor instDecidableEqExtFactor.decEq instDecidableEqFactorAtom
+  instDecidableEqFactorAtom.decEq interpolatedState thresholdProgram ghzVec ghzState bellState
+  tripartiteDichotomyTree bellThresholdProgram rltExampleAtoms
 
 end Papers.arxiv_2511_05258

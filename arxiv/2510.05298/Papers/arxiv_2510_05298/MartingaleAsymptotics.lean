@@ -23,25 +23,25 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 # Martingale Asymptotics and Regime Bounds for Growth and Hopf-Square Chains
 
 Formalizes the martingale construction and almost-sure asymptotic theorems of Snyder
-(`arXiv:2510.05298`) for the generalized pure-growth Markov chain $X_n^\alpha$ and the
+(`arXiv:2510.05298v1`) for the generalized pure-growth Markov chain $X_n^\alpha$ and the
 Hopf-square Markov chain $X_n$ with $\alpha(i) = q^i / (q^i + 1)$:
 
-1. **Compensator & Martingales (`\ref{thm:Mart}`, `\ref{eq:Y_n}`)**: defines the compensator
+1. **Compensator & Martingales (Theorem 8, Eq. (10))**: defines the compensator
    sum $\tilde{h}(x) = \sum_{i=0}^{x-1} \alpha(i)/(1 - \alpha(i))$ and proves that
    $Y_n^\alpha = X_n^\alpha - n + \tilde{h}(X_n^\alpha)$ and
    $Y_n = X_n - n + (1 - q^{X_n})/(1 - q)$ are martingales with respect to the natural
    filtration of the chain.
-2. **Supercritical Upper Bound (`\ref{thm:q>1}`)**: for $q > 1$, uses optional-stopping mean
+2. **Supercritical Upper Bound (Theorem 10)**: for $q > 1$, uses optional-stopping mean
    conservation $\mathbb{E}[Y_n] = 0$, Markov's inequality, and Borel–Cantelli to prove
    $X_n \le C \ln n$ eventually almost surely.
-3. **Subcritical Convergence & Lower Bound (`\ref{thm:q<1}`)**: for $0 < q < 1$, uses
-   Azuma–Hoeffding concentration (`\ref{eq:Azuma}`) and Borel–Cantelli to prove
-   $X_n \ge n - n^{3/4} - (1 - q)^{-1}$ eventually a.s., establishes uniform $L^2$ and $L^1$
-   boundedness of $Y_n$ via the increment variance identity
+3. **Subcritical Convergence & Lower Bound (Theorem 11)**: for $0 < q < 1$, uses
+   Azuma–Hoeffding concentration (Eq. (12)) and Borel–Cantelli to prove
+   $X_n \ge n - n^{1/2 + \delta} - (1 - q)^{-1}$ eventually a.s. for any $\delta > 0$,
+   establishes uniform $L^2$ and $L^1$ boundedness of $Y_n$ via the increment variance identity
    $\mathbb{E}[(Y_{n+1} - Y_n)^2] = \mathbb{E}[q^{X_n}]$, applies Doob's martingale convergence
    theorem to obtain a measurable limit $Y$ with $X_n - n \to Y$ a.s. and $X_n \ge n - C$
    eventually a.s., and records the pathwise vs. deterministic quantifier distinction.
-4. **Generalized Chain Asymptotics (`\ref{thm:gen}`)**: establishes the left inverse
+4. **Generalized Chain Asymptotics (Theorem 12)**: establishes the left inverse
    $\tilde{h}^{-1}$ on $\mathbb{N}$, the upper bound $X_n^\alpha \le \tilde{h}^{-1}(n^{2+\delta})$
    eventually a.s., and the almost-sure convergence $X_n^\alpha - n \to Y^\alpha$ under bounded
    expected compensator increments and a.s. convergence of $\tilde{h}(X_n^\alpha)$.
@@ -56,7 +56,8 @@ Hopf-square Markov chain $X_n$ with $\alpha(i) = q^i / (q^i + 1)$:
   `hopfChain_subcritical_azuma_lower_bound`, `hopfChain_subcritical_tendsto_atTop`,
   `hopfMartingale_sq_integral_succ`, `hopfMartingale_sq_integral_eq`,
   `hopfChain_subcritical_convergence`, `hopfChain_subcritical_lower_bound`,
-  `hopfChain_not_ae_uniform_lower_bound`, `hopfChain_intro_asymptotics`.
+  `hopfChain_not_ae_deterministic_C_lower_bound`, `hopfChain_not_ae_uniform_lower_bound`,
+  `hopfChain_intro_asymptotics`.
 * Generalized chain asymptotics: `compensatorInv`, `compensatorInv_compensatorSum`,
   `growthChain_compensatorSum_upper_bound`, `growthChain_general_upper_bound`,
   `growthMartingale_sq_integral_succ`, `growthMartingale_sq_integral_eq`,
@@ -64,20 +65,20 @@ Hopf-square Markov chain $X_n$ with $\alpha(i) = q^i / (q^i + 1)$:
 
 ## Source correspondence (`Hopf-Square.tex`)
 
-* Introduction Theorem (lines 177–183): `hopfChain_intro_asymptotics`.
-* `\label{thm:Mart}` & `\label{eq:Y_n}` (lines 380–413, 642–652): `compensatorSum`,
+* Introduction Theorem (Theorem 2, lines 177–183): `hopfChain_intro_asymptotics`.
+* Theorem 8 & Eq. (9) / Corollary 9 & Eq. (10) (lines 380–413, 642–652): `compensatorSum`,
   `growthMartingale`, `martingale_growthMartingale`, `hopfMartingale`,
   `martingale_hopfMartingale`.
-* `\label{thm:q>1}` (lines 418–422, 654–684): `hopfChain_supercritical_upper_bound`.
-* `\label{thm:q<1}` & `\label{eq:Azuma}` (lines 424–434, 686–771):
+* Theorem 10 (lines 418–422, 654–684): `hopfChain_supercritical_upper_bound`.
+* Theorem 11 & Eq. (12) (lines 424–434, 686–771):
   `hopfChain_subcritical_azuma_lower_bound`, `hopfChain_subcritical_convergence`,
   `hopfChain_subcritical_lower_bound`, `hopfChain_not_ae_uniform_lower_bound`.
-* `\label{thm:gen}` (lines 438–451, 773–798): `compensatorInv`,
+* Theorem 12 (lines 438–451, 773–798): `compensatorInv`,
   `growthChain_compensatorSum_upper_bound`, `growthChain_general_upper_bound`,
   `growthChain_general_lower_asymptotics`.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2510_05298
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
@@ -85,12 +86,12 @@ open scoped ENNReal NNReal BigOperators Topology
 
 namespace HopfSquare
 
-/-! ### 1. Compensator sum and martingale theorems (`\ref{thm:Mart}`, `\ref{eq:Y_n}`) -/
+/-! ### 1. Compensator sum and martingale theorems (Theorem 8, Corollary 9 / Eq. (10)) -/
 
 section Martingales
 
 /-- Compensator sum `\tilde{h}(x) = ∑_{i=0}^{x-1} α(i) / (1 - α(i))` for `X_n^α`. -/
-noncomputable def compensatorSum (α : ℕ → ℝ) (x : ℕ) : ℝ :=
+@[expose] noncomputable def compensatorSum (α : ℕ → ℝ) (x : ℕ) : ℝ :=
   ∑ i ∈ Finset.range x, α i / (1 - α i)
 
 theorem compensatorSum_def (α : ℕ → ℝ) (x : ℕ) :
@@ -147,8 +148,9 @@ theorem one_step_compensator_drift {α : ℕ → ℝ} {x : ℕ} (hx : α x ≠ 1
   field_simp [h1]
   ring
 
-/-- Martingale process `Y_n^α = X_n^α - n + compensatorSum α (X_n^α)` (`\ref{eq:Y_n^alpha}`). -/
-noncomputable def growthMartingale (α : ℕ → ℝ) {Ω : Type*} (X : ℕ → Ω → ℕ) (n : ℕ) (ω : Ω) : ℝ :=
+/-- Martingale process `Y_n^α = X_n^α - n + compensatorSum α (X_n^α)` (Eq. (9)). -/
+@[expose] noncomputable def growthMartingale (α : ℕ → ℝ) {Ω : Type*} (X : ℕ → Ω → ℕ)
+    (n : ℕ) (ω : Ω) : ℝ :=
   (X n ω : ℝ) - (n : ℝ) + compensatorSum α (X n ω)
 
 theorem growthMartingale_def (α : ℕ → ℝ) {Ω : Type*} (X : ℕ → Ω → ℕ) :
@@ -158,8 +160,9 @@ theorem growthMartingale_def (α : ℕ → ℝ) {Ω : Type*} (X : ℕ → Ω →
     (n : ℕ) (ω : Ω) :
     growthMartingale α X n ω = (X n ω : ℝ) - (n : ℝ) + compensatorSum α (X n ω) := rfl
 
-/-- Martingale process `Y_n = X_n - n + (1 - q^{X_n}) / (1 - q)` (`\ref{eq:Y_n}`). -/
-noncomputable def hopfMartingale (q : ℝ) {Ω : Type*} (X : ℕ → Ω → ℕ) (n : ℕ) (ω : Ω) : ℝ :=
+/-- Martingale process `Y_n = X_n - n + (1 - q^{X_n}) / (1 - q)` (Eq. (10)). -/
+@[expose] noncomputable def hopfMartingale (q : ℝ) {Ω : Type*} (X : ℕ → Ω → ℕ)
+    (n : ℕ) (ω : Ω) : ℝ :=
   (X n ω : ℝ) - (n : ℝ) + (1 - q ^ (X n ω)) / (1 - q)
 
 theorem hopfMartingale_def (q : ℝ) {Ω : Type*} (X : ℕ → Ω → ℕ) :
@@ -236,7 +239,7 @@ private lemma condExp_growthMartingale_step {α : ℕ → ℝ} {hα : ∀ i, α 
   push_cast at hdrift ⊢
   linarith
 
-/-- **Theorem `\ref{thm:Mart}`**: for any pure-growth Markov chain `X` with `α i ∈ [0, 1)` for all
+/-- **Theorem 8**: for any pure-growth Markov chain `X` with `α i ∈ [0, 1)` for all
 `i`, `growthMartingale α X` is a martingale with respect to the natural filtration of `X`. -/
 theorem martingale_growthMartingale {α : ℕ → ℝ} {hα : ∀ i, α i ∈ Set.Icc 0 1}
     (hα_lt : ∀ i, α i < 1) {X : ℕ → Ω → ℕ} (hX_m : ∀ n, StronglyMeasurable (X n))
@@ -259,7 +262,7 @@ theorem martingale_growthMartingale {α : ℕ → ℝ} {hα : ∀ i, α i ∈ Se
     filter_upwards [hstep n] with ω hω
     exact hω.ge
 
-/-- **Corollary `\ref{eq:Y_n}`**: for `0 ≤ q` with `q ≠ 1`, `hopfMartingale q X` is a martingale
+/-- **Corollary 9 / Eq. (10)**: for `0 ≤ q` with `q ≠ 1`, `hopfMartingale q X` is a martingale
 with respect to the natural filtration of `X`. -/
 theorem martingale_hopfMartingale {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≠ 1) {X : ℕ → Ω → ℕ}
     (hX_m : ∀ n, StronglyMeasurable (X n))
@@ -272,7 +275,7 @@ end MartingaleProof
 
 end Martingales
 
-/-! ### 2. Supercritical upper bound (`\ref{thm:q>1}`) -/
+/-! ### 2. Supercritical upper bound (Theorem 10) -/
 
 section Supercritical
 
@@ -336,7 +339,7 @@ private lemma rpow_sub_five_halves_eq_inv (n : ℕ) (hn : 1 ≤ n) :
   rw [← Real.rpow_add hnpos]
   norm_num
 
-/-- **Theorem `\ref{thm:q>1}`**: when `q > 1`, there exists a deterministic constant `C > 0`
+/-- **Theorem 10**: when `q > 1`, there exists a deterministic constant `C > 0`
 such that almost surely `X_n ≤ C * Real.log n` for all sufficiently large `n`. -/
 theorem hopfChain_supercritical_upper_bound {q : ℝ} (hq : 1 < q) {X : ℕ → Ω → ℕ}
     (hX_m : ∀ n, StronglyMeasurable (X n))
@@ -422,7 +425,7 @@ theorem hopfChain_supercritical_upper_bound {q : ℝ} (hq : 1 < q) {X : ℕ → 
 
 end Supercritical
 
-/-! ### 3. Subcritical convergence and lower bound (`\ref{thm:q<1}`, `\ref{eq:Azuma}`) -/
+/-! ### 3. Subcritical convergence and lower bound (Theorem 11, Eq. (12)) -/
 
 section Subcritical
 
@@ -456,45 +459,58 @@ private lemma hopfMartingale_ae_abs_step_le_two {q : ℝ} (hq0 : 0 < q) (hq1 : q
   · rw [h1, abs_of_nonneg (pow_nonneg hq0.le _)]
     exact (pow_le_one₀ hq0.le hq1.le).trans (by norm_num)
 
-private lemma exp_neg_rpow_half_div_eight_le (n : ℕ) (hn : 1 ≤ n) :
-    Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 2) / 8)) ≤ (4096 * 256) * ((n : ℝ) ^ (2 : ℕ))⁻¹ := by
+private lemma exp_neg_rpow_div_eight_le {δ : ℝ} (hδ : 0 < δ) (n : ℕ) (hn : 1 ≤ n) :
+    Real.exp (-((n : ℝ) ^ (2 * δ) / 8)) ≤
+      ((Nat.ceil (1 / δ)).factorial : ℝ) * 8 ^ (Nat.ceil (1 / δ)) * ((n : ℝ) ^ (2 : ℕ))⁻¹ := by
+  let m : ℕ := Nat.ceil (1 / δ)
+  have hm_ge : 1 / δ ≤ (m : ℝ) := Nat.le_ceil _
+  have h2dm : (2 : ℝ) ≤ 2 * δ * (m : ℝ) := by
+    calc (2 : ℝ) = 2 * δ * (1 / δ) := by field_simp [hδ.ne']
+      _ ≤ 2 * δ * (m : ℝ) := mul_le_mul_of_nonneg_left hm_ge (by positivity)
   have hnpos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-  set x : ℝ := (n : ℝ) ^ ((1 : ℝ) / 2) / 8
-  have hx : 0 ≤ x := div_nonneg (Real.rpow_nonneg hnpos.le _) (by norm_num)
-  have h1 : x / 4 ≤ Real.exp (x / 4) := by linarith [Real.add_one_le_exp (x / 4)]
-  have h2 : (x / 4) ^ 4 ≤ (Real.exp (x / 4)) ^ 4 := pow_le_pow_left₀ (by positivity) h1 4
-  rw [← Real.exp_nat_mul] at h2
-  have h4mul : (4 : ℕ) * (x / 4) = x := by push_cast; ring
-  rw [h4mul] at h2
-  have hx4 : x ^ 4 = (n : ℝ) ^ (2 : ℕ) / 4096 := by
-    dsimp only [x]
-    have hrpow : ((n : ℝ) ^ ((1 : ℝ) / 2)) ^ 4 = (n : ℝ) ^ (2 : ℕ) := by
-      rw [← Real.rpow_natCast ((n : ℝ) ^ ((1 : ℝ) / 2)) 4, ← Real.rpow_mul hnpos.le]
-      norm_num
-    calc ((n : ℝ) ^ ((1 : ℝ) / 2) / 8) ^ 4
-        = ((n : ℝ) ^ ((1 : ℝ) / 2)) ^ 4 / 4096 := by ring
-      _ = (n : ℝ) ^ (2 : ℕ) / 4096 := by rw [hrpow]
-  have hbound : (n : ℝ) ^ (2 : ℕ) / (4096 * 256) ≤ Real.exp x := by
-    have : (x / 4) ^ 4 = x ^ 4 / 256 := by ring
-    rw [this, hx4] at h2
-    linarith
-  rw [Real.exp_neg, inv_le_comm₀ (Real.exp_pos x) (by positivity)]
-  calc ((4096 * 256) * ((n : ℝ) ^ (2 : ℕ))⁻¹)⁻¹
-      = (n : ℝ) ^ (2 : ℕ) / (4096 * 256) := by
+  have hn1 : (1 : ℝ) ≤ (n : ℝ) := Nat.one_le_cast.mpr hn
+  set y : ℝ := (n : ℝ) ^ (2 * δ) / 8
+  have hy : 0 ≤ y := div_nonneg (Real.rpow_nonneg hnpos.le _) (by norm_num)
+  have hpow_exp : y ^ m / (m.factorial : ℝ) ≤ Real.exp y :=
+    Real.pow_div_factorial_le_exp y hy m
+  have hym_eq : y ^ m = ((n : ℝ) ^ (2 * δ)) ^ m / 8 ^ m := by
+    dsimp only [y]; rw [div_pow]
+  have hrpow_m : ((n : ℝ) ^ (2 * δ)) ^ m = (n : ℝ) ^ (2 * δ * (m : ℝ)) := by
+    rw [← Real.rpow_natCast ((n : ℝ) ^ (2 * δ)) m, ← Real.rpow_mul hnpos.le]
+  have hn2_le : (n : ℝ) ^ (2 : ℕ) ≤ ((n : ℝ) ^ (2 * δ)) ^ m := by
+    rw [hrpow_m, ← Real.rpow_natCast (n : ℝ) 2]
+    exact Real.rpow_le_rpow_of_exponent_le hn1 h2dm
+  have hexp_ge : (n : ℝ) ^ (2 : ℕ) / ((m.factorial : ℝ) * 8 ^ m) ≤ Real.exp y := by
+    calc (n : ℝ) ^ (2 : ℕ) / ((m.factorial : ℝ) * 8 ^ m)
+        ≤ ((n : ℝ) ^ (2 * δ)) ^ m / ((m.factorial : ℝ) * 8 ^ m) :=
+          div_le_div_of_nonneg_right hn2_le (by positivity)
+      _ = y ^ m / (m.factorial : ℝ) := by rw [hym_eq]; ring
+      _ ≤ Real.exp y := hpow_exp
+  rw [Real.exp_neg, inv_le_comm₀ (Real.exp_pos y) (by positivity)]
+  calc (((m.factorial : ℝ) * 8 ^ m) * ((n : ℝ) ^ (2 : ℕ))⁻¹)⁻¹
+      = (n : ℝ) ^ (2 : ℕ) / ((m.factorial : ℝ) * 8 ^ m) := by
           rw [mul_inv, inv_inv, div_eq_inv_mul]
-    _ ≤ Real.exp x := hbound
+    _ ≤ Real.exp y := hexp_ge
 
-private lemma summable_exp_neg_rpow_half_div_eight :
-    Summable (fun n : ℕ ↦ Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 2) / 8))) := by
+private lemma summable_exp_neg_rpow_div_eight {δ : ℝ} (hδ : 0 < δ) :
+    Summable (fun n : ℕ ↦ Real.exp (-((n : ℝ) ^ (2 * δ) / 8))) := by
+  let m : ℕ := Nat.ceil (1 / δ)
   have hsum2 :
-      Summable (fun n : ℕ ↦ (4 * 4096 * 256 : ℝ) * (((n + 1 : ℕ) : ℝ) ^ (2 : ℕ))⁻¹) :=
-    ((Real.summable_nat_pow_inv.mpr one_lt_two).comp_injective (add_left_injective 1)).mul_left _
+      Summable (fun n : ℕ ↦
+        (4 * ((m.factorial : ℝ) * 8 ^ m)) * (((n + 1 : ℕ) : ℝ) ^ (2 : ℕ))⁻¹) :=
+    ((Real.summable_nat_pow_inv.mpr one_lt_two).comp_injective
+      (add_left_injective 1)).mul_left _
   refine Summable.of_nonneg_of_le (fun _ ↦ (Real.exp_pos _).le) (fun n ↦ ?_) hsum2
   by_cases hn0 : n = 0
-  · subst hn0; simp; norm_num
+  · subst hn0
+    have hpow0 : (0 : ℝ) ^ (2 * δ) = 0 := Real.zero_rpow (by positivity)
+    simp only [Nat.cast_zero, hpow0, zero_div, neg_zero, Real.exp_zero, zero_add, Nat.cast_one,
+      one_pow, inv_one, mul_one]
+    have hfac1 : (1 : ℝ) ≤ (m.factorial : ℝ) := by exact_mod_cast Nat.factorial_pos m
+    have h8_1 : (1 : ℝ) ≤ (8 : ℝ) ^ m := one_le_pow₀ (by norm_num)
+    nlinarith
   · have hn : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr hn0
-    have h := exp_neg_rpow_half_div_eight_le n hn
-    have hnpos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
+    have h := exp_neg_rpow_div_eight_le hδ n hn
     have hn1_le : ((n + 1 : ℕ) : ℝ) ≤ 2 * (n : ℝ) := by
       push_cast
       have : (1 : ℝ) ≤ (n : ℝ) := Nat.one_le_cast.mpr hn
@@ -503,7 +519,8 @@ private lemma summable_exp_neg_rpow_half_div_eight :
     have hinv : (4 * (n : ℝ) ^ (2 : ℕ))⁻¹ ≤ (((n + 1 : ℕ) : ℝ) ^ (2 : ℕ))⁻¹ :=
       inv_anti₀ (by positivity) hsq_le
     rw [mul_inv] at hinv
-    linarith
+    have hC : 0 ≤ (m.factorial : ℝ) * 8 ^ m := by positivity
+    nlinarith
 
 private lemma eLpNorm_one_le_of_sq_integral_le [IsProbabilityMeasure μ] {f : Ω → ℝ}
     (hf : Integrable f μ) {B : ℝ} (hB0 : 0 ≤ B) (hsq_int : Integrable (fun ω ↦ (f ω) ^ 2) μ)
@@ -559,39 +576,42 @@ variable [IsProbabilityMeasure μ]
 
 private lemma hopfChain_azuma_tail_prob {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     {X : ℕ → Ω → ℕ} (hX_m : ∀ n, StronglyMeasurable (X n))
-    (hX : HasLaw (fun ω n ↦ X n ω) (hopfChainLaw q hq0.le) μ) (n : ℕ) (hn : 1 ≤ n) :
-    μ.real {ω | hopfMartingale q X n ω - hopfMartingale q X 0 ω ≤ -((n : ℝ) ^ ((3 : ℝ) / 4))} ≤
-      Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 2) / 8)) := by
+    (hX : HasLaw (fun ω n ↦ X n ω) (hopfChainLaw q hq0.le) μ)
+    (δ : ℝ) (n : ℕ) (hn : 1 ≤ n) :
+    μ.real {ω | hopfMartingale q X n ω - hopfMartingale q X 0 ω ≤
+        -((n : ℝ) ^ ((1 : ℝ) / 2 + δ))} ≤
+      Real.exp (-((n : ℝ) ^ (2 * δ) / 8)) := by
   have hY := martingale_hopfMartingale hq0.le hq1.ne hX_m hX
   have hbound : ∀ k < n, ∀ᵐ ω ∂μ, |hopfMartingale q X (k + 1) ω - hopfMartingale q X k ω| ≤ 2 :=
     fun k _ ↦ hopfMartingale_ae_abs_step_le_two hq0 hq1 hX k
   have hazuma := hY.submartingale.measureReal_sub_le_neg_le_exp_const (p := 2) (by norm_num)
-    n hbound (ε := (n : ℝ) ^ ((3 : ℝ) / 4)) (Real.rpow_nonneg (Nat.cast_nonneg n) _)
+    n hbound (ε := (n : ℝ) ^ ((1 : ℝ) / 2 + δ)) (Real.rpow_nonneg (Nat.cast_nonneg n) _)
   refine hazuma.trans_eq ?_
   congr 1
   have hnpos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hsq : ((n : ℝ) ^ ((3 : ℝ) / 4)) ^ 2 = (n : ℝ) ^ ((3 : ℝ) / 2) := by
-    rw [← Real.rpow_natCast ((n : ℝ) ^ ((3 : ℝ) / 4)) 2, ← Real.rpow_mul hnpos.le]
-    norm_num
-  have hsplit : (n : ℝ) ^ ((3 : ℝ) / 2) = (n : ℝ) ^ ((1 : ℝ) / 2) * (n : ℝ) := by
+  have hsq : ((n : ℝ) ^ ((1 : ℝ) / 2 + δ)) ^ 2 = (n : ℝ) ^ (1 + 2 * δ) := by
+    rw [← Real.rpow_natCast ((n : ℝ) ^ ((1 : ℝ) / 2 + δ)) 2, ← Real.rpow_mul hnpos.le]
+    congr 1
+    ring
+  have hsplit : (n : ℝ) ^ (1 + 2 * δ) = (n : ℝ) ^ (2 * δ) * (n : ℝ) := by
     conv_rhs => rhs; rw [← Real.rpow_one (n : ℝ)]
-    rw [← Real.rpow_add hnpos]
-    norm_num
+    rw [← Real.rpow_add hnpos, add_comm]
   rw [hsq, hsplit]
   field_simp [hnpos.ne']
   ring
 
-/-- **Equation `\ref{eq:Azuma}`**: for `0 < q < 1`, almost surely
-`X_n ≥ n - n^{3/4} - (1 - q)^{-1}` for all sufficiently large `n`. -/
+/-- **Eq. (12)**: for `0 < q < 1` and any `δ > 0`, almost surely
+`X_n ≥ n - n^{1/2 + δ} - (1 - q)^{-1}` for all sufficiently large `n`. -/
 theorem hopfChain_subcritical_azuma_lower_bound {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     {X : ℕ → Ω → ℕ} (hX_m : ∀ n, StronglyMeasurable (X n))
-    (hX : HasLaw (fun ω n ↦ X n ω) (hopfChainLaw q hq0.le) μ) :
+    (hX : HasLaw (fun ω n ↦ X n ω) (hopfChainLaw q hq0.le) μ)
+    {δ : ℝ} (hδ : 0 < δ) :
     ∀ᵐ ω ∂μ, ∃ N : ℕ, ∀ n ≥ N,
-      (n : ℝ) - (n : ℝ) ^ ((3 : ℝ) / 4) - 1 / (1 - q) ≤ (X n ω : ℝ) := by
+      (n : ℝ) - (n : ℝ) ^ ((1 : ℝ) / 2 + δ) - 1 / (1 - q) ≤ (X n ω : ℝ) := by
   let E : ℕ → Set Ω := fun n ↦
-    {ω | hopfMartingale q X n ω - hopfMartingale q X 0 ω ≤ -((n : ℝ) ^ ((3 : ℝ) / 4))}
+    {ω | hopfMartingale q X n ω - hopfMartingale q X 0 ω ≤ -((n : ℝ) ^ ((1 : ℝ) / 2 + δ))}
   have hsum : ∑' n, μ (E n) ≠ ∞ := by
-    let g : ℕ → ℝ≥0∞ := fun n ↦ ENNReal.ofReal (Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 2) / 8)))
+    let g : ℕ → ℝ≥0∞ := fun n ↦ ENNReal.ofReal (Real.exp (-((n : ℝ) ^ (2 * δ) / 8)))
     have hle : ∑' n, μ (E n) ≤ μ (E 0) + ∑' n, g n := by
       rw [tsum_eq_add_tsum_ite (0 : ℕ)]
       refine add_le_add le_rfl (tsum_le_tsum fun n : ℕ ↦ ?_)
@@ -599,20 +619,20 @@ theorem hopfChain_subcritical_azuma_lower_bound {q : ℝ} (hq0 : 0 < q) (hq1 : q
       · simp
       · calc μ (E n) = ENNReal.ofReal (μ.real (E n)) :=
               (ENNReal.ofReal_toReal (measure_ne_top _ _)).symm
-          _ ≤ ENNReal.ofReal (Real.exp (-((n : ℝ) ^ ((1 : ℝ) / 2) / 8))) :=
-              ENNReal.ofReal_le_ofReal (hopfChain_azuma_tail_prob hq0 hq1 hX_m hX n
+          _ ≤ ENNReal.ofReal (Real.exp (-((n : ℝ) ^ (2 * δ) / 8))) :=
+              ENNReal.ofReal_le_ofReal (hopfChain_azuma_tail_prob hq0 hq1 hX_m hX δ n
                 (Nat.one_le_iff_ne_zero.mpr hn0))
     refine ne_top_of_le_ne_top (ENNReal.add_ne_top.mpr ⟨measure_ne_top _ _, ?_⟩) hle
     dsimp only [g]
     rw [← ENNReal.ofReal_tsum_of_nonneg (fun _ ↦ (Real.exp_pos _).le)
-      summable_exp_neg_rpow_half_div_eight]
+      (summable_exp_neg_rpow_div_eight hδ)]
     exact ENNReal.ofReal_ne_top
   have hY0 : hopfMartingale q X 0 =ᵐ[μ] 0 := by
     rw [hopfMartingale_eq_growthMartingale hq0.le hq1.ne]
     exact growthMartingale_zero_ae hX
   filter_upwards [borel_cantelli_eventually_lt hsum, hY0] with ω ⟨N, hN⟩ h0
   refine ⟨N, fun n hn ↦ ?_⟩
-  have hgt : -((n : ℝ) ^ ((3 : ℝ) / 4)) < hopfMartingale q X n ω - hopfMartingale q X 0 ω :=
+  have hgt : -((n : ℝ) ^ ((1 : ℝ) / 2 + δ)) < hopfMartingale q X n ω - hopfMartingale q X 0 ω :=
     not_le.mp (hN n hn)
   simp only [Pi.zero_apply] at h0
   rw [h0, sub_zero, hopfMartingale_apply] at hgt
@@ -643,10 +663,12 @@ theorem hopfChain_subcritical_tendsto_atTop {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1
       rw [← Real.rpow_add hnpos]
       norm_num
     linarith [mul_sub (n : ℝ) 1 ((n : ℝ) ^ (-(1 / 4 : ℝ)))]
-  filter_upwards [hopfChain_subcritical_azuma_lower_bound hq0 hq1 hX_m hX] with ω ⟨N, hN⟩
+  have hsub := hopfChain_subcritical_azuma_lower_bound hq0 hq1 hX_m hX (δ := 1 / 4) (by norm_num)
+  filter_upwards [hsub] with ω ⟨N, hN⟩
   refine tendsto_natCast_atTop_iff.mp (tendsto_atTop_mono' atTop ?_ ht_sub)
   filter_upwards [eventually_ge_atTop N] with n hn
-  exact hN n hn
+  have hexp : ((1 : ℝ) / 2 + 1 / 4 : ℝ) = (3 : ℝ) / 4 := by norm_num
+  simpa only [hexp] using hN n hn
 
 private lemma integrable_hopfMartingale_sq {q : ℝ} (hq0 : 0 ≤ q)
     {X : ℕ → Ω → ℕ} (hX : HasLaw (fun ω n ↦ X n ω) (hopfChainLaw q hq0) μ) (n : ℕ) :
@@ -845,7 +867,11 @@ private lemma integral_q_pow_le {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
       simp only [Set.mem_inter_iff, Set.mem_ofPred_eq]
       exact ⟨fun hω ↦ ⟨hω, h0⟩, fun hmem ↦ hmem.1⟩
     rw [measureReal_congr hA_ae]
-    exact (measureReal_mono hA_sub).trans (hopfChain_azuma_tail_prob hq0 hq1 hX_m hX i hi)
+    have htail := hopfChain_azuma_tail_prob hq0 hq1 hX_m hX (1 / 4) i hi
+    have h12 : (2 : ℝ) * (1 / 4 : ℝ) = 1 / 2 := by norm_num
+    have h34 : ((1 : ℝ) / 2 + 1 / 4 : ℝ) = 3 / 4 := by norm_num
+    rw [h12, h34] at htail
+    exact (measureReal_mono hA_sub).trans htail
   have h_on_A : ∫ ω in A, q ^ (X i ω) ∂μ ≤ Real.exp (-((i : ℝ) ^ ((1 : ℝ) / 2) / 8)) := by
     calc ∫ ω in A, q ^ (X i ω) ∂μ
         ≤ ∫ _ in A, (1 : ℝ) ∂μ :=
@@ -910,8 +936,11 @@ private lemma hopfMartingale_sq_integral_bdd {q : ℝ} (hq0 : 0 < q) (hq1 : q < 
   let a : ℕ → ℝ := fun i ↦
     Real.exp (-((i : ℝ) ^ ((1 : ℝ) / 2) / 8)) +
       Real.rpow q ((i : ℝ) - (i : ℝ) ^ ((3 : ℝ) / 4) - 1 / (1 - q))
-  have ha_sum : Summable a :=
-    summable_exp_neg_rpow_half_div_eight.add (summable_rpow_drift hq0 hq1)
+  have hexp_sum : Summable (fun i : ℕ ↦ Real.exp (-((i : ℝ) ^ ((1 : ℝ) / 2) / 8))) := by
+    have h := summable_exp_neg_rpow_div_eight (by norm_num : (0 : ℝ) < 1 / 4)
+    have h12 : (2 : ℝ) * (1 / 4 : ℝ) = 1 / 2 := by norm_num
+    simpa only [h12] using h
+  have ha_sum : Summable a := hexp_sum.add (summable_rpow_drift hq0 hq1)
   have ha_nonneg : ∀ i, 0 ≤ a i := fun i ↦
     add_nonneg (Real.exp_pos _).le (Real.rpow_nonneg hq0.le _)
   refine ⟨1 + ∑' i, a i, by linarith [(tsum_nonneg ha_nonneg : 0 ≤ ∑' i, a i)], fun n ↦ ?_⟩
@@ -937,7 +966,7 @@ private lemma hopfMartingale_sq_integral_bdd {q : ℝ} (hq0 : 0 < q) (hq1 : q < 
         _ ≤ ∑' i, a i := ha_sum.sum_le_tsum (Finset.range (m + 1)) fun i _ ↦ ha_nonneg i
     linarith
 
-/-- **Theorem `\ref{thm:q<1}` (almost-sure convergence)**: when `0 < q < 1`, there exists a
+/-- **Theorem 11 (almost-sure convergence)**: when `0 < q < 1`, there exists a
 measurable random variable `Y : Ω → ℝ` such that `X_n - n → Y` almost surely as `n → ∞`. -/
 theorem hopfChain_subcritical_convergence {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     {X : ℕ → Ω → ℕ} (hX_m : ∀ n, StronglyMeasurable (X n))
@@ -969,7 +998,7 @@ theorem hopfChain_subcritical_convergence {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     exact hc.sub hgeom_conv
   exact tendsto_liminfReal_of_tendsto hD_conv
 
-/-- **Theorem `\ref{thm:q<1}` (pathwise linear lower bound)**: when `0 < q < 1`, almost surely
+/-- **Theorem 11 (pathwise linear lower bound)**: when `0 < q < 1`, almost surely
 there exist `C : ℝ` and `N : ℕ` (independent of `n`) such that `X_n ≥ n - C` for all `n ≥ N`. -/
 theorem hopfChain_subcritical_lower_bound {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
     {X : ℕ → Ω → ℕ} (hX_m : ∀ n, StronglyMeasurable (X n))
@@ -986,17 +1015,14 @@ theorem hopfChain_subcritical_lower_bound {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
   linarith
 
 omit [IsProbabilityMeasure μ] in
-/-- **Quantifier-order remark on `\ref{thm:q<1}`**: for `0 < q < 1`, no *deterministic* pair
-`(C, N)` satisfies `X_n ≥ n - C` almost surely for all `n ≥ N`, because `ℙ(X_M = 0) = 2^{-M} > 0`
-for arbitrarily large `M`. -/
-theorem hopfChain_not_ae_uniform_lower_bound {q : ℝ} (hq0 : 0 < q) (_hq1 : q < 1)
+/-- **Quantifier-order remark on Theorem 11 (deterministic `C`, pathwise `N`)**: for `0 < q < 1`,
+no *deterministic* constant `C : ℝ` satisfies `∀ᵐ ω ∂μ, ∃ N : ℕ, ∀ n ≥ N, n - C ≤ X n ω`,
+because `ℙ(X_M = 0) = 2^{-M} > 0` and `X_n ≤ n - M` for all `n ≥ M` on `{X_M = 0}`. -/
+theorem hopfChain_not_ae_deterministic_C_lower_bound {q : ℝ} (hq0 : 0 < q) (_hq1 : q < 1)
     {X : ℕ → Ω → ℕ} (hX : HasLaw (fun ω n ↦ X n ω) (hopfChainLaw q hq0.le) μ) :
-    ¬ ∃ (C : ℝ) (N : ℕ), ∀ᵐ ω ∂μ, ∀ n ≥ N, (n : ℝ) - C ≤ (X n ω : ℝ) := by
-  rintro ⟨C, N, hae⟩
-  obtain ⟨M0, hM0⟩ := exists_nat_gt C
-  let M : ℕ := max N M0
-  have hMN : N ≤ M := le_max_left _ _
-  have hMC : C < (M : ℝ) := hM0.trans_le (by exact_mod_cast le_max_right N M0)
+    ¬ ∃ C : ℝ, ∀ᵐ ω ∂μ, ∃ N : ℕ, ∀ n ≥ N, (n : ℝ) - C ≤ (X n ω : ℝ) := by
+  rintro ⟨C, hae⟩
+  obtain ⟨M, hMC⟩ := exists_nat_gt C
   have hprob : μ.real {ω | X M ω = 0} = (1 / 2 : ℝ) ^ M := by
     rw [hopfChain_dist hq0.le hX M 0]
     have hfilt : failureConfigs M 0 = {fun _ ↦ M} := by
@@ -1017,17 +1043,47 @@ theorem hopfChain_not_ae_uniform_lower_bound {q : ℝ} (hq0 : 0 < q) (_hq1 : q <
     have hr : μ.real {ω | X M ω = 0} = 0 := by simp [Measure.real, hzero]
     rw [hprob] at hr
     linarith [pow_pos (by norm_num : (0 : ℝ) < 1 / 2) M]
-  have hnot_sub : ¬ ({ω | X M ω = 0} ⊆ {ω | ¬ ∀ n ≥ N, (n : ℝ) - C ≤ (X n ω : ℝ)}) := by
+  have hgood : ∀ᵐ ω ∂μ, (∃ N : ℕ, ∀ n ≥ N, (n : ℝ) - C ≤ (X n ω : ℝ)) ∧
+      (∀ n : ℕ, X (n + 1) ω = X n ω ∨ X (n + 1) ω = X n ω + 1) :=
+    hae.and (growthChain_ae_step hX)
+  have hnot_sub : ¬ ({ω | X M ω = 0} ⊆
+      {ω | ¬ ((∃ N : ℕ, ∀ n ≥ N, (n : ℝ) - C ≤ (X n ω : ℝ)) ∧
+        (∀ n : ℕ, X (n + 1) ω = X n ω ∨ X (n + 1) ω = X n ω + 1))}) := by
     intro hsub
-    have hle0 : μ {ω | X M ω = 0} ≤ 0 := (measure_mono hsub).trans (ae_iff.mp hae).le
+    have hle0 : μ {ω | X M ω = 0} ≤ 0 := (measure_mono hsub).trans (ae_iff.mp hgood).le
     exact not_lt.mpr hle0 hpos
   rw [Set.not_subset] at hnot_sub
-  obtain ⟨ω, hXM, hnot_le⟩ := hnot_sub
-  simp only [Set.mem_ofPred_eq, not_not] at hnot_le
+  obtain ⟨ω, hXM, hmem⟩ := hnot_sub
+  simp only [Set.mem_ofPred_eq, not_not] at hmem
   simp only [Set.mem_ofPred_eq] at hXM
-  have hbound := hnot_le M hMN
-  rw [hXM, Nat.cast_zero] at hbound
+  rcases hmem with ⟨⟨N, hN⟩, hstep⟩
+  have hle_step : ∀ k : ℕ, X (M + k) ω ≤ k := by
+    intro k
+    induction k with
+    | zero => simpa using hXM.le
+    | succ k ih =>
+      rcases hstep (M + k) with h0 | h1
+      · rw [← Nat.add_assoc, h0]; omega
+      · rw [← Nat.add_assoc, h1]; omega
+  let n : ℕ := max N M
+  have h1 : (n : ℝ) - C ≤ (X n ω : ℝ) := hN n (le_max_left N M)
+  have h2 : X n ω ≤ n - M := by
+    have hnm : M + (n - M) = n := Nat.add_sub_of_le (le_max_right N M)
+    simpa [hnm] using hle_step (n - M)
+  have h2r : (X n ω : ℝ) ≤ (n : ℝ) - (M : ℝ) := by
+    have : (X n ω : ℝ) ≤ ((n - M : ℕ) : ℝ) := Nat.cast_le.mpr h2
+    rwa [Nat.cast_sub (le_max_right N M)] at this
   linarith
+
+omit [IsProbabilityMeasure μ] in
+/-- **Quantifier-order remark on Theorem 11**: for `0 < q < 1`, no *deterministic* pair
+`(C, N)` satisfies `X_n ≥ n - C` almost surely for all `n ≥ N`, because `ℙ(X_M = 0) = 2^{-M} > 0`
+for arbitrarily large `M`. -/
+theorem hopfChain_not_ae_uniform_lower_bound {q : ℝ} (hq0 : 0 < q) (hq1 : q < 1)
+    {X : ℕ → Ω → ℕ} (hX : HasLaw (fun ω n ↦ X n ω) (hopfChainLaw q hq0.le) μ) :
+    ¬ ∃ (C : ℝ) (N : ℕ), ∀ᵐ ω ∂μ, ∀ n ≥ N, (n : ℝ) - C ≤ (X n ω : ℝ) :=
+  fun ⟨C, N, hae⟩ ↦
+    hopfChain_not_ae_deterministic_C_lower_bound hq0 hq1 hX ⟨C, hae.mono fun _ h ↦ ⟨N, h⟩⟩
 
 /-- **Second Introduction Theorem (lines 177–183)**: summarizes the logarithmic upper bound for
 `q > 1` and pathwise linear lower bound for `0 < q < 1`. -/
@@ -1043,14 +1099,14 @@ end SubcriticalProb
 
 end Subcritical
 
-/-! ### 4. Generalized upper and lower asymptotics (`\ref{thm:gen}`) -/
+/-! ### 4. Generalized upper and lower asymptotics (Theorem 12) -/
 
 section Generalized
 
 /-- Left inverse `\tilde{h}^{-1}(y)` of `compensatorSum α` on `ℕ`, returning the unique `x : ℕ`
 with `compensatorSum α x ≤ y < compensatorSum α (x + 1)` whenever `y` is dominated by the range
 of `compensatorSum α` and `0 ≤ y`. -/
-noncomputable def compensatorInv (α : ℕ → ℝ) (y : ℝ) : ℕ := by
+@[expose] noncomputable def compensatorInv (α : ℕ → ℝ) (y : ℝ) : ℕ := by
   classical
   exact if h : ∃ x : ℕ, y < compensatorSum α (x + 1) then Nat.find h else 0
 
@@ -1086,6 +1142,34 @@ theorem le_compensatorInv_of_le {α : ℕ → ℝ} (hα : ∀ i, α i ∈ Set.Io
   have hlt : compensatorSum α x < compensatorSum α (Nat.find hub + 1) :=
     hxy.trans_lt (Nat.find_spec hub)
   exact Nat.lt_succ_iff.mp (hmono.lt_iff_lt.mp hlt)
+
+/-- **Unboundedness witness for Theorem 12**: there exists `α : ℕ → (0, 1)` whose
+compensator sum stays strictly below `1`, so `n^{2 + δ}` (`n ≥ 1`) never lies below the range of
+`compensatorSum α` without an unboundedness hypothesis. -/
+theorem compensatorSum_bounded_counterexample :
+    ∃ α : ℕ → ℝ, (∀ i, α i ∈ Set.Ioo 0 1) ∧ ∀ x, compensatorSum α x < 1 := by
+  refine ⟨fun i ↦ (1 : ℝ) / ((2 : ℝ) ^ (i + 1) + 1), fun i ↦ ⟨?_, ?_⟩, fun x ↦ ?_⟩
+  · positivity
+  · have h2 : (1 : ℝ) ≤ (2 : ℝ) ^ (i + 1) := one_le_pow₀ (by norm_num)
+    exact (div_lt_one (by positivity)).mpr (by linarith)
+  · have hsum : compensatorSum (fun i ↦ (1 : ℝ) / ((2 : ℝ) ^ (i + 1) + 1)) x =
+        1 - 1 / (2 : ℝ) ^ x := by
+      induction x with
+      | zero => simp
+      | succ k ih =>
+        rw [compensatorSum_succ, ih]
+        have hk : (2 : ℝ) ^ k ≠ 0 := by positivity
+        have hk1 : (2 : ℝ) ^ (k + 1) + 1 ≠ 0 := by positivity
+        have hstep : ((1 : ℝ) / ((2 : ℝ) ^ (k + 1) + 1)) /
+            (1 - (1 : ℝ) / ((2 : ℝ) ^ (k + 1) + 1)) = 1 / (2 : ℝ) ^ (k + 1) := by
+          field_simp [hk1]
+          ring
+        rw [hstep, pow_succ]
+        field_simp [hk]
+        ring
+    rw [hsum]
+    have hpos : (0 : ℝ) < 1 / (2 : ℝ) ^ x := by positivity
+    linarith
 
 section GeneralizedProb
 
@@ -1260,7 +1344,7 @@ theorem growthMartingale_sq_integral_eq {α : ℕ → ℝ} {hα : ∀ i, α i �
   | succ n ih =>
     rw [growthMartingale_sq_integral_succ hα_lt hX_m hX n, ih, Finset.sum_range_succ]
 
-/-- **Theorem `\ref{thm:gen}` (compensator Markov/Borel–Cantelli bound)**: for any `α` with
+/-- **Theorem 12 (compensator Markov/Borel–Cantelli bound)**: for any `α` with
 `α i ∈ [0, 1)` for all `i` and any `δ > 0`, almost surely
 `compensatorSum α (X_n^α) ≤ n^{2 + δ}` for all sufficiently large `n`. -/
 theorem growthChain_compensatorSum_upper_bound {α : ℕ → ℝ} {hα : ∀ i, α i ∈ Set.Icc 0 1}
@@ -1337,7 +1421,7 @@ theorem growthChain_compensatorSum_upper_bound {α : ℕ → ℝ} {hα : ∀ i, 
   filter_upwards [borel_cantelli_eventually_lt hsum_E] with ω ⟨N, hN⟩
   exact ⟨N, fun n hn ↦ (not_le.mp (hN n hn)).le⟩
 
-/-- **Theorem `\ref{thm:gen}` (generalized upper bound)**: when `α i ∈ (0, 1)` for all `i` and
+/-- **Theorem 12 (generalized upper bound)**: when `α i ∈ (0, 1)` for all `i` and
 `compensatorSum α` tends to `∞` (so `n^{2 + δ}` lies in the domain of `compensatorInv α`), for
 any `δ > 0`, almost surely `X_n^α ≤ compensatorInv α (n^{2 + δ})` for all sufficiently large `n`.
 -/
@@ -1354,7 +1438,7 @@ theorem growthChain_general_upper_bound {α : ℕ → ℝ} (hα : ∀ i, α i �
     ω ⟨N, hN⟩
   exact ⟨N, fun n hn ↦ le_compensatorInv_of_le hα (hN n hn) (hub _)⟩
 
-/-- **Theorem `\ref{thm:gen}` (generalized convergence)**: when `α i ∈ (0, 1)` for all `i`,
+/-- **Theorem 12 (generalized convergence)**: when `α i ∈ (0, 1)` for all `i`,
 the cumulative expected compensator increments `∑_{i=0}^{n-1} 𝔼[α(X_i^α)/(1 - α(X_i^α))]` are
 uniformly bounded in `n`, and `compensatorSum α (X_n^α)` converges almost surely as `n → ∞`,
 there exists a measurable random variable `Y^α : Ω → ℝ` such that `X_n^α - n → Y^α` almost

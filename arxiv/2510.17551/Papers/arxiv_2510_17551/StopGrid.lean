@@ -101,7 +101,7 @@ theorem isGridStagedProfile_def [Fintype G] [MeasurableSpace G] {m : Decompressi
             (∀ s ∈ Set.Icc (t j.castSucc) (t j.succ),
               p.z s = p.z (t j.castSucc) - m.zDotMax * (s - t j.castSucc))) ∧
           ∃ g : G, ∀ s ∈ Set.Ioo (t j.castSucc) (t j.succ), p.g s = g :=
-  Iff.rfl
+  ⟨id, id⟩
 
 /-- Every grid-staged profile is a finite segmented profile. -/
 theorem IsGridStagedProfile.isSegmentedProfile [Fintype G] [MeasurableSpace G]

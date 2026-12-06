@@ -21,8 +21,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 This module formalizes the unconditional deterministic condition-number and advantage
 classifications for 2D grids, hexagonal lattices, and triangular lattices (both the asymptotic
 fixed-width regime and the Section S.4 finite-horizon linear-fit regime) from Table III
-(`\label{tab:yaya2}`) of Shetty et al., *"Do quantum linear solvers offer advantage for
-networks-based system of linear equations?"* (`arXiv:2509.00913v1`), under standard Lean axioms.
+of Shetty et al., *"Do quantum linear solvers offer advantage for networks-based system of linear
+equations?"* (`arXiv:2509.00913v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,9 +34,10 @@ networks-based system of linear equations?"* (`arXiv:2509.00913v1`), under stand
   $\Omega(N^2)$ condition-number lower bound and `Nil, Nil, Nil` for `hexagonalLatticeGraph`.
 * `Papers.arxiv_2509_00913.triangularLatticeGraph_quadratic_condition`,
   `Papers.arxiv_2509_00913.triangularLatticeGraph_asymptotic_no_advantage`,
+  `Papers.arxiv_2509_00913.triangularLatticeGraph_not_linear_condition`,
   `Papers.arxiv_2509_00913.triangularLatticeGraph_linear_regime_advantage`:
-  asymptotic fixed-width `Nil, Nil, Nil` correction and finite-horizon linear-fit `Nil, Exp, Exp`
-  regime for `triangularLatticeGraph`.
+  asymptotic fixed-width `Nil, Nil, Nil` correction, formal refutation of `O(N)` scaling, and
+  finite-horizon linear-fit `Nil, Exp, Exp` regime for `triangularLatticeGraph`.
 
 ## Source correspondence
 
@@ -44,7 +45,7 @@ networks-based system of linear equations?"* (`arXiv:2509.00913v1`), under stand
   and Section S.5.A.1.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open Filter SimpleGraph
@@ -374,6 +375,30 @@ theorem triangularLatticeGraph_quadratic_condition {r : ℕ} (hr : 5 ≤ r) :
     (by linarith) (by linarith) (by rw [hba]; linarith)
   refine le_trans (le_of_eq (by ring)) hres
 
+private lemma triangularLatticeGraph_101_ne_bot (n : ℕ) :
+    triangularLatticeGraph (n + 1) 101 ≠ ⊥ := by
+  intro hbot
+  have h00 : (0 : ℕ) < (101 + 3 - (⟨0, by omega⟩ : Fin (n + 2)).val % 2) / 2 := by simp
+  have h10 : (0 : ℕ) < (101 + 3 - (⟨1, by omega⟩ : Fin (n + 2)).val % 2) / 2 := by simp
+  let p₀ : TriLatticeVertex (n + 1) 101 := ⟨(⟨0, by omega⟩, ⟨0, by decide⟩), h00⟩
+  let p₁ : TriLatticeVertex (n + 1) 101 := ⟨(⟨1, by omega⟩, ⟨0, by decide⟩), h10⟩
+  have hadj : (triangularLatticeGraph (n + 1) 101).Adj p₀ p₁ := by
+    rw [triangularLatticeGraph_adj]
+    exact Or.inr (Or.inl ⟨rfl, Or.inl ⟨rfl, Or.inl rfl⟩⟩)
+  rw [hbot] at hadj
+  exact hadj
+
+private lemma triangularLatticeGraph_101_systemSize_tendsto :
+    Tendsto
+      (fun n : ℕ ↦ (systemSize ((triangularLatticeGraph (n + 1) 101).lapMatrix ℝ) : ℝ))
+      atTop atTop := by
+  have hN_ge : ∀ n : ℕ, 51 * ((n + 2 : ℕ) : ℝ) ≤
+      (systemSize ((triangularLatticeGraph (n + 1) 101).lapMatrix ℝ) : ℝ) := fun n ↦ by
+    rw [systemSize_eq_card, card_triLatticeVertex]
+    exact_mod_cast (by omega : 51 * (n + 2) ≤ ((n + 2) * 103 + 1) / 2)
+  exact tendsto_atTop_mono hN_ge (Tendsto.const_mul_atTop (by norm_num)
+    (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 2)))
+
 /-- **Asymptotic Table III correction (`Triangular lattice (No)`)**: beyond the finite `r ≤ 100`
 horizon (`main.tex:624, 1231`), fixed-width `c = 101` gives `κ = Ω(N^2)` and `Nil, Nil, Nil`. -/
 theorem triangularLatticeGraph_asymptotic_no_advantage :
@@ -382,25 +407,10 @@ theorem triangularLatticeGraph_asymptotic_no_advantage :
     let κ := fun n : ℕ ↦ finiteConditionNumber ((triangularLatticeGraph (n + 1) 101).lapMatrix ℝ)
     HasNoHhlAdvantage N s κ ∧ HasNoCksOneAdvantage N s κ ∧ HasNoDreamQlsAdvantage N s κ := by
   intro N s κ
-  have hN_eq : ∀ n, N n = (((n + 2) * 103 + 1 : ℕ) / 2 : ℕ) := fun n ↦ by
-    change (systemSize _ : ℝ) = _
-    rw [systemSize_eq_card, card_triLatticeVertex]
-  have hN_ge : ∀ n, 51 * ((n + 2 : ℕ) : ℝ) ≤ N n := fun n ↦ by
-    rw [hN_eq n]; exact_mod_cast (by omega : 51 * (n + 2) ≤ ((n + 2) * 103 + 1) / 2)
-  have hN_tend : Tendsto N atTop atTop :=
-    tendsto_atTop_mono hN_ge (Tendsto.const_mul_atTop (by norm_num)
-      (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 2)))
-  have hne : ∀ n, triangularLatticeGraph (n + 1) 101 ≠ ⊥ := fun n hbot ↦ by
-    have h00 : (0 : ℕ) < (101 + 3 - (⟨0, by omega⟩ : Fin (n + 2)).val % 2) / 2 := by simp
-    have h10 : (0 : ℕ) < (101 + 3 - (⟨1, by omega⟩ : Fin (n + 2)).val % 2) / 2 := by simp
-    let p₀ : TriLatticeVertex (n + 1) 101 := ⟨(⟨0, by omega⟩, ⟨0, by decide⟩), h00⟩
-    let p₁ : TriLatticeVertex (n + 1) 101 := ⟨(⟨1, by omega⟩, ⟨0, by decide⟩), h10⟩
-    have hadj : (triangularLatticeGraph (n + 1) 101).Adj p₀ p₁ := by
-      rw [triangularLatticeGraph_adj]
-      exact Or.inr (Or.inl ⟨rfl, Or.inl ⟨rfl, Or.inl rfl⟩⟩)
-    rw [hbot] at hadj; exact hadj
+  have hN_tend : Tendsto N atTop atTop := triangularLatticeGraph_101_systemSize_tendsto
   have hs1 : ∀ᶠ n in atTop, 1 ≤ s n := Eventually.of_forall fun n ↦ by
-    dsimp [s]; rw [matrixSparsity_lapMatrix_simpleGraph_of_ne_bot _ (hne n)]
+    dsimp [s]; rw [matrixSparsity_lapMatrix_simpleGraph_of_ne_bot _
+      (triangularLatticeGraph_101_ne_bot n)]
     exact_mod_cast Nat.succ_le_succ (Nat.zero_le _)
   have hs_bd : ∀ᶠ n in atTop, s n ≤ 7 := Eventually.of_forall fun n ↦ by
     dsimp [s]; exact_mod_cast matrixSparsity_lapMatrix_triangularLatticeGraph_le (n + 1) 101
@@ -410,9 +420,41 @@ theorem triangularLatticeGraph_asymptotic_no_advantage :
       (by omega)
   exact no_advantage_of_bounded_sparsity_and_quad_kappa (by positivity) hN_tend hs1 hs_bd hκ_bd
 
-/-- **Table III finite-horizon linear-fit regime (`Triangular lattice (No)`)**: when a linear
-model `c * N ≤ κ_fit ≤ C * N` is used (Table III `r ≤ 100` fit), the solver classification is
-`Nil, Exp, Exp`. -/
+/-- **Refutation of the Table III `O(N)` fit (`Triangular lattice (No)`, `main.tex:462–463`)**:
+for the fixed-width `c = 101` triangular lattice family (`main.tex:1304–1306`), `κ` grows
+quadratically rather than linearly (`¬ ∃ C, ∀ᶠ n, κ n ≤ C * N n`), and neither CKS(1)/AQC(1)
+nor Dream QLS achieves exponential advantage. -/
+theorem triangularLatticeGraph_not_linear_condition :
+    let N := fun n : ℕ ↦ (systemSize ((triangularLatticeGraph (n + 1) 101).lapMatrix ℝ) : ℝ)
+    let s := fun n : ℕ ↦ (matrixSparsity ((triangularLatticeGraph (n + 1) 101).lapMatrix ℝ) : ℝ)
+    let κ := fun n : ℕ ↦ finiteConditionNumber ((triangularLatticeGraph (n + 1) 101).lapMatrix ℝ)
+    (¬ ∃ C : ℝ, ∀ᶠ n in atTop, κ n ≤ C * N n) ∧
+      ¬ HasCksOneAdvantage N s κ ∧ ¬ HasDreamQlsAdvantage N s κ := by
+  intro N s κ
+  have hN_tend : Tendsto N atTop atTop := triangularLatticeGraph_101_systemSize_tendsto
+  refine ⟨fun ⟨C, hC⟩ ↦ ?_,
+    triangularLatticeGraph_asymptotic_no_advantage.2.1.not_hasCksOneAdvantage,
+    triangularLatticeGraph_asymptotic_no_advantage.2.2.not_hasDreamQlsAdvantage⟩
+  have hκ_bd : ∀ᶠ n in atTop, ((1 : ℝ) / 1622400) * N n ^ 2 ≤ κ n := by
+    filter_upwards [eventually_ge_atTop 4] with n hn
+    simpa [N, systemSize_eq_card] using
+      triangularLatticeGraph_quadratic_condition (r := n + 1) (by omega)
+  have hbig : ∀ᶠ n in atTop, 1622400 * max C 1 < N n :=
+    hN_tend.eventually_gt_atTop _
+  obtain ⟨n, ⟨hCn, hκn⟩, ⟨hNn, hpos⟩⟩ :=
+    ((hC.and hκ_bd).and (hbig.and (hN_tend.eventually_gt_atTop 0))).exists
+  have h1 : C * N n < ((1 : ℝ) / 1622400) * N n ^ 2 := by
+    have hlt : C < ((1 : ℝ) / 1622400) * N n := by
+      have : max C 1 < ((1 : ℝ) / 1622400) * N n := by linarith
+      exact lt_of_le_of_lt (le_max_left C 1) this
+    calc C * N n < (((1 : ℝ) / 1622400) * N n) * N n := mul_lt_mul_of_pos_right hlt hpos
+      _ = ((1 : ℝ) / 1622400) * N n ^ 2 := by ring
+  linarith
+
+/-- **Table III finite-horizon linear-fit regime (`Triangular lattice (No)`, `main.tex:462–463,
+624, 1231`)**: conditional on a linear-fit model `c * N ≤ κ_fit ≤ C * N` (matching Table III's
+`r ≤ 100` finite-horizon fit, whereas true `c = 101` asymptotics refute `O(N)` in
+`triangularLatticeGraph_not_linear_condition`), the solver classification is `Nil, Exp, Exp`. -/
 theorem triangularLatticeGraph_linear_regime_advantage {c C : ℝ} (hc : 0 < c) (hC : 0 < C)
     (κ_fit : ℕ → ℝ)
     (h_lo : ∀ᶠ n in atTop,
@@ -424,25 +466,10 @@ theorem triangularLatticeGraph_linear_regime_advantage {c C : ℝ} (hc : 0 < c) 
     HasNoHhlAdvantage N s κ_fit ∧ HasCksOneAdvantage N s κ_fit ∧
       HasDreamQlsAdvantage N s κ_fit := by
   intro N s
-  have hN_eq : ∀ n, N n = (((n + 2) * 103 + 1 : ℕ) / 2 : ℕ) := fun n ↦ by
-    change (systemSize _ : ℝ) = _
-    rw [systemSize_eq_card, card_triLatticeVertex]
-  have hN_ge : ∀ n, 51 * ((n + 2 : ℕ) : ℝ) ≤ N n := fun n ↦ by
-    rw [hN_eq n]; exact_mod_cast (by omega : 51 * (n + 2) ≤ ((n + 2) * 103 + 1) / 2)
-  have hN_tend : Tendsto N atTop atTop :=
-    tendsto_atTop_mono hN_ge (Tendsto.const_mul_atTop (by norm_num)
-      (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 2)))
-  have hne : ∀ n, triangularLatticeGraph (n + 1) 101 ≠ ⊥ := fun n hbot ↦ by
-    have h00 : (0 : ℕ) < (101 + 3 - (⟨0, by omega⟩ : Fin (n + 2)).val % 2) / 2 := by simp
-    have h10 : (0 : ℕ) < (101 + 3 - (⟨1, by omega⟩ : Fin (n + 2)).val % 2) / 2 := by simp
-    let p₀ : TriLatticeVertex (n + 1) 101 := ⟨(⟨0, by omega⟩, ⟨0, by decide⟩), h00⟩
-    let p₁ : TriLatticeVertex (n + 1) 101 := ⟨(⟨1, by omega⟩, ⟨0, by decide⟩), h10⟩
-    have hadj : (triangularLatticeGraph (n + 1) 101).Adj p₀ p₁ := by
-      rw [triangularLatticeGraph_adj]
-      exact Or.inr (Or.inl ⟨rfl, Or.inl ⟨rfl, Or.inl rfl⟩⟩)
-    rw [hbot] at hadj; exact hadj
+  have hN_tend : Tendsto N atTop atTop := triangularLatticeGraph_101_systemSize_tendsto
   have hs1 : ∀ᶠ n in atTop, 1 ≤ s n := Eventually.of_forall fun n ↦ by
-    dsimp [s]; rw [matrixSparsity_lapMatrix_simpleGraph_of_ne_bot _ (hne n)]
+    dsimp [s]; rw [matrixSparsity_lapMatrix_simpleGraph_of_ne_bot _
+      (triangularLatticeGraph_101_ne_bot n)]
     exact_mod_cast Nat.succ_le_succ (Nat.zero_le _)
   have hs_bd : ∀ᶠ n in atTop, s n ≤ max C 7 * N n ^ (0 : ℝ) := Eventually.of_forall fun n ↦ by
     dsimp [s]; rw [Real.rpow_zero, mul_one]

@@ -769,4 +769,7 @@ theorem circuitMetropolisMatrix_eq_circuitMatrix_of_le_one
 
 end CircuitMetropolis
 
+attribute [nolint defsWithUnderscore]
+  circuitMatrix circuitMetropolisMatrix
+
 end Papers.arxiv_2509_13678

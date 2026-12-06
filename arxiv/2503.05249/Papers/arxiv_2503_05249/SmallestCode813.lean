@@ -54,6 +54,7 @@ open scoped InnerProductSpace Matrix
 section Code813Generators
 
 /-- The smallest dual extended Hamming code `[[8, 1, 3]]`, given by `dualCode 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def code813 : PauliStabilizerCode 8 := dualCode 2 (by decide)
 
 /-- Definitional expansion of `code813`. -/
@@ -190,6 +191,7 @@ end Code813Generators
 section LogicalOperators813
 
 /-- Logical `X` operator `X̄ = IZZYIIIX` of Eq. (9a). -/
+@[nolint defsWithUnderscore]
 noncomputable def logX813 : Fin 1 → pauliQubitGroup 8 :=
   fun _ ↦ ⟨pauliNUnitary 0 ![false, false, false, true, false, false, false, true]
       ![false, true, true, true, false, false, false, false],
@@ -201,6 +203,7 @@ theorem logX813_def (a : Fin 1) :
       pauliNUnitary_mem_pauliQubitGroup 0 _ _⟩ := by rfl
 
 /-- Logical `Z` operator `Z̄ = ZZZZIIII` of Eq. (9b). -/
+@[nolint defsWithUnderscore]
 noncomputable def logZ813 : Fin 1 → pauliQubitGroup 8 :=
   fun _ ↦ ⟨pauliNUnitary 0 (fun _ ↦ false) ![true, true, true, true, false, false, false, false],
     pauliNUnitary_mem_pauliQubitGroup 0 _ _⟩
@@ -335,6 +338,7 @@ theorem toEuclideanLin_pauliNMat_apply {n : ℕ} (k : ZMod 4) (x z : Fin n → B
 
 /-- Single-qubit `|±Y⟩` amplitude: `s = false` is `|+Y⟩ = (|0⟩ + i|1⟩)/√2`, `s = true` is
 `|-Y⟩ = (|0⟩ - i|1⟩)/√2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def yKetAmp (s b : Bool) : ℂ :=
   ((Real.sqrt 2 : ℂ)⁻¹) * if b then (if s then -Complex.I else Complex.I) else 1
 
@@ -343,6 +347,7 @@ theorem yKetAmp_def (s b : Bool) :
   by rfl
 
 /-- 4-qubit tensor product state `|s₀⟩ ⊗ |s₁⟩ ⊗ |s₂⟩ ⊗ |s₃⟩` in the `{|+Y⟩, |-Y⟩}` basis. -/
+@[nolint defsWithUnderscore]
 noncomputable def yProdState (s : Fin 4 → Bool) : QubitSpace 4 :=
   WithLp.toLp 2 fun x ↦ ∏ i : Fin 4, yKetAmp (s i) (x i)
 
@@ -351,16 +356,19 @@ theorem yProdState_apply (s x : Fin 4 → Bool) :
     (yProdState s).ofLp x = ∏ i : Fin 4, yKetAmp (s i) (x i) := by rfl
 
 /-- Outer logical zero state `|0⟩_outer` (lines 349-350). -/
+@[nolint defsWithUnderscore]
 noncomputable def outerZeroState : QubitSpace 4 :=
   ((Real.sqrt 2 : ℂ)⁻¹) • (yProdState ![false, true, true, false] +
     yProdState ![true, false, false, true])
 
 /-- Outer logical one state `|1⟩_outer` (lines 351-352). -/
+@[nolint defsWithUnderscore]
 noncomputable def outerOneState : QubitSpace 4 :=
   ((Real.sqrt 2 : ℂ)⁻¹) • (yProdState ![false, false, false, false] -
     yProdState ![true, true, true, true])
 
 /-- Arbitrary 4-qubit outer logical state `α|0⟩_outer + β|1⟩_outer`. -/
+@[nolint defsWithUnderscore]
 noncomputable def outerState (α β : ℂ) : QubitSpace 4 :=
   α • outerZeroState + β • outerOneState
 
@@ -376,6 +384,7 @@ theorem outerState_def (α β : ℂ) :
     outerState α β = α • outerZeroState + β • outerOneState := by rfl
 
 /-- Two-qubit controlled-NOT gate `CNOT_{ctrl → tgt}` on `QubitSpace n`. -/
+@[nolint defsWithUnderscore]
 def cnotOp {n : ℕ} (ctrl tgt : Fin n) : QubitSpace n →ₗ[ℂ] QubitSpace n where
   toFun ψ := WithLp.toLp 2 fun x ↦ ψ.ofLp (if x ctrl then bitFlip tgt x else x)
   map_add' ψ φ := by ext x; simp
@@ -386,6 +395,7 @@ theorem cnotOp_apply {n : ℕ} (ctrl tgt : Fin n) (ψ : QubitSpace n) (x : Fin n
     (cnotOp ctrl tgt ψ).ofLp x = ψ.ofLp (if x ctrl then bitFlip tgt x else x) := by rfl
 
 /-- Product state `ψ ⊗ |1⟩^{⊗ 4}` before the transversal concatenation CNOTs of Eq. (10). -/
+@[nolint defsWithUnderscore]
 def concatAncilla (ψ : QubitSpace 4) : QubitSpace 8 :=
   WithLp.toLp 2 fun x : Fin 8 → Bool ↦
     if ∀ q : Fin 4, x (Fin.natAdd 4 q) = true then ψ.ofLp (fun q : Fin 4 ↦ x (Fin.castAdd 4 q))
@@ -393,6 +403,7 @@ def concatAncilla (ψ : QubitSpace 4) : QubitSpace 8 :=
 
 /-- Dual-rail lifted state embedding a 4-qubit outer state `ψ` into `QubitSpace 8` on the
 complemented subspace `x_{q+4} = !x_q`. -/
+@[nolint defsWithUnderscore]
 def concatLift (ψ : QubitSpace 4) : QubitSpace 8 :=
   WithLp.toLp 2 fun x : Fin 8 → Bool ↦
     if ∀ q : Fin 4, x (Fin.natAdd 4 q) = !(x (Fin.castAdd 4 q)) then
@@ -459,12 +470,15 @@ theorem concatLift_eq_cnot_concatAncilla (ψ : QubitSpace 4) :
   · simp only [mt hcond.mp hc, hc]
 
 /-- Encoded logical zero codeword `|0̄⟩` of the `[[8, 1, 3]]` code. -/
+@[nolint defsWithUnderscore]
 noncomputable def encodedLogicalZero : QubitSpace 8 := concatLift outerZeroState
 
 /-- Encoded logical one codeword `|1̄⟩` of the `[[8, 1, 3]]` code. -/
+@[nolint defsWithUnderscore]
 noncomputable def encodedLogicalOne : QubitSpace 8 := concatLift outerOneState
 
 /-- Encoded arbitrary logical qubit state `α|0̄⟩ + β|1̄⟩` of Eq. (10). -/
+@[nolint defsWithUnderscore]
 noncomputable def encodedLogicalState (α β : ℂ) : QubitSpace 8 := concatLift (outerState α β)
 
 theorem encodedLogicalZero_def : encodedLogicalZero = concatLift outerZeroState := by rfl

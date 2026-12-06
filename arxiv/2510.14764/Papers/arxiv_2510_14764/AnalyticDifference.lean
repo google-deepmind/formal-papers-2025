@@ -1233,4 +1233,7 @@ theorem separation_literal_L422_counterexample
 
 end OrderAwareSeparation
 
+attribute [nolint defsWithUnderscore]
+  AnalyticDiffEq approxCoupling approxPhaseSolution literalApproxPhaseSolution exactPhaseProd
+
 end Papers.arxiv_2510_14764

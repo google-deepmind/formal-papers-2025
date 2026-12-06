@@ -60,23 +60,22 @@ non-relativistic Vlasov characteristic flows ($1 \le c \le \infty$).
 
 ## Formalization notes
 
-1. In Lemma 3.6 (`\label{eq: rate of convergence to the wave operator}`, `(3.10)`), the tail
+1. In Lemma 3.6 (eq. `(3.10)`), the tail
    integral $\int_t^\infty \tau \mathbb{A}_c(\mathcal{P}_c(\tau))
    E(\tau, \mathcal{X}_c(\tau))\,d\tau$ under
    $\|E(\tau)\|_{L^\infty_x} \le \eta_0 (1 + \tau)^{-(\alpha+1)}$ decays at sharp rate
    $O((1 + t)^{-(\alpha - 1)})$ rather than $(1 + t)^{-\alpha}$; formalized as
    `norm_finiteWaveOp_sub_limitingWaveOp_le`.
-2. In Lemma 3.7 (`\label{lemma: intertwining property of the classical wave operator}`), for a
+2. In Lemma 3.7 (intertwining property), for a
    general nonautonomous force field $E(t, x)$, $\Phi_c(t)$ is a two-parameter evolution family
    rather than a one-parameter group, so the literal autonomous intertwining identity is repaired
-   via `timeAnchoredLimitingWaveOp c E t` in `timeAnchoredLimitingWaveOp_comp_charFlow`, with the
-   autonomous specialization proved in `limitingWaveOp_comp_charFlow_of_autonomous`.
+   via `timeAnchoredLimitingWaveOp c E t` in `timeAnchoredLimitingWaveOp_comp_charFlow`, while the
+   autonomous specialization `limitingWaveOp_comp_charFlow_of_autonomous` is proved for
+   time-independent $C^1_b$ fields along trajectories with integrable wave-operator integrands.
 -/
 
 public section
-
 noncomputable section
-
 namespace Papers.arxiv_2509_08072
 
 open Filter Function MeasureTheory Metric Set Topology
@@ -100,8 +99,7 @@ private lemma hasDerivAt_timeAnchoredFiniteWaveOp_fst
     (hasDerivAt_charP hE c s t₀ z.1 z.2)
   refine ((hasDerivAt_charX hE c s t₀ z.1 z.2).sub
     (((hasDerivAt_id s).sub_const t₀).smul hdv)).congr_deriv ?_
-  dsimp only [Function.comp_apply, id_eq]
-  rw [one_smul]; abel
+  dsimp only [Function.comp_apply, id_eq]; rw [one_smul]; abel
 
 private lemma continuous_timeAnchoredIntegrand_fst
     (hE : IsCompactBoundedForceField E) (c : WithTop ℝ) (t₀ : ℝ)
@@ -302,7 +300,7 @@ section FiniteWaveOpAlmostIdentity
 /-- Explicit $\alpha$-dependent Grönwall constant $C_W(\alpha) = \frac{10}{\alpha - 1}
 \exp\bigl(\frac{10 \alpha}{\alpha - 1}\bigr)$ governing the Jacobian perturbation of the
 classical wave operators for $1 < \alpha$ and $\eta_0 \le \alpha$. -/
-@[expose] def waveOpDerivConst (α : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def waveOpDerivConst (α : ℝ) : ℝ :=
   10 / (α - 1) * Real.exp (10 * α / (α - 1))
 
 lemma waveOpDerivConst_def :
@@ -967,10 +965,8 @@ theorem norm_finiteWaveOp_sub_limitingWaveOp_le (hα : 1 < α) (hE : IsDecayingF
       _ = (1 / α) * η₀ * (1 + t) ^ (-α) := by
           rw [MeasureTheory.integral_const_mul, setIntegral_Ioi_one_add_rpow_neg hα_plus ht,
             show α + 1 - 1 = α by ring]; ring
-      _ ≤ (1 / α) * η₀ * (1 + t) ^ (-(α - 1)) := by
-          have hpow := Real.rpow_le_rpow_of_exponent_le (by linarith : (1 : ℝ) ≤ 1 + t)
-            (by linarith : -α ≤ -(α - 1))
-          gcongr
+      _ ≤ (1 / α) * η₀ * (1 + t) ^ (-(α - 1)) := mul_le_mul_of_nonneg_left
+          (Real.rpow_le_rpow_of_exponent_le (by linarith) (by linarith)) (by positivity)
   rw [Prod.norm_def, Prod.fst_sub, Prod.snd_sub]
   have h1_nn : 0 ≤ (4 / (α - 1)) * η₀ * (1 + t) ^ (-(α - 1)) := by positivity
   have h2_nn : 0 ≤ (1 / α) * η₀ * (1 + t) ^ (-(α - 1)) := by positivity
@@ -999,8 +995,7 @@ theorem norm_limitingWaveOp_sub_le (hα : 1 < α) (hE : IsDecayingForceField α 
     (c : WithTop ℝ) (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     ‖limitingWaveOp c E z - z‖ ≤ η₀ * (4 / (α - 1) + 1 / α) :=
   le_of_tendsto ((((tendsto_finiteWaveOp_atTop hα hE c).tendsto_at z).sub_const z).norm)
-    (by filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
-        exact norm_finiteWaveOp_sub_le hα hE c ht z)
+    ((eventually_ge_atTop (0 : ℝ)).mono fun _ ht ↦ norm_finiteWaveOp_sub_le hα hE c ht z)
 
 private lemma norm_fderiv_finiteWaveOp_sub_le {c : WithTop ℝ} (hc : (1 : WithTop ℝ) ≤ c)
     (hα : 1 < α) (hE : IsDecayingForceField α η₀ E) {t₁ t₂ : ℝ} (ht₁ : 0 ≤ t₁) (ht₁₂ : t₁ ≤ t₂)
@@ -1284,10 +1279,9 @@ theorem measurePreserving_limitingWaveOp {c : WithTop ℝ} (hc : (1 : WithTop �
     (fun z _ ↦ ((contDiff_limitingWaveOp hc hα hE).differentiable one_ne_zero z).hasFDerivAt
       |>.hasFDerivWithinAt) hbij.1.injOn
   rw [hbij.2.image_preimage A] at hcov; rw [← hcov, ← setLIntegral_one (Φ ⁻¹' A)]
-  refine setLIntegral_congr_fun hpre_meas fun z _ ↦ ?_
-  have h1 : ENNReal.ofReal |LinearMap.det ((fderiv ℝ Φ z : Z →L[ℝ] Z) : Z →ₗ[ℝ] Z)| = 1 := by
-    rw [det_fderiv_limitingWaveOp_eq_one hc hα hE z]; simp
-  exact h1.symm
+  refine setLIntegral_congr_fun hpre_meas fun z _ ↦ Eq.symm ?_
+  change ENNReal.ofReal |LinearMap.det ((fderiv ℝ Φ z : Z →L[ℝ] Z) : Z →ₗ[ℝ] Z)| = 1
+  rw [det_fderiv_limitingWaveOp_eq_one hc hα hE z]; simp
 
 /-- Liouville phase-space measure preservation for `limitingWaveOpInv c E`. -/
 theorem measurePreserving_limitingWaveOpInv {c : WithTop ℝ} (hc : (1 : WithTop ℝ) ≤ c)
@@ -1297,8 +1291,7 @@ theorem measurePreserving_limitingWaveOpInv {c : WithTop ℝ} (hc : (1 : WithTop
   have hmp := measurePreserving_limitingWaveOp hc hα hη hsmall hE
   have hcont : Continuous (limitingWaveOpInv c E) :=
     (contDiff_limitingWaveOpInv hc hα hη hsmall hE).continuous
-  refine ⟨hcont.measurable, ?_⟩; ext A hA
-  rw [Measure.map_apply hcont.measurable hA]
+  refine ⟨hcont.measurable, ?_⟩; ext A hA; rw [Measure.map_apply hcont.measurable hA]
   have hpre : (limitingWaveOpInv c E) ⁻¹' A = limitingWaveOp c E '' A := by
     ext z; simp only [Set.mem_preimage, Set.mem_image]
     exact ⟨fun hz ↦ ⟨limitingWaveOpInv c E z, hz,
@@ -1309,18 +1302,16 @@ theorem measurePreserving_limitingWaveOpInv {c : WithTop ℝ} (hc : (1 : WithTop
     _ = volume ((limitingWaveOp c E) ⁻¹' (limitingWaveOp c E '' A)) :=
         Measure.map_apply hmp.measurable (by rw [← hpre]; exact hA.preimage hcont.measurable)
     _ = volume A := by rw [Set.preimage_image_eq A (bijective_limitingWaveOp hc hα hη hsmall hE).1]
-
 end LimitingWaveOperator
 
 /-! ### 4. Time-Anchored Wave Operators and Repaired Intertwining (`Lemma 3.7`) -/
 
 section TimeAnchoredIntertwining
-
 variable (c : WithTop ℝ) (E : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
 
 /-- Time-anchored finite-time wave operator
 $\mathcal{W}_{c; t}(T)(z) = \Phi_c^{\mathrm{free}}(T - t)^{-1}\bigl(\Xi_c(T, t, z)\bigr)$. -/
-@[expose] def timeAnchoredFiniteWaveOp (t T : ℝ)
+@[expose, nolint defsWithUnderscore] def timeAnchoredFiniteWaveOp (t T : ℝ)
     (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
   freeFlowInv c (T - t) (charFlow c E T t z.1 z.2)
@@ -1339,7 +1330,7 @@ lemma timeAnchoredFiniteWaveOp_def : timeAnchoredFiniteWaveOp c E =
 
 /-- Time-anchored limiting wave operator $\mathcal{W}_{c; t}^+(z) = \lim_{T \to \infty}
 \mathcal{W}_{c; t}(T)(z)$ defined via improper Bochner integrals on $(t, \infty)$. -/
-@[expose] def timeAnchoredLimitingWaveOp (t : ℝ)
+@[expose, nolint defsWithUnderscore] def timeAnchoredLimitingWaveOp (t : ℝ)
     (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
   (z.1 - ∫ τ in Set.Ioi t, (τ - t) • KineticTransport.relativisticJacobian c
@@ -1365,6 +1356,32 @@ lemma timeAnchoredLimitingWaveOp_def : timeAnchoredLimitingWaveOp c E = fun t z 
 
 variable {c E}
 
+private lemma tendsto_timeAnchoredFiniteWaveOp_atTop_of_integrableOn
+    (hE : IsCompactBoundedForceField E) (c : WithTop ℝ) {t : ℝ} (ht : 0 ≤ t)
+    (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))
+    (hint1 : IntegrableOn (fun τ : ℝ ↦ (τ - t) • KineticTransport.relativisticJacobian c
+      (charP c E τ t z.1 z.2) (E τ (charX c E τ t z.1 z.2))) (Set.Ioi t) volume)
+    (hint2 : IntegrableOn (fun τ : ℝ ↦ E τ (charX c E τ t z.1 z.2)) (Set.Ioi t) volume) :
+    Tendsto (fun T : ℝ ↦ timeAnchoredFiniteWaveOp c E t T z) atTop
+      (𝓝 (timeAnchoredLimitingWaveOp c E t z)) := by
+  dsimp only [timeAnchoredLimitingWaveOp_apply]; rw [nhds_prod_eq]
+  refine (((tendsto_const_nhds (x := z.1)).sub
+      (intervalIntegral_tendsto_integral_Ioi t hint1 tendsto_id)).prodMk
+    ((tendsto_const_nhds (x := z.2)).add
+      (intervalIntegral_tendsto_integral_Ioi t hint2 tendsto_id))).congr' ?_
+  filter_upwards [eventually_ge_atTop t] with T hT
+  exact (freeFlowInv_charFlow_eq_integral hE c ht hT z).symm
+
+private lemma tendsto_finiteWaveOp_atTop_of_integrableOn (hE : IsCompactBoundedForceField E)
+    (c : WithTop ℝ) (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))
+    (hint1 : IntegrableOn (fun τ : ℝ ↦ τ • KineticTransport.relativisticJacobian c
+      (charP c E τ 0 z.1 z.2) (E τ (charX c E τ 0 z.1 z.2))) (Set.Ioi 0) volume)
+    (hint2 : IntegrableOn (fun τ : ℝ ↦ E τ (charX c E τ 0 z.1 z.2)) (Set.Ioi 0) volume) :
+    Tendsto (fun T : ℝ ↦ finiteWaveOp c E T z) atTop (𝓝 (limitingWaveOp c E z)) := by
+  simpa only [timeAnchoredFiniteWaveOp_zero, timeAnchoredLimitingWaveOp_zero, sub_zero] using
+    tendsto_timeAnchoredFiniteWaveOp_atTop_of_integrableOn hE c le_rfl z
+      (by simpa only [sub_zero] using hint1) hint2
+
 /-- Convergence of the time-anchored finite-time wave operator $\mathcal{W}_{c; t}(T)(z) \to
 \mathcal{W}_{c; t}^+(z)$ as $T \to \infty$ for $t \ge 0$. -/
 theorem tendsto_timeAnchoredFiniteWaveOp_atTop {α η₀ : ℝ} (hα : 1 < α)
@@ -1378,28 +1395,18 @@ theorem tendsto_timeAnchoredFiniteWaveOp_atTop {α η₀ : ℝ} (hα : 1 < α)
   have hP : Continuous (fun τ : ℝ ↦ charP c E τ t z.1 z.2) :=
     continuous_iff_continuousAt.mpr fun τ ↦ (hasDerivAt_charP hE_cb c τ t z.1 z.2).continuousAt
   have hE_cont := hE.continuous.comp (continuous_id.prodMk hX)
-  have hf1_cont : Continuous (fun τ : ℝ ↦
-      (τ - t) • KineticTransport.relativisticJacobian c (charP c E τ t z.1 z.2)
-        (E τ (charX c E τ t z.1 z.2))) :=
+  have hf1_cont : Continuous (fun τ : ℝ ↦ (τ - t) • KineticTransport.relativisticJacobian c
+      (charP c E τ t z.1 z.2) (E τ (charX c E τ t z.1 z.2))) :=
     (continuous_id.sub continuous_const).smul
       (((KineticTransport.contDiff_relativisticJacobian c).continuous.comp hP).clm_apply hE_cont)
-  have hint1 : IntegrableOn (fun τ : ℝ ↦
-      (τ - t) • KineticTransport.relativisticJacobian c (charP c E τ t z.1 z.2)
-        (E τ (charX c E τ t z.1 z.2))) (Set.Ioi t) volume :=
-    ((integrableOn_Ioi_one_add_rpow_neg hα ht).const_mul (2 * η₀)).mono'
+  refine tendsto_timeAnchoredFiniteWaveOp_atTop_of_integrableOn hE_cb c ht z
+    (((integrableOn_Ioi_one_add_rpow_neg hα ht).const_mul (2 * η₀)).mono'
       hf1_cont.aestronglyMeasurable.restrict ((ae_restrict_iff' measurableSet_Ioi).mpr
-        (ae_of_all _ fun τ hτ ↦ norm_timeAnchoredIntegrand_fst_le hE c ht (Set.mem_Ioi.mp hτ).le z))
-  have hint2 : IntegrableOn (fun τ : ℝ ↦ E τ (charX c E τ t z.1 z.2)) (Set.Ioi t) volume :=
-    ((integrableOn_Ioi_one_add_rpow_neg (by linarith : 1 < α + 1) ht).const_mul η₀).mono'
+        (ae_of_all _ fun τ hτ ↦
+          norm_timeAnchoredIntegrand_fst_le hE c ht (Set.mem_Ioi.mp hτ).le z)))
+    (((integrableOn_Ioi_one_add_rpow_neg (by linarith : 1 < α + 1) ht).const_mul η₀).mono'
       hE_cont.aestronglyMeasurable.restrict ((ae_restrict_iff' measurableSet_Ioi).mpr
-        (ae_of_all _ fun τ hτ ↦ hE.norm_le (ht.trans (Set.mem_Ioi.mp hτ).le) _))
-  dsimp only [timeAnchoredLimitingWaveOp_apply]; rw [nhds_prod_eq]
-  refine (((tendsto_const_nhds (x := z.1)).sub
-      (intervalIntegral_tendsto_integral_Ioi t hint1 tendsto_id)).prodMk
-    ((tendsto_const_nhds (x := z.2)).add
-      (intervalIntegral_tendsto_integral_Ioi t hint2 tendsto_id))).congr' ?_
-  filter_upwards [eventually_ge_atTop t] with T hT
-  exact (freeFlowInv_charFlow_eq_integral hE_cb c ht hT z).symm
+        (ae_of_all _ fun τ hτ ↦ hE.norm_le (ht.trans (Set.mem_Ioi.mp hτ).le) _)))
 
 /-- Repaired intertwining identity for general nonautonomous force fields:
 $\mathcal{W}_{c; t}^+(\Phi_c(t)(z)) = \Phi_c^{\mathrm{free}}(t)(\mathcal{W}_c^+(z))$
@@ -1409,88 +1416,81 @@ theorem timeAnchoredLimitingWaveOp_comp_charFlow {α η₀ : ℝ} (hα : 1 < α)
     (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     timeAnchoredLimitingWaveOp c E t (charFlow c E t 0 z.1 z.2) =
       freeFlow c t (limitingWaveOp c E z) := by
-  have hE_cb := hE.isCompactBoundedForceField
-  have hlim1 := tendsto_timeAnchoredFiniteWaveOp_atTop hα hE c ht (charFlow c E t 0 z.1 z.2)
-  have hlim2 := ((contDiff_freeFlow c t).continuous.tendsto _).comp
-    ((tendsto_finiteWaveOp_atTop hα hE c).tendsto_at z)
   have heq : (fun T : ℝ ↦ timeAnchoredFiniteWaveOp c E t T (charFlow c E t 0 z.1 z.2)) =
-      fun T : ℝ ↦ freeFlow c t (finiteWaveOp c E T z) := by
-    ext1 T
+      fun T : ℝ ↦ freeFlow c t (finiteWaveOp c E T z) := funext fun T ↦ by
     rw [timeAnchoredFiniteWaveOp_apply, ← charX_apply, ← charP_apply,
-      charFlow_comp hE_cb c T t 0 z.1 z.2, finiteWaveOp_apply,
+      charFlow_comp hE.isCompactBoundedForceField c T t 0 z.1 z.2, finiteWaveOp_apply,
       freeFlowInv_eq_freeFlow_neg, freeFlowInv_eq_freeFlow_neg, ← freeFlow_add,
       show -(T - t) = t + -T by ring]
-  rw [heq] at hlim1
-  exact tendsto_nhds_unique hlim1 hlim2
+  have hlim := tendsto_timeAnchoredFiniteWaveOp_atTop hα hE c ht (charFlow c E t 0 z.1 z.2)
+  rw [heq] at hlim
+  exact tendsto_nhds_unique hlim (((contDiff_freeFlow c t).continuous.tendsto _).comp
+    ((tendsto_finiteWaveOp_atTop hα hE c).tendsto_at z))
 
 /-- Time-translation invariance of `timeAnchoredLimitingWaveOp` for autonomous (time-independent)
-force fields: when $E(s, x) = E(\tau, x)$ for all $s, \tau, x$,
-$\mathcal{W}_{c; t}^+(z) = \mathcal{W}_c^+(z)$ for all $t \ge 0$. -/
+force fields along trajectories with integrable wave-operator integrands: when
+$E(s, x) = E(\tau, x)$ for all $s, \tau, x$, $\mathcal{W}_{c; t}^+(z) = \mathcal{W}_c^+(z)$ for
+all $t \ge 0$. -/
 theorem timeAnchoredLimitingWaveOp_eq_of_autonomous (hE : IsCompactBoundedForceField E)
     (haut : ∀ s τ : ℝ, ∀ x : EuclideanSpace ℝ (Fin 3), E s x = E τ x)
     (c : WithTop ℝ) {t : ℝ} (ht : 0 ≤ t)
-    (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
+    (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))
+    (hint1 : IntegrableOn (fun τ : ℝ ↦ τ • KineticTransport.relativisticJacobian c
+      (charP c E τ 0 z.1 z.2) (E τ (charX c E τ 0 z.1 z.2))) (Set.Ioi 0) volume)
+    (hint2 : IntegrableOn (fun τ : ℝ ↦ E τ (charX c E τ 0 z.1 z.2)) (Set.Ioi 0) volume) :
     timeAnchoredLimitingWaveOp c E t z = limitingWaveOp c E z := by
-  have _ := ht
-  have hE0 : ∀ s : ℝ, E s = E 0 := fun s ↦ funext fun x ↦ haut s 0 x
-  obtain ⟨_, L, hML⟩ := hE.exists_bounds zero_le_one
-  have hL0 : 0 ≤ L := (norm_nonneg (fderiv ℝ (E 0) 0)).trans (hML 0 ⟨le_rfl, zero_le_one⟩ 0).2
-  have hE_lip : ∀ s : ℝ, LipschitzWith (max 2 L).toNNReal (E s) := fun s ↦ by
-    refine lipschitzWith_of_nnNorm_fderiv_le
-      (fun x ↦ by rw [hE0 s]; exact (hE.contDiff le_rfl).differentiable one_ne_zero x) fun x ↦ ?_
-    rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ (by positivity), hE0 s]
-    exact (hML 0 ⟨le_rfl, zero_le_one⟩ x).2.trans (le_max_right 2 L)
-  have hvf_lip : ∀ s : ℝ, ∀ w₁ w₂ : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3),
-      ‖charVecField c E s w₁ - charVecField c E s w₂‖ ≤ (max 2 L) * ‖w₁ - w₂‖ := fun s w₁ w₂ ↦ by
-    have hmax : max (1 : ℝ) ((max 2 L).toNNReal : ℝ) = max 2 L := by
-      rw [Real.coe_toNNReal _ (by positivity),
-        max_eq_right (by linarith [le_max_left (2 : ℝ) L] : (1 : ℝ) ≤ max 2 L)]
-    simpa [dist_eq_norm, hmax] using
-      (lipschitzWith_charVecField c (hE := fun _ _ ↦ hE_lip _) s).dist_le_mul w₁ w₂
-  have hshift : ∀ r : ℝ, charFlow c E (r + t) t z.1 z.2 = charFlow c E r 0 z.1 z.2 := fun r ↦ by
-    have hderiv : ∀ s : ℝ, HasDerivAt (fun u : ℝ ↦ charFlow c E (u + t) t z.1 z.2)
-        (charVecField c E s (charFlow c E (s + t) t z.1 z.2)) s := fun s ↦ by
-      refine ((hasDerivAt_charFlow hE c (s + t) t z.1 z.2).scomp s
-        ((hasDerivAt_id s).add_const t)).congr_deriv ?_
-      rw [one_smul]; ext <;> simp [charVecField_apply, hE0]
-    have hinit : charFlow c E (0 + t) t z.1 z.2 = (z.1, z.2) := by
-      rw [zero_add]; exact charFlow_init c E t z.1 z.2
-    exact ODE.eq_nonautFlowGlobal_of_hasDerivAt
-      (continuous_uncurry_charVecField c hE.continuousOn) hvf_lip (t₀ := 0) hinit hderiv r
-  have hpre_Ioi : (fun r : ℝ ↦ r + t) ⁻¹' Set.Ioi t = Set.Ioi 0 := by ext r; simp
-  have hmp_emb : ∀ (f : ℝ → EuclideanSpace ℝ (Fin 3)) (s : Set ℝ),
-      ∫ x in (fun r : ℝ ↦ r + t) ⁻¹' s, f (x + t) = ∫ y in s, f y := fun f s ↦
-    (measurePreserving_add_right volume t).setIntegral_preimage_emb (measurableEmbedding_addRight t)
-      f s
-  have hint1 : (∫ τ in Set.Ioi t, (τ - t) • KineticTransport.relativisticJacobian c
-      (charP c E τ t z.1 z.2) (E τ (charX c E τ t z.1 z.2))) =
-      ∫ r in Set.Ioi (0 : ℝ), r • KineticTransport.relativisticJacobian c
-        (charP c E r 0 z.1 z.2) (E r (charX c E r 0 z.1 z.2)) := by
-    rw [← hpre_Ioi, ← hmp_emb _ (Set.Ioi t)]
-    refine setIntegral_congr_fun (measurableSet_Ioi.preimage (measurable_id.add_const t))
-      fun r _ ↦ by
-        dsimp only [charX_apply, charP_apply]; simp only [add_sub_cancel_right, hE0 (r + t), hE0 r]
-        rw [congrArg Prod.fst (hshift r), congrArg Prod.snd (hshift r)]
-  have hint2 : (∫ τ in Set.Ioi t, E τ (charX c E τ t z.1 z.2)) =
-      ∫ r in Set.Ioi (0 : ℝ), E r (charX c E r 0 z.1 z.2) := by
-    rw [← hpre_Ioi, ← hmp_emb _ (Set.Ioi t)]
-    refine setIntegral_congr_fun (measurableSet_Ioi.preimage (measurable_id.add_const t))
-      fun r _ ↦ by
-        dsimp only [charX_apply]; simp only [hE0 (r + t), hE0 r]; rw [congrArg Prod.fst (hshift r)]
-  simp only [timeAnchoredLimitingWaveOp_apply, limitingWaveOp_apply, hint1, hint2]
+  have hshift_int : ∀ {F : Type} [NormedAddCommGroup F] (g : ℝ → F),
+      IntegrableOn (fun r : ℝ ↦ g (r + t)) (Set.Ioi 0) volume → IntegrableOn g (Set.Ioi t) volume :=
+    fun g hg ↦ ((measurePreserving_add_right volume t).integrableOn_comp_preimage
+      (measurableEmbedding_addRight t)).mp
+      (by rwa [show (fun r : ℝ ↦ r + t) ⁻¹' Set.Ioi t = Set.Ioi 0 by ext r; simp])
+  have hint1_t : IntegrableOn (fun τ : ℝ ↦ (τ - t) • KineticTransport.relativisticJacobian c
+      (charP c E τ t z.1 z.2) (E τ (charX c E τ t z.1 z.2))) (Set.Ioi t) volume := by
+    refine hshift_int _ (hint1.congr_fun (fun r _ ↦ ?_) measurableSet_Ioi)
+    have hs := charFlow_autonomous_shift hE haut c t r z; dsimp only [charX_apply, charP_apply]
+    rw [add_sub_cancel_right, haut (r + t) r, congrArg Prod.fst hs, congrArg Prod.snd hs]
+  have hint2_t : IntegrableOn (fun τ : ℝ ↦ E τ (charX c E τ t z.1 z.2)) (Set.Ioi t) volume :=
+    hshift_int _ (hint2.congr_fun (fun r _ ↦ by
+      dsimp only [charX_apply]
+      rw [haut (r + t) r, congrArg Prod.fst (charFlow_autonomous_shift hE haut c t r z)])
+      measurableSet_Ioi)
+  have heq : (fun T : ℝ ↦ timeAnchoredFiniteWaveOp c E t T z) =
+      fun T : ℝ ↦ finiteWaveOp c E (T - t) z := funext fun T ↦ by
+    rw [timeAnchoredFiniteWaveOp_apply, finiteWaveOp_apply,
+      ← charFlow_autonomous_shift hE haut c t (T - t) z, sub_add_cancel]
+  have hlim := tendsto_timeAnchoredFiniteWaveOp_atTop_of_integrableOn hE c ht z hint1_t hint2_t
+  rw [heq] at hlim
+  exact tendsto_nhds_unique hlim ((tendsto_finiteWaveOp_atTop_of_integrableOn hE c z hint1
+    hint2).comp (tendsto_id.atTop_add (tendsto_const_nhds (x := -t))))
 
-/-- Exact autonomous intertwining identity (when $E$ is time-independent):
+/-- Exact autonomous intertwining identity for time-independent $C^1_b$ force fields along
+trajectories whose wave-operator integrals converge on $(0, \infty)$:
 $\mathcal{W}_c^+\bigl(\Phi_c(t)(z)\bigr) = \Phi_c^{\mathrm{free}}(t)\bigl(\mathcal{W}_c^+(z)\bigr)$
 for all $t \ge 0$. -/
-theorem limitingWaveOp_comp_charFlow_of_autonomous {α η₀ : ℝ} (hα : 1 < α)
-    (hE : IsDecayingForceField α η₀ E)
+theorem limitingWaveOp_comp_charFlow_of_autonomous (hE : IsCompactBoundedForceField E)
     (haut : ∀ s τ : ℝ, ∀ x : EuclideanSpace ℝ (Fin 3), E s x = E τ x)
     (c : WithTop ℝ) {t : ℝ} (ht : 0 ≤ t)
-    (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
+    (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))
+    (hint1 : IntegrableOn (fun τ : ℝ ↦ τ • KineticTransport.relativisticJacobian c
+      (charP c E τ 0 z.1 z.2) (E τ (charX c E τ 0 z.1 z.2))) (Set.Ioi 0) volume)
+    (hint2 : IntegrableOn (fun τ : ℝ ↦ E τ (charX c E τ 0 z.1 z.2)) (Set.Ioi 0) volume) :
     limitingWaveOp c E (charFlow c E t 0 z.1 z.2) = freeFlow c t (limitingWaveOp c E z) := by
-  rw [← timeAnchoredLimitingWaveOp_eq_of_autonomous hE.isCompactBoundedForceField haut c ht]
-  exact timeAnchoredLimitingWaveOp_comp_charFlow hα hE c ht z
-
+  set z' := charFlow c E t 0 z.1 z.2
+  obtain ⟨hint1', hint2'⟩ := integrableOn_autonomous_waveOp_shift hE haut c ht z hint1 hint2
+  have heq : (fun T : ℝ ↦ finiteWaveOp c E (T - t) z') =
+      fun T : ℝ ↦ freeFlow c t (finiteWaveOp c E T z) := funext fun T ↦ by
+    rw [finiteWaveOp_apply, finiteWaveOp_apply, show charFlow c E (T - t) 0 z'.1 z'.2 =
+        charFlow c E T 0 z.1 z.2 by
+      rw [← charFlow_autonomous_shift hE haut c t (T - t) z', sub_add_cancel]
+      exact charFlow_comp hE c T t 0 z.1 z.2,
+      freeFlowInv_eq_freeFlow_neg, freeFlowInv_eq_freeFlow_neg, ← freeFlow_add,
+      show -(T - t) = t + -T by ring]
+  have hlim : Tendsto (fun T : ℝ ↦ finiteWaveOp c E (T - t) z') atTop
+      (𝓝 (limitingWaveOp c E z')) :=
+    (tendsto_finiteWaveOp_atTop_of_integrableOn hE c z' hint1' hint2').comp
+      (tendsto_id.atTop_add (tendsto_const_nhds (x := -t)))
+  rw [heq] at hlim
+  exact tendsto_nhds_unique hlim (((contDiff_freeFlow c t).continuous.tendsto _).comp
+    (tendsto_finiteWaveOp_atTop_of_integrableOn hE c z hint1 hint2))
 end TimeAnchoredIntertwining
-
 end Papers.arxiv_2509_08072

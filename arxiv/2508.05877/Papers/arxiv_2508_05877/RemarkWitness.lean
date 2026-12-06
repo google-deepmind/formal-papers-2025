@@ -75,9 +75,9 @@ occur on proper fleet-size sets below `n` and on gapped sets containing `minVehi
 
 ## Source correspondence
 
-- `main_v2.tex`, Section 3.2 (`\label{rem:necessity}`,
-  lines 400--402): positive witness illustrating that for specific fleet-size sets
-  `M ⊂ {1, ..., n}`, `IsValidDLReformulation` can hold even when `IsSuperadditive` fails.
+- `main_v2.tex`, Section 3.2 (Remark 3, lines 400--402): positive witness illustrating that for
+  specific fleet-size sets `M ⊂ {1, ..., n}`, `IsValidDLReformulation` can hold even when
+  `IsSuperadditive` fails.
 
 ## Formalization notes
 
@@ -837,5 +837,8 @@ theorem remNecessity_valid_M_gapped_2_6 (S_fam : Finset (Finset (Fin 6)))
     S_fam mS LS hS_spec
 
 end RemarkWitnessTheorems
+
+attribute [nolint defsWithUnderscore] remNecessityPos remNecessityCost remNecessityProb
+  remNecessityLaw remNecessityMeasure remNecessityDemand remNecessityMean remNecessityRecourse
 
 end Papers.arxiv_2508_05877

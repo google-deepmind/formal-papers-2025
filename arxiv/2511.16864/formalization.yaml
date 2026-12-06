@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2511.16864"
+  description: "Lean 4 formalization of \"Functional uniqueness and stability of Gaussian priors in optimal L1 estimation\" (arXiv:2511.16864)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Functional uniqueness and stability of Gaussian priors in optimal L1 estimation"
+    authors:
+      - "Leighton Barnes"
+      - "Alex Dytso"
+    id: "https://arxiv.org/abs/2511.16864"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2511.16864"
+    source_category: "arxiv"
+    arxiv: "2511.16864"
+    arxiv_version: "v1"
+    submitted_date: "2026-05-29"
+    updated_date: "2026-06-01"
+
+classification:
+  arxiv:
+    - "cs.IT"
+    - "math.IT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "Minor typographical repair and explicit domain hypotheses: (1) Proposition 5 in the source preprint omits the square on y in the bulleted weight e^{-(1-a)y/2}; the formalization uses the quadratic Gaussian weight e^{-(1-a)y^2/2}, matching Eq. (21) and Theorem 2. (2) Explicit domain/non-degeneracy hypotheses are stated where implicit in the source: 0 < a < 1 for the scaled Hermite basis, Proposition 5, Theorem 2, and Corollary 1; 0 < variance X P and 0 < epsilon < 1 in Theorem 1 (with exact Gaussianity at epsilon = 0 proved separately); and explicit integrability/summability for the decay integral and step-bound series in Theorem 2."
+
+review:
+  status: "agent-reviewed"

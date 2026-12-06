@@ -356,6 +356,21 @@ theorem rcmCondShannonEntropy_eq_edgeCount_integral (V : Type*) [Fintype V] {X :
   simp_rw [ensembleShannonEntropy_rcmCondLaw_eq_sum, ← binTsallisEntropy_one]
   exact integral_binTsallisEntropy_rcmEdgeProb V hg hD hf_meas hf_nonneg hmap zero_lt_one
 
+/-- Explicit counterexample to the sign typo in Eq. (15) (`manu.tex:264`), which writes
+$g \log(g) - (1 - g) \log(1 - g)$: at $g = 1/2$, that expression vanishes whereas the true binary
+Shannon entropy equals $\log 2 > 0$. -/
+theorem binShannonEntropy_sign_typo_counterexample :
+    ((1 / 2 : ℝ) * Real.log (1 / 2) - (1 - 1 / 2 : ℝ) * Real.log (1 - 1 / 2)) = 0 ∧
+      binShannonEntropy (1 / 2) = Real.log 2 ∧
+      ((1 / 2 : ℝ) * Real.log (1 / 2) - (1 - 1 / 2 : ℝ) * Real.log (1 - 1 / 2)) ≠
+        binShannonEntropy (1 / 2) := by
+  have hzero : (1 / 2 : ℝ) * Real.log (1 / 2) - (1 - 1 / 2 : ℝ) * Real.log (1 - 1 / 2) = 0 := by
+    ring_nf
+  have hlog : Real.log 2 ≠ 0 := (Real.log_pos (by norm_num)).ne'
+  refine ⟨hzero, binShannonEntropy_half, ?_⟩
+  rw [hzero, binShannonEntropy_half]
+  exact hlog.symm
+
 /-- **Hard-disk connection function vanishing (Remark 5)**: when $g(r) = \mathbf{1}_{r \le x_0}$,
 the conditional graph law is a Dirac mass and $H^T(\mathcal{G} \mid \mathcal{X}) = 0$ for all
 $q > 0$. -/
@@ -404,8 +419,24 @@ theorem rcmCondTsallisEntropy_half (V : Type*) [Fintype V] {X : Type*}
     rw [rcmCondLaw_const]
   simp [rcmCondTsallisEntropy_def, hpt]
 
+/-- Concrete counterexample to the additive formula in Remark 5, Eq. (16) (`manu.tex:269`):
+on $V = \mathrm{Fin}\,3$ ($c_3 = 3$) and $q = 2$, $H^T(\mathcal{G} \mid \mathcal{X}) = 7/8 \ne
+3/2 = \frac{c_3}{1 - q}[(1/2)^{q - 1} - 1]$. -/
+theorem rcmCondTsallisEntropy_half_finThree_counterexample {X : Type*} [PseudoMetricSpace X]
+    [MeasurableSpace X] (ν : Measure X) [IsProbabilityMeasure ν] :
+    let gHalf : ℝ → unitInterval := fun _ ↦ ⟨1 / 2, by norm_num, by norm_num⟩
+    rcmCondTsallisEntropy (Fin 3) ν gHalf 2 = 7 / 8 ∧
+      edgeCount (Fintype.card (Fin 3)) / (1 - 2) * ((1 / 2 : ℝ) ^ ((2 : ℝ) - 1) - 1) = 3 / 2 := by
+  intro gHalf
+  rw [rcmCondTsallisEntropy_half]
+  refine ⟨?_, ?_⟩
+  · simpa [gHalf] using ensembleTsallisEntropy_binomialRandom_finThree_half.1
+  · rw [edgeCount_def]
+    norm_num
+
 /-- $q$-th connection moment $\mu_q = \int_0^D f(x) g(x)^q\,dx$ (Eq. (21)). -/
-@[expose] noncomputable def connectionMoment (f g : ℝ → ℝ) (D q : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def connectionMoment (f g : ℝ → ℝ) (D q : ℝ) : ℝ :=
   ∫ r in (0 : ℝ)..D, f r * (g r) ^ q
 
 /-- Definitional unfolding of `connectionMoment`. -/

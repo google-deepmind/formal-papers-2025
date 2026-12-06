@@ -60,6 +60,7 @@ namespace Papers.arxiv_2501_19261
 /-! ### Part 1: Schmidt Orbits, Non-Local Magic Bounds, and Conditional Expectation Law -/
 
 /-- Local bipartite unitary conjugation $(U_A \otimes U_B)\,\rho\,(U_A \otimes U_B)^\dagger$. -/
+@[nolint defsWithUnderscore]
 def bipartiteUnitaryConj {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
     (UA : Matrix.unitaryGroup m ℂ) (UB : Matrix.unitaryGroup n ℂ)
     (ρ : Matrix (m × n) (m × n) ℂ) : Matrix (m × n) (m × n) ℂ :=
@@ -110,6 +111,7 @@ lemma continuous_bipartiteUnitaryConj {m n : Type*} [Fintype m] [Fintype n]
 /-- The local unitary Schmidt orbit
 $\mathscr{S}_\rho = \{(U_A \otimes U_B)\,\rho\,(U_A \otimes U_B)^\dagger \mid
 U_A \in \mathrm{U}(m), U_B \in \mathrm{U}(n)\}$. -/
+@[nolint defsWithUnderscore]
 def schmidtOrbit {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
     (ρ : Matrix (m × n) (m × n) ℂ) : Set (Matrix (m × n) (m × n) ℂ) :=
   Set.range (fun p : Matrix.unitaryGroup m ℂ × Matrix.unitaryGroup n ℂ ↦
@@ -137,6 +139,7 @@ theorem isCompact_schmidtOrbit {m n : Type*} [Fintype m] [Fintype n]
   isCompact_range (continuous_bipartiteUnitaryConj ρ)
 
 /-- Haar average of a functional `f` over the local unitary Schmidt orbit of `ρ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def schmidtOrbitAvg {m n E : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n] [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : Matrix (m × n) (m × n) ℂ → E) (ρ : Matrix (m × n) (m × n) ℂ) : E :=
@@ -195,7 +198,8 @@ theorem schmidtOrbitAvg_bipartiteUnitaryConj {m n E : Type*} [Fintype m] [Fintyp
       f (bipartiteUnitaryConj p.1 p.2 ρ)) (UA, UB)
 
 /-- Average linear stabilizer entropy $\bar{M}(\rho)$ over the Schmidt orbit of $\rho$
-(Section 4, Eq. 25 `\label{avgM}`). -/
+(Section 4, Eq. 25). -/
+@[nolint defsWithUnderscore]
 noncomputable def schmidtOrbitAvgM {nA nB : ℕ}
     (ρ : Matrix (QubitIdx nA × QubitIdx nB) (QubitIdx nA × QubitIdx nB) ℂ) : ℝ :=
   schmidtOrbitAvg (bipartiteStabilizerEntropy nA nB) ρ
@@ -221,6 +225,7 @@ private lemma continuous_bipartiteStabilizerEntropy (nA nB : ℕ) :
 
 /-- Non-local minimum $m^{\mathrm{NL}}$ of a functional `f` over the Schmidt orbit `schmidtOrbit ρ`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def nonLocalMagicMin {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n]
     (f : Matrix (m × n) (m × n) ℂ → ℝ) (ρ : Matrix (m × n) (m × n) ℂ) : ℝ :=
@@ -234,6 +239,7 @@ lemma nonLocalMagicMin_def {m n : Type*} [Fintype m] [Fintype n]
 
 /-- Non-local maximum $M^{\mathrm{NL}}$ of a functional `f` over the Schmidt orbit `schmidtOrbit ρ`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def nonLocalMagicMax {m n : Type*} [Fintype m] [Fintype n]
     [DecidableEq m] [DecidableEq n]
     (f : Matrix (m × n) (m × n) ℂ → ℝ) (ρ : Matrix (m × n) (m × n) ℂ) : ℝ :=
@@ -471,6 +477,7 @@ theorem haarIntegral_linearStabilizerEntropy_mul_eq_schmidtOrbitAvgM (nA nB : �
 /-! ### Part 2: 4-Copy Bipartite Pauli-$Q$ Factorization and Schmidt Reference Traces -/
 
 /-- Canonical copy-splitting equivalence `(Fin k → m × n) ≃ (Fin k → m) × (Fin k → n)`. -/
+@[nolint defsWithUnderscore]
 def bipartiteCopyEquiv (m n : Type*) (k : ℕ) : (Fin k → m × n) ≃ (Fin k → m) × (Fin k → n) where
   toFun v := (fun r ↦ (v r).1, fun r ↦ (v r).2)
   invFun pq r := (pq.1 r, pq.2 r)
@@ -488,6 +495,7 @@ lemma bipartiteCopyEquiv_symm_apply (m n : Type*) (k : ℕ)
     (bipartiteCopyEquiv m n k).symm pq r = (pq.1 r, pq.2 r) := by rfl
 
 /-- Copy-splitting equivalence for $(n_A + n_B)$-qubit 4-copy indices. -/
+@[nolint defsWithUnderscore]
 def qubitCopySplitEquiv (nA nB : ℕ) :
     (Fin 4 → QubitIdx (nA + nB)) ≃ (Fin 4 → QubitIdx nA) × (Fin 4 → QubitIdx nB) :=
   (Equiv.piCongrRight fun _ ↦ qubitSplitEquiv nA nB).trans

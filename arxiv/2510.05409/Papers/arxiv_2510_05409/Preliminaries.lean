@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo L. Dattori da Silva, André Pedroso
-   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409,
+   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409v1,
    https://arxiv.org/abs/2510.05409. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,19 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Analysis.InnerProductSpace.SingularValues
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import TauCeti.Analysis.InnerProductSpace.SingularValues
 public import TauCeti.RepresentationTheory.Compact.PeterWeyl
 
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Preliminaries: Singular Values, Matrix Fourier Coefficients, and Sobolev Spaces on Compact Groups
 
-This module formalizes Section 2 (`\label{sect_pre}`) of Dattori da Silva and Pedroso Kowacs
+This module formalizes Section 2 of Dattori da Silva and Pedroso Kowacs
 (`arXiv:2510.05409`):
 
 1. **Hilbert--Schmidt norm and inner product on complex matrices**:
@@ -47,28 +47,28 @@ This module formalizes Section 2 (`\label{sect_pre}`) of Dattori da Silva and Pe
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.05409».hsInner`, `Papers.«arxiv-2510.05409».hsNorm`
-* `Papers.«arxiv-2510.05409».smallestSingularValue`,
-  `Papers.«arxiv-2510.05409».smallestPosSingularValue`
-* `Papers.«arxiv-2510.05409».fourierCoeff`, `Papers.«arxiv-2510.05409».plancherel_norm_sq`
-* `Papers.«arxiv-2510.05409».laplacianWeight`, `Papers.«arxiv-2510.05409».MemSobolev`,
-  `Papers.«arxiv-2510.05409».sobolevNorm`, `Papers.«arxiv-2510.05409».MemSmooth`,
-  `Papers.«arxiv-2510.05409».MemDistribution`
-* `Papers.«arxiv-2510.05409».memSmooth_iff_rapid_decay`,
-  `Papers.«arxiv-2510.05409».memDistribution_iff_poly_growth`
+* `Papers.arxiv_2510_05409.hsInner`, `Papers.arxiv_2510_05409.hsNorm`
+* `Papers.arxiv_2510_05409.smallestSingularValue`,
+  `Papers.arxiv_2510_05409.smallestPosSingularValue`
+* `Papers.arxiv_2510_05409.fourierCoeff`, `Papers.arxiv_2510_05409.plancherel_norm_sq`
+* `Papers.arxiv_2510_05409.laplacianWeight`, `Papers.arxiv_2510_05409.MemSobolev`,
+  `Papers.arxiv_2510_05409.sobolevNorm`, `Papers.arxiv_2510_05409.MemSmooth`,
+  `Papers.arxiv_2510_05409.MemDistribution`
+* `Papers.arxiv_2510_05409.memSmooth_iff_rapid_decay`,
+  `Papers.arxiv_2510_05409.memDistribution_iff_poly_growth`
 
 ## Source correspondence
 
 * `main.tex`:
-  * Equation (`\label{eq_Plancherel}`): `plancherel_norm_sq`, `parseval_inner`.
-  * Equation (`\label{def_C1}`): `laplacianEigenvalue_le_weight_sq`,
+  * Eq. (2.1): `plancherel_norm_sq`, `parseval_inner`.
+  * Eq. (2.3): `laplacianEigenvalue_le_weight_sq`,
     `weight_sq_le_mul_laplacianEigenvalue`.
-  * Proposition (`\label{prop_charact_smooth_and_dis}`): `memSmooth_iff_rapid_decay`,
+  * Proposition 2.1: `memSmooth_iff_rapid_decay`,
     `memDistribution_iff_poly_growth`.
   * Section 2 singular-value inequality: `smallestPosSingularValue_mul_hsNorm_le`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Matrix
 open scoped InnerProductSpace BigOperators
@@ -301,7 +301,7 @@ theorem smallestPosSingularValue_mul_norm_le_of_mem_orthKer {m n : ℕ}
   rw [smallestPosSingularValue_def]
   exact T.singularValues_mul_norm_le_norm_apply hv_span
 
-/-- **Section 2 Hilbert--Schmidt singular-value lower bound** (`\label{sect_pre}`, Eq. (2.4)):
+/-- **Section 2 Hilbert--Schmidt singular-value lower bound** (`main.tex:256–259`):
 if `A ≠ 0` and every column of `B` lies in `(\ker A)^\perp`, then
 `\lambda_{\min}^{>0}[A] \|B\|_{\mathrm{HS}} \le \|AB\|_{\mathrm{HS}}`. -/
 theorem smallestPosSingularValue_mul_hsNorm_le {m n d : ℕ}
@@ -378,62 +378,84 @@ variable {G ι : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
   [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
 
 /-- The matrix-valued Fourier coefficient `\widehat{f}(\xi) = \int_G f(x)\xi(x)^* dx` of
-`f \in L^2(G)` at an irreducible unitary model `m : TauCeti.IrrepModel ℂ G`. -/
+`f \in L^2(G)` at an irreducible unitary model `m : TauCeti.IrrepModel ℂ G`, where
+`(\xi(x)^*)_{j, k} = \overline{\xi(x)_{k, j}} = \langle \xi(x) e_j, e_k \rangle_{\mathbb{C}}`. -/
 noncomputable def fourierCoeff (m : TauCeti.IrrepModel ℂ G)
     (f : Lp ℂ 2 (TauCeti.haarProb G)) : Matrix (Fin m.dim) (Fin m.dim) ℂ :=
-  fun j k => ∫ x : G, f x * star (⟪m.rep x (m.basis k), m.basis j⟫_ℂ) ∂(TauCeti.haarProb G)
+  fun j k => ∫ x : G, f x * ⟪m.rep x (m.basis j), m.basis k⟫_ℂ ∂(TauCeti.haarProb G)
 
 /-- Definitional unfolding of `fourierCoeff`. -/
 theorem fourierCoeff_apply (m : TauCeti.IrrepModel ℂ G) (f : Lp ℂ 2 (TauCeti.haarProb G))
     (j k : Fin m.dim) :
     fourierCoeff m f j k =
-      ∫ x : G, f x * star (⟪m.rep x (m.basis k), m.basis j⟫_ℂ) ∂(TauCeti.haarProb G) := (rfl)
+      ∫ x : G, f x * ⟪m.rep x (m.basis j), m.basis k⟫_ℂ ∂(TauCeti.haarProb G) := (rfl)
 
-/-- Relation between `fourierCoeff` and `TauCeti.peterWeylCoeff`. -/
+/-- Relation between `fourierCoeff` and `TauCeti.peterWeylCoeff` under `L^2` complex conjugation. -/
 theorem peterWeylCoeff_eq_sqrt_dim_mul_fourierCoeff (models : ι → TauCeti.IrrepModel ℂ G)
     (f : Lp ℂ 2 (TauCeti.haarProb G)) (i : ι) (j k : Fin (models i).dim) :
-    TauCeti.peterWeylCoeff models f ⟨i, (k, j)⟩ =
-      (Real.sqrt (models i).dim : ℂ) * fourierCoeff (models i) f j k := by
+    TauCeti.peterWeylCoeff models ((Complex.conjCLE : ℂ →L[ℝ] ℂ).compLp f) ⟨i, (j, k)⟩ =
+      (Real.sqrt (models i).dim : ℂ) * star (fourierCoeff (models i) f j k) := by
   rw [TauCeti.peterWeylCoeff_eq_inner, MeasureTheory.L2.inner_def, fourierCoeff_apply,
-    ← integral_const_mul]
+    Complex.star_def, ← integral_conj, ← integral_const_mul]
   refine integral_congr_ae ?_
-  filter_upwards [TauCeti.coeFn_peterWeylFamily models ⟨i, (k, j)⟩] with x hx
-  rw [hx, RCLike.inner_apply, map_mul, Complex.star_def, RCLike.conj_ofReal]
-  exact mul_left_comm (f x) _ _
+  filter_upwards [TauCeti.coeFn_peterWeylFamily models ⟨i, (j, k)⟩,
+    (Complex.conjCLE : ℂ →L[ℝ] ℂ).coeFn_compLp f] with x hx hfx
+  rw [hx, hfx, RCLike.inner_apply, map_mul, map_mul, RCLike.conj_ofReal]
+  simp [mul_left_comm]
 
-/-- **Plancherel's theorem (`\label{eq_Plancherel}`)**:
+private lemma inner_conjLp (f g : Lp ℂ 2 (TauCeti.haarProb G)) :
+    ⟪(Complex.conjCLE : ℂ →L[ℝ] ℂ).compLp f,
+      (Complex.conjCLE : ℂ →L[ℝ] ℂ).compLp g⟫_ℂ = ⟪g, f⟫_ℂ := by
+  rw [MeasureTheory.L2.inner_def, MeasureTheory.L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [(Complex.conjCLE : ℂ →L[ℝ] ℂ).coeFn_compLp f,
+    (Complex.conjCLE : ℂ →L[ℝ] ℂ).coeFn_compLp g] with x hfx hgx
+  rw [hfx, hgx, RCLike.inner_apply, RCLike.inner_apply]
+  simp [mul_comm]
+
+/-- **Plancherel's theorem (Eq. (2.1))**:
 `\|f\|_{L^2(G)}^2 = \sum_{[\xi] \in \widehat{G}} d_\xi \|\widehat{f}(\xi)\|_{\mathrm{HS}}^2`. -/
 theorem plancherel_norm_sq {models : ι → TauCeti.IrrepModel ℂ G}
     (h : TauCeti.IsIrrepSkeleton models) (f : Lp ℂ 2 (TauCeti.haarProb G)) :
     (∑' i : ι, ((models i).dim : ℝ) * hsNorm (fourierCoeff (models i) f) ^ 2) = ‖f‖ ^ 2 := by
-  have htsum := TauCeti.tsum_norm_sq_peterWeylCoeff h f
-  rw [← htsum, Summable.tsum_sigma (TauCeti.summable_norm_sq_peterWeylCoeff h f)]
+  let cf := (Complex.conjCLE : ℂ →L[ℝ] ℂ).compLp f
+  have hnorm_cf : ‖cf‖ ^ 2 = ‖f‖ ^ 2 := by
+    have hin := inner_conjLp f f
+    simp only [inner_self_eq_norm_sq_to_K] at hin
+    exact_mod_cast hin
+  have htsum := TauCeti.tsum_norm_sq_peterWeylCoeff h cf
+  rw [hnorm_cf] at htsum
+  rw [← htsum, Summable.tsum_sigma (TauCeti.summable_norm_sq_peterWeylCoeff h cf)]
   refine tsum_congr fun i => ?_
-  rw [hsNorm_sq, Finset.mul_sum, tsum_fintype, Fintype.sum_prod_type, Finset.sum_comm]
+  rw [hsNorm_sq, Finset.mul_sum, tsum_fintype, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
   rw [peterWeylCoeff_eq_sqrt_dim_mul_fourierCoeff models f i j k, norm_mul,
-    Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_pow,
+    Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), norm_star, mul_pow,
     Real.sq_sqrt (Nat.cast_nonneg _)]
 
-/-- **Parseval's formula (`\label{eq_Plancherel}`)**:
+/-- **Parseval's formula (Eq. (2.1))**:
 `\langle f, g \rangle_{L^2(G)} =
 \sum_{[\xi] \in \widehat{G}} d_\xi \mathrm{Tr}(\widehat{f}(\xi)\widehat{g}(\xi)^*)`. -/
 theorem parseval_inner {models : ι → TauCeti.IrrepModel ℂ G}
     (h : TauCeti.IsIrrepSkeleton models) (f g : Lp ℂ 2 (TauCeti.haarProb G)) :
     (∑' i : ι, ((models i).dim : ℂ) *
       hsInner (fourierCoeff (models i) g) (fourierCoeff (models i) f)) = ⟪g, f⟫_ℂ := by
-  have htsum := TauCeti.tsum_conj_peterWeylCoeff_mul_peterWeylCoeff h g f
-  rw [← htsum, Summable.tsum_sigma (TauCeti.summable_conj_peterWeylCoeff_mul_peterWeylCoeff h g f)]
+  let cf := (Complex.conjCLE : ℂ →L[ℝ] ℂ).compLp f
+  let cg := (Complex.conjCLE : ℂ →L[ℝ] ℂ).compLp g
+  have htsum := TauCeti.tsum_conj_peterWeylCoeff_mul_peterWeylCoeff h cf cg
+  rw [inner_conjLp f g] at htsum
+  rw [← htsum,
+    Summable.tsum_sigma (TauCeti.summable_conj_peterWeylCoeff_mul_peterWeylCoeff h cf cg)]
   refine tsum_congr fun i => ?_
-  rw [hsInner_def, Finset.mul_sum, tsum_fintype, Fintype.sum_prod_type, Finset.sum_comm]
+  rw [hsInner_def, Finset.mul_sum, tsum_fintype, Fintype.sum_prod_type]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ => ?_
-  rw [peterWeylCoeff_eq_sqrt_dim_mul_fourierCoeff models g i j k,
-    peterWeylCoeff_eq_sqrt_dim_mul_fourierCoeff models f i j k,
-    starRingEnd_apply, star_mul, Complex.star_def, Complex.conj_ofReal]
+  rw [peterWeylCoeff_eq_sqrt_dim_mul_fourierCoeff models f i j k,
+    peterWeylCoeff_eq_sqrt_dim_mul_fourierCoeff models g i j k,
+    starRingEnd_apply, star_mul, star_star, Complex.star_def, Complex.conj_ofReal]
   have hsq : ((Real.sqrt (models i).dim : ℝ) : ℂ) * ((Real.sqrt (models i).dim : ℝ) : ℂ) =
       ((models i).dim : ℂ) := by
     rw [← Complex.ofReal_mul, Real.mul_self_sqrt (Nat.cast_nonneg _)]
@@ -442,8 +464,10 @@ theorem parseval_inner {models : ι → TauCeti.IrrepModel ℂ G}
           (star (fourierCoeff (models i) g j k) * fourierCoeff (models i) f j k)
       = (((Real.sqrt (models i).dim : ℝ) : ℂ) * ((Real.sqrt (models i).dim : ℝ) : ℂ)) *
           (star (fourierCoeff (models i) g j k) * fourierCoeff (models i) f j k) := by rw [hsq]
-    _ = star (fourierCoeff (models i) g j k) * ((Real.sqrt (models i).dim : ℝ) : ℂ) *
-          (((Real.sqrt (models i).dim : ℝ) : ℂ) * fourierCoeff (models i) f j k) := by ring
+    _ = fourierCoeff (models i) f j k * ((Real.sqrt (models i).dim : ℝ) : ℂ) *
+          (((Real.sqrt (models i).dim : ℝ) : ℂ) *
+            (starRingEnd ℂ) (fourierCoeff (models i) g j k)) := by
+        rw [Complex.star_def]; ring
 
 end CompactGroupFourier
 
@@ -466,14 +490,14 @@ theorem one_le_laplacianWeight {ν : ℝ} (hν : 0 ≤ ν) : 1 ≤ laplacianWeig
 theorem laplacianWeight_pos {ν : ℝ} (hν : 0 ≤ ν) : 0 < laplacianWeight ν :=
   zero_lt_one.trans_le (one_le_laplacianWeight hν)
 
-/-- Lower bound `\nu_\xi \le \langle \xi \rangle^2` (`\label{def_C1}`). -/
+/-- Lower bound `\nu_\xi \le \langle \xi \rangle^2` (Eq. (2.3)). -/
 theorem laplacianEigenvalue_le_weight_sq {ν : ℝ} (hν : 0 ≤ ν) :
     ν ≤ laplacianWeight ν ^ 2 := by
   rw [laplacianWeight_def, Real.sq_sqrt (by linarith)]
   linarith
 
 /-- Spectral gap upper bound `\langle \xi \rangle^2 \le (1 + \nu_{\min}^{-1}) \nu_\xi` for all
-`\nu_\xi \ge \nu_{\min} > 0` (`\label{def_C1}`). -/
+`\nu_\xi \ge \nu_{\min} > 0` (Eq. (2.3)). -/
 theorem weight_sq_le_mul_laplacianEigenvalue {νMin ν : ℝ} (hMin : 0 < νMin) (hν : νMin ≤ ν) :
     laplacianWeight ν ^ 2 ≤ (1 + νMin⁻¹) * ν := by
   have hν0 : 0 < ν := hMin.trans_le hν
@@ -496,7 +520,7 @@ variable {G ι : Type*} [Group G] [TopologicalSpace G]
 /-- Membership in the Sobolev space `H^s(G)`: finiteness of
 `\sum_{[\xi] \in \widehat{G}} d_\xi \langle \xi \rangle^{2s}
 \|\widehat{u}(\xi)\|_{\mathrm{HS}}^2`. -/
-def MemSobolev (ν : ι → ℝ) (s : ℝ) (u : FourierSeq models) : Prop :=
+@[expose] def MemSobolev (ν : ι → ℝ) (s : ℝ) (u : FourierSeq models) : Prop :=
   Summable fun i : ι => ((models i).dim : ℝ) * laplacianWeight (ν i) ^ (2 * s) * hsNorm (u i) ^ 2
 
 /-- Definitional unfolding of `MemSobolev`. -/
@@ -544,7 +568,7 @@ theorem sobolevInner_def (ν : ι → ℝ) (s : ℝ) (u v : FourierSeq models) :
         hsInner (u i) (v i) := (rfl)
 
 /-- Smooth functions `C^\infty(G) = \bigcap_{s \in \mathbb{R}} H^s(G)`. -/
-def MemSmooth (ν : ι → ℝ) (u : FourierSeq models) : Prop :=
+@[expose] def MemSmooth (ν : ι → ℝ) (u : FourierSeq models) : Prop :=
   ∀ s : ℝ, MemSobolev ν s u
 
 /-- Definitional unfolding of `MemSmooth`. -/
@@ -552,7 +576,7 @@ theorem memSmooth_def (ν : ι → ℝ) (u : FourierSeq models) :
     MemSmooth ν u = ∀ s : ℝ, MemSobolev ν s u := (rfl)
 
 /-- Distributions `\mathcal{D}'(G) = \bigcup_{s \in \mathbb{R}} H^s(G)`. -/
-def MemDistribution (ν : ι → ℝ) (u : FourierSeq models) : Prop :=
+@[expose] def MemDistribution (ν : ι → ℝ) (u : FourierSeq models) : Prop :=
   ∃ s : ℝ, MemSobolev ν s u
 
 /-- Definitional unfolding of `MemDistribution`. -/
@@ -564,7 +588,7 @@ theorem MemSmooth.memDistribution {ν : ι → ℝ} {u : FourierSeq models} (hu 
     MemDistribution ν u :=
   ⟨0, hu 0⟩
 
-/-- **Proposition 2.1 (`\label{prop_charact_smooth_and_dis}`), smooth characterization**:
+/-- **Proposition 2.1, smooth characterization**:
 Under the Weyl summability bound `\sum_{[\xi]} d_\xi \langle \xi \rangle^{-M} < \infty`,
 `u \in C^\infty(G)` if and only if for every `N > 0` there exists `C > 0` such that
 `\|\widehat{u}(\xi)\|_{\mathrm{HS}} \le C \langle \xi \rangle^{-N}` for all `[\xi]`. -/
@@ -630,7 +654,7 @@ theorem memSmooth_iff_rapid_decay {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
             gcongr
             exact one_le_laplacianWeight (hν i)
 
-/-- **Proposition 2.1 (`\label{prop_charact_smooth_and_dis}`), distribution characterization**:
+/-- **Proposition 2.1, distribution characterization**:
 Under the Weyl summability bound `\sum_{[\xi]} d_\xi \langle \xi \rangle^{-M} < \infty`,
 `u \in \mathcal{D}'(G)` if and only if there exist `C, N > 0` such that
 `\|\widehat{u}(\xi)\|_{\mathrm{HS}} \le C \langle \xi \rangle^{N}` for all `[\xi]`. -/

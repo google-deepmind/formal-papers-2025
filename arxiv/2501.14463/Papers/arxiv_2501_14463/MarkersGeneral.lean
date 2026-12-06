@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Locally Finite Groups, Subgroup Marker Recovery, and the General Marker Theorem
 
-This module completes Section 3 (`\label{sec:markers}`, lines 922–1037) of Barbieri,
+This module completes Section 3 (lines 922–1037) of Barbieri,
 Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a strongly irreducible subshift
 on a group"* (`arXiv:2501.14463v1`), under standard Lean axioms.
 
@@ -38,23 +38,22 @@ on a group"* (`arXiv:2501.14463v1`), under standard Lean axioms.
 * Locally finite infinite groups:
   `lfGenSet`, `claim_balls_in_Gn_grow_exponentially`, `not_claim_balls_in_Gn_two_pow_mul`,
   `claim_group_n_sq_diam_gt`, and `thm_markers_locally_finite`.
-* Main marker theorem (`\label{thm:markers}`, Main Theorem E): `thm_markers`.
+* Main marker theorem (Main Theorem E): `thm_markers`.
 
 ## Formalization Notes
 
-* Observation 3.9 (`\label{markers-can-be-recovered-from-restricted-subshift}`, `main.tex:924-928`)
-  relies on `Fix(X|_H) = Fix(X)` from Proposition 2.16(2); `not_obs_markers_recovered_perm3`
-  exhibits a counterexample on `Multiplicative ℤ × Equiv.Perm (Fin 3)`, while
-  `obs_markers_recovered_from_restrictSubshift` and `obs_markers_recovered_of_witness` establish
-  equivalence whenever `(fixSubgroup (restrictSubshift X H)).map H.subtype = fixSubgroup X`
-  (in particular whenever `fixWitnessFinset X K ⊆ H`).
-* Claim 3.10 (`\label{claim:balls-in-G_n-grow-exponentially}`, `main.tex:946-959`) writes
-  `|B^{G_n}(r)| ≥ 2^r |Y ∪ K|` for `1 ≤ r ≤ n` via `|B^{G_1}(1)| ≥ 2 |Y ∪ K|`; when `Y ∪ K` is
-  already a finite subgroup of exponent `2`, `|B^{G_1}(1)| = |Y ∪ K| + 1 < 2 |Y ∪ K|`
-  (`not_claim_balls_in_Gn_two_pow_mul`). The sharp bound `2^(r - 1) * |Y ∪ K| ≤ |B^{G_n}(r)|` for
-  `1 ≤ r ≤ n + 1` (`claim_balls_in_Gn_grow_exponentially`) still yields `|G_n| ≥ 2^n |Y ∪ K|` at
-  `r = n + 1` and proves Claim 3.11 and Proposition 3.9 unconditionally. See
-  `README.md#formalization-notes`.
+* Observation 3.15 (`main.tex:924-928`) relies on `Fix(X|_H) = Fix(X)` from Proposition 2.19(2);
+  `not_obs_markers_recovered_perm3` exhibits a counterexample on
+  `Multiplicative ℤ × Equiv.Perm (Fin 3)`, while `obs_markers_recovered_from_restrictSubshift` and
+  `obs_markers_recovered_of_witness` establish equivalence whenever
+  `(fixSubgroup (restrictSubshift X H)).map H.subtype = fixSubgroup X` (in particular whenever
+  `fixWitnessFinset X K ⊆ H`).
+* Claim 3.17 (`main.tex:946-959`) writes `|B^{G_n}(r)| ≥ 2^r |Y ∪ K|` for `1 ≤ r ≤ n` via
+  `|B^{G_1}(1)| ≥ 2 |Y ∪ K|`; when `Y ∪ K` is already a finite subgroup of exponent `2`,
+  `|B^{G_1}(1)| = |Y ∪ K| + 1 < 2 |Y ∪ K|` (`not_claim_balls_in_Gn_two_pow_mul`). The sharp bound
+  `2^(r - 1) * |Y ∪ K| ≤ |B^{G_n}(r)|` for `1 ≤ r ≤ n + 1` (`claim_balls_in_Gn_grow_exponentially`)
+  still yields `|G_n| ≥ 2^n |Y ∪ K|` at `r = n + 1` and proves Claim 3.18 and Proposition 3.16
+  unconditionally. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -70,6 +69,7 @@ section SubgroupRecovery
 
 /-- Canonical coercion embedding `H ↪ G` via `Subtype.val` so image elements simplify definitionally
 to `h.1`. -/
+@[nolint defsWithUnderscore]
 def subgroupEmb {G : Type*} [Group G] (H : Subgroup G) : H ↪ G :=
   ⟨Subtype.val, Subtype.val_injective⟩
 
@@ -79,6 +79,7 @@ theorem subgroupEmb_apply {G : Type*} [Group G] (H : Subgroup G) (h : H) :
 
 /-- Pushforward of a pattern on `finsetSdiff W Y` (`Y, W : Finset H`) to a pattern on
 `finsetSdiff (W.map (subgroupEmb H)) (Y.map (subgroupEmb H))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pushMarkerPat {G A : Type*} [Group G] (H : Subgroup G) (Y W : Finset H)
     (p : finsetSdiff W Y → A) :
     finsetSdiff (W.map (subgroupEmb H)) (Y.map (subgroupEmb H)) → A :=
@@ -203,8 +204,7 @@ theorem obs_markers_recovered_of_witness {G A : Type*} [Group G]
   obs_markers_recovered_from_restrictSubshift X H
     (map_fixSubgroup_restrictSubshift_eq_of_witness hnt hSI hKH hwit) Y W p
 
-/-- Counterexample to unqualified Observation 3.9
-(`\label{markers-can-be-recovered-from-restricted-subshift}`, `main.tex:924-928`) on the infinite
+/-- Counterexample to unqualified Observation 3.15 (`main.tex:924-928`) on the infinite
 group `G = Multiplicative ℤ × Equiv.Perm (Fin 3)`: `X` is non-trivial and strongly irreducible with
 constant `K ⊆ H`, and `p` is a `(Y, W)`-marker for `X|_H`, yet `pushMarkerPat H Y W p` is not a
 `(Y, W)`-marker for `X`. -/
@@ -392,6 +392,7 @@ private theorem mem_wordBall_one_of_mem {G : Type*} [Group G] [DecidableEq G]
 /-- Recursive symmetric generating sets `S_n` used in the locally finite marker construction
 (`main.tex:942`): `lfGenSet S₀ g_seq 0 = S₀ ∪ S₀⁻¹` and
 `lfGenSet S₀ g_seq (n + 1) = lfGenSet S₀ g_seq n ∪ {g_seq n, (g_seq n)⁻¹}`. -/
+@[nolint defsWithUnderscore]
 def lfGenSet {G : Type*} [Group G] [DecidableEq G] (S₀ : Finset G) (g_seq : ℕ → G) :
     ℕ → Finset G
   | 0 => S₀ ∪ S₀⁻¹
@@ -439,7 +440,7 @@ private theorem card_lfGenSet_le {G : Type*} [Group G] [DecidableEq G] (S₀ : F
     change (lfGenSet S₀ g_seq n ∪ {g_seq n, (g_seq n)⁻¹}).card ≤ 2 * S₀.card + 2 * (n + 1)
     linarith
 
-/-- Repaired Claim 3.10: if `g_seq n` lies
+/-- Repaired Claim 3.17: if `g_seq n` lies
 outside `⟨lfGenSet S₀ g_seq n⟩` for every `n`, then for every `n : ℕ` and every `1 ≤ r ≤ n + 1`,
 `2 ^ (r - 1) * S₀.card ≤ (Group.wordBall (lfGenSet S₀ g_seq n) r).card`. -/
 theorem claim_balls_in_Gn_grow_exponentially {G : Type*} [Group G] [DecidableEq G]
@@ -496,10 +497,9 @@ theorem claim_balls_in_Gn_grow_exponentially {G : Type*} [Group G] [DecidableEq 
           _ ≤ 2 * Bn.card := Nat.mul_le_mul_left 2 prev
           _ ≤ Bn1.card := hcard_double
 
-/-- Counterexample to the literal `2 ^ r * |Y ∪ K|` coefficient in Claim 3.10
-(`\label{claim:balls-in-G_n-grow-exponentially}`, `main.tex:946-959`): on the infinite locally
-finite group `G = Multiplicative (ℕ → ZMod 2)`, taking `S₀ = Y ∪ K` to be a `4`-element elementary
-abelian `2`-subgroup gives `|B^{G_1}(1)| = 5 < 8 = 2 ^ 1 * |S₀|`. -/
+/-- Counterexample to the literal `2 ^ r * |Y ∪ K|` coefficient in Claim 3.17 (`main.tex:946-959`):
+on the infinite locally finite group `G = Multiplicative (ℕ → ZMod 2)`, taking `S₀ = Y ∪ K` to be a
+`4`-element elementary abelian `2`-subgroup gives `|B^{G_1}(1)| = 5 < 8 = 2 ^ 1 * |S₀|`. -/
 theorem not_claim_balls_in_Gn_two_pow_mul :
     ∃ (G : Type) (_ : CommGroup G) (_ : Infinite G) (_ : TauCeti.Group.IsLocallyFinite G)
       (_ : DecidableEq G) (S₀ : Finset G) (g_seq : ℕ → G),
@@ -631,7 +631,7 @@ theorem not_claim_balls_in_Gn_two_pow_mul :
     omega
   exact ⟨G, inferInstance, hInf, hLF, inferInstance, S₀, g_seq, by simp [S₀], hg_seq, hcard_lt⟩
 
-/-- Claim 3.11: for all sufficiently large `n`,
+/-- Claim 3.18: for all sufficiently large `n`,
 `G_{n^2} = ⟨lfGenSet S₀ g_seq (n^2)⟩` contains an element of word length strictly greater than `n`.
 -/
 theorem claim_group_n_sq_diam_gt {G : Type*} [Group G] [DecidableEq G]
@@ -1059,7 +1059,7 @@ theorem thm_markers_locally_finite {G A : Type*} [Group G] [Infinite G]
   rw [hYHn_map] at hex_G
   exact ⟨WHn.map (subgroupEmb Hn), hex_G⟩
 
-/-- **Main Marker Theorem** (`\label{thm:markers}`, Main Theorem E): every nonempty strongly
+/-- **Main Marker Theorem** (Main Theorem E): every nonempty strongly
 irreducible subshift `X` over a finite discrete alphabet `A` on an arbitrary infinite group `G` is
 markable. -/
 theorem thm_markers {G A : Type*} [Group G] [Infinite G]

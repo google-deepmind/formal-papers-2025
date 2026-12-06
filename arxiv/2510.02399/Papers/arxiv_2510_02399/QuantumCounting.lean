@@ -1,11 +1,11 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, Shadman Shahriar, "Simple
-   Quantum Algorithm for Approximate $k$-Mismatch Problem", arXiv:2510.02399,
-   https://arxiv.org/abs/2510.02399. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, "Simple Quantum Algorithm for
+   Approximate $k$-Mismatch Problem", arXiv:2510.02399 (v1), https://arxiv.org/abs/2510.02399.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -1146,6 +1146,20 @@ noncomputable def countCircuitOfXor (n : ℕ) (f : (Fin n → Bool) → Bool) (M
   let H : (Fin n → Bool) → Fin 1 → Bool := fun x _ ↦ f x
   countCircuit (countCtrlSfXor p n f) ++ [xorQuery H eQ, xorQuery H eQ]
 
+private noncomputable def countOpsOfXor (n : ℕ) (f : (Fin n → Bool) → Bool) (M : ℕ) :
+    List (QueryOp (countWidth (nextPow2Exp M) n 1) QSearchOp) :=
+  let p := nextPow2Exp M
+  let eQ : Fin (n + 1) ↪ Fin (countWidth p n 1) :=
+    appendEmb (trialRegA p n 1) (wire1 (trialRegAncChi p n 1 0))
+      (fun i _ h ↦ by have := congrArg Fin.val h; simp at this; omega)
+  let H : (Fin n → Bool) → Fin 1 → Bool := fun x _ ↦ f x
+  qsearchTrialOps (QueryOp.ofElemCircuit (uniformCircuit n)) QSearchOp.inv
+    (fun r ↦ ctrlSchiOfXorOps f (trialRegK p n 1 r) (trialRegA p n 1) (trialRegAncChi p n 1 0)
+      (by intro h; have := congrArg Fin.val h; simp at this; omega)
+      (fun i h ↦ by have := congrArg Fin.val h; simp at this; omega)) ++
+    QueryOp.ofElemCircuit ((invQftCircuit p).mapWires (trialRegK p n 1)) ++
+    [.call .queryChi [xorQuery H eQ], .call .queryChi [xorQuery H eQ]]
+
 /-- **Theorem `thm:qae_counting` (Quantum Counting, Brassard et al. 2002; `main.tex:422-437`)**:
 Given `n : ℕ`, `N = 2^n`, positive integers `M ≥ 1` and `k > 1`, and a Boolean function
 `f : (Fin n → Bool) → Bool` accessed via coherent XOR oracle, `countCircuitOfXor n f M`
@@ -1167,8 +1181,14 @@ theorem quantumCounting {n M k : ℕ} (hM : 1 ≤ M) (hk : 2 ≤ k)
           |countEstimate N M' (BitString.equivFin p (w ∘ trialRegK p n 1)) - (t : ℝ)| ≤
             2 * π * (k : ℝ) * Real.sqrt ((t : ℝ) * ((N : ℝ) - (t : ℝ))) / (M : ℝ) +
               π ^ 2 * (k : ℝ) ^ 2 * (N : ℝ) / (M : ℝ) ^ 2) ∧
-    -- (2) Exact `Θ(M)` oracle query bound (`2 * M ≤ 2 * M' ≤ 4 * M`)
-    (2 * M ≤ 2 * M' ∧ 2 * M' ≤ 4 * M) ∧
+    -- (2) Exact `Θ(M)` oracle query bound (`2 * M ≤ 2 * M' ≤ 4 * M`) wired to `C`
+    ((2 * M ≤ 2 * M' ∧ 2 * M' ≤ 4 * M) ∧
+      ∃ ops : List (QueryOp (countWidth p n 1) QSearchOp),
+        QueryOp.toCircuit ops = C ∧
+        QueryOp.AllElemOver ElementaryGateSet ops ∧
+        QueryOp.AllCallsSat (fun tag sub ↦
+          tag = .queryChi ∧ IsXorQueryCall (fun x (_ : Fin 1) ↦ f x) sub) ops ∧
+        QueryOp.callCount .queryChi ops = 2 * M') ∧
     -- (3) Circuit size bound `O(M * n + log² M)`
     C.length ≤ 2 * M * (6 * n + 5) + p ^ 2 + 2 * p + n + 2 := by
   intro p N M' t C
@@ -1201,7 +1221,7 @@ theorem quantumCounting {n M k : ℕ} (hM : 1 ≤ M) (hk : 2 ≤ k)
     rfl
   have hMM' : M ≤ M' := le_nextPow2 M
   have hM'2 : M' ≤ 2 * M := nextPow2_le_two_mul hM
-  refine ⟨?_, ⟨by omega, by omega⟩, ?_⟩
+  refine ⟨?_, ⟨⟨by omega, by omega⟩, ?_⟩, ?_⟩
   · rw [hrun_eq]
     have hgood := measureProb_countCircuit_good hk f (countCtrlSfXor p n f) hSf
     refine lt_of_lt_of_le hgood (measureProb_mono _ fun w hw ↦ ?_)
@@ -1218,6 +1238,38 @@ theorem quantumCounting {n M k : ℕ} (hM : 1 ≤ M) (hk : 2 ≤ k)
         π ^ 2 * (k : ℝ) ^ 2 * (N : ℝ) / (M : ℝ) ^ 2 := by
       gcongr
     linarith
+  · refine ⟨countOpsOfXor n f M, ?_, ?_, ?_, ?_⟩
+    · simp only [countOpsOfXor, C, countCircuitOfXor, countCircuit_eq_append,
+        QueryOp.toCircuit_append, QueryOp.toCircuit_ofElemCircuit]
+      rw [toCircuit_qsearchTrialOps (QueryOp.toCircuit_ofElemCircuit _) QSearchOp.inv
+        (fun r ↦ toCircuit_ctrlSchiOfXorOps f _ _ _ _ _)]
+      rfl
+    · simp only [countOpsOfXor, QueryOp.allElemOver_append, QueryOp.allElemOver_cons_call,
+        QueryOp.allElemOver_nil]
+      refine ⟨⟨allElemOver_qsearchTrialOps
+          (QueryOp.allElemOver_ofElemCircuit (isOver_uniformCircuit n)) QSearchOp.inv
+          (fun r ↦ allElemOver_ctrlSchiOfXorOps f _ _ _ _ _),
+        QueryOp.allElemOver_ofElemCircuit (isOver_mapWires (isOver_invQftCircuit p))⟩,
+        trivial⟩
+    · simp only [countOpsOfXor, QueryOp.allCallsSat_append]
+      refine ⟨⟨allCallsSat_qsearchTrialOps (P_A := fun _ _ ↦ False) QSearchOp.inv
+          (fun _ _ h ↦ h.elim) (fun _ _ h ↦ h.elim)
+          (QueryOp.allCallsSat_ofElemCircuit _ _)
+          (fun r ↦ QueryOp.allCallsSat_mono (fun _ _ ⟨ht, hc⟩ ↦ ⟨ht, hc⟩)
+            (allCallsSat_ctrlSchiOfXorOps f _ _ _ _ _)),
+        QueryOp.allCallsSat_ofElemCircuit _ _⟩,
+        ⟨⟨rfl, isXorQueryCall_singleton _ _⟩, ⟨rfl, isXorQueryCall_singleton _ _⟩, trivial⟩⟩
+    · rw [QueryOp.callCount_eq_callCountPred]
+      simp only [countOpsOfXor, QueryOp.callCountPred_append, QueryOp.callCountPred_ofElemCircuit]
+      rw [callCountPred_qsearchTrialOps (fun t ↦ decide (t = .queryChi))
+        (QueryOp.ofElemCircuit (uniformCircuit n)) QSearchOp.inv _ (sChi := 2)
+        (fun r ↦ callCountPred_ctrlSchiOfXorOps _ f _ _ _ _ _)]
+      simp only [QueryOp.callCountPred_ofElemCircuit, zero_add, add_zero,
+        QueryOp.callCountPred_cons_call, QueryOp.callCountPred_nil]
+      have h1 : 1 ≤ M' := Nat.one_le_two_pow
+      change (2 ^ p - 1) * 2 + 2 = 2 * M'
+      have hM'def : M' = 2 ^ p := nextPow2_eq_two_pow M
+      omega
   · simp only [C, countCircuitOfXor, List.length_append, List.length_cons, List.length_nil]
     have hlen := length_countCircuit_le (countCtrlSfXor p n f) (sF := 3)
       (fun r ↦ length_ctrlSchiOfXor f _ _ _ _ _)

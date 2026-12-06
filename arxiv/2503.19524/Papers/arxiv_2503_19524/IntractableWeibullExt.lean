@@ -124,6 +124,7 @@ private lemma quantile_exp_neg_eq_iff {F : ℝ → ℝ} (H : ℝ → ℝ) (hF : 
 section GeneralizedModifiedWeibull
 
 /-- Cumulative distribution function of `GMW(a, b, c, d)` (`a, b, c, d > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gmwCdf (a b c d t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else (1 - Real.exp (-a * t ^ c * Real.exp (b * t))) ^ d
 /-- Function-level unfolding of `gmwCdf`. -/
@@ -158,6 +159,7 @@ theorem strictMonoOn_gmwCdf {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < 
     (strictMonoOn_wlCdf ha hc hb.le hx hy hxy) hd
 
 /-- Borel probability measure of `GMW(a, b, c, d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gmwMeasure (a b c d : ℝ) : Measure ℝ := measureOfCdf (gmwCdf a b c d)
 /-- Definitional unfolding of `gmwMeasure`. -/
 theorem gmwMeasure_def (a b c d : ℝ) :
@@ -193,6 +195,7 @@ theorem gmwMeasure_eq_propRevHazardMeasure {a b c d : ℝ} (ha : 0 < a) (hb : 0 
     gmwCdf_eq_wlCdf_rpow hd])
 
 /-- Closed-form Lambert `W` quantile function of `GMW(a, b, c, d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gmwQuantile (a b c d u : ℝ) : ℝ :=
   (c / b) * Real.lambertW ((b / c) * ((-1 / a) * Real.log (1 - u ^ (1 / d))) ^ (1 / c))
 /-- Function-level unfolding of `gmwQuantile`. -/
@@ -235,6 +238,7 @@ end GeneralizedModifiedWeibull
 section ShiftedModifiedWeibull
 
 /-- Cumulative distribution function of `SMW(a, b, c, d)` (`a, b, c > 0`, shift `d : ℝ`). -/
+@[nolint defsWithUnderscore]
 noncomputable def smwCdf (a b c d t : ℝ) : ℝ :=
   if t ≤ d then 0 else 1 - Real.exp (-(a * (t - d)) ^ b * Real.exp (c * (t - d)))
 /-- Function-level unfolding of `smwCdf`. -/
@@ -299,6 +303,7 @@ theorem strictMonoOn_smwCdf {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 ≤ 
     (sub_nonneg.mpr hx) (sub_nonneg.mpr hy) (sub_lt_sub_right hxy d)
 
 /-- Borel probability measure of `SMW(a, b, c, d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def smwMeasure (a b c d : ℝ) : Measure ℝ := measureOfCdf (smwCdf a b c d)
 /-- Definitional unfolding of `smwMeasure`. -/
 theorem smwMeasure_def (a b c d : ℝ) :
@@ -336,6 +341,7 @@ theorem smwMeasure_eq_map_add {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 �
     ← cdf_eq_real, congrFun (cdf_wlMeasure (Real.rpow_pos_of_pos ha b) hb hc) (t - d)])
 
 /-- Closed-form Lambert `W` quantile function of `SMW(a, b, c, d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def smwQuantile (a b c d u : ℝ) : ℝ :=
   d + (b / c) * Real.lambertW ((c * (-Real.log (1 - u)) ^ (1 / b)) / (a * b))
 /-- Function-level unfolding of `smwQuantile`. -/
@@ -382,6 +388,7 @@ end ShiftedModifiedWeibull
 section AdditiveWeibull
 
 /-- Cumulative distribution function of `AW(a, b, c, d)` (`a, b, c, d > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def awCdf (a b c d t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - Real.exp (-a * t ^ b - c * t ^ d)
 /-- Function-level unfolding of `awCdf`. -/
@@ -435,6 +442,7 @@ theorem strictMonoOn_awCdf {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c
       sub_lt_sub_iff_left, Real.exp_lt_exp]; linarith
 
 /-- Borel probability measure of `AW(a, b, c, d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def awMeasure (a b c d : ℝ) : Measure ℝ := measureOfCdf (awCdf a b c d)
 /-- Definitional unfolding of `awMeasure`. -/
 theorem awMeasure_def (a b c d : ℝ) :
@@ -486,6 +494,7 @@ end AdditiveWeibull
 section NadarajahKotzWeibull
 
 /-- Cumulative distribution function of `NK(a, b, c, d)` (`a, c, d > 0`, `b ≥ 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def nkCdf (a b c d t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - Real.exp (-a * t ^ b * (Real.exp (c * t ^ d) - 1))
 /-- Function-level unfolding of `nkCdf`. -/
@@ -560,6 +569,7 @@ theorem strictMonoOn_nkCdf {a b c d : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hc : 0 <
       sub_lt_sub_iff_left, Real.exp_lt_exp]; linarith
 
 /-- Borel probability measure of `NK(a, b, c, d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nkMeasure (a b c d : ℝ) : Measure ℝ := measureOfCdf (nkCdf a b c d)
 /-- Definitional unfolding of `nkMeasure`. -/
 theorem nkMeasure_def (a b c d : ℝ) :
@@ -612,6 +622,7 @@ end NadarajahKotzWeibull
 section KumaraswamyModifiedWeibull
 
 /-- Cumulative distribution function of `KMW(a, b, c, d, μ)` (`a, b, c, d, μ > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def kmwCdf (a b c d μ t : ℝ) : ℝ := if t ≤ 0 then 0 else
   1 - (1 - (1 - Real.exp (-c * t ^ d * Real.exp (μ * t))) ^ a) ^ b
 /-- Function-level unfolding of `kmwCdf`. -/
@@ -675,6 +686,7 @@ theorem strictMonoOn_kmwCdf {a b c d μ : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0
   linarith [Real.rpow_lt_rpow (sub_nonneg.mpr hy_a) (sub_lt_sub_left ha_lt 1) hb]
 
 /-- Borel probability measure of `KMW(a, b, c, d, μ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kmwMeasure (a b c d μ : ℝ) : Measure ℝ := measureOfCdf (kmwCdf a b c d μ)
 /-- Definitional unfolding of `kmwMeasure`. -/
 theorem kmwMeasure_def (a b c d μ : ℝ) :
@@ -700,6 +712,7 @@ theorem survivalFun_kmwMeasure {a b c d μ : ℝ} (ha : 0 < a) (hb : 0 < b) (hc 
   split_ifs <;> ring
 
 /-- Closed-form Lambert `W` quantile function of `KMW(a, b, c, d, μ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kmwQuantile (a b c d μ u : ℝ) : ℝ := (d / μ) * Real.lambertW
   ((μ / d) * ((-1 / c) * Real.log (1 - (1 - (1 - u) ^ (1 / b)) ^ (1 / a))) ^ (1 / d))
 /-- Function-level unfolding of `kmwQuantile`. -/
@@ -758,6 +771,7 @@ end KumaraswamyModifiedWeibull
 section PhaniFiveParamWeibull
 
 /-- Cumulative distribution function of `W_5(a, b, c, d, e)` (`0 ≤ a < b`, `c, d, e > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def w5Cdf (a b c d e t : ℝ) : ℝ :=
   if t ≤ a then 0 else if t < b then 1 - Real.exp (-c * (t - a) ^ d / (b - t) ^ e) else 1
 /-- Function-level unfolding of `w5Cdf`. -/
@@ -853,6 +867,7 @@ theorem strictMonoOn_w5Cdf {a b c d e : ℝ} (hc : 0 < c) (hd : 0 < d) (he : 0 <
   exact sub_lt_sub_left (w5Surv_strictAntiOn hc hd he hx hy hxy) 1
 
 /-- Borel probability measure of `W_5(a, b, c, d, e)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def w5Measure (a b c d e : ℝ) : Measure ℝ := measureOfCdf (w5Cdf a b c d e)
 /-- Definitional unfolding of `w5Measure`. -/
 theorem w5Measure_def (a b c d e : ℝ) :

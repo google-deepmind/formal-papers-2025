@@ -51,16 +51,16 @@ optimization problem).
 
 ## Source correspondence
 
-- `\label{def:geocopy}`: `IsGeometricRedundant`
-- `\label{def:proxcopy}`: `IsProximalRedundant`
-- `\label{def:funcopy}`: `IsFunctionalRedundant`
-- `\label{def:infocopy}`: `IsInformationalRedundant`
+- Definition 1 (`example_paper.tex:170–172`): `IsGeometricRedundant`
+- Definition 2 (`example_paper.tex:174–176`): `IsProximalRedundant`
+- Definition 3 (`example_paper.tex:180–182`): `IsFunctionalRedundant`
+- Definition 4 (`example_paper.tex:183–185`): `IsInformationalRedundant`
 - Section 4.1: `VlmLayer`, `vlmForward`, `vlmTail`,
   `vlmLateEntryText`, `vlmLateEntryOutput`, `vlmEarlyExitText`, `vlmEarlyExitOutput`
 - Section 4.2.1 and 4.2.4: `avgAdjCosineDist`, `proximalProb`, `visualAttentionRatio`
-- `\label{algo:find_layers}`: `findLateEntryLayer`, `findEarlyExitLayer`
-- `\label{def:pid}` and BROJA definition: `PidDecomposition`,
-  `brojaMarginals`, `brojaUni`
+- Algorithm 1 (`example_paper.tex:563–590`): `findLateEntryLayer`, `findEarlyExitLayer`
+- Definition 5 (`example_paper.tex:959–965`) and BROJA definition (`example_paper.tex:978–983`):
+  `PidDecomposition`, `brojaMarginals`, `brojaUni`
 
 ## Formalization notes
 
@@ -80,6 +80,7 @@ section CosineAndRedundancy
 
 /-- The cosine distance `1 - ⟪x, y⟫_ℝ / (‖x‖ * ‖y‖)` on a real inner product space. When
 `‖x‖ * ‖y‖ = 0`, division by zero evaluates to `0`, giving `1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cosineDist {H : Type*} [SeminormedAddCommGroup H]
     [InnerProductSpace ℝ H] (x y : H) : ℝ :=
   1 - ⟪x, y⟫_ℝ / (‖x‖ * ‖y‖)
@@ -140,6 +141,7 @@ theorem measurable_cosineDist {H : Type*} [SeminormedAddCommGroup H] [InnerProdu
 
 /-- **Geometric `ε`-redundancy**: `ρ(X_{ℓ-1}, X_ℓ)` is `P`-integrable and
 `E[ρ(X_{ℓ-1}, X_ℓ)] < ε`. -/
+@[nolint defsWithUnderscore]
 def IsGeometricRedundant {Ω 𝓧 : Type*} [MeasurableSpace Ω]
     (ρ : 𝓧 → 𝓧 → ℝ) (Xprev Xcurr : Ω → 𝓧) (P : Measure Ω) (ε : ℝ) : Prop :=
   Integrable (fun ω ↦ ρ (Xprev ω) (Xcurr ω)) P ∧
@@ -156,6 +158,7 @@ theorem isGeometricRedundant_iff {Ω 𝓧 : Type*} [MeasurableSpace Ω]
 
 /-- **Proximal redundancy**: random variables `X_{ℓ-1}` and `X_ℓ` are `t`-proximal with
 probability at least `1 - ε`, i.e., `P[ρ(X_ℓ, X_{ℓ-1}) < t] ≥ 1 - ε`. -/
+@[nolint defsWithUnderscore]
 def IsProximalRedundant {Ω 𝓧 : Type*} [MeasurableSpace Ω]
     (ρ : 𝓧 → 𝓧 → ℝ) (Xprev Xcurr : Ω → 𝓧) (P : Measure Ω) (t ε : ℝ) : Prop :=
   1 - ε ≤ P.real {ω | ρ (Xcurr ω) (Xprev ω) < t}
@@ -170,6 +173,7 @@ theorem isProximalRedundant_iff {Ω 𝓧 : Type*} [MeasurableSpace Ω]
 /-- **Functional `ε`-redundancy**: relative to an integrable task variable `Z`, the squared
 conditional-expectation discrepancy `‖E[Z | X_ℓ] - E[Z | X_{ℓ-1}]‖²` is `P`-integrable and
 `E[‖E[Z | X_ℓ] - E[Z | X_{ℓ-1}]‖²] < ε`. -/
+@[nolint defsWithUnderscore]
 def IsFunctionalRedundant {Ω E 𝓧₁ 𝓧₂ : Type*} [MeasurableSpace Ω]
     [MeasurableSpace 𝓧₁] [MeasurableSpace 𝓧₂]
     [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -195,6 +199,7 @@ theorem isFunctionalRedundant_iff {Ω E 𝓧₁ 𝓧₂ : Type*} [MeasurableSpac
   rfl
 
 /-- **Informational `ε`-redundancy** for discrete random variables: `H(X_ℓ | X_{ℓ-1}) < ε`. -/
+@[nolint defsWithUnderscore]
 def IsInformationalRedundant {Ω 𝓧₁ 𝓧₂ : Type*} [MeasurableSpace Ω]
     [Fintype 𝓧₁] [Fintype 𝓧₂] [MeasurableSpace 𝓧₁] [MeasurableSpace 𝓧₂]
     (Xprev : Ω → 𝓧₁) (Xcurr : Ω → 𝓧₂) (P : Measure Ω) (ε : ℝ) : Prop :=
@@ -225,29 +230,30 @@ structure VlmLayer (V T : Type*) where
   /-- Textual representation update `f_text^l(v, t)`. -/
   text : V → T → T
 
+attribute [nolint defsWithUnderscore] VlmLayer.vis VlmLayer.text
+
 /-- Action of a `VlmLayer` on the `WithLp 2 (V × T)` joint state space. -/
+@[nolint defsWithUnderscore]
 def VlmLayer.step (layer : VlmLayer V T) (x : WithLp 2 (V × T)) : WithLp 2 (V × T) :=
   WithLp.toLp 2 (layer.vis x.fst x.snd, layer.text x.fst x.snd)
 
 /-- Definitional unfolding of `VlmLayer.step`. -/
 theorem VlmLayer.step_def (layer : VlmLayer V T) (x : WithLp 2 (V × T)) :
-    layer.step x = WithLp.toLp 2 (layer.vis x.fst x.snd, layer.text x.fst x.snd) := by
-  rfl
+    layer.step x = WithLp.toLp 2 (layer.vis x.fst x.snd, layer.text x.fst x.snd) := by rfl
 
 /-- Evaluates the first component of `VlmLayer.step`. -/
 @[simp, grind =]
 theorem VlmLayer.step_fst (layer : VlmLayer V T) (x : WithLp 2 (V × T)) :
-    (layer.step x).fst = layer.vis x.fst x.snd := by
-  rfl
+    (layer.step x).fst = layer.vis x.fst x.snd := by rfl
 
 /-- Evaluates the second component of `VlmLayer.step`. -/
 @[simp, grind =]
 theorem VlmLayer.step_snd (layer : VlmLayer V T) (x : WithLp 2 (V × T)) :
-    (layer.step x).snd = layer.text x.fst x.snd := by
-  rfl
+    (layer.step x).snd = layer.text x.fst x.snd := by rfl
 
 /-- Full forward pass applying layers `0, ..., k - 1` to initial input `x₀`. So `vlmForward layers
 x₀ l` represents `X_l = (V_l, T_l)`. -/
+@[nolint defsWithUnderscore]
 def vlmForward (layers : ℕ → VlmLayer V T) (x₀ : WithLp 2 (V × T)) : ℕ → WithLp 2 (V × T)
   | 0 => x₀
   | l + 1 => (layers l).step (vlmForward layers x₀ l)
@@ -264,6 +270,7 @@ theorem vlmForward_succ (layers : ℕ → VlmLayer V T) (x₀ : WithLp 2 (V × T
 
 /-- Tail composition `f^n ∘ ⋯ ∘ f^{L+1}` applying layers `L, ..., n - 1` (for `L ≤ n`) starting
 from an intermediate joint state `x`. When `n ≤ L`, returns `x`. -/
+@[nolint defsWithUnderscore]
 def vlmTail (layers : ℕ → VlmLayer V T) (L : ℕ) : ℕ → WithLp 2 (V × T) → WithLp 2 (V × T)
   | 0, x => x
   | k + 1, x => if k < L then x else (layers k).step (vlmTail layers L k x)
@@ -305,6 +312,7 @@ theorem vlmTail_vlmForward (layers : ℕ → VlmLayer V T) (x₀ : WithLp 2 (V �
 
 /-- Approximated text trajectory `T̃_l` under **Late Entry** without visual input (`V` zeroed):
 `T̃_0 = t₀` and `T̃_{l+1} = f_text^{l+1}(0, T̃_l)`. -/
+@[nolint defsWithUnderscore]
 def vlmLateEntryText [Zero V] (layers : ℕ → VlmLayer V T) (t₀ : T) : ℕ → T
   | 0 => t₀
   | l + 1 => (layers l).text 0 (vlmLateEntryText layers t₀ l)
@@ -321,6 +329,7 @@ theorem vlmLateEntryText_succ [Zero V] (layers : ℕ → VlmLayer V T) (t₀ : T
 
 /-- **Late Entry output** `Y_skip` injecting the first-layer visual state `V_1` together with the
 vision-free text state `T̃_L` into the tail `f^n ∘ ⋯ ∘ f^{L+1}`. -/
+@[nolint defsWithUnderscore]
 def vlmLateEntryOutput [Zero V] (layers : ℕ → VlmLayer V T) (L n : ℕ)
     (x₀ : WithLp 2 (V × T)) : WithLp 2 (V × T) :=
   vlmTail layers L n (WithLp.toLp 2 ((vlmForward layers x₀ 1).fst,
@@ -336,6 +345,7 @@ theorem vlmLateEntryOutput_def [Zero V] (layers : ℕ → VlmLayer V T) (L n : �
 /-- Approximated text trajectory `T̃_l` under **Early Exit** after layer `L`, freezing the visual
 state at `vL = V_L`: `T̃_l = tL` for `l ≤ L`, and `T̃_{l+1} = f_text^{l+1}(vL, T̃_l)` for
 `l ≥ L`. -/
+@[nolint defsWithUnderscore]
 def vlmEarlyExitText (layers : ℕ → VlmLayer V T) (vL : V) (tL : T) (L : ℕ) : ℕ → T
   | 0 => tL
   | l + 1 => if l < L then tL else (layers l).text vL (vlmEarlyExitText layers vL tL L l)
@@ -362,6 +372,7 @@ theorem vlmEarlyExitText_succ_of_le (layers : ℕ → VlmLayer V T) (vL : V) (tL
   simp [vlmEarlyExitText, not_lt_of_ge h]
 
 /-- **Early Exit output** `Y_skip = (V_L, T̃_n)` after freezing visual updates at layer `L`. -/
+@[nolint defsWithUnderscore]
 def vlmEarlyExitOutput (layers : ℕ → VlmLayer V T) (L n : ℕ)
     (x₀ : WithLp 2 (V × T)) : WithLp 2 (V × T) :=
   let xL := vlmForward layers x₀ L
@@ -396,6 +407,7 @@ section EmpiricalMetrics
 
 /-- Average adjacent-layer cosine distance `D_ℓ^{(M)} = (1/N_M) ∑_i ρ(h_{ℓ, i}^M, h_{ℓ-1, i}^M)`
 over `N` tokens (`N = 0` yields `0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def avgAdjCosineDist {H : Type*} [SeminormedAddCommGroup H]
     [InnerProductSpace ℝ H] {N : ℕ} (h : ℕ → Fin N → H) (l : ℕ) : ℝ :=
   (N : ℝ)⁻¹ * ∑ i : Fin N, cosineDist (h l i) (h (l - 1) i)
@@ -408,6 +420,7 @@ theorem avgAdjCosineDist_def {H : Type*} [SeminormedAddCommGroup H]
 
 /-- Empirical `t`-proximal fraction `p_ℓ(t; H_M) = (1/N_M) ∑_i 1{ρ(h_{ℓ, i}^M, h_{ℓ-1, i}^M) < t}`
 over `N` tokens (`N = 0` yields `0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def proximalProb {H : Type*} [SeminormedAddCommGroup H]
     [InnerProductSpace ℝ H] {N : ℕ} (h : ℕ → Fin N → H) (t : ℝ) (l : ℕ) : ℝ := by
   classical
@@ -425,6 +438,7 @@ theorem proximalProb_def {H : Type*} [SeminormedAddCommGroup H]
 
 /-- Visual Attention Ratio `VAR^{(ℓ)}(y_k) = ∑_j ∑_i A_k^{(ℓ, j)}(a_k, i)` summing attention
 weights from text token `y_k` to all image tokens across all attention heads. -/
+@[nolint defsWithUnderscore]
 def visualAttentionRatio {h n : ℕ} (A : Fin h → Fin n → ℝ) : ℝ :=
   ∑ j : Fin h, ∑ i : Fin n, A j i
 
@@ -435,6 +449,7 @@ theorem visualAttentionRatio_def {h n : ℕ} (A : Fin h → Fin n → ℝ) :
 
 /-- Prefix condition for Late Entry at layer `l ∈ {1, ..., N}`: every layer `k ∈ {1, ..., l}`
 satisfies `D_k < ε_g` and `P_k ≥ α`. -/
+@[nolint defsWithUnderscore]
 def lateEntryEligible (N : ℕ) (D_g P_p : ℕ → ℝ) (ε_g α : ℝ) (l : ℕ) : Prop :=
   1 ≤ l ∧ l ≤ N ∧ ∀ k ∈ Finset.Icc 1 l, D_g k < ε_g ∧ α ≤ P_p k
 
@@ -446,6 +461,7 @@ theorem lateEntryEligible_iff (N : ℕ) (D_g P_p : ℕ → ℝ) (ε_g α : ℝ) 
 
 /-- Suffix condition for Early Exit at layer `l ∈ {1, ..., N}`: every layer `k ∈ {l, ..., N}`
 satisfies `D_k < ε_g`, `P_k ≥ α`, and `V_k < τ`. -/
+@[nolint defsWithUnderscore]
 def earlyExitEligible (N : ℕ) (D_g P_p V_var : ℕ → ℝ) (ε_g α τ : ℝ) (l : ℕ) : Prop :=
   1 ≤ l ∧ l ≤ N ∧ ∀ k ∈ Finset.Icc l N, D_g k < ε_g ∧ α ≤ P_p k ∧ V_var k < τ
 
@@ -457,6 +473,7 @@ theorem earlyExitEligible_iff (N : ℕ) (D_g P_p V_var : ℕ → ℝ) (ε_g α �
 
 /-- Label-free **Late Entry** layer selection (`find_layers` step 2): largest `l ∈ {1, ..., N}`
 satisfying `lateEntryEligible`, or `none` if no layer is eligible. -/
+@[nolint defsWithUnderscore]
 noncomputable def findLateEntryLayer (N : ℕ) (D_g P_p : ℕ → ℝ) (ε_g α : ℝ) : Option ℕ := by
   classical
   exact ((Finset.Icc 1 N).filter fun l ↦
@@ -464,6 +481,7 @@ noncomputable def findLateEntryLayer (N : ℕ) (D_g P_p : ℕ → ℝ) (ε_g α 
 
 /-- Label-free **Early Exit** layer selection (`find_layers` step 3): smallest `l ∈ {1, ..., N}`
 satisfying `earlyExitEligible`, or `none` if no layer is eligible. -/
+@[nolint defsWithUnderscore]
 noncomputable def findEarlyExitLayer (N : ℕ) (D_g P_p V_var : ℕ → ℝ) (ε_g α τ : ℝ) :
     Option ℕ := by
   classical
@@ -560,8 +578,12 @@ structure PidDecomposition {Ω α β γ : Type*} [MeasurableSpace Ω]
   /-- Second marginal identity `I(X; Z) = Uni(X : Z \ Y) + Red(X : Y, Z)`. -/
   snd_eq : (mutualInfoRV X Z P).toReal = uniZ + red
 
+attribute [nolint defsWithUnderscore] PidDecomposition.uniY PidDecomposition.uniZ
+attribute [nolint defsWithUnderscore] PidDecomposition.red PidDecomposition.syn
+
 /-- Marginal-preserving joint distribution family `Δ_P` in the BROJA formulation of unique
 information, instantiated via the canonical carrier `InformationTheory.brojaCouplings`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev brojaMarginals {Ω α β γ : Type*} [MeasurableSpace Ω]
     [MeasurableSpace α] [MeasurableSpace β] [MeasurableSpace γ]
     (X : Ω → α) (Y : Ω → β) (Z : Ω → γ) (P : Measure Ω) :
@@ -578,6 +600,7 @@ theorem brojaMarginals_def {Ω α β γ : Type*} [MeasurableSpace Ω]
 
 /-- BROJA unique information `Uni(X : Y \ Z) = inf_{Q ∈ Δ_P} I_Q(X; Y | Z)`, instantiated via
 the canonical carrier `InformationTheory.brojaUniqueInfoRVReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev brojaUni {Ω α β γ : Type*} [MeasurableSpace Ω]
     [MeasurableSpace α] [StandardBorelSpace α] [Nonempty α]
     [MeasurableSpace β] [StandardBorelSpace β] [Nonempty β]

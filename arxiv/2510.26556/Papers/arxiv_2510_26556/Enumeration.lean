@@ -28,12 +28,12 @@ This module formalizes all enumeration results from Section 3 of Claus Kadelka,
   $N(4,4)=64594$.
 - **Theorem 3.5 (`thm:main`)**: Exact recursive formula for $N(n, m, k)$, the number of $n$-input
   Boolean functions with $m$ essential variables and canalizing depth $k$.
-- **Corollary 3.9 (`cor:main`)**: Exact recursive formula for $N(n, m, k, r)$, the number of
+- **Corollary 3.10 (`cor:main`)**: Exact recursive formula for $N(n, m, k, r)$, the number of
   $n$-input Boolean functions with $m$ essential variables, canalizing depth $k$, and $r$
   canalizing layers.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_26556
 
@@ -564,11 +564,11 @@ theorem numEssentialDepthBooleanFuns_rec {n m k : ℕ} (hmn : m ≤ n) :
 
 end MainTheorem
 
-/-! ### Corollary 3.9 (`cor:main`): Joint Stratification by Depth $k$ and Layers $r$ -/
+/-! ### Corollary 3.10 (`cor:main`): Joint Stratification by Depth $k$ and Layers $r$ -/
 
 section MainCorollary
 
-/-- **Corollary 3.9 (`cor:main`, case $m < k \lor k < r$)**:
+/-- **Corollary 3.10 (`cor:main`, case $m < k \lor k < r$)**:
 $N(n, m, k, r) = 0$ whenever $m < k$ or $k < r$. -/
 theorem numEssentialDepthLayersBooleanFuns_eq_zero_of_lt {n m k r : ℕ} (h : m < k ∨ k < r) :
     numEssentialDepthLayersBooleanFuns n m k r = 0 := by
@@ -580,7 +580,7 @@ theorem numEssentialDepthLayersBooleanFuns_eq_zero_of_lt {n m k r : ℕ} (h : m 
   have h2 := numCanalizingLayers_le_canalizingDepth f
   omega
 
-/-- **Corollary 3.9 (`cor:main`, case $m = k = r = 0$)**:
+/-- **Corollary 3.10 (`cor:main`, case $m = k = r = 0$)**:
 $N(n, 0, 0, 0) = 2$ for every $n \ge 0$. -/
 theorem numEssentialDepthLayersBooleanFuns_zero_zero_zero (n : ℕ) :
     numEssentialDepthLayersBooleanFuns n 0 0 0 = 2 := by
@@ -602,7 +602,7 @@ theorem numEssentialDepthLayersBooleanFuns_zero_zero_zero (n : ℕ) :
   rw [numEssentialBooleanFuns_def]
   congr 1
 
-/-- **Corollary 3.9 (`cor:main`, case $m < n$)**:
+/-- **Corollary 3.10 (`cor:main`, case $m < n$)**:
 $N(n, m, k, r) = \binom{n}{m} N(m, m, k, r)$. -/
 theorem numEssentialDepthLayersBooleanFuns_eq_choose_mul (n m k r : ℕ) :
     numEssentialDepthLayersBooleanFuns n m k r =
@@ -614,7 +614,7 @@ theorem numEssentialDepthLayersBooleanFuns_eq_choose_mul (n m k r : ℕ) :
     (fun s g ↦ by rw [canalizingDepth_embedSubcube, numCanalizingLayers_embedSubcube])
     n m
 
-/-- **Corollary 3.9 (`cor:main`, case $m = n$)**:
+/-- **Corollary 3.10 (`cor:main`, case $m = n$)**:
 $N(n, n, k, r) = C(n, k, r) - \sum_{i=0}^{n-1} N(n, i, k, r)$. -/
 theorem numEssentialDepthLayersBooleanFuns_self_eq_sub (n k r : ℕ) :
     numEssentialDepthLayersBooleanFuns n n k r =
@@ -628,7 +628,7 @@ theorem numEssentialDepthLayersBooleanFuns_self_eq_sub (n k r : ℕ) :
   rw [hsplit, Finset.sum_insert Finset.notMem_range_self] at hsum
   omega
 
-/-- **Corollary 3.9 (`cor:main`)**:
+/-- **Corollary 3.10 (`cor:main`)**:
 Unified recursive formula for $N(n, m, k, r)$ for all $m \le n$. -/
 theorem numEssentialDepthLayersBooleanFuns_rec {n m k r : ℕ} (hmn : m ≤ n) :
     numEssentialDepthLayersBooleanFuns n m k r =

@@ -74,7 +74,7 @@ From `main.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_17946
 
@@ -187,20 +187,23 @@ end Helpers
 section Example1
 
 /-- Polynomial pullback map `Φ(x, y) = (x y, x + y^2 / 2)` for Example 1. -/
-noncomputable def kolmogorov2DPhi (x : Fin 2 → ℝ) : Fin 2 → ℝ := ![x 0 * x 1, x 0 + x 1 ^ 2 / 2]
+@[expose, nolint defsWithUnderscore]
+noncomputable def kolmogorov2DPhi (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
+  ![x 0 * x 1, x 0 + x 1 ^ 2 / 2]
 theorem kolmogorov2DPhi_def (x : Fin 2 → ℝ) :
     kolmogorov2DPhi x = ![x 0 * x 1, x 0 + x 1 ^ 2 / 2] := rfl
 @[simp, grind =] theorem kolmogorov2DPhi_apply (x : Fin 2 → ℝ) (i : Fin 2) :
     kolmogorov2DPhi x i = ![x 0 * x 1, x 0 + x 1 ^ 2 / 2] i := rfl
 
 /-- Reduced vector field `G(u, v) = (u, 1 - u)` for Example 1. -/
+@[expose, nolint defsWithUnderscore]
 def kolmogorov2DG (u : Fin 2 → ℝ) : Fin 2 → ℝ := ![u 0, 1 - u 0]
 theorem kolmogorov2DG_def (u : Fin 2 → ℝ) : kolmogorov2DG u = ![u 0, 1 - u 0] := rfl
 @[simp, grind =] theorem kolmogorov2DG_apply (u : Fin 2 → ℝ) (i : Fin 2) :
     kolmogorov2DG u i = ![u 0, 1 - u 0] i := rfl
 
 /-- Planar Kolmogorov vector field `(x(-1 + x y + y^2), y(1 - x - x y))` for Example 1. -/
-def kolmogorov2DField (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
+@[expose, nolint defsWithUnderscore] def kolmogorov2DField (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![x 0 * (-1 + x 0 * x 1 + x 1 ^ 2), x 1 * (1 - x 0 - x 0 * x 1)]
 theorem kolmogorov2DField_def (x : Fin 2 → ℝ) :
     kolmogorov2DField x = ![x 0 * (-1 + x 0 * x 1 + x 1 ^ 2), x 1 * (1 - x 0 - x 0 * x 1)] := rfl
@@ -209,6 +212,7 @@ theorem kolmogorov2DField_def (x : Fin 2 → ℝ) :
       ![x 0 * (-1 + x 0 * x 1 + x 1 ^ 2), x 1 * (1 - x 0 - x 0 * x 1)] i := rfl
 
 /-- Analytic Darboux first integral `I(u, v) = u exp(-u - v)` of `kolmogorov2DG`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def kolmogorov2DI (u : Fin 2 → ℝ) : ℝ := u 0 * Real.exp (-u 0 - u 1)
 theorem kolmogorov2DI_def (u : Fin 2 → ℝ) :
     kolmogorov2DI u = u 0 * Real.exp (-u 0 - u 1) := rfl
@@ -217,7 +221,7 @@ theorem kolmogorov2DI_def (u : Fin 2 → ℝ) :
 
 /-- Analytic Darboux first integral `H(x, y) = x y exp(-x - x y - y^2 / 2)` of
 `kolmogorov2DField`. -/
-noncomputable def kolmogorov2DH (x : Fin 2 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def kolmogorov2DH (x : Fin 2 → ℝ) : ℝ :=
   x 0 * x 1 * Real.exp (-x 0 - x 0 * x 1 - x 1 ^ 2 / 2)
 theorem kolmogorov2DH_def (x : Fin 2 → ℝ) :
     kolmogorov2DH x = x 0 * x 1 * Real.exp (-x 0 - x 0 * x 1 - x 1 ^ 2 / 2) := rfl
@@ -455,7 +459,7 @@ end Example1
 section Example2
 
 /-- Polynomial pullback map `Φ(x, y) = (x^2 / 2 + b y^2 / 2, y^2 / 2)` for Example 2. -/
-noncomputable def ex2Phi (b : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex2Phi (b : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![x 0 ^ 2 / 2 + b * x 1 ^ 2 / 2, x 1 ^ 2 / 2]
 theorem ex2Phi_def (b : ℝ) (x : Fin 2 → ℝ) :
     ex2Phi b x = ![x 0 ^ 2 / 2 + b * x 1 ^ 2 / 2, x 1 ^ 2 / 2] := rfl
@@ -463,12 +467,12 @@ theorem ex2Phi_def (b : ℝ) (x : Fin 2 → ℝ) :
     ex2Phi b x i = ![x 0 ^ 2 / 2 + b * x 1 ^ 2 / 2, x 1 ^ 2 / 2] i := rfl
 
 /-- Reduced vector field `G(u, v) = (1, -2 u)` for Example 2. -/
-def ex2G (u : Fin 2 → ℝ) : Fin 2 → ℝ := ![1, -2 * u 0]
+@[expose, nolint defsWithUnderscore] def ex2G (u : Fin 2 → ℝ) : Fin 2 → ℝ := ![1, -2 * u 0]
 theorem ex2G_def (u : Fin 2 → ℝ) : ex2G u = ![1, -2 * u 0] := rfl
 @[simp, grind =] theorem ex2G_apply (u : Fin 2 → ℝ) (i : Fin 2) : ex2G u i = ![1, -2 * u 0] i := rfl
 
 /-- Planar polynomial vector field `(y + b x^2 y + b^2 y^3, -x^3 - b x y^2)` for Example 2. -/
-def ex2Field (b : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
+@[expose, nolint defsWithUnderscore] def ex2Field (b : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![x 1 + b * x 0 ^ 2 * x 1 + b ^ 2 * x 1 ^ 3, -(x 0 ^ 3) - b * x 0 * x 1 ^ 2]
 theorem ex2Field_def (b : ℝ) (x : Fin 2 → ℝ) :
     ex2Field b x =
@@ -478,13 +482,14 @@ theorem ex2Field_def (b : ℝ) (x : Fin 2 → ℝ) :
       ![x 1 + b * x 0 ^ 2 * x 1 + b ^ 2 * x 1 ^ 3, -(x 0 ^ 3) - b * x 0 * x 1 ^ 2] i := rfl
 
 /-- Polynomial first integral `I(u, v) = v + u^2` of the reduced system in Example 2. -/
-noncomputable def ex2I : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 1 + MvPolynomial.X 0 ^ 2
+@[expose, nolint defsWithUnderscore] noncomputable def ex2I : MvPolynomial (Fin 2) ℝ :=
+  MvPolynomial.X 1 + MvPolynomial.X 0 ^ 2
 theorem ex2I_def : ex2I = MvPolynomial.X 1 + MvPolynomial.X 0 ^ 2 := rfl
 @[simp, grind =] theorem eval_ex2I (u : Fin 2 → ℝ) :
     MvPolynomial.eval u ex2I = u 1 + u 0 ^ 2 := by simp [ex2I_def]
 
 /-- Polynomial Hamiltonian `H(x, y) = y^2 / 2 + (x^2 / 2 + b y^2 / 2)^2` for Example 2. -/
-noncomputable def ex2H (b : ℝ) : MvPolynomial (Fin 2) ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex2H (b : ℝ) : MvPolynomial (Fin 2) ℝ :=
   MvPolynomial.C (1 / 2 : ℝ) * MvPolynomial.X 1 ^ 2 +
     (MvPolynomial.C (1 / 2 : ℝ) * MvPolynomial.X 0 ^ 2 +
       MvPolynomial.C (b / 2) * MvPolynomial.X 1 ^ 2) ^ 2
@@ -672,7 +677,7 @@ end Example2
 section Example4
 
 /-- Reversible quadratic Loud vector field `(y + α x y, -x + β x^2 + γ y^2)` for Example 4. -/
-def loudField (α β γ : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
+@[expose, nolint defsWithUnderscore] def loudField (α β γ : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![x 1 + α * x 0 * x 1, -x 0 + β * x 0 ^ 2 + γ * x 1 ^ 2]
 theorem loudField_def (α β γ : ℝ) (x : Fin 2 → ℝ) :
     loudField α β γ x = ![x 1 + α * x 0 * x 1, -x 0 + β * x 0 ^ 2 + γ * x 1 ^ 2] := rfl
@@ -680,13 +685,14 @@ theorem loudField_def (α β γ : ℝ) (x : Fin 2 → ℝ) :
     loudField α β γ x i = ![x 1 + α * x 0 * x 1, -x 0 + β * x 0 ^ 2 + γ * x 1 ^ 2] i := rfl
 
 /-- First pullback map `Φ₁(x, y) = (x, y^2 / 2)` for Example 4. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def loudPhi1 (x : Fin 2 → ℝ) : Fin 2 → ℝ := ![x 0, x 1 ^ 2 / 2]
 theorem loudPhi1_def (x : Fin 2 → ℝ) : loudPhi1 x = ![x 0, x 1 ^ 2 / 2] := rfl
 @[simp, grind =] theorem loudPhi1_apply (x : Fin 2 → ℝ) (i : Fin 2) :
     loudPhi1 x i = ![x 0, x 1 ^ 2 / 2] i := rfl
 
 /-- Quadratic reduced vector field `G₁(u, v) = (1 + α u, -u + β u^2 + 2 γ v)` for Example 4. -/
-def loudG1 (α β γ : ℝ) (u : Fin 2 → ℝ) : Fin 2 → ℝ :=
+@[expose, nolint defsWithUnderscore] def loudG1 (α β γ : ℝ) (u : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![1 + α * u 0, -u 0 + β * u 0 ^ 2 + 2 * γ * u 1]
 theorem loudG1_def (α β γ : ℝ) (u : Fin 2 → ℝ) :
     loudG1 α β γ u = ![1 + α * u 0, -u 0 + β * u 0 ^ 2 + 2 * γ * u 1] := rfl
@@ -694,6 +700,7 @@ theorem loudG1_def (α β γ : ℝ) (u : Fin 2 → ℝ) :
     loudG1 α β γ u i = ![1 + α * u 0, -u 0 + β * u 0 ^ 2 + 2 * γ * u 1] i := rfl
 
 /-- Second pullback map `Φ₂(x, y) = (x^2 + (γ - α) y^2 / β, (γ - α) x)` for Example 4. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def loudPhi2 (α β γ : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![x 0 ^ 2 + (γ - α) * x 1 ^ 2 / β, (γ - α) * x 0]
 theorem loudPhi2_def (α β γ : ℝ) (x : Fin 2 → ℝ) :
@@ -702,6 +709,7 @@ theorem loudPhi2_def (α β γ : ℝ) (x : Fin 2 → ℝ) :
     loudPhi2 α β γ x i = ![x 0 ^ 2 + (γ - α) * x 1 ^ 2 / β, (γ - α) * x 0] i := rfl
 
 /-- Linear reduced vector field `G₂` for the Loud system when `β ≠ 0` and `γ - α ≠ 0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def loudG2 (α β γ : ℝ) (u : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![-(β * γ * u 0 / (γ - α) ^ 2) + (γ - α - β) * u 1 / (γ - α) ^ 3,
     -(β * α * u 1 / (2 * (γ - α) ^ 2)) - β / (2 * (γ - α))]
@@ -815,7 +823,7 @@ end Example4
 section Example5
 
 /-- Analytic planar Liénard vector field `(y, -x g(x^2) - x y f(x^2))` for Example 5. -/
-def lienardField (g f : ℝ → ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
+@[expose, nolint defsWithUnderscore] def lienardField (g f : ℝ → ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![x 1, -x 0 * g (x 0 ^ 2) - x 0 * x 1 * f (x 0 ^ 2)]
 theorem lienardField_def (g f : ℝ → ℝ) (x : Fin 2 → ℝ) :
     lienardField g f x = ![x 1, -x 0 * g (x 0 ^ 2) - x 0 * x 1 * f (x 0 ^ 2)] := rfl
@@ -823,12 +831,13 @@ theorem lienardField_def (g f : ℝ → ℝ) (x : Fin 2 → ℝ) :
     lienardField g f x i = ![x 1, -x 0 * g (x 0 ^ 2) - x 0 * x 1 * f (x 0 ^ 2)] i := rfl
 
 /-- Two-fold pullback map `Φ(x, y) = (x^2, y)` for Example 5. -/
-def lienardPhi (x : Fin 2 → ℝ) : Fin 2 → ℝ := ![x 0 ^ 2, x 1]
+@[expose, nolint defsWithUnderscore] def lienardPhi (x : Fin 2 → ℝ) : Fin 2 → ℝ := ![x 0 ^ 2, x 1]
 theorem lienardPhi_def (x : Fin 2 → ℝ) : lienardPhi x = ![x 0 ^ 2, x 1] := rfl
 @[simp, grind =] theorem lienardPhi_apply (x : Fin 2 → ℝ) (i : Fin 2) :
     lienardPhi x i = ![x 0 ^ 2, x 1] i := rfl
 
 /-- Reduced vector field `G(u, v) = (v, -(g(u) + v f(u)) / 2)` for Example 5. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lienardG (g f : ℝ → ℝ) (u : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![u 1, -(g (u 0) + u 1 * f (u 0)) / 2]
 theorem lienardG_def (g f : ℝ → ℝ) (u : Fin 2 → ℝ) :

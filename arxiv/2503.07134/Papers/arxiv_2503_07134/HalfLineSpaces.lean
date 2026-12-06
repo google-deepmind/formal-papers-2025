@@ -76,7 +76,7 @@ problems with free right end point* (`arXiv:2503.07134`).
 - `5-1-Vorbereitungen.tex`: `IsPiecewiseC1HalfOpen`, `IsPiecewiseC1HalfOpen.boundedVariationOn`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal
@@ -126,6 +126,7 @@ variable {E : Type*} [TopologicalSpace E] {f f₁ f₂ g : ℝ → E} {a b c d s
 right-continuous at every `t ≥ 0`, admits a finite left limit at every `t > 0`, and on every
 bounded prefix `[0, T]` (`T > 0`) is continuous within `[0, ∞)` outside finitely many jump
 points. -/
+@[expose]
 def IsLocallyPiecewiseContinuousHalfLine (f : ℝ → E) : Prop :=
   (∀ t ≥ 0, ContinuousWithinAt f (Ici t) t) ∧
   (∀ t > 0, ∃ l : E, Tendsto f (𝓝[<] t) (𝓝 l)) ∧
@@ -369,6 +370,7 @@ variable {E : Type*} [NormedAddCommGroup E] {f f₁ f₂ g : ℝ → E} {c d : �
 
 /-- A function `f : ℝ → E` belongs to `PC([0, ∞), E)` (`IsPiecewiseContinuousHalfLine f`) if
 it is norm-bounded on `[0, ∞)` and locally piecewise continuous on `[0, ∞)`. -/
+@[expose]
 def IsPiecewiseContinuousHalfLine (f : ℝ → E) : Prop :=
   (∃ C : ℝ, ∀ t ≥ 0, ‖f t‖ ≤ C) ∧ IsLocallyPiecewiseContinuousHalfLine f
 
@@ -462,6 +464,7 @@ variable [NormedSpace ℝ E]
 
 /-- A function `f : ℝ → E` belongs to `PC₁([0, ∞), E)` (`IsPiecewiseC1HalfLine f`) if it is
 norm-bounded on `[0, ∞)` and `TauCeti.IsPiecewiseC1On f 0 T` for every `T ≥ 0`. -/
+@[expose]
 def IsPiecewiseC1HalfLine (f : ℝ → E) : Prop :=
   (∃ C : ℝ, ∀ t ≥ 0, ‖f t‖ ≤ C) ∧ ∀ T ≥ 0, TauCeti.IsPiecewiseC1On f 0 T
 
@@ -563,6 +566,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {g : ℝ → E} 
 
 /-- A function `g : ℝ → E` belongs to `PC₁([a, b), E)` (`IsPiecewiseC1HalfOpen g a b`) if there
 exists `g₀ : ℝ → E` in `TauCeti.IsPiecewiseC1On g₀ a b` agreeing with `g` on `[a, b)`. -/
+@[expose]
 def IsPiecewiseC1HalfOpen (g : ℝ → E) (a b : ℝ) : Prop :=
   ∃ g₀ : ℝ → E, TauCeti.IsPiecewiseC1On g₀ a b ∧ EqOn g g₀ (Ico a b)
 

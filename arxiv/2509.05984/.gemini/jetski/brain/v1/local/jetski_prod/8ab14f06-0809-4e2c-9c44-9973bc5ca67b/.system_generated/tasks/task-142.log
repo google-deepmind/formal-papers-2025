@@ -1,0 +1,34 @@
+✔ [8458/8472] Built Papers.arxiv_2509_05984.TribonacciField (5.4s)
+✔ [8460/8472] Built Papers.arxiv_2509_05984.KappaContinuedFraction (6.2s)
+✔ [8462/8472] Built Papers.arxiv_2509_05984.StepMatveevSetup (8.5s)
+✔ [8464/8472] Built Papers.arxiv_2509_05984.InitialBounds (7.6s)
+✖ [8466/8472] Building Papers.arxiv_2509_05984.Step1AndLLLReduction (5.6s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2509_05984/Step1AndLLLReduction.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2509_05984/Step1AndLLLReduction.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2509_05984/Step1AndLLLReduction.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2509_05984/Step1AndLLLReduction.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2509_05984/Step1AndLLLReduction.setup.json --json
+error: Papers/arxiv_2509_05984/Step1AndLLLReduction.lean:111:0: Not a definitional equality: the left-hand side
+  dujellaPethoEps M τ μ q
+is not definitionally equal to the right-hand side
+  (μ * ↑q).distInt - ↑M * (τ * ↑q).distInt
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: Papers/arxiv_2509_05984/Step1AndLLLReduction.lean:135:43: unsolved goals
+M q : ℕ
+hq : 0 < q
+τ μ A B κ : ℝ
+hA : 0 < A
+hB : 1 < B
+hε : 0 < dujellaPethoEps M τ μ q
+m n : ℤ
+hm : m.natAbs ≤ M
+h : |↑m * τ - ↑n + μ| < A * B ^ (-κ)
+hqR : 0 < ↑q
+hB_pos : 0 < B
+p : ℤ := round (τ * ↑q)
+k : ℤ := n * ↑q - m * p
+hsub : μ * ↑q - ↑k = (↑m * τ - ↑n + μ) * ↑q - ↑m * (τ * ↑q - ↑p)
+h1 : (μ * ↑q).distInt ≤ |μ * ↑q - ↑k|
+h2 : |(↑m * τ - ↑n + μ) * ↑q - ↑m * (τ * ↑q - ↑p)| ≤ |(↑m * τ - ↑n + μ) * ↑q| + |↑m * (τ * ↑q - ↑p)|
+h3 : |(↑m * τ - ↑n + μ) * ↑q| = |↑m * τ - ↑n + μ| * ↑q
+⊢ ↑↑m.natAbs = ↑m.natAbs
+Some required targets logged failures:
+- Papers.arxiv_2509_05984.Step1AndLLLReduction
+error: build failed

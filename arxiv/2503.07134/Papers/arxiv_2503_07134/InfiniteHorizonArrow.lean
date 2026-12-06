@@ -47,8 +47,12 @@ standard Lean axioms, without requiring the integrability hypothesis `𝒜^𝒰_
 
 ## Formalization notes
 
-The examples `BeispielRegler1` and `BeispielRegler2` in `3-4-Arrow.tex:47-124`, including the
-"konvex"/"konkav" sign terminology, are handled in `InfiniteHorizonExamples`.
+* The examples `BeispielRegler1` and `BeispielRegler2` in `3-4-Arrow.tex:47-124`, including the
+  "konvex"/"konkav" sign terminology, are handled in `InfiniteHorizonExamples`.
+* Because Lean's `sSup` on `ℝ` totalizes unbounded-above sets to `0`,
+  `infinite_horizon_arrow_sufficient` and `infinite_horizon_arrow_sufficient_global` include
+  explicit `BddAbove` hypotheses on the Pontryagin function over `P.U` so
+  `infiniteHorizonHamiltonian` agrees with the finite real supremum assumed in `3-4-Arrow.tex`.
 -/
 
 public section
@@ -90,10 +94,10 @@ private lemma arrow_hasObjective_of_tube {E X : Type*} [NormedAddCommGroup E] [N
 /-- **Arrow sufficient optimality theorem for infinite-horizon control (`SatzHBPMPUH`)**:
 unlike `SatzPMPUHA`, this condition does NOT require `IsLimRegular`. If `(x_*, u_*)` is
 admissible and `IsLipRegularWith` of radius `γ > 0`, `p ∈ PC₁([0, ∞), E)` solves the adjoint ODE
-a.e., satisfies `p(t) → 0` and the Pontryagin maximum condition a.e., and `x ↦ ℋ^𝒰(t, x, p(t))`
-is bounded above on `U` and concave on `ball (x_*(t)) γ` for every `t ≥ 0`, then `(x_*, u_*)`
-minimizes `P.objective` among all admissible `(x, u)` in the `γ`-tube and is a strong local
-minimum. -/
+a.e., satisfies `p(t) → 0` and the Pontryagin maximum condition a.e., `u ↦ H^𝒰(t, x, u, p(t))` is
+bounded above on `U` and `x ↦ ℋ^𝒰(t, x, p(t))` is concave on `ball (x_*(t)) γ` for every `t ≥ 0`,
+then `(x_*, u_*)` minimizes `P.objective` among all admissible `(x, u)` in the `γ`-tube and is a
+strong local minimum. -/
 theorem infinite_horizon_arrow_sufficient {E X : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] [NormedAddCommGroup X] [ProperSpace X]
     {P : InfiniteHorizonControlProblem E X} {xStar p : ℝ → E} {uStar : ℝ → X} {γ : ℝ}
@@ -250,8 +254,9 @@ theorem infinite_horizon_arrow_sufficient {E X : Type*} [NormedAddCommGroup E]
 
 /-- **Global Arrow sufficient optimality theorem for infinite-horizon control**: when `f`, `φ`,
 `f_x`, and `φ_x` are bounded and continuous on `{0 ≤ t} × ℝⁿ × U₁` for every compact `U₁ ⊆ X`,
-and `ℋ^𝒰(t, ·, p(t))` is concave on the entire state space `E`, any solution to the Pontryagin
-conditions with `p(t) → 0` minimizes `P.objective` globally over all admissible processes. -/
+`u ↦ H^𝒰(t, x, u, p(t))` is bounded above on `U` and `x ↦ ℋ^𝒰(t, x, p(t))` is concave on `E`,
+any solution to the Pontryagin conditions with `p(t) → 0` minimizes `P.objective` globally over
+all admissible processes. -/
 theorem infinite_horizon_arrow_sufficient_global {E X : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] [NormedAddCommGroup X] [ProperSpace X]
     {P : InfiniteHorizonControlProblem E X} {xStar p : ℝ → E} {uStar : ℝ → X}

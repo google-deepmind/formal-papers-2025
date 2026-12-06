@@ -64,6 +64,7 @@ section OrthogonalizeAndRounding
 variable {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
 
 /-- Column basis matrix of `colRange B` padded with zero columns to width `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def colBasisMat {m n : Type*} [Fintype m] [Fintype n]
     (B : Matrix m n ℝ) (k : ℕ) : Matrix m (Fin k) ℝ :=
   let b := Module.finBasis ℝ (colRange B)
@@ -77,6 +78,7 @@ theorem colBasisMat_def {m n : Type*} [Fintype m] [Fintype n]
 
 /-- Orthonormal column-basis factor `Q` of width `k` (`k ≤ |m|`) built via thin QR of
 `colBasisMat B k` (spanning `colRange B` when `B.rank ≤ k`). -/
+@[nolint defsWithUnderscore]
 noncomputable def lowRankFactorQ {m n : Type*} [Fintype m] [Fintype n]
     (B : Matrix m n ℝ) {k : ℕ} (hk : k ≤ Fintype.card m) :
     Matrix m (Fin k) ℝ :=
@@ -356,12 +358,14 @@ private lemma exists_truncatedSVD_sq_le {m n : Type*} [Fintype m] [Fintype n] [D
   exact sq_nonneg _
 
 /-- Minimum `truncatedSVD` rank achieving tail Frobenius squared error at most `(max τ 0)^2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def frobTruncRank {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     (M : Matrix m n ℝ) (τ : ℝ) : ℕ := by
   classical
   exact Nat.find (exists_truncatedSVD_sq_le M τ)
 
 /-- Frobenius-tail truncated SVD `M.truncatedSVD (frobTruncRank M τ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def frobTruncSVD {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
     (M : Matrix m n ℝ) (τ : ℝ) : Matrix m n ℝ :=
   M.truncatedSVD (frobTruncRank M τ)
@@ -392,6 +396,7 @@ theorem frobenius_norm_sub_frobTruncSVD_le {m n : Type*} [Fintype m] [Fintype n]
   exact le_of_sq_le_sq hsq (le_max_right τ 0)
 
 /-- Single right-to-left orthogonalization step at adjacent cores `(m, m + 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orthRLStep (T : TTDecomposition d n r ℝ) (m : ℕ) (hm : m + 1 < d) :
     TTDecomposition d n (updateBondRank r m hm (min
       (Fintype.card (Fin (r ⟨m + 2, by omega⟩) × Fin (n ⟨m + 1, hm⟩)))
@@ -451,10 +456,12 @@ private lemma orthRLAux_spec {d : ℕ} (n : Fin d → ℕ) :
       rw [transpose_mul, transpose_transpose] at hQR; rw [Matrix.mul_assoc, hQR]
 section OrthRL
 /-- Output bond-rank profile produced by right-to-left TT orthogonalization. -/
+@[nolint defsWithUnderscore]
 noncomputable def orthRLRank (n : Fin d → ℕ) (r : Fin (d + 1) → ℕ)
     (T : TTDecomposition d n r ℝ) : Fin (d + 1) → ℕ := (orthRLAux n d le_rfl r T).1
 variable (T : TTDecomposition d n r ℝ)
 /-- Right-to-left TT orthogonalization sweeping economy QR factorizations from right to left. -/
+@[nolint defsWithUnderscore]
 noncomputable def orthogonalizeRL : TTDecomposition d n (orthRLRank n r T) ℝ :=
   (orthRLAux n d le_rfl r T).2
 @[simp, grind =] theorem orthRLRank_zero : orthRLRank n r T 0 = r 0 :=
@@ -475,6 +482,7 @@ instance instNeZeroOrthRLRankLast [NeZero (r (Fin.last d))] :
     (instNeZeroOrthRLRankZero T) (instNeZeroOrthRLRankLast T)
 end OrthRL
 /-- Modewise singular-value truncation threshold `ε * normX / √(d - 1)` in TT-rounding. -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingThreshold (normX ε : ℝ) (d : ℕ) : ℝ :=
   ε * normX / Real.sqrt ((d : ℝ) - 1)
 theorem ttRoundingThreshold_def (normX ε : ℝ) (d : ℕ) :
@@ -486,9 +494,11 @@ theorem ttRoundingThreshold_first_core (hd : 0 < d) [NeZero (r 0)] [NeZero (r (F
   rw [frobenius_norm_first_core_eq_of_isRightOrthogonalTT hd (orthRLRank_zero T ▸ hr0)
     (orthRLRank_last T ▸ hrd) (isRightOrthogonalTT_orthogonalizeRL T), eval_orthogonalizeRL]
 /-- Modewise local SVD rank-and-factor selector for left-to-right TT-rounding sweeps. -/
+@[nolint defsWithUnderscore]
 abbrev LocalRankSelector (d : ℕ) : Type := Fin d → ∀ {a b : ℕ},
   Matrix (Fin a) (Fin b) ℝ → Σ ρ : ℕ, { Rhat : Matrix (Fin a) (Fin b) ℝ // ρ ≤ a ∧ Rhat.rank ≤ ρ }
 /-- Left-to-right compression recursion for Algorithm 1 parameterized by a `LocalRankSelector`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressLRAux {d : ℕ} (n : Fin d → ℕ) (sel : LocalRankSelector d)
     (m : ℕ) (r : Fin (d + 1) → ℕ) (T : TTDecomposition d n r ℝ) :
     Σ r' : Fin (d + 1) → ℕ, TTDecomposition d n r' ℝ :=
@@ -576,6 +586,7 @@ theorem compressLRAux_rank_le {d : ℕ} (n : Fin d → ℕ) (sel : LocalRankSele
     · rw [updateBondRank_of_ne r m hm step.1 ⟨hjm, rfl⟩]
   · exact le_rfl
 /-- Fixed-rank SVD selector keeping `min a (ℓ (m + 1))` singular components. -/
+@[nolint defsWithUnderscore]
 noncomputable def fixedRankSelector {d : ℕ} (ℓ : Fin (d + 1) → ℕ) : LocalRankSelector d :=
   fun m {_ _} M ↦
     ⟨min _ (ℓ m.succ), ⟨M.truncatedSVD _, Nat.min_le_left _ _, rank_truncatedSVD_le _ _⟩⟩
@@ -589,11 +600,13 @@ theorem fixedRankSelector_snd {d : ℕ} (ℓ : Fin (d + 1) → ℕ) (m : Fin d) 
 section FixedRank
 variable (T : TTDecomposition d n r ℝ) (ℓ : Fin (d + 1) → ℕ)
 /-- Output bond-rank profile of fixed-rank classical TT-rounding. -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingFixedRankProfile : Fin (d + 1) → ℕ :=
   (compressLRAux n (fixedRankSelector ℓ) 0 (orthRLRank n r T) (orthogonalizeRL T)).1
 theorem ttRoundingFixedRankProfile_def : ttRoundingFixedRankProfile T ℓ =
     (compressLRAux n (fixedRankSelector ℓ) 0 (orthRLRank n r T) (orthogonalizeRL T)).1 := by rfl
 /-- Deterministic fixed-rank TT-rounding using `orthogonalizeRL` and `Matrix.truncatedSVD`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingFixedRank : TTDecomposition d n (ttRoundingFixedRankProfile T ℓ) ℝ :=
   (compressLRAux n (fixedRankSelector ℓ) 0 (orthRLRank n r T) (orthogonalizeRL T)).2
 theorem ttRoundingFixedRank_sigma_eq :
@@ -629,6 +642,7 @@ theorem ttRoundingFixedRank_rank_le_input (j : Fin (d + 1)) :
     (orthogonalizeRL T) j).trans (orthRLRank_le T j)
 end FixedRank
 /-- Spectral-cutoff SVD selector keeping singular values at least `τ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tolSelector {d : ℕ} (τ : ℝ) : LocalRankSelector d := fun _ {_ _} M ↦
   let Rhat := M.truncSvdTol τ
   ⟨Rhat.rank, ⟨Rhat, by simpa using rank_le_card_height Rhat, le_rfl⟩⟩
@@ -637,6 +651,7 @@ theorem tolSelector_fst {d : ℕ} (τ : ℝ) (m : Fin d) {a b : ℕ} (M : Matrix
 theorem tolSelector_snd {d : ℕ} (τ : ℝ) (m : Fin d) {a b : ℕ} (M : Matrix (Fin a) (Fin b) ℝ) :
     ((tolSelector τ m M).2 : Matrix (Fin a) (Fin b) ℝ) = M.truncSvdTol τ := by rfl
 /-- Frobenius-tail SVD selector choosing minimum rank with squared tail error `≤ (max τ 0)^2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def frobTolSelector {d : ℕ} (τ : ℝ) : LocalRankSelector d := fun _ {_ _} M ↦
   let Rhat := frobTruncSVD M τ
   ⟨frobTruncRank M τ, ⟨Rhat,
@@ -651,6 +666,7 @@ theorem frobTolSelector_snd {d : ℕ} (τ : ℝ) (m : Fin d) {a b : ℕ}
 section FixedTol
 variable [NeZero (r 0)] [NeZero (r (Fin.last d))] (T : TTDecomposition d n r ℝ) (ε : ℝ)
 /-- Output bond-rank profile of fixed-precision classical TT-rounding. -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingProfile : Fin (d + 1) → ℕ :=
   (compressLRAux n (tolSelector (ttRoundingThreshold (frobeniusNorm T.eval) ε d)) 0
     (orthRLRank n r T) (orthogonalizeRL T)).1
@@ -658,6 +674,7 @@ theorem ttRoundingProfile_def : ttRoundingProfile T ε =
     (compressLRAux n (tolSelector (ttRoundingThreshold (frobeniusNorm T.eval) ε d)) 0
       (orthRLRank n r T) (orthogonalizeRL T)).1 := by rfl
 /-- Deterministic fixed-precision TT-rounding at threshold `τ = ε * ‖X‖ / √(d - 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRounding : TTDecomposition d n (ttRoundingProfile T ε) ℝ :=
   (compressLRAux n (tolSelector (ttRoundingThreshold (frobeniusNorm T.eval) ε d)) 0
     (orthRLRank n r T) (orthogonalizeRL T)).2
@@ -683,6 +700,7 @@ theorem isLeftOrthogonalTT_ttRounding : IsLeftOrthogonalTT (ttRounding T ε) :=
 theorem ttRounding_rank_le (j : Fin (d + 1)) : ttRoundingProfile T ε j ≤ r j :=
   (compressLRAux_rank_le n _ 0 (orthRLRank n r T) (orthogonalizeRL T) j).trans (orthRLRank_le T j)
 /-- Output bond-rank profile of Frobenius-tail classical TT-rounding (Algorithm 1). -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingFrobProfile : Fin (d + 1) → ℕ :=
   (compressLRAux n (frobTolSelector (ttRoundingThreshold (frobeniusNorm T.eval) ε d)) 0
     (orthRLRank n r T) (orthogonalizeRL T)).1
@@ -690,6 +708,7 @@ theorem ttRoundingFrobProfile_def : ttRoundingFrobProfile T ε =
     (compressLRAux n (frobTolSelector (ttRoundingThreshold (frobeniusNorm T.eval) ε d)) 0
       (orthRLRank n r T) (orthogonalizeRL T)).1 := by rfl
 /-- Frobenius-tail fixed-precision TT-rounding (Algorithm 1) achieving `‖X - Y‖_F ≤ ε ‖X‖`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingFrob : TTDecomposition d n (ttRoundingFrobProfile T ε) ℝ :=
   (compressLRAux n (frobTolSelector (ttRoundingThreshold (frobeniusNorm T.eval) ε d)) 0
     (orthRLRank n r T) (orthogonalizeRL T)).2
@@ -723,6 +742,7 @@ section RangeFinder
 section AppendCols
 variable {m R : Type*} {r s : ℕ} (A : Matrix m (Fin r) R) (B : Matrix m (Fin s) R)
 /-- Horizontal block concatenation `[A | B] : Matrix m (Fin (r + s)) R` of two matrices. -/
+@[nolint defsWithUnderscore]
 def appendCols : Matrix m (Fin (r + s)) R :=
   of fun i j ↦ Fin.addCases (fun j₁ ↦ A i j₁) (fun j₂ ↦ B i j₂) j
 theorem appendCols_def :
@@ -733,6 +753,7 @@ theorem appendCols_def :
     appendCols A B i (Fin.natAdd r j) = B i j := by simp [appendCols]
 end AppendCols
 /-- Reshape a flat sample `ω : n × k → ℝ` into `Matrix n k ℝ`. -/
+@[nolint defsWithUnderscore]
 def gaussianSketchMatrix {n k : Type*} (ω : n × k → ℝ) : Matrix n k ℝ := of fun j c ↦ ω (j, c)
 theorem gaussianSketchMatrix_def {n k : Type*} (ω : n × k → ℝ) :
     gaussianSketchMatrix ω = of fun j c ↦ ω (j, c) := by rfl
@@ -742,6 +763,7 @@ variable {m n k b : Type*} [Fintype m] [Fintype n] [Fintype k]
 section RandRF
 variable {ℓ : ℕ} (X : Matrix m n ℝ) (Ω : Matrix n (Fin ℓ) ℝ) (hℓ : ℓ ≤ Fintype.card m)
 /-- Fixed-rank randomized range finder `Q = thinQRQ (X * Ω) hℓ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def randRangeFinder : Matrix m (Fin ℓ) ℝ := thinQRQ (X * Ω) hℓ
 theorem randRangeFinder_def : randRangeFinder X Ω hℓ = thinQRQ (X * Ω) hℓ := by rfl
 @[simp, grind =] theorem randRangeFinder_apply (i : m) (j : Fin ℓ) :
@@ -767,6 +789,7 @@ theorem frobenius_norm_sq_eq_proj_add_sub [DecidableEq k] (X : Matrix m n ℝ) {
 section ResidualSketch
 variable (X : Matrix m n ℝ) (Q : Matrix m k ℝ) (Ω : Matrix n b ℝ)
 /-- Blocked residual sketch `S = X * Ω - Q * (Qᵀ * (X * Ω))` in the adaptive range finder. -/
+@[nolint defsWithUnderscore]
 def residualSketch : Matrix m b ℝ := X * Ω - Q * (Qᵀ * (X * Ω))
 theorem residualSketch_def : residualSketch X Q Ω = X * Ω - Q * (Qᵀ * (X * Ω)) := by rfl
 @[simp, grind =] theorem residualSketch_apply (i : m) (j : b) :
@@ -781,6 +804,7 @@ section AdapStep
 variable {r s : ℕ} (X : Matrix m n ℝ) (Q : Matrix m (Fin r) ℝ) (Ω : Matrix n (Fin s) ℝ)
   (hs : s ≤ Fintype.card m)
 /-- Single basis-enrichment iteration `[Q | thinQRQ (residualSketch X Q Ω) hs]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def adapRangeFinderStep : Matrix m (Fin (r + s)) ℝ :=
   appendCols Q (thinQRQ (residualSketch X Q Ω) hs)
 theorem adapRangeFinderStep_def :

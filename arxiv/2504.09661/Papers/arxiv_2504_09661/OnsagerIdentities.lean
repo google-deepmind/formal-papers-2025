@@ -54,7 +54,7 @@ None in this module; section-specific discrepancies are documented in
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -69,7 +69,7 @@ noncomputable def dualCoupling (K : ℝ) : ℝ :=
 
 /-- Definitional formula for `dualCoupling`. -/
 theorem dualCoupling_def (K : ℝ) :
-    dualCoupling K = -(1 / 2 : ℝ) * Real.log (Real.tanh K) :=
+    dualCoupling K = -(1 / 2 : ℝ) * Real.log (Real.tanh K) := by
   rfl
 
 /-- For $K > 0$, $\tanh K > 0$. -/
@@ -194,7 +194,7 @@ noncomputable def criticalCoupling : ℝ :=
   (1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2)
 
 /-- Definitional formula for `criticalCoupling`. -/
-theorem criticalCoupling_def : criticalCoupling = (1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2) :=
+theorem criticalCoupling_def : criticalCoupling = (1 / 2 : ℝ) * Real.log (1 + Real.sqrt 2) := by
   rfl
 
 /-- Positivity of the critical coupling $H_c > 0$. -/
@@ -246,7 +246,7 @@ noncomputable def onsagerIntegrandTanh (z₁ z₂ w₁ w₂ : ℝ) : ℝ :=
 theorem onsagerIntegrandTanh_def (z₁ z₂ w₁ w₂ : ℝ) :
     onsagerIntegrandTanh z₁ z₂ w₁ w₂ =
       (1 + z₁ ^ 2) * (1 + z₂ ^ 2) - 2 * z₁ * (1 - z₂ ^ 2) * Real.cos w₁ -
-        2 * z₂ * (1 - z₁ ^ 2) * Real.cos w₂ :=
+        2 * z₂ * (1 - z₁ ^ 2) * Real.cos w₂ := by
   rfl
 
 /-- The hyperbolic Onsager kernel
@@ -259,7 +259,7 @@ noncomputable def onsagerIntegrandHyp (K₁ K₂ w₁ w₂ : ℝ) : ℝ :=
 theorem onsagerIntegrandHyp_def (K₁ K₂ w₁ w₂ : ℝ) :
     onsagerIntegrandHyp K₁ K₂ w₁ w₂ =
       Real.cosh (2 * K₁) * Real.cosh (2 * K₂) - Real.sinh (2 * K₁) * Real.cos w₁ -
-        Real.sinh (2 * K₂) * Real.cos w₂ :=
+        Real.sinh (2 * K₂) * Real.cos w₂ := by
   rfl
 
 /-- Exact algebraic bridge between the hyperbolic and $\tanh$ Onsager kernels:
@@ -355,7 +355,7 @@ theorem onsagerFreeEnergy_def (K₁ K₂ : ℝ) :
     onsagerFreeEnergy K₁ K₂ =
       Real.log 2 + (1 / (8 * Real.pi ^ 2)) *
         ∫ w₁ in (0 : ℝ)..(2 * Real.pi), ∫ w₂ in (0 : ℝ)..(2 * Real.pi),
-          Real.log (onsagerIntegrandHyp K₁ K₂ w₁ w₂) :=
+          Real.log (onsagerIntegrandHyp K₁ K₂ w₁ w₂) := by
   rfl
 
 /-- Equivalence of the hyperbolic and $\tanh$ integral representations of Onsager's exact free

@@ -26,7 +26,7 @@ building on `Papers.arxiv_2511_23257.IntervalDistributions`.
 * `psiDist`, `contDiff_psiDist`,
   `deriv_psiDist_int`, `quadFormMatrix_eq_psiDist`:
   Proposition 4.1 expressing the matrix entries `q_{m,n}` via
-  `\psi(x) = (1 / \pi) \int_0^L \sin(2\pi x (1 - y / L)) \mathcal{D}(y) dy` (Eq. (10)).
+  `ψ(x) = (1 / π) ∫_0^L sin(2π x (1 - y / L)) 𝒟(y) dy` (Eq. (10)).
 * `two_mul_integral_one_sub_exp_cos_ne`,
   `two_mul_integral_one_sub_exp_cos_self`,
   `two_mul_integral_one_sub_zero`:
@@ -38,16 +38,16 @@ building on `Papers.arxiv_2511_23257.IntervalDistributions`.
   `isFreedomMatrix_iff_exists_quadFormSubmatrix`,
   `existsUnique_trigPoly_of_isFreedomMatrix`,
   `existsUnique_isRealTrigPolyDist_of_isFreedomMatrix`:
-  Proposition 4.2 characterizing the finite truncations `(q_{i,j})_{i,j \in [-N, N]}`
+  Proposition 4.2 characterizing the finite truncations `(q_{i,j})_{i,j ∈ [-N, N]}`
   and establishing existence and uniqueness of the realizing real trigonometric polynomial
   distribution for general `L > 0`.
 * `symmetrizeDist_deltaDeriv_zero_one`,
   `quadFormMatrix_deltaDeriv_zero_one`,
   `deltaDeriv_zero_one_nuance`:
-  Remark 4.3 showing that `\delta'_0` has vanishing even symmetrization while inducing
+  Remark 4.3 showing that `δ'_0` has vanishing even symmetrization while inducing
   a nonzero quadratic form (`q_{0,0} = 2 / L`).
 * `integral_symmetrized_convStar_mul`:
-  Proposition A.3(ii) kernel representation `\mathcal{D}(|x - y|)`.
+  Proposition A.3(ii) kernel representation `𝒟(|x - y|)`.
 
 ## Source correspondence
 
@@ -192,7 +192,7 @@ theorem quadFormMatrix_eq_psiDist (T : 𝓓'((⊤ : Opens ℝ), ℝ)) (L : ℝ) 
 
 end MatrixComp
 
-/-! ### Diagonal integrals and Proposition `freedom` (lines 1078–1119) -/
+/-! ### Diagonal integrals and Proposition 4.2 (lines 1078–1119) -/
 
 section DiagonalAndFreedom
 

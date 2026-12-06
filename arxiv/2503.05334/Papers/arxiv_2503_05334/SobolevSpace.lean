@@ -61,7 +61,7 @@ for the Nichols--Kuo unanchored Sobolev space over `ℝ^s`.
   dominating mixed smoothness and unanchored ANOVA spaces on `ℝ^d`*, Math. Comp. 91 (2022).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,29 +79,32 @@ class IsProbDensity (φ : ℝ → ℝ) : Prop where
   integral_eq_one : ∫ y, φ y = 1
 
 /-- The univariate measure on `ℝ` with Lebesgue density `φ`. -/
+@[nolint defsWithUnderscore]
 def densityMeasure (φ : ℝ → ℝ) : Measure ℝ :=
   volume.withDensity fun y ↦ ENNReal.ofReal (φ y)
 
 lemma densityMeasure_def (φ : ℝ → ℝ) :
-    densityMeasure φ = volume.withDensity fun y ↦ ENNReal.ofReal (φ y) := rfl
+    densityMeasure φ = volume.withDensity fun y ↦ ENNReal.ofReal (φ y) := by rfl
 
 /-- The `s`-fold product measure on `Fin s → ℝ` induced by `densityMeasure φ`. -/
+@[nolint defsWithUnderscore]
 def prodDensityMeasure (s : ℕ) (φ : ℝ → ℝ) : Measure (Fin s → ℝ) :=
   Measure.pi fun _ : Fin s ↦ densityMeasure φ
 
 lemma prodDensityMeasure_def (s : ℕ) (φ : ℝ → ℝ) :
-    prodDensityMeasure s φ = Measure.pi fun _ : Fin s ↦ densityMeasure φ := rfl
+    prodDensityMeasure s φ = Measure.pi fun _ : Fin s ↦ densityMeasure φ := by rfl
 
 /-- Componentwise inverse CDF map sending `[0, 1]^s` to `ℝ^s`. -/
+@[nolint defsWithUnderscore]
 def invTransform {s : ℕ} (φ : ℝ → ℝ) (x : Fin s → ℝ) : Fin s → ℝ :=
   fun j ↦ (densityMeasure φ).quantile (x j)
 
 lemma invTransform_def {s : ℕ} (φ : ℝ → ℝ) (x : Fin s → ℝ) :
-    invTransform φ x = fun j ↦ (densityMeasure φ).quantile (x j) := rfl
+    invTransform φ x = fun j ↦ (densityMeasure φ).quantile (x j) := by rfl
 
 @[simp]
 lemma invTransform_apply {s : ℕ} (φ : ℝ → ℝ) (x : Fin s → ℝ) (j : Fin s) :
-    invTransform φ x j = (densityMeasure φ).quantile (x j) := rfl
+    invTransform φ x j = (densityMeasure φ).quantile (x j) := by rfl
 
 lemma integrable_of_probDensity (φ : ℝ → ℝ) [IsProbDensity φ] : Integrable φ := by
   by_contra h
@@ -319,12 +322,13 @@ lemma strongerCondition_iff {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ →
     fun h ↦ ⟨fun j c ↦ (h j c).1, fun j c ↦ (h j c).2⟩⟩
 
 /-- Univariate `L^2` embedding constant `C(φ, ψ_j) = ∫ Φ(y)(1 - Φ(y)) / ψ_j(y)^2 dy`. -/
+@[nolint defsWithUnderscore]
 def sobolevL2Const (φ ψj : ℝ → ℝ) : ℝ :=
   ∫ y, cdf (densityMeasure φ) y * (1 - cdf (densityMeasure φ) y) / (ψj y) ^ 2
 
 lemma sobolevL2Const_def (φ ψj : ℝ → ℝ) :
     sobolevL2Const φ ψj =
-      ∫ y, cdf (densityMeasure φ) y * (1 - cdf (densityMeasure φ) y) / (ψj y) ^ 2 := rfl
+      ∫ y, cdf (densityMeasure φ) y * (1 - cdf (densityMeasure φ) y) / (ψj y) ^ 2 := by rfl
 
 lemma sobolevL2Const_nonneg (φ ψj : ℝ → ℝ) : 0 ≤ sobolevL2Const φ ψj := by
   refine integral_nonneg fun y ↦ div_nonneg ?_ (sq_nonneg _)
@@ -442,6 +446,7 @@ lemma integrable_kernelFactor_mul_div {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin s �
   exact (div_le_div_of_nonneg_right hab hψ).trans_eq (add_div _ _ _)
 
 /-- Univariate reproducing kernel factor `η_j(x, y)` for the unanchored Sobolev space. -/
+@[nolint defsWithUnderscore]
 def etaFactor (φ ψj : ℝ → ℝ) (x y : ℝ) : ℝ :=
   ∫ t, (cdf (densityMeasure φ) t - if x ≤ t then 1 else 0) *
     (cdf (densityMeasure φ) t - if y ≤ t then 1 else 0) / (ψj t) ^ 2
@@ -449,7 +454,7 @@ def etaFactor (φ ψj : ℝ → ℝ) (x y : ℝ) : ℝ :=
 lemma etaFactor_def (φ ψj : ℝ → ℝ) (x y : ℝ) :
     etaFactor φ ψj x y =
       ∫ t, (cdf (densityMeasure φ) t - if x ≤ t then 1 else 0) *
-        (cdf (densityMeasure φ) t - if y ≤ t then 1 else 0) / (ψj t) ^ 2 := rfl
+        (cdf (densityMeasure φ) t - if y ≤ t then 1 else 0) / (ψj t) ^ 2 := by rfl
 
 lemma etaFactor_symm (φ ψj : ℝ → ℝ) (x y : ℝ) :
     etaFactor φ ψj x y = etaFactor φ ψj y x := by
@@ -476,6 +481,7 @@ lemma etaFactor_eq_l2_inner {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin s → ℝ →
 
 /-- Reproducing kernel `K(x, y) = ∑_{u ⊆ {1:s}} γ_u ∏_{j ∈ u} η_j(x_j, y_j)` of the weighted
 unanchored Sobolev space. -/
+@[nolint defsWithUnderscore]
 def sobolevKernel {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ) (γ : Finset (Fin s) → ℝ)
     (x y : Fin s → ℝ) : ℝ :=
   ∑ u : Finset (Fin s), γ u * ∏ j ∈ u, etaFactor φ (ψ j) (x j) (y j)
@@ -483,7 +489,7 @@ def sobolevKernel {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ) (γ 
 lemma sobolevKernel_def {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ) (γ : Finset (Fin s) → ℝ)
     (x y : Fin s → ℝ) :
     sobolevKernel φ ψ γ x y =
-      ∑ u : Finset (Fin s), γ u * ∏ j ∈ u, etaFactor φ (ψ j) (x j) (y j) := rfl
+      ∑ u : Finset (Fin s), γ u * ∏ j ∈ u, etaFactor φ (ψ j) (x j) (y j) := by rfl
 
 lemma sobolevKernel_symm {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ) (γ : Finset (Fin s) → ℝ)
     (x y : Fin s → ℝ) : sobolevKernel φ ψ γ x y = sobolevKernel φ ψ γ y x := by
@@ -511,6 +517,7 @@ private lemma memLp_kerFeature1D {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin s → �
   simp [kerFeature1D, div_pow]
 
 /-- Operator-valued kernel matrix on `(Fin s → ℝ)` with values in `ℝ →L[ℝ] ℝ`. -/
+@[nolint defsWithUnderscore]
 def sobolevKernelMatrix {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ) (γ : Finset (Fin s) → ℝ) :
     Matrix (Fin s → ℝ) (Fin s → ℝ) (ℝ →L[ℝ] ℝ) :=
   Matrix.of fun x y ↦ sobolevKernel φ ψ γ x y • ContinuousLinearMap.id ℝ ℝ
@@ -673,6 +680,7 @@ instance factPosSemidefSobolevKernelMatrix {s : ℕ} (φ : ℝ → ℝ) (ψ : Fi
 
 /-- The weighted unanchored Sobolev space `F` over `ℝ^s`, realized as the reproducing kernel
 Hilbert space `RKHS.OfKernel` generated by the Nichols--Kuo kernel `sobolevKernelMatrix φ ψ γ`. -/
+@[nolint defsWithUnderscore]
 abbrev WeightedSobolevSpace {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ)
     (γ : Finset (Fin s) → ℝ)
     [Fact (sobolevKernelMatrix φ ψ γ).PosSemidef] :=
@@ -709,6 +717,7 @@ lemma abs_apply_le_norm_mul_sqrt_kernel {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin s
 /-- The finite positive constant in the Gilbert--Kuo--Sloan (2022) `L^2(ℝ^s, φ)` embedding
 bound for the weighted unanchored Sobolev space:
 `M = ∑_{u ⊆ {1:s}} γ_u ∏_{j ∈ u} C(φ, ψ_j)`. -/
+@[nolint defsWithUnderscore]
 def sobolevL2EmbeddingConst {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ)
     (γ : Finset (Fin s) → ℝ) : ℝ :=
   ∑ u : Finset (Fin s), γ u * ∏ j ∈ u, sobolevL2Const φ (ψ j)
@@ -716,7 +725,7 @@ def sobolevL2EmbeddingConst {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ →
 lemma sobolevL2EmbeddingConst_def {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ)
     (γ : Finset (Fin s) → ℝ) :
     sobolevL2EmbeddingConst φ ψ γ =
-      ∑ u : Finset (Fin s), γ u * ∏ j ∈ u, sobolevL2Const φ (ψ j) := rfl
+      ∑ u : Finset (Fin s), γ u * ∏ j ∈ u, sobolevL2Const φ (ψ j) := by rfl
 
 lemma sobolevL2EmbeddingConst_pos {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ)
     (γ : Finset (Fin s) → ℝ) [IsPositiveWeights γ] :
@@ -1084,6 +1093,7 @@ theorem integrable_comp_invTransform_weightedSobolevSpace {s : ℕ} {φ : ℝ �
 
 /-- Continuous linear integration functional `I_φ(f) = ∫ f(y) ∏ φ(y_j) dy` on
 `WeightedSobolevSpace φ ψ γ`, bundled by continuity from the `L^2` embedding bound. -/
+@[nolint defsWithUnderscore]
 def sobolevIntegralCLM {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ)
     (γ : Finset (Fin s) → ℝ) [IsProbDensity φ] [IsPositiveWeight ψ]
     [IsPositiveWeights γ] [StrongerCondition φ ψ] :
@@ -1140,10 +1150,11 @@ lemma sobolevIntegralCLM_apply {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin s → ℝ 
     {γ : Finset (Fin s) → ℝ} [IsProbDensity φ] [IsPositiveWeight ψ]
     [IsPositiveWeights γ] [StrongerCondition φ ψ]
     (f : WeightedSobolevSpace φ ψ γ) :
-    sobolevIntegralCLM φ ψ γ f = ∫ y, f y ∂(prodDensityMeasure s φ) := rfl
+    sobolevIntegralCLM φ ψ γ f = ∫ y, f y ∂(prodDensityMeasure s φ) := by rfl
 
 /-- Riesz representer `h_* ∈ WeightedSobolevSpace φ ψ γ` of the integration functional
 `I_φ` (`sobolevIntegralCLM`). -/
+@[nolint defsWithUnderscore]
 def integralRepresenter {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ)
     (γ : Finset (Fin s) → ℝ) [IsProbDensity φ] [IsPositiveWeight ψ]
     [IsPositiveWeights γ] [StrongerCondition φ ψ] :
@@ -1190,6 +1201,7 @@ lemma integralRepresenter_apply {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin s → ℝ
 
 /-- The coordinatewise subset-`u` ANOVA kernel `K_u(x, y) = γ_u ∏_{j ∈ u} η_j(x_j, y_j)`
 as a positive-semidefinite operator-valued kernel matrix on `(Fin s → ℝ)`. -/
+@[nolint defsWithUnderscore]
 def sobolevTermKernelMatrix {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ)
     (γ : Finset (Fin s) → ℝ) (u : Finset (Fin s)) :
     Matrix (Fin s → ℝ) (Fin s → ℝ) (ℝ →L[ℝ] ℝ) :=
@@ -1251,6 +1263,7 @@ instance factPosSemidefSobolevTermKernelMatrix {s : ℕ} (φ : ℝ → ℝ) (ψ 
 
 /-- The `u`-th unanchored ANOVA component Hilbert space `F_u` generated by
 `K_u(x, y) = γ_u ∏_{j ∈ u} η_j(x_j, y_j)`. -/
+@[nolint defsWithUnderscore]
 abbrev sobolevTerm {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ)
     (γ : Finset (Fin s) → ℝ) (u : Finset (Fin s))
     [Fact (sobolevTermKernelMatrix φ ψ γ u).PosSemidef] :=
@@ -1268,6 +1281,7 @@ lemma sobolevKernelMatrix_eq_sum {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → �
 /-- Canonical non-degenerate benchmark witness: the uniform density `φ = 1_{[0,1]}` with
 unit weight `ψ_j(y) = 1` satisfies `IsProbDensity`, `IsPositiveWeight`, `StrongerCondition`,
 and positive `sobolevL2EmbeddingConst`. -/
+@[nolint defsWithUnderscore]
 def uniformDensity : ℝ → ℝ :=
   (Icc (0 : ℝ) 1).indicator (fun _ ↦ 1)
 

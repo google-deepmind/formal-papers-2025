@@ -552,6 +552,305 @@ theorem wire3_one {n : ℕ} (w₀ w₁ w₂ : Fin n) (h01 : w₀ ≠ w₁) (h02 
 theorem wire3_two {n : ℕ} (w₀ w₁ w₂ : Fin n) (h01 : w₀ ≠ w₁) (h02 : w₀ ≠ w₂) (h12 : w₁ ≠ w₂) :
     wire3 w₀ w₁ w₂ h01 h02 h12 2 = w₂ := by rfl
 
+/-- Sum over `Fin 1 → Bool` splits into `true` and `false`. -/
+private theorem sum_fin1_bool (f : (Fin 1 → Bool) → ℂ) :
+    (∑ z : Fin 1 → Bool, f z) = f (fun _ ↦ true) + f (fun _ ↦ false) := by
+  let e : Bool ≃ (Fin 1 → Bool) := (Equiv.funUnique (Fin 1) Bool).symm
+  rw [← Fintype.sum_equiv e (fun b ↦ f (fun _ ↦ b)) f (fun _ ↦ rfl), Fintype.sum_bool]
+
+/-- Matrix entries of `Gate.not`. -/
+private theorem gate_not_apply (a b : Fin 1 → Bool) :
+    (Gate.not : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) a b =
+      if a 0 = !b 0 then 1 else 0 := by
+  dsimp only [Gate.not, Gate.ofInvolutive]
+  rw [Gate.ofPerm_apply]
+  have heq : (a = fun _ ↦ !b 0) ↔ a 0 = !b 0 :=
+    ⟨fun h ↦ congrFun h 0, fun h ↦ funext fun i ↦ by fin_cases i; exact h⟩
+  exact if_congr heq rfl rfl
+
+/-- General 2-qubit CNOT-conjugated circuit `[V₁, CNOT, V₂, CNOT]` with control on wire `0` and
+target on wire `1` (Figure 2 Top pattern, `main.tex:88, 112`). -/
+noncomputable def cnotConjCircuit (V₁ V₂ : Gate 1) : Circuit 2 :=
+  [ ⟨1, V₁, wire1 1⟩,
+    ⟨2, Gate.cnot, wire2 0 1 (by decide)⟩,
+    ⟨1, V₂, wire1 1⟩,
+    ⟨2, Gate.cnot, wire2 0 1 (by decide)⟩ ]
+
+/-- Helper: single-qubit gate evaluation on wire `1` of a 2-qubit state. -/
+private theorem eval_wire1_one (V : Gate 1) (ψ : Qubits 2) (z : Fin 2 → Bool) :
+    ((⟨1, V, wire1 1⟩ : PlacedGate 2).eval ψ).ofLp z =
+      (V : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) (fun _ ↦ z 1) (fun _ ↦ false) *
+        ψ.ofLp (Function.update z 1 false) +
+      (V : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) (fun _ ↦ z 1) (fun _ ↦ true) *
+        ψ.ofLp (Function.update z 1 true) := by
+  rw [PlacedGate.eval, unitaryEquiv_apply, Matrix.mulVec, dotProduct]
+  let eqv : (Fin 2 → Bool) ≃ Bool × Bool :=
+    { toFun := fun w ↦ (w 0, w 1)
+      invFun := fun p i ↦ if i = 0 then p.1 else p.2
+      left_inv := fun w ↦ by ext i; fin_cases i <;> rfl
+      right_inv := fun ⟨_, _⟩ ↦ rfl }
+  rw [Fintype.sum_equiv eqv
+    (fun w ↦ ((⟨1, V, wire1 1⟩ : PlacedGate 2).matrix :
+        Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) z w * ψ.ofLp w)
+    (fun p ↦ ((⟨1, V, wire1 1⟩ : PlacedGate 2).matrix :
+        Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) z (eqv.symm p) *
+      ψ.ofLp (eqv.symm p))
+    (fun w ↦ by rw [eqv.symm_apply_apply])]
+  rw [Fintype.sum_prod_type]
+  rw [Finset.sum_eq_single (z 0)]
+  · rw [Fintype.sum_bool, add_comm]
+    have hupd : ∀ b : Bool, eqv.symm (z 0, b) = Function.update z 1 b := fun b ↦ by
+      ext i; fin_cases i <;> simp [eqv, Function.update]
+    rw [hupd false, hupd true]
+    have hmat : ∀ b : Bool,
+        ((⟨1, V, wire1 1⟩ : PlacedGate 2).matrix :
+            Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) z
+          (Function.update z 1 b) =
+          (V : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) (fun _ ↦ z 1) (fun _ ↦ b) := by
+      intro b
+      rw [PlacedGate.matrix_apply]
+      have hcond : ∀ j : Fin 2, (¬∃ i : Fin 1, wire1 1 i = j) →
+          z j = Function.update z 1 b j := by
+        intro j hj
+        fin_cases j
+        · simp [Function.update]
+        · exfalso; exact hj ⟨0, rfl⟩
+      simp only [eq_true hcond, ↓reduceIte]
+      congr 1
+    rw [hmat false, hmat true]
+  · intro a _ ha
+    refine Finset.sum_eq_zero fun b _ ↦ ?_
+    have hzero : ((⟨1, V, wire1 1⟩ : PlacedGate 2).matrix :
+        Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) z (eqv.symm (a, b)) = 0 := by
+      rw [PlacedGate.matrix_apply]
+      have hnc : ¬∀ j : Fin 2, (¬∃ i : Fin 1, wire1 1 i = j) →
+          z j = eqv.symm (a, b) j := by
+        push Not
+        refine ⟨0, ?_, ?_⟩
+        · intro i; rw [wire1_apply]; decide
+        · simp [eqv, Ne.symm ha]
+      simp only [eq_false hnc, ↓reduceIte]
+    rw [hzero, zero_mul]
+  · intro h; exact absurd (mem_univ _) h
+
+/-- Helper: CNOT evaluation with control on wire `0` and target on wire `1`. -/
+private theorem eval_cnot_01 (ψ : Qubits 2) (z : Fin 2 → Bool) :
+    ((⟨2, Gate.cnot, wire2 0 1 (by decide)⟩ : PlacedGate 2).eval ψ).ofLp z =
+      ψ.ofLp (Function.update z 1 (z 1 ^^ z 0)) := by
+  have hinv : Function.Involutive (fun w : Fin 2 → Bool ↦ Function.update w 1 (w 1 ^^ w 0)) :=
+    fun w ↦ by funext i; fin_cases i <;> simp [Function.update]
+  refine PlacedGate.eval_apply_of_involutive _ hinv ?_ ψ z
+  intro w
+  dsimp only [Gate.cnot, Gate.ofInvolutive]
+  rw [PlacedGate.eval_ofPerm_ket]
+  congr 1
+  ext i
+  fin_cases i
+  · change (splitEquiv (wire2 0 1 (by decide))).symm _ (wire2 0 1 (by decide) 0) = _
+    rw [splitEquiv_symm_apply_wire]
+    dsimp only [Function.Involutive.toPerm, Equiv.coe_fn_mk]
+    simp [Function.update]
+  · change (splitEquiv (wire2 0 1 (by decide))).symm _ (wire2 0 1 (by decide) 1) = _
+    rw [splitEquiv_symm_apply_wire]
+    dsimp only [Function.Involutive.toPerm, Equiv.coe_fn_mk]
+    simp [Function.update]
+
+/-- Exact matrix entries of `cnotConjCircuit V₁ V₂`: applies `V₂ * V₁` when control is `false` and
+`X * V₂ * X * V₁` when control is `true`. -/
+theorem cnotConjCircuit_matrix (V₁ V₂ : Gate 1) (y x : Fin 2 → Bool) :
+    (Circuit.matrix (cnotConjCircuit V₁ V₂) : Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) y x =
+      if y 0 = x 0 then
+        if x 0 then
+          ((Gate.not : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) *
+            (V₂ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) *
+            (Gate.not : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) *
+            (V₁ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ))
+            (fun _ ↦ y 1) (fun _ ↦ x 1)
+        else
+          ((V₂ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) *
+            (V₁ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ))
+            (fun _ ↦ y 1) (fun _ ↦ x 1)
+      else 0 := by
+  have hcol : (Circuit.matrix (cnotConjCircuit V₁ V₂) :
+      Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) y x =
+      ((cnotConjCircuit V₁ V₂).eval (ket x)).ofLp y := by
+    rw [Circuit.eval, unitaryEquiv_apply, Matrix.mulVec, dotProduct, Finset.sum_eq_single x]
+    · simp [ket_apply]
+    · intro z _ hzx; simp [ket_apply, hzx]
+    · intro h; exact absurd (mem_univ x) h
+  rw [hcol]
+  simp only [cnotConjCircuit, Circuit.eval_cons, Circuit.eval_nil, eval_cnot_01, eval_wire1_one]
+  have hupd_eq : ∀ (w : Fin 2 → Bool) (b : Bool),
+      (Function.update w 1 b = x) ↔ (w 0 = x 0 ∧ b = x 1) := by
+    intro w b
+    simp only [funext_iff, Fin.forall_fin_two, Fin.isValue, Function.update]
+    simp
+  simp only [ket_apply, hupd_eq, Function.update_self,
+    Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1)]
+  cases hy0 : y 0 <;> cases hx0 : x 0 <;> cases hy1 : y 1 <;> cases hx1 : x 1 <;>
+    simp only [Matrix.mul_apply, sum_fin1_bool, gate_not_apply, Bool.false_eq_true,
+      Bool.true_eq_false, Bool.xor_false, Bool.xor_true, Bool.not_false, Bool.not_true,
+      ↓reduceIte, and_true, and_false, mul_one, mul_zero, zero_mul, add_zero, zero_add] <;>
+    ring
+
+/-- General controlled-gate criterion for Figure 2 (Top): if `V₂ * V₁ = 1` and
+`X * V₂ * X * V₁ = U`, then `cnotConjCircuit V₁ V₂` equals `Gate.controlled U`. -/
+theorem cnotConjCircuit_eq_controlled (U V₁ V₂ : Gate 1)
+    (h0 : (V₂ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) * V₁ = 1)
+    (h1 : (Gate.not : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) * V₂ * Gate.not * V₁ = U) :
+    Circuit.matrix (cnotConjCircuit V₁ V₂) = Gate.controlled U := by
+  apply Subtype.ext
+  ext y x
+  rw [cnotConjCircuit_matrix, Gate.controlled_apply]
+  by_cases hy0 : y 0 = x 0
+  · simp only [hy0, ↓reduceIte]
+    cases hx0 : x 0
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      have h0' := congrFun (congrFun h0 (fun _ ↦ y 1)) (fun _ ↦ x 1)
+      rw [Matrix.one_apply] at h0'
+      simp only [funext_iff, Fin.forall_fin_one, Fin.isValue] at h0'
+      rw [h0']
+    · simp only [↓reduceIte]
+      exact congrFun (congrFun h1 _) _
+  · simp only [hy0, ↓reduceIte]
+
+/-- Single-qubit SU(2) rotation matrix `R_{n̂}(θ) = cos(θ/2) I - i sin(θ/2) (n_x X + n_y Y + n_z Z)`
+for a Bloch-sphere axis `(nx, ny, nz)`. -/
+noncomputable def su2AxisMatrix (nx ny nz θ : ℝ) : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ :=
+  Matrix.of fun y x ↦
+    if y 0 = x 0 then
+      if y 0 then (Real.cos (θ / 2) : ℂ) + Complex.I * (nz * Real.sin (θ / 2) : ℝ)
+      else (Real.cos (θ / 2) : ℂ) - Complex.I * (nz * Real.sin (θ / 2) : ℝ)
+    else if y 0 then ((ny : ℂ) - Complex.I * (nx : ℂ)) * (Real.sin (θ / 2) : ℂ)
+    else -(((ny : ℂ) + Complex.I * (nx : ℂ)) * (Real.sin (θ / 2) : ℂ))
+
+theorem su2AxisMatrix_mem_unitaryGroup {nx ny nz : ℝ} (haxis : nx ^ 2 + ny ^ 2 + nz ^ 2 = 1)
+    (θ : ℝ) : su2AxisMatrix nx ny nz θ ∈ Matrix.unitaryGroup (Fin 1 → Bool) ℂ := by
+  rw [Matrix.mem_unitaryGroup_iff]
+  ext y x
+  rw [Matrix.mul_apply, Matrix.one_apply, sum_fin1_bool]
+  simp only [Matrix.star_apply, su2AxisMatrix, Matrix.of_apply]
+  have htrig : Real.cos (θ / 2) ^ 2 + Real.sin (θ / 2) ^ 2 = 1 :=
+    Real.cos_sq_add_sin_sq (θ / 2)
+  have htrigC : (Real.cos (θ / 2) : ℂ) ^ 2 + (Real.sin (θ / 2) : ℂ) ^ 2 = 1 := by
+    exact_mod_cast htrig
+  have haxisC : (nx : ℂ) ^ 2 + (ny : ℂ) ^ 2 + (nz : ℂ) ^ 2 = 1 := by
+    exact_mod_cast haxis
+  have hI2 : Complex.I ^ 2 + 1 = 0 := by norm_num [Complex.I_sq]
+  have hyx : (y = x) ↔ y 0 = x 0 :=
+    ⟨fun h ↦ by rw [h], fun h ↦ funext fun i ↦ by fin_cases i; exact h⟩
+  rw [if_congr hyx rfl rfl]
+  cases hy0 : y 0 <;> cases hx0 : x 0 <;>
+    simp only [Bool.false_eq_true, Bool.true_eq_false, ↓reduceIte, Complex.star_def,
+      map_add, map_sub, map_mul, map_neg, Complex.conj_I, Complex.conj_ofReal, Complex.ofReal_mul]
+  · linear_combination htrigC + (Real.sin (θ / 2) : ℂ) ^ 2 * haxisC -
+      ((nx : ℂ) ^ 2 + (nz : ℂ) ^ 2) * (Real.sin (θ / 2) : ℂ) ^ 2 * hI2
+  · ring
+  · ring
+  · linear_combination htrigC + (Real.sin (θ / 2) : ℂ) ^ 2 * haxisC -
+      ((nx : ℂ) ^ 2 + (nz : ℂ) ^ 2) * (Real.sin (θ / 2) : ℂ) ^ 2 * hI2
+
+/-- Single-qubit rotation gate `R_{n̂}(θ) : Gate 1` about unit axis `(nx, ny, nz)`. -/
+noncomputable def su2AxisGate (nx ny nz : ℝ) (haxis : nx ^ 2 + ny ^ 2 + nz ^ 2 = 1)
+    (θ : ℝ) : Gate 1 :=
+  ⟨su2AxisMatrix nx ny nz θ, su2AxisMatrix_mem_unitaryGroup haxis θ⟩
+
+theorem su2AxisGate_apply (nx ny nz : ℝ) (haxis : nx ^ 2 + ny ^ 2 + nz ^ 2 = 1)
+    (θ : ℝ) (y x : Fin 1 → Bool) :
+    (su2AxisGate nx ny nz haxis θ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) y x =
+      if y 0 = x 0 then
+        if y 0 then (Real.cos (θ / 2) : ℂ) + Complex.I * (nz * Real.sin (θ / 2) : ℝ)
+        else (Real.cos (θ / 2) : ℂ) - Complex.I * (nz * Real.sin (θ / 2) : ℝ)
+      else if y 0 then ((ny : ℂ) - Complex.I * (nx : ℂ)) * (Real.sin (θ / 2) : ℂ)
+      else -(((ny : ℂ) + Complex.I * (nx : ℂ)) * (Real.sin (θ / 2) : ℂ)) := by rfl
+
+/-- `su2AxisGate 0 1 0 _ θ` coincides with `ryGate θ`. -/
+theorem su2AxisGate_y_eq_ryGate (θ : ℝ) :
+    su2AxisGate 0 1 0 (by norm_num) θ = ryGate θ := by
+  apply Subtype.ext; ext y x
+  rw [su2AxisGate_apply, ryGate_apply]
+  cases y 0 <;> cases x 0 <;> simp
+
+/-- `su2AxisGate 1 0 0 _ θ` is the Pauli-`X` rotation gate `R_x(θ)`. -/
+noncomputable def rxGate (θ : ℝ) : Gate 1 :=
+  su2AxisGate 1 0 0 (by norm_num) θ
+
+/-- `su2AxisGate 0 0 1 _ θ` is the symmetric Pauli-`Z` rotation gate
+`R_z(θ) = diag(e^{-i θ / 2}, e^{i θ / 2})`. -/
+noncomputable def symRzGate (θ : ℝ) : Gate 1 :=
+  su2AxisGate 0 0 1 (by norm_num) θ
+
+/-- Group multiplication law for rotations about the same unit axis:
+`R_{n̂}(φ₁) * R_{n̂}(φ₂) = R_{n̂}(φ₁ + φ₂)`. -/
+theorem su2AxisGate_mul (nx ny nz : ℝ) (haxis : nx ^ 2 + ny ^ 2 + nz ^ 2 = 1) (φ₁ φ₂ : ℝ) :
+    (su2AxisGate nx ny nz haxis φ₁ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) *
+      (su2AxisGate nx ny nz haxis φ₂ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) =
+      (su2AxisGate nx ny nz haxis (φ₁ + φ₂) : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) := by
+  ext y x
+  rw [Matrix.mul_apply, sum_fin1_bool]
+  simp only [su2AxisGate_apply]
+  have hcos : (Real.cos ((φ₁ + φ₂) / 2) : ℂ) =
+      (Real.cos (φ₁ / 2) : ℂ) * (Real.cos (φ₂ / 2) : ℂ) -
+        (Real.sin (φ₁ / 2) : ℂ) * (Real.sin (φ₂ / 2) : ℂ) := by
+    have := Real.cos_add (φ₁ / 2) (φ₂ / 2)
+    have hadd : φ₁ / 2 + φ₂ / 2 = (φ₁ + φ₂) / 2 := by ring
+    rw [hadd] at this
+    exact_mod_cast this
+  have hsin : (Real.sin ((φ₁ + φ₂) / 2) : ℂ) =
+      (Real.sin (φ₁ / 2) : ℂ) * (Real.cos (φ₂ / 2) : ℂ) +
+        (Real.cos (φ₁ / 2) : ℂ) * (Real.sin (φ₂ / 2) : ℂ) := by
+    have := Real.sin_add (φ₁ / 2) (φ₂ / 2)
+    have hadd : φ₁ / 2 + φ₂ / 2 = (φ₁ + φ₂) / 2 := by ring
+    rw [hadd] at this
+    exact_mod_cast this
+  have haxisC : (nx : ℂ) ^ 2 + (ny : ℂ) ^ 2 + (nz : ℂ) ^ 2 = 1 := by exact_mod_cast haxis
+  have hI2 : Complex.I ^ 2 + 1 = 0 := by norm_num [Complex.I_sq]
+  cases y 0 <;> cases x 0 <;> simp only [Bool.false_eq_true, Bool.true_eq_false, ↓reduceIte,
+    Complex.ofReal_mul, hcos, hsin]
+  · linear_combination -((Real.sin (φ₁ / 2) : ℂ) * (Real.sin (φ₂ / 2) : ℂ)) * haxisC +
+      ((nx : ℂ) ^ 2 + (nz : ℂ) ^ 2) * (Real.sin (φ₁ / 2) : ℂ) * (Real.sin (φ₂ / 2) : ℂ) * hI2
+  · ring
+  · ring
+  · linear_combination -((Real.sin (φ₁ / 2) : ℂ) * (Real.sin (φ₂ / 2) : ℂ)) * haxisC +
+      ((nx : ℂ) ^ 2 + (nz : ℂ) ^ 2) * (Real.sin (φ₁ / 2) : ℂ) * (Real.sin (φ₂ / 2) : ℂ) * hI2
+
+/-- `su2AxisGate nx ny nz h 0 = 1`. -/
+theorem su2AxisGate_zero (nx ny nz : ℝ) (haxis : nx ^ 2 + ny ^ 2 + nz ^ 2 = 1) :
+    (su2AxisGate nx ny nz haxis 0 : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) = 1 := by
+  ext y x
+  rw [su2AxisGate_apply, Matrix.one_apply]
+  have heq : (y = x) ↔ y 0 = x 0 :=
+    ⟨fun h ↦ by rw [h], fun h ↦ funext fun i ↦ by fin_cases i; exact h⟩
+  rw [if_congr heq rfl rfl]
+  cases y 0 <;> cases x 0 <;> simp
+
+/-- Pauli-`X` conjugation of any rotation in the `YZ`-plane (`n_x = 0`) reverses the rotation
+angle: `X R_{(0, n_y, n_z)}(-φ) X = R_{(0, n_y, n_z)}(φ)`. -/
+theorem not_mul_yzAxis_mul_not (ny nz : ℝ) (haxis : (0 : ℝ) ^ 2 + ny ^ 2 + nz ^ 2 = 1) (φ : ℝ) :
+    (Gate.not : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) *
+      (su2AxisGate 0 ny nz haxis (-φ) : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) *
+      Gate.not =
+      (su2AxisGate 0 ny nz haxis φ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) := by
+  ext y x
+  have hneg : (-φ) / 2 = -(φ / 2) := by ring
+  cases hy0 : y 0 <;> cases hx0 : x 0 <;>
+    simp [Matrix.mul_apply, sum_fin1_bool, gate_not_apply, su2AxisGate_apply, hy0, hx0, hneg,
+      Real.cos_neg, Real.sin_neg, sub_eq_add_neg]
+
+/-- Exact Figure 2 (Top) decomposition for ANY rotation axis `(0, ny, nz)` in the `YZ`-plane
+(covering both `R_y(θ)` and symmetric `R_z(θ)`): `cnotConjCircuit (R(θ/2)) (R(-θ/2))` implements
+`Gate.controlled (R(θ))` (`main.tex:88, 112`). -/
+theorem controlledYzCircuit_matrix (ny nz : ℝ) (haxis : (0 : ℝ) ^ 2 + ny ^ 2 + nz ^ 2 = 1)
+    (θ : ℝ) :
+    Circuit.matrix (cnotConjCircuit (su2AxisGate 0 ny nz haxis (θ / 2))
+      (su2AxisGate 0 ny nz haxis (-(θ / 2)))) =
+      Gate.controlled (su2AxisGate 0 ny nz haxis θ) := by
+  refine cnotConjCircuit_eq_controlled _ _ _ ?_ ?_
+  · rw [su2AxisGate_mul, neg_add_cancel, su2AxisGate_zero]
+  · rw [not_mul_yzAxis_mul_not, su2AxisGate_mul]
+    congr 1
+    ring_nf
+
 /-- Figure 2 (Top) decomposition of a controlled `R_y(θ)` gate (control on wire `0`, target on
 wire `1`) into two single-qubit rotations `R_y(θ/2)`, `R_y(-θ/2)` and two CNOT gates
 (`main.tex:88, 112`). -/
@@ -565,149 +864,47 @@ noncomputable def controlledRyCircuit (θ : ℝ) : Circuit 2 :=
 `Gate.controlled (ryGate θ)`. -/
 theorem controlledRyCircuit_matrix (θ : ℝ) :
     Circuit.matrix (controlledRyCircuit θ) = Gate.controlled (ryGate θ) := by
-  apply Subtype.ext
-  have hact : ∀ x : Fin 2 → Bool,
-      (controlledRyCircuit θ).eval (ket x) =
-        unitaryEquiv (Gate.controlled (ryGate θ)) (ket x) := by
-    intro x
-    ext y
-    simp only [controlledRyCircuit, Circuit.eval_cons, Circuit.eval_nil]
-    have hcnot_eval : ∀ (ψ : Qubits 2) (z : Fin 2 → Bool),
-        ((⟨2, Gate.cnot, wire2 0 1 (by decide)⟩ : PlacedGate 2).eval ψ).ofLp z =
-          ψ.ofLp (Function.update z 1 (z 1 ^^ z 0)) := by
-      intro ψ z
-      have hinv : Function.Involutive (fun w : Fin 2 → Bool ↦ Function.update w 1 (w 1 ^^ w 0)) :=
-        fun w ↦ by funext i; fin_cases i <;> simp [Function.update]
-      refine PlacedGate.eval_apply_of_involutive _ hinv ?_ ψ z
-      intro w
-      dsimp only [Gate.cnot, Gate.ofInvolutive]
-      rw [PlacedGate.eval_ofPerm_ket]
-      congr 1
-      ext i
-      fin_cases i
-      · change (splitEquiv (wire2 0 1 (by decide))).symm _ (wire2 0 1 (by decide) 0) = _
-        rw [splitEquiv_symm_apply_wire]
-        dsimp only [Function.Involutive.toPerm, Equiv.coe_fn_mk]
-        simp [Function.update]
-      · change (splitEquiv (wire2 0 1 (by decide))).symm _ (wire2 0 1 (by decide) 1) = _
-        rw [splitEquiv_symm_apply_wire]
-        dsimp only [Function.Involutive.toPerm, Equiv.coe_fn_mk]
-        simp [Function.update]
-    have hry_eval : ∀ (φ : ℝ) (ψ : Qubits 2) (z : Fin 2 → Bool),
-        ((⟨1, ryGate φ, wire1 1⟩ : PlacedGate 2).eval ψ).ofLp z =
-          (ryGate φ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) (fun _ ↦ z 1) (fun _ ↦ false) *
-            ψ.ofLp (Function.update z 1 false) +
-          (ryGate φ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) (fun _ ↦ z 1) (fun _ ↦ true) *
-            ψ.ofLp (Function.update z 1 true) := by
-      intro φ ψ z
-      rw [PlacedGate.eval, unitaryEquiv_apply, Matrix.mulVec, dotProduct]
-      let eqv : (Fin 2 → Bool) ≃ Bool × Bool :=
-        { toFun := fun w ↦ (w 0, w 1)
-          invFun := fun p i ↦ if i = 0 then p.1 else p.2
-          left_inv := fun w ↦ by ext i; fin_cases i <;> rfl
-          right_inv := fun ⟨_, _⟩ ↦ rfl }
-      rw [Fintype.sum_equiv eqv
-        (fun w ↦ ((⟨1, ryGate φ, wire1 1⟩ : PlacedGate 2).matrix :
-            Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) z w * ψ.ofLp w)
-        (fun p ↦ ((⟨1, ryGate φ, wire1 1⟩ : PlacedGate 2).matrix :
-            Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) z (eqv.symm p) *
-          ψ.ofLp (eqv.symm p))
-        (fun w ↦ by rw [eqv.symm_apply_apply])]
-      rw [Fintype.sum_prod_type]
-      rw [Finset.sum_eq_single (z 0)]
-      · rw [Fintype.sum_bool, add_comm]
-        have hupd : ∀ b : Bool, eqv.symm (z 0, b) = Function.update z 1 b := fun b ↦ by
-          ext i; fin_cases i <;> simp [eqv, Function.update]
-        rw [hupd false, hupd true]
-        have hmat : ∀ b : Bool,
-            ((⟨1, ryGate φ, wire1 1⟩ : PlacedGate 2).matrix :
-                Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) z
-              (Function.update z 1 b) =
-              (ryGate φ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) (fun _ ↦ z 1) (fun _ ↦ b) := by
-          intro b
-          rw [PlacedGate.matrix_apply]
-          have hcond : ∀ j : Fin 2, (¬∃ i : Fin 1, wire1 1 i = j) →
-              z j = Function.update z 1 b j := by
-            intro j hj
-            fin_cases j
-            · simp [Function.update]
-            · exfalso; exact hj ⟨0, rfl⟩
-          simp only [eq_true hcond, ↓reduceIte]
-          congr 1
-        rw [hmat false, hmat true]
-      · intro a _ ha
-        refine Finset.sum_eq_zero fun b _ ↦ ?_
-        have hzero : ((⟨1, ryGate φ, wire1 1⟩ : PlacedGate 2).matrix :
-            Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) z (eqv.symm (a, b)) = 0 := by
-          rw [PlacedGate.matrix_apply]
-          have hnc : ¬∀ j : Fin 2, (¬∃ i : Fin 1, wire1 1 i = j) →
-              z j = eqv.symm (a, b) j := by
-            push Not
-            refine ⟨0, ?_, ?_⟩
-            · intro i
-              rw [wire1_apply]
-              decide
-            · simp [eqv, Ne.symm ha]
-          simp only [eq_false hnc, ↓reduceIte]
-        rw [hzero, zero_mul]
-      · intro h; exact absurd (mem_univ _) h
-    rw [hcnot_eval, hry_eval, hcnot_eval, hcnot_eval, hry_eval, hry_eval]
-    rw [unitaryEquiv_apply, Matrix.mulVec, dotProduct, Finset.sum_eq_single x]
-    · simp only [ket_apply, ↓reduceIte, mul_one, Gate.controlled_apply, ryGate_apply]
-      have hupd_eq : ∀ (w : Fin 2 → Bool) (b : Bool),
-          (Function.update w 1 b = x) ↔ (w 0 = x 0 ∧ b = x 1) := by
-        intro w b
-        simp only [funext_iff, Fin.forall_fin_two, Fin.isValue, Function.update]
-        simp
-      have hcs1 : Real.cos (θ / 2 / 2) * Real.cos (θ / 2 / 2) +
-          Real.sin (θ / 2 / 2) * Real.sin (θ / 2 / 2) = 1 := by
-        simpa [sq] using Real.cos_sq_add_sin_sq (θ / 2 / 2)
-      have hcos2 : Real.cos (θ / 2 / 2) * Real.cos (θ / 2 / 2) -
-          Real.sin (θ / 2 / 2) * Real.sin (θ / 2 / 2) = Real.cos (θ / 2) := by
-        have := Real.cos_add (θ / 2 / 2) (θ / 2 / 2)
-        have hadd : θ / 2 / 2 + θ / 2 / 2 = θ / 2 := by ring
-        rw [hadd] at this; linarith
-      have hsin2 : 2 * Real.sin (θ / 2 / 2) * Real.cos (θ / 2 / 2) = Real.sin (θ / 2) := by
-        have := Real.sin_add (θ / 2 / 2) (θ / 2 / 2)
-        have hadd : θ / 2 / 2 + θ / 2 / 2 = θ / 2 := by ring
-        rw [hadd] at this; linarith
-      have hcs1C : (Real.cos (θ / 2 / 2) : ℂ) * (Real.cos (θ / 2 / 2) : ℂ) +
-          (Real.sin (θ / 2 / 2) : ℂ) * (Real.sin (θ / 2 / 2) : ℂ) = 1 := by exact_mod_cast hcs1
-      have hcos2C : (Real.cos (θ / 2 / 2) : ℂ) * (Real.cos (θ / 2 / 2) : ℂ) -
-          (Real.sin (θ / 2 / 2) : ℂ) * (Real.sin (θ / 2 / 2) : ℂ) = (Real.cos (θ / 2) : ℂ) := by
-        exact_mod_cast hcos2
-      have hsin2C : 2 * (Real.sin (θ / 2 / 2) : ℂ) * (Real.cos (θ / 2 / 2) : ℂ) =
-          (Real.sin (θ / 2) : ℂ) := by exact_mod_cast hsin2
-      have hneg_div : -(θ / 2) / 2 = -(θ / 2 / 2) := by ring
-      rw [hneg_div, Real.cos_neg, Real.sin_neg]
-      simp only [Complex.ofReal_neg, hupd_eq, Function.update_self,
-        Function.update_of_ne (by decide : (0 : Fin 2) ≠ 1)]
-      set c4 : ℂ := (Real.cos (θ / 2 / 2) : ℂ)
-      set s4 : ℂ := (Real.sin (θ / 2 / 2) : ℂ)
-      set c2 : ℂ := (Real.cos (θ / 2) : ℂ)
-      set s2 : ℂ := (Real.sin (θ / 2) : ℂ)
-      cases hy0 : y 0 <;> cases hx0 : x 0 <;> cases hy1 : y 1 <;> cases hx1 : x 1 <;>
-        simp only [Bool.false_eq_true, Bool.true_eq_false, Bool.xor_false, Bool.xor_true,
-          Bool.not_false, Bool.not_true, and_true, and_false, ↓reduceIte]
-      all_goals first
-        | ring1
-        | linear_combination hcs1C
-        | linear_combination hcos2C
-        | linear_combination hsin2C
-        | linear_combination -hsin2C
-    · intro z _ hzx; simp [ket_apply, hzx]
-    · intro h; exact absurd (mem_univ x) h
-  ext y x
-  have hcol := congrFun (congrArg WithLp.ofLp (hact x)) y
-  have hmat : ∀ (U : Matrix.unitaryGroup (Fin 2 → Bool) ℂ),
-      (unitaryEquiv U (ket x)).ofLp y = (U : Matrix _ _ ℂ) y x := by
-    intro U
-    rw [unitaryEquiv_apply, Matrix.mulVec, dotProduct, Finset.sum_eq_single x]
-    · simp [ket_apply]
-    · intro z _ hzx; simp [ket_apply, hzx]
-    · intro h; exact absurd (mem_univ x) h
-  rw [Circuit.eval, hmat, hmat] at hcol
-  exact hcol
+  have h := controlledYzCircuit_matrix 1 0 (by norm_num) θ
+  simpa [controlledRyCircuit, cnotConjCircuit, su2AxisGate_y_eq_ryGate] using h
+
+/-- Exact Figure 2 (Top) decomposition specialized to symmetric `Z`-rotation `symRzGate θ`. -/
+theorem controlledSymRzCircuit_matrix (θ : ℝ) :
+    Circuit.matrix (cnotConjCircuit (symRzGate (θ / 2)) (symRzGate (-(θ / 2)))) =
+      Gate.controlled (symRzGate θ) :=
+  controlledYzCircuit_matrix 0 1 (by norm_num) θ
+
+/-- Counterexample / impossibility for the literal "arbitrary axis `α`" phrasing of Figure 2
+(Top) (`main.tex:112`): Pauli-`X` commutes with `rxGate`, so `X * rxGate φ₂ * X = rxGate φ₂`, and
+NO choice of two `R_x`-rotations `φ₁, φ₂` in the two-CNOT pattern `cnotConjCircuit` can implement
+`Gate.controlled (rxGate π)`. -/
+theorem controlledRx_cnotConj_impossible (φ₁ φ₂ : ℝ) :
+    Circuit.matrix (cnotConjCircuit (rxGate φ₁) (rxGate φ₂)) ≠
+      Gate.controlled (rxGate Real.pi) := by
+  have hcomm : (Gate.not : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) *
+      (rxGate φ₂ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) * Gate.not =
+      (rxGate φ₂ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) := by
+    ext y x
+    cases hy0 : y 0 <;> cases hx0 : x 0 <;>
+      simp [Matrix.mul_apply, sum_fin1_bool, gate_not_apply, rxGate, su2AxisGate_apply, hy0, hx0]
+  intro heq
+  have h00 := congrFun (congrFun (congrArg Subtype.val heq) (fun _ ↦ false)) (fun _ ↦ false)
+  have h11 := congrFun (congrFun (congrArg Subtype.val heq) (fun i ↦ i = 0)) (fun i ↦ i = 0)
+  rw [cnotConjCircuit_matrix, Gate.controlled_apply] at h00 h11
+  simp only [↓reduceIte, Bool.false_eq_true] at h00 h11
+  rw [hcomm] at h11
+  have hdiag : ((rxGate φ₂ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) *
+      (rxGate φ₁ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ))
+      (fun _ ↦ false) (fun _ ↦ false) =
+      (rxGate Real.pi : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ)
+        (fun _ ↦ false) (fun _ ↦ false) := by
+    simpa [← h00] using h11
+  have h00' : ((rxGate φ₂ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ) *
+      (rxGate φ₁ : Matrix (Fin 1 → Bool) (Fin 1 → Bool) ℂ))
+      (fun _ ↦ false) (fun _ ↦ false) = 1 := h00
+  rw [h00'] at hdiag
+  simp only [rxGate, su2AxisGate_apply, ↓reduceIte, Bool.false_eq_true, zero_mul,
+    Real.cos_pi_div_two, Complex.ofReal_zero, mul_zero, sub_zero] at hdiag
+  exact one_ne_zero hdiag
 
 /-- Approximate controlled `R_y(θ)` circuit obtained by replacing the two single-qubit rotations
 with approximations `V₁, V₂ : Gate 1`. -/
@@ -716,6 +913,32 @@ noncomputable def approxControlledRyCircuit (V₁ V₂ : Gate 1) : Circuit 2 :=
     ⟨2, Gate.cnot, wire2 0 1 (by decide)⟩,
     ⟨1, V₂, wire1 1⟩,
     ⟨2, Gate.cnot, wire2 0 1 (by decide)⟩ ]
+
+/-- General Figure 2 error-allocation bound (`main.tex:88`) for any `YZ`-plane rotation axis
+`(0, ny, nz)`: approximating each of the two single-qubit rotations to operator-norm accuracy
+`ε / 2` yields an approximation of `Gate.controlled (su2AxisGate 0 ny nz haxis θ)` to accuracy
+`ε`. -/
+theorem controlledYzCircuit_approx_error (ny nz : ℝ) (haxis : (0 : ℝ) ^ 2 + ny ^ 2 + nz ^ 2 = 1)
+    (θ ε : ℝ) (V₁ V₂ : Gate 1)
+    (h1 : ‖((⟨1, V₁, wire1 1⟩ : PlacedGate 2).matrix : Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) -
+        ((⟨1, su2AxisGate 0 ny nz haxis (θ / 2), wire1 1⟩ : PlacedGate 2).matrix :
+          Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ)‖ ≤ ε / 2)
+    (h2 : ‖((⟨1, V₂, wire1 1⟩ : PlacedGate 2).matrix : Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) -
+        ((⟨1, su2AxisGate 0 ny nz haxis (-(θ / 2)), wire1 1⟩ : PlacedGate 2).matrix :
+          Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ)‖ ≤ ε / 2) :
+    ‖(Circuit.matrix (cnotConjCircuit V₁ V₂) :
+        Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ) -
+      (Gate.controlled (su2AxisGate 0 ny nz haxis θ) :
+        Matrix (Fin 2 → Bool) (Fin 2 → Bool) ℂ)‖ ≤ ε := by
+  rw [← controlledYzCircuit_matrix ny nz haxis θ]
+  have hle := Circuit.norm_matrix_sub_matrix_le
+    (cnotConjCircuit V₁ V₂)
+    (cnotConjCircuit (su2AxisGate 0 ny nz haxis (θ / 2))
+      (su2AxisGate 0 ny nz haxis (-(θ / 2)))) rfl
+  refine hle.trans ?_
+  simp only [cnotConjCircuit, List.zipWith_cons_cons,
+    List.zipWith_nil_left, List.sum_cons, List.sum_nil, sub_self, norm_zero, add_zero, zero_add]
+  linarith
 
 /-- Figure 2 error-allocation bound (`main.tex:88`): approximating each of the two single-qubit
 rotations in the controlled-rotation decomposition to operator-norm accuracy `ε / 2` yields an
@@ -1015,5 +1238,9 @@ theorem rus_expected_tDepth {T p : ℝ} (hp0 : 0 < p) (hp1 : p ≤ 1) :
     ext k; ring
   have hval : T * (1 / p) = T / p := by ring
   rwa [hfun, hval] at h
+
+attribute [nolint defsWithUnderscore] wire1 wire2 wire3 cnotConjCircuit su2AxisMatrix su2AxisGate
+  rxGate symRzGate controlledRyCircuit approxControlledRyCircuit doublyControlledCircuit
+  singleRotTCost
 
 end Papers.arxiv_2508_03987

@@ -1051,4 +1051,7 @@ theorem example_count_16_11_11_7 :
     (ncard_seqApport_antitone_eq_distinct_subset hp_pos hp_anti hinj hcover hm).1
   rw [hred, hq_eq, example_count_16_11_7.2.2.2.2]
 
+-- Suppress false-positive `defsWithUnderscore` triggered by the `arxiv_2512_20686` namespace.
+attribute [nolint defsWithUnderscore] endpointSet orderedPairs pairModulus endpointUnion
+
 end Papers.arxiv_2512_20686

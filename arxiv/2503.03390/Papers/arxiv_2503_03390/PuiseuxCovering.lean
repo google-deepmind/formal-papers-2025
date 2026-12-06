@@ -60,7 +60,7 @@ New Techniques and Applications*, `arXiv:2503.03390`), proved entirely under sta
 From `SpacialCurves-Method.tex` (`arXiv:2503.03390`):
 * Section 2 (Puiseux series at infinity and projective closure): `analyticAt_to_powerSeries`,
   `isClosed_projectiveClosure`, `exists_puiseux_branches_plane_of_no_vertical_inf`.
-* Subsection `\ref{Sub-computationinfinitybranches}` (birational `x₃`-projection lift):
+* Subsection 2.1 (birational `x₃`-projection lift):
   `planeBranch_lift_to_space`, `exists_puiseux_branches_space`.
 -/
 
@@ -528,6 +528,7 @@ theorem isConvergentAtZero_quotient_of_bounded {φnum φden : TauCeti.puiseuxFie
 
 /-- View a bivariate polynomial `f ∈ ℂ[x₁, x₂]` as a univariate polynomial in `x₂` with
 coefficients in `ℂ[x₁]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mvPolyToPolyX2 (f : MvPolynomial (Fin 2) ℂ) : Polynomial (Polynomial ℂ) :=
   MvPolynomial.aeval
     (![Polynomial.C Polynomial.X, Polynomial.X] : Fin 2 → Polynomial (Polynomial ℂ)) f

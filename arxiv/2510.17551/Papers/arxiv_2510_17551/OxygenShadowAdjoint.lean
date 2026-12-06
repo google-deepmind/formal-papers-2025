@@ -42,7 +42,7 @@ Lean axioms.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology InnerProductSpace
@@ -88,7 +88,7 @@ structure RelaxedPathControl {G : Type*} (m : DecompressionModel G) [Fintype G]
     ∀ g, ¬m.IsFeasibleGas (z t) g → alpha t g = 0
 
 /-- Ambient minus alveolar water-vapour pressure `Q(t) = P_a(z(t)) - w`. -/
-def oxygenQ {G : Type*} (m : DecompressionModel G) (z : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] def oxygenQ {G : Type*} (m : DecompressionModel G) (z : ℝ → ℝ) (t : ℝ) : ℝ :=
   m.ambientPressure (z t) - m.w
 theorem oxygenQ_def {G : Type*} (m : DecompressionModel G) (z : ℝ → ℝ) (t : ℝ) :
     oxygenQ m z t = m.ambientPressure (z t) - m.w := rfl
@@ -96,32 +96,33 @@ theorem oxygenQ_def {G : Type*} (m : DecompressionModel G) (z : ℝ → ℝ) (t 
 namespace RelaxedPathControl
 variable {G : Type*} {m : DecompressionModel G} [Fintype G] {T : ℝ} {z : ℝ → ℝ}
 /-- Inspired inert gas partial pressure `q^α(t) = Q(t) ∑_g α_g(t) F_I(g)`. -/
-def inertInput (α : RelaxedPathControl m T z) (t : ℝ) : ℝ :=
+@[expose] def inertInput (α : RelaxedPathControl m T z) (t : ℝ) : ℝ :=
   oxygenQ m z t * ∑ g : G, α.alpha t g * m.inertFrac g
 theorem inertInput_def (α : RelaxedPathControl m T z) (t : ℝ) :
     α.inertInput t = oxygenQ m z t * ∑ g : G, α.alpha t g * m.inertFrac g := rfl
 /-- Instantaneous oxygen dose rate `d^α(t) = ∑_g α_g(t) d_g(z(t))`. -/
-def doseRate (α : RelaxedPathControl m T z) (ext : OxygenDoseExt G m) (t : ℝ) : ℝ :=
+@[expose] def doseRate (α : RelaxedPathControl m T z) (ext : OxygenDoseExt G m) (t : ℝ) : ℝ :=
   ∑ g : G, α.alpha t g * ext.doseRate g (z t)
 theorem doseRate_def (α : RelaxedPathControl m T z) (ext : OxygenDoseExt G m) (t : ℝ) :
     α.doseRate ext t = ∑ g : G, α.alpha t g * ext.doseRate g (z t) := rfl
 /-- Cumulative oxygen exposure `C_z(α) = ∫_0^T d^α(t) dt`. -/
-noncomputable def doseAccum (α : RelaxedPathControl m T z) (ext : OxygenDoseExt G m) : ℝ :=
+@[expose] noncomputable def doseAccum (α : RelaxedPathControl m T z) (ext : OxygenDoseExt G m) :
+    ℝ :=
   ∫ t in (0 : ℝ)..T, α.doseRate ext t
 theorem doseAccum_def (α : RelaxedPathControl m T z) (ext : OxygenDoseExt G m) :
     α.doseAccum ext = ∫ t in (0 : ℝ)..T, α.doseRate ext t := rfl
 /-- Tissue inert gas pressure vector `P^α(t) ∈ ℝ^n`. -/
-noncomputable def tissueState (α : RelaxedPathControl m T z) (t : ℝ) :
+@[expose] noncomputable def tissueState (α : RelaxedPathControl m T z) (t : ℝ) :
     EuclideanSpace ℝ (Fin m.n) := m.tissuePath α.inertInput t
 theorem tissueState_def (α : RelaxedPathControl m T z) (t : ℝ) :
     α.tissueState t = m.tissuePath α.inertInput t := rfl
 /-- Total accumulated and terminal risk `R_z(α)`. -/
-noncomputable def totalRisk (α : RelaxedPathControl m T z) : ℝ :=
+@[expose] noncomputable def totalRisk (α : RelaxedPathControl m T z) : ℝ :=
   (∫ t in (0 : ℝ)..T, m.runningPenalty (z t) (α.tissueState t)) + m.psi (α.tissueState T)
 theorem totalRisk_def (α : RelaxedPathControl m T z) : α.totalRisk =
     (∫ t in (0 : ℝ)..T, m.runningPenalty (z t) (α.tissueState t)) + m.psi (α.tissueState T) := rfl
 /-- Convex combination of two relaxed path controls. -/
-def convexCombo (α β : RelaxedPathControl m T z) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+@[expose] def convexCombo (α β : RelaxedPathControl m T z) {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     (hab : a + b = 1) : RelaxedPathControl m T z where
   alpha t g := a * α.alpha t g + b * β.alpha t g
   halpha_meas g :=
@@ -136,7 +137,8 @@ def convexCombo (α β : RelaxedPathControl m T z) {a b : ℝ} (ha : 0 ≤ a) (h
     (hb : 0 ≤ b) (hab : a + b = 1) (t : ℝ) (g : G) :
     (α.convexCombo β ha hb hab).alpha t g = a * α.alpha t g + b * β.alpha t g := rfl
 /-- Embedding of a measurable feasible pure selector into `RelaxedPathControl`. -/
-def ofPureSelector [DecidableEq G] (g : ℝ → G) (hg_meas : ∀ g', MeasurableSet {t | g t = g'})
+@[expose] def ofPureSelector [DecidableEq G] (g : ℝ → G)
+    (hg_meas : ∀ g', MeasurableSet {t | g t = g'})
     (hg_feas : ∀ᵐ t ∂volume.restrict (Set.Icc 0 T), m.IsFeasibleGas (z t) (g t)) :
     RelaxedPathControl m T z where
   alpha t g' := if g t = g' then 1 else 0
@@ -154,7 +156,8 @@ end RelaxedPathControl
 section BridgeAndValue
 variable {G : Type*} {m : DecompressionModel G} [Fintype G]
 /-- Conversion of a full `RelaxedProfile` to a `RelaxedPathControl` on its depth path. -/
-def RelaxedProfile.toPathControl (p : RelaxedProfile m) : RelaxedPathControl m p.horizon p.z :=
+@[expose] def RelaxedProfile.toPathControl (p : RelaxedProfile m) :
+    RelaxedPathControl m p.horizon p.z :=
   ⟨p.alpha, p.halpha_meas, p.halpha_nonneg, p.halpha_sum, p.halpha_supp⟩
 @[simp] theorem RelaxedProfile.toPathControl_alpha (p : RelaxedProfile m) :
     p.toPathControl.alpha = p.alpha := rfl
@@ -169,19 +172,19 @@ def RelaxedProfile.toPathControl (p : RelaxedProfile m) : RelaxedPathControl m p
     funext p.toPathControl_inertInput]
 @[simp] theorem RelaxedProfile.toPathControl_doseAccum (p : RelaxedProfile m)
     (ext : OxygenDoseExt G m) : p.toPathControl.doseAccum ext = p.doseAccum ext := by
-  rw [RelaxedPathControl.doseAccum_def, relaxed_doseAccum_val]; rfl
+  rw [p.toPathControl.doseAccum_def, relaxed_doseAccum_val p ext]; rfl
 @[simp] theorem RelaxedProfile.toPathControl_totalRisk (p : RelaxedProfile m) :
     p.toPathControl.totalRisk = p.totalRisk := by
-  rw [RelaxedPathControl.totalRisk_def, relaxed_totalRisk_eq]; simp
+  rw [p.toPathControl.totalRisk_def, relaxed_totalRisk_eq]; simp
 /-- Set of dose budgets `c` admitting at least one relaxed control along `(z, T)`. -/
-def oxygenFeasibleDoses (m : DecompressionModel G) (T : ℝ) (z : ℝ → ℝ)
+@[expose] def oxygenFeasibleDoses (m : DecompressionModel G) (T : ℝ) (z : ℝ → ℝ)
     (ext : OxygenDoseExt G m) : Set ℝ :=
   {c : ℝ | ∃ α : RelaxedPathControl m T z, α.doseAccum ext ≤ c}
 theorem oxygenFeasibleDoses_def (m : DecompressionModel G) (T : ℝ) (z : ℝ → ℝ)
     (ext : OxygenDoseExt G m) : oxygenFeasibleDoses m T z ext =
       {c : ℝ | ∃ α : RelaxedPathControl m T z, α.doseAccum ext ≤ c} := rfl
 /-- Fixed-path minimum-risk value function `R_z(c) = inf {R_z(α) : C_z(α) ≤ c}`. -/
-noncomputable def oxygenValueFn (m : DecompressionModel G) (T : ℝ) (z : ℝ → ℝ)
+@[expose] noncomputable def oxygenValueFn (m : DecompressionModel G) (T : ℝ) (z : ℝ → ℝ)
     (ext : OxygenDoseExt G m) (c : ℝ) : ℝ :=
   sInf {R : ℝ | ∃ α : RelaxedPathControl m T z, α.doseAccum ext ≤ c ∧ α.totalRisk = R}
 theorem oxygenValueFn_def (m : DecompressionModel G) (T : ℝ) (z : ℝ → ℝ)
@@ -332,7 +335,7 @@ theorem RelaxedPathControl.tissueState_continuousOn [Fintype G] (α : RelaxedPat
   m.tissuePath_continuousOn (α.inertInput_intervalIntegrable hT hz_meas hz_range)
 
 /-- Uniform Euclidean norm radius containing all feasible tissue states on `[0, T]`. -/
-noncomputable def tissueStateBound (m : DecompressionModel G) : ℝ :=
+@[expose] noncomputable def tissueStateBound (m : DecompressionModel G) : ℝ :=
   ‖WithLp.toLp 2 (fun i : Fin m.n => max (m.pInit i) (m.ambientPressure m.zMax - m.w))‖
 theorem tissueStateBound_nonneg (m : DecompressionModel G) :
     0 ≤ tissueStateBound m := norm_nonneg _
@@ -785,7 +788,7 @@ end AttainmentAndConvexity
 section AdjointCostate
 
 /-- Backward tissue costate `p_i(t)` (`eq:oxygen-costate-positive`). -/
-noncomputable def oxygenCostate (k : ℝ) (gr : ℝ → ℝ) (gpsi T t : ℝ) : ℝ :=
+@[expose] noncomputable def oxygenCostate (k : ℝ) (gr : ℝ → ℝ) (gpsi T t : ℝ) : ℝ :=
   Real.exp (-k * (T - t)) * gpsi + ∫ s in t..T, Real.exp (-k * (s - t)) * gr s
 theorem oxygenCostate_def (k : ℝ) (gr : ℝ → ℝ) (gpsi T t : ℝ) : oxygenCostate k gr gpsi T t =
     Real.exp (-k * (T - t)) * gpsi + ∫ s in t..T, Real.exp (-k * (s - t)) * gr s := rfl
@@ -865,7 +868,7 @@ theorem oxygenCostate_nonneg {k : ℝ} {gr : ℝ → ℝ} {gpsi T t : ℝ} (ht :
       (hgr.mono fun _ hs => mul_nonneg (Real.exp_pos _).le hs))
 
 /-- Adjoint gas weighting factor `A(t) = Q(t) ∑_i k_i p_i(t)` (`thm:oxygen-shadow`). -/
-noncomputable def oxygenAdjointFactor {G : Type*} (m : DecompressionModel G) (z : ℝ → ℝ)
+@[expose] noncomputable def oxygenAdjointFactor {G : Type*} (m : DecompressionModel G) (z : ℝ → ℝ)
     (gr : ℝ → EuclideanSpace ℝ (Fin m.n)) (gpsi : EuclideanSpace ℝ (Fin m.n)) (T t : ℝ) : ℝ :=
   oxygenQ m z t * ∑ i : Fin m.n, m.rateConst i *
     oxygenCostate (m.rateConst i) (fun s => gr s i) (gpsi i) T t

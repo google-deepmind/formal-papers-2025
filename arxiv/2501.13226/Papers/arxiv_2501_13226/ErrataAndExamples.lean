@@ -30,12 +30,12 @@ This module provides concrete machine-checked witnesses on the Section IV parame
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.13226».sectionIVParams_nonvacuous`
-* `Papers.«arxiv-2501.13226».erratum_dtmcFPaper_ne_aosiIncrementProb`
-* `Papers.«arxiv-2501.13226».erratum_paperZeroCaseDist_not_stationary`
-* `Papers.«arxiv-2501.13226».sectionIV_benchmark_closedFormCost_zero_zero`
-* `Papers.«arxiv-2501.13226».longRunAvgCost_zero_zero_le_of_snd_zero`
-* `Papers.«arxiv-2501.13226».closedFormCost_zero_zero_le_of_snd_zero`
+* `Papers.arxiv_2501_13226.sectionIVParams_nonvacuous`
+* `Papers.arxiv_2501_13226.erratum_dtmcFPaper_ne_aosiIncrementProb`
+* `Papers.arxiv_2501_13226.erratum_paperZeroCaseDist_not_stationary`
+* `Papers.arxiv_2501_13226.sectionIV_benchmark_closedFormCost_zero_zero`
+* `Papers.arxiv_2501_13226.longRunAvgCost_zero_zero_le_of_snd_zero`
+* `Papers.arxiv_2501_13226.closedFormCost_zero_zero_le_of_snd_zero`
 
 ## Source correspondence
 
@@ -46,7 +46,7 @@ This module provides concrete machine-checked witnesses on the Section IV parame
 
 Documents and disproves the Section III.B.1 (line 361) formula `f = (1 - r_0)(1 - ρ)`
 (`dtmcFPaper`), which omits the stabilization probability `q` present in Section II.B (line 250)
-`f = (1 - r_0)(1 - ρ q)` (`dtmcF`). See `Papers/arxiv-2501.13226/README.md` for full details.
+`f = (1 - r_0)(1 - ρ q)` (`dtmcF`). See `README.md` for full details.
 -/
 
 public section

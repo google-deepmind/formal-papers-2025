@@ -39,7 +39,7 @@ characteristic coordinates and translation invariance orthogonal to $e_0$.
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-Proposition 3.10 eq. `(3.15)` (`\label{eq: derivative bound without extra decay}`).
+Proposition 3.10 eq. `(3.15)`.
 
 ## Formalization notes
 
@@ -64,7 +64,7 @@ local notation "E3" => EuclideanSpace ℝ (Fin 3)
 section TransverseForceField
 
 /-- Polynomial core of the temporal modulation profile on `[0, 1]`. -/
-@[expose] def phiPoly (s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def phiPoly (s : ℝ) : ℝ :=
   s ^ 2 * (1 - s) ^ 2 * (3 - 16 * s + 18 * s ^ 2)
 
 private lemma phiPoly_expand (s : ℝ) :
@@ -76,7 +76,7 @@ private def phiPolyDeriv (s : ℝ) : ℝ :=
 
 /-- Compactly supported $C^1$ temporal modulation $\varphi(s)$ on $[0, 1]$ with zero first moments
 for both $\int_0^s \varphi$ and $\int_0^s \tau \varphi(\tau)\,d\tau$. -/
-@[expose] def transverseTemporalProfile (s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def transverseTemporalProfile (s : ℝ) : ℝ :=
   if 0 ≤ s ∧ s ≤ 1 then phiPoly s else 0
 
 private lemma transverseTemporalProfile_def :
@@ -269,7 +269,8 @@ lemma contDiff_transverseTemporalProfile : ContDiff ℝ 1 transverseTemporalProf
         continuous_phiProfileDeriv⟩
 
 /-- First antiderivative $\int_0^s \varphi(\tau)\,d\tau$ of `transverseTemporalProfile`. -/
-@[expose] def phiInt1 (s : ℝ) : ℝ := ∫ τ in (0 : ℝ)..s, transverseTemporalProfile τ
+@[expose, nolint defsWithUnderscore]
+def phiInt1 (s : ℝ) : ℝ := ∫ τ in (0 : ℝ)..s, transverseTemporalProfile τ
 
 /-- Unapplied definitional equality for `phiInt1`. -/
 lemma phiInt1_def :
@@ -281,7 +282,8 @@ lemma phiInt1_def :
 
 /-- First moment antiderivative $\int_0^s \tau\varphi(\tau)\,d\tau$ of
 `transverseTemporalProfile`. -/
-@[expose] def phiInt2 (s : ℝ) : ℝ := ∫ τ in (0 : ℝ)..s, τ * transverseTemporalProfile τ
+@[expose, nolint defsWithUnderscore]
+def phiInt2 (s : ℝ) : ℝ := ∫ τ in (0 : ℝ)..s, τ * transverseTemporalProfile τ
 
 /-- Unapplied definitional equality for `phiInt2`. -/
 lemma phiInt2_def :
@@ -384,7 +386,7 @@ private lemma phiProfile_nonneg_of_le_quarter {s : ℝ} (hs0 : 0 ≤ s) (hs1 : s
   positivity
 
 /-- Nonzero coupling integral $\int_0^1 \Phi_1(s)\Phi_2(s)\,ds$ governing quadratic compression. -/
-@[expose] def cPhiStar : ℝ := ∫ s in (0 : ℝ)..1, phiInt1 s * phiInt2 s
+@[expose, nolint defsWithUnderscore] def cPhiStar : ℝ := ∫ s in (0 : ℝ)..1, phiInt1 s * phiInt2 s
 
 /-- Strict positivity of the coupling constant `cPhiStar`. -/
 lemma cPhiStar_pos : 0 < cPhiStar := by
@@ -495,7 +497,7 @@ lemma cPhiStar_pos : 0 < cPhiStar := by
 
 /-- Smooth compactly supported spatial modulation equal to `u` on `[-1, 2]` and vanishing
 outside `(-2, 3)`. -/
-@[expose] def transverseSpatialProfile (u : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def transverseSpatialProfile (u : ℝ) : ℝ :=
   u * Real.smoothTransition (u + 2) * Real.smoothTransition (3 - u)
 
 /-- Smoothness (`ContDiff ℝ ∞`) of the spatial modulation `transverseSpatialProfile`. -/
@@ -562,7 +564,8 @@ lemma exists_deriv_transverseSpatialProfile_bound :
     rw [hEq.deriv_eq, deriv_const', abs_zero]; positivity
 
 /-- Global upper bound on `|deriv transverseSpatialProfile u|`. -/
-@[expose] def chiDerivBound : ℝ := Classical.choose exists_deriv_transverseSpatialProfile_bound
+@[expose, nolint defsWithUnderscore]
+def chiDerivBound : ℝ := Classical.choose exists_deriv_transverseSpatialProfile_bound
 
 /-- Lower bound `1 ≤ chiDerivBound`. -/
 lemma one_le_chiDerivBound : 1 ≤ chiDerivBound :=
@@ -574,7 +577,8 @@ lemma abs_deriv_transverseSpatialProfile_le (u : ℝ) :
   (Classical.choose_spec exists_deriv_transverseSpatialProfile_bound).2 u
 
 /-- Normalization constant $c_*$ ensuring `IsDecayingForceField (3 / 2) η₀`. -/
-@[expose] def transverseFieldScale : ℝ := 1 / (16 * 37 * (3 + chiDerivBound))
+@[expose, nolint defsWithUnderscore]
+def transverseFieldScale : ℝ := 1 / (16 * 37 * (3 + chiDerivBound))
 
 /-- Strict positivity of `transverseFieldScale`. -/
 lemma transverseFieldScale_pos : 0 < transverseFieldScale := by
@@ -586,7 +590,7 @@ private lemma transverseFieldScale_le_one : transverseFieldScale ≤ 1 := by
 
 /-- Transverse decaying force field
 $E(s, x) = c_* \eta_0 \varphi(s) \chi(x_0) e_1$ supported on $s \in [0, 1]$, $x_0 \in [-2, 3]$. -/
-@[expose] def transverseWaveField (η₀ : ℝ) (s : ℝ) (x : E3) : E3 :=
+@[expose, nolint defsWithUnderscore] def transverseWaveField (η₀ : ℝ) (s : ℝ) (x : E3) : E3 :=
   (transverseFieldScale * η₀ * transverseTemporalProfile s * transverseSpatialProfile (x 0)) •
     EuclideanSpace.single 1 1
 
@@ -735,15 +739,15 @@ end TransverseForceField
 section TransverseCharacteristics
 
 /-- Zeroth standard basis vector in $\mathbb{R}^3$. -/
-@[expose] def e0 : E3 := EuclideanSpace.single 0 1
+@[expose, nolint defsWithUnderscore] def e0 : E3 := EuclideanSpace.single 0 1
 /-- Definitional equality for `e0`. -/
 lemma e0_def : e0 = (EuclideanSpace.single 0 1 : E3) := rfl
 /-- First standard basis vector in $\mathbb{R}^3$. -/
-@[expose] def e1 : E3 := EuclideanSpace.single 1 1
+@[expose, nolint defsWithUnderscore] def e1 : E3 := EuclideanSpace.single 1 1
 /-- Definitional equality for `e1`. -/
 lemma e1_def : e1 = (EuclideanSpace.single 1 1 : E3) := rfl
 /-- Second standard basis vector in $\mathbb{R}^3$. -/
-@[expose] def e2 : E3 := EuclideanSpace.single 2 1
+@[expose, nolint defsWithUnderscore] def e2 : E3 := EuclideanSpace.single 2 1
 /-- Definitional equality for `e2`. -/
 lemma e2_def : e2 = (EuclideanSpace.single 2 1 : E3) := rfl
 

@@ -126,7 +126,7 @@ theorem powSucc_succ (w : NonemptyWord A) (n : ℕ) :
 theorem length_powSucc (w : NonemptyWord A) (n : ℕ) :
     (w.powSucc n).length = (n + 1) * w.length := by
   induction n with
-  | zero => simp
+  | zero => simp [powSucc_zero w]
   | succ n ih =>
     simp only [powSucc_succ, length_append, ih]
     ring
@@ -339,8 +339,7 @@ def cauchyProd [Semiring K] (r₁ r₂ : FormalSeries A K) : FormalSeries A K :=
 
 /-- Unfolding identity for `cauchyProd`. -/
 theorem cauchyProd_eq [Semiring K] (r₁ r₂ : FormalSeries A K) (w : NonemptyWord A) :
-    cauchyProd r₁ r₂ w = (w.splits.map fun uv ↦ r₁ uv.1 * r₂ uv.2).sum := by
-  rfl
+    cauchyProd r₁ r₂ w = (w.splits.map fun uv ↦ r₁ uv.1 * r₂ uv.2).sum := by rfl
 
 /-- `cauchyProd` expressed as a finite sum over split positions `t : Fin (w.length - 1)`. -/
 theorem cauchyProd_eq_sum_fin [Semiring K] (r₁ r₂ : FormalSeries A K) (w : NonemptyWord A) :
@@ -526,8 +525,7 @@ noncomputable def StochasticLanguage.toPMF (p : StochasticLanguage A) : PMF (Non
 
 @[simp]
 theorem StochasticLanguage.toPMF_apply (p : StochasticLanguage A) (w : NonemptyWord A) :
-    p.toPMF w = ENNReal.ofReal (p w) := by
-  rfl
+    p.toPMF w = ENNReal.ofReal (p w) := by rfl
 
 theorem StochasticLanguage.toReal_toPMF_apply (p : StochasticLanguage A) (w : NonemptyWord A) :
     (p.toPMF w).toReal = p w := by
@@ -547,8 +545,7 @@ noncomputable def StochasticLanguage.ofPMF (μ : PMF (NonemptyWord A)) : Stochas
 
 @[simp]
 theorem StochasticLanguage.ofPMF_apply (μ : PMF (NonemptyWord A)) (w : NonemptyWord A) :
-    ofPMF μ w = (μ w).toReal := by
-  rfl
+    ofPMF μ w = (μ w).toReal := by rfl
 
 /-- Canonical bijection between `StochasticLanguage A` and `PMF (NonemptyWord A)`. -/
 noncomputable def StochasticLanguage.equivPMF :
@@ -606,8 +603,7 @@ noncomputable def FiniteWeightSeries.normalize (μ : FiniteWeightSeries A)
 @[simp]
 theorem FiniteWeightSeries.normalize_apply (μ : FiniteWeightSeries A)
     (hpos : 0 < μ.totalWeight) (w : NonemptyWord A) :
-    μ.normalize hpos w = μ w / μ.totalWeight := by
-  rfl
+    μ.normalize hpos w = μ w / μ.totalWeight := by rfl
 
 /-- Dirac distribution `δ_w` concentrated at a single word `w ∈ A⁺` (`main.tex:221-230`). -/
 noncomputable def diracDist (w : NonemptyWord A) : StochasticLanguage A where
@@ -627,7 +623,7 @@ theorem diracDist_apply (w u : NonemptyWord A) [Decidable (u = w)] :
 @[simp]
 theorem diracDist_self (w : NonemptyWord A) : diracDist w w = 1 := by
   classical
-  simp [diracDist_apply]
+  simp [diracDist_apply w w]
 
 theorem diracDist_of_ne {w u : NonemptyWord A} (h : u ≠ w) : diracDist w u = 0 := by
   classical
@@ -669,8 +665,7 @@ def convexComb (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1)
 @[simp]
 theorem convexComb_apply (α : ℝ) (h0 : 0 ≤ α) (h1 : α ≤ 1)
     (p q : StochasticLanguage A) (w : NonemptyWord A) :
-    convexComb α h0 h1 p q w = α * p w + (1 - α) * q w := by
-  rfl
+    convexComb α h0 h1 p q w = α * p w + (1 - α) * q w := by rfl
 
 /-- Cauchy product `p · q` of two stochastic languages is a stochastic language. -/
 def cauchyProdDist (p q : StochasticLanguage A) : StochasticLanguage A where
@@ -682,8 +677,7 @@ def cauchyProdDist (p q : StochasticLanguage A) : StochasticLanguage A where
 
 @[simp]
 theorem cauchyProdDist_apply (p q : StochasticLanguage A) (w : NonemptyWord A) :
-    cauchyProdDist p q w = cauchyProd p q w := by
-  rfl
+    cauchyProdDist p q w = cauchyProd p q w := by rfl
 
 end StochasticLanguages
 
@@ -715,7 +709,8 @@ theorem l1Dist_nonneg (p q : StochasticLanguage A) : 0 ≤ l1Dist p q :=
 /-- `‖p - p‖₁ = 0`. -/
 @[simp]
 theorem l1Dist_self (p : StochasticLanguage A) : l1Dist p p = 0 := by
-  simp [l1Dist]
+  rw [l1Dist_eq p p]
+  simp
 
 /-- Symmetry of `ℓ₁` distance. -/
 theorem l1Dist_comm (p q : StochasticLanguage A) : l1Dist p q = l1Dist q p := by
@@ -793,8 +788,7 @@ noncomputable def tailMass (p : StochasticLanguage A) (θ : ℕ) : ℝ :=
 
 /-- Unfolding identity for `tailMass`. -/
 theorem tailMass_eq (p : StochasticLanguage A) (θ : ℕ) :
-    tailMass p θ = ∑' w, if θ < w.length then p w else 0 := by
-  rfl
+    tailMass p θ = ∑' w, if θ < w.length then p w else 0 := by rfl
 
 /-- Tail mass `P(|w| ≥ t) = ∑_{|w| ≥ t} P(w)` for real threshold `t` (`def:subexp`). -/
 noncomputable def tailMassGe (p : StochasticLanguage A) (t : ℝ) : ℝ :=
@@ -802,8 +796,7 @@ noncomputable def tailMassGe (p : StochasticLanguage A) (t : ℝ) : ℝ :=
 
 /-- Unfolding identity for `tailMassGe`. -/
 theorem tailMassGe_eq (p : StochasticLanguage A) (t : ℝ) :
-    tailMassGe p t = ∑' w, if t ≤ (w.length : ℝ) then p w else 0 := by
-  rfl
+    tailMassGe p t = ∑' w, if t ≤ (w.length : ℝ) then p w else 0 := by rfl
 
 /-- The tail terms `if θ < w.length then p w else 0` are summable. -/
 theorem summable_tailMass (p : StochasticLanguage A) (θ : ℕ) :
@@ -834,7 +827,7 @@ theorem tailMass_anti (p : StochasticLanguage A) {θ₁ θ₂ : ℕ} (h : θ₁ 
 /-- `tailMassGe` at natural threshold `θ + 1` equals `tailMass p θ`. -/
 theorem tailMassGe_nat_succ (p : StochasticLanguage A) (θ : ℕ) :
     tailMassGe p (θ + 1 : ℕ) = tailMass p θ := by
-  unfold tailMassGe tailMass
+  rw [tailMassGe_eq p, tailMass_eq p]
   congr 1
   ext w
   have hiff : ((θ + 1 : ℕ) : ℝ) ≤ (w.length : ℝ) ↔ θ < w.length := by
@@ -860,7 +853,7 @@ noncomputable def klDivergence (p q : StochasticLanguage A) : ℝ≥0∞ :=
 /-- Self KL divergence vanishes. -/
 @[simp]
 theorem klDivergence_self (p : StochasticLanguage A) : klDivergence p p = 0 :=
-  InformationTheory.klDiv_self _
+  InformationTheory.klDiv_self p.toPMF.toMeasure
 
 /-- If `P(w) > 0` and `Q(w) = 0` for some word `w`, then `D_KL(P ‖ Q) = ∞` (`main.tex:782`). -/
 theorem klDivergence_eq_top_of_pos_of_zero [Countable A] {p q : StochasticLanguage A}

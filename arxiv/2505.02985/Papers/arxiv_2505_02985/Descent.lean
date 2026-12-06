@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 /-!
 # Conditional and Expected One-Step Descent Lemma (Lemma 2)
 
-Formalization of Section IV-B Lemma 2 (`\label{lemma:descent_nonconvex}`, lines 702–809) from
+Formalization of Section IV-B, Lemma 2 (lines 702–809) from
 `arXiv:2505.02985v1`, proved under standard Lean axioms:
 
 1. **Pointwise One-Step Smoothness Bound** (Eq. (28)): `descent_onestep_pointwise` on `PiLp 2 H`.
@@ -46,11 +46,11 @@ Formalization of Section IV-B Lemma 2 (`\label{lemma:descent_nonconvex}`, lines 
 ## Source correspondence
 
 - `nonconvex-cdc25.tex`, Section IV-B, Lemma 2
-  (`\label{lemma:descent_nonconvex}`, lines 702–809, Eqs. (23), (28)–(32)).
+  (lines 702–809, Eqs. (23), (28)–(32)).
 
 ## Formalization Notes
 
-- Lemma 2 (`\label{lemma:descent_nonconvex}`, Eq. (23) & Eq. (32), lines 702–806) sets
+- Lemma 2 (Eqs. (23) & (32), lines 702–806) sets
   $c_1 = c_\Gamma / (2 C_\Delta)$ and $c_2 = (C_\Delta^2 / c_\Gamma^2)(G^2 + \sigma^2)$ without
   the smoothness factor $L / 2$ in $c_2$ and without requiring $c_1 \le 1$. Both choices admit
   genuine $L$-smooth, bounded-gradient, non-convex counterexamples, including instantiations with
@@ -292,7 +292,7 @@ section CondExpDescent
 variable {ι : Type*} [Fintype ι] {H : ι → Type*}
   [∀ j, NormedAddCommGroup (H j)] [∀ j, InnerProductSpace ℝ (H j)]
 
-/-- **Lemma 2 (Conditional Expectation Descent Bound)** (`\label{lemma:descent_nonconvex}`,
+/-- **Lemma 2 (Conditional Expectation Descent Bound)** (Section IV-B,
 Eqs. (28)–(31), lines 751–793):
 $$\mathbb{E}\bigl[f(\theta - \eta \odot g) \mid m\bigr] \le
 f(\theta) - \sum_{j \in \iota} \eta^j \|\nabla^j f(\theta)\|^2 +
@@ -360,7 +360,7 @@ theorem condExp_descent_onestep {Ω : Type*} {m m₀ : MeasurableSpace Ω}
   linarith
 
 /-- **Lemma 2 (Conditional Expectation Descent Lemma in $(c_1, c_2)$ Form)**
-(`\label{lemma:descent_nonconvex}`, Eqs. (23) & (32), lines 702–806):
+(Section IV-B, Eqs. (23) & (32), lines 702–806):
 for $\eta^j \ge 0$, $c_1 \le 1$, and $\frac{L}{2}(G^2 + \sigma^2) \le c_2$,
 $$\mathbb{E}\bigl[f(\theta - \eta \odot g) \mid m\bigr] \le
 f(\theta) - c_1 \sum_{j \in \iota} \eta^j \|\nabla^j f(\theta)\|^2 +
@@ -390,7 +390,7 @@ theorem condExp_descent_onestep_c1_c2 {Ω : Type*} {m m₀ : MeasurableSpace Ω}
   exact hω.trans (descent_c1_c2_step (hη ω) (fun _ ↦ sq_nonneg _) hc₁ hc₂)
 
 /-- **Lemma 2 on `LayerEuclideanSpace d` from Vector-Valued Conditional Unbiasedness**
-(`\label{lemma:descent_nonconvex}`, Eqs. (28)–(31), lines 751–793): derives the conditional
+(Section IV-B, Eqs. (28)–(31), lines 751–793): derives the conditional
 descent bound directly from $\mathbb{E}[g^j \mid m] = \nabla^j f(\theta)$ a.s. via
 `condExp_inner_eq_norm_sq_of_condExp_eq`. -/
 theorem condExp_descent_onestep_layerEuclidean {Ω : Type*} {m m₀ : MeasurableSpace Ω}
@@ -478,7 +478,7 @@ theorem descent_onestep_expected (P : Measure Ω) [IsProbabilityMeasure P]
   rw [hsum1] at hmono
   linarith [mul_le_mul_of_nonneg_left hsum2 (div_nonneg hSmooth.nonneg zero_le_two)]
 
-/-- **Lemma 2 (Descent Lemma in $(c_1, c_2)$ Form)** (`\label{lemma:descent_nonconvex}`,
+/-- **Lemma 2 (Descent Lemma in $(c_1, c_2)$ Form)** (Section IV-B,
 Eq. (32), lines 799–806): valid for $\eta_t^j \ge 0$, $c_1 \le 1$, and
 $\frac{L}{2}(G^2 + \sigma^2) \le c_2$. -/
 theorem descent_onestep_c1_c2 (P : Measure Ω) [IsProbabilityMeasure P]
@@ -496,8 +496,8 @@ theorem descent_onestep_c1_c2 (P : Measure Ω) [IsProbabilityMeasure P]
     (descent_c1_c2_step hη (fun _ ↦ sq_nonneg _) hc₁ hc₂)
 
 /-- **Lemma 2 (One-Step 2SEDFOSGD Expected Descent Inequality)**
-(`\label{lemma:descent_nonconvex}`, Eqs. (23) & (32), lines 702–806, Section IV-B Lemma 2
-line 797, and Section IV-C, Theorem 3, Eqs. (34)–(37), lines 830–878):
+(Section IV-B, Eqs. (23) & (32), lines 702–806, line 797,
+and Section IV-C, Theorem 3, Eqs. (34)–(37), lines 830–878):
 $$\mathbb{E}\bigl[f(\theta^{t+1})\bigr] \le
 \mathbb{E}\bigl[f(\theta^t)\bigr] -
 c_1 \frac{c_\Delta}{C_\Gamma} \mu_t \mathbb{E}\bigl[\|\nabla f(\theta^t)\|^2\bigr] +
@@ -600,7 +600,7 @@ theorem descent_onestep_twoSedFosgdMultiLayerStep (P : Measure Ω)
   linarith
 
 /-- **Lemma 2 (One-Step 2SEDFOSGD Expected Descent from Conditional Unbiasedness)**
-(`\label{lemma:descent_nonconvex}`, lines 702–809): on `LayerEuclideanSpace d`, derives the
+(Section IV-B, lines 702–809): on `LayerEuclideanSpace d`, derives the
 exact one-step expected descent bound with $c_1 = 1$ and $c_2 = \frac{L}{2}(G^2 + \sigma^2)$
 directly from $\mathbb{E}[g^j \mid m] = \nabla^j f(\theta_{\mathrm{cur}})$ a.s. -/
 theorem descent_onestep_twoSedFosgdMultiLayerStep_of_condExp {Ω : Type*}

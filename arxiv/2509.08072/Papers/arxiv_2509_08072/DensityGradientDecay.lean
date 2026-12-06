@@ -43,13 +43,11 @@ gradient decay bounds via the relativistic velocity-ball change of variables.
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-- Section 3.3 (`\label{prop: derivative bounds for perturbed relativistic flows}`,
-  `\label{eq: derivative bound with extra decay}`, `\label{eq: L infinity derivative bound}`,
-  `\label{eq: fc wave operator formulation, density}`): Proposition 3.10, `(3.16)`--`(3.17)`.
+- Section 3.3 (Proposition 3.10, `(3.16)`--`(3.17)`, `(3.19)`).
 
 ## Formalization notes
 
-In `\label{eq: derivative bound with extra decay}` (`(3.16)`), the displayed statement writes
+In eq. `(3.16)` of Proposition 3.10, the displayed statement writes
 literal inequality $\le t^{-1}(\dots)$, whereas the proof derives $\lesssim t^{-1}(\dots)$
 (including a combinatorial factor $5$ from differentiating $\gamma_c^5$); formalized with explicit
 universal constant `20` in `integral_norm_fderiv_momentumAverage_le_inv_time`.
@@ -905,7 +903,7 @@ theorem integral_norm_fderiv_momentumAverage_le_inv_time {c : WithTop ℝ} {α �
 
 /-- Explicit positive constant governing the uniform $(1 + t)^{-4}$ spatial $L^\infty$ gradient
 decay of `momentumAverage (perturbedFlowDist c E f₀ t)` for $1 < \alpha$ and $s > 3$. -/
-@[expose] def gradDensitySupConst (α s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def gradDensitySupConst (α s : ℝ) : ℝ :=
   80 * max (∫ p : E3, TauCeti.PDE.japaneseBracket p ^ (-5 : ℝ))
     (∫ y : E3, TauCeti.PDE.japaneseBracket y ^ (-s)) * (2 + 4 * α / (α - 1)) ^ (s + 8)
 

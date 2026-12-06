@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Gol'dshtein, Yaroslav Kopylov,
    Roman Panenko, "Some Poincaré--Sobolev inequalities for differential forms",
-   arXiv:2507.05851, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
+   arXiv:2507.05851v1, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,9 +30,8 @@ import TauCeti.MeasureTheory.Measure.Haar.Lipschitz
 /-!
 # Pullback of Differential Forms by Lipschitz Maps and Right-Inverse Transfer
 
-Formalization of Section 3 (`\label{gencon}`) of Gol'dshtein, Kopylov, and Panenko,
-*Some Poincaré--Sobolev inequalities for differential forms*, `arXiv:2507.05851`
-(`GKP2025.tex`, lines 654–987):
+Formalization of Section 3 (`GKP2025.tex`, lines 654–987) of Gol'dshtein, Kopylov, and Panenko,
+*Some Poincaré--Sobolev inequalities for differential forms*, `arXiv:2507.05851v1`:
 
 1. **Pointwise pullback and Lemma 3.1 (L656–754)**: `linearPullback`, `pullbackForm`, the
    orthonormal-basis Jacobian minor expansion `pullbackForm_apply_basis`, the pointwise bound
@@ -47,7 +46,7 @@ Formalization of Section 3 (`\label{gencon}`) of Gol'dshtein, Kopylov, and Panen
    `hasDistributionalExtDerivOn_pullbackLp` (`d(β^* θ) = β^*(dθ)`), proved under standard Lean
    axioms by double Friedrichs mollification, plus `pullbackLp_mem_exactFormLp`,
    `pullbackLp_mem_closedFormLp`, and `pullbackExactLp`.
-5. **Theorem 3.1 (`\label{est_for_dom}`, L908–987)**: `transferRightInverse`,
+5. **Theorem 3.1 (`GKP2025.tex:908–987`)**: `transferRightInverse`,
    `transferRightInverseCLM`, `exists_rightInverse_of_biLipschitz`,
    `exists_rightInverseCLM_of_biLipschitz`, and the `1 ≤ k ≤ n` wrappers
    `transferRightInverseOfOneLe`, `norm_transferRightInverseOfOneLe_le`, and
@@ -55,9 +54,9 @@ Formalization of Section 3 (`\label{gencon}`) of Gol'dshtein, Kopylov, and Panen
 
 ## Source correspondence
 
-* `GKP2025.tex`, Section 3 (`\label{gencon}`, L654–987):
-  minor formula (L704–706), Lemma 3.1 (L710–754), diagram `\eqref{diag_forms}` (L775–780),
-  Lemma 3.2 (L782–884), Corollary 3.1 (L901–906), Theorem 3.1 (`\label{est_for_dom}`, L908–987).
+* `GKP2025.tex`, Section 3 (L654–987):
+  minor formula (L704–706), Lemma 3.1 (L710–754), diagram Eq. (4) (L775–780),
+  Lemma 3.2 (L782–884), Corollary 3.1 (L901–906), Theorem 3.1 (L908–987).
 -/
 
 public section
@@ -78,7 +77,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- Fiberwise pullback of an exterior `k`-vector `α ∈ ⋀^k E` along `L : E →L[ℝ] E`,
 transported across `TauCeti.alternatingFormEquiv`. -/
-@[expose] def linearPullback (k : ℕ) (L : E →L[ℝ] E) (α : ⋀[ℝ]^k E) : ⋀[ℝ]^k E :=
+@[expose, nolint defsWithUnderscore]
+def linearPullback (k : ℕ) (L : E →L[ℝ] E) (α : ⋀[ℝ]^k E) : ⋀[ℝ]^k E :=
   (alternatingFormEquiv E k).symm ((alternatingFormEquiv E k α).compContinuousLinearMap L)
 
 @[simp] theorem alternatingFormEquiv_linearPullback (k : ℕ) (L : E →L[ℝ] E) (α : ⋀[ℝ]^k E) :
@@ -112,7 +112,8 @@ theorem linearPullback_comp (k : ℕ) (L₁ L₂ : E →L[ℝ] E) (α : ⋀[ℝ]
 
 /-- Pointwise pullback `φ^* ω` of a differential `k`-form `ω : E → ⋀^k E` along `φ : E → E`,
 defined via `fderiv ℝ φ x` (matching the classical derivative a.e. by Rademacher's theorem). -/
-@[expose] def pullbackForm (k : ℕ) (φ : E → E) (ω : E → ⋀[ℝ]^k E) (x : E) : ⋀[ℝ]^k E :=
+@[expose, nolint defsWithUnderscore]
+def pullbackForm (k : ℕ) (φ : E → E) (ω : E → ⋀[ℝ]^k E) (x : E) : ⋀[ℝ]^k E :=
   (alternatingFormEquiv E k).symm
     ((alternatingFormEquiv E k (ω (φ x))).compContinuousLinearMap (fderiv ℝ φ x))
 
@@ -496,6 +497,7 @@ private lemma exists_pullbackLp {U V : Opens E} {β α : E → E} {C C₁ : ℝ�
 /-- **Lemma 3.2 (operator construction)**: bounded linear pullback operator
 `β^* : FormLp E V k p →L[ℝ] FormLp E U k p` induced by inverse Lipschitz maps `β : U → V`,
 `α : V → U` (`1 ≤ p ≤ ∞`). -/
+@[nolint defsWithUnderscore]
 def pullbackLp {U V : Opens E} (β α : E → E) {C C₁ : ℝ≥0}
     (hβ_maps : MapsTo β U V) (hα_maps : MapsTo α V U) (hαβ : LeftInvOn α β U)
     (hβα : RightInvOn α β V) (hβ : LipschitzOnWith C β U) (hα : LipschitzOnWith C₁ α V)
@@ -590,7 +592,7 @@ theorem opNorm_pullbackLp_biLipschitz_le {U V : Opens E} (β α : E → E) {C : 
   simpa only [hexp] using
     opNorm_pullbackLp_biLipschitz_le_general β α hβ_maps hα_maps hαβ hβα hβ hα k p
 
-/-- **Functoriality (`\eqref{diag_forms}`, L775–780)**: `β^* (α^* ω) = ω` on `FormLp E U k p`. -/
+/-- **Functoriality (Eq. (4), `GKP2025.tex:775–780`)**: `β^* (α^* ω) = ω` on `FormLp E U k p`. -/
 theorem pullbackLp_comp_inv {U V : Opens E} (β α : E → E) {C C₁ : ℝ≥0}
     (hβ_maps : MapsTo β U V) (hα_maps : MapsTo α V U) (hαβ : LeftInvOn α β U)
     (hβα : RightInvOn α β V) (hβ : LipschitzOnWith C β U) (hα : LipschitzOnWith C₁ α V)
@@ -1197,7 +1199,8 @@ theorem pullbackLp_mem_closedFormLp {n k : ℕ} (hdim : Module.finrank ℝ E = n
   exact h1.congr_ae (ae_eq_refl _) (formLp_coeFn_zero U (k + 1) p)
 
 /-- Bounded linear restriction of `pullbackLp` to exact `(m + 1)`-forms. -/
-@[expose] def pullbackExactLp {n : ℕ} (hdim : Module.finrank ℝ E = n)
+@[expose, nolint defsWithUnderscore]
+def pullbackExactLp {n : ℕ} (hdim : Module.finrank ℝ E = n)
     (o : Orientation ℝ E (Fin n)) {U V : Opens E} (β α : E → E) {C C₁ : ℝ≥0}
     (hβ_maps : MapsTo β U V) (hα_maps : MapsTo α V U) (hαβ : LeftInvOn α β U)
     (hβα : RightInvOn α β V) (hβ : LipschitzOnWith C β U) (hα : LipschitzOnWith C₁ α V)
@@ -1217,7 +1220,7 @@ theorem pullbackLp_mem_closedFormLp {n k : ℕ} (hdim : Module.finrank ℝ E = n
 
 end DistributionalCommutation
 
-/-! ### 5. Theorem 3.1 (`\label{est_for_dom}`): Right-Inverse Transfer -/
+/-! ### 5. Theorem 3.1 (`GKP2025.tex:908`): Right-Inverse Transfer -/
 
 section RightInverseTransfer
 
@@ -1226,7 +1229,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- Transferred right-inverse operator `γ = β^* ∘ P ∘ α^* : B^{m+1}_p(U) →ₗ[ℝ] Ω^m_p(U)`
 (`GKP2025.tex`, L957–960). -/
-@[expose] def transferRightInverse {n : ℕ} (hdim : Module.finrank ℝ E = n)
+@[expose, nolint defsWithUnderscore]
+def transferRightInverse {n : ℕ} (hdim : Module.finrank ℝ E = n)
     (o : Orientation ℝ E (Fin n)) {U V : Opens E} (β α : E → E) {C C₁ : ℝ≥0}
     (hβ_maps : MapsTo β U V) (hα_maps : MapsTo α V U) (hαβ : LeftInvOn α β U)
     (hβα : RightInvOn α β V) (hβ : LipschitzOnWith C β U) (hα : LipschitzOnWith C₁ α V)
@@ -1339,7 +1343,7 @@ theorem norm_transferRightInverse_le {n : ℕ} (hdim : Module.finrank ℝ E = n)
             ((n - (m + 1)).factorial : ℝ))) * ‖ω.1‖ := by gcongr
     _ = _ := by rw [biLipschitz_transfer_const_eq hm C Fact.out hp_top]; ring
 
-/-- **Theorem 3.1 (`\label{est_for_dom}`, `GKP2025.tex`, L908–987)**:
+/-- **Theorem 3.1 (`GKP2025.tex:908`, `GKP2025.tex`, L908–987)**:
 a bounded right inverse `P : B^{m+1}_p(V) → Ω^m_p(V)` of `d` transfers along a `C`-bi-Lipschitz
 homeomorphism `β : U ↔ V : α` (`m + 1 ≤ n`, `1 ≤ p < ∞`) to a right inverse
 `γ : B^{m+1}_p(U) → Ω^m_p(U)` with norm bound
@@ -1364,7 +1368,8 @@ theorem exists_rightInverse_of_biLipschitz {n : ℕ} (hdim : Module.finrank ℝ 
     norm_transferRightInverse_le hdim o β α hβ_maps hα_maps hαβ hβα hβ hα hm hp_top P hM hP_bd⟩
 
 /-- Continuous linear map version of `transferRightInverse`: `γ = β^* ∘L P ∘L α^*`. -/
-@[expose] def transferRightInverseCLM {n : ℕ} (hdim : Module.finrank ℝ E = n)
+@[expose, nolint defsWithUnderscore]
+def transferRightInverseCLM {n : ℕ} (hdim : Module.finrank ℝ E = n)
     (o : Orientation ℝ E (Fin n)) {U V : Opens E} (β α : E → E) {C C₁ : ℝ≥0}
     (hβ_maps : MapsTo β U V) (hα_maps : MapsTo α V U) (hαβ : LeftInvOn α β U)
     (hβα : RightInvOn α β V) (hβ : LipschitzOnWith C β U) (hα : LipschitzOnWith C₁ α V)
@@ -1393,7 +1398,7 @@ theorem opNorm_transferRightInverseCLM_le {n : ℕ} (hdim : Module.finrank ℝ E
     norm_transferRightInverse_le hdim o β α hβ_maps hα_maps hαβ hβα hβ hα hm hp_top P.toLinearMap hM
       (fun η ↦ (P.le_opNorm η).trans (mul_le_mul_of_nonneg_right hP (norm_nonneg η))) ω
 
-/-- **Theorem 3.1 (`\label{est_for_dom}`, bounded-operator form)**: given
+/-- **Theorem 3.1 (`GKP2025.tex:908`, bounded-operator form)**: given
 `P : ExactFormLp E o V (m + 1) p →L[ℝ] FormLp E V m p` with `d ∘ P = id` and `‖P‖ ≤ M`, produces
 `γ : ExactFormLp E o U (m + 1) p →L[ℝ] FormLp E U m p` with `d ∘ γ = id` and
 `‖γ‖ ≤ M * (n - k + 1) * C ^ ((2 * (p * k + n) - p) / p) * (n! / (n - k + 1)!) ^ 2`. -/
@@ -1416,7 +1421,8 @@ theorem exists_rightInverseCLM_of_biLipschitz {n : ℕ} (hdim : Module.finrank �
 
 /-- Degree-`k` (`1 ≤ k`) wrapper for `transferRightInverse`:
 `ExactFormLp E o U k p →ₗ[ℝ] FormLp E U (k - 1) p`. -/
-@[expose] def transferRightInverseOfOneLe {n : ℕ} (hdim : Module.finrank ℝ E = n)
+@[expose, nolint defsWithUnderscore]
+def transferRightInverseOfOneLe {n : ℕ} (hdim : Module.finrank ℝ E = n)
     (o : Orientation ℝ E (Fin n)) {U V : Opens E} (β α : E → E) {C C₁ : ℝ≥0}
     (hβ_maps : MapsTo β U V) (hα_maps : MapsTo α V U) (hαβ : LeftInvOn α β U)
     (hβα : RightInvOn α β V) (hβ : LipschitzOnWith C β U) (hα : LipschitzOnWith C₁ α V)
@@ -1444,7 +1450,7 @@ theorem norm_transferRightInverseOfOneLe_le {n : ℕ} (hdim : Module.finrank ℝ
     exact norm_transferRightInverse_le hdim o β α hβ_maps hα_maps hαβ hβα hβ hα hkn hp_top P hM
       hP_bd ω
 
-/-- **Theorem 3.1 (`\label{est_for_dom}`, `1 ≤ k ≤ n` wrapper)**: for any `1 ≤ k ≤ n`,
+/-- **Theorem 3.1 (`GKP2025.tex:908`, `1 ≤ k ≤ n` wrapper)**: for any `1 ≤ k ≤ n`,
 a bounded right inverse `P : B^k_p(V) → Ω^{k-1}_p(V)` transfers along a `C`-bi-Lipschitz
 homeomorphism `β : U ↔ V : α` to a right inverse `γ : B^k_p(U) → Ω^{k-1}_p(U)` with the exact
 constant `M * (n - k + 1) * C ^ ((2 * (p * k + n) - p) / p) * (n! / (n - k + 1)!) ^ 2`. -/

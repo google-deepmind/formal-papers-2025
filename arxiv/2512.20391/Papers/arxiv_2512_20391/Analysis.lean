@@ -42,8 +42,10 @@ under standard Lean axioms:
 ## Main declarations
 
 - `Papers.arxiv_2512_20391.isCollisionFreePair_ftocpCtgState`,
+  `Papers.arxiv_2512_20391.isCollisionFreePair_ftocpCtgState_of_truncated`,
   `Papers.arxiv_2512_20391.isSwarmCollisionFree_ftocpCtgState`,
   `Papers.arxiv_2512_20391.isSwarmCollisionFree_nominalPredState_one`,
+  `Papers.arxiv_2512_20391.isSwarmCollisionFree_nominalPredState_one_of_truncated`,
   `Papers.arxiv_2512_20391.collision_avoidance`.
 - `Papers.arxiv_2512_20391.shiftedContingencyInput`,
   `Papers.arxiv_2512_20391.isSwarmCollisionFree_contingencyPos_next_step`,
@@ -61,12 +63,12 @@ under standard Lean axioms:
 ## Source correspondence
 
 In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
-- `\label{Sec:TheoreticalAnalysis}`, `\label{The:CollisionAvoidance}`:
-  `isCollisionFreePair_ftocpCtgState`, `isSwarmCollisionFree_ftocpCtgState`,
-  `isSwarmCollisionFree_nominalPredState_one`, `pairwise_disjoint_ball_nominalPredState_one`,
-  `collision_avoidance`.
-- `\label{The:RecFeasibility}`,
-  `\label{Equ:ShiftedStateSeq}`:
+- Section VI, Lemma 11 (`MultiAgentMPC_vf.tex:669-692`):
+  `isCollisionFreePair_ftocpCtgState`, `isCollisionFreePair_ftocpCtgState_of_truncated`,
+  `isSwarmCollisionFree_ftocpCtgState`, `isSwarmCollisionFree_nominalPredState_one`,
+  `isSwarmCollisionFree_nominalPredState_one_of_truncated`,
+  `pairwise_disjoint_ball_nominalPredState_one`, `collision_avoidance`.
+- Theorem 12 (`MultiAgentMPC_vf.tex:694-745`) and Eqs. (33)–(34) (`MultiAgentMPC_vf.tex:718-731`):
   `shiftedContingencyInput`, `shiftedContingencyInput_eq_ftocpCtgInput`,
   `ftocpCtgState_shiftedContingencyInput_eq_contingencyTraj`,
   `isSwarmCollisionFree_contingencyPos_next_step`,
@@ -74,18 +76,19 @@ In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
   `isFeasibleCMCBranch3b_shiftedContingencyInput`, `exists_confirmedFTOCPTrajectory`,
   `IsCMCClosedLoopStep`, `IsCMCClosedLoopTrajectory`, `recursive_feasibility_step`,
   `recursive_feasibility`.
-- `\label{The:PlugNPlay}`:
+- Remark 13 (`MultiAgentMPC_vf.tex:747-749`):
   `isFeasibleFTOCP_subswarm`, `isConfirmedFTOCPStep_subswarm`, `plug_and_play_leave`,
   `plug_and_play_join`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` regarding the full-horizon collision-avoidance index range
-$1 \le i \le N$ (`IsFeasibleFTOCP`) required for `isSwarmCollisionFree_ftocpCtgState` and
-`recursive_feasibility`.
+$1 \le i \le N$ (`IsFeasibleFTOCP`), the `IsClosed`/`Continuous` Weierstrass minimizer-attainment
+hypotheses, and the existential confirmed-minimizer branch fallthrough convention in
+`IsCMCAlgorithmStep`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_20391
 
@@ -110,8 +113,8 @@ theorem isCollisionFreePair_ftocpCtgState {ρ aBar dt : ℝ} {S : M → Set (Fin
       (cmcPos (ftocpCtgState dt N_hat_j (s_k j) (ftocpFirstInput a_j) i)) := by
   have hp_ne : contingencyPos aBar dt (s_k m) i ≠ contingencyPos aBar dt (s_k j) i :=
     contingencyPos_ne_of_isFeasibleFTOCP hρ hfeas_m hi₁ hi₂ hmj.symm
-  have hxm := hfeas_m.2.2.2 i hi₁ hi₂ j hmj.symm
-  have hxj := hfeas_j.2.2.2 i hi₁ hi₂ m hmj
+  have hxm := (isFeasibleFTOCP_iff.mp hfeas_m).2.2.2 i hi₁ hi₂ j hmj.symm
+  have hxj := (isFeasibleFTOCP_iff.mp hfeas_j).2.2.2 i hi₁ hi₂ m hmj
   rw [ctgAvoidanceHalfSpace_def] at hxm hxj
   exact isCollisionFreePair_of_mem_bisectorHalfSpace hp_ne hxm hxj
 
@@ -124,7 +127,8 @@ theorem isSwarmCollisionFree_ftocpCtgState {ρ aBar dt : ℝ} {S : M → Set (Fi
     {i : ℕ} (hi₁ : 1 ≤ i) (hi₂ : i ≤ N) :
     IsSwarmCollisionFree ρ
       (fun m ↦ cmcPos (ftocpCtgState dt (N_hat m) (s_k m) (ftocpFirstInput (a_star m)) i)) :=
-  fun _ _ hmj ↦ isCollisionFreePair_ftocpCtgState hρ hmj hi₁ hi₂ (hfeas _) (hfeas _)
+  isSwarmCollisionFree_iff.mpr fun _ _ hmj ↦
+    isCollisionFreePair_ftocpCtgState hρ hmj hi₁ hi₂ (hfeas _) (hfeas _)
 
 /-- One-step closed-loop collision avoidance: if `0 < ρ`, `1 ≤ N`, and every agent's FTOCP is
 feasible at step `k`, then the resulting one-step states `nominalPredState dt (s_k m) (a_star m) 1`
@@ -173,6 +177,43 @@ theorem collision_avoidance {ρ aBar dt : ℝ} {S : M → Set (Fin d ⊕ Fin d �
   rw [hstep]
   exact isSwarmCollisionFree_nominalPredState_one hρ hN hfeas
 
+/-- Pairwise contingency collision avoidance over the common truncated horizon
+`1 ≤ i ≤ min N_hat_m N_hat_j + 1` under the literal truncated FTOCP constraint
+`IsFeasibleTruncatedFTOCP`. -/
+theorem isCollisionFreePair_ftocpCtgState_of_truncated {ρ aBar dt : ℝ}
+    {S : M → Set (Fin d ⊕ Fin d → ℝ)} {s_k : M → Fin d ⊕ Fin d → ℝ} {m j : M}
+    {N_hat_m N_hat_j i : ℕ} {a_m a_j : Fin N → EuclideanSpace ℝ (Fin d)}
+    (hρ : 0 < ρ) (hmj : m ≠ j) (hi₁ : 1 ≤ i) (hi₂ : i ≤ min N_hat_m N_hat_j + 1)
+    (hfeas_m : IsFeasibleTruncatedFTOCP ρ aBar dt S s_k m N_hat_m a_m)
+    (hfeas_j : IsFeasibleTruncatedFTOCP ρ aBar dt S s_k j N_hat_j a_j) :
+    IsCollisionFreePair ρ
+      (cmcPos (ftocpCtgState dt N_hat_m (s_k m) (ftocpFirstInput a_m) i))
+      (cmcPos (ftocpCtgState dt N_hat_j (s_k j) (ftocpFirstInput a_j) i)) := by
+  have hm_le : i ≤ N_hat_m + 1 := le_trans hi₂ (Nat.add_le_add_right (Nat.min_le_left _ _) 1)
+  have hj_le : i ≤ N_hat_j + 1 := le_trans hi₂ (Nat.add_le_add_right (Nat.min_le_right _ _) 1)
+  have hxm := (isFeasibleTruncatedFTOCP_iff.mp hfeas_m).2.2.2 i hi₁ hm_le j hmj.symm
+  have hxj := (isFeasibleTruncatedFTOCP_iff.mp hfeas_j).2.2.2 i hi₁ hj_le m hmj
+  rw [ctgAvoidanceHalfSpace_def] at hxm hxj
+  have hp_ne : contingencyPos aBar dt (s_k m) i ≠ contingencyPos aBar dt (s_k j) i :=
+    ne_of_mem_bisectorHalfSpace_of_pos hρ hxm
+  exact isCollisionFreePair_of_mem_bisectorHalfSpace hp_ne hxm hxj
+
+/-- One-step closed-loop collision avoidance (Lemma 11(a)) under literal Eq. (26h): even under
+`IsFeasibleTruncatedFTOCP`, the one-step states `nominalPredState dt (s_k m) (a_star m) 1` are
+swarm-wide collision-free (`0 < ρ`), whereas multi-step contingency separation (Lemma 11(b)) and
+recursive feasibility (Theorem 12) require `IsFeasibleFTOCP`. -/
+theorem isSwarmCollisionFree_nominalPredState_one_of_truncated {ρ aBar dt : ℝ}
+    {S : M → Set (Fin d ⊕ Fin d → ℝ)} {s_k : M → Fin d ⊕ Fin d → ℝ} {N_hat : M → ℕ}
+    {a_star : M → Fin N → EuclideanSpace ℝ (Fin d)} (hρ : 0 < ρ)
+    (hfeas : ∀ m : M, IsFeasibleTruncatedFTOCP ρ aBar dt S s_k m (N_hat m) (a_star m)) :
+    IsSwarmCollisionFree ρ (fun m ↦ cmcPos (nominalPredState dt (s_k m) (a_star m) 1)) := by
+  rw [isSwarmCollisionFree_iff]
+  intro m j hmj
+  rw [nominalPredState_one_eq_ftocpCtgState_one dt (N_hat m),
+    nominalPredState_one_eq_ftocpCtgState_one dt (N_hat j)]
+  exact isCollisionFreePair_ftocpCtgState_of_truncated hρ hmj le_rfl (by omega)
+    (hfeas m) (hfeas j)
+
 end CollisionAvoidance
 
 /-! ### Shifted contingency candidate and recursive feasibility -/
@@ -182,12 +223,13 @@ variable {M : Type*} {d N : ℕ}
 
 /-- Canonical contingency acceleration sequence sampled over `Fin N` from state `s`, serving as the
 time-shifted candidate nominal control sequence in the recursive-feasibility construction. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedContingencyInput (aBar dt : ℝ) (s : Fin d ⊕ Fin d → ℝ) (l : Fin N) :
     EuclideanSpace ℝ (Fin d) :=
   contingencyAccel aBar dt (cmcVel s) l.1
 
 theorem shiftedContingencyInput_def (aBar dt : ℝ) (s : Fin d ⊕ Fin d → ℝ) (l : Fin N) :
-    shiftedContingencyInput aBar dt s l = contingencyAccel aBar dt (cmcVel s) l.1 := rfl
+    shiftedContingencyInput aBar dt s l = contingencyAccel aBar dt (cmcVel s) l.1 := by rfl
 
 @[simp, grind =]
 lemma shiftedContingencyInput_of_vel_eq_zero (aBar dt : ℝ) {s : Fin d ⊕ Fin d → ℝ}
@@ -254,6 +296,7 @@ theorem isSwarmCollisionFree_contingencyPos_next_step {ρ aBar dt : ℝ}
     (hhor : ∀ m : M, N_hat m + 1 ≤ N) (r : ℕ) :
     IsSwarmCollisionFree ρ
       (fun m ↦ contingencyPos aBar dt (nominalPredState dt (s_k m) (a_star m) 1) r) := by
+  rw [isSwarmCollisionFree_iff]
   intro m j hmj
   have hN : 1 ≤ N := le_trans (Nat.succ_le_succ (Nat.zero_le _)) (hhor m)
   set idx := min (r + 1) N
@@ -263,17 +306,17 @@ theorem isSwarmCollisionFree_contingencyPos_next_step {ρ aBar dt : ℝ}
       contingencyPos aBar dt (nominalPredState dt (s_k q) (a_star q) 1) r =
         cmcPos (ftocpCtgState dt (N_hat q) (s_k q) (ftocpFirstInput (a_star q)) idx) := by
     intro q
-    rw [contingencyPos_def,
-      ← ftocpCtgState_succ_eq_contingencyTraj_of_isConfirmedHorizon ha hdt (hconf q).2 r]
+    rw [contingencyPos_def, ← ftocpCtgState_succ_eq_contingencyTraj_of_isConfirmedHorizon ha hdt
+      (isConfirmedFTOCPStep_iff.mp (hconf q)).2 r]
     by_cases hr : r + 1 ≤ N
     · simp [idx, Nat.min_eq_left hr]
     · have hNq : N_hat q + 1 ≤ N := hhor q
       have hNr : N ≤ r + 1 := by omega
       simp only [idx, Nat.min_eq_right hNr]
       rw [ftocpCtgState_eq_of_succ_le dt (hNq.trans hNr), ftocpCtgState_eq_of_succ_le dt hNq]
-  dsimp only
   rw [hpos_eq m, hpos_eq j]
-  exact isCollisionFreePair_ftocpCtgState hρ hmj hidx₁ hidx₂ (hconf m).1 (hconf j).1
+  exact isCollisionFreePair_ftocpCtgState hρ hmj hidx₁ hidx₂
+    (isConfirmedFTOCPStep_iff.mp (hconf m)).1 (isConfirmedFTOCPStep_iff.mp (hconf j)).1
 
 /-- Feasibility of `shiftedContingencyInput` in Branch (3c) at step `k + 1` whenever agent `m` has
 positive next-step contingency horizon `1 ≤ contingencyHorizon aBar dt (cmcVel (s_next m))`. -/
@@ -288,26 +331,29 @@ theorem isFeasibleCMCBranch3c_shiftedContingencyInput {ρ aBar dt : ℝ}
   set s_next : M → Fin d ⊕ Fin d → ℝ := fun q ↦ nominalPredState dt (s_k q) (a_star q) 1
   set K := contingencyHorizon aBar dt (cmcVel (s_next m))
   have hN : 1 ≤ N := le_trans (Nat.succ_le_succ (Nat.zero_le _)) (hhor m)
-  have hNhat_m : N_hat m = K := (hconf m).2
+  have hconf_m := isConfirmedFTOCPStep_iff.mp (hconf m)
+  have hNhat_m : N_hat m = K := isConfirmedHorizon_iff.mp hconf_m.2
   rw [isFeasibleCMCBranch3c_iff]
-  refine ⟨⟨fun l ↦ ?_, fun i hi₁ hi₂ ↦ ?_, fun i hi₁ hi₂ ↦ ?_, fun i hi₁ _ j hjm ↦ ?_⟩, ?_⟩
+  refine ⟨isFeasibleFTOCP_iff.mpr ⟨fun l ↦ ?_, fun i hi₁ hi₂ ↦ ?_, fun i hi₁ hi₂ ↦ ?_,
+    fun i hi₁ _ j hjm ↦ ?_⟩, ?_⟩
   · exact norm_contingencyAccel_le ha hdt _ l.1
   · rw [nominalPredState_shiftedContingencyInput_eq_contingencyTraj aBar dt (s_next m) hi₂,
-      ← ftocpCtgState_succ_eq_contingencyTraj_of_isConfirmedHorizon ha hdt (hconf m).2 i]
+      ← ftocpCtgState_succ_eq_contingencyTraj_of_isConfirmedHorizon ha hdt hconf_m.2 i]
     by_cases hle : i + 1 ≤ N_hat m + 1
-    · exact (hconf m).1.2.2.1 (i + 1) (by omega) hle
+    · exact (isFeasibleFTOCP_iff.mp hconf_m.1).2.2.1 (i + 1) (by omega) hle
     · rw [ftocpCtgState_eq_of_succ_le dt (by omega)]
-      exact (hconf m).1.2.2.1 (N_hat m + 1) (by omega) le_rfl
+      exact (isFeasibleFTOCP_iff.mp hconf_m.1).2.2.1 (N_hat m + 1) (by omega) le_rfl
   · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le (show 1 ≤ i by omega)
     rw [Nat.add_comm 1 r,
       ftocpCtgState_shiftedContingencyInput_eq_contingencyTraj hdt hN hK r,
-      ← ftocpCtgState_succ_eq_contingencyTraj_of_isConfirmedHorizon ha hdt (hconf m).2 (r + 1)]
-    exact (hconf m).1.2.2.1 (r + 2) (by omega) (by omega)
+      ← ftocpCtgState_succ_eq_contingencyTraj_of_isConfirmedHorizon ha hdt hconf_m.2 (r + 1)]
+    exact (isFeasibleFTOCP_iff.mp hconf_m.1).2.2.1 (r + 2) (by omega) (by omega)
   · obtain ⟨r, rfl⟩ := Nat.exists_eq_add_of_le hi₁
     rw [Nat.add_comm 1 r,
       ftocpCtgState_shiftedContingencyInput_eq_contingencyTraj hdt hN hK r,
       ← contingencyPos_def, ctgAvoidanceHalfSpace_def, self_mem_bisectorHalfSpace_iff]
-    exact isSwarmCollisionFree_contingencyPos_next_step hρ ha hdt hconf hhor (r + 1) hjm.symm
+    exact isSwarmCollisionFree_iff.mp
+      (isSwarmCollisionFree_contingencyPos_next_step hρ ha hdt hconf hhor (r + 1)) hjm.symm
   · rw [nominalPredState_shiftedContingencyInput_eq_contingencyTraj aBar dt (s_next m) hN,
       contingencyTraj_def, cmcVel_contingencyStepTraj_of_le hdt hK hK (s_next m), norm_smul,
       Real.norm_eq_abs]
@@ -338,7 +384,8 @@ theorem isFeasibleCMCBranch3b_shiftedContingencyInput {ρ aBar dt : ℝ}
   set s_next : M → Fin d ⊕ Fin d → ℝ := fun q ↦ nominalPredState dt (s_k q) (a_star q) 1
   have hN : 1 ≤ N := le_trans (Nat.succ_le_succ (Nat.zero_le _)) (hhor m)
   have hv0 : cmcVel (s_next m) = 0 := (contingencyHorizon_eq_zero_iff ha hdt _).mp hK0
-  have hs_mem : s_next m ∈ S m := (hconf m).1.2.1 1 le_rfl hN
+  have hs_mem : s_next m ∈ S m :=
+    (isFeasibleFTOCP_iff.mp (isConfirmedFTOCPStep_iff.mp (hconf m)).1).2.1 1 le_rfl hN
   have hstat_traj : ∀ i : ℕ, contingencyTraj aBar dt (s_next m) i = s_next m := fun i ↦ by
     rw [contingencyTraj_def, hK0, contingencyStepTraj_zero_horizon_of_vel_eq_zero dt hv0 i]
   have hstat_ctg : ∀ i : ℕ, ftocpCtgState dt 0 (s_next m) 0 i = s_next m := fun i ↦ by
@@ -356,13 +403,15 @@ theorem isFeasibleCMCBranch3b_shiftedContingencyInput {ρ aBar dt : ℝ}
     rw [← shiftedContingencyInput_of_vel_eq_zero (N := N) aBar dt hv0,
       nominalPredState_shiftedContingencyInput_eq_contingencyTraj aBar dt (s_next m) hi,
       hstat_traj i]
-  refine ⟨⟨fun _ ↦ by simp [ha.le], fun i _ hi₂ ↦ by rw [hnom0 i hi₂]; exact hs_mem,
+  refine ⟨isFeasibleFTOCP_iff.mpr ⟨fun _ ↦ by simp [ha.le],
+    fun i _ hi₂ ↦ by rw [hnom0 i hi₂]; exact hs_mem,
     fun i hi₁ hi₂ ↦ by omega, fun i _ _ j hjm ↦ ?_⟩, ?_⟩
   · rw [hfirst0, hstat_ctg i, ctgAvoidanceHalfSpace_def]
     have hpos_m : cmcPos (s_next m) = contingencyPos aBar dt (s_next m) i := by
       rw [contingencyPos_def, hstat_traj i]
     rw [hpos_m, self_mem_bisectorHalfSpace_iff]
-    exact isSwarmCollisionFree_contingencyPos_next_step hρ ha hdt hconf hhor i hjm.symm
+    exact isSwarmCollisionFree_iff.mp
+      (isSwarmCollisionFree_contingencyPos_next_step hρ ha hdt hconf hhor i) hjm.symm
   · rw [hnom0 1 hN, hv0]; simp
 
 /-- Pure FTOCP one-step recursive feasibility (requiring neither closedness of `S` nor any cost
@@ -380,24 +429,26 @@ theorem exists_isConfirmedFTOCPStep_next_step {ρ vBar aBar dt : ℝ}
         N_hat' a' := by
   have hN1 : 1 ≤ N := le_trans (Nat.succ_le_succ (Nat.zero_le _)) hN
   have hhor : ∀ q : M, N_hat q + 1 ≤ N := fun q ↦ by
-    have hmem : nominalPredState dt (s_k q) (a_star q) 1 ∈ S q := (hconf q).1.2.1 1 le_rfl hN1
+    have hconf_q := isConfirmedFTOCPStep_iff.mp (hconf q)
+    have hmem : nominalPredState dt (s_k q) (a_star q) 1 ∈ S q :=
+      (isFeasibleFTOCP_iff.mp hconf_q.1).2.1 1 le_rfl hN1
     have hle := contingencyHorizon_le_maxContingencyHorizon ha hdt (hvel q _ hmem)
-    rw [← (hconf q).2] at hle
+    rw [← isConfirmedHorizon_iff.mp hconf_q.2] at hle
     exact (Nat.add_le_add_right hle 1).trans hN
   set s_next : M → Fin d ⊕ Fin d → ℝ := fun q ↦ nominalPredState dt (s_k q) (a_star q) 1
   rcases Nat.eq_zero_or_pos (contingencyHorizon aBar dt (cmcVel (s_next m))) with hK0 | hKpos
   · have hb := isFeasibleCMCBranch3b_shiftedContingencyInput hρ ha hdt hconf hhor hK0
     have hc := (isConfirmedHorizon_of_branch3b_zero hK0 hb).2
     rw [isFeasibleCMCBranch3b_def, hK0] at hb
-    exact ⟨0, shiftedContingencyInput aBar dt (s_next m), hb.1, hc⟩
+    exact ⟨0, shiftedContingencyInput aBar dt (s_next m), isConfirmedFTOCPStep_iff.mpr ⟨hb.1, hc⟩⟩
   · have hc := isFeasibleCMCBranch3c_shiftedContingencyInput hρ ha hdt hconf hhor hKpos
     have hfirst_le : ‖ftocpFirstInput (shiftedContingencyInput (N := N) aBar dt (s_next m))‖ ≤
         aBar := by
       rw [ftocpFirstInput_of_pos hN1]
       exact norm_contingencyAccel_le ha hdt _ 0
     rw [isFeasibleCMCBranch3c_def] at hc
-    exact ⟨_, shiftedContingencyInput aBar dt (s_next m), hc.1,
-      isConfirmedHorizon_of_branch3c ha hdt hKpos hfirst_le hc.2⟩
+    exact ⟨_, shiftedContingencyInput aBar dt (s_next m), isConfirmedFTOCPStep_iff.mpr
+      ⟨hc.1, isConfirmedHorizon_of_branch3c ha hdt hKpos hfirst_le hc.2⟩⟩
 
 /-- Pure FTOCP infinite-horizon recursive feasibility: if every agent has a confirmed feasible
 FTOCP step at `k = 0`, then there exists an infinite closed-loop trajectory `(s, N_hat, a)` from
@@ -435,11 +486,14 @@ theorem exists_confirmedFTOCPTrajectory {ρ vBar aBar dt : ℝ} {S : M → Set (
   refine ⟨fun k ↦ (seq k).1, fun k m ↦ chooseN (seq k) m, fun k m ↦ chooseA (seq k) m,
     rfl, fun k m ↦ hchoose (seq k) m, fun k m ↦ ?_, fun k m ↦ ?_, fun k ↦ ?_⟩
   · exact nominalPredState_one dt ((seq k).1 m) (chooseA (seq k) m)
-  · exact (hchoose (seq k) m).1.2.1 1 le_rfl hN1
-  · exact isSwarmCollisionFree_nominalPredState_one hρ hN1 fun m ↦ (hchoose (seq k) m).1
+  · exact (isFeasibleFTOCP_iff.mp (isConfirmedFTOCPStep_iff.mp (hchoose (seq k) m)).1).2.1 1
+      le_rfl hN1
+  · exact isSwarmCollisionFree_nominalPredState_one hρ hN1
+      fun m ↦ (isConfirmedFTOCPStep_iff.mp (hchoose (seq k) m)).1
 
 /-- One-step closed-loop CMC transition from swarm state `s_k` to `s_next` under optimal CMC
 cascade decisions `a_star`. -/
+@[nolint defsWithUnderscore]
 def IsCMCClosedLoopStep (ρ aBar dt : ℝ) (N_tilde : ℕ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k s_next : M → Fin d ⊕ Fin d → ℝ)
     (cost_k : M → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
@@ -455,7 +509,7 @@ theorem isCMCClosedLoopStep_def (ρ aBar dt : ℝ) (N_tilde : ℕ) (S : M → Se
     IsCMCClosedLoopStep ρ aBar dt N_tilde S s_k s_next cost_k a_star =
       ((∀ m : M, IsCMCAlgorithmStep ρ aBar dt N_tilde S s_k m (cost_k m) (a_star m)) ∧
         ∀ m : M, s_next m = doubleIntegratorA d dt *ᵥ s_k m +
-          doubleIntegratorB d dt *ᵥ (ftocpFirstInput (a_star m) : Fin d → ℝ)) := rfl
+          doubleIntegratorB d dt *ᵥ (ftocpFirstInput (a_star m) : Fin d → ℝ)) := by rfl
 
 @[simp, grind =]
 lemma isCMCClosedLoopStep_iff {ρ aBar dt : ℝ} {N_tilde : ℕ} {S : M → Set (Fin d ⊕ Fin d → ℝ)}
@@ -469,6 +523,7 @@ lemma isCMCClosedLoopStep_iff {ρ aBar dt : ℝ} {N_tilde : ℕ} {S : M → Set 
 
 /-- Infinite-horizon closed-loop CMC trajectory predicate under state-dependent step objectives
 `cost k m (s k m)` (such as `ftocpObjective dt (s k m) (J k m)`). -/
+@[nolint defsWithUnderscore]
 def IsCMCClosedLoopTrajectory (ρ aBar dt : ℝ) (N_tilde : ℕ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (cost : ℕ → M → (Fin d ⊕ Fin d → ℝ) → (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (s : ℕ → M → Fin d ⊕ Fin d → ℝ)
@@ -483,7 +538,7 @@ theorem isCMCClosedLoopTrajectory_def (ρ aBar dt : ℝ) (N_tilde : ℕ)
     (a_star : ℕ → M → Fin N → EuclideanSpace ℝ (Fin d)) :
     IsCMCClosedLoopTrajectory ρ aBar dt N_tilde S cost s a_star =
       ∀ k : ℕ, IsCMCClosedLoopStep ρ aBar dt N_tilde S (s k) (s (k + 1))
-        (fun m ↦ cost k m (s k m)) (a_star k) := rfl
+        (fun m ↦ cost k m (s k m)) (a_star k) := by rfl
 
 @[simp, grind =]
 lemma isCMCClosedLoopTrajectory_iff {ρ aBar dt : ℝ} {N_tilde : ℕ}
@@ -521,11 +576,14 @@ theorem recursive_feasibility_step {ρ vBar aBar dt : ℝ} {N_tilde : ℕ}
   have hhor : ∀ m : M,
       contingencyHorizon aBar dt (cmcVel (nominalPredState dt (s_k m) (a_star m) 1)) + 1 ≤ N := by
     intro m
-    have hmem : nominalPredState dt (s_k m) (a_star m) 1 ∈ S m := (hconf m).1.2.1 1 le_rfl hN1
+    have hmem : nominalPredState dt (s_k m) (a_star m) 1 ∈ S m :=
+      (isFeasibleFTOCP_iff.mp (isConfirmedFTOCPStep_iff.mp (hconf m)).1).2.1 1 le_rfl hN1
     exact (Nat.add_le_add_right (contingencyHorizon_le_maxContingencyHorizon ha hdt
       (hvel m _ hmem)) 1).trans hN
-  refine ⟨fun m ↦ (hconf m).1.2.1 1 le_rfl hN1,
-    isSwarmCollisionFree_nominalPredState_one hρ hN1 (fun m ↦ (hconf m).1), fun m ↦ ?_⟩
+  refine ⟨fun m ↦
+      (isFeasibleFTOCP_iff.mp (isConfirmedFTOCPStep_iff.mp (hconf m)).1).2.1 1 le_rfl hN1,
+    isSwarmCollisionFree_nominalPredState_one hρ hN1
+      (fun m ↦ (isConfirmedFTOCPStep_iff.mp (hconf m)).1), fun m ↦ ?_⟩
   refine exists_isCMCAlgorithmStep N_tilde (hS m) (hcost_next m) ?_
   rcases Nat.eq_zero_or_pos
       (contingencyHorizon aBar dt (cmcVel (nominalPredState dt (s_k m) (a_star m) 1))) with
@@ -582,7 +640,7 @@ theorem recursive_feasibility {ρ vBar aBar dt : ℝ} {N_tilde : ℕ}
       subst hs₀
       refine ⟨h₀, fun m ↦ ?_, fun k hk₁ hk₂ ↦ by omega⟩
       obtain ⟨a₀, ha₀⟩ := h₀ m
-      exact ⟨_, a₀, (ha₀.isConfirmedFTOCPStep ha hdt).1⟩
+      exact ⟨_, a₀, (isConfirmedFTOCPStep_iff.mp (ha₀.isConfirmedFTOCPStep ha hdt)).1⟩
     | succ K ih =>
       have hlast : IsCMCClosedLoopStep ρ aBar dt N_tilde S (s K) (s (K + 1))
           (fun m ↦ cost K m (s K m)) (a_star K) := hsteps K (Nat.lt_succ_self K)
@@ -592,7 +650,7 @@ theorem recursive_feasibility {ρ vBar aBar dt : ℝ} {N_tilde : ℕ}
       have hprev := ih fun k hk ↦ hsteps k (Nat.lt_succ_of_lt hk)
       refine ⟨hcmc_next, fun m ↦ ?_, fun k hk₁ hk₂ ↦ ?_⟩
       · obtain ⟨a_next, ha_next⟩ := hcmc_next m
-        exact ⟨_, a_next, (ha_next.isConfirmedFTOCPStep ha hdt).1⟩
+        exact ⟨_, a_next, (isConfirmedFTOCPStep_iff.mp (ha_next.isConfirmedFTOCPStep ha hdt)).1⟩
       · rcases eq_or_lt_of_le hk₂ with rfl | hlt
         · exact ⟨hmem_next, hcf_next⟩
         · exact hprev.2.2 k hk₁ (Nat.lt_succ_iff.mp hlt)
@@ -665,8 +723,9 @@ theorem isFeasibleFTOCP_subswarm {M M' : Type*} {ρ aBar dt : ℝ}
     {S : M → Set (Fin d ⊕ Fin d → ℝ)} {s_k : M → Fin d ⊕ Fin d → ℝ} {ι : M' → M}
     (hι : Function.Injective ι) {m' : M'} {N_hat : ℕ} {a : Fin N → EuclideanSpace ℝ (Fin d)}
     (hfeas : IsFeasibleFTOCP ρ aBar dt S s_k (ι m') N_hat a) :
-    IsFeasibleFTOCP ρ aBar dt (S ∘ ι) (s_k ∘ ι) m' N_hat a :=
-  ⟨hfeas.1, hfeas.2.1, hfeas.2.2.1,
+    IsFeasibleFTOCP ρ aBar dt (S ∘ ι) (s_k ∘ ι) m' N_hat a := by
+  rw [isFeasibleFTOCP_iff] at hfeas ⊢
+  exact ⟨hfeas.1, hfeas.2.1, hfeas.2.2.1,
     fun i hi₁ hi₂ j' hj' ↦ hfeas.2.2.2 i hi₁ hi₂ (ι j') (fun heq ↦ hj' (hι heq))⟩
 
 /-- Sub-swarm monotonicity of `IsConfirmedFTOCPStep` under an injective sub-swarm embedding `ι`. -/
@@ -674,8 +733,9 @@ theorem isConfirmedFTOCPStep_subswarm {M M' : Type*} {ρ aBar dt : ℝ}
     {S : M → Set (Fin d ⊕ Fin d → ℝ)} {s_k : M → Fin d ⊕ Fin d → ℝ} {ι : M' → M}
     (hι : Function.Injective ι) {m' : M'} {N_hat : ℕ} {a : Fin N → EuclideanSpace ℝ (Fin d)}
     (hconf : IsConfirmedFTOCPStep ρ aBar dt S s_k (ι m') N_hat a) :
-    IsConfirmedFTOCPStep ρ aBar dt (S ∘ ι) (s_k ∘ ι) m' N_hat a :=
-  ⟨isFeasibleFTOCP_subswarm hι hconf.1, hconf.2⟩
+    IsConfirmedFTOCPStep ρ aBar dt (S ∘ ι) (s_k ∘ ι) m' N_hat a := by
+  rw [isConfirmedFTOCPStep_iff] at hconf ⊢
+  exact ⟨isFeasibleFTOCP_subswarm hι hconf.1, hconf.2⟩
 
 /-- Plug-and-play agent removal: if a swarm `M` admits confirmed feasible FTOCP steps at the moment
 a subset of agents leaves (retaining injective sub-swarm `ι : M' → M`), then after that step every
@@ -702,9 +762,10 @@ theorem plug_and_play_leave {M M' : Type*} {ρ vBar aBar dt : ℝ} {N_tilde : �
       IsConfirmedFTOCPStep ρ aBar dt (S ∘ ι) (s_k ∘ ι) m' (N_hat (ι m')) (a_star (ι m')) :=
     fun m' ↦ isConfirmedFTOCPStep_subswarm hι (hconf m')
   have hhor_sub : ∀ m' : M', N_hat (ι m') + 1 ≤ N := fun m' ↦ by
-    have hmem := (hconf_sub m').1.2.1 1 le_rfl hN1
+    have hconf_m' := isConfirmedFTOCPStep_iff.mp (hconf_sub m')
+    have hmem := (isFeasibleFTOCP_iff.mp hconf_m'.1).2.1 1 le_rfl hN1
     have hle := contingencyHorizon_le_maxContingencyHorizon ha hdt (hvel m' _ hmem)
-    rw [← (hconf_sub m').2] at hle
+    rw [← isConfirmedHorizon_iff.mp hconf_m'.2] at hle
     exact (Nat.add_le_add_right hle 1).trans hN
   set s₀' : M' → Fin d ⊕ Fin d → ℝ :=
     fun q ↦ nominalPredState dt (s_k (ι q)) (a_star (ι q)) 1

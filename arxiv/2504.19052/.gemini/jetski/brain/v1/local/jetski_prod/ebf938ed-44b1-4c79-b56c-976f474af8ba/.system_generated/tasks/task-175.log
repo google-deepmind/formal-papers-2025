@@ -1,0 +1,21 @@
+✔ [9716/9752] Built Papers.arxiv_2504_19052.SmartAndGuzman (13s)
+✖ [9720/9752] Building Papers.arxiv_2504_19052.KPellIdentities (30s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2504_19052/KPellIdentities.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2504_19052/KPellIdentities.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2504_19052/KPellIdentities.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2504_19052/KPellIdentities.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2504_19052/KPellIdentities.setup.json --json
+error: Papers/arxiv_2504_19052/KPellIdentities.lean:756:27: This simp argument is unused:
+  Nat.reduceSub
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [pow_one, Real.goldenRatio]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2504_19052/KPellIdentities.lean:756:42: This simp argument is unused:
+  pow_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Nat.reduceSub, Real.goldenRatio]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [9730/9752] Built Papers.arxiv_2504_19052.LogCertConstants (18s)
+Some required targets logged failures:
+- Papers.arxiv_2504_19052.KPellIdentities
+error: build failed

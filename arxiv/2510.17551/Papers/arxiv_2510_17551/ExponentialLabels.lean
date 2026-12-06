@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Exponential Exact Tissue Label Frontier
 
-Section 6 (Subsection 6.3, Proposition `prop:exponential-labels`) of Benjamin Marsh, *The
+Section 5 (Subsection 5.4, Proposition `prop:exponential-labels`) of Benjamin Marsh, *The
 Algorithmic Geometry of Decompression Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Main declarations
@@ -46,14 +46,14 @@ Algorithmic Geometry of Decompression Schedules* (`arXiv:2510.17551`), under sta
 
 ## Source correspondence
 
-* `main.tex`: Section 6.3 (`prop:exponential-labels`).
+* `main.tex`: Section 5.4 (`prop:exponential-labels`).
 
 ## Formalization notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology
@@ -66,7 +66,7 @@ section ExponentialLabels
 
 /-- One-compartment pure-oxygen `DecompressionModel Unit` (`F_I = 0`, `τ = 1`, `P^0 = 1`,
 `z_start = 1`, `z_exit = 1/4`, `ż_max = 1`, `M_0(z) = 2 + z`, `Ψ(P) = P 0`). -/
-@[reducible] noncomputable def expFrontierModel : DecompressionModel Unit where
+@[expose, reducible] noncomputable def expFrontierModel : DecompressionModel Unit where
   pSurf := 1
   hpSurf := zero_lt_one
   gamma := 1
@@ -128,7 +128,7 @@ section ExponentialLabels
 theorem expFrontierModel_n : expFrontierModel.n = 1 := rfl
 
 /-- Stop depth schedule `z_0 = 1`, `z_{k+1} = 1/2 + (m - k)/(2(m+1))`, `z_{m+1} = 0`. -/
-noncomputable def expStopDepth (m : ℕ) : Fin (m + 2) → ℝ
+@[expose] noncomputable def expStopDepth (m : ℕ) : Fin (m + 2) → ℝ
   | ⟨0, _⟩ => 1
   | ⟨k + 1, _⟩ =>
       if k < m then 1 / 2 + ((m - k : ℕ) : ℝ) / (2 * ((m + 1 : ℕ) : ℝ)) else 0
@@ -165,7 +165,7 @@ theorem expStopDepth_anti (m : ℕ) (j : Fin (m + 1)) :
 
 /-- Concrete `m`-stop `MenuInstance expFrontierModel` with menus `{0}` at `z_0 = 1` and
 `{0, 2^{-(k+1)}}` at stops `k = 0, ..., m - 1`. -/
-@[reducible] noncomputable def expFrontierMenu (m : ℕ) : MenuInstance expFrontierModel where
+@[expose, reducible] noncomputable def expFrontierMenu (m : ℕ) : MenuInstance expFrontierModel where
   mDepths := m + 1
   z := expStopDepth m
   hz_range := expStopDepth_range m

@@ -98,6 +98,7 @@ namespace Papers.arxiv_2502_17215
 
 /-- Multivariate co-copula Rényi inaccuracy:
 `CoCRI_γ(μ, ν) = ψ(γ) log ∫_{[0, 1]^d} C^*_μ(u) {C^*_ν(G(F⁻¹(u)))}^{γ - 1} du`. -/
+@[nolint defsWithUnderscore]
 def coCri {d : ℕ} (γ : ℝ) (μ ν : Measure (Fin d → ℝ)) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] [∀ i : Fin d, NullSingletonClass (μ.map (fun x ↦ x i))]
     [∀ i : Fin d, NullSingletonClass (ν.map (fun x ↦ x i))] : ℝ :=
@@ -113,6 +114,7 @@ theorem coCri_def {d : ℕ} (γ : ℝ) (μ ν : Measure (Fin d → ℝ)) [IsProb
         (fun i ↦ cdfUnit (ν.map fun y ↦ y i) ((μ.map fun y ↦ y i).quantile (u i)))) := (rfl)
 
 /-- Multivariate co-copula Rényi entropy `CoCRE_γ(μ) = ψ(γ) log ∫ (C^*_μ(u))^γ du`. -/
+@[nolint defsWithUnderscore]
 def coCre {d : ℕ} (γ : ℝ) (μ : Measure (Fin d → ℝ)) [IsProbabilityMeasure μ]
     [∀ i : Fin d, NullSingletonClass (μ.map (fun x ↦ x i))] : ℝ :=
   cubeRenyiInaccuracy γ (coCopula (multivariateSklarCopula μ))
@@ -125,6 +127,7 @@ theorem coCre_def {d : ℕ} (γ : ℝ) (μ : Measure (Fin d → ℝ)) [IsProbabi
 
 /-- Multivariate dual copula Rényi inaccuracy:
 `DCRI_γ(μ, ν) = ψ(γ) log ∫_{[0, 1]^d} C̃_μ(u) {C̃_ν(G(F⁻¹(u)))}^{γ - 1} du`. -/
+@[nolint defsWithUnderscore]
 def dcri {d : ℕ} (γ : ℝ) (μ ν : Measure (Fin d → ℝ)) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] [∀ i : Fin d, NullSingletonClass (μ.map (fun x ↦ x i))]
     [∀ i : Fin d, NullSingletonClass (ν.map (fun x ↦ x i))] : ℝ :=
@@ -140,6 +143,7 @@ theorem dcri_def {d : ℕ} (γ : ℝ) (μ ν : Measure (Fin d → ℝ)) [IsProba
         (fun i ↦ cdfUnit (ν.map fun y ↦ y i) ((μ.map fun y ↦ y i).quantile (u i)))) := (rfl)
 
 /-- Multivariate dual copula Rényi entropy `DCRE_γ(μ) = ψ(γ) log ∫ (C̃_μ(u))^γ du`. -/
+@[nolint defsWithUnderscore]
 def dcre {d : ℕ} (γ : ℝ) (μ : Measure (Fin d → ℝ)) [IsProbabilityMeasure μ]
     [∀ i : Fin d, NullSingletonClass (μ.map (fun x ↦ x i))] : ℝ :=
   cubeRenyiInaccuracy γ (dualCopula (multivariateSklarCopula μ))
@@ -272,7 +276,7 @@ theorem integrable_dcri_of_one_lt {d : ℕ} {γ : ℝ} (hγ : 1 < γ)
 
 /-- Strict Laplace generator of the Joe copula family (`θ ≥ 1`):
 `ψ_θ(s) = 1 - (1 - e^{-s})^{1/θ}`. -/
-def joeGen (θ s : ℝ) : ℝ := 1 - (1 - Real.exp (-s)) ^ (1 / θ)
+@[nolint defsWithUnderscore] def joeGen (θ s : ℝ) : ℝ := 1 - (1 - Real.exp (-s)) ^ (1 / θ)
 
 theorem joeGen_def (θ s : ℝ) : joeGen θ s = 1 - (1 - Real.exp (-s)) ^ (1 / θ) := (rfl)
 
@@ -361,7 +365,7 @@ private lemma strictLaplaceInv_joeGen {θ : ℝ} (hθ : 1 ≤ θ) {u : ℝ} (hu 
 
 /-- Bivariate Joe copula (`θ ≥ 1`):
 `C^{Joe}_θ(u, v) = 1 - (1 - [1 - (1 - u)^θ] [1 - (1 - v)^θ])^{1/θ}`. -/
-def joeCopula2 (θ : ℝ) (hθ : 1 ≤ θ) : MultivariateCopula 2 :=
+@[nolint defsWithUnderscore] def joeCopula2 (θ : ℝ) (hθ : 1 ≤ θ) : MultivariateCopula 2 :=
   MultivariateCopula.equivBivariate.symm
     (Copula.ofStrictLaplace (joeGen θ) (isStrictLaplaceGenerator_joeGen hθ))
 

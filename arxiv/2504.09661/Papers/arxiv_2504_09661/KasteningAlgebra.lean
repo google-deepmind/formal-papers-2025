@@ -50,7 +50,7 @@ solution:
   $\prod_{\nu=1}^{n-1} \exp(2b J^\pm_{2\nu+1, 2\nu})$ (present in line 5193).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -160,7 +160,7 @@ noncomputable def kastJ (n : ℕ) (α β : Fin (2 * n)) : QubitSpace n →ₗ[�
 /-- Definitional expansion of `kastJ`. -/
 theorem kastJ_def (n : ℕ) (α β : Fin (2 * n)) :
     kastJ n α β =
-      -(I / 4) • (kaufmanGamma n α * kaufmanGamma n β - kaufmanGamma n β * kaufmanGamma n α) :=
+      -(I / 4) • (kaufmanGamma n α * kaufmanGamma n β - kaufmanGamma n β * kaufmanGamma n α) := by
   rfl
 
 /-- Antisymmetry $J_{\alpha\beta} = -J_{\beta\alpha}$ (L5112). -/
@@ -208,7 +208,7 @@ noncomputable def kastJProj (n : ℕ) (s : Bool) (α β : Fin (2 * n)) :
 
 /-- Definitional expansion of `kastJProj`. -/
 theorem kastJProj_def (n : ℕ) (s : Bool) (α β : Fin (2 * n)) :
-    kastJProj n s α β = kaufmanProj n s * kastJ n α β :=
+    kastJProj n s α β = kaufmanProj n s * kastJ n α β := by
   rfl
 
 /-- Antisymmetry $J^\pm_{\alpha\beta} = -J^\pm_{\beta\alpha}$ (L5112). -/
@@ -518,7 +518,7 @@ noncomputable def kastExpJ (n : ℕ) (α β : Fin (2 * n)) (θ : ℂ) :
 
 /-- Definitional expansion of `kastExpJ`. -/
 theorem kastExpJ_def (n : ℕ) (α β : Fin (2 * n)) (θ : ℂ) :
-    kastExpJ n α β θ = if α = β then 1 else kaufmanPlaneRot n α β (-I * θ) :=
+    kastExpJ n α β θ = if α = β then 1 else kaufmanPlaneRot n α β (-I * θ) := by
   rfl
 
 /-- For $\alpha \ne \beta$, `kastExpJ n α β θ = kaufmanPlaneRot n α β (-I * θ)`. -/
@@ -567,7 +567,7 @@ noncomputable def kastExpJProj (n : ℕ) (s : Bool) (α β : Fin (2 * n)) (θ : 
 
 /-- Definitional expansion of `kastExpJProj`. -/
 theorem kastExpJProj_def (n : ℕ) (s : Bool) (α β : Fin (2 * n)) (θ : ℂ) :
-    kastExpJProj n s α β θ = kaufmanProj n (!s) + kaufmanProj n s * kastExpJ n α β θ :=
+    kastExpJProj n s α β θ = kaufmanProj n (!s) + kaufmanProj n s * kastExpJ n α β θ := by
   rfl
 
 private lemma clm_exp_idempotent_mul {n : ℕ} (P A : QubitSpace n →L[ℂ] QubitSpace n)
@@ -743,7 +743,7 @@ noncomputable def kastVaHalf (n : ℕ) (aDual : ℝ) : QubitSpace n →ₗ[ℂ] 
 theorem kastVaHalf_def (n : ℕ) (aDual : ℝ) :
     kastVaHalf n aDual =
       (List.ofFn fun r : Fin n ↦
-        kastExpJ n ⟨2 * r.val + 1, by omega⟩ ⟨2 * r.val, by omega⟩ (aDual : ℂ)).prod := rfl
+        kastExpJ n ⟨2 * r.val + 1, by omega⟩ ⟨2 * r.val, by omega⟩ (aDual : ℂ)).prod := by rfl
 
 /-- Sector-projected half-step operator
 $V_{a/2}^\pm = \prod_{r=0}^{n-1} \exp(\bar a J^\pm_{2r+1, 2r})$ (eq. 5186). -/
@@ -768,7 +768,7 @@ theorem kastVbUnproj_def (n : ℕ) (s : Bool) (b : ℝ) :
         kastExpJ n ⟨0, by omega⟩ ⟨2 * n - 1, by omega⟩ ((if s then (-2 : ℂ) else 2) * (b : ℂ)) *
           (List.ofFn fun r : Fin (n - 1) ↦
             kastExpJ n ⟨2 * (r.val + 1), by omega⟩ ⟨2 * r.val + 1, by omega⟩ (2 * (b : ℂ))).prod
-      else 1 := rfl
+      else 1 := by rfl
 
 /-- Sector-projected intra-row operator
 $V_b^\pm = \exp(\mp 2b J^\pm_{0, 2n-1}) \prod_{r=0}^{n-2} \exp(2b J^\pm_{2(r+1), 2r+1})$
@@ -798,7 +798,7 @@ noncomputable def kastVUnproj (n : ℕ) (s : Bool) (aDual b : ℝ) : QubitSpace 
 /-- Definitional formula for `kastVUnproj`. -/
 theorem kastVUnproj_def (n : ℕ) (s : Bool) (aDual b : ℝ) :
     kastVUnproj n s aDual b =
-      kastVaHalf n aDual * kastVbUnproj n s b * kastVaHalf n aDual := rfl
+      kastVaHalf n aDual * kastVbUnproj n s b * kastVaHalf n aDual := by rfl
 
 /-- Equality $V_{a/2} = \prod_{r=0}^{n-1} \exp(\frac{\bar a}{2} X_r)$ (eq. 5179). -/
 theorem kastVaHalf_eq_prod_expPauli (n : ℕ) (aDual : ℝ) :

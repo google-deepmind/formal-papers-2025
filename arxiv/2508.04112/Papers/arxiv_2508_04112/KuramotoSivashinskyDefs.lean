@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,12 +50,12 @@ under standard Lean axioms.
   `evalJetPoly_ksApproxJet_eq_three`.
 
 ## Source correspondence
-* Section 3.5 of `arXiv:2508.04112` (lines 1806–1892): `\eqref{eq:KS_limit}`,
-  `\eqref{eq:KS_hyperbolic}`, `\eqref{eq:KS_res}`.
+* Section 3.5 of `arXiv:2508.04112v2` (lines 1810–1896): Eq. (3.79),
+  Eq. (3.81), Eq. (3.84).
 
 ## Formalization notes
-* Line 1823 writes `\eta(q) := \int q_0^2 + \tau q_1^2 + \tau q_2^2 + \tau q_3^2 dx` without the
-  factor `1/2`, whereas lines 1825, 1844, and 1893 differentiate the standard `1/2`-weighted
+* Line 1827 writes `\eta(q) := \int q_0^2 + \tau q_1^2 + \tau q_2^2 + \tau q_3^2 dx` without the
+  factor `1/2`, whereas lines 1829, 1848, and 1897 differentiate the standard `1/2`-weighted
   quadratic energy `weightedQuadraticEntropy (ksWeights τ)`.
 -/
 

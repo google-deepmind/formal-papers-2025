@@ -29,10 +29,10 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Basic
 /-!
 # Conjugate Points of Left-Invariant Riemannian Metrics on the Heisenberg Group
 
-Formalization of Section 4 (`\label{prop:conj}`, lines 192–204) of Yu. Sachkov,
+Formalization of Section 4 (Proposition 1, lines 192–204) of Yu. Sachkov,
 *"Family of Riemannian problems on the Heisenberg group"* (`arXiv:2511.20491v1`): Cartesian and
 spherical Jacobian determinants of the Riemannian exponential map, non-degeneracy on
-`cartSlabSet ε = {v | |v₃| < 2π ε²}`, and **Proposition 1** (`\label{prop:conj}`) computing
+`cartSlabSet ε = {v | |v₃| < 2π ε²}`, and **Proposition 1** (*Предложение 1*) computing
 `TauCeti.Manifold.firstConjugateTime` and the conjugate point `expEpsCircle_conjTime`.
 
 ## Main declarations
@@ -71,6 +71,7 @@ namespace Papers.arxiv_2511_20491
 /-! ### 1. Jacobian Factor and Trigonometric Inequalities -/
 
 /-- Dimensionless Jacobian factor `f(θ, τ) = 2(cos τ - 1) + τ sin τ cos² θ`. -/
+@[nolint defsWithUnderscore]
 def jacobianFactor (θ τ : ℝ) : ℝ := 2 * (Real.cos τ - 1) + τ * Real.sin τ * Real.cos θ ^ 2
 
 theorem jacobianFactor_def (θ τ : ℝ) :
@@ -472,6 +473,7 @@ theorem spherical_jacobian_ne_eps_pow_four :
 /-! ### 3. Non-Degeneracy on the Slab `|v₃| < 2π ε²` and First Conjugate Time -/
 
 /-- The open Cartesian tangent slab `{v ∈ ℝ³ | |v₃| < 2π ε²}` before the first conjugate locus. -/
+@[nolint defsWithUnderscore]
 def cartSlabSet (ε : ℝ) : Set (ℝ × ℝ × ℝ) := {v | |v.2.2| < 2 * Real.pi * ε ^ 2}
 theorem cartSlabSet_def (ε : ℝ) : cartSlabSet ε = {v | |v.2.2| < 2 * Real.pi * ε ^ 2} := by rfl
 @[simp] theorem mem_cartSlabSet_iff {ε : ℝ} {v : ℝ × ℝ × ℝ} :
@@ -623,6 +625,7 @@ theorem not_injective_mfderiv_riemannianExp_heisenbergSpace_conjTime {ε : ℝ} 
   simp [hj]
 
 /-- Unit tangent vector at `0` in `HeisenbergSpace ε hε` parameterized by `(θ, φ)`. -/
+@[nolint defsWithUnderscore]
 def unitTangentVec (ε : ℝ) (hε : 0 < ε) (θ : ℝ) (φ : AddCircle (2 * Real.pi)) :
     TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (toHeisenberg ε hε 0) :=
   (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) (toHeisenberg ε hε 0)).symm (unitTangentCircle ε θ φ)

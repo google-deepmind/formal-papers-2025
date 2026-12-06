@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Wang's Nonnegative Linear-System Lemma (Lemma 3.4)
 
-Self-contained proof of Wang's lemma (`\cite[Lemma 3.4]{Wang_Nonneg}`, cited in
+Self-contained proof of Wang's lemma (Wang (Lemma 3.4), cited in
 `arXiv:2512.07373v3`, `main.tex:1795-1854`) for guaranteeing a nonnegative solution to a real
 linear system $M \delta = c^+$ from rank and submatrix-solvability conditions, formalized under
 standard Lean axioms.
@@ -43,7 +43,7 @@ standard Lean axioms.
 
 Source: E. Feliu, J. Ferrer, M. L. Telek, *Copositivity, discriminants and nonseparable signed
 supports*, `arXiv:2512.07373v3` (`main.tex:1795-1854`), citing
-`\cite[Lemma 3.4]{Wang_Nonneg}`.
+Wang (Lemma 3.4).
 
 ## Formalization notes
 
@@ -170,7 +170,7 @@ theorem exists_nonneg_of_finrank_le :
             simp only [Pi.add_apply]; linarith
           rw [hval]; exact hδ'nn k
 
-/-- **Wang's Lemma 3.4** (`\cite[Lemma 3.4]{Wang_Nonneg}`): given $M \in \mathbb{R}^{I \times
+/-- **Wang's Lemma 3.4** (Wang (Lemma 3.4)): given $M \in \mathbb{R}^{I \times
 \mathrm{Fin}\,r}$ and $c^+ \in \mathbb{R}^I$ with $\mathrm{rank}\,M > 1$,
 $\mathrm{rank}\,M_j = \mathrm{rank}\,M - 1$ for every $j$ (where $M_j$ deletes column $j$ and all
 rows where $M_{\cdot, j} \neq 0$), a real solution $M \delta_0 = c^+$, and nonnegative solutions

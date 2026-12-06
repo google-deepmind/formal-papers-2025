@@ -23,7 +23,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Lagrangian Label-Setting Dynamic Programming
 
-Section 6 (Subsection 6.3, Theorem `thm:labels`) of Benjamin Marsh, *The Algorithmic Geometry of
+Section 5 (Subsection 5.3, Theorem `thm:labels`) of Benjamin Marsh, *The Algorithmic Geometry of
 Decompression Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Main declarations
@@ -40,14 +40,14 @@ Decompression Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`: Section 6.3 (`thm:labels`).
+* `main.tex`: Section 5.3 (`thm:labels`).
 
 ## Formalization notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology
@@ -62,11 +62,11 @@ section LabelSetting
 abbrev Label (n : ℕ) := ℝ × EuclideanSpace ℝ (Fin n)
 
 /-- Componentwise dominance order on `(cost, P)` labels: `C₁ ≤ C₂ ∧ ∀ i, P₁ i ≤ P₂ i`. -/
-def LabelDominates {n : ℕ} (L₁ L₂ : Label n) : Prop :=
+@[expose] def LabelDominates {n : ℕ} (L₁ L₂ : Label n) : Prop :=
   L₁.1 ≤ L₂.1 ∧ ∀ i, L₁.2 i ≤ L₂.2 i
 
 /-- Criterion vector `Fin.cons L.1 (fun i => L.2 i) : Fin (n + 1) → ℝ` of a label `L`. -/
-def labelCriteria {n : ℕ} (L : Label n) : Fin (n + 1) → ℝ :=
+@[expose] def labelCriteria {n : ℕ} (L : Label n) : Fin (n + 1) → ℝ :=
   Fin.cons L.1 fun i => L.2 i
 
 /-- `LabelDominates L₁ L₂` coincides with `labelCriteria L₁ ≤ labelCriteria L₂` in `Pi.preorder`. -/
@@ -177,7 +177,7 @@ private lemma mem_layerActions {G : Type*} {m : DecompressionModel G}
   exact ⟨act.1, act.2, rfl⟩
 
 /-- Single-layer label transition for scalarization weight `λ`. -/
-noncomputable def MenuInstance.stepLabel {G : Type*} {m : DecompressionModel G}
+@[expose] noncomputable def MenuInstance.stepLabel {G : Type*} {m : DecompressionModel G}
     (mi : MenuInstance m) (lam : ℝ) (j : Fin mi.mDepths)
     (act : Fin (mi.gCard j) × Fin (mi.mCard j)) (L : Label m.n) : Label m.n :=
   (L.1 + mi.layerDuration j act + lam * mi.layerRunningRisk j act L.2, mi.layerFlow j act L.2)
@@ -191,7 +191,7 @@ theorem MenuInstance.stepLabel_def {G : Type*} {m : DecompressionModel G}
         mi.layerFlow j act L.2) := rfl
 
 /-- Evaluate `t` steps starting from layer `k` on label `L` along plan `π`. -/
-noncomputable def MenuInstance.evalLabelsFrom {G : Type*} {m : DecompressionModel G}
+@[expose] noncomputable def MenuInstance.evalLabelsFrom {G : Type*} {m : DecompressionModel G}
     (mi : MenuInstance m) (lam : ℝ) (π : MenuPlan mi) (k : ℕ) (L : Label m.n) : ℕ → Label m.n
   | 0 => L
   | t + 1 =>
@@ -232,7 +232,10 @@ theorem prunedLayerLabels_succ {G : Type*} {m : DecompressionModel G}
     (mi : MenuInstance m) (lam : ℝ) {k : ℕ} (hk : k < mi.mDepths) :
     prunedLayerLabels mi lam (k + 1) =
       pruneLabels (mi.expandLayer lam ⟨k, hk⟩ (prunedLayerLabels mi lam k)) := by
-  dsimp only [prunedLayerLabels]; split_ifs; rfl
+  change (if h : k < mi.mDepths then
+    pruneLabels (mi.expandLayer lam ⟨k, h⟩ (prunedLayerLabels mi lam k))
+    else prunedLayerLabels mi lam k) = _
+  simp only [hk, dite_true]
 
 /-- **Dominance pruning soundness (`thm:labels`, part 1)**: if `L₁` dominates `L₂` at layer `k`
 (`L₁.2 ∈ ODE.nonnegOrthant`) and `0 ≤ λ`, then any common suffix schedule `π` preserves dominance

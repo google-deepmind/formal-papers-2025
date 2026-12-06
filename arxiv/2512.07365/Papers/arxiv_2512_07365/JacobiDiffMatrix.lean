@@ -70,9 +70,9 @@ the pre-differentiation matrix `jacobiPreDiffMatrix` (`𝒟̃`) and differentiat
   - Lines 156–167 and 190–197:
     `jacobiPoly_three_term_iserles`, `jacobiPoly_param_shift_beta_all`,
     `jacobiPoly_param_shift_alpha_all`.
-  - Lines 201–260 (`\label{eq:2.7}`, Lemma 2.1 / `\label{eq:2.8}`):
+  - Lines 201–260 (`Eq. (2.7)`, Lemma 2.1 / `Eq. (2.8)`):
     `jacobiShiftedIntegralT` through `jacobiPreDiffMatrix_apply_zero_pochhammer`.
-  - Lines 261–317 (`\label{eq:2.10}`, and lines 309–317):
+  - Lines 261–317 (`Eq. (2.10)`, and lines 309–317):
     `jacobiBilateralC` through `jacobiDiffMatrix_natCast_eq_of_lt`.
 
 ## Formalization Notes
@@ -181,6 +181,7 @@ private lemma intervalIntegrable_jacobiWeight_mul_cont {α β : ℝ} (hα : -1 <
 
 /-- Shifted-`α` Jacobi weight integral
 `𝔱_m^{(α, β)} = ∫ x in (-1)..1, w_{α - 1, β}(x) * P_m^{(α, β)}(x)`. -/
+@[nolint defsWithUnderscore]
 def jacobiShiftedIntegralT (α β : ℝ) (m : ℕ) : ℝ :=
   ∫ x in (-1 : ℝ)..1, jacobiWeight (α - 1) β x * (jacobiPoly ℝ α β m).eval x
 
@@ -192,6 +193,7 @@ theorem jacobiShiftedIntegralT_def (α β : ℝ) (m : ℕ) :
 
 /-- Shifted-`β` Jacobi weight integral
 `𝔰_m^{(α, β)} = ∫ x in (-1)..1, w_{α, β - 1}(x) * P_m^{(α, β)}(x)`. -/
+@[nolint defsWithUnderscore]
 def jacobiShiftedIntegralS (α β : ℝ) (m : ℕ) : ℝ :=
   ∫ x in (-1 : ℝ)..1, jacobiWeight α (β - 1) x * (jacobiPoly ℝ α β m).eval x
 
@@ -390,6 +392,7 @@ section BilateralRecurrenceAndClosedForm
 
 /-- Lower bilateral recurrence coefficient
 `c_n = (n + α)(n + β) / ((2n + α + β)(2n + α + β + 1))` for `jacobiPreDiffMatrix`. -/
+@[nolint defsWithUnderscore]
 def jacobiBilateralC (α β : ℝ) (n : ℕ) : ℝ :=
   ((n : ℝ) + α) * ((n : ℝ) + β) /
     ((2 * (n : ℝ) + α + β) * (2 * (n : ℝ) + α + β + 1))
@@ -403,6 +406,7 @@ theorem jacobiBilateralC_def (α β : ℝ) (n : ℕ) :
 
 /-- Diagonal bilateral recurrence coefficient
 `d_n = -((α^2 - β^2) / 2) * (1 / ((2n + α + β)(2n + α + β + 2)))` for `jacobiPreDiffMatrix`. -/
+@[nolint defsWithUnderscore]
 def jacobiBilateralD (α β : ℝ) (n : ℕ) : ℝ :=
   -(α ^ 2 - β ^ 2) / 2 *
     (1 / ((2 * (n : ℝ) + α + β) * (2 * (n : ℝ) + α + β + 2)))
@@ -416,6 +420,7 @@ theorem jacobiBilateralD_def (α β : ℝ) (n : ℕ) :
 
 /-- Upper bilateral recurrence coefficient
 `e_n = (n + 1)(n + α + β + 1) / ((2n + α + β + 1)(2n + α + β + 2))` for `jacobiPreDiffMatrix`. -/
+@[nolint defsWithUnderscore]
 def jacobiBilateralE (α β : ℝ) (n : ℕ) : ℝ :=
   ((n : ℝ) + 1) * ((n : ℝ) + α + β + 1) /
     ((2 * (n : ℝ) + α + β + 1) * (2 * (n : ℝ) + α + β + 2))

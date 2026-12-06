@@ -54,7 +54,7 @@ weakening (`weaken`).
 None for the definitions and propositions in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_00498
 
@@ -98,7 +98,7 @@ variable {α : Type u}
 instance instInhabited [Inhabited α] : Inhabited (PosFormula α) := ⟨.var default⟩
 
 /-- Structural connective complexity of a positive formula `φ`. -/
-def size : PosFormula α → ℕ
+@[expose] def size : PosFormula α → ℕ
   | var _ => 1
   | and φ ψ | or φ ψ | imp φ ψ => φ.size + ψ.size + 1
 
@@ -115,7 +115,7 @@ theorem size_pos (φ : PosFormula α) : 0 < φ.size := by
   cases φ <;> simp
 
 /-- Set of propositional variables occurring in a positive formula `φ`. -/
-def vars [DecidableEq α] : PosFormula α → Finset α
+@[expose] def vars [DecidableEq α] : PosFormula α → Finset α
   | var p => {p}
   | and φ ψ | or φ ψ | imp φ ψ => φ.vars ∪ ψ.vars
 
@@ -135,7 +135,7 @@ theorem vars_nonempty [DecidableEq α] (φ : PosFormula α) : φ.vars.Nonempty :
     rcases ih with ⟨p, hp⟩; exact ⟨p, Finset.mem_union_left _ hp⟩
 
 /-- Inclusion of `PosFormula α` into connexive `Formula α`. -/
-def toFormula : PosFormula α → Formula α
+@[expose] def toFormula : PosFormula α → Formula α
   | var p => .var p
   | and φ ψ => .and φ.toFormula ψ.toFormula
   | or φ ψ => .or φ.toFormula ψ.toFormula
@@ -150,7 +150,7 @@ def toFormula : PosFormula α → Formula α
     (φ.imp ψ).toFormula = φ.toFormula.imp ψ.toFormula := rfl
 
 /-- Classical Boolean evaluation of a positive formula under `v : α → Bool`. -/
-def evalBool (v : α → Bool) : PosFormula α → Bool
+@[expose] def evalBool (v : α → Bool) : PosFormula α → Bool
   | var p => v p
   | and φ ψ => φ.evalBool v && ψ.evalBool v
   | or φ ψ => φ.evalBool v || ψ.evalBool v
@@ -174,7 +174,7 @@ variable {α : Type u}
 instance instInhabited [Inhabited α] : Inhabited (Formula α) := ⟨.var default⟩
 
 /-- Structural connective complexity of a connexive formula `φ`. -/
-def size : Formula α → ℕ
+@[expose] def size : Formula α → ℕ
   | var _ => 1
   | and φ ψ | or φ ψ | imp φ ψ => φ.size + ψ.size + 1
   | cneg φ => φ.size + 1
@@ -190,7 +190,7 @@ theorem size_pos (φ : Formula α) : 0 < φ.size := by
   cases φ <;> simp
 
 /-- Set of propositional variables occurring in a connexive formula `φ`. -/
-def vars [DecidableEq α] : Formula α → Finset α
+@[expose] def vars [DecidableEq α] : Formula α → Finset α
   | var p => {p}
   | and φ ψ | or φ ψ | imp φ ψ => φ.vars ∪ ψ.vars
   | cneg φ => φ.vars
@@ -207,7 +207,7 @@ def vars [DecidableEq α] : Formula α → Finset α
 /-- Mutual auxiliary translation `f` on `Formula α` paired with its negated translation `f (~φ)`.
 Here `Sum.inl p` represents the unnegated atom `p` and `Sum.inr p` represents its fresh companion
 atom `p'`. -/
-def fPair : Formula α → PosFormula (α ⊕ α) × PosFormula (α ⊕ α)
+@[expose] def fPair : Formula α → PosFormula (α ⊕ α) × PosFormula (α ⊕ α)
   | var p => (.var (.inl p), .var (.inr p))
   | and φ ψ =>
       let pφ := φ.fPair
@@ -228,7 +228,7 @@ def fPair : Formula α → PosFormula (α ⊕ α) × PosFormula (α ⊕ α)
 /-- Gurevich–Vorob'ev–Rautenberg translation `f : Formula α → PosFormula (α ⊕ α)` mapping
 connexive formulas over `α` to positive intuitionistic formulas over `α ⊕ α`, where `Sum.inl p`
 encodes `p` and `Sum.inr p` encodes `p'`. -/
-def fTrans (φ : Formula α) : PosFormula (α ⊕ α) := φ.fPair.1
+@[expose] def fTrans (φ : Formula α) : PosFormula (α ⊕ α) := φ.fPair.1
 
 /-- Definitional unfolding of `Formula.fTrans`. -/
 lemma fTrans_def (φ : Formula α) : φ.fTrans = φ.fPair.1 := rfl
@@ -307,7 +307,7 @@ inductive PosSeqSystem : Type
 namespace PosSeqSystem
 
 /-- Whether the Peirce rule is enabled in `L : PosSeqSystem`. -/
-def hasPeirce : PosSeqSystem → Bool
+@[expose] def hasPeirce : PosSeqSystem → Bool
   | ljPlus => false
   | ljPlusPeirce => true
 
@@ -358,12 +358,12 @@ inductive PosSeqDeriv {α : Type u} [DecidableEq α] (L : PosSeqSystem) (hasCut 
       PosSeqDeriv L hasCut (insert (.imp φ ψ) Γ) φ → PosSeqDeriv L hasCut Γ φ
 
 /-- Sequent provability `L ⊢ Γ ⇒ γ` in `PosSeqSystem`. -/
-def PosSeqProves {α : Type u} [DecidableEq α] (L : PosSeqSystem)
+@[expose] def PosSeqProves {α : Type u} [DecidableEq α] (L : PosSeqSystem)
     (Γ : Finset (PosFormula α)) (γ : PosFormula α) : Prop :=
   Nonempty (PosSeqDeriv L true Γ γ)
 
 /-- Cut-free sequent provability `L - (cut) ⊢ Γ ⇒ γ` in `PosSeqSystem`. -/
-def PosSeqCutFreeProves {α : Type u} [DecidableEq α] (L : PosSeqSystem)
+@[expose] def PosSeqCutFreeProves {α : Type u} [DecidableEq α] (L : PosSeqSystem)
     (Γ : Finset (PosFormula α)) (γ : PosFormula α) : Prop :=
   Nonempty (PosSeqDeriv L false Γ γ)
 
@@ -404,17 +404,17 @@ inductive SeqSystem : Type
 namespace SeqSystem
 
 /-- Whether the excluded middle rule `(ex-middle)` belongs to `L`. -/
-def hasExMiddle : SeqSystem → Bool
+@[expose] def hasExMiddle : SeqSystem → Bool
   | sC3 | sCN | sCNStar => true
   | sC | sMC | sMCStar => false
 
 /-- Whether the Peirce rule `(Peirce)` belongs to `L`. -/
-def hasPeirce : SeqSystem → Bool
+@[expose] def hasPeirce : SeqSystem → Bool
   | sMC | sCN => true
   | sC | sC3 | sMCStar | sCNStar => false
 
 /-- Whether the generalized excluded middle rule `(g-ex-middle)` belongs to `L`. -/
-def hasGExMiddle : SeqSystem → Bool
+@[expose] def hasGExMiddle : SeqSystem → Bool
   | sMCStar | sCNStar => true
   | sC | sC3 | sMC | sCN => false
 
@@ -521,12 +521,12 @@ inductive SeqDeriv {α : Type u} [DecidableEq α] (L : SeqSystem) (hasCut : Bool
       SeqDeriv L hasCut Γ γ
 
 /-- Sequent provability `L ⊢ Γ ⇒ γ` in the connexive sequent calculus `L`. -/
-def SeqProves {α : Type u} [DecidableEq α] (L : SeqSystem)
+@[expose] def SeqProves {α : Type u} [DecidableEq α] (L : SeqSystem)
     (Γ : Finset (Formula α)) (γ : Formula α) : Prop :=
   Nonempty (SeqDeriv L true Γ γ)
 
 /-- Cut-free sequent provability `L - (cut) ⊢ Γ ⇒ γ` in the connexive sequent calculus `L`. -/
-def SeqCutFreeProves {α : Type u} [DecidableEq α] (L : SeqSystem)
+@[expose] def SeqCutFreeProves {α : Type u} [DecidableEq α] (L : SeqSystem)
     (Γ : Finset (Formula α)) (γ : Formula α) : Prop :=
   Nonempty (SeqDeriv L false Γ γ)
 

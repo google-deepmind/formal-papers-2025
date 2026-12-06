@@ -312,6 +312,7 @@ end SharedObstruction
 section AncillaOnlyModel
 
 /-- `X` parity-check matrix of `[[5,1,3]] ⊗ ⟨Z_5⟩` (`Fin 5 → Fin 6`). -/
+@[nolint defsWithUnderscore]
 def hx513Z5 : Matrix (Fin 5) (Fin 6) (ZMod 2) :=
   ![![1, 0, 0, 1, 0, 0], ![0, 1, 0, 0, 1, 0], ![1, 0, 1, 0, 0, 0],
     ![0, 1, 0, 1, 0, 0], ![0, 0, 0, 0, 0, 0]]
@@ -321,6 +322,7 @@ theorem hx513Z5_def : hx513Z5 =
       ![0, 1, 0, 1, 0, 0], ![0, 0, 0, 0, 0, 0]] := by rfl
 
 /-- `Z` parity-check matrix of `[[5,1,3]] ⊗ ⟨Z_5⟩` (`Fin 5 → Fin 6`). -/
+@[nolint defsWithUnderscore]
 def hz513Z5 : Matrix (Fin 5) (Fin 6) (ZMod 2) :=
   ![![0, 1, 1, 0, 0, 0], ![0, 0, 1, 1, 0, 0], ![0, 0, 0, 1, 1, 0],
     ![1, 0, 0, 0, 1, 0], ![0, 0, 0, 0, 0, 1]]
@@ -330,6 +332,7 @@ theorem hz513Z5_def : hz513Z5 =
       ![1, 0, 0, 0, 1, 0], ![0, 0, 0, 0, 0, 1]] := by rfl
 
 /-- Canonical ordered Pauli basis for `[[5,1,3]] ⊗ ⟨Z_5⟩`. -/
+@[nolint defsWithUnderscore]
 def seqs513Z5 : Fin 5 → PauliSeq (Fin 6)
   | 0 => [(0, .X), (1, .Z), (2, .Z), (3, .X)] | 1 => [(1, .X), (2, .Z), (3, .Z), (4, .X)]
   | 2 => [(0, .X), (2, .X), (3, .Z), (4, .Z)] | 3 => [(0, .Z), (1, .X), (3, .X), (4, .Z)]
@@ -504,6 +507,7 @@ end AncillaOnlyModel
 section CorrelatedModel
 
 /-- `X` parity-check matrix of `[[5,1,3]] ⊗ ⟨Z_5, Z_6⟩` (`Fin 6 → Fin 7`). -/
+@[nolint defsWithUnderscore]
 def hx513Z5Z6 : Matrix (Fin 6) (Fin 7) (ZMod 2) :=
   ![![1, 0, 0, 1, 0, 0, 0], ![0, 1, 0, 0, 1, 0, 0], ![1, 0, 1, 0, 0, 0, 0],
     ![0, 1, 0, 1, 0, 0, 0], ![0, 0, 0, 0, 0, 0, 0], ![0, 0, 0, 0, 0, 0, 0]]
@@ -513,6 +517,7 @@ theorem hx513Z5Z6_def : hx513Z5Z6 =
       ![0, 1, 0, 1, 0, 0, 0], ![0, 0, 0, 0, 0, 0, 0], ![0, 0, 0, 0, 0, 0, 0]] := by rfl
 
 /-- `Z` parity-check matrix of `[[5,1,3]] ⊗ ⟨Z_5, Z_6⟩` (`Fin 6 → Fin 7`). -/
+@[nolint defsWithUnderscore]
 def hz513Z5Z6 : Matrix (Fin 6) (Fin 7) (ZMod 2) :=
   ![![0, 1, 1, 0, 0, 0, 0], ![0, 0, 1, 1, 0, 0, 0], ![0, 0, 0, 1, 1, 0, 0],
     ![1, 0, 0, 0, 1, 0, 0], ![0, 0, 0, 0, 0, 1, 0], ![0, 0, 0, 0, 0, 0, 1]]
@@ -522,6 +527,7 @@ theorem hz513Z5Z6_def : hz513Z5Z6 =
       ![1, 0, 0, 0, 1, 0, 0], ![0, 0, 0, 0, 0, 1, 0], ![0, 0, 0, 0, 0, 0, 1]] := by rfl
 
 /-- Canonical ordered Pauli basis for `[[5,1,3]] ⊗ ⟨Z_5, Z_6⟩`. -/
+@[nolint defsWithUnderscore]
 def seqs513Z5Z6 : Fin 6 → PauliSeq (Fin 7)
   | 0 => [(0, .X), (1, .Z), (2, .Z), (3, .X)] | 1 => [(1, .X), (2, .Z), (3, .Z), (4, .X)]
   | 2 => [(0, .X), (2, .X), (3, .Z), (4, .Z)] | 3 => [(0, .Z), (1, .X), (3, .X), (4, .Z)]

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,30 +22,34 @@ import Papers.arxiv_2509_12356.HoeffdingDecomp
 # Jackknife Variance Consistency and Studentized Inference for the TDNN Estimator
 
 Application of the complete-case generalized $U$-statistic jackknife variance consistency theorem
-(`thm:JK_Consistency_compl`) and scale-ratio Slutsky transfer to the two-scale distributional
-nearest-neighbor (TDNN) regression estimator (`Parts/Main_TDNN.tex`, lines 195--229) under standard
-Lean axioms.
+(Theorem 3.1) and scale-ratio Slutsky transfer to the two-scale distributional nearest-neighbor
+(TDNN) regression estimator (`Parts/Main_TDNN.tex`, lines 195--229) under standard Lean axioms.
 
 ## Main declarations
 
 - `tdnnEst_variance_pos_and_scale`: eventual positivity and $O(s_2(n)/n)$ variance scaling of
   the TDNN estimator (`Parts/Main_TDNN.tex`, line 209).
 - `tdnnJkdVarEst_ratio_consistency`, `tdnnJkVarEst_ratio_consistency`: delete-$d_n$ and
-  delete-$1$ jackknife variance ratio consistency for the TDNN estimator
-  (`thm:JK_Consistency_TDNN`).
+  delete-$1$ jackknife variance ratio consistency for the TDNN estimator (Theorem 4.2).
 - `tdnnJkd_studentized_tendstoInDistribution`, `tdnnJk_studentized_tendstoInDistribution`:
   feasible studentized asymptotic normality from TDNN asymptotic normality on the $\sigma_n(x)$
-  scale (`thm:Inference_TDNN`).
+  scale (Theorem 4.3).
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Main_TDNN.tex`, lines 195--229) under standard Lean axioms:
+From `arXiv:2509.12356` (`Parts/Main_TDNN.tex`, lines 195--229) under standard Lean axioms:
 
 - `Parts/Main_TDNN.tex` (209): `tdnnEst_variance_pos_and_scale`.
-- `\label{thm:JK_Consistency_TDNN}`: `tdnnJkdVarEst_ratio_consistency`,
+- Theorem 4.2: `tdnnJkdVarEst_ratio_consistency`,
   `tdnnJkVarEst_ratio_consistency`.
-- `\label{thm:Inference_TDNN}`: `tdnnJkd_studentized_tendstoInDistribution`,
+- Theorem 4.3: `tdnnJkd_studentized_tendstoInDistribution`,
   `tdnnJk_studentized_tendstoInDistribution`.
+
+## Formalization notes
+
+- `IsResponseMomentCondition` corresponds to Assumption 8 (`Parts/Main_TDNN.tex:181-188`) and
+  `hCLT` in Theorem 4.3 corresponds to the explicit CLT hypothesis in `Parts/Main_TDNN.tex:215-229`
+  (see Remark 4, `Parts/Main_TDNN.tex:93-97`) of the `2026-06-11` revision.
 -/
 
 public section

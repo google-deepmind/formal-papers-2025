@@ -20,7 +20,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 
 This module formalizes under standard Lean axioms the repaired spectral `ℓ₂` and Frobenius-norm
 bi-fidelity singular-value error bounds for linear low-fidelity operators `L = T * H` with
-invertible `T : Matrix m m ℝ`, completing the analysis of Appendix B (`app:linearop`, lines 86–90,
+invertible `T : Matrix m m ℝ`, completing the analysis of Appendix B (lines 86–90,
 Eq. (B.6)) of Cutforth, Fan, Zahtila, Doostan, and Darve (`arXiv:2509.12243v1`):
 
 1. **Conditional bi-fidelity transfer bounds**: lifting single-fidelity spectral `ℓ₂` or Frobenius
@@ -49,7 +49,7 @@ Eq. (B.6)) of Cutforth, Fan, Zahtila, Doostan, and Darve (`arXiv:2509.12243v1`):
 
 ## Source correspondence
 
-- `sections/A-appendix.tex`, Appendix B (`app:linearop`, lines 86–90, Eq. (B.6)) and
+- `sections/A-appendix.tex`, Appendix B (lines 86–90, Eq. (B.6)) and
   P. G. Martinsson, V. Rokhlin, M. Tygert, "A randomized algorithm for the decomposition of
   matrices", *Appl. Comput. Harmon. Anal.* 30(1), 47–68 (2011), Lemma 3.2:
   - Spectral `ℓ₂` bi-fidelity bound: `l2_opNorm_bifidelityApprox_sub_le_of_mrt_id`,

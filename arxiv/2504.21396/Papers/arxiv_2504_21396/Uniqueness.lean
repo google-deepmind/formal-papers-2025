@@ -25,8 +25,8 @@ import TauCeti.Topology.Algebra.Module.LinearPMap.Resolvent.Shift
 /-!
 # Uniqueness of Square Roots and Unbounded Counterexample (`arxiv-2504.21396`)
 
-Analysis of Proposition 3.1 (`\label{prop:square-root-unique}`, `arXiv:2504.21396v1`, lines
-216–262) under standard Lean axioms:
+Analysis of Proposition 3.1 (`arXiv_preprint-2.tex:216-262`, `arXiv:2504.21396v1`) under standard
+Lean axioms:
 
 1. **Counterexample to the literal unbounded statement
    (`exists_squareRoot_nonunique_counterexample`)**: on the infinite-dimensional complex Hilbert
@@ -66,12 +66,12 @@ Analysis of Proposition 3.1 (`\label{prop:square-root-unique}`, `arXiv:2504.2139
 ## Source correspondence
 
 - `arXiv_preprint-2.tex` (`arXiv:2504.21396v1`):
-  - Section 3, Proposition 3.1 (`\label{prop:square-root-unique}`, lines 216–262) and discussion
-    citing Kato Theorem V.3.35 (line 334).
+  - Section 3, Proposition 3.1 (`arXiv_preprint-2.tex:216-262`) and discussion citing Kato
+    Theorem V.3.35 (line 334).
 
 ## Formalization Notes
 
-- In Proposition 3.1 (`\label{prop:square-root-unique}`, lines 216–262 of `arXiv:2504.21396v1`),
+- In Proposition 3.1 (`arXiv_preprint-2.tex:216-262` of `arXiv:2504.21396v1`),
   line 239 claims that for an unbounded closed operator `B` with `σ(B) ⊆ {z : ℂ | 0 < z.re}`, the
   bounded inverse `B⁻¹` also satisfies `σ(B⁻¹) ⊆ {z : ℂ | 0 < z.re}`. Whenever `B` is not
   everywhere-defined (`B.domain ≠ ⊤`), `B⁻¹` is not boundedly invertible, so `0 ∈ σ(B⁻¹)`, which
@@ -89,6 +89,7 @@ public section
 namespace Papers.arxiv_2504_21396
 
 open Complex Filter Metric Set Topology
+open PaperLib.LinearPMap (numericalRange)
 open scoped ComplexConjugate ENNReal InnerProductSpace LinearPMap
 
 /-! ### Counterexample to unbounded spectral-only square-root uniqueness -/
@@ -614,15 +615,15 @@ theorem operatorSquareRoot_unique_of_isAccretive {H : Type*} [NormedAddCommGroup
 
 /-- If `A : H →ₗ.[ℂ] H` on a complex Hilbert space `H` satisfies `((-Complex.I) • A).IsAccretive`
 and `0 ∈ A.resolventSet`, then any two closed operators `B₁, B₂` with `B₁.pow 2 = A`,
-`B₂.pow 2 = A`, `B₁.numericalRange ⊆ firstQuadrant`, and `B₂.numericalRange ⊆ firstQuadrant`
+`B₂.pow 2 = A`, `numericalRange B₁ ⊆ firstQuadrant`, and `numericalRange B₂ ⊆ firstQuadrant`
 coincide. -/
 theorem operatorSquareRoot_unique_of_numericalRange_subset_firstQuadrant {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] {A B₁ B₂ : H →ₗ.[ℂ] H}
     (hA_acc : ((-Complex.I) • A).IsAccretive) (hA_zero : (0 : ℂ) ∈ A.resolventSet)
     (hB₁_cl : B₁.IsClosed) (hB₁_sq : B₁.pow 2 = A)
-    (hB₁_num : B₁.numericalRange ⊆ firstQuadrant)
+    (hB₁_num : numericalRange B₁ ⊆ firstQuadrant)
     (hB₂_cl : B₂.IsClosed) (hB₂_sq : B₂.pow 2 = A)
-    (hB₂_num : B₂.numericalRange ⊆ firstQuadrant) :
+    (hB₂_num : numericalRange B₂ ⊆ firstQuadrant) :
     B₁ = B₂ := by
   let ω : ℂ := Complex.exp (Complex.I * (Real.pi / 4))
   have hω_ne : ω ≠ 0 := Complex.exp_ne_zero _
@@ -632,7 +633,7 @@ theorem operatorSquareRoot_unique_of_numericalRange_subset_firstQuadrant {H : Ty
   have hT_zero : (0 : ℂ) ∈ ((-Complex.I) • A).resolventSet := by
     rw [mem_resolventSet_smul_iff hnegI_ne, mul_zero]
     exact hA_zero
-  have hrot_acc : ∀ {B : H →ₗ.[ℂ] H}, B.numericalRange ⊆ firstQuadrant →
+  have hrot_acc : ∀ {B : H →ₗ.[ℂ] H}, numericalRange B ⊆ firstQuadrant →
       (ω⁻¹ • B).IsAccretive := by
     intro B hB_num
     rw [isAccretive_iff_numericalRange_subset_rightHalfPlane, numericalRange_smul]
@@ -660,17 +661,17 @@ theorem operatorSquareRoot_unique_of_numericalRange_subset_firstQuadrant {H : Ty
     _ = B₂ := by rw [mul_inv_cancel₀ hω_ne, one_smul]
 
 /-- If `A : H →ₗ.[ℂ] H` on a complex Hilbert space `H` satisfies
-`A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ` for some `δ > 0`, then any two
+`A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ` for some `δ > 0`, then any two
 operator square roots `B₁, B₂` of `A` whose numerical ranges lie in `firstQuadrant` are equal. -/
 theorem operatorSquareRoot_unique_of_upperStrip {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] {A B₁ B₂ : H →ₗ.[ℂ] H}
     {δ : ℝ} (hδ : 0 < δ)
-    (hA_strip : A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ)
-    (hB₁ : IsOperatorSquareRoot A B₁) (hB₁_num : B₁.numericalRange ⊆ firstQuadrant)
-    (hB₂ : IsOperatorSquareRoot A B₂) (hB₂_num : B₂.numericalRange ⊆ firstQuadrant) :
+    (hA_strip : A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ)
+    (hB₁ : IsOperatorSquareRoot A B₁) (hB₁_num : numericalRange B₁ ⊆ firstQuadrant)
+    (hB₂ : IsOperatorSquareRoot A B₂) (hB₂_num : numericalRange B₂ ⊆ firstQuadrant) :
     B₁ = B₂ := by
   have hspec_strip : A.spectrum ⊆ upperStrip δ := subset_union_left.trans hA_strip
-  have hnum_strip : A.numericalRange ⊆ upperStrip δ :=
+  have hnum_strip : numericalRange A ⊆ upperStrip δ :=
     subset_closure.trans (subset_union_right.trans hA_strip)
   have hA_acc : ((-Complex.I) • A).IsAccretive := by
     rw [isAccretive_iff_numericalRange_subset_rightHalfPlane, numericalRange_smul]

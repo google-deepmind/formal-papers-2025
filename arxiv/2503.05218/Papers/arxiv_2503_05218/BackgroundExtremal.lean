@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyang Guo, Klas Markström, "Density
-   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218,
+   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218v1,
    https://arxiv.org/abs/2503.05218, DOI: https://doi.org/10.1002/jgt.70079. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,9 +30,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Extremal Background Results for Disjoint Triangles (Erdős 1962)
 
-This module formalizes Erdős's 1962 extremal theorem (`Theorem \ref{density-graph}`,
+This module formalizes Erdős's 1962 extremal theorem (`Theorem 1.1`,
 `arxiv.tex:61-66`) cited in Section 1 of Mingyang Guo and Klas Markström, *Density conditions for
-$k$ vertex-disjoint triangles in tripartite graphs* (`arXiv:2503.05218`, DOI `10.1002/jgt.70079`),
+$k$ vertex-disjoint triangles in tripartite graphs* (`arXiv:2503.05218v1`, DOI `10.1002/jgt.70079`),
 strictly under standard Lean axioms (see `BJT10.lean` for Baber--Johnson--Talbot 2010):
 
 - `erdos_1962_extremal_disjoint_triangles`: for `1 ≤ k` and `400 * k^2 ≤ n`, the unique
@@ -1090,7 +1090,7 @@ private lemma erdos_1962_core {n k : ℕ} (hk : 1 ≤ k) (hn : 400 * k ^ 2 ≤ n
       hU_le3k rfl hX_le hXmiss hA_eq_k hA_degY hA_degX hX_ind hdeg'
       (fun w hw ↦ by have := hdeg_B_split w hw; omega))
 
-/-- **Erdős (1962) (`Theorem \ref{density-graph}`, `arxiv.tex:61-66`, repaired).** For `1 ≤ k` and
+/-- **Erdős (1962) (`Theorem 1.1`, `arxiv.tex:61-66`, repaired).** For `1 ≤ k` and
 `400 * k^2 ≤ n`, a graph `G` on `Fin n` is extremal for `(k + 1) K_3` if and only if `G` is
 isomorphic to `K_k ∨ T(n - k, 2)`. -/
 theorem erdos_1962_extremal_disjoint_triangles
@@ -1157,7 +1157,7 @@ theorem literal_density_graph_refutation
   have hkn : k ≤ n := by nlinarith
   omega
 
-/-- The literal universally quantified statement of `(\ref{density-graph})` (`arxiv.tex:64`) with
+/-- The literal universally quantified statement of `Eq. (1)` (`arxiv.tex:64`) with
 parameter `t` is false (witnessed at `n = 400, k = 1, t = 0`). -/
 theorem literal_density_graph_false :
     ¬ (∀ (n k t : ℕ), 1 ≤ k → 400 * k ^ 2 ≤ n →

@@ -330,9 +330,9 @@ theorem realize_bigAnd {N : Type*} {S : Type*} {n m : ℕ} (M : TwoSortedStruct 
     (v : Fin n → N) (V : Fin m → S) (l : List (Formula n m)) :
     (bigAnd l).Realize M v V ↔ ∀ φ ∈ l, φ.Realize M v V := by
   induction l with
-  | nil => simp [bigAnd]
+  | nil => simp [bigAnd, Formula.realize_top M]
   | cons φ rest ih =>
-    simp [bigAnd, ih]
+    simp [bigAnd, Formula.realize_and M, ih]
 
 /-! ## Pigeonhole principle $\mathrm{PHP}(x, R)$ -/
 
@@ -342,8 +342,7 @@ theorem realize_bigAnd {N : Type*} {S : Type*} {n m : ℕ} (M : TwoSortedStruct 
 
 theorem pairVal_eq_eval {N : Type*} {S : Type*} {n : ℕ} (M : TwoSortedStruct N S)
     (v : Fin n → N) (t₁ t₂ : BATerm n) :
-    (BATerm.pair t₁ t₂).eval M v = pairVal M (t₁.eval M v) (t₂.eval M v) := by
-  rfl
+    (BATerm.pair t₁ t₂).eval M v = pairVal M (t₁.eval M v) (t₂.eval M v) := rfl
 
 theorem pairVal_std (a b : ℕ) : pairVal StdModel a b = cantorPair a b := rfl
 
@@ -503,8 +502,8 @@ theorem v02_not_phiPHP_zero {N S : Type*} (M : TwoSortedStruct N S) (hM : M.Mode
   rw [basic_add_comm M hB M.zero M.one, basic_add_zero M hB M.one] at hne
   exact hne heq
 
-/-- In any model of $V^0_2$, failing $\mathrm{PHP}$ at $x + 1$ implies failing $\mathrm{PHP}$ at
-$x$ (Thapen 2025, proof of Proposition 1: swapping at most two pigeons via $\Sigma^{1,b}_0$-CA). -/
+/-- In any model of $V^0_2$, failing $\mathrm{PHP}$ at $x + 1$ implies failing $\mathrm{PHP}$ at $x$
+(Thapen 2025, proof of Proposition 2.1: swapping at most two pigeons via $\Sigma^{1,b}_0$-CA). -/
 theorem v02_phiPHP_step_down {N S : Type*} (M : TwoSortedStruct N S) (hM : M.Models V02) (x : N) :
     phiPHP.Realize M ![M.add x M.one] Fin.elim0 → phiPHP.Realize M ![x] Fin.elim0 := by
   have hB : M.Models BASIC := fun σ hσ => hM σ (Or.inl (Or.inl hσ))

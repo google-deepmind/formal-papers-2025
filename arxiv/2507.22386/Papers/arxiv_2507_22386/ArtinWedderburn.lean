@@ -9,10 +9,16 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2507_22386.SpechtStandardCommRing
+public import Mathlib.Algebra.Algebra.Pi
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.InvariantBasisNumber
+public import TauCeti.Combinatorics.Young.StandardTableau.Basic
+public import TauCeti.RepresentationTheory.Symmetric.Specht.Module
 import Mathlib.LinearAlgebra.Matrix.ToLin
 import Mathlib.LinearAlgebra.Trace
 import Mathlib.RingTheory.Localization.Away.Basic
+import Papers.arxiv_2507_22386.SpechtStandardCommRing
 import TauCeti.RepresentationTheory.Symmetric.Specht.Orthogonality
 import TauCeti.RepresentationTheory.Symmetric.Specht.SumOfSquares
 

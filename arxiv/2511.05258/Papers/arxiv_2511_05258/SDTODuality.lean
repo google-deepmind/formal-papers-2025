@@ -58,12 +58,12 @@ repaired normalized Lagrangian bounds, repaired white-noise threshold duality (`
 
 Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`, Sections 1,
 2.1–2.2, 3.2, and 5.2):
-- `\label{eq:P}`, Lemma `L529–534`: `ConicTensorProgram` primal/dual duality.
-- `\label{rmk.pair}`, `\label{eq:rD2D}`:
+- `(SDTO)`, Lemma 1 (`L529–534`): `ConicTensorProgram` primal/dual duality.
+- Remark 1, `(DRelDSDTO)`:
   ray-lift conversion, lifted optimality equivalence, and relaxed dual pairing.
-- Proposition `L565–574`: `le_primalOptVal_of_normalized_lower_bound` and
+- Proposition 3 (`L565–574`): `le_primalOptVal_of_normalized_lower_bound` and
   `unboundedTraceCounterexample_violates_L566`.
-- `\label{exp.ref1}`, Section 5.2 `L1262`: `thresholdProgram` feasibility,
+- Example 1, Section 5.2 (`L1262`): `thresholdProgram` feasibility,
   relaxed dual, and exact `ghzState m` / `bellState` thresholds.
 
 ## Formalization Notes
@@ -1249,4 +1249,17 @@ theorem bell_L604_counterexample :
         inner ℝ (hermId (fun _ : Fin 2 ↦ 2)) w := real_inner_comm _ _
     rw [inner_sub_right, hc1, hc2] at hL604; rw [inner_neg_left]; linarith
 end ThresholdAndGHZ
+
+attribute [nolint defsWithUnderscore]
+  ConicTensorProgram.prodCone ConicTensorProgram.prodLinMap ConicTensorProgram.prodRhs
+  ConicTensorProgram.prodCost ConicTensorProgram.primalFeasible
+  ConicTensorProgram.HasPrimalSlater ConicTensorProgram.primalOptVal
+  ConicTensorProgram.IsPrimalOptimal ConicTensorProgram.dualFeasible
+  ConicTensorProgram.dualOptVal ConicTensorProgram.IsDualOptimal ConicTensorProgram.HasDualSlater
+  realLiftRays hermLiftRays liftedPrimalFeasibleReal liftedPrimalFeasibleHerm liftedOptValReal
+  liftedOptValHerm ConicTensorProgram.dualRelaxedPrimalFeasible
+  ConicTensorProgram.dualRelaxedOptVal ConicTensorProgram.semiDualFeasible
+  ConicTensorProgram.semiDualOptVal ConicTensorProgram.relaxedDualFeasible
+  ConicTensorProgram.relaxedDualOptVal symmId1 unboundedTraceCounterexample ghzThreshold
+
 end Papers.arxiv_2511_05258

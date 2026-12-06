@@ -30,26 +30,25 @@ framework of Cartis, Hauser, Liu, Welzel, and Zhu (`arXiv:2501.00404v3`):
 
 ## Main declarations
 
-- `taylorExpansion`, `regModel`, `arpModel`: $p$-th order Taylor model (`eqn:Taylor`) and
-  $(p+1)$-st order regularized local model (`eqn:subproblem`).
+- `taylorExpansion`, `regModel`, `arpModel`: $p$-th order Taylor model (Eq. (1)) and
+  $(p+1)$-st order regularized local model (Eq. (2)).
 - `hasFDerivAt_regModel`, `hasGradientAt_regModel`, `gradient_regModel`: exact Fréchet
   derivative and gradient of the regularized model (`p ≥ 1`).
 - `SatisfiesAbsTC`, `SatisfiesRelTC`, `SatisfiesGenNormTC`: absolute (`TC.a`), relative (`TC.r`),
   and generalized norm (`TC.g`) subproblem termination criteria, and exact stationary-point
   satisfaction of `TC.g` with `θ = 1`.
 - `sigma0Taylor`, `sigma0Taylor_le_of_hasLipschitzIteratedDeriv`: Taylor-based initialization of
-  $\sigma_0$ (`eqn:sigma0_taylor`) and its Lipschitz upper bound.
-- `predictedDecrease_taylor_gt_of_regModel_lt` (`rem:eta_1`),
-  `objective_le_arpModel_of_lipschitz` (`rem:prerejection`).
-- `exAr3CubicPoly`, `exAr3NotDescent_globalMin_lt_zero` (`Example 4.1`, `thm:ar3_min_not_descent`).
+  $\sigma_0$ (Eq. (3)) and its Lipschitz upper bound.
+- `predictedDecrease_taylor_gt_of_regModel_lt` (Remark 4.12),
+  `objective_le_arpModel_of_lipschitz` (Remark 4.13).
+- `exAr3CubicPoly`, `exAr3NotDescent_globalMin_lt_zero` (Example 4.1).
 
 ## Source correspondence
 
-- `ARp.tex`: `\label{eqn:Taylor}`, `\label{eqn:subproblem}`,
-  `\label{eqn:subproblem_absolute_tc}`, `\label{eqn:subproblem_relative_tc}`,
-  `\label{eqn:sigma0_taylor}`, `\label{thm:ar3_min_not_descent}`, `\label{rem:eta_1}`,
-  `\label{rem:prerejection}`.
-- `appendix.tex`: `\label{eqn:subproblem_general_norm_tc}`.
+- `ARp.tex`: Eq. (1) (Taylor model), Eq. (2) (regularized subproblem), Eq. (TC.a) and
+  Eq. (TC.r) (termination criteria), Eq. (3) (initial $\sigma_0$), Example 4.1
+  (AR3 minimizer not a descent direction), Remark 4.12, Remark 4.13.
+- `appendix.tex`: Eq. (TC.g) (generalized norm termination criterion).
 -/
 
 public section
@@ -66,7 +65,7 @@ section BaseModels
 variable {E : Type*} [NormedAddCommGroup E]
 
 /-- Regularized model `m_{t, σ}(s) = t(s) + (σ / (p + 1)) * ‖s‖ ^ (p + 1)` associated with a
-base model `t : E → ℝ` (`eqn:subproblem`, Section 4.2). -/
+base model `t : E → ℝ` (Eq. (2), Section 4.2). -/
 noncomputable def regModel (t : E → ℝ) (p : ℕ) (σ : ℝ) (s : E) : ℝ :=
   t s + (σ / ((p + 1 : ℕ) : ℝ)) * ‖s‖ ^ (p + 1)
 
@@ -85,7 +84,7 @@ lemma regModel_zero_reg (t : E → ℝ) (p : ℕ) (s : E) :
   simp [regModel_def]
 
 /-- For `regModel t p σ s < regModel t p σ 0`, the predicted Taylor decrease
-`t 0 - t s` exceeds `(σ / (p + 1)) * ‖s‖ ^ (p + 1)` (`rem:eta_1`). -/
+`t 0 - t s` exceeds `(σ / (p + 1)) * ‖s‖ ^ (p + 1)` (Remark 4.12). -/
 theorem predictedDecrease_taylor_gt_of_regModel_lt {t : E → ℝ} {p : ℕ} {σ : ℝ} {s : E}
     (hlt : regModel t p σ s < regModel t p σ 0) :
     (σ / ((p + 1 : ℕ) : ℝ)) * ‖s‖ ^ (p + 1) < t 0 - t s := by
@@ -99,7 +98,7 @@ section NormedModels
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- The $p$-th order Taylor expansion of `f : E → ℝ` around `x` evaluated at step `s`
-(`eqn:Taylor`). -/
+(Eq. (1)). -/
 noncomputable def taylorExpansion (f : E → ℝ) (p : ℕ) (x s : E) : ℝ :=
   Optimization.highOrderTaylorPoly f p x (x + s)
 
@@ -124,7 +123,7 @@ lemma taylorExpansion_eq_sum_range (f : E → ℝ) (p : ℕ) (x s : E) :
   simp [taylorExpansion_def, Optimization.highOrderTaylorPoly_eq_sum_range]
 
 /-- The regularized $p$-th order AR$p$ Taylor model `m^p_{x, σ}(s)` of objective `f` at `x`
-with regularization parameter `σ` (`eqn:subproblem`). -/
+with regularization parameter `σ` (Eq. (2)). -/
 noncomputable def arpModel (f : E → ℝ) (p : ℕ) (x : E) (σ : ℝ) (s : E) : ℝ :=
   regModel (taylorExpansion f p x) p σ s
 
@@ -228,8 +227,7 @@ section TCDefs
 
 variable {E : Type*} [Norm E]
 
-/-- Absolute subproblem termination condition `‖∇ m(s)‖ ≤ eps_sub` (`eqn:subproblem_absolute_tc`,
-`TC.a`). -/
+/-- Absolute subproblem termination condition `‖∇ m(s)‖ ≤ eps_sub` (Eq. (TC.a)). -/
 def SatisfiesAbsTC (gradM : E) (epsSub : ℝ) : Prop :=
   ‖gradM‖ ≤ epsSub
 
@@ -242,8 +240,7 @@ lemma satisfiesAbsTC_iff (gradM : E) (epsSub : ℝ) :
     SatisfiesAbsTC gradM epsSub ↔ ‖gradM‖ ≤ epsSub := by
   rw [satisfiesAbsTC_def]
 
-/-- Relative subproblem termination condition `‖∇ m(s)‖ ≤ θ * ‖s‖ ^ p`
-(`eqn:subproblem_relative_tc`, `TC.r`). -/
+/-- Relative subproblem termination condition `‖∇ m(s)‖ ≤ θ * ‖s‖ ^ p` (Eq. (TC.r)). -/
 def SatisfiesRelTC (gradM : E) (θ : ℝ) (p : ℕ) (s : E) : Prop :=
   ‖gradM‖ ≤ θ * ‖s‖ ^ p
 
@@ -257,7 +254,7 @@ lemma satisfiesRelTC_iff (gradM : E) (θ : ℝ) (p : ℕ) (s : E) :
   rw [satisfiesRelTC_def]
 
 /-- Generalized norm subproblem termination condition `‖∇ t(s)‖ ≤ θ * σ * ‖s‖ ^ p`
-(`eqn:subproblem_general_norm_tc`, `TC.g`). -/
+(Eq. (TC.g)). -/
 def SatisfiesGenNormTC (gradT : E) (θ σ : ℝ) (p : ℕ) (s : E) : Prop :=
   ‖gradT‖ ≤ θ * σ * ‖s‖ ^ p
 
@@ -313,7 +310,7 @@ section Sigma0AndOverestimation
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Taylor-based initial regularization parameter (`eqn:sigma0_taylor`):
+/-- Taylor-based initial regularization parameter (Eq. (3)):
 `max ((p + 1) * |f (x₀ + y) - t^p_{x₀}(y)| / ‖y‖ ^ (p + 1)) σ_min`. -/
 noncomputable def sigma0Taylor (f : E → ℝ) (p : ℕ) (x₀ y : E) (σMin : ℝ) : ℝ :=
   max (((p + 1 : ℕ) : ℝ) * |f (x₀ + y) - taylorExpansion f p x₀ y| / ‖y‖ ^ (p + 1)) σMin
@@ -356,7 +353,7 @@ theorem sigma0Taylor_le_of_hasLipschitzIteratedDeriv {f : E → ℝ} {p : ℕ} (
           have hfac : (p.factorial : ℝ) ≠ 0 := by positivity
           field_simp [hp1, hfac]
 
-/-- Global model overestimation (`rem:prerejection`, `ARp.tex` line 1054): when `1 ≤ p`, `f` is
+/-- Global model overestimation (Remark 4.13, `ARp.tex` line 1054): when `1 ≤ p`, `f` is
 `C^p` with `L_p`-Lipschitz `p`-th derivative, and `σ ≥ ((p + 1) / p!) * L_p` (in fact `L_p / p!`
 already suffices), `arpModel f p x σ s ≥ f (x + s)` for every `s : E`. -/
 theorem objective_le_arpModel_of_lipschitz {f : E → ℝ} {p : ℕ} (hp : 1 ≤ p) {L_p σ : ℝ}
@@ -387,8 +384,8 @@ end Sigma0AndOverestimation
 
 section Example41
 
-/-- The cubic Taylor polynomial `t(s) = s^3 + s^2 - s` from `Example 4.1`
-(`thm:ar3_min_not_descent`, `ARp.tex` lines 650–655). -/
+/-- The cubic Taylor polynomial `t(s) = s^3 + s^2 - s` from Example 4.1
+(`ARp.tex` lines 650–655). -/
 def exAr3CubicPoly (s : ℝ) : ℝ :=
   s ^ 3 + s ^ 2 - s
 

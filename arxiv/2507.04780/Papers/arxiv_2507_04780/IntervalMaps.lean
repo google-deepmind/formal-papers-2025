@@ -3,23 +3,11 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi, Marcus
    Hutter, Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic Information Theory
-   Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
+   Approach", arXiv:2507.04780v2, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi,
-Marcus Hutter, and Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic
-Information Theory Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780.
-Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties
-(see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Dynamics.Interval.LogisticErgodic
@@ -32,7 +20,7 @@ Formalization of the one-dimensional chaotic maps (logistic, tent, and Bernoulli
 their explicit inverse-branch formulas, exact $2^n$ iterated preimage sets, and postcritical
 boundary cardinality drops from Section III.A of Kamal Dingle, Boumediene Hamzi, Marcus Hutter,
 and Houman Owhadi, *Retrodicting Chaotic Systems: An Algorithmic Information Theory Approach*,
-`arXiv:2507.04780` (`main_PhysD_revision.tex`).
+`arXiv:2507.04780v2` (`main_PhysD_revision.tex`).
 
 ## Main declarations
 
@@ -47,6 +35,7 @@ and Houman Owhadi, *Retrodicting Chaotic Systems: An Algorithmic Information The
   (`Dynamics.tentMap`, `Dynamics.ulamVonNeumannMap`):
   `Papers.arxiv_2507_04780.tentInvLeft`,
   `Papers.arxiv_2507_04780.tentInvRight`,
+  `Papers.arxiv_2507_04780.ncard_preimage_tentMap_one`,
   `Papers.arxiv_2507_04780.tentPreimage`,
   `Papers.arxiv_2507_04780.range_tentPreimage_eq`,
   `Papers.arxiv_2507_04780.injective_tentPreimage`,
@@ -64,22 +53,35 @@ and Houman Owhadi, *Retrodicting Chaotic Systems: An Algorithmic Information The
   `Papers.arxiv_2507_04780.bernoulliPreimage`,
   `Papers.arxiv_2507_04780.iterate_betaMap_two_eq_fract`,
   `Papers.arxiv_2507_04780.range_bernoulliPreimage_eq`,
-  `Papers.arxiv_2507_04780.ncard_preimage_iterate_betaMap_two`.
+  `Papers.arxiv_2507_04780.ncard_preimage_iterate_betaMap_two`,
+  `Papers.arxiv_2507_04780.ncard_preimage_betaMap_two_Icc_zero`,
+  `Papers.arxiv_2507_04780.ncard_preimage_iterate_betaMap_two_Icc_of_mem_Ioo`,
+  `Papers.arxiv_2507_04780.ncard_preimage_iterate_betaMap_two_Icc_zero`,
+  `Papers.arxiv_2507_04780.ncard_preimage_iterate_betaMap_two_Icc_one`.
 
 ## Source correspondence
 
-Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780`):
-* Section III.A (lines 238–260, 267–268), Eqs. (5)–(7): logistic map $f(x) = \mu x(1 - x)$ and
+Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780v2`):
+* Section III.A (lines 265–285, 293), Eqs. (5)–(7): logistic map $f(x) = \mu x(1 - x)$ and
   branches $0.5 \pm \sqrt{0.25 - y/\mu}$, tent map and branches $y/2, 1 - y/2$, Bernoulli map
   $(2x \bmod 1)$ and branches $y/2, 0.5 + y/2$, $2^n$ preimages for interior targets, and
-  postcritical drops at $y \in \{0, 1\}$.
+  boundary preimage counts at $y \in \{0, 1\}$.
 
 ## Formalization Notes
 
-None.
+* In `main_PhysD_revision.tex` (`arXiv:2507.04780v2`), Section III.A (lines 281–285), the
+  Bernoulli doubling map $f(x) = (2x \bmod 1)$ is written with $x \in [0, 1]$. Under the
+  canonical definition `Dynamics.betaMap 2 x = Int.fract (2 * x)`, `betaMap 2 1 = 0`, so on the
+  closed interval $[0, 1]$ (`Set.Icc 0 1`) the target $y = 0$ has $3$ one-step preimages
+  $\{0, 1/2, 1\}$ (`ncard_preimage_betaMap_two_Icc_zero`) and $2^n + 1$ $n$-step preimages for
+  $n \ge 1$ (`ncard_preimage_iterate_betaMap_two_Icc_zero`), while $y = 1$ has $0$ preimages
+  (`ncard_preimage_iterate_betaMap_two_Icc_one`). On $[0, 1)$ (`Set.Ico 0 1`), `betaMap 2` is
+  uniformly $2^n$-to-$1$ for every $y \in [0, 1)$ (`ncard_preimage_iterate_betaMap_two`), and on
+  the open interior $(0, 1)$ both $[0, 1)$ and $[0, 1]$ have identical $2^n$-element preimage
+  sets (`ncard_preimage_iterate_betaMap_two_Icc_of_mem_Ioo`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_04780
 
@@ -91,28 +93,28 @@ open Dynamics
 section LogisticPreimages
 
 /-- Lower inverse branch $0.5 - \sqrt{0.25 - y / \mu}$ of the logistic map $L_\mu$. -/
-noncomputable def logisticInvMinus (μ y : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def logisticInvMinus (μ y : ℝ) : ℝ :=
   1 / 2 - Real.sqrt (1 / 4 - y / μ)
 
 /-- Definitional unfolding of `logisticInvMinus`. -/
 theorem logisticInvMinus_def (μ : ℝ) :
-    logisticInvMinus μ = fun y ↦ 1 / 2 - Real.sqrt (1 / 4 - y / μ) := rfl
+    logisticInvMinus μ = fun y ↦ 1 / 2 - Real.sqrt (1 / 4 - y / μ) := by rfl
 
 @[simp, grind =]
 theorem logisticInvMinus_apply (μ y : ℝ) :
-    logisticInvMinus μ y = 1 / 2 - Real.sqrt (1 / 4 - y / μ) := rfl
+    logisticInvMinus μ y = 1 / 2 - Real.sqrt (1 / 4 - y / μ) := by rfl
 
 /-- Upper inverse branch $0.5 + \sqrt{0.25 - y / \mu}$ of the logistic map $L_\mu$. -/
-noncomputable def logisticInvPlus (μ y : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def logisticInvPlus (μ y : ℝ) : ℝ :=
   1 / 2 + Real.sqrt (1 / 4 - y / μ)
 
 /-- Definitional unfolding of `logisticInvPlus`. -/
 theorem logisticInvPlus_def (μ : ℝ) :
-    logisticInvPlus μ = fun y ↦ 1 / 2 + Real.sqrt (1 / 4 - y / μ) := rfl
+    logisticInvPlus μ = fun y ↦ 1 / 2 + Real.sqrt (1 / 4 - y / μ) := by rfl
 
 @[simp, grind =]
 theorem logisticInvPlus_apply (μ y : ℝ) :
-    logisticInvPlus μ y = 1 / 2 + Real.sqrt (1 / 4 - y / μ) := rfl
+    logisticInvPlus μ y = 1 / 2 + Real.sqrt (1 / 4 - y / μ) := by rfl
 
 private lemma sqrt_quarter_sub_div_le_half {μ y : ℝ} (hμ : 0 < μ) (hy₀ : 0 ≤ y) :
     Real.sqrt (1 / 4 - y / μ) ≤ 1 / 2 := by
@@ -230,22 +232,22 @@ end LogisticPreimages
 section TentAndConjugatePreimages
 
 /-- Left inverse branch $y / 2$ of the tent map `Dynamics.tentMap`. -/
-noncomputable def tentInvLeft (y : ℝ) : ℝ := y / 2
+@[nolint defsWithUnderscore] noncomputable def tentInvLeft (y : ℝ) : ℝ := y / 2
 
 /-- Definitional unfolding of `tentInvLeft`. -/
-theorem tentInvLeft_def : tentInvLeft = fun y ↦ y / 2 := rfl
+theorem tentInvLeft_def : tentInvLeft = fun y ↦ y / 2 := by rfl
 
 @[simp, grind =]
-theorem tentInvLeft_apply (y : ℝ) : tentInvLeft y = y / 2 := rfl
+theorem tentInvLeft_apply (y : ℝ) : tentInvLeft y = y / 2 := by rfl
 
 /-- Right inverse branch $1 - y / 2$ of the tent map `Dynamics.tentMap`. -/
-noncomputable def tentInvRight (y : ℝ) : ℝ := 1 - y / 2
+@[nolint defsWithUnderscore] noncomputable def tentInvRight (y : ℝ) : ℝ := 1 - y / 2
 
 /-- Definitional unfolding of `tentInvRight`. -/
-theorem tentInvRight_def : tentInvRight = fun y ↦ 1 - y / 2 := rfl
+theorem tentInvRight_def : tentInvRight = fun y ↦ 1 - y / 2 := by rfl
 
 @[simp, grind =]
-theorem tentInvRight_apply (y : ℝ) : tentInvRight y = 1 - y / 2 := rfl
+theorem tentInvRight_apply (y : ℝ) : tentInvRight y = 1 - y / 2 := by rfl
 
 /-- Exact preimage characterization in $[0, 1]$ for `Dynamics.tentMap` when $y \in [0, 1]$. -/
 theorem preimage_tentMap_inter_Icc {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
@@ -292,20 +294,20 @@ theorem ncard_preimage_tentMap_one :
 
 /-- Indexed $k$-th preimage of $y$ under the $n$-th iterate $T^{[n]}$ of `Dynamics.tentMap`,
 lying in the dyadic cell $[k / 2^n, (k + 1) / 2^n]$. -/
-noncomputable def tentPreimage (n : ℕ) (y : ℝ) (k : Fin (2 ^ n)) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def tentPreimage (n : ℕ) (y : ℝ) (k : Fin (2 ^ n)) : ℝ :=
   if Even k.val then ((k.val : ℝ) + y) / (2 : ℝ) ^ n else ((k.val : ℝ) + 1 - y) / (2 : ℝ) ^ n
 
 /-- Definitional unfolding of `tentPreimage`. -/
 theorem tentPreimage_def (n : ℕ) (y : ℝ) :
     tentPreimage n y = fun k : Fin (2 ^ n) ↦
       if Even k.val then ((k.val : ℝ) + y) / (2 : ℝ) ^ n
-      else ((k.val : ℝ) + 1 - y) / (2 : ℝ) ^ n := rfl
+      else ((k.val : ℝ) + 1 - y) / (2 : ℝ) ^ n := by rfl
 
 @[simp, grind =]
 theorem tentPreimage_apply (n : ℕ) (y : ℝ) (k : Fin (2 ^ n)) :
     tentPreimage n y k =
       if Even k.val then ((k.val : ℝ) + y) / (2 : ℝ) ^ n
-      else ((k.val : ℝ) + 1 - y) / (2 : ℝ) ^ n := rfl
+      else ((k.val : ℝ) + 1 - y) / (2 : ℝ) ^ n := by rfl
 
 private lemma dyadic_Icc_subset_unitInterval (n : ℕ) (k : Fin (2 ^ n)) :
     Icc ((k.val : ℝ) / (2 : ℝ) ^ n) (((k.val : ℝ) + 1) / (2 : ℝ) ^ n) ⊆ Icc (0 : ℝ) 1 := by
@@ -554,17 +556,18 @@ theorem ncard_preimage_iterate_tentMap_zero {n : ℕ} (hn : 1 ≤ n) :
 
 /-- Indexed $k$-th preimage of $y$ under the $n$-th iterate $L_4^{[n]}$ of
 `Dynamics.fullLogisticMap`, transported from `tentPreimage` via `ulamVonNeumannMap`. -/
+@[nolint defsWithUnderscore]
 noncomputable def logisticFourPreimage (n : ℕ) (y : ℝ) (k : Fin (2 ^ n)) : ℝ :=
   ulamVonNeumannMap (tentPreimage n (ulamInvMap y) k)
 
 /-- Definitional unfolding of `logisticFourPreimage`. -/
 theorem logisticFourPreimage_def (n : ℕ) (y : ℝ) :
     logisticFourPreimage n y = fun k : Fin (2 ^ n) ↦
-      ulamVonNeumannMap (tentPreimage n (ulamInvMap y) k) := rfl
+      ulamVonNeumannMap (tentPreimage n (ulamInvMap y) k) := by rfl
 
 @[simp, grind =]
 theorem logisticFourPreimage_apply (n : ℕ) (y : ℝ) (k : Fin (2 ^ n)) :
-    logisticFourPreimage n y k = ulamVonNeumannMap (tentPreimage n (ulamInvMap y) k) := rfl
+    logisticFourPreimage n y k = ulamVonNeumannMap (tentPreimage n (ulamInvMap y) k) := by rfl
 
 /-- Every `logisticFourPreimage n y k` lies in $[0, 1]$. -/
 theorem logisticFourPreimage_mem_Icc (n : ℕ) (y : ℝ) (k : Fin (2 ^ n)) :
@@ -677,22 +680,22 @@ end TentAndConjugatePreimages
 section BernoulliPreimages
 
 /-- Left inverse branch $y / 2$ of the Bernoulli doubling map `Dynamics.betaMap 2`. -/
-noncomputable def bernoulliInvLeft (y : ℝ) : ℝ := y / 2
+@[nolint defsWithUnderscore] noncomputable def bernoulliInvLeft (y : ℝ) : ℝ := y / 2
 
 /-- Definitional unfolding of `bernoulliInvLeft`. -/
-theorem bernoulliInvLeft_def : bernoulliInvLeft = fun y ↦ y / 2 := rfl
+theorem bernoulliInvLeft_def : bernoulliInvLeft = fun y ↦ y / 2 := by rfl
 
 @[simp, grind =]
-theorem bernoulliInvLeft_apply (y : ℝ) : bernoulliInvLeft y = y / 2 := rfl
+theorem bernoulliInvLeft_apply (y : ℝ) : bernoulliInvLeft y = y / 2 := by rfl
 
 /-- Right inverse branch $1 / 2 + y / 2$ of the Bernoulli doubling map `Dynamics.betaMap 2`. -/
-noncomputable def bernoulliInvRight (y : ℝ) : ℝ := 1 / 2 + y / 2
+@[nolint defsWithUnderscore] noncomputable def bernoulliInvRight (y : ℝ) : ℝ := 1 / 2 + y / 2
 
 /-- Definitional unfolding of `bernoulliInvRight`. -/
-theorem bernoulliInvRight_def : bernoulliInvRight = fun y ↦ 1 / 2 + y / 2 := rfl
+theorem bernoulliInvRight_def : bernoulliInvRight = fun y ↦ 1 / 2 + y / 2 := by rfl
 
 @[simp, grind =]
-theorem bernoulliInvRight_apply (y : ℝ) : bernoulliInvRight y = 1 / 2 + y / 2 := rfl
+theorem bernoulliInvRight_apply (y : ℝ) : bernoulliInvRight y = 1 / 2 + y / 2 := by rfl
 
 /-- Exact one-step preimage characterization in $[0, 1)$ for `Dynamics.betaMap 2`. -/
 theorem preimage_betaMap_two_inter_Ico {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1) :
@@ -730,16 +733,17 @@ theorem ncard_preimage_betaMap_two {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1) :
 
 /-- Indexed $k$-th preimage $(k + y) / 2^n$ of $y$ under the $n$-th iterate of the Bernoulli map
 `Dynamics.betaMap 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bernoulliPreimage (n : ℕ) (y : ℝ) (k : Fin (2 ^ n)) : ℝ :=
   ((k.val : ℝ) + y) / (2 : ℝ) ^ n
 
 /-- Definitional unfolding of `bernoulliPreimage`. -/
 theorem bernoulliPreimage_def (n : ℕ) (y : ℝ) :
-    bernoulliPreimage n y = fun k : Fin (2 ^ n) ↦ ((k.val : ℝ) + y) / (2 : ℝ) ^ n := rfl
+    bernoulliPreimage n y = fun k : Fin (2 ^ n) ↦ ((k.val : ℝ) + y) / (2 : ℝ) ^ n := by rfl
 
 @[simp, grind =]
 theorem bernoulliPreimage_apply (n : ℕ) (y : ℝ) (k : Fin (2 ^ n)) :
-    bernoulliPreimage n y k = ((k.val : ℝ) + y) / (2 : ℝ) ^ n := rfl
+    bernoulliPreimage n y k = ((k.val : ℝ) + y) / (2 : ℝ) ^ n := by rfl
 
 /-- For $y \in [0, 1)$, `bernoulliPreimage n y k` lies in $[k / 2^n, (k + 1) / 2^n)$. -/
 theorem bernoulliPreimage_mem_dyadic_Ico (n : ℕ) {y : ℝ} (hy : y ∈ Ico (0 : ℝ) 1)
@@ -842,6 +846,130 @@ theorem ncard_preimage_iterate_betaMap_two (n : ℕ) {y : ℝ} (hy : y ∈ Ico (
   rw [← range_bernoulliPreimage_eq n hy,
     Set.ncard_range_of_injective (injective_bernoulliPreimage n y),
     Nat.card_eq_fintype_card, Fintype.card_fin]
+
+private lemma iterate_betaMap_two_one {n : ℕ} (hn : 1 ≤ n) :
+    ((betaMap 2)^[n]) 1 = 0 := by
+  rw [iterate_betaMap_two_eq_fract hn, mul_one]
+  exact_mod_cast Int.fract_natCast (2 ^ n)
+
+/-- On the closed interval $[0, 1]$, for any interior target $y \in (0, 1)$, `Dynamics.betaMap 2`
+has the same two inverse branches as on $[0, 1)$. -/
+theorem preimage_betaMap_two_inter_Icc_of_mem_Ioo {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
+    {x ∈ Icc (0 : ℝ) 1 | betaMap 2 x = y} = {bernoulliInvLeft y, bernoulliInvRight y} := by
+  have hIco : {x ∈ Icc (0 : ℝ) 1 | betaMap 2 x = y} =
+      {x ∈ Ico (0 : ℝ) 1 | betaMap 2 x = y} := by
+    ext x
+    simp only [mem_ofPred_eq, mem_Icc, mem_Ico, and_congr_left_iff]
+    intro hbx
+    constructor
+    · rintro ⟨hx0, hx1⟩
+      refine ⟨hx0, lt_of_le_of_ne hx1 ?_⟩
+      rintro rfl
+      have h0 : betaMap 2 1 = 0 := by simp [betaMap_apply]
+      linarith [hy.1]
+    · exact fun ⟨hx0, hx1⟩ ↦ ⟨hx0, hx1.le⟩
+  rw [hIco, preimage_betaMap_two_inter_Ico ⟨hy.1.le, hy.2⟩]
+
+/-- On $[0, 1]$, the target $y = 0$ has three one-step preimages `{0, 1 / 2, 1}` under
+`Dynamics.betaMap 2` (since `betaMap 2 1 = 0`). -/
+theorem preimage_betaMap_two_inter_Icc_zero :
+    {x ∈ Icc (0 : ℝ) 1 | betaMap 2 x = 0} = {0, 1 / 2, 1} := by
+  ext x
+  simp only [mem_ofPred_eq, mem_Icc, mem_insert_iff, mem_singleton_iff]
+  constructor
+  · rintro ⟨⟨hx0, hx1⟩, hbx⟩
+    rcases eq_or_lt_of_le hx1 with rfl | hx_lt
+    · exact Or.inr (Or.inr rfl)
+    · have hxmem : x ∈ {z ∈ Ico (0 : ℝ) 1 | betaMap 2 z = 0} := ⟨⟨hx0, hx_lt⟩, hbx⟩
+      rw [preimage_betaMap_two_inter_Ico ⟨le_rfl, zero_lt_one⟩] at hxmem
+      rcases hxmem with rfl | rfl <;> simp [bernoulliInvLeft_apply, bernoulliInvRight_apply]
+  · rintro (rfl | rfl | rfl)
+    · exact ⟨⟨le_rfl, zero_le_one⟩, by simp [betaMap_apply]⟩
+    · refine ⟨⟨by norm_num, by norm_num⟩, ?_⟩
+      simp [betaMap_apply]
+    · exact ⟨⟨zero_le_one, le_rfl⟩, by simp [betaMap_apply]⟩
+
+/-- On $[0, 1]$, `Dynamics.betaMap 2` has preimage cardinality `3` at $y = 0$ (illustrating why
+$[0, 1)$ is used for uniform $2$-to-$1$ branching). -/
+theorem ncard_preimage_betaMap_two_Icc_zero :
+    Set.ncard {x ∈ Icc (0 : ℝ) 1 | betaMap 2 x = 0} = 3 := by
+  rw [preimage_betaMap_two_inter_Icc_zero, Set.ncard_insert_of_notMem (by norm_num),
+    Set.ncard_pair (by norm_num)]
+
+/-- On $[0, 1]$, for any interior target $y \in (0, 1)$, the range of `bernoulliPreimage n y`
+coincides with `{x ∈ Icc 0 1 | ((betaMap 2)^[n]) x = y}`. -/
+theorem range_bernoulliPreimage_Icc_of_mem_Ioo (n : ℕ) {y : ℝ} (hy : y ∈ Ioo (0 : ℝ) 1) :
+    Set.range (bernoulliPreimage n y) = {x ∈ Icc (0 : ℝ) 1 | ((betaMap 2)^[n]) x = y} := by
+  have hIco : {x ∈ Icc (0 : ℝ) 1 | ((betaMap 2)^[n]) x = y} =
+      {x ∈ Ico (0 : ℝ) 1 | ((betaMap 2)^[n]) x = y} := by
+    ext x
+    simp only [mem_ofPred_eq, mem_Icc, mem_Ico, and_congr_left_iff]
+    intro hfx
+    constructor
+    · rintro ⟨hx0, hx1⟩
+      refine ⟨hx0, lt_of_le_of_ne hx1 ?_⟩
+      rintro rfl
+      rcases Nat.eq_zero_or_pos n with rfl | hn
+      · simp at hfx; linarith [hy.2]
+      · rw [iterate_betaMap_two_one hn] at hfx; linarith [hy.1]
+    · exact fun ⟨hx0, hx1⟩ ↦ ⟨hx0, hx1.le⟩
+  rw [hIco, range_bernoulliPreimage_eq n ⟨hy.1.le, hy.2⟩]
+
+/-- On $[0, 1]$, for every $n \in \mathbb{N}$ and interior target $y \in (0, 1)$, the $n$-step
+preimage of $y$ under `Dynamics.betaMap 2` has exact cardinality $2^n$. -/
+theorem ncard_preimage_iterate_betaMap_two_Icc_of_mem_Ioo (n : ℕ) {y : ℝ}
+    (hy : y ∈ Ioo (0 : ℝ) 1) :
+    Set.ncard {x ∈ Icc (0 : ℝ) 1 | ((betaMap 2)^[n]) x = y} = 2 ^ n := by
+  rw [← range_bernoulliPreimage_Icc_of_mem_Ioo n hy,
+    Set.ncard_range_of_injective (injective_bernoulliPreimage n y),
+    Nat.card_eq_fintype_card, Fintype.card_fin]
+
+/-- On $[0, 1]$, for every $n \ge 1$, the $n$-step preimage of $y = 0$ under `Dynamics.betaMap 2`
+is `{1} ∪ Set.range (bernoulliPreimage n 0)`. -/
+theorem preimage_iterate_betaMap_two_Icc_zero {n : ℕ} (hn : 1 ≤ n) :
+    {x ∈ Icc (0 : ℝ) 1 | ((betaMap 2)^[n]) x = 0} =
+      insert (1 : ℝ) (Set.range (bernoulliPreimage n 0)) := by
+  ext x
+  rw [Set.mem_insert_iff, range_bernoulliPreimage_eq n ⟨le_rfl, zero_lt_one⟩]
+  simp only [mem_ofPred_eq, mem_Icc, mem_Ico]
+  constructor
+  · rintro ⟨⟨hx0, hx1⟩, hfx⟩
+    rcases eq_or_lt_of_le hx1 with rfl | hx_lt
+    · exact Or.inl rfl
+    · exact Or.inr ⟨⟨hx0, hx_lt⟩, hfx⟩
+  · rintro (rfl | ⟨⟨hx0, hx1⟩, hfx⟩)
+    · exact ⟨⟨zero_le_one, le_rfl⟩, iterate_betaMap_two_one hn⟩
+    · exact ⟨⟨hx0, hx1.le⟩, hfx⟩
+
+/-- On $[0, 1]$, for every $n \ge 1$, the $n$-step preimage of $y = 0$ under `Dynamics.betaMap 2`
+has cardinality $2^n + 1$. -/
+theorem ncard_preimage_iterate_betaMap_two_Icc_zero {n : ℕ} (hn : 1 ≤ n) :
+    Set.ncard {x ∈ Icc (0 : ℝ) 1 | ((betaMap 2)^[n]) x = 0} = 2 ^ n + 1 := by
+  have hnot : (1 : ℝ) ∉ Set.range (bernoulliPreimage n 0) := by
+    rintro ⟨k, hk⟩
+    have hmem := bernoulliPreimage_mem_Ico n ⟨le_rfl, zero_lt_one⟩ k
+    rw [hk] at hmem
+    exact (lt_irrefl (1 : ℝ)) hmem.2
+  rw [preimage_iterate_betaMap_two_Icc_zero hn,
+    Set.ncard_insert_of_notMem hnot (Set.finite_range _),
+    Set.ncard_range_of_injective (injective_bernoulliPreimage n 0),
+    Nat.card_eq_fintype_card, Fintype.card_fin]
+
+/-- On $[0, 1]$, for every $n \ge 1$, the $n$-step preimage of $y = 1$ under `Dynamics.betaMap 2`
+is empty (since `Int.fract < 1`). -/
+theorem preimage_iterate_betaMap_two_Icc_one {n : ℕ} (hn : 1 ≤ n) :
+    {x ∈ Icc (0 : ℝ) 1 | ((betaMap 2)^[n]) x = 1} = ∅ := by
+  ext x
+  simp only [mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_and]
+  intro _
+  rw [iterate_betaMap_two_eq_fract hn]
+  exact (Int.fract_lt_one _).ne
+
+/-- On $[0, 1]$, for every $n \ge 1$, the $n$-step preimage of $y = 1$ under `Dynamics.betaMap 2`
+has cardinality `0`. -/
+theorem ncard_preimage_iterate_betaMap_two_Icc_one {n : ℕ} (hn : 1 ≤ n) :
+    Set.ncard {x ∈ Icc (0 : ℝ) 1 | ((betaMap 2)^[n]) x = 1} = 0 := by
+  rw [preimage_iterate_betaMap_two_Icc_one hn, Set.ncard_empty]
 
 end BernoulliPreimages
 

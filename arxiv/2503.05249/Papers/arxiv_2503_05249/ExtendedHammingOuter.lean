@@ -70,6 +70,7 @@ private lemma outerQ1_lt {r : ℕ} (hr : 1 ≤ r) : 2 ^ (r - 1) < 2 ^ r :=
 section LiteralOuterMask
 
 /-- Literal qubit mask of Eq. (4b) in `arXiv:2503.05249v1`. -/
+@[nolint defsWithUnderscore]
 def literalOuterXMask (r i : ℕ) (q : Fin (2 ^ r)) : Bool :=
   decide (∃ j < 2 ^ i, ∃ k < 2 ^ (r - i), q.1 = j * 2 ^ (r - i) + k)
 
@@ -117,6 +118,7 @@ end LiteralOuterMask
 section OuterMasks
 
 /-- Repaired outer `X`-mask for generator `i : Fin (r + 1)` on `2 ^ r` qubits. -/
+@[nolint defsWithUnderscore]
 def outerXMask (r : ℕ) (i : Fin (r + 1)) (q : Fin (2 ^ r)) : Bool :=
   if i.1 = 0 then decide (2 ^ (r - 1) ≤ q.1) else decide ((q.1 / 2 ^ (r - i.1)) % 2 = 0)
 
@@ -171,6 +173,7 @@ theorem outerXMask_testBit_succ {r : ℕ} (i : Fin r) (q : Fin (2 ^ r)) :
   rcases Nat.mod_two_eq_zero_or_one (q.1 / 2 ^ (r - 1 - i.1)) with h | h <;> simp [h]
 
 /-- Repaired outer `Z`-mask: complement of `outerXMask` on `Fin (2 ^ r)`. -/
+@[nolint defsWithUnderscore]
 def outerZMask (r : ℕ) (i : Fin (r + 1)) (q : Fin (2 ^ r)) : Bool := !(outerXMask r i q)
 
 /-- Definitional expansion of `outerZMask`. -/
@@ -276,6 +279,7 @@ private lemma testBit_bitVecToNat (r : ℕ) (x : Fin r → ZMod 2) (b : Fin r) :
       exact ih (fun j ↦ x j.succ) b'
 
 /-- Canonical binary equivalence `Fin (2 ^ r) ≃ (Fin r → ZMod 2)`. -/
+@[nolint defsWithUnderscore]
 def finPowTwoEquivBitVec (r : ℕ) : Fin (2 ^ r) ≃ (Fin r → ZMod 2) where
   toFun q b := if Nat.testBit q.1 b.1 then 1 else 0
   invFun x := ⟨∑ b : Fin r, if x b = 1 then 2 ^ b.1 else 0, bitVecToNat_lt r x⟩
@@ -299,6 +303,7 @@ theorem finPowTwoEquivBitVec_symm_val (r : ℕ) (x : Fin r → ZMod 2) :
     ((finPowTwoEquivBitVec r).symm x).1 = ∑ b : Fin r, if x b = 1 then 2 ^ b.1 else 0 := by rfl
 
 /-- The outer `X`-mask `outerXMask r i` viewed as a binary codeword on `Fin r → ZMod 2`. -/
+@[nolint defsWithUnderscore]
 def outerXMaskBitVec (r : ℕ) (i : Fin (r + 1)) : (Fin r → ZMod 2) → ZMod 2 :=
   fun x ↦ if outerXMask r i ((finPowTwoEquivBitVec r).symm x) then 1 else 0
 
@@ -532,6 +537,7 @@ section OuterStabilizerCode
 
 /-- Generator `g_i = g_i^X ⊗ g_i^Z` (`i : Fin (r + 1)`) of the outer `[[2^r, 2^r-(r+1), 2]]`
 stabilizer code in `pauliQubitGroup (2 ^ r)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def outerGen (r : ℕ) (i : Fin (r + 1)) : pauliQubitGroup (2 ^ r) :=
   ⟨pauliNUnitary 0 (outerXMask r i) (outerZMask r i),
     pauliNUnitary_mem_pauliQubitGroup 0 (outerXMask r i) (outerZMask r i)⟩
@@ -570,6 +576,7 @@ theorem outerGen_linearIndependent {r : ℕ} (hr : 1 ≤ r) (f : Fin (r + 1) →
   exact linearIndependent_outerXMaskBitVec_fun hr f h1
 
 /-- Outer combined stabilizer code of Eq. (6) on `2 ^ r` physical qubits (`1 ≤ r`). -/
+@[nolint defsWithUnderscore]
 noncomputable def outerCode (r : ℕ) (hr : 1 ≤ r) : PauliStabilizerCode (2 ^ r) :=
   PauliStabilizerCode.ofGenerators (outerGen r) (outerGen_mul_self r)
     (outerGen_commute hr) (outerGen_linearIndependent hr)
@@ -643,6 +650,7 @@ theorem outerCode_dist_lower_bound {r : ℕ} (hr : 1 ≤ r) (E : pauliQubitGroup
       cases hb0 : outerXMask r 0 q <;> cases hb1 : outerXMask r ⟨1, by omega⟩ q <;> simp_all
 
 /-- Weight-`2` logical witness `X_{2^{r-1}-1} Z_{2^{r-1}}` (line 288 of `arXiv:2503.05249v1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def outerWitnessErr (r : ℕ) (hr : 1 ≤ r) : pauliQubitGroup (2 ^ r) :=
   ⟨pauliNUnitary 0
     (Function.update (fun _ ↦ false) ⟨2 ^ (r - 1) - 1, outerQ0_lt r⟩ true)

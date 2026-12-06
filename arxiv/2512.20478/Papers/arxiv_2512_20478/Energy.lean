@@ -18,28 +18,26 @@ import PaperLib.Optimization.FirstOrder.StrongSmooth
 # Adaptive Accelerated Gradient Method (AdaAGM): Energy Estimations
 
 Formalization of Section 3 of Zepeng Wang and Juan Peypouquet,
-*Adaptive Accelerated Gradient Method for Smooth Convex Optimization* (`arXiv:2512.20478`).
+*Adaptive Accelerated Gradient Method for Smooth Convex Optimization* (`arXiv:2512.20478v1`).
 
 ## Main declarations
 
 * `Papers.arxiv_2512_20478.phiSeq`: auxiliary vector sequence `(\phi_k)_{k ≥ 0}`.
 * `Papers.arxiv_2512_20478.energySeq`: Lyapunov energy sequence `(E_k(x^*))_{k ≥ 0}`.
 * `Papers.arxiv_2512_20478.energySeq_sub_le`: one-step energy difference inequality for
-  `μ`-strongly convex and `L`-smooth objectives (`\ref{Lem: E_k_diff_bound}`).
+  `μ`-strongly convex and `L`-smooth objectives (Lemma 3.1, `main.tex:308-320`).
 * `Papers.arxiv_2512_20478.energySeq_sub_le_of_hypo`: Lyapunov dissipation bound under the
-  standing adaptive step-size hypothesis (`\ref{Lem: E_k_diff_bound_SC}`), together with
+  standing adaptive step-size hypothesis (Lemma 3.2, `main.tex:414-422`), together with
   monotonicity `energySeq_antitone` and convergence `tendsto_energySeq`.
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2512.20478`,
-Section `\label{Sec: estimations}`):
-* `\eqref{E: E_k}`, `\eqref{E: phi_k}`: `energySeq`, `phiSeq`, `phiSeq_eq_prev`,
+Anchored to `main.tex` (`arXiv:2512.20478v1`, Section 3):
+* Eqs. (3.1)–(3.2) (`main.tex:293-303`): `energySeq`, `phiSeq`, `phiSeq_eq_prev`,
   `phiSeq_eq_sub_one`.
-* `\eqref{E: phi_diff}`, `\eqref{E: phi_diff_bound}`: `phiSeq_succ_sub`,
-  `half_norm_phiSeq_succ_sub`.
-* `\ref{Lem: E_k_diff_bound}`: `energySeq_sub_le`.
-* `\ref{Lem: E_k_diff_bound_SC}`: `energySeq_sub_le_of_hypo`, `energySeq_antitone`,
+* Eqs. (3.4)–(3.5) (`main.tex:334-378`): `phiSeq_succ_sub`, `half_norm_phiSeq_succ_sub`.
+* Lemma 3.1 (`main.tex:308-320`): `energySeq_sub_le`.
+* Lemma 3.2 (`main.tex:414-422`): `energySeq_sub_le_of_hypo`, `energySeq_antitone`,
   `energySeq_le_zero`, `tendsto_energySeq`.
 
 ## Formalization Notes
@@ -47,7 +45,7 @@ Section `\label{Sec: estimations}`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -61,7 +59,7 @@ section EnergySequence
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Auxiliary sequence `\phi_k = t_{k+1} • (x_{k+1} - y_{k+1}) + (y_{k+1} - x^*)`
-(`\eqref{E: phi_k}`). -/
+(Eq. (3.2), `main.tex:297-303`). -/
 def phiSeq (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ) (xStar : H)
     (k : ℕ) : H :=
   tSeq m t₀ (k + 1) •
@@ -75,9 +73,9 @@ theorem phiSeq_def (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x�
       tSeq m t₀ (k + 1) •
           (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1) -
             adaAgmY f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1)) +
-        (adaAgmY f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1) - xStar) := rfl
+        (adaAgmY f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1) - xStar) := by rfl
 
-/-- Lyapunov energy sequence `E_k(x^*)` (`\eqref{E: E_k}`). -/
+/-- Lyapunov energy sequence `E_k(x^*)` (Eq. (3.1), `main.tex:293-295`). -/
 def energySeq (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ) (xStar : H)
     (k : ℕ) : ℝ :=
   (1 / 2 : ℝ) * ‖phiSeq f g m t₀ ω δ β γ x₀ y₀ s₀ xStar k‖ ^ 2 +
@@ -94,9 +92,9 @@ theorem energySeq_def (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (
         (β / 2) * γ ^ 2 * tSeq m t₀ k ^ 2 * adaAgmS f g m t₀ ω δ β γ x₀ y₀ s₀ k ^ 2 *
           ‖g (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k)‖ ^ 2 +
         γ * tSeq m t₀ k ^ 2 * adaAgmS f g m t₀ ω δ β γ x₀ y₀ s₀ k *
-          (f (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k) - f xStar) := rfl
+          (f (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k) - f xStar) := by rfl
 
-/-- Equivalent form `\eqref{E: phi_k}` (second line):
+/-- Equivalent form of Eq. (3.2) (`main.tex:297-303`, second line):
 `\phi_k = t_k • (x_k - y_k) + (γ * t_k) • (y_{k+1} - x_k) + (y_k - x^*)`. -/
 theorem phiSeq_eq_prev (f : H → ℝ) (g : H → H) {m t₀ : ℝ} (hm : 0 ≤ m) (ht₀ : 1 ≤ t₀)
     (ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ) (xStar : H) (k : ℕ) :
@@ -109,7 +107,7 @@ theorem phiSeq_eq_prev (f : H → ℝ) (g : H → H) {m t₀ : ℝ} (hm : 0 ≤ 
   rw [phiSeq_def, adaAgm_inertial_identity f g hm ht₀]
   abel
 
-/-- Equivalent form `\eqref{E: phi_k}` (third line):
+/-- Equivalent form of Eq. (3.2) (`main.tex:297-303`, third line):
 `\phi_k = (t_k - 1) • (x_k - y_k) + (γ * t_k) • (y_{k+1} - x_k) + (x_k - x^*)`. -/
 theorem phiSeq_eq_sub_one (f : H → ℝ) (g : H → H) {m t₀ : ℝ} (hm : 0 ≤ m) (ht₀ : 1 ≤ t₀)
     (ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ) (xStar : H) (k : ℕ) :
@@ -123,7 +121,7 @@ theorem phiSeq_eq_sub_one (f : H → ℝ) (g : H → H) {m t₀ : ℝ} (hm : 0 �
   abel
 
 /-- Consecutive difference `\phi_{k+1} - \phi_k = (γ * t_{k+1}) • (y_{k+2} - x_{k+1})`
-(`\eqref{E: phi_diff}`). -/
+(Eq. (3.4), `main.tex:334-340`). -/
 theorem phiSeq_succ_sub (f : H → ℝ) (g : H → H) {m t₀ : ℝ} (hm : 0 ≤ m) (ht₀ : 1 ≤ t₀)
     (ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ) (xStar : H) (k : ℕ) :
     phiSeq f g m t₀ ω δ β γ x₀ y₀ s₀ xStar (k + 1) -
@@ -159,7 +157,7 @@ theorem sub_le_energySeq_div {f : H → ℝ} (g : H → H) {m t₀ : ℝ} (hm : 
       ‖g (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k)‖ ^ 2 := by positivity
   nlinarith
 
-/-- Quadratic identity `\eqref{E: phi_diff_bound}` for
+/-- Quadratic identity (Eq. (3.5), `main.tex:366-378`) for
 `(1 / 2) * ‖\phi_{k+1}‖^2 - (1 / 2) * ‖\phi_k‖^2`. -/
 theorem half_norm_phiSeq_succ_sub (f : H → ℝ) (g : H → H) {m t₀ : ℝ} (hm : 0 ≤ m) (ht₀ : 1 ≤ t₀)
     (ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ) (xStar : H) (k : ℕ) :
@@ -216,7 +214,7 @@ theorem half_norm_phiSeq_succ_sub (f : H → ℝ) (g : H → H) {m t₀ : ℝ} (
   rw [mul_pow, mul_pow, habs1, habs2]
   ring
 
-/-- **Lemma 3.1 (`\ref{Lem: E_k_diff_bound}`):** one-step energy difference bound for a
+/-- **Lemma 3.1 (`main.tex:308-320`):** one-step energy difference bound for a
 `μ`-strongly convex (`0 ≤ μ`) and `L`-smooth (`0 < L`) function `f`. -/
 theorem energySeq_sub_le {L μ : ℝ} {f : H → ℝ} {g : H → H} (hL : 0 < L) (hμ : 0 ≤ μ)
     (hf : StrongConvexOn univ μ f) (hsmooth : TauCeti.HasLipschitzGrad L f g)
@@ -411,7 +409,7 @@ private lemma energySeq_grad_quad_bound {t1 t0 s1 s0 L1 ω δ β γ : ℝ}
   dsimp only [pre] at hR_id
   linarith
 
-/-- **Lemma 3.2 (`\ref{Lem: E_k_diff_bound_SC}`):** Lyapunov dissipation bound under
+/-- **Lemma 3.2 (`main.tex:414-422`):** Lyapunov dissipation bound under
 `AdaAgmParamHypothesis`. -/
 theorem energySeq_sub_le_of_hypo {L μ : ℝ} {f : H → ℝ} {g : H → H} (hμ : 0 ≤ μ)
     (hf : StrongConvexOn univ μ f) (hsmooth : TauCeti.HasLipschitzGrad L f g)
@@ -427,6 +425,7 @@ theorem energySeq_sub_le_of_hypo {L μ : ℝ} {f : H → ℝ} {g : H → H} (hμ
         ‖adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1) - xStar‖ ^ 2 -
       (β * δ * γ ^ 2 * tSeq m t₀ k ^ 2 * adaAgmS f g m t₀ ω δ β γ x₀ y₀ s₀ k ^ 2 / 2) *
         ‖g (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k)‖ ^ 2 := by
+  rw [adaAgmParamHypothesis_iff] at hhyp
   rcases hhyp with ⟨hL, hm0, hm1, hω0, hω1, hδ0, hδ1, hβ, hγ0, hγ2, ht₀, hs₀, hB⟩
   have hf_conv : ConvexOn ℝ univ f := strongConvexOn_zero.mp (hf.mono hμ)
   set x1 := adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1)
@@ -537,6 +536,7 @@ theorem energySeq_succ_le_of_hypo {L μ : ℝ} {f : H → ℝ} {g : H → H} (h�
     energySeq f g m t₀ ω δ β γ x₀ y₀ s₀ xStar (k + 1) ≤
       energySeq f g m t₀ ω δ β γ x₀ y₀ s₀ xStar k := by
   have hd := energySeq_sub_le_of_hypo hμ hf hsmooth hhyp x₀ y₀ hmin k
+  rw [adaAgmParamHypothesis_iff] at hhyp
   rcases hhyp with ⟨hL, hm0, hm1, hω0, hω1, hδ0, hδ1, hβ, hγ0, hγ2, ht₀, hs₀, hB⟩
   have hf_conv : ConvexOn ℝ univ f := strongConvexOn_zero.mp (hf.mono hμ)
   have hs1 : 0 < adaAgmS f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1) :=
@@ -586,6 +586,7 @@ theorem tendsto_energySeq {L μ : ℝ} {f : H → ℝ} {g : H → H} (hμ : 0 �
   have hbdd : BddBelow (range (energySeq f g m t₀ ω δ β γ x₀ y₀ s₀ xStar)) := by
     refine ⟨0, ?_⟩
     rintro _ ⟨k, rfl⟩
+    rw [adaAgmParamHypothesis_iff] at hhyp
     rcases hhyp with ⟨hL, hm0, hm1, hω0, hω1, hδ0, hδ1, hβ, hγ0, hγ2, ht₀, hs₀, hB⟩
     exact energySeq_nonneg g m t₀ ω δ hβ.le hγ0.le x₀ y₀ hmin
       (adaAgmS_pos hL hf_conv hsmooth hm0 hm1.le hω1 hδ1 hβ hγ0 ht₀ hB hs₀ x₀ y₀ k).le

@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Sqrt
 /-!
 # Convexity and Compactness of the Entropy-Regularized Gelbrich Covariance Set
 
-This module establishes Lemma 1 (`\label{lemma:compactness}`) of arXiv:2509.00956: for any
+This module establishes Lemma 1 of arXiv:2509.00956v1: for any
 positive-definite reference and nominal covariance matrices `S ≻ 0` and `S₁ ≻ 0` and any
 regularization parameter `ε > 0` and radius `ρ ≥ 0`, the positive-definite Gelbrich covariance
 set `D = {M ≻ 0 : G_ε(S₁, M) ≤ ρ}` is convex and compact, and admits uniform positive-definite
@@ -42,12 +42,12 @@ lower and trace upper bounds.
 
 ## Source correspondence
 
-* `\label{lemma:compactness}`: `convex_gelbrichMatrixSet`,
+* Lemma 1: `convex_gelbrichMatrixSet`,
   `exists_trace_upperBound_gelbrichMatrixSet`, `exists_posDef_lowerBound_gelbrichMatrixSet`,
   `isCompact_gelbrichMatrixSet`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00956
 
@@ -138,7 +138,7 @@ private lemma covMatrix_nnreal_smul_add
   · simpa [hq_eq] using hsum_mem i
   · simpa [hq_eq] using hsum_mem j
 
-/-- Lemma 1 (Part 1, `\label{lemma:compactness}`): for `0 ≤ ε` and `0 ≤ ρ`,
+/-- Lemma 1 (Part 1): for `0 ≤ ε` and `0 ≤ ρ`,
 `gelbrichMatrixSet S S₁ ε ρ` is convex. -/
 theorem convex_gelbrichMatrixSet {S S₁ : Matrix (Fin d) (Fin d) ℝ}
     (hS : S.PosDef) (hS₁ : S₁.PosDef) {ε ρ : ℝ} (hε : 0 ≤ ε) (_hρ : 0 ≤ ρ) :
@@ -932,7 +932,7 @@ private lemma isCompact_gelbrichPairSet
       exact (entry_abs_le_of_dotProduct_le h2 hREpos.le hb2 i j).trans (le_max_right _ _)
   exact IsCompact.of_isClosed_subset (hbox_compact.prod hbox_compact) hclosed hsub
 
-/-- Lemma 1 (Part 2, `\label{lemma:compactness}`): for `0 < ε`,
+/-- Lemma 1 (Part 2): for `0 < ε`,
 `gelbrichMatrixSet S S₁ ε ρ` is compact. -/
 theorem isCompact_gelbrichMatrixSet {S S₁ : Matrix (Fin d) (Fin d) ℝ}
     (hS : S.PosDef) (hS₁ : S₁.PosDef) {ε : ℝ} (hε : 0 < ε) (ρ : ℝ) :

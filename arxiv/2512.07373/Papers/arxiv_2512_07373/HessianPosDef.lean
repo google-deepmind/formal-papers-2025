@@ -11,8 +11,6 @@ module
 
 public import Papers.arxiv_2512_07373.HessianPosDefBase
 
-import all Papers.arxiv_2512_07373.CopositivityCriterion
-
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
@@ -32,7 +30,7 @@ import TauCeti.Analysis.Convex.Intrinsic
 /-!
 # Nondegenerate Critical Jacobians and Introductory One-Solution Theorem
 
-Formalization of Theorem 4.5 (`\label{thm:Jacobian:nondeg:tracking}`, Eq. (4.1)) and Theorem C
+Formalization of Theorem 4.5 (Eq. (4.1)) and Theorem C
 from Feliu, Ferrer, and Telek (`arXiv:2512.07373v3`,
 `main.tex`), proved completely under standard Lean axioms:
 
@@ -49,9 +47,8 @@ from Feliu, Ferrer, and Telek (`arXiv:2512.07373v3`,
 Source: E. Feliu, J. Ferrer, M. L. Telek, *Copositivity, discriminants and nonseparable signed
 supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{alphabetic:thm:1sol}` (`main.tex:286-291`): Theorem C.
-- `\label{thm:Jacobian:nondeg:tracking}`, `\label{eq_matrixM}` (`main.tex:2067-2091`):
-  Theorem 4.5.
+- Theorem C (`main.tex:286-291`).
+- Theorem 4.5, Eq. (4.1) (`main.tex:2067-2091`).
 
 ## Formalization notes
 
@@ -181,24 +178,8 @@ private lemma differentiableAt_viroCritMapSignomial_succ {n : ℕ} [DecidableEq 
   exact (hasFDerivAt_monomialRpow a.1 hx).differentiableAt.comp (Fin.cons t x)
     tailL.differentiableAt
 
-private lemma split_union_sum {α : Type*} [DecidableEq α] {Apos Aneg : Finset α}
-    (hdisj : Disjoint Apos Aneg) (g : ↑(Apos ∪ Aneg) → ℝ) :
-    ∑ u : ↑(Apos ∪ Aneg), g u = (∑ a : ↑Apos, g ⟨a.1, Finset.mem_union_left _ a.2⟩) +
-      ∑ b : ↑Aneg, g ⟨b.1, Finset.mem_union_right _ b.2⟩ := by
-  let fext : α → ℝ := fun z ↦ if hz : z ∈ Apos ∪ Aneg then g ⟨z, hz⟩ else 0
-  have h₁ : ∑ u : ↑(Apos ∪ Aneg), g u = ∑ z ∈ Apos ∪ Aneg, fext z := by
-    rw [← Finset.sum_attach (Apos ∪ Aneg) fext]
-    exact Finset.sum_congr rfl fun u _ ↦ by dsimp [fext]; simp [u.2]
-  have h₂ : ∑ a : ↑Apos, g ⟨a.1, Finset.mem_union_left _ a.2⟩ = ∑ z ∈ Apos, fext z := by
-    rw [← Finset.sum_attach Apos fext]
-    exact Finset.sum_congr rfl fun a _ ↦ by dsimp [fext]; simp [Finset.mem_union_left _ a.2]
-  have h₃ : ∑ b : ↑Aneg, g ⟨b.1, Finset.mem_union_right _ b.2⟩ = ∑ z ∈ Aneg, fext z := by
-    rw [← Finset.sum_attach Aneg fext]
-    exact Finset.sum_congr rfl fun b _ ↦ by dsimp [fext]; simp [Finset.mem_union_right _ b.2]
-  rw [h₁, h₂, h₃, Finset.sum_union hdisj]
-
 /-- **Theorem 4.5 (Block-triangular Jacobian identity, Eq. (4.1))**
-(`\label{eq_matrixM}`, `main.tex:2079-2091`): at any $(t, x) \in \mathbb{R}_{>0} \times
+(`main.tex:2079-2091`): at any $(t, x) \in \mathbb{R}_{>0} \times
 \mathbb{R}^n_{>0}$ solving `critSystem Apos Aneg (viroCoeff c h t) x = 0`, the Jacobian matrix
 $J_F(t, x)$ has top row $(\partial_t f_t(x), 0, \dots, 0)$ with $\partial_t f_t(x) < 0$ and
 lower-right $n \times n$ block $\mathrm{diag}(x)\,\mathrm{Hess}(f_t)(x)$, hence
@@ -397,8 +378,8 @@ theorem viroCritJacobianSignomial_block_eq {n : ℕ} [DecidableEq (Fin n → ℝ
     exact hblock.trans ((congrArg₂ (· * ·) h0_eq' h1_eq).trans (mul_assoc _ _ _).symm)
   exact ⟨hM00, hM00_neg, hM0j, hMij, hdet⟩
 
-/-- **Theorem 4.5 (signomial form)** (`\label{thm:Jacobian:nondeg:tracking}`,
-`main.tex:2067-2091`): for full-dimensional nonseparable $(\mathcal{A}_+, \mathcal{A}_-)$ with
+/-- **Theorem 4.5 (signomial form)** (`main.tex:2067-2091`): for full-dimensional nonseparable
+$(\mathcal{A}_+, \mathcal{A}_-)$ with
 $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$, $c \in
 \mathbb{R}^{\mathcal{A}}_{>0}$, and real lifting height $h \colon \mathcal{A} \to \mathbb{R}$
 lifting $\mathcal{A}_-$, every positive solution $(t, x) \in \mathbb{R}_{>0} \times
@@ -428,7 +409,7 @@ theorem det_viroCritJacobianSignomial_neg {n : ℕ} [DecidableEq (Fin n → ℝ)
   exact mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos h00_neg hprod_pos) hhess_pos
 
 /-- **Theorem 4.5 (nonvanishing Jacobian determinant, signomial form)**
-(`\label{thm:Jacobian:nondeg:tracking}`, `main.tex:2067-2091`), proved under standard Lean axioms.
+(`main.tex:2067-2091`), proved under standard Lean axioms.
 -/
 theorem det_viroCritJacobianSignomial_ne_zero {n : ℕ} [DecidableEq (Fin n → ℝ)]
     {Apos Aneg : Finset (Fin n → ℝ)} (hns : IsNonseparable Apos Aneg)
@@ -441,8 +422,8 @@ theorem det_viroCritJacobianSignomial_ne_zero {n : ℕ} [DecidableEq (Fin n → 
     (viroCritJacobianSignomial Apos Aneg c h t x).det ≠ 0 :=
   (det_viroCritJacobianSignomial_neg hns hfull hneg hrelint hc hh ht hx hcrit).ne
 
-/-- **Theorem 4.5 (integer exponents)** (`\label{thm:Jacobian:nondeg:tracking}`,
-`main.tex:2067-2091`): if $(\mathcal{A}_+, \mathcal{A}_-) \subseteq \mathbb{Z}^n \times
+/-- **Theorem 4.5 (integer exponents)** (`main.tex:2067-2091`): if
+$(\mathcal{A}_+, \mathcal{A}_-) \subseteq \mathbb{Z}^n \times
 \mathbb{Z}^n$ is disjoint, full dimensional, nonseparable with
 $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$, and
 $\mathcal{A}_- \neq \varnothing$, then every positive solution $(t, x) \in \mathbb{R}_{>0} \times
@@ -478,7 +459,7 @@ theorem det_viroCritJacobian_ne_zero {n : ℕ}
     hcrit
 
 /-- **Theorem 4.5 (unique critical solution is nonsingular, signomial form)**
-(`\label{thm:Jacobian:nondeg:tracking}`, `main.tex:2067-2073`): for a full-dimensional
+(`main.tex:2067-2073`): for a full-dimensional
 nonseparable signed support $(\mathcal{A}_+, \mathcal{A}_-) \subseteq \mathbb{R}^n \times
 \mathbb{R}^n$ with $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$,
 $\mathcal{A}_- \neq \varnothing$, and any real lifting height $h \colon \mathcal{A} \to
@@ -516,7 +497,7 @@ theorem nonsingular_unique_critParam_signomial_of_isNonseparable {n : ℕ} [Deci
   exact huniq (t', x') ⟨ht'_pos, hx'_orth, hcrit'⟩
 
 /-- **Theorem 4.5 (unique critical solution is nonsingular, integer exponents)**
-(`\label{thm:Jacobian:nondeg:tracking}`, `main.tex:2067-2073`): for a full-dimensional
+(`main.tex:2067-2073`): for a full-dimensional
 nonseparable signed support $(\mathcal{A}_+, \mathcal{A}_-) \subseteq \mathbb{Z}^n \times
 \mathbb{Z}^n$ with $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$, the
 unique critical parameter $t_* \in S$ extends to a unique positive solution $(t_*, x_*) \in
@@ -563,18 +544,8 @@ end Theorem45
 
 section TheoremC
 
-private lemma mem_allFacesCritParamSet_iff {n : ℕ} [DecidableEq (Fin n → ℝ)]
-    {Apos Aneg : Finset (Fin n → ℝ)} {c h : ↑(Apos ∪ Aneg) → ℝ} {t : ℝ} :
-    t ∈ allFacesCritParamSet Apos Aneg c h ↔
-      ∃ Γ : Set (Fin n → ℝ), Convex.IsFace (supportHull (Apos ∪ Aneg)) Γ ∧ Γ.Nonempty ∧
-        0 < t ∧ (posSingSet (truncation (viroSignomial Apos Aneg c h t) Γ)).Nonempty := by
-  change (t ∈ ⋃ (Γ : Set (Fin n → ℝ)) (_ : Convex.IsFace (supportHull (Apos ∪ Aneg)) Γ)
-    (_ : Γ.Nonempty),
-    {t : ℝ | 0 < t ∧ (posSingSet (truncation (viroSignomial Apos Aneg c h t) Γ)).Nonempty}) ↔ _
-  simp only [Set.mem_iUnion, Set.mem_ofPred_eq, exists_prop]
-
 /-- **Theorem C (introductory 1-solution theorem, relative-interior form)**
-(`\label{alphabetic:thm:1sol}`, `main.tex:286-291`): for a real signomial $f$ with nonempty negative
+(`main.tex:286-291`): for a real signomial $f$ with nonempty negative
 support, full-dimensional $\mathrm{conv}(\mathcal{A}_+)$, nonseparable signed support
 $(\mathcal{A}_+, \mathcal{A}_-)$, and
 $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$, the critical parameter
@@ -632,6 +603,7 @@ theorem thm_alphabetic_1sol_relint {n : ℕ} [DecidableEq (Fin n → ℝ)] (f : 
     constructor
     · intro ht
       obtain ⟨ht_pos, Γ', hΓ', x, hx⟩ := mem_critParamSet_iff_posSingSet.mp ht
+      rw [mem_negActiveFaces_iff] at hΓ'
       rw [mem_allFacesCritParamSet_iff]
       exact ⟨Γ', (isFace_negCarrierFace Apos Aneg).trans (isPolytope_supportHull (Apos ∪ Aneg))
         hΓ'.1, hΓ'.2.mono Set.inter_subset_left, ht_pos, x, hx⟩
@@ -686,7 +658,7 @@ theorem thm_alphabetic_1sol_relint {n : ℕ} [DecidableEq (Fin n → ℝ)] (f : 
             (intrinsicInterior_subset hb₀_int)).mpr hb₀_int
         exact Subset.antisymm hface.subset (h1 ▸ Convex.minimalFace_subset hface hb₀_nc)
       exact mem_critParamSet_iff_posSingSet.mpr ⟨ht_pos, F,
-        ⟨hneg_face_full ▸ hF_face, ⟨b₀, hb₀F, hb₀_neg⟩⟩, x, hx_sing⟩
+        mem_negActiveFaces_iff.mpr ⟨hneg_face_full ▸ hF_face, ⟨b₀, hb₀F, hb₀_neg⟩⟩, x, hx_sing⟩
   have hall_set : allFacesCritParamSet Apos Aneg c h = {t_star} := by
     rw [← hcrit_eq_all]
     ext t
@@ -713,8 +685,8 @@ theorem thm_alphabetic_1sol_relint {n : ℕ} [DecidableEq (Fin n → ℝ)] (f : 
   exact ⟨hpart1, t_star, by rwa [← hcrit_eq_all], ht_pos, hfin_x, hcard_x, huniq_x,
     x_star, hx_sing, hjac⟩
 
-/-- **Theorem C (introductory 1-solution theorem)** (`\label{alphabetic:thm:1sol}`,
-`main.tex:286-291`): for a real signomial $f$ with nonempty negative support, full-dimensional
+/-- **Theorem C (introductory 1-solution theorem)** (`main.tex:286-291`): for a real signomial
+$f$ with nonempty negative support, full-dimensional
 $\mathrm{conv}(\mathcal{A}_+)$, nonseparable signed support $(\mathcal{A}_+, \mathcal{A}_-)$, and
 $\mathcal{A}_- \subseteq \mathrm{int}(\mathrm{conv}(\mathcal{A}_+))$, the critical parameter set
 $T$ (`allFacesCritParamSet`) has exactly one element $t_*$, the signomial $f_{c(t_*)}$ has a

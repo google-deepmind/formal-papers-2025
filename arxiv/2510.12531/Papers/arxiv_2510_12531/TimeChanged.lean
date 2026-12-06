@@ -28,26 +28,30 @@ Formalizes the core subordination calculus of Section 4
 - product-space realization `timeChangedProcess` on `P.prod Q`, Fubini expectation formula
   (`timeChanged_pmf_eq_expectation`), and general joint-space independence counterpart
   (`timeChanged_pmf_eq_expectation_of_indepFun`);
-- Laplace eigenfunction identity `(4.4)` (`inverseSubordinatorLaplace`, Volterra and
-  Caputo–Bernstein forms, plus $\frac{1}{2}$-stable and unit-drift witnesses);
-- general point-process subordination theorem (`Theorem 4.1`, `(4.7)`–`(4.8)`), both
-  unconditionally in Volterra form and pointwise in Caputo–Bernstein form, plus automatic `(4.7)`
-  commutation and uniform boundedness for time-independent finite-stencil operators
-  (`finiteStencilOp`).
+- Laplace eigenfunction identity `(4.4)` (`inverseSubordinatorLaplace`,
+  `bernsteinInverseSubordinatorLaplace`, Volterra, locally-AC Caputo–Bernstein, and
+  Laplace-uniqueness Caputo–Bernstein forms for all killing rates $a \ge 0$, plus
+  $\frac{1}{2}$-stable and unit-drift witnesses);
+- general point-process subordination theorem (Theorem 4.1, `(4.8)`–`(4.10)`) for all $a \ge 0$,
+  unconditionally in Volterra form and pointwise in Caputo–Bernstein form (both locally-AC and
+  Laplace-uniqueness formulations), plus automatic `(4.9)` commutation and uniform boundedness for
+  time-independent finite-stencil operators (`finiteStencilOp`).
 
 ## Source correspondence
 
 - Eigenfunction `(4.4)`: lines 836–842.
-- Theorem 4.1 (`\label{teoremaProcessiPuntoConTempoInversoSubordinatore}`, `(4.7)`–`(4.8)`):
-  lines 862–896.
+- Theorem 4.1 (`(4.8)`–`(4.10)`): lines 862–896.
 
 ## Formalization Notes
 
-None for the formalized statements; the time-change calculus proceeds directly via
-`InverseSubordinatorCalculus` without invoking the Riemann–Liouville boundary problem `(4.6)`.
+The time-change calculus proceeds directly via `InverseSubordinatorCalculus` without invoking the
+Riemann–Liouville boundary problem `(4.7)`. Pointwise Caputo–Bernstein equations require regularity
+of the subordinated solution (captured either via local absolute continuity with continuous
+derivative on $(0, \infty)$ or via Laplace-uniqueness hypotheses), paired with unconditional
+Volterra integral forms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -60,6 +64,7 @@ namespace Papers.arxiv_2510_12531
 
 /-- Time-changed stochastic process $(N \circ L_H)(t)(\omega, \omega') =
 N(L_H(t, \omega'), \omega)$ realized on the product space $\Omega \times \Omega'$. -/
+@[expose]
 def timeChangedProcess {Ω Ω' E : Type*} (N : ℝ → Ω → E) (H : ℝ → Ω' → ℝ)
     (t : ℝ) (z : Ω × Ω') : E :=
   N (inverseSubordinator H t z.2) z.1
@@ -68,6 +73,67 @@ def timeChangedProcess {Ω Ω' E : Type*} (N : ℝ → Ω → E) (H : ℝ → Ω
 lemma timeChangedProcess_def {Ω Ω' E : Type*} (N : ℝ → Ω → E) (H : ℝ → Ω' → ℝ)
     (t : ℝ) (z : Ω × Ω') :
     timeChangedProcess N H t z = N (inverseSubordinator H t z.2) z.1 := rfl
+
+/-- Killed time-changed stochastic process $(N \circ L_H^\zeta)(t)(\omega, \omega') =
+N(\min(L_H(t, \omega'), \zeta(\omega')), \omega)$ realized on $\Omega \times \Omega'$. -/
+@[expose]
+def killedTimeChangedProcess {Ω Ω' E : Type*} (N : ℝ → Ω → E) (H : ℝ → Ω' → ℝ)
+    (ζ : Ω' → ℝ) (t : ℝ) (z : Ω × Ω') : E :=
+  N (killedInverseSubordinator H ζ t z.2) z.1
+
+/-- Definitional unfolding of `killedTimeChangedProcess`. -/
+lemma killedTimeChangedProcess_def {Ω Ω' E : Type*} (N : ℝ → Ω → E) (H : ℝ → Ω' → ℝ)
+    (ζ : Ω' → ℝ) (t : ℝ) (z : Ω × Ω') :
+    killedTimeChangedProcess N H ζ t z = N (killedInverseSubordinator H ζ t z.2) z.1 := rfl
+
+/-- Unified inverse Bernstein subordinator for any killing rate $a \ge 0$: equals
+`inverseSubordinator H` when $a = 0$ and `killedInverseSubordinator H ζ` when $a \ne 0$. -/
+@[expose]
+def bernsteinInverseSubordinator {Ω' : Type*} (a : ℝ) (H : ℝ → Ω' → ℝ) (ζ : Ω' → ℝ)
+    (t : ℝ) (ω' : Ω') : ℝ :=
+  if a = 0 then inverseSubordinator H t ω' else killedInverseSubordinator H ζ t ω'
+
+/-- Definitional unfolding of `bernsteinInverseSubordinator`. -/
+lemma bernsteinInverseSubordinator_def {Ω' : Type*} (a : ℝ) (H : ℝ → Ω' → ℝ) (ζ : Ω' → ℝ)
+    (t : ℝ) (ω' : Ω') :
+    bernsteinInverseSubordinator a H ζ t ω' =
+      if a = 0 then inverseSubordinator H t ω' else killedInverseSubordinator H ζ t ω' := rfl
+
+@[simp]
+lemma bernsteinInverseSubordinator_zero_rate {Ω' : Type*} (H : ℝ → Ω' → ℝ) (ζ : Ω' → ℝ)
+    (t : ℝ) (ω' : Ω') :
+    bernsteinInverseSubordinator 0 H ζ t ω' = inverseSubordinator H t ω' := by
+  simp [bernsteinInverseSubordinator_def]
+
+lemma bernsteinInverseSubordinator_of_pos {Ω' : Type*} {a : ℝ} (ha : 0 < a) (H : ℝ → Ω' → ℝ)
+    (ζ : Ω' → ℝ) (t : ℝ) (ω' : Ω') :
+    bernsteinInverseSubordinator a H ζ t ω' = killedInverseSubordinator H ζ t ω' := by
+  simp [bernsteinInverseSubordinator_def, ha.ne']
+
+/-- Time-changed stochastic process driven by `bernsteinInverseSubordinator a H ζ` for general
+killing rate $a \ge 0$. -/
+@[expose]
+def bernsteinTimeChangedProcess {Ω Ω' E : Type*} (a : ℝ) (N : ℝ → Ω → E)
+    (H : ℝ → Ω' → ℝ) (ζ : Ω' → ℝ) (t : ℝ) (z : Ω × Ω') : E :=
+  N (bernsteinInverseSubordinator a H ζ t z.2) z.1
+
+/-- Definitional unfolding of `bernsteinTimeChangedProcess`. -/
+lemma bernsteinTimeChangedProcess_def {Ω Ω' E : Type*} (a : ℝ) (N : ℝ → Ω → E)
+    (H : ℝ → Ω' → ℝ) (ζ : Ω' → ℝ) (t : ℝ) (z : Ω × Ω') :
+    bernsteinTimeChangedProcess a N H ζ t z =
+      N (bernsteinInverseSubordinator a H ζ t z.2) z.1 := rfl
+
+@[simp]
+lemma bernsteinTimeChangedProcess_zero_rate {Ω Ω' E : Type*} (N : ℝ → Ω → E)
+    (H : ℝ → Ω' → ℝ) (ζ : Ω' → ℝ) (t : ℝ) (z : Ω × Ω') :
+    bernsteinTimeChangedProcess 0 N H ζ t z = timeChangedProcess N H t z := by
+  simp [bernsteinTimeChangedProcess_def, timeChangedProcess_def]
+
+lemma bernsteinTimeChangedProcess_of_pos {Ω Ω' E : Type*} {a : ℝ} (ha : 0 < a)
+    (N : ℝ → Ω → E) (H : ℝ → Ω' → ℝ) (ζ : Ω' → ℝ) (t : ℝ) (z : Ω × Ω') :
+    bernsteinTimeChangedProcess a N H ζ t z = killedTimeChangedProcess N H ζ t z := by
+  simp [bernsteinTimeChangedProcess_def, killedTimeChangedProcess_def,
+    bernsteinInverseSubordinator_of_pos ha]
 
 private lemma dyadicRightApprox_ball {δ : ℝ} (hδ : 0 < δ) :
     ∃ K : ℕ, ∀ k ≥ K, ∀ x : ℝ, 0 ≤ x →
@@ -177,6 +243,89 @@ theorem timeChanged_pmf_eq_expectation {Ω Ω' E : Type*}
   rw [show (fun ω ↦ S.indicator (fun _ ↦ (1 : ℝ)) (ω, ω')) =
       {ω : Ω | N (inverseSubordinator H t ω') ω = n}.indicator fun _ ↦ (1 : ℝ) from rfl,
     integral_indicator hm_slice, setIntegral_const, smul_eq_mul, mul_one]
+
+/-- **General product-space Fubini identity** for any `AEMeasurable`, a.e. nonnegative random
+time `L t` on `(Ω', Q)`. -/
+theorem timeChanged_pmf_eq_expectation_of_aemeasurable {Ω Ω' E : Type*}
+    [MeasurableSpace Ω] [MeasurableSpace Ω'] [MeasurableSpace E] [MeasurableSingletonClass E]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Q : Measure Ω'} [IsProbabilityMeasure Q]
+    {N : ℝ → Ω → E} {L : ℝ → Ω' → ℝ}
+    (hmN : Measurable (fun p : ℝ × Ω ↦ N (max p.1 0) p.2))
+    {t : ℝ} (hmL : AEMeasurable (L t) Q) (hL_nn : ∀ᵐ ω' ∂Q, 0 ≤ L t ω') (n : E) :
+    (P.prod Q).real {z | N (L t z.2) z.1 = n} =
+      ∫ ω', P.real {ω | N (L t ω') ω = n} ∂Q := by
+  let L' : Ω' → ℝ := fun ω' ↦ max (hmL.mk (L t) ω') 0
+  have hmL' : Measurable L' := hmL.measurable_mk.max measurable_const
+  have hL'_nn : ∀ ω', 0 ≤ L' ω' := fun ω' ↦ le_max_right _ _
+  have hL'_ae : L' =ᵐ[Q] L t := by
+    filter_upwards [hmL.ae_eq_mk, hL_nn] with ω' hmk hnn
+    dsimp only [L']; rw [← hmk, max_eq_left hnn]
+  have hS_ae : {z : Ω × Ω' | N (L t z.2) z.1 = n} =ᵐ[P.prod Q]
+      {z : Ω × Ω' | N (L' z.2) z.1 = n} := by
+    filter_upwards [(Measure.quasiMeasurePreserving_snd (μ := P) (ν := Q)).ae hL'_ae]
+      with z hz
+    simp only [hz]
+  let S' : Set (Ω × Ω') := {z | N (L' z.2) z.1 = n}
+  have hm_comp : Measurable (fun z : Ω × Ω' ↦ N (L' z.2) z.1) := by
+    have heq : (fun z : Ω × Ω' ↦ N (L' z.2) z.1) =
+        (fun p : ℝ × Ω ↦ N (max p.1 0) p.2) ∘ fun z : Ω × Ω' ↦ (L' z.2, z.1) := by
+      ext z; simp [max_eq_left (hL'_nn z.2)]
+    rw [heq]; exact hmN.comp ((hmL'.comp measurable_snd).prodMk measurable_fst)
+  have hmS' : MeasurableSet S' := hm_comp (measurableSet_singleton n)
+  have hint : Integrable (S'.indicator fun _ ↦ (1 : ℝ)) (P.prod Q) :=
+    (integrable_const (1 : ℝ)).indicator hmS'
+  have h1 : (P.prod Q).real S' = ∫ z, S'.indicator (fun _ ↦ (1 : ℝ)) z ∂(P.prod Q) := by
+    rw [integral_indicator hmS', setIntegral_const, smul_eq_mul, mul_one]
+  rw [measureReal_congr hS_ae, h1, integral_prod_symm _ hint]
+  refine integral_congr_ae ?_
+  filter_upwards [hL'_ae] with ω' hω'
+  have hm_slice : MeasurableSet {ω : Ω | N (L' ω') ω = n} := by
+    have heq : (fun ω : Ω ↦ N (L' ω') ω) =
+        (fun p : ℝ × Ω ↦ N (max p.1 0) p.2) ∘ fun ω ↦ (L' ω', ω) := by
+      ext ω; simp [max_eq_left (hL'_nn ω')]
+    rw [show {ω : Ω | N (L' ω') ω = n} = (fun ω ↦ N (L' ω') ω) ⁻¹' {n} from rfl, heq]
+    exact (hmN.comp (measurable_const.prodMk measurable_id)) (measurableSet_singleton n)
+  rw [show (fun ω ↦ S'.indicator (fun _ ↦ (1 : ℝ)) (ω, ω')) =
+      {ω : Ω | N (L' ω') ω = n}.indicator fun _ ↦ (1 : ℝ) from rfl,
+    integral_indicator hm_slice, setIntegral_const, smul_eq_mul, mul_one, hω']
+
+/-- **Product-space Fubini identity for killed inverse subordinators**. -/
+theorem killedTimeChanged_pmf_eq_expectation {Ω Ω' E : Type*}
+    [MeasurableSpace Ω] [MeasurableSpace Ω'] [MeasurableSpace E] [MeasurableSingletonClass E]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Q : Measure Ω'}
+    {N : ℝ → Ω → E} {H : ℝ → Ω' → ℝ} {a : ℝ} {b : ℝ} {ν : Measure ℝ≥0}
+    (_ha : 0 < a) (hH : HasBernsteinSubordinatorLaw Q H b ν) {ζ : Ω' → ℝ}
+    (hζ : HasLaw ζ (expMeasure a) Q)
+    (hmN : Measurable (fun p : ℝ × Ω ↦ N (max p.1 0) p.2)) (t : ℝ) (n : E) :
+    (P.prod Q).real {z | killedTimeChangedProcess N H ζ t z = n} =
+      ∫ ω', P.real {ω | N (killedInverseSubordinator H ζ t ω') ω = n} ∂Q := by
+  have := hH.1.isLevyProcess.isProbabilityMeasure
+  have hmL : AEMeasurable (killedInverseSubordinator H ζ t) Q :=
+    (hH.1.measurable_inverseSubordinator t).aemeasurable.min hζ.aemeasurable
+  have hnn : ∀ᵐ ω' ∂Q, 0 ≤ killedInverseSubordinator H ζ t ω' := by
+    filter_upwards [TauCeti.Probability.ae_pos_of_hasLaw_expMeasure hζ] with ω' hω'
+    exact le_min (inverseSubordinator_nonneg H t ω') hω'.le
+  exact timeChanged_pmf_eq_expectation_of_aemeasurable hmN hmL hnn n
+
+/-- **Product-space Fubini identity for `bernsteinInverseSubordinator`** ($a \ge 0$). -/
+theorem bernsteinTimeChanged_pmf_eq_expectation {Ω Ω' E : Type*}
+    [MeasurableSpace Ω] [MeasurableSpace Ω'] [MeasurableSpace E] [MeasurableSingletonClass E]
+    {P : Measure Ω} [IsProbabilityMeasure P] {Q : Measure Ω'}
+    {N : ℝ → Ω → E} {H : ℝ → Ω' → ℝ} {a b : ℝ} {ν : Measure ℝ≥0}
+    (ha : 0 ≤ a) (hH : HasBernsteinSubordinatorLaw Q H b ν) {ζ : Ω' → ℝ}
+    (hζ : a = 0 ∨ HasLaw ζ (expMeasure a) Q)
+    (hmN : Measurable (fun p : ℝ × Ω ↦ N (max p.1 0) p.2)) {t : ℝ} (ht : 0 ≤ t) (n : E) :
+    (P.prod Q).real {z | bernsteinTimeChangedProcess a N H ζ t z = n} =
+      ∫ ω', P.real {ω | N (bernsteinInverseSubordinator a H ζ t ω') ω = n} ∂Q := by
+  have := hH.1.isLevyProcess.isProbabilityMeasure
+  rcases eq_or_lt_of_le ha with rfl | ha_pos
+  · simp_rw [bernsteinTimeChangedProcess_zero_rate, bernsteinInverseSubordinator_zero_rate]
+    exact timeChanged_pmf_eq_expectation hmN (fun r _ ↦ hH.1.measurable_inverseSubordinator r) ht n
+  · rcases hζ with h0 | hζ_law
+    · exact absurd h0 ha_pos.ne'
+    · simp_rw [bernsteinTimeChangedProcess_of_pos ha_pos,
+        bernsteinInverseSubordinator_of_pos ha_pos]
+      exact killedTimeChanged_pmf_eq_expectation ha_pos hH hζ_law hmN t n
 
 private def ratInvPath (t : ℝ) (f : ℝ≥0 → ℝ) : ℝ :=
   sInf ((fun q : {q : ℚ // 0 ≤ q} ↦ (q.1 : ℝ)) ''
@@ -427,10 +576,11 @@ theorem timeChanged_pmf_eq_expectation_of_indepFun {Ω E : Type*}
   exact prob_comp_eq_expectation_of_indepFun hmN hrc (hH.measurable_inverseSubordinator t)
     (inverseSubordinator_nonneg H t) hind_L n
 
-/-! ### 2. Eigenfunction Property `(4.4)` and Concrete Witnesses -/
+/-! ### 2. Eigenfunction `(4.4)` for Inverse Bernstein Subordinator Laplace Transforms -/
 
 /-- Laplace transform $\tilde{l}(t, y) = \mathbb{E}[e^{-y L_H(t)}]$ of the inverse subordinator
 $L_H(t)$ under `Q`. -/
+@[expose]
 def inverseSubordinatorLaplace {Ω' : Type*} [MeasurableSpace Ω'] (H : ℝ → Ω' → ℝ)
     (Q : Measure Ω') (t y : ℝ) : ℝ :=
   ∫ ω', Real.exp (-y * inverseSubordinator H t ω') ∂Q
@@ -734,9 +884,9 @@ private lemma bernsteinCaputoDeriv_expectation_eq_of_Ici {Ω' : Type*} [Measurab
   exact hcap.trans (integral_congr_ae (ae_of_all _ fun ω' ↦
     hg'_eq _ (inverseSubordinator_nonneg H t ω')))
 
-/-- **Theorem 4.1 (unconditional Volterra form)**: if `p : ℝ → α → ℝ` solves `(4.5)`
+/-- **Theorem 4.1 (unconditional Volterra form)**: if `p : ℝ → α → ℝ` solves `(4.8)`
 `d/dt p(t, n) = op p t n` on `[0, ∞)` with `p(0, n) = q(n)` and bounded continuous `(p, op p)` on
-`[0, ∞)`, and `op` satisfies the `(4.7)` expectation-commutation hypothesis, then
+`[0, ∞)`, and `op` satisfies the `(4.9)` expectation-commutation hypothesis, then
 $p^f(t, n) = \int p(L_H(t), n)\,dQ$ solves the Volterra equation for all $t \ge 0$. -/
 theorem volterra_timeChanged_of_op {Ω' α : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'}
     {H : ℝ → Ω' → ℝ} {b : ℝ} {ν : Measure ℝ≥0}
@@ -770,7 +920,7 @@ theorem volterra_timeChanged_of_op {Ω' α : Type*} [MeasurableSpace Ω'] {Q : M
   rw [integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
   exact setIntegral_congr_fun measurableSet_Ioo fun s hs ↦ (hop_comm s hs.1.le).symm
 
-/-- **Theorem 4.1 (pointwise Caputo–Bernstein form `(4.8)`)**: under the hypotheses of
+/-- **Theorem 4.1 (pointwise Caputo–Bernstein form `(4.10)`)**: under the hypotheses of
 `volterra_timeChanged_of_op` and regularity of $t \mapsto p^f(t, n)$,
 $\mathcal{D}_t^f p^f(t, n) = (O_d\,p^f)(t, n)$ for every $t > 0$. -/
 theorem bernsteinCaputoDeriv_timeChanged_of_op {Ω' α : Type*} [MeasurableSpace Ω']
@@ -806,6 +956,7 @@ theorem bernsteinCaputoDeriv_timeChanged_of_op {Ω' α : Type*} [MeasurableSpace
 
 /-- Time-independent finite-stencil linear difference operator
 $(O_d u)(x, n) = \sum_{j \in S} c_j(n)\,u(x, \mathrm{shift}_j(n))$. -/
+@[expose]
 def finiteStencilOp {ι α : Type*} (S : Finset ι) (c : ι → α → ℝ)
     (shift : ι → α → α) (u : ℝ → α → ℝ) (x : ℝ) (n : α) : ℝ :=
   ∑ j ∈ S, c j n * u x (shift j n)
@@ -834,7 +985,7 @@ theorem continuousOn_finiteStencilOp {ι α : Type*} (S : Finset ι) (c : ι →
       fun x ↦ ∑ j ∈ S, c j n * u x (shift j n) from funext fun x ↦ finiteStencilOp_def ..]
   exact continuousOn_finsetSum S fun j hj ↦ continuousOn_const.mul (hu j hj)
 
-/-- Automatic `(4.7)` commutation identity for `finiteStencilOp`: time-independent finite-stencil
+/-- Automatic `(4.9)` commutation identity for `finiteStencilOp`: time-independent finite-stencil
 operators commute with integration against $L_H(t)$. -/
 theorem finiteStencilOp_expectation_eq {Ω' ι α : Type*} [MeasurableSpace Ω'] {Q : Measure Ω'}
     [IsProbabilityMeasure Q] {H : ℝ → Ω' → ℝ} (hH : IsSubordinator Q H)
@@ -920,7 +1071,7 @@ theorem volterra_timeChanged_pointProcess_of_finiteStencil {Ω Ω' ι α : Type*
   rw [heq t ht n, hL, hR]
   exact hmain.2
 
-/-- **Finite-stencil point-process Theorem 4.1 (Caputo–Bernstein form `(4.8)`)**: under
+/-- **Finite-stencil point-process Theorem 4.1 (Caputo–Bernstein form `(4.10)`)**: under
 regularity of $t \mapsto p_n^f(t)$, the product-space PMF of `timeChangedProcess N H` solves
 $\mathcal{D}_t^f p_n^f(t) = (O_d\,p^f)(t, n)$ for every $t > 0$. -/
 theorem bernsteinCaputoDeriv_timeChanged_pointProcess_of_finiteStencil {Ω Ω' ι α : Type*}

@@ -10,23 +10,32 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2502_02604.Biorthogonal
+public import Mathlib.Algebra.Lie.Killing
 public import Mathlib.Algebra.Lie.Matrix
+public import Mathlib.Algebra.Lie.Semisimple.Defs
+public import Mathlib.Algebra.Lie.Solvable
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+
+import Papers.arxiv_2502_02604.Biorthogonal
+import Mathlib.Algebra.Lie.CartanCriterion
+import Mathlib.Algebra.Lie.Semisimple.Basic
+import Mathlib.LinearAlgebra.Matrix.Trace
 
 /-!
 # Deformed $\mathfrak{so}(2, 1)$ Matrix Algebra from Bi-Orthogonal Frames
 
 Formalization of the deformed $\mathfrak{so}(2, 1)$ generators $T^{(\gamma)}_1, T^{(\gamma)}_2,
 T^{(\gamma)}_3 \in M_2(\mathbb{C})$ constructed from the two-dimensional bi-orthogonal system
-$\{\lvert \phi_j \rangle\}, \{\lvert \chi_k \rangle\}$, their deformed commutation relations, and
-the matrix Casimir element in Sections 2 and 3 of `arXiv:2502.02604v1`
-(`main.tex`).
+$\{\lvert \phi_j \rangle\}, \{\lvert \chi_k \rangle\}$, their deformed commutation relations, the
+matrix Casimir element, and the loss of Lie-algebraic semi-simplicity at $|\gamma| = 1$ in
+Sections 2 and 3 of `arXiv:2502.02604v1` (`main.tex`).
 
 ## Main declarations
 
 - `Papers.arxiv_2502_02604.outerBraKet`: rank-one operator
   $\lvert \phi \rangle \langle \chi \rvert$ in $M_2(\mathbb{C})$.
-- `Papers.arxiv_2502_02604.deformedGeneratorFromBiorthogonal`: Eq. (3) defining
+- `Papers.arxiv_2502_02604.deformedGeneratorFromBiorthogonal`: Eq. (4) defining
   $T^{(\gamma)}_m$ from the bi-orthogonal vectors $\lvert \phi_j \rangle, \lvert \chi_k \rangle$.
 - `Papers.arxiv_2502_02604.deformedGenerator`: explicit $2 \times 2$ complex matrix generators
   $T^{(\gamma)}_1, T^{(\gamma)}_2, T^{(\gamma)}_3$.
@@ -39,7 +48,13 @@ the matrix Casimir element in Sections 2 and 3 of `arXiv:2502.02604v1`
   (-1)^{\delta_{l1}}(1 - \gamma^2 \delta_{l3}) \epsilon_{jkl} T^{(\gamma)}_l$.
 - `Papers.arxiv_2502_02604.deformedCasimirMatrix`: the quadratic Casimir operator
   $\mathcal{C}_T = (T^{(\gamma)}_1)^2 - (T^{(\gamma)}_2)^2 - (1 - \gamma^2)(T^{(\gamma)}_3)^2$,
-  evaluating to $-\frac{3(1 - \gamma^2)}{4} I_2$ and degenerating at $\gamma^2 = 1$.
+  evaluating to $-\frac{3(1 - \gamma^2)}{4} I_2$ and vanishing at $\gamma^2 = 1$.
+- `Papers.arxiv_2502_02604.deformedLieSubalgebra`,
+  `Papers.arxiv_2502_02604.deformedLieSubalgebra_not_isSemisimple_of_sq_eq_one`, and
+  `Papers.arxiv_2502_02604.deformedLieSubalgebra_isSemisimple_iff`: Lie-algebraic proof of
+  Remark 1 showing that the deformed Lie subalgebra spanned by $\{T^{(\gamma)}_m\}$ is
+  solvable, has a nonzero abelian ideal and degenerate Killing form, and loses semi-simplicity
+  precisely at $\gamma^2 = 1$ (and is Killing/semi-simple whenever $\gamma^2 \neq 1$).
 
 ## Source correspondence
 
@@ -50,7 +65,10 @@ the matrix Casimir element in Sections 2 and 3 of `arXiv:2502.02604v1`
   `leviCivita3`, `lieBracket_deformedGenerator`, `lieBracket_deformedGenerator_leviCivita`.
 - `main.tex` lines 198, 200–202:
   `deformedCasimirMatrix`, `deformedCasimirMatrix_eq_smul_one`,
-  `deformedCasimirMatrix_of_sq_eq_one`.
+  `deformedCasimirMatrix_of_sq_eq_one`, `deformedLieSubalgebra`,
+  `deformedLieSubalgebra_isSolvable_of_sq_eq_one`,
+  `killingForm_deformedLieSubalgebra_degenerate_of_sq_eq_one`,
+  `deformedLieSubalgebra_isSemisimple_iff`.
 
 ## Formalization Notes
 
@@ -66,7 +84,8 @@ open scoped InnerProductSpace Matrix
 
 /-- The rank-one operator $\lvert \phi \rangle \langle \chi \rvert \in M_2(\mathbb{C})$ with
 $(a, b)$-entry $\phi_a \overline{\chi_b}$. -/
-@[expose] def outerBraKet (φ χ : EuclideanSpace ℂ (Fin 2)) : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose, nolint defsWithUnderscore] def outerBraKet (φ χ : EuclideanSpace ℂ (Fin 2)) :
+    Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun a b ↦ φ a * star (χ b)
 
 @[simp]
@@ -91,7 +110,8 @@ theorem outerBraKet_toEuclideanLin_apply (φ χ v : EuclideanSpace ℂ (Fin 2)) 
 /-- Structure coefficients $\alpha^{(m)}_{jk}$ for $m \in \{0, 1, 2\}$ and $j, k \in \{0, 1\}$:
 $\alpha^{(1)}_{jk} = -i(1 - \delta_{jk})$, $\alpha^{(2)}_{jk} = (-1)^j \delta_{jk}$, and
 $\alpha^{(3)}_{jk} = i(-1)^j(1 - \delta_{jk})$. -/
-@[expose] noncomputable def alphaCoeff (m : Fin 3) (j k : Fin 2) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def alphaCoeff (m : Fin 3) (j k : Fin 2) : ℂ :=
   match m with
   | 0 => (-I) * if j = k then 0 else 1
   | 1 => ((-1 : ℂ) ^ (j : ℕ)) * if j = k then 1 else 0
@@ -102,6 +122,7 @@ $\alpha^{(3)}_{jk} = i(-1)^j(1 - \delta_{jk})$. -/
 $T^{(\gamma)}_m = \frac{1}{2} \sum_{j,k=1}^2 \frac{\alpha^{(m)}_{jk}}{\omega^{\delta_{m3}}}
 \lvert \phi_j \rangle \langle \chi_k \rvert$
 with $\omega = \cos\vartheta$. -/
+@[nolint defsWithUnderscore]
 noncomputable def deformedGeneratorFromBiorthogonal (θ : ℝ) (m : Fin 3) :
     Matrix (Fin 2) (Fin 2) ℂ :=
   ((1 / 2 : ℂ) / (if m = 2 then Complex.cos θ else 1)) •
@@ -112,7 +133,8 @@ parametrized by $\gamma \in \mathbb{C}$:
 $T^{(\gamma)}_1 = \frac{1}{2}\begin{pmatrix} -i & \gamma \\ \gamma & i \end{pmatrix}$,
 $T^{(\gamma)}_2 = \frac{1}{2}\begin{pmatrix} -i\gamma & 1 \\ 1 & i\gamma \end{pmatrix}$,
 $T^{(\gamma)}_3 = \frac{1}{2}\begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}$. -/
-@[expose] noncomputable def deformedGenerator (γ : ℂ) (m : Fin 3) : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def deformedGenerator (γ : ℂ) (m : Fin 3) : Matrix (Fin 2) (Fin 2) ℂ :=
   match m with
   | 0 => Matrix.of fun a b ↦
       match a, b with
@@ -247,7 +269,8 @@ theorem deformedGeneratorFromBiorthogonal_eq {θ : ℝ} (hω : Real.cos θ ≠ 0
       _ = I * (1 / 2) := by field_simp [hωC]; ring
 
 /-- Totally antisymmetric Levi-Civita symbol $\epsilon_{jkl}$ on $\mathrm{Fin}\,3$. -/
-@[expose] noncomputable def leviCivita3 (j k l : Fin 3) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def leviCivita3 (j k l : Fin 3) : ℂ :=
   if (j = 0 ∧ k = 1 ∧ l = 2) ∨ (j = 1 ∧ k = 2 ∧ l = 0) ∨ (j = 2 ∧ k = 0 ∧ l = 1) then 1
   else if (j = 0 ∧ k = 2 ∧ l = 1) ∨ (j = 2 ∧ k = 1 ∧ l = 0) ∨ (j = 1 ∧ k = 0 ∧ l = 2) then -1
   else 0
@@ -324,6 +347,7 @@ theorem lieBracket_deformedGenerator_leviCivita (γ : ℂ) (j k : Fin 3) :
 
 /-- Quadratic Casimir element of the deformed $\mathfrak{so}(2, 1)$ matrix representation:
 $\mathcal{C}_T = (T^{(\gamma)}_1)^2 - (T^{(\gamma)}_2)^2 - (1 - \gamma^2)(T^{(\gamma)}_3)^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def deformedCasimirMatrix (γ : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   deformedGenerator γ 0 ^ 2 - deformedGenerator γ 1 ^ 2 -
     (1 - γ ^ 2) • deformedGenerator γ 2 ^ 2
@@ -354,11 +378,417 @@ theorem commute_deformedCasimirMatrix (γ : ℂ) (m : Fin 3) :
   rw [deformedCasimirMatrix_eq_smul_one]
   exact (Commute.one_left _).smul_left _
 
-/-- At $|\gamma| = 1$ ($\gamma^2 = 1$), the deformed algebra loses semi-simplicity and the
-Casimir element $\mathcal{C}_T$ vanishes identically. -/
+/-- At $|\gamma| = 1$ ($\gamma^2 = 1$), the Casimir element $\mathcal{C}_T$ vanishes
+identically; see `deformedLieSubalgebra_not_isSemisimple_of_sq_eq_one` for the corresponding
+loss of Lie-algebraic semi-simplicity (`main.tex` line 201). -/
 theorem deformedCasimirMatrix_of_sq_eq_one {γ : ℂ} (hγ : γ ^ 2 = 1) :
     deformedCasimirMatrix γ = 0 := by
   rw [deformedCasimirMatrix_eq_smul_one, hγ]
   simp
+
+section
+
+attribute [local instance] LieRing.ofAssociativeRing LieAlgebra.ofAssociativeAlgebra
+
+private lemma deformedGenerator_lie_mem (γ : ℂ) (i j : Fin 3) :
+    ⁅deformedGenerator γ i, deformedGenerator γ j⁆ ∈
+      Submodule.span ℂ (Set.range (deformedGenerator γ)) := by
+  obtain ⟨h01, h12, h20⟩ := lieBracket_deformedGenerator γ
+  have hmem : ∀ m : Fin 3, deformedGenerator γ m ∈
+      Submodule.span ℂ (Set.range (deformedGenerator γ)) :=
+    fun m ↦ Submodule.subset_span ⟨m, rfl⟩
+  have h10 : ⁅deformedGenerator γ 1, deformedGenerator γ 0⁆ =
+      -(1 - γ ^ 2) • deformedGenerator γ 2 := by
+    rw [← lie_skew, h01, neg_smul]
+  have h21 : ⁅deformedGenerator γ 2, deformedGenerator γ 1⁆ =
+      deformedGenerator γ 0 := by
+    rw [← lie_skew, h12, neg_neg]
+  have h02 : ⁅deformedGenerator γ 0, deformedGenerator γ 2⁆ =
+      -deformedGenerator γ 1 := by
+    rw [← lie_skew, h20]
+  fin_cases i <;> fin_cases j <;> simp only [Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk]
+  · rw [lie_self]; exact Submodule.zero_mem _
+  · rw [h01]; exact Submodule.smul_mem _ _ (hmem 2)
+  · rw [h02]; exact Submodule.neg_mem _ (hmem 1)
+  · rw [h10]; exact Submodule.smul_mem _ _ (hmem 2)
+  · rw [lie_self]; exact Submodule.zero_mem _
+  · rw [h12]; exact Submodule.neg_mem _ (hmem 0)
+  · rw [h20]; exact hmem 1
+  · rw [h21]; exact hmem 0
+  · rw [lie_self]; exact Submodule.zero_mem _
+
+/-- The complex matrix Lie subalgebra of $M_2(\mathbb{C})$ spanned by the deformed generators
+$\{T^{(\gamma)}_1, T^{(\gamma)}_2, T^{(\gamma)}_3\}$. -/
+@[nolint defsWithUnderscore]
+noncomputable def deformedLieSubalgebra (γ : ℂ) :
+    LieSubalgebra ℂ (Matrix (Fin 2) (Fin 2) ℂ) where
+  toSubmodule := Submodule.span ℂ (Set.range (deformedGenerator γ))
+  lie_mem' := by
+    intro x y hx hy
+    change x ∈ Submodule.span ℂ (Set.range (deformedGenerator γ)) at hx
+    change y ∈ Submodule.span ℂ (Set.range (deformedGenerator γ)) at hy
+    rw [Submodule.mem_span_range_iff_exists_fun] at hx hy
+    obtain ⟨c, rfl⟩ := hx
+    obtain ⟨d, rfl⟩ := hy
+    change ⁅∑ i : Fin 3, c i • deformedGenerator γ i,
+        ∑ j : Fin 3, d j • deformedGenerator γ j⁆ ∈
+      Submodule.span ℂ (Set.range (deformedGenerator γ))
+    simp only [Fin.sum_univ_three, add_lie, lie_add, smul_lie, lie_smul]
+    refine Submodule.add_mem _ (Submodule.add_mem _
+      (Submodule.smul_mem _ _ (Submodule.add_mem _ (Submodule.add_mem _
+        (Submodule.smul_mem _ _ (deformedGenerator_lie_mem γ 0 0))
+        (Submodule.smul_mem _ _ (deformedGenerator_lie_mem γ 1 0)))
+        (Submodule.smul_mem _ _ (deformedGenerator_lie_mem γ 2 0))))
+      (Submodule.smul_mem _ _ (Submodule.add_mem _ (Submodule.add_mem _
+        (Submodule.smul_mem _ _ (deformedGenerator_lie_mem γ 0 1))
+        (Submodule.smul_mem _ _ (deformedGenerator_lie_mem γ 1 1)))
+        (Submodule.smul_mem _ _ (deformedGenerator_lie_mem γ 2 1)))))
+      (Submodule.smul_mem _ _ (Submodule.add_mem _ (Submodule.add_mem _
+        (Submodule.smul_mem _ _ (deformedGenerator_lie_mem γ 0 2))
+        (Submodule.smul_mem _ _ (deformedGenerator_lie_mem γ 1 2)))
+        (Submodule.smul_mem _ _ (deformedGenerator_lie_mem γ 2 2))))
+
+/-- Each generator $T^{(\gamma)}_m$ belongs to `deformedLieSubalgebra γ`. -/
+theorem deformedGenerator_mem_deformedLieSubalgebra (γ : ℂ) (m : Fin 3) :
+    deformedGenerator γ m ∈ deformedLieSubalgebra γ :=
+  Submodule.subset_span ⟨m, rfl⟩
+
+private noncomputable def deformedGenSub (γ : ℂ) (m : Fin 3) : deformedLieSubalgebra γ :=
+  ⟨deformedGenerator γ m, deformedGenerator_mem_deformedLieSubalgebra γ m⟩
+
+private lemma deformedGenSub_bracket (γ : ℂ) :
+    ⁅deformedGenSub γ 0, deformedGenSub γ 1⁆ = (1 - γ ^ 2) • deformedGenSub γ 2 ∧
+    ⁅deformedGenSub γ 1, deformedGenSub γ 2⁆ = -deformedGenSub γ 0 ∧
+    ⁅deformedGenSub γ 2, deformedGenSub γ 0⁆ = deformedGenSub γ 1 := by
+  obtain ⟨h01, h12, h20⟩ := lieBracket_deformedGenerator γ
+  refine ⟨Subtype.ext ?_, Subtype.ext ?_, Subtype.ext ?_⟩ <;> simpa [deformedGenSub]
+
+private lemma deformedGenerator_one_eq_smul_zero {γ : ℂ} (hγ : γ ^ 2 = 1) :
+    deformedGenerator γ 1 = γ • deformedGenerator γ 0 := by
+  ext a b
+  fin_cases a <;> fin_cases b <;>
+    simp only [deformedGenerator, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul]
+  · ring
+  · calc (1 / 2 : ℂ) = (γ ^ 2) * (1 / 2) := by rw [hγ, one_mul]
+      _ = γ * (γ / 2) := by ring
+  · calc (1 / 2 : ℂ) = (γ ^ 2) * (1 / 2) := by rw [hγ, one_mul]
+      _ = γ * (γ / 2) := by ring
+  · ring
+
+private lemma deformedGenSub_zero_ne_zero (γ : ℂ) : deformedGenSub γ 0 ≠ 0 := by
+  intro h
+  have h00 : (deformedGenerator γ 0) 0 0 = 0 := by
+    have hv := congrArg (fun x : deformedLieSubalgebra γ ↦ (x : Matrix (Fin 2) (Fin 2) ℂ) 0 0) h
+    simpa [deformedGenSub] using hv
+  simp only [deformedGenerator, Matrix.of_apply] at h00
+  apply Complex.I_ne_zero
+  calc I = -(-I / 2 * 2) := by ring
+    _ = -(0 * 2) := by rw [h00]
+    _ = 0 := by ring
+
+private lemma mem_deformedLieSubalgebra_of_sq_eq_one {γ : ℂ} (hγ : γ ^ 2 = 1)
+    (x : deformedLieSubalgebra γ) :
+    ∃ a b : ℂ, x = a • deformedGenSub γ 0 + b • deformedGenSub γ 2 := by
+  have hx : (x : Matrix (Fin 2) (Fin 2) ℂ) ∈
+      Submodule.span ℂ (Set.range (deformedGenerator γ)) := x.2
+  rw [Submodule.mem_span_range_iff_exists_fun] at hx
+  obtain ⟨c, hc⟩ := hx
+  refine ⟨c 0 + c 1 * γ, c 2, Subtype.ext ?_⟩
+  change (x : Matrix (Fin 2) (Fin 2) ℂ) =
+    (c 0 + c 1 * γ) • deformedGenerator γ 0 + c 2 • deformedGenerator γ 2
+  rw [← hc, Fin.sum_univ_three, deformedGenerator_one_eq_smul_zero hγ, smul_smul, add_smul]
+
+private noncomputable def singularAbelianIdeal {γ : ℂ} (hγ : γ ^ 2 = 1) :
+    LieIdeal ℂ (deformedLieSubalgebra γ) where
+  toSubmodule := Submodule.span ℂ {deformedGenSub γ 0}
+  lie_mem := by
+    intro x y hy
+    change y ∈ Submodule.span ℂ {deformedGenSub γ 0} at hy
+    rw [Submodule.mem_span_singleton] at hy
+    obtain ⟨c, rfl⟩ := hy
+    obtain ⟨a, b, rfl⟩ := mem_deformedLieSubalgebra_of_sq_eq_one hγ x
+    obtain ⟨_, _, h20⟩ := deformedGenSub_bracket γ
+    have h20' : ⁅deformedGenSub γ 2, deformedGenSub γ 0⁆ = γ • deformedGenSub γ 0 := by
+      rw [h20]
+      exact Subtype.ext (deformedGenerator_one_eq_smul_zero hγ)
+    change ⁅a • deformedGenSub γ 0 + b • deformedGenSub γ 2, c • deformedGenSub γ 0⁆ ∈
+      Submodule.span ℂ {deformedGenSub γ 0}
+    rw [add_lie, smul_lie, smul_lie, lie_smul, lie_smul, lie_self, smul_zero, smul_zero,
+      zero_add, h20', smul_smul, smul_smul]
+    exact Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton _))
+
+private lemma singularAbelianIdeal_ne_bot {γ : ℂ} (hγ : γ ^ 2 = 1) :
+    singularAbelianIdeal hγ ≠ ⊥ := by
+  intro hbot
+  have hmem : deformedGenSub γ 0 ∈ singularAbelianIdeal hγ :=
+    Submodule.subset_span (Set.mem_singleton _)
+  rw [hbot] at hmem
+  exact deformedGenSub_zero_ne_zero γ ((LieSubmodule.mem_bot _).mp hmem)
+
+private lemma singularAbelianIdeal_isLieAbelian {γ : ℂ} (hγ : γ ^ 2 = 1) :
+    IsLieAbelian (singularAbelianIdeal hγ) := by
+  constructor
+  intro ⟨x, hx⟩ ⟨y, hy⟩
+  change x ∈ Submodule.span ℂ {deformedGenSub γ 0} at hx
+  change y ∈ Submodule.span ℂ {deformedGenSub γ 0} at hy
+  rw [Submodule.mem_span_singleton] at hx hy
+  obtain ⟨a, rfl⟩ := hx
+  obtain ⟨b, rfl⟩ := hy
+  ext1
+  simp [smul_lie, lie_smul, lie_self]
+
+/-- At $|\gamma| = 1$ ($\gamma^2 = 1$), the deformed matrix Lie algebra
+`deformedLieSubalgebra γ` contains a nonzero abelian ideal (`main.tex` line 201). -/
+theorem exists_nonzero_abelian_ideal_deformedLieSubalgebra_of_sq_eq_one {γ : ℂ}
+    (hγ : γ ^ 2 = 1) :
+    ∃ I : LieIdeal ℂ (deformedLieSubalgebra γ), I ≠ ⊥ ∧ IsLieAbelian I :=
+  ⟨singularAbelianIdeal hγ, singularAbelianIdeal_ne_bot hγ, singularAbelianIdeal_isLieAbelian hγ⟩
+
+/-- At $|\gamma| = 1$ ($\gamma^2 = 1$), the deformed matrix Lie algebra
+`deformedLieSubalgebra γ` is solvable (`main.tex` line 201). -/
+theorem deformedLieSubalgebra_isSolvable_of_sq_eq_one {γ : ℂ} (hγ : γ ^ 2 = 1) :
+    LieAlgebra.IsSolvable (deformedLieSubalgebra γ) := by
+  rw [LieAlgebra.isSolvable_iff ℂ]
+  refine ⟨2, ?_⟩
+  have h1 : LieAlgebra.derivedSeriesOfIdeal ℂ (deformedLieSubalgebra γ) 1 ⊤ ≤
+      singularAbelianIdeal hγ := by
+    rw [LieAlgebra.derivedSeriesOfIdeal_succ, LieAlgebra.derivedSeriesOfIdeal_zero,
+      LieSubmodule.lie_le_iff]
+    intro x _ y _
+    obtain ⟨a, b, rfl⟩ := mem_deformedLieSubalgebra_of_sq_eq_one hγ x
+    obtain ⟨c, d, rfl⟩ := mem_deformedLieSubalgebra_of_sq_eq_one hγ y
+    obtain ⟨_, _, h20⟩ := deformedGenSub_bracket γ
+    have h20' : ⁅deformedGenSub γ 2, deformedGenSub γ 0⁆ = γ • deformedGenSub γ 0 := by
+      rw [h20]
+      exact Subtype.ext (deformedGenerator_one_eq_smul_zero hγ)
+    have h02' : ⁅deformedGenSub γ 0, deformedGenSub γ 2⁆ = -(γ • deformedGenSub γ 0) := by
+      rw [← lie_skew, h20']
+    change ⁅a • deformedGenSub γ 0 + b • deformedGenSub γ 2,
+        c • deformedGenSub γ 0 + d • deformedGenSub γ 2⁆ ∈
+      Submodule.span ℂ {deformedGenSub γ 0}
+    simp only [add_lie, lie_add, smul_lie, lie_smul, lie_self, smul_zero, add_zero, zero_add,
+      h02', h20', smul_neg, smul_smul]
+    exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton _)))
+      (Submodule.neg_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (Set.mem_singleton _))))
+  rw [LieAlgebra.derivedSeries_def, LieAlgebra.derivedSeriesOfIdeal_succ, eq_bot_iff,
+    LieSubmodule.lie_le_iff]
+  intro x hx y hy
+  have hx' : x ∈ singularAbelianIdeal hγ := h1 hx
+  have hy' : y ∈ singularAbelianIdeal hγ := h1 hy
+  change x ∈ Submodule.span ℂ {deformedGenSub γ 0} at hx'
+  change y ∈ Submodule.span ℂ {deformedGenSub γ 0} at hy'
+  rw [Submodule.mem_span_singleton] at hx' hy'
+  obtain ⟨a, rfl⟩ := hx'
+  obtain ⟨b, rfl⟩ := hy'
+  simp [smul_lie, lie_smul, lie_self]
+
+/-- At $|\gamma| = 1$ ($\gamma^2 = 1$), the Killing form of `deformedLieSubalgebra γ` has
+nontrivial kernel (containing $T^{(\gamma)}_1$), hence is degenerate (`main.tex` line 201). -/
+theorem killingForm_deformedLieSubalgebra_degenerate_of_sq_eq_one {γ : ℂ} (hγ : γ ^ 2 = 1) :
+    LinearMap.ker (killingForm ℂ (deformedLieSubalgebra γ)) ≠ ⊥ ∧
+      ¬ LieAlgebra.IsKilling ℂ (deformedLieSubalgebra γ) := by
+  have hker : deformedGenSub γ 0 ∈
+      LinearMap.ker (killingForm ℂ (deformedLieSubalgebra γ)) := by
+    rw [LinearMap.mem_ker]
+    ext y
+    rw [LinearMap.zero_apply, killingForm_apply_apply]
+    have hcomp : LieAlgebra.ad ℂ (deformedLieSubalgebra γ) (deformedGenSub γ 0) ∘ₗ
+        LieAlgebra.ad ℂ (deformedLieSubalgebra γ) y = 0 := by
+      ext z
+      simp only [LinearMap.comp_apply, LieAlgebra.ad_apply, LinearMap.zero_apply]
+      obtain ⟨c, d, hcd⟩ := mem_deformedLieSubalgebra_of_sq_eq_one hγ y
+      obtain ⟨a, b, hab⟩ := mem_deformedLieSubalgebra_of_sq_eq_one hγ z
+      obtain ⟨_, _, h20⟩ := deformedGenSub_bracket γ
+      have h20' : ⁅deformedGenSub γ 2, deformedGenSub γ 0⁆ = γ • deformedGenSub γ 0 := by
+        rw [h20]
+        exact Subtype.ext (deformedGenerator_one_eq_smul_zero hγ)
+      have h02' : ⁅deformedGenSub γ 0, deformedGenSub γ 2⁆ = -(γ • deformedGenSub γ 0) := by
+        rw [← lie_skew, h20']
+      rw [hcd, hab]
+      simp [add_lie, lie_add, smul_lie, lie_smul, lie_self, h02', h20']
+    rw [hcomp, map_zero]
+  have hne_bot : LinearMap.ker (killingForm ℂ (deformedLieSubalgebra γ)) ≠ ⊥ := by
+    intro hbot
+    rw [hbot] at hker
+    exact deformedGenSub_zero_ne_zero γ ((Submodule.mem_bot ℂ).mp hker)
+  refine ⟨hne_bot, fun hk ↦ ?_⟩
+  exact hne_bot hk.ker_killingForm_eq_bot
+
+/-- At $|\gamma| = 1$ ($\gamma^2 = 1$), the deformed matrix Lie algebra
+`deformedLieSubalgebra γ` is not semi-simple (`main.tex` line 201). -/
+theorem deformedLieSubalgebra_not_isSemisimple_of_sq_eq_one {γ : ℂ} (hγ : γ ^ 2 = 1) :
+    ¬ LieAlgebra.IsSemisimple ℂ (deformedLieSubalgebra γ) := by
+  intro hss
+  have htriv : LieAlgebra.HasTrivialRadical ℂ (deformedLieSubalgebra γ) := inferInstance
+  rw [LieAlgebra.hasTrivialRadical_iff_no_abelian_ideals] at htriv
+  obtain ⟨I, hI_ne, hI_ab⟩ := exists_nonzero_abelian_ideal_deformedLieSubalgebra_of_sq_eq_one hγ
+  exact hI_ne (htriv I hI_ab)
+
+private lemma deformedLieSubalgebra_linearIndependent {γ : ℂ} (hγ : γ ^ 2 ≠ 1) :
+    LinearIndependent ℂ (deformedGenSub γ) := by
+  rw [Fintype.linearIndependent_iff]
+  intro c hc
+  have hmat : ∑ m : Fin 3, c m • deformedGenerator γ m = 0 := by
+    have := congrArg Subtype.val hc
+    simpa [deformedGenSub] using this
+  have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ ↦ M 0 0) hmat
+  have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ ↦ M 0 1) hmat
+  have h10 := congrArg (fun M : Matrix (Fin 2) (Fin 2) ℂ ↦ M 1 0) hmat
+  simp only [Fin.sum_univ_three, Fin.isValue, Matrix.sum_apply, Matrix.smul_apply,
+    Matrix.zero_apply, deformedGenerator, Matrix.of_apply, smul_eq_mul, mul_zero,
+    add_zero] at h00 h01 h10
+  have h1_sub_ne : 1 - γ ^ 2 ≠ 0 := sub_ne_zero.mpr hγ.symm
+  have hc2 : c 2 = 0 := by
+    have : -I * c 2 = 0 := by linear_combination h01 - h10
+    exact (mul_eq_zero.mp this).resolve_left (neg_ne_zero.mpr Complex.I_ne_zero)
+  have hc01_a : c 0 + γ * c 1 = 0 := by
+    have : (-I / 2) * (c 0 + γ * c 1) = 0 := by linear_combination h00
+    exact (mul_eq_zero.mp this).resolve_left (by simp [Complex.I_ne_zero])
+  have hc01_b : γ * c 0 + c 1 = 0 := by
+    have : (1 / 2 : ℂ) * (γ * c 0 + c 1) = 0 := by
+      rw [hc2] at h01; linear_combination h01
+    exact (mul_eq_zero.mp this).resolve_left (by norm_num)
+  have hc1 : c 1 = 0 := by
+    have : (1 - γ ^ 2) * c 1 = 0 := by linear_combination hc01_b - γ * hc01_a
+    exact (mul_eq_zero.mp this).resolve_left h1_sub_ne
+  have hc0 : c 0 = 0 := by linear_combination hc01_a - γ * hc1
+  intro i
+  fin_cases i <;> assumption
+
+private lemma deformedGenSub_span_top (γ : ℂ) :
+    Submodule.span ℂ (Set.range (deformedGenSub γ)) = ⊤ := by
+  rw [eq_top_iff]
+  intro x _
+  have hx : (x : Matrix (Fin 2) (Fin 2) ℂ) ∈
+      Submodule.span ℂ (Set.range (deformedGenerator γ)) := x.2
+  rw [Submodule.mem_span_range_iff_exists_fun] at hx ⊢
+  obtain ⟨c, hc⟩ := hx
+  refine ⟨c, Subtype.ext ?_⟩
+  simpa [deformedGenSub] using hc
+
+private noncomputable def deformedLieSubalgebraBasis {γ : ℂ} (hγ : γ ^ 2 ≠ 1) :
+    Module.Basis (Fin 3) ℂ (deformedLieSubalgebra γ) :=
+  (Module.Basis.span (deformedLieSubalgebra_linearIndependent hγ)).map
+    (LinearEquiv.ofTop _ (deformedGenSub_span_top γ))
+
+private lemma deformedLieSubalgebraBasis_apply {γ : ℂ} (hγ : γ ^ 2 ≠ 1) (m : Fin 3) :
+    deformedLieSubalgebraBasis hγ m = deformedGenSub γ m := by
+  simp [deformedLieSubalgebraBasis]
+
+private lemma killingForm_deformedLieSubalgebraBasis {γ : ℂ} (hγ : γ ^ 2 ≠ 1) (i j : Fin 3) :
+    killingForm ℂ (deformedLieSubalgebra γ)
+        (deformedLieSubalgebraBasis hγ i) (deformedLieSubalgebraBasis hγ j) =
+      if i = j then (match i with | 0 => -2 * (1 - γ ^ 2) | 1 => 2 * (1 - γ ^ 2) | 2 => 2)
+      else 0 := by
+  let b := deformedLieSubalgebraBasis hγ
+  rw [killingForm_apply_apply, LinearMap.trace_eq_matrix_trace ℂ b, Matrix.trace]
+  simp only [LinearMap.toMatrix_apply, LinearMap.comp_apply, LieAlgebra.ad_apply, Matrix.diag,
+    Fin.sum_univ_three]
+  dsimp [b]
+  simp only [deformedLieSubalgebraBasis_apply hγ]
+  obtain ⟨h01, h12, h20⟩ := deformedGenSub_bracket γ
+  have h10 : ⁅deformedGenSub γ 1, deformedGenSub γ 0⁆ = -(1 - γ ^ 2) • deformedGenSub γ 2 := by
+    rw [← lie_skew, h01, neg_smul]
+  have h21 : ⁅deformedGenSub γ 2, deformedGenSub γ 1⁆ = deformedGenSub γ 0 := by
+    rw [← lie_skew, h12, neg_neg]
+  have h02 : ⁅deformedGenSub γ 0, deformedGenSub γ 2⁆ = -deformedGenSub γ 1 := by
+    rw [← lie_skew, h20]
+  have hr : ∀ m k : Fin 3,
+      (deformedLieSubalgebraBasis hγ).repr (deformedGenSub γ m) k = if m = k then 1 else 0 := by
+    intro m k
+    rw [← deformedLieSubalgebraBasis_apply hγ m, Module.Basis.repr_self, Finsupp.single_apply]
+  fin_cases i <;> fin_cases j <;>
+    simp only [lie_self, lie_zero, lie_smul, lie_neg, h01, h10, h12, h21,
+      h20, h02, map_zero, map_neg, map_smul, Finsupp.coe_zero, Finsupp.coe_neg,
+      Finsupp.coe_smul, Pi.zero_apply, Pi.neg_apply, Pi.smul_apply, smul_eq_mul, hr,
+      Fin.isValue, ↓reduceIte, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk,
+      zero_ne_one, one_ne_zero, Fin.reduceEq] <;>
+    ring
+
+/-- Whenever $\gamma^2 \neq 1$, the Killing form of `deformedLieSubalgebra γ` is
+nondegenerate (`LieAlgebra.IsKilling`). -/
+theorem deformedLieSubalgebra_isKilling_of_sq_ne_one {γ : ℂ} (hγ : γ ^ 2 ≠ 1) :
+    LieAlgebra.IsKilling ℂ (deformedLieSubalgebra γ) := by
+  refine ⟨?_⟩
+  rw [eq_bot_iff]
+  intro x hx
+  rw [LieIdeal.mem_killingCompl] at hx
+  let b := deformedLieSubalgebraBasis hγ
+  have hpair : ∀ j : Fin 3, killingForm ℂ (deformedLieSubalgebra γ) x (b j) = 0 := by
+    intro j
+    have hy := hx (b j) trivial
+    rw [killingForm_apply_apply] at hy ⊢
+    change LinearMap.trace ℂ (deformedLieSubalgebra γ)
+      (LieAlgebra.ad ℂ (deformedLieSubalgebra γ) (b j) *
+        LieAlgebra.ad ℂ (deformedLieSubalgebra γ) x) = 0 at hy
+    rw [LinearMap.trace_mul_comm] at hy
+    exact hy
+  have hrepr : ∀ j : Fin 3,
+      killingForm ℂ (deformedLieSubalgebra γ) x (b j) =
+        ∑ i : Fin 3, b.repr x i * killingForm ℂ (deformedLieSubalgebra γ) (b i) (b j) := by
+    intro j
+    conv_lhs => rw [← b.sum_repr x]
+    simp only [map_sum, map_smul, LinearMap.coe_sum, LinearMap.coe_smul,
+      Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+  have h1_sub_ne : 1 - γ ^ 2 ≠ 0 := sub_ne_zero.mpr hγ.symm
+  have hc0 : b.repr x 0 = 0 := by
+    have h0 := hpair 0
+    rw [hrepr 0, Fin.sum_univ_three] at h0
+    dsimp [b] at h0
+    rw [killingForm_deformedLieSubalgebraBasis hγ 0 0,
+      killingForm_deformedLieSubalgebraBasis hγ 1 0,
+      killingForm_deformedLieSubalgebraBasis hγ 2 0] at h0
+    simp only [↓reduceIte, Fin.reduceEq, mul_zero, add_zero] at h0
+    exact (mul_eq_zero.mp h0).resolve_right (mul_ne_zero (by norm_num) h1_sub_ne)
+  have hc1 : b.repr x 1 = 0 := by
+    have h1 := hpair 1
+    rw [hrepr 1, Fin.sum_univ_three] at h1
+    dsimp [b] at h1
+    rw [killingForm_deformedLieSubalgebraBasis hγ 0 1,
+      killingForm_deformedLieSubalgebraBasis hγ 1 1,
+      killingForm_deformedLieSubalgebraBasis hγ 2 1] at h1
+    simp only [↓reduceIte, Fin.reduceEq, mul_zero, zero_add, add_zero] at h1
+    exact (mul_eq_zero.mp h1).resolve_right (mul_ne_zero (by norm_num) h1_sub_ne)
+  have hc2 : b.repr x 2 = 0 := by
+    have h2 := hpair 2
+    rw [hrepr 2, Fin.sum_univ_three] at h2
+    dsimp [b] at h2
+    rw [killingForm_deformedLieSubalgebraBasis hγ 0 2,
+      killingForm_deformedLieSubalgebraBasis hγ 1 2,
+      killingForm_deformedLieSubalgebraBasis hγ 2 2] at h2
+    simp only [↓reduceIte, Fin.reduceEq, mul_zero, zero_add] at h2
+    exact (mul_eq_zero.mp h2).resolve_right (by norm_num)
+  rw [LieSubmodule.mem_bot, ← b.sum_repr x, Fin.sum_univ_three, hc0, hc1, hc2]
+  simp
+
+/-- Whenever $\gamma^2 \neq 1$, `deformedLieSubalgebra γ` is semi-simple. -/
+theorem deformedLieSubalgebra_isSemisimple_of_sq_ne_one {γ : ℂ} (hγ : γ ^ 2 ≠ 1) :
+    LieAlgebra.IsSemisimple ℂ (deformedLieSubalgebra γ) := by
+  have : LieAlgebra.IsKilling ℂ (deformedLieSubalgebra γ) :=
+    deformedLieSubalgebra_isKilling_of_sq_ne_one hγ
+  have : Module.Finite ℂ (deformedLieSubalgebra γ) :=
+    Module.Finite.of_basis (deformedLieSubalgebraBasis hγ)
+  exact inferInstance
+
+/-- Exact characterization of semi-simplicity for the deformed matrix Lie algebra (`main.tex`
+line 201): `deformedLieSubalgebra γ` is semi-simple if and only if $\gamma^2 \neq 1$. -/
+theorem deformedLieSubalgebra_isSemisimple_iff (γ : ℂ) :
+    LieAlgebra.IsSemisimple ℂ (deformedLieSubalgebra γ) ↔ γ ^ 2 ≠ 1 := by
+  constructor
+  · intro hss hsq
+    exact deformedLieSubalgebra_not_isSemisimple_of_sq_eq_one hsq hss
+  · exact deformedLieSubalgebra_isSemisimple_of_sq_ne_one
+
+/-- For real deformation parameter $\gamma \in \mathbb{R}$, when $|\gamma| = 1$ the deformed
+matrix Lie algebra `deformedLieSubalgebra γ` loses semi-simplicity (`main.tex` line 201). -/
+theorem deformedLieSubalgebra_not_isSemisimple_of_abs_eq_one {γ : ℝ} (hγ : |γ| = 1) :
+    ¬ LieAlgebra.IsSemisimple ℂ (deformedLieSubalgebra (γ : ℂ)) := by
+  have hsqR : γ ^ 2 = 1 := by
+    calc γ ^ 2 = |γ| ^ 2 := (sq_abs γ).symm
+      _ = 1 := by rw [hγ]; norm_num
+  have hsqC : (γ : ℂ) ^ 2 = 1 := by exact_mod_cast hsqR
+  exact deformedLieSubalgebra_not_isSemisimple_of_sq_eq_one hsqC
+
+end
 
 end Papers.arxiv_2502_02604

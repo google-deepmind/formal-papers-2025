@@ -71,6 +71,7 @@ structure DiscreteStateSpaceSystem (n m : ℕ) where
   /-- Measurement map `h : ℝ^n → ℝ^m`. -/
   h : (Fin n → ℝ) → (Fin m → ℝ)
 
+
 namespace DiscreteStateSpaceSystem
 
 /-- Noisy state trajectory `x^{(0)} = x₀ + x̄₀`, `x^{(t+1)} = f(x^{(t)}) + ω^{(t+1)}`
@@ -193,6 +194,7 @@ structure ElmanRN (m hDim n : ℕ) where
   /-- Output bias `b_x ∈ ℝ^n`. -/
   b_x : Fin n → ℝ
 
+
 namespace ElmanRN
 
 /-- Single hidden-layer update `a^{(t)} = σ(W_{ay} y^{(t)} + W_{aa} a^{(t-1)} + b_a)`. -/
@@ -243,6 +245,7 @@ structure JordanRN (m hDim n : ℕ) where
   /-- Output bias `b_x ∈ ℝ^n`. -/
   b_x : Fin n → ℝ
 
+
 namespace JordanRN
 
 /-- Single hidden-layer update `a^{(t)} = σ(W_{ay} y + W_{ax} x̂ + b_a)`. -/
@@ -263,11 +266,11 @@ lemma step_def {m hDim n : ℕ} (net : JordanRN m hDim n) (σ : ℝ → ℝ)
       net.b_x := by rfl
 
 /-- Recursive state-estimate rollout of a JRN from initial estimate `x̂₀` and measurement sequence
-`y`. -/
+`y`, feeding `y (t + 1)` at step `t + 1` (Eq. (3), `main.tex:109–110`). -/
 def rollout {m hDim n : ℕ} (net : JordanRN m hDim n) (σ : ℝ → ℝ)
     (x₀ : Fin n → ℝ) (y : ℕ → Fin m → ℝ) : ℕ → Fin n → ℝ
   | 0 => x₀
-  | t + 1 => net.step σ (net.rollout σ x₀ y t) (y t)
+  | t + 1 => net.step σ (net.rollout σ x₀ y t) (y (t + 1))
 
 @[simp]
 lemma rollout_zero {m hDim n : ℕ} (net : JordanRN m hDim n) (σ : ℝ → ℝ)
@@ -277,7 +280,7 @@ lemma rollout_zero {m hDim n : ℕ} (net : JordanRN m hDim n) (σ : ℝ → ℝ)
 @[simp]
 lemma rollout_succ {m hDim n : ℕ} (net : JordanRN m hDim n) (σ : ℝ → ℝ)
     (x₀ : Fin n → ℝ) (y : ℕ → Fin m → ℝ) (t : ℕ) :
-    net.rollout σ x₀ y (t + 1) = net.step σ (net.rollout σ x₀ y t) (y t) := by rfl
+    net.rollout σ x₀ y (t + 1) = net.step σ (net.rollout σ x₀ y t) (y (t + 1)) := by rfl
 
 end JordanRN
 
@@ -462,6 +465,7 @@ structure JordanRNParam (m hDim n : ℕ) where
   /-- Hidden-layer bias `b ∈ ℝ^{hDim}` (subtracted inside `σ`). -/
   b : Fin hDim → ℝ
 
+
 namespace JordanRNParam
 
 /-- Single-step map `(x, y) ↦ W_{xa} σ(W_{ay} y + W_{ax} x - b)` of a `JordanRNParam`
@@ -545,6 +549,19 @@ theorem toJordanRN_step {m hDim n : ℕ} (net : JordanRNParam m hDim n) (σ : �
   ext j
   simp [toJordanRN, JordanRN.step_def, step_def, sub_eq_add_neg]
 
+theorem toJordanRN_rollout {m hDim n : ℕ} (net : JordanRNParam m hDim n) (σ : ℝ → ℝ)
+    (x₀ : Fin n → ℝ) (y : ℕ → Fin m → ℝ) (t : ℕ) :
+    net.toJordanRN.rollout σ x₀ y t = net.rollout σ x₀ (fun s ↦ y (s + 1)) t := by
+  induction t with
+  | zero => rfl
+  | succ t ih => rw [JordanRN.rollout_succ, rollout_succ, ih, toJordanRN_step]
+
+theorem toJordanRN_rollout_shift {m hDim n : ℕ} (net : JordanRNParam m hDim n) (σ : ℝ → ℝ)
+    (x₀ : Fin n → ℝ) (y : ℕ → Fin m → ℝ) (t : ℕ) :
+    net.toJordanRN.rollout σ x₀ (fun s ↦ y (s - 1)) t = net.rollout σ x₀ y t := by
+  rw [toJordanRN_rollout]
+  rfl
+
 end JordanRNParam
 
 /-- **Definition 2.10 (`main.tex:183–187`)**: `JRN^{m, n}(σ)`, the class of state-update maps
@@ -588,6 +605,7 @@ structure ElmanLSTM (m hDim n : ℕ) where
   cell : NeuralNetwork.LstmCell m hDim
   /-- Affine readout `x̂^{(t)} = W_{xa} a^{(t)} + b_x`. -/
   readout : NeuralNetwork.AffineLayer hDim n
+
 
 namespace ElmanLSTM
 
@@ -648,6 +666,7 @@ structure JordanLSTM (m hDim n : ℕ) where
   W_xa : Matrix (Fin n) (Fin hDim) ℝ
   /-- Hidden-to-state readout bias `b_x ∈ ℝ^n`. -/
   b_x : Fin n → ℝ
+
 
 namespace JordanLSTM
 
@@ -732,14 +751,15 @@ lemma stepOut_def {m hDim n : ℕ} (net : JordanLSTM m hDim n) (σ : ℝ → ℝ
       net.W_xa.mulVec (net.stepHidden σ x_prev c_prev y) + net.b_x := by rfl
 
 /-- Joint `(x̂^{(t)}, c^{(t)})` rollout of a JLSTM from initial estimate `x̂₀` and initial cell
-state `c₀` along measurement sequence `y`. -/
+state `c₀` along measurement sequence `y`, feeding `y (t + 1)` at step `t + 1`
+(Eq. (9), `main.tex:256–262`). -/
 def rolloutPair {m hDim n : ℕ} (net : JordanLSTM m hDim n) (σ : ℝ → ℝ)
     (x₀ : Fin n → ℝ) (c₀ : Fin hDim → ℝ) (y : ℕ → Fin m → ℝ) :
     ℕ → (Fin n → ℝ) × (Fin hDim → ℝ)
   | 0 => (x₀, c₀)
   | t + 1 =>
     let prev := net.rolloutPair σ x₀ c₀ y t
-    (net.stepOut σ prev.1 prev.2 (y t), net.stepCell σ prev.1 prev.2 (y t))
+    (net.stepOut σ prev.1 prev.2 (y (t + 1)), net.stepCell σ prev.1 prev.2 (y (t + 1)))
 
 @[simp]
 lemma rolloutPair_zero {m hDim n : ℕ} (net : JordanLSTM m hDim n) (σ : ℝ → ℝ)
@@ -750,8 +770,10 @@ lemma rolloutPair_zero {m hDim n : ℕ} (net : JordanLSTM m hDim n) (σ : ℝ �
 lemma rolloutPair_succ {m hDim n : ℕ} (net : JordanLSTM m hDim n) (σ : ℝ → ℝ)
     (x₀ : Fin n → ℝ) (c₀ : Fin hDim → ℝ) (y : ℕ → Fin m → ℝ) (t : ℕ) :
     net.rolloutPair σ x₀ c₀ y (t + 1) =
-      (net.stepOut σ (net.rolloutPair σ x₀ c₀ y t).1 (net.rolloutPair σ x₀ c₀ y t).2 (y t),
-       net.stepCell σ (net.rolloutPair σ x₀ c₀ y t).1 (net.rolloutPair σ x₀ c₀ y t).2 (y t)) :=
+      (net.stepOut σ (net.rolloutPair σ x₀ c₀ y t).1
+         (net.rolloutPair σ x₀ c₀ y t).2 (y (t + 1)),
+       net.stepCell σ (net.rolloutPair σ x₀ c₀ y t).1
+         (net.rolloutPair σ x₀ c₀ y t).2 (y (t + 1))) :=
   by rfl
 
 /-- State-estimate rollout `x̂^{(t)}` of a JLSTM. -/
@@ -817,5 +839,33 @@ theorem nmse_eq_avg_avgErrorAt {m_test T n : ℕ} (x xhat : Fin m_test → Fin T
   ring
 
 end EvaluationMetrics
+
+attribute [nolint defsWithUnderscore]
+  DiscreteStateSpaceSystem.f DiscreteStateSpaceSystem.h
+  DiscreteStateSpaceSystem.noisyStateSeq DiscreteStateSpaceSystem.noisyMeasSeq
+  DiscreteStateSpaceSystem.detStateSeq DiscreteStateSpaceSystem.detMeasSeq
+  IsActivationFunction IsUnitActivationFunction
+  ElmanRN.W_ay ElmanRN.W_aa ElmanRN.W_xa ElmanRN.b_a ElmanRN.b_x
+  ElmanRN.stepHidden ElmanRN.readout ElmanRN.rolloutHidden ElmanRN.rollout
+  JordanRN.W_ay JordanRN.W_ax JordanRN.W_xa JordanRN.b_a JordanRN.b_x
+  JordanRN.stepHidden JordanRN.step JordanRN.rollout
+  AffineFunClass SingleHiddenClass SingleHiddenVecClass
+  ContinuousFunClass MeasurableFunClass ContinuousVecFunClass MeasurableVecFunClass
+  IsRhoDense compactSupDist IsUniformlyDenseOnCompacts
+  compactSupDistVec IsUniformlyDenseOnCompactsVec
+  IsMuEquiv rhoMu rhoMuVec IsRhoMuDense IsRhoMuVecDense
+  JordanRNParam.W_ax JordanRNParam.W_ay JordanRNParam.W_xa JordanRNParam.b
+  JordanRNParam.step JordanRNParam.rollout JordanRNParam.toANN JordanRNParam.toJordanRN
+  JRNClass estimatorRollout
+  ElmanLSTM.cell ElmanLSTM.readout ElmanLSTM.step
+  JordanLSTM.W_fy JordanLSTM.W_fx JordanLSTM.b_f
+  JordanLSTM.W_iy JordanLSTM.W_ix JordanLSTM.b_i
+  JordanLSTM.W_oy JordanLSTM.W_ox JordanLSTM.b_o
+  JordanLSTM.W_cy JordanLSTM.W_cx JordanLSTM.b_c
+  JordanLSTM.W_xa JordanLSTM.b_x
+  JordanLSTM.forgetGate JordanLSTM.inputGate JordanLSTM.outputGate JordanLSTM.candCell
+  JordanLSTM.stepCell JordanLSTM.stepHidden JordanLSTM.stepOut
+  JordanLSTM.rolloutPair JordanLSTM.rollout
+  mseLoss avgErrorAt nmse
 
 end Papers.arxiv_2502_04518

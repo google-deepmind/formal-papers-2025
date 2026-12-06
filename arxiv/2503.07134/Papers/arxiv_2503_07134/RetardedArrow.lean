@@ -44,6 +44,16 @@ control problems with free right end point* (`arXiv:2503.07134v1`) under standar
   maximization `H^Z[t] = ℋ^Z[t]` and `BddAbove` on `U × U`.
 * `retarded_arrow_sufficient_coupled_on`, `retarded_arrow_sufficient_coupled`: Arrow sufficiency
   for separable retarded systems (`f = f₁ + f₂`, `φ = φ₁ + φ₂`).
+
+## Formalization notes
+
+* The literal retarded Arrow theorem in `4-4-Arrow.tex:14-25` is false as stated
+  (`retarded_arrow_counterexample`) because the coupled PMP maximum condition does not imply joint
+  maximization in `(u, v)`. Repaired via `retarded_arrow_sufficient_of_joint_max`,
+  `retarded_arrow_sufficient_coupled_on`, and `retarded_arrow_sufficient_coupled`.
+* Because Lean's `sSup` on `ℝ` totalizes unbounded-above sets to `0`, the Arrow sufficiency
+  theorems include explicit `BddAbove` hypotheses on the Pontryagin function so the supremum
+  Hamiltonians agree with the finite real suprema assumed in `4-4-Arrow.tex`.
 -/
 
 public section
@@ -1082,5 +1092,199 @@ theorem retarded_arrow_sufficient_coupled {E X : Type*} [NormedAddCommGroup E]
   exact ⟨hopt, (P.isStrongLocalMin_iff _ _).mpr ⟨hadm, γ, hγ, hopt⟩⟩
 
 end RepairedArrow
+
+section RetardedArrowValidation
+
+/-- Unconditional non-degenerate joint-hypothesis witness for
+`retarded_arrow_sufficient_of_joint_max` on `[0, 2]` with `Δ = 1`, `x₀ = 1`, `u₀ = 0`,
+`U = [0, 1]`, `f(t, x, y, u, v) = (x - 1)² + (y - 1)² + u + v`, `φ(t, x, y, u, v) = u + v`,
+`S(x) = x²`, `(x_*, u_*, p) = (1, 0, -2)`, and `γ = 1`. -/
+theorem retardedArrowJointMax_nonvacuity :
+    let P : RetardedControlProblem ℝ ℝ :=
+      { t₀ := 0, t₁ := 2, Δ := 1, x₀ := 1, u₀ := 0, U := Icc 0 1,
+        f := fun _ x y u v ↦ (x - 1) ^ 2 + (y - 1) ^ 2 + u + v,
+        φ := fun _ _ _ u v ↦ u + v, S := fun x ↦ x ^ 2 }
+    let xStar : ℝ → ℝ := fun _ ↦ 1
+    let uStar : ℝ → ℝ := fun _ ↦ 0
+    let p : ℝ → ℝ := fun _ ↦ -2
+    P.IsAdmissible xStar uStar ∧ P.IsLipRegularWith xStar 1 ∧
+      (∀ t ∈ Icc P.t₀ P.t₁, ∀ xy ∈ P.delayedBallProd xStar 1 t, BddAbove
+        ((fun uv : ℝ × ℝ ↦ P.retardedPontryagin t xy.1 xy.2 uv.1 uv.2 (p t)) '' (P.U ×ˢ P.U))) ∧
+      (∀ᵐ t ∂(volume.restrict (Icc P.t₀ P.t₁)),
+        pwDeriv p P.t₁ t = P.retardedAdjointRHS xStar uStar p t) ∧
+      p P.t₁ = -gradient P.S (xStar P.t₁) ∧
+      (∀ᵐ t ∂(volume.restrict (Icc P.t₀ P.t₁)),
+        P.retardedPontryagin t (xStar t) (P.delayedState xStar (t - P.Δ))
+            (uStar t) (P.delayedControl uStar (t - P.Δ)) (p t) =
+          P.retardedHamiltonian t (xStar t) (P.delayedState xStar (t - P.Δ)) (p t)) ∧
+      (∀ t ∈ Icc P.t₀ P.t₁, ConcaveOn ℝ (P.delayedBallProd xStar 1 t)
+        (fun xy ↦ P.retardedHamiltonian t xy.1 xy.2 (p t))) ∧
+      ConvexOn ℝ (Metric.ball (xStar P.t₁) 1) P.S ∧
+      P.IsStrongLocalMin xStar uStar := by
+  let P : RetardedControlProblem ℝ ℝ :=
+    { t₀ := 0, t₁ := 2, Δ := 1, x₀ := 1, u₀ := 0, U := Icc 0 1,
+      f := fun _ x y u v ↦ (x - 1) ^ 2 + (y - 1) ^ 2 + u + v,
+      φ := fun _ _ _ u v ↦ u + v, S := fun x ↦ x ^ 2 }
+  let xStar : ℝ → ℝ := fun _ ↦ 1
+  let uStar : ℝ → ℝ := fun _ ↦ 0
+  let p : ℝ → ℝ := fun _ ↦ -2
+  have hadm : P.IsAdmissible xStar uStar :=
+    (P.isAdmissible_iff _ _).mpr ⟨TauCeti.IsPiecewiseC1On.of_contDiffOn contDiffOn_const,
+      isPiecewiseContinuousOn_of_continuousOn continuousOn_const,
+      fun _ _ ↦ ⟨le_rfl, zero_le_one⟩, ⟨le_rfl, zero_le_one⟩, rfl, ∅, by simp, fun t _ ↦ by
+        simpa [P, xStar, uStar] using hasDerivAt_const t (1 : ℝ)⟩
+  have hspan (d : ℝ) :
+      ContinuousLinearMap.toSpanSingleton ℝ d = d • ContinuousLinearMap.id ℝ ℝ :=
+    ContinuousLinearMap.ext fun y ↦ by simp [mul_comm]
+  have hd_fx : ∀ t x y u v : ℝ, HasDerivAt (fun z ↦ P.f t z y u v) (2 * (x - 1)) x := by
+    intro t x y u v
+    have h1 : HasDerivAt (fun z : ℝ ↦ z - 1) 1 x := (hasDerivAt_id x).sub_const 1
+    exact (((((h1.mul h1).add_const ((y - 1) ^ 2)).add_const u).add_const v).congr_of_eventuallyEq
+      (Eventually.of_forall fun z ↦ by dsimp [P]; ring)).congr_deriv (by ring)
+  have hd_fy : ∀ t x y u v : ℝ, HasDerivAt (fun z ↦ P.f t x z u v) (2 * (y - 1)) y := by
+    intro t x y u v
+    have h1 : HasDerivAt (fun z : ℝ ↦ z - 1) 1 y := (hasDerivAt_id y).sub_const 1
+    exact (((((h1.mul h1).const_add ((x - 1) ^ 2)).add_const u).add_const v).congr_of_eventuallyEq
+      (Eventually.of_forall fun z ↦ by dsimp [P]; ring)).congr_deriv (by ring)
+  have hreg : P.IsLipRegularWith xStar 1 := by
+    rw [P.isLipRegularWith_iff]
+    refine ⟨zero_lt_one, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · exact (((((continuous_snd.fst.sub continuous_const).pow 2).add
+        ((continuous_snd.snd.fst.sub continuous_const).pow 2)).add
+        continuous_snd.snd.snd.fst).add continuous_snd.snd.snd.snd).continuousOn
+    · exact (continuous_snd.snd.snd.fst.add continuous_snd.snd.snd.snd).continuousOn
+    · intro t _ x' y' _ _ u' v'
+      exact ⟨(hd_fx t x' y' u' v').differentiableAt, (hd_fy t x' y' u' v').differentiableAt,
+        differentiableAt_const _, differentiableAt_const _⟩
+    · refine Continuous.continuousOn ?_
+      have hmap : (fun q : ℝ × ℝ × ℝ × ℝ × ℝ ↦
+          fderiv ℝ (fun z ↦ P.f q.1 z q.2.2.1 q.2.2.2.1 q.2.2.2.2) q.2.1) =
+          fun q ↦ (2 * (q.2.1 - 1)) • ContinuousLinearMap.id ℝ ℝ := by
+        funext q; rw [(hd_fx q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2).hasFDerivAt.fderiv, hspan]
+      rw [hmap]
+      exact (continuous_const.mul (continuous_snd.fst.sub continuous_const)).smul continuous_const
+    · refine Continuous.continuousOn ?_
+      have hmap : (fun q : ℝ × ℝ × ℝ × ℝ × ℝ ↦
+          fderiv ℝ (fun z ↦ P.f q.1 q.2.1 z q.2.2.2.1 q.2.2.2.2) q.2.2.1) =
+          fun q ↦ (2 * (q.2.2.1 - 1)) • ContinuousLinearMap.id ℝ ℝ := by
+        funext q; rw [(hd_fy q.1 q.2.1 q.2.2.1 q.2.2.2.1 q.2.2.2.2).hasFDerivAt.fderiv, hspan]
+      rw [hmap]
+      exact (continuous_const.mul (continuous_snd.snd.fst.sub continuous_const)).smul
+        continuous_const
+    · have hmap : (fun q : ℝ × ℝ × ℝ × ℝ × ℝ ↦
+          fderiv ℝ (fun z ↦ P.φ q.1 z q.2.2.1 q.2.2.2.1 q.2.2.2.2) q.2.1) =
+          fun _ ↦ (0 : ℝ →L[ℝ] ℝ) := by
+        funext q; simp [P]
+      rw [hmap]; exact continuousOn_const
+    · have hmap : (fun q : ℝ × ℝ × ℝ × ℝ × ℝ ↦
+          fderiv ℝ (fun z ↦ P.φ q.1 q.2.1 z q.2.2.2.1 q.2.2.2.2) q.2.2.1) =
+          fun _ ↦ (0 : ℝ →L[ℝ] ℝ) := by
+        funext q; simp [P]
+      rw [hmap]; exact continuousOn_const
+    · exact differentiableAt_id.pow 2
+  have hH_formula : ∀ t x y : ℝ,
+      BddAbove ((fun uv : ℝ × ℝ ↦ P.retardedPontryagin t x y uv.1 uv.2 (p t)) '' (P.U ×ˢ P.U)) ∧
+      P.retardedHamiltonian t x y (p t) = -((x - 1) ^ 2 + (y - 1) ^ 2) := by
+    intro t x y
+    have hle : ∀ uv ∈ P.U ×ˢ P.U,
+        P.retardedPontryagin t x y uv.1 uv.2 (p t) ≤ -((x - 1) ^ 2 + (y - 1) ^ 2) := by
+      rintro ⟨u, v⟩ ⟨hu, hv⟩
+      simp only [RetardedControlProblem.retardedPontryagin_apply, P, p, RCLike.inner_apply,
+        conj_trivial]
+      have hu0 : 0 ≤ u := hu.1
+      have hv0 : 0 ≤ v := hv.1
+      linarith
+    have hmem : -((x - 1) ^ 2 + (y - 1) ^ 2) ∈
+        (fun uv : ℝ × ℝ ↦ P.retardedPontryagin t x y uv.1 uv.2 (p t)) '' (P.U ×ˢ P.U) :=
+      ⟨(0, 0), ⟨⟨le_rfl, zero_le_one⟩, ⟨le_rfl, zero_le_one⟩⟩, by
+        simp [RetardedControlProblem.retardedPontryagin_apply, P, p]⟩
+    refine ⟨⟨-((x - 1) ^ 2 + (y - 1) ^ 2), by rintro _ ⟨uv, huv, rfl⟩; exact hle uv huv⟩, ?_⟩
+    rw [RetardedControlProblem.retardedHamiltonian_apply]
+    exact csSup_eq_of_forall_le_of_forall_lt_exists_gt ⟨_, hmem⟩
+      (by rintro _ ⟨uv, huv, rfl⟩; exact hle uv huv) fun w hw ↦ ⟨_, hmem, hw⟩
+  have hbdd : ∀ t ∈ Icc P.t₀ P.t₁, ∀ xy ∈ P.delayedBallProd xStar 1 t, BddAbove
+      ((fun uv : ℝ × ℝ ↦ P.retardedPontryagin t xy.1 xy.2 uv.1 uv.2 (p t)) '' (P.U ×ˢ P.U)) :=
+    fun t _ xy _ ↦ (hH_formula t xy.1 xy.2).1
+  have hadj : ∀ᵐ t ∂(volume.restrict (Icc P.t₀ P.t₁)),
+      pwDeriv p P.t₁ t = P.retardedAdjointRHS xStar uStar p t := by
+    filter_upwards [ae_restrict_mem measurableSet_Icc] with t ht
+    have hpw : pwDeriv p P.t₁ t = 0 := by
+      have hd : HasDerivAt p 0 t := hasDerivAt_const t (-2 : ℝ)
+      rw [pwDeriv_eq_deriv_of_differentiableAt hd.differentiableAt ht.2, hd.deriv]
+    have hg1 : gradient (fun z ↦ P.retardedPontryagin t z (P.delayedState xStar (t - P.Δ))
+        (uStar t) (P.delayedControl uStar (t - P.Δ)) (p t)) (xStar t) = 0 := by
+      have hd : HasDerivAt (fun z ↦ P.retardedPontryagin t z (P.delayedState xStar (t - P.Δ))
+          (uStar t) (P.delayedControl uStar (t - P.Δ)) (p t)) 0 (xStar t) := by
+        have h' := (hd_fx t (xStar t) (P.delayedState xStar (t - P.Δ))
+          (uStar t) (P.delayedControl uStar (t - P.Δ))).neg.const_add
+            ⟪p t, uStar t + P.delayedControl uStar (t - P.Δ)⟫_ℝ
+        refine (h'.congr_of_eventuallyEq (Eventually.of_forall fun z ↦ ?_)).congr_deriv ?_
+        · simp [RetardedControlProblem.retardedPontryagin_apply, P]; ring
+        · simp [xStar]
+      exact hd.hasGradientAt.gradient
+    have hg2 : ∀ s : ℝ, gradient (fun y ↦ P.retardedPontryagin (s + P.Δ) (xStar (s + P.Δ)) y
+        (uStar (s + P.Δ)) (uStar s) (p (s + P.Δ))) (xStar s) = 0 := fun s ↦ by
+      have hd : HasDerivAt (fun y ↦ P.retardedPontryagin (s + P.Δ) (xStar (s + P.Δ)) y
+          (uStar (s + P.Δ)) (uStar s) (p (s + P.Δ))) 0 (xStar s) := by
+        have h' := (hd_fy (s + P.Δ) (xStar (s + P.Δ)) (xStar s)
+          (uStar (s + P.Δ)) (uStar s)).neg.const_add
+            ⟪p (s + P.Δ), uStar (s + P.Δ) + uStar s⟫_ℝ
+        refine (h'.congr_of_eventuallyEq (Eventually.of_forall fun y ↦ ?_)).congr_deriv ?_
+        · simp [RetardedControlProblem.retardedPontryagin_apply, P]; ring
+        · simp [xStar]
+      exact hd.hasGradientAt.gradient
+    rw [hpw, RetardedControlProblem.retardedAdjointRHS_apply, hg1, neg_zero]
+    by_cases ht_ind : t ∈ Icc P.t₀ (P.t₁ - P.Δ)
+    · rw [indicator_of_mem ht_ind, hg2 t, sub_zero]
+    · simp [indicator_of_notMem ht_ind]
+  have htrans : p P.t₁ = -gradient P.S (xStar P.t₁) := by
+    have hg : HasDerivAt P.S (2 * xStar P.t₁) (xStar P.t₁) := by
+      simpa [P] using hasDerivAt_pow 2 (xStar P.t₁)
+    rw [hg.hasGradientAt.gradient]
+    simp [p, xStar]
+  have hmax : ∀ᵐ t ∂(volume.restrict (Icc P.t₀ P.t₁)),
+      P.retardedPontryagin t (xStar t) (P.delayedState xStar (t - P.Δ))
+          (uStar t) (P.delayedControl uStar (t - P.Δ)) (p t) =
+        P.retardedHamiltonian t (xStar t) (P.delayedState xStar (t - P.Δ)) (p t) := by
+    refine ae_of_all _ fun t ↦ ?_
+    rw [(hH_formula t (xStar t) (P.delayedState xStar (t - P.Δ))).2]
+    have hdel_x : P.delayedState xStar (t - P.Δ) = 1 := by
+      rw [P.delayedState_apply]; split_ifs <;> rfl
+    have hdel_u : P.delayedControl uStar (t - P.Δ) = 0 := by
+      rw [P.delayedControl_apply]; split_ifs <;> rfl
+    rw [RetardedControlProblem.retardedPontryagin_apply, hdel_x, hdel_u]
+    simp [P, xStar, uStar, p]
+  have hconc : ∀ t ∈ Icc P.t₀ P.t₁, ConcaveOn ℝ (P.delayedBallProd xStar 1 t)
+      (fun xy ↦ P.retardedHamiltonian t xy.1 xy.2 (p t)) := fun t _ ↦ by
+    have hcv : Convex ℝ (P.delayedBallProd xStar 1 t) := by
+      rw [P.delayedBallProd_def]; exact (convex_ball _ _).prod (convex_ball _ _)
+    have hbase : ConcaveOn ℝ (P.delayedBallProd xStar 1 t)
+        (fun xy ↦ -((xy.1 - 1) ^ 2 + (xy.2 - 1) ^ 2)) := by
+      refine ⟨hcv, fun xy₁ _ xy₂ _ a b ha hb hab ↦ ?_⟩
+      dsimp only [smul_eq_mul, Prod.fst_add, Prod.snd_add, Prod.smul_fst, Prod.smul_snd]
+      have hb_eq : b = 1 - a := by linarith
+      have hid : ∀ u v : ℝ,
+          a * (u - 1) ^ 2 + b * (v - 1) ^ 2 - (a * u + b * v - 1) ^ 2 =
+            a * b * (u - v) ^ 2 := fun u v ↦ by rw [hb_eq]; ring
+      have h1 : 0 ≤ a * b * (xy₁.1 - xy₂.1) ^ 2 := by positivity
+      have h2 : 0 ≤ a * b * (xy₁.2 - xy₂.2) ^ 2 := by positivity
+      linarith [hid xy₁.1 xy₂.1, hid xy₁.2 xy₂.2]
+    exact hbase.congr fun xy _ ↦ (hH_formula t xy.1 xy.2).2.symm
+  have hconvS : ConvexOn ℝ (Metric.ball (xStar P.t₁) 1) P.S := by
+    refine ⟨convex_ball _ _, fun x₁ _ x₂ _ a b ha hb hab ↦ ?_⟩
+    dsimp only [P, smul_eq_mul]
+    have hb_eq : b = 1 - a := by linarith
+    have hid : (a * x₁ + b * x₂) ^ 2 + a * b * (x₁ - x₂) ^ 2 = a * x₁ ^ 2 + b * x₂ ^ 2 := by
+      rw [hb_eq]; ring
+    have h1 : 0 ≤ a * b * (x₁ - x₂) ^ 2 := by positivity
+    linarith
+  have hmin : P.IsStrongLocalMin xStar uStar :=
+    (retarded_arrow_sufficient_of_joint_max (by norm_num : P.t₀ < P.t₁)
+      (by norm_num : (0 : ℝ) < P.Δ) hadm hreg
+      (TauCeti.IsPiecewiseC1On.of_contDiffOn contDiffOn_const) hbdd hadj htrans hmax hconc
+      hconvS).2
+  exact ⟨hadm, hreg, hbdd, hadj, htrans, hmax, hconc, hconvS, hmin⟩
+
+end RetardedArrowValidation
 
 end Papers.arxiv_2503_07134

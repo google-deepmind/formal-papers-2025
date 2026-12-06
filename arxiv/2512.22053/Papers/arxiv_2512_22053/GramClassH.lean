@@ -71,7 +71,7 @@ All declarations live in `namespace Papers.arxiv_2512_22053`:
   (`main.tex` line 288) and the proof of Theorem 1 (`main.tex` lines 528–554), `classPH` indexes
   the class by fixed subinterval constants $(\alpha_k, \beta_k, \gamma_k, \kappa_k)$ rather than
   quantifying them existentially per parameter $p$; see `README.md#formalization-notes` and
-  `not_isLocallyIdentifiable_existentialClassPH` in `IdentifiabilityTheorems.lean`.
+  `not_isLocallyIdentifiable_existentialClassPH` in `QuantifierCounterexamples.lean`.
 -/
 
 public section
@@ -170,6 +170,7 @@ variable {n l : ℕ}
   (x₀ : EuclideanSpace ℝ (Fin n)) (T : ℝ) (p₀ : ℝ → EuclideanSpace ℝ (Fin l))
 
 /-- Gram matrix $\mathcal{B}(t) = \mathcal{D}(t)^T \mathcal{D}(t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bmat (t : ℝ) : Matrix (Fin l) (Fin l) ℝ :=
   (dmat f D x₀ T p₀ t)ᵀ * dmat f D x₀ T p₀ t
 
@@ -179,6 +180,7 @@ theorem bmat_def (t : ℝ) :
 
 /-- Second-order zero property for the Gram determinant `det (bmat ... t)` defining class
 $\mathcal{H}(p_0)$. -/
+@[nolint defsWithUnderscore]
 def InClassH : Prop :=
   ∀ τ ∈ Set.Icc 0 T, (bmat f D x₀ T p₀ τ).det = 0 →
     ∃ h > 0, HasZeroAsympOrder (fun t ↦ (bmat f D x₀ T p₀ t).det) τ 2 (h ^ 2) (Set.Icc 0 T)
@@ -199,6 +201,7 @@ theorem inClassH_iff :
           (Set.Icc 0 T) := by rfl
 
 /-- Number of interior zeros of `(bmat ... t).det` in `(0, T)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaHCount : ℕ :=
   zeroPartitionCount (fun t ↦ (bmat f D x₀ T p₀ t).det) T
 
@@ -209,6 +212,7 @@ theorem thetaHCount_def :
 
 /-- Canonical sorted partition `τ₀ < τ₁ < ... < τ_{s+1}` of `[0, T]` at the interior zeros of
 `(bmat ... t).det`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tauH : Fin (thetaHCount f D x₀ T p₀ + 2) → ℝ :=
   fun k ↦ zeroPartition (fun t ↦ (bmat f D x₀ T p₀ t).det) T
     (k.cast (by rw [thetaHCount_def]))
@@ -226,6 +230,7 @@ theorem tauH_apply (k : Fin (thetaHCount f D x₀ T p₀ + 2)) :
         (k.cast (by rw [thetaHCount_def])) := by rfl
 
 /-- Observation set $\Theta(p_0)$ of partition points `tauH`. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaH : Set ℝ := Set.range (tauH f D x₀ T p₀)
 
 /-- Definitional unfolding of `Papers.arxiv_2512_22053.thetaH`. -/
@@ -373,6 +378,7 @@ variable (f D x₀ T p₀)
 
 /-- Membership predicate for the interval parameter class $H(\tau, \theta)$ with constants
 `α, β, γ, κ`. -/
+@[nolint defsWithUnderscore]
 def InHInterval (τ θ α β γ κ : ℝ) (p : ℝ → EuclideanSpace ℝ (Fin l)) : Prop :=
   ContDiffOn ℝ 1 p (Set.Icc 0 T) ∧ 0 < α ∧ 0 < β ∧
     α * supNormOn τ θ (fun t ↦ p t - p₀ t) ≤ l1NormOn τ θ (fun t ↦ p t - p₀ t) ∧
@@ -452,6 +458,7 @@ theorem inHInterval_iff {τ θ α β γ κ : ℝ} {p : ℝ → EuclideanSpace �
 
 /-- Parameter class $\mathcal{P}_H$ given by the intersection of $H(\tau_k, \tau_{k+1})$ over
 all partition subintervals together with existence of a Cauchy solution on `[0, T]`. -/
+@[nolint defsWithUnderscore]
 def classPH (α β γ κ : Fin (thetaHCount f D x₀ T p₀ + 1) → ℝ) :
     Set (ℝ → EuclideanSpace ℝ (Fin l)) :=
   {p | (∃ x, IsCauchySolOn f D x₀ T p x) ∧

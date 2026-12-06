@@ -21,9 +21,8 @@ import Mathlib.Tactic.Ring
 # Lyapunov-Sector LMI Matrices and Ellipsoidal State-Constraint Sets
 
 This module defines the block matrix operators, quadratic forms, ellipsoidal sublevel sets, and
-polyhedral state-constraint LMI blocks from Section 4.E (`\label{theo}`, `\label{eq:lmi}`--
-`\label{eq:lmi4}`) of Biazetto, Fiacchini, Prieur, and de Andrade (`arXiv:2511.11997v1`), proved
-under standard Lean axioms.
+polyhedral state-constraint LMI blocks from Section 4.E (Theorem 1, Eqs. (31)--(34)) of Biazetto,
+Fiacchini, Prieur, and de Andrade (`arXiv:2511.11997v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,16 +40,16 @@ under standard Lean axioms.
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2511.11997v1`):
-- `\label{theo}`, `\label{eq:lmi}`, `\label{eq:lmi4}`, `\label{eq:dV1}` (lines 958--1098):
+- Theorem 1, Eqs. (31), (34), (37) (lines 958--1098):
   `lyapunovQ1`, `lyapunovQ1Star`, `lyapunovQ3`, `tildeRnu`, `tildeRphi`, `tildeRu`,
   `coreLyapunovMatrix`, `ellipsoidSet`, `stateConstraintLMI`, `literalStateConstraintLMI`.
 
 ## Formalization notes
 
-- Theorem 1 (`\label{theo}`, `\label{eq:lmi4}`, line 966) writes $s_i$ rather than $s_i^2$ in the
-  $(1, 1)$ entry of the polyhedral ellipsoid-inclusion block matrix; both `stateConstraintLMI`
-  ($s_i^2$) and `literalStateConstraintLMI` ($s_i$) are defined here for the sharp equivalence and
-  counterexample in `LyapunovStability`.
+- Theorem 1 (Eq. (34), line 966) writes $s_i$ rather than $s_i^2$ in the $(1, 1)$ entry of the
+  polyhedral ellipsoid-inclusion block matrix; both `stateConstraintLMI` ($s_i^2$) and
+  `literalStateConstraintLMI` ($s_i$) are defined here for the sharp equivalence and counterexample
+  in `LyapunovStability`.
 -/
 
 public section
@@ -75,7 +74,7 @@ theorem tildeRnu_mulVec_sumElim {n₀ nᵤ nφ : ℕ} (tildeN : NormalizedContro
     (Z : Fin n₀ → ℝ) (x : Fin nφ → ℝ) :
     tildeRnu tildeN *ᵥ Sum.elim Z x =
       Sum.elim Z (tildeN.tildeNuz *ᵥ Z + tildeN.tildeNux *ᵥ x) := by
-  rw [tildeRnu_def, Matrix.fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr,
+  rw [tildeRnu_def tildeN, Matrix.fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr,
     Matrix.one_mulVec, Matrix.zero_mulVec, add_zero]
 
 /-- Closed-loop nonlinearity lifting matrix
@@ -93,7 +92,7 @@ theorem tildeRphi_mulVec_sumElim {n₀ nᵤ nφ : ℕ} (tildeN : NormalizedContr
     (Z : Fin n₀ → ℝ) (x : Fin nφ → ℝ) :
     tildeRphi tildeN *ᵥ Sum.elim Z x =
       Sum.elim (tildeN.tildeNvz *ᵥ Z + tildeN.tildeNvx *ᵥ x) x := by
-  rw [tildeRphi_def, Matrix.fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr,
+  rw [tildeRphi_def tildeN, Matrix.fromBlocks_mulVec, Sum.elim_comp_inl, Sum.elim_comp_inr,
     Matrix.zero_mulVec, Matrix.one_mulVec, zero_add]
 
 /-- Control-output row block $\tilde{R}_u = [\tilde{N}_{uz}\;\tilde{N}_{ux}]$ mapping
@@ -111,7 +110,7 @@ theorem tildeRu_mulVec_sumElim {n₀ nᵤ nφ : ℕ} (tildeN : NormalizedControl
     (Z : Fin n₀ → ℝ) (x : Fin nφ → ℝ) :
     tildeRu tildeN *ᵥ Sum.elim Z x = tildeN.tildeNuz *ᵥ Z + tildeN.tildeNux *ᵥ x := by
   ext i
-  rw [tildeRu_def, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Pi.add_apply,
+  rw [tildeRu_def tildeN, Matrix.mulVec, dotProduct, Fintype.sum_sum_type, Pi.add_apply,
     Matrix.mulVec, Matrix.mulVec, dotProduct, dotProduct]
   rfl
 
@@ -122,7 +121,7 @@ theorem tildeRu_gram_quadForm_eq {n₀ nᵤ nφ : ℕ} (tildeN : NormalizedContr
       dotProduct (tildeN.tildeNuz *ᵥ Z + tildeN.tildeNux *ᵥ x)
         (tildeN.tildeNuz *ᵥ Z + tildeN.tildeNux *ᵥ x) := by
   rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose,
-    tildeRu_mulVec_sumElim]
+    tildeRu_mulVec_sumElim tildeN]
 
 /-! ### Lyapunov matrices $Q_1$, $Q_1^*$, $Q_3$, and composite matrix `coreLyapunovMatrix` -/
 
@@ -203,7 +202,7 @@ theorem isSymm_coreLyapunovMatrix {n₀ nᵤ nφ : ℕ} {A : Matrix (Fin n₀) (
       (R : Matrix ι κ ℝ), (Rᵀ * M * R).IsSymm := fun hM R ↦ by
     rw [Matrix.IsSymm, Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose,
       hM.eq, Matrix.mul_assoc]
-  rw [coreLyapunovMatrix_def]
+  rw [coreLyapunovMatrix_def A B P lam δ τ tildeN]
   exact ((hcong (isSymm_lyapunovQ1Star hP δ) _).add (hcong hQ2 _)).add hQ3
 
 /-- Quadratic form of `lyapunovQ1 A B P` on $(Z, u)$. -/
@@ -280,8 +279,8 @@ theorem coreLyapunovMatrix_eq_fromBlocks {n₀ nᵤ nφ : ℕ} (A : Matrix (Fin 
         (tildeN.tildeNuxᵀ * (Bᵀ * P) + tildeN.tildeNvxᵀ * Matrix.diagonal lam * tildeN.tildeNvz)
         ((τ - 1) • Matrix.diagonal lam +
           tildeN.tildeNvxᵀ * Matrix.diagonal lam * tildeN.tildeNvx) := by
-  rw [coreLyapunovMatrix_def, tildeRnu_def, tildeRphi_def, lyapunovQ1Star_def,
-    normalizedSectorMatrix_def, lyapunovQ3_def]
+  rw [coreLyapunovMatrix_def A B P lam δ τ tildeN, tildeRnu_def tildeN, tildeRphi_def tildeN,
+    lyapunovQ1Star_def, normalizedSectorMatrix_def, lyapunovQ3_def]
   simp only [Matrix.fromBlocks_transpose, Matrix.transpose_one, Matrix.transpose_zero,
     Matrix.fromBlocks_multiply, Matrix.fromBlocks_add, Matrix.one_mul, Matrix.mul_one,
     Matrix.zero_mul, Matrix.mul_zero, add_zero, zero_add, Matrix.mul_neg, neg_zero]
@@ -323,7 +322,7 @@ theorem stateConstraintLMI_def {n_z n₀ : ℕ} (P : Matrix (Fin n₀) (Fin n₀
       (Matrix.of fun _ k ↦ S i k) (Matrix.of fun k _ ↦ S i k) P := by rfl
 
 /-- Literal polyhedral LMI block $\begin{bmatrix} s_i & S_i^T \\ S_i & P \end{bmatrix}$ as printed
-in `\label{eq:lmi4}` of the source paper. -/
+in Eq. (34) of the source paper. -/
 def literalStateConstraintLMI {n_z n₀ : ℕ} (P : Matrix (Fin n₀) (Fin n₀) ℝ)
     (S : Matrix (Fin n_z) (Fin n₀) ℝ) (s : Fin n_z → ℝ) (i : Fin n_z) :
     Matrix (Fin 1 ⊕ Fin n₀) (Fin 1 ⊕ Fin n₀) ℝ :=

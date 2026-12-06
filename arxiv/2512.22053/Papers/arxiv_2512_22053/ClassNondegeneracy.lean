@@ -312,8 +312,8 @@ private lemma exists_c1_bump {τ θ s₀ δ : ℝ} (hτθ : τ < θ) (hδ : 0 < 
 
 private lemma linearIndependent_poly_weight_smul {l : ℕ} {τ θ : ℝ} (hτθ : τ < θ) (ν : ℕ)
     {v₀ : EuclideanSpace ℝ (Fin l)} (hv₀ : v₀ ≠ 0) :
-    LinearIndependent ℝ (fun m : ℕ ↦ fun t : ℝ ↦
-      ((t - τ) ^ (ν + 1) * (θ - t) ^ (ν + 1) * (t - τ) ^ m) • v₀) := by
+    LinearIndependent ℝ (fun (m : ℕ) (t : Set.Icc τ θ) ↦
+      ((t.1 - τ) ^ (ν + 1) * (θ - t.1) ^ (ν + 1) * (t.1 - τ) ^ m) • v₀) := by
   rw [linearIndependent_iff']; intro s c hsum m hm; by_contra hcm
   let P : Polynomial ℝ := ∑ k ∈ s, Polynomial.C (c k) * Polynomial.X ^ k
   have hP_ne : P ≠ 0 := by
@@ -330,7 +330,7 @@ private lemma linearIndependent_poly_weight_smul {l : ℕ} {τ θ : ℝ} (hτθ 
     rw [hterm] at hcoeff; exact hcm hcoeff
   have hroot : ∀ t ∈ Set.Ioo τ θ, P.IsRoot (t - τ) := by
     intro t ht
-    have heval := congrFun hsum t
+    have heval := congrFun hsum ⟨t, ht.1.le, ht.2.le⟩
     simp only [Finset.sum_apply, Pi.smul_apply, Pi.zero_apply] at heval
     have hcomb : (∑ k ∈ s, c k • (((t - τ) ^ (ν + 1) * (θ - t) ^ (ν + 1) *
         (t - τ) ^ k) • v₀)) =
@@ -951,10 +951,11 @@ section InfiniteDimensionalFamilies
 $K(\tau_k, \tau_{k+1})$: for any regular system in `Papers.arxiv_2512_22053.InClassK` with
 `0 < T` and `[NeZero n]`, on each subinterval $[\tau_k, \tau_{k+1}]$ there exist positive
 constants $(\alpha, \beta, \gamma, \kappa)$, a nontrivial $C^1$ seed $p_1$ in
-$K(\tau_k, \tau_{k+1})$, a linearly independent sequence $q : \mathbb{N} \to (\mathbb{R} \to
-\mathbb{R}^n)$ of $C^1$ perturbations, and positive radii $r : \mathbb{N} \to \mathbb{R}$ such
-that $p_1 + c \cdot q_m$ lies in $K(\tau_k, \tau_{k+1})$ with parameters
-$(\alpha / 4, \beta / 4, \gamma, 4 \kappa)$ for all $m \in \mathbb{N}$ and $|c| \le r_m$. -/
+$K(\tau_k, \tau_{k+1})$, a sequence $q : \mathbb{N} \to (\mathbb{R} \to \mathbb{R}^n)$ of
+$C^1$ perturbations whose restrictions to $[\tau_k, \tau_{k+1}]$ are linearly independent over
+$\mathbb{R}$, and positive radii $r : \mathbb{N} \to \mathbb{R}$ such that $p_1 + c \cdot q_m$
+lies in $K(\tau_k, \tau_{k+1})$ with parameters $(\alpha / 4, \beta / 4, \gamma, 4 \kappa)$ for
+all $m \in \mathbb{N}$ and $|c| \le r_m$. -/
 theorem exists_infiniteDimensional_family_inKInterval {n : ℕ} [NeZero n]
     {f : ℝ × EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)}
     {D : Set (ℝ × EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin n))}
@@ -971,7 +972,7 @@ theorem exists_infiniteDimensional_family_inKInterval {n : ℕ} [NeZero n]
       0 < supNormOn τ θ (fun t ↦ p₁ t - p₀ t) ∧
       InKInterval f D x₀ T p₀ τ θ ν α β γ κ p₁ ∧
       (∀ m, ContDiffOn ℝ 1 (q m) (Set.Icc 0 T)) ∧
-      LinearIndependent ℝ q ∧
+      LinearIndependent ℝ (fun (m : ℕ) (t : Set.Icc τ θ) ↦ q m t) ∧
       (∀ m, 0 < r m) ∧
       (∀ m c, |c| ≤ r m →
         InKInterval f D x₀ T p₀ τ θ ν (α / 4) (β / 4) γ (4 * κ) (p₁ + c • q m)) := by
@@ -1040,10 +1041,11 @@ theorem exists_infiniteDimensional_family_inKInterval {n : ℕ} [NeZero n]
 $H(\tau_k, \tau_{k+1})$: for any regular system in `Papers.arxiv_2512_22053.InClassH` with
 `0 < T` and `[NeZero l]`, on each subinterval $[\tau_k, \tau_{k+1}]$ there exist positive
 constants $(\alpha, \beta, \gamma, \kappa)$, a nontrivial $C^1$ seed $p_1$ in
-$H(\tau_k, \tau_{k+1})$, a linearly independent sequence $q : \mathbb{N} \to (\mathbb{R} \to
-\mathbb{R}^l)$ of $C^1$ perturbations, and positive radii $r : \mathbb{N} \to \mathbb{R}$ such
-that $p_1 + c \cdot q_m$ lies in $H(\tau_k, \tau_{k+1})$ with parameters
-$(\alpha / 4, \beta / 4, \gamma, 4 \kappa)$ for all $m \in \mathbb{N}$ and $|c| \le r_m$. -/
+$H(\tau_k, \tau_{k+1})$, a sequence $q : \mathbb{N} \to (\mathbb{R} \to \mathbb{R}^l)$ of
+$C^1$ perturbations whose restrictions to $[\tau_k, \tau_{k+1}]$ are linearly independent over
+$\mathbb{R}$, and positive radii $r : \mathbb{N} \to \mathbb{R}$ such that $p_1 + c \cdot q_m$
+lies in $H(\tau_k, \tau_{k+1})$ with parameters $(\alpha / 4, \beta / 4, \gamma, 4 \kappa)$ for
+all $m \in \mathbb{N}$ and $|c| \le r_m$. -/
 theorem exists_infiniteDimensional_family_inHInterval {n l : ℕ} [NeZero l]
     {f : ℝ × EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin l) → EuclideanSpace ℝ (Fin n)}
     {D : Set (ℝ × EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin l))}
@@ -1059,7 +1061,7 @@ theorem exists_infiniteDimensional_family_inHInterval {n l : ℕ} [NeZero l]
       0 < supNormOn τ θ (fun t ↦ p₁ t - p₀ t) ∧
       InHInterval f D x₀ T p₀ τ θ α β γ κ p₁ ∧
       (∀ m, ContDiffOn ℝ 1 (q m) (Set.Icc 0 T)) ∧
-      LinearIndependent ℝ q ∧
+      LinearIndependent ℝ (fun (m : ℕ) (t : Set.Icc τ θ) ↦ q m t) ∧
       (∀ m, 0 < r m) ∧
       (∀ m c, |c| ≤ r m →
         InHInterval f D x₀ T p₀ τ θ (α / 4) (β / 4) γ (4 * κ) (p₁ + c • q m)) := by

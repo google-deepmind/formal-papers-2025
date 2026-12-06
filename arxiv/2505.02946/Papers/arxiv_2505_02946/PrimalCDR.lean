@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sheraz Ahmed Khan, Ramon Codina, Hauke
    Gravenkamp, "A variational multiscale approach to goal-oriented error estimation in finite
-   element analysis of convection-diffusion-reaction equation problems", arXiv:2505.02946,
+   element analysis of convection-diffusion-reaction equation problems", arXiv:2505.02946v1,
    https://arxiv.org/abs/2505.02946. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,8 +16,10 @@ public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import TauCeti.Analysis.PDE.DirichletProblem
 
 import TauCeti.Analysis.Calculus.Gradient
+import TauCeti.Analysis.Distribution.TestFunction.PartitionOfUnity
 import TauCeti.Analysis.Distribution.TestFunction.SmulLeft
 import TauCeti.Analysis.PDE.ClassicalSolution
+import TauCeti.Analysis.Sobolev.W1p.CompactSupport
 import TauCeti.Analysis.Sobolev.WeakDeriv.Divergence
 import TauCeti.MeasureTheory.Function.LocallyIntegrable
 
@@ -47,35 +49,34 @@ Formalization of Section 2.1 and Section 2.2 of Khan, Codina, and Gravenkamp
 
 ## Main declarations
 
-* `Papers.«arxiv-2505.02946».cdrStrongOp`, `Papers.«arxiv-2505.02946».cdrAdjointOp`,
-  `Papers.«arxiv-2505.02946».IsStrongPrimalCDR`.
-* `Papers.«arxiv-2505.02946».cdrDiffMatrix`, `Papers.«arxiv-2505.02946».cdrPrimalForm`,
-  `Papers.«arxiv-2505.02946».cdrPrimalFormL`, `Papers.«arxiv-2505.02946».cdrForcing`,
-  `Papers.«arxiv-2505.02946».IsWeakPrimalCDR`.
-* `Papers.«arxiv-2505.02946».IsWeakDivFreeOn`,
-  `Papers.«arxiv-2505.02946».setIntegral_inner_grad_mul_eq_neg_of_isWeakDivFreeOn`,
-  `Papers.«arxiv-2505.02946».setIntegral_inner_grad_self_eq_zero_of_isWeakDivFreeOn`,
-  `Papers.«arxiv-2505.02946».isCoercive_cdrPrimalFormL_of_poincare`,
-  `Papers.«arxiv-2505.02946».existsUnique_isWeakPrimalCDR`.
-* `Papers.«arxiv-2505.02946».cdrPrimalForm_eq_setIntegral_cdrStrongOp`,
-  `Papers.«arxiv-2505.02946».isWeakPrimalCDR_of_isStrongPrimalCDR`.
-* `Papers.«arxiv-2505.02946».IsGalerkinPrimalCDR`,
-  `Papers.«arxiv-2505.02946».galerkinPrimalCDR`,
-  `Papers.«arxiv-2505.02946».existsUnique_isGalerkinPrimalCDR`,
-  `Papers.«arxiv-2505.02946».cdrPrimalForm_sub_galerkin_eq_zero`,
-  `Papers.«arxiv-2505.02946».norm_sub_galerkinPrimalCDR_le`.
+* `Papers.arxiv_2505_02946.cdrStrongOp`, `Papers.arxiv_2505_02946.cdrAdjointOp`,
+  `Papers.arxiv_2505_02946.IsStrongPrimalCDR`.
+* `Papers.arxiv_2505_02946.cdrDiffMatrix`, `Papers.arxiv_2505_02946.cdrPrimalForm`,
+  `Papers.arxiv_2505_02946.cdrPrimalFormL`, `Papers.arxiv_2505_02946.cdrForcing`,
+  `Papers.arxiv_2505_02946.IsWeakPrimalCDR`.
+* `Papers.arxiv_2505_02946.IsWeakDivFreeOn`,
+  `Papers.arxiv_2505_02946.setIntegral_inner_grad_mul_eq_neg_of_isWeakDivFreeOn`,
+  `Papers.arxiv_2505_02946.setIntegral_inner_grad_self_eq_zero_of_isWeakDivFreeOn`,
+  `Papers.arxiv_2505_02946.isCoercive_cdrPrimalFormL_of_poincare`,
+  `Papers.arxiv_2505_02946.existsUnique_isWeakPrimalCDR`.
+* `Papers.arxiv_2505_02946.cdrPrimalForm_eq_setIntegral_cdrStrongOp`,
+  `Papers.arxiv_2505_02946.isWeakPrimalCDR_of_isStrongPrimalCDR`.
+* `Papers.arxiv_2505_02946.IsGalerkinPrimalCDR`,
+  `Papers.arxiv_2505_02946.galerkinPrimalCDR`,
+  `Papers.arxiv_2505_02946.existsUnique_isGalerkinPrimalCDR`,
+  `Papers.arxiv_2505_02946.cdrPrimalForm_sub_galerkin_eq_zero`,
+  `Papers.arxiv_2505_02946.norm_sub_galerkinPrimalCDR_le`.
 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2.1 (`\label{strprim}`, `\label{strprimeqnot}`, `\label{adj-op}`): `cdrStrongOp`,
-    `cdrAdjointOp`, `IsStrongPrimalCDR`.
-  * Section 2.2 (`\label{varform}`): `cdrPrimalForm`, `cdrPrimalFormL`, `cdrForcing`,
+  * Section 2.1 (Eqs. (1), (3), (11)): `cdrStrongOp`, `cdrAdjointOp`, `IsStrongPrimalCDR`.
+  * Section 2.2 (Eq. (4)): `cdrPrimalForm`, `cdrPrimalFormL`, `cdrForcing`,
     `IsWeakPrimalCDR`, `IsGalerkinPrimalCDR`, `existsUnique_isWeakPrimalCDR`,
     `existsUnique_isGalerkinPrimalCDR`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -92,6 +93,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Strong stationary convection-diffusion-reaction differential operator
 `\mathcal{L} u = -k \Delta u + a \cdot \nabla u + s u` on `EuclideanSpace ℝ ι`. -/
+@[nolint defsWithUnderscore]
 def cdrStrongOp (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (u : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) : ℝ :=
   -k * Δ u x + ⟪a x, ∇ u x⟫_ℝ + s * u x
@@ -99,10 +101,11 @@ def cdrStrongOp (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) 
 /-- Definitional unfolding of `cdrStrongOp`. -/
 theorem cdrStrongOp_def (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (u : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) :
-    cdrStrongOp k a s u x = -k * Δ u x + ⟪a x, ∇ u x⟫_ℝ + s * u x := rfl
+    cdrStrongOp k a s u x = -k * Δ u x + ⟪a x, ∇ u x⟫_ℝ + s * u x := by rfl
 
 /-- Formal adjoint convection-diffusion-reaction differential operator
 `\mathcal{L}^* v = -k \Delta v - a \cdot \nabla v + s v` on `EuclideanSpace ℝ ι`. -/
+@[nolint defsWithUnderscore]
 def cdrAdjointOp (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (v : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) : ℝ :=
   -k * Δ v x - ⟪a x, ∇ v x⟫_ℝ + s * v x
@@ -110,7 +113,7 @@ def cdrAdjointOp (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
 /-- Definitional unfolding of `cdrAdjointOp`. -/
 theorem cdrAdjointOp_def (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (v : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) :
-    cdrAdjointOp k a s v x = -k * Δ v x - ⟪a x, ∇ v x⟫_ℝ + s * v x := rfl
+    cdrAdjointOp k a s v x = -k * Δ v x - ⟪a x, ∇ v x⟫_ℝ + s * v x := by rfl
 
 /-- The formal adjoint operator `\mathcal{L}^*` with velocity `a` coincides with the primal
 operator `\mathcal{L}` with reversed velocity `-a`. -/
@@ -180,7 +183,7 @@ theorem cdrAdjointOp_smul (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpac
 /-- Strong solution predicate for the stationary homogeneous Dirichlet convection-diffusion-reaction
 boundary value problem `-k \Delta u + a \cdot \nabla u + s u = f` in `\Omega`, `u = 0` on
 `\partial\Omega`. -/
-def IsStrongPrimalCDR (Omega : Opens (EuclideanSpace ℝ ι)) (k : ℝ)
+@[nolint defsWithUnderscore] def IsStrongPrimalCDR (Omega : Opens (EuclideanSpace ℝ ι)) (k : ℝ)
     (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (f u : EuclideanSpace ℝ ι → ℝ) : Prop :=
   ContDiffOn ℝ 2 u Omega ∧ ContinuousOn u (closure (Omega : Set (EuclideanSpace ℝ ι))) ∧
@@ -193,8 +196,7 @@ theorem isStrongPrimalCDR_def (Omega : Opens (EuclideanSpace ℝ ι)) (k : ℝ)
     IsStrongPrimalCDR Omega k a s f u ↔
       ContDiffOn ℝ 2 u Omega ∧ ContinuousOn u (closure (Omega : Set (EuclideanSpace ℝ ι))) ∧
         (∀ x ∈ frontier (Omega : Set (EuclideanSpace ℝ ι)), u x = 0) ∧
-        (∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)), cdrStrongOp k a s u x = f x) :=
-  Iff.rfl
+        (∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)), cdrStrongOp k a s u x = f x) := by rfl
 
 end StrongOperators
 
@@ -211,16 +213,18 @@ attribute [local instance 2000] TauCeti.W1p0.instNormedAddCommGroup
 attribute [local instance] TauCeti.PDE.instSeminormedAddCommGroupW1p TauCeti.PDE.instNormedSpaceW1p
 
 /-- Isotropic scalar diffusion matrix field `x \mapsto k I` on `EuclideanSpace ℝ ι`. -/
+@[nolint defsWithUnderscore]
 def cdrDiffMatrix [DecidableEq ι] (k : ℝ) : EuclideanSpace ℝ ι → Matrix ι ι ℝ :=
   fun _ ↦ k • (1 : Matrix ι ι ℝ)
 
 omit [Fintype ι] in
 /-- Definitional unfolding of `cdrDiffMatrix`. -/
 theorem cdrDiffMatrix_def [DecidableEq ι] (k : ℝ) (x : EuclideanSpace ℝ ι) :
-    cdrDiffMatrix k x = k • (1 : Matrix ι ι ℝ) := rfl
+    cdrDiffMatrix k x = k • (1 : Matrix ι ι ℝ) := by rfl
 
 /-- Weak primal convection-diffusion-reaction bilinear form on `H^1_0(\Omega)`:
 `B(u, v) = \int_\Omega (k \nabla u \cdot \nabla v + (a \cdot \nabla u) v + s u v) d\mu`. -/
+@[nolint defsWithUnderscore]
 def cdrPrimalForm [DecidableEq ι] (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (u v : TauCeti.W1p0 mu Omega 2) : ℝ :=
   TauCeti.PDE.energyFormH1 (cdrDiffMatrix k) a (fun _ ↦ s)
@@ -230,7 +234,7 @@ def cdrPrimalForm [DecidableEq ι] (k : ℝ) (a : EuclideanSpace ℝ ι → Eucl
 theorem cdrPrimalForm_def [DecidableEq ι] (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (s : ℝ) (u v : TauCeti.W1p0 mu Omega 2) :
     cdrPrimalForm k a s u v = TauCeti.PDE.energyFormH1 (cdrDiffMatrix k) a (fun _ ↦ s)
-      (u : TauCeti.W1p mu Omega 2) (v : TauCeti.W1p mu Omega 2) := rfl
+      (u : TauCeti.W1p mu Omega 2) (v : TauCeti.W1p mu Omega 2) := by rfl
 
 private lemma matrixBilinearForm_cdrDiffMatrix [DecidableEq ι] (k : ℝ) (x : EuclideanSpace ℝ ι)
     (η ξ : EuclideanSpace ℝ ι) :
@@ -273,6 +277,7 @@ theorem memLp_cdrEnergyIntegrand [DecidableEq ι] (k : ℝ)
     ((abs_real_inner_le_norm ξ η).trans_eq (mul_comm ‖ξ‖ ‖η‖)) (abs_nonneg k)
 
 /-- Bundled continuous bilinear form on `H^1_0(\Omega)` associated with `cdrPrimalForm`. -/
+@[nolint defsWithUnderscore]
 def cdrPrimalFormL [DecidableEq ι] (k : ℝ) {a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} (s : ℝ)
     (ha_meas : AEStronglyMeasurable a (mu.restrict Omega))
     {beta : ℝ} (ha_bound : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)), ‖a x‖ ≤ beta) :
@@ -289,12 +294,13 @@ theorem cdrPrimalFormL_apply [DecidableEq ι] (k : ℝ)
   simp only [cdrPrimalFormL, TauCeti.PDE.energyFormH1L0_apply, cdrPrimalForm_def]
 
 /-- Primal forcing linear functional `L(v) = \int_\Omega f v d\mu` on `H^1_0(\Omega)`. -/
+@[nolint defsWithUnderscore]
 def cdrForcing (f : Lp ℝ 2 (mu.restrict Omega)) : StrongDual ℝ (TauCeti.W1p0 mu Omega 2) :=
   TauCeti.PDE.dirichletForcing f
 
 /-- Definitional unfolding of `cdrForcing`. -/
 theorem cdrForcing_def (f : Lp ℝ 2 (mu.restrict Omega)) :
-    cdrForcing f = TauCeti.PDE.dirichletForcing f := rfl
+    cdrForcing f = TauCeti.PDE.dirichletForcing f := by rfl
 
 /-- Integral evaluation of `cdrForcing f v = \int_\Omega f v d\mu`. -/
 theorem cdrForcing_eq_setIntegral (f : Lp ℝ 2 (mu.restrict Omega)) (v : TauCeti.W1p0 mu Omega 2) :
@@ -303,6 +309,7 @@ theorem cdrForcing_eq_setIntegral (f : Lp ℝ 2 (mu.restrict Omega)) (v : TauCet
 
 /-- Weak formulation of the stationary primal CDR problem: find `u \in H^1_0(\Omega)` such that
 `B(u, v) = L(v)` for all `v \in H^1_0(\Omega)`. -/
+@[nolint defsWithUnderscore]
 def IsWeakPrimalCDR [DecidableEq ι] (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (f : Lp ℝ 2 (mu.restrict Omega)) (u : TauCeti.W1p0 mu Omega 2) : Prop :=
   ∀ v : TauCeti.W1p0 mu Omega 2, cdrPrimalForm k a s u v = cdrForcing f v
@@ -312,11 +319,11 @@ theorem isWeakPrimalCDR_def [DecidableEq ι] (k : ℝ)
     (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (f : Lp ℝ 2 (mu.restrict Omega)) (u : TauCeti.W1p0 mu Omega 2) :
     IsWeakPrimalCDR k a s f u ↔
-      ∀ v : TauCeti.W1p0 mu Omega 2, cdrPrimalForm k a s u v = cdrForcing f v :=
-  Iff.rfl
+      ∀ v : TauCeti.W1p0 mu Omega 2, cdrPrimalForm k a s u v = cdrForcing f v := by rfl
 
 /-- Weakly divergence-free vector field predicate on `\Omega`: `a` admits a weak Fréchet
 derivative `G` on `\Omega` whose trace vanishes pointwise on `\Omega`. -/
+@[nolint defsWithUnderscore]
 def IsWeakDivFreeOn (mu : Measure (EuclideanSpace ℝ ι)) (Omega : Opens (EuclideanSpace ℝ ι))
     (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) : Prop :=
   ∃ G : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι,
@@ -331,8 +338,7 @@ theorem isWeakDivFreeOn_def (mu : Measure (EuclideanSpace ℝ ι))
       ∃ G : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι →L[ℝ] EuclideanSpace ℝ ι,
         TauCeti.HasWeakFDerivOn mu Omega a G ∧
           ∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)),
-            LinearMap.trace ℝ (EuclideanSpace ℝ ι) (G x) = 0 :=
-  Iff.rfl
+            LinearMap.trace ℝ (EuclideanSpace ℝ ι) (G x) = 0 := by rfl
 
 /-- A `C^1` vector field on `\Omega` whose classical divergence vanishes pointwise on `\Omega` is
 weakly divergence-free on `\Omega`. -/
@@ -848,6 +854,7 @@ theorem isCoercive_cdrPrimalFormL_of_subset_ball {n : ℕ}
     (fun v ↦ TauCeti.W1p.norm_value_le_mul_norm_gradient_of_subset_ball hOmega v.2)
 
 /-- Weak primal CDR solution produced by Lax–Milgram from coercivity of `cdrPrimalFormL`. -/
+@[nolint defsWithUnderscore]
 def weakPrimalCDR {k : ℝ} {a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} {s : ℝ}
     {ha_meas : AEStronglyMeasurable a (mu.restrict Omega)}
     {beta : ℝ} {ha_bound : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)), ‖a x‖ ≤ beta}
@@ -877,6 +884,164 @@ theorem isWeakPrimalCDR_weakPrimalCDR {k : ℝ} {a : EuclideanSpace ℝ ι → E
   rw [← cdrPrimalFormL_apply k s ha_meas ha_bound]
   exact hcoer.apply_solutionOfFunctional_eq (cdrForcing f) v
 
+/-- CDR bilinear form on the full Sobolev space `H^1(\Omega)` (`TauCeti.W1p mu Omega 2`),
+without requiring boundary vanishing on either argument. -/
+@[nolint defsWithUnderscore] def cdrBilinearFormW1p (k : ℝ)
+    (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
+    (u v : TauCeti.W1p mu Omega 2) : ℝ :=
+  TauCeti.PDE.energyFormH1 (cdrDiffMatrix k) a (fun _ ↦ s) u v
+
+/-- Definitional unfolding of `cdrBilinearFormW1p`. -/
+theorem cdrBilinearFormW1p_def (k : ℝ)
+    (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
+    (u v : TauCeti.W1p mu Omega 2) :
+    cdrBilinearFormW1p k a s u v =
+      TauCeti.PDE.energyFormH1 (cdrDiffMatrix k) a (fun _ ↦ s) u v := by rfl
+
+/-- Compatibility of `cdrBilinearFormW1p` with `cdrPrimalForm` on `H^1_0(\Omega)`. -/
+@[simp, grind =]
+theorem cdrBilinearFormW1p_coe_w1p0 (k : ℝ)
+    (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
+    (u v : TauCeti.W1p0 mu Omega 2) :
+    cdrBilinearFormW1p k a s (u : TauCeti.W1p mu Omega 2) (v : TauCeti.W1p mu Omega 2) =
+      cdrPrimalForm k a s u v := by rfl
+
+/-- Set-integral expansion of `cdrBilinearFormW1p` over `\Omega`. -/
+theorem cdrBilinearFormW1p_eq_setIntegral (k : ℝ)
+    (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
+    (u v : TauCeti.W1p mu Omega 2) :
+    cdrBilinearFormW1p k a s u v =
+      ∫ x in Omega,
+        (k * ⟪TauCeti.W1p.gradient u x, TauCeti.W1p.gradient v x⟫_ℝ +
+          ⟪a x, TauCeti.W1p.gradient u x⟫_ℝ * TauCeti.W1p.value v x +
+          s * TauCeti.W1p.value u x * TauCeti.W1p.value v x) ∂mu := by
+  rw [cdrBilinearFormW1p_def, TauCeti.PDE.energyFormH1_def]
+  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+  simp only [TauCeti.PDE.energyIntegrand_apply, TauCeti.PDE.jetField_apply,
+    matrixBilinearForm_cdrDiffMatrix, TauCeti.PDE.driftForm_apply, TauCeti.PDE.massForm_apply]
+
+omit [DecidableEq ι] in
+private lemma w1p_gradient_ae_eq_gradient_of_contDiffOn
+    {u : TauCeti.W1p mu Omega 2} {w : EuclideanSpace ℝ ι → ℝ}
+    (hw : ContDiffOn ℝ 2 w Omega)
+    (hu : TauCeti.W1p.value u =ᵐ[mu.restrict Omega] w) :
+    TauCeti.W1p.gradient u =ᵐ[mu.restrict Omega] ∇ w := by
+  have hweak_u := (TauCeti.W1p.hasWeakFDerivOn u).congr_ae hu
+  have hweak_w : TauCeti.HasWeakFDerivOn mu Omega w (fun x ↦ innerSL ℝ (∇ w x)) :=
+    TauCeti.hasWeakFDerivOn_gradient_of_contDiffOn (hw.of_le one_le_two)
+  filter_upwards [hweak_u.ae_eq hweak_w] with x hx
+  exact ext_inner_left ℝ fun y ↦ by
+    rw [real_inner_comm]
+    simpa [innerSL_apply_apply] using ContinuousLinearMap.ext_iff.mp hx y
+
+/-- **One-sided strong Green's identity**: for ANY `u \in H^1(\Omega)` (not required to vanish on
+`\partial\Omega`) agreeing a.e. with a `C^2(\Omega)` function `w` with `\Delta w \in L^2(\Omega)`,
+and any test function `v \in H^1_0(\Omega)`,
+`B(u, v) = \int_\Omega (\mathcal{L} w) v \, d\mu`. -/
+theorem cdrBilinearFormW1p_eq_setIntegral_cdrStrongOp (k : ℝ)
+    (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
+    {u : TauCeti.W1p mu Omega 2} {w : EuclideanSpace ℝ ι → ℝ}
+    (hw : ContDiffOn ℝ 2 w Omega)
+    (hu : TauCeti.W1p.value u =ᵐ[mu.restrict Omega] w)
+    (hΔ : MemLp (Δ w) 2 (mu.restrict Omega))
+    (ha_meas : AEStronglyMeasurable a (mu.restrict Omega))
+    {beta : ℝ} (ha_bound : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)), ‖a x‖ ≤ beta)
+    (v : TauCeti.W1p0 mu Omega 2) :
+    cdrBilinearFormW1p k a s u (v : TauCeti.W1p mu Omega 2) =
+      ∫ x in Omega, cdrStrongOp k a s w x *
+        TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu := by
+  have hgreen := TauCeti.PDE.energyFormH1_one_zero_zero_eq_setIntegral_neg_laplacian_mul
+    (mu := mu) (Omega := Omega) hw hu hΔ v
+  rw [TauCeti.PDE.energyFormH1_zero_zero_eq_setIntegral] at hgreen
+  have hg_ae := w1p_gradient_ae_eq_gradient_of_contDiffOn hw hu
+  have hgrad_inner : ∫ x in Omega, k * ⟪TauCeti.W1p.gradient u x,
+      TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ ∂mu =
+      ∫ x in Omega, (-k * Δ w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu := by
+    have hl : ∫ x in Omega, k * ⟪TauCeti.W1p.gradient u x,
+        TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ ∂mu =
+        k * ∫ x in Omega, TauCeti.PDE.matrixBilinearForm (1 : Matrix ι ι ℝ)
+          (TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x)
+          (TauCeti.W1p.gradient u x) ∂mu := by
+      rw [← integral_const_mul]
+      refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+      simp only [TauCeti.PDE.matrixBilinearForm_one_apply, EuclideanSpace.inner_eq_star_dotProduct,
+        star_trivial, dotProduct_comm]
+    rw [hl, hgreen, ← integral_const_mul]
+    refine integral_congr_ae (ae_of_all _ fun x ↦ by ring)
+  have hint_diff : IntegrableOn (fun x ↦ (-k * Δ w x) *
+      TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) Omega mu :=
+    (hΔ.const_mul (-k)).integrable_mul (Lp.memLp (TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2)))
+  have hint_conv : IntegrableOn (fun x ↦
+      ⟪a x, TauCeti.W1p.gradient u x⟫_ℝ *
+        TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) Omega mu :=
+    integrableOn_inner_grad_mul a ha_meas ha_bound u (v : TauCeti.W1p mu Omega 2)
+  have hint_react : IntegrableOn (fun x ↦
+      (s * TauCeti.W1p.value u x) *
+        TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) Omega mu :=
+    ((Lp.memLp (TauCeti.W1p.value u)).const_mul s).integrable_mul
+      (Lp.memLp (TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2)))
+  have hconv_eq : ∫ x in Omega,
+      ⟪a x, TauCeti.W1p.gradient u x⟫_ℝ * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu =
+      ∫ x in Omega, ⟪a x, ∇ w x⟫_ℝ * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu := by
+    refine integral_congr_ae ?_; filter_upwards [hg_ae] with x hx; rw [hx]
+  have hreact_eq : ∫ x in Omega,
+      (s * TauCeti.W1p.value u x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu =
+      ∫ x in Omega, (s * w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu := by
+    refine integral_congr_ae ?_; filter_upwards [hu] with x hx; rw [hx]
+  have hint1' : IntegrableOn (fun x ↦ k *
+      ⟪TauCeti.W1p.gradient u x,
+        TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ) Omega mu := by
+    have hu2 := Lp.memLp (TauCeti.W1p.gradient u)
+    have hv2 := Lp.memLp (TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2))
+    refine (hu2.norm.integrable_mul hv2.norm).const_mul |k| |>.mono'
+      (((Lp.aestronglyMeasurable _).inner (Lp.aestronglyMeasurable _)).const_mul k) ?_
+    filter_upwards with x
+    change |k * ⟪TauCeti.W1p.gradient u x,
+        TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ| ≤
+      |k| * (‖TauCeti.W1p.gradient u x‖ * ‖TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x‖)
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left (abs_real_inner_le_norm _ _) (abs_nonneg k)
+  have hint_conv' : IntegrableOn (fun x ↦ ⟪a x, ∇ w x⟫_ℝ *
+      TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) Omega mu :=
+    hint_conv.congr_fun_ae (by filter_upwards [hg_ae] with x hx; rw [hx])
+  have hint_react' : IntegrableOn (fun x ↦ (s * w x) *
+      TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) Omega mu :=
+    hint_react.congr_fun_ae (by filter_upwards [hu] with x hx; rw [hx])
+  have hL : (∫ x in Omega,
+      (k * ⟪TauCeti.W1p.gradient u x, TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ +
+        ⟪a x, TauCeti.W1p.gradient u x⟫_ℝ * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x +
+        s * TauCeti.W1p.value u x * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) ∂mu) =
+      (∫ x in Omega, k * ⟪TauCeti.W1p.gradient u x,
+          TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ ∂mu) +
+      (∫ x in Omega, ⟪a x, TauCeti.W1p.gradient u x⟫_ℝ *
+          TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) +
+      (∫ x in Omega, (s * TauCeti.W1p.value u x) *
+          TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) :=
+    (integral_add (hint1'.add hint_conv) hint_react).trans
+      (congrArg (· + _) (integral_add hint1' hint_conv))
+  have hR' : (∫ x in Omega,
+      ((-k * Δ w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x +
+        ⟪a x, ∇ w x⟫_ℝ * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x +
+        (s * w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) ∂mu) =
+      (∫ x in Omega, (-k * Δ w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) +
+      (∫ x in Omega, ⟪a x, ∇ w x⟫_ℝ * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) +
+      (∫ x in Omega, (s * w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) :=
+    (integral_add (hint_diff.add hint_conv') hint_react').trans
+      (congrArg (· + _) (integral_add hint_diff hint_conv'))
+  have hR : (∫ x in Omega, (-k * Δ w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) +
+      (∫ x in Omega, ⟪a x, ∇ w x⟫_ℝ * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) +
+      (∫ x in Omega, (s * w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) =
+      ∫ x in Omega, cdrStrongOp k a s w x *
+        TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu := by
+    rw [← hR']
+    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+    change (-k * Δ w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x +
+        ⟪a x, ∇ w x⟫_ℝ * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x +
+        (s * w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x =
+      cdrStrongOp k a s w x * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x
+    rw [cdrStrongOp_def]; ring
+  rw [cdrBilinearFormW1p_eq_setIntegral, hL, hgrad_inner, hconv_eq, hreact_eq, hR]
+
 /-- **Green's identity for the strong CDR operator**: if `u \in H^1_0(\Omega)` agrees a.e. on
 `\Omega` with a `C^2(\Omega)` function `w` whose Laplacian lies in `L^2(\Omega)`, then for every
 `v \in H^1_0(\Omega)`, `B(u, v) = \int_\Omega (\mathcal{L} w) v d\mu`. -/
@@ -892,147 +1057,8 @@ theorem cdrPrimalForm_eq_setIntegral_cdrStrongOp (k : ℝ)
     cdrPrimalForm k a s u v =
       ∫ x in Omega, cdrStrongOp k a s w x *
         TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu := by
-  have hgreen := TauCeti.PDE.energyFormH1_one_zero_zero_eq_setIntegral_neg_laplacian_mul
-    (mu := mu) (Omega := Omega) hw hu hΔ v
-  rw [TauCeti.PDE.energyFormH1_zero_zero_eq_setIntegral] at hgreen
-  have hgrad_inner : ∫ x in Omega, k * ⟪TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x,
-      TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ ∂mu =
-      ∫ x in Omega, (-k * Δ w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu := by
-    have hl : ∫ x in Omega, k * ⟪TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x,
-        TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ ∂mu =
-        k * ∫ x in Omega, TauCeti.PDE.matrixBilinearForm (1 : Matrix ι ι ℝ)
-          (TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x)
-          (TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x) ∂mu := by
-      rw [← integral_const_mul]
-      refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-      simp only [TauCeti.PDE.matrixBilinearForm_one_apply, EuclideanSpace.inner_eq_star_dotProduct,
-        star_trivial, dotProduct_comm]
-    rw [hl, hgreen, ← integral_const_mul]
-    refine integral_congr_ae (ae_of_all _ fun x ↦ by ring)
-  have hint_diff : IntegrableOn (fun x ↦ (-k * Δ w x) *
-      TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) Omega mu :=
-    (hΔ.const_mul (-k)).integrable_mul (Lp.memLp (TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2)))
-  have hint_conv : IntegrableOn (fun x ↦
-      ⟪a x, TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x⟫_ℝ *
-        TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) Omega mu :=
-    integrableOn_inner_grad_mul a ha_meas ha_bound u v
-  have hint_react : IntegrableOn (fun x ↦
-      (s * TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x) *
-        TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) Omega mu :=
-    ((Lp.memLp (TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2))).const_mul s).integrable_mul
-      (Lp.memLp (TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2)))
-  have hg_ae : TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) =ᵐ[mu.restrict Omega] ∇ w := by
-    have hweak_u := (TauCeti.W1p.hasWeakFDerivOn (u : TauCeti.W1p mu Omega 2)).congr_ae hu
-    have hweak_w : TauCeti.HasWeakFDerivOn mu Omega w (fun x ↦ innerSL ℝ (∇ w x)) :=
-      TauCeti.hasWeakFDerivOn_gradient_of_contDiffOn (hw.of_le one_le_two)
-    filter_upwards [hweak_u.ae_eq hweak_w] with x hx
-    exact ext_inner_left ℝ fun y ↦ by
-      rw [real_inner_comm]
-      simpa [innerSL_apply_apply] using ContinuousLinearMap.ext_iff.mp hx y
-  have hconv_eq : ∫ x in Omega,
-      ⟪a x, TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x⟫_ℝ *
-        TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu =
-      ∫ x in Omega, ⟪a x, ∇ w x⟫_ℝ *
-        TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu := by
-    refine integral_congr_ae ?_
-    filter_upwards [hg_ae] with x hx; rw [hx]
-  have hreact_eq : ∫ x in Omega,
-      (s * TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x) *
-        TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu =
-      ∫ x in Omega, (s * w x) *
-        TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu := by
-    refine integral_congr_ae ?_
-    filter_upwards [hu] with x hx; rw [hx]
-  have hint1' : IntegrableOn (fun x ↦ k *
-      ⟪TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x,
-        TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ) Omega mu := by
-    have hu2 := Lp.memLp (TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2))
-    have hv2 := Lp.memLp (TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2))
-    refine (hu2.norm.integrable_mul hv2.norm).const_mul |k| |>.mono'
-      (((Lp.aestronglyMeasurable _).inner (Lp.aestronglyMeasurable _)).const_mul k) ?_
-    filter_upwards with x
-    change |k * ⟪TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x,
-        TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ| ≤
-      |k| * (‖TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x‖ *
-        ‖TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x‖)
-    rw [abs_mul]
-    exact mul_le_mul_of_nonneg_left (abs_real_inner_le_norm _ _) (abs_nonneg k)
-  have hint_conv' : IntegrableOn (fun x ↦ ⟪a x, ∇ w x⟫_ℝ *
-      TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) Omega mu := by
-    refine hint_conv.congr_fun_ae ?_
-    filter_upwards [hg_ae] with x hx; rw [hx]
-  have hint_react' : IntegrableOn (fun x ↦ (s * w x) *
-      TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) Omega mu :=
-    hint_react.congr_fun_ae (by filter_upwards [hu] with x hx; rw [hx])
-  have haddL1 := integral_add hint1' hint_conv
-  have haddL2 := integral_add (hint1'.add hint_conv) hint_react
-  have hL : (∫ x in Omega,
-      (k * ⟪TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x,
-            TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ +
-        ⟪a x, TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x⟫_ℝ *
-          TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x +
-        s * TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x *
-          TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) ∂mu) =
-      (∫ x in Omega, k * ⟪TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x,
-          TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ ∂mu) +
-      (∫ x in Omega, ⟪a x, TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x⟫_ℝ *
-          TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) +
-      (∫ x in Omega, (s * TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x) *
-          TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) := by
-    have h1 : (∫ x in Omega,
-        (k * ⟪TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x,
-              TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ +
-          ⟪a x, TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x⟫_ℝ *
-            TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x +
-          s * TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x *
-            TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) ∂mu) =
-        (∫ x in Omega,
-          (k * ⟪TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x,
-                TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ +
-            ⟪a x, TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x⟫_ℝ *
-              TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) ∂mu) +
-        (∫ x in Omega, (s * TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x) *
-            TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) := haddL2
-    have h2 : (∫ x in Omega,
-        (k * ⟪TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x,
-              TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ +
-          ⟪a x, TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x⟫_ℝ *
-            TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) ∂mu) =
-        (∫ x in Omega, k * ⟪TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x,
-            TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ ∂mu) +
-        (∫ x in Omega, ⟪a x, TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x⟫_ℝ *
-            TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) := haddL1
-    rw [h1, h2]
-  have haddR1 := integral_add hint_diff hint_conv'
-  have haddR2 := integral_add (hint_diff.add hint_conv') hint_react'
-  have hR : (∫ x in Omega, (-k * Δ w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) +
-      (∫ x in Omega, ⟪a x, ∇ w x⟫_ℝ * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) +
-      (∫ x in Omega, (s * w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) =
-      ∫ x in Omega, cdrStrongOp k a s w x *
-        TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu := by
-    have h1 : (∫ x in Omega,
-        ((-k * Δ w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x +
-          ⟪a x, ∇ w x⟫_ℝ * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) ∂mu) =
-        (∫ x in Omega, (-k * Δ w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) +
-        (∫ x in Omega, ⟪a x, ∇ w x⟫_ℝ * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) :=
-      haddR1
-    have h2 : (∫ x in Omega,
-        (((-k * Δ w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x +
-          ⟪a x, ∇ w x⟫_ℝ * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) +
-          (s * w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) ∂mu) =
-        (∫ x in Omega,
-          ((-k * Δ w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x +
-            ⟪a x, ∇ w x⟫_ℝ * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x) ∂mu) +
-        (∫ x in Omega, (s * w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) :=
-      haddR2
-    rw [← h1, ← h2]
-    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-    change (-k * Δ w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x +
-        ⟪a x, ∇ w x⟫_ℝ * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x +
-        (s * w x) * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x =
-      cdrStrongOp k a s w x * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x
-    rw [cdrStrongOp_def]; ring
-  rw [cdrPrimalForm_eq_setIntegral, hL, hgrad_inner, hconv_eq, hreact_eq, hR]
+  rw [← cdrBilinearFormW1p_coe_w1p0]
+  exact cdrBilinearFormW1p_eq_setIntegral_cdrStrongOp k a s hw hu hΔ ha_meas ha_bound v
 
 /-- Every classical/strong CDR solution on a bounded domain `Omega` (with `Δ w ∈ L^2(\Omega)`)
 is a weak CDR solution in `H^1_0(\Omega)`. -/
@@ -1061,6 +1087,7 @@ theorem isWeakPrimalCDR_of_isStrongPrimalCDR
 /-- Conforming Galerkin finite element approximation predicate on a closed subspace
 `V_h \le H^1_0(\Omega)`: find `u_h \in V_h` such that `B(u_h, v_h) = L(v_h)` for all
 `v_h \in V_h`. -/
+@[nolint defsWithUnderscore]
 def IsGalerkinPrimalCDR (V_h : Submodule ℝ (TauCeti.W1p0 mu Omega 2)) (k : ℝ)
     (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (f : Lp ℝ 2 (mu.restrict Omega)) (u_h : TauCeti.W1p0 mu Omega 2) : Prop :=
@@ -1071,10 +1098,10 @@ theorem isGalerkinPrimalCDR_def (V_h : Submodule ℝ (TauCeti.W1p0 mu Omega 2)) 
     (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (f : Lp ℝ 2 (mu.restrict Omega)) (u_h : TauCeti.W1p0 mu Omega 2) :
     IsGalerkinPrimalCDR V_h k a s f u_h ↔
-      u_h ∈ V_h ∧ ∀ v_h ∈ V_h, cdrPrimalForm k a s u_h v_h = cdrForcing f v_h :=
-  Iff.rfl
+      u_h ∈ V_h ∧ ∀ v_h ∈ V_h, cdrPrimalForm k a s u_h v_h = cdrForcing f v_h := by rfl
 
 /-- Discrete Galerkin CDR solution on a complete subspace `V_h \le H^1_0(\Omega)`. -/
+@[nolint defsWithUnderscore]
 def galerkinPrimalCDR {k : ℝ} {a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} {s : ℝ}
     {ha_meas : AEStronglyMeasurable a (mu.restrict Omega)}
     {beta : ℝ} {ha_bound : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)), ‖a x‖ ≤ beta}
@@ -1186,6 +1213,282 @@ theorem norm_sub_galerkinPrimalCDR_le {k : ℝ}
     linarith
 
 end CoercivityAndGalerkin
+
+/-! ### 4. One-Sided Skew-Symmetry and Adjoint Green's Identity on `H^1(\Omega)` -/
+
+section OneSidedGreensIdentity
+
+variable {ι : Type*} [Fintype ι]
+  {mu : Measure (EuclideanSpace ℝ ι)} [mu.IsAddHaarMeasure]
+  {Omega : Opens (EuclideanSpace ℝ ι)}
+
+attribute [local instance 2000] TauCeti.W1p0.instNormedAddCommGroup
+  TauCeti.W1p0.instInnerProductSpace
+attribute [local instance] TauCeti.PDE.instSeminormedAddCommGroupW1p TauCeti.PDE.instNormedSpaceW1p
+
+private lemma setIntegral_inner_grad_mul_testFun_w1p
+    {a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι}
+    (ha_meas : AEStronglyMeasurable a (mu.restrict Omega))
+    {beta : ℝ} (ha_bound : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)), ‖a x‖ ≤ beta)
+    (hdiv : IsWeakDivFreeOn mu Omega a)
+    (φ : 𝓓(Omega, ℝ)) (v : TauCeti.W1p mu Omega 2) :
+    ∫ x in Omega, ⟪a x, ∇ (φ : EuclideanSpace ℝ ι → ℝ) x⟫_ℝ * TauCeti.W1p.value v x ∂mu =
+      -∫ x in Omega, (φ : EuclideanSpace ℝ ι → ℝ) x *
+        ⟪a x, TauCeti.W1p.gradient v x⟫_ℝ ∂mu := by
+  have hK_comp : IsCompact (tsupport (φ : EuclideanSpace ℝ ι → ℝ)) := φ.hasCompactSupport
+  have hK_sub : tsupport (φ : EuclideanSpace ℝ ι → ℝ) ⊆ (Omega : Set (EuclideanSpace ℝ ι)) :=
+    φ.tsupport_subset
+  obtain ⟨χ, hχ_eq, hχ_range⟩ :=
+    TestFunction.exists_eventually_eq_one (Ω := Omega) (n := ⊤) hK_comp hK_sub
+  have hχ_cd : ContDiff ℝ (↑(⊤ : ℕ∞)) (χ : EuclideanSpace ℝ ι → ℝ) := χ.contDiff
+  have hχ_grad_bdd : ∃ C : ℝ, ∀ x, ‖∇ (χ : EuclideanSpace ℝ ι → ℝ) x‖ ≤ C := by
+    have hcont : Continuous (fun x ↦ ‖∇ (χ : EuclideanSpace ℝ ι → ℝ) x‖) := by
+      have hf : Continuous (fun x ↦ fderiv ℝ (χ : EuclideanSpace ℝ ι → ℝ) x) :=
+        hχ_cd.continuous_fderiv (by simp)
+      have hg : Continuous (fun x ↦ ∇ (χ : EuclideanSpace ℝ ι → ℝ) x) :=
+        (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ ι)).symm.continuous.comp hf
+      exact hg.norm
+    have hsupp : HasCompactSupport (fun x ↦ ‖∇ (χ : EuclideanSpace ℝ ι → ℝ) x‖) := by
+      refine HasCompactSupport.of_support_subset_isCompact χ.hasCompactSupport fun x hx ↦ ?_
+      by_contra hnot
+      have hev : (χ : EuclideanSpace ℝ ι → ℝ) =ᶠ[nhds x] 0 :=
+        (isOpen_compl_iff.mpr (isClosed_tsupport (χ : EuclideanSpace ℝ ι → ℝ))).eventually_mem
+          hnot |>.mono fun y hy ↦ image_eq_zero_of_notMem_tsupport hy
+      have h0 : ∇ (χ : EuclideanSpace ℝ ι → ℝ) x = 0 := by simp [gradient, hev.fderiv_eq]
+      exact hx (by simp [h0])
+    simpa only [Real.norm_of_nonneg (norm_nonneg _)] using
+      hcont.bounded_above_of_compact_support hsupp
+  obtain ⟨C, hC⟩ := hχ_grad_bdd
+  let M : ℝ := max 1 C
+  have hM : 0 ≤ M := le_trans zero_le_one (le_max_left 1 C)
+  have hχM : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)),
+      |(χ : EuclideanSpace ℝ ι → ℝ) x| ≤ M := fun x _ ↦ by
+    have hr := hχ_range x
+    rw [abs_of_nonneg hr.1]
+    exact hr.2.trans (le_max_left 1 C)
+  have hgradM : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)),
+      ‖∇ (χ : EuclideanSpace ℝ ι → ℝ) x‖ ≤ M := fun x _ ↦ (hC x).trans (le_max_right 1 C)
+  let v_cut : TauCeti.W1p0 mu Omega 2 :=
+    ⟨TauCeti.W1p.contDiffSMul (χ : EuclideanSpace ℝ ι → ℝ) hχ_cd hM hχM hgradM v,
+      TauCeti.W1p.contDiffSMul_mem_w1p0Submodule_of_hasCompactSupport (by norm_num) hχ_cd hM hχM
+        hgradM χ.hasCompactSupport χ.tsupport_subset v⟩
+  have hval_ae := TauCeti.W1p.value_contDiffSMul_ae hχ_cd hM hχM hgradM v
+  have hgrad_ae := TauCeti.W1p.gradient_contDiffSMul_ae hχ_cd hM hχM hgradM v
+  obtain ⟨U, hU_open, hKU, hU_eq⟩ := eventually_nhdsSet_iff_exists.mp hχ_eq
+  have hχ_grad_on_U : ∀ x ∈ U, ∇ (χ : EuclideanSpace ℝ ι → ℝ) x = 0 := fun x hx ↦ by
+    have hev : (χ : EuclideanSpace ℝ ι → ℝ) =ᶠ[nhds x] fun _ ↦ (1 : ℝ) :=
+      (hU_open.eventually_mem hx).mono hU_eq
+    simp [gradient, hev.fderiv_eq]
+  have hgradφ_compl : ∀ x ∉ U, ∇ (φ : EuclideanSpace ℝ ι → ℝ) x = 0 := fun x hx ↦ by
+    have hx_compl : x ∈ (tsupport (φ : EuclideanSpace ℝ ι → ℝ))ᶜ := fun hmem ↦ hx (hKU hmem)
+    have hev : (φ : EuclideanSpace ℝ ι → ℝ) =ᶠ[nhds x] 0 :=
+      (isOpen_compl_iff.mpr (isClosed_tsupport (φ : EuclideanSpace ℝ ι → ℝ))).eventually_mem
+        hx_compl |>.mono fun y hy ↦ image_eq_zero_of_notMem_tsupport hy
+    simp [gradient, hev.fderiv_eq]
+  have hφ_compl : ∀ x ∉ U, (φ : EuclideanSpace ℝ ι → ℝ) x = 0 := fun x hx ↦
+    image_eq_zero_of_notMem_tsupport (fun hmem ↦ hx (hKU hmem))
+  have hL_eq : ∫ x in Omega, ⟪a x, ∇ (φ : EuclideanSpace ℝ ι → ℝ) x⟫_ℝ * TauCeti.W1p.value v x ∂mu =
+      ∫ x in Omega, ⟪a x, ∇ (φ : EuclideanSpace ℝ ι → ℝ) x⟫_ℝ *
+        TauCeti.W1p.value (v_cut : TauCeti.W1p mu Omega 2) x ∂mu := by
+    refine integral_congr_ae ?_
+    filter_upwards [hval_ae] with x hx
+    by_cases hxU : x ∈ U
+    · have hx1 : (χ : EuclideanSpace ℝ ι → ℝ) x = 1 := hU_eq x hxU
+      change _ = ⟪a x, ∇ (φ : EuclideanSpace ℝ ι → ℝ) x⟫_ℝ *
+        TauCeti.W1p.value (TauCeti.W1p.contDiffSMul (χ : EuclideanSpace ℝ ι → ℝ) hχ_cd hM hχM
+          hgradM v) x
+      rw [hx, hx1, smul_eq_mul, one_mul]
+    · simp [hgradφ_compl x hxU]
+  have hR_eq : ∫ x in Omega,
+      (φ : EuclideanSpace ℝ ι → ℝ) x * ⟪a x, TauCeti.W1p.gradient v x⟫_ℝ ∂mu =
+      ∫ x in Omega, (φ : EuclideanSpace ℝ ι → ℝ) x *
+        ⟪a x, TauCeti.W1p.gradient (v_cut : TauCeti.W1p mu Omega 2) x⟫_ℝ ∂mu := by
+    refine integral_congr_ae ?_
+    filter_upwards [hgrad_ae] with x hx
+    by_cases hxU : x ∈ U
+    · have hx1 : (χ : EuclideanSpace ℝ ι → ℝ) x = 1 := hU_eq x hxU
+      have hxg : ∇ (χ : EuclideanSpace ℝ ι → ℝ) x = 0 := hχ_grad_on_U x hxU
+      change _ = (φ : EuclideanSpace ℝ ι → ℝ) x *
+        ⟪a x, TauCeti.W1p.gradient (TauCeti.W1p.contDiffSMul (χ : EuclideanSpace ℝ ι → ℝ) hχ_cd hM
+          hχM hgradM v) x⟫_ℝ
+      rw [hx, hx1, hxg, one_smul, smul_zero, add_zero]
+    · simp [hφ_compl x hxU]
+  let φ0 : TauCeti.W1p0 mu Omega 2 :=
+    ⟨TauCeti.W1p.ofTestFunctionₗ mu Omega 2 φ, TauCeti.W1p.ofTestFunctionₗ_mem_w1p0Submodule φ⟩
+  have hmain := setIntegral_inner_grad_mul_eq_neg_of_isWeakDivFreeOn ha_meas ha_bound hdiv φ0 v_cut
+  have hL' : ∫ x in Omega, ⟪a x, TauCeti.W1p.gradient (φ0 : TauCeti.W1p mu Omega 2) x⟫_ℝ *
+      TauCeti.W1p.value (v_cut : TauCeti.W1p mu Omega 2) x ∂mu =
+      ∫ x in Omega, ⟪a x, ∇ (φ : EuclideanSpace ℝ ι → ℝ) x⟫_ℝ *
+        TauCeti.W1p.value (v_cut : TauCeti.W1p mu Omega 2) x ∂mu := by
+    refine integral_congr_ae ?_
+    filter_upwards [gradient_ofTestFunctionₗ_ae (mu := mu) (Omega := Omega) φ] with x hx
+    rw [hx]
+  have hR' : ∫ x in Omega, TauCeti.W1p.value (φ0 : TauCeti.W1p mu Omega 2) x *
+      ⟪a x, TauCeti.W1p.gradient (v_cut : TauCeti.W1p mu Omega 2) x⟫_ℝ ∂mu =
+      ∫ x in Omega, (φ : EuclideanSpace ℝ ι → ℝ) x *
+        ⟪a x, TauCeti.W1p.gradient (v_cut : TauCeti.W1p mu Omega 2) x⟫_ℝ ∂mu := by
+    refine integral_congr_ae ?_
+    filter_upwards [TauCeti.W1p.value_ofTestFunctionₗ_ae (p := 2) (mu := mu) (Omega := Omega) φ]
+      with x hx; rw [hx]
+  rw [hL_eq, hR_eq, ← hL', ← hR', hmain]
+
+/-- **One-sided skew-symmetry of divergence-free convection**: when `a` is essentially bounded and
+weakly divergence-free on `\Omega`,
+`\int_\Omega (a \cdot \nabla u') v \, d\mu = -\int_\Omega u' (a \cdot \nabla v) \, d\mu`
+for `u' \in H^1_0(\Omega)` and ANY `v \in H^1(\Omega)` (not required to vanish on `\partial\Omega`).
+-/
+theorem setIntegral_inner_grad_mul_eq_neg_of_isWeakDivFreeOn_left
+    {a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι}
+    (ha_meas : AEStronglyMeasurable a (mu.restrict Omega))
+    {beta : ℝ} (ha_bound : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)), ‖a x‖ ≤ beta)
+    (hdiv : IsWeakDivFreeOn mu Omega a)
+    (u' : TauCeti.W1p0 mu Omega 2) (v : TauCeti.W1p mu Omega 2) :
+    ∫ x in Omega, ⟪a x, TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x⟫_ℝ *
+        TauCeti.W1p.value v x ∂mu =
+      -∫ x in Omega, TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x *
+        ⟪a x, TauCeti.W1p.gradient v x⟫_ℝ ∂mu := by
+  have hclosed : IsClosed {z : TauCeti.W1p mu Omega 2 |
+      (∫ x in Omega, ⟪a x, TauCeti.W1p.gradient z x⟫_ℝ * TauCeti.W1p.value v x ∂mu) =
+      (-∫ x in Omega, TauCeti.W1p.value z x * ⟪a x, TauCeti.W1p.gradient v x⟫_ℝ ∂mu)} :=
+    isClosed_eq
+      (continuous_setIntegral_inner_grad_left a ha_meas ha_bound v)
+      ((continuous_setIntegral_inner_grad_value_right a ha_meas ha_bound v).neg.congr
+        fun z ↦ congrArg Neg.neg (integral_congr_ae (ae_of_all _ fun x ↦ mul_comm _ _)))
+  have hmem := TauCeti.w1p0Submodule_subset_of_isClosed hclosed (fun φ ↦ by
+    simp only [Set.mem_ofPred_eq]
+    have hl : ∫ x in Omega,
+        ⟪a x, TauCeti.W1p.gradient (TauCeti.W1p.ofTestFunctionₗ mu Omega 2 φ) x⟫_ℝ *
+          TauCeti.W1p.value v x ∂mu =
+        ∫ x in Omega, ⟪a x, ∇ (φ : EuclideanSpace ℝ ι → ℝ) x⟫_ℝ *
+          TauCeti.W1p.value v x ∂mu := by
+      refine integral_congr_ae ?_
+      filter_upwards [gradient_ofTestFunctionₗ_ae (mu := mu) (Omega := Omega) φ] with x hx
+      rw [hx]
+    have hr : -∫ x in Omega,
+        TauCeti.W1p.value (TauCeti.W1p.ofTestFunctionₗ mu Omega 2 φ) x *
+          ⟪a x, TauCeti.W1p.gradient v x⟫_ℝ ∂mu =
+        -∫ x in Omega, (φ : EuclideanSpace ℝ ι → ℝ) x *
+          ⟪a x, TauCeti.W1p.gradient v x⟫_ℝ ∂mu := by
+      refine congrArg Neg.neg (integral_congr_ae ?_)
+      filter_upwards [TauCeti.W1p.value_ofTestFunctionₗ_ae (p := 2) (mu := mu) (Omega := Omega) φ]
+        with x hx
+      rw [hx]
+    rw [hl, hr]
+    exact setIntegral_inner_grad_mul_testFun_w1p ha_meas ha_bound hdiv φ v) u'.2
+  simpa only [Set.mem_ofPred_eq] using hmem
+
+/-- **One-sided adjoint Green's identity** (integration by parts with coarse function `v_h` not
+vanishing on `\partial\Omega`): for `u' \in H^1_0(\Omega)` and ANY `v_h \in H^1(\Omega)` agreeing
+a.e. with a `C^2(\Omega)` function `w_v` with `\Delta w_v \in L^2(\Omega)`, under weakly
+divergence-free bounded convection `a`,
+`B(u', v_h) = \int_\Omega u' (\mathcal{L}^* w_v) \, d\mu`. -/
+theorem cdrBilinearFormW1p_w1p0_eq_setIntegral_cdrAdjointOp [DecidableEq ι] (k : ℝ)
+    {a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} (s : ℝ)
+    (ha_meas : AEStronglyMeasurable a (mu.restrict Omega))
+    {beta : ℝ} (ha_bound : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)), ‖a x‖ ≤ beta)
+    (hdiv : IsWeakDivFreeOn mu Omega a)
+    (u' : TauCeti.W1p0 mu Omega 2) {v_h : TauCeti.W1p mu Omega 2} {w_v : EuclideanSpace ℝ ι → ℝ}
+    (hw_v : ContDiffOn ℝ 2 w_v Omega)
+    (hv_h : TauCeti.W1p.value v_h =ᵐ[mu.restrict Omega] w_v)
+    (hΔv : MemLp (Δ w_v) 2 (mu.restrict Omega)) :
+    cdrBilinearFormW1p k a s (u' : TauCeti.W1p mu Omega 2) v_h =
+      ∫ x in Omega, TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x *
+        cdrAdjointOp k a s w_v x ∂mu := by
+  have hneg := cdrBilinearFormW1p_eq_setIntegral_cdrStrongOp k (-a) s hw_v hv_h hΔv
+    ha_meas.neg (fun x hx ↦ by rw [Pi.neg_apply, norm_neg]; exact ha_bound x hx) u'
+  have hskew :=
+    setIntegral_inner_grad_mul_eq_neg_of_isWeakDivFreeOn_left ha_meas ha_bound hdiv u' v_h
+  have hu'g := Lp.memLp (TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2))
+  have hvg := Lp.memLp (TauCeti.W1p.gradient v_h)
+  have hu'v := Lp.memLp (TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2))
+  have hvv := Lp.memLp (TauCeti.W1p.value v_h)
+  have hint_diff1 : IntegrableOn (fun x ↦ k *
+      ⟪TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x,
+        TauCeti.W1p.gradient v_h x⟫_ℝ) Omega mu := by
+    refine (hu'g.norm.integrable_mul hvg.norm).const_mul |k| |>.mono'
+      (((Lp.aestronglyMeasurable _).inner (Lp.aestronglyMeasurable _)).const_mul k) ?_
+    filter_upwards with x
+    change |k * ⟪TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x,
+        TauCeti.W1p.gradient v_h x⟫_ℝ| ≤
+      |k| * (‖TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x‖ * ‖TauCeti.W1p.gradient v_h x‖)
+    rw [abs_mul]
+    exact mul_le_mul_of_nonneg_left (abs_real_inner_le_norm _ _) (abs_nonneg k)
+  have hint_conv1 : IntegrableOn (fun x ↦
+      ⟪a x, TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x⟫_ℝ *
+        TauCeti.W1p.value v_h x) Omega mu :=
+    integrableOn_inner_grad_mul a ha_meas ha_bound (u' : TauCeti.W1p mu Omega 2) v_h
+  have hint_react1 : IntegrableOn (fun x ↦
+      s * TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x * TauCeti.W1p.value v_h x) Omega mu :=
+    ((hu'v.integrable_mul hvv).const_mul s).congr
+      (ae_of_all _ fun x ↦ by simp only [Pi.mul_apply, mul_assoc])
+  have hint_diff2 : IntegrableOn (fun x ↦ k *
+      ⟪TauCeti.W1p.gradient v_h x,
+        TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x⟫_ℝ) Omega mu :=
+    hint_diff1.congr_fun_ae (ae_of_all _ fun x ↦ by dsimp only; rw [real_inner_comm])
+  have hint_conv2 : IntegrableOn (fun x ↦
+      ⟪(-a) x, TauCeti.W1p.gradient v_h x⟫_ℝ *
+        TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x) Omega mu :=
+    integrableOn_inner_grad_mul (-a) ha_meas.neg
+      (fun x hx ↦ by rw [Pi.neg_apply, norm_neg]; exact ha_bound x hx) v_h
+      (u' : TauCeti.W1p mu Omega 2)
+  have hint_react2 : IntegrableOn (fun x ↦
+      s * TauCeti.W1p.value v_h x * TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x) Omega mu :=
+    hint_react1.congr_fun_ae (ae_of_all _ fun x ↦ by dsimp only; ring)
+  have hdiff_eq : ∫ x in Omega, k * ⟪TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x,
+        TauCeti.W1p.gradient v_h x⟫_ℝ ∂mu =
+      ∫ x in Omega, k * ⟪TauCeti.W1p.gradient v_h x,
+        TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x⟫_ℝ ∂mu :=
+    integral_congr_ae (ae_of_all _ fun x ↦ by simp only; rw [real_inner_comm])
+  have hconv_eq : ∫ x in Omega, ⟪a x, TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x⟫_ℝ *
+        TauCeti.W1p.value v_h x ∂mu =
+      ∫ x in Omega, ⟪(-a) x, TauCeti.W1p.gradient v_h x⟫_ℝ *
+        TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x ∂mu := by
+    rw [hskew, ← integral_neg]
+    refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+    simp only [Pi.neg_apply, inner_neg_left]; ring
+  have hreact_eq : ∫ x in Omega,
+      s * TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x * TauCeti.W1p.value v_h x ∂mu =
+      ∫ x in Omega,
+        s * TauCeti.W1p.value v_h x * TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x ∂mu :=
+    integral_congr_ae (ae_of_all _ fun x ↦ by ring)
+  have hadd1 : (∫ x in Omega,
+      (k * ⟪TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x,
+            TauCeti.W1p.gradient v_h x⟫_ℝ +
+        ⟪a x, TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x⟫_ℝ *
+          TauCeti.W1p.value v_h x +
+        s * TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x * TauCeti.W1p.value v_h x) ∂mu) =
+      (∫ x in Omega, k * ⟪TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x,
+          TauCeti.W1p.gradient v_h x⟫_ℝ ∂mu) +
+      (∫ x in Omega, ⟪a x, TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x⟫_ℝ *
+          TauCeti.W1p.value v_h x ∂mu) +
+      (∫ x in Omega, s * TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x *
+          TauCeti.W1p.value v_h x ∂mu) :=
+    (integral_add (hint_diff1.add hint_conv1) hint_react1).trans
+      (congrArg (· + _) (integral_add hint_diff1 hint_conv1))
+  have hadd2 : (∫ x in Omega,
+      (k * ⟪TauCeti.W1p.gradient v_h x,
+            TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x⟫_ℝ +
+        ⟪(-a) x, TauCeti.W1p.gradient v_h x⟫_ℝ *
+          TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x +
+        s * TauCeti.W1p.value v_h x * TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x) ∂mu) =
+      (∫ x in Omega, k * ⟪TauCeti.W1p.gradient v_h x,
+          TauCeti.W1p.gradient (u' : TauCeti.W1p mu Omega 2) x⟫_ℝ ∂mu) +
+      (∫ x in Omega, ⟪(-a) x, TauCeti.W1p.gradient v_h x⟫_ℝ *
+          TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x ∂mu) +
+      (∫ x in Omega, s * TauCeti.W1p.value v_h x *
+          TauCeti.W1p.value (u' : TauCeti.W1p mu Omega 2) x ∂mu) :=
+    (integral_add (hint_diff2.add hint_conv2) hint_react2).trans
+      (congrArg (· + _) (integral_add hint_diff2 hint_conv2))
+  have hB_swap : cdrBilinearFormW1p k a s (u' : TauCeti.W1p mu Omega 2) v_h =
+      cdrBilinearFormW1p k (-a) s v_h (u' : TauCeti.W1p mu Omega 2) := by
+    rw [cdrBilinearFormW1p_eq_setIntegral, cdrBilinearFormW1p_eq_setIntegral, hadd1, hadd2,
+      hdiff_eq, hconv_eq, hreact_eq]
+  rw [hB_swap, hneg]
+  refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
+  dsimp only
+  rw [cdrAdjointOp_eq_cdrStrongOp_neg, mul_comm]
+
+end OneSidedGreensIdentity
 
 end Papers.arxiv_2505_02946
 

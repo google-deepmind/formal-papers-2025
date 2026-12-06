@@ -71,26 +71,36 @@ table surfaces and triangulations:
   `Papers.arxiv_2502_21249.fig1Table`, `Papers.arxiv_2502_21249.multilinearInterp_fig1`,
   `Papers.arxiv_2502_21249.fig1_marginalRelaxation_iff`,
   `Papers.arxiv_2502_21249.fig1GapMINLP`,
-  `Papers.arxiv_2502_21249.fig1GapMINLP_strict_relaxation_gap`.
+  `Papers.arxiv_2502_21249.fig1GapMINLP_strict_relaxation_gap`,
+  `Papers.arxiv_2502_21249.convexHull_multilinearCellGraph_ne_marginalCellRelaxation_zero`,
+  `Papers.arxiv_2502_21249.fig1GapMINLP_convexHull_fixedMinlpSet_ne_fixedMilpSet`,
+  `Papers.arxiv_2502_21249.oneConstrGapMINLP`,
+  `Papers.arxiv_2502_21249.oneConstrGapMINLP_convexHull_fixedMinlpSet_ne_fixedMilpSet`,
+  `Papers.arxiv_2502_21249.multilinearInterp_diagSq_ne`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2502.21249v2`):
-- Section 2: baseline problem `\eqref{eq:problem}`, 1D linear interpolation,
-  trilinear recursive and product formulas `\eqref{eq:trilinear-recursive}` and
-  `\eqref{eq:trilinear-recursive:prod}`, SOS2 formulation `\eqref{eq:input-constraints}`–
-  `\eqref{eq:mult-interp}`, and extended `MINLP` `\eqref{eq:minlp}` ($\mathcal{P}$).
-- Section 3.1: marginal constraints
-  `\eqref{eq:relaxed-interpolation-bilinears}`, `MILP` relaxation `\eqref{eq:milp}`
-  ($\overline{\mathcal{P}}$), $2^n$ support bound, Proposition 1, cell
-  convex-hull tightness, and off-diagonal bilinear McCormick envelope equivalence.
+- Section 2: baseline problem Eq. (1), 1D linear interpolation, trilinear recursive and product
+  formulas Eq. (7) and Eq. (8), SOS2 formulation Eqs. (12)–(14), and extended `MINLP`
+  ($\mathcal{P}$).
+- Section 3.1: marginal constraints Eq. (15), `MILP` relaxation ($\overline{\mathcal{P}}$), $2^n$
+  support bound, Proposition 1, cell convex-hull tightness, and off-diagonal bilinear McCormick
+  envelope equivalence.
 - Figures 1 and 2: $2 \times 2$ bilinear surface
   $8 - \frac{9}{2}x_0 - \frac{9}{2}x_1 + 3 x_0 x_1$ and its main-diagonal and anti-diagonal
   piecewise-linear triangulation facets.
 
 ## Formalization Notes
 
-None.
+1. `main.tex:659` states informally that fixing discrete variables yields the convex hull of the
+   `MINLP` problem; this holds for `m = 0` and `0 < n` (`convexHull_fixedMinlpSet_eq_fixedMilpSet`),
+   whereas for `m ≥ 1` (`oneConstrGapMINLP`, `fig1GapMINLP`) the convex hull can be strictly
+   smaller than `fixedMilpSet`, and for `n = 0` marginal constraints are vacuous.
+2. `main.tex:863` writes $f_m(\bm{x}) = \sum_{(i, j)} a_{ij} x_i x_j$; multilinear interpolation is
+   exact for off-diagonal terms $i \ne j$ (`multilinearInterp_offDiagBilinear`), whereas diagonal
+   quadratic terms $x_i^2$ are interpolated linearly between adjacent breakpoints
+   (`multilinearInterp_diagSq_ne`).
 -/
 
 public section
@@ -99,7 +109,7 @@ namespace Papers.arxiv_2502_21249
 
 open Optimization Optimization.MultilinearInterp
 
-/-! ### 1. Baseline problem `\eqref{eq:problem}` vs. extended `MINLP` `\eqref{eq:minlp}` -/
+/-! ### 1. Baseline problem Eq. (1) vs. extended `MINLP` ($\mathcal{P}$) -/
 
 namespace MultilinearMINLP
 
@@ -138,7 +148,7 @@ theorem MinlpFeasible.weightsOfCoord_coordOfWeights {P : MultilinearMINLP n dims
 theorem interpObj_prodWeights_weightsOfCoord (P : MultilinearMINLP n dims m p)
     (x : Fin n → ℝ) (y : Fin p → ℝ) :
     P.interpObj (prodWeights (P.weightsOfCoord x)) y = P.origObj x y := by
-  rw [interpObj_apply, origObj_apply, multilinearInterp_def, weightsOfCoord_def]
+  rw [P.interpObj_apply, P.origObj_apply, multilinearInterp_def, P.weightsOfCoord_def]
 
 /-- Every baseline-feasible pair `(x, y)` with `x ∈ P.grid.box` maps via `weightsOfCoord` to a
 `MINLP`-feasible pair with identical objective value. -/
@@ -225,7 +235,7 @@ theorem erealOrigOpt_eq_erealMinlpOpt (P : MultilinearMINLP n dims m p)
 /-- Recursive axis-by-axis representation of the baseline objective `origObj`. -/
 theorem origObj_eq_recInterp (P : MultilinearMINLP n dims m p) (x : Fin n → ℝ) (y : Fin p → ℝ) :
     P.origObj x y = recInterp P.grid P.objFunc x + ∑ l : Fin p, P.objBin l * y l := by
-  rw [origObj_apply, multilinearInterp_eq_recInterp]
+  rw [P.origObj_apply, multilinearInterp_eq_recInterp]
 
 /-- One-dimensional piecewise-linear segment formula for `origObj` on an active breakpoint
 interval. -/
@@ -893,5 +903,329 @@ theorem fig1GapMINLP_strict_relaxation_gap :
   exact ⟨hlt, hlt⟩
 
 end FiguresAndStrictGap
+
+/-! ### 5. Sharpness counterexamples (`n = 0`, `m ≥ 1`, and diagonal quadratic terms) -/
+
+section SharpnessCounterexamples
+
+private lemma convex_rectGrid_box {n : ℕ} {dims : Fin n → ℕ} (G : RectGrid n dims) :
+    Convex ℝ G.box := by
+  rintro x hx y hy a b ha hb hab
+  rw [RectGrid.mem_box_iff] at hx hy ⊢
+  intro j
+  exact convex_Icc ((G.axis j).minPoint) ((G.axis j).maxPoint) (hx j) (hy j) ha hb hab
+
+private lemma isSOS2Selector_two_ones :
+    IsSOS2Selector (fun _ : Fin 2 ↦ (![1, 1] : Fin 2 → ℝ)) := by
+  rw [isSOS2Selector_iff]
+  refine fun j ↦ ⟨fun i ↦ ?_, isSOS2_iff.mpr fun k₁ k₂ _ _ ↦ by omega⟩
+  fin_cases i
+  · exact isBinary_one
+  · exact isBinary_one
+
+/-- Sharpness of `0 < n`: when `n = 0`, marginal constraints are vacuous, so
+`marginalCellRelaxation` allows `lam = 0` while every point in
+`convexHull ℝ (multilinearCellGraph dims ζ₀)` has `lam = 1`. -/
+theorem convexHull_multilinearCellGraph_ne_marginalCellRelaxation_zero
+    (dims : Fin 0 → ℕ) (ζ₀ : ∀ j : Fin 0, Fin (dims j + 1) → ℝ) :
+    convexHull ℝ (multilinearCellGraph dims ζ₀) ≠ marginalCellRelaxation dims ζ₀ := by
+  intro heq
+  let S : Set ((∀ j : Fin 0, Fin (dims j + 1) → ℝ) × (MultiIdx dims → ℝ)) :=
+    {p | ∀ k : MultiIdx dims, p.2 k = 1}
+  have hconv : Convex ℝ S := by
+    rintro p₁ hp₁ p₂ hp₂ a b _ _ hab k
+    change a * p₁.2 k + b * p₂.2 k = 1
+    rw [hp₁ k, hp₂ k]
+    linarith
+  have hsub : multilinearCellGraph dims ζ₀ ⊆ S := by
+    rintro ⟨ξ, lam⟩ hmem k
+    rw [mem_multilinearCellGraph_iff] at hmem
+    rw [hmem.2, prodWeights_apply]
+    exact Finset.prod_empty
+  let ξ₀ : ∀ j : Fin 0, Fin (dims j + 1) → ℝ := fun j ↦ Fin.elim0 j
+  have hmem0 : (ξ₀, fun _ : MultiIdx dims ↦ (0 : ℝ)) ∈ marginalCellRelaxation dims ζ₀ := by
+    rw [mem_marginalCellRelaxation_iff]
+    refine ⟨fun j ↦ Fin.elim0 j, fun _ ↦ ⟨le_rfl, zero_le_one⟩, ?_⟩
+    rw [isMarginalConstraints_iff]
+    intro j; exact Fin.elim0 j
+  have h10 : (0 : ℝ) = 1 :=
+    convexHull_min hsub hconv (heq ▸ hmem0) (fun j ↦ Fin.elim0 j)
+  norm_num at h10
+
+/-- Failure of problem-level fixed-subproblem convex-hull equality when `m ≥ 1` on
+`fig1GapMINLP` (`m = 4`, `Convex ℝ X`, `HasGridInDomain`): for the unique cell selector
+`ζ₀ = fun _ ↦ ![1, 1]` and `y₀ = Fin.elim0`, the convex hull of the lifted `MINLP` subproblem is
+strictly contained in `fig1GapMINLP.fixedMilpSet ζ₀ y₀`. -/
+theorem fig1GapMINLP_convexHull_fixedMinlpSet_ne_fixedMilpSet :
+    let ζ₀ : ∀ _ : Fin 2, Fin 2 → ℝ := fun _ ↦ ![1, 1]
+    let y₀ : Fin 0 → ℝ := Fin.elim0
+    Convex ℝ fig1GapMINLP.X ∧ IsSOS2Selector ζ₀ ∧ IsBinaryVec y₀ ∧
+      fig1GapMINLP.HasGridInDomain ∧
+      convexHull ℝ ((fun q ↦ (q.1, prodWeights q.1, q.2)) '' fig1GapMINLP.fixedMinlpSet ζ₀ y₀) ≠
+        fig1GapMINLP.fixedMilpSet ζ₀ y₀ := by
+  dsimp only
+  refine ⟨convex_rectGrid_box fig1Grid, isSOS2Selector_two_ones,
+    isBinaryVec_iff.mpr fun i ↦ Fin.elim0 i, fig1GapMINLP_hasGridInDomain, fun heq ↦ ?_⟩
+  let x₀ : Fin 2 → ℝ := ![3 / 2, 3 / 2]
+  have hx₀ : x₀ ∈ fig1Grid.box :=
+    (mem_fig1GapMINLP_of_mem_subbox (x := x₀) (by simp [x₀]; norm_num)
+      (by simp [x₀]; norm_num)).1
+  obtain ⟨ξ₀, lam₀, hξ₀, hlam₀, hmarg₀, heval₀⟩ :=
+    (fig1_marginalRelaxation_iff (z := 1 / 2) hx₀).mpr (by dsimp [x₀]; norm_num)
+  have hcoord₀ : fig1GapMINLP.coordOfWeights ξ₀ = x₀ :=
+    funext fun j ↦ (fig1GapMINLP.coordOfWeights_apply ξ₀ j).trans (hξ₀ j).sum_mul_point
+  have hmilp₀ : fig1GapMINLP.MilpFeasible ξ₀ lam₀ Fin.elim0 := by
+    rw [MultilinearMINLP.milpFeasible_iff]
+    refine ⟨fun j ↦ ⟨(hξ₀ j).sum_eq_one, (hξ₀ j).isSOS2⟩, hlam₀, hmarg₀, hcoord₀ ▸ hx₀,
+      isBinaryVec_iff.mpr fun i ↦ Fin.elim0 i, (fig1GapMINLP_constr_iff hmarg₀).mpr ?_⟩
+    rw [hcoord₀]; dsimp [x₀]; constructor <;> constructor <;> norm_num
+  have hmem_fix : (ξ₀, lam₀, Fin.elim0) ∈
+      fig1GapMINLP.fixedMilpSet (fun _ ↦ ![1, 1]) Fin.elim0 := by
+    rw [MultilinearMINLP.mem_fixedMilpSet_iff]
+    refine ⟨hmilp₀, rfl, fun j i ↦ ?_⟩
+    fin_cases i
+    · exact (hmilp₀.isUnitIntervalVec_xi j 0).2
+    · exact (hmilp₀.isUnitIntervalVec_xi j 1).2
+  let S : Set ((∀ _ : Fin 2, Fin 2 → ℝ) × (MultiIdx (fun _ : Fin 2 ↦ 1) → ℝ) ×
+      (Fin 0 → ℝ)) := {q | (7 / 6 : ℝ) ≤ fig1GapMINLP.interpObj q.2.1 q.2.2}
+  have hconv : Convex ℝ S := by
+    rintro q₁ hq₁ q₂ hq₂ a b ha hb hab
+    change (7 / 6 : ℝ) ≤ fig1GapMINLP.interpObj (a • q₁.2.1 + b • q₂.2.1) (a • q₁.2.2 + b • q₂.2.2)
+    have hlin : fig1GapMINLP.interpObj (a • q₁.2.1 + b • q₂.2.1) (a • q₁.2.2 + b • q₂.2.2) =
+        a * fig1GapMINLP.interpObj q₁.2.1 q₁.2.2 +
+          b * fig1GapMINLP.interpObj q₂.2.1 q₂.2.2 := by
+      simp only [MultilinearMINLP.interpObj_apply, multilinearEval_apply, Pi.add_apply,
+        Pi.smul_apply, smul_eq_mul, Finset.univ_eq_empty, Finset.sum_empty, add_zero]
+      rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun k _ ↦ by ring
+    change (7 / 6 : ℝ) ≤ fig1GapMINLP.interpObj q₁.2.1 q₁.2.2 at hq₁
+    change (7 / 6 : ℝ) ≤ fig1GapMINLP.interpObj q₂.2.1 q₂.2.2 at hq₂
+    rw [hlin]
+    nlinarith
+  have hsub : ((fun q ↦ (q.1, prodWeights q.1, q.2)) ''
+      fig1GapMINLP.fixedMinlpSet (fun _ ↦ ![1, 1]) Fin.elim0) ⊆ S := by
+    rintro _ ⟨⟨ξ, y⟩, hmem, rfl⟩
+    have hminlp : (ξ, y) ∈ fig1GapMINLP.minlpFeasibleSet :=
+      fig1GapMINLP.mem_minlpFeasibleSet_iff.mpr (fig1GapMINLP.mem_fixedMinlpSet_iff.mp hmem).1
+    have hle := erealInf_le (obj := fun q ↦ fig1GapMINLP.interpObj (prodWeights q.1) q.2) hminlp
+    rw [← MultilinearMINLP.erealMinlpOpt_def, fig1GapMINLP_erealMinlpOpt] at hle
+    exact EReal.coe_le_coe_iff.mp hle
+  have hge : (7 / 6 : ℝ) ≤ fig1GapMINLP.interpObj lam₀ Fin.elim0 :=
+    convexHull_min hsub hconv (heq ▸ hmem_fix)
+  have hobj₀ : fig1GapMINLP.interpObj lam₀ Fin.elim0 = 1 / 2 := by
+    rw [MultilinearMINLP.interpObj_apply]; simpa [fig1GapMINLP] using heval₀
+  linarith
+
+/-- Minimal single-constraint (`m = 1`) `MultilinearMINLP` instance on `fig1Grid` with
+`X = fig1Grid.box` and constraint value `-1` at `(1, 1)`, `1` at `(2, 2)`, and `2` at `(1, 2)` and
+`(2, 1)`. -/
+noncomputable def oneConstrGapMINLP : MultilinearMINLP 2 (fun _ ↦ 1) 1 0 where
+  grid := fig1Grid
+  X := fig1Grid.box
+  objFunc := fun _ ↦ 0
+  objBin := Fin.elim0
+  constrFunc := fun _ z ↦
+    if z 0 = 1 ∧ z 1 = 1 then -1 else if z 0 = 2 ∧ z 1 = 2 then 1 else 2
+  constrBin _ := Fin.elim0
+  rhs := ![0]
+
+/-- Minimal `m = 1` sharpness counterexample: even with `m = 1`, `n = 2`, `p = 0`,
+`Convex ℝ oneConstrGapMINLP.X`, and `oneConstrGapMINLP.HasGridInDomain`,
+`convexHull ℝ (lifted fixedMinlpSet)` is strictly contained in `fixedMilpSet`. -/
+theorem oneConstrGapMINLP_convexHull_fixedMinlpSet_ne_fixedMilpSet :
+    let ζ₀ : ∀ _ : Fin 2, Fin 2 → ℝ := fun _ ↦ ![1, 1]
+    let y₀ : Fin 0 → ℝ := Fin.elim0
+    Convex ℝ oneConstrGapMINLP.X ∧ IsSOS2Selector ζ₀ ∧ IsBinaryVec y₀ ∧
+      oneConstrGapMINLP.HasGridInDomain ∧
+      convexHull ℝ ((fun q ↦ (q.1, prodWeights q.1, q.2)) ''
+          oneConstrGapMINLP.fixedMinlpSet ζ₀ y₀) ≠
+        oneConstrGapMINLP.fixedMilpSet ζ₀ y₀ := by
+  classical
+  dsimp only
+  have hdom : oneConstrGapMINLP.HasGridInDomain := by
+    rw [MultilinearMINLP.hasGridInDomain_iff]
+    intro x hx; rcases RectGrid.mem_gridPoints_iff.mp hx with ⟨k, rfl⟩
+    exact fig1Grid.vertex_mem_box k
+  refine ⟨convex_rectGrid_box fig1Grid, isSOS2Selector_two_ones,
+    isBinaryVec_iff.mpr fun i ↦ Fin.elim0 i, hdom, fun heq ↦ ?_⟩
+  let k00 : MultiIdx (fun _ : Fin 2 ↦ 1) := ![0, 0]
+  let k01 : MultiIdx (fun _ : Fin 2 ↦ 1) := ![0, 1]
+  let k10 : MultiIdx (fun _ : Fin 2 ↦ 1) := ![1, 0]
+  let k11 : MultiIdx (fun _ : Fin 2 ↦ 1) := ![1, 1]
+  have hk_all (k : MultiIdx (fun _ : Fin 2 ↦ 1)) :
+      k = k00 ∨ k = k01 ∨ k = k10 ∨ k = k11 := by
+    have h0 : k 0 = 0 ∨ k 0 = 1 := by
+      simp only [Fin.ext_iff, Fin.val_zero, Fin.val_one]; omega
+    have h1 : k 1 = 0 ∨ k 1 = 1 := by
+      simp only [Fin.ext_iff, Fin.val_zero, Fin.val_one]; omega
+    rcases h0 with h0 | h0 <;> rcases h1 with h1 | h1
+    · left; ext j; fin_cases j <;> simp [k00, h0, h1]
+    · right; left; ext j; fin_cases j <;> simp [k01, h0, h1]
+    · right; right; left; ext j; fin_cases j <;> simp [k10, h0, h1]
+    · right; right; right; ext j; fin_cases j <;> simp [k11, h0, h1]
+  have hsum_lam (f : MultiIdx (fun _ : Fin 2 ↦ 1) → ℝ) :
+      ∑ k : MultiIdx (fun _ : Fin 2 ↦ 1), f k = f k00 + f k01 + f k10 + f k11 := by
+    have huniv : (Finset.univ : Finset (MultiIdx (fun _ : Fin 2 ↦ 1))) = {k00, k01, k10, k11} := by
+      ext k; simp [hk_all k]
+    have hne01 : k00 ≠ k01 := fun h ↦ Fin.zero_ne_one (congrFun h 1)
+    have hne02 : k00 ≠ k10 := fun h ↦ Fin.zero_ne_one (congrFun h 0)
+    have hne03 : k00 ≠ k11 := fun h ↦ Fin.zero_ne_one (congrFun h 0)
+    have hne12 : k01 ≠ k10 := fun h ↦ Fin.zero_ne_one (congrFun h 0)
+    have hne13 : k01 ≠ k11 := fun h ↦ Fin.zero_ne_one (congrFun h 0)
+    have hne23 : k10 ≠ k11 := fun h ↦ Fin.zero_ne_one (congrFun h 1)
+    rw [huniv, Finset.sum_insert (by simp [hne01, hne02, hne03]),
+      Finset.sum_insert (by simp [hne12, hne13]), Finset.sum_pair hne23]
+    ring
+  have hcf00 : oneConstrGapMINLP.constrFunc 0 (oneConstrGapMINLP.grid.vertex k00) = -1 := by
+    dsimp [oneConstrGapMINLP, k00]; simp [RectGrid.vertex_apply]
+  have hcf01 : oneConstrGapMINLP.constrFunc 0 (oneConstrGapMINLP.grid.vertex k01) = 2 := by
+    dsimp [oneConstrGapMINLP, k01]; norm_num [RectGrid.vertex_apply]
+  have hcf10 : oneConstrGapMINLP.constrFunc 0 (oneConstrGapMINLP.grid.vertex k10) = 2 := by
+    dsimp [oneConstrGapMINLP, k10]; norm_num [RectGrid.vertex_apply]
+  have hcf11 : oneConstrGapMINLP.constrFunc 0 (oneConstrGapMINLP.grid.vertex k11) = 1 := by
+    dsimp [oneConstrGapMINLP, k11]; norm_num [RectGrid.vertex_apply]
+  let ξ₀ : ∀ _ : Fin 2, Fin 2 → ℝ := fun _ ↦ ![1 / 2, 1 / 2]
+  let lam₀ : MultiIdx (fun _ : Fin 2 ↦ 1) → ℝ := fun k ↦ if k = k00 ∨ k = k11 then 1 / 2 else 0
+  have hlam₀00 : lam₀ k00 = 1 / 2 := by simp [lam₀]
+  have hlam₀11 : lam₀ k11 = 1 / 2 := by simp [lam₀]
+  have hlam₀01 : lam₀ k01 = 0 := by
+    have h1 : k01 ≠ k00 := fun h ↦ Fin.zero_ne_one.symm (congrFun h 1)
+    have h2 : k01 ≠ k11 := fun h ↦ Fin.zero_ne_one (congrFun h 0)
+    simp [lam₀, h1, h2]
+  have hlam₀10 : lam₀ k10 = 0 := by
+    have h1 : k10 ≠ k00 := fun h ↦ Fin.zero_ne_one.symm (congrFun h 0)
+    have h2 : k10 ≠ k11 := fun h ↦ Fin.zero_ne_one (congrFun h 1)
+    simp [lam₀, h1, h2]
+  have hmarg₀ : IsMarginalConstraints ξ₀ lam₀ := by
+    rw [isMarginalConstraints_iff]
+    intro j i
+    have hfilt (P : MultiIdx (fun _ : Fin 2 ↦ 1) → Prop) [DecidablePred P] :
+        (∑ k ∈ Finset.univ.filter P, lam₀ k) =
+          (if P k00 then lam₀ k00 else 0) + (if P k01 then lam₀ k01 else 0) +
+            (if P k10 then lam₀ k10 else 0) + (if P k11 then lam₀ k11 else 0) := by
+      rw [Finset.sum_filter]; exact hsum_lam (fun k ↦ if P k then lam₀ k else 0)
+    rw [hfilt, hlam₀00, hlam₀01, hlam₀10, hlam₀11]
+    fin_cases j <;> fin_cases i <;> simp [ξ₀, k00, k01, k10, k11]
+  have hmilp₀ : (ξ₀, lam₀, Fin.elim0) ∈
+      oneConstrGapMINLP.fixedMilpSet (fun _ ↦ ![1, 1]) Fin.elim0 := by
+    rw [MultilinearMINLP.mem_fixedMilpSet_iff, MultilinearMINLP.milpFeasible_iff]
+    refine ⟨⟨fun j ↦ ⟨by rw [Fin.sum_univ_two]; dsimp [ξ₀]; norm_num,
+        isSOS2_iff.mpr fun k₁ k₂ _ _ ↦ by omega⟩,
+      fun k ↦ by dsimp [lam₀]; split_ifs <;> constructor <;> norm_num, hmarg₀, ?_,
+      isBinaryVec_iff.mpr fun i ↦ Fin.elim0 i, fun i ↦ ?_⟩, rfl, fun j i ↦ ?_⟩
+    · change oneConstrGapMINLP.coordOfWeights ξ₀ ∈ fig1Grid.box
+      rw [RectGrid.mem_box_iff]
+      intro j
+      rw [MultilinearMINLP.coordOfWeights_apply, Fin.sum_univ_two]
+      change (1 / 2 : ℝ) * 1 + (1 / 2) * 2 ∈ Set.Icc (fig1Axis.minPoint) (fig1Axis.maxPoint)
+      rw [BreakpointGrid.minPoint_def, BreakpointGrid.maxPoint_def, Fin.last]
+      simp [fig1Axis]; norm_num
+    · fin_cases i
+      rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero, multilinearEval_apply, hsum_lam]
+      change lam₀ k00 * oneConstrGapMINLP.constrFunc 0 (oneConstrGapMINLP.grid.vertex k00) +
+          lam₀ k01 * oneConstrGapMINLP.constrFunc 0 (oneConstrGapMINLP.grid.vertex k01) +
+          lam₀ k10 * oneConstrGapMINLP.constrFunc 0 (oneConstrGapMINLP.grid.vertex k10) +
+          lam₀ k11 * oneConstrGapMINLP.constrFunc 0 (oneConstrGapMINLP.grid.vertex k11) ≤
+        oneConstrGapMINLP.rhs 0
+      rw [hcf00, hcf01, hcf10, hcf11, hlam₀00, hlam₀01, hlam₀10, hlam₀11]
+      dsimp [oneConstrGapMINLP]; norm_num
+    · fin_cases i <;> dsimp [ξ₀] <;> norm_num
+  let S : Set ((∀ _ : Fin 2, Fin 2 → ℝ) × (MultiIdx (fun _ : Fin 2 ↦ 1) → ℝ) ×
+      (Fin 0 → ℝ)) := {q | q.2.1 k11 ≤ q.2.1 k01 + q.2.1 k10}
+  have hconv : Convex ℝ S := by
+    rintro q₁ hq₁ q₂ hq₂ a b ha hb hab
+    change (a • q₁.2.1 + b • q₂.2.1) k11 ≤
+      (a • q₁.2.1 + b • q₂.2.1) k01 + (a • q₁.2.1 + b • q₂.2.1) k10
+    change q₁.2.1 k11 ≤ q₁.2.1 k01 + q₁.2.1 k10 at hq₁
+    change q₂.2.1 k11 ≤ q₂.2.1 k01 + q₂.2.1 k10 at hq₂
+    simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    nlinarith
+  have hsub : ((fun q ↦ (q.1, prodWeights q.1, q.2)) ''
+      oneConstrGapMINLP.fixedMinlpSet (fun _ ↦ ![1, 1]) Fin.elim0) ⊆ S := by
+    rintro _ ⟨⟨ξ, y⟩, hmem, rfl⟩
+    rw [MultilinearMINLP.mem_fixedMinlpSet_iff, MultilinearMINLP.minlpFeasible_iff] at hmem
+    rcases hmem with ⟨⟨hξ, _, _, hcon⟩, _, _⟩
+    have ha0 : 0 ≤ ξ 0 1 := (hξ 0).1 1
+    have hb0 : 0 ≤ ξ 1 1 := (hξ 1).1 1
+    have hs0 : ξ 0 0 + ξ 0 1 = 1 := Fin.sum_univ_two (ξ 0) ▸ (hξ 0).2.1
+    have hs1 : ξ 1 0 + ξ 1 1 = 1 := Fin.sum_univ_two (ξ 1) ▸ (hξ 1).2.1
+    have ha1 : ξ 0 1 ≤ 1 := by linarith [(hξ 0).1 0]
+    have hb1 : ξ 1 1 ≤ 1 := by linarith [(hξ 1).1 0]
+    have hc0 := hcon 0
+    rw [Finset.univ_eq_empty, Finset.sum_empty, add_zero, multilinearEval_apply, hsum_lam] at hc0
+    change prodWeights ξ k00 * oneConstrGapMINLP.constrFunc 0 (oneConstrGapMINLP.grid.vertex k00) +
+        prodWeights ξ k01 * oneConstrGapMINLP.constrFunc 0 (oneConstrGapMINLP.grid.vertex k01) +
+        prodWeights ξ k10 * oneConstrGapMINLP.constrFunc 0 (oneConstrGapMINLP.grid.vertex k10) +
+        prodWeights ξ k11 * oneConstrGapMINLP.constrFunc 0 (oneConstrGapMINLP.grid.vertex k11) ≤
+      oneConstrGapMINLP.rhs 0 at hc0
+    rw [hcf00, hcf01, hcf10, hcf11] at hc0
+    have h00 : ξ 0 0 = 1 - ξ 0 1 := by linarith
+    have h10 : ξ 1 0 = 1 - ξ 1 1 := by linarith
+    have hpw00 : prodWeights ξ k00 = (1 - ξ 0 1) * (1 - ξ 1 1) := by
+      rw [prodWeights_apply, Fin.prod_univ_two]
+      change ξ 0 0 * ξ 1 0 = (1 - ξ 0 1) * (1 - ξ 1 1)
+      rw [h00, h10]
+    have hpw01 : prodWeights ξ k01 = (1 - ξ 0 1) * ξ 1 1 := by
+      rw [prodWeights_apply, Fin.prod_univ_two]
+      change ξ 0 0 * ξ 1 1 = (1 - ξ 0 1) * ξ 1 1
+      rw [h00]
+    have hpw10 : prodWeights ξ k10 = ξ 0 1 * (1 - ξ 1 1) := by
+      rw [prodWeights_apply, Fin.prod_univ_two]
+      change ξ 0 1 * ξ 1 0 = ξ 0 1 * (1 - ξ 1 1)
+      rw [h10]
+    have hpw11 : prodWeights ξ k11 = ξ 0 1 * ξ 1 1 := by
+      rw [prodWeights_apply, Fin.prod_univ_two]; rfl
+    change prodWeights ξ k11 ≤ prodWeights ξ k01 + prodWeights ξ k10
+    change _ ≤ (0 : ℝ) at hc0
+    rw [hpw00, hpw01, hpw10, hpw11] at hc0
+    rw [hpw01, hpw10, hpw11]
+    by_cases ha : ξ 0 1 ≤ 1 / 3
+    · nlinarith
+    · by_cases hb : ξ 1 1 ≤ 1 / 3
+      · nlinarith
+      · have : 0 < 3 * ξ 0 1 + 3 * ξ 1 1 - 4 * (ξ 0 1 * ξ 1 1) - 1 := by
+          have hu : 0 < ξ 0 1 - 1 / 3 := by linarith
+          have hv : 0 < ξ 1 1 - 1 / 3 := by linarith
+          have h53a : 0 < 5 / 3 - 2 * (ξ 1 1 - 1 / 3) := by linarith
+          have h53b : 0 < 5 / 3 - 2 * (ξ 0 1 - 1 / 3) := by linarith
+          nlinarith
+        linarith
+  have hbad : lam₀ k11 ≤ lam₀ k01 + lam₀ k10 := convexHull_min hsub hconv (heq ▸ hmilp₀)
+  rw [hlam₀11, hlam₀01, hlam₀10] at hbad
+  norm_num at hbad
+
+/-- Non-exactness of multilinear interpolation on diagonal quadratic terms (`main.tex:863`): on
+`fig1Grid` (`[1, 2]^2`), the multilinear interpolant of `z ↦ (z 0)^2` at `![3 / 2, 3 / 2]`
+equals `5 / 2`, strictly differing from `(3 / 2)^2 = 9 / 4`. -/
+theorem multilinearInterp_diagSq_ne :
+    multilinearInterp fig1Grid (fun z ↦ (z 0) ^ 2) ![3 / 2, 3 / 2] = 5 / 2 ∧
+      multilinearInterp fig1Grid (fun z ↦ (z 0) ^ 2) ![3 / 2, 3 / 2] ≠ (3 / 2 : ℝ) ^ 2 := by
+  have hbox : (![3 / 2, 3 / 2] : Fin 2 → ℝ) ∈ fig1Grid.box :=
+    (mem_fig1GapMINLP_of_mem_subbox (x := ![3 / 2, 3 / 2])
+      (by simp; norm_num) (by simp; norm_num)).1
+  have hlin : ∀ z : Fin 2 → ℝ, z ∈ fig1Grid.gridPoints → (z 0) ^ 2 = 3 * z 0 - 2 := by
+    intro z hz
+    rcases RectGrid.mem_gridPoints_iff.mp hz with ⟨k, rfl⟩
+    simp only [RectGrid.vertex_apply, fig1Grid]
+    have hk0 : k 0 = 0 ∨ k 0 = 1 := by
+      simp only [Fin.ext_iff, Fin.val_zero, Fin.val_one]; omega
+    rcases hk0 with hk0 | hk0 <;> rw [hk0] <;> norm_num [fig1Axis]
+  have hcongr : multilinearInterp fig1Grid (fun z ↦ (z 0) ^ 2) ![3 / 2, 3 / 2] =
+      multilinearInterp fig1Grid (fun z ↦ 3 * z 0 - 2) ![3 / 2, 3 / 2] := by
+    simp only [multilinearInterp_apply]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [hlin (fig1Grid.vertex k) (RectGrid.mem_gridPoints_iff.mpr ⟨k, rfl⟩)]
+  have hexact : multilinearInterp fig1Grid (fun z ↦ 3 * z 0 - 2) ![3 / 2, 3 / 2] =
+      3 * (3 / 2 : ℝ) - 2 := by
+    have h := multilinearInterp_of_offDiagQuad fig1Grid (-2) ![3, 0] 0 hbox
+    simpa [sub_eq_add_neg, add_comm] using h
+  rw [hcongr, hexact]
+  constructor <;> norm_num
+
+end SharpnessCounterexamples
+
+attribute [nolint defsWithUnderscore]
+  MultilinearMINLP.weightsOfCoord MultilinearMINLP.origBoxEquivMinlp multilinearCellGraph
+  marginalCellRelaxation fig1Axis fig1Grid fig1Table fig1GapMINLP oneConstrGapMINLP
 
 end Papers.arxiv_2502_21249

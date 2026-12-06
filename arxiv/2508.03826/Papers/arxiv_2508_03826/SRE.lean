@@ -82,14 +82,12 @@ def dropSplit (w : NonemptyWord A) (t : Fin (w.length - 1)) : NonemptyWord A :=
 /-- Underlying list of `takeSplit w t`. -/
 @[simp]
 theorem takeSplit_toList (w : NonemptyWord A) (t : Fin (w.length - 1)) :
-    (takeSplit w t).toList = w.toList.take (t.1 + 1) := by
-  rfl
+    (takeSplit w t).toList = w.toList.take (t.1 + 1) := by rfl
 
 /-- Underlying list of `dropSplit w t`. -/
 @[simp]
 theorem dropSplit_toList (w : NonemptyWord A) (t : Fin (w.length - 1)) :
-    (dropSplit w t).toList = w.toList.drop (t.1 + 1) := by
-  rfl
+    (dropSplit w t).toList = w.toList.drop (t.1 + 1) := by rfl
 
 /-- Length of `takeSplit w t`. -/
 @[simp]
@@ -117,35 +115,35 @@ theorem cauchyProd_eq_takeSplit_dropSplit (f g : FormalSeries A ℝ) (w : Nonemp
 /-- Left-linearity of `cauchyProd` with respect to pointwise addition. -/
 theorem cauchyProd_add_left (f₁ f₂ g : FormalSeries A ℝ) (w : NonemptyWord A) :
     cauchyProd (fun u ↦ f₁ u + f₂ u) g w = cauchyProd f₁ g w + cauchyProd f₂ g w := by
-  simp only [cauchyProd_eq_takeSplit_dropSplit, add_mul, Finset.sum_add_distrib]
+  simp only [cauchyProd_eq_takeSplit_dropSplit _ _ w, add_mul, Finset.sum_add_distrib]
 
 /-- Right-linearity of `cauchyProd` with respect to pointwise addition. -/
 theorem cauchyProd_add_right (f g₁ g₂ : FormalSeries A ℝ) (w : NonemptyWord A) :
     cauchyProd f (fun u ↦ g₁ u + g₂ u) w = cauchyProd f g₁ w + cauchyProd f g₂ w := by
-  simp only [cauchyProd_eq_takeSplit_dropSplit, mul_add, Finset.sum_add_distrib]
+  simp only [cauchyProd_eq_takeSplit_dropSplit _ _ w, mul_add, Finset.sum_add_distrib]
 
 /-- Left-scaling of `cauchyProd`. -/
 theorem cauchyProd_smul_left (c : ℝ) (f g : FormalSeries A ℝ) (w : NonemptyWord A) :
     cauchyProd (fun u ↦ c * f u) g w = c * cauchyProd f g w := by
-  simp only [cauchyProd_eq_takeSplit_dropSplit, mul_assoc, Finset.mul_sum]
+  simp only [cauchyProd_eq_takeSplit_dropSplit _ _ w, mul_assoc, Finset.mul_sum]
 
 /-- Right-scaling of `cauchyProd`. -/
 theorem cauchyProd_smul_right (c : ℝ) (f g : FormalSeries A ℝ) (w : NonemptyWord A) :
     cauchyProd f (fun u ↦ c * g u) w = c * cauchyProd f g w := by
-  simp only [cauchyProd_eq_takeSplit_dropSplit, Finset.mul_sum]
+  simp only [cauchyProd_eq_takeSplit_dropSplit _ _ w, Finset.mul_sum]
   refine Finset.sum_congr rfl fun t _ ↦ by ring
 
 /-- Left-zero law for `cauchyProd`. -/
 @[simp]
 theorem cauchyProd_zero_left (g : FormalSeries A ℝ) (w : NonemptyWord A) :
     cauchyProd (0 : FormalSeries A ℝ) g w = 0 := by
-  simp [cauchyProd_eq_takeSplit_dropSplit]
+  simp [cauchyProd_eq_takeSplit_dropSplit _ g w]
 
 /-- Right-zero law for `cauchyProd`. -/
 @[simp]
 theorem cauchyProd_zero_right (f : FormalSeries A ℝ) (w : NonemptyWord A) :
     cauchyProd f (0 : FormalSeries A ℝ) w = 0 := by
-  simp [cauchyProd_eq_takeSplit_dropSplit]
+  simp [cauchyProd_eq_takeSplit_dropSplit f _ w]
 
 /-- Scaling law for iterated Cauchy powers. -/
 theorem cauchyPowSucc_smul (c : ℝ) (f : FormalSeries A ℝ) :
@@ -229,8 +227,7 @@ def cauchyPlus (f : FormalSeries A ℝ) (w : NonemptyWord A) : ℝ :=
 
 /-- Unfolding identity for `cauchyPlus`. -/
 theorem cauchyPlus_eq (f : FormalSeries A ℝ) (w : NonemptyWord A) :
-    cauchyPlus f w = ∑ k ∈ Finset.range w.length, cauchyPowSucc f k w := by
-  rfl
+    cauchyPlus f w = ∑ k ∈ Finset.range w.length, cauchyPowSucc f k w := by rfl
 
 /-- Fixed-point equation `f⁺ = f + f · f⁺` on `A⁺`. -/
 theorem cauchyPlus_eq_add_cauchyProd (f : FormalSeries A ℝ) (w : NonemptyWord A) :
@@ -354,8 +351,7 @@ def discountedKleeneStar (r : StochasticLanguage A) (α : ℝ) (h0 : 0 < α) (h1
 theorem discountedKleeneStar_apply (r : StochasticLanguage A) (α : ℝ) (h0 : 0 < α) (h1 : α < 1)
     (w : NonemptyWord A) :
     discountedKleeneStar r α h0 h1 w =
-      ∑ k ∈ Finset.range w.length, α * (1 - α) ^ k * cauchyPowSucc r k w := by
-  rfl
+      ∑ k ∈ Finset.range w.length, α * (1 - α) ^ k * cauchyPowSucc r k w := by rfl
 
 /-- Relating `discountedKleeneStar` to `cauchyPlus` of the scaled series `(1 - α) • r`:
 `r^*_α(w) = (α / (1 - α)) * cauchyPlus ((1 - α) • r) w`. -/
@@ -363,7 +359,7 @@ theorem discountedKleeneStar_eq_cauchyPlus (r : StochasticLanguage A) (α : ℝ)
     (h0 : 0 < α) (h1 : α < 1) (w : NonemptyWord A) :
     discountedKleeneStar r α h0 h1 w =
       (α / (1 - α)) * cauchyPlus (fun u ↦ (1 - α) * r u) w := by
-  rw [discountedKleeneStar_apply, cauchyPlus_eq, Finset.mul_sum]
+  rw [discountedKleeneStar_apply r α h0 h1 w, cauchyPlus_eq _ w, Finset.mul_sum]
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   rw [cauchyPowSucc_smul, pow_succ']
   have hne : 1 - α ≠ 0 := by linarith

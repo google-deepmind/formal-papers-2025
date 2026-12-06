@@ -17,9 +17,9 @@ public import PaperLib.InformationTheory.Entropy.Shannon
 import Mathlib.Tactic.FinCases
 
 /-!
-# General-Vocabulary Order-1 MambaZero Representation Theorem (`thm:order1`)
+# General-Vocabulary Order-1 MambaZero Representation Theorem (Theorem 1)
 
-Formalizes the constructive proof of Theorem `\label{thm:order1}` (`theory.tex:40-46`, proof
+Formalizes the constructive proof of Theorem 1 (`theory.tex:40-46`, proof
 `appendix.tex:124-154`) from `arXiv:2502.10178v2` for an arbitrary finite alphabet `Fin S`
 (`0 < S`) using `MambaZeroVocabParams S (2 * S) 1 S 2`, together with its exact `S = 2` binary
 specialization on `MambaZeroParams 4 1 2 2` under standard Lean axioms.
@@ -38,9 +38,9 @@ specialization on `MambaZeroParams 4 1 2 2` under standard Lean axioms.
 ## Source correspondence
 
 From `arXiv:2502.10178v2`:
-- `theory.tex` (`\label{thm:order1}`, `theory.tex:40-46`): exact order-`1` representation of the
+- `theory.tex` (Theorem 1, `theory.tex:40-46`): exact order-`1` representation of the
   add-`β` Laplacian estimator with `N = S`, `d = 2S`, `e = 1`, `w = 2`, and `KL = 0`.
-- `appendix.tex` (`\label{sec:actual-proof1}`, `appendix.tex:124-154`): explicit `2S`-dimensional
+- `appendix.tex` (`Appendix C.2`, `appendix.tex:124-154`): explicit `2S`-dimensional
   interleaved embedding witness, hidden state accumulation, logit formula, and exact normalization.
 
 ## Formalization notes

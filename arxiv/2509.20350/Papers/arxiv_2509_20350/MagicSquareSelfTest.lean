@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module proves local canonical unitary alignment (`lem_mgs_local_canonical_form`,
 `lem:ms-local-canonical-form`) and the main noisy Magic Square self-testing theorem
-(`thm_mgs_self_test`, `mgs-self-testing-main-thm`, Theorem 4.1) of Fu, Qin, Xu, and Yao
+(`thm_mgs_self_test`, `mgs-self-testing-main-thm`, Theorem IV.2) of Fu, Qin, Xu, and Yao
 (`arXiv:2509.20350`).
 -/
 
@@ -566,7 +566,7 @@ private theorem mgs_align_four_generators
   exact ⟨U, hU_mem, hR_11, hR_00, hR_01, hR_10⟩
 
 /-- **Local canonical form for the Magic Square table** (`lem:ms-local-canonical-form`,
-Lemma 4.9): if `4 × 4` traceless binary observables `P_loc` and `4 × 4` matrices `Q_loc` satisfy
+Lemma IV.9): if `4 × 4` traceless binary observables `P_loc` and `4 × 4` matrices `Q_loc` satisfy
 the Magic Square commutation, anti-commutation, row/column triple-product, and Bob-transpose
 alignment relations within `δ ≥ 0`, then there exists a `4 × 4` unitary `U ∈ U(4)` such that for
 all `i, j : Fin 3`:
@@ -728,19 +728,22 @@ theorem lem_mgs_local_canonical_form
     · exact hR_22.trans (by linarith only [hδ])
   exact ⟨U, hU_mem, hA_all, hbob_from_alice U hU_mem hA_all⟩
 
-/-- **Noisy Magic Square self-testing theorem** (`mgs-self-testing-main-thm`, Theorem 4.1):
+/-- **Noisy Magic Square self-testing theorem** (`mgs-self-testing-main-thm`, Theorem IV.2):
 if Alice and Bob share `n ≥ 1` copies of `depolarizedTwoEpr ρ` (`0 < ρ < 1`) and win the
 Magic Square game with probability at least `(1 + ρ) / 2 - ε_win` (`0 ≤ ε_win`) and trace error
 `msTraceError alice bob ≤ ε_tr`, setting `γ = (1 - ρ)⁻¹` and `ε = ε_win / ρ + ε_tr² / ρ²`,
 whenever `√ε · γ ≤ 1 / 60000`, there exist a common register `ℓ : Fin n`, `4 × 4` traceless binary
 observables `P_loc, Q_loc`, and a `4 × 4` unitary `U ∈ U(4)` such that for all `i, j : Fin 3`:
-1. `‖P^{row}_{i,j} - P_loc(i,j)^{(ℓ)}‖_2 ≤ 8842 √ε γ`,
+1. `‖P^{row}_{i,j} - Q_{i,j}ᵀ‖_2 ≤ 18 √ε`,
+   `‖P^{col}_{i,j} - Q_{i,j}ᵀ‖_2 ≤ 18 √ε`, and
+   `‖P^{row}_{i,j} - P^{col}_{i,j}‖_2 ≤ 36 √ε`;
+2. `‖P^{row}_{i,j} - P_loc(i,j)^{(ℓ)}‖_2 ≤ 8842 √ε γ`,
    `‖P^{col}_{i,j} - P_loc(i,j)^{(ℓ)}‖_2 ≤ 8878 √ε γ`,
    `‖Q_{i,j} - Q_loc(i,j)^{(ℓ)}‖_2 ≤ 8842 √ε γ`;
-2. `‖U P_loc(i,j) Uᴴ - P⋆_{i,j}‖_2 ≤ 8419520 √ε γ` and
-   `‖U.map star * Q_loc(i,j) * Uᵀ - P⋆_{i,j}‖_2 ≤ 8524764 √ε γ`;
-3. `‖U^{(ℓ)} P^{row}_{i,j} (U^{(ℓ)})ᴴ - (P⋆_{i,j})^{(ℓ)}‖_2 ≤ 8428362 √ε γ`,
-   `‖U^{(ℓ)} P^{col}_{i,j} (U^{(ℓ)})ᴴ - (P⋆_{i,j})^{(ℓ)}‖_2 ≤ 8428398 √ε γ`,
+3. `‖U P_loc(i,j) Uᴴ - P⋆_{i,j}‖_2 ≤ 8419520 √ε γ`,
+   `‖U.map star * Q_loc(i,j) * Uᵀ - P⋆_{i,j}‖_2 ≤ 8524764 √ε γ`,
+   `‖U^{(ℓ)} P^{row}_{i,j} (U^{(ℓ)})ᴴ - (P⋆_{i,j})^{(ℓ)}‖_2 ≤ 8428362 √ε γ`,
+   `‖U^{(ℓ)} P^{col}_{i,j} (U^{(ℓ)})ᴴ - (P⋆_{i,j})^{(ℓ)}‖_2 ≤ 8428398 √ε γ`, and
    `‖(U.map star)^{(ℓ)} Q_{i,j} ((U.map star)^{(ℓ)})ᴴ - (P⋆_{i,j})^{(ℓ)}‖_2 ≤ 8533606 √ε γ`. -/
 theorem thm_mgs_self_test {n : ℕ} [NeZero n] {ρ ε_win ε_tr : ℝ} (hρ : 0 < ρ) (hρ1 : ρ < 1)
     (hε_win : 0 ≤ ε_win)
@@ -754,6 +757,9 @@ theorem thm_mgs_self_test {n : ℕ} [NeZero n] {ρ ε_win ε_tr : ℝ} (hρ : 0 
     let ε : ℝ := ε_win / ρ + ε_tr ^ 2 / ρ ^ 2
     ∃ (ℓ : Fin n) (P_loc Q_loc : Fin 3 → Fin 3 → Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ)
       (U : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ),
+      (∀ i j, normFrob (msRowObs alice i j - (bob (i, j)).observableᵀ) ≤ 18 * Real.sqrt ε) ∧
+      (∀ i j, normFrob (msColObs alice i j - (bob (i, j)).observableᵀ) ≤ 18 * Real.sqrt ε) ∧
+      (∀ i j, normFrob (msRowObs alice i j - msColObs alice i j) ≤ 36 * Real.sqrt ε) ∧
       (∀ i j, IsTracelessBinary (P_loc i j)) ∧
       (∀ i j, IsTracelessBinary (Q_loc i j)) ∧
       (∀ i j, normFrob (msRowObs alice i j - embedAt ℓ (P_loc i j)) ≤ 8842 * Real.sqrt ε * γ) ∧
@@ -844,7 +850,7 @@ theorem thm_mgs_self_test {n : ℕ} [NeZero n] {ρ ε_win ε_tr : ℝ} (hρ : 0 
   have hloc_anti {i i' j j' : Fin 3} (hi : i ≠ i') (hj : j ≠ j') :
       normFrob (matAnticomm (P_loc i j) (P_loc i' j')) ≤ δ := by
     rw [← normFrob_embedAt (k := ℓ)]
-    have hga := lem_mgs_anti_commute hρ hρ1 hε_win alice bob htr hwin hi hj
+    have hga := (lem_mgs_anti_commute hρ hρ1 hε_win alice bob htr hwin hi hj).1
     have hdiff : normFrob (matAnticomm (msRowObs alice i j) (msRowObs alice i' j') -
         embedAt ℓ (matAnticomm (P_loc i j) (P_loc i' j'))) ≤ 4 * (8842 * Real.sqrt ε * γ) := by
       have heq : matAnticomm (msRowObs alice i j) (msRowObs alice i' j') -
@@ -980,7 +986,9 @@ theorem thm_mgs_self_test {n : ℕ} [NeZero n] {ρ ε_win ε_tr : ℝ} (hρ : 0 
       · subst ht; simpa using hUstar_mem
       · simp [ht, one_mem]
   have hUstar_conj : (U.map star)ᴴ = Uᵀ := by ext a b; simp [conjTranspose_apply, transpose_apply]
-  refine ⟨ℓ, P_loc, Q_loc, U, hP_tb, hQ_tb, hP_cl, hCol_cl, hQ_cl, hU_mem,
+  refine ⟨ℓ, P_loc, Q_loc, U,
+    fun i j => (hrc i j).1, fun i j => (hrc i j).2.1, fun i j => (hrc i j).2.2,
+    hP_tb, hQ_tb, hP_cl, hCol_cl, hQ_cl, hU_mem,
     fun i j => (hUA i j).trans (by simp only [δ]; linarith),
     fun i j => (hUB i j).trans (by simp only [δ]; linarith),
     fun i j => ?_, fun i j => ?_, fun i j => ?_⟩

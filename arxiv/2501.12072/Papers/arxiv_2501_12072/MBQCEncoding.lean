@@ -29,9 +29,8 @@ Formalization of Section 5 (`revised4_arxiv.tex:1254-1339`) and Appendix A
    self-orthogonality, row linear independence, and single-message specializations.
 2. Parity-check Gaussian elimination `eliminateLastColHX` / `eliminateLastColHZ`, pivot search
    `firstPivot?` (`firstPivot?_def`, `firstPivot?_eq_one`), the iterated `k`-message `algorithm1`
-   formalizing Algorithm 3 (`\label{algo: matrix method}` in Appendix A.1,
-   `revised4_arxiv.tex:2130-2162`) with invariants, and the single-message specialization
-   `encodeSingleMessageHX` / `encodeSingleMessageHZ`.
+   formalizing Algorithm 3 (Appendix A.1, `revised4_arxiv.tex:2130-2162`) with invariants, and
+   the single-message specialization `encodeSingleMessageHX` / `encodeSingleMessageHZ`.
 3. Logical operators `mbqcLogicalZ` and `mbqcLogicalX`, stabilizer commutation, mutual
    anticommutation, non-membership in the stabilizer subgroup, and
    `stabilizerMinDist_le_msgDegree`.
@@ -54,6 +53,7 @@ open QuantumCode QuantumInformation PaperLib.QuantumInformation
 /-! ## Section 1: Graph-Message Parity-Check Matrices -/
 
 /-- The X-block `[I_n : 0_{n × k}]` of the `(n + k)`-qubit graph-message parity-check matrix. -/
+@[nolint defsWithUnderscore]
 def graphMessageHX (n k : ℕ) : Matrix (Fin n) (Fin (n + k)) (ZMod 2) :=
   Matrix.of fun i j ↦
     Fin.addCases (fun j' : Fin n ↦ if i = j' then (1 : ZMod 2) else 0) (fun _ : Fin k ↦ 0) j
@@ -75,6 +75,7 @@ theorem graphMessageHX_natAdd (n k : ℕ) (i : Fin n) (j : Fin k) :
   simp [graphMessageHX]
 
 /-- The Z-block `[A_cc : A_cm]` of the `(n + k)`-qubit graph-message parity-check matrix. -/
+@[nolint defsWithUnderscore]
 def graphMessageHZ {n k : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (Acm : Matrix (Fin n) (Fin k) (ZMod 2)) : Matrix (Fin n) (Fin (n + k)) (ZMod 2) :=
   Matrix.of fun i j ↦
@@ -131,6 +132,7 @@ theorem linearIndependent_graphMessage {n k : ℕ} (G : SimpleGraph (Fin n)) [De
   simpa [Prod.fst_sum, Finset.sum_apply, Matrix.row_apply, graphMessageHX_castAdd] using hfst
 
 /-- Single-message specialization (`k = 1`) of `graphMessageHX`. -/
+@[nolint defsWithUnderscore]
 def singleMsgHX (n : ℕ) : Matrix (Fin n) (Fin (n + 1)) (ZMod 2) := graphMessageHX n 1
 
 theorem singleMsgHX_def (n : ℕ) : singleMsgHX n = graphMessageHX n 1 := by rfl
@@ -146,6 +148,7 @@ theorem singleMsgHX_last (n : ℕ) (i : Fin n) : singleMsgHX n i (Fin.last n) = 
   exact graphMessageHX_natAdd n 1 i 0
 
 /-- Single-message specialization (`k = 1`) of `graphMessageHZ`. -/
+@[nolint defsWithUnderscore]
 def singleMsgHZ {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (cm : Fin n → ZMod 2) : Matrix (Fin n) (Fin (n + 1)) (ZMod 2) :=
   graphMessageHZ G (Matrix.of fun i _ ↦ cm i)
@@ -179,6 +182,7 @@ theorem linearIndependent_singleMsg {n : ℕ} (G : SimpleGraph (Fin n)) [Decidab
 /-! ## Section 2: Algorithm 3 and Algebraic Invariants -/
 
 /-- Returns the first row index `i` with `v i = 1`, matching the pivot search loop. -/
+@[nolint defsWithUnderscore]
 def firstPivot? {r : ℕ} (v : Fin r → ZMod 2) : Option (Fin r) :=
   (List.finRange r).find? fun i ↦ decide (v i = 1)
 
@@ -200,6 +204,7 @@ theorem exists_firstPivot?_of_exists {r : ℕ} {v : Fin r → ZMod 2} (h : ∃ i
 
 /-- Single elimination step on the X-block: add pivot row `p` modulo 2 to rows with `1` in the
 last Z-column, then drop row `p` and the last column. -/
+@[nolint defsWithUnderscore]
 def eliminateLastColHX {r c : ℕ} (HX HZ : Matrix (Fin (r + 1)) (Fin (c + 1)) (ZMod 2))
     (p : Fin (r + 1)) : Matrix (Fin r) (Fin c) (ZMod 2) :=
   Matrix.of fun i j ↦
@@ -223,6 +228,7 @@ theorem eliminateLastColHX_apply_ite {r c : ℕ}
 
 /-- Single elimination step on the Z-block: add pivot row `p` modulo 2 to rows with `1` in the
 last Z-column, then drop row `p` and the last column. -/
+@[nolint defsWithUnderscore]
 def eliminateLastColHZ {r c : ℕ} (HZ : Matrix (Fin (r + 1)) (Fin (c + 1)) (ZMod 2))
     (p : Fin (r + 1)) : Matrix (Fin r) (Fin c) (ZMod 2) :=
   Matrix.of fun i j ↦
@@ -332,6 +338,7 @@ theorem linearIndependent_eliminateLastCol {r c : ℕ}
   simpa [f] using hli f hsum (p.succAbove i)
 
 /-- Recursive elimination of `m` trailing message qubits from right to left. -/
+@[nolint defsWithUnderscore]
 def algorithm1Aux {n : ℕ} : ∀ (r m : ℕ),
     Matrix (Fin (r + m)) (Fin (n + m)) (ZMod 2) →
     Matrix (Fin (r + m)) (Fin (n + m)) (ZMod 2) →
@@ -348,6 +355,7 @@ theorem algorithm1Aux_zero {n r : ℕ} (HX HZ : Matrix (Fin r) (Fin n) (ZMod 2))
 
 /-- Iterated parity-check elimination transforming an `n × 2(n + k)` graph-message check pair
 into an `(n - k) × 2n` stabilizer parity-check pair. -/
+@[nolint defsWithUnderscore]
 def algorithm1 {n k : ℕ} (hk : k ≤ n) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (Acm : Matrix (Fin n) (Fin k) (ZMod 2)) :
     Option (Matrix (Fin (n - k)) (Fin n) (ZMod 2) × Matrix (Fin (n - k)) (Fin n) (ZMod 2)) :=
@@ -422,6 +430,7 @@ theorem algorithm1_sound {n k : ℕ} (hk : k ≤ n) (G : SimpleGraph (Fin n)) [D
   simpa [Nat.sub_sub_self hk] using hfr
 
 /-- Order-preserving bijection from `Fin (n - 1)` onto the indices of `Fin n` other than `piv`. -/
+@[nolint defsWithUnderscore]
 def skipPivot {n : ℕ} (piv : Fin n) (i : Fin (n - 1)) : Fin n :=
   ⟨if i.val < piv.val then i.val else i.val + 1, by
     split_ifs with h
@@ -444,6 +453,7 @@ theorem skipPivot_succ {n : ℕ} (piv : Fin (n + 1)) (i : Fin n) :
 
 /-- Single-message specialization of the X-block after eliminating message qubit with pivot `piv`.
 -/
+@[nolint defsWithUnderscore]
 def encodeSingleMessageHX {n : ℕ} (cm : Fin n → ZMod 2) (piv : Fin n) :
     Matrix (Fin (n - 1)) (Fin n) (ZMod 2) :=
   Matrix.of fun i j ↦
@@ -459,6 +469,7 @@ theorem encodeSingleMessageHX_apply {n : ℕ} (cm : Fin n → ZMod 2) (piv : Fin
 
 /-- Single-message specialization of the Z-block after eliminating message qubit with pivot `piv`.
 -/
+@[nolint defsWithUnderscore]
 def encodeSingleMessageHZ {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (cm : Fin n → ZMod 2) (piv : Fin n) : Matrix (Fin (n - 1)) (Fin n) (ZMod 2) :=
   Matrix.of fun i j ↦
@@ -531,6 +542,7 @@ theorem linearIndependent_encodeSingleMessage {n : ℕ} (G : SimpleGraph (Fin n)
 /-! ## Section 3: Logical Operators and Distance-Degree Condition -/
 
 /-- Logical `Z_l` operator `(0, cm)` acting as Pauli-`Z` on the message qubit's neighbors. -/
+@[nolint defsWithUnderscore]
 def mbqcLogicalZ {n : ℕ} (cm : Fin n → ZMod 2) : (Fin n → ZMod 2) × (Fin n → ZMod 2) := (0, cm)
 
 theorem mbqcLogicalZ_def {n : ℕ} (cm : Fin n → ZMod 2) : mbqcLogicalZ cm = (0, cm) := by rfl
@@ -542,6 +554,7 @@ theorem mbqcLogicalZ_fst {n : ℕ} (cm : Fin n → ZMod 2) : (mbqcLogicalZ cm).1
 theorem mbqcLogicalZ_snd {n : ℕ} (cm : Fin n → ZMod 2) : (mbqcLogicalZ cm).2 = cm := by rfl
 
 /-- Logical `X_l` operator obtained from the pivot row restricted to the `n` cluster qubits. -/
+@[nolint defsWithUnderscore]
 def mbqcLogicalX {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (piv : Fin n) :
     (Fin n → ZMod 2) × (Fin n → ZMod 2) :=
   (Pi.single piv 1, (G.adjMatrix (ZMod 2)).row piv)
@@ -558,6 +571,7 @@ theorem mbqcLogicalX_snd {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj
     (mbqcLogicalX G piv).2 = (G.adjMatrix (ZMod 2)).row piv := by rfl
 
 /-- Number of cluster qubits adjacent to the message qubit. -/
+@[nolint defsWithUnderscore]
 def msgDegree {n : ℕ} (cm : Fin n → ZMod 2) : ℕ :=
   (Finset.univ.filter fun i : Fin n ↦ cm i ≠ 0).card
 
@@ -647,11 +661,13 @@ theorem mbqcLogicalX_not_mem_checkRowSpace {n : ℕ} (G : SimpleGraph (Fin n)) [
   exact zero_ne_one (h0.symm.trans h1)
 
 /-- Pauli-group element representing the logical `Z_l` operator. -/
+@[nolint defsWithUnderscore]
 noncomputable def mbqcLogicalZPauli {n : ℕ} (cm : Fin n → ZMod 2) : Matrix.pauliGroup (Fin n) :=
   ⟨pauliHermUnitary (mbqcLogicalZ cm).1 (mbqcLogicalZ cm).2,
     pauliHermUnitary_mem_pauliGroup _ _⟩
 
 /-- Pauli-group element representing the logical `X_l` operator. -/
+@[nolint defsWithUnderscore]
 noncomputable def mbqcLogicalXPauli {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (piv : Fin n) : Matrix.pauliGroup (Fin n) :=
   ⟨pauliHermUnitary (mbqcLogicalX G piv).1 (mbqcLogicalX G piv).2,
@@ -712,6 +728,7 @@ theorem le_msgDegree_of_le_stabilizerMinDist {n d : ℕ} (G : SimpleGraph (Fin n
 /-! ## Section 4: Hilbert-Space Graph State and Appendix A -/
 
 /-- Product of Pauli-`Z` operators over a finite set of qubits `S`. -/
+@[nolint defsWithUnderscore]
 def finsetProdZ {N : ℕ} (S : Finset (Fin N)) : QubitSpace N →ₗ[ℂ] QubitSpace N :=
   diagBasisOp fun x ↦ ∏ k ∈ S, bitSpin (x k)
 
@@ -732,6 +749,7 @@ theorem finsetProdZ_insert {N : ℕ} {k : Fin N} {S : Finset (Fin N)} (hk : k �
   ext ψ x; simp [Finset.prod_insert hk, pauliZOp_apply, mul_assoc]
 
 /-- Product of controlled-Z gates `∏_{j ∈ S} CZ_{j, i}` incident to qubit `i`. -/
+@[nolint defsWithUnderscore]
 def finsetProdCZ {N : ℕ} (S : Finset (Fin N)) (i : Fin N) : QubitSpace N →ₗ[ℂ] QubitSpace N :=
   diagBasisOp fun x ↦ ∏ j ∈ S, if x j && x i then (-1 : ℝ) else 1
 
@@ -771,6 +789,7 @@ theorem appendixA_cz_equation {N : ℕ} (S : Finset (Fin N)) (i : Fin N) :
     exact Finset.prod_congr rfl fun j _ ↦ by cases x j <;> simp [bitSpin_false, bitSpin_true]
 
 /-- Upper-triangular directed edge set `{(a, b) | a < b ∧ G.Adj a b}` of a graph `G`. -/
+@[nolint defsWithUnderscore]
 def graphUpperEdges {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     Finset (Fin n × Fin n) :=
   Finset.univ.filter fun e ↦ e.1 < e.2 ∧ G.Adj e.1 e.2
@@ -779,6 +798,7 @@ theorem graphUpperEdges_def {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.
     graphUpperEdges G = Finset.univ.filter fun e ↦ e.1 < e.2 ∧ G.Adj e.1 e.2 := by rfl
 
 /-- Entangling unitary `U_G = ∏_{a < b, (a,b) ∈ E} CZ_{a, b}` preparing a graph state. -/
+@[nolint defsWithUnderscore]
 def graphCZOp {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     QubitSpace n →ₗ[ℂ] QubitSpace n :=
   diagBasisOp fun x ↦ ∏ e ∈ graphUpperEdges G, if x e.1 && x e.2 then (-1 : ℝ) else 1
@@ -818,6 +838,7 @@ theorem norm_finsetProdZ {N : ℕ} (S : Finset (Fin N)) (ψ : QubitSpace N) :
   exact Finset.prod_eq_one fun k _ ↦ by cases x k <;> simp [bitSpin_false, bitSpin_true]
 
 /-- The graph state `|G⟩ = U_G |+⟩^{⊗ n}` associated with a simple graph `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def graphState {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     QubitSpace n :=
   graphCZOp G (plusState (n := n))
@@ -925,6 +946,7 @@ theorem graphState_stabilizer_eq {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableR
 
 /-- Coordinate vector of `graphState G` on `(Fin n → ZMod 2) → ℂ`, bridging `QubitSpace n`
 with `Matrix.pauliHermOp` and `stabilizerCodespace`. -/
+@[nolint defsWithUnderscore]
 noncomputable def graphStateVec {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     (Fin n → ZMod 2) → ℂ :=
   fun y ↦ (graphState G).ofLp (fun i ↦ decide (y i ≠ 0))
@@ -1020,6 +1042,7 @@ theorem pauliHermOp_graphMessage_mulVec_graphStateVec {n : ℕ} (G : SimpleGraph
 
 /-- Appends a single-qubit state `φ : Bool → ℂ` as the `(n + 1)`-th qubit of `ψ : QubitSpace n`.
 -/
+@[nolint defsWithUnderscore]
 def appendQubit {n : ℕ} (ψ : QubitSpace n) (φ : Bool → ℂ) : QubitSpace (n + 1) :=
   WithLp.toLp 2 (fun x : Fin (n + 1) → Bool ↦ ψ.ofLp (x ∘ Fin.castSucc) * φ (x (Fin.last n)))
 
@@ -1043,6 +1066,7 @@ theorem norm_sq_appendQubit {n : ℕ} (ψ : QubitSpace n) (φ : Bool → ℂ) :
   simp_rw [hcast, Fin.snoc_last, ← mul_add, ← Finset.sum_mul, add_comm (‖φ true‖ ^ 2)]
 
 /-- Single-qubit message state `|φ_m⟩ = α|0⟩ + β|1⟩`. -/
+@[nolint defsWithUnderscore]
 def msgQubit (α β : ℂ) : Bool → ℂ := fun b ↦ if b then β else α
 
 @[simp] theorem msgQubit_false (α β : ℂ) : msgQubit α β false = α := by rfl
@@ -1050,6 +1074,7 @@ def msgQubit (α β : ℂ) : Bool → ℂ := fun b ↦ if b then β else α
 
 /-- The `(n + 1)`-vertex simple graph obtained by attaching a message vertex `Fin.last n`
 to the cluster graph `G` with adjacency vector `cm : Fin n → ZMod 2`. -/
+@[nolint defsWithUnderscore]
 def graphWithMessage {n : ℕ} (G : SimpleGraph (Fin n)) (cm : Fin n → ZMod 2) :
     SimpleGraph (Fin (n + 1)) where
   Adj u v :=
@@ -1084,6 +1109,7 @@ theorem graphWithMessage_adj_last_last {n : ℕ} (G : SimpleGraph (Fin n))
     (cm : Fin n → ZMod 2) : ¬ (graphWithMessage G cm).Adj (Fin.last n) (Fin.last n) := by
   simp [graphWithMessage]
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelGraphWithMessage {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (cm : Fin n → ZMod 2) : DecidableRel (graphWithMessage G cm).Adj := fun u v ↦
   Fin.lastCases
@@ -1097,6 +1123,7 @@ instance instDecidableRelGraphWithMessage {n : ℕ} (G : SimpleGraph (Fin n)) [D
 
 /-- Entangled `(n + 1)`-qubit graph-message state prepared by applying all cluster and
 message controlled-Z gates to `|+⟩^{⊗ n} ⊗ |φ_m⟩`. -/
+@[nolint defsWithUnderscore]
 noncomputable def graphMessageState {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (cm : Fin n → ZMod 2) (α β : ℂ) : QubitSpace (n + 1) :=
   graphCZOp (graphWithMessage G cm) (appendQubit (plusState (n := n)) (msgQubit α β))
@@ -1188,6 +1215,7 @@ theorem isNormalizedState_graphMessageState {n : ℕ} (G : SimpleGraph (Fin n)) 
 
 /-- Post-measurement encoded state `α |G⟩ + (-1)^p β (∏_{k ∈ N_m} Z_k |G⟩)` for X-basis outcome
 `p : Bool` (`false` for `|+⟩`, `true` for `|-⟩`). -/
+@[nolint defsWithUnderscore]
 noncomputable def mbqcEncodedState {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (cm : Fin n → ZMod 2) (α β : ℂ) (p : Bool) : QubitSpace n :=
   α • graphState G +
@@ -1235,6 +1263,7 @@ theorem appendixA_hadamard_x_expansion {n : ℕ} (G : SimpleGraph (Fin n)) [Deci
         (graphState G)).ofLp (x ∘ Fin.castSucc)) * hsq.symm
 
 /-- Literal half-normalized X-basis expression using `/ 2` instead of `1 / √2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def appendixALiteralHalfState {n : ℕ} (G : SimpleGraph (Fin n))
     [DecidableRel G.Adj] (cm : Fin n → ZMod 2) (α β : ℂ) : QubitSpace (n + 1) :=
   ((1 / 2 : ℝ) : ℂ) •

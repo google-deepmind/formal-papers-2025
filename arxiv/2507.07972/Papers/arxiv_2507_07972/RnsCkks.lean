@@ -3,27 +3,33 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Karthik Garimella, Austin Ebel, Brandon
    Reagen, "EinHops: Einsum Notation for Expressive Homomorphic Operations on RNS-CKKS Tensors",
-   arXiv:2507.07972, https://arxiv.org/abs/2507.07972. Original paper copyright (c) 2025 the
+   arXiv:2507.07972v1, https://arxiv.org/abs/2507.07972. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Analysis.SpecialFunctions.Complex.Log
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.Defs
 
 import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Order.Round
+import Mathlib.Algebra.Polynomial.Div
 import Mathlib.Algebra.Polynomial.RingDivision
+import Mathlib.Analysis.Complex.Norm
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Data.Nat.GCD.BigOperators
+import Mathlib.Data.ZMod.ValMinAbs
 import Mathlib.LinearAlgebra.Lagrange
 import Mathlib.RingTheory.Ideal.Quotient.Operations
+import Mathlib.Tactic.Linter.Style
 
 /-!
-# RNS-CKKS Algebraic Foundations (Section 2.1 of `arXiv:2507.07972`)
+# RNS-CKKS Algebraic Foundations (Section 2.1 of `arXiv:2507.07972v1`)
 
 This module formalizes the ring-theoretic foundations of the RNS-CKKS homomorphic encryption
 scheme presented in Section 2.1 (`main.tex`, lines 212–246):
@@ -31,13 +37,18 @@ scheme presented in Section 2.1 (`main.tex`, lines 212–246):
 - The negacyclic polynomial quotient ring `R_Q = (ZMod Q)[X] / (X^N + 1)` (`CkksRing Q N`).
 - Ciphertext pairs `ct = (b(X), a(X)) ∈ R_Q × R_Q`, RLWE encryption
   `b(X) = -a(X) * s(X) + m(X) + e(X)`, decryption `m'(X) = b(X) + a(X) * s(X) = m(X) + e(X)`,
-  homomorphic addition, plaintext-ciphertext scaling, and degree-2 ciphertext multiplication.
-- Canonical slot decoding as a ring homomorphism from `K[X] / (X^N + 1)` to `Fin S → K` via
-  evaluation at roots of `X^N + 1`, proving SIMD addition/multiplication preservation and
-  surjectivity (interpolating any `N / 2`-slot complex vector at odd `2N`-th roots of unity).
+  homomorphic addition, plaintext-ciphertext scaling, degree-2 ciphertext multiplication, and
+  key-switched relinearization (`ckksRelinearize`, `ckksDecrypt_relinearize`).
+- Ring-level Galois automorphisms `X ↦ X^g` for odd `g` (`negacyclicGalois`) and key-switched
+  ciphertext rotation (`CkksCiphertext.galoisRotate`, `ckksDecrypt_galoisRotate`).
+- Canonical slot decoding: complex decoding homomorphism (`slotDecodeHom`), real-coefficient
+  canonical embedding ring isomorphism `ℝ[X]/(X^(2M) + 1) ≃+* (Fin M → ℂ)` (`realSlotEquiv`,
+  `ckksRealCanonicalEquiv`), and `Δ`-scaled integer rounding/encoding (`ckksEncodeInt`,
+  `ckksDecodeScaled_encodeInt_error`).
 - Residue Number System (RNS) decomposition via the Chinese Remainder Theorem, lifting
-  `ZMod Q_L ≃+* ∀ i, ZMod (q i)` to `R_{Q_L} ≃+* ∀ i, R_{q_i}`, together with level-dropping
-  modulus projection `R_{Q_{l+1}} →+* R_{Q_l}`.
+  `ZMod Q_L ≃+* ∀ i, ZMod (q i)` to `R_{Q_L} ≃+* ∀ i, R_{q_i}`, approximate CKKS rescaling
+  (`ckksRescaleInt`, `ckksRescaleIntMod`, `ckksDecodeScaled_rescaleInt_error`), and exact
+  level-dropping modulus projection `R_{Q_{l+1}} →+* R_{Q_l}`.
 
 All theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -185,6 +196,60 @@ public theorem ckksQuadDecrypt_mulRaw_encrypt {R : Type*} [CommRing R]
       (m₁ + e₁) * (m₂ + e₂) := by
   rw [ckksQuadDecrypt_mulRaw, ckksDecrypt_encrypt, ckksDecrypt_encrypt]
 
+/-- Relinearization of a degree-2 ciphertext `(c₀, c₁, c₂)` using a gadget-decomposed
+relinearization key `evk : Fin L → CkksCiphertext R` (`main.tex:240`).
+For `L = 1` with `decomp 0 = qct.c₂` and `B 0 = 1`, this is direct relinearization;
+in general `∑ i, decomp i * B i = qct.c₂` reduces noise growth. -/
+public def ckksRelinearize {R : Type*} [CommRing R] {L : ℕ}
+    (qct : CkksQuadCiphertext R) (decomp : Fin L → R)
+    (evk : Fin L → CkksCiphertext R) : CkksCiphertext R :=
+  ⟨qct.c₀ + ∑ i : Fin L, decomp i * (evk i).b,
+   qct.c₁ + ∑ i : Fin L, decomp i * (evk i).a⟩
+
+/-- Decryption of a relinearized degree-2 ciphertext recovers `ckksQuadDecrypt s qct` plus
+the key-switching noise `∑ i, decomp i * e_evk i` (`main.tex:240`). -/
+public theorem ckksDecrypt_relinearize {R : Type*} [CommRing R] {L : ℕ}
+    (s : R) (qct : CkksQuadCiphertext R) (decomp B e_evk : Fin L → R)
+    (evk : Fin L → CkksCiphertext R)
+    (hdecomp : ∑ i : Fin L, decomp i * B i = qct.c₂)
+    (hevk : ∀ i : Fin L, ckksDecrypt s (evk i) = B i * s ^ 2 + e_evk i) :
+    ckksDecrypt s (ckksRelinearize qct decomp evk) =
+      ckksQuadDecrypt s qct + ∑ i : Fin L, decomp i * e_evk i := by
+  have hsum : (∑ i : Fin L, decomp i * (evk i).b) + (∑ i : Fin L, decomp i * (evk i).a) * s =
+      ∑ i : Fin L, decomp i * (B i * s ^ 2 + e_evk i) := by
+    rw [Finset.sum_mul, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have hi := hevk i
+    unfold ckksDecrypt at hi
+    calc decomp i * (evk i).b + decomp i * (evk i).a * s
+        = decomp i * ((evk i).b + (evk i).a * s) := by ring
+      _ = decomp i * (B i * s ^ 2 + e_evk i) := by rw [hi]
+  calc ckksDecrypt s (ckksRelinearize qct decomp evk)
+      = qct.c₀ + qct.c₁ * s +
+          ((∑ i : Fin L, decomp i * (evk i).b) + (∑ i : Fin L, decomp i * (evk i).a) * s) := by
+        unfold ckksDecrypt ckksRelinearize
+        ring
+    _ = qct.c₀ + qct.c₁ * s + ∑ i : Fin L, decomp i * (B i * s ^ 2 + e_evk i) := by rw [hsum]
+    _ = qct.c₀ + qct.c₁ * s + (∑ i : Fin L, decomp i * B i) * s ^ 2 +
+          ∑ i : Fin L, decomp i * e_evk i := by
+        simp only [mul_add, Finset.sum_add_distrib, ← mul_assoc, ← Finset.sum_mul]
+        ring
+    _ = ckksQuadDecrypt s qct + ∑ i : Fin L, decomp i * e_evk i := by
+        rw [hdecomp]
+        rfl
+
+/-- End-to-end relinearized homomorphic multiplication of two fresh ciphertexts (`main.tex:240`). -/
+public theorem ckksDecrypt_mulRelin_encrypt {R : Type*} [CommRing R] {L : ℕ}
+    (s a₁ a₂ m₁ m₂ e₁ e₂ : R) (decomp B e_evk : Fin L → R)
+    (evk : Fin L → CkksCiphertext R)
+    (hdecomp : ∑ i : Fin L, decomp i * B i =
+      ((ckksEncrypt s a₁ m₁ e₁).mulRaw (ckksEncrypt s a₂ m₂ e₂)).c₂)
+    (hevk : ∀ i : Fin L, ckksDecrypt s (evk i) = B i * s ^ 2 + e_evk i) :
+    ckksDecrypt s (ckksRelinearize ((ckksEncrypt s a₁ m₁ e₁).mulRaw (ckksEncrypt s a₂ m₂ e₂))
+        decomp evk) =
+      (m₁ + e₁) * (m₂ + e₂) + ∑ i : Fin L, decomp i * e_evk i := by
+  rw [ckksDecrypt_relinearize s _ decomp B e_evk evk hdecomp hevk, ckksQuadDecrypt_mulRaw_encrypt]
+
 /-! ### Canonical Slot Encoding and SIMD Homomorphism (`main.tex:227-228, 240`) -/
 
 /-- Canonical slot decoding homomorphism from `K[X] / (X^N + 1)` to `Fin S → K`, evaluating a
@@ -320,6 +385,732 @@ public theorem ckksComplexDecode_surjective {N : ℕ} (hN : N ≠ 0) :
       (slotDecodeHom (ckksComplexRoots N (N / 2)) (ckksComplexRoots_pow_add_one hN)) :=
   slotDecodeHom_surjective (ckksComplexRoots N (N / 2)) (ckksComplexRoots_pow_add_one hN)
     (ckksComplexRoots_injective (Nat.div_le_self N 2))
+
+/-! ### Real-Coefficient Canonical Embedding Isomorphism & Δ-Scaling (`main.tex:227-228`) -/
+
+/-- Canonical ring map `ℝ[X]/(X^N + 1) →+* ℂ[X]/(X^N + 1)`. -/
+public noncomputable def realToComplexQuot (N : ℕ) :
+    NegacyclicRing ℝ N →+* NegacyclicRing ℂ N :=
+  Ideal.Quotient.lift (negacyclicIdeal ℝ N)
+    ((Ideal.Quotient.mk (negacyclicIdeal ℂ N)).comp (Polynomial.mapRingHom (algebraMap ℝ ℂ)))
+    (by
+      intro p hp
+      rw [negacyclicIdeal, Ideal.mem_span_singleton] at hp
+      rcases hp with ⟨q, rfl⟩
+      simp only [RingHom.coe_comp, Function.comp_apply, Polynomial.coe_mapRingHom,
+        Polynomial.map_mul, Polynomial.map_add, Polynomial.map_pow, Polynomial.map_X,
+        Polynomial.map_one]
+      have hmem : (X : ℂ[X]) ^ N + 1 ∈ negacyclicIdeal ℂ N :=
+        Ideal.subset_span (Set.mem_singleton _)
+      rw [map_mul, Ideal.Quotient.eq_zero_iff_mem.mpr hmem, zero_mul])
+
+/-- Real-coefficient canonical slot decoding homomorphism `ℝ[X]/(X^(2M) + 1) →+* (Fin M → ℂ)`
+evaluating a real plaintext polynomial at `M` conjugate-distinct roots `ζ j` of `X^(2M) + 1`
+(`main.tex:227`). -/
+public noncomputable def realSlotDecodeHom {M : ℕ} (ζ : Fin M → ℂ)
+    (hroot : ∀ j, ζ j ^ (2 * M) + 1 = 0) :
+    NegacyclicRing ℝ (2 * M) →+* (Fin M → ℂ) :=
+  (slotDecodeHom ζ hroot).comp (realToComplexQuot (2 * M))
+
+@[simp]
+public theorem realSlotDecodeHom_mk {M : ℕ} (ζ : Fin M → ℂ)
+    (hroot : ∀ j, ζ j ^ (2 * M) + 1 = 0) (p : ℝ[X]) (j : Fin M) :
+    realSlotDecodeHom ζ hroot (Ideal.Quotient.mk (negacyclicIdeal ℝ (2 * M)) p) j =
+      (p.map (algebraMap ℝ ℂ)).eval (ζ j) := by
+  rfl
+
+private noncomputable def conjPoly (p : ℂ[X]) : ℂ[X] :=
+  p.map (starRingEnd ℂ)
+
+private noncomputable def rePoly (p : ℂ[X]) : ℝ[X] :=
+  ∑ k ∈ Finset.range (p.natDegree + 1), Polynomial.monomial k (p.coeff k).re
+
+private theorem conjPoly_eval (p : ℂ[X]) (z : ℂ) :
+    (conjPoly p).eval z = star (p.eval (star z)) := by
+  unfold conjPoly
+  rw [Polynomial.eval_map, Polynomial.eval₂_eq_sum_range, Polynomial.eval_eq_sum_range]
+  rw [star_sum]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  simp only [starRingEnd_apply, star_mul, star_pow, star_star, mul_comm]
+
+private theorem map_rePoly_of_conj (p : ℂ[X]) (hp : conjPoly p = p) :
+    (rePoly p).map (algebraMap ℝ ℂ) = p := by
+  ext k
+  rw [Polynomial.coeff_map]
+  have hsum : (rePoly p).coeff k =
+      ∑ j ∈ Finset.range (p.natDegree + 1), if j = k then (p.coeff j).re else 0 := by
+    unfold rePoly
+    rw [← Polynomial.lcoeff_apply, map_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [Polynomial.lcoeff_apply, Polynomial.coeff_monomial]
+    exact Finsupp.single_apply
+  rw [hsum]
+  by_cases hk : k < p.natDegree + 1
+  · rw [Finset.sum_eq_single k]
+    · simp only [↓reduceIte]
+      have hc := congr_arg (fun q : ℂ[X] ↦ q.coeff k) hp
+      rw [conjPoly, Polynomial.coeff_map] at hc
+      have him : (p.coeff k).im = 0 := Complex.conj_eq_iff_im.mp hc
+      exact Complex.ext rfl (by change ((p.coeff k).re : ℂ).im = (p.coeff k).im; simp [him])
+    · intro j _ hjk
+      rw [ite_eq_right_iff]
+      intro heq
+      exact absurd heq hjk
+    · intro hkn
+      exact absurd (Finset.mem_range.mpr hk) hkn
+  · rw [Finset.sum_eq_zero]
+    · have h0 : p.coeff k = 0 :=
+        Polynomial.coeff_eq_zero_of_natDegree_lt (Nat.lt_of_succ_le (not_lt.mp hk))
+      rw [h0, map_zero]
+    · intro j hj
+      have hlt : j < k := lt_of_lt_of_le (Finset.mem_range.mp hj) (not_lt.mp hk)
+      rw [ite_eq_right_iff]
+      intro heq
+      exact absurd heq (ne_of_lt hlt)
+
+private theorem poly_eq_zero_of_roots_card_lt {p : ℂ[X]} {ι : Type*} [Fintype ι]
+    (nodes : ι → ℂ) (hinj : Function.Injective nodes) (hdeg : p.natDegree < Fintype.card ι)
+    (hroots : ∀ x : ι, p.eval (nodes x) = 0) : p = 0 := by
+  by_contra hp0
+  have hsub : Finset.univ.image nodes ⊆ p.roots.toFinset := by
+    intro z hz
+    rcases Finset.mem_image.mp hz with ⟨x, _, rfl⟩
+    exact Multiset.mem_toFinset.mpr ((Polynomial.mem_roots hp0).mpr (hroots x))
+  have hcard1 : Fintype.card ι ≤ p.roots.toFinset.card := by
+    rw [← Finset.card_univ, ← Finset.card_image_of_injective Finset.univ hinj]
+    exact Finset.card_le_card hsub
+  have hcard2 : p.roots.toFinset.card ≤ p.natDegree :=
+    le_trans (Multiset.toFinset_card_le _) (Polynomial.card_roots' p)
+  omega
+
+/-- Over `ℝ`, evaluation at `M` roots `ζ j` whose `2 * M` points `{ζ j, star (ζ j)}` are
+distinct roots of `X^(2M) + 1` is a ring isomorphism `ℝ[X] / (X^(2M) + 1) ≃+* (Fin M → ℂ)`
+(`main.tex:227`). -/
+public theorem realSlotDecodeHom_bijective {M : ℕ} (hM : 0 < M) (ζ : Fin M → ℂ)
+    (hroot : ∀ j, ζ j ^ (2 * M) + 1 = 0)
+    (hdist : Function.Injective (Sum.elim ζ (fun j ↦ star (ζ j)))) :
+    Function.Bijective (realSlotDecodeHom ζ hroot) := by
+  let nodes : Fin M ⊕ Fin M → ℂ := Sum.elim ζ (fun j ↦ star (ζ j))
+  have hnodes_root : ∀ x, nodes x ^ (2 * M) + 1 = 0 := by
+    rintro (j | j)
+    · exact hroot j
+    · change (star (ζ j)) ^ (2 * M) + 1 = 0
+      rw [← star_pow, ← star_one, ← star_add, hroot j, star_zero]
+  constructor
+  · rw [injective_iff_map_eq_zero]
+    intro x hx
+    obtain ⟨q, rfl⟩ := Ideal.Quotient.mk_surjective x
+    let d : ℝ[X] := (X : ℝ[X]) ^ (2 * M) + 1
+    have hd : d.Monic := Polynomial.monic_X_pow_add_C 1 (by omega)
+    let r : ℝ[X] := q %ₘ d
+    have hrdeg : r.natDegree < 2 * M := by
+      have hdeg := Polynomial.degree_modByMonic_lt q hd
+      have hdd : d.degree = (2 * M : ℕ) := Polynomial.degree_X_pow_add_C (by omega) 1
+      rw [hdd] at hdeg
+      by_cases hr0 : r = 0
+      · rw [hr0, Polynomial.natDegree_zero]; omega
+      · rw [Polynomial.degree_eq_natDegree hr0] at hdeg
+        exact WithBot.coe_lt_coe.mp hdeg
+    let rC : ℂ[X] := r.map (algebraMap ℝ ℂ)
+    have hrCdeg : rC.natDegree < Fintype.card (Fin M ⊕ Fin M) := by
+      have hcard : Fintype.card (Fin M ⊕ Fin M) = 2 * M := by
+        rw [Fintype.card_sum, Fintype.card_fin]; omega
+      rw [hcard]
+      exact lt_of_le_of_lt Polynomial.natDegree_map_le hrdeg
+    have hrCroots : ∀ y : Fin M ⊕ Fin M, rC.eval (nodes y) = 0 := by
+      intro y
+      have hdiv : q = r + d * (q /ₘ d) := (Polynomial.modByMonic_add_div q d).symm
+      have hmap := congr_arg (Polynomial.map (algebraMap ℝ ℂ)) hdiv
+      have hqeval : (q.map (algebraMap ℝ ℂ)).eval (nodes y) = 0 := by
+        rcases y with j | j
+        · exact congr_fun hx j
+        · change (q.map (algebraMap ℝ ℂ)).eval (star (ζ j)) = 0
+          have hconj : conjPoly (q.map (algebraMap ℝ ℂ)) = q.map (algebraMap ℝ ℂ) := by
+            unfold conjPoly
+            rw [Polynomial.map_map]
+            congr 1
+            ext t
+            change (starRingEnd ℂ) (t : ℂ) = (t : ℂ)
+            exact Complex.conj_ofReal t
+          have hev := conjPoly_eval (q.map (algebraMap ℝ ℂ)) (ζ j)
+          rw [hconj] at hev
+          have h0 : (q.map (algebraMap ℝ ℂ)).eval (ζ j) = 0 := congr_fun hx j
+          rw [h0] at hev
+          exact star_eq_zero.mp hev.symm
+      have hdmap : d.map (algebraMap ℝ ℂ) = (X : ℂ[X]) ^ (2 * M) + 1 := by
+        simp only [d, Polynomial.map_add, Polynomial.map_pow, Polynomial.map_X, Polynomial.map_one]
+      have hev := congr_arg (Polynomial.eval (nodes y)) hmap
+      rw [Polynomial.map_add, Polynomial.map_mul, hdmap, Polynomial.eval_add, Polynomial.eval_mul,
+        Polynomial.eval_add, Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_one,
+        hnodes_root y, zero_mul, add_zero] at hev
+      exact hev.symm.trans hqeval
+    have hrC0 : rC = 0 := poly_eq_zero_of_roots_card_lt nodes hdist hrCdeg hrCroots
+    have hr0 : r = 0 := Polynomial.map_injective (algebraMap ℝ ℂ) Complex.ofReal_injective
+      (by simpa only [rC, Polynomial.map_zero] using hrC0)
+    have hqmem : q ∈ negacyclicIdeal ℝ (2 * M) := by
+      rw [negacyclicIdeal, Ideal.mem_span_singleton]
+      refine ⟨q /ₘ d, ?_⟩
+      have hdiv : q = r + d * (q /ₘ d) := (Polynomial.modByMonic_add_div q d).symm
+      rw [hr0, zero_add] at hdiv
+      exact hdiv
+    exact Ideal.Quotient.eq_zero_iff_mem.mpr hqmem
+  · intro v
+    classical
+    let w : Fin M ⊕ Fin M → ℂ := Sum.elim v (fun j ↦ star (v j))
+    let p : ℂ[X] := Lagrange.interpolate Finset.univ nodes w
+    have hcard : Fintype.card (Fin M ⊕ Fin M) = 2 * M := by
+      rw [Fintype.card_sum, Fintype.card_fin]; omega
+    have hpdeg : p.natDegree < Fintype.card (Fin M ⊕ Fin M) := by
+      have hd := Lagrange.degree_interpolate_lt w
+        (fun x _ y _ h ↦ hdist h) (s := Finset.univ)
+      rw [Finset.card_univ] at hd
+      by_cases hp0 : p = 0
+      · rw [hp0, Polynomial.natDegree_zero, hcard]; omega
+      · rw [Polynomial.degree_eq_natDegree hp0] at hd
+        exact WithBot.coe_lt_coe.mp hd
+    have hconj_deg : (conjPoly p - p).natDegree < Fintype.card (Fin M ⊕ Fin M) :=
+      lt_of_le_of_lt (Polynomial.natDegree_sub_le _ _)
+        (max_lt (lt_of_le_of_lt Polynomial.natDegree_map_le hpdeg) hpdeg)
+    have hconj_eq : conjPoly p = p := by
+      rw [← sub_eq_zero]
+      refine poly_eq_zero_of_roots_card_lt nodes hdist hconj_deg fun y ↦ ?_
+      rw [Polynomial.eval_sub, sub_eq_zero, conjPoly_eval]
+      rcases y with j | j
+      · have h1 : p.eval (star (ζ j)) = star (v j) := by
+          change p.eval (nodes (Sum.inr j)) = w (Sum.inr j)
+          exact Lagrange.eval_interpolate_at_node w (fun _ _ _ _ h ↦ hdist h) (Finset.mem_univ _)
+        have h2 : p.eval (ζ j) = v j := by
+          change p.eval (nodes (Sum.inl j)) = w (Sum.inl j)
+          exact Lagrange.eval_interpolate_at_node w (fun _ _ _ _ h ↦ hdist h) (Finset.mem_univ _)
+        change star (p.eval (star (ζ j))) = p.eval (ζ j)
+        rw [h1, star_star, h2]
+      · have h1 : p.eval (ζ j) = v j := by
+          change p.eval (nodes (Sum.inl j)) = w (Sum.inl j)
+          exact Lagrange.eval_interpolate_at_node w (fun _ _ _ _ h ↦ hdist h) (Finset.mem_univ _)
+        have h2 : p.eval (star (ζ j)) = star (v j) := by
+          change p.eval (nodes (Sum.inr j)) = w (Sum.inr j)
+          exact Lagrange.eval_interpolate_at_node w (fun _ _ _ _ h ↦ hdist h) (Finset.mem_univ _)
+        change star (p.eval (star (star (ζ j)))) = p.eval (star (ζ j))
+        rw [star_star, h1, h2]
+    refine ⟨Ideal.Quotient.mk (negacyclicIdeal ℝ (2 * M)) (rePoly p), ?_⟩
+    ext j
+    rw [realSlotDecodeHom_mk, map_rePoly_of_conj p hconj_eq]
+    change p.eval (nodes (Sum.inl j)) = w (Sum.inl j)
+    exact Lagrange.eval_interpolate_at_node w (fun _ _ _ _ h ↦ hdist h) (Finset.mem_univ _)
+
+/-- Canonical real-coefficient ring isomorphism `ℝ[X]/(X^(2M) + 1) ≃+* (Fin M → ℂ)`
+(`main.tex:227`). -/
+public noncomputable def realSlotEquiv {M : ℕ} (hM : 0 < M) (ζ : Fin M → ℂ)
+    (hroot : ∀ j, ζ j ^ (2 * M) + 1 = 0)
+    (hdist : Function.Injective (Sum.elim ζ (fun j ↦ star (ζ j)))) :
+    NegacyclicRing ℝ (2 * M) ≃+* (Fin M → ℂ) :=
+  RingEquiv.ofBijective (realSlotDecodeHom ζ hroot)
+    (realSlotDecodeHom_bijective hM ζ hroot hdist)
+
+/-- Applying `realSlotEquiv` agrees with `realSlotDecodeHom`. -/
+public theorem realSlotEquiv_apply {M : ℕ} (hM : 0 < M) (ζ : Fin M → ℂ)
+    (hroot : ∀ j, ζ j ^ (2 * M) + 1 = 0)
+    (hdist : Function.Injective (Sum.elim ζ (fun j ↦ star (ζ j))))
+    (p : NegacyclicRing ℝ (2 * M)) :
+    realSlotEquiv hM ζ hroot hdist p = realSlotDecodeHom ζ hroot p := by
+  rfl
+
+/-- The `2 * M` roots `{ckksComplexRoots (2*M) M j, star (ckksComplexRoots (2*M) M j)}` are
+pairwise distinct. -/
+public theorem ckksComplexRoots_distinct (M : ℕ) :
+    Function.Injective
+      (Sum.elim (ckksComplexRoots (2 * M) M) (fun j ↦ star (ckksComplexRoots (2 * M) M j))) := by
+  let idx : Fin M ⊕ Fin M → Fin (2 * M) :=
+    Sum.elim (fun j ↦ ⟨j.val, by omega⟩) (fun j ↦ ⟨2 * M - 1 - j.val, by omega⟩)
+  have hidx_inj : Function.Injective idx := by
+    rintro (a | a) (b | b) h <;> simp only [idx, Sum.elim_inl, Sum.elim_inr, Fin.mk.injEq] at h
+    · exact congr_arg Sum.inl (Fin.ext h)
+    · exfalso; omega
+    · exfalso; omega
+    · exact congr_arg Sum.inr (Fin.ext (by omega))
+  have hlink : ∀ x : Fin M ⊕ Fin M,
+      Sum.elim (ckksComplexRoots (2 * M) M)
+        (fun j ↦ star (ckksComplexRoots (2 * M) M j)) x =
+      ckksComplexRoots (2 * M) (2 * M) (idx x) := by
+    rintro (j | j)
+    · rfl
+    · simp only [Sum.elim_inr, idx, ckksComplexRoots]
+      rw [Complex.star_def, ← Complex.exp_conj]
+      rw [Complex.exp_eq_exp_iff_exists_int]
+      refine ⟨-1, ?_⟩
+      have hM0 : (M : ℂ) ≠ 0 := by
+        intro h
+        have : M = 0 := Nat.cast_eq_zero.mp h
+        subst this
+        exact Fin.elim0 j
+      have hcast : ((2 * M - 1 - j.val : ℕ) : ℂ) = 2 * (M : ℂ) - 1 - (j.val : ℂ) := by
+        have hle : 1 + j.val ≤ 2 * M := by omega
+        have h1 : 2 * M - 1 - j.val = 2 * M - (1 + j.val) := by omega
+        rw [h1, Nat.cast_sub hle, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_add, Nat.cast_one]
+        ring
+      simp only [map_div₀, map_mul, Complex.conj_ofReal, Complex.conj_I, map_add,
+        Complex.conj_natCast, map_ofNat, map_one, hcast, Int.cast_neg, Int.cast_one,
+        Nat.cast_mul, Nat.cast_ofNat]
+      field_simp [hM0]
+      ring
+  intro x y hxy
+  rw [hlink x, hlink y] at hxy
+  exact hidx_inj (ckksComplexRoots_injective (le_refl (2 * M)) hxy)
+
+/-- CKKS real-coefficient canonical embedding ring isomorphism
+`ℝ[X]/(X^(2M) + 1) ≃+* (Fin M → ℂ)` at `ckksComplexRoots (2*M) M` (`main.tex:227`). -/
+public noncomputable def ckksRealCanonicalEquiv {M : ℕ} (hM : 0 < M) :
+    NegacyclicRing ℝ (2 * M) ≃+* (Fin M → ℂ) :=
+  realSlotEquiv hM (ckksComplexRoots (2 * M) M)
+    (ckksComplexRoots_pow_add_one (by omega)) (ckksComplexRoots_distinct M)
+
+/-- Canonical degree-`< 2 * M` real polynomial representative of a slot vector `v : Fin M → ℂ`. -/
+public noncomputable def realCanonicalPoly {M : ℕ} (hM : 0 < M) (ζ : Fin M → ℂ)
+    (hroot : ∀ j, ζ j ^ (2 * M) + 1 = 0)
+    (hdist : Function.Injective (Sum.elim ζ (fun j ↦ star (ζ j))))
+    (v : Fin M → ℂ) : ℝ[X] :=
+  Quotient.out ((realSlotEquiv hM ζ hroot hdist).symm v) %ₘ ((X : ℝ[X]) ^ (2 * M) + 1)
+
+/-- `realCanonicalPoly` has degree strictly less than `2 * M` and decodes to `v`. -/
+public theorem realCanonicalPoly_spec {M : ℕ} (hM : 0 < M) (ζ : Fin M → ℂ)
+    (hroot : ∀ j, ζ j ^ (2 * M) + 1 = 0)
+    (hdist : Function.Injective (Sum.elim ζ (fun j ↦ star (ζ j))))
+    (v : Fin M → ℂ) :
+    (realCanonicalPoly hM ζ hroot hdist v).natDegree < 2 * M ∧
+      realSlotDecodeHom ζ hroot
+        (Ideal.Quotient.mk (negacyclicIdeal ℝ (2 * M))
+          (realCanonicalPoly hM ζ hroot hdist v)) = v := by
+  let d : ℝ[X] := (X : ℝ[X]) ^ (2 * M) + 1
+  have hd : d.Monic := Polynomial.monic_X_pow_add_C 1 (by omega)
+  let q := Quotient.out ((realSlotEquiv hM ζ hroot hdist).symm v)
+  have hdeg : (q %ₘ d).natDegree < 2 * M := by
+    have h1 := Polynomial.degree_modByMonic_lt q hd
+    have h2 : d.degree = (2 * M : ℕ) := Polynomial.degree_X_pow_add_C (by omega) 1
+    rw [h2] at h1
+    by_cases h0 : q %ₘ d = 0
+    · rw [h0, Polynomial.natDegree_zero]; omega
+    · rw [Polynomial.degree_eq_natDegree h0] at h1
+      exact WithBot.coe_lt_coe.mp h1
+  have hmk : Ideal.Quotient.mk (negacyclicIdeal ℝ (2 * M)) (q %ₘ d) =
+      (realSlotEquiv hM ζ hroot hdist).symm v := by
+    have hdiv : q = q %ₘ d + d * (q /ₘ d) := (Polynomial.modByMonic_add_div q d).symm
+    have hsub : q - q %ₘ d = d * (q /ₘ d) := sub_eq_of_eq_add' hdiv
+    have hmem : q - q %ₘ d ∈ negacyclicIdeal ℝ (2 * M) := by
+      rw [hsub, negacyclicIdeal, Ideal.mem_span_singleton]
+      exact ⟨q /ₘ d, rfl⟩
+    have heq : Ideal.Quotient.mk (negacyclicIdeal ℝ (2 * M)) (q %ₘ d) =
+        Ideal.Quotient.mk (negacyclicIdeal ℝ (2 * M)) q :=
+      (Ideal.Quotient.eq.mpr hmem).symm
+    rw [heq]
+    exact Quotient.out_eq _
+  refine ⟨hdeg, ?_⟩
+  change realSlotEquiv hM ζ hroot hdist
+    (Ideal.Quotient.mk (negacyclicIdeal ℝ (2 * M)) (q %ₘ d)) = v
+  rw [hmk, RingEquiv.apply_symm_apply]
+
+/-- Coefficientwise rounding of a real polynomial `ℝ[X]` to an integer polynomial `ℤ[X]`
+(`main.tex:228`). -/
+public noncomputable def roundPoly (p : ℝ[X]) : ℤ[X] :=
+  ∑ k ∈ Finset.range (p.natDegree + 1), Polynomial.monomial k (round (p.coeff k))
+
+private theorem roundPoly_coeff (p : ℝ[X]) (k : ℕ) :
+    (roundPoly p).coeff k = if k ≤ p.natDegree then round (p.coeff k) else 0 := by
+  unfold roundPoly
+  rw [← Polynomial.lcoeff_apply, map_sum]
+  have hsum : (∑ j ∈ Finset.range (p.natDegree + 1),
+      (Polynomial.lcoeff ℤ k) (Polynomial.monomial j (round (p.coeff j)))) =
+      ∑ j ∈ Finset.range (p.natDegree + 1), if j = k then round (p.coeff j) else 0 := by
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [Polynomial.lcoeff_apply, Polynomial.coeff_monomial]
+    exact Finsupp.single_apply
+  rw [hsum]
+  by_cases hk : k ≤ p.natDegree
+  · simp only [hk, ↓reduceIte]
+    rw [Finset.sum_eq_single k]
+    · simp only [↓reduceIte]
+    · intro j _ hjk
+      rw [ite_eq_right_iff]
+      intro heq
+      exact absurd heq hjk
+    · intro hmem
+      exact absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le hk)) hmem
+  · simp only [hk, ↓reduceIte]
+    rw [Finset.sum_eq_zero]
+    intro j hj
+    have hlt : j < k := lt_of_lt_of_le (Finset.mem_range.mp hj) (not_le.mp hk)
+    rw [ite_eq_right_iff]
+    intro heq
+    exact absurd heq (ne_of_lt hlt)
+
+/-- CKKS integer-polynomial encoding with scaling factor `Δ` (`main.tex:228`):
+scales `v` by `Δ`, inverts the real canonical embedding, and rounds coefficients to `ℤ[X]`. -/
+public noncomputable def ckksEncodeInt {M : ℕ} (hM : 0 < M) (ζ : Fin M → ℂ)
+    (hroot : ∀ j, ζ j ^ (2 * M) + 1 = 0)
+    (hdist : Function.Injective (Sum.elim ζ (fun j ↦ star (ζ j))))
+    (Δ : ℝ) (v : Fin M → ℂ) : ℤ[X] :=
+  roundPoly (realCanonicalPoly hM ζ hroot hdist (fun j ↦ (Δ : ℂ) * v j))
+
+/-- Reduce a CKKS integer-encoded polynomial into `CkksRing Q (2 * M) = (ZMod Q)[X]/(X^(2M)+1)`. -/
+public noncomputable def ckksEncodePlaintext {M : ℕ} (hM : 0 < M) (ζ : Fin M → ℂ)
+    (hroot : ∀ j, ζ j ^ (2 * M) + 1 = 0)
+    (hdist : Function.Injective (Sum.elim ζ (fun j ↦ star (ζ j))))
+    (Q : ℕ) (Δ : ℝ) (v : Fin M → ℂ) : CkksRing Q (2 * M) :=
+  Ideal.Quotient.mk (negacyclicIdeal (ZMod Q) (2 * M))
+    ((ckksEncodeInt hM ζ hroot hdist Δ v).map (Int.castRingHom (ZMod Q)))
+
+/-- CKKS scaled decoding of an integer polynomial `m : ℤ[X]` at roots `ζ` with factor `Δ`
+(`main.tex:228`). -/
+public noncomputable def ckksDecodeScaled {M : ℕ} (ζ : Fin M → ℂ) (Δ : ℝ)
+    (m : ℤ[X]) : Fin M → ℂ :=
+  fun j ↦ (Δ : ℂ)⁻¹ * (m.map (algebraMap ℤ ℂ)).eval (ζ j)
+
+private theorem norm_root_eq_one {z : ℂ} {N : ℕ} (hN : 0 < N) (hz : z ^ N + 1 = 0) :
+    ‖z‖ = 1 := by
+  have h1 : z ^ N = -1 := eq_neg_of_add_eq_zero_left hz
+  have hnorm : ‖z‖ ^ N = 1 := by
+    rw [← norm_pow, h1, norm_neg, norm_one]
+  have hnn : 0 ≤ ‖z‖ := norm_nonneg z
+  exact (pow_eq_one_iff_of_nonneg hnn (Nat.ne_of_gt hN)).mp hnorm
+
+/-- CKKS Δ-scaling & integer rounding error bound (`main.tex:228`):
+decoding `ckksEncodeInt Δ v` at scale `Δ > 0` recovers `v` up to at most `M / Δ` per slot. -/
+public theorem ckksDecodeScaled_encodeInt_error {M : ℕ} (hM : 0 < M) (ζ : Fin M → ℂ)
+    (hroot : ∀ j, ζ j ^ (2 * M) + 1 = 0)
+    (hdist : Function.Injective (Sum.elim ζ (fun j ↦ star (ζ j))))
+    {Δ : ℝ} (hΔ : 0 < Δ) (v : Fin M → ℂ) (j : Fin M) :
+    ‖ckksDecodeScaled ζ Δ (ckksEncodeInt hM ζ hroot hdist Δ v) j - v j‖ ≤
+      (M : ℝ) / Δ := by
+  let p := realCanonicalPoly hM ζ hroot hdist (fun j ↦ (Δ : ℂ) * v j)
+  obtain ⟨hpdeg, hpdec⟩ := realCanonicalPoly_spec hM ζ hroot hdist (fun j ↦ (Δ : ℂ) * v j)
+  let m := roundPoly p
+  have hpeval : (p.map (algebraMap ℝ ℂ)).eval (ζ j) = (Δ : ℂ) * v j := by
+    simpa only [realSlotDecodeHom_mk] using congr_fun hpdec j
+  have hΔc : (Δ : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (ne_of_gt hΔ)
+  have hdiff : ckksDecodeScaled ζ Δ (ckksEncodeInt hM ζ hroot hdist Δ v) j - v j =
+      (Δ : ℂ)⁻¹ * (((m.map (algebraMap ℤ ℝ) - p).map (algebraMap ℝ ℂ)).eval (ζ j)) := by
+    change ckksDecodeScaled ζ Δ m j - v j = _
+    unfold ckksDecodeScaled
+    rw [Polynomial.map_sub, Polynomial.eval_sub, Polynomial.map_map, hpeval]
+    have hmap : (algebraMap ℝ ℂ).comp (algebraMap ℤ ℝ) = algebraMap ℤ ℂ :=
+      RingHom.ext fun x ↦ by simp only [eq_intCast]
+    rw [hmap]
+    field_simp [hΔc]
+  rw [hdiff, norm_mul, norm_inv, Complex.norm_real, Real.norm_of_nonneg (le_of_lt hΔ)]
+  let r : ℝ[X] := m.map (algebraMap ℤ ℝ) - p
+  have hr_deg : r.natDegree < 2 * M := by
+    have hm_deg : (m.map (algebraMap ℤ ℝ)).natDegree ≤ p.natDegree := by
+      refine Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun n hn ↦ ?_
+      rw [Polynomial.coeff_map, roundPoly_coeff]
+      have hnot : ¬ n ≤ p.natDegree := not_le.mpr hn
+      simp only [hnot, ↓reduceIte, map_zero]
+    exact lt_of_le_of_lt (Polynomial.natDegree_sub_le _ _)
+      (max_lt (lt_of_le_of_lt hm_deg hpdeg) hpdeg)
+  have heval_sum : (r.map (algebraMap ℝ ℂ)).eval (ζ j) =
+      ∑ k ∈ Finset.range (2 * M), ((r.coeff k : ℝ) : ℂ) * ζ j ^ k := by
+    rw [Polynomial.eval_map, Polynomial.eval₂_eq_sum_range' (algebraMap ℝ ℂ) hr_deg (ζ j)]
+    refine Finset.sum_congr rfl fun k _ ↦ rfl
+  have hnorm_sum : ‖(r.map (algebraMap ℝ ℂ)).eval (ζ j)‖ ≤ (M : ℝ) := by
+    rw [heval_sum]
+    have hle := norm_sum_le (Finset.range (2 * M)) (fun k ↦ ((r.coeff k : ℝ) : ℂ) * ζ j ^ k)
+    refine le_trans hle ?_
+    have hterm : ∀ k ∈ Finset.range (2 * M),
+        ‖((r.coeff k : ℝ) : ℂ) * ζ j ^ k‖ ≤ (1 / 2 : ℝ) := by
+      intro k _
+      rw [norm_mul, norm_pow, norm_root_eq_one (by omega) (hroot j), one_pow, mul_one,
+        Complex.norm_real]
+      by_cases hk : k ≤ p.natDegree
+      · have hrc : r.coeff k = (round (p.coeff k) : ℝ) - p.coeff k := by
+          simp only [r, Polynomial.coeff_sub, Polynomial.coeff_map, eq_intCast, m, roundPoly_coeff,
+            hk, ↓reduceIte]
+        rw [hrc, Real.norm_eq_abs, abs_sub_comm]
+        exact abs_sub_round (p.coeff k)
+      · have hrc : r.coeff k = 0 := by
+          simp only [r, Polynomial.coeff_sub, Polynomial.coeff_map, eq_intCast, m, roundPoly_coeff,
+            hk, ↓reduceIte, Int.cast_zero, Polynomial.coeff_eq_zero_of_natDegree_lt (not_le.mp hk),
+            sub_zero]
+        rw [hrc, norm_zero]
+        norm_num
+    refine le_trans (Finset.sum_le_sum hterm) ?_
+    rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    push_cast
+    linarith
+  calc Δ⁻¹ * ‖(r.map (algebraMap ℝ ℂ)).eval (ζ j)‖
+      ≤ Δ⁻¹ * (M : ℝ) := mul_le_mul_of_nonneg_left hnorm_sum (inv_nonneg.mpr (le_of_lt hΔ))
+    _ = (M : ℝ) / Δ := by ring
+
+/-! ### Ring-Level Galois Automorphisms (`main.tex:240`) -/
+
+/-- Ring-level Galois endomorphism `X ↦ X ^ g` on `NegacyclicRing R N = R[X] / (X^N + 1)`
+for any odd integer `g` (`main.tex:240`). -/
+public noncomputable def negacyclicGalois (R : Type*) [CommRing R] (N g : ℕ)
+    (hg : g % 2 = 1) : NegacyclicRing R N →+* NegacyclicRing R N :=
+  Ideal.Quotient.lift (negacyclicIdeal R N)
+    ((Ideal.Quotient.mk (negacyclicIdeal R N)).comp (Polynomial.compRingHom ((X : R[X]) ^ g)))
+    (by
+      intro p hp
+      rw [negacyclicIdeal, Ideal.mem_span_singleton] at hp
+      rcases hp with ⟨q, rfl⟩
+      simp only [RingHom.coe_comp, Function.comp_apply, map_mul, Polynomial.coe_compRingHom]
+      have hX : (Ideal.Quotient.mk (negacyclicIdeal R N)) ((X : R[X]) ^ N) = -1 := by
+        have hmem : (X : R[X]) ^ N + 1 ∈ negacyclicIdeal R N :=
+          Ideal.subset_span (Set.mem_singleton _)
+        have h0 := Ideal.Quotient.eq_zero_iff_mem.mpr hmem
+        rw [map_add, map_one] at h0
+        exact eq_neg_of_add_eq_zero_left h0
+      have hcomp : ((X : R[X]) ^ N + 1).comp ((X : R[X]) ^ g) = ((X : R[X]) ^ g) ^ N + 1 := by
+        simp only [Polynomial.add_comp, Polynomial.pow_comp, Polynomial.X_comp, Polynomial.one_comp]
+      have hpow : (Ideal.Quotient.mk (negacyclicIdeal R N)) (((X : R[X]) ^ g) ^ N + 1) = 0 := by
+        rw [← pow_mul, mul_comm g N, pow_mul, map_add, map_pow, map_one, hX,
+          Odd.neg_one_pow (Nat.odd_iff.mpr hg), neg_add_cancel]
+      rw [hcomp, hpow, zero_mul])
+
+@[simp]
+public theorem negacyclicGalois_mk (R : Type*) [CommRing R] (N g : ℕ) (hg : g % 2 = 1)
+    (p : R[X]) :
+    negacyclicGalois R N g hg (Ideal.Quotient.mk (negacyclicIdeal R N) p) =
+      Ideal.Quotient.mk (negacyclicIdeal R N) (p.comp ((X : R[X]) ^ g)) := by
+  unfold negacyclicGalois
+  rw [Ideal.Quotient.lift_mk]
+  rfl
+
+/-- Applying `negacyclicGalois` for `g = 1` is the identity on `NegacyclicRing R N`. -/
+public theorem negacyclicGalois_one (R : Type*) [CommRing R] (N : ℕ) :
+    negacyclicGalois R N 1 (by decide) = RingHom.id _ := by
+  refine RingHom.ext fun x ↦ ?_
+  obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective x
+  simp only [negacyclicGalois_mk, pow_one, Polynomial.comp_X, RingHom.id_apply]
+
+/-- Composing two Galois automorphisms multiplies their exponents: `g₁` then `g₂` equals
+`g₂ * g₁`. -/
+public theorem negacyclicGalois_comp (R : Type*) [CommRing R] (N g₁ g₂ : ℕ)
+    (hg₁ : g₁ % 2 = 1) (hg₂ : g₂ % 2 = 1) :
+    (negacyclicGalois R N g₁ hg₁).comp (negacyclicGalois R N g₂ hg₂) =
+      negacyclicGalois R N (g₂ * g₁) (by rw [Nat.mul_mod, hg₁, hg₂]) := by
+  refine RingHom.ext fun x ↦ ?_
+  obtain ⟨p, rfl⟩ := Ideal.Quotient.mk_surjective x
+  simp only [RingHom.coe_comp, Function.comp_apply, negacyclicGalois_mk, Polynomial.comp_assoc,
+    Polynomial.pow_comp, Polynomial.X_comp, ← pow_mul, mul_comm g₁ g₂]
+
+/-- Key-switched homomorphic Galois rotation of an RLWE ciphertext `(b, a)` using a rotation key
+`rk` encrypting `B i * negacyclicGalois g s` under `s` (`main.tex:240`). -/
+public noncomputable def CkksCiphertext.galoisRotate {R : Type*} [CommRing R] {N L : ℕ}
+    (g : ℕ) (hg : g % 2 = 1) (ct : CkksCiphertext (NegacyclicRing R N))
+    (decomp : Fin L → NegacyclicRing R N)
+    (rk : Fin L → CkksCiphertext (NegacyclicRing R N)) :
+    CkksCiphertext (NegacyclicRing R N) :=
+  ⟨negacyclicGalois R N g hg ct.b + ∑ i : Fin L, decomp i * (rk i).b,
+   ∑ i : Fin L, decomp i * (rk i).a⟩
+
+/-- Decrypting `ct.galoisRotate` recovers `negacyclicGalois R N g hg (ckksDecrypt s ct)` plus
+the key-switching noise (`main.tex:240`). -/
+public theorem ckksDecrypt_galoisRotate {R : Type*} [CommRing R] {N L : ℕ}
+    (g : ℕ) (hg : g % 2 = 1) (s : NegacyclicRing R N)
+    (ct : CkksCiphertext (NegacyclicRing R N))
+    (decomp B e_rk : Fin L → NegacyclicRing R N)
+    (rk : Fin L → CkksCiphertext (NegacyclicRing R N))
+    (hdecomp : ∑ i : Fin L, decomp i * B i = negacyclicGalois R N g hg ct.a)
+    (hrk : ∀ i : Fin L, ckksDecrypt s (rk i) = B i * negacyclicGalois R N g hg s + e_rk i) :
+    ckksDecrypt s (ct.galoisRotate g hg decomp rk) =
+      negacyclicGalois R N g hg (ckksDecrypt s ct) + ∑ i : Fin L, decomp i * e_rk i := by
+  unfold ckksDecrypt CkksCiphertext.galoisRotate
+  simp only [Finset.sum_mul, add_assoc, map_add, map_mul]
+  have hsum : (∑ i : Fin L, decomp i * (rk i).b) + ∑ i : Fin L, decomp i * (rk i).a * s =
+      ∑ i : Fin L, decomp i * (B i * negacyclicGalois R N g hg s + e_rk i) := by
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have hi := hrk i
+    unfold ckksDecrypt at hi
+    calc decomp i * (rk i).b + decomp i * (rk i).a * s
+        = decomp i * ((rk i).b + (rk i).a * s) := by ring
+      _ = decomp i * (B i * negacyclicGalois R N g hg s + e_rk i) := by rw [hi]
+  rw [show negacyclicGalois R N g hg ct.b +
+        (∑ i : Fin L, decomp i * (rk i).b + ∑ i : Fin L, decomp i * (rk i).a * s) =
+      negacyclicGalois R N g hg ct.b +
+        ((∑ i : Fin L, decomp i * (rk i).b) + ∑ i : Fin L, decomp i * (rk i).a * s) from
+    by ring]
+  rw [hsum]
+  simp only [mul_add, Finset.sum_add_distrib, ← mul_assoc, ← Finset.sum_mul, hdecomp]
+
+/-! ### Approximate CKKS Rescaling (`main.tex:245`) -/
+
+/-- Approximate CKKS polynomial rescaling dividing coefficients of `p : ℤ[X]` by an RNS modulus
+`q : ℕ` and rounding to nearest integers (`main.tex:245`). -/
+public noncomputable def ckksRescaleInt (q : ℕ) (p : ℤ[X]) : ℤ[X] :=
+  ∑ k ∈ Finset.range (p.natDegree + 1), Polynomial.monomial k (round ((p.coeff k : ℝ) / (q : ℝ)))
+
+private theorem ckksRescaleInt_coeff (q : ℕ) (p : ℤ[X]) (k : ℕ) :
+    (ckksRescaleInt q p).coeff k =
+      if k ≤ p.natDegree then round ((p.coeff k : ℝ) / (q : ℝ)) else 0 := by
+  unfold ckksRescaleInt
+  rw [← Polynomial.lcoeff_apply, map_sum]
+  have hsum : (∑ j ∈ Finset.range (p.natDegree + 1),
+      (Polynomial.lcoeff ℤ k) (Polynomial.monomial j (round ((p.coeff j : ℝ) / (q : ℝ))))) =
+      ∑ j ∈ Finset.range (p.natDegree + 1),
+        if j = k then round ((p.coeff j : ℝ) / (q : ℝ)) else 0 := by
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [Polynomial.lcoeff_apply, Polynomial.coeff_monomial]
+    exact Finsupp.single_apply
+  rw [hsum]
+  by_cases hk : k ≤ p.natDegree
+  · simp only [hk, ↓reduceIte]
+    rw [Finset.sum_eq_single k]
+    · simp only [↓reduceIte]
+    · intro j _ hjk; rw [ite_eq_right_iff]; intro heq; exact absurd heq hjk
+    · intro hmem; exact absurd (Finset.mem_range.mpr (Nat.lt_succ_of_le hk)) hmem
+  · simp only [hk, ↓reduceIte]
+    rw [Finset.sum_eq_zero]
+    intro j hj
+    have hlt : j < k := lt_of_lt_of_le (Finset.mem_range.mp hj) (not_le.mp hk)
+    rw [ite_eq_right_iff]; intro heq; exact absurd heq (ne_of_lt hlt)
+
+/-- Polynomial-level approximate CKKS rescaling bound (`main.tex:245`):
+at any root `z` of `X^(2M) + 1`, rescaling `p` of degree `< 2 * M` by `q > 0` matches
+`(q : ℂ)⁻¹ * p.eval z` within `M`. -/
+public theorem ckksRescaleInt_eval_error {M q : ℕ} (hM : 0 < M) (_hq : 0 < q) (p : ℤ[X])
+    (hp : p.natDegree < 2 * M) {z : ℂ} (hz : z ^ (2 * M) + 1 = 0) :
+    ‖((ckksRescaleInt q p).map (algebraMap ℤ ℂ)).eval z -
+        (q : ℂ)⁻¹ * ((p.map (algebraMap ℤ ℂ)).eval z)‖ ≤ (M : ℝ) := by
+  let r : ℝ[X] := (ckksRescaleInt q p).map (algebraMap ℤ ℝ) -
+    Polynomial.C ((q : ℝ)⁻¹) * p.map (algebraMap ℤ ℝ)
+  have hr_deg : r.natDegree < 2 * M := by
+    have h1 : ((ckksRescaleInt q p).map (algebraMap ℤ ℝ)).natDegree ≤ p.natDegree := by
+      refine Polynomial.natDegree_le_iff_coeff_eq_zero.mpr fun n hn ↦ ?_
+      rw [Polynomial.coeff_map, ckksRescaleInt_coeff]
+      have hnot : ¬ n ≤ p.natDegree := not_le.mpr hn
+      simp only [hnot, ↓reduceIte, map_zero]
+    have h2 : (Polynomial.C ((q : ℝ)⁻¹) * p.map (algebraMap ℤ ℝ)).natDegree ≤ p.natDegree :=
+      le_trans (Polynomial.natDegree_C_mul_le _ _) Polynomial.natDegree_map_le
+    exact lt_of_le_of_lt (Polynomial.natDegree_sub_le _ _) (max_lt (lt_of_le_of_lt h1 hp)
+      (lt_of_le_of_lt h2 hp))
+  have hdiff : ((ckksRescaleInt q p).map (algebraMap ℤ ℂ)).eval z -
+      (q : ℂ)⁻¹ * ((p.map (algebraMap ℤ ℂ)).eval z) =
+      (r.map (algebraMap ℝ ℂ)).eval z := by
+    dsimp only [r]
+    rw [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C, Polynomial.eval_sub,
+      Polynomial.eval_mul, Polynomial.eval_C, Polynomial.map_map, Polynomial.map_map]
+    have hmap : (algebraMap ℝ ℂ).comp (algebraMap ℤ ℝ) = algebraMap ℤ ℂ :=
+      RingHom.ext fun x ↦ by simp only [eq_intCast]
+    rw [hmap]
+    congr 2
+    symm
+    rw [map_inv₀, map_natCast]
+  rw [hdiff, Polynomial.eval_map, Polynomial.eval₂_eq_sum_range' (algebraMap ℝ ℂ) hr_deg z]
+  change ‖∑ k ∈ Finset.range (2 * M), (algebraMap ℝ ℂ) (r.coeff k) * z ^ k‖ ≤ (M : ℝ)
+  have hle := norm_sum_le (Finset.range (2 * M))
+    (fun k ↦ ((r.coeff k : ℝ) : ℂ) * z ^ k)
+  refine le_trans hle ?_
+  have hterm : ∀ k ∈ Finset.range (2 * M), ‖((r.coeff k : ℝ) : ℂ) * z ^ k‖ ≤ (1 / 2 : ℝ) := by
+    intro k _
+    rw [norm_mul, norm_pow, norm_root_eq_one (by omega) hz, one_pow, mul_one, Complex.norm_real]
+    by_cases hk : k ≤ p.natDegree
+    · have hrc : r.coeff k =
+          (round ((p.coeff k : ℝ) / (q : ℝ)) : ℝ) - (p.coeff k : ℝ) / (q : ℝ) := by
+        simp only [r, Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_map,
+          eq_intCast, ckksRescaleInt_coeff, hk, ↓reduceIte]
+        ring
+      rw [hrc, Real.norm_eq_abs, abs_sub_comm]
+      exact abs_sub_round _
+    · have hrc : r.coeff k = 0 := by
+        simp only [r, Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_map,
+          eq_intCast, ckksRescaleInt_coeff, hk, ↓reduceIte, Int.cast_zero,
+          Polynomial.coeff_eq_zero_of_natDegree_lt (not_le.mp hk), mul_zero, sub_zero]
+      rw [hrc, norm_zero]
+      norm_num
+  refine le_trans (Finset.sum_le_sum hterm) ?_
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+  push_cast
+  linarith
+
+/-- Scaled decoding of a CKKS-rescaled polynomial at scale `Δ` matches exact division by `Δ * q`
+within `M / Δ` per slot (`main.tex:245`). -/
+public theorem ckksDecodeScaled_rescaleInt_error {M q : ℕ} (hM : 0 < M) (hq : 0 < q)
+    (ζ : Fin M → ℂ) (hroot : ∀ j, ζ j ^ (2 * M) + 1 = 0) {Δ : ℝ} (hΔ : 0 < Δ)
+    (p : ℤ[X]) (hp : p.natDegree < 2 * M) (j : Fin M) :
+    ‖ckksDecodeScaled ζ Δ (ckksRescaleInt q p) j -
+        ((Δ : ℂ) * (q : ℂ))⁻¹ * ((p.map (algebraMap ℤ ℂ)).eval (ζ j))‖ ≤ (M : ℝ) / Δ := by
+  unfold ckksDecodeScaled
+  have hfac : (Δ : ℂ)⁻¹ * ((ckksRescaleInt q p).map (algebraMap ℤ ℂ)).eval (ζ j) -
+      ((Δ : ℂ) * (q : ℂ))⁻¹ * ((p.map (algebraMap ℤ ℂ)).eval (ζ j)) =
+      (Δ : ℂ)⁻¹ * (((ckksRescaleInt q p).map (algebraMap ℤ ℂ)).eval (ζ j) -
+        (q : ℂ)⁻¹ * ((p.map (algebraMap ℤ ℂ)).eval (ζ j))) := by
+    rw [mul_inv]
+    ring
+  rw [hfac, norm_mul, norm_inv, Complex.norm_real, Real.norm_of_nonneg (le_of_lt hΔ)]
+  calc Δ⁻¹ * ‖((ckksRescaleInt q p).map (algebraMap ℤ ℂ)).eval (ζ j) -
+          (q : ℂ)⁻¹ * ((p.map (algebraMap ℤ ℂ)).eval (ζ j))‖
+      ≤ Δ⁻¹ * (M : ℝ) := mul_le_mul_of_nonneg_left
+          (ckksRescaleInt_eval_error hM hq p hp (hroot j)) (inv_nonneg.mpr (le_of_lt hΔ))
+    _ = (M : ℝ) / Δ := by ring
+
+/-- Centered integer lift of a modular polynomial in `(ZMod Q)[X]` (`main.tex:245`). -/
+public noncomputable def centeredLiftPoly {Q : ℕ} (p : (ZMod Q)[X]) : ℤ[X] :=
+  ∑ k ∈ Finset.range (p.natDegree + 1), Polynomial.monomial k (ZMod.valMinAbs (p.coeff k))
+
+/-- Approximate CKKS modular rescaling `(ZMod (Q * q))[X] → (ZMod Q)[X]`: lifts centered
+residues modulo `Q * q`, divides by `q` with rounding, and reduces modulo `Q` (`main.tex:245`). -/
+public noncomputable def ckksRescaleIntMod (Q q : ℕ) (p : (ZMod (Q * q))[X]) : (ZMod Q)[X] :=
+  (ckksRescaleInt q (centeredLiftPoly p)).map (Int.castRingHom (ZMod Q))
+
+/-- When an integer polynomial `m` has coefficients strictly inside `(-Q*q/2, Q*q/2)`,
+`ckksRescaleIntMod Q q` on its reduction modulo `Q * q` equals `(ckksRescaleInt q m) mod Q`. -/
+public theorem ckksRescaleIntMod_of_small {Q q : ℕ} (hQq : 0 < Q * q) (m : ℤ[X])
+    (hsmall : ∀ k, 2 * |(m.coeff k)| < (Q * q : ℤ)) :
+    ckksRescaleIntMod Q q (m.map (Int.castRingHom (ZMod (Q * q)))) =
+      (ckksRescaleInt q m).map (Int.castRingHom (ZMod Q)) := by
+  have hne : NeZero (Q * q) := ⟨Nat.ne_of_gt hQq⟩
+  have hlift : centeredLiftPoly (m.map (Int.castRingHom (ZMod (Q * q)))) = m := by
+    ext k
+    unfold centeredLiftPoly
+    rw [← Polynomial.lcoeff_apply, map_sum]
+    have hsum : (∑ j ∈ Finset.range ((m.map (Int.castRingHom (ZMod (Q * q)))).natDegree + 1),
+        (Polynomial.lcoeff ℤ k) (Polynomial.monomial j
+          (ZMod.valMinAbs ((m.map (Int.castRingHom (ZMod (Q * q)))).coeff j)))) =
+        ∑ j ∈ Finset.range ((m.map (Int.castRingHom (ZMod (Q * q)))).natDegree + 1),
+          if j = k then
+            ZMod.valMinAbs (m.coeff j : ZMod (Q * q))
+          else 0 := by
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [Polynomial.lcoeff_apply, Polynomial.coeff_monomial, Polynomial.coeff_map, eq_intCast]
+      exact Finsupp.single_apply
+    rw [hsum]
+    by_cases hk : k < (m.map (Int.castRingHom (ZMod (Q * q)))).natDegree + 1
+    · rw [Finset.sum_eq_single k]
+      · simp only [↓reduceIte]
+        have hk' := hsmall k
+        have h1 : -((Q * q : ℕ) : ℤ) < m.coeff k * 2 := by
+          push_cast; linarith [neg_abs_le (m.coeff k)]
+        have h2 : m.coeff k * 2 ≤ ((Q * q : ℕ) : ℤ) := by
+          push_cast; linarith [le_abs_self (m.coeff k)]
+        exact (ZMod.valMinAbs_spec (m.coeff k : ZMod (Q * q)) (m.coeff k)).mpr ⟨rfl, ⟨h1, h2⟩⟩
+      · intro j _ hjk; rw [ite_eq_right_iff]; intro heq; exact absurd heq hjk
+      · intro hmem; exact absurd (Finset.mem_range.mpr hk) hmem
+    · rw [Finset.sum_eq_zero]
+      · have hm0 : (m.coeff k : ZMod (Q * q)) = 0 := by
+          have hc := Polynomial.coeff_eq_zero_of_natDegree_lt (Nat.lt_of_succ_le (not_lt.mp hk))
+          simpa [Polynomial.coeff_map, eq_intCast] using hc
+        have hdvd : ((Q * q : ℕ) : ℤ) ∣ m.coeff k := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hm0
+        rcases hdvd with ⟨t, ht⟩
+        have hsmallk := hsmall k
+        rw [ht] at hsmallk
+        have ht0 : t = 0 := by
+          have habs : |((Q * q : ℕ) : ℤ) * t| = ((Q * q : ℕ) : ℤ) * |t| := by
+            rw [abs_mul, abs_of_nonneg (by positivity)]
+          rw [habs] at hsmallk
+          push_cast at hsmallk
+          have hQqZ : (0 : ℤ) < (Q : ℤ) * (q : ℤ) := by exact_mod_cast hQq
+          by_contra hne0
+          have h1 : 1 ≤ |t| := by
+            rcases Int.lt_trichotomy t 0 with hlt | rfl | hgt
+            · rw [abs_of_neg hlt]; omega
+            · exact absurd rfl hne0
+            · rw [abs_of_pos hgt]; omega
+          nlinarith
+        rw [ht, ht0, mul_zero]
+      · intro j hj
+        have hlt : j < k := lt_of_lt_of_le (Finset.mem_range.mp hj) (not_lt.mp hk)
+        rw [ite_eq_right_iff]; intro heq; exact absurd heq (ne_of_lt hlt)
+  unfold ckksRescaleIntMod
+  rw [hlift]
 
 /-! ### Residual Number System (RNS) CRT Decomposition & Level Dropping (`main.tex:242-245`) -/
 
@@ -600,5 +1391,14 @@ public theorem rns_ckks_nonvacuity :
   exact ⟨![3, 5, 7], hcop, by decide, (rnsPolyRingEquiv (N := 4) ![3, 5, 7] hcop).bijective,
     fun s a m e ↦ ckksDecrypt_encrypt s a m e,
     ckksComplexDecode_surjective (N := 4) (by decide)⟩
+
+attribute [nolint defsWithUnderscore]
+  negacyclicIdeal NegacyclicRing CkksRing CkksCiphertext.b CkksCiphertext.a CkksCiphertext.add
+  CkksCiphertext.ptMul CkksQuadCiphertext.c₀ CkksQuadCiphertext.c₁ CkksQuadCiphertext.c₂
+  CkksCiphertext.mulRaw ckksEncrypt ckksDecrypt ckksQuadDecrypt ckksRelinearize slotDecodeHom
+  ckksComplexRoots realToComplexQuot realSlotDecodeHom realSlotEquiv ckksRealCanonicalEquiv
+  realCanonicalPoly roundPoly ckksEncodeInt ckksEncodePlaintext ckksDecodeScaled negacyclicGalois
+  CkksCiphertext.galoisRotate ckksRescaleInt centeredLiftPoly ckksRescaleIntMod rnsZModEquiv
+  negacyclicRingEquivPi rnsPolyRingEquiv rnsDropLevel
 
 end Papers.arxiv_2507_07972

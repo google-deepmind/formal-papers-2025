@@ -48,7 +48,7 @@ distinct circles intersect in at most two points (Corollary 2 / Euclid III.10).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_17406
 
@@ -144,7 +144,7 @@ variable {P : Type*}
 /-- The interior of the angle `∠aoc` (with non-collinear rays `ray B o a` and `ray B o c`):
 points lying on the same side of `lineThrough L o a` as `c` and on the same side of
 `lineThrough L o c` as `a`. -/
-def angleInterior (L : Set (Set P)) (B : P → P → P → Prop) (a o c : P) : Set P :=
+@[expose] def angleInterior (L : Set (Set P)) (B : P → P → P → Prop) (a o c : P) : Set P :=
   {x : P | SameSide L B (lineThrough L o a) x c ∧ SameSide L B (lineThrough L o c) x a}
 
 lemma angleInterior_def (L : Set (Set P)) (B : P → P → P → Prop) (a o c : P) :
@@ -519,7 +519,7 @@ theorem IsRightAngle.of_ray_eq {L : Set (Set P)} {B : P → P → P → Prop}
 /-- A **rhombus** `a b d c` (`Eucl.tex` Section 6): `a, b, c` are non-collinear, `a` and `d` lie
 on opposite sides of the diagonal `lineThrough L b c`, and all four sides `ab, bd, dc, ca` are
 congruent. -/
-def IsRhombus (L : Set (Set P)) (B : P → P → P → Prop)
+@[expose] def IsRhombus (L : Set (Set P)) (B : P → P → P → Prop)
     (cong : P → P → P → P → Prop) (a b d c : P) : Prop :=
   ¬ AreCollinear L a b c ∧ OppositeSide L B (lineThrough L b c) a d ∧
     cong a b b d ∧ cong b d d c ∧ cong d c c a
@@ -538,7 +538,7 @@ lemma isRhombus_def (L : Set (Set P)) (B : P → P → P → Prop)
 
 /-- Two lines `l₁, l₂ ∈ L` are **perpendicular** (`Eucl.tex` Section 6) if they intersect at a
 point `m` and every angle `∠bma` formed by rays along `l₁` and `l₂` is a right angle. -/
-def ArePerpLines (L : Set (Set P)) (B : P → P → P → Prop)
+@[expose] def ArePerpLines (L : Set (Set P)) (B : P → P → P → Prop)
     (cong : P → P → P → P → Prop) (l₁ l₂ : Set P) : Prop :=
   l₁ ∈ L ∧ l₂ ∈ L ∧ ∃ m ∈ l₁ ∩ l₂,
     ∀ b ∈ l₁ \ {m}, ∀ a ∈ l₂ \ {m}, IsRightAngle L B cong b m a

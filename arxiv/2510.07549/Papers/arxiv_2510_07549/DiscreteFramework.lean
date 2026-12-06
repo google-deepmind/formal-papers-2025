@@ -55,7 +55,8 @@ digital twins (tDTs) within the physical-to-digital-digital-to-physical (PDDP) f
   `Papers.arxiv_2510_07549.autonomousFMLLoss_eq_zero_iff`,
   `Papers.arxiv_2510_07549.memoryForecaster_zero_eq_autonomous`: autonomous FML,
   semigroup flow-map iteration $\Phi_{k \Delta t}(x) = \Phi_{\Delta t}^{[k]}(x)$, one-step squared
-  loss, and reduction of memory $n_M = 0$ in `\eqref{fml}` to `\eqref{fml0}`.
+  loss, and reduction of memory $n_M = 0$ in Eq. (8) (`main.tex:307`) to Eq. (7)
+  (`main.tex:294`).
 * `Papers.arxiv_2510_07549.oscillatorContinuousTwin`,
   `Papers.arxiv_2510_07549.oscillatorContinuousQoI`, `Papers.arxiv_2510_07549.oscillatorFlow`,
   `Papers.arxiv_2510_07549.oscillatorDiscreteTwin`,
@@ -93,7 +94,7 @@ digital twins (tDTs) within the physical-to-digital-digital-to-physical (PDDP) f
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_07549
 
@@ -118,21 +119,22 @@ theorem timeGrid_strictMono {dt : ℝ} (hdt : 0 < dt) : StrictMono (timeGrid dt)
   simp only [timeGrid_apply]
   exact mul_lt_mul_of_pos_right (Nat.cast_lt.mpr hmn) hdt
 
-theorem isContinuousTrajectory_def {N_U N_p : ℕ} (twin : ContinuousFullTwin N_U N_p)
-    (α : EuclideanSpace ℝ (Fin N_p)) (u : ℝ → EuclideanSpace ℝ (Fin N_U)) :
+theorem isContinuousTrajectory_def {U P : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
+    (twin : ContinuousFullTwin U P) (α : P) (u : ℝ → U) :
     IsContinuousTrajectory twin α u ↔ ∀ t : ℝ, HasDerivAt u (twin.rhs (u t) α) t :=
   Iff.rfl
 
-@[simp, grind =]
-theorem isContinuousTrajectory_iff {N_U N_p : ℕ} (twin : ContinuousFullTwin N_U N_p)
-    (α : EuclideanSpace ℝ (Fin N_p)) (u : ℝ → EuclideanSpace ℝ (Fin N_U)) :
+@[grind =]
+theorem isContinuousTrajectory_iff {U P : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
+    (twin : ContinuousFullTwin U P) (α : P) (u : ℝ → U) :
     IsContinuousTrajectory twin α u ↔ ∀ t : ℝ, HasDerivAt u (twin.rhs (u t) α) t :=
   Iff.rfl
 
-/-- Autonomous time-shift invariance for `\label{model}`: if `u` solves the continuous full twin
-equation at parameter `α`, then `t ↦ u (t + s)` also solves it for any shift `s : ℝ`. -/
-theorem isContinuousTrajectory_shift {N_U N_p : ℕ} (twin : ContinuousFullTwin N_U N_p)
-    (α : EuclideanSpace ℝ (Fin N_p)) {u : ℝ → EuclideanSpace ℝ (Fin N_U)}
+/-- Autonomous time-shift invariance for `Eq. (1)` (`main.tex:188`): if `u` solves the
+continuous full twin equation at parameter `α`, then `t ↦ u (t + s)` also solves it for any
+shift `s : ℝ`. -/
+theorem isContinuousTrajectory_shift {U P : Type*} [NormedAddCommGroup U] [NormedSpace ℝ U]
+    (twin : ContinuousFullTwin U P) (α : P) {u : ℝ → U}
     (hu : IsContinuousTrajectory twin α u) (s : ℝ) :
     IsContinuousTrajectory twin α (fun t ↦ u (t + s)) := by
   rw [isContinuousTrajectory_iff] at hu ⊢
@@ -163,8 +165,8 @@ theorem DiscreteFullTwin.orbit_def {N_U N_p : ℕ} (twin : DiscreteFullTwin N_U 
     (u₀ : EuclideanSpace ℝ (Fin N_U)) (p : EuclideanSpace ℝ (Fin N_p)) (n : ℕ) :
     twin.orbit u₀ p n = (fun u ↦ twin.step u p)^[n] u₀ := by
   induction n with
-  | zero => rfl
-  | succ n ih => rw [DiscreteFullTwin.orbit_succ, ih, Function.iterate_succ_apply']
+  | zero => exact twin.orbit_zero u₀ p
+  | succ n ih => rw [twin.orbit_succ u₀ p n, ih, Function.iterate_succ_apply']
 
 /-! ### 2. Quantities of Interest and Non-Commutativity -/
 
@@ -184,7 +186,7 @@ theorem inducedQoISequence_zero {N_U N_v N_p N_q : ℕ} (twin : DiscreteFullTwin
     (qoi : DiscreteQoIMap N_U N_v N_q) (u₀ : EuclideanSpace ℝ (Fin N_U))
     (p : EuclideanSpace ℝ (Fin N_p)) (q : EuclideanSpace ℝ (Fin N_q)) :
     inducedQoISequence twin qoi u₀ p q 0 = qoi.eval u₀ q := by
-  simp
+  rw [inducedQoISequence_apply twin, twin.orbit_zero]
 
 /-- One-step QoI dynamics $V_{n+1} = H(U_{n+1}; q) = H(F(U_n; p); q)$. -/
 theorem inducedQoISequence_succ {N_U N_v N_p N_q : ℕ} (twin : DiscreteFullTwin N_U N_p)
@@ -192,7 +194,7 @@ theorem inducedQoISequence_succ {N_U N_v N_p N_q : ℕ} (twin : DiscreteFullTwin
     (p : EuclideanSpace ℝ (Fin N_p)) (q : EuclideanSpace ℝ (Fin N_q)) (n : ℕ) :
     inducedQoISequence twin qoi u₀ p q (n + 1) =
       qoi.eval (twin.step (twin.orbit u₀ p n) p) q := by
-  simp
+  rw [inducedQoISequence_apply twin, twin.orbit_succ]
 
 /-- Non-commutativity of the QoI observation operator $H$ and the full-state propagator $F$ on
 `EuclideanSpace ℝ (Fin 2)`. -/
@@ -357,10 +359,11 @@ theorem isSynchronizedWith_def {N_phys N_U N_p N_v N_q n_M n_γ N_ctrl : ℕ}
     (u₀ : EuclideanSpace ℝ (Fin N_U)) (p : EuclideanSpace ℝ (Fin N_p))
     (q : EuclideanSpace ℝ (Fin N_q)) :
     IsSynchronizedWith tdt init u₀ p q ↔
-      ∀ k : Fin (n_M + 1), init k = inducedQoISequence tdt.fullTwin tdt.qoiMap u₀ p q k.val :=
-  Iff.rfl
+      ∀ k : Fin (n_M + 1), init k = inducedQoISequence tdt.fullTwin tdt.qoiMap u₀ p q k.val := by
+  have _ := tdt.fullTwin
+  exact Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSynchronizedWith_iff {N_phys N_U N_p N_v N_q n_M n_γ N_ctrl : ℕ}
     (tdt : SynchronizedTDT N_phys N_U N_p N_v N_q n_M n_γ N_ctrl)
     (init : Fin (n_M + 1) → EuclideanSpace ℝ (Fin N_v))
@@ -368,7 +371,7 @@ theorem isSynchronizedWith_iff {N_phys N_U N_p N_v N_q n_M n_γ N_ctrl : ℕ}
     (q : EuclideanSpace ℝ (Fin N_q)) :
     IsSynchronizedWith tdt init u₀ p q ↔
       ∀ k : Fin (n_M + 1), init k = inducedQoISequence tdt.fullTwin tdt.qoiMap u₀ p q k.val :=
-  Iff.rfl
+  isSynchronizedWith_def tdt init u₀ p q
 
 /-- The canonical synchronization window `tdt.syncWindow u₀ p q` satisfies `IsSynchronizedWith`. -/
 theorem SynchronizedTDT.isSynchronizedWith_syncWindow
@@ -377,8 +380,9 @@ theorem SynchronizedTDT.isSynchronizedWith_syncWindow
     (u₀ : EuclideanSpace ℝ (Fin N_U)) (p : EuclideanSpace ℝ (Fin N_p))
     (q : EuclideanSpace ℝ (Fin N_q)) :
     IsSynchronizedWith tdt (tdt.syncWindow u₀ p q) u₀ p q := by
+  rw [isSynchronizedWith_iff tdt]
   intro k
-  simp
+  exact tdt.syncWindow_apply u₀ p q k
 
 /-- Strong-induction exact rollout theorem for `SynchronizedTDT`: if `init` is synchronized with
 `(u₀, p, q)` and `tdt.forecaster.step`
@@ -535,10 +539,10 @@ theorem autonomousFMLLoss_flow_eq_zero {d n_samples : ℕ}
   intro j
   simp
 
-/-- Reduction of the memory-based FML formulation `\eqref{fml}` with memory `n_M = 0` to the
-autonomous FML formulation `\eqref{fml0}`: for any zero-memory forecaster
-`fc : MemoryForecaster d 0 n_γ`, its rollout from `init` equals the orbit of the induced
-`AutonomousFlowMap d` starting at `init 0`. -/
+/-- Reduction of the memory-based FML formulation (`Eq. (8)`, `main.tex:307`) with memory
+`n_M = 0` to the autonomous FML formulation (`Eq. (7)`, `main.tex:294`): for any zero-memory
+forecaster `fc : MemoryForecaster d 0 n_γ`, its rollout from `init` equals the orbit of the
+induced `AutonomousFlowMap d` starting at `init 0`. -/
 theorem memoryForecaster_zero_eq_autonomous {d n_γ : ℕ} (fc : MemoryForecaster d 0 n_γ)
     (init : Fin 1 → EuclideanSpace ℝ (Fin d)) (γ : EuclideanSpace ℝ (Fin n_γ)) (n : ℕ) :
     fc.rollout init γ n =
@@ -561,7 +565,8 @@ theorem memoryForecaster_zero_eq_autonomous {d n_γ : ℕ} (fc : MemoryForecaste
 
 /-- Concrete non-degenerate `n = 2` damped rotational linear oscillator continuous full twin
 (`N_U = 2, N_p = 2`) with state `(u₀, u₁)` and parameters `α = (λ, ω)`. -/
-def oscillatorContinuousTwin : ContinuousFullTwin 2 2 where
+@[expose] def oscillatorContinuousTwin :
+    ContinuousFullTwin (EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 2)) where
   rhs u α := !₂[-α 0 * u 0 - α 1 * u 1, α 1 * u 0 - α 0 * u 1]
 
 theorem oscillatorContinuousTwin_def :
@@ -575,7 +580,9 @@ theorem oscillatorContinuousTwin_rhs (u α : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Concrete continuous scalar QoI map (`N_U = 2, N_v = 1`) observing the first oscillator
 coordinate `u 0`. -/
-def oscillatorContinuousQoI : ContinuousQoIMap 2 1 1 where
+@[expose] def oscillatorContinuousQoI :
+    ContinuousQoIMap (EuclideanSpace ℝ (Fin 2)) (EuclideanSpace ℝ (Fin 1))
+      (EuclideanSpace ℝ (Fin 1)) where
   eval u _ := !₂[u 0]
 
 theorem oscillatorContinuousQoI_def :
@@ -588,7 +595,7 @@ theorem oscillatorContinuousQoI_eval (u : EuclideanSpace ℝ (Fin 2))
 
 /-- Exact global flow $\Phi(t, x)$ of the 2D damped rotational linear oscillator with damping rate
 `lam` and angular frequency `omega`. -/
-noncomputable def oscillatorFlow (lam omega : ℝ) : Flow ℝ (EuclideanSpace ℝ (Fin 2)) where
+@[expose] noncomputable def oscillatorFlow (lam omega : ℝ) : Flow ℝ (EuclideanSpace ℝ (Fin 2)) where
   toFun t x :=
     !₂[Real.exp (-lam * t) * (x 0 * Real.cos (omega * t) - x 1 * Real.sin (omega * t)),
        Real.exp (-lam * t) * (x 0 * Real.sin (omega * t) + x 1 * Real.cos (omega * t))]
@@ -660,7 +667,7 @@ theorem isContinuousTrajectory_oscillatorFlow (lam omega : ℝ)
 
 /-- Concrete non-degenerate `n = 2` damped rotational linear oscillator discrete full twin
 (`N_U = 2, N_p = 2`) with time step `1 / 10`. -/
-noncomputable def oscillatorDiscreteTwin : DiscreteFullTwin 2 2 where
+@[expose] noncomputable def oscillatorDiscreteTwin : DiscreteFullTwin 2 2 where
   dt := 1 / 10
   dt_pos := by norm_num
   step u p := !₂[p 0 * u 0 - p 1 * u 1, p 1 * u 0 + p 0 * u 1]
@@ -679,7 +686,7 @@ theorem oscillatorDiscreteTwin_step (u p : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Concrete discrete scalar QoI map (`N_U = 2, N_v = 1`) extracting the first coordinate
 `u 0` of the 2D oscillator state. -/
-def oscillatorDiscreteQoI : DiscreteQoIMap 2 1 1 where
+@[expose] def oscillatorDiscreteQoI : DiscreteQoIMap 2 1 1 where
   eval u _ := !₂[u 0]
 
 theorem oscillatorDiscreteQoI_def :
@@ -709,7 +716,7 @@ theorem oscillatorFlow_sampleTime_eq_orbit (lam omega : ℝ)
 /-- Concrete memory-`1` targeted digital twin forecaster (`n_v = 1, n_M = 1, n_γ = 2`)
 implementing the exact Mori-Zwanzig closure
 $V_{n+1} = 2 \gamma_0 V_n - (\gamma_0^2 + \gamma_1^2) V_{n-1}$. -/
-def oscillatorForecaster : MemoryForecaster 1 1 2 where
+@[expose] def oscillatorForecaster : MemoryForecaster 1 1 2 where
   step hist γ := !₂[2 * γ 0 * (hist 0) 0 - (γ 0 ^ 2 + γ 1 ^ 2) * (hist 1) 0]
 
 theorem oscillatorForecaster_def :
@@ -725,7 +732,7 @@ theorem oscillatorForecaster_step
 /-- Concrete synchronized targeted digital twin (`N_U = 2, N_p = 2, N_v = 1, n_M = 1`) for the
 2D damped rotational oscillator, bundling `P2D` state synchronization, `D2P` proportional feedback
 control, and `D2D` offline memory-`1` forecaster construction. -/
-noncomputable def oscillatorTDT : SynchronizedTDT 1 2 2 1 1 1 2 1 where
+@[expose] noncomputable def oscillatorTDT : SynchronizedTDT 1 2 2 1 1 1 2 1 where
   fullTwin := oscillatorDiscreteTwin
   qoiMap := oscillatorDiscreteQoI
   p2d y u := !₂[y 0, u 1]
@@ -750,7 +757,7 @@ theorem oscillatorTDT_forecaster : oscillatorTDT.forecaster = oscillatorForecast
 
 /-- Concrete non-degenerate parameter `p = !₂[3 / 10, 2 / 5]` for the damped rotational oscillator
 (`p 1 = 2 / 5 ≠ 0` rotational part and `‖p‖ ^ 2 = 1 / 4 < 1` strict contraction). -/
-noncomputable def oscillatorWitnessParam : EuclideanSpace ℝ (Fin 2) := !₂[3 / 10, 2 / 5]
+@[expose] noncomputable def oscillatorWitnessParam : EuclideanSpace ℝ (Fin 2) := !₂[3 / 10, 2 / 5]
 
 theorem oscillatorWitnessParam_def :
     oscillatorWitnessParam = !₂[3 / 10, 2 / 5] := rfl
@@ -761,7 +768,7 @@ theorem oscillatorWitnessParam_apply :
 
 /-- Concrete autonomous FML operator (`d = 2`) for the damped rotational oscillator at
 `oscillatorWitnessParam`. -/
-noncomputable def oscillatorAutonomousFlowMap : AutonomousFlowMap 2 where
+@[expose] noncomputable def oscillatorAutonomousFlowMap : AutonomousFlowMap 2 where
   step u := oscillatorDiscreteTwin.step u oscillatorWitnessParam
 
 theorem oscillatorAutonomousFlowMap_def :
@@ -854,6 +861,11 @@ theorem oscillatorWitness_nondegenerate :
   · rw [autonomousFMLLoss_eq_zero_iff]
     intro j
     fin_cases j <;> simp
+
+attribute [nolint defsWithUnderscore]
+  oscillatorContinuousTwin oscillatorContinuousQoI oscillatorFlow
+  oscillatorDiscreteTwin oscillatorDiscreteQoI oscillatorForecaster
+  oscillatorTDT oscillatorWitnessParam oscillatorAutonomousFlowMap
 
 end Papers.arxiv_2510_07549
 

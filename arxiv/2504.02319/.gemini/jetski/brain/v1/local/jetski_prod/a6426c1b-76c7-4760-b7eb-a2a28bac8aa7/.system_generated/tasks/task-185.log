@@ -1,0 +1,14 @@
+✔ [13318/13322] Built Papers.arxiv_2504_02319.PartialZetaValues (10s)
+Build completed successfully (13322 jobs).
+duplicate-declarations: checked 2 local modules and 9074 dependency modules; no duplicate declarations.
+axioms: audited 264 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","NumberField.partialDedekindZetaC_neg_one_eq_lang"]
+[«arxiv-2504-02319»/Papers_arxiv_2504_02319:default] Axiom audit: 3215 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.NumberTheory.PartialDedekindZeta.RealQuadraticZeta.0.NumberField.partialDedekindZetaC_neg_one_eq_lang.megatheoremAx, propext]
+-- Found 1 error in 1861 declarations (plus 1354 automatically generated ones) in «arxiv-2504-02319»/Papers_arxiv_2504_02319:default with 15 linters
+
+/- The `unusedArguments` linter reports:
+UNUSED ARGUMENTS.
+This linter can be disabled with `@[nolint unusedArguments]`. -/
+-- PaperLib.NumberTheory.ClassFieldHecke.ArtinLFunction
+/paperlib/PaperLib/NumberTheory/ClassFieldHecke/ArtinLFunction.lean:725:1: error: @TauCeti.ClassFieldTheory.cyclotomicCharacterSeriesC_eq_continuedLFunctionOfWeight 1 unused argument:
+  argument 10: [NeZero m]

@@ -50,7 +50,7 @@ operations.
   `def:OPs.feasibleCP.independentOIES`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09471
 
@@ -198,6 +198,7 @@ theorem listMaxSecond_permuteList {T : Type u} [LinearOrder T] {n : ℕ} (σ : E
 theorem bound2tuple_permuteList {T : Type u} [LinearOrder T] {n : ℕ} (σ : Equiv.Perm (Fin n))
     {l : List (T × T)} (hl : l ≠ []) :
     bound2tuple (permuteList σ l) (permuteList_ne_nil σ hl) = bound2tuple l hl := by
+  simp only [bound2tuple_def]
   ext
   · exact listMinFirst_permuteList σ hl
   · exact listMaxSecond_permuteList σ hl
@@ -285,14 +286,14 @@ section InfeasibleAndFeasible
 
 /-- Set of infeasible interval 2-tuple lists under index ordering `π`, induced by an intrinsic
 set `infeas : Set (Fin n → T × T)` of infeasible allocations indexed by `Fin n`. -/
-def infeasibleTuples {T : Type u} {A : Type v} {n : ℕ} (oies : Fin n → OIE T A)
+@[expose] def infeasibleTuples {T : Type u} {A : Type v} {n : ℕ} (oies : Fin n → OIE T A)
     (infeas : Set (Fin n → T × T)) (π : IdxTuple n) : Set (List (T × T)) :=
   { l ∈ natIsoCP (intervalSets oies) π |
     ∃ h : l.length = n, (fun j : Fin n ↦ l[(π.symm j).1]'(h ▸ (π.symm j).2)) ∈ infeas }
 
 /-- Maximum feasible subset of `natIsoCP (intervalSets oies) π`, obtained by removing
 `infeasibleTuples`. -/
-def feasibleTuples {T : Type u} {A : Type v} {n : ℕ} (oies : Fin n → OIE T A)
+@[expose] def feasibleTuples {T : Type u} {A : Type v} {n : ℕ} (oies : Fin n → OIE T A)
     (infeas : Set (Fin n → T × T)) (π : IdxTuple n) : Set (List (T × T)) :=
   natIsoCP (intervalSets oies) π \ infeasibleTuples oies infeas π
 
@@ -385,7 +386,7 @@ theorem feasibleTuples_isom {T : Type u} {A : Type v} {n : ℕ} (oies : Fin n �
 
 /-- A finite `OIE` family is mutually independent when `0 < n`, every member is non-void, and
 its infeasible tuple set in canonical ascending index order is empty. -/
-def IsMutuallyIndependent {T : Type u} {A : Type v} {n : ℕ} (oies : Fin n → OIE T A)
+@[expose] def IsMutuallyIndependent {T : Type u} {A : Type v} {n : ℕ} (oies : Fin n → OIE T A)
     (infeas : Set (Fin n → T × T)) : Prop :=
   0 < n ∧ (∀ i : Fin n, oies i ≠ OIE.oieVoid) ∧
     infeasibleTuples oies infeas 1 = ∅
@@ -401,7 +402,7 @@ end InfeasibleAndFeasible
 section AtomAndVoidPredicates
 
 /-- Predicate expressing that at least two distinct operands in `oies` share an atomic event. -/
-def HasAtomConflict {T : Type u} {A : Type v} {n : ℕ} (oies : Fin n → OIE T A) : Prop :=
+@[expose] def HasAtomConflict {T : Type u} {A : Type v} {n : ℕ} (oies : Fin n → OIE T A) : Prop :=
   ¬ Set.univ.PairwiseDisjoint (fun i ↦ (oies i).atoms)
 
 lemma hasAtomConflict_iff {T : Type u} {A : Type v} {n : ℕ} (oies : Fin n → OIE T A) :
@@ -411,7 +412,7 @@ lemma hasAtomConflict_iff {T : Type u} {A : Type v} {n : ℕ} (oies : Fin n → 
   simp only [Set.mem_univ, true_and]
 
 /-- Predicate expressing that some operand in `oies` equals `OIE.oieVoid`. -/
-def HasVoidOperand {T : Type u} {A : Type v} {n : ℕ} (oies : Fin n → OIE T A) : Prop :=
+@[expose] def HasVoidOperand {T : Type u} {A : Type v} {n : ℕ} (oies : Fin n → OIE T A) : Prop :=
   ∃ k : Fin n, oies k = OIE.oieVoid
 
 end AtomAndVoidPredicates

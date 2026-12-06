@@ -40,21 +40,20 @@ Sections 2.1–2.3 and 3.1 of Luis Suarez, Maria K. Cameron, William F. Fagan, a
 *A predator-prey model with age-structured role reversal* (`arXiv:2502.19748v2`), using
 standard Lean axioms:
 
-* **Section 2.1 (`\label{sec:model}`, `\eqref{eq:LLW2022}`)**: Li–Liu–Wei stage-structured ODE
-  vector field `llwField`, equilibria `llwExtinctionEq` and `llwPredatorFreeEq`, Fréchet Jacobian
-  `llwJacobian`, prey-axis eigenvector, and factored characteristic polynomial at `E₀ = (0, 0, 0)`.
-* **Section 2.2 (`\eqref{eq:KMRE}`, `\eqref{eq:condition}`)**: Cohort age derivative
-  `hasDerivAt_cohortAge`, directional chain rules along characteristics, `cumulativeMortality`,
-  implicit initial and renewal characteristic survival formulas (`kmre_characteristic_survival`,
+* **Section 2.1 (Eq. (2.1))**: Li–Liu–Wei stage-structured ODE vector field `llwField`,
+  equilibria `llwExtinctionEq` and `llwPredatorFreeEq`, Fréchet Jacobian `llwJacobian`, prey-axis
+  eigenvector, and factored characteristic polynomial at `E₀ = (0, 0, 0)`.
+* **Section 2.2 (Eqs. (2.2)–(2.3))**: Cohort age derivative `hasDerivAt_cohortAge`, directional
+  chain rules along characteristics, `cumulativeMortality`, implicit initial and renewal
+  characteristic survival formulas (`kmre_characteristic_survival`,
   `kmre_initial_characteristic_formula`, `kmre_renewal_characteristic_survival`), and the
   renewal argument-order counterexample `kmre_renewal_compiled_counterexample`.
-* **Section 2.3 (`\eqref{eq:model-prey}`–`\eqref{eq:smooth_phi}`)**: Smooth logistic indicators
-  `smoothAdultIndicator` and `smoothJuvenileIndicator`, `birthRate`, `deathRate`, subpopulations
-  `juvenilePop`, `adultPop`, `totalPredatorPop`, and prey ODE `preyGrowthRate` and `preyRhs`.
-* **Section 3.1 (`\eqref{eq:x1}`–`\eqref{eq:u0}`, including `\eqref{eq:u2}`)**:
-  Bounded piecewise `C¹` regularity `IsPiecewiseSmoothOn`, characteristic IVP predicate
-  `IsCharacteristicSolution`, and age-parametrized renewal form equivalence
-  `hasDerivWithinAt_renewalCohort_age_iff`.
+* **Section 2.3 (Eqs. (2.4a)–(2.4g))**: Smooth logistic indicators `smoothAdultIndicator` and
+  `smoothJuvenileIndicator`, `birthRate`, `deathRate`, subpopulations `juvenilePop`, `adultPop`,
+  `totalPredatorPop`, and prey ODE `preyGrowthRate` and `preyRhs`.
+* **Section 3.1 (Eqs. (3.2a)–(3.2h), including Eq. (3.2c))**: Bounded piecewise `C¹` regularity
+  `IsPiecewiseSmoothOn`, characteristic IVP predicate `IsCharacteristicSolution`, and
+  age-parametrized renewal form equivalence `hasDerivWithinAt_renewalCohort_age_iff`.
 -/
 
 public section
@@ -64,9 +63,10 @@ namespace Papers.arxiv_2502_19748
 open Filter MeasureTheory Set
 open scoped Matrix Topology
 
-/-! ## Section 2.1: Li–Liu–Wei Stage-Structured Predator-Prey ODE (`\eqref{eq:LLW2022}`) -/
+/-! ## Section 2.1: Li–Liu–Wei Stage-Structured Predator-Prey ODE (Eq. (2.1)) -/
 
 /-- Vector field of the three-component stage-structured predator-prey ODE for `(x, y₁, y₂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def llwField (r a s b k g D m₁ m₂ : ℝ) (z : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![z 0 * (r - a * z 0 + s * z 1 - b * z 2),
     k * z 0 * z 2 - z 1 * (g * z 0 + D + m₁),
@@ -92,6 +92,7 @@ theorem llwField_def (r a s b k g D m₁ m₂ : ℝ) :
     llwField r a s b k g D m₁ m₂ z 2 = D * z 1 - m₂ * z 2 := by rfl
 
 /-- Trivial all-species extinction equilibrium `(0, 0, 0)` of `llwField`. -/
+@[nolint defsWithUnderscore]
 def llwExtinctionEq : Fin 3 → ℝ := 0
 /-- Unapplied definition of `llwExtinctionEq`. -/
 theorem llwExtinctionEq_def : llwExtinctionEq = 0 := by rfl
@@ -104,6 +105,7 @@ theorem llwExtinctionEq_def : llwExtinctionEq = 0 := by rfl
   ext i; fin_cases i <;> simp
 
 /-- Predator-free equilibrium `(r / a, 0, 0)` of `llwField`. -/
+@[nolint defsWithUnderscore]
 noncomputable def llwPredatorFreeEq (r a : ℝ) : Fin 3 → ℝ := ![r / a, 0, 0]
 /-- Unapplied definition of `llwPredatorFreeEq`. -/
 theorem llwPredatorFreeEq_def (r a : ℝ) : llwPredatorFreeEq r a = ![r / a, 0, 0] := by rfl
@@ -120,6 +122,7 @@ theorem llwField_predatorFreeEq (r a s b k g D m₁ m₂ : ℝ) (ha : a ≠ 0) :
   ext i; fin_cases i <;> simp [mul_div_cancel₀ r ha]
 
 /-- Explicit `3 × 3` Jacobian matrix of `llwField` at `z`. -/
+@[nolint defsWithUnderscore]
 def llwJacobian (r a s b k g D m₁ m₂ : ℝ) (z : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![![r - 2 * a * z 0 + s * z 1 - b * z 2, s * z 0, -b * z 0],
     ![k * z 2 - g * z 1, -(g * z 0 + D + m₁), k * z 0], ![0, D, -m₂]]
@@ -185,8 +188,7 @@ theorem charpoly_llwJacobian_extinctionEq (r a s b k g D m₁ m₂ : ℝ) :
     map_neg, map_add, map_zero]
   ring
 
-/-! ## Section 2.2: Kermack–McKendrick Renewal Equation
-(`\eqref{eq:KMRE}`–`\eqref{eq:condition}`) -/
+/-! ## Section 2.2: Kermack–McKendrick Renewal Equation (Eqs. (2.2)–(2.3)) -/
 
 /-- The age `t - t₀` of a cohort born at time `t₀` increases at unit rate with respect to `t`. -/
 theorem hasDerivAt_cohortAge (t₀ t : ℝ) : HasDerivAt (fun s ↦ s - t₀) 1 t := by
@@ -234,6 +236,7 @@ theorem hasDerivAt_along_initialCharacteristic_partials {u : ℝ × ℝ → ℝ}
   exact hasDerivAt_along_initialCharacteristic hu
 
 /-- Cumulative age-specific mortality integral `M(τ) = ∫ s in 0..τ, μ s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cumulativeMortality (μ : ℝ → ℝ) (τ : ℝ) : ℝ := ∫ s in 0..τ, μ s
 /-- Function-level unfolding of `cumulativeMortality`. -/
 theorem cumulativeMortality_def :
@@ -381,9 +384,10 @@ theorem kmre_renewal_compiled_counterexample :
     simp [Real.exp_injective.ne]
 
 /-! ## Section 2.3: Smooth Indicators, Birth/Death Rates & Predator Subpopulations
-(`\eqref{eq:model-prey}`–`\eqref{eq:smooth_phi}`) -/
+(Eqs. (2.4a)–(2.4g)) -/
 
 /-- Smooth logistic indicator approximating the adult age interval `[τ_star, ∞)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def smoothAdultIndicator (ν τ_star τ : ℝ) : ℝ :=
   1 / (1 + Real.exp (-ν * (τ - τ_star)))
 /-- Function-level unfolding of `smoothAdultIndicator`. -/
@@ -394,6 +398,7 @@ theorem smoothAdultIndicator_apply (ν τ_star τ : ℝ) :
     smoothAdultIndicator ν τ_star τ = 1 / (1 + Real.exp (-ν * (τ - τ_star))) := by rfl
 
 /-- Smooth logistic indicator approximating the juvenile age interval `(-∞, τ_star)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def smoothJuvenileIndicator (ν τ_star τ : ℝ) : ℝ :=
   1 / (1 + Real.exp (-ν * (τ_star - τ)))
 /-- Function-level unfolding of `smoothJuvenileIndicator`. -/
@@ -533,6 +538,7 @@ theorem tendsto_smoothJuvenileIndicator_nhds_zero (τ_star τ : ℝ) :
   exact hsub.congr fun ν ↦ (smoothJuvenileIndicator_eq_one_sub ν τ_star τ).symm
 
 /-- Prey- and age-dependent predator birth rate `B(x, τ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def birthRate (k ζ ν τ_star : ℝ) (B_tilde : ℝ → ℝ) (x τ : ℝ) : ℝ :=
   k * x * smoothAdultIndicator ν τ_star τ + B_tilde τ * (1 - Real.exp (-ζ * x))
 /-- Function-level unfolding of `birthRate`. -/
@@ -574,6 +580,7 @@ theorem birthRate_pos_of_k_pos {k ζ x : ℝ} (ν τ_star : ℝ) {B_tilde : ℝ 
     (mul_nonneg hB (sub_nonneg.mpr (Real.exp_le_one_iff.mpr (by nlinarith))))
 
 /-- Prey- and age-dependent predator mortality rate `μ(x, τ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def deathRate (g μ_M ρ ν τ_star : ℝ) (μ_B : ℝ → ℝ) (x τ : ℝ) : ℝ :=
   g * x * smoothJuvenileIndicator ν τ_star τ + μ_B τ + μ_M * Real.exp (-ρ * x)
 /-- Function-level unfolding of `deathRate`. -/
@@ -602,6 +609,7 @@ theorem deathRate_pos {g μ_M x : ℝ} (ρ ν τ_star : ℝ) {μ_B : ℝ → ℝ
     (smoothJuvenileIndicator_nonneg ν τ_star τ)) hμB) (mul_pos hμM (Real.exp_pos _))
 
 /-- Juvenile predator subpopulation `y₁ = ∫ τ in [0, τ_star), u τ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def juvenilePop (τ_star : ℝ) (u : ℝ → ℝ) : ℝ := ∫ τ in Ico 0 τ_star, u τ
 /-- Function-level unfolding of `juvenilePop`. -/
 theorem juvenilePop_def (τ_star : ℝ) :
@@ -616,6 +624,7 @@ theorem juvenilePop_eq_integral_Icc (τ_star : ℝ) (u : ℝ → ℝ) :
   rw [juvenilePop_apply, setIntegral_congr_set Ico_ae_eq_Icc]
 
 /-- Adult predator subpopulation `y₂ = ∫ τ in [τ_star, ∞), u τ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def adultPop (τ_star : ℝ) (u : ℝ → ℝ) : ℝ := ∫ τ in Ici τ_star, u τ
 /-- Function-level unfolding of `adultPop`. -/
 theorem adultPop_def (τ_star : ℝ) : adultPop τ_star = fun u ↦ ∫ τ in Ici τ_star, u τ := by rfl
@@ -624,6 +633,7 @@ theorem adultPop_apply (τ_star : ℝ) (u : ℝ → ℝ) :
     adultPop τ_star u = ∫ τ in Ici τ_star, u τ := by rfl
 
 /-- Total predator population `y = y₁ + y₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalPredatorPop (τ_star : ℝ) (u : ℝ → ℝ) : ℝ :=
   juvenilePop τ_star u + adultPop τ_star u
 /-- Function-level unfolding of `totalPredatorPop`. -/
@@ -644,6 +654,7 @@ theorem totalPredatorPop_eq_integral_Ici {τ_star : ℝ} {u : ℝ → ℝ}
     (hu.mono_set (Ici_subset_Ici.mpr hτ)), Ico_union_Ici_eq_Ici hτ]
 
 /-- Per-capita prey net growth rate `r - a x + s y₁ - b y₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def preyGrowthRate (r a s b τ_star : ℝ) (x : ℝ) (u : ℝ → ℝ) : ℝ :=
   r - a * x + s * juvenilePop τ_star u - b * adultPop τ_star u
 /-- Function-level unfolding of `preyGrowthRate`. -/
@@ -655,6 +666,7 @@ theorem preyGrowthRate_apply (r a s b τ_star : ℝ) (x : ℝ) (u : ℝ → ℝ)
       r - a * x + s * juvenilePop τ_star u - b * adultPop τ_star u := by rfl
 
 /-- Prey ODE right-hand side `x * (r - a x + s y₁ - b y₂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def preyRhs (r a s b τ_star : ℝ) (x : ℝ) (u : ℝ → ℝ) : ℝ :=
   x * preyGrowthRate r a s b τ_star x u
 /-- Function-level unfolding of `preyRhs`. -/
@@ -669,9 +681,10 @@ theorem preyRhs_apply (r a s b τ_star : ℝ) (x : ℝ) (u : ℝ → ℝ) :
     preyRhs r a s b τ_star 0 u = 0 := by simp [preyRhs_apply]
 
 /-! ## Section 3.1: Piecewise Smoothness & Characteristic IVP Solution
-(`\eqref{eq:x1}`–`\eqref{eq:u0}`) -/
+(Eqs. (3.2a)–(3.2h)) -/
 
 /-- Bounded piecewise `C¹` regularity on a compact interval `[a, b]`. -/
+@[nolint defsWithUnderscore]
 def IsPiecewiseSmoothOn (f : ℝ → ℝ) (a b : ℝ) : Prop :=
   a ≤ b → (∃ M : ℝ, ∀ x ∈ Icc a b, |f x| ≤ M) ∧
     ∃ P : Finset ℝ, a ∈ P ∧ b ∈ P ∧ (∀ p ∈ P, p ∈ Icc a b) ∧
@@ -756,6 +769,7 @@ theorem IsPiecewiseSmoothOn.integrableOn {f : ℝ → ℝ} {a b : ℝ}
 
 /-- Solution predicate on `[0, T_star]` for the coupled prey ODE and characteristic-renewal
 predator initial-value problem. -/
+@[nolint defsWithUnderscore]
 def IsCharacteristicSolution (r a s b k g ζ μ_M ρ ν τ_star x₀ T_star : ℝ)
     (B_tilde μ_B u₀ : ℝ → ℝ) (x : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
   (∀ t ∈ Icc 0 T_star, IntegrableOn (u t) (Ici 0) volume) ∧

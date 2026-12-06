@@ -66,7 +66,7 @@ Formalization of Sections 3.4, 4.1, 4.2, and 4.7 of Brosch, Schwiddessen, and Wi
   (`scaleSdp_ratio_shift_counterexample`; see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped InnerProductSpace Matrix.Norms.Frobenius
@@ -81,7 +81,7 @@ variable {n mₐ m_b k : ℕ}
 
 /-- Augmented Lagrangian update of the equality dual multipliers
 $y^a \leftarrow y^a + p \mu (a - \mathcal{A}(V^\top V))$. -/
-noncomputable def dualEqUpdate (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
+@[expose] noncomputable def dualEqUpdate (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpace ℝ (Fin mₐ))
     (p μ : ℝ) (V : Matrix (Fin k) (Fin n) ℝ) : EuclideanSpace ℝ (Fin mₐ) :=
   yₐ + (p * μ) • (WithLp.toLp 2 P.a - P.eqOp (bmFactor V))
 
@@ -108,6 +108,7 @@ theorem dualEqUpdate_eq_self_iff (P : MixedSdp n mₐ m_b) (yₐ : EuclideanSpac
 
 /-- Projected augmented Lagrangian update of the inequality dual multipliers
 $y^b \leftarrow [y^b + p \mu (b - \mathcal{B}(V^\top V))]_+$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def dualIneqUpdate (P : MixedSdp n mₐ m_b) (y_b : EuclideanSpace ℝ (Fin m_b))
     (p μ : ℝ) (V : Matrix (Fin k) (Fin n) ℝ) : EuclideanSpace ℝ (Fin m_b) :=
   WithLp.toLp 2 fun j ↦ max (y_b.ofLp j + p * μ * (P.b j - (P.ineqOp (bmFactor V)).ofLp j)) 0
@@ -186,7 +187,6 @@ theorem dualUpdate_fixed_iff_isKktTriple (P : MixedSdp n mₐ m_b)
     MixedSdp.isKktTriple_iff, MixedSdp.isPrimalFeasible_iff]
   exact ⟨fun ⟨heq, hineq, hcomp⟩ ↦ ⟨⟨bmFactor_mem_psdCone V, heq, hineq⟩, hdual, hmat, hcomp⟩,
     fun ⟨⟨_, heq, hineq⟩, _, _, hcomp⟩ ↦ ⟨heq, hineq, hcomp⟩⟩
-
 end DualUpdates
 
 /-! ### 2. Active inequality projection, penalty ratio, geometric contraction, and `μ` update -/
@@ -198,7 +198,7 @@ variable {n mₐ m_b k : ℕ}
 /-- Active inequality index set
 $\mathcal{I} = \{j \in [m_b] : b_j - \langle B_j, V_{\mathrm{new}}^\top V_{\mathrm{new}} \rangle
 \ge 0 \text{ or } y_j^b > 0\}$. -/
-noncomputable def activeDualIneqSet (P : MixedSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def activeDualIneqSet (P : MixedSdp n mₐ m_b)
     (Vnew : Matrix (Fin k) (Fin n) ℝ) (y_b : EuclideanSpace ℝ (Fin m_b)) : Finset (Fin m_b) :=
   Finset.univ.filter fun j ↦
     0 ≤ P.b j - (P.ineqOp (bmFactor Vnew)).ofLp j ∨ 0 < y_b.ofLp j
@@ -215,7 +215,7 @@ lemma activeDualIneqSet_def (P : MixedSdp n mₐ m_b) (Vnew : Matrix (Fin k) (Fi
 
 /-- Coordinate restriction $P_{\mathcal{I}} \colon \mathbb{R}^{m_b} \to
 \mathbb{R}^{\mathcal{I}}$. -/
-def projActive (I : Finset (Fin m_b)) (u : EuclideanSpace ℝ (Fin m_b)) :
+@[expose] def projActive (I : Finset (Fin m_b)) (u : EuclideanSpace ℝ (Fin m_b)) :
     EuclideanSpace ℝ {j : Fin m_b // j ∈ I} := WithLp.toLp 2 fun j ↦ u.ofLp j.1
 
 lemma projActive_def (I : Finset (Fin m_b)) (u : EuclideanSpace ℝ (Fin m_b)) :
@@ -250,7 +250,7 @@ theorem norm_projActive_le (I : Finset (Fin m_b)) (u : EuclideanSpace ℝ (Fin m
 /-- Squared numerator of the penalty ratio:
 $\|a - \mathcal{A}(X_{\mathrm{new}})\|_2^2 +
 \|P_{\mathcal{I}}(b - \mathcal{B}(X_{\mathrm{new}}))\|_2^2$. -/
-noncomputable def penaltyNumSq (P : MixedSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def penaltyNumSq (P : MixedSdp n mₐ m_b)
     (Vnew : Matrix (Fin k) (Fin n) ℝ) (y_b : EuclideanSpace ℝ (Fin m_b)) : ℝ :=
   ‖WithLp.toLp 2 P.a - P.eqOp (bmFactor Vnew)‖ ^ 2 +
     ‖projActive (activeDualIneqSet P Vnew y_b)
@@ -268,7 +268,7 @@ lemma penaltyNumSq_def (P : MixedSdp n mₐ m_b) (Vnew : Matrix (Fin k) (Fin n) 
         (WithLp.toLp 2 P.b - P.ineqOp (bmFactor Vnew))‖ ^ 2 := rfl
 
 /-- Squared unscaled step norm in the denominator of the penalty ratio. -/
-noncomputable def penaltyDenSq (P : MixedSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def penaltyDenSq (P : MixedSdp n mₐ m_b)
     (Vold Vnew : Matrix (Fin k) (Fin n) ℝ) (y_b : EuclideanSpace ℝ (Fin m_b)) : ℝ :=
   ‖P.eqOp (bmFactor Vnew - bmFactor Vold)‖ ^ 2 +
     ‖projActive (activeDualIneqSet P Vnew y_b)
@@ -286,7 +286,7 @@ lemma penaltyDenSq_def (P : MixedSdp n mₐ m_b) (Vold Vnew : Matrix (Fin k) (Fi
         (P.ineqOp (bmFactor Vnew - bmFactor Vold))‖ ^ 2 := rfl
 
 /-- Dynamic penalty ratio comparing active primal residual norm to $\mu$ times active step norm. -/
-noncomputable def penaltyRatio (P : MixedSdp n mₐ m_b)
+@[expose, nolint defsWithUnderscore] noncomputable def penaltyRatio (P : MixedSdp n mₐ m_b)
     (Vold Vnew : Matrix (Fin k) (Fin n) ℝ) (y_b : EuclideanSpace ℝ (Fin m_b)) (μ : ℝ) : ℝ :=
   Real.sqrt (penaltyNumSq P Vnew y_b) / (μ * Real.sqrt (penaltyDenSq P Vold Vnew y_b))
 
@@ -518,7 +518,7 @@ theorem residual_contraction_bounds_of_collinear_mem_Icc {μ r ratMin ratMax : �
   exact ⟨by linarith, by linarith⟩
 
 /-- Dynamic multiplicative update rule for the penalty parameter $\mu$ based on `ratio`. -/
-noncomputable def penaltyUpdate (μ ratio ratMin ratMax tau : ℝ) : ℝ :=
+@[expose] noncomputable def penaltyUpdate (μ ratio ratMin ratMax tau : ℝ) : ℝ :=
   if ratMax < ratio then tau * μ else if ratio < ratMin then μ / tau else μ
 lemma penaltyUpdate_def (μ ratio ratMin ratMax tau : ℝ) :
     penaltyUpdate μ ratio ratMin ratMax tau =
@@ -556,7 +556,6 @@ theorem penaltyUpdate_lt_of_lt {μ ratio ratMin ratMax tau : ℝ}
     (hμ : 0 < μ) (htau : 1 < tau) (hle : ratMin ≤ ratMax) (h : ratio < ratMin) :
     penaltyUpdate μ ratio ratMin ratMax tau < μ := by
   rw [penaltyUpdate_of_lt hle h, div_lt_iff₀ (by linarith)]; nlinarith
-
 end PenaltyUpdateAndContraction
 
 /-! ### 3. Problem data scaling and KKT invariance -/
@@ -569,7 +568,7 @@ variable {n mₐ m_b : ℕ}
 
 /-- Scale a `MixedSdp n mₐ m_b` by constraint factors `αA`, `αB`, cost factor `αC`, and
 right-hand side factors `αa`, `αb`. -/
-noncomputable def scaleWith (P : MixedSdp n mₐ m_b) (αA : Fin mₐ → ℝ) (αB : Fin m_b → ℝ)
+@[expose] noncomputable def scaleWith (P : MixedSdp n mₐ m_b) (αA : Fin mₐ → ℝ) (αB : Fin m_b → ℝ)
     (αC αa αb : ℝ) : MixedSdp n mₐ m_b where
   C := αC⁻¹ • P.C
   A i := (αA i)⁻¹ • P.A i
@@ -596,7 +595,7 @@ lemma scaleWith_def (P : MixedSdp n mₐ m_b) (αA : Fin mₐ → ℝ) (αB : Fi
     (P.scaleWith αA αB αC αa αb).b j = αb⁻¹ * ((αB j)⁻¹ * P.b j) := rfl
 
 /-- Rescaling of equality dual multipliers `(yₐ)_i ↦ (αA i / γ) * (yₐ)_i`. -/
-noncomputable def scaleDualEq (αA : Fin mₐ → ℝ) (γ : ℝ) (yₐ : EuclideanSpace ℝ (Fin mₐ)) :
+@[expose] noncomputable def scaleDualEq (αA : Fin mₐ → ℝ) (γ : ℝ) (yₐ : EuclideanSpace ℝ (Fin mₐ)) :
     EuclideanSpace ℝ (Fin mₐ) := WithLp.toLp 2 fun i ↦ (αA i / γ) * yₐ.ofLp i
 lemma scaleDualEq_def (αA : Fin mₐ → ℝ) (γ : ℝ) (yₐ : EuclideanSpace ℝ (Fin mₐ)) :
     scaleDualEq αA γ yₐ = WithLp.toLp 2 fun i ↦ (αA i / γ) * yₐ.ofLp i := rfl
@@ -605,6 +604,7 @@ lemma scaleDualEq_def (αA : Fin mₐ → ℝ) (γ : ℝ) (yₐ : EuclideanSpace
     (scaleDualEq αA γ yₐ).ofLp i = (αA i / γ) * yₐ.ofLp i := rfl
 
 /-- Rescaling of inequality dual multipliers `(y_b)_j ↦ (αB j / γ) * (y_b)_j`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def scaleDualIneq (αB : Fin m_b → ℝ) (γ : ℝ) (y_b : EuclideanSpace ℝ (Fin m_b)) :
     EuclideanSpace ℝ (Fin m_b) := WithLp.toLp 2 fun j ↦ (αB j / γ) * y_b.ofLp j
 lemma scaleDualIneq_def (αB : Fin m_b → ℝ) (γ : ℝ) (y_b : EuclideanSpace ℝ (Fin m_b)) :
@@ -852,7 +852,7 @@ theorem scaleWith_rhs_isKktTriple_iff (P : MixedSdp n mₐ m_b)
   exact P.scaleWith_isKktTriple_iff (fun _ ↦ one_pos) (fun _ ↦ one_pos) hγ hδ X yₐ y_b
 
 /-- Intermediate equality RHS vector $\bar{a}_i = a_i / \|A_i\|_F$. -/
-noncomputable def scaledEqRhs (P : MixedSdp n mₐ m_b) : EuclideanSpace ℝ (Fin mₐ) :=
+@[expose] noncomputable def scaledEqRhs (P : MixedSdp n mₐ m_b) : EuclideanSpace ℝ (Fin mₐ) :=
   WithLp.toLp 2 fun i ↦ P.a i / ‖P.A i‖
 lemma scaledEqRhs_def (P : MixedSdp n mₐ m_b) :
     P.scaledEqRhs = WithLp.toLp 2 fun i ↦ P.a i / ‖P.A i‖ := rfl
@@ -860,7 +860,7 @@ lemma scaledEqRhs_def (P : MixedSdp n mₐ m_b) :
     P.scaledEqRhs.ofLp i = P.a i / ‖P.A i‖ := rfl
 
 /-- Intermediate inequality RHS vector $\bar{b}_j = b_j / \|B_j\|_F$. -/
-noncomputable def scaledIneqRhs (P : MixedSdp n mₐ m_b) : EuclideanSpace ℝ (Fin m_b) :=
+@[expose] noncomputable def scaledIneqRhs (P : MixedSdp n mₐ m_b) : EuclideanSpace ℝ (Fin m_b) :=
   WithLp.toLp 2 fun j ↦ P.b j / ‖P.B j‖
 lemma scaledIneqRhs_def (P : MixedSdp n mₐ m_b) :
     P.scaledIneqRhs = WithLp.toLp 2 fun j ↦ P.b j / ‖P.B j‖ := rfl
@@ -869,7 +869,7 @@ lemma scaledIneqRhs_def (P : MixedSdp n mₐ m_b) :
 
 /-- Automatic data scaling normalizing each matrix $A_i, B_j, C$ by its Frobenius norm and each
 intermediate RHS vector $\bar{a}, \bar{b}$ independently by its $\ell_2$ norm. -/
-noncomputable def scaleSdp (P : MixedSdp n mₐ m_b) : MixedSdp n mₐ m_b :=
+@[expose] noncomputable def scaleSdp (P : MixedSdp n mₐ m_b) : MixedSdp n mₐ m_b :=
   P.scaleWith (fun i ↦ ‖P.A i‖) (fun j ↦ ‖P.B j‖) ‖P.C‖ ‖P.scaledEqRhs‖ ‖P.scaledIneqRhs‖
 lemma scaleSdp_def (P : MixedSdp n mₐ m_b) :
     P.scaleSdp = P.scaleWith (fun i ↦ ‖P.A i‖) (fun j ↦ ‖P.B j‖) ‖P.C‖
@@ -922,7 +922,9 @@ private lemma scaleSdp_eq_scaleWith_of_compat (P : MixedSdp n mₐ m_b)
       simp [(div_eq_zero_iff.mp hbj).resolve_right (norm_ne_zero_iff.mpr (hB j))]
     · rw [hnorm]
 
-/-- Exact primal feasibility equivalence for `MixedSdp.scaleSdp` under RHS norm compatibility. -/
+/-- Exact primal feasibility equivalence for `MixedSdp.scaleSdp` (Section 4.1,
+`main.tex:450-467`) under RHS norm compatibility (sharp by
+`scaleSdp_ratio_shift_counterexample`). -/
 theorem scaleSdp_isPrimalFeasible_iff (P : MixedSdp n mₐ m_b)
     (hA : ∀ i, P.A i ≠ 0) (hB : ∀ j, P.B j ≠ 0) {δ : ℝ} (hδ : 0 < δ)
     (ha : P.scaledEqRhs = 0 ∨ ‖P.scaledEqRhs‖ = δ)
@@ -933,7 +935,8 @@ theorem scaleSdp_isPrimalFeasible_iff (P : MixedSdp n mₐ m_b)
   exact P.scaleWith_isPrimalFeasible_iff (fun i ↦ norm_pos_iff.mpr (hA i))
     (fun j ↦ norm_pos_iff.mpr (hB j)) ‖P.C‖ hδ X
 
-/-- Exact KKT equivalence for `MixedSdp.scaleSdp` under RHS norm compatibility. -/
+/-- Exact KKT equivalence for `MixedSdp.scaleSdp` (Section 4.1, `main.tex:450-467`) under RHS
+norm compatibility (sharp by `scaleSdp_ratio_shift_counterexample`). -/
 theorem scaleSdp_isKktTriple_iff (P : MixedSdp n mₐ m_b)
     (hC : P.C ≠ 0) (hA : ∀ i, P.A i ≠ 0) (hB : ∀ j, P.B j ≠ 0) {δ : ℝ} (hδ : 0 < δ)
     (ha : P.scaledEqRhs = 0 ∨ ‖P.scaledEqRhs‖ = δ)
@@ -947,7 +950,9 @@ theorem scaleSdp_isKktTriple_iff (P : MixedSdp n mₐ m_b)
   exact P.scaleWith_isKktTriple_iff (fun i ↦ norm_pos_iff.mpr (hA i))
     (fun j ↦ norm_pos_iff.mpr (hB j)) (norm_pos_iff.mpr hC) hδ X yₐ y_b
 
-/-- Exact primal optimality equivalence for `MixedSdp.scaleSdp` under RHS norm compatibility. -/
+/-- Exact primal optimality equivalence for `MixedSdp.scaleSdp` (Section 4.1,
+`main.tex:450-467`) under RHS norm compatibility (sharp by
+`scaleSdp_ratio_shift_counterexample`). -/
 theorem scaleSdp_isMinOn_primalObj_iff (P : MixedSdp n mₐ m_b)
     (hC : P.C ≠ 0) (hA : ∀ i, P.A i ≠ 0) (hB : ∀ j, P.B j ≠ 0) {δ : ℝ} (hδ : 0 < δ)
     (ha : P.scaledEqRhs = 0 ∨ ‖P.scaledEqRhs‖ = δ)
@@ -1115,12 +1120,12 @@ theorem scaleSdp_ratio_shift_counterexample :
 section ColumnOrders
 
 /-- Default cyclic column sweep order `[0, 1, ..., n - 1]`. -/
-def cyclicOrder (n : ℕ) : List (Fin n) := List.finRange n
+@[expose, nolint defsWithUnderscore] def cyclicOrder (n : ℕ) : List (Fin n) := List.finRange n
 lemma cyclicOrder_def (n : ℕ) : cyclicOrder n = List.finRange n := rfl
 @[simp, grind =] lemma cyclicOrder_apply (n : ℕ) : cyclicOrder n = List.finRange n := rfl
 
 /-- Shuffled column sweep order `List.ofFn σ` generated by `σ : Equiv.Perm (Fin n)`. -/
-def shuffledOrder {n : ℕ} (σ : Equiv.Perm (Fin n)) : List (Fin n) := List.ofFn σ
+@[expose] def shuffledOrder {n : ℕ} (σ : Equiv.Perm (Fin n)) : List (Fin n) := List.ofFn σ
 lemma shuffledOrder_def {n : ℕ} (σ : Equiv.Perm (Fin n)) : shuffledOrder σ = List.ofFn σ := rfl
 @[simp, grind =] lemma shuffledOrder_apply {n : ℕ} (σ : Equiv.Perm (Fin n)) :
     shuffledOrder σ = List.ofFn σ := rfl
@@ -1130,6 +1135,7 @@ theorem cyclicOrder_eq_shuffledOrder_refl (n : ℕ) :
   List.ext_getElem (by simp) fun i _ _ ↦ by simp
 
 /-- Double-sweep column order performing a forward pass followed by a reverse pass. -/
+@[expose, nolint defsWithUnderscore]
 def doubleSweepOrder (n : ℕ) : List (Fin n) := List.finRange n ++ (List.finRange n).reverse
 lemma doubleSweepOrder_def (n : ℕ) :
     doubleSweepOrder n = List.finRange n ++ (List.finRange n).reverse := rfl
@@ -1137,7 +1143,7 @@ lemma doubleSweepOrder_def (n : ℕ) :
     doubleSweepOrder n = List.finRange n ++ (List.finRange n).reverse := rfl
 
 /-- Unified column update order controlled by `shuffling`, `doubleSweep`, and permutation `σ`. -/
-def columnSweepOrder {n : ℕ} (shuffling doubleSweep : Bool)
+@[expose, nolint defsWithUnderscore] def columnSweepOrder {n : ℕ} (shuffling doubleSweep : Bool)
     (σ : Equiv.Perm (Fin n)) : List (Fin n) :=
   let base := if shuffling then shuffledOrder σ else cyclicOrder n
   if doubleSweep then base ++ base.reverse else base
@@ -1242,7 +1248,7 @@ structure AugMixingParams where
 namespace AugMixingParams
 
 /-- Default parameter configuration parameterized by the maximum block size `nMax`. -/
-noncomputable def default (nMax : ℕ) : AugMixingParams where
+@[expose, nolint defsWithUnderscore] noncomputable def default (nMax : ℕ) : AugMixingParams where
   tol := (10 : ℝ) ^ (-12 : ℤ)
   muStart := Real.sqrt (nMax : ℝ)
   timeLimit := ⊤
@@ -1280,7 +1286,7 @@ lemma default_def (nMax : ℕ) : default nMax =
 @[simp, grind =] lemma default_ratMax (nMax : ℕ) : (default nMax).ratMax = 6 / 5 := rfl
 
 /-- Well-formedness predicate ensuring tolerances, limits, step sizes, and thresholds are valid. -/
-def IsWellFormed (params : AugMixingParams) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsWellFormed (params : AugMixingParams) : Prop :=
   0 < params.tol ∧ 0 < params.muStart ∧ 0 < params.timeLimit ∧ 0 < params.maxIters ∧
   0 < params.itersZ ∧ 0 < params.p ∧ 0 < params.delta ∧ 0 < params.epsilon ∧
   0 < params.maxEvals ∧ 1 < params.tau ∧ 0 < params.ratMin ∧ params.ratMin ≤ params.ratMax
@@ -1302,7 +1308,7 @@ theorem default_one_mem_ratBand (nMax : ℕ) :
     (default nMax).ratMin < 1 ∧ 1 < (default nMax).ratMax := by simp; norm_num
 
 /-- Penalty parameter update driven by the thresholds and factor stored in `params`. -/
-noncomputable def penaltyStep (params : AugMixingParams) (μ ratio : ℝ) : ℝ :=
+@[expose] noncomputable def penaltyStep (params : AugMixingParams) (μ ratio : ℝ) : ℝ :=
   penaltyUpdate μ ratio params.ratMin params.ratMax params.tau
 lemma penaltyStep_def (params : AugMixingParams) (μ ratio : ℝ) : params.penaltyStep μ ratio =
     penaltyUpdate μ ratio params.ratMin params.ratMax params.tau := rfl
@@ -1311,7 +1317,8 @@ lemma penaltyStep_def (params : AugMixingParams) (μ ratio : ℝ) : params.penal
 theorem penaltyStep_pos_of_isWellFormed {params : AugMixingParams} (hp : params.IsWellFormed)
     {μ : ℝ} (hμ : 0 < μ) (ratio : ℝ) : 0 < params.penaltyStep μ ratio :=
   penaltyUpdate_pos hμ (lt_trans zero_lt_one hp.2.2.2.2.2.2.2.2.2.1)
-
+attribute [nolint defsWithUnderscore] tol muStart timeLimit maxIters itersZ scaling shuffling
+  doubleSweep p delta epsilon maxEvals tau ratMin ratMax penaltyStep
 end AugMixingParams
 
 /-! ### 6. Concrete non-degenerate `Fin 2` witness -/
@@ -1486,5 +1493,6 @@ theorem dualPenaltyScaling_fin2_witness :
       (Or.inr hbBar_norm) (bmFactor Vstar) yₐstar y_bstar).mpr hkkt
 
 end Fin2Witness
-
+attribute [nolint defsWithUnderscore] dualEqUpdate projActive penaltyUpdate MixedSdp.scaleWith
+  MixedSdp.scaleDualEq MixedSdp.scaledEqRhs MixedSdp.scaledIneqRhs MixedSdp.scaleSdp shuffledOrder
 end Papers.arxiv_2507_20386

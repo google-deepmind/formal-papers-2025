@@ -28,16 +28,16 @@ Assaad, and Soleymani (`arXiv:2501.13226v1`):
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.13226».dtmcA`, `Papers.«arxiv-2501.13226».dtmcB`,
-  `Papers.«arxiv-2501.13226».dtmcC`, `Papers.«arxiv-2501.13226».dtmcD`,
-  `Papers.«arxiv-2501.13226».dtmcE`, `Papers.«arxiv-2501.13226».dtmcF`,
-  `Papers.«arxiv-2501.13226».dtmcFPaper`.
-* `Papers.«arxiv-2501.13226».stationaryZeroProb`, `Papers.«arxiv-2501.13226».stationaryDist`,
-  `Papers.«arxiv-2501.13226».paperZeroCaseDist`,
-  `Papers.«arxiv-2501.13226».tsum_stationaryDist`,
-  `Papers.«arxiv-2501.13226».stationaryDist_balance`,
-  `Papers.«arxiv-2501.13226».stationaryPMF`, `Papers.«arxiv-2501.13226».stationaryMeasure`,
-  `Papers.«arxiv-2501.13226».aosiPolicyKernel_bind_stationaryMeasure`.
+* `Papers.arxiv_2501_13226.dtmcA`, `Papers.arxiv_2501_13226.dtmcB`,
+  `Papers.arxiv_2501_13226.dtmcC`, `Papers.arxiv_2501_13226.dtmcD`,
+  `Papers.arxiv_2501_13226.dtmcE`, `Papers.arxiv_2501_13226.dtmcF`,
+  `Papers.arxiv_2501_13226.dtmcFPaper`.
+* `Papers.arxiv_2501_13226.stationaryZeroProb`, `Papers.arxiv_2501_13226.stationaryDist`,
+  `Papers.arxiv_2501_13226.paperZeroCaseDist`,
+  `Papers.arxiv_2501_13226.tsum_stationaryDist`,
+  `Papers.arxiv_2501_13226.stationaryDist_balance`,
+  `Papers.arxiv_2501_13226.stationaryPMF`, `Papers.arxiv_2501_13226.stationaryMeasure`,
+  `Papers.arxiv_2501_13226.aosiPolicyKernel_bind_stationaryMeasure`.
 
 ## Source correspondence
 
@@ -49,8 +49,8 @@ Assaad, and Soleymani (`arXiv:2501.13226v1`):
 In Section III.B.1 (line 361), the paper writes `f = (1 - r_0)(1 - ρ)` for the transition
 probability `Pr(s(t+1) = 1 | s(t) = 0, δ(t) = 2)`, omitting the stabilization factor `q`;
 Section II.B (line 250) gives the true value `f = (1 - r_0)(1 - ρ q)` (`dtmcF`), while
-`dtmcFPaper` and `paperZeroCaseDist` retain the literal line-361 expression. See
-`Papers/arxiv-2501.13226/README.md` for this note and Proposition 1's case-header typos.
+`dtmcFPaper` and `paperZeroCaseDist` retain the literal line-361 expression. See `README.md` for
+this note and Proposition 1's case-header typos.
 -/
 
 public section
@@ -65,38 +65,45 @@ open scoped ENNReal
 /-! ### DTMC Parameters Under Multi-Threshold Policies -/
 
 /-- DTMC increment probability `a = r₁` at positive AoSI under idle action `δ = 0`. -/
+@[nolint defsWithUnderscore]
 def dtmcA (r₁ : ℝ) : ℝ := r₁
 
 theorem dtmcA_def (r₁ : ℝ) : dtmcA r₁ = r₁ := by unfold dtmcA; rfl
 
 /-- DTMC increment probability `b = r₁ (1 - ρ p)` at positive AoSI under compressed action `1`. -/
+@[nolint defsWithUnderscore]
 def dtmcB (r₁ ρ p : ℝ) : ℝ := r₁ * (1 - ρ * p)
 
 theorem dtmcB_def (r₁ ρ p : ℝ) : dtmcB r₁ ρ p = r₁ * (1 - ρ * p) := by unfold dtmcB; rfl
 
 /-- DTMC increment probability `c = r₁ (1 - ρ q)` at positive AoSI under uncompressed action `2`. -/
+@[nolint defsWithUnderscore]
 def dtmcC (r₁ ρ q : ℝ) : ℝ := r₁ * (1 - ρ * q)
 
 theorem dtmcC_def (r₁ ρ q : ℝ) : dtmcC r₁ ρ q = r₁ * (1 - ρ * q) := by unfold dtmcC; rfl
 
 /-- DTMC increment probability `d = 1 - r₀` from AoSI `0` under idle action `δ = 0`. -/
+@[nolint defsWithUnderscore]
 def dtmcD (r₀ : ℝ) : ℝ := 1 - r₀
 
 theorem dtmcD_def (r₀ : ℝ) : dtmcD r₀ = 1 - r₀ := by unfold dtmcD; rfl
 
 /-- DTMC increment probability `e = (1 - r₀)(1 - ρ p)` from AoSI `0` under compressed action `1`. -/
+@[nolint defsWithUnderscore]
 def dtmcE (r₀ ρ p : ℝ) : ℝ := (1 - r₀) * (1 - ρ * p)
 
 theorem dtmcE_def (r₀ ρ p : ℝ) : dtmcE r₀ ρ p = (1 - r₀) * (1 - ρ * p) := by unfold dtmcE; rfl
 
 /-- True DTMC increment probability `f = (1 - r₀)(1 - ρ q)` from AoSI `0` under uncompressed
 action `δ = 2` (Section II.B, line 250). -/
+@[nolint defsWithUnderscore]
 def dtmcF (r₀ ρ q : ℝ) : ℝ := (1 - r₀) * (1 - ρ * q)
 
 theorem dtmcF_def (r₀ ρ q : ℝ) : dtmcF r₀ ρ q = (1 - r₀) * (1 - ρ * q) := by unfold dtmcF; rfl
 
 /-- Typographical expression `f_paper = (1 - r₀)(1 - ρ)` written in Section III.B.1 (line 361)
 for the `n₁ = n₂ = 0` regime. -/
+@[nolint defsWithUnderscore]
 def dtmcFPaper (r₀ ρ : ℝ) : ℝ := (1 - r₀) * (1 - ρ)
 
 theorem dtmcFPaper_def (r₀ ρ : ℝ) : dtmcFPaper r₀ ρ = (1 - r₀) * (1 - ρ) := by
@@ -186,6 +193,7 @@ theorem aosiIncrementProb_multiThreshold_of_pos_ge (r₀ r₁ ρ p q : ℝ) {n�
 
 /-- Stationary probability `u_n(0)` of the zero-AoSI state under multi-threshold policy `(n₁, n₂)`
 (Proposition 1, Eqs. (7)–(9)). -/
+@[nolint defsWithUnderscore]
 def stationaryZeroProb (r₀ r₁ ρ p q : ℝ) (n₁ n₂ : ℕ) : ℝ :=
   let a := dtmcA r₁; let b := dtmcB r₁ ρ p; let c := dtmcC r₁ ρ q
   let d := dtmcD r₀; let e := dtmcE r₀ ρ p; let f := dtmcF r₀ ρ q
@@ -214,6 +222,7 @@ theorem stationaryZeroProb_def (r₀ r₁ ρ p q : ℝ) (n₁ n₂ : ℕ) :
 
 /-- Stationary distribution `u_n(i)` of the AoSI Markov chain under multi-threshold policy
 `(n₁, n₂)` (Proposition 1, Eqs. (7)–(9)). -/
+@[nolint defsWithUnderscore]
 def stationaryDist (r₀ r₁ ρ p q : ℝ) (n₁ n₂ i : ℕ) : ℝ :=
   let a := dtmcA r₁; let b := dtmcB r₁ ρ p; let c := dtmcC r₁ ρ q
   let d := dtmcD r₀; let e := dtmcE r₀ ρ p; let f := dtmcF r₀ ρ q
@@ -330,6 +339,7 @@ theorem stationaryDist_of_zero_zero_pos (r₀ r₁ ρ p q : ℝ) {n₁ n₂ i : 
   simp only [hi₀.ne', ↓reduceIte, hn₁, hn₂, lt_self_iff_false, true_and, and_self]
 
 /-- Literal line-361 expression for `u_(0,0)(i)` using `dtmcFPaper r₀ ρ = (1 - r₀)(1 - ρ)`. -/
+@[nolint defsWithUnderscore]
 def paperZeroCaseDist (r₀ r₁ ρ q : ℝ) (i : ℕ) : ℝ :=
   let c := dtmcC r₁ ρ q; let fp := dtmcFPaper r₀ ρ; let u₀ := (1 - c) / (1 - c + fp)
   if i = 0 then u₀ else fp * c ^ (i - 1) * u₀
@@ -706,6 +716,7 @@ theorem stationaryDist_balance {r₀ r₁ ρ p q : ℝ} (hr₁ : 0 ≤ r₁) (hr
 /-! ### Stationary PMF and Measure-Theoretic Kernel Invariance -/
 
 /-- Stationary probability mass function on `ℕ` induced by `stationaryDist`. -/
+@[nolint defsWithUnderscore]
 def stationaryPMF (r₀ r₁ ρ p q : ℝ) (hr₀₁ : r₀ ≤ 1) (hr₁ : 0 ≤ r₁) (hr₁lt : r₁ < 1)
     (hρ₀ : 0 ≤ ρ) (hρ₁ : ρ ≤ 1) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (hq₀ : 0 ≤ q) (hq₁ : q ≤ 1)
     {n₁ n₂ : ℕ} (hn : n₁ ≤ n₂) : PMF ℕ :=
@@ -717,6 +728,7 @@ def stationaryPMF (r₀ r₁ ρ p q : ℝ) (hr₀₁ : r₀ ≤ 1) (hr₁ : 0 �
         tsum_stationaryDist hr₀₁ hr₁ hr₁lt hρ₀ hρ₁ hp₀ hp₁ hq₀ hq₁ hn, ENNReal.ofReal_one])⟩
 
 /-- Stationary probability measure on `ℕ` induced by `stationaryDist`. -/
+@[nolint defsWithUnderscore]
 def stationaryMeasure (r₀ r₁ ρ p q : ℝ) (hr₀₁ : r₀ ≤ 1) (hr₁ : 0 ≤ r₁) (hr₁lt : r₁ < 1)
     (hρ₀ : 0 ≤ ρ) (hρ₁ : ρ ≤ 1) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) (hq₀ : 0 ≤ q) (hq₁ : q ≤ 1)
     {n₁ n₂ : ℕ} (hn : n₁ ≤ n₂) : Measure ℕ :=

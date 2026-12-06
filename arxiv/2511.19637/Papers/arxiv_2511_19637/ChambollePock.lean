@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Nilsson, Anton Åkerman, Pontus Giselsson,
-   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v1),
+   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v2),
    https://arxiv.org/abs/2511.19637. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,18 +23,18 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 import TauCeti.Topology.Algebra.Module.WeakSpace
 
 /-!
-# Doubly Relaxed Chambolle–Pock (Section 6.2 of `arXiv:2511.19637v1`)
+# Doubly Relaxed Chambolle–Pock (Section 6.2 of `arXiv:2511.19637v2`)
 
 Formalization under standard Lean axioms of Section 6.2
 of Max Nilsson, Anton Åkerman, and Pontus Giselsson, "Extending Douglas-Rachford Splitting for
-Convex Optimization" (`arXiv:2511.19637v1`).
+Convex Optimization" (`arXiv:2511.19637v2`).
 
 ## Main declarations
 
 - `CPState`, `cpMk`, `cpLiftedF`, `cpB`, `cpLiftedOp`, `exists_cpLift_factor`: O'Connor–
   Vandenberghe lifting to `CPState H₁ H₂ := WithLp 2 (H₁ × H₂)` with factor $C = (\gamma^{-2} I -
   A A^*)^{1/2}$ and resolvent formula `resolvent_cpLiftedOp_eq`.
-- `cpXBar`, `cpZBar`, `cpStep`, `cpSeq`: Algorithm 4 (`alg::extended_chambolle_pock`).
+- `cpXBar`, `cpZBar`, `cpStep`, `cpSeq`: Algorithm 4 (Doubly Relaxed Chambolle–Pock).
 - `cp_edr_equivalence`, `doublyRelaxedCP_param_mem_union_iff`,
   `doublyRelaxedCP_convergence_of_lift`, `doublyRelaxedCP_convergence`,
   `doublyRelaxedCP_convergence_euclidean`: unconditional weak and finite-dimensional strong
@@ -49,7 +49,7 @@ Convex Optimization" (`arXiv:2511.19637v1`).
 Anchored to `sections/6_ADMM_and_CP.tex`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped InnerProductSpace Matrix NNReal
@@ -116,12 +116,13 @@ inner product for lifting the Chambolle–Pock primal problem. -/
 abbrev CPState (H₁ H₂ : Type*) := WithLp 2 (H₁ × H₂)
 
 /-- Helper constructor for `CPState H₁ H₂`. -/
-def cpMk {H₁ H₂ : Type*} (u₁ : H₁) (u₂ : H₂) : CPState H₁ H₂ := WithLp.toLp 2 (u₁, u₂)
+@[expose] def cpMk {H₁ H₂ : Type*} (u₁ : H₁) (u₂ : H₂) : CPState H₁ H₂ := WithLp.toLp 2 (u₁, u₂)
 
 @[simp] theorem cpMk_fst {H₁ H₂ : Type*} (u₁ : H₁) (u₂ : H₂) : (cpMk u₁ u₂).fst = u₁ := rfl
 @[simp] theorem cpMk_snd {H₁ H₂ : Type*} (u₁ : H₁) (u₂ : H₂) : (cpMk u₁ u₂).snd = u₂ := rfl
 
 /-- Lifted objective $\tilde{f}(u_1, u_2) := f(u_1) + \iota_{\{0\}}(u_2)$ on `CPState H₁ H₂`. -/
+@[expose]
 noncomputable def cpLiftedF {H₁ H₂ : Type*} [Zero H₂] (f : H₁ → EReal) (u : CPState H₁ H₂) :
     EReal :=
   f u.fst + VariationalAnalysis.charIndicator ({0} : Set H₂) u.snd
@@ -204,7 +205,7 @@ theorem proximalOp_cpLiftedF [CompleteSpace H₁] [CompleteSpace H₂] {f : H₁
 
 /-- Lifted linear operator $B = [A\;\; C] : \mathcal{H}_1 \times \mathcal{H}_2 \to_L \mathcal{H}_2$
 sending $(u_1, u_2)$ to $A u_1 + C u_2$. -/
-def cpB (A : H₁ →L[ℝ] H₂) (C : H₂ →L[ℝ] H₂) : CPState H₁ H₂ →L[ℝ] H₂ :=
+@[expose] def cpB (A : H₁ →L[ℝ] H₂) (C : H₂ →L[ℝ] H₂) : CPState H₁ H₂ →L[ℝ] H₂ :=
   A.comp (WithLp.fstL 2 ℝ H₁ H₂) + C.comp (WithLp.sndL 2 ℝ H₁ H₂)
 
 /-- Definitional evaluation of `cpB`. -/
@@ -292,7 +293,7 @@ theorem exists_cpLift_factor [FiniteDimensional ℝ H₁] [FiniteDimensional ℝ
 
 /-- Lifted maximally monotone operator $\tilde{G} := B^* \circ \partial g \circ B$ on
 `CPState H₁ H₂`. -/
-def cpLiftedOp [CompleteSpace H₁] [CompleteSpace H₂] (g : H₂ → EReal) (A : H₁ →L[ℝ] H₂)
+@[expose] def cpLiftedOp [CompleteSpace H₁] [CompleteSpace H₂] (g : H₂ → EReal) (A : H₁ →L[ℝ] H₂)
     (C : H₂ →L[ℝ] H₂) (u : CPState H₁ H₂) : Set (CPState H₁ H₂) :=
   {v | ∃ w ∈ TauCeti.subdifferential (innerₗ H₂) g (cpB A C u), v = (cpB A C).adjoint w}
 
@@ -470,26 +471,27 @@ variable {H₁ H₂ : Type*}
 
 /-- Primal update $\bar{x} = \mathrm{prox}_{\tau f}(x - \tau A^* z)$ in Doubly Relaxed
 Chambolle–Pock. -/
+@[expose]
 noncomputable def cpXBar (f : H₁ → EReal) (A : H₁ →L[ℝ] H₂) (τ : ℝ) (x : H₁) (z : H₂) : H₁ :=
   VariationalAnalysis.proximalOp f (Real.toNNReal τ) (x - τ • A.adjoint z)
 
 /-- Dual update $\bar{z} = \mathrm{prox}_{\sigma g^\star}(z + \sigma A(\bar{x} + \theta(\bar{x} -
 x)))$ in Doubly Relaxed Chambolle–Pock. -/
-noncomputable def cpZBar (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₂) (τ σ θ : ℝ)
+@[expose] noncomputable def cpZBar (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₂) (τ σ θ : ℝ)
     (x : H₁) (z : H₂) : H₂ :=
   let xb := cpXBar f A τ x z
   VariationalAnalysis.proximalOp (TauCeti.fenchelConjugate (innerₗ H₂) g) (Real.toNNReal σ)
     (z + σ • A (xb + θ • (xb - x)))
 
 /-- One iteration of Doubly Relaxed Chambolle–Pock. -/
-noncomputable def cpStep (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₂)
+@[expose] noncomputable def cpStep (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₂)
     (τ σ θ ρ : ℝ) (xz : H₁ × H₂) : H₁ × H₂ :=
   let xb := cpXBar f A τ xz.1 xz.2
   let zb := cpZBar f g A τ σ θ xz.1 xz.2
   (xz.1 + ρ • (xb - xz.1), xz.2 + ρ • (zb - xz.2))
 
 /-- Iterated sequence $(x^k, z^k)$ generated by Doubly Relaxed Chambolle–Pock. -/
-noncomputable def cpSeq (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₂)
+@[expose] noncomputable def cpSeq (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₂)
     (τ σ θ ρ : ℝ) (x₀ : H₁) (z₀ : H₂) (k : ℕ) : H₁ × H₂ :=
   (cpStep f g A τ σ θ ρ)^[k] (x₀, z₀)
 
@@ -813,7 +815,7 @@ section CPTightness
 
 /-- The $2 \times 2$ scalar transition matrix for Doubly Relaxed Chambolle–Pock on
 $n = m = 1$, $A = 1$, $f = 0$, $g^\star = 0$ (`g = δ_{0}`). -/
-def cpTightnessMatrix (ρ τ σ θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def cpTightnessMatrix (ρ τ σ θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![1, -(ρ * τ); ρ * σ, 1 - ρ * σ * τ * (1 + θ)]
 
 /-- Definitional unfolding of `cpTightnessMatrix`. -/
@@ -851,7 +853,7 @@ theorem cpStep_scalar_eq_tightnessMatrix {τ σ θ ρ : ℝ} (hτ : 0 < τ) (hσ
   ext i; fin_cases i <;> simp [cpTightnessMatrix, Matrix.mulVec, dotProduct] <;> ring
 
 /-- Lower eigenvalue `λ₋(ρ, ω, θ)` of `cpTightnessMatrix` where $\omega = \tau \sigma \|A\|^2$. -/
-noncomputable def cpLambdaMinus (ρ ω θ : ℝ) : ℝ :=
+@[expose] noncomputable def cpLambdaMinus (ρ ω θ : ℝ) : ℝ :=
   1 - ρ * ω * (1 + θ) / 2 - (ρ * Real.sqrt ω / 2) * Real.sqrt (ω * (1 + θ) ^ 2 - 4)
 
 /-- Definitional unfolding of `cpLambdaMinus`. -/

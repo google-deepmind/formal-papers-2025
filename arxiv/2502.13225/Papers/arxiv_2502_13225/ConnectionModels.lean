@@ -79,16 +79,23 @@ three-dimensional unit-ball pair distance density from Section 5 of Kazemi and T
 ## Source correspondence
 
 - `manu.tex`:
-  - Eq. 22: `rayleighConnection` and associated monotonicity and limit properties.
-  - Eq. 23: `unitBall3DPairDistDensity` and its normalization on `[0, 2]`.
-  - Eq. 24: `mimoConnection` and its range and asymptotic properties.
+  - Section 5.1, Eq. (27) (`manu.tex:333-335`): `rayleighConnection` and associated monotonicity and
+    limit properties.
+  - Section 5.1, Eq. (28) (`manu.tex:345-347`): `unitBall3DPairDistDensity` and its normalization
+    on `[0, 2]`.
+  - Section 5.2, Eq. (29) (`manu.tex:392-394`): `mimoConnection` and its range and asymptotic
+    properties.
 
 ## Formalization Notes
 
-None.
+- Section 5.1 (`manu.tex:349`) states without qualification that the Rayleigh connection probability
+  $g$ increases with $\eta$. In fact this holds only for $0 < x < x_0$
+  (`rayleighConnection_strictMono_eta_of_lt`), whereas $g(x_0)$ is constant in $\eta$
+  (`rayleighConnection_at_radius`) and $g$ strictly decreases with $\eta$ for $x > x_0$
+  (`rayleighConnection_strictAnti_eta_of_gt`, `rayleighConnection_eta_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_13225
 
@@ -101,6 +108,7 @@ section RayleighConnection
 /-- Rayleigh fading pair connection function `g(x) = β * exp (- (x / x₀)^η)`, giving the edge
 connection probability at Euclidean distance `x` with short-range probability `β`, scale radius
 `x₀`, and path-loss exponent `η`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rayleighConnection (beta x0 eta x : ℝ) : ℝ :=
   beta * Real.exp (-((x / x0) ^ eta))
 
@@ -140,6 +148,7 @@ theorem rayleighConnection_zero {beta x0 eta : ℝ} (heta : eta ≠ 0) :
 
 /-- The Rayleigh fading connection function packaged as a map `ℝ → unitInterval` by clamping
 negative distances via `max 0 x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rayleighConnectionUnit (beta x0 eta : ℝ)
     (hbeta0 : 0 ≤ beta) (hbeta1 : beta ≤ 1) (hx0 : 0 < x0) : ℝ → unitInterval :=
   fun x ↦ ⟨rayleighConnection beta x0 eta (max 0 x),
@@ -209,6 +218,14 @@ theorem rayleighConnection_strictAnti_eta_of_gt {beta x0 x : ℝ}
     Real.rpow_lt_rpow_of_exponent_lt ((one_lt_div hx0).mpr hx0x) heta
   exact mul_lt_mul_of_pos_left (Real.exp_lt_exp.mpr (neg_lt_neg hrpow)) hbeta
 
+/-- Explicit counterexample to the unqualified claim (`manu.tex:349`) that Rayleigh connection
+probability increases with $\eta$: at $\beta = 1, x_0 = 1, x = 2 > x_0$, increasing $\eta$ from
+$1$ to $2$ strictly decreases $g(x)$. -/
+theorem rayleighConnection_eta_counterexample :
+    rayleighConnection 1 1 2 2 < rayleighConnection 1 1 1 2 :=
+  rayleighConnection_strictAnti_eta_of_gt zero_lt_one zero_lt_one one_lt_two
+    (Set.mem_Ioi.mpr zero_lt_one) (Set.mem_Ioi.mpr zero_lt_two) one_lt_two
+
 /-- In the hard-disk limit `η → ∞` (with `β = 1`), the Rayleigh connection probability converges to
 `1` at any distance `0 ≤ x < x₀`. -/
 theorem tendsto_rayleighConnection_atTop_of_lt {x0 x : ℝ} (hx : 0 ≤ x) (hxx0 : x < x0) :
@@ -240,6 +257,7 @@ section UnitBall3DPairDistDensity
 /-- Probability density function `f(x) = 3 x^2 (1 - 3/4 x + 1/16 x^3)` for the Euclidean distance
 `x ∈ [0, 2]` between two independent uniformly distributed points in the three-dimensional unit
 ball. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def unitBall3DPairDistDensity (x : ℝ) : ℝ :=
   3 * x ^ 2 * (1 - 3 / 4 * x + 1 / 16 * x ^ 3)
 
@@ -310,6 +328,7 @@ section MimoConnection
 
 /-- Multiple-input multiple-output (MIMO) pair connection function
 `g(x) = exp (- (x / x₀)^η) * (2 + (x / x₀)^(2η) - exp (- (x / x₀)^η))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mimoConnection (x0 eta x : ℝ) : ℝ :=
   Real.exp (-((x / x0) ^ eta)) *
     (2 + (x / x0) ^ (2 * eta) - Real.exp (-((x / x0) ^ eta)))
@@ -423,6 +442,7 @@ theorem mimoConnection_zero {x0 eta : ℝ} (heta : eta ≠ 0) :
 
 /-- The MIMO connection function packaged as a map `ℝ → unitInterval` by clamping negative
 distances via `max 0 x`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def mimoConnectionUnit (x0 eta : ℝ) (hx0 : 0 < x0) : ℝ → unitInterval :=
   fun x ↦ ⟨mimoConnection x0 eta (max 0 x),
     (mimoConnection_pos hx0 (max 0 x) (le_max_left 0 x)).le,

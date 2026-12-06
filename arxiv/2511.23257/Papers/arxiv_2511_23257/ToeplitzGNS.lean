@@ -22,7 +22,7 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 
 Formalizes Proposition 2.1 parts (3)–(4) (Eq. (1), lines 854–895), the GNS proof of
 Proposition 2.2 / Corollary 1.1 (lines 792–798, 898–906), root
-simplicity, and the higher-corank Remark (lines 908–910) from Alain Connes and Walter D. van
+simplicity, and Remark 2.3 (lines 908–910) from Alain Connes and Walter D. van
 Suijlekom, *Quadratic Forms, Real Zeros and Echoes of the Spectral Action* (`arXiv:2511.23257v1`,
 `Araki-final-oct25.tex`).
 
@@ -37,12 +37,12 @@ characterization for arbitrary rank `r`, and supply concrete positive and sharpn
 
 - `toeplitzQuotientFunctional`, `toeplitzLaurentFunctional`, `toeplitzLaurentFunctional_unique`,
   `toeplitzLaurentFunctional_T_of_abs_le`: unique `J`-annihilating linear functional matching all
-  moments `φ (-k)` for `|k| ≤ n` (Section 2, Proposition (3)).
+  moments `φ (-k)` for `|k| ≤ n` (Proposition 2.1 (3)).
 - `toeplitzLaurentFunctional_circleStar_mul_self_nonneg_complex`,
   `toeplitzLaurentFunctional_circleStar_mul_self_nonneg`,
   `toeplitzLaurentFunctional_circleStar_mul_self_im`,
   `toeplitzLaurentFunctional_circleStar_mul_self_eq_zero_iff`: positivity and quotient
-  non-degeneracy of `ψ(f^* f)` (Section 2, Proposition (4)).
+  non-degeneracy of `ψ(f^* f)` (Proposition 2.1 (4)).
 - `toeplitzGnsPairing`, `toeplitzGnsShift`, `toeplitzGnsPairing_shift`: GNS Hermitian inner
   product and unitary shift operator on `LaurentPolynomial ℂ ⧸ J`.
 - `norm_eq_one_of_isRoot_toeplitzKernelPoly`,
@@ -51,8 +51,7 @@ characterization for arbitrary rank `r`, and supply concrete positive and sharpn
   `toeplitzKernelPoly ξ` (Corollary 1.1 and Proposition 2.2).
 - `mem_ker_vandermonde_toeplitz_iff`, `commonZeroSet_ker_vandermonde_toeplitz`,
   `exists_ker_isRoot_of_rank_lt`: exact common-zero locus `{z_1, …, z_r} ⊆ S^1` and off-circle
-  root existence when `r < n` for any Carathéodory–Fejér Vandermonde decomposition (Section 2,
-  Remark).
+  root existence when `r < n` for any Carathéodory–Fejér Vandermonde decomposition (Remark 2.3).
 - `toeplitzAllOnes2_witness`, `toeplitzCosine3_witness`,
   `toeplitzAllOnes3_rank_one_counterexample`: `2 × 2` and `3 × 3` positive witnesses and rank-1
   higher-corank sharpness counterexample.
@@ -60,9 +59,9 @@ characterization for arbitrary rank `r`, and supply concrete positive and sharpn
 ## Source correspondence
 
 - `Araki-final-oct25.tex`, Section 2 (lines 792–798, 854–910):
-  - Section 2 Proposition (3) & proof (lines 854–857, 876): `toeplitzQuotientFunctional`,
+  - Proposition 2.1 (3) & proof (lines 854–857, 876): `toeplitzQuotientFunctional`,
     `toeplitzLaurentFunctional`, `toeplitzLaurentFunctional_unique`.
-  - Section 2 Proposition (4) & proof (lines 858–860, 877–895):
+  - Proposition 2.1 (4) & proof (lines 858–860, 877–895):
     `toeplitzLaurentFunctional_T_of_abs_le`,
     `toeplitzLaurentFunctional_circleStar_mul_self_nonneg`,
     `toeplitzLaurentFunctional_circleStar_mul_self_eq_zero_iff`.
@@ -71,7 +70,7 @@ characterization for arbitrary rank `r`, and supply concrete positive and sharpn
     `norm_eq_one_of_isRoot_toeplitzKernelPoly`,
     `rootMultiplicity_eq_one_of_isRoot_toeplitzKernelPoly`,
     `norm_eq_one_of_isRoot_realToeplitzKernelPoly`.
-  - Section 2 Remark (lines 908–910): `mem_ker_vandermonde_toeplitz_iff`,
+  - Remark 2.3 (lines 908–910): `mem_ker_vandermonde_toeplitz_iff`,
     `commonZeroSet_ker_vandermonde_toeplitz`, `exists_ker_isRoot_of_rank_lt`,
     `toeplitzAllOnes3_rank_one_counterexample`.
 -/
@@ -141,7 +140,7 @@ theorem toeplitzLaurentFunctional_T_fin
     exact toeplitzKernel_zero_ne_zero hpsd hrank hξ hξ_ne
   rw [← toeplitzQuotientBasis_apply hdeg hP0 j, Module.Basis.constr_basis]
 
-/-- **Section 2, Proposition (3) (Uniqueness of the `J`-annihilating functional, line 854).**
+/-- **Proposition 2.1 (3) (Uniqueness of the `J`-annihilating functional, line 854).**
 Any `ℂ`-linear functional `ψ : LaurentPolynomial ℂ →ₗ[ℂ] ℂ` vanishing on
 `Ideal.span {(toeplitzKernelPoly ξ).toLaurent}` with `ψ (T j) = φ (-j)` for all `j : Fin n`
 coincides with `toeplitzLaurentFunctional`. -/
@@ -326,7 +325,7 @@ theorem toeplitzLaurentFunctional_circleStar_mul_self_nonneg_complex
     toeplitzLaurentFunctional_circleStar_mul_eq_quadratic hpsd hrank hξ hξ_ne c c]
   exact hpsd.dotProduct_mulVec_nonneg (Fin.snoc c 0)
 
-/-- **Section 2, Proposition (4) (Positivity, real part, line 858).** For every
+/-- **Proposition 2.1 (4) (Positivity, real part, line 858).** For every
 `f : LaurentPolynomial ℂ`, `0 ≤ (ψ (circleStar f * f)).re`. -/
 theorem toeplitzLaurentFunctional_circleStar_mul_self_nonneg
     (hpsd : (toeplitzMatrix (n + 1) φ).PosSemidef) (hrank : (toeplitzMatrix (n + 1) φ).rank = n)
@@ -626,7 +625,7 @@ theorem norm_eq_one_of_isRoot_realToeplitzKernelPoly {n : ℕ} {φ : ℤ → ℝ
 
 end GnsUnitaryRoots
 
-/-! ### Section 2 Remark: arbitrary rank Carathéodory–Fejér decomposition and common zeros -/
+/-! ### Remark 2.3: arbitrary rank Carathéodory–Fejér decomposition and common zeros -/
 
 section CaratheodoryFejerRemark
 
@@ -653,7 +652,7 @@ private lemma vandermonde_toeplitz_posSemidef {n r : ℕ} {α : Fin r → ℝ} {
   exact Matrix.posSemidef_sum Finset.univ fun m _ ↦
     (Matrix.posSemidef_vecMulVec_self_star _).smul (Complex.nonneg_iff.mpr ⟨(hα m).le, rfl⟩)
 
-/-- **Kernel membership via Carathéodory–Fejér Vandermonde nodes (Section 2, Remark,
+/-- **Kernel membership via Carathéodory–Fejér Vandermonde nodes (Remark 2.3,
 lines 908–910).** For any Toeplitz matrix `T = T_{n+1}(φ)` with Vandermonde decomposition
 `φ(k) = ∑_{m=1}^r α_m z_m^{-k}` (`T = ∑_{m=1}^r α_m v(\overline{z_m}) v(\overline{z_m})^*`)
 where `α_m > 0` and `‖z_m‖ = 1`, a vector `ξ ∈ ℂ^{n+1}` lies in `ker T` if and only if
@@ -696,7 +695,7 @@ theorem mem_ker_vandermonde_toeplitz_iff {n r : ℕ} {α : Fin r → ℝ} {z : F
     refine Finset.sum_eq_zero fun m _ ↦ ?_
     rw [Polynomial.IsRoot.def.mp (hroots m), norm_zero, sq, mul_zero, mul_zero, Complex.ofReal_zero]
 
-/-- **Common zero locus of `ker T` in the Vandermonde decomposition (Section 2, Remark,
+/-- **Common zero locus of `ker T` in the Vandermonde decomposition (Remark 2.3,
 lines 908–910).** When `r ≤ n` and the unit-modulus nodes `z : Fin r → ℂ` are pairwise distinct,
 the common zero set `⋂_{ξ ∈ ker T} {w : ℂ | P_ξ(w) = 0}` equals `Set.range z` and therefore lies
 entirely on the unit circle. -/
@@ -740,7 +739,7 @@ theorem commonZeroSet_ker_vandermonde_toeplitz {n r : ℕ} (hr : r ≤ n) {α : 
   rcases show w ∈ Set.range z from hset ▸ hw with ⟨m, rfl⟩
   exact hz m
 
-/-- **Off-circle zeros when `r < n` (Section 2, Remark, lines 908–910).** If `r < n`, then for
+/-- **Off-circle zeros when `r < n` (Remark 2.3, lines 908–910).** If `r < n`, then for
 any complex number `w₀` there exists a nonzero vector `ξ ∈ ker T` whose kernel polynomial
 `toeplitzKernelPoly ξ` vanishes at `w₀` (as well as at all Vandermonde nodes `z m`). -/
 theorem exists_ker_isRoot_of_rank_lt {n r : ℕ} (hr : r < n) {α : Fin r → ℝ} {z : Fin r → ℂ}

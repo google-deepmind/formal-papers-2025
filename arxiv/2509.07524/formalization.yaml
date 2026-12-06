@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.07524"
+  description: "Lean 4 formalization of \"Nagell-Lutz Theorem for Imaginary Quadratic Fields and class groups of quadratic fields\" (arXiv:2509.07524)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Nagell-Lutz Theorem for Imaginary Quadratic Fields and class groups of quadratic fields"
+    authors:
+      - "Leena Mondal"
+      - "Amrutha Chalil"
+      - "Kalyan Banerjee"
+    id: "https://arxiv.org/abs/2509.07524"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.07524"
+    source_category: "arxiv"
+    arxiv: "2509.07524"
+    arxiv_version: "v2"
+    updated_date: "2025-12-30"
+    venue: "arXiv math.NT (2025)"
+    note: "source_tarball_sha256=3e2aba1ce37cb7147297ee1215612aff1ebf9f8c140156b2bee171a0cb56ae62"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+
+review:
+  status: "agent-reviewed"

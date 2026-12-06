@@ -15,11 +15,6 @@ public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import Papers.arxiv_2510_03360.ChannelFlow
 
-import Mathlib.Analysis.Calculus.FDeriv.Comp
-import Mathlib.Analysis.Calculus.FDeriv.Mul
-import Mathlib.Analysis.Normed.Operator.Bilinear
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-
 /-!
 # Fourier Neural Operators, Multiplicative Filter Conditioning, Policy, and Observer Operators
 
@@ -28,12 +23,14 @@ Z. Zhao et al., *Physics-informed Neural-operator Predictive Control for Drag Re
 Turbulent Flows*, `arXiv:2510.03360v1`, under standard Lean axioms:
 
 1. Continuous-domain Fourier Neural Operator (FNO) spectral-convolution layers on Banach spaces
-   `C(D, Fin d → ℝ)`, operator-level continuity, and 2D real Fourier modes on `WallTorus Lx Lz`.
+   `C(D, Fin d → ℝ)` with full `Fin M → Fin M` mode-coupling spectral weights (including the
+   complex-mode pair embedding `complexPairSpectralWeight`), operator-level continuity, and 2D real
+   Fourier modes on `WallTorus Lx Lz`.
 2. Multiplicative Filter Networks (MFNs) with sinusoidal Reynolds-number filters normalized by
    $\mathrm{Re}_m = 100{,}000$ and multi-layer Hadamard recursions.
 3. The zero-net-mass-flux policy operator $M_p$, $L^2(\mu_\Gamma)$ orthogonality, operator-norm
-   bound, a smooth Hilbert-space policy family with locally uniformly bounded Fréchet derivatives
-   over all boundary pressures `pw : C(Γ, ℝ)`, and the policy loss $L_{\mathrm{policy}}$.
+   bound, the full parameterized policy family `paramSinPolicyOperator` (and its fixed-encoder
+   slice `paramSinPolicyFixedEncOperator`), and the policy loss $L_{\mathrm{policy}}$.
 4. Dyadic wall-normal positional embeddings, 2D-to-3D feature inflation, and the 3D FNO observer
    operator $M_O$.
 
@@ -109,11 +106,73 @@ structure FourierLayer (M d_in d_out : ℕ) where
   /-- Pointwise channel-mixing matrix
   $W \in \mathbb{R}^{d_{\mathrm{out}} \times d_{\mathrm{in}}}$. -/
   localWeight : Matrix (Fin d_out) (Fin d_in) ℝ
-  /-- Mode-wise spectral multiplier
-  $R_m \in \mathbb{R}^{d_{\mathrm{out}} \times d_{\mathrm{in}}}$. -/
-  spectralWeight : Fin M → Matrix (Fin d_out) (Fin d_in) ℝ
+  /-- Full mode-to-mode spectral kernel
+  $R_{m,n} \in \mathbb{R}^{d_{\mathrm{out}} \times d_{\mathrm{in}}}$ (capturing both diagonal
+  and $\cos/\sin$ cross-coupled complex FNO spectral weights). -/
+  spectralWeight : Fin M → Fin M → Matrix (Fin d_out) (Fin d_in) ℝ
   /-- Output channel bias $b \in \mathbb{R}^{d_{\mathrm{out}}}$. -/
   bias : Fin d_out → ℝ
+
+instance (M d_in d_out : ℕ) : Zero (FourierLayer M d_in d_out) where
+  zero := ⟨0, 0, 0⟩
+
+/-- Embedding of mode-wise diagonal spectral weights `D : Fin M → Matrix (Fin d_out) (Fin d_in) ℝ`
+into full `Fin M → Fin M` spectral weights. -/
+def diagSpectralWeight {M d_in d_out : ℕ}
+    (D : Fin M → Matrix (Fin d_out) (Fin d_in) ℝ) :
+    Fin M → Fin M → Matrix (Fin d_out) (Fin d_in) ℝ :=
+  fun m n ↦ if m = n then D m else 0
+
+theorem diagSpectralWeight_def {M d_in d_out : ℕ} :
+    diagSpectralWeight (M := M) (d_in := d_in) (d_out := d_out) =
+      fun D m n ↦ if m = n then D m else 0 := by rfl
+
+@[simp, grind =]
+theorem diagSpectralWeight_apply {M d_in d_out : ℕ}
+    (D : Fin M → Matrix (Fin d_out) (Fin d_in) ℝ) (m n : Fin M) :
+    diagSpectralWeight D m n = if m = n then D m else 0 := by rfl
+
+/-- Complex mode-pair spectral weights `A + i B` represented as `2 × 2` real block matrices on
+paired `(cos, sin)` modes `(2k, 2k + 1)`. -/
+def complexPairSpectralWeight {K d_in d_out : ℕ}
+    (A B : Fin K → Matrix (Fin d_out) (Fin d_in) ℝ) :
+    Fin (2 * K) → Fin (2 * K) → Matrix (Fin d_out) (Fin d_in) ℝ :=
+  fun m n ↦
+    if m.1 / 2 = n.1 / 2 then
+      let k : Fin K := ⟨m.1 / 2, Nat.div_lt_of_lt_mul m.isLt⟩
+      match m.1 % 2, n.1 % 2 with
+      | 0, 0 => A k
+      | 0, 1 => B k
+      | 1, 0 => -B k
+      | 1, 1 => A k
+      | _, _ => 0
+    else 0
+
+theorem complexPairSpectralWeight_def {K d_in d_out : ℕ} :
+    complexPairSpectralWeight (K := K) (d_in := d_in) (d_out := d_out) = fun A B m n ↦
+      if m.1 / 2 = n.1 / 2 then
+        let k : Fin K := ⟨m.1 / 2, Nat.div_lt_of_lt_mul m.isLt⟩
+        match m.1 % 2, n.1 % 2 with
+        | 0, 0 => A k
+        | 0, 1 => B k
+        | 1, 0 => -B k
+        | 1, 1 => A k
+        | _, _ => 0
+      else 0 := by rfl
+
+@[simp, grind =]
+theorem complexPairSpectralWeight_apply {K d_in d_out : ℕ}
+    (A B : Fin K → Matrix (Fin d_out) (Fin d_in) ℝ) (m n : Fin (2 * K)) :
+    complexPairSpectralWeight A B m n =
+      if m.1 / 2 = n.1 / 2 then
+        let k : Fin K := ⟨m.1 / 2, Nat.div_lt_of_lt_mul m.isLt⟩
+        match m.1 % 2, n.1 % 2 with
+        | 0, 0 => A k
+        | 0, 1 => B k
+        | 1, 0 => -B k
+        | 1, 1 => A k
+        | _, _ => 0
+      else 0 := by rfl
 
 /-- Modal projection $\hat{v}_{m, j} = \int_D \psi_m(s) v_j(s) \, \mathrm{d}\mu_D(s)$. -/
 def fnoModalCoeff {D : Type*} [TopologicalSpace D] [MeasurableSpace D] {M d_in : ℕ}
@@ -167,15 +226,16 @@ theorem continuous_fnoModalCoeff {D : Type*} [TopologicalSpace D] [CompactSpace 
     Continuous (fun v : C(D, Fin d_in → ℝ) ↦ fnoModalCoeff μD modes v m j) :=
   (fnoModalCoeffCLM μD modes m j).continuous
 
-/-- Spectral-plus-pointwise pre-activation $W v(s) + \sum_m \psi_m(s) R_m \hat{v}_m + b$. -/
+/-- Spectral-plus-pointwise pre-activation
+$W v(s) + \sum_{m, n} \psi_m(s) R_{m, n} \hat{v}_n + b$. -/
 def fnoPreActivation {D : Type*} [TopologicalSpace D] [MeasurableSpace D] {M d_in d_out : ℕ}
     (μD : Measure D) (modes : Fin M → C(D, ℝ)) (W : Matrix (Fin d_out) (Fin d_in) ℝ)
-    (R : Fin M → Matrix (Fin d_out) (Fin d_in) ℝ) (b : Fin d_out → ℝ)
+    (R : Fin M → Fin M → Matrix (Fin d_out) (Fin d_in) ℝ) (b : Fin d_out → ℝ)
     (v : C(D, Fin d_in → ℝ)) : C(D, Fin d_out → ℝ) :=
   ContinuousMap.pi fun i ↦
     (∑ j : Fin d_in, W i j • ⟨fun s ↦ v s j, (continuous_apply j).comp v.continuous⟩) +
       (∑ m : Fin M, modes m *
-        ContinuousMap.const D ((R m).mulVec (fnoModalCoeff μD modes v m) i)) +
+        ContinuousMap.const D (∑ n : Fin M, ((R m n).mulVec (fnoModalCoeff μD modes v n)) i)) +
       ContinuousMap.const D (b i)
 
 theorem fnoPreActivation_def {D : Type*} [TopologicalSpace D] [MeasurableSpace D]
@@ -184,23 +244,140 @@ theorem fnoPreActivation_def {D : Type*} [TopologicalSpace D] [MeasurableSpace D
       fun μD modes W R b v ↦ ContinuousMap.pi fun i ↦
         (∑ j : Fin d_in, W i j • ⟨fun s ↦ v s j, (continuous_apply j).comp v.continuous⟩) +
           (∑ m : Fin M, modes m *
-            ContinuousMap.const D ((R m).mulVec (fnoModalCoeff μD modes v m) i)) +
+            ContinuousMap.const D (∑ n : Fin M,
+              ((R m n).mulVec (fnoModalCoeff μD modes v n)) i)) +
           ContinuousMap.const D (b i) := by rfl
 
 @[simp, grind =]
 theorem fnoPreActivation_apply {D : Type*} [TopologicalSpace D] [MeasurableSpace D]
     {M d_in d_out : ℕ} (μD : Measure D) (modes : Fin M → C(D, ℝ))
-    (W : Matrix (Fin d_out) (Fin d_in) ℝ) (R : Fin M → Matrix (Fin d_out) (Fin d_in) ℝ)
+    (W : Matrix (Fin d_out) (Fin d_in) ℝ)
+    (R : Fin M → Fin M → Matrix (Fin d_out) (Fin d_in) ℝ)
     (b : Fin d_out → ℝ) (v : C(D, Fin d_in → ℝ)) (s : D) (i : Fin d_out) :
     fnoPreActivation μD modes W R b v s i =
       (W.mulVec (v s)) i +
-        (∑ m : Fin M, modes m s * ((R m).mulVec (fnoModalCoeff μD modes v m)) i) + b i := by
+        (∑ m : Fin M, modes m s *
+          ∑ n : Fin M, ((R m n).mulVec (fnoModalCoeff μD modes v n)) i) + b i := by
   simp [fnoPreActivation, Matrix.mulVec, dotProduct]
+
+/-- Mode-diagonal spectral weights recover the uncoupled sum
+$\sum_m \psi_m(s) D_m \hat{v}_m$. -/
+theorem fnoPreActivation_diagSpectralWeight {D : Type*} [TopologicalSpace D] [MeasurableSpace D]
+    {M d_in d_out : ℕ} (μD : Measure D) (modes : Fin M → C(D, ℝ))
+    (W : Matrix (Fin d_out) (Fin d_in) ℝ) (Dmat : Fin M → Matrix (Fin d_out) (Fin d_in) ℝ)
+    (b : Fin d_out → ℝ) (v : C(D, Fin d_in → ℝ)) (s : D) (i : Fin d_out) :
+    fnoPreActivation μD modes W (diagSpectralWeight Dmat) b v s i =
+      (W.mulVec (v s)) i +
+        (∑ m : Fin M, modes m s * ((Dmat m).mulVec (fnoModalCoeff μD modes v m)) i) +
+        b i := by
+  rw [fnoPreActivation_apply]
+  congr 1; congr 1
+  refine Finset.sum_congr rfl fun m _ ↦ ?_
+  congr 1
+  rw [Finset.sum_eq_single m (fun n _ hne ↦ by simp [diagSpectralWeight_apply, hne.symm])
+    (fun h ↦ absurd (Finset.mem_univ m) h)]
+  simp [diagSpectralWeight_apply]
+
+/-- Complex mode-pair spectral weights `(A_k + i B_k)` on paired `(cos, sin)` modes yield exact
+cosine/sine cross-coupled FNO spectral convolution. -/
+theorem fnoPreActivation_complexPairSpectralWeight {D : Type*} [TopologicalSpace D]
+    [MeasurableSpace D] {K d_in d_out : ℕ} (μD : Measure D)
+    (cosM sinM : Fin K → C(D, ℝ)) (W : Matrix (Fin d_out) (Fin d_in) ℝ)
+    (A B : Fin K → Matrix (Fin d_out) (Fin d_in) ℝ) (b : Fin d_out → ℝ)
+    (v : C(D, Fin d_in → ℝ)) (s : D) (i : Fin d_out) :
+    let modes : Fin (2 * K) → C(D, ℝ) := fun m ↦
+      if m.1 % 2 = 0 then cosM ⟨m.1 / 2, Nat.div_lt_of_lt_mul m.isLt⟩
+      else sinM ⟨m.1 / 2, Nat.div_lt_of_lt_mul m.isLt⟩
+    fnoPreActivation μD modes W (complexPairSpectralWeight A B) b v s i =
+      (W.mulVec (v s)) i +
+        (∑ k : Fin K,
+          (cosM k s * ((A k).mulVec (fnoModalCoeff μD modes v ⟨2 * k.1, by omega⟩) i +
+              (B k).mulVec (fnoModalCoeff μD modes v ⟨2 * k.1 + 1, by omega⟩) i) +
+            sinM k s * (-(B k).mulVec (fnoModalCoeff μD modes v ⟨2 * k.1, by omega⟩) i +
+              (A k).mulVec (fnoModalCoeff μD modes v ⟨2 * k.1 + 1, by omega⟩) i))) +
+        b i := by
+  intro modes
+  rw [fnoPreActivation_apply]
+  congr 1; congr 1
+  let term : Fin (2 * K) → ℝ := fun m ↦
+    modes m s * ∑ n : Fin (2 * K),
+      ((complexPairSpectralWeight A B m n).mulVec (fnoModalCoeff μD modes v n)) i
+  change ∑ m : Fin (2 * K), term m = _
+  have h_sum_m : ∑ m : Fin (2 * K), term m =
+      ∑ k : Fin K, (term ⟨2 * k.1, by omega⟩ + term ⟨2 * k.1 + 1, by omega⟩) := by
+    let e : Fin K × Fin 2 ≃ Fin (2 * K) :=
+      { toFun := fun p ↦ ⟨2 * p.1.1 + p.2.1, by omega⟩
+        invFun := fun m ↦
+          (⟨m.1 / 2, Nat.div_lt_of_lt_mul m.isLt⟩, ⟨m.1 % 2, Nat.mod_lt _ (by omega)⟩)
+        left_inv := fun ⟨k, r⟩ ↦ by
+          have hr : r.1 < 2 := r.isLt
+          exact Prod.ext (Fin.ext (by dsimp; omega)) (Fin.ext (by dsimp; omega))
+        right_inv := fun ⟨m, hm⟩ ↦ Fin.ext (by dsimp; omega) }
+    rw [← Fintype.sum_equiv e (fun p ↦ term (e p)) term (fun _ ↦ rfl),
+      Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    simp [Fin.sum_univ_two, e]
+  rw [h_sum_m]
+  refine Finset.sum_congr rfl fun k _ ↦ ?_
+  have h_pair_sum : ∀ m : Fin (2 * K),
+      (∑ n : Fin (2 * K),
+        ((complexPairSpectralWeight A B m n).mulVec (fnoModalCoeff μD modes v n)) i) =
+      let k₀ : Fin K := ⟨m.1 / 2, Nat.div_lt_of_lt_mul m.isLt⟩
+      ((complexPairSpectralWeight A B m ⟨2 * k₀.1, by omega⟩).mulVec
+          (fnoModalCoeff μD modes v ⟨2 * k₀.1, by omega⟩)) i +
+        ((complexPairSpectralWeight A B m ⟨2 * k₀.1 + 1, by omega⟩).mulVec
+          (fnoModalCoeff μD modes v ⟨2 * k₀.1 + 1, by omega⟩)) i := by
+    intro m
+    let k₀ : Fin K := ⟨m.1 / 2, Nat.div_lt_of_lt_mul m.isLt⟩
+    let n0 : Fin (2 * K) := ⟨2 * k₀.1, by omega⟩
+    let n1 : Fin (2 * K) := ⟨2 * k₀.1 + 1, by omega⟩
+    have h_zero : ∀ n ∈ (Finset.univ : Finset (Fin (2 * K))), n ∉ ({n0, n1} : Finset _) →
+        ((complexPairSpectralWeight A B m n).mulVec (fnoModalCoeff μD modes v n)) i = 0 := by
+      intro n _ hn
+      simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hn
+      have hdiv : m.1 / 2 ≠ n.1 / 2 := by
+        intro h
+        change k₀.1 = n.1 / 2 at h
+        have h1 : n.1 = 2 * k₀.1 ∨ n.1 = 2 * k₀.1 + 1 := by omega
+        rcases h1 with h1 | h1
+        · exact hn.1 (Fin.ext h1)
+        · exact hn.2 (Fin.ext h1)
+      simp [complexPairSpectralWeight, hdiv, Matrix.zero_mulVec]
+    rw [← Finset.sum_subset (Finset.subset_univ ({n0, n1} : Finset _)) h_zero]
+    have hne : n0 ≠ n1 := by simp [n0, n1, Fin.ext_iff]
+    rw [Finset.sum_pair hne]
+  have hm0 : modes ⟨2 * k.1, by omega⟩ s = cosM k s := by
+    have hmod : (2 * k.1) % 2 = 0 := by omega
+    have hdiv : (2 * k.1) / 2 = k.1 := by omega
+    simp [modes, hmod, hdiv]
+  have hm1 : modes ⟨2 * k.1 + 1, by omega⟩ s = sinM k s := by
+    have hdiv : (2 * k.1 + 1) / 2 = k.1 := by omega
+    simp [modes, hdiv]
+  have hw00 : complexPairSpectralWeight A B ⟨2 * k.1, by omega⟩ ⟨2 * k.1, by omega⟩ = A k := by
+    simp [complexPairSpectralWeight, show (2 * k.1) / 2 = k.1 by omega,
+      show (2 * k.1) % 2 = 0 by omega]
+  have hw01 : complexPairSpectralWeight A B ⟨2 * k.1, by omega⟩ ⟨2 * k.1 + 1, by omega⟩ = B k := by
+    simp [complexPairSpectralWeight, show (2 * k.1) / 2 = k.1 by omega,
+      show (2 * k.1 + 1) / 2 = k.1 by omega, show (2 * k.1) % 2 = 0 by omega,
+      show (2 * k.1 + 1) % 2 = 1 by omega]
+  have hw10 : complexPairSpectralWeight A B ⟨2 * k.1 + 1, by omega⟩ ⟨2 * k.1, by omega⟩ = -B k := by
+    simp [complexPairSpectralWeight, show (2 * k.1) / 2 = k.1 by omega,
+      show (2 * k.1 + 1) / 2 = k.1 by omega, show (2 * k.1) % 2 = 0 by omega,
+      show (2 * k.1 + 1) % 2 = 1 by omega]
+  have hw11 :
+      complexPairSpectralWeight A B ⟨2 * k.1 + 1, by omega⟩ ⟨2 * k.1 + 1, by omega⟩ = A k := by
+    simp [complexPairSpectralWeight, show (2 * k.1 + 1) / 2 = k.1 by omega,
+      show (2 * k.1 + 1) % 2 = 1 by omega]
+  dsimp only [term]
+  rw [h_pair_sum ⟨2 * k.1, by omega⟩, h_pair_sum ⟨2 * k.1 + 1, by omega⟩, hm0, hm1]
+  simp only [show (2 * k.1) / 2 = k.1 by omega, show (2 * k.1 + 1) / 2 = k.1 by omega]
+  rw [hw00, hw01, hw10, hw11, Matrix.neg_mulVec, Pi.neg_apply]
 
 /-- Continuous-domain FNO layer applying continuous activation `σ` coordinatewise. -/
 def fnoLayer {D : Type*} [TopologicalSpace D] [MeasurableSpace D] {M d_in d_out : ℕ}
     (μD : Measure D) (modes : Fin M → C(D, ℝ)) (σ : ℝ → ℝ) (hσ : Continuous σ)
-    (W : Matrix (Fin d_out) (Fin d_in) ℝ) (R : Fin M → Matrix (Fin d_out) (Fin d_in) ℝ)
+    (W : Matrix (Fin d_out) (Fin d_in) ℝ)
+    (R : Fin M → Fin M → Matrix (Fin d_out) (Fin d_in) ℝ)
     (b : Fin d_out → ℝ) (v : C(D, Fin d_in → ℝ)) : C(D, Fin d_out → ℝ) :=
   (ContinuousMap.mk (fun x ↦ σ ∘ x) (Pi.continuous_postcomp hσ)).comp
     (fnoPreActivation μD modes W R b v)
@@ -213,7 +390,8 @@ theorem fnoLayer_def {D : Type*} [TopologicalSpace D] [MeasurableSpace D] {M d_i
 @[simp, grind =]
 theorem fnoLayer_apply {D : Type*} [TopologicalSpace D] [MeasurableSpace D] {M d_in d_out : ℕ}
     (μD : Measure D) (modes : Fin M → C(D, ℝ)) (σ : ℝ → ℝ) (hσ : Continuous σ)
-    (W : Matrix (Fin d_out) (Fin d_in) ℝ) (R : Fin M → Matrix (Fin d_out) (Fin d_in) ℝ)
+    (W : Matrix (Fin d_out) (Fin d_in) ℝ)
+    (R : Fin M → Fin M → Matrix (Fin d_out) (Fin d_in) ℝ)
     (b : Fin d_out → ℝ) (v : C(D, Fin d_in → ℝ)) (s : D) (i : Fin d_out) :
     fnoLayer μD modes σ hσ W R b v s i = σ (fnoPreActivation μD modes W R b v s i) := by rfl
 
@@ -221,7 +399,7 @@ theorem fnoLayer_apply {D : Type*} [TopologicalSpace D] [MeasurableSpace D] {M d
 theorem continuous_fnoPreActivation {D : Type*} [TopologicalSpace D] [CompactSpace D]
     [MeasurableSpace D] [OpensMeasurableSpace D] {M d_in d_out : ℕ} (μD : Measure D)
     [IsFiniteMeasure μD] (modes : Fin M → C(D, ℝ)) (W : Matrix (Fin d_out) (Fin d_in) ℝ)
-    (R : Fin M → Matrix (Fin d_out) (Fin d_in) ℝ) (b : Fin d_out → ℝ) :
+    (R : Fin M → Fin M → Matrix (Fin d_out) (Fin d_in) ℝ) (b : Fin d_out → ℝ) :
     Continuous (fnoPreActivation μD modes W R b) := by
   let wMap : C(Fin d_in → ℝ, Fin d_out → ℝ) :=
     ⟨fun x i ↦ (W.mulVec x) i, continuous_pi fun i ↦ by
@@ -232,30 +410,34 @@ theorem continuous_fnoPreActivation {D : Type*} [TopologicalSpace D] [CompactSpa
     ⟨fun s k ↦ if k = i then modes m s else 0, continuous_pi fun k ↦ by
       by_cases hk : k = i <;> simp [hk, (modes m).continuous, continuous_const]⟩
   have h_eq : fnoPreActivation μD modes W R b = fun v ↦ wMap.comp v +
-      (∑ m : Fin M, ∑ i : Fin d_out, ∑ j : Fin d_in,
-        (R m i j * fnoModalCoeff μD modes v m j) • modeLift m i) + ContinuousMap.const D b := by
+      (∑ m : Fin M, ∑ n : Fin M, ∑ i : Fin d_out, ∑ j : Fin d_in,
+        (R m n i j * fnoModalCoeff μD modes v n j) • modeLift m i) +
+      ContinuousMap.const D b := by
     ext v s i
     simp only [fnoPreActivation_apply, ContinuousMap.add_apply, ContinuousMap.comp_apply,
       ContinuousMap.sum_apply, ContinuousMap.smul_apply, ContinuousMap.const_apply, Pi.add_apply,
       Finset.sum_apply, Pi.smul_apply, smul_eq_mul, wMap, modeLift, ContinuousMap.coe_mk,
-      Matrix.mulVec, dotProduct, Finset.mul_sum]
+      Matrix.mulVec, dotProduct]
     refine congrArg₂ (· + ·) (congrArg₂ (· + ·) rfl (Finset.sum_congr rfl fun m _ ↦ ?_)) rfl
-    rw [Finset.sum_comm]
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun n _ ↦ ?_
+    rw [Finset.mul_sum, Finset.sum_comm]
     refine Finset.sum_congr rfl fun j _ ↦ ?_
     simp only [mul_ite, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
     ring
   rw [h_eq]
   refine ((ContinuousMap.continuous_postcomp wMap).add ?_).add continuous_const
-  exact continuous_finset_sum' _ fun m _ ↦ continuous_finset_sum' _ fun i _ ↦
-    continuous_finset_sum' _ fun j _ ↦
-      (continuous_const.mul (continuous_fnoModalCoeff μD modes m j)).smul continuous_const
+  exact continuous_finset_sum' _ fun m _ ↦ continuous_finset_sum' _ fun n _ ↦
+    continuous_finset_sum' _ fun i _ ↦ continuous_finset_sum' _ fun j _ ↦
+      (continuous_const.mul (continuous_fnoModalCoeff μD modes n j)).smul continuous_const
 
 /-- Continuity of `v ↦ fnoLayer μD modes σ hσ W R b v` on
 `C(D, Fin d_in → ℝ) → C(D, Fin d_out → ℝ)`. -/
 theorem continuous_fnoLayer {D : Type*} [TopologicalSpace D] [CompactSpace D]
     [MeasurableSpace D] [OpensMeasurableSpace D] {M d_in d_out : ℕ} (μD : Measure D)
     [IsFiniteMeasure μD] (modes : Fin M → C(D, ℝ)) (σ : ℝ → ℝ) (hσ : Continuous σ)
-    (W : Matrix (Fin d_out) (Fin d_in) ℝ) (R : Fin M → Matrix (Fin d_out) (Fin d_in) ℝ)
+    (W : Matrix (Fin d_out) (Fin d_in) ℝ)
+    (R : Fin M → Fin M → Matrix (Fin d_out) (Fin d_in) ℝ)
     (b : Fin d_out → ℝ) :
     Continuous (fnoLayer μD modes σ hσ W R b) := by
   let post : C(Fin d_out → ℝ, Fin d_out → ℝ) := ⟨fun x ↦ σ ∘ x, Pi.continuous_postcomp hσ⟩
@@ -378,7 +560,11 @@ theorem mfnHiddenRecursion_cons {d : ℕ} (step : MfnStep d) (steps : List (MfnS
 theorem mfnHiddenRecursion_append_singleton {d : ℕ} (steps : List (MfnStep d)) (step : MfnStep d)
     (Re : ℝ) (z1 : Fin d → ℝ) : mfnHiddenRecursion (steps ++ [step]) Re z1 =
       mfnStepEval step Re (mfnHiddenRecursion steps Re z1) := by
-  simp [mfnHiddenRecursion_def]
+  calc mfnHiddenRecursion (steps ++ [step]) Re z1
+      = (steps ++ [step]).foldl (fun z s ↦ mfnStepEval s Re z) z1 := rfl
+    _ = mfnStepEval step Re (steps.foldl (fun z s ↦ mfnStepEval s Re z) z1) := by
+        simp [List.foldl_append]
+    _ = mfnStepEval step Re (mfnHiddenRecursion steps Re z1) := rfl
 
 /-- Continuity of the multi-layer MFN hidden recursion `z ↦ mfnHiddenRecursion steps Re z`. -/
 theorem continuous_mfnHiddenRecursion {d : ℕ} (steps : List (MfnStep d)) (Re : ℝ) :
@@ -604,7 +790,11 @@ theorem integral_policyOperator_eq_zero {Γ : Type*} [TopologicalSpace Γ] [Comp
     (pw : C(Γ, ℝ)) :
     ∫ s, policyOperator μΓ modes σ_enc hσ_enc enc steps W_mfn b_mfn σ_dec hσ_dec dec Re pw s
       ∂μΓ = 0 :=
-  integral_zeroMeanSub_eq_zero hμ _
+  integral_zeroMeanSub_eq_zero hμ (projScalarChannel
+    (fnoLayer μΓ modes σ_dec hσ_dec dec.localWeight dec.spectralWeight dec.bias
+      (mfnEval steps W_mfn b_mfn Re
+        (fnoLayer μΓ modes σ_enc hσ_enc enc.localWeight enc.spectralWeight enc.bias
+          (liftScalarChannel pw)))))
 
 /-- Continuity of `pw ↦ policyOperator ... pw` on `C(Γ, ℝ) → C(Γ, ℝ)`. -/
 theorem continuous_policyOperator {Γ : Type*} [TopologicalSpace Γ] [CompactSpace Γ]
@@ -623,379 +813,215 @@ theorem continuous_policyOperator {Γ : Type*} [TopologicalSpace Γ] [CompactSpa
         ((continuous_fnoLayer μΓ modes σ_enc hσ_enc _ _ _).comp
           (ContinuousMap.continuous_postcomp pLift)))))
 
-/-- Finite index type for all trainable weights of a 1-step MFN and spectral FNO decoder. -/
-abbrev PolicyWeightIndex (M d : ℕ) : Type :=
-  (Fin 2 × Fin d × Fin d) ⊕ (Fin 5 × Fin d) ⊕ Option (Fin M × Fin d)
+/-- Finite index type for trainable MFN and FNO decoder weights (`L` hidden MFN steps, width `d`
+to `d_m`, and `M × M` spectral kernel matrices). -/
+abbrev PolicyMfnDecIndex (M L d d_m : ℕ) : Type :=
+  (Fin L × ((Fin d × Fin d) ⊕ Fin d ⊕ Fin d ⊕ Fin d)) ⊕
+  ((Fin d_m × Fin d) ⊕ Fin d_m) ⊕
+  (Fin d_m ⊕ (Fin M × Fin M × Fin d_m) ⊕ Unit)
 
-/-- 1-step MFN layer extracted from Hilbert-space weight vector `θ`. -/
-def policyMfnStep {M d : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) : MfnStep d where
-  weight i j := θ (Sum.inl (0, i, j))
-  bias i := θ (Sum.inr (Sum.inl (0, i)))
-  freq i := θ (Sum.inr (Sum.inl (1, i)))
-  phase i := θ (Sum.inr (Sum.inl (2, i)))
+/-- Finite index type for all trainable weights of the policy operator $M_p$:
+FNO encoder (`1 → d`), `L`-step Reynolds-conditioned MFN (`d → d_m`), and FNO decoder (`d_m → 1`),
+each with full `M × M` mode-coupling spectral kernels. -/
+abbrev PolicyWeightIndex (M L d d_m : ℕ) : Type :=
+  ((Fin d × Fin 1) ⊕ (Fin M × Fin M × Fin d × Fin 1) ⊕ Fin d) ⊕
+  PolicyMfnDecIndex M L d d_m
 
-theorem policyMfnStep_def {M d : ℕ} : policyMfnStep (M := M) (d := d) = fun θ ↦
-    ⟨fun i j ↦ θ (Sum.inl (0, i, j)), fun i ↦ θ (Sum.inr (Sum.inl (0, i))),
-      fun i ↦ θ (Sum.inr (Sum.inl (1, i))), fun i ↦ θ (Sum.inr (Sum.inl (2, i)))⟩ := by rfl
+/-- FNO encoder layer extracted from `θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)`. -/
+def policyEncoderLayer {M L d d_m : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) :
+    FourierLayer M 1 d where
+  localWeight i j := θ (Sum.inl (Sum.inl (i, j)))
+  spectralWeight m n i j := θ (Sum.inl (Sum.inr (Sum.inl (m, n, i, j))))
+  bias i := θ (Sum.inl (Sum.inr (Sum.inr i)))
 
-@[simp, grind =]
-theorem policyMfnStep_apply {M d : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) :
-    policyMfnStep θ =
-      ⟨fun i j ↦ θ (Sum.inl (0, i, j)), fun i ↦ θ (Sum.inr (Sum.inl (0, i))),
-        fun i ↦ θ (Sum.inr (Sum.inl (1, i))), fun i ↦ θ (Sum.inr (Sum.inl (2, i)))⟩ := by rfl
-
-/-- Output MFN linear transform $W^{(2)}$ extracted from `θ`. -/
-def policyMfnWeight {M d : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) :
-    Matrix (Fin d) (Fin d) ℝ :=
-  fun i j ↦ θ (Sum.inl (1, i, j))
-
-theorem policyMfnWeight_def {M d : ℕ} :
-    policyMfnWeight (M := M) (d := d) = fun θ i j ↦ θ (Sum.inl (1, i, j)) := by rfl
+theorem policyEncoderLayer_def {M L d d_m : ℕ} :
+    policyEncoderLayer (M := M) (L := L) (d := d) (d_m := d_m) = fun θ ↦
+      ⟨fun i j ↦ θ (Sum.inl (Sum.inl (i, j))),
+        fun m n i j ↦ θ (Sum.inl (Sum.inr (Sum.inl (m, n, i, j)))),
+        fun i ↦ θ (Sum.inl (Sum.inr (Sum.inr i)))⟩ := by rfl
 
 @[simp, grind =]
-theorem policyMfnWeight_apply {M d : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M d))
-    (i j : Fin d) : policyMfnWeight θ i j = θ (Sum.inl (1, i, j)) := by rfl
+theorem policyEncoderLayer_apply {M L d d_m : ℕ}
+    (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) :
+    policyEncoderLayer θ =
+      ⟨fun i j ↦ θ (Sum.inl (Sum.inl (i, j))),
+        fun m n i j ↦ θ (Sum.inl (Sum.inr (Sum.inl (m, n, i, j)))),
+        fun i ↦ θ (Sum.inl (Sum.inr (Sum.inr i)))⟩ := by rfl
 
-/-- Output MFN bias $b^{(2)}$ extracted from `θ`. -/
-def policyMfnBias {M d : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) : Fin d → ℝ :=
-  fun i ↦ θ (Sum.inr (Sum.inl (3, i)))
-
-theorem policyMfnBias_def {M d : ℕ} :
-    policyMfnBias (M := M) (d := d) = fun θ i ↦ θ (Sum.inr (Sum.inl (3, i))) := by rfl
+/-- `l`-th MFN hidden step extracted from tail weight vector `η`. -/
+def policyMfnStepOfTail {M L d d_m : ℕ} (η : EuclideanSpace ℝ (PolicyMfnDecIndex M L d d_m))
+    (l : Fin L) : MfnStep d where
+  weight i j := η (Sum.inl (l, Sum.inl (i, j)))
+  bias i := η (Sum.inl (l, Sum.inr (Sum.inl i)))
+  freq i := η (Sum.inl (l, Sum.inr (Sum.inr (Sum.inl i))))
+  phase i := η (Sum.inl (l, Sum.inr (Sum.inr (Sum.inr i))))
 
 @[simp, grind =]
-theorem policyMfnBias_apply {M d : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) (i : Fin d) :
-    policyMfnBias θ i = θ (Sum.inr (Sum.inl (3, i))) := by rfl
+theorem policyMfnStepOfTail_apply {M L d d_m : ℕ}
+    (η : EuclideanSpace ℝ (PolicyMfnDecIndex M L d d_m)) (l : Fin L) :
+    policyMfnStepOfTail η l =
+      ⟨fun i j ↦ η (Sum.inl (l, Sum.inl (i, j))),
+        fun i ↦ η (Sum.inl (l, Sum.inr (Sum.inl i))),
+        fun i ↦ η (Sum.inl (l, Sum.inr (Sum.inr (Sum.inl i)))),
+        fun i ↦ η (Sum.inl (l, Sum.inr (Sum.inr (Sum.inr i))))⟩ := by rfl
+
+/-- `l`-th MFN hidden step extracted from full policy weight vector `θ`. -/
+def policyMfnStep {M L d d_m : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m))
+    (l : Fin L) : MfnStep d where
+  weight i j := θ (Sum.inr (Sum.inl (l, Sum.inl (i, j))))
+  bias i := θ (Sum.inr (Sum.inl (l, Sum.inr (Sum.inl i))))
+  freq i := θ (Sum.inr (Sum.inl (l, Sum.inr (Sum.inr (Sum.inl i)))))
+  phase i := θ (Sum.inr (Sum.inl (l, Sum.inr (Sum.inr (Sum.inr i)))))
+
+theorem policyMfnStep_def {M L d d_m : ℕ} :
+    policyMfnStep (M := M) (L := L) (d := d) (d_m := d_m) = fun θ l ↦
+      ⟨fun i j ↦ θ (Sum.inr (Sum.inl (l, Sum.inl (i, j)))),
+        fun i ↦ θ (Sum.inr (Sum.inl (l, Sum.inr (Sum.inl i)))),
+        fun i ↦ θ (Sum.inr (Sum.inl (l, Sum.inr (Sum.inr (Sum.inl i))))),
+        fun i ↦ θ (Sum.inr (Sum.inl (l, Sum.inr (Sum.inr (Sum.inr i)))))⟩ := by rfl
+
+@[simp, grind =]
+theorem policyMfnStep_apply {M L d d_m : ℕ}
+    (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) (l : Fin L) :
+    policyMfnStep θ l =
+      ⟨fun i j ↦ θ (Sum.inr (Sum.inl (l, Sum.inl (i, j)))),
+        fun i ↦ θ (Sum.inr (Sum.inl (l, Sum.inr (Sum.inl i)))),
+        fun i ↦ θ (Sum.inr (Sum.inl (l, Sum.inr (Sum.inr (Sum.inl i))))),
+        fun i ↦ θ (Sum.inr (Sum.inl (l, Sum.inr (Sum.inr (Sum.inr i)))))⟩ := by rfl
+
+/-- List of `L` MFN hidden steps extracted from `θ`. -/
+def policyMfnSteps {M L d d_m : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) :
+    List (MfnStep d) :=
+  List.ofFn (policyMfnStep θ)
+
+@[simp, grind =]
+theorem policyMfnSteps_apply {M L d d_m : ℕ}
+    (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) :
+    policyMfnSteps θ = List.ofFn (policyMfnStep θ) := by rfl
+
+/-- Output MFN linear transform $W^{(L+1)} \in \mathbb{R}^{d_m \times d}$ from `θ`. -/
+def policyMfnWeight {M L d d_m : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) :
+    Matrix (Fin d_m) (Fin d) ℝ :=
+  fun i j ↦ θ (Sum.inr (Sum.inr (Sum.inl (Sum.inl (i, j)))))
+
+theorem policyMfnWeight_def {M L d d_m : ℕ} :
+    policyMfnWeight (M := M) (L := L) (d := d) (d_m := d_m) =
+      fun θ i j ↦ θ (Sum.inr (Sum.inr (Sum.inl (Sum.inl (i, j))))) := by rfl
+
+@[simp, grind =]
+theorem policyMfnWeight_apply {M L d d_m : ℕ}
+    (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) (i : Fin d_m) (j : Fin d) :
+    policyMfnWeight θ i j = θ (Sum.inr (Sum.inr (Sum.inl (Sum.inl (i, j))))) := by rfl
+
+/-- Output MFN bias $b^{(L+1)} \in \mathbb{R}^{d_m}$ extracted from `θ`. -/
+def policyMfnBias {M L d d_m : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) :
+    Fin d_m → ℝ :=
+  fun i ↦ θ (Sum.inr (Sum.inr (Sum.inl (Sum.inr i))))
+
+theorem policyMfnBias_def {M L d d_m : ℕ} :
+    policyMfnBias (M := M) (L := L) (d := d) (d_m := d_m) =
+      fun θ i ↦ θ (Sum.inr (Sum.inr (Sum.inl (Sum.inr i)))) := by rfl
+
+@[simp, grind =]
+theorem policyMfnBias_apply {M L d d_m : ℕ}
+    (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) (i : Fin d_m) :
+    policyMfnBias θ i = θ (Sum.inr (Sum.inr (Sum.inl (Sum.inr i)))) := by rfl
 
 /-- Spectral FNO readout decoder layer extracted from `θ`. -/
-def policyDecoderLayer {M d : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) :
-    FourierLayer M d 1 where
-  localWeight _ j := θ (Sum.inr (Sum.inl (4, j)))
-  spectralWeight m _ j := θ (Sum.inr (Sum.inr (some (m, j))))
-  bias _ := θ (Sum.inr (Sum.inr none))
+def policyDecoderLayer {M L d d_m : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) :
+    FourierLayer M d_m 1 where
+  localWeight _ j := θ (Sum.inr (Sum.inr (Sum.inr (Sum.inl j))))
+  spectralWeight m n _ j := θ (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inl (m, n, j))))))
+  bias _ := θ (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr ())))))
 
-theorem policyDecoderLayer_def {M d : ℕ} : policyDecoderLayer (M := M) (d := d) = fun θ ↦
-    ⟨fun _ j ↦ θ (Sum.inr (Sum.inl (4, j))),
-      fun m _ j ↦ θ (Sum.inr (Sum.inr (some (m, j)))),
-      fun _ ↦ θ (Sum.inr (Sum.inr none))⟩ := by rfl
+theorem policyDecoderLayer_def {M L d d_m : ℕ} :
+    policyDecoderLayer (M := M) (L := L) (d := d) (d_m := d_m) = fun θ ↦
+      ⟨fun _ j ↦ θ (Sum.inr (Sum.inr (Sum.inr (Sum.inl j)))),
+        fun m n _ j ↦ θ (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inl (m, n, j)))))),
+        fun _ ↦ θ (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr ())))))⟩ := by rfl
 
 @[simp, grind =]
-theorem policyDecoderLayer_apply {M d : ℕ} (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) :
+theorem policyDecoderLayer_apply {M L d d_m : ℕ}
+    (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) :
     policyDecoderLayer θ =
-      ⟨fun _ j ↦ θ (Sum.inr (Sum.inl (4, j))),
-        fun m _ j ↦ θ (Sum.inr (Sum.inr (some (m, j)))),
-        fun _ ↦ θ (Sum.inr (Sum.inr none))⟩ := by rfl
+      ⟨fun _ j ↦ θ (Sum.inr (Sum.inr (Sum.inr (Sum.inl j)))),
+        fun m n _ j ↦ θ (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inl (m, n, j)))))),
+        fun _ ↦ θ (Sum.inr (Sum.inr (Sum.inr (Sum.inr (Sum.inr ())))))⟩ := by rfl
 
-/-- Parameterized policy operator family on `EuclideanSpace ℝ (PolicyWeightIndex M d)` with
-`Real.sin` FNO encoder, 1-step MFN conditioning, linear/spectral FNO decoder, and zero-mean
-projection. -/
-def paramSinPolicyOperator {Γ : Type*} [TopologicalSpace Γ] [MeasurableSpace Γ] {M d : ℕ}
-    (μΓ : Measure Γ) (modes : Fin M → C(Γ, ℝ)) (enc : FourierLayer M 1 d) (Re : ℝ)
-    (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) (pw : C(Γ, ℝ)) : C(Γ, ℝ) :=
-  policyOperator μΓ modes Real.sin Real.continuous_sin enc [policyMfnStep θ] (policyMfnWeight θ)
-    (policyMfnBias θ) id continuous_id (policyDecoderLayer θ) Re pw
+/-- Tail-only MFN+decoder parameter evaluation on a fixed FNO encoder `enc`. -/
+def paramSinPolicyFixedEncOperator {Γ : Type*} [TopologicalSpace Γ] [MeasurableSpace Γ]
+    {M L d d_m : ℕ} (μΓ : Measure Γ) (modes : Fin M → C(Γ, ℝ))
+    (enc : FourierLayer M 1 d) (Re : ℝ) (η : EuclideanSpace ℝ (PolicyMfnDecIndex M L d d_m))
+    (pw : C(Γ, ℝ)) : C(Γ, ℝ) :=
+  policyOperator μΓ modes Real.sin Real.continuous_sin enc
+    (List.ofFn (policyMfnStepOfTail η))
+    (fun i j ↦ η (Sum.inr (Sum.inl (Sum.inl (i, j)))))
+    (fun i ↦ η (Sum.inr (Sum.inl (Sum.inr i))))
+    id continuous_id
+    ⟨fun _ j ↦ η (Sum.inr (Sum.inr (Sum.inl j))),
+      fun m n _ j ↦ η (Sum.inr (Sum.inr (Sum.inr (Sum.inl (m, n, j))))),
+      fun _ ↦ η (Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))))⟩ Re pw
+
+@[simp, grind =]
+theorem paramSinPolicyFixedEncOperator_apply {Γ : Type*} [TopologicalSpace Γ] [MeasurableSpace Γ]
+    {M L d d_m : ℕ} (μΓ : Measure Γ) (modes : Fin M → C(Γ, ℝ))
+    (enc : FourierLayer M 1 d) (Re : ℝ) (η : EuclideanSpace ℝ (PolicyMfnDecIndex M L d d_m))
+    (pw : C(Γ, ℝ)) :
+    paramSinPolicyFixedEncOperator μΓ modes enc Re η pw =
+      policyOperator μΓ modes Real.sin Real.continuous_sin enc
+        (List.ofFn (policyMfnStepOfTail η))
+        (fun i j ↦ η (Sum.inr (Sum.inl (Sum.inl (i, j)))))
+        (fun i ↦ η (Sum.inr (Sum.inl (Sum.inr i))))
+        id continuous_id
+        ⟨fun _ j ↦ η (Sum.inr (Sum.inr (Sum.inl j))),
+          fun m n _ j ↦ η (Sum.inr (Sum.inr (Sum.inr (Sum.inl (m, n, j))))),
+          fun _ ↦ η (Sum.inr (Sum.inr (Sum.inr (Sum.inr ()))))⟩ Re pw := by rfl
+
+/-- Fully parameterized policy operator family on `EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)`
+with trainable `Real.sin` FNO encoder, `L`-step Reynolds-conditioned MFN, linear/spectral FNO
+decoder, and zero-mean projection. -/
+def paramSinPolicyOperator {Γ : Type*} [TopologicalSpace Γ] [MeasurableSpace Γ] {M L d d_m : ℕ}
+    (μΓ : Measure Γ) (modes : Fin M → C(Γ, ℝ)) (Re : ℝ)
+    (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) (pw : C(Γ, ℝ)) : C(Γ, ℝ) :=
+  policyOperator μΓ modes Real.sin Real.continuous_sin (policyEncoderLayer θ)
+    (policyMfnSteps θ) (policyMfnWeight θ) (policyMfnBias θ) id continuous_id
+    (policyDecoderLayer θ) Re pw
 
 theorem paramSinPolicyOperator_def {Γ : Type*} [TopologicalSpace Γ] [MeasurableSpace Γ]
-    {M d : ℕ} (μΓ : Measure Γ) (modes : Fin M → C(Γ, ℝ)) (enc : FourierLayer M 1 d) (Re : ℝ) :
-    paramSinPolicyOperator μΓ modes enc Re = fun θ pw ↦
-      policyOperator μΓ modes Real.sin Real.continuous_sin enc [policyMfnStep θ]
-        (policyMfnWeight θ) (policyMfnBias θ) id continuous_id (policyDecoderLayer θ) Re pw := by
-  rfl
+    {M L d d_m : ℕ} (μΓ : Measure Γ) (modes : Fin M → C(Γ, ℝ)) (Re : ℝ) :
+    paramSinPolicyOperator (L := L) (d := d) (d_m := d_m) μΓ modes Re = fun θ pw ↦
+      policyOperator μΓ modes Real.sin Real.continuous_sin (policyEncoderLayer θ)
+        (policyMfnSteps θ) (policyMfnWeight θ) (policyMfnBias θ) id continuous_id
+        (policyDecoderLayer θ) Re pw := by rfl
 
 @[simp, grind =]
 theorem paramSinPolicyOperator_apply {Γ : Type*} [TopologicalSpace Γ] [MeasurableSpace Γ]
-    {M d : ℕ} (μΓ : Measure Γ) (modes : Fin M → C(Γ, ℝ)) (enc : FourierLayer M 1 d) (Re : ℝ)
-    (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) (pw : C(Γ, ℝ)) :
-    paramSinPolicyOperator μΓ modes enc Re θ pw =
-      policyOperator μΓ modes Real.sin Real.continuous_sin enc [policyMfnStep θ]
-        (policyMfnWeight θ) (policyMfnBias θ) id continuous_id (policyDecoderLayer θ) Re pw := by
-  rfl
+    {M L d d_m : ℕ} (μΓ : Measure Γ) (modes : Fin M → C(Γ, ℝ)) (Re : ℝ)
+    (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) (pw : C(Γ, ℝ)) :
+    paramSinPolicyOperator μΓ modes Re θ pw =
+      policyOperator μΓ modes Real.sin Real.continuous_sin (policyEncoderLayer θ)
+        (policyMfnSteps θ) (policyMfnWeight θ) (policyMfnBias θ) id continuous_id
+        (policyDecoderLayer θ) Re pw := by rfl
 
 /-- Zero-net-mass-flux property of `paramSinPolicyOperator`. -/
 theorem integral_paramSinPolicyOperator_eq_zero {Γ : Type*} [TopologicalSpace Γ] [CompactSpace Γ]
-    [MeasurableSpace Γ] [OpensMeasurableSpace Γ] {M d : ℕ} {μΓ : Measure Γ} [IsFiniteMeasure μΓ]
-    (hμ : μΓ Set.univ ≠ 0) (modes : Fin M → C(Γ, ℝ)) (enc : FourierLayer M 1 d) (Re : ℝ)
-    (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) (pw : C(Γ, ℝ)) :
-    ∫ s, paramSinPolicyOperator μΓ modes enc Re θ pw s ∂μΓ = 0 :=
+    [MeasurableSpace Γ] [OpensMeasurableSpace Γ] {M L d d_m : ℕ} {μΓ : Measure Γ}
+    [IsFiniteMeasure μΓ] (hμ : μΓ Set.univ ≠ 0) (modes : Fin M → C(Γ, ℝ)) (Re : ℝ)
+    (θ : EuclideanSpace ℝ (PolicyWeightIndex M L d d_m)) (pw : C(Γ, ℝ)) :
+    ∫ s, paramSinPolicyOperator μΓ modes Re θ pw s ∂μΓ = 0 :=
   integral_policyOperator_eq_zero hμ _ _ _ _ _ _ _ _ _ _ _ _
 
-private def IsSmoothUniformFamily {Θ X E : Type*} [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
-    [TopologicalSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E] (F : Θ → X → E) : Prop :=
-  Continuous (Function.uncurry F) ∧
-  (∀ θ x, DifferentiableAt ℝ (fun θ' ↦ F θ' x) θ) ∧
-  Continuous (fun q : Θ × X ↦ fderiv ℝ (fun θ' ↦ F θ' q.2) q.1) ∧
-  ∀ R : ℝ, ∃ M : ℝ, 0 ≤ M ∧ ∀ θ : Θ, ‖θ‖ ≤ R → ∀ x : X,
-    ‖F θ x‖ ≤ M ∧ ‖fderiv ℝ (fun θ' ↦ F θ' x) θ‖ ≤ M
+/-- Zero-net-mass-flux property of `paramSinPolicyFixedEncOperator`. -/
+theorem integral_paramSinPolicyFixedEncOperator_eq_zero {Γ : Type*} [TopologicalSpace Γ]
+    [CompactSpace Γ] [MeasurableSpace Γ] [OpensMeasurableSpace Γ] {M L d d_m : ℕ}
+    {μΓ : Measure Γ} [IsFiniteMeasure μΓ] (hμ : μΓ Set.univ ≠ 0) (modes : Fin M → C(Γ, ℝ))
+    (enc : FourierLayer M 1 d) (Re : ℝ)
+    (η : EuclideanSpace ℝ (PolicyMfnDecIndex M L d d_m)) (pw : C(Γ, ℝ)) :
+    ∫ s, paramSinPolicyFixedEncOperator μΓ modes enc Re η pw s ∂μΓ = 0 :=
+  integral_policyOperator_eq_zero hμ modes Real.sin Real.continuous_sin enc
+    (List.ofFn (policyMfnStepOfTail η)) _ _ id continuous_id _ Re pw
 
-private theorem isSmoothUniformFamily_const_theta {Θ X E : Type*} [NormedAddCommGroup Θ]
-    [NormedSpace ℝ Θ] [TopologicalSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {g : X → E} {C : ℝ} (hg : Continuous g) (hb : ∀ x, ‖g x‖ ≤ C) :
-    IsSmoothUniformFamily (fun (_ : Θ) x ↦ g x) :=
-  ⟨hg.comp continuous_snd, fun _ x ↦ differentiableAt_const (g x),
-    by simpa [fderiv_const_apply] using
-      (continuous_const : Continuous fun _ : Θ × X ↦ (0 : Θ →L[ℝ] E)),
-    fun _ ↦ ⟨max C 0, le_max_right C 0, fun _ _ x ↦
-      ⟨(hb x).trans (le_max_left C 0), by simp [fderiv_const_apply]⟩⟩⟩
 
-private theorem isSmoothUniformFamily_const_x {Θ X : Type*} [NormedAddCommGroup Θ]
-    [NormedSpace ℝ Θ] [ProperSpace Θ] [TopologicalSpace X] {c : Θ → ℝ} (hc : ContDiff ℝ 2 c) :
-    IsSmoothUniformFamily (fun θ (_ : X) ↦ c θ) := by
-  refine ⟨hc.continuous.comp continuous_fst, fun θ _ ↦ hc.differentiable (by norm_num) θ,
-    (hc.continuous_fderiv (by norm_num)).comp continuous_fst, fun R ↦ ?_⟩
-  have hcont : Continuous (fun θ : Θ ↦ max ‖c θ‖ ‖fderiv ℝ c θ‖) :=
-    hc.continuous.norm.max (hc.continuous_fderiv (by norm_num)).norm
-  obtain ⟨B, hB⟩ :=
-    (isCompact_closedBall (0 : Θ) R).exists_bound_of_continuousOn hcont.continuousOn
-  refine ⟨max B 0, le_max_right B 0, fun θ hθ _ ↦ ?_⟩
-  have hmem : θ ∈ Metric.closedBall (0 : Θ) R := by simpa using hθ
-  have hB' : ‖max ‖c θ‖ ‖fderiv ℝ c θ‖‖ ≤ B := hB θ hmem
-  rw [Real.norm_eq_abs] at hB'
-  have hle : max ‖c θ‖ ‖fderiv ℝ c θ‖ ≤ max B 0 :=
-    (le_abs_self _).trans (hB'.trans (le_max_left B 0))
-  exact ⟨(le_max_left _ _).trans hle, (le_max_right _ _).trans hle⟩
-
-private theorem IsSmoothUniformFamily.add {Θ X E : Type*} [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
-    [TopologicalSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E] {F₁ F₂ : Θ → X → E}
-    (h1 : IsSmoothUniformFamily F₁) (h2 : IsSmoothUniformFamily F₂) :
-    IsSmoothUniformFamily (fun θ x ↦ F₁ θ x + F₂ θ x) := by
-  have hfd (θ : Θ) (x : X) : fderiv ℝ (fun θ' ↦ F₁ θ' x + F₂ θ' x) θ =
-      fderiv ℝ (fun θ' ↦ F₁ θ' x) θ + fderiv ℝ (fun θ' ↦ F₂ θ' x) θ :=
-    ((h1.2.1 θ x).hasFDerivAt.add (h2.2.1 θ x).hasFDerivAt).fderiv
-  refine ⟨h1.1.add h2.1, fun θ x ↦ (h1.2.1 θ x).add (h2.2.1 θ x), ?_, fun R ↦ ?_⟩
-  · dsimp only
-    rw [show (fun q : Θ × X ↦ fderiv ℝ (fun θ' ↦ F₁ θ' q.2 + F₂ θ' q.2) q.1) =
-      fun q ↦ fderiv ℝ (fun θ' ↦ F₁ θ' q.2) q.1 + fderiv ℝ (fun θ' ↦ F₂ θ' q.2) q.1 from
-      funext fun q ↦ hfd q.1 q.2]
-    exact h1.2.2.1.add h2.2.2.1
-  · obtain ⟨M₁, hM₁0, hM₁⟩ := h1.2.2.2 R
-    obtain ⟨M₂, hM₂0, hM₂⟩ := h2.2.2.2 R
-    refine ⟨M₁ + M₂, add_nonneg hM₁0 hM₂0, fun θ hθ x ↦ ⟨(norm_add_le _ _).trans
-      (add_le_add (hM₁ θ hθ x).1 (hM₂ θ hθ x).1), ?_⟩⟩
-    dsimp only; rw [hfd θ x]
-    exact (norm_add_le _ _).trans (add_le_add (hM₁ θ hθ x).2 (hM₂ θ hθ x).2)
-
-private theorem isSmoothUniformFamily_sum {ι Θ X E : Type*} [NormedAddCommGroup Θ]
-    [NormedSpace ℝ Θ] [TopologicalSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (s : Finset ι) {F : ι → Θ → X → E} (hF : ∀ i ∈ s, IsSmoothUniformFamily (F i)) :
-    IsSmoothUniformFamily (fun θ x ↦ ∑ i ∈ s, F i θ x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using isSmoothUniformFamily_const_theta (C := 0) continuous_const (by simp)
-  | insert a s ha ih =>
-    have h_eq : (fun θ x ↦ ∑ i ∈ insert a s, F i θ x) =
-        fun θ x ↦ F a θ x + ∑ i ∈ s, F i θ x := by ext θ x; simp [Finset.sum_insert ha]
-    rw [h_eq]
-    exact (hF a (Finset.mem_insert_self a s)).add
-      (ih fun i hi ↦ hF i (Finset.mem_insert_of_mem hi))
-
-private theorem IsSmoothUniformFamily.clm_comp {Θ X E F : Type*} [NormedAddCommGroup Θ]
-    [NormedSpace ℝ Θ] [TopologicalSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] (L : E →L[ℝ] F) {G : Θ → X → E}
-    (hG : IsSmoothUniformFamily G) : IsSmoothUniformFamily (fun θ x ↦ L (G θ x)) := by
-  have hfd (θ : Θ) (x : X) :
-      fderiv ℝ (fun θ' ↦ L (G θ' x)) θ = L.comp (fderiv ℝ (fun θ' ↦ G θ' x) θ) :=
-    (L.hasFDerivAt.comp θ (hG.2.1 θ x).hasFDerivAt).fderiv
-  refine ⟨L.continuous.comp hG.1,
-    fun θ x ↦ (L.hasFDerivAt.comp θ (hG.2.1 θ x).hasFDerivAt).differentiableAt, ?_, fun R ↦ ?_⟩
-  · rw [show (fun q : Θ × X ↦ fderiv ℝ (fun θ' ↦ L (G θ' q.2)) q.1) =
-      fun q ↦ ContinuousLinearMap.compL ℝ Θ E F L (fderiv ℝ (fun θ' ↦ G θ' q.2) q.1) from
-      funext fun q ↦ hfd q.1 q.2]
-    exact (ContinuousLinearMap.compL ℝ Θ E F L).continuous.comp hG.2.2.1
-  · obtain ⟨M, hM0, hM⟩ := hG.2.2.2 R
-    refine ⟨‖L‖ * M, mul_nonneg (norm_nonneg L) hM0, fun θ hθ x ↦
-      ⟨(L.le_opNorm _).trans (mul_le_mul_of_nonneg_left (hM θ hθ x).1 (norm_nonneg L)), ?_⟩⟩
-    dsimp only; rw [hfd θ x]
-    exact (L.opNorm_comp_le _).trans (mul_le_mul_of_nonneg_left (hM θ hθ x).2 (norm_nonneg L))
-
-private theorem IsSmoothUniformFamily.smul {Θ X E : Type*} [NormedAddCommGroup Θ]
-    [NormedSpace ℝ Θ] [TopologicalSpace X] [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {c : Θ → X → ℝ} {V : Θ → X → E} (hc : IsSmoothUniformFamily c)
-    (hV : IsSmoothUniformFamily V) : IsSmoothUniformFamily (fun θ x ↦ c θ x • V θ x) := by
-  have hfd (θ : Θ) (x : X) : fderiv ℝ (fun θ' ↦ c θ' x • V θ' x) θ =
-      c θ x • fderiv ℝ (fun θ' ↦ V θ' x) θ +
-        (fderiv ℝ (fun θ' ↦ c θ' x) θ).smulRight (V θ x) :=
-    ((hc.2.1 θ x).hasFDerivAt.smul (hV.2.1 θ x).hasFDerivAt).fderiv
-  refine ⟨hc.1.smul hV.1, fun θ x ↦ ((hc.2.1 θ x).hasFDerivAt.smul
-    (hV.2.1 θ x).hasFDerivAt).differentiableAt, ?_, fun R ↦ ?_⟩
-  · rw [show (fun q : Θ × X ↦ fderiv ℝ (fun θ' ↦ c θ' q.2 • V θ' q.2) q.1) =
-      fun q ↦ c q.1 q.2 • fderiv ℝ (fun θ' ↦ V θ' q.2) q.1 +
-        ContinuousLinearMap.smulRightL ℝ Θ E (fderiv ℝ (fun θ' ↦ c θ' q.2) q.1) (V q.1 q.2) from
-      funext fun q ↦ hfd q.1 q.2]
-    exact (hc.1.smul hV.2.2.1).add
-      (((ContinuousLinearMap.smulRightL ℝ Θ E).continuous.comp hc.2.2.1).clm_apply hV.1)
-  · obtain ⟨Mc, hMc0, hMc⟩ := hc.2.2.2 R
-    obtain ⟨MV, hMV0, hMV⟩ := hV.2.2.2 R
-    refine ⟨2 * (Mc * MV), by positivity, fun θ hθ x ↦ ?_⟩
-    have h1 : ‖c θ x • V θ x‖ ≤ 2 * (Mc * MV) := by
-      rw [norm_smul]
-      linarith [mul_le_mul (hMc θ hθ x).1 (hMV θ hθ x).1 (norm_nonneg _) hMc0,
-        mul_nonneg hMc0 hMV0]
-    refine ⟨h1, ?_⟩
-    dsimp only; rw [hfd θ x]
-    have ha : ‖c θ x • fderiv ℝ (fun θ' ↦ V θ' x) θ‖ ≤ Mc * MV := by
-      rw [norm_smul]; exact mul_le_mul (hMc θ hθ x).1 (hMV θ hθ x).2 (norm_nonneg _) hMc0
-    have hb : ‖(fderiv ℝ (fun θ' ↦ c θ' x) θ).smulRight (V θ x)‖ ≤ Mc * MV := by
-      rw [ContinuousLinearMap.norm_smulRight_apply]
-      exact mul_le_mul (hMc θ hθ x).2 (hMV θ hθ x).1 (norm_nonneg _) hMc0
-    linarith [norm_add_le (c θ x • fderiv ℝ (fun θ' ↦ V θ' x) θ)
-      ((fderiv ℝ (fun θ' ↦ c θ' x) θ).smulRight (V θ x))]
-
-private theorem isSmoothUniformFamily_paramSinPolicy {Γ : Type*} [TopologicalSpace Γ]
-    [CompactSpace Γ] [MeasurableSpace Γ] [OpensMeasurableSpace Γ] {M d : ℕ} (μΓ : Measure Γ)
-    [IsFiniteMeasure μΓ] (modes : Fin M → C(Γ, ℝ)) (enc : FourierLayer M 1 d) (Re : ℝ) :
-    IsSmoothUniformFamily (paramSinPolicyOperator μΓ modes enc Re) := by
-  let hp (pw : C(Γ, ℝ)) : C(Γ, Fin d → ℝ) :=
-    fnoLayer μΓ modes Real.sin Real.continuous_sin enc.localWeight enc.spectralWeight enc.bias
-      (liftScalarChannel pw)
-  let liftPost : C(ℝ, Fin 1 → ℝ) := ⟨fun x ↦ fun _ ↦ x, continuous_pi fun _ ↦ continuous_id⟩
-  have hhp_cont : Continuous hp :=
-    (continuous_fnoLayer μΓ modes Real.sin Real.continuous_sin _ _ _).comp
-      (ContinuousMap.continuous_postcomp liftPost)
-  have hhp_fam : IsSmoothUniformFamily
-      (fun (_ : EuclideanSpace ℝ (PolicyWeightIndex M d)) pw ↦ hp pw) :=
-    isSmoothUniformFamily_const_theta hhp_cont fun pw ↦ ((hp pw).norm_le zero_le_one).mpr fun s ↦
-      pi_norm_le_iff_of_nonneg zero_le_one |>.mpr fun k ↦ by simp [hp, Real.abs_sin_le_one]
-  have hcoord (idx : PolicyWeightIndex M d) : IsSmoothUniformFamily
-      (fun (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) (_ : C(Γ, ℝ)) ↦ θ idx) :=
-    isSmoothUniformFamily_const_x (EuclideanSpace.proj (𝕜 := ℝ) idx).contDiff
-  have hsin (j : Fin d) : IsSmoothUniformFamily
-      (fun (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) (_ : C(Γ, ℝ)) ↦
-        sinusoidalReynoldsFilter (policyMfnStep θ).freq (policyMfnStep θ).phase Re j) := by
-    let pf := EuclideanSpace.proj (𝕜 := ℝ) (Sum.inr (Sum.inl (1, j)) : PolicyWeightIndex M d)
-    let pp := EuclideanSpace.proj (𝕜 := ℝ) (Sum.inr (Sum.inl (2, j)) : PolicyWeightIndex M d)
-    have hcd : ContDiff ℝ 2 (fun θ : EuclideanSpace ℝ (PolicyWeightIndex M d) ↦
-        Real.sin (pf θ * (Re / reynoldsScale) + pp θ)) :=
-      Real.contDiff_sin.comp ((pf.contDiff.mul contDiff_const).add pp.contDiff)
-    exact isSmoothUniformFamily_const_x hcd
-  let chProj (k : Fin d) : C(Γ, Fin d → ℝ) →L[ℝ] C(Γ, ℝ) :=
-    LinearMap.mkContinuous
-      { toFun := fun v ↦ ⟨fun s ↦ v s k, (continuous_apply k).comp v.continuous⟩
-        map_add' := fun _ _ ↦ rfl
-        map_smul' := fun _ _ ↦ rfl }
-      1 fun v ↦ (((⟨fun s ↦ v s k, (continuous_apply k).comp v.continuous⟩ : C(Γ, ℝ)).norm_le
-        (by positivity)).mpr fun s ↦ by
-          simpa using (norm_le_pi_norm (v s) k).trans (v.norm_coe_le_norm s))
-  let chLift (k : Fin d) : C(Γ, ℝ) →L[ℝ] C(Γ, Fin d → ℝ) :=
-    LinearMap.mkContinuous
-      { toFun := fun u ↦ ⟨fun s j ↦ if j = k then u s else 0, continuous_pi fun j ↦ by
-          by_cases hj : j = k <;> simp [hj, u.continuous, continuous_const]⟩
-        map_add' := fun u₁ u₂ ↦ by ext s j; by_cases hj : j = k <;> simp [hj]
-        map_smul' := fun c u ↦ by ext s j; by_cases hj : j = k <;> simp [hj] }
-      1 fun u ↦ (((⟨fun s j ↦ if j = k then u s else 0, continuous_pi fun j ↦ by
-          by_cases hj : j = k <;> simp [hj, u.continuous, continuous_const]⟩ :
-            C(Γ, Fin d → ℝ)).norm_le (by positivity)).mpr fun s ↦
-          (pi_norm_le_iff_of_nonneg (by positivity)).mpr fun j ↦ by
-            by_cases hj : j = k
-            · simpa [hj] using u.norm_coe_le_norm s
-            · simp [hj])
-  let oneFam : IsSmoothUniformFamily
-      (fun (_ : EuclideanSpace ℝ (PolicyWeightIndex M d)) (_ : C(Γ, ℝ)) ↦ (1 : C(Γ, ℝ))) :=
-    isSmoothUniformFamily_const_theta continuous_const fun _ ↦
-      ((1 : C(Γ, ℝ)).norm_le zero_le_one).mpr fun _ ↦ by simp
-  let z2 (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) (pw : C(Γ, ℝ)) : C(Γ, Fin d → ℝ) :=
-    ∑ j : Fin d, chLift j (sinusoidalReynoldsFilter (policyMfnStep θ).freq
-      (policyMfnStep θ).phase Re j • ((∑ k : Fin d, θ (Sum.inl (0, j, k)) •
-        chProj k (hp pw)) + θ (Sum.inr (Sum.inl (0, j))) • (1 : C(Γ, ℝ))))
-  have hz2_fam : IsSmoothUniformFamily z2 :=
-    isSmoothUniformFamily_sum _ fun j _ ↦ IsSmoothUniformFamily.clm_comp (chLift j) ((hsin j).smul
-      ((isSmoothUniformFamily_sum _ fun k _ ↦ (hcoord (Sum.inl (0, j, k))).smul
-        (hhp_fam.clm_comp (chProj k))).add ((hcoord (Sum.inr (Sum.inl (0, j)))).smul oneFam)))
-  let hpm (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) (pw : C(Γ, ℝ)) : C(Γ, Fin d → ℝ) :=
-    ∑ l : Fin d, chLift l ((∑ j : Fin d, θ (Sum.inl (1, l, j)) • chProj j (z2 θ pw)) +
-      θ (Sum.inr (Sum.inl (3, l))) • (1 : C(Γ, ℝ)))
-  have hhpm_fam : IsSmoothUniformFamily hpm :=
-    isSmoothUniformFamily_sum _ fun l _ ↦ IsSmoothUniformFamily.clm_comp (chLift l)
-      ((isSmoothUniformFamily_sum _ fun j _ ↦ (hcoord (Sum.inl (1, l, j))).smul
-        (hz2_fam.clm_comp (chProj j))).add ((hcoord (Sum.inr (Sum.inl (3, l)))).smul oneFam))
-  let ψ (θ : EuclideanSpace ℝ (PolicyWeightIndex M d)) (pw : C(Γ, ℝ)) : C(Γ, ℝ) :=
-    (∑ l : Fin d, θ (Sum.inr (Sum.inl (4, l))) • chProj l (hpm θ pw)) +
-      (∑ m : Fin M, (∑ l : Fin d, θ (Sum.inr (Sum.inr (some (m, l)))) •
-        fnoModalCoeffCLM μΓ modes m l (hpm θ pw)) • modes m) +
-      θ (Sum.inr (Sum.inr none)) • (1 : C(Γ, ℝ))
-  have hψ_fam : IsSmoothUniformFamily ψ :=
-    (((isSmoothUniformFamily_sum _ fun l _ ↦ (hcoord (Sum.inr (Sum.inl (4, l)))).smul
-        (hhpm_fam.clm_comp (chProj l))).add
-      (isSmoothUniformFamily_sum _ fun m _ ↦
-        (isSmoothUniformFamily_sum _ fun l _ ↦
-          (hcoord (Sum.inr (Sum.inr (some (m, l))))).smul
-            (hhpm_fam.clm_comp (fnoModalCoeffCLM μΓ modes m l))).smul
-            (isSmoothUniformFamily_const_theta (C := ‖modes m‖) continuous_const
-              fun _ ↦ le_rfl))).add ((hcoord (Sum.inr (Sum.inr none))).smul oneFam))
-  have h_eq : paramSinPolicyOperator μΓ modes enc Re = fun θ pw ↦ zeroMeanSubCLM μΓ (ψ θ pw) := by
-    funext θ pw
-    have hz2_eq (s' : Γ) (j : Fin d) :
-        z2 θ pw s' j = mfnStepEval (policyMfnStep θ) Re (hp pw s') j := by
-      simp only [z2, chLift, chProj, ContinuousMap.sum_apply, Finset.sum_apply,
-        LinearMap.mkContinuous_apply, LinearMap.coe_mk, AddHom.coe_mk, ContinuousMap.coe_mk,
-        ContinuousMap.smul_apply, ContinuousMap.add_apply, ContinuousMap.one_apply, smul_eq_mul,
-        mul_one, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, mfnStepEval_apply,
-        policyMfnStep_apply, Matrix.mulVec, dotProduct]
-      ring
-    have hhpm_eq : mfnEval [policyMfnStep θ] (policyMfnWeight θ) (policyMfnBias θ) Re (hp pw) =
-        hpm θ pw := by
-      ext s' l
-      simp only [mfnEval_apply, mfnHiddenRecursion_cons, mfnHiddenRecursion_nil, Pi.add_apply,
-        Matrix.mulVec, dotProduct, policyMfnWeight_apply, policyMfnBias_apply, hpm, chLift,
-        chProj, ContinuousMap.sum_apply, Finset.sum_apply, LinearMap.mkContinuous_apply,
-        LinearMap.coe_mk, AddHom.coe_mk, ContinuousMap.coe_mk, ContinuousMap.add_apply,
-        ContinuousMap.smul_apply, ContinuousMap.one_apply, smul_eq_mul, mul_one,
-        Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte, hz2_eq]
-    rw [paramSinPolicyOperator_apply, policyOperator_apply, zeroMeanSubCLM_apply]
-    refine congrArg (zeroMeanSub μΓ) ?_
-    change projScalarChannel
-      (fnoLayer μΓ modes id continuous_id (policyDecoderLayer θ).localWeight
-        (policyDecoderLayer θ).spectralWeight (policyDecoderLayer θ).bias
-        (mfnEval [policyMfnStep θ] (policyMfnWeight θ) (policyMfnBias θ) Re (hp pw))) = ψ θ pw
-    rw [hhpm_eq]
-    ext s'
-    rw [projScalarChannel_apply, fnoLayer_apply, id_eq, fnoPreActivation_apply]
-    simp only [policyDecoderLayer_apply, Matrix.mulVec, dotProduct, ψ, chProj, fnoModalCoeffCLM,
-      ContinuousMap.add_apply, ContinuousMap.sum_apply, ContinuousMap.smul_apply,
-      ContinuousMap.one_apply, LinearMap.mkContinuous_apply, LinearMap.coe_mk, AddHom.coe_mk,
-      ContinuousMap.coe_mk, smul_eq_mul, mul_one, Finset.mul_sum, Finset.sum_mul]
-    exact congrArg₂ (· + ·) (congrArg₂ (· + ·) rfl
-      (Finset.sum_congr rfl fun m _ ↦ Finset.sum_congr rfl fun l _ ↦ by ring)) rfl
-  rw [h_eq]
-  exact hψ_fam.clm_comp (zeroMeanSubCLM μΓ)
-
-/-- Joint continuity of `(θ, pw) ↦ paramSinPolicyOperator μΓ modes enc Re θ pw`. -/
-theorem continuous_paramSinPolicyOperator {Γ : Type*} [TopologicalSpace Γ] [CompactSpace Γ]
-    [MeasurableSpace Γ] [OpensMeasurableSpace Γ] {M d : ℕ} (μΓ : Measure Γ) [IsFiniteMeasure μΓ]
-    (modes : Fin M → C(Γ, ℝ)) (enc : FourierLayer M 1 d) (Re : ℝ) :
-    Continuous (Function.uncurry (paramSinPolicyOperator μΓ modes enc Re)) :=
-  (isSmoothUniformFamily_paramSinPolicy μΓ modes enc Re).1
-
-/-- Parameter Fréchet differentiability of `θ ↦ paramSinPolicyOperator μΓ modes enc Re θ pw`. -/
-theorem differentiable_paramSinPolicyOperator {Γ : Type*} [TopologicalSpace Γ] [CompactSpace Γ]
-    [MeasurableSpace Γ] [OpensMeasurableSpace Γ] {M d : ℕ} (μΓ : Measure Γ) [IsFiniteMeasure μΓ]
-    (modes : Fin M → C(Γ, ℝ)) (enc : FourierLayer M 1 d) (Re : ℝ) (pw : C(Γ, ℝ)) :
-    Differentiable ℝ (fun θ ↦ paramSinPolicyOperator μΓ modes enc Re θ pw) :=
-  fun θ ↦ (isSmoothUniformFamily_paramSinPolicy μΓ modes enc Re).2.1 θ pw
-
-/-- Joint continuity of `(θ, pw) ↦ fderiv ℝ (fun θ' ↦ paramSinPolicyOperator ... θ' pw) θ`. -/
-theorem continuous_fderiv_paramSinPolicyOperator {Γ : Type*} [TopologicalSpace Γ] [CompactSpace Γ]
-    [MeasurableSpace Γ] [OpensMeasurableSpace Γ] {M d : ℕ} (μΓ : Measure Γ) [IsFiniteMeasure μΓ]
-    (modes : Fin M → C(Γ, ℝ)) (enc : FourierLayer M 1 d) (Re : ℝ) :
-    Continuous (fun q : EuclideanSpace ℝ (PolicyWeightIndex M d) × C(Γ, ℝ) ↦
-      fderiv ℝ (fun θ' ↦ paramSinPolicyOperator μΓ modes enc Re θ' q.2) q.1) :=
-  (isSmoothUniformFamily_paramSinPolicy μΓ modes enc Re).2.2.1
-
-/-- Uniform operator-norm bound on `fderiv ℝ (fun θ' ↦ paramSinPolicyOperator ... θ' pw) θ` over
-every bounded ball `θ ∈ Metric.ball θ₀ ε` and **all** boundary pressures `pw : C(Γ, ℝ)`. -/
-theorem exists_norm_fderiv_paramSinPolicyOperator_le_on_ball {Γ : Type*} [TopologicalSpace Γ]
-    [CompactSpace Γ] [MeasurableSpace Γ] [OpensMeasurableSpace Γ] {M d : ℕ} (μΓ : Measure Γ)
-    [IsFiniteMeasure μΓ] (modes : Fin M → C(Γ, ℝ)) (enc : FourierLayer M 1 d) (Re : ℝ)
-    (θ₀ : EuclideanSpace ℝ (PolicyWeightIndex M d)) (ε : ℝ) :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ θ ∈ Metric.ball θ₀ ε, ∀ pw : C(Γ, ℝ),
-      ‖fderiv ℝ (fun θ' ↦ paramSinPolicyOperator μΓ modes enc Re θ' pw) θ‖ ≤ K := by
-  obtain ⟨K, hK0, hK⟩ :=
-    (isSmoothUniformFamily_paramSinPolicy μΓ modes enc Re).2.2.2 (‖θ₀‖ + max ε 0)
-  refine ⟨K, hK0, fun θ hθ pw ↦ (hK θ ?_ pw).2⟩
-  have hd : ‖θ - θ₀‖ ≤ max ε 0 := (Metric.mem_ball.mp hθ).le.trans (le_max_left ε 0)
-  calc ‖θ‖ = ‖(θ - θ₀) + θ₀‖ := by abel_nf
-    _ ≤ ‖θ - θ₀‖ + ‖θ₀‖ := norm_add_le _ _
-    _ ≤ max ε 0 + ‖θ₀‖ := add_le_add hd le_rfl
-    _ = ‖θ₀‖ + max ε 0 := add_comm _ _
 
 /-- Default control-effort regularization weight $\lambda_n = 1/2$ in the policy loss. -/
 def defaultPolicyRegWeight : ℝ := 1 / 2

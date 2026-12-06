@@ -29,11 +29,10 @@ import Mathlib.Tactic.Ring
 # Finitely Generated Marker Theorem, Binomial-Flip Counting, and Section 3 Repairs
 
 This module formalizes the finitely generated marker theorem from Section 3
-(`\label{prop:non-overlapping-multiuso}`, and
-`\label{thm:markers-for-G-fg}`, lines 720–921) of Barbieri, Carrasco-Vargas, and Rivera-Burgos,
-*"The automorphism group of a strongly irreducible subshift on a group"* (`arXiv:2501.14463`),
-together with explicit counterexamples and exact sharp repairs for all five Section 3 proof
-discrepancies, under standard Lean axioms.
+(Proposition 3.7 and Proposition 3.14, lines 720–921) of Barbieri, Carrasco-Vargas, and
+Rivera-Burgos, *"The automorphism group of a strongly irreducible subshift on a group"*
+(`arXiv:2501.14463`), together with explicit counterexamples and exact sharp repairs for all five
+Section 3 proof discrepancies, under standard Lean axioms.
 
 ## Main declarations
 
@@ -41,7 +40,7 @@ discrepancies, under standard Lean axioms.
   `rightFixSubgroup_subset_const`, `eq_fixSubgroup_of_forall_conj_mem_rightFixSubgroup`,
   `exists_conj_not_mem_rightFixSubgroup_wordBall`, `IsRightFixWitness`, and
   `exists_rightFixWitness_wordBall`.
-* Explicit formal errata counterexamples: `not_long_range_disjoint_midpoint_freeGroup`,
+* Explicit formal counterexamples: `not_long_range_disjoint_midpoint_freeGroup`,
   `not_mid_range_embed_int`, `not_mid_range_shift_non_overlapping_freeGroup`,
   `not_short_range_proof_perm3`, and `not_short_range_radius_eq`.
 * Unified binomial-flip counting bound `ncard_isGOverlapping_wordRing_le` with `markerConst` and
@@ -50,17 +49,17 @@ discrepancies, under standard Lean axioms.
 
 ## Formalization Notes
 
-* `main.tex:788` (`lem:long-range-markers`): in non-abelian groups `|g| > 2r` does not imply
+* `main.tex:788` (Lemma 3.11): in non-abelian groups `|g| > 2r` does not imply
   `g⁻¹ * f ∉ h • B(r)` for `f ∈ h • B(r)` (`not_long_range_disjoint_midpoint_freeGroup`).
-* `main.tex:844` (`lem:mid-range-markers`): `|g₁| = 3r` puts points of `g₁ • B(2r)` on the sphere
+* `main.tex:844` (Lemma 3.12): `|g₁| = 3r` puts points of `g₁ • B(2r)` on the sphere
   of radius `r`, outside the half-open annulus `B(r, 5r)` (`not_mid_range_embed_int`).
-* `main.tex:844-846` (`lem:mid-range-markers`): left-translating a non-`g`-overlapping pattern by
+* `main.tex:844-846` (Lemma 3.12): left-translating a non-`g`-overlapping pattern by
   `g₁` yields non-`(g₁ * g * g₁⁻¹)`-overlapping rather than non-`g`-overlapping
   (`not_mid_range_shift_non_overlapping_freeGroup`).
-* `main.tex:862-866` (`lem:short-range-markers`): shifting `x` to place `x(g) ≠ x(1)` conjugates
+* `main.tex:862-866` (Lemma 3.13): shifting `x` to place `x(g) ≠ x(1)` conjugates
   `g`; elements of `rightFixSubgroup X \ fixSubgroup X` can make every pattern in `L_{K^3}(X)`
   `g`-overlapping (`not_short_range_proof_perm3`).
-* `main.tex:881` (`prop:non-overlapping-multiuso`): taking `|h| = 5r + k + 8k|K^3|` allows
+* `main.tex:881` (Proposition 3.7): taking `|h| = 5r + k + 8k|K^3|` allows
   `h • B(8k|K^3|)` to touch sphere `5r + k` and `(h • B(8k|K^3|)) * K` to intersect `B(r, 5r)`
   (`not_short_range_radius_eq`).
 -/
@@ -79,6 +78,7 @@ section RightFix
 variable {A G : Type*} [TopologicalSpace A] [Group G]
 
 /-- Right-stabilizer subgroup `{t : G | ∀ x ∈ X, x t = x 1}` of a `G`-subshift `X`. -/
+@[nolint defsWithUnderscore]
 def rightFixSubgroup (X : MulSubshift A G) : Subgroup G where
   carrier := {t : G | ∀ x ∈ X, x t = x 1}
   mul_mem' {a b} ha hb x hx := by
@@ -260,6 +260,7 @@ theorem exists_conj_not_mem_rightFixSubgroup_wordBall [DecidableEq G] {S : Finse
 
 /-- Finite symmetric witness set `W` containing `1` that conjugates every element of
 `(rightFixSubgroup X ∩ K) \ fixSubgroup X` out of `rightFixSubgroup X`. -/
+@[nolint defsWithUnderscore]
 def IsRightFixWitness (X : MulSubshift A G) (K W : Finset G) : Prop :=
   (1 : G) ∈ W ∧ (∀ w ∈ W, w⁻¹ ∈ W) ∧
     ∀ a ∈ rightFixSubgroup X, a ∈ K → a ∉ fixSubgroup X →
@@ -329,9 +330,9 @@ theorem exists_rightFixWitness_wordBall [DecidableEq G] {S : Finset G}
 
 end RightFix
 
-/-! ### 2. Formal errata counterexamples for Section 3 -/
+/-! ### 2. Formal counterexamples for Section 3 -/
 
-section ErrataCounterexamples
+section Section3Counterexamples
 
 private abbrev intSymmFinset : Finset (Multiplicative ℤ) :=
   {Multiplicative.ofAdd 1, Multiplicative.ofAdd (-1)}
@@ -500,7 +501,7 @@ private theorem wordLength_f2SymmFinset (x : FreeGroup Bool) :
       rw [hprod, FreeGroup.mk_toWord]
   exact le_antisymm hle hge
 
-/-- Counterexample to `main.tex:788` (`lem:long-range-markers`): on `FreeGroup Bool` with standard
+/-- Counterexample to `main.tex:788` (Lemma 3.11): on `FreeGroup Bool` with standard
 generators `S`, `r = 4`, `g = a^60 * b * a^(-60)`, and `h = a^60 * b`, we have `g ∈ B(8, 152)`
 and `h • B(4) ⊆ B(24, 148) ∩ g • B(24, 148)`, yet `h ∈ h • B(4)` and `g⁻¹ * h ∈ h • B(4)`. -/
 theorem not_long_range_disjoint_midpoint_freeGroup :
@@ -550,7 +551,7 @@ theorem not_long_range_disjoint_midpoint_freeGroup :
     · simp only [smul_eq_mul, g, h]
       group
 
-/-- Counterexample to `main.tex:844` (`lem:mid-range-markers`): on `Multiplicative ℤ`, for every
+/-- Counterexample to `main.tex:844` (Lemma 3.12): on `Multiplicative ℤ`, for every
 `r ≥ 1` and every `g₁`, the translate `g₁ • B(2r)` is never contained in `B(r, 5r)`. -/
 theorem not_mid_range_embed_int :
     let S : Finset (Multiplicative ℤ) := {Multiplicative.ofAdd 1, Multiplicative.ofAdd (-1)}
@@ -579,7 +580,7 @@ theorem not_mid_range_embed_int :
         (by split_ifs <;> omega)
       split_ifs at this <;> omega
 
-/-- Counterexample to `main.tex:844-846` (`lem:mid-range-markers`): on `FreeGroup Bool`, shifting a
+/-- Counterexample to `main.tex:844-846` (Lemma 3.12): on `FreeGroup Bool`, shifting a
 non-`a`-overlapping pattern `p₁` by `b^7` produces `shiftPat (b^7) p₁`, which is vacuously
 `a`-overlapping because `(b^7) • B(4)` is disjoint from `a • ((b^7) • B(4))`. -/
 theorem not_mid_range_shift_non_overlapping_freeGroup :
@@ -629,7 +630,7 @@ theorem not_mid_range_shift_non_overlapping_freeGroup :
     rw [hconj] at hlhs
     omega
 
-/-- Counterexample to `main.tex:862-866` (`lem:short-range-markers`): on
+/-- Counterexample to `main.tex:862-866` (Lemma 3.13): on
 `G = Multiplicative ℤ × Equiv.Perm (Fin 3)`, taking `X` constant on left cosets of
 `H = {1} × ⟨swap 0 1⟩` and `K = {1, (1, swap 0 1)}`, the element `g = (1, swap 0 1) ∈ K^3` lies
 outside `fixSubgroup X`, yet `∀ x ∈ X, x g = x 1` and every `p ∈ lang X (K^3)` is `g`-overlapping.
@@ -767,7 +768,7 @@ theorem not_short_range_proof_perm3 :
     rw [one_mul] at h1 h2
     exact h1.trans h2.symm
 
-/-- Counterexample to `main.tex:881` (`prop:non-overlapping-multiuso`): on `Multiplicative ℤ` with
+/-- Counterexample to `main.tex:881` (Proposition 3.7): on `Multiplicative ℤ` with
 `K = {1, ofAdd 1, ofAdd (-1)}`, `k = 1`, `r = 200` (so `r > 16 * k * |K^3| + 2 * k`), taking
 `|h| = 5 * r + k + 8 * k * |K^3| = 1057` gives `b ∈ B(8k|K^3|)` and `s ∈ K` with
 `h * b ∉ B(5r + k, 6r - k)` and `h * b * s ∈ B(r, 5r)`. -/
@@ -811,13 +812,14 @@ theorem not_short_range_radius_eq :
     rw [hhbs]
     omega
 
-end ErrataCounterexamples
+end Section3Counterexamples
 
 /-! ### 3. Unified binomial-flip counting bound -/
 
 section BinomialCounting
 
 /-- Local pattern-count base `(Nat.card A) ^ (M.card ^ 7)` for `M : Finset G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def markerConst (A : Type*) {G : Type*} (M : Finset G) : ℕ :=
   (Nat.card A) ^ (M.card ^ 7)
 
@@ -826,6 +828,7 @@ theorem markerConst_def (A : Type*) {G : Type*} (M : Finset G) :
     markerConst A M = (Nat.card A) ^ (M.card ^ 7) := (rfl)
 
 /-- Independent-set packing divisor `2 * M.card ^ 16 * (M.card ^ 8 + 2)` for `M : Finset G`. -/
+@[nolint defsWithUnderscore]
 def markerDivisor {G : Type*} (M : Finset G) : ℕ :=
   2 * M.card ^ 16 * (M.card ^ 8 + 2)
 

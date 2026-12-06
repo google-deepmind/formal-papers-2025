@@ -13,9 +13,12 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Papers.arxiv_2510_12531.BirthDeathMigration
 
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2510_12531.Basic
 import TauCeti.Analysis.Calculus.ParametricFDeriv
 
 /-!

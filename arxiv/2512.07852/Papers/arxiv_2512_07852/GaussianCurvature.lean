@@ -80,26 +80,26 @@ namespace Papers.arxiv_2512_07852
 local notation "ℝ²" => EuclideanSpace ℝ (Fin 2)
 
 /-- Coefficient `a = 1 + ‖λ‖^2` in Proposition 3.4 (`Henneberg_arXiv_corrected.tex`, line 645). -/
-@[expose] def curvatureCoeffA (lam : ℂ) : ℝ := 1 + ‖lam‖ ^ 2
+@[expose, nolint defsWithUnderscore] def curvatureCoeffA (lam : ℂ) : ℝ := 1 + ‖lam‖ ^ 2
 
 /-- Coefficient `b = ‖1 + λ^2‖^2` in Proposition 3.4 (`Henneberg_arXiv_corrected.tex`,
 line 646). -/
-@[expose] def curvatureCoeffB (lam : ℂ) : ℝ := ‖1 + lam ^ 2‖ ^ 2
+@[expose, nolint defsWithUnderscore] def curvatureCoeffB (lam : ℂ) : ℝ := ‖1 + lam ^ 2‖ ^ 2
 
 /-- Radial polynomial `P(r) = 1 + 2 a r^2 + b r^4` in Proposition 3.4
 (`Henneberg_arXiv_corrected.tex`, line 647). -/
-@[expose] def curvaturePolyP (lam : ℂ) (r : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def curvaturePolyP (lam : ℂ) (r : ℝ) : ℝ :=
   1 + 2 * curvatureCoeffA lam * r ^ 2 + curvatureCoeffB lam * r ^ 4
 
 /-- Induced conformal metric factor `E(p) = (|f(ω)|^2 / 4) * P(|ω|)` of $\mathcal{H}_{(1,1)}$
 (`Henneberg_arXiv_corrected.tex`, line 652). -/
-@[expose] def henneberg11MetricFactorE (lam : ℂ) (p : ℝ²) : ℝ :=
+@[expose, nolint defsWithUnderscore] def henneberg11MetricFactorE (lam : ℂ) (p : ℝ²) : ℝ :=
   (1 / 4 : ℝ) * ‖2 * (1 - r2ToComplex p ^ (-4 : ℤ))‖ ^ 2 *
     curvaturePolyP lam ‖r2ToComplex p‖
 
 /-- Square root conformal factor `℘(ω) = (1 / 2) * ‖f(ω)‖ * √(P(‖ω‖))` on `ℂ` such that
 `℘(ω)^2 = E(ω)` (`Henneberg_arXiv_corrected.tex`, line 652). -/
-@[expose] def henneberg11MetricFactorSqrt (lam : ℂ) (w : ℂ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def henneberg11MetricFactorSqrt (lam : ℂ) (w : ℂ) : ℝ :=
   (1 / 2 : ℝ) * ‖2 * (1 - w ^ (-4 : ℤ))‖ * Real.sqrt (curvaturePolyP lam ‖w‖)
 
 /-! ### Regular locus and bridge lemmas -/
@@ -125,7 +125,7 @@ private lemma continuous_r2ToComplex : Continuous (r2ToComplex : ℝ² → ℂ) 
 
 /-- Open regular locus `{w : ℂ | w ≠ 0 ∧ w ^ 4 ≠ 1}` in `ℂ` for $\mathcal{H}_{(1,1)}$
 (`Henneberg_arXiv_corrected.tex`, line 649). -/
-def henneberg11RegOpenC : TopologicalSpace.Opens ℂ :=
+@[nolint defsWithUnderscore] def henneberg11RegOpenC : TopologicalSpace.Opens ℂ :=
   ⟨{w : ℂ | w ≠ 0 ∧ w ^ 4 ≠ 1},
     isOpen_compl_singleton.inter (isOpen_compl_singleton.preimage (continuous_pow 4))⟩
 
@@ -135,7 +135,7 @@ theorem mem_henneberg11RegOpenC_iff {w : ℂ} :
 
 /-- Open regular locus `{p : ℝ² | r2ToComplex p ≠ 0 ∧ r2ToComplex p ^ 4 ≠ 1}` in `ℝ²` for
 $\mathcal{H}_{(1,1)}$ (`Henneberg_arXiv_corrected.tex`, line 649). -/
-def henneberg11RegOpen : TopologicalSpace.Opens ℝ² :=
+@[nolint defsWithUnderscore] def henneberg11RegOpen : TopologicalSpace.Opens ℝ² :=
   ⟨{p : ℝ² | r2ToComplex p ≠ 0 ∧ r2ToComplex p ^ 4 ≠ 1},
     henneberg11RegOpenC.isOpen.preimage continuous_r2ToComplex⟩
 

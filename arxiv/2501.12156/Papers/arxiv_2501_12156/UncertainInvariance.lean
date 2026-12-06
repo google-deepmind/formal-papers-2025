@@ -43,6 +43,7 @@ bounds $C^- \le C(t) \le C^+$.
 * `Papers.arxiv_2501_12156.theorem6_robust_invariant_eq`,
   `Papers.arxiv_2501_12156.theorem6_traj_sandwich`,
   `Papers.arxiv_2501_12156.theorem6_asymptotic_hypercube`,
+  `Papers.arxiv_2501_12156.theorem6_asymptotic_hypercube_liminf_limsup`,
   `Papers.arxiv_2501_12156.theorem6_last_hope_set`: equality $\mathcal{R} = \mathcal{P}^-$,
   trajectory sandwiching and asymptotic convergence to the hypercube
   $[\bar{x}^-, \bar{x}^+]$, and failure characterization outside the last-hope set
@@ -50,7 +51,7 @@ bounds $C^- \le C(t) \le C^+$.
 
 ## Source correspondence
 
-* Section IV (`\label{sec:invariance}`, Example 1 `\label{ex.1}`, lines 771–785):
+* Section IV (Example 1, lines 771–785):
   `Papers.arxiv_2501_12156.ex1C`, `Papers.arxiv_2501_12156.ex1D`,
   `Papers.arxiv_2501_12156.ex1p`, `Papers.arxiv_2501_12156.ex1β`,
   `Papers.arxiv_2501_12156.ex1UbarV`,
@@ -63,19 +64,28 @@ bounds $C^- \le C(t) \le C^+$.
   `Papers.arxiv_2501_12156.ex1_quadrant_three_invariant`,
   `Papers.arxiv_2501_12156.ex1_quadrant_two_rect_invariant`,
   `Papers.arxiv_2501_12156.ex1_quadrant_four_rect_invariant`.
-* Subsection IV-A (`\subsection{The Uncertain Case}`, equation `\label{diff_inclu}`, Theorem 6
-  `\label{th7}`, lines 789–865): `Papers.arxiv_2501_12156.uncertainTraj`,
+* Subsection IV-A (The Uncertain Case, Eq. (11), Theorem 6, lines 789–865):
+  `Papers.arxiv_2501_12156.uncertainTraj`,
   `Papers.arxiv_2501_12156.IsAdmissibleMatrixSeq`,
   `Papers.arxiv_2501_12156.healthyInvariantSet`,
   `Papers.arxiv_2501_12156.robustHealthyInvariantSet`,
   `Papers.arxiv_2501_12156.theorem6_robust_invariant_eq`,
   `Papers.arxiv_2501_12156.theorem6_traj_sandwich`,
   `Papers.arxiv_2501_12156.theorem6_asymptotic_hypercube`,
+  `Papers.arxiv_2501_12156.theorem6_asymptotic_hypercube_liminf_limsup`,
   `Papers.arxiv_2501_12156.theorem6_last_hope_set`.
 
 ## Formalization Notes
 
-None.
+* In Subsection IV-A, Eq. (11) writes $0 < c_{ij}^- \le c_{ij}(t) \le c_{ij}^+$; the formalization
+  only requires $0 \le C^-_{ij}$, which strictly generalizes the model and accommodates
+  cross-holding matrices ($C^-_{ii} = 0$). Additionally, the prose preceding Theorem 6 swaps the
+  labels $C^+$ and $C^-$ and item 3 refers to $\mathcal{P}^+$ as a robust invariant set rather than
+  the invariant set of the upper extremal system $x(t + 1) = C^+ x(t) + r$; the formalization uses
+  the mathematically intended definitions ($C^-$ lower bound, $C^+$ upper bound,
+  `healthyInvariantSet Cplus r`). Item 2 is formalized in both the $\varepsilon$-$T$ neighborhood
+  form (`theorem6_asymptotic_hypercube`) and the literal $\liminf$/$\limsup$ form
+  (`theorem6_asymptotic_hypercube_liminf_limsup`).
 -/
 
 public section
@@ -475,6 +485,42 @@ theorem theorem6_asymptotic_hypercube {n : ℕ} {Cminus Cplus : Matrix (Fin n) (
   have hsand := theorem6_traj_sandwich hCminus.nonneg hble r hx₀ hadm t
   exact ⟨le_trans hlow (hsand.2.1 i), le_trans (hsand.2.2 i) hhigh⟩
 
+/-- Literal $\liminf$/$\limsup$ formulation of Theorem 6 item 2: for any initial state
+$x_0 \in \mathcal{R}$ and any admissible sequence $C(t) \in [C^-, C^+]$ with cross-holding bounds
+$C^-, C^+$, componentwise $\bar{x}^-_i \le \liminf_{t \to \infty} x_i(t)$ and
+$\limsup_{t \to \infty} x_i(t) \le \bar{x}^+_i$. -/
+theorem theorem6_asymptotic_hypercube_liminf_limsup {n : ℕ}
+    {Cminus Cplus : Matrix (Fin n) (Fin n) ℝ}
+    (hCminus : IsCrossHoldingMatrix Cminus) (hCplus : IsCrossHoldingMatrix Cplus)
+    (hble : ∀ i j, Cminus i j ≤ Cplus i j) (r : Fin n → ℝ)
+    {x₀ : Fin n → ℝ} (hx₀ : x₀ ∈ robustHealthyInvariantSet Cminus Cplus r)
+    {Cseq : ℕ → Matrix (Fin n) (Fin n) ℝ}
+    (hadm : IsAdmissibleMatrixSeq Cminus Cplus Cseq) (i : Fin n) :
+    ((1 - Cminus)⁻¹ *ᵥ r) i ≤
+      Filter.liminf (fun t ↦ uncertainTraj Cseq r x₀ t i) Filter.atTop ∧
+    Filter.limsup (fun t ↦ uncertainTraj Cseq r x₀ t i) Filter.atTop ≤
+      ((1 - Cplus)⁻¹ *ᵥ r) i := by
+  have hlim_minus := tendsto_pi_nhds.mp (tendsto_uncertainTraj_const_atTop hCminus r x₀) i
+  have hlim_plus := tendsto_pi_nhds.mp (tendsto_uncertainTraj_const_atTop hCplus r x₀) i
+  obtain ⟨T₁, hT₁⟩ := theorem6_asymptotic_hypercube hCminus hCplus hble r hx₀ hadm one_pos
+  have hbdd_above :
+      Filter.IsBoundedUnder (· ≤ ·) Filter.atTop (fun t ↦ uncertainTraj Cseq r x₀ t i) :=
+    ⟨((1 - Cplus)⁻¹ *ᵥ r) i + 1, Filter.eventually_atTop.mpr ⟨T₁, fun t ht ↦ (hT₁ t ht i).2⟩⟩
+  have hbdd_below :
+      Filter.IsBoundedUnder (· ≥ ·) Filter.atTop (fun t ↦ uncertainTraj Cseq r x₀ t i) :=
+    ⟨((1 - Cminus)⁻¹ *ᵥ r) i - 1, Filter.eventually_atTop.mpr ⟨T₁, fun t ht ↦ (hT₁ t ht i).1⟩⟩
+  refine ⟨?_, ?_⟩
+  · rw [← hlim_minus.liminf_eq]
+    exact Filter.liminf_le_liminf
+      (Filter.Eventually.of_forall fun t ↦
+        (theorem6_traj_sandwich hCminus.nonneg hble r hx₀ hadm t).2.1 i)
+      hlim_minus.isBoundedUnder_ge hbdd_above.isCoboundedUnder_ge
+  · rw [← hlim_plus.limsup_eq]
+    exact Filter.limsup_le_limsup
+      (Filter.Eventually.of_forall fun t ↦
+        (theorem6_traj_sandwich hCminus.nonneg hble r hx₀ hadm t).2.2 i)
+      hbdd_below.isCoboundedUnder_le hlim_plus.isBoundedUnder_le
+
 /-- The set $\mathcal{P}^+ = \mathrm{healthyInvariantSet}(C^+, r)$ is the last-hope set: for any
 initial condition $x_0 \ge 0$ with $x_0 \notin \mathcal{P}^+$ and any admissible sequence
 $C(t) \in [C^-, C^+]$, there exist a future time $t > 0$ and an organization $i$ such that
@@ -498,5 +544,9 @@ theorem theorem6_last_hope_set {n : ℕ} {Cminus Cplus : Matrix (Fin n) (Fin n) 
   intro t
   exact le_trans (hall t)
     (uncertainTraj_le_const_right_of_forall_nonneg hCplus r x₀ hadm (fun s _ ↦ hall s))
+
+attribute [nolint defsWithUnderscore]
+  ex1C ex1D ex1p ex1β ex1UbarV uncertainTraj IsAdmissibleMatrixSeq healthyInvariantSet
+  robustHealthyInvariantSet
 
 end Papers.arxiv_2501_12156

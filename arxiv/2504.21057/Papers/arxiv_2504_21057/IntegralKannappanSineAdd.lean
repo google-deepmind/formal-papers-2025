@@ -37,15 +37,15 @@ semigroup `S` with an involutive automorphism `\sigma : S \simeq* S` and discret
 
 ## Source correspondence
 
-- Section 4 (`Solution of equation (\ref{elqorachi2})`), Theorem 4.4,
-  `integral_kannappan-sine.tex` (lines 563–645).
+- Section 4 (`Solution of Eq. 1.8`), Theorem 4.4,
+  `integral_kannappan-sine.tex:563-645`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_21057
 
@@ -55,6 +55,7 @@ variable {S : Type*} [Semigroup S]
 
 /-- Six-family solution classification of the integral Kannappan–Sine addition law (Eq. `1.8`)
 from Theorem 4.4. -/
+@[expose, nolint defsWithUnderscore]
 def IsIntegralKannappanSineAddClassification (σ : S ≃* S) (μ : S →₀ ℂ)
     (f g : S → ℂ) : Prop :=
   (f = 0) ∨

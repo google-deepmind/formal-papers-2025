@@ -17,9 +17,9 @@ module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Papers.arxiv_2512_22053.AsymptoticZeros
-public import Papers.arxiv_2512_22053.MatrixMininorm
 public import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
+import Papers.arxiv_2512_22053.MatrixMininorm
 import TauCeti.Analysis.Calculus.ImplicitFunctionTheorem
 import TauCeti.Analysis.Matrix.EuclideanLin
 
@@ -58,7 +58,7 @@ All declarations live in `namespace Papers.arxiv_2512_22053`:
 ## Source correspondence
 
 * `main.tex` (`arXiv:2512.22053v1`, V. S. Shalgin):
-  * Lines 675–725 (`\label{lemma_mu_diff}`, including $\Lambda_c$ at line 696, simplicity of the
+  * Lines 675–725 (Lemma 2, including $\Lambda_c$ at line 696, simplicity of the
     zero eigenvalue of $B(0)$ at lines 705–709, and $C^1$ continuation of the separated minimal
     eigenpair $(\lambda(t), q(t))$ at lines 711–724).
 
@@ -80,6 +80,7 @@ section NonzeroEigenvalueProd
 
 /-- Product of all nonzero sorted eigenvalues of a real Hermitian matrix (evaluating to `1` when
 no eigenvalue is nonzero). -/
+@[nolint defsWithUnderscore]
 noncomputable def nonzeroEigenvalueProd {l : ℕ} (M : Matrix (Fin l) (Fin l) ℝ)
     (hM : M.IsHermitian) : ℝ :=
   ∏ i : Fin (Fintype.card (Fin l)),
@@ -427,7 +428,9 @@ theorem simple_zero_eigenvalue_of_det_asymp {n l : ℕ} [NeZero l] (hle : l ≤ 
     {h_a : ℝ} (hh_a : 0 < h_a)
     (ha_asymp : HasZeroAsympOrder (fun t ↦ ((A t)ᵀ * A t).det) a 2 (h_a ^ 2)
       (Set.Icc a b)) :
-    let hBa := (posSemidef_transpose_mul_self_rect (A a)).isHermitian
+    let hBa : ((A a)ᵀ * A a).IsHermitian :=
+      Matrix.conjTranspose_eq_transpose_of_trivial (A a) ▸
+        Matrix.isHermitian_conjTranspose_mul_self (A a)
     hBa.eigenvalues₀
         ⟨l - 1, (Nat.sub_lt (NeZero.pos l) one_pos).trans_eq (Fintype.card_fin l).symm⟩ = 0 ∧
       ∀ i : Fin (Fintype.card (Fin l)), i.val < l - 1 → hBa.eigenvalues₀ i ≠ 0 := by

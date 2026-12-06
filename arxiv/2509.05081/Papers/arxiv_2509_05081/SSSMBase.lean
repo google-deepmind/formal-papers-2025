@@ -16,13 +16,14 @@ public import Mathlib.Analysis.Analytic.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-! # Auxiliary Field Symmetric Space Sigma Models & $\sqrt{T\bar{T}}$ (`arXiv:2509.05081v1`)
-Section 5.1, $\mathbb{CP}^{N-1}$ trace collapse (`\label{s:defsolaux}`,
-`cpnDeltaNu2_comm`), Section 5.3, and Appendix B (`\label{ap:rootlag}`, `rootTT_t_jv_eq`) of
-`arXiv:2509.05081v1`. -/
+Section 5.1, $\mathbb{CP}^{N-1}$ trace collapse (`cpnDeltaNu2_comm`), Section 5.3, and
+Appendix B (`rootTT_t_jv_eq`) of `arXiv:2509.05081v1`. -/
 
 public section
 namespace Papers.arxiv_2509_05081
@@ -527,7 +528,7 @@ theorem cpnCoset_instanton_lift_of_analytic {E : ℂ → ℂ} (hE : AnalyticAt �
     ⟨hd0, hd1⟩ hseed).2⟩
 end AnalyticInstantonLifting
 
-/-! ### 4. Root-TTbar AF elimination (Appendix B), Case 1 discrepancy, and minimization -/
+/-! ### 4. Root-TTbar AF elimination (Appendix B), discrepancy notes, and minimization -/
 section RootTTElimination
 local notation "RMat" m:max => Matrix (Fin (m + 1)) (Fin (m + 1)) ℝ
 local notation "ch" => Real.cosh
@@ -644,7 +645,7 @@ theorem rootTT_lagrangian_cosh_sinh {γ s_pm t_vv t_jv_pm t_jv_mp t_jv_pp t_jv_m
       √(t_j_pp * t_j_mm) := by
   rw [rootTT_lagrangian_elim hnu hnupos (Real.abs_tanh_lt_one (γ / 2)) hbranch ht1 ht2 hpm hpp hmp
     hmm, tanh_half_one_add_sq_div, tanh_half_div_one_sub_sq]
-/-- Case 1 discrepancy between line 2227 and Appendix B line 2764. -/
+/-- Discrepancy between line 2227 and Appendix B line 2764. -/
 theorem rootTT_eq2227_discrepancy :
     (∀ γ : ℝ, γ ≠ 0 → ch γ ≠ ch (γ / 2) ∧ sh γ ≠ sh (γ / 2)) ∧ -(1 / 2 : ℝ) * ch 2 * 1 +
       (1 / 2 : ℝ) * sh 2 * √1 ≠ -(1 / 2 : ℝ) * (ch (2 / 2) * 1 + sh (2 / 2) * √1) := by
@@ -672,15 +673,39 @@ theorem rootTTEuclidLagrangian_def (γ s_pm rho2 : ℝ) : rootTTEuclidLagrangian
 local notation "LEuc" => rootTTEuclidLagrangian
 private theorem sinh_nonneg_of_nonneg {γ : ℝ} (hγ : 0 ≤ γ) : 0 ≤ sh γ := by
   rw [Real.sinh_eq]; linarith [Real.exp_le_one_iff.mpr (neg_nonpos.mpr hγ), Real.one_le_exp hγ]
-/-- Pointwise positive-branch minimization (Section 5.3.1, lines 2240–2248). -/
+/-- Discrepancy note for Section 5.3.1 (lines 2240–2248): on the positive square-root branch
+$+\sqrt{\rho_2}$, the hypothesis $0 \le \gamma$ (implicit in Section 5.3.1) is strictly
+necessary. For every $\gamma < 0$, $\sinh \gamma < 0$ flips the $\sqrt{\rho_2}$ term negative,
+so at $k_* = k = 1$, $\rho_2^* = 0$, $\rho_2 = 1$ both the pointwise Euclidean Lagrangian and its
+integrated action on $[0, 1]$ (with Lebesgue measure) strictly decrease away from the instanton. -/
+theorem erratum_rootTTEuclid_neg_gamma_counterexample {γ : ℝ} (hγ : γ < 0) :
+    LEuc γ (-1) 1 < LEuc γ (-1) 0 ∧
+      ∫ _ in Set.Icc (0 : ℝ) 1, LEuc γ (-1) 1 <
+        ∫ _ in Set.Icc (0 : ℝ) 1, LEuc γ (-1) 0 := by
+  have hsh : sh γ < 0 := by
+    rw [Real.sinh_eq]
+    linarith [Real.exp_lt_one_iff.mpr hγ, Real.one_lt_exp_iff.mpr (neg_pos.mpr hγ)]
+  have hpt : LEuc γ (-1) 1 < LEuc γ (-1) 0 := by
+    rw [rootTTEuclidLagrangian_def, rootTTEuclidLagrangian_def, Real.sqrt_one, Real.sqrt_zero]
+    linarith
+  refine ⟨hpt, ?_⟩
+  rw [MeasureTheory.setIntegral_const, MeasureTheory.setIntegral_const,
+    Real.volume_real_Icc_of_le (by norm_num)]
+  simpa using hpt
+/-- Pointwise positive-branch minimization (Section 5.3.1, lines 2240–2248), explicitly guarding
+$\gamma \ge 0$ (required by `erratum_rootTTEuclid_neg_gamma_counterexample`) and $\rho_2 \ge 0$. -/
 theorem rootTTEuclidLagrangian_min_pointwise {γ kStar k rho2Star rho2 : ℝ} (hγ : 0 ≤ γ)
-    (hk : kStar ≤ k) (hrho : rho2Star = 0) : LEuc γ (-kStar) rho2Star ≤ LEuc γ (-k) rho2 := by
+    (_ : 0 ≤ rho2) (hk : kStar ≤ k) (hrho : rho2Star = 0) :
+    LEuc γ (-kStar) rho2Star ≤ LEuc γ (-k) rho2 := by
   rw [rootTTEuclidLagrangian_def, rootTTEuclidLagrangian_def, hrho, Real.sqrt_zero]
   nlinarith [sinh_nonneg_of_nonneg hγ, Real.sqrt_nonneg rho2, Real.cosh_pos γ]
 open MeasureTheory (Measure Integrable integral_const_mul integral_nonneg integral_add) in
-/-- Integrated positive-branch Euclidean action minimization (lines 2240–2248). -/
+/-- Integrated positive-branch Euclidean action minimization (lines 2240–2248), explicitly guarding
+$\gamma \ge 0$ (required by `erratum_rootTTEuclid_neg_gamma_counterexample`), finite-action
+integrability of $k_*$, and non-negativity $\rho_2 \ge 0$. -/
 theorem rootTTEuclidAction_min {α : Type*} [MeasurableSpace α] (μ : Measure α) {γ : ℝ} (hγ : 0 ≤ γ)
-    {kStar k rho2 : α → ℝ} (hk : Integrable k μ) (hrho : Integrable (fun x ↦ √(rho2 x)) μ)
+    {kStar k rho2 : α → ℝ} (_ : Integrable kStar μ) (hk : Integrable k μ)
+    (hrho : Integrable (fun x ↦ √(rho2 x)) μ) (_ : ∀ x, 0 ≤ rho2 x)
     (hmin : ∫ x, (1 / 2 : ℝ) * kStar x ∂μ ≤ ∫ x, (1 / 2 : ℝ) * k x ∂μ) :
     ∫ x, LEuc γ (-kStar x) 0 ∂μ ≤ ∫ x, LEuc γ (-k x) (rho2 x) ∂μ := by
   have h1 : (fun x ↦ LEuc γ (-kStar x) 0) = fun x ↦ ch γ * ((1 / 2 : ℝ) * kStar x) :=
@@ -692,6 +717,30 @@ theorem rootTTEuclidAction_min {α : Type*} [MeasurableSpace α] (μ : Measure �
   rw [h1, h2, integral_add ((hk.const_mul _).const_mul _) (hrho.const_mul _),
     integral_const_mul (ch γ), integral_const_mul (ch γ)]
   linarith [mul_le_mul_of_nonneg_left hmin (Real.cosh_pos γ).le]
+open MeasureTheory (Measure Integrable volume integral_mono) in
+/-- Non-degenerate continuum witness for `rootTTEuclidAction_min` at $\gamma = 1 > 0$ on
+$[0, 1]$ with Lebesgue measure and non-constant $k(x) = 1 + x^2$, $\rho_2(x) = x^2$. -/
+theorem rootTTEuclidAction_min_witness :
+    let μ : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) 1)
+    let kStar : ℝ → ℝ := fun _ ↦ 1
+    let k : ℝ → ℝ := fun x ↦ 1 + x ^ 2
+    let rho2 : ℝ → ℝ := fun x ↦ x ^ 2
+    Integrable kStar μ ∧ Integrable k μ ∧ Integrable (fun x ↦ √(rho2 x)) μ ∧
+      (∀ x, 0 ≤ rho2 x) ∧
+      ∫ x, (1 / 2 : ℝ) * kStar x ∂μ ≤ ∫ x, (1 / 2 : ℝ) * k x ∂μ ∧
+      ∫ x, LEuc 1 (-kStar x) 0 ∂μ ≤ ∫ x, LEuc 1 (-k x) (rho2 x) ∂μ := by
+  intro μ kStar k rho2
+  have hkS : Integrable kStar μ := continuousOn_const.integrableOn_Icc
+  have hkI : Integrable k μ :=
+    (by fun_prop : ContinuousOn k (Set.Icc 0 1)).integrableOn_Icc
+  have hrhoI : Integrable (fun x ↦ √(rho2 x)) μ :=
+    (by fun_prop : ContinuousOn (fun x ↦ √(rho2 x)) (Set.Icc 0 1)).integrableOn_Icc
+  have hrho0 : ∀ x, 0 ≤ rho2 x := fun x ↦ sq_nonneg x
+  have hmin : ∫ x, (1 / 2 : ℝ) * kStar x ∂μ ≤ ∫ x, (1 / 2 : ℝ) * k x ∂μ :=
+    integral_mono (hkS.const_mul _) (hkI.const_mul _) fun x ↦ by
+      simp [kStar, k]; nlinarith [sq_nonneg x]
+  exact ⟨hkS, hkI, hrhoI, hrho0, hmin,
+    rootTTEuclidAction_min μ (by norm_num) hkS hkI hrhoI hrho0 hmin⟩
 end RootTTElimination
 end
 end Papers.arxiv_2509_05081

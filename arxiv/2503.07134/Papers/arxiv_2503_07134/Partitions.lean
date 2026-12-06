@@ -46,7 +46,7 @@ Tauchnitz's *Optimal control problems with free right end point* (`arXiv:2503.07
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 
@@ -80,6 +80,7 @@ section PartitionKSection
 
 /-- A subset `A ⊆ ℝ` is a **piecewise composite interval** if it is a finite union of
 non-degenerate left-closed intervals `[c, d]` or `[c, d)` with `c < d`. -/
+@[expose]
 def IsPiecewiseCompositeInterval (A : Set ℝ) : Prop :=
   ∃ F : Finset (ℝ × ℝ × Bool), (∀ p ∈ F, p.1 < p.2.1) ∧
     A = ⋃ p ∈ F, if p.2.2 then Icc p.1 p.2.1 else Ico p.1 p.2.1
@@ -235,6 +236,7 @@ theorem PartitionK.indicator_isPiecewiseContinuousOn {k : ℕ} {a b : ℝ} (hab 
 
 /-- Composite vector field `𝒜 ∘ h(t, x, u) = ∑ s, χ_{𝒜_s}(t) · h_s(t, x, u_s)` associated with a
 `k`-fold partition `A : PartitionK k I`. -/
+@[expose]
 noncomputable def partitionCompose {k : ℕ} {I : Set ℝ} {X Y : Type*} {U : Fin k → Type*}
     [AddCommMonoid Y] (A : PartitionK k I) (h : ∀ s : Fin k, ℝ → X → U s → Y) (t : ℝ) (x : X)
     (u : ∀ s : Fin k, U s) : Y :=
@@ -242,6 +244,7 @@ noncomputable def partitionCompose {k : ℕ} {I : Set ℝ} {X Y : Type*} {U : Fi
 
 /-- Spatial Fréchet derivative `𝒜 ∘ h_x(t, x, u) = ∑ s, χ_{𝒜_s}(t) · D_x h_s(t, x, u_s)`
 associated with a `k`-fold partition `A : PartitionK k I`. -/
+@[expose]
 noncomputable def partitionComposeDeriv {k : ℕ} {I : Set ℝ} {X Y : Type*} {U : Fin k → Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
     (A : PartitionK k I) (h : ∀ s : Fin k, ℝ → X → U s → Y) (t : ℝ) (x : X)

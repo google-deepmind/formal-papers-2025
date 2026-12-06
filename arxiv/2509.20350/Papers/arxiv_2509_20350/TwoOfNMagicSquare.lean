@@ -32,7 +32,7 @@ This module formalizes Section 4.2 of Fu, Qin, Xu, and Yao (`arXiv:2509.20350`):
   approximately commute, `‖[Q_{i,z₁}, Q_{j,z₂}]‖_2 ≤ 5088 n √ε`.
 * `lem_comm_all_canonical_zero`: any `4 × 4` traceless matrix commuting within `δ` with the four
   canonical two-qubit Pauli generators `{X⊗I, Z⊗I, I⊗X, I⊗Z}` has `‖M‖_2 ≤ δ`.
-* `thm_two_of_n_mgs_rigidity` (`2-of-n-thm-rigidity`, Theorem 4.10): full parallel rigidity
+* `thm_two_of_n_mgs_rigidity` (`2-of-n-thm-rigidity`, Theorem IV.11): full parallel rigidity
   theorem (pairwise distinct registers, single-register concentration, and local unitary alignment
   to `msCanonicalTable`).
 -/
@@ -515,7 +515,7 @@ end TwoOfNMagicSquareValue
 
 section TwoOfNMagicSquareRigidity
 
-/-- **Cross-commutation of distinct indices** (`eq:2n-ms-cross-comm`, Lemma 4.11):
+/-- **Cross-commutation of distinct indices** (`eq:2n-ms-cross-comm`, Lemma IV.12):
 if a 2-out-of-`n` Magic Square strategy (`2 ≤ n`) wins on `(Δ_ρ^{(16)}(Φ^{⊗ 2}))^{⊗ n'}` with
 probability at least `(1 + ρ) / 2 - ε_win` (`0 ≤ ε_win`) and trace bound `ε_tr`, setting
 `ε = ε_win / ρ + ε_tr² / ρ²`, then for all distinct `i ≠ j : Fin n` and all cells `z₁, z₂`:
@@ -858,7 +858,7 @@ theorem lem_comm_all_canonical_zero {M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2
   rw [← sq_le_sq₀ (normFrob_nonneg _) hδ]
   linarith
 
-/-- **2-out-of-`n` Magic Square rigidity theorem** (`2-of-n-thm-rigidity`, Theorem 4.10):
+/-- **2-out-of-`n` Magic Square rigidity theorem** (`2-of-n-thm-rigidity`, Theorem IV.11):
 if Alice and Bob share `n' ≥ 1` copies of `depolarizedTwoEpr ρ` (`0 < ρ < 1`, `2 ≤ n`) and win the
 2-out-of-`n` Magic Square protocol with probability at least `(1 + ρ) / 2 - ε_win` (`0 ≤ ε_win`)
 and trace error bound `ε_tr`, setting `γ = (1 - ρ)⁻¹` and `ε = ε_win / ρ + ε_tr² / ρ²`,
@@ -939,7 +939,7 @@ theorem thm_two_of_n_mgs_rigidity {n n' : ℕ} [NeZero n'] (hn : 2 ≤ n) {ρ ε
     obtain ⟨j, hij⟩ := hex_j
     obtain ⟨htr_i, hwin_i⟩ :=
       lem_two_of_n_mgs_induced_win hn hρ hρ1 hε_win S htr hwin i j hij (Sum.inl 0)
-    obtain ⟨si, _, Qi, Ui, _, hQ_tb, _, _, hQ_cl, hU_mem, _, hUB, _, _, hGlobB⟩ :=
+    obtain ⟨si, _, Qi, Ui, _, _, _, _, hQ_tb, _, _, hQ_cl, hU_mem, _, hUB, _, _, hGlobB⟩ :=
       thm_mgs_self_test hρ hρ1 hε_win'_nn (msAliceInduced S i j hij (Sum.inl 0))
         (S.bobSingle i) htr_i hwin_i hsmall'
     exact ⟨si, Qi, Ui, hQ_tb, fun r c => (hQ_cl r c).trans (by linarith), hU_mem,

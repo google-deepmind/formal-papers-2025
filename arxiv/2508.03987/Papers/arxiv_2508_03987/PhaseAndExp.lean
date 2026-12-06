@@ -1353,4 +1353,12 @@ theorem stretchedExpCircuit_isStatePreparation (n : ℕ) {α : ℝ} (hα : |α| 
     _ = (((Real.sqrt (2 ^ n : ℝ))⁻¹ : ℝ) : ℂ) * (‖stretchedExpUnnorm n α d‖ : ℂ) *
           (((‖stretchedExpUnnorm n α d‖⁻¹ : ℝ) : ℂ) * ((α ^ (natOfBits x ^ d) : ℝ) : ℂ)) := by ring
 
+attribute [nolint defsWithUnderscore] placeSingle singleQubitLayer hadamardLayer dataHadamardLayer
+  BlockGateSpec.arity BlockGateSpec.ctrl BlockGateSpec.gate BlockGateSpec.anc
+  BlockGateSpec.wires BlockGateSpec.toPlacedGate blockCircuit linearPhaseOpCircuit
+  linearPhaseCircuit strictPairsList quadraticPhaseOpCircuit quadraticPhaseCircuit subsetWireEmb
+  polyPhaseOpCircuit polyPhaseCircuit prependControlEmb ctrlPolyPhaseOpCircuit
+  lcuSinusoidCircuit expStateCircuit stretchedExpUnnorm stretchedExpState stretchedExpAncillas
+  stretchedExpSpecs stretchedExpCircuit
+
 end Papers.arxiv_2508_03987

@@ -10,9 +10,15 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.AlgebraicTopology.FundamentalGroupoid.SimplyConnected
 public import PaperLib.Geometry.MinimalSurface.WeierstrassFourSpace
 
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.Topology.Connected.LocallyPathConnected
+import Mathlib.Topology.Covering.Basic
+import Mathlib.Topology.Homotopy.Lifting
 
 /-!
 # Classical Henneberg Surface and Higher-Order Family $\mathcal{H}_{(m,n)}$ in $\mathbb{R}^4$
@@ -43,6 +49,8 @@ Formalization of Sections 2, 3.1, and 3.2 of
   `Papers.arxiv_2512_07852.weierstrassFourForm_isNull`,
   `Papers.arxiv_2512_07852.regularity_factor_ne_zero_iff`,
   `Papers.arxiv_2512_07852.todaGulerWeierstrass_conformal_minimal`,
+  `Papers.arxiv_2512_07852.todaGulerWeierstrass_branch_point`,
+  `Papers.arxiv_2512_07852.exists_todaGulerWeierstrass_minimal`,
   `Papers.arxiv_2512_07852.exists_todaGulerWeierstrass_minimal_ball`.
 - `Papers.arxiv_2512_07852.classicalHennebergForm`,
   `Papers.arxiv_2512_07852.classicalHennebergForm_def`,
@@ -72,9 +80,10 @@ Formalization of Sections 2, 3.1, and 3.2 of
 ## Source correspondence
 
 - `Henneberg_arXiv_corrected.tex` (`arXiv:2512.07852v2`):
-  - Section 2 (`\label{Weierstrass}`, Theorem 2.1): `kawakamiWatanabeForm_isNull`,
+  - Section 2 (Eq. (2.1), Theorem 2.1): `kawakamiWatanabeForm_isNull`,
     `kawakamiWatanabe_eq_weierstrassFour`, `weierstrassFourForm_isNull`,
     `regularity_factor_ne_zero_iff`, `todaGulerWeierstrass_conformal_minimal`,
+    `todaGulerWeierstrass_branch_point`, `exists_todaGulerWeierstrass_minimal`,
     `exists_todaGulerWeierstrass_minimal_ball`
     (bridged to `MinimalSurface.kawakamiWatanabeForm`, `MinimalSurface.weierstrassFourForm`, and
     `MinimalSurface.isMinimalAt_weierstrassFour`).
@@ -82,8 +91,8 @@ Formalization of Sections 2, 3.1, and 3.2 of
     `classicalHennebergForm_def`, `classicalHennebergForm_two_eq`, `classicalHennebergCurve`,
     `classicalHennebergSurface`, `hasDerivAt_classicalHennebergCurve`,
     `isMinimalAt_classicalHennebergSurface`.
-  - Section 3.2 (`\label{eq:HennebergR4data-general}` and specialization `g = ω, h = λ ω`,
-    Remark at lines 298–305): `hennebergGeneralData`, `hennebergAddendumAData`,
+  - Section 3.2 (Eq. (3.2) and specialization `g = ω, h = λ ω`,
+    Remark 3.2): `hennebergGeneralData`, `hennebergAddendumAData`,
     `hennebergAddendumAData_def`, `hennebergGeneralData_eq_addendumA`, `hennebergGeneralCurve`,
     `hennebergGeneralSurface`, `hennebergGeneralSurface_add_const`,
     `hennebergGeneralSurface_one_odd_zero`, `hasDerivAt_hennebergGeneralCurve`,
@@ -192,6 +201,258 @@ theorem todaGulerWeierstrass_conformal_minimal {f g h : ℂ → ℂ} {𝒳 : ℂ
       (weierstrassFourForm_null _ _ _)).1,
     isMinimalAt_weierstrassFour hU hp h𝒳 hf⟩
 
+/-- Branch-point behavior in Theorem 2.1 (`Henneberg_arXiv_corrected.tex`, lines 135–136):
+if `f (u + i v) = 0`, then the Weierstrass differential vanishes at `u + i v`, and
+`complexCurveRealPart 𝒳` is `C²`, conformal, and harmonic there but not a regular immersion. -/
+theorem todaGulerWeierstrass_branch_point {f g h : ℂ → ℂ} {𝒳 : ℂ → Fin 4 → ℂ}
+    {U : Set ℂ} {p : ℝ²} (hU : IsOpen U) (hp : r2ToComplex p ∈ U)
+    (h𝒳 : ∀ w ∈ U, ∀ k, HasDerivAt (fun z ↦ 𝒳 z k)
+      (weierstrassFourForm (f w) (g w) (h w) k) w)
+    (hf : f (r2ToComplex p) = 0) :
+    weierstrassFourForm (f (r2ToComplex p)) (g (r2ToComplex p)) (h (r2ToComplex p)) = 0 ∧
+      ContDiffAt ℝ 2 (complexCurveRealPart 𝒳) p ∧
+      IsConformalAt2D (complexCurveRealPart 𝒳) p ∧
+      IsHarmonicAt2D (complexCurveRealPart 𝒳) p ∧
+      ¬ Function.Injective (fderiv ℝ (complexCurveRealPart 𝒳) p) := by
+  have hdiff0 : weierstrassFourForm (f (r2ToComplex p)) (g (r2ToComplex p))
+      (h (r2ToComplex p)) = 0 := (weierstrassFourForm_eq_zero_iff _ _ _).mpr hf
+  obtain ⟨hcont, hharm⟩ := contDiffAt_and_isHarmonicAt2D_complexCurveRealPart hU hp h𝒳
+  obtain ⟨hconf, _⟩ := isConformalAt2D_complexCurveRealPart_of_null (h𝒳 (r2ToComplex p) hp)
+    (weierstrassFourForm_null _ _ _)
+  refine ⟨hdiff0, hcont, hconf, hharm, ?_⟩
+  intro hinj
+  have htan0 : paramTangent2D (complexCurveRealPart 𝒳) p 0 = 0 := by
+    rw [(paramTangent2D_complexCurveRealPart (h𝒳 (r2ToComplex p) hp)).1, hdiff0]
+    ext k
+    simp
+  have hsingle : EuclideanSpace.single (0 : Fin 2) (1 : ℝ) = 0 := by
+    apply hinj
+    change paramTangent2D (complexCurveRealPart 𝒳) p 0 =
+      fderiv ℝ (complexCurveRealPart 𝒳) p 0
+    rw [htan0, map_zero]
+  have h10 : (1 : ℝ) = 0 := by
+    have h0 := congrArg (fun v : ℝ² ↦ v 0) hsingle
+    simp at h0
+  exact one_ne_zero h10
+
+private structure PrimitiveEtale (D : Set ℂ) (E : Type*) where
+  base : D
+  val : E
+
+private structure DiscreteFiber (E : Type*) where
+  val : E
+
+private lemma isExactOn_of_isSimplyConnected {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℂ E] [CompleteSpace E] {F : ℂ → E} {D : Set ℂ}
+    (hDo : IsOpen D) (hDc : IsSimplyConnected D) (hF : DifferentiableOn ℂ F D) :
+    Complex.IsExactOn F D := by
+  classical
+  let _topFiber : TopologicalSpace (DiscreteFiber E) := ⊥
+  have _discFiber : DiscreteTopology (DiscreteFiber E) := ⟨rfl⟩
+  let _neFiber : Nonempty (DiscreteFiber E) := ⟨⟨0⟩⟩
+  let _topEtale : TopologicalSpace (PrimitiveEtale D E) :=
+    { IsOpen := fun T ↦ ∀ (z₀ : D) (v₀ : E), ⟨z₀, v₀⟩ ∈ T →
+        ∃ (r : ℝ) (_ : 0 < r) (_ : Metric.ball (z₀ : ℂ) r ⊆ D) (P : ℂ → E),
+          (∀ w ∈ Metric.ball (z₀ : ℂ) r, HasDerivAt P (F w) w) ∧
+          ∀ z : D, (z : ℂ) ∈ Metric.ball (z₀ : ℂ) r → ⟨z, v₀ + (P z - P z₀)⟩ ∈ T
+      isOpen_univ := by
+        intro z₀ v₀ _
+        obtain ⟨r, hr, hrD⟩ := Metric.isOpen_iff.mp hDo z₀ z₀.2
+        obtain ⟨P, hP⟩ := (hF.mono hrD).isExactOn_ball
+        exact ⟨r, hr, hrD, P, hP, fun _ _ ↦ trivial⟩
+      isOpen_sUnion := by
+        intro 𝒮 h𝒮 z₀ v₀ ⟨T, hT, hzT⟩
+        obtain ⟨r, hr, hrD, P, hP, hsub⟩ := h𝒮 T hT z₀ v₀ hzT
+        exact ⟨r, hr, hrD, P, hP, fun z hz ↦ Set.mem_sUnion_of_mem (hsub z hz) hT⟩
+      isOpen_inter := by
+        intro T₁ T₂ h₁ h₂ z₀ v₀ ⟨hz₁, hz₂⟩
+        obtain ⟨r₁, hr₁, hr₁D, P₁, hP₁, hsub₁⟩ := h₁ z₀ v₀ hz₁
+        obtain ⟨r₂, hr₂, hr₂D, P₂, hP₂, hsub₂⟩ := h₂ z₀ v₀ hz₂
+        refine ⟨min r₁ r₂, lt_min hr₁ hr₂, ?_, P₁, ?_, fun z hz ↦ ⟨?_, ?_⟩⟩
+        · exact (Metric.ball_subset_ball (min_le_left _ _)).trans hr₁D
+        · exact fun w hw ↦ hP₁ w ((Metric.ball_subset_ball (min_le_left _ _)) hw)
+        · exact hsub₁ z ((Metric.ball_subset_ball (min_le_left _ _)) hz)
+        · have hball₁ : Metric.ball (z₀ : ℂ) (min r₁ r₂) ⊆ Metric.ball (z₀ : ℂ) r₁ :=
+            Metric.ball_subset_ball (min_le_left _ _)
+          have hball₂ : Metric.ball (z₀ : ℂ) (min r₁ r₂) ⊆ Metric.ball (z₀ : ℂ) r₂ :=
+            Metric.ball_subset_ball (min_le_right _ _)
+          have hdiff : DifferentiableOn ℂ (fun w ↦ P₁ w - P₂ w)
+              (Metric.ball (z₀ : ℂ) (min r₁ r₂)) := fun w hw ↦
+            ((hP₁ w (hball₁ hw)).sub (hP₂ w (hball₂ hw))).differentiableAt.differentiableWithinAt
+          have hderiv : (Metric.ball (z₀ : ℂ) (min r₁ r₂)).EqOn
+              (deriv (fun w ↦ P₁ w - P₂ w)) 0 := fun w hw ↦ by
+            have hsub := (hP₁ w (hball₁ hw)).sub (hP₂ w (hball₂ hw))
+            change HasDerivAt (fun w ↦ P₁ w - P₂ w) (F w - F w) w at hsub
+            rw [sub_self] at hsub
+            exact hsub.deriv
+          have hconst := Metric.isOpen_ball.is_const_of_deriv_eq_zero
+            (convex_ball (z₀ : ℂ) (min r₁ r₂)).isPreconnected hdiff hderiv
+            hz (Metric.mem_ball_self (lt_min hr₁ hr₂))
+          have h12 : P₁ z - P₁ z₀ = P₂ z - P₂ z₀ := sub_eq_sub_iff_sub_eq_sub.mpr hconst
+          rw [h12]
+          exact hsub₂ z (hball₂ hz) }
+  have hopen_iff : ∀ {x₀ : D} {r : ℝ}, 0 < r → Metric.ball (x₀ : ℂ) r ⊆ D →
+      ∀ {P₀ : ℂ → E}, (∀ w ∈ Metric.ball (x₀ : ℂ) r, HasDerivAt P₀ (F w) w) →
+      ∀ c : DiscreteFiber E, ∀ {W : Set D},
+        W ⊆ Subtype.val ⁻¹' Metric.ball (x₀ : ℂ) r →
+        (IsOpen W ↔ IsOpen (PrimitiveEtale.base ⁻¹' W ∩
+          {p : PrimitiveEtale D E |
+            p.base ∈ Subtype.val ⁻¹' Metric.ball (x₀ : ℂ) r ∧ p.val = P₀ p.base + c.val})) := by
+    intro x₀ r hr hrD P₀ hP₀ c W hWV
+    constructor
+    · intro hW z₀ v₀ ⟨hz₀W, hz₀V, hv₀⟩
+      obtain ⟨W', hW', rfl⟩ := isOpen_induced_iff.mp hW
+      obtain ⟨δ, hδ, hδsub⟩ := Metric.isOpen_iff.mp
+        (hW'.inter Metric.isOpen_ball) (z₀ : ℂ) ⟨hz₀W, hz₀V⟩
+      refine ⟨δ, hδ, (hδsub.trans Set.inter_subset_right).trans hrD, P₀, ?_, ?_⟩
+      · exact fun w hw ↦ hP₀ w (hδsub hw).2
+      · intro z hz
+        have hzsub := hδsub hz
+        refine ⟨hzsub.1, hzsub.2, ?_⟩
+        change v₀ + (P₀ z - P₀ z₀) = P₀ z + c.val
+        change v₀ = P₀ z₀ + c.val at hv₀
+        rw [hv₀]
+        abel
+    · intro hT
+      rw [isOpen_iff_forall_mem_open]
+      intro z₀ hz₀
+      have hz₀V : z₀ ∈ Subtype.val ⁻¹' Metric.ball (x₀ : ℂ) r := hWV hz₀
+      obtain ⟨δ, hδ, _, _, _, hsub⟩ := hT z₀ (P₀ z₀ + c.val) ⟨hz₀, hz₀V, rfl⟩
+      refine ⟨Subtype.val ⁻¹' Metric.ball (z₀ : ℂ) δ, ?_,
+        Metric.isOpen_ball.preimage continuous_subtype_val, Metric.mem_ball_self hδ⟩
+      intro z hz
+      exact (hsub z hz).1
+  let htriv_aux : ∀ {x₀ : D} {r : ℝ}, 0 < r → Metric.ball (x₀ : ℂ) r ⊆ D →
+      ∀ {P₀ : ℂ → E}, (∀ w ∈ Metric.ball (x₀ : ℂ) r, HasDerivAt P₀ (F w) w) →
+      Bundle.Trivialization (DiscreteFiber E) (PrimitiveEtale.base : PrimitiveEtale D E → D) := by
+    intro x₀ r hr hrD P₀ hP₀
+    let V : Set D := Subtype.val ⁻¹' Metric.ball (x₀ : ℂ) r
+    let U : DiscreteFiber E → Set (PrimitiveEtale D E) :=
+      fun c ↦ {p | p.base ∈ V ∧ p.val = P₀ p.base + c.val}
+    have hopen_V : IsOpen V := Metric.isOpen_ball.preimage continuous_subtype_val
+    have hinj : ∀ c : DiscreteFiber E, (U c).InjOn PrimitiveEtale.base := by
+      intro c p hp q hq hpq
+      cases p; cases q
+      dsimp only at hpq
+      subst hpq
+      simp only [U, Set.mem_ofPred_eq] at hp hq
+      rw [hp.2, hq.2]
+    have hsurj : ∀ c : DiscreteFiber E, (U c).SurjOn PrimitiveEtale.base V := by
+      intro c z hz
+      exact ⟨⟨z, P₀ z + c.val⟩, ⟨hz, rfl⟩, rfl⟩
+    have hdisj : Pairwise (Function.onFun Disjoint U) := by
+      intro c₁ c₂ hne
+      rw [Function.onFun, Set.disjoint_left]
+      intro p hp₁ hp₂
+      apply hne
+      cases c₁; cases c₂
+      simp only [U, Set.mem_ofPred_eq] at hp₁ hp₂
+      congr 1
+      exact add_left_cancel (hp₁.2.symm.trans hp₂.2)
+    have hexh : PrimitiveEtale.base ⁻¹' V ⊆ ⋃ c, U c := by
+      intro p hp
+      exact Set.mem_iUnion.mpr ⟨⟨p.val - P₀ p.base⟩, hp, (add_sub_cancel (P₀ p.base) p.val).symm⟩
+    let _neMap : Nonempty (D → PrimitiveEtale D E) := ⟨fun z ↦ ⟨z, 0⟩⟩
+    exact IsOpen.trivializationDiscrete U V hopen_V
+      (fun c {_W} hWV ↦ hopen_iff hr hrD hP₀ c hWV) hinj hsurj hdisj hexh
+  have hcov : IsCoveringMap (PrimitiveEtale.base : PrimitiveEtale D E → D) := by
+    refine IsFiberBundle.isCoveringMap (F := DiscreteFiber E) fun x₀ ↦ ?_
+    obtain ⟨r, hr, hrD⟩ := Metric.isOpen_iff.mp hDo x₀ x₀.2
+    obtain ⟨P₀, hP₀⟩ := (hF.mono hrD).isExactOn_ball
+    exact ⟨htriv_aux hr hrD hP₀, Metric.mem_ball_self hr⟩
+  have _scD : SimplyConnectedSpace D := hDc.simplyConnectedSpace
+  have _lpcD : LocallyPathConnectedSpace D := hDo.locallyPathConnectedSpace
+  obtain ⟨x₀, hx₀⟩ := hDc.nonempty
+  obtain ⟨s, ⟨-, hs⟩, -⟩ :=
+    hcov.existsUnique_continuousMap_lifts (ContinuousMap.id D) ⟨x₀, hx₀⟩ ⟨⟨x₀, hx₀⟩, 0⟩ rfl
+  refine ⟨fun w ↦ if hw : w ∈ D then (s ⟨w, hw⟩).val else 0, fun z₀ hz₀ ↦ ?_⟩
+  let z₀' : D := ⟨z₀, hz₀⟩
+  obtain ⟨r, hr, hrD⟩ := Metric.isOpen_iff.mp hDo z₀ hz₀
+  obtain ⟨P₀, hP₀⟩ := (hF.mono hrD).isExactOn_ball
+  let V : Set D := Subtype.val ⁻¹' Metric.ball z₀ r
+  let c₀ : DiscreteFiber E := ⟨(s z₀').val - P₀ z₀⟩
+  let U₀ : Set (PrimitiveEtale D E) := {p | p.base ∈ V ∧ p.val = P₀ p.base + c₀.val}
+  have hU₀_open : IsOpen U₀ := by
+    have hpre : PrimitiveEtale.base ⁻¹' V ∩ U₀ = U₀ :=
+      Set.inter_eq_right.mpr fun p hp ↦ hp.1
+    rw [← hpre]
+    exact (hopen_iff (x₀ := z₀') hr hrD hP₀ c₀ Set.Subset.rfl).mp
+      (Metric.isOpen_ball.preimage continuous_subtype_val)
+  have hs_base : ∀ z : D, (s z).base = z := fun z ↦ congrFun hs z
+  have hz₀_mem : z₀' ∈ s ⁻¹' U₀ := by
+    refine ⟨?_, ?_⟩
+    · simp only [V, Set.mem_preimage, hs_base, z₀', Metric.mem_ball_self hr]
+    · simp only [hs_base, z₀', c₀]
+      abel
+  obtain ⟨W', hW', hW'_eq⟩ := isOpen_induced_iff.mp (hU₀_open.preimage s.continuous)
+  have hz₀W' : z₀ ∈ W' := by
+    change z₀' ∈ Subtype.val ⁻¹' W'
+    rw [hW'_eq]
+    exact hz₀_mem
+  obtain ⟨δ, hδ, hδsub⟩ := Metric.isOpen_iff.mp (hW'.inter Metric.isOpen_ball) z₀
+    ⟨hz₀W', Metric.mem_ball_self hr⟩
+  have hev : (fun w ↦ if hw : w ∈ D then (s ⟨w, hw⟩).val else 0) =ᶠ[𝓝 z₀]
+      fun w ↦ P₀ w + c₀.val := by
+    filter_upwards [Metric.ball_mem_nhds z₀ hδ] with w hw
+    have hwsub := hδsub hw
+    have hwD : w ∈ D := hrD hwsub.2
+    have hmem : (⟨w, hwD⟩ : D) ∈ s ⁻¹' U₀ := by
+      rw [← hW'_eq]
+      exact hwsub.1
+    simp only [hwD, ↓reduceDIte]
+    have hval := hmem.2
+    rw [hs_base] at hval
+    exact hval
+  exact ((hP₀ z₀ (Metric.mem_ball_self hr)).add_const c₀.val).congr_of_eventuallyEq hev
+
+/-- **Theorem 2.1 (Toda--Güler Weierstrass--Enneper representation in `ℝ⁴`,
+`Henneberg_arXiv_corrected.tex`, lines 125–137).**
+For any simply connected open domain `D ⊆ ℂ` and holomorphic functions `f, g, h` on `D`,
+there exists a holomorphic primitive `𝒳` of `weierstrassFourForm (f w) (g w) (h w)` on `D`
+whose real part `X = complexCurveRealPart 𝒳` is a conformal minimal immersion wherever `f ≠ 0`,
+and a branched conformal minimal surface (with vanishing differential and non-injective
+differential) wherever `f = 0`. -/
+theorem exists_todaGulerWeierstrass_minimal {f g h : ℂ → ℂ} {D : Set ℂ}
+    (hDo : IsOpen D) (hDc : IsSimplyConnected D)
+    (hf : DifferentiableOn ℂ f D)
+    (hg : DifferentiableOn ℂ g D)
+    (hh : DifferentiableOn ℂ h D) :
+    ∃ 𝒳 : ℂ → Fin 4 → ℂ,
+      (∀ w ∈ D, ∀ k : Fin 4,
+        HasDerivAt (fun z ↦ 𝒳 z k) (weierstrassFourForm (f w) (g w) (h w) k) w) ∧
+      ∀ p : ℝ², r2ToComplex p ∈ D →
+        (f (r2ToComplex p) ≠ 0 →
+          IsConformalAt2D (complexCurveRealPart 𝒳) p ∧
+            TauCeti.IsMinimalAt (complexCurveRealPart 𝒳) p) ∧
+        (f (r2ToComplex p) = 0 →
+          weierstrassFourForm (f (r2ToComplex p)) (g (r2ToComplex p))
+            (h (r2ToComplex p)) = 0 ∧
+          ContDiffAt ℝ 2 (complexCurveRealPart 𝒳) p ∧
+          IsConformalAt2D (complexCurveRealPart 𝒳) p ∧
+          IsHarmonicAt2D (complexCurveRealPart 𝒳) p ∧
+          ¬ Function.Injective (fderiv ℝ (complexCurveRealPart 𝒳) p)) := by
+  have hPhi : DifferentiableOn ℂ (fun w ↦ weierstrassFourForm (f w) (g w) (h w)) D := by
+    rw [differentiableOn_pi]
+    intro k
+    fin_cases k
+    · simp only [wf_mk0]
+      exact (((differentiableOn_const (1 / 2 : ℂ)).mul hf).mul
+        (((differentiableOn_const (1 : ℂ)).sub (hg.pow 2)).sub (hh.pow 2)))
+    · simp only [wf_mk1]
+      exact (((differentiableOn_const (Complex.I / 2 : ℂ)).mul hf).mul
+        (((differentiableOn_const (1 : ℂ)).add (hg.pow 2)).add (hh.pow 2)))
+    · simp only [wf_mk2]
+      exact hf.mul hg
+    · simp only [wf_mk3]
+      exact hf.mul hh
+  obtain ⟨𝒳, h𝒳⟩ := isExactOn_of_isSimplyConnected hDo hDc hPhi
+  have h𝒳k : ∀ w ∈ D, ∀ k : Fin 4,
+      HasDerivAt (fun z ↦ 𝒳 z k) (weierstrassFourForm (f w) (g w) (h w) k) w :=
+    fun w hw k ↦ hasDerivAt_pi.mp (h𝒳 w hw) k
+  refine ⟨𝒳, h𝒳k, fun p hp ↦ ⟨fun hfp ↦ ?_, fun hfp ↦ ?_⟩⟩
+  · exact todaGulerWeierstrass_conformal_minimal hDo hp h𝒳k hfp
+  · exact todaGulerWeierstrass_branch_point hDo hp h𝒳k hfp
+
 /-- Local existence of the Toda--Güler Weierstrass conformal minimal immersion on any open disk
 `Metric.ball c r ⊆ ℂ` for holomorphic data `(f, g, h)`. -/
 theorem exists_todaGulerWeierstrass_minimal_ball {f g h : ℂ → ℂ} {c : ℂ} {r : ℝ}
@@ -216,7 +477,7 @@ section Classical3D
 
 /-- Classical Weierstrass--Enneper 1-form coefficients in `ℂ³` for the Henneberg surface
 `g(z) = z`, `w = (1 - z⁻⁴) dz` (`z ≠ 0`). -/
-@[expose] def classicalHennebergForm (z : ℂ) : Fin 3 → ℂ :=
+@[expose, nolint defsWithUnderscore] def classicalHennebergForm (z : ℂ) : Fin 3 → ℂ :=
   ![1 / 2 * (1 - z ^ 2) * (1 - z ^ (-4 : ℤ)),
     Complex.I / 2 * (1 + z ^ 2) * (1 - z ^ (-4 : ℤ)),
     z * (1 - z ^ (-4 : ℤ))]
@@ -252,7 +513,7 @@ theorem classicalHennebergForm_two_eq {z : ℂ} (hz : z ≠ 0) :
   rw [hexp, ← zpow_add₀ hz, show (1 : ℤ) + -4 = -3 by norm_num]
 
 /-- Complex antiderivative curve in `ℂ³` of the classical Henneberg 1-form on `ℂ \ {0}`. -/
-@[expose] def classicalHennebergCurve (z : ℂ) : Fin 3 → ℂ :=
+@[expose, nolint defsWithUnderscore] def classicalHennebergCurve (z : ℂ) : Fin 3 → ℂ :=
   ![1 / 2 * (z - z ^ 3 / 3 + z ^ (-3 : ℤ) / 3 - z ^ (-1 : ℤ)),
     Complex.I / 2 * (z + z ^ 3 / 3 + z ^ (-3 : ℤ) / 3 + z ^ (-1 : ℤ)),
     1 / 2 * (z ^ 2 + z ^ (-2 : ℤ))]
@@ -306,7 +567,7 @@ theorem hasDerivAt_classicalHennebergCurve {z : ℂ} (hz : z ≠ 0) (k : Fin 3) 
 
 /-- The **classical Henneberg minimal surface** in `ℝ³`, defined on `ℝ² \ {0}` as
 `Re(classicalHennebergCurve (u + i v))`. -/
-@[expose] def classicalHennebergSurface (p : ℝ²) : ℝ³ :=
+@[expose, nolint defsWithUnderscore] def classicalHennebergSurface (p : ℝ²) : ℝ³ :=
   WithLp.toLp 2 fun k ↦ (classicalHennebergCurve (r2ToComplex p) k).re
 
 /-- Unfolding identity for `classicalHennebergSurface`. -/
@@ -463,7 +724,7 @@ lemma henneberg_denominators_ne_zero {m n : ℕ} (hm : Odd m) (hn : Odd n) :
 /-- General Weierstrass data `(f, g, h)` for the higher-order Henneberg-type family
 $\mathcal{H}_{(m,n)}$:
 `f(w) = 2 w^(-m-n-2) (w^(2m+2n) - 1)`, `g(w) = w^m`, `h(w) = λ w^n`. -/
-@[expose] def hennebergGeneralData (m n : ℕ) (lam w : ℂ) : ℂ × ℂ × ℂ :=
+@[expose, nolint defsWithUnderscore] def hennebergGeneralData (m n : ℕ) (lam w : ℂ) : ℂ × ℂ × ℂ :=
   (2 * w ^ (-(m : ℤ) - (n : ℤ) - 2) * (w ^ (2 * m + 2 * n) - 1),
     w ^ m,
     lam * w ^ n)
@@ -477,7 +738,7 @@ theorem hennebergGeneralData_def (m n : ℕ) (lam w : ℂ) :
 
 /-- Expanded Laurent representation of `f(ω)` with identical `(g, h)`
 (`Henneberg_arXiv_corrected.tex`, line 245): `f(w) = 2 (w^(m+n-2) - w^(-(m+n+2)))`. -/
-@[expose] def hennebergAddendumAData (m n : ℕ) (lam w : ℂ) : ℂ × ℂ × ℂ :=
+@[expose, nolint defsWithUnderscore] def hennebergAddendumAData (m n : ℕ) (lam w : ℂ) : ℂ × ℂ × ℂ :=
   (2 * (w ^ ((m : ℤ) + (n : ℤ) - 2) - w ^ (-((m : ℤ) + (n : ℤ) + 2))),
     w ^ m,
     lam * w ^ n)
@@ -501,9 +762,10 @@ theorem hennebergGeneralData_eq_addendumA (m n : ℕ) (lam : ℂ) {w : ℂ} (hω
   rw [hpow, mul_sub, mul_one, mul_assoc (2 : ℂ), ← zpow_add₀ hω, he1, he2, mul_sub]
 
 /-- Complex antiderivative curve `X(ω) = (X₁, X₂, X₃, X₄)(ω) + (C₁, C₂, C₃, C₄)` in `ℂ⁴` for the
-higher-order Henneberg-type family $\mathcal{H}_{(m,n)}$ (`\label{eq:HennebergR4data-general}`,
+higher-order Henneberg-type family $\mathcal{H}_{(m,n)}$ (Eq. (3.2),
 `Henneberg_arXiv_corrected.tex`, lines 213–238). -/
-@[expose] def hennebergGeneralCurve (m n : ℕ) (lam : ℂ) (C : Fin 4 → ℂ) (w : ℂ) : Fin 4 → ℂ :=
+@[expose, nolint defsWithUnderscore]
+def hennebergGeneralCurve (m n : ℕ) (lam : ℂ) (C : Fin 4 → ℂ) (w : ℂ) : Fin 4 → ℂ :=
   let a1 : ℤ := (m : ℤ) + n - 1
   let a2 : ℤ := 3 * (m : ℤ) + n - 1
   let a3 : ℤ := (m : ℤ) + 3 * n - 1
@@ -635,7 +897,8 @@ theorem hasDerivAt_hennebergGeneralCurve {m n : ℕ} (hm : Odd m) (hn : Odd n)
 
 /-- The **higher-order Henneberg-type minimal surface** $\mathcal{H}_{(m,n)}$ in `ℝ⁴`, defined
 as `Re(hennebergGeneralCurve m n lam C (u + i v))`. -/
-@[expose] def hennebergGeneralSurface (m n : ℕ) (lam : ℂ) (C : Fin 4 → ℂ) (p : ℝ²) : ℝ⁴ :=
+@[expose, nolint defsWithUnderscore]
+def hennebergGeneralSurface (m n : ℕ) (lam : ℂ) (C : Fin 4 → ℂ) (p : ℝ²) : ℝ⁴ :=
   complexCurveRealPart (hennebergGeneralCurve m n lam C) p
 
 /-- Unfolding identity for `hennebergGeneralSurface`. -/
@@ -712,7 +975,7 @@ theorem exists_regular_point_hennebergGeneral {m n : ℕ} (hm : Odd m) (hn : Odd
 
 /-- Weierstrass data `(f, g, h)` for the specialization `f(ω) = 2 (ω^(m+n-2) - ω^(-(m+n+2)))`,
 `g(w) = w`, and `h(w) = λ w` (`Henneberg_arXiv_corrected.tex`, lines 250–260). -/
-@[expose] def hennebergAddendumBData (m n : ℕ) (lam w : ℂ) : ℂ × ℂ × ℂ :=
+@[expose, nolint defsWithUnderscore] def hennebergAddendumBData (m n : ℕ) (lam w : ℂ) : ℂ × ℂ × ℂ :=
   (2 * (w ^ ((m : ℤ) + (n : ℤ) - 2) - w ^ (-((m : ℤ) + (n : ℤ) + 2))),
     w,
     lam * w)
@@ -726,7 +989,8 @@ theorem hennebergAddendumBData_def (m n : ℕ) (lam w : ℂ) :
 
 /-- Complex antiderivative curve `(k₁, k₂, k₃, k₄)(ω)` in `ℂ⁴` for the specialization
 `g(ω) = ω`, `h(ω) = λ ω` (`Henneberg_arXiv_corrected.tex`, lines 276–293). -/
-@[expose] def hennebergAddendumBCurve (m n : ℕ) (lam w : ℂ) : Fin 4 → ℂ :=
+@[expose, nolint defsWithUnderscore]
+def hennebergAddendumBCurve (m n : ℕ) (lam w : ℂ) : Fin 4 → ℂ :=
   let s1 : ℤ := (m : ℤ) + n - 1
   let s2 : ℤ := (m : ℤ) + n + 1
   let s3 : ℤ := -((m : ℤ) + n + 1)
@@ -843,7 +1107,8 @@ theorem hasDerivAt_hennebergAddendumBCurve {m n : ℕ} (hmn : 1 < m + n) (lam : 
     · ring
 
 /-- Real-part surface in `ℝ⁴` associated with `hennebergAddendumBCurve`. -/
-@[expose] def hennebergAddendumBSurface (m n : ℕ) (lam : ℂ) (p : ℝ²) : ℝ⁴ :=
+@[expose, nolint defsWithUnderscore]
+def hennebergAddendumBSurface (m n : ℕ) (lam : ℂ) (p : ℝ²) : ℝ⁴ :=
   complexCurveRealPart (hennebergAddendumBCurve m n lam) p
 
 /-- Unfolding identity for `hennebergAddendumBSurface`. -/

@@ -81,6 +81,7 @@ private lemma continuous_poly_eval (P : ℝ[X]) : Continuous fun ξ => P.eval ξ
 /-- Parameterized upwind/central numerical flux at an elemental interface:
 $\hat{f}^*(u^+, u^-) = \hat{a}\frac{u^+ + u^-}{2} - (1 - \alpha)|\hat{a}|\frac{u^+ - u^-}{2}$
 (Eq. 14). -/
+@[nolint defsWithUnderscore]
 def numFlux (a_hat α uPlus uMinus : ℝ) : ℝ :=
   a_hat * (uPlus + uMinus) / 2 - (1 - α) * |a_hat| * (uPlus - uMinus) / 2
 
@@ -114,6 +115,7 @@ lemma numFlux_smul_of_pos {c : ℝ} (hc : 0 < c) (a_hat α uPlus uMinus : ℝ) :
 /-- Right-hand side of the general Filtered DG spatial discretization on $[-1, 1]$:
 $-\mathbf{M}\mathbf{D}\hat{\mathbf{f}}_k^h +
 [(\hat{f}_k^h - \hat{f}_k^*)\bm{\chi}]_{\partial\bar{\Omega}}$ (Eq. 10). -/
+@[expose, nolint defsWithUnderscore]
 def fdgGeneralRhs {p : ℕ} (B : PolyBasis p) (fHat : Fin (p + 1) → ℝ)
     (fStarR fStarL : ℝ) : Fin (p + 1) → ℝ :=
   -((B.massMatrix * B.derivMatrix).mulVec fHat) +
@@ -123,8 +125,7 @@ lemma fdgGeneralRhs_def {p : ℕ} (B : PolyBasis p) :
     fdgGeneralRhs B = fun fHat fStarR fStarL =>
       -((B.massMatrix * B.derivMatrix).mulVec fHat) +
         ((B.rightVec ⬝ᵥ fHat - fStarR) • B.rightVec -
-          (B.leftVec ⬝ᵥ fHat - fStarL) • B.leftVec) := by
-  unfold fdgGeneralRhs; rfl
+          (B.leftVec ⬝ᵥ fHat - fStarL) • B.leftVec) := rfl
 
 @[simp]
 lemma fdgGeneralRhs_apply {p : ℕ} (B : PolyBasis p) (fHat : Fin (p + 1) → ℝ)
@@ -132,12 +133,12 @@ lemma fdgGeneralRhs_apply {p : ℕ} (B : PolyBasis p) (fHat : Fin (p + 1) → �
     fdgGeneralRhs B fHat fStarR fStarL i =
       -((B.massMatrix * B.derivMatrix).mulVec fHat) i +
         ((B.rightVec ⬝ᵥ fHat - fStarR) * B.rightVec i -
-          (B.leftVec ⬝ᵥ fHat - fStarL) * B.leftVec i) := by
-  unfold fdgGeneralRhs; rfl
+          (B.leftVec ⬝ᵥ fHat - fStarL) * B.leftVec i) := rfl
 
 /-- Right-hand side of the linear-advection Filtered DG spatial discretization on $[-1, 1]$:
 $-\hat{a}_k\mathbf{M}\mathbf{D}\hat{\mathbf{u}}_k^h +
 [(\hat{a}_k \hat{u}_k^h - \hat{f}_k^*)\bm{\chi}]_{\partial\bar{\Omega}}$ (Eq. 13). -/
+@[expose, nolint defsWithUnderscore]
 def fdgLinearRhs {p : ℕ} (B : PolyBasis p) (a_hat fStarR fStarL : ℝ)
     (u : Fin (p + 1) → ℝ) : Fin (p + 1) → ℝ :=
   -(a_hat • (B.massMatrix * B.derivMatrix).mulVec u) +
@@ -148,8 +149,7 @@ lemma fdgLinearRhs_def {p : ℕ} (B : PolyBasis p) :
     fdgLinearRhs B = fun a_hat fStarR fStarL u =>
       -(a_hat • (B.massMatrix * B.derivMatrix).mulVec u) +
         ((a_hat * (B.rightVec ⬝ᵥ u) - fStarR) • B.rightVec -
-          (a_hat * (B.leftVec ⬝ᵥ u) - fStarL) • B.leftVec) := by
-  unfold fdgLinearRhs; rfl
+          (a_hat * (B.leftVec ⬝ᵥ u) - fStarL) • B.leftVec) := rfl
 
 @[simp]
 lemma fdgLinearRhs_apply {p : ℕ} (B : PolyBasis p) (a_hat fStarR fStarL : ℝ)
@@ -157,8 +157,7 @@ lemma fdgLinearRhs_apply {p : ℕ} (B : PolyBasis p) (a_hat fStarR fStarL : ℝ)
     fdgLinearRhs B a_hat fStarR fStarL u i =
       -(a_hat * ((B.massMatrix * B.derivMatrix).mulVec u i)) +
         ((a_hat * (B.rightVec ⬝ᵥ u) - fStarR) * B.rightVec i -
-          (a_hat * (B.leftVec ⬝ᵥ u) - fStarL) * B.leftVec i) := by
-  unfold fdgLinearRhs; rfl
+          (a_hat * (B.leftVec ⬝ᵥ u) - fStarL) * B.leftVec i) := rfl
 
 /-- Consistency of `fdgLinearRhs` with `fdgGeneralRhs` for linear flux $\hat{\mathbf{f}} =
 \hat{a}\hat{\mathbf{u}}$. -/
@@ -166,12 +165,13 @@ theorem fdgLinearRhs_eq_fdgGeneralRhs {p : ℕ} (B : PolyBasis p) (a_hat fStarR 
     (u : Fin (p + 1) → ℝ) :
     fdgLinearRhs B a_hat fStarR fStarL u = fdgGeneralRhs B (a_hat • u) fStarR fStarL := by
   ext i
-  simp only [fdgLinearRhs_apply, fdgGeneralRhs_apply, Matrix.mulVec_smul, Pi.smul_apply,
+  simp only [fdgLinearRhs_apply B, fdgGeneralRhs_apply B, Matrix.mulVec_smul, Pi.smul_apply,
     smul_eq_mul, dotProduct_smul]
 
 /-- Right-hand side of the unconventional Flux Reconstruction spatial discretization:
 $-\mathbf{D}\hat{\mathbf{f}}_k^h + (\mathbf{M} + \mathbf{Q})^{-1}
 [(\hat{f}_k^h - \hat{f}_k^*)\bm{\chi}]_{\partial\bar{\Omega}}$ (Eq. 15). -/
+@[expose, nolint defsWithUnderscore]
 def frRhs {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
     (fHat : Fin (p + 1) → ℝ) (fStarR fStarL : ℝ) : Fin (p + 1) → ℝ :=
   -(B.derivMatrix.mulVec fHat) +
@@ -183,8 +183,7 @@ lemma frRhs_def {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 
       -(B.derivMatrix.mulVec fHat) +
         (B.massMatrix + Q)⁻¹.mulVec
           ((B.rightVec ⬝ᵥ fHat - fStarR) • B.rightVec -
-            (B.leftVec ⬝ᵥ fHat - fStarL) • B.leftVec) := by
-  unfold frRhs; rfl
+            (B.leftVec ⬝ᵥ fHat - fStarL) • B.leftVec) := rfl
 
 @[simp]
 lemma frRhs_apply {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
@@ -193,44 +192,41 @@ lemma frRhs_apply {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p 
       -(B.derivMatrix.mulVec fHat i) +
         ((B.massMatrix + Q)⁻¹.mulVec
           ((B.rightVec ⬝ᵥ fHat - fStarR) • B.rightVec -
-            (B.leftVec ⬝ᵥ fHat - fStarL) • B.leftVec)) i := by
-  unfold frRhs; rfl
+            (B.leftVec ⬝ᵥ fHat - fStarL) • B.leftVec)) i := rfl
 
 /-- Right boundary correction function derivative $g_R'(\xi) =
 (\bm{\chi}(\xi))^T (\mathbf{M} + \mathbf{Q})^{-1} \mathbf{r}$ (Eq. 16). -/
+@[expose, nolint defsWithUnderscore]
 def corrRightDeriv {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
     (ξ : ℝ) : ℝ :=
   ∑ i, ((B.poly i).eval ξ) * (((B.massMatrix + Q)⁻¹.mulVec B.rightVec) i)
 
 lemma corrRightDeriv_def {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) :
     corrRightDeriv B Q = fun ξ =>
-      ∑ i, ((B.poly i).eval ξ) * (((B.massMatrix + Q)⁻¹.mulVec B.rightVec) i) := by
-  unfold corrRightDeriv; rfl
+      ∑ i, ((B.poly i).eval ξ) * (((B.massMatrix + Q)⁻¹.mulVec B.rightVec) i) := rfl
 
 @[simp]
 lemma corrRightDeriv_apply {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
     (ξ : ℝ) :
     corrRightDeriv B Q ξ =
-      ∑ i, ((B.poly i).eval ξ) * (((B.massMatrix + Q)⁻¹.mulVec B.rightVec) i) := by
-  unfold corrRightDeriv; rfl
+      ∑ i, ((B.poly i).eval ξ) * (((B.massMatrix + Q)⁻¹.mulVec B.rightVec) i) := rfl
 
 /-- Left boundary correction function derivative $g_L'(\xi) =
 -(\bm{\chi}(\xi))^T (\mathbf{M} + \mathbf{Q})^{-1} \mathbf{l}$ (Eq. 17). -/
+@[expose, nolint defsWithUnderscore]
 def corrLeftDeriv {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
     (ξ : ℝ) : ℝ :=
   -∑ i, ((B.poly i).eval ξ) * (((B.massMatrix + Q)⁻¹.mulVec B.leftVec) i)
 
 lemma corrLeftDeriv_def {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) :
     corrLeftDeriv B Q = fun ξ =>
-      -∑ i, ((B.poly i).eval ξ) * (((B.massMatrix + Q)⁻¹.mulVec B.leftVec) i) := by
-  unfold corrLeftDeriv; rfl
+      -∑ i, ((B.poly i).eval ξ) * (((B.massMatrix + Q)⁻¹.mulVec B.leftVec) i) := rfl
 
 @[simp]
 lemma corrLeftDeriv_apply {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
     (ξ : ℝ) :
     corrLeftDeriv B Q ξ =
-      -∑ i, ((B.poly i).eval ξ) * (((B.massMatrix + Q)⁻¹.mulVec B.leftVec) i) := by
-  unfold corrLeftDeriv; rfl
+      -∑ i, ((B.poly i).eval ξ) * (((B.massMatrix + Q)⁻¹.mulVec B.leftVec) i) := rfl
 
 /-- Polynomial evaluation of `frRhs` in terms of `corrRightDeriv` and `corrLeftDeriv`. -/
 theorem eval_frRhs_eq {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
@@ -258,6 +254,7 @@ theorem eval_frRhs_eq {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin
 /-! ## Theorem 1: Linear Stability of FDG Schemes (Equations (18)–(19)) -/
 
 /-- Periodic successor index $k + 1 \pmod N$ on a mesh of $N \ge 1$ elements. -/
+@[nolint defsWithUnderscore]
 def nextElem {N : ℕ} (hN : 0 < N) (k : Fin N) : Fin N :=
   ⟨(k.1 + 1) % N, Nat.mod_lt _ hN⟩
 
@@ -271,6 +268,7 @@ lemma nextElem_val {N : ℕ} (hN : 0 < N) (k : Fin N) :
   unfold nextElem; rfl
 
 /-- Periodic predecessor index $k - 1 \pmod N$ on a mesh of $N \ge 1$ elements. -/
+@[nolint defsWithUnderscore]
 def prevElem {N : ℕ} (hN : 0 < N) (k : Fin N) : Fin N :=
   ⟨(k.1 + (N - 1)) % N, Nat.mod_lt _ hN⟩
 
@@ -499,6 +497,7 @@ theorem fdg_uniform_periodic_energy_identity {N p : ℕ} (hN : 0 < N) {h : ℝ} 
 $\frac{1}{2}\|u^h\|_{\mathbf{M}+\mathbf{K}}^2 =
 \sum_{k=0}^{N-1} \frac{h_k}{2} (\hat{\mathbf{u}}_k^h)^T (\mathbf{M} + \mathbf{K})
 \hat{\mathbf{u}}_k^h$ (Eq. 18). -/
+@[expose, nolint defsWithUnderscore]
 def fdgEnergy {N p : ℕ} (I : Fin N → ElementInterval) (B : PolyBasis p)
     (K : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) (u : Fin N → Fin (p + 1) → ℝ) : ℝ :=
   ∑ k : Fin N, (I k).length / 2 * (star (u k) ⬝ᵥ (B.massMatrix + K).mulVec (u k))
@@ -506,15 +505,14 @@ def fdgEnergy {N p : ℕ} (I : Fin N → ElementInterval) (B : PolyBasis p)
 lemma fdgEnergy_def {N p : ℕ} (I : Fin N → ElementInterval) (B : PolyBasis p)
     (K : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) :
     fdgEnergy I B K = fun u =>
-      ∑ k : Fin N, (I k).length / 2 * (star (u k) ⬝ᵥ (B.massMatrix + K).mulVec (u k)) := by
-  unfold fdgEnergy; rfl
+      ∑ k : Fin N, (I k).length / 2 * (star (u k) ⬝ᵥ (B.massMatrix + K).mulVec (u k)) := rfl
 
 /-- Non-negativity of `fdgEnergy` when $\mathbf{M} + \mathbf{K} \succ 0$. -/
 theorem fdgEnergy_nonneg {N p : ℕ} (I : Fin N → ElementInterval) (B : PolyBasis p)
     {K : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ} (hMK : (B.massMatrix + K).PosDef)
     (u : Fin N → Fin (p + 1) → ℝ) :
     0 ≤ fdgEnergy I B K u := by
-  rw [fdgEnergy_def]
+  rw [fdgEnergy_def I B K]
   refine Finset.sum_nonneg fun k _ => mul_nonneg (half_pos (I k).length_pos).le ?_
   by_cases hk : u k = 0
   · simp [hk]
@@ -530,7 +528,7 @@ theorem fdgEnergy_pos_of_ne_zero {N p : ℕ} (I : Fin N → ElementInterval) (B 
     by_contra! hall
     exact hu (funext hall)
   rcases hex with ⟨k₀, hk₀⟩
-  rw [fdgEnergy_def]
+  rw [fdgEnergy_def I B K]
   refine Finset.sum_pos' (fun k _ => mul_nonneg (half_pos (I k).length_pos).le ?_)
     ⟨k₀, Finset.mem_univ k₀, mul_pos (half_pos (I k₀).length_pos)
       ((Matrix.posDef_iff_dotProduct_mulVec.mp hMK).2 hk₀)⟩
@@ -655,6 +653,7 @@ theorem fdg_linear_stability_deriv_nonpos {N p : ℕ} (hN : 0 < N) (I : Fin N �
 /-! ## Theorem 2: Conservativeness of FDG Schemes (Equations (20)–(23)) -/
 
 /-- Canonical zeroth unit basis vector $(\hat{\mathbf{e}}^0)_i = \delta_{i0}$ (Theorem 2). -/
+@[nolint defsWithUnderscore]
 def legendreUnitVec0 (p : ℕ) : Fin (p + 1) → ℝ :=
   fun i => if i = 0 then 1 else 0
 
@@ -769,8 +768,8 @@ theorem fdg_element_conservation {p : ℕ} {K : Matrix (Fin (p + 1)) (Fin (p + 1
 
 /-- **Theorem 2 (Global Periodic Conservation of FDG Schemes)**:
 Summing over periodic elements $k = 0, \dots, N-1$ with single-valued physical interface fluxes
-$f^*_{k+1/2}$ yields $\sum_{k=0}^{N-1} \frac{h_k}{2} (\hat{\mathbf{e}}^0)^T
-(\mathbf{M} + \mathbf{K})\dot{\mathbf{u}}_k = 0$. -/
+$f^*_{k+1/2}$ yields $\sum_{k=0}^{N-1} \frac{h_k}{2}
+\int_{-1}^1 \sum_{i=0}^p (\dot{\mathbf{u}}_k)_i P_i(\xi)\,d\xi = 0$. -/
 theorem fdg_periodic_global_conservation {N p : ℕ} (hN : 0 < N)
     (I : Fin N → ElementInterval) {K : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ}
     (hK : ∀ j, K 0 j = 0)
@@ -780,15 +779,16 @@ theorem fdg_periodic_global_conservation {N p : ℕ} (hN : 0 < N)
         fdgGeneralRhs (legendrePolyBasis p) (fHat k)
           (2 / (I k).length * fStar k) (2 / (I k).length * fStar (prevElem hN k))) :
     (∑ k : Fin N, (I k).length / 2 *
-        (legendreUnitVec0 p ⬝ᵥ (legendreMassMatrix p + K).mulVec (du k))) = 0 := by
+        (∫ ξ in (-1 : ℝ)..1,
+          ∑ i : Fin (p + 1), du k i * (Polynomial.legendre i.1).eval ξ)) = 0 := by
   have hterm : ∀ k : Fin N,
-      (I k).length / 2 * (legendreUnitVec0 p ⬝ᵥ (legendreMassMatrix p + K).mulVec (du k)) =
+      (I k).length / 2 *
+          (∫ ξ in (-1 : ℝ)..1,
+            ∑ i : Fin (p + 1), du k i * (Polynomial.legendre i.1).eval ξ) =
         -(fStar k - fStar (prevElem hN k)) := by
     intro k
     have hL : (I k).length ≠ 0 := (I k).length_ne_zero
-    rw [e0_dot_legendreMassMatrix_add_mulVec hK,
-      ← (integral_legendrePoly_eq_two_mul_e0 p (du k)).1,
-      fdg_element_conservation hK (fHat k) (du k) _ _ (hode k)]
+    rw [fdg_element_conservation hK (fHat k) (du k) _ _ (hode k)]
     field_simp [hL]
   simp_rw [hterm, neg_sub, Finset.sum_sub_distrib, sum_prevElem]
   exact sub_self _
@@ -803,7 +803,8 @@ theorem fdg_linear_periodic_global_conservation {N p : ℕ} (hN : 0 < N)
         fdgLinearRhs (legendrePolyBasis p) ((I k).normalizedSpeed a)
           (2 / (I k).length * fStar k) (2 / (I k).length * fStar (prevElem hN k)) (u k)) :
     (∑ k : Fin N, (I k).length / 2 *
-        (legendreUnitVec0 p ⬝ᵥ (legendreMassMatrix p + K).mulVec (du k))) = 0 :=
+        (∫ ξ in (-1 : ℝ)..1,
+          ∑ i : Fin (p + 1), du k i * (Polynomial.legendre i.1).eval ξ)) = 0 :=
   fdg_periodic_global_conservation hN I hK (fun k => ((I k).normalizedSpeed a) • u k) du fStar
     fun k => by rw [← fdgLinearRhs_eq_fdgGeneralRhs]; exact hode k
 
@@ -1095,6 +1096,7 @@ theorem fr_periodic_global_conservation {N p : ℕ} (hN : 0 < N)
 /-- ESFR filter/correction matrix in the Legendre basis:
 $(\mathbf{K})_{ESFR} = \mathbf{Q}_{ESFR} =
 \frac{1}{2} c_p (\mathbf{D}^p)^T \mathbf{M} \mathbf{D}^p$ (Eq. 21). -/
+@[nolint defsWithUnderscore]
 def esfrFilterMatrix (p : ℕ) (c_p : ℝ) : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ :=
   (c_p / 2) • ((legendreDiffMatrix p ^ p)ᵀ * legendreMassMatrix p * legendreDiffMatrix p ^ p)
 
@@ -1122,6 +1124,7 @@ lemma esfrFilterMatrix_apply (p : ℕ) (c_p : ℝ) (i j : Fin (p + 1)) :
   rw [esfrFilterMatrix_eq_diagonal, Matrix.diagonal_apply]
 
 /-- Lower stability bound $c_{ESFR}^- := \frac{-2}{(2p + 1) k_p^2}$ (Eq. 22). -/
+@[nolint defsWithUnderscore]
 def esfrMinus (p : ℕ) : ℝ :=
   -2 / ((2 * (p : ℝ) + 1) * (legendreLeadDerivConst p) ^ 2)
 
@@ -1131,6 +1134,7 @@ lemma esfrMinus_def (p : ℕ) :
 
 /-- ESFR parameter recovering the Spectral Difference scheme:
 $c_{SD} := \frac{2p}{(2p + 1)(p + 1) k_p^2}$ (Eq. 24). -/
+@[nolint defsWithUnderscore]
 def esfrParamSD (p : ℕ) : ℝ :=
   2 * (p : ℝ) / ((2 * (p : ℝ) + 1) * ((p : ℝ) + 1) * (legendreLeadDerivConst p) ^ 2)
 
@@ -1141,6 +1145,7 @@ lemma esfrParamSD_def (p : ℕ) :
 
 /-- ESFR parameter recovering Huynh's $g_2$ scheme:
 $c_{HU} := \frac{2(p + 1)}{(2p + 1) p k_p^2}$ (Eq. 24). -/
+@[nolint defsWithUnderscore]
 def esfrParamHU (p : ℕ) : ℝ :=
   2 * ((p : ℝ) + 1) / ((2 * (p : ℝ) + 1) * (p : ℝ) * (legendreLeadDerivConst p) ^ 2)
 

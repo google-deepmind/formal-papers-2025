@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Paul Moujaes, Dmitri Kuzmin, and Christian Bäumer, "Realizability-preserving monolithic convex
 limiting in continuous Galerkin discretizations of the M1 model of radiative transfer",
-arXiv:2509.07689, https://arxiv.org/abs/2509.07689. Original paper copyright (c) 2025 the
+arXiv:2509.07689v1, https://arxiv.org/abs/2509.07689. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,71 +18,68 @@ import Mathlib.Analysis.Real.Pi.Bounds
 /-!
 # Low-Order Invariant-Domain-Preserving (IDP) Discretization of the $M_1$ Model
 
-This module formalizes Section 3 (`\label{sec:LO}`, lines 348–658) of `arXiv:2509.07689`, proving
+This module formalizes Section 3 (lines 348–658) of `arXiv:2509.07689v1`, proving
 that the lumped continuous Galerkin (CG) low-order scheme with graph viscosity $\lambda_{\max} = 1$
 and implicit reactive terms preserves the convex realizable cone `realizableSet d` ($\mathcal{R}_1$)
-under the CFL-like step-size restriction `\eqref{eq:CFL}`.
+under the CFL-like step-size restriction Eq. (25).
 
 ## Main declarations
 
 - **Lax–Friedrichs numerical flux & boundary bar states**:
-  `Papers.«arxiv-2509.07689».m1LaxFriedrichsFlux`,
-  `Papers.«arxiv-2509.07689».boundaryBarState`,
-  `Papers.«arxiv-2509.07689».boundaryBarState_mem_realizableSet`.
+  `Papers.arxiv_2509_07689.m1LaxFriedrichsFlux`,
+  `Papers.arxiv_2509_07689.boundaryBarState`,
+  `Papers.arxiv_2509_07689.boundaryBarState_mem_realizableSet`.
 - **Low-order bar states & Lemma 1 / Theorem 1**:
-  `Papers.«arxiv-2509.07689».lowOrderBarState`,
-  `Papers.«arxiv-2509.07689».auxPlusState`,
-  `Papers.«arxiv-2509.07689».auxMinusState`,
-  `Papers.«arxiv-2509.07689».lowOrderBarState_eq_midpoint_aux`,
-  `Papers.«arxiv-2509.07689».auxPlusState_mem_realizableSet_of_dim_le_three`,
-  `Papers.«arxiv-2509.07689».auxMinusState_mem_realizableSet_of_dim_le_three`,
-  `Papers.«arxiv-2509.07689».auxPlusState_mem_realizableSet`,
-  `Papers.«arxiv-2509.07689».auxMinusState_mem_realizableSet`,
-  `Papers.«arxiv-2509.07689».lowOrderBarState_mem_realizableSet` (Theorem 1,
-  `\label{thm:IDPbarstates}`).
+  `Papers.arxiv_2509_07689.lowOrderBarState`,
+  `Papers.arxiv_2509_07689.auxPlusState`,
+  `Papers.arxiv_2509_07689.auxMinusState`,
+  `Papers.arxiv_2509_07689.lowOrderBarState_eq_midpoint_aux`,
+  `Papers.arxiv_2509_07689.auxPlusState_mem_realizableSet_of_dim_le_three`,
+  `Papers.arxiv_2509_07689.auxMinusState_mem_realizableSet_of_dim_le_three`,
+  `Papers.arxiv_2509_07689.auxPlusState_mem_realizableSet`,
+  `Papers.arxiv_2509_07689.auxMinusState_mem_realizableSet`,
+  `Papers.arxiv_2509_07689.lowOrderBarState_mem_realizableSet` (Theorem 1).
 - **Homogeneous, source-driven, and reactive low-order stages**:
-  `Papers.«arxiv-2509.07689».homoEulerStage`,
-  `Papers.«arxiv-2509.07689».homoEulerStage_mem_realizableSet`,
-  `Papers.«arxiv-2509.07689».sourceLoadState`,
-  `Papers.«arxiv-2509.07689».sourceLoadState_mem_closedRealizableSet`,
-  `Papers.«arxiv-2509.07689».sourceEulerStage`,
-  `Papers.«arxiv-2509.07689».sourceEulerStage_mem_realizableSet`,
-  `Papers.«arxiv-2509.07689».reactionScaleState`,
-  `Papers.«arxiv-2509.07689».reactionScaleState_mem_realizableSet` (Lemma 2,
-  `\label{lem:scaledstate}`),
-  `Papers.«arxiv-2509.07689».fullLowOrderStage`,
-  `Papers.«arxiv-2509.07689».fullLowOrderStage_mem_realizableSet`,
-  `Papers.«arxiv-2509.07689».sspRK2HeunStage_mem_realizableSet`.
+  `Papers.arxiv_2509_07689.homoEulerStage`,
+  `Papers.arxiv_2509_07689.homoEulerStage_mem_realizableSet`,
+  `Papers.arxiv_2509_07689.sourceLoadState`,
+  `Papers.arxiv_2509_07689.sourceLoadState_mem_closedRealizableSet`,
+  `Papers.arxiv_2509_07689.sourceEulerStage`,
+  `Papers.arxiv_2509_07689.sourceEulerStage_mem_realizableSet`,
+  `Papers.arxiv_2509_07689.reactionScaleState`,
+  `Papers.arxiv_2509_07689.reactionScaleState_mem_realizableSet` (Lemma 2),
+  `Papers.arxiv_2509_07689.fullLowOrderStage`,
+  `Papers.arxiv_2509_07689.fullLowOrderStage_mem_realizableSet`,
+  `Papers.arxiv_2509_07689.sspRK2HeunStage_mem_realizableSet`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2509.07689`), Section 3:
+Corresponds to `main.tex` (`arXiv:2509.07689v1`), Section 3:
 - Global Lax–Friedrichs numerical flux (lines 368–372): `m1LaxFriedrichsFlux` (instantiating
   `NumericalAnalysis.FiniteVolume.laxFriedrichsFlux`).
-- Homogeneous bar-state identity `\eqref{eq:LOhomogene}` and `\eqref{eq:LObarstates}` (lines
-451–460):
+- Homogeneous bar-state identity Eq. (19) and Eq. (20) (lines 451–460):
   `lowOrderBarState`, `sum_strictStencil_lowOrderFlux_eq`.
-- Lemma 1 (`\label{lem:upm}`, lines 476–498): `auxPlusState_mem_realizableSet_of_dim_le_three`,
+- Lemma 1 (lines 476–498): `auxPlusState_mem_realizableSet_of_dim_le_three`,
   `auxMinusState_mem_realizableSet_of_dim_le_three`, `auxPlusState_mem_realizableSet`,
   `auxMinusState_mem_realizableSet`.
-- Theorem 1 (`\label{thm:IDPbarstates}`, lines 500–516): `lowOrderBarState_mem_realizableSet`.
-- Homogeneous forward Euler stage `\eqref{eq:homoupdate}` and CFL condition `\eqref{eq:CFL}`
+- Theorem 1 (lines 500–516): `lowOrderBarState_mem_realizableSet`.
+- Homogeneous forward Euler stage Eq. (24) and CFL condition Eq. (25)
   (lines 536–550): `homoEulerStage`, `homoEulerStage_eq_convexComb`,
   `homoEulerStage_mem_realizableSet`.
 - Boundary bar-state representation (Remark 6, lines 551–555): `boundaryBarState`,
   `boundaryBarState_mem_realizableSet`.
-- Particle source discretization `\eqref{eq:LOparticlesource}` (Section 3.2, lines 557–595):
+- Particle source discretization Eq. (26) (Section 3.2, lines 557–595):
   `sourceLoadState`, `sourceLoadState_mem_closedRealizableSet`, `sourceEulerStage`,
   `sourceEulerStage_mem_realizableSet`.
-- Lemma 2 (`\label{lem:scaledstate}`, lines 612–636) and full implicit-explicit low-order stage
-  `\eqref{eq:fullLO}` (lines 603–652): `reactionScaleState`,
+- Lemma 2 (lines 612–636) and full implicit-explicit low-order stage
+  Eq. (27) (lines 603–652): `reactionScaleState`,
   `reactionScaleState_mem_realizableSet`, `fullLowOrderStage`,
   `fullLowOrderStage_mem_realizableSet`, `fullLowOrderStage_eq_sspRewrite`.
 
 ## Formalization notes
 
-- In `main.tex` line 586, the first term on the right-hand side of the triangle inequality for
-  `|\boldsymbol{\psi}_i^{(1),\mathrm{SSP,S}}|` is misprinted as
+- In `main.tex` line 586 (Section 3.2), the first term on the right-hand side of the triangle
+  inequality for `|\boldsymbol{\psi}_i^{(1),\mathrm{SSP,S}}|` is misprinted as
   `|\boldsymbol{\psi}_i^{(1),\mathrm{SSP,S}}|`
   instead of `|\boldsymbol{\psi}_i^{(1),\mathrm{SSP,H}}|`. `sourceEulerStage_mem_realizableSet`
   proves the mathematically intended inequality using `homoEulerStage`.
@@ -94,7 +91,7 @@ Corresponds to `main.tex` (`arXiv:2509.07689`), Section 3:
   positivity of `d_{ij}`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,6 +110,7 @@ variable {d : ℕ}
 `\mathcal{F}(u_L, u_R; n) = \frac{1}{2}(f(u_L) + f(u_R)) \cdot n - \frac{\lambda_{\max}}{2}(u_R -
 u_L)`,
 instantiating `NumericalAnalysis.FiniteVolume.laxFriedrichsFlux`. -/
+@[nolint defsWithUnderscore]
 def m1LaxFriedrichsFlux (lamMax : ℝ) (uL uR : State d) (n : Vec d) : State d :=
   NumericalAnalysis.FiniteVolume.laxFriedrichsFlux (fun w ↦ m1Flux w n) lamMax uL uR
 
@@ -129,46 +127,49 @@ theorem m1LaxFriedrichsFlux_self (lamMax : ℝ) (u : State d) (n : Vec d) :
   NumericalAnalysis.FiniteVolume.laxFriedrichsFlux_self (fun w ↦ m1Flux w n) lamMax u
 
 /-- Auxiliary perturbed moment state `u_+ = (u₀ + u₁ · ν, u₁ + ψ⁽²⁾(u) ν) = u + f(u) · ν`. -/
+@[nolint defsWithUnderscore]
 def auxPlusState (u : State d) (ν : Vec d) : State d :=
   u + m1Flux u ν
 
 /-- Definitional unfolding of `auxPlusState`. -/
 theorem auxPlusState_def (u : State d) (ν : Vec d) :
     auxPlusState u ν = u + m1Flux u ν :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem auxPlusState_fst (u : State d) (ν : Vec d) :
-    (auxPlusState u ν).1 = u.1 + ⟪u.2, ν⟫_ℝ :=
-  rfl
+    (auxPlusState u ν).1 = u.1 + ⟪u.2, ν⟫_ℝ := by
+  rw [auxPlusState_def, Prod.fst_add, m1Flux_fst]
 
 @[simp, grind =]
 theorem auxPlusState_snd (u : State d) (ν : Vec d) :
     (auxPlusState u ν).2 = u.2 + (m1Flux u ν).2 :=
-  rfl
+  by rfl
 
 /-- Auxiliary perturbed moment state `u_- = (u₀ - u₁ · ν, u₁ - ψ⁽²⁾(u) ν) = u - f(u) · ν`. -/
+@[nolint defsWithUnderscore]
 def auxMinusState (u : State d) (ν : Vec d) : State d :=
   u - m1Flux u ν
 
 /-- Definitional unfolding of `auxMinusState`. -/
 theorem auxMinusState_def (u : State d) (ν : Vec d) :
     auxMinusState u ν = u - m1Flux u ν :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem auxMinusState_fst (u : State d) (ν : Vec d) :
-    (auxMinusState u ν).1 = u.1 - ⟪u.2, ν⟫_ℝ :=
-  rfl
+    (auxMinusState u ν).1 = u.1 - ⟪u.2, ν⟫_ℝ := by
+  rw [auxMinusState_def, Prod.fst_sub, m1Flux_fst]
 
 @[simp, grind =]
 theorem auxMinusState_snd (u : State d) (ν : Vec d) :
     (auxMinusState u ν).2 = u.2 - (m1Flux u ν).2 :=
-  rfl
+  by rfl
 
 /-- Low-order bar state `\bar{u}_{ij} = \frac{u_i + u_j}{2} - \frac{(f(u_j) - f(u_i)) \cdot
 c_{ij}}{2 d_{ij}}`
-(`\eqref{eq:LObarstates}`). -/
+(Eq. (20)). -/
+@[nolint defsWithUnderscore]
 def lowOrderBarState (d_ij : ℝ) (c_ij : Vec d) (u_i u_j : State d) : State d :=
   (1 / 2 : ℝ) • (u_i + u_j) - (1 / (2 * d_ij)) • (m1Flux u_j c_ij - m1Flux u_i c_ij)
 
@@ -176,18 +177,19 @@ def lowOrderBarState (d_ij : ℝ) (c_ij : Vec d) (u_i u_j : State d) : State d :
 theorem lowOrderBarState_def (d_ij : ℝ) (c_ij : Vec d) (u_i u_j : State d) :
     lowOrderBarState d_ij c_ij u_i u_j =
       (1 / 2 : ℝ) • (u_i + u_j) - (1 / (2 * d_ij)) • (m1Flux u_j c_ij - m1Flux u_i c_ij) :=
-  rfl
+  by rfl
 
 /-- Boundary bar state `\bar{u}_{i,\partial} = \frac{u_i + \hat{u}_i}{2} - \frac{(f(\hat{u}_i) -
 f(u_i)) \cdot n}{2 \lambda_{\max}}`
 (Remark 6, line 552). -/
+@[nolint defsWithUnderscore]
 def boundaryBarState (lamMax : ℝ) (n : Vec d) (u_i u_ext : State d) : State d :=
   lowOrderBarState lamMax n u_i u_ext
 
 /-- Definitional unfolding of `boundaryBarState`. -/
 theorem boundaryBarState_def (lamMax : ℝ) (n : Vec d) (u_i u_ext : State d) :
     boundaryBarState lamMax n u_i u_ext = lowOrderBarState lamMax n u_i u_ext :=
-  rfl
+  by rfl
 
 /-- Pointwise boundary flux integrand `f(u_i) · n - ℱ(u_i, \hat{u}_i; n)` expressed in bar-state
 form
@@ -214,7 +216,7 @@ theorem normalFlux_sub_m1LaxFriedrichsFlux_eq_barState {lamMax : ℝ} (hlam : la
     field_simp [hlam]
     ring
 
-/-- Splitting identity `\eqref{eq:uibar}`–`\eqref{eq:barstatesplit}`: for `d_{ij} ≠ 0`,
+/-- Splitting identity Eqs. (22)–(23): for `d_{ij} ≠ 0`,
 `\bar{u}_{ij} = \frac{1}{2} \bar{u}_i + \frac{1}{2} \bar{u}_j` where
 `\bar{u}_i = u_i + f_i \cdot (c_{ij} / d_{ij})` and `\bar{u}_j = u_j - f_j \cdot (c_{ij} /
 d_{ij})`. -/
@@ -246,7 +248,7 @@ theorem lowOrderBarState_zero (u_i u_j : State d) :
     lowOrderBarState 0 (0 : Vec d) u_i u_j = (1 / 2 : ℝ) • (u_i + u_j) := by
   simp [lowOrderBarState_def]
 
-/-- Algebraic bar-state rewrite of a single edge flux difference (`\eqref{eq:LOhomogene}`):
+/-- Algebraic bar-state rewrite of a single edge flux difference (Eq. (19)):
 for `d_{ij} ≠ 0`, `d_{ij}(u_j - u_i) - (f_j - f_i) \cdot c_{ij} = 2 d_{ij}(\bar{u}_{ij} - u_i)`. -/
 theorem edgeFluxDiff_eq_barState {d_ij : ℝ} (hd : d_ij ≠ 0) (c_ij : Vec d) (u_i u_j : State d) :
     d_ij • (u_j - u_i) - (m1Flux u_j c_ij - m1Flux u_i c_ij) =
@@ -267,7 +269,7 @@ theorem edgeFluxDiff_eq_barState {d_ij : ℝ} (hd : d_ij ≠ 0) (c_ij : Vec d) (
     field_simp [hd]
     ring
 
-/-- Stencil bar-state identity `\eqref{eq:LOhomogene}` (lines 452–455): when `‖c_{ij}‖ ≤ d_{ij}`
+/-- Stencil bar-state identity Eq. (19) (lines 452–455): when `‖c_{ij}‖ ≤ d_{ij}`
 on `strictStencil φ i`, the semi-discrete homogeneous convective-diffusive operator rewrites as
 `\sum_{j \in \mathcal{N}_i^*} 2 d_{ij} (\bar{u}_{ij} - u_i)`. -/
 theorem sum_strictStencil_lowOrderFlux_eq {I : Type*} [Fintype I]
@@ -286,7 +288,7 @@ theorem sum_strictStencil_lowOrderFlux_eq {I : Type*} [Fintype I]
 
 end BarStates
 
-/-! ### 2. Lemma 1 (`lem:upm`) and Theorem 1 (`thm:IDPbarstates`) -/
+/-! ### 2. Lemma 1 and Theorem 1 -/
 
 section RealizableBarStates
 
@@ -646,7 +648,7 @@ private lemma mem_realizableSet_aux_of_dim_le_three {d : ℕ} (hd1 : 1 ≤ d) (h
   rw [← h1_eq, ← h0_eq]
   exact (norm_projVec3_le _).trans_lt hm3_real.2
 
-/-- **Lemma 1 (`\label{lem:upm}`, lines 476–481) in physical dimensions `1 ≤ d ≤ 3`**:
+/-- **Lemma 1 (lines 476–481) in physical dimensions `1 ≤ d ≤ 3`**:
 for `u ∈ realizableSet d` and `‖ν‖ ≤ 1`, `u_+ = u + f(u) · ν ∈ realizableSet d` via the
 nonnegative angular distribution `ψ_+(Ω) = (1 + ν · Ω) ψ(Ω)`. -/
 theorem auxPlusState_mem_realizableSet_of_dim_le_three {d : ℕ} (hd1 : 1 ≤ d) (hd3 : d ≤ 3)
@@ -654,7 +656,7 @@ theorem auxPlusState_mem_realizableSet_of_dim_le_three {d : ℕ} (hd1 : 1 ≤ d)
     auxPlusState u ν ∈ realizableSet d := by
   simpa [auxPlusState_def] using mem_realizableSet_aux_of_dim_le_three hd1 hd3 hu hν (Or.inl rfl)
 
-/-- **Lemma 1 (`\label{lem:upm}`, lines 476–481) in physical dimensions `1 ≤ d ≤ 3`**:
+/-- **Lemma 1 (lines 476–481) in physical dimensions `1 ≤ d ≤ 3`**:
 for `u ∈ realizableSet d` and `‖ν‖ ≤ 1`, `u_- = u - f(u) · ν ∈ realizableSet d` via the
 nonnegative angular distribution `ψ_-(Ω) = (1 - ν · Ω) ψ(Ω)`. -/
 theorem auxMinusState_mem_realizableSet_of_dim_le_three {d : ℕ} (hd1 : 1 ≤ d) (hd3 : d ≤ 3)
@@ -817,8 +819,8 @@ private lemma mem_realizableSet_aux_general {d : ℕ} {u : State d} (hu : u ∈ 
         real_inner_self_eq_norm_sq, hb₀_norm, hb₀_b₁]
       ring
     have hfst_eq : (u + s • m1Flux u ν).1 = (u₃ + s • m1Flux u₃ ν₃).1 := by
-      change u.1 + s * ⟪u.2, ν⟫_ℝ = u.1 + s * ⟪u₃.2, ν₃⟫_ℝ
-      rw [hinner_u, hinner_u₃]
+      simp only [Prod.fst_add, Prod.smul_fst, smul_eq_mul, m1Flux_fst, hinner_u, hinner_u₃]
+      rfl
     have hinner_v : ⟪v, ν⟫_ℝ = (u.1⁻¹ * r₁) * α := by
       rw [hv_eq, hν_decomp, real_inner_smul_left, inner_add_right,
         real_inner_smul_right, real_inner_self_eq_norm_sq, he₁_norm, he₁_w]
@@ -898,22 +900,22 @@ private lemma mem_realizableSet_aux_general {d : ℕ} {u : State d} (hu : u ∈ 
     rw [hfst_eq, hnorm_eq]
     exact h3_res
 
-/-- **Lemma 1 (`\label{lem:upm}`, lines 476–481) in arbitrary dimension `d : ℕ`**:
+/-- **Lemma 1 (lines 476–481) in arbitrary dimension `d : ℕ`**:
 for `u ∈ realizableSet d` and `ν : Vec d` with `‖ν‖ ≤ 1`, `u_+ = u + f(u) · ν ∈ realizableSet d`. -/
 theorem auxPlusState_mem_realizableSet {d : ℕ} {u : State d} (hu : u ∈ realizableSet d)
     {ν : Vec d} (hν : ‖ν‖ ≤ 1) :
     auxPlusState u ν ∈ realizableSet d := by
   simpa [auxPlusState_def] using mem_realizableSet_aux_general hu hν (Or.inl rfl)
 
-/-- **Lemma 1 (`\label{lem:upm}`, lines 476–481) in arbitrary dimension `d : ℕ`**:
+/-- **Lemma 1 (lines 476–481) in arbitrary dimension `d : ℕ`**:
 for `u ∈ realizableSet d` and `ν : Vec d` with `‖ν‖ ≤ 1`, `u_- = u - f(u) · ν ∈ realizableSet d`. -/
 theorem auxMinusState_mem_realizableSet {d : ℕ} {u : State d} (hu : u ∈ realizableSet d)
     {ν : Vec d} (hν : ‖ν‖ ≤ 1) :
     auxMinusState u ν ∈ realizableSet d := by
   simpa [auxMinusState_def, sub_eq_add_neg] using mem_realizableSet_aux_general hu hν (Or.inr rfl)
 
-/-- **Theorem 1 (`\label{thm:IDPbarstates}`, lines 500–516)**:
-the low-order bar states `\bar{u}_{ij}` (`\eqref{eq:LObarstates}`) are realizable
+/-- **Theorem 1 (lines 500–516)**:
+the low-order bar states `\bar{u}_{ij}` (Eq. (20)) are realizable
 (`\bar{u}_{ij} ∈ realizableSet d`) whenever `u_i, u_j ∈ realizableSet d` and `‖c_{ij}‖ ≤ d_{ij}`. -/
 theorem lowOrderBarState_mem_realizableSet {d : ℕ} {d_ij : ℝ} {c_ij : Vec d}
     (hdc : ‖c_ij‖ ≤ d_ij) {u_i u_j : State d}
@@ -945,15 +947,16 @@ theorem boundaryBarState_mem_realizableSet {d : ℕ} {lamMax : ℝ} (hlam : 1 �
 
 end RealizableBarStates
 
-/-! ### 3. Homogeneous, Source-Driven, and Reactive Low-Order Stages (`sec:LO`) -/
+/-! ### 3. Homogeneous, Source-Driven, and Reactive Low-Order Stages (Section 3) -/
 
 section LowOrderStages
 
 variable {I : Type*} {d : ℕ}
 
-/-- Homogeneous forward Euler low-order stage `\eqref{eq:homoupdate}` (line 538):
+/-- Homogeneous forward Euler low-order stage Eq. (24) (line 538):
 `u_i^{\mathrm{SSP,H}} = u_i + \frac{\Delta t}{m_i} \sum_{j \in \mathcal{N}_i^*} 2 d_{ij}
 (\bar{u}_{ij} - u_i)`. -/
+@[nolint defsWithUnderscore]
 def homoEulerStage [Fintype I] (φ : I → Vec d → ℝ) (m_i dt : ℝ)
     (d_op : I → I → ℝ) (c : I → I → Vec d) (u : I → State d) (i : I) : State d :=
   u i + (dt / m_i) •
@@ -967,9 +970,9 @@ theorem homoEulerStage_def [Fintype I] (φ : I → Vec d → ℝ) (m_i dt : ℝ)
       u i + (dt / m_i) •
         ∑ j ∈ strictStencil φ i,
           (2 * d_op i j) • (lowOrderBarState (d_op i j) (c i j) (u i) (u j) - u i) :=
-  rfl
+  by rfl
 
-/-- Convex-combination rewrite `\eqref{eq:homoupdate}` (line 539):
+/-- Convex-combination rewrite Eq. (24) (line 539):
 `u_i^{\mathrm{SSP,H}} = \left(1 - \frac{2\Delta t}{m_i}\sum_{j \in \mathcal{N}_i^*} d_{ij}\right)
 u_i + \sum_{j \in \mathcal{N}_i^*} \frac{2\Delta t d_{ij}}{m_i} \bar{u}_{ij}`. -/
 theorem homoEulerStage_eq_convexComb [Fintype I] (φ : I → Vec d → ℝ) (m_i dt : ℝ)
@@ -1000,7 +1003,7 @@ theorem homoEulerStage_eq_convexComb [Fintype I] (φ : I → Vec d → ℝ) (m_i
   abel
 
 /-- **Homogeneous Low-Order Stage IDP Property (lines 542–550)**:
-under the CFL-like condition `\eqref{eq:CFL}`,
+under the CFL-like condition Eq. (25),
 `\frac{2\Delta t}{m_i}\sum_{j \in \mathcal{N}_i^*} d_{ij} \le 1`,
 if `u_j ∈ realizableSet d` for all `j ∈ stencil φ i` and `‖c_{ij}‖ ≤ d_{ij}` for all
 `j ∈ strictStencil φ i`, then `homoEulerStage φ m_i dt d_op c u i ∈ realizableSet d`. -/
@@ -1062,8 +1065,9 @@ theorem homoEulerStage_mem_realizableSet [Fintype I] {φ : I → Vec d → ℝ} 
   rw [hsum_z] at hconv
   exact hconv
 
-/-- Nodal particle source load state `s_i = (s_i^{(0)}, s_i^{(1)})` (`\eqref{eq:consistentbdr}`,
+/-- Nodal particle source load state `s_i = (s_i^{(0)}, s_i^{(1)})` (Eq. (16),
 lines 564–570). -/
+@[nolint defsWithUnderscore]
 def sourceLoadState (D : Set (Vec d)) (φ : I → Vec d → ℝ) (q : Vec d → State d) (i : I) :
     State d :=
   (sourceLoadScalar D φ (fun x ↦ (q x).1) i, sourceLoadVec D φ (fun x ↦ (q x).2) i)
@@ -1072,17 +1076,17 @@ def sourceLoadState (D : Set (Vec d)) (φ : I → Vec d → ℝ) (q : Vec d → 
 theorem sourceLoadState_def (D : Set (Vec d)) (φ : I → Vec d → ℝ) (q : Vec d → State d) (i : I) :
     sourceLoadState D φ q i =
       (sourceLoadScalar D φ (fun x ↦ (q x).1) i, sourceLoadVec D φ (fun x ↦ (q x).2) i) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem sourceLoadState_fst (D : Set (Vec d)) (φ : I → Vec d → ℝ) (q : Vec d → State d) (i : I) :
     (sourceLoadState D φ q i).1 = sourceLoadScalar D φ (fun x ↦ (q x).1) i :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem sourceLoadState_snd (D : Set (Vec d)) (φ : I → Vec d → ℝ) (q : Vec d → State d) (i : I) :
     (sourceLoadState D φ q i).2 = sourceLoadVec D φ (fun x ↦ (q x).2) i :=
-  rfl
+  by rfl
 
 /-- **Source Load Realizability (lines 560–570 & Remark 7)**:
 if `0 ≤ φ i x` and `q x ∈ closedRealizableSet d` for all `x ∈ D` (including boundary sources
@@ -1093,13 +1097,16 @@ theorem sourceLoadState_mem_closedRealizableSet {D : Set (Vec d)}
     (hq0 : IntegrableOn (fun x ↦ φ i x * (q x).1) D) :
     sourceLoadState D φ q i ∈ closedRealizableSet d := by
   rw [mem_closedRealizableSet, sourceLoadState_fst, sourceLoadState_snd]
-  refine ⟨?_, norm_sourceLoadVec_le_sourceLoadScalar hφ (fun x hx ↦ (hq x hx).2) hq0⟩
-  exact lumpedScalarReaction_nonneg hφ (fun x hx ↦ (hq x hx).1)
+  refine ⟨?_, norm_sourceLoadVec_le_sourceLoadScalar hφ
+    (fun x hx ↦ (mem_closedRealizableSet.mp (hq x hx)).2) hq0⟩
+  rw [sourceLoadScalar_def, ← lumpedScalarReaction_def]
+  exact lumpedScalarReaction_nonneg hφ (fun x hx ↦ (mem_closedRealizableSet.mp (hq x hx)).1)
 
-/-- Forward Euler low-order stage with particle source `\eqref{eq:LOparticlesource}` (lines
+/-- Forward Euler low-order stage with particle source Eq. (26) (lines
 573–578):
 `u_i^{\mathrm{SSP,S}} = u_i + \frac{\Delta t}{m_i}\left(\sum_{j \in \mathcal{N}_i^*} 2
 d_{ij}(\bar{u}_{ij} - u_i) + s_i\right)`. -/
+@[nolint defsWithUnderscore]
 def sourceEulerStage [Fintype I] (φ : I → Vec d → ℝ) (m_i dt : ℝ)
     (d_op : I → I → ℝ) (c : I → I → Vec d) (u : I → State d) (s_i : State d) (i : I) : State d :=
   u i + (dt / m_i) •
@@ -1113,9 +1120,9 @@ theorem sourceEulerStage_def [Fintype I] (φ : I → Vec d → ℝ) (m_i dt : �
       u i + (dt / m_i) •
         ((∑ j ∈ strictStencil φ i,
             (2 * d_op i j) • (lowOrderBarState (d_op i j) (c i j) (u i) (u j) - u i)) + s_i) :=
-  rfl
+  by rfl
 
-/-- Additive decomposition `\eqref{eq:LOparticlesource}` (line 576):
+/-- Additive decomposition Eq. (26) (line 576):
 `u_i^{\mathrm{SSP,S}} = u_i^{\mathrm{SSP,H}} + \frac{\Delta t}{m_i} s_i`. -/
 theorem sourceEulerStage_eq_homoEulerStage_add [Fintype I] (φ : I → Vec d → ℝ) (m_i dt : ℝ)
     (d_op : I → I → ℝ) (c : I → I → Vec d) (u : I → State d) (s_i : State d) (i : I) :
@@ -1124,8 +1131,11 @@ theorem sourceEulerStage_eq_homoEulerStage_add [Fintype I] (φ : I → Vec d →
   rw [sourceEulerStage_def, homoEulerStage_def, smul_add, add_assoc]
 
 /-- **Particle-Source Low-Order Stage IDP Property (lines 579–594)**:
-for `s_i ∈ closedRealizableSet d`, `0 ≤ dt`, `0 < m_i`, and CFL condition `\eqref{eq:CFL}`,
-`sourceEulerStage φ m_i dt d_op c u s_i i ∈ realizableSet d`. -/
+for `s_i ∈ closedRealizableSet d`, `0 ≤ dt`, `0 < m_i`, and CFL condition Eq. (25),
+`sourceEulerStage φ m_i dt d_op c u s_i i ∈ realizableSet d`.
+(Note: `main.tex` line 586 prints `|\boldsymbol{\psi}_i^{(1),\mathrm{SSP,S}}|` on the right-hand
+side of the first inequality; the proof below establishes the intended bound via the homogeneous
+intermediate state `homoEulerStage`.) -/
 theorem sourceEulerStage_mem_realizableSet [Fintype I] {φ : I → Vec d → ℝ} {i : I}
     {m_i dt : ℝ} (hm : 0 < m_i) (hdt : 0 ≤ dt)
     {d_op : I → I → ℝ} {c : I → I → Vec d}
@@ -1142,7 +1152,8 @@ theorem sourceEulerStage_mem_realizableSet [Fintype I] {φ : I → Vec d → ℝ
 /-- Implicit reactive scaling operator `\tilde{u}_i = \left(\frac{m_i}{m_i + \Delta t
 m_i^{\sigma_a}} \psi_i^{(0)}, \frac{m_i}{m_i + \Delta t m_i^{\sigma_t}}
 \boldsymbol{\psi}_i^{(1)}\right)`
-(`\eqref{eq:scaledstate}`, lines 616–619). -/
+(Eq. (28), lines 616–619). -/
+@[nolint defsWithUnderscore]
 def reactionScaleState (m_i m_σa m_σt dt : ℝ) (u : State d) : State d :=
   ((m_i / (m_i + dt * m_σa)) * u.1, (m_i / (m_i + dt * m_σt)) • u.2)
 
@@ -1150,19 +1161,19 @@ def reactionScaleState (m_i m_σa m_σt dt : ℝ) (u : State d) : State d :=
 theorem reactionScaleState_def (m_i m_σa m_σt dt : ℝ) (u : State d) :
     reactionScaleState m_i m_σa m_σt dt u =
       ((m_i / (m_i + dt * m_σa)) * u.1, (m_i / (m_i + dt * m_σt)) • u.2) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem reactionScaleState_fst (m_i m_σa m_σt dt : ℝ) (u : State d) :
     (reactionScaleState m_i m_σa m_σt dt u).1 = (m_i / (m_i + dt * m_σa)) * u.1 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem reactionScaleState_snd (m_i m_σa m_σt dt : ℝ) (u : State d) :
     (reactionScaleState m_i m_σa m_σt dt u).2 = (m_i / (m_i + dt * m_σt)) • u.2 :=
-  rfl
+  by rfl
 
-/-- **Lemma 2 (`\label{lem:scaledstate}`, lines 612–636)**:
+/-- **Lemma 2 (lines 612–636)**:
 if `u_i ∈ realizableSet d`, `0 < m_i`, `0 ≤ dt`, `0 ≤ m_i^{\sigma_a}`, and
 `m_i^{\sigma_a} ≤ m_i^{\sigma_t}` (which follows from `\sigma_t = \sigma_a + \sigma_s` with
 `\sigma_s ≥ 0`), then `reactionScaleState m_i m_σa m_σt dt u_i ∈ realizableSet d`. -/
@@ -1186,8 +1197,9 @@ theorem reactionScaleState_mem_realizableSet {m_i m_σa m_σt dt : ℝ}
     _ < (m_i / (m_i + dt * m_σa)) * u.1 :=
         mul_lt_mul_of_pos_left hu.2 hfac_a
 
-/-- Full implicit-explicit low-order stage `\eqref{eq:fullLO}` (lines 603–608):
+/-- Full implicit-explicit low-order stage Eq. (27) (lines 603–608):
 `u_i^{\mathrm{SSP,R}} = \frac{m_i}{m_i + \Delta t m_i^{\tilde\sigma}} u_i^{\mathrm{SSP,S}}`. -/
+@[nolint defsWithUnderscore]
 def fullLowOrderStage [Fintype I] (φ : I → Vec d → ℝ) (m_i m_σa m_σt dt : ℝ)
     (d_op : I → I → ℝ) (c : I → I → Vec d) (u : I → State d) (s_i : State d) (i : I) : State d :=
   reactionScaleState m_i m_σa m_σt dt (sourceEulerStage φ m_i dt d_op c u s_i i)
@@ -1197,13 +1209,13 @@ theorem fullLowOrderStage_def [Fintype I] (φ : I → Vec d → ℝ) (m_i m_σa 
     (d_op : I → I → ℝ) (c : I → I → Vec d) (u : I → State d) (s_i : State d) (i : I) :
     fullLowOrderStage φ m_i m_σa m_σt dt d_op c u s_i i =
       reactionScaleState m_i m_σa m_σt dt (sourceEulerStage φ m_i dt d_op c u s_i i) :=
-  rfl
+  by rfl
 
 /-- **Full Low-Order Implicit-Explicit Stage IDP Theorem (lines 638–640)**:
-under the CFL condition `\eqref{eq:CFL}`, realizable nodal states `u_j ∈ realizableSet d`,
+under the CFL condition Eq. (25), realizable nodal states `u_j ∈ realizableSet d`,
 `‖c_{ij}‖ ≤ d_{ij}`, admissible source `s_i ∈ closedRealizableSet d`, and `0 ≤ m_i^{\sigma_a} ≤
 m_i^{\sigma_t}`,
-the full low-order stage `\eqref{eq:fullLO}` satisfies `u_i^{\mathrm{SSP,R}} ∈ realizableSet d`. -/
+the full low-order stage Eq. (27) satisfies `u_i^{\mathrm{SSP,R}} ∈ realizableSet d`. -/
 theorem fullLowOrderStage_mem_realizableSet [Fintype I] {φ : I → Vec d → ℝ} {i : I}
     {m_i m_σa m_σt dt : ℝ} (hm : 0 < m_i) (hdt : 0 ≤ dt)
     (hσa : 0 ≤ m_σa) (hσat : m_σa ≤ m_σt)

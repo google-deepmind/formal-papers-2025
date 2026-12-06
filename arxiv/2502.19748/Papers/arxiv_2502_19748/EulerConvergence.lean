@@ -18,16 +18,16 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Forward-Euler Convergence Rate and Dyadic Cauchy Convergence in `PreyPredatorSpace`
 
-Appendix A.5 (`\label{lem:existence}`, `\eqref{eq:Oh}`, `\eqref{eq:ekX}`) of Luis Suarez,
-Maria K. Cameron, William F. Fagan, and Doron Levy, *A predator-prey model with age-structured
-role reversal* (`arXiv:2502.19748v2`), formalized under standard Lean axioms:
+Appendix A.5 (Lemma A.5, Eq. (3.15)) of Luis Suarez, Maria K. Cameron, William F. Fagan, and
+Doron Levy, *A predator-prey model with age-structured role reversal* (`arXiv:2502.19748v2`),
+formalized under standard Lean axioms:
 
 * **Nodal & `L¹` convergence (`eulerTrajectory_error_le`, `eulerTrajectory_convergence_rate`)**:
   global `O(h)` error bound on `[0, T_1]` in both the composite-trapezoidal nodal norm and the
   `PreyPredatorSpace (maxAge τ_0max T_1)` norm for `0 < h ≤ h_max`.
 * **Dyadic mesh Cauchy convergence (`eulerTrajectory_dyadic_cauchy`,
-  `tendsto_dyadic_eulerTrajectory`)**: uniform `O(h)` discrepancy `\eqref{eq:Oh}` / `\eqref{eq:ekX}`
-  and convergence of dyadic Forward-Euler refinements `(h / 2^p)` in `PreyPredatorSpace`.
+  `tendsto_dyadic_eulerTrajectory`)**: uniform `O(h)` discrepancy (Eq. (3.15)) and convergence
+  of dyadic Forward-Euler refinements `(h / 2^p)` in `PreyPredatorSpace`.
 -/
 
 public section
@@ -1130,7 +1130,7 @@ theorem eulerTrajectory_convergence_rate
   exact ⟨h_max, A, hh_pos, hA_nn, fun {h N₁ N₂} hh hle hN₂ hN1τ hN2τ n hn ↦
     (hbd hh hle hN₂ hN1τ hN2τ n hn).2⟩
 
-/-! ## Dyadic Mesh `O(h)` Bound (`\eqref{eq:Oh}`, `\eqref{eq:ekX}`) and Cauchy Convergence -/
+/-! ## Dyadic Mesh `O(h)` Bound (Eq. (3.15) and Appendix A.5) and Cauchy Convergence -/
 
 private lemma eqRec_exactStateLp {M₁ M₂ : ℝ} (heq : M₁ = M₂) (X : ℝ) (uv : ℝ → ℝ) :
     heq ▸ exactStateLp M₁ X uv = exactStateLp M₂ X uv := by
@@ -1149,7 +1149,7 @@ private lemma dyadic_euler_eq_cast
   simp only [pow_zero, div_one, one_mul]
   rw [eulerTrajectoryLp_apply, ← exactStateLp_piecewiseLinearAge_eq h N₂, eqRec_exactStateLp hN2τ]
 
-/-- Uniform dyadic `O(h)` discrepancy `\eqref{eq:Oh}` / `\eqref{eq:ekX}` in
+/-- Uniform dyadic `O(h)` discrepancy (Eq. (3.15) and Appendix A.5) in
 `PreyPredatorSpace (maxAge τ_0max T_1)`: for any `0 < h ≤ h_max` and any refinement level `p : ℕ`,
 the `2^p * n`-step Euler solution at step `h / 2^p` differs from the coarse `n`-step Euler
 solution at step `h` by at most `C * h`, uniformly in `p`, `n`, `h`, `N₁`, and `N₂`. -/

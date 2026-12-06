@@ -25,7 +25,8 @@ Boundary and non-vacuity results (under standard Lean axioms) for `Papers.arxiv_
    regular and has `complementarySecondZagrebIndex = 0`, so the edgeless graph `⊥` is extremal
    (`IsMaxComplementarySecondZagreb ⊥`) yet is not isomorphic to any complete-split graph
    `K_m ∨ K̄_{n - m}` with `1 ≤ m ≤ n - 1` (`max_cM2_counterexample_n2`,
-   `max_cM2_counterexample_n1`).
+   `max_cM2_counterexample_n1`), and on `Fin 2` its set `xFinset ⊥` does not induce a clique
+   (`xFinset_isClique_counterexample_n2`).
 2. **Positivity and nonemptiness of `Y` for `n ≥ 3`**: every finite vertex type with at least
    three vertices admits a graph with strictly positive complementary second Zagreb index
    (`exists_pos_cM2_of_three_le_card`), forcing every extremal graph `G` on `n ≥ 3` vertices to
@@ -189,6 +190,18 @@ theorem max_cM2_counterexample_n1 :
   · rintro ⟨m, hm1, hm2, _⟩
     simp only [Fintype.card_fin] at hm2
     omega
+
+/-- On `Fin 2`, the edgeless graph `⊥` maximizes `complementarySecondZagrebIndex`, yet
+`xFinset ⊥` does not induce a clique (`0, 1 ∈ xFinset ⊥`, `0 ≠ 1`, `¬ (⊥).Adj 0 1`),
+witnessing the sharpness of `3 ≤ Fintype.card V` in `xFinset_isClique_of_isMax`. -/
+theorem xFinset_isClique_counterexample_n2 :
+    IsMaxComplementarySecondZagreb (⊥ : SimpleGraph (Fin 2)) ∧
+    ¬ (∀ u ∈ xFinset (⊥ : SimpleGraph (Fin 2)),
+        ∀ v ∈ xFinset (⊥ : SimpleGraph (Fin 2)), u ≠ v → (⊥ : SimpleGraph (Fin 2)).Adj u v) := by
+  refine ⟨max_cM2_counterexample_n2.1, fun h ↦ ?_⟩
+  have hmem : ∀ x : Fin 2, x ∈ xFinset (⊥ : SimpleGraph (Fin 2)) := fun x ↦ by
+    simp [mem_xFinset, MixedGraph.inArcDegree_def]
+  exact h 0 (hmem 0) 1 (hmem 1) (by decide)
 
 /-! ### 2. Positivity of `cM₂` and Nonemptiness of `Y` for `n ≥ 3` -/
 

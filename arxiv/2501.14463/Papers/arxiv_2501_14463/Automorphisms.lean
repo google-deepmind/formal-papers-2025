@@ -52,7 +52,7 @@ strongly irreducible subshift on a group"* (`arXiv:2501.14463`), under standard 
 ## Formalization Notes
 
 None in lines 444–624 (see `SubshiftRestrictions.lean` and `README.md#formalization-notes` for
-Proposition 2.16(2)).
+Proposition 2.19(2)).
 -/
 
 public section
@@ -78,6 +78,9 @@ structure EndSubshift (X : MulSubshift A G) where
   map_leftShift' : ∀ (g : G) (x : X),
     toFun (restrictLeftShift X g x) = restrictLeftShift X g (toFun x)
 
+attribute [nolint defsWithUnderscore] EndSubshift.toFun
+
+@[nolint defsWithUnderscore]
 instance instFunLikeEndSubshift (X : MulSubshift A G) :
     FunLike (EndSubshift X) X X where
   coe := EndSubshift.toFun
@@ -95,6 +98,7 @@ theorem EndSubshift.map_restrictLeftShift {X : MulSubshift A G} (f : EndSubshift
     (g : G) (x : X) : f (restrictLeftShift X g x) = restrictLeftShift X g (f x) :=
   f.map_leftShift' g x
 
+@[nolint defsWithUnderscore]
 instance instMonoidEndSubshift (X : MulSubshift A G) : Monoid (EndSubshift X) where
   one := ⟨id, continuous_id, fun _ _ ↦ rfl⟩
   mul f₁ f₂ := ⟨f₁ ∘ f₂, f₁.continuous_toFun.comp f₂.continuous_toFun, fun g x ↦ by
@@ -106,7 +110,7 @@ instance instMonoidEndSubshift (X : MulSubshift A G) : Monoid (EndSubshift X) wh
 
 /-- Evaluation of `1 : EndSubshift X`. -/
 @[simp]
-theorem EndSubshift.one_apply {X : MulSubshift A G} (x : X) : (1 : EndSubshift X) x = x := (rfl)
+theorem EndSubshift.one_apply {X : MulSubshift A G} (x : X) : (1 : EndSubshift X) x = x := rfl
 
 /-- Evaluation of `f₁ * f₂` in `EndSubshift X`. -/
 @[simp]
@@ -138,6 +142,7 @@ theorem thm_curtis_lyndon_hedlund [DiscreteTopology A] [Finite A] [DiscreteTopol
     congr 1; funext f; simp
 
 /-- Subgroup of `X ≃ₜ X` consisting of `G`-equivariant self-homeomorphisms of `X`. -/
+@[nolint defsWithUnderscore]
 def autSubshiftSubgroup (X : MulSubshift A G) : Subgroup (X ≃ₜ X) where
   carrier := {e | ∀ (g : G) (x : X), e (restrictLeftShift X g x) = restrictLeftShift X g (e x)}
   one_mem' _ _ := rfl
@@ -152,6 +157,7 @@ def autSubshiftSubgroup (X : MulSubshift A G) : Subgroup (X ≃ₜ X) where
 
 /-- Automorphism group `Aut(X)` of all continuous `G`-equivariant self-homeomorphisms of `X` under
 composition. -/
+@[nolint defsWithUnderscore]
 abbrev AutSubshift (X : MulSubshift A G) : Type _ := ↥(autSubshiftSubgroup X)
 
 /-- Membership in `autSubshiftSubgroup X`. -/
@@ -162,6 +168,7 @@ theorem mem_autSubshiftSubgroup_iff {X : MulSubshift A G} {e : X ≃ₜ X} :
 
 /-- Construct an element of `AutSubshift X` from a homeomorphism `e : X ≃ₜ X` commuting with
 `restrictLeftShift X g`. -/
+@[nolint defsWithUnderscore]
 def AutSubshift.mkOfHomeomorph {X : MulSubshift A G} (e : X ≃ₜ X)
     (he : ∀ (g : G) (x : X), e (restrictLeftShift X g x) = restrictLeftShift X g (e x)) :
     AutSubshift X :=
@@ -214,6 +221,7 @@ theorem AutSubshift.ext {X : MulSubshift A G} {e₁ e₂ : AutSubshift X}
   Subtype.ext (Homeomorph.ext h)
 
 /-- Bijection between `AutSubshift X` and `MulSubshiftEquiv X X`. -/
+@[nolint defsWithUnderscore]
 def AutSubshift.equivMulSubshiftEquiv (X : MulSubshift A G) :
     AutSubshift X ≃ MulSubshiftEquiv X X where
   toFun e := ⟨e.1, fun g x ↦ e.map_restrictShift g x⟩
@@ -225,6 +233,7 @@ def AutSubshift.equivMulSubshiftEquiv (X : MulSubshift A G) :
 
 /-- Canonical group isomorphism between `AutSubshift (⊤ : MulSubshift A G)` and upstream
 `MulFullShiftAut A G`. -/
+@[nolint defsWithUnderscore]
 def autFullShiftMulEquiv :
     AutSubshift (⊤ : MulSubshift A G) ≃* MulFullShiftAut A G where
   toFun e := MulFullShiftAut.ofSubshiftEquiv (AutSubshift.equivMulSubshiftEquiv ⊤ e)
@@ -235,6 +244,7 @@ def autFullShiftMulEquiv :
 
 /-- Topological conjugacy `MulSubshiftEquiv X Y` induces a group isomorphism
 `AutSubshift X ≃* AutSubshift Y`. -/
+@[nolint defsWithUnderscore]
 def MulSubshiftEquiv.autMulEquiv {X : MulSubshift A G} {Y : MulSubshift B G}
     (c : MulSubshiftEquiv X Y) : AutSubshift X ≃* AutSubshift Y where
   toFun e := ⟨c.toHomeomorph.symm.trans (e.1.trans c.toHomeomorph), fun g y ↦ by
@@ -257,6 +267,7 @@ def MulSubshiftEquiv.autMulEquiv {X : MulSubshift A G} {Y : MulSubshift B G}
 
 /-- Construct an element of `AutSubshift X` from a continuous `G`-equivariant bijection on `X`
 when `A` is compact `T2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def AutSubshift.ofContinuousBijective [CompactSpace A] [T2Space A]
     {X : MulSubshift A G} (φ : X → X) (hcont : Continuous φ)
     (hequiv : ∀ (g : G) (x : X), φ (restrictLeftShift X g x) = restrictLeftShift X g (φ x))
@@ -317,6 +328,7 @@ section RightShiftPure
 variable {A G : Type*} [Group G]
 
 /-- Right shift map `τ_g(x)(h) = x (h * g)` on `G → A`. -/
+@[nolint defsWithUnderscore]
 def rightShift (g : G) (x : G → A) : G → A := fun h ↦ x (h * g)
 
 /-- Definitional expansion of `rightShift`. -/
@@ -353,6 +365,7 @@ theorem continuous_rightShift (g : G) : Continuous (rightShift (A := A) g) :=
   continuous_pi fun h ↦ continuous_apply (h * g)
 
 /-- Right shift `τ_g` as an automorphism of the full shift `⊤ : MulSubshift A G`. -/
+@[nolint defsWithUnderscore]
 def rightShiftFullAut (g : G) : AutSubshift (⊤ : MulSubshift A G) :=
   ⟨{ toFun := fun x ↦ ⟨rightShift g x.1, MulSubshift.mem_top _⟩
      invFun := fun x ↦ ⟨rightShift g⁻¹ x.1, MulSubshift.mem_top _⟩
@@ -375,6 +388,7 @@ theorem coe_rightShiftFullAut (g : G) (x : (⊤ : MulSubshift A G)) :
     ((rightShiftFullAut g).1 x : G → A) = rightShift g x.1 := (rfl)
 
 /-- Group homomorphism `g ↦ τ_g` from `G` into `AutSubshift (⊤ : MulSubshift A G)`. -/
+@[nolint defsWithUnderscore]
 def rightShiftHom : G →* AutSubshift (⊤ : MulSubshift A G) where
   toFun := rightShiftFullAut
   map_one' := AutSubshift.ext fun _ ↦ Subtype.ext (rightShift_one _)
@@ -417,6 +431,7 @@ theorem rightShift_eq_leftShift_inv_of_mem_center_quotient {X : MulSubshift A G}
   simpa [mul_inv_rev, mul_assoc] using heval
 
 /-- Automorphism of `X` induced by `g : G` when `g mod Fix(X) ∈ Z(G / Fix(X))`. -/
+@[nolint defsWithUnderscore]
 def centralRightShiftAut (X : MulSubshift A G) (g : G)
     (hg : (QuotientGroup.mk' (fixSubgroup X)) g ∈ Subgroup.center (G ⧸ fixSubgroup X)) :
     AutSubshift X :=
@@ -456,6 +471,7 @@ theorem centralRightShiftAut_mem_center (X : MulSubshift A G) (g : G)
     exact (rightShift_eq_leftShift_inv_of_mem_center_quotient hg x.2).symm
 
 /-- Canonical homomorphism from `Z(G / Fix(X))` into `Z(Aut(X))` sending `g Fix(X)` to `τ_g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def centerQuotShiftHom (X : MulSubshift A G) :
     Subgroup.center (G ⧸ fixSubgroup X) →* Subgroup.center (AutSubshift X) where
   toFun z :=
@@ -552,6 +568,7 @@ section ResidualFiniteness
 variable {A G : Type*} [TopologicalSpace A] [Group G]
 
 /-- A point `x : X` has finite `G`-orbit if `{g x | g ∈ G}` is finite. -/
+@[nolint defsWithUnderscore]
 def hasFiniteOrbit (X : MulSubshift A G) (x : X) : Prop :=
   (Set.range fun g : G ↦ restrictLeftShift X g x).Finite
 
@@ -560,6 +577,7 @@ theorem hasFiniteOrbit_def (X : MulSubshift A G) (x : X) :
     hasFiniteOrbit X x = (Set.range fun g : G ↦ restrictLeftShift X g x).Finite := (rfl)
 
 /-- Subset `Stab_H(X) = {x : X | ∀ h ∈ H, h x = x}` fixed by a subgroup `H ≤ G`. -/
+@[nolint defsWithUnderscore]
 def stabSubshift (X : MulSubshift A G) (H : Subgroup G) : Set X :=
   {x : X | ∀ h ∈ H, restrictLeftShift X h x = x}
 

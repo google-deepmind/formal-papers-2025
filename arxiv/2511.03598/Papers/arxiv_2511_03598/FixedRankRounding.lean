@@ -82,7 +82,7 @@ theorem econQRQ_submatrix_eq_thinQRQ {m : Type*} [Fintype m] {ℓ : ℕ} (S : Ma
   exact gen _ (Nat.min_eq_right hℓ) (Nat.min_le_left _ _) _ fun _ _ ↦ rfl
 
 /-- Intermediate bond-rank profile after `k` left-to-right orthogonal-projection steps. -/
-@[expose] def orthProjLRRank (n : Fin d → ℕ) (r ℓ : Fin (d + 1) → ℕ) :
+@[nolint defsWithUnderscore, expose] def orthProjLRRank (n : Fin d → ℕ) (r ℓ : Fin (d + 1) → ℕ) :
     (k : ℕ) → (hk : k = 0 ∨ k < d) → Fin (d + 1) → ℕ
   | 0, _ => r
   | k + 1, hk =>
@@ -93,7 +93,8 @@ theorem econQRQ_submatrix_eq_thinQRQ {m : Type*} [Fintype m] {ℓ : ℕ} (S : Ma
       updateBondRank rk k hlt (min mRows (ℓ ⟨k + 1, Nat.lt_succ_of_lt hlt⟩))
 
 /-- Output bond-rank profile after the complete left-to-right sweep over modes `0, …, d - 2`. -/
-@[expose] def orthProjLRSweepRank (n : Fin d → ℕ) (r ℓ : Fin (d + 1) → ℕ) : Fin (d + 1) → ℕ :=
+@[nolint defsWithUnderscore, expose] def orthProjLRSweepRank (n : Fin d → ℕ)
+    (r ℓ : Fin (d + 1) → ℕ) : Fin (d + 1) → ℕ :=
   orthProjLRRank n r ℓ (d - 1) (by omega)
 
 theorem orthProjLRSweepRank_def (n : Fin d → ℕ) (r ℓ : Fin (d + 1) → ℕ) :
@@ -187,6 +188,7 @@ theorem orthProjLRSweepRank_le (n : Fin d → ℕ) (r ℓ : Fin (d + 1) → ℕ)
   orthProjLRRank_le n r ℓ (d - 1) (by omega) j hj0 (by omega)
 
 /-- Intermediate TT decomposition after `k` steps of the left-to-right sketch-and-project sweep. -/
+@[nolint defsWithUnderscore]
 noncomputable def orthProjLRState (T : TTDecomposition d n r ℝ) (ℓ : Fin (d + 1) → ℕ)
     (G : ∀ (m : ℕ) (hm : m + 1 < d),
       Matrix (Fin (r ⟨m + 1, Nat.lt_succ_of_lt hm⟩))
@@ -202,6 +204,7 @@ noncomputable def orthProjLRState (T : TTDecomposition d n r ℝ) (ℓ : Fin (d 
       orthProjLRStep Y k hlt _ (econQRQ S)
 
 /-- Vertical unfolding `V(Y_m)` at step `m` reindexed on the right to the input rank `r_{m+1}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orthProjLRVertUnfold (T : TTDecomposition d n r ℝ) (ℓ : Fin (d + 1) → ℕ)
     (G : ∀ (m : ℕ) (hm : m + 1 < d),
       Matrix (Fin (r ⟨m + 1, Nat.lt_succ_of_lt hm⟩))
@@ -239,6 +242,7 @@ theorem orthProjLRVertUnfold_def (T : TTDecomposition d n r ℝ) (ℓ : Fin (d +
   rfl
 
 /-- Mode-`m` sketch matrix `S_m = V(Y_m) * G_m` in the left-to-right sweep. -/
+@[nolint defsWithUnderscore]
 noncomputable def orthProjLRSketch (T : TTDecomposition d n r ℝ) (ℓ : Fin (d + 1) → ℕ)
     (G : ∀ (m : ℕ) (hm : m + 1 < d),
       Matrix (Fin (r ⟨m + 1, Nat.lt_succ_of_lt hm⟩))
@@ -258,6 +262,7 @@ theorem orthProjLRSketch_def (T : TTDecomposition d n r ℝ) (ℓ : Fin (d + 1) 
     orthProjLRSketch T ℓ G m hm = orthProjLRVertUnfold T ℓ G m hm * G m hm := by rfl
 
 /-- Orthonormal basis `Q_m = econQRQ S_m` computed at step `m` of the left-to-right sweep. -/
+@[nolint defsWithUnderscore]
 noncomputable def orthProjLRBasis (T : TTDecomposition d n r ℝ) (ℓ : Fin (d + 1) → ℕ)
     (G : ∀ (m : ℕ) (hm : m + 1 < d),
       Matrix (Fin (r ⟨m + 1, Nat.lt_succ_of_lt hm⟩))
@@ -280,6 +285,7 @@ theorem orthProjLRBasis_def (T : TTDecomposition d n r ℝ) (ℓ : Fin (d + 1) �
     orthProjLRBasis T ℓ G m hm = econQRQ (orthProjLRSketch T ℓ G m hm) := by rfl
 
 /-- Complete left-to-right orthogonal-projection TT sweep across modes `0, …, d - 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def orthProjLRSweep (T : TTDecomposition d n r ℝ) (ℓ : Fin (d + 1) → ℕ)
     (G : ∀ (m : ℕ) (hm : m + 1 < d),
       Matrix (Fin (r ⟨m + 1, Nat.lt_succ_of_lt hm⟩))
@@ -556,6 +562,7 @@ section FixedRankKRP
 variable {d : ℕ} {n : Fin d → ℕ} {r ℓ : Fin (d + 1) → ℕ}
 
 /-- Leading `k` columns `M(:, 1:k)` of a `w`-column matrix (`k ≤ w`). -/
+@[nolint defsWithUnderscore]
 def takeCols {α R : Type*} {w k : ℕ} (hk : k ≤ w) (M : Matrix α (Fin w) R) :
     Matrix α (Fin k) R :=
   M.submatrix id (Fin.castLE hk)
@@ -584,6 +591,7 @@ theorem takeCols_krpPartialContractionsRL_eq_mul_suffixKRP {R : Type*} [CommSemi
     submatrix_mul_right, ← takeCols_def, takeCols_suffixKRP]
 
 /-- Maximum interior target bond rank `max_{1 ≤ k ≤ d - 1} ℓ_k`. -/
+@[nolint defsWithUnderscore]
 def maxTargetRank (d : ℕ) (ℓ : Fin (d + 1) → ℕ) : ℕ :=
   (Finset.univ.filter fun j : Fin (d + 1) ↦ 0 < j.1 ∧ j.1 < d).sup ℓ
 
@@ -598,6 +606,7 @@ theorem le_maxTargetRank (ℓ : Fin (d + 1) → ℕ) (m : ℕ) (hm : m + 1 < d) 
 
 /-- Local right-sketch matrix `W_{m+1}(:, 1:ℓ_{m+1})` used at mode `m` of KRP fixed-rank
 TT-rounding. -/
+@[nolint defsWithUnderscore]
 def randOrthKRPLocalSketch (T : TTDecomposition d n r ℝ) (ℓ : Fin (d + 1) → ℕ) {w : ℕ}
     (Ω : (j : Fin d) → Matrix (Fin (n j)) (Fin w) ℝ)
     (hℓ : ∀ (m : ℕ) (hm : m + 1 < d), ℓ ⟨m + 1, Nat.lt_succ_of_lt hm⟩ ≤ w)
@@ -614,6 +623,7 @@ theorem randOrthKRPLocalSketch_def (T : TTDecomposition d n r ℝ) (ℓ : Fin (d
 
 /-- Fixed-rank KRP randomized TT-rounding: right-to-left KRP partial contractions followed by a
 left-to-right thin/economy QR projection sweep. -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingRandOrthKRP (T : TTDecomposition d n r ℝ) (ℓ : Fin (d + 1) → ℕ)
     {w : ℕ} (Ω : (j : Fin d) → Matrix (Fin (n j)) (Fin w) ℝ)
     (hℓ : ∀ (m : ℕ) (hm : m + 1 < d), ℓ ⟨m + 1, Nat.lt_succ_of_lt hm⟩ ≤ w) :
@@ -704,6 +714,7 @@ theorem eval_ttRoundingRandOrthKRP_eq_of_colRange_le [NeZero (r 0)] [NeZero (r (
 
 /-- Total leading-term flop count `C_{\mathrm{FixRank}}` of fixed-rank KRP TT-rounding under
 uniform mode size `n`, input rank `r`, and target rank `ℓ`. -/
+@[nolint defsWithUnderscore]
 def fixRankFlops (d n r ℓ : ℕ) : ℕ :=
   partContLeadingFlops d 2 n r ℓ + 2 * (d - 2) * n * ℓ * r ^ 2 +
     4 * (d - 2) * n * ℓ ^ 2 * r + 4 * (d - 1) * n * ℓ ^ 3 + 4 * n * ℓ * r
@@ -772,17 +783,20 @@ theorem fixRankFlops_isBigO {n r ℓ : ℕ} (hr : 1 ≤ r) (hℓ : ℓ ≤ r) :
 
 /-- Random numbers generated by Orthogonalize-then-Randomize: `d - 1` sketch matrices of size
 `r × ℓ`. -/
+@[nolint defsWithUnderscore]
 def orthRandRNGs (d r ℓ : ℕ) : ℕ := (d - 1) * r * ℓ
 theorem orthRandRNGs_def (d r ℓ : ℕ) : orthRandRNGs d r ℓ = (d - 1) * r * ℓ := by rfl
 
 /-- Random numbers generated by Randomize-then-Orthogonalize: boundary cores `1 × n × ℓ` and
 `ℓ × n × 1` plus `d - 2` interior cores `ℓ × n × ℓ`. -/
+@[nolint defsWithUnderscore]
 def randOrthRNGs (d n ℓ : ℕ) : ℕ := 2 * n * ℓ + (d - 2) * n * ℓ ^ 2
 theorem randOrthRNGs_def (d n ℓ : ℕ) :
     randOrthRNGs d n ℓ = 2 * n * ℓ + (d - 2) * n * ℓ ^ 2 := by rfl
 
 /-- Random numbers generated by KRP fixed-rank TT-rounding: `d - 1` factor matrices `Ω_2, …, Ω_d`
 of size `n × ℓ`. -/
+@[nolint defsWithUnderscore]
 def randOrthKRPRNGs (d n ℓ : ℕ) : ℕ := (d - 1) * n * ℓ
 theorem randOrthKRPRNGs_def (d n ℓ : ℕ) : randOrthKRPRNGs d n ℓ = (d - 1) * n * ℓ := by rfl
 

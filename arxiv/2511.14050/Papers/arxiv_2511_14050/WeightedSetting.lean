@@ -34,10 +34,10 @@ Section 2 and early Section 3 preliminaries from
    $S$-identity.
 2. **Weighted Lipschitz, cocoercivity, and strong monotonicity**: `IsMetricLipschitz`,
    `IsMetricCocoercive`, `IsSetMetricStronglyMonotone`, and `IsMetricOperatorStronglyMonotone`.
-3. **Section 2 lemmas & Section 3 standing assumptions (`\label{assumption1}`, Prop. 3.1)**:
-   Morin's three-point cocoercivity lemma, weak-strong demiclosedness
-   (`\label{lem3}`, delegating to `IsMaximalMonotone.mem_of_tendsto_toWeakSpace_of_tendsto`),
-   weighted Opial weak convergence without Fejér monotonicity,
+3. **Section 2 lemmas & Section 3 standing assumptions (Assumption 3.1, Prop. 3.1)**:
+   Morin's three-point cocoercivity lemma (Lemma 2.1), weak-strong demiclosedness
+   (Lemma 2.2, delegating to `IsMaximalMonotone.mem_of_tendsto_toWeakSpace_of_tendsto`),
+   weighted Opial weak convergence without Fejér monotonicity (Lemma 2.3),
    `ThreeOperatorAssumption`, `MomentumKernelAssumption`, Proposition 3.1 (kernel Lipschitzness,
    maximal monotonicity, and strong monotonicity), and existence/uniqueness of the warped
    resolvent $(M_k + A)^{-1}$.
@@ -47,12 +47,12 @@ Section 2 and early Section 3 preliminaries from
 - `momentum.tex:158-174`: `metricInv`, `isMetricOperator_metricInv`,
   `abs_inner_le_metricNormInv`, `two_mul_inner_metric_sub_eq`.
 - `momentum.tex:210-225`: `IsMetricLipschitz`, `IsMetricCocoercive`.
-- `momentum.tex:226-231`: `IsMetricCocoercive.three_point_le`.
-- `momentum.tex:233-235`:
+- `momentum.tex:226-231` (Lemma 2.1): `IsMetricCocoercive.three_point_le`.
+- `momentum.tex:233-235` (Lemma 2.2):
   `IsMaximalMonotone.mem_of_tendsto_toWeakSpace_of_tendsto`.
-- `momentum.tex:236-244`:
+- `momentum.tex:236-244` (Lemma 2.3):
   `existsUnique_mem_and_tendsto_toWeakSpace_metricOpial`.
-- `momentum.tex:249-271` (`\label{assumption1}`, Prop. 3.1): `ThreeOperatorAssumption`,
+- `momentum.tex:249-271` (Assumption 3.1, Prop. 3.1): `ThreeOperatorAssumption`,
   `MomentumKernelAssumption`, `MomentumKernelAssumption.isMetricLipschitz_kernel`,
   `MomentumKernelAssumption.isMaximalMonotone_kernel`,
   `MomentumKernelAssumption.isMetricOperatorStronglyMonotone_kernel`,
@@ -90,7 +90,8 @@ theorem two_mul_inner_metric_sub_eq {S : H →L[ℝ] H} {lMin lMax : ℝ}
 /-- A set-valued operator $A : H \to 2^H$ is *$\rho$-strongly monotone w.r.t. $S$* if
 $\langle u - v, x - y \rangle \ge \rho \|x - y\|_S^2$ for all $(x, u), (y, v) \in \mathrm{gra}(A)$.
 -/
-@[expose] def IsSetMetricStronglyMonotone {S : H →L[ℝ] H} {lMin lMax : ℝ}
+@[nolint defsWithUnderscore, expose]
+def IsSetMetricStronglyMonotone {S : H →L[ℝ] H} {lMin lMax : ℝ}
     (_hS : IsMetricOperator S lMin lMax) (ρ : ℝ) (A : H → Set H) : Prop :=
   ∀ ⦃x y u v : H⦄, u ∈ A x → v ∈ A y → ρ * metricNorm S (x - y) ^ 2 ≤ ⟪u - v, x - y⟫_ℝ
 
@@ -108,7 +109,8 @@ theorem isSetMetricStronglyMonotone_iff {S : H →L[ℝ] H} {lMin lMax : ℝ}
 
 /-- A single-valued operator $T : H \to H$ is *$\rho$-strongly monotone w.r.t. $S$* if
 $\langle Tx - Ty, x - y \rangle \ge \rho \|x - y\|_S^2$ for all $x, y \in H$. -/
-@[expose] def IsMetricOperatorStronglyMonotone {S : H →L[ℝ] H} {lMin lMax : ℝ}
+@[nolint defsWithUnderscore, expose]
+def IsMetricOperatorStronglyMonotone {S : H →L[ℝ] H} {lMin lMax : ℝ}
     (_hS : IsMetricOperator S lMin lMax) (ρ : ℝ) (T : H → H) : Prop :=
   ∀ x y : H, ρ * metricNorm S (x - y) ^ 2 ≤ ⟪T x - T y, x - y⟫_ℝ
 
@@ -145,7 +147,8 @@ section MetricInverseGeometry
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
 /-- Continuous linear inverse $S^{-1}$ of a metric operator $S \in \mathcal{P}(\mathcal{H})$. -/
-@[expose] noncomputable def metricInv {S : H →L[ℝ] H} {lMin lMax : ℝ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def metricInv {S : H →L[ℝ] H} {lMin lMax : ℝ}
     (hS : IsMetricOperator S lMin lMax) : H →L[ℝ] H :=
   hS.toContinuousLinearEquiv.symm.toContinuousLinearMap
 
@@ -318,7 +321,8 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 
 /-- A single-valued operator $T : H \to H$ is *$L$-Lipschitz continuous w.r.t. $S$* if
 $\|Tx - Ty\|_{S^{-1}} \le L \|x - y\|_S$ for all $x, y \in H$. -/
-@[expose] def IsMetricLipschitz {S : H →L[ℝ] H} {lMin lMax : ℝ}
+@[nolint defsWithUnderscore, expose]
+def IsMetricLipschitz {S : H →L[ℝ] H} {lMin lMax : ℝ}
     (hS : IsMetricOperator S lMin lMax) (L : ℝ) (T : H → H) : Prop :=
   ∀ x y : H, metricNorm (metricInv hS) (T x - T y) ≤ L * metricNorm S (x - y)
 
@@ -366,7 +370,8 @@ theorem IsMetricLipschitz.lipschitzWith {S : H →L[ℝ] H} {lMin lMax : ℝ}
 
 /-- A single-valued operator $C : H \to H$ is *$\beta^{-1}$-cocoercive w.r.t. $S$* if
 $\langle Cx - Cy, x - y \rangle \ge \beta^{-1} \|Cx - Cy\|_{S^{-1}}^2$ for all $x, y \in H$. -/
-@[expose] def IsMetricCocoercive {S : H →L[ℝ] H} {lMin lMax : ℝ}
+@[nolint defsWithUnderscore, expose]
+def IsMetricCocoercive {S : H →L[ℝ] H} {lMin lMax : ℝ}
     (hS : IsMetricOperator S lMin lMax) (β : ℝ) (C : H → H) : Prop :=
   ∀ x y : H, β⁻¹ * metricNorm (metricInv hS) (C x - C y) ^ 2 ≤ ⟪C x - C y, x - y⟫_ℝ
 
@@ -409,9 +414,9 @@ theorem IsMetricCocoercive.isMetricLipschitz {S : H →L[ℝ] H} {lMin lMax : �
     rw [← mul_assoc, mul_inv_cancel₀ hβ.ne', one_mul] at h3
     exact h3
 
-/-- **Lemma 2.1 (`\label{lem0}`, Morin et al.)**: if $C$ is $\beta^{-1}$-cocoercive w.r.t. $S$
-($\beta > 0$), then $\langle Cx - Cy, z - y \rangle \ge -\frac{\beta}{4}\|z - x\|_S^2$ for all
-$x, y, z \in \mathcal{H}$. -/
+/-- **Lemma 2.1 (`momentum.tex:226-231`, Morin et al.)**: if $C$ is $\beta^{-1}$-cocoercive
+w.r.t. $S$ ($\beta > 0$), then $\langle Cx - Cy, z - y \rangle \ge -\frac{\beta}{4}\|z - x\|_S^2$
+for all $x, y, z \in \mathcal{H}$. -/
 theorem IsMetricCocoercive.three_point_le {S : H →L[ℝ] H} {lMin lMax : ℝ}
     {hS : IsMetricOperator S lMin lMax} {β : ℝ} (hβ : 0 < β) {C : H → H}
     (hC : IsMetricCocoercive hS β C) (x y z : H) :
@@ -483,7 +488,7 @@ theorem eq_of_tendsto_subseq_toWeakSpace_of_exists_tendsto_metricNorm
   rw [← metricNorm_sq hS] at hzero
   exact sub_eq_zero.mp ((metricNorm_eq_zero_iff hS).mp (sq_eq_zero_iff.mp hzero))
 
-/-- **Lemma 2.3 (`\label{lem1}`, weighted Opial lemma without Fejér monotonicity)**:
+/-- **Lemma 2.3 (`momentum.tex:236-244`, weighted Opial lemma without Fejér monotonicity)**:
 let $D \subseteq H$ be nonempty, and assume that for every $z \in D$, $\lim_k \|x_k - z\|_S$
 exists, and every weak sequential cluster point of $\{x_k\}$ lies in $D$. Then $\{x_k\}$
 converges weakly to a unique $x^* \in D$. -/
@@ -533,7 +538,7 @@ section Section3AssumptionsAndProp31
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- **Assumption 3.1 (i)–(iv) (`\label{assumption1}`, operator hypotheses)**:
+/-- **Assumption 3.1 (i)–(iv) (`momentum.tex:249-268`, operator hypotheses)**:
 $A : H \to 2^H$ maximally monotone, $B : H \to H$ monotone and $\mu$-Lipschitz w.r.t. $S$,
 $C : H \to H$ $\beta^{-1}$-cocoercive w.r.t. $S$ ($\beta > 0$), and
 $\mathrm{zer}(A + B + C) \ne \emptyset$. -/
@@ -548,7 +553,7 @@ structure ThreeOperatorAssumption
   cocoercive_C : IsMetricCocoercive hS β C
   nonempty_zer : (zeroSet (opAdd A (ofFun fun x ↦ B x + C x))).Nonempty
 
-/-- **Assumption 3.1 (v) (`\label{assumption1}`, kernel hypotheses)**:
+/-- **Assumption 3.1 (v) (`momentum.tex:266`, kernel hypotheses)**:
 $\gamma_k M_k - S$ is $L_k$-Lipschitz w.r.t. $S$ with $L_k \in [0, 1)$ and
 $\gamma_k \ge \gamma > 0$. -/
 structure MomentumKernelAssumption
@@ -729,7 +734,8 @@ end Section3AssumptionsAndProp31
 section SequenceHelpers
 
 /-- Predecessor indexing helper matching $x_{-1}, x_0, x_1, \dots$ while keeping `ℕ` indexing. -/
-@[expose] def seqPrev {α : Type*} (xPrev₀ : α) (x : ℕ → α) : ℕ → α
+@[nolint defsWithUnderscore, expose]
+def seqPrev {α : Type*} (xPrev₀ : α) (x : ℕ → α) : ℕ → α
   | 0 => xPrev₀
   | k + 1 => x k
 

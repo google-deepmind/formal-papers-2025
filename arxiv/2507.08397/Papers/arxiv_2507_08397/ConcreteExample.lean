@@ -19,7 +19,7 @@ public import Papers.arxiv_2507_08397.FeatureSpaceDecomposition
 
 This module formalizes Section 4.5 (`Paper-AMC2025-nbvan-v6.tex`, lines 1001–1063) of
 Bich Van Nguyen and Nguyen Cao Manh Thang, *"Representation Theory of $UT_3(\mathbb{F}_3)$ and its
-Applications to Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397`).
+Applications to Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397v1`).
 
 Section 4.5 evaluates the scalar group convolution of the constant feature map $f \equiv 1$ on
 $\mathrm{UT}_3(\mathbb{F}_3)$ against the non-trivial character $\chi_{\rho_{(1,0)}}$ (giving
@@ -33,11 +33,13 @@ representation `leftTranslationRep`.
   `ut3ScalarConv_def`, `ut3ScalarConv_apply`, `ut3ScalarConv_leftTranslationRep`: constant
   feature map $f \equiv 1$ and left-equivariant scalar group convolution on
   $\mathrm{UT}_3(\mathbb{F}_3)$.
-* `ut3ScalarConv_const_oneDimChar_eq_zero`, `ut3ScalarConv_const_oneDimChar_one_zero_at_one`,
+* `character_ut3OneDimRep_one_zero_ut3_coord_invariant`,
+  `ut3ScalarConv_const_oneDimChar_eq_zero`, `ut3ScalarConv_const_oneDimChar_one_zero_at_one`,
   `ut3ScalarConv_const_trivialChar`, `ut3ScalarConv_const_trivialChar_at_one`,
   `ut3ScalarConv_const_threeDimChar`, `ut3ScalarConv_const_eq_card_mul_hermitianCharPairing`:
-  vanishing for $\chi_{\rho_{(1,0)}}$ (and all non-trivial irreducible characters), evaluation to
-  $27$ for the trivial character, and identification with the Hermitian character inner product.
+  invariance under $(b, c)$ coordinate transposition, vanishing for $\chi_{\rho_{(1,0)}}$ (and
+  all non-trivial irreducible characters), evaluation to $27$ for the trivial character, and
+  identification with the Hermitian character inner product.
 * `ut3IsotypicProj`, `ut3IsotypicProj_def`, `ut3IsotypicProj_apply`, `ut3IsotypicProj_zero_const`,
   `ut3IsotypicProj_of_ne_zero_const`, `ut3IsotypicProj_comp_eq_ite`, `sum_ut3IsotypicProj_eq_id`:
   mutually orthogonal idempotent isotypic projection operators decomposing the regular
@@ -46,6 +48,7 @@ representation `leftTranslationRep`.
 ## Source correspondence
 
 * **§4.5 (`Paper-AMC2025-nbvan-v6.tex`, lines 1001–1063)**: `ut3ConstFeature`, `ut3ScalarConv`,
+  `character_ut3OneDimRep_one_zero_ut3_coord_invariant`,
   `ut3ScalarConv_const_oneDimChar_one_zero_at_one`, `ut3ScalarConv_const_oneDimChar_eq_zero`,
   `ut3ScalarConv_const_trivialChar_at_one`, `ut3ScalarConv_const_eq_card_mul_hermitianCharPairing`,
   `ut3IsotypicProj`, `ut3IsotypicProj_zero_const`, `ut3IsotypicProj_of_ne_zero_const`,
@@ -53,10 +56,15 @@ representation `leftTranslationRep`.
 
 ## Formalization Notes
 
-None.
+* **Upper-unitriangular coordinate convention in §4.5 (`Paper-AMC2025-nbvan-v6.tex`, line 1007)**:
+  Section 3.3.1 (line 596) defines $g(a, b, c)$ with $(0, 1)$-entry $a$, $(0, 2)$-entry $b$, and
+  $(1, 2)$-entry $c$, whereas Section 4.5 (line 1007) displays $b$ and $c$ transposed. This
+  module uniformly uses `ut3 a b c` from Section 3.3.1; because $(0, 1)$-entry $a$ is unchanged
+  under swapping $b$ and $c$, $\chi_{\rho_{(1, 0)}}(g(a, b, c)) = \omega^a$ and all Section 4.5
+  convolutions are invariant (`character_ut3OneDimRep_one_zero_ut3_coord_invariant`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_08397
 
@@ -67,6 +75,7 @@ open Subgroup Representation
 section ConcreteConvolutionExample
 
 /-- The constant complex feature map `f(g) = 1` on $\mathrm{UT}_3(\mathbb{F}_3)$. -/
+@[nolint defsWithUnderscore]
 def ut3ConstFeature : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3) → ℂ := fun _ ↦ 1
 
 /-- Defining formula for `ut3ConstFeature`. -/
@@ -79,6 +88,7 @@ theorem ut3ConstFeature_apply (g : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod
 
 /-- Scalar group convolution `(f ★ ψ)(g) = ∑_{h ∈ G} f(h) ψ(g⁻¹ h)` on
 $\mathrm{UT}_3(\mathbb{F}_3)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3ScalarConv
     (f ψ : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3) → ℂ)
     (g : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)) : ℂ :=
@@ -153,6 +163,13 @@ theorem ut3ScalarConv_const_oneDimChar_eq_zero {r s : ZMod 3} (hrs : (r, s) ≠ 
     have hs : s ≠ 0 := fun hs0 ↦ hrs (Prod.ext hr hs0)
     refine Finset.sum_eq_zero fun a _ ↦ Finset.sum_eq_zero fun b _ ↦ ?_
     rw [← Finset.mul_sum, sum_zmod3_omega_pow_mul hs, mul_zero]
+
+/-- Invariance of $\chi_{\rho_{(1, 0)}}$ under transposing the $(0, 2)$- and $(1, 2)$-entries `b`
+and `c`: both `ut3 a b c` (§3.3.1) and `ut3 a c b` (§4.5) yield `cubeRootOmega ^ a.val`. -/
+theorem character_ut3OneDimRep_one_zero_ut3_coord_invariant (a b c : ZMod 3) :
+    (ut3OneDimRep 1 0).character (ut3 a b c) = cubeRootOmega ^ a.val ∧
+      (ut3OneDimRep 1 0).character (ut3 a c b) = cubeRootOmega ^ a.val := by
+  simp [character_ut3OneDimRep_ut3]
 
 /-- **Concrete vanishing example (§4.5)**: convolving `f ≡ 1` with the non-trivial character
 $\chi_{\rho_{(1, 0)}}(g(a, b, c)) = \exp(2 \pi i a / 3)$ evaluates to `0` at the identity. -/
@@ -253,6 +270,7 @@ private lemma sub_eight_sub_ne_zero :
 /-- The `j`-th isotypic projection operator on the regular representation `leftTranslationRep` of
 $\mathrm{UT}_3(\mathbb{F}_3)$, defined by character convolution
 `(P_j f)(g) = (d_j / 27) * ∑_{h ∈ G} f(h) χ_j(h⁻¹ g)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3IsotypicProj (j : Fin 11) :
     IntertwiningMap
       (leftTranslationRep ℂ (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)) ℂ)
@@ -267,12 +285,7 @@ noncomputable def ut3IsotypicProj (j : Fin 11) :
     simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, mul_assoc, ← Finset.mul_sum]
     ring
   isIntertwining' u := LinearMap.ext fun f ↦ funext fun g ↦ by
-    change ((ut3IrrepDim j : ℂ) / 27) *
-        (∑ h : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3),
-          f (u⁻¹ * h) * (ut3Irrep j).character (h⁻¹ * g)) =
-      ((ut3IrrepDim j : ℂ) / 27) *
-        (∑ h : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3),
-          f h * (ut3Irrep j).character (h⁻¹ * (u⁻¹ * g)))
+    simp only [LinearMap.comp_apply, LinearMap.coe_mk, AddHom.coe_mk, leftTranslationRep_apply]
     apply congrArg (((ut3IrrepDim j : ℂ) / 27) * ·)
     refine Fintype.sum_equiv (_root_.Equiv.mulLeft u⁻¹) _ _ fun h ↦ ?_
     simp [mul_assoc]

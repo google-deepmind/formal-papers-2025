@@ -4,7 +4,7 @@
 
 Reference version: Yuri Bazlov, Runyang Chen, *"Quantum Segre maps via cocycle twists"*, `arXiv:2501.08942v1` (compiled source `Segre_maps_via_twists.tex`, lines 1–902).
 
-### 1. Lemma 3.7 (`\label{lem:twisted_tensor_product}`, Section 3.3, lines 653–660)
+### 1. Lemma 3.7 (Section 3.3, `Segre_maps_via_twists.tex:653–660`)
 
 #### Note
 
@@ -34,7 +34,7 @@ $$(b \otimes 1_C) * (1_B \otimes c) = b \otimes c \qquad \text{for all } b \in B
 - **Source**: https://arxiv.org/abs/2501.08942 (`arXiv:2501.08942v1`); arXiv math.QA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
@@ -43,14 +43,13 @@ This directory contains a formalization in Lean 4 of Yuri Bazlov and Runyang Che
 All algebraic constructions are built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 - `GradedAlgHom` (`→ₐᵍ[F]`) and `GradedAlgEquiv` (`≃ₐᵍ[F]`) from `PaperLib.RingTheory.GradedAlgebra.Equiv`;
 - `DirectSum.IsInternal.tensorProduct` from `TauCeti.LinearAlgebra.TensorProduct.Decomposition`;
-- `Matrix.IsMultAntisymmetric` and `QuantumAffineSpace` from `PaperLib.QuantumGroups.QuantumAffineSpace.Basic`;
+- `Matrix.IsMultAntisymmetric` and `QuantumAffineSpace` from `PaperLib.Algebra.QuantumGroup.QuantumAffineSpace.Basic`;
 - `MvPolynomial`, `FreeAlgebra`, `TwoSidedIdeal`, `Matrix.kronecker` (`⊗ₖ`), and `QuotientGroup` from `Mathlib`.
 
 ## Module Map
 
 | Module | Paper Sections | Key Declarations |
 |---|---|---|
-| `Papers/arxiv_2501_08942.lean` | Umbrella | Re-exports all seven modules |
 | `Papers/arxiv_2501_08942/MonoidCohomology.lean` | §2.1–§2.3, Def. 3.4 | `MonoidTwoCocycle`, `MonoidSecondCohomology`, `IsFactorizable`, `BimultPairing`, `yamazakiMap_surjective` (Prop. 2.3), `yamazakiCohomologyEquiv` (Thm. 2.4), `isFactorizable_iff_yamazakiPairing_eq_one` (Cor. 2.5), `AntisymPairing`, `IsAbelianCocycle`, `abelianCohomologyProdEquiv` (Lem. 2.7) |
 | `Papers/arxiv_2501_08942/FreeAbelianCohomology.lean` | §2.4 | `FreeAbMonoid`, `abelianCohomologySubgroup_freeAbMonoid_eq_bot` (Lem. 2.8), `antisymCohomologyEquiv` (Prop. 2.9), `MultAntisymMatrix`, `matrixCocycle`, `existsUnique_bimult_upper_cocycle_in_class`, `matrixToCohomologyEquiv` (Thm. 2.10), `multAntisymBlockEquiv`, `isFactorizable_iff_corresponding_matrix_block_eq_one` (Cor. 2.11) |
 | `Papers/arxiv_2501_08942/GradedTwists.lean` | §3.1–§3.2 | `CocycleTwist` (Def. 3.1), `coboundaryGradedAlgEquiv` (Lem. 3.2), `twistGradedAlgHom` (Lem. 3.3), `IsGradeCompatible`, `twistCompatibleAlgHom` (Lem. 3.5) |

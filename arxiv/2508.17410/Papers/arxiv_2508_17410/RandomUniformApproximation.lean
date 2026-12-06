@@ -35,9 +35,11 @@ under standard Lean axioms.
    $$\sup_{x \in X} |F_N(x) - f(x)| \le
      C \sqrt{\frac{2 \ln(2 M) + 2 \ln(1 / \delta)}{N}} + 2 C L_k \varepsilon.$$
 2. **Volumetric covering and explicit uniform rates on Euclidean balls**: For
-   $X \subseteq \overline{B}_{\mathbb{R}^d}(0, D)$,
+   $X \subseteq \overline{B}_{\mathbb{R}^d}(x_0, D)$,
    $\mathcal{N}(\varepsilon, X) \le (3 D / \varepsilon)^d$,
-   yielding both $\varepsilon$-dependent and $\varepsilon$-free non-asymptotic uniform rates.
+   yielding an $\varepsilon$-dependent rate as well as explicit $\varepsilon$-free rates at both
+   $\varepsilon = D / \sqrt{N}$ and the truncated heuristic scale
+   $\varepsilon^* = \min\big(D,\, \frac{1}{L_k}\sqrt{\frac{d}{N \ln N}}\big)$.
 3. **High-probability uniform approximation in $H_\rho$**: Combining continuous-coefficient density
    with uniform concentration yields arbitrary-accuracy high-probability uniform approximation for
    every $f \in H_\rho$.
@@ -50,8 +52,9 @@ under standard Lean axioms.
   concentration on compact sets.
 * `Papers.arxiv_2508_17410.coveringNumber_euclidean_closedBall_le`,
   `Papers.arxiv_2508_17410.randomNetwork_uniform_prob_ge_of_subset_closedBall`,
-  `Papers.arxiv_2508_17410.randomNetwork_uniform_rate_of_subset_closedBall`: volumetric covering
-  bound and explicit uniform rates on Euclidean balls.
+  `Papers.arxiv_2508_17410.randomNetwork_uniform_rate_of_subset_closedBall`,
+  `Papers.arxiv_2508_17410.randomNetwork_uniform_rate_heuristic_of_subset_closedBall`:
+  volumetric covering bound and explicit uniform rates on Euclidean balls.
 * `Papers.arxiv_2508_17410.randomNetwork_uniform_approx_mem_integralClass`,
   `Papers.arxiv_2508_17410.randomNetwork_uniform_approx_mem_integralClass_le`: high-probability
   uniform approximation on compact sets for general $f \in H_\rho$.
@@ -62,14 +65,15 @@ under standard Lean axioms.
   - Theorem 11: `paramProductBall`, `randomNetwork_uniform_prob_ge`.
   - Corollary 12, Equation (3.8): `coveringNumber_euclidean_closedBall_le`,
     `randomNetwork_uniform_prob_ge_of_subset_closedBall`,
-    `randomNetwork_uniform_rate_of_subset_closedBall`.
+    `randomNetwork_uniform_rate_of_subset_closedBall`,
+    `randomNetwork_uniform_rate_heuristic_of_subset_closedBall`.
   - Corollary 13: `randomNetwork_uniform_approx_mem_integralClass`,
     `randomNetwork_uniform_approx_mem_integralClass_le`.
 -/
 
 namespace Papers.arxiv_2508_17410
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -95,6 +99,7 @@ private lemma measurable_meanKernel {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Unit product ball $\overline{B}_{\mathbb{R}^d}(0, 1) \times [-1, 1] \times [-1, 1]$ in
 `ParamSpace d`. -/
+@[expose, nolint defsWithUnderscore]
 def paramProductBall (d : ℕ) : Set (ParamSpace d) :=
   {z : ParamSpace d | ‖z.1‖ ≤ 1 ∧ |z.2.1| ≤ 1 ∧ |z.2.2| ≤ 1}
 
@@ -564,10 +569,12 @@ theorem randomNetwork_uniform_prob_ge {d N : ℕ} {Ω : Type*} [MeasurableSpace 
       exact hc_bdd z hz
     have hint_x : Integrable (fun z ↦ c z * ridgeAtom K z x) ρ :=
       (hc_memLp.integrable one_le_two).mul_bdd hatom_x.aestronglyMeasurable
-        (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact abs_meanKernel_le_one hk_bdd _ _)
+        (ae_of_all _ fun z ↦ by
+          rw [Real.norm_eq_abs]; exact abs_meanKernel_le_one hk_meas hk_bdd _ _)
     have hint_x₀ : Integrable (fun z ↦ c z * ridgeAtom K z x₀) ρ :=
       (hc_memLp.integrable one_le_two).mul_bdd hatom_x₀.aestronglyMeasurable
-        (ae_of_all _ fun z ↦ by rw [Real.norm_eq_abs]; exact abs_meanKernel_le_one hk_bdd _ _)
+        (ae_of_all _ fun z ↦ by
+          rw [Real.norm_eq_abs]; exact abs_meanKernel_le_one hk_meas hk_bdd _ _)
     have hK_lip : ∀ z ∈ paramProductBall d,
         |ridgeAtom K z x - ridgeAtom K z x₀| ≤ (Lk : ℝ) * ε := by
       intro z hz
@@ -645,18 +652,34 @@ theorem randomNetwork_uniform_prob_ge {d N : ℕ} {Ω : Type*} [MeasurableSpace 
     _ ≤ Q.real target := measureReal_mono hsub_target
 
 /-- **Volumetric covering bound on Euclidean balls**: for $D > 0$, $0 < \varepsilon \le D$, and
-$X \subseteq \overline{B}_{\mathbb{R}^d}(0, D)$, the internal $\varepsilon$-covering number
+$X \subseteq \overline{B}_{\mathbb{R}^d}(x_0, D)$, the internal $\varepsilon$-covering number
 satisfies $\mathcal{N}(\varepsilon, X) \le (3 D / \varepsilon)^d$. -/
 theorem coveringNumber_euclidean_closedBall_le {d : ℕ}
-    {X : Set (EuclideanSpace ℝ (Fin d))} {D : ℝ} (hD : 0 < D)
-    (hX : X ⊆ Metric.closedBall 0 D) {ε : ℝ} (hε : 0 < ε) (hεD : ε ≤ D) :
+    {X : Set (EuclideanSpace ℝ (Fin d))} {x₀ : EuclideanSpace ℝ (Fin d)} {D : ℝ} (hD : 0 < D)
+    (hX : X ⊆ Metric.closedBall x₀ D) {ε : ℝ} (hε : 0 < ε) (hεD : ε ≤ D) :
     ((Metric.coveringNumber ⟨ε, hε.le⟩ X).toNat : ℝ) ≤ (3 * D / ε) ^ d := by
   let εNN : ℝ≥0 := ⟨ε, hε.le⟩
-  have hcov := SoftplusNetwork.coveringNumber_le_of_subset_closedBall hD.le hX
+  let Y : Set (EuclideanSpace ℝ (Fin d)) := (fun x ↦ x - x₀) '' X
+  have hY : Y ⊆ Metric.closedBall 0 D := by
+    rintro _ ⟨x, hx, rfl⟩
+    simpa [Metric.mem_closedBall, dist_eq_norm] using hX hx
+  have hX_img : (fun y : EuclideanSpace ℝ (Fin d) ↦ y + x₀) '' Y = X := by
+    ext x
+    simp only [Y, Set.mem_image, exists_exists_and_eq_and, sub_add_cancel]
+    exact ⟨fun ⟨y, hy, hyx⟩ ↦ hyx ▸ hy, fun hx ↦ ⟨x, hx, rfl⟩⟩
+  have h_iso : Isometry (fun y : EuclideanSpace ℝ (Fin d) ↦ y + x₀) :=
+    Isometry.of_dist_eq fun y y' ↦ by simp [dist_eq_norm]
+  have hcov_shift : Metric.coveringNumber εNN X ≤ Metric.coveringNumber εNN Y := by
+    rw [← hX_img]
+    simpa using SoftplusNetwork.coveringNumber_image_le_of_lipschitzOnWith
+      (h_iso.lipschitzWith.lipschitzOnWith (s := Y)) εNN
+  have hcov_Y := SoftplusNetwork.coveringNumber_le_of_subset_closedBall hD.le hY
     (show (0 : ℝ≥0) < εNN from hε)
   have hfinrank : Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) = d :=
     finrank_euclideanSpace_fin
-  rw [hfinrank] at hcov
+  rw [hfinrank] at hcov_Y
+  have hcov : Metric.coveringNumber εNN X ≤ (Nat.floor ((2 * D / ε + 1) ^ d) : ℕ∞) :=
+    hcov_shift.trans hcov_Y
   have hlt : Metric.coveringNumber εNN X < ⊤ := hcov.trans_lt (WithTop.coe_lt_top _)
   have htoNat : (Metric.coveringNumber εNN X).toNat ≤ Nat.floor ((2 * D / ε + 1) ^ d) := by
     rw [← ENat.natCast_le_natCast, ENat.natCast_toNat hlt.ne]
@@ -673,15 +696,16 @@ theorem coveringNumber_euclidean_closedBall_le {d : ℕ}
     _ ≤ (3 * D / ε) ^ d := hpow
 
 /-- **Explicit non-asymptotic uniform rate on Euclidean balls**: when $X \subseteq
-\mathbb{R}^d$ is compact and contained in $\overline{B}_{\mathbb{R}^d}(0, D)$ with $D > 0$ and
+\mathbb{R}^d$ is compact and contained in $\overline{B}_{\mathbb{R}^d}(x_0, D)$ with $D > 0$ and
 $0 < \varepsilon \le D$, with $\rho^{\otimes N} \otimes P^{\otimes N}$-probability at least
 $1 - \delta$,
 $$\sup_{x \in X} |F_N(x) - f(x)| \le
   C \sqrt{\frac{2 d \ln(3 D / \varepsilon) + 2 \ln(2 / \delta)}{N}} + 2 C L_k \varepsilon.$$ -/
 theorem randomNetwork_uniform_prob_ge_of_subset_closedBall {d N : ℕ} {Ω : Type*}
     [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-    {X : Set (EuclideanSpace ℝ (Fin d))} (hX : IsCompact X) {D : ℝ} (hD : 0 < D)
-    (hXD : X ⊆ Metric.closedBall 0 D)
+    {X : Set (EuclideanSpace ℝ (Fin d))} (hX : IsCompact X)
+    {x₀ : EuclideanSpace ℝ (Fin d)} {D : ℝ} (hD : 0 < D)
+    (hXD : X ⊆ Metric.closedBall x₀ D)
     {k : Ω → ℝ → ℝ → ℝ} (hk_meas : Measurable (fun q : Ω × ℝ × ℝ ↦ k q.1 q.2.1 q.2.2))
     {Lk : ℝ≥0} (hk_lip : ∀ᵐ ω ∂P, ∀ t : ℝ, LipschitzWith Lk (fun s ↦ k ω s t))
     (hk_bdd : ∀ᵐ ω ∂P, ∀ s t : ℝ, |k ω s t| ≤ 1)
@@ -755,11 +779,12 @@ theorem randomNetwork_uniform_prob_ge_of_subset_closedBall {d N : ℕ} {Ω : Typ
 /-- **Epsilon-free non-asymptotic uniform rate on Euclidean balls**: setting
 $\varepsilon = D / \sqrt{N}$ yields an explicit
 $\tilde{\mathcal{O}}(C \sqrt{(d \ln N + \ln(1/\delta)) / N})$ high-probability bound without a
-free net scale $\varepsilon$. -/
+free net scale $\varepsilon$, holding for all $d \ge 0$, $N \ge 1$, and $L_k \ge 0$. -/
 theorem randomNetwork_uniform_rate_of_subset_closedBall {d N : ℕ} {Ω : Type*}
     [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-    {X : Set (EuclideanSpace ℝ (Fin d))} (hX : IsCompact X) {D : ℝ} (hD : 0 < D)
-    (hXD : X ⊆ Metric.closedBall 0 D)
+    {X : Set (EuclideanSpace ℝ (Fin d))} (hX : IsCompact X)
+    {x₀ : EuclideanSpace ℝ (Fin d)} {D : ℝ} (hD : 0 < D)
+    (hXD : X ⊆ Metric.closedBall x₀ D)
     {k : Ω → ℝ → ℝ → ℝ} (hk_meas : Measurable (fun q : Ω × ℝ × ℝ ↦ k q.1 q.2.1 q.2.2))
     {Lk : ℝ≥0} (hk_lip : ∀ᵐ ω ∂P, ∀ t : ℝ, LipschitzWith Lk (fun s ↦ k ω s t))
     (hk_bdd : ∀ᵐ ω ∂P, ∀ s t : ℝ, |k ω s t| ≤ 1)
@@ -790,6 +815,62 @@ theorem randomNetwork_uniform_rate_of_subset_closedBall {d N : ℕ} {Ω : Type*}
     rw [h9]
     ring
   simpa [hdiv, hlog, mul_div_assoc] using hprob
+
+/-- **Heuristic-scale non-asymptotic uniform rate on Euclidean balls**: for $d \ge 1$,
+$N \ge 2$, and $L_k > 0$, choosing the truncated paper net scale
+$\varepsilon^* = \min\big(D,\, \frac{1}{L_k} \sqrt{\frac{d}{N \ln N}}\big)$ yields a
+high-probability bound whose discretization term $2 C \sqrt{d / (N \ln N)}$ is independent of
+$L_k$ and $D$. -/
+theorem randomNetwork_uniform_rate_heuristic_of_subset_closedBall {d N : ℕ} {Ω : Type*}
+    [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    {X : Set (EuclideanSpace ℝ (Fin d))} (hX : IsCompact X)
+    {x₀ : EuclideanSpace ℝ (Fin d)} {D : ℝ} (hD : 0 < D)
+    (hXD : X ⊆ Metric.closedBall x₀ D)
+    {k : Ω → ℝ → ℝ → ℝ} (hk_meas : Measurable (fun q : Ω × ℝ × ℝ ↦ k q.1 q.2.1 q.2.2))
+    {Lk : ℝ≥0} (hLk : 0 < Lk)
+    (hk_lip : ∀ᵐ ω ∂P, ∀ t : ℝ, LipschitzWith Lk (fun s ↦ k ω s t))
+    (hk_bdd : ∀ᵐ ω ∂P, ∀ s t : ℝ, |k ω s t| ≤ 1)
+    {ρ : Measure (ParamSpace d)} [IsProbabilityMeasure ρ]
+    (hρ_supp : ρ (paramProductBall d)ᶜ = 0)
+    {c : C(ParamSpace d, ℝ)} {C : ℝ} (hC : 0 ≤ C)
+    (hc_bdd : ∀ z ∈ paramProductBall d, |c z| ≤ C)
+    (hd : 1 ≤ d) (hN : 2 ≤ N) {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ < 1) :
+    let ε := min D ((Lk : ℝ)⁻¹ * Real.sqrt ((d : ℝ) / ((N : ℝ) * Real.log N)))
+    1 - δ ≤ (jointSampleMeasure N ρ P).real
+      {p | ∀ x ∈ X, |randomNetwork N k c p.1 p.2 x - integralFun (meanKernel k P) ρ c x| ≤
+        C * Real.sqrt ((2 * d * Real.log (3 * D / ε) + 2 * Real.log (2 / δ)) / N) +
+          2 * C * Real.sqrt ((d : ℝ) / ((N : ℝ) * Real.log N))} := by
+  intro ε
+  have hd_pos : (0 : ℝ) < d := Nat.cast_pos.mpr hd
+  have hN1 : (1 : ℝ) < N := by exact_mod_cast (by omega : 1 < N)
+  have hlogN : 0 < Real.log N := Real.log_pos hN1
+  have hLk_pos : (0 : ℝ) < (Lk : ℝ) := NNReal.coe_pos.mpr hLk
+  have hsqrt_pos : 0 < Real.sqrt ((d : ℝ) / ((N : ℝ) * Real.log N)) :=
+    Real.sqrt_pos.mpr (by positivity)
+  have hε_pos : 0 < ε := lt_min hD (mul_pos (inv_pos.mpr hLk_pos) hsqrt_pos)
+  have hε_le : ε ≤ D := min_le_left _ _
+  have hprob := randomNetwork_uniform_prob_ge_of_subset_closedBall P hX hD hXD hk_meas hk_lip hk_bdd
+    hρ_supp hC hc_bdd (Nat.lt_of_lt_of_le Nat.zero_lt_two hN) hδ0 hδ1 hε_pos hε_le
+  have hLk_eps : (Lk : ℝ) * ε ≤ Real.sqrt ((d : ℝ) / ((N : ℝ) * Real.log N)) := by
+    calc (Lk : ℝ) * ε
+        ≤ (Lk : ℝ) * ((Lk : ℝ)⁻¹ * Real.sqrt ((d : ℝ) / ((N : ℝ) * Real.log N))) :=
+          mul_le_mul_of_nonneg_left (min_le_right _ _) hLk_pos.le
+      _ = Real.sqrt ((d : ℝ) / ((N : ℝ) * Real.log N)) := by
+          rw [← mul_assoc, mul_inv_cancel₀ hLk_pos.ne', one_mul]
+  have hsub :
+      {p : (Fin N → ParamSpace d) × (Fin N → Ω) | ∀ x ∈ X,
+        |randomNetwork N k c p.1 p.2 x - integralFun (meanKernel k P) ρ c x| ≤
+          C * Real.sqrt ((2 * d * Real.log (3 * D / ε) + 2 * Real.log (2 / δ)) / N) +
+            2 * C * (Lk : ℝ) * ε} ⊆
+      {p : (Fin N → ParamSpace d) × (Fin N → Ω) | ∀ x ∈ X,
+        |randomNetwork N k c p.1 p.2 x - integralFun (meanKernel k P) ρ c x| ≤
+          C * Real.sqrt ((2 * d * Real.log (3 * D / ε) + 2 * Real.log (2 / δ)) / N) +
+            2 * C * Real.sqrt ((d : ℝ) / ((N : ℝ) * Real.log N))} := by
+    intro p hp x hx
+    refine (hp x hx).trans (add_le_add_right ?_ _)
+    rw [mul_assoc (2 * C)]
+    exact mul_le_mul_of_nonneg_left hLk_eps (by linarith)
+  exact hprob.trans (measureReal_mono hsub)
 
 /-- **High-probability uniform approximation for general $f \in H_\rho$**:
 if $\rho$ is supported on `paramProductBall d`, $s \mapsto k(\omega, s, t)$ is $L_k$-Lipschitz

@@ -41,9 +41,9 @@ Walter D. van Suijlekom, *Quadratic Forms, Real Zeros and Echoes of the Spectral
 
 Coverage of `Araki-final-oct25.tex`, Appendix A (
 lines 1677–1694):
-- Complete spectrum `{0} ∪ {8 / (4 - (2k + 1)^2) | k ∈ ℤ}` (`Fact`, `lines 1677–1683`):
+- Complete spectrum `{0} ∪ {8 / (4 - (2k + 1)^2) | k ∈ ℤ}` (`Fact A.4`, `lines 1677–1683`):
   `spectrum_muOp_eq`, `spectrum_muOp_re_bounds`.
-- Fourier transforms `h^±`, `k^±` and real zeros (`Proposition (i)`–`(iv)`, `lines 1684–1694`):
+- Fourier transforms `h^±`, `k^±` and real zeros (`Proposition A.5 (i)`–`(iv)`, `lines 1684–1694`):
   `fourierShifted`, `hPlus`, `hMinus`, `kPlus`, `kMinus`, `differentiable_hPlus`,
   `differentiable_hMinus`, `differentiable_kPlus`, `differentiable_kMinus`, `hPlus_eq_of_ne`,
   `hMinus_eq_of_ne`, `kPlus_eq_of_ne`, `kMinus_eq_of_ne`, `hPlus_eq_zero_iff`,

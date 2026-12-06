@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Disha Shetty, Supriyo Dutta, Palak Chawla,
-   Akshaya Jayashankar, Jordi Riu, Jan Nogue, K. Sugisaki, V. S. Prasannaa, "Do quantum linear
+   Akshaya Jayashankar, Jordi Riu, Jan Nogué, K. Sugisaki, V. S. Prasannaa, "Do quantum linear
    solvers offer advantage for networks-based system of linear equations?", arXiv:2509.00913
    (v1), https://arxiv.org/abs/2509.00913. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -12,68 +12,67 @@ module
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Papers.arxiv_2509_00913.ConditionAndSparsity
+
+import Papers.arxiv_2509_00913.ConditionAndSparsity
 
 /-!
 # Quantum Linear Solver Complexities, Growth Classes, and Runtime Ratios
 
-This module formalizes Section II, Section III.C (`def:good`, `def:bad`), and Supplemental Material
-Section S.4 classical solver comparisons (KMP and planar Laplacian solvers) from Shetty et al.,
-*"Do quantum linear solvers offer advantage for networks-based system of linear equations?"*
+This module formalizes Section II, Section III.C (Definitions III.4–III.5), and Supplemental
+Material Section S.4 classical solver comparisons (KMP and planar Laplacian solvers) from Shetty et
+al., *"Do quantum linear solvers offer advantage for networks-based system of linear equations?"*
 (`arXiv:2509.00913v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2509.00913».IsConstantGrowth`,
-  `Papers.«arxiv-2509.00913».IsPolylogGrowth`,
-  `Papers.«arxiv-2509.00913».IsPolynomialGrowth`,
-  `Papers.«arxiv-2509.00913».IsExponentialGrowth`:
+- `Papers.arxiv_2509_00913.IsConstantGrowth`,
+  `Papers.arxiv_2509_00913.IsPolylogGrowth`,
+  `Papers.arxiv_2509_00913.IsPolynomialGrowth`,
+  `Papers.arxiv_2509_00913.IsExponentialGrowth`:
   asymptotic parameter growth classes (Section II.A).
-- `Papers.«arxiv-2509.00913».clsRuntime`, `Papers.«arxiv-2509.00913».hhlRuntime`,
-  `Papers.«arxiv-2509.00913».hhlAaRuntime`, `Papers.«arxiv-2509.00913».hhlVtaaRuntime`,
-  `Papers.«arxiv-2509.00913».psiHhlRuntime`,
-  `Papers.«arxiv-2509.00913».phaseRandomisationRuntime`,
-  `Papers.«arxiv-2509.00913».cksRuntime`, `Papers.«arxiv-2509.00913».aqcExpRuntime`,
-  `Papers.«arxiv-2509.00913».dreamQlsRuntime`:
-  Table I solver runtime expressions (`\label{tab:complexities}`).
-- `Papers.«arxiv-2509.00913».runtimeRatio`, `Papers.«arxiv-2509.00913».hhlRuntimeRatio`,
-  `Papers.«arxiv-2509.00913».hhlAaRuntimeRatio`,
-  `Papers.«arxiv-2509.00913».psiHhlRuntimeRatio`,
-  `Papers.«arxiv-2509.00913».phaseRandomisationRuntimeRatio`,
-  `Papers.«arxiv-2509.00913».cksOneRuntimeRatio`,
-  `Papers.«arxiv-2509.00913».dreamQlsRuntimeRatio`:
-  runtime complexity ratios $R(\mathcal{N})$ (`\label{def:R}`, Equations (1)–(3)), quotient
+- `Papers.arxiv_2509_00913.clsRuntime`, `Papers.arxiv_2509_00913.hhlRuntime`,
+  `Papers.arxiv_2509_00913.hhlAaRuntime`, `Papers.arxiv_2509_00913.hhlVtaaRuntime`,
+  `Papers.arxiv_2509_00913.psiHhlRuntime`,
+  `Papers.arxiv_2509_00913.phaseRandomisationRuntime`,
+  `Papers.arxiv_2509_00913.cksRuntime`, `Papers.arxiv_2509_00913.aqcExpRuntime`,
+  `Papers.arxiv_2509_00913.dreamQlsRuntime`:
+  Table I solver runtime expressions (Table I).
+- `Papers.arxiv_2509_00913.runtimeRatio`, `Papers.arxiv_2509_00913.hhlRuntimeRatio`,
+  `Papers.arxiv_2509_00913.hhlAaRuntimeRatio`,
+  `Papers.arxiv_2509_00913.psiHhlRuntimeRatio`,
+  `Papers.arxiv_2509_00913.phaseRandomisationRuntimeRatio`,
+  `Papers.arxiv_2509_00913.cksOneRuntimeRatio`,
+  `Papers.arxiv_2509_00913.dreamQlsRuntimeRatio`:
+  runtime complexity ratios $R(\mathcal{N})$ (Definition II.4, Eqs. (1)–(3)), quotient
   identities against CLS, crossover criteria ($R > 1$), and solver comparison hierarchy.
-- `Papers.«arxiv-2509.00913».kmpRuntime`, `Papers.«arxiv-2509.00913».kmpHhlRatio`,
-  `Papers.«arxiv-2509.00913».planarRuntime`, `Papers.«arxiv-2509.00913».planarHhlRatio`:
+- `Papers.arxiv_2509_00913.kmpRuntime`, `Papers.arxiv_2509_00913.kmpHhlRatio`,
+  `Papers.arxiv_2509_00913.planarRuntime`, `Papers.arxiv_2509_00913.planarHhlRatio`:
   Koutis–Miller–Peng and planar-graph Laplacian classical solver benchmarks from Section S.4.
-- `Papers.«arxiv-2509.00913».HasHhlAdvantage`, `Papers.«arxiv-2509.00913».HasNoHhlAdvantage`:
-  asymptotic HHL advantage / non-advantage classification predicates (`\label{def:good}`,
-  `\label{def:bad}`).
+- `Papers.arxiv_2509_00913.HasHhlAdvantage`, `Papers.arxiv_2509_00913.HasNoHhlAdvantage`:
+  asymptotic HHL advantage / non-advantage classification predicates (Definitions III.4–III.5).
 
 ## Source correspondence
 
-- `\label{sec:qls}` (Section II.A, growth classes): `IsConstantGrowth`, `IsPolylogGrowth`,
+- Section II.A (growth classes): `IsConstantGrowth`, `IsPolylogGrowth`,
   `IsPolynomialGrowth`, `IsExponentialGrowth`.
-- `\label{tab:complexities}` (Table I, runtime complexities): `clsRuntime`, `hhlRuntime`,
+- Table I (runtime complexities): `clsRuntime`, `hhlRuntime`,
   `hhlAaRuntime`, `hhlVtaaRuntime`, `psiHhlRuntime`, `phaseRandomisationRuntime`, `cksRuntime`,
   `aqcExpRuntime`, `aqcExpRuntime_eq_cksRuntime`, `dreamQlsRuntime`.
-- `\label{def:R}`, `\label{Rhhl}`, `\label{Rcks}`, `\label{Rdqls}` (Definition II.4 and
-  Equations (1)–(3)): `runtimeRatio`, `hhlRuntimeRatio`, `hhlAaRuntimeRatio`,
+- Definition II.4 and Eqs. (1)–(3): `runtimeRatio`, `hhlRuntimeRatio`, `hhlAaRuntimeRatio`,
   `psiHhlRuntimeRatio`, `phaseRandomisationRuntimeRatio`, `cksOneRuntimeRatio`,
   `dreamQlsRuntimeRatio`, `one_lt_runtimeRatio_iff`, `hhlRuntimeRatio_le_hhlAaRuntimeRatio`,
   `hhlAaRuntimeRatio_le_psiHhlRuntimeRatio`, `psiHhlRuntimeRatio_le_dreamQlsRuntimeRatio`.
-- `\label{app:scope}` (Section S.4, KMP and planar solvers): `kmpRuntime`, `kmpHhlRatio`,
+- Section S.4 (KMP and planar solvers): `kmpRuntime`, `kmpHhlRatio`,
   `kmpRuntime_div_hhlRuntime_log_eq`, `planarRuntime`, `planarHhlRatio`,
   `planarRuntime_div_hhlRuntime_log_eq`, `clsRuntime_div_hhlRuntime_log_eq`.
-- `\label{def:good}`, `\label{def:bad}` (Section III.C): `HasHhlAdvantage`, `HasNoHhlAdvantage`.
+- Section III.C (Definitions III.4–III.5): `HasHhlAdvantage`, `HasNoHhlAdvantage`.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00913
 
@@ -82,7 +81,7 @@ namespace Papers.arxiv_2509_00913
 section GrowthClasses
 
 /-- A real function `f : ℝ → ℝ` has constant growth if `f N = c` for some real constant `c`. -/
-def IsConstantGrowth (f : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsConstantGrowth (f : ℝ → ℝ) : Prop :=
   ∃ c : ℝ, ∀ N : ℝ, f N = c
 
 theorem isConstantGrowth_iff (f : ℝ → ℝ) :
@@ -91,7 +90,7 @@ theorem isConstantGrowth_iff (f : ℝ → ℝ) :
 
 /-- A real function `f : ℝ → ℝ` has polylogarithmic growth if `f N = p(\mathrm{log}(N))` for some
 real polynomial `p : Polynomial ℝ`. -/
-def IsPolylogGrowth (f : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsPolylogGrowth (f : ℝ → ℝ) : Prop :=
   ∃ p : Polynomial ℝ, ∀ N : ℝ, f N = p.eval (Real.log N)
 
 theorem isPolylogGrowth_iff (f : ℝ → ℝ) :
@@ -100,7 +99,7 @@ theorem isPolylogGrowth_iff (f : ℝ → ℝ) :
 
 /-- A real function `f : ℝ → ℝ` has polynomial growth if `f N = p(N)` for some real polynomial
 `p : Polynomial ℝ`. -/
-def IsPolynomialGrowth (f : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsPolynomialGrowth (f : ℝ → ℝ) : Prop :=
   ∃ p : Polynomial ℝ, ∀ N : ℝ, f N = p.eval N
 
 theorem isPolynomialGrowth_iff (f : ℝ → ℝ) :
@@ -109,7 +108,7 @@ theorem isPolynomialGrowth_iff (f : ℝ → ℝ) :
 
 /-- A real function `f : ℝ → ℝ` has exponential growth if
 `f N = a₂ * \mathrm{exp}(a₁ * N) + a₀` for some real coefficients `a₂, a₁, a₀`. -/
-def IsExponentialGrowth (f : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsExponentialGrowth (f : ℝ → ℝ) : Prop :=
   ∃ a₂ a₁ a₀ : ℝ, ∀ N : ℝ, f N = a₂ * Real.exp (a₁ * N) + a₀
 
 theorem isExponentialGrowth_iff (f : ℝ → ℝ) :
@@ -190,7 +189,7 @@ section RuntimesAndRatios
 
 /-- Classical linear solver (CLS, conjugate-gradient benchmark) runtime expression
 $\mathcal{N} s \sqrt{\kappa} \mathrm{log}(1/\epsilon)$, parameterized by `invEps = 1 / \epsilon`. -/
-noncomputable def clsRuntime (N s κ invEps : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def clsRuntime (N s κ invEps : ℝ) : ℝ :=
   N * s * Real.sqrt κ * Real.log invEps
 
 /-- Definitional expansion of `clsRuntime`. -/
@@ -199,7 +198,7 @@ theorem clsRuntime_def (N s κ invEps : ℝ) :
   rfl
 
 /-- HHL algorithm runtime expression $\mathrm{log}(\mathcal{N}) s^2 \kappa^3 (1/\epsilon)$. -/
-noncomputable def hhlRuntime (N s κ invEps : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def hhlRuntime (N s κ invEps : ℝ) : ℝ :=
   Real.log N * s ^ 2 * κ ^ 3 * invEps
 
 /-- Definitional expansion of `hhlRuntime`. -/
@@ -209,7 +208,7 @@ theorem hhlRuntime_def (N s κ invEps : ℝ) :
 
 /-- HHL with Amplitude Amplification (HHL-AA) runtime expression
 $\mathrm{log}(\mathcal{N}) s^2 \kappa^2 (1/\epsilon)$. -/
-noncomputable def hhlAaRuntime (N s κ invEps : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def hhlAaRuntime (N s κ invEps : ℝ) : ℝ :=
   Real.log N * s ^ 2 * κ ^ 2 * invEps
 
 /-- Definitional expansion of `hhlAaRuntime`. -/
@@ -220,7 +219,7 @@ theorem hhlAaRuntime_def (N s κ invEps : ℝ) :
 /-- HHL with Variable Time Amplitude Amplification (HHL-VTAA) runtime expression
 $\mathrm{log}(\mathcal{N}) s^2 \kappa \mathrm{log}^3(\kappa / \epsilon) (1/\epsilon)^3
 \mathrm{log}^2(1/\epsilon)$. -/
-noncomputable def hhlVtaaRuntime (N s κ invEps : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def hhlVtaaRuntime (N s κ invEps : ℝ) : ℝ :=
   Real.log N * s ^ 2 * κ * (Real.log (κ * invEps)) ^ 3 * invEps ^ 3 * (Real.log invEps) ^ 2
 
 /-- Definitional expansion of `hhlVtaaRuntime`. -/
@@ -231,7 +230,7 @@ theorem hhlVtaaRuntime_def (N s κ invEps : ℝ) :
   rfl
 
 /-- Psi-HHL runtime expression $\mathrm{log}(\mathcal{N}) s^2 \kappa (1/\epsilon)$. -/
-noncomputable def psiHhlRuntime (N s κ invEps : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def psiHhlRuntime (N s κ invEps : ℝ) : ℝ :=
   Real.log N * s ^ 2 * κ * invEps
 
 /-- Definitional expansion of `psiHhlRuntime`. -/
@@ -241,6 +240,7 @@ theorem psiHhlRuntime_def (N s κ invEps : ℝ) :
 
 /-- Phase randomisation method runtime expression
 $\mathrm{log}(\mathcal{N}) s \kappa \mathrm{log}(\kappa) (1/\epsilon)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def phaseRandomisationRuntime (N s κ invEps : ℝ) : ℝ :=
   Real.log N * s * κ * Real.log κ * invEps
 
@@ -252,7 +252,7 @@ theorem phaseRandomisationRuntime_def (N s κ invEps : ℝ) :
 /-- CKS($p$) algorithm runtime expression
 $\mathrm{log}(\mathcal{N}) s \kappa \mathrm{log}^p(s \kappa / \epsilon)$ with polylogarithmic
 exponent `p : ℕ`. -/
-noncomputable def cksRuntime (p : ℕ) (N s κ invEps : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def cksRuntime (p : ℕ) (N s κ invEps : ℝ) : ℝ :=
   Real.log N * s * κ * (Real.log (s * κ * invEps)) ^ p
 
 /-- Definitional expansion of `cksRuntime`. -/
@@ -263,6 +263,7 @@ theorem cksRuntime_def (p : ℕ) (N s κ invEps : ℝ) :
 /-- AQC(exp)($p$) algorithm runtime expression
 $\mathrm{log}(\mathcal{N}) s \kappa \mathrm{log}^p(s \kappa / \epsilon)$ with polylogarithmic
 exponent `p : ℕ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def aqcExpRuntime (p : ℕ) (N s κ invEps : ℝ) : ℝ :=
   Real.log N * s * κ * (Real.log (s * κ * invEps)) ^ p
 
@@ -278,7 +279,7 @@ theorem aqcExpRuntime_eq_cksRuntime (p : ℕ) (N s κ invEps : ℝ) :
 
 /-- Dream QLS benchmark runtime expression
 $\mathrm{log}(\mathcal{N}) \sqrt{s} \kappa \mathrm{log}(1/\epsilon)$. -/
-noncomputable def dreamQlsRuntime (N s κ invEps : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def dreamQlsRuntime (N s κ invEps : ℝ) : ℝ :=
   Real.log N * Real.sqrt s * κ * Real.log invEps
 
 /-- Definitional expansion of `dreamQlsRuntime`. -/
@@ -292,6 +293,7 @@ $$R(\mathcal{N}) =
 \frac{s \sqrt{\kappa}}{f(s) g(\kappa)}$$
 comparing CLS to a QLS with separable sparsity factor `f s`, condition-number factor `g κ`, and
 precision scaling $1/\epsilon = \mathrm{log}(\mathcal{N})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def runtimeRatio (f g : ℝ → ℝ) (N s κ : ℝ) : ℝ :=
   (N * Real.log (Real.log N) / (Real.log N) ^ 2) * (s * Real.sqrt κ / (f s * g κ))
 
@@ -304,7 +306,7 @@ theorem runtimeRatio_def (f g : ℝ → ℝ) (N s κ : ℝ) :
 /-- Runtime complexity ratio $R(\mathcal{N})_1$ for HHL:
 $$R(\mathcal{N})_1 = \frac{\mathcal{N}}{\mathrm{log}(\mathcal{N})}
 \frac{\mathrm{log}(\mathrm{log}(\mathcal{N}))}{\mathrm{log}(\mathcal{N}) \kappa^{5/2} s}.$$ -/
-noncomputable def hhlRuntimeRatio (N s κ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def hhlRuntimeRatio (N s κ : ℝ) : ℝ :=
   (N / Real.log N) * (Real.log (Real.log N) / (Real.log N * κ ^ (5 / 2 : ℝ) * s))
 
 /-- Definitional expansion of `hhlRuntimeRatio`. -/
@@ -316,7 +318,7 @@ theorem hhlRuntimeRatio_def (N s κ : ℝ) :
 /-- Runtime complexity ratio for HHL with Amplitude Amplification (HHL-AA):
 $$R_{\mathrm{HHL\text{-}AA}}(\mathcal{N}) = \frac{\mathcal{N}}{\mathrm{log}(\mathcal{N})}
 \frac{\mathrm{log}(\mathrm{log}(\mathcal{N}))}{\mathrm{log}(\mathcal{N}) \kappa^{3/2} s}.$$ -/
-noncomputable def hhlAaRuntimeRatio (N s κ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def hhlAaRuntimeRatio (N s κ : ℝ) : ℝ :=
   (N / Real.log N) * (Real.log (Real.log N) / (Real.log N * κ ^ (3 / 2 : ℝ) * s))
 
 /-- Definitional expansion of `hhlAaRuntimeRatio`. -/
@@ -328,7 +330,7 @@ theorem hhlAaRuntimeRatio_def (N s κ : ℝ) :
 /-- Runtime complexity ratio for Psi-HHL:
 $$R_{\mathrm{Psi\text{-}HHL}}(\mathcal{N}) = \frac{\mathcal{N}}{\mathrm{log}(\mathcal{N})}
 \frac{\mathrm{log}(\mathrm{log}(\mathcal{N}))}{\mathrm{log}(\mathcal{N}) \kappa^{1/2} s}.$$ -/
-noncomputable def psiHhlRuntimeRatio (N s κ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def psiHhlRuntimeRatio (N s κ : ℝ) : ℝ :=
   (N / Real.log N) * (Real.log (Real.log N) / (Real.log N * κ ^ (1 / 2 : ℝ) * s))
 
 /-- Definitional expansion of `psiHhlRuntimeRatio`. -/
@@ -342,6 +344,7 @@ which cancels against CLS):
 $$R_{\mathrm{PRM}}(\mathcal{N}) = \frac{\mathcal{N}}{\mathrm{log}(\mathcal{N})}
 \frac{\mathrm{log}(\mathrm{log}(\mathcal{N}))}{\mathrm{log}(\mathcal{N}) \kappa^{1/2}
 \mathrm{log}(\kappa)}.$$ -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def phaseRandomisationRuntimeRatio (N κ : ℝ) : ℝ :=
   (N / Real.log N) * (Real.log (Real.log N) / (Real.log N * κ ^ (1 / 2 : ℝ) * Real.log κ))
 
@@ -356,7 +359,7 @@ theorem phaseRandomisationRuntimeRatio_def (N κ : ℝ) :
 $$R(\mathcal{N})_2 = \frac{\mathcal{N}}{\mathrm{log}(\mathcal{N})}
 \frac{\mathrm{log}(\mathrm{log}(\mathcal{N}))}{\sqrt{\kappa}
 \mathrm{log}(\mathrm{log}(\mathcal{N}) s \kappa)}.$$ -/
-noncomputable def cksOneRuntimeRatio (N s κ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def cksOneRuntimeRatio (N s κ : ℝ) : ℝ :=
   (N / Real.log N) *
     (Real.log (Real.log N) / (Real.sqrt κ * Real.log (Real.log N * s * κ)))
 
@@ -370,7 +373,7 @@ theorem cksOneRuntimeRatio_def (N s κ : ℝ) :
 /-- Runtime complexity ratio $R(\mathcal{N})_3$ for the dream QLS benchmark:
 $$R(\mathcal{N})_3 = \frac{\mathcal{N}}{\mathrm{log}(\mathcal{N})}
 \frac{\sqrt{s}}{\sqrt{\kappa}}.$$ -/
-noncomputable def dreamQlsRuntimeRatio (N s κ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def dreamQlsRuntimeRatio (N s κ : ℝ) : ℝ :=
   (N / Real.log N) * (Real.sqrt s / Real.sqrt κ)
 
 /-- Definitional expansion of `dreamQlsRuntimeRatio`. -/
@@ -681,25 +684,25 @@ section SpecializedClassical
 
 /-- Koutis–Miller–Peng (KMP) nearly-linear Laplacian solver runtime at sparse edge budget
 $M \sim N$, precision $1/\epsilon = \mathrm{log}(N)$, and polylog factor $k = 1$ (Section S.4). -/
-noncomputable def kmpRuntime (N : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def kmpRuntime (N : ℝ) : ℝ :=
   N * (Real.log N) ^ 2 * Real.log (Real.log N) *
     Real.log (N * (Real.log N) ^ 2 * Real.log (Real.log N))
 
 /-- Runtime complexity ratio comparing KMP to HHL at $\kappa = s = \mathrm{log}(N)$:
 $N \mathrm{log}(\mathrm{log}(N)) \mathrm{log}(N \mathrm{log}^2(N) \mathrm{log}(\mathrm{log}(N))) /
 \mathrm{log}^5(N)$. -/
-noncomputable def kmpHhlRatio (N : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def kmpHhlRatio (N : ℝ) : ℝ :=
   N * Real.log (Real.log N) * Real.log (N * (Real.log N) ^ 2 * Real.log (Real.log N)) /
     (Real.log N) ^ 5
 
 /-- Specialized planar-graph Laplacian solver runtime at $M \sim N$ and
 $1/\epsilon = \mathrm{log}(N)$: $\mathcal{O}(N \mathrm{log}(\mathrm{log}(N)))$ (Section S.4). -/
-noncomputable def planarRuntime (N : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def planarRuntime (N : ℝ) : ℝ :=
   N * Real.log (Real.log N)
 
 /-- Runtime complexity ratio comparing the planar Laplacian solver to HHL at
 $\kappa = s = \mathrm{log}(N)$: $N \mathrm{log}(\mathrm{log}(N)) / \mathrm{log}^7(N)$. -/
-noncomputable def planarHhlRatio (N : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def planarHhlRatio (N : ℝ) : ℝ :=
   N * Real.log (Real.log N) / (Real.log N) ^ 7
 
 /-- At $\kappa = s = \mathrm{log}(N)$ and $1/\epsilon = \mathrm{log}(N)$ (for $N > e$), CLS vs. HHL
@@ -738,15 +741,15 @@ theorem planarRuntime_div_hhlRuntime_log_eq (N : ℝ) :
 
 end SpecializedClassical
 
-/-! ### 4. Good vs. Bad Asymptotic Advantage Categories (`\label{def:good}`, `\label{def:bad}`) -/
+/-! ### 4. Good vs. Bad Asymptotic Advantage Categories (Definitions III.4–III.5) -/
 
 section AdvantageClassification
 
 /-- A parameterized linear-system family with asymptotic sizes `N`, sparsities `s`, and condition
-numbers `κ` is a **good family** (`\label{def:good}`, `main.tex:299-300, 376-378`) if HHL achieves
+numbers `κ` is a **good family** (Definition III.4, `main.tex:299-300, 376-378`) if HHL achieves
 exponential speedup in $\log \mathcal{N}$ (polynomial separation in $\mathcal{N}$) over CLS:
 $\exists \delta > 0,\ \forall^\infty n,\ (N n)^\delta \le R(\mathcal{N})_1$. -/
-def HasHhlAdvantage (N s κ : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasHhlAdvantage (N s κ : ℕ → ℝ) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in Filter.atTop, (N n) ^ δ ≤ hhlRuntimeRatio (N n) (s n) (κ n)
 
 theorem hasHhlAdvantage_iff (N s κ : ℕ → ℝ) :
@@ -754,10 +757,10 @@ theorem hasHhlAdvantage_iff (N s κ : ℕ → ℝ) :
       ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in Filter.atTop, (N n) ^ δ ≤ hhlRuntimeRatio (N n) (s n) (κ n) :=
   Iff.rfl
 
-/-- A parameterized linear-system family is a **bad family** (`\label{def:bad}`, `main.tex:299-300,
+/-- A parameterized linear-system family is a **bad family** (Definition III.5, `main.tex:299-300,
 382-384`) if HHL offers no exponential speedup over CLS (including constant or logarithmic ratios
 $R(\mathcal{N})_1 = o(\mathcal{N}^\delta)$ for every $\delta > 0$). -/
-def HasNoHhlAdvantage (N s κ : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasNoHhlAdvantage (N s κ : ℕ → ℝ) : Prop :=
   ∀ δ : ℝ, 0 < δ → ∀ᶠ n in Filter.atTop, hhlRuntimeRatio (N n) (s n) (κ n) < (N n) ^ δ
 
 theorem hasNoHhlAdvantage_iff (N s κ : ℕ → ℝ) :

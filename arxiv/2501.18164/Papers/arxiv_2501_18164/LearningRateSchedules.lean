@@ -31,15 +31,15 @@ Kanata Oowada and Hideaki Iiduka, *Faster Convergence of Riemannian Stochastic G
 with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean axioms:
 
 1. **Constant and decaying learning-rate schedules (1)–(4)**:
-   * `constLR` (`\label{eq:const_lr}`): $\eta_t = \eta_{\max}$.
-   * `diminishingLR` (`\label{eq:dim_lr}`): $\eta_t = \eta_{\max} / \sqrt{t + 1}$.
-   * `cosineAnnealingLR` (`\label{eq:cosan_lr}`):
+   * `constLR` (eq. (1)): $\eta_t = \eta_{\max}$.
+   * `diminishingLR` (eq. (2)): $\eta_t = \eta_{\max} / \sqrt{t + 1}$.
+   * `cosineAnnealingLR` (eq. (3)):
      $\eta_t = \eta_{\min} + \frac{\eta_{\max} - \eta_{\min}}{2} (1 + \cos(\frac{t}{T}\pi))$.
-   * `polyDecayLR` (`\label{eq:poly_dec_lr}`):
+   * `polyDecayLR` (eq. (4)):
      $\eta_t = \eta_{\min} + (\eta_{\max} - \eta_{\min})(1 - \frac{t}{T})^p$.
 2. **Warm-up growth schedules (7)–(8) and shifted decay schedules on $[T_w, T)$**:
-   * `expGrowthLR` (`\label{eq:exp_g_lr}`): $\eta_t = \eta_0 \delta^{\lfloor t / K' \rfloor}$.
-   * `polyGrowthLR` (`\label{eq:pol_g_lr}`):
+   * `expGrowthLR` (eq. (7)): $\eta_t = \eta_0 \delta^{\lfloor t / K' \rfloor}$.
+   * `polyGrowthLR` (eq. (8)):
      $\eta_t = (s \lfloor t / K' \rfloor + \eta_0)^q$.
    * `warmupSchedule`, `cosineAnnealingDecayFrom`, `polyDecayFrom`, and monotonicity/range bounds
      `monotone_expGrowthLR`, `expGrowthLR_bounds_of_lt`, `monotone_polyGrowthLR`, and
@@ -53,40 +53,40 @@ with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean ax
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.18164».constLR`,
-  `Papers.«arxiv-2501.18164».diminishingLR`,
-  `Papers.«arxiv-2501.18164».cosineAnnealingLR`,
-  `Papers.«arxiv-2501.18164».polyDecayLR`
-* `Papers.«arxiv-2501.18164».expGrowthLR`,
-  `Papers.«arxiv-2501.18164».polyGrowthLR`,
-  `Papers.«arxiv-2501.18164».warmupSchedule`,
-  `Papers.«arxiv-2501.18164».cosineAnnealingDecayFrom`,
-  `Papers.«arxiv-2501.18164».polyDecayFrom`
-* `Papers.«arxiv-2501.18164».le_sum_range_diminishingLR`,
-  `Papers.«arxiv-2501.18164».le_sum_Ico_diminishingLR`,
-  `Papers.«arxiv-2501.18164».sum_range_diminishingLR_sq_le`,
-  `Papers.«arxiv-2501.18164».sum_Ico_diminishingLR_sq_le`
-* `Papers.«arxiv-2501.18164».sum_range_cos_div_mul_pi`,
-  `Papers.«arxiv-2501.18164».le_sum_range_cosineAnnealingLR`,
-  `Papers.«arxiv-2501.18164».sum_range_cosineAnnealingLR_sq_le`
-* `Papers.«arxiv-2501.18164».le_sum_range_one_sub_div_rpow`,
-  `Papers.«arxiv-2501.18164».sum_range_one_sub_div_rpow_le`,
-  `Papers.«arxiv-2501.18164».le_sum_range_polyDecayLR`,
-  `Papers.«arxiv-2501.18164».sum_range_polyDecayLR_sq_le`,
-  `Papers.«arxiv-2501.18164».sum_range_polyDecayLR_sq_le_refined`
+* `Papers.arxiv_2501_18164.constLR`,
+  `Papers.arxiv_2501_18164.diminishingLR`,
+  `Papers.arxiv_2501_18164.cosineAnnealingLR`,
+  `Papers.arxiv_2501_18164.polyDecayLR`
+* `Papers.arxiv_2501_18164.expGrowthLR`,
+  `Papers.arxiv_2501_18164.polyGrowthLR`,
+  `Papers.arxiv_2501_18164.warmupSchedule`,
+  `Papers.arxiv_2501_18164.cosineAnnealingDecayFrom`,
+  `Papers.arxiv_2501_18164.polyDecayFrom`
+* `Papers.arxiv_2501_18164.le_sum_range_diminishingLR`,
+  `Papers.arxiv_2501_18164.le_sum_Ico_diminishingLR`,
+  `Papers.arxiv_2501_18164.sum_range_diminishingLR_sq_le`,
+  `Papers.arxiv_2501_18164.sum_Ico_diminishingLR_sq_le`
+* `Papers.arxiv_2501_18164.sum_range_cos_div_mul_pi`,
+  `Papers.arxiv_2501_18164.le_sum_range_cosineAnnealingLR`,
+  `Papers.arxiv_2501_18164.sum_range_cosineAnnealingLR_sq_le`
+* `Papers.arxiv_2501_18164.le_sum_range_one_sub_div_rpow`,
+  `Papers.arxiv_2501_18164.sum_range_one_sub_div_rpow_le`,
+  `Papers.arxiv_2501_18164.le_sum_range_polyDecayLR`,
+  `Papers.arxiv_2501_18164.sum_range_polyDecayLR_sq_le`,
+  `Papers.arxiv_2501_18164.sum_range_polyDecayLR_sq_le_refined`
 
 ## Source correspondence
 
-* Section 3.1 (`\label{c_d}`), equations (1)–(4) (`\label{eq:const_lr}`–`\label{eq:poly_dec_lr}`):
+* Section 3.1 (`main.tex:137–188`), equations (1)–(4):
   `constLR`, `diminishingLR`, `cosineAnnealingLR`, `polyDecayLR`.
-* Section 3.3 (`\label{i_w}`), equations (7)–(8) (`\label{eq:exp_g_lr}`, `\label{eq:pol_g_lr}`):
+* Section 3.3 (`main.tex:217–232`), equations (7)–(8):
   `expGrowthLR`, `polyGrowthLR`, `warmupSchedule`, `cosineAnnealingDecayFrom`, `polyDecayFrom`.
-* Appendix D.2 (`\label{prf:c_d}`), D.4 (`\label{prf:i_w}`), and D.5 (`\label{prf:c_w}`):
+* Appendix D.2 (`main.tex:659`), D.4 (`main.tex:903`), and D.5 (`main.tex:1100`):
   learning-rate summation bounds on `[0, T)` and `[T_w, T)`.
 
 ## Formalization notes
 
-* In Appendix D.2 (`arXiv:2501.18164v1`, `\label{prf:c_d}`, lines 767–768), the intermediate
+* In Appendix D.2 (`arXiv:2501.18164v1`, `main.tex:767–768`), the intermediate
   display for $\sum_{t=0}^{T-1} \eta_t^2$ under polynomial decay writes $\eta_{\min} T$ for the
   constant-squared term instead of $\eta_{\min}^2 T$ (disproved under strict
   $0 < \eta_{\min} < \eta_{\max}$ in `appendixD2_polyDecayLR_sq_sum_counterexample`); both the

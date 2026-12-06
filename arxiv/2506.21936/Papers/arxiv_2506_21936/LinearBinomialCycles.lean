@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Varsha Jarali, Prasanna Poojary, Vadiraja
    Bhatta G. R, "Some more constructions of $n-$cycle permutation polynomials",
-   arXiv:2506.21936, https://arxiv.org/abs/2506.21936. Original paper copyright (c) 2025 the
+   arXiv:2506.21936v1, https://arxiv.org/abs/2506.21936. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,9 +18,9 @@ import Mathlib.GroupTheory.SpecificGroups.Cyclic
 /-!
 # Triple-Cycle Linear Binomials over $\mathbb{F}_{2^m}$
 
-This module formalizes the second part of Section 4 (Theorem `\ref{t5}` and Corollary 4.1) of
+This module formalizes the second part of Section 4 (Theorem 4.1 and Corollary 4.1) of
 Varsha Jarali, Prasanna Poojary, and Vadiraja Bhatta G. R.,
-*Some more constructions of $n$-cycle permutation polynomials* (`arXiv:2506.21936`):
+*Some more constructions of $n$-cycle permutation polynomials* (`arXiv:2506.21936v1`):
 
 1. **Three-iterate expansion (`eval_iterate_three_linearBinomial`)**: over a finite field $F$ of
    cardinality $2^m$ ($m > 0$), for $F(X) = a X^{2^i} + b X^{2^j}$,
@@ -43,20 +43,20 @@ Varsha Jarali, Prasanna Poojary, and Vadiraja Bhatta G. R.,
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.21936».eval_iterate_three_linearBinomial`
-- `Papers.«arxiv-2506.21936».not_isCyclePermPoly_three_linearBinomial_of_coprime`
-- `Papers.«arxiv-2506.21936».linearBinomial_isCyclePermPoly_three_iff`
-- `Papers.«arxiv-2506.21936».linearBinomial_isCyclePermPoly_three_of_three_mul_iff`
-- `Papers.«arxiv-2506.21936».linearBinomial_isCyclePermPoly_three_of_three_mul_two_iff`
-- `Papers.«arxiv-2506.21936».linearBinomial_isCyclePermPoly_three_of_two_mul_iff`
-- `Papers.«arxiv-2506.21936».linearBinomial_half_isCyclePermPoly_three_iff`
-- `Papers.«arxiv-2506.21936».not_isCyclePermPoly_three_linearBinomial_half_of_subfield`
-- `Papers.«arxiv-2506.21936».exists_linearBinomial_half_subfield_counterexample`
+- `Papers.arxiv_2506_21936.eval_iterate_three_linearBinomial`
+- `Papers.arxiv_2506_21936.not_isCyclePermPoly_three_linearBinomial_of_coprime`
+- `Papers.arxiv_2506_21936.linearBinomial_isCyclePermPoly_three_iff`
+- `Papers.arxiv_2506_21936.linearBinomial_isCyclePermPoly_three_of_three_mul_iff`
+- `Papers.arxiv_2506_21936.linearBinomial_isCyclePermPoly_three_of_three_mul_two_iff`
+- `Papers.arxiv_2506_21936.linearBinomial_isCyclePermPoly_three_of_two_mul_iff`
+- `Papers.arxiv_2506_21936.linearBinomial_half_isCyclePermPoly_three_iff`
+- `Papers.arxiv_2506_21936.not_isCyclePermPoly_three_linearBinomial_half_of_subfield`
+- `Papers.arxiv_2506_21936.exists_linearBinomial_half_subfield_counterexample`
 
 ## Source correspondence
 
-- `archive_format.tex` (`arXiv:2506.21936`, lines 482–616):
-  - Theorem `\ref{t5}` (lines 482–512): `eval_iterate_three_linearBinomial`,
+- `archive_format.tex` (`arXiv:2506.21936v1`, lines 482–616):
+  - Theorem 4.1 (lines 482–512): `eval_iterate_three_linearBinomial`,
     `not_isCyclePermPoly_three_linearBinomial_of_coprime`,
     `linearBinomial_isCyclePermPoly_three_iff`, and specializations for $m = 3k$ and $m = 2k$.
   - Corollary 4.1 (lines 608–613): `linearBinomial_half_isCyclePermPoly_three_iff`,
@@ -64,7 +64,7 @@ Varsha Jarali, Prasanna Poojary, and Vadiraja Bhatta G. R.,
     `exists_linearBinomial_half_subfield_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Polynomial
 

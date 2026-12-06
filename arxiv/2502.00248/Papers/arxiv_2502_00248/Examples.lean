@@ -62,7 +62,7 @@ equilibrium, recursive feasibility at the origin equilibrium, and an explicit no
 
 ## Source correspondence
 
-- `main.tex:718-734` (`\eqref{eq:systemInverted}`, `\eqref{eq:DisPendulum}`):
+- `main.tex:718-734` (Eqs. (30), (32)):
   `invertedPendulumSystem`, `𝒳_pendulum`, `ℛ_pendulum`, `differentiableAt_invertedPendulumSystem`,
   `jacobianAt_invertedPendulumSystem`, `isLinearizationStabilizable_invertedPendulumSystem`,
   `hasLinearizationErrorBound_invertedPendulumSystem`,
@@ -475,6 +475,9 @@ theorem pendulumBenchmarkANN_origin_in_regionOfAttraction (g ΔT : ℝ) (a : ℝ
     rw [mem_𝒳_pendulum_iff]
     simp
   exact ⟨hfix, equilibrium_mem_regionOfAttraction hmem0 hfix⟩
+
+attribute [nolint defsWithUnderscore]
+  𝒳_pendulum ℛ_pendulum invertedPendulumSystem pendulumBenchmarkANN
 
 end
 

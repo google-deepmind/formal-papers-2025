@@ -31,7 +31,7 @@ from Figures 1 and 2 (`fig:Pierregraph`, `fig:n4impossible`) of arXiv:2509.00165
    against `IsValidSignCompletion` and `IsImpossibleEcology`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00165
 
@@ -48,11 +48,11 @@ inductive PairInteraction where
   deriving DecidableEq
 
 /-- Left-to-right sign `sgn(b_{ij})` (`i < j`) of a `PairInteraction`. -/
-def PairInteraction.leftSign : PairInteraction → ℤˣ
+@[expose] def PairInteraction.leftSign : PairInteraction → ℤˣ
   | .competition => 1 | .mutualism => -1 | .predationFwd => -1 | .predationBwd => 1
 
 /-- Right-to-left sign `sgn(b_{ji})` (`i < j`) of a `PairInteraction`. -/
-def PairInteraction.rightSign : PairInteraction → ℤˣ
+@[expose] def PairInteraction.rightSign : PairInteraction → ℤˣ
   | .competition => 1 | .mutualism => -1 | .predationFwd => 1 | .predationBwd => -1
 
 /-- Colored complete graph on `n` species encoding vertex growth-rate signs `a_i` and pairwise
@@ -65,7 +65,8 @@ structure EcologicalNetwork (n : ℕ) where
   inter : Fin n → Fin n → PairInteraction
 
 /-- Convert an `EcologicalNetwork n` to its canonical `EcologySignPattern n` (with `b_{ii} > 0`). -/
-def EcologicalNetwork.toSignPattern {n : ℕ} (G : EcologicalNetwork n) : EcologySignPattern n where
+@[expose] def EcologicalNetwork.toSignPattern {n : ℕ} (G : EcologicalNetwork n) :
+    EcologySignPattern n where
   a := G.a
   B i j :=
     if i = j then 1
@@ -78,7 +79,8 @@ theorem EcologicalNetwork.toSignPattern_diag {n : ℕ} (G : EcologicalNetwork n)
 
 /-- Construct an `EcologicalNetwork 3` from `(a₁, a₂, a₃)` and upper-triangular pairs
 `(e₁₂, e₁₃, e₂₃)`. -/
-def mkNetwork3 (a0 a1 a2 : ℤˣ) (e01 e02 e12 : PairInteraction) : EcologicalNetwork 3 where
+@[expose] def mkNetwork3 (a0 a1 a2 : ℤˣ) (e01 e02 e12 : PairInteraction) :
+    EcologicalNetwork 3 where
   a | 0 => a0 | 1 => a1 | 2 => a2
   inter
     | 0, 1 => e01 | 0, 2 => e02 | 1, 2 => e12
@@ -86,7 +88,7 @@ def mkNetwork3 (a0 a1 a2 : ℤˣ) (e01 e02 e12 : PairInteraction) : EcologicalNe
 
 /-- Construct an `EcologicalNetwork 4` from `(a_A, a_B, a_C, a_D)` and upper-triangular pairs
 `(AB, AC, AD, BC, BD, CD)`. -/
-def mkNetwork4 (a0 a1 a2 a3 : ℤˣ)
+@[expose] def mkNetwork4 (a0 a1 a2 a3 : ℤˣ)
     (e01 e02 e03 e12 e13 e23 : PairInteraction) : EcologicalNetwork 4 where
   a | 0 => a0 | 1 => a1 | 2 => a2 | 3 => a3
   inter
@@ -95,7 +97,7 @@ def mkNetwork4 (a0 a1 a2 a3 : ℤˣ)
     | _, _ => .mutualism
 
 /-- Construct an `EcologicalNetwork 5` from `(a_1,…,a_5)` and upper-triangular pairs. -/
-def mkNetwork5 (a0 a1 a2 a3 a4 : ℤˣ)
+@[expose] def mkNetwork5 (a0 a1 a2 a3 a4 : ℤˣ)
     (e01 e02 e03 e04 e12 e13 e14 e23 e24 e34 : PairInteraction) : EcologicalNetwork 5 where
   a | 0 => a0 | 1 => a1 | 2 => a2 | 3 => a3 | 4 => a4
   inter
@@ -107,83 +109,83 @@ def mkNetwork5 (a0 a1 a2 a3 a4 : ℤˣ)
 /-- Five-species ecological network with `a = (+, +, +, -, -)`, mutualisms `{1,2}` and `{3,4}`,
 competitions `{0,3}` and `{0,4}`, and predations `1 → 0`, `2 → 0`, `1 → 3`, `1 → 4`, `2 → 3`,
 `2 → 4`. -/
-def fig1Network5 : EcologicalNetwork 5 :=
+@[expose] def fig1Network5 : EcologicalNetwork 5 :=
   mkNetwork5 1 1 1 (-1) (-1)
     .predationBwd .predationBwd .competition .competition
     .mutualism .predationFwd .predationFwd .predationFwd .predationFwd .mutualism
 
 /-- Four-species all-mutualistic network of dying species (`a_i < 0`, all off-diagonal
 `b_{ij} < 0`). -/
-def fig2Boxed1 : EcologicalNetwork 4 :=
+@[expose] def fig2Boxed1 : EcologicalNetwork 4 :=
   mkNetwork4 (-1) (-1) (-1) (-1)
     .mutualism .mutualism .mutualism .mutualism .mutualism .mutualism
 
 /-- Four-species symmetric network: species `A` growing and competing with three dying mutualistic
 species `B, C, D`. -/
-def fig2Boxed2 : EcologicalNetwork 4 :=
+@[expose] def fig2Boxed2 : EcologicalNetwork 4 :=
   mkNetwork4 1 (-1) (-1) (-1)
     .competition .competition .competition .mutualism .mutualism .mutualism
 
 /-- Four-species symmetric network: two growing mutualists `{A, B}` competing with two dying
 mutualists `{C, D}`. -/
-def fig2Boxed3 : EcologicalNetwork 4 :=
+@[expose] def fig2Boxed3 : EcologicalNetwork 4 :=
   mkNetwork4 1 1 (-1) (-1)
     .mutualism .competition .competition .competition .competition .mutualism
 
 /-- Four-species symmetric network: `A` growing, `B, C, D` dying; mutualisms `{A,B}`, `{C,D}`;
 competitions `{A,C}`, `{A,D}`, `{B,C}`, `{B,D}`. -/
-def fig2Unboxed1 : EcologicalNetwork 4 :=
+@[expose] def fig2Unboxed1 : EcologicalNetwork 4 :=
   mkNetwork4 1 (-1) (-1) (-1)
     .mutualism .competition .competition .competition .competition .mutualism
 
 /-- Four-species symmetric network: all 4 species dying; mutualisms `{A,B}`, `{C,D}`;
 competitions `{A,C}`, `{A,D}`, `{B,C}`, `{B,D}`. -/
-def fig2Unboxed2 : EcologicalNetwork 4 :=
+@[expose] def fig2Unboxed2 : EcologicalNetwork 4 :=
   mkNetwork4 (-1) (-1) (-1) (-1)
     .mutualism .competition .competition .competition .competition .mutualism
 
 /-- First asymmetric four-species interaction network (`a = (+, +, -, -)`). -/
-def fig2Asym0 : EcologicalNetwork 4 :=
+@[expose] def fig2Asym0 : EcologicalNetwork 4 :=
   mkNetwork4 1 1 (-1) (-1)
     .predationBwd .competition .competition .predationFwd .predationFwd .mutualism
 /-- Second asymmetric four-species interaction network (`a = (+, +, -, -)`). -/
-def fig2Asym1 : EcologicalNetwork 4 :=
+@[expose] def fig2Asym1 : EcologicalNetwork 4 :=
   mkNetwork4 1 1 (-1) (-1)
     .mutualism .predationFwd .predationFwd .predationFwd .predationFwd .mutualism
 /-- Third asymmetric four-species interaction network (`a = (+, -, -, -)`). -/
-def fig2Asym2 : EcologicalNetwork 4 :=
+@[expose] def fig2Asym2 : EcologicalNetwork 4 :=
   mkNetwork4 1 (-1) (-1) (-1)
     .competition .predationBwd .competition .competition .mutualism .competition
 /-- Fourth asymmetric four-species interaction network (`a = (+, -, -, -)`). -/
-def fig2Asym3 : EcologicalNetwork 4 :=
+@[expose] def fig2Asym3 : EcologicalNetwork 4 :=
   mkNetwork4 1 (-1) (-1) (-1)
     .competition .competition .competition .predationBwd .predationFwd .predationBwd
 /-- Fifth asymmetric four-species interaction network (`a = (+, -, -, -)`). -/
-def fig2Asym4 : EcologicalNetwork 4 :=
+@[expose] def fig2Asym4 : EcologicalNetwork 4 :=
   mkNetwork4 1 (-1) (-1) (-1)
     .predationFwd .predationFwd .predationFwd .predationBwd .predationFwd .predationBwd
 /-- Sixth asymmetric four-species interaction network (`a = (-, -, -, -)`). -/
-def fig2Asym5 : EcologicalNetwork 4 :=
+@[expose] def fig2Asym5 : EcologicalNetwork 4 :=
   mkNetwork4 (-1) (-1) (-1) (-1)
     .predationFwd .predationBwd .competition .competition .predationFwd .predationBwd
 
 /-- Three-species obligate mutualism as a colored complete graph. -/
-def obligateMutualism3Graph : EcologicalNetwork 3 :=
+@[expose] def obligateMutualism3Graph : EcologicalNetwork 3 :=
   mkNetwork3 (-1) (-1) (-1) .mutualism .mutualism .mutualism
 
 /-- Competition with two obligate mutualists (`n = 3`):
 `σ = (+, -, -, +, +, +, +, +, -, +, -, +)`. -/
-def compTwoObligateMutualists3 : EcologySignPattern 3 :=
+@[expose] def compTwoObligateMutualists3 : EcologySignPattern 3 :=
   (mkNetwork3 1 (-1) (-1) .competition .competition .mutualism).toSignPattern
 
 /-- Facultative predation on two obligate mutualists (`n = 3`):
 `σ = (+, -, -, +, -, -, +, +, -, +, -, +)`. -/
-def facultativePredation3 : EcologySignPattern 3 :=
+@[expose] def facultativePredation3 : EcologySignPattern 3 :=
   (mkNetwork3 1 (-1) (-1) .predationFwd .predationFwd .mutualism).toSignPattern
 
 /-- Obligate cyclic predation (`n = 3`):
 `σ = (-, -, -, +, -, +, +, +, -, -, +, +)`. -/
-def obligateCyclicPredation3 : EcologySignPattern 3 :=
+@[expose] def obligateCyclicPredation3 : EcologySignPattern 3 :=
   (mkNetwork3 (-1) (-1) (-1) .predationFwd .predationBwd .predationFwd).toSignPattern
 
 theorem obligateMutualism3Graph_toSignPattern :
@@ -199,21 +201,21 @@ end Networks
 section Bitmasks
 
 /-- Bitmask encoding of a `PluckerBasis n` as `∑ x ∈ S, 2 ^ x.val` via `Nat.lor`. -/
-def basisMask {n : ℕ} (S : PluckerBasis n) : ℕ :=
+@[expose] def basisMask {n : ℕ} (S : PluckerBasis n) : ℕ :=
   ((List.finRange (n + n)).filter (· ∈ S.1)).foldr (fun x acc ↦ acc ||| (1 <<< x.val)) 0
 
 /-- Bitmask encoding of a `List ℕ` of column indices. -/
-def listMask : List ℕ → ℕ
+@[expose] def listMask : List ℕ → ℕ
   | [] => 0
   | x :: xs => listMask xs ||| (1 <<< x)
 
 /-- Inversion count of a `List ℕ`, matching `(Finset.univ.inversions f).card`. -/
-def listInvCount : List ℕ → ℕ
+@[expose] def listInvCount : List ℕ → ℕ
   | [] => 0
   | x :: xs => xs.countP (· < x) + listInvCount xs
 
 /-- Computable extraction of `(mask, alternatingSign)` from a `List ℕ`. -/
-def listMaskSign (l : List ℕ) : Option (ℕ × ℤˣ) :=
+@[expose] def listMaskSign (l : List ℕ) : Option (ℕ × ℤˣ) :=
   if l.Nodup then some (listMask l, (-1 : ℤˣ) ^ listInvCount l) else none
 
 private lemma testBit_one_shiftLeft (x k : ℕ) : (1 <<< x).testBit k = decide (x = k) := by
@@ -358,14 +360,14 @@ section MaskTreeVerifier
 abbrev MaskEnv := ℕ × ℕ
 
 /-- Disjointness invariant ensuring `posMask` and `negMask` never set the same bit. -/
-def MaskEnv.Disjoint (e : MaskEnv) : Prop := e.1 &&& e.2 = 0
+@[expose] def MaskEnv.Disjoint (e : MaskEnv) : Prop := e.1 &&& e.2 = 0
 
 /-- Lookup a basis mask `m` in `e : MaskEnv`. -/
-def lookupMask (e : MaskEnv) (m : ℕ) : Option ℤˣ :=
+@[expose] def lookupMask (e : MaskEnv) (m : ℕ) : Option ℤˣ :=
   if e.1.testBit m then some 1 else if e.2.testBit m then some (-1) else none
 
 /-- Clear bit `m` of `x` using only kernel-primitive `testBit`, `xor`, and `shiftLeft`. -/
-def clearBit (x m : ℕ) : ℕ :=
+@[expose] def clearBit (x m : ℕ) : ℕ :=
   if x.testBit m then x ^^^ (1 <<< m) else x
 
 private lemma testBit_clearBit (x m k : ℕ) :
@@ -381,13 +383,13 @@ private lemma testBit_clearBit (x m k : ℕ) :
     · simp [hmk]
 
 /-- Overwrite basis mask `m` with sign `s ∈ {1, -1}` in `e : MaskEnv`. -/
-def updateMask (e : MaskEnv) (m : ℕ) (s : ℤˣ) : MaskEnv :=
+@[expose] def updateMask (e : MaskEnv) (m : ℕ) (s : ℤˣ) : MaskEnv :=
   if s = 1 then (e.1 ||| (1 <<< m), clearBit e.2 m)
   else (clearBit e.1 m, e.2 ||| (1 <<< m))
 
 private lemma maskEnv_disjoint_empty : MaskEnv.Disjoint (0, 0) := rfl
 
-private lemma maskEnv_disjoint_updateMask {e : MaskEnv} (he : e.Disjoint) (m : ℕ) (s : ℤˣ) :
+theorem maskEnv_disjoint_updateMask {e : MaskEnv} (he : e.Disjoint) (m : ℕ) (s : ℤˣ) :
     (updateMask e m s).Disjoint := by
   apply Nat.eq_of_testBit_eq
   intro k
@@ -405,7 +407,7 @@ private lemma maskEnv_disjoint_updateMask {e : MaskEnv} (he : e.Disjoint) (m : �
     · simp [hmk]
     · rcases hk0 with h | h <;> simp [hmk, h]
 
-private lemma lookupMask_updateMask {e : MaskEnv} (_he : e.Disjoint) (m k : ℕ) (s : ℤˣ) :
+theorem lookupMask_updateMask {e : MaskEnv} (_he : e.Disjoint) (m k : ℕ) (s : ℤˣ) :
     lookupMask (updateMask e m s) k = if k = m then some s else lookupMask e k := by
   unfold updateMask lookupMask
   rcases Int.units_eq_one_or s with rfl | rfl
@@ -423,7 +425,7 @@ private lemma lookupMask_updateMask {e : MaskEnv} (_he : e.Disjoint) (m k : ℕ)
 noncomputable def evalMask {n : ℕ} (χ : PluckerBasis n → ℤˣ) (m : ℕ) : ℤˣ :=
   if h : ∃ S : PluckerBasis n, basisMask S = m then by classical exact χ h.choose else 1
 
-private lemma evalMask_basisMask {n : ℕ} (χ : PluckerBasis n → ℤˣ) (S : PluckerBasis n) :
+theorem evalMask_basisMask {n : ℕ} (χ : PluckerBasis n → ℤˣ) (S : PluckerBasis n) :
     evalMask χ (basisMask S) = χ S := by
   have hex : ∃ T : PluckerBasis n, basisMask T = basisMask S := ⟨S, rfl⟩
   simp only [evalMask, hex, ↓reduceDIte]
@@ -456,25 +458,25 @@ inductive MaskTree where
   | branch (steps : List MaskStep) (bMask : ℕ) (posBranch negBranch : MaskTree)
 
 /-- Target basis bitmask of a `MaskStep`. -/
-def MaskStep.targetMask (n : ℕ) : MaskStep → ℕ
+@[expose] def MaskStep.targetMask (n : ℕ) : MaskStep → ℕ
   | .gpInfer _ _ _ _ _ m _ => m
   | .feasUnit i j _ => listMask (j :: ((List.range n).filter (· ≠ i)).map (· + n))
   | .stabUnit _ I _ => listMask (I ++ ((List.range n).filter (· ∉ I)).map (· + n))
 
 /-- Inferred sign of a `MaskStep`. -/
-def MaskStep.sign : MaskStep → ℤˣ
+@[expose] def MaskStep.sign : MaskStep → ℤˣ
   | .gpInfer _ _ _ _ _ _ s => s
   | .feasUnit _ _ s => s
   | .stabUnit _ _ s => s
 
 /-- Contradiction certificate refuted if `targetMask` takes `-sign`. -/
-def MaskStep.cert : MaskStep → MaskConflict
+@[expose] def MaskStep.cert : MaskStep → MaskConflict
   | .gpInfer a b c d g _ _ => .gpConflict a b c d g
   | .feasUnit i _ _ => .feasConflict i
   | .stabUnit i _ _ => .stabConflict i
 
 /-- Initial `MaskEnv` induced by `σ : EcologySignPattern n`. -/
-def initMaskEnv (n : ℕ) (σ : EcologySignPattern n) : MaskEnv :=
+@[expose] def initMaskEnv (n : ℕ) (σ : EcologySignPattern n) : MaskEnv :=
   let e0 := updateMask (0, 0) (listMask (List.range n)) (∏ i : Fin n, σ.a i)
   (List.finRange n).foldl (fun acc i ↦
     (List.finRange n).foldl (fun acc' k ↦
@@ -483,7 +485,7 @@ def initMaskEnv (n : ℕ) (σ : EcologySignPattern n) : MaskEnv :=
       updateMask acc' m s) acc) e0
 
 /-- Compute the three signed basis-mask pairs of a 3-term GP relation on `(a, b, c, d, g)`. -/
-def gp3MaskTerms (a b c d : ℕ) (g : List ℕ) :
+@[expose] def gp3MaskTerms (a b c d : ℕ) (g : List ℕ) :
     Option ((ℕ × ℕ × ℤˣ) × (ℕ × ℕ × ℤˣ) × (ℕ × ℕ × ℤˣ)) :=
   match listMaskSign (a :: d :: g), listMaskSign (b :: c :: g),
         listMaskSign (c :: d :: g), listMaskSign (a :: b :: g),
@@ -502,7 +504,7 @@ theorem gp3MaskTerms_def (a b c d : ℕ) (g : List ℕ) :
       | _, _, _, _, _, _ => none := rfl
 
 /-- Check whether all three terms of a GP triple evaluate to the same sign in `e : MaskEnv`. -/
-def gp3MaskConflicts (e : MaskEnv) (t₁ t₂ t₃ : ℕ × ℕ × ℤˣ) : Bool :=
+@[expose] def gp3MaskConflicts (e : MaskEnv) (t₁ t₂ t₃ : ℕ × ℕ × ℤˣ) : Bool :=
   match lookupMask e t₁.1, lookupMask e t₁.2.1, lookupMask e t₂.1,
         lookupMask e t₂.2.1, lookupMask e t₃.1, lookupMask e t₃.2.1 with
   | some u₁, some v₁, some u₂, some v₂, some u₃, some v₃ =>
@@ -510,11 +512,12 @@ def gp3MaskConflicts (e : MaskEnv) (t₁ t₂ t₃ : ℕ × ℕ × ℤˣ) : Bool
   | _, _, _, _, _, _ => false
 
 /-- Check whether `e` assigns `m` to a sign `v` with `c * v ≠ 1`. -/
-def refutesMaskAt (e : MaskEnv) (m : ℕ) (c : ℤˣ) : Bool :=
+@[expose] def refutesMaskAt (e : MaskEnv) (m : ℕ) (c : ℤˣ) : Bool :=
   match lookupMask e m with | some v => decide (c * v ≠ 1) | none => false
 
 /-- Verify a `MaskConflict` against `e : MaskEnv` in dimension `n`. -/
-def verifyMaskConflict (n : ℕ) (σ : EcologySignPattern n) (e : MaskEnv) : MaskConflict → Bool
+@[expose] def verifyMaskConflict (n : ℕ) (σ : EcologySignPattern n) (e : MaskEnv) :
+    MaskConflict → Bool
   | .gpConflict a b c d g =>
     if a < n + n ∧ b < n + n ∧ c < n + n ∧ d < n + n ∧ g.length = n - 2 ∧
         (∀ x ∈ g, x < n + n) then
@@ -539,7 +542,7 @@ def verifyMaskConflict (n : ℕ) (σ : EcologySignPattern n) (e : MaskEnv) : Mas
     else false
 
 /-- Verify a list of `MaskStep`s starting from `e : MaskEnv`. -/
-def verifyMaskSteps (n : ℕ) (σ : EcologySignPattern n) :
+@[expose] def verifyMaskSteps (n : ℕ) (σ : EcologySignPattern n) :
     MaskEnv → List MaskStep → Option MaskEnv
   | e, [] => some e
   | e, st :: rest =>
@@ -548,7 +551,8 @@ def verifyMaskSteps (n : ℕ) (σ : EcologySignPattern n) :
     else none
 
 /-- Recursively verify a `MaskTree` against `e : MaskEnv`. -/
-def verifyMaskTreeAux (n : ℕ) (σ : EcologySignPattern n) (e : MaskEnv) : MaskTree → Bool
+@[expose] def verifyMaskTreeAux (n : ℕ) (σ : EcologySignPattern n) (e : MaskEnv) :
+    MaskTree → Bool
   | .leaf steps conflict =>
     match verifyMaskSteps n σ e steps with
     | some e' => verifyMaskConflict n σ e' conflict
@@ -561,16 +565,17 @@ def verifyMaskTreeAux (n : ℕ) (σ : EcologySignPattern n) (e : MaskEnv) : Mask
     | none => false
 
 /-- Fast `Nat`-bitmask refutation tree verifier for `IsImpossibleEcology σ`. -/
-def verifyMaskTree (n : ℕ) (σ : EcologySignPattern n) (t : MaskTree) : Bool :=
+@[expose] def verifyMaskTree (n : ℕ) (σ : EcologySignPattern n) (t : MaskTree) : Bool :=
   verifyMaskTreeAux n σ (initMaskEnv n σ) t
 
-private def ExtendsMask (e : MaskEnv) (f : ℕ → ℤˣ) : Prop :=
+/-- Environment `e : MaskEnv` agrees with `f : ℕ → ℤˣ` on all assigned bitmasks. -/
+@[expose] def ExtendsMask (e : MaskEnv) (f : ℕ → ℤˣ) : Prop :=
   ∀ m s, lookupMask e m = some s → f m = s
 
 private lemma extendsMask_empty (f : ℕ → ℤˣ) : ExtendsMask (0, 0) f := by
   intro m s h; simp [lookupMask] at h
 
-private lemma extendsMask_updateMask {e : MaskEnv} (he : e.Disjoint) {f : ℕ → ℤˣ}
+theorem extendsMask_updateMask {e : MaskEnv} (he : e.Disjoint) {f : ℕ → ℤˣ}
     (hf : ExtendsMask e f) {m : ℕ} {s : ℤˣ} (hm : f m = s) :
     ExtendsMask (updateMask e m s) f := by
   intro k v hk
@@ -717,12 +722,12 @@ theorem basisMask_mixedBasis {n : ℕ} (I : Finset (Fin n)) :
       · rw [List.mem_filter, List.mem_range] at hc; omega
     rw [hf1, hf2]
 
-private lemma initMaskEnv_spec {n : ℕ} (σ : EcologySignPattern n)
-    {χ : PluckerBasis n → ℤˣ} (hχ : IsValidSignCompletion σ χ) :
+theorem initMaskEnv_spec_partial {n : ℕ} (σ : EcologySignPattern n)
+    {χ : PluckerBasis n → ℤˣ} (hχ : ∀ S s, partialSignAssignment σ S = some s → χ S = s) :
     (initMaskEnv n σ).Disjoint ∧ ExtendsMask (initMaskEnv n σ) (evalMask χ) := by
   have hleft : evalMask χ (listMask (List.range n)) = ∏ i : Fin n, σ.a i := by
     rw [← basisMask_leftBasis, evalMask_basisMask]
-    exact hχ.1 (leftBasis n) _ (partialSignAssignment_leftBasis σ)
+    exact hχ (leftBasis n) _ (partialSignAssignment_leftBasis σ)
   have he0 : (updateMask (0, 0) (listMask (List.range n)) (∏ i : Fin n, σ.a i)).Disjoint ∧
       ExtendsMask (updateMask (0, 0) (listMask (List.range n)) (∏ i : Fin n, σ.a i))
         (evalMask χ) :=
@@ -747,7 +752,7 @@ private lemma initMaskEnv_spec {n : ℕ} (σ : EcologySignPattern n)
       have hsr : evalMask χ (listMask (((List.range n).filter (· ≠ i.val)) ++ [n + k.val])) =
           (-1 : ℤˣ) ^ (n - 1 - i.val) * σ.B i k * ∏ r ∈ Finset.univ.erase i, σ.a r := by
         rw [← basisMask_singleReplaceBasis, evalMask_basisMask]
-        exact hχ.1 (singleReplaceBasis i k) _ (partialSignAssignment_singleReplaceBasis σ i k)
+        exact hχ (singleReplaceBasis i k) _ (partialSignAssignment_singleReplaceBasis σ i k)
       exact ih _ (maskEnv_disjoint_updateMask hd _ _) (extendsMask_updateMask hd he hsr)
   have hfold_outer : ∀ (is : List (Fin n)) (e : MaskEnv),
       e.Disjoint → ExtendsMask e (evalMask χ) →
@@ -770,6 +775,11 @@ private lemma initMaskEnv_spec {n : ℕ} (σ : EcologySignPattern n)
       obtain ⟨hd1, he1⟩ := hfold_inner i (List.finRange n) e hd he
       exact ih _ hd1 he1
   exact hfold_outer (List.finRange n) _ he0.1 he0.2
+
+private lemma initMaskEnv_spec {n : ℕ} (σ : EcologySignPattern n)
+    {χ : PluckerBasis n → ℤˣ} (hχ : IsValidSignCompletion σ χ) :
+    (initMaskEnv n σ).Disjoint ∧ ExtendsMask (initMaskEnv n σ) (evalMask χ) :=
+  initMaskEnv_spec_partial σ hχ.1
 
 private lemma list_ofFn_prependTwo {n : ℕ} (hn : 2 ≤ n) (x y : Fin (n + n))
     (γ : Fin (n - 2) → Fin (n + n)) :
@@ -894,35 +904,42 @@ private lemma list_sum_filter_finRange_eq {n : ℕ} (I : Finset (Fin n)) :
   rw [(hperm.map Fin.val).sum_eq, ← Multiset.sum_coe, ← Multiset.map_coe, Finset.coe_toList]
   rfl
 
-private lemma verifyMaskConflict_sound {n : ℕ} (hn : 2 ≤ n) {σ : EcologySignPattern n}
+/-- Soundness of a GP3 mask conflict under `SatisfiesGrassmannPlucker3 χ` alone. -/
+theorem verifyMaskConflict_gp_sound {n : ℕ} (hn : 2 ≤ n) (σ : EcologySignPattern n)
+    {e : MaskEnv} {a b c d : ℕ} {g : List ℕ} {χ : PluckerBasis n → ℤˣ}
+    (hgp_sat : SatisfiesGrassmannPlucker3 χ) (he : ExtendsMask e (evalMask χ))
+    (hc : verifyMaskConflict n σ e (.gpConflict a b c d g) = true) : False := by
+  simp only [verifyMaskConflict] at hc
+  split_ifs at hc with hb
+  rcases hb with ⟨ha, hb, hc', hd, hlen, hg⟩
+  cases hgp : gp3MaskTerms a b c d g with
+  | none => simp [hgp] at hc
+  | some triple =>
+    rcases triple with ⟨t₁, t₂, t₃⟩
+    simp only [hgp] at hc
+    obtain ⟨a', b', c', d', γ, s11, s12, s21, s22, s31, s32, hgp',
+      hm11, hm12, hm21, hm22, hm31, hm32⟩ := gp3MaskTerms_bridge hn ha hb hc' hd hlen hg hgp
+    unfold gp3MaskConflicts at hc
+    split at hc
+    · rename_i h1 h2 h3 h4 h5 h6
+      simp only [decide_eq_true_eq] at hc
+      have hu1 := he _ _ h1; rw [hm11, evalMask_basisMask] at hu1
+      have hu2 := he _ _ h2; rw [hm12, evalMask_basisMask] at hu2
+      have hu3 := he _ _ h3; rw [hm21, evalMask_basisMask] at hu3
+      have hu4 := he _ _ h4; rw [hm22, evalMask_basisMask] at hu4
+      have hu5 := he _ _ h5; rw [hm31, evalMask_basisMask] at hu5
+      have hu6 := he _ _ h6; rw [hm32, evalMask_basisMask] at hu6
+      rw [← hu1, ← hu2, ← hu3, ← hu4, ← hu5, ← hu6] at hc
+      exact gp3_not_all_same_sign hn hgp_sat hgp' hc
+    · cases hc
+
+/-- Soundness of `verifyMaskConflict` under `IsValidSignCompletion σ χ`. -/
+theorem verifyMaskConflict_sound {n : ℕ} (hn : 2 ≤ n) {σ : EcologySignPattern n}
     {e : MaskEnv} {c : MaskConflict} {χ : PluckerBasis n → ℤˣ}
     (hχ : IsValidSignCompletion σ χ) (he : ExtendsMask e (evalMask χ))
     (hc : verifyMaskConflict n σ e c = true) : False := by
   cases c with
-  | gpConflict a b c d g =>
-    simp only [verifyMaskConflict] at hc
-    split_ifs at hc with hb
-    rcases hb with ⟨ha, hb, hc', hd, hlen, hg⟩
-    cases hgp : gp3MaskTerms a b c d g with
-    | none => simp [hgp] at hc
-    | some triple =>
-      rcases triple with ⟨t₁, t₂, t₃⟩
-      simp only [hgp] at hc
-      obtain ⟨a', b', c', d', γ, s11, s12, s21, s22, s31, s32, hgp',
-        hm11, hm12, hm21, hm22, hm31, hm32⟩ := gp3MaskTerms_bridge hn ha hb hc' hd hlen hg hgp
-      unfold gp3MaskConflicts at hc
-      split at hc
-      · rename_i h1 h2 h3 h4 h5 h6
-        simp only [decide_eq_true_eq] at hc
-        have hu1 := he _ _ h1; rw [hm11, evalMask_basisMask] at hu1
-        have hu2 := he _ _ h2; rw [hm12, evalMask_basisMask] at hu2
-        have hu3 := he _ _ h3; rw [hm21, evalMask_basisMask] at hu3
-        have hu4 := he _ _ h4; rw [hm22, evalMask_basisMask] at hu4
-        have hu5 := he _ _ h5; rw [hm31, evalMask_basisMask] at hu5
-        have hu6 := he _ _ h6; rw [hm32, evalMask_basisMask] at hu6
-        rw [← hu1, ← hu2, ← hu3, ← hu4, ← hu5, ← hu6] at hc
-        exact gp3_not_all_same_sign hn hχ.2.2.2 hgp' hc
-      · cases hc
+  | gpConflict a b c d g => exact verifyMaskConflict_gp_sound hn σ hχ.2.2.2 he hc
   | feasConflict i =>
     simp only [verifyMaskConflict] at hc
     split_ifs at hc with hi
@@ -975,7 +992,13 @@ private lemma verifyMaskConflict_sound {n : ℕ} (hn : 2 ≤ n) {σ : EcologySig
     rw [hmask_eq] at hchk
     exact refutesMaskAt_sound he hchk hst
 
-private lemma verifyMaskSteps_sound {n : ℕ} (hn : 2 ≤ n) {σ : EcologySignPattern n}
+/-- Predicate checking that a `MaskStep` is a pure Grassmann–Plücker inference step. -/
+@[expose] def MaskStep.isGPInfer : MaskStep → Bool
+  | .gpInfer _ _ _ _ _ _ _ => true
+  | _ => false
+
+/-- Soundness of `verifyMaskSteps` under `IsValidSignCompletion σ χ`. -/
+theorem verifyMaskSteps_sound {n : ℕ} (hn : 2 ≤ n) {σ : EcologySignPattern n}
     {χ : PluckerBasis n → ℤˣ} (hχ : IsValidSignCompletion σ χ) :
     ∀ (steps : List MaskStep) (e e' : MaskEnv),
       e.Disjoint → ExtendsMask e (evalMask χ) → verifyMaskSteps n σ e steps = some e' →
@@ -993,6 +1016,35 @@ private lemma verifyMaskSteps_sound {n : ℕ} (hn : 2 ≤ n) {σ : EcologySignPa
       exact verifyMaskConflict_sound hn hχ
         (extendsMask_updateMask hd he hneg) hchk
     exact verifyMaskSteps_sound hn hχ rest _ e'
+      (maskEnv_disjoint_updateMask hd _ _) (extendsMask_updateMask hd he hst) h
+
+/-- Soundness of GP3-only `verifyMaskSteps` under `SatisfiesGrassmannPlucker3 χ` alone. -/
+theorem verifyMaskSteps_gp_sound {n : ℕ} (hn : 2 ≤ n) (σ : EcologySignPattern n)
+    {χ : PluckerBasis n → ℤˣ} (hgp : SatisfiesGrassmannPlucker3 χ) :
+    ∀ (steps : List MaskStep) (e e' : MaskEnv),
+      steps.all MaskStep.isGPInfer = true →
+      e.Disjoint → ExtendsMask e (evalMask χ) → verifyMaskSteps n σ e steps = some e' →
+      e'.Disjoint ∧ ExtendsMask e' (evalMask χ)
+  | [], _, _, _, hd, he, h => by
+    simp only [verifyMaskSteps, Option.some.injEq] at h; subst h; exact ⟨hd, he⟩
+  | st :: rest, e, e', hsteps, hd, he, h => by
+    simp only [List.all_cons, Bool.and_eq_true] at hsteps
+    simp only [verifyMaskSteps] at h
+    split_ifs at h with hchk
+    have hst : evalMask χ (st.targetMask n) = st.sign := by
+      cases st with
+      | gpInfer a b c d g target s =>
+        by_contra hne
+        have hneg : evalMask χ ((MaskStep.gpInfer a b c d g target s).targetMask n) =
+            -(MaskStep.gpInfer a b c d g target s).sign := by
+          rcases Int.units_eq_one_or
+              (evalMask χ ((MaskStep.gpInfer a b c d g target s).targetMask n)) with h1 | h1 <;>
+            rcases Int.units_eq_one_or s with h2 | h2 <;>
+            simp_all [MaskStep.sign]
+        exact verifyMaskConflict_gp_sound hn σ hgp (extendsMask_updateMask hd he hneg) hchk
+      | feasUnit _ _ _ => simp [MaskStep.isGPInfer] at hsteps
+      | stabUnit _ _ _ => simp [MaskStep.isGPInfer] at hsteps
+    exact verifyMaskSteps_gp_sound hn σ hgp rest _ e' hsteps.2
       (maskEnv_disjoint_updateMask hd _ _) (extendsMask_updateMask hd he hst) h
 
 private lemma verifyMaskTreeAux_sound {n : ℕ} (hn : 2 ≤ n) {σ : EcologySignPattern n}

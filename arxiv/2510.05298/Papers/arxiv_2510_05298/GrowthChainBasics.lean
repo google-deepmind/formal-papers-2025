@@ -22,7 +22,7 @@ import PaperLib.Probability.Martingale.OptionalStopping.DriftWaitingTime
 Formalizes the one-dimensional pure-growth Markov chain $X_n^\alpha$ on $\mathbb{N}$ (stay
 probability $\alpha(i) \in [0, 1]$, advance probability $1 - \alpha(i)$) and the Hopf-square
 Markov chain $X_n$ from $U_q(\mathfrak{sl}_2)$ with $\alpha(i) = q^i / (q^i + 1)$
-(`\ref{eq:probs}`). For any probability space $(\Omega, \mu)$ and realization
+(Eq. (1)). For any probability space $(\Omega, \mu)$ and realization
 $X : \mathbb{N} \to \Omega \to \mathbb{N}$ with canonical law, we prove sample-path laws,
 conditional expectation for arbitrary $f : \mathbb{N} \to \mathbb{R}$, finite-time distribution
 formulas, $q = 1$ mean $n/2$, stopping-time expectations for $\tau_N$, and $(I_N - Q_N)^{-1} = W_N$.
@@ -48,13 +48,13 @@ formulas, $q = 1$ mean $n/2$, stopping-time expectations for $\tau_N$, and $(I_N
 
 ## Source correspondence (`Hopf-Square.tex`)
 
-* `\label{eq:probs}`: `hopfAlpha`, `hopfTransition`, `isStochasticMatrix_hopfTransition`,
+* Eq. (1) (lines 155–157): `hopfAlpha`, `hopfTransition`, `isStochasticMatrix_hopfTransition`,
   `hopfKernel`, `hopfChainLaw`.
-* `\label{thm:Dist}` & `q = 1` (lines 333–337): `hopfChain_dist`, `hopfChain_q_one_dist`,
+* Theorem 4 & `q = 1` (lines 313–319, 333–337): `hopfChain_dist`, `hopfChain_q_one_dist`,
   `hopfChain_q_one_expectation`.
 * Generalized chain $X_n^\alpha$ (lines 350–355): `growthTransition`, `growthKernel`,
   `growthChainLaw`, `growthChain_dist`, `growth_hittingTime_expectation`.
-* `\label{thm:Hit}` (lines 324–329, 519–569): `hittingTime`, `isStoppingTime_hittingTime`,
+* Theorem 5 (lines 324–329, 519–569): `hittingTime`, `isStoppingTime_hittingTime`,
   `hopf_hittingTime_expectation_sum`, `hopf_hittingTime_expectation`, `hopfSubmatrix`,
   `hopfFundamentalMatrix`, `one_sub_hopfSubmatrix_mul`, `one_sub_hopfSubmatrix_inv`,
   `hopfFundamentalMatrix_mulVec_one`, `hopf_hittingTime_expectation_eq_fundamentalMatrix`.
@@ -66,7 +66,7 @@ formulas, $q = 1$ mean $n/2$, stopping-time expectations for $\tau_N$, and $(I_N
   (`line353_typo_counterexample`), repaired in `growthChain_dist`.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2510_05298
 
 open Filter Finset MeasureTheory ProbabilityTheory Set TauCeti.Probability
@@ -79,7 +79,7 @@ namespace HopfSquare
 section Transitions
 
 /-- Transition matrix of the pure-growth Markov chain `X_n^α` on `ℕ`. -/
-def growthTransition (α : ℕ → ℝ) (i j : ℕ) : ℝ :=
+@[expose] def growthTransition (α : ℕ → ℝ) (i j : ℕ) : ℝ :=
   if j = i then α i else if j = i + 1 then 1 - α i else 0
 theorem growthTransition_def (α : ℕ → ℝ) (i j : ℕ) :
     growthTransition α i j = if j = i then α i else if j = i + 1 then 1 - α i else 0 := rfl
@@ -111,7 +111,7 @@ theorem isStochasticMatrix_growthTransition {α : ℕ → ℝ} (hα : ∀ i, α 
       growthTransition_self, growthTransition_succ]; ring
 
 /-- Failure probability `α(i) = q^i / (q^i + 1)` of the Hopf-square Markov chain on `ℕ`. -/
-noncomputable def hopfAlpha (q : ℝ) (i : ℕ) : ℝ := q ^ i / (q ^ i + 1)
+@[expose] noncomputable def hopfAlpha (q : ℝ) (i : ℕ) : ℝ := q ^ i / (q ^ i + 1)
 theorem hopfAlpha_def (q : ℝ) (i : ℕ) : hopfAlpha q i = q ^ i / (q ^ i + 1) := rfl
 /-- For `0 ≤ q`, `hopfAlpha q i ∈ [0, 1]`. -/
 theorem hopfAlpha_mem_Icc {q : ℝ} (hq : 0 ≤ q) (i : ℕ) : hopfAlpha q i ∈ Set.Icc 0 1 :=
@@ -131,7 +131,7 @@ theorem one_sub_hopfAlpha {q : ℝ} (hq : 0 ≤ q) (i : ℕ) : 1 - hopfAlpha q i
   norm_num [hopfAlpha_def]
 
 /-- Transition matrix of the Hopf-square Markov chain `X_n` on `ℕ`. -/
-noncomputable def hopfTransition (q : ℝ) : ℕ → ℕ → ℝ := growthTransition (hopfAlpha q)
+@[expose] noncomputable def hopfTransition (q : ℝ) : ℕ → ℕ → ℝ := growthTransition (hopfAlpha q)
 theorem hopfTransition_def (q : ℝ) : hopfTransition q = growthTransition (hopfAlpha q) := rfl
 @[simp, grind =] theorem hopfTransition_self (q : ℝ) (i : ℕ) :
     hopfTransition q i i = q ^ i / (q ^ i + 1) := by
@@ -151,7 +151,7 @@ end Transitions
 section KernelsAndLaws
 
 /-- Transition kernel on `ℕ` associated to `growthTransition α`. -/
-noncomputable def growthKernel (α : ℕ → ℝ) : Kernel ℕ ℕ :=
+@[expose] noncomputable def growthKernel (α : ℕ → ℝ) : Kernel ℕ ℕ :=
   ProbabilityTheory.Kernel.transitionKernelOfMatrix (growthTransition α)
 theorem growthKernel_def (α : ℕ → ℝ) :
     growthKernel α = ProbabilityTheory.Kernel.transitionKernelOfMatrix (growthTransition α) := rfl
@@ -188,14 +188,15 @@ theorem integral_growthKernel {α : ℕ → ℝ} (hα : ∀ i, α i ∈ Set.Icc 
   rw [ENNReal.toReal_ofReal h0, ENNReal.toReal_ofReal (by linarith), smul_eq_mul, smul_eq_mul]
 
 /-- Transition kernel on `ℕ` associated to `hopfTransition q`. -/
-noncomputable def hopfKernel (q : ℝ) : Kernel ℕ ℕ := growthKernel (hopfAlpha q)
+@[expose] noncomputable def hopfKernel (q : ℝ) : Kernel ℕ ℕ := growthKernel (hopfAlpha q)
 theorem hopfKernel_def (q : ℝ) : hopfKernel q = growthKernel (hopfAlpha q) := rfl
 /-- For `0 ≤ q`, `hopfKernel q` is a Markov kernel. -/
 theorem isMarkovKernel_hopfKernel {q : ℝ} (hq : 0 ≤ q) : IsMarkovKernel (hopfKernel q) :=
   isMarkovKernel_growthKernel (hopfAlpha_mem_Icc hq)
 
 /-- Canonical path-space law on `ℕ → ℕ` of the pure-growth chain `X_n^α` started at `0`. -/
-noncomputable def growthChainLaw (α : ℕ → ℝ) (hα : ∀ i, α i ∈ Set.Icc 0 1) : Measure (ℕ → ℕ) :=
+@[expose] noncomputable def growthChainLaw (α : ℕ → ℝ) (hα : ∀ i, α i ∈ Set.Icc 0 1) :
+    Measure (ℕ → ℕ) :=
   have _ : IsMarkovKernel (growthKernel α) := isMarkovKernel_growthKernel hα
   TauCeti.Probability.markovChainLaw (Measure.dirac 0) (growthKernel α)
 theorem growthChainLaw_def (α : ℕ → ℝ) (hα : ∀ i, α i ∈ Set.Icc 0 1) :
@@ -217,7 +218,7 @@ instance isProbabilityMeasure_growthChainLaw (α : ℕ → ℝ) (hα : ∀ i, α
   rw [growthChainLaw_def]; infer_instance
 
 /-- Canonical path-space law on `ℕ → ℕ` of the Hopf-square chain `X_n` started at `0`. -/
-noncomputable def hopfChainLaw (q : ℝ) (hq : 0 ≤ q) : Measure (ℕ → ℕ) :=
+@[expose] noncomputable def hopfChainLaw (q : ℝ) (hq : 0 ≤ q) : Measure (ℕ → ℕ) :=
   growthChainLaw (hopfAlpha q) (hopfAlpha_mem_Icc hq)
 theorem hopfChainLaw_def (q : ℝ) (hq : 0 ≤ q) :
     hopfChainLaw q hq = growthChainLaw (hopfAlpha q) (hopfAlpha_mem_Icc hq) := rfl
@@ -304,7 +305,8 @@ theorem integrable_comp_growthChain (hX : HasLaw (fun ω n ↦ X n ω) (growthCh
       Finset.single_le_sum (fun _ _ ↦ norm_nonneg _)
         (Finset.mem_range.mpr (Nat.lt_succ_of_le (hω n)))
 
-set_option linter.unusedSectionVars false in
+end RealizationProb
+
 /-- Any strongly measurable realization `X` with path law `growthChainLaw α hα` is a Markov chain
 with respect to its natural filtration and `growthKernel α`. -/
 theorem isMarkovChain_growthChain (hX_m : ∀ n, StronglyMeasurable (X n))
@@ -340,11 +342,10 @@ theorem condExp_growthChain (hX_m : ∀ n, StronglyMeasurable (X n))
   exact (condExp_congr_ae hfg).trans (((isMarkovChain_growthChain hX_m hX).condExp_eq
     n g (measurable_of_countable g) hg_bdd).trans hint)
 
-end RealizationProb
 end Realization
 end PathProperties
 
-/-! ### 3. Distribution formulas (`\ref{thm:Dist}`, `q = 1`, and line 353 erratum) -/
+/-! ### 3. Distribution formulas (Theorem 4, `q = 1`, and line 353 erratum) -/
 
 section Distributions
 
@@ -535,7 +536,7 @@ theorem growthChain_dist {α : ℕ → ℝ} (hα : ∀ i, α i ∈ Set.Icc 0 1) 
       rw [growthChain_measureReal_succ_succ hX, ih k, ih (k + 1),
         failureWeight_succ_succ, Finset.prod_range_succ]; ring
 
-/-- **Distribution of the Hopf-square Markov chain (`\ref{thm:Dist}`)**:
+/-- **Distribution of the Hopf-square Markov chain (Theorem 4)**:
 for `0 ≤ q` (in particular `0 < q`) and all `n, k : ℕ`,
 `ℙ(X_n = k) = ((-1; q)_k)⁻¹ * ∑_{y ∈ failureConfigs n k} ∏_{i=0}^k (q^i / (q^i + 1))^{y_i}`. -/
 theorem hopfChain_dist {q : ℝ} (hq : 0 ≤ q) {X : ℕ → Ω → ℕ}
@@ -620,12 +621,12 @@ theorem line353_typo_counterexample :
 
 end Distributions
 
-/-! ### 4. Hitting times (`\ref{thm:Hit}`) and absorbing fundamental matrix inverse -/
+/-! ### 4. Hitting times (Theorem 5) and absorbing fundamental matrix inverse -/
 
 section HittingTimes
 
 /-- First hitting time `τ_N = inf {n ≥ 0 | X_n = N}` of state `N : ℕ` for a process `X`. -/
-noncomputable def hittingTime {Ω : Type*} (X : ℕ → Ω → ℕ) (N : ℕ) : Ω → WithTop ℕ :=
+@[expose] noncomputable def hittingTime {Ω : Type*} (X : ℕ → Ω → ℕ) (N : ℕ) : Ω → WithTop ℕ :=
   MeasureTheory.hittingAfter (fun n ω ↦ X n ω) {N} 0
 theorem hittingTime_def {Ω : Type*} (X : ℕ → Ω → ℕ) (N : ℕ) :
     hittingTime X N = MeasureTheory.hittingAfter (fun n ω ↦ X n ω) {N} 0 := rfl
@@ -882,7 +883,7 @@ theorem hopf_hittingTime_expectation_sum {q : ℝ} (hq : 0 ≤ q) (N : ℕ) {X :
   rw [growth_hittingTime_expectation (hopfAlpha_mem_Icc hq) (fun i _ ↦ hopfAlpha_lt_one hq i) hX]
   exact Finset.sum_congr rfl fun i _ ↦ by rw [one_sub_hopfAlpha hq, inv_inv, add_comm]
 
-/-- **Hitting time of the Hopf-square chain (`\ref{thm:Hit}`)**:
+/-- **Hitting time of the Hopf-square chain (Theorem 5)**:
 `𝔼[τ_N] = N + (q^N - 1) / (q - 1)` for `0 ≤ q, q ≠ 1`. -/
 theorem hopf_hittingTime_expectation {q : ℝ} (hq : 0 ≤ q) (hq1 : q ≠ 1) (N : ℕ) {X : ℕ → Ω → ℕ}
     (hX : HasLaw (fun ω n ↦ X n ω) (hopfChainLaw q hq) μ) :
@@ -896,22 +897,23 @@ end HittingExpectation
 section AbsorbingMatrix
 
 /-- Transient `N × N` submatrix `Q_N` of `growthTransition α` on `{0, …, N - 1}`. -/
-def growthSubmatrix (α : ℕ → ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
+@[expose] def growthSubmatrix (α : ℕ → ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ growthTransition α i.1 j.1
 theorem growthSubmatrix_apply (α : ℕ → ℝ) (N : ℕ) (i j : Fin N) :
     growthSubmatrix α N i j = growthTransition α i.1 j.1 := rfl
 /-- Explicit `N × N` fundamental matrix `W_N` for the pure-growth chain on `{0, …, N - 1}`. -/
-noncomputable def growthFundamentalMatrix (α : ℕ → ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
+@[expose] noncomputable def growthFundamentalMatrix (α : ℕ → ℝ) (N : ℕ) :
+    Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ if i ≤ j then (1 - α j.1)⁻¹ else 0
 theorem growthFundamentalMatrix_apply (α : ℕ → ℝ) (N : ℕ) (i j : Fin N) :
     growthFundamentalMatrix α N i j = if i ≤ j then (1 - α j.1)⁻¹ else 0 := rfl
 /-- Transient `N × N` submatrix `Q_N` of the absorbing Hopf-square chain on `{0, …, N - 1}`. -/
-noncomputable def hopfSubmatrix (q : ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
+@[expose] noncomputable def hopfSubmatrix (q : ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   growthSubmatrix (hopfAlpha q) N
 theorem hopfSubmatrix_def (q : ℝ) (N : ℕ) :
     hopfSubmatrix q N = growthSubmatrix (hopfAlpha q) N := rfl
-/-- Explicit fundamental matrix `W_N` from the proof of Theorem `\ref{thm:Hit}`. -/
-noncomputable def hopfFundamentalMatrix (q : ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
+/-- Explicit fundamental matrix `W_N` from the proof of Theorem 5. -/
+@[expose] noncomputable def hopfFundamentalMatrix (q : ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j ↦ if i ≤ j then 1 + q ^ j.1 else 0
 theorem hopfFundamentalMatrix_apply (q : ℝ) (N : ℕ) (i j : Fin N) :
     hopfFundamentalMatrix q N i j = if i ≤ j then 1 + q ^ j.1 else 0 := rfl

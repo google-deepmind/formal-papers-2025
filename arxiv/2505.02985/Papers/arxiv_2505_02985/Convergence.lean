@@ -18,12 +18,15 @@ public import Papers.arxiv_2505_02985.TwoScaleEffectiveDim
 import PaperLib.Analysis.Matrix.SpectralPseudoinverse
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Normed.Operator.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
+import Mathlib.MeasureTheory.Measure.Dirac.Def
 import TauCeti.Analysis.SpecialFunctions.Gamma.Basic
 
 /-!
 # Main Non-Convex Convergence Theorem for 2SEDFOSGD (Theorem 3)
 
-Formalization of Section IV-C (`\label{thm:main_conv_nonconvex}`, lines 811–912) from
+Formalization of Section IV-C, Theorem 3 (lines 811–912) from
 `arXiv:2505.02985v1`, proved under standard Lean axioms.
 
 This module wires together the entire convergence pipeline on `LayerEuclideanSpace d`:
@@ -65,18 +68,29 @@ This module wires together the entire convergence pipeline on `LayerEuclideanSpa
   `Papers.arxiv_2505_02985.tendsto_minExpectedGradNormSq_zero`,
   `Papers.arxiv_2505_02985.main_conv_nonconvex_isBigO_of_adapted`,
   `Papers.arxiv_2505_02985.main_conv_nonconvex_isBigO_of_expected2sed`,
-  `Papers.arxiv_2505_02985.not_minGradNormSq_le_weighted_layer_avg`.
+  `Papers.arxiv_2505_02985.not_minGradNormSq_le_weighted_layer_avg`,
+  `Papers.arxiv_2505_02985.exists_unlagged_twoSed_violating_condExp_descent`.
 
 ## Source correspondence
 
 - `nonconvex-cdc25.tex`, Section IV-C, Theorem 3
-  (`\label{thm:main_conv_nonconvex}`, lines 811–912, Eqs. (33)–(40)).
+  (lines 811–912, Eqs. (33)–(40)).
 
 ## Formalization Notes
 
 - Theorem 3 invokes the repaired constants $c_1 = 1$,
-  $c_2 = \frac{L}{2}(G^2 + \sigma^2)$, $c_\Gamma = 1 / 2$, $C_\Gamma = 1$, `cDelta`, `CDelta`, and
-  the self-consistent Proposition 5.1 bound $R_\Delta$ (see `Papers/arxiv_2505_02985/README.md`).
+  $c_2 = \frac{L}{2}(G^2 + \sigma^2)$, $c_\Gamma = 1 / 2$, $C_\Gamma = 1$, `cDelta`, `CDelta`,
+  the self-consistent Proposition 5.1 bound $R_\Delta$, and the standing pointwise gradient bound
+  $\|g_t^j(\omega)\| \le \sqrt{\sigma^2 + G^2}$ (`nonconvex-cdc25.tex:504, 562`; see Notes #1 and #5
+  in `README.md`).
+- In the sample-path adaptive exponent `twoSedAdaptiveFracOrder`, the EMA Fisher matrix lags the
+  stochastic gradient by 1 step (`g (t - 1 - s)` for `s < t`) and normalizes by the causal Lemma 1
+  upper bound `twoScaleEffectiveDim_UpperBound` so that $\alpha_t^j$ is $\mathcal{F}_t$-measurable
+  for Lemma 2; `exists_unlagged_twoSed_violating_condExp_descent` shows that using current-step
+  $g_t$ and the observed sample-path maximum in Algorithm 1 violates Lemma 2's conditional descent
+  inequality. Meanwhile, `main_conv_nonconvex_isBigO_of_expected2sed` uses the deterministic
+  expectation-based 2SED (`twoScaleEffectiveDim`) directly with unlagged $g(t - s)$ and the exact
+  supremum $d_{\max} = \sup_{k, u} d_\zeta^k(\varepsilon)|_u$.
 - In Section IV-C, Eqs. (39)–(40) (`nonconvex-cdc25.tex:870-906`), the numerator omits the
   leading $1 +$ from the integral bound $1 + \int_1^T x^{-2\rho}\,dx = 1 + (T^{1 - 2\rho} - 1) /
   (1 - 2\rho)$ derived on line 870, and the denominator divides by the layer-sum weight
@@ -107,6 +121,7 @@ variable {ι Ω : Type*} {H : ι → Type*} [∀ j, NormedAddCommGroup (H j)]
 /-- Adaptive effective learning rate $\eta_t^j(\omega)$ at iteration $t$ and layer $j$ along a
 stochastic trajectory $(\theta, \alpha)$ under `powerStepSchedule μ₀ ρ`
 (Section IV-B, Lemma 2, line 797). -/
+@[nolint defsWithUnderscore]
 def trajectoryEffectiveStepSize (μ₀ ρ δ : ℝ) (θ : ℕ → Ω → PiLp 2 H) (α : ℕ → Ω → ι → ℝ)
     (t : ℕ) (ω : Ω) (j : ι) : ℝ :=
   effectiveStepSize (powerStepSchedule μ₀ ρ t) (α t ω j) δ ‖θ t ω j - θ (t - 1) ω j‖
@@ -120,8 +135,8 @@ theorem trajectoryEffectiveStepSize_def (μ₀ ρ δ : ℝ) (θ : ℕ → Ω →
 
 /-- Minimum expected squared gradient norm
 $\min_{1 \le s \le T} \mathbb{E}[\|\nabla f(\theta^s)\|^2]$ over $s \in \{1, \dots, T\}$
-(`\label{thm:main_conv_nonconvex}`, line 817). -/
-def minExpectedGradNormSq (gradNormSq : ℕ → ℝ) (T : ℕ) : ℝ :=
+(Theorem 3, line 817). -/
+@[nolint defsWithUnderscore] def minExpectedGradNormSq (gradNormSq : ℕ → ℝ) (T : ℕ) : ℝ :=
   sInf (gradNormSq '' Set.Icc 1 T)
 
 /-- Definitional expansion of `minExpectedGradNormSq`. -/
@@ -170,9 +185,7 @@ theorem weighted_sum_gradNormSq_le_of_telescoping
       linarith [hstep 1 le_rfl]
     | succ k hk ih =>
       have hIcc : Finset.Icc 1 (k + 1) = insert (k + 1) (Finset.Icc 1 k) := by
-        ext x
-        simp only [Finset.mem_Icc, Finset.mem_insert]
-        omega
+        ext x; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
       rw [hIcc, Finset.sum_insert (by simp), Finset.sum_insert (by simp)]
       linarith [hstep (k + 1) (by omega)]
   linarith [hlow (T + 1) (by omega)]
@@ -185,8 +198,9 @@ section AdaptiveTrajectory
 
 /-- Layerwise 2SED-adapted fractional exponent wired directly to the EMA Fisher matrix
 (`emaFisherMatrix`), `pointwiseTwoScaleEffectiveDim`, and the Lemma 1 uniform upper bound
-`twoScaleEffectiveDim_UpperBound` (Algorithm `\label{alg:2sed_frac_sgd}`, Eq. (11), and
-Lemma 1 `\label{lemma:2sed_bound_nonconvex}`). -/
+`twoScaleEffectiveDim_UpperBound` (Algorithm 1, Eq. (11), and
+Lemma 1, Section IV-B). -/
+@[nolint defsWithUnderscore]
 def twoSedAdaptiveFracOrder {K : ℕ} {d : Fin K → ℕ}
     (α₀ β γ ζ ε ξ G σ : ℝ) (g : ℕ → LayerEuclideanSpace d) (t : ℕ) (j : Fin K) : ℝ :=
   adaptiveFracOrder α₀ β
@@ -204,8 +218,9 @@ theorem twoSedAdaptiveFracOrder_def {K : ℕ} {d : Fin K → ℕ}
         (twoScaleEffectiveDim_UpperBound (∑ k : Fin K, d k) ζ ε ξ G σ) := by rfl
 
 /-- End-to-end 2SEDFOSGD trajectory on `LayerEuclideanSpace d`
-(Algorithm `\label{alg:2sed_frac_sgd}`) with polynomial step schedule $\mu_t = \mu_0 / t^\rho$
+(Algorithm 1) with polynomial step schedule $\mu_t = \mu_0 / t^\rho$
 and online 2SED adaptive exponents `twoSedAdaptiveFracOrder`. -/
+@[nolint defsWithUnderscore]
 def twoSedFosgdAdaptiveTrajectory {K : ℕ} {d : Fin K → ℕ}
     (μ₀ ρ δ α₀ β γ ζ ε ξ G σ : ℝ) (θ₀ : LayerEuclideanSpace d)
     (g : ℕ → LayerEuclideanSpace d) : ℕ → LayerEuclideanSpace d :=
@@ -747,7 +762,7 @@ private lemma adapted_trajectory_weighted_sum_le {Ω : Type*} {m₀ : Measurable
   exact (mul_le_mul_of_nonneg_left hmin_sum hA_nn).trans htele
 
 /-- **Theorem 3 (General Adapted-Exponent Integral-Ratio Bound, Eq. (39))**
-(`\label{thm:main_conv_nonconvex}`, lines 893–899): for any adapted exponent sequence
+(Section IV-C, lines 893–899): for any adapted exponent sequence
 $\alpha_t^j(\omega) \in [\alpha_{\min}, \alpha_{\max}] \subseteq (0, 1]$, derives the uniform
 Proposition 5.1 step bound $R_\Delta \ge 0$ and the explicit integral-ratio bound for all
 $T \ge 2$. -/
@@ -824,7 +839,7 @@ theorem main_conv_nonconvex_integral_ratio_le_of_adapted {Ω : Type*} {m₀ : Me
             (1 + ((T : ℝ) ^ (1 - 2 * ρ) - 1) / (1 - 2 * ρ)) := by dsimp [B]; ring
 
 /-- **Theorem 3 (General Adapted-Exponent Non-Asymptotic Rate)**
-(`\label{thm:main_conv_nonconvex}`, lines 813–912): for any adapted exponent sequence
+(Section IV-C, lines 813–912): for any adapted exponent sequence
 $\alpha_t^j(\omega) \in [\alpha_{\min}, \alpha_{\max}] \subseteq (0, 1]$ and all $T \ge 1$,
 establishes the explicit $O(1 / T^{1 - \rho})$ bound. -/
 theorem main_conv_nonconvex_rate_le_of_adapted {Ω : Type*} {m₀ : MeasurableSpace Ω}
@@ -892,7 +907,7 @@ theorem main_conv_nonconvex_rate_le_of_adapted {Ω : Type*} {m₀ : MeasurableSp
         dsimp [B]; ring
 
 /-- **Theorem 3 (General Adapted-Exponent Big-O Convergence Rate)**
-(`\label{thm:main_conv_nonconvex}`, line 817): for any adapted exponent sequence
+(Section IV-C, line 817): for any adapted exponent sequence
 $\alpha_t^j(\omega) \in [\alpha_{\min}, \alpha_{\max}] \subseteq (0, 1]$,
 $$\min_{1 \le s \le T} \mathbb{E}\bigl[\|\nabla f(\theta^s)\|^2\bigr] =
 \mathcal{O}\bigl(1 / T^{1 - \rho}\bigr).$$ -/
@@ -937,8 +952,18 @@ theorem main_conv_nonconvex_isBigO_of_adapted {Ω : Type*} {m₀ : MeasurableSpa
   rw [Real.norm_of_nonneg hmin_nn, Real.norm_of_nonneg hrpow_pos.le]
   exact (hrate hT).trans (mul_le_mul_of_nonneg_right (le_abs_self C) hrpow_pos.le)
 
+private lemma twoSedAdaptiveFracOrder_mem_Icc_omega {Ω : Type*} {K : ℕ} {d : Fin K → ℕ}
+    (hd_pos : 0 < ∑ k : Fin K, d k) {α₀ β γ ζ ε ξ G σ : ℝ} (hβ : 0 ≤ β)
+    (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (hζ0 : 0 ≤ ζ) (hζ1 : ζ < 1) (hε0 : 0 < ε) (hε1 : ε < 1)
+    (hξ : 0 < ξ) (hGσ : 0 < G ^ 2 + σ ^ 2) (g : ℕ → Ω → LayerEuclideanSpace d)
+    (hg_bound : ∀ t ω j, ‖g t ω j‖ ≤ Real.sqrt (σ ^ 2 + G ^ 2)) :
+    ∀ t ω j, twoSedAdaptiveFracOrder α₀ β γ ζ ε ξ G σ (fun r ↦ g r ω) t j ∈
+      Set.Icc (α₀ - β) α₀ :=
+  fun t ω j ↦ twoSedAdaptiveFracOrder_mem_Icc hd_pos hβ hγ0 hγ1 hζ0 hζ1 hε0 hε1 hξ hGσ
+    (fun r ↦ g r ω) (fun s k ↦ hg_bound s ω k) t j
+
 /-- **Theorem 3 (End-to-End Integral-Ratio Bound on `twoSedFosgdAdaptiveTrajectory`, Eq. (39))**
-(`\label{thm:main_conv_nonconvex}`, lines 893–899): wires Lemma 1 (`twoSedAdaptiveFracOrder`),
+(Section IV-C, lines 893–899): wires Lemma 1 (`twoSedAdaptiveFracOrder`),
 Proposition 5.1, and Lemma 2 directly into Algorithm 1 (`twoSedFosgdAdaptiveTrajectory`) under
 genuine conditional unbiasedness (`MeasureTheory.condExp`), deriving $R_\Delta \ge 0$ internally
 with zero free $(c_1, c_2, R_\Delta)$ or step-bound hypotheses. -/
@@ -974,12 +999,11 @@ theorem main_conv_nonconvex_integral_ratio_le {Ω : Type*} {m₀ : MeasurableSpa
     hρ_half hρ1 hδ hαβ (by linarith) hα1 θ₀ g
     (fun s ω j ↦ twoSedAdaptiveFracOrder α₀ β γ ζ ε ξ G σ (fun r ↦ g r ω) s j)
     hg_meas (stronglyMeasurable_twoSedAdaptiveFracOrder hℱ_mono α₀ β γ ζ ε ξ G σ g hg_meas)
-    (fun t ω j ↦ twoSedAdaptiveFracOrder_mem_Icc hd_pos hβ hγ0 hγ1 hζ0 hζ1 hε0 hε1 hξ hGσ
-      (fun r ↦ g r ω) (fun s k ↦ hg_bound s ω k) t j)
+    (twoSedAdaptiveFracOrder_mem_Icc_omega hd_pos hβ hγ0 hγ1 hζ0 hζ1 hε0 hε1 hξ hGσ g hg_bound)
     hg_bound hcond_g
 
 /-- **Theorem 3 (End-to-End Non-Asymptotic $1 / T^{1 - \rho}$ Rate on
-`twoSedFosgdAdaptiveTrajectory`)** (`\label{thm:main_conv_nonconvex}`, lines 813–912). -/
+`twoSedFosgdAdaptiveTrajectory`)** (Section IV-C, lines 813–912). -/
 theorem main_conv_nonconvex_rate_le {Ω : Type*} {m₀ : MeasurableSpace Ω}
     (P : Measure[m₀] Ω) [IsProbabilityMeasure P]
     (ℱ : ℕ → MeasurableSpace Ω) (hℱ_mono : Monotone ℱ) (hℱ_le : ∀ t, ℱ t ≤ m₀)
@@ -1010,12 +1034,11 @@ theorem main_conv_nonconvex_rate_le {Ω : Type*} {m₀ : MeasurableSpace Ω}
     hαβ (by linarith) hα1 θ₀ g
     (fun s ω j ↦ twoSedAdaptiveFracOrder α₀ β γ ζ ε ξ G σ (fun r ↦ g r ω) s j)
     hg_meas (stronglyMeasurable_twoSedAdaptiveFracOrder hℱ_mono α₀ β γ ζ ε ξ G σ g hg_meas)
-    (fun t ω j ↦ twoSedAdaptiveFracOrder_mem_Icc hd_pos hβ hγ0 hγ1 hζ0 hζ1 hε0 hε1 hξ hGσ
-      (fun r ↦ g r ω) (fun s k ↦ hg_bound s ω k) t j)
+    (twoSedAdaptiveFracOrder_mem_Icc_omega hd_pos hβ hγ0 hγ1 hζ0 hζ1 hε0 hε1 hξ hGσ g hg_bound)
     hg_bound hcond_g
 
 /-- **Theorem 3 (Convergence in Non-Convex Setting, Big-O Rate)**
-(`\label{thm:main_conv_nonconvex}`, line 817): under the non-convex 2SEDFOSGD assumptions with
+(Section IV-C, line 817): under the non-convex 2SEDFOSGD assumptions with
 $0.5 < \rho < 1$, the online 2SED-adapted trajectory `twoSedFosgdAdaptiveTrajectory` satisfies
 $$\min_{1 \le s \le T} \mathbb{E}\bigl[\|\nabla f(\theta^s)\|^2\bigr] =
 \mathcal{O}\bigl(1 / T^{1 - \rho}\bigr).$$ -/
@@ -1040,24 +1063,13 @@ theorem main_conv_nonconvex_isBigO {Ω : Type*} {m₀ : MeasurableSpace Ω}
     let θ : ℕ → Ω → LayerEuclideanSpace d := fun t ω ↦
       twoSedFosgdAdaptiveTrajectory μ₀ ρ δ α₀ β γ ζ ε ξ G σ θ₀ (fun s ↦ g s ω) t
     (fun T : ℕ ↦ minExpectedGradNormSq (fun t ↦ ∫ ω, ‖gradF (θ t ω)‖ ^ 2 ∂P) T) =O[atTop]
-      (fun T : ℕ ↦ (1 : ℝ) / (T : ℝ) ^ (1 - ρ)) := by
-  intro θ
-  obtain ⟨R_Delta, _, hrate⟩ := main_conv_nonconvex_rate_le P ℱ hℱ_mono hℱ_le hd_pos hSmooth hGrad
-    hlow hGσ hμ₀ hρ_half hδ hβ hαβ hα1 hγ0 hγ1 hζ0 hζ1 hε0 hε1 hξ θ₀ g hg_meas hg_bound hcond_g
-  set C : ℝ :=
-    ((∫ ω, f (θ 1 ω) ∂P) - f_min +
-      ((L / 2) * (G ^ 2 + σ ^ 2)) * (K : ℝ) * μ₀ ^ 2 *
-        (CDelta δ R_Delta (α₀ - β) α₀ ^ 2 / cGamma ^ 2) * (1 + 1 / (2 * ρ - 1))) /
-      (μ₀ * (cDelta δ (α₀ - β) α₀ / CGamma))
-  refine IsBigO.of_bound |C| ?_
-  filter_upwards [eventually_ge_atTop 1] with T hT
-  have hmin_nn : 0 ≤ minExpectedGradNormSq (fun t ↦ ∫ ω, ‖gradF (θ t ω)‖ ^ 2 ∂P) T :=
-    minExpectedGradNormSq_nonneg (fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _) hT
-  have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (by omega))
-  have hrpow_pos : 0 < (1 : ℝ) / (T : ℝ) ^ (1 - ρ) :=
-    div_pos zero_lt_one (Real.rpow_pos_of_pos hT_pos (1 - ρ))
-  rw [Real.norm_of_nonneg hmin_nn, Real.norm_of_nonneg hrpow_pos.le]
-  exact (hrate hT).trans (mul_le_mul_of_nonneg_right (le_abs_self C) hrpow_pos.le)
+      (fun T : ℕ ↦ (1 : ℝ) / (T : ℝ) ^ (1 - ρ)) :=
+  main_conv_nonconvex_isBigO_of_adapted P ℱ hℱ_mono hℱ_le hSmooth hGrad hlow hμ₀ hρ_half hδ
+    hαβ (by linarith) hα1 θ₀ g
+    (fun s ω j ↦ twoSedAdaptiveFracOrder α₀ β γ ζ ε ξ G σ (fun r ↦ g r ω) s j)
+    hg_meas (stronglyMeasurable_twoSedAdaptiveFracOrder hℱ_mono α₀ β γ ζ ε ξ G σ g hg_meas)
+    (twoSedAdaptiveFracOrder_mem_Icc_omega hd_pos hβ hγ0 hγ1 hζ0 hζ1 hε0 hε1 hξ hGσ g hg_bound)
+    hg_bound hcond_g
 
 /-- Vanishing of the minimum expected squared gradient norm as $T \to \infty$ for $0.5 < \rho < 1$
 along `twoSedFosgdAdaptiveTrajectory` (Corollary of Theorem 3). -/
@@ -1084,14 +1096,12 @@ theorem tendsto_minExpectedGradNormSq_zero {Ω : Type*} {m₀ : MeasurableSpace 
     Tendsto (fun T : ℕ ↦ minExpectedGradNormSq (fun t ↦ ∫ ω, ‖gradF (θ t ω)‖ ^ 2 ∂P) T)
       atTop (𝓝 0) := by
   intro θ
-  have hBigO := main_conv_nonconvex_isBigO P ℱ hℱ_mono hℱ_le hd_pos hSmooth hGrad hlow hGσ
-    hμ₀ hρ_half hδ hβ hαβ hα1 hγ0 hγ1 hζ0 hζ1 hε0 hε1 hξ θ₀ g hg_meas hg_bound hcond_g
   have hlim : Tendsto (fun T : ℕ ↦ (1 : ℝ) / (T : ℝ) ^ (1 - ρ)) atTop (𝓝 0) := by
-    have hrpow : Tendsto (fun T : ℕ ↦ (T : ℝ) ^ (1 - ρ)) atTop atTop :=
-      (tendsto_rpow_atTop (sub_pos.mpr hρ1)).comp tendsto_natCast_atTop_atTop
     simp only [one_div]
-    exact tendsto_inv_atTop_zero.comp hrpow
-  exact hBigO.trans_tendsto hlim
+    exact tendsto_inv_atTop_zero.comp
+      ((tendsto_rpow_atTop (sub_pos.mpr hρ1)).comp tendsto_natCast_atTop_atTop)
+  exact (main_conv_nonconvex_isBigO P ℱ hℱ_mono hℱ_le hd_pos hSmooth hGrad hlow hGσ hμ₀ hρ_half
+    hδ hβ hαβ hα1 hγ0 hγ1 hζ0 hζ1 hε0 hε1 hξ θ₀ g hg_meas hg_bound hcond_g).trans_tendsto hlim
 
 private lemma integrable_det_one_add_rpow_cfcSqrt_emaFisherMatrix {Ω : Type*}
     {m₀ : MeasurableSpace Ω} (P : Measure[m₀] Ω) [IsProbabilityMeasure P]
@@ -1102,51 +1112,48 @@ private lemma integrable_det_one_add_rpow_cfcSqrt_emaFisherMatrix {Ω : Type*}
     (t : ℕ) (j : Fin K) :
     Integrable
       (fun ω ↦ (1 + (ε ^ (-ξ)) •
-        CFC.sqrt (emaFisherMatrix γ t (fun s i ↦ g (t - 1 - s) ω j i))).det) P := by
-  have hF_meas : Measurable[m₀] (fun ω ↦ emaFisherMatrix γ t (fun s i ↦ g (t - 1 - s) ω j i)) :=
-    @measurable_emaFisherMatrix Ω m₀ K d γ (fun s ω ↦ g (t - 1 - s) ω) t
-      (fun s _ ↦ hg_meas (t - 1 - s)) j
+        CFC.sqrt (emaFisherMatrix γ t (fun s i ↦ g (t - s) ω j i))).det) P := by
+  have hF_meas : Measurable[m₀] (fun ω ↦ emaFisherMatrix γ t (fun s i ↦ g (t - s) ω j i)) :=
+    @measurable_emaFisherMatrix Ω m₀ K d γ (fun s ω ↦ g (t - s) ω) t
+      (fun s _ ↦ hg_meas (t - s)) j
   have hsqrt_meas : Measurable[m₀]
-      (fun ω ↦ CFC.sqrt (emaFisherMatrix γ t (fun s i ↦ g (t - 1 - s) ω j i))) :=
+      (fun ω ↦ CFC.sqrt (emaFisherMatrix γ t (fun s i ↦ g (t - s) ω j i))) :=
     Matrix.measurable_cfc_sqrt.comp hF_meas
   have hmat_meas : Measurable[m₀]
       (fun ω ↦ (1 : Matrix (Fin (d j)) (Fin (d j)) ℝ) +
-        (ε ^ (-ξ)) • CFC.sqrt (emaFisherMatrix γ t (fun s i ↦ g (t - 1 - s) ω j i))) := by
+        (ε ^ (-ξ)) • CFC.sqrt (emaFisherMatrix γ t (fun s i ↦ g (t - s) ω j i))) := by
     refine measurable_pi_iff.mpr fun i ↦ measurable_pi_iff.mpr fun k ↦ ?_
     simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
     exact measurable_const.add (measurable_const.mul
       ((measurable_pi_apply k).comp ((measurable_pi_apply i).comp hsqrt_meas)))
   have hdet_meas : StronglyMeasurable[m₀]
       (fun ω ↦ (1 + (ε ^ (-ξ)) •
-        CFC.sqrt (emaFisherMatrix γ t (fun s i ↦ g (t - 1 - s) ω j i))).det) :=
+        CFC.sqrt (emaFisherMatrix γ t (fun s i ↦ g (t - s) ω j i))).det) :=
     (continuous_id.matrix_det.measurable.comp hmat_meas).stronglyMeasurable
   refine @integrable_of_bounded_stronglyMeasurable Ω ℝ m₀ P _ _ _
     ((1 + ε ^ (-ξ) * Real.sqrt (G ^ 2 + σ ^ 2)) ^ d j) hdet_meas fun ω ↦ ?_
-  have hPSD := posSemidef_emaFisherMatrix hγ0 hγ1 t (fun s i ↦ g (t - 1 - s) ω j i)
+  have hPSD := posSemidef_emaFisherMatrix hγ0 hγ1 t (fun s i ↦ g (t - s) ω j i)
   have hdet_nn : 0 ≤ (1 + (ε ^ (-ξ)) •
-      CFC.sqrt (emaFisherMatrix γ t (fun s i ↦ g (t - 1 - s) ω j i))).det :=
+      CFC.sqrt (emaFisherMatrix γ t (fun s i ↦ g (t - s) ω j i))).det :=
     zero_le_one.trans (det_one_add_smul_cfcSqrt_ge_one hPSD (Real.rpow_nonneg hε0.le (-ξ)))
-  have hg_sq : ∀ s < t, (∑ i : Fin (d j), (g (t - 1 - s) ω j i) ^ 2) ≤ G ^ 2 + σ ^ 2 :=
-    fun s _ ↦ by
-      have hnorm : (∑ i : Fin (d j), (g (t - 1 - s) ω j i) ^ 2) = ‖g (t - 1 - s) ω j‖ ^ 2 := by
-        rw [PiLp.norm_sq_eq_of_L2]
-        exact Finset.sum_congr rfl fun i _ ↦ by rw [Real.norm_eq_abs, sq_abs]
-      rw [hnorm]
-      have hsq := pow_le_pow_left₀ (norm_nonneg _) (hg_bound (t - 1 - s) ω j) 2
-      rw [Real.sq_sqrt (by positivity)] at hsq
-      linarith
+  have hg_sq : ∀ s < t, (∑ i : Fin (d j), (g (t - s) ω j i) ^ 2) ≤ G ^ 2 + σ ^ 2 := fun s _ ↦ by
+    have hnorm : (∑ i : Fin (d j), (g (t - s) ω j i) ^ 2) = ‖g (t - s) ω j‖ ^ 2 := by
+      rw [PiLp.norm_sq_eq_of_L2]; exact Finset.sum_congr rfl fun i _ ↦ by simp
+    have hsq := pow_le_pow_left₀ (norm_nonneg _) (hg_bound (t - s) ω j) 2
+    rw [Real.sq_sqrt (by positivity)] at hsq; linarith
   rw [Real.norm_of_nonneg hdet_nn]
   exact det_one_add_rpow_cfcSqrt_le hPSD hε0
-    (eigenvalues_emaFisherMatrix_le hγ0 hγ1 t (fun s i ↦ g (t - 1 - s) ω j i) hg_sq)
+    (eigenvalues_emaFisherMatrix_le hγ0 hγ1 t (fun s i ↦ g (t - s) ω j i) hg_sq)
 
 /-- **Theorem 3 (Big-O Convergence Rate under Expectation-Based Lemma 1 2SED)**
-(`\label{thm:main_conv_nonconvex}`, line 817): instantiates
-`main_conv_nonconvex_isBigO_of_adapted` with the expectation-based Lemma 1 2SED adaptive
+(Section IV-C, line 817): instantiates
+`main_conv_nonconvex_isBigO_of_adapted` with the deterministic expectation-based 2SED adaptive
 exponents
-$$\alpha_t^j = \alpha_0 - \beta \frac{d_\zeta^j(\varepsilon)|_t}{d_{\mathrm{max,finite}}},$$
-deriving the Bochner integrability of
-$\omega \mapsto \det(I_{d_j} + \varepsilon^{-\xi} \widehat{F}_t^j(\omega)^{1/2})$ internally from
-adaptedness and the uniform gradient bound. -/
+$$\alpha_t^j = \alpha_0 - \beta \frac{d_\zeta^j(\varepsilon)|_t}{d_{\max}}, \qquad
+d_{\max} = \sup_{k, u} d_\zeta^k(\varepsilon)|_u,$$
+using the unlagged EMA Fisher matrix $\sum_{s=0}^{t-1} (1 - \gamma)^s \gamma g_{t - s}^j
+(g_{t - s}^j)^\top$, proving finiteness of $d_{\max}$ from Lemma 1, and deriving Bochner
+integrability internally from adaptedness and the uniform gradient bound. -/
 theorem main_conv_nonconvex_isBigO_of_expected2sed {Ω : Type*} {m₀ : MeasurableSpace Ω}
     (P : Measure[m₀] Ω) [IsProbabilityMeasure P]
     (ℱ : ℕ → MeasurableSpace Ω) (hℱ_mono : Monotone ℱ) (hℱ_le : ∀ t, ℱ t ≤ m₀)
@@ -1154,7 +1161,7 @@ theorem main_conv_nonconvex_isBigO_of_expected2sed {Ω : Type*} {m₀ : Measurab
     {L G σ f_min μ₀ ρ δ α₀ β γ ζ ε ξ : ℝ}
     {f : LayerEuclideanSpace d → ℝ} {gradF : LayerEuclideanSpace d → LayerEuclideanSpace d}
     (hSmooth : TauCeti.HasLipschitzGrad L f gradF) (hGrad : ∀ x, ‖gradF x‖ ≤ G)
-    (hlow : ∀ x, f_min ≤ f x) (hGσ : 0 < G ^ 2 + σ ^ 2)
+    (hlow : ∀ x, f_min ≤ f x) (_hGσ : 0 < G ^ 2 + σ ^ 2)
     (hμ₀ : 0 < μ₀) (hρ_half : 1 / 2 < ρ) (hδ : 0 < δ)
     (hβ : 0 ≤ β) (hαβ : 0 < α₀ - β) (hα1 : α₀ ≤ 1)
     (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1) (hζ0 : 0 ≤ ζ) (hζ1 : ζ < 1)
@@ -1167,53 +1174,110 @@ theorem main_conv_nonconvex_isBigO_of_expected2sed {Ω : Type*} {m₀ : Measurab
         gradF (twoSedFosgdTrajectory μ₀ (powerStepSchedule μ₀ ρ)
           (fun s j ↦ adaptiveFracOrder α₀ β
             (twoScaleEffectiveDim P
-              (fun ω' ↦ emaFisherMatrix γ s (fun r i ↦ g (s - 1 - r) ω' j i)) ζ ε ξ)
-            (twoScaleEffectiveDim_UpperBound (∑ k : Fin K, d k) ζ ε ξ G σ))
+              (fun ω' ↦ emaFisherMatrix γ s (fun r i ↦ g (s - r) ω' j i)) ζ ε ξ)
+            (⨆ (k : Fin K) (u : ℕ), twoScaleEffectiveDim P
+              (fun ω' ↦ emaFisherMatrix γ u (fun r i ↦ g (u - r) ω' k i)) ζ ε ξ))
           δ θ₀ (fun s ↦ g s ω) t) j) :
+    let dMax : ℝ := ⨆ (k : Fin K) (u : ℕ), twoScaleEffectiveDim P
+      (fun ω' ↦ emaFisherMatrix γ u (fun r i ↦ g (u - r) ω' k i)) ζ ε ξ
     let α : ℕ → Ω → Fin K → ℝ := fun t _ j ↦
       adaptiveFracOrder α₀ β
         (twoScaleEffectiveDim P
-          (fun ω ↦ emaFisherMatrix γ t (fun s i ↦ g (t - 1 - s) ω j i)) ζ ε ξ)
-        (twoScaleEffectiveDim_UpperBound (∑ k : Fin K, d k) ζ ε ξ G σ)
+          (fun ω ↦ emaFisherMatrix γ t (fun s i ↦ g (t - s) ω j i)) ζ ε ξ)
+        dMax
     let θ : ℕ → Ω → LayerEuclideanSpace d := fun t ω ↦
       twoSedFosgdTrajectory μ₀ (powerStepSchedule μ₀ ρ) (fun s j ↦ α s ω j) δ θ₀
         (fun s ↦ g s ω) t
     (fun T : ℕ ↦ minExpectedGradNormSq (fun t ↦ ∫ ω, ‖gradF (θ t ω)‖ ^ 2 ∂P) T) =O[atTop]
       (fun T : ℕ ↦ (1 : ℝ) / (T : ℝ) ^ (1 - ρ)) := by
-  intro α θ
+  intro dMax α θ
+  have hK_pos : 0 < K := Nat.pos_of_ne_zero fun h ↦ by subst h; simp at hd_pos
+  have : Nonempty (Fin K) := ⟨⟨0, hK_pos⟩⟩
   have hint : ∀ t j, Integrable
       (fun ω ↦ (1 + (ε ^ (-ξ)) •
-        CFC.sqrt (emaFisherMatrix γ t (fun s i ↦ g (t - 1 - s) ω j i))).det) P :=
+        CFC.sqrt (emaFisherMatrix γ t (fun s i ↦ g (t - s) ω j i))).det) P :=
     fun t j ↦ integrable_det_one_add_rpow_cfcSqrt_emaFisherMatrix P hγ0 hγ1 hε0
       (fun s ↦ (hg_meas s).mono (hℱ_le (s + 1))) hg_bound t j
-  have hα_mem : ∀ t ω j, α t ω j ∈ Set.Icc (α₀ - β) α₀ := fun t _ j ↦ by
-    have hg_sq : ∀ ω, ∀ s < t, (∑ i : Fin (d j), (g (t - 1 - s) ω j i) ^ 2) ≤ G ^ 2 + σ ^ 2 :=
+  have hd_le_ub : ∀ u (k : Fin K), twoScaleEffectiveDim P
+        (fun ω ↦ emaFisherMatrix γ u (fun r i ↦ g (u - r) ω k i)) ζ ε ξ ≤
+      twoScaleEffectiveDim_UpperBound (∑ j : Fin K, d j) ζ ε ξ G σ := fun u k ↦ by
+    have hg_sq : ∀ ω, ∀ s < u, (∑ i : Fin (d k), (g (u - s) ω k i) ^ 2) ≤ G ^ 2 + σ ^ 2 :=
       fun ω s _ ↦ by
-        have hnorm : (∑ i : Fin (d j), (g (t - 1 - s) ω j i) ^ 2) = ‖g (t - 1 - s) ω j‖ ^ 2 := by
-          rw [PiLp.norm_sq_eq_of_L2]
-          exact Finset.sum_congr rfl fun i _ ↦ by rw [Real.norm_eq_abs, sq_abs]
-        rw [hnorm]
-        have hsq := pow_le_pow_left₀ (norm_nonneg _) (hg_bound (t - 1 - s) ω j) 2
-        rw [Real.sq_sqrt (by positivity)] at hsq
-        linarith
+        have hnorm : (∑ i : Fin (d k), (g (u - s) ω k i) ^ 2) = ‖g (u - s) ω k‖ ^ 2 := by
+          rw [PiLp.norm_sq_eq_of_L2]; exact Finset.sum_congr rfl fun i _ ↦ by simp
+        have hsq := pow_le_pow_left₀ (norm_nonneg _) (hg_bound (u - s) ω k) 2
+        rw [Real.sq_sqrt (by positivity)] at hsq; linarith
+    exact (twoScaleEffectiveDim_emaFisherMatrix_le_upperBound P hγ0 hγ1 hζ1 hε0 hε1 hξ u
+      (fun ω s i ↦ g (u - s) ω k i) hg_sq (hint u k)).trans
+      (twoScaleEffectiveDim_UpperBound_mono
+        (Finset.single_le_sum (fun m _ ↦ Nat.zero_le (d m)) (Finset.mem_univ k))
+        hζ0 hζ1 hε0 hε1 hξ G σ)
+  have hbdd_u : ∀ k : Fin K, BddAbove (Set.range fun u : ℕ ↦
+      twoScaleEffectiveDim P (fun ω ↦ emaFisherMatrix γ u (fun r i ↦ g (u - r) ω k i)) ζ ε ξ) :=
+    fun k ↦ ⟨_, Set.forall_mem_range.mpr fun u ↦ hd_le_ub u k⟩
+  have hbdd_k : BddAbove (Set.range fun k : Fin K ↦ ⨆ u : ℕ,
+      twoScaleEffectiveDim P (fun ω ↦ emaFisherMatrix γ u (fun r i ↦ g (u - r) ω k i)) ζ ε ξ) :=
+    ⟨_, Set.forall_mem_range.mpr fun k ↦ ciSup_le fun u ↦ hd_le_ub u k⟩
+  have hα_mem : ∀ t ω j, α t ω j ∈ Set.Icc (α₀ - β) α₀ := fun t _ j ↦ by
     have hd_nn : 0 ≤ twoScaleEffectiveDim P
-        (fun ω ↦ emaFisherMatrix γ t (fun s i ↦ g (t - 1 - s) ω j i)) ζ ε ξ :=
+        (fun ω ↦ emaFisherMatrix γ t (fun s i ↦ g (t - s) ω j i)) ζ ε ξ :=
       twoScaleEffectiveDim_nonneg P _ (fun ω ↦ posSemidef_emaFisherMatrix hγ0 hγ1 t _)
         hζ0 hζ1.le hε0 ξ (hint t j)
     have hd_le : twoScaleEffectiveDim P
-          (fun ω ↦ emaFisherMatrix γ t (fun s i ↦ g (t - 1 - s) ω j i)) ζ ε ξ ≤
-        twoScaleEffectiveDim_UpperBound (∑ k : Fin K, d k) ζ ε ξ G σ :=
-      (twoScaleEffectiveDim_emaFisherMatrix_le_upperBound P hγ0 hγ1 hζ1 hε0 hε1 hξ t
-        (fun ω s i ↦ g (t - 1 - s) ω j i) hg_sq (hint t j)).trans
-        (twoScaleEffectiveDim_UpperBound_mono
-          (Finset.single_le_sum (fun k _ ↦ Nat.zero_le (d k)) (Finset.mem_univ j))
-          hζ0 hζ1 hε0 hε1 hξ G σ)
-    have hdMax_pos : 0 < twoScaleEffectiveDim_UpperBound (∑ k : Fin K, d k) ζ ε ξ G σ :=
-      twoScaleEffectiveDim_UpperBound_pos hd_pos hζ0 hζ1 hε0 hε1 hξ hGσ
-    exact adaptiveFracOrder_mem_Icc hβ hd_nn hd_le hdMax_pos
+          (fun ω ↦ emaFisherMatrix γ t (fun s i ↦ g (t - s) ω j i)) ζ ε ξ ≤ dMax :=
+      (le_ciSup (hbdd_u j) t).trans (le_ciSup hbdd_k j)
+    by_cases hdMax_pos : 0 < dMax
+    · exact adaptiveFracOrder_mem_Icc hβ hd_nn hd_le hdMax_pos
+    · have hd0 : twoScaleEffectiveDim P
+          (fun ω ↦ emaFisherMatrix γ t (fun s i ↦ g (t - s) ω j i)) ζ ε ξ = 0 := by linarith
+      dsimp only [α]; rw [hd0, adaptiveFracOrder_def, zero_div, mul_zero, sub_zero]
+      exact ⟨by linarith, le_rfl⟩
   exact main_conv_nonconvex_isBigO_of_adapted P ℱ hℱ_mono hℱ_le hSmooth hGrad hlow hμ₀ hρ_half hδ
     hαβ (by linarith) hα1 θ₀ g α hg_meas (fun _ _ ↦ stronglyMeasurable_const) hα_mem hg_bound
     hcond_g
+
+private lemma integral_bool_half {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [CompleteSpace E] (u : Bool → E) :
+    (∫ ω, u ω ∂((1 / 2 : ℝ≥0∞) • Measure.dirac true + (1 / 2 : ℝ≥0∞) • Measure.dirac false)) =
+      (1 / 2 : ℝ) • u true + (1 / 2 : ℝ) • u false := by
+  have : IsFiniteMeasure ((1 / 2 : ℝ≥0∞) • Measure.dirac true) := ⟨by simp⟩
+  have : IsFiniteMeasure ((1 / 2 : ℝ≥0∞) • Measure.dirac false) := ⟨by simp⟩
+  rw [integral_add_measure .of_finite .of_finite, integral_smul_measure,
+    integral_smul_measure, integral_dirac, integral_dirac]; simp
+
+private lemma hasLipschitzGrad_sum_one_sub_cos (K : ℕ) :
+    let d : Fin K → ℕ := fun _ ↦ 1
+    let f : LayerEuclideanSpace d → ℝ := fun x ↦ ∑ j : Fin K, (1 - Real.cos (x j 0))
+    let gradF : LayerEuclideanSpace d → LayerEuclideanSpace d := fun x ↦
+      WithLp.toLp 2 fun j : Fin K ↦ WithLp.toLp 2 fun _ : Fin 1 ↦ Real.sin (x j 0)
+    TauCeti.HasLipschitzGrad 1 f gradF := by
+  intro d f gradF
+  let proj : Fin K → LayerEuclideanSpace d →L[ℝ] ℝ := fun j ↦
+    (EuclideanSpace.proj (0 : Fin 1)).comp (PiLp.proj 2 _ j)
+  refine ⟨zero_le_one, fun x ↦ ?_, fun x y ↦ ?_⟩
+  · have hterm : ∀ j : Fin K, HasFDerivAt
+        (fun z : LayerEuclideanSpace d ↦ 1 - Real.cos (proj j z))
+        (Real.sin (proj j x) • proj j) x := fun j ↦
+      ((Real.hasDerivAt_cos (proj j x)).comp_hasFDerivAt x (proj j).hasFDerivAt |>.const_sub
+        1).congr_fderiv (by ext v; simp)
+    refine (HasFDerivAt.fun_sum fun j _ ↦ hterm j).congr_fderiv ?_
+    ext v; simp only [FunLike.coe_sum, Finset.sum_apply, smul_apply, smul_eq_mul,
+      innerSL_apply_apply, PiLp.inner_apply, d, Fin.sum_univ_one, RCLike.inner_apply,
+      conj_trivial, proj, ContinuousLinearMap.comp_apply, PiLp.proj_apply]
+    exact Finset.sum_congr rfl fun j _ ↦ by ring
+  · have hsin : ∀ j : Fin K, |Real.sin (x j 0) - Real.sin (y j 0)| ≤ |x j 0 - y j 0| :=
+      fun j ↦ by
+        have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
+          (fun u _ ↦ (Real.hasDerivAt_sin u).hasDerivWithinAt)
+          (fun u _ ↦ by rw [Real.norm_eq_abs]; exact Real.abs_cos_le_one u)
+          convex_univ (Set.mem_univ (y j 0)) (Set.mem_univ (x j 0))
+        rw [Real.norm_eq_abs, Real.norm_eq_abs] at h; linarith
+    have hsq : ‖gradF x - gradF y‖ ^ 2 ≤ ‖x - y‖ ^ 2 := by
+      rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2]
+      refine Finset.sum_le_sum fun j _ ↦ ?_
+      rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one, Fin.sum_univ_one]
+      exact pow_le_pow_left₀ (abs_nonneg _) (hsin j) 2
+    rw [one_mul]; nlinarith [norm_nonneg (gradF x - gradF y), norm_nonneg (x - y)]
 
 /-- Counterexample on `LayerEuclideanSpace (fun _ : Fin 2 ↦ 1)` ($K = 2$, $T = 1$,
 $\eta_t^j = 1$) refuting the literal layer-sum denominator
@@ -1240,78 +1304,192 @@ theorem not_minGradNormSq_le_weighted_layer_avg :
         (∑ t ∈ Finset.Icc 1 1, ∑ j : Fin 2, η t j * ‖gradF (θ t) j‖ ^ 2) /
           (∑ t ∈ Finset.Icc 1 1, ∑ j : Fin 2, η t j)) := by
   intro d η
-  let f : LayerEuclideanSpace d → ℝ := fun x ↦ (1 - Real.cos (x 0 0)) + (1 - Real.cos (x 1 0))
+  let f : LayerEuclideanSpace d → ℝ := fun x ↦ ∑ j : Fin 2, (1 - Real.cos (x j 0))
   let gradF : LayerEuclideanSpace d → LayerEuclideanSpace d := fun x ↦
     WithLp.toLp 2 fun j : Fin 2 ↦ WithLp.toLp 2 fun _ : Fin 1 ↦ Real.sin (x j 0)
   let θ : ℕ → LayerEuclideanSpace d := fun _ ↦
     WithLp.toLp 2 fun _ : Fin 2 ↦ WithLp.toLp 2 fun _ : Fin 1 ↦ Real.pi / 2
-  have hSmooth : TauCeti.HasLipschitzGrad 1 f gradF := by
-    let proj : Fin 2 → LayerEuclideanSpace d →L[ℝ] ℝ := fun j ↦
-      (EuclideanSpace.proj (0 : Fin 1)).comp
-        (PiLp.proj 2 (fun _ : Fin 2 ↦ EuclideanSpace ℝ (Fin 1)) j)
-    refine ⟨zero_le_one, fun x ↦ ?_, fun x y ↦ ?_⟩
-    · have hterm : ∀ j : Fin 2, HasFDerivAt
-          (fun z : LayerEuclideanSpace d ↦ 1 - Real.cos (proj j z))
-          (Real.sin (proj j x) • proj j) x := fun j ↦ by
-        have hd1 := (Real.hasDerivAt_cos (proj j x)).comp_hasFDerivAt x (proj j).hasFDerivAt
-        have hd2 := hd1.const_sub (1 : ℝ)
-        refine hd2.congr_fderiv ?_
-        ext v; simp
-      have hsum := (hterm 0).add (hterm 1)
-      refine hsum.congr_fderiv ?_
-      ext v
-      simp only [add_apply, smul_apply, smul_eq_mul, innerSL_apply_apply, PiLp.inner_apply,
-        Fin.sum_univ_two, d, Fin.sum_univ_one, RCLike.inner_apply, conj_trivial]
-      change Real.sin (x 0 0) * v 0 0 + Real.sin (x 1 0) * v 1 0 =
-        v 0 0 * Real.sin (x 0 0) + v 1 0 * Real.sin (x 1 0)
-      ring
-    · have hsin : ∀ j : Fin 2, |Real.sin (x j 0) - Real.sin (y j 0)| ≤ |x j 0 - y j 0| :=
-        fun j ↦ by
-          have h := Convex.norm_image_sub_le_of_norm_hasDerivWithin_le
-            (f := Real.sin) (f' := Real.cos) (s := Set.univ)
-            (fun u _ ↦ (Real.hasDerivAt_sin u).hasDerivWithinAt)
-            (fun u _ ↦ by rw [Real.norm_eq_abs]; exact Real.abs_cos_le_one u)
-            convex_univ (Set.mem_univ (y j 0)) (Set.mem_univ (x j 0))
-          simpa [Real.norm_eq_abs] using h
-      have hsq : ‖gradF x - gradF y‖ ^ 2 ≤ ‖x - y‖ ^ 2 := by
-        rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2]
-        refine Finset.sum_le_sum fun j _ ↦ ?_
-        rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one, Fin.sum_univ_one]
-        have h1 : ‖(gradF x - gradF y) j 0‖ = |Real.sin (x j 0) - Real.sin (y j 0)| := rfl
-        have h2 : ‖(x - y) j 0‖ = |x j 0 - y j 0| := rfl
-        rw [h1, h2]
-        exact pow_le_pow_left₀ (abs_nonneg _) (hsin j) 2
-      rw [one_mul]
-      nlinarith [norm_nonneg (gradF x - gradF y), norm_nonneg (x - y)]
-  have hGrad : ∀ x, ‖gradF x‖ ≤ Real.sqrt 2 := fun x ↦ by
-    have hsq : ‖gradF x‖ ^ 2 ≤ 2 := by
-      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
-      have hterm : ∀ j : Fin 2, ‖gradF x j‖ ^ 2 ≤ 1 := fun j ↦ by
-        rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]
-        change |Real.sin (x j 0)| ^ 2 ≤ 1
-        nlinarith [Real.abs_sin_le_one (x j 0), abs_nonneg (Real.sin (x j 0))]
-      linarith [hterm 0, hterm 1]
-    exact Real.le_sqrt_of_sq_le hsq
-  have hlow : ∀ x, 0 ≤ f x := fun x ↦ by
-    dsimp [f]; linarith [Real.cos_le_one (x 0 0), Real.cos_le_one (x 1 0)]
+  have hGrad : ∀ x, ‖gradF x‖ ≤ Real.sqrt 2 := fun x ↦ Real.le_sqrt_of_sq_le <| by
+    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
+    have hterm : ∀ j : Fin 2, ‖gradF x j‖ ^ 2 ≤ 1 := fun j ↦ by
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]; change |Real.sin (x j 0)| ^ 2 ≤ 1
+      nlinarith [Real.abs_sin_le_one (x j 0), abs_nonneg (Real.sin (x j 0))]
+    linarith [hterm 0, hterm 1]
   have hlayer_norm : ∀ t j, ‖gradF (θ t) j‖ = 1 := fun t j ↦ by
     have hsq : ‖gradF (θ t) j‖ ^ 2 = 1 := by
-      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]
-      change |Real.sin (Real.pi / 2)| ^ 2 = 1
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]; change |Real.sin (Real.pi / 2)| ^ 2 = 1
       rw [Real.sin_pi_div_two]; norm_num
     nlinarith [norm_nonneg (gradF (θ t) j)]
   have hfull_sq : ∀ t, ‖gradF (θ t)‖ ^ 2 = 2 := fun t ↦ by
-    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two, hlayer_norm t 0]
-    norm_num
+    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two, hlayer_norm t 0]; norm_num
   have hmin : minExpectedGradNormSq (fun t ↦ ‖gradF (θ t)‖ ^ 2) 1 = 2 := by
-    rw [minExpectedGradNormSq_def]
-    simp [Set.Icc_self, hfull_sq]
+    rw [minExpectedGradNormSq_def]; simp [Set.Icc_self, hfull_sq]
   have havg : (∑ t ∈ Finset.Icc 1 1, ∑ j : Fin 2, η t j * ‖gradF (θ t) j‖ ^ 2) /
       (∑ t ∈ Finset.Icc 1 1, ∑ j : Fin 2, η t j) = 1 := by
-    simp only [Finset.Icc_self, Finset.sum_singleton, Fin.sum_univ_two, η, hlayer_norm]
-    norm_num
-  refine ⟨f, gradF, θ, hSmooth, hGrad, hlow, hlayer_norm, hfull_sq 1, hmin, havg, ?_⟩
-  rw [hmin, havg]; norm_num
+    simp only [Finset.Icc_self, Finset.sum_singleton, Fin.sum_univ_two, η, hlayer_norm]; norm_num
+  refine ⟨f, gradF, θ, hasLipschitzGrad_sum_one_sub_cos 2, hGrad,
+    fun x ↦ Finset.sum_nonneg fun j _ ↦ by linarith [Real.cos_le_one (x j 0)],
+    hlayer_norm, hfull_sq 1, hmin, havg, by rw [hmin, havg]; norm_num⟩
+
+/-- Counterexample on `LayerEuclideanSpace (fun _ : Fin 1 ↦ 1)` ($K = 1$, $t = 1$) showing that
+using the unlagged current-step gradient $g_t(\omega)$ and sample-path maximum $d_{\max}$ in
+Algorithm 1 (Section III-C) violates Lemma 2 (Section IV-B):
+even for a $1$-smooth, $1$-bounded-gradient, nonnegative non-convex objective
+$f(\theta) = 1 - \cos(\theta_{0,0})$ with unbiased stochastic gradient ($\mathbb{E}[g_1] =
+\nabla f(\theta^1)$), bounded variance, uniform norm bound $\|g_1(\omega)\| \le
+\sqrt{\sigma^2 + G^2}$, and $\eta_1(\omega) \in (0, 1 / L]$, correlation between
+$\eta_1(\omega)$ and $g_1(\omega)$ causes both $\mathbb{E}[\eta_1 \langle \nabla f(\theta^1),
+g_1 \rangle] < \mathbb{E}[\eta_1] \|\nabla f(\theta^1)\|^2$ and failure of Lemma 2 descent for
+both $c_1 = 1 / 2$ (paper value $c_\Gamma / (2 C_\Delta)$) and $c_1 = 1$. -/
+theorem exists_unlagged_twoSed_violating_condExp_descent :
+    let d : Fin 1 → ℕ := fun _ ↦ 1
+    let f : LayerEuclideanSpace d → ℝ := fun θ ↦ 1 - Real.cos (θ 0 0)
+    let gradF : LayerEuclideanSpace d → LayerEuclideanSpace d := fun θ ↦
+      WithLp.toLp 2 fun _ ↦ WithLp.toLp 2 fun _ ↦ Real.sin (θ 0 0)
+    let L : ℝ := 1; let G : ℝ := 1; let σ : ℝ := 2
+    let γ : ℝ := 1 / 2; let ζ : ℝ := 0; let ε : ℝ := 1 / 2; let ξ : ℝ := 1
+    let α₀ : ℝ := 1; let β : ℝ := 1 / 2; let δ : ℝ := 1 / 10000; let μ₁ : ℝ := 1 / 1000
+    let θ_cur : LayerEuclideanSpace d :=
+      WithLp.toLp 2 fun _ ↦ WithLp.toLp 2 fun _ ↦ Real.pi / 2
+    let θ_prev : LayerEuclideanSpace d := θ_cur
+    let P : Measure Bool :=
+      (1 / 2 : ℝ≥0∞) • Measure.dirac true + (1 / 2 : ℝ≥0∞) • Measure.dirac false
+    let g : Bool → LayerEuclideanSpace d := fun b ↦
+      WithLp.toLp 2 fun _ ↦ WithLp.toLp 2 fun _ ↦ if b then (2 : ℝ) else 0
+    let d2sed : Bool → ℝ := fun ω ↦
+      pointwiseTwoScaleEffectiveDim (emaFisherMatrix γ 1 (fun _ i ↦ g ω 0 i)) ζ ε ξ
+    let dMax : ℝ := max (d2sed true) (d2sed false)
+    let α_unlagged : Bool → ℝ := fun ω ↦ adaptiveFracOrder α₀ β (d2sed ω) dMax
+    let η_unlagged : Bool → ℝ := fun ω ↦
+      effectiveStepSize μ₁ (α_unlagged ω) δ ‖θ_cur 0 - θ_prev 0‖
+    IsProbabilityMeasure P ∧
+      TauCeti.HasLipschitzGrad L f gradF ∧ (∀ x, ‖gradF x‖ ≤ G) ∧ (∀ x, 0 ≤ f x) ∧
+      (∫ ω, g ω ∂P) = gradF θ_cur ∧
+      (∫ ω, ‖g ω - gradF θ_cur‖ ^ 2 ∂P) ≤ σ ^ 2 ∧
+      (∀ ω, ‖g ω 0‖ ≤ Real.sqrt (σ ^ 2 + G ^ 2)) ∧
+      (∀ ω, α_unlagged ω ∈ Set.Icc (α₀ - β) α₀) ∧
+      (∀ ω, 0 < η_unlagged ω ∧ η_unlagged ω ≤ 1 / L) ∧
+      (∫ ω, η_unlagged ω * ⟪gradF θ_cur 0, g ω 0⟫ ∂P) <
+        (∫ ω, η_unlagged ω ∂P) * ‖gradF θ_cur 0‖ ^ 2 ∧
+      ¬ ((∫ ω, f (twoSedFosgdMultiLayerStep μ₁ (fun _ ↦ α_unlagged ω) δ θ_cur θ_prev (g ω))
+          ∂P) ≤
+        f θ_cur - (1 / 2 : ℝ) * (∫ ω, η_unlagged ω ∂P) * ‖gradF θ_cur‖ ^ 2 +
+          ((L / 2) * (G ^ 2 + σ ^ 2)) * (∫ ω, (η_unlagged ω) ^ 2 ∂P)) := by
+  intro d f gradF L G σ γ ζ ε ξ α₀ β δ μ₁ θ_cur θ_prev P g d2sed dMax α_unlagged η_unlagged
+  have hP : IsProbabilityMeasure P := ⟨by
+    simp only [P, add_apply, smul_apply, Measure.dirac_apply' _ MeasurableSet.univ,
+      Set.indicator_univ, Pi.one_apply, smul_eq_mul, mul_one]
+    exact ENNReal.add_halves 1⟩
+  have hSmooth : TauCeti.HasLipschitzGrad L f gradF := by
+    have hf : f = fun x ↦ ∑ j : Fin 1, (1 - Real.cos (x j 0)) := by ext x; simp [f]
+    have hg : gradF = fun x ↦
+        WithLp.toLp 2 fun j : Fin 1 ↦ WithLp.toLp 2 fun _ : Fin 1 ↦ Real.sin (x j 0) := by
+      ext x j i; fin_cases j; rfl
+    rw [hf, hg]; exact hasLipschitzGrad_sum_one_sub_cos 1
+  have hGrad : ∀ x, ‖gradF x‖ ≤ G := fun x ↦ by
+    have hsq : ‖gradF x‖ ^ 2 ≤ 1 := by
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]
+      change |Real.sin (x 0 0)| ^ 2 ≤ 1
+      nlinarith [Real.abs_sin_le_one (x 0 0), abs_nonneg (Real.sin (x 0 0))]
+    nlinarith [norm_nonneg (gradF x)]
+  have hmean : (∫ ω, g ω ∂P) = gradF θ_cur := by
+    rw [integral_bool_half]; ext j i; fin_cases j; fin_cases i
+    simp [g, gradF, θ_cur, Real.sin_pi_div_two]
+  have hvar : (∫ ω, ‖g ω - gradF θ_cur‖ ^ 2 ∂P) ≤ σ ^ 2 := by
+    rw [integral_bool_half]
+    have htf : ∀ b : Bool, ‖g b - gradF θ_cur‖ ^ 2 = 1 := fun b ↦ by
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]
+      cases b <;> [change |0 - Real.sin (Real.pi / 2)| ^ 2 = 1;
+        change |2 - Real.sin (Real.pi / 2)| ^ 2 = 1] <;> (rw [Real.sin_pi_div_two]; norm_num)
+    rw [htf true, htf false]; norm_num [σ]
+  have hg_bound : ∀ ω, ‖g ω 0‖ ≤ Real.sqrt (σ ^ 2 + G ^ 2) := fun ω ↦ Real.le_sqrt_of_sq_le <| by
+    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]; cases ω <;> norm_num [g, σ, G]
+  have hd_false : d2sed false = 0 := by
+    have hF0 : emaFisherMatrix γ 1 (fun _ i ↦ g false 0 i) = 0 := by
+      ext i k; simp [emaFisherMatrix_def, vecOuterProd_apply, g]
+    simp [d2sed, pointwiseTwoScaleEffectiveDim_def, pointwiseCurvatureEffectiveDim_def, hF0, ζ]
+  have hd_true_pos : 0 < d2sed true := by
+    have hF2 : emaFisherMatrix γ 1 (fun _ i ↦ g true 0 i) = Matrix.diagonal (fun _ ↦ (2 : ℝ)) := by
+      ext i k; fin_cases i; fin_cases k; simp [emaFisherMatrix_def, vecOuterProd_apply, g, γ]
+    have hpsd : (Matrix.diagonal (fun _ : Fin 1 ↦ (2 : ℝ))).PosSemidef :=
+      Matrix.posSemidef_diagonal_iff.mpr fun _ ↦ by norm_num
+    have hsqrt2 : CFC.sqrt (Matrix.diagonal (fun _ : Fin 1 ↦ (2 : ℝ))) =
+        Matrix.diagonal (fun _ ↦ Real.sqrt 2) := by
+      rw [CFC.sqrt_eq_iff _ _ (Matrix.nonneg_iff_posSemidef.mpr hpsd)
+        (Matrix.nonneg_iff_posSemidef.mpr (Matrix.posSemidef_diagonal_iff.mpr
+          fun _ ↦ Real.sqrt_nonneg _)), Matrix.diagonal_mul_diagonal]
+      congr 1; ext i; exact Real.mul_self_sqrt (by norm_num)
+    have hdet : (1 + (ε ^ (-ξ)) • CFC.sqrt (emaFisherMatrix γ 1 (fun _ i ↦ g true 0 i))).det =
+        1 + 2 * Real.sqrt 2 := by
+      rw [hF2, hsqrt2, show ε ^ (-ξ) = 2 by norm_num [ε, ξ], show (1 : Matrix (Fin 1) (Fin 1) ℝ) +
+          (2 : ℝ) • Matrix.diagonal (fun _ ↦ Real.sqrt 2) = Matrix.diagonal
+          (fun _ ↦ 1 + 2 * Real.sqrt 2) by ext i k; fin_cases i; fin_cases k; simp,
+        Matrix.det_diagonal, Fin.prod_univ_one]
+    have hden_pos : 0 < |Real.log (ε ^ ξ)| := by
+      rw [show ε ^ ξ = 1 / 2 by simp [ε, ξ], one_div, Real.log_inv, abs_neg]
+      exact abs_pos.mpr (Real.log_pos (by norm_num)).ne'
+    dsimp [d2sed]; rw [pointwiseTwoScaleEffectiveDim_def, pointwiseCurvatureEffectiveDim_def, hdet]
+    simp only [ζ, zero_mul, sub_zero, one_mul, zero_add]
+    exact div_pos (Real.log_pos (by linarith [Real.sqrt_pos.mpr (by norm_num : (0 : ℝ) < 2)]))
+      hden_pos
+  have hα_false : α_unlagged false = 1 := by simp [α_unlagged, adaptiveFracOrder_def, hd_false, α₀]
+  have hα_true : α_unlagged true = 1 / 2 := by
+    dsimp [α_unlagged, dMax]
+    rw [adaptiveFracOrder_def, max_eq_left (hd_false ▸ hd_true_pos.le), div_self hd_true_pos.ne']
+    norm_num [α₀, β]
+  have hη_false : η_unlagged false = 1 / 1000 := by
+    simp only [η_unlagged, effectiveStepSize_def, hα_false, μ₁, sub_self]
+    rw [show (2 : ℝ) - 1 = 1 by norm_num, Real.Gamma_one, div_one]; norm_num
+  have hη_true_pos : 0 < η_unlagged true := by
+    dsimp [η_unlagged]; rw [effectiveStepSize_def, hα_true, sub_self, norm_zero, zero_add]
+    have hG_pos : 0 < Real.Gamma (2 - 1 / 2 : ℝ) := Real.Gamma_pos_of_pos (by norm_num)
+    positivity
+  have hη_true_le : η_unlagged true ≤ 1 / 50000 := by
+    dsimp [η_unlagged]; rw [effectiveStepSize_def, hα_true, sub_self, norm_zero, zero_add]
+    have hcG : (1 / 2 : ℝ) ≤ Real.Gamma (2 - 1 / 2 : ℝ) := by
+      simpa [cGamma_def] using cGamma_le_gamma_two_sub (by norm_num) (by norm_num)
+    have hsq : δ ^ (1 - (1 / 2 : ℝ)) = 1 / 100 := by
+      rw [show (1 : ℝ) - 1 / 2 = 1 / 2 by norm_num, ← Real.sqrt_eq_rpow,
+        show δ = (1 / 100 : ℝ) ^ 2 by norm_num [δ], Real.sqrt_sq (by norm_num)]
+    rw [hsq]
+    have hdiv := div_le_div_of_nonneg_left (by norm_num [μ₁] : (0 : ℝ) ≤ μ₁) (by norm_num) hcG
+    nlinarith [show μ₁ = 1 / 1000 from rfl]
+  have hgrad_norm : ‖gradF θ_cur 0‖ ^ 2 = 1 := by
+    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]; change |Real.sin (Real.pi / 2)| ^ 2 = 1
+    rw [Real.sin_pi_div_two]; norm_num
+  have hgrad_full_norm : ‖gradF θ_cur‖ ^ 2 = 1 := by
+    rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]; exact hgrad_norm
+  have hEη : (∫ ω, η_unlagged ω ∂P) = (1 / 2 : ℝ) * η_unlagged true + 1 / 2000 := by
+    rw [integral_bool_half, smul_eq_mul, smul_eq_mul, hη_false]; ring
+  have hE_inner : (∫ ω, η_unlagged ω * ⟪gradF θ_cur 0, g ω 0⟫ ∂P) = η_unlagged true := by
+    rw [integral_bool_half, smul_eq_mul, smul_eq_mul,
+      show ⟪gradF θ_cur 0, g true 0⟫ = 2 by simp [PiLp.inner_apply, gradF, θ_cur, g],
+      show ⟪gradF θ_cur 0, g false 0⟫ = 0 by simp [PiLp.inner_apply, g]]; ring
+  refine ⟨hP, hSmooth, hGrad, fun x ↦ by dsimp [f]; linarith [Real.cos_le_one (x 0 0)],
+    hmean, hvar, hg_bound,
+    fun ω ↦ by cases ω <;> [rw [hα_false]; rw [hα_true]] <;> norm_num [α₀, β],
+    fun ω ↦ by cases ω; · rw [hη_false]; norm_num [L]
+               · exact ⟨hη_true_pos, hη_true_le.trans (by norm_num [L])⟩,
+    by rw [hE_inner, hEη, hgrad_norm, mul_one]; linarith, ?_⟩
+  have hf_cur : f θ_cur = 1 := by simp [f, θ_cur]
+  have hf_next_false :
+      f (twoSedFosgdMultiLayerStep μ₁ (fun _ ↦ α_unlagged false) δ θ_cur θ_prev (g false)) = 1 := by
+    simp [f, twoSedFosgdMultiLayerStep_def, twoSedFosgdLayerStep_def, g, θ_cur]
+  have hf_next_true : 1 - 2 * η_unlagged true ≤
+      f (twoSedFosgdMultiLayerStep μ₁ (fun _ ↦ α_unlagged true) δ θ_cur θ_prev (g true)) := by
+    have hcoord : twoSedFosgdMultiLayerStep μ₁ (fun _ ↦ α_unlagged true) δ θ_cur θ_prev
+        (g true) 0 0 = Real.pi / 2 - 2 * η_unlagged true := by
+      simp only [twoSedFosgdMultiLayerStep_apply, twoSedFosgdLayerStep_def]
+      change θ_cur 0 0 - η_unlagged true * g true 0 0 = Real.pi / 2 - 2 * η_unlagged true
+      simp [θ_cur, g]; ring
+    dsimp [f]; rw [hcoord, Real.cos_pi_div_two_sub]
+    linarith [Real.sin_le (by linarith : 0 ≤ 2 * η_unlagged true)]
+  have hLHS : 1 - 1 / 50000 ≤
+      ∫ ω, f (twoSedFosgdMultiLayerStep μ₁ (fun _ ↦ α_unlagged ω) δ θ_cur θ_prev (g ω)) ∂P := by
+    rw [integral_bool_half, smul_eq_mul, smul_eq_mul, hf_next_false]; linarith
+  have hEη2 : (∫ ω, (η_unlagged ω) ^ 2 ∂P) ≤ (1 / 1000) ^ 2 := by
+    rw [integral_bool_half, smul_eq_mul, smul_eq_mul, hη_false]; nlinarith [hη_true_pos, hη_true_le]
+  rw [hf_cur, hEη, hgrad_full_norm]; intro hle; nlinarith
 
 end MainConvergenceTheorem
 

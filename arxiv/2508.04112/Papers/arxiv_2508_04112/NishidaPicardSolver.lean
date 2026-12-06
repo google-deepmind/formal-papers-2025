@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ analytic Wiener space from `AnalyticWienerMode` and proves the $\tau$-uniform ex
 
 ## Source correspondence
 
-* Section 3.2 (`sec:kawahara`, `\eqref{eq:kawahara_hyperbolic}`): rescaled Fourier-mode ODE
+* Section 3.2 (Eq. (3.35)): rescaled Fourier-mode ODE
   system for the five-component hyperbolic Kawahara approximation.
 
 ## Formalization notes
@@ -45,7 +45,7 @@ analytic Wiener space from `AnalyticWienerMode` and proves the $\tau$-uniform ex
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2508_04112.AnalyticPDE
@@ -1012,7 +1012,7 @@ private lemma nishida_picard_solver (τ : ℝ) {ρ_top R R_fix : ℝ}
 
 /-- $\sqrt{\tau}$-rescaled initial Fourier mode vector
 `(qHat₀ 0 k, √τ qHat₀ 1 k, ..., √τ qHat₀ 4 k)`. -/
-def rescaledInit (τ : ℝ) (qHat₀ : Fin 5 → ℤ → ℂ) (k : ℤ) : ModeVec :=
+@[expose] def rescaledInit (τ : ℝ) (qHat₀ : Fin 5 → ℤ → ℂ) (k : ℤ) : ModeVec :=
   WithLp.toLp 2 fun j ↦ if j = 0 then qHat₀ 0 k else (Real.sqrt τ : ℂ) * qHat₀ j k
 
 theorem rescaledInit_def (τ : ℝ) (qHat₀ : Fin 5 → ℤ → ℂ) (k : ℤ) :

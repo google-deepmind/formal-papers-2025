@@ -40,16 +40,15 @@ automorphism `\sigma : S \simeq* S`.
 
 ## Source correspondence
 
-- Section 4 (`Solution of equation (\ref{elqorachi2})`), Lemmas 4.1–4.3,
-  `integral_kannappan-sine.tex`
-  (lines 421–562).
+- Section 4 (`Solution of Eq. 1.8`), Lemmas 4.1–4.3,
+  `integral_kannappan-sine.tex:421-562`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_21057
 

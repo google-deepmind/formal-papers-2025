@@ -11,13 +11,15 @@ and proofs translated and formalized in Lean 4; no endorsement by the original a
 See README.md. -/
 
 public import Papers.arxiv_2511_00223.LinearizedGauss
+public import Papers.arxiv_2511_00223.PiecewiseDuality
 
 /-!
 # Global Strain-Curvature Duality for Doubly Periodic Surfaces
 
 Unit-cell horizontal displacement increments, double periodicity of the Darboux rotation scalar,
-the global $C^2$ strain-curvature duality theorem $E_{11}\chi_{22} - 2E_{12}\chi_{12} +
-E_{22}\chi_{11} = 0$, and surface-level Poisson's ratio and principal-axis bending corollaries.
+the global $C^2$ and piecewise-$C^2$ strain-curvature duality theorems
+$E_{11}\chi_{22} - 2E_{12}\chi_{12} + E_{22}\chi_{11} = 0$, and surface-level Poisson's ratio
+and principal-axis bending corollaries.
 
 ## Main declarations
 
@@ -27,33 +29,51 @@ E_{22}\chi_{11} = 0$, and surface-level Poisson's ratio and principal-axis bendi
   `Papers.arxiv_2511_00223.dispU_shift_y_sub`,
   `Papers.arxiv_2511_00223.dispV_shift_x_sub`,
   `Papers.arxiv_2511_00223.dispV_shift_y_sub`.
-- **Strain-curvature duality theorem**:
+- **Strain-curvature duality theorem (globally $C^2$ and piecewise-$C^2$)**:
   `Papers.arxiv_2511_00223.strainCurvatureForm_eq_zero_of_isometric`,
   `Papers.arxiv_2511_00223.effective_strain_curvature_orthogonality`,
   `Papers.arxiv_2511_00223.strainCurvatureForm_effectiveStrainMatrix_eq_zero`,
   `Papers.arxiv_2511_00223.rawEffective_strain_curvature_weighted_orthogonality`,
-  `Papers.arxiv_2511_00223.rawEffective_strain_curvature_orthogonality_of_eq_periods`.
+  `Papers.arxiv_2511_00223.rawEffective_strain_curvature_orthogonality_of_eq_periods`,
+  and their piecewise-$C^2$ counterparts (re-exported from `PiecewiseDuality`)
+  `Papers.arxiv_2511_00223.piecewise_strainCurvatureForm_eq_zero_of_isometric`,
+  `Papers.arxiv_2511_00223.piecewise_effective_strain_curvature_orthogonality`,
+  `Papers.arxiv_2511_00223.piecewise_strainCurvatureForm_effectiveStrainMatrix_eq_zero`,
+  `Papers.arxiv_2511_00223.piecewise_rawEffective_strain_curvature_weighted_orthogonality`,
+  `Papers.arxiv_2511_00223.piecewise_rawEffective_strain_curvature_orthogonality_of_eq_periods`.
 - **Surface-level Poisson's ratio and principal-axis corollaries**:
   `Papers.arxiv_2511_00223.surface_poissonRatio_duality_of_shearless`,
   `Papers.arxiv_2511_00223.surface_principal_strain_duality`,
   `Papers.arxiv_2511_00223.surface_auxetic_det_curvature_neg`,
-  `Papers.arxiv_2511_00223.surface_anauxetic_principal_curvatures_pos`.
+  `Papers.arxiv_2511_00223.surface_anauxetic_principal_curvatures_pos`,
+  and their piecewise-$C^2$ counterparts
+  `Papers.arxiv_2511_00223.piecewise_surface_poissonRatio_duality_of_shearless`,
+  `Papers.arxiv_2511_00223.piecewise_surface_principal_strain_duality`,
+  `Papers.arxiv_2511_00223.piecewise_surface_auxetic_det_curvature_neg`,
+  `Papers.arxiv_2511_00223.piecewise_surface_anauxetic_principal_curvatures_pos`.
 
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2511.00223v1`):
-- Section 1 (`main.tex` lines 141–149, Theorem 1):
+- Section 1 (`main.tex` lines 94 and 141–149, Theorem 1 for smooth, curved-crease, and origami
+  surfaces):
   `Papers.arxiv_2511_00223.strainCurvatureForm_eq_zero_of_isometric`,
   `Papers.arxiv_2511_00223.effective_strain_curvature_orthogonality`,
+  `Papers.arxiv_2511_00223.piecewise_strainCurvatureForm_eq_zero_of_isometric`,
+  `Papers.arxiv_2511_00223.piecewise_effective_strain_curvature_orthogonality`,
   `Papers.arxiv_2511_00223.strainCurvatureForm_effectiveStrainMatrix_eq_zero`,
   `Papers.arxiv_2511_00223.rawEffective_strain_curvature_weighted_orthogonality`,
   `Papers.arxiv_2511_00223.rawEffective_strain_curvature_orthogonality_of_eq_periods`.
 - Section 2 (`main.tex` lines 152–164, Poisson's ratios):
-  `Papers.arxiv_2511_00223.surface_poissonRatio_duality_of_shearless`.
+  `Papers.arxiv_2511_00223.surface_poissonRatio_duality_of_shearless`,
+  `Papers.arxiv_2511_00223.piecewise_surface_poissonRatio_duality_of_shearless`.
 - Section 3 (`main.tex` lines 206–212, Example 5):
   `Papers.arxiv_2511_00223.surface_principal_strain_duality`,
   `Papers.arxiv_2511_00223.surface_auxetic_det_curvature_neg`,
-  `Papers.arxiv_2511_00223.surface_anauxetic_principal_curvatures_pos`.
+  `Papers.arxiv_2511_00223.surface_anauxetic_principal_curvatures_pos`,
+  `Papers.arxiv_2511_00223.piecewise_surface_principal_strain_duality`,
+  `Papers.arxiv_2511_00223.piecewise_surface_auxetic_det_curvature_neg`,
+  `Papers.arxiv_2511_00223.piecewise_surface_anauxetic_principal_curvatures_pos`.
 
 ## Formalization Notes
 
@@ -363,10 +383,6 @@ theorem dispV_shift_y_sub {f : ℝ² → ℝ} {L₁ L₂ : ℝ} {dx : ℝ² → 
 
 /-! ### Global strain-curvature duality theorem (unconditional `C²` proof) -/
 
-private lemma continuous_pt : Continuous (fun q : ℝ × ℝ ↦ pt q.1 q.2) := by
-  rw [show (fun q : ℝ × ℝ ↦ pt q.1 q.2) = fun q ↦ q.1 • e0 + q.2 • e1 from
-    funext fun q ↦ by ext i; fin_cases i <;> simp]
-  exact (continuous_fst.smul continuous_const).add (continuous_snd.smul continuous_const)
 
 private lemma slice_pt_x_hasDerivAt {g : ℝ² → ℝ} (hg : Differentiable ℝ g) (x y : ℝ) :
     HasDerivAt (fun t : ℝ ↦ g (pt t y)) (partialX g (pt x y)) x := by

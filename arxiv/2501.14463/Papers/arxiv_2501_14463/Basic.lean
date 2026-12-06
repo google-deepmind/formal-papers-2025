@@ -67,6 +67,7 @@ section LeftShift
 variable {A G : Type*} [Group G]
 
 /-- Left group shift action `(g x)(h) = x (g⁻¹ * h)` on configurations `G → A`. -/
+@[nolint defsWithUnderscore]
 def leftShift (g : G) (x : G → A) : G → A := mulShift g⁻¹ x
 
 /-- Definitional expansion of `leftShift`. -/
@@ -120,6 +121,7 @@ theorem mem_mulSubshift_leftShift_iff [TopologicalSpace A] {X : MulSubshift A G}
   · exact fun hx ↦ X.mapsTo g⁻¹ hx
 
 /-- Restriction of the left shift `leftShift g` to a subshift `X`. -/
+@[nolint defsWithUnderscore]
 def restrictLeftShift [TopologicalSpace A] (X : MulSubshift A G) (g : G) (x : X) : X :=
   X.restrictShift g⁻¹ x
 
@@ -177,6 +179,7 @@ section Patterns
 variable {A G : Type*}
 
 /-- Restriction of a configuration `x : G → A` to a finite support `F : Finset G`. -/
+@[nolint defsWithUnderscore]
 def res (F : Finset G) (x : G → A) : F → A := fun f ↦ x f.1
 
 /-- Definitional expansion of `res`. -/
@@ -187,6 +190,7 @@ theorem res_def (F : Finset G) (x : G → A) : res F x = fun f ↦ x f.1 := (rfl
 theorem res_apply (F : Finset G) (x : G → A) (f : F) : res F x f = x f.1 := (rfl)
 
 /-- Cylinder set `{x : G → A | res F x = p}` determined by a pattern `p : F → A`. -/
+@[nolint defsWithUnderscore]
 def cyl (F : Finset G) (p : F → A) : Set (G → A) := {x : G → A | res F x = p}
 
 /-- Definitional expansion of `cyl`. -/
@@ -210,6 +214,7 @@ theorem isClosed_cyl [TopologicalSpace A] [T2Space A] (F : Finset G) (p : F → 
   exact isClosed_iInter fun f ↦ isClosed_eq (continuous_apply f.1) continuous_const
 
 /-- Language `L_F(X)` of patterns of shape `F` appearing in configurations of `X`. -/
+@[nolint defsWithUnderscore]
 def lang [TopologicalSpace A] [Monoid G] (X : MulSubshift A G) (F : Finset G) : Set (F → A) :=
   {p | ∃ x ∈ X, res F x = p}
 
@@ -262,6 +267,7 @@ theorem eq_iff_lang_eq [TopologicalSpace A] [Monoid G]
     (Subset.antisymm (hsub X Y fun F ↦ (h F).subset) (hsub Y X fun F ↦ (h F).symm.subset))
 
 /-- Occurrence of `p : F → A` in `x : G → A` at position `g : G`: `res F (leftShift g⁻¹ x) = p`. -/
+@[nolint defsWithUnderscore]
 def patOccursAt [Group G] (F : Finset G) (p : F → A) (x : G → A) (g : G) : Prop :=
   res F (leftShift g⁻¹ x) = p
 
@@ -289,6 +295,7 @@ theorem patOccursAt_leftShift [Group G] {F : Finset G} {p : F → A} {x : G → 
   simp [patOccursAt_def, ← leftShift_mul, mul_inv_rev]
 
 /-- Left-translate `g • p : (g • F) → A` of a pattern `p : F → A`. -/
+@[nolint defsWithUnderscore]
 def shiftPat [Group G] [DecidableEq G] (g : G) {F : Finset G} (p : F → A) :
     ((g • F : Finset G) → A) :=
   fun t ↦ p ⟨g⁻¹ * t.1, by
@@ -383,6 +390,7 @@ theorem patOccursAt_iff_res_smul [Group G] [DecidableEq G] {F : Finset G} {p : F
     simpa using congrFun h ⟨g * f.1, hmem⟩
 
 /-- Restriction of a pattern `q : N → A` to a sub-support `M ⊆ N`. -/
+@[nolint defsWithUnderscore]
 def patSub {M N : Finset G} (h : M ⊆ N) (q : N → A) : M → A := fun m ↦ q ⟨m.1, h m.2⟩
 
 /-- Definitional expansion of `patSub`. -/
@@ -407,6 +415,7 @@ theorem patSub_mem_lang [TopologicalSpace A] [Monoid G] {X : MulSubshift A G}
   exact ⟨x, hx, patSub_res h x⟩
 
 /-- Join of `p : M → A` and `q : N → A` on `M ∪ N`, taking `p` on `M` and `q` on `N \ M`. -/
+@[nolint defsWithUnderscore]
 def patJoin [DecidableEq G] {M N : Finset G} (p : M → A) (q : N → A) :
     (M ∪ N : Finset G) → A :=
   fun x ↦ if hx : x.1 ∈ M then p ⟨x.1, hx⟩
@@ -449,6 +458,7 @@ theorem patSub_union_right_patJoin [DecidableEq G] {M N : Finset G}
   · rw [patJoin_apply_right_of_notMem _ _ _ hn n.2]
 
 /-- Splicing two configurations `x, y : G → A` along `S : Set G`: `x` on `S`, `y` outside. -/
+@[nolint defsWithUnderscore]
 noncomputable def spliceSet (S : Set G) (x y : G → A) : G → A :=
   fun g ↦ @ite _ (g ∈ S) (Classical.propDecidable _) (x g) (y g)
 
@@ -465,6 +475,7 @@ theorem spliceSet_apply_of_notMem {S : Set G} (x y : G → A) {g : G} (hg : g �
   simp [spliceSet, hg]
 
 /-- Splicing two configurations `x, y : G → A` along `F : Finset G`: `x` on `F`, `y` outside. -/
+@[nolint defsWithUnderscore]
 noncomputable def splice (F : Finset G) (x y : G → A) : G → A :=
   spliceSet (F : Set G) x y
 
@@ -491,6 +502,7 @@ theorem res_splice_self (F : Finset G) (x y : G → A) :
   funext f; simp [f.2]
 
 /-- Splicing a pattern `q : W → A` into `x : G → A` (`x|_{G \ W} ∨ q`): `q` on `W`, `x` outside. -/
+@[nolint defsWithUnderscore]
 noncomputable def splicePat (W : Finset G) (x : G → A) (q : W → A) : G → A :=
   fun g ↦ @dite _ (g ∈ W) (Classical.propDecidable _) (fun hg ↦ q ⟨g, hg⟩) (fun _ ↦ x g)
 
@@ -530,6 +542,7 @@ section FixAndFaithful
 variable {A G : Type*} [TopologicalSpace A] [Group G]
 
 /-- A subshift `X` is **non-trivial** if it is neither empty nor a singleton (`|X| > 1`). -/
+@[nolint defsWithUnderscore]
 def IsNonTrivialSubshift (X : MulSubshift A G) : Prop :=
   (X : Set (G → A)).Nontrivial
 
@@ -572,6 +585,7 @@ theorem two_le_ncard_lang_singleton [Finite A] {X : MulSubshift A G}
   exact hlt
 
 /-- The shift-action kernel `Fix(X) = {g ∈ G | ∀ x ∈ X, g x = x}` of a `G`-subshift `X`. -/
+@[nolint defsWithUnderscore]
 def fixSubgroup (X : MulSubshift A G) : Subgroup G where
   carrier := {g : G | ∀ x ∈ X, leftShift g x = x}
   mul_mem' {g₁ g₂} h₁ h₂ x hx := by rw [leftShift_mul, h₂ x hx, h₁ x hx]
@@ -594,6 +608,7 @@ instance fixSubgroup_normal (X : MulSubshift A G) : (fixSubgroup X).Normal where
     rw [leftShift_mul, leftShift_mul, hg _ hx', leftShift_leftShift_inv]
 
 /-- The left shift action on `X` is **faithful** if `Fix(X) = {1}`. -/
+@[nolint defsWithUnderscore]
 def IsFaithful (X : MulSubshift A G) : Prop :=
   fixSubgroup X = ⊥
 
@@ -627,6 +642,7 @@ variable {A G : Type*} [TopologicalSpace A] [Group G]
 /-- A subshift `X` satisfies the **strong topological Markov property** with memory constant
 `M : Finset G` if splicing `x, y ∈ X` along `F : Finset G` stays in `X` whenever `x` and `y`
 agree on `(F * M) \ F`. -/
+@[nolint defsWithUnderscore]
 def HasStrongTMPWith (X : MulSubshift A G) (M : Finset G) : Prop :=
   ∀ (F : Finset G) {x y : G → A}, x ∈ X → y ∈ X →
     (∀ g : G, (∃ f ∈ F, ∃ m ∈ M, f * m = g) → g ∉ F → x g = y g) →
@@ -658,6 +674,7 @@ theorem HasStrongTMPWith.mono {X : MulSubshift A G} {M₁ M₂ : Finset G}
 
 /-- A subshift `X` satisfies the **strong topological Markov property** if it admits a finite
 memory constant `M : Finset G`. -/
+@[nolint defsWithUnderscore]
 def HasStrongTMP (X : MulSubshift A G) : Prop :=
   ∃ M : Finset G, HasStrongTMPWith X M
 

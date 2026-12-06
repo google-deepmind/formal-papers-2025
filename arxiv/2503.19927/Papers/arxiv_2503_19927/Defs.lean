@@ -39,28 +39,29 @@ canonical shared carriers (`TopologicalSpace.stdSimplexSet`, `TopologicalSpace.s
 - `Papers.arxiv_2503_19927.IsEigenvectorCentrality`: positive unit-sum Perron eigenvector
   predicate for `Wᵀ`.
 - `Papers.arxiv_2503_19927.googleMatrix` and `Papers.arxiv_2503_19927.pageRankVec`: classical
-  Google matrix and explicit Neumann/resolvent PageRank vector (`\eqref{eq:PageRank}`,
-  `\eqref{eq:PRexplicit}`).
+  Google matrix and explicit Neumann/resolvent PageRank vector (Eq. (3) at
+  `content_PRcontrol.tex:113`, Eq. (4) at `content_PRcontrol.tex:122`).
 - `Papers.arxiv_2503_19927.ndrGoogleMatrix`,
   `Papers.arxiv_2503_19927.unnormNdrPageRankVec`,
   `Papers.arxiv_2503_19927.ndrNormFactor`, and
   `Papers.arxiv_2503_19927.ndrPageRankVec`: node-dependent restart Google matrix and normalized
-  stationary PageRank vector (`\eqref{eq:NDRPageRank}`).
+  stationary PageRank vector (Eq. (5) at `content_PRcontrol.tex:135`).
 - `Papers.arxiv_2503_19927.mprGoogleMatrix`: personalization-matrix Google matrix
-  (`\eqref{eq:PMPageRank}`).
+  (Eq. (6) at `content_PRcontrol.tex:150`).
 - `Papers.arxiv_2503_19927.RealizesStrictOrder`: strict linear ranking realization predicate
   (bridging to `Order.RepresentsTotalPreorder`).
 
 ## Source correspondence
 
-- `content_PRcontrol.tex` (`arXiv:2503.19927v1`), Section 2, Equations
-  `\eqref{eq:eigcent_derivation}`, `\eqref{eq:PageRank}`,
-  `\eqref{eq:PRexplicit}`, `\eqref{eq:NDRPageRank}`, `\eqref{eq:PMPageRank}`, Section 4 standing
-  non-dangling assumption (line 329), and Section 4.2.
+- `content_PRcontrol.tex` (`arXiv:2503.19927v1`), Section 2, Eq. (2)–(6)
+  (`content_PRcontrol.tex:92,113,122,135,150`), Section 4 standing non-dangling assumption
+  (`content_PRcontrol.tex:329`), and Section 4.2.
 
 ## Formalization Notes
 
-- None in these base definitions; see `README.md#formalization-notes` for Section 4.3 notes.
+- `ndrNormFactor P α w := ∑ i, unnormNdrPageRankVec P α w i` uses the exact resolvent row-sum
+  total mass rather than the scalar approximation in Eq. (19) (`content_PRcontrol.tex:527-529`).
+  See `README.md#formalization-notes`.
 -/
 
 namespace Papers.arxiv_2503_19927
@@ -359,7 +360,7 @@ theorem pageRankVec_mem_stdSimplexInterior {P : Matrix V V ℝ} (hP : P ∈ Matr
       ← Finset.sum_mul, hv.2, one_mul, mul_inv_cancel₀ (sub_ne_zero.mpr hα1.ne')]
 
 /-- Unique existence of the positive unit-sum stationary PageRank distribution for
-`googleMatrix P α v` (`\eqref{eq:PageRank}`). -/
+`googleMatrix P α v` (Eq. (3), `content_PRcontrol.tex:113`). -/
 theorem existsUnique_pageRankVec_vecMul_googleMatrix {P : Matrix V V ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ V) {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1)
     {v : V → ℝ} (hv : v ∈ stdSimplexInterior V) :
@@ -372,7 +373,7 @@ theorem existsUnique_pageRankVec_vecMul_googleMatrix {P : Matrix V V ℝ}
         (mem_stdSimplexInterior_iff.mp hmem').2 hstat'⟩
 
 /-- Power-series expansion `pageRankVec P α v = ∑' k, ((1 - α) * α ^ k) • (v ᵥ* P ^ k)`
-(`\eqref{eq:PRexplicit}`). -/
+(Eq. (4), `content_PRcontrol.tex:122`). -/
 theorem pageRankVec_hasSum {P : Matrix V V ℝ} (hP : P ∈ Matrix.rowStochastic ℝ V)
     {α : ℝ} (hα0 : 0 ≤ α) (hα1 : α < 1) (v : V → ℝ) :
     HasSum (fun k : ℕ ↦ ((1 - α) * α ^ k) • (v ᵥ* P ^ k)) (pageRankVec P α v) := by
@@ -401,7 +402,8 @@ section NodeDependentPageRank
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- The node-dependent restart Google matrix `A P + (I - A) (1 ⊗ w)` (`\eqref{eq:NDRPageRank}`). -/
+/-- The node-dependent restart Google matrix `A P + (I - A) (1 ⊗ w)`
+(Eq. (5), `content_PRcontrol.tex:135`). -/
 noncomputable def ndrGoogleMatrix (P : Matrix V V ℝ) (α : V → ℝ) (w : V → ℝ) : Matrix V V ℝ :=
   Matrix.diagonal α * P + (1 - Matrix.diagonal α) * Matrix.vecMulVec (fun _ ↦ (1 : ℝ)) w
 
@@ -524,7 +526,8 @@ theorem ndrNormFactor_def (P : Matrix V V ℝ) (α : V → ℝ) (w : V → ℝ) 
     ndrNormFactor P α w = ∑ i, unnormNdrPageRankVec P α w i := by
   simp [ndrNormFactor]
 
-/-- Normalized node-dependent restart PageRank vector `π_NPR(α, w)` (`\eqref{eq:NDRPageRank}`). -/
+/-- Normalized node-dependent restart PageRank vector `π_NPR(α, w)`
+(Eq. (5), `content_PRcontrol.tex:135`). -/
 noncomputable def ndrPageRankVec (P : Matrix V V ℝ) (α : V → ℝ) (w : V → ℝ) : V → ℝ :=
   (ndrNormFactor P α w)⁻¹ • unnormNdrPageRankVec P α w
 
@@ -666,7 +669,7 @@ theorem ndrPageRankVec_eq_of_vecMul_ndrGoogleMatrix {P : Matrix V V ℝ}
   rw [hinv, hc]; rfl
 
 /-- Unique existence of the positive unit-sum stationary distribution of `ndrGoogleMatrix P α w`
-(`\eqref{eq:NDRPageRank}`). -/
+(Eq. (5), `content_PRcontrol.tex:135`). -/
 theorem existsUnique_ndrPageRankVec_vecMul_ndrGoogleMatrix {P : Matrix V V ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ V) {α : V → ℝ} (hα0 : ∀ i, 0 < α i) (hα1 : ∀ i, α i < 1)
     {w : V → ℝ} (hw : w ∈ stdSimplexInterior V) :
@@ -693,7 +696,8 @@ end NodeDependentPageRank
 
 section MatrixPageRankAndRankings
 
-/-- The personalization-matrix Google matrix `α • P + (1 - α) • M` (`\eqref{eq:PMPageRank}`). -/
+/-- The personalization-matrix Google matrix `α • P + (1 - α) • M`
+(Eq. (6), `content_PRcontrol.tex:150`). -/
 noncomputable def mprGoogleMatrix {V : Type*} (P : Matrix V V ℝ) (α : ℝ)
     (M : Matrix V V ℝ) : Matrix V V ℝ :=
   α • P + (1 - α) • M

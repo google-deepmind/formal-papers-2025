@@ -21,7 +21,7 @@ public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 /-!
 # The Hopf Square Operator and Repaired Diaconis–Pang–Ram Markov Chain Theorems
 
-Formalization of Section 2 (`\label{thm:Diac}`) of Donovan Snyder, *A Markov Chain Arising from
+Formalization of Section 2 (Theorem 3) of Donovan Snyder, *A Markov Chain Arising from
 the Hopf Square Map on a Non-cocommutative Quantum Group*
 (`Hopf-Square.tex`, arXiv:2510.05298v1):
 
@@ -34,7 +34,7 @@ the Hopf Square Map on a Non-cocommutative Quantum Group*
    via `ProbabilityTheory.Kernel.IsStochasticMatrix` on `fun i j ↦ (b.repr (T (b i))) j`, proves
    equivalence with nonnegative finite-support row sums totaling `1`, gives row-finiteness and
    `ProbabilityTheory.IsMarkovKernel` bridges, and proves `Bialgebra.isMarkovBasisMap_of_eq_sum`.
-3. **Counterexample to `\label{thm:Diac}` as stated (`namespace Polynomial`)**: equips `ℝ[X]`
+3. **Counterexample to Theorem 3 as stated (`namespace Polynomial`)**: equips `ℝ[X]`
    with `Polynomial.degTwoGrading k` (`monomialSubmodule ℝ (k / 2)` when `Even k`, else `⊥`),
    proves `GradedAlgebra`, `Bialgebra.IsGradedComul`, and `Bialgebra.IsConnectedGraded`, shows
    `((1 / (2 : ℝ) ^ 2) • Bialgebra.gradedHopfSquare ℝ (degTwoGrading ℝ) 2)` equals
@@ -87,7 +87,7 @@ the Hopf Square Map on a Non-cocommutative Quantum Group*
     `Bialgebra.hopfSquare_mem_grade`, `Bialgebra.gradedHopfSquare`.
   - Markov basis representation: `Bialgebra.IsMarkovBasisMap`, `Bialgebra.isMarkovBasisMap_iff`,
     `Bialgebra.basis_apply_eq_sum_repr`.
-  - `\label{thm:Diac}` counterexample and repaired statements:
+  - Theorem 3 counterexample and repaired statements:
     `Polynomial.not_exists_countable_basis_isMarkovBasisMap_degTwoGrading_two`,
     `Polynomial.diaconis_pang_ram_ungraded_counterexample`,
     `Bialgebra.exists_isMarkovBasisMap_of_eigenbasis`,
@@ -96,7 +96,7 @@ the Hopf Square Map on a Non-cocommutative Quantum Group*
 
 ## Formalization notes
 
-- Statement discrepancy in `\label{thm:Diac}` (`arXiv:2510.05298v1`, Section 2, lines 221–229):
+- Statement discrepancy in Theorem 3 (`arXiv:2510.05298v1`, Section 2, lines 221–229):
   the theorem assumes only that $H = \bigoplus_n H_n$ is a graded Hopf algebra over $\mathbb{R}$
   whose underlying algebra is a polynomial algebra or cocommutative free associative algebra,
   without requiring the primitive generators to lie in degree $1$ (or matching the grading to the
@@ -108,7 +108,7 @@ the Hopf Square Map on a Non-cocommutative Quantum Group*
   standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2510_05298
 
 open scoped BigOperators DirectSum TensorProduct
@@ -124,7 +124,7 @@ section HopfSquare
 variable (R H : Type*) [CommSemiring R] [Semiring H] [Bialgebra R H]
 
 /-- The Hopf square operator `Ψ² = μ ∘ Δ : H →ₗ[R] H` of an `R`-bialgebra `H`. -/
-def hopfSquare : H →ₗ[R] H := LinearMap.mul' R H ∘ₗ Coalgebra.comul
+@[expose] def hopfSquare : H →ₗ[R] H := LinearMap.mul' R H ∘ₗ Coalgebra.comul
 
 /-- Definitional unfolding of `Bialgebra.hopfSquare`. -/
 theorem hopfSquare_def : hopfSquare R H = LinearMap.mul' R H ∘ₗ Coalgebra.comul := rfl
@@ -332,7 +332,7 @@ theorem hopfSquare_mem_grade (ℬ : ℕ → Submodule R H) [GradedAlgebra ℬ] [
 
 variable (R) in
 /-- Restriction of `Bialgebra.hopfSquare R H` to the degree-`n` homogeneous component `ℬ n`. -/
-def gradedHopfSquare (ℬ : ℕ → Submodule R H) [GradedAlgebra ℬ] [IsGradedComul R ℬ]
+@[expose] def gradedHopfSquare (ℬ : ℕ → Submodule R H) [GradedAlgebra ℬ] [IsGradedComul R ℬ]
     (n : ℕ) : ℬ n →ₗ[R] ℬ n :=
   (hopfSquare R H ∘ₗ (ℬ n).subtype).codRestrict (ℬ n) fun x ↦ hopfSquare_mem_grade ℬ x.2
 
@@ -369,7 +369,7 @@ section MarkovBasis
 /-- A real linear operator `T : V →ₗ[ℝ] V` is a **Markov basis map** with respect to a basis
 `b : Module.Basis ι ℝ V` if the transposed matrix `fun i j ↦ (b.repr (T (b i))) j` is
 row-stochastic (`ProbabilityTheory.Kernel.IsStochasticMatrix`). -/
-def IsMarkovBasisMap {ι V : Type*} [AddCommGroup V] [Module ℝ V]
+@[expose] def IsMarkovBasisMap {ι V : Type*} [AddCommGroup V] [Module ℝ V]
     (T : V →ₗ[ℝ] V) (b : Module.Basis ι ℝ V) : Prop :=
   ProbabilityTheory.Kernel.IsStochasticMatrix fun i j ↦ (b.repr (T (b i))) j
 
@@ -587,7 +587,7 @@ open _root_.Papers.arxiv_2510_05298.Bialgebra _root_.Bialgebra DirectSum
 
 /-- Degree-`2` grading on univariate polynomials `R[X]`: even degrees `2m` hold degree-`m`
 monomials `Polynomial.monomialSubmodule R m`, and odd degrees are `⊥`. -/
-noncomputable def degTwoGrading (R : Type*) [Semiring R] (k : ℕ) : Submodule R R[X] :=
+@[expose] noncomputable def degTwoGrading (R : Type*) [Semiring R] (k : ℕ) : Submodule R R[X] :=
   if Even k then monomialSubmodule R (k / 2) else ⊥
 
 /-- Definitional unfolding of `Polynomial.degTwoGrading`. -/
@@ -763,7 +763,7 @@ theorem not_isMarkovBasisMap_degTwoGrading_two {ι : Type*}
   rw [normalizedGradedHopfSquare_degTwoGrading_two]
   exact not_isMarkovBasisMap_smul_id (by norm_num) b
 
-/-- Counterexample to `\label{thm:Diac}` as stated: there exists no countable basis of
+/-- Counterexample to Theorem 3 as stated: there exists no countable basis of
 `Polynomial.degTwoGrading ℝ 2` in which `((1 / (2 : ℝ) ^ 2) • gradedHopfSquare ℝ (degTwoGrading ℝ)
 2)` is a Markov basis map. -/
 theorem not_exists_countable_basis_isMarkovBasisMap_degTwoGrading_two :
@@ -804,7 +804,7 @@ variable (σ R : Type*) [CommSemiring R]
 
 /-- Primitive cocommutative `R`-bialgebra structure on `MvPolynomial σ R`, where each
 indeterminate `X s` satisfies `Δ(X s) = X s ⊗ 1 + 1 ⊗ X s` and `ε(X s) = 0`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def primitiveBialgebra : Bialgebra R (MvPolynomial σ R) :=
   Bialgebra.ofAlgHom
     (aeval fun s ↦ X s ⊗ₜ[R] 1 + 1 ⊗ₜ[R] X s)
@@ -818,7 +818,7 @@ noncomputable def primitiveBialgebra : Bialgebra R (MvPolynomial σ R) :=
     (MvPolynomial.algHom_ext fun s ↦ by simp)
 
 /-- Underlying `R`-coalgebra structure of `MvPolynomial.primitiveBialgebra`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def primitiveCoalgebra : Coalgebra R (MvPolynomial σ R) :=
   (primitiveBialgebra σ R).toCoalgebra
 
@@ -892,7 +892,7 @@ attribute [local instance 2000] primitiveBialgebra primitiveCoalgebra
 
 /-- Over a commutative ring `R`, `MvPolynomial σ R` equipped with `MvPolynomial.primitiveBialgebra`
 is a cocommutative `R`-Hopf algebra with antipode `X s ↦ -X s`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def primitiveHopfAlgebra : HopfAlgebra R (MvPolynomial σ R) :=
   HopfAlgebra.ofAlgHom (aeval fun s ↦ -X s)
     (MvPolynomial.algHom_ext fun s ↦ by simp [Algebra.TensorProduct.lift, primitive_comul_X])
@@ -1139,7 +1139,7 @@ open _root_.Papers.arxiv_2510_05298.Bialgebra _root_.Bialgebra _root_.Coalgebra
 section RiffleShuffleWords
 
 /-- Keep the subword of `v : Fin n → α` at positions `k` where `p k = true`, preserving order. -/
-def subList {α : Type*} : ∀ {n : ℕ}, (Fin n → Bool) → (Fin n → α) → List α
+@[expose] def subList {α : Type*} : ∀ {n : ℕ}, (Fin n → Bool) → (Fin n → α) → List α
   | 0, _, _ => []
   | _ + 1, p, v =>
     if p 0 then v 0 :: subList (p ∘ Fin.succ) (v ∘ Fin.succ)

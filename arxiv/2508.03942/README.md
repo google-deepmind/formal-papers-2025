@@ -33,7 +33,6 @@ numerical illustrations.
 
 ## Module Structure
 
-- `Papers/arxiv_2508_03942.lean`: top-level re-export umbrella for `Papers.arxiv_2508_03942`.
 - `Papers/arxiv_2508_03942/Defs.lean`: `SlowFastFilippovSystem`, `LinearizedSlowFast`, Hurwitz
   inversion `gyInvEquiv`, reduced sliding vector field `frds₀` (`α_{rd}^0`), levels `T_±, S_±`,
   switching functional `switchFun`, phase subsets `H0`, `HPlus`, `HMinus`, `H0Plus`, `H0yPlus`,
@@ -55,10 +54,10 @@ numerical illustrations.
   `exists_reach_H0Plus_on_H0su`), and disproof of the `‖y‖`-only uniform reachability claim
   (`exists_reach_time_gt_of_normY`, `not_exists_uniform_reach_time_of_normY`).
 - `Papers/arxiv_2508_03942/Convergence.lean`: piecewise non-sliding truncated trajectories
-  `NonSlidingTruncatedTraj`, global `O(1)` / `O(1/t)` sliding approximation `thm_convergence`
-  (**Theorem 5.1**), `ℋ₀` specialization `thm_convergence_on_H0`, disproof of the `‖y₀‖`-only bound
-  off `ℋ₀` (`not_thm_convergence_normY_only`), and non-vacuity witness
-  `nonSlidingTruncatedTraj_exists`.
+  `NonSlidingTruncatedTraj` (allowing consecutive same-side segments at tangential grazing hits),
+  global `O(1)` / `O(1/t)` sliding approximation `thm_convergence` (**Theorem 5.1**), `ℋ₀`
+  specialization `thm_convergence_on_H0`, disproof of the `‖y₀‖`-only bound off `ℋ₀`
+  (`not_thm_convergence_normY_only`), and non-vacuity witness `nonSlidingTruncatedTraj_exists`.
 - `Papers/arxiv_2508_03942/NonlinearTaylor.lean`: implicit slow-manifold derivative `fderiv_yc_eq`,
   reduced switching differential `fderiv_h_reduced_eq`, uniform `C^2` Taylor/Lipschitz ball bounds,
   and full-system trajectory definition `NonSlidingFullTraj`.
@@ -191,14 +190,15 @@ the sharp repaired statement together with all downstream results of the paper i
    `main.tex:653` (`f+^0` for `f_+^0`); `main.tex:736` (`p_2 = h_y^0 f_\pm^0` for `h_x^0 f_\pm^0 = T_\pm`);
    `main.tex:850` (omits `> 0`); `main.tex:924` (`h_y^0 y ≥ 0` for `T_+`); `main.tex:1009, 1022, 1037`
    (`n-2` for `n-1`, `x_2^2` for `x_2^1`, `0 = a x_0^1 + y_0 = 0`, equation cross-reference citing
-   `eq:p1c3` instead of `eq:p1c2`); `main.tex:1072` (`e^{-a t_2}` after `a = 1` scaling);
-   `main.tex:1120, 1122` (omitted `x` after `h_{rd,x}^0`, `i = ±2` for `i = 1, 2`); `main.tex:1170`
-   (`fig1` caption `f_+^0 = [-1, -1.5]^T` vs. `main.tex:1167` `[-1, -0.5]^T` matching `α = 0.4`).
+   the periodicity time-ratio equation instead of the first-hit switching equation); `main.tex:1072`
+   (`e^{-a t_2}` after `a = 1` scaling); `main.tex:1120, 1122` (omitted `x` after `h_{rd,x}^0`,
+   `i = ±2` for `i = 1, 2`); `main.tex:1170` (`fig1` caption `f_+^0 = [-1, -1.5]^T` vs.
+   `main.tex:1167` `[-1, -0.5]^T` matching `α = 0.4`).
 
 ## Build and Verification
 
 ```bash
 lake build
 lake exe runLinter --no-build
-lake env .lake/build/bin/module-system Papers.arxiv_2508_03942
+lake exe module-system Papers.arxiv_2508_03942
 ```

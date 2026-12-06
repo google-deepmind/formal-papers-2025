@@ -3,15 +3,15 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emer Lopera, Nsoki Mavinga, Diana Sanchez,
    "Nonresonance for problems involving $(p,q)$-Laplacian equations with nonlinear
-   perturbations", arXiv:2507.08229, https://arxiv.org/abs/2507.08229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   perturbations", arXiv:2507.08229 (v1), https://arxiv.org/abs/2507.08229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Sobolev.WkpReflexive
+import PaperLib.Analysis.Sobolev.WkpReflexive
 public import PaperLib.Analysis.Variational.DirectMethod
 public import Papers.arxiv_2507_08229.RayleighFunctional
 
@@ -21,29 +21,29 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Coercivity and Subcritical Eigenvalue Existence ($q < p$) (`arxiv-2507.08229`)
 
-In Lean with standard Lean axioms, this module formalizes Lemma `\label{J_lambda-coer}` and
-Lemma `\label{1-exist-eigen}` from Section 3 of `arXiv:2507.08229`:
-* Lemma `\label{J_lambda-coer}`: norm coercivity of `J_\lambda` when `q < p` and `\lambda > 0`.
-* Lemma `\label{1-exist-eigen}`: sequential weak lower semicontinuity of `J_\lambda` and existence
+In Lean with standard Lean axioms, this module formalizes Lemma 10 (`Manuscript.tex:499`) and
+Lemma 11 (`Manuscript.tex:523`) from Section 3 of `arXiv:2507.08229v1`:
+* Lemma 10: norm coercivity of `J_\lambda` when `q < p` and `\lambda > 0`.
+* Lemma 11: sequential weak lower semicontinuity of `J_\lambda` and existence
   of an eigenfunction for every `\lambda > \Lambda_q` when `q < p`.
 
 ## Main declarations
 
-* `isNormCoercive_rayleighFunctional_of_lt`: Lemma `\label{J_lambda-coer}`.
+* `isNormCoercive_rayleighFunctional_of_lt`: Lemma 10 (`Manuscript.tex:499`).
 * `tendsto_K_q_W_of_tendsto_toWeakSpace`, `isWeakSeqLowerSemicontinuous_rayleighFunctional`,
-  `isEigenvalue_of_lt_of_gt_Lambda_q`: Lemma `\label{1-exist-eigen}` (repaired over `\Lambda_q`).
+  `isEigenvalue_of_lt_of_gt_Lambda_q`: Lemma 11 (`Manuscript.tex:523`, repaired over `\Lambda_q`).
 
 ## Source correspondence
 
-Corresponds to `Manuscript.tex` (`arXiv:2507.08229`):
-* Lemma `\label{J_lambda-coer}` (lines 499–520).
-* Lemma `\label{1-exist-eigen}` (lines 523–571).
+Corresponds to `Manuscript.tex` (`arXiv:2507.08229v1`):
+* Lemma 10 (`Manuscript.tex:499–520`).
+* Lemma 11 (`Manuscript.tex:523–571`).
 
 ## Formalization notes
 
-In `Manuscript.tex`, `\Lambda_q` is defined as the infimum over `\mathcal{C} \setminus \{0\}`.
-Over the unconstrained principal Rayleigh infimum `\Lambda_q`, Lemma `\label{1-exist-eigen}` holds
-unconditionally without restricting to `\mathcal{C}`.
+In `Manuscript.tex:160–171`, `\Lambda_q` is defined as the infimum over
+`\mathcal{C} \setminus \{0\}`. Over the unconstrained principal Rayleigh infimum `\Lambda_q`,
+Lemma 11 holds unconditionally without restricting to `\mathcal{C}`.
 -/
 
 public section
@@ -56,11 +56,11 @@ open scoped ContDiff Distributions ENNReal Gradient InnerProductSpace NNReal
 
 namespace Papers.arxiv_2507_08229
 
-/-! ### 1. Norm Coercivity of $J_\lambda$ when $q < p$ (`\label{J_lambda-coer}`) -/
+/-! ### 1. Norm Coercivity of $J_\lambda$ when $q < p$ (Lemma 10) -/
 
 section SubcriticalCoercivity
 
-/-- Lemma `\label{J_lambda-coer}`: when `q < p` and `\lambda > 0`, `rayleighFunctional` is
+/-- Lemma 10 (`Manuscript.tex:499`): when `q < p` and `\lambda > 0`, `rayleighFunctional` is
 norm-coercive on `W = W^{1,\max\{p,q\}}(\Omega)`. -/
 theorem isNormCoercive_rayleighFunctional_of_lt {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
@@ -160,12 +160,12 @@ theorem isNormCoercive_rayleighFunctional_of_lt {N : ℕ}
 
 end SubcriticalCoercivity
 
-/-! ### 2. Weak Lower Semicontinuity and Eigenvalue Existence (`\label{1-exist-eigen}`) -/
+/-! ### 2. Weak Lower Semicontinuity and Eigenvalue Existence (Lemma 11) -/
 
 section SubcriticalEigenvalueExistence
 
 /-- Continuity of `K_q_W` along weakly convergent sequences in `W = W^{1,\max\{p,q\}}(\Omega)`
-(equation `\eqref{K_q-u_n}`). -/
+(Eq. (35), `Manuscript.tex:545`). -/
 theorem tendsto_K_q_W_of_tendsto_toWeakSpace {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -348,7 +348,7 @@ theorem isWeakSeqLowerSemicontinuous_rayleighFunctional {N : ℕ}
   rw [hsum_eq]
   exact hΦ_wlsc.add hK_wlsc
 
-/-- Lemma `\label{1-exist-eigen}` (repaired over unconstrained `\Lambda_q`): when `N \ge 2`,
+/-- Lemma 11 (`Manuscript.tex:523`, repaired over unconstrained `\Lambda_q`): when `N \ge 2`,
 `(C1)` and `(C2)` hold, `q < p`, and `\lambda > \Lambda_q`, `\lambda` is an eigenvalue of
 problem `(2)`. -/
 theorem isEigenvalue_of_lt_of_gt_Lambda_q {N : ℕ} (hN : 2 ≤ N)

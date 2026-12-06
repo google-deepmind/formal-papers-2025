@@ -40,16 +40,17 @@ carriers (`TopologicalSpace.stdSimplexInterior`, `IsPreorder`, `Std.Total`,
 ## Source correspondence
 
 - `content_PRcontrol.tex` (`arXiv:2503.19927v1`), Section 4.3:
-  - NPR existence of personalization vector (`\label{thm:prop-existencev-ndpr}`, lines 670–686):
+  - NPR existence of personalization vector (Theorem 12, `content_PRcontrol.tex:670-686`):
     `exists_posSimplex_ndrPageRankVec_iff`, `exists_posSimplex_ndrPageRankVec_of_sup_lt`.
-  - NPR ranking control (lines 700–717): `npr_preorder_rankingControl_iff`,
-    `npr_strictOrder_rankingControl_iff`, `npr_rankingControl_of_sup_mul_colSum_lt`.
+  - NPR ranking control (Theorem 13, `content_PRcontrol.tex:700-717`):
+    `npr_preorder_rankingControl_iff`, `npr_strictOrder_rankingControl_iff`,
+    `npr_rankingControl_of_sup_mul_colSum_lt`.
 
 ## Formalization Notes
 
 - In `content_PRcontrol.tex` (`arXiv:2503.19927v1`), Section 4.3,
-  the max-damping inequalities in `\label{thm:prop-existencev-ndpr}` (lines 670–686) and NPR
-  ranking control (lines 700–717) are **sufficient** rather than necessary: the exact necessary
+  the max-damping inequalities in Theorem 12 (`content_PRcontrol.tex:670-686`) and Theorem 13
+  (`content_PRcontrol.tex:700-717`) are **sufficient** rather than necessary: the exact necessary
   and sufficient characterizations keep `α_vec i` inside the transition sum (`∑ i, π₀ i * α_vec i
   * P i j < π₀ j` for complete control; `∑ i, α_vec i * P i j < 1` for ranking control). Both
   the exact equivalences and the sufficient max-damping bounds are formalized here; see
@@ -123,7 +124,7 @@ private lemma sum_vecMul_one_sub_diagonal_mul {P : Matrix V V ℝ}
   ring
 
 /-- **Exact characterization of complete control for node-dependent restart PageRank**
-(sharpening `\label{thm:prop-existencev-ndpr}`): for row-stochastic `P`, node dampings
+(sharpening Theorem 12, `content_PRcontrol.tex:670-686`): for row-stochastic `P`, node dampings
 `α_vec i ∈ (0, 1)`, and `π₀ ∈ stdSimplexInterior V`, there exists `w ∈ stdSimplexInterior V`
 with `ndrPageRankVec P α_vec w = π₀` if and only if `∑ i : V, π₀ i * α_vec i * P i j < π₀ j`
 for every `j : V`. -/

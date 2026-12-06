@@ -50,17 +50,16 @@ one-step-ahead predictive control optimization problem, and regions of attractio
 ## Source correspondence
 
 - `main.tex:182` (`Notation`): `quadNorm`.
-- `main.tex:188-196` (`\eqref{eq:system}`): `AffineNonlinearSystem`, `AffineNonlinearSystem.step`,
+- `main.tex:188-196` (Eq. (1)): `AffineNonlinearSystem`, `AffineNonlinearSystem.step`,
   `AffineNonlinearSystem.output`, `AffineNonlinearSystem.jacobianAt`,
   `AffineNonlinearSystem.inputMatrixAt`.
-- `main.tex:199-211`: `IsLinearizationStabilizable`, `HasLinearizationErrorBound`,
-  `HasLipschitzDynamics`.
-- `main.tex:215-224` (`\eqref{eq:SSconfiguration}`):
+- `main.tex:199-211` (Assumptions 1–3): `IsLinearizationStabilizable`,
+  `HasLinearizationErrorBound`, `HasLipschitzDynamics`.
+- `main.tex:215-224` (Eq. (2)):
   `IsSteadyStateAdmissible`, `steadyStateAdmissibleSet`.
-- `main.tex:262-274` (`\eqref{eq:OptimizationProblemMain}`, `\eqref{eq:CostFunction}`,
-  `\eqref{eq:Constraint1}`--`\eqref{eq:Constraint3}`): `lyapunovFun`, `oneStepCost`,
+- `main.tex:262-274` (Problem (3), Eqs. (3a)–(3d)): `lyapunovFun`, `oneStepCost`,
   `IsOneStepFeasible`, `IsOneStepOptimal`.
-- `main.tex:698-700` (`\eqref{eq:RoA}`): `regionOfAttraction`.
+- `main.tex:698-700` (Eq. (29)): `regionOfAttraction`.
 
 ## Formalization Notes
 
@@ -130,16 +129,13 @@ def step {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
 
 /-- Unapplied definitional equation for `AffineNonlinearSystem.step`. -/
 theorem step_def {n p m : ℕ} (sys : AffineNonlinearSystem n p m) :
-    sys.step = fun x u ↦ sys.f x + sys.g x *ᵥ u := by
-  ext x u i
-  rw [step]
+    sys.step = fun x u ↦ sys.f x + sys.g x *ᵥ u := by cases sys; unfold step; rfl
 
 /-- Evaluation equation for `AffineNonlinearSystem.step`. -/
 @[simp]
 theorem step_apply {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
     (x : Fin n → ℝ) (u : Fin p → ℝ) :
-    sys.step x u = sys.f x + sys.g x *ᵥ u := by
-  rw [step]
+    sys.step x u = sys.f x + sys.g x *ᵥ u := by cases sys; rw [step]
 
 /-- System output $y = h(x, u)$. -/
 def output {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
@@ -148,16 +144,13 @@ def output {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
 
 /-- Unapplied definitional equation for `AffineNonlinearSystem.output`. -/
 theorem output_def {n p m : ℕ} (sys : AffineNonlinearSystem n p m) :
-    sys.output = fun x u ↦ sys.h x u := by
-  ext x u i
-  rw [output]
+    sys.output = fun x u ↦ sys.h x u := by cases sys; unfold output; rfl
 
 /-- Evaluation equation for `AffineNonlinearSystem.output`. -/
 @[simp]
 theorem output_apply {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
     (x : Fin n → ℝ) (u : Fin p → ℝ) :
-    sys.output x u = sys.h x u := by
-  rw [output]
+    sys.output x u = sys.h x u := by cases sys; rw [output]
 
 /-- Jacobian matrix $A^\dagger = \frac{\partial f(x)}{\partial x}\big|_{x = x^\dagger}$ of the
 drift map $f$ at $x^\dagger$. -/
@@ -168,22 +161,21 @@ noncomputable def jacobianAt {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
 /-- Unapplied definitional equation for `AffineNonlinearSystem.jacobianAt`. -/
 theorem jacobianAt_def {n p m : ℕ} (sys : AffineNonlinearSystem n p m) :
     sys.jacobianAt = fun x ↦ LinearMap.toMatrix' (fderiv ℝ sys.f x).toLinearMap := by
-  ext x i j
-  rw [jacobianAt]
+  cases sys; unfold jacobianAt; rfl
 
 /-- Evaluation equation for `AffineNonlinearSystem.jacobianAt`. -/
 @[simp]
 theorem jacobianAt_apply {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
     (x : Fin n → ℝ) :
     sys.jacobianAt x = LinearMap.toMatrix' (fderiv ℝ sys.f x).toLinearMap := by
-  rw [jacobianAt]
+  cases sys; rw [jacobianAt]
 
 /-- Multiplying `sys.jacobianAt x` by a vector `v` evaluates the Fréchet derivative
 `fderiv ℝ sys.f x v`. -/
 theorem jacobianAt_mulVec {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
     (x v : Fin n → ℝ) :
     sys.jacobianAt x *ᵥ v = fderiv ℝ sys.f x v := by
-  rw [jacobianAt_apply, LinearMap.toMatrix'_mulVec, ContinuousLinearMap.coe_coe]
+  rw [jacobianAt_apply sys x, LinearMap.toMatrix'_mulVec, ContinuousLinearMap.coe_coe]
 
 /-- Input matrix $B^\dagger = g(x^\dagger)$ of the linearized system around $x^\dagger$. -/
 def inputMatrixAt {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
@@ -192,16 +184,13 @@ def inputMatrixAt {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
 
 /-- Unapplied definitional equation for `AffineNonlinearSystem.inputMatrixAt`. -/
 theorem inputMatrixAt_def {n p m : ℕ} (sys : AffineNonlinearSystem n p m) :
-    sys.inputMatrixAt = fun x ↦ sys.g x := by
-  ext x i j
-  rw [inputMatrixAt]
+    sys.inputMatrixAt = fun x ↦ sys.g x := by cases sys; unfold inputMatrixAt; rfl
 
 /-- Evaluation equation for `AffineNonlinearSystem.inputMatrixAt`. -/
 @[simp]
 theorem inputMatrixAt_apply {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
     (x : Fin n → ℝ) :
-    sys.inputMatrixAt x = sys.g x := by
-  rw [inputMatrixAt]
+    sys.inputMatrixAt x = sys.g x := by cases sys; rw [inputMatrixAt]
 
 /-- Closed-loop state trajectory starting from `x₀` under a time-varying control sequence `u`. -/
 def trajectory {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
@@ -213,15 +202,14 @@ def trajectory {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
 @[simp]
 theorem trajectory_zero {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
     (x₀ : Fin n → ℝ) (u : ℕ → Fin p → ℝ) :
-    sys.trajectory x₀ u 0 = x₀ := by
-  rw [trajectory]
+    sys.trajectory x₀ u 0 = x₀ := by cases sys; rw [trajectory]
 
 /-- Recursive step of `AffineNonlinearSystem.trajectory`. -/
 @[simp]
 theorem trajectory_succ {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
     (x₀ : Fin n → ℝ) (u : ℕ → Fin p → ℝ) (t : ℕ) :
     sys.trajectory x₀ u (t + 1) = sys.step (sys.trajectory x₀ u t) (u t) := by
-  rw [trajectory]
+  cases sys; rw [trajectory]
 
 end AffineNonlinearSystem
 
@@ -238,8 +226,7 @@ theorem isLinearizationStabilizable_iff {n p m : ℕ} (sys : AffineNonlinearSyst
     (𝒳 : Set (Fin n → ℝ)) :
     IsLinearizationStabilizable sys 𝒳 ↔
       ∀ x ∈ 𝒳, DifferentiableAt ℝ sys.f x ∧
-        Matrix.IsStabilizable (sys.jacobianAt x) (sys.inputMatrixAt x) := by
-  rw [IsLinearizationStabilizable]
+        Matrix.IsStabilizable (sys.jacobianAt x) (sys.inputMatrixAt x) := Iff.rfl
 
 /-- Differentiability of $f$ on $\mathcal{X}$ together with a uniform upper bound $\delta \ge 0$
 on the linearization residual $\Vert f(x^\dagger) - A^\dagger x^\dagger \Vert \le \delta$ for all
@@ -255,8 +242,7 @@ theorem hasLinearizationErrorBound_iff {n p m : ℕ} (sys : AffineNonlinearSyste
     (𝒳 : Set (Fin n → ℝ)) (δ : ℝ) :
     HasLinearizationErrorBound sys 𝒳 δ ↔
       0 ≤ δ ∧ (∀ x ∈ 𝒳, DifferentiableAt ℝ sys.f x) ∧
-        ∀ x ∈ 𝒳, euclidNorm (sys.f x - sys.jacobianAt x *ᵥ x) ≤ δ := by
-  rw [HasLinearizationErrorBound]
+        ∀ x ∈ 𝒳, euclidNorm (sys.f x - sys.jacobianAt x *ᵥ x) ≤ δ := Iff.rfl
 
 /-- Lipschitz continuity of $f$ and $g$ throughout the operating region $\mathcal{X}$ with
 constants $\mu_f \ge 0$ and $\mu_g \ge 0$. -/
@@ -273,8 +259,8 @@ theorem hasLipschitzDynamics_iff {n p m : ℕ} (sys : AffineNonlinearSystem n p 
     HasLipschitzDynamics sys 𝒳 μf μg ↔
       0 ≤ μf ∧ 0 ≤ μg ∧
         (∀ x₁ ∈ 𝒳, ∀ x₂ ∈ 𝒳, euclidNorm (sys.f x₁ - sys.f x₂) ≤ μf * euclidNorm (x₁ - x₂)) ∧
-        (∀ x₁ ∈ 𝒳, ∀ x₂ ∈ 𝒳, matrixOpNorm (sys.g x₁ - sys.g x₂) ≤ μg * euclidNorm (x₁ - x₂)) := by
-  rw [HasLipschitzDynamics]
+        (∀ x₁ ∈ 𝒳, ∀ x₂ ∈ 𝒳, matrixOpNorm (sys.g x₁ - sys.g x₂) ≤ μg * euclidNorm (x₁ - x₂)) :=
+  Iff.rfl
 
 /-- Steady-state admissibility of a reference signal $r \in \mathbb{R}^m$ with equilibrium state
 $\bar{x}_r \in \mathcal{X}$ and steady control input $\bar{u}_r \in \mathbb{R}^p$ satisfying
@@ -288,8 +274,7 @@ def IsSteadyStateAdmissible {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
 theorem isSteadyStateAdmissible_iff {n p m : ℕ} (sys : AffineNonlinearSystem n p m)
     (𝒳 : Set (Fin n → ℝ)) (r : Fin m → ℝ) (xr : Fin n → ℝ) (ur : Fin p → ℝ) :
     IsSteadyStateAdmissible sys 𝒳 r xr ur ↔
-      xr ∈ 𝒳 ∧ sys.step xr ur = xr ∧ sys.output xr ur = r := by
-  rw [IsSteadyStateAdmissible]
+      xr ∈ 𝒳 ∧ sys.step xr ur = xr ∧ sys.output xr ur = r := Iff.rfl
 
 /-- Set $\mathcal{R} \subseteq \mathbb{R}^m$ of all steady-state admissible reference signals on
 the operating region $\mathcal{X}$. -/
@@ -302,7 +287,7 @@ theorem steadyStateAdmissibleSet_def {n p m : ℕ} (sys : AffineNonlinearSystem 
     (𝒳 : Set (Fin n → ℝ)) :
     steadyStateAdmissibleSet sys 𝒳 =
       {r | ∃ (xr : Fin n → ℝ) (ur : Fin p → ℝ), IsSteadyStateAdmissible sys 𝒳 r xr ur} := by
-  rw [steadyStateAdmissibleSet]
+  cases sys; rw [steadyStateAdmissibleSet]
 
 /-- Membership characterization for `steadyStateAdmissibleSet`. -/
 @[simp]
@@ -487,6 +472,17 @@ theorem mem_regionOfAttraction_iff {n : ℕ} (ψ : (Fin n → ℝ) → (Fin n �
     x ∈ regionOfAttraction ψ 𝒳 ↔ x ∈ 𝒳 ∧ ∀ k : ℕ, (ψ^[k]) x ∈ 𝒳 := by
   rw [regionOfAttraction]
   rfl
+
+attribute [nolint defsWithUnderscore]
+  euclidNorm matrixOpNorm
+  AffineNonlinearSystem.f AffineNonlinearSystem.g AffineNonlinearSystem.h
+  AffineNonlinearSystem.step AffineNonlinearSystem.output
+  AffineNonlinearSystem.jacobianAt AffineNonlinearSystem.inputMatrixAt
+  AffineNonlinearSystem.trajectory
+  IsLinearizationStabilizable HasLinearizationErrorBound HasLipschitzDynamics
+  IsSteadyStateAdmissible steadyStateAdmissibleSet
+  quadNorm lyapunovFun oneStepCost IsOneStepFeasible IsOneStepOptimal
+  regionOfAttraction
 
 end
 

@@ -83,7 +83,7 @@ open conventions are provided in `Papers.arxiv_2503_11910.Witnesses` and documen
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_11910
 

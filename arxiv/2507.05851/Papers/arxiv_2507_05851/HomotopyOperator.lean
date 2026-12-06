@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Gol'dshtein, Yaroslav Kopylov,
    Roman Panenko, "Some Poincaré--Sobolev inequalities for differential forms",
-   arXiv:2507.05851, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
+   arXiv:2507.05851v1, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,11 +31,11 @@ import TauCeti.MeasureTheory.Integral.NormRpow
 /-!
 # Radial Homotopy Operator on Balls and Intervals
 
-Formalization of Section 2 (`\label{homop}`) of Gol'dshtein, Kopylov, and Panenko, *Some
-Poincaré--Sobolev inequalities for differential forms* (`arXiv:2507.05851`, `GKP2025.tex`,
-lines 409–651): pointwise radial homotopy `S`, Theorem 2.1 (`\label{interv}`) with repaired
-scaling and counterexamples, Theorem 2.2 (`\label{ball}`), and Remark 1 with counterexamples,
-repaired `n < p < ∞` operator + right-inverse property, and exact `n = 1` bound.
+Formalization of Section 2 (`GKP2025.tex`, L409–651) of Gol'dshtein, Kopylov, and Panenko, *Some
+Poincaré--Sobolev inequalities for differential forms* (`arXiv:2507.05851v1`): pointwise radial
+homotopy `S`, Theorem 2.1 (`GKP2025.tex:427`) with repaired scaling and counterexamples,
+Theorem 2.2 (`GKP2025.tex:489`), and Remark 1 (`GKP2025.tex:626`) with counterexamples, repaired
+`n < p < ∞` operator + right-inverse property, and exact `n = 1` bound.
 -/
 
 public section
@@ -50,9 +50,10 @@ open scoped Distributions ENNReal InnerProductSpace NNReal Topology
 section Pointwise
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
-/-- Pointwise radial Poincaré homotopy operator `S` centred at `0` (`\eqref{mainop}`):
+/-- Pointwise radial Poincaré homotopy operator `S` centred at `0` (Eq. (3), `GKP2025.tex:247`):
 `(Sω)(x) = ∫₀¹ t^k ι_x (ω(tx)) dt`. -/
-@[expose] def radialHomotopyRaw (k : ℕ) (ω : E → ⋀[ℝ]^(k + 1) E) (x : E) : ⋀[ℝ]^k E :=
+@[expose, nolint defsWithUnderscore]
+def radialHomotopyRaw (k : ℕ) (ω : E → ⋀[ℝ]^(k + 1) E) (x : E) : ⋀[ℝ]^k E :=
   ∫ t in (0 : ℝ)..1, t ^ k • interiorContract x k (ω (t • x))
 
 theorem radialHomotopyRaw_eq_setIntegral_Ioo (k : ℕ) (ω : E → ⋀[ℝ]^(k + 1) E) (x : E) :
@@ -78,22 +79,12 @@ theorem radialHomotopyRaw_smul (k : ℕ) (c : ℝ) (ω : E → ⋀[ℝ]^(k + 1) 
 theorem radialHomotopyRaw_eq_poincareHomotopy (k : ℕ) (ω : E → ⋀[ℝ]^(k + 1) E) (x : E) :
     alternatingFormEquiv E k (radialHomotopyRaw k ω x) =
       TauCeti.poincareHomotopy 0 (alternatingFormEquiv E (k + 1) ∘ ω) x := by
-  let e := (alternatingFormEquiv E k).toContinuousLinearMap
-  let e' := (alternatingFormEquiv E k).symm.toContinuousLinearMap
-  have hfun : (fun t : ℝ ↦ e (t ^ k • interiorContract x k (ω (t • x)))) = fun t : ℝ ↦
-      t ^ k • ((alternatingFormEquiv E (k + 1) ∘ ω) (AffineMap.lineMap 0 x t)).curryLeft (x - 0) :=
-    funext fun _ ↦ by simp [e, AffineMap.lineMap_apply_module']
-  change e (radialHomotopyRaw k ω x) = _; rw [radialHomotopyRaw, TauCeti.poincareHomotopy_apply]
-  by_cases hint :
-      IntervalIntegrable (fun t : ℝ ↦ t ^ k • interiorContract x k (ω (t • x))) volume 0 1
-  · rw [← e.intervalIntegral_comp_comm hint, hfun]
-  · have hint' : ¬ IntervalIntegrable (fun t : ℝ ↦ t ^ k • ((alternatingFormEquiv E (k + 1) ∘ ω)
-        (AffineMap.lineMap (0 : E) x t)).curryLeft (x - 0)) volume 0 1 := fun h ↦ by
-      rw [← hfun, intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one] at h
-      exact hint <| (intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mpr <|
-        (e'.integrable_comp h).congr
-          (ae_of_all _ fun _ ↦ (alternatingFormEquiv E k).symm_apply_apply _)
-    rw [intervalIntegral.integral_undef hint, intervalIntegral.integral_undef hint', map_zero]
+  let e := (alternatingFormEquiv E k).toContinuousLinearEquiv
+  change e (radialHomotopyRaw k ω x) = _
+  rw [radialHomotopyRaw, TauCeti.poincareHomotopy_apply]
+  simp only [intervalIntegral.integral_of_le zero_le_one, ← e.integral_comp_comm]
+  congr 1; ext t
+  simp [e, AffineMap.lineMap_apply_module']
 private lemma enorm_radialIntegrand_le (k : ℕ) (ω : E → ⋀[ℝ]^(k + 1) E) (x : E) {t : ℝ}
     (ht : 0 ≤ t) :
     ‖t ^ k • interiorContract x k (ω (t • x))‖ₑ ≤
@@ -626,7 +617,7 @@ private lemma norm_sq_const_single_L2 {n : ℕ} (i : Fin n) {r : ℝ} (hr : 0 < 
     Real.sq_sqrt ENNReal.toReal_nonneg]; rfl
 end OneFormHelpers
 
-/-! ### Theorem 2.1 (`\label{interv}`): One-Dimensional Interval Estimates and Counterexamples -/
+/-! ### Theorem 2.1 (`GKP2025.tex:427`): One-Dimensional Interval Estimates and Counterexamples -/
 
 section TheoremInterval
 private def euclideanFin1Equiv : EuclideanSpace ℝ (Fin 1) ≃ₗᵢ[ℝ] ℝ where
@@ -804,8 +795,9 @@ private def radialHomotopyIntervalOp (r : ℝ) (hr : 0 < r) (p q : ℝ≥0∞)
   mkRadialHomotopyCLM hr (Real.rpow_nonneg (by positivity : 0 ≤ 2 * r) _)
     (fun ω ↦ radial_interval_estimate_and_ae_int hr (p := p) (q := q) Fact.out ω)
 
-/-- **Theorem 2.1 (`\label{interv}`), operator construction**: bounded linear radial homotopy
+/-- **Theorem 2.1 (`GKP2025.tex:427`), operator construction**: bounded linear radial homotopy
 operator `S : L^p((-r, r), ⋀^1) →L[ℝ] L^q((-r, r), ⋀^0)` for all `1 ≤ p, q ≤ ∞`. -/
+@[nolint defsWithUnderscore]
 def radialHomotopyIntervalLp (r : ℝ) (hr : 0 < r) (p q : ℝ≥0∞) [Fact (1 ≤ p)] [Fact (1 ≤ q)] :
     FormLp (EuclideanSpace ℝ (Fin 1)) (ball 0 r) 1 p →L[ℝ]
       FormLp (EuclideanSpace ℝ (Fin 1)) (ball 0 r) 0 q := (radialHomotopyIntervalOp r hr p q).1
@@ -817,21 +809,21 @@ theorem coeFn_radialHomotopyIntervalLp (r : ℝ) (hr : 0 < r) (p q : ℝ≥0∞)
         EuclideanSpace ℝ (Fin 1) → ⋀[ℝ]^0 (EuclideanSpace ℝ (Fin 1))) =ᵐ[
       volume.restrict (ball 0 r)] radialHomotopyRaw 0 ω := (radialHomotopyIntervalOp r hr p q).2.1 ω
 
-/-- **Repaired Theorem 2.1 (`\label{interv}`)**: sharp `L^p → L^q` norm estimate on `(-r, r)` for
+/-- **Repaired Theorem 2.1 (`GKP2025.tex:427`)**: sharp `L^p → L^q` norm estimate on `(-r, r)` for
 all `1 ≤ p, q ≤ ∞`: `‖Sω‖_{L^q} ≤ (2 r) ^ (1 + 1/q - 1/p) ‖ω‖_{L^p}`. -/
 theorem norm_radialHomotopyIntervalLp_le (r : ℝ) (hr : 0 < r) (p q : ℝ≥0∞)
     [Fact (1 ≤ p)] [Fact (1 ≤ q)] (ω : FormLp (EuclideanSpace ℝ (Fin 1)) (ball 0 r) 1 p) :
     ‖radialHomotopyIntervalLp r hr p q ω‖ ≤
       (2 * r) ^ (1 + (q⁻¹).toReal - (p⁻¹).toReal) * ‖ω‖ := (radialHomotopyIntervalOp r hr p q).2.2 ω
 
-/-- **Theorem 2.1 (`\label{interv}`), diagonal case `p = q`**:
+/-- **Theorem 2.1 (`GKP2025.tex:427`), diagonal case `p = q`**:
 `‖Sω‖_{L^p(-r, r)} ≤ 2 r ‖ω‖_{L^p(-r, r)}` for every `1 ≤ p ≤ ∞`. -/
 theorem norm_radialHomotopyIntervalLp_same_le (r : ℝ) (hr : 0 < r) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (ω : FormLp (EuclideanSpace ℝ (Fin 1)) (ball 0 r) 1 p) :
     ‖radialHomotopyIntervalLp r hr p p ω‖ ≤ (2 * r) * ‖ω‖ := by
   simpa using norm_radialHomotopyIntervalLp_le r hr p p ω
 
-/-- Counterexample to the literal `2 r` constant in Theorem 2.1 (`\label{interv}`) for large `r`
+/-- Counterexample to the literal `2 r` constant in Theorem 2.1 (`GKP2025.tex:427`) for large `r`
 and `q < p`: at `r = 10, p = 2, q = 1`, `ω = dx` satisfies `‖Sω‖_{L^1} = 100 > 20 √20`. -/
 theorem counterexample_interv_large_r :
     ∃ ω : FormLp (EuclideanSpace ℝ (Fin 1)) (ball 0 (10 : ℝ)) 1 2,
@@ -857,7 +849,7 @@ theorem counterexample_interv_large_r :
       ENNReal.toReal_ofReal (by norm_num)] at h; rw [h]; norm_num
   rw [hS_norm]; nlinarith [norm_nonneg ω]
 
-/-- Counterexample to the literal `2 r` constant in Theorem 2.1 (`\label{interv}`) for small `r`
+/-- Counterexample to the literal `2 r` constant in Theorem 2.1 (`GKP2025.tex:427`) for small `r`
 and `p < q`: at `r = 1/16, p = 1, q = 2`, `ω = 1_{(0, 1/64)} dx` satisfies
 `‖Sω‖_{L^2} ≥ √3 / 512 > 1 / 512 = 2 r ‖ω‖_{L^1}`. -/
 theorem counterexample_interv_small_r :
@@ -939,7 +931,7 @@ theorem counterexample_interv_small_r :
 
 end TheoremInterval
 
-/-! ### Theorem 2.2 (`\label{ball}`): Higher-Degree Forms on Open Balls in `ℝ^n` -/
+/-! ### Theorem 2.2 (`GKP2025.tex:489`): Higher-Degree Forms on Open Balls in `ℝ^n` -/
 
 section TheoremBall
 
@@ -1019,8 +1011,9 @@ private def radialHomotopyBallOp (r : ℝ) (hr : 0 < r) (m : ℕ) (p : ℝ≥0�
     (fun ω ↦ ⟨eLpNorm_radialHomotopyRaw_ball_le hr Fact.out hp_top hp (Lp.aestronglyMeasurable ω),
       ae_integrable_radial_ball hr hp_top hp ω⟩)
 
-/-- **Theorem 2.2 (`\label{ball}`), operator construction**: for `r > 0`, `1 ≤ p < ∞`, and
+/-- **Theorem 2.2 (`GKP2025.tex:489`), operator construction**: for `r > 0`, `1 ≤ p < ∞`, and
 `p.toReal * m - n + 1 > 0`, `S : FormLp E (ball 0 r) (m + 1) p →L[ℝ] FormLp E (ball 0 r) m p`. -/
+@[nolint defsWithUnderscore]
 def radialHomotopyBallLp (r : ℝ) (hr : 0 < r) (m : ℕ) (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp_top : p ≠ ∞)
     (hp : 0 < p.toReal * (m : ℝ) - (Module.finrank ℝ E : ℝ) + 1) :
     FormLp E (ball 0 r) (m + 1) p →L[ℝ] FormLp E (ball 0 r) m p :=
@@ -1033,7 +1026,7 @@ theorem coeFn_radialHomotopyBallLp (r : ℝ) (hr : 0 < r) (m : ℕ) (p : ℝ≥0
       volume.restrict (ball 0 r)] radialHomotopyRaw m ω :=
   (radialHomotopyBallOp r hr m p hp_top hp).2.1 ω
 
-/-- **Theorem 2.2 (`\label{ball}`), sharp bound**:
+/-- **Theorem 2.2 (`GKP2025.tex:489`), sharp bound**:
 `‖Sω‖_{L^p(B(r))} ≤ (r / (p m - n + 1)^(1/p)) ‖ω‖_{L^p(B(r))}`. -/
 theorem norm_radialHomotopyBallLp_le_sharp (r : ℝ) (hr : 0 < r) (m : ℕ) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (hp_top : p ≠ ∞) (hp : 0 < p.toReal * (m : ℝ) - (Module.finrank ℝ E : ℝ) + 1)
@@ -1042,7 +1035,7 @@ theorem norm_radialHomotopyBallLp_le_sharp (r : ℝ) (hr : 0 < r) (m : ℕ) (p :
       (r / (p.toReal * (m : ℝ) - (Module.finrank ℝ E : ℝ) + 1) ^ (1 / p.toReal)) * ‖ω‖ :=
   (radialHomotopyBallOp r hr m p hp_top hp).2.2 ω
 
-/-- **Theorem 2.2 (`\label{ball}`), paper bound**:
+/-- **Theorem 2.2 (`GKP2025.tex:489`), paper bound**:
 `‖Sω‖_{L^p(B(r))} ≤ (r √(n choose (m + 1)) / (p m - n + 1)^(1/p)) ‖ω‖_{L^p(B(r))}`. -/
 theorem norm_radialHomotopyBallLp_le (r : ℝ) (hr : 0 < r) (m : ℕ) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (hp_top : p ≠ ∞) (hp : 0 < p.toReal * (m : ℝ) - (Module.finrank ℝ E : ℝ) + 1)
@@ -1073,9 +1066,10 @@ theorem hasDistributionalExtDerivOn_radialHomotopyBallLp {n : ℕ} (hdim : Modul
       (eLpNorm_radialHomotopyRaw_ball_le hr' Fact.out hp_top hp hα).trans (by gcongr))
     hω (ae_integrable_radial_ball hr hp_top hp ω) (coeFn_radialHomotopyBallLp r hr m p hp_top hp ω)
 
-/-- **Theorem 2.2 (`\label{ball}`), degree-`k` (`k ≥ 2`) formulation**:
+/-- **Theorem 2.2 (`GKP2025.tex:489`), degree-`k` (`k ≥ 2`) formulation**:
 `S : FormLp E (ball 0 r) k p →L[ℝ] FormLp E (ball 0 r) (k - 1) p` for `p > (n - 1) / (k - 1)`. -/
-@[expose] def radialHomotopyBallLpOfTwoLe (r : ℝ) (hr : 0 < r) {k : ℕ} (hk : 2 ≤ k) (p : ℝ≥0∞)
+@[expose, nolint defsWithUnderscore]
+def radialHomotopyBallLpOfTwoLe (r : ℝ) (hr : 0 < r) {k : ℕ} (hk : 2 ≤ k) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] (hp_top : p ≠ ∞)
     (hp : ((Module.finrank ℝ E : ℝ) - 1) / ((k : ℝ) - 1) < p.toReal) :
     FormLp E (ball 0 r) k p →L[ℝ] FormLp E (ball 0 r) (k - 1) p :=
@@ -1085,7 +1079,7 @@ theorem hasDistributionalExtDerivOn_radialHomotopyBallLp {n : ℕ} (hdim : Modul
       rw [show (((m + 1 : ℕ) : ℝ) - 1) = (m : ℝ) by push_cast; ring, div_lt_iff₀ hm] at hp
       linarith)
 
-/-- **Theorem 2.2 (`\label{ball}`), verbatim bound in degree `k ≥ 2`**:
+/-- **Theorem 2.2 (`GKP2025.tex:489`), verbatim bound in degree `k ≥ 2`**:
 `‖Sω‖_{L^p(B(r))} ≤ (r √(n choose k) / (p (k - 1) - n + 1)^(1/p)) ‖ω‖_{L^p(B(r))}`. -/
 theorem norm_radialHomotopyBallLpOfTwoLe_le (r : ℝ) (hr : 0 < r) {k : ℕ} (hk : 2 ≤ k)
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp_top : p ≠ ∞)
@@ -1166,6 +1160,7 @@ private def radialHomotopyBallOneFormOp (r : ℝ) (hr : 0 < r) (p : ℝ≥0∞) 
 
 /-- **Repaired Remark 1 (operator construction)**: for `r > 0` and `n < p < ∞`,
 `S : FormLp E (ball 0 r) 1 p →L[ℝ] FormLp E (ball 0 r) 0 p`. -/
+@[nolint defsWithUnderscore]
 def radialHomotopyBallOneFormLp (r : ℝ) (hr : 0 < r) (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp_top : p ≠ ∞)
     (hp : (Module.finrank ℝ E : ℝ) < p.toReal) :
     FormLp E (ball 0 r) 1 p →L[ℝ] FormLp E (ball 0 r) 0 p :=
@@ -1369,7 +1364,7 @@ theorem counterexample_remark1_const_oneForm :
   linarith
 
 /-- **Counterexample to Remark 1 (`L^1`-unboundedness at `n = 2, p = 1, r = 1`)**:
-for every `C : ℝ`, there exists a smooth (`C^∞`) radial exact `1`-form `ω` on `ball 0 1 ⊂ ℝ²`
+for every `C : ℝ`, there exists a smooth (`C^∞`) radial `1`-form `ω` on `ball 0 1 ⊂ ℝ²`
 with `C * ‖ω‖_{L^1} < ‖Sω‖_{L^1}`. -/
 theorem counterexample_remark1_unbounded_l1 :
     ∀ C : ℝ, ∃ (ω_fn : EuclideanSpace ℝ (Fin 2) → ⋀[ℝ]^1 (EuclideanSpace ℝ (Fin 2)))

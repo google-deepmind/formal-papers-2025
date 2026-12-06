@@ -54,7 +54,7 @@ Collision Avoidance in Robot Swarms* (`arXiv:2512.20391v1`), proved under standa
 ## Source correspondence
 
 In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
-- `\label{Sec:Example}`, `\label{The:RecFeasibility}`:
+- Section VII (`MultiAgentMPC_vf.tex:754-807`) and Theorem 12 (`MultiAgentMPC_vf.tex:694-696`):
   `cmcDiagWeightMatrix`, `cmcQuadraticTrackingCost`, `cmcQuadraticTrackingCost_eq_matrix_quadForm`,
   `convexOn_cmcQuadraticTrackingCost`, `continuous_cmcQuadraticTrackingCost`,
   `continuous_ftocpObjective_cmcQuadraticTrackingCost`, `maxContingencyHorizon_table1`,
@@ -67,7 +67,7 @@ In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_20391
 
@@ -78,11 +78,12 @@ open Matrix
 section QuadraticTrackingCost
 
 /-- Scalar-multiple diagonal weighting matrix $w I_d \in \mathbb{R}^{d \times d}$. -/
+@[nolint defsWithUnderscore]
 def cmcDiagWeightMatrix (d : ℕ) (w : ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   w • (1 : Matrix (Fin d) (Fin d) ℝ)
 
 theorem cmcDiagWeightMatrix_def (d : ℕ) (w : ℝ) :
-    cmcDiagWeightMatrix d w = w • (1 : Matrix (Fin d) (Fin d) ℝ) := rfl
+    cmcDiagWeightMatrix d w = w • (1 : Matrix (Fin d) (Fin d) ℝ) := by rfl
 
 @[simp, grind =] lemma cmcDiagWeightMatrix_mulVec {d : ℕ} (w : ℝ) (v : Fin d → ℝ) :
     cmcDiagWeightMatrix d w *ᵥ v = w • v := by simp [cmcDiagWeightMatrix_def, Matrix.smul_mulVec]
@@ -94,6 +95,7 @@ theorem dotProduct_cmcDiagWeightMatrix_mulVec {d : ℕ} (w : ℝ) (x : Euclidean
     dotProduct]; congr 1; exact Finset.sum_congr rfl fun i _ ↦ (sq (x.ofLp i)).symm
 
 /-- Isotropic quadratic stage-and-terminal tracking cost ($0$ terminal cost when $N = 0$). -/
+@[nolint defsWithUnderscore]
 noncomputable def cmcQuadraticTrackingCost {d N : ℕ} (R Q S_w : ℝ)
     (p_ref : EuclideanSpace ℝ (Fin d))
     (as : (Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → Fin d ⊕ Fin d → ℝ)) : ℝ :=
@@ -106,7 +108,7 @@ theorem cmcQuadraticTrackingCost_def {d N : ℕ} (R Q S_w : ℝ) (p_ref : Euclid
     cmcQuadraticTrackingCost R Q S_w p_ref as = (∑ i : Fin N, R * ‖as.1 i‖ ^ 2) +
       if h : 0 < N then
         let s_N := as.2 ⟨N - 1, Nat.sub_lt h Nat.one_pos⟩
-        Q * ‖cmcVel s_N‖ ^ 2 + S_w * ‖cmcPos s_N - p_ref‖ ^ 2 else 0 := rfl
+        Q * ‖cmcVel s_N‖ ^ 2 + S_w * ‖cmcPos s_N - p_ref‖ ^ 2 else 0 := by rfl
 
 /-- Matrix quadratic-form representation of `cmcQuadraticTrackingCost` (`[NeZero N]`). -/
 theorem cmcQuadraticTrackingCost_eq_matrix_quadForm {d N : ℕ} [NeZero N] (R Q S_w : ℝ)
@@ -222,11 +224,12 @@ private lemma dist_smul_single_zero {d : ℕ} [NeZero d] (a b : ℝ) :
   rw [dist_eq_norm, ← sub_smul, norm_smul_single_zero]
 
 /-- Compact rectangular position constraint set $[0, 20]^d \subseteq \mathbb{R}^d$. -/
+@[nolint defsWithUnderscore]
 def table1ArenaPosSet (d : ℕ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {p | ∀ c : Fin d, p c ∈ Set.Icc 0 20}
 
 theorem table1ArenaPosSet_def (d : ℕ) :
-    table1ArenaPosSet d = {p | ∀ c : Fin d, p c ∈ Set.Icc 0 20} := rfl
+    table1ArenaPosSet d = {p | ∀ c : Fin d, p c ∈ Set.Icc 0 20} := by rfl
 
 @[simp, grind =] lemma mem_table1ArenaPosSet_iff {d : ℕ} {p : EuclideanSpace ℝ (Fin d)} :
     p ∈ table1ArenaPosSet d ↔ ∀ c : Fin d, p c ∈ Set.Icc 0 20 := Iff.rfl
@@ -244,11 +247,12 @@ theorem convex_table1ArenaPosSet (d : ℕ) : Convex ℝ (table1ArenaPosSet d) :=
 
 /-- Block state constraint set $\{\mathbf{s} \mid \mathbf{p} \in [0, 20]^d \land
 \|\mathbf{v}\|_2 \le 3\}$. -/
+@[nolint defsWithUnderscore]
 def table1StateConstraintSet (d : ℕ) (_ : Fin 5) : Set (Fin d ⊕ Fin d → ℝ) :=
   cmcStateConstraintSet (table1ArenaPosSet d) 3
 
 theorem table1StateConstraintSet_def (d : ℕ) (m : Fin 5) :
-    table1StateConstraintSet d m = cmcStateConstraintSet (table1ArenaPosSet d) 3 := rfl
+    table1StateConstraintSet d m = cmcStateConstraintSet (table1ArenaPosSet d) 3 := by rfl
 
 /-- Closedness of `table1StateConstraintSet d m`. -/
 theorem isClosed_table1StateConstraintSet (d : ℕ) (m : Fin 5) :
@@ -261,20 +265,22 @@ theorem convex_table1StateConstraintSet (d : ℕ) (m : Fin 5) :
   convex_cmcStateConstraintSet (convex_table1ArenaPosSet d) 3
 
 /-- Initial non-stationary states for the five-agent swarm in $[0, 20]^d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def table1SwarmInitState (d : ℕ) [NeZero d] (m : Fin 5) : Fin d ⊕ Fin d → ℝ :=
   cmcStateVec ((2 + 4 * (m.1 : ℝ)) • EuclideanSpace.single 0 1)
     ((3 / 5 : ℝ) • EuclideanSpace.single 0 1)
 
 theorem table1SwarmInitState_def (d : ℕ) [NeZero d] (m : Fin 5) :
     table1SwarmInitState d m = cmcStateVec ((2 + 4 * (m.1 : ℝ)) • EuclideanSpace.single 0 1)
-      ((3 / 5 : ℝ) • EuclideanSpace.single 0 1) := rfl
+      ((3 / 5 : ℝ) • EuclideanSpace.single 0 1) := by rfl
 
 /-- Distinct reference target points $(3 + 4m)\,\mathbf{e}_0$ in $[0, 20]^d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def table1SwarmTarget (d : ℕ) [NeZero d] (m : Fin 5) : EuclideanSpace ℝ (Fin d) :=
   (3 + 4 * (m.1 : ℝ)) • EuclideanSpace.single 0 1
 
 theorem table1SwarmTarget_def (d : ℕ) [NeZero d] (m : Fin 5) :
-    table1SwarmTarget d m = (3 + 4 * (m.1 : ℝ)) • EuclideanSpace.single 0 1 := rfl
+    table1SwarmTarget d m = (3 + 4 * (m.1 : ℝ)) • EuclideanSpace.single 0 1 := by rfl
 
 /-- Injectivity of `table1SwarmTarget d`: all five agents track distinct target points. -/
 theorem injective_table1SwarmTarget (d : ℕ) [NeZero d] :
@@ -285,12 +291,14 @@ theorem injective_table1SwarmTarget (d : ℕ) [NeZero d] :
   exact Fin.ext (Nat.cast_injective (R := ℝ) (by linarith))
 
 /-- Explicit one-step braking input sequence on horizon $N = 12$ inside $[0, 20]^d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def table1Step0WitnessInput (d : ℕ) [NeZero d] (l : Fin 12) :
     EuclideanSpace ℝ (Fin d) :=
   if l.1 = 0 then (-3 : ℝ) • EuclideanSpace.single 0 1 else 0
 
 theorem table1Step0WitnessInput_def (d : ℕ) [NeZero d] (l : Fin 12) :
-    table1Step0WitnessInput d l = if l.1 = 0 then (-3 : ℝ) • EuclideanSpace.single 0 1 else 0 := rfl
+    table1Step0WitnessInput d l =
+      if l.1 = 0 then (-3 : ℝ) • EuclideanSpace.single 0 1 else 0 := by rfl
 
 private lemma smul_single_zero_mem_table1ArenaPosSet {d : ℕ} [NeZero d] {x : ℝ}
     (hx0 : 0 ≤ x) (hx20 : x ≤ 20) :
@@ -354,7 +362,7 @@ private lemma isFeasibleCMCBranch3c_table1Step0WitnessInput {d : ℕ} [NeZero d]
         cmcVel_doubleIntegratorRollout_succ, ← nominalPredState_def,
         ih (Nat.le_add_right 1 n), cmcPos_cmcStateVec, cmcVel_cmcStateVec]
       by_cases hlt : 1 + n < 12 <;> simp [table1Step0WitnessInput_def, hlt]
-  rw [isFeasibleCMCBranch3c_iff, contingencyHorizon_table1SwarmInitState]
+  rw [isFeasibleCMCBranch3c_iff, isFeasibleFTOCP_iff, contingencyHorizon_table1SwarmInitState]
   refine ⟨⟨fun l ↦ ?_, fun i hi₁ _ ↦ ?_, fun i hi₁ hi₂ ↦ by omega, fun i hi₁ _ j hjm ↦ ?_⟩, ?_⟩
   · rw [table1Step0WitnessInput_def]; split_ifs <;> simp [norm_smul_single_zero]
   · rw [hnom i hi₁, table1StateConstraintSet_def, mem_cmcStateConstraintSet_iff,
@@ -364,7 +372,7 @@ private lemma isFeasibleCMCBranch3c_table1Step0WitnessInput {d : ℕ} [NeZero d]
       ← nominalPredState_one_eq_ftocpCtgState_one, hnom 1 le_rfl, cmcPos_cmcStateVec,
       ← contingencyPos_table1SwarmInitState_of_pos m hi₁, ctgAvoidanceHalfSpace_def,
       self_mem_bisectorHalfSpace_iff]
-    exact isSwarmCollisionFree_contingencyPos_table1 i hjm.symm
+    exact isSwarmCollisionFree_iff.mp (isSwarmCollisionFree_contingencyPos_table1 i) hjm.symm
   · rw [hnom 1 le_rfl, cmcVel_cmcStateVec]; norm_num
 
 /-- Joint intended-domain non-vacuity and closed-loop recursive-feasibility witness for a
@@ -434,7 +442,9 @@ theorem table1_fiveAgent_swarm_joint_witness {d : ℕ} [NeZero d] :
   · have hN : maxContingencyHorizon (3 : ℝ) 3 (1 / 5) + 1 ≤ 12 := by
       rw [maxContingencyHorizon_table1]; decide
     have hvel : ∀ (m : Fin 5) s, s ∈ table1StateConstraintSet d m → ‖cmcVel s‖ ≤ 3 :=
-      fun _ _ hs ↦ hs.2
+      fun _ _ hs ↦ by
+        rw [table1StateConstraintSet_def, mem_cmcStateConstraintSet_iff] at hs
+        exact hs.2
     obtain ⟨s_traj, a_traj, hs₀, htraj, hconf, hmem_succ, hcf_succ⟩ :=
       recursive_feasibility_ftocpObjective (N_tilde := 5)
         (J := fun _ m ↦ cmcQuadraticTrackingCost (N := 12) 1 2 20 (table1SwarmTarget d m))

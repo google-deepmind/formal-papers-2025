@@ -36,9 +36,11 @@ Lean axioms, strictly inside `namespace Papers.arxiv_2502_04518`:
   `counterexample_discontinuous_measurable_estimator_not_uniformly_approximable`,
   `exists_standing_hypotheses_witness`.
 - **Section 3 (`main.tex:275`) — Exact JRN embedding into JLSTM and JLSTM universal approximation**:
-  `JordanRNParam.toJordanLSTM`, `JordanRNParam.rollout_toJordanLSTM`,
-  `theorem_jlstm_universal_approx_compact`,
-  `theorem_jlstm_zero_init_universal_approx_compact`.
+  `exists_jlstm_gate_points`, `JordanRNParam.toJordanLSTM`,
+  `JordanRNParam.rollout_toJordanLSTM_eq_toJordanRN`, `JordanRNParam.rollout_toJordanLSTM`,
+  `theorem_jlstm_universal_approx_compact`, `theorem_jlstm_zero_init_universal_approx_compact`,
+  `theorem_jlstm_zero_init_unit_universal_approx_compact`,
+  `theorem_jlstm_zero_init_continuous_universal_approx_compact`.
 -/
 
 public section
@@ -559,271 +561,325 @@ end CounterexampleAndNonVacuity
 
 section JLSTMUniversalApproximation
 
-/-- Equilibrium cell state `c_eq = (σ(r₀) / (1 - σ(r₀))) * tanh 1` satisfying
-`σ(r₀) * c_eq + σ(r₀) * tanh 1 = c_eq`. -/
-def jlstmEquilibriumCell (σ : ℝ → ℝ) (r₀ : ℝ) : ℝ :=
-  (σ r₀ / (1 - σ r₀)) * Real.tanh 1
+private lemma tanh_ne_zero_of_ne_zero {x : ℝ} (hx : x ≠ 0) : Real.tanh x ≠ 0 := by
+  rw [Real.tanh_eq_sinh_div_cosh]
+  refine div_ne_zero ?_ (Real.cosh_pos x).ne'
+  rcases lt_trichotomy x 0 with hlt | rfl | hgt
+  · have hpos : 0 < Real.sinh (-x) := Real.sinh_pos_iff.mpr (neg_pos.mpr hlt)
+    rw [Real.sinh_neg] at hpos
+    linarith
+  · exact absurd rfl hx
+  · exact (Real.sinh_pos_iff.mpr hgt).ne'
 
-lemma jlstmEquilibriumCell_pos {σ : ℝ → ℝ} {r₀ : ℝ} (h0 : 0 < σ r₀) (h1 : σ r₀ < 1) :
-    0 < jlstmEquilibriumCell σ r₀ := by
+/-- Equilibrium cell state `c_eq = (σ(r_i) / (1 - σ(r_f))) * tanh 1` satisfying
+`σ(r_f) * c_eq + σ(r_i) * tanh 1 = c_eq`. -/
+def jlstmEquilibriumCell (σ : ℝ → ℝ) (rf ri : ℝ) : ℝ :=
+  (σ ri / (1 - σ rf)) * Real.tanh 1
+
+lemma jlstmEquilibriumCell_def (σ : ℝ → ℝ) (rf ri : ℝ) :
+    jlstmEquilibriumCell σ rf ri = (σ ri / (1 - σ rf)) * Real.tanh 1 := by rfl
+
+lemma jlstmEquilibriumCell_ne_zero {σ : ℝ → ℝ} {rf ri : ℝ} (hf : σ rf ≠ 1) (hi : σ ri ≠ 0) :
+    jlstmEquilibriumCell σ rf ri ≠ 0 := by
   dsimp [jlstmEquilibriumCell]
-  have ht1 : 0 < Real.tanh 1 := by
-    rw [Real.tanh_eq_sinh_div_cosh]
-    exact div_pos (Real.sinh_pos_iff.mpr zero_lt_one) (Real.cosh_pos 1)
-  have hden : 0 < 1 - σ r₀ := sub_pos.mpr h1
-  positivity
+  have ht1 : Real.tanh 1 ≠ 0 := tanh_ne_zero_of_ne_zero one_ne_zero
+  have hden : 1 - σ rf ≠ 0 := sub_ne_zero.mpr hf.symm
+  exact mul_ne_zero (div_ne_zero hi hden) ht1
+
+/-- Every non-degenerate activation function `IsActivationFunction a b σ` (`a < b`) attains values
+`σ(r_f) ≠ 1` and `σ(r_i) ≠ 0`. -/
+theorem exists_jlstm_gate_points {a b : ℝ} (hab : a < b) {σ : ℝ → ℝ}
+    (hσ : IsActivationFunction a b σ) :
+    ∃ rf ri : ℝ, σ rf ≠ 1 ∧ σ ri ≠ 0 := by
+  obtain ⟨_, _, hσ_bot, hσ_top⟩ := (isActivationFunction_def a b σ).mp hσ
+  have hrf : ∃ rf : ℝ, σ rf ≠ 1 := by
+    by_cases ha1 : a < 1
+    · obtain ⟨rf, hlt⟩ := (hσ_bot.eventually (Iio_mem_nhds ha1)).exists
+      exact ⟨rf, ne_of_lt hlt⟩
+    · have hb1 : 1 < b := lt_of_le_of_lt (not_lt.mp ha1) hab
+      obtain ⟨rf, hgt⟩ := (hσ_top.eventually (Ioi_mem_nhds hb1)).exists
+      exact ⟨rf, ne_of_gt hgt⟩
+  have hri : ∃ ri : ℝ, σ ri ≠ 0 := by
+    by_cases ha0 : a < 0
+    · obtain ⟨ri, hlt⟩ := (hσ_bot.eventually (Iio_mem_nhds ha0)).exists
+      exact ⟨ri, ne_of_lt hlt⟩
+    · have hb0 : 0 < b := lt_of_le_of_lt (not_lt.mp ha0) hab
+      obtain ⟨ri, hgt⟩ := (hσ_top.eventually (Ioi_mem_nhds hb0)).exists
+      exact ⟨ri, ne_of_gt hgt⟩
+  obtain ⟨rf, hrf'⟩ := hrf
+  obtain ⟨ri, hri'⟩ := hri
+  exact ⟨rf, ri, hrf', hri'⟩
 
 /-- Embed any `JordanRNParam m hDim n` exactly into a `JordanLSTM m hDim n` (Section 3,
-`main.tex:254–275`) for any recurrent activation `σ` taking a value `σ(r₀) ∈ (0, 1)`.
-With constant equilibrium cell state `c₀ = fun _ ↦ jlstmEquilibriumCell σ r₀`, the cell state
-remains invariant and the JLSTM output coincides identically with the JRN at every time step. -/
+`main.tex:254–275`) using forget-gate bias `r_f` (`σ(r_f) ≠ 1`) and input-gate bias `r_i`
+(`σ(r_i) ≠ 0`). With constant equilibrium cell state `c₀ = fun _ ↦ jlstmEquilibriumCell σ rf ri`,
+the cell state remains invariant and the JLSTM output coincides identically with the embedded JRN at
+every time step. -/
 def JordanRNParam.toJordanLSTM {m hDim n : ℕ} (net : JordanRNParam m hDim n)
-    (σ : ℝ → ℝ) (r₀ : ℝ) : JordanLSTM m hDim n where
+    (σ : ℝ → ℝ) (rf ri : ℝ) : JordanLSTM m hDim n where
   W_fy := 0
   W_fx := 0
-  b_f := fun _ ↦ r₀
+  b_f := fun _ ↦ rf
   W_iy := 0
   W_ix := 0
-  b_i := fun _ ↦ r₀
+  b_i := fun _ ↦ ri
   W_oy := net.W_ay
   W_ox := net.W_ax
   b_o := -net.b
   W_cy := 0
   W_cx := 0
   b_c := fun _ ↦ 1
-  W_xa := (Real.tanh (jlstmEquilibriumCell σ r₀))⁻¹ • net.W_xa
+  W_xa := (Real.tanh (jlstmEquilibriumCell σ rf ri))⁻¹ • net.W_xa
   b_x := 0
 
-/-- **Exact JRN-in-JLSTM Realization (`main.tex:275`)**: for any `net : JordanRNParam m hDim n`
-and any recurrent activation `σ` with `0 < σ(r₀) < 1`, the `JordanLSTM` constructed by
-`net.toJordanLSTM σ r₀` initialized at the constant equilibrium cell state
-`c₀ = fun _ ↦ jlstmEquilibriumCell σ r₀` produces the exact same state-estimate trajectory as
-`net.rollout σ` for all time steps `t : ℕ`. -/
-theorem JordanRNParam.rollout_toJordanLSTM {m hDim n : ℕ} (net : JordanRNParam m hDim n)
-    {σ : ℝ → ℝ} {r₀ : ℝ} (h0 : 0 < σ r₀) (h1 : σ r₀ < 1)
+lemma JordanRNParam.toJordanLSTM_W_xa {m hDim n : ℕ} (net : JordanRNParam m hDim n)
+    (σ : ℝ → ℝ) (rf ri : ℝ) :
+    (net.toJordanLSTM σ rf ri).W_xa =
+      (Real.tanh (jlstmEquilibriumCell σ rf ri))⁻¹ • net.W_xa := by rfl
+
+/-- **Exact JRN-in-JLSTM Realization (Eq. (9) = Eq. (3), `main.tex:275`)**: for any
+`net : JordanRNParam m hDim n` and any `σ` with `σ(r_f) ≠ 1` and `σ(r_i) ≠ 0`, the `JordanLSTM`
+constructed by `net.toJordanLSTM σ rf ri` initialized at `c₀ = fun _ ↦ jlstmEquilibriumCell σ rf ri`
+produces the exact same state-estimate trajectory as `net.toJordanRN.rollout σ` along any
+measurement sequence `y`. -/
+theorem JordanRNParam.rollout_toJordanLSTM_eq_toJordanRN {m hDim n : ℕ}
+    (net : JordanRNParam m hDim n) {σ : ℝ → ℝ} {rf ri : ℝ} (hf : σ rf ≠ 1) (hi : σ ri ≠ 0)
     (x₀ : Fin n → ℝ) (y : ℕ → Fin m → ℝ) (t : ℕ) :
-    (net.toJordanLSTM σ r₀).rollout σ x₀ (fun _ ↦ jlstmEquilibriumCell σ r₀) y t =
-      net.rollout σ x₀ y t := by
-  let c₀ : Fin hDim → ℝ := fun _ ↦ jlstmEquilibriumCell σ r₀
-  let jnet := net.toJordanLSTM σ r₀
+    (net.toJordanLSTM σ rf ri).rollout σ x₀ (fun _ ↦ jlstmEquilibriumCell σ rf ri) y t =
+      net.toJordanRN.rollout σ x₀ y t := by
+  let c₀ : Fin hDim → ℝ := fun _ ↦ jlstmEquilibriumCell σ rf ri
+  let jnet := net.toJordanLSTM σ rf ri
+  have hden : 1 - σ rf ≠ 0 := sub_ne_zero.mpr hf.symm
   have hc_inv : ∀ (x : Fin n → ℝ) (yv : Fin m → ℝ), jnet.stepCell σ x c₀ yv = c₀ := fun x yv ↦ by
     ext k
     simp only [JordanLSTM.stepCell_apply, JordanLSTM.forgetGate_apply, JordanLSTM.inputGate_apply,
       JordanLSTM.candCell_apply, jnet, JordanRNParam.toJordanLSTM, Matrix.zero_mulVec,
       Pi.zero_apply, zero_add, c₀, jlstmEquilibriumCell]
-    have hden : 1 - σ r₀ ≠ 0 := (sub_pos.mpr h1).ne'
     field_simp [hden]
     ring
-  have hstep : ∀ (x : Fin n → ℝ) (yv : Fin m → ℝ), jnet.stepOut σ x c₀ yv = net.step σ x yv := by
+  have hstep : ∀ (x : Fin n → ℝ) (yv : Fin m → ℝ),
+      jnet.stepOut σ x c₀ yv = net.toJordanRN.step σ x yv := by
     intro x yv
-    have htc_pos : 0 < Real.tanh (jlstmEquilibriumCell σ r₀) := by
-      rw [Real.tanh_eq_sinh_div_cosh]
-      exact div_pos (Real.sinh_pos_iff.mpr (jlstmEquilibriumCell_pos h0 h1)) (Real.cosh_pos _)
-    have hWxa : jnet.W_xa = (Real.tanh (jlstmEquilibriumCell σ r₀))⁻¹ • net.W_xa := rfl
+    have htc_ne : Real.tanh (jlstmEquilibriumCell σ rf ri) ≠ 0 :=
+      tanh_ne_zero_of_ne_zero (jlstmEquilibriumCell_ne_zero hf hi)
+    have hWxa : jnet.W_xa = (Real.tanh (jlstmEquilibriumCell σ rf ri))⁻¹ • net.W_xa := rfl
     have hbx : jnet.b_x = 0 := rfl
     ext l
-    rw [JordanLSTM.stepOut_def, JordanRNParam.step_def, hWxa, hbx, add_zero]
+    rw [JordanLSTM.stepOut_def, net.toJordanRN_step, JordanRNParam.step_def, hWxa, hbx, add_zero]
     simp only [Matrix.mulVec, dotProduct, Matrix.smul_apply, smul_eq_mul]
     refine Finset.sum_congr rfl fun k _ ↦ ?_
     rw [JordanLSTM.stepHidden_apply, hc_inv x yv, JordanLSTM.outputGate_apply]
     simp only [jnet, JordanRNParam.toJordanLSTM, c₀,
       NeuralNetwork.multidimAct_apply, Pi.add_apply, Pi.neg_apply, sub_eq_add_neg]
-    have hinv : (Real.tanh (jlstmEquilibriumCell σ r₀))⁻¹ *
-        Real.tanh (jlstmEquilibriumCell σ r₀) = 1 := inv_mul_cancel₀ htc_pos.ne'
-    calc (Real.tanh (jlstmEquilibriumCell σ r₀))⁻¹ * net.W_xa l k *
+    have hinv : (Real.tanh (jlstmEquilibriumCell σ rf ri))⁻¹ *
+        Real.tanh (jlstmEquilibriumCell σ rf ri) = 1 := inv_mul_cancel₀ htc_ne
+    calc (Real.tanh (jlstmEquilibriumCell σ rf ri))⁻¹ * net.W_xa l k *
           (σ ((net.W_ay.mulVec yv) k + (net.W_ax.mulVec x) k + -(net.b k)) *
-            Real.tanh (jlstmEquilibriumCell σ r₀))
+            Real.tanh (jlstmEquilibriumCell σ rf ri))
         = net.W_xa l k * σ ((net.W_ay.mulVec yv) k + (net.W_ax.mulVec x) k + -(net.b k)) *
-          ((Real.tanh (jlstmEquilibriumCell σ r₀))⁻¹ *
-            Real.tanh (jlstmEquilibriumCell σ r₀)) := by ring
+          ((Real.tanh (jlstmEquilibriumCell σ rf ri))⁻¹ *
+            Real.tanh (jlstmEquilibriumCell σ rf ri)) := by ring
       _ = net.W_xa l k * σ ((net.W_ay.mulVec yv) k + (net.W_ax.mulVec x) k + -(net.b k)) := by
           rw [hinv, mul_one]
-  suffices hpair : ∀ s : ℕ, jnet.rolloutPair σ x₀ c₀ y s = (net.rollout σ x₀ y s, c₀) by
+  suffices hpair : ∀ s : ℕ, jnet.rolloutPair σ x₀ c₀ y s = (net.toJordanRN.rollout σ x₀ y s, c₀) by
     rw [JordanLSTM.rollout_def, hpair t]
   intro s
   induction s with
-  | zero => simp [JordanLSTM.rolloutPair_zero, JordanRNParam.rollout_zero]
+  | zero => simp [JordanLSTM.rolloutPair_zero, JordanRN.rollout_zero]
   | succ s ih =>
-    rw [JordanLSTM.rolloutPair_succ, ih, JordanRNParam.rollout_succ]
+    rw [JordanLSTM.rolloutPair_succ, ih, JordanRN.rollout_succ]
     exact Prod.ext (hstep _ _) (hc_inv _ _)
+
+/-- **Exact JRN-in-JLSTM Realization (shifted to Def. 2.10 `JordanRNParam.rollout`)**:
+under the 1-step measurement-index alignment between Eq. (9) and Definition 2.10, `net.toJordanLSTM`
+reproduces `net.rollout` identically at every time step. -/
+theorem JordanRNParam.rollout_toJordanLSTM {m hDim n : ℕ} (net : JordanRNParam m hDim n)
+    {σ : ℝ → ℝ} {rf ri : ℝ} (hf : σ rf ≠ 1) (hi : σ ri ≠ 0)
+    (x₀ : Fin n → ℝ) (y : ℕ → Fin m → ℝ) (t : ℕ) :
+    (net.toJordanLSTM σ rf ri).rollout σ x₀ (fun _ ↦ jlstmEquilibriumCell σ rf ri)
+        (fun s ↦ y (s - 1)) t =
+      net.rollout σ x₀ y t := by
+  rw [net.rollout_toJordanLSTM_eq_toJordanRN hf hi, net.toJordanRN_rollout_shift]
 
 /-- **Section 3 (`main.tex:275`): Universal Approximation of State Estimators by JLSTM**:
 for any continuous state estimator `F : ℝ^n × ℝ^m → ℝ^n`, compact `K₀ ⊆ ℝ^n` and `K_y ⊆ ℝ^m`,
-finite horizon `T`, activation `σ` on `[a, b]` (`a < b`) taking some value `σ(r₀) ∈ (0, 1)` (in
-particular `Real.sigmoid` at `r₀ = 0`), and `ε > 0`, there exist `hDim`, a `JordanLSTM m hDim n`,
-and an initial cell state `c₀` approximating `estimatorRollout F` uniformly within `ε` across all
-`t ≤ T`. -/
+finite horizon `T`, arbitrary non-degenerate activation `IsActivationFunction a b σ` (`a < b`,
+covering `Real.sigmoid`, `Real.tanh`, and binary step activations), and `ε > 0`, there exist
+`hDim`, a `JordanLSTM m hDim n`, and an initial cell state `c₀` whose Eq. (9) rollout
+approximates `x̄^{(t+1)} = F(x̄^{(t)}, y^{(t+1)})` uniformly within `ε` across all `t ≤ T`. -/
 theorem theorem_jlstm_universal_approx_compact {n m : ℕ} {a b : ℝ} (hab : a < b) {σ : ℝ → ℝ}
-    (hσ : IsActivationFunction a b σ) {r₀ : ℝ} (h0 : 0 < σ r₀) (h1 : σ r₀ < 1)
+    (hσ : IsActivationFunction a b σ)
     {F : (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ)} (hF : Continuous F)
     {K₀ : Set (Fin n → ℝ)} (hK₀ : IsCompact K₀)
     {K_y : Set (Fin m → ℝ)} (hK_y : IsCompact K_y)
     (T : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (hDim : ℕ) (net : JordanLSTM m hDim n) (c₀ : Fin hDim → ℝ),
-      ∀ xbar₀ ∈ K₀, ∀ y : ℕ → Fin m → ℝ, (∀ t < T, y t ∈ K_y) →
-        ∀ t ≤ T, dist (estimatorRollout F xbar₀ y t) (net.rollout σ xbar₀ c₀ y t) < ε := by
+      ∀ xbar₀ ∈ K₀, ∀ y : ℕ → Fin m → ℝ, (∀ t, 1 ≤ t → t ≤ T → y t ∈ K_y) →
+        ∀ t ≤ T,
+          dist (estimatorRollout F xbar₀ (fun s ↦ y (s + 1)) t)
+            (net.rollout σ xbar₀ c₀ y t) < ε := by
+  obtain ⟨rf, ri, hrf, hri⟩ := exists_jlstm_gate_points hab hσ
   obtain ⟨hDim, jrn, happrox⟩ := theorem_jrn_universal_approx_compact hab hσ hF hK₀ hK_y T hε
-  refine ⟨hDim, jrn.toJordanLSTM σ r₀, fun _ ↦ jlstmEquilibriumCell σ r₀,
+  refine ⟨hDim, jrn.toJordanLSTM σ rf ri, fun _ ↦ jlstmEquilibriumCell σ rf ri,
     fun xbar₀ hxbar₀ y hy t ht ↦ ?_⟩
-  rw [jrn.rollout_toJordanLSTM h0 h1]
-  exact happrox xbar₀ hxbar₀ y hy t ht
+  rw [jrn.rollout_toJordanLSTM_eq_toJordanRN hrf hri, jrn.toJordanRN_rollout]
+  exact happrox xbar₀ hxbar₀ (fun s ↦ y (s + 1))
+    (fun s hs ↦ hy (s + 1) (Nat.succ_pos s) hs) t ht
 
-/-- **Section 3 (`main.tex:275`) with Zero Initial Cell State `c₀ = 0`**: using the standard
-logistic sigmoid recurrent activation `Real.sigmoid` (§4, `main.tex:285`), a `JordanLSTM`
-initialized at `c₀ = 0` also universally approximates any continuous state estimator uniformly on
-compact initial sets across any finite horizon `T`. -/
-theorem theorem_jlstm_zero_init_universal_approx_compact {n m : ℕ}
+/-- **Section 3 (`main.tex:275`) with Zero Initial Cell State `c₀ = 0`**: for any non-degenerate
+activation `IsActivationFunction a b σ` (`a < b`) taking values arbitrarily close to `0`
+(`∀ η > 0, ∃ r, |σ r| < η`), a `JordanLSTM` initialized at `c₀ = 0` universally approximates any
+continuous state estimator uniformly on compact initial sets across any finite horizon `T`. -/
+theorem theorem_jlstm_zero_init_universal_approx_compact {n m : ℕ} {a b : ℝ} (hab : a < b)
+    {σ : ℝ → ℝ} (hσ : IsActivationFunction a b σ)
+    (hzero : ∀ η : ℝ, 0 < η → ∃ r : ℝ, |σ r| < η)
     {F : (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ)} (hF : Continuous F)
     {K₀ : Set (Fin n → ℝ)} (hK₀ : IsCompact K₀)
     {K_y : Set (Fin m → ℝ)} (hK_y : IsCompact K_y)
     (T : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∃ (hDim : ℕ) (net : JordanLSTM m hDim n),
-      ∀ xbar₀ ∈ K₀, ∀ y : ℕ → Fin m → ℝ, (∀ t < T, y t ∈ K_y) →
+      ∀ xbar₀ ∈ K₀, ∀ y : ℕ → Fin m → ℝ, (∀ t, 1 ≤ t → t ≤ T → y t ∈ K_y) →
         ∀ t ≤ T,
-          dist (estimatorRollout F xbar₀ y t) (net.rollout Real.sigmoid xbar₀ 0 y t) < ε := by
+          dist (estimatorRollout F xbar₀ (fun s ↦ y (s + 1)) t)
+            (net.rollout σ xbar₀ 0 y t) < ε := by
   obtain ⟨K, δ, hK, hδ, hstab⟩ := exists_compact_delta_rollout_close hF hK₀ hK_y T hε
-  have hsig : IsActivationFunction 0 1 Real.sigmoid :=
-    (isUnitActivationFunction_def Real.sigmoid).mp
-      ((isUnitActivationFunction_iff_isSquashing Real.sigmoid).mpr
-        NeuralNetwork.isSquashing_sigmoid)
+  obtain ⟨_, ri, _, hri⟩ := exists_jlstm_gate_points hab hσ
   obtain ⟨hDim, jrn, hjrn⟩ :=
-    exists_jrn_step_approx_compact zero_lt_one hsig hK hF.continuousOn (half_pos hδ)
-  let c₁ : ℝ := (1 / 2 : ℝ) * Real.tanh 1
-  have ht1_pos : 0 < Real.tanh 1 := by
-    rw [Real.tanh_eq_sinh_div_cosh]
-    exact div_pos (Real.sinh_pos_iff.mpr zero_lt_one) (Real.cosh_pos 1)
-  have hc₁_pos : 0 < c₁ := by positivity
-  have htc₁_pos : 0 < Real.tanh c₁ := by
-    rw [Real.tanh_eq_sinh_div_cosh]
-    exact div_pos (Real.sinh_pos_iff.mpr hc₁_pos) (Real.cosh_pos _)
+    exists_jrn_step_approx_compact hab hσ hK hF.continuousOn (half_pos hδ)
+  let c₁ : ℝ := σ ri * Real.tanh 1
+  have ht1_ne : Real.tanh 1 ≠ 0 := tanh_ne_zero_of_ne_zero one_ne_zero
+  have hc₁_ne : c₁ ≠ 0 := mul_ne_zero hri ht1_ne
+  have htc₁_ne : Real.tanh c₁ ≠ 0 := tanh_ne_zero_of_ne_zero hc₁_ne
+  have htc₁_abs_pos : 0 < |Real.tanh c₁| := abs_pos.mpr htc₁_ne
+  let Mσ : ℝ := max |a| |b| + 1
+  have hMσ_pos : 0 < Mσ := by
+    have : 0 ≤ max |a| |b| := le_max_of_le_left (abs_nonneg a)
+    linarith
+  have hσ_bound : ∀ z : ℝ, |σ z| ≤ Mσ := fun z ↦ by
+    have hz := ((isActivationFunction_def a b σ).mp hσ).1 z
+    have habs : |σ z| ≤ max |a| |b| :=
+      abs_le.mpr ⟨le_trans (neg_le_neg (le_max_left |a| |b|)) (le_trans (neg_abs_le a) hz.1),
+        le_trans hz.2 (le_trans (le_abs_self b) (le_max_right |a| |b|))⟩
+    linarith
   let Wnorm : ℝ := ∑ l : Fin n, ∑ k : Fin hDim, |jrn.W_xa l k|
   have hWnorm_nonneg : 0 ≤ Wnorm :=
     Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
-  -- Choose forget-gate bias `-B` so small that the cell state deviation from `c₁` stays tiny.
-  let η : ℝ := (δ / 2) * Real.tanh c₁ / (Wnorm + 1)
+  let η : ℝ := (δ / 2) * |Real.tanh c₁| / ((Wnorm + 1) * Mσ)
   have hη_pos : 0 < η := by positivity
-  -- Continuous `Real.tanh` at `c₁` gives `γ > 0` with `|tanh u - tanh c₁| < η` for `|u - c₁| < γ`.
   have htanh_cont : Continuous Real.tanh := by
     have hfun : Real.tanh = fun x ↦ Real.sinh x / Real.cosh x :=
       funext Real.tanh_eq_sinh_div_cosh
     rw [hfun]
     exact Real.continuous_sinh.div Real.continuous_cosh fun x ↦ (Real.cosh_pos x).ne'
-  obtain ⟨γ, hγ_pos, hγ⟩ := Metric.continuousAt_iff.mp htanh_cont.continuousAt η hη_pos
-  -- Pick `α = Real.sigmoid (-B) < min (1/2) (γ / (2 * c₁ + 1))`.
-  let α_max : ℝ := min (1 / 2 : ℝ) (γ / (2 * c₁ + 1))
+  obtain ⟨γ, hγ_pos, hγ⟩ :=
+    Metric.continuousAt_iff.mp (htanh_cont.continuousAt (x := c₁)) η hη_pos
+  let α_max : ℝ := min (1 / 2 : ℝ) (γ / (2 * |c₁| + 1))
   have hα_max_pos : 0 < α_max := lt_min (by norm_num) (by positivity)
-  obtain ⟨M_bot, hM_bot⟩ := eventually_atBot.mp
-    ((Metric.tendsto_nhds.mp Real.tendsto_sigmoid_atBot) α_max hα_max_pos)
-  let bf : ℝ := M_bot
-  let α : ℝ := Real.sigmoid bf
-  have hα_pos : 0 < α := Real.sigmoid_pos bf
-  have hα_lt : α < α_max := by
-    have h := hM_bot bf le_rfl
-    simpa [α, bf, abs_of_pos hα_pos] using h
-  have hα_half : α < 1 / 2 := lt_of_lt_of_le hα_lt (min_le_left _ _)
-  have hα_γ : α < γ / (2 * c₁ + 1) := lt_of_lt_of_le hα_lt (min_le_right _ _)
+  obtain ⟨bf, hbf⟩ := hzero α_max hα_max_pos
+  let α : ℝ := σ bf
+  have hα_half : |α| < 1 / 2 := lt_of_lt_of_le hbf (min_le_left _ _)
+  have hα_γ : |α| < γ / (2 * |c₁| + 1) := lt_of_lt_of_le hbf (min_le_right _ _)
   let net : JordanLSTM m hDim n :=
     { W_fy := 0, W_fx := 0, b_f := fun _ ↦ bf
-      W_iy := 0, W_ix := 0, b_i := fun _ ↦ 0
+      W_iy := 0, W_ix := 0, b_i := fun _ ↦ ri
       W_oy := jrn.W_ay, W_ox := jrn.W_ax, b_o := -jrn.b
       W_cy := 0, W_cx := 0, b_c := fun _ ↦ 1
       W_xa := (Real.tanh c₁)⁻¹ • jrn.W_xa
       b_x := 0 }
-  -- Bound `c_s` inductively: `c_s ∈ [0, 2 c₁]` for all `s`, and `|c_{s+1} - c₁| < γ`.
   have hcell_rec : ∀ (x : Fin n → ℝ) (c : Fin hDim → ℝ) (yv : Fin m → ℝ) (k : Fin hDim),
-      net.stepCell Real.sigmoid x c yv k = α * c k + c₁ := fun x c yv k ↦ by
+      net.stepCell σ x c yv k = α * c k + c₁ := fun x c yv k ↦ by
     simp only [JordanLSTM.stepCell_apply, JordanLSTM.forgetGate_apply, JordanLSTM.inputGate_apply,
-      JordanLSTM.candCell_apply, net, Matrix.zero_mulVec, Pi.zero_apply, zero_add,
-      Real.sigmoid_zero, one_div, c₁, α]
+      JordanLSTM.candCell_apply, net, Matrix.zero_mulVec, Pi.zero_apply, zero_add, c₁, α]
   have hcell_bound : ∀ (xbar₀ : Fin n → ℝ) (y : ℕ → Fin m → ℝ) (s : ℕ) (k : Fin hDim),
-      0 ≤ (net.rolloutPair Real.sigmoid xbar₀ 0 y s).2 k ∧
-        (net.rolloutPair Real.sigmoid xbar₀ 0 y s).2 k ≤ 2 * c₁ := fun xbar₀ y s k ↦ by
+      |(net.rolloutPair σ xbar₀ 0 y s).2 k| ≤ 2 * |c₁| := fun xbar₀ y s k ↦ by
     induction s with
     | zero =>
-      simp only [JordanLSTM.rolloutPair_zero, Pi.zero_apply]
-      exact ⟨le_rfl, by linarith⟩
+      simp only [JordanLSTM.rolloutPair_zero, Pi.zero_apply, abs_zero]
+      positivity
     | succ s ih =>
       rw [JordanLSTM.rolloutPair_succ]
-      change 0 ≤ net.stepCell Real.sigmoid _ _ _ k ∧ net.stepCell Real.sigmoid _ _ _ k ≤ 2 * c₁
+      change |net.stepCell σ _ _ _ k| ≤ 2 * |c₁|
       rw [hcell_rec]
-      refine ⟨by nlinarith [ih.1], by nlinarith [ih.2, hα_half]⟩
+      have hprod : |α| * |(net.rolloutPair σ xbar₀ 0 y s).2 k| ≤ (1 / 2) * (2 * |c₁|) :=
+        mul_le_mul hα_half.le ih (abs_nonneg _) (by norm_num)
+      calc |α * (net.rolloutPair σ xbar₀ 0 y s).2 k + c₁|
+          ≤ |α * (net.rolloutPair σ xbar₀ 0 y s).2 k| + |c₁| := abs_add_le _ _
+        _ = |α| * |(net.rolloutPair σ xbar₀ 0 y s).2 k| + |c₁| := by rw [abs_mul]
+        _ ≤ (1 / 2) * (2 * |c₁|) + |c₁| := by linarith
+        _ = 2 * |c₁| := by ring
   have hstep_close : ∀ (x : Fin n → ℝ) (c : Fin hDim → ℝ) (yv : Fin m → ℝ),
-      (∀ k, 0 ≤ c k ∧ c k ≤ 2 * c₁) →
+      (∀ k, |c k| ≤ 2 * |c₁|) →
       (x, yv) ∈ K →
-      dist (net.stepOut Real.sigmoid x c yv) (F (x, yv)) < δ := by
+      dist (net.stepOut σ x c yv) (F (x, yv)) < δ := by
     intro x c yv hc hxyK
     have hdiff_jrn :
-        dist (net.stepOut Real.sigmoid x c yv) (jrn.step Real.sigmoid x yv) < δ / 2 := by
+        dist (net.stepOut σ x c yv) (jrn.step σ x yv) < δ / 2 := by
       have hWxa : net.W_xa = (Real.tanh c₁)⁻¹ • jrn.W_xa := rfl
       have hbx : net.b_x = 0 := rfl
       have hgate : ∀ k : Fin hDim,
-          net.outputGate Real.sigmoid x yv k =
-            NeuralNetwork.multidimAct Real.sigmoid
+          net.outputGate σ x yv k =
+            NeuralNetwork.multidimAct σ
               (jrn.W_ay.mulVec yv + jrn.W_ax.mulVec x - jrn.b) k := fun k ↦ by
         rw [JordanLSTM.outputGate_apply]
         simp only [net, NeuralNetwork.multidimAct_apply, Pi.add_apply, Pi.neg_apply,
           sub_eq_add_neg]
       have hcoord : ∀ l : Fin n,
-          |net.stepOut Real.sigmoid x c yv l - jrn.step Real.sigmoid x yv l| ≤
-            (∑ k : Fin hDim, |jrn.W_xa l k|) * (η / Real.tanh c₁) := fun l ↦ by
+          |net.stepOut σ x c yv l - jrn.step σ x yv l| ≤
+            (∑ k : Fin hDim, |jrn.W_xa l k|) * (Mσ * (η / |Real.tanh c₁|)) := fun l ↦ by
         rw [JordanLSTM.stepOut_def, JordanRNParam.step_def, hWxa, hbx, add_zero]
         simp only [Matrix.mulVec, dotProduct, Matrix.smul_apply, smul_eq_mul]
         rw [← Finset.sum_sub_distrib]
         calc |∑ k : Fin hDim,
-                ((Real.tanh c₁)⁻¹ * jrn.W_xa l k * net.stepHidden Real.sigmoid x c yv k -
+                ((Real.tanh c₁)⁻¹ * jrn.W_xa l k * net.stepHidden σ x c yv k -
                   jrn.W_xa l k *
-                    NeuralNetwork.multidimAct Real.sigmoid
+                    NeuralNetwork.multidimAct σ
                       (jrn.W_ay.mulVec yv + jrn.W_ax.mulVec x - jrn.b) k)|
             ≤ ∑ k : Fin hDim,
-                |(Real.tanh c₁)⁻¹ * jrn.W_xa l k * net.stepHidden Real.sigmoid x c yv k -
+                |(Real.tanh c₁)⁻¹ * jrn.W_xa l k * net.stepHidden σ x c yv k -
                   jrn.W_xa l k *
-                    NeuralNetwork.multidimAct Real.sigmoid
+                    NeuralNetwork.multidimAct σ
                       (jrn.W_ay.mulVec yv + jrn.W_ax.mulVec x - jrn.b) k| :=
               Finset.abs_sum_le_sum_abs _ _
-          _ ≤ ∑ k : Fin hDim, |jrn.W_xa l k| * (η / Real.tanh c₁) := by
+          _ ≤ ∑ k : Fin hDim, |jrn.W_xa l k| * (Mσ * (η / |Real.tanh c₁|)) := by
               refine Finset.sum_le_sum fun k _ ↦ ?_
               rw [JordanLSTM.stepHidden_apply, hgate k]
               set s_val : ℝ :=
-                NeuralNetwork.multidimAct Real.sigmoid
+                NeuralNetwork.multidimAct σ
                   (jrn.W_ay.mulVec yv + jrn.W_ax.mulVec x - jrn.b) k
-              have hs_bound : |s_val| ≤ 1 := by
-                dsimp only [s_val]
-                rw [NeuralNetwork.multidimAct_apply, abs_of_pos (Real.sigmoid_pos _)]
-                exact (Real.sigmoid_lt_one _).le
-              have hck_dist : dist (net.stepCell Real.sigmoid x c yv k) c₁ < γ := by
-                rw [hcell_rec, Real.dist_eq, show α * c k + c₁ - c₁ = α * c k by ring,
-                  abs_of_nonneg (mul_nonneg hα_pos.le (hc k).1)]
-                have h1 : α * c k ≤ α * (2 * c₁) :=
-                  mul_le_mul_of_nonneg_left (hc k).2 hα_pos.le
-                have h2 : α * (2 * c₁ + 1) < γ := (lt_div_iff₀ (by positivity)).mp hα_γ
-                nlinarith
+              have hs_bound : |s_val| ≤ Mσ := hσ_bound _
+              have hck_dist : dist (net.stepCell σ x c yv k) c₁ < γ := by
+                rw [hcell_rec, Real.dist_eq, show α * c k + c₁ - c₁ = α * c k by ring, abs_mul]
+                have h1 : |α| * |c k| ≤ |α| * (2 * |c₁|) :=
+                  mul_le_mul_of_nonneg_left (hc k) (abs_nonneg α)
+                have h2 : |α| * (2 * |c₁| + 1) < γ := (lt_div_iff₀ (by positivity)).mp hα_γ
+                linarith [abs_nonneg α]
               have htanh_diff :
-                  |Real.tanh (net.stepCell Real.sigmoid x c yv k) - Real.tanh c₁| < η := by
+                  |Real.tanh (net.stepCell σ x c yv k) - Real.tanh c₁| < η := by
                 simpa [Real.dist_eq] using hγ hck_dist
               have hfac :
                   (Real.tanh c₁)⁻¹ * jrn.W_xa l k *
-                      (s_val * Real.tanh (net.stepCell Real.sigmoid x c yv k)) -
+                      (s_val * Real.tanh (net.stepCell σ x c yv k)) -
                     jrn.W_xa l k * s_val =
                   jrn.W_xa l k * s_val *
-                    ((Real.tanh (net.stepCell Real.sigmoid x c yv k) - Real.tanh c₁) /
+                    ((Real.tanh (net.stepCell σ x c yv k) - Real.tanh c₁) /
                       Real.tanh c₁) := by
-                field_simp [htc₁_pos.ne']
-              rw [hfac, abs_mul, abs_mul, abs_div, abs_of_pos htc₁_pos]
+                field_simp [htc₁_ne]
+              rw [hfac, abs_mul, abs_mul, abs_div]
               calc |jrn.W_xa l k| * |s_val| *
-                      (|Real.tanh (net.stepCell Real.sigmoid x c yv k) - Real.tanh c₁| /
-                        Real.tanh c₁)
-                  ≤ |jrn.W_xa l k| * 1 * (η / Real.tanh c₁) := by
+                      (|Real.tanh (net.stepCell σ x c yv k) - Real.tanh c₁| /
+                        |Real.tanh c₁|)
+                  ≤ |jrn.W_xa l k| * Mσ * (η / |Real.tanh c₁|) := by
                     gcongr
-                _ = |jrn.W_xa l k| * (η / Real.tanh c₁) := by ring
-          _ = (∑ k : Fin hDim, |jrn.W_xa l k|) * (η / Real.tanh c₁) := by
+                _ = |jrn.W_xa l k| * (Mσ * (η / |Real.tanh c₁|)) := by ring
+          _ = (∑ k : Fin hDim, |jrn.W_xa l k|) * (Mσ * (η / |Real.tanh c₁|)) := by
               rw [← Finset.sum_mul]
       have hW_le : ∀ l : Fin n, (∑ k : Fin hDim, |jrn.W_xa l k|) ≤ Wnorm := fun l ↦
         Finset.single_le_sum (f := fun i ↦ ∑ k : Fin hDim, |jrn.W_xa i k|)
           (fun i _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Finset.mem_univ l)
-      have hbound_lt : Wnorm * (η / Real.tanh c₁) < δ / 2 := by
-        have h1 : η / Real.tanh c₁ = (δ / 2) / (Wnorm + 1) := by
+      have hbound_lt : Wnorm * (Mσ * (η / |Real.tanh c₁|)) < δ / 2 := by
+        have h1 : Mσ * (η / |Real.tanh c₁|) = (δ / 2) / (Wnorm + 1) := by
           dsimp [η]
-          field_simp [htc₁_pos.ne', (by positivity : Wnorm + 1 ≠ 0)]
+          field_simp [htc₁_ne, hMσ_pos.ne', (by positivity : Wnorm + 1 ≠ 0)]
         rw [h1]
         have hpos : 0 < Wnorm + 1 := by positivity
         rw [mul_div_assoc', div_lt_iff₀ hpos]
@@ -833,19 +889,76 @@ theorem theorem_jlstm_zero_init_universal_approx_compact {n m : ℕ}
       rw [Real.dist_eq]
       exact (hcoord l).trans_lt
         ((mul_le_mul_of_nonneg_right (hW_le l) (by positivity)).trans_lt hbound_lt)
-    calc dist (net.stepOut Real.sigmoid x c yv) (F (x, yv))
-        ≤ dist (net.stepOut Real.sigmoid x c yv) (jrn.step Real.sigmoid x yv) +
-          dist (jrn.step Real.sigmoid x yv) (F (x, yv)) := dist_triangle _ _ _
+    calc dist (net.stepOut σ x c yv) (F (x, yv))
+        ≤ dist (net.stepOut σ x c yv) (jrn.step σ x yv) +
+          dist (jrn.step σ x yv) (F (x, yv)) := dist_triangle _ _ _
       _ < δ / 2 + δ / 2 := add_lt_add hdiff_jrn (hjrn (x, yv) hxyK)
       _ = δ := add_halves δ
   refine ⟨hDim, net, fun xbar₀ hxbar₀ y hy t ht ↦ ?_⟩
-  refine hstab xbar₀ hxbar₀ y hy (net.rollout Real.sigmoid xbar₀ 0 y)
+  refine hstab xbar₀ hxbar₀ (fun s ↦ y (s + 1))
+    (fun s hs ↦ hy (s + 1) (Nat.succ_pos s) hs) (net.rollout σ xbar₀ 0 y)
     (by rw [JordanLSTM.rollout_def, JordanLSTM.rolloutPair_zero]) (fun s _ hmem ↦ ?_) t ht
   rw [JordanLSTM.rollout_def, JordanLSTM.rolloutPair_succ]
   dsimp only
   rw [← JordanLSTM.rollout_def]
   exact hstep_close _ _ _ (hcell_bound xbar₀ y s) hmem
 
+/-- **Section 3 (`main.tex:275`) with Zero Initial Cell State `c₀ = 0` (`[0, 1]`-activation)**:
+holds for every (possibly discontinuous) `IsUnitActivationFunction σ`, including `Real.sigmoid`. -/
+theorem theorem_jlstm_zero_init_unit_universal_approx_compact {n m : ℕ} {σ : ℝ → ℝ}
+    (hσ : IsUnitActivationFunction σ)
+    {F : (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ)} (hF : Continuous F)
+    {K₀ : Set (Fin n → ℝ)} (hK₀ : IsCompact K₀)
+    {K_y : Set (Fin m → ℝ)} (hK_y : IsCompact K_y)
+    (T : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (hDim : ℕ) (net : JordanLSTM m hDim n),
+      ∀ xbar₀ ∈ K₀, ∀ y : ℕ → Fin m → ℝ, (∀ t, 1 ≤ t → t ≤ T → y t ∈ K_y) →
+        ∀ t ≤ T,
+          dist (estimatorRollout F xbar₀ (fun s ↦ y (s + 1)) t)
+            (net.rollout σ xbar₀ 0 y t) < ε := by
+  have hσ' : IsActivationFunction 0 1 σ := (isUnitActivationFunction_def σ).mp hσ
+  obtain ⟨_, _, hσ_bot, _⟩ := (isActivationFunction_def 0 1 σ).mp hσ'
+  refine theorem_jlstm_zero_init_universal_approx_compact zero_lt_one hσ'
+    (fun η hη ↦ ?_) hF hK₀ hK_y T hε
+  obtain ⟨r, hr⟩ := (Metric.tendsto_nhds.mp hσ_bot η hη).exists
+  exact ⟨r, by simpa [Real.dist_eq] using hr⟩
+
+/-- **Section 3 (`main.tex:275`) with Zero Initial Cell State `c₀ = 0` for Continuous `[a, b]`
+Activations (`a ≤ 0 ≤ b`)**: covers `Real.tanh` and every continuous zero-crossing activation. -/
+theorem theorem_jlstm_zero_init_continuous_universal_approx_compact {n m : ℕ} {a b : ℝ}
+    (hab : a < b) (ha : a ≤ 0) (hb : 0 ≤ b) {σ : ℝ → ℝ}
+    (hσ : IsActivationFunction a b σ) (hcont : Continuous σ)
+    {F : (Fin n → ℝ) × (Fin m → ℝ) → (Fin n → ℝ)} (hF : Continuous F)
+    {K₀ : Set (Fin n → ℝ)} (hK₀ : IsCompact K₀)
+    {K_y : Set (Fin m → ℝ)} (hK_y : IsCompact K_y)
+    (T : ℕ) {ε : ℝ} (hε : 0 < ε) :
+    ∃ (hDim : ℕ) (net : JordanLSTM m hDim n),
+      ∀ xbar₀ ∈ K₀, ∀ y : ℕ → Fin m → ℝ, (∀ t, 1 ≤ t → t ≤ T → y t ∈ K_y) →
+        ∀ t ≤ T,
+          dist (estimatorRollout F xbar₀ (fun s ↦ y (s + 1)) t)
+            (net.rollout σ xbar₀ 0 y t) < ε := by
+  obtain ⟨_, hσ_mono, hσ_bot, hσ_top⟩ := (isActivationFunction_def a b σ).mp hσ
+  refine theorem_jlstm_zero_init_universal_approx_compact hab hσ
+    (fun η hη ↦ ?_) hF hK₀ hK_y T hε
+  rcases ha.lt_or_eq with ha_lt | rfl
+  · rcases hb.lt_or_eq with hb_lt | rfl
+    · obtain ⟨r₁, hr₁⟩ := (hσ_bot.eventually (Iio_mem_nhds ha_lt)).exists
+      obtain ⟨r₂, hr₂⟩ := (hσ_top.eventually (Ioi_mem_nhds hb_lt)).exists
+      have hr₁₂ : r₁ ≤ r₂ := by
+        by_contra hlt
+        have hmono := hσ_mono (not_le.mp hlt).le
+        linarith
+      obtain ⟨r, -, hr0⟩ := intermediate_value_Icc hr₁₂ hcont.continuousOn
+        ⟨le_of_lt hr₁, le_of_lt hr₂⟩
+      exact ⟨r, by simpa [hr0] using hη⟩
+    · obtain ⟨r, hr⟩ := (Metric.tendsto_nhds.mp hσ_top η hη).exists
+      exact ⟨r, by simpa [Real.dist_eq] using hr⟩
+  · obtain ⟨r, hr⟩ := (Metric.tendsto_nhds.mp hσ_bot η hη).exists
+    exact ⟨r, by simpa [Real.dist_eq] using hr⟩
+
 end JLSTMUniversalApproximation
+
+attribute [nolint defsWithUnderscore]
+  jlstmEquilibriumCell JordanRNParam.toJordanLSTM
 
 end Papers.arxiv_2502_04518

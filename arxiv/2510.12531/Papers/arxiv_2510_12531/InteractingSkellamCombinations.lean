@@ -31,7 +31,8 @@ processes*, `arXiv:2510.12531v1`, lines 320–365) under standard Lean axioms:
   `interactingSkellamSubRate`, `IsInteractingSkellamProcess.isGeneralizedSkellamProcess_add`,
   `IsInteractingSkellamProcess.isGeneralizedSkellamProcess_sub`,
   `interactingSkellam_realLinComb_pgf_sub`, and `interactingSkellam_realLinComb_pgf_eval`.
-- **Proposition 2.1 (`(2.12)`, homogeneous compound Poisson)**: `interactingSkellamJumpLaw`,
+- **Proposition 2.1 (`(2.14)`–`(2.15)`, homogeneous compound Poisson)**:
+  `interactingSkellamJumpLaw`,
   `isProbabilityMeasure_interactingSkellamJumpLaw`,
   `interactingSkellamJumpLaw_real_singleton_step`,
   `interactingSkellam_hasLaw_sub_compoundPoissonMeasure`,
@@ -42,13 +43,13 @@ processes*, `arXiv:2510.12531v1`, lines 320–365) under standard Lean axioms:
 ## Source correspondence
 
 - Remark 2.4, lines 320–329.
-- Proposition 2.1 and Eq.
-  `(2.12)`, lines 337–365.
+- Proposition 2.1 and Eqs.
+  `(2.14)`–`(2.15)`, lines 337–365.
 
 ## Formalization Notes
 
-- Proposition 2.1 (`(2.12)`, lines 338–356): requires $0 < \bar{\lambda}$ to normalize weights,
-  and centers by $(n_1, n_2)$ when $(n_1, n_2) \ne (0, 0)$.
+- Proposition 2.1 (`(2.14)`–`(2.15)`, lines 338–356): requires $0 < \bar{\lambda}$ to normalize
+  weights, and centers by $(n_1, n_2)$ when $(n_1, n_2) \ne (0, 0)$.
 -/
 
 public section
@@ -418,11 +419,11 @@ theorem interactingSkellam_realLinComb_pgf_eval
 
 end Remark24
 
-/-! ### 2. Proposition 2.1: Homogeneous Compound Poisson Representation `(2.12)` -/
+/-! ### 2. Proposition 2.1: Homogeneous Compound Poisson Representation `(2.14)`–`(2.15)` -/
 
 section Proposition21
 
-/-- Discrete jump probability law on $\mathbb{Z} \times \mathbb{Z}$ from `(2.12)` for constant
+/-- Discrete jump probability law on $\mathbb{Z} \times \mathbb{Z}$ from `(2.15)` for constant
 rates with total rate $\bar{\lambda} > 0$. -/
 def interactingSkellamJumpLaw
     (lam₁ lam₂ mu₁ mu₂ delta₁ delta₂ eta₁₂ eta₂₁ : ℝ) : Measure (ℤ × ℤ) :=
@@ -476,7 +477,7 @@ theorem isProbabilityMeasure_interactingSkellamJumpLaw :
   exact h2.isProbabilityMeasure_sum_dirac h1
 
 include hlam₁ hlam₂ hmu₁ hmu₂ hdelta₁ hdelta₂ heta₁₂ heta₂₁ hbar in
-/-- Exact singleton mass of each jump direction in `(2.12)` under `interactingSkellamJumpLaw`. -/
+/-- Exact singleton mass of each jump direction in `(2.15)` under `interactingSkellamJumpLaw`. -/
 theorem interactingSkellamJumpLaw_real_singleton_step (j : Fin 8) :
     (interactingSkellamJumpLaw lam₁ lam₂ mu₁ mu₂ delta₁ delta₂ eta₁₂ eta₂₁).real
         {interactingSkellamStep j} =
@@ -536,8 +537,8 @@ private lemma complexPGF_compoundPoissonMeasure (r : ℝ≥0) (μ : Measure (ℤ
   congr 1; push_cast; ring
 
 include hlam₁ hlam₂ hmu₁ hmu₂ hdelta₁ hdelta₂ heta₁₂ heta₂₁ hbar in
-/-- **Increment compound Poisson law (Proposition 2.1, `(2.12)`)**: for a homogeneous interacting
-Skellam process with constant nonnegative rates and $\bar{\lambda} > 0$, each increment
+/-- **Increment compound Poisson law (Proposition 2.1, `(2.14)`–`(2.15)`)**: for a homogeneous
+interacting Skellam process with constant nonnegative rates and $\bar{\lambda} > 0$, each increment
 $(N_1(t) - N_1(s), N_2(t) - N_2(s))$ ($0 \le s \le t$) has law
 `TauCeti.Probability.compoundPoissonMeasure (barLam * (t - s)).toNNReal jumpLaw`. -/
 theorem interactingSkellam_hasLaw_sub_compoundPoissonMeasure
@@ -630,8 +631,8 @@ theorem interactingSkellam_hasLaw_sub_compoundPoissonMeasure
   exact ⟨hm_pair.aemeasurable, by simpa [Function.comp_def] using hid2.map_eq⟩
 
 include hlam₁ hlam₂ hmu₁ hmu₂ hdelta₁ hdelta₂ heta₁₂ heta₂₁ hbar in
-/-- **Marginal compound Poisson law (`(2.12)`)**: for a homogeneous interacting Skellam process
-with $\bar{\lambda} > 0$, $(N_1(t) - n_1, N_2(t) - n_2)$ has law
+/-- **Marginal compound Poisson law (`(2.14)`–`(2.15)`)**: for a homogeneous interacting Skellam
+process with $\bar{\lambda} > 0$, $(N_1(t) - n_1, N_2(t) - n_2)$ has law
 `TauCeti.Probability.compoundPoissonMeasure (barLam * t).toNNReal jumpLaw`. -/
 theorem interactingSkellam_hasLaw_compoundPoissonMeasure
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {N₁ N₂ : ℝ → Ω → ℤ} {n₁ n₂ : ℤ}
@@ -650,8 +651,8 @@ theorem interactingSkellam_hasLaw_compoundPoissonMeasure
   exact h.congr (by filter_upwards [proc_zero hproc] with ω ⟨h1, h2⟩; simp [h1, h2])
 
 include hlam₁ hlam₂ hmu₁ hmu₂ hdelta₁ hdelta₂ heta₁₂ heta₂₁ hbar in
-/-- **Proposition 2.1 (`(2.12)`, `coppiaSkellamPoissonComposto`)**: for any homogeneous Poisson
-process `N` of rate $\bar{\lambda} > 0$ and i.i.d. sequence `Z` with law
+/-- **Proposition 2.1 (`(2.14)`–`(2.15)`, `coppiaSkellamPoissonComposto`)**: for any homogeneous
+Poisson process `N` of rate $\bar{\lambda} > 0$ and i.i.d. sequence `Z` with law
 `interactingSkellamJumpLaw ...` independent of `N t`, $(N_1(t) - n_1, N_2(t) - n_2)$ equals
 $\sum_{k=0}^{N(t)-1} Z_k$ in distribution (and $(N_1(t), N_2(t))$ itself when $n_1 = n_2 = 0$). -/
 theorem interactingSkellam_identDistrib_compoundPoissonSum
@@ -681,7 +682,7 @@ theorem interactingSkellam_identDistrib_compoundPoissonSum
   refine ⟨hid, fun hn₁ hn₂ ↦ by simpa [hn₁, hn₂] using hid⟩
 
 include hlam₁ hlam₂ hmu₁ hmu₂ hdelta₁ hdelta₂ heta₁₂ heta₂₁ hbar in
-/-- Concrete product-space witness `(Ω', P', N, Z)` for Proposition 2.1 (`(2.12)`). -/
+/-- Concrete product-space witness `(Ω', P', N, Z)` for Proposition 2.1 (`(2.14)`–`(2.15)`). -/
 theorem exists_compoundPoisson_interactingSkellam_witness :
     ∃ (Ω' : Type) (_ : MeasurableSpace Ω') (P' : Measure Ω') (N : ℝ → Ω' → ℕ)
       (Z : ℕ → Ω' → ℤ × ℤ),

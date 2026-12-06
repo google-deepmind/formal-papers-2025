@@ -42,16 +42,16 @@ Sharp Input-Output Analysis of Nonlinear Systems under Adversarial Attacks* (`ar
 ## Source correspondence
 
 In `example_paper.tex` (`arXiv:2505.11688v3`):
-- `Lemma \ref{separation}`, `\eqref{expansion2}`, `\eqref{difference}`, `\eqref{xt}` (Section 2
-  Step 2 and Appendix C): `cleanOutput`, `disturbanceResidual`, `pastStateResidual`,
+- `Lemma 2.3`, `Eq. (30)`, `Eq. (31)` (Section 2 Step 2 and Appendix C): `cleanOutput`,
+  `disturbanceResidual`, `pastStateResidual`,
   `norm_disturbedOutput_sub_cleanOutput_le`, `disturbedOutput_eq_cleanOutput_add_residuals`,
   `norm_disturbanceResidual_le`, `norm_pastStateResidual_le`,
   `disturbanceResidual_eq_zero_of_window_zero`, `exists_output_separation`.
-- `\eqref{67}`, `\eqref{termxwu}` (Appendix D, deterministic step of `Lemma \ref{normmax}`):
+- Rollout norm and sum bounds (Appendix D, deterministic step of `Lemma D.9`):
   `norm_disturbedRollout_le`, `sum_norm_disturbedRollout_le`,
   `sum_norm_disturbedRollout_le_of_one_le`.
-- `\eqref{expansion3}`, `\eqref{relationshipphi}` (Section 2 Steps 3–4): `inputWindow`,
-  `norm_inputWindow_sq`, `norm_inputWindow_le_sum`, `basisMap`, `approxError`,
+- `Eq. (7)`, `Eq. (8)` and the finite-memory basis decomposition (Section 2 Steps 3–4):
+  `inputWindow`, `norm_inputWindow_sq`, `norm_inputWindow_le_sum`, `basisMap`, `approxError`,
   `cleanOutput_eq_linear_basisMap_add_approxError`,
   `disturbedOutput_eq_linear_basisMap_add_residuals`.
 -/

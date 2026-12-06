@@ -53,21 +53,23 @@ intervals through power series convergence"* (`arXiv:2510.12568`), under standar
 ## Source correspondence
 
 * Section 2 of `main.tex`:
-  - Power series method `P_ρ` (`\lim_{0 < y \to R^-} \rho(y)^{-1} \sum x_m \rho_m y^m`):
+  - Power series method `P_ρ` (`main.tex:120-130`):
     `PowerSeriesMethod`, `PowerSeriesMethod.eval`, `PowerSeriesMethod.leftFilter`,
     `PowerSeriesMethod.IsConvergentTo`.
-  - Boos regularity theorem: `PowerSeriesMethod.IsRegular`, `PowerSeriesMethod.isRegular_iff`.
-  - Abel convergence: `abelMethod`, `abelMethod_eval`, `abelMethod_isRegular`,
+  - Boos regularity theorem (Theorem 1, `main.tex:134-140`):
+    `PowerSeriesMethod.IsRegular`, `PowerSeriesMethod.isRegular_iff`.
+  - Abel convergence (`main.tex:152-162`): `abelMethod`, `abelMethod_eval`, `abelMethod_isRegular`,
     `abelMethod_isConvergentTo_iff`.
-  - Borel convergence: `borelMethod`, `borelMethod_eval`, `borelMethod_isRegular`,
-    `borelMethod_isConvergentTo_iff`.
+  - Borel convergence (`main.tex:164-174`): `borelMethod`, `borelMethod_eval`,
+    `borelMethod_isRegular`, `borelMethod_isConvergentTo_iff`.
 
 ## Formalization Notes
 
-None.
+* In Section 2 (`main.tex:166-168`), the summability display for Borel convergence omits `1 / m!`,
+  whereas `main.tex:171` and `borelMethod_isConvergentTo_iff` include `(m ! : ℝ)⁻¹`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset
 
@@ -94,10 +96,12 @@ structure PowerSeriesMethod where
   summable_on :
     ∀ {y : ℝ}, 0 ≤ y → ENNReal.ofReal y < radius → Summable (fun m : ℕ ↦ coeff m * y ^ m)
 
+attribute [nolint defsWithUnderscore] PowerSeriesMethod.coeff PowerSeriesMethod.radius
+
 namespace PowerSeriesMethod
 
 /-- Evaluating the generating power series `∑' m, P.coeff m * y ^ m` at `y`. -/
-noncomputable def eval (P : PowerSeriesMethod) (y : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def eval (P : PowerSeriesMethod) (y : ℝ) : ℝ :=
   ∑' m : ℕ, P.coeff m * y ^ m
 
 /-- Definitional unfolding of `PowerSeriesMethod.eval`. -/
@@ -173,6 +177,7 @@ theorem norm_tsum_smul_le_mul_eval {E : Type*} [NormedAddCommGroup E] [NormedSpa
     _ = C * P.eval y := by rw [tsum_mul_left, eval_def]
 
 /-- The filter representing `0 < y → R⁻` on `ℝ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def leftFilter (P : PowerSeriesMethod) : Filter ℝ :=
   Filter.comap ENNReal.ofReal (𝓝[<] P.radius) ⊓ Filter.principal (Set.Ioi 0)
 
@@ -247,13 +252,15 @@ instance leftFilter_neBot (P : PowerSeriesMethod) : P.leftFilter.NeBot := by
 
 /-- Eventually along `P.leftFilter`, `0 < y`. -/
 theorem eventually_pos_leftFilter (P : PowerSeriesMethod) :
-    ∀ᶠ y : ℝ in P.leftFilter, 0 < y :=
-  Filter.mem_inf_of_right (Filter.mem_principal_self (Set.Ioi 0))
+    ∀ᶠ y : ℝ in P.leftFilter, 0 < y := by
+  rw [P.leftFilter_def]
+  exact Filter.mem_inf_of_right (Filter.mem_principal_self (Set.Ioi 0))
 
 /-- Eventually along `P.leftFilter`, `ENNReal.ofReal y < P.radius`. -/
 theorem eventually_ofReal_lt_leftFilter (P : PowerSeriesMethod) :
-    ∀ᶠ y : ℝ in P.leftFilter, ENNReal.ofReal y < P.radius :=
-  Filter.mem_inf_of_left (Filter.preimage_mem_comap self_mem_nhdsWithin)
+    ∀ᶠ y : ℝ in P.leftFilter, ENNReal.ofReal y < P.radius := by
+  rw [P.leftFilter_def]
+  exact Filter.mem_inf_of_left (Filter.preimage_mem_comap self_mem_nhdsWithin)
 
 /-- Eventually along `P.leftFilter`, `0 < y` and `ENNReal.ofReal y < P.radius`. -/
 theorem eventually_mem_Ioo_leftFilter (P : PowerSeriesMethod) :
@@ -274,6 +281,7 @@ theorem eventually_gt_leftFilter (P : PowerSeriesMethod) {r : ℝ}
     exact nhdsWithin_le_nhds (Ioi_mem_nhds hr_lt)
 
 /-- Convergence of a real sequence `x` to `L` in the sense of the power series method `P`. -/
+@[expose, nolint defsWithUnderscore]
 def IsConvergentTo (P : PowerSeriesMethod) (x : ℕ → ℝ) (L : ℝ) : Prop :=
   (∀ y : ℝ, 0 < y → ENNReal.ofReal y < P.radius →
     Summable (fun m : ℕ ↦ x m * P.coeff m * y ^ m)) ∧
@@ -286,12 +294,12 @@ theorem isConvergentTo_def (P : PowerSeriesMethod) (x : ℕ → ℝ) (L : ℝ) :
       (∀ y : ℝ, 0 < y → ENNReal.ofReal y < P.radius →
         Summable (fun m : ℕ ↦ x m * P.coeff m * y ^ m)) ∧
       Tendsto (fun y : ℝ ↦ (P.eval y)⁻¹ * ∑' m : ℕ, x m * P.coeff m * y ^ m)
-        P.leftFilter (𝓝 L) :=
-  Iff.rfl
+        P.leftFilter (𝓝 L) := by rfl
 
 /-- Uniqueness of `P`-limits for a sequence `x`. -/
 theorem isConvergentTo_unique (P : PowerSeriesMethod) {x : ℕ → ℝ} {L₁ L₂ : ℝ}
     (h₁ : P.IsConvergentTo x L₁) (h₂ : P.IsConvergentTo x L₂) : L₁ = L₂ :=
+  have _ := P.leftFilter_neBot
   tendsto_nhds_unique h₁.2 h₂.2
 
 /-- Any constant sequence `m ↦ c` is `P`-convergent to `c`. -/
@@ -343,13 +351,12 @@ theorem isConvergentTo_sub (P : PowerSeriesMethod) {x₁ x₂ : ℕ → ℝ} {L�
 
 /-- A power series method `P` is regular if every convergent real sequence `x` with limit `L`
 is `P`-convergent to `L`. -/
-def IsRegular (P : PowerSeriesMethod) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsRegular (P : PowerSeriesMethod) : Prop :=
   ∀ x : ℕ → ℝ, ∀ L : ℝ, Tendsto x atTop (𝓝 L) → P.IsConvergentTo x L
 
 /-- Definitional unfolding of `PowerSeriesMethod.IsRegular`. -/
 theorem isRegular_def (P : PowerSeriesMethod) :
-    P.IsRegular ↔ ∀ x : ℕ → ℝ, ∀ L : ℝ, Tendsto x atTop (𝓝 L) → P.IsConvergentTo x L :=
-  Iff.rfl
+    P.IsRegular ↔ ∀ x : ℕ → ℝ, ∀ L : ℝ, Tendsto x atTop (𝓝 L) → P.IsConvergentTo x L := by rfl
 
 /-- **Boos's regularity theorem**: a power series method `P` is regular if and only if for every
 `m : ℕ`, `P.coeff m * y ^ m / P.eval y → 0` as `0 < y → R⁻`. -/
@@ -511,7 +518,7 @@ end PowerSeriesMethod
 /-! ### Abel and Borel Power Series Methods -/
 
 /-- The Abel power series method (`ρ_m = 1`, `R = 1`). -/
-noncomputable def abelMethod : PowerSeriesMethod where
+@[expose, nolint defsWithUnderscore] noncomputable def abelMethod : PowerSeriesMethod where
   coeff _ := 1
   radius := 1
   radius_pos := zero_lt_one
@@ -579,7 +586,7 @@ theorem abelMethod_isConvergentTo_iff (x : ℕ → ℝ) (L : ℝ) :
   exact and_congr hsum_iff htend_iff
 
 /-- The Borel power series method (`ρ_m = (m!)⁻¹`, `R = ∞`). -/
-noncomputable def borelMethod : PowerSeriesMethod where
+@[expose, nolint defsWithUnderscore] noncomputable def borelMethod : PowerSeriesMethod where
   coeff m := (m ! : ℝ)⁻¹
   radius := ⊤
   radius_pos := bot_lt_top
@@ -625,7 +632,7 @@ theorem borelMethod_isConvergentTo_iff (x : ℕ → ℝ) (L : ℝ) :
 
 /-- A nonnegative sequence with sparse polynomial-exponential spikes at `4^k` (`k ≥ 1`) that is
 strongly Abel convergent to `1` but unbounded under the Borel transform. -/
-noncomputable def nonBorelAbelSeq (m : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def nonBorelAbelSeq (m : ℕ) : ℝ :=
   if 1 < m ∧ m = 4 ^ Nat.log 4 m then 1 + (3 : ℝ) ^ Nat.log 4 m else 1
 
 /-- Lower bound `1 ≤ nonBorelAbelSeq m`. -/

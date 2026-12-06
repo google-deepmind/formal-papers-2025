@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # The Power-Sum Expansion of Signed Elementary Polysymmetric Functions
 
 Formalizes Section 3.5 (`ssec:E-P`, `prop:E-P`, `psymTM_draft7.tex` lines 823–881) of
-`arXiv:2510.12723` inside `namespace Papers.«arxiv-2510.12723»` under standard Lean axioms,
+`arXiv:2510.12723v1` inside `namespace Papers.arxiv_2510_12723` under standard Lean axioms,
 building on `EInPState.lean`.
 -/
 
@@ -542,7 +542,7 @@ private theorem epStep_fixed_iff {d : ℕ} (s : EpState d) :
 /-! ### Public Involution `epInv` and Fixed-Point Bijection -/
 
 /-- Sign-reversing involution `ψ` on `(α : Composition d) × KAlpha α × MarkedPRBT (α^1)`
-from Section 3.5 (`ssec:E-P`) of `arXiv:2510.12723`, splitting or merging at the last repeated
+from Section 3.5 (`ssec:E-P`) of `arXiv:2510.12723v1`, splitting or merging at the last repeated
 bar in scanning order while preserving monomial weight and changing `α.length` by `±1`. -/
 def epInv (d : ℕ)
     (q : Σ α : Composition d, KAlpha α × MarkedPRBT (PolyComp.ofComposition α)) :
@@ -754,7 +754,7 @@ theorem factorial_smul_evalBlock_EGen_eq_sum_squarefree_PGen (R : Type*) [CommRi
         ((-1 : R) ^ δ.1.length *
           (Fintype.card (KAlpha ((PolyComp.squarefreeEquiv (b.deg : ℕ)).symm δ)) : R)) •
           evalComp (PGen R) (δ.1.adams b.mult) := by
-  rw [evalBlock_def, ← map_smul, EGen_factorial_eq_sum_squarefree_PGen, map_sum]
+  rw [evalBlock_def (EGen R) b, ← map_smul, EGen_factorial_eq_sum_squarefree_PGen R b.deg, map_sum]
   refine Finset.sum_congr rfl fun δ _ ↦ ?_; rw [map_smul, evalComp_adams]
 
 /-- **Proposition (`prop:E-P`, Adams-scaled rational form)** for `adamsHom r (EGen R d)`. -/

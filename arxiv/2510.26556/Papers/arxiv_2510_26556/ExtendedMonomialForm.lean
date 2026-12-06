@@ -39,7 +39,7 @@ Formalizes **Theorem 2.5** (`thm:he`, Equation 2.2 `eq:matts_theorem`) and **Exa
   $f(x_1, x_2, x_3, x_4) = x_1 \vee \bar{x}_2 \vee (x_3 \oplus x_4)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_26556
 
@@ -375,11 +375,11 @@ theorem extendedMonomialForm_essentialVars_partition {n : ℕ} {f : (Fin n → B
 
 /-- **Example 2.7** (`main.tex:225-227`): The $4$-variable Boolean function
 $f(x_1, x_2, x_3, x_4) = x_1 \vee \bar{x}_2 \vee (x_3 \oplus x_4)$. -/
-def example27Fun (x : Fin 4 → Bool) : Bool :=
+@[expose, nolint defsWithUnderscore] def example27Fun (x : Fin 4 → Bool) : Bool :=
   x 0 || !x 1 || (x 2 != x 3)
 
 /-- The first canalizing layer $M_1 = (x_1 + 1)(x_2 + 0)$ of `example27Fun`. -/
-def example27Layer : CanalizingLayer 4 where
+@[expose, nolint defsWithUnderscore] def example27Layer : CanalizingLayer 4 where
   vars := {0, 1}
   shift := fun j ↦ if j = 0 then 1 else 0
   nonempty := ⟨0, by simp⟩
@@ -388,7 +388,7 @@ def example27Layer : CanalizingLayer 4 where
 
 /-- The core polynomial $p_C(x) = x_3 \oplus x_4 \oplus 1$ in the extended monomial form
 $f(x) = M_1(x) p_C(x) + 1$ of `example27Fun`. -/
-def example27Core (x : Fin 4 → Bool) : Bool :=
+@[expose, nolint defsWithUnderscore] def example27Core (x : Fin 4 → Bool) : Bool :=
   !(x 2 != x 3)
 
 /-- **Example 2.7**: `example27Fun` is non-degenerate (essential in all four variables). -/

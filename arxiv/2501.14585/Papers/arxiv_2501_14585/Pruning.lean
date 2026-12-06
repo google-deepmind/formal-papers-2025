@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Derek Egolf, Stavros Tripakis,
    "Accelerating Protocol Synthesis and Detecting Unrealizability with Interpretation
-   Reduction", arXiv:2501.14585, https://arxiv.org/abs/2501.14585. Original paper copyright (c)
+   Reduction", arXiv:2501.14585v1, https://arxiv.org/abs/2501.14585. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ This module formalizes the pruning-constraint syntax, semantics, interpretation 
 (`interp`), parametric gadgets (`χ_move`, `χ_disable`, `χ_enable`), counterexample
 generalization (`π_safe`, `π_dead`, `π_live`, `π_stut`, `π_stut_alt`, and `Generalize`),
 exactness, and all pruning theorems from Section 4, Section 5 (`lem:interp-equiv`), and
-Appendix A (`lem:pruning-stut-alt`) of `arXiv:2501.14585`.
+Appendix A (`lem:pruning-stut-alt`) of `arXiv:2501.14585v1`.
 
 ## Main definitions
 
@@ -44,7 +44,7 @@ Appendix A (`lem:pruning-stut-alt`) of `arXiv:2501.14585`.
 - `pruning_stut`: Lemma 4 (`lem:pruning-stut`, `main.tex:739-746`).
 - `generalize_forward`: Theorem 1 (`thm:pruning-forward`, `main.tex:752-759`).
 - `generalize_backward`: Theorem 2 (`thm:pruning-backward`, `main.tex:771-780`).
-- `satisfies_piStutAlt_iff` and `piStutAlt_isExact`: Appendix Lemma A.1 (`lem:pruning-stut-alt`,
+- `satisfies_piStutAlt_iff` and `piStutAlt_isExact`: Lemma 8 (Appendix A, `lem:pruning-stut-alt`,
   `main.tex:1479-1485`, with `χ_deadlocked` repaired to quantify over can-enable actions).
 -/
 
@@ -283,7 +283,7 @@ theorem mem_preHolesOf_iff
     (S : ProtocolSketch Var Act DataSrt DataVal Op)
     [Fintype S.PreHole] (a : Act) (h : S.PreHole) :
     h ∈ preHolesOf S a ↔ S.preAction h = a :=
-  mem_filterList_iff _ h
+  mem_filterList_iff (fun h' ↦ S.preAction h' = a) h
 
 /-- List of all post-holes belonging to action `a`. -/
 noncomputable def postHolesOf
@@ -296,7 +296,7 @@ theorem mem_postHolesOf_iff
     (S : ProtocolSketch Var Act DataSrt DataVal Op)
     [Fintype Act] [Fintype Var] (a : Act) (h : S.PostHole) :
     h ∈ postHolesOf S a ↔ h.action = a :=
-  mem_filterList_iff _ h
+  mem_filterList_iff (fun (h' : S.PostHole) ↦ h'.action = a) h
 
 /-- List of all can-enable actions at state `s` (`Acts_dead`, `main.tex:655-657`). -/
 noncomputable def canEnableActs
@@ -309,7 +309,7 @@ theorem mem_canEnableActs_iff
     (S : ProtocolSketch Var Act DataSrt DataVal Op)
     [Fintype Act] (s : S.State) (a : Act) :
     a ∈ canEnableActs S s ↔ S.CanEnable a s :=
-  mem_filterList_iff _ a
+  mem_filterList_iff (fun a' ↦ S.CanEnable a' s) a
 
 /-- The `χ_move(Acts, Ξ, e)` gadget (`main.tex:614-615`): some action in `acts`, state in
 `states`, and post-hole of that action evaluates differently from `e`. -/
@@ -424,29 +424,31 @@ noncomputable def weakLoopActs
   filterList (fun a ↦
     S.fairness a = .weak ∧ a ∉ L.loopActions ∧ ∀ s ∈ L.cycleStates, S.CanEnable a s)
 
-/-- Strongly fair actions not taken in the loop of `L` that are can-enable at state `s`
+/-- Strongly fair, disabled, can-enable actions not taken in the loop of `L` at state `s`
 (repaired `Acts_strong^(s)` excluding actions taken in the loop; see `main.tex:564-565`,
 `677-679`). -/
 noncomputable def strongLoopActsAt
-    (S : ProtocolSketch Var Act DataSrt DataVal Op)
-    [Fintype Act] (L : Lasso S.State Act) (s : S.State) : List Act :=
-  filterList (fun a ↦ S.fairness a = .strong ∧ a ∉ L.loopActions ∧ S.CanEnable a s)
+    {S : ProtocolSketch Var Act DataSrt DataVal Op}
+    [Fintype Act] (L : Lasso S.State Act) (e : Completion S) (s : S.State) : List Act :=
+  filterList (fun a ↦
+    S.fairness a = .strong ∧ a ∉ L.loopActions ∧ s ∉ e.toProtocol.enabled a ∧ S.CanEnable a s)
 
 /-- Literal prose version of `Acts_strong^(s)` from `main.tex:678-679` ("strongly fair,
 disabled, can-enable actions in `S` at state `s`", omitting `a ∉ L.loopActions`).
-Retained solely to prove the Case-1 discrepancy counterexample in `Witnesses.lean`. -/
+Retained solely to prove the literal-prose counterexample in `Witnesses.lean`. -/
 noncomputable def strongLoopActsAtLiteral
     {S : ProtocolSketch Var Act DataSrt DataVal Op}
     [Fintype Act] (e : Completion S) (s : S.State) : List Act :=
-  filterList (fun a ↦ S.fairness a = .strong ∧ ¬ e.toProtocol.enabled a s ∧ S.CanEnable a s)
+  filterList (fun a ↦ S.fairness a = .strong ∧ s ∉ e.toProtocol.enabled a ∧ S.CanEnable a s)
 
 /-- Membership characterization for `strongLoopActsAtLiteral`. -/
 theorem mem_strongLoopActsAtLiteral_iff
     {S : ProtocolSketch Var Act DataSrt DataVal Op}
     [Fintype Act] (e : Completion S) (s : S.State) (a : Act) :
     a ∈ strongLoopActsAtLiteral e s ↔
-      S.fairness a = .strong ∧ ¬ e.toProtocol.enabled a s ∧ S.CanEnable a s :=
-  mem_filterList_iff _ a
+      S.fairness a = .strong ∧ s ∉ e.toProtocol.enabled a ∧ S.CanEnable a s :=
+  mem_filterList_iff
+    (fun a' ↦ S.fairness a' = .strong ∧ s ∉ e.toProtocol.enabled a' ∧ S.CanEnable a' s) a
 
 /-- Liveness pruning constraint `π_live(L, e, S)` (`main.tex:672-679`, with the sharp repair
 requiring actions in `Acts_strong^(s)` and `Acts_weak` not to be taken in the loop). -/
@@ -457,7 +459,7 @@ noncomputable def piLive
   .or (piSafe L.run e)
     (.or (chiEnable (weakLoopActs S L) L.cycleStateList)
       (PruningConstraint.any (L.cycleStateList.map fun s ↦
-        chiEnable (strongLoopActsAt S L s) [s])))
+        chiEnable (strongLoopActsAt L e s) [s])))
 
 /-- Literal `main.tex:678` variant of `π_live` using `strongLoopActsAtLiteral` (without
 excluding actions taken in the loop). Disproved to be exact in `Witnesses.lean`. -/
@@ -486,14 +488,14 @@ theorem satisfies_piLiveLiteral_iff
 noncomputable def enabledFairActs
     {S : ProtocolSketch Var Act DataSrt DataVal Op}
     [Fintype Act] (e : Completion S) (s : S.State) : List Act :=
-  filterList (fun a ↦ (S.fairness a).isFair = true ∧ e.toProtocol.enabled a s)
+  filterList (fun a ↦ (S.fairness a).isFair = true ∧ s ∈ e.toProtocol.enabled a)
 
 /-- Fair, disabled, can-enable actions in `e` at `s` (`Acts_disabled`, `main.tex:691-692`). -/
 noncomputable def disabledFairActs
     {S : ProtocolSketch Var Act DataSrt DataVal Op}
     [Fintype Act] (e : Completion S) (s : S.State) : List Act :=
   filterList (fun a ↦
-    (S.fairness a).isFair = true ∧ ¬ e.toProtocol.enabled a s ∧ S.CanEnable a s)
+    (S.fairness a).isFair = true ∧ s ∉ e.toProtocol.enabled a ∧ S.CanEnable a s)
 
 /-- Stuttering pruning constraint `π_stut(r, e, S)` (`main.tex:687-692`). -/
 noncomputable def piStut
@@ -524,7 +526,8 @@ theorem mem_fairStateNeqActs_iff
     [Fintype Act] (s : S.State) (a : Act) :
     a ∈ fairStateNeqActs S s ↔
       (S.fairness a).isFair = true ∧ S.CanEnable a s ∧ ¬ S.IsStateEquiv a s :=
-  mem_filterList_iff _ a
+  mem_filterList_iff
+    (fun a' ↦ (S.fairness a').isFair = true ∧ S.CanEnable a' s ∧ ¬ S.IsStateEquiv a' s) a
 
 /-- The `χ_unstut` gadget (`main.tex:1437-1441`): some fair can-enable `s`-equivalent action
 is enabled at `s` and changes some post-hole variable away from `s[h.var]`. -/
@@ -601,7 +604,13 @@ theorem satisfies_piStutAltLiteral_iff
       (chiEnable (fairStateNeqActs S r.lastState) [r.lastState]).Satisfies e₂ ∨
       (chiUnstut S r.lastState).Satisfies e₂ ∨
       (chiDeadlockedLiteral S r.lastState).Satisfies e₂ := by
-  simp only [piStutAltLiteral, PruningConstraint.satisfies_or]
+  have hdef :
+      piStutAltLiteral r e₁ =
+        .or (piSafe r e₁)
+          (.or (chiEnable (fairStateNeqActs S r.lastState) [r.lastState])
+            (.or (chiUnstut S r.lastState) (chiDeadlockedLiteral S r.lastState))) := rfl
+  rw [hdef]
+  simp only [PruningConstraint.satisfies_or]
 
 /-- Satisfaction characterization for `chiUnstut`. -/
 theorem satisfies_chiUnstut_iff
@@ -612,6 +621,7 @@ theorem satisfies_chiUnstut_iff
       ∃ a ∈ fairStateEquivActs S s,
         (∀ h : S.PreHole, S.preAction h = a → e.evalHole (.pre h) s ≠ ULift.up false) ∧
         (∃ h : S.PostHole, h.action = a ∧ e.evalHole (.post h) s ≠ s h.var) := by
+  cases e
   simp only [chiUnstut, PruningConstraint.satisfies_any_map_iff, PruningConstraint.satisfies_and,
     PruningConstraint.satisfies_all_map_iff, mem_preHolesOf_iff, mem_postHolesOf_iff]
   rfl
@@ -685,7 +695,7 @@ theorem satisfies_piSafe_iff_not_isRun
     (piSafe r e₁).Satisfies e₂ ↔ ¬ e₂.toProtocol.IsRun r := by
   obtain ⟨hinit₁, htr₁⟩ := (e₁.toProtocol.isRun_iff r).mp hrun₁
   rw [e₂.toProtocol.isRun_iff r]
-  have hinit₂ : e₂.toProtocol.init r.startState := by simpa using hinit₁
+  have hinit₂ : r.startState ∈ e₂.toProtocol.init := by simpa using hinit₁
   simp only [piSafe, PruningConstraint.satisfies_any_map_iff, List.mem_finRange, true_and,
     PruningConstraint.satisfies_or, satisfies_chiMove_iff, satisfies_chiDisable_iff,
     List.mem_singleton]
@@ -713,7 +723,8 @@ theorem satisfies_piSafe_iff_not_isRun
     refine ⟨i, ?_⟩
     have htr₁_i := htr₁ i.1 i.2
     rw [Protocol.toLTS_tr_iff] at htr₁_i hnotTr
-    by_cases hen₂ : e₂.toProtocol.enabled (r.actionAt i.1 i.2) (r.stateAt i.1 (Nat.le_of_lt i.2))
+    by_cases hen₂ :
+        r.stateAt i.1 (Nat.le_of_lt i.2) ∈ e₂.toProtocol.enabled (r.actionAt i.1 i.2)
     · left
       have hneqState :
           r.stateAt (i.1 + 1) i.2 ≠
@@ -828,7 +839,7 @@ theorem satisfies_piLive_iff
     {Φ : ProtocolProperty S.State} {L : Lasso S.State Act} {e₁ : Completion S}
     (hcex₁ : e₁.toProtocol.IsLivenessCex Φ L) (e₂ : Completion S) :
     (piLive L e₁).Satisfies e₂ ↔ ¬ e₂.toProtocol.IsLivenessCex Φ L := by
-  have ⟨hrun₁, _, hnotLive⟩ := (e₁.toProtocol.isLivenessCex_iff Φ L).mp hcex₁
+  have ⟨hrun₁, hunfair₁, hnotLive⟩ := (e₁.toProtocol.isLivenessCex_iff Φ L).mp hcex₁
   have hweak : (chiEnable (weakLoopActs S L) L.cycleStateList).Satisfies e₂ ↔
       e₂.toProtocol.IsWeaklyFairCycle L := by
     rw [satisfies_chiEnable_iff, e₂.toProtocol.isWeaklyFairCycle_iff L]
@@ -847,19 +858,23 @@ theorem satisfies_piLive_iff
         (henAll s ((L.mem_cycleStateList_iff s).mp hs))).2
   have hstrong :
       (PruningConstraint.any (L.cycleStateList.map fun s ↦
-        chiEnable (strongLoopActsAt S L s) [s])).Satisfies e₂ ↔
+        chiEnable (strongLoopActsAt L e₁ s) [s])).Satisfies e₂ ↔
       e₂.toProtocol.IsStronglyFairCycle L := by
     rw [PruningConstraint.satisfies_any_map_iff, e₂.toProtocol.isStronglyFairCycle_iff L]
     simp only [satisfies_chiEnable_iff, Completion.toProtocol_fairness]
     constructor
     · rintro ⟨s, hs, a, ha, hall⟩
-      obtain ⟨hfair, hnotAct, hcan⟩ := (mem_filterList_iff _ a).mp ha
+      obtain ⟨hfair, hnotAct, _, hcan⟩ := (mem_filterList_iff _ a).mp ha
       refine ⟨a, hfair, hnotAct, s, (L.mem_cycleStateList_iff s).mp hs, ?_⟩
       exact (e₂.toProtocol_enabled_iff a s).mpr ⟨hcan, hall s (List.mem_singleton_self s)⟩
     · rintro ⟨a, hfair, hnotAct, s, hs, hen⟩
       obtain ⟨hcan, hall⟩ := (e₂.toProtocol_enabled_iff a s).mp hen
+      have hdis₁ : s ∉ e₁.toProtocol.enabled a := fun hen₁ ↦
+        ((e₁.toProtocol.isUnfairCycle_iff L).mp hunfair₁).1
+          ((e₁.toProtocol.isStronglyFairCycle_iff L).mpr
+            ⟨a, (e₁.toProtocol_fairness a).trans hfair, hnotAct, s, hs, hen₁⟩)
       refine ⟨s, (L.mem_cycleStateList_iff s).mpr hs,
-        a, (mem_filterList_iff _ a).mpr ⟨hfair, hnotAct, hcan⟩, fun s' hs' ↦ ?_⟩
+        a, (mem_filterList_iff _ a).mpr ⟨hfair, hnotAct, hdis₁, hcan⟩, fun s' hs' ↦ ?_⟩
       rw [List.mem_singleton.mp hs']
       exact hall
   rw [e₂.toProtocol.isLivenessCex_iff Φ L, e₂.toProtocol.isUnfairCycle_iff L]
@@ -916,7 +931,7 @@ theorem pruning_stut
         refine ⟨hrun₂, ?_, hnotLive₁, hdead₂⟩
         intro a hfair hen₂
         have hfairS : (S.fairness a).isFair = true := by simpa using hfair
-        have hen₁ : e₁.toProtocol.enabled a r.lastState := by
+        have hen₁ : r.lastState ∈ e₁.toProtocol.enabled a := by
           by_contra hdis₁
           have hcan := ((e₂.toProtocol_enabled_iff a r.lastState).mp hen₂).1
           apply hnoEnable
@@ -1042,7 +1057,7 @@ private theorem satisfies_chiDeadlocked_iff
     obtain ⟨h, hact, hne⟩ := hex
     exact ⟨h, hact, fun ht ↦ hne (congrArg ULift.down ht)⟩
 
-/-- **Appendix Lemma A.1** (`lem:pruning-stut-alt`, `main.tex:1479-1485`, with `χ_deadlocked`
+/-- **Lemma 8 (Appendix A)** (`lem:pruning-stut-alt`, `main.tex:1479-1485`, with `χ_deadlocked`
 repaired to quantify over can-enable actions):
 If `r` is a stuttering counterexample of `e₁`, then for every completion `e₂`,
 `e₂ ⊨ π_stut_alt(r, e₁, S)` iff `r` is not a stuttering counterexample of `e₂`. -/
@@ -1054,7 +1069,7 @@ theorem satisfies_piStutAlt_iff
     (piStutAlt r e₁).Satisfies e₂ ↔ ¬ e₂.toProtocol.IsStutteringCex Φ r := by
   obtain ⟨hrun₁, _, hnotLive₁, _⟩ := (e₁.toProtocol.isStutteringCex_iff Φ r).mp hcex₁
   have hneq : (chiEnable (fairStateNeqActs S r.lastState) [r.lastState]).Satisfies e₂ ↔
-      ∃ a, (S.fairness a).isFair = true ∧ e₂.toProtocol.enabled a r.lastState ∧
+      ∃ a, (S.fairness a).isFair = true ∧ r.lastState ∈ e₂.toProtocol.enabled a ∧
         ¬ S.IsStateEquiv a r.lastState := by
     rw [satisfies_chiEnable_iff]
     constructor
@@ -1070,14 +1085,14 @@ theorem satisfies_piStutAlt_iff
       rw [List.mem_singleton.mp hs]
       exact hall
   have hunstut : (chiUnstut S r.lastState).Satisfies e₂ ↔
-      ∃ a, (S.fairness a).isFair = true ∧ e₂.toProtocol.enabled a r.lastState ∧
+      ∃ a, (S.fairness a).isFair = true ∧ r.lastState ∈ e₂.toProtocol.enabled a ∧
         S.IsStateEquiv a r.lastState ∧ e₂.toProtocol.nextState a r.lastState ≠ r.lastState := by
     simp only [chiUnstut, PruningConstraint.satisfies_any_map_iff, PruningConstraint.satisfies_and,
       PruningConstraint.satisfies_all_map_iff, mem_preHolesOf_iff, mem_postHolesOf_iff]
     constructor
     · rintro ⟨a, ha, hpre, h, hact, hpost⟩
       obtain ⟨hfair, hcan, heq⟩ := (mem_filterList_iff _ a).mp ha
-      have hen : e₂.toProtocol.enabled a r.lastState := by
+      have hen : r.lastState ∈ e₂.toProtocol.enabled a := by
         refine (e₂.toProtocol_enabled_iff a r.lastState).mpr ⟨hcan, fun hp hpa ↦ ?_⟩
         have hnf := hpre hp hpa
         cases hb : e₂.evalPre hp r.lastState with
@@ -1115,7 +1130,7 @@ theorem satisfies_piStutAlt_iff
           change e₂.evalHole (.post h) r.lastState ≠ r.lastState v
           rw [← e₂.toProtocol_post_hole h]
           exact hvne
-  have hnotSelf : (∃ a, (S.fairness a).isFair = true ∧ e₂.toProtocol.enabled a r.lastState ∧
+  have hnotSelf : (∃ a, (S.fairness a).isFair = true ∧ r.lastState ∈ e₂.toProtocol.enabled a ∧
         e₂.toProtocol.nextState a r.lastState ≠ r.lastState) ↔
       (chiEnable (fairStateNeqActs S r.lastState) [r.lastState]).Satisfies e₂ ∨
         (chiUnstut S r.lastState).Satisfies e₂ := by
@@ -1151,7 +1166,7 @@ theorem satisfies_piStutAlt_iff
     by_cases hrun₂ : e₂.toProtocol.IsRun r
     · by_cases hdead₂ : e₂.toProtocol.toLTS.IsTerminal r.lastState
       · exact Or.inr (Or.inr (Or.inr hdead₂))
-      · have hex : ∃ a, (S.fairness a).isFair = true ∧ e₂.toProtocol.enabled a r.lastState ∧
+      · have hex : ∃ a, (S.fairness a).isFair = true ∧ r.lastState ∈ e₂.toProtocol.enabled a ∧
             e₂.toProtocol.nextState a r.lastState ≠ r.lastState := by
           by_contra hall
           push Not at hall

@@ -38,7 +38,7 @@ Galli, Huang, and Tartaglino-Mazzucchelli
 
 ## Source correspondence
 
-Corresponds to Section 2.1 (`\label{sec:CPN_review}`, lines 943–980) of
+Corresponds to Section 2.1 (lines 943–980) of
 `current_draft.tex`.
 -/
 

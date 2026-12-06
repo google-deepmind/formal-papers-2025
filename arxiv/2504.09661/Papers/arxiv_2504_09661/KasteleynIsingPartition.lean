@@ -15,6 +15,7 @@ module
 public import Papers.arxiv_2504_09661.KasteleynEvaluation
 public import Papers.arxiv_2504_09661.KasteleynTheorems
 
+import Papers.arxiv_2504_09661.KasteleynCriticalLimit
 import Papers.arxiv_2504_09661.KaufmanSpinorSpectrum
 
 /-!
@@ -968,124 +969,6 @@ theorem kasteleynIsingMat_det_re_nonneg {M N : ℕ} (hM : 1 ≤ M) (hN : 1 ≤ N
     (kasteleynSectorAngle M s₁ k) (kasteleynSectorAngle N s₂ j)
   rw [← onsagerIntegrandHyp_eq_tanh] at hhyp; exact nonneg_of_mul_nonneg_right hhyp hc
 
-private lemma sinh_two_mul_cosh_kaufmanGammaAngle_sub_cos {K₁ K₂ : ℝ} (hK₂ : 0 < K₂)
-    (w₁ w₂ : ℝ) :
-    Real.sinh (2 * K₂) *
-        (Real.cosh (kaufmanGammaAngle K₁ (dualCoupling K₂) w₁) - Real.cos w₂) =
-      onsagerIntegrandHyp K₁ K₂ w₁ w₂ := by
-  rw [cosh_kaufmanGammaAngle, cosh_two_mul_dualCoupling_eq_coth hK₂, onsagerIntegrandHyp_def]
-  have hsh : Real.sinh (2 * K₂) ≠ 0 := (Real.sinh_pos_iff.mpr (by linarith)).ne'
-  have hmul := sinh_two_mul_dualCoupling hK₂
-  calc Real.sinh (2 * K₂) *
-        (Real.cosh (2 * K₁) * (Real.cosh (2 * K₂) / Real.sinh (2 * K₂)) -
-          Real.cos w₁ * Real.sinh (2 * K₁) * Real.sinh (2 * dualCoupling K₂) - Real.cos w₂) =
-      Real.cosh (2 * K₁) * Real.cosh (2 * K₂) -
-        Real.cos w₁ * Real.sinh (2 * K₁) * (Real.sinh (2 * K₂) * Real.sinh (2 * dualCoupling K₂)) -
-        Real.sinh (2 * K₂) * Real.cos w₂ := by field_simp [hsh]
-    _ = _ := by rw [hmul]; ring
-
-private lemma cosh_kaufmanSectorGamma_eq {M : ℕ} (pos : Bool) (K₁ K₂ : ℝ) (r : Fin M) :
-    Real.cosh (kaufmanSectorGamma M pos K₁ (dualCoupling K₂) r) =
-      Real.cosh (kaufmanGammaAngle K₁ (dualCoupling K₂)
-        (kasteleynSectorAngle M (if pos then (-1 : ℂ) else 1) r.val)) := by
-  cases pos
-  · by_cases hr0 : r.val = 0
-    · simp only [kaufmanSectorGamma_def, Bool.false_eq_true, ↓reduceIte, hr0,
-        kasteleynSectorAngle_def, Nat.cast_zero, mul_zero, zero_div, cosh_kaufmanGammaAngle,
-        Real.cos_zero, show 2 * (K₁ - dualCoupling K₂) = 2 * K₁ - 2 * dualCoupling K₂ by ring,
-        Real.cosh_sub]
-      ring
-    · simp only [kaufmanSectorGamma_def, Bool.false_eq_true, ↓reduceIte, hr0,
-        kasteleynSectorAngle_def]
-      congr 2; push_cast; ring
-  · simp only [kaufmanSectorGamma_def, ↓reduceIte, kasteleynSectorAngle_def,
-      show (-1 : ℂ) ≠ 1 by norm_num]
-    congr 2; push_cast; ring
-
-private lemma kasteleynIsingMat_det_re_eq_sq {M N : ℕ} (hM : 1 ≤ M) (hN : 1 ≤ N)
-    (pos : Bool) {s₂ : ℂ} (hs₂ : s₂ = 1 ∨ s₂ = -1) (K₁ : ℝ) {K₂ : ℝ} (hK₂ : 0 < K₂) :
-    (2 * Real.cosh K₁ * Real.cosh K₂) ^ (2 * (N * M)) *
-        (kasteleynIsingMat M N (Real.tanh K₁ : ℂ) (Real.tanh K₂ : ℂ)
-          (if pos then (-1 : ℂ) else 1) s₂).det.re =
-      ((2 * Real.sinh (2 * K₂)) ^ (((N * M : ℕ) : ℝ) / 2) *
-        ∏ r : Fin M, (2 * (if s₂ = 1 then
-          Real.sinh (((N : ℝ) / 2) * kaufmanSectorGamma M pos K₁ (dualCoupling K₂) r)
-        else
-          Real.cosh (((N : ℝ) / 2) * kaufmanSectorGamma M pos K₁ (dualCoupling K₂) r)))) ^ 2 := by
-  have hs₁ : (if pos then (-1 : ℂ) else 1) = 1 ∨ (if pos then (-1 : ℂ) else 1) = -1 := by
-    cases pos <;> simp
-  rw [det_kasteleynIsingMat hM hN hs₁ hs₂]; simp_rw [← Complex.ofReal_prod, Complex.ofReal_re]
-  have hpow : (2 * Real.cosh K₁ * Real.cosh K₂) ^ (2 * (N * M)) =
-      ∏ _k ∈ Finset.range M, ∏ _j ∈ Finset.range N, (4 * (Real.cosh K₁ * Real.cosh K₂) ^ 2) := by
-    simp only [Finset.prod_const, Finset.card_range, ← pow_mul]
-    rw [show 4 * (Real.cosh K₁ * Real.cosh K₂) ^ 2 =
-        (2 * Real.cosh K₁ * Real.cosh K₂) ^ 2 by ring, ← pow_mul]
-  rw [hpow, ← Finset.prod_mul_distrib]; simp_rw [← Finset.prod_mul_distrib]
-  have hhyp :
-      ∏ k ∈ Finset.range M, ∏ j ∈ Finset.range N,
-        (4 * (Real.cosh K₁ * Real.cosh K₂) ^ 2 *
-          onsagerIntegrandTanh (Real.tanh K₁) (Real.tanh K₂)
-            (kasteleynSectorAngle M (if pos then (-1 : ℂ) else 1) k)
-            (kasteleynSectorAngle N s₂ j)) =
-      ∏ r : Fin M, ((2 * Real.sinh (2 * K₂)) ^ N *
-        ((2 : ℝ) ^ N * ∏ j ∈ Finset.range N,
-          (Real.cosh (kaufmanSectorGamma M pos K₁ (dualCoupling K₂) r) -
-            Real.cos (kasteleynSectorAngle N s₂ j)))) := by
-    rw [← Fin.prod_univ_eq_prod_range
-      (fun k ↦ ∏ j ∈ Finset.range N, (4 * (Real.cosh K₁ * Real.cosh K₂) ^ 2 *
-        onsagerIntegrandTanh (Real.tanh K₁) (Real.tanh K₂)
-          (kasteleynSectorAngle M (if pos then (-1 : ℂ) else 1) k)
-          (kasteleynSectorAngle N s₂ j))) M]
-    refine Finset.prod_congr rfl fun r _ ↦ ?_
-    rw [show (2 * Real.sinh (2 * K₂)) ^ N * ((2 : ℝ) ^ N *
-        ∏ j ∈ Finset.range N, (Real.cosh (kaufmanSectorGamma M pos K₁ (dualCoupling K₂) r) -
-          Real.cos (kasteleynSectorAngle N s₂ j))) =
-        ∏ j ∈ Finset.range N, ((2 * Real.sinh (2 * K₂)) * 2 *
-          (Real.cosh (kaufmanSectorGamma M pos K₁ (dualCoupling K₂) r) -
-            Real.cos (kasteleynSectorAngle N s₂ j))) by
-      rw [← mul_assoc, ← mul_pow,
-        show (2 * Real.sinh (2 * K₂) * 2) ^ N =
-          ∏ _j ∈ Finset.range N, (2 * Real.sinh (2 * K₂) * 2) by simp,
-        ← Finset.prod_mul_distrib]]
-    refine Finset.prod_congr rfl fun j _ ↦ ?_
-    rw [show (4 : ℝ) * (Real.cosh K₁ * Real.cosh K₂) ^ 2 *
-          onsagerIntegrandTanh (Real.tanh K₁) (Real.tanh K₂) _ _ =
-        4 * onsagerIntegrandHyp K₁ K₂ _ _ by
-      rw [mul_assoc (4 : ℝ), onsagerIntegrandHyp_eq_tanh],
-      cosh_kaufmanSectorGamma_eq, ← sinh_two_mul_cosh_kaufmanGammaAngle_sub_cos hK₂]; ring
-  rw [hhyp]
-  have hinner : ∀ r : Fin M,
-      (2 : ℝ) ^ N * ∏ j ∈ Finset.range N,
-          (Real.cosh (kaufmanSectorGamma M pos K₁ (dualCoupling K₂) r) -
-            Real.cos (kasteleynSectorAngle N s₂ j)) =
-        (2 * (if s₂ = 1 then
-          Real.sinh (((N : ℝ) / 2) * kaufmanSectorGamma M pos K₁ (dualCoupling K₂) r)
-        else
-          Real.cosh (((N : ℝ) / 2) * kaufmanSectorGamma M pos K₁ (dualCoupling K₂) r))) ^ 2 := by
-    intro r
-    have harg : (N : ℝ) * kaufmanSectorGamma M pos K₁ (dualCoupling K₂) r / 2 =
-        ((N : ℝ) / 2) * kaufmanSectorGamma M pos K₁ (dualCoupling K₂) r := by ring
-    rcases hs₂ with rfl | rfl
-    · simp only [↓reduceIte, kasteleynSectorAngle_def]
-      rw [prod_cosh_sub_cos_even N hN, harg]; ring
-    · have hne : (-1 : ℂ) ≠ 1 := by norm_num
-      simp only [hne, ↓reduceIte, kasteleynSectorAngle_def]
-      have hc : ∀ j ∈ Finset.range N,
-          Real.cos (Real.pi * (2 * (j : ℝ) + 1) / N) =
-            Real.cos ((2 * (j : ℝ) + 1) * Real.pi / N) := fun j _ ↦ by congr 1; ring
-      rw [Finset.prod_congr rfl fun j hj ↦ by rw [hc j hj], prod_cosh_sub_cos_odd N hN, harg]
-      ring
-  simp_rw [hinner]
-  have hsh_nn : 0 ≤ 2 * Real.sinh (2 * K₂) :=
-    mul_nonneg (by norm_num) (Real.sinh_pos_iff.mpr (by linarith)).le
-  have hrpow : ((2 * Real.sinh (2 * K₂)) ^ (((N * M : ℕ) : ℝ) / 2)) ^ 2 =
-      (2 * Real.sinh (2 * K₂)) ^ (N * M) := by
-    rw [← Real.rpow_natCast, ← Real.rpow_mul hsh_nn,
-      show (((N * M : ℕ) : ℝ) / 2) * (2 : ℕ) = ((N * M : ℕ) : ℝ) by push_cast; ring,
-      Real.rpow_natCast]
-  rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin,
-    ← pow_mul, ← hrpow, Finset.prod_pow, ← mul_pow]
-
 /-- For `1 ≤ M`, `1 ≤ N`, `K₁ : ℝ`, `0 < K₂`, and any `s₁ ∈ {1, -1}`, the antiperiodic
 vertical-sector determinant `det (kasteleynIsingMat M N (tanh K₁) (tanh K₂) s₁ (-1)).re` is
 strictly positive (even on the critical curve). -/
@@ -1110,31 +993,6 @@ theorem kasteleynIsingMat_det_re_pos_antiperiodic {M N : ℕ} (hM : 1 ≤ M) (hN
   have hch_pos : 0 < (2 * Real.cosh K₁ * Real.cosh K₂) ^ (2 * (N * M)) :=
     pow_pos (mul_pos (mul_pos (by norm_num) (Real.cosh_pos K₁)) (Real.cosh_pos K₂)) _
   exact pos_of_mul_pos_right hrhs_pos hch_pos.le
-
-private lemma kasteleyn_sqrt_sector_eq {M N : ℕ} (hM : 1 ≤ M) (hN : 1 ≤ N)
-    (pos : Bool) {s₂ : ℂ} (hs₂ : s₂ = 1 ∨ s₂ = -1) (K₁ : ℝ) {K₂ : ℝ} (hK₂ : 0 < K₂) :
-    (2 * Real.cosh K₁ * Real.cosh K₂) ^ (N * M) *
-        Real.sqrt ((kasteleynIsingMat M N (Real.tanh K₁ : ℂ) (Real.tanh K₂ : ℂ)
-          (if pos then (-1 : ℂ) else 1) s₂).det.re) =
-      |(2 * Real.sinh (2 * K₂)) ^ (((N * M : ℕ) : ℝ) / 2) *
-        ∏ r : Fin M, (2 * (if s₂ = 1 then
-          Real.sinh (((N : ℝ) / 2) * kaufmanSectorGamma M pos K₁ (dualCoupling K₂) r)
-        else
-          Real.cosh (((N : ℝ) / 2) * kaufmanSectorGamma M pos K₁ (dualCoupling K₂) r)))| := by
-  have hch_pos : 0 ≤ (2 * Real.cosh K₁ * Real.cosh K₂) ^ (N * M) :=
-    pow_nonneg (mul_nonneg (mul_nonneg (by norm_num) (Real.cosh_pos K₁).le)
-      (Real.cosh_pos K₂).le) _
-  have hsq_lhs : (2 * Real.cosh K₁ * Real.cosh K₂) ^ (2 * (N * M)) *
-      (kasteleynIsingMat M N (Real.tanh K₁ : ℂ) (Real.tanh K₂ : ℂ)
-        (if pos then (-1 : ℂ) else 1) s₂).det.re =
-      (((2 * Real.cosh K₁ * Real.cosh K₂) ^ (N * M)) ^ 2) *
-        (kasteleynIsingMat M N (Real.tanh K₁ : ℂ) (Real.tanh K₂ : ℂ)
-          (if pos then (-1 : ℂ) else 1) s₂).det.re := by
-    rw [← pow_mul, mul_comm (N * M) 2]
-  have hsq := congrArg Real.sqrt
-    (hsq_lhs.symm.trans (kasteleynIsingMat_det_re_eq_sq hM hN pos hs₂ K₁ hK₂))
-  rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hch_pos, Real.sqrt_sq_eq_abs] at hsq
-  exact hsq
 
 /-- **Kasteleyn's exact four-determinant Pfaffian partition identity for the 2D Ising torus**
 (Section 3.5, eq. 2062): for all `1 ≤ M`, `1 ≤ N`, `0 ≤ K₁`, and `0 < K₂`,
@@ -1393,38 +1251,35 @@ theorem torusPartition_kasteleyn_bounds {M N : ℕ} (hM : 1 ≤ M) (hN : 1 ≤ N
       _ = _ := by ring
 
 /-- **Thermodynamic limit of the 2D toroidal Ising free energy via Kasteleyn's method**
-(Section 3.5, eqs. 2070, 2086): for all `0 ≤ K₁`, `0 < K₂` away from the critical curve
-`|\sinh(2K_1)\sinh(2K_2)| \ne 1`,
+(Section 3.5, eqs. 2070, 2086): for all `0 ≤ K₁` and `0 < K₂` (both off criticality and at the
+critical curve),
 $$\lim_{N, M \to \infty} \frac{1}{NM} \ln Z_{N,M}^{(t)}(K_1, K_2) =
   \mathrm{onsagerFreeEnergy}(K_1, K_2).$$ -/
-theorem tendsto_torusFreeEnergy_kasteleyn {K₁ K₂ : ℝ} (hK₁ : 0 ≤ K₁) (hK₂ : 0 < K₂)
-    (hcrit : |Real.sinh (2 * K₁)| * |Real.sinh (2 * K₂)| ≠ 1) :
+theorem tendsto_torusFreeEnergy_kasteleyn {K₁ K₂ : ℝ} (hK₁ : 0 ≤ K₁) (hK₂ : 0 < K₂) :
     Tendsto (fun p : ℕ × ℕ ↦
         (1 / ((p.1 : ℝ) * p.2)) * Real.log (torusPartition p.1 p.2 K₁ K₂))
       (atTop ×ˢ atTop) (𝓝 (onsagerFreeEnergy K₁ K₂)) := by
   let detRe (s₁ : ℂ) (p : ℕ × ℕ) : ℝ :=
     (kasteleynIsingMat p.2 p.1 (Real.tanh K₁ : ℂ) (Real.tanh K₂ : ℂ) s₁ (-1)).det.re
   let lb : ℕ × ℕ → ℝ := fun p ↦ (1 / ((p.1 : ℝ) * p.2)) * Real.log (1 / 2 : ℝ) +
-    (Real.log (2 * Real.cosh K₁ * Real.cosh K₂) +
-      (1 / (2 * ((p.2 * p.1 : ℕ) : ℝ))) * Real.log (detRe 1 p))
+    (1 / ((p.1 : ℝ) * p.2)) * Real.log ((2 * Real.cosh K₁ * Real.cosh K₂) ^ (p.1 * p.2) *
+      Real.sqrt (detRe 1 p))
   let ub : ℕ × ℕ → ℝ := fun p ↦ (1 / ((p.1 : ℝ) * p.2)) * Real.log 2 +
-    (Real.log (2 * Real.cosh K₁ * Real.cosh K₂) +
-      (1 / (2 * ((p.2 * p.1 : ℕ) : ℝ))) * Real.log (detRe (-1) p))
+    (1 / ((p.1 : ℝ) * p.2)) * Real.log ((2 * Real.cosh K₁ * Real.cosh K₂) ^ (p.1 * p.2) *
+      Real.sqrt (detRe (-1) p))
   have hprod_atTop : Tendsto (fun p : ℕ × ℕ ↦ (p.1 : ℝ) * p.2) (atTop ×ˢ atTop) atTop :=
     (tendsto_natCast_atTop_atTop.comp tendsto_fst).atTop_mul_atTop₀
       (tendsto_natCast_atTop_atTop.comp tendsto_snd)
   have hinv_zero : Tendsto (fun p : ℕ × ℕ ↦ 1 / ((p.1 : ℝ) * p.2)) (atTop ×ˢ atTop) (𝓝 0) :=
     tendsto_const_nhds.div_atTop hprod_atTop
-  have hswap : Tendsto (fun p : ℕ × ℕ ↦ (p.2, p.1)) (atTop ×ˢ atTop) (atTop ×ˢ atTop) :=
-    tendsto_snd.prodMk tendsto_fst
   have hlb : Tendsto lb (atTop ×ˢ atTop) (𝓝 (onsagerFreeEnergy K₁ K₂)) := by
     have h1 := (hinv_zero.mul_const (Real.log (1 / 2 : ℝ))).add
-      ((tendsto_kasteleynOnsagerFreeEnergy_sector hcrit (Or.inl rfl) (Or.inr rfl)).comp hswap)
-    simpa [lb, detRe, Function.comp_apply, zero_mul, zero_add] using h1
+      (tendsto_sector_freeEnergy_kaufman hK₁ hK₂ false)
+    simpa [lb, detRe, zero_mul, zero_add] using h1
   have hub : Tendsto ub (atTop ×ˢ atTop) (𝓝 (onsagerFreeEnergy K₁ K₂)) := by
     have h1 := (hinv_zero.mul_const (Real.log 2)).add
-      ((tendsto_kasteleynOnsagerFreeEnergy_sector hcrit (Or.inr rfl) (Or.inr rfl)).comp hswap)
-    simpa [ub, detRe, Function.comp_apply, zero_mul, zero_add] using h1
+      (tendsto_sector_freeEnergy_kaufman hK₁ hK₂ true)
+    simpa [ub, detRe, zero_mul, zero_add] using h1
   have hch_pos : 0 < 2 * Real.cosh K₁ * Real.cosh K₂ :=
     mul_pos (mul_pos (by norm_num) (Real.cosh_pos K₁)) (Real.cosh_pos K₂)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlb hub ?_ ?_
@@ -1432,18 +1287,19 @@ theorem tendsto_torusFreeEnergy_kasteleyn {K₁ K₂ : ℝ} (hK₁ : 0 ≤ K₁)
     have hbd := (torusPartition_kasteleyn_bounds hM hN hK₁ hK₂).1
     have hdet_pos : 0 < detRe 1 p :=
       kasteleynIsingMat_det_re_pos_antiperiodic hM hN (Or.inl rfl) K₁ hK₂
-    have hL_pos : 0 < (1 / 2 : ℝ) * (2 * Real.cosh K₁ * Real.cosh K₂) ^ (p.1 * p.2) *
+    have hprod_pos : 0 < (2 * Real.cosh K₁ * Real.cosh K₂) ^ (p.1 * p.2) *
         Real.sqrt (detRe 1 p) :=
-      mul_pos (mul_pos (by norm_num) (pow_pos hch_pos _)) (Real.sqrt_pos.mpr hdet_pos)
-    have hlog := Real.log_le_log hL_pos hbd
-    rw [Real.log_mul (mul_pos (by norm_num) (pow_pos hch_pos _)).ne'
-        (Real.sqrt_pos.mpr hdet_pos).ne', Real.log_mul (by norm_num) (pow_pos hch_pos _).ne',
-      Real.log_pow, Real.log_sqrt hdet_pos.le] at hlog
-    have hN0 : (p.1 : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    have hM0 : (p.2 : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      mul_pos (pow_pos hch_pos _) (Real.sqrt_pos.mpr hdet_pos)
+    have hL_pos : 0 < (1 / 2 : ℝ) * ((2 * Real.cosh K₁ * Real.cosh K₂) ^ (p.1 * p.2) *
+        Real.sqrt (detRe 1 p)) := mul_pos (by norm_num) hprod_pos
+    have hbd' : (1 / 2 : ℝ) * ((2 * Real.cosh K₁ * Real.cosh K₂) ^ (p.1 * p.2) *
+        Real.sqrt (detRe 1 p)) ≤ torusPartition p.1 p.2 K₁ K₂ := by
+      simpa only [mul_assoc] using hbd
+    have hlog := Real.log_le_log hL_pos hbd'
+    rw [Real.log_mul (by norm_num) hprod_pos.ne'] at hlog
     refine le_trans (le_of_eq ?_)
       (mul_le_mul_of_nonneg_left hlog (by positivity : 0 ≤ 1 / ((p.1 : ℝ) * p.2)))
-    dsimp only [lb]; push_cast; field_simp [hN0, hM0]; ring
+    dsimp only [lb]; ring
   · filter_upwards [(eventually_ge_atTop 1).prod_mk (eventually_ge_atTop 1)] with p ⟨hN, hM⟩
     have hbds := torusPartition_kasteleyn_bounds hM hN hK₁ hK₂
     have hdet1_pos : 0 < detRe 1 p :=
@@ -1452,26 +1308,28 @@ theorem tendsto_torusFreeEnergy_kasteleyn {K₁ K₂ : ℝ} (hK₁ : 0 ≤ K₁)
       kasteleynIsingMat_det_re_pos_antiperiodic hM hN (Or.inr rfl) K₁ hK₂
     have hZ_pos : 0 < torusPartition p.1 p.2 K₁ K₂ := lt_of_lt_of_le
       (mul_pos (mul_pos (by norm_num) (pow_pos hch_pos _)) (Real.sqrt_pos.mpr hdet1_pos)) hbds.1
-    have hlog := Real.log_le_log hZ_pos hbds.2
-    rw [Real.log_mul (mul_pos (by norm_num) (pow_pos hch_pos _)).ne'
-        (Real.sqrt_pos.mpr hdet2_pos).ne', Real.log_mul (by norm_num) (pow_pos hch_pos _).ne',
-      Real.log_pow, Real.log_sqrt hdet2_pos.le] at hlog
-    have hN0 : (p.1 : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    have hM0 : (p.2 : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    have hprod_pos : 0 < (2 * Real.cosh K₁ * Real.cosh K₂) ^ (p.1 * p.2) *
+        Real.sqrt (detRe (-1) p) :=
+      mul_pos (pow_pos hch_pos _) (Real.sqrt_pos.mpr hdet2_pos)
+    have hbd' : torusPartition p.1 p.2 K₁ K₂ ≤
+        2 * ((2 * Real.cosh K₁ * Real.cosh K₂) ^ (p.1 * p.2) * Real.sqrt (detRe (-1) p)) := by
+      simpa only [mul_assoc] using hbds.2
+    have hlog := Real.log_le_log hZ_pos hbd'
+    rw [Real.log_mul (by norm_num) hprod_pos.ne'] at hlog
     refine (mul_le_mul_of_nonneg_left hlog (by positivity : 0 ≤ 1 / ((p.1 : ℝ) * p.2))).trans
       (le_of_eq ?_)
-    dsimp only [ub]; push_cast; field_simp [hN0, hM0]; ring
+    dsimp only [ub]; ring
 
-/-- **Thermodynamic limit in the $\tanh$-parameterized Onsager integral form** (eq. 2077). -/
-theorem tendsto_torusFreeEnergy_kasteleyn_tanh {K₁ K₂ : ℝ} (hK₁ : 0 ≤ K₁) (hK₂ : 0 < K₂)
-    (hcrit : |Real.sinh (2 * K₁)| * |Real.sinh (2 * K₂)| ≠ 1) :
+/-- **Thermodynamic limit in the $\tanh$-parameterized Onsager integral form** (eq. 2077),
+for all `0 ≤ K₁` and `0 < K₂`. -/
+theorem tendsto_torusFreeEnergy_kasteleyn_tanh {K₁ K₂ : ℝ} (hK₁ : 0 ≤ K₁) (hK₂ : 0 < K₂) :
     Tendsto (fun p : ℕ × ℕ ↦
         (1 / ((p.1 : ℝ) * p.2)) * Real.log (torusPartition p.1 p.2 K₁ K₂))
       (atTop ×ˢ atTop)
       (𝓝 (Real.log (2 * Real.cosh K₁ * Real.cosh K₂) + (1 / (8 * Real.pi ^ 2)) *
         ∫ w₁ in (0 : ℝ)..(2 * Real.pi), ∫ w₂ in (0 : ℝ)..(2 * Real.pi),
           Real.log (onsagerIntegrandTanh (Real.tanh K₁) (Real.tanh K₂) w₁ w₂))) := by
-  rw [← onsagerFreeEnergy_eq_tanh hcrit]
-  exact tendsto_torusFreeEnergy_kasteleyn hK₁ hK₂ hcrit
+  rw [← onsagerFreeEnergy_eq_tanh_of_pos hK₁ hK₂]
+  exact tendsto_torusFreeEnergy_kasteleyn hK₁ hK₂
 
 end Papers.arxiv_2504_09661

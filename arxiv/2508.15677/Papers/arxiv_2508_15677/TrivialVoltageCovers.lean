@@ -28,23 +28,23 @@ graphs admitting a segment decomposition (Section 5.2 and Introduction Theorem A
 Kundu and Katharina Mueller, "Understanding ramification of branched `ℤ_p`-covers",
 `arXiv:2508.15677`):
 
-* Trivial-voltage totally ramified `G`-cover construction and Remark 5.11 (`main.tex:2256-2261`):
+* Trivial-voltage totally ramified `G`-cover construction and Remark 5.13 (`main.tex:2256-2261`):
   `trivialBranchedGCover`, `trivialBranchedGCoverProj`, `trivialBranchedGCoverAction`,
   `trivialBranchedGCover_isBranchedGaloisCover`, `spanningTreeCount_trivialBranchedGCover`.
-* Remarks 5.14 and 5.21 (`\label{rem: 5.14}`, `main.tex:2838-2843`):
+* Remarks 5.16 and 5.25 (`main.tex:2309-2312`, `main.tex:2838-2843`):
   `segmentalForestCount_segmentLayer_of_trivial_voltage`,
   `spanningTreeCount_twoSegmentLayer_of_trivial_voltage`,
   `spanningTreeCount_oneSegmentLayer_of_trivial_voltage`, and
   `remark_5_21_oneSegment_counterexample`.
-* Theorem 5.10 and Introduction Theorem A:
+* Theorem 5.12 and Introduction Theorem A:
   `spanningTreeCount_layerGraph_trivial_voltage`,
   `spanningTreeCount_layerGraph_trivial_voltage_split`.
-* Theorem 5.15:
+* Theorem 5.18:
   `spanningTreeCount_layerGraph_relax_totally_ramified`.
 
 ## Formalization notes
 
-In `arXiv:2508.15677v1` (`main.tex:2838-2843`, Remark 5.21), the displayed trivial-voltage
+In `arXiv:2508.15677v1` (`main.tex:2838-2843`, Remark 5.25), the displayed trivial-voltage
 identity `κ(S^i_n) = p^n * κ(S^i) * F_{t_i}(S^i)^(p^n - 1)` holds for 2-segments (`t_i = 2`),
 whereas for 1-segments (`t_i = 1`, where `F_1(S^i) = κ(S^i)`) the true count is `κ(S^i)^(p^n)`
 without the extra `p^n` factor (`spanningTreeCount_oneSegmentLayer_of_trivial_voltage` and
@@ -91,7 +91,7 @@ private def TrivialCoverV.act {Γ : SerreGraph} {R : Set Γ.V} {G : Type*} [Grou
   | .ram v hv => .ram v hv | .unram v hv h => .unram v hv (g * h)
 
 /-- The trivial-voltage totally ramified `G`-cover of `(Γ, R)` for an arbitrary type `G`
-(Remark 5.11, `main.tex:2256-2261`). -/
+(Remark 5.13, `main.tex:2256-2261`). -/
 noncomputable def trivialBranchedGCover (Γ : SerreGraph) (R : Set Γ.V) (G : Type*) :
     SerreGraph where
   V := TrivialCoverV Γ R G
@@ -799,11 +799,11 @@ private noncomputable def layerIsoTrivialCover {p : ℕ} [Fact p.Prime] (T : Bra
 
 end LayerIsomorphisms
 
-/-! ### 3. Remarks 5.14, 5.21, 5.11, Theorem 5.10 (Theorem A), and Theorem 5.15 -/
+/-! ### 3. Remarks 5.16, 5.25, 5.13, Theorem 5.12 (Theorem A), and Theorem 5.18 -/
 
 section MainTrivialVoltageTheorems
 
-/-- Remarks 5.14 and 5.21 (`\label{rem: 5.14}`, `main.tex:2841`): under a trivial voltage
+/-- Remarks 5.16 and 5.25 (`main.tex:2309-2312`, `main.tex:2841`): under a trivial voltage
 assignment on a totally ramified branched `ℤ_p`-tower, the segmental spanning-forest count of any
 segment layer `S^s_n` is `F_{t_s}(S^s) ^ (p ^ n)`. -/
 theorem segmentalForestCount_segmentLayer_of_trivial_voltage {p : ℕ} [Fact p.Prime]
@@ -825,7 +825,7 @@ theorem segmentalForestCount_segmentLayer_of_trivial_voltage {p : ℕ} [Fact p.P
     rw [segRamified_def]
   rw [h1, hbase]
 
-/-- Remark 5.21 (`main.tex:2841`): under a trivial voltage assignment on a totally ramified
+/-- Remark 5.25 (`main.tex:2841`): under a trivial voltage assignment on a totally ramified
 branched `ℤ_p`-tower, the spanning-tree count of a 2-segment layer `S^s_n` equals
 `p ^ n * κ(S^s) * F_2(S^s) ^ (p ^ n - 1)`. -/
 theorem spanningTreeCount_twoSegmentLayer_of_trivial_voltage {p : ℕ} [Fact p.Prime]
@@ -858,7 +858,7 @@ theorem spanningTreeCount_twoSegmentLayer_of_trivial_voltage {p : ℕ} [Fact p.P
     (fun u hu ↦ htot u.1 hu) (fun d ↦ htriv d.1) n
   rw [h1, hsf]; rfl
 
-/-- Remark 5.21 repaired for 1-segments (`main.tex:2838-2843`): under a trivial voltage assignment
+/-- Remark 5.25 repaired for 1-segments (`main.tex:2838-2843`): under a trivial voltage assignment
 on a totally ramified branched `ℤ_p`-tower, the spanning-tree count of a 1-segment layer `S^q_n`
 equals `κ(S^q) ^ (p ^ n)` (with no `p ^ n` prefactor). -/
 theorem spanningTreeCount_oneSegmentLayer_of_trivial_voltage {p : ℕ} [Fact p.Prime]
@@ -915,7 +915,7 @@ theorem spanningTreeCount_oneSegmentLayer_of_trivial_voltage {p : ℕ} [Fact p.P
       · simp at h
       · simp at h
 
-/-- Counterexample to the literal `p ^ n` prefactor of Remark 5.21 (`main.tex:2838-2843`) on
+/-- Counterexample to the literal `p ^ n` prefactor of Remark 5.25 (`main.tex:2838-2843`) on
 1-segments: for a connected tail-free finite graph admitting a segment decomposition with a single
 1-segment (`|R| = 1`, `p = 2`, `n = 1`), `κ(S^i_1) = κ(S^i) ^ 2 ≠ 2 * κ(S^i) * F_1(S^i) ^ 1`. -/
 theorem remark_5_21_oneSegment_counterexample :
@@ -1035,7 +1035,7 @@ theorem remark_5_21_oneSegment_counterexample :
       (segGraph T.base T.ramified (.inr q)).toGraph.spanningTreeCount := Nat.mul_pos hpos hpos
   norm_num; rw [hpow2, mul_assoc]; omega
 
-/-- Remark 5.11 (`main.tex:2256-2261`): for any finite group `G`, the spanning-tree count of the
+/-- Remark 5.13 (`main.tex:2256-2261`): for any finite group `G`, the spanning-tree count of the
 trivial-voltage totally ramified `G`-cover `Y = trivialBranchedGCover Γ R G` is
 `κ(Γ) * |G| ^ (|R| - 1) * ∏_s F_{t_s}(S^s) ^ (|G| - 1)`. -/
 theorem spanningTreeCount_trivialBranchedGCover {Γ : SerreGraph} {R : Set Γ.V}
@@ -1050,7 +1050,7 @@ theorem spanningTreeCount_trivialBranchedGCover {Γ : SerreGraph} {R : Set Γ.V}
   exact Finset.prod_congr rfl fun s _ ↦ by
     rw [segmentalForestCount_segBlockPart hconn hR hseg s]
 
-/-- Theorem 5.10: for a totally ramified branched `ℤ_p`-tower with trivial
+/-- Theorem 5.12: for a totally ramified branched `ℤ_p`-tower with trivial
 voltage assignment over a finite connected graph admitting a segment decomposition,
 `κ(X_n) = κ(X) * p ^ (n * (|R| - 1)) * ∏_s F_{t_s}(S^s) ^ (p ^ n - 1)`. -/
 theorem spanningTreeCount_layerGraph_trivial_voltage {p : ℕ} [Fact p.Prime]
@@ -1066,7 +1066,7 @@ theorem spanningTreeCount_layerGraph_trivial_voltage {p : ℕ} [Fact p.Prime]
   rw [spanningTreeCount_congr_iso (layerIsoTrivialCover T htot htriv n),
     spanningTreeCount_trivialBranchedGCover hconn hR hseg, card_zmod_pow, ← pow_mul]
 
-/-- Introduction Theorem A: splitting Theorem 5.10 into 2-segments and
+/-- Introduction Theorem A: splitting Theorem 5.12 into 2-segments and
 1-segments (using `F_1(S^j) = κ(S^j)`). -/
 theorem spanningTreeCount_layerGraph_trivial_voltage_split {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) [Finite T.base.V] [Finite T.base.E]
@@ -1118,7 +1118,7 @@ theorem spanningTreeCount_layerGraph_trivial_voltage_split {p : ℕ} [Fact p.Pri
     inferInstanceAs (Finite {u : T.base.V // u ∈ segmentVerts T.base T.ramified (.inr ⟨v, C⟩)})
   rw [segmentalForestCount_of_card_one _ (Set.toFinite _) (card_segRamified_inr C)]
 
-/-- Theorem 5.15: for a branched `ℤ_p`-tower with trivial
+/-- Theorem 5.18: for a branched `ℤ_p`-tower with trivial
 voltage assignment, at least one totally ramified vertex, and a segment decomposition of the base,
 past any level `n₀` where all ramified inertia levels satisfy `T.inertiaLevel v ≤ n₀`, the
 spanning-tree count at level `n ≥ n₀` satisfies

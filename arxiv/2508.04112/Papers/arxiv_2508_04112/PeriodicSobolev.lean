@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -74,10 +74,10 @@ to `AddCircle L`.
 
 ## Source correspondence
 
-* `\label{Sec:mst}`, `\label{thm:convergence_mixed}`, `\label{rem:convergence_mixed}`:
+* Section 2, Theorem 2.1, Remark 2.2:
   `H^4((0, T) × Ω)` and `H^4(Ω)` Sobolev regularity, flux `W^{2,∞}_{\mathrm{loc}}(ℝ)` with
   `f'' ∈ L^∞(ℝ)`, compact-range `C^2` flux Taylor bound, and relative flux integration by parts.
-* `\label{sec:spatial}`: `W^{m,∞}((0, T) × Ω)` and `W^{m,∞}(Ω)` Sobolev regularity and periodic
+* Section 3: `W^{m,∞}((0, T) × Ω)` and `W^{m,∞}(Ω)` Sobolev regularity and periodic
   spatial integration by parts.
 -/
 

@@ -32,13 +32,16 @@ axioms:
    the two-party separation property via pairwise consistency.
 3. Reduced coprime pairwise vote totals (`reducedVotes₁`, `reducedVotes₂`) and positive-scaling
    reduction (`seqApport_twoPartyVotes_reducedVotes`, `seqApport_pairVotes_eq_reducedVotes`).
-4. Pairwise characterization of `n`-party stationary apportionment sequences for strictly
-   decreasing votes (`seqApport_eq_of_pairwise_twoPartySeq_iff`,
+4. Pairwise characterization of `n`-party stationary apportionment sequences: both fixed-vote
+   forms (`seqApport_eq_of_pairwise_twoPartySeq_iff`,
    `seqApport_eq_of_pairwise_satisfiesGapBounds_iff`, `setOf_mem_Icc_seqApport_eq`,
-   `exists_cutPoint_seqApport_iff_pairwise`) and for general antitone votes allowing ties
-   (`seqApport_eq_iff_pairwise_antitone`, `exists_cutPoint_seqApport_iff_pairwise_antitone`),
-   together with concrete errata counterexamples and a three-party instantiation on
-   `p = ![16, 11, 7]`.
+   `exists_cutPoint_seqApport_iff_pairwise`, `seqApport_eq_iff_pairwise_antitone`,
+   `exists_cutPoint_seqApport_iff_pairwise_antitone`) and the vote-free Theorem 7
+   characterizations from period counts (`periodCount`, `eq_smul_periodCount_of_seqApport_eq`,
+   `exists_votes_cutPoint_seqApport_iff_pairwise`, `seqApport_periodCount_eq_of_mem_inter`,
+   `exists_votes_cutPoint_seqApport_iff_pairwise_antitone`,
+   `seqApport_periodCount_eq_of_mem_inter_antitone`), together with concrete errata
+   counterexamples and a three-party instantiation on `p = ![16, 11, 7]`.
 
 ## Main declarations
 * `Papers.«arxiv-2512.20686».pairVotes_eq_twoPartyVotes`, `pairNatVotes_eq_twoPartyNatVotes`:
@@ -52,10 +55,19 @@ axioms:
   `p i / gcd(p i, p j)` and `p j / gcd(p i, p j)`.
 * `Papers.«arxiv-2512.20686».seqApport_eq_of_pairwise_twoPartySeq_iff`: cut-point membership
   equivalence with the intersection of pairwise `gapInterval`s.
-* `Papers.«arxiv-2512.20686».exists_cutPoint_seqApport_iff_pairwise`: repaired pairwise
+* `Papers.«arxiv-2512.20686».exists_cutPoint_seqApport_iff_pairwise`: fixed-vote pairwise
   characterization of `n`-party stationary sequences for `StrictAnti p`.
-* `Papers.«arxiv-2512.20686».exists_cutPoint_seqApport_iff_pairwise_antitone`: general pairwise
-  characterization for `Antitone p`, incorporating equal-vote pairs.
+* `Papers.«arxiv-2512.20686».exists_cutPoint_seqApport_iff_pairwise_antitone`: fixed-vote general
+  pairwise characterization for `Antitone p`, incorporating equal-vote pairs.
+* `Papers.«arxiv-2512.20686».periodCount`, `eq_smul_periodCount_of_seqApport_eq`:
+  period-count vector `q_i` of a periodic sequence and proportionality of any generating positive
+  real vote vector.
+* `Papers.«arxiv-2512.20686».exists_votes_cutPoint_seqApport_iff_pairwise`,
+  `seqApport_periodCount_eq_of_mem_inter`: vote-free Theorem 7 characterization for periodic
+  sequences with strictly decreasing positive period counts `q_i`.
+* `Papers.«arxiv-2512.20686».exists_votes_cutPoint_seqApport_iff_pairwise_antitone`,
+  `seqApport_periodCount_eq_of_mem_inter_antitone`: vote-free Theorem 7 characterization for
+  antitone positive period counts allowing equal-count ties.
 * `Papers.«arxiv-2512.20686».characterization_errata_counterexample`: concrete counterexample
   (`n = 2`, `p = ![7, 3]`, `S = twoPartySeq 7 3 ![2, 3, 2]`) showing that omitting `[0, 1]` from
   the nonempty intersection condition makes the characterization false.
@@ -627,6 +639,260 @@ theorem exists_cutPoint_seqApport_iff_pairwise_antitone {n : ℕ} [NeZero n] {p 
         (hlt_pair i j hij hpji).2)
       hc.1).mpr hc_mem⟩
 
+/-! ### Vote-Free Pairwise Characterization (Theorem `working-backwards`) -/
+
+/-- Number of times party `i` appears in the first `Q` terms of `S : ℕ → Fin n`. -/
+def periodCount {n : ℕ} (S : ℕ → Fin n) (Q : ℕ) (i : Fin n) : ℕ :=
+  (List.ofFn fun t : Fin Q ↦ S t).count i
+
+lemma periodCount_def {n : ℕ} (S : ℕ → Fin n) (Q : ℕ) (i : Fin n) :
+    periodCount S Q i = (List.ofFn fun t : Fin Q ↦ S t).count i := by
+  unfold periodCount; rfl
+
+@[simp]
+lemma periodCount_seqApport {n : ℕ} [NeZero n] (v : Fin n → ℝ) (c : ℝ) (Q : ℕ) (i : Fin n) :
+    periodCount (seqApport v c) Q i = seqApportCount v c Q i := by
+  rw [periodCount_def, seqApportCount_eq_count, seqApportPrefix_def]
+
+private lemma seqApportCount_mul_of_periodic' {n : ℕ} [NeZero n] {v : Fin n → ℝ} {c : ℝ}
+    {Q : ℕ} (hper : Function.Periodic (seqApport v c) Q) (m : ℕ) :
+    seqApportCount v c (m * Q) = fun i ↦ m * seqApportCount v c Q i := by
+  have hadd : ∀ k : ℕ, seqApportCount v c (k + Q) =
+      fun i ↦ seqApportCount v c k i + seqApportCount v c Q i := by
+    intro k
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      ext i
+      have hsucc : k + 1 + Q = (k + Q) + 1 := by omega
+      rw [hsucc, seqApportCount_succ_apply, seqApportCount_succ_apply, hper k, ih]
+      simp only
+      split_ifs <;> omega
+  induction m with
+  | zero => ext i; simp
+  | succ m ih =>
+    ext i
+    rw [Nat.succ_mul, hadd (m * Q), ih]
+    ring
+
+/-- If a periodic sequence `S` of period `Q > 0` equals `seqApport v c` for some positive real
+vote vector `v` and `0 ≤ c`, then every party appears positively often in the first `Q` terms
+and `v` is a positive scalar multiple of `periodCount S Q`. -/
+theorem eq_smul_periodCount_of_seqApport_eq {n : ℕ} [NeZero n] {v : Fin n → ℝ}
+    (hv : ∀ m, 0 < v m) {c : ℝ} (hc : 0 ≤ c) {S : ℕ → Fin n} {Q : ℕ} (hQ : 0 < Q)
+    (hper : Function.Periodic S Q) (heq : seqApport v c = S) :
+    (∀ m, 0 < periodCount S Q m) ∧
+      ∃ lam : ℝ, 0 < lam ∧ ∀ m : Fin n, v m = lam * (periodCount S Q m : ℝ) := by
+  have hvper : Function.Periodic (seqApport v c) Q := by rwa [heq]
+  have hcnt_eq : ∀ m, seqApportCount v c Q m = periodCount S Q m := fun m ↦ by
+    rw [← heq, periodCount_seqApport]
+  have hq_pos : ∀ m : Fin n, 0 < periodCount S Q m := by
+    intro m
+    rw [← hcnt_eq m]
+    obtain ⟨h, hh⟩ := seqApportCount_unbounded hv hc m 1
+    by_contra hm0
+    have hmz : seqApportCount v c Q m = 0 := Nat.eq_zero_of_not_pos hm0
+    have hq : h ≤ (h + 1) * Q := by nlinarith [hQ]
+    have hle := seqApportCount_mono v c m hq
+    dsimp only at hle
+    rw [seqApportCount_mul_of_periodic' hvper (h + 1)] at hle
+    dsimp only at hle
+    rw [hmz, mul_zero] at hle
+    omega
+  refine ⟨hq_pos, v 0 / (periodCount S Q 0 : ℝ),
+    div_pos (hv 0) (by exact_mod_cast hq_pos 0), fun i ↦ ?_⟩
+  by_cases hi0 : i = 0
+  · subst hi0
+    have h0pos : (periodCount S Q 0 : ℝ) ≠ 0 := by exact_mod_cast (hq_pos 0).ne'
+    field_simp
+  · set a := seqApportCount v c Q
+    have ha_pos : ∀ k : Fin n, 1 ≤ a k := fun k ↦ by
+      rw [hcnt_eq k]; exact hq_pos k
+    have hineq1 : ∀ m : ℕ, 1 ≤ m →
+        v i * ((m * a 0 : ℕ) - 1 + c) ≤ v 0 * ((m * a i : ℕ) + c) := by
+      intro m hm
+      have hpos0 : 1 ≤ seqApportCount v c (m * Q) 0 := by
+        rw [seqApportCount_mul_of_periodic' hvper m]
+        exact Nat.mul_pos hm (ha_pos 0)
+      have h := seat_priority_ineq hc hv (Ne.symm hi0) hpos0
+      simpa [seqApportCount_mul_of_periodic' hvper m] using h
+    have hineq2 : ∀ m : ℕ, 1 ≤ m →
+        v 0 * ((m * a i : ℕ) - 1 + c) ≤ v i * ((m * a 0 : ℕ) + c) := by
+      intro m hm
+      have hposi : 1 ≤ seqApportCount v c (m * Q) i := by
+        rw [seqApportCount_mul_of_periodic' hvper m]
+        exact Nat.mul_pos hm (ha_pos i)
+      have h := seat_priority_ineq hc hv hi0 hposi
+      simpa [seqApportCount_mul_of_periodic' hvper m] using h
+    have hle1 : v i * (a 0 : ℝ) ≤ v 0 * (a i : ℝ) := by
+      by_contra hlt
+      have hdiff_pos : 0 < v i * (a 0 : ℝ) - v 0 * (a i : ℝ) := by linarith
+      obtain ⟨m, hm⟩ := exists_nat_gt (max 0 (v i * (1 - c) + v 0 * c) /
+        (v i * (a 0 : ℝ) - v 0 * (a i : ℝ)) + 1)
+      have hm1 : 1 ≤ m := by
+        have hnum : 0 ≤ max 0 (v i * (1 - c) + v 0 * c) := le_max_left _ _
+        have hpos : (0 : ℝ) < max 0 (v i * (1 - c) + v 0 * c) /
+            (v i * (a 0 : ℝ) - v 0 * (a i : ℝ)) + 1 := by positivity
+        exact Nat.succ_le_of_lt (Nat.cast_pos.mp (lt_trans hpos hm))
+      have hstep := hineq1 m hm1
+      push_cast at hstep
+      have hmul : max 0 (v i * (1 - c) + v 0 * c) <
+          (m : ℝ) * (v i * (a 0 : ℝ) - v 0 * (a i : ℝ)) := by
+        rw [← div_lt_iff₀ hdiff_pos]
+        linarith
+      have hle_max := le_max_right (0 : ℝ) (v i * (1 - c) + v 0 * c)
+      linarith
+    have hle2 : v 0 * (a i : ℝ) ≤ v i * (a 0 : ℝ) := by
+      by_contra hlt
+      have hdiff_pos : 0 < v 0 * (a i : ℝ) - v i * (a 0 : ℝ) := by linarith
+      obtain ⟨m, hm⟩ := exists_nat_gt (max 0 (v 0 * (1 - c) + v i * c) /
+        (v 0 * (a i : ℝ) - v i * (a 0 : ℝ)) + 1)
+      have hm1 : 1 ≤ m := by
+        have hnum : 0 ≤ max 0 (v 0 * (1 - c) + v i * c) := le_max_left _ _
+        have hpos : (0 : ℝ) < max 0 (v 0 * (1 - c) + v i * c) /
+            (v 0 * (a i : ℝ) - v i * (a 0 : ℝ)) + 1 := by positivity
+        exact Nat.succ_le_of_lt (Nat.cast_pos.mp (lt_trans hpos hm))
+      have hstep := hineq2 m hm1
+      push_cast at hstep
+      have hmul : max 0 (v 0 * (1 - c) + v i * c) <
+          (m : ℝ) * (v 0 * (a i : ℝ) - v i * (a 0 : ℝ)) := by
+        rw [← div_lt_iff₀ hdiff_pos]
+        linarith
+      have hle_max := le_max_right (0 : ℝ) (v 0 * (1 - c) + v i * c)
+      linarith
+    have hprod : v i * (periodCount S Q 0 : ℝ) = v 0 * (periodCount S Q i : ℝ) := by
+      simpa [a, hcnt_eq] using le_antisymm hle1 hle2
+    have h0pos : (periodCount S Q 0 : ℝ) ≠ 0 := by exact_mod_cast (hq_pos 0).ne'
+    calc
+      v i = (v i * (periodCount S Q 0 : ℝ)) / (periodCount S Q 0 : ℝ) := by
+        field_simp
+      _ = (v 0 * (periodCount S Q i : ℝ)) / (periodCount S Q 0 : ℝ) := by rw [hprod]
+      _ = v 0 / (periodCount S Q 0 : ℝ) * (periodCount S Q i : ℝ) := by ring
+
+/-- Any periodic sequence `S` generated by `seqApport v c` with `∀ m, 0 < v m` and `0 ≤ c` is
+also generated at the same cut point `c` by its integer period-count vector `periodCount S Q`. -/
+lemma seqApport_eq_periodCount_of_seqApport_eq {n : ℕ} [NeZero n] {v : Fin n → ℝ}
+    (hv : ∀ m, 0 < v m) {c : ℝ} (hc : 0 ≤ c) {S : ℕ → Fin n} {Q : ℕ} (hQ : 0 < Q)
+    (hper : Function.Periodic S Q) (heq : seqApport v c = S) :
+    seqApport (fun m ↦ (periodCount S Q m : ℝ)) c = S := by
+  obtain ⟨_, lam, hlam, hv_eq⟩ := eq_smul_periodCount_of_seqApport_eq hv hc hQ hper heq
+  have hvfun : v = fun m ↦ lam * (periodCount S Q m : ℝ) := funext hv_eq
+  have hsmul : seqApport v c = seqApport (fun m ↦ (periodCount S Q m : ℝ)) c := by
+    rw [hvfun, seqApport_smul _ hc hlam]
+  exact hsmul.symm.trans heq
+
+/-- **Theorem `working-backwards` (Theorem 7, vote-free pairwise characterization)**:
+for a periodic sequence `S : ℕ → Fin n` of period `Q > 0` with positive strictly decreasing
+period counts `q = periodCount S Q`, `S` is generated by a stationary divisor method (some
+positive vote vector `v : Fin n → ℝ` and cut point `c ∈ [0, 1]`) if and only if every pairwise
+extraction `extractPair S i j` (`i < j`) has periodic block form `twoPartySeq` satisfying
+`SatisfiesGapBounds` for `(q i / gcd(q i, q j), q j / gcd(q i, q j))` and `[0, 1]` has nonempty
+intersection with all pairwise `gapInterval`s. -/
+theorem exists_votes_cutPoint_seqApport_iff_pairwise {n : ℕ} [NeZero n]
+    {S : ℕ → Fin n} {Q : ℕ} (hQ : 0 < Q) (hper : Function.Periodic S Q)
+    (hq_pos : ∀ i, 0 < periodCount S Q i)
+    (hq_strict : StrictAnti (periodCount S Q)) :
+    let q := periodCount S Q
+    (∃ v : Fin n → ℝ, (∀ m, 0 < v m) ∧
+        ∃ c ∈ Set.Icc (0 : ℝ) 1, seqApport v c = S) ↔
+      ∃ K : (i j : Fin n) → Fin (reducedVotes₂ q i j) → ℕ,
+        (∀ i j : Fin n, i < j →
+          extractPair S i j =
+            twoPartySeq (reducedVotes₁ q i j) (reducedVotes₂ q i j) (K i j) ∧
+          SatisfiesGapBounds (reducedVotes₁ q i j) (reducedVotes₂ q i j) (K i j)) ∧
+        (Set.Icc (0 : ℝ) 1 ∩
+          ⋂ (i : Fin n) (j : Fin n) (_ : i < j),
+            gapInterval (reducedVotes₁ q i j) (reducedVotes₂ q i j) (K i j)).Nonempty := by
+  dsimp only
+  rw [← exists_cutPoint_seqApport_iff_pairwise hq_pos hq_strict S]
+  constructor
+  · rintro ⟨v, hv, c, hc, heq⟩
+    exact ⟨c, hc, seqApport_eq_periodCount_of_seqApport_eq hv hc.1 hQ hper heq⟩
+  · rintro ⟨c, hc, heq⟩
+    exact ⟨fun m ↦ (periodCount S Q m : ℝ), fun m ↦ Nat.cast_pos.mpr (hq_pos m), c, hc, heq⟩
+
+/-- **Theorem `working-backwards` (cut-point realization across the interval intersection)**:
+when the pairwise block and gap-bound conditions hold for `q = periodCount S Q`, `S` is generated
+by `seqApport (fun m ↦ (q m : ℝ)) c` for every `c` in `[0, 1]` intersected with all pairwise
+`gapInterval`s. -/
+theorem seqApport_periodCount_eq_of_mem_inter {n : ℕ} [NeZero n]
+    {S : ℕ → Fin n} {Q : ℕ} (hq_pos : ∀ i, 0 < periodCount S Q i)
+    (hq_strict : StrictAnti (periodCount S Q))
+    {K : (i j : Fin n) → Fin (reducedVotes₂ (periodCount S Q) i j) → ℕ}
+    (hpair : ∀ i j : Fin n, i < j →
+      extractPair S i j =
+        twoPartySeq (reducedVotes₁ (periodCount S Q) i j)
+          (reducedVotes₂ (periodCount S Q) i j) (K i j) ∧
+      SatisfiesGapBounds (reducedVotes₁ (periodCount S Q) i j)
+        (reducedVotes₂ (periodCount S Q) i j) (K i j))
+    {c : ℝ}
+    (hc : c ∈ Set.Icc (0 : ℝ) 1 ∩
+      ⋂ (i : Fin n) (j : Fin n) (_ : i < j),
+        gapInterval (reducedVotes₁ (periodCount S Q) i j)
+          (reducedVotes₂ (periodCount S Q) i j) (K i j)) :
+    seqApport (fun m ↦ (periodCount S Q m : ℝ)) c = S :=
+  (seqApport_eq_of_pairwise_satisfiesGapBounds_iff hq_pos hq_strict hpair hc.1.1).mpr hc.2
+
+/-- Vote-free pairwise characterization for periodic sequences `S` of period `Q > 0` with
+positive antitone period counts `q = periodCount S Q` (allowing equal-count ties `q i = q j`):
+`S` is generated by some positive vote vector `v : Fin n → ℝ` and `c ∈ [0, 1]` iff equal-count
+pairs `i < j` (`q i = q j`) alternate `0, 1, 0, 1, ...`, strictly unequal pairs `i < j`
+(`q j < q i`) have block form `twoPartySeq` satisfying `SatisfiesGapBounds`, and `[0, 1]` has
+nonempty intersection with all unequal-pair `gapInterval`s. -/
+theorem exists_votes_cutPoint_seqApport_iff_pairwise_antitone {n : ℕ} [NeZero n]
+    {S : ℕ → Fin n} {Q : ℕ} (hQ : 0 < Q) (hper : Function.Periodic S Q)
+    (hq_pos : ∀ i, 0 < periodCount S Q i)
+    (hq_anti : Antitone (periodCount S Q)) :
+    let q := periodCount S Q
+    (∃ v : Fin n → ℝ, (∀ m, 0 < v m) ∧
+        ∃ c ∈ Set.Icc (0 : ℝ) 1, seqApport v c = S) ↔
+      (∀ i j : Fin n, i < j → q i = q j →
+        extractPair S i j = fun m ↦ if m % 2 = 0 then 0 else 1) ∧
+      ∃ K : (i j : Fin n) → Fin (reducedVotes₂ q i j) → ℕ,
+        (∀ i j : Fin n, i < j → q j < q i →
+          extractPair S i j =
+            twoPartySeq (reducedVotes₁ q i j) (reducedVotes₂ q i j) (K i j) ∧
+          SatisfiesGapBounds (reducedVotes₁ q i j) (reducedVotes₂ q i j) (K i j)) ∧
+        (Set.Icc (0 : ℝ) 1 ∩
+          ⋂ (i : Fin n) (j : Fin n) (_ : i < j) (_ : q j < q i),
+            gapInterval (reducedVotes₁ q i j) (reducedVotes₂ q i j) (K i j)).Nonempty := by
+  dsimp only
+  rw [← exists_cutPoint_seqApport_iff_pairwise_antitone hq_pos hq_anti S]
+  constructor
+  · rintro ⟨v, hv, c, hc, heq⟩
+    exact ⟨c, hc, seqApport_eq_periodCount_of_seqApport_eq hv hc.1 hQ hper heq⟩
+  · rintro ⟨c, hc, heq⟩
+    exact ⟨fun m ↦ (periodCount S Q m : ℝ), fun m ↦ Nat.cast_pos.mpr (hq_pos m), c, hc, heq⟩
+
+/-- Cut-point realization across the interval intersection in the general antitone case with
+possible equal-count ties. -/
+theorem seqApport_periodCount_eq_of_mem_inter_antitone {n : ℕ} [NeZero n]
+    {S : ℕ → Fin n} {Q : ℕ} (hq_pos : ∀ i, 0 < periodCount S Q i)
+    (hq_anti : Antitone (periodCount S Q))
+    (heq_pair : ∀ i j : Fin n, i < j → periodCount S Q i = periodCount S Q j →
+      extractPair S i j = fun m ↦ if m % 2 = 0 then 0 else 1)
+    {K : (i j : Fin n) → Fin (reducedVotes₂ (periodCount S Q) i j) → ℕ}
+    (hlt_pair : ∀ i j : Fin n, i < j → periodCount S Q j < periodCount S Q i →
+      extractPair S i j =
+        twoPartySeq (reducedVotes₁ (periodCount S Q) i j)
+          (reducedVotes₂ (periodCount S Q) i j) (K i j) ∧
+      SatisfiesGapBounds (reducedVotes₁ (periodCount S Q) i j)
+        (reducedVotes₂ (periodCount S Q) i j) (K i j))
+    {c : ℝ}
+    (hc : c ∈ Set.Icc (0 : ℝ) 1 ∩
+      ⋂ (i : Fin n) (j : Fin n) (_ : i < j) (_ : periodCount S Q j < periodCount S Q i),
+        gapInterval (reducedVotes₁ (periodCount S Q) i j)
+          (reducedVotes₂ (periodCount S Q) i j) (K i j)) :
+    seqApport (fun m ↦ (periodCount S Q m : ℝ)) c = S :=
+  (seqApport_eq_iff_pairwise_antitone hq_pos hq_anti heq_pair
+    (fun i j hij hpji ↦ (hlt_pair i j hij hpji).1)
+    (fun i j hij hpji ↦ one_le_of_satisfiesGapBounds (reducedVotes₂_pos hq_pos i j)
+      (reducedVotes₂_lt_reducedVotes₁_of_lt hpji) (hlt_pair i j hij hpji).2)
+    (fun i j hij hpji ↦ sum_le_of_satisfiesGapBounds (reducedVotes₂_pos hq_pos i j)
+      (reducedVotes₂_lt_reducedVotes₁_of_lt hpji) (coprime_reducedVotes hq_pos i j)
+      (hlt_pair i j hij hpji).2)
+    hc.1.1).mpr hc.2
+
 /-! ### Errata Counterexamples and Concrete Three-Party Instantiation -/
 
 /-- For a two-party sequence `S : ℕ → Fin 2`, extracting the unique ordered pair `(0, 1)` returns
@@ -814,5 +1080,8 @@ theorem threeParty_sixteen_eleven_seven_adams_interval :
     lt_of_lt_of_le hc.2 (one_div_le_one_div_of_le hden_pos hsub_le)
   exact Ico_zero_inv_sub_subset_gapInterval_of_zero_mem
     (reducedVotes₂_lt_reducedVotes₁ hp_strict hij) (h0_mem i j hij) ⟨hc.1, hc_lt_pair⟩
+
+-- Suppress false-positive `defsWithUnderscore` triggered by the `arxiv_2512_20686` namespace.
+attribute [nolint defsWithUnderscore] reducedVotes₁ reducedVotes₂ periodCount
 
 end Papers.arxiv_2512_20686

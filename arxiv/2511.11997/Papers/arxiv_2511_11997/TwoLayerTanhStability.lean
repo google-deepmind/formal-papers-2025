@@ -15,6 +15,7 @@ README.md.
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Papers.arxiv_2511_11997.CanonicalEigenbasis
 public import Papers.arxiv_2511_11997.ConvexSynthesis
+public import Papers.arxiv_2511_11997.GeneralSturmLiouville
 public import Papers.arxiv_2511_11997.LyapunovStability
 public import Papers.arxiv_2511_11997.TwoLayerTanhBlocks
 
@@ -31,8 +32,8 @@ import Mathlib.Tactic.Ring
 
 Formalizes the small-gain Lyapunov LMI perturbation certificate, joint polyhedral and actuator-bound
 scaling, linearized `SynthesisCertVars` recovery, and Hilbert-basis $L^2(0, 1)$ closed-loop
-reconstruction for `twoLayerTanhController` from Section 5 of Biazetto, Fiacchini, Prieur, and
-de Andrade (`arXiv:2511.11997v1`).
+reconstruction from Sections 4–5 of Biazetto, Fiacchini, Prieur, and de Andrade
+(`arXiv:2511.11997v1`).
 
 ## Main declarations
 
@@ -45,14 +46,17 @@ de Andrade (`arXiv:2511.11997v1`).
   and `SynthesisCertVars` satisfying `coreLyapunovMatrix`, `synthesisLMI`, `stateConstraintLMI`,
   `literalStateConstraintLMI`, `roaSet`, and $|u_\phi(Z)| \le u_{\max}$ on $\mathcal{E}(P)$.
 - `exists_l2Solution_of_dirichlet_certificate`: lifts modal closed-loop stability
-  (`theorem_lyapunov_stability_dirichlet_resolvent`) to full $L^2(0, 1)$ exponential stabilization
-  in `L2UnitInterval` via `canonicalHilbertBasis`.
+  (`theorem_lyapunov_stability_dirichlet_resolvent`) for arbitrary equilibrium-preserving biases to
+  full $L^2(0, 1)$ exponential stabilization in `L2UnitInterval` along any Hilbert basis `b`.
 - `exists_l2Solution_of_bounded_spillover`: lifts bounded-spillover modal closed-loop stability
-  (`theorem_lyapunov_stability_bounded_spillover`) to full $L^2(0, 1)$ exponential stabilization
-  in `L2UnitInterval` via `canonicalHilbertBasis`.
-- `pde_closedLoop_l2_stability_of_dirichlet_certificate`: end-to-end PDE closed-loop $L^2(0, 1)$
-  exponential stabilization for classical solutions of `IsReactionDiffusionSol (fun _ ↦ 1) qc`
-  under feedback boundary control `u(t) = nn.evalScalar Z_{n₀}(t)`.
+  (`theorem_lyapunov_stability_bounded_spillover`) for arbitrary equilibrium-preserving biases to
+  full $L^2(0, 1)$ exponential stabilization in `L2UnitInterval` along any Hilbert basis `b`.
+- `pde_closedLoop_l2_stability_of_spectral_data`,
+  `pde_closedLoop_l2_stability_of_dirichlet_certificate`,
+  `nonvacuous_general_pde_closedLoop_l2_stability`: end-to-end PDE closed-loop $L^2(0, 1)$
+  exponential stabilization for general $p \in C^1([0, 1]), p > 0$, Sobolev $H^2(0, 1)$
+  eigenfunctions, arbitrary equilibrium-preserving NN biases, and direct $[0, \infty)$ modal ODE
+  differentiation without auxiliary control $C^1$ or $t = 0$ hypotheses.
 -/
 
 public section
@@ -68,10 +72,8 @@ private lemma sum_abs_sq_le_card_dot {m : ℕ} (v : Fin m → ℝ) :
   have h2 : 2 * ∑ j : Fin m, ∑ k : Fin m, |v j| * |v k| ≤
       2 * ((m : ℝ) * ∑ j : Fin m, v j ^ 2) := by
     rw [Finset.mul_sum]
-    calc
-      ∑ j : Fin m, 2 * ∑ k : Fin m, |v j| * |v k|
-          = ∑ j : Fin m, ∑ k : Fin m, 2 * |v j| * |v k| := by
-            simp only [Finset.mul_sum, mul_assoc]
+    calc ∑ j : Fin m, 2 * ∑ k : Fin m, |v j| * |v k|
+        = ∑ j : Fin m, ∑ k : Fin m, 2 * |v j| * |v k| := by simp only [Finset.mul_sum, mul_assoc]
       _ ≤ ∑ j : Fin m, ∑ k : Fin m, (v j ^ 2 + v k ^ 2) :=
           Finset.sum_le_sum fun j _ ↦ Finset.sum_le_sum fun k _ ↦ by
             simpa only [sq_abs] using two_mul_le_add_sq |v j| |v k|
@@ -81,12 +83,10 @@ private lemma sum_abs_sq_le_card_dot {m : ℕ} (v : Fin m → ℝ) :
               Fintype.card_fin, nsmul_eq_mul]
       _ = 2 * ((m : ℝ) * ∑ j : Fin m, v j ^ 2) := by
           simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
-            Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum]
-          ring
+            Fintype.card_fin, nsmul_eq_mul, ← Finset.mul_sum]; ring
   have hsq : ∑ j : Fin m, v j * v j = ∑ j : Fin m, v j ^ 2 :=
     Finset.sum_congr rfl fun j _ ↦ (sq (v j)).symm
-  rw [hsq]
-  linarith
+  rw [hsq]; linarith
 
 /-- Given a modal change of coordinates $W V = I_{n_0}$ diagonalizing $A + B K$ to
 $\mathrm{diag}(-\mu)$ with $2\mu_j > 2\delta + \tau$, the Gram matrix $P_0 = W^T W$ is positive
@@ -706,11 +706,23 @@ theorem twoLayerTanhController_certified_of_quad_lb {n₀ : ℕ}
   have hBox :
       symmetricPolytope (1 : Matrix (Fin n₀) (Fin n₀) ℝ) zMax ⊆ hypercubeSet (-zMax) zMax := by
     rw [symmetricPolytope_one_eq_hypercubeSet]
-  obtain ⟨hub, hvb⟩ := nn.toIsolated_zero_biases (twoLayerTanhController_b K ε)
+  obtain ⟨_, hvb⟩ := nn.toIsolated_zero_biases (twoLayerTanhController_b K ε)
     (twoLayerTanhController_bOut K ε)
+  have hφ0 : nn.toIsolated.φ 0 = 0 := by rw [nn.toIsolated_φ, hφ, Real.tanh_zero]
+  have hev0 : nn.eval 0 = 0 := nn.eval_zero_eq_zero (twoLayerTanhController_b K ε)
+    (twoLayerTanhController_bOut K ε) (by rw [hφ]; exact Real.tanh_zero)
+  have h0_mem : (0 : Fin n₀ → ℝ) ∈ hypercubeSet (-zMax) zMax := by
+    rw [mem_hypercubeSet_iff]
+    intro i
+    exact ⟨neg_nonpos.mpr (hzMax_pos i).le, (hzMax_pos i).le⟩
+  have hlmi_shifted : (-coreLyapunovMatrix A B P lam δ τ
+      (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+        (-zMax) zMax)).PosDef := by
+    rwa [nn.toIsolated.shiftedTanhNormalizedBlock_zero nn.isStrictLowerTriangular_toIsolated
+      hvb hφ0 (-zMax) zMax]
   have htrunc := nn.trunc_lyapunov_roa_certificate (twoLayerTanhController_φ K ε)
-    (twoLayerTanhController_b K ε) (twoLayerTanhController_bOut K ε) A B 1
-    (fun i ↦ (hzMax_pos i).le) (-zMax) zMax hBox hP (fun i ↦ (hlam i).le) hδ hτ0 hlmi_scaled hlmi4
+    A B 1 (fun i ↦ (hzMax_pos i).le) (-zMax) zMax hBox h0_mem hev0 hP (fun i ↦ (hlam i).le)
+    hδ hτ0 hlmi_shifted hlmi4
   have hu_safe : ∀ Z ∈ ellipsoidSet P, |nn.evalScalar Z| ≤ uMax := by
     intro Z hZ
     rw [mem_ellipsoidSet_iff] at hZ
@@ -718,8 +730,6 @@ theorem twoLayerTanhController_certified_of_quad_lb {n₀ : ℕ}
       have : c * dotProduct Z (P₀ *ᵥ Z) ≤ 1 := by
         simpa only [P, Matrix.smul_mulVec, dotProduct_smul, smul_eq_mul] using hZ
       rw [le_div_iff₀ hc_pos]; linarith
-    have hev0 : nn.eval 0 = 0 := nn.eval_zero_eq_zero (twoLayerTanhController_b K ε)
-      (twoLayerTanhController_bOut K ε) (by rw [hφ]; exact Real.tanh_zero)
     have hlip : |nn.evalScalar Z| ≤ (Ku : ℝ) * ‖Z‖ := by
       have h0 : |nn.evalScalar Z| ≤ ‖nn.eval Z‖ := by
         simpa only [FeedforwardController.evalScalar_def, Real.norm_eq_abs] using
@@ -785,79 +795,53 @@ theorem twoLayerTanhController_certified_of_quad_lb {n₀ : ℕ}
     hP, hlam, hlmi_scaled, hlmi4, hlmi4_lit, hSub_poly, htrunc.2, hu_safe,
     hH1, hh2, hSynth, hrec, hStateH1⟩
 
-/-- Full $L^2(0, 1)$ Hilbert-space closed-loop bridge for the Dirichlet resolvent-weighted stability
-certificate: given any $z_0 \in L^2(0, 1)$ whose leading $n_0$ modal coordinates lie in
-$\mathcal{E}(P)$, lifts `FeedforwardController.theorem_lyapunov_stability_dirichlet_resolvent` via
-`canonicalHilbertBasis` to a global trajectory $z_{\mathrm{LP}} : \mathbb{R} \to L^2(0, 1)$ with
-exact modal coordinates, forward invariance in $\mathcal{E}(P) \cap \mathcal{Z}$, exponential
-$L^2(0, 1)$ decay $\|z_{\mathrm{LP}}(t)\|_{L^2}^2 \le C e^{-2\delta t}$, and convergence to $0$. -/
-theorem exists_l2Solution_of_dirichlet_certificate {n_z n₀ ℓ : ℕ}
-    (nn : FeedforwardController n₀ 1 ℓ) (hφ : nn.φ = Real.tanh)
-    (hb : ∀ i, nn.b i = 0) (hbOut : nn.bOut = 0) (lamSys β : ℕ → ℝ) (qc : ℝ)
-    (S : Matrix (Fin n_z) (Fin n₀) ℝ) {s : Fin n_z → ℝ} (hs : ∀ i, 0 ≤ s i)
-    (zMin zMax : Fin n₀ → ℝ) (hBox : symmetricPolytope S s ⊆ hypercubeSet zMin zMax)
-    {P : Matrix (Fin n₀) (Fin n₀) ℝ} (hP : P.PosDef)
-    {lam : Fin nn.totalNeurons → ℝ} (hlam : ∀ i, 0 ≤ lam i) {δ τ : ℝ} (hδ : 0 < δ) (hτ : 0 < τ)
-    (hlmi1 : (-coreLyapunovMatrix (truncStateMatrix n₀ lamSys qc) (truncInputMatrix n₀ β)
-      P lam δ τ (nn.toIsolated.tanhNormalizedBlock zMin zMax)).PosDef)
-    (hlmi4 : ∀ i : Fin n_z, (stateConstraintLMI P S s i).PosSemidef)
-    (hstab : ∀ k ≥ n₀, -lamSys k + qc < -δ)
-    (hres_sum : Summable (fun k : ℕ ↦ (β (k + n₀) / (lamSys (k + n₀) - qc - δ)) ^ 2))
-    (z₀Lp : L2UnitInterval)
-    (hz₀_ell : (fun i : Fin n₀ ↦ @inner ℝ L2UnitInterval _ z₀Lp (canonicalHilbertBasis i.val)) ∈
-      ellipsoidSet P) :
-    ∃ (z : ℕ → ℝ → ℝ) (zLp : ℝ → L2UnitInterval),
+private lemma hasSum_sq_inner_hilbertBasis (b : HilbertBasis ℕ ℝ L2UnitInterval)
+    (f : L2UnitInterval) :
+    HasSum (fun n : ℕ ↦ (@inner ℝ L2UnitInterval _ f (b n)) ^ 2) (‖f‖ ^ 2) := by
+  have h := b.hasSum_inner_mul_inner f f
+  have hterm :
+      (fun n : ℕ ↦ (@inner ℝ L2UnitInterval _ f (b n)) ^ 2) =
+      fun n : ℕ ↦ @inner ℝ L2UnitInterval _ f (b n) * @inner ℝ L2UnitInterval _ (b n) f := by
+    ext n; rw [real_inner_comm (b n) f, sq]
+  rw [hterm, ← real_inner_self_eq_norm_sq]
+  exact h
+
+private lemma exists_l2Traj_of_modal_decay (b : HilbertBasis ℕ ℝ L2UnitInterval)
+    (z₀Lp : L2UnitInterval) {z : ℕ → ℝ → ℝ} {δ C : ℝ}
+    (hz_init : ∀ n : ℕ, z n 0 = @inner ℝ L2UnitInterval _ z₀Lp (b n))
+    (hz_sum : ∀ t ≥ 0, Summable (fun n : ℕ ↦ (z n t) ^ 2))
+    (hC_decay : ∀ t ≥ 0, (∑' n : ℕ, (z n t) ^ 2) ≤ C * Real.exp (-2 * δ * t))
+    (hz_tend : Filter.Tendsto (fun t ↦ ∑' n : ℕ, (z n t) ^ 2) Filter.atTop (nhds 0)) :
+    ∃ zLp : ℝ → L2UnitInterval,
       zLp 0 = z₀Lp ∧
-      IsModalClosedLoopSol n₀ lamSys β qc nn.toIsolated nn.isStrictLowerTriangular_toIsolated z ∧
-      (∀ t ≥ 0, ∀ n : ℕ, @inner ℝ L2UnitInterval _ (zLp t) (canonicalHilbertBasis n) = z n t) ∧
-      (∀ t ≥ 0, (fun i : Fin n₀ ↦ z i.val t) ∈ ellipsoidSet P ∧
-        (fun i : Fin n₀ ↦ z i.val t) ∈ symmetricPolytope S s) ∧
-      (∃ C : ℝ, 0 ≤ C ∧ ∀ t ≥ 0, ‖zLp t‖ ^ 2 ≤ C * Real.exp (-2 * δ * t)) ∧
+      (∀ t ≥ 0, ∀ n : ℕ, @inner ℝ L2UnitInterval _ (zLp t) (b n) = z n t) ∧
+      (∀ t ≥ 0, ‖zLp t‖ ^ 2 ≤ C * Real.exp (-2 * δ * t)) ∧
       Filter.Tendsto zLp Filter.atTop (nhds 0) := by
-  let z₀ : ℕ → ℝ := fun n ↦ @inner ℝ L2UnitInterval _ z₀Lp (canonicalHilbertBasis n)
-  have hz₀_sum : Summable (fun n : ℕ ↦ (z₀ n) ^ 2) :=
-    (hasSum_sq_inner_canonicalHilbertBasis z₀Lp).summable
-  have hLip : LipschitzWith 1 nn.toIsolated.φ := by
-    rw [nn.toIsolated_φ, hφ]; exact lipschitzWith_one_tanh
-  obtain ⟨z, hz_init, hz_sol⟩ := exists_isModalClosedLoopSol n₀ lamSys β qc nn.toIsolated
-    nn.isStrictLowerTriangular_toIsolated hLip z₀
-  obtain ⟨-, hmodal⟩ := nn.theorem_lyapunov_stability_dirichlet_resolvent hφ hb hbOut lamSys β qc S
-    hs zMin zMax hBox hP hlam hδ hτ hlmi1 hlmi4 hstab hres_sum
-  have hz₀_ell' : (fun i : Fin n₀ ↦ z i.val 0) ∈ ellipsoidSet P := by
-    simpa only [hz_init] using hz₀_ell
-  have hz₀_sum' : Summable (fun n : ℕ ↦ (z n 0) ^ 2) := by
-    simpa only [hz_init] using hz₀_sum
-  obtain ⟨hZ_mem, hz_sum, ⟨C, hC_nn, hC_decay⟩, hz_tend⟩ := hmodal z hz_sol hz₀_ell' hz₀_sum'
   have h2_toReal : (2 : ENNReal).toReal = ((2 : ℕ) : ℝ) := by norm_num
   have hmem_lp : ∀ {t : ℝ} (ht : 0 ≤ t),
       Memℓp (fun n : ℕ ↦ z n t) (2 : ENNReal) := fun {t} ht ↦ by
     refine memℓp_gen ?_
     simpa only [h2_toReal, Real.rpow_natCast, Real.norm_eq_abs, sq_abs] using hz_sum t ht
   let zLp : ℝ → L2UnitInterval := fun t ↦
-    if ht : 0 ≤ t then canonicalHilbertBasis.repr.symm ⟨fun n ↦ z n t, hmem_lp ht⟩ else 0
+    if ht : 0 ≤ t then b.repr.symm ⟨fun n ↦ z n t, hmem_lp ht⟩ else 0
   have hzLp_norm_sq : ∀ {t : ℝ} (ht : 0 ≤ t), ‖zLp t‖ ^ 2 = ∑' n : ℕ, (z n t) ^ 2 := by
     intro t ht
     let v : lp (fun _ : ℕ ↦ ℝ) 2 := ⟨fun n ↦ z n t, hmem_lp ht⟩
     have hv_norm : ‖zLp t‖ = ‖v‖ := by
-      dsimp only [zLp]
-      rw [dite_eq_left ht, canonicalHilbertBasis.repr.symm.norm_map]
+      dsimp only [zLp]; rw [dite_eq_left ht, b.repr.symm.norm_map]
     have hcoe : (v : ℕ → ℝ) = fun n ↦ z n t := rfl
     have hrpow := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal) v
     rw [hv_norm]
     simpa only [h2_toReal, Real.rpow_natCast, Real.norm_eq_abs, sq_abs, hcoe] using hrpow
-  refine ⟨z, zLp, ?_, hz_sol, ?_, hZ_mem, ⟨C, hC_nn, fun t ht ↦ ?_⟩, ?_⟩
-  · apply canonicalHilbertBasis.repr.injective
+  refine ⟨zLp, ?_, ?_, fun t ht ↦ ?_, ?_⟩
+  · apply b.repr.injective
     dsimp only [zLp]
-    rw [dite_eq_left le_rfl, canonicalHilbertBasis.repr.apply_symm_apply]
-    ext n
-    rw [canonicalHilbertBasis.repr_apply_apply, real_inner_comm]
-    exact hz_init n
+    rw [dite_eq_left le_rfl, b.repr.apply_symm_apply]
+    ext n; rw [b.repr_apply_apply, real_inner_comm]; exact hz_init n
   · intro t ht n
-    rw [real_inner_comm, ← canonicalHilbertBasis.repr_apply_apply]
-    dsimp only [zLp]
-    rw [dite_eq_left ht, canonicalHilbertBasis.repr.apply_symm_apply]
-  · rw [hzLp_norm_sq ht]
-    exact hC_decay t ht
+    rw [real_inner_comm, ← b.repr_apply_apply]
+    dsimp only [zLp]; rw [dite_eq_left ht, b.repr.apply_symm_apply]
+  · rw [hzLp_norm_sq ht]; exact hC_decay t ht
   · rw [tendsto_zero_iff_norm_tendsto_zero]
     have hsqrt_tend : Filter.Tendsto (fun t : ℝ ↦ Real.sqrt (∑' n : ℕ, (z n t) ^ 2))
         Filter.atTop (nhds 0) := by
@@ -867,63 +851,118 @@ theorem exists_l2Solution_of_dirichlet_certificate {n_z n₀ ℓ : ℕ}
     filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with t ht
     rw [← hzLp_norm_sq ht, Real.sqrt_sq (norm_nonneg (zLp t))]
 
+/-- Full $L^2(0, 1)$ Hilbert-space closed-loop bridge for the Dirichlet resolvent-weighted stability
+certificate with arbitrary equilibrium-preserving NN biases (`nn.eval 0 = 0`) and any orthonormal
+Hilbert basis `b` of `L2UnitInterval`: given any $z_0 \in L^2(0, 1)$ whose leading $n_0$ modal
+coordinates lie in $\mathcal{E}(P)$, lifts
+`FeedforwardController.theorem_lyapunov_stability_dirichlet_resolvent` via `b` to a global
+trajectory $z_{\mathrm{LP}} : \mathbb{R} \to L^2(0, 1)$ with exact modal coordinates, forward
+invariance in $\mathcal{E}(P) \cap \mathcal{Z}$, exponential $L^2(0, 1)$ decay
+$\|z_{\mathrm{LP}}(t)\|_{L^2}^2 \le C e^{-2\delta t}$, and convergence to $0$. -/
+theorem exists_l2Solution_of_dirichlet_certificate {n_z n₀ ℓ : ℕ}
+    (nn : FeedforwardController n₀ 1 ℓ) (hφ : nn.φ = Real.tanh)
+    (lamSys β : ℕ → ℝ) (qc : ℝ) (b : HilbertBasis ℕ ℝ L2UnitInterval)
+    (S : Matrix (Fin n_z) (Fin n₀) ℝ) {s : Fin n_z → ℝ} (hs : ∀ i, 0 ≤ s i)
+    (zMin zMax : Fin n₀ → ℝ) (hBox : symmetricPolytope S s ⊆ hypercubeSet zMin zMax)
+    (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax) (heq0 : nn.eval 0 = 0)
+    {P : Matrix (Fin n₀) (Fin n₀) ℝ} (hP : P.PosDef)
+    {lam : Fin nn.totalNeurons → ℝ} (hlam : ∀ i, 0 ≤ lam i) {δ τ : ℝ} (hδ : 0 < δ) (hτ : 0 < τ)
+    (hlmi1 : (-coreLyapunovMatrix (truncStateMatrix n₀ lamSys qc) (truncInputMatrix n₀ β)
+      P lam δ τ (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+        zMin zMax)).PosDef)
+    (hlmi4 : ∀ i : Fin n_z, (stateConstraintLMI P S s i).PosSemidef)
+    (hstab : ∀ k ≥ n₀, -lamSys k + qc < -δ)
+    (hres_sum : Summable (fun k : ℕ ↦ (β (k + n₀) / (lamSys (k + n₀) - qc - δ)) ^ 2))
+    (z₀Lp : L2UnitInterval)
+    (hz₀_ell : (fun i : Fin n₀ ↦ @inner ℝ L2UnitInterval _ z₀Lp (b i.val)) ∈ ellipsoidSet P) :
+    ∃ (z : ℕ → ℝ → ℝ) (zLp : ℝ → L2UnitInterval),
+      zLp 0 = z₀Lp ∧
+      IsModalClosedLoopSol n₀ lamSys β qc nn.toIsolated nn.isStrictLowerTriangular_toIsolated z ∧
+      (∀ t ≥ 0, ∀ n : ℕ, @inner ℝ L2UnitInterval _ (zLp t) (b n) = z n t) ∧
+      (∀ t ≥ 0, (fun i : Fin n₀ ↦ z i.val t) ∈ ellipsoidSet P ∧
+        (fun i : Fin n₀ ↦ z i.val t) ∈ symmetricPolytope S s) ∧
+      (∃ C : ℝ, 0 ≤ C ∧ ∀ t ≥ 0, ‖zLp t‖ ^ 2 ≤ C * Real.exp (-2 * δ * t)) ∧
+      Filter.Tendsto zLp Filter.atTop (nhds 0) := by
+  let z₀ : ℕ → ℝ := fun n ↦ @inner ℝ L2UnitInterval _ z₀Lp (b n)
+  have hz₀_sum : Summable (fun n : ℕ ↦ (z₀ n) ^ 2) :=
+    (hasSum_sq_inner_hilbertBasis b z₀Lp).summable
+  have hLip : LipschitzWith 1 nn.toIsolated.φ := by
+    rw [nn.toIsolated_φ, hφ]; exact lipschitzWith_one_tanh
+  obtain ⟨z, hz_init, hz_sol⟩ := exists_isModalClosedLoopSol n₀ lamSys β qc nn.toIsolated
+    nn.isStrictLowerTriangular_toIsolated hLip z₀
+  obtain ⟨-, hmodal⟩ := nn.theorem_lyapunov_stability_dirichlet_resolvent hφ lamSys β qc S hs
+    zMin zMax hBox h0 heq0 hP hlam hδ hτ hlmi1 hlmi4 hstab hres_sum
+  have hz₀_ell' : (fun i : Fin n₀ ↦ z i.val 0) ∈ ellipsoidSet P := by
+    simpa only [hz_init] using hz₀_ell
+  have hz₀_sum' : Summable (fun n : ℕ ↦ (z n 0) ^ 2) := by
+    simpa only [hz_init] using hz₀_sum
+  obtain ⟨hZ_mem, hz_sum, ⟨C, hC_nn, hC_decay⟩, hz_tend⟩ := hmodal z hz_sol hz₀_ell' hz₀_sum'
+  obtain ⟨zLp, hzLp0, hzLp_coord, hzLp_decay, hzLp_tend⟩ :=
+    exists_l2Traj_of_modal_decay b z₀Lp hz_init hz_sum hC_decay hz_tend
+  exact ⟨z, zLp, hzLp0, hz_sol, hzLp_coord, hZ_mem, ⟨C, hC_nn, hzLp_decay⟩, hzLp_tend⟩
+
 /-- Full $L^2(0, 1)$ Hilbert-space closed-loop bridge for the bounded-spillover Lyapunov stability
-certificate: given any $z_0 \in L^2(0, 1)$ whose leading $n_0$ modal coordinates lie in
-$\mathcal{E}(P)$, lifts `theorem_lyapunov_stability_bounded_spillover` via `canonicalHilbertBasis`
+certificate with arbitrary equilibrium-preserving NN biases (`nn.eval 0 = 0`) and any orthonormal
+Hilbert basis `b` of `L2UnitInterval`: given any $z_0 \in L^2(0, 1)$ whose leading $n_0$ modal
+coordinates lie in $\mathcal{E}(P)$, lifts `theorem_lyapunov_stability_bounded_spillover` via `b`
 to a global trajectory $z_{\mathrm{LP}} : \mathbb{R} \to L^2(0, 1)$ with exact modal coordinates,
 forward invariance in $\mathcal{E}(P) \cap \mathcal{Z}$, exponential $L^2(0, 1)$ decay
 $\|z_{\mathrm{LP}}(t)\|_{L^2}^2 \le C e^{-2\delta t}$, and convergence to $0$. -/
 theorem exists_l2Solution_of_bounded_spillover {n_z n₀ ℓ : ℕ}
     (nn : FeedforwardController n₀ 1 ℓ) (hφ : nn.φ = Real.tanh)
-    (hb : ∀ i, nn.b i = 0) (hbOut : nn.bOut = 0) (lamSys β : ℕ → ℝ) (qc : ℝ)
+    (lamSys β : ℕ → ℝ) (qc : ℝ) (b : HilbertBasis ℕ ℝ L2UnitInterval)
     (S : Matrix (Fin n_z) (Fin n₀) ℝ) {s : Fin n_z → ℝ} (hs : ∀ i, 0 ≤ s i)
     (zMin zMax : Fin n₀ → ℝ) (hBox : symmetricPolytope S s ⊆ hypercubeSet zMin zMax)
+    (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax) (heq0 : nn.eval 0 = 0)
     {P : Matrix (Fin n₀) (Fin n₀) ℝ} (hP : P.PosDef)
     {lam : Fin nn.totalNeurons → ℝ} (hlam : ∀ i, 0 ≤ lam i)
     {δ τ α γ : ℝ} (hδ : 0 < δ) (hτ : 0 < τ) (hα : 0 < α) (hγ : 0 < γ)
     (hβ_sum : Summable (fun k : ℕ ↦ (β (k + n₀)) ^ 2))
     (hlmi1 : (-coreLyapunovMatrix (truncStateMatrix n₀ lamSys qc) (truncInputMatrix n₀ β)
-      P lam δ τ (nn.toIsolated.tanhNormalizedBlock zMin zMax)).PosDef)
+      P lam δ τ (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+        zMin zMax)).PosDef)
     (hlmi2 : ∀ k : ℕ, 2 * (-lamSys (k + n₀) + qc + δ) + 1 / α ≤ 0)
     (hlmi3 : (lyapunovQ3 P lam τ -
       (α * γ * (∑' k : ℕ, (β (k + n₀)) ^ 2)) •
-        ((tildeRu (nn.toIsolated.tanhNormalizedBlock zMin zMax))ᵀ *
-         tildeRu (nn.toIsolated.tanhNormalizedBlock zMin zMax))).PosSemidef)
+        ((tildeRu (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+          zMin zMax))ᵀ *
+         tildeRu (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+           zMin zMax))).PosSemidef)
     (hlmi4 : ∀ i : Fin n_z, (stateConstraintLMI P S s i).PosSemidef)
     (z₀Lp : L2UnitInterval)
-    (hz₀_ell : (fun i : Fin n₀ ↦ @inner ℝ L2UnitInterval _ z₀Lp (canonicalHilbertBasis i.val)) ∈
-      ellipsoidSet P) :
+    (hz₀_ell : (fun i : Fin n₀ ↦ @inner ℝ L2UnitInterval _ z₀Lp (b i.val)) ∈ ellipsoidSet P) :
     ∃ (z : ℕ → ℝ → ℝ) (zLp : ℝ → L2UnitInterval),
       zLp 0 = z₀Lp ∧
       IsModalClosedLoopSol n₀ lamSys β qc nn.toIsolated nn.isStrictLowerTriangular_toIsolated z ∧
-      (∀ t ≥ 0, ∀ n : ℕ, @inner ℝ L2UnitInterval _ (zLp t) (canonicalHilbertBasis n) = z n t) ∧
+      (∀ t ≥ 0, ∀ n : ℕ, @inner ℝ L2UnitInterval _ (zLp t) (b n) = z n t) ∧
       (∀ t ≥ 0, (fun i : Fin n₀ ↦ z i.val t) ∈ ellipsoidSet P ∧
         (fun i : Fin n₀ ↦ z i.val t) ∈ symmetricPolytope S s) ∧
       (∃ C : ℝ, 0 ≤ C ∧ ∀ t ≥ 0, ‖zLp t‖ ^ 2 ≤ C * Real.exp (-2 * δ * t)) ∧
       Filter.Tendsto zLp Filter.atTop (nhds 0) := by
-  let z₀ : ℕ → ℝ := fun n ↦ @inner ℝ L2UnitInterval _ z₀Lp (canonicalHilbertBasis n)
+  let z₀ : ℕ → ℝ := fun n ↦ @inner ℝ L2UnitInterval _ z₀Lp (b n)
   have hz₀_sum : Summable (fun n : ℕ ↦ (z₀ n) ^ 2) :=
-    (hasSum_sq_inner_canonicalHilbertBasis z₀Lp).summable
+    (hasSum_sq_inner_hilbertBasis b z₀Lp).summable
   have hLip : LipschitzWith 1 nn.toIsolated.φ := by
     rw [nn.toIsolated_φ, hφ]; exact lipschitzWith_one_tanh
   obtain ⟨z, hz_init, hz_sol⟩ := exists_isModalClosedLoopSol n₀ lamSys β qc nn.toIsolated
     nn.isStrictLowerTriangular_toIsolated hLip z₀
-  obtain ⟨hub, hvb⟩ := nn.toIsolated_zero_biases hb hbOut
-  obtain ⟨-, hmodal⟩ := theorem_lyapunov_stability_bounded_spillover lamSys β qc nn.toIsolated
-    nn.isStrictLowerTriangular_toIsolated (nn.toIsolated_φ.trans hφ) hub hvb S hs zMin zMax hBox
-    hP hlam hδ hτ hα hγ hβ_sum hlmi1 hlmi2 hlmi3 hlmi4
+  have heq0' : nn.toIsolated.eval nn.isStrictLowerTriangular_toIsolated 0 = 0 := by
+    rw [nn.toIsolated_eval_eq]; exact heq0
+  obtain ⟨-, hmodal⟩ := Papers.arxiv_2511_11997.theorem_lyapunov_stability_bounded_spillover
+    lamSys β qc nn.toIsolated nn.isStrictLowerTriangular_toIsolated (nn.toIsolated_φ.trans hφ)
+    S hs zMin zMax hBox h0 heq0' hP hlam hδ hτ hα hγ hβ_sum hlmi1 hlmi2 hlmi3 hlmi4
   have hz₀_ell' : (fun i : Fin n₀ ↦ z i.val 0) ∈ ellipsoidSet P := by
     simpa only [hz_init] using hz₀_ell
   have hz₀_sum' : Summable (fun n : ℕ ↦ (z n 0) ^ 2) := by
     simpa only [hz_init] using hz₀_sum
   obtain ⟨hZ_mem, -, -, hsum_all, hV_decay, hz_tend⟩ := hmodal z hz_sol hz₀_ell' hz₀_sum'
   let Z : ℝ → Fin n₀ → ℝ := fun t i ↦ z i.val t
-  obtain ⟨-, htrunc_traj, -⟩ := trunc_lyapunov_roa_certificate
+  obtain ⟨-, htrunc_traj, -⟩ := Papers.arxiv_2511_11997.trunc_lyapunov_roa_certificate
     (truncStateMatrix n₀ lamSys qc) (truncInputMatrix n₀ β)
     nn.toIsolated nn.isStrictLowerTriangular_toIsolated (nn.toIsolated_φ.trans hφ)
-    hub hvb S hs zMin zMax hBox hP hlam hδ hτ hlmi1 hlmi4
+    S hs zMin zMax hBox h0 heq0' hP hlam hδ hτ hlmi1 hlmi4
   obtain ⟨-, -, -, ⟨M, hM_nn, hM_bound⟩⟩ :=
-    htrunc_traj Z hz₀_ell' fun t ht ↦ hz_sol.hasDerivAt_truncVec ht
+    htrunc_traj Z hz₀_ell' fun t ht ↦ hz_sol.hasDerivWithinAt_truncVec ht
   let V0 : ℝ := dotProduct (Z 0) (P *ᵥ Z 0) + γ * (∑' k : ℕ, (z (k + n₀) 0) ^ 2)
   have hV0_quad_nn : 0 ≤ dotProduct (Z 0) (P *ᵥ Z 0) := by
     simpa only [star_trivial] using hP.posSemidef.dotProduct_mulVec_nonneg (Z 0)
@@ -934,8 +973,6 @@ theorem exists_l2Solution_of_bounded_spillover {n_z n₀ ℓ : ℕ}
   have hC_decay : ∀ t ≥ 0, (∑' n : ℕ, (z n t) ^ 2) ≤ C * Real.exp (-2 * δ * t) := by
     intro t ht
     have hVt := hV_decay t ht
-    have hVt_quad_nn : 0 ≤ dotProduct (Z t) (P *ᵥ Z t) := by
-      simpa only [star_trivial] using hP.posSemidef.dotProduct_mulVec_nonneg (Z t)
     have hhead : ∑ i ∈ Finset.range n₀, (z i t) ^ 2 ≤
         ((n₀ : ℝ) * M ^ 2) * Real.exp (-2 * δ * t) := by
       have hi_le : ∀ i ∈ Finset.range n₀, (z i t) ^ 2 ≤ M ^ 2 * Real.exp (-2 * δ * t) := by
@@ -949,91 +986,62 @@ theorem exists_l2Solution_of_bounded_spillover {n_z n₀ ℓ : ℕ}
       exact (Finset.sum_le_sum hi_le).trans_eq (by simp [mul_assoc])
     have htail_le : (∑' k : ℕ, (z (k + n₀) t) ^ 2) ≤ (V0 / γ) * Real.exp (-2 * δ * t) := by
       rw [div_mul_eq_mul_div, le_div_iff₀ hγ]
-      dsimp only [V0] at hVt ⊢; linarith
+      have hquad_nn : 0 ≤ dotProduct (Z t) (P *ᵥ Z t) := by
+        simpa only [star_trivial] using hP.posSemidef.dotProduct_mulVec_nonneg (Z t)
+      dsimp only [V0, Z] at hVt hquad_nn ⊢; linarith
     rw [((hsum_all t ht).2.sum_add_tsum_nat_add n₀).symm]
     dsimp only [C]; linarith [hhead, htail_le]
-  have h2_toReal : (2 : ENNReal).toReal = ((2 : ℕ) : ℝ) := by norm_num
-  have hmem_lp : ∀ {t : ℝ} (ht : 0 ≤ t),
-      Memℓp (fun n : ℕ ↦ z n t) (2 : ENNReal) := fun {t} ht ↦ by
-    refine memℓp_gen ?_
-    simpa only [h2_toReal, Real.rpow_natCast, Real.norm_eq_abs, sq_abs] using (hsum_all t ht).2
-  let zLp : ℝ → L2UnitInterval := fun t ↦
-    if ht : 0 ≤ t then canonicalHilbertBasis.repr.symm ⟨fun n ↦ z n t, hmem_lp ht⟩ else 0
-  have hzLp_norm_sq : ∀ {t : ℝ} (ht : 0 ≤ t), ‖zLp t‖ ^ 2 = ∑' n : ℕ, (z n t) ^ 2 := by
-    intro t ht
-    let v : lp (fun _ : ℕ ↦ ℝ) 2 := ⟨fun n ↦ z n t, hmem_lp ht⟩
-    have hv_norm : ‖zLp t‖ = ‖v‖ := by
-      dsimp only [zLp]
-      rw [dite_eq_left ht, canonicalHilbertBasis.repr.symm.norm_map]
-    have hcoe : (v : ℕ → ℝ) = fun n ↦ z n t := rfl
-    have hrpow := lp.norm_rpow_eq_tsum (by norm_num : (0 : ℝ) < (2 : ENNReal).toReal) v
-    rw [hv_norm]
-    simpa only [h2_toReal, Real.rpow_natCast, Real.norm_eq_abs, sq_abs, hcoe] using hrpow
-  refine ⟨z, zLp, ?_, hz_sol, ?_, hZ_mem, ⟨C, hC_nn, fun t ht ↦ ?_⟩, ?_⟩
-  · apply canonicalHilbertBasis.repr.injective
-    dsimp only [zLp]
-    rw [dite_eq_left le_rfl, canonicalHilbertBasis.repr.apply_symm_apply]
-    ext n
-    rw [canonicalHilbertBasis.repr_apply_apply, real_inner_comm]
-    exact hz_init n
-  · intro t ht n
-    rw [real_inner_comm, ← canonicalHilbertBasis.repr_apply_apply]
-    dsimp only [zLp]
-    rw [dite_eq_left ht, canonicalHilbertBasis.repr.apply_symm_apply]
-  · rw [hzLp_norm_sq ht]
-    exact hC_decay t ht
-  · rw [tendsto_zero_iff_norm_tendsto_zero]
-    have hsqrt_tend : Filter.Tendsto (fun t : ℝ ↦ Real.sqrt (∑' n : ℕ, (z n t) ^ 2))
-        Filter.atTop (nhds 0) := by
-      simpa only [Function.comp_def, Real.sqrt_zero] using
-        (Real.continuous_sqrt.tendsto 0).comp hz_tend
-    refine hsqrt_tend.congr' ?_
-    filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with t ht
-    rw [← hzLp_norm_sq ht, Real.sqrt_sq (norm_nonneg (zLp t))]
+  obtain ⟨zLp, hzLp0, hzLp_coord, hzLp_decay, hzLp_tend⟩ :=
+    exists_l2Traj_of_modal_decay b z₀Lp hz_init (fun t ht ↦ (hsum_all t ht).2) hC_decay hz_tend
+  exact ⟨z, zLp, hzLp0, hz_sol, hzLp_coord, hZ_mem, ⟨C, hC_nn, hzLp_decay⟩, hzLp_tend⟩
 
-/-- End-to-end PDE closed-loop $L^2(0, 1)$ exponential stabilization under Dirichlet boundary
-actuation: for any classical solution $z(t, x)$ of $z_t = z_{xx} + q_c z$ with $z_x(t, 0) = 0$ and
-$z(t, 1) = u_\phi(Z_{n_0}(t))$, if the initial leading $n_0$ modal coordinates lie in
-$\mathcal{E}(P)$, then $Z_{n_0}(t) \in \mathcal{E}(P) \cap \mathcal{Z}$ for all $t \ge 0$ and
-$\int_0^1 z(t, x)^2\,dx \le C e^{-2\delta t} \to 0$ as $t \to \infty$. -/
-theorem pde_closedLoop_l2_stability_of_dirichlet_certificate {n_z n₀ ℓ : ℕ}
-    (nn : FeedforwardController n₀ 1 ℓ) (hφ : nn.φ = Real.tanh)
-    (hb : ∀ i, nn.b i = 0) (hbOut : nn.bOut = 0) (qc : ℝ)
+/-- Spectral-data parameterized PDE closed-loop $L^2(0, 1)$ exponential stabilization under
+Dirichlet boundary actuation for general $p \in C^1([0, 1])$, Sobolev $H^2(0, 1)$ eigenfunctions
+$\Phi_n \in D_{H^2}(\mathcal{A})$, arbitrary equilibrium-preserving NN biases (`nn.eval 0 = 0`),
+and direct $[0, \infty)$ modal differentiation (without auxiliary control $C^1$ or $t = 0$ modal
+derivative hypotheses). -/
+theorem pde_closedLoop_l2_stability_of_spectral_data {n_z n₀ ℓ : ℕ}
+    {p : ℝ → ℝ} (hp : ContDiff ℝ 1 p)
+    (lamSys β : ℕ → ℝ) (Φ : ℕ → IntervalH2) (b : HilbertBasis ℕ ℝ L2UnitInterval)
+    (hΦ_dom : ∀ n, InSystemDomain (Φ n))
+    (hΦ_lp : ∀ n, h2ValLp (Φ n) = b n)
+    (hΦ_eig : ∀ n, sturmLiouvilleOpH2 hp (Φ n) = lamSys n • h2ValLp (Φ n))
+    (hβ_eq : ∀ n, β n = -p 1 * h2Deriv1 (Φ n))
+    (nn : FeedforwardController n₀ 1 ℓ) (hφ : nn.φ = Real.tanh) (qc : ℝ)
     (S : Matrix (Fin n_z) (Fin n₀) ℝ) {s : Fin n_z → ℝ} (hs : ∀ i, 0 ≤ s i)
     (zMin zMax : Fin n₀ → ℝ) (hBox : symmetricPolytope S s ⊆ hypercubeSet zMin zMax)
+    (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax) (heq0 : nn.eval 0 = 0)
     {P : Matrix (Fin n₀) (Fin n₀) ℝ} (hP : P.PosDef)
     {lam : Fin nn.totalNeurons → ℝ} (hlam : ∀ i, 0 ≤ lam i) {δ τ : ℝ} (hδ : 0 < δ) (hτ : 0 < τ)
-    (hlmi1 : (-coreLyapunovMatrix (truncStateMatrix n₀ canonicalEigenval qc)
-      (truncInputMatrix n₀ canonicalBeta) P lam δ τ
-      (nn.toIsolated.tanhNormalizedBlock zMin zMax)).PosDef)
+    (hlmi1 : (-coreLyapunovMatrix (truncStateMatrix n₀ lamSys qc)
+      (truncInputMatrix n₀ β) P lam δ τ
+      (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+        zMin zMax)).PosDef)
     (hlmi4 : ∀ i : Fin n_z, (stateConstraintLMI P S s i).PosSemidef)
-    (hstab : ∀ k ≥ n₀, -canonicalEigenval k + qc < -δ)
-    {z : ℝ → ℝ → ℝ} {u' : ℝ → ℝ}
-    (hz : IsReactionDiffusionSol (fun _ ↦ 1) qc z
+    (hstab : ∀ k ≥ n₀, -lamSys k + qc < -δ)
+    (hres_sum : Summable (fun k : ℕ ↦ (β (k + n₀) / (lamSys (k + n₀) - qc - δ)) ^ 2))
+    {z : ℝ → ℝ → ℝ}
+    (hz : IsReactionDiffusionSol p qc z
       (fun t ↦ nn.evalScalar (fun i : Fin n₀ ↦
-        ∫ x in (0 : ℝ)..1, z t x * canonicalEigenfun i.val x)))
+        ∫ x in (0 : ℝ)..1, z t x * h2ValRep (Φ i.val) (projIcc 0 1 zero_le_one x))))
     (hz_cont : ContinuousOn (fun q : ℝ × ℝ ↦
-      deriv (fun y ↦ (1 : ℝ) * deriv (z q.1) y) q.2 + qc * z q.1 q.2)
-      (Ici 0 ×ˢ Icc 0 1))
-    (hu : ∀ t ≥ 0, HasDerivAt
-      (fun r ↦ nn.evalScalar (fun i : Fin n₀ ↦
-        ∫ x in (0 : ℝ)..1, z r x * canonicalEigenfun i.val x)) (u' t) t)
-    (hu' : ContinuousOn u' (Ici 0))
-    (hModal0 : ∀ n : ℕ, HasDerivAt
-      (fun r ↦ ∫ x in (0 : ℝ)..1, z r x * canonicalEigenfun n x)
-      ((-canonicalEigenval n + qc) * (∫ x in (0 : ℝ)..1, z 0 x * canonicalEigenfun n x) +
-        canonicalBeta n * nn.evalScalar (fun i : Fin n₀ ↦
-          ∫ x in (0 : ℝ)..1, z 0 x * canonicalEigenfun i.val x)) 0)
-    (hz₀_ell : (fun i : Fin n₀ ↦ ∫ x in (0 : ℝ)..1, z 0 x * canonicalEigenfun i.val x) ∈
+      derivWithin (fun y ↦ p y * derivWithin (z q.1) (Icc 0 1) y) (Icc 0 1) q.2 +
+        qc * z q.1 q.2) (Ici 0 ×ˢ Icc 0 1))
+    (hz₀_ell : (fun i : Fin n₀ ↦
+      ∫ x in (0 : ℝ)..1, z 0 x * h2ValRep (Φ i.val) (projIcc 0 1 zero_le_one x)) ∈
       ellipsoidSet P) :
     (∀ t ≥ 0,
-      (fun i : Fin n₀ ↦ ∫ x in (0 : ℝ)..1, z t x * canonicalEigenfun i.val x) ∈ ellipsoidSet P ∧
-      (fun i : Fin n₀ ↦ ∫ x in (0 : ℝ)..1, z t x * canonicalEigenfun i.val x) ∈
+      (fun i : Fin n₀ ↦
+        ∫ x in (0 : ℝ)..1, z t x * h2ValRep (Φ i.val) (projIcc 0 1 zero_le_one x)) ∈
+        ellipsoidSet P ∧
+      (fun i : Fin n₀ ↦
+        ∫ x in (0 : ℝ)..1, z t x * h2ValRep (Φ i.val) (projIcc 0 1 zero_le_one x)) ∈
         symmetricPolytope S s) ∧
     (∃ C : ℝ, 0 ≤ C ∧ ∀ t ≥ 0, (∫ x in (0 : ℝ)..1, (z t x) ^ 2) ≤ C * Real.exp (-2 * δ * t)) ∧
     Filter.Tendsto (fun t ↦ ∫ x in (0 : ℝ)..1, (z t x) ^ 2) Filter.atTop (nhds 0) := by
-  let zModal : ℕ → ℝ → ℝ := fun n t ↦ ∫ x in (0 : ℝ)..1, z t x * canonicalEigenfun n x
-  have hzModal_sol : IsModalClosedLoopSol n₀ canonicalEigenval canonicalBeta qc
+  let zModal : ℕ → ℝ → ℝ := fun n t ↦
+    ∫ x in (0 : ℝ)..1, z t x * h2ValRep (Φ n) (projIcc 0 1 zero_le_one x)
+  have hzModal_sol : IsModalClosedLoopSol n₀ lamSys β qc
       nn.toIsolated nn.isStrictLowerTriangular_toIsolated zModal := by
     rw [isModalClosedLoopSol_iff]
     intro t ht u n
@@ -1044,51 +1052,29 @@ theorem pde_closedLoop_l2_stability_of_dirichlet_certificate {n_z n₀ ℓ : ℕ
       rw [nn.toIsolated_eval_eq, FeedforwardController.evalScalar_def]
     dsimp only [u]
     rw [hu_eq]
-    rcases eq_or_lt_of_le ht with rfl | ht_pos
-    · exact hModal0 n
-    · have hmod := hasDerivAt_modalCoeff_of_isReactionDiffusionSol
-        (p := fun _ ↦ (1 : ℝ)) (Φ := canonicalEigenfun n)
-        (u := fun r ↦ nn.evalScalar (fun i : Fin n₀ ↦ zModal i.val r))
-        (u' := u') (z := z) (lam := canonicalEigenval n) (qc := qc) (t := t)
-        contDiff_const hu hu' hz hz_cont ht_pos
-        (inSystemDomain_canonicalEigenfun n)
-        (fun x _ ↦ sturmLiouvilleOp_one_canonicalEigenfun n x)
-      have hb_cd : ContDiff ℝ 2 canonicalLiftB := by
-        rw [canonicalLiftB_def]; exact (contDiff_id.pow 2).neg
-      have hb0 : deriv canonicalLiftB 0 = 0 := by
-        have h0 : HasDerivAt (fun x : ℝ ↦ -(x * x)) (-(1 * 0 + 0 * 1)) 0 :=
-          ((hasDerivAt_id (0 : ℝ)).mul (hasDerivAt_id (0 : ℝ))).neg
-        have hbeq : canonicalLiftB = fun x : ℝ ↦ -(x * x) := funext fun x ↦ by
-          rw [canonicalLiftB_apply, sq]
-        rw [hbeq]
-        exact h0.deriv.trans (by norm_num)
-      have hbeta : -((1 : ℝ)) * deriv (canonicalEigenfun n) 1 = canonicalBeta n := by
-        rw [← modalControlCoeff_eq_boundary contDiff_const hb_cd hb0
-          (by norm_num [canonicalLiftB_def]) (inSystemDomain_canonicalEigenfun n)
-          (fun x _ ↦ sturmLiouvilleOp_one_canonicalEigenfun n x)]
-        exact modalControlCoeff_canonical_eq qc n
-      rwa [hbeta] at hmod
+    have hmod := hasDerivWithinAt_modalCoeff_of_isReactionDiffusionSol
+      hp hz hz_cont ht (hΦ_dom n) (hΦ_eig n)
+    rwa [← hβ_eq n] at hmod
+  have hz_prop := isReactionDiffusionSol_iff.mp hz
   have hzLp : ∀ {t : ℝ} (ht : 0 ≤ t),
-      MeasureTheory.MemLp (z t) 2 unitIntervalMeasure := fun {t} ht ↦ by
-    have hcont : Continuous (z t) := (isReactionDiffusionSol_iff.mp hz t ht).1.continuous
-    rw [unitIntervalMeasure_def,
-      MeasureTheory.memLp_two_iff_integrable_sq hcont.aestronglyMeasurable]
-    exact (hcont.pow 2).integrableOn_Icc
+      MeasureTheory.MemLp (z t) 2 unitIntervalMeasure := fun {t} ht ↦
+    memLp_unitIntervalMeasure_of_continuousOn (hz_prop t ht).1.continuousOn
   have hhasSum : ∀ {t : ℝ} (ht : 0 ≤ t),
       HasSum (fun n : ℕ ↦ (zModal n t) ^ 2) (∫ x in (0 : ℝ)..1, (z t x) ^ 2) := by
     intro t ht
-    have hhas := hasSum_sq_inner_canonicalHilbertBasis ((hzLp ht).toLp (z t))
+    have hhas := hasSum_sq_inner_hilbertBasis b ((hzLp ht).toLp (z t))
     have hcoord : (fun n : ℕ ↦
-        (@inner ℝ L2UnitInterval _ ((hzLp ht).toLp (z t)) (canonicalHilbertBasis n)) ^ 2) =
+        (@inner ℝ L2UnitInterval _ ((hzLp ht).toLp (z t)) (b n)) ^ 2) =
         fun n : ℕ ↦ (zModal n t) ^ 2 := funext fun n ↦ by
-      rw [canonicalHilbertBasis_apply, canonicalEigenfunLp_def, inner_toLp_unitIntervalMeasure]
+      rw [← hΦ_lp n]
+      congr 1
+      exact h2ValLp_inner_contOn (hz_prop t ht).1.continuousOn (Φ n)
     have hnorm : ‖(hzLp ht).toLp (z t)‖ ^ 2 = ∫ x in (0 : ℝ)..1, (z t x) ^ 2 := by
       rw [← real_inner_self_eq_norm_sq, inner_toLp_unitIntervalMeasure]
       exact intervalIntegral.integral_congr fun x _ ↦ (sq (z t x)).symm
     rwa [hcoord, hnorm] at hhas
-  obtain ⟨-, hmodal⟩ := nn.theorem_lyapunov_stability_dirichlet_resolvent hφ hb hbOut
-    canonicalEigenval canonicalBeta qc S hs zMin zMax hBox hP hlam hδ hτ hlmi1 hlmi4 hstab
-    (summable_canonicalBeta_div_eigenval_sq hstab)
+  obtain ⟨-, hmodal⟩ := nn.theorem_lyapunov_stability_dirichlet_resolvent hφ lamSys β qc S hs
+    zMin zMax hBox h0 heq0 hP hlam hδ hτ hlmi1 hlmi4 hstab hres_sum
   obtain ⟨hZ_mem, -, ⟨C, hC_nn, hC_decay⟩, hz_tend⟩ :=
     hmodal zModal hzModal_sol hz₀_ell (hhasSum le_rfl).summable
   refine ⟨hZ_mem, ⟨C, hC_nn, fun t ht ↦ ?_⟩, ?_⟩
@@ -1097,5 +1083,409 @@ theorem pde_closedLoop_l2_stability_of_dirichlet_certificate {n_z n₀ ℓ : ℕ
   · refine hz_tend.congr' ?_
     filter_upwards [Filter.eventually_ge_atTop (0 : ℝ)] with t ht
     exact (hhasSum ht).tsum_eq
+
+/-- End-to-end PDE closed-loop $L^2(0, 1)$ exponential stabilization under Dirichlet boundary
+actuation for general diffusivity $p \in C^1([0, 1])$ with $p > 0$, Sobolev $H^2(0, 1)$
+eigenfunctions `slEigenfunH2 hp hp_pos`, and arbitrary equilibrium-preserving NN biases
+(`nn.eval 0 = 0`): if $z(t, x)$ solves $z_t = (p z_x)_x + q_c z$ with $z_x(t, 0) = 0$ and
+$z(t, 1) = u_\phi(Z_{n_0}(t))$, and $Z_{n_0}(0) \in \mathcal{E}(P)$, then
+$Z_{n_0}(t) \in \mathcal{E}(P) \cap \mathcal{Z}$ for all $t \ge 0$ and
+$\int_0^1 z(t, x)^2\,dx \le C e^{-2\delta t} \to 0$ as $t \to \infty$. -/
+theorem pde_closedLoop_l2_stability_of_dirichlet_certificate {n_z n₀ ℓ : ℕ}
+    {p : ℝ → ℝ} (hp : ContDiff ℝ 1 p) (hp_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < p x)
+    (nn : FeedforwardController n₀ 1 ℓ) (hφ : nn.φ = Real.tanh) (qc : ℝ)
+    (S : Matrix (Fin n_z) (Fin n₀) ℝ) {s : Fin n_z → ℝ} (hs : ∀ i, 0 ≤ s i)
+    (zMin zMax : Fin n₀ → ℝ) (hBox : symmetricPolytope S s ⊆ hypercubeSet zMin zMax)
+    (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax) (heq0 : nn.eval 0 = 0)
+    {P : Matrix (Fin n₀) (Fin n₀) ℝ} (hP : P.PosDef)
+    {lam : Fin nn.totalNeurons → ℝ} (hlam : ∀ i, 0 ≤ lam i) {δ τ : ℝ} (hδ : 0 < δ) (hτ : 0 < τ)
+    (hlmi1 : (-coreLyapunovMatrix (truncStateMatrix n₀ (slEigenval hp hp_pos) qc)
+      (truncInputMatrix n₀ (slBeta hp hp_pos)) P lam δ τ
+      (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+        zMin zMax)).PosDef)
+    (hlmi4 : ∀ i : Fin n_z, (stateConstraintLMI P S s i).PosSemidef)
+    (hstab : ∀ k ≥ n₀, -(slEigenval hp hp_pos k) + qc < -δ)
+    {z : ℝ → ℝ → ℝ}
+    (hz : IsReactionDiffusionSol p qc z
+      (fun t ↦ nn.evalScalar (fun i : Fin n₀ ↦
+        ∫ x in (0 : ℝ)..1, z t x *
+          h2ValRep (slEigenfunH2 hp hp_pos i.val) (projIcc 0 1 zero_le_one x))))
+    (hz_cont : ContinuousOn (fun q : ℝ × ℝ ↦
+      derivWithin (fun y ↦ p y * derivWithin (z q.1) (Icc 0 1) y) (Icc 0 1) q.2 +
+        qc * z q.1 q.2) (Ici 0 ×ˢ Icc 0 1))
+    (hz₀_ell : (fun i : Fin n₀ ↦
+      ∫ x in (0 : ℝ)..1, z 0 x *
+        h2ValRep (slEigenfunH2 hp hp_pos i.val) (projIcc 0 1 zero_le_one x)) ∈
+      ellipsoidSet P) :
+    (∀ t ≥ 0,
+      (fun i : Fin n₀ ↦
+        ∫ x in (0 : ℝ)..1, z t x *
+          h2ValRep (slEigenfunH2 hp hp_pos i.val) (projIcc 0 1 zero_le_one x)) ∈
+        ellipsoidSet P ∧
+      (fun i : Fin n₀ ↦
+        ∫ x in (0 : ℝ)..1, z t x *
+          h2ValRep (slEigenfunH2 hp hp_pos i.val) (projIcc 0 1 zero_le_one x)) ∈
+        symmetricPolytope S s) ∧
+    (∃ C : ℝ, 0 ≤ C ∧ ∀ t ≥ 0, (∫ x in (0 : ℝ)..1, (z t x) ^ 2) ≤ C * Real.exp (-2 * δ * t)) ∧
+    Filter.Tendsto (fun t ↦ ∫ x in (0 : ℝ)..1, (z t x) ^ 2) Filter.atTop (nhds 0) :=
+  pde_closedLoop_l2_stability_of_spectral_data hp
+    (slEigenval hp hp_pos) (slBeta hp hp_pos) (slEigenfunH2 hp hp_pos) (slHilbertBasis hp hp_pos)
+    (inSystemDomain_slEigenfunH2 hp hp_pos) (h2ValLp_slEigenfunH2 hp hp_pos)
+    (sturmLiouvilleOpH2_slEigenfunH2 hp hp_pos) (slBeta_def hp hp_pos)
+    nn hφ qc S hs zMin zMax hBox h0 heq0 hP hlam hδ hτ hlmi1 hlmi4 hstab
+    (summable_slBeta_div_eigenval_sq hp hp_pos) hz hz_cont hz₀_ell
+
+/-- Unconditional non-vacuity witness for `pde_closedLoop_l2_stability_of_dirichlet_certificate`
+with genuinely non-constant diffusivity $p(x) = 1 + x$ ($p(0) \ne p(1)$), genuinely nonzero
+neural-network biases (`nn.b 0 ≠ 0`, `nn.bOut ≠ 0`, `nn.eval 0 = 0`), and a nontrivial second-mode
+closed-loop PDE solution satisfying $\int_0^1 z(0, x)^2\,dx = 1$, forward invariance, and
+$L^2(0, 1)$ exponential decay $\int_0^1 z(t, x)^2\,dx \le C e^{-2\delta t} \to 0$. -/
+theorem nonvacuous_general_pde_closedLoop_l2_stability :
+    let p : ℝ → ℝ := fun x ↦ 1 + x
+    ∃ (hp : ContDiff ℝ 1 p) (hp_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < p x)
+      (nn : FeedforwardController 1 1 1) (P : Matrix (Fin 1) (Fin 1) ℝ)
+      (z : ℝ → ℝ → ℝ),
+      p 0 ≠ p 1 ∧
+      nn.b 0 ≠ 0 ∧ nn.bOut ≠ 0 ∧ nn.eval 0 = 0 ∧
+      P.PosDef ∧
+      (∫ x in (0 : ℝ)..1, (z 0 x) ^ 2) = 1 ∧
+      IsReactionDiffusionSol p (slEigenval hp hp_pos 0 - 1) z
+        (fun t ↦ nn.evalScalar (fun i : Fin 1 ↦
+          ∫ x in (0 : ℝ)..1, z t x *
+            h2ValRep (slEigenfunH2 hp hp_pos i.val) (projIcc 0 1 zero_le_one x))) ∧
+      (∀ t ≥ 0,
+        (fun i : Fin 1 ↦
+          ∫ x in (0 : ℝ)..1, z t x *
+            h2ValRep (slEigenfunH2 hp hp_pos i.val) (projIcc 0 1 zero_le_one x)) ∈
+          ellipsoidSet P ∧
+        (fun i : Fin 1 ↦
+          ∫ x in (0 : ℝ)..1, z t x *
+            h2ValRep (slEigenfunH2 hp hp_pos i.val) (projIcc 0 1 zero_le_one x)) ∈
+          symmetricPolytope (1 : Matrix (Fin 1) (Fin 1) ℝ) (fun _ ↦ 1)) ∧
+      (∃ C : ℝ, 0 ≤ C ∧
+        ∀ t ≥ 0, (∫ x in (0 : ℝ)..1, (z t x) ^ 2) ≤ C * Real.exp (-2 * (1 / 4) * t)) ∧
+      Filter.Tendsto (fun t ↦ ∫ x in (0 : ℝ)..1, (z t x) ^ 2) Filter.atTop (nhds 0) := by
+  dsimp only
+  let p : ℝ → ℝ := fun x ↦ 1 + x
+  have hp : ContDiff ℝ 1 p := contDiff_const.add contDiff_id
+  have hp_pos : ∀ x ∈ Icc (0 : ℝ) 1, 0 < p x := fun x hx ↦ by dsimp only [p]; linarith [hx.1]
+  let qc : ℝ := slEigenval hp hp_pos 0 - 1
+  let δ : ℝ := 1 / 4
+  let τ : ℝ := 1 / 2
+  let lamSys := slEigenval hp hp_pos
+  let β := slBeta hp hp_pos
+  let ε : ℝ := min (1 / 4 : ℝ) (1 / (4 * |β 0| + 4))
+  have hε_pos : 0 < ε := lt_min (by norm_num) (by positivity)
+  have hε_le : ε ≤ 1 / 4 := min_le_left _ _
+  have hβε_le : |β 0| * ε ≤ 1 / 4 := by
+    have h2 : |β 0| * ε ≤ |β 0| / (4 * |β 0| + 4) := by
+      have h1 : ε ≤ 1 / (4 * |β 0| + 4) := min_le_right _ _
+      simpa only [mul_one_div] using mul_le_mul_of_nonneg_left h1 (abs_nonneg (β 0))
+    refine h2.trans ((div_le_div_iff₀ (by positivity) (by norm_num)).mpr ?_)
+    linarith [abs_nonneg (β 0)]
+  let nn : FeedforwardController 1 1 1 :=
+    { hiddenWidth := fun _ ↦ 1, W := fun _ ↦ Matrix.of fun _ _ ↦ ε, b := fun _ _ ↦ 1,
+      WOut := Matrix.of fun _ _ ↦ ε, bOut := fun _ ↦ -(ε * Real.tanh 1), φ := Real.tanh }
+  have hb_ne : nn.b 0 ≠ 0 := fun h ↦ by have h0 := congrFun h 0; norm_num [nn] at h0
+  have hbOut_ne : nn.bOut ≠ 0 := fun h ↦ by
+    have h0 := congrFun h 0
+    have htanh1 : 0 < Real.tanh 1 := by
+      rw [Real.tanh_eq_sinh_div_cosh]
+      exact div_pos (Real.sinh_pos_iff.mpr zero_lt_one) (Real.cosh_pos 1)
+    change -(ε * Real.tanh 1) = 0 at h0
+    linarith [mul_pos hε_pos htanh1]
+  have heq0 : nn.eval 0 = 0 := by
+    ext i
+    have hl0 : nn.layerOut 0 (Fin.castSucc 0) = 0 := nn.layerOut_zero 0
+    have hl1 : nn.layerOut 0 (Fin.last 1) = fun _ ↦ Real.tanh 1 := by
+      rw [show Fin.last 1 = (0 : Fin 1).succ from rfl, nn.layerOut_succ, hl0]
+      ext j
+      rw [NeuralNetwork.multidimAct_apply, Pi.add_apply, Matrix.mulVec, dotProduct,
+        Finset.sum_eq_zero (fun _ _ ↦ by simp), zero_add]
+    rw [FeedforwardController.eval_def, hl1, Subsingleton.elim i 0]
+    change (∑ k : Fin 1, nn.WOut 0 k * Real.tanh 1) + nn.bOut 0 = 0
+    simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton]
+    exact add_neg_cancel _
+  let P : Matrix (Fin 1) (Fin 1) ℝ := 1
+  let s : Fin 1 → ℝ := fun _ ↦ 1
+  let zMin : Fin 1 → ℝ := fun _ ↦ -1
+  let zMax : Fin 1 → ℝ := fun _ ↦ 1
+  let lam : Fin nn.totalNeurons → ℝ := fun _ ↦ 1
+  have hP : P.PosDef := Matrix.PosDef.one
+  have hBox : symmetricPolytope P s ⊆ hypercubeSet zMin zMax := by
+    rw [show P = 1 from rfl, show zMin = -zMax from rfl, symmetricPolytope_one_eq_hypercubeSet]
+  have h0_mem : (0 : Fin 1 → ℝ) ∈ hypercubeSet zMin zMax := by
+    rw [mem_hypercubeSet_iff]; intro i; norm_num [zMin, zMax]
+  have htot : nn.totalNeurons = 1 := by rw [FeedforwardController.totalNeurons_def]; simp [nn]
+  have hNvw0 : nn.toIsolated.Nvw = 0 := funext fun r ↦ funext fun c ↦ by
+    have hr := Nat.lt_of_lt_of_eq r.isLt htot; have hc := Nat.lt_of_lt_of_eq c.isLt htot
+    exact (isStrictLowerTriangular_iff.mp nn.isStrictLowerTriangular_toIsolated) r c (by omega)
+  have hNuz0 : nn.toIsolated.Nuz = 0 := nn.toIsolated_Nuz_eq_zero_of_pos zero_lt_one
+  let idx : Fin nn.totalNeurons := ⟨0, by rw [htot]; exact zero_lt_one⟩
+  have huniq : ∀ j : Fin nn.totalNeurons, j = idx := fun j ↦
+    Fin.ext (by have := Nat.lt_of_lt_of_eq j.isLt htot; omega)
+  have hsum1 : ∀ f : Fin 1 → ℝ, ∑ i : Fin 1, f i = f 0 := fun f ↦
+    Finset.sum_eq_single 0 (fun j _ hj ↦ absurd (Fin.ext (by omega)) hj)
+      (fun h ↦ absurd (Finset.mem_univ 0) h)
+  have hlmi1 : (-coreLyapunovMatrix (truncStateMatrix 1 lamSys qc)
+      (truncInputMatrix 1 β) P lam δ τ
+      (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+        zMin zMax)).PosDef := by
+    let tildeN := nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+      zMin zMax
+    refine Matrix.PosDef.of_dotProduct_mulVec_pos ?_ fun v hv ↦ ?_
+    · rw [Matrix.IsHermitian, Matrix.conjTranspose_neg,
+        Matrix.conjTranspose_eq_transpose_of_trivial,
+        (isSymm_coreLyapunovMatrix (A := truncStateMatrix 1 lamSys qc)
+          (B := truncInputMatrix 1 β) Matrix.isSymm_one lam δ τ tildeN).eq]
+    · let Z : Fin 1 → ℝ := v ∘ Sum.inl
+      let x : Fin nn.totalNeurons → ℝ := v ∘ Sum.inr
+      have hv_eq : v = Sum.elim Z x := funext fun t ↦ by rcases t with i | j <;> rfl
+      have hv_nz : (Z 0) ^ 2 + (x idx) ^ 2 > 0 := by
+        have hnz : Z 0 ≠ 0 ∨ x idx ≠ 0 := by
+          by_contra hboth; push Not at hboth; apply hv; rw [hv_eq]; ext t
+          rcases t with i | j
+          · fin_cases i; exact hboth.1
+          · rw [huniq j]; exact hboth.2
+        rcases hnz with h | h <;> positivity
+      have hquad := coreLyapunovMatrix_quadForm_eq (truncStateMatrix 1 lamSys qc)
+        (truncInputMatrix 1 β) P lam δ τ tildeN Z x
+      dsimp only at hquad
+      let u := tildeN.tildeNuz *ᵥ Z + tildeN.tildeNux *ᵥ x
+      let ν := tildeN.tildeNvz *ᵥ Z + tildeN.tildeNvx *ᵥ x
+      have hNuw_le : |nn.toIsolated.Nuw 0 idx| ≤ ε := by
+        rw [FeedforwardController.toIsolated_Nuw_apply]; dsimp only
+        split_ifs <;> simp [nn, abs_of_pos hε_pos, hε_pos.le]
+      have hNvz_le : |nn.toIsolated.Nvz idx 0| ≤ ε := by
+        rw [FeedforwardController.toIsolated_Nvz_apply]; dsimp only
+        split_ifs <;> simp [nn, abs_of_pos hε_pos, hε_pos.le]
+      let m := shiftedTanhSectorLowerVec
+        (nn.toIsolated.preAct nn.isStrictLowerTriangular_toIsolated 0)
+        (nn.toIsolated.preActLower zMin zMax) (nn.toIsolated.preActUpper zMin zMax)
+      have hm_pos : 0 < m idx := by
+        dsimp only [m]; rw [shiftedTanhSectorLowerVec_def]; exact shiftedTanhSectorLower_pos _ _ _
+      have hm_lt : m idx < 1 := by
+        dsimp only [m]; rw [shiftedTanhSectorLowerVec_def]
+        exact shiftedTanhSectorLower_lt_one _ _ _
+      have hsc_le : |sectorCenter m (tanhSectorUpperVec nn.totalNeurons) idx idx| ≤ 1 := by
+        rw [sectorCenter_def, Matrix.diagonal_apply_eq, tanhSectorUpperVec_apply]
+        exact abs_le.mpr ⟨by linarith, by linarith⟩
+      have hsr_le : |sectorRadius m (tanhSectorUpperVec nn.totalNeurons) idx idx| ≤ 1 / 2 := by
+        rw [sectorRadius_def, Matrix.diagonal_apply_eq, tanhSectorUpperVec_apply]
+        exact abs_le.mpr ⟨by linarith, by linarith⟩
+      have hinv1 : (1 - nn.toIsolated.Nvw * sectorCenter m (tanhSectorUpperVec nn.totalNeurons))⁻¹ =
+          1 := by rw [hNvw0, Matrix.zero_mul, sub_zero, inv_one]
+      have hsum_idx : ∀ (f : Fin nn.totalNeurons → ℝ),
+          ∑ k : Fin nn.totalNeurons, f k = f idx := fun f ↦
+        Finset.sum_eq_single idx (fun k _ hk ↦ absurd (huniq k) hk)
+          (fun h ↦ absurd (Finset.mem_univ idx) h)
+      have hNuz_bound : |tildeN.tildeNuz 0 0| ≤ ε ^ 2 := by
+        have hmul : tildeN.tildeNuz 0 0 =
+            nn.toIsolated.Nuw 0 idx * sectorCenter m (tanhSectorUpperVec nn.totalNeurons) idx idx *
+              nn.toIsolated.Nvz idx 0 := by
+          dsimp only [tildeN, m] at hinv1 ⊢
+          rw [loopTransformMap_tildeNuz, IsolatedController.linearBlock_Nuz,
+            IsolatedController.linearBlock_Nuw, IsolatedController.linearBlock_Nvz,
+            IsolatedController.linearBlock_Nvw, hNuz0, hinv1, Matrix.mul_one, zero_add,
+            Matrix.mul_apply, hsum_idx, Matrix.mul_apply, hsum_idx]
+        rw [hmul, abs_mul, abs_mul]
+        calc |nn.toIsolated.Nuw 0 idx| *
+              |sectorCenter m (tanhSectorUpperVec nn.totalNeurons) idx idx| *
+              |nn.toIsolated.Nvz idx 0|
+          _ ≤ ε * 1 * ε := mul_le_mul (mul_le_mul hNuw_le hsc_le (abs_nonneg _) hε_pos.le)
+              hNvz_le (abs_nonneg _) (by positivity)
+          _ = ε ^ 2 := by ring
+      have hNux_bound : |tildeN.tildeNux 0 idx| ≤ ε := by
+        have hmul : tildeN.tildeNux 0 idx = nn.toIsolated.Nuw 0 idx *
+            sectorRadius m (tanhSectorUpperVec nn.totalNeurons) idx idx := by
+          dsimp only [tildeN, m]
+          simp only [loopTransformMap_tildeNux, IsolatedController.linearBlock_Nuw,
+            IsolatedController.linearBlock_Nvw, hNvw0,
+            Matrix.zero_mul, Matrix.mul_zero, add_zero, Matrix.mul_apply, hsum_idx]
+        rw [hmul, abs_mul]
+        exact (mul_le_mul hNuw_le (hsr_le.trans (by norm_num)) (abs_nonneg _) hε_pos.le).trans_eq
+          (mul_one ε)
+      have hNvz_bound : |tildeN.tildeNvz idx 0| ≤ ε := by
+        dsimp only [tildeN, m] at hinv1 ⊢
+        rw [loopTransformMap_tildeNvz, IsolatedController.linearBlock_Nvz,
+          IsolatedController.linearBlock_Nvw, hinv1, Matrix.one_mul]
+        exact hNvz_le
+      have hNvx0 : tildeN.tildeNvx = 0 := by
+        dsimp only [tildeN]
+        simp only [loopTransformMap_tildeNvx, IsolatedController.linearBlock_Nvw,
+          hNvw0, Matrix.zero_mul, Matrix.mul_zero]
+      have hu_bound : |u 0| ≤ ε ^ 2 * |Z 0| + ε * |x idx| := by
+        have hu0 : u 0 = tildeN.tildeNuz 0 0 * Z 0 + tildeN.tildeNux 0 idx * x idx := by
+          dsimp only [u]; rw [Pi.add_apply, Matrix.mulVec, dotProduct, hsum1,
+            Matrix.mulVec, dotProduct, hsum_idx]
+        calc |u 0|
+          _ = |tildeN.tildeNuz 0 0 * Z 0 + tildeN.tildeNux 0 idx * x idx| := by rw [hu0]
+          _ ≤ |tildeN.tildeNuz 0 0 * Z 0| + |tildeN.tildeNux 0 idx * x idx| := abs_add_le _ _
+          _ = |tildeN.tildeNuz 0 0| * |Z 0| + |tildeN.tildeNux 0 idx| * |x idx| := by
+              rw [abs_mul, abs_mul]
+          _ ≤ ε ^ 2 * |Z 0| + ε * |x idx| := add_le_add
+              (mul_le_mul_of_nonneg_right hNuz_bound (abs_nonneg (Z 0)))
+              (mul_le_mul_of_nonneg_right hNux_bound (abs_nonneg (x idx)))
+      have hν_bound : |ν idx| ≤ ε * |Z 0| := by
+        have hν0 : ν idx = tildeN.tildeNvz idx 0 * Z 0 := by
+          dsimp only [ν]; rw [hNvx0, Matrix.zero_mulVec, add_zero, Matrix.mulVec, dotProduct, hsum1]
+        rw [hν0, abs_mul]; exact mul_le_mul_of_nonneg_right hNvz_bound (abs_nonneg _)
+      have hQ1_eq : dotProduct (Sum.elim Z u)
+          (lyapunovQ1Star (truncStateMatrix 1 lamSys qc) (truncInputMatrix 1 β) P δ *ᵥ
+            Sum.elim Z u) = -(3 / 2 : ℝ) * (Z 0) ^ 2 + 2 * β 0 * Z 0 * u 0 := by
+        rw [lyapunovQ1Star_quadForm_eq, lyapunovQ1_quadForm_eq]
+        have hAZ : (truncStateMatrix 1 lamSys qc *ᵥ Z) 0 = -Z 0 := by
+          rw [truncStateMatrix_def, Matrix.mulVec_diagonal, Fin.val_zero]
+          dsimp only [qc, lamSys]; ring
+        have hBu : (truncInputMatrix 1 β *ᵥ u) 0 = β 0 * u 0 := by
+          rw [truncInputMatrix_def, Matrix.mulVec, dotProduct, hsum1]; rfl
+        have hP_mul : ∀ w : Fin 1 → ℝ, P *ᵥ w = w := fun w ↦ by
+          rw [show P = 1 from rfl, Matrix.one_mulVec]
+        simp only [dotProduct, hsum1, hP_mul, Pi.add_apply, hAZ, hBu, δ]; ring
+      have hQ2_eq : dotProduct (Sum.elim ν x) (normalizedSectorMatrix lam *ᵥ Sum.elim ν x) =
+          (ν idx) ^ 2 - (x idx) ^ 2 := by
+        rw [normalizedSectorMatrix_quadForm_eq, hsum_idx]; simp [lam]
+      have hQ3_eq : τ * dotProduct Z (P *ᵥ Z) + τ * ∑ i : Fin nn.totalNeurons, lam i * (x i) ^ 2 =
+          (1 / 2 : ℝ) * (Z 0) ^ 2 + (1 / 2 : ℝ) * (x idx) ^ 2 := by
+        rw [hsum_idx]; simp [P, lam, τ, dotProduct, sq]
+      have hbu_le : 2 * β 0 * Z 0 * u 0 ≤
+          (1 / 8 : ℝ) * (Z 0) ^ 2 + (1 / 4 : ℝ) * (Z 0) ^ 2 + (1 / 4 : ℝ) * (x idx) ^ 2 := by
+        have habs : 2 * β 0 * Z 0 * u 0 ≤ 2 * |β 0| * |Z 0| * |u 0| := by
+          have h := le_abs_self (2 * β 0 * Z 0 * u 0)
+          rwa [abs_mul, abs_mul, abs_mul, abs_of_nonneg (by positivity : (0 : ℝ) ≤ 2)] at h
+        have hmul_u : 2 * |β 0| * |Z 0| * |u 0| ≤
+            2 * |β 0| * ε ^ 2 * (Z 0) ^ 2 + 2 * (|β 0| * ε) * |Z 0| * |x idx| := by
+          calc 2 * |β 0| * |Z 0| * |u 0|
+            _ ≤ 2 * |β 0| * |Z 0| * (ε ^ 2 * |Z 0| + ε * |x idx|) :=
+                mul_le_mul_of_nonneg_left hu_bound (by positivity)
+            _ = 2 * |β 0| * ε ^ 2 * (Z 0) ^ 2 + 2 * (|β 0| * ε) * |Z 0| * |x idx| := by
+                rw [← sq_abs (Z 0)]; ring
+        have ht1 : 2 * |β 0| * ε ^ 2 * (Z 0) ^ 2 ≤ (1 / 8 : ℝ) * (Z 0) ^ 2 :=
+          mul_le_mul_of_nonneg_right (by nlinarith [hβε_le, hε_le, hε_pos]) (sq_nonneg _)
+        have ht2 : 2 * (|β 0| * ε) * |Z 0| * |x idx| ≤
+            (1 / 4 : ℝ) * (Z 0) ^ 2 + (1 / 4 : ℝ) * (x idx) ^ 2 := by
+          have h2a := mul_le_mul_of_nonneg_right hβε_le
+            (mul_nonneg (abs_nonneg (Z 0)) (abs_nonneg (x idx)))
+          have h2b : |Z 0| * |x idx| ≤ (1 / 2 : ℝ) * (Z 0) ^ 2 + (1 / 2 : ℝ) * (x idx) ^ 2 := by
+            nlinarith [sq_nonneg (|Z 0| - |x idx|), sq_abs (Z 0), sq_abs (x idx)]
+          linarith
+        linarith
+      have hν_sq : (ν idx) ^ 2 ≤ (1 / 16 : ℝ) * (Z 0) ^ 2 := by
+        have h1 : (ν idx) ^ 2 ≤ (ε * |Z 0|) ^ 2 := by
+          rw [← sq_abs (ν idx)]; exact pow_le_pow_left₀ (abs_nonneg _) hν_bound 2
+        rw [mul_pow, sq_abs] at h1
+        exact h1.trans (mul_le_mul_of_nonneg_right (by nlinarith [hε_le, hε_pos]) (sq_nonneg _))
+      rw [star_trivial, hv_eq, Matrix.neg_mulVec, dotProduct_neg, hquad, hQ1_eq, hQ2_eq, hQ3_eq]
+      linarith [hv_nz, hbu_le, hν_sq, sq_nonneg (Z 0), sq_nonneg (x idx)]
+  have hlmi4 : ∀ i : Fin 1, (stateConstraintLMI P P s i).PosSemidef := fun i ↦ by
+    have heq : (ellipsoidSet P) ⊆ symmetricPolytope P s := fun Z hZ ↦ by
+      rw [mem_ellipsoidSet_iff] at hZ; rw [mem_symmetricPolytope_iff]; intro j; fin_cases j
+      simp only [P, s, Matrix.one_mulVec, dotProduct, hsum1] at hZ ⊢
+      exact abs_le.mp (le_of_sq_le_sq (by simpa [sq] using hZ) zero_le_one)
+    exact (ellipsoidSet_subset_symmetricPolytope_iff hP P (fun _ ↦ zero_le_one)).mp heq i
+  have hstab : ∀ k ≥ 1, -(lamSys k) + qc < -δ := fun k _ ↦ by
+    have hmon := slEigenval_monotone hp hp_pos (Nat.zero_le k)
+    dsimp only [lamSys, qc, δ]; linarith
+  obtain ⟨φ₁, hφ₁_cd, hφ₁_rep, _, hφ₁_d0, hφ₁_1, hφ₁_pde⟩ :=
+    exists_contDiffOn_slEigenfunH2 hp hp_pos 1
+  let α : ℝ := -lamSys 1 + qc
+  let z : ℝ → ℝ → ℝ := fun t x ↦ Real.exp (α * t) * φ₁ x
+  have h_icc : ∀ᵐ x ∂unitIntervalMeasure, x ∈ Icc (0 : ℝ) 1 := by
+    rw [unitIntervalMeasure_def, MeasureTheory.ae_restrict_iff' measurableSet_Icc]
+    exact Filter.Eventually.of_forall fun _ hx ↦ hx
+  have hLp_phi : (memLp_unitIntervalMeasure_of_continuousOn hφ₁_cd.continuousOn).toLp φ₁ =
+      slHilbertBasis hp hp_pos 1 := by
+    rw [← h2ValLp_slEigenfunH2 hp hp_pos 1]
+    apply MeasureTheory.Lp.ext; rw [h2ValLp_apply]
+    filter_upwards [(memLp_unitIntervalMeasure_of_continuousOn hφ₁_cd.continuousOn).coeFn_toLp,
+      h1ToL2_val_ae_eq_rep (h2Lower (slEigenfunH2 hp hp_pos 1)), h_icc] with x hx1 hx2 hx
+    rw [hx1, hx2, ← h2ValRep_apply (slEigenfunH2 hp hp_pos 1), hφ₁_rep,
+      congrArg Subtype.val (projIcc_of_mem zero_le_one hx)]
+  have hnorm1 : (∫ x in (0 : ℝ)..1, (z 0 x) ^ 2) = 1 := by
+    have hsq : ‖(memLp_unitIntervalMeasure_of_continuousOn hφ₁_cd.continuousOn).toLp φ₁‖ ^ 2 =
+        1 := by
+      rw [hLp_phi, (slHilbertBasis hp hp_pos).orthonormal.1 1]; norm_num
+    rw [← real_inner_self_eq_norm_sq, inner_toLp_unitIntervalMeasure] at hsq
+    simpa [z, sq] using hsq
+  have hz_modal0 : ∀ t : ℝ,
+      (∫ x in (0 : ℝ)..1, z t x *
+        h2ValRep (slEigenfunH2 hp hp_pos 0) (projIcc 0 1 zero_le_one x)) = 0 := fun t ↦ by
+    have hcont_z : ContinuousOn (z t) (Icc 0 1) := continuousOn_const.mul hφ₁_cd.continuousOn
+    have hLp_z : (memLp_unitIntervalMeasure_of_continuousOn hcont_z).toLp (z t) =
+        Real.exp (α * t) • slHilbertBasis hp hp_pos 1 := by
+      rw [← hLp_phi]; apply MeasureTheory.Lp.ext
+      filter_upwards [(memLp_unitIntervalMeasure_of_continuousOn hcont_z).coeFn_toLp,
+        (memLp_unitIntervalMeasure_of_continuousOn hφ₁_cd.continuousOn).coeFn_toLp,
+        MeasureTheory.Lp.coeFn_smul (Real.exp (α * t))
+          ((memLp_unitIntervalMeasure_of_continuousOn hφ₁_cd.continuousOn).toLp φ₁)]
+        with x hx1 hx2 hxs
+      rw [hx1, hxs, Pi.smul_apply, hx2, smul_eq_mul]
+    rw [← h2ValLp_inner_contOn hcont_z (slEigenfunH2 hp hp_pos 0), hLp_z,
+      h2ValLp_slEigenfunH2 hp hp_pos 0, real_inner_smul_left,
+      (orthonormal_iff_ite.mp (slHilbertBasis hp hp_pos).orthonormal) 1 0]
+    simp
+  have hz_lead0 : ∀ t : ℝ,
+      (fun i : Fin 1 ↦ ∫ x in (0 : ℝ)..1, z t x *
+        h2ValRep (slEigenfunH2 hp hp_pos i.val) (projIcc 0 1 zero_le_one x)) = 0 := fun t ↦ by
+    ext i; fin_cases i; exact hz_modal0 t
+  have hu_eq0 : ∀ t : ℝ, nn.evalScalar (fun i : Fin 1 ↦ ∫ x in (0 : ℝ)..1, z t x *
+      h2ValRep (slEigenfunH2 hp hp_pos i.val) (projIcc 0 1 zero_le_one x)) = 0 := fun t ↦ by
+    rw [hz_lead0 t, FeedforwardController.evalScalar_def, heq0]; rfl
+  have hexp_d : ∀ t : ℝ,
+      HasDerivAt (fun r : ℝ ↦ Real.exp (α * r)) (α * Real.exp (α * t)) t := fun t ↦
+    ((Real.hasDerivAt_exp (α * t)).comp t
+      (by simpa using (hasDerivAt_id t).const_mul α)).congr_deriv (by ring)
+  have hz_sp : ∀ t : ℝ, ∀ x ∈ Icc (0 : ℝ) 1,
+      derivWithin (fun y ↦ p y * derivWithin (z t) (Icc 0 1) y) (Icc 0 1) x + qc * z t x =
+        α * z t x := fun t x hx ↦ by
+    have hdz : EqOn (derivWithin (z t) (Icc 0 1))
+        (fun y ↦ Real.exp (α * t) * derivWithin φ₁ (Icc 0 1) y) (Icc 0 1) := fun y hy ↦
+      ((((hφ₁_cd.contDiffWithinAt hy).differentiableWithinAt
+        (by norm_num)).hasDerivWithinAt).const_mul (Real.exp (α * t))).derivWithin
+        (uniqueDiffOn_Icc zero_lt_one y hy)
+    have hmul_eq : EqOn (fun y ↦ p y * derivWithin (z t) (Icc 0 1) y)
+        (fun y ↦ Real.exp (α * t) * (p y * derivWithin φ₁ (Icc 0 1) y)) (Icc 0 1) :=
+      fun y hy ↦ by dsimp only; rw [hdz hy]; ring
+    have hdiff_pφ : HasDerivWithinAt (fun y ↦ p y * derivWithin φ₁ (Icc 0 1) y)
+        (deriv p x * derivWithin φ₁ (Icc 0 1) x +
+          p x * derivWithin (derivWithin φ₁ (Icc 0 1)) (Icc 0 1) x) (Icc 0 1) x :=
+      ((hp.differentiable one_ne_zero x).hasDerivAt.hasDerivWithinAt).mul
+        (((hφ₁_cd.derivWithin (m := 1) (uniqueDiffOn_Icc zero_lt_one)
+          (by norm_num)).contDiffWithinAt hx).differentiableWithinAt
+            one_ne_zero).hasDerivWithinAt
+    rw [derivWithin_congr hmul_eq (hmul_eq hx),
+      (hdiff_pφ.const_mul (Real.exp (α * t))).derivWithin (uniqueDiffOn_Icc zero_lt_one x hx),
+      ← hdiff_pφ.derivWithin (uniqueDiffOn_Icc zero_lt_one x hx), hφ₁_pde x hx]
+    dsimp only [z, α]; ring
+  have hz : IsReactionDiffusionSol p qc z
+      (fun t ↦ nn.evalScalar (fun i : Fin 1 ↦ ∫ x in (0 : ℝ)..1, z t x *
+        h2ValRep (slEigenfunH2 hp hp_pos i.val) (projIcc 0 1 zero_le_one x))) := by
+    rw [isReactionDiffusionSol_iff]; intro t _
+    refine ⟨contDiffOn_const.mul hφ₁_cd, ?_, ?_, fun x hx ↦ ?_⟩
+    · have hd0 := (((hφ₁_cd.contDiffWithinAt (left_mem_Icc.2 zero_le_one)).differentiableWithinAt
+        (by norm_num)).hasDerivWithinAt).const_mul (Real.exp (α * t))
+      rw [hd0.derivWithin (uniqueDiffOn_Icc zero_lt_one 0 (left_mem_Icc.2 zero_le_one)),
+        hφ₁_d0, mul_zero]
+    · rw [hu_eq0 t]; dsimp only [z]; rw [hφ₁_1, mul_zero]
+    · rw [hz_sp t x hx]
+      exact (((hexp_d t).mul_const (φ₁ x)).hasDerivWithinAt).congr_deriv
+        (by dsimp only [z]; ring)
+  have hz_cont : ContinuousOn (fun q : ℝ × ℝ ↦
+      derivWithin (fun y ↦ p y * derivWithin (z q.1) (Icc 0 1) y) (Icc 0 1) q.2 +
+        qc * z q.1 q.2) (Ici 0 ×ˢ Icc 0 1) := by
+    have hmaps : MapsTo Prod.snd (Ici (0 : ℝ) ×ˢ Icc (0 : ℝ) 1) (Icc 0 1) := fun _ hq ↦ hq.2
+    exact (continuousOn_const.mul ((Real.continuous_exp.comp
+      (continuous_const.mul continuous_fst)).continuousOn.mul
+      (hφ₁_cd.continuousOn.comp continuous_snd.continuousOn hmaps))).congr
+      fun q hq ↦ hz_sp q.1 q.2 hq.2
+  have hz₀_ell : (fun i : Fin 1 ↦ ∫ x in (0 : ℝ)..1, z 0 x *
+      h2ValRep (slEigenfunH2 hp hp_pos i.val) (projIcc 0 1 zero_le_one x)) ∈ ellipsoidSet P := by
+    rw [hz_lead0 0, mem_ellipsoidSet_iff, Matrix.mulVec_zero, dotProduct_zero]; exact zero_le_one
+  obtain ⟨hinv, hdecay, htend⟩ := pde_closedLoop_l2_stability_of_dirichlet_certificate
+    hp hp_pos nn rfl qc P (fun _ ↦ zero_le_one) zMin zMax hBox h0_mem heq0 hP
+    (fun _ ↦ zero_le_one) (by norm_num [δ]) (by norm_num [τ]) hlmi1 hlmi4 hstab
+    hz hz_cont hz₀_ell
+  exact ⟨hp, hp_pos, nn, P, z, by norm_num, hb_ne, hbOut_ne, heq0, hP, hnorm1,
+    hz, hinv, hdecay, htend⟩
 
 end Papers.arxiv_2511_11997

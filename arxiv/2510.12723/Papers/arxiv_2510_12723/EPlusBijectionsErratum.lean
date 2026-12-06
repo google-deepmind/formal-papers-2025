@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2510_12723.PermCycles
 public import Papers.arxiv_2510_12723.Combinatorics
 
 /-!
-# Section 4.5 (`ssec:U-P`) and Erratum #3 for `arXiv:2510.12723`
+# Section 4.5 (`ssec:U-P`) and Erratum #3 for `arXiv:2510.12723v1`
 
 Formalizes Section 4.5 (`Sec45Config d`, `psiSec45Step`, `psymTM_draft7.tex` lines 1044-1401)
 and Erratum #3:
@@ -39,39 +39,39 @@ open Finset
 (`psymTM_draft7.tex`, lines 1059-1083). -/
 structure Sec45Config (d : ℕ) where
   /-- Layer-1 label subset `S_α ⊆ {1, ..., d}`. -/
-  S_α : Finset ℕ
+  sα : Finset ℕ
   /-- Layer-2 cycle label subset `S_β ⊆ {1, ..., d}`. -/
-  S_β : Finset ℕ
+  sβ : Finset ℕ
   /-- One-line permutation label subset `S_γ ⊆ {1, ..., d}`. -/
-  S_γ : Finset ℕ
+  sγ : Finset ℕ
   /-- `S_α` and `S_β` are disjoint. -/
-  disj_αβ : Disjoint S_α S_β
+  disj_αβ : Disjoint sα sβ
   /-- `S_α` and `S_γ` are disjoint. -/
-  disj_αγ : Disjoint S_α S_γ
+  disj_αγ : Disjoint sα sγ
   /-- `S_β` and `S_γ` are disjoint. -/
-  disj_βγ : Disjoint S_β S_γ
+  disj_βγ : Disjoint sβ sγ
   /-- `(S_α, S_β, S_γ)` covers `{1, ..., d}`. -/
-  union_eq : S_α ∪ S_β ∪ S_γ = Finset.Icc 1 d
+  union_eq : sα ∪ sβ ∪ sγ = Finset.Icc 1 d
   /-- Equal size `|S_γ| = |S_β|`. -/
-  card_γβ : S_γ.card = S_β.card
+  card_γβ : sγ.card = sβ.card
   /-- Layer-1 cycle composition `α` of `|S_α|`. -/
-  α : Composition S_α.card
+  α : Composition sα.card
   /-- Layer-2 cycle composition `β` of `|S_β|`. -/
-  β : Composition S_β.card
+  β : Composition sβ.card
   /-- Canonical permutation `π ∈ K_α^{S_α}`. -/
-  π : KAlphaSet S_α α
+  π : KAlphaSet sα α
   /-- Canonical permutation `ρ ∈ K_β^{S_β}`. -/
-  ρ : KAlphaSet S_β β
+  ρ : KAlphaSet sβ β
   /-- One-line bijection `σ ∈ S_{|β|}^{S_γ}` mapping `Fin |β|` to `S_γ`. -/
-  σ : Fin β.blocks.sum ≃ { x : ℕ // x ∈ S_γ }
+  σ : Fin β.blocks.sum ≃ { x : ℕ // x ∈ sγ }
   /-- Layer-1 marked poly-RBT `T ∈ PRBT*(α^1)`. -/
   T : MarkedPRBT (PolyComp.ofComposition α)
   /-- Layer-2 marked poly-RBT `U ∈ PRBT*(β^2)`. -/
   U : MarkedPRBT ((PolyComp.ofComposition β).adams 2)
 
 /-- The partition identity `|S_α| + 2|S_β| = d` (`psymTM_draft7.tex`, line 1059). -/
-theorem Sec45Config.card_eq {d : ℕ} (x : Sec45Config d) : x.S_α.card + 2 * x.S_β.card = d := by
-  have h1 : (x.S_α ∪ x.S_β ∪ x.S_γ).card = d := by rw [x.union_eq, Nat.card_Icc]; omega
+theorem Sec45Config.card_eq {d : ℕ} (x : Sec45Config d) : x.sα.card + 2 * x.sβ.card = d := by
+  have h1 : (x.sα ∪ x.sβ ∪ x.sγ).card = d := by rw [x.union_eq, Nat.card_Icc]; omega
   rw [Finset.card_union_of_disjoint (Finset.disjoint_union_left.mpr ⟨x.disj_αγ, x.disj_βγ⟩),
     Finset.card_union_of_disjoint x.disj_αβ, x.card_γβ] at h1; omega
 
@@ -351,14 +351,14 @@ private theorem extractItems_spec {S : Finset ℕ} {α : Composition S.card} (π
     exact ⟨fun ⟨v, _, hvz⟩ ↦ hvz ▸ v.2, fun hz ↦ ⟨⟨z, hz⟩, hcanon.mem_flatten ⟨z, hz⟩, rfl⟩⟩
 private theorem configState_valid {d : ℕ} (x : Sec45Config d) :
     ValidSec45State d (cfgL1 x) (cfgL2 x) (cfgSig x) := by
-  have h1 : LayerInv (cfgL1 x) ∧ (∀ z, z ∈ (cfgL1 x).flatMap Sec45Item.cyc ↔ z ∈ x.S_α) :=
+  have h1 : LayerInv (cfgL1 x) ∧ (∀ z, z ∈ (cfgL1 x).flatMap Sec45Item.cyc ↔ z ∈ x.sα) :=
     extractItems_spec x.π _
-  have h2 : LayerInv (cfgL2 x) ∧ (∀ z, z ∈ (cfgL2 x).flatMap Sec45Item.cyc ↔ z ∈ x.S_β) :=
+  have h2 : LayerInv (cfgL2 x) ∧ (∀ z, z ∈ (cfgL2 x).flatMap Sec45Item.cyc ↔ z ∈ x.sβ) :=
     extractItems_spec x.ρ _
-  have hm1 : ∀ z, z ∈ (cfgL1 x).flatMap Sec45Item.cyc ↔ z ∈ x.S_α := h1.2
-  have hm2 : ∀ z, z ∈ (cfgL2 x).flatMap Sec45Item.cyc ↔ z ∈ x.S_β := h2.2
+  have hm1 : ∀ z, z ∈ (cfgL1 x).flatMap Sec45Item.cyc ↔ z ∈ x.sα := h1.2
+  have hm2 : ∀ z, z ∈ (cfgL2 x).flatMap Sec45Item.cyc ↔ z ∈ x.sβ := h2.2
   have hnd2 : ((cfgL2 x).flatMap Sec45Item.cyc).Nodup := h2.1.2.2
-  have hms : ∀ z : ℕ, z ∈ cfgSig x ↔ z ∈ x.S_γ := fun z ↦ by
+  have hms : ∀ z : ℕ, z ∈ cfgSig x ↔ z ∈ x.sγ := fun z ↦ by
     rw [cfgSig, List.mem_ofFn]
     exact ⟨fun ⟨i, hi⟩ ↦ hi ▸ (x.σ i).2, fun hz ↦ ⟨x.σ.symm ⟨z, hz⟩, by simp⟩⟩
   refine ⟨h1.1.1, h1.1.2.1, h2.1.1, h2.1.2.1, List.nodup_append.mpr ⟨List.nodup_append.mpr
@@ -810,9 +810,9 @@ def sec45Ex4Z : Sec45Config 4 := ofValidSec45State ex4ZValid
 def sec45Ex4Y : Sec45Config 4 := ofValidSec45State ex4YValid
 
 private theorem sec45Ex4X_ne_Y : sec45Ex4X ≠ sec45Ex4Y := fun h ↦
-  (by rw [show sec45Ex4Y.S_α = itemsSet ex4YL1 from rfl, List.mem_toFinset]; decide :
-    (2 : ℕ) ∉ sec45Ex4Y.S_α)
-    (h ▸ by rw [show sec45Ex4X.S_α = itemsSet ex4XL1 from rfl, List.mem_toFinset]; decide)
+  (by rw [show sec45Ex4Y.sα = itemsSet ex4YL1 from rfl, List.mem_toFinset]; decide :
+    (2 : ℕ) ∉ sec45Ex4Y.sα)
+    (h ▸ by rw [show sec45Ex4X.sα = itemsSet ex4XL1 from rfl, List.mem_toFinset]; decide)
 
 /-- **Erratum #3 (Non-involutivity at `d = 4`)**: `sec45Ex4X ≠ sec45Ex4Y`,
 `psiSec45Step sec45Ex4X = some sec45Ex4Z`, and `psiSec45Step sec45Ex4Z = some sec45Ex4Y`. -/

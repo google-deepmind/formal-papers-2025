@@ -12,8 +12,6 @@ module
 public import Papers.arxiv_2512_07373.MainSONCTheoremsBase
 public import Papers.arxiv_2512_07373.CopositivityExamples
 
-import all Papers.arxiv_2512_07373.CopositivityCriterion
-
 import Mathlib.Data.Set.Card
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -30,15 +28,15 @@ Continuation of `MainSONCTheoremsBase`, proving Theorem 3.17, Theorem 3.18, and 
 from Feliu, Ferrer, and Telek (`arXiv:2512.07373v3`,
 `main.tex`), proved completely under standard Lean axioms:
 
-- **Theorem 3.18** (`\label{thm:boundary}`, `main.tex:1964-1977`):
+- **Theorem 3.18** (`main.tex:1964-1977`):
   `frontier_copositive_subset_signedDiscriminant`, `signedDiscriminant_eq_frontier`,
   `signedDiscriminant_castSupport_subset_and_eq_frontier`, `thm_boundary`.
-- **Theorem 3.17** (`\label{thm:1solution}`, `main.tex:1951-1957`):
+- **Theorem 3.17** (`main.tex:1951-1957`):
   `existsUnique_mem_critParamSet_of_isNonseparable`,
   `existsUnique_viroCritSol_of_isNonseparable_signomial`,
   `ncard_laurentCritParamSet_eq_one_of_isNonseparable`,
   `existsUnique_viroCritSol_of_isNonseparable`.
-- **Example 3.19** (`\label{example:elimination:square:end}`, `main.tex:1980-1985`):
+- **Example 3.19** (`main.tex:1980-1985`):
   `isNonseparable_squareSupports`, `laurentInteriorCritParamSet_square_eq_singleton`,
   `example_elimination_square_end`.
 
@@ -47,10 +45,9 @@ from Feliu, Ferrer, and Telek (`arXiv:2512.07373v3`,
 Source: E. Feliu, J. Ferrer, M. L. Telek, *Copositivity, discriminants and nonseparable signed
 supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{thm:1solution}` (`main.tex:1951-1957`): Theorem 3.17 (`#T = 1` and unique critical
-  solution).
-- `\label{thm:boundary}` (`main.tex:1964-1977`): Theorem 3.18 (boundary of the copositive cone).
-- `\label{example:elimination:square:end}` (`main.tex:1980-1985`): Example 3.19.
+- Theorem 3.17 (`main.tex:1951-1957`): `#T = 1` and unique critical solution.
+- Theorem 3.18 (`main.tex:1964-1977`): boundary of the copositive cone.
+- Example 3.19 (`main.tex:1980-1985`).
 
 ## Formalization notes
 
@@ -287,7 +284,7 @@ private lemma copositiveOrthant_eq_univ_of_neg_empty {n : ℕ} [DecidableEq (Fin
     · rw [signomialOfNonsigned_apply_of_notMem _ (by simpa using ha)]
 
 /-- **Theorem 3.18, boundary inclusion (general signomial form)**
-(`\label{thm:boundary}`, `main.tex:1964-1975`): for any disjoint finite sets
+(`main.tex:1964-1975`): for any disjoint finite sets
 $\mathcal{A}_+, \mathcal{A}_- \subseteq \mathbb{R}^n$ (possibly separable, including
 $\mathcal{A}_+ = \varnothing$) with $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(
 \mathcal{A}_+))$, inside $\mathbb{R}^{\mathcal{A}}_{>0}$ the boundary of the copositive cone is
@@ -323,8 +320,7 @@ theorem frontier_copositive_subset_signedDiscriminant {n : ℕ} [DecidableEq (Fi
     exact posSingSet_nonempty_of_isCopositive_notMem_interior hdisj hpos_ne hrelint hcU hc_not_int
 
 /-- **Theorem 3.15 & Theorem 3.18, boundary equality (signomial form)**
-(`\label{thm:nonseparable:singular:polynomial:SONC}`,
-`main.tex:1891-1895, 1964-1977`): for any nonseparable signed support
+(`main.tex:1891-1895, 1964-1977`): for any nonseparable signed support
 $(\mathcal{A}_+, \mathcal{A}_-)$ in $\mathbb{R}^n$ with
 $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$, inside
 $\mathbb{R}^{\mathcal{A}}_{>0}$ the signed discriminant equals the topological boundary
@@ -443,7 +439,7 @@ theorem signedDiscriminant_castSupport_subset_and_eq_frontier {n : ℕ}
   ⟨signedDiscriminant_subset_soncSupportCone hns, signedDiscriminant_eq_frontier hns hrelint⟩
 
 /-- **Theorem 3.18 (boundary of the copositive cone for Laurent polynomials)**
-(`\label{thm:boundary}`, `main.tex:1964-1977`): for disjoint finite integer supports
+(`main.tex:1964-1977`): for disjoint finite integer supports
 $\mathcal{A}_+, \mathcal{A}_- \subseteq \mathbb{Z}^n$ (including $\mathcal{A}_+ = \varnothing$)
 with $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$, inside
 $\mathbb{R}^{\mathcal{A}}_{>0}$ we have
@@ -541,7 +537,7 @@ end Theorem318
 
 section Theorem317
 
-/-- **Theorem 3.17 (signomial form)** (`\label{thm:1solution}`, `main.tex:1951-1957`): in the
+/-- **Theorem 3.17 (signomial form)** (`main.tex:1951-1957`): in the
 setting of Theorem 2.9, if $\mathcal{A}_- \subseteq \mathrm{relint}(\Gamma)$ for a face $\Gamma$
 of $\mathrm{conv}(\mathcal{A}_+)$ and $(\mathcal{A}_+^\Gamma, \mathcal{A}_-^\Gamma)$ is
 nonseparable, then for any real lifting height $h \colon \mathcal{A} \to \mathbb{R}$,
@@ -568,7 +564,9 @@ theorem existsUnique_mem_critParamSet_of_isNonseparable {n : ℕ} [DecidableEq (
   have hΓ_faceP : Convex.IsFace (supportHull (Apos ∪ Aneg)) Γ := hHull_eq ▸ hΓ_face
   have hneg_face_eq : negCarrierFace Apos Aneg = Γ := by
     obtain ⟨b₀, hb₀⟩ := hneg
-    have hface_in := Convex.faceCarrier_minimal hΓ_faceP (hrelint.trans intrinsicInterior_subset)
+    have hface_in : negCarrierFace Apos Aneg ⊆ Γ :=
+      negCarrierFace_def Apos Aneg ▸
+        Convex.faceCarrier_minimal hΓ_faceP (hrelint.trans intrinsicInterior_subset)
     have hb₀_in : b₀ ∈ negCarrierFace Apos Aneg := subset_negCarrierFace Apos Aneg hb₀
     have hb₀_intΓ : b₀ ∈ intrinsicInterior ℝ Γ := hrelint hb₀
     have hΓ_min : Γ = Convex.minimalFace (supportHull (Apos ∪ Aneg)) b₀ :=
@@ -576,7 +574,8 @@ theorem existsUnique_mem_critParamSet_of_isNonseparable {n : ℕ} [DecidableEq (
         (hΓ_faceP.subset (intrinsicInterior_subset hb₀_intΓ))).mpr hb₀_intΓ
     have hmin_sub : Convex.minimalFace (supportHull (Apos ∪ Aneg)) b₀ ⊆ negCarrierFace Apos Aneg :=
       Convex.minimalFace_subset (isFace_negCarrierFace Apos Aneg) hb₀_in
-    exact Subset.antisymm hface_in (hΓ_min ▸ hmin_sub)
+    rw [← hΓ_min] at hmin_sub
+    exact Set.Subset.antisymm hface_in hmin_sub
   have hS_eq : critParamSet Apos Aneg c h =
       interiorCritParamSet (truncSupport Apos Γ) (truncSupport Aneg Γ)
         (restrictSignedCoeff Γ c) (restrictSignedCoeff Γ h) := by
@@ -588,8 +587,8 @@ theorem existsUnique_mem_critParamSet_of_isNonseparable {n : ℕ} [DecidableEq (
     refine and_congr_right fun _ ↦ ?_
     constructor
     · rintro ⟨Γ', hΓ', hs⟩
-      obtain ⟨b, hbΓ', hb_neg⟩ := hΓ'.2
-      have hΓ'_faceΓ : Convex.IsFace Γ Γ' := hneg_face_eq ▸ hΓ'.1
+      obtain ⟨b, hbΓ', hb_neg⟩ := (mem_negActiveFaces_iff.mp hΓ').2
+      have hΓ'_faceΓ : Convex.IsFace Γ Γ' := hneg_face_eq ▸ (mem_negActiveFaces_iff.mp hΓ').1
       have hΓ'_eq : Γ' = Γ := by
         have hPΓ : Convex.IsPolytope Γ := hP.of_isFace hΓ_faceP
         have hb_intΓ : b ∈ intrinsicInterior ℝ Γ := hrelint hb_neg
@@ -598,11 +597,12 @@ theorem existsUnique_mem_critParamSet_of_isNonseparable {n : ℕ} [DecidableEq (
             (intrinsicInterior_subset hb_intΓ)).mpr hb_intΓ
         exact Subset.antisymm hΓ'_faceΓ.subset (h1 ▸ Convex.minimalFace_subset hΓ'_faceΓ hbΓ')
       rw [hΓ'_eq, viroSignomial_def, ← signomialOfNonsigned_restrictSignedCoeff, hrc] at hs
-      exact hs
+      rw [viroSignomial_def]; exact hs
     · intro hs
       obtain ⟨b₀, hb₀⟩ := hneg
-      refine ⟨Γ, ⟨hneg_face_eq ▸ Convex.isFace_self Γ,
+      refine ⟨Γ, mem_negActiveFaces_iff.mpr ⟨hneg_face_eq ▸ Convex.isFace_self Γ,
         ⟨b₀, hrelint.trans intrinsicInterior_subset hb₀, hb₀⟩⟩, ?_⟩
+      rw [viroSignomial_def] at hs
       rw [viroSignomial_def, ← signomialOfNonsigned_restrictSignedCoeff, hrc]
       exact hs
   refine ⟨t_star, ht_mem, fun t₂ ht₂ ↦ ?_⟩
@@ -629,7 +629,7 @@ theorem existsUnique_mem_critParamSet_of_isNonseparable {n : ℕ} [DecidableEq (
     have heq : truncation (viroSignomial Apos Aneg c h t₂) Γ =
         viroSignomial (truncSupport Apos Γ) (truncSupport Aneg Γ)
           (restrictSignedCoeff Γ c) (restrictSignedCoeff Γ h) t₂ := by
-      rw [viroSignomial_def, ← signomialOfNonsigned_restrictSignedCoeff]
+      rw [viroSignomial_def, viroSignomial_def, ← signomialOfNonsigned_restrictSignedCoeff]
       congr 1; ext a; simp [restrictSignedCoeff_apply, viroCoeff_apply]
     rw [heq]; exact hft₂_sonc.isCopositive
   have hft₂_cop : IsCopositive (viroSignomial Apos Aneg c h t₂) :=
@@ -667,15 +667,16 @@ theorem existsUnique_viroCritSol_of_isNonseparable_signomial {n : ℕ} [Decidabl
     mem_interiorCritParamSet_iff_posSingSet] at ht_mem
   obtain ⟨ht_pos, x_star, hx_sing⟩ := ht_mem
   have hx_orth : x_star ∈ Signomial.posOrthant n := (mem_posSingSet_iff.mp hx_sing).1
-  refine ⟨(t_star, x_star), ⟨ht_pos, hx_orth, (critSystem_eq_zero_iff hx_orth).mpr hx_sing⟩, ?_⟩
+  refine ⟨(t_star, x_star), ⟨ht_pos, hx_orth,
+    (critSystem_eq_zero_iff hx_orth).mpr (viroSignomial_def Apos Aneg c h t_star ▸ hx_sing)⟩, ?_⟩
   rintro ⟨t, x⟩ ⟨ht_p, hx_p, hcrit⟩
   have ht_mem' : t ∈ critParamSet Apos Aneg c h := by
-    rw [critParamSet_eq_interiorCritParamSet_of_relint hneg hrelint]
+    rw [critParamSet_eq_interiorCritParamSet_of_relint hneg hrelint, interiorCritParamSet_def]
     exact ⟨ht_p, x, hx_p, hcrit⟩
   have hteq : t = t_star := ht_uniq t ht_mem'
   subst hteq
-  have hx_sing' : x ∈ posSingSet (viroSignomial Apos Aneg c h t) :=
-    (critSystem_eq_zero_iff hx_p).mp hcrit
+  have hx_sing' : x ∈ posSingSet (viroSignomial Apos Aneg c h t) := by
+    rw [viroSignomial_def]; exact (critSystem_eq_zero_iff hx_p).mp hcrit
   have hft_supp : viroSignomial Apos Aneg c h t ∈ signomialSet Apos Aneg :=
     mem_signomialSet_iff.mpr (hasSignedSupport_viroSignomial hdisj hc h ht_pos)
   have hft_sonc : IsSONC (viroSignomial Apos Aneg c h t) :=
@@ -683,7 +684,7 @@ theorem existsUnique_viroCritSol_of_isNonseparable_signomial {n : ℕ} [Decidabl
   have hsub := subsingleton_posSingSet_of_isSONC_intrinsicInterior hfull hrelint hft_supp hft_sonc
   exact Prod.ext rfl (hsub hx_sing' hx_sing)
 
-/-- **Theorem 3.17 (uniqueness of critical parameter)** (`\label{thm:1solution}`,
+/-- **Theorem 3.17 (uniqueness of critical parameter)** (
 `main.tex:1951-1957`): for disjoint nonempty finite sets $\mathcal{A}_+, \mathcal{A}_- \subseteq
 \mathbb{Z}^n$ with $\mathcal{A}_- \subseteq \mathrm{relint}(\Gamma)$ for a face $\Gamma$ of
 $\mathrm{conv}(\mathcal{A}_+)$ and $(\mathcal{A}_+^\Gamma, \mathcal{A}_-^\Gamma)$
@@ -706,15 +707,17 @@ theorem ncard_laurentCritParamSet_eq_one_of_isNonseparable {n : ℕ}
     disjoint_castSupport_iff.mpr hdisj
   have hneg' : (castSupport Aneg).Nonempty := by
     obtain ⟨b, hb⟩ := hneg; exact ⟨castExp b, mem_castSupport_castExp_iff.mpr hb⟩
-  have hc' : castSignedFun Apos Aneg c ∈ posCoeffOrthant ↑(castSupport Apos ∪ castSupport Aneg) :=
-    mem_posCoeffOrthant_iff.mpr fun _ ↦ mem_posCoeffOrthant_iff.mp hc _
+  have hc' := castSignedFun_mem_posCoeffOrthant hc
   have hh' := isLiftingHeight_castSignedFun hh
   obtain ⟨t_star, ht_mem, ht_uniq⟩ := existsUnique_mem_critParamSet_of_isNonseparable hdisj' hneg'
     hΓ_face hrelint hnsΓ hc' hh'
+  rw [← laurentCritParamSet_def] at ht_mem
+  have ht_uniq' : ∀ y, y ∈ laurentCritParamSet Apos Aneg c h → y = t_star := fun y hy ↦
+    ht_uniq y (laurentCritParamSet_def Apos Aneg c h ▸ hy)
   have hset_eq : laurentCritParamSet Apos Aneg c h = {t_star} := by
-    ext t; exact ⟨fun ht ↦ Set.mem_singleton_iff.mpr (ht_uniq t ht), fun ht ↦ by
+    ext t; exact ⟨fun ht ↦ Set.mem_singleton_iff.mpr (ht_uniq' t ht), fun ht ↦ by
       rwa [Set.mem_singleton_iff.mp ht]⟩
-  exact ⟨by rw [hset_eq, Set.ncard_singleton], ⟨t_star, ht_mem, ht_uniq⟩⟩
+  exact ⟨by rw [hset_eq, Set.ncard_singleton], ⟨t_star, ht_mem, ht_uniq'⟩⟩
 
 /-- Unique positive `(t_*, x_*) ∈ ℝ_{>0} × ℝ^n_{>0}` solving the full-dimensional nonseparable
 Laurent critical system `critSystem (castSupport Apos) (castSupport Aneg) ... = 0` when
@@ -736,8 +739,7 @@ theorem existsUnique_viroCritSol_of_isNonseparable {n : ℕ}
     convert (castSupport_union Apos Aneg).symm
   have hneg' : (castSupport Aneg).Nonempty := by
     obtain ⟨b, hb⟩ := hneg; exact ⟨castExp b, mem_castSupport_castExp_iff.mpr hb⟩
-  have hc' : castSignedFun Apos Aneg c ∈ posCoeffOrthant ↑(castSupport Apos ∪ castSupport Aneg) :=
-    mem_posCoeffOrthant_iff.mpr fun _ ↦ mem_posCoeffOrthant_iff.mp hc _
+  have hc' := castSignedFun_mem_posCoeffOrthant hc
   have hh' := isLiftingHeight_castSignedFun hh
   exact existsUnique_viroCritSol_of_isNonseparable_signomial hns
     (by rwa [hunion]) hneg' hrelint hc' hh'
@@ -749,7 +751,7 @@ end Theorem317
 section Example319
 
 /-- **Example 3.19 (nonseparability of the square with barycenter)**
-(`\label{example:elimination:square:end}`, `main.tex:1980-1985`): `(castSupport squarePosSupport,
+(`main.tex:1980-1985`): `(castSupport squarePosSupport,
 castSupport squareNegSupport)` is nonseparable, proved under standard Lean axioms. -/
 theorem isNonseparable_squareSupports :
     IsNonseparable (castSupport squarePosSupport) (castSupport squareNegSupport) := by
@@ -807,8 +809,7 @@ theorem laurentInteriorCritParamSet_square_eq_singleton {c : Fin 5 → ℝ} (hc 
           (unitNegHeight squarePosSupport squareNegSupport) =
         laurentInteriorCritParamSet squarePosSupport squareNegSupport (squareCoeff c)
           (unitNegHeight squarePosSupport squareNegSupport) := by
-    change critParamSet (castSupport squarePosSupport) (castSupport squareNegSupport) _ _ =
-      interiorCritParamSet (castSupport squarePosSupport) (castSupport squareNegSupport) _ _
+    rw [laurentCritParamSet_def, laurentInteriorCritParamSet_def]
     exact critParamSet_eq_interiorCritParamSet_of_relint
       ⟨castExp ![1, 1], mem_castSupport_castExp_iff.mpr (by simp [squareNegSupport_def])⟩
       hrelint _ _
@@ -822,7 +823,7 @@ theorem laurentInteriorCritParamSet_square_eq_singleton {c : Fin 5 → ℝ} (hc 
   · intro ht; rw [Set.mem_singleton_iff.mp ht]; exact htplus_mem
 
 /-- **Example 3.19 (complete copositivity characterization for the square with barycenter)**
-(`\label{example:elimination:square:end}`, `main.tex:1980-1985`): combining Theorem 3.17 with
+(`main.tex:1980-1985`): combining Theorem 3.17 with
 Theorem A / Corollary 2.10 shows $T = \{t_+(c)\}$, so $c_0 + c_1 x_1^2 + c_2 x_2^2 + c_3 x_1^2
 x_2^2 - c_4 x_1 x_2$ is copositive on $\mathbb{R}^2_{>0}$ if and only if
 $c_4^2 \le 4(c_0 c_3 + c_1 c_2) + 8\sqrt{c_0 c_1 c_2 c_3}$, proved under standard Lean axioms. -/

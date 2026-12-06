@@ -11,12 +11,12 @@ endorsement by the original authors is implied. See README.md. -/
 public import Papers.arxiv_2502_04698.ModifiedMatrixVector
 
 /-!
-# Component-wise Perturbation Bounds (Theorem 2.3) for the QX Decomposition
+# Component-wise Perturbation Bounds (Theorem 2.8) for the QX Decomposition
 
 This module formalizes the first half of Section 2.3 (`arXiv:2502.04698v1`, equations
-`(2.38)`–`(2.49)`): the component-wise perturbation model `(2.38)` and Theorem 2.3 via the
+`(2.38)`–`(2.49)`): the component-wise perturbation model `(2.38)` and Theorem 2.8 via the
 refined matrix-equation approach under standard Lean axioms. Theorem
-2.4 (`(2.50)`–`(2.55)`), Remarks `(2.56)`–`(2.59)`, and the Section 2.3 source discrepancies
+2.9 (`(2.50)`–`(2.55)`), Remarks `(2.56)`–`(2.59)`, and the Section 2.3 source discrepancies
 counterexamples are formalized in `Papers.arxiv_2502_04698.ComponentwiseStrongPerturbation`.
 
 ## Main declarations
@@ -24,12 +24,13 @@ counterexamples are formalized in `Papers.arxiv_2502_04698.ComponentwiseStrongPe
 - **Component-wise perturbation model `(2.38)`**:
   - `IsComponentwisePerturbation`: entrywise bound `|ΔA| ≤ ε K |A|` with `0 ≤ ε` and `0 ≤ K i j ≤ 1`
     for `K : Matrix (Fin m) (Fin m) ℝ`.
-- **Theorem 2.3 (`(2.39)`–`(2.49)`)**:
+- **Theorem 2.8 (`(2.39)`–`(2.49)`)**:
   - `existsUnique_qx_perturbation_componentwise`: sharp rectangular (`m, n`) existence, global
-    uniqueness, and Frobenius perturbation bounds for `ΔX` and `ΔQ` in terms of
-    `frobNorm (K * Q.entryAbs)` and `skeelCond X = spectralNorm (X.entryAbs * X⁻¹.entryAbs)`.
+    uniqueness, and Frobenius perturbation bounds `(2.40)`–`(2.42)` for `ΔX` and `ΔQ` in terms of
+    `frobNorm (K * Q.entryAbs)`, `frobNorm (Qᵀ.entryAbs * K * Q.entryAbs)`, and
+    `skeelCond X = spectralNorm (X.entryAbs * X⁻¹.entryAbs)`.
   - `existsUnique_qx_perturbation_componentwise_square`: square (`m = n`) specialization matching
-    `(2.40)`, `(2.41)`, and `(2.42)` in terms of `frobNorm (Qᵀ.entryAbs * K * Q.entryAbs)`.
+    repaired `(2.40)`, `(2.41)`, and `(2.42)` in terms of `frobNorm (Qᵀ.entryAbs * K * Q.entryAbs)`.
 -/
 
 public section
@@ -223,8 +224,9 @@ private lemma frobNorm_transpose_mul_inv_le_square_of_qx {n : ℕ}
     _ = frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * skeelCond X * ε := by
         rw [skeelCond_def]; ring
 
-private lemma frobNorm_transpose_mul_inv_centroPosDiag_le_square_of_qx {n : ℕ}
-    {A Q X ΔA K : Matrix (Fin n) (Fin n) ℝ} {ε : ℝ} (hQX : IsQXFactorization A Q X)
+private lemma frobNorm_transpose_mul_inv_centroPosDiag_le_of_qx {m n : ℕ}
+    {A Q ΔA : Matrix (Fin m) (Fin n) ℝ} {X : Matrix (Fin n) (Fin n) ℝ}
+    {K : Matrix (Fin m) (Fin m) ℝ} {ε : ℝ} (hQX : IsQXFactorization A Q X)
     (hcomp : IsComponentwisePerturbation A ΔA K ε) (D : CentroPosDiag n) :
     frobNorm (Qᵀ * ΔA * X⁻¹ * D.toMatrix) ≤
       spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
@@ -264,7 +266,7 @@ private lemma frobNorm_transpose_mul_inv_centroPosDiag_le_square_of_qx {n : ℕ}
 
 end ComponentwiseModel
 
-/-! ### 2. Theorem 2.3 (`(2.39)`–`(2.49)`): Component-wise perturbation bounds -/
+/-! ### 2. Theorem 2.8 (`(2.39)`–`(2.49)`): Component-wise perturbation bounds -/
 
 section Theorem23
 
@@ -727,7 +729,7 @@ private lemma frobNorm_deltaX_mul_inv_le_linear {m n : ℕ} {A Q ΔA ΔQ : Matri
   exact ⟨hlin, hsq_bound⟩
 
 /-- Scaled perturbation bound `(2.40)`–`(2.41)` for `frobNorm (ΔX * X⁻¹ * D.toMatrix)`. -/
-private lemma frobNorm_deltaX_mul_inv_centroPosDiag_le {m n : ℕ}
+theorem frobNorm_deltaX_mul_inv_centroPosDiag_le {m n : ℕ}
     {A Q ΔA ΔQ : Matrix (Fin m) (Fin n) ℝ} {X ΔX : Matrix (Fin n) (Fin n) ℝ}
     (hQX : IsQXFactorization A Q X) (hΔA : IsCentrosymmetric ΔA)
     (hQX_new : IsQXFactorization (A + ΔA) (Q + ΔQ) (X + ΔX))
@@ -1214,13 +1216,134 @@ private lemma frobNorm_deltaQ_le_of_mul_inv {m n : ℕ} {A Q ΔA ΔQ : Matrix (F
         field_simp [hden_pos.ne', hpos2.ne']
     _ = (Real.sqrt 6 + 2 + 2 * Real.sqrt 2 + 2 * Real.sqrt 3) * η := by rw [hcoef_eq]
 
-/-- **Theorem 2.3 (`\label{thm 2.3}`, rectangular `m, n` form)**: under
+private lemma frobNorm_deltaX_le_240_of_bound {m n : ℕ}
+    {A Q ΔA ΔQ : Matrix (Fin m) (Fin n) ℝ} {X ΔX : Matrix (Fin n) (Fin n) ℝ}
+    {cQ cA ε : ℝ} (hQX : IsQXFactorization A Q X) (hΔA : IsCentrosymmetric ΔA)
+    (hQX_new : IsQXFactorization (A + ΔA) (Q + ΔQ) (X + ΔX))
+    (hη : frobNorm (ΔA * X⁻¹) ≤ Real.sqrt (3 / 2) - 1)
+    (hQ_le : ∀ D : CentroPosDiag n,
+      frobNorm (Qᵀ * ΔA * X⁻¹ * D.toMatrix) ≤
+        spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) * cQ * ε)
+    (hA_le : ∀ D : CentroPosDiag n,
+      frobNorm (ΔA * X⁻¹ * D.toMatrix) ≤
+        spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) * cA * ε) :
+    frobNorm ΔX ≤
+      (⨅ D : CentroPosDiag n,
+        spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
+          spectralNorm (D.toMatrix⁻¹ * X) *
+          (Real.sqrt (2 + 2 * D.centroDiagSpread ^ 2) * cQ +
+            (Real.sqrt 3 - Real.sqrt 2) * cA) * ε) /
+        (Real.sqrt 2 - 1) := by
+  have hden_pos : 0 < Real.sqrt 2 - 1 := by
+    have : (1 : ℝ) < Real.sqrt 2 := (Real.lt_sqrt zero_le_one).mpr (by norm_num)
+    linarith
+  have h32 : 0 ≤ Real.sqrt 3 - Real.sqrt 2 := by
+    have : Real.sqrt 2 ≤ Real.sqrt 3 := Real.sqrt_le_sqrt (by norm_num)
+    linarith
+  rw [le_div_iff₀ hden_pos]
+  refine le_ciInf fun D ↦ ?_
+  have h1 := (le_div_iff₀ hden_pos).mp
+    (frobNorm_deltaX_mul_inv_centroPosDiag_le hQX hΔA hQX_new hη D).1
+  have hmul_den : frobNorm (ΔX * X⁻¹ * D.toMatrix) * (Real.sqrt 2 - 1) ≤
+      spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
+        (Real.sqrt (2 + 2 * D.centroDiagSpread ^ 2) * cQ +
+          (Real.sqrt 3 - Real.sqrt 2) * cA) * ε := by
+    refine h1.trans ?_
+    calc Real.sqrt (2 + 2 * D.centroDiagSpread ^ 2) * frobNorm (Qᵀ * ΔA * X⁻¹ * D.toMatrix) +
+            (Real.sqrt 3 - Real.sqrt 2) * frobNorm (ΔA * X⁻¹ * D.toMatrix)
+        ≤ Real.sqrt (2 + 2 * D.centroDiagSpread ^ 2) *
+            (spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) * cQ * ε) +
+          (Real.sqrt 3 - Real.sqrt 2) *
+            (spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) * cA * ε) :=
+          add_le_add (mul_le_mul_of_nonneg_left (hQ_le D) (Real.sqrt_nonneg _))
+            (mul_le_mul_of_nonneg_left (hA_le D) h32)
+      _ = spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
+            (Real.sqrt (2 + 2 * D.centroDiagSpread ^ 2) * cQ +
+              (Real.sqrt 3 - Real.sqrt 2) * cA) * ε := by ring
+  have hdX_eq : ΔX = (ΔX * X⁻¹ * D.toMatrix) * (D.toMatrix⁻¹ * X) := by
+    simp only [Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc D.toMatrix D.toMatrix⁻¹, D.toMatrix_mul_inv, Matrix.one_mul,
+      X.nonsing_inv_mul (X.isUnit_iff_isUnit_det.mp hQX.isUnit_right), Matrix.mul_one]
+  calc frobNorm ΔX * (Real.sqrt 2 - 1)
+      = frobNorm ((ΔX * X⁻¹ * D.toMatrix) * (D.toMatrix⁻¹ * X)) * (Real.sqrt 2 - 1) := by
+        rw [← hdX_eq]
+    _ ≤ (frobNorm (ΔX * X⁻¹ * D.toMatrix) * spectralNorm (D.toMatrix⁻¹ * X)) *
+          (Real.sqrt 2 - 1) :=
+        mul_le_mul_of_nonneg_right (frobNorm_mul_le_frobNorm_mul_spectralNorm _ _) hden_pos.le
+    _ = (frobNorm (ΔX * X⁻¹ * D.toMatrix) * (Real.sqrt 2 - 1)) *
+          spectralNorm (D.toMatrix⁻¹ * X) := by
+        ring
+    _ ≤ (spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
+          (Real.sqrt (2 + 2 * D.centroDiagSpread ^ 2) * cQ +
+            (Real.sqrt 3 - Real.sqrt 2) * cA) * ε) *
+          spectralNorm (D.toMatrix⁻¹ * X) :=
+        mul_le_mul_of_nonneg_right hmul_den (spectralNorm_nonneg _)
+    _ = spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) * spectralNorm (D.toMatrix⁻¹ * X) *
+          (Real.sqrt (2 + 2 * D.centroDiagSpread ^ 2) * cQ +
+            (Real.sqrt 3 - Real.sqrt 2) * cA) * ε := by ring
+
+private lemma frobNorm_deltaX_le_241_of_bound {m n : ℕ}
+    {A Q ΔA ΔQ : Matrix (Fin m) (Fin n) ℝ} {X ΔX : Matrix (Fin n) (Fin n) ℝ}
+    {cA ε : ℝ} (hQX : IsQXFactorization A Q X) (hΔA : IsCentrosymmetric ΔA)
+    (hQX_new : IsQXFactorization (A + ΔA) (Q + ΔQ) (X + ΔX))
+    (hη : frobNorm (ΔA * X⁻¹) ≤ Real.sqrt (3 / 2) - 1)
+    (hcA : 0 ≤ cA) (hε : 0 ≤ ε)
+    (hA_le : ∀ D : CentroPosDiag n,
+      frobNorm (ΔA * X⁻¹ * D.toMatrix) ≤
+        spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) * cA * ε) :
+    frobNorm ΔX ≤
+      (Real.sqrt 3 + Real.sqrt 6) *
+        (⨅ D : CentroPosDiag n,
+          Real.sqrt (1 + D.centroDiagSpread ^ 2) *
+            spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
+            spectralNorm (D.toMatrix⁻¹ * X)) *
+        cA * ε := by
+  have hcoeff_nn : 0 ≤ (Real.sqrt 3 + Real.sqrt 6) * (cA * ε) :=
+    mul_nonneg (by positivity) (mul_nonneg hcA hε)
+  have hinf_le : frobNorm ΔX ≤
+      ((Real.sqrt 3 + Real.sqrt 6) * (cA * ε)) *
+        (⨅ D : CentroPosDiag n,
+          Real.sqrt (1 + D.centroDiagSpread ^ 2) *
+            spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
+            spectralNorm (D.toMatrix⁻¹ * X)) := by
+    rw [Real.mul_iInf_of_nonneg hcoeff_nn]
+    refine le_ciInf fun D ↦ ?_
+    have hD_step := (frobNorm_deltaX_mul_inv_centroPosDiag_le hQX hΔA hQX_new hη D).2
+    have hdX_eq : ΔX = (ΔX * X⁻¹ * D.toMatrix) * (D.toMatrix⁻¹ * X) := by
+      simp only [Matrix.mul_assoc]
+      rw [← Matrix.mul_assoc D.toMatrix D.toMatrix⁻¹, D.toMatrix_mul_inv, Matrix.one_mul,
+        X.nonsing_inv_mul (X.isUnit_iff_isUnit_det.mp hQX.isUnit_right), Matrix.mul_one]
+    calc frobNorm ΔX
+        = frobNorm ((ΔX * X⁻¹ * D.toMatrix) * (D.toMatrix⁻¹ * X)) := by rw [← hdX_eq]
+      _ ≤ frobNorm (ΔX * X⁻¹ * D.toMatrix) * spectralNorm (D.toMatrix⁻¹ * X) :=
+          frobNorm_mul_le_frobNorm_mul_spectralNorm _ _
+      _ ≤ ((Real.sqrt 3 + Real.sqrt 6) * Real.sqrt (1 + D.centroDiagSpread ^ 2) *
+            (spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) * cA * ε)) *
+            spectralNorm (D.toMatrix⁻¹ * X) := by
+          refine mul_le_mul_of_nonneg_right ?_ (spectralNorm_nonneg _)
+          exact hD_step.trans (mul_le_mul_of_nonneg_left (hA_le D) (by positivity))
+      _ = ((Real.sqrt 3 + Real.sqrt 6) * (cA * ε)) *
+            (Real.sqrt (1 + D.centroDiagSpread ^ 2) *
+              spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
+              spectralNorm (D.toMatrix⁻¹ * X)) := by ring
+  linarith [show ((Real.sqrt 3 + Real.sqrt 6) * (cA * ε)) *
+      (⨅ D : CentroPosDiag n,
+        Real.sqrt (1 + D.centroDiagSpread ^ 2) *
+          spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
+          spectralNorm (D.toMatrix⁻¹ * X)) =
+    (Real.sqrt 3 + Real.sqrt 6) *
+      (⨅ D : CentroPosDiag n,
+        Real.sqrt (1 + D.centroDiagSpread ^ 2) *
+          spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
+          spectralNorm (D.toMatrix⁻¹ * X)) *
+      cA * ε by ring]
+
+/-- **Theorem 2.8 (rectangular `m, n` form)**: under
 `hQX : IsQXFactorization A Q X`, `hΔA : IsCentrosymmetric ΔA`,
 `hcomp : IsComponentwisePerturbation A ΔA K ε`, and
 `frobNorm (K * Q.entryAbs) * skeelCond X * ε ≤ Real.sqrt (3 / 2) - 1`, the perturbed matrix
-`A + ΔA` admits a unique strict `QX` perturbation `dQX = (ΔQ, ΔX)` satisfying the `(2.41)`-type
-scaled infimum bound and `(2.42)`-type orthogonal factor bound in terms of
-`frobNorm (K * Q.entryAbs)`. -/
+`A + ΔA` admits a unique strict `QX` perturbation `dQX = (ΔQ, ΔX)` satisfying repaired `(2.40)`,
+the `(2.41)`-type scaled infimum bound, and the `(2.42)`-type orthogonal factor bound. -/
 theorem existsUnique_qx_perturbation_componentwise {m n : ℕ}
     {A Q ΔA : Matrix (Fin m) (Fin n) ℝ} {X : Matrix (Fin n) (Fin n) ℝ}
     {K : Matrix (Fin m) (Fin m) ℝ} {ε : ℝ}
@@ -1229,6 +1352,14 @@ theorem existsUnique_qx_perturbation_componentwise {m n : ℕ}
     (hcond : frobNorm (K * Q.entryAbs) * skeelCond X * ε ≤ Real.sqrt (3 / 2) - 1) :
     ∃! dQX : Matrix (Fin m) (Fin n) ℝ × Matrix (Fin n) (Fin n) ℝ,
       IsQXFactorization (A + ΔA) (Q + dQX.1) (X + dQX.2) ∧
+        frobNorm dQX.2 ≤
+          (⨅ D : CentroPosDiag n,
+            spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
+              spectralNorm (D.toMatrix⁻¹ * X) *
+              (Real.sqrt (2 + 2 * D.centroDiagSpread ^ 2) *
+                  frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) +
+                (Real.sqrt 3 - Real.sqrt 2) * frobNorm (K * Q.entryAbs)) * ε) /
+            (Real.sqrt 2 - 1) ∧
         frobNorm dQX.2 ≤
           (Real.sqrt 3 + Real.sqrt 6) *
             (⨅ D : CentroPosDiag n,
@@ -1246,56 +1377,11 @@ theorem existsUnique_qx_perturbation_componentwise {m n : ℕ}
     exact lt_of_le_of_lt ((spectralNorm_le_frobNorm _).trans hη)
       sqrt_three_div_two_sub_one_lt_one
   obtain ⟨dQX, hdQX, huniq⟩ := existsUnique_perturbation_isQXFactorization hQX hΔA hpert
-  have hX_bound : frobNorm dQX.2 ≤
-      (Real.sqrt 3 + Real.sqrt 6) *
-        (⨅ D : CentroPosDiag n,
-          Real.sqrt (1 + D.centroDiagSpread ^ 2) *
-            spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
-            spectralNorm (D.toMatrix⁻¹ * X)) *
-        frobNorm (K * Q.entryAbs) * ε := by
-    have hcoeff_nn : 0 ≤ (Real.sqrt 3 + Real.sqrt 6) * (frobNorm (K * Q.entryAbs) * ε) := by
-      have : 0 ≤ Real.sqrt 3 + Real.sqrt 6 := by positivity
-      exact mul_nonneg this (mul_nonneg (frobNorm_nonneg _) hcomp.nonneg_eps)
-    have hinf_le : frobNorm dQX.2 ≤
-        ((Real.sqrt 3 + Real.sqrt 6) * (frobNorm (K * Q.entryAbs) * ε)) *
-          (⨅ D : CentroPosDiag n,
-            Real.sqrt (1 + D.centroDiagSpread ^ 2) *
-              spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
-              spectralNorm (D.toMatrix⁻¹ * X)) := by
-      rw [Real.mul_iInf_of_nonneg hcoeff_nn]
-      refine le_ciInf fun D ↦ ?_
-      have hD_step :=
-        (frobNorm_deltaX_mul_inv_centroPosDiag_le hQX hΔA hdQX hη D).2
-      have hD_rhs := frobNorm_mul_inv_centroPosDiag_le_of_qx hQX hcomp D
-      calc frobNorm dQX.2
-          = frobNorm ((dQX.2 * X⁻¹ * D.toMatrix) * (D.toMatrix⁻¹ * X)) := by
-            congr 1
-            simp only [Matrix.mul_assoc]
-            rw [← Matrix.mul_assoc D.toMatrix D.toMatrix⁻¹, D.toMatrix_mul_inv, Matrix.one_mul,
-              X.nonsing_inv_mul (X.isUnit_iff_isUnit_det.mp hQX.isUnit_right), Matrix.mul_one]
-        _ ≤ frobNorm (dQX.2 * X⁻¹ * D.toMatrix) * spectralNorm (D.toMatrix⁻¹ * X) :=
-            frobNorm_mul_le_frobNorm_mul_spectralNorm _ _
-        _ ≤ ((Real.sqrt 3 + Real.sqrt 6) * Real.sqrt (1 + D.centroDiagSpread ^ 2) *
-              (spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
-                frobNorm (K * Q.entryAbs) * ε)) *
-              spectralNorm (D.toMatrix⁻¹ * X) := by
-            refine mul_le_mul_of_nonneg_right ?_ (spectralNorm_nonneg _)
-            exact hD_step.trans (mul_le_mul_of_nonneg_left hD_rhs (by positivity))
-        _ = ((Real.sqrt 3 + Real.sqrt 6) * (frobNorm (K * Q.entryAbs) * ε)) *
-              (Real.sqrt (1 + D.centroDiagSpread ^ 2) *
-                spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
-                spectralNorm (D.toMatrix⁻¹ * X)) := by ring
-    linarith [show ((Real.sqrt 3 + Real.sqrt 6) * (frobNorm (K * Q.entryAbs) * ε)) *
-        (⨅ D : CentroPosDiag n,
-          Real.sqrt (1 + D.centroDiagSpread ^ 2) *
-            spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
-            spectralNorm (D.toMatrix⁻¹ * X)) =
-      (Real.sqrt 3 + Real.sqrt 6) *
-        (⨅ D : CentroPosDiag n,
-          Real.sqrt (1 + D.centroDiagSpread ^ 2) *
-            spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
-            spectralNorm (D.toMatrix⁻¹ * X)) *
-        frobNorm (K * Q.entryAbs) * ε by ring]
+  have hX_bound_240 := frobNorm_deltaX_le_240_of_bound hQX hΔA hdQX hη
+    (frobNorm_transpose_mul_inv_centroPosDiag_le_of_qx hQX hcomp)
+    (frobNorm_mul_inv_centroPosDiag_le_of_qx hQX hcomp)
+  have hX_bound := frobNorm_deltaX_le_241_of_bound hQX hΔA hdQX hη (frobNorm_nonneg _)
+    hcomp.nonneg_eps (frobNorm_mul_inv_centroPosDiag_le_of_qx hQX hcomp)
   have hQ_bound : frobNorm dQX.1 ≤
       (Real.sqrt 6 + 2 + 2 * Real.sqrt 2 + 2 * Real.sqrt 3) *
         frobNorm (K * Q.entryAbs) * skeelCond X * ε := by
@@ -1307,12 +1393,13 @@ theorem existsUnique_qx_perturbation_componentwise {m n : ℕ}
           mul_le_mul_of_nonneg_left (frobNorm_mul_inv_le_of_qx hQX hcomp) (by positivity)
       _ = (Real.sqrt 6 + 2 + 2 * Real.sqrt 2 + 2 * Real.sqrt 3) *
             frobNorm (K * Q.entryAbs) * skeelCond X * ε := by ring
-  refine ⟨dQX, ⟨hdQX, hX_bound, hQ_bound⟩, fun dQX' ⟨hdQX', _, _⟩ ↦ huniq dQX' hdQX'⟩
+  refine ⟨dQX, ⟨hdQX, hX_bound_240, hX_bound, hQ_bound⟩,
+    fun dQX' ⟨hdQX', _, _, _⟩ ↦ huniq dQX' hdQX'⟩
 
-/-- **Theorem 2.3 (`\label{thm 2.3}`, square `m = n` form, equations `(2.40)`–`(2.42)`)**: for
+/-- **Theorem 2.8 (square `m = n` form, equations `(2.40)`–`(2.42)`)**: for
 square `n × n` matrices (`Q * Qᵀ = 1`), `frobNorm (ΔA * X⁻¹) = frobNorm (Qᵀ * ΔA * X⁻¹)`, yielding
-`(2.41)` and `(2.42)` in terms of `frobNorm (Qᵀ.entryAbs * K * Q.entryAbs)` under
-`frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * skeelCond X * ε ≤ Real.sqrt (3 / 2) - 1` (which
+repaired `(2.40)`, `(2.41)`, and `(2.42)` in terms of `frobNorm (Qᵀ.entryAbs * K * Q.entryAbs)`
+under `frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * skeelCond X * ε ≤ Real.sqrt (3 / 2) - 1` (which
 corresponds to threshold `1 / (Real.sqrt 6 + 2) = Real.sqrt (3 / 2) - 1` in `(2.39)`). -/
 theorem existsUnique_qx_perturbation_componentwise_square {n : ℕ}
     {A Q X ΔA K : Matrix (Fin n) (Fin n) ℝ} {ε : ℝ}
@@ -1322,6 +1409,15 @@ theorem existsUnique_qx_perturbation_componentwise_square {n : ℕ}
       Real.sqrt (3 / 2) - 1) :
     ∃! dQX : Matrix (Fin n) (Fin n) ℝ × Matrix (Fin n) (Fin n) ℝ,
       IsQXFactorization (A + ΔA) (Q + dQX.1) (X + dQX.2) ∧
+        frobNorm dQX.2 ≤
+          (⨅ D : CentroPosDiag n,
+            spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
+              spectralNorm (D.toMatrix⁻¹ * X) *
+              (Real.sqrt (2 + 2 * D.centroDiagSpread ^ 2) *
+                  frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) +
+                (Real.sqrt 3 - Real.sqrt 2) *
+                  frobNorm (Qᵀ.entryAbs * K * Q.entryAbs)) * ε) /
+            (Real.sqrt 2 - 1) ∧
         frobNorm dQX.2 ≤
           (Real.sqrt 3 + Real.sqrt 6) *
             (⨅ D : CentroPosDiag n,
@@ -1352,63 +1448,15 @@ theorem existsUnique_qx_perturbation_componentwise_square {n : ℕ}
     exact lt_of_le_of_lt ((spectralNorm_le_frobNorm _).trans hη)
       sqrt_three_div_two_sub_one_lt_one
   obtain ⟨dQX, hdQX, huniq⟩ := existsUnique_perturbation_isQXFactorization hQX hΔA hpert
-  have hX_bound : frobNorm dQX.2 ≤
-      (Real.sqrt 3 + Real.sqrt 6) *
-        (⨅ D : CentroPosDiag n,
-          Real.sqrt (1 + D.centroDiagSpread ^ 2) *
-            spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
-            spectralNorm (D.toMatrix⁻¹ * X)) *
-        frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * ε := by
-    have hcoeff_nn : 0 ≤ (Real.sqrt 3 + Real.sqrt 6) *
-        (frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * ε) := by
-      have : 0 ≤ Real.sqrt 3 + Real.sqrt 6 := by positivity
-      exact mul_nonneg this (mul_nonneg (frobNorm_nonneg _) hcomp.nonneg_eps)
-    have hinf_le : frobNorm dQX.2 ≤
-        ((Real.sqrt 3 + Real.sqrt 6) * (frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * ε)) *
-          (⨅ D : CentroPosDiag n,
-            Real.sqrt (1 + D.centroDiagSpread ^ 2) *
-              spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
-              spectralNorm (D.toMatrix⁻¹ * X)) := by
-      rw [Real.mul_iInf_of_nonneg hcoeff_nn]
-      refine le_ciInf fun D ↦ ?_
-      have hD_step :=
-        (frobNorm_deltaX_mul_inv_centroPosDiag_le hQX hΔA hdQX hη D).2
-      have hD_rhs : frobNorm (ΔA * X⁻¹ * D.toMatrix) ≤
-          spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
-            frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * ε := by
-        rw [hmul_inv_eq D.toMatrix]
-        exact frobNorm_transpose_mul_inv_centroPosDiag_le_square_of_qx hQX hcomp D
-      calc frobNorm dQX.2
-          = frobNorm ((dQX.2 * X⁻¹ * D.toMatrix) * (D.toMatrix⁻¹ * X)) := by
-            congr 1
-            simp only [Matrix.mul_assoc]
-            rw [← Matrix.mul_assoc D.toMatrix D.toMatrix⁻¹, D.toMatrix_mul_inv, Matrix.one_mul,
-              X.nonsing_inv_mul (X.isUnit_iff_isUnit_det.mp hQX.isUnit_right), Matrix.mul_one]
-        _ ≤ frobNorm (dQX.2 * X⁻¹ * D.toMatrix) * spectralNorm (D.toMatrix⁻¹ * X) :=
-            frobNorm_mul_le_frobNorm_mul_spectralNorm _ _
-        _ ≤ ((Real.sqrt 3 + Real.sqrt 6) * Real.sqrt (1 + D.centroDiagSpread ^ 2) *
-              (spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
-                frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * ε)) *
-              spectralNorm (D.toMatrix⁻¹ * X) := by
-            refine mul_le_mul_of_nonneg_right ?_ (spectralNorm_nonneg _)
-            exact hD_step.trans (mul_le_mul_of_nonneg_left hD_rhs (by positivity))
-        _ = ((Real.sqrt 3 + Real.sqrt 6) *
-              (frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * ε)) *
-              (Real.sqrt (1 + D.centroDiagSpread ^ 2) *
-                spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
-                spectralNorm (D.toMatrix⁻¹ * X)) := by ring
-    linarith [show ((Real.sqrt 3 + Real.sqrt 6) *
-          (frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * ε)) *
-        (⨅ D : CentroPosDiag n,
-          Real.sqrt (1 + D.centroDiagSpread ^ 2) *
-            spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
-            spectralNorm (D.toMatrix⁻¹ * X)) =
-      (Real.sqrt 3 + Real.sqrt 6) *
-        (⨅ D : CentroPosDiag n,
-          Real.sqrt (1 + D.centroDiagSpread ^ 2) *
-            spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
-            spectralNorm (D.toMatrix⁻¹ * X)) *
-        frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * ε by ring]
+  have hD_rhs : ∀ D : CentroPosDiag n, frobNorm (ΔA * X⁻¹ * D.toMatrix) ≤
+      spectralNorm (X.entryAbs * X⁻¹.entryAbs * D.toMatrix) *
+        frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * ε := fun D ↦ by
+    rw [hmul_inv_eq D.toMatrix]
+    exact frobNorm_transpose_mul_inv_centroPosDiag_le_of_qx hQX hcomp D
+  have hX_bound_240 := frobNorm_deltaX_le_240_of_bound hQX hΔA hdQX hη
+    (frobNorm_transpose_mul_inv_centroPosDiag_le_of_qx hQX hcomp) hD_rhs
+  have hX_bound := frobNorm_deltaX_le_241_of_bound hQX hΔA hdQX hη (frobNorm_nonneg _)
+    hcomp.nonneg_eps hD_rhs
   have hQ_bound : frobNorm dQX.1 ≤
       (Real.sqrt 6 + 2 + 2 * Real.sqrt 2 + 2 * Real.sqrt 3) *
         frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * skeelCond X * ε := by
@@ -1420,9 +1468,9 @@ theorem existsUnique_qx_perturbation_componentwise_square {n : ℕ}
           mul_le_mul_of_nonneg_left hη_sq (by positivity)
       _ = (Real.sqrt 6 + 2 + 2 * Real.sqrt 2 + 2 * Real.sqrt 3) *
             frobNorm (Qᵀ.entryAbs * K * Q.entryAbs) * skeelCond X * ε := by ring
-  refine ⟨dQX, ⟨hdQX, hX_bound, hQ_bound⟩, fun dQX' ⟨hdQX', _, _⟩ ↦ huniq dQX' hdQX'⟩
+  refine ⟨dQX, ⟨hdQX, hX_bound_240, hX_bound, hQ_bound⟩,
+    fun dQX' ⟨hdQX', _, _, _⟩ ↦ huniq dQX' hdQX'⟩
 
 end Theorem23
-
 
 end Papers.arxiv_2502_04698

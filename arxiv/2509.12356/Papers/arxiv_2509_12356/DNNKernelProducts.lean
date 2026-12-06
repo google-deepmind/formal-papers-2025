@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -32,8 +32,8 @@ $\kappa(x; Z_i, D_{[s]}) \kappa(x; Z'_j, D'_{[s]})$ for shared ($i = j < c$), mi
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Supp_TDNN_KernelResults.tex`,
-`\label{lem:cond_expec_kernel_prod}`) under standard Lean axioms.
+From `arXiv:2509.12356` (`Parts/Supp_TDNN_KernelResults.tex`,
+Lemma 9) under standard Lean axioms.
 
 ## Formalization notes
 

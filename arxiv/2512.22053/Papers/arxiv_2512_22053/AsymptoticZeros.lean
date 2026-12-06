@@ -105,6 +105,7 @@ section AsymptoticZeroOrder
 
 /-- Signed asymptotic zero order of `g` at `c` along `S`:
 $g(c + t) = h t^\nu + o(t^\nu)$ as $t \to 0$ with $c + t \in S$. -/
+@[nolint defsWithUnderscore]
 def HasZeroAsympOrder (g : ℝ → ℝ) (c : ℝ) (ν : ℕ) (h : ℝ) (S : Set ℝ) : Prop :=
   (fun t : ℝ ↦ g (c + t) - h * t ^ ν) =o[𝓝[{t : ℝ | c + t ∈ S}] 0] fun t ↦ t ^ ν
 
@@ -129,6 +130,7 @@ theorem HasZeroAsympOrder.mono_set {g : ℝ → ℝ} {c : ℝ} {ν : ℕ} {h : �
 
 /-- Absolute asymptotic zero order of `g` at `c` along `S`:
 $g(c + t) = h |t|^\nu + o(|t|^\nu)$ as $t \to 0$ with $c + t \in S$. -/
+@[nolint defsWithUnderscore]
 def HasAbsZeroAsympOrder (g : ℝ → ℝ) (c : ℝ) (ν : ℕ) (h : ℝ) (S : Set ℝ) : Prop :=
   (fun t : ℝ ↦ g (c + t) - h * |t| ^ ν) =o[𝓝[{t : ℝ | c + t ∈ S}] 0] fun t ↦ |t| ^ ν
 
@@ -524,6 +526,7 @@ theorem finite_zeroSet_of_continuousOn_of_asymp {g : ℝ → ℝ} {T : ℝ}
   finite_zeroSet_Icc_of_continuousOn_of_asymp hg hasymp
 
 /-- The set of zeros of `g` lying strictly inside `(0, T)`. -/
+@[nolint defsWithUnderscore]
 def interiorZeros (g : ℝ → ℝ) (T : ℝ) : Set ℝ :=
   {τ ∈ Set.Ioo 0 T | g τ = 0}
 
@@ -547,6 +550,7 @@ theorem finite_interiorZeros_of_continuousOn_of_asymp {g : ℝ → ℝ} {T : ℝ
     fun _ hτ ↦ ⟨Set.Ioo_subset_Icc_self hτ.1, hτ.2⟩
 
 /-- Number of interior zeros of `g` in `(0, T)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zeroPartitionCount (g : ℝ → ℝ) (T : ℝ) : ℕ :=
   Set.ncard (interiorZeros g T)
 
@@ -563,6 +567,7 @@ theorem zeroPartitionCount_eq_zero_iff {g : ℝ → ℝ} {T : ℝ}
 /-- Canonical sorted partition of `[0, T]` at the interior zeros of `g`, mapping `0 ↦ 0`,
 `Fin.last (zeroPartitionCount g T + 1) ↦ T`, and interior indices `1, ..., s` in strictly
 increasing order onto `interiorZeros g T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def zeroPartition (g : ℝ → ℝ) (T : ℝ)
     (j : Fin (zeroPartitionCount g T + 2)) : ℝ :=
   if hj0 : j.val = 0 then 0

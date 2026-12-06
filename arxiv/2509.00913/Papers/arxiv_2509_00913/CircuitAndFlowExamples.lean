@@ -23,19 +23,18 @@ import Mathlib.Tactic.Ring
 /-!
 # Worked Circuit and Traffic-Flow Network Examples (Sections S.3 and VII.1)
 
-Formalizes Section S.3 (`\label{sm:nlspexample}`, `gblsp3.png`) and the four 4-vertex IonQ
-circuits of Section VII.1 (`\label{app:ionq}`, `\label{fig:hardware-runs}`) of Shetty et al.
-(`arXiv:2509.00913v1`), under standard Lean axioms.
+Formalizes Section S.3 (`gblsp3.png`) and the four 4-vertex IonQ circuits of Section VII.1 of Shetty
+et al. (`arXiv:2509.00913v1`), under standard Lean axioms.
 
-* **Example 1 (`\label{ex1}`, `\label{eqn:laplacian}`)**: `ex1Network`, explicit `4 × 4`
-  Laplacian, Kirchhoff equations (`main.tex:1113-1116`), sum-zero check, resistances `3/4`, `1`.
-* **Example 2 (`\label{ex2}`)**: `ex2Digraph`, `8 × 8` Hermitian dilation of sparsity `2`,
-  `ex2ArcEquiv`, matrix `B`, flow equations (`main.tex:1156-1159`), balance, and dilation lift.
+* **Example 1**: `ex1Network`, explicit `4 × 4` Laplacian, Kirchhoff equations
+  (`main.tex:1113-1116`), sum-zero check, resistances `3/4`, `1`.
+* **Example 2**: `ex2Digraph`, `8 × 8` Hermitian dilation of sparsity `2`, `ex2ArcEquiv`, matrix
+  `B`, flow equations (`main.tex:1156-1159`), balance, and dilation lift.
 * **Section VII.1 Circuits 1–4**: `circuit1Network`, `circuit2Graph`/`circuit2Network`,
   `circuit3Network`, `circuit4Network`, with Laplacians, sparsities (`3,4,3,4`), and resistances.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00913
 
@@ -78,12 +77,12 @@ private lemma matrixSparsity_eq_of_intCast (M : Matrix (Fin 4) (Fin 4) ℝ)
   rw [matrixSparsity_def, ← hk]; congr 1; ext i; classical
   rw [rowNonzeros_def]; congr 1; ext j; simp [hM i j]
 
-/-! ### 1. Section S.3 Example 1: Four-Cycle Electrical Resistor Network (`\label{ex1}`) -/
+/-! ### 1. Section S.3 Example 1: Four-Cycle Electrical Resistor Network -/
 
 /-- The 4-cycle resistor network on `0, 1, 2, 3 : Fin 4` (`v₁, v₂, v₃, v₄`) with conductances
-`w₁₂, w₂₃, w₃₄, w₄₁` around the cycle (`\label{ex1}`, `gblsp3.png` left panel). -/
-def ex1Network (w₁₂ w₂₃ w₃₄ w₄₁ : ℝ) (hw₁₂ : 0 ≤ w₁₂) (hw₂₃ : 0 ≤ w₂₃)
-    (hw₃₄ : 0 ≤ w₃₄) (hw₄₁ : 0 ≤ w₄₁) : ResistorNetwork (Fin 4) where
+`w₁₂, w₂₃, w₃₄, w₄₁` around the cycle (`gblsp3.png` left panel). -/
+@[expose, nolint defsWithUnderscore] def ex1Network (w₁₂ w₂₃ w₃₄ w₄₁ : ℝ) (hw₁₂ : 0 ≤ w₁₂)
+    (hw₂₃ : 0 ≤ w₂₃) (hw₃₄ : 0 ≤ w₃₄) (hw₄₁ : 0 ≤ w₄₁) : ResistorNetwork (Fin 4) where
   conductance
     | 0, 1 | 1, 0 => w₁₂
     | 1, 2 | 2, 1 => w₂₃
@@ -94,7 +93,7 @@ def ex1Network (w₁₂ w₂₃ w₃₄ w₄₁ : ℝ) (hw₁₂ : 0 ≤ w₁₂
   conductance_symm i j := by fin_cases i <;> fin_cases j <;> rfl
   conductance_self i := by fin_cases i <;> rfl
 
-/-- Explicit `4 × 4` Laplacian matrix of `ex1Network` matching `\label{eqn:laplacian}`. -/
+/-- Explicit `4 × 4` Laplacian matrix of `ex1Network`. -/
 theorem ex1Network_laplacianMatrix_eq (w₁₂ w₂₃ w₃₄ w₄₁ : ℝ)
     (hw₁₂ : 0 ≤ w₁₂) (hw₂₃ : 0 ≤ w₂₃) (hw₃₄ : 0 ≤ w₃₄) (hw₄₁ : 0 ≤ w₄₁) :
     (ex1Network w₁₂ w₂₃ w₃₄ w₄₁ hw₁₂ hw₂₃ hw₃₄ hw₄₁).laplacianMatrix =
@@ -165,10 +164,10 @@ theorem cycleGraph_four_effectiveResistance :
       simpleGraph_lapMatrix_eq_resistorNetwork, ← ex1Network_uniform_eq,
       laplacianEffectiveResistance_resistorNetwork, ex1Network_uniform_mpEffectiveResistance_0_2]
 
-/-! ### 2. Section S.3 Example 2: Directed Traffic-Flow 4-Cycle (`\label{ex2}`) -/
+/-! ### 2. Section S.3 Example 2: Directed Traffic-Flow 4-Cycle -/
 
-/-- Directed 4-cycle `0 → 1 → 2 → 3 → 0` (`\label{ex2}`, `gblsp3.png` right panel). -/
-def ex2Digraph : Digraph (Fin 4) where
+/-- Directed 4-cycle `0 → 1 → 2 → 3 → 0` (`gblsp3.png` right panel). -/
+@[expose, nolint defsWithUnderscore] def ex2Digraph : Digraph (Fin 4) where
   Adj u v := (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 0)
 
 @[simp]
@@ -177,6 +176,7 @@ theorem ex2Digraph_adj (u v : Fin 4) :
       (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 0) :=
   Iff.rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelEx2DigraphAdj : DecidableRel ex2Digraph.Adj := fun u v ↦
   inferInstanceAs (Decidable
     ((u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 0)))
@@ -228,7 +228,7 @@ theorem ex2Digraph_matrixSparsity_blockDilation :
   simp only [ex2Digraph_inDegree, ex2Digraph_outDegree]; decide
 
 /-- Indexing `0 ↦ (0,1), 1 ↦ (1,2), 2 ↦ (2,3), 3 ↦ (3,0)` for flows `y₁..y₄`. -/
-def ex2ArcEquiv : Fin 4 ≃ DigraphArc ex2Digraph where
+@[expose, nolint defsWithUnderscore] def ex2ArcEquiv : Fin 4 ≃ DigraphArc ex2Digraph where
   toFun
     | 0 => ⟨(0, 1), by simp⟩
     | 1 => ⟨(1, 2), by simp⟩
@@ -245,7 +245,7 @@ def ex2ArcEquiv : Fin 4 ≃ DigraphArc ex2Digraph where
 @[simp] theorem ex2ArcEquiv_three : ex2ArcEquiv 3 = ⟨(3, 0), by simp⟩ := rfl
 
 /-- Explicit `4 × 4` incidence matrix `B` from `main.tex:1165-1170`. -/
-def ex2IncMatrix : Matrix (Fin 4) (Fin 4) ℝ :=
+@[expose, nolint defsWithUnderscore] def ex2IncMatrix : Matrix (Fin 4) (Fin 4) ℝ :=
   ![![-1, 0, 0, 1], ![1, -1, 0, 0], ![0, 1, -1, 0], ![0, 0, 1, -1]]
 
 /-- Definitional expansion of `ex2IncMatrix`. -/
@@ -302,10 +302,10 @@ theorem digraphArcIncMatrix_ex2Digraph_blockDilation_mulVec_iff
   ext i; simp only [Matrix.mulVec_apply_eq_sum, Matrix.submatrix_apply, id_eq,
     Function.comp_apply]; exact Fintype.sum_equiv ex2ArcEquiv.symm _ _ fun e ↦ by simp
 
-/-! ### 3. Section VII.1: Hardware Circuits 1–4 (`\label{app:ionq}`) -/
+/-! ### 3. Section VII.1: Hardware Circuits 1–4 -/
 
 /-- **Circuit 1 (`square-1.png`)**: unit conductances on `(0, 1), (0, 2), (1, 3), (2, 3)`. -/
-def circuit1Network : ResistorNetwork (Fin 4) where
+@[expose, nolint defsWithUnderscore] def circuit1Network : ResistorNetwork (Fin 4) where
   conductance
     | 0, 1 | 1, 0 | 0, 2 | 2, 0 | 1, 3 | 3, 1 | 2, 3 | 3, 2 => 1
     | _, _ => 0
@@ -340,7 +340,7 @@ theorem circuit1Network_laplacianEffectiveResistance :
   rw [laplacianEffectiveResistance_resistorNetwork, circuit1Network_mpEffectiveResistance]
 
 /-- **Circuit 2 (`triangle-1.png`) graph**: edges `(0, 1), (1, 2), (1, 3), (2, 3)`. -/
-def circuit2Graph : SimpleGraph (Fin 4) where
+@[expose, nolint defsWithUnderscore] def circuit2Graph : SimpleGraph (Fin 4) where
   Adj u v :=
     ((u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0)) ∨ ((u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1)) ∨
     ((u = 1 ∧ v = 3) ∨ (u = 3 ∧ v = 1)) ∨ ((u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 2))
@@ -354,13 +354,15 @@ theorem circuit2Graph_adj (u v : Fin 4) :
       ((u = 1 ∧ v = 3) ∨ (u = 3 ∧ v = 1)) ∨ ((u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 2)) :=
   Iff.rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelCircuit2GraphAdj : DecidableRel circuit2Graph.Adj := fun u v ↦
   inferInstanceAs (Decidable
     (((u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 0)) ∨ ((u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1)) ∨
      ((u = 1 ∧ v = 3) ∨ (u = 3 ∧ v = 1)) ∨ ((u = 2 ∧ v = 3) ∨ (u = 3 ∧ v = 2))))
 
 /-- **Circuit 2 (`triangle-1.png`)**: `circuit2Graph.resistorNetwork 1`. -/
-noncomputable def circuit2Network : ResistorNetwork (Fin 4) := circuit2Graph.resistorNetwork 1
+@[expose, nolint defsWithUnderscore] noncomputable def circuit2Network : ResistorNetwork (Fin 4) :=
+  circuit2Graph.resistorNetwork 1
 
 /-- Definitional expansion of `circuit2Network`. -/
 theorem circuit2Network_def : circuit2Network = circuit2Graph.resistorNetwork 1 := rfl
@@ -401,12 +403,13 @@ theorem circuit2Network_laplacianEffectiveResistance :
     simpleGraph_lapMatrix_eq_resistorNetwork, ← circuit2Network_def]
   exact ⟨hmp, hmp⟩
 
-/-- **Circuit 3 (`square-2.png`)**: conductances `1 / 2` on `(0,1),(2,3)` ($2\,\Omega$) and
-`1 / 4` on `(0,2),(1,3)` ($4\,\Omega$). -/
+/-- **Circuit 3 (`square-2.png`)**: conductances `2` on `(0,1),(2,3)` ($r = 0.5\,\Omega$) and
+`4` on `(0,2),(1,3)` ($r = 0.25\,\Omega$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def circuit3Network : ResistorNetwork (Fin 4) where
   conductance
-    | 0, 1 | 1, 0 | 2, 3 | 3, 2 => 1 / 2
-    | 0, 2 | 2, 0 | 1, 3 | 3, 1 => 1 / 4
+    | 0, 1 | 1, 0 | 2, 3 | 3, 2 => 2
+    | 0, 2 | 2, 0 | 1, 3 | 3, 1 => 4
     | _, _ => 0
   conductance_nonneg i j := by fin_cases i <;> fin_cases j <;> norm_num
   conductance_symm i j := by fin_cases i <;> fin_cases j <;> rfl
@@ -415,40 +418,35 @@ noncomputable def circuit3Network : ResistorNetwork (Fin 4) where
 /-- Exact `4 × 4` Laplacian matrix of Circuit 3 (`square-2.png`). -/
 theorem circuit3Network_laplacianMatrix_eq :
     circuit3Network.laplacianMatrix =
-      ![![3 / 4, -1 / 2, -1 / 4, 0], ![-1 / 2, 3 / 4, 0, -1 / 4],
-        ![-1 / 4, 0, 3 / 4, -1 / 2], ![0, -1 / 4, -1 / 2, 3 / 4]] := by
+      ![![6, -2, -4, 0], ![-2, 6, 0, -4], ![-4, 0, 6, -2], ![0, -4, -2, 6]] := by
   ext i j; fin_cases i <;> fin_cases j <;> rw [laplacianMatrix_fin4_apply] <;>
     simp [circuit3Network] <;> norm_num
 
 /-- Circuit 3 has Laplacian sparsity `3`. -/
 theorem circuit3Network_matrixSparsity :
-    matrixSparsity circuit3Network.laplacianMatrix = 3 := by
-  have h4 : (4 : ℝ) • circuit3Network.laplacianMatrix =
-      ![![3, -2, -1, 0], ![-2, 3, 0, -1], ![-1, 0, 3, -2], ![0, -1, -2, 3]] := by
-    ext i j; rw [Matrix.smul_apply, circuit3Network_laplacianMatrix_eq]
-    fin_cases i <;> fin_cases j <;> simp <;> norm_num
-  rw [← matrixSparsity_smul (by norm_num : (4 : ℝ) ≠ 0) circuit3Network.laplacianMatrix]
-  exact matrixSparsity_eq_of_intCast _
-    ![![3, -2, -1, 0], ![-2, 3, 0, -1], ![-1, 0, 3, -2], ![0, -1, -2, 3]]
-    (fun i j ↦ by rw [h4]; fin_cases i <;> fin_cases j <;> simp)
+    matrixSparsity circuit3Network.laplacianMatrix = 3 :=
+  matrixSparsity_eq_of_intCast _
+    ![![6, -2, -4, 0], ![-2, 6, 0, -4], ![-4, 0, 6, -2], ![0, -4, -2, 6]]
+    (fun i j ↦ by rw [circuit3Network_laplacianMatrix_eq]; fin_cases i <;> fin_cases j <;> simp)
     (by decide)
 
-/-- Effective resistance between `0` and `1` in Circuit 3 is `5 / 3`. -/
+/-- Effective resistance between `0` and `1` in Circuit 3 is `1 / 3`. -/
 theorem circuit3Network_mpEffectiveResistance :
-    circuit3Network.mpEffectiveResistance 0 1 = 5 / 3 :=
+    circuit3Network.mpEffectiveResistance 0 1 = 1 / 3 :=
   mpEff_fin4_eq circuit3Network _ circuit3Network_laplacianMatrix_eq (by decide)
-    ![5 / 3, 0, 1, 2 / 3] (fun i ↦ by fin_cases i <;> simp <;> norm_num) (by norm_num)
+    ![1 / 3, 0, 1 / 4, 1 / 12] (fun i ↦ by fin_cases i <;> simp <;> norm_num) (by norm_num)
 
-/-- `laplacianEffectiveResistance` of Circuit 3 between `0` and `1` is `5 / 3`. -/
+/-- `laplacianEffectiveResistance` of Circuit 3 between `0` and `1` is `1 / 3`. -/
 theorem circuit3Network_laplacianEffectiveResistance :
-    laplacianEffectiveResistance circuit3Network.laplacianMatrix 0 1 = 5 / 3 := by
+    laplacianEffectiveResistance circuit3Network.laplacianMatrix 0 1 = 1 / 3 := by
   rw [laplacianEffectiveResistance_resistorNetwork, circuit3Network_mpEffectiveResistance]
 
-/-- **Circuit 4 (`wheatstone-1.png`)**: conductances `1 / 2` on `(0,1),(0,2),(1,3),(2,3)`
-($2\,\Omega$) and `1` on `(0,3)` ($1\,\Omega$). -/
+/-- **Circuit 4 (`wheatstone-1.png`)**: conductances `2` on `(0,1),(0,2),(1,3),(2,3)`
+($r = 0.5\,\Omega$) and `1` on `(0,3)` ($r = 1\,\Omega$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def circuit4Network : ResistorNetwork (Fin 4) where
   conductance
-    | 0, 1 | 1, 0 | 0, 2 | 2, 0 | 1, 3 | 3, 1 | 2, 3 | 3, 2 => 1 / 2
+    | 0, 1 | 1, 0 | 0, 2 | 2, 0 | 1, 3 | 3, 1 | 2, 3 | 3, 2 => 2
     | 0, 3 | 3, 0 => 1
     | _, _ => 0
   conductance_nonneg i j := by fin_cases i <;> fin_cases j <;> norm_num
@@ -458,33 +456,27 @@ noncomputable def circuit4Network : ResistorNetwork (Fin 4) where
 /-- Exact `4 × 4` Laplacian matrix of Circuit 4 (`wheatstone-1.png`). -/
 theorem circuit4Network_laplacianMatrix_eq :
     circuit4Network.laplacianMatrix =
-      ![![2, -1 / 2, -1 / 2, -1], ![-1 / 2, 1, 0, -1 / 2],
-        ![-1 / 2, 0, 1, -1 / 2], ![-1, -1 / 2, -1 / 2, 2]] := by
+      ![![5, -2, -2, -1], ![-2, 4, 0, -2], ![-2, 0, 4, -2], ![-1, -2, -2, 5]] := by
   ext i j; fin_cases i <;> fin_cases j <;> rw [laplacianMatrix_fin4_apply] <;>
     simp [circuit4Network] <;> norm_num
 
 /-- Circuit 4 has Laplacian sparsity `4`. -/
 theorem circuit4Network_matrixSparsity :
-    matrixSparsity circuit4Network.laplacianMatrix = 4 := by
-  have h2 : (2 : ℝ) • circuit4Network.laplacianMatrix =
-      ![![4, -1, -1, -2], ![-1, 2, 0, -1], ![-1, 0, 2, -1], ![-2, -1, -1, 4]] := by
-    ext i j; rw [Matrix.smul_apply, circuit4Network_laplacianMatrix_eq]
-    fin_cases i <;> fin_cases j <;> simp <;> norm_num
-  rw [← matrixSparsity_smul (by norm_num : (2 : ℝ) ≠ 0) circuit4Network.laplacianMatrix]
-  exact matrixSparsity_eq_of_intCast _
-    ![![4, -1, -1, -2], ![-1, 2, 0, -1], ![-1, 0, 2, -1], ![-2, -1, -1, 4]]
-    (fun i j ↦ by rw [h2]; fin_cases i <;> fin_cases j <;> simp)
+    matrixSparsity circuit4Network.laplacianMatrix = 4 :=
+  matrixSparsity_eq_of_intCast _
+    ![![5, -2, -2, -1], ![-2, 4, 0, -2], ![-2, 0, 4, -2], ![-1, -2, -2, 5]]
+    (fun i j ↦ by rw [circuit4Network_laplacianMatrix_eq]; fin_cases i <;> fin_cases j <;> simp)
     (by decide)
 
-/-- Effective resistance between `0` and `3` in Circuit 4 is `2 / 3`. -/
+/-- Effective resistance between `0` and `3` in Circuit 4 is `1 / 3`. -/
 theorem circuit4Network_mpEffectiveResistance :
-    circuit4Network.mpEffectiveResistance 0 3 = 2 / 3 :=
+    circuit4Network.mpEffectiveResistance 0 3 = 1 / 3 :=
   mpEff_fin4_eq circuit4Network _ circuit4Network_laplacianMatrix_eq (by decide)
-    ![2 / 3, 1 / 3, 1 / 3, 0] (fun i ↦ by fin_cases i <;> simp <;> norm_num) (by norm_num)
+    ![1 / 3, 1 / 6, 1 / 6, 0] (fun i ↦ by fin_cases i <;> simp <;> norm_num) (by norm_num)
 
-/-- `laplacianEffectiveResistance` of Circuit 4 between `0` and `3` is `2 / 3`. -/
+/-- `laplacianEffectiveResistance` of Circuit 4 between `0` and `3` is `1 / 3`. -/
 theorem circuit4Network_laplacianEffectiveResistance :
-    laplacianEffectiveResistance circuit4Network.laplacianMatrix 0 3 = 2 / 3 := by
+    laplacianEffectiveResistance circuit4Network.laplacianMatrix 0 3 = 1 / 3 := by
   rw [laplacianEffectiveResistance_resistorNetwork, circuit4Network_mpEffectiveResistance]
 
 end Papers.arxiv_2509_00913

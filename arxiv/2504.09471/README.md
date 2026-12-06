@@ -77,6 +77,32 @@ the source archive (`arXiv:2504.09471v8`).
     (`parallelMergeLogRegimeFilter`), $n \le (n / k)\log_2 n$ holds and therefore
     $T_{\mathrm{total}} = \mathcal{O}\bigl(\frac{n}{k}\log_2 n\bigr)$ holds uniformly.
 
+### 4. Induced Operation on Overlapping Subsets in the Orbital Completion Set
+
+- **Source location**: `sections/8fullCsaDiagram/8_1_3bijection.tex` (`arXiv:2504.09471v8`,
+  Section 8.1.3, `eq:induced_op` and the homomorphism equation).
+- **Note**: For distinct non-void classes $[\mathrm{oie}_A]_\sim \neq [\mathrm{oie}_B]_\sim$,
+  `eq:induced_op` defines $[\mathrm{oie}_A]_\sim * [\mathrm{oie}_B]_\sim$ via set union
+  $\mathsf{constituents}(\mathrm{oie}_A) \cup \mathsf{constituents}(\mathrm{oie}_B)$ without
+  requiring the constituent sets to be disjoint (and correspondingly writes
+  $\Psi(\mathcal{S}_A^{\mathrm{sub}} \cup \mathcal{S}_B^{\mathrm{sub}})$ on the left-hand side of
+  the homomorphism law). When two non-void classes share a constituent—e.g.
+  $([\mathrm{oie}_B]_\sim * [\mathrm{oie}_A]_\sim) * [\mathrm{oie}_A]_\sim$ vs.
+  $[\mathrm{oie}_B]_\sim * ([\mathrm{oie}_A]_\sim * [\mathrm{oie}_A]_\sim)$, or $\{0,1\}$ and
+  $\{1,2\}$ for $n = 3$—set union deduplicates the shared constituent instead of collapsing to
+  $[\mathrm{oie}_{\mathrm{void}}]_\sim$, violating associativity and the semigroup homomorphism
+  into $(\mathcal{P}(\mathcal{S}^{\mathrm{gen}}), \oslash)$.
+- **Lean counterexample & repair** ([`SemigroupCayley.lean`](Papers/arxiv_2504_09471/SemigroupCayley.lean)):
+  - `literalInducedOp` encodes the literal `eq:induced_op` formula using set union, and
+    `erratum4_literalInducedOp_not_associative_and_not_hom` witnesses both the associativity
+    failure and the homomorphism failure on the Three Doctors family `![oieDrA, oieDrB, oieDrC]`.
+  - `orbitalCompletionSet`, `orbitalCompletionFinset`, `OrbitalCompletion`, `psiMap`,
+    `orbitalMul`, and `orbitalSemigroup` construct the abstract $2^n$-element quotient orbital
+    completion set $\mathcal{P}_{\oplus|_{\alpha}^{\beta}}(\mathrm{oieS}_{\mathrm{special}})$,
+    establish `psiMap_bijective` (`Ψ`), and repair `*` (`orbitalMul`) to return
+    `orbitalZero` (`[\mathrm{oie}_{\mathrm{void}}]_\sim`) whenever constituents overlap
+    (`orbitalMul_eq_disjoint_constituents`), proving `psiMap_mul`.
+
 ## Source & Attribution
 
 - **Title**: *Optional Intervals Event and Two n-ary Finitary Operations: An Algebraic Framework for Unifying Parallel-Serial Execution and Axiomatizing Simultaneity from an Epistemological Perspective*
@@ -94,7 +120,7 @@ application model in Sections 2–8 of `arXiv:2504.09471v8` is formalized in Lea
 `namespace Papers.arxiv_2504_09471` and verified strictly **under standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s and no additional axioms.
 
-Three formalization notes with compiling witnesses and adjusted formulations are documented in
+Four formalization notes with compiling witnesses and adjusted formulations are documented in
 `## Formalization Notes`:
 
 1. **Step 1 atom-overlap check** (`sections/4OPs/4_3add.tex`, `sections/4OPs/4_4multi.tex`):
@@ -107,6 +133,11 @@ Three formalization notes with compiling witnesses and adjusted formulations are
 3. **Parallel merge sort asymptotic complexity** (`sections/7app_and_comp/7_1_4sort.tex`):
    uniform $\mathcal{O}((n/k)\log n)$ fails at $k = n$; repaired to $\mathcal{O}(n + (n/k)\log n)$
    uniformly and $\mathcal{O}((n/k)\log_2 n)$ for $1 \le k \le \log_2 n$.
+4. **Induced operation on overlapping subsets** (`sections/8fullCsaDiagram/8_1_3bijection.tex`):
+   literal set union in `eq:induced_op` fails associativity and the homomorphism law on
+   overlapping subsets; repaired via disjoint-constituent collapse to `orbitalZero` (`orbitalMul`),
+   with `psiMap_bijective` and `psiMap_mul` establishing the semigroup isomorphism onto
+   $\mathcal{P}_{\oplus|_{\alpha}^{\beta}}(\mathrm{oieS}_{\mathrm{special}})$.
 
 Narrative comparative and epistemological sections (Sections 7.2, 7.4, 7.5, 7.6), derived
 implications / future work (Section 9, `sections/9future/`), and external Python simulation links
@@ -117,7 +148,6 @@ theorems and are excluded from the formal scope.
 
 | Module | Source sections (`arXiv:2504.09471v8`) | Principal declarations |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2504_09471.lean`](Papers/arxiv_2504_09471/) | Umbrella re-export | Imports all 11 modules below |
 | [`Event.lean`](Papers/arxiv_2504_09471/Event.lean) | Section 2 (`2_1`–`2_3`) | `EventStatus`, `Event`, `AtomEvent`, `CompEvent`, `EventStar`, status persistence/stability, `eventEquivEventStarProdInterval`, `drPaperEvent` |
 | [`OIE.lean`](Papers/arxiv_2504_09471/OIE.lean) | Section 3 (`3_1_1`–`3_3`) | `OIE`, `bound2tuple`, `HasIntervalConsistency`, `IsWellFormedOIE`, `IsAtomOIE`, `IsCombOIE`, `oieVoid`, `intervalSets`, 3-doctor witnesses |
 | [`Feasibility.lean`](Papers/arxiv_2504_09471/Feasibility.lean) | Sections 4.1–4.2 (`4_1cpOfDis`, `4_2_1`–`4_2_3`) | `IdxTuple`, `permuteList`, `natIsoCP`, `natIsoCPFinset_card`, `infeasibleTuples`, `feasibleTuples`, `IsMutuallyIndependent`, `HasAtomConflict`, `HasVoidOperand` |
@@ -128,4 +158,4 @@ theorems and are excluded from the formal scope.
 | [`Applications/Races.lean`](Papers/arxiv_2504_09471/Applications/Races.lean) | Sections 7.1.1–7.1.3 (`7_1_0cs_app`, `7_1_1hundred`, `7_1_2downhill`, `7_1_3unify`) | `raceMinOp`, `raceMinOp_permInvariant`, `dashAtomOIE`, `oie100Dash_unique_winner`, `skiAtomOIE`, `oieDownhill_nonvoid`, `oieDownhill_unique_winner` |
 | [`Applications/SortAndProb.lean`](Papers/arxiv_2504_09471/Applications/SortAndProb.lean) | Sections 7.1.4 & 7.3 (`7_1_4sort`, `7_3_math_app`) | `permMatrix_commute_of_disjoint_support`, `mergeSort8_exact_sorting`, `oieMerge8_ne_void_and_isComb`, `parallelMerge_upper_bound`, `erratum3_unbounded_ratio_at_k_eq_n`, `parallelMerge_sharp_bound`, `parallelMerge_isBigO_of_le_logb2`, `oieSimul_nonvoid_and_single_orbit`, `oieSeq_nonvoid_and_order_sensitive`, `uniformDrawPMF_marginal_red`, `urnSampling_projection_equivalence` |
 | [`ReflexiveSemigroup.lean`](Papers/arxiv_2504_09471/ReflexiveSemigroup.lean) | Section 8.1.1 (`8_1_1semigroup`) | `ReflexiveAbsorbingSemigroup`, `subsetProd`, `Erratum2Counterexample`, `ModUnivDisjointUnion`, `card_eq_two_pow_iff_nonzero`, `DisjointUnionSemigroup`, `layerFinsets`, `cayleyTable`, `disjointUnionTable`, singleton-subtable counts |
-| [`SemigroupCayley.lean`](Papers/arxiv_2504_09471/SemigroupCayley.lean) | Sections 8.1.2–8.1.3 & 8.2 (`8_1_2specialOIES`, `8_1_3bijection`, `8_2apps`) | `IsCSABasis`, `phiOfAtoms`, `phiOfAtoms_hom`, `csaSubset`, `csa_cayley_table_correspondence`, `fullCSADiagram5_counts`, `fullCSADiagram7_counts`, `oieDrA_self_add_eq_void` |
+| [`SemigroupCayley.lean`](Papers/arxiv_2504_09471/SemigroupCayley.lean) | Sections 8.1.2–8.1.3 & 8.2 (`8_1_2specialOIES`, `8_1_3bijection`, `8_2apps`) | `IsCSABasis`, `phiOfAtoms`, `phiOfAtoms_hom`, `csaSubset`, `IsSpecialOIES`, `orbitalCompletionSet`, `OrbitalCompletion`, `psiMap`, `psiMap_bijective`, `orbitalMul`, `orbitalSemigroup`, `psiMap_mul`, `csa_cayley_table_correspondence`, `fullCSADiagram5_counts`, `fullCSADiagram7_counts`, `oieDrA_self_add_eq_void`, `erratum4_literalInducedOp_not_associative_and_not_hom` |

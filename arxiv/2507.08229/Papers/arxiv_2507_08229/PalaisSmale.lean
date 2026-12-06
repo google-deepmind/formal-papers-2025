@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emer Lopera, Nsoki Mavinga, Diana Sanchez,
    "Nonresonance for problems involving $(p,q)$-Laplacian equations with nonlinear
-   perturbations", arXiv:2507.08229, https://arxiv.org/abs/2507.08229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   perturbations", arXiv:2507.08229 (v1), https://arxiv.org/abs/2507.08229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,9 +22,10 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 /-!
 # Palais–Smale Compactness and Coercive Critical-Point Existence (`arxiv-2507.08229`)
 
-In Lean with standard Lean axioms, this module formalizes Proposition `\label{bound-PS}` and the
-coercive Palais–Smale / Ekeland critical-point existence bridge of Section 4 of `arXiv:2507.08229`:
-* Proposition `\label{bound-PS}` (`exists_subseq_tendsto_of_bddAbove_of_fderiv_tendsto`): any
+In Lean with standard Lean axioms, this module formalizes Proposition 14 (`Manuscript.tex:782`)
+and the coercive Palais–Smale / Ekeland critical-point existence bridge of Section 4 of
+`arXiv:2507.08229v1`:
+* Proposition 14 (`exists_subseq_tendsto_of_bddAbove_of_fderiv_tendsto`, `Manuscript.tex:782`): any
   norm-bounded sequence $(u_n)$ in $W = W^{1,\max\{p,q\}}(\Omega)$ with $J'(u_n) \to 0$ admits a
   strongly convergent subsequence in $W$, proved via reflexivity of $W^{1,\max\{p,q\}}(\Omega)$,
   compactness of the subcritical interior and boundary trace embeddings, and $(S_+)$-type gradient
@@ -40,15 +41,15 @@ coercive Palais–Smale / Ekeland critical-point existence bridge of Section 4 o
 
 ## Main declarations
 
-* `exists_subseq_tendsto_of_bddAbove_of_fderiv_tendsto`: Proposition `\label{bound-PS}`.
+* `exists_subseq_tendsto_of_bddAbove_of_fderiv_tendsto`: Proposition 14 (`Manuscript.tex:782`).
 * `UniformAsymptoticRpowBound`, `uniformAsymptoticRpowBound_def`, `uniformAsymptoticRpowBound_iff`,
   `exists_primitive_le_of_uniformAsymptoticRpowBound_ae`.
 * `exists_weakSolution_of_energy_coercive`.
 
 ## Source correspondence
 
-Corresponds to `Manuscript.tex` (`arXiv:2507.08229`), lines
-782–948 (Proposition `\label{bound-PS}` and coercive Palais–Smale minimization step).
+Corresponds to `Manuscript.tex` (`arXiv:2507.08229v1`), lines
+782–948 (Proposition 14 and coercive Palais–Smale minimization step).
 -/
 
 public section
@@ -61,7 +62,7 @@ open scoped ContDiff ENNReal NNReal
 
 namespace Papers.arxiv_2507_08229
 
-/-! ### 1. Palais–Smale Compactness (`\label{bound-PS}`) -/
+/-! ### 1. Palais–Smale Compactness (Proposition 14, `Manuscript.tex:782`) -/
 
 section PalaisSmaleCompactness
 
@@ -411,7 +412,7 @@ private lemma tendsto_w1p_of_value_and_gradient {N : ℕ}
     (fun k ↦ W1p.norm_le_norm_value_add_norm_gradient (w k - u_star))
     (by simpa only [add_zero] using hval_lim.add hgrad_lim)
 
-/-- Proposition `\label{bound-PS}`: if `(u_n)` is a bounded sequence in `W = W^{1,r}(\Omega)`
+/-- Proposition 14 (`Manuscript.tex:782`): if `(u_n)` is a bounded sequence in `W = W^{1,r}(\Omega)`
 such that `J'(u_n) \to 0` as `n \to \infty`, then `(u_n)` has a strongly convergent subsequence
 in `W`. -/
 theorem exists_subseq_tendsto_of_bddAbove_of_fderiv_tendsto {N : ℕ} (hN : 2 ≤ N)
@@ -512,6 +513,7 @@ section CoerciveCriticalPoint
 
 /-- Uniform asymptotic upper bound `\limsup_{|u|\to\infty} \frac{q H(x,u)}{|u|^q} \le L(x)`
 on `\overline{\Omega}`. -/
+@[nolint defsWithUnderscore]
 def UniformAsymptoticRpowBound {N : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin N)))
     (q : ℝ) (H : EuclideanSpace ℝ (Fin N) → ℝ → ℝ) (L : EuclideanSpace ℝ (Fin N) → ℝ) : Prop :=
   ∀ ε : ℝ, 0 < ε → ∃ R : ℝ, 0 < R ∧
@@ -705,7 +707,7 @@ private lemma sublevel_bdd_of_energy_coercive {N : ℕ}
 
 /-- Existence of a weak solution to `(1)` when `nonlinearFunctional` satisfies the uniform energy
 coercivity bound `J(u) \ge \delta (\frac{1}{p} E_1(u) + \frac{1}{q} E_2(u)) - C` with `\delta > 0`
-(combining Proposition `\label{bound-PS}` with Ekeland's variational principle). -/
+(combining Proposition 14, `Manuscript.tex:782`, with Ekeland's variational principle). -/
 theorem exists_weakSolution_of_energy_coercive {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))

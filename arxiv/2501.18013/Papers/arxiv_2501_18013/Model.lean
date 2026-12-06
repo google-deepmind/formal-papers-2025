@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Burcu Gürbüz, Aytül Gökçe, and Mahmut
    Modanlı, "A comprehensive numerical investigation of a coupled mathematical model of neuronal
-   excitability", arXiv:2501.18013, https://arxiv.org/abs/2501.18013. Original paper copyright
+   excitability", arXiv:2501.18013v1, https://arxiv.org/abs/2501.18013. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Formalization of the two-variable FitzHugh–Nagumo (FHN) differential system, i
 equations, Jacobian linearization, zero-current equilibrium classification, local asymptotic
 stability of the resting state `(0, 0)`, and counterexamples from Section 2 of Burcu Gürbüz,
 Aytül Gökçe, and Mahmut Modanlı, *A comprehensive numerical investigation of a coupled
-mathematical model of neuronal excitability* (`arXiv:2501.18013`, `fhnbg.tex`).
+mathematical model of neuronal excitability* (`arXiv:2501.18013v1`, `fhnbg.tex`).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ mathematical model of neuronal excitability* (`arXiv:2501.18013`, `fhnbg.tex`).
   `fhnJacobian_zero_hurwitz_trichotomy`, `fhnJacobian_zero_stableFocus_witness`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 
@@ -74,7 +74,7 @@ namespace Papers.arxiv_2501_18013
 section ModelDefs
 
 /-- Cubic FitzHugh–Nagumo activation nonlinearity `f(v, a) = v * (a - v) * (v - 1)`. -/
-def fhnNonlin (a v : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def fhnNonlin (a v : ℝ) : ℝ :=
   v * (a - v) * (v - 1)
 
 theorem fhnNonlin_def (a v : ℝ) : fhnNonlin a v = v * (a - v) * (v - 1) := rfl
@@ -85,7 +85,7 @@ theorem fhnNonlin_eq_poly (a v : ℝ) :
   rw [fhnNonlin_def]; ring
 
 /-- Derivative `∂_v f(v, a) = -3 * v ^ 2 + 2 * (1 + a) * v - a`. -/
-def fhnNonlinDeriv (a v : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def fhnNonlinDeriv (a v : ℝ) : ℝ :=
   -3 * v ^ 2 + 2 * (1 + a) * v - a
 
 theorem fhnNonlinDeriv_def (a v : ℝ) :
@@ -113,6 +113,7 @@ theorem hasDerivAt_fhnNonlin (a v : ℝ) :
 
 /-- Planar FitzHugh–Nagumo vector field `(F(v, ω), G(v, ω))` from Eq. (1):
 `F(v, ω) = (f(v, a) - ω + I) / μ` and `G(v, ω) = v - γ * ω`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fhnField (a μ γ I : ℝ) (p : ℝ × ℝ) : ℝ × ℝ :=
   ((fhnNonlin a p.1 - p.2 + I) / μ, p.1 - γ * p.2)
 
@@ -129,6 +130,7 @@ theorem fhnField_snd (a μ γ I : ℝ) (p : ℝ × ℝ) :
 
 /-- Jacobian matrix of `fhnField a μ γ I` at `(v, ω)`:
 `[[f'(v, a) / μ, -1 / μ], [1, -γ]]`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fhnJacobian (a μ γ v : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     if i = 0 then (if j = 0 then fhnNonlinDeriv a v / μ else -1 / μ)

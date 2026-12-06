@@ -53,9 +53,9 @@ constant-coefficient differential equations on `[0, 1]`.
 
 ## Source correspondence
 
-* `main1223.tex`, Section 2 (`\label{formulation}`, lines 211–285):
+* `main1223.tex`, Section 2 (lines 211–285):
   Eqs. (2.1), (2.5), (2.6), (2.7), (2.8).
-* `main1223.tex`, Section 3 (`\label{sec:results}`, lines 287–310):
+* `main1223.tex`, Section 3 (lines 287–310):
   Eqs. (3.1)–(3.2).
 
 ## Formalization Notes
@@ -63,7 +63,7 @@ constant-coefficient differential equations on `[0, 1]`.
 None for the results formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_01543
 
@@ -73,9 +73,11 @@ open Set
 
 /-- Ekman number `E = ε ^ 3` in terms of the Rossby-number scaling parameter `ε = E ^ (1 / 3)`
 (Section 2, Eq. (2.1)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ekmanNumber (ε : ℝ) : ℝ := ε ^ 3
 
 /-- Reduced Rayleigh number `Ra_tilde = Ra * E ^ (4 / 3)` (Section 2, lines 212–215). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def reducedRayleigh (Ra E : ℝ) : ℝ := Ra * E ^ ((4 : ℝ) / 3)
 
 @[simp]
@@ -383,6 +385,7 @@ theorem eq_zero_of_deriv2_eq_sq_mul_on_Icc {h : ℝ → ℝ} {α : ℝ} (hα : �
 /-- Marginal-stability (`s = 0`, conduction base state `Theta_bar = 0`) normal-mode linear
 system for the Composite Quasi-Geostrophic (CQG) equations with Ekman pumping boundary
 conditions on `Z ∈ [0, 1]` (Section 2, Eqs. (2.5)–(2.6)). -/
+@[expose, nolint defsWithUnderscore]
 def IsCQGPumpingMode (ε σ k_perp Ra_tilde : ℝ) (w ψ θ : ℝ → ℝ) : Prop :=
   (∀ Z ∈ Ioo (0 : ℝ) 1, -deriv w Z = k_perp ^ 4 * ψ Z) ∧
   (∀ Z ∈ Ioo (0 : ℝ) 1, deriv ψ Z = -k_perp ^ 2 * w Z + (Ra_tilde / σ) * θ Z) ∧
@@ -394,6 +397,7 @@ def IsCQGPumpingMode (ε σ k_perp Ra_tilde : ℝ) (w ψ θ : ℝ → ℝ) : Pro
 
 /-- Rescaled CQG linear stability system obtained under `ψ = k_perp ^ (-2) * ε ^ (-1/2) * ψ_check`
 (Section 3, Eqs. (3.1)–(3.2)). -/
+@[expose, nolint defsWithUnderscore]
 def IsRescaledCQGMode (ε σ k_perp Ra_tilde : ℝ) (w ψ_check θ : ℝ → ℝ) : Prop :=
   (∀ Z ∈ Ioo (0 : ℝ) 1, -deriv w Z = k_perp ^ 2 * ε ^ (-(1 : ℝ) / 2) * ψ_check Z) ∧
   (∀ Z ∈ Ioo (0 : ℝ) 1,
@@ -522,6 +526,7 @@ theorem isCQGPumpingMode_iff_isRescaledCQGMode {ε σ k_perp Ra_tilde : ℝ}
 
 /-- Leading-order (`ε → 0`, `w₀ = 0` at `Z = 0, 1`) stress-free / unpumped linear stability system
 (Section 2, lines 266–278). -/
+@[expose, nolint defsWithUnderscore]
 def IsStressFreeMode (σ k_perp Ra_tilde : ℝ) (w₀ ψ₀ θ₀ : ℝ → ℝ) : Prop :=
   (∀ Z ∈ Ioo (0 : ℝ) 1, -deriv w₀ Z = k_perp ^ 4 * ψ₀ Z) ∧
   (∀ Z ∈ Ioo (0 : ℝ) 1, deriv ψ₀ Z = -k_perp ^ 2 * w₀ Z + (Ra_tilde / σ) * θ₀ Z) ∧
@@ -530,21 +535,25 @@ def IsStressFreeMode (σ k_perp Ra_tilde : ℝ) (w₀ ψ₀ θ₀ : ℝ → ℝ)
   w₀ 1 = 0
 
 /-- Stress-free vertical velocity eigenfunction `w₀ Z = A * sin (n * π * Z)` (Eq. (2.7a)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stressFreeW₀ (A : ℝ) (n : ℕ) (Z : ℝ) : ℝ :=
   A * Real.sin (n * Real.pi * Z)
 
 /-- Stress-free streamfunction eigenfunction `ψ₀ Z = -A * (n * π / k_⊥ ^ 4) * cos (n * π * Z)`
 (Eq. (2.7b)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stressFreePsi₀ (A k_perp : ℝ) (n : ℕ) (Z : ℝ) : ℝ :=
   -A * ((n * Real.pi) / k_perp ^ 4) * Real.cos (n * Real.pi * Z)
 
 /-- Stress-free temperature eigenfunction `θ₀ Z = A * (σ / k_⊥ ^ 2) * sin (n * π * Z)`
 (Eq. (2.7c)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stressFreeTheta₀ (A σ k_perp : ℝ) (n : ℕ) (Z : ℝ) : ℝ :=
   A * (σ / k_perp ^ 2) * Real.sin (n * Real.pi * Z)
 
 /-- Marginal reduced Rayleigh number `Ra_tilde = (k_⊥ ^ 6 + n ^ 2 * π ^ 2) / k_⊥ ^ 2` for
 stress-free rotating convection (Eq. (2.8)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stressFreeRa (k_perp : ℝ) (n : ℕ) : ℝ :=
   (k_perp ^ 6 + (n : ℝ) ^ 2 * Real.pi ^ 2) / k_perp ^ 2
 
@@ -602,7 +611,7 @@ theorem isStressFreeMode_eigenfunction {σ k_perp : ℝ} (hσ : σ ≠ 0) (hk : 
 
 /-- Necessity and uniqueness for the stress-free linear stability problem (Eqs. (2.7)–(2.8)):
 if `(w₀, ψ₀, θ₀)` is a nontrivial (`w₀ ≠ 0` somewhere on `[0, 1]`) twice-differentiable
-solution for `σ ≠ 0`, `k_⊥ ≠ 0`, and `Ra_tilde > -k_⊥ ^ 4`, then there exist `n ≥ 1` and
+solution for `σ ≠ 0`, `k_⊥ ≠ 0`, and `Ra_tilde > k_⊥ ^ 4`, then there exist `n ≥ 1` and
 `A ≠ 0` such that `(w₀, ψ₀, θ₀)` agrees with `(stressFreeW₀, stressFreePsi₀, stressFreeTheta₀)`
 on `[0, 1]` and `Ra_tilde = (k_⊥ ^ 6 + n ^ 2 * π ^ 2) / k_⊥ ^ 2`. -/
 theorem exists_n_and_amplitude_of_isStressFreeMode {σ k_perp Ra_tilde : ℝ}

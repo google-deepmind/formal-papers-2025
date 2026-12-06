@@ -1,11 +1,11 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, Shadman Shahriar, "Simple
-   Quantum Algorithm for Approximate $k$-Mismatch Problem", arXiv:2510.02399,
-   https://arxiv.org/abs/2510.02399. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, "Simple Quantum Algorithm for
+   Approximate $k$-Mismatch Problem", arXiv:2510.02399 (v1), https://arxiv.org/abs/2510.02399.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -841,36 +841,31 @@ theorem approxDeciderCore_spec {m k ancF : ℕ} {ε : ℝ} (hk : 1 ≤ k) (hε :
               (BitString.equivFin p (z ∘ trialRegK p nIdx ancF)) < (1 + ε / 2) * (k : ℝ)) = b) := by
       rw [hrun, embedKet_eq_sum]
       change measureProb ((Circuit.eval thC).toLinearIsometry _) _ = _
+      have hbranch (z : Fin (countWidth p nIdx ancF) → Bool) :
+          measureProb ((Circuit.eval thC).toLinearIsometry (ket (glue eCnt z (zeroBits W))))
+            (univ.filter fun w ↦ w (deciderCoreOutBit m k ancF ε) = b) =
+          if decide (countEstimate (nextPow2 m) (2 ^ p)
+              (BitString.equivFin p (z ∘ trialRegK p nIdx ancF)) < (1 + ε / 2) * (k : ℝ)) = b
+          then 1 else 0 := by
+        have hanc : ∀ j, glue eCnt z (zeroBits W) (eThreshAnc j) = false := fun j ↦
+          glue_of_not eCnt z (zeroBits W) fun i h ↦ by
+            have := congrArg Fin.val h; simp [eCnt, eThreshAnc] at this; omega
+        have hout0 : glue eCnt z (zeroBits W) (deciderCoreOutBit m k ancF ε) = false :=
+          glue_of_not eCnt z (zeroBits W) fun i h ↦ by
+            have := congrArg Fin.val h; simp [eCnt, deciderCoreOutBit] at this
+        have hcomp : glue eCnt z (zeroBits W) ∘ regK = z ∘ trialRegK p nIdx ancF := by
+          ext i; exact glue_apply_emb eCnt z (zeroBits W) (trialRegK p nIdx ancF i)
+        simp only [thC, LinearIsometryEquiv.coe_toLinearIsometry,
+          eval_thresholdCheckCircuit_ket _ _ _ _ _ hKO_regK _ _ hanc, hout0, Bool.false_xor, hcomp,
+          measureProb_ket, mem_filter, mem_univ, true_and, Function.update_self]
       rw [measureProb_map_sum_orthonormal (Circuit.eval thC).toLinearIsometry horth
         (fun z ↦ (Circuit.run cntC (zeroBits (countWidth p nIdx ancF))).ofLp z)
         (univ.filter fun w ↦ w (deciderCoreOutBit m k ancF ε) = b)
         (fun z ↦ decide (countEstimate (nextPow2 m) (2 ^ p)
           (BitString.equivFin p (z ∘ trialRegK p nIdx ancF)) < (1 + ε / 2) * (k : ℝ)) = b)]
       · rfl
-      · intro z hz
-        have hanc : ∀ j, glue eCnt z (zeroBits W) (eThreshAnc j) = false := fun j ↦
-          glue_of_not eCnt z (zeroBits W) fun i h ↦ by
-            have := congrArg Fin.val h; simp [eCnt, eThreshAnc] at this; omega
-        have hout0 : glue eCnt z (zeroBits W) (deciderCoreOutBit m k ancF ε) = false :=
-          glue_of_not eCnt z (zeroBits W) fun i h ↦ by
-            have := congrArg Fin.val h; simp [eCnt, deciderCoreOutBit] at this
-        have hcomp : glue eCnt z (zeroBits W) ∘ regK = z ∘ trialRegK p nIdx ancF := by
-          ext i; exact glue_apply_emb eCnt z (zeroBits W) (trialRegK p nIdx ancF i)
-        simp only [thC, LinearIsometryEquiv.coe_toLinearIsometry,
-          eval_thresholdCheckCircuit_ket _ _ _ _ _ hKO_regK _ _ hanc, hout0, Bool.false_xor, hcomp,
-          measureProb_ket, mem_filter, mem_univ, true_and, Function.update_self, hz, ↓reduceIte]
-      · intro z hz
-        have hanc : ∀ j, glue eCnt z (zeroBits W) (eThreshAnc j) = false := fun j ↦
-          glue_of_not eCnt z (zeroBits W) fun i h ↦ by
-            have := congrArg Fin.val h; simp [eCnt, eThreshAnc] at this; omega
-        have hout0 : glue eCnt z (zeroBits W) (deciderCoreOutBit m k ancF ε) = false :=
-          glue_of_not eCnt z (zeroBits W) fun i h ↦ by
-            have := congrArg Fin.val h; simp [eCnt, deciderCoreOutBit] at this
-        have hcomp : glue eCnt z (zeroBits W) ∘ regK = z ∘ trialRegK p nIdx ancF := by
-          ext i; exact glue_apply_emb eCnt z (zeroBits W) (trialRegK p nIdx ancF i)
-        simp only [thC, LinearIsometryEquiv.coe_toLinearIsometry,
-          eval_thresholdCheckCircuit_ket _ _ _ _ _ hKO_regK _ _ hanc, hout0, Bool.false_xor, hcomp,
-          measureProb_ket, mem_filter, mem_univ, true_and, Function.update_self, hz, ↓reduceIte]
+      · intro z hz; rw [hbranch z]; simp [hz]
+      · intro z hz; rw [hbranch z]; simp [hz]
     -- Apply `measureProb_countCircuit_good` with `k_count = 6` (`1 - 1/(2*(6-1)) = 9/10`)
     have hcnt6 := measureProb_countCircuit_good (k := 6) (by decide) f ctrlSfAt hSf
     dsimp only at hcnt6
@@ -908,11 +903,9 @@ theorem approxDeciderCore_spec {m k ancF : ℕ} {ε : ℝ} (hk : 1 ≤ k) (hε :
 @[expose] def mismatchAncWidth (nIdx wAlph : ℕ) : ℕ :=
   nIdx + ((leCircuit nIdx).size + 1) + 1 + wAlph + wAlph + wAlph + 1 + 1
 
-/-- Compute-stage circuit for `mismatchCtrlOracle`: computes `bRes := (i < m ∧ X'[i] ≠ Y'[i])`
-into the final ancilla bit of `trialRegAncChi p nIdx (mismatchAncWidth nIdx wAlph)`. -/
-private noncomputable def mismatchCompute {p nIdx wAlph : ℕ} (m : ℕ)
+private noncomputable def mismatchComputeOps {p nIdx wAlph : ℕ} (m : ℕ)
     (X' Y' : BitString nIdx → BitString wAlph) :
-    Circuit (countWidth p nIdx (mismatchAncWidth nIdx wAlph)) :=
+    List (QueryOp (countWidth p nIdx (mismatchAncWidth nIdx wAlph)) Bool) :=
   let ancF := mismatchAncWidth nIdx wAlph
   let W := countWidth p nIdx ancF
   let regX : Fin nIdx ↪ Fin W := trialRegA p nIdx ancF
@@ -939,42 +932,45 @@ private noncomputable def mismatchCompute {p nIdx wAlph : ℕ} (m : ℕ)
       by unfold ancF mismatchAncWidth; omega⟩
   have hXA (i : Fin nIdx) (j : Fin ancF) : regX i ≠ anc j := by
     intro h; have := congrArg Fin.val h; simp [W, regX, anc] at this; omega
-  have hCA (i : Fin ancF) (j : Fin ancF) (hij : i.val ≠ j.val) : anc i ≠ anc j :=
-    fun h ↦ hij (congrArg Fin.val (anc.injective h))
-  ltConstCircuit m regX eConst bLt eCmpA
+  QueryOp.ofElemCircuit (ltConstCircuit m regX eConst bLt eCmpA
     (fun i j ↦ ne_trans (hXA i _)) (fun i ↦ hXA i _)
-    (fun i ↦ by
-      intro h; have := congrArg Fin.val (anc.injective h)
+    (fun i h ↦ by
+      have := congrArg Fin.val (anc.injective h)
       dsimp only [eConst, bLt, Function.Embedding.trans_apply, blockEmb_apply_val] at this; omega)
     (fun i j ↦ ne_trans (hXA i _))
-    (fun i j ↦ by
-      intro h; have := congrArg Fin.val (anc.injective h)
+    (fun i j h ↦ by
+      have := congrArg Fin.val (anc.injective h)
       dsimp only [eConst, eCmpA, Function.Embedding.trans_apply, blockEmb_apply_val] at this; omega)
-    (fun j ↦ by
-      intro h; have := congrArg Fin.val (anc.injective h)
-      dsimp only [bLt, eCmpA, Function.Embedding.trans_apply, blockEmb_apply_val] at this; omega) ++
-  [xorQuery X' (appendEmb regX eA (fun i j ↦ ne_trans (hXA i _))),
-   xorQuery Y' (appendEmb regX eB (fun i j ↦ ne_trans (hXA i _)))] ++
-  neqCircuit eA eB eNeqA bNeq
-    (fun i j ↦ by
-      intro h; have := congrArg Fin.val (anc.injective h)
+    (fun j h ↦ by
+      have := congrArg Fin.val (anc.injective h)
+      dsimp only [bLt, eCmpA, Function.Embedding.trans_apply, blockEmb_apply_val] at this
+      omega)) ++
+  [.call false [xorQuery X' (appendEmb regX eA (fun i j ↦ ne_trans (hXA i _)))],
+   .call true [xorQuery Y' (appendEmb regX eB (fun i j ↦ ne_trans (hXA i _)))]] ++
+  QueryOp.ofElemCircuit (neqCircuit eA eB eNeqA bNeq
+    (fun i j h ↦ by
+      have := congrArg Fin.val (anc.injective h)
       dsimp only [eA, eB, Function.Embedding.trans_apply, blockEmb_apply_val] at this; omega)
-    (fun i ↦ by
-      intro h; have := congrArg Fin.val (anc.injective h)
+    (fun i h ↦ by
+      have := congrArg Fin.val (anc.injective h)
       dsimp only [eB, bNeq, Function.Embedding.trans_apply, blockEmb_apply_val] at this; omega)
-    (fun i ↦ by
-      intro h; have := congrArg Fin.val (anc.injective h)
+    (fun i h ↦ by
+      have := congrArg Fin.val (anc.injective h)
       dsimp only [eNeqA, bNeq, Function.Embedding.trans_apply, blockEmb_apply_val] at this; omega)
-    (fun i j ↦ by
-      intro h; have := congrArg Fin.val (anc.injective h)
-      dsimp only [eB, eNeqA, Function.Embedding.trans_apply, blockEmb_apply_val] at this; omega) ++
-  [placeToffoli (a := bLt) (b := bNeq) (c := bRes)
-    (by intro h; have := congrArg Fin.val (anc.injective h)
-        dsimp only [bLt, bNeq] at this; omega)
-    (by intro h; have := congrArg Fin.val (anc.injective h)
-        dsimp only [bLt, bRes] at this; omega)
-    (by intro h; have := congrArg Fin.val (anc.injective h)
-        dsimp only [bNeq, bRes] at this; omega)]
+    (fun i j h ↦ by
+      have := congrArg Fin.val (anc.injective h)
+      dsimp only [eB, eNeqA, Function.Embedding.trans_apply, blockEmb_apply_val] at this; omega)) ++
+  QueryOp.ofElemCircuit [placeToffoli (a := bLt) (b := bNeq) (c := bRes)
+    (fun h ↦ by have := congrArg Fin.val (anc.injective h); dsimp only [bLt, bNeq] at this; omega)
+    (fun h ↦ by have := congrArg Fin.val (anc.injective h); dsimp only [bLt, bRes] at this; omega)
+    (fun h ↦ by have := congrArg Fin.val (anc.injective h); dsimp only [bNeq, bRes] at this; omega)]
+
+/-- Compute-stage circuit for `mismatchCtrlOracle`: computes `bRes := (i < m ∧ X'[i] ≠ Y'[i])`
+into the final ancilla bit of `trialRegAncChi p nIdx (mismatchAncWidth nIdx wAlph)`. -/
+private noncomputable def mismatchCompute {p nIdx wAlph : ℕ} (m : ℕ)
+    (X' Y' : BitString nIdx → BitString wAlph) :
+    Circuit (countWidth p nIdx (mismatchAncWidth nIdx wAlph)) :=
+  QueryOp.toCircuit (mismatchComputeOps (p := p) m X' Y')
 
 /-- Controlled mismatch phase oracle `ctrl-S_F` for `F(i) := (i < m ∧ X'[i] ≠ Y'[i])`, built from
 2 coherent XOR queries to `X'`, 2 coherent XOR queries to `Y'`, and `O(nIdx + wAlph)` elementary
@@ -1007,8 +1003,10 @@ theorem length_mismatchCtrlOracle_le {p nIdx wAlph : ℕ} (m : ℕ)
     (X' Y' : BitString nIdx → BitString wAlph) (r : Fin p) :
     (mismatchCtrlOracle m X' Y' r).length ≤ 64 * nIdx + 12 * wAlph + 25 := by
   have hcomp : (mismatchCompute (p := p) m X' Y').length ≤ 32 * nIdx + 6 * wAlph + 12 := by
-    unfold mismatchCompute
-    simp only [List.length_append, List.length_cons, List.length_nil]
+    unfold mismatchCompute mismatchComputeOps
+    simp only [QueryOp.toCircuit_append, QueryOp.toCircuit_ofElemCircuit,
+      QueryOp.toCircuit_cons_call, QueryOp.toCircuit_nil, List.append_nil,
+      List.length_append, List.length_cons, List.length_nil]
     rw [length_neqCircuit]
     refine (Nat.add_le_add_right (Nat.add_le_add_right
       (Nat.add_le_add_right (length_ltConstCircuit_le m _ _ _ _ _ _ _ _ _ _) _) _) _).trans ?_
@@ -1111,8 +1109,10 @@ theorem eval_mismatchCtrlOracle_ket {p nIdx wAlph : ℕ} (m : ℕ)
         Circuit.eval (mismatchCompute (p := p) m X' Y') (ket x) = ket y ∧
         y (trialRegK p nIdx ancF r) = k r ∧
         y bRes = (decide ((BitString.equivFin nIdx z : ℕ) < m) && decide (X' z ≠ Y' z)) := by
-    unfold mismatchCompute
-    simp only [Circuit.eval_append, Circuit.eval_cons, Circuit.eval_nil]
+    unfold mismatchCompute mismatchComputeOps
+    simp only [QueryOp.toCircuit_append, QueryOp.toCircuit_ofElemCircuit,
+      QueryOp.toCircuit_cons_call, QueryOp.toCircuit_nil, List.append_nil,
+      Circuit.eval_append, Circuit.eval_cons, Circuit.eval_nil]
     rw [eval_ltConstCircuit_ket m regX eConst bLt eCmpA _ _ _ _ _ _ (fun _ ↦ hx_anc _)
       (fun _ ↦ hx_anc _), hx_X, hx_anc, Bool.false_xor]
     let x1 := Function.update x bLt (decide ((BitString.equivFin nIdx z : ℕ) < m))
@@ -1249,6 +1249,21 @@ noncomputable def approxHammingDeciderCircuit {wAlph : ℕ} (m k : ℕ) (ε : �
   approxDeciderCore m k (mismatchAncWidth (nextPow2Exp m) wAlph) ε
     (mismatchCtrlOracle m X' Y')
 
+private noncomputable def mismatchCtrlOracleOps {p nIdx wAlph : ℕ} (m : ℕ)
+    (X' Y' : BitString nIdx → BitString wAlph) (r : Fin p) :
+    List (QueryOp (countWidth p nIdx (mismatchAncWidth nIdx wAlph)) Bool) :=
+  let ancF := mismatchAncWidth nIdx wAlph
+  let W := countWidth p nIdx ancF
+  let ctrl : Fin W := trialRegK p nIdx ancF r
+  let anc : Fin ancF ↪ Fin W := trialRegAncChi p nIdx ancF
+  let bRes : Fin W :=
+    anc ⟨nIdx + ((leCircuit nIdx).size + 1) + 1 + wAlph + wAlph + wAlph + 1,
+      by unfold ancF mismatchAncWidth; omega⟩
+  mismatchComputeOps (p := p) m X' Y' ++
+    [.elem (placeCtrlZ (a := ctrl) (b := bRes) (fun h ↦ by
+      have := congrArg Fin.val h; simp [W, ctrl, bRes, anc] at this; omega))] ++
+    QueryOp.invOp id (mismatchComputeOps (p := p) m X' Y')
+
 /-- **Theorem `thm:epsilon_k_distance` (`main.tex:671-684`)**:
 Given oracle access (`xorQuery`) to two equal-length strings `X, Y : List Σ` of length `m`
 (encoded over alphabet width `wAlph` via `enc : Σ ↪ BitString wAlph`), an integer threshold `k > 0`,
@@ -1258,7 +1273,7 @@ and has total circuit size `Õ(ε⁻¹ √(m / k))` (explicitly bounded in eleme
 `O(ε⁻¹ √(m / k))` oracle queries to `X` and `Y`). -/
 theorem approxBoundedHammingDecider {α : Type*} [DecidableEq α] {wAlph m k : ℕ} {ε : ℝ}
     (enc : α ↪ BitString wAlph) (X Y : List α)
-    (hX : X.length = m) (hY : Y.length = m) (hm : 1 ≤ m) (hk : 1 ≤ k)
+    (hX : X.length = m) (hY : Y.length = m) (hk : 1 ≤ k)
     (hε0 : 0 < ε) (hε1 : ε ≤ 1) :
     let nIdx := nextPow2Exp m
     let X' : BitString nIdx → BitString wAlph := fun z ↦
@@ -1282,11 +1297,18 @@ theorem approxBoundedHammingDecider {α : Type*} [DecidableEq α] {wAlph m k : �
     ((C.length : ℝ) ≤
       (2 + 72 * π * Real.sqrt 2 * ε⁻¹ * Real.sqrt ((m : ℝ) / (k : ℝ))) *
         (70 * (nIdx : ℝ) + 12 * (wAlph : ℝ) + 27) +
-      (p : ℝ) ^ 2 + 130 * (p : ℝ) + (nIdx : ℝ) + 35) := by
+      (p : ℝ) ^ 2 + 130 * (p : ℝ) + (nIdx : ℝ) + 35) ∧
+    -- (4) Formal query decomposition over `ElementaryGateSet` (`false` = `X'`, `true` = `Y'`)
+    (∃ ops : List (QueryOp W Bool),
+      QueryOp.toCircuit ops = C ∧
+      QueryOp.AllElemOver ElementaryGateSet ops ∧
+      QueryOp.AllCallsSat
+        (fun tag sub ↦ if tag then IsXorQueryCall Y' sub else IsXorQueryCall X' sub) ops ∧
+      ((QueryOp.callCount false ops + QueryOp.callCount true ops : ℕ) : ℝ) ≤
+        4 * (2 + 72 * π * Real.sqrt 2 * ε⁻¹ * Real.sqrt ((m : ℝ) / (k : ℝ)))) := by
   intro nIdx X' Y' C W p
   let f : BitString nIdx → Bool := fun z ↦
     decide ((BitString.equivFin nIdx z : ℕ) < m) && decide (X' z ≠ Y' z)
-  -- Show `(goodSet f).card` equals the exact Hamming distance of `X` and `Y`
   have hcard_eq :
       (goodSet f).card =
         hammingDist (fun i : Fin X.length ↦ X[i])
@@ -1304,12 +1326,8 @@ theorem approxBoundedHammingDecider {α : Type*} [DecidableEq α] {wAlph m k : �
       have h1 : (BitString.equivFin nIdx z : ℕ) < m := by
         simpa [f] using (Bool.and_eq_true_iff.mp hf).1
       have h2 : X' z ≠ Y' z := by simpa [f] using (Bool.and_eq_true_iff.mp hf).2
-      intro heq
-      apply h2
-      simp only [X', Y', h1, ↓reduceDIte]
-      exact congrArg enc heq
-    · have hval := congrArg Fin.val h
-      exact (BitString.equivFin nIdx).injective (Fin.ext hval)
+      intro heq; apply h2; simp only [X', Y', h1, ↓reduceDIte]; exact congrArg enc heq
+    · have hval := congrArg Fin.val h; exact (BitString.equivFin nIdx).injective (Fin.ext hval)
     · have hi_lt : i.val < m := by omega
       have hi_N : i.val < 2 ^ nIdx := lt_of_lt_of_le hi_lt (le_nextPow2 m)
       let z := (BitString.equivFin nIdx).symm ⟨i.val, hi_N⟩
@@ -1319,11 +1337,15 @@ theorem approxBoundedHammingDecider {α : Type*} [DecidableEq α] {wAlph m k : �
         decide_eq_true_eq, X', Y', ↓reduceDIte]
       exact fun heq ↦ hne (enc.injective heq)
   have ht_le_m : (goodSet f).card ≤ m := by
-    rw [hcard_eq]
-    exact hammingDist_le_card_fintype.trans (by simp [hX])
+    rw [hcard_eq]; exact hammingDist_le_card_fintype.trans (by simp [hX])
   have hspec := approxDeciderCore_spec hk hε0 f ht_le_m (mismatchCtrlOracle m X' Y')
     (fun r j z ↦ eval_mismatchCtrlOracle_ket m X' Y' r j z)
-  refine ⟨fun hle ↦ ?_, fun hgt ↦ ?_, ?_⟩
+  have h2p_bound (hm : 1 ≤ m) :
+      (2 ^ p : ℝ) ≤ 2 + 72 * π * Real.sqrt 2 * ε⁻¹ * Real.sqrt ((m : ℝ) / (k : ℝ)) := by
+    have h1 : (2 ^ p : ℝ) ≤ 2 * (countParam m k ε : ℝ) := by
+      exact_mod_cast nextPow2_le_two_mul (one_le_countParam hk hε0)
+    linarith [countParam_le hm hk hε0 hε1]
+  refine ⟨fun hle ↦ ?_, fun hgt ↦ ?_, ?_, ?_⟩
   · refine hspec.1 ?_
     rw [hammingDistance_of_length_eq (hX.trans hY.symm)] at hle
     have hnat : hammingDist (fun i : Fin X.length ↦ X[i])
@@ -1332,20 +1354,26 @@ theorem approxBoundedHammingDecider {α : Type*} [DecidableEq α] {wAlph m k : �
   · refine hspec.2 ?_
     rw [isRMismatch_iff_of_length_eq (hX.trans hY.symm), not_le] at hgt
     rwa [hcard_eq]
-  · -- Gate size bound
-    have hC_nat : C.length ≤
-        2 ^ p * (70 * nIdx + 12 * wAlph + 27) + p ^ 2 + 130 * p + nIdx + 32 := by
-      unfold C approxHammingDeciderCircuit approxDeciderCore
-      split_ifs with hmk
-      · simp
-      · rw [List.length_append, length_mapWires]
+  · by_cases hmk : m ≤ k
+    · have hlen1 : C.length = 1 := by simp [C, approxHammingDeciderCircuit, approxDeciderCore, hmk]
+      have hfac_nn : 0 ≤ (72 * π * Real.sqrt 2 * ε⁻¹ * Real.sqrt ((m : ℝ) / (k : ℝ))) *
+          (70 * (nIdx : ℝ) + 12 * (wAlph : ℝ) + 27) := by positivity
+      have hn_nn : (0 : ℝ) ≤ nIdx := Nat.cast_nonneg _
+      have hw_nn : (0 : ℝ) ≤ wAlph := Nat.cast_nonneg _
+      have hp_nn : (0 : ℝ) ≤ p := Nat.cast_nonneg _
+      rw [hlen1]; push_cast; nlinarith [sq_nonneg (p : ℝ)]
+    · have hm : 1 ≤ m := by omega
+      have hC_nat : C.length ≤
+          2 ^ p * (70 * nIdx + 12 * wAlph + 27) + p ^ 2 + 130 * p + nIdx + 32 := by
+        unfold C approxHammingDeciderCircuit approxDeciderCore
+        simp only [hmk, ↓reduceIte]
+        rw [List.length_append, length_mapWires]
         have hcnt_len : (countCircuit (mismatchCtrlOracle (p := p) m X' Y')).length ≤
             p + nIdx + (2 ^ p - 1) * (70 * nIdx + 12 * wAlph + 27) + (p ^ 2 + p) := by
           by_cases hp0 : p = 0
           · have hlen := length_countCircuit_le (mismatchCtrlOracle (p := p) m X' Y') (sF := 0)
               (fun r ↦ absurd r.isLt (by omega))
-            simp only [hp0, pow_zero, Nat.sub_self, zero_mul] at hlen ⊢
-            omega
+            simp only [hp0, pow_zero, Nat.sub_self, zero_mul] at hlen ⊢; omega
           · let r0 : Fin p := ⟨0, Nat.pos_of_ne_zero hp0⟩
             have hlen := length_countCircuit_le (mismatchCtrlOracle (p := p) m X' Y')
               (sF := (mismatchCtrlOracle (p := p) m X' Y' r0).length)
@@ -1360,26 +1388,110 @@ theorem approxBoundedHammingDecider {α : Type*} [DecidableEq α] {wAlph m k : �
             _ _ _ _ _)).trans ?_
         have hsub : 2 ^ p - 1 ≤ 2 ^ p := Nat.sub_le _ _
         have hmul : (2 ^ p - 1) * (70 * nIdx + 12 * wAlph + 27) ≤
-            2 ^ p * (70 * nIdx + 12 * wAlph + 27) :=
-          Nat.mul_le_mul_right _ hsub
+            2 ^ p * (70 * nIdx + 12 * wAlph + 27) := Nat.mul_le_mul_right _ hsub
         omega
-    have hM_pos : 1 ≤ countParam m k ε := by
-      unfold countParam alphaParam
-      have hβ := betaParam_pos hε0
-      have hpi := Real.pi_pos
-      have hN := nextPow2_pos m
-      exact Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr (by positivity)).ne'
-    have h2p_le : (2 ^ p : ℝ) ≤
-        2 + 72 * π * Real.sqrt 2 * ε⁻¹ * Real.sqrt ((m : ℝ) / (k : ℝ)) := by
-      have h1 : (2 ^ p : ℝ) ≤ 2 * (countParam m k ε : ℝ) := by
-        exact_mod_cast nextPow2_le_two_mul hM_pos
-      have h2 := countParam_le hm hk hε0 hε1
-      linarith
-    have htot_r : (C.length : ℝ) ≤
-        (2 ^ p : ℝ) * (70 * (nIdx : ℝ) + 12 * (wAlph : ℝ) + 27) +
-          (p : ℝ) ^ 2 + 130 * (p : ℝ) + (nIdx : ℝ) + 32 := by
-      exact_mod_cast hC_nat
-    have hfac_nn : (0 : ℝ) ≤ 70 * (nIdx : ℝ) + 12 * (wAlph : ℝ) + 27 := by positivity
-    nlinarith [htot_r, h2p_le, hfac_nn]
+      have htot_r : (C.length : ℝ) ≤
+          (2 ^ p : ℝ) * (70 * (nIdx : ℝ) + 12 * (wAlph : ℝ) + 27) +
+            (p : ℝ) ^ 2 + 130 * (p : ℝ) + (nIdx : ℝ) + 32 := by exact_mod_cast hC_nat
+      have hfac_nn : (0 : ℝ) ≤ 70 * (nIdx : ℝ) + 12 * (wAlph : ℝ) + 27 := by positivity
+      nlinarith [htot_r, h2p_bound hm, hfac_nn]
+  · by_cases hmk : m ≤ k
+    · refine ⟨QueryOp.ofElemCircuit C, QueryOp.toCircuit_ofElemCircuit C, ?_,
+        QueryOp.allCallsSat_ofElemCircuit _ _, ?_⟩
+      · exact QueryOp.allElemOver_ofElemCircuit (fun g hg ↦ by
+          simp only [C, approxHammingDeciderCircuit, approxDeciderCore, hmk, ↓reduceIte,
+            List.mem_singleton] at hg
+          rw [hg]; exact IsElementaryGate.not)
+      · simp only [QueryOp.callCount_ofElemCircuit, add_zero, Nat.cast_zero]
+        positivity
+    · let eCnt : Fin (countWidth p nIdx (mismatchAncWidth nIdx wAlph)) ↪ Fin W :=
+        blockEmb 1 (by dsimp only [p, nIdx, W]; unfold deciderCoreWidth; omega)
+      let eThreshAnc : Fin (threshAncWidth p) ↪ Fin W :=
+        blockEmb (1 + countWidth p nIdx (mismatchAncWidth nIdx wAlph))
+          (by dsimp only [p, nIdx, W]; unfold deciderCoreWidth; omega)
+      let regK : Fin p ↪ Fin W := (trialRegK p nIdx (mismatchAncWidth nIdx wAlph)).trans eCnt
+      let thC := thresholdCheckCircuit (nextPow2 m) ((1 + ε / 2) * (k : ℝ)) regK
+        (deciderCoreOutBit m k (mismatchAncWidth nIdx wAlph) ε) eThreshAnc
+        (fun i j h ↦ by
+          have hi : i.val < countWidth p nIdx (mismatchAncWidth nIdx wAlph) := by
+            rw [countWidth_eq_trialWidth, trialWidth_eq_add]; omega
+          have := congrArg Fin.val h; simp [regK, eCnt, eThreshAnc] at this; omega)
+        (fun j h ↦ by
+          have := congrArg Fin.val h; simp [deciderCoreOutBit, eThreshAnc] at this; omega)
+      let cntOps := qsearchTrialOps (QueryOp.ofElemCircuit (uniformCircuit nIdx)) id
+        (mismatchCtrlOracleOps (p := p) m X' Y')
+      let ops : List (QueryOp W Bool) := QueryOp.mapWires eCnt
+        (cntOps ++ QueryOp.ofElemCircuit ((invQftCircuit p).mapWires (trialRegK p nIdx _))) ++
+        QueryOp.ofElemCircuit thC
+      refine ⟨ops, ?_, ?_, ?_, ?_⟩
+      · have hor : ∀ r, QueryOp.toCircuit (mismatchCtrlOracleOps (p := p) m X' Y' r) =
+            mismatchCtrlOracle (p := p) m X' Y' r := fun r ↦ by
+          simp [mismatchCtrlOracleOps, mismatchCtrlOracle, mismatchCompute]
+        simp only [ops, cntOps, C, approxHammingDeciderCircuit, approxDeciderCore, hmk, ↓reduceIte,
+          QueryOp.toCircuit_append, QueryOp.toCircuit_mapWires, QueryOp.toCircuit_ofElemCircuit,
+          countCircuit_eq_append,
+          toCircuit_qsearchTrialOps (QueryOp.toCircuit_ofElemCircuit _) id hor]
+        rfl
+      · have hcompE :
+            QueryOp.AllElemOver ElementaryGateSet (mismatchComputeOps (p := p) m X' Y') := by
+          simp only [mismatchComputeOps, QueryOp.allElemOver_append,
+            QueryOp.allElemOver_cons_call, QueryOp.allElemOver_nil]
+          exact ⟨⟨⟨QueryOp.allElemOver_ofElemCircuit
+              (isOver_ltConstCircuit _ _ _ _ _ _ _ _ _ _ _), trivial⟩,
+              QueryOp.allElemOver_ofElemCircuit (isOver_neqCircuit _ _ _ _ _ _ _ _)⟩,
+            QueryOp.allElemOver_ofElemCircuit (fun g hg ↦ by
+              simp only [List.mem_singleton] at hg; rw [hg]; exact IsElementaryGate.toffoli)⟩
+        have horE : ∀ r, QueryOp.AllElemOver ElementaryGateSet
+            (mismatchCtrlOracleOps (p := p) m X' Y' r) := fun r ↦ by
+          simp only [mismatchCtrlOracleOps, QueryOp.allElemOver_append,
+            QueryOp.allElemOver_cons_elem, QueryOp.allElemOver_nil]
+          exact ⟨⟨hcompE, IsElementaryGate.ctrlZ, trivial⟩,
+            QueryOp.allElemOver_invOp mem_elementaryGateSet_inv id hcompE⟩
+        simp only [ops, cntOps, QueryOp.allElemOver_append]
+        exact ⟨QueryOp.allElemOver_mapWires _ (QueryOp.allElemOver_append.mpr
+          ⟨allElemOver_qsearchTrialOps
+            (QueryOp.allElemOver_ofElemCircuit (isOver_uniformCircuit nIdx)) id horE,
+            QueryOp.allElemOver_ofElemCircuit (isOver_mapWires (isOver_invQftCircuit p))⟩),
+          QueryOp.allElemOver_ofElemCircuit (isOver_thresholdCheckCircuit _ _ _ _ _ _ _)⟩
+      · have hcompC : QueryOp.AllCallsSat (fun tag sub ↦
+            if tag then IsXorQueryCall Y' sub else IsXorQueryCall X' sub)
+            (mismatchComputeOps (p := p) m X' Y') := by
+          simp only [mismatchComputeOps, QueryOp.allCallsSat_append,
+            QueryOp.allCallsSat_cons_call, QueryOp.allCallsSat_nil]
+          exact ⟨⟨⟨QueryOp.allCallsSat_ofElemCircuit _ _,
+              isXorQueryCall_singleton X' _, isXorQueryCall_singleton Y' _, trivial⟩,
+              QueryOp.allCallsSat_ofElemCircuit _ _⟩, QueryOp.allCallsSat_ofElemCircuit _ _⟩
+        have horC : ∀ r, QueryOp.AllCallsSat (fun tag sub ↦
+            if tag then IsXorQueryCall Y' sub else IsXorQueryCall X' sub)
+            (mismatchCtrlOracleOps (p := p) m X' Y' r) := fun r ↦ by
+          simp only [mismatchCtrlOracleOps, QueryOp.allCallsSat_append,
+            QueryOp.allCallsSat_cons_elem, QueryOp.allCallsSat_nil]
+          exact ⟨⟨hcompC, trivial⟩, QueryOp.allCallsSat_invOp (fun tag sub h ↦ by
+            cases tag <;> exact isXorQueryCall_circuitInv h) hcompC⟩
+        simp only [ops, cntOps, QueryOp.allCallsSat_append]
+        exact ⟨QueryOp.allCallsSat_mapWires _ (fun tag sub h ↦ by
+            cases tag <;> exact isXorQueryCall_mapWires eCnt h)
+          (QueryOp.allCallsSat_append.mpr ⟨allCallsSat_qsearchTrialOps (P_A := fun _ _ ↦ False) id
+            (fun _ _ h ↦ h.elim) (fun _ _ h ↦ h.elim)
+            (QueryOp.allCallsSat_ofElemCircuit _ _) horC,
+            QueryOp.allCallsSat_ofElemCircuit _ _⟩),
+          QueryOp.allCallsSat_ofElemCircuit _ _⟩
+      · have hcall (b : Bool) : QueryOp.callCount b ops = 2 * (2 ^ p - 1) := by
+          rw [QueryOp.callCount_eq_callCountPred]
+          simp only [ops, cntOps, QueryOp.callCountPred_append,
+            QueryOp.callCountPred_mapWires, QueryOp.callCountPred_ofElemCircuit]
+          rw [callCountPred_qsearchTrialOps (fun t ↦ decide (t = b))
+            (QueryOp.ofElemCircuit (uniformCircuit nIdx)) id _ (sChi := 2) (fun r ↦ by
+              simp only [mismatchCtrlOracleOps, mismatchComputeOps, QueryOp.callCountPred_append,
+                QueryOp.callCountPred_ofElemCircuit, QueryOp.callCountPred_invOp, id_eq,
+                QueryOp.callCountPred_cons_call, QueryOp.callCountPred_cons_elem,
+                QueryOp.callCountPred_nil]
+              cases b <;> norm_num)]
+          simp [QueryOp.callCountPred_ofElemCircuit]; omega
+        rw [hcall false, hcall true]
+        have hsub_le : ((2 * (2 ^ p - 1) + 2 * (2 ^ p - 1) : ℕ) : ℝ) ≤ 4 * (2 ^ p : ℝ) := by
+          have h1 : 2 * (2 ^ p - 1) + 2 * (2 ^ p - 1) ≤ 4 * 2 ^ p := by omega
+          exact_mod_cast h1
+        linarith [h2p_bound (by omega)]
 
 end Papers.arxiv_2510_02399

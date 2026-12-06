@@ -1,0 +1,11 @@
+ M Papers/arxiv_2502_04279/GlobalFlatFoldability.lean
+ M Papers/arxiv_2502_04279/MainResults.lean
+ M Papers/arxiv_2502_04279/MiuraOri.lean
+ M Papers/arxiv_2502_04279/MiuraOriMixing.lean
+ M Papers/arxiv_2502_04279/Prelims.lean
+ M Papers/arxiv_2502_04279/SingleVertexChain.lean
+ M Papers/arxiv_2502_04279/SingleVertexMixing.lean
+ M Papers/arxiv_2502_04279/SingleVertexSampler.lean
+ M Papers/arxiv_2502_04279/SquareTwistAndGrid.lean
+ M README.md
+?? .gemini/

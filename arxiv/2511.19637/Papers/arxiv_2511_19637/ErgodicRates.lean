@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Nilsson, Anton Åkerman, Pontus Giselsson,
-   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v1),
+   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v2),
    https://arxiv.org/abs/2511.19637. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ Formalization under standard Lean axioms of the primal-dual optimality character
 Fenchel Lagrangians, primal-dual gap functions, Bregman-conjugate identity, ergodic iterates,
 and ergodic $\mathcal{O}(1/K)$ convergence rate over $S^{(1)} \cup S^{(2)}$ from Section 5 of
 Max Nilsson, Anton Åkerman, and Pontus Giselsson, "Extending Douglas-Rachford Splitting for
-Convex Optimization" (`arXiv:2511.19637v1`).
+Convex Optimization" (`arXiv:2511.19637v2`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Convex Optimization" (`arXiv:2511.19637v1`).
 ## Source correspondence
 
 Anchored to `sections/5_Additional_convergence_results.tex`:
-- `\label{eq::ustar}`: `IsPrimalDualOptPair`,
+- Eq. (10): `IsPrimalDualOptPair`,
   `isPrimalDualOptPair_iff_neg_mem_subdifferential`,
   `exists_isPrimalDualOptPair_iff_mem_zeroSet`, `mem_extendedDRFix_of_isPrimalDualOptPair`.
 - Lagrangians and primal-dual gap definitions:
@@ -62,10 +62,10 @@ Anchored to `sections/5_Additional_convergence_results.tex`:
   `primalDualGap_eq_add_subgradientBregman`, `dualPrimalDualGap_eq_add_subgradientBregman`,
   `primalDualGap_nonneg`, `dualPrimalDualGap_nonneg`, `convex_epigraph_primalDualGap`,
   `convex_epigraph_dualPrimalDualGap`.
-- `\label{def::Ergodic_iterates}`: `edrErgodicX1`, `edrErgodicX2`, `edrErgodicU1`,
+- Definition 5.1: `edrErgodicX1`, `edrErgodicX2`, `edrErgodicU1`,
   `edrErgodicU2`.
-- `\label{eq::Bregman_conjugate}`: `subgradientBregman_add_fenchelConjugate`.
-- `\label{eq::Bregman_equality_Duality_gap}`: `primalDualGap_add_dualPrimalDualGap_edrSeq`.
+- Eq. (14): `subgradientBregman_add_fenchelConjugate`.
+- Eq. (15): `primalDualGap_add_dualPrimalDualGap_edrSeq`.
 - Section 5 ergodic $\mathcal{O}(1/K)$ proposition: `toReal_ergodic_primalDualGap_add_dual_le_S1`,
   `toReal_ergodic_primalDualGap_add_dual_le_S2`, `ergodic_primalDualGap_isBigO_inv`,
   `tendsto_ergodic_primalDualGap_zero`.
@@ -75,7 +75,7 @@ Anchored to `sections/5_Additional_convergence_results.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Filter Set Topology
 open scoped InnerProductSpace NNReal
@@ -90,7 +90,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- A pair $(x^\star, u^\star) \in H^2$ is a primal-dual optimal pair for $(f, g)$ if
 $u^\star \in \partial f(x^\star)$ and $x^\star \in \partial g^\star(-u^\star)$. -/
-def IsPrimalDualOptPair (f g : H → EReal) (xStar uStar : H) : Prop :=
+@[expose] def IsPrimalDualOptPair (f g : H → EReal) (xStar uStar : H) : Prop :=
   uStar ∈ TauCeti.subdifferential (innerₗ H) f xStar ∧
     xStar ∈ TauCeti.subdifferential (innerₗ H) (TauCeti.fenchelConjugate (innerₗ H) g) (-uStar)
 
@@ -209,7 +209,7 @@ section LagrangiansAndDualityGap
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- The Fenchel Lagrangian $\mathcal{L}(x, u) := f(x) + \langle x, u\rangle - g^\star(u)$. -/
-noncomputable def fenchelLagrangian (f g : H → EReal) (x u : H) : EReal :=
+@[expose] noncomputable def fenchelLagrangian (f g : H → EReal) (x u : H) : EReal :=
   f x + (⟪x, u⟫_ℝ : EReal) - TauCeti.fenchelConjugate (innerₗ H) g u
 
 /-- Definitional unfolding of `fenchelLagrangian`. -/
@@ -219,7 +219,7 @@ theorem fenchelLagrangian_def (f g : H → EReal) (x u : H) :
 
 /-- The dual Fenchel Lagrangian
 $\bar{\mathcal{L}}(x, u) := g(x) + \langle x, u\rangle - f^\star(u)$. -/
-noncomputable def dualFenchelLagrangian (f g : H → EReal) (x u : H) : EReal :=
+@[expose] noncomputable def dualFenchelLagrangian (f g : H → EReal) (x u : H) : EReal :=
   g x + (⟪x, u⟫_ℝ : EReal) - TauCeti.fenchelConjugate (innerₗ H) f u
 
 /-- Definitional unfolding of `dualFenchelLagrangian`. -/
@@ -234,7 +234,7 @@ theorem dualFenchelLagrangian_eq_fenchelLagrangian_swap (f g : H → EReal) (x u
 
 /-- The primal-dual gap function
 $\mathcal{D}_{x^\star, -u^\star}(x, u) := \mathcal{L}(x, -u^\star) - \mathcal{L}(x^\star, u)$. -/
-noncomputable def primalDualGap (f g : H → EReal) (xStar uStar x u : H) : EReal :=
+@[expose] noncomputable def primalDualGap (f g : H → EReal) (xStar uStar x u : H) : EReal :=
   fenchelLagrangian f g x (-uStar) - fenchelLagrangian f g xStar u
 
 /-- Definitional unfolding of `primalDualGap`. -/
@@ -245,7 +245,7 @@ theorem primalDualGap_def (f g : H → EReal) (xStar uStar x u : H) :
 /-- The dual primal-dual gap function
 $\bar{\mathcal{D}}_{x^\star, u^\star}(x, u) := \bar{\mathcal{L}}(x, u^\star) -
 \bar{\mathcal{L}}(x^\star, u)$. -/
-noncomputable def dualPrimalDualGap (f g : H → EReal) (xStar uStar x u : H) : EReal :=
+@[expose] noncomputable def dualPrimalDualGap (f g : H → EReal) (xStar uStar x u : H) : EReal :=
   dualFenchelLagrangian f g x uStar - dualFenchelLagrangian f g xStar u
 
 /-- Definitional unfolding of `dualPrimalDualGap`. -/
@@ -666,7 +666,7 @@ section ErgodicDefinitions
 variable {H : Type*} [AddCommGroup H] [Module ℝ H]
 
 /-- First ergodic primal iterate $\bar{x}_1^K := \frac{1}{K+1}\sum_{k=0}^K x_1^k$. -/
-noncomputable def edrErgodicX1 (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (K : ℕ) : H :=
+@[expose] noncomputable def edrErgodicX1 (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (K : ℕ) : H :=
   ((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1), edrX1Seq A B z₀ α β θ k
 
 /-- Definitional unfolding of `edrErgodicX1`. -/
@@ -681,7 +681,7 @@ theorem edrErgodicX1_zero (A B : H → Set H) (z₀ : H) (α β θ : ℝ) :
   simp [edrErgodicX1_def]
 
 /-- Second ergodic primal iterate $\bar{x}_2^K := \frac{1}{K+1}\sum_{k=0}^K x_2^k$. -/
-noncomputable def edrErgodicX2 (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (K : ℕ) : H :=
+@[expose] noncomputable def edrErgodicX2 (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (K : ℕ) : H :=
   ((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1), edrX2Seq A B z₀ α β θ k
 
 /-- Definitional unfolding of `edrErgodicX2`. -/
@@ -696,7 +696,7 @@ theorem edrErgodicX2_zero (A B : H → Set H) (z₀ : H) (α β θ : ℝ) :
   simp [edrErgodicX2_def]
 
 /-- First ergodic dual iterate $\bar{u}_1^K := \frac{1}{K+1}\sum_{k=0}^K u_1^k$. -/
-noncomputable def edrErgodicU1 (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (K : ℕ) : H :=
+@[expose] noncomputable def edrErgodicU1 (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (K : ℕ) : H :=
   ((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1), edrU1Seq A B z₀ α β θ k
 
 /-- Definitional unfolding of `edrErgodicU1`. -/
@@ -711,7 +711,7 @@ theorem edrErgodicU1_zero (A B : H → Set H) (z₀ : H) (α β θ : ℝ) :
   simp [edrErgodicU1_def]
 
 /-- Second ergodic dual iterate $\bar{u}_2^K := \frac{1}{K+1}\sum_{k=0}^K u_2^k$. -/
-noncomputable def edrErgodicU2 (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (K : ℕ) : H :=
+@[expose] noncomputable def edrErgodicU2 (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (K : ℕ) : H :=
   ((K : ℝ) + 1)⁻¹ • ∑ k ∈ Finset.range (K + 1), edrU2Seq A B z₀ α β θ k
 
 /-- Definitional unfolding of `edrErgodicU2`. -/

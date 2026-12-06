@@ -28,10 +28,10 @@ Assaad, and Soleymani (`arXiv:2501.13226v1`):
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.13226».bellmanSolution_le_longRunAvgCost`,
-  `Papers.«arxiv-2501.13226».bellmanSolution_greedy_tendsto`,
-  `Papers.«arxiv-2501.13226».bellmanSolution_greedy_longRunAvgCost`,
-  `Papers.«arxiv-2501.13226».exists_monotone_bellmanSolution`.
+* `Papers.arxiv_2501_13226.bellmanSolution_le_longRunAvgCost`,
+  `Papers.arxiv_2501_13226.bellmanSolution_greedy_tendsto`,
+  `Papers.arxiv_2501_13226.bellmanSolution_greedy_longRunAvgCost`,
+  `Papers.arxiv_2501_13226.exists_monotone_bellmanSolution`.
 
 ## Source correspondence
 
@@ -39,8 +39,8 @@ Assaad, and Soleymani (`arXiv:2501.13226v1`):
 
 ## Formalization notes
 
-See `Papers/arxiv-2501.13226/README.md` regarding average-cost Bellman existence under `r₁ < 1` and
-vanishing-discount compactness versus Appendix A's uncentered value-iteration recursion.
+See `README.md` regarding average-cost Bellman existence under `r₁ < 1` and vanishing-discount
+compactness versus Appendix A's uncentered value-iteration recursion.
 -/
 
 public section

@@ -33,7 +33,7 @@ establishing joint non-vacuity of the hypothesis in `recurrent_card_state_lower_
 
 ## Source correspondence
 
-Supports the repaired high-probability formulation of `\label{thm:lower-bound}`
+Supports the repaired high-probability formulation of Theorem 2
 (`theory.tex:84-103`) in `Papers/arxiv_2502_10178/LowerBound.lean`.
 -/
 

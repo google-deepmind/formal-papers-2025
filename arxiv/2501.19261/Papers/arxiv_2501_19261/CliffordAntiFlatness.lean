@@ -38,7 +38,7 @@ maximal entanglement entropy $1 - 2^{-n_A}$ for all $n_A \le n_B$.
 ## Source correspondence
 
 - `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`):
-  - Section 6, Eq. (45) (`\label{eq:mean_C}`, lines 718–720) and line 748.
+  - Section 6, Eq. (45) (lines 718–720) and line 748.
 
 ## Formalization Notes
 
@@ -54,6 +54,7 @@ namespace Papers.arxiv_2501_19261
 
 /-- Reshape an $(n_A + n_B)$-qubit matrix into bipartite $A \times B$ form via
 `qubitSplitEquiv`. -/
+@[nolint defsWithUnderscore]
 def splitBipartite {nA nB : ℕ}
     (ρ : Matrix (QubitIdx (nA + nB)) (QubitIdx (nA + nB)) ℂ) :
     Matrix (QubitIdx nA × QubitIdx nB) (QubitIdx nA × QubitIdx nB) ℂ :=

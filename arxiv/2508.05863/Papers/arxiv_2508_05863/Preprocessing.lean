@@ -26,16 +26,16 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Terminal Dominance Preprocessing and Dual Reductions (Proposition 1)
+# Terminal Dominance Preprocessing and Dual Reductions (Proposition 4.1)
 
-Formalizes Section 4.1.1 (`\label{sec:Algorithms:Preprocessing:dominance}`, Definition 1, and
-Proposition 1, eq. `(4)`, `main_revision_arxiv.tex:374-395, 954-958`) of Legault, Cabral, and Sun
+Formalizes Section 4.1.1 (Definition 4.1 and
+Proposition 4.1, Eq. `(4)`, `main_revision_arxiv.tex:374-395, 954-958`) of Legault, Cabral, and Sun
 (`arXiv:2508.05863v3`) under standard Lean axioms. Section 4.1.2 (fleet-size lower bounds and
-convex-hull valid inequalities, eqs. `(5)` and `(6)`) is formalized in `FleetSizeBounds.lean`.
+convex-hull valid inequalities, Eqs. `(5)` and `(6)`) is formalized in `FleetSizeBounds.lean`.
 
 The formal dual-reduction theorems `BFEPInstance.prop_bound_dominated_terminals` and
 `BFEPInstance.bfepOptimalValue_eq_with_dominatedTerminalBounds` state explicitly the six
-regularity and cost-invariance conditions under which Proposition 1 holds: positive integer
+regularity and cost-invariance conditions under which Proposition 4.1 holds: positive integer
 throughput sharing (`hRho`), zero initial terminal chargers (`hInitZero`), terminal-invariant
 nonnegative marginal charger investment costs (`hInvestEq`, `hInvestNonneg`), terminal-invariant
 marginal fixed maintenance costs (`hMaintEq`), and route-constant on-route operating costs
@@ -52,7 +52,8 @@ required are formalized alongside `PreprocessingCounterexamples.lean`.
 
 ## Source correspondence
 
-- `main_revision_arxiv.tex:374-395, 954-958`: Definition 1, Proposition 1, eq. `(4)`, and its proof.
+- `main_revision_arxiv.tex:374-395, 954-958`: Definition 4.1, Proposition 4.1, Eq. `(4)`, and its
+  proof.
 -/
 
 public section
@@ -260,7 +261,7 @@ end Helpers
 
 namespace BFEPInstance
 
-/-! ### Terminal Dominance & Proposition 1 (`main_revision_arxiv.tex:374-395, 954-958`) -/
+/-! ### Terminal Dominance & Proposition 4.1 (`main_revision_arxiv.tex:374-395, 954-958`) -/
 
 section TerminalBoundsDefs
 
@@ -394,7 +395,7 @@ variable {R B I J K : Type*} [Fintype R] [Fintype B] [Fintype I] [Fintype J] [Fi
   [LinearOrder J]
 variable (inst : BFEPInstance R B I J K)
 
-/-- Terminal dominance relation of Definition 1 (`main_revision_arxiv.tex:377-384`). -/
+/-- Terminal dominance relation of Definition 4.1 (`main_revision_arxiv.tex:377-384`). -/
 def IsDominatedTerminal (jb ja : J) : Prop :=
   inst.routesOf jb ⊂ inst.routesOf ja ∨ (inst.routesOf jb = inst.routesOf ja ∧
     (inst.terminalCap jb < inst.terminalCap ja ∨
@@ -418,7 +419,7 @@ lemma routesOf_subset_of_isDominatedTerminal {jb ja : J}
   · exact hsub.subset
   · exact heq.subset
 
-/-- The terminal dominance relation of Definition 1 is a strict partial order
+/-- The terminal dominance relation of Definition 4.1 is a strict partial order
 (`main_revision_arxiv.tex:955`). -/
 theorem isStrictOrder_isDominatedTerminal : IsStrictOrder J inst.IsDominatedTerminal where
   irrefl j h := by
@@ -455,7 +456,7 @@ lemma dominatedTerminals_def (j : J) :
     j' ∈ inst.dominatedTerminals j ↔ inst.IsDominatedTerminal j' j := by
   classical simp [dominatedTerminals_def]
 
-/-- Dual-reduction inequalities `(4)` of Proposition 1 (`main_revision_arxiv.tex:390`). -/
+/-- Dual-reduction inequalities `(4)` of Proposition 4.1 (`main_revision_arxiv.tex:390`). -/
 def ImposesDominatedTerminalBounds (x : StrategicPlan R B I J K inst.numPeriods) : Prop :=
   ∀ j : J, ∀ j' ∈ inst.dominatedTerminals j, ∀ p : Fin inst.numPeriods,
     (x p).termCharger j' ≤ inst.dominatedChargerBound j
@@ -931,9 +932,8 @@ private lemma step2_hall_condition {ρNat : ℕ} (hρpos : 0 < ρNat)
       rw [Finset.sum_insert (by simp [huv_ne, hu_not]), Finset.sum_insert hv_not] at h2
       dsimp only [S'] at hIH h2; omega
 
-/-- Proposition 1 (`\label{prop1:bound_dominated_terminals}`,
-`main_revision_arxiv.tex:387-392, 954-958`): imposing the dominated-terminal charger bounds `(4)`
-is a valid dual reduction for the BFEP. -/
+/-- Proposition 4.1 (`main_revision_arxiv.tex:387-392, 954-958`): imposing the
+dominated-terminal charger bounds `(4)` is a valid dual reduction for the BFEP. -/
 theorem prop_bound_dominated_terminals
     (hRho : ∃ ρNat : ℕ, 0 < ρNat ∧ inst.fastSharing = (ρNat : ℝ))
     (hInitZero : ∀ j, inst.initialState.termCharger j = 0)
@@ -1058,7 +1058,7 @@ theorem prop_bound_dominated_terminals
       (add_le_add (EReal.coe_le_coe_iff.mpr ((hMaint₂ p).trans_eq (hMaint₁ p))) hq)
   exact ⟨x₂, hFeas₂, hBnd₂, hOpAll, hTotal⟩
 
-/-- Optimal-value corollary of Proposition 1 (`main_revision_arxiv.tex:387-392, 954-958`). -/
+/-- Optimal-value corollary of Proposition 4.1 (`main_revision_arxiv.tex:387-392, 954-958`). -/
 theorem bfepOptimalValue_eq_with_dominatedTerminalBounds
     (hRho : ∃ ρNat : ℕ, 0 < ρNat ∧ inst.fastSharing = (ρNat : ℝ))
     (hInitZero : ∀ j, inst.initialState.termCharger j = 0)

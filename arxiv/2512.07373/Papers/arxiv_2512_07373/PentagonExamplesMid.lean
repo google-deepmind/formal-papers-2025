@@ -39,9 +39,9 @@ Lean axioms.
 Source: Elisenda Feliu, Joan Ferrer, Máté L. Telek, *Copositivity, discriminants and nonseparable
 signed supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{fig:pentagons}` top-right & caption (`main.tex:1004-1051, 1245-1247`):
+- Figure 3.1 top-right & caption (`main.tex:1004-1051, 1245-1247`):
   `pentagonSharedPt1`, `pentagonSharedPt2`, `isNonseparable_pentagon_sharedEdge`.
-- `\label{example:simplices:nonseparable}` cell $D_2$ (`main.tex:1265-1267`):
+- Example 3.3 cell $D_2$ (`main.tex:1265-1267`):
   `pentagonWingSimplices`, `pentagonWingCell`, `pentagonWingCell_mem_topRegularCells`.
 -/
 
@@ -101,7 +101,7 @@ private lemma pentagonWing_pt_in_interior :
       · simp only [cross2_def, pentagonVertex_one, pentagonVertex_two, pentagonVertex_four,
           Matrix.cons_val_zero, Matrix.cons_val_one]; nlinarith
 
-/-- **Example 3.3 (`\label{example:simplices:nonseparable}`, cell $D_2$)**:
+/-- **Example 3.3 (cell $D_2$)**:
 `pentagonWingCell ∈ topRegularCells pentagonPosSupport` and
 `containingSimplices pentagonPosSupport pentagonWingCell = pentagonWingSimplices`,
 under standard Lean axioms. -/

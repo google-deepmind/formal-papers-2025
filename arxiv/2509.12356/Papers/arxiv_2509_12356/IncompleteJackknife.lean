@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 
 Centering invariance, zero-count centering transfer, and ratio consistency of the delete-`d` and
 delete-`1` jackknife variance estimators for general (possibly uncentered) incomplete
-Bernoulli-sampled randomized generalized $U$-statistics (`thm:JK_Consistency_incompl`).
+Bernoulli-sampled randomized generalized $U$-statistics (Theorem 3.2).
 
 ## Main declarations
 
@@ -35,21 +35,23 @@ Bernoulli-sampled randomized generalized $U$-statistics (`thm:JK_Consistency_inc
   generalized $U$-statistics (`Supp_VarEst_incompl.tex`, lines 1075--1128).
 - `incomplJkdVarEst_scaled_tendstoInProbAtTop`, `incomplJkdVarEst_ratio_consistency`,
   `incomplJkVarEst_ratio_consistency`: general non-centered delete-`d` and delete-`1` jackknife
-  consistency (`thm:JK_Consistency_incompl`).
+  consistency (Theorem 3.2).
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Main_GenUStat.tex`, lines 287--299;
+From `arXiv:2509.12356` (`Parts/Main_GenUStat.tex`, lines 287--299;
 `Parts/Supp_VarEst_incompl.tex`, lines 1075--1128) under standard Lean axioms:
 
 - `Supp_VarEst_incompl.tex` (1075--1128): `incomplJkdVarEst_scaled_tendstoInProbAtTop`,
   `tendsto_variance_genUStat_div`.
-- `\label{thm:JK_Consistency_incompl}`: `incomplJkdVarEst_ratio_consistency`,
+- Theorem 3.2: `incomplJkdVarEst_ratio_consistency`,
   `incomplJkVarEst_ratio_consistency`.
 
 ## Formalization notes
 
-None.
+- `IsRowLrCondition` corresponds to Assumption 2 (`Parts/Main_GenUStat.tex:164-177`) in the
+  `2026-06-11` revision; `IsAsymptoticHajekDominance` bundles `1 ≤ s n` eventually and
+  `s n / n → 0`.
 -/
 
 public section

@@ -16,6 +16,7 @@ public import TauCeti.Probability.BrownianMotion.Geometric.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.Tactic.Linter.Style
 import TauCeti.Probability.Process.HittingTime
 
 /-!
@@ -48,21 +49,21 @@ Drawdown Event"* (`arXiv:2509.00999v1`).
 * `mainrevisionarxiv.tex` (`arXiv:2509.00999v1`):
   * Equations (1)–(4): `assetPrice`, `logPrice`, `runningMaxAssetPrice`, `drawdownTime`.
   * Equation (5): `valueFunction`, `continuationDomain`.
-  * Equations (6)–(8): `scaleW`, `scaleGamma`, `scaleConst`, `optimalStoppingTime`,
+  * Equations (6)–(10): `scaleW`, `scaleGamma`, `scaleConst`, `optimalStoppingTime`,
     `optimalBarrier`.
-  * Equations (9)–(11): `stoppingRegion`, `thresholdStoppingTime`.
-  * Equations (12), (20)–(22): `bsGenerator`, `scaleZ`, `scaleLambda`, `scaleDelta`.
-  * Equations (13)–(18): `valueCase1`, `valueComp1`–`valueComp5`.
-  * Equations (35)–(38): `valueCase2`, `valueComp6`–`valueComp8`.
+  * Equations (11)–(12): `thresholdStoppingTime`, `stoppingRegion`.
+  * Equations (19), (27), (35), (37): `bsGenerator`, `scaleZ`, `scaleLambda`, `scaleDelta`.
+  * Equations (30)–(34), (38): `valueCase1`, `valueComp1`–`valueComp5`.
+  * Equations (50)–(53): `valueCase2`, `valueComp6`–`valueComp8`.
 
 ## Source discrepancy notes
 
-* Section 1 (`Theorem \ref{thm2}`), Section 2.1 (`Proposition \ref{thm1}`), Section 2.2
-  (`Lemma \ref{HJB}`), and Section 3 (`Sensis_v.png`): see `Papers/arxiv_2509_00999/README.md`
+* Section 1 (Theorem 1), Section 2.1 (Proposition 1), Section 2.2
+  (Lemma 1), and Section 3 (`Sensis_v.png`): see `Papers/arxiv_2509_00999/README.md`
   (`## Formalization Notes`) and `Papers/arxiv_2509_00999/Errata.lean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -79,38 +80,39 @@ variable {Ω : Type*}
 
 /-- Continuation domain
 $\mathcal{D} := \{(x, \overline{x}) \in \mathbb{R}^2 : x \le \overline{x}\}$. -/
+@[nolint defsWithUnderscore]
 def continuationDomain : Set (ℝ × ℝ) :=
   {p | p.1 ≤ p.2}
 
 /-- Definitional characterization of `continuationDomain`. -/
 @[simp, grind =]
-lemma mem_continuationDomain {p : ℝ × ℝ} : p ∈ continuationDomain ↔ p.1 ≤ p.2 :=
-  Iff.rfl
+lemma mem_continuationDomain {p : ℝ × ℝ} : p ∈ continuationDomain ↔ p.1 ≤ p.2 := by
+  exact Iff.rfl
 
 /-- Centered drifted Brownian motion $(r - \sigma^2 / 2) t + \sigma B_t$ starting at $0$. -/
+@[nolint defsWithUnderscore]
 def driftWiener (r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   (r - σ ^ 2 / 2) * (t : ℝ) + σ * B t ω
 
 /-- Pointwise evaluation of `driftWiener`. -/
-@[simp, grind =]
 lemma driftWiener_apply (r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
-    driftWiener r σ B t ω = (r - σ ^ 2 / 2) * (t : ℝ) + σ * B t ω :=
+    driftWiener r σ B t ω = (r - σ ^ 2 / 2) * (t : ℝ) + σ * B t ω := by
   rfl
 
 /-- `driftWiener` specializes PaperLib's `driftedBrownian` to Black–Scholes log-drift
 $r - \sigma^2 / 2$. -/
 lemma driftWiener_eq_driftedBrownian (r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
-    driftWiener r σ B t ω = driftedBrownian (r - σ ^ 2 / 2) σ B t ω :=
+    driftWiener r σ B t ω = driftedBrownian (r - σ ^ 2 / 2) σ B t ω := by
   rfl
 
 /-- Log-price process $X_t = x + (r - \sigma^2 / 2) t + \sigma B_t$. -/
+@[nolint defsWithUnderscore]
 def logPrice (x r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   x + (r - σ ^ 2 / 2) * (t : ℝ) + σ * B t ω
 
 /-- Pointwise evaluation of `logPrice`. -/
-@[simp, grind =]
 lemma logPrice_apply (x r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
-    logPrice x r σ B t ω = x + (r - σ ^ 2 / 2) * (t : ℝ) + σ * B t ω :=
+    logPrice x r σ B t ω = x + (r - σ ^ 2 / 2) * (t : ℝ) + σ * B t ω := by
   rfl
 
 /-- Decomposition of `logPrice` as initial state `x` plus `driftWiener`. -/
@@ -120,13 +122,13 @@ lemma logPrice_eq_add_driftWiener (x r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t
   ring
 
 /-- Black–Scholes asset price process $S_t = e^{X_t}$. -/
+@[nolint defsWithUnderscore]
 def assetPrice (x r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   Real.exp (logPrice x r σ B t ω)
 
 /-- Pointwise evaluation of `assetPrice`. -/
-@[simp, grind =]
 lemma assetPrice_apply (x r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
-    assetPrice x r σ B t ω = Real.exp (logPrice x r σ B t ω) :=
+    assetPrice x r σ B t ω = Real.exp (logPrice x r σ B t ω) := by
   rfl
 
 /-- `assetPrice` agrees pointwise with TauCeti's canonical `geometricBrownianMotion` starting at
@@ -139,28 +141,29 @@ lemma assetPrice_eq_geometricBrownianMotion (x r σ : ℝ) (B : ℝ≥0 → Ω �
 
 /-- Running maximum of the log-price process
 $\overline{X}_t = \overline{x} \vee \sup_{0 \le u \le t} X_u$. -/
+@[nolint defsWithUnderscore]
 def runningMaxLogPrice (x xbar r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   max xbar (processRunningMax (logPrice x r σ B) t ω)
 
 /-- Pointwise evaluation of `runningMaxLogPrice`. -/
-@[simp, grind =]
 lemma runningMaxLogPrice_apply (x xbar r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
-    runningMaxLogPrice x xbar r σ B t ω = max xbar (processRunningMax (logPrice x r σ B) t ω) :=
+    runningMaxLogPrice x xbar r σ B t ω = max xbar (processRunningMax (logPrice x r σ B) t ω) := by
   rfl
 
 /-- Running maximum of the asset price
 $\overline{S}_t = e^{\overline{x}} \vee \sup_{0 \le u \le t} S_u$. -/
+@[nolint defsWithUnderscore]
 def runningMaxAssetPrice (x xbar r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   max (Real.exp xbar) (processRunningMax (assetPrice x r σ B) t ω)
 
 /-- Pointwise evaluation of `runningMaxAssetPrice`. -/
-@[simp, grind =]
 lemma runningMaxAssetPrice_apply (x xbar r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
     runningMaxAssetPrice x xbar r σ B t ω =
-      max (Real.exp xbar) (processRunningMax (assetPrice x r σ B) t ω) :=
+      max (Real.exp xbar) (processRunningMax (assetPrice x r σ B) t ω) := by
   rfl
 
 /-- First drawdown epoch $\tau_D = \inf\{t \ge 0 : \overline{S}_t / S_t \ge e^c\}$. -/
+@[nolint defsWithUnderscore]
 def drawdownTime (x xbar r σ c : ℝ) (B : ℝ≥0 → Ω → ℝ) : Ω → WithTop ℝ≥0 :=
   hittingAfter
     (fun t ω ↦ runningMaxAssetPrice x xbar r σ B t ω / assetPrice x r σ B t ω)
@@ -171,20 +174,22 @@ lemma drawdownTime_def (x xbar r σ c : ℝ) (B : ℝ≥0 → Ω → ℝ) (ω : 
     drawdownTime x xbar r σ c B ω =
       hittingAfter
         (fun t ω' ↦ runningMaxAssetPrice x xbar r σ B t ω' / assetPrice x r σ B t ω')
-        (Set.Ici (Real.exp c)) 0 ω :=
+        (Set.Ici (Real.exp c)) 0 ω := by
   rfl
 
 /-- Candidate downward barrier stopping time $\tau^* = \inf\{t \ge 0 : X_t \le a^*\}$. -/
+@[nolint defsWithUnderscore]
 def optimalStoppingTime (x r σ aStar : ℝ) (B : ℝ≥0 → Ω → ℝ) : Ω → WithTop ℝ≥0 :=
   hittingAfter (logPrice x r σ B) (Set.Iic aStar) 0
 
 /-- Definitional unfolding of `optimalStoppingTime`. -/
 lemma optimalStoppingTime_def (x r σ aStar : ℝ) (B : ℝ≥0 → Ω → ℝ) (ω : Ω) :
     optimalStoppingTime x r σ aStar B ω =
-      hittingAfter (logPrice x r σ B) (Set.Iic aStar) 0 ω :=
+      hittingAfter (logPrice x r σ B) (Set.Iic aStar) 0 ω := by
   rfl
 
 /-- One-sided threshold stopping time $\inf\{t \ge 0 : X_t \le a_0(\overline{X}_t)\}$. -/
+@[nolint defsWithUnderscore]
 def thresholdStoppingTime (x xbar r σ : ℝ) (a₀ : ℝ → ℝ) (B : ℝ≥0 → Ω → ℝ) : Ω → WithTop ℝ≥0 :=
   hittingAfter
     (fun t ω ↦ logPrice x r σ B t ω - a₀ (runningMaxLogPrice x xbar r σ B t ω))
@@ -195,22 +200,23 @@ lemma thresholdStoppingTime_def (x xbar r σ : ℝ) (a₀ : ℝ → ℝ) (B : �
     thresholdStoppingTime x xbar r σ a₀ B ω =
       hittingAfter
         (fun t ω' ↦ logPrice x r σ B t ω' - a₀ (runningMaxLogPrice x xbar r σ B t ω'))
-        (Set.Iic 0) 0 ω :=
+        (Set.Iic 0) 0 ω := by
   rfl
 
 /-- Discounted American put payoff $e^{-rt} (K - S_t)^+$ at deterministic time $t$. -/
+@[nolint defsWithUnderscore]
 def discountedPutPayoff (x r σ K : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   Real.exp (-r * (t : ℝ)) * max (K - assetPrice x r σ B t ω) 0
 
 /-- Pointwise evaluation of `discountedPutPayoff`. -/
-@[simp, grind =]
 lemma discountedPutPayoff_apply (x r σ K : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
     discountedPutPayoff x r σ K B t ω =
-      Real.exp (-r * (t : ℝ)) * max (K - assetPrice x r σ B t ω) 0 :=
+      Real.exp (-r * (t : ℝ)) * max (K - assetPrice x r σ B t ω) 0 := by
   rfl
 
 /-- Stopped discounted put payoff $e^{-r(\tau \wedge \tau_D)} (K - S_{\tau \wedge \tau_D})^+$
 (equal to $0$ on $\{\tau \wedge \tau_D = \infty\}$). -/
+@[nolint defsWithUnderscore]
 def stoppedPutPayoff (x xbar r σ K c : ℝ) (B : ℝ≥0 → Ω → ℝ)
     (τ : Ω → WithTop ℝ≥0) (ω : Ω) : ℝ :=
   stoppedValueReal (discountedPutPayoff x r σ K B)
@@ -221,11 +227,12 @@ lemma stoppedPutPayoff_def (x xbar r σ K c : ℝ) (B : ℝ≥0 → Ω → ℝ)
     (τ : Ω → WithTop ℝ≥0) (ω : Ω) :
     stoppedPutPayoff x xbar r σ K c B τ ω =
       stoppedValueReal (discountedPutPayoff x r σ K B)
-        (fun ω' ↦ min (τ ω') (drawdownTime x xbar r σ c B ω')) ω :=
+        (fun ω' ↦ min (τ ω') (drawdownTime x xbar r σ c B ω')) ω := by
   rfl
 
 /-- Value function $V(x, \overline{x}) = \sup_{\tau \in \mathcal{T}}
 \mathbb{E}_{x,\overline{x}}[e^{-r(\tau \wedge \tau_D)}(K - S_{\tau \wedge \tau_D})^+]$. -/
+@[nolint defsWithUnderscore]
 def valueFunction {mΩ : MeasurableSpace Ω} (ℱ : Filtration ℝ≥0 mΩ)
     (B : ℝ≥0 → Ω → ℝ) (P : Measure Ω) (r σ K c x xbar : ℝ) : ℝ :=
   sSup {v : ℝ | ∃ τ : Ω → WithTop ℝ≥0, IsStoppingTime ℱ τ ∧
@@ -236,11 +243,12 @@ lemma valueFunction_def {mΩ : MeasurableSpace Ω} (ℱ : Filtration ℝ≥0 mΩ
     (B : ℝ≥0 → Ω → ℝ) (P : Measure Ω) (r σ K c x xbar : ℝ) :
     valueFunction ℱ B P r σ K c x xbar =
       sSup {v : ℝ | ∃ τ : Ω → WithTop ℝ≥0, IsStoppingTime ℱ τ ∧
-        v = ∫ ω, stoppedPutPayoff x xbar r σ K c B τ ω ∂P} :=
+        v = ∫ ω, stoppedPutPayoff x xbar r σ K c B τ ω ∂P} := by
   rfl
 
 /-- Immediate stopping region
 $D = \{(x, \overline{x}) \in \mathbb{R}^2 : V(x, \overline{x}) = (K - e^x)^+\}$. -/
+@[nolint defsWithUnderscore]
 def stoppingRegion {mΩ : MeasurableSpace Ω} (ℱ : Filtration ℝ≥0 mΩ)
     (B : ℝ≥0 → Ω → ℝ) (P : Measure Ω) (r σ K c : ℝ) : Set (ℝ × ℝ) :=
   {p | valueFunction ℱ B P r σ K c p.1 p.2 = max (K - Real.exp p.1) 0}
@@ -250,8 +258,8 @@ def stoppingRegion {mΩ : MeasurableSpace Ω} (ℱ : Filtration ℝ≥0 mΩ)
 lemma mem_stoppingRegion {mΩ : MeasurableSpace Ω} (ℱ : Filtration ℝ≥0 mΩ)
     (B : ℝ≥0 → Ω → ℝ) (P : Measure Ω) (r σ K c : ℝ) {p : ℝ × ℝ} :
     p ∈ stoppingRegion ℱ B P r σ K c ↔
-      valueFunction ℱ B P r σ K c p.1 p.2 = max (K - Real.exp p.1) 0 :=
-  Iff.rfl
+      valueFunction ℱ B P r σ K c p.1 p.2 = max (K - Real.exp p.1) 0 := by
+  exact Iff.rfl
 
 end ProcessesAndStopping
 
@@ -260,81 +268,90 @@ end ProcessesAndStopping
 section ScaleAndCandidate
 
 /-- Parameter $\gamma := -2r / \sigma^2$. -/
+@[nolint defsWithUnderscore]
 def scaleGamma (r σ : ℝ) : ℝ :=
   -(2 * r / σ ^ 2)
 
 /-- Definitional unfolding of `scaleGamma`. -/
-lemma scaleGamma_def (r σ : ℝ) : scaleGamma r σ = -(2 * r / σ ^ 2) :=
+lemma scaleGamma_def (r σ : ℝ) : scaleGamma r σ = -(2 * r / σ ^ 2) := by
   rfl
 
 /-- Scale constant $C := 1 / (r + \sigma^2 / 2)$. -/
+@[nolint defsWithUnderscore]
 def scaleConst (r σ : ℝ) : ℝ :=
   1 / (r + σ ^ 2 / 2)
 
 /-- Definitional unfolding of `scaleConst`. -/
-lemma scaleConst_def (r σ : ℝ) : scaleConst r σ = 1 / (r + σ ^ 2 / 2) :=
+lemma scaleConst_def (r σ : ℝ) : scaleConst r σ = 1 / (r + σ ^ 2 / 2) := by
   rfl
 
 /-- First $r$-scale function $W^{(r)}(y) = C(e^y - e^{\gamma y})$. -/
+@[nolint defsWithUnderscore]
 def scaleW (r σ y : ℝ) : ℝ :=
   scaleConst r σ * (Real.exp y - Real.exp (scaleGamma r σ * y))
 
 /-- Definitional unfolding of `scaleW`. -/
 lemma scaleW_def (r σ y : ℝ) :
-    scaleW r σ y = scaleConst r σ * (Real.exp y - Real.exp (scaleGamma r σ * y)) :=
+    scaleW r σ y = scaleConst r σ * (Real.exp y - Real.exp (scaleGamma r σ * y)) := by
   rfl
 
 /-- First derivative $W^{(r)'}(y) = C(e^y - \gamma e^{\gamma y})$. -/
+@[nolint defsWithUnderscore]
 def scaleWDeriv (r σ y : ℝ) : ℝ :=
   scaleConst r σ * (Real.exp y - scaleGamma r σ * Real.exp (scaleGamma r σ * y))
 
 /-- Definitional unfolding of `scaleWDeriv`. -/
 lemma scaleWDeriv_def (r σ y : ℝ) :
     scaleWDeriv r σ y =
-      scaleConst r σ * (Real.exp y - scaleGamma r σ * Real.exp (scaleGamma r σ * y)) :=
+      scaleConst r σ * (Real.exp y - scaleGamma r σ * Real.exp (scaleGamma r σ * y)) := by
   rfl
 
 /-- Second derivative $W^{(r)''}(y) = C(e^y - \gamma^2 e^{\gamma y})$. -/
+@[nolint defsWithUnderscore]
 def scaleWSecondDeriv (r σ y : ℝ) : ℝ :=
   scaleConst r σ * (Real.exp y - scaleGamma r σ ^ 2 * Real.exp (scaleGamma r σ * y))
 
 /-- Definitional unfolding of `scaleWSecondDeriv`. -/
 lemma scaleWSecondDeriv_def (r σ y : ℝ) :
     scaleWSecondDeriv r σ y =
-      scaleConst r σ * (Real.exp y - scaleGamma r σ ^ 2 * Real.exp (scaleGamma r σ * y)) :=
+      scaleConst r σ * (Real.exp y - scaleGamma r σ ^ 2 * Real.exp (scaleGamma r σ * y)) := by
   rfl
 
 /-- Second $r$-scale function $Z^{(r)}(y) = (e^{\gamma y} - \gamma e^y) / (1 - \gamma)$. -/
+@[nolint defsWithUnderscore]
 def scaleZ (r σ y : ℝ) : ℝ :=
   (Real.exp (scaleGamma r σ * y) - scaleGamma r σ * Real.exp y) / (1 - scaleGamma r σ)
 
 /-- Definitional unfolding of `scaleZ`. -/
 lemma scaleZ_def (r σ y : ℝ) :
     scaleZ r σ y =
-      (Real.exp (scaleGamma r σ * y) - scaleGamma r σ * Real.exp y) / (1 - scaleGamma r σ) :=
+      (Real.exp (scaleGamma r σ * y) - scaleGamma r σ * Real.exp y) / (1 - scaleGamma r σ) := by
   rfl
 
 /-- Ratio $\lambda(d, r) = W^{(r)'}(d) / W^{(r)}(d)$. -/
+@[nolint defsWithUnderscore]
 def scaleLambda (r σ d : ℝ) : ℝ :=
   scaleWDeriv r σ d / scaleW r σ d
 
 /-- Definitional unfolding of `scaleLambda`. -/
 lemma scaleLambda_def (r σ d : ℝ) :
-    scaleLambda r σ d = scaleWDeriv r σ d / scaleW r σ d :=
+    scaleLambda r σ d = scaleWDeriv r σ d / scaleW r σ d := by
   rfl
 
 /-- Drawdown auxiliary coefficient
 $\Delta(d, r) = \frac{\sigma^2}{2}(W^{(r)'}(d) - \lambda(d, r)^{-1} W^{(r)''}(d))$. -/
+@[nolint defsWithUnderscore]
 def scaleDelta (r σ d : ℝ) : ℝ :=
   (σ ^ 2 / 2) * (scaleWDeriv r σ d - (scaleLambda r σ d)⁻¹ * scaleWSecondDeriv r σ d)
 
 /-- Definitional unfolding of `scaleDelta`. -/
 lemma scaleDelta_def (r σ d : ℝ) :
     scaleDelta r σ d =
-      (σ ^ 2 / 2) * (scaleWDeriv r σ d - (scaleLambda r σ d)⁻¹ * scaleWSecondDeriv r σ d) :=
+      (σ ^ 2 / 2) * (scaleWDeriv r σ d - (scaleLambda r σ d)⁻¹ * scaleWSecondDeriv r σ d) := by
   rfl
 
-/-- Optimal downward log-price barrier $a^*$ from equation (8). -/
+/-- Optimal downward log-price barrier $a^*$ from Eq. (10). -/
+@[nolint defsWithUnderscore]
 def optimalBarrier (r σ K c : ℝ) : ℝ :=
   Real.log (K *
     ((scaleGamma r σ * (Real.exp (scaleGamma r σ * c) - Real.exp c)) /
@@ -347,10 +364,11 @@ lemma optimalBarrier_def (r σ K c : ℝ) :
       Real.log (K *
         ((scaleGamma r σ * (Real.exp (scaleGamma r σ * c) - Real.exp c)) /
           ((1 - scaleGamma r σ) * Real.exp c)) ^
-          (scaleW r σ c / scaleWDeriv r σ c)) :=
+          (scaleW r σ c / scaleWDeriv r σ c)) := by
   rfl
 
-/-- Component $V_1(x, \overline{x})$ from equation (14). -/
+/-- Component $V_1(x, \overline{x})$ from Eq. (31). -/
+@[nolint defsWithUnderscore]
 def valueComp1 (r σ K c x xbar : ℝ) : ℝ :=
   let a := optimalBarrier r σ K c
   (K - Real.exp a) * (scaleZ r σ (x - a) - scaleZ r σ (xbar - a) *
@@ -361,10 +379,11 @@ lemma valueComp1_def (r σ K c x xbar : ℝ) :
     valueComp1 r σ K c x xbar =
       let a := optimalBarrier r σ K c
       (K - Real.exp a) * (scaleZ r σ (x - a) - scaleZ r σ (xbar - a) *
-        (scaleW r σ (x - a) / scaleW r σ (xbar - a))) :=
+        (scaleW r σ (x - a) / scaleW r σ (xbar - a))) := by
   rfl
 
-/-- Component $V_2(x, \overline{x})$ from equation (16). -/
+/-- Component $V_2(x, \overline{x})$ from Eq. (33). -/
+@[nolint defsWithUnderscore]
 def valueComp2 (r σ K c x xbar : ℝ) : ℝ :=
   let a := optimalBarrier r σ K c
   scaleW r σ (x - a) / scaleW r σ (xbar - a)
@@ -373,10 +392,11 @@ def valueComp2 (r σ K c x xbar : ℝ) : ℝ :=
 lemma valueComp2_def (r σ K c x xbar : ℝ) :
     valueComp2 r σ K c x xbar =
       let a := optimalBarrier r σ K c
-      scaleW r σ (x - a) / scaleW r σ (xbar - a) :=
+      scaleW r σ (x - a) / scaleW r σ (xbar - a) := by
   rfl
 
-/-- Component $V_3(\overline{x})$ from equation (15). -/
+/-- Component $V_3(\overline{x})$ from Eq. (32). -/
+@[nolint defsWithUnderscore]
 def valueComp3 (r σ K c xbar : ℝ) : ℝ :=
   let a := optimalBarrier r σ K c
   (K - Real.exp a) * (scaleZ r σ (xbar - a) - scaleZ r σ c *
@@ -387,10 +407,11 @@ lemma valueComp3_def (r σ K c xbar : ℝ) :
     valueComp3 r σ K c xbar =
       let a := optimalBarrier r σ K c
       (K - Real.exp a) * (scaleZ r σ (xbar - a) - scaleZ r σ c *
-        (scaleW r σ (xbar - a) / scaleW r σ c)) :=
+        (scaleW r σ (xbar - a) / scaleW r σ c)) := by
   rfl
 
-/-- Component $V_4(\overline{x})$ from equation (17). -/
+/-- Component $V_4(\overline{x})$ from Eq. (34). -/
+@[nolint defsWithUnderscore]
 def valueComp4 (r σ K c xbar : ℝ) : ℝ :=
   let a := optimalBarrier r σ K c
   scaleW r σ (xbar - a) / scaleW r σ c
@@ -399,10 +420,11 @@ def valueComp4 (r σ K c xbar : ℝ) : ℝ :=
 lemma valueComp4_def (r σ K c xbar : ℝ) :
     valueComp4 r σ K c xbar =
       let a := optimalBarrier r σ K c
-      scaleW r σ (xbar - a) / scaleW r σ c :=
+      scaleW r σ (xbar - a) / scaleW r σ c := by
   rfl
 
-/-- Constant $V_5$ from equation (18). -/
+/-- Constant $V_5$ from Eq. (38). -/
+@[nolint defsWithUnderscore]
 def valueComp5 (r σ K c : ℝ) : ℝ :=
   let a := optimalBarrier r σ K c
   let lam := scaleLambda r σ c
@@ -415,12 +437,13 @@ lemma valueComp5_def (r σ K c : ℝ) :
       let a := optimalBarrier r σ K c
       let lam := scaleLambda r σ c
       scaleDelta r σ c * (K * (1 - Real.exp (-lam * (Real.log K - a)) / (1 - lam)) +
-        (lam * Real.exp a) / (1 - lam)) :=
+        (lam * Real.exp a) / (1 - lam)) := by
   rfl
 
 /-- Case-1 continuation formula
 $V_1(x, \overline{x}) + V_2(x, \overline{x})(V_3(\overline{x}) + V_4(\overline{x}) V_5)$
-from equation (13). -/
+from Eq. (30). -/
+@[nolint defsWithUnderscore]
 def valueCase1 (r σ K c x xbar : ℝ) : ℝ :=
   valueComp1 r σ K c x xbar +
     valueComp2 r σ K c x xbar *
@@ -431,10 +454,11 @@ lemma valueCase1_def (r σ K c x xbar : ℝ) :
     valueCase1 r σ K c x xbar =
       valueComp1 r σ K c x xbar +
         valueComp2 r σ K c x xbar *
-          (valueComp3 r σ K c xbar + valueComp4 r σ K c xbar * valueComp5 r σ K c) :=
+          (valueComp3 r σ K c xbar + valueComp4 r σ K c xbar * valueComp5 r σ K c) := by
   rfl
 
-/-- Component $V_6(x, \overline{x})$ from equation (36). -/
+/-- Component $V_6(x, \overline{x})$ from Eq. (51). -/
+@[nolint defsWithUnderscore]
 def valueComp6 (r σ K c x xbar : ℝ) : ℝ :=
   (K - Real.exp (xbar - c)) *
     (scaleZ r σ (x + c - xbar) - (scaleZ r σ c / scaleW r σ c) * scaleW r σ (x + c - xbar))
@@ -443,19 +467,22 @@ def valueComp6 (r σ K c x xbar : ℝ) : ℝ :=
 lemma valueComp6_def (r σ K c x xbar : ℝ) :
     valueComp6 r σ K c x xbar =
       (K - Real.exp (xbar - c)) *
-        (scaleZ r σ (x + c - xbar) - (scaleZ r σ c / scaleW r σ c) * scaleW r σ (x + c - xbar)) :=
+        (scaleZ r σ (x + c - xbar) -
+          (scaleZ r σ c / scaleW r σ c) * scaleW r σ (x + c - xbar)) := by
   rfl
 
-/-- Component $V_7(x, \overline{x})$ from equation (37). -/
+/-- Component $V_7(x, \overline{x})$ from Eq. (52). -/
+@[nolint defsWithUnderscore]
 def valueComp7 (r σ c x xbar : ℝ) : ℝ :=
   scaleW r σ (x + c - xbar) / scaleW r σ c
 
 /-- Definitional unfolding of `valueComp7`. -/
 lemma valueComp7_def (r σ c x xbar : ℝ) :
-    valueComp7 r σ c x xbar = scaleW r σ (x + c - xbar) / scaleW r σ c :=
+    valueComp7 r σ c x xbar = scaleW r σ (x + c - xbar) / scaleW r σ c := by
   rfl
 
-/-- Component $V_8(\overline{x})$ from equation (38). -/
+/-- Component $V_8(\overline{x})$ from Eq. (53). -/
+@[nolint defsWithUnderscore]
 def valueComp8 (r σ K c xbar : ℝ) : ℝ :=
   let lam := scaleLambda r σ c
   let del := scaleDelta r σ c
@@ -466,22 +493,25 @@ lemma valueComp8_def (r σ K c xbar : ℝ) :
     valueComp8 r σ K c xbar =
       let lam := scaleLambda r σ c
       let del := scaleDelta r σ c
-      del * K - Real.exp xbar + K * Real.exp (lam * (xbar - Real.log K - c)) * (Real.exp c - del) :=
+      del * K - Real.exp xbar +
+        K * Real.exp (lam * (xbar - Real.log K - c)) * (Real.exp c - del) := by
   rfl
 
 /-- Case-2 continuation formula
-$V_6(x, \overline{x}) + V_7(x, \overline{x}) V_8(\overline{x})$ from equation (35). -/
+$V_6(x, \overline{x}) + V_7(x, \overline{x}) V_8(\overline{x})$ from Eq. (50). -/
+@[nolint defsWithUnderscore]
 def valueCase2 (r σ K c x xbar : ℝ) : ℝ :=
   valueComp6 r σ K c x xbar + valueComp7 r σ c x xbar * valueComp8 r σ K c xbar
 
 /-- Definitional unfolding of `valueCase2`. -/
 lemma valueCase2_def (r σ K c x xbar : ℝ) :
     valueCase2 r σ K c x xbar =
-      valueComp6 r σ K c x xbar + valueComp7 r σ c x xbar * valueComp8 r σ K c xbar :=
+      valueComp6 r σ K c x xbar + valueComp7 r σ c x xbar * valueComp8 r σ K c xbar := by
   rfl
 
 /-- Complete piecewise candidate value function $\hat{V}(x, \overline{x})$ across all four
 regions of $\mathcal{D}$ (continuation and immediate-stopping regions). -/
+@[nolint defsWithUnderscore]
 def candidateValue (r σ K c x xbar : ℝ) : ℝ :=
   if xbar < optimalBarrier r σ K c + c then
     if x ≤ optimalBarrier r σ K c then max (K - Real.exp x) 0
@@ -500,29 +530,32 @@ lemma candidateValue_def (r σ K c x xbar : ℝ) :
       else if xbar < Real.log K + c then
         if x ≤ xbar - c then max (K - Real.exp x) 0
         else valueCase2 r σ K c x xbar
-      else max (K - Real.exp x) 0 :=
+      else max (K - Real.exp x) 0 := by
   rfl
 
 /-- Infinitesimal generator
 $\mathcal{L} f(y) = (r - \sigma^2 / 2) f'(y) + \frac{\sigma^2}{2} f''(y)$
 of the log-price process $X_t$. -/
+@[nolint defsWithUnderscore]
 def bsGenerator (r σ : ℝ) (f : ℝ → ℝ) (y : ℝ) : ℝ :=
   (r - σ ^ 2 / 2) * deriv f y + (σ ^ 2 / 2) * deriv (deriv f) y
 
 /-- Definitional unfolding of `bsGenerator`. -/
 lemma bsGenerator_def (r σ : ℝ) (f : ℝ → ℝ) (y : ℝ) :
-    bsGenerator r σ f y = (r - σ ^ 2 / 2) * deriv f y + (σ ^ 2 / 2) * deriv (deriv f) y :=
+    bsGenerator r σ f y =
+      (r - σ ^ 2 / 2) * deriv f y + (σ ^ 2 / 2) * deriv (deriv f) y := by
   rfl
 
 /-- State-dependent downward stopping boundary $a_0(\overline{x})$ characterizing the stopping
 region $D \cap \mathcal{D} = \{(x, \overline{x}) \in \mathcal{D} : x \le a_0(\overline{x})\}$. -/
+@[nolint defsWithUnderscore]
 def optimalBoundaryFn (r σ K c xbar : ℝ) : ℝ :=
   if xbar < Real.log K + c then max (optimalBarrier r σ K c) (xbar - c) else xbar
 
 /-- Definitional unfolding of `optimalBoundaryFn`. -/
 lemma optimalBoundaryFn_def (r σ K c xbar : ℝ) :
     optimalBoundaryFn r σ K c xbar =
-      if xbar < Real.log K + c then max (optimalBarrier r σ K c) (xbar - c) else xbar :=
+      if xbar < Real.log K + c then max (optimalBarrier r σ K c) (xbar - c) else xbar := by
   rfl
 
 end ScaleAndCandidate
@@ -981,7 +1014,7 @@ theorem ae_exitIntervalTime_driftWiener_lt_top {mΩ : MeasurableSpace Ω}
           rwa [heq]
   filter_upwards [hB.eval_zero_ae_eq_zero, hae_sub] with ω hB0 hω
   have h1 : ∀ t : ℝ≥0, driftWiener r σ W t ω = driftWiener r σ B t ω :=
-    fun t ↦ by simp [W, hB0]
+    fun t ↦ by simp [driftWiener_apply, W, hB0]
   have hexit_eq : exitIntervalTime (driftWiener r σ W) x a b ω =
       exitIntervalTime (driftWiener r σ B) x a b ω := by
     rw [exitIntervalTime_def, exitIntervalTime_def]
@@ -1104,13 +1137,16 @@ lemma bddAbove_and_nonempty_valueSet {mΩ : MeasurableSpace Ω}
   refine ⟨⟨K, ?_⟩, ⟨∫ ω, stoppedPutPayoff x xbar r σ K c B (fun _ ↦ 0) ω ∂P,
     fun _ ↦ 0, isStoppingTime_const ℱ 0, rfl⟩⟩
   rintro v ⟨τ, _, rfl⟩
-  by_cases hint : Integrable (stoppedPutPayoff x xbar r σ K c B τ) P
-  · calc ∫ ω, stoppedPutPayoff x xbar r σ K c B τ ω ∂P
-        ≤ ∫ _ : Ω, K ∂P :=
-          integral_mono hint (integrable_const K) (stoppedPutPayoff_le_K x xbar hr hK σ c B τ)
-      _ = K := by simp
-  · rw [integral_undef hint]
-    exact hK.le
+  let f : Ω → ℝ≥0 := fun ω ↦
+    ⟨stoppedPutPayoff x xbar r σ K c B τ ω, stoppedPutPayoff_nonneg x xbar r σ K c B τ ω⟩
+  let b : ℝ≥0 := ⟨K, hK.le⟩
+  have hlint : ∫⁻ ω, (f ω : ℝ≥0∞) ∂P ≤ (b : ℝ≥0∞) := by
+    calc ∫⁻ ω, (f ω : ℝ≥0∞) ∂P
+        ≤ ∫⁻ _ : Ω, (b : ℝ≥0∞) ∂P :=
+          lintegral_mono fun ω ↦
+            ENNReal.coe_le_coe.mpr (stoppedPutPayoff_le_K x xbar hr hK σ c B τ ω)
+      _ = (b : ℝ≥0∞) := by rw [lintegral_const, measure_univ, mul_one]
+  exact integral_coe_le_of_lintegral_coe_le hlint
 
 /-- Any `ℱ`-stopping time gives a lower bound on `valueFunction`. -/
 lemma valueFunction_ge_expectation {mΩ : MeasurableSpace Ω}

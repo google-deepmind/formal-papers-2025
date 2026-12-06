@@ -45,9 +45,9 @@ stepwise pathwise decomposition under standard Lean axioms.
 * `geoExpDomain`, `IsRegularZeroLocus.continuousOn_geoExp`, `IsRegularZeroLocus.measurable_geoExp`,
   `IsRegularZeroLocus.measurable_normalProj`, `IsRegularZeroLocus.measurable_tangentProj`:
   continuity and Borel measurability of the exponential map and orthogonal projections.
-* `gridStep`, `gridPt`, `gridIndex`, `expEMEulerVec`, `expEMTanVec`, `expEMStep`, `expEMIterate`,
-  `expEMPath`, `auxProcess`: time-grid Exponential Euler--Maruyama scheme and continuous-time
-  interpolation.
+* `gridStep`, `gridPt`, `gridIndex`, `gridRightIndex`, `expEMEulerVec`, `expEMTanVec`, `expEMStep`,
+  `expEMIterate`, `expEMPath`, `expEMPathAlg1`, `auxProcess`: time-grid Exponential
+  Euler--Maruyama scheme and continuous-time interpolations.
 
 ## Source correspondence
 
@@ -58,10 +58,11 @@ stepwise pathwise decomposition under standard Lean axioms.
 
 * Assumption 2 (`main.tex:220`) writes `‖α_s(x)‖` in the displayed formula while the prose and
   proofs assume boundedness of `α_s`, `α_d`, and `α_j`, captured in `HasCoeffBound`.
-* `alg:exp-eu` (`main.tex:253`) writes `(t_m, t_{m+1}]` in the algorithm box while Appendix C
-  (`main.tex:573-577`) evaluates the piecewise-constant path at left endpoints on
-  `[t_k, t_{k+1})`; `expEMPath` follows the Appendix C left-endpoint convention (zero
-  Lebesgue-measure difference).
+* `alg:exp-eu` (`main.tex:253`) outputs the right-endpoint trajectory `x̂(t) = x̂_m` on
+  `((m - 1) δ, m δ]` (`expEMPathAlg1`), whereas Appendix C (`main.tex:573-577`) evaluates the
+  piecewise-constant path at left endpoints on `[m δ, (m + 1) δ)` (`expEMPath`). Both
+  interpolations are formalized and proved to achieve strong convergence order `(1 - ε) / 2` in
+  `Convergence.lean`.
 -/
 
 public section
@@ -547,6 +548,142 @@ theorem gridIndex_of_ge {T : ℝ≥0} {M : ℕ} (hT : 0 < T) (hM : 0 < M) {t : �
 theorem gridIndex_self {T : ℝ≥0} {M : ℕ} (hT : 0 < T) (hM : 0 < M) : gridIndex T M T = M :=
   gridIndex_of_ge hT hM le_rfl
 
+/-- Right-endpoint grid index `m` such that `t ∈ ((m - 1) δ, m δ]` (with `0` at `t = 0` and
+clamped at `M`), or `0` if `T = 0 ∨ M = 0`. -/
+def gridRightIndex (T : ℝ≥0) (M : ℕ) (t : ℝ≥0) : ℕ :=
+  if _ : T = 0 ∨ M = 0 ∨ t = 0 then 0
+  else min (Nat.ceil ((t : ℝ) / ((gridStep T M : ℝ≥0) : ℝ))) M
+
+theorem gridRightIndex_def (T : ℝ≥0) (M : ℕ) (t : ℝ≥0) : gridRightIndex T M t =
+    if _ : T = 0 ∨ M = 0 ∨ t = 0 then 0
+    else min (Nat.ceil ((t : ℝ) / ((gridStep T M : ℝ≥0) : ℝ))) M := by rfl
+
+@[simp] theorem gridRightIndex_zero (T : ℝ≥0) (M : ℕ) : gridRightIndex T M 0 = 0 := by
+  rw [gridRightIndex_def]; split_ifs <;> simp
+
+theorem gridRightIndex_le (T : ℝ≥0) (M : ℕ) (t : ℝ≥0) : gridRightIndex T M t ≤ M := by
+  rw [gridRightIndex_def]; split_ifs; exacts [Nat.zero_le _, min_le_right _ _]
+
+theorem gridRightIndex_eq_of_mem_Ioc {T : ℝ≥0} {M k : ℕ} (hT : 0 < T) (hM : 0 < M) (hk : k < M)
+    {t : ℝ≥0} (ht : t ∈ Set.Ioc (gridPt T M k) (gridPt T M (k + 1))) :
+    gridRightIndex T M t = k + 1 := by
+  have ht_pos : 0 < t := lt_of_le_of_lt zero_le ht.1
+  have hne : ¬ (T = 0 ∨ M = 0 ∨ t = 0) := by
+    rintro (rfl | rfl | rfl) <;> simp_all
+  have hδ : (0 : ℝ) < (gridStep T M : ℝ) := NNReal.coe_pos.2 (gridStep_pos hT hM)
+  have hlo : ↑(k.succ - 1) < (t : ℝ) / (gridStep T M : ℝ) := by
+    have hlt := (lt_div_iff₀ hδ).2 (by simpa [gridPt_def] using NNReal.coe_lt_coe.2 ht.1)
+    simpa using hlt
+  have hhi : (t : ℝ) / (gridStep T M : ℝ) ≤ (k.succ : ℝ) := by
+    have hle := (div_le_iff₀ hδ).2 (by simpa [gridPt_def] using NNReal.coe_le_coe.2 ht.2)
+    simpa [Nat.cast_add, Nat.cast_one] using hle
+  have hceil : Nat.ceil ((t : ℝ) / (gridStep T M : ℝ)) = k + 1 :=
+    (Nat.ceil_eq_iff (Nat.succ_ne_zero k)).2 ⟨hlo, hhi⟩
+  simp [gridRightIndex_def, hne, hceil, hk]
+
+theorem gridRightIndex_of_ge {T : ℝ≥0} {M : ℕ} (hT : 0 < T) (hM : 0 < M) {t : ℝ≥0}
+    (ht : T ≤ t) : gridRightIndex T M t = M := by
+  have ht_pos : 0 < t := lt_of_lt_of_le hT ht
+  have hne : ¬ (T = 0 ∨ M = 0 ∨ t = 0) := by
+    rintro (rfl | rfl | rfl) <;> simp_all
+  have hδ : (0 : ℝ) < (gridStep T M : ℝ) := NNReal.coe_pos.2 (gridStep_pos hT hM)
+  have hle : (M : ℝ) ≤ (t : ℝ) / (gridStep T M : ℝ) := (le_div_iff₀ hδ).2 (by
+    have hM_eq : (M : ℝ) * (gridStep T M : ℝ) = (T : ℝ) := by exact_mod_cast gridPt_self hM.ne'
+    rw [hM_eq]; exact NNReal.coe_le_coe.2 ht)
+  have hceil : M ≤ Nat.ceil ((t : ℝ) / (gridStep T M : ℝ)) :=
+    (Nat.cast_le (α := ℝ)).1 (hle.trans (Nat.le_ceil _))
+  simp [gridRightIndex_def, hne, min_eq_right hceil]
+
+theorem gridRightIndex_self {T : ℝ≥0} {M : ℕ} (hT : 0 < T) (hM : 0 < M) :
+    gridRightIndex T M T = M :=
+  gridRightIndex_of_ge hT hM le_rfl
+
+theorem gridRightIndex_pos_of_pos_of_le {T : ℝ≥0} {M : ℕ} (hT : 0 < T) (hM : 0 < M) {t : ℝ≥0}
+    (ht : 0 < t) : 0 < gridRightIndex T M t := by
+  have hne : ¬ (T = 0 ∨ M = 0 ∨ t = 0) := by
+    rintro (rfl | rfl | rfl) <;> simp_all
+  have hδ : (0 : ℝ) < (gridStep T M : ℝ) := NNReal.coe_pos.2 (gridStep_pos hT hM)
+  have hpos : 0 < Nat.ceil ((t : ℝ) / (gridStep T M : ℝ)) :=
+    Nat.ceil_pos.2 (div_pos (NNReal.coe_pos.2 ht) hδ)
+  simp [gridRightIndex_def, hne, lt_min hpos hM]
+
+theorem gridRightIndex_mem_Ioc_of_pos_of_le {T : ℝ≥0} {M : ℕ} (hT : 0 < T) (hM : 0 < M)
+    {t : ℝ≥0} (ht0 : 0 < t) (htT : t ≤ T) :
+    gridRightIndex T M t - 1 < M ∧
+      t ∈ Set.Ioc (gridPt T M (gridRightIndex T M t - 1))
+        (gridPt T M (gridRightIndex T M t)) := by
+  have hpos := gridRightIndex_pos_of_pos_of_le hT hM ht0
+  have hle := gridRightIndex_le T M t
+  have hlt : gridRightIndex T M t - 1 < M := (Nat.sub_lt hpos zero_lt_one).trans_le hle
+  refine ⟨hlt, ?_⟩
+  have hne : ¬ (T = 0 ∨ M = 0 ∨ t = 0) := by
+    rintro (rfl | rfl | rfl) <;> simp_all
+  have hδ : (0 : ℝ) < (gridStep T M : ℝ) := NNReal.coe_pos.2 (gridStep_pos hT hM)
+  have hceil_le : Nat.ceil ((t : ℝ) / (gridStep T M : ℝ)) ≤ M := by
+    refine Nat.ceil_le.2 ((div_le_iff₀ hδ).2 ?_)
+    have hM_eq : (M : ℝ) * (gridStep T M : ℝ) = (T : ℝ) := by exact_mod_cast gridPt_self hM.ne'
+    rw [hM_eq]; exact NNReal.coe_le_coe.2 htT
+  have hceil_eq : gridRightIndex T M t = Nat.ceil ((t : ℝ) / (gridStep T M : ℝ)) := by
+    simp [gridRightIndex_def, hne, min_eq_left hceil_le]
+  have hceil_ne : Nat.ceil ((t : ℝ) / (gridStep T M : ℝ)) ≠ 0 := by
+    rw [← hceil_eq]; exact hpos.ne'
+  obtain ⟨hlo, hhi⟩ := (Nat.ceil_eq_iff hceil_ne).1 rfl
+  rw [hceil_eq]
+  constructor
+  · rw [← NNReal.coe_lt_coe, gridPt_def, NNReal.coe_mul, NNReal.coe_natCast]
+    exact (lt_div_iff₀ hδ).1 hlo
+  · rw [← NNReal.coe_le_coe, gridPt_def, NNReal.coe_mul, NNReal.coe_natCast]
+    exact (div_le_iff₀ hδ).1 hhi
+
+theorem gridRightIndex_eq_gridIndex_or_succ {T : ℝ≥0} {M : ℕ} (hT : 0 < T) (hM : 0 < M)
+    {t : ℝ≥0} (ht : t ∈ Set.Icc 0 T) :
+    gridRightIndex T M t = gridIndex T M t ∨
+      (gridIndex T M t < M ∧ gridRightIndex T M t = gridIndex T M t + 1) := by
+  rcases eq_or_lt_of_le ht.1 with rfl | ht0
+  · exact Or.inl (by simp)
+  · rcases eq_or_lt_of_le ht.2 with rfl | htT
+    · exact Or.inl (by rw [gridRightIndex_self hT hM, gridIndex_self hT hM])
+    · have hne : ¬ (T = 0 ∨ M = 0) := by rintro (rfl | rfl) <;> simp_all
+      have hδ : (0 : ℝ) < (gridStep T M : ℝ) := NNReal.coe_pos.2 (gridStep_pos hT hM)
+      have hlt_M : (t : ℝ) / (gridStep T M : ℝ) < M := by
+        refine (div_lt_iff₀ hδ).2 ?_
+        have hM_eq : (M : ℝ) * (gridStep T M : ℝ) = (T : ℝ) := by
+          exact_mod_cast gridPt_self hM.ne'
+        rw [hM_eq]; exact NNReal.coe_lt_coe.2 htT
+      have hfl_lt : Nat.floor ((t : ℝ) / (gridStep T M : ℝ)) < M :=
+        Nat.floor_lt (div_nonneg (NNReal.coe_nonneg _) hδ.le) |>.2 hlt_M
+      have hk_eq : gridIndex T M t = Nat.floor ((t : ℝ) / (gridStep T M : ℝ)) := by
+        simp [gridIndex_def, hne, min_eq_left hfl_lt.le]
+      set k := gridIndex T M t
+      have hIco : gridPt T M k ≤ t ∧ t < gridPt T M (k + 1) := by
+        have h1 : (k : ℝ) ≤ (t : ℝ) / (gridStep T M : ℝ) := by
+          rw [hk_eq]; exact Nat.floor_le (div_nonneg (NNReal.coe_nonneg _) hδ.le)
+        have h2 : (t : ℝ) / (gridStep T M : ℝ) < (k : ℝ) + 1 := by
+          rw [hk_eq]; exact Nat.lt_floor_add_one _
+        exact ⟨NNReal.coe_le_coe.1 (by simpa [gridPt_def] using (le_div_iff₀ hδ).1 h1),
+          NNReal.coe_lt_coe.1 (by
+            simpa [gridPt_def, Nat.cast_add, Nat.cast_one] using (div_lt_iff₀ hδ).1 h2)⟩
+      rcases eq_or_lt_of_le hIco.1 with hpt | hgt
+      · have hk_pos : 0 < k := by
+          by_contra hk0
+          have h0 : k = 0 := Nat.eq_zero_of_not_pos hk0
+          rw [h0, gridPt_zero] at hpt
+          exact ht0.ne' hpt.symm
+        have hIoc : t ∈ Set.Ioc (gridPt T M (k - 1)) (gridPt T M (k - 1 + 1)) := by
+          rw [Nat.sub_add_cancel hk_pos]
+          refine ⟨?_, hpt.ge⟩
+          rw [← hpt, ← NNReal.coe_lt_coe, gridPt_def, gridPt_def, NNReal.coe_mul, NNReal.coe_mul,
+            NNReal.coe_natCast, NNReal.coe_natCast]
+          refine mul_lt_mul_of_pos_right ?_ hδ
+          exact_mod_cast Nat.sub_lt hk_pos zero_lt_one
+        have hk1_lt : k - 1 < M := lt_of_le_of_lt (Nat.sub_le _ _) (hk_eq ▸ hfl_lt)
+        have hri := gridRightIndex_eq_of_mem_Ioc hT hM hk1_lt hIoc
+        rw [Nat.sub_add_cancel hk_pos] at hri
+        exact Or.inl hri
+      · have hIoc : t ∈ Set.Ioc (gridPt T M k) (gridPt T M (k + 1)) := ⟨hgt, hIco.2.le⟩
+        exact Or.inr ⟨hk_eq ▸ hfl_lt,
+          gridRightIndex_eq_of_mem_Ioc hT hM (hk_eq ▸ hfl_lt) hIoc⟩
+
 /-- Ambient one-step Euler--Maruyama increment `w_k = δ (α_s(x) + α_d(x)) + ∑_j ΔW_j α_j(x)`. -/
 def expEMEulerVec (αs αd : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin (n + m)))
     (α : Fin d → EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin (n + m))) (δ : ℝ)
@@ -722,6 +859,86 @@ theorem expEMPath_eq_iterate_of_mem_Ico {T : ℝ≥0} {M k : ℕ} (hT : 0 < T) (
 theorem expEMPath_self_eq {T : ℝ≥0} {M : ℕ} (hT : 0 < T) (hM : 0 < M) (ω : Ω) :
     expEMPath h αs α W T M x₀ T ω = expEMIterate h αs α W T M x₀ M ω := by
   rw [expEMPath_def, gridIndex_self hT hM]
+
+/-- Algorithm 1 (`alg:exp-eu`, `main.tex:253`) right-endpoint piecewise-constant Exp-EM
+trajectory: `x₀` at `t = 0` and `x̂_m` on `((m - 1) δ, m δ]` for `1 ≤ m ≤ M`. -/
+def expEMPathAlg1 {Ω : Type*} (h : EuclideanSpace ℝ (Fin (n + m)) → Fin m → ℝ)
+    (αs : EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin (n + m)))
+    (α : Fin d → EuclideanSpace ℝ (Fin (n + m)) → EuclideanSpace ℝ (Fin (n + m)))
+    (W : Fin d → ℝ≥0 → Ω → ℝ) (T : ℝ≥0) (M : ℕ)
+    (x₀ : Ω → EuclideanSpace ℝ (Fin (n + m))) (t : ℝ≥0) (ω : Ω) :
+    EuclideanSpace ℝ (Fin (n + m)) :=
+  expEMIterate h αs α W T M x₀ (gridRightIndex T M t) ω
+
+theorem expEMPathAlg1_def (T : ℝ≥0) (M : ℕ) (t : ℝ≥0) (ω : Ω) :
+    expEMPathAlg1 h αs α W T M x₀ t ω =
+      expEMIterate h αs α W T M x₀ (gridRightIndex T M t) ω := by rfl
+
+theorem expEMPathAlg1_mem_zeroLocus (T : ℝ≥0) (M : ℕ) {ω : Ω} (hx₀ : x₀ ω ∈ zeroLocus h)
+    (t : ℝ≥0) :
+    expEMPathAlg1 h αs α W T M x₀ t ω ∈ zeroLocus h :=
+  expEMIterate_mem_zeroLocus T M hx₀ (gridRightIndex T M t)
+
+theorem expEMPathAlg1_eq_iterate_of_mem_Ioc {T : ℝ≥0} {M k : ℕ} (hT : 0 < T) (hM : 0 < M)
+    (hk : k < M) {t : ℝ≥0} (ht : t ∈ Set.Ioc (gridPt T M k) (gridPt T M (k + 1))) (ω : Ω) :
+    expEMPathAlg1 h αs α W T M x₀ t ω = expEMIterate h αs α W T M x₀ (k + 1) ω := by
+  rw [expEMPathAlg1_def, gridRightIndex_eq_of_mem_Ioc hT hM hk ht]
+
+@[simp] theorem expEMPathAlg1_zero_eq (T : ℝ≥0) (M : ℕ) (ω : Ω) :
+    expEMPathAlg1 h αs α W T M x₀ 0 ω = x₀ ω := by simp [expEMPathAlg1_def]
+
+theorem expEMPathAlg1_self_eq {T : ℝ≥0} {M : ℕ} (hT : 0 < T) (hM : 0 < M) (ω : Ω) :
+    expEMPathAlg1 h αs α W T M x₀ T ω = expEMIterate h αs α W T M x₀ M ω := by
+  rw [expEMPathAlg1_def, gridRightIndex_self hT hM]
+
+/-- One-step geodesic distance bound `‖x̂_{k+1} - x̂_k‖ ≤ 2 C δ + C ∑_j |ΔW_j|` under
+`HasCoeffBound`. -/
+theorem norm_expEMIterate_succ_sub_le {C : ℝ}
+    (hC : HasCoeffBound h αs (stratToItoDrift α) α C) (T : ℝ≥0) (M : ℕ)
+    {ω : Ω} (hx₀ : x₀ ω ∈ zeroLocus h) (k : ℕ) :
+    ‖expEMIterate h αs α W T M x₀ (k + 1) ω - expEMIterate h αs α W T M x₀ k ω‖ ≤
+      2 * C * (gridStep T M : ℝ) +
+        C * ∑ j : Fin d, |W j (gridPt T M (k + 1)) ω - W j (gridPt T M k) ω| := by
+  set xk := expEMIterate h αs α W T M x₀ k ω
+  set ΔW : Fin d → ℝ := fun j ↦ W j (gridPt T M (k + 1)) ω - W j (gridPt T M k) ω
+  have hxk : xk ∈ zeroLocus h := expEMIterate_mem_zeroLocus T M hx₀ k
+  have hstep : ‖expEMIterate h αs α W T M x₀ (k + 1) ω - xk‖ ≤
+      ‖expEMTanVec h αs (stratToItoDrift α) α (gridStep T M : ℝ) ΔW xk‖ := by
+    rw [expEMIterate_succ, expEMStep_def, ← dist_eq_norm]
+    exact dist_geoExp_le h xk _
+  have htan : ‖expEMTanVec h αs (stratToItoDrift α) α (gridStep T M : ℝ) ΔW xk‖ ≤
+      ‖expEMEulerVec αs (stratToItoDrift α) α (gridStep T M : ℝ) ΔW xk‖ :=
+    norm_tangentProj_le h xk _
+  have hδ : (0 : ℝ) ≤ (gridStep T M : ℝ) := NNReal.coe_nonneg _
+  have heul : ‖expEMEulerVec αs (stratToItoDrift α) α (gridStep T M : ℝ) ΔW xk‖ ≤
+      2 * C * (gridStep T M : ℝ) + C * ∑ j : Fin d, |ΔW j| := by
+    rw [expEMEulerVec_apply]
+    have h1 : ‖(gridStep T M : ℝ) • (αs xk + stratToItoDrift α xk)‖ ≤
+        2 * C * (gridStep T M : ℝ) := by
+      rw [norm_smul, Real.norm_of_nonneg hδ]
+      have hsum : ‖αs xk + stratToItoDrift α xk‖ ≤ 2 * C :=
+        (norm_add_le _ _).trans (by linarith [hC.norm_αs_le hxk, hC.norm_αd_le hxk])
+      nlinarith
+    have h2 : ‖∑ j : Fin d, ΔW j • α j xk‖ ≤ C * ∑ j : Fin d, |ΔW j| := by
+      refine (norm_sum_le _ _).trans ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_le_sum fun j _ ↦ ?_
+      rw [norm_smul, Real.norm_eq_abs, mul_comm C]
+      exact mul_le_mul_of_nonneg_left (hC.norm_α_le hxk j) (abs_nonneg _)
+    exact (norm_add_le _ _).trans (add_le_add h1 h2)
+  exact hstep.trans (htan.trans heul)
+
+/-- Pointwise comparison between Algorithm 1 (`expEMPathAlg1`) and Appendix C (`expEMPath`): on
+`[0, T]`, either they coincide or `expEMPathAlg1` is one step ahead `x̂_{k+1} - x̂_k`. -/
+theorem expEMPathAlg1_sub_expEMPath_eq_zero_or_succ {T : ℝ≥0} {M : ℕ} (hT : 0 < T) (hM : 0 < M)
+    {t : ℝ≥0} (ht : t ∈ Set.Icc 0 T) (ω : Ω) :
+    expEMPathAlg1 h αs α W T M x₀ t ω = expEMPath h αs α W T M x₀ t ω ∨
+      ∃ k < M, expEMPathAlg1 h αs α W T M x₀ t ω = expEMIterate h αs α W T M x₀ (k + 1) ω ∧
+        expEMPath h αs α W T M x₀ t ω = expEMIterate h αs α W T M x₀ k ω := by
+  rcases gridRightIndex_eq_gridIndex_or_succ hT hM ht with heq | ⟨hk, hsucc⟩
+  · exact Or.inl (by simp only [expEMPathAlg1_def, expEMPath_def, heq])
+  · exact Or.inr ⟨gridIndex T M t, hk,
+      by simp only [expEMPathAlg1_def, hsucc], by simp only [expEMPath_def]⟩
 end TimeGridAndExpEM
 
 /-! ### 5. Auxiliary continuous interpolation `auxProcess` (`x_δ`) -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Babu G. V. R., Alemayehu Negash, Sandhya M.
    L., Meaza Bogale, "Common Fixed Points via Rational φ-Contractive Conditions in Orbitally
-   Complete Metric Spaces", arXiv:2509.06960, https://arxiv.org/abs/2509.06960. Original paper
+   Complete Metric Spaces", arXiv:2509.06960v1, https://arxiv.org/abs/2509.06960. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,16 +45,16 @@ all proved under standard Lean axioms.
 
 ## Source correspondence
 
-- Source: `Orbitally_complete_metric_spaces.tex` (`arXiv:2509.06960`)
-- Section 2, Example 1.4 & Observation (lines 125–132): `Ex14Space`–`ex14_no_common_fixed_point`
-- Section 4 (`COROLLARIES AND EXAMPLES`): `\label{cor:3.1}` (`corollary_3_1_cauchy`,
-  `corollary_3_1`), `\label{rem:3.2}` (`Ex32Space`–`ex32_not_linear_contractive`), `\label{ex:3.3}`
-  (`Ex33Space`–`ex33_unique_common_fixed_point`), `\label{ex:3.4}`
-  (`Ex34Space`–`ex34_unique_common_fixed_point`), `\label{ex:3.5}`
-  (`ex35A`–`ex35_unique_common_fixed_point`), `\label{ex:3.6}`
-  (`ex36A`–`ex36_no_common_fixed_point`), `\label{ex:3.7}`
-  (`Ex37Space`–`ex37_no_common_fixed_point`), `\label{note:3.8}` (`isRationalPhiContractiveProd`,
-  `isRationalPhiContractive`), `\label{note:3.9}` (`isRationalPhiContractive_of_linear_rational`)
+- Source: `Orbitally_complete_metric_spaces.tex` (`arXiv:2509.06960v1`)
+- Section 2, Example 2.4 & Observation (lines 125–132): `Ex14Space`–`ex14_no_common_fixed_point`
+- Section 4 (`COROLLARIES AND EXAMPLES`): Corollary 4.1 (`corollary_3_1_cauchy`,
+  `corollary_3_1`), Remark 4.2 & Example 4.3 (`Ex32Space`–`ex32_not_linear_contractive`),
+  Example 4.4 (`Ex33Space`–`ex33_unique_common_fixed_point`), Example 4.5
+  (`Ex34Space`–`ex34_unique_common_fixed_point`), Example 4.6
+  (`ex35A`–`ex35_unique_common_fixed_point`), Example 4.7
+  (`ex36A`–`ex36_no_common_fixed_point`), Example 4.8
+  (`Ex37Space`–`ex37_no_common_fixed_point`), Note 4.9 (`isRationalPhiContractiveProd`,
+  `isRationalPhiContractive`), Note 4.10 (`isRationalPhiContractive_of_linear_rational`)
 -/
 
 namespace Papers.arxiv_2509_06960
@@ -232,24 +232,25 @@ end Corollary31
 section Example14
 
 /-- Carrier space $X = \{0, 1\} \subset \mathbb{R}$ for Example 1.4. -/
-abbrev Ex14Space := ({0, 1} : Set ℝ)
+@[nolint defsWithUnderscore] abbrev Ex14Space := ({0, 1} : Set ℝ)
 
 /-- Selfmap $A$ on $\{0, 1\}$ exchanging $0$ and $1$. -/
-@[expose] noncomputable def ex14A (x : Ex14Space) : Ex14Space :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex14A (x : Ex14Space) : Ex14Space :=
   if x.1 = 0 then ⟨1, by simp⟩ else ⟨0, by simp⟩
 @[simp] lemma ex14A_apply (x : Ex14Space) :
     ex14A x = if x.1 = 0 then ⟨1, by simp⟩ else ⟨0, by simp⟩ := rfl
 
 /-- Selfmap $S = A$ on $\{0, 1\}$. -/
-@[expose] noncomputable def ex14S (x : Ex14Space) : Ex14Space := ex14A x
+@[expose, nolint defsWithUnderscore]
+noncomputable def ex14S (x : Ex14Space) : Ex14Space := ex14A x
 @[simp] lemma ex14S_apply (x : Ex14Space) : ex14S x = ex14A x := rfl
 
 /-- Identity selfmap $T = \mathrm{id}$ on $\{0, 1\}$. -/
-@[expose] def ex14T (x : Ex14Space) : Ex14Space := x
+@[expose, nolint defsWithUnderscore] def ex14T (x : Ex14Space) : Ex14Space := x
 @[simp] lemma ex14T_apply (x : Ex14Space) : ex14T x = x := rfl
 
 /-- Explicit period-$4$ orbit sequence $(0, 0, 1, 1, 0, 0, \dots)$ starting at $0$. -/
-@[expose] def ex14Orbit (n : ℕ) : Ex14Space :=
+@[expose, nolint defsWithUnderscore] def ex14Orbit (n : ℕ) : Ex14Space :=
   if n % 4 < 2 then ⟨0, by simp⟩ else ⟨1, by simp⟩
 @[simp] lemma ex14Orbit_apply (n : ℕ) :
     ex14Orbit n = if n % 4 < 2 then ⟨0, by simp⟩ else ⟨1, by simp⟩ := rfl
@@ -288,24 +289,26 @@ end Example14
 section Remark32
 
 /-- Carrier space $X = [0, \infty)$ for the example following Remark 3.2. -/
-abbrev Ex32Space := Set.Ici (0 : ℝ)
+@[nolint defsWithUnderscore] abbrev Ex32Space := Set.Ici (0 : ℝ)
 
 /-- Selfmap $S(x) = x / (1 + x)$ on $[0, \infty)$. -/
-@[expose] noncomputable def ex32S (x : Ex32Space) : Ex32Space :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex32S (x : Ex32Space) : Ex32Space :=
   ⟨x.1 / (1 + x.1), div_nonneg x.2 (by have : 0 ≤ x.1 := x.2; linarith)⟩
 @[simp] lemma ex32S_apply (x : Ex32Space) :
     ex32S x = ⟨x.1 / (1 + x.1), div_nonneg x.2 (by have : 0 ≤ x.1 := x.2; linarith)⟩ := rfl
 
 /-- Selfmap $T = S$ on $[0, \infty)$. -/
-@[expose] noncomputable def ex32T (x : Ex32Space) : Ex32Space := ex32S x
+@[expose, nolint defsWithUnderscore]
+noncomputable def ex32T (x : Ex32Space) : Ex32Space := ex32S x
 @[simp] lemma ex32T_apply (x : Ex32Space) : ex32T x = ex32S x := rfl
 
 /-- Identity selfmap $A = \mathrm{id}$ on $[0, \infty)$. -/
-@[expose] def ex32A (x : Ex32Space) : Ex32Space := x
+@[expose, nolint defsWithUnderscore] def ex32A (x : Ex32Space) : Ex32Space := x
 @[simp] lemma ex32A_apply (x : Ex32Space) : ex32A x = x := rfl
 
 /-- Explicit orbit sequence $x_n = x_0 / (1 + n x_0)$ on $[0, \infty)$. -/
-@[expose] noncomputable def ex32Orbit (x₀ : Ex32Space) (n : ℕ) : Ex32Space :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def ex32Orbit (x₀ : Ex32Space) (n : ℕ) : Ex32Space :=
   ⟨x₀.1 / (1 + (n : ℝ) * x₀.1), div_nonneg x₀.2 (by have : 0 ≤ x₀.1 := x₀.2; positivity)⟩
 @[simp] lemma ex32Orbit_apply (x₀ : Ex32Space) (n : ℕ) :
     ex32Orbit x₀ n =
@@ -413,10 +416,10 @@ end Remark32
 section Example33
 
 /-- Carrier space $X = (0, 1]$ for Examples 3.3, 3.5, and 3.6. -/
-noncomputable abbrev Ex33Space := Set.Ioc (0 : ℝ) 1
+@[nolint defsWithUnderscore] noncomputable abbrev Ex33Space := Set.Ioc (0 : ℝ) 1
 
 /-- Selfmap $A$ on $(0, 1]$ in Example 3.3. -/
-@[expose] noncomputable def ex33A (x : Ex33Space) : Ex33Space :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex33A (x : Ex33Space) : Ex33Space :=
   if h : x.1 ≤ 1 / 3 then ⟨1 - 2 * x.1, ⟨by linarith, by have := x.2.1; linarith⟩⟩
   else ⟨1 / 6, ⟨by norm_num, by norm_num⟩⟩
 @[simp] lemma ex33A_apply (x : Ex33Space) :
@@ -434,7 +437,7 @@ private lemma ex33A_fix_eq_third {u : Ex33Space} (h : (ex33A u).1 = u.1) : u.1 =
     [rw [ex33A_val_of_le hu] at h; rw [ex33A_val_of_gt hu] at h] <;> linarith
 
 /-- Selfmap $S$ on $(0, 1]$ in Example 3.3. -/
-@[expose] noncomputable def ex33S (x : Ex33Space) : Ex33Space :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex33S (x : Ex33Space) : Ex33Space :=
   if x.1 ≤ 1 / 3 then x else if x.1 < 1 then ⟨1 / 3, ⟨by norm_num, by norm_num⟩⟩
   else ⟨3 / 8, ⟨by norm_num, by norm_num⟩⟩
 @[simp] lemma ex33S_apply (x : Ex33Space) :
@@ -447,7 +450,7 @@ private lemma ex33S_val_of_gt {x : Ex33Space} (h : ¬ x.1 ≤ 1 / 3) :
   rw [ex33S_apply, ite_eq_right_iff.mpr (fun hy ↦ (h hy).elim)]; split_ifs <;> rfl
 
 /-- Selfmap $T$ on $(0, 1]$ in Example 3.3. -/
-@[expose] noncomputable def ex33T (x : Ex33Space) : Ex33Space :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex33T (x : Ex33Space) : Ex33Space :=
   if x.1 ≤ 1 / 3 then x else if x.1 < 1 then ⟨1 / 3, ⟨by norm_num, by norm_num⟩⟩
   else ⟨5 / 12, ⟨by norm_num, by norm_num⟩⟩
 @[simp] lemma ex33T_apply (x : Ex33Space) :
@@ -676,10 +679,10 @@ end Example33
 section Example34
 
 /-- Carrier space $X = (0, 2]$ for Example 3.4. -/
-abbrev Ex34Space := Set.Ioc (0 : ℝ) 2
+@[nolint defsWithUnderscore] abbrev Ex34Space := Set.Ioc (0 : ℝ) 2
 
 /-- Selfmap $A$ on $(0, 2]$ in Example 3.4. -/
-@[expose] noncomputable def ex34A (x : Ex34Space) : Ex34Space :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex34A (x : Ex34Space) : Ex34Space :=
   if h : 1 / 2 < x.1 ∧ x.1 ≤ 1 then ⟨2 * x.1 - 1, ⟨by linarith [h.1], by linarith [h.2]⟩⟩
   else ⟨2, ⟨by norm_num, le_rfl⟩⟩
 @[simp] lemma ex34A_apply (x : Ex34Space) :
@@ -691,13 +694,13 @@ private lemma ex34A_val_of_not_mem {x : Ex34Space} (h : ¬ (1 / 2 < x.1 ∧ x.1 
     (ex34A x).1 = 2 := by rw [ex34A_apply]; split_ifs; rfl
 
 /-- Selfmap $S$ on $(0, 2]$ in Example 3.4. -/
-@[expose] noncomputable def ex34S (x : Ex34Space) : Ex34Space :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex34S (x : Ex34Space) : Ex34Space :=
   if 1 / 2 < x.1 ∧ x.1 ≤ 1 then x else ⟨3 / 2, ⟨by norm_num, by norm_num⟩⟩
 @[simp] lemma ex34S_apply (x : Ex34Space) :
     ex34S x = if 1 / 2 < x.1 ∧ x.1 ≤ 1 then x else ⟨3 / 2, ⟨by norm_num, by norm_num⟩⟩ := rfl
 
 /-- Selfmap $T$ on $(0, 2]$ in Example 3.4. -/
-@[expose] noncomputable def ex34T (x : Ex34Space) : Ex34Space :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex34T (x : Ex34Space) : Ex34Space :=
   if 1 / 2 < x.1 ∧ x.1 ≤ 1 then x else ⟨5 / 4, ⟨by norm_num, by norm_num⟩⟩
 @[simp] lemma ex34T_apply (x : Ex34Space) :
     ex34T x = if 1 / 2 < x.1 ∧ x.1 ≤ 1 then x else ⟨5 / 4, ⟨by norm_num, by norm_num⟩⟩ := rfl
@@ -711,7 +714,8 @@ private lemma ex34_orbit_bounds {x₀ : Ex34Space} (hx₀ : x₀.1 ∈ Ioo (1 / 
     linarith [hpos]
 
 /-- Explicit orbit sequence $x_n = 1 - (1 - x_0) / 2^n$ for $x_0 \in (1/2, 1)$ in Example 3.4. -/
-@[expose] noncomputable def ex34Orbit (x₀ : Ex34Space) (hx₀ : x₀.1 ∈ Ioo (1 / 2 : ℝ) 1) (n : ℕ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def ex34Orbit (x₀ : Ex34Space) (hx₀ : x₀.1 ∈ Ioo (1 / 2 : ℝ) 1) (n : ℕ) :
     Ex34Space :=
   ⟨1 - (1 - x₀.1) / (2 : ℝ) ^ n,
     ⟨by linarith [(ex34_orbit_bounds hx₀ n).1], by linarith [(ex34_orbit_bounds hx₀ n).2]⟩⟩
@@ -914,14 +918,15 @@ end Example34
 section Example35
 
 /-- Selfmap $A$ on $(0, 1]$ in Example 3.5 (identical to Example 3.3). -/
-@[expose] noncomputable def ex35A (x : Ex33Space) : Ex33Space := ex33A x
+@[expose, nolint defsWithUnderscore]
+noncomputable def ex35A (x : Ex33Space) : Ex33Space := ex33A x
 @[simp] lemma ex35A_apply (x : Ex33Space) : ex35A x = ex33A x := rfl
 private lemma ex35_inv_pos (n : ℕ) : 0 < 1 / (24 * ((n : ℝ) + 1)) := by positivity
 private lemma ex35_inv_le (n : ℕ) : 1 / (24 * ((n : ℝ) + 1)) ≤ 1 / 24 :=
   one_div_le_one_div_of_le (by norm_num) (by linarith [Nat.cast_nonneg (α := ℝ) n])
 
 /-- Sequence of selfmaps $S_n$ on $(0, 1]$ ($n \in \mathbb{N}$ indexing $n + 1 \ge 1$). -/
-@[expose] noncomputable def ex35S (n : ℕ) (x : Ex33Space) : Ex33Space :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex35S (n : ℕ) (x : Ex33Space) : Ex33Space :=
   if x.1 ≤ 1 / 3 then x else if x.1 < 1 then ⟨1 / 3, ⟨by norm_num, by norm_num⟩⟩
   else ⟨5 / 12 - 1 / (24 * ((n : ℝ) + 1)),
     ⟨by have := ex35_inv_le n; linarith, by have := ex35_inv_pos n; linarith⟩⟩
@@ -1047,7 +1052,7 @@ end Example35
 section Example36
 
 /-- Selfmap $A$ on $(0, 1]$ in Example 3.6. -/
-@[expose] noncomputable def ex36A (x : Ex33Space) : Ex33Space :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex36A (x : Ex33Space) : Ex33Space :=
   if h : x.1 < 1 / 3 then ⟨1 - 2 * x.1, ⟨by linarith, by have := x.2.1; linarith⟩⟩
   else ⟨1 / 6, ⟨by norm_num, by norm_num⟩⟩
 @[simp] lemma ex36A_apply (x : Ex33Space) :
@@ -1059,21 +1064,21 @@ private lemma ex36A_val_of_ge {x : Ex33Space} (h : ¬ x.1 < 1 / 3) : (ex36A x).1
   rw [ex36A_apply]; split_ifs; rfl
 
 /-- Selfmap $S$ on $(0, 1]$ in Example 3.6. -/
-@[expose] noncomputable def ex36S (x : Ex33Space) : Ex33Space :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex36S (x : Ex33Space) : Ex33Space :=
   if x.1 ≤ 1 / 3 then x else ⟨1 / 3, ⟨by norm_num, by norm_num⟩⟩
 @[simp] lemma ex36S_apply (x : Ex33Space) :
     ex36S x = if x.1 ≤ 1 / 3 then x else ⟨1 / 3, ⟨by norm_num, by norm_num⟩⟩ := rfl
 private lemma ex36S_val_of_le {x : Ex33Space} (h : x.1 ≤ 1 / 3) : (ex36S x).1 = x.1 := by
-  rw [ex36S_apply, ite_eq_left_iff.mpr (fun hn ↦ (hn h).elim)]
+  rw [ex36S_apply, ite_eq_left_iff.mpr fun hn ↦ (hn h).elim]
 private lemma ex36S_val_of_gt {x : Ex33Space} (h : ¬ x.1 ≤ 1 / 3) : (ex36S x).1 = 1 / 3 := by
-  rw [ex36S_apply, ite_eq_right_iff.mpr (fun hy ↦ (h hy).elim)]
+  rw [ex36S_apply, ite_eq_right_iff.mpr fun hy ↦ (h hy).elim]
 private lemma ex36S_val_of_ge_third {x : Ex33Space} (h : ¬ x.1 < 1 / 3) : (ex36S x).1 = 1 / 3 := by
   by_cases hle : x.1 ≤ 1 / 3
   · rw [ex36S_val_of_le hle]; exact le_antisymm hle (not_lt.mp h)
   · exact ex36S_val_of_gt hle
 
 /-- Selfmap $T = S$ on $(0, 1]$ in Example 3.6. -/
-@[expose] noncomputable def ex36T (x : Ex33Space) : Ex33Space := ex36S x
+@[expose, nolint defsWithUnderscore] noncomputable def ex36T (x : Ex33Space) : Ex33Space := ex36S x
 @[simp] lemma ex36T_apply (x : Ex33Space) : ex36T x = ex36S x := rfl
 
 /-- In Example 3.6, $S, T, A$ satisfy the full rational $\varphi$-contractive condition with
@@ -1160,36 +1165,42 @@ theorem ex36_not_reciprocalContinuous_AS : ¬ IsReciprocalContinuous ex36A ex36S
     exact congrArg ex36A (by ext; exact (ex36S_val_of_le (le_of_lt (hlt n))).symm)
   have hval := congrArg Subtype.val (tendsto_nhds_unique hAS' hA); norm_num at hval
 
-/-- In Example 3.6, $(0, 1]$ is $(S, T, A)$-orbitally complete at every $x_0 \in (0, 1]$. -/
-theorem ex36_isSTAOrbitallyComplete {x₀ : Ex33Space} {x : ℕ → Ex33Space}
-    (hx : IsSTAOrbit ex36S ex36T ex36A x₀ x) : IsSTAOrbitallyComplete ex36S ex36T ex36A x₀ x := by
-  let third : Ex33Space := ⟨1 / 3, ⟨by norm_num, by norm_num⟩⟩
-  have hstep1 : ex36A (x 1) = third ∨ (x₀.1 = 1 / 6 ∧ ex36A (x 1) = x₀) := by
-    have h0 := congrArg Subtype.val (hx.apply_two_mul_add_one 0)
-    simp only [mul_zero, zero_add, (isSTAOrbit_iff.mp hx).1] at h0
-    by_cases hx0 : x₀.1 ≤ 1 / 3
-    · rw [ex36S_val_of_le hx0] at h0
-      by_cases hx1 : (x 1).1 < 1 / 3
-      · rw [ex36A_val_of_lt hx1] at h0
-        right; exact ⟨by linarith, by ext; rw [ex36A_val_of_lt hx1]; exact h0⟩
-      · rw [ex36A_val_of_ge hx1] at h0
-        right; exact ⟨h0.symm, by ext; rw [ex36A_val_of_ge hx1]; exact h0⟩
-    · rw [ex36S_val_of_gt hx0] at h0; left; ext; exact h0
-  refine isSTAOrbitallyComplete_of_step_fix hx third
-    (by ext; simp [third]) (by ext; simp [third]) (fun z hz ↦ ?_) ?_
-  · have hzv := congrArg Subtype.val hz
-    by_cases hlt : z.1 < 1 / 3
-    · rw [ex36A_val_of_lt hlt] at hzv
-      ext; change 1 - 2 * z.1 = 1 / 3 at hzv; dsimp [third]; linarith
-    · rw [ex36A_val_of_ge hlt] at hzv; change (1 / 6 : ℝ) = 1 / 3 at hzv; norm_num at hzv
-  · have h2eq := congrArg Subtype.val (hx.apply_two_mul_add_two 0)
-    simp only [mul_zero, zero_add, ex36T_apply] at h2eq
-    have hx1gt : ¬ ((x 1).1 < 1 / 3) := by
-      rcases hstep1 with h1 | ⟨_, h1⟩ <;> intro hlt
-      · have h1v := congrArg Subtype.val h1; rw [ex36A_val_of_lt hlt] at h1v
-        change 1 - 2 * (x 1).1 = 1 / 3 at h1v; linarith
-      · have h1v := congrArg Subtype.val h1; rw [ex36A_val_of_lt hlt] at h1v; linarith [x₀.2.1]
-    ext; rw [h2eq, ex36S_val_of_ge_third hx1gt]
+/-- In Example 3.6, no $(S, T, A)$-orbit exists for any starting point $x_0 \in (0, 1]$
+because $1/3 \notin \mathrm{range}(A)$. -/
+theorem ex36_not_exists_isSTAOrbit :
+    ¬ ∃ (x₀ : Ex33Space) (x : ℕ → Ex33Space), IsSTAOrbit ex36S ex36T ex36A x₀ x := by
+  rintro ⟨x₀, x, hx⟩
+  have hA_ne : ∀ z : Ex33Space, (ex36A z).1 ≠ 1 / 3 := fun z ↦ by
+    by_cases hz : z.1 < 1 / 3 <;> [rw [ex36A_val_of_lt hz]; rw [ex36A_val_of_ge hz]] <;> linarith
+  have h1 := congrArg Subtype.val (hx.apply_two_mul_add_one 0)
+  have h2 := congrArg Subtype.val (hx.apply_two_mul_add_two 0)
+  simp only [mul_zero, zero_add, ex36T_apply, (isSTAOrbit_iff.mp hx).1] at h1 h2
+  by_cases hx0 : x₀.1 ≤ 1 / 3
+  · rw [ex36S_val_of_le hx0] at h1
+    have hx1 : ¬ ((x 1).1 < 1 / 3) := fun hlt ↦ by rw [ex36A_val_of_lt hlt] at h1; linarith
+    rw [ex36S_val_of_ge_third hx1] at h2; exact hA_ne (x 2) h2
+  · rw [ex36S_val_of_gt hx0] at h1; exact hA_ne (x 1) h1
+
+/-- In Example 3.6, no $(S, T, A)$-orbit exists (so `IsSTAOrbitallyComplete ex36S ex36T ex36A x₀ x`
+never holds), while every Cauchy sequence taking values in `staOrbitSet ex36A x` converges in
+$(0, 1]$ because `range ex36A ⊆ [1/6, 1]`. -/
+theorem ex36_isSTAOrbitallyComplete :
+    (∀ (x₀ : Ex33Space) (x : ℕ → Ex33Space),
+      ¬ IsSTAOrbitallyComplete ex36S ex36T ex36A x₀ x) ∧
+    (∀ (x c : ℕ → Ex33Space), (∀ n : ℕ, c n ∈ staOrbitSet ex36A x) → CauchySeq c →
+      ∃ l : Ex33Space, Tendsto c atTop (nhds l)) := by
+  refine ⟨fun x₀ x h ↦ ex36_not_exists_isSTAOrbit ⟨x₀, x, (isSTAOrbitallyComplete_iff.mp h).1⟩,
+    fun x c hc hcauchy ↦ ?_⟩
+  have hmem : ∀ n : ℕ, (c n).1 ∈ Set.Icc (1 / 6 : ℝ) 1 := fun n ↦ by
+    obtain ⟨k, hk⟩ := mem_staOrbitSet.mp (hc n); rw [← hk]
+    by_cases hlt : (x (k + 1)).1 < 1 / 3
+    · rw [ex36A_val_of_lt hlt]; exact ⟨by linarith, by linarith [(x (k + 1)).2.1]⟩
+    · rw [ex36A_val_of_ge hlt]; norm_num
+  have hc_real : CauchySeq (fun n ↦ (c n).1) := Metric.cauchySeq_iff.mpr fun ε hε ↦ by
+    simpa [Subtype.dist_eq] using Metric.cauchySeq_iff.mp hcauchy ε hε
+  obtain ⟨l₀, hl₀⟩ := cauchySeq_tendsto_of_complete hc_real
+  have hl₀_mem := isClosed_Icc.mem_of_tendsto hl₀ (Eventually.of_forall hmem)
+  exact ⟨⟨l₀, ⟨by linarith [hl₀_mem.1], hl₀_mem.2⟩⟩, tendsto_subtype_rng.mpr hl₀⟩
 
 /-- In Example 3.6, the maps $S, T, A$ have no common fixed point. -/
 theorem ex36_no_common_fixed_point :
@@ -1202,10 +1213,10 @@ end Example36
 section Example37
 
 /-- Carrier space $X = [0, 1/2]$ for Example 3.7. -/
-noncomputable abbrev Ex37Space := Set.Icc (0 : ℝ) (1 / 2)
+@[nolint defsWithUnderscore] noncomputable abbrev Ex37Space := Set.Icc (0 : ℝ) (1 / 2)
 
 /-- Selfmap $A$ on $[0, 1/2]$ in Example 3.7. -/
-@[expose] noncomputable def ex37A (x : Ex37Space) : Ex37Space :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex37A (x : Ex37Space) : Ex37Space :=
   if x.1 ≤ 1 / 3 then ⟨0, ⟨le_rfl, by norm_num⟩⟩ else x
 @[simp] lemma ex37A_apply (x : Ex37Space) :
     ex37A x = if x.1 ≤ 1 / 3 then ⟨0, ⟨le_rfl, by norm_num⟩⟩ else x := rfl
@@ -1215,7 +1226,7 @@ private lemma ex37A_val_of_gt {x : Ex37Space} (h : ¬ x.1 ≤ 1 / 3) : (ex37A x)
   rw [ex37A_apply, ite_eq_right_iff.mpr (fun hy ↦ (h hy).elim)]
 
 /-- Selfmap $S$ on $[0, 1/2]$ in Example 3.7. -/
-@[expose] noncomputable def ex37S (x : Ex37Space) : Ex37Space :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex37S (x : Ex37Space) : Ex37Space :=
   if x.1 < 1 / 3 then ⟨1 / 2, ⟨by norm_num, le_rfl⟩⟩
   else ⟨1 / 2 - (1 / 2) * x.1, ⟨by have := x.2.2; linarith, by have := x.2.1; linarith⟩⟩
 @[simp] lemma ex37S_apply (x : Ex37Space) :
@@ -1228,7 +1239,7 @@ private lemma ex37S_val_of_ge {x : Ex37Space} (h : ¬ x.1 < 1 / 3) :
   rw [ex37S_apply, ite_eq_right_iff.mpr (fun hy ↦ (h hy).elim)]
 
 /-- Selfmap $T = S$ on $[0, 1/2]$ in Example 3.7. -/
-@[expose] noncomputable def ex37T (x : Ex37Space) : Ex37Space := ex37S x
+@[expose, nolint defsWithUnderscore] noncomputable def ex37T (x : Ex37Space) : Ex37Space := ex37S x
 @[simp] lemma ex37T_apply (x : Ex37Space) : ex37T x = ex37S x := rfl
 
 /-- In Example 3.7, the contractive inequality holds with $\varphi(t) = \frac{1}{2} t$ whenever
@@ -1362,11 +1373,41 @@ theorem ex37_not_compatibleTypeA_AS : ¬ IsCompatibleTypeA ex37A ex37S := by
       ex37S_val_of_ge hnot, ex37WitnessSeq_val, abs_of_nonpos (by linarith)]; ring
   rw [hval] at h1; have := ex37WitnessSeq_elim h1; norm_num at this
 
-/-- In Example 3.7, $[0, 1/2]$ is $(S, T, A)$-orbitally complete at every $x_0 \in [0, 1/2]$. -/
-theorem ex37_isSTAOrbitallyComplete {x₀ : Ex37Space} {x : ℕ → Ex37Space}
-    (hx : IsSTAOrbit ex37S ex37T ex37A x₀ x) : IsSTAOrbitallyComplete ex37S ex37T ex37A x₀ x := by
+/-- In Example 3.7, no $(S, T, A)$-orbit exists for any starting point $x_0 \in [0, 1/2]$
+because $1/4 \notin \mathrm{range}(A)$ blocks the second orbit step. -/
+theorem ex37_not_exists_isSTAOrbit :
+    ¬ ∃ (x₀ : Ex37Space) (x : ℕ → Ex37Space), IsSTAOrbit ex37S ex37T ex37A x₀ x := by
+  rintro ⟨x₀, x, hx⟩
+  have h1 := congrArg Subtype.val (hx.apply_two_mul_add_one 0)
+  have h2 := congrArg Subtype.val (hx.apply_two_mul_add_two 0)
+  simp only [mul_zero, zero_add, ex37T_apply, (isSTAOrbit_iff.mp hx).1] at h1 h2
+  have hS_ge : ∀ z : Ex37Space, 1 / 4 ≤ (ex37S z).1 := fun z ↦ by
+    by_cases hz : z.1 < 1 / 3
+    · rw [ex37S_val_of_lt hz]; norm_num
+    · rw [ex37S_val_of_ge hz]; linarith [z.2.2]
+  have hx1_gt : ¬ ((x 1).1 ≤ 1 / 3) := fun hle ↦ by
+    rw [ex37A_val_of_le hle] at h1; linarith [hS_ge x₀]
+  rw [ex37A_val_of_gt hx1_gt] at h1
+  have hx0_lt : x₀.1 < 1 / 3 := by
+    by_contra hge; rw [ex37S_val_of_ge hge] at h1
+    linarith [not_le.mp hx1_gt, show 0 ≤ x₀.1 from x₀.2.1]
+  rw [ex37S_val_of_lt hx0_lt] at h1
+  rw [ex37S_val_of_ge (by linarith), h1] at h2
+  by_cases hx2 : (x 2).1 ≤ 1 / 3
+  · rw [ex37A_val_of_le hx2] at h2; norm_num at h2
+  · rw [ex37A_val_of_gt hx2] at h2; linarith [not_le.mp hx2]
+
+/-- In Example 3.7, no $(S, T, A)$-orbit exists (so `IsSTAOrbitallyComplete ex37S ex37T ex37A x₀ x`
+never holds), while $[0, 1/2]$ is complete so every Cauchy sequence in `staOrbitSet ex37A x`
+converges in $[0, 1/2]$. -/
+theorem ex37_isSTAOrbitallyComplete :
+    (∀ (x₀ : Ex37Space) (x : ℕ → Ex37Space),
+      ¬ IsSTAOrbitallyComplete ex37S ex37T ex37A x₀ x) ∧
+    (∀ (x c : ℕ → Ex37Space), (∀ n : ℕ, c n ∈ staOrbitSet ex37A x) → CauchySeq c →
+      ∃ l : Ex37Space, Tendsto c atTop (nhds l)) := by
   have : CompleteSpace Ex37Space := isClosed_Icc.completeSpace_coe
-  rw [isSTAOrbitallyComplete_iff]; exact ⟨hx, fun _ _ hc ↦ cauchySeq_tendsto_of_complete hc⟩
+  exact ⟨fun x₀ x h ↦ ex37_not_exists_isSTAOrbit ⟨x₀, x, (isSTAOrbitallyComplete_iff.mp h).1⟩,
+    fun _ _ _ hc ↦ cauchySeq_tendsto_of_complete hc⟩
 
 /-- In Example 3.7, the maps $S, T, A$ have no common fixed point. -/
 theorem ex37_no_common_fixed_point :
@@ -1437,27 +1478,18 @@ theorem isRationalPhiContractive_of_linear_rational {S T A : X → X} {α β γ 
     IsRationalPhiContractive (fun t ↦ (α + β + γ) * t) S T A := by
   rw [isRationalPhiContractive_iff]
   refine ⟨isControlFunction_const_mul (by linarith) hsum, fun x y ↦ ⟨fun hxy ↦ ?_, hzero x y⟩⟩
-  have hM1 : dist (A x) (A y) ≤ rationalContractiveExpr S T A x y := by
-    rw [rationalContractiveExpr_def]; exact le_max_left _ _
+  have hM1 : dist (A x) (A y) ≤ rationalContractiveExpr S T A x y :=
+    by rw [rationalContractiveExpr_def]; exact le_max_left _ _
   have hM2 : dist (A x) (S x) * dist (A y) (T y) / dist (A x) (A y) ≤
-      rationalContractiveExpr S T A x y := by
-    rw [rationalContractiveExpr_def]; exact le_max_of_le_right (le_max_left _ _)
+      rationalContractiveExpr S T A x y :=
+    by rw [rationalContractiveExpr_def]; exact le_max_of_le_right (le_max_left _ _)
   have hM3 : dist (A x) (T y) * dist (A y) (S x) / dist (A x) (A y) ≤
-      rationalContractiveExpr S T A x y := by
-    rw [rationalContractiveExpr_def]; exact le_max_of_le_right (le_max_right _ _)
-  have hbound : α * dist (A x) (A y) +
-      β * (dist (A x) (S x) * dist (A y) (T y) / dist (A x) (A y)) +
-      γ * (dist (A x) (T y) * dist (A y) (S x) / dist (A x) (A y)) ≤
-      (α + β + γ) * rationalContractiveExpr S T A x y := by
-    nlinarith [show α * dist (A x) (A y) +
-      β * (dist (A x) (S x) * dist (A y) (T y) / dist (A x) (A y)) +
-      γ * (dist (A x) (T y) * dist (A y) (S x) / dist (A x) (A y)) ≤
-      α * rationalContractiveExpr S T A x y + β * rationalContractiveExpr S T A x y +
-      γ * rationalContractiveExpr S T A x y by gcongr]
-  exact (hineq x y hxy).trans hbound
-
+      rationalContractiveExpr S T A x y :=
+    by rw [rationalContractiveExpr_def]; exact le_max_of_le_right (le_max_right _ _)
+  refine (hineq x y hxy).trans ?_
+  calc _ ≤ α * rationalContractiveExpr S T A x y + β * rationalContractiveExpr S T A x y +
+        γ * rationalContractiveExpr S T A x y := by gcongr
+    _ = _ := by ring
 end Notes38And39
-
 end
-
 end Papers.arxiv_2509_06960

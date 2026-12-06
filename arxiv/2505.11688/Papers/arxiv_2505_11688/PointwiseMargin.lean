@@ -13,6 +13,8 @@ public import Papers.arxiv_2505_11688.AttackModel
 
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.Independence.Integration
+import PaperLib.Probability.Moments.OrliczCondExp
+import Papers.arxiv_2505_11688.SubGaussian
 
 /-!
 # Pointwise Sub-Gaussian Feature Bounds, Condition Ratio, and Fixed-Direction Margin
@@ -34,23 +36,23 @@ and compiling counterexamples for `arXiv:2505.11688v3`.
 - `measurable_attackFree_signedMarginSum`, `prob_attackFree_signedMarginSum_ge_fixed`,
   `prob_attackFree_signedMarginSum_ge_fixed_of_lt`,
   `prob_signedMarginSum_ge_fixed`, `prob_signedMarginSum_ge_fixed_of_lt`,
-  `exists_prob_signedMarginSum_ge_fixed`, `exists_neg_signedMarginSum_without_attackProb`.
+  `exists_prob_signedMarginSum_ge_fixed`, `exists_neg_signedMarginSum_without_attackProb`,
+  `exists_neg_integral_signedMarginSum_without_indepFun_xi_u`.
 
 ## Source correspondence
 
 In `example_paper.tex` (`arXiv:2505.11688v3`):
-- `Lemma \ref{lemmasubgg}`: `psiOrliczNorm_norm_inputWindow_le`,
+- `Lemma D.2`: `psiOrliczNorm_norm_inputWindow_le`,
   `psiOrliczNorm_norm_inputWindow_le_of_hasDirSubgaussianInputs`,
   `exists_hasDirSubgaussianInputs_psiOrliczNorm_inputWindow_gt`.
-- `\eqref{normsphi}`, `\eqref{lambdamin}`, `\eqref{lambound}`, `\eqref{lowerexp}`,
-  `Lemma \ref{firstlem}`: `pos_of_mem_frobeniusSphere`,
+- `Eq. (40)`, `Eq. (41)`, and `Lemma D.3`: `pos_of_mem_frobeniusSphere`,
   `psiOrliczNorm_norm_toEuclideanLin_basisMap_le`, `lam_sq_mul_frobenius_sq_le_integral_norm_sq`,
   `integral_norm_toEuclideanLin_basisMap_ge`, `integral_signedMarginTerm_attackFree_ge`,
   `integral_signedMarginTerm_ge`.
-- `Lemma \ref{lowernu}`, `\eqref{36}`: `half_le_conditionRatio_sq`,
+- `Lemma D.4`, `Eq. (44)`: `half_le_conditionRatio_sq`,
   `inv_sqrt_two_le_conditionRatio`.
-- `Lemma \ref{secondlem}`, `\eqref{fixedlowerboundtime}`, `\eqref{secondterm}`, `\eqref{uppbound2}`,
-  `\eqref{lower11}`: `prob_signedMarginSum_ge_fixed`, `prob_signedMarginSum_ge_fixed_of_lt`,
+- `Lemma D.5`, `Eq. (45)`, `Eq. (46)`, `Eq. (52)`, and the probability bound in `Lemma D.5`:
+  `prob_signedMarginSum_ge_fixed`, `prob_signedMarginSum_ge_fixed_of_lt`,
   `exists_prob_signedMarginSum_ge_fixed`, `exists_neg_signedMarginSum_without_attackProb`.
 -/
 
@@ -979,6 +981,361 @@ theorem exists_neg_signedMarginSum_without_attackProb (T : ℕ) (hT : 2 ≤ T) :
     rw [signedMarginSum_def]; exact Finset.sum_congr rfl hterm_neg
   rw [hsum_neg]; simp only [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul, mul_neg, mul_one,
     Left.neg_neg_iff]; exact Nat.cast_pos.mpr (by omega)
+
+/-- Counterexample showing why `IndepFun ξ u` cannot be omitted from `HasBoundedAttackProb`:
+for every `T ≥ 2`, there exist `f, g, φ, x₀, u, w` and `p = 2 / 5 < 1 / 2` satisfying all
+contractive, basis-excitation (`Lφ = 1`, `lam = 1 / √2`), sub-Gaussian input/disturbance,
+independent `Bernoulli(p)` gating (`iIndepFun ξ`), adapted independence
+(`Indep (comap (ξ t) _) (ioSigmaAlgebra x₀ u w t)` for all `t < T`), and `{ξ_t = 0} ⊆ {w_t = 0}`
+hypotheses (omitting only `IndepFun ξ u`), yet for `Z = 1 ∈ frobeniusSphere 1 1` the expected
+signed margin sum is strictly negative: `∫ ω, signedMarginSum ... 1 T Z ∂μ = -3 / 10 * (T - 1)`. -/
+theorem exists_neg_integral_signedMarginSum_without_indepFun_xi_u (T : ℕ) (hT : 2 ≤ T) :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
+      (f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) →
+        EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))
+      (g : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))
+      (φ : Fin 1 → PiLp 2 (fun _ : Fin 2 ↦ EuclideanSpace ℝ (Fin 1)) → ℝ)
+      (x₀ : Ω → EuclideanSpace ℝ (Fin 1)) (u : ℕ → Ω → EuclideanSpace ℝ (Fin 1))
+      (w : ℕ → Ω → EuclideanSpace ℝ (Fin 1)) (ξ : ℕ → Ω → ℝ) (C L p : ℝ)
+      (Z : Matrix (Fin 1) (Fin 1) ℝ),
+      0 ∈ (Set.univ : Set (EuclideanSpace ℝ (Fin 1))) ∧
+      IsContractiveIOModel Set.univ f g C L (1 / 2) ∧
+      IsExcitingBasis μ Set.univ φ u T 1 (1 / Real.sqrt 2) ∧
+      HasDirSubgaussianInputs μ Set.univ u T 2 ∧
+      HasNormSubgaussianInputs μ Set.univ u T 2 ∧
+      HasDirSubgaussianDisturbances μ x₀ u w T 2 ∧
+      HasNormSubgaussianDisturbances μ x₀ u w T 2 ∧
+      0 ≤ p ∧ p < 1 / (2 * (1 : ℝ)) ∧
+      (∀ t < T, Measurable (ξ t)) ∧
+      (∀ t < T, (∀ ω, ξ t ω = 0 ∨ ξ t ω = 1) ∧ μ.real {ω | ξ t ω = 1} = p) ∧
+      iIndepFun (fun i : Fin T ↦ ξ i.val) μ ∧
+      (∀ t < T, Indep (MeasurableSpace.comap (ξ t) inferInstance) (ioSigmaAlgebra x₀ u w t) μ) ∧
+      (∀ t < T, ∀ ω, ξ t ω = 0 → w t ω = 0) ∧
+      Z ∈ frobeniusSphere 1 1 ∧
+      ∫ ω : Ω, signedMarginSum
+        (fun s ↦ disturbanceResidual f g (1 / 2) (x₀ ω) (fun k ↦ u k ω) (fun k ↦ w k ω) 1 s)
+        (fun s ↦ basisMap φ (inputWindow (fun k ↦ u k ω) 1 s)) 1 T Z ∂μ < 0 := by
+  let μ10 : Measure (Fin 10) := (1 / 10 : ℝ≥0∞) • Measure.count
+  have hμ10_prob : IsProbabilityMeasure μ10 := ⟨by
+    simp only [μ10, smul_apply, Measure.count_apply MeasurableSet.univ, Set.encard_univ,
+      ENat.card_eq_coe_fintype_card, Fintype.card_fin, smul_eq_mul, one_div]
+    exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)⟩
+  let Ω := Fin (T + 1) → Fin 10
+  let μ : Measure Ω := Measure.pi (fun _ : Fin (T + 1) ↦ μ10)
+  let rad : Fin 10 → EuclideanSpace ℝ (Fin 1) :=
+    fun a ↦ WithLp.toLp 2 (fun _ ↦ if a.val < 5 then (1 : ℝ) else -1)
+  let bern : Fin 10 → ℝ := fun a ↦ if a.val < 4 then (1 : ℝ) else 0
+  let x₀ : Ω → EuclideanSpace ℝ (Fin 1) := fun _ ↦ 0
+  let u : ℕ → Ω → EuclideanSpace ℝ (Fin 1) :=
+    fun t ω ↦ if ht : t < T then rad (ω ⟨t, Nat.lt_succ_of_lt ht⟩) else 0
+  let ξ : ℕ → Ω → ℝ :=
+    fun t ω ↦ if ht : t < T then bern (ω ⟨t + 1, Nat.succ_lt_succ ht⟩) else 0
+  let w : ℕ → Ω → EuclideanSpace ℝ (Fin 1) := fun t ω ↦ WithLp.toLp 2 (fun _ ↦ ξ t ω)
+  let φ : Fin 1 → PiLp 2 (fun _ : Fin 2 ↦ EuclideanSpace ℝ (Fin 1)) → ℝ :=
+    fun _ v ↦ max ((v.ofLp 0).ofLp 0) 0
+  let coord : Fin (T + 1) → Ω → Fin 10 := fun idx ω ↦ ω idx
+  have hcoord_meas : ∀ idx, Measurable (coord idx) := measurable_pi_apply
+  have hcoord_indep : iIndepFun coord μ :=
+    iIndepFun_pi (X := fun _ (a : Fin 10) ↦ a) fun _ ↦ measurable_id.aemeasurable
+  have hrad_meas : Measurable rad := measurable_of_finite rad
+  have hbern_meas : Measurable bern := measurable_of_finite bern
+  have hu_eq : ∀ {t : ℕ} (ht : t < T), u t = rad ∘ coord ⟨t, Nat.lt_succ_of_lt ht⟩ :=
+    fun ht ↦ funext fun _ ↦ dite_eq_left ht
+  have hξ_eq : ∀ {t : ℕ} (ht : t < T), ξ t = bern ∘ coord ⟨t + 1, Nat.succ_lt_succ ht⟩ :=
+    fun ht ↦ funext fun _ ↦ dite_eq_left ht
+  have hu_meas : ∀ t < T, Measurable (u t) :=
+    fun t ht ↦ hu_eq ht ▸ hrad_meas.comp (hcoord_meas _)
+  have hξ_meas : ∀ t < T, Measurable (ξ t) :=
+    fun t ht ↦ hξ_eq ht ▸ hbern_meas.comp (hcoord_meas _)
+  have hw_meas : ∀ t < T, Measurable (w t) := fun t ht ↦
+    (WithLp.measurable_toLp 2 _).comp (Measurable.of_eval fun _ ↦ hξ_meas t ht)
+  have hu_norm1 : ∀ {t : ℕ} (ht : t < T) (ω : Ω), ‖u t ω‖ = 1 := fun ht ω ↦ by
+    rw [congrFun (hu_eq ht) ω, PiLp.norm_eq_of_L2]
+    simp only [Function.comp_apply, rad, coord, Finset.univ_unique, Fin.default_eq_zero,
+      Finset.sum_singleton, Real.norm_eq_abs]; split_ifs <;> norm_num
+  have hInputs : HasNormSubgaussianInputs μ Set.univ u T 2 := by
+    refine ⟨two_pos, hu_meas, fun _ _ _ ↦ Set.mem_univ _, ?_,
+      fun t ht ↦ bounded_abs_one_psi2 (hu_meas t ht).norm fun ω ↦ by
+        rw [abs_of_nonneg (norm_nonneg _), hu_norm1 ht ω]⟩
+    let g_idx : Fin T → Fin (T + 1) := fun i ↦ ⟨i.val, Nat.lt_succ_of_lt i.isLt⟩
+    have hg_inj : Function.Injective g_idx :=
+      fun a b h ↦ Fin.ext (by simpa [g_idx] using congrArg Fin.val h)
+    exact ((hcoord_indep.precomp hg_inj).comp (fun _ ↦ rad) (fun _ ↦ hrad_meas)).congr
+      fun i ↦ ae_of_all _ fun ω ↦ (congrFun (hu_eq i.isLt) ω).symm
+  have hBasis : IsExcitingBasis μ Set.univ φ u T 1 (1 / Real.sqrt 2) := by
+    refine ⟨one_pos, div_pos one_pos (Real.sqrt_pos.mpr two_pos), fun _ ↦ ?_,
+      fun _ ↦ by simp [φ], fun _ v v' _ _ ↦ ?_, fun t ht ↦ ?_⟩
+    · exact (((EuclideanSpace.proj 0).continuous.comp
+        (PiLp.continuous_apply 2 _ 0)).max continuous_const).measurable
+    · rw [one_mul]
+      have hmax : |max ((v.ofLp 0).ofLp 0) 0 - max ((v'.ofLp 0).ofLp 0) 0| ≤
+          ‖(v - v').ofLp 0‖ := by
+        rw [PiLp.norm_eq_of_L2]
+        simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
+          PiLp.sub_apply, Real.norm_eq_abs, Real.sqrt_sq_eq_abs, abs_abs]
+        rcases le_total ((v.ofLp 0).ofLp 0) 0 with hv | hv <;>
+          rcases le_total ((v'.ofLp 0).ofLp 0) 0 with hv' | hv'
+        · simp [hv, hv']
+        · rw [max_eq_right hv, max_eq_left hv', zero_sub, abs_neg, abs_of_nonneg hv',
+            abs_of_nonpos (by linarith), neg_sub]
+          linarith
+        · rw [max_eq_left hv, max_eq_right hv', sub_zero, abs_of_nonneg hv,
+            abs_of_nonneg (by linarith)]
+          linarith
+        · simp [hv, hv']
+      refine hmax.trans (le_of_sq_le_sq ?_ (norm_nonneg _))
+      conv_rhs => rw [PiLp.norm_sq_eq_of_L2]
+      exact Finset.single_le_sum (fun j _ ↦ sq_nonneg ‖(v - v').ofLp j‖) (Finset.mem_univ 0)
+    · have htT : t < T := (Finset.mem_Ico.mp ht).2
+      have hgram : secondMomentMatrix μ
+          (fun ω ↦ basisMap φ (inputWindow (fun s ↦ u s ω) 1 t)) = (1 / 2 : ℝ) • 1 := by
+        ext i j; fin_cases i; fin_cases j; dsimp only
+        rw [secondMomentMatrix_apply, Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one]
+        let hsq : Fin 10 → ℝ := fun a ↦ if a.val < 5 then 1 else 0
+        have hintegrand_eq : ∀ ω : Ω,
+            (basisMap φ (inputWindow (fun s ↦ u s ω) 1 t)).ofLp 0 *
+              (basisMap φ (inputWindow (fun s ↦ u s ω) 1 t)).ofLp 0 =
+            hsq (coord ⟨t, Nat.lt_succ_of_lt htT⟩ ω) := by
+          intro ω; simp only [basisMap_ofLp, φ, inputWindow_ofLp, Fin.val_zero, Nat.sub_zero,
+            congrFun (hu_eq htT) ω, Function.comp_apply, rad, coord, hsq]
+          split_ifs <;> norm_num
+        have hzero_fin : (⟨0, Nat.succ_pos 0⟩ : Fin 1) = 0 := rfl
+        simp_rw [hzero_fin, hintegrand_eq]
+        have hmp := MeasureTheory.measurePreserving_eval (fun _ : Fin (T + 1) ↦ μ10)
+          (⟨t, Nat.lt_succ_of_lt htT⟩ : Fin (T + 1))
+        dsimp only [μ, coord]
+        rw [← integral_map
+            (measurable_pi_apply (⟨t, Nat.lt_succ_of_lt htT⟩ : Fin (T + 1))).aemeasurable
+            (measurable_of_finite hsq).aestronglyMeasurable,
+          show (fun ω : Ω ↦ ω (⟨t, Nat.lt_succ_of_lt htT⟩ : Fin (T + 1))) =
+            Function.eval ⟨t, Nat.lt_succ_of_lt htT⟩ from rfl, hmp.map_eq]
+        simp only [μ10, integral_smul_measure, ENNReal.toReal_div, ENNReal.toReal_one,
+          ENNReal.toReal_ofNat, integral_count]
+        simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, hsq, Fin.val_zero, Fin.val_succ]
+        norm_num
+      rw [hgram, _root_.one_div_pow, Real.sq_sqrt two_pos.le, sub_self]
+      exact Matrix.PosSemidef.zero
+  have hw_bdd : ∀ t ω, ‖w t ω‖ ≤ 1 := fun t ω ↦ by
+    rw [PiLp.norm_eq_of_L2]
+    simp only [w, ξ, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton,
+      Real.norm_eq_abs, Real.sqrt_sq_eq_abs, abs_abs]
+    split_ifs <;> (try dsimp only [bern]; split_ifs) <;> norm_num
+  have hDist : HasNormSubgaussianDisturbances μ x₀ u w T 2 := by
+    refine ⟨two_pos, measurable_const, hw_meas,
+      bounded_abs_one_psi2 measurable_const.norm (fun _ ↦ by simp [x₀]), fun t ht ↦ ?_⟩
+    have hm_le := ioSigmaAlgebra_le (x₀ := x₀) (u := u) (w := w) (t := t) measurable_const
+      (fun s hs ↦ hu_meas s (lt_of_le_of_lt hs ht)) (fun s hs ↦ hw_meas s (lt_trans hs ht))
+    have hpt : ∀ ω, Real.exp (‖w t ω‖ ^ 2 / 2 ^ 2) ≤ 2 := fun ω ↦ by
+      have hsq : ‖w t ω‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg _) (hw_bdd t ω)
+      exact (Real.exp_le_exp.mpr (div_le_div_of_nonneg_right hsq
+        (by norm_num : (0 : ℝ) ≤ 2 ^ 2))).trans
+        ((Real.exp_le_exp.mpr (by norm_num : (1 : ℝ) / 2 ^ 2 ≤ 1 / 2)).trans exp_half_le_two)
+    have hint : Integrable (fun ω ↦ Real.exp (‖w t ω‖ ^ 2 / 2 ^ 2)) μ :=
+      (integrable_const (2 : ℝ)).mono' ((Real.continuous_exp.comp
+        ((continuous_pow 2).div_const (2 ^ 2))).comp_aestronglyMeasurable
+        (hw_meas t ht).norm.aestronglyMeasurable)
+        (ae_of_all _ fun ω ↦ by rw [Real.norm_of_nonneg (Real.exp_nonneg _)]; exact hpt ω)
+    exact ⟨hm_le, two_pos, (hw_meas t ht).norm.aestronglyMeasurable, hint,
+      (condExp_mono hint (integrable_const 2) (ae_of_all _ hpt)).trans_eq
+        (EventuallyEq.of_eq (condExp_const hm_le (2 : ℝ)))⟩
+  have hξ_bern : ∀ t < T, (∀ ω, ξ t ω = 0 ∨ ξ t ω = 1) ∧ μ.real {ω | ξ t ω = 1} = 2 / 5 :=
+    fun t ht ↦ by
+      constructor
+      · intro ω
+        rw [congrFun (hξ_eq ht) ω]
+        dsimp only [Function.comp_apply, bern]
+        split_ifs <;> [right; left] <;> rfl
+      let S4 : Finset (Fin 10) := Finset.univ.filter fun a : Fin 10 ↦ a.val < 4
+      have hset : {ω : Ω | ξ t ω = 1} =
+          (coord ⟨t + 1, Nat.succ_lt_succ ht⟩) ⁻¹' (S4 : Set (Fin 10)) := by
+        ext ω
+        simp only [Set.mem_ofPred_eq, Set.mem_preimage, Finset.mem_coe, S4, Finset.mem_filter,
+          Finset.mem_univ, true_and, congrFun (hξ_eq ht) ω, Function.comp_apply, bern, coord]
+        split_ifs with hlt
+        · exact iff_of_true rfl hlt
+        · exact iff_of_false (by norm_num) hlt
+      have hmeas_set : MeasurableSet (S4 : Set (Fin 10)) := S4.measurableSet
+      rw [hset, measureReal_def,
+        ← Measure.map_apply (hcoord_meas ⟨t + 1, Nat.succ_lt_succ ht⟩) hmeas_set,
+        (MeasureTheory.measurePreserving_eval (fun _ : Fin (T + 1) ↦ μ10)
+          ⟨t + 1, Nat.succ_lt_succ ht⟩).map_eq]
+      simp only [μ10, smul_apply, Measure.count_apply_finite _ (Set.toFinite _),
+        show (Set.toFinite (S4 : Set (Fin 10))).toFinset = S4 by ext x; simp,
+        smul_eq_mul, ENNReal.toReal_mul, ENNReal.toReal_div, ENNReal.toReal_one,
+        ENNReal.toReal_ofNat, ENNReal.toReal_natCast]
+      have hcard : (S4.card : ℝ) = 4 := by norm_cast
+      rw [hcard]; norm_num
+  have hξ_indep : iIndepFun (fun i : Fin T ↦ ξ i.val) μ := by
+    let g_idx : Fin T → Fin (T + 1) := fun i ↦ ⟨i.val + 1, Nat.succ_lt_succ i.isLt⟩
+    have hg_inj : Function.Injective g_idx :=
+      fun a b h ↦ Fin.ext (Nat.succ.inj (congrArg Fin.val h))
+    exact ((hcoord_indep.precomp hg_inj).comp (fun _ ↦ bern) (fun _ ↦ hbern_meas)).congr
+      fun i ↦ ae_of_all _ fun ω ↦ (congrFun (hξ_eq i.isLt) ω).symm
+  have hξ_io : ∀ t < T,
+      Indep (MeasurableSpace.comap (ξ t) inferInstance) (ioSigmaAlgebra x₀ u w t) μ :=
+    fun t ht ↦ by
+      let S_t : Finset (Fin (T + 1)) := {⟨t + 1, Nat.succ_lt_succ ht⟩}
+      let S_hist : Finset (Fin (T + 1)) :=
+        Finset.univ.filter (fun idx : Fin (T + 1) ↦ idx.val ≤ t)
+      have hdisj : Disjoint S_t S_hist :=
+        Finset.disjoint_singleton_left.mpr (by simp [S_hist])
+      let hist : Ω → S_hist → Fin 10 := fun ω idx ↦ coord idx.1 ω
+      have hio_le : ioSigmaAlgebra x₀ u w t ≤ MeasurableSpace.comap hist inferInstance := by
+        rw [ioSigmaAlgebra_def]
+        refine sup_le (sup_le ?_ (iSup_le fun s ↦ ?_)) (iSup_le fun s ↦ ?_)
+        · rw [show x₀ = (fun _ ↦ 0) ∘ hist from rfl, ← MeasurableSpace.comap_comp]
+          exact MeasurableSpace.comap_mono measurable_const.comap_le
+        · have hsT : s.val < T := lt_of_le_of_lt (Nat.lt_succ_iff.mp s.isLt) ht
+          have hmem : (⟨s.val, Nat.lt_succ_of_lt hsT⟩ : Fin (T + 1)) ∈ S_hist :=
+            Finset.mem_filter.mpr ⟨Finset.mem_univ _, Nat.lt_succ_iff.mp s.isLt⟩
+          let qidx : S_hist := ⟨⟨s.val, Nat.lt_succ_of_lt hsT⟩, hmem⟩
+          let fu : (S_hist → Fin 10) → EuclideanSpace ℝ (Fin 1) := fun q ↦ rad (q qidx)
+          have hfu : Measurable fu := hrad_meas.comp (measurable_pi_apply qidx)
+          rw [show u s.val = fu ∘ hist from hu_eq hsT, ← MeasurableSpace.comap_comp]
+          exact MeasurableSpace.comap_mono hfu.comap_le
+        · have hsT : s.val < T := lt_trans s.isLt ht
+          have hmem : (⟨s.val + 1, Nat.succ_lt_succ hsT⟩ : Fin (T + 1)) ∈ S_hist :=
+            Finset.mem_filter.mpr ⟨Finset.mem_univ _, Nat.succ_le_of_lt s.isLt⟩
+          let qidx : S_hist := ⟨⟨s.val + 1, Nat.succ_lt_succ hsT⟩, hmem⟩
+          let fw : (S_hist → Fin 10) → EuclideanSpace ℝ (Fin 1) :=
+            fun q ↦ WithLp.toLp 2 (fun _ ↦ bern (q qidx))
+          have hfw : Measurable fw :=
+            (WithLp.measurable_toLp 2 _).comp
+              (Measurable.of_eval fun _ ↦ hbern_meas.comp (measurable_pi_apply qidx))
+          rw [show w s.val = fw ∘ hist from funext fun ω ↦ by
+                simp only [fw, w, congrFun (hξ_eq hsT) ω, Function.comp_apply, qidx, hist, coord],
+            ← MeasurableSpace.comap_comp]
+          exact MeasurableSpace.comap_mono hfw.comap_le
+      refine indep_of_indep_of_le_right ?_ hio_le; rw [← IndepFun_iff_Indep]
+      have hfin := (hcoord_indep.indepFun_finset S_t S_hist hdisj hcoord_meas).comp
+        (hbern_meas.comp (measurable_pi_apply ⟨⟨t + 1, Nat.succ_lt_succ ht⟩,
+          Finset.mem_singleton_self _⟩)) measurable_id
+      exact hfin.congr (ae_of_all _ fun ω ↦ (congrFun (hξ_eq ht) ω).symm) EventuallyEq.rfl
+  let A : Matrix (Fin 1) (Fin 1) ℝ := (1 / 2 : ℝ) • 1
+  let B : Matrix (Fin 1) (Fin 1) ℝ := (1 / 4 : ℝ) • 1
+  have hA_norm : ‖A.toEuclideanLin.toContinuousLinearMap‖ ≤ 1 / 2 :=
+    ContinuousLinearMap.opNorm_le_bound _ (by norm_num) fun v ↦ by
+      rw [LinearMap.coe_toContinuousLinearMap', show A.toEuclideanLin v = (1 / 2 : ℝ) • v from
+        by ext; simp [A], norm_smul, Real.norm_of_nonneg (by norm_num)]
+  have hModel := isContractiveIOModel_linear_of_norm_le (U := Set.univ) (Set.mem_univ 0) A B
+    (1 : Matrix (Fin 1) (Fin 1) ℝ) (0 : Matrix (Fin 1) (Fin 1) ℝ)
+    (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num : (1 / 2 : ℝ) < 1) hA_norm
+  let fSys := fun x u_v w_v ↦ A.toEuclideanLin x + B.toEuclideanLin u_v + w_v
+  let gSys : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
+    fun x u_v ↦ (1 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin x +
+      (0 : Matrix (Fin 1) (Fin 1) ℝ).toEuclideanLin u_v
+  let Z : Matrix (Fin 1) (Fin 1) ℝ := 1
+  have hZ_mem : Z ∈ frobeniusSphere 1 1 := mem_frobeniusSphere_iff.mpr <| by
+    nlinarith [norm_nonneg Z, show ‖Z‖ ^ 2 = 1 by rw [frobenius_norm_sq_eq_sum]; simp [Z]]
+  have hroll_ge : ∀ (ω : Ω) (s : ℕ),
+      -(1 / 2 : ℝ) ≤ (disturbedRollout fSys (x₀ ω) (fun k ↦ u k ω) (fun k ↦ w k ω) s).ofLp 0 := by
+    intro ω s
+    induction s with
+    | zero => simp [x₀]
+    | succ s ih =>
+      have hu_ge : -1 ≤ (u s ω).ofLp 0 := by
+        by_cases hs : s < T
+        · simp only [congrFun (hu_eq hs) ω, Function.comp_apply, rad]; split_ifs <;> norm_num
+        · simp [u, hs]
+      have hw_nn : 0 ≤ (w s ω).ofLp 0 := by
+        simp only [w, ξ]; split_ifs <;> (try dsimp only [bern]; split_ifs) <;> norm_num
+      have hstep : (disturbedRollout fSys (x₀ ω) (fun k ↦ u k ω) (fun k ↦ w k ω) (s + 1)).ofLp 0 =
+          (1 / 2 : ℝ) * (disturbedRollout fSys (x₀ ω) (fun k ↦ u k ω) (fun k ↦ w k ω) s).ofLp 0 +
+            (1 / 4 : ℝ) * (u s ω).ofLp 0 + (w s ω).ofLp 0 := by
+        simp [disturbedRollout_succ, fSys, A, B]
+      linarith
+  let hterm : Fin 10 → ℝ :=
+    fun a ↦ (if bern a = 0 then (1 : ℝ) else -1) * (if a.val < 5 then 1 else 0)
+  have hterm_eq : ∀ t (ht : t ∈ Finset.Ico 1 T), ∀ ω : Ω,
+      signedIndicator (disturbanceResidual fSys gSys (1 / 2) (x₀ ω)
+          (fun k ↦ u k ω) (fun k ↦ w k ω) 1 t = 0) *
+        ‖Z.toEuclideanLin (basisMap φ (inputWindow (fun k ↦ u k ω) 1 t))‖ =
+      hterm (coord ⟨t, Nat.lt_succ_of_lt (Finset.mem_Ico.mp ht).2⟩ ω) := by
+    intro t ht ω
+    have ht1 : 1 ≤ t := (Finset.mem_Ico.mp ht).1
+    have htT : t < T := (Finset.mem_Ico.mp ht).2
+    have htm1 : t - 1 < T := by omega
+    have hW_iff : disturbanceResidual fSys gSys (1 / 2) (x₀ ω)
+        (fun k ↦ u k ω) (fun k ↦ w k ω) 1 t = 0 ↔ ξ (t - 1) ω = 0 := by
+      constructor
+      · intro hzero
+        by_contra hne
+        have hxi1 : ξ (t - 1) ω = 1 := ((hξ_bern (t - 1) htm1).1 ω).resolve_left hne
+        have hw1 : (w (t - 1) ω).ofLp 0 = 1 := by simp [w, hxi1]
+        have hwnorm : ‖w (t - 1) ω‖ = 1 := by rw [PiLp.norm_eq_of_L2]; simp [w, hxi1]
+        rw [disturbanceResidual_def] at hzero; dsimp only at hzero
+        rw [show ∑ k ∈ Finset.Icc 1 1, ((1 / 2 : ℝ) ^ k * ‖w (t - k) ω‖) = 1 / 2 by
+          simp [hwnorm]] at hzero
+        have hden_pos : 0 < (1 / 2 : ℝ) ^ 1 *
+            ‖disturbedRollout fSys (x₀ ω) (fun k ↦ u k ω) (fun k ↦ w k ω) (t - 1)‖ + 1 / 2 :=
+          by positivity
+        rw [ite_eq_right fun h ↦ (hden_pos.ne' h).elim] at hzero
+        have hcoord := congrArg (fun v : EuclideanSpace ℝ (Fin 1) ↦ v.ofLp 0)
+          ((smul_eq_zero.mp hzero).resolve_left (div_pos (by norm_num) hden_pos).ne')
+        have hout0 : (disturbedOutput fSys gSys (x₀ ω) (fun k ↦ u k ω)
+            (fun k ↦ w k ω) t).ofLp 0 =
+            (1 / 2 : ℝ) * (disturbedRollout fSys (x₀ ω) (fun k ↦ u k ω)
+              (fun k ↦ w k ω) (t - 1)).ofLp 0 + (1 / 4 : ℝ) * (u (t - 1) ω).ofLp 0 + 1 := by
+          conv_lhs =>
+            rw [disturbedOutput_apply, show t = (t - 1) + 1 by omega, disturbedRollout_succ]
+          simp [fSys, gSys, A, B, hw1]
+        have hcl0 : (cleanOutput fSys gSys (fun k ↦ u k ω) 1 t).ofLp 0 =
+            (1 / 4 : ℝ) * (u (t - 1) ω).ofLp 0 := by
+          simp [cleanOutput_apply, iterStep_succ, iterStep_zero, fSys, gSys, A, B]
+        simp only [PiLp.sub_apply, hout0, hcl0, PiLp.zero_apply] at hcoord
+        linarith [hroll_ge ω (t - 1)]
+      · intro hxi0
+        exact disturbanceResidual_eq_zero_of_window_zero fSys gSys (1 / 2) (x₀ ω)
+          (fun k ↦ u k ω) (fun k ↦ w k ω) fun k hk ↦ by
+            have hk1 : k = 1 := by have := Finset.mem_Icc.mp hk; omega
+            subst hk1; ext i; simp [w, hxi0]
+    have hnormZ : ‖Z.toEuclideanLin (basisMap φ (inputWindow (fun k ↦ u k ω) 1 t))‖ =
+        if (coord ⟨t, Nat.lt_succ_of_lt htT⟩ ω).val < 5 then 1 else 0 := by
+      rw [show Z = 1 from rfl, Matrix.toLpLin_one, LinearMap.id_apply, PiLp.norm_eq_of_L2]
+      simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, Real.norm_eq_abs,
+        Real.sqrt_sq_eq_abs, abs_abs, basisMap_ofLp, φ, inputWindow_ofLp, Fin.val_zero,
+        Nat.sub_zero, congrFun (hu_eq htT) ω, Function.comp_apply, rad, coord]
+      split_ifs <;> norm_num
+    have hxi_m1 : ξ (t - 1) ω = bern (coord ⟨t, Nat.lt_succ_of_lt htT⟩ ω) := by
+      have hsub : (⟨t - 1 + 1, Nat.succ_lt_succ htm1⟩ : Fin (T + 1)) =
+          ⟨t, Nat.lt_succ_of_lt htT⟩ := Fin.ext (Nat.sub_add_cancel ht1)
+      rw [congrFun (hξ_eq htm1) ω, Function.comp_apply, hsub]
+    simp only [signedIndicator_def, hW_iff, hxi_m1, hnormZ, hterm]
+  have hsum_eq : (fun ω : Ω ↦ signedMarginSum
+      (fun s ↦ disturbanceResidual fSys gSys (1 / 2) (x₀ ω) (fun k ↦ u k ω) (fun k ↦ w k ω) 1 s)
+      (fun s ↦ basisMap φ (inputWindow (fun k ↦ u k ω) 1 s)) 1 T Z) =
+      fun ω ↦ ∑ t ∈ Finset.Ico 1 T,
+        if ht : t ∈ Finset.Ico 1 T then
+          hterm (coord ⟨t, Nat.lt_succ_of_lt (Finset.mem_Ico.mp ht).2⟩ ω)
+        else 0 := by
+    ext ω; rw [signedMarginSum_def]
+    refine Finset.sum_congr rfl fun t ht ↦ ?_
+    rw [dite_eq_left ht]; exact hterm_eq t ht ω
+  refine ⟨Ω, inferInstance, μ, inferInstance, fSys, gSys, φ, x₀, u, w, ξ, _, _, 2 / 5, Z,
+    Set.mem_univ 0, hModel, hBasis, hInputs.to_hasDirSubgaussianInputs, hInputs,
+    hDist.to_hasDirSubgaussianDisturbances, hDist, by norm_num, by norm_num, hξ_meas, hξ_bern,
+    hξ_indep, hξ_io, fun t ht ω h0 ↦ by ext; simp [w, h0], hZ_mem, ?_⟩
+  rw [hsum_eq, integral_finsetSum _ fun _ _ ↦ Integrable.of_finite]
+  have hterm_int : ∀ t ∈ Finset.Ico 1 T, ∫ ω : Ω, (if ht' : t ∈ Finset.Ico 1 T then
+      hterm (coord ⟨t, Nat.lt_succ_of_lt (Finset.mem_Ico.mp ht').2⟩ ω) else 0) ∂μ =
+      -(3 / 10 : ℝ) := fun t ht ↦ by
+    have htT : t < T := (Finset.mem_Ico.mp ht).2
+    simp_rw [dite_eq_left ht]
+    have hmp := MeasureTheory.measurePreserving_eval (fun _ : Fin (T + 1) ↦ μ10)
+      (⟨t, Nat.lt_succ_of_lt htT⟩ : Fin (T + 1))
+    dsimp only [μ, coord]
+    rw [← integral_map
+        (measurable_pi_apply (⟨t, Nat.lt_succ_of_lt htT⟩ : Fin (T + 1))).aemeasurable
+        (measurable_of_finite hterm).aestronglyMeasurable,
+      show (fun ω : Ω ↦ ω (⟨t, Nat.lt_succ_of_lt htT⟩ : Fin (T + 1))) =
+        Function.eval ⟨t, Nat.lt_succ_of_lt htT⟩ from rfl, hmp.map_eq]
+    simp only [μ10, integral_smul_measure, ENNReal.toReal_div, ENNReal.toReal_one,
+      ENNReal.toReal_ofNat, integral_count]
+    simp only [Fin.sum_univ_succ, Fin.sum_univ_zero, hterm, bern, Fin.val_zero, Fin.val_succ]
+    norm_num
+  rw [Finset.sum_congr rfl hterm_int, Finset.sum_const, Nat.card_Ico, nsmul_eq_mul]
+  have hcard_pos : (0 : ℝ) < (T - 1 : ℕ) := Nat.cast_pos.mpr (by omega)
+  nlinarith
 
 end FixedDirectionMargin
 

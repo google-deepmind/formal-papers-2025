@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Existence of Egg Markers and Generalized Ward's Theorem
 
-This module formalizes Section 4.2 (`\label{sec:buebito}`, lines 1247–1301) of Barbieri,
+This module formalizes Section 4.2 (lines 1247–1301) of Barbieri,
 Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a strongly irreducible subshift
 on a group"* (`arXiv:2501.14463v1`), under standard Lean axioms.
 

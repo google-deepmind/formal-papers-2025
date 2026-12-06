@@ -29,7 +29,7 @@ source-preprint discrepancies documented in `README.md` (`## Formalization Notes
   optimality does not imply the column-3 product constraint or off-line anti-commutation.
 * `counterexample_mgs_local_canonical_conjugation` (`main.tex:3191, 3246`): for Bob's local
   canonical unitary conjugation, `U.map star * Q * Uᵀ = P⋆` holds while `U * Q.map star * Uᵀ ≠ P⋆`.
-* `counterexample_depolarizing_missing_dim_factor` (`main.tex:726`): omitting `1 / m` in the
+* `counterexample_depolarizing_missing_dim_factor` (`main.tex:1227–1236`): omitting `1 / m` in the
   depolarizing channel fails trace preservation whenever `m ≥ 2` and `ρ ≠ 1`.
 -/
 
@@ -76,6 +76,7 @@ theorem binaryPOVM_observable {ι : Type*} [Fintype ι] [DecidableEq ι]
     (B : Matrix ι ι ℂ) (hB : IsBinaryObservable B) :
     (binaryPOVM B hB).observable = B := by
   rw [POVM.observable]
+  show (binaryPOVM B hB).effect false - (binaryPOVM B hB).effect true = B
   change ((2 : ℂ)⁻¹) • (1 + (boolSign false : ℂ) • B) -
       ((2 : ℂ)⁻¹) • (1 + (boolSign true : ℂ) • B) = B
   simp only [boolSign_false, boolSign_true, Complex.ofReal_one, Complex.ofReal_neg, one_smul,
@@ -433,11 +434,11 @@ theorem thm_mgs_winning_rate_tight {n : ℕ} (ℓ : Fin n) (ρ : ℝ) :
 
 end MagicSquareTightness
 
-/-! ### Compiling Case-1 counterexamples for `## Formalization Notes` -/
+/-! ### Compiling counterexamples for `## Formalization Notes` -/
 
 section FormalizationNoteCounterexamples
 
-/-- **Counterexample 1** (`main.tex:3125–3138`, Lemma `mgs-obs-constraint` & Claim
+/-- **Counterexample 1** (`main.tex:3125–3138`, Lemma IV.5 `mgs-obs-constraint` & Lemma IV.6
 `claim-mgs-anti-commute`): if Alice ignores the parity constraint and measures `X ⊗ I` identically
 on every line (outputting `000` or `111`) while Bob measures `X ⊗ I` on every cell, then
 `msTraceError = 0` and `msConsistencyPassProb = (1 + ρ) / 2` (exact consistency optimality,
@@ -555,8 +556,8 @@ theorem counterexample_mgs_consistency_only_not_obs_constraint (ρ : ℝ) :
       normFrob_one, mul_one]
     norm_num
 
-/-- **Counterexample 2** (`main.tex:3191, 3246`, Lemma `lem:ms-local-canonical-form` & Theorem
-`mgs-self-testing-main-thm`): with `V = diag(1, i, 1, 1) ∈ U(4)`, `P_loc i j = Vᴴ P⋆_{i,j} V`,
+/-- **Counterexample 2** (`main.tex:3191, 3246`, Lemma IV.9 `lem:ms-local-canonical-form` & Theorem
+IV.2 `mgs-self-testing-main-thm`): with `V = diag(1, i, 1, 1) ∈ U(4)`, `P_loc i j = Vᴴ P⋆_{i,j} V`,
 and `Q_loc i j = (P_loc i j)ᵀ`, Alice and Bob satisfy exact (`δ = 0`) Magic Square relations
 and `V * P_loc i j * Vᴴ = P⋆_{i,j}`, `V.map star * Q_loc i j * Vᵀ = P⋆_{i,j}`, whereas the
 source paper's `V * (Q_loc 0 1).map star * Vᵀ` does NOT equal `P⋆_{0,1}` (its `((0,0), (0,1))`
@@ -608,7 +609,7 @@ theorem counterexample_mgs_local_canonical_conjugation :
       d] at h01
     norm_num at h01
 
-/-- **Counterexample 3** (`main.tex:726`, Definition of depolarizing channel): omitting the
+/-- **Counterexample 3** (`main.tex:1227–1236`, Definition of depolarizing channel): omitting the
 dimension normalization factor `1 / m` in `Δ_ρ(σ) = ρ σ + (1 - ρ) Tr(σ) I` yields a matrix of
 trace `ρ + (1 - ρ) m ≠ 1` whenever `m ≥ 2` and `ρ ≠ 1`, failing trace preservation, whereas
 `depolarizingChannel ρ σ` has trace `1`. -/

@@ -73,7 +73,7 @@ point method using the augmented system"*, `arXiv:2508.04370v1`:
 
 ## Source correspondence
 
-- `main.tex`, Section 5 (`\label{sec:results}`, lines 605–928).
+- `main.tex` (`arXiv:2508.04370v1`), Section 5 (Results, lines 605–928).
 
 ## Formalization notes
 
@@ -106,6 +106,7 @@ theorem forall_log_eq_linear_log_iff_rpow {T : ℝ → ℝ} (hT : ∀ x > 0, 0 <
   exact forall₂_congr fun _ hx ↦ log_eq_linear_log_iff_rpow (hT _ hx) hx
 
 /-- Explicit crossover threshold `(c₁ / c₂) ^ (1 / (ω₂ - ω₁))` between two power laws. -/
+@[nolint defsWithUnderscore]
 noncomputable def powerLawCrossover (c₁ c₂ ω₁ ω₂ : ℝ) : ℝ := (c₁ / c₂) ^ (1 / (ω₂ - ω₁))
 theorem powerLawCrossover_def (c₁ c₂ ω₁ ω₂ : ℝ) :
     powerLawCrossover c₁ c₂ ω₁ ω₂ = (c₁ / c₂) ^ (1 / (ω₂ - ω₁)) := by rfl
@@ -158,15 +159,19 @@ theorem mul_rpow_lt_iff_powerLawCrossover_lt {c₁ c₂ ω₁ ω₂ x : ℝ} (hc
           Real.rpow_lt_rpow (Real.rpow_pos_of_pos hratio_pos _).le h hdiff_pos
 
 /-- Measured PyPSA power-law complexity exponent `0.97` for HiPO with the augmented system. -/
+@[nolint defsWithUnderscore]
 noncomputable def pypsaAugSysExp : ℝ := 97 / 100
 
 /-- Measured PyPSA power-law complexity exponent `1.74` for HiPO with the normal equations. -/
+@[nolint defsWithUnderscore]
 noncomputable def pypsaNormEqExp : ℝ := 174 / 100
 
 /-- Measured PyPSA power-law complexity exponent `1.85` for IPX. -/
+@[nolint defsWithUnderscore]
 noncomputable def pypsaIpxExp : ℝ := 185 / 100
 
 /-- Measured PyPSA power-law complexity exponent `2.94` for the HiGHS simplex solver. -/
+@[nolint defsWithUnderscore]
 noncomputable def pypsaSimplexExp : ℝ := 294 / 100
 
 theorem pypsa_exponents_strict_hierarchy :
@@ -201,12 +206,14 @@ variable {σ_sol ι : Type*}
 
 /-- Radical definition `(∏ i ∈ s, (t i + σ)) ^ (s.card : ℝ)⁻¹ - σ` of the Mittelmann shifted
 geometric mean `G^σ` on a finite benchmark set `s : Finset ι` with shift `σ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedGeomMean (s : Finset ι) (σ : ℝ) (t : ι → ℝ) : ℝ :=
   (∏ i ∈ s, (t i + σ)) ^ ((s.card : ℝ)⁻¹) - σ
 theorem shiftedGeomMean_def (s : Finset ι) (σ : ℝ) (t : ι → ℝ) :
     shiftedGeomMean s σ t = (∏ i ∈ s, (t i + σ)) ^ ((s.card : ℝ)⁻¹) - σ := by rfl
 
 /-- Exponential-logarithmic definition `exp ((∑ i ∈ s, log (t i + σ)) / s.card) - σ` of `G^σ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shiftedGeomMeanExpLog (s : Finset ι) (σ : ℝ) (t : ι → ℝ) : ℝ :=
   Real.exp ((∑ i ∈ s, Real.log (t i + σ)) / (s.card : ℝ)) - σ
 theorem shiftedGeomMeanExpLog_def (s : Finset ι) (σ : ℝ) (t : ι → ℝ) :
@@ -383,11 +390,13 @@ end ShiftedGeometricMean
 section PhaseSpeedup
 
 /-- Serial per-iteration runtime `T_form + T_fact + T_solve`. -/
+@[nolint defsWithUnderscore]
 def serialIterTime (T_form T_fact T_solve : ℝ) : ℝ := T_form + T_fact + T_solve
 theorem serialIterTime_def (T_form T_fact T_solve : ℝ) :
     serialIterTime T_form T_fact T_solve = T_form + T_fact + T_solve := by rfl
 
 /-- Parallel per-iteration runtime `T_form + T_fact / s + T_solve`. -/
+@[nolint defsWithUnderscore]
 noncomputable def parallelIterTime (T_form T_fact T_solve s : ℝ) : ℝ :=
   T_form + T_fact / s + T_solve
 theorem parallelIterTime_def (T_form T_fact T_solve s : ℝ) :
@@ -395,6 +404,7 @@ theorem parallelIterTime_def (T_form T_fact T_solve s : ℝ) :
 
 /-- Overall per-iteration speedup `(T_form + T_fact + T_solve) / (T_form + T_fact / s +
 T_solve)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def iterPhaseSpeedup (T_form T_fact T_solve s : ℝ) : ℝ :=
   (T_form + T_fact + T_solve) / (T_form + T_fact / s + T_solve)
 theorem iterPhaseSpeedup_def (T_form T_fact T_solve s : ℝ) :
@@ -407,6 +417,7 @@ theorem iterPhaseSpeedup_eq_relativeSpeedup (T_form T_fact T_solve s : ℝ) :
         (parallelIterTime T_form T_fact T_solve s) := by rfl
 
 /-- Serial factorisation time fraction `φ_fact = T_fact / (T_form + T_fact + T_solve)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def factTimeFraction (T_form T_fact T_solve : ℝ) : ℝ :=
   T_fact / (T_form + T_fact + T_solve)
 theorem factTimeFraction_def (T_form T_fact T_solve : ℝ) :

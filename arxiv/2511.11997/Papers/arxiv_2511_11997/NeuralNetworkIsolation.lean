@@ -58,13 +58,11 @@ controller representation separating stacked hidden activation units from linear
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2511.11997v1`, Sections 4.A--4.B):
-* `\label{eq:nn_controller1}`--`\label{eq:nn_controller3}`: `FeedforwardController`,
-  `FeedforwardController.layerOut`, `FeedforwardController.eval`,
-  `FeedforwardController.evalScalar`, `FeedforwardController.toANN`,
-  `FeedforwardController.toANN_realize`.
-* `\label{eq:vector_nonlinearities}`, `\label{eq:nn_framework1}`, `\label{eq:nn_framework2}`:
-  `NeuralNetwork.multidimAct`, `IsolatedController`, `IsIsolatedResponse`,
-  `FeedforwardController.toIsolated`,
+* Eqs. (10)--(12): `FeedforwardController`, `FeedforwardController.layerOut`,
+  `FeedforwardController.eval`, `FeedforwardController.evalScalar`,
+  `FeedforwardController.toANN`, `FeedforwardController.toANN_realize`.
+* Eqs. (13)--(15): `NeuralNetwork.multidimAct`, `IsolatedController`,
+  `IsIsolatedResponse`, `FeedforwardController.toIsolated`,
   `FeedforwardController.isStrictLowerTriangular_toIsolated`,
   `FeedforwardController.isIsolatedResponse_toIsolated_iff`,
   `FeedforwardController.toIsolated_eval_eq`.

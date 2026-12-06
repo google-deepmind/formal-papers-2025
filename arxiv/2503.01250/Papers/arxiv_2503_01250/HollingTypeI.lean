@@ -11,12 +11,12 @@ module
 -/
 
 public import PaperLib.Analysis.ODE.HyperbolicLinear
-public import PaperLib.Analysis.ODE.LocalStability
 public import PaperLib.Analysis.ODE.RouthHurwitz
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Papers.arxiv_2503_01250.Defs
 
+import PaperLib.Analysis.ODE.LocalStability
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
@@ -57,9 +57,13 @@ type-I specialist predator-prey model with exponential Allee effect on the prey.
   `Papers.arxiv_2503_01250.typeI_eqOne_locallyExpStable`,
   `Papers.arxiv_2503_01250.typeI_eqOne_unstable`,
   `Papers.arxiv_2503_01250.typeIJacobianE1_discriminant_eq`,
-  `Papers.arxiv_2503_01250.typeIJacobianE1_discriminant_zero_iff`: local exponential asymptotic
-  stability of $E_1 = (1, 0)$ for $d > \epsilon$, saddle instability for $d < \epsilon$, and
-  nonnegative discriminant $(T(E_1))^2 - 4 D(E_1) = ((d - \epsilon) - (1 - e^{-a}))^2 \ge 0$.
+  `Papers.arxiv_2503_01250.typeIJacobianE1_discriminant_nonneg`,
+  `Papers.arxiv_2503_01250.typeIJacobianE1_discriminant_zero_iff`,
+  `Papers.arxiv_2503_01250.typeIJacobianE1_printed_threshold_neg`,
+  `Papers.arxiv_2503_01250.typeIJacobianE1_eigenvalues_real`: local exponential asymptotic
+  stability of $E_1 = (1, 0)$ for $d > \epsilon$, saddle instability for $d < \epsilon$,
+  nonnegative discriminant $(T(E_1))^2 - 4 D(E_1) = ((d - \epsilon) - (1 - e^{-a}))^2 \ge 0$,
+  and unconditionally real eigenvalues of $J(E_1)$.
 * `Papers.arxiv_2503_01250.typeIJacobianInterior_det_pos`,
   `Papers.arxiv_2503_01250.typeI_trace_zero_iff`,
   `Papers.arxiv_2503_01250.typeI_trace_neg_iff`,
@@ -88,7 +92,11 @@ type-I specialist predator-prey model with exponential Allee effect on the prey.
 
 * In Section 3.1.1 (`Allee_effect_in_prey_arxiv.tex`, line 192), the node-focus threshold where
   $T^2(E_1) = 4 D(E_1)$ is printed as $\tilde{a} = -\ln(1 + d - \epsilon)$ rather than
-  $\tilde{a} = -\ln(1 + \epsilon - d)$, which arises from $d - \epsilon = 1 - e^{-a}$.
+  $\tilde{a} = -\ln(1 + \epsilon - d)$, which arises from $d - \epsilon = 1 - e^{-a}$ (and for
+  $d > \epsilon$ the printed expression $-\ln(1 + d - \epsilon)$ is strictly negative). Moreover,
+  `typeIJacobianE1_discriminant_nonneg` and `typeIJacobianE1_eigenvalues_real` prove that
+  $(T(E_1))^2 - 4D(E_1) \ge 0$ and all eigenvalues of $J(E_1)$ remain real for all
+  $a, \epsilon, d > 0$, precluding any node-to-spiral transition on either side of $\tilde{a}$.
 -/
 
 public section
@@ -228,20 +236,32 @@ theorem typeI_interior_equilibrium_iff (p : TypeIParams) {z : Fin 2 → ℝ}
 /-! ### Section 3.1.1 & 3.1.2: Jacobian Matrices and Fréchet Derivatives -/
 
 /-- Jacobian matrix $J(E_0)$ of the non-dimensional Holling type-I vector field at $E_0 = (0, 0)$
-(Section 3.1.1, eq. 8). -/
+(Section 3.1.1, eq. 10). -/
 noncomputable def typeIJacobianE0 (p : TypeIParams) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![0, 0], ![0, -p.d]]
 
+theorem typeIJacobianE0_def (p : TypeIParams) :
+    typeIJacobianE0 p = Matrix.of ![![0, 0], ![0, -p.d]] := by rfl
+
 /-- Jacobian matrix $J(E_1)$ of the non-dimensional Holling type-I vector field at $E_1 = (1, 0)$
-(Section 3.1.1, eq. 9). -/
+(Section 3.1.1, eq. 11). -/
 noncomputable def typeIJacobianE1 (p : TypeIParams) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![-(1 - Real.exp (-p.a)), -1], ![0, p.eps - p.d]]
 
+theorem typeIJacobianE1_def (p : TypeIParams) :
+    typeIJacobianE1 p = Matrix.of ![![-(1 - Real.exp (-p.a)), -1], ![0, p.eps - p.d]] := by rfl
+
 /-- Jacobian matrix $J(E^*(x^*, y^*))$ of the non-dimensional Holling type-I vector field at the
-interior fixed point $E^* = (x^*, y^*)$ (Section 3.1.2, eq. 11). -/
+interior fixed point $E^* = (x^*, y^*)$ (Section 3.1.2, eq. 13). -/
 noncomputable def typeIJacobianInterior (p : TypeIParams) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![p.xStar * (Real.exp (-p.a * p.xStar) * (1 + p.a - p.a * p.xStar) - 1), -p.xStar],
     ![p.eps * p.yStar, 0]]
+
+theorem typeIJacobianInterior_def (p : TypeIParams) :
+    typeIJacobianInterior p =
+      Matrix.of
+        ![![p.xStar * (Real.exp (-p.a * p.xStar) * (1 + p.a - p.a * p.xStar) - 1), -p.xStar],
+          ![p.eps * p.yStar, 0]] := by rfl
 
 private noncomputable def typeIJacobianAt (p : TypeIParams) (z : Fin 2 → ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
@@ -411,6 +431,14 @@ theorem typeIJacobianE1_discriminant_eq (p : TypeIParams) :
   rw [typeIJacobianE1_trace, typeIJacobianE1_det]
   ring
 
+/-- The discriminant $(T(E_1))^2 - 4 D(E_1)$ is always nonnegative for all $a, \epsilon, d > 0$,
+precluding complex eigenvalues or any node-to-spiral transition at $E_1(1, 0)$ on either side of
+$\tilde{a}$ (Section 3.1.1, line 192). -/
+theorem typeIJacobianE1_discriminant_nonneg (p : TypeIParams) :
+    0 ≤ (typeIJacobianE1 p).trace ^ 2 - 4 * (typeIJacobianE1 p).det := by
+  rw [typeIJacobianE1_discriminant_eq]
+  exact sq_nonneg _
+
 /-- When $d - \epsilon < 1$, the discriminant $(T(E_1))^2 - 4 D(E_1)$ vanishes if and only
 if $a = -\ln(1 + \epsilon - d)$. -/
 theorem typeIJacobianE1_discriminant_zero_iff (p : TypeIParams)
@@ -432,6 +460,29 @@ theorem typeIJacobianE1_discriminant_zero_iff (p : TypeIParams)
     have hexp : Real.exp (-p.a) = 1 + p.eps - p.d := by
       rw [hneg, Real.exp_log hpos]
     linarith
+
+/-- For $d > \epsilon$, the printed threshold $-\ln(1 + d - \epsilon)$ is strictly negative, so
+no parameter $a > 0$ can satisfy $a = -\ln(1 + d - \epsilon)$. -/
+theorem typeIJacobianE1_printed_threshold_neg (p : TypeIParams) (hd : p.d > p.eps) :
+    -Real.log (1 + p.d - p.eps) < 0 :=
+  neg_lt_zero.mpr (Real.log_pos (by linarith))
+
+/-- For all $a, \epsilon, d > 0$, both eigenvalues of $J(E_1)$ are real, namely
+$-(1 - e^{-a})$ and $\epsilon - d$. -/
+theorem typeIJacobianE1_eigenvalues_real (p : TypeIParams) :
+    aeval (-(1 - Real.exp (-p.a))) (typeIJacobianE1 p).charpoly = 0 ∧
+      aeval (p.eps - p.d) (typeIJacobianE1 p).charpoly = 0 := by
+  have heval (μ : ℝ) : aeval μ (typeIJacobianE1 p).charpoly =
+      (μ + (1 - Real.exp (-p.a))) * (μ - (p.eps - p.d)) := by
+    rw [Matrix.charpoly, Matrix.det_fin_two]
+    simp only [Matrix.charmatrix_apply_eq,
+      Matrix.charmatrix_apply_ne _ _ _ (by decide : (0 : Fin 2) ≠ 1),
+      Matrix.charmatrix_apply_ne _ _ _ (by decide : (1 : Fin 2) ≠ 0),
+      map_sub, map_mul, map_neg, aeval_X, aeval_C, Algebra.algebraMap_self,
+      RingHom.id_apply, typeIJacobianE1, Matrix.of_apply, Matrix.cons_val_zero,
+      Matrix.cons_val_one]
+    ring
+  exact ⟨by rw [heval]; ring, by rw [heval]; ring⟩
 
 /-! ### Section 3.1.2: Interior Stability & Hopf Bifurcation Threshold -/
 
@@ -758,7 +809,7 @@ private theorem aeval_charpoly_fin_two_of_trace_zero {M : Matrix (Fin 2) (Fin 2)
   · rw [heval, hsq, neg_add_cancel]
   · rw [heval, neg_sq, hsq, neg_add_cancel]
 
-/-- **Hopf bifurcation threshold dichotomy for `TypeIParams`** (Section 3.1.2, eq. 13–15):
+/-- **Hopf bifurcation threshold dichotomy for `TypeIParams`** (Section 3.1.2, eqs. 15–17):
 for $0 < d$, $0 < \epsilon$, and $d/\epsilon < 1/2$, there exists a unique positive threshold
 $a_H > 0$ solving $a_H(1 - d/\epsilon) = e^{a_H d/\epsilon} - 1$. For any `p : TypeIParams` with
 `p.d = d` and `p.eps = eps`:

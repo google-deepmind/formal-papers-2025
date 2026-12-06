@@ -19,6 +19,7 @@ public import Papers.arxiv_2504_09661.StarTriangleElliptic
 public import Papers.arxiv_2504_09661.FermionicFormulation
 public import Papers.arxiv_2504_09661.KaufmanSpinor
 
+import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.LinearAlgebra.Matrix.SchurComplement
@@ -37,9 +38,10 @@ $(0, 1)$, roots of unity on the unit circle, non-degenerate $SO(4)$ rotations, a
 multi-qubit Clifford operators on `QuantumInformation.QubitSpace`).
 
 ## Summary of verified counterexamples
-1. **Section 2, L517**: `erratum_sec2_L517_kwSquareBlock_det` and
+1. **Section 2, L517 & L585**: `erratum_sec2_L517_kwSquareBlock_det`,
    `erratum_sec2_L517_kwSquareBlock_swap` (swapped $x, y$ and signs in the $4 \times 4$
-   Kac–Ward determinant).
+   Kac–Ward determinant), and `erratum_sec2_L585_pottsWard_allPlus` (high-temperature sign
+   $-\sqrt{P_1}$ omitted in eq. `eq:Zmn`).
 2. **Section 2, L750–759**: `erratum_sec2_L750_kwTriangularBlock_matrix` (missing $y$ at `(2, 4)`
    and missing $\bar{\alpha}$ at `(6, 3)` in the printed $6 \times 6$ matrix) and
    `erratum_sec2_L758_kwTriangularBlock_det` / `erratum_sec2_L758_triangularIntegrandTanh`
@@ -103,6 +105,55 @@ theorem erratum_sec2_L517_kwSquareBlock_swap :
         (1 / 2 : ℂ) * (1 - (1 / 3 : ℂ) ^ 2) * (1 + (1 : ℂ)⁻¹) := by
   rw [det_kwSquareBlock _ _ Complex.I_ne_zero one_ne_zero, inv_I]
   norm_num
+
+/-- Counterexample to the all-plus Potts–Ward formula (`eq:Zmn`) at Section 2, L585
+(`main_ising.tex`, `arXiv:2504.09661v1`): at positive isotropic high-temperature couplings
+$H' = H = 1/4$ on the $1 \times 1$ torus, $H' < H^* = \mathrm{dualCoupling}(H)$ and
+$P_1(-H, -H') = 4(1 - \sinh(1/2))^2 > 0$, so the exact partition function
+`torusPartition 1 1 (1/4) (1/4)` (whose $\sqrt{P_1}$ term enters with sign $-1$) differs from
+the printed all-plus sum $\frac{1}{2}(\sqrt{P_1} + \sqrt{P_2} + \sqrt{P_3} + \sqrt{P_4})$. -/
+theorem erratum_sec2_L585_pottsWard_allPlus :
+    (1 / 4 : ℝ) < dualCoupling (1 / 4) ∧
+    0 < pottsWardP 1 1 (1 / 4) (1 / 4) 1 1 ∧
+    torusPartition 1 1 (1 / 4) (1 / 4) ≠
+      (1 / 2 : ℝ) *
+        (Real.sqrt (pottsWardP 1 1 (1 / 4) (1 / 4) 1 1) +
+         Real.sqrt (pottsWardP 1 1 (1 / 4) (1 / 4) 1 (-1)) +
+         Real.sqrt (pottsWardP 1 1 (1 / 4) (1 / 4) (-1) 1) +
+         Real.sqrt (pottsWardP 1 1 (1 / 4) (1 / 4) (-1) (-1))) := by
+  have hsh_lt : Real.sinh (1 / 2 : ℝ) < 1 := by
+    have hexp_sq : Real.exp (1 / 2 : ℝ) ^ 2 = Real.exp 1 := by rw [← Real.exp_nat_mul]; norm_num
+    have hexp_lt : Real.exp (1 / 2 : ℝ) < 2 := by
+      have : Real.exp (1 / 2 : ℝ) ^ 2 < 2 ^ 2 := by
+        rw [hexp_sq]; linarith [Real.exp_one_lt_d9]
+      nlinarith [Real.exp_pos (1 / 2 : ℝ)]
+    rw [Real.sinh_eq]
+    linarith [Real.exp_pos (-(1 / 2 : ℝ))]
+  have hdual : (1 / 4 : ℝ) < dualCoupling (1 / 4) := by
+    have hmul := sinh_two_mul_dualCoupling (by norm_num : (0 : ℝ) < 1 / 4)
+    have h2 : 2 * (1 / 4 : ℝ) = 1 / 2 := by norm_num
+    have hsh_pos : 0 < Real.sinh (1 / 2 : ℝ) := Real.sinh_pos_iff.mpr (by norm_num)
+    rw [h2] at hmul
+    have hlt : Real.sinh (2 * (1 / 4 : ℝ)) < Real.sinh (2 * dualCoupling (1 / 4)) := by
+      rw [h2]; nlinarith
+    linarith [Real.sinh_strictMono.lt_iff_lt.mp hlt]
+  have hP1 : 0 < pottsWardP 1 1 (1 / 4) (1 / 4) 1 1 := by
+    rw [pottsWardP_eq_prod (by norm_num) (by norm_num) (1 / 4) (1 / 4) (Or.inl rfl) (Or.inl rfl)]
+    simp only [Finset.prod_range_one, sectorAngle_def, ↓reduceIte, Nat.cast_zero, mul_zero,
+      zero_div, onsagerIntegrandHyp_def, Real.cos_zero, mul_one,
+      show 2 * (1 / 4 : ℝ) = 1 / 2 by norm_num]
+    have hcs := Real.cosh_sq_sub_sinh_sq (1 / 2 : ℝ)
+    have hfact : 4 * (Real.cosh (1 / 2 : ℝ) * Real.cosh (1 / 2 : ℝ) -
+        Real.sinh (1 / 2 : ℝ) - Real.sinh (1 / 2 : ℝ)) =
+        4 * (1 - Real.sinh (1 / 2 : ℝ)) ^ 2 := by
+      linear_combination 4 * hcs
+    rw [hfact]
+    exact mul_pos (by norm_num) (sq_pos_of_pos (by linarith))
+  refine ⟨hdual, hP1, fun heq ↦ ?_⟩
+  rw [torusPartition_eq_pottsWard (by norm_num) (by norm_num) (by norm_num) (by norm_num)] at heq
+  simp only [hdual, ↓reduceIte] at heq
+  have hsq0 : Real.sqrt (pottsWardP 1 1 (1 / 4) (1 / 4) 1 1) = 0 := by linarith
+  exact (Real.sqrt_pos.mpr hP1).ne' hsq0
 
 /-! ### 2. Section 2, L750–759: Triangular-Lattice 6×6 Potts Matrix and Determinant -/
 
@@ -602,7 +653,7 @@ theorem erratum_sec5_L3699_samuel_ising_sign :
 
 /-! ### 8. Section 6, L4070–4084: Order Reversal Under Forward Spinor Conjugation -/
 
-/-- Counterexample to Section 6, eq. `\label{homS}` at L4070–4084 (`main_ising.tex`,
+/-- Counterexample to Section 6, eq. (`homS`) at L4070–4084 (`main_ising.tex`,
 `arXiv:2504.09661v1`): on `QubitSpace 2` ($2n = 4$), the two plane rotations
 $O_1, O_2 \in SO(4)$ in the $(0, 1)$ and $(1, 2)$ planes by angle $\pi / 2$ have spinor lifts
 $S_1 = \mathrm{kaufmanPlaneRot}\; 2\; 0\; 1\; (\pi/2)$ and

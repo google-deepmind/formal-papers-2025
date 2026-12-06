@@ -58,7 +58,7 @@ offset condition is omitted. All results hold under standard Lean axioms.
 
 - `main.tex:282-284`: `linear_lyapunov_decay_factor`,
   `linear_exponential_stability`, `linear_system_exponential_stability`.
-- `main.tex:288-294` (`\label{remark:LocalOptimality}`, `\eqref{eq:LQR}`):
+- `main.tex:288-294` (Remark 2, Eq. (4)):
   `oneStepCost_eq_lqrFiniteCost`, `isMinOn_oneStepCost_iff_lqrFiniteCost`.
 - `main.tex:311-318`:
   `exists_oneStepFeasible_at_equilibrium_iff`,

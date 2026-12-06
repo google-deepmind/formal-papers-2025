@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -45,16 +45,16 @@ estimators, and i.i.d.\ randomized/Bernoulli design predicates.
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Main_Intro.tex`, `Parts/Main_GenUStat.tex`,
+From `arXiv:2509.12356` (`Parts/Main_Intro.tex`, `Parts/Main_GenUStat.tex`,
 `Parts/Supp_VarEst_Notation.tex`):
 
 - `Parts/Main_Intro.tex` (Notation, eq. `(1)`): `Fin s ↪o Fin n` for $L_{n,s}$.
-- `\label{def:gen_ustat}`, `\label{eq:genUStat}`: `completeGenUStat`, `genUStat`, `realizedCount`,
+- Definition 1, Eq. (2.1): `completeGenUStat`, `genUStat`, `realizedCount`,
   `measureReal_realizedCount_eq_zero_le_exp`.
-- `\label{def:jk_var_estimators}`, `\label{eq:JK_Var_Est}`, `\label{eq:JKD_Var_Est}`:
+- Definition 3, Eq. (3.8), Eq. (3.9):
   `jkVarEst`, `jkdVarEst`, `realizedAvoidCount`, `avoidingTuples`,
   `jkdVarEst_one_eq_jkVarEst`, `measureReal_realizedAvoidCount_eq_zero_le_exp`.
-- `\label{rem:delete_d_overlap}`: `overlapStratum`, `card_overlapStratum`, `overlapProb`,
+- Remark 7: `overlapStratum`, `card_overlapStratum`, `overlapProb`,
   `deleteDiffHitCoeff`, `deleteDiffAvoidCoeff`, `sum_overlapProb_eq_one`.
 
 ## Formalization notes
@@ -710,25 +710,26 @@ theorem IsGenUStatDesign.measureReal_realizedAvoidCount_eq_zero_le_exp {Ω α β
           rw [← Real.exp_nat_mul]; ring_nf
 
 /-- Non-vacuity witness: `IsGenUStatDesign` is inhabited on a nontrivial product space for $n = 4$,
-$s = 2$, and $p = 1/2$ with non-constant symmetric pair kernel $h(y, w) = y_0 y_1$. -/
+$s = 2$, and $p = 1/2$ with non-constant symmetric pair kernel
+$h(y, w) = y_0 y_1 + \mathbf{1}_w - \mathbf{1}_{\neg w}$. -/
 theorem exists_isGenUStatDesign_witness :
-    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (μ : Measure ℝ) (ν : Measure Unit)
-      (Z : Fin 4 → Ω → ℝ) (W : (Fin 2 ↪o Fin 4) → Ω → Unit)
-      (ρ : (Fin 2 ↪o Fin 4) → Ω → Bool) (h : (Fin 2 → ℝ) → Unit → ℝ),
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (μ : Measure ℝ) (ν : Measure Bool)
+      (Z : Fin 4 → Ω → ℝ) (W : (Fin 2 ↪o Fin 4) → Ω → Bool)
+      (ρ : (Fin 2 ↪o Fin 4) → Ω → Bool) (h : (Fin 2 → ℝ) → Bool → ℝ),
       IsGenUStatDesign P μ ν 2 4 ⟨1 / 2, by norm_num⟩ Z W ρ ∧
         IsSymmetricKernel (fun y w ↦ h y w) := by
   let μ : Measure ℝ := bernoulliMeasure 1 (-1) ⟨1 / 2, by norm_num⟩
-  let ν : Measure Unit := Measure.dirac ()
   let p : unitInterval := ⟨1 / 2, by norm_num⟩
+  let ν : Measure Bool := bernoulliMeasure true false p
   let P_Z : Measure (Fin 4 → ℝ) := Measure.pi fun _ ↦ μ
-  let P_W : Measure ((Fin 2 ↪o Fin 4) → Unit) := Measure.pi fun _ ↦ ν
+  let P_W : Measure ((Fin 2 ↪o Fin 4) → Bool) := Measure.pi fun _ ↦ ν
   let P_ρ : Measure ((Fin 2 ↪o Fin 4) → Bool) := Measure.pi fun _ ↦ bernoulliMeasure true false p
-  let Ω := ((Fin 4 → ℝ) × ((Fin 2 ↪o Fin 4) → Unit)) × ((Fin 2 ↪o Fin 4) → Bool)
+  let Ω := ((Fin 4 → ℝ) × ((Fin 2 ↪o Fin 4) → Bool)) × ((Fin 2 ↪o Fin 4) → Bool)
   let P : Measure Ω := (P_Z.prod P_W).prod P_ρ
   let Z : Fin 4 → Ω → ℝ := fun i ω ↦ ω.1.1 i
-  let W : (Fin 2 ↪o Fin 4) → Ω → Unit := fun e ω ↦ ω.1.2 e
+  let W : (Fin 2 ↪o Fin 4) → Ω → Bool := fun e ω ↦ ω.1.2 e
   let ρ : (Fin 2 ↪o Fin 4) → Ω → Bool := fun e ω ↦ ω.2 e
-  let h : (Fin 2 → ℝ) → Unit → ℝ := fun y _ ↦ y 0 * y 1
+  let h : (Fin 2 → ℝ) → Bool → ℝ := fun y w ↦ y 0 * y 1 + if w then 1 else -1
   have : IsProbabilityMeasure μ := inferInstance
   have : IsProbabilityMeasure ν := inferInstance
   have : IsProbabilityMeasure (bernoulliMeasure true false p) := inferInstance
@@ -737,7 +738,7 @@ theorem exists_isGenUStatDesign_witness :
   have : IsProbabilityMeasure P_ρ := inferInstance
   have : IsProbabilityMeasure (P_Z.prod P_W) := inferInstance
   have : IsProbabilityMeasure P := inferInstance
-  have mp_ZW : MeasurePreserving (Prod.fst : Ω → (Fin 4 → ℝ) × ((Fin 2 ↪o Fin 4) → Unit))
+  have mp_ZW : MeasurePreserving (Prod.fst : Ω → (Fin 4 → ℝ) × ((Fin 2 ↪o Fin 4) → Bool))
       P (P_Z.prod P_W) := measurePreserving_fst
   have mp_Z : MeasurePreserving (fun ω : Ω ↦ ω.1.1) P P_Z :=
     (measurePreserving_fst (μ := P_Z) (ν := P_W)).comp mp_ZW

@@ -25,66 +25,65 @@ Canonical measure-theoretic formalization of the stationary sequence-space frame
 decomposition, $\Psi(q)$-correlation condition, recursive moment-generating function (MGF)
 inequality, and exponential/MGF polynomial upper and lower bounds from Miguel Abadi,
 *Large Deviation inequalities for sums of positive correlated variables with clustering*
-(`arXiv:2512.10085`).
+(`arXiv:2512.10085v1`).
 
 ## Main declarations
 
 - **Shift dynamics and event counting**:
-  - `Papers.«arxiv-2512.10085».leftShift`, `Papers.«arxiv-2512.10085».measurable_leftShift`,
-    `Papers.«arxiv-2512.10085».leftShift_iterate`.
-  - `Papers.«arxiv-2512.10085».indEvent`, `Papers.«arxiv-2512.10085».measurable_indEvent`.
-  - `Papers.«arxiv-2512.10085».IsCluster`, `Papers.«arxiv-2512.10085».countRange`,
-    `Papers.«arxiv-2512.10085».countPrefix`,
-    `Papers.«arxiv-2512.10085».countPrefix_zero`, `Papers.«arxiv-2512.10085».countPrefix_succ`,
-    `Papers.«arxiv-2512.10085».countRange_leftShift`,
-    `Papers.«arxiv-2512.10085».countRange_mono_left`,
-    `Papers.«arxiv-2512.10085».countRange_le_countPrefix`,
-    `Papers.«arxiv-2512.10085».measurable_countRange`,
-    `Papers.«arxiv-2512.10085».measurable_countPrefix`, `Papers.«arxiv-2512.10085».countPrefix_le`.
+  - `Papers.arxiv_2512_10085.leftShift`, `Papers.arxiv_2512_10085.measurable_leftShift`,
+    `Papers.arxiv_2512_10085.leftShift_iterate`.
+  - `Papers.arxiv_2512_10085.indEvent`, `Papers.arxiv_2512_10085.measurable_indEvent`.
+  - `Papers.arxiv_2512_10085.IsCluster`, `Papers.arxiv_2512_10085.countRange`,
+    `Papers.arxiv_2512_10085.countPrefix`,
+    `Papers.arxiv_2512_10085.countPrefix_zero`, `Papers.arxiv_2512_10085.countPrefix_succ`,
+    `Papers.arxiv_2512_10085.countRange_leftShift`,
+    `Papers.arxiv_2512_10085.countRange_mono_left`,
+    `Papers.arxiv_2512_10085.countRange_le_countPrefix`,
+    `Papers.arxiv_2512_10085.measurable_countRange`,
+    `Papers.arxiv_2512_10085.measurable_countPrefix`, `Papers.arxiv_2512_10085.countPrefix_le`.
 - **First-cluster stopping time and decomposition**:
-  - `Papers.«arxiv-2512.10085».HasFiniteCluster`, `Papers.«arxiv-2512.10085».clusterEnd`,
-    `Papers.«arxiv-2512.10085».measurable_clusterEnd`, `Papers.«arxiv-2512.10085».clusterEnd_spec`,
-    `Papers.«arxiv-2512.10085».residualClusterSize`,
-    `Papers.«arxiv-2512.10085».measurable_residualClusterSize`,
-    `Papers.«arxiv-2512.10085».countRange_one_eq_residual_add_tail`,
-    `Papers.«arxiv-2512.10085».countRange_one_le_residual_add_tail`.
+  - `Papers.arxiv_2512_10085.HasFiniteCluster`, `Papers.arxiv_2512_10085.clusterEnd`,
+    `Papers.arxiv_2512_10085.measurable_clusterEnd`, `Papers.arxiv_2512_10085.clusterEnd_spec`,
+    `Papers.arxiv_2512_10085.residualClusterSize`,
+    `Papers.arxiv_2512_10085.measurable_residualClusterSize`,
+    `Papers.arxiv_2512_10085.countRange_one_eq_residual_add_tail`,
+    `Papers.arxiv_2512_10085.countRange_one_le_residual_add_tail`.
 - **Conditional MGF, parameters, and $\Psi(q)$-processes**:
-  - `Papers.«arxiv-2512.10085».residualMGF`, `Papers.«arxiv-2512.10085».residualMGF_eq_mgf`,
-    `Papers.«arxiv-2512.10085».meanResidualCluster`, `Papers.«arxiv-2512.10085».thetaParam`,
-    `Papers.«arxiv-2512.10085».kappaZero`, `Papers.«arxiv-2512.10085».kappaOne`.
-  - `Papers.«arxiv-2512.10085».IsPsiProcessLiteral`, `Papers.«arxiv-2512.10085».IsPsiProcess`,
-    `Papers.«arxiv-2512.10085».cond_exp_countRange_le_of_isPsiProcess`,
-    `Papers.«arxiv-2512.10085».exp_countPrefix_succ`,
-    `Papers.«arxiv-2512.10085».exp_countPrefix_recurrence`.
+  - `Papers.arxiv_2512_10085.residualMGF`, `Papers.arxiv_2512_10085.residualMGF_eq_mgf`,
+    `Papers.arxiv_2512_10085.meanResidualCluster`, `Papers.arxiv_2512_10085.thetaParam`,
+    `Papers.arxiv_2512_10085.kappaZero`, `Papers.arxiv_2512_10085.kappaOne`.
+  - `Papers.arxiv_2512_10085.IsPsiProcessLiteral`, `Papers.arxiv_2512_10085.IsPsiProcess`,
+    `Papers.arxiv_2512_10085.cond_exp_countRange_le_of_isPsiProcess`,
+    `Papers.arxiv_2512_10085.exp_countPrefix_succ`,
+    `Papers.arxiv_2512_10085.exp_countPrefix_recurrence`.
 - **MGF polynomial upper and lower bounds**:
-  - `Papers.«arxiv-2512.10085».exp_sub_one_le_quad`, `Papers.«arxiv-2512.10085».exp_mul_le_quad`,
-    `Papers.«arxiv-2512.10085».exp_mul_le_linear`.
-  - `Papers.«arxiv-2512.10085».lemma_quartic_a`, `Papers.«arxiv-2512.10085».lemma_quartic_b`,
-    `Papers.«arxiv-2512.10085».lemma_cubic`, `Papers.«arxiv-2512.10085».remark_lower_bounds`.
-  - `Papers.«arxiv-2512.10085».one_half_lt_thetaParam`,
-    `Papers.«arxiv-2512.10085».meanResidualCluster_nonneg`,
-    `Papers.«arxiv-2512.10085».kappaZero_nonneg`,
-    `Papers.«arxiv-2512.10085».meanResidualCluster_le_kappaOne`,
-    `Papers.«arxiv-2512.10085».kappaOne_eq_integral`,
-    `Papers.«arxiv-2512.10085».mu1_add_kappaZero_mul_le_kappaOne`.
+  - `Papers.arxiv_2512_10085.exp_sub_one_le_quad`, `Papers.arxiv_2512_10085.exp_mul_le_quad`,
+    `Papers.arxiv_2512_10085.exp_mul_le_linear`.
+  - `Papers.arxiv_2512_10085.lemma_quartic_a`, `Papers.arxiv_2512_10085.lemma_quartic_b`,
+    `Papers.arxiv_2512_10085.lemma_cubic`, `Papers.arxiv_2512_10085.remark_lower_bounds`.
+  - `Papers.arxiv_2512_10085.one_half_lt_thetaParam`,
+    `Papers.arxiv_2512_10085.meanResidualCluster_nonneg`,
+    `Papers.arxiv_2512_10085.kappaZero_nonneg`,
+    `Papers.arxiv_2512_10085.meanResidualCluster_le_kappaOne`,
+    `Papers.arxiv_2512_10085.kappaOne_eq_integral`,
+    `Papers.arxiv_2512_10085.mu1_add_kappaZero_mul_le_kappaOne`.
 
 ## Source correspondence
 
-- Section 2.1 (`Framework`, eq. `\label{defYn}`): `leftShift`, `indEvent`, `IsCluster`,
+- Section 2.1 (`Framework`, Eq. (1)): `leftShift`, `indEvent`, `IsCluster`,
   `countRange`, `countPrefix`.
 - Section 2.2 (`The problem`): `HasFiniteCluster`, `clusterEnd`, `residualClusterSize`,
   `residualMGF`, `IsPsiProcessLiteral`, `IsPsiProcess`.
 - Section 3.1 (`Theorems`): `meanResidualCluster`, `thetaParam`, `kappaZero`, `kappaOne`,
   `one_half_lt_thetaParam`.
-- Section 4.1 (`Moment generating function`), Lemma `\label{quartic}`, Remark after
-  `\label{quartic}`, and Lemma `\label{cubic}`: `lemma_quartic_a`, `lemma_quartic_b`,
-  `remark_lower_bounds`, `lemma_cubic`.
-- Section 4.2 (`Large deviations`), eq. `\label{xn}` and recursive MGF inequality:
+- Section 4.1 (`Moment generating function`), Lemma 1, Remark 5 after Lemma 1, and Lemma 2:
+  `lemma_quartic_a`, `lemma_quartic_b`, `remark_lower_bounds`, `lemma_cubic`.
+- Section 4.2 (`Large deviations`), Eq. (10) and recursive MGF inequality:
   `exp_countPrefix_succ`, `countRange_one_le_residual_add_tail`,
   `cond_exp_countRange_le_of_isPsiProcess`, `exp_countPrefix_recurrence`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory ProbabilityTheory Finset Set Real
 open scoped ProbabilityTheory ENNReal
@@ -99,6 +98,7 @@ variable {α : Type*}
 
 /-- Left shift $\sigma : \mathcal{A}^{\mathbb{N}} \to \mathcal{A}^{\mathbb{N}}$ given by
 $(\sigma(w))_j = w_{j+1}$. -/
+@[expose, nolint defsWithUnderscore]
 def leftShift (w : ℕ → α) : ℕ → α := fun j ↦ w (j + 1)
 
 lemma leftShift_def (w : ℕ → α) (j : ℕ) : leftShift w j = w (j + 1) := rfl
@@ -118,6 +118,7 @@ lemma measurable_leftShift [MeasurableSpace α] :
   Measurable.of_eval fun j ↦ measurable_pi_apply (j + 1)
 
 /-- Indicator $I_j(w) = \mathbf{1}_{\sigma^{-j}(A)}(w) \in \{0, 1\}$ of event `A` at time `j`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def indEvent (A : Set (ℕ → α)) (j : ℕ) (w : ℕ → α) : ℕ := by
   classical exact if leftShift^[j] w ∈ A then 1 else 0
 
@@ -160,6 +161,7 @@ lemma measurable_indEvent [MeasurableSpace α] {A : Set (ℕ → α)} (hA : Meas
 `m'`: `m ≤ m'`, occurrences at `m` and `m'`, a $q$-gap of zeros before `m` (within `ℕ`) and after
 `m'`, and every occurrence $j_0 \in [m, m')$ has a subsequent occurrence $j_1 \in (j_0, m']$
 within distance $q$. -/
+@[expose, nolint defsWithUnderscore]
 def IsCluster (A : Set (ℕ → α)) (q m m' : ℕ) (w : ℕ → α) : Prop :=
   m ≤ m' ∧
     indEvent A m w = 1 ∧
@@ -179,6 +181,7 @@ lemma isCluster_iff (A : Set (ℕ → α)) (q m m' : ℕ) (w : ℕ → α) :
   Iff.rfl
 
 /-- Number of occurrences $N_m^{m'}(w) = \sum_{j=m}^{m'} I_j(w)$ of `A` in $[m, m']$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def countRange (A : Set (ℕ → α)) (m m' : ℕ) (w : ℕ → α) : ℕ :=
   ∑ j ∈ Finset.Icc m m', indEvent A j w
 
@@ -186,6 +189,7 @@ lemma countRange_def (A : Set (ℕ → α)) (m m' : ℕ) (w : ℕ → α) :
     countRange A m m' w = ∑ j ∈ Finset.Icc m m', indEvent A j w := rfl
 
 /-- Prefix count $N_n(w) = \sum_{j=0}^{n-1} I_j(w)$ of occurrences of `A` over `n` steps. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def countPrefix (A : Set (ℕ → α)) (n : ℕ) (w : ℕ → α) : ℕ :=
   ∑ j ∈ Finset.range n, indEvent A j w
 
@@ -308,6 +312,7 @@ lemma measurable_countPrefix [MeasurableSpace α] {A : Set (ℕ → α)} (hA : M
 
 /-- Predicate that the first $q$-cluster terminates at some finite time $j_0 \in \mathbb{N}$:
 $I_{j_0}(w) = 1$ and $I_j(w) = 0$ for all $j \in [j_0 + 1, j_0 + q]$. -/
+@[expose, nolint defsWithUnderscore]
 def HasFiniteCluster (A : Set (ℕ → α)) (q : ℕ) (w : ℕ → α) : Prop :=
   ∃ j₀ : ℕ, indEvent A j₀ w = 1 ∧ ∀ j ∈ Finset.Icc (j₀ + 1) (j₀ + q), indEvent A j w = 0
 
@@ -321,6 +326,7 @@ private def isClusterEndAt (A : Set (ℕ → α)) (q j₀ : ℕ) (w : ℕ → α
 
 /-- End $\tau(w) = \inf \{ j_0 \in \mathbb{N} \mid I_{j_0}(w) = 1 \wedge
 \forall j \in [j_0+1, j_0+q], I_j(w) = 0 \}$ of the first $q$-cluster (defaulting to `0`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def clusterEnd (A : Set (ℕ → α)) (q : ℕ) (w : ℕ → α) : ℕ := by
   classical exact if h : HasFiniteCluster A q w then Nat.find h else 0
 
@@ -411,6 +417,7 @@ lemma measurable_clusterEnd [MeasurableSpace α] {A : Set (ℕ → α)} (hA : Me
 
 /-- Residual cluster size $N_1^{\tau}(w)$: number of further occurrences of `A` in the first
 cluster after time `0`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def residualClusterSize (A : Set (ℕ → α)) (q : ℕ) (w : ℕ → α) : ℕ :=
   countRange A 1 (clusterEnd A q w) w
 
@@ -467,7 +474,9 @@ variable {α : Type*} [MeasurableSpace α]
 
 /-- Moment generating function $M(\lambda) = \mathbb{E}[e^{\lambda N_1^\tau} \mid I_0 = 1]$ of the
 residual cluster size conditioned on `A`. -/
-noncomputable def residualMGF (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) (lam : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def residualMGF (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ)
+    (lam : ℝ) : ℝ :=
   ∫ w, Real.exp (lam * (residualClusterSize A q w : ℝ)) ∂(P[|A])
 
 lemma residualMGF_def (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) (lam : ℝ) :
@@ -478,7 +487,9 @@ lemma residualMGF_eq_mgf (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : 
     residualMGF P A q lam = mgf (fun w ↦ (residualClusterSize A q w : ℝ)) (P[|A]) lam := rfl
 
 /-- Mean residual cluster size $\mu_1 = \mathbb{E}[N_1^\tau \mid I_0 = 1]$. -/
-noncomputable def meanResidualCluster (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def meanResidualCluster (P : Measure (ℕ → α)) (A : Set (ℕ → α))
+    (q : ℕ) : ℝ :=
   ∫ w, (residualClusterSize A q w : ℝ) ∂(P[|A])
 
 lemma meanResidualCluster_def (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) :
@@ -486,6 +497,7 @@ lemma meanResidualCluster_def (P : Measure (ℕ → α)) (A : Set (ℕ → α)) 
 
 /-- Exponential quadratic bound parameter $\theta(\lambda_0) = (e^{\lambda_0} - 1 - \lambda_0) /
 \lambda_0^2$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def thetaParam (lam0 : ℝ) : ℝ :=
   (Real.exp lam0 - 1 - lam0) / lam0 ^ 2
 
@@ -494,7 +506,9 @@ lemma thetaParam_def (lam0 : ℝ) :
 
 /-- Quadratic residual-MGF parameter
 $\kappa_0(\lambda_0) = (M(\lambda_0) - 1 - \lambda_0 \mu_1) / \lambda_0^2$. -/
-noncomputable def kappaZero (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) (lam0 : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def kappaZero (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ)
+    (lam0 : ℝ) : ℝ :=
   (residualMGF P A q lam0 - 1 - lam0 * meanResidualCluster P A q) / lam0 ^ 2
 
 lemma kappaZero_def (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) (lam0 : ℝ) :
@@ -502,7 +516,9 @@ lemma kappaZero_def (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) 
       (residualMGF P A q lam0 - 1 - lam0 * meanResidualCluster P A q) / lam0 ^ 2 := rfl
 
 /-- Linear residual-MGF parameter $\kappa_1(\lambda_0) = (M(\lambda_0) - 1) / \lambda_0$. -/
-noncomputable def kappaOne (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) (lam0 : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def kappaOne (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ)
+    (lam0 : ℝ) : ℝ :=
   (residualMGF P A q lam0 - 1) / lam0
 
 lemma kappaOne_def (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) (lam0 : ℝ) :
@@ -510,7 +526,9 @@ lemma kappaOne_def (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) (
 
 /-- Literal $\Psi(q)$-process inequality with random stopping time $\tau$ in the unconditional
 tail probability. -/
-def IsPsiProcessLiteral (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) (ψ : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsPsiProcessLiteral (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ)
+    (ψ : ℝ) : Prop :=
   0 < ψ ∧ ∀ (n r s : ℕ),
     P.real (A ∩ {w | residualClusterSize A q w = r} ∩
       {w | countRange A (clusterEnd A q w + q + 1) (n - 1) w = s}) ≤
@@ -528,6 +546,7 @@ lemma isPsiProcessLiteral_iff (P : Measure (ℕ → α)) (A : Set (ℕ → α)) 
 
 /-- Fixed-time $\Psi(q)$-process correlation bound, conditioning on the cluster end $\tau = a$
 and residual count $N_1^a = r$ before the $q$-gap separating them from $N_{a+q+1}^{n-1} = s$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPsiProcess (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) (ψ : ℝ) : Prop :=
   0 < ψ ∧ ∀ (n a r s : ℕ),
     P.real (A ∩ {w | clusterEnd A q w = a} ∩ {w | countRange A 1 a w = r} ∩
@@ -855,7 +874,7 @@ theorem cond_exp_countRange_le_of_isPsiProcess
         ← residualMGF_def]
       ring
 
-/-- Conditioning identity (eq. `xn`): for every $n \in \mathbb{N}$ and $\lambda \in \mathbb{R}$,
+/-- Conditioning identity (Eq. (10)): for every $n \in \mathbb{N}$ and $\lambda \in \mathbb{R}$,
 $\mathbb{E}[e^{\lambda N_{n+1}}] = \mathbb{E}[e^{\lambda N_n}] +
 \mathbb{P}(A)(e^\lambda - 1)\mathbb{E}[e^{\lambda N_1^n} \mid A]$. -/
 theorem exp_countPrefix_succ
@@ -1045,13 +1064,13 @@ private lemma integrable_exp_residual_of_le {P : Measure (ℕ → α)}
   rw [Real.norm_of_nonneg (Real.exp_nonneg _)]
   exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hle (Nat.cast_nonneg _))
 
-/-- Lemma `quartic` (part a): for $\lambda_0 > 0$ and $\lambda \in [0, \lambda_0]$,
+/-- Lemma 1 (part a): for $\lambda_0 > 0$ and $\lambda \in [0, \lambda_0]$,
 $e^\lambda - 1 \le \lambda + \theta(\lambda_0) \lambda^2$. -/
 theorem lemma_quartic_a {lam0 lam : ℝ} (hlam0 : 0 < lam0) (hlam : 0 ≤ lam) (hle : lam ≤ lam0) :
     Real.exp lam - 1 ≤ lam + thetaParam lam0 * lam ^ 2 :=
   exp_sub_one_le_quad hlam0 hlam hle
 
-/-- Lemma `quartic` (part b): for $\lambda_0 > 0$ and $\lambda \in [0, \lambda_0]$,
+/-- Lemma 1 (part b): for $\lambda_0 > 0$ and $\lambda \in [0, \lambda_0]$,
 $M(\lambda) \le 1 + \mu_1 \lambda + \kappa_0(\lambda_0) \lambda^2$. -/
 theorem lemma_quartic_b {P : Measure (ℕ → α)} [IsProbabilityMeasure P]
     {A : Set (ℕ → α)} (hA : MeasurableSet A) (hApos : 0 < P.real A)
@@ -1119,7 +1138,7 @@ theorem kappaOne_eq_integral {P : Measure (ℕ → α)} [IsProbabilityMeasure P]
   rw [integral_div, integral_sub hint0 (integrable_const 1),
     integral_const, probReal_univ, smul_eq_mul, mul_one, kappaOne_def, residualMGF_def]
 
-/-- Lemma `cubic`: for $\lambda_0 > 0$ and $\lambda \in [0, \lambda_0]$,
+/-- Lemma 2: for $\lambda_0 > 0$ and $\lambda \in [0, \lambda_0]$,
 $M(\lambda) \le 1 + \kappa_1(\lambda_0) \lambda$. -/
 theorem lemma_cubic {P : Measure (ℕ → α)} [IsProbabilityMeasure P]
     {A : Set (ℕ → α)} (hA : MeasurableSet A) (hApos : 0 < P.real A)
@@ -1162,7 +1181,7 @@ theorem kappaZero_nonneg {P : Measure (ℕ → α)} [IsProbabilityMeasure P]
   rw [kappaZero_def]
   exact div_nonneg (by linarith) (sq_nonneg lam0)
 
-/-- Remark after Lemma `quartic`: opposite-direction Taylor lower bounds for $\lambda \ge 0$:
+/-- Remark 5 (after Lemma 1): opposite-direction Taylor lower bounds for $\lambda \ge 0$:
 (a) $\lambda + \lambda^2 / 2 \le e^\lambda - 1$, and
 (b) $1 + \mu_1 \lambda \le M(\lambda)$. -/
 theorem remark_lower_bounds {P : Measure (ℕ → α)} [IsProbabilityMeasure P]

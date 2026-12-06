@@ -1046,7 +1046,7 @@ private lemma isNonBranching_2D_of_model (C : HypercubicCell 2 4 1 → ℤ)
       (({(vx, vy, (0 : Fin 2)), (vx - 1, vy, 0), (vx, vy, 1), (vx, vy - 1, 1)} :
         Finset (ZMod 4 × ZMod 4 × Fin 2)).filter fun t ↦ m t.1 t.2.1 t.2.2 ≠ 0).card ≤ 2) :
     IsNonBranching C := by
-  rw [isNonBranching_succ_iff]
+  rw [isNonBranching_one_iff]
   intro e
   let vx : ZMod 4 := e.pos 0; let vy : ZMod 4 := e.pos 1
   have hep : e = ⟨![vx, vy], ∅, by decide⟩ :=
@@ -1316,5 +1316,11 @@ theorem particle_string_duality_dim (D p : ℕ) (hp2 : p + 2 ≤ D) :
   ⟨by omega, rfl⟩
 
 end RemainingPaperDerivations
+
+-- Suppress `defsWithUnderscore` triggered by the underscore in `Papers.arxiv_2507_06555`.
+attribute [nolint defsWithUnderscore]
+  gaugedSurfaceOperatorMatrix gaugedSurfaceSymMatrix hsPartitionFun
+  gaugedHsPartitionFun z2CircleChar expVolumeWeight transverseCofacePos
+  transverseCofaceNeg transversePairPos transversePairNeg sphericalProjectionNormSq
 
 end Papers.arxiv_2507_06555

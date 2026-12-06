@@ -1125,6 +1125,10 @@ theorem constTransportOp_singlet_witness :
 
 end ConstantTransportAndBetheAnsatz
 
+attribute [nolint defsWithUnderscore]
+  constCouplingParam constPhaseFactor constSMatrix constSMatrixInv constNSMatrix constPlaneWave
+  constEnergy constLiteralEnergy constTimeIndepAction constTransportOp constInhomParams
+
 end Papers.arxiv_2510_14764
 
 end

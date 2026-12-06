@@ -14,11 +14,11 @@ public import Papers.arxiv_2510_01015.UnbalancedKRProp
 public import Papers.arxiv_2510_01015.NoiseModel
 
 /-!
-# Unbalanced Kantorovich–Rubinstein Noise Bounds (Theorem 7.2)
+# Unbalanced Kantorovich–Rubinstein Noise Bounds (Theorem B.2)
 
-Formalizes measurability, integrability, Theorem 7.2, the pointwise lower bound
+Formalizes measurability, integrability, Theorem B.2, the pointwise lower bound
 `Papers.arxiv_2510_01015.krUnbalancedDist_ge_min_inv_n_mul_posPart_rpow`, and the non-vacuity
-witness `Papers.arxiv_2510_01015.unbalancedKR_torusGrid_four_witness` for Appendix Section 7 of
+witness `Papers.arxiv_2510_01015.unbalancedKR_torusGrid_four_witness` for Appendix B of
 Lager, Mordant, and Moscovich (`arXiv:2510.01015v3`, `ICML_camera_ready_for_arxiv.tex`) under
 standard Lean axioms.
 
@@ -28,7 +28,7 @@ standard Lean axioms.
   `Papers.arxiv_2510_01015.measurable_krUnbalancedDist_gridMeasure`,
   `measurable_signedKrUnbalancedDist_noise`, `integrable_signedKrUnbalancedDist_noise_rpow`,
   `integrable_signedKrUnbalancedDist_noise`.
-- **Theorem 7.2**: `thm_kr_between_measure_and_noisy_counterpart_rpow`,
+- **Theorem B.2**: `thm_kr_between_measure_and_noisy_counterpart_rpow`,
   `thm_kr_between_measure_and_noisy_counterpart_p1`,
   `thm_kr_between_measure_and_noisy_counterpart_p2_sq`,
   `thm_kr_between_measure_and_noisy_counterpart_p2`.
@@ -352,12 +352,12 @@ theorem integrable_signedKrUnbalancedDist_noise {Ω : Type*} [MeasurableSpace Ω
 
 end Regularity
 
-/-! ### 2. Theorem 7.2: Expected unbalanced KR distance under zero-sum Gaussian noise -/
+/-! ### 2. Theorem B.2: Expected unbalanced KR distance under zero-sum Gaussian noise -/
 
 section Theorem72
 
-/-- General `p ≥ 1` moment bound underlying Theorem 7.2
-(`\label{thm: KR between a measure and its noisy counterpart}`, lines 1499–1500). -/
+/-- General `p ≥ 1` moment bound underlying Theorem B.2
+(`ICML_camera_ready_for_arxiv.tex:1449-1500`). -/
 theorem thm_kr_between_measure_and_noisy_counterpart_rpow {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {η : ℕ} (hη : 1 ≤ η) {p C σ : ℝ} (hp : 1 ≤ p) (hC : 0 < C) (hσ : 0 ≤ σ)
     (μ : TorusGrid (2 ^ η) → ℝ)
@@ -460,7 +460,7 @@ theorem thm_kr_between_measure_and_noisy_counterpart_rpow {Ω : Type*} [Measurab
                 ((2 : ℝ) ^ (-(p * (k : ℝ))) * ((2 ^ k : ℕ) : ℝ)) := by ring
           _ = _ := by rw [hpow]
 
-/-- Theorem 7.2 (`\label{thm: KR between a measure and its noisy counterpart}`, `p = 1` case,
+/-- Theorem B.2 (`ICML_camera_ready_for_arxiv.tex:1449-1456`, `p = 1` case,
 matching line 1456 literally). -/
 theorem thm_kr_between_measure_and_noisy_counterpart_p1 {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {η : ℕ} (hη : 1 ≤ η) {C σ : ℝ} (hC : 0 < C) (hσ : 0 ≤ σ)
@@ -512,7 +512,7 @@ private lemma sum_two_neg_Icc {a b : ℕ} (hab : a ≤ b) :
       rw [two_mul_two_rpow]; congr 1; push_cast; ring
     rw [hsplit, Finset.sum_insert (by simp only [Finset.mem_Icc]; omega), ih, h2]; ring
 
-/-- Theorem 7.2 (`\label{thm: KR between a measure and its noisy counterpart}`, repaired `p = 2`
+/-- Theorem B.2 (`ICML_camera_ready_for_arxiv.tex:1449-1457`, repaired `p = 2`
 second-moment bound matching the RHS of line 1457 literally). -/
 theorem thm_kr_between_measure_and_noisy_counterpart_p2_sq {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {η : ℕ} (hη : 1 ≤ η) {C σ : ℝ} (hC : 0 < C) (hσ : 0 ≤ σ)
@@ -545,7 +545,7 @@ theorem thm_kr_between_measure_and_noisy_counterpart_p2_sq {Ω : Type*} [Measura
           show (1 : ℝ) + (1 - (lStar : ℝ)) = 2 - (lStar : ℝ) by ring,
           show (1 : ℝ) + -(η : ℝ) = 1 - (η : ℝ) by ring]
 
-/-- Theorem 7.2 (`\label{thm: KR between a measure and its noisy counterpart}`, `p = 2`
+/-- Theorem B.2 (`ICML_camera_ready_for_arxiv.tex:1449-1457`, `p = 2`
 first-moment corollary via Cauchy–Schwarz). -/
 theorem thm_kr_between_measure_and_noisy_counterpart_p2 {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {η : ℕ} (hη : 1 ≤ η) {C σ : ℝ} (hC : 0 < C) (hσ : 0 ≤ σ)
@@ -698,8 +698,8 @@ theorem krUnbalancedDist_ge_min_inv_n_mul_posPart_rpow {n : ℕ} {p C : ℝ}
     mul_one_div_cancel hp.ne', Real.rpow_one, Real.rpow_one] at h1
 
 /-- Non-vacuity witness on `TorusGrid 4` (`η = 2`, `C = 1`, `σ = 1`) with uniform probability
-image `μ = 1 / 16`: instantiates Proposition 7.1 (`prop_kr_one`, on genuinely unequal-mass
-measures) and Theorem 7.2 (`thm_kr_between_measure_and_noisy_counterpart_p1` and
+image `μ = 1 / 16`: instantiates Proposition B.1 (`prop_kr_one`, on genuinely unequal-mass
+measures) and Theorem B.2 (`thm_kr_between_measure_and_noisy_counterpart_p1` and
 `thm_kr_between_measure_and_noisy_counterpart_p2`). -/
 theorem unbalancedKR_torusGrid_four_witness :
     let P := zeroSumGaussian (TorusGrid 4) 1

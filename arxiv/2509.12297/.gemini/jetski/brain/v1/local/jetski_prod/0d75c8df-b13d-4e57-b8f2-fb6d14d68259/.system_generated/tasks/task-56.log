@@ -1,0 +1,40 @@
+/paperlib/PaperLib/NumberTheory/LSeries/LerchZeta.lean:506:      ∑ k ∈ Finset.range K, dirichletEtaPairTerm 1 k := by
+/paperlib/PaperLib/NumberTheory/LSeries/LerchZeta.lean:513:        dirichletEtaPairTerm_def]
+/paperlib/PaperLib/NumberTheory/LSeries/LerchZeta.lean:517:  have hR : Tendsto (fun K : ℕ ↦ ∑ k ∈ Finset.range K, dirichletEtaPairTerm 1 k)
+/paperlib/PaperLib/NumberTheory/LSeries/LerchZeta.lean:519:    rw [← tsum_dirichletEtaPairTerm_one]
+/paperlib/PaperLib/NumberTheory/LSeries/LerchZeta.lean:520:    exact (summable_dirichletEtaPairTerm (by simp : 0 < (1 : ℂ).re)).hasSum.tendsto_sum_nat
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:16:   term `dirichletEtaTerm` and the odd-even paired term `dirichletEtaPairTerm`, parity evaluation
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:21:   summability of `dirichletEtaPairTerm` for $\mathrm{Re}(s) > 0$, and convergence of the partial
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:22:   sums of `dirichletEtaTerm` to $\sum_{k=0}^\infty \mathrm{dirichletEtaPairTerm}(s, k)$.
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:33:   exponential and trigonometric decompositions of $(n + 1)^{-(a + ib)}$ and `dirichletEtaTerm`,
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:40:- `dirichletEtaTerm`: the $0$-indexed alternating Dirichlet term $(-1)^n / (n + 1)^s$.
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:41:- `dirichletEtaPairTerm`: the $k$-th odd-even paired term $1 / (2k + 1)^s - 1 / (2k + 2)^s$.
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:44:- `summable_dirichletEtaPairTerm`: absolute convergence of the paired series for
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:46:- `summable_dirichletEtaTerm_iff`: `Summable (dirichletEtaTerm s) ↔ 1 < s.re`.
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:47:- `differentiableOn_tsum_dirichletEtaPairTerm`, `analyticOnNhd_tsum_dirichletEtaPairTerm`:
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:49:- `tsum_dirichletEtaPairTerm_eq_one_sub_two_cpow_mul_riemannZeta`: for $\mathrm{Re}(s) > 0$ and
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:51:- `tsum_dirichletEtaPairTerm_one`, `tendsto_sum_dirichletEtaTerm_one`,
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:54:- `tendsto_div_one_sub_two_cpow_mul_sum_dirichletEtaTerm`: representation of $\zeta(s)$ via the
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:56:- `exp_I_mul_ofReal`, `one_div_ofReal_cpow_ofReal_add_I_mul`, `re_dirichletEtaTerm`,
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:57:  `im_dirichletEtaTerm`, `pos_of_tendsto_sum_alternating_cos_sin`: Euler-formula and
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:58:  trigonometric decomposition of `dirichletEtaTerm` and positivity $a > 0$ from convergent
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:73:noncomputable def dirichletEtaTerm (s : ℂ) (n : ℕ) : ℂ :=
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:76:/-- Explicit unfolding formula for `dirichletEtaTerm`. -/
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:77:theorem dirichletEtaTerm_def (s : ℂ) (n : ℕ) :
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:78:    dirichletEtaTerm s n = (-1 : ℂ) ^ n / (n + 1 : ℂ) ^ s := by
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:83:noncomputable def dirichletEtaPairTerm (s : ℂ) (k : ℕ) : ℂ :=
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:86:/-- Explicit unfolding formula for `dirichletEtaPairTerm`. -/
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:87:theorem dirichletEtaPairTerm_def (s : ℂ) (k : ℕ) :
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:88:    dirichletEtaPairTerm s k = 1 / (2 * k + 1 : ℂ) ^ s - 1 / (2 * k + 2 : ℂ) ^ s := by
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:93:theorem dirichletEtaTerm_zero (s : ℂ) : dirichletEtaTerm s 0 = 1 := by
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:94:  simp [dirichletEtaTerm]
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:98:theorem dirichletEtaTerm_two_mul (s : ℂ) (k : ℕ) :
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:99:    dirichletEtaTerm s (2 * k) = 1 / (2 * k + 1 : ℂ) ^ s := by
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:100:  simp [dirichletEtaTerm]
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:104:theorem dirichletEtaTerm_two_mul_add_one (s : ℂ) (k : ℕ) :
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:105:    dirichletEtaTerm s (2 * k + 1) = -(1 / (2 * k + 2 : ℂ) ^ s) := by
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:106:  rw [dirichletEtaTerm, pow_add, pow_mul, neg_one_sq, one_pow, one_mul, pow_one,
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:112:theorem dirichletEtaPairTerm_eq_add (s : ℂ) (k : ℕ) :
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:113:    dirichletEtaPairTerm s k =
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:114:      dirichletEtaTerm s (2 * k) + dirichletEtaTerm s (2 * k + 1) := by
+/paperlib/PaperLib/NumberTheory/LSeries/DirichletEta/Series.lean:115:  rw [dirichletEtaTerm_two_mul, dirichletEtaTerm_two_mul_add_one, dirichletEtaPairTerm,

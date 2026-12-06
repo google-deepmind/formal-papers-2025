@@ -12,11 +12,13 @@ module
 -/
 
 public import Mathlib.Analysis.CStarAlgebra.Matrix
+public import Papers.arxiv_2507_00301.Defs
 public import Papers.arxiv_2507_00301.KleinGordonZakharovFOM
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Structure-Preserving Lift & Learn ROM for Klein–Gordon–Zakharov Equations
@@ -35,17 +37,17 @@ model for the two-dimensional Klein–Gordon–Zakharov (KGZ) equations from `ar
   `-Matrix.periodicLaplacian2D N`.
 
 ## Main declarations
-- `Papers.«arxiv-2507.00301».kgzBlockBasis`
-- `Papers.«arxiv-2507.00301».IsKGZROMHadamardTrajectoryOn`
-- `Papers.«arxiv-2507.00301».IsKGZROMKroneckerTrajectoryOn`
-- `Papers.«arxiv-2507.00301».isKGZROMHadamardTrajectoryOn_iff_kronecker`
-- `Papers.«arxiv-2507.00301».kgzPerturbedLiftedEnergy_conserved`
-- `Papers.«arxiv-2507.00301».abs_kgzDeltaEnergy_le`
-- `Papers.«arxiv-2507.00301».kgzOpInfObjectives_eq_zero_of_exact`
-- `Papers.«arxiv-2507.00301».kgzROM_torus2D_instantiation`
+- `Papers.arxiv_2507_00301.kgzBlockBasis`
+- `Papers.arxiv_2507_00301.IsKGZROMHadamardTrajectoryOn`
+- `Papers.arxiv_2507_00301.IsKGZROMKroneckerTrajectoryOn`
+- `Papers.arxiv_2507_00301.isKGZROMHadamardTrajectoryOn_iff_kronecker`
+- `Papers.arxiv_2507_00301.kgzPerturbedLiftedEnergy_conserved`
+- `Papers.arxiv_2507_00301.abs_kgzDeltaEnergy_le`
+- `Papers.arxiv_2507_00301.kgzOpInfObjectives_eq_zero_of_exact`
+- `Papers.arxiv_2507_00301.kgzROM_torus2D_instantiation`
 
 ## Source correspondence
-- `main.tex` (`arXiv:2507.00301v2`), `\label{sec:kgz}` (Section 4.3.2): seven-block block-diagonal
+- `main.tex` (`arXiv:2507.00301v2`), Section 4.3.2 (lines 941–970): seven-block block-diagonal
   basis, analytical quadratic operators, nonintrusive KGZ ROM, and decoupled symmetric Operator
   Inference learning problems.
 
@@ -99,6 +101,7 @@ private lemma eq_of_hasDerivAt_zero_on {G : Type*} [NormedAddCommGroup G] [Norme
 /-! ### 7-Block Structure-Preserving Lift & Learn KGZ ROM -/
 
 /-- Seven-block packed lifted state `[q₁ᵀ, q₂ᵀ, p₁ᵀ, p₂ᵀ, φ_potᵀ, φ_ionᵀ, wᵀ]ᵀ` on `α × Fin 7`. -/
+@[nolint defsWithUnderscore]
 def kgzPackLiftedState {α : Type*} (q₁ q₂ p₁ p₂ φ_pot φ_ion w : α → ℝ) : α × Fin 7 → ℝ :=
   fun p ↦ (![q₁, q₂, p₁, p₂, φ_pot, φ_ion, w] p.2) p.1
 theorem kgzPackLiftedState_def {α : Type*} (q₁ q₂ p₁ p₂ φ_pot φ_ion w : α → ℝ) :
@@ -106,6 +109,7 @@ theorem kgzPackLiftedState_def {α : Type*} (q₁ q₂ p₁ p₂ φ_pot φ_ion w
       fun p ↦ (![q₁, q₂, p₁, p₂, φ_pot, φ_ion, w] p.2) p.1 := by rfl
 
 /-- Seven-block projection basis `blkdiag(Φ, Φ, Φ, Φ, V, V, V)` for the lifted KGZ system. -/
+@[nolint defsWithUnderscore]
 def kgzBlockBasis {ι ρ : Type*} (Φ V : Matrix ι ρ ℝ) : Matrix (ι × Fin 7) (ρ × Fin 7) ℝ :=
   Matrix.blockDiagonal ![Φ, Φ, Φ, Φ, V, V, V]
 theorem kgzBlockBasis_def {ι ρ : Type*} (Φ V : Matrix ι ρ ℝ) :
@@ -133,12 +137,14 @@ theorem kgzBlockBasis_mulVec_packLiftedState {ι ρ : Type*} [Fintype ρ] (Φ V 
   ext ⟨_, k⟩; fin_cases k <;> rfl
 
 /-- Analytical reduced quadratic operator `Ĥ_p = -quadCrossOp Φ V Φ` for KGZ momentum coupling. -/
+@[nolint defsWithUnderscore]
 def kgzHp {ι ρ : Type*} [Fintype ι] (Φ V : Matrix ι ρ ℝ) : Matrix ρ (ρ × ρ) ℝ := -quadCrossOp Φ V Φ
 theorem kgzHp_def {ι ρ : Type*} [Fintype ι] (Φ V : Matrix ι ρ ℝ) :
     kgzHp Φ V = -quadCrossOp Φ V Φ := by rfl
 
 /-- Analytical reduced quadratic operator `Ĥ_w = 2 • quadCrossOp V Φ Φ` for KGZ auxiliary lifting.
 -/
+@[nolint defsWithUnderscore]
 def kgzHw {ι ρ : Type*} [Fintype ι] (Φ V : Matrix ι ρ ℝ) : Matrix ρ (ρ × ρ) ℝ :=
   (2 : ℝ) • quadCrossOp V Φ Φ
 theorem kgzHw_def {ι ρ : Type*} [Fintype ι] (Φ V : Matrix ι ρ ℝ) :
@@ -148,6 +154,7 @@ section ROMDynamics
 variable {ι ρ : Type*} [Fintype ι] [Fintype ρ]
 
 /-- Trajectory predicate for the seven-block structure-preserving KGZ ROM in Hadamard form. -/
+@[nolint defsWithUnderscore]
 def IsKGZROMHadamardTrajectoryOn (Φ V : Matrix ι ρ ℝ) (Dhat_q1 Dhat_q2 Dhat_φ : Matrix ρ ρ ℝ)
     (qhat₁ qhat₂ phat₁ phat₂ φhat_pot φhat_ion what : ℝ → ρ → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt qhat₁ (phat₁ t) t ∧ HasDerivAt qhat₂ (phat₂ t) t ∧
@@ -173,6 +180,7 @@ def IsKGZROMHadamardTrajectoryOn (Φ V : Matrix ι ρ ℝ) (Dhat_q1 Dhat_q2 Dhat
         (2 : ℝ) • ((Φ *ᵥ qhat₂ t) * (Φ *ᵥ phat₂ t)))) t := by rfl
 
 /-- Trajectory predicate for the seven-block Lift & Learn KGZ ROM in Kronecker-operator form. -/
+@[nolint defsWithUnderscore]
 def IsKGZROMKroneckerTrajectoryOn (Φ V : Matrix ι ρ ℝ) (Dhat_q1 Dhat_q2 Dhat_φ : Matrix ρ ρ ℝ)
     (qhat₁ qhat₂ phat₁ phat₂ φhat_pot φhat_ion what : ℝ → ρ → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt qhat₁ (phat₁ t) t ∧ HasDerivAt qhat₂ (phat₂ t) t ∧
@@ -226,6 +234,7 @@ theorem isKGZROMHadamardTrajectoryOn_iff_kronecker (Φ V : Matrix ι ρ ℝ)
   rw [hp Dhat_q1 (qhat₁ t), hp Dhat_q2 (qhat₂ t), hw]
 
 /-- Quadratic energy perturbation across `Dhat_q1`, `Dhat_q2`, and `Dhat_φ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzDeltaEnergy (D : Matrix ι ι ℝ) (Φ V : Matrix ι ρ ℝ)
     (Dhat_q1 Dhat_q2 Dhat_φ : Matrix ρ ρ ℝ) (qhat₁ qhat₂ φhat_pot : ρ → ℝ) : ℝ :=
   qhat₁ ⬝ᵥ ((intrusiveLinearOp Φ D - Dhat_q1) *ᵥ qhat₁) +
@@ -246,6 +255,7 @@ end ROMDynamics
 
 /-- Perturbed lifted KGZ energy evaluating `kgzLiftedFOMEnergy` on `kgzBlockBasis Φ V` plus
 `kgzDeltaEnergy`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzPerturbedLiftedEnergy {ι ρ : Type*} [Fintype ι] [DecidableEq ι] [Fintype ρ]
     (D : Matrix ι ι ℝ) (Φ V : Matrix ι ρ ℝ) (Dhat_q1 Dhat_q2 Dhat_φ : Matrix ρ ρ ℝ)
     (qhat₁ qhat₂ phat₁ phat₂ φhat_pot φhat_ion what : ρ → ℝ) : ℝ :=
@@ -265,6 +275,7 @@ theorem kgzPerturbedLiftedEnergy_def {ι ρ : Type*} [Fintype ι] [DecidableEq �
         kgzDeltaEnergy D Φ V Dhat_q1 Dhat_q2 Dhat_φ qhat₁ qhat₂ φhat_pot := by rfl
 
 /-- Intrinsic reduced quadratic energy of the learned seven-block KGZ ROM. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzROMIntrinsicEnergy {ρ : Type*} [Fintype ρ] [DecidableEq ρ]
     (Dhat_q1 Dhat_q2 Dhat_φ : Matrix ρ ρ ℝ)
     (qhat₁ qhat₂ phat₁ phat₂ φhat_pot φhat_ion what : ρ → ℝ) : ℝ :=
@@ -394,6 +405,7 @@ open scoped Matrix.Norms.Frobenius
 variable {ρ κ : Type*} [Fintype ρ] [Fintype κ]
 
 /-- Decoupled Frobenius-norm Operator Inference objective for inferring symmetric `Dhat_q1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzOpInfQ1Objective (Phat1dot Qhat1 Phihat_ion What : Matrix ρ κ ℝ)
     (Hp : Matrix ρ (ρ × ρ) ℝ) (Dhat_q1 : Matrix ρ ρ ℝ) : ℝ :=
   ‖Phat1dot + Qhat1 - Hp * khatriRao Phihat_ion Qhat1 - Hp * khatriRao What Qhat1 - Dhat_q1 * Qhat1‖
@@ -404,6 +416,7 @@ theorem kgzOpInfQ1Objective_def (Phat1dot Qhat1 Phihat_ion What : Matrix ρ κ �
         Dhat_q1 * Qhat1‖ := by rfl
 
 /-- Decoupled Frobenius-norm Operator Inference objective for inferring symmetric `Dhat_q2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzOpInfQ2Objective (Phat2dot Qhat2 Phihat_ion What : Matrix ρ κ ℝ)
     (Hp : Matrix ρ (ρ × ρ) ℝ) (Dhat_q2 : Matrix ρ ρ ℝ) : ℝ :=
   ‖Phat2dot + Qhat2 - Hp * khatriRao Phihat_ion Qhat2 - Hp * khatriRao What Qhat2 - Dhat_q2 * Qhat2‖
@@ -414,6 +427,7 @@ theorem kgzOpInfQ2Objective_def (Phat2dot Qhat2 Phihat_ion What : Matrix ρ κ �
         Dhat_q2 * Qhat2‖ := by rfl
 
 /-- Decoupled Frobenius-norm Operator Inference objective for inferring symmetric `Dhat_φ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzOpInfPhiObjective (Phihat_ion_dot Phihat_pot : Matrix ρ κ ℝ)
     (Dhat_φ : Matrix ρ ρ ℝ) : ℝ := ‖Phihat_ion_dot - Dhat_φ * Phihat_pot‖
 theorem kgzOpInfPhiObjective_def (Phihat_ion_dot Phihat_pot : Matrix ρ κ ℝ)
@@ -450,6 +464,7 @@ end OpInfObjectives
 
 /-- Two-column orthonormal reduction basis on `ZMod N × ZMod N` supported at `(0, 0)` and `(0, 1)`.
 -/
+@[nolint defsWithUnderscore]
 def kgzTorusBasis (N : ℕ) : Matrix (ZMod N × ZMod N) (Fin 2) ℝ :=
   Matrix.of fun p r ↦ if r = 0 then (if p = (0, 0) then 1 else 0) else (if p = (0, 1) then 1 else 0)
 theorem kgzTorusBasis_def (N : ℕ) : kgzTorusBasis N = Matrix.of fun p r ↦

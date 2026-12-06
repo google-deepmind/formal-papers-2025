@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 Builds a symbolic jet polynomial calculus in the relaxation parameter `τ` for periodic Sobolev
 solutions `u ∈ W^{m,∞}((0, T) × AddCircle L)` (`MemPeriodicWkp L T ⊤ m u`) with compatible initial
 data `u₀ ∈ W^{m,∞}(AddCircle L)` (`MemPeriodicSpaceWkp L ⊤ m u₀` and `HasInitialL2Trace L u u₀`),
-supporting Section 3 of Giesselmann and Ranocha (`arXiv:2508.04112`).
+supporting Section 3 of Giesselmann and Ranocha (`arXiv:2508.04112v2`).
 
 ## Main declarations
 * `JetMonom`, `JetPoly`, and operations `JetPoly.{single, scale, neg, add, sub, dx, dt, tauDt,
@@ -35,8 +35,8 @@ supporting Section 3 of Giesselmann and Ranocha (`arXiv:2508.04112`).
   `isBoundedSmoothApproxTestField_evalJetPoly`, `exists_tau_error_bound_evalJetPoly`.
 
 ## Source correspondence
-* `\label{sec:spatial}`, `\label{thm:convergence_spatial_odd}`, `\label{thm:convergence_kawahara}`,
-  `\label{thm:convergence_spatial_even}`, `\label{thm:convergence_kuramoto_sivashinsky}`.
+* Section 3, Theorem 3.2, Theorem 3.3,
+  Theorem 3.5, Theorem 3.7.
 -/
 
 public section
@@ -354,7 +354,7 @@ theorem evalJetInit_def (L T : ℝ) [Fact (0 < L)] (m : ℕ) (u : ℝ → AddCir
 @[simp] theorem evalJetPoly_cons (L T : ℝ) [Fact (0 < L)] (m : ℕ) (u : ℝ → AddCircle L → ℝ) (τ : ℝ)
     (mon : JetMonom) (P : JetPoly) : evalJetPoly L T m u τ (mon :: P) =
       (mon.coeff * τ ^ mon.tauPow) • weakPartial L T ⊤ m mon.tOrd mon.xOrd u +
-        evalJetPoly L T m u τ P := by simp [evalJetPoly]
+        evalJetPoly L T m u τ P := by cases mon; simp [evalJetPoly]
 @[simp] theorem evalJetInit_nil (L T : ℝ) [Fact (0 < L)] (m : ℕ) (u : ℝ → AddCircle L → ℝ)
     (u₀ : AddCircle L → ℝ) (τ : ℝ) : evalJetInit L T m u u₀ τ [] = 0 := by rfl
 @[simp] theorem evalJetInit_cons (L T : ℝ) [Fact (0 < L)] (m : ℕ) (u : ℝ → AddCircle L → ℝ)
@@ -362,7 +362,7 @@ theorem evalJetInit_def (L T : ℝ) [Fact (0 < L)] (m : ℕ) (u : ℝ → AddCir
     evalJetInit L T m u u₀ τ (mon :: P) = (mon.coeff * τ ^ mon.tauPow) •
       (if mon.tOrd = 0 then spaceWeakDeriv mon.xOrd u₀
        else weakPartialTrace L T ⊤ m mon.tOrd mon.xOrd u) + evalJetInit L T m u u₀ τ P := by
-  simp [evalJetInit]
+  cases mon; simp [evalJetInit]
 @[simp] theorem evalJetPoly_single (L T : ℝ) [Fact (0 < L)] (m d α β : ℕ)
     (u : ℝ → AddCircle L → ℝ) (τ c : ℝ) : evalJetPoly L T m u τ (JetPoly.single d α β c) =
       (c * τ ^ d) • weakPartial L T ⊤ m α β u := by simp [JetPoly.single_def]

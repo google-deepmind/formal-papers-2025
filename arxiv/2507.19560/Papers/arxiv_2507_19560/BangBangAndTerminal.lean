@@ -17,13 +17,13 @@ public import Papers.arxiv_2507_19560.PontryaginModel
 /-!
 # Bang-Bang Optimal Control, Absence of Singular Arcs, and Terminal Costate Conditions
 
-Formalizes Main Results 1 and 2 and their Appendix derivations from `arXiv:2507.19560`
-(`main.tex:173-191` and `main.tex:295-333`, Eqs. `(9)–(17)`):
+Formalizes Main Results 1 and 2 and their Appendix derivations from `arXiv:2507.19560v2`
+(`main.tex:176-194` and `main.tex:302-341`, Eqs. `(10)–(16)`):
 
 1. **Reflection symmetry and positive costate rescaling (`IsPMPExtremal.neg`,
    `IsPMPExtremal.smul_costate`)**: invariance of PMP extremals under `(x, p, F) ↦ (-x, -p, -F)`
    and under positive rescaling `(p, p₀) ↦ (c • p, c * p₀)` (`c > 0`).
-2. **Main Result 1 — Bang-bang structure and Kelley condition (`Eqs. (9)–(12)`)**:
+2. **Main Result 1 — Bang-bang structure and Kelley condition (`Eqs. (10), (12)–(14)`)**:
    - `IsPMPExtremal.control_eq_K_of_p2_pos`, `IsPMPExtremal.control_eq_neg_K_of_p2_neg`,
      `IsPMPExtremal.control_eq_sign_mul_K`, `IsPMPExtremal.abs_control_eq_K_of_p2_ne_zero`:
      whenever `p₂(t) ≠ 0`, the optimal control attains the extreme bound
@@ -31,17 +31,17 @@ Formalizes Main Results 1 and 2 and their Appendix derivations from `arXiv:2507.
    - `IsPMPExtremal.no_singular_arc` and `IsPMPExtremal.dense_p2_ne_zero`: `p₂` cannot vanish
      identically on any nontrivial open subinterval of `[0, t_f]`, so `{t ∈ [0, t_f] | p₂(t) ≠ 0}`
      is dense in `[0, t_f]`.
-3. **Main Result 2 — Terminal costate characterization (`Eqs. (13)–(17)`)**:
+3. **Main Result 2 — Terminal costate characterization (`Eqs. (11a)–(11b), (15)–(16)`)**:
    - `IsPMPExtremal.terminal_p2_mul_F_add_p0`: `p₂(t_f) F(t_f) + p₀ = 0`.
    - Non-extreme terminal points `(x₁(t_f), x₂(t_f)) ≠ (±x_lc^max, 0)`:
      `IsPMPExtremal.terminal_p2_ne_zero_of_ne_extremes`,
      `IsPMPExtremal.terminal_costate_of_ne_extremes`,
      `IsPMPExtremal.terminal_costate_normalized_of_ne_extremes`, and
-     `IsPMPExtremal.exists_normalized_costate_of_ne_extremes` (`Eq. (13a)`).
+     `IsPMPExtremal.exists_normalized_costate_of_ne_extremes` (`Eq. (11a)`).
    - Extreme terminal points `(x₁(t_f), x₂(t_f)) = (±x_lc^max, 0)`:
      `IsPMPExtremal.terminal_p2_and_p0_eq_zero_of_extreme`,
      `IsPMPExtremal.terminal_p1_sign_of_extreme`, and
-     `IsPMPExtremal.exists_normalized_costate_of_extreme` (`Eq. (13b)`).
+     `IsPMPExtremal.exists_normalized_costate_of_extreme` (`Eq. (11b)`).
 
 ## Main declarations
 
@@ -55,11 +55,9 @@ Formalizes Main Results 1 and 2 and their Appendix derivations from `arXiv:2507.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2507.19560`):
-  Main Result 1 (`\label{result1}`, Eq. `\eqref{eq:F_optimal}`, Appendix Eqs.
-  `\eqref{eq:dHdF}`–`\eqref{eq:p1_constant}`) and Main Result 2 (`\label{result2}`, Eqs.
-  `\eqref{eq:final-momenta}`, `\eqref{eq:final-momenta-i}`, `\eqref{eq:final-momenta-ii}`,
-  Appendix Eqs. `\eqref{eq:final_cond}`, `\eqref{eq:final_cond_p2F}`).
+* `main.tex` (`arXiv:2507.19560v2`):
+  Main Result 1 (`Eq. (10)`, Appendix Eqs. `(12)–(14)`) and Main Result 2
+  (`Eqs. (11a)–(11b)`, Appendix Eqs. `(15a)–(16)`).
 
 ## Formalization Notes
 
@@ -196,7 +194,7 @@ theorem control_eq_neg_K_of_p2_neg (ext : IsPMPExtremal μ h V lc K tf x p F p�
   have hge : F t ≤ -K := by nlinarith
   exact le_antisymm hge (abs_le.mp (ext.control_bound t ht)).1
 
-/-- Bang-bang optimal control law `F(t) = sgn(p₂(t)) K` wherever `p₂(t) ≠ 0` (`Eq. (9)`). -/
+/-- Bang-bang optimal control law `F(t) = sgn(p₂(t)) K` wherever `p₂(t) ≠ 0` (`Eq. (10)`). -/
 theorem control_eq_sign_mul_K (ext : IsPMPExtremal μ h V lc K tf x p F p₀)
     {t : ℝ} (ht : t ∈ Icc 0 tf) (hp2 : p t 1 ≠ 0) : F t = Real.sign (p t 1) * K := by
   rcases lt_trichotomy (p t 1) 0 with hneg | hzero | hpos
@@ -213,7 +211,7 @@ theorem abs_control_eq_K_of_p2_ne_zero (ext : IsPMPExtremal μ h V lc K tf x p F
   · rw [ext.control_eq_neg_K_of_p2_neg ht hneg, abs_neg, abs_of_pos ext.K_pos]
   · rw [ext.control_eq_K_of_p2_pos ht hpos, abs_of_pos ext.K_pos]
 
-/-- **Kelley condition (`Eqs. (10)–(12)`)**: no singular arc can occur on any nontrivial open
+/-- **Kelley condition (`Eqs. (12)–(14)`)**: no singular arc can occur on any nontrivial open
 subinterval `(t₁, t₂) ⊆ [0, t_f]`. -/
 theorem no_singular_arc (ext : IsPMPExtremal μ h V lc K tf x p F p₀) :
     ¬ ∃ t₁ t₂ : ℝ, t₁ < t₂ ∧ Ioo t₁ t₂ ⊆ Icc 0 tf ∧ ∀ t ∈ Ioo t₁ t₂, p t 1 = 0 := by
@@ -278,7 +276,7 @@ theorem dense_p2_ne_zero (ext : IsPMPExtremal μ h V lc K tf x p F p₀) :
 /-! ### 3. Main Result 2: Terminal Costate Conditions -/
 
 /-- Combining terminal Hamiltonian vanishing and transversality yields `p₂(t_f) F(t_f) + p₀ = 0`
-(`Eq. (15)`). -/
+(`Eq. (16)`). -/
 theorem terminal_p2_mul_F_add_p0 (ext : IsPMPExtremal μ h V lc K tf x p F p₀) :
     p tf 1 * F tf + p₀ = 0 := by
   have htf : tf ∈ Icc 0 tf := ⟨ext.tf_pos.le, le_rfl⟩
@@ -326,7 +324,7 @@ theorem terminal_p2_ne_zero_of_ne_extremes (ext : IsPMPExtremal μ h V lc K tf x
     · exact hF_ne hF0
   exact ⟨hp2_ne, lt_of_le_of_ne ext.p₀_nonpos hp₀_ne, hF_ne⟩
 
-/-- Unnormalized terminal costate formulas at a non-extreme limit-cycle point (`Eq. (13a)`). -/
+/-- Unnormalized terminal costate formulas at a non-extreme limit-cycle point (`Eq. (11a)`). -/
 theorem terminal_costate_of_ne_extremes (ext : IsPMPExtremal μ h V lc K tf x p F p₀)
     (h_ne_r : x tf ≠ ODE.vec2 lc.xMax 0) (h_ne_l : x tf ≠ ODE.vec2 (-lc.xMax) 0) :
     p tf 1 = -p₀ / F tf ∧
@@ -350,7 +348,7 @@ theorem terminal_costate_of_ne_extremes (ext : IsPMPExtremal μ h V lc K tf x p 
   exact ⟨hp2_eq, hp1_eq⟩
 
 /-- Normalized terminal costate formulas when `p₀ = -1` at a non-extreme limit-cycle point
-(`Eq. (13a)`). -/
+(`Eq. (11a)`). -/
 theorem terminal_costate_normalized_of_ne_extremes (ext : IsPMPExtremal μ h V lc K tf x p F p₀)
     (h_ne_r : x tf ≠ ODE.vec2 lc.xMax 0) (h_ne_l : x tf ≠ ODE.vec2 (-lc.xMax) 0)
     (hp₀ : p₀ = -1) :
@@ -361,8 +359,8 @@ theorem terminal_costate_normalized_of_ne_extremes (ext : IsPMPExtremal μ h V l
   rw [hp₀, neg_neg] at hp2_eq
   exact ⟨hp1_eq, hp2_eq⟩
 
-/-- **Main Result 2, Case (i) (`Eq. (13a)`)**: existence of a normalized costate trajectory `p'`
-with `p₀' = -1` realizing `Eq. \eqref{eq:final-momenta-i}` at any non-extreme limit-cycle point. -/
+/-- **Main Result 2, Case (i) (`Eq. (11a)`)**: existence of a normalized costate trajectory `p'`
+with `p₀' = -1` realizing `Eq. (11a)` at any non-extreme limit-cycle point. -/
 theorem exists_normalized_costate_of_ne_extremes (ext : IsPMPExtremal μ h V lc K tf x p F p₀)
     (h_ne_r : x tf ≠ ODE.vec2 lc.xMax 0) (h_ne_l : x tf ≠ ODE.vec2 (-lc.xMax) 0) :
     ∃ p' : ℝ → EuclideanSpace ℝ (Fin 2),
@@ -419,7 +417,7 @@ theorem terminal_p2_and_p0_eq_zero_of_extreme (ext : IsPMPExtremal μ h V lc K t
   exact ⟨hp2_zero, hp₀_zero, hp1_ne⟩
 
 /-- Sign of `p₁(t_f)` at an extreme terminal point `(±x_lc^max, 0)` determined by the final bang
-`F(t) = F_f` on `(t_f - δ, t_f)` (`Eqs. (16)–(17)`). -/
+`F(t) = F_f` on `(t_f - δ, t_f)` (`main.tex:341`, `Eq. (11b)`). -/
 theorem terminal_p1_sign_of_extreme (ext : IsPMPExtremal μ h V lc K tf x p F p₀)
     (h_ext : x tf = ODE.vec2 lc.xMax 0 ∨ x tf = ODE.vec2 (-lc.xMax) 0)
     {δ Ff : ℝ} (hδ_pos : 0 < δ) (hδ_le : δ ≤ tf) (_hFf : Ff ≠ 0)
@@ -469,7 +467,7 @@ theorem terminal_p1_sign_of_extreme (ext : IsPMPExtremal μ h V lc K tf x p F p�
     have hnonneg : 0 ≤ -p tf 0 := ge_of_tendsto htnd hslope_nonneg
     exact lt_of_le_of_ne (by linarith) hp1_ne
 
-/-- **Main Result 2, Case (ii) (`Eq. (13b)`)**: existence of a normalized abnormal costate
+/-- **Main Result 2, Case (ii) (`Eq. (11b)`)**: existence of a normalized abnormal costate
 trajectory `p'` with `p₀' = 0` realizing `p₁'(t_f) = sgn(F_f)` and `p₂'(t_f) = 0` at an extreme
 limit-cycle point `(±x_lc^max, 0)`. -/
 theorem exists_normalized_costate_of_extreme (ext : IsPMPExtremal μ h V lc K tf x p F p₀)

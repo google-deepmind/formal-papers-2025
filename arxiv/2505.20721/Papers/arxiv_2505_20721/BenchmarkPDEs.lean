@@ -10,10 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Analysis.Calculus.Deriv.Add
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Papers.arxiv_2505_20721.Architecture
 
+import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Exp
@@ -40,10 +40,11 @@ This module formalizes Appendix C of `arXiv:2505.20721v1`:
      (`cahnHilliardChemicalPotential`, `cahnHilliardRHS`, `cahnHilliardProblem`, and zero-mean
      mass-conservation property `cahnHilliard_zero_mean_mode`).
    - 2D incompressible Navier–Stokes in vorticity form: $\partial_t w + u \cdot \nabla w =
-     \nu \Delta w + f$ with $-\Delta \psi = w$ and $u = \nabla^\perp \psi$
-     (`navierStokesVorticityRHS`, `IsStreamFunction`, `IsDivergenceFree2D`,
-     `isDivergenceFree2D_perpGrad`, `navierStokesVorticityProblem`).
-3. **Periodic Gaussian process covariance kernel (Appendix C.5, Eq. 7)**:
+     \nu \Delta w + f$ with $\Delta \psi = w$ and $u = \nabla^\perp \psi$
+     (`navierStokesVorticityRHS`, `IsStreamFunction`, `IsDivergenceFree2D`, `curl2D`,
+     `isDivergenceFree2D_perpGrad`, `curl2D_perpGrad_eq_of_isStreamFunction`,
+     `navierStokesVorticityProblem`).
+3. **Periodic Gaussian process covariance kernel (Appendix C.5, Eq. 15)**:
    $k(x, y) = \exp\bigl(-\frac{1}{2\ell^2} \sum_{d=0}^{1} \sin^2(\pi(x_d - y_d))\bigr)$
    (`periodicGPKernel`), with symmetry, unit diagonal, strict positivity, upper bound $1$,
    $\mathbb{Z}^2$-periodicity, and positive semidefiniteness (`periodicGPKernel_posSemidef`).
@@ -68,7 +69,10 @@ This module formalizes Appendix C of `arXiv:2505.20721v1`:
   `Papers.arxiv_2505_20721.navierStokesVorticityRHS`,
   `Papers.arxiv_2505_20721.IsStreamFunction`,
   `Papers.arxiv_2505_20721.IsDivergenceFree2D`,
+  `Papers.arxiv_2505_20721.curl2D`,
   `Papers.arxiv_2505_20721.isDivergenceFree2D_perpGrad`,
+  `Papers.arxiv_2505_20721.curl2D_perpGrad`,
+  `Papers.arxiv_2505_20721.curl2D_perpGrad_eq_of_isStreamFunction`,
   `Papers.arxiv_2505_20721.navierStokesVorticityProblem`.
 - `Papers.arxiv_2505_20721.periodicGPKernel`,
   `Papers.arxiv_2505_20721.periodicGPKernel_symm`,
@@ -83,24 +87,33 @@ This module formalizes Appendix C of `arXiv:2505.20721v1`:
 
 From `RNO.tex` (`arXiv:2505.20721v1`), Appendix C:
 
-- Appendix C.1 (Transient Heat Conduction Problem): `heatConductionRHS`, `heatConductionProblem`.
-- Appendix C.2 (Allen–Cahn Equation): `allenCahnRHS`, `allenCahnProblem`.
-- Appendix C.3 (Cahn–Hilliard Equation): `cahnHilliardChemicalPotential`, `cahnHilliardRHS`,
-  `cahnHilliardProblem`, `cahnHilliard_zero_mean_mode`.
-- Appendix C.4 (Navier–Stokes Equation, Vorticity Form): `advection2D`,
-  `navierStokesVorticityRHS`, `IsStreamFunction`, `IsDivergenceFree2D`,
-  `isDivergenceFree2D_perpGrad`, `navierStokesVorticityProblem`.
-- Appendix C.5 (Initial Condition Generation, Eq. 7): `periodicGPKernel` and its kernel
-  properties (`periodicGPKernel_symm`, `periodicGPKernel_self`, `periodicGPKernel_pos`,
+- Appendix C.1 (`RNO.tex:554-565`, Transient Heat Conduction Problem): `heatConductionRHS`,
+  `heatConductionProblem`.
+- Appendix C.2 (`RNO.tex:566-577`, Allen–Cahn Equation): `allenCahnRHS`, `allenCahnProblem`.
+- Appendix C.3 (`RNO.tex:578-590`, Cahn–Hilliard Equation): `cahnHilliardChemicalPotential`,
+  `cahnHilliardRHS`, `cahnHilliardProblem`, `cahnHilliard_zero_mean_mode`.
+- Appendix C.4 (`RNO.tex:591-603`, Navier–Stokes Equation, Vorticity Form): `advection2D`,
+  `navierStokesVorticityRHS`, `IsStreamFunction`, `IsDivergenceFree2D`, `curl2D`,
+  `isDivergenceFree2D_perpGrad`, `curl2D_perpGrad_eq_of_isStreamFunction`,
+  `navierStokesVorticityProblem`.
+- Appendix C.5 (`RNO.tex:620-627`, Initial Condition Generation, Eq. 15): `periodicGPKernel` and
+  its kernel properties (`periodicGPKernel_symm`, `periodicGPKernel_self`, `periodicGPKernel_pos`,
   `periodicGPKernel_le_one`, `periodicGPKernel_periodic_left`, `periodicGPKernel_periodic_right`,
   `periodicGPKernel_posSemidef`).
 
 ## Formalization Notes
 
-None.
+- **Navier–Stokes Biot–Savart / stream-function convention (Appendix C.4, `RNO.tex:591-603`)**:
+  `RNO.tex` specifies the vorticity equation $\partial_t w + u \cdot \nabla w = \nu \Delta w + f$
+  with $\nabla \cdot u = 0$ and the Biot–Savart relation between $u$ and $w$ without picking a
+  stream-function sign convention. We formalize the skew-gradient velocity as
+  $u = \nabla^\perp \psi = (-\partial_{x_1}\psi, \partial_{x_0}\psi)$ (`ops.perpGrad ψ`) paired
+  with $\Delta \psi = w$ (`IsStreamFunction ops w ψ`), so both $\nabla \cdot u = 0$
+  (`isDivergenceFree2D_perpGrad`) and $\nabla \times u = \partial_{x_0} u_1 - \partial_{x_1} u_0 =
+  \Delta \psi = w$ (`curl2D_perpGrad_eq_of_isStreamFunction`) hold coherently.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -119,7 +132,7 @@ def IsPeriodic2D (u : (Fin 2 → ℝ) → ℝ) : Prop :=
 @[simp, grind =]
 lemma isPeriodic2D_iff (u : (Fin 2 → ℝ) → ℝ) :
     IsPeriodic2D u ↔ ∀ (x : Fin 2 → ℝ) (m : Fin 2 → ℤ), u (fun d ↦ x d + (m d : ℝ)) = u x :=
-  Iff.rfl
+  by rfl
 
 /-- Periodic boundary residual `(u(x + e_i) - u(x))` measuring unit-lattice translation defect. -/
 def periodicBoundaryResidual (u : (Fin 2 → ℝ) → ℝ) : (Fin 2 → ℝ) → (Fin 2 → ℝ) :=
@@ -127,12 +140,12 @@ def periodicBoundaryResidual (u : (Fin 2 → ℝ) → ℝ) : (Fin 2 → ℝ) →
 
 lemma periodicBoundaryResidual_def (u : (Fin 2 → ℝ) → ℝ) :
     periodicBoundaryResidual u = fun x i ↦ u (fun d ↦ x d + if d = i then 1 else 0) - u x :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma periodicBoundaryResidual_apply (u : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) (i : Fin 2) :
     periodicBoundaryResidual u x i = u (fun d ↦ x d + if d = i then 1 else 0) - u x :=
-  rfl
+  by rfl
 
 /-- Every $\mathbb{Z}^2$-periodic field has zero periodic boundary residual. -/
 lemma periodicBoundaryResidual_eq_zero_of_isPeriodic2D {u : (Fin 2 → ℝ) → ℝ}
@@ -177,7 +190,7 @@ def coordPartial (i : Fin 2) (u : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) :
 
 lemma coordPartial_def (i : Fin 2) (u : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) :
     coordPartial i u x = deriv (fun s : ℝ ↦ u (Function.update x i s)) (x i) :=
-  rfl
+  by rfl
 
 /-- Concrete instantiation of `Periodic2DDiffOps` via coordinate derivatives `coordPartial`. -/
 def coordDiffOps : Periodic2DDiffOps where
@@ -191,6 +204,24 @@ def coordDiffOps : Periodic2DDiffOps where
   perpGrad_one := fun _ _ ↦ rfl
   partialDeriv_neg := fun _ _ _ ↦ deriv.neg
 
+@[simp]
+lemma coordDiffOps_partialDeriv (i : Fin 2) (u : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) :
+    coordDiffOps.partialDeriv i u x = coordPartial i u x := by rfl
+
+@[simp]
+lemma coordDiffOps_laplacian (u : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) :
+    coordDiffOps.laplacian u x =
+      coordPartial 0 (coordPartial 0 u) x + coordPartial 1 (coordPartial 1 u) x := by rfl
+
+@[simp]
+lemma coordDiffOps_grad (u : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) (i : Fin 2) :
+    coordDiffOps.grad u x i = coordPartial i u x := by rfl
+
+@[simp]
+lemma coordDiffOps_perpGrad (ψ : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) (i : Fin 2) :
+    coordDiffOps.perpGrad ψ x i =
+      if i = 0 then -(coordPartial 1 ψ x) else coordPartial 0 ψ x := by rfl
+
 /-- Smooth 2D cosine Fourier mode
 $\phi_{k_0, k_1, c}(x) = c \cos(2\pi k_0 x_0) \cos(2\pi k_1 x_1)$ on $\Omega = [0,1]^2$. -/
 def trigMode2D (k₀ k₁ : ℤ) (c : ℝ) (x : Fin 2 → ℝ) : ℝ :=
@@ -199,13 +230,13 @@ def trigMode2D (k₀ k₁ : ℤ) (c : ℝ) (x : Fin 2 → ℝ) : ℝ :=
 lemma trigMode2D_def (k₀ k₁ : ℤ) (c : ℝ) :
     trigMode2D k₀ k₁ c = fun x ↦
       c * Real.cos (2 * Real.pi * (k₀ : ℝ) * x 0) * Real.cos (2 * Real.pi * (k₁ : ℝ) * x 1) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma trigMode2D_apply (k₀ k₁ : ℤ) (c : ℝ) (x : Fin 2 → ℝ) :
     trigMode2D k₀ k₁ c x =
       c * Real.cos (2 * Real.pi * (k₀ : ℝ) * x 0) * Real.cos (2 * Real.pi * (k₁ : ℝ) * x 1) :=
-  rfl
+  by rfl
 
 /-- Every 2D cosine mode `trigMode2D k₀ k₁ c` is $\mathbb{Z}^2$-periodic. -/
 lemma isPeriodic2D_trigMode2D (k₀ k₁ : ℤ) (c : ℝ) : IsPeriodic2D (trigMode2D k₀ k₁ c) := by
@@ -345,13 +376,13 @@ def heatConductionRHS (ops : Periodic2DDiffOps) (α : ℝ)
 
 lemma heatConductionRHS_def (ops : Periodic2DDiffOps) (α : ℝ) (u f : (Fin 2 → ℝ) → ℝ) :
     heatConductionRHS ops α u f = fun x ↦ α * ops.laplacian u x + f x :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma heatConductionRHS_apply (ops : Periodic2DDiffOps) (α : ℝ)
     (u f : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) :
     heatConductionRHS ops α u f x = α * ops.laplacian u x + f x :=
-  rfl
+  by rfl
 
 /-- Periodic boundary value problem formulation of the 2D transient heat conduction equation
 $\partial_t u = \alpha \Delta u + f$ as an `EvolutionProblem`. -/
@@ -364,7 +395,7 @@ def heatConductionProblem (ops : Periodic2DDiffOps) (α : ℝ) :
 lemma heatConductionProblem_def (ops : Periodic2DDiffOps) (α : ℝ) :
     heatConductionProblem ops α =
       { diffOp := heatConductionRHS ops α, boundaryOp := periodicBoundaryResidual } :=
-  rfl
+  by rfl
 
 /-- Modal action of the unforced heat operator on a cosine eigenmode `trigMode2D k₀ k₁ c`. -/
 lemma heatConductionRHS_trigMode2D (α : ℝ) (k₀ k₁ : ℤ) (c : ℝ) (x : Fin 2 → ℝ) :
@@ -383,13 +414,13 @@ def allenCahnRHS (ops : Periodic2DDiffOps) (d₁ d₂ : ℝ)
 
 lemma allenCahnRHS_def (ops : Periodic2DDiffOps) (d₁ d₂ : ℝ) (u : (Fin 2 → ℝ) → ℝ) :
     allenCahnRHS ops d₁ d₂ u = fun x ↦ d₁ * ops.laplacian u x + d₂ * u x * (1 - u x ^ 2) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma allenCahnRHS_apply (ops : Periodic2DDiffOps) (d₁ d₂ : ℝ)
     (u : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) :
     allenCahnRHS ops d₁ d₂ u x = d₁ * ops.laplacian u x + d₂ * u x * (1 - u x ^ 2) :=
-  rfl
+  by rfl
 
 /-- Periodic boundary value problem formulation of the 2D Allen–Cahn equation
 $\partial_t u = d_1 \Delta u + d_2 u(1 - u^2)$ as an `EvolutionProblem`. -/
@@ -403,7 +434,7 @@ lemma allenCahnProblem_def (ops : Periodic2DDiffOps) (d₁ d₂ : ℝ) :
     allenCahnProblem ops d₁ d₂ =
       { diffOp := fun u _ ↦ allenCahnRHS ops d₁ d₂ u,
         boundaryOp := periodicBoundaryResidual } :=
-  rfl
+  by rfl
 
 /-- Homogeneous equilibria $u \equiv c$ with $c \in \{0, 1, -1\}$ are steady states of the
 Allen–Cahn operator under `coordDiffOps`. -/
@@ -433,14 +464,14 @@ lemma cahnHilliardChemicalPotential_def (ops : Periodic2DDiffOps) (d₁ d₂ : �
     (u : (Fin 2 → ℝ) → ℝ) :
     cahnHilliardChemicalPotential ops d₁ d₂ u =
       fun x ↦ -d₁ * ops.laplacian u x + d₂ * (u x ^ 3 - u x) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma cahnHilliardChemicalPotential_apply (ops : Periodic2DDiffOps) (d₁ d₂ : ℝ)
     (u : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) :
     cahnHilliardChemicalPotential ops d₁ d₂ u x =
       -d₁ * ops.laplacian u x + d₂ * (u x ^ 3 - u x) :=
-  rfl
+  by rfl
 
 /-- Fourth-order right-hand side $\Delta w = \Delta(-d_1 \Delta u + d_2 (u^3 - u))$ of the
 Cahn–Hilliard equation (Appendix C.3). -/
@@ -450,14 +481,14 @@ def cahnHilliardRHS (ops : Periodic2DDiffOps) (d₁ d₂ : ℝ)
 
 lemma cahnHilliardRHS_def (ops : Periodic2DDiffOps) (d₁ d₂ : ℝ) (u : (Fin 2 → ℝ) → ℝ) :
     cahnHilliardRHS ops d₁ d₂ u = ops.laplacian (cahnHilliardChemicalPotential ops d₁ d₂ u) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma cahnHilliardRHS_apply (ops : Periodic2DDiffOps) (d₁ d₂ : ℝ)
     (u : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) :
     cahnHilliardRHS ops d₁ d₂ u x =
       ops.laplacian (cahnHilliardChemicalPotential ops d₁ d₂ u) x :=
-  rfl
+  by rfl
 
 /-- Periodic boundary value problem formulation of the Cahn–Hilliard equation
 $\partial_t u = \Delta w$ as an `EvolutionProblem`. -/
@@ -471,7 +502,7 @@ lemma cahnHilliardProblem_def (ops : Periodic2DDiffOps) (d₁ d₂ : ℝ) :
     cahnHilliardProblem ops d₁ d₂ =
       { diffOp := fun u _ ↦ cahnHilliardRHS ops d₁ d₂ u,
         boundaryOp := periodicBoundaryResidual } :=
-  rfl
+  by rfl
 
 private lemma integral_cos_two_pi_int_mul_zero_one (k : ℤ) (hk : k ≠ 0) :
     ∫ s in (0 : ℝ)..1, Real.cos (2 * Real.pi * (k : ℝ) * s) = 0 := by
@@ -522,13 +553,13 @@ def advection2D (ops : Periodic2DDiffOps) (u : (Fin 2 → ℝ) → (Fin 2 → �
 lemma advection2D_def (ops : Periodic2DDiffOps) (u : (Fin 2 → ℝ) → (Fin 2 → ℝ))
     (w : (Fin 2 → ℝ) → ℝ) :
     advection2D ops u w = fun x ↦ u x 0 * ops.grad w x 0 + u x 1 * ops.grad w x 1 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma advection2D_apply (ops : Periodic2DDiffOps) (u : (Fin 2 → ℝ) → (Fin 2 → ℝ))
     (w : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) :
     advection2D ops u w x = u x 0 * ops.grad w x 0 + u x 1 * ops.grad w x 1 :=
-  rfl
+  by rfl
 
 /-- Right-hand side $\nu \Delta w - (\nabla^\perp \psi) \cdot \nabla w + f$ of the 2D
 incompressible Navier–Stokes equation in vorticity formulation (Appendix C.4). -/
@@ -540,24 +571,60 @@ lemma navierStokesVorticityRHS_def (ops : Periodic2DDiffOps) (ν : ℝ)
     (w ψ f : (Fin 2 → ℝ) → ℝ) :
     navierStokesVorticityRHS ops ν w ψ f =
       fun x ↦ ν * ops.laplacian w x - advection2D ops (ops.perpGrad ψ) w x + f x :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma navierStokesVorticityRHS_apply (ops : Periodic2DDiffOps) (ν : ℝ)
     (w ψ f : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) :
     navierStokesVorticityRHS ops ν w ψ f x =
       ν * ops.laplacian w x - advection2D ops (ops.perpGrad ψ) w x + f x :=
-  rfl
+  by rfl
 
-/-- Stream-function relation $-\Delta \psi = w$ connecting vorticity $w$ to the Biot–Savart
-velocity $u = \nabla^\perp \psi$. -/
+/-- Stream-function relation $\Delta \psi = w$ connecting vorticity $w$ to the Biot–Savart
+velocity $u = \nabla^\perp \psi = (-\partial_{x_1}\psi, \partial_{x_0}\psi)$. -/
 def IsStreamFunction (ops : Periodic2DDiffOps) (w ψ : (Fin 2 → ℝ) → ℝ) : Prop :=
-  ∀ x : Fin 2 → ℝ, -(ops.laplacian ψ x) = w x
+  ∀ x : Fin 2 → ℝ, ops.laplacian ψ x = w x
 
 @[simp, grind =]
 lemma isStreamFunction_iff (ops : Periodic2DDiffOps) (w ψ : (Fin 2 → ℝ) → ℝ) :
-    IsStreamFunction ops w ψ ↔ ∀ x : Fin 2 → ℝ, -(ops.laplacian ψ x) = w x :=
-  Iff.rfl
+    IsStreamFunction ops w ψ ↔ ∀ x : Fin 2 → ℝ, ops.laplacian ψ x = w x :=
+  by rfl
+
+/-- 2D scalar curl (vorticity) $(\nabla \times u)(x) = \partial_{x_0} u_1(x) -
+\partial_{x_1} u_0(x)$ on 2D velocity fields. -/
+def curl2D (ops : Periodic2DDiffOps) (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) : (Fin 2 → ℝ) → ℝ :=
+  fun x ↦ ops.partialDeriv 0 (fun y ↦ u y 1) x - ops.partialDeriv 1 (fun y ↦ u y 0) x
+
+lemma curl2D_def (ops : Periodic2DDiffOps) (u : (Fin 2 → ℝ) → (Fin 2 → ℝ)) :
+    curl2D ops u =
+      fun x ↦ ops.partialDeriv 0 (fun y ↦ u y 1) x - ops.partialDeriv 1 (fun y ↦ u y 0) x :=
+  by rfl
+
+@[simp, grind =]
+lemma curl2D_apply (ops : Periodic2DDiffOps) (u : (Fin 2 → ℝ) → (Fin 2 → ℝ))
+    (x : Fin 2 → ℝ) :
+    curl2D ops u x =
+      ops.partialDeriv 0 (fun y ↦ u y 1) x - ops.partialDeriv 1 (fun y ↦ u y 0) x :=
+  by rfl
+
+/-- 2D curl of the skew-gradient velocity $u = \nabla^\perp \psi = (-\partial_{x_1}\psi,
+\partial_{x_0}\psi)$ equals the Laplacian $\Delta \psi$. -/
+theorem curl2D_perpGrad (ops : Periodic2DDiffOps) (ψ : (Fin 2 → ℝ) → ℝ) (x : Fin 2 → ℝ) :
+    curl2D ops (ops.perpGrad ψ) x = ops.laplacian ψ x := by
+  have h0 : (fun y ↦ ops.perpGrad ψ y 0) = fun y ↦ -(ops.partialDeriv 1 ψ y) := by
+    ext y
+    rw [ops.perpGrad_zero, ops.grad_eq]
+  have h1 : (fun y ↦ ops.perpGrad ψ y 1) = fun y ↦ ops.partialDeriv 0 ψ y := by
+    ext y
+    rw [ops.perpGrad_one, ops.grad_eq]
+  rw [curl2D_apply, h0, h1, ops.partialDeriv_neg, sub_neg_eq_add, ops.laplacian_eq]
+
+/-- Biot–Savart vorticity recovery: if $\psi$ satisfies $\Delta \psi = w$ (`IsStreamFunction`),
+then the skew-gradient velocity $u = \nabla^\perp \psi$ has vorticity $\nabla \times u = w$. -/
+theorem curl2D_perpGrad_eq_of_isStreamFunction (ops : Periodic2DDiffOps)
+    {w ψ : (Fin 2 → ℝ) → ℝ} (hψ : IsStreamFunction ops w ψ) (x : Fin 2 → ℝ) :
+    curl2D ops (ops.perpGrad ψ) x = w x := by
+  rw [curl2D_perpGrad, hψ x]
 
 /-- Incompressibility (divergence-free) predicate $\nabla \cdot u = \partial_{x_0} u_0 +
 \partial_{x_1} u_1 = 0$ on 2D velocity fields. -/
@@ -570,7 +637,7 @@ lemma isDivergenceFree2D_iff (ops : Periodic2DDiffOps) (u : (Fin 2 → ℝ) → 
     IsDivergenceFree2D ops u ↔
       ∀ x : Fin 2 → ℝ,
         ops.partialDeriv 0 (fun y ↦ u y 0) x + ops.partialDeriv 1 (fun y ↦ u y 1) x = 0 :=
-  Iff.rfl
+  by rfl
 
 /-- The Biot–Savart velocity field $u = \nabla^\perp \psi$ is divergence-free whenever the
 mixed second partial derivatives of $\psi$ commute. -/
@@ -595,6 +662,19 @@ lemma isDivergenceFree2D_coordDiffOps_perpGrad_trigMode2D (k₀ k₁ : ℤ) (c :
   isDivergenceFree2D_perpGrad coordDiffOps (trigMode2D k₀ k₁ c)
     (coordDiffOps_mixed_partials_trigMode2D k₀ k₁ c)
 
+/-- Concrete Biot–Savart witness: for any cosine stream function `ψ = trigMode2D k₀ k₁ c`,
+the induced vorticity `w = coordDiffOps.laplacian ψ` satisfies `IsStreamFunction`,
+`IsDivergenceFree2D`, and `curl2D` recovery simultaneously. -/
+lemma isStreamFunction_coordDiffOps_trigMode2D (k₀ k₁ : ℤ) (c : ℝ) :
+    let ψ := trigMode2D k₀ k₁ c
+    let w := coordDiffOps.laplacian ψ
+    IsStreamFunction coordDiffOps w ψ ∧
+      IsDivergenceFree2D coordDiffOps (coordDiffOps.perpGrad ψ) ∧
+      (∀ x : Fin 2 → ℝ, curl2D coordDiffOps (coordDiffOps.perpGrad ψ) x = w x) := by
+  intro ψ w
+  refine ⟨fun _ ↦ rfl, isDivergenceFree2D_coordDiffOps_perpGrad_trigMode2D k₀ k₁ c, fun x ↦ ?_⟩
+  exact curl2D_perpGrad_eq_of_isStreamFunction coordDiffOps (fun _ ↦ rfl) x
+
 /-- Periodic boundary value problem formulation of the 2D Navier–Stokes vorticity equation
 $\partial_t w = \nu \Delta w - (\nabla^\perp \psi) \cdot \nabla w + f$ parameterized by forcing
 $f$ and Biot–Savart stream-function solver $w \mapsto \psi$. -/
@@ -609,15 +689,15 @@ lemma navierStokesVorticityProblem_def (ops : Periodic2DDiffOps) (ν : ℝ) :
     navierStokesVorticityProblem ops ν =
       { diffOp := fun w p ↦ navierStokesVorticityRHS ops ν w (p.2 w) p.1,
         boundaryOp := periodicBoundaryResidual } :=
-  rfl
+  by rfl
 
 end BenchmarkPDEOperators
 
-/-! ### 3. Periodic Gaussian Process Covariance Kernel (Appendix C.5, Eq. 7) -/
+/-! ### 3. Periodic Gaussian Process Covariance Kernel (Appendix C.5, Eq. 15) -/
 
 section PeriodicGPKernel
 
-/-- Periodic Gaussian process covariance kernel from Appendix C.5, Eq. (7):
+/-- Periodic Gaussian process covariance kernel from Appendix C.5, Eq. (15):
 $k(x, y) = \exp\left(-\frac{1}{2\ell^2} \sum_{d=0}^{1} \sin^2(\pi (x_d - y_d))\right)$. -/
 def periodicGPKernel (ℓ : ℝ) (x y : Fin 2 → ℝ) : ℝ :=
   Real.exp (-(1 / (2 * ℓ ^ 2)) * ∑ d : Fin 2, (Real.sin (Real.pi * (x d - y d))) ^ 2)
@@ -625,13 +705,13 @@ def periodicGPKernel (ℓ : ℝ) (x y : Fin 2 → ℝ) : ℝ :=
 lemma periodicGPKernel_def (ℓ : ℝ) (x y : Fin 2 → ℝ) :
     periodicGPKernel ℓ x y =
       Real.exp (-(1 / (2 * ℓ ^ 2)) * ∑ d : Fin 2, (Real.sin (Real.pi * (x d - y d))) ^ 2) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 lemma periodicGPKernel_apply (ℓ : ℝ) (x y : Fin 2 → ℝ) :
     periodicGPKernel ℓ x y =
       Real.exp (-(1 / (2 * ℓ ^ 2)) * ∑ d : Fin 2, (Real.sin (Real.pi * (x d - y d))) ^ 2) :=
-  rfl
+  by rfl
 
 /-- Symmetry $k(x, y) = k(y, x)$ of the periodic Gaussian process covariance kernel. -/
 theorem periodicGPKernel_symm (ℓ : ℝ) (x y : Fin 2 → ℝ) :
@@ -813,5 +893,16 @@ theorem periodicGPKernel_posSemidef (ℓ : ℝ) (N : ℕ)
     (fun i ↦ periodicGPFeature (x i)) c
 
 end PeriodicGPKernel
+
+attribute [nolint defsWithUnderscore]
+  IsPeriodic2D periodicBoundaryResidual
+  Periodic2DDiffOps.partialDeriv Periodic2DDiffOps.laplacian
+  Periodic2DDiffOps.grad Periodic2DDiffOps.perpGrad
+  coordPartial coordDiffOps trigMode2D
+  heatConductionRHS heatConductionProblem
+  allenCahnRHS allenCahnProblem
+  cahnHilliardChemicalPotential cahnHilliardRHS cahnHilliardProblem
+  advection2D navierStokesVorticityRHS IsStreamFunction curl2D
+  IsDivergenceFree2D navierStokesVorticityProblem periodicGPKernel
 
 end Papers.arxiv_2505_20721

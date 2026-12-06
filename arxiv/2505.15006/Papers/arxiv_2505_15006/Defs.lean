@@ -74,31 +74,34 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- A bounded linear operator $E : H \to_L H$ is positive semidefinite ($E \ge 0$) if
 $\langle E x, x \rangle \ge 0$ for all $x \in H$. -/
+@[nolint defsWithUnderscore]
 def IsPosSemidef (E : H →L[ℝ] H) : Prop :=
   ∀ x : H, 0 ≤ ⟪E x, x⟫_ℝ
 
 /-- Characterization of `IsPosSemidef`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPosSemidef_iff {E : H →L[ℝ] H} :
     IsPosSemidef E ↔ ∀ x : H, 0 ≤ ⟪E x, x⟫_ℝ := Iff.rfl
 
 /-- A bounded linear operator $E : H \to_L H$ is positive definite with modulus $c > 0$ if
 $\langle E x, x \rangle \ge c \|x\|^2$ for all $x \in H$. -/
+@[nolint defsWithUnderscore]
 def IsPosDefWith (c : ℝ) (E : H →L[ℝ] H) : Prop :=
   0 < c ∧ ∀ x : H, c * ‖x‖ ^ 2 ≤ ⟪E x, x⟫_ℝ
 
 /-- Characterization of `IsPosDefWith`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPosDefWith_iff {c : ℝ} {E : H →L[ℝ] H} :
     IsPosDefWith c E ↔ 0 < c ∧ ∀ x : H, c * ‖x‖ ^ 2 ≤ ⟪E x, x⟫_ℝ := Iff.rfl
 
 /-- A bounded linear operator $E : H \to_L H$ is positive definite ($E > 0$) if there exists
 $c > 0$ such that $\langle E x, x \rangle \ge c \|x\|^2$ for all $x \in H$. -/
+@[nolint defsWithUnderscore]
 def IsPosDef (E : H →L[ℝ] H) : Prop :=
   ∃ c : ℝ, IsPosDefWith c E
 
 /-- Characterization of `IsPosDef`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPosDef_iff {E : H →L[ℝ] H} :
     IsPosDef E ↔ ∃ c : ℝ, 0 < c ∧ ∀ x : H, c * ‖x‖ ^ 2 ≤ ⟪E x, x⟫_ℝ := Iff.rfl
 
@@ -137,11 +140,12 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 
 /-- A bounded linear operator $E : H \to_L H$ is semi-coercive with modulus $c > 0$ if
 $\langle E x, x \rangle \ge c \|x\|^2$ for all $x \in \mathrm{rge}(E + E^*)$. -/
+@[nolint defsWithUnderscore]
 def IsSemiCoerciveWith (c : ℝ) (E : H →L[ℝ] H) : Prop :=
   0 < c ∧ ∀ x ∈ Set.range (E + ContinuousLinearMap.adjoint E), c * ‖x‖ ^ 2 ≤ ⟪E x, x⟫_ℝ
 
 /-- Characterization of `IsSemiCoerciveWith`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSemiCoerciveWith_iff {c : ℝ} {E : H →L[ℝ] H} :
     IsSemiCoerciveWith c E ↔
       0 < c ∧ ∀ x ∈ Set.range (E + ContinuousLinearMap.adjoint E),
@@ -149,11 +153,12 @@ theorem isSemiCoerciveWith_iff {c : ℝ} {E : H →L[ℝ] H} :
 
 /-- A bounded linear operator $E : H \to_L H$ is semi-coercive if there exists $c > 0$ such
 that $\langle E x, x \rangle \ge c \|x\|^2$ for all $x \in \mathrm{rge}(E + E^*)$. -/
+@[nolint defsWithUnderscore]
 def IsSemiCoercive (E : H →L[ℝ] H) : Prop :=
   ∃ c : ℝ, IsSemiCoerciveWith c E
 
 /-- Characterization of `IsSemiCoercive`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSemiCoercive_iff {E : H →L[ℝ] H} :
     IsSemiCoercive E ↔
       ∃ c : ℝ, 0 < c ∧ ∀ x ∈ Set.range (E + ContinuousLinearMap.adjoint E),
@@ -278,12 +283,13 @@ variable {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H�
 $\mathcal{H}_{\mathrm{orig}}(x) := f(x) + B(\mathcal{F}^{-1} + D)^{-1}(C x)$
 governing the differential inclusion $\dot{x} \in -\mathcal{H}_{\mathrm{orig}}(x)$ of the
 set-valued Lur'e dynamical system $(\mathcal{L})$. -/
+@[nolint defsWithUnderscore]
 def lureOperator (f : H₁ → H₁) (B : H₂ →L[ℝ] H₁) (C : H₁ →L[ℝ] H₂) (D : H₂ →L[ℝ] H₂)
     (F : H₂ → Set H₂) (x : H₁) : Set H₁ :=
   opAdd (ofFun f) (fun z ↦ B '' opInv (opAdd (opInv F) (ofFun D)) (C z)) x
 
 /-- Membership characterization for `lureOperator`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_lureOperator_iff {f : H₁ → H₁} {B : H₂ →L[ℝ] H₁} {C : H₁ →L[ℝ] H₂}
     {D : H₂ →L[ℝ] H₂} {F : H₂ → Set H₂} {x w : H₁} :
     w ∈ lureOperator f B C D F x ↔
@@ -309,12 +315,14 @@ theorem mem_lureOperator_iff {f : H₁ → H₁} {B : H₂ →L[ℝ] H₁} {C : 
 
 /-- The set of equilibrium points $x^* \in H_1$ satisfying
 $0 \in f(x^*) + B(\mathcal{F}^{-1} + D)^{-1}(C x^*)$. -/
+@[nolint defsWithUnderscore]
 def equilibriumSet (f : H₁ → H₁) (B : H₂ →L[ℝ] H₁) (C : H₁ →L[ℝ] H₂) (D : H₂ →L[ℝ] H₂)
     (F : H₂ → Set H₂) : Set H₁ :=
   zeroSet (lureOperator f B C D F)
 
 /-- Predicate asserting that $x^* \in H_1$ is an equilibrium point of the set-valued Lur'e
 dynamical system $(\mathcal{L})$. -/
+@[nolint defsWithUnderscore]
 def IsLureEquilibrium (f : H₁ → H₁) (B : H₂ →L[ℝ] H₁) (C : H₁ →L[ℝ] H₂) (D : H₂ →L[ℝ] H₂)
     (F : H₂ → Set H₂) (x : H₁) : Prop :=
   x ∈ equilibriumSet f B C D F
@@ -326,7 +334,7 @@ theorem mem_equilibriumSet_iff {f : H₁ → H₁} {B : H₂ →L[ℝ] H₁} {C 
     x ∈ equilibriumSet f B C D F ↔ IsLureEquilibrium f B C D F x := Iff.rfl
 
 /-- Characterization of `IsLureEquilibrium`. -/
-@[simp, grind =]
+@[grind =]
 theorem isLureEquilibrium_iff {f : H₁ → H₁} {B : H₂ →L[ℝ] H₁} {C : H₁ →L[ℝ] H₂}
     {D : H₂ →L[ℝ] H₂} {F : H₂ → Set H₂} {x : H₁} :
     IsLureEquilibrium f B C D F x ↔ ∃ u : H₂, u ∈ F (C x - D u) ∧ f x + B u = 0 := by
@@ -335,12 +343,14 @@ theorem isLureEquilibrium_iff {f : H₁ → H₁} {B : H₂ →L[ℝ] H₁} {C :
 
 /-- One step of the fully implicit Euler discretization
 $\frac{x_{n+1} - x_n}{h} \in -f(x_{n+1}) - B(\mathcal{F}^{-1} + D)^{-1}(C x_{n+1})$. -/
+@[nolint defsWithUnderscore]
 def IsImplicitDiscretizationStep (f : H₁ → H₁) (B : H₂ →L[ℝ] H₁) (C : H₁ →L[ℝ] H₂)
     (D : H₂ →L[ℝ] H₂) (F : H₂ → Set H₂) (h : ℝ) (x_n x_next : H₁) : Prop :=
   ∃ u : H₂, u ∈ F (C x_next - D u) ∧ h⁻¹ • (x_next - x_n) = -f x_next - B u
 
 /-- One step of the semi-implicit Euler discretization
 $\frac{x_{n+1} - x_n}{h} \in -f(x_n) - B(\mathcal{F}^{-1} + D)^{-1}(C x_{n+1})$. -/
+@[nolint defsWithUnderscore]
 def IsSemiImplicitDiscretizationStep (f : H₁ → H₁) (B : H₂ →L[ℝ] H₁) (C : H₁ →L[ℝ] H₂)
     (D : H₂ →L[ℝ] H₂) (F : H₂ → Set H₂) (h : ℝ) (x_n x_next : H₁) : Prop :=
   ∃ u : H₂, u ∈ F (C x_next - D u) ∧ h⁻¹ • (x_next - x_n) = -f x_n - B u
@@ -440,6 +450,7 @@ variable {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H�
 definite and for all $x_1, x_2 \in H_1$ and $y_1, y_2 \in H_2$,
 $$\langle P(f(x_1) - f(x_2)), x_1 - x_2 \rangle + \langle (P B - C^*)(y_1 - y_2), x_1 - x_2 \rangle
   + \langle D(y_1 - y_2), y_1 - y_2 \rangle \ge 0.$$ -/
+@[nolint defsWithUnderscore]
 def IsPPassive (P : H₁ →L[ℝ] H₁) (f : H₁ → H₁) (B : H₂ →L[ℝ] H₁) (C : H₁ →L[ℝ] H₂)
     (D : H₂ →L[ℝ] H₂) : Prop :=
   ContinuousLinearMap.adjoint P = P ∧ IsPosDef P ∧
@@ -449,7 +460,7 @@ def IsPPassive (P : H₁ →L[ℝ] H₁) (f : H₁ → H₁) (B : H₂ →L[ℝ]
         ⟪D (y₁ - y₂), y₁ - y₂⟫_ℝ
 
 /-- Characterization of `IsPPassive`. -/
-@[simp, grind =]
+@[grind =]
 theorem isPPassive_iff {P : H₁ →L[ℝ] H₁} {f : H₁ → H₁} {B : H₂ →L[ℝ] H₁} {C : H₁ →L[ℝ] H₂}
     {D : H₂ →L[ℝ] H₂} :
     IsPPassive P f B C D ↔
@@ -539,6 +550,7 @@ variable {H₁ H₂ : Type*} [NormedAddCommGroup H₁] [InnerProductSpace ℝ H�
 $B : H_2 \to_L H_1$, $C : H_1 \to_L H_2$, $D : H_2 \to_L H_2$ are bounded linear, there exists a
 symmetric positive definite $P : H_1 \to_L H_1$ with $P B = C^*$, and both $P \circ f$ and $D$
 are monotone. -/
+@[nolint defsWithUnderscore]
 def Assumption1 (P : H₁ →L[ℝ] H₁) (L_f : ℝ) (f : H₁ → H₁) (B : H₂ →L[ℝ] H₁)
     (C : H₁ →L[ℝ] H₂) (D : H₂ →L[ℝ] H₂) : Prop :=
   0 ≤ L_f ∧ (∀ u v : H₁, ‖f u - f v‖ ≤ L_f * ‖u - v‖) ∧
@@ -547,7 +559,7 @@ def Assumption1 (P : H₁ →L[ℝ] H₁) (L_f : ℝ) (f : H₁ → H₁) (B : H
     IsMonotoneOperator (P ∘ f) ∧ IsPosSemidef D
 
 /-- Characterization of `Assumption1`. -/
-@[simp, grind =]
+@[grind =]
 theorem assumption1_iff {P : H₁ →L[ℝ] H₁} {L_f : ℝ} {f : H₁ → H₁} {B : H₂ →L[ℝ] H₁}
     {C : H₁ →L[ℝ] H₂} {D : H₂ →L[ℝ] H₂} :
     Assumption1 P L_f f B C D ↔
@@ -571,6 +583,7 @@ theorem Assumption1.isPPassive {P : H₁ →L[ℝ] H₁} {L_f : ℝ} {f : H₁ �
   exact add_nonneg hPf (h1.2.2.2.2.2.2 (y₁ - y₂))
 
 /-- **Assumption 2**: $\mathcal{F} : H_2 \to \mathcal{P}(H_2)$ is maximal monotone. -/
+@[nolint defsWithUnderscore]
 def Assumption2 (F : H₂ → Set H₂) : Prop :=
   IsMaximalMonotone F
 
@@ -583,6 +596,7 @@ theorem assumption2_iff {F : H₂ → Set H₂} :
 /-- **Assumption 3**: $0 \in \mathrm{ri}(\mathrm{rge}(C) - \mathrm{rge}(\mathcal{F}^{-1} + D))$
 (taken in the closed affine hull), where
 $\mathrm{rge}(\mathcal{F}^{-1} + D) = \mathrm{dom}((\mathcal{F}^{-1} + D)^{-1})$. -/
+@[nolint defsWithUnderscore]
 def Assumption3 (C : H₁ →L[ℝ] H₂) (D : H₂ →L[ℝ] H₂) (F : H₂ → Set H₂) : Prop :=
   (0 : H₂) ∈ closedRelInterior
     (Set.range C - effectiveDomain (opInv (opAdd (opInv F) (ofFun D))))
@@ -597,13 +611,14 @@ theorem assumption3_iff {C : H₁ →L[ℝ] H₂} {D : H₂ →L[ℝ] H₂} {F :
 
 /-- **Assumption 1'**: $(f, B, C, D)$ is $P$-passive, $f : H_1 \to H_1$ is $L_f$-Lipschitz
 continuous, and $D : H_2 \to_L H_2$ is semi-coercive with modulus $c > 0$. -/
+@[nolint defsWithUnderscore]
 def Assumption1Prime (P : H₁ →L[ℝ] H₁) (L_f c : ℝ) (f : H₁ → H₁) (B : H₂ →L[ℝ] H₁)
     (C : H₁ →L[ℝ] H₂) (D : H₂ →L[ℝ] H₂) : Prop :=
   IsPPassive P f B C D ∧ 0 ≤ L_f ∧ (∀ u v : H₁, ‖f u - f v‖ ≤ L_f * ‖u - v‖) ∧
     IsSemiCoerciveWith c D
 
 /-- Characterization of `Assumption1Prime`. -/
-@[simp, grind =]
+@[grind =]
 theorem assumption1Prime_iff {P : H₁ →L[ℝ] H₁} {L_f c : ℝ} {f : H₁ → H₁} {B : H₂ →L[ℝ] H₁}
     {C : H₁ →L[ℝ] H₂} {D : H₂ →L[ℝ] H₂} :
     Assumption1Prime P L_f c f B C D ↔
@@ -613,6 +628,7 @@ theorem assumption1Prime_iff {P : H₁ →L[ℝ] H₁} {L_f c : ℝ} {f : H₁ �
 /-- **Assumption 4**: there exists $y_0 \in H_2$ such that whenever
 $C x \in \mathrm{rge}(\mathcal{F}^{-1} + D)$, the intersection
 $(y_0 + \mathrm{rge}(D + D^*)) \cap (\mathcal{F}^{-1} + D)^{-1}(C x)$ is nonempty. -/
+@[nolint defsWithUnderscore]
 def Assumption4 (C : H₁ →L[ℝ] H₂) (D : H₂ →L[ℝ] H₂) (F : H₂ → Set H₂) : Prop :=
   ∃ y₀ : H₂, ∀ x : H₁,
     C x ∈ effectiveDomain (opInv (opAdd (opInv F) (ofFun D))) →
@@ -621,7 +637,7 @@ def Assumption4 (C : H₁ →L[ℝ] H₂) (D : H₂ →L[ℝ] H₂) (F : H₂ �
 
 omit [CompleteSpace H₁] in
 /-- Characterization of `Assumption4`. -/
-@[simp, grind =]
+@[grind =]
 theorem assumption4_iff {C : H₁ →L[ℝ] H₂} {D : H₂ →L[ℝ] H₂} {F : H₂ → Set H₂} :
     Assumption4 C D F ↔
       ∃ y₀ : H₂, ∀ x : H₁,

@@ -17,14 +17,14 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Synthetic LSE Test-Problem Construction and Exactness
 
 This module formalizes the synthetic test-problem generation procedure of Section 5
-(`\label{sec5}`, `\label{x_true}`, lines 837–855, 865) of Haibo Li, *"Krylov iterative methods for
+(Eq. (5.1), lines 837–855, 865) of Haibo Li, *"Krylov iterative methods for
 linear least squares problems with linear equality constraints"* (`arXiv:2501.01655v1`), under
 standard Lean axioms, developing the seven-step construction of generalized equality-constrained
 least-squares (LSE) test problems with known exact minimum 2-norm solutions:
 
-1. **Seven-step synthetic LSE test-problem procedure (`Papers.«arxiv-2501.01655».testProblemX1`,
-   `Papers.«arxiv-2501.01655».testProblemD`, `Papers.«arxiv-2501.01655».testProblemX2`,
-   `Papers.«arxiv-2501.01655».testProblemB`, `Papers.«arxiv-2501.01655».testProblemSol`)**:
+1. **Seven-step synthetic LSE test-problem procedure (`Papers.arxiv_2501_01655.testProblemX1`,
+   `Papers.arxiv_2501_01655.testProblemD`, `Papers.arxiv_2501_01655.testProblemX2`,
+   `Papers.arxiv_2501_01655.testProblemB`, `Papers.arxiv_2501_01655.testProblemSol`)**:
    closed-form construction of exact reference components
    $x_1^\dagger = w_1 - B (B^{\mathsf{T}} G B)^{-1} B^{\mathsf{T}} G w_1$ (with
    $G = A^{\mathsf{T}} A + C^{\mathsf{T}} C$), $d = C x_1^\dagger + z_1$, $x_2^\dagger = B w_2$,
@@ -33,8 +33,8 @@ least-squares (LSE) test problems with known exact minimum 2-norm solutions:
    reduction $B^{\mathsf{T}} G B = (A B)^{\mathsf{T}} (A B)$ on $\ker(C)$ and equivalence of
    `IsUnit (Bᵀ * (Aᵀ * A + Cᵀ * C) * B)` and `(Bᵀ * (Aᵀ * A + Cᵀ * C) * B).PosDef` with triviality
    of $\ker(A) \cap \ker(C) = \{0\}$ whenever the columns of $B$ form a basis of $\ker(C)$.
-3. **Exact recovery of `Papers.«arxiv-2501.01655».lseFirstComp`,
-   `Papers.«arxiv-2501.01655».lseSecondComp`, and `Papers.«arxiv-2501.01655».lseMinNormSol`**:
+3. **Exact recovery of `Papers.arxiv_2501_01655.lseFirstComp`,
+   `Papers.arxiv_2501_01655.lseSecondComp`, and `Papers.arxiv_2501_01655.lseMinNormSol`**:
    exactness $x_1^\dagger = C_A^\dagger d = \mathrm{lseFirstComp}(A, C, d)$ when
    $z_1 \in \mathrm{range}(C)^\perp$ and $\ker(A) \cap \ker(C) = \{0\}$ (plus $x_1^\dagger = w_1$
    for $w_1 \in \ker(A)$); exactness $x_2^\dagger = A_{\mathcal{N}(C)}^\dagger b =
@@ -46,63 +46,63 @@ least-squares (LSE) test problems with known exact minimum 2-norm solutions:
 
 ## Main declarations
 
-- `Papers.«arxiv-2501.01655».testProblemX1`, `Papers.«arxiv-2501.01655».testProblemD`,
-  `Papers.«arxiv-2501.01655».testProblemX2`, `Papers.«arxiv-2501.01655».testProblemB`,
-  `Papers.«arxiv-2501.01655».testProblemSol`.
-- `Papers.«arxiv-2501.01655».posSemidef_transpose_mul_jointGram_mul`,
-  `Papers.«arxiv-2501.01655».posDef_transpose_mul_jointGram_mul_iff_isUnit`,
-  `Papers.«arxiv-2501.01655».transpose_mul_jointGram_mul_eq_of_range_le_ker`,
-  `Papers.«arxiv-2501.01655».posDef_transpose_mul_jointGram_mul_iff`,
-  `Papers.«arxiv-2501.01655».isUnit_transpose_mul_jointGram_mul_iff`,
-  `Papers.«arxiv-2501.01655».posDef_transpose_mul_jointGram_mul_of_posDef`,
-  `Papers.«arxiv-2501.01655».isUnit_transpose_mul_jointGram_mul_of_posDef`,
-  `Papers.«arxiv-2501.01655».range_jointGram_eq_top_of_ker_inf_eq_bot`,
-  `Papers.«arxiv-2501.01655».ker_mul_eq_bot_of_ker_inf_eq_bot`,
-  `Papers.«arxiv-2501.01655».ker_mul_eq_bot_of_isUnit`.
-- `Papers.«arxiv-2501.01655».toEuclideanLin_testProblemX1`,
-  `Papers.«arxiv-2501.01655».testProblemX1_eq_self_of_mem_ker`,
-  `Papers.«arxiv-2501.01655».testProblemX1_eq_weightedPinv_of_isUnit`,
-  `Papers.«arxiv-2501.01655».testProblemX1_eq_weightedPinv`,
-  `Papers.«arxiv-2501.01655».testProblemX1_eq_lseFirstComp_of_isUnit`,
-  `Papers.«arxiv-2501.01655».testProblemX1_eq_lseFirstComp`.
-- `Papers.«arxiv-2501.01655».col_transpose_mem_orthogonal_ker`,
-  `Papers.«arxiv-2501.01655».testProblemX2_eq_nullSpaceRestrictedPinv`,
-  `Papers.«arxiv-2501.01655».testProblemX2_eq_nullSpaceRestrictedPinv_of_ker_inf_eq_bot`,
-  `Papers.«arxiv-2501.01655».testProblemX2_eq_nullSpaceRestrictedPinv_of_isUnit`,
-  `Papers.«arxiv-2501.01655».testProblemX2_eq_lseSecondComp`,
-  `Papers.«arxiv-2501.01655».testProblemX2_eq_lseSecondComp_of_ker_inf_eq_bot`,
-  `Papers.«arxiv-2501.01655».testProblemX2_eq_lseSecondComp_of_isUnit`,
-  `Papers.«arxiv-2501.01655».exists_testProblemX2_ne_lseSecondComp_of_not_orthonormal`.
-- `Papers.«arxiv-2501.01655».testProblemSol_eq_lseMinNormSol_of_isUnit`,
-  `Papers.«arxiv-2501.01655».testProblemSol_eq_lseMinNormSol`,
-  `Papers.«arxiv-2501.01655».testProblemSol_isLSESol_min_norm`,
-  `Papers.«arxiv-2501.01655».testProblemSol_eq_lseMinNormSol_of_transpose_mul_self`.
+- `Papers.arxiv_2501_01655.testProblemX1`, `Papers.arxiv_2501_01655.testProblemD`,
+  `Papers.arxiv_2501_01655.testProblemX2`, `Papers.arxiv_2501_01655.testProblemB`,
+  `Papers.arxiv_2501_01655.testProblemSol`.
+- `Papers.arxiv_2501_01655.posSemidef_transpose_mul_jointGram_mul`,
+  `Papers.arxiv_2501_01655.posDef_transpose_mul_jointGram_mul_iff_isUnit`,
+  `Papers.arxiv_2501_01655.transpose_mul_jointGram_mul_eq_of_range_le_ker`,
+  `Papers.arxiv_2501_01655.posDef_transpose_mul_jointGram_mul_iff`,
+  `Papers.arxiv_2501_01655.isUnit_transpose_mul_jointGram_mul_iff`,
+  `Papers.arxiv_2501_01655.posDef_transpose_mul_jointGram_mul_of_posDef`,
+  `Papers.arxiv_2501_01655.isUnit_transpose_mul_jointGram_mul_of_posDef`,
+  `Papers.arxiv_2501_01655.range_jointGram_eq_top_of_ker_inf_eq_bot`,
+  `Papers.arxiv_2501_01655.ker_mul_eq_bot_of_ker_inf_eq_bot`,
+  `Papers.arxiv_2501_01655.ker_mul_eq_bot_of_isUnit`.
+- `Papers.arxiv_2501_01655.toEuclideanLin_testProblemX1`,
+  `Papers.arxiv_2501_01655.testProblemX1_eq_self_of_mem_ker`,
+  `Papers.arxiv_2501_01655.testProblemX1_eq_weightedPinv_of_isUnit`,
+  `Papers.arxiv_2501_01655.testProblemX1_eq_weightedPinv`,
+  `Papers.arxiv_2501_01655.testProblemX1_eq_lseFirstComp_of_isUnit`,
+  `Papers.arxiv_2501_01655.testProblemX1_eq_lseFirstComp`.
+- `Papers.arxiv_2501_01655.col_transpose_mem_orthogonal_ker`,
+  `Papers.arxiv_2501_01655.testProblemX2_eq_nullSpaceRestrictedPinv`,
+  `Papers.arxiv_2501_01655.testProblemX2_eq_nullSpaceRestrictedPinv_of_ker_inf_eq_bot`,
+  `Papers.arxiv_2501_01655.testProblemX2_eq_nullSpaceRestrictedPinv_of_isUnit`,
+  `Papers.arxiv_2501_01655.testProblemX2_eq_lseSecondComp`,
+  `Papers.arxiv_2501_01655.testProblemX2_eq_lseSecondComp_of_ker_inf_eq_bot`,
+  `Papers.arxiv_2501_01655.testProblemX2_eq_lseSecondComp_of_isUnit`,
+  `Papers.arxiv_2501_01655.exists_testProblemX2_ne_lseSecondComp_of_not_orthonormal`.
+- `Papers.arxiv_2501_01655.testProblemSol_eq_lseMinNormSol_of_isUnit`,
+  `Papers.arxiv_2501_01655.testProblemSol_eq_lseMinNormSol`,
+  `Papers.arxiv_2501_01655.testProblemSol_isLSESol_min_norm`,
+  `Papers.arxiv_2501_01655.testProblemSol_eq_lseMinNormSol_of_transpose_mul_self`.
 
 ## Source correspondence
 
 - `manuscript.tex` (`arXiv:2501.01655v1`), Section 5
-  (`\label{sec5}`, `\label{x_true}`, lines 840–855, 865):
-  `Papers.«arxiv-2501.01655».testProblemX1`, `Papers.«arxiv-2501.01655».testProblemD`,
-  `Papers.«arxiv-2501.01655».testProblemX2`, `Papers.«arxiv-2501.01655».testProblemB`,
-  `Papers.«arxiv-2501.01655».testProblemSol`,
-  `Papers.«arxiv-2501.01655».isUnit_transpose_mul_jointGram_mul_iff`,
-  `Papers.«arxiv-2501.01655».testProblemX1_eq_lseFirstComp`,
-  `Papers.«arxiv-2501.01655».testProblemX2_eq_lseSecondComp`,
-  `Papers.«arxiv-2501.01655».testProblemX2_eq_lseSecondComp_of_isUnit`,
-  `Papers.«arxiv-2501.01655».testProblemSol_eq_lseMinNormSol`,
-  `Papers.«arxiv-2501.01655».testProblemSol_isLSESol_min_norm`.
+  (Eq. (5.1), lines 840–855, 865):
+  `Papers.arxiv_2501_01655.testProblemX1`, `Papers.arxiv_2501_01655.testProblemD`,
+  `Papers.arxiv_2501_01655.testProblemX2`, `Papers.arxiv_2501_01655.testProblemB`,
+  `Papers.arxiv_2501_01655.testProblemSol`,
+  `Papers.arxiv_2501_01655.isUnit_transpose_mul_jointGram_mul_iff`,
+  `Papers.arxiv_2501_01655.testProblemX1_eq_lseFirstComp`,
+  `Papers.arxiv_2501_01655.testProblemX2_eq_lseSecondComp`,
+  `Papers.arxiv_2501_01655.testProblemX2_eq_lseSecondComp_of_isUnit`,
+  `Papers.arxiv_2501_01655.testProblemSol_eq_lseMinNormSol`,
+  `Papers.arxiv_2501_01655.testProblemSol_isLSESol_min_norm`.
 
 ## Formalization notes
 
-- **Section 5, Steps (2)–(6) (`\label{x_true}`, `manuscript.tex` lines 844–854, 865)**: writing
-  $(B^{\mathsf{T}} G B)^{-1}$ in `(5.1)` assumes `IsUnit (Bᵀ * G * B)`, equivalent to
+- **Section 5, Steps (2)–(6) (Eq. (5.1), `manuscript.tex` lines 844–854, 865)**: writing
+  $(B^{\mathsf{T}} G B)^{-1}$ in Eq. (5.1) assumes `IsUnit (Bᵀ * G * B)`, equivalent to
   $\mathcal{N}(A) \cap \mathcal{N}(C) = \{0\}$
-  (`Papers.«arxiv-2501.01655».isUnit_transpose_mul_jointGram_mul_iff`), under which Step (6) holds
+  (`Papers.arxiv_2501_01655.isUnit_transpose_mul_jointGram_mul_iff`), under which Step (6) holds
   for any basis $B$ of $\mathcal{N}(C)$
-  (`Papers.«arxiv-2501.01655».testProblemX2_eq_lseSecondComp_of_isUnit`). For general
+  (`Papers.arxiv_2501_01655.testProblemX2_eq_lseSecondComp_of_isUnit`). For general
   rank-deficient $G$, Step (6) holds when $B^{\mathsf{T}} B = I_t$ as produced by `null(C)` on
-  line 865 (`Papers.«arxiv-2501.01655».testProblemX2_eq_lseSecondComp`, with sharpness shown in
-  `Papers.«arxiv-2501.01655».exists_testProblemX2_ne_lseSecondComp_of_not_orthonormal`).
+  line 865 (`Papers.arxiv_2501_01655.testProblemX2_eq_lseSecondComp`, with sharpness shown in
+  `Papers.arxiv_2501_01655.exists_testProblemX2_ne_lseSecondComp_of_not_orthonormal`).
 -/
 
 public section
@@ -229,7 +229,7 @@ private lemma mul_eq_zero_of_range_le_ker {n p t : Type*} [Fintype n] [Decidable
 
 /-- The reduced joint Gram matrix `Bᵀ * (Aᵀ * A + Cᵀ * C) * B` is positive semidefinite. -/
 theorem posSemidef_transpose_mul_jointGram_mul {m n p t : Type*} [Fintype m] [Fintype p]
-    [Fintype n] [Finite t] (A : Matrix m n ℝ) (C : Matrix p n ℝ) (B : Matrix n t ℝ) :
+    [Fintype n] (A : Matrix m n ℝ) (C : Matrix p n ℝ) (B : Matrix n t ℝ) :
     (Bᵀ * (Aᵀ * A + Cᵀ * C) * B).PosSemidef := by
   rw [← conjTranspose_eq_transpose_of_trivial B]
   exact (jointGram_eq_transpose_mul_add A C ▸ posSemidef_jointGram A C).conjTranspose_mul_mul_same B

@@ -21,42 +21,42 @@ import Mathlib.Data.Fintype.Prod
 /-!
 # RSGD Trajectory, One-Step Descent Lemma, and Underlying Convergence Analysis
 
-Formalization of the RSGD update rule (Section 2, line 121), the one-step descent lemma (Appendix D
-Lemma 12, `\label{apdix:des_lem}`), and the underlying convergence analysis (Section 3 Lemma 4,
-`\label{lem:undl_anal}`, and Appendix D.1 `\label{prf:undl_anal}`) of Kanata Oowada and Hideaki
-Iiduka, *Faster Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size*,
+Formalization of the RSGD update rule (Section 2, `main.tex:121`), the one-step descent lemma
+(Appendix D, Lemma 2, `main.tex:592`), and the underlying convergence analysis (Section 3,
+Lemma 1, `main.tex:127`, and Appendix D.1, `main.tex:630`) of Kanata Oowada and Hideaki Iiduka,
+*Faster Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size*,
 `arXiv:2501.18164v1`, proved under standard Lean axioms:
 
 1. **RSGD sample history and trajectory**: `RSGDHistory`, `histWeight`, `rsgdIter`, `rsgdExpect`,
    `expectedGradNormSq`, `minExpectedGradNormSqFrom`, `minExpectedGradNormSq`, and discrete
    cumulative stochastic first-order oracle count `totalSFO`.
-2. **One-step retraction-smooth descent (Lemma 12, `\label{apdix:des_lem}`)**:
+2. **One-step retraction-smooth descent (Lemma 2, `main.tex:592`)**:
    `rsgd_descent_lemma` and telescoping sum `sum_Ico_expectedGradNormSq_le`.
-3. **Underlying convergence analysis (Lemma 4, `\label{lem:undl_anal}`)**:
+3. **Underlying convergence analysis (Lemma 1, `main.tex:127`)**:
    `rsgd_underlying_analysis_from_window`, `rsgd_underlying_analysis_from_full`, and
    `rsgd_underlying_analysis`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.18164».RSGDHistory`,
-  `Papers.«arxiv-2501.18164».histWeight`,
-  `Papers.«arxiv-2501.18164».rsgdIter`,
-  `Papers.«arxiv-2501.18164».rsgdExpect`,
-  `Papers.«arxiv-2501.18164».expectedGradNormSq`,
-  `Papers.«arxiv-2501.18164».minExpectedGradNormSqFrom`,
-  `Papers.«arxiv-2501.18164».minExpectedGradNormSq`,
-  `Papers.«arxiv-2501.18164».totalSFO`
-* `Papers.«arxiv-2501.18164».rsgd_descent_lemma`,
-  `Papers.«arxiv-2501.18164».sum_Ico_expectedGradNormSq_le`
-* `Papers.«arxiv-2501.18164».rsgd_underlying_analysis_from_window`,
-  `Papers.«arxiv-2501.18164».rsgd_underlying_analysis_from_full`,
-  `Papers.«arxiv-2501.18164».rsgd_underlying_analysis`
+* `Papers.arxiv_2501_18164.RSGDHistory`,
+  `Papers.arxiv_2501_18164.histWeight`,
+  `Papers.arxiv_2501_18164.rsgdIter`,
+  `Papers.arxiv_2501_18164.rsgdExpect`,
+  `Papers.arxiv_2501_18164.expectedGradNormSq`,
+  `Papers.arxiv_2501_18164.minExpectedGradNormSqFrom`,
+  `Papers.arxiv_2501_18164.minExpectedGradNormSq`,
+  `Papers.arxiv_2501_18164.totalSFO`
+* `Papers.arxiv_2501_18164.rsgd_descent_lemma`,
+  `Papers.arxiv_2501_18164.sum_Ico_expectedGradNormSq_le`
+* `Papers.arxiv_2501_18164.rsgd_underlying_analysis_from_window`,
+  `Papers.arxiv_2501_18164.rsgd_underlying_analysis_from_full`,
+  `Papers.arxiv_2501_18164.rsgd_underlying_analysis`
 
 ## Source correspondence
 
-* Section 2, line 121 & Section 4.3, line 327: `rsgdIter`, `totalSFO`.
-* Appendix D, Lemma 12 (`\label{apdix:des_lem}`): `rsgd_descent_lemma`.
-* Section 3, Lemma 4 (`\label{lem:undl_anal}`) and Appendix D.1 (`\label{prf:undl_anal}`):
+* Section 2, `main.tex:121` & Section 4.3, `main.tex:327`: `rsgdIter`, `totalSFO`.
+* Appendix D, Lemma 2 (`main.tex:592`): `rsgd_descent_lemma`.
+* Section 3, Lemma 1 (`main.tex:127`) and Appendix D.1 (`main.tex:630`):
   `rsgd_underlying_analysis`, `rsgd_underlying_analysis_from_full`,
   `rsgd_underlying_analysis_from_window`.
 -/

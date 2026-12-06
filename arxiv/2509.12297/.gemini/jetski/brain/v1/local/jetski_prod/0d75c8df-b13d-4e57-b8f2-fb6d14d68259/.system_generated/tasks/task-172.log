@@ -1,0 +1,38 @@
+ℹ [9833/9881] Replayed PaperLib.NumberTheory.LFunctions.DirichletPerron
+info: PaperLib/NumberTheory/LFunctions/DirichletPerron.lean:625:0: Error in Linarith.normalizeDenominatorsLHS: Expr.rewrite may not produce subgoals.
+✔ [9896/9976] Built TauCeti.Data.Set.Function (2.2s)
+✔ [9898/9976] Built TauCeti.Logic.Function.Update (2.7s)
+✔ [9900/9976] Built TauCeti.Topology.Algebra.InfiniteSum.Constructions (2.9s)
+✔ [9902/9976] Built PaperLib.Meta.Megatheorem (3.6s)
+✔ [9904/9976] Built TauCeti.Analysis.Calculus.FDeriv.Semilinear (4.4s)
+✔ [9906/9976] Built TauCeti.Analysis.Complex.AtInfinity (5.3s)
+✔ [9908/9976] Built PaperLib.Analysis.LaplaceTransform.BromwichRieszKernel (5.6s)
+✔ [9910/9976] Built TauCeti.Analysis.Contour.Argument.Rectangle.Basic (5.7s)
+✔ [9912/9976] Built Papers.arxiv_2509_12297.FejerKernel (8.8s)
+✔ [9914/9976] Built TauCeti.Analysis.SpecialFunctions.Gaussian.LatticeSum (7.9s)
+✔ [9916/9976] Built TauCeti.Analysis.Complex.UpperHalfPlane.Topology (4.0s)
+✔ [9918/9976] Built TauCeti.Analysis.SpecialFunctions.Gaussian.PoissonSummation (5.5s)
+✔ [9920/9976] Built Papers.arxiv_2509_12297.FDLift (8.6s)
+✔ [9922/9976] Built TauCeti.Analysis.Complex.Conformal.Reflection.Basic (6.6s)
+✔ [9924/9976] Built Papers.arxiv_2509_12297.FejerKernelBounds (10s)
+✔ [9926/9976] Built TauCeti.Topology.Algebra.InfiniteSum.NatInt (17s)
+✔ [9928/9976] Built Papers.arxiv_2509_12297.TwoVarLift (5.0s)
+✔ [9930/9976] Built TauCeti.NumberTheory.ModularForms.JacobiTheta.OneVariable (4.4s)
+✔ [9932/9976] Built PaperLib.NumberTheory.ModularForms.JacobiTheta.RealTheta (6.1s)
+✖ [9934/9976] Building Papers.arxiv_2509_12297.FejerKernelUniform (22s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2509_12297/FejerKernelUniform.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2509_12297/FejerKernelUniform.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2509_12297/FejerKernelUniform.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2509_12297/FejerKernelUniform.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2509_12297/FejerKernelUniform.setup.json --json
+error: Papers/arxiv_2509_12297/FejerKernelUniform.lean:432:10: Unknown constant `Real.contDiff_sinc.contDiffOn.of_le`
+error: Papers/arxiv_2509_12297/FejerKernelUniform.lean:444:5: Unknown constant `Real.contDiff_sinc.comp`
+✔ [9956/9976] Built PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaGrowthBounds (28s)
+✔ [9958/9976] Built PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaBlaschke (48s)
+✔ [9960/9976] Built PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaZeroCount (14s)
+✔ [9962/9976] Built PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaMellinKernel (13s)
+✔ [9964/9976] Built PaperLib.NumberTheory.LSeries.RiemannXi.Basic (12s)
+✔ [9966/9976] Built PaperLib.NumberTheory.LSeries.RiemannXi.HardyZeros (30s)
+✔ [9968/9976] Built PaperLib.NumberTheory.RiemannHypothesis.Quasi (3.6s)
+✔ [9970/9976] Built PaperLib.NumberTheory.LSeries.RiemannHypothesis (3.8s)
+✔ [9972/9976] Built Papers.arxiv_2509_12297.RenormalizedLift (5.1s)
+✔ [9974/9976] Built Papers.arxiv_2509_12297.ExplicitFormula (12s)
+Some required targets logged failures:
+- Papers.arxiv_2509_12297.FejerKernelUniform
+error: build failed

@@ -1,0 +1,51 @@
+✔ [37/72] Built Batteries.Tactic.Lint:c.o (118ms)
+✔ [42/72] Built Batteries.Tactic.Unreachable:c.o (182ms)
+✔ [43/72] Built Batteries.Lean.TagAttribute:c.o (149ms)
+✔ [50/72] Built Batteries.Util.LibraryNote:c.o (373ms)
+✔ [51/72] Built Batteries.Linter:c.o (109ms)
+✔ [52/72] Built Batteries.Tactic.Basic:c.o (109ms)
+✔ [53/72] Built Batteries.Classes.Order:c.o (113ms)
+✔ [54/72] Built Batteries.Data.UInt:c.o (103ms)
+✔ [55/72] Built Batteries.Lean.AttributeExtra:c.o (387ms)
+✔ [56/72] Built Batteries.Tactic.Lint.TypeClass:c.o (592ms)
+✔ [57/72] Built Batteries.Tactic.Init:c.o (524ms)
+✔ [58/72] Built Batteries.Tactic.SeqFocus:c.o (545ms)
+✔ [59/72] Built Batteries.CodeAction.Deprecated:c.o (692ms)
+✔ [60/72] Built Batteries.Tactic.Lint.Misc:c.o (809ms)
+✔ [61/72] Built Batteries.Linter.UnnecessarySeqFocus:c.o (696ms)
+✔ [62/72] Built Batteries.Tactic.Lint.Basic:c.o (996ms)
+✔ [63/72] Built Batteries.Linter.UnreachableTactic:c.o (1.0s)
+✔ [64/72] Built Batteries.Data.Array.Basic:c.o (779ms)
+✔ [65/72] Built Batteries.Tactic.Lint.Simp:c.o (1.5s)
+✔ [66/72] Built Batteries.Tactic.Lint.Frontend:c.o (2.5s)
+✔ [67/72] Built Batteries.Tactic.Alias:c.o (2.4s)
+✔ [68/72] Built runLinter (2.1s)
+✔ [70/72] Built Batteries.Util.ProofWanted:c.o (3.0s)
+✔ [71/72] Built runLinter:c.o (2.1s)
+✔ [72/72] Built runLinter:exe (1.2s)
+[«arxiv-2505-00834»/Papers_arxiv_2505_00834:default] Axiom audit: 6225 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
+-- Found 2 errors in 3748 declarations (plus 2477 automatically generated ones) in «arxiv-2505-00834»/Papers_arxiv_2505_00834:default with 15 linters
+
+/- The `unusedArguments` linter reports:
+UNUSED ARGUMENTS.
+This linter can be disabled with `@[nolint unusedArguments]`. -/
+-- PaperLib.Analysis.Matrix.ContinuumStrain
+/paperlib/PaperLib/Analysis/Matrix/ContinuumStrain.lean:329:1: error: @Matrix.posSemidef_rightCauchyGreen 1 unused argument:
+  argument 4: [Finite n]
+
+-- PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
+/paperlib/PaperLib/NumericalAnalysis/LinearAlgebra/LeastSquares.lean:363:1: error: @Matrix.posDef_conjTranspose_mul_self_add_smul_one 1 unused argument:
+  argument 6: [Finite n]
+[«arxiv-2505-00834»/Papers_arxiv_2505_00834:default] Axiom audit: 6225 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
+-- Found 2 errors in 3748 declarations (plus 2477 automatically generated ones) in «arxiv-2505-00834»/Papers_arxiv_2505_00834:default with 15 linters
+
+/- The `unusedArguments` linter reports:
+UNUSED ARGUMENTS.
+This linter can be disabled with `@[nolint unusedArguments]`. -/
+-- PaperLib.Analysis.Matrix.ContinuumStrain
+/paperlib/PaperLib/Analysis/Matrix/ContinuumStrain.lean:329:1: error: @Matrix.posSemidef_rightCauchyGreen 1 unused argument:
+  argument 4: [Finite n]
+
+-- PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares
+/paperlib/PaperLib/NumericalAnalysis/LinearAlgebra/LeastSquares.lean:363:1: error: @Matrix.posDef_conjTranspose_mul_self_add_smul_one 1 unused argument:
+  argument 6: [Finite n]

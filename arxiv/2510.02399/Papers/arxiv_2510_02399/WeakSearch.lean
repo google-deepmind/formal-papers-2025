@@ -1,11 +1,11 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, Shadman Shahriar, "Simple
-   Quantum Algorithm for Approximate $k$-Mismatch Problem", arXiv:2510.02399,
-   https://arxiv.org/abs/2510.02399. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, "Simple Quantum Algorithm for
+   Approximate $k$-Mismatch Problem", arXiv:2510.02399 (v1), https://arxiv.org/abs/2510.02399.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Subsection 5.1 ("Weak Search"; `main.tex:442-665`) of `arXiv:2510.02399`:
 
-1. **Case-1 Source Note Counterexample (`weakSearch_literal_unsquared_counterexample`)**:
+1. **Source Discrepancy Counterexample (`weakSearch_literal_unsquared_counterexample`)**:
    In `main.tex:462`, the hypothesis of Theorem (Weak Search) is literally written without squaring
    the amplitude modulus: `|⟨j, F(j), 0^x | D | j, 0, 0^x⟩| ≥ 2/3`. Because `(2/3)² + (√5/3)² = 1`
    with `√5/3 > 2/3`, the single-qubit rotation `ambiguousDecider` satisfies this literal unsquared
@@ -403,6 +403,20 @@ private noncomputable def weakAuxMajAnc (n x : ℕ) :
     Fin ((majorityDeMorganCircuit (boostReps n)).size + 1) ↪ Fin (weakAuxWidth n x) :=
   blockEmb (n + 1 + boostReps n * (n + 1 + x)) (by unfold weakAuxWidth; omega)
 
+private noncomputable def weakSearchStageMaj (n x : ℕ) : Circuit (weakAuxWidth n x) :=
+  let r := boostReps n
+  cleanReversible (majorityDeMorganCircuit r) (weakAuxCopyOut n x) (wire1 (weakAuxOutBit n x))
+    (weakAuxMajAnc n x)
+    (fun k _ h ↦ by
+      have := congrArg Fin.val h; simp [weakAuxCopyOut, weakAuxCopy, weakAuxOutBit] at this)
+    (fun k a h ↦ by
+      have hk : k.val + 1 ≤ r := k.isLt
+      have := congrArg Fin.val h
+      simp only [weakAuxCopyOut, Function.Embedding.coeFn_mk, weakAuxCopy, weakAuxMajAnc,
+        blockEmb_apply_val] at this
+      nlinarith)
+    (fun _ a h ↦ by have := congrArg Fin.val h; simp [weakAuxOutBit, weakAuxMajAnc] at this; omega)
+
 /-- **Algorithm 2 (`Weak_Search_Auxiliary`, `main.tex:538-546`)**:
 prepares uniform `j ∈ [0..2^n - 1]`, copies `j` into `r = boostReps n` parallel registers,
 applies `D` on each copy, and computes the majority bit `b` onto `weakAuxOutBit n x`. -/
@@ -417,22 +431,7 @@ noncomputable def weakSearchAuxCircuit (n x : ℕ) (D : Circuit (n + 1 + x)) :
       have := congrArg Fin.val h
       simp [weakAuxRegJ, copyIdx, weakAuxCopy] at this; omega)
   let stageD := (List.finRange r).flatMap fun k ↦ D.mapWires (weakAuxCopy n x k)
-  let stageMaj :=
-    cleanReversible (majorityDeMorganCircuit r) (weakAuxCopyOut n x) (wire1 (weakAuxOutBit n x))
-      (weakAuxMajAnc n x)
-      (fun k _ h ↦ by
-        have := congrArg Fin.val h
-        simp [weakAuxCopyOut, weakAuxCopy, weakAuxOutBit] at this)
-      (fun k a h ↦ by
-        have hk : k.val + 1 ≤ r := k.isLt
-        have := congrArg Fin.val h
-        simp only [weakAuxCopyOut, Function.Embedding.coeFn_mk, weakAuxCopy, weakAuxMajAnc,
-          blockEmb_apply_val] at this
-        nlinarith)
-      (fun _ a h ↦ by
-        have := congrArg Fin.val h
-        simp [weakAuxOutBit, weakAuxMajAnc] at this; omega)
-  stageH ++ stageCopy ++ stageD ++ stageMaj
+  stageH ++ stageCopy ++ stageD ++ weakSearchStageMaj n x
 
 /-- Gate count bound for `weakSearchAuxCircuit`. -/
 theorem length_weakSearchAuxCircuit_le (n x : ℕ) (D : Circuit (n + 1 + x)) :
@@ -441,21 +440,24 @@ theorem length_weakSearchAuxCircuit_le (n x : ℕ) (D : Circuit (n + 1 + x)) :
   unfold weakSearchAuxCircuit
   simp only [List.length_append, length_hadamardLayer, List.length_flatMap, length_cnotCopy,
     length_mapWires, List.map_const', List.length_finRange, List.sum_replicate, smul_eq_mul]
-  have hmaj := length_cleanReversible_le (majorityDeMorganCircuit (boostReps n))
-    (weakAuxCopyOut n x) (wire1 (weakAuxOutBit n x)) (weakAuxMajAnc n x)
-    (fun k _ h ↦ by
-      have := congrArg Fin.val h
-      simp [weakAuxCopyOut, weakAuxCopy, weakAuxOutBit] at this)
-    (fun k a h ↦ by
-      have hk : k.val + 1 ≤ boostReps n := k.isLt
-      have := congrArg Fin.val h
-      simp only [weakAuxCopyOut, Function.Embedding.coeFn_mk, weakAuxCopy, weakAuxMajAnc,
-        blockEmb_apply_val] at this
-      nlinarith)
-    (fun _ a h ↦ by
-      have := congrArg Fin.val h
-      simp [weakAuxOutBit, weakAuxMajAnc] at this; omega)
-  have hmsize := size_majorityDeMorganCircuit_le (boostReps n)
+  have hmaj : (weakSearchStageMaj n x).length ≤
+      6 * (2 + boostReps n * (2 * (boostReps n + 2))) + 1 := by
+    unfold weakSearchStageMaj
+    dsimp only
+    have h := length_cleanReversible_le (majorityDeMorganCircuit (boostReps n))
+      (weakAuxCopyOut n x) (wire1 (weakAuxOutBit n x)) (weakAuxMajAnc n x)
+      (fun k _ h ↦ by
+        have := congrArg Fin.val h; simp [weakAuxCopyOut, weakAuxCopy, weakAuxOutBit] at this)
+      (fun k a h ↦ by
+        have hk : k.val + 1 ≤ boostReps n := k.isLt
+        have := congrArg Fin.val h
+        simp only [weakAuxCopyOut, Function.Embedding.coeFn_mk, weakAuxCopy, weakAuxMajAnc,
+          blockEmb_apply_val] at this
+        nlinarith)
+      (fun _ a h ↦ by
+        have := congrArg Fin.val h; simp [weakAuxOutBit, weakAuxMajAnc] at this; omega)
+    have hmsize := size_majorityDeMorganCircuit_le (boostReps n)
+    omega
   nlinarith
 
 /-- Exact marginal probability of `(j, b)` in `weakSearchAuxCircuit n x D`:
@@ -750,27 +752,11 @@ theorem measureProb_weakSearchAuxCircuit_jb (n x : ℕ) (D : Circuit (n + 1 + x)
           rw [h (weakAuxMajAnc n x a) hnotL]
           exact hpack_anc j' (fun _ ↦ deciderBasis n x j' false) a
       · rfl
-  -- Stage 4 (`cleanReversible` of `majorityDeMorganCircuit r`) updates `outBit` on `pack (j', ω)`
-  let stageMaj :=
-    cleanReversible (majorityDeMorganCircuit r) (weakAuxCopyOut n x) (wire1 (weakAuxOutBit n x))
-      (weakAuxMajAnc n x)
-      (fun k _ h ↦ by
-        have := congrArg Fin.val h
-        simp [weakAuxCopyOut, weakAuxCopy, weakAuxOutBit] at this)
-      (fun k a h ↦ by
-        have hk : k.val + 1 ≤ r := k.isLt
-        have := congrArg Fin.val h
-        simp only [weakAuxCopyOut, Function.Embedding.coeFn_mk, weakAuxCopy, weakAuxMajAnc,
-          blockEmb_apply_val] at this
-        nlinarith)
-      (fun _ a h ↦ by
-        have := congrArg Fin.val h
-        simp [weakAuxOutBit, weakAuxMajAnc] at this; omega)
   have hmaj_ket (u : (Fin n → Bool) × (Fin r → Fin dW → Bool)) :
-      Circuit.eval stageMaj (ket (pack u)) =
+      Circuit.eval (weakSearchStageMaj n x) (ket (pack u)) =
         ket (Function.update (pack u) (weakAuxOutBit n x)
           (Cslib.majority r (fun k ↦ u.2 k ⟨n, by omega⟩))) := by
-    rw [eval_cleanReversible_ket _ _ _ _ _ _ _ (hpack_anc u.1 u.2)]
+    rw [weakSearchStageMaj, eval_cleanReversible_ket _ _ _ _ _ _ _ (hpack_anc u.1 u.2)]
     congr 1; ext q
     have hcomp : pack u ∘ weakAuxCopyOut n x = fun k ↦ u.2 k ⟨n, by omega⟩ := by
       ext k; exact congrFun (hpack_copy u.1 u.2 k) ⟨n, by omega⟩
@@ -795,15 +781,23 @@ theorem measureProb_weakSearchAuxCircuit_jb (n x : ℕ) (D : Circuit (n + 1 + x)
     · intro q _ hq; simp [hq]
     · intro h; exact absurd (mem_univ _) h
   have hrun : Circuit.run (weakSearchAuxCircuit n x D) (zeroBits W) =
-      Circuit.eval stageMaj (∑ u, amp u • ket (pack u)) := by
-    change Circuit.eval (stage123 ++ stageMaj) (ket (zeroBits W)) = _
+      Circuit.eval (weakSearchStageMaj n x) (∑ u, amp u • ket (pack u)) := by
+    change Circuit.eval (stage123 ++ weakSearchStageMaj n x) (ket (zeroBits W)) = _
     rw [Circuit.eval_append, hstage123]
   rw [hrun]
   let Q : (Fin n → Bool) × (Fin r → Fin dW → Bool) → Prop :=
     fun u ↦ u.1 = j ∧ Cslib.majority r (fun k ↦ u.2 k ⟨n, by omega⟩) = b
-  change measureProb ((Circuit.eval stageMaj).toLinearIsometry (∑ u, amp u • ket (pack u))) _ = _
-  rw [measureProb_map_sum_orthonormal (Circuit.eval stageMaj).toLinearIsometry horth amp
-    (univ.filter fun w ↦ w ∘ weakAuxRegJ n x = j ∧ w (weakAuxOutBit n x) = b) Q]
+  change measureProb ((Circuit.eval (weakSearchStageMaj n x)).toLinearIsometry
+      (∑ u, amp u • ket (pack u))) _ = _
+  have hJ (u : (Fin n → Bool) × (Fin r → Fin dW → Bool)) :
+      Function.update (pack u) (weakAuxOutBit n x)
+        (Cslib.majority r (fun k ↦ u.2 k ⟨n, by omega⟩)) ∘ weakAuxRegJ n x = u.1 := by
+    ext i
+    rw [Function.comp_apply, Function.update_of_ne (by
+      intro h; have := congrArg Fin.val h; simp [weakAuxRegJ, weakAuxOutBit] at this; omega)]
+    exact congrFun (hpack_J u.1 u.2) i
+  rw [measureProb_map_sum_orthonormal (Circuit.eval (weakSearchStageMaj n x)).toLinearIsometry
+    horth amp (univ.filter fun w ↦ w ∘ weakAuxRegJ n x = j ∧ w (weakAuxOutBit n x) = b) Q]
   · have hdom :
         univ.filter Q = ({j} : Finset (Fin n → Bool)) ×ˢ
           univ.filter (fun ω : Fin r → Fin dW → Bool ↦
@@ -816,26 +810,13 @@ theorem measureProb_weakSearchAuxCircuit_jb (n x : ℕ) (D : Circuit (n + 1 + x)
   · intro u hu
     simp only [LinearIsometryEquiv.coe_toLinearIsometry, hmaj_ket, measureProb_ket, mem_filter,
       mem_univ, true_and]
-    have hJ : Function.update (pack u) (weakAuxOutBit n x)
-        (Cslib.majority r (fun k ↦ u.2 k ⟨n, by omega⟩)) ∘ weakAuxRegJ n x = u.1 := by
-      ext i
-      rw [Function.comp_apply, Function.update_of_ne (by
-        intro h; have := congrArg Fin.val h; simp [weakAuxRegJ, weakAuxOutBit] at this; omega)]
-      exact congrFun (hpack_J u.1 u.2) i
-    rw [hJ, Function.update_self, hu.1, hu.2]
+    rw [hJ u, Function.update_self, hu.1, hu.2]
     simp
   · intro u hu
     simp only [LinearIsometryEquiv.coe_toLinearIsometry, hmaj_ket, measureProb_ket, mem_filter,
       mem_univ, true_and]
-    have hJ : Function.update (pack u) (weakAuxOutBit n x)
-        (Cslib.majority r (fun k ↦ u.2 k ⟨n, by omega⟩)) ∘ weakAuxRegJ n x = u.1 := by
-      ext i
-      rw [Function.comp_apply, Function.update_of_ne (by
-        intro h; have := congrArg Fin.val h; simp [weakAuxRegJ, weakAuxOutBit] at this; omega)]
-      exact congrFun (hpack_J u.1 u.2) i
-    rw [hJ, Function.update_self]
-    simp only [Q] at hu
-    simp only [hu, ↓reduceIte]
+    rw [hJ u, Function.update_self]
+    simp only [Q] at hu; simp only [hu, ↓reduceIte]
 
 /-! ### Part 4: Algorithm 3 (`Weak_Search`, `main.tex:566-580`) and Theorem (Weak Search) -/
 
@@ -881,6 +862,180 @@ applies 6-slot `qsearchCircuit` to `weakSearchAuxCircuit n x D` with `χ_N(j, b)
 noncomputable def weakSearchCircuit (n x : ℕ) (D : Circuit (n + 1 + x)) :
     Circuit (weakSearchWidth n x) :=
   qsearchCircuit (weakSearchAuxCircuit n x D) (weakSearchCtrlSchi n x) (weakSearchFlagAt n x)
+
+/-- Operation tags for Weak Search: forward and inverse calls to decider `D`. -/
+inductive WeakSearchOp where
+  | callD
+  | callDInv
+  deriving DecidableEq
+
+/-- Unitary inversion of `WeakSearchOp` (swapping `callD` and `callDInv`). -/
+@[expose] def WeakSearchOp.inv : WeakSearchOp → WeakSearchOp
+  | .callD => .callDInv
+  | .callDInv => .callD
+
+@[simp] theorem WeakSearchOp.inv_callD : WeakSearchOp.inv .callD = .callDInv := rfl
+@[simp] theorem WeakSearchOp.inv_callDInv : WeakSearchOp.inv .callDInv = .callD := rfl
+
+/-- Structured `QueryOp` representation of `weakSearchAuxCircuit` parameterized by `Dops`. -/
+noncomputable def weakSearchAuxOps {Tag : Type*} (n x : ℕ)
+    (Dops : List (QueryOp (n + 1 + x) Tag)) :
+    List (QueryOp (weakAuxWidth n x) Tag) :=
+  let r := boostReps n
+  let copyIdx : Fin r → Fin n ↪ Fin (weakAuxWidth n x) := fun k ↦
+    (blockEmb 0 (by omega : 0 + n ≤ n + 1 + x)).trans (weakAuxCopy n x k)
+  let stageH := hadamardLayer (weakAuxRegJ n x)
+  let stageCopy := (List.finRange r).flatMap fun k ↦
+    cnotCopy (weakAuxRegJ n x) (copyIdx k) (fun i l h ↦ by
+      have := congrArg Fin.val h
+      simp [weakAuxRegJ, copyIdx, weakAuxCopy] at this; omega)
+  let stageD := (List.finRange r).flatMap fun k ↦ QueryOp.mapWires (weakAuxCopy n x k) Dops
+  QueryOp.ofElemCircuit stageH ++ QueryOp.ofElemCircuit stageCopy ++ stageD ++
+    QueryOp.ofElemCircuit (weakSearchStageMaj n x)
+
+theorem toCircuit_weakSearchAuxOps {Tag : Type*} (n x : ℕ)
+    {D : Circuit (n + 1 + x)} {Dops : List (QueryOp (n + 1 + x) Tag)}
+    (hD : QueryOp.toCircuit Dops = D) :
+    QueryOp.toCircuit (weakSearchAuxOps n x Dops) = weakSearchAuxCircuit n x D := by
+  unfold weakSearchAuxOps weakSearchAuxCircuit
+  simp only [QueryOp.toCircuit_append, QueryOp.toCircuit_ofElemCircuit,
+    QueryOp.toCircuit_flatMap, QueryOp.toCircuit_mapWires, hD]
+
+theorem allElemOver_weakSearchAuxOps {Tag : Type*} (n x : ℕ)
+    {Dops : List (QueryOp (n + 1 + x) Tag)}
+    (hD : QueryOp.AllElemOver ElementaryGateSet Dops) :
+    QueryOp.AllElemOver ElementaryGateSet (weakSearchAuxOps n x Dops) := by
+  unfold weakSearchAuxOps weakSearchStageMaj
+  simp only [QueryOp.allElemOver_append, QueryOp.allElemOver_flatMap]
+  refine ⟨⟨⟨QueryOp.allElemOver_ofElemCircuit (isOver_hadamardLayer _),
+    QueryOp.allElemOver_ofElemCircuit (fun g hg ↦ by
+      simp only [List.mem_flatMap] at hg
+      obtain ⟨k, _, hgk⟩ := hg
+      exact isOver_cnotCopy _ _ _ g hgk)⟩,
+    fun k _ ↦ QueryOp.allElemOver_mapWires _ hD⟩,
+    QueryOp.allElemOver_ofElemCircuit (isOver_cleanReversible _ _ _ _ _ _ _)⟩
+
+theorem allCallsSat_weakSearchAuxOps {Tag : Type*} (n x : ℕ)
+    {Dops : List (QueryOp (n + 1 + x) Tag)}
+    {P_D : Tag → Circuit (n + 1 + x) → Prop}
+    {P : Tag → Circuit (weakAuxWidth n x) → Prop}
+    (hPD : ∀ k t C, P_D t C → P t (C.mapWires (weakAuxCopy n x k)))
+    (hD : QueryOp.AllCallsSat P_D Dops) :
+    QueryOp.AllCallsSat P (weakSearchAuxOps n x Dops) := by
+  unfold weakSearchAuxOps
+  simp only [QueryOp.allCallsSat_append, QueryOp.allCallsSat_flatMap]
+  refine ⟨⟨⟨QueryOp.allCallsSat_ofElemCircuit _ _, QueryOp.allCallsSat_ofElemCircuit _ _⟩,
+    fun k _ ↦ QueryOp.allCallsSat_mapWires _ (hPD k) hD⟩,
+    QueryOp.allCallsSat_ofElemCircuit _ _⟩
+
+theorem callCountPred_weakSearchAuxOps {Tag : Type*} (n x : ℕ)
+    (pred : Tag → Bool) (Dops : List (QueryOp (n + 1 + x) Tag)) :
+    QueryOp.callCountPred pred (weakSearchAuxOps n x Dops) =
+      boostReps n * QueryOp.callCountPred pred Dops := by
+  unfold weakSearchAuxOps
+  simp only [QueryOp.callCountPred_append, QueryOp.callCountPred_ofElemCircuit, zero_add, add_zero,
+    QueryOp.callCountPred_flatMap, QueryOp.callCountPred_mapWires]
+  rw [show ((List.finRange (boostReps n)).map fun _ ↦ QueryOp.callCountPred pred Dops) =
+      List.replicate (boostReps n) (QueryOp.callCountPred pred Dops) from by
+    simp [List.map_const']]
+  simp
+
+/-- Structured `QueryOp` representation of `weakSearchCircuit` parameterized by `Dops` and
+`invTag`. -/
+noncomputable def weakSearchOps {Tag : Type*} (n x : ℕ)
+    (Dops : List (QueryOp (n + 1 + x) Tag)) (invTag : Tag → Tag) :
+    List (QueryOp (weakSearchWidth n x) Tag) :=
+  qsearchOps (weakSearchAuxOps n x Dops) invTag
+    (fun r ↦ QueryOp.ofElemCircuit (weakSearchCtrlSchi n x r))
+    (fun s ↦ QueryOp.ofElemCircuit (weakSearchFlagAt n x s))
+
+theorem toCircuit_weakSearchOps {Tag : Type*} (n x : ℕ)
+    {D : Circuit (n + 1 + x)} {Dops : List (QueryOp (n + 1 + x) Tag)}
+    (hD : QueryOp.toCircuit Dops = D) (invTag : Tag → Tag) :
+    QueryOp.toCircuit (weakSearchOps n x Dops invTag) = weakSearchCircuit n x D :=
+  toCircuit_qsearchOps (toCircuit_weakSearchAuxOps n x hD) invTag
+    (fun _ ↦ QueryOp.toCircuit_ofElemCircuit _) (fun _ ↦ QueryOp.toCircuit_ofElemCircuit _)
+
+theorem allElemOver_weakSearchOps {Tag : Type*} (n x : ℕ)
+    {Dops : List (QueryOp (n + 1 + x) Tag)}
+    (hD : QueryOp.AllElemOver ElementaryGateSet Dops) (invTag : Tag → Tag) :
+    QueryOp.AllElemOver ElementaryGateSet (weakSearchOps n x Dops invTag) :=
+  allElemOver_qsearchOps (allElemOver_weakSearchAuxOps n x hD) invTag
+    (fun _ ↦ QueryOp.allElemOver_ofElemCircuit (fun g hg ↦ by
+      simp only [weakSearchCtrlSchi, List.mem_singleton] at hg
+      subst hg; exact IsElementaryGate.ctrlZ))
+    (fun _ ↦ QueryOp.allElemOver_ofElemCircuit (fun g hg ↦ by
+      simp only [weakSearchFlagAt, List.mem_singleton] at hg
+      subst hg; exact IsElementaryGate.cnot))
+
+theorem allCallsSat_weakSearchOps {Tag : Type*} (n x : ℕ)
+    {Dops : List (QueryOp (n + 1 + x) Tag)}
+    {P_D : Tag → Circuit (n + 1 + x) → Prop}
+    {P : Tag → Circuit (weakSearchWidth n x) → Prop} (invTag : Tag → Tag)
+    (hPD : ∀ (e : Fin (n + 1 + x) ↪ Fin (weakSearchWidth n x)) t C,
+      P_D t C → P t (C.mapWires e))
+    (hPDInv : ∀ (e : Fin (n + 1 + x) ↪ Fin (weakSearchWidth n x)) t C,
+      P_D t C → P (invTag t) ((circuitInv C).mapWires e))
+    (hD : QueryOp.AllCallsSat P_D Dops) :
+    QueryOp.AllCallsSat P (weakSearchOps n x Dops invTag) := by
+  let P_A : Tag → Circuit (weakAuxWidth n x) → Prop := fun t C ↦
+    ∃ k : Fin (boostReps n), ∃ C₀ : Circuit (n + 1 + x),
+      P_D t C₀ ∧ C = C₀.mapWires (weakAuxCopy n x k)
+  refine allCallsSat_qsearchOps (P_A := P_A) invTag
+    (fun e t C ⟨k, C₀, ht, hC⟩ ↦ by
+      rw [hC, mapWires_mapWires]; exact hPD _ t C₀ ht)
+    (fun e t C ⟨k, C₀, ht, hC⟩ ↦ by
+      rw [hC, circuitInv_mapWires, mapWires_mapWires]; exact hPDInv _ t C₀ ht)
+    (allCallsSat_weakSearchAuxOps n x (fun k t C ht ↦ ⟨k, C, ht, rfl⟩) hD)
+    (fun _ _ ↦ QueryOp.allCallsSat_ofElemCircuit _ _)
+    (fun _ ↦ QueryOp.allCallsSat_ofElemCircuit _ _)
+
+theorem callCountPred_weakSearchOps {Tag : Type*} (n x : ℕ)
+    (pred : Tag → Bool) (Dops : List (QueryOp (n + 1 + x) Tag)) (invTag : Tag → Tag) :
+    QueryOp.callCountPred pred (weakSearchOps n x Dops invTag) =
+      (2 + 4 * 2 ^ weakSearchPhaseBits n) * (boostReps n * QueryOp.callCountPred pred Dops) +
+        4 * (2 ^ weakSearchPhaseBits n - 1) *
+          (boostReps n * QueryOp.callCountPred (fun t ↦ pred (invTag t)) Dops) := by
+  have hc := callCountPred_qsearchOps pred (weakSearchAuxOps n x Dops) invTag
+    (fun r ↦ QueryOp.ofElemCircuit (weakSearchCtrlSchi n x r))
+    (fun s ↦ QueryOp.ofElemCircuit (weakSearchFlagAt n x s))
+    (sChi := 0) (sFlag := 0)
+    (fun _ ↦ QueryOp.callCountPred_ofElemCircuit _ _)
+    (fun _ ↦ QueryOp.callCountPred_ofElemCircuit _ _)
+  rw [callCountPred_weakSearchAuxOps,
+    show QueryOp.callCountPred (fun t ↦ pred (invTag t)) (weakSearchAuxOps n x Dops) =
+      boostReps n * QueryOp.callCountPred (fun t ↦ pred (invTag t)) Dops from
+      callCountPred_weakSearchAuxOps n x (fun t ↦ pred (invTag t)) Dops] at hc
+  calc QueryOp.callCountPred pred (weakSearchOps n x Dops invTag)
+      = QueryOp.callCountPred pred (qsearchOps (weakSearchAuxOps n x Dops) invTag
+          (fun r ↦ QueryOp.ofElemCircuit (weakSearchCtrlSchi n x r))
+          (fun s ↦ QueryOp.ofElemCircuit (weakSearchFlagAt n x s))) := rfl
+    _ = _ := by
+      rw [hc]
+      have h1 : 1 ≤ 2 ^ weakSearchPhaseBits n := Nat.one_le_two_pow
+      zify [h1]
+      ring
+
+private theorem exp_neg_boostReps_le (n : ℕ) :
+    Real.exp (-((boostReps n : ℝ)) / 18) ≤ ((2 : ℝ) ^ (4 * n + 20))⁻¹ := by
+  have hdiv : -((boostReps n : ℝ)) / 18 = -((4 * n + 20 : ℕ) : ℝ) := by
+    unfold boostReps; push_cast; ring
+  rw [hdiv, Real.exp_neg]
+  refine inv_anti₀ (by positivity) ?_
+  have h2e : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
+  calc (2 : ℝ) ^ (4 * n + 20) ≤ (Real.exp 1) ^ (4 * n + 20) := pow_le_pow_left₀ (by norm_num) h2e _
+    _ = Real.exp ((4 * n + 20 : ℕ) : ℝ) := by rw [← Real.exp_nat_mul, mul_one]
+
+theorem two_pow_weakSearchPhaseBits_le (n : ℕ) :
+    (2 ^ weakSearchPhaseBits n : ℝ) ≤ 8 * Real.sqrt (2 * (2 ^ n : ℝ)) + 2 := by
+  set T : ℝ := 2 * (2 ^ n : ℝ)
+  have hceil_pos : 1 ≤ Nat.ceil (4 * Real.sqrt T) :=
+    Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr (by positivity)).ne'
+  have h1 : (2 ^ weakSearchPhaseBits n : ℝ) ≤ 2 * (Nat.ceil (4 * Real.sqrt T) : ℝ) := by
+    exact_mod_cast nextPow2_le_two_mul hceil_pos
+  have h2 : (Nat.ceil (4 * Real.sqrt T) : ℝ) < 4 * Real.sqrt T + 1 :=
+    Nat.ceil_lt_add_one (by positivity)
+  linarith
 
 private theorem weakSearchCtrlSchi_spec (n x : ℕ) (r : Fin (weakSearchPhaseBits n))
     (k : Fin (weakSearchPhaseBits n) → Bool) (z : Fin (weakAuxWidth n x) → Bool) :
@@ -932,25 +1087,10 @@ private theorem weakSearch_false_positive_le {n x : ℕ} (F : (Fin n → Bool) �
   have hflag := weakSearchFlagAt_spec n x
   obtain ⟨_, hsound0_raw, hsub_bound⟩ :=
     measureProb_qsearchCircuit A χ (weakSearchCtrlSchi n x) (weakSearchFlagAt n x) hSchi hflag
-  have hexp_le_pow : Real.exp (-((boostReps n : ℝ)) / 18) ≤ ((2 : ℝ) ^ (4 * n + 20))⁻¹ := by
-    have hdiv : -((boostReps n : ℝ)) / 18 = -((4 * n + 20 : ℕ) : ℝ) := by
-      unfold boostReps; push_cast; ring
-    rw [hdiv, Real.exp_neg]
-    refine inv_anti₀ (by positivity) ?_
-    have h2e : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
-    calc (2 : ℝ) ^ (4 * n + 20) ≤ (Real.exp 1) ^ (4 * n + 20) :=
-          pow_le_pow_left₀ (by norm_num) h2e _
-      _ = Real.exp ((4 * n + 20 : ℕ) : ℝ) := by rw [← Real.exp_nat_mul, mul_one]
+  have hexp_le_pow := exp_neg_boostReps_le n
   set T : ℝ := 2 * (2 ^ n : ℝ)
   have hT_pos : 0 < T := by positivity
-  have h2p_le : (2 ^ p : ℝ) ≤ 8 * Real.sqrt T + 2 := by
-    have hceil_pos : 1 ≤ Nat.ceil (4 * Real.sqrt T) :=
-      Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr (by positivity)).ne'
-    have h1 : (2 ^ p : ℝ) ≤ 2 * (Nat.ceil (4 * Real.sqrt T) : ℝ) := by
-      exact_mod_cast nextPow2_le_two_mul hceil_pos
-    have h2 : (Nat.ceil (4 * Real.sqrt T) : ℝ) < 4 * Real.sqrt T + 1 :=
-      Nat.ceil_lt_add_one (by positivity)
-    linarith
+  have h2p_le : (2 ^ p : ℝ) ≤ 8 * Real.sqrt T + 2 := two_pow_weakSearchPhaseBits_le n
   let E0 : Finset (Fin m → Bool) :=
     univ.filter fun z ↦ χ z = true ∧ F (z ∘ weakAuxRegJ n x) = 0
   have hE0_sub : E0 ⊆ goodSet χ := fun z hz ↦ mem_filter.mpr ⟨mem_univ z, (mem_filter.mp hz).2.1⟩
@@ -1064,14 +1204,7 @@ private theorem length_weakSearchCircuit_le (n x : ℕ) (D : Circuit (n + 1 + x)
   let A := weakSearchAuxCircuit n x D
   set T : ℝ := 2 * (2 ^ n : ℝ)
   have hT_pos : 0 < T := by positivity
-  have h2p_le : (2 ^ p : ℝ) ≤ 8 * Real.sqrt T + 2 := by
-    have hceil_pos : 1 ≤ Nat.ceil (4 * Real.sqrt T) :=
-      Nat.one_le_iff_ne_zero.mpr (Nat.ceil_pos.mpr (by positivity)).ne'
-    have h1 : (2 ^ p : ℝ) ≤ 2 * (Nat.ceil (4 * Real.sqrt T) : ℝ) := by
-      exact_mod_cast nextPow2_le_two_mul hceil_pos
-    have h2 : (Nat.ceil (4 * Real.sqrt T) : ℝ) < 4 * Real.sqrt T + 1 :=
-      Nat.ceil_lt_add_one (by positivity)
-    linarith
+  have h2p_le : (2 ^ p : ℝ) ≤ 8 * Real.sqrt T + 2 := two_pow_weakSearchPhaseBits_le n
   have hlenQ := length_qsearchCircuit_le A (weakSearchCtrlSchi n x) (weakSearchFlagAt n x)
     (sChi := 1) (sFlag := 1) (fun _ ↦ rfl) (fun _ ↦ le_rfl)
   have hlenA := length_weakSearchAuxCircuit_le n x D
@@ -1172,140 +1305,177 @@ theorem weakSearch {n x : ℕ} (F : (Fin n → Bool) → Fin 3)
       (256 * Real.sqrt (2 * (2 ^ n : ℝ)) + 128) *
         ((boostReps n : ℝ) * ((D.length : ℝ) + (n : ℝ) + 2 * (x : ℝ) + 4) +
           100 * ((boostReps n : ℝ) ^ 2 + 1)) +
-      100 * (n : ℝ) + 1000) := by
+      100 * (n : ℝ) + 1000) ∧
+    -- (4) Formal query decomposition over `ElementaryGateSet` with `Õ(√N)` calls to `D`/`D⁻¹`
+    (∃ ops : List (QueryOp (weakSearchWidth n x) WeakSearchOp),
+      QueryOp.toCircuit ops = B ∧
+      QueryOp.AllElemOver ElementaryGateSet ops ∧
+      QueryOp.AllCallsSat (fun tag sub ↦ match tag with
+        | .callD => ∃ e : Fin (n + 1 + x) ↪ Fin (weakSearchWidth n x), sub = D.mapWires e
+        | .callDInv => ∃ e : Fin (n + 1 + x) ↪ Fin (weakSearchWidth n x),
+            sub = (circuitInv D).mapWires e) ops ∧
+      ((QueryOp.callCount .callD ops + QueryOp.callCount .callDInv ops : ℕ) : ℝ) ≤
+        (64 * Real.sqrt (2 * (2 ^ n : ℝ)) + 14) * (boostReps n : ℝ)) := by
   intro B ψ
   have hfp_le_ninth := weakSearch_false_positive_le F D hD
-  refine ⟨hfp_le_ninth.trans (by norm_num), ?_, length_weakSearchCircuit_le n x D⟩
-  rintro ⟨j₀, hj₀⟩
-  let p := weakSearchPhaseBits n
-  let m := weakAuxWidth n x
-  let A := weakSearchAuxCircuit n x D
-  let χ : (Fin m → Bool) → Bool := fun z ↦ z (weakAuxOutBit n x)
-  have hSchi := weakSearchCtrlSchi_spec n x
-  have hflag := weakSearchFlagAt_spec n x
-  have hprob_tot :=
-    (measureProb_qsearchCircuit A χ (weakSearchCtrlSchi n x) (weakSearchFlagAt n x) hSchi hflag).1
-  have hexp_le_pow : Real.exp (-((boostReps n : ℝ)) / 18) ≤ ((2 : ℝ) ^ (4 * n + 20))⁻¹ := by
-    have hdiv : -((boostReps n : ℝ)) / 18 = -((4 * n + 20 : ℕ) : ℝ) := by
-      unfold boostReps; push_cast; ring
-    rw [hdiv, Real.exp_neg]
-    refine inv_anti₀ (by positivity) ?_
-    have h2e : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.exp_one_gt_d9]
-    calc (2 : ℝ) ^ (4 * n + 20) ≤ (Real.exp 1) ^ (4 * n + 20) :=
-          pow_le_pow_left₀ (by norm_num) h2e _
-      _ = Real.exp ((4 * n + 20 : ℕ) : ℝ) := by rw [← Real.exp_nat_mul, mul_one]
-  set T : ℝ := 2 * (2 ^ n : ℝ)
-  have hT_pos : 0 < T := by positivity
-  have h2p_ge : 4 * Real.sqrt T ≤ (2 ^ p : ℝ) := by
-    have h1 : (Nat.ceil (4 * Real.sqrt T) : ℝ) ≤ (2 ^ p : ℝ) := by
-      exact_mod_cast le_nextPow2 (Nat.ceil (4 * Real.sqrt T))
-    exact (Nat.le_ceil _).trans h1
-  have ha_ge : T⁻¹ ≤ measureProb (Circuit.eval A (ket (zeroBits m))) (goodSet χ) := by
-    have hmono :
-        measureProb (Circuit.run A (zeroBits m))
-          (univ.filter fun w ↦ w ∘ weakAuxRegJ n x = j₀ ∧ w (weakAuxOutBit n x) = true) ≤
-        measureProb (Circuit.eval A (ket (zeroBits m))) (goodSet χ) :=
-      measureProb_mono _ (fun w hw ↦ mem_filter.mpr ⟨mem_univ w, (mem_filter.mp hw).2.2⟩)
-    rw [measureProb_weakSearchAuxCircuit_jb n x D j₀ true] at hmono
-    have hfail := hoeffding_majority_lower (r := boostReps n) D (deciderBasis n x j₀ false)
-      ⟨n, by omega⟩ (by
-      have h1 := hD j₀ (Or.inr hj₀)
-      have hdec : decide (F j₀ = 1) = true := by simp [hj₀]
-      rw [hdec] at h1
-      exact h1.trans (measureProb_mono _ fun w hw ↦
-        mem_filter.mpr ⟨mem_univ w, (mem_filter.mp hw).2.2⟩))
-    have hsum_all :
-        ∑ ω : Fin (boostReps n) → Fin (n + 1 + x) → Bool,
-          ∏ k : Fin (boostReps n),
-            ‖(Circuit.run D (deciderBasis n x j₀ false)).ofLp (ω k)‖ ^ 2 = 1 := by
-      rw [← Fintype.prod_sum
-        (fun _ w ↦ ‖(Circuit.run D (deciderBasis n x j₀ false)).ofLp w‖ ^ 2)]
-      have h1 : ∑ w : Fin (n + 1 + x) → Bool,
-          ‖(Circuit.run D (deciderBasis n x j₀ false)).ofLp w‖ ^ 2 = 1 := by
-        rw [← measureProb, measureProb_univ, Circuit.norm_run, one_pow]
-      simp [h1]
-    have hsplit_maj :
-        ∑ ω ∈ univ.filter (fun ω : Fin (boostReps n) → Fin (n + 1 + x) → Bool ↦
-            Cslib.majority (boostReps n) (fun k ↦ ω k ⟨n, by omega⟩) = true),
-          ∏ k : Fin (boostReps n),
-            ‖(Circuit.run D (deciderBasis n x j₀ false)).ofLp (ω k)‖ ^ 2 +
-        ∑ ω ∈ univ.filter (fun ω : Fin (boostReps n) → Fin (n + 1 + x) → Bool ↦
-            Cslib.majority (boostReps n) (fun k ↦ ω k ⟨n, by omega⟩) = false),
-          ∏ k : Fin (boostReps n),
-            ‖(Circuit.run D (deciderBasis n x j₀ false)).ofLp (ω k)‖ ^ 2 = 1 := by
-      rw [← sum_union]
-      · convert hsum_all using 2; ext ω
-        cases Cslib.majority (boostReps n) (fun k ↦ ω k ⟨n, by omega⟩) <;> simp
-      · rw [Finset.disjoint_filter]; intro ω _ h1 h2; rw [h1] at h2; simp at h2
-    have hexp_half : Real.exp (-((boostReps n : ℝ)) / 18) ≤ 1 / 2 := by
-      refine hexp_le_pow.trans ?_
-      rw [inv_le_comm₀ (by positivity) (by norm_num)]
-      have : (2 : ℝ) ^ 1 ≤ (2 : ℝ) ^ (4 * n + 20) :=
-        pow_le_pow_right₀ (by norm_num) (by omega)
-      linarith
-    have hsucc_half : (1 / 2 : ℝ) ≤
-        ∑ ω ∈ univ.filter (fun ω : Fin (boostReps n) → Fin (n + 1 + x) → Bool ↦
-            Cslib.majority (boostReps n) (fun k ↦ ω k ⟨n, by omega⟩) = true),
-          ∏ k : Fin (boostReps n),
-            ‖(Circuit.run D (deciderBasis n x j₀ false)).ofLp (ω k)‖ ^ 2 := by
-      linarith
-    calc T⁻¹ = (2 ^ n : ℝ)⁻¹ * (1 / 2 : ℝ) := by simp only [T]; ring
-      _ ≤ (2 ^ n : ℝ)⁻¹ *
+  refine ⟨hfp_le_ninth.trans (by norm_num), ?_, length_weakSearchCircuit_le n x D, ?_⟩
+  · rintro ⟨j₀, hj₀⟩
+    let p := weakSearchPhaseBits n
+    let m := weakAuxWidth n x
+    let A := weakSearchAuxCircuit n x D
+    let χ : (Fin m → Bool) → Bool := fun z ↦ z (weakAuxOutBit n x)
+    have hSchi := weakSearchCtrlSchi_spec n x
+    have hflag := weakSearchFlagAt_spec n x
+    have hprob_tot :=
+      (measureProb_qsearchCircuit A χ (weakSearchCtrlSchi n x) (weakSearchFlagAt n x) hSchi hflag).1
+    have hexp_le_pow := exp_neg_boostReps_le n
+    set T : ℝ := 2 * (2 ^ n : ℝ)
+    have hT_pos : 0 < T := by positivity
+    have h2p_ge : 4 * Real.sqrt T ≤ (2 ^ p : ℝ) := by
+      have h1 : (Nat.ceil (4 * Real.sqrt T) : ℝ) ≤ (2 ^ p : ℝ) := by
+        exact_mod_cast le_nextPow2 (Nat.ceil (4 * Real.sqrt T))
+      exact (Nat.le_ceil _).trans h1
+    have ha_ge : T⁻¹ ≤ measureProb (Circuit.eval A (ket (zeroBits m))) (goodSet χ) := by
+      have hmono :
+          measureProb (Circuit.run A (zeroBits m))
+            (univ.filter fun w ↦ w ∘ weakAuxRegJ n x = j₀ ∧ w (weakAuxOutBit n x) = true) ≤
+          measureProb (Circuit.eval A (ket (zeroBits m))) (goodSet χ) :=
+        measureProb_mono _ (fun w hw ↦ mem_filter.mpr ⟨mem_univ w, (mem_filter.mp hw).2.2⟩)
+      rw [measureProb_weakSearchAuxCircuit_jb n x D j₀ true] at hmono
+      have hfail := hoeffding_majority_lower (r := boostReps n) D (deciderBasis n x j₀ false)
+        ⟨n, by omega⟩ (by
+        have h1 := hD j₀ (Or.inr hj₀)
+        have hdec : decide (F j₀ = 1) = true := by simp [hj₀]
+        rw [hdec] at h1
+        exact h1.trans (measureProb_mono _ fun w hw ↦
+          mem_filter.mpr ⟨mem_univ w, (mem_filter.mp hw).2.2⟩))
+      have hsum_all :
+          ∑ ω : Fin (boostReps n) → Fin (n + 1 + x) → Bool,
+            ∏ k : Fin (boostReps n),
+              ‖(Circuit.run D (deciderBasis n x j₀ false)).ofLp (ω k)‖ ^ 2 = 1 := by
+        rw [← Fintype.prod_sum
+          (fun _ w ↦ ‖(Circuit.run D (deciderBasis n x j₀ false)).ofLp w‖ ^ 2)]
+        have h1 : ∑ w : Fin (n + 1 + x) → Bool,
+            ‖(Circuit.run D (deciderBasis n x j₀ false)).ofLp w‖ ^ 2 = 1 := by
+          rw [← measureProb, measureProb_univ, Circuit.norm_run, one_pow]
+        simp [h1]
+      have hsplit_maj :
+          ∑ ω ∈ univ.filter (fun ω : Fin (boostReps n) → Fin (n + 1 + x) → Bool ↦
+              Cslib.majority (boostReps n) (fun k ↦ ω k ⟨n, by omega⟩) = true),
+            ∏ k : Fin (boostReps n),
+              ‖(Circuit.run D (deciderBasis n x j₀ false)).ofLp (ω k)‖ ^ 2 +
+          ∑ ω ∈ univ.filter (fun ω : Fin (boostReps n) → Fin (n + 1 + x) → Bool ↦
+              Cslib.majority (boostReps n) (fun k ↦ ω k ⟨n, by omega⟩) = false),
+            ∏ k : Fin (boostReps n),
+              ‖(Circuit.run D (deciderBasis n x j₀ false)).ofLp (ω k)‖ ^ 2 = 1 := by
+        rw [← sum_union]
+        · convert hsum_all using 2; ext ω
+          cases Cslib.majority (boostReps n) (fun k ↦ ω k ⟨n, by omega⟩) <;> simp
+        · rw [Finset.disjoint_filter]; intro ω _ h1 h2; rw [h1] at h2; simp at h2
+      have hexp_half : Real.exp (-((boostReps n : ℝ)) / 18) ≤ 1 / 2 := by
+        refine hexp_le_pow.trans ?_
+        rw [inv_le_comm₀ (by positivity) (by norm_num)]
+        have : (2 : ℝ) ^ 1 ≤ (2 : ℝ) ^ (4 * n + 20) :=
+          pow_le_pow_right₀ (by norm_num) (by omega)
+        linarith
+      have hsucc_half : (1 / 2 : ℝ) ≤
           ∑ ω ∈ univ.filter (fun ω : Fin (boostReps n) → Fin (n + 1 + x) → Bool ↦
               Cslib.majority (boostReps n) (fun k ↦ ω k ⟨n, by omega⟩) = true),
             ∏ k : Fin (boostReps n),
               ‖(Circuit.run D (deciderBasis n x j₀ false)).ofLp (ω k)‖ ^ 2 := by
-          gcongr
-      _ ≤ measureProb (Circuit.eval A (ket (zeroBits m))) (goodSet χ) := hmono
-  set a := measureProb (Circuit.eval A (ket (zeroBits m))) (goodSet χ)
-  set pt := measureProb
-    (Circuit.run (qsearchTrialCircuit A (weakSearchCtrlSchi n x)) (zeroBits (trialWidth p m 0)))
-    (univ.filter fun y ↦ y ∘ trialRegA p m 0 ∈ goodSet χ)
-  have hpt_bounds : 0 ≤ pt ∧ pt ≤ 1 := by
-    refine ⟨measureProb_nonneg _ _, ?_⟩
-    calc pt ≤ measureProb _ univ := measureProb_le_measureProb_univ _ _
-      _ = 1 := by rw [measureProb_univ, Circuit.norm_run, one_pow]
-  have ha_bounds := successProb_mem_Icc (Circuit.eval A) χ
-  have htot_ge :
-      8 / 9 ≤ measureProb ψ (univ.filter fun w ↦ w (weakSearchOutFlag n x) = true) := by
-    rw [show measureProb ψ (univ.filter fun w ↦ w (weakSearchOutFlag n x) = true) =
-        1 - (1 - a) ^ 2 * (1 - pt) ^ 4 from hprob_tot]
-    by_cases hhigh : 3 / 4 ≤ a
-    · have h1 : (1 - a) ^ 2 ≤ (1 / 4 : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith) (by linarith) 2
-      have h2 : (1 - pt) ^ 4 ≤ 1 := by
-        calc (1 - pt) ^ 4 ≤ 1 ^ 4 := pow_le_pow_left₀ (by linarith) (by linarith) 4
-          _ = 1 := one_pow 4
-      nlinarith [sq_nonneg (1 - a)]
-    · have hpt7 := seven_sixteenths_le_measureProb_qsearchTrialCircuit hT_pos h2p_ge A χ
-        (weakSearchCtrlSchi n x) hSchi ha_ge (not_le.mp hhigh)
-      have h1 : (1 - a) ^ 2 ≤ 1 := by
-        calc (1 - a) ^ 2 ≤ 1 ^ 2 := pow_le_pow_left₀ (by linarith) (by linarith) 2
-          _ = 1 := one_pow 2
-      have h2 : (1 - pt) ^ 4 ≤ (9 / 16 : ℝ) ^ 4 :=
-        pow_le_pow_left₀ (by linarith) (by linarith) 4
-      have hprod : (1 - a) ^ 2 * (1 - pt) ^ 4 ≤ 1 * (9 / 16 : ℝ) ^ 4 :=
-        mul_le_mul h1 h2 (by positivity) (by positivity)
-      norm_num at hprod ⊢; linarith
-  have hsplit :
-      measureProb ψ (univ.filter fun w ↦ w (weakSearchOutFlag n x) = true) =
-      measureProb ψ (univ.filter fun w ↦
-        w (weakSearchOutFlag n x) = true ∧ F (w ∘ weakSearchOutJ n x) = 0) +
-      measureProb ψ (univ.filter fun w ↦
-        w (weakSearchOutFlag n x) = true ∧
-          (F (w ∘ weakSearchOutJ n x) = 1 ∨ F (w ∘ weakSearchOutJ n x) = 2)) := by
-    simp only [measureProb]
-    rw [← sum_union]
-    · congr 1; ext w
-      simp only [mem_filter, mem_univ, true_and, mem_union]
-      have hfin3 : ∀ c : Fin 3, c = 0 ∨ c = 1 ∨ c = 2 := by intro c; fin_cases c <;> simp
-      constructor
-      · intro hw
-        rcases hfin3 (F (w ∘ weakSearchOutJ n x)) with h0 | h12
-        · exact Or.inl ⟨hw, h0⟩
-        · exact Or.inr ⟨hw, h12⟩
-      · rintro (⟨hw, _⟩ | ⟨hw, _⟩) <;> exact hw
-    · rw [Finset.disjoint_filter]
-      intro w _ h1 h2; rw [h1.2] at h2; rcases h2.2 with h | h <;> simp at h
-  linarith
+        linarith
+      calc T⁻¹ = (2 ^ n : ℝ)⁻¹ * (1 / 2 : ℝ) := by simp only [T]; ring
+        _ ≤ (2 ^ n : ℝ)⁻¹ *
+            ∑ ω ∈ univ.filter (fun ω : Fin (boostReps n) → Fin (n + 1 + x) → Bool ↦
+                Cslib.majority (boostReps n) (fun k ↦ ω k ⟨n, by omega⟩) = true),
+              ∏ k : Fin (boostReps n),
+                ‖(Circuit.run D (deciderBasis n x j₀ false)).ofLp (ω k)‖ ^ 2 := by
+            gcongr
+        _ ≤ measureProb (Circuit.eval A (ket (zeroBits m))) (goodSet χ) := hmono
+    set a := measureProb (Circuit.eval A (ket (zeroBits m))) (goodSet χ)
+    set pt := measureProb
+      (Circuit.run (qsearchTrialCircuit A (weakSearchCtrlSchi n x)) (zeroBits (trialWidth p m 0)))
+      (univ.filter fun y ↦ y ∘ trialRegA p m 0 ∈ goodSet χ)
+    have hpt_bounds : 0 ≤ pt ∧ pt ≤ 1 := by
+      refine ⟨measureProb_nonneg _ _, ?_⟩
+      calc pt ≤ measureProb _ univ := measureProb_le_measureProb_univ _ _
+        _ = 1 := by rw [measureProb_univ, Circuit.norm_run, one_pow]
+    have ha_bounds := successProb_mem_Icc (Circuit.eval A) χ
+    have htot_ge :
+        8 / 9 ≤ measureProb ψ (univ.filter fun w ↦ w (weakSearchOutFlag n x) = true) := by
+      rw [show measureProb ψ (univ.filter fun w ↦ w (weakSearchOutFlag n x) = true) =
+          1 - (1 - a) ^ 2 * (1 - pt) ^ 4 from hprob_tot]
+      by_cases hhigh : 3 / 4 ≤ a
+      · have h1 : (1 - a) ^ 2 ≤ (1 / 4 : ℝ) ^ 2 := pow_le_pow_left₀ (by linarith) (by linarith) 2
+        have h2 : (1 - pt) ^ 4 ≤ 1 := by
+          calc (1 - pt) ^ 4 ≤ 1 ^ 4 := pow_le_pow_left₀ (by linarith) (by linarith) 4
+            _ = 1 := one_pow 4
+        nlinarith [sq_nonneg (1 - a)]
+      · have hpt7 := seven_sixteenths_le_measureProb_qsearchTrialCircuit hT_pos h2p_ge A χ
+          (weakSearchCtrlSchi n x) hSchi ha_ge (not_le.mp hhigh)
+        have h1 : (1 - a) ^ 2 ≤ 1 := by
+          calc (1 - a) ^ 2 ≤ 1 ^ 2 := pow_le_pow_left₀ (by linarith) (by linarith) 2
+            _ = 1 := one_pow 2
+        have h2 : (1 - pt) ^ 4 ≤ (9 / 16 : ℝ) ^ 4 :=
+          pow_le_pow_left₀ (by linarith) (by linarith) 4
+        have hprod : (1 - a) ^ 2 * (1 - pt) ^ 4 ≤ 1 * (9 / 16 : ℝ) ^ 4 :=
+          mul_le_mul h1 h2 (by positivity) (by positivity)
+        norm_num at hprod ⊢; linarith
+    have hsplit :
+        measureProb ψ (univ.filter fun w ↦ w (weakSearchOutFlag n x) = true) =
+        measureProb ψ (univ.filter fun w ↦
+          w (weakSearchOutFlag n x) = true ∧ F (w ∘ weakSearchOutJ n x) = 0) +
+        measureProb ψ (univ.filter fun w ↦
+          w (weakSearchOutFlag n x) = true ∧
+            (F (w ∘ weakSearchOutJ n x) = 1 ∨ F (w ∘ weakSearchOutJ n x) = 2)) := by
+      simp only [measureProb]
+      rw [← sum_union]
+      · congr 1; ext w; simp only [mem_filter, mem_univ, true_and, mem_union]
+        have hfin3 : ∀ c : Fin 3, c = 0 ∨ c = 1 ∨ c = 2 := by intro c; fin_cases c <;> simp
+        constructor
+        · intro hw; rcases hfin3 (F (w ∘ weakSearchOutJ n x)) with h0 | h12
+          · exact Or.inl ⟨hw, h0⟩
+          · exact Or.inr ⟨hw, h12⟩
+        · rintro (⟨hw, _⟩ | ⟨hw, _⟩) <;> exact hw
+      · rw [Finset.disjoint_filter]
+        intro w _ h1 h2; rw [h1.2] at h2; rcases h2.2 with h | h <;> simp at h
+    linarith
+  · let Dops : List (QueryOp (n + 1 + x) WeakSearchOp) := [.call .callD D]
+    let ops := weakSearchOps n x Dops WeakSearchOp.inv
+    refine ⟨ops, toCircuit_weakSearchOps n x (by simp [Dops]) WeakSearchOp.inv,
+      allElemOver_weakSearchOps n x (by simp [Dops]) WeakSearchOp.inv, ?_, ?_⟩
+    · refine allCallsSat_weakSearchOps n x (P_D := fun tag sub ↦ tag = .callD ∧ sub = D)
+        WeakSearchOp.inv
+        (fun e t C ⟨ht, hC⟩ ↦ by subst ht; exact ⟨e, congrArg (Circuit.mapWires e) hC⟩)
+        (fun e t C ⟨ht, hC⟩ ↦ by
+          subst ht; exact ⟨e, congrArg (fun C' ↦ (circuitInv C').mapWires e) hC⟩)
+        (by simp [Dops])
+    · have hcD := callCountPred_weakSearchOps n x (fun t ↦ decide (t = .callD))
+        Dops WeakSearchOp.inv
+      have hcDi := callCountPred_weakSearchOps n x (fun t ↦ decide (t = .callDInv))
+        Dops WeakSearchOp.inv
+      have hcnts : QueryOp.callCountPred (fun t ↦ decide (t = .callD)) Dops = 1 ∧
+          QueryOp.callCountPred (fun t ↦ decide (t = .callDInv)) Dops = 0 ∧
+          QueryOp.callCountPred (fun t ↦ decide (WeakSearchOp.inv t = .callD)) Dops = 0 ∧
+          QueryOp.callCountPred (fun t ↦ decide (WeakSearchOp.inv t = .callDInv)) Dops = 1 := by
+        simp [Dops]
+      change ((QueryOp.callCountPred (fun t ↦ decide (t = .callD)) ops +
+          QueryOp.callCountPred (fun t ↦ decide (t = .callDInv)) ops : ℕ) : ℝ) ≤ _
+      rw [hcD, hcDi, hcnts.1, hcnts.2.1, hcnts.2.2.1, hcnts.2.2.2]
+      simp only [mul_one, mul_zero, add_zero, zero_add]
+      have hnat_eq :
+          (2 + 4 * 2 ^ weakSearchPhaseBits n) * boostReps n +
+            4 * (2 ^ weakSearchPhaseBits n - 1) * boostReps n +
+            2 * boostReps n = 8 * 2 ^ weakSearchPhaseBits n * boostReps n := by
+        zify [Nat.one_le_two_pow (n := weakSearchPhaseBits n)]; ring
+      have hcast :
+          ((((2 + 4 * 2 ^ weakSearchPhaseBits n) * boostReps n +
+              4 * (2 ^ weakSearchPhaseBits n - 1) * boostReps n +
+              2 * boostReps n : ℕ) : ℝ)) =
+            ((8 * 2 ^ weakSearchPhaseBits n * boostReps n : ℕ) : ℝ) :=
+        congrArg Nat.cast hnat_eq
+      push_cast at hcast ⊢
+      have hboost : (0 : ℝ) ≤ boostReps n := Nat.cast_nonneg _
+      nlinarith [two_pow_weakSearchPhaseBits_le n]
 
 end Papers.arxiv_2510_02399

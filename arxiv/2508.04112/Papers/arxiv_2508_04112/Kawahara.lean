@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,14 +33,14 @@ relative-energy Grönwall bound, and proves sharp `O(τ)` convergence for well-p
 together with `O(√τ)` convergence for unmodified derivative initial data across Kawahara and
 generalized Kawahara equations under standard Lean axioms.
 
-## Source correspondence & errata
-* Section 3.2 of `arXiv:2508.04112` (lines 1201–1307): `\eqref{eq:kawahara_res}`,
-  `\label{thm:convergence_kawahara}`, and `\label{rem:convergence_kawahara}`.
-* In lines 1224–1235 of `arXiv:2508.04112`, exact cancellation of `\eqref{eq:kawahara_res}` for
+## Source correspondence
+* Section 3.2 of `arXiv:2508.04112v2` (lines 1205–1311): Eq. (3.38),
+  Theorem 3.3, and Remark 3.4.
+* In lines 1228–1239 of `arXiv:2508.04112v2`, exact cancellation of Eq. (3.38) for
   `j = 1, 3, 4` requires `Q_1 = u - τ ∂_t P_3`, `Q_4 = q̄_3 - q̄_1 + τ ∂_t Q_1`, and
   `q̄_0 = Q_1 + τ ∂_t Q_4` (repairing sign/omitted-term typos in the displayed primitives).
-* Because `q̄_4 = ∂_x^4 u - ∂_x^2 u + O(τ)` (line 1238) and the conserved relative energy sums over
-  `j = 1..4` (repairing the display `∑_{j=1}^3` in line 1257), `O(τ)` convergence holds for
+* Because `q̄_4 = ∂_x^4 u - ∂_x^2 u + O(τ)` (line 1242) and the conserved relative energy sums over
+  `j = 1..4` (repairing the display `∑_{j=1}^3` in line 1261), `O(τ)` convergence holds for
   `kawaharaWellPreparedInit u₀` (`q_4|_{t=0} = ∂_x^4 u₀ - ∂_x^2 u₀`), whereas unmodified initial
   data `kawaharaUnmodifiedInit u₀` (`q_4|_{t=0} = ∂_x^4 u₀`) yields `O(√τ)` convergence
   (`convergence_kawahara_unmodified_sqrt`, shown sharp in `KawaharaCounterexample.lean`).

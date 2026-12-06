@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emer Lopera, Nsoki Mavinga, Diana Sanchez,
    "Nonresonance for problems involving $(p,q)$-Laplacian equations with nonlinear
-   perturbations", arXiv:2507.08229, https://arxiv.org/abs/2507.08229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   perturbations", arXiv:2507.08229 (v1), https://arxiv.org/abs/2507.08229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,41 +22,41 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Supercritical Eigenvalue Existence ($p < q$) and Complete Spectrum (`arxiv-2507.08229`)
 
-In Lean with standard Lean axioms, this module formalizes items (iii)–(iv) of Lemma
-`\label{2-exist-eigen}`, Lemma `\label{lagrange_lambda}`, Theorem `\label{Neumman_theo}`, and
-Corollary `\label{coro-neu-stek}` of `arXiv:2507.08229`:
-* Lemma `\label{2-exist-eigen}` (iii)–(iv): when `p < q` and `\lambda > \Lambda_q`, the Nehari
-  infimum `m_\lambda` is strictly positive and `J_\lambda` attains `m_\lambda` on
+In Lean with standard Lean axioms, this module formalizes items (iii)–(iv) of Lemma 12
+(`Manuscript.tex:589–592`), Lemma 13 (`Manuscript.tex:720`), Theorem 1 (`Manuscript.tex:183`),
+and Corollary 1 (`Manuscript.tex:187`) of `arXiv:2507.08229v1`:
+* Lemma 12 (iii)–(iv) (`Manuscript.tex:589–592`): when `p < q` and `\lambda > \Lambda_q`, the
+  Nehari infimum `m_\lambda` is strictly positive and `J_\lambda` attains `m_\lambda` on
   `\mathcal{N}_\lambda`.
-* Lemma `\label{lagrange_lambda}`: via Lagrange multipliers on `\mathcal{N}_\lambda`, every
+* Lemma 13 (`Manuscript.tex:720`): via Lagrange multipliers on `\mathcal{N}_\lambda`, every
   `\lambda > \Lambda_q` is an eigenvalue when `p < q`.
-* Theorem `\label{Neumman_theo}` and Corollary `\label{coro-neu-stek}` (repaired over the
+* Theorem 1 (`Manuscript.tex:183`) and Corollary 1 (`Manuscript.tex:187`) (repaired over the
   unconstrained principal Rayleigh infima `\Lambda_q`, `\Gamma_q`, `\Pi_q`): complete
-  characterization of the spectrum of `(2)` as `(\Lambda_q, \infty)`, together with the Steklov-like
-  (`m = 0, \rho = 1`) and Neumann-like (`m = 1, \rho = 0`) special cases.
+  characterization of the spectrum of `(2)` as `(\Lambda_q, \infty)`, together with the
+  Steklov-like (`m = 0, \rho = 1`) and Neumann-like (`m = 1, \rho = 0`) special cases.
 
 ## Main declarations
 
-* `nehariInf_pos`, `exists_isMinOn_nehariSet`: Lemma `\label{2-exist-eigen}` (iii)–(iv).
-* `isEigenvalue_of_gt_of_gt_Lambda_q`: Lemma `\label{lagrange_lambda}` (repaired over `\Lambda_q`).
-* `isEigenvalue_iff_gt_Lambda_q`: Theorem `\label{Neumman_theo}` (repaired over `\Lambda_q`).
+* `nehariInf_pos`, `exists_isMinOn_nehariSet`: Lemma 12 (iii)–(iv) (`Manuscript.tex:589–592`).
+* `isEigenvalue_of_gt_of_gt_Lambda_q`: Lemma 13 (repaired over `\Lambda_q`, `Manuscript.tex:720`).
+* `isEigenvalue_iff_gt_Lambda_q`: Theorem 1 (repaired over `\Lambda_q`, `Manuscript.tex:183`).
 * `isEigenvalue_steklov_iff_gt_Gamma_q`, `isEigenvalue_neumann_iff_gt_Pi_q`:
-  Corollary `\label{coro-neu-stek}` (i)–(ii) (repaired over unconstrained `\Gamma_q`, `\Pi_q`).
+  Corollary 1 (i)–(ii) (repaired over unconstrained `\Gamma_q`, `\Pi_q`, `Manuscript.tex:187`).
 
 ## Source correspondence
 
-Corresponds to `Manuscript.tex` (`arXiv:2507.08229`):
-* Theorem `\label{Neumman_theo}` and Corollary `\label{coro-neu-stek}` (lines 183–193).
-* Lemma `\label{2-exist-eigen}` (iii)–(iv) (lines 661–717).
-* Lemma `\label{lagrange_lambda}` and proof of Theorem `\label{Neumman_theo}` (lines 720–764).
+Corresponds to `Manuscript.tex` (`arXiv:2507.08229v1`):
+* Theorem 1 and Corollary 1 (`Manuscript.tex:183–193`).
+* Lemma 12 (iii)–(iv) (`Manuscript.tex:661–717`).
+* Lemma 13 and proof of Theorem 1 (`Manuscript.tex:720–764`).
 
 ## Formalization notes
 
-In `Manuscript.tex` lines 160–171, `\Lambda_q` is defined over the sign-change cone
+In `Manuscript.tex:160–171`, `\Lambda_q` is defined over the sign-change cone
 `\mathcal{C} \setminus \{0\}`, which excludes positive principal eigenfunctions and invalidates
-Theorem `\label{Neumman_theo}` and Corollary `\label{coro-neu-stek}` for constant weights
-(`ErrataCounterexamples.lean`). Over the unconstrained principal Rayleigh infimum `\Lambda_q`,
-Theorem `\label{Neumman_theo}` and Corollary `\label{coro-neu-stek}` hold unconditionally.
+Theorem 1 and Corollary 1 for constant weights (`ErrataCounterexamples.lean`). Over the
+unconstrained principal Rayleigh infimum `\Lambda_q`, Theorem 1 and Corollary 1 hold
+unconditionally.
 -/
 
 public section
@@ -69,7 +69,7 @@ open scoped ContDiff Distributions ENNReal Gradient InnerProductSpace NNReal
 
 namespace Papers.arxiv_2507_08229
 
-/-! ### 1. Positivity and Attainment of the Nehari Infimum (`\label{2-exist-eigen}`) -/
+/-! ### 1. Positivity and Attainment of the Nehari Infimum (Lemma 12) -/
 
 section SupercriticalNehariAttainment
 
@@ -548,7 +548,7 @@ private lemma tendsto_norm_zero_subseq_of_nehari_E1_zero {N : ℕ}
   refine ⟨φ, hφ_mono, squeeze_zero (fun _ ↦ norm_nonneg _) (fun k ↦ hnorm_le_inv (u (φ k)))
     (tendsto_const_mul_zero'' M_inv hu_q_lim0)⟩
 
-/-- Lemma `\label{2-exist-eigen}` (iii): when `p < q` and `\lambda > \Lambda_q`, the Nehari
+/-- Lemma 12 (iii) (`Manuscript.tex:589`): when `p < q` and `\lambda > \Lambda_q`, the Nehari
 infimum `m_\lambda` is strictly positive. -/
 theorem nehariInf_pos {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
@@ -748,7 +748,7 @@ private lemma mem_nehariSet_smul_and_rayleigh_lt {N : ℕ}
   rw [rayleighFunctional_eq_of_mem_nehariSet hΩ c₁ c₂ m ρ hp1 hp_top hq1 hq_top hmem, hsm_E1]
   exact hτ_lt_m
 
-/-- Lemma `\label{2-exist-eigen}` (iv): when `p < q` and `\lambda > \Lambda_q`, `J_\lambda`
+/-- Lemma 12 (iv) (`Manuscript.tex:590`): when `p < q` and `\lambda > \Lambda_q`, `J_\lambda`
 attains its infimum `m_\lambda` on the Nehari manifold `\mathcal{N}_\lambda`. -/
 theorem exists_isMinOn_nehariSet {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
@@ -895,8 +895,8 @@ theorem exists_isMinOn_nehariSet {N : ℕ} (hN : 2 ≤ N)
 
 end SupercriticalNehariAttainment
 
-/-! ### 2. Lagrange Multipliers (`\label{lagrange_lambda}`) and Main Spectral Theorem
-(`\label{Neumman_theo}`) -/
+/-! ### 2. Lagrange Multipliers (Lemma 13, `Manuscript.tex:720`) and Main Spectral Theorem
+(Theorem 1, `Manuscript.tex:183`) -/
 
 section SupercriticalAndCompleteSpectrum
 
@@ -927,7 +927,7 @@ private lemma fderiv_eq_zero_of_isMinOn_constraint {E : Type*} [NormedAddCommGro
   simp only [smul_apply, zero_apply, smul_eq_mul] at hv
   exact (mul_eq_zero.mp hv).resolve_left hb_ne0
 
-/-- Lemma `\label{lagrange_lambda}` (repaired over unconstrained `\Lambda_q`): when `N \ge 2`,
+/-- Lemma 13 (`Manuscript.tex:720`, repaired over unconstrained `\Lambda_q`): when `N \ge 2`,
 `(C1)` and `(C2)` hold, `p < q`, and `\lambda > \Lambda_q`, `\lambda` is an eigenvalue of
 problem `(2)`. -/
 theorem isEigenvalue_of_gt_of_gt_Lambda_q {N : ℕ} (hN : 2 ≤ N)
@@ -1002,7 +1002,7 @@ theorem isEigenvalue_of_gt_of_gt_Lambda_q {N : ℕ} (hN : 2 ≤ N)
   rw [(hasFDerivAt_rayleighFunctional hΩ hc1 hc2 hp1 hp_top hq1 hq_top lam u_star).fderiv]
   exact hJ'_eq0
 
-/-- Theorem `\label{Neumman_theo}` (repaired over unconstrained `\Lambda_q`): when `N \ge 2`,
+/-- Theorem 1 (`Manuscript.tex:183`, repaired over unconstrained `\Lambda_q`): when `N \ge 2`,
 `(C1)` and `(C2)` hold, and `p \neq q`, the spectrum of problem `(2)` is `(\Lambda_q, \infty)`. -/
 theorem isEigenvalue_iff_gt_Lambda_q {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
@@ -1025,9 +1025,9 @@ theorem isEigenvalue_iff_gt_Lambda_q {N : ℕ} (hN : 2 ≤ N)
     · exact isEigenvalue_of_lt_of_gt_Lambda_q hN hΩ hconn hc1 hc2 hp1 hp_top hq1 hq_top
         hq_lt_p hlam
 
-/-- Corollary `\label{coro-neu-stek}` (i) (repaired over unconstrained `\Gamma_q = \Lambda_q(0,1)`):
-when `m \equiv 0` and `\rho \equiv 1`, the spectrum of the Steklov-like `(p,q)`-Laplacian
-eigenvalue problem is `(\Gamma_q, \infty)`. -/
+/-- Corollary 1 (i) (`Manuscript.tex:189`, repaired over unconstrained
+`\Gamma_q = \Lambda_q(0,1)`): when `m \equiv 0` and `\rho \equiv 1`, the spectrum of the
+Steklov-like `(p,q)`-Laplacian eigenvalue problem is `(\Gamma_q, \infty)`. -/
 theorem isEigenvalue_steklov_iff_gt_Gamma_q {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -1066,9 +1066,9 @@ theorem isEigenvalue_steklov_iff_gt_Gamma_q {N : ℕ} (hN : 2 ≤ N)
       (euclideanSurfaceMeasure_frontier_lt_top_of_isBoundedLipschitzDomain hΩ).ne
   exact isEigenvalue_iff_gt_Lambda_q hN hΩ hconn hc1 hc2_steklov hp1 hp_top hq1 hq_top hpq lam
 
-/-- Corollary `\label{coro-neu-stek}` (ii) (repaired over unconstrained `\Pi_q = \Lambda_q(1,0)`):
-when `m \equiv 1` and `\rho \equiv 0`, the spectrum of the Neumann-like `(p,q)`-Laplacian
-eigenvalue problem is `(\Pi_q, \infty)`. -/
+/-- Corollary 1 (ii) (`Manuscript.tex:191`, repaired over unconstrained
+`\Pi_q = \Lambda_q(1,0)`): when `m \equiv 1` and `\rho \equiv 0`, the spectrum of the
+Neumann-like `(p,q)`-Laplacian eigenvalue problem is `(\Pi_q, \infty)`. -/
 theorem isEigenvalue_neumann_iff_gt_Pi_q {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))

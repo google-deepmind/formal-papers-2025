@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2509.12356"
-  description: "Lean 4 formalization of \"Jackknife Variance Estimation for Hájek-Dominated Generalized U-Statistics\" (arXiv:2509.12356v1)."
+  description: "Lean 4 formalization of \"Jackknife Variance Estimation for Hájek-Dominated Generalized U-Statistics\" (arXiv:2509.12356)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -12,17 +12,18 @@ sources:
   - title: "Jackknife Variance Estimation for Hájek-Dominated Generalized U-Statistics"
     authors:
       - "Jakob R. Juergens"
-    id: "https://arxiv.org/abs/2509.12356v1"
+    id: "https://arxiv.org/abs/2509.12356"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2509.12356v1"
+    url: "https://arxiv.org/abs/2509.12356"
     source_category: "arxiv"
-    arxiv: "2509.12356v1"
-    venue: "arXiv math.ST (2025)"
+    arxiv: "2509.12356"
+    updated_date: "2026-06-11"
+    venue: "arXiv math.ST (2025; revised 2026-06-11)"
 
 related_formalizations:
   - id: "https://github.com/google-deepmind/formal-papers"
@@ -39,12 +40,12 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 review:
   status: "agent-reviewed"
-  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms."

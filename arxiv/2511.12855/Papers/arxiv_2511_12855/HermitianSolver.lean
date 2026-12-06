@@ -50,16 +50,16 @@ rows `β : Fin r ↪ Fin d` of `B : Matrix (Fin d) (Fin p) 𝕜` (unifying `β =
 
 ## Source correspondence
 
-* Section 1.1, Algorithm HFS (`\label{al:ltfd}`, `\label{eq:ldl1p2}`–`\label{eq:ldl1p5}`,
+* Section 1.1, Algorithm HFS (`(1.4)`–`(1.9)`,
   `compact.tex` lines 203–236): `hfsFactor`, `hfsForwardSub`, `hfsDiagScale`, `hfsBackSub`,
   `hfsSolve`, `hfs`.
-* Section 1.2 (`\label{eq:ldl1pc2}`–`\label{eq:ldl1pc4}`): `hfsSolveSum` with `β = γ` and
+* Section 1.2 (`(1.13)`–`(1.15)`): `hfsSolveSum` with `β = γ` and
   `hfsSolve_eq_hfsSolveSum`.
-* Section 1.3 (`\label{eq:ldl1pc9}`–`\label{eq:ldl1pc10}`,
-  `\label{eq:ldl1pd2}`–`\label{eq:ldl1pd4}`): `upperHfsFactor`, `upperHfsSolve`.
+* Section 1.3 (`(1.21)`–`(1.22)`,
+  `(1.24)`–`(1.26)`): `upperHfsFactor`, `upperHfsSolve`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder Matrix
 
@@ -77,7 +77,7 @@ def hfsUpdate {α : Type*} {m n : ℕ} (M : Matrix (Fin m) (Fin n) α) (s : Fin 
 /-- Unfolding characterization of `hfsUpdate` at `(x, y)`. -/
 theorem hfsUpdate_def {α : Type*} {m n : ℕ} (M : Matrix (Fin m) (Fin n) α) (s : Fin m) (c : Fin n)
     (v : α) (x : Fin m) (y : Fin n) :
-    hfsUpdate M s c v x y = if x = s ∧ y = c then v else M x y := rfl
+    hfsUpdate M s c v x y = if x = s ∧ y = c then v else M x y := by rfl
 
 /-- Reading `hfsUpdate M s c v` at `(s, c)` returns `v`. -/
 @[simp, grind =]
@@ -197,7 +197,7 @@ def hfsLower {α : Type*} [Zero α] [One α] {m n r : ℕ} (ρ : Fin r ↪ Fin m
 /-- Unfolding formula for `hfsLower` at `(j, i)`. -/
 theorem hfsLower_def {α : Type*} [Zero α] [One α] {m n r : ℕ} (ρ : Fin r ↪ Fin m)
     (γ : Fin r ↪ Fin n) (A_fact : Matrix (Fin m) (Fin n) α) (j i : Fin r) :
-    hfsLower ρ γ A_fact j i = if i < j then A_fact (ρ j) (γ i) else if j = i then 1 else 0 := rfl
+    hfsLower ρ γ A_fact j i = if i < j then A_fact (ρ j) (γ i) else if j = i then 1 else 0 := by rfl
 
 /-- Every diagonal entry of `hfsLower` is `1`. -/
 @[simp, grind =]
@@ -235,7 +235,7 @@ def hfsDiag {α : Type*} [Zero α] {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fi
 /-- Unfolding equation for `hfsDiag`. -/
 theorem hfsDiag_def {α : Type*} [Zero α] {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     (A_fact : Matrix (Fin m) (Fin n) α) :
-    hfsDiag ρ γ A_fact = Matrix.diagonal (fun i ↦ A_fact (ρ i) (γ i)) := rfl
+    hfsDiag ρ γ A_fact = Matrix.diagonal (fun i ↦ A_fact (ρ i) (γ i)) := by rfl
 
 /-- Diagonal entries of `hfsDiag` read `(ρ i, γ i)` of `A_fact`. -/
 @[simp, grind =]
@@ -288,7 +288,7 @@ def hfsFactor {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
 /-- Unfolding equation for `hfsFactor`. -/
 theorem hfsFactor_def {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     (A : Matrix (Fin m) (Fin n) 𝕜) :
-    hfsFactor ρ γ A = Fin.foldl r (fun acc i ↦ hfsFactorStep ρ γ i acc) A := rfl
+    hfsFactor ρ γ A = Fin.foldl r (fun acc i ↦ hfsFactorStep ρ γ i acc) A := by rfl
 
 private theorem hfsFactorDiagStep_eq {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     (i : Fin r) (M : Matrix (Fin m) (Fin n) 𝕜) :
@@ -710,7 +710,7 @@ def hfsSolve {m n d p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n) (β
 /-- Unfolding equation for `hfsSolve`. -/
 theorem hfsSolve_def {m n d p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n) (β : Fin r ↪ Fin d)
     (A_fact : Matrix (Fin m) (Fin n) 𝕜) (B : Matrix (Fin d) (Fin p) 𝕜) :
-    hfsSolve ρ γ β A_fact B = Fin.foldl p (fun acc q ↦ hfsSolveCol ρ γ β A_fact q acc) B := rfl
+    hfsSolve ρ γ β A_fact B = Fin.foldl p (fun acc q ↦ hfsSolveCol ρ γ β A_fact q acc) B := by rfl
 
 /-- Single-column summation-loop formulation of the $\mathcal{L}\mathcal{D}\mathcal{L}^*$ solve. -/
 def hfsSolveSumCol {m n d p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n) (β : Fin r ↪ Fin d)
@@ -737,7 +737,7 @@ def hfs {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
 /-- Unfolding equation for `hfs`. -/
 theorem hfs_def {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     (A : Matrix (Fin m) (Fin n) 𝕜) (B : Matrix (Fin m) (Fin p) 𝕜) :
-    hfs ρ γ A B = (hfsFactor ρ γ A, hfsSolve ρ γ ρ (hfsFactor ρ γ A) B) := rfl
+    hfs ρ γ A B = (hfsFactor ρ γ A, hfsSolve ρ γ ρ (hfsFactor ρ γ A) B) := by rfl
 
 private theorem hfsForwardSubCol_eq_sum {m n d p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     (β : Fin r ↪ Fin d) (A_fact : Matrix (Fin m) (Fin n) 𝕜) (q : Fin p)
@@ -1184,12 +1184,12 @@ def upperHfsDiag {α : Type*} [Zero α] {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ
 /-- `upperHfsLower ρ γ A_fact` agrees identically with `hfsLower γ ρ A_factᵀ`. -/
 theorem upperHfsLower_eq_hfsLower_transpose {α : Type*} [Zero α] [One α] {m n r : ℕ}
     (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n) (A_fact : Matrix (Fin m) (Fin n) α) :
-    upperHfsLower ρ γ A_fact = hfsLower γ ρ A_factᵀ := rfl
+    upperHfsLower ρ γ A_fact = hfsLower γ ρ A_factᵀ := by rfl
 
 /-- `upperHfsDiag ρ γ A_fact` agrees identically with `hfsDiag γ ρ A_factᵀ`. -/
 theorem upperHfsDiag_eq_hfsDiag_transpose {α : Type*} [Zero α] {m n r : ℕ}
     (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n) (A_fact : Matrix (Fin m) (Fin n) α) :
-    upperHfsDiag ρ γ A_fact = hfsDiag γ ρ A_factᵀ := rfl
+    upperHfsDiag ρ γ A_fact = hfsDiag γ ρ A_factᵀ := by rfl
 
 section RCLikeUpper
 
@@ -1233,7 +1233,7 @@ def upperHfsFactor {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
 /-- Unfolding equation for `upperHfsFactor`. -/
 theorem upperHfsFactor_def {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     (A : Matrix (Fin m) (Fin n) 𝕜) :
-    upperHfsFactor ρ γ A = Fin.foldl r (fun acc i ↦ upperHfsFactorStep ρ γ i acc) A := rfl
+    upperHfsFactor ρ γ A = Fin.foldl r (fun acc i ↦ upperHfsFactorStep ρ γ i acc) A := by rfl
 
 /-- Single-column in-place solve for the transposed upper-triangular factorization on column `q`
 along row indices `β : Fin r ↪ Fin d`. -/
@@ -1260,7 +1260,7 @@ def upperHfsSolve {m n d p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n
 theorem upperHfsSolve_def {m n d p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     (β : Fin r ↪ Fin d) (A_fact : Matrix (Fin m) (Fin n) 𝕜) (B : Matrix (Fin d) (Fin p) 𝕜) :
     upperHfsSolve ρ γ β A_fact B =
-      Fin.foldl p (fun acc q ↦ upperHfsSolveCol ρ γ β A_fact q acc) B := rfl
+      Fin.foldl p (fun acc q ↦ upperHfsSolveCol ρ γ β A_fact q acc) B := by rfl
 
 private theorem transpose_upperHfsFactorSuperdiagEntry {m n r : ℕ} (ρ : Fin r ↪ Fin m)
     (γ : Fin r ↪ Fin n) (i j : Fin r) (M : Matrix (Fin m) (Fin n) 𝕜) :
@@ -1477,5 +1477,14 @@ theorem exists_complex_hfs_benchmark :
     hfs_eq_inv_mul ρ γ hH_pos hAH B⟩
 
 end Witness
+
+attribute [nolint defsWithUnderscore] hfsUpdate hfsLower hfsDiag hfsFactorDiagStep
+attribute [nolint defsWithUnderscore] hfsFactorSubdiagEntry hfsFactorStep hfsFactor
+attribute [nolint defsWithUnderscore] hfsForwardSubCol hfsDiagScaleCol hfsBackSubCol hfsSolveCol
+attribute [nolint defsWithUnderscore] hfsForwardSub hfsDiagScale hfsBackSub hfsSolve
+attribute [nolint defsWithUnderscore] hfsSolveSumCol hfsSolveSum hfs upperHfsLower upperHfsDiag
+attribute [nolint defsWithUnderscore] upperHfsFactorDiagStep upperHfsFactorSuperdiagEntry
+attribute [nolint defsWithUnderscore] upperHfsFactorStep upperHfsFactor upperHfsSolveCol
+attribute [nolint defsWithUnderscore] upperHfsSolve
 
 end Papers.arxiv_2511_12855

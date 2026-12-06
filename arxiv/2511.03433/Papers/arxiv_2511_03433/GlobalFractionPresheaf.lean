@@ -16,10 +16,11 @@ public import Mathlib.RingTheory.Localization.Away.Basic
 public import Mathlib.RingTheory.PrincipalIdealDomain
 public import Mathlib.RingTheory.Spectrum.Prime.Topology
 public import Mathlib.Topology.Sheaves.Stalks
+import Mathlib.Algebra.TrivSqZeroExt.Basic
 import Mathlib.Topology.Sheaves.SheafCondition.UniqueGluing
 
 /-!
-# Global Fraction Presheaf and Principal Ideal Ring Criterion on Affine Spectra
+# Global Fraction Presheaf and Sheafness Criterion on Affine Spectra
 
 This module formalizes the affine spectrum constructions from Section 3 of Arvid Siqveland,
 *Categorical construction of Schemes* (`arXiv:2511.03433v1`), on canonical `Mathlib` carriers.
@@ -40,9 +41,12 @@ is an isomorphism on all basic opens $D(f)$ and on all stalks unconditionally.
 
 Finally, we prove both sides of the sheafness analysis for $O_X$: on the subring
 `EventuallyConstZMod2` of eventually constant sequences $\mathbb{N} \to \mathbb{Z}/2\mathbb{Z}$,
-the presheaf $O_X$ fails the sheaf gluing axiom, whereas for every principal ideal ring $A$
-(`[IsPrincipalIdealRing A]`), every Zariski open set is a single basic open $D(g)$ and $O_X$ is
-canonically a sheaf isomorphic to `AlgebraicGeometry.Spec.structureSheaf A`.
+the presheaf $O_X$ fails the sheaf gluing axiom; we establish exact necessary and sufficient
+characterizations (`isSheaf_globalFractionPresheaf_iff_isIso` and
+`isSheaf_globalFractionPresheaf_iff_exists_const`); we prove the sufficient criterion for
+principal ideal rings (`isSheaf_globalFractionPresheaf_of_isPrincipalIdealRing`); and we show
+that principal ideal rings do not exhaust the rings for which $O_X$ is a sheaf
+(`exists_non_isPrincipalIdealRing_isSheaf_globalFractionPresheaf`).
 
 All results in this module are proved under standard Lean axioms.
 
@@ -72,10 +76,14 @@ All results in this module are proved under standard Lean axioms.
 * `Papers.arxiv_2511_03433.EventuallyConstZMod2` and
   `Papers.arxiv_2511_03433.not_isSheaf_globalFractionPresheaf_eventuallyConstZMod2`: genuine
   commutative ring counterexample showing $O_X$ need not be a sheaf in general.
+* `Papers.arxiv_2511_03433.isSheaf_globalFractionPresheaf_iff_isIso` and
+  `Papers.arxiv_2511_03433.isSheaf_globalFractionPresheaf_iff_exists_const`: exact necessary and
+  sufficient characterizations of when $O_X$ is a sheaf.
 * `Papers.arxiv_2511_03433.exists_basicOpen_eq_of_isPrincipalIdealRing`,
-  `Papers.arxiv_2511_03433.isIso_globalFractionToStructurePresheaf_of_isPrincipalIdealRing`, and
-  `Papers.arxiv_2511_03433.isSheaf_globalFractionPresheaf_of_isPrincipalIdealRing`: sharp
-  positive repair when $A$ is a principal ideal ring.
+  `Papers.arxiv_2511_03433.isIso_globalFractionToStructurePresheaf_of_isPrincipalIdealRing`,
+  `Papers.arxiv_2511_03433.isSheaf_globalFractionPresheaf_of_isPrincipalIdealRing`, and
+  `Papers.arxiv_2511_03433.exists_non_isPrincipalIdealRing_isSheaf_globalFractionPresheaf`:
+  principal ideal ring sufficient condition and non-necessity witness.
 
 ## Source correspondence
 
@@ -90,9 +98,15 @@ All results in this module are proved under standard Lean axioms.
   Single-fraction representation on each open $U$ holds unconditionally
   (`mem_globalFractionSubring_iff`), but compatible local fractions on an infinite union of basic
   opens need not admit a common global representation $\rho(a)\rho(f)^{-1}$, as witnessed by
-  `not_isSheaf_globalFractionPresheaf_eventuallyConstZMod2`. When $A$ is a principal ideal ring,
-  every Zariski open subset of $\mathrm{Spec}\,A$ equals $D(g)$ for a single $g \in A$, and $O_X$
-  is indeed a sheaf (`isSheaf_globalFractionPresheaf_of_isPrincipalIdealRing`). For general
+  `not_isSheaf_globalFractionPresheaf_eventuallyConstZMod2`. Exactly, $O_X$ is a sheaf if and
+  only if every regular function on every open $U \subseteq \mathrm{Spec}\,A$ is a single global
+  fraction $\rho(a)\rho(f)^{-1}$ with $U \subseteq D(f)$
+  (`isSheaf_globalFractionPresheaf_iff_exists_const`). In particular, this holds whenever every
+  open set is a single basic open $D(g)$ (`isSheaf_globalFractionPresheaf_of_forall_basicOpen`),
+  which includes all principal ideal rings
+  (`isSheaf_globalFractionPresheaf_of_isPrincipalIdealRing`) as well as non-PIR 0-dimensional
+  local rings such as `TrivSqZeroExt ℚ (Fin 2 → ℚ)`
+  (`exists_non_isPrincipalIdealRing_isSheaf_globalFractionPresheaf`). For general
   commutative rings, passing to the associated sheaf $\mathcal{O}_X$ of $O_X$ recovers the
   standard structure sheaf because $O_X \to \mathcal{O}_X^{\mathrm{std}}$ is an isomorphism on all
   basic opens and stalks (`isIso_stalkFunctor_globalFractionToStructurePresheaf`).
@@ -1164,6 +1178,83 @@ theorem exists_basicOpen_eq_of_isPrincipalIdealRing (A : Type u) [CommRing A]
     _ = (PrimeSpectrum.basicOpen g : Set (PrimeSpectrum A)) :=
       (PrimeSpectrum.basicOpen_eq_zeroLocus_compl g).symm
 
+/-- Exact characterization of when $O_X$ is a sheaf: `globalFractionPresheaf A` is a sheaf if
+and only if the canonical comparison morphism `globalFractionToStructurePresheaf A` to
+`Spec.structureSheaf A` is an isomorphism of presheaves. -/
+theorem isSheaf_globalFractionPresheaf_iff_isIso (A : Type u) [CommRing A] :
+    (globalFractionPresheaf A).IsSheaf ↔ IsIso (globalFractionToStructurePresheaf A) := by
+  constructor
+  · intro hsheaf
+    let Fsh : TopCat.Sheaf CommRingCat.{u} (PrimeSpectrum.Top A) :=
+      ⟨globalFractionPresheaf A, hsheaf⟩
+    let φ : Fsh ⟶ Spec.structureSheaf A := ⟨globalFractionToStructurePresheaf A⟩
+    have hstalk :
+        ∀ 𝔭 : PrimeSpectrum.Top A,
+          IsIso ((TopCat.Presheaf.stalkFunctor CommRingCat.{u} 𝔭).map φ.hom) :=
+      isIso_stalkFunctor_globalFractionToStructurePresheaf A
+    have hsheaf_iso : IsIso φ := TopCat.Presheaf.isIso_of_stalkFunctor_map_iso φ
+    exact (TopCat.Sheaf.forget CommRingCat.{u} (PrimeSpectrum.Top A)).map_isIso φ
+  · intro hiso
+    exact TopCat.Presheaf.isSheaf_of_iso
+      (asIso (globalFractionToStructurePresheaf A)).symm (Spec.structureSheaf A).2
+
+/-- Elementary necessary and sufficient criterion for Lemma 3: `globalFractionPresheaf A` is a
+sheaf if and only if every regular section on every open set $U \subseteq \mathrm{Spec}\,A$ is
+represented by a single global fraction `StructureSheaf.const a f U hu` with $U \subseteq D(f)$.
+-/
+theorem isSheaf_globalFractionPresheaf_iff_exists_const (A : Type u) [CommRing A] :
+    (globalFractionPresheaf A).IsSheaf ↔
+      ∀ (U : Opens (PrimeSpectrum.Top A)) (s : (Spec.structureSheaf A).1.obj (op U)),
+        ∃ (a f : A) (hu : U ≤ PrimeSpectrum.basicOpen f),
+          s = StructureSheaf.const a f U hu := by
+  rw [isSheaf_globalFractionPresheaf_iff_isIso, NatTrans.isIso_iff_isIso_app]
+  constructor
+  · intro hiso U s
+    have := hiso (op U)
+    let t : globalFractionSubring A U :=
+      inv ((globalFractionToStructurePresheaf A).app (op U)) s
+    have ht : (globalFractionToStructurePresheaf A).app (op U) t = s := by
+      change (((inv ((globalFractionToStructurePresheaf A).app (op U))) ≫
+        (globalFractionToStructurePresheaf A).app (op U)) s) = s
+      rw [IsIso.inv_hom_id]
+      rfl
+    obtain ⟨a, f, hf, hfs⟩ := (mem_globalFractionSubring_iff A U t.1).mp t.2
+    have hu : U ≤ PrimeSpectrum.basicOpen f :=
+      (isUnit_diagLocalizationMap_iff_le_basicOpen A U f).mp hf
+    refine ⟨a, f, hu, ?_⟩
+    rw [← ht]
+    exact globalFractionToStructurePresheaf_app_eq_const A U t hu hfs
+  · intro hconst U
+    refine (ConcreteCategory.isIso_iff_bijective _).mpr
+      ⟨globalFractionToStructurePresheaf_app_injective A (unop U), fun s ↦ ?_⟩
+    obtain ⟨a, f, hu, rfl⟩ := hconst (unop U) s
+    have hf : IsUnit (diagLocalizationMap A (unop U) f) :=
+      (isUnit_diagLocalizationMap_iff_le_basicOpen A (unop U) f).mpr hu
+    let t : globalFractionSubring A (unop U) :=
+      diagToGlobalFraction A (unop U) a *
+        ⟨hf.unit.inv, inv_mem_globalFractionSubring_of_isUnit A (unop U) hf⟩
+    have hft : diagLocalizationMap A (unop U) f * t.1 = diagLocalizationMap A (unop U) a := by
+      change diagLocalizationMap A (unop U) f *
+        (diagLocalizationMap A (unop U) a * hf.unit.inv) =
+        diagLocalizationMap A (unop U) a
+      rw [mul_left_comm]
+      change diagLocalizationMap A (unop U) a *
+        (diagLocalizationMap A (unop U) f * ↑hf.unit⁻¹) =
+        diagLocalizationMap A (unop U) a
+      rw [hf.mul_val_inv, mul_one]
+    exact ⟨t, globalFractionToStructurePresheaf_app_eq_const A (unop U) t hu hft⟩
+
+/-- Whenever every Zariski open subset of $\mathrm{Spec}\,A$ equals a single basic open $D(g)$,
+the global fraction presheaf $O_X$ on $\mathrm{Spec}\,A$ is a sheaf. -/
+theorem isSheaf_globalFractionPresheaf_of_forall_basicOpen (A : Type u) [CommRing A]
+    (hU : ∀ U : Opens (PrimeSpectrum.Top A), ∃ g : A, U = PrimeSpectrum.basicOpen g) :
+    (globalFractionPresheaf A).IsSheaf := by
+  rw [isSheaf_globalFractionPresheaf_iff_isIso, NatTrans.isIso_iff_isIso_app]
+  intro U
+  obtain ⟨g, hg⟩ := hU (unop U)
+  rw [← op_unop U, hg]
+  exact isIso_globalFractionToStructurePresheaf_basicOpen A g
+
 /-- When $A$ is a principal ideal ring, the canonical morphism
 $O_X \to \mathcal{O}_X^{\mathrm{std}}$ is an isomorphism of presheaves. -/
 theorem isIso_globalFractionToStructurePresheaf_of_isPrincipalIdealRing (A : Type u) [CommRing A]
@@ -1175,13 +1266,110 @@ theorem isIso_globalFractionToStructurePresheaf_of_isPrincipalIdealRing (A : Typ
   rw [← op_unop U, hg]
   exact isIso_globalFractionToStructurePresheaf_basicOpen A g
 
-/-- Sharp positive repair for Lemma 3: whenever $A$ is a principal ideal ring, the global
-fraction presheaf $O_X$ on $\mathrm{Spec}\,A$ is a sheaf. -/
+/-- Sufficient condition for Lemma 3: whenever $A$ is a principal ideal ring, the global fraction
+presheaf $O_X$ on $\mathrm{Spec}\,A$ is a sheaf. -/
 theorem isSheaf_globalFractionPresheaf_of_isPrincipalIdealRing (A : Type u) [CommRing A]
     [IsPrincipalIdealRing A] :
-    (globalFractionPresheaf A).IsSheaf := by
-  have := isIso_globalFractionToStructurePresheaf_of_isPrincipalIdealRing A
-  exact TopCat.Presheaf.isSheaf_of_iso
-    (asIso (globalFractionToStructurePresheaf A)).symm (Spec.structureSheaf A).2
+    (globalFractionPresheaf A).IsSheaf :=
+  isSheaf_globalFractionPresheaf_of_forall_basicOpen A
+    (exists_basicOpen_eq_of_isPrincipalIdealRing A)
+
+/-- The principal ideal ring hypothesis in `isSheaf_globalFractionPresheaf_of_isPrincipalIdealRing`
+is strictly sufficient and not necessary: on the 0-dimensional local ring
+`TrivSqZeroExt ℚ (Fin 2 → ℚ)`, `globalFractionPresheaf` is a sheaf even though the ring is not a
+principal ideal ring. -/
+theorem exists_non_isPrincipalIdealRing_isSheaf_globalFractionPresheaf :
+    ∃ (A : Type) (_ : CommRing A),
+      ¬ IsPrincipalIdealRing A ∧ (globalFractionPresheaf A).IsSheaf := by
+  let A := TrivSqZeroExt ℚ (Fin 2 → ℚ)
+  refine ⟨A, inferInstance, ?_, ?_⟩
+  · intro hpir
+    let e₀ : A := TrivSqZeroExt.inr ![1, 0]
+    let e₁ : A := TrivSqZeroExt.inr ![0, 1]
+    let I : Ideal A := Ideal.span {e₀, e₁}
+    obtain ⟨g, hg⟩ := hpir.principal I
+    have hI_le : I ≤ RingHom.ker (TrivSqZeroExt.fstHom ℚ ℚ (Fin 2 → ℚ)) := by
+      rw [Ideal.span_le]
+      rintro x (rfl | rfl)
+      · rfl
+      · rfl
+    have hg_mem : g ∈ I := by
+      rw [hg]
+      exact Submodule.subset_span (Set.mem_singleton g)
+    have hg_fst : g.fst = 0 := hI_le hg_mem
+    have he₀_mem : e₀ ∈ Submodule.span A {g} := hg ▸ Ideal.subset_span (by simp)
+    have he₁_mem : e₁ ∈ Submodule.span A {g} := hg ▸ Ideal.subset_span (by simp)
+    obtain ⟨h₀, hh₀⟩ := Ideal.mem_span_singleton.mp he₀_mem
+    obtain ⟨h₁, hh₁⟩ := Ideal.mem_span_singleton.mp he₁_mem
+    have hsnd₀ : (![(1 : ℚ), 0] : Fin 2 → ℚ) = h₀.fst • g.snd := by
+      have h := congr_arg TrivSqZeroExt.snd hh₀
+      rw [TrivSqZeroExt.snd_mul, hg_fst, zero_smul, zero_add] at h
+      simpa [e₀] using h
+    have hsnd₁ : (![(0 : ℚ), 1] : Fin 2 → ℚ) = h₁.fst • g.snd := by
+      have h := congr_arg TrivSqZeroExt.snd hh₁
+      rw [TrivSqZeroExt.snd_mul, hg_fst, zero_smul, zero_add] at h
+      simpa [e₁] using h
+    have h00 : (1 : ℚ) = h₀.fst * g.snd 0 := congr_fun hsnd₀ 0
+    have h01 : (0 : ℚ) = h₀.fst * g.snd 1 := congr_fun hsnd₀ 1
+    have h10 : (0 : ℚ) = h₁.fst * g.snd 0 := congr_fun hsnd₁ 0
+    have h11 : (1 : ℚ) = h₁.fst * g.snd 1 := congr_fun hsnd₁ 1
+    nlinarith [h00, h01, h10, h11]
+  · have hunit : ∀ x : A, x.fst ≠ 0 → IsUnit x := by
+      intro x hx
+      let y : A := TrivSqZeroExt.inl x.fst⁻¹ + TrivSqZeroExt.inr (-(x.fst⁻¹ ^ 2) • x.snd)
+      have hy_fst : y.fst = x.fst⁻¹ := by
+        rw [TrivSqZeroExt.fst_add, TrivSqZeroExt.fst_inl, TrivSqZeroExt.fst_inr, add_zero]
+      have hy_snd : y.snd = -(x.fst⁻¹ ^ 2) • x.snd := by
+        rw [TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_inl, TrivSqZeroExt.snd_inr, zero_add]
+      refine ⟨⟨x, y, ?_, ?_⟩, rfl⟩
+      · apply TrivSqZeroExt.ext
+        · rw [TrivSqZeroExt.fst_mul, hy_fst, TrivSqZeroExt.fst_one, mul_inv_cancel₀ hx]
+        · rw [TrivSqZeroExt.snd_mul, hy_fst, hy_snd, TrivSqZeroExt.snd_one, op_smul_eq_smul]
+          ext i
+          simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
+          rw [pow_two, neg_mul, mul_neg, ← mul_assoc, ← mul_assoc, mul_inv_cancel₀ hx, one_mul,
+            neg_add_cancel]
+      · apply TrivSqZeroExt.ext
+        · rw [TrivSqZeroExt.fst_mul, hy_fst, TrivSqZeroExt.fst_one, inv_mul_cancel₀ hx]
+        · rw [TrivSqZeroExt.snd_mul, hy_fst, hy_snd, TrivSqZeroExt.snd_one, op_smul_eq_smul]
+          ext i
+          simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply]
+          rw [pow_two, neg_mul, mul_neg, ← mul_assoc, ← mul_assoc, mul_inv_cancel₀ hx, one_mul,
+            add_neg_cancel]
+    have hsq : ∀ x : A, x.fst = 0 → x * x = 0 := by
+      intro x hx
+      apply TrivSqZeroExt.ext
+      · rw [TrivSqZeroExt.fst_mul, TrivSqZeroExt.fst_zero, hx, mul_zero]
+      · rw [TrivSqZeroExt.snd_mul, TrivSqZeroExt.snd_zero, hx, zero_smul, zero_add,
+          op_smul_eq_smul, zero_smul]
+    have hmem : ∀ (𝔭 : PrimeSpectrum A) (x : A), x ∈ 𝔭.asIdeal ↔ x.fst = 0 := by
+      intro 𝔭 x
+      constructor
+      · intro hx
+        by_contra hne
+        exact 𝔭.isPrime.ne_top (Ideal.eq_top_of_isUnit_mem _ hx (hunit x hne))
+      · intro hx
+        have hmul : x * x ∈ 𝔭.asIdeal := by
+          rw [hsq x hx]
+          exact 𝔭.asIdeal.zero_mem
+        exact (𝔭.isPrime.mem_or_mem hmul).elim id id
+    have hsub : Subsingleton (PrimeSpectrum A) := by
+      refine ⟨fun 𝔭 𝔮 ↦ PrimeSpectrum.ext (Ideal.ext fun x ↦ ?_)⟩
+      rw [hmem 𝔭 x, hmem 𝔮 x]
+    apply isSheaf_globalFractionPresheaf_of_forall_basicOpen
+    intro U
+    by_cases hne : ∃ 𝔭₀ : PrimeSpectrum A, 𝔭₀ ∈ U
+    · obtain ⟨𝔭₀, h𝔭₀⟩ := hne
+      refine ⟨1, SetLike.coe_injective ?_⟩
+      ext 𝔮
+      simp only [SetLike.mem_coe, PrimeSpectrum.basicOpen_one, Opens.coe_top, Set.mem_univ,
+        iff_true]
+      rw [hsub.elim 𝔮 𝔭₀]
+      exact h𝔭₀
+    · refine ⟨0, SetLike.coe_injective ?_⟩
+      ext 𝔮
+      simp only [SetLike.mem_coe, PrimeSpectrum.basicOpen_zero, Opens.coe_bot,
+        Set.mem_empty_iff_false, iff_false]
+      exact fun h ↦ hne ⟨𝔮, h⟩
 
 end Papers.arxiv_2511_03433

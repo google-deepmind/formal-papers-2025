@@ -39,14 +39,16 @@ and collocated truncation-error comparison under standard Lean axioms (`arXiv:25
   `collocated_boltzmann_defect_exp_pos`, `tendsto_collocated_boltzmann_drift_error_atTop`.
 
 ## Source correspondence
-`paper-arxiv.tex` (`arXiv:2502.19436v1`):
-`\eqref{eq:def:elliptic:operator}`,
-`\eqref{sys:parallel:impilicit:d}`–`\eqref{sys:parallel:impilicit:e}`,
-`\eqref{eq:unsigned:residual:estimate}`–`\eqref{eq:estimate:Bontzmann:balance}`,
-`\label{rem:collocated}` (`\eqref{eq:collocated:momentum}`–`\eqref{eq:collocated:estimate}`).
+`paper-arxiv.tex` (`arXiv:2502.19436v1`): Section 3.1–3.2 (Definition 3.1 / Eq. (3.6),
+lines 339–346; Hypothesis 3.1, lines 348–350; Eqs. (3.9d)–(3.9e), lines 454–456; Definitions
+3.4–3.5 / Eqs. (3.10a)–(3.11), lines 460–488; Remark 3.2 / Eqs. (3.20)–(3.21), lines 609–618;
+and Remark 3.3 / Eqs. (3.23a)–(3.24), lines 631–656).
 
 ## Formalization Notes
-None.
+Definition 3.1 (`paper-arxiv.tex:343`, Eq. (3.6)) prints
+`-Δ_∥ f := -∇_∥ · (n_e^k ∇_∥ f)` instead of the unweighted Laplacian `-∇_∥ · (∇_∥ f)` used
+throughout Eqs. (2.3e), (3.1a), (3.9a), and (3.26a); `negParallelLaplacianMatrix` formalizes the
+unweighted staggered Laplacian.
 -/
 
 public section
@@ -573,5 +575,12 @@ theorem tendsto_collocated_boltzmann_drift_error_atTop {dy : ℝ} (hdy : 0 < dy)
       (𝓝[>] 0) Filter.atTop := by
   simpa only [div_eq_mul_inv] using Filter.Tendsto.const_mul_atTop
     (abs_pos.mpr (collocated_boltzmann_defect_exp_pos hdy).2.2.ne') tendsto_inv_nhdsGT_zero
+
+attribute [nolint defsWithUnderscore]
+  staggeredInteriorGradY staggeredDivY restrictInteriorEdges extendZeroBottomFlux
+  rusanovViscosityEdgeFlux predictorDensityPar predictorMomentumPar staggeredActiveGradY
+  staggeredGradMatrix negStaggeredEllipticMatrix negParallelLaplacianMatrix
+  negWeightedParallelLaplacianMatrix negTempParallelLaplacianMatrix collocatedGrad1D
+  staggeredRightGrad1D staggeredLeftGrad1D edgeRightAvg1D edgeLeftAvg1D
 
 end Papers.arxiv_2502_19436

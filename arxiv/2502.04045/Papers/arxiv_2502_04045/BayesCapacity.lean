@@ -21,63 +21,63 @@ Formalization of the gradient-based reconstruction attack model for federated le
 and the theory of discrete Bayes' capacity under standard Lean axioms, corresponding to
 `arXiv:2502.04045v1`:
 
-- **Section IV (`\label{sec:reconstruction}`)**:
-  - **Algorithm 1 (`\label{alg:sgd}`) & Appendix B.6**: deterministic per-example gradient clipping
+- **Section 4**:
+  - **Algorithm 1 & Appendix B.6**: deterministic per-example gradient clipping
     `clipVector`, batch-average norm preservation `norm_batchAvg_clipVector_le`, and flattened
     layerwise clipping bounds `norm_flattenLayers_clipVector_one_le_sqrt` and
     `norm_flattenLayers_clipVector_one_le`.
-  - **Section IV.B (`\label{sec:formal_model}`)**: discrete channel decomposition on canonical
+  - **Section 4.2**: discrete channel decomposition on canonical
     `InformationTheory.IsDiscreteMarkovKernel`, `InformationTheory.compKernel`, and
     `InformationTheory.idKernel`, together with `IsDeterministicChannel`, `detChannelOfFun`,
     `isDeterministicChannel_iff_exists_detChannelOfFun`, `HasNoZeroColumns`, and
     `hasNoZeroColumns_detChannelOfFun_iff`.
-  - **Section IV.C (`\label{eqn:gain}`, `\label{eqn:dpsgd-leak}`)**: discrete priors
+  - **Section 4.4 (Eq. (10), Eq. (12))**: discrete priors
     `IsDiscretePrior`, general $g$-vulnerabilities `priorGVulnerability` and
     `posteriorGVulnerability`, multiplicative $g$-leakage `multGLeakage`, one-try Bayes gain
     `bayesGain`, uniform-on-support priors `uniformSupportPrior`, and the exact closed-form prior
     vulnerability, posterior vulnerability, and multiplicative leakage identities.
-- **Section V (`\label{sec:bayes}`) & Appendix B.1–B.5 (`\label{app:bayes_proofs}`)**:
-  - **Eq. `\label{eqn:bayes_capacity}` & Miracle Theorem**: `discreteBayesCapacity`, full-support
+- **Section 5 & Appendix B.1–B.5**:
+  - **Eq. (13) & Miracle Theorem**: `discreteBayesCapacity`, full-support
     uniform leakage identity `multGLeakage_bayesGain_uniform_univ_eq_discreteBayesCapacity`, and
     the Miracle Theorem upper bound `multGLeakage_le_discreteBayesCapacity` with tightness
     `exists_multGLeakage_eq_discreteBayesCapacity`.
-  - **Lemma 1 (`\label{lem:BC_prop_0}`, Appendix B.1)**:
+  - **Lemma 1 (Appendix B.1)**:
     `discreteBayesCapacity_compKernel_of_isDeterministicChannel` (plus sharpness counterexample
     when `HasNoZeroColumns` is omitted).
-  - **Lemma 2 (`\label{lem:BC_prop_1}`, Appendix B.2)**: `leakNothingChannel`,
+  - **Lemma 2 (Appendix B.2)**: `leakNothingChannel`,
     `leakEverythingChannel`, `discreteBayesCapacity_leakNothingChannel`,
     `discreteBayesCapacity_const_row`, and `discreteBayesCapacity_leakEverythingChannel`.
-  - **Corollary 1 (`\label{corr:size of secret set}`, Appendix B.3)**: `restrictChannel`,
+  - **Corollary 1 (Appendix B.3)**: `restrictChannel`,
     `discreteBayesCapacity_restrictChannel_mono`, and the `Finset` set-difference `max` split
     `discreteBayesCapacityOn_eq_sum_max_sdiff`.
-  - **Lemma 3 (`\label{lem:BC_prop_2}`, Appendix B.4)**:
+  - **Lemma 3 (Appendix B.4)**:
     `discreteBayesCapacity_compKernel_le_left`, `discreteBayesCapacity_compKernel_le_right`, and
     `discreteBayesCapacity_compKernel_le_min`.
-  - **Theorem 4 (`\label{lem:reconstruction-risk}`, Appendix B.5)**:
+  - **Theorem 4 (Appendix B.5)**:
     `multGLeakage_uniform_univ_compKernel_det`,
     `multGLeakage_uniform_univ_compKernel_of_isDet`, and
     `multGLeakage_uniformSupportPrior_compKernel_det`.
-  - **Definition 6 (`\label{def:safety}`) & Section V.D (`\label{sec:comparing-bayes}`)**:
+  - **Definition 6 & Section 5.4**:
     `IsSaferDiscrete` and `isSaferDiscrete_compKernel_iff`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2502.04045».clipVector`
-- `Papers.«arxiv-2502.04045».flattenLayers`
-- `Papers.«arxiv-2502.04045».IsDeterministicChannel`
-- `Papers.«arxiv-2502.04045».detChannelOfFun`
-- `Papers.«arxiv-2502.04045».HasNoZeroColumns`
-- `Papers.«arxiv-2502.04045».IsDiscretePrior`
-- `Papers.«arxiv-2502.04045».priorGVulnerability`
-- `Papers.«arxiv-2502.04045».posteriorGVulnerability`
-- `Papers.«arxiv-2502.04045».multGLeakage`
-- `Papers.«arxiv-2502.04045».bayesGain`
-- `Papers.«arxiv-2502.04045».uniformSupportPrior`
-- `Papers.«arxiv-2502.04045».discreteBayesCapacity`
-- `Papers.«arxiv-2502.04045».leakNothingChannel`
-- `Papers.«arxiv-2502.04045».leakEverythingChannel`
-- `Papers.«arxiv-2502.04045».restrictChannel`
-- `Papers.«arxiv-2502.04045».IsSaferDiscrete`
+- `Papers.arxiv_2502_04045.clipVector`
+- `Papers.arxiv_2502_04045.flattenLayers`
+- `Papers.arxiv_2502_04045.IsDeterministicChannel`
+- `Papers.arxiv_2502_04045.detChannelOfFun`
+- `Papers.arxiv_2502_04045.HasNoZeroColumns`
+- `Papers.arxiv_2502_04045.IsDiscretePrior`
+- `Papers.arxiv_2502_04045.priorGVulnerability`
+- `Papers.arxiv_2502_04045.posteriorGVulnerability`
+- `Papers.arxiv_2502_04045.multGLeakage`
+- `Papers.arxiv_2502_04045.bayesGain`
+- `Papers.arxiv_2502_04045.uniformSupportPrior`
+- `Papers.arxiv_2502_04045.discreteBayesCapacity`
+- `Papers.arxiv_2502_04045.leakNothingChannel`
+- `Papers.arxiv_2502_04045.leakEverythingChannel`
+- `Papers.arxiv_2502_04045.restrictChannel`
+- `Papers.arxiv_2502_04045.IsSaferDiscrete`
 
 ## Formalization notes
 
@@ -102,6 +102,7 @@ variable {ι E : Type*} [SeminormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Deterministic gradient clipping map $\bar{g} = g / \max(1, \|g\| / B)$ scaling vectors of norm
 exceeding $B$ back to radius $B$ while leaving vectors inside the closed ball of radius $B$
 unchanged. -/
+@[nolint defsWithUnderscore]
 noncomputable def clipVector (B : ℝ) (g : E) : E :=
   (max 1 (‖g‖ / B))⁻¹ • g
 
@@ -161,6 +162,7 @@ section LayerwiseClipping
 /-- Block concatenation (flattening) of $R$ Euclidean layer vectors of dimensions $p_0, \dots,
 p_{R-1}$ into a single Euclidean vector indexed by $\Sigma_{r : \mathrm{Fin}\,R} \mathrm{Fin}(p_r)$.
 -/
+@[nolint defsWithUnderscore]
 def flattenLayers {R : ℕ} {p : Fin R → ℕ}
     (g : ∀ r : Fin R, EuclideanSpace ℝ (Fin (p r))) :
     EuclideanSpace ℝ (Σ r : Fin R, Fin (p r)) :=
@@ -228,6 +230,7 @@ variable {X Y Z : Type*}
 
 /-- A discrete channel $C : X \to Y \to \mathbb{R}$ into a finite observation space $Y$ is
 deterministic when it is a discrete Markov kernel whose entries all lie in $\{0, 1\}$. -/
+@[nolint defsWithUnderscore]
 def IsDeterministicChannel [Fintype Y] (C : X → Y → ℝ) : Prop :=
   IsDiscreteMarkovKernel C ∧ ∀ x y, C x y = 0 ∨ C x y = 1
 
@@ -241,6 +244,7 @@ lemma isDeterministicChannel_iff [Fintype Y] {C : X → Y → ℝ} :
 
 /-- Point-mass deterministic channel $C_f(x, y) = \mathbf{1}_{\{f(x)\}}(y)$ induced by a function
 $f : X \to Y$. -/
+@[nolint defsWithUnderscore]
 noncomputable def detChannelOfFun (f : X → Y) : X → Y → ℝ :=
   fun x y ↦ idKernel (f x) y
 
@@ -324,6 +328,7 @@ theorem isDeterministicChannel_iff_exists_detChannelOfFun [Fintype Y] {C : X →
 
 /-- A channel $C : X \to Y \to \mathbb{R}$ has no zero columns when every observation $y \in Y$
 occurs with nonzero weight under at least one input $x \in X$. -/
+@[nolint defsWithUnderscore]
 def HasNoZeroColumns (C : X → Y → ℝ) : Prop :=
   ∀ y : Y, ∃ x : X, C x y ≠ 0
 
@@ -354,6 +359,7 @@ variable {W X Y : Type*}
 
 /-- A discrete prior distribution $\pi : X \to \mathbb{R}$ on a finite secret space $X$ has
 nonnegative weights summing to $1$. -/
+@[nolint defsWithUnderscore]
 def IsDiscretePrior [Fintype X] (π : X → ℝ) : Prop :=
   (∀ x, 0 ≤ π x) ∧ ∑ x, π x = 1
 
@@ -372,6 +378,7 @@ theorem isDiscretePrior_iff_isProbDist [Fintype X] {π : X → ℝ} :
 /-- Prior $g$-vulnerability $V_g(\pi) = \max_{w \in W} \sum_{x \in X} \pi_x g(w, x)$ of a secret
 distribution $\pi$ against an adversary with finite nonempty action space $W$ and gain function
 $g : W \to X \to \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def priorGVulnerability [Fintype W] [Nonempty W] [Fintype X]
     (g : W → X → ℝ) (π : X → ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty (fun w ↦ ∑ x : X, π x * g w x)
@@ -390,6 +397,7 @@ lemma priorGVulnerability_apply [Fintype W] [Nonempty W] [Fintype X]
 /-- Posterior $g$-vulnerability $V_g(\pi, M) = \sum_{y \in Y} \max_{w \in W} \sum_{x \in X}
 \pi_x M_{x, y} g(w, x)$ after observing the output of a discrete channel $M : X \to Y \to
 \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def posteriorGVulnerability [Fintype W] [Nonempty W] [Fintype X] [Fintype Y]
     (g : W → X → ℝ) (π : X → ℝ) (M : X → Y → ℝ) : ℝ :=
   ∑ y : Y, Finset.univ.sup' Finset.univ_nonempty (fun w ↦ ∑ x : X, π x * M x y * g w x)
@@ -409,6 +417,7 @@ lemma posteriorGVulnerability_apply [Fintype W] [Nonempty W] [Fintype X] [Fintyp
 
 /-- Multiplicative $g$-leakage $\mathcal{L}_g(\pi, M) = V_g(\pi, M) / V_g(\pi)$ of a discrete
 channel $M$ under prior $\pi$ and gain function $g$. -/
+@[nolint defsWithUnderscore]
 noncomputable def multGLeakage [Fintype W] [Nonempty W] [Fintype X] [Fintype Y]
     (g : W → X → ℝ) (π : X → ℝ) (M : X → Y → ℝ) : ℝ :=
   posteriorGVulnerability g π M / priorGVulnerability g π
@@ -444,6 +453,7 @@ theorem priorGVulnerability_le_posteriorGVulnerability [Fintype W] [Nonempty W] 
 
 /-- One-try Bayes gain function $\mathrm{bv}(w, x) = \mathbf{1}_{\{w\}}(x)$ rewarding an exact
 single-guess reconstruction of the secret $x$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bayesGain (w x : X) : ℝ :=
   ({w} : Set X).indicator 1 x
 
@@ -493,6 +503,7 @@ theorem posteriorGVulnerability_bayesGain [Fintype X] [Nonempty X] [Fintype Y]
 
 /-- Discrete distribution $\upsilon_S(x) = |S|^{-1} \mathbf{1}_S(x)$ that is uniform over a finite
 support set $S \subseteq X$ and zero outside $S$. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformSupportPrior (S : Finset X) (x : X) : ℝ :=
   (S : Set X).indicator (fun _ ↦ (S.card : ℝ)⁻¹) x
 
@@ -615,6 +626,7 @@ variable {W X Y Z : Type*}
 
 /-- Discrete Bayes' capacity $\mathcal{C}_{\mathrm{Bayes}}(M) = \sum_{y \in Y} \max_{x \in X}
 M_{x, y}$ summing the column maxima of a discrete channel $M : X \to Y \to \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def discreteBayesCapacity [Fintype X] [Nonempty X] [Fintype Y] (M : X → Y → ℝ) : ℝ :=
   ∑ y : Y, Finset.univ.sup' Finset.univ_nonempty (fun x ↦ M x y)
 
@@ -729,6 +741,7 @@ theorem discreteBayesCapacity_compKernel_of_isDeterministicChannel
 
 /-- Canonical channel $M_{\mathbf{1}} : X \to \mathrm{Unit} \to \mathbb{R}$ consisting of a single
 column of $1$s that leaks no information about the secret $x \in X$. -/
+@[nolint defsWithUnderscore]
 def leakNothingChannel (X : Type*) : X → Unit → ℝ :=
   fun _ _ ↦ 1
 
@@ -747,6 +760,7 @@ theorem isDiscreteMarkovKernel_leakNothingChannel (X : Type*) :
 
 /-- Canonical channel $M_{\mathbf{0}} : X \to X \to \mathbb{R}$ given by the identity kernel
 `idKernel`, which leaks the secret $x \in X$ completely. -/
+@[nolint defsWithUnderscore]
 noncomputable def leakEverythingChannel (X : Type*) : X → X → ℝ :=
   idKernel
 
@@ -821,6 +835,7 @@ theorem discreteBayesCapacity_le_card [Fintype X] [Nonempty X] [Fintype Y]
 
 /-- Domain restriction $C_S : S \to Y \to \mathbb{R}$ of a channel $C : X \to Y \to \mathbb{R}$ to
 a subset $S \subseteq X$ of secrets. -/
+@[nolint defsWithUnderscore]
 def restrictChannel (S : Set X) (C : X → Y → ℝ) : S → Y → ℝ :=
   fun x y ↦ C x.1 y
 
@@ -853,6 +868,7 @@ theorem discreteBayesCapacity_restrictChannel_mono {S S' : Set X}
 
 /-- Discrete Bayes' capacity of a channel $C : X \to Y \to \mathbb{R}$ restricted to a nonempty
 finite secret `Finset` $S \subseteq X$. -/
+@[nolint defsWithUnderscore]
 def discreteBayesCapacityOn [Fintype Y] (S : Finset X) (hS : S.Nonempty) (C : X → Y → ℝ) : ℝ :=
   ∑ y : Y, S.sup' hS (fun x ↦ C x y)
 
@@ -1006,6 +1022,7 @@ theorem multGLeakage_uniformSupportPrior_compKernel_det
 /-- Strict safety ordering against reconstruction threats for discrete mechanisms defined on a
 common finite nonempty secret domain $X$: $M$ is safer than $M'$ iff
 $\mathcal{C}_{\mathrm{Bayes}}(M) < \mathcal{C}_{\mathrm{Bayes}}(M')$. -/
+@[nolint defsWithUnderscore]
 def IsSaferDiscrete [Fintype X] [Nonempty X] [Fintype Y] [Fintype Z]
     (M : X → Y → ℝ) (M' : X → Z → ℝ) : Prop :=
   discreteBayesCapacity M < discreteBayesCapacity M'

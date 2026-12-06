@@ -22,7 +22,7 @@ public import Papers.arxiv_2508_00708.MainTheorem
 This module provides counterexamples together with corrected formulations for two statements in
 Arya Gayathri Memana, *Szegő-Type Limit Theorem in the Drury-Arveson Space* (`arXiv:2508.00708v1`):
 
-1. **Corollary 3.10 (`\label{eq12}`, Section 3, p. 11)**:
+1. **Corollary 3.10 (Eq. (8), Section 3, p. 11)**:
    * Source claim: for any Toeplitz-like operator $T \in \mathcal{T}_d$ with continuous symbol
      $\phi$,
      $$\lim_{N \to \infty} \det(T_N)^{1/N} = \exp\left(\int_{\mathbb{T}} \log(\phi)\,dm\right).$$
@@ -43,7 +43,7 @@ Arya Gayathri Memana, *Szegő-Type Limit Theorem in the Drury-Arveson Space* (`a
        \exp\left(\int_{\partial\mathbb{B}_d} \log(\mathrm{Re}\,\phi(z))\,d\sigma(z)\right)$$
      where $d_N = \dim H_N = \binom{N+d}{d}$.
 
-2. **Theorem 1.1 (`\label{eq10}`, Section 1, p. 2)**:
+2. **Theorem 1.1 (Section 1, p. 2)**:
    * Source claim: for a positive operator $T \in \mathcal{T}_d$ with continuous symbol $\phi$
      and $[a, b]$ the range of $\phi$, for a continuous function $f$ on $[a, b]$,
      $$\lim_{N \to \infty} \frac{1}{d_N} \sum_{i=1}^{d_N} f(\lambda_i) =
@@ -92,10 +92,11 @@ private instance instHasOrthogonalProjectionDegreeSubspace'' (d N : ℕ) :
     (degreeSubspace d N).HasOrthogonalProjection :=
   Submodule.HasOrthogonalProjection.ofCompleteSpace (degreeSubspace d N)
 
-/-! ### 1. Corollary 3.10 (`\label{eq12}`) Counterexamples and Adjusted Formulation -/
+/-! ### 1. Corollary 3.10 (Eq. (8)) Counterexamples and Adjusted Formulation -/
 
 /-- The finite-section compression $T_N = P_N T P_N|_{H_N} \in \mathrm{End}_{\mathbb{C}}(H_N)$ of
 an operator $T \in \mathcal{B}(H_d^2)$ onto $H_N = \mathrm{span}\{e_w : |w| \le N\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def degreeCompression (d N : ℕ)
     (T : DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d) :
     degreeSubspace d N →ₗ[ℂ] degreeSubspace d N :=
@@ -241,7 +242,7 @@ private theorem det_degreeCompression_eq_prod_eigenvalues {d : ℕ} (N : ℕ)
   rw [← LinearMap.det_toMatrix e.toBasis, hmat, Matrix.det_diagonal,
     ← Complex.ofReal_prod, Complex.ofReal_re]
 
-/-- **Adjusted Formulation of Corollary 3.10 (`\label{eq12}`)**: Let $d \ge 1$ and let
+/-- **Adjusted Formulation of Corollary 3.10 (Eq. (8))**: Let $d \ge 1$ and let
 $T \in \mathcal{T}_d$ be a uniformly positive Toeplitz-like operator ($T \ge c I$ for some
 $c > 0$) with continuous symbol $\phi = \pi(T)$. Setting $d_N = \dim H_N = \binom{N+d}{d}$ and
 $T_N = P_N T P_N|_{H_N}$, we have
@@ -398,9 +399,10 @@ theorem corollary_3_10_repaired (d : ℕ) [NeZero d]
     ← hdet_eq, hrank_d]
   ring
 
-/-! ### 2. Theorem 1.1 (`\label{eq10}`) Essential-Range Domain Counterexample -/
+/-! ### 2. Theorem 1.1 Essential-Range Domain Counterexample -/
 
 /-- The rank-one orthogonal projection $P_0 \in \mathcal{B}(H_1^2)$ onto $\mathbb{C} e_0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rankZeroProj1 : DruryArvesonSpace 1 →L[ℂ] DruryArvesonSpace 1 :=
   degreeProj 1 0
 

@@ -43,16 +43,21 @@ stochastic interpolants* (`arXiv:2504.05852v1`), proved under standard Lean axio
   `Papers.arxiv_2504_05852.poissonPotential_iff_starProjection`: closed-form and
   gauge-invariant two-step Poisson projection equivalence with `Submodule.starProjection`.
 * `Papers.arxiv_2504_05852.projectedGenerativeStep`,
-  `Papers.arxiv_2504_05852.generatedTrajectoryRollout`: Equations (19a)–(19b) and Algorithm 3.
+  `Papers.arxiv_2504_05852.eulerMaruyamaSDEStep`, `Papers.arxiv_2504_05852.heunSDEStep`,
+  `Papers.arxiv_2504_05852.generatedTrajectoryRollout`,
+  `Papers.arxiv_2504_05852.stochasticTrajectoryRollout`: Equations (19a)–(19b) and Algorithm 3
+  (`sections/methodology.tex`, lines 159–179; `sections/implementation.tex`, line 39).
 * `Papers.arxiv_2504_05852.trajectoryMSE`, `Papers.arxiv_2504_05852.gridKineticEnergy`,
   `Papers.arxiv_2504_05852.rateOfChange`, `Papers.arxiv_2504_05852.energyWasserstein1EDist`,
   `Papers.arxiv_2504_05852.empiricalEnergyWasserstein1EDist`,
   `Papers.arxiv_2504_05852.trajectoryPearsonCorr`: Appendix C evaluation metrics.
 
 ## Source correspondence
-* `sections/methodology.tex` (§3.3, lines 152–180): Equations (19a)–(19b), `\label{alg:generation}`.
-* `sections/appendix_NS.tex` (§A.2, lines 33–59): Eq. (A.4),
-  `\label{eqn:poisson}`–`\label{eqn:velocity_update}`.
+* `sections/methodology.tex` (§3.3, lines 152–180): Equations (19a)–(19b), Algorithm 3
+  (lines 167–179).
+* `sections/implementation.tex` (line 39): Heun SDE integrator (`heunSDEStep`).
+* `sections/appendix_NS.tex` (§A.2, lines 33–59): discrete filter commutation (line 35) and
+  two-step Poisson projection (lines 51–58).
 * `sections/appendix_metrics_and_qoi.tex` (lines 1–27): MSE, kinetic energy, rate of change,
   population and empirical Wasserstein-1 distance on kinetic-energy laws, and Pearson correlation
   drop threshold.
@@ -68,6 +73,7 @@ open scoped ENNReal Matrix NNReal ProbabilityTheory RealInnerProductSpace Topolo
 section DiscreteDivergenceAndFilter
 
 /-- Discrete divergence-free subspace `ker M_h ⊆ ℝ^d` (`sections/appendix_NS.tex`, Eq. (A.4)). -/
+@[nolint defsWithUnderscore]
 def discreteDivFreeSubspace {m d : ℕ} (M_h : Matrix (Fin m) (Fin d) ℝ) :
     Submodule ℝ (EuclideanSpace ℝ (Fin d)) := LinearMap.ker M_h.toEuclideanLin
 theorem discreteDivFreeSubspace_def {m d : ℕ} (M_h : Matrix (Fin m) (Fin d) ℝ) :
@@ -89,6 +95,7 @@ theorem discreteFilter_mem_discreteDivFreeSubspace {m m_f d D : ℕ}
     rw [Matrix.mulVec_mulVec, hcomm, ← Matrix.mulVec_mulVec, hu, Matrix.mulVec_zero]
   exact ⟨by rwa [mem_discreteDivFreeSubspace_iff, Matrix.ofLp_toLpLin, Matrix.toLin'_apply], h0⟩
 /-- Periodic index-doubling map `i ↦ 2 * i` from `ZMod N` to `ZMod (2 * N)`. -/
+@[nolint defsWithUnderscore]
 def fineIdx {N : ℕ} (i : ZMod N) : ZMod (2 * N) := ((2 * ZMod.val i : ℕ) : ZMod (2 * N))
 theorem fineIdx_def {N : ℕ} (i : ZMod N) :
     fineIdx i = ((2 * ZMod.val i : ℕ) : ZMod (2 * N)) := by rfl
@@ -103,6 +110,7 @@ private lemma fineIdx_add_one {N : ℕ} [NeZero N] (i : ZMod N) :
   simpa [fineIdx] using (ZMod.intCast_eq_intCast_iff_dvd_sub
     ((2 * (i + 1).val : ℕ) : ℤ) ((2 * i.val + 2 : ℕ) : ℤ) (2 * N)).mpr h2
 /-- Discrete cell flux divergence on a periodic 2D staggered MAC grid `ZMod M × ZMod M`. -/
+@[nolint defsWithUnderscore]
 def div2D (M : ℕ) (uX uY : ZMod M × ZMod M → ℝ) (p : ZMod M × ZMod M) : ℝ :=
   (uX (p.1 + 1, p.2) - uX p) + (uY (p.1, p.2 + 1) - uY p)
 theorem div2D_def (M : ℕ) (uX uY : ZMod M × ZMod M → ℝ) (p : ZMod M × ZMod M) :
@@ -110,6 +118,7 @@ theorem div2D_def (M : ℕ) (uX uY : ZMod M × ZMod M → ℝ) (p : ZMod M × ZM
 @[simp, grind =] theorem div2D_apply (M : ℕ) (uX uY : ZMod M × ZMod M → ℝ) (i j : ZMod M) :
     div2D M uX uY (i, j) = (uX (i + 1, j) - uX (i, j)) + (uY (i, j + 1) - uY (i, j)) := by rfl
 /-- Horizontal `2N × 2N → N × N` staggered face-averaging filter (`appendix_NS.tex`, line 33). -/
+@[nolint defsWithUnderscore]
 def faceAvgX (N : ℕ) (uX : ZMod (2 * N) × ZMod (2 * N) → ℝ) (p : ZMod N × ZMod N) : ℝ :=
   (1 / 2 : ℝ) * (uX (fineIdx p.1, fineIdx p.2) + uX (fineIdx p.1, fineIdx p.2 + 1))
 theorem faceAvgX_def (N : ℕ) (uX : ZMod (2 * N) × ZMod (2 * N) → ℝ) (p : ZMod N × ZMod N) :
@@ -119,6 +128,7 @@ theorem faceAvgX_def (N : ℕ) (uX : ZMod (2 * N) × ZMod (2 * N) → ℝ) (p : 
     (i j : ZMod N) : faceAvgX N uX (i, j) =
       (1 / 2 : ℝ) * (uX (fineIdx i, fineIdx j) + uX (fineIdx i, fineIdx j + 1)) := by rfl
 /-- Vertical `2N × 2N → N × N` staggered face-averaging filter. -/
+@[nolint defsWithUnderscore]
 def faceAvgY (N : ℕ) (uY : ZMod (2 * N) × ZMod (2 * N) → ℝ) (p : ZMod N × ZMod N) : ℝ :=
   (1 / 2 : ℝ) * (uY (fineIdx p.1, fineIdx p.2) + uY (fineIdx p.1 + 1, fineIdx p.2))
 theorem faceAvgY_def (N : ℕ) (uY : ZMod (2 * N) × ZMod (2 * N) → ℝ) (p : ZMod N × ZMod N) :
@@ -128,6 +138,7 @@ theorem faceAvgY_def (N : ℕ) (uY : ZMod (2 * N) × ZMod (2 * N) → ℝ) (p : 
     (i j : ZMod N) : faceAvgY N uY (i, j) =
       (1 / 2 : ℝ) * (uY (fineIdx i, fineIdx j) + uY (fineIdx i + 1, fineIdx j)) := by rfl
 /-- Sum over the `2 × 2` block of fine cells refining coarse cell `p : ZMod N × ZMod N`. -/
+@[nolint defsWithUnderscore]
 def cellSum (N : ℕ) (f : ZMod (2 * N) × ZMod (2 * N) → ℝ) (p : ZMod N × ZMod N) : ℝ :=
   f (fineIdx p.1, fineIdx p.2) + f (fineIdx p.1 + 1, fineIdx p.2) +
     f (fineIdx p.1, fineIdx p.2 + 1) + f (fineIdx p.1 + 1, fineIdx p.2 + 1)
@@ -191,6 +202,7 @@ end DiscreteDivergenceAndFilter
 section PoissonProjection
 variable {m d : ℕ}
 /-- Discrete Poisson matrix `L_h = M_h M_h^T` (`sections/appendix_NS.tex`, line 54). -/
+@[nolint defsWithUnderscore]
 def poissonMatrix (M_h : Matrix (Fin m) (Fin d) ℝ) : Matrix (Fin m) (Fin m) ℝ := M_h * M_hᵀ
 theorem poissonMatrix_def (M_h : Matrix (Fin m) (Fin d) ℝ) :
     poissonMatrix M_h = M_h * M_hᵀ := by rfl
@@ -221,6 +233,7 @@ theorem posDef_poissonMatrix_iff_isUnit_det {M_h : Matrix (Fin m) (Fin d) ℝ} :
 
 /-- Closed-form discrete Poisson projection matrix `Π = I - M_h^T L_h^{-1} M_h`
 (`sections/appendix_NS.tex`). -/
+@[nolint defsWithUnderscore]
 def poissonProjectionMatrix (M_h : Matrix (Fin m) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   1 - M_hᵀ * (poissonMatrix M_h)⁻¹ * M_h
 theorem poissonProjectionMatrix_def (M_h : Matrix (Fin m) (Fin d) ℝ) :
@@ -234,7 +247,7 @@ theorem isSymm_poissonProjectionMatrix (M_h : Matrix (Fin m) (Fin d) ℝ) :
     Matrix.transpose_nonsing_inv, (isSymm_poissonMatrix M_h).eq, Matrix.mul_assoc]
 
 /-- **Unique two-step Poisson solve under nonsingular `L_h`**
-(`\label{eqn:poisson}`–`\label{eqn:velocity_update}`). -/
+(`sections/appendix_NS.tex`, lines 55–57). -/
 theorem unique_poissonPotential_and_update {M_h : Matrix (Fin m) (Fin d) ℝ}
     (hL : IsUnit (poissonMatrix M_h).det) (u : EuclideanSpace ℝ (Fin d)) :
     (∀ φ : Fin m → ℝ, poissonMatrix M_h *ᵥ φ = M_h *ᵥ u.ofLp ↔
@@ -310,7 +323,7 @@ theorem exists_poissonPotential (M_h : Matrix (Fin m) (Fin d) ℝ) (u : Euclidea
     rw [poissonMatrix, ← Matrix.mulVec_mulVec, hΦ', Matrix.mulVec_sub, hproj, sub_zero]⟩
 
 /-- **Gauge-invariant two-step Poisson projection theorem**
-(`\label{eqn:poisson}`–`\label{eqn:velocity_update}`): `L_h φ = M_h u` iff
+(`sections/appendix_NS.tex`, lines 55–57): `L_h φ = M_h u` iff
 `u - M_h^T φ = (discreteDivFreeSubspace M_h).starProjection u`. -/
 theorem poissonPotential_iff_starProjection (M_h : Matrix (Fin m) (Fin d) ℝ)
     (u : EuclideanSpace ℝ (Fin d)) (φ : Fin m → ℝ) :
@@ -369,6 +382,7 @@ theorem norm_sq_starProjection_lt_iff (M_h : Matrix (Fin m) (Fin d) ℝ)
   exact ⟨fun hlt ↦ hpos_iff.mp (by linarith), fun hne ↦ by linarith [hpos_iff.mpr hne]⟩
 
 /-- Two-cell staggered 1D divergence matrix `[-1, 1, 0; 0, -1, 1] : Matrix (Fin 2) (Fin 3) ℝ`. -/
+@[nolint defsWithUnderscore]
 def twoCellStaggeredDivMatrix : Matrix (Fin 2) (Fin 3) ℝ := Matrix.of fun i j ↦
   if j.val = i.val then (-1 : ℝ) else if j.val = i.val + 1 then (1 : ℝ) else 0
 theorem twoCellStaggeredDivMatrix_def : twoCellStaggeredDivMatrix = Matrix.of fun i j ↦
@@ -403,6 +417,7 @@ variable {m d : ℕ} {Ω : Type*}
 
 /-- Divergence-consistent terminal generative step `ū_h^{n+1} = Π X_1(ω)` (`methodology.tex`,
 §3.3, Equation (19b)). -/
+@[nolint defsWithUnderscore]
 def projectedGenerativeStep (M_h : Matrix (Fin m) (Fin d) ℝ)
     (X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) (ω : Ω) : EuclideanSpace ℝ (Fin d) :=
   (discreteDivFreeSubspace M_h).starProjection (X 1 ω)
@@ -462,6 +477,7 @@ variable {N_τ : ℕ} (M_h : Matrix (Fin m) (Fin d) ℝ)
     EuclideanSpace ℝ (Fin d))
 
 /-- Autoregressive trajectory rollout of Algorithm 3. -/
+@[nolint defsWithUnderscore]
 def generatedTrajectoryRollout (u₀ : EuclideanSpace ℝ (Fin d)) : ℕ → EuclideanSpace ℝ (Fin d)
   | 0 => u₀
   | n_t + 1 => let uCurr := generatedTrajectoryRollout u₀ n_t
@@ -496,6 +512,345 @@ theorem mulVec_generatedTrajectoryRollout {u₀ : EuclideanSpace ℝ (Fin d)}
   · exact hu₀
   · exact mulVec_generatedTrajectoryRollout_of_pos M_h sdeStep u₀ (Nat.succ_pos k)
 end Rollout
+
+section StochasticIntegratorsAndRollout
+variable {m d : ℕ} {Ω : Type*}
+
+/-- One Euler–Maruyama pseudo-time step on `[0, 1]` for the additive-noise generative SDE
+`dX_τ = b(X_τ, uCond, τ) dτ + γ_τ dW_τ` (`sections/methodology.tex`, Equation (19a)). -/
+@[nolint defsWithUnderscore]
+def eulerMaruyamaSDEStep
+    (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (γ : ℝ → ℝ) (Δτ τ : ℝ) (ΔW x uCond : EuclideanSpace ℝ (Fin d)) :
+    EuclideanSpace ℝ (Fin d) :=
+  x + Δτ • b x uCond τ + γ τ • ΔW
+
+theorem eulerMaruyamaSDEStep_def
+    (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (γ : ℝ → ℝ) (Δτ τ : ℝ) (ΔW x uCond : EuclideanSpace ℝ (Fin d)) :
+    eulerMaruyamaSDEStep b γ Δτ τ ΔW x uCond = x + Δτ • b x uCond τ + γ τ • ΔW := by rfl
+
+/-- One stochastic Heun (predictor–corrector) pseudo-time step for the additive-noise generative SDE
+`dX_τ = b(X_τ, uCond, τ) dτ + γ_τ dW_τ` (`sections/implementation.tex`, line 39;
+`sections/methodology.tex`, Algorithm 3). -/
+@[nolint defsWithUnderscore]
+def heunSDEStep
+    (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (γ : ℝ → ℝ) (Δτ τ : ℝ) (ΔW x uCond : EuclideanSpace ℝ (Fin d)) :
+    EuclideanSpace ℝ (Fin d) :=
+  let xPred := x + Δτ • b x uCond τ + γ τ • ΔW
+  x + (Δτ / 2 : ℝ) • (b x uCond τ + b xPred uCond (τ + Δτ)) +
+    ((1 / 2 : ℝ) * (γ τ + γ (τ + Δτ))) • ΔW
+
+theorem heunSDEStep_def
+    (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (γ : ℝ → ℝ) (Δτ τ : ℝ) (ΔW x uCond : EuclideanSpace ℝ (Fin d)) :
+    heunSDEStep b γ Δτ τ ΔW x uCond =
+      let xPred := x + Δτ • b x uCond τ + γ τ • ΔW
+      x + (Δτ / 2 : ℝ) • (b x uCond τ + b xPred uCond (τ + Δτ)) +
+        ((1 / 2 : ℝ) * (γ τ + γ (τ + Δτ))) • ΔW := by rfl
+
+theorem eulerMaruyamaSDEStep_zero_noise
+    (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
+    (γ : ℝ → ℝ) (Δτ τ : ℝ) (x uCond : EuclideanSpace ℝ (Fin d)) :
+    eulerMaruyamaSDEStep b γ Δτ τ 0 x uCond = x + Δτ • b x uCond τ := by
+  simp [eulerMaruyamaSDEStep]
+
+theorem heunSDEStep_zero_noise_const (v : EuclideanSpace ℝ (Fin d)) (γ : ℝ → ℝ)
+    (Δτ τ : ℝ) (x uCond : EuclideanSpace ℝ (Fin d)) :
+    heunSDEStep (fun _ _ _ ↦ v) γ Δτ τ 0 x uCond = x + Δτ • v := by
+  simp only [heunSDEStep, smul_zero, add_zero]
+  rw [← two_smul ℝ v, smul_smul]
+  ring_nf
+
+/-- Brownian increment `W_{n_t, (j+1)/N_τ} - W_{n_t, j/N_τ}` for pseudo-time step `j : Fin N_τ`
+at physical time step `n_t : ℕ` on `[0, 1]`. -/
+@[nolint defsWithUnderscore]
+def wienerStepIncrements (N_τ : ℕ) (W : ℕ → Fin d → ℝ≥0 → Ω → ℝ) (n_t : ℕ) (j : Fin N_τ)
+    (ω : Ω) : EuclideanSpace ℝ (Fin d) :=
+  euclideanWiener (W n_t) ((((j : ℕ) + 1 : ℝ) / (N_τ : ℝ))).toNNReal ω -
+    euclideanWiener (W n_t) (((j : ℕ) : ℝ) / (N_τ : ℝ)).toNNReal ω
+
+theorem wienerStepIncrements_def (N_τ : ℕ) (W : ℕ → Fin d → ℝ≥0 → Ω → ℝ) (n_t : ℕ) (j : Fin N_τ)
+    (ω : Ω) :
+    wienerStepIncrements N_τ W n_t j ω =
+      euclideanWiener (W n_t) ((((j : ℕ) + 1 : ℝ) / (N_τ : ℝ))).toNNReal ω -
+        euclideanWiener (W n_t) (((j : ℕ) : ℝ) / (N_τ : ℝ)).toNNReal ω := by rfl
+
+/-- Stochastic projected trajectory rollout of Algorithm 3 (`sections/methodology.tex`,
+lines 167–179; `sections/implementation.tex`, line 39), driving an explicit pseudo-time SDE step
+(such as `eulerMaruyamaSDEStep b γ` or `heunSDEStep b γ`) with per-step noise increments `ΔW` and
+applying the discrete divergence-free projection `Π` at the end of each physical step. -/
+@[nolint defsWithUnderscore]
+def stochasticTrajectoryRollout {N_τ : ℕ} (M_h : Matrix (Fin m) (Fin d) ℝ)
+    (step : ℝ → ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (ΔW : ℕ → Fin N_τ → Ω → EuclideanSpace ℝ (Fin d))
+    (u₀ : Ω → EuclideanSpace ℝ (Fin d)) : ℕ → Ω → EuclideanSpace ℝ (Fin d)
+  | 0 => u₀
+  | n_t + 1 => fun ω ↦
+      let uCurr := stochasticTrajectoryRollout M_h step ΔW u₀ n_t ω
+      let Δτ : ℝ := 1 / (N_τ : ℝ)
+      (discreteDivFreeSubspace M_h).starProjection
+        (Fin.foldl N_τ (fun x j ↦ step Δτ ((j : ℝ) * Δτ) (ΔW n_t j ω) x uCurr) uCurr)
+
+theorem stochasticTrajectoryRollout_def {N_τ : ℕ} (M_h : Matrix (Fin m) (Fin d) ℝ)
+    (step : ℝ → ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (ΔW : ℕ → Fin N_τ → Ω → EuclideanSpace ℝ (Fin d))
+    (u₀ : Ω → EuclideanSpace ℝ (Fin d)) :
+    stochasticTrajectoryRollout M_h step ΔW u₀ 0 = u₀ ∧
+      ∀ n_t : ℕ, stochasticTrajectoryRollout M_h step ΔW u₀ (n_t + 1) = fun ω ↦
+        let uCurr := stochasticTrajectoryRollout M_h step ΔW u₀ n_t ω
+        let Δτ : ℝ := 1 / (N_τ : ℝ)
+        (discreteDivFreeSubspace M_h).starProjection
+          (Fin.foldl N_τ (fun x j ↦ step Δτ ((j : ℝ) * Δτ) (ΔW n_t j ω) x uCurr) uCurr) :=
+  ⟨by rfl, fun _ ↦ by rfl⟩
+
+@[simp, grind =] theorem stochasticTrajectoryRollout_zero {N_τ : ℕ}
+    (M_h : Matrix (Fin m) (Fin d) ℝ)
+    (step : ℝ → ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (ΔW : ℕ → Fin N_τ → Ω → EuclideanSpace ℝ (Fin d))
+    (u₀ : Ω → EuclideanSpace ℝ (Fin d)) :
+    stochasticTrajectoryRollout M_h step ΔW u₀ 0 = u₀ := by rfl
+
+@[simp, grind =] theorem stochasticTrajectoryRollout_succ {N_τ : ℕ}
+    (M_h : Matrix (Fin m) (Fin d) ℝ)
+    (step : ℝ → ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (ΔW : ℕ → Fin N_τ → Ω → EuclideanSpace ℝ (Fin d))
+    (u₀ : Ω → EuclideanSpace ℝ (Fin d)) (n_t : ℕ) (ω : Ω) :
+    stochasticTrajectoryRollout M_h step ΔW u₀ (n_t + 1) ω =
+      let uCurr := stochasticTrajectoryRollout M_h step ΔW u₀ n_t ω
+      let Δτ : ℝ := 1 / (N_τ : ℝ)
+      (discreteDivFreeSubspace M_h).starProjection
+        (Fin.foldl N_τ (fun x j ↦ step Δτ ((j : ℝ) * Δτ) (ΔW n_t j ω) x uCurr) uCurr) := by rfl
+
+/-- When the increment schedule `ΔW₀` is fixed across physical steps, `stochasticTrajectoryRollout`
+agrees pathwise with `generatedTrajectoryRollout`. -/
+theorem stochasticTrajectoryRollout_constNoise_eq_generatedTrajectoryRollout {N_τ : ℕ}
+    (M_h : Matrix (Fin m) (Fin d) ℝ)
+    (step : ℝ → ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (ΔW₀ : Fin N_τ → Ω → EuclideanSpace ℝ (Fin d))
+    (u₀ : Ω → EuclideanSpace ℝ (Fin d)) (n_t : ℕ) (ω : Ω) :
+    stochasticTrajectoryRollout M_h step (fun _ ↦ ΔW₀) u₀ n_t ω =
+      generatedTrajectoryRollout M_h
+        (fun j ↦ step (1 / (N_τ : ℝ)) ((j : ℝ) * (1 / (N_τ : ℝ))) (ΔW₀ j ω)) (u₀ ω) n_t := by
+  induction n_t with
+  | zero => rfl
+  | succ n ih =>
+    simp only [stochasticTrajectoryRollout_succ, generatedTrajectoryRollout_succ, ih]
+
+/-- Every generated sample state `ū_h^{n_t}(ω)` (`n_t ≥ 1`) in `stochasticTrajectoryRollout` is
+realization-wise discretely divergence-free. -/
+theorem mulVec_stochasticTrajectoryRollout_of_pos {N_τ : ℕ} (M_h : Matrix (Fin m) (Fin d) ℝ)
+    (step : ℝ → ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (ΔW : ℕ → Fin N_τ → Ω → EuclideanSpace ℝ (Fin d))
+    (u₀ : Ω → EuclideanSpace ℝ (Fin d)) {n_t : ℕ} (hn : 1 ≤ n_t) (ω : Ω) :
+    M_h *ᵥ (stochasticTrajectoryRollout M_h step ΔW u₀ n_t ω).ofLp = 0 := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' hn
+  rw [stochasticTrajectoryRollout_succ, ← mem_discreteDivFreeSubspace_iff]
+  exact Submodule.starProjection_apply_mem _ _
+
+/-- When `u₀(ω)` is discretely divergence-free, the entire `stochasticTrajectoryRollout` is
+realization-wise discretely divergence-free for every `n_t ≥ 0` and sample `ω`. -/
+theorem mulVec_stochasticTrajectoryRollout {N_τ : ℕ} (M_h : Matrix (Fin m) (Fin d) ℝ)
+    (step : ℝ → ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
+    (ΔW : ℕ → Fin N_τ → Ω → EuclideanSpace ℝ (Fin d))
+    {u₀ : Ω → EuclideanSpace ℝ (Fin d)} (hu₀ : ∀ ω, M_h *ᵥ (u₀ ω).ofLp = 0)
+    (n_t : ℕ) (ω : Ω) :
+    M_h *ᵥ (stochasticTrajectoryRollout M_h step ΔW u₀ n_t ω).ofLp = 0 := by
+  rcases n_t with _ | k
+  · exact hu₀ ω
+  · exact mulVec_stochasticTrajectoryRollout_of_pos M_h step ΔW u₀ (Nat.succ_pos k) ω
+
+section MeasurableRollout
+variable [MeasurableSpace Ω]
+
+theorem measurable_eulerMaruyamaSDEStep
+    {b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    (γ : ℝ → ℝ) (Δτ τ : ℝ)
+    (hb : Measurable (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ↦
+      b q.1 q.2 τ)) :
+    Measurable (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ×
+        EuclideanSpace ℝ (Fin d) ↦ eulerMaruyamaSDEStep b γ Δτ τ q.1 q.2.1 q.2.2) := by
+  have hx : Measurable (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ×
+      EuclideanSpace ℝ (Fin d) ↦ q.2.1) := measurable_fst.comp measurable_snd
+  have hu : Measurable (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ×
+      EuclideanSpace ℝ (Fin d) ↦ q.2.2) := measurable_snd.comp measurable_snd
+  exact (hx.add ((hb.comp (hx.prodMk hu)).const_smul Δτ)).add
+    (measurable_fst.const_smul (γ τ))
+
+theorem measurable_heunSDEStep
+    {b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)}
+    (γ : ℝ → ℝ) (Δτ τ : ℝ)
+    (hb0 : Measurable (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ↦
+      b q.1 q.2 τ))
+    (hb1 : Measurable (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ↦
+      b q.1 q.2 (τ + Δτ))) :
+    Measurable (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ×
+        EuclideanSpace ℝ (Fin d) ↦ heunSDEStep b γ Δτ τ q.1 q.2.1 q.2.2) := by
+  have hx : Measurable (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ×
+      EuclideanSpace ℝ (Fin d) ↦ q.2.1) := measurable_fst.comp measurable_snd
+  have hu : Measurable (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ×
+      EuclideanSpace ℝ (Fin d) ↦ q.2.2) := measurable_snd.comp measurable_snd
+  have hxPred : Measurable (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ×
+      EuclideanSpace ℝ (Fin d) ↦ q.2.1 + Δτ • b q.2.1 q.2.2 τ + γ τ • q.1) :=
+    (hx.add ((hb0.comp (hx.prodMk hu)).const_smul Δτ)).add (measurable_fst.const_smul (γ τ))
+  exact (hx.add (((hb0.comp (hx.prodMk hu)).add
+    (hb1.comp (hxPred.prodMk hu))).const_smul (Δτ / 2))).add
+      (measurable_fst.const_smul ((1 / 2 : ℝ) * (γ τ + γ (τ + Δτ))))
+
+private lemma measurable_fin_foldl {α : Type*} [MeasurableSpace α] :
+    ∀ {N : ℕ} {f : Ω → Fin N → α → α} (_ : ∀ j, Measurable (fun p : Ω × α ↦ f p.1 j p.2))
+      {init : Ω → α} (_ : Measurable init),
+      Measurable (fun ω ↦ Fin.foldl N (fun x j ↦ f ω j x) (init ω))
+  | 0, _, _, _, hinit => by simpa [Fin.foldl_zero] using hinit
+  | k + 1, f, hf, init, hinit => by
+    simp_rw [Fin.foldl_succ_last]
+    exact (hf (Fin.last k)).comp
+      (measurable_id.prodMk (measurable_fin_foldl (fun j ↦ hf j.castSucc) hinit))
+
+/-- Measurability of `stochasticTrajectoryRollout` at every physical step `n_t : ℕ`. -/
+theorem measurable_stochasticTrajectoryRollout {N_τ : ℕ} (M_h : Matrix (Fin m) (Fin d) ℝ)
+    {step : ℝ → ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    (hstep : ∀ Δτ τ, Measurable (fun q : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d) ×
+      EuclideanSpace ℝ (Fin d) ↦ step Δτ τ q.1 q.2.1 q.2.2))
+    {ΔW : ℕ → Fin N_τ → Ω → EuclideanSpace ℝ (Fin d)} (hΔW : ∀ n_t j, Measurable (ΔW n_t j))
+    {u₀ : Ω → EuclideanSpace ℝ (Fin d)} (hu₀ : Measurable u₀) (n_t : ℕ) :
+    Measurable (stochasticTrajectoryRollout M_h step ΔW u₀ n_t) := by
+  induction n_t with
+  | zero => exact hu₀
+  | succ n ih =>
+    refine (discreteDivFreeSubspace M_h).starProjection.continuous.measurable.comp ?_
+    refine measurable_fin_foldl (f := fun ω j x ↦
+      step (1 / (N_τ : ℝ)) ((j : ℝ) * (1 / (N_τ : ℝ))) (ΔW n j ω) x
+        (stochasticTrajectoryRollout M_h step ΔW u₀ n ω)) (fun j ↦ ?_) ih
+    exact (hstep (1 / (N_τ : ℝ)) ((j : ℝ) * (1 / (N_τ : ℝ)))).comp
+      (((hΔW n j).comp measurable_fst).prodMk
+        (measurable_snd.prodMk (ih.comp measurable_fst)))
+
+/-- Pre-Brownian `wienerStepIncrements` are square-integrable (`MemLp · 2 P`). -/
+theorem memLp_wienerStepIncrements {P : Measure Ω} (N_τ : ℕ)
+    {W : ℕ → Fin d → ℝ≥0 → Ω → ℝ} (hW : ∀ n_t i, IsPreBrownianReal (W n_t i) P)
+    (n_t : ℕ) (j : Fin N_τ) :
+    MemLp (wienerStepIncrements N_τ W n_t j) 2 P :=
+  (memLp_euclideanWiener (hW n_t) _).sub (memLp_euclideanWiener (hW n_t) _)
+
+/-- Pre-Brownian `wienerStepIncrements` have zero Bochner expectation. -/
+theorem integral_wienerStepIncrements {P : Measure Ω} (N_τ : ℕ)
+    {W : ℕ → Fin d → ℝ≥0 → Ω → ℝ} (hW : ∀ n_t i, IsPreBrownianReal (W n_t i) P)
+    (n_t : ℕ) (j : Fin N_τ) :
+    ∫ ω, wienerStepIncrements N_τ W n_t j ω ∂P = 0 := by
+  cases d with
+  | zero =>
+    simp [show wienerStepIncrements N_τ W n_t j = 0 from funext fun _ ↦ Subsingleton.elim _ _]
+  | succ _ =>
+    have := ((hW n_t 0).hasLaw_eval 0).isProbabilityMeasure
+    rw [show wienerStepIncrements N_τ W n_t j = fun ω ↦
+        euclideanWiener (W n_t) ((((j : ℕ) + 1 : ℝ) / (N_τ : ℝ))).toNNReal ω -
+          euclideanWiener (W n_t) (((j : ℕ) : ℝ) / (N_τ : ℝ)).toNNReal ω from rfl,
+      integral_sub ((memLp_euclideanWiener (hW n_t) _).integrable one_le_two)
+        ((memLp_euclideanWiener (hW n_t) _).integrable one_le_two),
+      integral_euclideanWiener (hW n_t), integral_euclideanWiener (hW n_t), sub_zero]
+end MeasurableRollout
+
+/-- Concrete non-vacuity witness for Algorithm 3 with `heunSDEStep`, `linearNoiseSchedule`, and
+`twoCellStaggeredDivMatrix` (`N_τ = 2`) over a non-singleton sample space `Bool`: starting from
+non-zero divergence-free `u₀ = (1, 1, 1)`, the 2-step Heun iterate acquires non-zero discrete
+divergence, distinct noise samples `true` and `false` yield distinct projected rollout states at
+`n_t = 1`, and the projected rollout state is non-zero and discretely divergence-free for every
+`(n_t, ω)`. -/
+theorem exists_heun_stochasticTrajectoryRollout_witness :
+    ∃ (b : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ → EuclideanSpace ℝ (Fin 3))
+      (ΔW : ℕ → Fin 2 → Bool → EuclideanSpace ℝ (Fin 3))
+      (u₀ : Bool → EuclideanSpace ℝ (Fin 3)),
+      (∀ ω, u₀ ω ≠ 0) ∧
+      (∀ ω, twoCellStaggeredDivMatrix *ᵥ (u₀ ω).ofLp = 0) ∧
+      twoCellStaggeredDivMatrix *ᵥ (Fin.foldl 2 (fun x j ↦
+        heunSDEStep b linearNoiseSchedule (1 / 2) ((j : ℝ) * (1 / 2)) (ΔW 0 j true) x (u₀ true))
+        (u₀ true)).ofLp ≠ 0 ∧
+      stochasticTrajectoryRollout twoCellStaggeredDivMatrix (heunSDEStep b linearNoiseSchedule)
+        ΔW u₀ 1 true ≠
+      stochasticTrajectoryRollout twoCellStaggeredDivMatrix (heunSDEStep b linearNoiseSchedule)
+        ΔW u₀ 1 false ∧
+      stochasticTrajectoryRollout twoCellStaggeredDivMatrix (heunSDEStep b linearNoiseSchedule)
+        ΔW u₀ 1 true ≠ 0 ∧
+      ∀ n_t ω, twoCellStaggeredDivMatrix *ᵥ (stochasticTrajectoryRollout twoCellStaggeredDivMatrix
+        (heunSDEStep b linearNoiseSchedule) ΔW u₀ n_t ω).ofLp = 0 := by
+  let b : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ → EuclideanSpace ℝ (Fin 3) :=
+    fun _ _ _ ↦ WithLp.toLp 2 ![1, 0, 0]
+  let ΔW : ℕ → Fin 2 → Bool → EuclideanSpace ℝ (Fin 3) :=
+    fun _ _ ω ↦ if ω then WithLp.toLp 2 ![0, 1, 0] else WithLp.toLp 2 ![0, -1, 0]
+  let u₀ : Bool → EuclideanSpace ℝ (Fin 3) := fun _ ↦ WithLp.toLp 2 ![1, 1, 1]
+  have hu0_ne : ∀ ω, u₀ ω ≠ 0 := fun _ h ↦ by
+    have h0 := congrArg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v.ofLp 0) h
+    norm_num [u₀] at h0
+  have hu0_div : ∀ ω, twoCellStaggeredDivMatrix *ᵥ (u₀ ω).ofLp = 0 := fun _ ↦ by
+    ext i
+    fin_cases i <;>
+      simp [twoCellStaggeredDivMatrix, u₀, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
+  let xPreTrue : EuclideanSpace ℝ (Fin 3) := Fin.foldl 2 (fun x j ↦
+    heunSDEStep b linearNoiseSchedule (1 / 2) ((j : ℝ) * (1 / 2)) (ΔW 0 j true) x (u₀ true))
+    (u₀ true)
+  let xPreFalse : EuclideanSpace ℝ (Fin 3) := Fin.foldl 2 (fun x j ↦
+    heunSDEStep b linearNoiseSchedule (1 / 2) ((j : ℝ) * (1 / 2)) (ΔW 0 j false) x (u₀ false))
+    (u₀ false)
+  have hxPreTrue_eq : xPreTrue = WithLp.toLp 2 ![2, 11 / 10, 1] := by
+    ext i
+    simp only [xPreTrue, Fin.foldl_succ_last, Fin.foldl_zero, Fin.val_castSucc,
+      Nat.cast_zero, zero_mul, Fin.val_last, Nat.cast_one, one_mul, heunSDEStep, b, ΔW, u₀,
+      linearNoiseSchedule_def, ↓reduceIte]
+    fin_cases i <;> norm_num
+  have hxPreFalse_eq : xPreFalse = WithLp.toLp 2 ![2, 9 / 10, 1] := by
+    ext i
+    simp only [xPreFalse, Fin.foldl_succ_last, Fin.foldl_zero, Fin.val_castSucc,
+      Nat.cast_zero, zero_mul, Fin.val_last, Nat.cast_one, one_mul, heunSDEStep, b, ΔW, u₀,
+      linearNoiseSchedule_def, Bool.false_eq_true, ↓reduceIte]
+    fin_cases i <;> norm_num
+  have hPre_div : twoCellStaggeredDivMatrix *ᵥ xPreTrue.ofLp ≠ 0 := by
+    intro h
+    have h0 := congrFun h 0
+    rw [hxPreTrue_eq] at h0
+    simp [twoCellStaggeredDivMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_three] at h0
+    norm_num at h0
+  have hdiff_ne : stochasticTrajectoryRollout twoCellStaggeredDivMatrix
+      (heunSDEStep b linearNoiseSchedule) ΔW u₀ 1 true ≠
+    stochasticTrajectoryRollout twoCellStaggeredDivMatrix
+      (heunSDEStep b linearNoiseSchedule) ΔW u₀ 1 false := by
+    intro heq
+    have hmem : u₀ true ∈ discreteDivFreeSubspace twoCellStaggeredDivMatrix :=
+      mem_discreteDivFreeSubspace_iff.mpr (hu0_div true)
+    have hproj : (discreteDivFreeSubspace twoCellStaggeredDivMatrix).starProjection
+        (xPreTrue - xPreFalse) = 0 := by
+      rw [map_sub, sub_eq_zero]
+      simpa [stochasticTrajectoryRollout_succ, xPreTrue, xPreFalse] using heq
+    have horth := Submodule.starProjection_inner_eq_zero (xPreTrue - xPreFalse) (u₀ true) hmem
+    rw [hproj, sub_zero, hxPreTrue_eq, hxPreFalse_eq, PiLp.inner_apply, Fin.sum_univ_three] at horth
+    simp [u₀] at horth
+    norm_num at horth
+  have h1_ne : stochasticTrajectoryRollout twoCellStaggeredDivMatrix
+      (heunSDEStep b linearNoiseSchedule) ΔW u₀ 1 true ≠ 0 := by
+    intro h1
+    have hmem : u₀ true ∈ discreteDivFreeSubspace twoCellStaggeredDivMatrix :=
+      mem_discreteDivFreeSubspace_iff.mpr (hu0_div true)
+    have hproj :
+        (discreteDivFreeSubspace twoCellStaggeredDivMatrix).starProjection xPreTrue = 0 := by
+      simpa [stochasticTrajectoryRollout_succ, xPreTrue] using h1
+    have horth := Submodule.starProjection_inner_eq_zero xPreTrue (u₀ true) hmem
+    rw [hproj, sub_zero, hxPreTrue_eq, PiLp.inner_apply, Fin.sum_univ_three] at horth
+    simp [u₀] at horth
+    norm_num at horth
+  exact ⟨b, ΔW, u₀, hu0_ne, hu0_div, hPre_div, hdiff_ne, h1_ne,
+    fun n_t ω ↦ mulVec_stochasticTrajectoryRollout twoCellStaggeredDivMatrix
+      (heunSDEStep b linearNoiseSchedule) ΔW hu0_div n_t ω⟩
+
+end StochasticIntegratorsAndRollout
 end GenerativeStepAndRollout
 
 /-! ### 4. Appendix C Trajectory and Distributional Evaluation Metrics -/
@@ -504,6 +859,7 @@ section EvaluationMetrics
 variable {d : ℕ}
 
 /-- Trajectory MSE `(1 / (N_T * N_x)) * ∑_{n=1}^{N_T} ‖uTrue^n - uGen^n‖₂²` (Appendix C). -/
+@[nolint defsWithUnderscore]
 def trajectoryMSE {N_T : ℕ} (N_x : ℕ) (uTrue uGen : Fin N_T → EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 / ((N_T : ℝ) * (N_x : ℝ))) * ∑ n : Fin N_T, ‖uTrue n - uGen n‖ ^ 2
 theorem trajectoryMSE_def {N_T : ℕ} (N_x : ℕ) (uTrue uGen : Fin N_T → EuclideanSpace ℝ (Fin d)) :
@@ -526,7 +882,12 @@ theorem trajectoryMSE_eq_zero_iff {N_T N_x : ℕ} (hNT : 0 < N_T) (hNx : 0 < N_x
   simp only [Finset.mem_univ, forall_true_left, sq_eq_zero_iff, norm_eq_zero, sub_eq_zero]
   exact funext_iff.symm
 
-/-- Grid-scaled kinetic energy `E(u) = (1 / (2 h²)) ‖u‖₂²` (`appendix_metrics_and_qoi.tex`). -/
+/-- Grid-scaled kinetic energy `E(u) = (1 / (2 h²)) ‖u‖₂²` matching the literal formula in
+Appendix C (`sections/appendix_metrics_and_qoi.tex`, lines 7–11), where `h` denotes the stated
+equidistant spatial grid size (see `README.md ## Formalization Notes` on constant `h⁴` scaling
+relative to cell-area quadrature `(h² / 2) ‖u‖₂²`, as noted in `sections/methodology.tex:35` and
+`sections/appendix_NS.tex:47`). -/
+@[nolint defsWithUnderscore]
 def gridKineticEnergy (h : ℝ) (u : EuclideanSpace ℝ (Fin d)) : ℝ := (1 / (2 * h ^ 2)) * ‖u‖ ^ 2
 theorem gridKineticEnergy_def (h : ℝ) (u : EuclideanSpace ℝ (Fin d)) :
     gridKineticEnergy h u = (1 / (2 * h ^ 2)) * ‖u‖ ^ 2 := by rfl
@@ -541,6 +902,14 @@ theorem gridKineticEnergy_eq_zero_iff {h : ℝ} (hh : h ≠ 0) {u : EuclideanSpa
   have hs : (1 / (2 * h ^ 2)) ≠ 0 := one_div_ne_zero (mul_ne_zero two_ne_zero (pow_ne_zero 2 hh))
   rw [gridKineticEnergy, mul_eq_zero, or_iff_right hs, sq_eq_zero_iff, norm_eq_zero]
 
+/-- For `h ≠ 0`, `gridKineticEnergy h u` differs from 2D cell-area quadrature `(h² / 2) ‖u‖₂²`
+by the constant positive factor `1 / h⁴`. -/
+theorem gridKineticEnergy_eq_inv_pow_four_mul_quadrature {h : ℝ} (hh : h ≠ 0)
+    (u : EuclideanSpace ℝ (Fin d)) :
+    gridKineticEnergy h u = (1 / h ^ 4) * ((h ^ 2 / 2 : ℝ) * ‖u‖ ^ 2) := by
+  rw [gridKineticEnergy_def]
+  field_simp
+
 /-- Discrete Poisson projection never increases `gridKineticEnergy`. -/
 theorem gridKineticEnergy_starProjection_le {m : ℕ} (h : ℝ) (M_h : Matrix (Fin m) (Fin d) ℝ)
     (u : EuclideanSpace ℝ (Fin d)) :
@@ -548,6 +917,7 @@ theorem gridKineticEnergy_starProjection_le {m : ℕ} (h : ℝ) (M_h : Matrix (F
   mul_le_mul_of_nonneg_left (norm_sq_starProjection_le M_h u) (one_div_nonneg.mpr (by positivity))
 
 /-- Stepwise `ℓ¹` rate of change `RoC = ‖(uCurr - uPrev) / Δt‖₁` (Appendix C). -/
+@[nolint defsWithUnderscore]
 def rateOfChange (Δt : ℝ) (uPrev uCurr : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i : Fin d, |((uCurr - uPrev).ofLp i) / Δt|
 theorem rateOfChange_def (Δt : ℝ) (uPrev uCurr : EuclideanSpace ℝ (Fin d)) :
@@ -585,6 +955,7 @@ section DistributionalAndCorrelation
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- Pushforward law of total grid-scaled kinetic energy `ω ↦ E(U(ω))` on `ℝ` (Appendix C). -/
+@[nolint defsWithUnderscore]
 def energyLaw (P : Measure Ω) (h : ℝ) (U : Ω → EuclideanSpace ℝ (Fin d)) : Measure ℝ :=
   P.map (fun ω ↦ gridKineticEnergy h (U ω))
 theorem energyLaw_def (P : Measure Ω) (h : ℝ) (U : Ω → EuclideanSpace ℝ (Fin d)) :
@@ -592,6 +963,7 @@ theorem energyLaw_def (P : Measure Ω) (h : ℝ) (U : Ω → EuclideanSpace ℝ 
 
 /-- Extended Wasserstein-1 distance `W₁(energyLaw P h U, energyLaw P h V)` via
 `TauCeti.wassersteinEDist 1` (`sections/appendix_metrics_and_qoi.tex`, lines 19–23). -/
+@[nolint defsWithUnderscore]
 def energyWasserstein1EDist (P : Measure Ω) (h : ℝ)
     (U V : Ω → EuclideanSpace ℝ (Fin d)) : ℝ≥0∞ :=
   TauCeti.wassersteinEDist 1 (energyLaw P h U) (energyLaw P h V)
@@ -633,6 +1005,7 @@ theorem energyWasserstein1EDist_eq_zero_iff {P : Measure Ω} [IsFiniteMeasure P]
   rw [energyWasserstein1EDist_def, energyLaw_def, energyLaw_def]
   exact TauCeti.wassersteinEDist_eq_zero_iff one_ne_zero ENNReal.one_ne_top _ _
 /-- Time-indexed Pearson correlation trajectory via `ProbabilityTheory.pearsonCorr`. -/
+@[nolint defsWithUnderscore]
 def trajectoryPearsonCorr (μ : Measure Ω) (uTrue uGen : ℝ → Ω → ℝ) (t : ℝ) : ℝ :=
   ProbabilityTheory.pearsonCorr (uTrue t) (uGen t) μ
 theorem trajectoryPearsonCorr_def (μ : Measure Ω) (uTrue uGen : ℝ → Ω → ℝ) (t : ℝ) :
@@ -652,9 +1025,11 @@ theorem trajectoryPearsonCorr_zero_eq_one_and_mem_Icc {μ : Measure Ω} [IsFinit
    ProbabilityTheory.pearsonCorr_mem_Icc hT hG⟩
 end DistributionalAndCorrelation
 /-- Reported correlation-drop threshold `0.8 = 4 / 5` (`appendix_metrics_and_qoi.tex`, line 27). -/
+@[nolint defsWithUnderscore]
 def corrDropThreshold : ℝ := 4 / 5
 theorem corrDropThreshold_def : corrDropThreshold = 4 / 5 := by rfl
 /-- Horizon predicate asserting `corr ≥ ρMin` throughout `[0, T]` (Appendix C, line 27). -/
+@[nolint defsWithUnderscore]
 def maintainsCorrAbove (ρMin : ℝ) (corr : ℝ → ℝ) (T : ℝ) : Prop := ∀ t ∈ Set.Icc 0 T, ρMin ≤ corr t
 theorem maintainsCorrAbove_def (ρMin : ℝ) (corr : ℝ → ℝ) (T : ℝ) :
     maintainsCorrAbove ρMin corr T = (∀ t ∈ Set.Icc 0 T, ρMin ≤ corr t) := by rfl
@@ -671,6 +1046,7 @@ theorem exists_corr_drop_crossing {ρMin T : ℝ} {corr : ℝ → ℝ} (hT0 : 0 
 
 /-- Empirical kinetic-energy distribution `(1 / N_T) ∑_{n=1}^{N_T} δ_{E(u^n)}` on `ℝ`
 (`sections/appendix_metrics_and_qoi.tex`, lines 19–23). -/
+@[nolint defsWithUnderscore]
 def empiricalEnergyLaw {N_T : ℕ} (h : ℝ) (u : Fin N_T → EuclideanSpace ℝ (Fin d)) : Measure ℝ :=
   (TauCeti.Probability.empiricalFiniteMeasure (fun n : Fin N_T ↦ gridKineticEnergy h (u n)) :
     Measure ℝ)
@@ -694,6 +1070,7 @@ theorem empiricalEnergyLaw_eq_energyLaw {N_T : ℕ} (h : ℝ)
 
 /-- Empirical trajectory kinetic-energy Wasserstein-1 distance
 `W₁(empiricalEnergyLaw h uTrue, empiricalEnergyLaw h uGen)` (`appendix_metrics_and_qoi.tex`). -/
+@[nolint defsWithUnderscore]
 def empiricalEnergyWasserstein1EDist {N_T : ℕ} (h : ℝ)
     (uTrue uGen : Fin N_T → EuclideanSpace ℝ (Fin d)) : ℝ≥0∞ :=
   TauCeti.wassersteinEDist 1 (empiricalEnergyLaw h uTrue) (empiricalEnergyLaw h uGen)

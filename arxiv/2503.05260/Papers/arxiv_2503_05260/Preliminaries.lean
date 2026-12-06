@@ -74,6 +74,7 @@ section PartitionMatroid
 variable {V ι : Type*}
 
 /-- The color class `{v | col v = i}` for a coloring `col : V → ι`. -/
+@[nolint defsWithUnderscore]
 def colorBlock (col : V → ι) (i : ι) : Set V :=
   {v | col v = i}
 
@@ -87,6 +88,7 @@ theorem pairwise_disjoint_colorBlock (col : V → ι) :
 
 /-- The partition matroid on ground set `E` induced by coloring `col : V → ι` and per-color
 capacities `cap : ι → ℕ`, built directly on `PaperLib`'s `Matroid.partitionMatroid`. -/
+@[nolint defsWithUnderscore]
 def fairMatroid (E : Set V) (col : V → ι) (cap : ι → ℕ) : Matroid V :=
   Matroid.partitionMatroid E (colorBlock col) cap (pairwise_disjoint_colorBlock col)
 
@@ -106,6 +108,7 @@ theorem fairMatroid_indep_iff {E : Set V} {col : V → ι} {cap : ι → ℕ} {I
 
 /-- A finite subset `C ⊆ W` is a feasible fair center solution for `(W, col, cap)` if it is
 independent in `fairMatroid (W : Set V) col cap`. -/
+@[nolint defsWithUnderscore]
 def IsFairSolution (W : Finset V) (col : V → ι) (cap : ι → ℕ) (C : Finset V) : Prop :=
   (fairMatroid (W : Set V) col cap).Indep (C : Set V)
 
@@ -267,6 +270,7 @@ variable {V ι : Type*}
 /-- The clustering radius `r_C(W) = max_{p ∈ W} d(p, C)` in `WithTop ℝ`, reusing
 `Cslib.Algorithms.Lean.KCenter.centerDist`. Equals `⊤` when `W` is nonempty and `C = ∅`, and `0`
 when `W = ∅`. -/
+@[nolint defsWithUnderscore]
 noncomputable def clusterRadius (d : V → V → ℝ) (W C : Finset V) : WithTop ℝ :=
   if hW : W.Nonempty then W.sup' hW (centerDist d C) else (0 : ℝ)
 
@@ -317,6 +321,7 @@ theorem clusterRadius_univ_eq_radius [Fintype V] [Nonempty V] (d : V → V → �
 
 /-- Optimal fair center radius `OPT_W` in `WithTop ℝ`, minimized over all feasible fair center
 solutions `C ⊆ W`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optFairRadius (d : V → V → ℝ) (W : Finset V) (col : V → ι)
     (cap : ι → ℕ) : WithTop ℝ := by
   classical
@@ -364,6 +369,7 @@ theorem optFairRadius_lt_top {d : V → V → ℝ} {W : Finset V} {col : V → �
 
 /-- Real-valued optimal fair center radius `OPT_W : ℝ` (equals `(optFairRadius ...).untop` whenever
 `W` is nonempty and `∀ i, 0 < cap i`). -/
+@[nolint defsWithUnderscore]
 noncomputable def optFairRadiusReal (d : V → V → ℝ) (W : Finset V) (col : V → ι)
     (cap : ι → ℕ) : ℝ :=
   (optFairRadius d W col cap).untopD 0
@@ -449,6 +455,7 @@ variable {X : Type*} [PseudoMetricSpace X]
 
 /-- A finite subset `W` has doubling dimension at most `D ≥ 0` if every closed ball `B_W(x, r)`
 (`x ∈ W`, `r > 0`) is covered by at most `2 ^ D` closed balls of radius `r / 2` centered in `W`. -/
+@[nolint defsWithUnderscore]
 def HasDoublingDim (W : Finset X) (D : ℝ) : Prop :=
   0 ≤ D ∧ ∀ x ∈ W, ∀ r : ℝ, 0 < r →
     ∃ C : Finset X, C ⊆ W ∧ (C.card : ℝ) ≤ (2 : ℝ) ^ D ∧
@@ -482,6 +489,7 @@ theorem exists_hasDoublingDim (W : Finset X) : ∃ D : ℝ, HasDoublingDim W D :
 
 /-- The doubling dimension `D_W` of a finite metric subset `W`, defined as the infimum of all
 valid `D ≥ 0` satisfying `HasDoublingDim W D`. -/
+@[nolint defsWithUnderscore]
 noncomputable def doublingDim (W : Finset X) : ℝ :=
   sInf {D : ℝ | HasDoublingDim W D}
 
@@ -637,6 +645,7 @@ section SlidingWindow
 
 /-- The sliding window `W_t` of size `n` at discrete time `t`, represented as the `Finset` of
 active arrival timestamps `{s | t - n < s ∧ s ≤ t}`. -/
+@[nolint defsWithUnderscore]
 def window (n t : ℕ) : Finset ℕ :=
   Finset.Ioc (t - n) t
 
@@ -665,7 +674,7 @@ theorem window_nonempty {n t : ℕ} (hn : 0 < n) (ht : 0 < t) : (window n t).Non
 
 /-- The point expiring when arrival `t + 1` occurs (equals `0`, which is never in `window n t`,
 when `t + 1 ≤ n`). -/
-@[expose] def expiredPoint (n t : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] def expiredPoint (n t : ℕ) : ℕ :=
   t - n
 
 /-- No stream point expires while `t ≤ n`. -/
@@ -701,6 +710,7 @@ theorem mem_window_of_mem_window_succ {n t q : ℕ} (hq : q ∈ window n (t + 1)
   omega
 
 /-- Time-To-Live `TTL_t(s) = max(0, n - (t - s))` for an arrival `s ≤ t`. -/
+@[nolint defsWithUnderscore]
 def ttl (n t s : ℕ) : ℕ :=
   if s ≤ t then n - (t - s) else 0
 
@@ -729,14 +739,17 @@ end SlidingWindow
 section GuessGrid
 
 /-- Minimum exponent `⌊log_{1+β}(d_min)⌋` in the geometric guess grid `Γ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minExp (dmin β : ℝ) : ℤ :=
   ⌊Real.log dmin / Real.log (1 + β)⌋
 
 /-- Maximum exponent `⌈log_{1+β}(d_max)⌉` in the geometric guess grid `Γ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxExp (dmax β : ℝ) : ℤ :=
   ⌈Real.log dmax / Real.log (1 + β)⌉
 
 /-- The finite set of integer exponents indexing the geometric guess grid `Γ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def guessExponents (dmin dmax β : ℝ) : Finset ℤ :=
   Finset.Icc (minExp dmin β) (maxExp dmax β)
 
@@ -746,6 +759,7 @@ theorem mem_guessExponents_iff {dmin dmax β : ℝ} {i : ℤ} :
   Finset.mem_Icc
 
 /-- The geometric guess value `(1 + β) ^ i` for `i : ℤ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def guessVal (β : ℝ) (i : ℤ) : ℝ :=
   (1 + β) ^ i
 

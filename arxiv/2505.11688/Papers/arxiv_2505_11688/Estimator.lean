@@ -61,23 +61,24 @@ residual minimization (`arXiv:2505.11688v3`):
 ## Source correspondence
 
 In `example_paper.tex` (`arXiv:2505.11688v3`):
-* `\eqref{argmin}` — `l2EstimatorObj`, `IsL2Estimator`, `exists_isL2Estimator`.
-* `Theorem \ref{suffaux}` and `\eqref{auxsuff1}` — `signedMarginSum_eq_clean_sub_corrupted`,
+* `Eq. (12)` (`l2EstimatorObj` objective in Section 2) — `l2EstimatorObj`, `IsL2Estimator`,
+  `exists_isL2Estimator`.
+* `Theorem 3.3` — `signedMarginSum_eq_clean_sub_corrupted`,
   `isL2Estimator_unique_of_clean_gt_corrupted`.
-* `Theorem \ref{sufff}`, `\eqref{auxsuff}`, and `\eqref{homogen}` — `signedIndicator`,
-  `signedMarginSum`, `signedMarginSum_le_sum_norm_add_sub`,
+* `Theorem D.1`, `Eq. (32)`, and triangle-inequality margin bound in `Theorem D.1` —
+  `signedIndicator`, `signedMarginSum`, `signedMarginSum_le_sum_norm_add_sub`,
   `isL2Estimator_unique_of_signedMarginSum_pos`.
-* `\eqref{normsphi}` and `\eqref{lambdamin}` — `colEuclidean`,
+* Basis-map column-norm and minimum-eigenvalue bounds in `Lemma D.3` — `colEuclidean`,
   `toEuclideanLin_eq_sum_smul_colEuclidean`, `sum_norm_colEuclidean_le_sqrt_mul_frobenius`,
   `norm_toEuclideanLin_le_frobenius`, `norm_toEuclideanLin_sq_eq_trace`,
   `mul_frobenius_sq_le_trace_of_posSemidef_sub`.
-* `Lemma \ref{covering}` and net discretization in `Theorem \ref{b9}` — `frobeniusSphere`,
+* `Lemma D.7` and net discretization in `Theorem D.8` — `frobeniusSphere`,
   `exists_finset_isCover_frobeniusSphere`, `abs_signedMarginSum_sub_le`,
   `forall_frobeniusSphere_signedMarginSum_ge_of_isCover`.
-* `\eqref{midmid}`, `\eqref{almost}`, and deterministic error bound in `Theorem \ref{main2}` —
+* `Eq. (17)`, `Eq. (73)`, and deterministic error bound in `Theorem D.10` —
   `sum_norm_add_sub_le_two_mul_residuals`,
   `frobenius_sub_le_of_isL2Estimator_of_signedMarginSum_ge`.
-* `Remark \ref{12infty}` — `sum_abs_le_sqrt_mul_norm`, `div_sqrt_le_sup_abs`, `onesEuclidean`,
+* `Remark 3.4` — `sum_abs_le_sqrt_mul_norm`, `div_sqrt_le_sup_abs`, `onesEuclidean`,
   `sum_abs_onesEuclidean_eq_sqrt_mul_norm`, `div_sqrt_onesEuclidean_eq_sup_abs`.
 -/
 

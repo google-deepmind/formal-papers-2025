@@ -52,6 +52,7 @@ open scoped InnerProductSpace Matrix
 section SyndromeRecovery813
 
 /-- Table II syndrome rows for single-qubit `X_j` errors (`j : Fin 8`). -/
+@[nolint defsWithUnderscore]
 def tableIISyndromeX (j : Fin 8) : Fin 7 → ZMod 2 :=
   match j with
   | 0 => ![1, 0, 0, 1, 0, 0, 0]
@@ -64,6 +65,7 @@ def tableIISyndromeX (j : Fin 8) : Fin 7 → ZMod 2 :=
   | 7 => ![0, 0, 0, 0, 0, 0, 1]
 
 /-- Table II syndrome rows for single-qubit `Y_j` errors (`j : Fin 8`). -/
+@[nolint defsWithUnderscore]
 def tableIISyndromeY (j : Fin 8) : Fin 7 → ZMod 2 :=
   match j with
   | 0 => ![1, 1, 1, 1, 0, 0, 0]
@@ -76,6 +78,7 @@ def tableIISyndromeY (j : Fin 8) : Fin 7 → ZMod 2 :=
   | 7 => ![1, 0, 0, 0, 0, 0, 1]
 
 /-- Table II syndrome rows for single-qubit `Z_j` errors (`j : Fin 8`). -/
+@[nolint defsWithUnderscore]
 def tableIISyndromeZ (j : Fin 8) : Fin 7 → ZMod 2 :=
   match j with
   | 0 => ![0, 1, 1, 0, 0, 0, 0]
@@ -248,6 +251,7 @@ theorem tableII_distinctness_and_degeneracy :
     exact Subgroup.subset_closure ⟨Fin.natAdd 3 q, rfl⟩
 
 /-- Table II lookup recovery operator `recoverOp813 : (Fin 7 → ZMod 2) → pauliQubitGroup 8`. -/
+@[nolint defsWithUnderscore]
 noncomputable def recoverOp813 (s : Fin 7 → ZMod 2) : pauliQubitGroup 8 :=
   if hX : ∃ j : Fin 8, s = tableIISyndromeX j then
     let j := hX.choose

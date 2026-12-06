@@ -18,22 +18,25 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Ditzian-Totik Weighted Convergence Rate (Theorem 3.3)
 
-This module formalizes Theorem 3.3 (`\label{thm3.4}`, lines 263-314 of `arXiv:2503.02243v1`),
-proving the quantitative weighted convergence rate for the Boas-Buck-Durrmeyer operators
+This module formalizes Theorem 3.3 (lines 263-314 of `arXiv:2503.02243v1`), proving the
+quantitative weighted convergence rate for the Boas-Buck-Durrmeyer operators
 $\tilde{\mathcal{B}}_n$ in terms of the Ditzian-Totik modulus of smoothness
 $\varpi_{\chi^\gamma}(f, \delta)$ via Hölder weight-integral estimates and Peetre's
-$K$-functional. All results are proved under standard Lean axioms.
+$K$-functional, together with `erratum_theorem3_3_at_zero` witnessing why $0 < x$ is
+mathematically necessary for $\gamma < 1$. All results are proved under standard Lean axioms.
 
 ## Main declarations
 
 * `Papers.arxiv_2503_02243.abs_boasBuckDurrmeyerOp_sub_le_ditzianTotikModulus`: weighted
   convergence rate $|\tilde{\mathcal{B}}_n(f; x) - f(x)| \le
   D\,\varpi_{\chi^\gamma}(f, \chi^{1 - \gamma}(x) / \sqrt{n})$ (Theorem 3.3).
+* `Papers.arxiv_2503_02243.erratum_theorem3_3_at_zero`: formal witness on
+  `canonicalBoasBuckSetup` showing the bound fails at $x = 0$ when $0 \le \gamma < 1$.
 
 ## Source correspondence
 
-* Section 3, Theorem 3.3 (`\label{thm3.4}`, lines 263-314):
-  `abs_boasBuckDurrmeyerOp_sub_le_ditzianTotikModulus`.
+* Section 3, Theorem 3.3 (lines 246-314):
+  `abs_boasBuckDurrmeyerOp_sub_le_ditzianTotikModulus`, `erratum_theorem3_3_at_zero`.
 -/
 
 public section
@@ -372,48 +375,52 @@ private lemma eventually_boasBuckDurrmeyerOp_one_add_rpow_le (B : BoasBuckSetup)
 
 /-! ### Ditzian-Totik Convergence Rate Theorem 3.3 -/
 
-/-- Ditzian-Totik weighted convergence rate (Theorem 3.3, `\label{thm3.4}` of
-`arXiv:2503.02243v1`): for every bounded continuous function $f$ on $[0, \infty)$,
-$0 \le \gamma \le 1$, `HasCentralMomentLimits B l₁ l₂ M`, and $x > 0$, there exist $D > 0$ and
-$N_0 \in \mathbb{N}$ such that for all $n \ge N_0$,
+/-- Ditzian-Totik weighted convergence rate (Theorem 3.3 of `arXiv:2503.02243v1`): given
+`HasCentralMomentLimits B l₁ l₂ M`, there exists `D > 0` (depending only on `B` and `M`) such
+that for every `0 ≤ γ ≤ 1` and `x > 0`, there exists `N₀ : ℕ` (depending on `B, h, γ, x`) such
+that for every bounded continuous function `f` on `[0, ∞)` and all `n ≥ N₀`,
 $$|\tilde{\mathcal{B}}_n(f; x) - f(x)| \le
   D\,\varpi_{\chi^\gamma}\!\left(f, \frac{\chi^{1 - \gamma}(x)}{\sqrt{n}}\right).$$ -/
 theorem abs_boasBuckDurrmeyerOp_sub_le_ditzianTotikModulus (B : BoasBuckSetup)
-    {l₁ l₂ : ℝ → ℝ} {M : ℝ} (h : HasCentralMomentLimits B l₁ l₂ M)
-    {γ : ℝ} (hγ0 : 0 ≤ γ) (hγ1 : γ ≤ 1)
-    {f : ℝ → ℝ} (hf_cont : ContinuousOn f (Ici 0))
-    (hf_bdd : Bornology.IsBounded (f '' Ici 0))
-    {x : ℝ} (hx : 0 < x) :
-    ∃ D > 0, ∃ N₀ : ℕ, ∀ n : ℕ, N₀ ≤ n →
-      |boasBuckDurrmeyerOp B n f x - f x| ≤
-        D * ditzianTotikModulus γ f (ditzianWeight (1 - γ) x / Real.sqrt (n : ℝ)) := by
-  obtain ⟨C₂, hC₂, hq_bound⟩ := exists_quad_bound_boasBuckDurrmeyerOp_central_two B h hx.le
-  obtain ⟨N₁, hN₁⟩ := eventually_boasBuckDurrmeyerOp_one_add_rpow_le B h hγ0 hγ1 hx
-  set M₁ : ℝ := C₂ * (x ^ 2 + x + 1) / (x * (1 + x))
-  have hM₁ : 0 < M₁ := by positivity
-  set C₀ : ℝ := max 2 ((2 : ℝ) ^ γ * (1 + Real.sqrt 2) * Real.sqrt M₁)
+    {l₁ l₂ : ℝ → ℝ} {M : ℝ} (h : HasCentralMomentLimits B l₁ l₂ M) :
+    ∃ D > 0, ∀ {γ : ℝ}, 0 ≤ γ → γ ≤ 1 → ∀ {x : ℝ}, 0 < x →
+      ∃ N₀ : ℕ, ∀ {f : ℝ → ℝ}, ContinuousOn f (Ici 0) →
+        Bornology.IsBounded (f '' Ici 0) → ∀ n : ℕ, N₀ ≤ n →
+          |boasBuckDurrmeyerOp B n f x - f x| ≤
+            D * ditzianTotikModulus γ f (ditzianWeight (1 - γ) x / Real.sqrt (n : ℝ)) := by
+  set M₁ : ℝ := max M (2 + iteratedDeriv 2 B.U 1) + 1
+  have hM₁ : 0 < M₁ := by
+    have := h.M_pos
+    have := h.U_second_deriv_nonneg
+    positivity
+  set C₀ : ℝ := max 2 (2 * (1 + Real.sqrt 2) * Real.sqrt M₁)
   have hC₀ : 0 < C₀ := lt_of_lt_of_le zero_lt_two (le_max_left _ _)
-  refine ⟨8 * C₀, by positivity, max N₁ 2, fun n hn ↦ ?_⟩
+  refine ⟨8 * C₀, by positivity, ?_⟩
+  intro γ hγ0 hγ1 x hx
+  obtain ⟨N₁, hN₁⟩ := eventually_boasBuckDurrmeyerOp_one_add_rpow_le B h hγ0 hγ1 hx
+  obtain ⟨N₂, hN₂⟩ := eventually_atTop.mp
+    (eventually_boasBuckDurrmeyerOp_central_two_le_mul_one_add B h hx)
+  refine ⟨max (max N₁ N₂) 2, ?_⟩
+  intro f hf_cont hf_bdd n hn
   have hn1 : 1 ≤ n := by omega
-  have hn2 : 2 ≤ n := le_trans (le_max_right N₁ 2) hn
+  have hn2 : 2 ≤ n := le_trans (le_max_right _ 2) hn
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn1
   have hsqrtn_pos : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.mpr hn_pos
   set δₙ : ℝ := ditzianWeight (1 - γ) x / Real.sqrt (n : ℝ)
   have hδₙ : 0 < δₙ := div_pos (ditzianWeight_pos (1 - γ) hx) hsqrtn_pos
   have hμ₂_le : boasBuckDurrmeyerOp B n (fun s : ℝ ↦ (s - x) ^ 2) x ≤
       (M₁ / (n : ℝ)) * (x * (1 + x)) := by
-    have h1 := hq_bound n hn2
-    have hden : x * (1 + x) ≠ 0 := by positivity
-    calc boasBuckDurrmeyerOp B n (fun s : ℝ ↦ (s - x) ^ 2) x
-        ≤ C₂ * (x ^ 2 + x + 1) / (n : ℝ) := h1
-      _ = (M₁ / (n : ℝ)) * (x * (1 + x)) := by dsimp only [M₁]; field_simp [hden, hn_pos.ne']
+    have h1 := hN₂ n (le_trans (le_max_right N₁ N₂) (le_trans (le_max_left _ 2) hn))
+    dsimp only [M₁]
+    linarith [show (max M (2 + iteratedDeriv 2 B.U 1) + 1) * x * (x + 1) / (n : ℝ) =
+      ((max M (2 + iteratedDeriv 2 B.U 1) + 1) / (n : ℝ)) * (x * (1 + x)) by ring]
   have hsqrt_μ₂ : Real.sqrt (boasBuckDurrmeyerOp B n (fun s : ℝ ↦ (s - x) ^ 2) x) ≤
       (Real.sqrt M₁ / Real.sqrt (n : ℝ)) * ditzianWeight 1 x := by
     calc Real.sqrt (boasBuckDurrmeyerOp B n (fun s : ℝ ↦ (s - x) ^ 2) x)
         ≤ Real.sqrt ((M₁ / (n : ℝ)) * (x * (1 + x))) := Real.sqrt_le_sqrt hμ₂_le
       _ = (Real.sqrt M₁ / Real.sqrt (n : ℝ)) * ditzianWeight 1 x := by
           rw [Real.sqrt_mul (by positivity), Real.sqrt_div hM₁.le, ditzianWeight_one x]
-  have h_one_add := hN₁ n (le_trans (le_max_left N₁ 2) hn)
+  have h_one_add := hN₁ n (le_trans (le_max_left N₁ N₂) (le_trans (le_max_left _ 2) hn))
   have hadm_f := durrmeyerAdmissible_of_continuousOn_isBounded n hf_cont hf_bdd
   have hadm_q := durrmeyerAdmissible_central_two hn2 x
   have hadm_abs : DurrmeyerAdmissible n (fun s : ℝ ↦ |s - x|) :=
@@ -594,8 +601,15 @@ theorem abs_boasBuckDurrmeyerOp_sub_le_ditzianTotikModulus (B : BoasBuckSetup)
     have hfx_ψx : |ψ x - f x| ≤ E := by
       rw [abs_sub_comm]; exact abs_le_supNormIci hbdd_fψ hx.le
     have hbound1 : 2 * E ≤ C₀ * E := mul_le_mul_of_nonneg_right (le_max_left _ _) hE_nn
+    have h2γ : (2 : ℝ) ^ γ ≤ 2 :=
+      (Real.rpow_le_rpow_of_exponent_le one_le_two hγ1).trans_eq (Real.rpow_one 2)
+    have hCγ : (2 : ℝ) ^ γ * (1 + Real.sqrt 2) * Real.sqrt M₁ ≤ C₀ := by
+      have hmul : (2 : ℝ) ^ γ * (1 + Real.sqrt 2) * Real.sqrt M₁ ≤
+          2 * (1 + Real.sqrt 2) * Real.sqrt M₁ := by
+        gcongr
+      exact hmul.trans (le_max_right _ _)
     have hbound2 : (2 ^ γ * (1 + Real.sqrt 2) * Real.sqrt M₁) * (δₙ * W) ≤ C₀ * (δₙ * W) :=
-      mul_le_mul_of_nonneg_right (le_max_right _ _) (mul_nonneg hδₙ.le hW_nn)
+      mul_le_mul_of_nonneg_right hCγ (mul_nonneg hδₙ.le hW_nn)
     rw [hsplit]
     linarith [htri1, htri2, hterm1, hterm2, hfx_ψx, hbound1, hbound2,
       show C₀ * (E + δₙ * W) = C₀ * E + C₀ * (δₙ * W) by ring]
@@ -609,5 +623,83 @@ theorem abs_boasBuckDurrmeyerOp_sub_le_ditzianTotikModulus (B : BoasBuckSetup)
         mul_le_mul_of_nonneg_left (add_le_add hsup_n hmul_n) hC₀.le
     _ = (8 * C₀) * ditzianTotikModulus γ f (ditzianWeight (1 - γ) x / Real.sqrt (n : ℝ)) := by
         dsimp only [ωₙ, δₙ]; ring
+
+/-- Erratum witness showing why `0 < x` is mathematically necessary in Theorem 3.3
+(`abs_boasBuckDurrmeyerOp_sub_le_ditzianTotikModulus`): for `f(s) = min s 1`, `0 ≤ γ < 1`,
+and every `n ≥ 2` and `D : ℝ`, at `x = 0` we have
+`ditzianTotikModulus γ f (ditzianWeight (1 - γ) 0 / √n) = 0`, while
+`|tilde{B}_n(f; 0) - f(0)| > 0`, refuting the unweighted bound at `x = 0`. -/
+theorem erratum_theorem3_3_at_zero {γ : ℝ} (_hγ0 : 0 ≤ γ) (hγ1 : γ < 1)
+    {n : ℕ} (hn : 2 ≤ n) (D : ℝ) :
+    let f : ℝ → ℝ := fun s ↦ min s 1
+    ContinuousOn f (Ici 0) ∧ Bornology.IsBounded (f '' Ici 0) ∧
+      ditzianTotikModulus γ f (ditzianWeight (1 - γ) 0 / Real.sqrt (n : ℝ)) = 0 ∧
+      0 < |boasBuckDurrmeyerOp canonicalBoasBuckSetup n f 0 - f 0| ∧
+      ¬ (|boasBuckDurrmeyerOp canonicalBoasBuckSetup n f 0 - f 0| ≤
+        D * ditzianTotikModulus γ f (ditzianWeight (1 - γ) 0 / Real.sqrt (n : ℝ))) := by
+  intro f
+  have hf_cont : ContinuousOn f (Ici 0) :=
+    (continuous_id.min continuous_const).continuousOn
+  have hf_bdd : Bornology.IsBounded (f '' Ici 0) := by
+    rw [Metric.isBounded_iff_subset_closedBall 0]
+    refine ⟨1, ?_⟩
+    rintro _ ⟨s, hs, rfl⟩
+    rw [mem_closedBall_zero_iff, Real.norm_eq_abs]
+    have h0 : 0 ≤ min s 1 := le_min hs zero_le_one
+    have h1 : min s 1 ≤ 1 := min_le_right s 1
+    exact abs_le.mpr ⟨by linarith, h1⟩
+  have hmod_zero : ditzianTotikModulus γ f (ditzianWeight (1 - γ) 0 / Real.sqrt (n : ℝ)) = 0 := by
+    rw [ditzianWeight_zero_right (sub_pos.mpr hγ1), zero_div]
+    refine le_antisymm ?_ (ditzianTotikModulus_nonneg γ f 0)
+    rw [ditzianTotikModulus_def]
+    refine Real.sSup_le ?_ le_rfl
+    rintro _ ⟨h, x, hh0, hh_le, _, rfl⟩
+    have h0 : h = 0 := le_antisymm hh_le hh0
+    simp [h0]
+  have hn1 : 1 ≤ n := by omega
+  have hadm_f := durrmeyerAdmissible_of_continuousOn_isBounded n hf_cont hf_bdd
+  have hf0 : f 0 = 0 := by simp [f]
+  have hne0 : boasBuckDurrmeyerOp canonicalBoasBuckSetup n f 0 ≠ 0 := by
+    intro heq
+    have hf_rep := (integrableOn_durrmeyerKernel_mul_and_fubini
+      canonicalBoasBuckSetup hn1 hadm_f le_rfl).2
+    rw [heq, hf0, mul_zero, zero_add] at hf_rep
+    have hint_eq : ∫ s in Ioi (0 : ℝ), durrmeyerKernel canonicalBoasBuckSetup n 0 s * f s = 0 :=
+      hf_rep.symm
+    have hint_f := (integrableOn_durrmeyerKernel_mul_and_fubini
+      canonicalBoasBuckSetup hn1 hadm_f le_rfl).1
+    have hae_nn : (0 : ℝ → ℝ) ≤ᵐ[Measure.restrict volume (Ioi (0 : ℝ))]
+        fun s : ℝ ↦ durrmeyerKernel canonicalBoasBuckSetup n 0 s * f s := by
+      filter_upwards [ae_restrict_mem measurableSet_Ioi] with s hs
+      have hs0 : 0 ≤ s := (mem_Ioi.mp hs).le
+      exact mul_nonneg (durrmeyerKernel_nonneg canonicalBoasBuckSetup hn1 le_rfl hs0)
+        (le_min hs0 zero_le_one)
+    have hae_zero : ∀ᵐ s ∂Measure.restrict volume (Ioi (0 : ℝ)),
+        durrmeyerKernel canonicalBoasBuckSetup n 0 s * f s = 0 :=
+      (integral_eq_zero_iff_of_nonneg_ae hae_nn hint_f).mp hint_eq
+    have hae_k : ∀ᵐ s ∂Measure.restrict volume (Ioi (0 : ℝ)),
+        durrmeyerKernel canonicalBoasBuckSetup n 0 s * (s - 0) ^ 2 = 0 := by
+      filter_upwards [hae_zero, ae_restrict_mem measurableSet_Ioi] with s hs_eq hs
+      have hs_pos : 0 < s := mem_Ioi.mp hs
+      have hfs_pos : 0 < f s := lt_min hs_pos zero_lt_one
+      have hk0 : durrmeyerKernel canonicalBoasBuckSetup n 0 s = 0 :=
+        (mul_eq_zero.mp hs_eq).resolve_right hfs_pos.ne'
+      rw [hk0, zero_mul]
+    have hint_q_zero :
+        ∫ s in Ioi (0 : ℝ), durrmeyerKernel canonicalBoasBuckSetup n 0 s * (s - 0) ^ 2 = 0 := by
+      rw [MeasureTheory.integral_congr_ae hae_k, integral_zero]
+    have hq_rep := (integrableOn_durrmeyerKernel_mul_and_fubini
+      canonicalBoasBuckSetup hn1 (durrmeyerAdmissible_central_two hn 0) le_rfl).2
+    rw [hint_q_zero] at hq_rep
+    have hq0 : boasBuckDurrmeyerOp canonicalBoasBuckSetup n (fun s : ℝ ↦ (s - 0) ^ 2) 0 = 0 := by
+      simpa using hq_rep
+    have hpos_q := (erratum_lemma2_4_quad_bound hn 1).2.1
+    linarith
+  have hpos : 0 < |boasBuckDurrmeyerOp canonicalBoasBuckSetup n f 0 - f 0| := by
+    rw [hf0, sub_zero]
+    exact abs_pos.mpr hne0
+  refine ⟨hf_cont, hf_bdd, hmod_zero, hpos, fun hle ↦ ?_⟩
+  rw [hmod_zero, mul_zero] at hle
+  linarith
 
 end Papers.arxiv_2503_02243

@@ -91,17 +91,20 @@ theorem prod_le_prod_nonneg {ι : Type*} {s : Finset ι} {f g : ι → ℝ}
 /-! ### Partition Evaluation Matrix and Relative Rank -/
 
 /-- The `true`-coloured variables of `U` under colouring `χ`. -/
-@[expose] def posPart {N : ℕ} (χ : BitString N) (U : Finset (Fin N)) : Finset (Fin N) :=
+@[expose, nolint defsWithUnderscore]
+def posPart {N : ℕ} (χ : BitString N) (U : Finset (Fin N)) : Finset (Fin N) :=
   U.filter fun i => χ i = true
 
 theorem card_posPart_univ {N : ℕ} (χ : BitString N) :
     (posPart χ Finset.univ).card = weight χ := rfl
 
 /-- The `false`-coloured variables of `U` under colouring `χ`. -/
-@[expose] def negPart {N : ℕ} (χ : BitString N) (U : Finset (Fin N)) : Finset (Fin N) :=
+@[expose, nolint defsWithUnderscore]
+def negPart {N : ℕ} (χ : BitString N) (U : Finset (Fin N)) : Finset (Fin N) :=
   U.filter fun i => χ i = false
 
 /-- Imbalance `||posPart χ U| - |negPart χ U||` of a variable subset `U` under colouring `χ`. -/
+@[nolint defsWithUnderscore]
 def imbal {N : ℕ} (χ : BitString N) (U : Finset (Fin N)) : ℕ :=
   (((posPart χ U).card : ℤ) - ((negPart χ U).card : ℤ)).natAbs
 
@@ -113,6 +116,7 @@ theorem posPart_add_negPart {N : ℕ} (χ : BitString N) (U : Finset (Fin N)) :
 
 /-- Combine Boolean assignments on `posPart χ U` and `negPart χ U` into a full `BitString N`
 (defaulting to `false` outside `U`). -/
+@[nolint defsWithUnderscore]
 def combinePartBits {N : ℕ} (χ : BitString N) (U : Finset (Fin N))
     (a : posPart χ U → Bool) (b : negPart χ U → Bool) : BitString N := fun i =>
   if h1 : i ∈ posPart χ U then a ⟨i, h1⟩
@@ -120,12 +124,14 @@ def combinePartBits {N : ℕ} (χ : BitString N) (U : Finset (Fin N))
   else false
 
 /-- The Boolean evaluation matrix of `p` across the partition `(posPart χ U, negPart χ U)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def partEvalMatrix {F' : Type*} [CommRing F'] {N : ℕ} (χ : BitString N)
     (U : Finset (Fin N)) (p : MvPolynomial (Fin N) F') :
     Matrix (posPart χ U → Bool) (negPart χ U → Bool) F' :=
   fun a b => MvPolynomial.eval (bitPoint (combinePartBits χ U a b)) p
 
 /-- The relative rank `rank(partEvalMatrix χ U p) / 2^(|U| / 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def partRelRank {F' : Type*} [CommRing F'] {N : ℕ} (χ : BitString N)
     (U : Finset (Fin N)) (p : MvPolynomial (Fin N) F') : ℝ :=
   (Matrix.rank (partEvalMatrix χ U p) : ℝ) / (2 : ℝ) ^ ((U.card : ℝ) / 2)

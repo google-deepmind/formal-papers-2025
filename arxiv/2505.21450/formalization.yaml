@@ -13,16 +13,18 @@ sources:
   - title: "Pushing Cops and Robber on Graphs of Maximum Degree 4"
     authors:
       - "Harmender Gahlawat"
-    id: "https://arxiv.org/abs/2505.21450v1"
+    id: "https://arxiv.org/abs/2505.21450v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2505.21450v1"
+    url: "https://arxiv.org/abs/2505.21450v2"
     source_category: "arxiv"
-    arxiv: "2505.21450v1"
+    arxiv: "2505.21450"
+    arxiv_version: "v2"
+    updated_date: "2025-12-25"
 
 classification:
   arxiv:
@@ -45,9 +47,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

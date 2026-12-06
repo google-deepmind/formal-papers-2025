@@ -1184,7 +1184,7 @@ def SRE.ofGeometric (w : NonemptyWord A) (α : ℝ) (h0 : 0 < α) (h1 : α < 1) 
 @[simp]
 theorem SRE.ofGeometric_eval (w : NonemptyWord A) (α : ℝ) (h0 : 0 < α) (h1 : α < 1) :
     (SRE.ofGeometric w α h0 h1).eval = geometricDist w α h0 h1 := by
-  rw [SRE.ofGeometric, SRE.eval_star, SRE.ofWord_eval,
+  rw [SRE.ofGeometric, SRE.eval_star, SRE.ofWord_eval w,
     ← geometricDist_eq_discountedKleeneStar_dirac]
 
 private theorem exists_sre_of_finiteConvexComb :

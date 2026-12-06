@@ -12,8 +12,12 @@ module
 -/
 
 public import Papers.arxiv_2503_19927.PerronFrobenius
-public import Papers.arxiv_2503_19927.LaxSimpleEigenvalue
 public import PaperLib.LinearAlgebra.Matrix.Substochastic
+import Papers.arxiv_2503_19927.LaxSimpleEigenvalue
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.FDeriv.Add
+import Mathlib.Analysis.Calculus.FDeriv.Mul
+import Mathlib.Analysis.Calculus.FDeriv.Pi
 import PaperLib.LinearAlgebra.Matrix.PerronFrobeniusLimit
 
 /-!
@@ -44,13 +48,20 @@ extension) of `arXiv:2503.19927v1`, using `TopologicalSpace.stdSimplexSet` and
 
 ## Source correspondence
 
-- `content_PRcontrol.tex` (`arXiv:2503.19927v1`), Section 3.2
-  (lines 233–315): Self-loop PageRank increase theorem and the
-  matrix-personalization remark (`\eqref{eq:PMPageRank}`).
+- `content_PRcontrol.tex` (`arXiv:2503.19927v1`), Section 3.2 (`content_PRcontrol.tex:233-315`):
+  Theorem 5 (`content_PRcontrol.tex:246-248`) and the matrix-personalization remark referencing
+  Eq. (6) (`content_PRcontrol.tex:150,314`).
 
 ## Formalization Notes
 
-- None.
+- `selfLoop_transition_tendsto_eigenvector`, `existsUnique_stationary_selfLoop_googleMatrix`,
+  `selfLoop_pageRank_increase_of_mem_simplex`, `selfLoop_pageRank_increase`, and
+  `selfLoop_mprPageRank_increase` include `[Nontrivial V]` (`|V| ≥ 2`), matching the
+  `(N - 1) × (N - 1)` complementary submatrix `B` in the proof of Theorem 5
+  (`content_PRcontrol.tex:294`) and ensuring positive out-degree under strong connectivity.
+- `selfLoopWeightMatrix D v₀ w` formalizes the unweighted base digraph (`a_{1j}` and
+  `k_1^{out}` in `content_PRcontrol.tex:257`) with self-loop weight `w` at `v₀`. See
+  `README.md#formalization-notes`.
 -/
 
 namespace Papers.arxiv_2503_19927

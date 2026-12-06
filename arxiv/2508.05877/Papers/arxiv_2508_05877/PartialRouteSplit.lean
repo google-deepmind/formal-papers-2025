@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 5.2 of Legault et al. (`arXiv:2508.05877`
 v2): partial routes, adherence, partial route activation functions, partial route-split
-inequalities (`\eqref{eq:prs}`), Theorem 5, and Remark 5.
+inequalities (Eq. (5.2)), Theorem 5, and Remark 4.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ inequalities (`\eqref{eq:prs}`), Theorem 5, and Remark 5.
   `Papers.arxiv_2508_05877.ecut_prs_strict_witness`,
   `Papers.arxiv_2508_05877.partialRoute_adheres_of_edgeSet_counterexample`,
   `Papers.arxiv_2508_05877.thm_ecut_prs_validity_counterexample`.
-- **Remark 5**:
+- **Remark 4**:
   `Papers.arxiv_2508_05877.remark5Qfn`,
   `Papers.arxiv_2508_05877.remark5_pCut_active`,
   `Papers.arxiv_2508_05877.remark5_individual_cuts_overestimate`,
@@ -58,13 +58,12 @@ inequalities (`\eqref{eq:prs}`), Theorem 5, and Remark 5.
 
 ## Source correspondence
 
-- `main_v2.tex`, Section 5.2 (`\label{sec:ecut-prs}`,
-  lines 720--753): `\eqref{eq:prs}`, Theorem 5 (`\label{thm:ecut-prs}`, `\eqref{eq:ecut-vs-prs}`),
-  and Remark 5.
+- `main_v2.tex`, Section 5.2 (lines 720--753): Eq. (5.2), Theorem 5 (Eq. (5.3)),
+  and Remark 4.
 
 ## Formalization notes
 
-In `main_v2.tex` (`\label{thm:ecut-prs}`, lines 732--748), the
+In `main_v2.tex` (Theorem 5, lines 732--748), the
 proof of E-cut validity asserts that every Hamiltonian path `p` on `(N(h), E_S^h)` traverses each
 unstructured component `U_j` (`|U_j| ≥ 2`) as a contiguous block. When `h` has `b ≥ 3` components
 and an unstructured component lies at an endpoint (`U_1` or `U_{b-1}` for `b = 3`) or adjacent to
@@ -75,7 +74,7 @@ OR-recourse instance satisfying all standing assumptions where `IsValidECutSpec`
 `P_h = 21`. Adding the sharp condition `PartialRoute.NoBoundaryAdjacentUnstructured` (satisfied
 whenever `h.comps.length = 1` or `h.isFullyStructured`) repairs `partialRoute_adheres_of_edgeSet`
 and `isValidECutSpec_partialRoute`. The dominance inequality `ecut_prs_dominates`, its strict
-witness `ecut_prs_strict_witness`, and Remark 5 hold unconditionally for all `PartialRoute`.
+witness `ecut_prs_strict_witness`, and Remark 4 hold unconditionally for all `PartialRoute`.
 -/
 
 public section
@@ -168,7 +167,7 @@ def PartialRoute.isFullyStructured (h : PartialRoute ι) : Prop :=
   ∀ U ∈ h.comps, U.card = 1
 
 lemma PartialRoute.isFullyStructured_def (h : PartialRoute ι) :
-    h.isFullyStructured ↔ ∀ U ∈ h.comps, U.card = 1 := Iff.rfl
+    h.isFullyStructured ↔ ∀ U ∈ h.comps, U.card = 1 := by rfl
 
 private noncomputable def consecEdgeUnion : List (Finset ι) → Finset (Sym2 (Option ι))
   | [] => ∅
@@ -254,7 +253,7 @@ lemma PartialRoute.adheresOriented_def (h : PartialRoute ι) (p : List ι) :
     h.adheresOriented p ↔
       ∃ segs : List (List ι), segs.flatten = p ∧ segs.length = h.comps.length ∧
         ∀ (j : ℕ) (hjl : j < segs.length) (hjr : j < h.comps.length),
-          pathNodes segs[j] = h.comps[j] ∧ segs[j].Nodup := Iff.rfl
+          pathNodes segs[j] = h.comps[j] ∧ segs[j].Nodup := by rfl
 
 /-- Path `p` adheres to partial route `h` ($p \in R_h$) if `p` or `p.reverse` adheres to `h` in
 forward order. -/
@@ -263,11 +262,11 @@ def PartialRoute.adheres (h : PartialRoute ι) (p : List ι) : Prop :=
   h.adheresOriented p ∨ h.adheresOriented p.reverse
 
 lemma PartialRoute.adheres_def (h : PartialRoute ι) (p : List ι) :
-    h.adheres p ↔ h.adheresOriented p ∨ h.adheresOriented p.reverse := Iff.rfl
+    h.adheres p ↔ h.adheresOriented p ∨ h.adheresOriented p.reverse := by rfl
 
 lemma PartialRoute.adheres_reverse (h : PartialRoute ι) (p : List ι) :
     h.adheres p.reverse ↔ h.adheres p := by
-  simp only [adheres_def, List.reverse_reverse, or_comm]
+  simp only [h.adheres_def, List.reverse_reverse, or_comm]
 
 private lemma flatten_eq_implies_pathNodes_and_nodup {L : List (Finset ι)}
     (hdisj : L.Pairwise Disjoint) {segs : List (List ι)} (hlen : segs.length = L.length)
@@ -403,7 +402,7 @@ lemma PartialRoute.noBoundaryAdjacentUnstructured_def (h : PartialRoute ι) :
     h.NoBoundaryAdjacentUnstructured ↔
       h.comps.length = 1 ∨
         ∀ j : ℕ, (hj : j < h.comps.length) → (j = 1 ∨ j + 2 = h.comps.length) →
-          h.comps[j].card = 1 := Iff.rfl
+          h.comps[j].card = 1 := by rfl
 
 lemma PartialRoute.isFullyStructured.noBoundaryAdjacentUnstructured {h : PartialRoute ι}
     (hs : h.isFullyStructured) : h.NoBoundaryAdjacentUnstructured :=
@@ -806,8 +805,7 @@ lemma isPartialRouteActivation_def [Fintype ι] (μ : ι → ℝ) (f Q : ℝ) (h
           W (partitionEdgeFlow π) = 1) ∧
       (∀ (m : ℕ) (π : Finset (List ι)),
         IsPathPartition μ f Q Finset.univ m π → ¬ (∃ p ∈ π, h.adheres p) →
-          W (partitionEdgeFlow π) ≤ 0) :=
-  Iff.rfl
+          W (partitionEdgeFlow π) ≤ 0) := by rfl
 
 /-- Canonical `{0, 1}`-valued activation function `W_h(x)` checking whether `x` agrees on all edges
 incident to `h.nodes` with `routeEdgeFlow p` for some `p` adhering to `h`. -/
@@ -1017,7 +1015,7 @@ theorem partialRouteActivation_isPartialRouteActivation [Fintype ι] {μ : ι �
         [exact hno ⟨q, hq, hadh'⟩; exact hno ⟨p'.reverse, hq, (h.adheres_reverse p').mpr hadh'⟩]
     · simp only [hex, ↓reduceIte, le_rfl]
 
-/-- Partial route-split (PRS) inequality `\eqref{eq:prs}` for partial route `h`, lower bound `Ph`,
+/-- Partial route-split (PRS) inequality (Eq. (5.2)) for partial route `h`, lower bound `Ph`,
 activation function `W`, customer `v` (such as $v(h)$), edge flow `x`, and recourse variables `θ`:
 $\theta_v \ge P_h W_h(x)$. -/
 @[expose] def SatisfiesPartialRouteSplit (_h : PartialRoute ι) (Ph : ℝ)
@@ -1026,7 +1024,7 @@ $\theta_v \ge P_h W_h(x)$. -/
 
 lemma satisfiesPartialRouteSplit_def (h : PartialRoute ι) (Ph : ℝ)
     (W : (Sym2 (Option ι) → ℝ) → ℝ) (v : ι) (x : Sym2 (Option ι) → ℝ) (θ : ι → ℝ) :
-    SatisfiesPartialRouteSplit h Ph W v x θ ↔ Ph * W x ≤ θ v := Iff.rfl
+    SatisfiesPartialRouteSplit h Ph W v x θ ↔ Ph * W x ≤ θ v := by rfl
 
 end ActivationAndPRS
 
@@ -1087,7 +1085,7 @@ theorem incrementalTheta_satisfiesECut_partialRoute [Fintype ι] {μ : ι → �
 
 /-- **Theorem 5, part 2 (E-cut vs. PRS dominance)**: at every integer feasible route partition `π`,
 for any `Ph ≥ 0` and valid activation `W`, the minimum aggregate recourse enforced by the E-cut on
-`h.nodes` dominates that of the partial route-split inequality `\eqref{eq:prs}`. -/
+`h.nodes` dominates that of the partial route-split inequality (Eq. (5.2)). -/
 theorem ecut_prs_dominates [Fintype ι] {μ : ι → ℝ} (_hμ : ∀ i, 0 ≤ μ i) {f Q : ℝ}
     {m : ℕ} {π : Finset (List ι)} (hπ : IsPathPartition μ f Q Finset.univ m π)
     {h : PartialRoute ι} {Ph : ℝ} (hPh : 0 ≤ Ph)
@@ -1154,9 +1152,9 @@ lemma exists_theta_eq_prs_min {h : PartialRoute ι} {v : ι} (hv : v ∈ h.nodes
   refine ⟨θ, fun i ↦ by by_cases hi : i = v <;> simp [θ, hi, val], ?_, hsum⟩
   rw [satisfiesPartialRouteSplit_def]; simp only [θ, ↓reduceIte, val]; exact le_max_right _ _
 
-/-- **Constrained-`θ` min characterization (`\eqref{eq:ecut-vs-prs}`)**: every nonnegative `θ`
+/-- **Constrained-`θ` min characterization (Eq. (5.3))**: every nonnegative `θ`
 satisfying the E-cut of `h` at `partitionEdgeFlow π` dominates (in aggregate over `h.nodes`) an
-optimal nonnegative `θ'` satisfying the PRS inequality `\eqref{eq:prs}`. -/
+optimal nonnegative `θ'` satisfying the PRS inequality (Eq. (5.2)). -/
 theorem ecut_prs_theta_dominates [Fintype ι] {μ : ι → ℝ} (hμ : ∀ i, 0 ≤ μ i) {f Q : ℝ}
     {m : ℕ} {π : Finset (List ι)} (hπ : IsPathPartition μ f Q Finset.univ m π)
     {h : PartialRoute ι} {v : ι} (hv : v ∈ h.nodes) {Ph : ℝ} (hPh : 0 ≤ Ph)
@@ -1371,18 +1369,24 @@ edges of `h.edgeSet` and has OR recourse `≤ 2`). -/
 theorem thm_ecut_prs_validity_counterexample :
     ∃ (c : MetricCost (Fin 3)) (ν : Fin 3 → MeasureTheory.Measure ℕ) (μ : Fin 3 → ℝ)
       (f : ℝ) (Q : ℕ) (h : PartialRoute (Fin 3)) (Ph : ℝ),
-      (∀ i, 0 < μ i) ∧ 0 < f * (Q : ℝ) ∧ (∀ i, μ i ≤ f * (Q : ℝ)) ∧
+      0 < f ∧ 0 < Q ∧ (∀ i, 0 < μ i) ∧ 0 < f * (Q : ℝ) ∧ (∀ i, μ i ≤ f * (Q : ℝ)) ∧
       (∀ i, MeasureTheory.IsProbabilityMeasure (ν i)) ∧
       (∀ i, MeasureTheory.Integrable (fun s : ℕ ↦ (s : ℝ)) (ν i)) ∧
+      (∀ i, ∫ s : ℕ, (s : ℝ) ∂(ν i) = μ i) ∧
       IsSuperadditive μ f (Q : ℝ) (orRecourse c 0 0 Q ν) ∧ 0 ≤ Ph ∧
       (∀ p, h.adheres p → IsFeasiblePath μ f (Q : ℝ) p → Ph ≤ orRecourse c 0 0 Q ν p) ∧
       ¬ IsValidECutSpec (orRecourse c 0 0 Q ν) μ f (Q : ℝ) h.nodes h.edgeSet 1 Ph := by
   classical
   refine ⟨ceCost, ceMeasures, ceMu, 3, 2, cePartialRoute, 21,
+    by norm_num, by decide,
     fun i ↦ by fin_cases i <;> norm_num [ceMu, ceDemands], by norm_num,
     fun i ↦ by fin_cases i <;> norm_num [ceMu, ceDemands],
     fun i ↦ by dsimp only [ceMeasures]; infer_instance,
     fun i ↦ by dsimp only [ceMeasures]; exact MeasureTheory.integrable_dirac (by simp),
+    fun i ↦ by
+      dsimp only [ceMeasures, ceMu]
+      exact MeasureTheory.integral_dirac' _ (ceDemands i)
+        (Measurable.of_discrete.stronglyMeasurable),
     orRecourse_isSuperadditive ceCost le_rfl le_rfl (by norm_num)
       (fun i ↦ MeasureTheory.integrable_dirac (by simp)) ceMu 3,
     by norm_num, fun p hp _ ↦ by rw [ce_orRecourse_adheres hp], ?_⟩
@@ -1412,11 +1416,11 @@ theorem thm_ecut_prs_validity_counterexample :
 
 end Counterexamples
 
-/-! ### 6. Remark 5: Compounding of individual-variable cuts versus aggregated E-cuts -/
+/-! ### 6. Remark 4: Compounding of individual-variable cuts versus aggregated E-cuts -/
 
 section Remark5
 
-/-- Recourse functional on `Fin 2` modeling the Remark 5 example:
+/-- Recourse functional on `Fin 2` modeling the Remark 4 example:
 `Q([1]) = 1` and `Q([0, 1]) = Q([1, 0]) = 2` (matching 1-indexed `p = (2)`, `p' = (1, 2)` with
 `Q_p = 1`, `Q_{p'} = 2`). -/
 @[expose] def remark5Qfn (p : List (Fin 2)) : ℝ :=
@@ -1462,14 +1466,14 @@ theorem remark5_pCut_active (θ : Fin 2 → ℝ) :
   · rw [satisfiesECut_def, Finset.sum_singleton, hx_edge, hsum_01, Finset.card_pair (by decide)]
     norm_num
 
-/-- **Remark 5 (compounding of individual-variable cuts)**: if the active P-cuts for `[1]` and
+/-- **Remark 4 (compounding of individual-variable cuts)**: if the active P-cuts for `[1]` and
 `[0, 1]` were indexed onto individual variables as `θ 1 ≥ 1` and `θ 0 ≥ 2`, their sum would force
 `θ 0 + θ 1 ≥ 3 > 2 = remark5Qfn [0, 1]`. -/
 theorem remark5_individual_cuts_overestimate {θ : Fin 2 → ℝ} (h1 : 1 ≤ θ 1) (h0 : 2 ≤ θ 0) :
     remark5Qfn [0, 1] < θ 0 + θ 1 ∧ 3 ≤ θ 0 + θ 1 := by
   rw [remark5Qfn_pair_01]; exact ⟨by linarith, by linarith⟩
 
-/-- **Remark 5 (aggregated E-cuts remain tight)**: the aggregated E-cuts `θ 1 ≥ 1` and
+/-- **Remark 4 (aggregated E-cuts remain tight)**: the aggregated E-cuts `θ 1 ≥ 1` and
 `θ 0 + θ 1 ≥ 2` are jointly satisfied at `x = partitionEdgeFlow {[0, 1]}` by `θ = (1, 1)`, achieving
 the exact true recourse cost `θ 0 + θ 1 = 2 = remark5Qfn [0, 1]`. -/
 theorem remark5_aggregated_ecuts_tight :
@@ -1484,5 +1488,10 @@ theorem remark5_aggregated_ecuts_tight :
   rw [Fin.sum_univ_two, remark5Qfn_pair_01]; norm_num [θ]
 
 end Remark5
+
+attribute [nolint defsWithUnderscore] PartialRoute.comps PartialRoute.nodes
+  PartialRoute.isFullyStructured PartialRoute.edgeSet PartialRoute.adheresOriented
+  PartialRoute.adheres PartialRoute.NoBoundaryAdjacentUnstructured IsPartialRouteActivation
+  partialRouteActivation SatisfiesPartialRouteSplit remark5Qfn
 
 end Papers.arxiv_2508_05877

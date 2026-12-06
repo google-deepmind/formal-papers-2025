@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2509_00165.Impossibility
+public import Papers.arxiv_2509_00165.HypersurfaceRegions2
 
 import Mathlib.Basic.Sign.Basic
 import Mathlib.Tactic.FinCases
@@ -21,7 +22,7 @@ import Mathlib.Tactic.FinCases
 
 Counterexamples on genuine Lotka–Volterra and Grassmannian carriers (satisfying every standing
 assumption of `arXiv:2509.00165`, `main_update.tex`: `b_{ii} > 0`, all `a_i, b_{ij} ≠ 0`,
-`det(B) > 0`, `x_* > 0`, and Hurwitz stability where applicable) for four statement discrepancies
+`det(B) > 0`, `x_* > 0`, and Hurwitz stability where applicable) for five statement discrepancies
 in compiled `main_update.tex`:
 
 1. **Example 1.1 (`ex:n2`, L200)**: writes `tr(-diag(x̃_*) B) > 0` instead of `< 0`
@@ -41,6 +42,14 @@ in compiled `main_update.tex`:
    realizing `obligateMutualism3` with `det(B) > 0` has `p_{156} < 0` and `p_{246} > 0`;
    (b) L628 prints `b_{11} b_{22}` in the `a₃`-coefficient of the second feasibility sum instead of
    `b_{11} b_{23}` (repaired by `example3_5_feasibility_identities` in `Impossibility.lean`).
+5. **Section 6, Table 1 (`table:2by 2`, L1147–1165)**:
+   The `n = 2` row totals (`10, 2, 3, 3, 8, 2, 4, 3, 10, 3`, summing to `72` regions), `(F, S)`
+   column (`8`), `[-,-,-,-]` (`2`), `32` non-`(F, S)` regions on realizable patterns, and
+   `[+,+,+,+]` (`(1, 0, 2, 7)`) all match the arrangement `Arrangement2`, whereas five rows contain
+   inner-column discrepancies—most visibly `[-,-,+,-]` / `[-,-,-,+]` (L1165), which prints
+   `(0, 1, 1, 1)` even though `F₁ > 0 ∧ F₂ > 0` is algebraically empty there (`(0, 0, 1, 2)`),
+   plus `(S, not F)` counts in L1151, L1153, L1161, L1163 (repaired by `table1_exact_counts2` in
+   `HypersurfaceRegions2.lean`).
 
 ## Main declarations
 
@@ -57,9 +66,13 @@ in compiled `main_update.tex`:
   `erratum3b_second_notMem`.
 - **Erratum 4**: `erratum4A`, `erratum4B`, `erratum4a_witness`, `erratum4a_repaired_signs`,
   `erratum4b_feasibility2_literal_mismatch`.
+- **Erratum 5**: `erratum5_mmpm_never_feasible`, `erratum5_mmmp_never_feasible`,
+  `erratum5_mmpm_arrangement2_no_feasible`, `erratum5_pppm_notF_S_witness`,
+  `erratum5_pmpm_notF_S_witness`, `erratum5_pmmp_notF_S_witness`,
+  `erratum5_mmpm_notF_S_witness`, `erratum5_mmpp_two_notF_S_witnesses`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00165
 
@@ -84,13 +97,13 @@ theorem erratum_ex1_1_universal_trace_neg {σ : EcologySignPattern 2}
   ((mem_feasibleStableStratum_iff_hurwitzStable σ a B).mp hmem).2.2.trace_neg
 
 /-- All-positive `n = 2` sign pattern (`a_i > 0`, `b_{ij} > 0`, in particular `b_{ii} > 0`). -/
-def erratum1Pattern : EcologySignPattern 2 := ⟨fun _ ↦ 1, fun _ _ ↦ 1⟩
+@[expose] def erratum1Pattern : EcologySignPattern 2 := ⟨fun _ ↦ 1, fun _ _ ↦ 1⟩
 
 /-- Growth-rate vector `a = (3, 3)` for the `n = 2` trace-sign witness. -/
-def erratum1A : Fin 2 → ℝ := ![3, 3]
+@[expose] def erratum1A : Fin 2 → ℝ := ![3, 3]
 
 /-- Interaction matrix `B = [[2, 1], [1, 2]]` (`det B = 3 > 0`, `b_{ii} = 2 > 0`). -/
-def erratum1B : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
+@[expose] def erratum1B : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 2]]
 
 /-- `(erratum1A, erratum1B)` belongs to `feasibleStableStratum erratum1Pattern`. -/
 theorem erratum1_mem : (erratum1A, erratum1B) ∈ feasibleStableStratum erratum1Pattern := by
@@ -137,10 +150,10 @@ noncomputable def literalEq16RHS {n : ℕ} (a : Fin n → ℝ) (B : Matrix (Fin 
         pluckerCoord (paramMatrix a B) (leftBasis n))
 
 /-- Growth-rate vector `a = (5, 4)` for the complement-swap counterexample. -/
-def erratum2A : Fin 2 → ℝ := ![5, 4]
+@[expose] def erratum2A : Fin 2 → ℝ := ![5, 4]
 
 /-- Interaction matrix `B = [[2, 1], [1, 3]]` (`det B = 5 > 0`, `b_{ii} > 0`). -/
-def erratum2B : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 3]]
+@[expose] def erratum2B : Matrix (Fin 2) (Fin 2) ℝ := ![![2, 1], ![1, 3]]
 
 /-- `(erratum2A, erratum2B)` belongs to `feasibleStableStratum erratum1Pattern`, with
 `det B = 5 > 0` and `x_* = (11/5, 3/5) > 0`. -/
@@ -291,8 +304,8 @@ theorem erratum3a_literal_item1_item2_inconsistent (p : PluckerBasis 2 → ℝ)
     (hright : 0 < p (rightBasis 2)) (hlit : ∀ i k : Fin 2, 0 < p (singleReplaceBasis i k)) :
     ¬ (∀ i : Fin 2, 0 < pluckerXStar p i) := by
   intro hfeas
-  have h1 : 0 < (-1 : ℝ) ^ (1 : Fin 2).val * ∑ j : Fin 2, p (feasBasis j 1) / p (rightBasis 2) :=
-    hfeas 1
+  have h1 := hfeas 1
+  rw [pluckerXStar_def] at h1
   have hf0 : feasBasis (0 : Fin 2) 1 = singleReplaceBasis 1 0 := Subtype.ext (by decide)
   have hf1 : feasBasis (1 : Fin 2) 1 = singleReplaceBasis 0 0 := Subtype.ext (by decide)
   rw [Fin.sum_univ_two, hf0, hf1] at h1
@@ -302,20 +315,21 @@ theorem erratum3a_literal_item1_item2_inconsistent (p : PluckerBasis 2 → ℝ)
 /-! #### Part 3b: Stability depends on the lifted pair `(L, a)`, not on `L ∈ Gr(n, 2n)` alone -/
 
 /-- Three-species sign pattern (`b_{ii} > 0`, all entries nonzero) for the lifted-pair witnesses. -/
-def erratum3bPattern : EcologySignPattern 3 :=
+@[expose] def erratum3bPattern : EcologySignPattern 3 :=
   ⟨![-1, -1, 1], ![![1, -1, -1], ![-1, 1, -1], ![1, -1, 1]]⟩
 
 /-- First growth-rate vector `a₁ = (-5, -2, 3)` (feasible and Hurwitz stable). -/
-def erratum3bA₁ : Fin 3 → ℝ := ![-5, -2, 3]
+@[expose] def erratum3bA₁ : Fin 3 → ℝ := ![-5, -2, 3]
 
 /-- First interaction matrix `B₁ = [[1, -3, -3], [-2, 1, -1], [3, -1, 1]]` (`det B₁ = 6`). -/
-def erratum3bB₁ : Matrix (Fin 3) (Fin 3) ℝ := ![![1, -3, -3], ![-2, 1, -1], ![3, -1, 1]]
+@[expose] def erratum3bB₁ : Matrix (Fin 3) (Fin 3) ℝ := ![![1, -3, -3], ![-2, 1, -1], ![3, -1, 1]]
 
 /-- Second growth-rate vector `a₂ = (-5, -20, 3) = diag(1, 10, 1) a₁`. -/
-def erratum3bA₂ : Fin 3 → ℝ := ![-5, -20, 3]
+@[expose] def erratum3bA₂ : Fin 3 → ℝ := ![-5, -20, 3]
 
 /-- Second interaction matrix `B₂ = diag(1, 10, 1) B₁` (`det B₂ = 60`, `b_{ii} > 0`). -/
-def erratum3bB₂ : Matrix (Fin 3) (Fin 3) ℝ := ![![1, -3, -3], ![-20, 10, -10], ![3, -1, 1]]
+@[expose] def erratum3bB₂ : Matrix (Fin 3) (Fin 3) ℝ :=
+  ![![1, -3, -3], ![-20, 10, -10], ![3, -1, 1]]
 
 /-- Nonvanishing of `erratum3bA₁` (initial Plücker chart membership). -/
 theorem erratum3bA₁_ne_zero : ∀ i : Fin 3, erratum3bA₁ i ≠ 0 :=
@@ -340,8 +354,7 @@ theorem erratum3b_same_ecologicalSubspace :
   have hg : IsUnit (Matrix.diagonal (![1, 10, 1] : Fin 3 → ℝ)).det := by
     rw [Matrix.det_diagonal, Fin.prod_univ_three]; norm_num
   apply Grassmannian.ext
-  change Submodule.span ℝ (Set.range (paramMatrix erratum3bA₁ erratum3bB₁).row) =
-    Submodule.span ℝ (Set.range (paramMatrix erratum3bA₂ erratum3bB₂).row)
+  rw [ecologicalSubspace_coe, ecologicalSubspace_coe]
   rw [erratum3b_same_paramMatrix_row_scaling]; exact (Matrix.rowSpan_mul_eq _ hg _).symm
 
 /-- Every Plücker coordinate scales by `10 > 0`, yielding the exact same oriented Plücker vector. -/
@@ -408,11 +421,11 @@ end Erratum3
 section Erratum4
 
 /-- Concrete witness growth-rate vector `a = (-1, -1, -1)` for `obligateMutualism3`. -/
-def erratum4A : Fin 3 → ℝ := ![-1, -1, -1]
+@[expose] def erratum4A : Fin 3 → ℝ := ![-1, -1, -1]
 
 /-- Concrete M-matrix `B = [[4, -1, -1], [-1, 4, -1], [-1, -1, 4]]` realizing
 `obligateMutualism3` with `det(B) = 50 > 0`. -/
-def erratum4B : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def erratum4B : Matrix (Fin 3) (Fin 3) ℝ :=
   ![![4, -1, -1], ![-1, 4, -1], ![-1, -1, 4]]
 
 /-- `(erratum4A, erratum4B)` satisfies `HasSignPattern obligateMutualism3` and `det(B) = 50 > 0`,
@@ -531,5 +544,219 @@ theorem erratum4b_feasibility2_literal_mismatch :
   norm_num [erratum4A, erratum4B]
 
 end Erratum4
+
+/-! ### 5. Erratum 5: Inner-Column Counts in Section 6, Table 1 (`L1147–1165`) -/
+
+section Erratum5
+
+/-- Universal refutation of `F, not S = 1` in Table 1 (`L1165`) for `[-, -, +, -]`: for *every*
+`(a, B)` with sign pattern `[-, -, +, -]` (`b_{ii} > 0`), `det(B) > 0` holds automatically while
+`(adjSteadyState a B) 1 < 0` and `(steadyState a B) 1 < 0`, so no feasible point exists. -/
+theorem erratum5_mmpm_never_feasible {a : Fin 2 → ℝ} {B : Matrix (Fin 2) (Fin 2) ℝ}
+    (hsign : HasSignPattern (mkUnitDiagPattern2 (-1) (-1) 1 (-1)) a B) :
+    0 < B.det ∧ ¬ IsFeasible (adjSteadyState a B) ∧ ¬ IsFeasible (steadyState a B) := by
+  have hmul := (hasSignPattern_iff_mul_pos (mkUnitDiagPattern2 (-1) (-1) 1 (-1)) a B).mp hsign
+  have ha0 : a 0 < 0 := by
+    have h := hmul.1 0
+    have hs : (mkUnitDiagPattern2 (-1) (-1) 1 (-1)).a 0 = -1 := rfl
+    rw [hs] at h; norm_num at h; linarith
+  have ha1 : a 1 < 0 := by
+    have h := hmul.1 1
+    have hs : (mkUnitDiagPattern2 (-1) (-1) 1 (-1)).a 1 = -1 := rfl
+    rw [hs] at h; norm_num at h; linarith
+  have hb00 : 0 < B 0 0 := by
+    have h := hmul.2 0 0
+    have hs : (mkUnitDiagPattern2 (-1) (-1) 1 (-1)).B 0 0 = 1 := rfl
+    rw [hs] at h; simpa using h
+  have hb11 : 0 < B 1 1 := by
+    have h := hmul.2 1 1
+    have hs : (mkUnitDiagPattern2 (-1) (-1) 1 (-1)).B 1 1 = 1 := rfl
+    rw [hs] at h; simpa using h
+  have hb01 : 0 < B 0 1 := by
+    have h := hmul.2 0 1
+    have hs : (mkUnitDiagPattern2 (-1) (-1) 1 (-1)).B 0 1 = 1 := rfl
+    rw [hs] at h; simpa using h
+  have hb10 : B 1 0 < 0 := by
+    have h := hmul.2 1 0
+    have hs : (mkUnitDiagPattern2 (-1) (-1) 1 (-1)).B 1 0 = -1 := rfl
+    rw [hs] at h; norm_num at h; linarith
+  have hdet : 0 < B.det := by
+    rw [Matrix.det_fin_two]
+    nlinarith
+  have hadj1 : adjSteadyState a B 1 < 0 := by
+    rw [adjSteadyState_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+      Matrix.adjugate_fin_two]
+    dsimp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    nlinarith
+  refine ⟨hdet, fun hf ↦ (hf 1).not_gt hadj1, fun hf ↦ ?_⟩
+  have hunit : IsUnit B.det := hdet.ne'.isUnit
+  have h1 := hf 1
+  have hEq : adjSteadyState a B 1 = B.det * steadyState a B 1 := by
+    rw [adjSteadyState_eq_det_smul_steadyState a hunit, Pi.smul_apply, smul_eq_mul]
+  nlinarith
+
+/-- Symmetric universal refutation of `F, not S = 1` in Table 1 (`L1165`) for `[-, -, -, +]`:
+for *every* `(a, B)` with sign pattern `[-, -, -, +]` (`b_{ii} > 0`), `det(B) > 0` while
+`(adjSteadyState a B) 0 < 0` and `(steadyState a B) 0 < 0`. -/
+theorem erratum5_mmmp_never_feasible {a : Fin 2 → ℝ} {B : Matrix (Fin 2) (Fin 2) ℝ}
+    (hsign : HasSignPattern (mkUnitDiagPattern2 (-1) (-1) (-1) 1) a B) :
+    0 < B.det ∧ ¬ IsFeasible (adjSteadyState a B) ∧ ¬ IsFeasible (steadyState a B) := by
+  have hmul := (hasSignPattern_iff_mul_pos (mkUnitDiagPattern2 (-1) (-1) (-1) 1) a B).mp hsign
+  have ha0 : a 0 < 0 := by
+    have h := hmul.1 0
+    have hs : (mkUnitDiagPattern2 (-1) (-1) (-1) 1).a 0 = -1 := rfl
+    rw [hs] at h; norm_num at h; linarith
+  have ha1 : a 1 < 0 := by
+    have h := hmul.1 1
+    have hs : (mkUnitDiagPattern2 (-1) (-1) (-1) 1).a 1 = -1 := rfl
+    rw [hs] at h; norm_num at h; linarith
+  have hb00 : 0 < B 0 0 := by
+    have h := hmul.2 0 0
+    have hs : (mkUnitDiagPattern2 (-1) (-1) (-1) 1).B 0 0 = 1 := rfl
+    rw [hs] at h; simpa using h
+  have hb11 : 0 < B 1 1 := by
+    have h := hmul.2 1 1
+    have hs : (mkUnitDiagPattern2 (-1) (-1) (-1) 1).B 1 1 = 1 := rfl
+    rw [hs] at h; simpa using h
+  have hb01 : B 0 1 < 0 := by
+    have h := hmul.2 0 1
+    have hs : (mkUnitDiagPattern2 (-1) (-1) (-1) 1).B 0 1 = -1 := rfl
+    rw [hs] at h; norm_num at h; linarith
+  have hb10 : 0 < B 1 0 := by
+    have h := hmul.2 1 0
+    have hs : (mkUnitDiagPattern2 (-1) (-1) (-1) 1).B 1 0 = 1 := rfl
+    rw [hs] at h; simpa using h
+  have hdet : 0 < B.det := by
+    rw [Matrix.det_fin_two]
+    nlinarith
+  have hadj0 : adjSteadyState a B 0 < 0 := by
+    rw [adjSteadyState_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two,
+      Matrix.adjugate_fin_two]
+    dsimp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one]
+    nlinarith
+  refine ⟨hdet, fun hf ↦ (hf 0).not_gt hadj0, fun hf ↦ ?_⟩
+  have hunit : IsUnit B.det := hdet.ne'.isUnit
+  have h0 := hf 0
+  have hEq : adjSteadyState a B 0 = B.det * steadyState a B 0 := by
+    rw [adjSteadyState_eq_det_smul_steadyState a hunit, Pi.smul_apply, smul_eq_mul]
+  nlinarith
+
+/-- On `Arrangement2`, no point with sign `[-, -, +, -]` or `[-, -, -, +]` satisfies
+`isFeasibleSign2`. -/
+theorem erratum5_mmpm_arrangement2_no_feasible (p : Arrangement2)
+    (hpat : (regionSign2 p).1 = (false, false, true, false) ∨
+      (regionSign2 p).1 = (false, false, false, true)) :
+    isFeasibleSign2 (regionSign2 p) = false := by
+  rcases p with ⟨⟨a₁, a₂, b₁₂, b₂₁⟩, hmem⟩
+  rcases hmem with ⟨ha₁0, ha₂0, hb₁₂0, hb₂₁0, hF1, hF2, _, _⟩
+  rw [isFeasibleSign2_eq, regionSign2_eq]
+  rcases hpat with h | h <;> rw [regionSign2_eq] at h <;> simp only [Prod.mk.injEq] at h
+  · have ha₁ : a₁ < 0 := lt_of_not_ge fun hle ↦ by
+      have : decide (0 < a₁) = true := decide_eq_true (lt_of_le_of_ne hle ha₁0.symm)
+      simp [this] at h
+    have ha₂ : a₂ < 0 := lt_of_not_ge fun hle ↦ by
+      have : decide (0 < a₂) = true := decide_eq_true (lt_of_le_of_ne hle ha₂0.symm)
+      simp [this] at h
+    have hb₂₁ : b₂₁ < 0 := lt_of_not_ge fun hle ↦ by
+      have : decide (0 < b₂₁) = true := decide_eq_true (lt_of_le_of_ne hle hb₂₁0.symm)
+      simp [this] at h
+    have hF2_neg : regF2 (a₁, a₂, b₁₂, b₂₁) < 0 := by rw [regF2_eq]; nlinarith
+    have hsF2 : decide (0 < regF2 (a₁, a₂, b₁₂, b₂₁)) = false :=
+      decide_eq_false (not_lt_of_gt hF2_neg)
+    simp [hsF2]
+  · have ha₁ : a₁ < 0 := lt_of_not_ge fun hle ↦ by
+      have : decide (0 < a₁) = true := decide_eq_true (lt_of_le_of_ne hle ha₁0.symm)
+      simp [this] at h
+    have ha₂ : a₂ < 0 := lt_of_not_ge fun hle ↦ by
+      have : decide (0 < a₂) = true := decide_eq_true (lt_of_le_of_ne hle ha₂0.symm)
+      simp [this] at h
+    have hb₁₂ : b₁₂ < 0 := lt_of_not_ge fun hle ↦ by
+      have : decide (0 < b₁₂) = true := decide_eq_true (lt_of_le_of_ne hle hb₁₂0.symm)
+      simp [this] at h
+    have hF1_neg : regF1 (a₁, a₂, b₁₂, b₂₁) < 0 := by rw [regF1_eq]; nlinarith
+    have hsF1 : decide (0 < regF1 (a₁, a₂, b₁₂, b₂₁)) = false :=
+      decide_eq_false (not_lt_of_gt hF1_neg)
+    simp [hsF1]
+
+/-- Genuine `Arrangement2` witness in `[+, +, +, -]` (`L1151`) satisfying `¬F ∧ S` (refuting Table 1
+`L1151`'s `S, not F = 0`; true row counts `(1, 0, 1, 1)`). -/
+theorem erratum5_pppm_notF_S_witness :
+    ∃ p : Arrangement2, (regionSign2 p).1 = (true, true, true, false) ∧
+      isFeasibleSign2 (regionSign2 p) = false ∧
+      isStablePolySign2 (regionSign2 p) = true := by
+  have hmem : (1, 1 / 2, 4, -1) ∈ Arrangement2 := by
+    rw [mem_arrangement2_iff, regF1_eq, regF2_eq, regT_eq, regD_eq]; norm_num
+  refine ⟨⟨(1, 1 / 2, 4, -1), hmem⟩, ?_, ?_, ?_⟩ <;>
+    (try rw [isFeasibleSign2_eq]) <;>
+    (try rw [isStablePolySign2_eq]) <;>
+    rw [regionSign2_eq, regF1_eq, regF2_eq, regT_eq, regD_eq] <;> norm_num
+
+/-- Genuine `Arrangement2` witness in `[+, -, +, -]` (`L1153`) satisfying `¬F ∧ S` (refuting Table 1
+`L1153`'s `S, not F = 0`; true row counts `(1, 0, 1, 1)`). -/
+theorem erratum5_pmpm_notF_S_witness :
+    ∃ p : Arrangement2, (regionSign2 p).1 = (true, false, true, false) ∧
+      isFeasibleSign2 (regionSign2 p) = false ∧
+      isStablePolySign2 (regionSign2 p) = true := by
+  have hmem : (1, -1, 4, -1 / 2) ∈ Arrangement2 := by
+    rw [mem_arrangement2_iff, regF1_eq, regF2_eq, regT_eq, regD_eq]; norm_num
+  refine ⟨⟨(1, -1, 4, -1 / 2), hmem⟩, ?_, ?_, ?_⟩ <;>
+    (try rw [isFeasibleSign2_eq]) <;>
+    (try rw [isStablePolySign2_eq]) <;>
+    rw [regionSign2_eq, regF1_eq, regF2_eq, regT_eq, regD_eq] <;> norm_num
+
+/-- Genuine `Arrangement2` witness in `[+, -, -, +]` (`L1161`) satisfying `¬F ∧ S` (refuting Table 1
+`L1161`'s `S, not F = 0`; true row counts `(0, 0, 1, 2)`). -/
+theorem erratum5_pmmp_notF_S_witness :
+    ∃ p : Arrangement2, (regionSign2 p).1 = (true, false, false, true) ∧
+      isFeasibleSign2 (regionSign2 p) = false ∧
+      isStablePolySign2 (regionSign2 p) = true := by
+  have hmem : (4, -1, -1 / 2, 1 / 2) ∈ Arrangement2 := by
+    rw [mem_arrangement2_iff, regF1_eq, regF2_eq, regT_eq, regD_eq]; norm_num
+  refine ⟨⟨(4, -1, -1 / 2, 1 / 2), hmem⟩, ?_, ?_, ?_⟩ <;>
+    (try rw [isFeasibleSign2_eq]) <;>
+    (try rw [isStablePolySign2_eq]) <;>
+    rw [regionSign2_eq, regF1_eq, regF2_eq, regT_eq, regD_eq] <;> norm_num
+
+/-- Genuine `Arrangement2` witness in `[-, -, +, -]` (`L1165`) satisfying `¬F ∧ S` (witnessing
+true row counts `(0, 0, 1, 2)` vs Table 1 `L1165`'s `(0, 1, 1, 1)`). -/
+theorem erratum5_mmpm_notF_S_witness :
+    ∃ p : Arrangement2, (regionSign2 p).1 = (false, false, true, false) ∧
+      isFeasibleSign2 (regionSign2 p) = false ∧
+      isStablePolySign2 (regionSign2 p) = true := by
+  have hmem : (-1, -2, 2, -1 / 2) ∈ Arrangement2 := by
+    rw [mem_arrangement2_iff, regF1_eq, regF2_eq, regT_eq, regD_eq]; norm_num
+  refine ⟨⟨(-1, -2, 2, -1 / 2), hmem⟩, ?_, ?_, ?_⟩ <;>
+    (try rw [isFeasibleSign2_eq]) <;>
+    (try rw [isStablePolySign2_eq]) <;>
+    rw [regionSign2_eq, regF1_eq, regF2_eq, regT_eq, regD_eq] <;> norm_num
+
+/-- Two distinct connected-component witnesses in `[-, -, +, +]` (`L1163`) satisfying `¬F ∧ S`
+(refuting Table 1 `L1163`'s `S, not F = 1`; true row counts `(0, 1, 2, 7)`). -/
+theorem erratum5_mmpp_two_notF_S_witnesses :
+    ∃ p₁ p₂ : Arrangement2,
+      ConnectedComponents.mk p₁ ≠ ConnectedComponents.mk p₂ ∧
+      (regionSign2 p₁).1 = (false, false, true, true) ∧
+      (regionSign2 p₂).1 = (false, false, true, true) ∧
+      isFeasibleSign2 (regionSign2 p₁) = false ∧ isStablePolySign2 (regionSign2 p₁) = true ∧
+      isFeasibleSign2 (regionSign2 p₂) = false ∧ isStablePolySign2 (regionSign2 p₂) = true := by
+  have h1 : (-1, -2, 2, 1 / 4) ∈ Arrangement2 := by
+    rw [mem_arrangement2_iff, regF1_eq, regF2_eq, regT_eq, regD_eq]; norm_num
+  have h2 : (-2, -1, 1 / 4, 2) ∈ Arrangement2 := by
+    rw [mem_arrangement2_iff, regF1_eq, regF2_eq, regT_eq, regD_eq]; norm_num
+  refine ⟨⟨(-1, -2, 2, 1 / 4), h1⟩, ⟨(-2, -1, 1 / 4, 2), h2⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro heq
+    have hsign : regionSign2 ⟨(-1, -2, 2, 1 / 4), h1⟩ =
+        regionSign2 ⟨(-2, -1, 1 / 4, 2), h2⟩ := by
+      simpa using congrArg regionSignCC2 heq
+    have hF1 := congrArg (fun v ↦ v.2.1) hsign
+    rw [regionSign2_eq, regionSign2_eq, regF1_eq, regF1_eq] at hF1
+    norm_num at hF1
+  all_goals
+    (try rw [isFeasibleSign2_eq])
+    (try rw [isStablePolySign2_eq])
+    rw [regionSign2_eq, regF1_eq, regF2_eq, regT_eq, regD_eq]
+    norm_num
+
+end Erratum5
 
 end Papers.arxiv_2509_00165

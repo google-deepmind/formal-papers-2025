@@ -1,0 +1,22 @@
+✖ [10576/10588] Building Papers.arxiv_2502_09153.PolyIntervals (3.1s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2502_09153/PolyIntervals.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_09153/PolyIntervals.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_09153/PolyIntervals.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2502_09153/PolyIntervals.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2502_09153/PolyIntervals.setup.json --json
+error: Papers/arxiv_2502_09153/PolyIntervals.lean:645:69: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  b ≥ 0
+  b - d + e ≤ -1
+  a ≥ 0
+  a - b ≥ 1
+where
+ a := ↑k
+ b := ↑j
+ c := ↑i
+ d := ↑n * ↑k
+ e := ↑i * ↑k
+✔ [10584/10588] Built Papers.arxiv_2502_09153.ExtremeGeodetic (6.1s)
+✔ [10586/10588] Built Papers.arxiv_2502_09153.SplitBlock (4.9s)
+Some required targets logged failures:
+- Papers.arxiv_2502_09153.PolyIntervals
+error: build failed

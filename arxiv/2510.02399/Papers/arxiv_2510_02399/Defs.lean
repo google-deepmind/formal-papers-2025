@@ -1,11 +1,11 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, Shadman Shahriar, "Simple
-   Quantum Algorithm for Approximate $k$-Mismatch Problem", arXiv:2510.02399,
-   https://arxiv.org/abs/2510.02399. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, "Simple Quantum Algorithm for
+   Approximate $k$-Mismatch Problem", arXiv:2510.02399 (v1), https://arxiv.org/abs/2510.02399.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -24,9 +24,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Basic Definitions for Approximate $k$-Mismatch
 
-This module formalizes the foundational definitions from Sections 2 and 3 of Ruhan Habib and
-Shadman Shahriar, *"Simple Quantum Algorithm for Approximate $k$-Mismatch Problem"*
-(`arXiv:2510.02399`):
+This module formalizes the foundational definitions from Sections 2 and 3 of Ruhan Habib,
+*"Simple Quantum Algorithm for Approximate $k$-Mismatch Problem"* (`arXiv:2510.02399v1`):
 
 - Integer and real intervals (`main.tex:282-298`).
 - Strings, $0$-based substrings, and extended-natural Hamming distance $\delta_H(A, B)$

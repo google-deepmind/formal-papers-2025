@@ -30,8 +30,8 @@ import TauCeti.Analysis.Calculus.Gradient
 
 ## Source correspondence
 
-* `\label{eqn:extrapolated_m}` (`L307`): `extrapolatedPoint`, `extrapolatedState`.
-* `\label{thm:IGT_relaxed_smoothness}` (`L1154`, proof `L1330–1331`): `extrapolated_convergence`.
+* Eq. (4) (`L307`): `extrapolatedPoint`, `extrapolatedState`.
+* Theorem 3 (`L1154`, proof `L1330–1331`): `extrapolated_convergence`.
 
 ## Formalization notes
 
@@ -53,9 +53,8 @@ open scoped BigOperators ENNReal NNReal RealInnerProductSpace Topology
 section Algorithm
 
 /-- Extrapolated evaluation point `y_{k+1} = x_{k+1} + ((1 - α) / α) • (x_{k+1} - x_k)`. -/
-def extrapolatedPoint {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (α : ℝ) (x_curr x_next : E) : E :=
-  x_next + ((1 - α) / α) • (x_next - x_curr)
+@[nolint defsWithUnderscore] def extrapolatedPoint {E : Type*} [AddCommGroup E] [Module ℝ E]
+    (α : ℝ) (x_curr x_next : E) : E := x_next + ((1 - α) / α) • (x_next - x_curr)
 
 /-- Definitional unfolding of `extrapolatedPoint`. -/
 theorem extrapolatedPoint_def {E : Type*} [AddCommGroup E] [Module ℝ E]
@@ -69,28 +68,29 @@ theorem extrapolatedPoint_apply {E : Type*} [AddCommGroup E] [Module ℝ E]
     extrapolatedPoint α x_curr x_next = x_next + ((1 - α) / α) • (x_next - x_curr) := by rfl
 
 /-- Joint iterate-momentum state `(x_k, m_k)` of the LMO method with extrapolated momentum. -/
+@[nolint defsWithUnderscore]
 def extrapolatedState {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ) (x₀ m₀ : E) :
-    ℕ → Ω → E × E
-  | 0, _ => (x₀, m₀)
+    [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
+    (x₀ : E) (m₀ : Ω → E) : ℕ → Ω → E × E
+  | 0, ω => (x₀, m₀ ω)
   | k + 1, ω =>
     let st := extrapolatedState f_ξ α lmo ξ x₀ m₀ k ω
     let x_next := st.1 + lmo st.2
     let y := extrapolatedPoint α st.1 x_next
     (x_next, (1 - α) • st.2 + α • gradient (f_ξ (ξ k ω)) y)
 
-/-- Initial extrapolated state `(x₀, m₀)`. -/
+/-- Initial extrapolated state `(x₀, m₀ ω)`. -/
 @[simp, grind =]
 theorem extrapolatedState_zero {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (ω : Ω) :
-    extrapolatedState f_ξ α lmo ξ x₀ m₀ 0 ω = (x₀, m₀) := by rfl
+    (x₀ : E) (m₀ : Ω → E) (ω : Ω) :
+    extrapolatedState f_ξ α lmo ξ x₀ m₀ 0 ω = (x₀, m₀ ω) := by rfl
 
 /-- Recursive step of `extrapolatedState`. -/
 @[simp, grind =]
 theorem extrapolatedState_succ {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     extrapolatedState f_ξ α lmo ξ x₀ m₀ (k + 1) ω =
       let st := extrapolatedState f_ξ α lmo ξ x₀ m₀ k ω
       let x_next := st.1 + lmo st.2
@@ -100,9 +100,9 @@ theorem extrapolatedState_succ {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerPr
 /-- Definitional unfolding of `extrapolatedState` as a primitive recursion. -/
 theorem extrapolatedState_def {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     extrapolatedState f_ξ α lmo ξ x₀ m₀ k ω =
-      Nat.rec (fun _ ↦ (x₀, m₀)) (fun k ih ω ↦
+      Nat.rec (fun ω ↦ (x₀, m₀ ω)) (fun k ih ω ↦
         let st := ih ω
         let x_next := st.1 + lmo st.2
         (x_next, (1 - α) • st.2 + α • gradient (f_ξ (ξ k ω))
@@ -110,14 +110,15 @@ theorem extrapolatedState_def {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerPro
   induction k with | zero => rfl | succ k ih => simp [extrapolatedState_succ, ih]
 
 /-- Iterate sequence `x_k` produced by LMO with extrapolated momentum. -/
+@[nolint defsWithUnderscore]
 def extrapolatedIterates {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) : E :=
-  (extrapolatedState f_ξ α lmo ξ x₀ m₀ k ω).1
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) : E := (extrapolatedState f_ξ α lmo ξ x₀ m₀ k ω).1
 
 /-- Definitional unfolding of `extrapolatedIterates`. -/
 theorem extrapolatedIterates_def {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ) (x₀ m₀ : E) :
+    [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
+    (x₀ : E) (m₀ : Ω → E) :
     extrapolatedIterates f_ξ α lmo ξ x₀ m₀ =
       fun k ω ↦ (extrapolatedState f_ξ α lmo ξ x₀ m₀ k ω).1 := by rfl
 
@@ -125,25 +126,26 @@ theorem extrapolatedIterates_def {Ω Ξ E : Type*} [NormedAddCommGroup E] [Inner
 @[simp, grind =]
 theorem extrapolatedIterates_apply {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     extrapolatedIterates f_ξ α lmo ξ x₀ m₀ k ω =
       (extrapolatedState f_ξ α lmo ξ x₀ m₀ k ω).1 := by rfl
 
 /-- Initial iterate `x_0 = x₀`. -/
 theorem extrapolatedIterates_zero {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (ω : Ω) :
     extrapolatedIterates f_ξ α lmo ξ x₀ m₀ 0 ω = x₀ := by rfl
 
 /-- Momentum sequence `m_k` produced by LMO with extrapolated momentum. -/
+@[nolint defsWithUnderscore]
 def extrapolatedMomentum {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) : E :=
-  (extrapolatedState f_ξ α lmo ξ x₀ m₀ k ω).2
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) : E := (extrapolatedState f_ξ α lmo ξ x₀ m₀ k ω).2
 
 /-- Definitional unfolding of `extrapolatedMomentum`. -/
 theorem extrapolatedMomentum_def {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ) (x₀ m₀ : E) :
+    [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
+    (x₀ : E) (m₀ : Ω → E) :
     extrapolatedMomentum f_ξ α lmo ξ x₀ m₀ =
       fun k ω ↦ (extrapolatedState f_ξ α lmo ξ x₀ m₀ k ω).2 := by rfl
 
@@ -151,15 +153,15 @@ theorem extrapolatedMomentum_def {Ω Ξ E : Type*} [NormedAddCommGroup E] [Inner
 @[simp, grind =]
 theorem extrapolatedMomentum_apply {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     extrapolatedMomentum f_ξ α lmo ξ x₀ m₀ k ω =
       (extrapolatedState f_ξ α lmo ξ x₀ m₀ k ω).2 := by rfl
 
-/-- Initial momentum `m_0 = m₀`. -/
+/-- Initial momentum `m_0 = m₀ ω`. -/
 theorem extrapolatedMomentum_zero {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (ω : Ω) :
-    extrapolatedMomentum f_ξ α lmo ξ x₀ m₀ 0 ω = m₀ := by rfl
+    (x₀ : E) (m₀ : Ω → E) (ω : Ω) :
+    extrapolatedMomentum f_ξ α lmo ξ x₀ m₀ 0 ω = m₀ ω := by rfl
 
 /-- Distance bound `‖e (y - x_next)‖ ≤ ((1 - α) / α) * η` for the extrapolated point. -/
 theorem norm_extrapolatedPoint_sub_le {E F : Type*} [NormedAddCommGroup E]
@@ -345,11 +347,10 @@ private lemma schedule_properties {L₁ M₁ : ℝ} (hL₁ : 0 < L₁) (hM₁ : 
     hsqrt_α, hratio_sq, hαN, hηN⟩
 
 private lemma rDet_norm_bound {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [CompleteSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F] {e : E ≃L[ℝ] F}
-    {f : E → ℝ} {L₀ L₁ M₀ M₁ α η : ℝ} (hgrad_lip : IsRelaxedGradLipschitz e L₀ L₁ f)
-    (hL₁ : 0 ≤ L₁) (hhess_lip : IsRelaxedHessianLipschitz e M₀ M₁ f)
-    (hα0 : 0 < α) (hα1 : α ≤ 1) (hη0 : 0 ≤ η) (x_curr x_next : E)
-    (hx_norm : ‖e (x_next - x_curr)‖ ≤ η) :
+    [CompleteSpace E] [NormedAddCommGroup F] [NormedSpace ℝ F] {e : E ≃L[ℝ] F} {f : E → ℝ}
+    {L₀ L₁ M₀ M₁ α η : ℝ} (hgrad_lip : IsRelaxedGradLipschitz e L₀ L₁ f) (hL₁ : 0 ≤ L₁)
+    (hhess_lip : IsRelaxedHessianLipschitz e M₀ M₁ f) (hα0 : 0 < α) (hα1 : α ≤ 1)
+    (hη0 : 0 ≤ η) (x_curr x_next : E) (hx_norm : ‖e (x_next - x_curr)‖ ≤ η) :
     let y := extrapolatedPoint α x_curr x_next
     let C₀ := (M₀ / 2 + M₁ / 3 * L₀ * (η / α) * Real.exp (L₁ * (η / α))) * (η ^ 2 / α)
     let C₁ := (M₁ / 2 + M₁ / 3 * L₁ * (η / α) * Real.exp (L₁ * (η / α))) * (η ^ 2 / α)
@@ -406,18 +407,17 @@ private lemma rDet_norm_bound {E F : Type*} [NormedAddCommGroup E] [InnerProduct
 
 private lemma exists_extrapolated_surrogate {Ω Ξ E F : Type*} {mΩ : MeasurableSpace Ω}
     [MeasurableSpace Ξ] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {P : Measure Ω} [IsProbabilityMeasure P]
-    {ℱ : Filtration ℕ mΩ} {μD : Measure Ξ} [IsProbabilityMeasure μD] {f : E → ℝ}
-    {f_ξ : Ξ → E → ℝ} {e : E ≃L[ℝ] F} {lmo : E → E} {ξ : ℕ → Ω → Ξ}
-    {σ_g M₀ M₁ α η : ℝ} (hgrad_var : IsUnbiasedBoundedVarGrad μD f f_ξ σ_g)
-    (hhess_lip : IsRelaxedHessianLipschitz e M₀ M₁ f)
-    (hξ : IsIndependentSampleSeq ℱ P μD ξ) (hlmo : IsMeasurableLmo e η lmo)
-    (hα : α ≠ 0) (x₀ m₀ : E) :
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {μD : Measure Ξ} [IsProbabilityMeasure μD] {f : E → ℝ} {f_ξ : Ξ → E → ℝ} {e : E ≃L[ℝ] F}
+    {lmo : E → E} {ξ : ℕ → Ω → Ξ} {σ_g M₀ M₁ α η : ℝ}
+    (hgrad_var : IsUnbiasedBoundedVarGrad μD f f_ξ σ_g)
+    (hhess_lip : IsRelaxedHessianLipschitz e M₀ M₁ f) (hξ : IsIndependentSampleSeq ℱ P μD ξ)
+    (hlmo : IsMeasurableLmo e η lmo) (hα : α ≠ 0) (x₀ : E) (m₀ : Ω → E) (hm₀ : Measurable[ℱ 0] m₀) :
     ∃ (xT mT yT d : ℕ → Ω → E),
       (∀ k, Measurable[ℱ k] (xT k)) ∧ (∀ k, Measurable[ℱ k] (mT k)) ∧
       (∀ k, extrapolatedIterates f_ξ α lmo ξ x₀ m₀ k =ᵐ[P] xT k) ∧
-      (∀ ω, xT 0 ω = x₀) ∧ (∀ ω, mT 0 ω = m₀) ∧
+      (∀ ω, xT 0 ω = x₀) ∧ (∀ ω, mT 0 ω = m₀ ω) ∧
       (∀ k ω, yT k ω = extrapolatedPoint α (xT k ω) (xT (k + 1) ω)) ∧
       (∀ k ω, IsLmoStep e η (xT k ω) (mT k ω) (xT (k + 1) ω)) ∧
       IsMartingaleDifference d ℱ P ∧ (∀ t, MemLp (d t) 2 P) ∧
@@ -435,7 +435,7 @@ private lemma exists_extrapolated_surrogate {Ω Ξ E F : Type*} {mΩ : Measurabl
     have hNc : ((ξ k) ⁻¹' N₀)ᶜ ∈ ae P := mem_ae_iff.mpr (by simpa using hP0)
     filter_upwards [hNc] with ω hω y
     exact not_not.mp fun hne ↦ hω (hN₀_sub fun hall ↦ hne (hall y))
-  let stT : ℕ → Ω → E × E := Nat.rec (fun _ ↦ (x₀, m₀)) fun k ih ω ↦
+  let stT : ℕ → Ω → E × E := Nat.rec (fun ω ↦ (x₀, m₀ ω)) fun k ih ω ↦
     let st := ih ω; let x_next := st.1 + lmo st.2
     (x_next, (1 - α) • st.2 + α • Φ (extrapolatedPoint α st.1 x_next, ξ k ω))
   let xT : ℕ → Ω → E := fun k ω ↦ (stT k ω).1
@@ -443,7 +443,7 @@ private lemma exists_extrapolated_surrogate {Ω Ξ E F : Type*} {mΩ : Measurabl
   let yT : ℕ → Ω → E := fun k ω ↦ extrapolatedPoint α (xT k ω) (xT (k + 1) ω)
   have hstT_meas : ∀ k : ℕ, Measurable[ℱ k] (stT k) := fun k ↦ by
     induction k with
-    | zero => exact measurable_const
+    | zero => exact measurable_const.prodMk hm₀
     | succ k ih =>
       have hx_m : Measurable[ℱ k] (fun ω ↦ (stT k ω).1 + lmo (stT k ω).2) :=
         (measurable_fst.comp ih).add (hlmo.measurable.comp (measurable_snd.comp ih))
@@ -506,16 +506,17 @@ private lemma exists_extrapolated_surrogate {Ω Ξ E F : Type*} {mΩ : Measurabl
 
 private lemma extrapolated_convergence_aux {Ω Ξ E F : Type*} {mΩ : MeasurableSpace Ω}
     [MeasurableSpace Ξ] [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F] {P : Measure Ω} [IsProbabilityMeasure P]
-    {ℱ : Filtration ℕ mΩ} {μD : Measure Ξ} [IsProbabilityMeasure μD] {f : E → ℝ}
-    {f_ξ : Ξ → E → ℝ} {e : E ≃L[ℝ] F} {lmo : E → E} {ξ : ℕ → Ω → Ξ}
-    {σ_g f_inf L₀ L₁ M₀ M₁ ρ_low ρ_high θ_low θ_high hat_eta α η : ℝ}
+    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E] [NormedAddCommGroup F]
+    [NormedSpace ℝ F] {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
+    {μD : Measure Ξ} [IsProbabilityMeasure μD] {f : E → ℝ} {f_ξ : Ξ → E → ℝ} {e : E ≃L[ℝ] F}
+    {lmo : E → E} {ξ : ℕ → Ω → Ξ} {σ_g f_inf L₀ L₁ M₀ M₁ ρ_low ρ_high θ_low θ_high hat_eta
+      α η : ℝ}
     (hgrad_var : IsUnbiasedBoundedVarGrad μD f f_ξ σ_g) (hbdd : IsBoundedBelowBy f f_inf)
     (hgrad_lip : IsRelaxedGradLipschitz e L₀ L₁ f) (hL₁ : 0 < L₁)
     (hhess_lip : IsRelaxedHessianLipschitz e M₀ M₁ f)
-    (hnc : IsNormComparison e ρ_low ρ_high θ_low θ_high)
-    (hξ : IsIndependentSampleSeq ℱ P μD ξ) (x₀ m₀ : E) (K : ℕ)
+    (hnc : IsNormComparison e ρ_low ρ_high θ_low θ_high) (hξ : IsIndependentSampleSeq ℱ P μD ξ)
+    (x₀ : E) (m₀ : Ω → E) (hm₀_meas : Measurable[ℱ 0] m₀)
+    (hm₀_int : Integrable (fun ω ↦ ‖dualOfInner e (m₀ ω - gradient f x₀)‖) P) (K : ℕ)
     (hlmo : IsMeasurableLmo e η lmo) (hhat0 : 0 < hat_eta) (hα0 : 0 < α) (hα1 : α ≤ 1)
     (hη0 : 0 < η) (hη_le : η ≤ hat_eta) (hratio_le : η / α ≤ hat_eta)
     (hL₁_bd : L₁ * (η / α) ≤ 1 / 3) (hM₁_bd : M₁ * (η / α) ^ 2 ≤ 1 / 9)
@@ -527,30 +528,29 @@ private lemma extrapolated_convergence_aux {Ω Ξ E F : Type*} {mΩ : Measurable
     minExpectedGradNorm P e f (extrapolatedIterates f_ξ α lmo ξ x₀ m₀) K ≤
       2 * (f x₀ - f_inf) / (hat_eta * ((K : ℝ) + 1) ^ ((2 : ℝ) / 7)) +
       hat_eta * L₀ * Real.exp (L₁ * hat_eta) / ((K : ℝ) + 1) ^ ((5 : ℝ) / 7) +
-      4 * (‖dualOfInner e (m₀ - gradient f x₀)‖ + ρ_high * σ_g) /
+      4 * ((∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) + ρ_high * σ_g) /
         ((K : ℝ) + 1) ^ ((2 : ℝ) / 7) +
       2 * (M₀ + 2 / 3 * M₁ * L₀ * hat_eta * Real.exp (L₁ * hat_eta)) * hat_eta ^ 2 /
         ((K : ℝ) + 1) ^ ((2 : ℝ) / 7) := by
-  set N : ℝ := (K : ℝ) + 1
-  have hN0 : 0 < N := by positivity
+  set N : ℝ := (K : ℝ) + 1; have hN0 : 0 < N := by positivity
   have hL₀ := hgrad_lip.nonneg_left; have hM₀ := hhess_lip.nonneg_left
   have hM₁ := hhess_lip.nonneg_right; have hσ_g := hgrad_var.nonneg
   have hρ_h := hnc.rho_high_pos.le
   obtain ⟨xT, mT, yT, d, hxT_meas, hmT_meas, hx_ae, hxT0, hmT0, hyT_eq, hxT_step,
     hd_mds, hd_L2, hd_var, heT_rec⟩ :=
-    exists_extrapolated_surrogate hgrad_var hhess_lip hξ hlmo hα0.ne' x₀ m₀
+    exists_extrapolated_surrogate hgrad_var hhess_lip hξ hlmo hα0.ne' x₀ m₀ hm₀_meas
   have hxT_norm : ∀ k ω, ‖e (xT (k + 1) ω - xT k ω)‖ ≤ η := fun k ω ↦ (hxT_step k ω).norm_sub_le
   let eT : ℕ → Ω → E := fun k ω ↦ mT k ω - gradient f (xT k ω)
   let rDet : ℕ → Ω → E := fun t ω ↦
     (1 - α) • secondOrderTaylorErr f (xT t ω) (xT (t + 1) ω) +
       α • secondOrderTaylorErr f (yT t ω) (xT (t + 1) ω)
-  have heT_unroll : ∀ k ω, eT k ω = (1 - α) ^ k • (m₀ - gradient f x₀) +
+  have heT_unroll : ∀ k ω, eT k ω = (1 - α) ^ k • (m₀ ω - gradient f x₀) +
       ∑ t ∈ Finset.range k, (1 - α) ^ (k - 1 - t) • rDet t ω +
       ∑ t ∈ Finset.range k, ((1 - α) ^ (k - 1 - t) * α) • d t ω := fun k ω ↦ by
     have hu := error_unroll (fun _ ↦ α) (fun j ↦ eT j ω) (fun t ↦ rDet t ω + α • d t ω)
       (fun j ↦ heT_rec j ω) k
     simp only [prodOneSub_const, Nat.sub_zero] at hu
-    rw [hu, show eT 0 ω = m₀ - gradient f x₀ by dsimp [eT]; rw [hxT0, hmT0], add_assoc]
+    rw [hu, show eT 0 ω = m₀ ω - gradient f x₀ by dsimp [eT]; rw [hxT0, hmT0], add_assoc]
     congr 1; rw [← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun t _ ↦ by
       rw [smul_add, smul_smul, show k - (t + 1) = k - 1 - t by omega]
@@ -589,17 +589,17 @@ private lemma extrapolated_convergence_aux {Ω Ξ E F : Type*} {mΩ : Measurable
     exact (hnc.dual_le_rho_high_mul _).trans (mul_le_mul_of_nonneg_left ((norm_sum_le _ _).trans
       (Finset.sum_le_sum fun t _ ↦ by rw [norm_smul, Real.norm_eq_abs])) hρ_h)
   have heT_pt : ∀ k ω, ‖dualOfInner e (eT k ω)‖ ≤
-      (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+      (1 - α) ^ k * ‖dualOfInner e (m₀ ω - gradient f x₀)‖ +
       ∑ t ∈ Finset.range k, (1 - α) ^ (k - 1 - t) *
         (C₀ + C₁ * ‖dualOfInner e (gradient f (xT (t + 1) ω))‖) + e_mds k ω := fun k ω ↦ by
-    have h1 : dualOfInner e (eT k ω) = (1 - α) ^ k • dualOfInner e (m₀ - gradient f x₀) +
+    have h1 : dualOfInner e (eT k ω) = (1 - α) ^ k • dualOfInner e (m₀ ω - gradient f x₀) +
         (∑ t ∈ Finset.range k, (1 - α) ^ (k - 1 - t) • dualOfInner e (rDet t ω)) +
         dualOfInner e (∑ t ∈ Finset.range k, ((1 - α) ^ (k - 1 - t) * α) • d t ω) := by
       rw [heT_unroll k ω, ← dualOfInnerCLM_apply, map_add, map_add, map_smul, map_sum,
         dualOfInnerCLM_apply, dualOfInnerCLM_apply]
       simp only [dualOfInnerCLM_apply, map_smul]
-    have h0 : ‖(1 - α) ^ k • dualOfInner e (m₀ - gradient f x₀)‖ =
-        (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ := by
+    have h0 : ‖(1 - α) ^ k • dualOfInner e (m₀ ω - gradient f x₀)‖ =
+        (1 - α) ^ k * ‖dualOfInner e (m₀ ω - gradient f x₀)‖ := by
       rw [norm_smul, Real.norm_of_nonneg (pow_nonneg (sub_nonneg.mpr hα1) k)]
     have hsum : ‖∑ t ∈ Finset.range k, (1 - α) ^ (k - 1 - t) • dualOfInner e (rDet t ω)‖ ≤
         ∑ t ∈ Finset.range k, (1 - α) ^ (k - 1 - t) *
@@ -607,7 +607,7 @@ private lemma extrapolated_convergence_aux {Ω Ξ E F : Type*} {mΩ : Measurable
       refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun t _ ↦ ?_)
       rw [norm_smul, Real.norm_of_nonneg (pow_nonneg (sub_nonneg.mpr hα1) _)]
       exact mul_le_mul_of_nonneg_left (hrDet_bd t ω) (pow_nonneg (sub_nonneg.mpr hα1) _)
-    have htri : ‖dualOfInner e (eT k ω)‖ ≤ ‖(1 - α) ^ k • dualOfInner e (m₀ - gradient f x₀)‖ +
+    have htri : ‖dualOfInner e (eT k ω)‖ ≤ ‖(1 - α) ^ k • dualOfInner e (m₀ ω - gradient f x₀)‖ +
         ‖∑ t ∈ Finset.range k, (1 - α) ^ (k - 1 - t) • dualOfInner e (rDet t ω)‖ + e_mds k ω :=
       h1 ▸ (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
     linarith
@@ -617,10 +617,10 @@ private lemma extrapolated_convergence_aux {Ω Ξ E F : Type*} {mΩ : Measurable
         (((hmT_meas k).mono (ℱ.le k) le_rfl).sub (hhess_lip.continuous_gradient.measurable.comp
           ((hxT_meas k).mono (ℱ.le k) le_rfl)))
     have hdom : Integrable (fun ω ↦
-        (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+        (1 - α) ^ k * ‖dualOfInner e (m₀ ω - gradient f x₀)‖ +
         ∑ t ∈ Finset.range k, (1 - α) ^ (k - 1 - t) *
           (C₀ + C₁ * ‖dualOfInner e (gradient f (xT (t + 1) ω))‖) + e_mds k ω) P :=
-      ((integrable_const _).add (integrable_finsetSum _ fun t _ ↦
+      ((hm₀_int.const_mul _).add (integrable_finsetSum _ fun t _ ↦
         ((integrable_const C₀).add ((hxT_grad_int (t + 1)).const_mul C₁)).const_mul _)).add
         (he_mds_int k)
     refine hdom.mono' hm.aestronglyMeasurable (.of_forall fun ω ↦ ?_)
@@ -652,7 +652,7 @@ private lemma extrapolated_convergence_aux {Ω Ξ E F : Type*} {mΩ : Measurable
   let gExp : ℕ → ℝ := fun k ↦ ∫ ω, ‖dualOfInner e (gradient f (xT k ω))‖ ∂P
   have hgExp_nn : ∀ k, 0 ≤ gExp k := fun k ↦ integral_nonneg fun _ ↦ norm_nonneg _
   have heT_exp_k : ∀ k : ℕ, ∫ ω, ‖dualOfInner e (eT k ω)‖ ∂P ≤
-      (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+      (1 - α) ^ k * ∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P +
       ∑ t ∈ Finset.range k, (1 - α) ^ (k - 1 - t) * (C₀ + C₁ * gExp (t + 1)) +
       ρ_high * σ_g * Real.sqrt α := fun k ↦ by
     have hi_term : ∀ t ∈ Finset.range k, Integrable (fun ω ↦ (1 - α) ^ (k - 1 - t) *
@@ -661,12 +661,13 @@ private lemma extrapolated_convergence_aux {Ω Ξ E F : Type*} {mΩ : Measurable
     have hi1 : Integrable (fun ω ↦ ∑ t ∈ Finset.range k, (1 - α) ^ (k - 1 - t) *
         (C₀ + C₁ * ‖dualOfInner e (gradient f (xT (t + 1) ω))‖)) P :=
       integrable_finsetSum _ hi_term
-    have hi12 : Integrable (fun ω ↦ (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+    have hi12 : Integrable (fun ω ↦
+        (1 - α) ^ k * ‖dualOfInner e (m₀ ω - gradient f x₀)‖ +
         ∑ t ∈ Finset.range k, (1 - α) ^ (k - 1 - t) *
           (C₀ + C₁ * ‖dualOfInner e (gradient f (xT (t + 1) ω))‖)) P :=
-      (integrable_const _).add hi1
+      (hm₀_int.const_mul _).add hi1
     have hm1 : ∫ ω, ‖dualOfInner e (eT k ω)‖ ∂P ≤ ∫ ω,
-        ((1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+        ((1 - α) ^ k * ‖dualOfInner e (m₀ ω - gradient f x₀)‖ +
           ∑ t ∈ Finset.range k, (1 - α) ^ (k - 1 - t) *
             (C₀ + C₁ * ‖dualOfInner e (gradient f (xT (t + 1) ω))‖)) + e_mds k ω ∂P :=
       integral_mono (heT_int k) (hi12.add (he_mds_int k)) (heT_pt k)
@@ -677,18 +678,20 @@ private lemma extrapolated_convergence_aux {Ω Ξ E F : Type*} {mΩ : Measurable
         rw [integral_const_mul, integral_add (integrable_const C₀)
           ((hxT_grad_int (t + 1)).const_mul C₁), integral_const, probReal_univ, one_smul,
           integral_const_mul]
-    rw [integral_add hi12 (he_mds_int k), integral_add (integrable_const _) hi1,
-      integral_const, probReal_univ, one_smul, integral_finsetSum _ hi_term, hsum_eq] at hm1
+    rw [integral_add hi12 (he_mds_int k), integral_add (hm₀_int.const_mul _) hi1,
+      integral_const_mul, integral_finsetSum _ hi_term, hsum_eq] at hm1
     linarith [he_mds_exp k]
   have heT_sum_exp : ∑ k ∈ Finset.range (K + 1), ∫ ω, ‖dualOfInner e (eT k ω)‖ ∂P ≤
-      (1 / α) * ‖dualOfInner e (m₀ - gradient f x₀)‖ + N * (C₀ / α) +
+      (1 / α) * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) + N * (C₀ / α) +
       (C₁ / α) * ∑ k ∈ Finset.range (K + 1), gExp k + N * (ρ_high * σ_g * Real.sqrt α) := by
     have hsum := Finset.sum_le_sum (s := Finset.range (K + 1)) fun k _ ↦ heT_exp_k k
     simp_rw [mul_add, Finset.sum_add_distrib] at hsum
-    have h0_sum : ∑ k ∈ Finset.range (K + 1), (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ ≤
-        (1 / α) * ‖dualOfInner e (m₀ - gradient f x₀)‖ := by
+    have h0_sum : ∑ k ∈ Finset.range (K + 1),
+        (1 - α) ^ k * ∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P ≤
+        (1 / α) * ∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P := by
       rw [← Finset.sum_mul]
-      exact mul_le_mul_of_nonneg_right (sum_one_sub_pow_le hα0 hα1 (K + 1)) (norm_nonneg _)
+      exact mul_le_mul_of_nonneg_right (sum_one_sub_pow_le hα0 hα1 (K + 1))
+        (integral_nonneg fun _ ↦ norm_nonneg _)
     have hC0_sum : ∑ k ∈ Finset.range (K + 1), ∑ t ∈ Finset.range k,
         (1 - α) ^ (k - 1 - t) * C₀ ≤ N * (C₀ / α) := by
       refine (Finset.sum_le_sum fun k _ ↦ ?_).trans_eq (by
@@ -720,7 +723,7 @@ private lemma extrapolated_convergence_aux {Ω Ξ E F : Type*} {mΩ : Measurable
     exact theta_coeff_ge_half hL₁.le hη0.le hα0 hα1 hL₁_bd hM₁_bd
   have hpeel : η * (1 / 2 : ℝ) * ∑ k ∈ Finset.range (K + 1), gExp k ≤
       (f x₀ - f_inf) + (L₀ / 2) * (N * (Real.exp (L₁ * η) * η ^ 2)) +
-      2 * (η / α) * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+      2 * (η / α) * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) +
       2 * η * N * (ρ_high * σ_g * Real.sqrt α) + 2 * η * N * (C₀ / α) := by
     have h1 := mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hϑ hη0.le)
       (Finset.sum_nonneg (s := Finset.range (K + 1)) fun k _ ↦ hgExp_nn k)
@@ -728,24 +731,26 @@ private lemma extrapolated_convergence_aux {Ω Ξ E F : Type*} {mΩ : Measurable
     linarith [show η * (descentCoeff L₁ η - 2 * (C₁ / α)) * ∑ k ∈ Finset.range (K + 1), gExp k =
         η * descentCoeff L₁ η * ∑ k ∈ Finset.range (K + 1), gExp k -
         2 * η * ((C₁ / α) * ∑ k ∈ Finset.range (K + 1), gExp k) by ring,
-      show 2 * η * ((1 / α) * ‖dualOfInner e (m₀ - gradient f x₀)‖ + N * (C₀ / α) +
+      show 2 * η * ((1 / α) * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) + N * (C₀ / α) +
         (C₁ / α) * ∑ k ∈ Finset.range (K + 1), gExp k + N * (ρ_high * σ_g * Real.sqrt α)) =
-        2 * (η / α) * ‖dualOfInner e (m₀ - gradient f x₀)‖ + 2 * η * N * (C₀ / α) +
+        2 * (η / α) * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) + 2 * η * N * (C₀ / α) +
         2 * η * ((C₁ / α) * ∑ k ∈ Finset.range (K + 1), gExp k) +
         2 * η * N * (ρ_high * σ_g * Real.sqrt α) by ring]
   have havg_xT : N⁻¹ * ∑ k ∈ Finset.range (K + 1), gExp k ≤
       2 * (f x₀ - f_inf) / (η * N) + L₀ * Real.exp (L₁ * η) * η +
-      4 * ‖dualOfInner e (m₀ - gradient f x₀)‖ / (α * N) + 4 * ρ_high * σ_g * Real.sqrt α +
+      4 * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) / (α * N) +
+      4 * ρ_high * σ_g * Real.sqrt α +
       2 * (M₀ + 2 / 3 * M₁ * L₀ * (η / α) * Real.exp (L₁ * (η / α))) * (η / α) ^ 2 := by
     have hdiv := div_le_div_of_nonneg_right hpeel (by positivity : 0 ≤ η * (1 / 2 : ℝ) * N)
     have hL_eq : η * (1 / 2 : ℝ) * (∑ k ∈ Finset.range (K + 1), gExp k) / (η * (1 / 2 : ℝ) * N) =
         N⁻¹ * ∑ k ∈ Finset.range (K + 1), gExp k := by field_simp [hη0.ne', hN0.ne']
     have hR_eq : ((f x₀ - f_inf) + (L₀ / 2) * (N * (Real.exp (L₁ * η) * η ^ 2)) +
-        2 * (η / α) * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+        2 * (η / α) * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) +
         2 * η * N * (ρ_high * σ_g * Real.sqrt α) +
         2 * η * N * (C₀ / α)) / (η * (1 / 2 : ℝ) * N) =
         2 * (f x₀ - f_inf) / (η * N) + L₀ * Real.exp (L₁ * η) * η +
-        4 * ‖dualOfInner e (m₀ - gradient f x₀)‖ / (α * N) + 4 * ρ_high * σ_g * Real.sqrt α +
+        4 * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) / (α * N) +
+        4 * ρ_high * σ_g * Real.sqrt α +
         2 * (M₀ + 2 / 3 * M₁ * L₀ * (η / α) * Real.exp (L₁ * (η / α))) * (η / α) ^ 2 := by
       dsimp only [C₀]; field_simp [hη0.ne', hα0.ne', hN0.ne']; ring
     linarith
@@ -754,8 +759,11 @@ private lemma extrapolated_convergence_aux {Ω Ξ E F : Type*} {mΩ : Measurable
     have hexp := Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_left hη_le hL₁.le)
     calc L₀ * Real.exp (L₁ * η) * η ≤ L₀ * Real.exp (L₁ * hat_eta) * η := by gcongr
       _ = hat_eta * L₀ * Real.exp (L₁ * hat_eta) / N ^ ((5 : ℝ) / 7) := by rw [hη_eq]; ring
-  have hterm3a : 4 * ‖dualOfInner e (m₀ - gradient f x₀)‖ / (α * N) ≤
-      4 * ‖dualOfInner e (m₀ - gradient f x₀)‖ / N ^ ((2 : ℝ) / 7) := by gcongr
+  have hterm3a : 4 * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) / (α * N) ≤
+      4 * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) / N ^ ((2 : ℝ) / 7) := by
+    have h_nn : 0 ≤ ∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P :=
+      integral_nonneg fun _ ↦ norm_nonneg _
+    gcongr
   have hterm4 : 2 * (M₀ + 2 / 3 * M₁ * L₀ * (η / α) * Real.exp (L₁ * (η / α))) * (η / α) ^ 2 ≤
       2 * (M₀ + 2 / 3 * M₁ * L₀ * hat_eta * Real.exp (L₁ * hat_eta)) * hat_eta ^ 2 /
         N ^ ((2 : ℝ) / 7) := by
@@ -772,9 +780,10 @@ private lemma extrapolated_convergence_aux {Ω Ξ E F : Type*} {mΩ : Measurable
       2 * (f x₀ - f_inf) / (hat_eta * N ^ ((2 : ℝ) / 7)) from by rw [hηN],
     show 4 * ρ_high * σ_g * Real.sqrt α = 4 * (ρ_high * σ_g) / N ^ ((2 : ℝ) / 7) from by
       rw [hsqrt_α]; ring,
-    show 4 * ‖dualOfInner e (m₀ - gradient f x₀)‖ / N ^ ((2 : ℝ) / 7) +
+    show 4 * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) / N ^ ((2 : ℝ) / 7) +
       4 * (ρ_high * σ_g) / N ^ ((2 : ℝ) / 7) =
-      4 * (‖dualOfInner e (m₀ - gradient f x₀)‖ + ρ_high * σ_g) / N ^ ((2 : ℝ) / 7) by ring]
+      4 * ((∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) + ρ_high * σ_g) /
+        N ^ ((2 : ℝ) / 7) by ring]
 
 /-- Expected dual-gradient-norm `O((K + 1)^{-2/7})` convergence of extrapolated LMO momentum under
 symmetric `(L₀, L₁)` gradient smoothness and `(M₀, M₁)` Hessian smoothness (with `hat_eta` in
@@ -785,12 +794,12 @@ theorem extrapolated_convergence {Ω Ξ E F : Type*} {mΩ : MeasurableSpace Ω} 
     {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ} {μD : Measure Ξ}
     [IsProbabilityMeasure μD] {f : E → ℝ} {f_ξ : Ξ → E → ℝ} {e : E ≃L[ℝ] F} {lmo : E → E}
     {ξ : ℕ → Ω → Ξ} {σ_g f_inf L₀ L₁ M₀ M₁ ρ_low ρ_high θ_low θ_high : ℝ}
-    (hgrad_var : IsUnbiasedBoundedVarGrad μD f f_ξ σ_g)
-    (hbdd : IsBoundedBelowBy f f_inf)
+    (hgrad_var : IsUnbiasedBoundedVarGrad μD f f_ξ σ_g) (hbdd : IsBoundedBelowBy f f_inf)
     (hgrad_lip : IsRelaxedGradLipschitz e L₀ L₁ f) (hL₁ : 0 < L₁)
     (hhess_lip : IsRelaxedHessianLipschitz e M₀ M₁ f) (hM₁ : 0 < M₁)
-    (hnc : IsNormComparison e ρ_low ρ_high θ_low θ_high)
-    (hξ : IsIndependentSampleSeq ℱ P μD ξ) (x₀ m₀ : E) (K : ℕ) :
+    (hnc : IsNormComparison e ρ_low ρ_high θ_low θ_high) (hξ : IsIndependentSampleSeq ℱ P μD ξ)
+    (x₀ : E) (m₀ : Ω → E) (hm₀_meas : Measurable[ℱ 0] m₀)
+    (hm₀_int : Integrable (fun ω ↦ ‖dualOfInner e (m₀ ω - gradient f x₀)‖) P) (K : ℕ) :
     let hat_eta := min (1 / (3 * L₁)) (1 / (3 * Real.sqrt M₁))
     let α := 1 / ((K : ℝ) + 1) ^ ((4 : ℝ) / 7)
     let η := hat_eta / ((K : ℝ) + 1) ^ ((5 : ℝ) / 7)
@@ -798,15 +807,16 @@ theorem extrapolated_convergence {Ω Ξ E F : Type*} {mΩ : MeasurableSpace Ω} 
     minExpectedGradNorm P e f (extrapolatedIterates f_ξ α lmo ξ x₀ m₀) K ≤
       2 * (f x₀ - f_inf) / (hat_eta * ((K : ℝ) + 1) ^ ((2 : ℝ) / 7)) +
       hat_eta * L₀ * Real.exp (L₁ * hat_eta) / ((K : ℝ) + 1) ^ ((5 : ℝ) / 7) +
-      4 * (‖dualOfInner e (m₀ - gradient f x₀)‖ + ρ_high * σ_g) /
+      4 * ((∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) + ρ_high * σ_g) /
         ((K : ℝ) + 1) ^ ((2 : ℝ) / 7) +
       2 * (M₀ + 2 / 3 * M₁ * L₀ * hat_eta * Real.exp (L₁ * hat_eta)) * hat_eta ^ 2 /
         ((K : ℝ) + 1) ^ ((2 : ℝ) / 7) := by
   intro hat_eta α η hlmo
   obtain ⟨_, hhat0, hα0, hα1, hη0, hη_le, _, hratio_le, hL₁_bd, hM₁_bd,
     hsqrt_α, hratio_sq, hαN, hηN⟩ := schedule_properties hL₁ hM₁ K
-  exact extrapolated_convergence_aux hgrad_var hbdd hgrad_lip hL₁ hhess_lip hnc hξ x₀ m₀ K
-    hlmo hhat0 hα0 hα1 hη0 hη_le hratio_le hL₁_bd hM₁_bd hsqrt_α hratio_sq hαN hηN rfl
+  exact extrapolated_convergence_aux hgrad_var hbdd hgrad_lip hL₁ hhess_lip hnc hξ x₀ m₀
+    hm₀_meas hm₀_int K hlmo hhat0 hα0 hα1 hη0 hη_le hratio_le hL₁_bd hM₁_bd hsqrt_α hratio_sq
+    hαN hηN rfl
 
 end Theorem3
 
@@ -815,7 +825,7 @@ end Theorem3
 section Counterexample
 
 /-- Smooth `C²` compactly supported bump `φ(u) = max(0, 1 - u⁴)³` (`(1 - u⁴)³` on `[-1, 1]`). -/
-def bumpPhi (u : ℝ) : ℝ := (max 0 (1 - u ^ 4)) ^ 3
+@[nolint defsWithUnderscore] def bumpPhi (u : ℝ) : ℝ := (max 0 (1 - u ^ 4)) ^ 3
 
 /-- Definitional unfolding of `bumpPhi`. -/
 theorem bumpPhi_def (u : ℝ) : bumpPhi u = (max 0 (1 - u ^ 4)) ^ 3 := by rfl
@@ -826,7 +836,7 @@ theorem bumpPhi_apply (u : ℝ) : bumpPhi u = (max 0 (1 - u ^ 4)) ^ 3 := by rfl
 
 /-- Explicit polynomial antiderivative `Φ(u)` of `φ` shifted by `-128 / 195`, clamped to
 `[-1, 1]`. -/
-def bumpAntideriv (u : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def bumpAntideriv (u : ℝ) : ℝ :=
   let s := max (-1) (min 1 u)
   s - 3 / 5 * s ^ 5 + 1 / 3 * s ^ 9 - 1 / 13 * s ^ 13
 
@@ -844,7 +854,7 @@ theorem bumpAntideriv_apply (u : ℝ) :
       s - 3 / 5 * s ^ 5 + 1 / 3 * s ^ 9 - 1 / 13 * s ^ 13 := by rfl
 
 /-- Explicit `C³` 1D counterexample objective `f(t) = t² / 2 + G₀ Y_b Φ(t / Y_b)`. -/
-def ceObj (t : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def ceObj (t : ℝ) : ℝ :=
   t ^ 2 / 2 + (81 / 400 : ℝ) * (9 * 10 ^ 5 : ℝ) * bumpAntideriv (t / (9 * 10 ^ 5 : ℝ))
 
 /-- Definitional unfolding of `ceObj`. -/
@@ -1258,14 +1268,12 @@ private lemma isUnbiasedBoundedVar_dirac (g : ℝ → ℝ) (hg1 : Continuous (gr
    ⟨le_rfl, fun _ ↦ hg2, fun _ _ ↦ integrable_const (μ := Measure.dirac ()) _,
       fun _ _ ↦ by simp only [integral_dirac],
       fun _ _ ↦ integrable_const (μ := Measure.dirac ()) _,
-      fun _ _ ↦ by
-        simp only [integral_dirac, sub_self, zero_apply, norm_zero, zero_pow two_ne_zero,
-          zero_mul, le_refl]⟩⟩
+      fun _ _ ↦ by simp⟩⟩
 
 private lemma ce_two_cycle (α η m₀ : ℝ) (hα : α = 1 / 10 ^ 8) (hη : η = (100 : ℝ)⁻¹)
     (hm₀ : m₀ = -(α / (2 - α)) * (10 ^ 6 - η / 2)) (k : ℕ) (ω : ℕ → Unit) :
     extrapolatedState (fun _ ↦ ceObj) α (fun u ↦ (-η / ‖u‖) • u)
-      (fun k (ω' : ℕ → Unit) ↦ ω' k) (-η / 2) m₀ k ω =
+      (fun k (ω' : ℕ → Unit) ↦ ω' k) (-η / 2) (fun _ ↦ m₀) k ω =
       (if Even k then -η / 2 else η / 2, if Even k then m₀ else -m₀) := by
   have hm₀_neg : m₀ < 0 := by rw [hm₀, hα, hη]; norm_num
   have hα_ne : 2 - α ≠ 0 := by rw [hα]; norm_num
@@ -1350,7 +1358,7 @@ theorem extrapolated_literal_counterexample :
       IsIndependentSampleSeq ℱ P μD (fun k (ω : ℕ → Unit) ↦ ω k) ∧
       IsMeasurableLmo e η lmo ∧
       (∀ (k : ℕ) (ω : ℕ → Unit),
-        extrapolatedIterates f_ξ α lmo (fun k (ω' : ℕ → Unit) ↦ ω' k) x₀ m₀ k ω =
+        extrapolatedIterates f_ξ α lmo (fun k (ω' : ℕ → Unit) ↦ ω' k) x₀ (fun _ ↦ m₀) k ω =
           if Even k then -η / 2 else η / 2) ∧
       2 * (f x₀ - f_inf) / (hat_eta * ((K : ℝ) + 1) ^ ((2 : ℝ) / 7)) +
         hat_eta * L₀ * Real.exp (L₁ * hat_eta) / ((K : ℝ) + 1) ^ ((5 : ℝ) / 7) +
@@ -1359,7 +1367,7 @@ theorem extrapolated_literal_counterexample :
         2 * (M₀ + 2 / 3 * M₁ * L₀ * Real.exp (L₁ * hat_eta)) * hat_eta ^ 2 /
           ((K : ℝ) + 1) ^ ((2 : ℝ) / 7) <
         minExpectedGradNorm P e f
-          (extrapolatedIterates f_ξ α lmo (fun k (ω : ℕ → Unit) ↦ ω k) x₀ m₀) K := by
+          (extrapolatedIterates f_ξ α lmo (fun k (ω : ℕ → Unit) ↦ ω k) x₀ (fun _ ↦ m₀)) K := by
   intro e μD f_ξ f K L₀ L₁ M₀ M₁ hat_eta α η f_inf lmo x₀ m₀
   have hK1 : (K : ℝ) + 1 = (100 : ℝ) ^ 7 := by
     exact_mod_cast Nat.sub_add_cancel (Nat.one_le_pow 7 100 (by norm_num))
@@ -1385,15 +1393,15 @@ theorem extrapolated_literal_counterexample :
       (hasDerivAt_ceDeriv2 t).continuousAt).smul continuous_const
   obtain ⟨hgrad_var, hhess_var⟩ := isUnbiasedBoundedVar_dirac ceObj hgrad_cont hhess_cont
   have hiter : ∀ (k : ℕ) (ω : ℕ → Unit),
-      extrapolatedIterates f_ξ α lmo (fun k (ω' : ℕ → Unit) ↦ ω' k) x₀ m₀ k ω =
+      extrapolatedIterates f_ξ α lmo (fun k (ω' : ℕ → Unit) ↦ ω' k) x₀ (fun _ ↦ m₀) k ω =
         if Even k then -η / 2 else η / 2 := fun k ω ↦ by
     rw [extrapolatedIterates_apply, ce_two_cycle α η m₀ hα_eq hη_eq rfl k ω]
   obtain ⟨hgm, hgp, hg0_abs⟩ := ce_deriv_cycle_bounds η hη_eq
   have hlhs : (0.197 : ℝ) < minExpectedGradNorm P e f
-      (extrapolatedIterates f_ξ α lmo (fun k (ω' : ℕ → Unit) ↦ ω' k) x₀ m₀) K := by
+      (extrapolatedIterates f_ξ α lmo (fun k (ω' : ℕ → Unit) ↦ ω' k) x₀ (fun _ ↦ m₀)) K := by
     rw [minExpectedGradNorm_apply, Finset.lt_inf'_iff]; intro k _
     have hconst : ∀ ω, ‖dualOfInner e (gradient f (extrapolatedIterates f_ξ α lmo
-        (fun k (ω' : ℕ → Unit) ↦ ω' k) x₀ m₀ k ω))‖ =
+        (fun k (ω' : ℕ → Unit) ↦ ω' k) x₀ (fun _ ↦ m₀) k ω))‖ =
         if Even k then |gradient ceObj (-η / 2)| else |gradient ceObj (η / 2)| := fun ω ↦ by
       rw [hiter k ω, norm_dualOfInner_refl, Real.norm_eq_abs]; split_ifs <;> rfl
     simp_rw [hconst, integral_const, probReal_univ, one_smul]; split_ifs <;> assumption
@@ -1447,7 +1455,8 @@ theorem extrapolated_logisticWelsch_witness :
           fun u ↦ WithLp.toLp 2 (fun i : Fin 2 ↦ -η * Real.sign (u i))
         minExpectedGradNorm P (ContinuousLinearEquiv.refl ℝ (EuclideanSpace ℝ (Fin 2)))
             (logisticWelschObj 1)
-            (extrapolatedIterates (logisticWelschSample 1) α lmo₂ (fun k ω ↦ ω k) x₀ m₀) K ≤
+            (extrapolatedIterates (logisticWelschSample 1) α lmo₂ (fun k ω ↦ ω k) x₀
+              (fun _ ↦ m₀)) K ≤
           2 * (logisticWelschObj 1 x₀ - 0) / (hat_eta * ((K : ℝ) + 1) ^ ((2 : ℝ) / 7)) +
           hat_eta * 5 * Real.exp (1 * hat_eta) / ((K : ℝ) + 1) ^ ((5 : ℝ) / 7) +
           4 * (‖dualOfInner (ContinuousLinearEquiv.refl ℝ (EuclideanSpace ℝ (Fin 2)))
@@ -1457,7 +1466,8 @@ theorem extrapolated_logisticWelsch_witness :
             ((K : ℝ) + 1) ^ ((2 : ℝ) / 7) ∧
         minExpectedGradNorm P (PiLp.idCLE ℝ (Fin 2) 2 ⊤)
             (logisticWelschObj 1)
-            (extrapolatedIterates (logisticWelschSample 1) α lmoInf (fun k ω ↦ ω k) x₀ m₀) K ≤
+            (extrapolatedIterates (logisticWelschSample 1) α lmoInf (fun k ω ↦ ω k) x₀
+              (fun _ ↦ m₀)) K ≤
           2 * (logisticWelschObj 1 x₀ - 0) / (hat_eta * ((K : ℝ) + 1) ^ ((2 : ℝ) / 7)) +
           hat_eta * 10 * Real.exp (1 * hat_eta) / ((K : ℝ) + 1) ^ ((5 : ℝ) / 7) +
           4 * (‖dualOfInner (PiLp.idCLE ℝ (Fin 2) 2 ⊤)
@@ -1473,11 +1483,13 @@ theorem extrapolated_logisticWelsch_witness :
   have hη_nn : 0 ≤ (1 / 3 : ℝ) / ((K : ℝ) + 1) ^ ((5 : ℝ) / 7) := by positivity
   let η : ℝ := (1 / 3 : ℝ) / ((K : ℝ) + 1) ^ ((5 : ℝ) / 7)
   have h2 := extrapolated_convergence (lmo := fun u : EuclideanSpace ℝ (Fin 2) ↦ (-η / ‖u‖) • u)
-    hgrad_var hbdd hgl2 zero_lt_one hhl2 zero_lt_one hnc2 hξ x₀ m₀ K
+    hgrad_var hbdd hgl2 zero_lt_one hhl2 zero_lt_one hnc2 hξ x₀ (fun _ ↦ m₀) measurable_const
+    (integrable_const _) K
   have hInf := extrapolated_convergence (lmo := fun u : EuclideanSpace ℝ (Fin 2) ↦
     WithLp.toLp 2 (fun i : Fin 2 ↦ -η * Real.sign (u i)))
-    hgrad_var hbdd hglInf zero_lt_one hhlInf zero_lt_one hncInf hξ x₀ m₀ K
-  dsimp only at h2 hInf; rw [hhat] at h2 hInf
+    hgrad_var hbdd hglInf zero_lt_one hhlInf zero_lt_one hncInf hξ x₀ (fun _ ↦ m₀) measurable_const
+    (integrable_const _) K
+  dsimp only at h2 hInf; rw [hhat, integral_const, probReal_univ, one_smul] at h2 hInf
   exact ⟨h2 (isMeasurableLmo_l2 hη_nn), hInf (isMeasurableLmo_linfty_fin2 hη_nn)⟩
 
 end Witness

@@ -42,9 +42,11 @@ single compiled source `rooksn.tex`).
      `eq.thm.TJ.rep.cor` is `A_{μ ⊢ 0 | μ₁ ≥ 0 - k₀} = ⊤ ≠ ⊥`.
    * **Repair and counterexamples**: Adding `0 < n ∨ k₀ = 0` makes all five results hold over every
      commutative ring `k` (`signTwist_idealI_int_eq_repAnn_diagTensorAction`,
-     `signTwist_idealJ_int_eq`, `diagTensorActionRangeBasis`,
+     `signTwist_idealJ_int_eq`, `diagTensorActionQuotientAlgEquiv`,
+     `diagTensorActionRangeBasis`, `diagTensorActionRangeBasisTwin`,
      `signTwist_idealJ_int_eq_span_tupleNabla` in `Papers/arxiv_2507_22386/TensorAnnihilators.lean`,
-     and `span_tupleNabla_eq_idealAU` in `Papers/arxiv_2507_22386/SpechtIdeals.lean`). Note that
+     and `span_tupleNabla_eq_idealAU`, `span_tupleNabla_eq_idealAU_int` in
+     `Papers/arxiv_2507_22386/SpechtIdeals.lean`). Note that
      when `n = 0` and `k₀ = 0`, `[0]^0` is a singleton, `N_0^{⊗ 0} ≃ k`, and all five statements
      hold. Formalized counterexamples at `(n, k₀) = (0, 1)` are:
      - `counterexample_annNnk_zero` (`TensorAnnihilators.lean`)
@@ -90,7 +92,6 @@ and minor statement discrepancies corrected and documented in
 
 | Module | Source Coverage | Key Declarations |
 |:--- |:--- |:--- |
-| [`Papers.arxiv_2507_22386`](Papers/arxiv_2507_22386/) | Umbrella export | Exports all 15 submodules |
 | [`Basic.lean`](Papers/arxiv_2507_22386/Basic.lean) | `§1.1`, `§2.1`, `prop.Nabla.simple`, `prop.row.simple`, `prop.row.rook`, `prop.uNabv`, `prop.wNab-U`, `prop.Nab-UV` | `antipode`, `nabla`, `tildeNabla`, `SetDecomp`, `rowNabla`, `antisymmetrizerOn_*` |
 | [`ProductRule.lean`](Papers/arxiv_2507_22386/ProductRule.lean) | `§1.2`, `def.omegaBC`, `lem.Nabla.prod0.*`, `thm.Nabla.prod0` | `omegaBC`, `productFibers`, `nabla_mul_nabla_eq*` |
 | [`DFiltration.lean`](Papers/arxiv_2507_22386/DFiltration.lean) | `§1.3–§1.5`, `prop.Fk.*`, `thm.NablaDal.triangular*`, `cor.Nablatil.triangular` | `dFiltration`, `deltaDCk`, `kappa`, `counterexample_kappa_b_gt_a` |
@@ -111,4 +112,4 @@ and minor statement discrepancies corrected and documented in
 
 - **Mathlib**: `MonoidAlgebra`, `Equiv.Perm`, `YoungDiagram`, `Nat.Partition`, `Module.Basis`, `TwoSidedIdeal`, `NonUnitalSubalgebra`, `OrzechProperty`, `StrongRankCondition`, `catalan`, `Localization.Away`.
 - **TauCeti**: `TauCeti.antisymmetrizerOn`, `TauCeti.signTwist`, `TauCeti.signLinearCharacter`, `TauCeti.YoungTableau`, `TauCeti.StandardYoungTableau`, `TauCeti.standardCount`, `TauCeti.spechtModule`, `TauCeti.permTensorAction`, `TauCeti.robinsonSchensted`, `TauCeti.rsk`.
-- **PaperLib**: `PaperLib.Combinatorics.Enumerative.Krattenthaler`, `PaperLib.Topology.ContinuousMap.Ideals.Basic` (`Equiv.Perm.Avoids123`), `PaperLib.RepresentationTheory.Symmetric.Plancherel` (`YoungDiagram.rskShape`, `YoungDiagram.card_filter_rskShape_eq`).
+- **PaperLib**: `PaperLib.Combinatorics.Enumerative.Krattenthaler` (`Equiv.Perm.Avoids123`, `Equiv.Perm.card_avoids123_eq_catalan`), `PaperLib.Topology.ContinuousMap.Ideals.Basic` (`NonUnitalAlgEquiv`), `PaperLib.RepresentationTheory.Symmetric.Plancherel` (`YoungDiagram.rskShape`, `YoungDiagram.card_filter_rskShape_eq`).

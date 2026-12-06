@@ -10,14 +10,15 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Complex.Polynomial.Basic
-public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
-public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 public import Papers.arxiv_2510_15043.LegendreOperators
 public import Papers.arxiv_2510_15043.ReferenceElement
+
+import Mathlib.Algebra.Polynomial.Splits
+import Mathlib.FieldTheory.IsAlgClosed.Basic
+import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
 /-!
 # Von Neumann Dispersion-Dissipation and CFL Stability Analysis
@@ -71,7 +72,8 @@ namespace Papers.arxiv_2510_15043
 /-! ## Real-to-Complex Matrix and Vector Lifting -/
 
 /-- Lift a real matrix to a complex matrix entrywise via `Complex.ofReal`. -/
-@[expose] def realMatToComplex {n : Type*} (A : Matrix n n ℝ) : Matrix n n ℂ :=
+@[expose, nolint defsWithUnderscore]
+def realMatToComplex {n : Type*} (A : Matrix n n ℝ) : Matrix n n ℂ :=
   A.map Complex.ofReal
 
 lemma realMatToComplex_def {n : Type*} (A : Matrix n n ℝ) :
@@ -82,7 +84,8 @@ lemma realMatToComplex_apply {n : Type*} (A : Matrix n n ℝ) (i j : n) :
     realMatToComplex A i j = (A i j : ℂ) := rfl
 
 /-- Lift a real vector to a complex vector entrywise via `Complex.ofReal`. -/
-@[expose] def realVecToComplex {n : Type*} (v : n → ℝ) : n → ℂ :=
+@[expose, nolint defsWithUnderscore]
+def realVecToComplex {n : Type*} (v : n → ℝ) : n → ℂ :=
   fun i => (v i : ℂ)
 
 lemma realVecToComplex_def {n : Type*} (v : n → ℝ) :
@@ -271,7 +274,8 @@ $$\mathbf{H}_{FDG} = (\mathbf{M}+\mathbf{K})^{-1}\mathbf{M}\mathbf{D}
   + \frac{2-\alpha}{2}(\mathbf{M}+\mathbf{K})^{-1}\mathbf{l}\mathbf{l}^T
   + \frac{\alpha}{2}e^{i\theta}(\mathbf{M}+\mathbf{K})^{-1}\mathbf{r}\mathbf{l}^T
   - \frac{2-\alpha}{2}e^{-i\theta}(\mathbf{M}+\mathbf{K})^{-1}\mathbf{l}\mathbf{r}^T.$$ -/
-@[expose] def fdgBlochOp {p : ℕ} (B : PolyBasis p) (K : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
+@[expose, nolint defsWithUnderscore]
+def fdgBlochOp {p : ℕ} (B : PolyBasis p) (K : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
     (α θ : ℝ) : Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ :=
   let MK := (realMatToComplex (B.massMatrix + K))⁻¹
   let MC := realMatToComplex B.massMatrix
@@ -308,7 +312,8 @@ $$\mathbf{H}_{FR} = \mathbf{D}
   + \frac{2-\alpha}{2}(\mathbf{M}+\mathbf{Q})^{-1}\mathbf{l}\mathbf{l}^T
   + \frac{\alpha}{2}e^{i\theta}(\mathbf{M}+\mathbf{Q})^{-1}\mathbf{r}\mathbf{l}^T
   - \frac{2-\alpha}{2}e^{-i\theta}(\mathbf{M}+\mathbf{Q})^{-1}\mathbf{l}\mathbf{r}^T.$$ -/
-@[expose] def frBlochOp {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
+@[expose, nolint defsWithUnderscore]
+def frBlochOp {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
     (α θ : ℝ) : Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ :=
   let MQ := (realMatToComplex (B.massMatrix + Q))⁻¹
   let DC := realMatToComplex B.derivMatrix
@@ -339,14 +344,14 @@ lemma frBlochOp_def {p : ℕ} (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (
 /-- Numerical temporal frequency relation
 $I \omega^h \hat{\mathbf{v}} = 2 \mathbf{H} \hat{\mathbf{v}}$ (Eq. 40), formulated as
 $I \omega^h$ being an eigenvalue of $2 \mathbf{H}$. -/
-@[expose] def IsNumericalFreq {p : ℕ} (H : Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ) (ω : ℂ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsNumericalFreq {p : ℕ} (H : Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ) (ω : ℂ) : Prop :=
   Module.End.HasEigenvalue (Matrix.toLin' ((2 : ℂ) • H)) (Complex.I * ω)
 
 lemma isNumericalFreq_def {p : ℕ} (H : Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ) (ω : ℂ) :
     IsNumericalFreq H ω ↔
       Module.End.HasEigenvalue (Matrix.toLin' ((2 : ℂ) • H)) (Complex.I * ω) := Iff.rfl
 
-@[simp]
 theorem isNumericalFreq_iff {p : ℕ} (H : Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ) (ω : ℂ) :
     IsNumericalFreq H ω ↔
       ∃ v : Fin (p + 1) → ℂ, v ≠ 0 ∧ (2 : ℂ) • H.mulVec v = (Complex.I * ω) • v := by
@@ -828,7 +833,8 @@ theorem frBlochOp_purely_dissipative {p : ℕ} (B : PolyBasis p)
 /-- Combined spectral error $E_T(\theta^h) := |\omega^h(\theta^h) - \theta^h|$ comparing the
 numerical frequency $\omega^h$ against the exact advection frequency $\omega(\theta) = \theta$
 (Eq. 41). -/
-@[expose] def spectralError (ω_num : ℝ → ℂ) (θ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def spectralError (ω_num : ℝ → ℂ) (θ : ℝ) : ℝ :=
   ‖ω_num θ - (θ : ℂ)‖
 
 lemma spectralError_def (ω_num : ℝ → ℂ) (θ : ℝ) :
@@ -841,7 +847,8 @@ lemma spectralError_nonneg (ω_num : ℝ → ℂ) (θ : ℝ) :
 /-- Spectral order of accuracy
 $A_T := \frac{\ln E_T(\theta_R^h) - \ln E_T(\theta_R^h / 2)}{\ln 2} - 1$
 at a well-resolved reference wavenumber $\theta_R^h$ (Eq. 42). -/
-@[expose] def spectralOrderOfAccuracy (ω_num : ℝ → ℂ) (θ_R : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def spectralOrderOfAccuracy (ω_num : ℝ → ℂ) (θ_R : ℝ) : ℝ :=
   (Real.log (spectralError ω_num θ_R) - Real.log (spectralError ω_num (θ_R / 2))) / Real.log 2 - 1
 
 lemma spectralOrderOfAccuracy_def (ω_num : ℝ → ℂ) (θ_R : ℝ) :
@@ -872,7 +879,8 @@ theorem spectralOrderOfAccuracy_eq_of_power_law (ω_num : ℝ → ℂ) {C q θ_R
 
 /-- Stability polynomial $P_{RK33}(z) = 1 + z + \frac{1}{2!} z^2 + \frac{1}{3!} z^3$ of the
 three-stage third-order Runge–Kutta scheme (Eq. 45). -/
-@[expose] def rk33Poly : Polynomial ℂ :=
+@[expose, nolint defsWithUnderscore]
+def rk33Poly : Polynomial ℂ :=
   1 + Polynomial.X + Polynomial.C (1 / 2 : ℂ) * Polynomial.X ^ 2 +
     Polynomial.C (1 / 6 : ℂ) * Polynomial.X ^ 3
 
@@ -887,7 +895,8 @@ lemma rk33Poly_eval (z : ℂ) :
 
 /-- Stability polynomial $P_{RK44}(z) = 1 + z + \frac{1}{2!} z^2 + \frac{1}{3!} z^3 +
 \frac{1}{4!} z^4$ of the four-stage fourth-order Runge–Kutta scheme (Eq. 46). -/
-@[expose] def rk44Poly : Polynomial ℂ :=
+@[expose, nolint defsWithUnderscore]
+def rk44Poly : Polynomial ℂ :=
   1 + Polynomial.X + Polynomial.C (1 / 2 : ℂ) * Polynomial.X ^ 2 +
     Polynomial.C (1 / 6 : ℂ) * Polynomial.X ^ 3 + Polynomial.C (1 / 24 : ℂ) * Polynomial.X ^ 4
 
@@ -905,7 +914,8 @@ lemma rk44Poly_eval (z : ℂ) :
 /-- Stability polynomial $P_{RK45}(z) = 1 + z + \frac{1}{2!} z^2 + \frac{1}{3!} z^3 +
 \frac{1}{4!} z^4 + \frac{1}{200} z^5$ of the five-stage fourth-order low-storage Runge–Kutta
 scheme (Eq. 47). -/
-@[expose] def rk45Poly : Polynomial ℂ :=
+@[expose, nolint defsWithUnderscore]
+def rk45Poly : Polynomial ℂ :=
   1 + Polynomial.X + Polynomial.C (1 / 2 : ℂ) * Polynomial.X ^ 2 +
     Polynomial.C (1 / 6 : ℂ) * Polynomial.X ^ 3 + Polynomial.C (1 / 24 : ℂ) * Polynomial.X ^ 4 +
     Polynomial.C (1 / 200 : ℂ) * Polynomial.X ^ 5
@@ -926,7 +936,8 @@ lemma rk45Poly_eval (z : ℂ) :
 /-- General Runge–Kutta amplification matrix $\mathbf{R}(\tau, \mathbf{H}) = P(-2\tau\mathbf{H})$
 for the semi-discrete Bloch wave ODE
 $\frac{d\hat{\mathbf{u}}_k^h}{dt} = -2\mathbf{H}\hat{\mathbf{u}}_k^h$ (Eqs. 43–44). -/
-@[expose] def rkAmpMatrix {p : ℕ} (P : Polynomial ℂ) (τ : ℝ)
+@[expose, nolint defsWithUnderscore]
+def rkAmpMatrix {p : ℕ} (P : Polynomial ℂ) (τ : ℝ)
     (H : Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ) :
     Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ :=
   Polynomial.aeval ((-2 * (τ : ℂ)) • H) P
@@ -936,7 +947,8 @@ lemma rkAmpMatrix_def {p : ℕ} (P : Polynomial ℂ) (τ : ℝ)
     rkAmpMatrix P τ H = Polynomial.aeval ((-2 * (τ : ℂ)) • H) P := rfl
 
 /-- Three-stage third-order RK amplification matrix $\mathbf{R}_{RK33}$ (Eq. 45). -/
-@[expose] def rk33AmpMatrix {p : ℕ} (τ : ℝ) (H : Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ) :
+@[expose, nolint defsWithUnderscore]
+def rk33AmpMatrix {p : ℕ} (τ : ℝ) (H : Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ) :
     Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ :=
   rkAmpMatrix rk33Poly τ H
 
@@ -944,7 +956,8 @@ lemma rk33AmpMatrix_def {p : ℕ} (τ : ℝ) (H : Matrix (Fin (p + 1)) (Fin (p +
     rk33AmpMatrix τ H = rkAmpMatrix rk33Poly τ H := rfl
 
 /-- Four-stage fourth-order RK amplification matrix $\mathbf{R}_{RK44}$ (Eq. 46). -/
-@[expose] def rk44AmpMatrix {p : ℕ} (τ : ℝ) (H : Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ) :
+@[expose, nolint defsWithUnderscore]
+def rk44AmpMatrix {p : ℕ} (τ : ℝ) (H : Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ) :
     Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ :=
   rkAmpMatrix rk44Poly τ H
 
@@ -952,7 +965,8 @@ lemma rk44AmpMatrix_def {p : ℕ} (τ : ℝ) (H : Matrix (Fin (p + 1)) (Fin (p +
     rk44AmpMatrix τ H = rkAmpMatrix rk44Poly τ H := rfl
 
 /-- Five-stage fourth-order low-storage RK amplification matrix $\mathbf{R}_{RK45}$ (Eq. 47). -/
-@[expose] def rk45AmpMatrix {p : ℕ} (τ : ℝ) (H : Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ) :
+@[expose, nolint defsWithUnderscore]
+def rk45AmpMatrix {p : ℕ} (τ : ℝ) (H : Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ) :
     Matrix (Fin (p + 1)) (Fin (p + 1)) ℂ :=
   rkAmpMatrix rk45Poly τ H
 

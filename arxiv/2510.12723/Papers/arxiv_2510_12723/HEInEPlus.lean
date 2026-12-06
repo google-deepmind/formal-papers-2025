@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,8 +18,8 @@ public import Papers.arxiv_2510_12723.HEPStackSlash
 /-!
 # Dyadic `E^+`-Expansion of Signed `E` (`prop:EinE+`, Section 5.2)
 
-Formalizes Section 5.2 (`prop:EinE+`, `psymTM_draft7.tex` lines 1439–1520) of `arXiv:2510.12723`
-inside `namespace Papers.«arxiv-2510.12723»` under standard Lean axioms, building on
+Formalizes Section 5.2 (`prop:EinE+`, `psymTM_draft7.tex` lines 1439–1520) of `arXiv:2510.12723v1`
+inside `namespace Papers.arxiv_2510_12723` under standard Lean axioms, building on
 `HEInEPlusLayers.lean` and `BarListOps.lean`.
 -/
 
@@ -288,8 +288,8 @@ private theorem layer_head_lt_sum {d : ℕ} (C : DyadicCompSBTs d)
     let B := W.bars.head hne
     let k₀ : Fin d := ⟨k.1 - 1, Nat.lt_of_le_of_lt (Nat.sub_le k.1 1) k.isLt⟩
     let Wprev := layerToWBT C hfix k₀
-    2 ^ k₀.1 * (wbtToLayer (wbt_insert_twice B Wprev)).1 +
-        2 ^ k.1 * (wbtToLayer (wbt_erase_head_nodup W hne)).1 =
+    2 ^ k₀.1 * (wbtToLayer (wbtInsertTwice B Wprev)).1 +
+        2 ^ k.1 * (wbtToLayer (wbtEraseHeadNodup W hne)).1 =
       2 ^ k₀.1 * (C.layers k₀).1 + 2 ^ k.1 * (C.layers k).1 := by
   intro W hne B k₀ Wprev
   rw [wbtToLayer_fst, wbtToLayer_fst]
@@ -308,8 +308,8 @@ private theorem layer_pair_up_sum {d : ℕ} (C : DyadicCompSBTs d)
     (k : Fin d) {B : Bar} (hc : 2 ≤ (layerToWBT C hfix k).bars.count B) :
     let W := layerToWBT C hfix k
     let k₁ : Fin d := ⟨k.1 + 1, layer_succ_lt_of_pair C k hc⟩
-    2 ^ k.1 * (wbtToLayer (wbt_erase_pair B W hc)).1 +
-        2 ^ k₁.1 * (wbtToLayer (wbt_insert B (layerToWBT C hfix k₁))).1 =
+    2 ^ k.1 * (wbtToLayer (wbtErasePair B W hc)).1 +
+        2 ^ k₁.1 * (wbtToLayer (wbtInsert B (layerToWBT C hfix k₁))).1 =
       2 ^ k.1 * (C.layers k).1 + 2 ^ k₁.1 * (C.layers k₁).1 := by
   intro W k₁
   rw [wbtToLayer_fst, wbtToLayer_fst]
@@ -328,8 +328,8 @@ private theorem layer_pair_down_sum {d : ℕ} (C : DyadicCompSBTs d)
     let W := layerToWBT C hfix k
     let k₀ : Fin d := ⟨k.1 - 1, Nat.lt_of_le_of_lt (Nat.sub_le k.1 1) k.isLt⟩
     let Wprev := layerToWBT C hfix k₀
-    2 ^ k₀.1 * (wbtToLayer (wbt_erase_pair U Wprev hc)).1 +
-        2 ^ k.1 * (wbtToLayer (wbt_insert U W)).1 =
+    2 ^ k₀.1 * (wbtToLayer (wbtErasePair U Wprev hc)).1 +
+        2 ^ k.1 * (wbtToLayer (wbtInsert U W)).1 =
       2 ^ k₀.1 * (C.layers k₀).1 + 2 ^ k.1 * (C.layers k).1 := by
   intro W k₀ Wprev
   rw [wbtToLayer_fst, wbtToLayer_fst]
@@ -356,8 +356,8 @@ private noncomputable def dyadicLayersInv {d : ℕ} (C : DyadicCompSBTs d) : Dya
         let k₁ : Fin d := ⟨k.1 + 1, layer_succ_lt_of_pair C k hc⟩
         have hne : k ≠ k₁ := fun h ↦ by
           have := congrArg Fin.val h; dsimp only [k₁] at this; omega
-        updateTwoLayers C k k₁ hne (wbtToLayer (wbt_erase_pair B W hc))
-          (wbtToLayer (wbt_insert B (layerToWBT C hfix k₁))) (layer_pair_up_sum C hfix k hc)
+        updateTwoLayers C k k₁ hne (wbtToLayer (wbtErasePair B W hc))
+          (wbtToLayer (wbtInsert B (layerToWBT C hfix k₁))) (layer_pair_up_sum C hfix k hc)
       | none =>
         if hk0 : 0 < k.1 then
           have hkpos : 0 < (C.layers k).1 := (highestNonemptyLayer_some_spec _h2).1
@@ -369,16 +369,16 @@ private noncomputable def dyadicLayersInv {d : ℕ} (C : DyadicCompSBTs d) : Dya
           let Wprev := layerToWBT C hfix k₀
           match _hprev : firstAdjPair? Wprev.bars with
           | none =>
-            updateTwoLayers C k₀ k hkne (wbtToLayer (wbt_insert_twice B Wprev))
-              (wbtToLayer (wbt_erase_head_nodup W hne)) (layer_head_lt_sum C hfix k hk0 hkpos)
+            updateTwoLayers C k₀ k hkne (wbtToLayer (wbtInsertTwice B Wprev))
+              (wbtToLayer (wbtEraseHeadNodup W hne)) (layer_head_lt_sum C hfix k hk0 hkpos)
           | some U =>
             if hBU : B ≤ U then
-              updateTwoLayers C k₀ k hkne (wbtToLayer (wbt_insert_twice B Wprev))
-                (wbtToLayer (wbt_erase_head_nodup W hne)) (layer_head_lt_sum C hfix k hk0 hkpos)
+              updateTwoLayers C k₀ k hkne (wbtToLayer (wbtInsertTwice B Wprev))
+                (wbtToLayer (wbtEraseHeadNodup W hne)) (layer_head_lt_sum C hfix k hk0 hkpos)
             else
               have hc : 2 ≤ Wprev.bars.count U := firstAdjPair_some_count_ge_two _hprev
-              updateTwoLayers C k₀ k hkne (wbtToLayer (wbt_erase_pair U Wprev hc))
-                (wbtToLayer (wbt_insert U W)) (layer_pair_down_sum C hfix k hk0 hc)
+              updateTwoLayers C k₀ k hkne (wbtToLayer (wbtErasePair U Wprev hc))
+                (wbtToLayer (wbtInsert U W)) (layer_pair_down_sum C hfix k hk0 hc)
         else C
 
 private theorem dyadicLayersInv_of_nonFixed {d : ℕ} (C : DyadicCompSBTs d) {k : Fin d}
@@ -406,8 +406,8 @@ private theorem dyadicLayersInv_of_pair {d : ℕ} (C : DyadicCompSBTs d)
     have hc : 2 ≤ W.bars.count B := firstAdjPair_some_count_ge_two hpair
     let k₁ : Fin d := ⟨k.1 + 1, layer_succ_lt_of_pair C k hc⟩
     have hne : k ≠ k₁ := fun h ↦ by have := congrArg Fin.val h; dsimp only [k₁] at this; omega
-    dyadicLayersInv C = updateTwoLayers C k k₁ hne (wbtToLayer (wbt_erase_pair B W hc))
-      (wbtToLayer (wbt_insert B (layerToWBT C hfix k₁))) (layer_pair_up_sum C hfix k hc) := by
+    dyadicLayersInv C = updateTwoLayers C k k₁ hne (wbtToLayer (wbtErasePair B W hc))
+      (wbtToLayer (wbtInsert B (layerToWBT C hfix k₁))) (layer_pair_up_sum C hfix k hc) := by
   dsimp only [dyadicLayersInv]; split
   · rename_i k' h; rw [h1] at h; cases h
   · split
@@ -449,8 +449,8 @@ private theorem dyadicLayersInv_of_head_insert {d : ℕ} (C : DyadicCompSBTs d)
     let k₀ : Fin d := ⟨k.1 - 1, Nat.lt_of_le_of_lt (Nat.sub_le k.1 1) k.isLt⟩
     have hkne : k₀ ≠ k := fun h ↦ by have := congrArg Fin.val h; dsimp only [k₀] at this; omega
     let Wprev := layerToWBT C hfix k₀
-    dyadicLayersInv C = updateTwoLayers C k₀ k hkne (wbtToLayer (wbt_insert_twice B Wprev))
-      (wbtToLayer (wbt_erase_head_nodup W hne)) (layer_head_lt_sum C hfix k hk0 hkpos) := by
+    dyadicLayersInv C = updateTwoLayers C k₀ k hkne (wbtToLayer (wbtInsertTwice B Wprev))
+      (wbtToLayer (wbtEraseHeadNodup W hne)) (layer_head_lt_sum C hfix k hk0 hkpos) := by
   dsimp only [dyadicLayersInv]; split
   · rename_i k' h; rw [h1] at h; cases h
   · split
@@ -483,8 +483,8 @@ private theorem dyadicLayersInv_of_prev_pair {d : ℕ} (C : DyadicCompSBTs d)
     have hkne : k₀ ≠ k := fun h ↦ by have := congrArg Fin.val h; dsimp only [k₀] at this; omega
     let Wprev := layerToWBT C hfix k₀
     have hc : 2 ≤ Wprev.bars.count U := firstAdjPair_some_count_ge_two hprev
-    dyadicLayersInv C = updateTwoLayers C k₀ k hkne (wbtToLayer (wbt_erase_pair U Wprev hc))
-      (wbtToLayer (wbt_insert U W)) (layer_pair_down_sum C hfix k hk0 hc) := by
+    dyadicLayersInv C = updateTwoLayers C k₀ k hkne (wbtToLayer (wbtErasePair U Wprev hc))
+      (wbtToLayer (wbtInsert U W)) (layer_pair_down_sum C hfix k hk0 hc) := by
   dsimp only [dyadicLayersInv]; split
   · rename_i k' h; rw [h1] at h; cases h
   · split
@@ -626,10 +626,10 @@ private theorem dyadicLayersInv_step_2a {d : ℕ} (C : DyadicCompSBTs d)
     have hc : 2 ≤ W.bars.count B := firstAdjPair_some_count_ge_two hpair
     let k₁ : Fin d := ⟨k.1 + 1, layer_succ_lt_of_pair C k hc⟩
     have hne : k ≠ k₁ := fun h ↦ by have := congrArg Fin.val h; dsimp only [k₁] at this; omega
-    dyadicLayersInv (updateTwoLayers C k k₁ hne (wbtToLayer (wbt_erase_pair B W hc))
-      (wbtToLayer (wbt_insert B (layerToWBT C hfix k₁))) (layer_pair_up_sum C hfix k hc)) = C := by
+    dyadicLayersInv (updateTwoLayers C k k₁ hne (wbtToLayer (wbtErasePair B W hc))
+      (wbtToLayer (wbtInsert B (layerToWBT C hfix k₁))) (layer_pair_up_sum C hfix k hc)) = C := by
   intro hfix W hc k₁ hne
-  set Wk' := wbt_erase_pair B W hc; set Wk₁ := layerToWBT C hfix k₁; set Wk₁' := wbt_insert B Wk₁
+  set Wk' := wbtErasePair B W hc; set Wk₁ := layerToWBT C hfix k₁; set Wk₁' := wbtInsert B Wk₁
   set C' := updateTwoLayers C k k₁ hne (wbtToLayer Wk') (wbtToLayer Wk₁')
     (layer_pair_up_sum C hfix k hc)
   have h1' : firstNonFixedLayer? C' = none :=
@@ -669,9 +669,9 @@ private theorem dyadicLayersInv_step_2a {d : ℕ} (C : DyadicCompSBTs d)
     simp only [hWk₁'_bars, List.head_cons]
   have hfinish : ∀ hsum2 hne2,
       updateTwoLayers C' kprev k₁ hne2
-        (wbtToLayer (wbt_insert_twice ((layerToWBT C' hfix' k₁).bars.head
+        (wbtToLayer (wbtInsertTwice ((layerToWBT C' hfix' k₁).bars.head
           ((layerToWBT C' hfix' k₁).bars_nonempty_of_pos hk₁_pos)) (layerToWBT C' hfix' kprev)))
-        (wbtToLayer (wbt_erase_head_nodup (layerToWBT C' hfix' k₁)
+        (wbtToLayer (wbtEraseHeadNodup (layerToWBT C' hfix' k₁)
           ((layerToWBT C' hfix' k₁).bars_nonempty_of_pos hk₁_pos))) hsum2 = C := by
     intro hsum2 hne2; refine DyadicCompSBTs.ext_layer_fn fun j ↦ ?_; rw [updateTwoLayers_layers]
     by_cases hjk : j = k
@@ -726,10 +726,10 @@ private theorem dyadicLayersInv_step_2bi_AB {d : ℕ} (C : DyadicCompSBTs d)
     let k₀ : Fin d := ⟨k.1 - 1, Nat.lt_of_le_of_lt (Nat.sub_le k.1 1) k.isLt⟩
     have hkne : k₀ ≠ k := fun h ↦ by have := congrArg Fin.val h; dsimp only [k₀] at this; omega
     let Wprev := layerToWBT C hfix k₀
-    dyadicLayersInv (updateTwoLayers C k₀ k hkne (wbtToLayer (wbt_insert_twice B Wprev))
-      (wbtToLayer (wbt_erase_head_nodup W hne)) (layer_head_lt_sum C hfix k hk0 hkpos)) = C := by
+    dyadicLayersInv (updateTwoLayers C k₀ k hkne (wbtToLayer (wbtInsertTwice B Wprev))
+      (wbtToLayer (wbtEraseHeadNodup W hne)) (layer_head_lt_sum C hfix k hk0 hkpos)) = C := by
   intro hfix W hkpos hne B k₀ hkne Wprev
-  set Wprev' := wbt_insert_twice B Wprev; set Wk' := wbt_erase_head_nodup W hne
+  set Wprev' := wbtInsertTwice B Wprev; set Wk' := wbtEraseHeadNodup W hne
   set C' := updateTwoLayers C k₀ k hkne (wbtToLayer Wprev') (wbtToLayer Wk')
     (layer_head_lt_sum C hfix k hk0 hkpos)
   have h1' := firstNonFixedLayer_updateTwoLayers C hfix k₀ k hkne Wprev' Wk'
@@ -848,10 +848,10 @@ private theorem dyadicLayersInv_step_2bi_C {d : ℕ} (C : DyadicCompSBTs d)
     have hkne : k₀ ≠ k := fun h ↦ by have := congrArg Fin.val h; dsimp only [k₀] at this; omega
     let Wprev := layerToWBT C hfix k₀
     have hc : 2 ≤ Wprev.bars.count U := firstAdjPair_some_count_ge_two hprev
-    dyadicLayersInv (updateTwoLayers C k₀ k hkne (wbtToLayer (wbt_erase_pair U Wprev hc))
-      (wbtToLayer (wbt_insert U W)) (layer_pair_down_sum C hfix k hk0 hc)) = C := by
+    dyadicLayersInv (updateTwoLayers C k₀ k hkne (wbtToLayer (wbtErasePair U Wprev hc))
+      (wbtToLayer (wbtInsert U W)) (layer_pair_down_sum C hfix k hk0 hc)) = C := by
   intro hfix W hkpos hne k₀ hkne Wprev hc
-  set Wprev' := wbt_erase_pair U Wprev hc; set Wk' := wbt_insert U W
+  set Wprev' := wbtErasePair U Wprev hc; set Wk' := wbtInsert U W
   set C' := updateTwoLayers C k₀ k hkne (wbtToLayer Wprev') (wbtToLayer Wk')
     (layer_pair_down_sum C hfix k hk0 hc)
   have h1' := firstNonFixedLayer_updateTwoLayers C hfix k₀ k hkne Wprev' Wk'
@@ -886,9 +886,9 @@ private theorem dyadicLayersInv_step_2bi_C {d : ℕ} (C : DyadicCompSBTs d)
   have htail' : (layerToWBT C' hfix' k).bars.tail = W.bars := by simp only [hbars', List.tail_cons]
   have hfinish : ∀ hsum2,
       updateTwoLayers C' k₀ k hkne
-        (wbtToLayer (wbt_insert_twice ((layerToWBT C' hfix' k).bars.head
+        (wbtToLayer (wbtInsertTwice ((layerToWBT C' hfix' k).bars.head
           ((layerToWBT C' hfix' k).bars_nonempty_of_pos hk_pos')) (layerToWBT C' hfix' k₀)))
-        (wbtToLayer (wbt_erase_head_nodup (layerToWBT C' hfix' k)
+        (wbtToLayer (wbtEraseHeadNodup (layerToWBT C' hfix' k)
           ((layerToWBT C' hfix' k).bars_nonempty_of_pos hk_pos'))) hsum2 = C := by
     intro hsum2; refine DyadicCompSBTs.ext_layer_fn fun j ↦ ?_; rw [updateTwoLayers_layers]
     by_cases hjk₀ : j = k₀
@@ -1013,13 +1013,13 @@ private theorem dyadicLayersInv_length_shift_or_fixed {d : ℕ} (C : DyadicCompS
           (strictStackOrSlashFixedEquiv_length_eq_numRows (C.layers k₁).1
             ⟨(C.layers k₁).2, hfix k₁⟩).symm
         have hlen := updateTwoLayers_length C k k₁ hne
-          (wbtToLayer (wbt_erase_pair B W hc))
-          (wbtToLayer (wbt_insert B (layerToWBT C hfix k₁))) (layer_pair_up_sum C hfix k hc)
+          (wbtToLayer (wbtErasePair B W hc))
+          (wbtToLayer (wbtInsert B (layerToWBT C hfix k₁))) (layer_pair_up_sum C hfix k hc)
         have h1r := wbt_erase_pair_numRows B W hc
         have h2r := wbt_insert_numRows B (layerToWBT C hfix k₁)
         rw [wbtToLayer_length, wbtToLayer_length] at hlen
-        have hres : C.length = (updateTwoLayers C k k₁ hne (wbtToLayer (wbt_erase_pair B W hc))
-            (wbtToLayer (wbt_insert B (layerToWBT C hfix k₁)))
+        have hres : C.length = (updateTwoLayers C k k₁ hne (wbtToLayer (wbtErasePair B W hc))
+            (wbtToLayer (wbtInsert B (layerToWBT C hfix k₁)))
             (layer_pair_up_sum C hfix k hc)).length + 1 := by omega
         exact Or.inl (Or.inr hres)
       | none =>
@@ -1034,42 +1034,42 @@ private theorem dyadicLayersInv_length_shift_or_fixed {d : ℕ} (C : DyadicCompS
           have hWprev_len : (C.layers k₀).2.length = Wprev.numRows :=
             (strictStackOrSlashFixedEquiv_length_eq_numRows (C.layers k₀).1
               ⟨(C.layers k₀).2, hfix k₀⟩).symm
-          have hWhead : (wbt_erase_head_nodup W hne).numRows + 1 = W.numRows := by
+          have hWhead : (wbtEraseHeadNodup W hne).numRows + 1 = W.numRows := by
             rw [WBT.numRows_apply, WBT.numRows_apply, wbt_erase_head_nodup_bars]
             rw [← List.cons_head_tail hne, List.length_cons]; simp
           cases hprev : firstAdjPair? Wprev.bars with
           | none =>
             rw [dyadicLayersInv_of_head_insert C h1 h2 hpair hk0 (Or.inl hprev)]
-            have hlen := updateTwoLayers_length C k₀ k hkne (wbtToLayer (wbt_insert_twice B Wprev))
-              (wbtToLayer (wbt_erase_head_nodup W hne)) (layer_head_lt_sum C hfix k hk0 hkpos)
+            have hlen := updateTwoLayers_length C k₀ k hkne (wbtToLayer (wbtInsertTwice B Wprev))
+              (wbtToLayer (wbtEraseHeadNodup W hne)) (layer_head_lt_sum C hfix k hk0 hkpos)
             rw [wbtToLayer_length, wbtToLayer_length, wbt_insert_twice_numRows, hWprev_len,
               hWk_len] at hlen
-            have hres : (updateTwoLayers C k₀ k hkne (wbtToLayer (wbt_insert_twice B Wprev))
-                (wbtToLayer (wbt_erase_head_nodup W hne))
+            have hres : (updateTwoLayers C k₀ k hkne (wbtToLayer (wbtInsertTwice B Wprev))
+                (wbtToLayer (wbtEraseHeadNodup W hne))
                 (layer_head_lt_sum C hfix k hk0 hkpos)).length = C.length + 1 := by omega
             exact Or.inl (Or.inl hres)
           | some U =>
             by_cases hBU : B ≤ U
             · rw [dyadicLayersInv_of_head_insert C h1 h2 hpair hk0 (Or.inr ⟨U, hprev, hBU⟩)]
               have hlen := updateTwoLayers_length C k₀ k hkne
-                (wbtToLayer (wbt_insert_twice B Wprev))
-                (wbtToLayer (wbt_erase_head_nodup W hne)) (layer_head_lt_sum C hfix k hk0 hkpos)
+                (wbtToLayer (wbtInsertTwice B Wprev))
+                (wbtToLayer (wbtEraseHeadNodup W hne)) (layer_head_lt_sum C hfix k hk0 hkpos)
               rw [wbtToLayer_length, wbtToLayer_length, wbt_insert_twice_numRows, hWprev_len,
                 hWk_len] at hlen
-              have hres : (updateTwoLayers C k₀ k hkne (wbtToLayer (wbt_insert_twice B Wprev))
-                  (wbtToLayer (wbt_erase_head_nodup W hne))
+              have hres : (updateTwoLayers C k₀ k hkne (wbtToLayer (wbtInsertTwice B Wprev))
+                  (wbtToLayer (wbtEraseHeadNodup W hne))
                   (layer_head_lt_sum C hfix k hk0 hkpos)).length = C.length + 1 := by omega
               exact Or.inl (Or.inl hres)
             · rw [dyadicLayersInv_of_prev_pair C h1 h2 hpair hk0 hprev hBU]
               set hc := firstAdjPair_some_count_ge_two hprev
               have hlen := updateTwoLayers_length C k₀ k hkne
-                (wbtToLayer (wbt_erase_pair U Wprev hc)) (wbtToLayer (wbt_insert U W))
+                (wbtToLayer (wbtErasePair U Wprev hc)) (wbtToLayer (wbtInsert U W))
                 (layer_pair_down_sum C hfix k hk0 hc)
               have h1r := wbt_erase_pair_numRows U Wprev hc
               have h2r := wbt_insert_numRows U W
               rw [wbtToLayer_length, wbtToLayer_length] at hlen
               have hres : C.length = (updateTwoLayers C k₀ k hkne
-                  (wbtToLayer (wbt_erase_pair U Wprev hc)) (wbtToLayer (wbt_insert U W))
+                  (wbtToLayer (wbtErasePair U Wprev hc)) (wbtToLayer (wbtInsert U W))
                   (layer_pair_down_sum C hfix k hk0 hc)).length + 1 := by omega
               exact Or.inl (Or.inr hres)
         · refine Or.inr ⟨h1, fun j ↦ ⟨fun hj ↦ ?_, fun hj ↦ ?_⟩⟩

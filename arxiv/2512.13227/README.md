@@ -104,6 +104,13 @@ a continuous linear equivalence `e : E ≃L[ℝ] F` and dual norm `NonsmoothOpti
   Step 5 reversed-Jensen step; and `MVR.lean` proves Theorem 4 for **both** the main-text Eq. (6)
   update (`mvrLiteralState`) and the Appendix F update (`mvrUpdateState`).
 - **Hypothesis generalizations and positivity guards**:
+  - All four convergence theorems (`variant1_convergence`, `variant2_convergence`,
+    `extrapolated_convergence`, `mvr_update_convergence`, `mvr_literal_convergence`) take a
+    deterministic initial iterate `x₀ : E` and an `ℱ 0`-measurable, integrable random initial
+    momentum `m₀ : Ω → E` (`Measurable[ℱ 0] m₀`,
+    `Integrable (fun ω ↦ ‖dualOfInner e (m₀ ω - gradient f x₀)‖) P`), matching the initial
+    error term $\mathbb{E}[\|e_0\|_*] = \int_\Omega \|m_0(\omega) - \nabla f(x_0)\|_* \, dP$ in
+    Theorems 1–4 (the concrete witnesses specialize to constant `fun _ ↦ m₀`).
   - None of the four convergence proofs use the scalar population expectation identity
     $f(x) = \mathbb{E}[f_\xi(x)]$ directly (only gradient and Hessian unbiasedness
     `IsUnbiasedBoundedVarGrad.unbiased` / `IsUnbiasedBoundedVarHessian.unbiased` enter), so the
@@ -138,9 +145,8 @@ a continuous linear equivalence `e : E ≃L[ℝ] F` and dual norm `NonsmoothOpti
 - `PaperLib/Probability/StochasticApproximation/MartingaleDifference.lean`: `IsMartingaleDifference`
   and `weightedNoiseSum` orthogonality in $L^2$.
 
-### Paper Formalization (`Papers/arxiv-2512.13227/`)
+### Paper Formalization (`Papers/arxiv_2512_13227/`)
 
-- `Papers/arxiv-2512.13227.lean`: root module re-exporting all submodules below.
 - [`Core.lean`](Papers/arxiv_2512_13227/Core.lean): Assumptions 1–2, norm comparison Eq. (2), adapted i.i.d. sampling &
   Carathéodory `L²` freezing, Step-1 LMO descent (`lmo_one_step_descent`, `lmo_sum_descent_le`,
   `lmo_expected_sum_descent_le`), martingale `L²` & conditional peel-back bounds

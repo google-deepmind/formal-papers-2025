@@ -43,13 +43,13 @@ Hilbert-space frame and Bessel-sequence preliminaries for non-uniform dynamical 
 
 From `main.tex` (`arXiv:2501.16949v1`, Section 2.1, ll. 90–130):
 
-- `\eqref{eq:2.1}`: `InnerProductSpace.IsHilbertFrame`, `InnerProductSpace.IsTightFrame`,
+- Eq. (2.1): `InnerProductSpace.IsHilbertFrame`, `InnerProductSpace.IsTightFrame`,
   `InnerProductSpace.IsParsevalFrame`, `InnerProductSpace.IsBesselFamily`,
   `Papers.arxiv_2501_16949.IsOptimalBesselBound`.
-- `\label{L:2.1}` (Lemma 2.1, ll. 114–119): `tsum_enorm_sq_eq_dual_add_sub` (extended-real
+- Lemma 2.1 (ll. 114–119): `tsum_enorm_sq_eq_dual_add_sub` (extended-real
   `ℝ≥0∞` identity with no summability hypothesis on `c`), `norm_sq_tsum_eq_dual_add_sub`,
   `tsum_norm_sq_eq_dual_add_sub_of_summable` (with explicit `ℓ²`-summability of coefficients).
-- `\eqref{eq:2.2}` (ll. 121–127): `IsDualFrame`, `isDualFrame_dualFamily`, `IsDualFrame.symm`.
+- Eq. (2.2) (ll. 121–127): `IsDualFrame`, `isDualFrame_dualFamily`, `IsDualFrame.symm`.
 
 ## Formalization Notes
 
@@ -102,7 +102,7 @@ variable {𝕜 H ι : Type*} [RCLike 𝕜] [NormedAddCommGroup H] [InnerProductS
 variable (𝕜) in
 /-- `v : ι → H` has optimal Bessel bound `β` over `𝕜` if `v` is a `β`-Bessel family and
 `β ≤ β'` for every Bessel bound `β'` of `v`. -/
-@[expose] def IsOptimalBesselBound (v : ι → H) (β : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsOptimalBesselBound (v : ι → H) (β : ℝ) : Prop :=
   IsBesselFamily 𝕜 v β ∧ ∀ β', IsBesselFamily 𝕜 v β' → β ≤ β'
 
 variable (𝕜) in
@@ -112,7 +112,7 @@ theorem isOptimalBesselBound_def (v : ι → H) (β : ℝ) :
       (IsBesselFamily 𝕜 v β ∧ ∀ β', IsBesselFamily 𝕜 v β' → β ≤ β') := rfl
 
 /-- Characterization of `IsOptimalBesselBound`. -/
-@[simp, grind =] theorem isOptimalBesselBound_iff {v : ι → H} {β : ℝ} :
+@[grind =] theorem isOptimalBesselBound_iff {v : ι → H} {β : ℝ} :
     IsOptimalBesselBound 𝕜 v β ↔
       IsBesselFamily 𝕜 v β ∧ ∀ β', IsBesselFamily 𝕜 v β' → β ≤ β' := Iff.rfl
 
@@ -152,7 +152,7 @@ variable (𝕜) in
 /-- `g : ι → H` is a dual frame of `v : ι → H` over `𝕜` if both `v` and `g` are Hilbert frames
 for `H` and every `f : H` admits the unconditional reconstruction
 `HasSum (fun k ↦ ⟪g k, f⟫_𝕜 • v k) f`. -/
-@[expose] def IsDualFrame (v g : ι → H) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsDualFrame (v g : ι → H) : Prop :=
   (∃ A B, IsHilbertFrame 𝕜 v A B) ∧ (∃ A' B', IsHilbertFrame 𝕜 g A' B') ∧
     ∀ f : H, HasSum (fun k ↦ ⟪g k, f⟫_𝕜 • v k) f
 
@@ -164,7 +164,7 @@ theorem isDualFrame_def (v g : ι → H) :
         ∀ f : H, HasSum (fun k ↦ ⟪g k, f⟫_𝕜 • v k) f) := rfl
 
 /-- Characterization of `IsDualFrame`. -/
-@[simp, grind =] theorem isDualFrame_iff {v g : ι → H} :
+@[grind =] theorem isDualFrame_iff {v g : ι → H} :
     IsDualFrame 𝕜 v g ↔
       (∃ A B, IsHilbertFrame 𝕜 v A B) ∧ (∃ A' B', IsHilbertFrame 𝕜 g A' B') ∧
         ∀ f : H, HasSum (fun k ↦ ⟪g k, f⟫_𝕜 • v k) f := Iff.rfl

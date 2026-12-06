@@ -91,6 +91,7 @@ theorem geometricProb_of_not_powSucc (w : NonemptyWord A) (α : ℝ) {u : Nonemp
     geometricProb w α u = 0 := by
   classical
   unfold geometricProb
+  change (if h' : ∃ k : ℕ, u = w.powSucc k then _ else 0) = 0
   simp only [h, ↓reduceDIte]
 
 /-- **Definition (`def:kleene-dist`, `main.tex:531-541`)**: the geometric stochastic language
@@ -469,8 +470,7 @@ def finiteConvexComb (k : ℕ) (lam : Fin k → ℝ) (hlam : ∀ i, 0 ≤ lam i)
 @[simp]
 theorem finiteConvexComb_apply (k : ℕ) (lam : Fin k → ℝ) (hlam : ∀ i, 0 ≤ lam i)
     (hsum : ∑ i, lam i = 1) (ps : Fin k → StochasticLanguage A) (u : NonemptyWord A) :
-    finiteConvexComb k lam hlam hsum ps u = ∑ i, lam i * ps i u := by
-  rfl
+    finiteConvexComb k lam hlam hsum ps u = ∑ i, lam i * ps i u := by rfl
 
 /-- Convexity of `ℓ₁` distance under finite convex combinations. -/
 theorem l1Dist_finiteConvexComb_le (k : ℕ) (lam : Fin k → ℝ) (hlam : ∀ i, 0 ≤ lam i)
@@ -721,13 +721,12 @@ noncomputable def uniformGeomDist {A : Type*} [Fintype A] [Nonempty A] :
 
 /-- Pointwise formula for `uniformGeomDist`. -/
 theorem uniformGeomDist_apply {A : Type*} [Fintype A] [Nonempty A] (w : NonemptyWord A) :
-    uniformGeomDist w = ((2 * (Fintype.card A : ℝ))⁻¹) ^ w.length := by
-  rfl
+    uniformGeomDist w = ((2 * (Fintype.card A : ℝ))⁻¹) ^ w.length := by rfl
 
 /-- `uniformGeomDist` assigns strictly positive probability to every word `w ∈ A⁺`. -/
 theorem uniformGeomDist_pos {A : Type*} [Fintype A] [Nonempty A] (w : NonemptyWord A) :
     0 < uniformGeomDist w := by
-  rw [uniformGeomDist_apply]
+  rw [uniformGeomDist_apply w]
   have hcard : (0 : ℝ) < Fintype.card A := Nat.cast_pos.mpr Fintype.card_pos
   positivity
 

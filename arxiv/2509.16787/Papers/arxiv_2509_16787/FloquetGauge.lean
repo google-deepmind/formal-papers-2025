@@ -36,7 +36,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `Ballistic_paper.tex` (`arXiv:2509.16787v1`):
-- Section 4 (`\label{eq:diagonal}`, line 624) and Appendix B.
+- Section 4 (Eq. (51), lines 617–624) and Appendix B.
 
 ## Formalization notes
 
@@ -64,6 +64,7 @@ private lemma conjTranspose_diagonal_mul_mul_diagonal {q : ℕ} (d : Fin q → �
 
 /-- Diagonal unitary gauge matrix $U_q(\theta) = \mathrm{diag}(e^{2\pi i j \theta / q})$
 distributing the Floquet boundary twist uniformly across all $q$ bonds. -/
+@[nolint defsWithUnderscore]
 def gaugeUnitaryMatrix (q : ℕ) (θ : ℝ) : Matrix (Fin q) (Fin q) ℂ :=
   Matrix.diagonal fun j : Fin q ↦
     Complex.exp (2 * Real.pi * (j.1 : ℂ) * (θ : ℂ) / (q : ℂ) * Complex.I)
@@ -223,6 +224,7 @@ theorem conjTranspose_gaugeUnitary_mul_floquetMatrix_mul_gaugeUnitary
     _ = _ := by rw [h1, h2, h3]
 
 /-- Entrywise derivative of $\mathfrak{J}_q(\theta)$ with respect to $\theta \in \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def floquetMatrixDeriv (q : ℕ) (a : LInftyReal) (θ : ℝ) : Matrix (Fin q) (Fin q) ℂ :=
   Matrix.of fun i j ↦
     (if (i.1 + 1) % q = j.1 ∧ i.1 + 1 = q then

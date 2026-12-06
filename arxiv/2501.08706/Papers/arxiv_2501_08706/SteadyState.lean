@@ -79,7 +79,7 @@ Bayón--Fortuny Ayuso--García-Nieto--Grau--Ruiz, *"Optimal Control of Counter-T
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -100,7 +100,7 @@ section WaterFeedback
 
 /-- Exponent argument inside `waterFeedback`:
 `x^(-θ) * (τ + (1 + ρ v) k x^α - μ x - γ ln(1 + v) x) / β`. -/
-noncomputable def waterFeedbackArg (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
+@[expose] noncomputable def waterFeedbackArg (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
   x ^ (-p.θ) *
     (p.τ + (1 + p.ρ * v) * p.k * x ^ p.α - p.μ * x - p.γ * Real.log (1 + v) * x) / p.β
 
@@ -114,7 +114,7 @@ lemma waterFeedbackArg_def (p : CounterTerrorParams) : waterFeedbackArg p = fun 
 
 /-- Water steady-state feedback `R₁(x) = -1 + exp (waterFeedbackArg p v x)` solving `flow = 0` for
 `u` at fixed fire control `v` (Section 4, L455--456). -/
-noncomputable def waterFeedback (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
+@[expose] noncomputable def waterFeedback (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
   -1 + Real.exp (waterFeedbackArg p v x)
 
 lemma waterFeedback_def (p : CounterTerrorParams) :
@@ -182,7 +182,7 @@ theorem flow_eq_zero_iff_eq_waterFeedback (p : CounterTerrorParams) (hβ : 0 < p
   · rintro rfl; exact flow_waterFeedback_eq_zero p hβ v hx
 
 /-- Closed-form derivative `R₁'(x)` of `waterFeedback p v` at `x > 0`. -/
-noncomputable def waterFeedbackDeriv (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
+@[expose] noncomputable def waterFeedbackDeriv (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
   Real.exp (waterFeedbackArg p v x) * (x ^ (-p.θ) *
     ((1 + p.ρ * v) * p.k * p.α * x ^ (p.α - 1) - p.μ - p.γ * Real.log (1 + v)) -
     p.θ * x ^ (-p.θ - 1) *
@@ -260,7 +260,7 @@ section FireFeedback
 /-- Lambert `W` argument inside `fireFeedback`:
 `-(1/γ) * exp((τ - μ x - k x^α (ρ - 1)) / (x γ)) * k * (1 + u)^(-x^(θ-1) β / γ) * x^(α-1) * ρ`.
 -/
-noncomputable def fireFeedbackArg (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
+@[expose] noncomputable def fireFeedbackArg (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
   -(1 / p.γ) * Real.exp ((p.τ - p.μ * x - p.k * x ^ p.α * (p.ρ - 1)) / (x * p.γ)) *
     p.k * (1 + u) ^ (-(x ^ (p.θ - 1) * p.β) / p.γ) * x ^ (p.α - 1) * p.ρ
 
@@ -275,7 +275,7 @@ lemma fireFeedbackArg_def (p : CounterTerrorParams) : fireFeedbackArg p = fun u 
 
 /-- Fire steady-state feedback via the principal Lambert `W₀` branch (`Real.lambertW`):
 `R₂(x) = -1 - x^(1-α) γ / (k ρ) * W₀(fireFeedbackArg p u x)` (Section 4, L461--473). -/
-noncomputable def fireFeedback (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
+@[expose] noncomputable def fireFeedback (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
   -1 - x ^ (1 - p.α) * p.γ / (p.k * p.ρ) * Real.lambertW (fireFeedbackArg p u x)
 
 lemma fireFeedback_def (p : CounterTerrorParams) : fireFeedback p = fun u x ↦
@@ -285,7 +285,7 @@ lemma fireFeedback_def (p : CounterTerrorParams) : fireFeedback p = fun u x ↦
     -1 - x ^ (1 - p.α) * p.γ / (p.k * p.ρ) * Real.lambertW (fireFeedbackArg p u x) := rfl
 
 /-- Principal-branch threshold `γ x^(1 - α) / (k ρ)` bounding `1 + v` for `W₀`. -/
-noncomputable def fireBranchThreshold (p : CounterTerrorParams) (x : ℝ) : ℝ :=
+@[expose] noncomputable def fireBranchThreshold (p : CounterTerrorParams) (x : ℝ) : ℝ :=
   p.γ * x ^ (1 - p.α) / (p.k * p.ρ)
 
 lemma fireBranchThreshold_def (p : CounterTerrorParams) :
@@ -456,7 +456,7 @@ theorem flow_eq_zero_iff_eq_fireFeedback (p : CounterTerrorParams) (hk : 0 < p.k
   exact (Real.lambertW_eq_iff hz hw_ge).symm.trans hv_iff
 
 /-- Closed-form derivative `R₂'(x)` of `fireFeedback p u` on the strict principal-branch domain. -/
-noncomputable def fireFeedbackDeriv (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
+@[expose] noncomputable def fireFeedbackDeriv (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
   let W := Real.lambertW (fireFeedbackArg p u x)
   let g' := -p.τ / (p.γ * x ^ 2) - p.k * (p.ρ - 1) * (p.α - 1) * x ^ (p.α - 2) / p.γ -
     p.β * Real.log (1 + u) * (p.θ - 1) * x ^ (p.θ - 2) / p.γ + (p.α - 1) / x
@@ -628,7 +628,7 @@ end FireFeedback
 section TsurZemelCounterTerror
 
 /-- Tsur–Zemel water steady-state value function `W₁(x) = linearCurrentCost(x, R₁(x), v) / r`. -/
-noncomputable def waterValue (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
+@[expose] noncomputable def waterValue (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
   Dynamics.tsurZemelValue p.r (fun y u ↦ linearCurrentCost p y u v) (waterFeedback p v) x
 
 lemma waterValue_def (p : CounterTerrorParams) (v : ℝ) : waterValue p v =
@@ -638,7 +638,7 @@ lemma waterValue_def (p : CounterTerrorParams) (v : ℝ) : waterValue p v =
     waterValue p v x = (p.c * x + waterFeedback p v x ^ 2 + v ^ 2) / p.r := rfl
 
 /-- Tsur–Zemel water evolution function `L₁(x)` for `linearCurrentCost` (Section 4, Eq. `(L)`). -/
-noncomputable def waterEvolution (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
+@[expose] noncomputable def waterEvolution (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
   Dynamics.tsurZemelEvolution p.r (fun y u ↦ linearCurrentCost p y u v) (waterFeedback p v)
     (fun y ↦ 2 * waterFeedback p v y) (fun y ↦ -(p.β * y ^ p.θ / (1 + waterFeedback p v y))) x
 
@@ -654,7 +654,8 @@ lemma waterEvolution_def (p : CounterTerrorParams) (v : ℝ) : waterEvolution p 
 
 /-- Reduced one-dimensional (`v = 0`) Tsur–Zemel evolution function `L₁(x)` (Section 4, L479--487).
 -/
-noncomputable def reducedEvolution (p : CounterTerrorParams) (x : ℝ) : ℝ := waterEvolution p 0 x
+@[expose] noncomputable def reducedEvolution (p : CounterTerrorParams) (x : ℝ) : ℝ :=
+  waterEvolution p 0 x
 
 lemma reducedEvolution_def (p : CounterTerrorParams) :
     reducedEvolution p = fun x ↦ waterEvolution p 0 x := rfl
@@ -663,7 +664,7 @@ lemma reducedEvolution_def (p : CounterTerrorParams) :
     reducedEvolution p x = waterEvolution p 0 x := rfl
 
 /-- Tsur–Zemel fire steady-state value function `W₂(x) = linearCurrentCost(x, u, R₂(x)) / r`. -/
-noncomputable def fireValue (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
+@[expose] noncomputable def fireValue (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
   Dynamics.tsurZemelValue p.r (fun y v ↦ linearCurrentCost p y u v) (fireFeedback p u) x
 
 lemma fireValue_def (p : CounterTerrorParams) (u : ℝ) : fireValue p u =
@@ -673,7 +674,7 @@ lemma fireValue_def (p : CounterTerrorParams) (u : ℝ) : fireValue p u =
     fireValue p u x = (p.c * x + u ^ 2 + fireFeedback p u x ^ 2) / p.r := rfl
 
 /-- Tsur–Zemel fire evolution function `L₂(x)` for `linearCurrentCost` (Section 4, Eq. `(L)`). -/
-noncomputable def fireEvolution (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
+@[expose] noncomputable def fireEvolution (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
   Dynamics.tsurZemelEvolution p.r (fun y v ↦ linearCurrentCost p y u v) (fireFeedback p u)
     (fun y ↦ 2 * fireFeedback p u y)
     (fun y ↦ p.k * p.ρ * y ^ p.α - p.γ * y / (1 + fireFeedback p u y)) x
@@ -688,7 +689,7 @@ lemma fireEvolution_def (p : CounterTerrorParams) (u : ℝ) : fireEvolution p u 
       (p.k * p.ρ * x ^ p.α - p.γ * x / (1 + fireFeedback p u x)) + deriv (fireValue p u) x) := rfl
 
 /-- Section 6.2 quadratic-cost Tsur–Zemel water steady-state value function. -/
-noncomputable def quadWaterValue (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
+@[expose] noncomputable def quadWaterValue (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
   Dynamics.tsurZemelValue p.r (fun y u ↦ quadCurrentCost p y u v) (waterFeedback p v) x
 
 lemma quadWaterValue_def (p : CounterTerrorParams) (v : ℝ) : quadWaterValue p v =
@@ -698,7 +699,7 @@ lemma quadWaterValue_def (p : CounterTerrorParams) (v : ℝ) : quadWaterValue p 
     quadWaterValue p v x = (p.c * x ^ 2 + waterFeedback p v x ^ 2 + v ^ 2) / p.r := rfl
 
 /-- Section 6.2 quadratic-cost Tsur–Zemel water evolution function. -/
-noncomputable def quadWaterEvolution (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
+@[expose] noncomputable def quadWaterEvolution (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
   Dynamics.tsurZemelEvolution p.r (fun y u ↦ quadCurrentCost p y u v) (waterFeedback p v)
     (fun y ↦ 2 * waterFeedback p v y) (fun y ↦ -(p.β * y ^ p.θ / (1 + waterFeedback p v y))) x
 
@@ -713,7 +714,7 @@ lemma quadWaterEvolution_def (p : CounterTerrorParams) (v : ℝ) : quadWaterEvol
   rw [quadWaterEvolution_def, Dynamics.tsurZemelEvolution_apply, div_neg, quadWaterValue_def]
 
 /-- Section 6.2 quadratic-cost Tsur–Zemel fire steady-state value function. -/
-noncomputable def quadFireValue (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
+@[expose] noncomputable def quadFireValue (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
   Dynamics.tsurZemelValue p.r (fun y v ↦ quadCurrentCost p y u v) (fireFeedback p u) x
 
 lemma quadFireValue_def (p : CounterTerrorParams) (u : ℝ) : quadFireValue p u =
@@ -723,7 +724,7 @@ lemma quadFireValue_def (p : CounterTerrorParams) (u : ℝ) : quadFireValue p u 
     quadFireValue p u x = (p.c * x ^ 2 + u ^ 2 + fireFeedback p u x ^ 2) / p.r := rfl
 
 /-- Section 6.2 quadratic-cost Tsur–Zemel fire evolution function. -/
-noncomputable def quadFireEvolution (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
+@[expose] noncomputable def quadFireEvolution (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
   Dynamics.tsurZemelEvolution p.r (fun y v ↦ quadCurrentCost p y u v) (fireFeedback p u)
     (fun y ↦ 2 * fireFeedback p u y)
     (fun y ↦ p.k * p.ρ * y ^ p.α - p.γ * y / (1 + fireFeedback p u y)) x
@@ -1109,7 +1110,7 @@ section NonVacuity
 
 /-- Explicit `StrictAdmissible` parameter witness for the reduced (`v ≡ 0`) linear-cost Theorem 1
 and Tsur–Zemel steady-state characterization (`x* ≡ 1`, `u* ≡ 1`, `λ(t) = 4 e^{-t}`). -/
-noncomputable def reducedNonVacuityParams : CounterTerrorParams where
+@[expose] noncomputable def reducedNonVacuityParams : CounterTerrorParams where
   τ := Real.log 2; ρ := 1; k := 1; α := 1 / 2; μ := 1; β := 1; θ := 0; γ := 2; c := 6; r := 1
 
 private lemma reducedNonVacuityParams_with_c_strictAdmissible {cVal : ℝ} (hc : 0 < cVal) :
@@ -1126,7 +1127,7 @@ theorem reducedNonVacuityParams_strictAdmissible : reducedNonVacuityParams.Stric
 
 /-- Explicit `StrictAdmissible` parameter witness for the reduced (`v ≡ 0`) Section 6.2
 quadratic-cost Theorem 1 (`c := 3`). -/
-noncomputable def reducedQuadNonVacuityParams : CounterTerrorParams :=
+@[expose] noncomputable def reducedQuadNonVacuityParams : CounterTerrorParams :=
   { reducedNonVacuityParams with c := 3 }
 
 /-- Verification that `reducedQuadNonVacuityParams` satisfies
@@ -1247,7 +1248,8 @@ theorem reducedNonVacuity_witness :
       linearHamiltonian p t (x_star t) u 0 (lam t) := fun t _ u hu ↦
     reduced_hmin_linear p hp_adm rfl rfl t hu
   have htend := reduced_tendsto_zero p hfx
-  have hthm1 := counterTerror_reduced_theorem1 p hp_adm continuousOn_const continuousOn_const
+  have hthm1 := counterTerror_reduced_theorem1 p hp_adm continuousOn_const (B_u := fun _ ↦ ∅)
+    (fun _ _ ↦ ⟨fun _ _ ↦ continuousAt_const, ⟨1, fun _ _ ↦ le_rfl⟩⟩)
     hlam_cont (fun _ _ ↦ zero_lt_one) (fun _ _ ↦ zero_le_one) hlam_deriv hmin htend
   refine ⟨hadm, hflow0, hode_x, hL0, continuousOn_const, continuousOn_const, hlam_cont,
     fun _ _ ↦ zero_lt_one, fun _ _ ↦ zero_le_one, hlam_deriv, hmin, htend, hthm1.1,
@@ -1307,7 +1309,8 @@ theorem reducedQuadNonVacuity_witness :
     simpa only [x_star, u_star, quadHamiltonian_apply, linearHamiltonian_apply,
       one_pow, mul_one] using h1
   have htend := reduced_tendsto_zero p hfx
-  have hthm1 := counterTerror_reduced_quad_theorem1 p hp_adm continuousOn_const continuousOn_const
+  have hthm1 := counterTerror_reduced_quad_theorem1 p hp_adm continuousOn_const (B_u := fun _ ↦ ∅)
+    (fun _ _ ↦ ⟨fun _ _ ↦ continuousAt_const, ⟨1, fun _ _ ↦ le_rfl⟩⟩)
     hlam_cont (fun _ _ ↦ zero_lt_one) (fun _ _ ↦ zero_le_one) hlam_deriv hmin htend
   refine ⟨hadm, hflow0, hode_x, hL0, continuousOn_const, continuousOn_const, hlam_cont,
     fun _ _ ↦ zero_lt_one, fun _ _ ↦ zero_le_one, hlam_deriv, hmin, htend, hthm1.1,
@@ -1315,7 +1318,7 @@ theorem reducedQuadNonVacuity_witness :
 
 /-- Explicit `StrictAdmissible` parameter witness for the two-control steady-state characterization
 (`x = 1`, `u = 1`, `v = 1`, `m = 4`). -/
-noncomputable def steadyStateLinearNonVacuityParams : CounterTerrorParams where
+@[expose] noncomputable def steadyStateLinearNonVacuityParams : CounterTerrorParams where
   τ := 4 * Real.log 2 - 1; ρ := 1; k := 1; α := 1 / 2; μ := 1; β := 1; θ := 0; γ := 3
   c := 4 * (1 + 3 * Real.log 2); r := 1
 
@@ -1371,5 +1374,11 @@ theorem steadyState_linear_nonVacuity_witness :
   exact ⟨hadm, hbranch, hu_fb, hv_fb, hL1, hL2⟩
 
 end NonVacuity
+
+attribute [nolint defsWithUnderscore]
+  waterFeedbackArg waterFeedback waterFeedbackDeriv fireFeedbackArg fireFeedback
+  fireBranchThreshold fireFeedbackDeriv waterValue waterEvolution reducedEvolution fireValue
+  fireEvolution quadWaterValue quadWaterEvolution quadFireValue quadFireEvolution
+  reducedNonVacuityParams reducedQuadNonVacuityParams steadyStateLinearNonVacuityParams
 
 end Papers.arxiv_2501_08706

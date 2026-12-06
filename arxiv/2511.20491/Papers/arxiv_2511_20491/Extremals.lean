@@ -62,7 +62,8 @@ namespace Papers.arxiv_2511_20491
 section PontryaginNormalExtremals
 
 /-- Orthonormal frame `(X₁, X₂, ε X₃)` on `ℝ³` associated with problem `P_ε`. -/
-@[expose] def heisenbergFrame (ε : ℝ) : Fin 3 → (ℝ × ℝ × ℝ) → (ℝ × ℝ × ℝ)
+@[expose, nolint defsWithUnderscore] def heisenbergFrame (ε : ℝ) :
+    Fin 3 → (ℝ × ℝ × ℝ) → (ℝ × ℝ × ℝ)
   | 0 => frameX₁
   | 1 => frameX₂
   | 2 => fun q ↦ ε • frameX₃ q
@@ -288,14 +289,16 @@ theorem isNormalSubRiemannianExtremalOn_heisenbergFrame_iff (ε : ℝ)
     · rw [hh3_eq] at hh2_eq; linarith
 
 /-- Continuous linear projection `(x, y, z) ↦ x` on `ℝ³`. -/
-@[expose] def coordXL : (ℝ × ℝ × ℝ) →L[ℝ] ℝ := ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)
+@[expose, nolint defsWithUnderscore] def coordXL : (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
+  ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)
 
 /-- Continuous linear projection `(x, y, z) ↦ y` on `ℝ³`. -/
-@[expose] def coordYL : (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
+@[expose, nolint defsWithUnderscore] def coordYL : (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
   (ContinuousLinearMap.fst ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
 
 /-- Continuous linear contact covector `v ↦ contactOneForm q v` at `q ∈ ℝ³`. -/
-@[expose] def contactOneFormCLM (q : ℝ × ℝ × ℝ) : (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
+@[expose, nolint defsWithUnderscore] def contactOneFormCLM (q : ℝ × ℝ × ℝ) :
+    (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
   ((ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))) +
     (q.2.1 / 2) • coordXL - (q.1 / 2) • coordYL
 
@@ -306,7 +309,7 @@ theorem isNormalSubRiemannianExtremalOn_heisenbergFrame_iff (ε : ℝ)
     ContinuousLinearMap.coe_snd', smul_eq_mul]
 
 /-- Adjoint covector `λ(t)` along the extremal trajectory `Exp_ε(θ, φ, t)` (Section 3). -/
-@[expose] def adjointCovector (ε θ φ t : ℝ) : (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
+@[expose, nolint defsWithUnderscore] def adjointCovector (ε θ φ t : ℝ) : (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
   let h₁ := Real.cos θ * Real.cos (φ + (Real.sin θ / ε) * t)
   let h₂ := Real.cos θ * Real.sin (φ + (Real.sin θ / ε) * t)
   let h₃ := Real.sin θ / ε
@@ -345,8 +348,8 @@ theorem subRiemannianHamiltonian_expEps {ε : ℝ} (hε : ε ≠ 0) (θ φ t : �
   rw [h1, h2, Real.cos_sq_add_sin_sq]
   norm_num
 
-/-- **Explicit trigonometric integration of normal extremals** (Section 3, eqs. `\label{xt}`–
-`\label{par}`): for every `(θ, φ)`, `(Exp_ε(θ, φ, ·), adjointCovector ε θ φ)` is a global normal
+/-- **Explicit trigonometric integration of normal extremals** (Section 3, eqs. (5)–(8)): for
+every `(θ, φ)`, `(Exp_ε(θ, φ, ·), adjointCovector ε θ φ)` is a global normal
 Pontryagin extremal of `P_ε`. -/
 theorem isNormalSubRiemannianExtremalOn_expEps {ε : ℝ} (hε : ε ≠ 0) (θ φ : ℝ) :
     TauCeti.IsNormalSubRiemannianExtremalOn (heisenbergFrame ε)

@@ -53,9 +53,8 @@ the rescaled moving fast state `rescaledY` and switching functional `rescaledH` 
 
 ## Source correspondence
 
-- Compiled source `main.tex` (`arXiv:2508.03942`), Section 3
-  (`\label{sec:reslom}`, Eqs. `\eqref{eq:blow_up}`–`\eqref{eq:slfxy}`) and Section 5
-  (`\label{sec:swbeh}`, line 997).
+- Compiled source `main.tex` (`arXiv:2508.03942`), Section 3 (Eqs. (16)–(37)) and Section 5
+  (`main.tex:997`).
 -/
 
 public section
@@ -91,46 +90,38 @@ noncomputable def rescaledH (S : SlowFastFilippovSystem E F) (ε : ℝ) (x : ℝ
   S.toLinearized.switchFun (rescaledX S ε x τ) (rescaledY S ε x y τ)
 
 theorem rescaledX_def (S : SlowFastFilippovSystem E F) (ε : ℝ) (x : ℝ → E) (τ : ℝ) :
-    rescaledX S ε x τ = ε⁻¹ • (x (ε * τ) - S.x₀ - ε • S.shiftX) := by
-  dsimp [rescaledX]
+    rescaledX S ε x τ = ε⁻¹ • (x (ε * τ) - S.x₀ - ε • S.shiftX) := by rfl
 
 @[simp]
 theorem rescaledX_apply (S : SlowFastFilippovSystem E F) (ε : ℝ) (x : ℝ → E) (τ : ℝ) :
-    rescaledX S ε x τ = ε⁻¹ • (x (ε * τ) - S.x₀ - ε • S.shiftX) := by
-  dsimp [rescaledX]
+    rescaledX S ε x τ = ε⁻¹ • (x (ε * τ) - S.x₀ - ε • S.shiftX) := by rfl
 
 theorem rescaledYOld_def (S : SlowFastFilippovSystem E F) (ε : ℝ) (y : ℝ → F) (τ : ℝ) :
-    rescaledYOld S ε y τ = ε⁻¹ • (y (ε * τ) - S.yc S.x₀ - ε • S.shiftY) := by
-  dsimp [rescaledYOld]
+    rescaledYOld S ε y τ = ε⁻¹ • (y (ε * τ) - S.yc S.x₀ - ε • S.shiftY) := by rfl
 
 @[simp]
 theorem rescaledYOld_apply (S : SlowFastFilippovSystem E F) (ε : ℝ) (y : ℝ → F) (τ : ℝ) :
-    rescaledYOld S ε y τ = ε⁻¹ • (y (ε * τ) - S.yc S.x₀ - ε • S.shiftY) := by
-  dsimp [rescaledYOld]
+    rescaledYOld S ε y τ = ε⁻¹ • (y (ε * τ) - S.yc S.x₀ - ε • S.shiftY) := by rfl
 
 theorem rescaledY_def (S : SlowFastFilippovSystem E F) (ε : ℝ) (x : ℝ → E) (y : ℝ → F) (τ : ℝ) :
     rescaledY S ε x y τ = S.toLinearized.toMovingFast (rescaledX S ε x τ)
-      (rescaledYOld S ε y τ) := by
-  dsimp [rescaledY]
+      (rescaledYOld S ε y τ) := by rfl
 
 @[simp]
 theorem rescaledY_apply (S : SlowFastFilippovSystem E F) (ε : ℝ) (x : ℝ → E) (y : ℝ → F)
     (τ : ℝ) :
     rescaledY S ε x y τ = S.toLinearized.toMovingFast (rescaledX S ε x τ)
-      (rescaledYOld S ε y τ) := by
-  dsimp [rescaledY]
+      (rescaledYOld S ε y τ) := by rfl
 
 theorem rescaledH_def (S : SlowFastFilippovSystem E F) (ε : ℝ) (x : ℝ → E) (y : ℝ → F) (τ : ℝ) :
     rescaledH S ε x y τ = S.toLinearized.switchFun (rescaledX S ε x τ)
-      (rescaledY S ε x y τ) := by
-  dsimp [rescaledH]
+      (rescaledY S ε x y τ) := by rfl
 
 @[simp]
 theorem rescaledH_apply (S : SlowFastFilippovSystem E F) (ε : ℝ) (x : ℝ → E) (y : ℝ → F)
     (τ : ℝ) :
     rescaledH S ε x y τ = S.toLinearized.switchFun (rescaledX S ε x τ)
-      (rescaledY S ε x y τ) := by
-  dsimp [rescaledH]
+      (rescaledY S ε x y τ) := by rfl
 
 theorem rescaledX_sub_rescaledX (S : SlowFastFilippovSystem E F) (ε : ℝ)
     (x : ℝ → E) (a b : ℝ) :

@@ -54,10 +54,10 @@ Formalizes Section 3.4 of Lager, Mordant, and Moscovich (`arXiv:2510.01015v3`,
 ## Source correspondence
 
 - `ICML_camera_ready_for_arxiv.tex` (`arXiv:2510.01015v3`):
-  - Section 3.4 and Appendix `\label{sec: ProofThms}`:
-    - `\label{thm: WavBound}` (Theorem 3.7, L389–405 & L1140–1324): `thm_wavBound_sharp` and
+  - Section 3.4 and Appendix A (`ICML_camera_ready_for_arxiv.tex:1140-1386`):
+    - Theorem 3.7 (`ICML_camera_ready_for_arxiv.tex:389-405,1140-1324`): `thm_wavBound_sharp` and
       `thm_wavBound`.
-    - `\label{thm: Wp bound between noisy images}` (Theorem 3.8, L412–430 & L1327–1386):
+    - Theorem 3.8 (`ICML_camera_ready_for_arxiv.tex:412-430,1327-1386`):
       `thm_wp_bound_between_noisy_images_equal_mass` and `thm_wp_bound_between_noisy_images`.
 -/
 

@@ -35,7 +35,7 @@ Matrices* (`arXiv:2509.16787v1`), proved under standard Lean axioms:
   e^{-is\mathfrak{J}}\,ds$ with their fiberwise matrix families.
 - Diagonal vanishing, off-diagonal denominator estimate, and fiberwise operator-norm bounds on
   good and bad sets.
-- Theorem 4.1 (`\label{thm:Qn-intA}`, Estimate I and Estimate II) and Corollary 4.2.
+- Theorem 4.1 (lines 595–609, Estimate I and Estimate II) and Corollary 4.2.
 
 ## Source correspondence
 
@@ -96,6 +96,7 @@ private lemma tendsto_exp_tail_zero {K : ℝ} :
 
 /-- Fiberwise $q \times q$ unitary matrix Schrödinger propagator
 $e^{-is\mathfrak{J}_q(\theta)}$. -/
+@[nolint defsWithUnderscore]
 def floquetPropagatorMatrix (q : ℕ) (a b : LInftyReal) (s θ : ℝ) : Matrix (Fin q) (Fin q) ℂ :=
   NormedSpace.exp (-(Complex.I * (s : ℂ)) • floquetMatrix q a b θ)
 
@@ -272,6 +273,7 @@ private lemma norm_heisenbergFiberMatrix_le (q : ℕ) (a b : LInftyReal) (s θ :
 /-- Fiberwise time-averaged momentum matrix
 $t^{-1} \int_0^t e^{is\mathfrak{J}_q(\theta)} A_q(\theta) e^{-is\mathfrak{J}_q(\theta)}\,ds$
 (`Section 4`, line 644). -/
+@[nolint defsWithUnderscore]
 def avgMomentumMatrix (q : ℕ) (a b : LInftyReal) (t θ : ℝ) : Matrix (Fin q) (Fin q) ℂ :=
   Matrix.of fun i j ↦
     ((t⁻¹ : ℝ) : ℂ) * ∫ s in (0 : ℝ)..t, heisenbergFiberMatrix q a b s θ i j
@@ -414,6 +416,7 @@ theorem norm_avgMomentumMatrix_le (q : ℕ) (a b : LInftyReal) (t θ : ℝ) :
 /-- Fiberwise ballistic remainder matrix
 $Y_{q,t}(\theta) = Q_q(\theta) - t^{-1} \int_0^t e^{is\mathfrak{J}_q(\theta)} A_q(\theta)
 e^{-is\mathfrak{J}_q(\theta)}\,ds$ (`Section 4`, line 644). -/
+@[nolint defsWithUnderscore]
 def ballisticRemainderMatrix (q : ℕ) (a b : LInftyReal) (t θ : ℝ) : Matrix (Fin q) (Fin q) ℂ :=
   groupVelocityMatrix q a b θ - avgMomentumMatrix q a b t θ
 
@@ -935,7 +938,7 @@ private lemma inner_groupVelocityMatrix_pinch_sum {q : ℕ} (hq : 0 < q) {a b : 
     ← ContinuousLinearMap.adjoint_inner_left, Matrix.adjoint_toEuclideanCLM,
     Matrix.toEuclideanCLM_apply, (isHermitian_floquetSpectralProj q a b θ m).eq]
 
-/-- Diagonal vanishing (`\label{eq:diagonal}`, line 618): for any $\theta$ with
+/-- Diagonal vanishing (Eq. (51), line 617): for any $\theta$ with
 $\sin(2\pi\theta) \neq 0$, $t \neq 0$, and $v \in E_k(\theta)$,
 $\langle v, Y_{q,t}(\theta) v \rangle = 0$. -/
 theorem inner_ballisticRemainderMatrix_self_eq_zero {q : ℕ} (hq : 0 < q) {a b : LInftyReal}
@@ -1020,7 +1023,7 @@ theorem norm_inner_ballisticRemainderMatrix_of_ne_le {q : ℕ} (hq : 0 < q) {a b
     _ = (2 / (|t| * |Δ|)) * ‖⟪u, (momentumMatrix q a θ).toEuclideanLin v⟫_ℂ‖ := by
         rw [div_eq_mul_inv, div_eq_mul_inv, mul_inv_rev]; ring
 
-/-- Off-diagonal denominator inequality (`\label{big denominator inequality}`, line 639). -/
+/-- Off-diagonal denominator inequality (Eq. (57), line 638). -/
 theorem norm_inner_ballisticRemainderMatrix_of_ne_le_four_mul_R {q : ℕ} {R : ℝ}
     {a b : LInftyReal} (hR : isPeriodicRBounded q R a b) {t θ : ℝ} (ht : t ≠ 0)
     (hθ : Real.sin (2 * Real.pi * θ) ≠ 0) {j k : Fin q} (hjk : j ≠ k)
@@ -1419,7 +1422,7 @@ theorem norm_groupVelocityOp_sub_avg_sq_le_estimateII {q₁ q₂ : ℕ} {R γ ε
       (integral_norm_ballisticRemainderMatrix_sq_le_estimateII hR₁ hR₂ hdvd hne hdist hγ0 hγε ht)
       (sq_nonneg _))
 
-/-- Asymptotic form of Theorem 4.1 (`\label{thm:Qn-intA}`, Estimate II) along exponential-class
+/-- Asymptotic form of Theorem 4.1 (lines 595–609, Estimate II) along exponential-class
 approximants: eventually for all `n`, all `ε > γ_{n+1}`, and all `t ≠ 0`. -/
 theorem eventually_norm_groupVelocityOp_sub_avg_sq_le_estimateII {η R : ℝ} {a b : LInftyReal}
     {q : ℕ → ℕ} {aPer bPer : ℕ → LInftyReal} (hη : 0 < η)
@@ -1446,7 +1449,7 @@ theorem eventually_norm_groupVelocityOp_sub_avg_sq_le_estimateII {η R : ℝ} {a
   exact norm_groupVelocityOp_sub_avg_sq_le_estimateII hnR hn1R (hq n).2.1 (hq n).2.2 hdist
     (gammaSeq_pos η q n (hq (n + 1)).1.1).le hγε ht ϕ hϕ1
 
-/-- Corollary 4.2 (`\label{cor:1}`, lines 676–696): for any $\phi \in \mathfrak{D}(X)$ and
+/-- Corollary 4.2 (lines 676–696): for any $\phi \in \mathfrak{D}(X)$ and
 $\varepsilon > \gamma$, $t > 0$,
 $\|Q_{q_2}\phi - t^{-1} X_{\mathfrak{J}_{q_2}}(t)\phi\|_{\ell^2} \le t^{-1}\|X\phi\|_{\ell^2} +
 \|\phi\|_{\ell^1}\left(\frac{4 R^2 q_2^2}{t^2 \varepsilon^2}

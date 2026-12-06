@@ -65,7 +65,7 @@ matrix-vector perturbation operators used in the perturbation and conditioning a
   - Equations `(1.5)`–`(1.7)`: `frobNorm_upx_le`, `frobNorm_upx_le_of_isSymm`,
     `frobNorm_upx_add_transpose_le`.
   - Equation `(1.8)`: `xvecMatrix_mul_transpose`, `transpose_xvecMatrix_mul`.
-  - Lemma 1.1 (`\label{lem1}`, Equations `(1.9)`–`(1.12)`): `CentroPosDiag`,
+  - Lemma 1.1 (Equations `(1.9)`–`(1.12)`): `CentroPosDiag`,
     `CentroPosDiag.centroDiagSpread`, `upx_mul_centroPosDiag`,
     `centroPosDiag_mul_upx`, `lowx_mul_centroPosDiag`,
     `centroPosDiag_mul_lowx`, `frobNorm_upx_add_inv_mul_upx_transpose_mul_le`,

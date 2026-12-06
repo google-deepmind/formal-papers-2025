@@ -109,7 +109,8 @@ end InversionHelpers
 section RealSpaceInversion
 
 /-- Inverse Fourier real-space candidate `(2.12)` recovered from `masterFourierSol`. -/
-@[expose] noncomputable def masterRealSol (k : ℝ) (w f₀ : ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def masterRealSol (k : ℝ) (w f₀ : ℝ → ℝ) (x t : ℝ) : ℝ :=
   (∫ ω : ℝ, Complex.exp (I * ω * x) * masterFourierSol k w f₀ (ω : ℂ) t).re
 
 theorem masterRealSol_def (k : ℝ) (w f₀ : ℝ → ℝ) (x t : ℝ) :

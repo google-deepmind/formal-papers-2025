@@ -21,6 +21,8 @@ public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Topology.Basic
 
+import PaperLib.Probability.ParabolicSPDE.RatioEstimator
+import Papers.arxiv_2504_09661.KaufmanSpinorSpectrum
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.ComplexDeriv
@@ -50,19 +52,21 @@ $6mn \times 6mn$ triangular-lattice determinant and thermodynamic limit (`L641�
 - `kwAlpha4`, `kwAlpha4Conj`, `SquareDir`, `kwCycleV_cancel`, `kwCycleF_cancel`,
   `kwSquareBlock`, `det_kwSquareBlock`, `shiftMat`, `kwSquareMatrix`, `det_kwSquareMatrix`.
 - `pottsWardP`, `pottsWardP_pp`, `pottsWardP_pm`, `pottsWardP_mp`, `pottsWardP_mm`,
-  `kaufmanPartition`, `kaufmanPartition_eq_pottsWard`.
+  `kaufmanPartition`, `kaufmanPartition_eq_pottsWard_signed`, `kaufmanPartition_eq_pottsWard`,
+  `torusPartition_eq_pottsWard`.
 - `kwAlpha6`, `kwAlpha6Conj`, `triBlockA1`–`triBlockA''m1`, `kwTriangularBlock`,
   `det_kwTriangularBlock`, `kwTriangularMatrix`, `det_kwTriangularMatrix`,
   `triangularIntegrandTanh`, `triangularIntegrandHyp`, `triangularIntegrandHyp_eq_tanh`,
   `tendsto_triangularFreeEnergy`, `tendsto_triangularFreeEnergy_det`.
 
 ## Formalization notes
-Compiled-source discrepancies in Section 2 (swapped $x, y$ and signs at L517; missing $y$ at
-`(2,4)`, missing $\bar{\alpha}$ at `(6,3)`, and quadratic coefficients at L750–759) are repaired
-here and documented with counterexamples in `README.md#formalization-notes`.
+Compiled-source discrepancies in Section 2 (swapped $x, y$ and signs at L517; all-plus
+$\sqrt{P_1}$ sign in eq. 585 at high temperature $H' < H^*$; missing $y$ at `(2,4)`, missing
+$\bar{\alpha}$ at `(6,3)`, and quadratic coefficients at L750–759) are repaired here and documented
+with counterexamples in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -78,14 +82,14 @@ noncomputable def kaufmanPairMat (x : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 /-- Definitional formula for `kaufmanPairMat`. -/
 theorem kaufmanPairMat_def (x : ℝ) :
-    kaufmanPairMat x = !![Real.exp x, Real.exp (-x); Real.exp (-x), Real.exp x] := rfl
+    kaufmanPairMat x = !![Real.exp x, Real.exp (-x); Real.exp (-x), Real.exp x] := by rfl
 
 /-- Similarity matrix $S = \begin{pmatrix} -1 & 1 \\ 1 & 1 \end{pmatrix}$ simultaneously
 diagonalizing all `kaufmanPairMat x` (Section 2.1, eqs. 232–243). -/
 def kaufmanDiagS : Matrix (Fin 2) (Fin 2) ℝ := !![(-1 : ℝ), 1; 1, 1]
 
 /-- Definitional formula for `kaufmanDiagS`. -/
-theorem kaufmanDiagS_def : kaufmanDiagS = !![(-1 : ℝ), 1; 1, 1] := rfl
+theorem kaufmanDiagS_def : kaufmanDiagS = !![(-1 : ℝ), 1; 1, 1] := by rfl
 
 /-- Explicit inverse $S^{-1} = \begin{pmatrix} -1/2 & 1/2 \\ 1/2 & 1/2 \end{pmatrix}$. -/
 theorem kaufmanDiagS_inv : kaufmanDiagS⁻¹ = !![-(1 / 2 : ℝ), 1 / 2; 1 / 2, 1 / 2] := by
@@ -130,7 +134,7 @@ noncomputable def kaufmanPairMatProd {n : ℕ} (x : Fin n → ℝ) : Matrix (Fin
 
 /-- Definitional formula for `kaufmanPairMatProd`. -/
 theorem kaufmanPairMatProd_def {n : ℕ} (x : Fin n → ℝ) :
-    kaufmanPairMatProd x = ((List.finRange n).map fun r ↦ kaufmanPairMat (x r)).prod := rfl
+    kaufmanPairMatProd x = ((List.finRange n).map fun r ↦ kaufmanPairMat (x r)).prod := by rfl
 
 /-- Exact trace of a product of Kaufman $2 \times 2$ matrices over `Fin n` (Section 2.1, eq. 249):
 $\mathrm{Tr}\!\left(\prod_{r} M(x_r)\right) = \prod_r (2\cosh x_r) + \prod_r (2\sinh x_r)$. -/
@@ -204,7 +208,7 @@ noncomputable def onsagerCoshGamma (H H' θ : ℝ) : ℝ :=
 theorem onsagerCoshGamma_def (H H' θ : ℝ) :
     onsagerCoshGamma H H' θ =
       Real.cosh (2 * dualCoupling H) * Real.cosh (2 * H') -
-        Real.sinh (2 * dualCoupling H) * Real.sinh (2 * H') * Real.cos θ := rfl
+        Real.sinh (2 * dualCoupling H) * Real.sinh (2 * H') * Real.cos θ := by rfl
 
 /-- For $H > 0$, $\cosh\gamma(\theta) \ge 1$ for all $H', \theta \in \mathbb{R}$, guaranteeing
 real non-negative solutions $\gamma \ge 0$ to $\cosh \gamma = \mathrm{onsagerCoshGamma}\, H\, H'\,
@@ -298,10 +302,10 @@ noncomputable def kwAlpha4 : ℂ := Complex.exp (Real.pi * Complex.I / 4)
 noncomputable def kwAlpha4Conj : ℂ := Complex.exp (-(Real.pi * Complex.I / 4))
 
 /-- Definitional formula for `kwAlpha4`. -/
-theorem kwAlpha4_def : kwAlpha4 = Complex.exp (Real.pi * Complex.I / 4) := rfl
+theorem kwAlpha4_def : kwAlpha4 = Complex.exp (Real.pi * Complex.I / 4) := by rfl
 
 /-- Definitional formula for `kwAlpha4Conj`. -/
-theorem kwAlpha4Conj_def : kwAlpha4Conj = Complex.exp (-(Real.pi * Complex.I / 4)) := rfl
+theorem kwAlpha4Conj_def : kwAlpha4Conj = Complex.exp (-(Real.pi * Complex.I / 4)) := by rfl
 
 /-- $\alpha \bar{\alpha} = 1$ for the square-lattice Kac–Ward turn factor. -/
 theorem kwAlpha4_mul_conj : kwAlpha4 * kwAlpha4Conj = 1 := by
@@ -414,7 +418,7 @@ theorem kwSquareBlock_def (x y χ ζ : ℂ) :
       !![1 + x * χ⁻¹,            0,                    kwAlpha4 * y * ζ⁻¹,     kwAlpha4Conj * y * ζ;
          0,                      1 + x * χ,            kwAlpha4Conj * y * ζ⁻¹, kwAlpha4 * y * ζ;
          kwAlpha4Conj * x * χ⁻¹, kwAlpha4 * x * χ,     1 + y * ζ⁻¹,            0;
-         kwAlpha4 * x * χ⁻¹,     kwAlpha4Conj * x * χ, 0,                      1 + y * ζ] := rfl
+         kwAlpha4 * x * χ⁻¹,     kwAlpha4Conj * x * χ, 0,                      1 + y * ζ] := by rfl
 
 /-- Exact $4 \times 4$ Kac–Ward determinant identity (Section 2.4, eqs. 512–517, with the printed
 swapped $x, y$ and signs at L517 corrected): for $\chi \ne 0$ and $\zeta \ne 0$,
@@ -457,7 +461,7 @@ def shiftMat (k : ℕ) (s : ℂ) : Matrix (Fin k) (Fin k) ℂ :=
 @[simp, grind =]
 theorem shiftMat_apply (k : ℕ) (s : ℂ) (i j : Fin k) :
     shiftMat k s i j =
-      if i.val + 1 = j.val then 1 else if i.val + 1 = k ∧ j.val = 0 then s else 0 := rfl
+      if i.val + 1 = j.val then 1 else if i.val + 1 = k ∧ j.val = 0 then s else 0 := by rfl
 
 /-- Fourier angle for boundary sector $s \in \{1, -1\}$: $\frac{2\pi r}{k}$ for periodic ($s = 1$)
 and $\frac{(2r+1)\pi}{k}$ for anti-periodic ($s = -1$). -/
@@ -466,7 +470,7 @@ noncomputable def sectorAngle (k : ℕ) (s : ℂ) (r : ℕ) : ℝ :=
 
 /-- Definitional formula for `sectorAngle`. -/
 theorem sectorAngle_def (k : ℕ) (s : ℂ) (r : ℕ) :
-    sectorAngle k s r = if s = 1 then 2 * Real.pi * r / k else (2 * r + 1) * Real.pi / k := rfl
+    sectorAngle k s r = if s = 1 then 2 * Real.pi * r / k else (2 * r + 1) * Real.pi / k := by rfl
 
 /-- Unit-circle $k$-th root of $s \in \{1, -1\}$ corresponding to `sectorAngle k s r`. -/
 noncomputable def sectorRoot (k : ℕ) (s : ℂ) (r : ℕ) : ℂ :=
@@ -474,7 +478,7 @@ noncomputable def sectorRoot (k : ℕ) (s : ℂ) (r : ℕ) : ℂ :=
 
 /-- Definitional formula for `sectorRoot`. -/
 theorem sectorRoot_def (k : ℕ) (s : ℂ) (r : ℕ) :
-    sectorRoot k s r = Complex.exp ((sectorAngle k s r : ℂ) * Complex.I) := rfl
+    sectorRoot k s r = Complex.exp ((sectorAngle k s r : ℂ) * Complex.I) := by rfl
 
 private lemma sectorRoot_ne_zero (k : ℕ) (s : ℂ) (r : ℕ) : sectorRoot k s r ≠ 0 :=
   Complex.exp_ne_zero _
@@ -689,7 +693,7 @@ noncomputable def pottsWardP (m n : ℕ) (H H' : ℝ) (s₁ s₂ : ℂ) : ℝ :=
 theorem pottsWardP_def (m n : ℕ) (H H' : ℝ) (s₁ s₂ : ℂ) :
     pottsWardP m n H H' s₁ s₂ =
       (2 * Real.cosh H * Real.cosh H') ^ (2 * m * n) *
-        ((1 + kwSquareMatrix m n (-Real.tanh H) (-Real.tanh H') s₁ s₂).det).re := rfl
+        ((1 + kwSquareMatrix m n (-Real.tanh H) (-Real.tanh H') s₁ s₂).det).re := by rfl
 
 /-- Hyperbolic double-product evaluation of `pottsWardP` for all four boundary sectors
 $(s_1, s_2) \in \{1, -1\}^2$. -/
@@ -740,9 +744,8 @@ private lemma pottsWardP_eval_sector {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) {
 $P_1(-H, -H') = (2\sinh 2H)^{mn} \prod_{r=0}^{n-1} 4\sinh^2(m \gamma_{2r} / 2)$. -/
 theorem pottsWardP_pp {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) {H : ℝ} (hH : 0 < H) (H' : ℝ)
     (γ : ℕ → ℝ) (hγ : ∀ r < n, Real.cosh (γ r) = onsagerCoshGamma H H' (2 * Real.pi * r / n)) :
-    pottsWardP m n H H' 1 1 =
-      (2 * Real.sinh (2 * H)) ^ (m * n) *
-        ∏ r ∈ Finset.range n, (4 * Real.sinh (m * γ r / 2) ^ 2) := by
+    pottsWardP m n H H' 1 1 = (2 * Real.sinh (2 * H)) ^ (m * n) *
+      ∏ r ∈ Finset.range n, (4 * Real.sinh (m * γ r / 2) ^ 2) := by
   rw [pottsWardP_eval_sector hm hn hH H' (Or.inl rfl) (Or.inl rfl) γ
     (fun r hr ↦ by simpa [sectorAngle_def] using hγ r hr)]
   exact congrArg _ (Finset.prod_congr rfl fun r _ ↦ by
@@ -752,9 +755,8 @@ theorem pottsWardP_pp {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) {H : ℝ} (hH : 
 $P_2(-H, -H') = (2\sinh 2H)^{mn} \prod_{r=0}^{n-1} 4\cosh^2(m \gamma_{2r} / 2)$. -/
 theorem pottsWardP_pm {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) {H : ℝ} (hH : 0 < H) (H' : ℝ)
     (γ : ℕ → ℝ) (hγ : ∀ r < n, Real.cosh (γ r) = onsagerCoshGamma H H' (2 * Real.pi * r / n)) :
-    pottsWardP m n H H' 1 (-1) =
-      (2 * Real.sinh (2 * H)) ^ (m * n) *
-        ∏ r ∈ Finset.range n, (4 * Real.cosh (m * γ r / 2) ^ 2) := by
+    pottsWardP m n H H' 1 (-1) = (2 * Real.sinh (2 * H)) ^ (m * n) *
+      ∏ r ∈ Finset.range n, (4 * Real.cosh (m * γ r / 2) ^ 2) := by
   rw [pottsWardP_eval_sector hm hn hH H' (Or.inl rfl) (Or.inr rfl) γ
     (fun r hr ↦ by simpa [sectorAngle_def] using hγ r hr)]
   exact congrArg _ (Finset.prod_congr rfl fun r _ ↦ by
@@ -765,9 +767,8 @@ $P_3(-H, -H') = (2\sinh 2H)^{mn} \prod_{r=0}^{n-1} 4\sinh^2(m \gamma_{2r+1} / 2)
 theorem pottsWardP_mp {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) {H : ℝ} (hH : 0 < H) (H' : ℝ)
     (γ : ℕ → ℝ)
     (hγ : ∀ r < n, Real.cosh (γ r) = onsagerCoshGamma H H' ((2 * r + 1) * Real.pi / n)) :
-    pottsWardP m n H H' (-1) 1 =
-      (2 * Real.sinh (2 * H)) ^ (m * n) *
-        ∏ r ∈ Finset.range n, (4 * Real.sinh (m * γ r / 2) ^ 2) := by
+    pottsWardP m n H H' (-1) 1 = (2 * Real.sinh (2 * H)) ^ (m * n) *
+      ∏ r ∈ Finset.range n, (4 * Real.sinh (m * γ r / 2) ^ 2) := by
   rw [pottsWardP_eval_sector hm hn hH H' (Or.inr rfl) (Or.inl rfl) γ
     (fun r hr ↦ by simpa [sectorAngle_def, show (-1 : ℂ) ≠ 1 by norm_num] using hγ r hr)]
   exact congrArg _ (Finset.prod_congr rfl fun r _ ↦ by
@@ -778,9 +779,8 @@ $P_4(-H, -H') = (2\sinh 2H)^{mn} \prod_{r=0}^{n-1} 4\cosh^2(m \gamma_{2r+1} / 2)
 theorem pottsWardP_mm {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) {H : ℝ} (hH : 0 < H) (H' : ℝ)
     (γ : ℕ → ℝ)
     (hγ : ∀ r < n, Real.cosh (γ r) = onsagerCoshGamma H H' ((2 * r + 1) * Real.pi / n)) :
-    pottsWardP m n H H' (-1) (-1) =
-      (2 * Real.sinh (2 * H)) ^ (m * n) *
-        ∏ r ∈ Finset.range n, (4 * Real.cosh (m * γ r / 2) ^ 2) := by
+    pottsWardP m n H H' (-1) (-1) = (2 * Real.sinh (2 * H)) ^ (m * n) *
+      ∏ r ∈ Finset.range n, (4 * Real.cosh (m * γ r / 2) ^ 2) := by
   rw [pottsWardP_eval_sector hm hn hH H' (Or.inr rfl) (Or.inr rfl) γ
     (fun r hr ↦ by simpa [sectorAngle_def, show (-1 : ℂ) ≠ 1 by norm_num] using hγ r hr)]
   exact congrArg _ (Finset.prod_congr rfl fun r _ ↦ by
@@ -802,7 +802,7 @@ theorem kaufmanPartition_def (m n : ℕ) (H : ℝ) (γEven γOdd : ℕ → ℝ) 
         ((∏ r ∈ Finset.range n, 2 * Real.cosh (m * γEven r / 2)) +
          (∏ r ∈ Finset.range n, 2 * Real.sinh (m * γEven r / 2)) +
          (∏ r ∈ Finset.range n, 2 * Real.cosh (m * γOdd r / 2)) +
-         (∏ r ∈ Finset.range n, 2 * Real.sinh (m * γOdd r / 2))) := rfl
+         (∏ r ∈ Finset.range n, 2 * Real.sinh (m * γOdd r / 2))) := by rfl
 
 /-- Bridge expressing `kaufmanPartition` via Kaufman's $2 \times 2$ matrix traces (eqs. 247–256). -/
 theorem kaufmanPartition_eq_trace_kaufmanPairMat (m n : ℕ) (H : ℝ) (γEven γOdd : ℕ → ℝ) :
@@ -831,8 +831,8 @@ theorem pottsWardP_eq_kaufman_sq {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) {H : 
     pottsWardP m n H H' (-1) (-1) =
       ((2 * Real.sinh (2 * H)) ^ ((m * n : ℝ) / 2) *
         ∏ r ∈ Finset.range n, 2 * Real.cosh (m * γOdd r / 2)) ^ 2 := by
-  have hsq : ((2 * Real.sinh (2 * H)) ^ ((m * n : ℝ) / 2)) ^ 2 =
-      (2 * Real.sinh (2 * H)) ^ (m * n) := by
+  have hsq :
+      ((2 * Real.sinh (2 * H)) ^ ((m * n : ℝ) / 2)) ^ 2 = (2 * Real.sinh (2 * H)) ^ (m * n) := by
     have hspos : 0 ≤ 2 * Real.sinh (2 * H) :=
       mul_nonneg (by norm_num) (Real.sinh_pos_iff.mpr (by linarith)).le
     rw [← Real.rpow_natCast, ← Real.rpow_mul hspos,
@@ -848,6 +848,47 @@ theorem pottsWardP_eq_kaufman_sq {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) {H : 
     (pottsWardP_mp hm hn hH H' γOdd hOdd).trans (hterm _),
     (pottsWardP_mm hm hn hH H' γOdd hOdd).trans (hterm _)⟩
 
+/-- Signed equivalence between Potts–Ward's four determinants and Kaufman's exact partition
+function for arbitrary real excitation angles $\gamma_{\mathrm{even}}, \gamma_{\mathrm{odd}}$
+(Section 2.5, eqs. 585, 637): valid on both sides of criticality without non-negativity
+hypotheses on $\gamma$. -/
+theorem kaufmanPartition_eq_pottsWard_signed {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
+    {H : ℝ} (hH : 0 < H) (H' : ℝ) (γEven γOdd : ℕ → ℝ)
+    (hEven : ∀ r < n, Real.cosh (γEven r) = onsagerCoshGamma H H' (2 * Real.pi * r / n))
+    (hOdd : ∀ r < n, Real.cosh (γOdd r) = onsagerCoshGamma H H' ((2 * r + 1) * Real.pi / n)) :
+    kaufmanPartition m n H γEven γOdd =
+      (1 / 2 : ℝ) *
+        ((if (∏ r ∈ Finset.range n, Real.sinh (m * γEven r / 2)) < 0 then (-1 : ℝ) else 1) *
+           Real.sqrt (pottsWardP m n H H' 1 1) +
+         Real.sqrt (pottsWardP m n H H' 1 (-1)) +
+         (if (∏ r ∈ Finset.range n, Real.sinh (m * γOdd r / 2)) < 0 then (-1 : ℝ) else 1) *
+           Real.sqrt (pottsWardP m n H H' (-1) 1) +
+         Real.sqrt (pottsWardP m n H H' (-1) (-1))) := by
+  obtain ⟨h1, h2, h3, h4⟩ := pottsWardP_eq_kaufman_sq hm hn hH H' γEven γOdd hEven hOdd
+  have hrpow : 0 ≤ (2 * Real.sinh (2 * H)) ^ ((m * n : ℝ) / 2) :=
+    Real.rpow_nonneg (mul_nonneg (by norm_num) (Real.sinh_pos_iff.mpr (by linarith)).le) _
+  have hsqrt_cosh : ∀ γ : ℕ → ℝ, Real.sqrt (((2 * Real.sinh (2 * H)) ^ ((m * n : ℝ) / 2) *
+        ∏ r ∈ Finset.range n, 2 * Real.cosh (m * γ r / 2)) ^ 2) =
+      (2 * Real.sinh (2 * H)) ^ ((m * n : ℝ) / 2) *
+        ∏ r ∈ Finset.range n, 2 * Real.cosh (m * γ r / 2) :=
+    fun γ ↦ Real.sqrt_sq (mul_nonneg hrpow (Finset.prod_nonneg fun r _ ↦ by positivity))
+  have hsqrt_sinh : ∀ γ : ℕ → ℝ,
+      (if (∏ r ∈ Finset.range n, Real.sinh (m * γ r / 2)) < 0 then (-1 : ℝ) else 1) *
+        Real.sqrt (((2 * Real.sinh (2 * H)) ^ ((m * n : ℝ) / 2) *
+          ∏ r ∈ Finset.range n, 2 * Real.sinh (m * γ r / 2)) ^ 2) =
+      (2 * Real.sinh (2 * H)) ^ ((m * n : ℝ) / 2) *
+        ∏ r ∈ Finset.range n, 2 * Real.sinh (m * γ r / 2) := fun γ ↦ by
+    set p : ℝ := ∏ r ∈ Finset.range n, Real.sinh (m * γ r / 2)
+    have hprod : (∏ r ∈ Finset.range n, 2 * Real.sinh (m * γ r / 2)) = (2 : ℝ) ^ n * p := by
+      rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_range]
+    rw [hprod, Real.sqrt_sq_eq_abs, abs_mul, abs_mul, abs_of_nonneg hrpow,
+      abs_of_nonneg (by positivity : (0 : ℝ) ≤ (2 : ℝ) ^ n)]
+    by_cases hp : p < 0 <;> simp only [hp, ↓reduceIte]
+    · rw [abs_of_neg hp]; ring
+    · rw [abs_of_nonneg (not_lt.mp hp)]; ring
+  rw [h1, h2, h3, h4, hsqrt_cosh γEven, hsqrt_cosh γOdd, hsqrt_sinh γEven, hsqrt_sinh γOdd,
+    kaufmanPartition_def]; ring
+
 /-- Equivalence between Potts–Ward's four-determinant formula and Kaufman's exact partition
 function (Section 2.5, eqs. 585, 637): for $H > 0$, $m, n \ge 1$, and non-negative $\gamma_j$,
 $Z_{m,n} = \frac{1}{2}(\sqrt{P_1} + \sqrt{P_2} + \sqrt{P_3} + \sqrt{P_4})$. -/
@@ -858,24 +899,91 @@ theorem kaufmanPartition_eq_pottsWard {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n) 
     (hEven_nn : ∀ r < n, 0 ≤ γEven r) (hOdd_nn : ∀ r < n, 0 ≤ γOdd r) :
     kaufmanPartition m n H γEven γOdd =
       (1 / 2 : ℝ) *
-        (Real.sqrt (pottsWardP m n H H' 1 1) +
-         Real.sqrt (pottsWardP m n H H' 1 (-1)) +
-         Real.sqrt (pottsWardP m n H H' (-1) 1) +
+        (Real.sqrt (pottsWardP m n H H' 1 1) + Real.sqrt (pottsWardP m n H H' 1 (-1)) +
+         Real.sqrt (pottsWardP m n H H' (-1) 1) + Real.sqrt (pottsWardP m n H H' (-1) (-1))) := by
+  have hnn : ∀ γ : ℕ → ℝ, (∀ r < n, 0 ≤ γ r) →
+      ¬ (∏ r ∈ Finset.range n, Real.sinh (m * γ r / 2)) < 0 := fun γ hγ ↦ not_lt.mpr
+    (Finset.prod_nonneg fun r hr ↦ Real.sinh_nonneg_iff.mpr
+      (by have := hγ r (Finset.mem_range.mp hr); positivity))
+  simpa [hnn γEven hEven_nn, hnn γOdd hOdd_nn] using
+    kaufmanPartition_eq_pottsWard_signed hm hn hH H' γEven γOdd hEven hOdd
+
+/-- **Exact Potts–Ward four-determinant partition identity on both sides of $T_c$**
+(Section 2.5, eq. 585): for all $m, n \ge 1$, $H' \ge 0$, and $H > 0$,
+$$Z_{m,n}(H', H) = \frac{1}{2}\Bigl(\mathrm{sgn}(H' - H^*)\sqrt{P_1} + \sqrt{P_2} +
+  \sqrt{P_3} + \sqrt{P_4}\Bigr),$$
+where $H^* = \mathrm{dualCoupling}(H)$ and $\mathrm{sgn}(H' - H^*) = -1$ in the
+high-temperature regime $H' < H^*$ (vs. $+1$ for $H' \ge H^*$). -/
+theorem torusPartition_eq_pottsWard {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
+    {H' H : ℝ} (hH' : 0 ≤ H') (hH : 0 < H) :
+    torusPartition m n H' H =
+      (1 / 2 : ℝ) *
+        ((if H' < dualCoupling H then (-1 : ℝ) else 1) * Real.sqrt (pottsWardP m n H H' 1 1) +
+         Real.sqrt (pottsWardP m n H H' 1 (-1)) + Real.sqrt (pottsWardP m n H H' (-1) 1) +
          Real.sqrt (pottsWardP m n H H' (-1) (-1))) := by
-  obtain ⟨h1, h2, h3, h4⟩ := pottsWardP_eq_kaufman_sq hm hn hH H' γEven γOdd hEven hOdd
-  have hrpow : 0 ≤ (2 * Real.sinh (2 * H)) ^ ((m * n : ℝ) / 2) :=
-    Real.rpow_nonneg (mul_nonneg (by norm_num) (Real.sinh_pos_iff.mpr (by linarith)).le) _
-  have hnn_sinh : ∀ γ : ℕ → ℝ, (∀ r < n, 0 ≤ γ r) →
-      0 ≤ (2 * Real.sinh (2 * H)) ^ ((m * n : ℝ) / 2) *
-        ∏ r ∈ Finset.range n, 2 * Real.sinh (m * γ r / 2) := fun γ hγ ↦
-    mul_nonneg hrpow (Finset.prod_nonneg fun r hr ↦ mul_nonneg (by norm_num)
-      (Real.sinh_nonneg_iff.mpr (by have := hγ r (Finset.mem_range.mp hr); positivity)))
-  have hnn_cosh : ∀ γ : ℕ → ℝ, 0 ≤ (2 * Real.sinh (2 * H)) ^ ((m * n : ℝ) / 2) *
-      ∏ r ∈ Finset.range n, 2 * Real.cosh (m * γ r / 2) := fun γ ↦
-    mul_nonneg hrpow (Finset.prod_nonneg fun r _ ↦ mul_nonneg (by norm_num) (Real.cosh_pos _).le)
-  rw [h1, h2, h3, h4, Real.sqrt_sq (hnn_sinh γEven hEven_nn), Real.sqrt_sq (hnn_cosh γEven),
-    Real.sqrt_sq (hnn_sinh γOdd hOdd_nn), Real.sqrt_sq (hnn_cosh γOdd), kaufmanPartition_def]
-  ring
+  let γ (s : Bool) (r : ℕ) : ℝ :=
+    if h : r < n then kaufmanSectorGamma n s H' (dualCoupling H) ⟨r, h⟩ else 0
+  have hEven : ∀ r < n, Real.cosh (γ false r) = onsagerCoshGamma H H' (2 * Real.pi * r / n) := by
+    intro r hr; by_cases hr0 : r = 0
+    · subst hr0; simp only [γ, hr, ↓reduceDIte, kaufmanSectorGamma_def, Bool.false_eq_true,
+        ↓reduceIte, onsagerCoshGamma_def, Nat.cast_zero, mul_zero, zero_div, Real.cos_zero,
+        show (2 : ℝ) * (H' - dualCoupling H) = 2 * H' - 2 * dualCoupling H by ring,
+        Real.cosh_sub]; ring
+    · simp only [γ, hr, ↓reduceDIte, kaufmanSectorGamma_def, Bool.false_eq_true, ↓reduceIte, hr0,
+        cosh_kaufmanGammaAngle, onsagerCoshGamma_def]
+      rw [show Real.cos (((2 * r : ℕ) : ℝ) * Real.pi / n) = Real.cos (2 * Real.pi * r / n) by
+        congr 1; push_cast; ring]; ring
+  have hOdd : ∀ r < n,
+      Real.cosh (γ true r) = onsagerCoshGamma H H' ((2 * r + 1) * Real.pi / n) := by
+    intro r hr; simp only [γ, hr, ↓reduceDIte, kaufmanSectorGamma_def, ↓reduceIte,
+      cosh_kaufmanGammaAngle, onsagerCoshGamma_def]
+    rw [show Real.cos (((2 * r + 1 : ℕ) : ℝ) * Real.pi / n) =
+        Real.cos ((2 * r + 1) * Real.pi / n) by congr 1; push_cast; ring]; ring
+  have hZ : torusPartition m n H' H = kaufmanPartition m n H (γ false) (γ true) := by
+    rw [torusPartition_eq_kaufman hm hn hH' hH, kaufmanPartition_def]
+    have hprod_eq : ∀ s : Bool, ∀ f : ℝ → ℝ,
+        (∏ r : Fin n, 2 * f (((m : ℝ) / 2) * kaufmanSectorGamma n s H' (dualCoupling H) r)) =
+          ∏ r ∈ Finset.range n, 2 * f (m * γ s r / 2) := fun s f ↦ by
+      rw [← Fin.prod_univ_eq_prod_range (fun r ↦ 2 * f (m * γ s r / 2)) n]
+      exact Finset.prod_congr rfl fun r _ ↦ by
+        simp only [γ, r.isLt, ↓reduceDIte, Fin.eta]; congr 1; ring
+    rw [hprod_eq true Real.cosh, hprod_eq true Real.sinh,
+      hprod_eq false Real.cosh, hprod_eq false Real.sinh]
+    simp only [Nat.cast_mul]; ring
+  rw [hZ, kaufmanPartition_eq_pottsWard_signed hm hn hH H' (γ false) (γ true) hEven hOdd]
+  have hOdd_nn : ¬ (∏ r ∈ Finset.range n, Real.sinh (m * γ true r / 2)) < 0 := not_lt.mpr <|
+    Finset.prod_nonneg fun r hr ↦ Real.sinh_nonneg_iff.mpr <| by
+      have hγ : 0 ≤ γ true r := by
+        simp [γ, Finset.mem_range.mp hr, kaufmanSectorGamma_def, kaufmanGammaAngle_nonneg]
+      positivity
+  have hrest_nn : 0 ≤ ∏ r ∈ (Finset.range n).erase 0, Real.sinh (m * γ false r / 2) :=
+    Finset.prod_nonneg fun r hr ↦ Real.sinh_nonneg_iff.mpr <| by
+      have hγ : 0 ≤ γ false r := by
+        simp [γ, Finset.mem_range.mp (Finset.mem_erase.mp hr).2, (Finset.mem_erase.mp hr).1,
+          kaufmanSectorGamma_def, kaufmanGammaAngle_nonneg]
+      positivity
+  have hγ0 : γ false 0 = 2 * (H' - dualCoupling H) := by
+    simp [γ, show (0 : ℕ) < n from hn, kaufmanSectorGamma_def]
+  have hsplit : (∏ r ∈ Finset.range n, Real.sinh (m * γ false r / 2)) =
+      Real.sinh (m * (2 * (H' - dualCoupling H)) / 2) *
+        ∏ r ∈ (Finset.range n).erase 0, Real.sinh (m * γ false r / 2) := by
+    rw [← Finset.mul_prod_erase _ _ (Finset.mem_range.mpr hn), hγ0]
+  simp only [hOdd_nn, ↓reduceIte, one_mul]
+  by_cases hlt : H' < dualCoupling H
+  · have hsh0 : Real.sinh (m * (2 * (H' - dualCoupling H)) / 2) < 0 :=
+      Real.sinh_neg_iff.mpr (by have : (0 : ℝ) < m := Nat.cast_pos.mpr hm; nlinarith)
+    rcases eq_or_lt_of_le hrest_nn with hzero | hpos
+    · have hP1 : pottsWardP m n H H' 1 1 = 0 := by
+        rw [(pottsWardP_eq_kaufman_sq hm hn hH H' (γ false) (γ true) hEven hOdd).1,
+          Finset.prod_mul_distrib, hsplit, ← hzero, mul_zero, mul_zero, mul_zero, sq, mul_zero]
+      simp [hP1]
+    · simp [hlt, show (∏ r ∈ Finset.range n, Real.sinh (m * γ false r / 2)) < 0 by
+        rw [hsplit]; exact mul_neg_of_neg_of_pos hsh0 hpos]
+  · have hsh0 : 0 ≤ Real.sinh (m * (2 * (H' - dualCoupling H)) / 2) :=
+      Real.sinh_nonneg_iff.mpr
+        (by have : (0 : ℝ) < m := Nat.cast_pos.mpr hm; nlinarith [not_lt.mp hlt])
+    simp [hlt, show ¬ (∏ r ∈ Finset.range n, Real.sinh (m * γ false r / 2)) < 0 by
+      rw [hsplit]; exact not_lt.mpr (mul_nonneg hsh0 hrest_nn)]
 
 /-! ### 4. Triangular-Lattice 6×6 Potts Matrix, Determinant & Thermodynamic Limit -/
 
@@ -886,10 +994,10 @@ noncomputable def kwAlpha6 : ℂ := Complex.exp (Real.pi * Complex.I / 6)
 noncomputable def kwAlpha6Conj : ℂ := Complex.exp (-(Real.pi * Complex.I / 6))
 
 /-- Definitional formula for `kwAlpha6`. -/
-theorem kwAlpha6_def : kwAlpha6 = Complex.exp (Real.pi * Complex.I / 6) := rfl
+theorem kwAlpha6_def : kwAlpha6 = Complex.exp (Real.pi * Complex.I / 6) := by rfl
 
 /-- Definitional formula for `kwAlpha6Conj`. -/
-theorem kwAlpha6Conj_def : kwAlpha6Conj = Complex.exp (-(Real.pi * Complex.I / 6)) := rfl
+theorem kwAlpha6Conj_def : kwAlpha6Conj = Complex.exp (-(Real.pi * Complex.I / 6)) := by rfl
 
 /-- Explicit Cartesian form $\alpha = \frac{\sqrt{3}}{2} + \frac{i}{2}$. -/
 theorem kwAlpha6_eq_sqrt_three :
@@ -1170,7 +1278,7 @@ theorem triangularIntegrandTanh_def (x y z w₁ w₂ : ℝ) :
       (1 + x ^ 2) * (1 + y ^ 2) * (1 + z ^ 2) + 8 * x * y * z -
         2 * x * (1 - y ^ 2) * (1 - z ^ 2) * Real.cos w₁ -
         2 * y * (1 - x ^ 2) * (1 - z ^ 2) * Real.cos w₂ -
-        2 * z * (1 - x ^ 2) * (1 - y ^ 2) * Real.cos (w₁ + w₂) := rfl
+        2 * z * (1 - x ^ 2) * (1 - y ^ 2) * Real.cos (w₁ + w₂) := by rfl
 
 /-- The hyperbolic triangular-lattice free-energy kernel
 $\cosh 2H \cosh 2H' \cosh 2H_3 + \sinh 2H \sinh 2H' \sinh 2H_3 - \sinh 2H \cos w_1
@@ -1189,7 +1297,7 @@ theorem triangularIntegrandHyp_def (H H' H₃ w₁ w₂ : ℝ) :
         Real.sinh (2 * H) * Real.sinh (2 * H') * Real.sinh (2 * H₃) -
         Real.sinh (2 * H) * Real.cos w₁ -
         Real.sinh (2 * H') * Real.cos w₂ -
-        Real.sinh (2 * H₃) * Real.cos (w₁ + w₂) := rfl
+        Real.sinh (2 * H₃) * Real.cos (w₁ + w₂) := by rfl
 
 /-- Evaluating the $6 \times 6$ triangular Kac–Ward determinant at $(-x, -y, -z)$ and
 $\chi = e^{i w_1}, \zeta = e^{-i w_2}$ yields `triangularIntegrandTanh x y z w₁ w₂`. -/
@@ -1269,48 +1377,6 @@ theorem triangularIntegrandHyp_eq_tanh (H H' H₃ w₁ w₂ : ℝ) :
   rw [h1c H, h1c H', h1c H₃]
   field_simp [(Real.cosh_pos H).ne', (Real.cosh_pos H').ne', (Real.cosh_pos H₃).ne']; ring
 
-private lemma abs_sum_cell_sub_integral_le {n : ℕ} (hn : 1 ≤ n) {C : ℝ}
-    {c : ℕ → ℝ} {f : ℝ → ℝ} (hf : ContinuousOn f (Set.Icc 0 (2 * Real.pi)))
-    (hbd : ∀ i < n, ∀ x ∈ Set.Icc ((i : ℝ) * (2 * Real.pi / n))
-        (((i : ℝ) + 1) * (2 * Real.pi / n)), |c i - f x| ≤ C) :
-    |(2 * Real.pi / n) * (∑ i ∈ Finset.range n, c i) -
-        ∫ x in (0 : ℝ)..(2 * Real.pi), f x| ≤ 2 * Real.pi * C := by
-  have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (by omega)
-  set h : ℝ := 2 * Real.pi / n
-  have hh_pos : 0 < h := div_pos (by positivity) hn_pos
-  have hsub : ∀ i < n, Set.Icc ((i : ℝ) * h) (((i : ℝ) + 1) * h) ⊆ Set.Icc 0 (2 * Real.pi) :=
-    fun i hi ↦ Set.Icc_subset_Icc (by positivity) <| by
-      have hi1 : ((i : ℝ) + 1) ≤ (n : ℝ) := by exact_mod_cast Nat.succ_le_of_lt hi
-      simpa [h, mul_div_cancel₀ _ hn_pos.ne'] using mul_le_mul_of_nonneg_right hi1 hh_pos.le
-  have hgrid : ∫ x in (0 : ℝ)..(2 * Real.pi), f x =
-      ∑ i ∈ Finset.range n, ∫ x in ((i : ℝ) * h)..(((i : ℝ) + 1) * h), f x := by
-    have hsum := intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume)
-      (f := f) (a := fun i : ℕ ↦ (i : ℝ) * h) (n := n) fun k hk ↦ by
-        have hle : (k : ℝ) * h ≤ ((k + 1 : ℕ) : ℝ) * h := by push_cast; nlinarith
-        exact (hf.mono (by rw [Set.uIcc_of_le hle]; push_cast; exact hsub k hk)).intervalIntegrable
-    rw [show ((0 : ℕ) : ℝ) * h = 0 by simp, mul_div_cancel₀ _ hn_pos.ne'] at hsum
-    simpa [Nat.cast_add, Nat.cast_one] using hsum.symm
-  rw [show h * ∑ i ∈ Finset.range n, c i =
-      ∑ i ∈ Finset.range n, ∫ _ in ((i : ℝ) * h)..(((i : ℝ) + 1) * h), c i by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _ ↦ by rw [intervalIntegral.integral_const, smul_eq_mul]; ring,
-    hgrid, ← Finset.sum_sub_distrib]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans <|
-    (Finset.sum_le_sum (g := fun _ ↦ C * h) fun i hi ↦ ?_).trans ?_
-  · have hi_lt : i < n := Finset.mem_range.mp hi
-    have hle : (i : ℝ) * h ≤ ((i : ℝ) + 1) * h := by nlinarith
-    have hint : IntervalIntegrable f MeasureTheory.volume ((i : ℝ) * h) (((i : ℝ) + 1) * h) :=
-      (hf.mono (by rw [Set.uIcc_of_le hle]; exact hsub i hi_lt)).intervalIntegrable
-    rw [← intervalIntegral.integral_sub intervalIntegrable_const hint]
-    have h1 := intervalIntegral.norm_integral_le_of_norm_le_const (C := C)
-      (a := (i : ℝ) * h) (b := ((i : ℝ) + 1) * h) (f := fun x ↦ c i - f x) fun x hx ↦ by
-        rw [Set.uIoc_of_le hle] at hx
-        simpa [Real.norm_eq_abs] using hbd i hi_lt x ⟨hx.1.le, hx.2⟩
-    rwa [Real.norm_eq_abs, show ((i : ℝ) + 1) * h - (i : ℝ) * h = h by ring,
-      abs_of_pos hh_pos] at h1
-  · rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]; dsimp [h]
-    exact le_of_eq (by field_simp [hn_pos.ne'])
-
 /-- Exact thermodynamic limit of the triangular-lattice Ising log-partition sum
 (Section 2.6, eqs. 773–787): whenever the hyperbolic kernel is strictly positive on $[0, 2\pi]^2$,
 $$\lim_{m,n \to \infty} \frac{1}{2mn} \sum_{k=0}^{m-1} \sum_{l=0}^{n-1}
@@ -1330,88 +1396,26 @@ theorem tendsto_triangularFreeEnergy {H H' H₃ : ℝ}
       (𝓝 ((1 / (8 * Real.pi ^ 2)) *
         ∫ w₁ in (0 : ℝ)..(2 * Real.pi), ∫ w₂ in (0 : ℝ)..(2 * Real.pi),
           Real.log (triangularIntegrandHyp H H' H₃ w₁ w₂))) := by
-  let g : ℝ × ℝ → ℝ := fun q ↦ Real.log (triangularIntegrandHyp H H' H₃ q.1 q.2)
+  let g : ℝ × ℝ → ℝ := fun q ↦ Real.log (triangularIntegrandHyp H H' H₃ q.2 q.1)
   have hg : ContinuousOn g (Set.Icc 0 (2 * Real.pi) ×ˢ Set.Icc 0 (2 * Real.pi)) :=
     ContinuousOn.log (by unfold triangularIntegrandHyp; fun_prop :
-      Continuous fun q : ℝ × ℝ ↦ triangularIntegrandHyp H H' H₃ q.1 q.2).continuousOn
-      fun q hq ↦ (hpos q.1 hq.1 q.2 hq.2).ne'
-  have hpi : (0 : ℝ) < 2 * Real.pi := by positivity
-  have hunif := (isCompact_Icc.prod isCompact_Icc).uniformContinuousOn_of_continuous hg
-  have hcont_outer : ContinuousOn (fun w₁ ↦ ∫ w₂ in (0 : ℝ)..(2 * Real.pi), g (w₁, w₂))
-      (Set.Icc 0 (2 * Real.pi)) := by
-    rw [Metric.continuousOn_iff]; intro w₁ hw₁ ε hε
-    obtain ⟨δ, hδ, hδ_spec⟩ :=
-      Metric.uniformContinuousOn_iff.mp hunif (ε / (4 * Real.pi)) (by positivity)
-    refine ⟨δ, hδ, fun w₁' hw₁' hdist ↦ ?_⟩
-    have hint : ∀ u ∈ Set.Icc (0 : ℝ) (2 * Real.pi),
-        IntervalIntegrable (fun w₂ ↦ g (u, w₂)) MeasureTheory.volume 0 (2 * Real.pi) := fun u hu ↦
-      ((hg.comp (continuous_const.prodMk continuous_id).continuousOn fun w₂ hw₂ ↦ ⟨hu, hw₂⟩).mono
-        (by rw [Set.uIcc_of_le hpi.le])).intervalIntegrable
-    rw [Real.dist_eq, ← intervalIntegral.integral_sub (hint w₁' hw₁') (hint w₁ hw₁)]
-    have hbd := intervalIntegral.norm_integral_le_of_norm_le_const (C := ε / (4 * Real.pi))
-      (a := (0 : ℝ)) (b := 2 * Real.pi) (f := fun w₂ ↦ g (w₁', w₂) - g (w₁, w₂)) fun w₂ hw₂ ↦ by
-        rw [Set.uIoc_of_le hpi.le] at hw₂
-        have hpd : dist (w₁', w₂) (w₁, w₂) < δ := by
-          rw [Prod.dist_eq, max_lt_iff]; exact ⟨hdist, by simpa using hδ⟩
-        simpa [Real.norm_eq_abs, Real.dist_eq] using
-          (hδ_spec _ ⟨hw₁', hw₂.1.le, hw₂.2⟩ _ ⟨hw₁, hw₂.1.le, hw₂.2⟩ hpd).le
-    rw [Real.norm_eq_abs, sub_zero, abs_of_pos hpi] at hbd
-    linarith [show ε / (4 * Real.pi) * (2 * Real.pi) = ε / 2 by field_simp [Real.pi_ne_zero]; ring]
-  rw [Metric.tendsto_nhds]; intro ε hε
-  obtain ⟨δ, hδ, hδ_spec⟩ := Metric.uniformContinuousOn_iff.mp hunif ε hε
-  obtain ⟨N, hN⟩ := exists_nat_gt (2 * Real.pi / δ)
-  filter_upwards [(Filter.eventually_ge_atTop (max N 1)).prod_mk
-    (Filter.eventually_ge_atTop (max N 1))] with p ⟨hm, hn⟩
-  have hstep_lt : ∀ {q : ℕ}, max N 1 ≤ q → 2 * Real.pi / q < δ := fun {q} hq ↦ by
-    have hq_pos : (0 : ℝ) < q := Nat.cast_pos.mpr (by omega)
-    rw [div_lt_iff₀ hq_pos]
-    have := (div_lt_iff₀ hδ).mp (hN.trans_le (Nat.cast_le.mpr (le_trans (le_max_left N 1) hq)))
-    linarith
-  have hhx_lt := hstep_lt hm; have hhy_lt := hstep_lt hn
-  set hx : ℝ := 2 * Real.pi / p.1; set hy : ℝ := 2 * Real.pi / p.2
-  have hcell_mem : ∀ {q i : ℕ} {w : ℝ}, i < q →
-      w ∈ Set.Icc ((i : ℝ) * (2 * Real.pi / q)) (((i : ℝ) + 1) * (2 * Real.pi / q)) →
-      (i : ℝ) * (2 * Real.pi / q) ∈ Set.Icc (0 : ℝ) (2 * Real.pi) ∧
-      w ∈ Set.Icc (0 : ℝ) (2 * Real.pi) := fun {q i w} hi hw ↦ by
-    have hqpos : (0 : ℝ) < q := Nat.cast_pos.mpr (by omega)
-    have hstep : 0 < 2 * Real.pi / q := div_pos hpi hqpos
-    have hi1 : ((i : ℝ) + 1) ≤ (q : ℝ) := by exact_mod_cast Nat.succ_le_of_lt hi
-    have hr : ((i : ℝ) + 1) * (2 * Real.pi / q) ≤ 2 * Real.pi := by
-      simpa [mul_div_cancel₀ _ hqpos.ne'] using mul_le_mul_of_nonneg_right hi1 hstep.le
-    exact ⟨⟨by positivity, (by nlinarith : (i : ℝ) * (2 * Real.pi / q) ≤ _).trans hr⟩,
-      ⟨(by positivity : (0 : ℝ) ≤ (i : ℝ) * (2 * Real.pi / q)).trans hw.1, hw.2.trans hr⟩⟩
-  have houter_bd := abs_sum_cell_sub_integral_le (le_trans (le_max_right N 1) hm) hcont_outer
-    (c := fun k ↦ hy * ∑ l ∈ Finset.range p.2, g ((k : ℝ) * hx, (l : ℝ) * hy))
-    (C := 2 * Real.pi * ε) fun k hk w₁ hw₁ ↦ by
-      obtain ⟨hkx_mem, hw₁_mem⟩ := hcell_mem hk hw₁
-      refine abs_sum_cell_sub_integral_le (le_trans (le_max_right N 1) hn)
-        (hg.comp (continuous_const.prodMk continuous_id).continuousOn fun w₂ hw₂ ↦ ⟨hw₁_mem, hw₂⟩)
-        fun l hl w₂ hw₂ ↦ ?_
-      obtain ⟨hly_mem, hw₂_mem⟩ := hcell_mem hl hw₂
-      have hdist : dist ((k : ℝ) * hx, (l : ℝ) * hy) (w₁, w₂) < δ := by
-        rw [Prod.dist_eq, max_lt_iff]
-        exact ⟨by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hw₁.1, hw₁.2],
-          by rw [Real.dist_eq, abs_lt]; constructor <;> linarith [hw₂.1, hw₂.2]⟩
-      simpa [Real.dist_eq] using (hδ_spec _ ⟨hkx_mem, hly_mem⟩ _ ⟨hw₁_mem, hw₂_mem⟩ hdist).le
-  have hsum_eq : (1 / (2 * (p.1 : ℝ) * (p.2 : ℝ))) *
-      ∑ k ∈ Finset.range p.1, ∑ l ∈ Finset.range p.2,
-        g (2 * Real.pi * k / p.1, 2 * Real.pi * l / p.2) =
-      (1 / (8 * Real.pi ^ 2)) * (hx * ∑ k ∈ Finset.range p.1,
-          hy * ∑ l ∈ Finset.range p.2, g ((k : ℝ) * hx, (l : ℝ) * hy)) := by
-    rw [← Finset.mul_sum, ← mul_assoc, ← mul_assoc,
-      show 1 / (8 * Real.pi ^ 2) * hx * hy = 1 / (2 * (p.1 : ℝ) * (p.2 : ℝ)) by
-        dsimp [hx, hy]
-        field_simp [Nat.cast_ne_zero.mpr (show p.1 ≠ 0 by omega),
-          Nat.cast_ne_zero.mpr (show p.2 ≠ 0 by omega), Real.pi_ne_zero]; ring]
-    congr 1; exact Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ by
-      congr 1; ext <;> (dsimp [hx, hy]; ring)
-  change dist ((1 / (2 * (p.1 : ℝ) * (p.2 : ℝ))) * _) ((1 / (8 * Real.pi ^ 2)) * _) < ε
-  rw [Real.dist_eq, hsum_eq, ← mul_sub, abs_mul,
-    abs_of_pos (by positivity : (0 : ℝ) < 1 / (8 * Real.pi ^ 2))]
-  calc 1 / (8 * Real.pi ^ 2) * _ ≤ 1 / (8 * Real.pi ^ 2) * (2 * Real.pi * (2 * Real.pi * ε)) :=
-        mul_le_mul_of_nonneg_left houter_bd (by positivity)
-    _ = ε / 2 := by field_simp [Real.pi_ne_zero]; ring
-    _ < ε := half_lt_self hε
+      Continuous fun q : ℝ × ℝ ↦ triangularIntegrandHyp H H' H₃ q.2 q.1).continuousOn
+      fun q hq ↦ (hpos q.2 hq.2 q.1 hq.1).ne'
+  have hR := ((ProbabilityTheory.tendsto_riemannSum_rect_of_shift (a := (0 : ℝ))
+    (b := 2 * Real.pi) (c := (0 : ℝ)) (d := 2 * Real.pi) (θ₁ := 0) (θ₂ := 0)
+    (by positivity) (by positivity) ⟨le_rfl, zero_le_one⟩ ⟨le_rfl, zero_le_one⟩ hg).comp
+    (tendsto_snd.prodMk tendsto_fst)).const_mul (1 / (8 * Real.pi ^ 2))
+  refine hR.congr' ?_
+  filter_upwards [(Filter.eventually_ge_atTop 1).prod_mk (Filter.eventually_ge_atTop 1)] with
+    p ⟨hm, hn⟩
+  have hm0 : (p.1 : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have hn0 : (p.2 : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  simp only [Function.comp_def, sub_zero, zero_add, add_zero, g]
+  rw [← mul_assoc,
+    show 1 / (8 * Real.pi ^ 2) * ((2 * Real.pi / p.2) * (2 * Real.pi / p.1)) =
+      1 / (2 * (p.1 : ℝ) * (p.2 : ℝ)) by field_simp [Real.pi_ne_zero, hm0, hn0]; ring]
+  congr 1; refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
+  congr 2 <;> ring
 
 /-- Direct determinant form of the triangular-lattice thermodynamic limit (Section 2.6,
 eqs. 764–788):
@@ -1476,13 +1480,12 @@ theorem tendsto_triangularFreeEnergy_det {H H' H₃ : ℝ}
         show 2 * Real.pi * k / p.1 + (2 * Real.pi - 2 * Real.pi * l / p.2) =
           (2 * Real.pi * k / p.1 + -(2 * Real.pi * l / p.2)) + 2 * Real.pi by ring,
         Real.cos_add_two_pi]
-  rw [hprod_eq]
   have hmem : ∀ {q r : ℕ}, 1 ≤ q → r ∈ Finset.range q →
       2 * Real.pi * r / q ∈ Set.Icc (0 : ℝ) (2 * Real.pi) := fun {q r} hq hr ↦
     ⟨by positivity, (div_le_iff₀ (Nat.cast_pos.mpr (by omega))).mpr <| by
       have : (r : ℝ) ≤ q := Nat.cast_le.mpr (Finset.mem_range.mp hr).le
       nlinarith [Real.pi_pos]⟩
-  rw [Real.log_prod fun k hk ↦ (Finset.prod_pos fun l hl ↦
+  rw [hprod_eq, Real.log_prod fun k hk ↦ (Finset.prod_pos fun l hl ↦
       hpos _ (hmem hm hk) _ (hmem hn hl)).ne']
   exact Finset.sum_congr rfl fun k hk ↦
     (Real.log_prod fun l hl ↦ (hpos _ (hmem hm hk) _ (hmem hn hl)).ne').symm

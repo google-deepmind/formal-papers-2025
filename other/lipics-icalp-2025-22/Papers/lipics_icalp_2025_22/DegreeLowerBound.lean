@@ -242,15 +242,18 @@ theorem neg_one_pow_mul_top_coeff_multilinear {n : ℕ} {R : Type*} [CommRing R]
 /-! ### Claim 18 (Surviving Monomial in the Product of Linear Forms) -/
 
 /-- The linear form `L_T(z) = ∑_{i ∈ T} zᵢ` for a subset `T ⊆ Fin n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearFormSubset {n : ℕ} {R : Type*} [CommSemiring R]
     (T : Finset (Fin n)) : MvPolynomial (Fin n) R :=
   ∑ i ∈ T, X i
 
 /-- The target exponent vector `z₁^1 z₂^2 ⋯ zₙ^(2^(n-1))` of Claim 18 (`paper.md:343`). -/
+@[nolint defsWithUnderscore]
 noncomputable def claim18Deg (n : ℕ) : Fin n →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm fun i : Fin n => 2 ^ i.1
 
 /-- The product `∏_{∅ ≠ T ⊆ [n]} (L_T(z) - β)` of Claim 18 (`paper.md:343`). -/
+@[nolint defsWithUnderscore]
 noncomputable def claim18Poly {R : Type*} [CommRing R] (n : ℕ) (β : R) : MvPolynomial (Fin n) R :=
   ∏ T ∈ (Finset.univ : Finset (Fin n)).powerset.erase ∅,
     (linearFormSubset T - MvPolynomial.C β)
@@ -465,6 +468,7 @@ theorem claim_18_monomial_coeff {R : Type*} [CommRing R] (n : ℕ) (β : R) :
 
 /-- The unique multilinear polynomial in `F'[x₁, …, xₙ]` agreeing with
 `1 / (∑ᵢ αᵢ xᵢ - β)` on `{0, 1}^n` (`paper.md:307-312`). -/
+@[nolint defsWithUnderscore]
 noncomputable def linearInversePoly {F F' : Type*} [Field F] [Field F'] [Algebra F F'] {n : ℕ}
     (α : Fin n → F) (β : F') : MvPolynomial (Fin n) F' :=
   multilinearExtension fun a : Fin n → Bool =>
@@ -758,6 +762,7 @@ theorem lemma_17_random_linear_inverse_degree {F F' : Type*} [Field F] [Field F'
 
 /-- The unique multilinear polynomial in `F'[x₁, …, xₙ]` agreeing with `1 / (∑_{i ∈ U} αᵢ xᵢ - β)`
 on `{0, 1}^n` (`paper.md:350-355`). -/
+@[nolint defsWithUnderscore]
 noncomputable def restrictedLinearInversePoly {F F' : Type*} [Field F] [Field F'] [Algebra F F']
     {n : ℕ} (α : Fin n → F) (β : F') (U : Finset (Fin n)) : MvPolynomial (Fin n) F' :=
   multilinearExtension fun a : Fin n → Bool =>

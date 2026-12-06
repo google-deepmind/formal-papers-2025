@@ -31,9 +31,7 @@ $g_c(t, x, p) - g_\infty(t, x, p)$ in terms of `nrWaveOpDiff`.
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-- Section 5 (`\label{eq: nr limit for Vlasov}`,
-  `\label{eq: difference between force fields-1}`,
-  `\label{eq: difference between force fields-2}`): `(5.1)`, `(5.7)`, `(5.8)`.
+- Section 5 (`(5.1)`, `(5.7)`, `(5.8)`).
 -/
 
 public section
@@ -63,7 +61,7 @@ private lemma jb_le_one_add_norm_sub (q p : E3) :
 
 /-- Explicit $L^1_{x, p}$ comparison constant governing `‖g_c(t) - g_∞(t)‖_{L^1}` in terms of
 `nrWaveOpDiff c E_c E_inf t` and `‖⟨p⟩^3 D f₀‖_{L^1}`. -/
-@[expose] def wavePullbackDiffL1Const (α : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def wavePullbackDiffL1Const (α : ℝ) : ℝ :=
   2 * (720 * 64) * (1 + α * (4 / (α - 1) + 1 / α)) ^ 6
 
 lemma wavePullbackDiffL1Const_def : wavePullbackDiffL1Const = fun α ↦

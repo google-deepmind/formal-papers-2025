@@ -25,7 +25,7 @@ This module formalizes the detailed derivations in Appendix A of Jaron Kent-Dobi
 *"Structure of solutions to continuous constraint satisfaction problems through the statistics of
 wedged and inscribed spheres"* (`arXiv:2510.12926v1`, Eqs. 42–60), under standard Lean axioms:
 
-* **Appendix A.1 (`\label{sec:detail.wedged}`, Eqs. 42–52)**:
+* **Appendix A.1 (The number of wedged points, Eqs. 42–52)**:
   - Replica overlap matrices `Q_{ab}, D_{ab}, R_{ab}` and the Gaussian disorder-average quadratic
     form `gaussianDisorderAvg_exponent` (Eqs. 42–43).
   - Berezin exterior-algebra prefactor `berezinIntegral n (berezinExpQuad (G + 1)) = det(G + 1)`
@@ -35,13 +35,13 @@ wedged and inscribed spheres"* (`arXiv:2510.12926v1`, Eqs. 42–60), under stand
     directional derivatives (`hasDerivAt_replicaDGAction_left`, `hasDerivAt_replicaDGAction_right`,
     Eqs. 49–50) proving `D = G = d_d • 1`, and the `ω → ∞` scaling limit of
     `ω^{-n} T_RS(n, α, κ, q₀, ρ, ω)` (Eqs. 51–52).
-* **Appendix A.2 (`\label{sec:inscribed.detail}`, Eqs. 53–55)**:
+* **Appendix A.2 (The number of inscribed spheres, Eqs. 53–55)**:
   - Completing the square for the `e^{-s₀ t}` factor (`inscribedGaussianShift_quad`, Eq. 53),
     the inscribed-sphere effective action `inscribedEffectiveAction` (Eq. 54), exact gauge
     invariance under `(ρ, s₀) ↦ (ρ exp(s₀²/2), 0)` (`inscribedEffectiveAction_gauge_invariance`),
     and the derivative proportionality `∂_{s₀} S = s₀ ρ ∂_ρ S`
     (`deriv_inscribedEffectiveAction_s0_eq`, Eq. 55).
-* **Appendix A.3 (`\label{sec:annealed}`, Eqs. 56–60)**:
+* **Appendix A.3 (Annealed solution, Eqs. 56–60)**:
   - Stirling asymptotic convergence of the direct finite-`N` annealed log count
     `finiteNAnnealedLogCount N (M N) κ` to `annealedEntropy α κ` as `M N / N → α > 1` (Eq. 58),
     and extremization of the finite-`ω` RS action `finiteOmegaRsAction` at
@@ -240,14 +240,14 @@ theorem replicaEffectiveAction_def {n : ℕ} (α : ℝ)
 /-- At the extremal off-diagonal solution `R = 0`, the block determinant splits as
 `det Q · det D`, separating the `(D, G)` dependence in `replicaEffectiveAction` (Eq. 48). -/
 theorem replicaEffectiveAction_zero_offDiag {n : ℕ} (α : ℝ)
-    {Q D G : Matrix (Fin n) (Fin n) ℝ} (hQ : Q.det ≠ 0) (hD : D.det ≠ 0) (T : ℝ) :
+    {Q D G : Matrix (Fin n) (Fin n) ℝ} (hQ : 0 < Q.det) (hD : 0 < D.det) (T : ℝ) :
     replicaEffectiveAction α Q 0 D G T =
       (1 / 2 : ℝ) * Real.log (2 * Real.pi) +
         (1 / 2 : ℝ) * Real.log Q.det +
         (1 / 2 : ℝ) * Real.log D.det -
         Real.log G.det + α * Real.log T := by
   rw [replicaEffectiveAction_def, Matrix.transpose_zero, Matrix.det_fromBlocks_zero₁₂,
-    Real.log_mul hQ hD]
+    Real.log_mul hQ.ne' hD.ne']
   ring
 
 /-- The `(D, G)`-dependent part of the finite-`n` action `S(Q, 0, D, G)` in Eqs. (48)–(50),
@@ -268,8 +268,8 @@ theorem replicaDGAction_def {n : ℕ} (α A₀ C₀ : ℝ) (D G : Matrix (Fin n)
 `c = α C₀ replicaTransferPrefactor D G / (A₀ + C₀ replicaTransferPrefactor D G)`. -/
 theorem hasDerivAt_replicaDGAction_left {n : ℕ} (α A₀ C₀ : ℝ)
     {D G : Matrix (Fin n) (Fin n) ℝ}
-    (hD : D.det ≠ 0) (hD1 : 0 < (D + 1).det)
-    (hT : A₀ + C₀ * replicaTransferPrefactor D G ≠ 0)
+    (hD : 0 < D.det) (hD1 : 0 < (D + 1).det)
+    (hT : 0 < A₀ + C₀ * replicaTransferPrefactor D G)
     (H : Matrix (Fin n) (Fin n) ℝ) :
     let c := α * C₀ * replicaTransferPrefactor D G / (A₀ + C₀ * replicaTransferPrefactor D G)
     HasDerivAt (fun t : ℝ ↦ replicaDGAction α A₀ C₀ (D + t • H) G)
@@ -278,7 +278,7 @@ theorem hasDerivAt_replicaDGAction_left {n : ℕ} (α A₀ C₀ : ℝ)
   have hD1_ne : (D + 1).det ≠ 0 := ne_of_gt hD1
   have hlogD : HasDerivAt (fun t : ℝ ↦ Real.log (D + t • H).det) ((D⁻¹ * H).trace) 0 := by
     simpa using Matrix.hasDerivAt_log_det_add_smul_of_det_ne_zero (A := D) (B := H) (t := 0)
-      (by simpa using hD)
+      (by simpa using hD.ne')
   have hlogD1 : HasDerivAt (fun t : ℝ ↦ Real.log (D + 1 + t • H).det)
       (((D + 1)⁻¹ * H).trace) 0 := by
     simpa using Matrix.hasDerivAt_log_det_add_smul_of_det_ne_zero (A := D + 1) (B := H) (t := 0)
@@ -327,7 +327,7 @@ theorem hasDerivAt_replicaDGAction_left {n : ℕ} (α A₀ C₀ : ℝ)
       HasDerivAt (fun t : ℝ ↦ α * Real.log (A₀ + C₀ * replicaTransferPrefactor (D + t • H) G))
         (α * ((C₀ * (-(1 / 2 : ℝ) * replicaTransferPrefactor D G * ((D + 1)⁻¹ * H).trace)) /
           (A₀ + C₀ * replicaTransferPrefactor D G))) 0 := by
-    convert (harg.log (by simpa using hT)).const_mul α using 1
+    convert (harg.log (by simpa using hT.ne')).const_mul α using 1
     simp only [zero_smul, add_zero]
   have htot := ((hlogD.const_mul (1 / 2 : ℝ)).sub_const (Real.log G.det)).add hlogT
   have hfun : HasDerivAt (fun t : ℝ ↦ replicaDGAction α A₀ C₀ (D + t • H) G)
@@ -346,8 +346,8 @@ theorem hasDerivAt_replicaDGAction_left {n : ℕ} (α A₀ C₀ : ℝ)
 `∂_t|_{t=0} S(D, G + t H) = -tr((G⁻¹ - c (G + 1)⁻¹) H)` with the exact same scalar `c`. -/
 theorem hasDerivAt_replicaDGAction_right {n : ℕ} (α A₀ C₀ : ℝ)
     {D G : Matrix (Fin n) (Fin n) ℝ}
-    (hG : G.det ≠ 0) (hG1 : 0 < (G + 1).det)
-    (hT : A₀ + C₀ * replicaTransferPrefactor D G ≠ 0)
+    (_hD1 : 0 < (D + 1).det) (hG : 0 < G.det) (hG1 : 0 < (G + 1).det)
+    (hT : 0 < A₀ + C₀ * replicaTransferPrefactor D G)
     (H : Matrix (Fin n) (Fin n) ℝ) :
     let c := α * C₀ * replicaTransferPrefactor D G / (A₀ + C₀ * replicaTransferPrefactor D G)
     HasDerivAt (fun t : ℝ ↦ replicaDGAction α A₀ C₀ D (G + t • H))
@@ -356,7 +356,7 @@ theorem hasDerivAt_replicaDGAction_right {n : ℕ} (α A₀ C₀ : ℝ)
   have hG1_ne : (G + 1).det ≠ 0 := ne_of_gt hG1
   have hlogG : HasDerivAt (fun t : ℝ ↦ Real.log (G + t • H).det) ((G⁻¹ * H).trace) 0 := by
     simpa using Matrix.hasDerivAt_log_det_add_smul_of_det_ne_zero (A := G) (B := H) (t := 0)
-      (by simpa using hG)
+      (by simpa using hG.ne')
   have hlogG1 : HasDerivAt (fun t : ℝ ↦ Real.log (G + 1 + t • H).det)
       (((G + 1)⁻¹ * H).trace) 0 := by
     simpa using Matrix.hasDerivAt_log_det_add_smul_of_det_ne_zero (A := G + 1) (B := H) (t := 0)
@@ -394,7 +394,7 @@ theorem hasDerivAt_replicaDGAction_right {n : ℕ} (α A₀ C₀ : ℝ)
       HasDerivAt (fun t : ℝ ↦ α * Real.log (A₀ + C₀ * replicaTransferPrefactor D (G + t • H)))
         (α * ((C₀ * (replicaTransferPrefactor D G * ((G + 1)⁻¹ * H).trace)) /
           (A₀ + C₀ * replicaTransferPrefactor D G))) 0 := by
-    convert (harg.log (by simpa using hT)).const_mul α using 1
+    convert (harg.log (by simpa using hT.ne')).const_mul α using 1
     simp only [zero_smul, add_zero]
   have htot := (hlogG.const_sub ((1 / 2 : ℝ) * Real.log D.det)).add hlogT
   have hfun : HasDerivAt (fun t : ℝ ↦ replicaDGAction α A₀ C₀ D (G + t • H))
@@ -1468,6 +1468,11 @@ theorem tendsto_finiteOmegaRsAction_optimalD {α : ℝ} (hα : 1 < α) (κ : ℝ
     ring
   rw [hlimit_eq] at hlim_tot
   exact hlim_tot.congr' (hev.mono fun _ h ↦ h.symm)
+
+attribute [nolint defsWithUnderscore]
+  replicaOverlapMatrix replicaTransferPrefactor replicaEffectiveAction replicaDGAction
+  finiteOmegaRsTransfer inscribedEffectiveAction finiteNAnnealedLogCount
+  finiteOmegaRsAction finiteOmegaOptimalD
 
 end Papers.arxiv_2510_12926
 

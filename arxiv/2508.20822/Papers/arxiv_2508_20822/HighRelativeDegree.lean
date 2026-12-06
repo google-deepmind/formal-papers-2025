@@ -31,21 +31,21 @@ Formalizes Section II.B of Gacsi, Cohen, and Molnar (`arXiv:2508.20822v1`):
 
 1. **Constraint set and relative-degree-two assumption** (`constraintSet`, `dotY`, `dotPsi`,
    `decouplingMap`, `decouplingMatrix`, `HasRelDegTwoAssumption`):
-   output-defined constraint set `C` (`eq:constraintset`), first time derivatives (`dotY`,
-   `dotPsi`), Assumption 1 (`assum:reldeg`) together with full-rank ↔ surjectivity ↔ trivial
+   output-defined constraint set `C` (`Eq. (11)`), first time derivatives (`dotY`,
+   `dotPsi`), Assumption 1 together with full-rank ↔ surjectivity ↔ trivial
    left-nullspace equivalences and the SISO bridge to `Dynamics.HasNonlinearRelativeDegreeOn`.
 2. **High-order CBF (HOCBF)** (`hocbf`, `hocbf_traj_mem_constraintSet`,
    `isSafeOn_hocbf_inter_constraintSet`):
-   candidate CBF (`eq:hocbf`) and invariance of `S ∩ C` along safe trajectories.
+   candidate CBF (`Eq. (14)`) and invariance of `S ∩ C` along safe trajectories.
 3. **Rectified CBF (ReCBF)** (`recbf`, `recbf_safeSet_subset_constraintSet`,
    `isControlBarrierFunctionWith_recbf`):
-   ReLU-rectified candidate CBF (`eq:ReCBF`) using `Real.relu` and validity under
-   (`eq:ReCBF_condition`).
+   ReLU-rectified candidate CBF (`Eq. (15)`) using `Real.relu` and validity under
+   (`Eq. (16)`).
 4. **Single-integrator assumption and Backstepping CBF** (`HasSingleIntAssumption`,
    `hasSingleIntAssumption_iff_singleInt_cbf`, `backsteppingCBF`,
    `isControlBarrierFunctionWith_backsteppingCBF`):
-   Assumption 2 (`assum:singleint`), single-integrator CBF characterization, backstepping CBF
-   (`eq:backstepping`), and validity under (`eq:topdyn`).
+   Assumption 2, single-integrator CBF characterization, backstepping CBF
+   (`Eq. (18)`), and validity under (`Eq. (19)`).
 
 ## Main declarations
 
@@ -67,15 +67,16 @@ Formalizes Section II.B of Gacsi, Cohen, and Molnar (`arXiv:2508.20822v1`):
 ## Source correspondence
 
 * `lcss_cdc_2025.tex` (`arXiv:2508.20822v1`, Section II.B):
-  - `\label{eq:constraintset}`: `constraintSet`.
-  - `\label{assum:reldeg}`: `HasRelDegTwoAssumption`, `decouplingMap`, `decouplingMatrix`.
-  - `\label{eq:hocbf}`: `hocbf`, `hocbf_traj_mem_constraintSet`,
+  - `Eq. (11)`: `constraintSet`.
+  - Assumption 1 (`lcss_cdc_2025.tex:321`): `HasRelDegTwoAssumption`, `decouplingMap`,
+    `decouplingMatrix`.
+  - `Eq. (14)`: `hocbf`, `hocbf_traj_mem_constraintSet`,
     `isSafeOn_hocbf_inter_constraintSet`.
-  - `\label{eq:ReCBF}`, `\label{eq:ReCBF_condition}`: `recbf`,
+  - `Eq. (15)`–`Eq. (16)`: `recbf`,
     `isControlBarrierFunctionWith_recbf`.
-  - `\label{assum:singleint}`: `HasSingleIntAssumption`,
+  - Assumption 2 (`lcss_cdc_2025.tex:385`): `HasSingleIntAssumption`,
     `hasSingleIntAssumption_iff_singleInt_cbf`.
-  - `\label{eq:backstepping}`, `\label{eq:topdyn}`: `backsteppingCBF`,
+  - `Eq. (18)`–`Eq. (19)`: `backsteppingCBF`,
     `isControlBarrierFunctionWith_backsteppingCBF`.
 
 ## Formalization Notes
@@ -95,7 +96,8 @@ section ConstraintSet
 
 variable {E : Type*}
 
-/-- Output-defined constraint set `C = {x | 0 ≤ ψ (y x)}` (`eq:constraintset`). -/
+/-- Output-defined constraint set `C = {x | 0 ≤ ψ (y x)}` (`Eq. (11)`). -/
+@[nolint defsWithUnderscore]
 def constraintSet {p : ℕ} (y : E → EuclideanSpace ℝ (Fin p))
     (ψ : EuclideanSpace ℝ (Fin p) → ℝ) : Set E :=
   {x : E | 0 ≤ ψ (y x)}
@@ -121,6 +123,7 @@ section RelDegTwo
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- First Lie derivative of output `y` along drift `f`: `dotY f y x = L_f y(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dotY {p : ℕ} (f : E → E) (y : E → EuclideanSpace ℝ (Fin p)) (x : E) :
     EuclideanSpace ℝ (Fin p) :=
   Dynamics.lieDeriv f y x
@@ -129,6 +132,7 @@ theorem dotY_def {p : ℕ} (f : E → E) (y : E → EuclideanSpace ℝ (Fin p)) 
     dotY f y x = Dynamics.lieDeriv f y x := by rfl
 
 /-- Directional derivative of `ψ` along velocity `dy` at output `yVal`: `(Dψ(yVal)) dy`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dotPsi {p : ℕ} (ψ : EuclideanSpace ℝ (Fin p) → ℝ)
     (yVal dy : EuclideanSpace ℝ (Fin p)) : ℝ :=
   fderiv ℝ ψ yVal dy
@@ -159,7 +163,8 @@ private lemma fderiv_comp_y_comp_g {m p : ℕ} {g : E → EuclideanSpace ℝ (Fi
       (fderiv ℝ ψ (y x)).comp ((fderiv ℝ y x).comp (g x)) := by
   rw [show (fun z ↦ ψ (y z)) = ψ ∘ y from rfl, fderiv_comp x hψ hy, ContinuousLinearMap.comp_assoc]
 
-/-- Decoupling linear map `L_g L_f y(x) : ℝ^m →L[ℝ] ℝ^p` (`assum:reldeg`). -/
+/-- Decoupling linear map `L_g L_f y(x) : ℝ^m →L[ℝ] ℝ^p` (Assumption 1). -/
+@[nolint defsWithUnderscore]
 noncomputable def decouplingMap {m p : ℕ} (f : E → E)
     (g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E) (y : E → EuclideanSpace ℝ (Fin p)) (x : E) :
     EuclideanSpace ℝ (Fin m) →L[ℝ] EuclideanSpace ℝ (Fin p) :=
@@ -170,7 +175,8 @@ theorem decouplingMap_def {m p : ℕ} (f : E → E)
     decouplingMap f g y x = (fderiv ℝ (dotY f y) x).comp (g x) := by rfl
 
 /-- Decoupling matrix `L_g L_f y(x) ∈ ℝ^{p × m}` in the standard Euclidean bases
-(`assum:reldeg`). -/
+(Assumption 1). -/
+@[nolint defsWithUnderscore]
 noncomputable def decouplingMatrix {m p : ℕ} (f : E → E)
     (g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E) (y : E → EuclideanSpace ℝ (Fin p)) (x : E) :
     Matrix (Fin p) (Fin m) ℝ :=
@@ -184,8 +190,9 @@ theorem decouplingMatrix_def {m p : ℕ} (f : E → E)
         (EuclideanSpace.basisFun (Fin p) ℝ).toBasis (decouplingMap f g y x).toLinearMap := by
   rfl
 
-/-- **Assumption 1 (`assum:reldeg`)**: `L_g y(x) = 0` and `rank (L_g L_f y(x)) = p` for all
+/-- **Assumption 1**: `L_g y(x) = 0` and `rank (L_g L_f y(x)) = p` for all
 `x ∈ E_dom`. -/
+@[nolint defsWithUnderscore]
 def HasRelDegTwoAssumption {m p : ℕ} (f : E → E)
     (g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E) (y : E → EuclideanSpace ℝ (Fin p))
     (E_dom : Set E) : Prop :=
@@ -254,7 +261,7 @@ theorem surjective_iff_left_nullspace_trivial {m p : ℕ}
     rw [real_inner_self_eq_norm_sq] at hnorm
     exact hv_ne (norm_eq_zero.mp (sq_eq_zero_iff.mp hnorm))
 
-/-- Under Assumption 1 (`assum:reldeg`), the left nullspace of `decouplingMap f g y x` is `{0}`. -/
+/-- Under Assumption 1, the left nullspace of `decouplingMap f g y x` is `{0}`. -/
 theorem HasRelDegTwoAssumption.left_nullspace_trivial {m p : ℕ} {f : E → E}
     {g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E} {y : E → EuclideanSpace ℝ (Fin p)}
     {E_dom : Set E} (h : HasRelDegTwoAssumption f g y E_dom) {x : E} (hx : x ∈ E_dom)
@@ -324,24 +331,25 @@ theorem hasRelDegTwoAssumption_iff_hasNonlinearRelativeDegreeOn {f : E → E}
     have hval : Dynamics.lieDeriv (fun z ↦ g z (EuclideanSpace.single 0 1))
         (Dynamics.iteratedLieDeriv f 1 (fun z ↦ y z 0)) x =
         (decouplingMap f g y x (EuclideanSpace.single 0 1)) 0 := by
+      let proj0Equiv : EuclideanSpace ℝ (Fin 1) ≃L[ℝ] ℝ :=
+        { toLinearEquiv :=
+            { toFun := fun v ↦ v 0
+              map_add' := fun _ _ ↦ rfl
+              map_smul' := fun _ _ ↦ rfl
+              invFun := fun s ↦ s • EuclideanSpace.single 0 1
+              left_inv := fun v ↦ by
+                ext i
+                fin_cases i
+                simp
+              right_inv := fun s ↦ by simp }
+          continuous_toFun := proj0.continuous
+          continuous_invFun := continuous_id.smul continuous_const }
       rw [Dynamics.lieDeriv_def, hfderiv_eq,
-        show (fun z ↦ dotY f y z 0) = proj0 ∘ dotY f y from rfl]
-      by_cases hdy : DifferentiableAt ℝ (dotY f y) x
-      · rw [fderiv_comp x proj0.differentiableAt hdy, ContinuousLinearMap.comp_apply,
-          proj0.fderiv, decouplingMap_def, ContinuousLinearMap.comp_apply, hproj0]
-      · have hnot : ¬ DifferentiableAt ℝ (proj0 ∘ dotY f y) x := by
-          intro hcomp
-          apply hdy
-          have heq_fn : dotY f y = fun z ↦ (proj0 (dotY f y z)) • EuclideanSpace.single 0 1 := by
-            funext z
-            ext i
-            fin_cases i
-            simp [hproj0]
-          rw [heq_fn]
-          exact hcomp.smul_const _
-        rw [fderiv_zero_of_not_differentiableAt hnot, zero_apply,
-          decouplingMap_def, ContinuousLinearMap.comp_apply,
-          fderiv_zero_of_not_differentiableAt hdy, zero_apply, PiLp.zero_apply]
+        show (fun z ↦ dotY f y z 0) = proj0Equiv ∘ dotY f y from rfl,
+        proj0Equiv.comp_fderiv (f := dotY f y) (x := x),
+        ContinuousLinearMap.comp_apply,
+        decouplingMap_def, ContinuousLinearMap.comp_apply]
+      rfl
     rw [hval]
     constructor
     · intro hsurj h0
@@ -378,7 +386,8 @@ section HOCBF
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- High-order CBF (`eq:hocbf`): `h(x) = dotPsi ψ (y x) (dotY f y x) + α (ψ (y x))`. -/
+/-- High-order CBF (`Eq. (14)`): `h(x) = dotPsi ψ (y x) (dotY f y x) + α (ψ (y x))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hocbf {p : ℕ} (f : E → E) (y : E → EuclideanSpace ℝ (Fin p))
     (ψ : EuclideanSpace ℝ (Fin p) → ℝ) (α : ℝ → ℝ) (x : E) : ℝ :=
   dotPsi ψ (y x) (dotY f y x) + α (ψ (y x))
@@ -389,7 +398,7 @@ theorem hocbf_def {p : ℕ} (f : E → E) (y : E → EuclideanSpace ℝ (Fin p))
 
 /-- Along any local forward trajectory of `closedLoopField f g k` staying in `Dynamics.safeSet
 (hocbf f y ψ α)` and `E_dom` where `L_g y = 0`, if `x 0 ∈ constraintSet y ψ` then
-`x t ∈ constraintSet y ψ` for all `t ∈ [0, T]` (`eq:hocbf` safety on `S ∩ C`). -/
+`x t ∈ constraintSet y ψ` for all `t ∈ [0, T]` (`Eq. (14)` safety on `S ∩ C`). -/
 theorem hocbf_traj_mem_constraintSet {m p : ℕ} {f : E → E}
     {g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E} {y : E → EuclideanSpace ℝ (Fin p)}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {α : ℝ → ℝ} {E_dom : Set E}
@@ -435,7 +444,7 @@ theorem hocbf_traj_mem_constraintSet {m p : ℕ} {f : E → E}
     linarith
   exact Dynamics.nonneg_of_hasDerivAt_ge_neg_classK hT hα hg_cont hga hderiv hge
 
-/-- **HOCBF safety theorem** (`eq:hocbf`): if `hocbf f y ψ α` is a valid CBF witnessed by
+/-- **HOCBF safety theorem** (`Eq. (14)`): if `hocbf f y ψ α` is a valid CBF witnessed by
 `(α_h, E_dom)` and `k` satisfies the CBF condition, then `Dynamics.safeSet (hocbf f y ψ α) ∩
 constraintSet y ψ` is safe under the closed-loop flow. -/
 theorem isSafeOn_hocbf_inter_constraintSet [ProperSpace E] {m p : ℕ} {f : E → E}
@@ -524,7 +533,8 @@ private lemma contDiff_relu_neg_classK {γ : ℝ → ℝ} (hγ : Dynamics.IsExte
   subst hs0
   simp [(hγ0 0).mpr rfl]
 
-/-- Rectified CBF (`eq:ReCBF`): `h(x) = ψ(y(x)) - ReLU(-γ(r(x) - ε))` where `r = hocbf f y ψ α`. -/
+/-- Rectified CBF (`Eq. (15)`): `h(x) = ψ(y(x)) - ReLU(-γ(r(x) - ε))` where `r = hocbf f y ψ α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def recbf {p : ℕ} (f : E → E) (y : E → EuclideanSpace ℝ (Fin p))
     (ψ : EuclideanSpace ℝ (Fin p) → ℝ) (α γ : ℝ → ℝ) (ε : ℝ) (x : E) : ℝ :=
   ψ (y x) - Real.relu (-γ (hocbf f y ψ α x - ε))
@@ -547,7 +557,7 @@ theorem recbf_safeSet_subset_constraintSet {p : ℕ} (f : E → E) (y : E → Eu
   (mem_constraintSet_iff y ψ x).mpr
     (((Dynamics.mem_safeSet_iff _ x).mp hx).trans (recbf_le_psi_comp_y f y ψ α γ ε x))
 
-/-- Regularity (`C^1` on `E_dom`) of `recbf` (`eq:ReCBF`). -/
+/-- Regularity (`C^1` on `E_dom`) of `recbf` (`Eq. (15)`). -/
 theorem contDiffOn_recbf {p : ℕ} {f : E → E} {y : E → EuclideanSpace ℝ (Fin p)}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {α γ : ℝ → ℝ} {ε : ℝ} {E_dom : Set E}
     (hy : ContDiffOn ℝ 1 y E_dom) (hdy : ContDiffOn ℝ 1 (dotY f y) E_dom)
@@ -566,7 +576,7 @@ theorem contDiffOn_recbf {p : ℕ} {f : E → E} {y : E → EuclideanSpace ℝ (
   have hsub : ContDiffOn ℝ 1 (fun x ↦ hocbf f y ψ α x - ε) E_dom := hhocbf.sub contDiffOn_const
   exact hψ_comp.sub ((contDiff_relu_neg_classK hγ_K hγ_c1 hγ0).comp_contDiffOn hsub)
 
-/-- **ReCBF validity theorem (`eq:ReCBF`–`eq:ReCBF_condition`)**: under (`eq:ReCBF_condition`)
+/-- **ReCBF validity theorem (`Eq. (15)`–`Eq. (16)`)**: under (`Eq. (16)`)
 and `0 < ε`, `recbf` is a valid CBF on `Dynamics.safeSet (recbf ...) ⊆ E_dom`. -/
 theorem isControlBarrierFunctionWith_recbf {m p : ℕ} {f : E → E}
     {g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E} {y : E → EuclideanSpace ℝ (Fin p)}
@@ -594,7 +604,11 @@ theorem isControlBarrierFunctionWith_recbf {m p : ℕ} {f : E → E}
   let Φ : ℝ → ℝ := fun s ↦ Real.relu (-γ s)
   have hΦ_deriv : ∀ s, HasDerivAt Φ (if 0 ≤ s then 0 else -deriv γ s) s :=
     hasDerivAt_relu_neg_classK hγ_K hγ_c1 hγ0
-  refine cbf_lemma_with.mpr ⟨hE_open, hSE, hα_c1.continuous, hα_K, fun x hx ↦ ?_⟩
+  refine cbf_lemma_with.mpr ⟨hE_open, hSE,
+    ⟨⊤, ⊤, EReal.zero_lt_top, EReal.zero_lt_top,
+      isExtendedClassKOn_extendedClassKInterval_top hα_c1.continuous hα_K,
+      fun _ _ ↦ by rw [extendedClassKInterval_top]; trivial⟩,
+    fun x hx ↦ ?_⟩
   have hdot_diff : DifferentiableAt ℝ (fun z ↦ dotPsi ψ (y z) (dotY f y z)) x :=
     (hdot.contDiffAt (hE_open.mem_nhds hx)).differentiableAt one_ne_zero
   have hψ_comp_diff : DifferentiableAt ℝ (fun z ↦ ψ (y z)) x :=
@@ -674,7 +688,8 @@ section SingleIntAssumption
 
 variable {E : Type*}
 
-/-- **Assumption 2 (`assum:singleint`)**: `∂ψ/∂y(y x) = 0 → ψ(y x) > 0` for all `x ∈ E_dom`. -/
+/-- **Assumption 2**: `∂ψ/∂y(y x) = 0 → ψ(y x) > 0` for all `x ∈ E_dom`. -/
+@[nolint defsWithUnderscore]
 def HasSingleIntAssumption {p : ℕ} (y : E → EuclideanSpace ℝ (Fin p))
     (ψ : EuclideanSpace ℝ (Fin p) → ℝ) (E_dom : Set E) : Prop :=
   ∀ x ∈ E_dom, fderiv ℝ ψ (y x) = 0 → 0 < ψ (y x)
@@ -696,7 +711,7 @@ section Backstepping
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Single-integrator CBF characterization (`assum:singleint`): `ψ` satisfies the single-integrator
+/-- Single-integrator CBF characterization (Assumption 2): `ψ` satisfies the single-integrator
 CBF condition on `Y_dom` iff `∂ψ/∂y(z) = 0 → ψ(z) > 0` on `Y_dom`. -/
 theorem hasSingleIntAssumption_iff_singleInt_cbf {p : ℕ}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {α : ℝ → ℝ} {Y_dom : Set (EuclideanSpace ℝ (Fin p))}
@@ -706,7 +721,13 @@ theorem hasSingleIntAssumption_iff_singleInt_cbf {p : ℕ}
       IsControlBarrierFunctionWith (0 : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p))
         (fun _ ↦ ContinuousLinearMap.id ℝ (EuclideanSpace ℝ (Fin p))) ψ α Y_dom := by
   rw [cbf_lemma_with, hasSingleIntAssumption_iff]
-  simp only [hY_open, hSY, hα_cont, hα_K, true_and, ContinuousLinearMap.comp_id,
+  have hI : ∃ b a : EReal, 0 < b ∧ 0 < a ∧
+      IsExtendedClassKOn α (extendedClassKInterval b a) ∧
+      ∀ z ∈ Y_dom, ψ z ∈ extendedClassKInterval b a :=
+    ⟨⊤, ⊤, EReal.zero_lt_top, EReal.zero_lt_top,
+      isExtendedClassKOn_extendedClassKInterval_top hα_cont hα_K,
+      fun _ _ ↦ by rw [extendedClassKInterval_top]; trivial⟩
+  simp only [hY_open, hSY, hI, true_and, ContinuousLinearMap.comp_id,
     Dynamics.lieDeriv_zero_field]
   refine forall₂_congr fun z _ ↦ imp_congr_right fun _ ↦ ?_
   constructor
@@ -717,8 +738,9 @@ theorem hasSingleIntAssumption_iff_singleInt_cbf {p : ℕ}
     have hnonpos : α (ψ z) ≤ 0 := hα_K.nonpos_of_nonpos (not_lt.mp hnot)
     linarith
 
-/-- Backstepping CBF (`eq:backstepping`):
+/-- Backstepping CBF (`Eq. (18)`):
 `h(x) = ψ(y(x)) - (1 / (2 * μ)) * ‖dotY f y x - κ(y(x))‖ ^ 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def backsteppingCBF {p : ℕ} (f : E → E) (y : E → EuclideanSpace ℝ (Fin p))
     (ψ : EuclideanSpace ℝ (Fin p) → ℝ) (κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p))
     (μ : ℝ) (x : E) : ℝ :=
@@ -746,7 +768,7 @@ theorem backsteppingCBF_safeSet_subset_constraintSet {p : ℕ} (f : E → E)
   (mem_constraintSet_iff y ψ x).mpr
     (((Dynamics.mem_safeSet_iff _ x).mp hx).trans (backsteppingCBF_le_psi_comp_y f y ψ κ hμ x))
 
-/-- Regularity (`C^1` on `E_dom`) of `backsteppingCBF` (`eq:backstepping`). -/
+/-- Regularity (`C^1` on `E_dom`) of `backsteppingCBF` (`Eq. (18)`). -/
 theorem contDiffOn_backsteppingCBF {p : ℕ} {f : E → E} {y : E → EuclideanSpace ℝ (Fin p)}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
     {μ : ℝ} {E_dom : Set E}
@@ -759,9 +781,9 @@ theorem contDiffOn_backsteppingCBF {p : ℕ} {f : E → E} {y : E → EuclideanS
     (hdy.sub hκ_comp).norm_sq ℝ
   exact hψ_comp.sub (contDiffOn_const.mul hsq)
 
-/-- **Backstepping CBF validity theorem (`eq:backstepping`–`eq:topdyn`)**: under Assumption 1
-(`assum:reldeg`) and top-dynamics virtual controller condition (`eq:topdyn`), `backsteppingCBF` is
-a valid CBF on `E_dom`. -/
+/-- **Backstepping CBF validity theorem (`Eq. (18)`–`Eq. (19)`)**: under Assumption 1 and
+top-dynamics virtual controller condition (`Eq. (19)`), `backsteppingCBF` is a valid CBF on
+`E_dom`. -/
 theorem isControlBarrierFunctionWith_backsteppingCBF {m p : ℕ} {f : E → E}
     {g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E} {y : E → EuclideanSpace ℝ (Fin p)}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
@@ -775,7 +797,11 @@ theorem isControlBarrierFunctionWith_backsteppingCBF {m p : ℕ} {f : E → E}
     (hreldeg : HasRelDegTwoAssumption f g y E_dom)
     (htop : ∀ x ∈ E_dom, -α (ψ (y x)) < dotPsi ψ (y x) (κ (y x))) :
     IsControlBarrierFunctionWith f g (backsteppingCBF f y ψ κ μ) α E_dom := by
-  refine cbf_lemma_with.mpr ⟨hE_open, hSE, hα_cont, hα_K, fun x hx ↦ ?_⟩
+  refine cbf_lemma_with.mpr ⟨hE_open, hSE,
+    ⟨⊤, ⊤, EReal.zero_lt_top, EReal.zero_lt_top,
+      isExtendedClassKOn_extendedClassKInterval_top hα_cont hα_K,
+      fun _ _ ↦ by rw [extendedClassKInterval_top]; trivial⟩,
+    fun x hx ↦ ?_⟩
   have hy_diff : DifferentiableAt ℝ y x :=
     (hy.contDiffAt (hE_open.mem_nhds hx)).differentiableAt one_ne_zero
   have hdy_diff : DifferentiableAt ℝ (dotY f y) x :=

@@ -61,13 +61,12 @@ repaired uniqueness theorem (`prop:square-root-unique`, Repair 2) of `arXiv:2504
 ## Source correspondence
 
 - `arXiv_preprint-2.tex` (`arXiv:2504.21396v1`):
-  - Section 3 (`\label{prop:square-root-exist}`, lines 318–323, citing Kato V.3.35).
-  - Section 3 (`\label{prop:square-root-unique}`, repaired `m`-accretive uniqueness).
+  - Section 3, Proposition 3.3 (lines 318–323, citing Kato V.3.35).
+  - Section 3, Proposition 3.1 (repaired `m`-accretive uniqueness).
 
 ## Formalization Notes
 
-None (supports `prop:square-root-exist` directly and provides Repair 2 for
-`prop:square-root-unique`).
+None (supports Proposition 3.3 directly and provides Repair 2 for Proposition 3.1).
 -/
 
 public section
@@ -75,6 +74,7 @@ public section
 namespace Papers.arxiv_2504_21396
 
 open Complex Filter MeasureTheory Metric Set Topology TauCeti.Semigroups
+open PaperLib.LinearPMap (numericalRange)
 open scoped ComplexConjugate InnerProductSpace LinearPMap
 
 /-! ### Left half-plane resolvents and `m`-dissipativity of `-T` -/
@@ -112,11 +112,11 @@ theorem openLeftHalfPlane_subset_resolventSet_of_accretive {H : Type*} [NormedAd
     [InnerProductSpace ℂ H] [CompleteSpace H] {T : H →ₗ.[ℂ] H}
     (hacc : T.IsAccretive) (h0 : (0 : ℂ) ∈ T.resolventSet) :
     {z : ℂ | z.re < 0} ⊆ T.resolventSet := by
-  have hsub_num : T.numericalRange ⊆ rightHalfPlane :=
+  have hsub_num : numericalRange T ⊆ rightHalfPlane :=
     (isAccretive_iff_numericalRange_subset_rightHalfPlane T).mp hacc
-  have hcl_sub : _root_.closure T.numericalRange ⊆ rightHalfPlane :=
+  have hcl_sub : _root_.closure (numericalRange T) ⊆ rightHalfPlane :=
     isClosed_rightHalfPlane.closure_subset_iff.mpr hsub_num
-  have hS_sub : {z : ℂ | z.re < 0} ⊆ (_root_.closure T.numericalRange)ᶜ := by
+  have hS_sub : {z : ℂ | z.re < 0} ⊆ (_root_.closure (numericalRange T))ᶜ := by
     intro z hz hcl
     have hge : 0 ≤ z.re := mem_rightHalfPlane_iff.mp (hcl_sub hcl)
     have hlt : z.re < 0 := hz
@@ -249,13 +249,13 @@ private lemma ofReal_mul_mem_quarterSector {c : ℝ} (hc : 0 ≤ c) {z : ℂ}
 
 private lemma spectrum_subset_closure_numericalRange_of_quarterSector {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] {C : H →ₗ.[ℂ] H}
-    (hnum : C.numericalRange ⊆ quarterSector)
+    (hnum : numericalRange C ⊆ quarterSector)
     (hI : Complex.I ∈ C.resolventSet) :
-    C.spectrum ⊆ _root_.closure C.numericalRange := by
-  have hcl_sub : _root_.closure C.numericalRange ⊆ quarterSector :=
+    C.spectrum ⊆ _root_.closure (numericalRange C) := by
+  have hcl_sub : _root_.closure (numericalRange C) ⊆ quarterSector :=
     isClosed_quarterSector.closure_subset_iff.mpr hnum
   have hcompl_quarter_sub : quarterSectorᶜ ⊆ C.resolventSet := by
-    have hsub : quarterSectorᶜ ⊆ (_root_.closure C.numericalRange)ᶜ :=
+    have hsub : quarterSectorᶜ ⊆ (_root_.closure (numericalRange C))ᶜ :=
       compl_subset_compl.mpr hcl_sub
     have hI_compl : Complex.I ∈ quarterSectorᶜ := by
       simp [mem_quarterSector_iff]
@@ -264,8 +264,8 @@ private lemma spectrum_subset_closure_numericalRange_of_quarterSector {H : Type*
   intro z₀ hz₀_spec
   by_contra hz₀_not_cl
   have hz₀_not_res : z₀ ∉ C.resolventSet := (LinearPMap.mem_spectrum_iff C z₀).mp hz₀_spec
-  by_cases hne : C.numericalRange = ∅
-  · have hcl_empty : _root_.closure C.numericalRange = ∅ := by simp [hne]
+  by_cases hne : numericalRange C = ∅
+  · have hcl_empty : _root_.closure (numericalRange C) = ∅ := by simp [hne]
     have huniv : (Set.univ : Set ℂ) ⊆ C.resolventSet :=
       subset_resolventSet_of_isPreconnected_compl_closure_numericalRange C
         (by simp [hcl_empty]) isPreconnected_univ ⟨Complex.I, trivial, hI⟩
@@ -284,7 +284,7 @@ private lemma spectrum_subset_closure_numericalRange_of_quarterSector {H : Type*
       · have h1 : a * f x < a * u := mul_lt_mul_of_pos_left hx ha_pos
         have h2 : b * f y ≤ b * u := mul_le_mul_of_nonneg_left hy.le hb
         linarith [show a * u + b * u = u by rw [← add_mul, hab, one_mul]]
-    have hU_sub : U ⊆ (_root_.closure C.numericalRange)ᶜ := fun z hz hcl ↦ by
+    have hU_sub : U ⊆ (_root_.closure (numericalRange C))ᶜ := fun z hz hcl ↦ by
       have hz_lt : f z < u := hz
       exact lt_irrefl (f z) (hz_lt.trans (hfu_gt z hcl))
     let v₁ : ℂ := 1 + 2 * Complex.I
@@ -342,8 +342,8 @@ private lemma spectrum_subset_closure_numericalRange_of_quarterSector {H : Type*
 
 /-- If `T : H →ₗ.[ℂ] H` is accretive on a complex Hilbert space `H` and `0 ∈ T.resolventSet`, then
 there exists a closed operator `C : H →ₗ.[ℂ] H` such that `C.pow 2 = T`, `0 ∈ C.resolventSet`,
-`C.numericalRange ⊆ quarterSector`, `C.spectrum ⊆ quarterSector`, and
-`C.spectrum ⊆ _root_.closure C.numericalRange`. -/
+`numericalRange C ⊆ quarterSector`, `C.spectrum ⊆ quarterSector`, and
+`C.spectrum ⊆ _root_.closure (numericalRange C)`. -/
 theorem exists_accretive_quarterSector_sqrt {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] {T : H →ₗ.[ℂ] H}
     (hacc : T.IsAccretive) (h0 : (0 : ℂ) ∈ T.resolventSet) :
@@ -351,9 +351,9 @@ theorem exists_accretive_quarterSector_sqrt {H : Type*} [NormedAddCommGroup H]
       C.IsClosed ∧
       C.pow 2 = T ∧
       (0 : ℂ) ∈ C.resolventSet ∧
-      C.numericalRange ⊆ quarterSector ∧
+      numericalRange C ⊆ quarterSector ∧
       C.spectrum ⊆ quarterSector ∧
-      C.spectrum ⊆ _root_.closure C.numericalRange := by
+      C.spectrum ⊆ _root_.closure (numericalRange C) := by
   have hleft := openLeftHalfPlane_subset_resolventSet_of_accretive hacc h0
   have hres_negT : ∀ z : ℂ, 0 < z.re → z ∈ (-T).resolventSet := fun z hz ↦ by
     rw [← neg_neg z, LinearPMap.mem_resolventSet_neg_iff]
@@ -440,7 +440,7 @@ theorem exists_accretive_quarterSector_sqrt {H : Type*} [NormedAddCommGroup H]
       positivity [Real.pi_pos]
     rw [hJ_eq, smul_apply, ← Complex.coe_smul, inner_smul_right]
     exact ofReal_mul_mem_quarterSector hc_nonneg hmem_int
-  have hC_num : C.numericalRange ⊆ quarterSector := by
+  have hC_num : numericalRange C ⊆ quarterSector := by
     intro w hw
     rw [PaperLib.LinearPMap.mem_numericalRange_iff] at hw
     obtain ⟨x, _, rfl⟩ := hw
@@ -457,7 +457,7 @@ theorem exists_accretive_quarterSector_sqrt {H : Type*} [NormedAddCommGroup H]
     have hI2 : Complex.I ^ 2 ∈ (C.pow 2).resolventSet := by
       simpa [Complex.I_sq] using hneg1
     exact ((pow_two_mem_resolventSet_iff hCclosed).mp hI2).1
-  have hC_spec_cl : C.spectrum ⊆ _root_.closure C.numericalRange :=
+  have hC_spec_cl : C.spectrum ⊆ _root_.closure (numericalRange C) :=
     spectrum_subset_closure_numericalRange_of_quarterSector hC_num hI_res
   have hC_spec_q : C.spectrum ⊆ quarterSector :=
     hC_spec_cl.trans (isClosed_quarterSector.closure_subset_iff.mpr hC_num)

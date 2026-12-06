@@ -18,7 +18,7 @@ Section 3.2 (`main.tex`, lines 561–565) states without qualification:
 > **Corollary.** Let $(\lambda, \bm{u}) \in \mathbb{C} \times \mathbb{C}^{2m}$ be an eigenpair
 > for $B_\alpha$. Then,
 > $(\lambda, \begin{pmatrix} \bm{u}_\alpha^{\mathrm{out}} \\ \bm{u}_\alpha^{\mathrm{in}} \end{pmatrix})$
-> is an eigenpair for the matrix described in the right-hand side of Eq. (6).
+> is an eigenpair for the matrix described in the right-hand side of Eq. (7).
 
 #### Note
 
@@ -61,7 +61,7 @@ satisfies:
   `isMatrixEigenpair_inOutBlockMatrix_of_ne_one_of_ne_neg_one` prove that whenever $\mu^2 \neq 1$
   (equivalently $\mu \neq 1$ and $\mu \neq -1$), `outVector G α u ≠ 0` holds automatically and
   $(\mu, (u_\alpha^{\mathrm{out}}, u_\alpha^{\mathrm{in}}))$ is unconditionally an eigenpair of the
-  $2n \times 2n$ block matrix.
+  $2n \times 2n$ block matrix (`isMatrixEigenpair_inOutBlockMatrix_nonvacuity`).
 
 ---
 
@@ -116,6 +116,47 @@ $0 \le g < f$ with $K \ge 2$ for $T_2$), uniqueness of the real eigenvalue holds
 - `existsUnique_real_eigenvalue_cyclicShiftAffinityMatrix_iff_odd`: $T_2$ has a unique real
   eigenvalue (namely $f + (K - 1)g$) if and only if `Odd K`.
 
+---
+
+### 3. Pairwise Log-Ratio Equation in Appendix B (`main.tex`, lines 1060–1066)
+
+#### Statement in `arXiv:2507.12503v1`
+
+Under uniform priors $\psi_u(a) = n_a = 1/K$, constant degree parameter $c = \sum_b c_{ab}$, and
+linearized perturbations $\nu_{u\to v}(a) = n_a + \delta_{u\to v}(a)$, Appendix B (`main.tex`,
+lines 1062–1064) writes the pairwise log-ratio equation for $a \neq b$ as:
+
+$$\frac{\delta_{u\to v}(a)}{n_a} - \frac{\delta_{u\to v}(b)}{n_b} = -(h(a) - h(b)) + \sum_{w \in N_u \setminus \{v\}} \sum_d \frac{1}{c} (c_{ad} - c_{bd}) \delta_{w\to u}(d).$$
+
+#### Note
+
+Linearizing the neighbor sum inside Eq. (9) (`main.tex`, line 1053) around $n_d = 1/K$ gives
+$$\sum_d c_{ad} \nu_{w\to u}(d) = \sum_d c_{ad} \left(\frac{1}{K} + \delta_{w\to u}(d)\right) = \frac{c}{K} + \sum_d c_{ad} \delta_{w\to u}(d).$$
+Applying $\log(C + x) \approx \log C + x / C$ at $C = c / K$ therefore yields the coefficient
+$\frac{K}{c} (c_{ad} - c_{bd}) \delta_{w\to u}(d)$ rather than the printed
+$\frac{1}{c} (c_{ad} - c_{bd}) \delta_{w\to u}(d)$. Under the literal printed $1/c$ factor, summing
+over $b \neq a$ produces an extra factor of $1/K$:
+$$\delta_{u\to v}(a) = \frac{1}{K} \sum_{w \in N_u \setminus \{v\}} \sum_d \frac{c_{ad}}{c} \delta_{w\to u}(d)$$
+(`bp_linearized_delta_eq_of_literal_pairwise_log_ratio`), which fails to recover the linearized
+update (`main.tex`, line 798) and Eq. (8) (`main.tex`, line 818). Moreover, summing
+$\sum_d (c_{ad} - c_{bd}) \delta_{w\to u}(d)$ over $b \neq a$ uses the constant column-sum
+identity $\sum_b c_{bd} = c$ alongside the stated row-sum assumption $c = \sum_b c_{ab}$ (both hold
+automatically for symmetric or circulant matrices such as $T_1$ and $T_2$); `BeliefPropagation.lean`
+exposes both `hrow` and `hcol` explicitly.
+
+#### Machine-Checked Counterexample and Adjusted Formulation (`BeliefPropagation.lean`)
+
+- **Literal-equation discrepancy and counterexample**:
+  `bp_linearized_delta_eq_of_literal_pairwise_log_ratio` derives the exact $1/K$-scaled equation from
+  the literal printed $1/c$ formula, and `bp_literal_pairwise_log_ratio_counterexample` /
+  `not_forall_bp_literal_pairwise_log_ratio_implies_kronecker_delta_eq` exhibit a concrete $K = 2$
+  counterexample on $K_4$ with $C_{\mathrm{mat}} = \mathrm{diag}(2, 2)$, $c = 2$, and nonzero
+  zero-sum $\delta_{\mathrm{msg}}$ satisfying the literal $1/c$ equation while violating Eq. (8).
+- **Factor-$K$ repair**: `bp_linearized_delta_eq_of_pairwise_log_ratio`,
+  `bp_linearized_delta_eq_of_bpExternalField`, and
+  `bp_pairwise_log_ratio_implies_kronecker_delta_eq` restore the exact $(K / c)$ coefficient and
+  recover Eq. (8) (`bp_pairwise_log_ratio_nonvacuity`).
+
 ## Source & Attribution
 
 - **Title**: *Complex non-backtracking matrix for directed graphs*
@@ -147,28 +188,29 @@ on canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`Digraph
   - **Section 2.1**: directed-edge trichotomy (`BiAdj`, `StrictOutAdj`, `StrictInAdj`),
     directional neighborhoods and degrees, diagonal degree matrix $D$, mixed vs. directed walks,
     non-backtracking (`IsReduced`) walks, closed-walk powers, tails, primitivity, cyclic equivalence
-    `#[C] = |C|`, modular rotation $r(W) \bmod R$, Hermitian adjacency $A_\alpha$, standard NBT
-    matrix $B$, complex non-backtracking matrix $B_\alpha = B\Lambda$, directional decompositions,
-    edge-to-vertex vectors $g_\alpha^{\mathrm{in}}, g_\alpha^{\mathrm{out}}$, and walk-count matrices
-    $P_{(k,r)}, r_k, Q_{(k,r)}, n_{(k,r)}$.
-  - **Section 2.2**: recurrences for $P_{(2,r)}$ and $P_{(k,r)}$ ($k \ge 3$, Eq. (4)), Lemma 1
+    `#[C] = |C|`, modular rotation $r(W) \bmod R$, Hermitian adjacency $A_\alpha$ (Eq. (1)),
+    standard NBT matrix $B$, complex non-backtracking matrix $B_\alpha = B\Lambda$ (Eq. (2)),
+    directional decompositions, edge-to-vertex vectors $g_\alpha^{\mathrm{in}}, g_\alpha^{\mathrm{out}}$
+    (Eqs. (3)–(4)), and walk-count matrices $P_{(k,r)}, r_k, Q_{(k,r)}, n_{(k,r)}$.
+  - **Section 2.2**: recurrences for $P_{(2,r)}$ and $P_{(k,r)}$ ($k \ge 3$, Eq. (5)), Lemma 1
     ($r_k$), Lemma 2 ($Q_{(k,r)}$), Corollary 1 ($(B_\alpha)^k$), and the Section 3.1 trace
     identity $\mathrm{tr}(Q_{(k,r)}) = n_{(k,r)}$.
   - **Section 3.1**: formal power-series and complex analytic weighted Ihara zeta function
-    $z_X(u;\alpha)$, Eq. (5), Jacobi trace-log derivation of $z_X(u;\alpha)^{-1} = \det(I - u B_\alpha)$,
+    $z_X(u;\alpha)$, Eq. (6), Jacobi trace-log derivation of $z_X(u;\alpha)^{-1} = \det(I - u B_\alpha)$,
     absolute Euler product convergence inside $\|u\| \cdot |V| < 1$, and Corollary 2 ($\det(I - u B_\alpha)
     = (1 - u^2)^{m-n} \det(I - u A_\alpha + u^2(D - I))$) over $\mathbb{C}[X]$, $\mathbb{C}(X)$, and $\mathbb{C}$.
-  - **Section 3.2**: Theorem 1 (Eq. (6)) relating $B_\alpha g$ via $(g_\alpha^{\mathrm{out}}, g_\alpha^{\mathrm{in}})$
+  - **Section 3.2**: Theorem 1 (Eq. (7)) relating $B_\alpha g$ via $(g_\alpha^{\mathrm{out}}, g_\alpha^{\mathrm{in}})$
     to $\begin{pmatrix} A_\alpha & -I \\ D - I & \mathbf{0} \end{pmatrix}$, plus a counterexample
     and adjusted formulations for the unlabelled corollary (`## Formalization Notes`).
   - **Section 4.1–4.2**: spectral embedding and row normalization steps 1–6 of Algorithm 1
     (`CNBT-SC`) and exact algebraic identities for the circular DSBM/DCSBM orientation and expected
     degree parameters ($F_{a,b}$, $\Gamma_{\mathrm{correct}}, \Gamma_{\mathrm{reverse}}, \Gamma_{\mathrm{intra}}$).
   - **Section 4.4 & Appendices B–C**: linearized belief-propagation reshaping and
-    Kronecker–Sylvester equivalence (Eq. (7)), explicit digraph $B$ and $B_\alpha$ bridges,
-    external-field and pairwise log-ratio derivations (Appendix B), circulant spectral analysis of
-    $T_1$ and $T_2$ (Lemma 3 and Appendix C), parity counterexamples and sharp `Odd K` iff repairs
-    (`## Formalization Notes`), and the BP eigenvector bridge to $B_i$ and $B_{\zeta_K}$.
+    Kronecker–Sylvester equivalence (Eq. (8)), explicit digraph $B$ and $B_\alpha$ bridges,
+    external-field and pairwise log-ratio derivations (Appendix B, Eq. (9) and missing factor-of-$K$
+    repair under `## Formalization Notes`), circulant spectral analysis of $T_1$ and $T_2$ (Lemma 3
+    and Appendix C), parity counterexamples and sharp `Odd K` iff repairs (`## Formalization Notes`),
+    and the BP eigenvector bridge to $B_i$ and $B_{\zeta_K}$.
   - **Appendix A**: full verification of Figure 1, exact $4\times 4$ $A_\alpha$ and $10\times 10$
     $B_\alpha$, all 9 Table 1 walks/cycles, diagonal uniqueness of $C_4$ in $Q_{(6,2)}$, and joint
     intended-domain non-vacuity theorems.
@@ -185,17 +227,16 @@ on canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`Digraph
 
 | Module | Source correspondence | Summary of contents |
 |:--- |:--- |:--- |
-| [Papers/arxiv_2507_12503.lean](Papers/arxiv_2507_12503/) | Full paper | Root barrel module re-exporting all 12 submodules |
 | [Defs.lean](Papers/arxiv_2507_12503/Defs.lean) | Section 2.1 (lines 114–161) | Edge trichotomy, directional degrees/neighborhoods, $D$, mixed vs. directed walks, $2m$-dart pairing |
 | [Cycles.lean](Papers/arxiv_2507_12503/Cycles.lean) | Section 2.1, 3.1 (lines 155–192, 442) | `IsReduced` walks, tails, primitivity, cyclic shift equivalence, `#[C] = |C|`, modular rotations |
 | [Matrices.lean](Papers/arxiv_2507_12503/Matrices.lean) | Section 2.1 (lines 191–244, 258–273) | $A$, $A_\alpha$, $B$, $\Lambda$, $B_\alpha = B\Lambda$, directional decompositions, $g_\alpha^{\mathrm{in}}, g_\alpha^{\mathrm{out}}$ |
 | [WalkMatrices.lean](Papers/arxiv_2507_12503/WalkMatrices.lean) | Section 2.1 (lines 245–257, 279–283) | $P_{(k,r)}, r_k, Q_{(k,r)}, n_{(k,r)}$ and `k = 0, 1` base identities |
-| [WalkCounts.lean](Papers/arxiv_2507_12503/WalkCounts.lean) | Section 2.2, 3.1 (lines 284–391, 471–473) | $P_{(2,r)}$, Eq. (4), Lemma 1 ($r_k$), Lemma 2 ($Q_{(k,r)}$), Corollary 1 ($(B_\alpha)^k$), $\mathrm{tr}(Q_{(k,r)}) = n_{(k,r)}$ |
-| [InOutEigenpairs.lean](Papers/arxiv_2507_12503/InOutEigenpairs.lean) | Section 3.2 (lines 486–569) | Theorem 1 (Eq. (6)), linear pushforward, $K_4$ counterexample, sharp `inOutVector ≠ 0` and $\lambda^2 \neq 1$ repairs |
-| [BeliefPropagation.lean](Papers/arxiv_2507_12503/BeliefPropagation.lean) | Section 4.4, Appendix B (lines 776–822, 847–855, 1023–1066) | `bpMat`, Kronecker–Sylvester Eq. (7), digraph $B$/$B_\alpha$ bridges, external field & log-ratio derivation |
+| [WalkCounts.lean](Papers/arxiv_2507_12503/WalkCounts.lean) | Section 2.2, 3.1 (lines 284–391, 471–473) | $P_{(2,r)}$, Eq. (5), Lemma 1 ($r_k$), Lemma 2 ($Q_{(k,r)}$), Corollary 1 ($(B_\alpha)^k$), $\mathrm{tr}(Q_{(k,r)}) = n_{(k,r)}$ |
+| [InOutEigenpairs.lean](Papers/arxiv_2507_12503/InOutEigenpairs.lean) | Section 3.2 (lines 486–569) | Theorem 1 (Eq. (7)), linear pushforward, $K_4$ counterexample, sharp `inOutVector ≠ 0` and $\lambda^2 \neq 1$ repairs |
+| [BeliefPropagation.lean](Papers/arxiv_2507_12503/BeliefPropagation.lean) | Section 4.4, Appendix B (lines 776–822, 847–855, 1023–1066) | `bpMat`, Kronecker–Sylvester Eq. (8), digraph $B$/$B_\alpha$ bridges, external field & Appendix B log-ratio repair |
 | [CyclicClusterSpectra.lean](Papers/arxiv_2507_12503/CyclicClusterSpectra.lean) | Section 4.4, Appendix C (lines 823–855, 1068–1086) | Circulant spectra of $T_1, T_2$, Lemma 3 even-$K$/`K = 4` counterexamples, sharp `Odd K` iff repairs, BP-to-$B_\alpha$ bridge |
 | [IharaFormula.lean](Papers/arxiv_2507_12503/IharaFormula.lean) | Section 3.1 (lines 417–426) | Direct algebraic proof of Corollary 2 via Bass block matrices over $\mathbb{C}[X]$, $\mathbb{C}(X)$, and $\mathbb{C}$ |
-| [WeightedZeta.lean](Papers/arxiv_2507_12503/WeightedZeta.lean) | Section 3.1 (lines 401–484) | Formal Euler product $z_X(u;\alpha)$, Eq. (5), Jacobi trace-log, $z_X(u;\alpha)^{-1} = \det(I - u B_\alpha)$ in `PowerSeries ℂ` |
+| [WeightedZeta.lean](Papers/arxiv_2507_12503/WeightedZeta.lean) | Section 3.1 (lines 401–484) | Formal Euler product $z_X(u;\alpha)$, Eq. (6), Jacobi trace-log, $z_X(u;\alpha)^{-1} = \det(I - u B_\alpha)$ in `PowerSeries ℂ` |
 | [AnalyticZeta.lean](Papers/arxiv_2507_12503/AnalyticZeta.lean) | Section 3.1 (lines 407–484) | Convergence of $z_X(u;\alpha)$ for $\|u\|\cdot|V| < 1$ and full three-way complex Corollary 2 |
 | [Benchmark.lean](Papers/arxiv_2507_12503/Benchmark.lean) | Section 4.1–4.2, Appendix A (lines 597–673, 900–1021) | Appendix A 4-vertex digraph, Table 1 walks/cycles, Algorithm 1 steps 1–6, DSBM/DCSBM identities, joint non-vacuity |
 

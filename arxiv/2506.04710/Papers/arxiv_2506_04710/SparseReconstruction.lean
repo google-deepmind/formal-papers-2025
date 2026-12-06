@@ -68,17 +68,17 @@ Jonsson (arXiv:2506.04710v1):
 
 ## Source correspondence
 
-* `main.tex` (`\label{sec:Toeplitz}`, Section II.C):
-  * Lines 803–811 (`\label{eq:matrixForm}`): block partition of $Z^{\mathrm{part}}$ into $A$,
+* `main.tex` (`sec:Toeplitz`, Section II.C):
+  * Lines 803–811 (`eq:matrixForm`, Eq. (11)): block partition of $Z^{\mathrm{part}}$ into $A$,
     $B^T$, $B$, and $C$ (`MarginIdx`, `partSplitEquiv`, `ZPart_eq_fromBlocks`).
-  * Appendix A, lines 1563–1600 (`\label{eq:calcScalingA}`, `\label{eq:calcScalingB}`,
-    `\label{eq:calcScalingC}`): lossless sparse storage dictionary `SparseADMStorage` matching
-    `memTotal` (`sparseADMStorage_entryCount_eq_memTotal`, `reconstructZPart_eq`).
+  * Appendix A, lines 1563–1600 (`eq:calcScalingA`, `eq:calcScalingB`, `eq:calcScalingC`,
+    Eqs. (29)–(31)): lossless sparse storage dictionary `SparseADMStorage` matching `memTotal`
+    (`sparseADMStorage_entryCount_eq_memTotal`, `reconstructZPart_eq`).
 -/
 
 open scoped Matrix
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_04710
 
@@ -88,6 +88,7 @@ and four corner parts (`Fin 4`). -/
 abbrev MarginIdx (Nx Ny : ℕ) : Type := Fin Ny ⊕ Fin Ny ⊕ Fin Nx ⊕ Fin Nx ⊕ Fin 4
 
 /-- Structured array part corresponding to a margin part index `m : MarginIdx Nx Ny`. -/
+@[expose]
 def marginPart {Nx Ny : ℕ} : MarginIdx Nx Ny → ArrayPartBlock Nx Ny
   | .inl r => .left r
   | .inr (.inl r) => .right r
@@ -97,6 +98,7 @@ def marginPart {Nx Ny : ℕ} : MarginIdx Nx Ny → ArrayPartBlock Nx Ny
 
 /-- Partition equivalence splitting `ArrayPartBlock Nx Ny` into the interior
 `Fin Ny × Fin Nx` element grid and the five margin groups `MarginIdx Nx Ny`. -/
+@[expose]
 def partSplitEquiv (Nx Ny : ℕ) :
     ArrayPartBlock Nx Ny ≃ (Fin Ny × Fin Nx) ⊕ MarginIdx Nx Ny where
   toFun
@@ -137,6 +139,7 @@ abbrev MarginEdgeIdx (arr : NineComponentArrayMesh) (Nx Ny : ℕ) : Type :=
 
 /-- Partition equivalence splitting all RWG edges of an $N_x \times N_y$ array into
 interior element edges (`ElemEdgeIdx`) and margin edges (`MarginEdgeIdx`). -/
+@[expose]
 def arrayEdgeSplitEquiv (arr : NineComponentArrayMesh) (Nx Ny : ℕ) :
     ArrayEdgeIdx arr Nx Ny ≃ ElemEdgeIdx arr Nx Ny ⊕ MarginEdgeIdx arr Nx Ny where
   toFun
@@ -167,17 +170,20 @@ namespace NineComponentArrayMesh
 
 /-- Full assembled $N_{\mathrm{tot}} \times N_{\mathrm{tot}}$ MoM impedance matrix
 $Z^{\mathrm{part}}$ in structured part order. -/
+@[expose]
 noncomputable def ZPart (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix (ArrayEdgeIdx arr Nx Ny) (ArrayEdgeIdx arr Nx Ny) ℂ :=
   Matrix.of fun x y ↦ arr.partSubmatrix k η x.1 y.1 x.2 y.2
 
 /-- Assembled margin-to-element interaction matrix $B$. -/
+@[expose]
 noncomputable def blockB (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix (MarginEdgeIdx arr Nx Ny) (ElemEdgeIdx arr Nx Ny) ℂ :=
   Matrix.of fun x q ↦
     arr.partSubmatrix k η (marginPart x.1) (ArrayPartBlock.elem q.1 q.2.1) x.2 q.2.2
 
 /-- Assembled margin-to-margin interaction matrix $C$. -/
+@[expose]
 noncomputable def blockCMatrix (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix (MarginEdgeIdx arr Nx Ny) (MarginEdgeIdx arr Nx Ny) ℂ :=
   Matrix.of fun x y ↦ arr.partSubmatrix k η (marginPart x.1) (marginPart y.1) x.2 y.2
@@ -186,11 +192,7 @@ end NineComponentArrayMesh
 
 /-- **Block Partition of $Z^{\mathrm{part}}$**: reindexing $Z^{\mathrm{part}}$ along
 `arrayEdgeSplitEquiv` yields $\begin{bmatrix} A & B^T \\ B & C \end{bmatrix}$. -/
-theorem ZPart_eq_fromBlocks (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ)
-    (hInt : ∀ (r : Fin Ny) (c : Fin Nx) (a : Fin (arr.numEdges comp5))
-      (m : MarginIdx Nx Ny) (b : Fin (arr.numEdges (partComp (marginPart m)))),
-      EFIEPairIntegrable k η (arr.partRWG (ArrayPartBlock.elem r c) a)
-        (arr.partRWG (marginPart m) b)) :
+theorem ZPart_eq_fromBlocks (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix.reindex (arrayEdgeSplitEquiv arr Nx Ny) (arrayEdgeSplitEquiv arr Nx Ny)
         (arr.ZPart k η Nx Ny) =
       Matrix.fromBlocks (arr.blockA k η Nx Ny) (arr.blockB k η Nx Ny)ᵀ
@@ -200,12 +202,13 @@ theorem ZPart_eq_fromBlocks (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny :
   · simp only [Matrix.reindex_apply, arrayEdgeSplitEquiv, Equiv.coe_fn_symm_mk,
       Matrix.fromBlocks_apply₁₂, Matrix.transpose_apply, NineComponentArrayMesh.ZPart,
       NineComponentArrayMesh.blockB, Matrix.of_apply, NineComponentArrayMesh.partSubmatrix_apply]
-    exact efieImpedance_symm k η _ _ (hInt r₁ c₁ a m₂ b)
+    exact efieImpedance_symm k η _ _
   · rfl
   · rfl
 
 /-- Equivalence identifying `MarginEdgeIdx arr Nx Ny` with
 `Σ i : Fin 5, MarginGroupIdx arr Nx Ny i`. -/
+@[expose]
 def marginEdgeGroupEquiv (arr : NineComponentArrayMesh) (Nx Ny : ℕ) :
     MarginEdgeIdx arr Nx Ny ≃ Σ i : Fin 5, MarginGroupIdx arr Nx Ny i where
   toFun
@@ -246,7 +249,7 @@ theorem blockCMatrix_reindex_eq_blockC (arr : NineComponentArrayMesh) (k η : �
     Matrix.reindex (marginEdgeGroupEquiv arr Nx Ny) (marginEdgeGroupEquiv arr Nx Ny)
         (arr.blockCMatrix k η Nx Ny) ⟨i, x⟩ ⟨j, y⟩ =
       arr.blockC k η Nx Ny i j x y := by
-  fin_cases i <;> fin_cases j <;> rfl
+  fin_cases i <;> fin_cases j <;> (rw [arr.blockC_apply]; rfl)
 
 /-- Complex interaction submatrix type between components `c₁` and `c₂`. -/
 abbrev EdgeMat (arr : NineComponentArrayMesh) (c₁ c₂ : Fin 9) : Type :=
@@ -319,74 +322,76 @@ structure SparseADMStorage (arr : NineComponentArrayMesh) (Nx Ny : ℕ) where
   /-- Corner-to-bottom margin blocks $C_{54}$ for corner index `k : Fin 4`. -/
   c54 : ∀ k : Fin 4, Fin Nx → EdgeMat arr (cornerComp k) comp4
   /-- Corner self-interaction submatrix $(0, 0)$ in $C_{55}$ (`comp3` vs `comp3`). -/
-  c55_00 : EdgeMat arr comp3 comp3
+  c55Entry00 : EdgeMat arr comp3 comp3
   /-- Corner interaction submatrix $(1, 0)$ in $C_{55}$ (`comp9` vs `comp3`). -/
-  c55_10 : EdgeMat arr comp9 comp3
+  c55Entry10 : EdgeMat arr comp9 comp3
   /-- Corner self-interaction submatrix $(1, 1)$ in $C_{55}$ (`comp9` vs `comp9`). -/
-  c55_11 : EdgeMat arr comp9 comp9
+  c55Entry11 : EdgeMat arr comp9 comp9
   /-- Corner interaction submatrix $(2, 0)$ in $C_{55}$ (`comp1` vs `comp3`). -/
-  c55_20 : EdgeMat arr comp1 comp3
+  c55Entry20 : EdgeMat arr comp1 comp3
   /-- Corner interaction submatrix $(2, 1)$ in $C_{55}$ (`comp1` vs `comp9`). -/
-  c55_21 : EdgeMat arr comp1 comp9
+  c55Entry21 : EdgeMat arr comp1 comp9
   /-- Corner self-interaction submatrix $(2, 2)$ in $C_{55}$ (`comp1` vs `comp1`). -/
-  c55_22 : EdgeMat arr comp1 comp1
+  c55Entry22 : EdgeMat arr comp1 comp1
   /-- Corner interaction submatrix $(3, 0)$ in $C_{55}$ (`comp7` vs `comp3`). -/
-  c55_30 : EdgeMat arr comp7 comp3
+  c55Entry30 : EdgeMat arr comp7 comp3
   /-- Corner interaction submatrix $(3, 1)$ in $C_{55}$ (`comp7` vs `comp9`). -/
-  c55_31 : EdgeMat arr comp7 comp9
+  c55Entry31 : EdgeMat arr comp7 comp9
   /-- Corner interaction submatrix $(3, 2)$ in $C_{55}$ (`comp7` vs `comp1`). -/
-  c55_32 : EdgeMat arr comp7 comp1
+  c55Entry32 : EdgeMat arr comp7 comp1
   /-- Corner self-interaction submatrix $(3, 3)$ in $C_{55}$ (`comp7` vs `comp7`). -/
-  c55_33 : EdgeMat arr comp7 comp7
+  c55Entry33 : EdgeMat arr comp7 comp7
 
 /-- Assemble the compressed sparse ADM dictionary from a `NineComponentArrayMesh`. -/
+@[expose]
 noncomputable def SparseADMStorage.ofMesh (arr : NineComponentArrayMesh) (k η : ℝ)
     (Nx Ny : ℕ) : SparseADMStorage arr Nx Ny where
   a0Col c := arr.submatrixA0 k η Nx Ny 0 (c.val : ℤ)
   aPosCol r c := arr.submatrixA0 k η Nx Ny (r.val + 1) (c.val : ℤ)
   aPosRow r c := arr.submatrixA0 k η Nx Ny (r.val + 1) (-((c.val + 1 : ℕ) : ℤ))
-  b1Col r c := Matrix.of fun a b ↦ arr.submatrixB12_0 k η Nx Ny 0 (r.val : ℤ) a (c, b)
+  b1Col r c := Matrix.of fun a b ↦ arr.submatrixB12Zero k η Nx Ny 0 (r.val : ℤ) a (c, b)
   b1Row r c := Matrix.of fun a b ↦
-    arr.submatrixB12_0 k η Nx Ny 0 (-((r.val + 1 : ℕ) : ℤ)) a (c, b)
-  b2Col r c := Matrix.of fun a b ↦ arr.submatrixB12_0 k η Nx Ny 1 (r.val : ℤ) a (c, b)
+    arr.submatrixB12Zero k η Nx Ny 0 (-((r.val + 1 : ℕ) : ℤ)) a (c, b)
+  b2Col r c := Matrix.of fun a b ↦ arr.submatrixB12Zero k η Nx Ny 1 (r.val : ℤ) a (c, b)
   b2Row r c := Matrix.of fun a b ↦
-    arr.submatrixB12_0 k η Nx Ny 1 (-((r.val + 1 : ℕ) : ℤ)) a (c, b)
-  b3Col j c := arr.submatrixB34_0 k η Nx Ny 0 j.val (c.val : ℤ)
-  b3Row j c := arr.submatrixB34_0 k η Nx Ny 0 j.val (-((c.val + 1 : ℕ) : ℤ))
-  b4Col j c := arr.submatrixB34_0 k η Nx Ny 1 j.val (c.val : ℤ)
-  b4Row j c := arr.submatrixB34_0 k η Nx Ny 1 j.val (-((c.val + 1 : ℕ) : ℤ))
+    arr.submatrixB12Zero k η Nx Ny 1 (-((r.val + 1 : ℕ) : ℤ)) a (c, b)
+  b3Col j c := arr.submatrixB34Zero k η Nx Ny 0 j.val (c.val : ℤ)
+  b3Row j c := arr.submatrixB34Zero k η Nx Ny 0 j.val (-((c.val + 1 : ℕ) : ℤ))
+  b4Col j c := arr.submatrixB34Zero k η Nx Ny 1 j.val (c.val : ℤ)
+  b4Row j c := arr.submatrixB34Zero k η Nx Ny 1 j.val (-((c.val + 1 : ℕ) : ℤ))
   b5 j c := arr.partSubmatrix k η .topLeft (.elem j c)
   b6 j c := arr.partSubmatrix k η .topRight (.elem j c)
   b7 j c := arr.partSubmatrix k η .bottomLeft (.elem j c)
   b8 j c := arr.partSubmatrix k η .bottomRight (.elem j c)
-  c11Col r := arr.submatrixC123_0 k η Nx Ny 0 0 (r.val : ℤ)
-  c21Col r := arr.submatrixC123_0 k η Nx Ny 1 0 (r.val : ℤ)
-  c21Row r := arr.submatrixC123_0 k η Nx Ny 1 0 (-((r.val + 1 : ℕ) : ℤ))
-  c22Col r := arr.submatrixC123_0 k η Nx Ny 1 1 (r.val : ℤ)
+  c11Col r := arr.submatrixC123Zero k η Nx Ny 0 0 (r.val : ℤ)
+  c21Col r := arr.submatrixC123Zero k η Nx Ny 1 0 (r.val : ℤ)
+  c21Row r := arr.submatrixC123Zero k η Nx Ny 1 0 (-((r.val + 1 : ℕ) : ℤ))
+  c22Col r := arr.submatrixC123Zero k η Nx Ny 1 1 (r.val : ℤ)
   c31 c r := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 2 0 (c, a) (r, b)
   c32 c r := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 2 1 (c, a) (r, b)
   c41 c r := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 3 0 (c, a) (r, b)
   c42 c r := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 3 1 (c, a) (r, b)
-  c33Col c := arr.submatrixC456_0 k η Nx Ny 0 0 (c.val : ℤ)
-  c43Col c := arr.submatrixC456_0 k η Nx Ny 1 0 (c.val : ℤ)
-  c43Row c := arr.submatrixC456_0 k η Nx Ny 1 0 (-((c.val + 1 : ℕ) : ℤ))
-  c44Col c := arr.submatrixC456_0 k η Nx Ny 1 1 (c.val : ℤ)
+  c33Col c := arr.submatrixC456Zero k η Nx Ny 0 0 (c.val : ℤ)
+  c43Col c := arr.submatrixC456Zero k η Nx Ny 1 0 (c.val : ℤ)
+  c43Row c := arr.submatrixC456Zero k η Nx Ny 1 0 (-((c.val + 1 : ℕ) : ℤ))
+  c44Col c := arr.submatrixC456Zero k η Nx Ny 1 1 (c.val : ℤ)
   c51 j r := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 0 ⟨j, a⟩ (r, b)
   c52 j r := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 1 ⟨j, a⟩ (r, b)
   c53 j c := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 2 ⟨j, a⟩ (c, b)
   c54 j c := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 3 ⟨j, a⟩ (c, b)
-  c55_00 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨0, a⟩ ⟨0, b⟩
-  c55_10 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨1, a⟩ ⟨0, b⟩
-  c55_11 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨1, a⟩ ⟨1, b⟩
-  c55_20 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨2, a⟩ ⟨0, b⟩
-  c55_21 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨2, a⟩ ⟨1, b⟩
-  c55_22 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨2, a⟩ ⟨2, b⟩
-  c55_30 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨3, a⟩ ⟨0, b⟩
-  c55_31 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨3, a⟩ ⟨1, b⟩
-  c55_32 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨3, a⟩ ⟨2, b⟩
-  c55_33 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨3, a⟩ ⟨3, b⟩
+  c55Entry00 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨0, a⟩ ⟨0, b⟩
+  c55Entry10 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨1, a⟩ ⟨0, b⟩
+  c55Entry11 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨1, a⟩ ⟨1, b⟩
+  c55Entry20 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨2, a⟩ ⟨0, b⟩
+  c55Entry21 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨2, a⟩ ⟨1, b⟩
+  c55Entry22 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨2, a⟩ ⟨2, b⟩
+  c55Entry30 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨3, a⟩ ⟨0, b⟩
+  c55Entry31 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨3, a⟩ ⟨1, b⟩
+  c55Entry32 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨3, a⟩ ⟨2, b⟩
+  c55Entry33 := Matrix.of fun a b ↦ arr.blockC k η Nx Ny 4 4 ⟨3, a⟩ ⟨3, b⟩
 
 /-- Exact total number of scalar complex entries stored in `SparseADMStorage`. -/
+@[expose]
 def SparseADMStorage.entryCount {arr : NineComponentArrayMesh} {Nx Ny : ℕ}
     (_ : SparseADMStorage arr Nx Ny) : ℕ :=
   let e := arr.numEdges
@@ -412,6 +417,7 @@ def SparseADMStorage.entryCount {arr : NineComponentArrayMesh} {Nx Ny : ℕ}
 theorem sparseADMStorage_entryCount_eq_memTotal (arr : NineComponentArrayMesh) (Nx Ny : ℕ)
     (hNx : 1 ≤ Nx) (hNy : 1 ≤ Ny) (s : SparseADMStorage arr Nx Ny) :
     s.entryCount = memTotal Nx Ny arr.numEdges := by
+  cases s
   rw [memTotal_def, memA_eq_prod_add Nx Ny (arr.numEdges comp5) hNx hNy,
     memB_eq_sum_blocks Nx Ny arr.numEdges hNx hNy, memC_eq_sum_blocks Nx Ny arr.numEdges,
     SparseADMStorage.entryCount]
@@ -425,6 +431,7 @@ theorem sparseADMStorage_entryCount_eq_memTotal (arr : NineComponentArrayMesh) (
   ring
 
 /-- Toeplitz block lookup from first column `col` and first row `row`. -/
+@[expose]
 def toeplitzLookup {n m₁ m₂ : ℕ} (col : Fin n → Matrix (Fin m₁) (Fin m₂) ℂ)
     (row : Fin (n - 1) → Matrix (Fin m₁) (Fin m₂) ℂ) (i j : Fin n) :
     Matrix (Fin m₁) (Fin m₂) ℂ :=
@@ -432,33 +439,36 @@ def toeplitzLookup {n m₁ m₂ : ℕ} (col : Fin n → Matrix (Fin m₁) (Fin m
   else row ⟨j.val - i.val - 1, by omega⟩
 
 /-- Symmetric diagonal Toeplitz block lookup from first column `col`. -/
+@[expose]
 def symmToeplitzLookup {n m : ℕ} (col : Fin n → Matrix (Fin m) (Fin m) ℂ)
     (i j : Fin n) : Matrix (Fin m) (Fin m) ℂ :=
   if h : (j : ℕ) ≤ i then col ⟨i.val - j.val, by omega⟩
   else (col ⟨j.val - i.val, by omega⟩)ᵀ
 
 /-- Corner-to-corner block lookup in $C_{55}$ for corner indices `k₁, k₂ : Fin 4`. -/
+@[expose]
 def SparseADMStorage.c55Block {arr : NineComponentArrayMesh} {Nx Ny : ℕ}
     (s : SparseADMStorage arr Nx Ny) :
     ∀ k₁ k₂ : Fin 4, EdgeMat arr (cornerComp k₁) (cornerComp k₂)
-  | ⟨0, _⟩, ⟨0, _⟩ => s.c55_00
-  | ⟨1, _⟩, ⟨0, _⟩ => s.c55_10
-  | ⟨1, _⟩, ⟨1, _⟩ => s.c55_11
-  | ⟨2, _⟩, ⟨0, _⟩ => s.c55_20
-  | ⟨2, _⟩, ⟨1, _⟩ => s.c55_21
-  | ⟨2, _⟩, ⟨2, _⟩ => s.c55_22
-  | ⟨3, _⟩, ⟨0, _⟩ => s.c55_30
-  | ⟨3, _⟩, ⟨1, _⟩ => s.c55_31
-  | ⟨3, _⟩, ⟨2, _⟩ => s.c55_32
-  | ⟨3, _⟩, ⟨3, _⟩ => s.c55_33
-  | ⟨0, _⟩, ⟨1, _⟩ => s.c55_10ᵀ
-  | ⟨0, _⟩, ⟨2, _⟩ => s.c55_20ᵀ
-  | ⟨0, _⟩, ⟨3, _⟩ => s.c55_30ᵀ
-  | ⟨1, _⟩, ⟨2, _⟩ => s.c55_21ᵀ
-  | ⟨1, _⟩, ⟨3, _⟩ => s.c55_31ᵀ
-  | ⟨2, _⟩, ⟨3, _⟩ => s.c55_32ᵀ
+  | ⟨0, _⟩, ⟨0, _⟩ => s.c55Entry00
+  | ⟨1, _⟩, ⟨0, _⟩ => s.c55Entry10
+  | ⟨1, _⟩, ⟨1, _⟩ => s.c55Entry11
+  | ⟨2, _⟩, ⟨0, _⟩ => s.c55Entry20
+  | ⟨2, _⟩, ⟨1, _⟩ => s.c55Entry21
+  | ⟨2, _⟩, ⟨2, _⟩ => s.c55Entry22
+  | ⟨3, _⟩, ⟨0, _⟩ => s.c55Entry30
+  | ⟨3, _⟩, ⟨1, _⟩ => s.c55Entry31
+  | ⟨3, _⟩, ⟨2, _⟩ => s.c55Entry32
+  | ⟨3, _⟩, ⟨3, _⟩ => s.c55Entry33
+  | ⟨0, _⟩, ⟨1, _⟩ => s.c55Entry10ᵀ
+  | ⟨0, _⟩, ⟨2, _⟩ => s.c55Entry20ᵀ
+  | ⟨0, _⟩, ⟨3, _⟩ => s.c55Entry30ᵀ
+  | ⟨1, _⟩, ⟨2, _⟩ => s.c55Entry21ᵀ
+  | ⟨1, _⟩, ⟨3, _⟩ => s.c55Entry31ᵀ
+  | ⟨2, _⟩, ⟨3, _⟩ => s.c55Entry32ᵀ
 
 /-- Reconstruct interior matrix $A$ from `SparseADMStorage`. -/
+@[expose]
 def SparseADMStorage.reconstructA {arr : NineComponentArrayMesh} {Nx Ny : ℕ}
     (s : SparseADMStorage arr Nx Ny) :
     Matrix (ElemEdgeIdx arr Nx Ny) (ElemEdgeIdx arr Nx Ny) ℂ :=
@@ -474,6 +484,7 @@ def SparseADMStorage.reconstructA {arr : NineComponentArrayMesh} {Nx Ny : ℕ}
         (s.aPosRow ⟨r₂.val - r₁.val - 1, by omega⟩) c₂ c₁)ᵀ a b
 
 /-- Reconstruct margin-to-element matrix $B$ from `SparseADMStorage`. -/
+@[expose]
 def SparseADMStorage.reconstructB {arr : NineComponentArrayMesh} {Nx Ny : ℕ}
     (s : SparseADMStorage arr Nx Ny) :
     Matrix (MarginEdgeIdx arr Nx Ny) (ElemEdgeIdx arr Nx Ny) ℂ :=
@@ -490,6 +501,7 @@ def SparseADMStorage.reconstructB {arr : NineComponentArrayMesh} {Nx Ny : ℕ}
     | ⟨.inr (.inr (.inr (.inr ⟨3, _⟩))), a⟩ => s.b8 r₂ c₂ a b
 
 /-- Reconstruct lower-triangular margin-group blocks $C_{ij}$ (`j ≤ i`) from `SparseADMStorage`. -/
+@[expose]
 def SparseADMStorage.reconstructCLower {arr : NineComponentArrayMesh} {Nx Ny : ℕ}
     (s : SparseADMStorage arr Nx Ny) :
     ∀ i j : Fin 5, Matrix (MarginGroupIdx arr Nx Ny i) (MarginGroupIdx arr Nx Ny j) ℂ
@@ -511,12 +523,14 @@ def SparseADMStorage.reconstructCLower {arr : NineComponentArrayMesh} {Nx Ny : �
   | _, _ => 0
 
 /-- Reconstruct margin-group submatrix $C_{ij}$ from `SparseADMStorage`. -/
+@[expose]
 def SparseADMStorage.reconstructCGroup {arr : NineComponentArrayMesh} {Nx Ny : ℕ}
     (s : SparseADMStorage arr Nx Ny) (i j : Fin 5) :
     Matrix (MarginGroupIdx arr Nx Ny i) (MarginGroupIdx arr Nx Ny j) ℂ :=
   if _ : j.val ≤ i.val then s.reconstructCLower i j else (s.reconstructCLower j i)ᵀ
 
 /-- Reconstruct full margin-to-margin matrix $C$ from `SparseADMStorage`. -/
+@[expose]
 def SparseADMStorage.reconstructCMatrix {arr : NineComponentArrayMesh} {Nx Ny : ℕ}
     (s : SparseADMStorage arr Nx Ny) :
     Matrix (MarginEdgeIdx arr Nx Ny) (MarginEdgeIdx arr Nx Ny) ℂ :=
@@ -524,16 +538,14 @@ def SparseADMStorage.reconstructCMatrix {arr : NineComponentArrayMesh} {Nx Ny : 
     (Matrix.of fun p q ↦ s.reconstructCGroup p.1 q.1 p.2 q.2)
 
 /-- Reconstruct the full global MoM impedance matrix $Z^{\mathrm{part}}$ from `SparseADMStorage`. -/
+@[expose]
 def SparseADMStorage.reconstructZPart {arr : NineComponentArrayMesh} {Nx Ny : ℕ}
     (s : SparseADMStorage arr Nx Ny) :
     Matrix (ArrayEdgeIdx arr Nx Ny) (ArrayEdgeIdx arr Nx Ny) ℂ :=
   Matrix.reindex (arrayEdgeSplitEquiv arr Nx Ny).symm (arrayEdgeSplitEquiv arr Nx Ny).symm
     (Matrix.fromBlocks s.reconstructA s.reconstructBᵀ s.reconstructB s.reconstructCMatrix)
 
-private lemma reconstructA_eq (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ)
-    (hInt : ∀ (p q : ArrayPartBlock Nx Ny) (a : Fin (arr.numEdges (partComp p)))
-      (b : Fin (arr.numEdges (partComp q))), p ≠ q →
-      EFIEPairIntegrable k η (arr.partRWG p a) (arr.partRWG q b)) :
+private lemma reconstructA_eq (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     (SparseADMStorage.ofMesh arr k η Nx Ny).reconstructA = arr.blockA k η Nx Ny := by
   ext ⟨r₁, c₁, a⟩ ⟨r₂, c₂, b⟩
   change _ = arr.blockAInner k η Nx Ny r₁ r₂ (c₁, a) (c₂, b)
@@ -559,8 +571,6 @@ private lemma reconstructA_eq (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny
         congr 1; omega
       rw [hsub]
       exact efieImpedance_symm k η _ _
-        (hInt (ArrayPartBlock.elem r₂ c₂) (ArrayPartBlock.elem r₁ c₁) b a
-          (by intro h; cases h; omega))
   · have hle := blockAInner_eq_submatrixA1_of_le (Nx := Nx) (Ny := Ny) arr k η hr
     have hr1 : r₁.val - r₂.val - 1 + 1 = r₁.val - r₂.val := by omega
     rcases le_or_gt c₂.val c₁.val with hc | hc
@@ -578,8 +588,6 @@ private lemma reconstructA_eq (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny
     have hsym : arr.blockAInner k η Nx Ny r₂ r₁ (c₂, b) (c₁, a) =
         arr.blockAInner k η Nx Ny r₁ r₂ (c₁, a) (c₂, b) :=
       efieImpedance_symm k η _ _
-        (hInt (ArrayPartBlock.elem r₂ c₂) (ArrayPartBlock.elem r₁ c₁) b a
-          (by intro h; cases h; omega))
     rw [← hsym, Matrix.transpose_apply]
     rcases le_or_gt c₁.val c₂.val with hc | hc
     · rw [toeplitzLookup, dite_eq_left_of_eq_true (eq_true hc)]
@@ -638,9 +646,6 @@ private lemma reconstructB_eq (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny
   · interval_cases k₁ <;> rfl
 
 private lemma reconstructCLower_eq (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ)
-    (hInt : ∀ (p q : ArrayPartBlock Nx Ny) (a : Fin (arr.numEdges (partComp p)))
-      (b : Fin (arr.numEdges (partComp q))), p ≠ q →
-      EFIEPairIntegrable k η (arr.partRWG p a) (arr.partRWG q b))
     {i j : Fin 5} (hij : j.val ≤ i.val) :
     (SparseADMStorage.ofMesh arr k η Nx Ny).reconstructCLower i j =
       arr.blockC k η Nx Ny i j := by
@@ -666,8 +671,6 @@ private lemma reconstructCLower_eq (arr : NineComponentArrayMesh) (k η : ℝ) (
       have hsub : ((r₂.val - r₁.val : ℕ) : ℤ) = (r₂ : ℤ) - (r₁ : ℤ) := by omega
       rw [hsub, ← blockC123_eq_submatrixC123_0 arr k η 0 0 r₂ r₁ b a]
       exact efieImpedance_symm k η _ _
-        (hInt (ArrayPartBlock.left r₂) (ArrayPartBlock.left r₁) b a
-          (by intro h; cases h; omega))
   · change (SparseADMStorage.ofMesh arr k η Nx Ny).reconstructCLower 1 0 =
       arr.blockC k η Nx Ny 1 0
     ext ⟨r₁, a⟩ ⟨r₂, b⟩
@@ -702,8 +705,6 @@ private lemma reconstructCLower_eq (arr : NineComponentArrayMesh) (k η : ℝ) (
       have hsub : ((r₂.val - r₁.val : ℕ) : ℤ) = (r₂ : ℤ) - (r₁ : ℤ) := by omega
       rw [hsub, ← blockC123_eq_submatrixC123_0 arr k η 1 1 r₂ r₁ b a]
       exact efieImpedance_symm k η _ _
-        (hInt (ArrayPartBlock.right r₂) (ArrayPartBlock.right r₁) b a
-          (by intro h; cases h; omega))
   · rfl
   · rfl
   · change (SparseADMStorage.ofMesh arr k η Nx Ny).reconstructCLower 2 2 =
@@ -723,8 +724,6 @@ private lemma reconstructCLower_eq (arr : NineComponentArrayMesh) (k η : ℝ) (
       have hsub : ((c₂.val - c₁.val : ℕ) : ℤ) = (c₂ : ℤ) - (c₁ : ℤ) := by omega
       rw [hsub, ← blockC456_eq_submatrixC456_0 arr k η 0 0 c₂ c₁ b a]
       exact efieImpedance_symm k η _ _
-        (hInt (ArrayPartBlock.top c₂) (ArrayPartBlock.top c₁) b a
-          (by intro h; cases h; omega))
   · rfl
   · rfl
   · change (SparseADMStorage.ofMesh arr k η Nx Ny).reconstructCLower 3 2 =
@@ -761,8 +760,6 @@ private lemma reconstructCLower_eq (arr : NineComponentArrayMesh) (k η : ℝ) (
       have hsub : ((c₂.val - c₁.val : ℕ) : ℤ) = (c₂ : ℤ) - (c₁ : ℤ) := by omega
       rw [hsub, ← blockC456_eq_submatrixC456_0 arr k η 1 1 c₂ c₁ b a]
       exact efieImpedance_symm k η _ _
-        (hInt (ArrayPartBlock.bottom c₂) (ArrayPartBlock.bottom c₁) b a
-          (by intro h; cases h; omega))
   · rfl
   · rfl
   · rfl
@@ -773,16 +770,11 @@ private lemma reconstructCLower_eq (arr : NineComponentArrayMesh) (k η : ℝ) (
     interval_cases k₁ <;> interval_cases k₂ <;> first
       | rfl
       | exact efieImpedance_symm k η _ _
-          (hInt (cornerPart Nx Ny ⟨_, hk₂⟩) (cornerPart Nx Ny ⟨_, hk₁⟩) b a
-            (by intro h; cases h))
 
 /-- **Lossless Full Matrix Reconstruction**: reconstructing $Z^{\mathrm{part}}$ from
-`SparseADMStorage.ofMesh arr k η Nx Ny` recovers `arr.ZPart k η Nx Ny` entry-for-entry under
-EFIE reciprocity. -/
-theorem reconstructZPart_eq (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ)
-    (hInt : ∀ (p q : ArrayPartBlock Nx Ny) (a : Fin (arr.numEdges (partComp p)))
-      (b : Fin (arr.numEdges (partComp q))), p ≠ q →
-      EFIEPairIntegrable k η (arr.partRWG p a) (arr.partRWG q b)) :
+`SparseADMStorage.ofMesh arr k η Nx Ny` recovers `arr.ZPart k η Nx Ny` entry-for-entry
+unconditionally. -/
+theorem reconstructZPart_eq (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     (SparseADMStorage.ofMesh arr k η Nx Ny).reconstructZPart = arr.ZPart k η Nx Ny := by
   have hC : (SparseADMStorage.ofMesh arr k η Nx Ny).reconstructCMatrix =
       arr.blockCMatrix k η Nx Ny := by
@@ -792,31 +784,15 @@ theorem reconstructZPart_eq (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny :
       intro i j
       rw [SparseADMStorage.reconstructCGroup]
       split_ifs with hij
-      · exact reconstructCLower_eq arr k η Nx Ny hInt hij
-      · rw [reconstructCLower_eq arr k η Nx Ny hInt (by omega)]
-        refine C_transpose arr k η Nx Ny i j fun x y ↦
-          hInt (marginGroupPart arr Nx Ny i x) (marginGroupPart arr Nx Ny j y) _ _ ?_
-        rcases i with ⟨i, hi⟩
-        rcases j with ⟨j, hj⟩
-        dsimp only at hij
-        interval_cases i <;> interval_cases j <;> first
-          | omega
-          | (rcases x with ⟨_, _⟩; rcases y with ⟨_, _⟩; intro h; cases h)
-          | (rcases x with ⟨_, _⟩; rcases y with ⟨⟨k₂, hk₂⟩, _⟩;
-              interval_cases k₂ <;> intro h <;> cases h)
+      · exact reconstructCLower_eq arr k η Nx Ny hij
+      · rw [reconstructCLower_eq arr k η Nx Ny (by omega)]
+        exact C_transpose arr k η Nx Ny i j
     apply (Matrix.reindex (marginEdgeGroupEquiv arr Nx Ny)
       (marginEdgeGroupEquiv arr Nx Ny)).injective
     ext ⟨i, x⟩ ⟨j, y⟩
     simp [SparseADMStorage.reconstructCMatrix, blockCMatrix_reindex_eq_blockC, hGrp i j]
-  have hZ := ZPart_eq_fromBlocks arr k η Nx Ny fun r c a m b ↦
-    hInt (ArrayPartBlock.elem r c) (marginPart m) a b (by
-      rcases m with r' | r' | c' | c' | ⟨k', hk'⟩
-      · intro h; cases h
-      · intro h; cases h
-      · intro h; cases h
-      · intro h; cases h
-      · interval_cases k' <;> intro h <;> cases h)
-  rw [SparseADMStorage.reconstructZPart, reconstructA_eq arr k η Nx Ny hInt,
+  have hZ := ZPart_eq_fromBlocks arr k η Nx Ny
+  rw [SparseADMStorage.reconstructZPart, reconstructA_eq arr k η Nx Ny,
     reconstructB_eq arr k η Nx Ny, hC, ← hZ]
   simp
 
@@ -830,6 +806,7 @@ theorem exists_unitBowtieRWG_bound :
 
 /-- Lattice spacing chosen strictly larger than twice the support radius of `unitBowtieRWG` so
 distinct parts of `bowtieArrayMesh` have pairwise disjoint supports. -/
+@[expose]
 noncomputable def bowtieLatticeSpacing : ℝ :=
   2 * max (Classical.choose exists_unitBowtieRWG_bound) 0 + 1
 
@@ -846,6 +823,7 @@ private lemma two_mul_norm_lt_bowtieLatticeSpacing {x : Point3} (hx : x ∈ unit
 
 /-- Explicit planar bowtie nine-component array mesh with one `unitBowtieRWG` element per
 component and spacing `bowtieLatticeSpacing`, giving pairwise disjoint part supports. -/
+@[expose]
 noncomputable def bowtieArrayMesh : NineComponentArrayMesh where
   dx := bowtieLatticeSpacing
   dy := bowtieLatticeSpacing
@@ -934,8 +912,7 @@ theorem bowtieArrayMesh_reconstructZPart_eq (k η : ℝ) (Nx Ny : ℕ) (hNx : 1 
         bowtieArrayMesh.ZPart k η Nx Ny ∧
       (SparseADMStorage.ofMesh bowtieArrayMesh k η Nx Ny).entryCount =
         memTotal Nx Ny bowtieArrayMesh.numEdges :=
-  ⟨reconstructZPart_eq bowtieArrayMesh k η Nx Ny fun _ _ a b hpq ↦
-      integrableOn_efieKernel_of_disjoint k η _ _ (bowtieArrayMesh_disjoint hpq a b),
+  ⟨reconstructZPart_eq bowtieArrayMesh k η Nx Ny,
     sparseADMStorage_entryCount_eq_memTotal bowtieArrayMesh Nx Ny hNx hNy _⟩
 
 end Papers.arxiv_2506_04710

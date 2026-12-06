@@ -10,8 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_00999.ScaleHJB
+public import Papers.arxiv_2509_00999.Defs
 
+import Papers.arxiv_2509_00999.ScaleHJB
+import Mathlib.Tactic.Linter.Style
 import PaperLib.Probability.OptimalStopping.BrownianOptionalSampling
 
 /-!
@@ -21,11 +23,11 @@ Probabilistic fluctuation identities for the Black–Scholes log-price process
 $X_t = x + (r - \sigma^2 / 2) t + \sigma B_t$, establishing:
 1. Martingale properties of $e^{-rt} W^{(r)}(X_t - a)$ and $e^{-rt} Z^{(r)}(X_t - a)$ via the
    exponential Brownian martingales $e^{-rt + X_t}$ and $e^{-rt + \gamma X_t}$.
-2. Two-sided interval exit Laplace identities (`[eq. (2.3), (2.4)]{MP}`) and exact component
-   evaluations for $V_1, V_2, V_3, V_4, V_6, V_7$ (equations (14)–(17) and (36)–(37)).
+2. Two-sided interval exit Laplace identities (Mijatović–Pistorius (2012), Eqs. (2.3)–(2.4)) and
+   exact component evaluations for $V_1, V_2, V_3, V_4, V_6, V_7$ (Eqs. (31)–(34) and (51)–(52)).
 
-`DrawdownExpectation.lean` builds on this module to evaluate $V_8$ (`\eqref{V8}`) and $V_5$
-(`\eqref{V5}`).
+`DrawdownExpectation.lean` builds on this module to evaluate $V_8$ (Eq. (53)) and $V_5$
+(Eq. (38)).
 
 ## Main declarations
 
@@ -39,14 +41,14 @@ $X_t = x + (r - \sigma^2 / 2) t + \sigma B_t$, establishing:
 ## Source correspondence
 
 * `mainrevisionarxiv.tex` (`arXiv:2509.00999v1`):
-  * Equation (22): `martingale_discountedScaleW`, `martingale_discountedScaleZ`.
-  * Equations (14)–(17): `expectation_valueComp1`, `expectation_valueComp2`,
+  * Equation (28): `martingale_discountedScaleW`, `martingale_discountedScaleZ`.
+  * Equations (31)–(34): `expectation_valueComp1`, `expectation_valueComp2`,
     `expectation_valueComp3`, `expectation_valueComp4`.
-  * Equations (36)–(37): `expectation_valueComp6`, `expectation_valueComp7`
-    (while `DrawdownExpectation.lean` establishes `\eqref{V8}` and `\eqref{V5}`).
+  * Equations (51)–(52): `expectation_valueComp6`, `expectation_valueComp7`
+    (while `DrawdownExpectation.lean` establishes Eq. (53) and Eq. (38)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -62,47 +64,47 @@ section ScaleMartingales
 variable {Ω : Type*}
 
 /-- Discounted asset price $e^{-rt + X_t} = e^x e^{\sigma B_t - \sigma^2 t / 2}$. -/
+@[nolint defsWithUnderscore]
 def expPriceMartingale (x r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   Real.exp (-r * (t : ℝ) + logPrice x r σ B t ω)
 
 /-- Pointwise evaluation of `expPriceMartingale`. -/
-@[simp, grind =]
 lemma expPriceMartingale_apply (x r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
-    expPriceMartingale x r σ B t ω = Real.exp (-r * (t : ℝ) + logPrice x r σ B t ω) :=
+    expPriceMartingale x r σ B t ω = Real.exp (-r * (t : ℝ) + logPrice x r σ B t ω) := by
   rfl
 
 /-- Discounted $\gamma$-power asset price
 $e^{-rt + \gamma X_t} = e^{\gamma x} e^{\gamma \sigma B_t - (\gamma \sigma)^2 t / 2}$. -/
+@[nolint defsWithUnderscore]
 def gammaExpPriceMartingale (x r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   Real.exp (-r * (t : ℝ) + scaleGamma r σ * logPrice x r σ B t ω)
 
 /-- Pointwise evaluation of `gammaExpPriceMartingale`. -/
-@[simp, grind =]
 lemma gammaExpPriceMartingale_apply (x r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
     gammaExpPriceMartingale x r σ B t ω =
-      Real.exp (-r * (t : ℝ) + scaleGamma r σ * logPrice x r σ B t ω) :=
+      Real.exp (-r * (t : ℝ) + scaleGamma r σ * logPrice x r σ B t ω) := by
   rfl
 
 /-- Discounted first scale function $e^{-rt} W^{(r)}(X_t - a)$. -/
+@[nolint defsWithUnderscore]
 def discountedScaleW (x a r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   Real.exp (-r * (t : ℝ)) * scaleW r σ (logPrice x r σ B t ω - a)
 
 /-- Pointwise evaluation of `discountedScaleW`. -/
-@[simp, grind =]
 lemma discountedScaleW_apply (x a r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
     discountedScaleW x a r σ B t ω =
-      Real.exp (-r * (t : ℝ)) * scaleW r σ (logPrice x r σ B t ω - a) :=
+      Real.exp (-r * (t : ℝ)) * scaleW r σ (logPrice x r σ B t ω - a) := by
   rfl
 
 /-- Discounted second scale function $e^{-rt} Z^{(r)}(X_t - a)$. -/
+@[nolint defsWithUnderscore]
 def discountedScaleZ (x a r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℝ :=
   Real.exp (-r * (t : ℝ)) * scaleZ r σ (logPrice x r σ B t ω - a)
 
 /-- Pointwise evaluation of `discountedScaleZ`. -/
-@[simp, grind =]
 lemma discountedScaleZ_apply (x a r σ : ℝ) (B : ℝ≥0 → Ω → ℝ) (t : ℝ≥0) (ω : Ω) :
     discountedScaleZ x a r σ B t ω =
-      Real.exp (-r * (t : ℝ)) * scaleZ r σ (logPrice x r σ B t ω - a) :=
+      Real.exp (-r * (t : ℝ)) * scaleZ r σ (logPrice x r σ B t ω - a) := by
   rfl
 
 lemma expPriceMartingale_eq_mul_exponentialMartingale (x r σ : ℝ) (B : ℝ≥0 → Ω → ℝ)
@@ -230,8 +232,9 @@ variable {Ω : Type*}
 private lemma continuous_discountedScaleW (x a r σ : ℝ) {B : ℝ≥0 → Ω → ℝ} {ω : Ω}
     (hcont : Continuous (B · ω)) :
     Continuous (discountedScaleW x a r σ B · ω) := by
-  have hW : Continuous (scaleW r σ) :=
-    continuous_const.mul
+  have hW : Continuous (scaleW r σ) := by
+    simp_rw [funext (scaleW_def r σ)]
+    exact continuous_const.mul
       (Real.continuous_exp.sub (Real.continuous_exp.comp (continuous_const.mul continuous_id)))
   exact (Real.continuous_exp.comp (continuous_const.mul NNReal.continuous_coe)).mul
     (hW.comp ((continuous_logPrice x r σ hcont).sub continuous_const))
@@ -239,8 +242,9 @@ private lemma continuous_discountedScaleW (x a r σ : ℝ) {B : ℝ≥0 → Ω �
 private lemma continuous_discountedScaleZ (x a r σ : ℝ) {B : ℝ≥0 → Ω → ℝ} {ω : Ω}
     (hcont : Continuous (B · ω)) :
     Continuous (discountedScaleZ x a r σ B · ω) := by
-  have hZ : Continuous (scaleZ r σ) :=
-    ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).sub
+  have hZ : Continuous (scaleZ r σ) := by
+    simp_rw [funext (scaleZ_def r σ)]
+    exact ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).sub
       (continuous_const.mul Real.continuous_exp)).div_const _
   exact (Real.continuous_exp.comp (continuous_const.mul NNReal.continuous_coe)).mul
     (hZ.comp ((continuous_logPrice x r σ hcont).sub continuous_const))
@@ -327,7 +331,7 @@ private lemma exitIntervalTime_split_ae {mΩ : MeasurableSpace Ω}
     refine ⟨hρ, ?_⟩
     rw [logPrice_eq_add_driftWiener, h2]
 
-/-- Two-sided upper-exit Laplace transform (`[eq. (2.3)]{MP}`):
+/-- Two-sided upper-exit Laplace transform (Mijatović–Pistorius (2012), Eq. (2.3)):
 $\mathbb{E}_{x,\overline{x}}[e^{-r\tau^+_b}\mathbf{1}_{\{\tau^+_b < \tau^-_a\}}] =
 \frac{W^{(r)}(x - a)}{W^{(r)}(b - a)}$ for $a < b$ and $a \le x \le b$. -/
 theorem integral_indicator_exp_neg_mul_upperHitTime_driftWiener {mΩ : MeasurableSpace Ω}
@@ -377,8 +381,9 @@ theorem integral_indicator_exp_neg_mul_upperHitTime_driftWiener {mΩ : Measurabl
       simp [discountedScaleW_apply, logPrice_apply, hB0]
   rw [integral_congr_ae h0_ae, integral_const, probReal_univ, smul_eq_mul, one_mul] at hopt
   let E := {ω | upperHitTime (driftWiener r σ B) x b ω < lowerHitTime (driftWiener r σ B) x a ω}
-  have hB_meas : ∀ t, Measurable (driftWiener r σ B t) := fun t ↦
-    (((hB.adapted t).mono (ℱ.le t) le_rfl).const_mul σ).const_add ((r - σ ^ 2 / 2) * (t : ℝ))
+  have hB_meas : ∀ t, Measurable (driftWiener r σ B t) := fun t ↦ by
+    simp_rw [funext (driftWiener_apply r σ B t)]
+    exact (((hB.adapted t).mono (ℱ.le t) le_rfl).const_mul σ).const_add ((r - σ ^ 2 / 2) * (t : ℝ))
   have hE_meas : MeasurableSet E :=
     measurableSet_lt
       (measurable_upperHitTime hB_meas (fun ω ↦ continuous_driftWiener r σ (hcont ω)) x b)
@@ -412,7 +417,7 @@ theorem integral_indicator_exp_neg_mul_upperHitTime_driftWiener {mΩ : Measurabl
   rw [integral_congr_ae hstop_ae, integral_indicator hE_meas, integral_const_mul] at hopt
   exact (eq_div_iff hCbd_pos.ne').mpr (by linarith)
 
-/-- Two-sided lower-exit Laplace transform (`[eq. (2.4)]{MP}`):
+/-- Two-sided lower-exit Laplace transform (Mijatović–Pistorius (2012), Eq. (2.4)):
 $\mathbb{E}_{x,\overline{x}}[e^{-r\tau^-_a}\mathbf{1}_{\{\tau^-_a < \tau^+_b\}}] =
 Z^{(r)}(x - a) - Z^{(r)}(b - a)\frac{W^{(r)}(x - a)}{W^{(r)}(b - a)}$ for $a < b$ and
 $a \le x \le b$. -/
@@ -446,8 +451,10 @@ theorem integral_indicator_exp_neg_mul_lowerHitTime_driftWiener {mΩ : Measurabl
       dsimp only [Cbd]
       rw [scaleZ_eq_one_add_integral hr hσ, scaleZ_eq_one_add_integral hr hσ]
       refine add_le_add_right (mul_le_mul_of_nonneg_left ?_ hr.le) 1
-      have hW_cont : Continuous (scaleW r σ) := continuous_const.mul
-        (Real.continuous_exp.sub (Real.continuous_exp.comp (continuous_const.mul continuous_id)))
+      have hW_cont : Continuous (scaleW r σ) := by
+        simp_rw [funext (scaleW_def r σ)]
+        exact continuous_const.mul
+          (Real.continuous_exp.sub (Real.continuous_exp.comp (continuous_const.mul continuous_id)))
       have h_adj := intervalIntegral.integral_add_adjacent_intervals
         (hW_cont.intervalIntegrable (μ := volume) 0 (logPrice x r σ B t ω - a))
         (hW_cont.intervalIntegrable (μ := volume) (logPrice x r σ B t ω - a) (b - a))
@@ -471,8 +478,9 @@ theorem integral_indicator_exp_neg_mul_lowerHitTime_driftWiener {mΩ : Measurabl
   rw [integral_congr_ae h0_ae, integral_const, probReal_univ, smul_eq_mul, one_mul] at hopt
   let Ehi := {ω | upperHitTime (driftWiener r σ B) x b ω < lowerHitTime (driftWiener r σ B) x a ω}
   let Elo := {ω | lowerHitTime (driftWiener r σ B) x a ω < upperHitTime (driftWiener r σ B) x b ω}
-  have hB_meas : ∀ t, Measurable (driftWiener r σ B t) := fun t ↦
-    (((hB.adapted t).mono (ℱ.le t) le_rfl).const_mul σ).const_add ((r - σ ^ 2 / 2) * (t : ℝ))
+  have hB_meas : ∀ t, Measurable (driftWiener r σ B t) := fun t ↦ by
+    simp_rw [funext (driftWiener_apply r σ B t)]
+    exact (((hB.adapted t).mono (ℱ.le t) le_rfl).const_mul σ).const_add ((r - σ ^ 2 / 2) * (t : ℝ))
   have hm1 := measurable_upperHitTime hB_meas (fun ω ↦ continuous_driftWiener r σ (hcont ω)) x b
   have hm2 := measurable_lowerHitTime hB_meas (fun ω ↦ continuous_driftWiener r σ (hcont ω)) x a
   have hEhi_meas : MeasurableSet Ehi := measurableSet_lt hm1 hm2
@@ -544,7 +552,7 @@ theorem integral_indicator_exp_neg_mul_lowerHitTime_driftWiener {mΩ : Measurabl
   dsimp only [Cbd] at hopt
   linarith
 
-/-- Equation (14): probabilistic identity for $V_1(x, \overline{x})$. -/
+/-- Equation (31): probabilistic identity for $V_1(x, \overline{x})$. -/
 theorem expectation_valueComp1 {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsFilteredPreBrownianReal ℱ B P) (hcont : ∀ ω, Continuous (B · ω))
@@ -560,7 +568,7 @@ theorem expectation_valueComp1 {mΩ : MeasurableSpace Ω}
   rw [integral_indicator_exp_neg_mul_lowerHitTime_driftWiener hB hcont hr hσ ha_lt hax hxx,
     valueComp1_def]
 
-/-- Equation (16): probabilistic identity for $V_2(x, \overline{x})$. -/
+/-- Equation (33): probabilistic identity for $V_2(x, \overline{x})$. -/
 theorem expectation_valueComp2 {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsFilteredPreBrownianReal ℱ B P) (hcont : ∀ ω, Continuous (B · ω))
@@ -574,7 +582,7 @@ theorem expectation_valueComp2 {mΩ : MeasurableSpace Ω}
   rw [integral_indicator_exp_neg_mul_upperHitTime_driftWiener hB hcont hr hσ ha_lt hax hxx,
     valueComp2_def]
 
-/-- Equation (15): probabilistic identity for $V_3(\overline{x})$. -/
+/-- Equation (32): probabilistic identity for $V_3(\overline{x})$. -/
 theorem expectation_valueComp3 {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsFilteredPreBrownianReal ℱ B P) (hcont : ∀ ω, Continuous (B · ω))
@@ -591,7 +599,7 @@ theorem expectation_valueComp3 {mΩ : MeasurableSpace Ω}
     valueComp3_def]
   simp only [add_sub_cancel_left]
 
-/-- Equation (17): probabilistic identity for $V_4(\overline{x})$. -/
+/-- Equation (34): probabilistic identity for $V_4(\overline{x})$. -/
 theorem expectation_valueComp4 {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsFilteredPreBrownianReal ℱ B P) (hcont : ∀ ω, Continuous (B · ω))
@@ -607,7 +615,7 @@ theorem expectation_valueComp4 {mΩ : MeasurableSpace Ω}
     valueComp4_def]
   simp only [add_sub_cancel_left]
 
-/-- Equation (36): probabilistic identity for $V_6(x, \overline{x})$. -/
+/-- Equation (51): probabilistic identity for $V_6(x, \overline{x})$. -/
 theorem expectation_valueComp6 {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsFilteredPreBrownianReal ℱ B P) (hcont : ∀ ω, Continuous (B · ω))
@@ -625,7 +633,7 @@ theorem expectation_valueComp6 {mΩ : MeasurableSpace Ω}
     show xbar - (xbar - c) = c by ring]
   ring
 
-/-- Equation (37): probabilistic identity for $V_7(x, \overline{x})$. -/
+/-- Equation (52): probabilistic identity for $V_7(x, \overline{x})$. -/
 theorem expectation_valueComp7 {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsFilteredPreBrownianReal ℱ B P) (hcont : ∀ ω, Continuous (B · ω))

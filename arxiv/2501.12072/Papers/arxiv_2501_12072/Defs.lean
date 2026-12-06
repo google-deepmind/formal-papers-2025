@@ -46,6 +46,10 @@ inductive PauliLabel : Type
   | Y : PauliLabel
   deriving DecidableEq, Repr
 
+attribute [nolint defsWithUnderscore]
+  instDecidableEqPauliLabel instReprPauliLabel instReprPauliLabel.repr
+
+@[nolint defsWithUnderscore]
 instance : Fintype PauliLabel where
   elems := {.X, .Z, .Y}
   complete p := by cases p <;> simp
@@ -53,12 +57,14 @@ instance : Fintype PauliLabel where
 @[simp] theorem card_pauliLabel : Fintype.card PauliLabel = 3 := by decide
 
 /-- Binary `X`-component of a `PauliLabel`. -/
+@[nolint defsWithUnderscore]
 def PauliLabel.xBit : PauliLabel → ZMod 2
   | .X => 1
   | .Z => 0
   | .Y => 1
 
 /-- Binary `Z`-component of a `PauliLabel`. -/
+@[nolint defsWithUnderscore]
 def PauliLabel.zBit : PauliLabel → ZMod 2
   | .X => 0
   | .Z => 1
@@ -81,6 +87,7 @@ theorem PauliLabel.ext_bits {p₁ p₂ : PauliLabel}
 
 /-- Binary symplectic pair `(Pi.single q p.xBit, Pi.single q p.zBit)` of a single-qubit Pauli
 `p` at site `q`. -/
+@[nolint defsWithUnderscore]
 def pauliLabelPair {ι : Type*} [DecidableEq ι] (q : ι) (p : PauliLabel) :
     (ι → ZMod 2) × (ι → ZMod 2) :=
   (Pi.single q p.xBit, Pi.single q p.zBit)
@@ -164,6 +171,7 @@ section ModifiedCheck
 variable {r ι : Type*}
 
 /-- Modified parity-check matrix `H_xyz = [H_X | H_Z | H_X + H_Z]`. -/
+@[nolint defsWithUnderscore]
 def modifiedCheckMatrix (HX HZ : Matrix r ι (ZMod 2)) : Matrix r (ι ⊕ ι ⊕ ι) (ZMod 2) :=
   Matrix.fromCols HX (Matrix.fromCols HZ (HX + HZ))
 
@@ -180,6 +188,7 @@ theorem modifiedCheckMatrix_def (HX HZ : Matrix r ι (ZMod 2)) :
     modifiedCheckMatrix HX HZ i (Sum.inr (Sum.inr q)) = HX i q + HZ i q := by rfl
 
 /-- Syndrome of a single-qubit Pauli error `p` on qubit `q`. -/
+@[nolint defsWithUnderscore]
 def pauliLabelSyndrome [Fintype ι] [DecidableEq ι] (HX HZ : Matrix r ι (ZMod 2))
     (q : ι) (p : PauliLabel) : r → ZMod 2 :=
   checkPairSyndrome HX HZ (pauliLabelPair q p).1 (pauliLabelPair q p).2
@@ -231,6 +240,7 @@ theorem modifiedCheckMatrix_col_eq_pauliLabelSyndrome [Fintype ι] [DecidableEq 
   refine ⟨funext fun i ↦ ?_, funext fun i ↦ ?_, funext fun i ↦ ?_⟩ <;> simp
 
 /-- Finset of distinct nonzero syndromes produced by single-qubit Pauli errors. -/
+@[nolint defsWithUnderscore]
 def singleErrorSyndromeFinset [Fintype r] [Fintype ι] [DecidableEq ι]
     (HX HZ : Matrix r ι (ZMod 2)) : Finset (r → ZMod 2) :=
   (Finset.univ.image fun qp : ι × PauliLabel ↦ pauliLabelSyndrome HX HZ qp.1 qp.2).erase 0
@@ -243,6 +253,7 @@ theorem mem_singleErrorSyndromeFinset_iff [Fintype r] [Fintype ι] [DecidableEq 
     true_and, Prod.exists]
 
 /-- Number `κ(H_xyz)` of distinct nonzero single-qubit error syndromes. -/
+@[nolint defsWithUnderscore]
 def distinctSingleSyndromeCount [Fintype r] [Fintype ι] [DecidableEq ι]
     (HX HZ : Matrix r ι (ZMod 2)) : ℕ :=
   (singleErrorSyndromeFinset HX HZ).card
@@ -252,6 +263,7 @@ theorem distinctSingleSyndromeCount_def [Fintype r] [Fintype ι] [DecidableEq ι
     distinctSingleSyndromeCount HX HZ = (singleErrorSyndromeFinset HX HZ).card := by rfl
 
 /-- Number `S_u = 2^|r| - 1 - κ(H_xyz)` of unused nonzero syndromes. -/
+@[nolint defsWithUnderscore]
 def unusedSyndromeCount [Fintype r] [Fintype ι] [DecidableEq ι]
     (HX HZ : Matrix r ι (ZMod 2)) : ℕ :=
   2 ^ Fintype.card r - 1 - distinctSingleSyndromeCount HX HZ
@@ -282,6 +294,7 @@ theorem distinctSingleSyndromeCount_add_unusedSyndromeCount
   omega
 
 /-- Single-qubit error set `E_1 = {I, X_i, Y_i, Z_i}` on data qubits (`revised4_arxiv.tex:418`). -/
+@[nolint defsWithUnderscore]
 def e1ErrorSet (ι : Type*) [Fintype ι] : Set ((ι → ZMod 2) × (ι → ZMod 2)) :=
   { e | pauliSymplecticWeight e.1 e.2 ≤ 1 }
 
@@ -294,6 +307,7 @@ theorem zero_mem_e1ErrorSet {ι : Type*} [Fintype ι] :
   simp
 
 /-- Finset `Σ_1 = {s(E) : E ∈ E_1}` including the zero syndrome (`revised4_arxiv.tex:422`). -/
+@[nolint defsWithUnderscore]
 def sigma1Finset [Fintype r] [Fintype ι] [DecidableEq ι]
     (HX HZ : Matrix r ι (ZMod 2)) : Finset (r → ZMod 2) :=
   insert 0 (singleErrorSyndromeFinset HX HZ)
@@ -325,6 +339,7 @@ theorem card_sigma1Finset [Fintype r] [Fintype ι] [DecidableEq ι]
   exact (Finset.mem_erase.mp hmem).1 rfl
 
 /-- Free syndrome count `N_free(C) = 2^{n-k} - |Σ_1|` (`revised4_arxiv.tex:426`, Eq. 1). -/
+@[nolint defsWithUnderscore]
 def nFreeSyndromes [Fintype r] [Fintype ι] [DecidableEq ι]
     (HX HZ : Matrix r ι (ZMod 2)) : ℕ :=
   2 ^ Fintype.card r - (sigma1Finset HX HZ).card
@@ -346,9 +361,11 @@ end ModifiedCheck
 section HookErrors
 
 /-- Ordered sequence of single-qubit Pauli factors `(site, label)` forming a generator. -/
+@[nolint defsWithUnderscore]
 abbrev PauliSeq (ι : Type*) : Type _ := List (ι × PauliLabel)
 
 /-- A `PauliSeq` is valid if all qubit positions in the sequence are pairwise distinct. -/
+@[nolint defsWithUnderscore]
 def IsValidPauliSeq {ι : Type*} (seq : PauliSeq ι) : Prop :=
   (seq.map Prod.fst).Nodup
 
@@ -356,14 +373,17 @@ theorem isValidPauliSeq_def {ι : Type*} (seq : PauliSeq ι) :
     IsValidPauliSeq seq ↔ (seq.map Prod.fst).Nodup := Iff.rfl
 
 /-- `X`-support vector of an ordered Pauli sequence. -/
+@[nolint defsWithUnderscore]
 def seqX {ι : Type*} [DecidableEq ι] (seq : PauliSeq ι) : ι → ZMod 2 :=
   (seq.map fun qp ↦ Pi.single qp.1 qp.2.xBit).sum
 
 /-- `Z`-support vector of an ordered Pauli sequence. -/
+@[nolint defsWithUnderscore]
 def seqZ {ι : Type*} [DecidableEq ι] (seq : PauliSeq ι) : ι → ZMod 2 :=
   (seq.map fun qp ↦ Pi.single qp.1 qp.2.zBit).sum
 
 /-- Symplectic binary pair `(seqX seq, seqZ seq)` of an ordered Pauli sequence. -/
+@[nolint defsWithUnderscore]
 def seqPair {ι : Type*} [DecidableEq ι] (seq : PauliSeq ι) : (ι → ZMod 2) × (ι → ZMod 2) :=
   (seqX seq, seqZ seq)
 
@@ -476,6 +496,7 @@ theorem isValidPauliSeq_drop {ι : Type*} {seq : PauliSeq ι}
 
 /-- Single-qubit ancilla hook error `ρ_g(a_i)` from an `X` fault before gate `i` (`0`-indexed),
 propagating through gates `i, ..., seq.length - 1`. -/
+@[nolint defsWithUnderscore]
 def ancillaHookError {ι : Type*} [DecidableEq ι] (seq : PauliSeq ι) (i : ℕ) :
     (ι → ZMod 2) × (ι → ZMod 2) :=
   seqPair (seq.drop i)
@@ -512,6 +533,7 @@ theorem ancillaHookError_last {ι : Type*} [DecidableEq ι] {seq : PauliSeq ι}
 
 /-- Error `e` is uncorrectable by a distance-3 code if `wt(e) > 1` and `wt(e · s) > 1` for every
 stabilizer `s` (`revised4_arxiv.tex:446`, Eq. 3 at `448-450`). -/
+@[nolint defsWithUnderscore]
 def isUncorrectableError {r ι : Type*} [Fintype ι] (HX HZ : Matrix r ι (ZMod 2))
     (e : (ι → ZMod 2) × (ι → ZMod 2)) : Prop :=
   1 < pauliSymplecticWeight e.1 e.2 ∧
@@ -524,6 +546,7 @@ theorem isUncorrectableError_def {r ι : Type*} [Fintype ι] (HX HZ : Matrix r �
         ∀ s ∈ checkRowSpace HX HZ, 1 < pauliSymplecticWeight (e.1 + s.1) (e.2 + s.2) := Iff.rfl
 
 /-- Finset `U_g` of uncorrectable single-qubit ancilla hook errors of generator `seq`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uncorrectableAncillaHooks {r ι : Type*} [Fintype ι] [DecidableEq ι]
     (HX HZ : Matrix r ι (ZMod 2)) (seq : PauliSeq ι) : Finset ((ι → ZMod 2) × (ι → ZMod 2)) := by
   classical
@@ -539,6 +562,7 @@ theorem mem_uncorrectableAncillaHooks_iff {r ι : Type*} [Fintype ι] [Decidable
 
 /-- Two-qubit gate fault error right after gate `i`: single-qubit error `qOp` on site `seq[i].1`
 together with ancilla-propagated suffix `seq.drop (i + 1)`. -/
+@[nolint defsWithUnderscore]
 def twoQubitGateError {ι : Type*} [DecidableEq ι] (seq : PauliSeq ι) (i : ℕ)
     (qOp : Option PauliLabel) : (ι → ZMod 2) × (ι → ZMod 2) :=
   (match seq[i]? with
@@ -599,6 +623,7 @@ theorem exists_twoQubitGateError_before {ι : Type*} [DecidableEq ι] {seq : Pau
   rw [twoQubitGateError_of_lt hi, ← hq', add_assoc]
 
 /-- Finset `U_g^(2q)` of uncorrectable two-qubit gate hook errors of generator `seq`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uncorrectableTwoQubitHooks {r ι : Type*} [Fintype ι] [DecidableEq ι]
     (HX HZ : Matrix r ι (ZMod 2)) (seq : PauliSeq ι) : Finset ((ι → ZMod 2) × (ι → ZMod 2)) := by
   classical
@@ -626,6 +651,7 @@ variable {r ι : Type*} [Fintype ι]
 /-- A lookup table `D : (r → ZMod 2) → (ι → ZMod 2) × (ι → ZMod 2)` corrects error set `E`
 modulo `checkRowSpace HX HZ` if `D 0 = 0` and `e + D (syn e) ∈ checkRowSpace HX HZ` for every
 `e ∈ E`. -/
+@[nolint defsWithUnderscore]
 def HasLookupTableDecoder (HX HZ : Matrix r ι (ZMod 2))
     (E : Set ((ι → ZMod 2) × (ι → ZMod 2))) : Prop :=
   ∃ D : (r → ZMod 2) → (ι → ZMod 2) × (ι → ZMod 2),
@@ -695,6 +721,7 @@ variable {r ι : Type*} [DecidableEq ι]
 
 /-- Predicate asserting that `seqs` gives valid ordered Pauli sequences matching the rows of
 `(HX, HZ)`. -/
+@[nolint defsWithUnderscore]
 def IsOrderedBasis (HX HZ : Matrix r ι (ZMod 2)) (seqs : r → PauliSeq ι) : Prop :=
   ∀ i : r, IsValidPauliSeq (seqs i) ∧ seqPair (seqs i) = (HX.row i, HZ.row i)
 
@@ -703,6 +730,7 @@ theorem isOrderedBasis_def (HX HZ : Matrix r ι (ZMod 2)) (seqs : r → PauliSeq
       ∀ i : r, IsValidPauliSeq (seqs i) ∧ seqPair (seqs i) = (HX.row i, HZ.row i) := Iff.rfl
 
 /-- Set of all single-qubit ancilla hook errors generated by `seqs`. -/
+@[nolint defsWithUnderscore]
 def oneQubitAncillaErrorSet (seqs : r → PauliSeq ι) : Set ((ι → ZMod 2) × (ι → ZMod 2)) :=
   { e | ∃ i : r, ∃ k < (seqs i).length, e = ancillaHookError (seqs i) k }
 
@@ -711,6 +739,7 @@ theorem oneQubitAncillaErrorSet_def (seqs : r → PauliSeq ι) :
       { e | ∃ i : r, ∃ k < (seqs i).length, e = ancillaHookError (seqs i) k } := by rfl
 
 /-- Set of all two-qubit gate hook errors generated by `seqs`. -/
+@[nolint defsWithUnderscore]
 def twoQubitGateErrorSet (seqs : r → PauliSeq ι) : Set ((ι → ZMod 2) × (ι → ZMod 2)) :=
   { e | ∃ (i : r) (k : ℕ) (hk : k < (seqs i).length) (qOp : Option PauliLabel),
       e = twoQubitGateError (seqs i) k qOp ∨
@@ -726,6 +755,7 @@ section
 variable [Fintype ι]
 
 /-- Single-qubit ancilla fault tolerance with a lookup-table decoder. -/
+@[nolint defsWithUnderscore]
 def IsOneQubitAncillaFT (HX HZ : Matrix r ι (ZMod 2)) (seqs : r → PauliSeq ι) : Prop :=
   HasLookupTableDecoder HX HZ
     ({ e | pauliSymplecticWeight e.1 e.2 ≤ 1 } ∪ oneQubitAncillaErrorSet seqs)
@@ -736,6 +766,7 @@ theorem isOneQubitAncillaFT_def (HX HZ : Matrix r ι (ZMod 2)) (seqs : r → Pau
         ({ e | pauliSymplecticWeight e.1 e.2 ≤ 1 } ∪ oneQubitAncillaErrorSet seqs) := Iff.rfl
 
 /-- Two-qubit gate fault tolerance with a lookup-table decoder. -/
+@[nolint defsWithUnderscore]
 def IsTwoQubitGateFT (HX HZ : Matrix r ι (ZMod 2)) (seqs : r → PauliSeq ι) : Prop :=
   HasLookupTableDecoder HX HZ
     ({ e | pauliSymplecticWeight e.1 e.2 ≤ 1 } ∪ twoQubitGateErrorSet seqs)
@@ -755,6 +786,7 @@ variable {r ι : Type*} [Fintype ι]
 
 /-- `Valid_S(E) = 1` (`revised4_arxiv.tex:397-408`): any two errors in `E` with the same syndrome
 differ by an element of `checkRowSpace HX HZ` (are stabilizer-equivalent). -/
+@[nolint defsWithUnderscore]
 def ValidErrorSet (HX HZ : Matrix r ι (ZMod 2))
     (E : Set ((ι → ZMod 2) × (ι → ZMod 2))) : Prop :=
   ∀ e₁ ∈ E, ∀ e₂ ∈ E,
@@ -788,6 +820,7 @@ theorem hasLookupTableDecoder_iff_validErrorSet {HX HZ : Matrix r ι (ZMod 2)}
 `0 ∈ F` (the trivial error is in the fault set `F` containing `E_1`) and every equal-syndrome pair
 in `F` is stabilizer-equivalent (`Valid_S(F) = 1`, equivalently every stabilizer-inequivalent
 transversal subset `B ⊆ F` has pairwise distinct nonzero syndromes modulo `S`). -/
+@[nolint defsWithUnderscore]
 def IsBACFaultTolerant (HX HZ : Matrix r ι (ZMod 2))
     (F : Set ((ι → ZMod 2) × (ι → ZMod 2))) : Prop :=
   (0 : (ι → ZMod 2) × (ι → ZMod 2)) ∈ F ∧ ValidErrorSet HX HZ F
@@ -864,6 +897,7 @@ variable {ι : Type*}
 
 /-- Prefix correlated hook error `E_{t, R} = P_{a_1} ⋯ P_{a_{t-1}} R_{a_t}` (`1`-indexed `t`,
 `revised4_arxiv.tex:595-600`, Eq. 5). -/
+@[nolint defsWithUnderscore]
 def correlatedHookErrorPrefix [DecidableEq ι] (seq : PauliSeq ι) (t : ℕ) (R : PauliLabel) :
     (ι → ZMod 2) × (ι → ZMod 2) :=
   seqPair (seq.take (t - 1)) +
@@ -880,6 +914,7 @@ theorem correlatedHookErrorPrefix_def [DecidableEq ι] (seq : PauliSeq ι) (t : 
 
 /-- Effective number of data-ancilla interactions `Q = ∑_g (n_X + 2 n_Y + n_Z)`
 (`revised4_arxiv.tex:1922-1925`). -/
+@[nolint defsWithUnderscore]
 def effectiveInteractionCount {r : Type*} [Fintype r] (seqs : r → PauliSeq ι) : ℕ :=
   ∑ i : r, ((seqs i).map fun qp ↦ match qp.2 with | .X => 1 | .Z => 1 | .Y => 2).sum
 

@@ -27,9 +27,9 @@ using Jordan based long short-term memory networks* (`arXiv:2502.04518`), strict
 - **Ky Fan metric `ρ_μ` and `μ`-equivalence (`main.tex:156–167`)**:
   `isMuEquiv_iff_ae_eq`, `rhoMu_eq_kyFanEDist_toReal`, `rhoMu_eq_zero_of_isMuEquiv`,
   `rhoMu_eq_zero_iff_isMuEquiv`.
-- **Theorem 2.8 (`\label{theorem:ffnn_theorem}`, `main.tex:169–172`)**:
+- **Theorem 2.8 (`main.tex:169–172`)**:
   `theorem_ffnn_compact_general`, `theorem_ffnn_measure_general`, `theorem_ffnn`.
-- **Corollary 2.9 (`\label{corollary:ffnn_corollary}`, `main.tex:174–177`)**:
+- **Corollary 2.9 (`main.tex:174–177`)**:
   `corollary_ffnn_compact_general`, `corollary_ffnn_measure_general`, `corollary_ffnn`.
 -/
 
@@ -312,7 +312,7 @@ theorem theorem_ffnn_measure_general {n : ℕ} {a b : ℝ} (hab : a < b) {σ : �
   have hlt := (ENNReal.toReal_lt_toReal (kyFanEDist_ne_top μ u g) ENNReal.ofReal_ne_top).mpr hky
   rwa [ENNReal.toReal_ofReal hε.le] at hlt
 
-/-- **Theorem 2.8 (`\label{theorem:ffnn_theorem}`, `main.tex:169–172`)**: for any `[0, 1]`-valued
+/-- **Theorem 2.8 (`main.tex:169–172`)**: for any `[0, 1]`-valued
 activation function `σ`, any dimension `n`, and any probability measure `μ` on `(ℝ^n, B^n)`,
 `Σ^n(σ)` is uniformly dense on compact domains in `C^n` and `ρ_μ`-dense in `M^n`. -/
 theorem theorem_ffnn {n : ℕ} {σ : ℝ → ℝ} (hσ : IsUnitActivationFunction σ)
@@ -384,7 +384,7 @@ theorem corollary_ffnn_measure_general {m n : ℕ} {a b : ℝ} (hab : a < b) {σ
   have hlt := (ENNReal.toReal_lt_toReal hsum_ne_top ENNReal.ofReal_ne_top).mpr hky
   rwa [ENNReal.toReal_ofReal hε.le] at hlt
 
-/-- **Corollary 2.9 (`\label{corollary:ffnn_corollary}`, `main.tex:174–177`)**: Theorem 2.8
+/-- **Corollary 2.9 (`main.tex:174–177`)**: Theorem 2.8
 extends to vector-valued functions `C^{m, n}` and `M^{m, n}` via `Σ^{m, n}(σ)`, with the measure
 metric replaced by `ρ_μ^n(f, g) = ∑_{l=1}^n ρ_μ(f_l, g_l)`. -/
 theorem corollary_ffnn {m n : ℕ} {σ : ℝ → ℝ} (hσ : IsUnitActivationFunction σ)

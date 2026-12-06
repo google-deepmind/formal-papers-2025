@@ -64,17 +64,17 @@ Javad Lavaei, *On the Sharp Input-Output Analysis of Nonlinear Systems under Adv
 ## Source correspondence
 
 In `example_paper.tex` (`arXiv:2505.11688v3`):
-- `Assumption \ref{basis}`, `\eqref{basislipschitz}`, `\eqref{basisexcite}`, `\eqref{Lphi}`:
+- `Assumption 2.4`, `Eq. (9)`, `Eq. (10)`, `Eq. (37)`:
   `IsExcitingBasis`, `isExcitingBasis_iff`, `IsExcitingBasis.basisMap_zero`,
   `IsExcitingBasis.abs_φ_le`, `IsExcitingBasis.norm_basisMap_sub_le`,
   `IsExcitingBasis.norm_basisMap_le`, `IsExcitingBasis.measurable_basisMap_inputWindow`.
-- `Theorem \ref{main}` (definition of `ν`): `conditionRatio`, `conditionRatio_def`,
+- `Theorem 3.1` (definition of `ν`): `conditionRatio`, `conditionRatio_def`,
   `conditionRatio_pos`.
-- `Assumption \ref{subinputs}`, `Definition \ref{subgvec}`: `HasNormSubgaussianInputs`,
+- `Assumption 2.5`, `Definition B.4`: `HasNormSubgaussianInputs`,
   `HasDirSubgaussianInputs`, `HasDirSubgaussianInputs.to_hasNormSubgaussianInputs`,
   `HasNormSubgaussianInputs.to_hasDirSubgaussianInputs`,
   `hasDirSubgaussianInputs_iff_hasNormSubgaussianInputs_fin_one`.
-- `Assumption \ref{subattacks}`: `ioSigmaAlgebra`, `ioTrimmedFiltration`,
+- `Assumption 2.6`: `ioSigmaAlgebra`, `ioTrimmedFiltration`,
   `HasNormSubgaussianDisturbances`, `HasDirSubgaussianDisturbances`,
   `HasDirSubgaussianDisturbances.to_hasNormSubgaussianDisturbances`,
   `HasNormSubgaussianDisturbances.to_hasDirSubgaussianDisturbances`,

@@ -785,6 +785,7 @@ private lemma integral_sub_one (a b : ℝ) :
 /-- Nonlinear square benchmark ODE field $(t, x, p) \mapsto ((t - 1)^2 p_0,\; p_1 + x_0^2)$ on
 $\mathbb{R} \times \mathbb{R}^2 \times \mathbb{R}^2$ exhibiting an interior multiplicity-2
 parameter-Jacobian zero at $t = 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkFieldK
     (z : ℝ × EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
@@ -904,6 +905,7 @@ theorem thetaK_benchmarkFieldK : thetaK benchmarkFieldK Set.univ 0 2 0 = {0, 1, 
   rw [thetaK_def]; exact partition_benchmarkFieldK_spec.2.1
 
 /-- Explicit nontrivial perturbation family $p_c(t) = (0, c(t - 1)^2)$ for `benchmarkFieldK`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkParamK (c : ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![0, c * (t - 1) ^ 2]
 
@@ -1060,6 +1062,7 @@ theorem isLocallyIdentifiable_benchmarkFieldK :
 /-- Strictly rectangular nonlinear benchmark ODE field $(t, x, p) \mapsto ((t - 1) p_0,\; x_0^2)$
 on $\mathbb{R} \times \mathbb{R}^2 \times \mathbb{R}^1$ (`l = 1 < n = 2`) with an interior
 second-order Gram determinant zero at $t = 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkFieldH
     (z : ℝ × EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 1)) :
     EuclideanSpace ℝ (Fin 2) :=
@@ -1156,6 +1159,7 @@ theorem thetaH_benchmarkFieldH : thetaH benchmarkFieldH Set.univ 0 2 0 = {0, 1, 
   rw [thetaH_def]; exact partition_benchmarkFieldH_spec.2.1
 
 /-- Explicit constant perturbation family $p_c(t) = (c)$ for `benchmarkFieldH`. -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkParamH (c : ℝ) (_ : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 ![c]
 

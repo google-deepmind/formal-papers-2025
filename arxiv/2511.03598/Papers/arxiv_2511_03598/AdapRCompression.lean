@@ -56,6 +56,7 @@ open scoped Kronecker Matrix.Norms.Frobenius InnerProductSpace
 section AdapRPostCompression
 
 /-- Single right-to-left SVD truncation step at mode `m + 1` in `Adap-R` post-compression. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressRLStep {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
     (T : TTDecomposition d n r ℝ) (m : ℕ) (hm : m + 1 < d) (τ : ℝ) :
     Σ ρ : ℕ, TTDecomposition d n (updateBondRank r m hm ρ) ℝ :=
@@ -67,6 +68,7 @@ noncomputable def compressRLStep {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) 
   ⟨ρ, updateCorePair T m hm ρ (coreVertUnfold T m (Nat.lt_of_succ_lt hm) * (Uᵀ * Hᵀ)ᵀ) Uᵀ⟩
 
 /-- Right-to-left SVD post-compression recursion for Remark 3.2 (`Adap-R`). -/
+@[nolint defsWithUnderscore]
 noncomputable def compressRLAux {d : ℕ} (n : Fin d → ℕ) (τ : ℝ) :
     (s : ℕ) → (hs : s ≤ d) → (r : Fin (d + 1) → ℕ) → TTDecomposition d n r ℝ →
       Σ r' : Fin (d + 1) → ℕ, TTDecomposition d n r' ℝ
@@ -135,6 +137,7 @@ private lemma compressRLAux_spec {d : ℕ} (n : Fin d → ℕ) (τ : ℝ) :
     · rw [updateBondRank_of_ne r m hm step.1 ⟨hjm, rfl⟩]
 
 /-- Output bond-rank profile of right-to-left SVD post-compression (`Remark 3.2`) on `T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressRLFromLeftOrthRank {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
     (T : TTDecomposition d n r ℝ) (τ : ℝ) : Fin (d + 1) → ℕ :=
   (compressRLAux n τ d le_rfl r T).1
@@ -142,6 +145,7 @@ noncomputable def compressRLFromLeftOrthRank {d : ℕ} {n : Fin d → ℕ} {r : 
 /-- **Right-to-Left SVD Post-Compression (`Remark 3.2`, `Adap-R` second pass)**:
 sweeps `m = d - 2` down to `0` on an already left-orthogonal TT tensor using `Matrix.truncSvdTol τ`
 to remove residual rank redundancy. -/
+@[nolint defsWithUnderscore]
 noncomputable def compressRLFromLeftOrth {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
     (T : TTDecomposition d n r ℝ) (τ : ℝ) :
     TTDecomposition d n (compressRLFromLeftOrthRank T τ) ℝ :=
@@ -895,13 +899,15 @@ variable {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
 
 /-- Output bond-rank profile of `Adap-R` (`ttRoundingRandOrthKRPAdaptive` followed by
 right-to-left SVD post-compression at threshold `τ = ttRoundingThreshold nrmx ε d`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingAdapRProfile : Fin (d + 1) → ℕ :=
   compressRLFromLeftOrthRank
     (ttRoundingRandOrthKRPAdaptive T nrmx ε f_init f_inc Ω_init Ω_stream)
     (ttRoundingThreshold nrmx ε d)
 
-/-- **`Adap-R` (`\label{rem:rounding_pass}`, `main.tex:387-391, 539, 567`)**:
+/-- **`Adap-R` (Remark 3.2, `main.tex:387-391, 539, 567`)**:
 Algorithm 6 followed by right-to-left SVD post-compression on the left-orthogonal cores. -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingAdapR :
     TTDecomposition d n (ttRoundingAdapRProfile T nrmx ε f_init f_inc Ω_init Ω_stream) ℝ :=
   compressRLFromLeftOrth
@@ -945,8 +951,8 @@ theorem ttRoundingAdapR_rank_le_adap (j : Fin (d + 1)) :
       ttRoundingRandOrthKRPAdaptiveProfile T nrmx ε f_init f_inc Ω_init Ω_stream j :=
   compressRLFromLeftOrthRank_le _ _ j
 
-/-- **Full `Adap-R` Relative Accuracy Bound (`\label{rem:rounding_pass}`,
-`main.tex:387-391, 567`)**: combining Algorithm 6 with right-to-left SVD post-compression at
+/-- **Full `Adap-R` Relative Accuracy Bound (Remark 3.2, `main.tex:387-391, 567`)**:
+combining Algorithm 6 with right-to-left SVD post-compression at
 threshold `τ = ε * nrmx / √(d - 1)` yields
 `‖T.eval - (ttRoundingAdapR ...).eval‖_F ≤ (√ζ + √(maxCoreRank d r_adap)) * (ε * nrmx)`
 whenever each Algorithm 6 mode satisfies the exact or `ζ`-accurate stopping criterion. -/
@@ -1018,6 +1024,7 @@ section CompressionRatio
 
 /-- Storage compression ratio `(storageCount d n r : ℝ) / (storageCount d n r_comp : ℝ)`
 (`main.tex:552, 563`). -/
+@[nolint defsWithUnderscore]
 noncomputable def compressionRatio (d : ℕ) (n : Fin d → ℕ) (r r_comp : Fin (d + 1) → ℕ) : ℝ :=
   (storageCount d n r : ℝ) / (storageCount d n r_comp : ℝ)
 

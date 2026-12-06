@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2510_12723.EInP
 # Recursions and Algebraic Expansions of `E^+` in `E`, `H`, and `P`
 
 Formalizes Sections 4.1 and 4.2 (`psymTM_draft7.tex`, lines 886-965) of `arXiv:2510.12723v1`
-inside `namespace Papers.«arxiv-2510.12723»` under standard Lean axioms:
+inside `namespace Papers.arxiv_2510_12723` under standard Lean axioms:
 
 - `wbtPairSplit`: greedy identical-pair bijection
   `WBT d ≃ Σ k : {k : ℕ // 2 * k ≤ d}, WBT k.1 × SBT (d - 2 * k.1)` preserving monomial weights
@@ -356,7 +356,7 @@ theorem wbtPairSplit_empty_fst_iff (d : ℕ) (T : WBT d) :
 
 theorem wbtPairSplit_pos_fst_iff (d : ℕ) (T : WBT d) :
     0 < (wbtPairSplit d T).1.1 ↔ ¬ T.IsStrict := by
-  rw [Nat.pos_iff_ne_zero, ne_eq, wbtPairSplit_empty_fst_iff]
+  rw [Nat.pos_iff_ne_zero, ne_eq, wbtPairSplit_empty_fst_iff d T]
 
 theorem wbtPairSplit_symm_isStrict_iff (d : ℕ)
     (p : Σ k : {k : ℕ // 2 * k ≤ d}, WBT k.1 × SBT (d - 2 * k.1)) :

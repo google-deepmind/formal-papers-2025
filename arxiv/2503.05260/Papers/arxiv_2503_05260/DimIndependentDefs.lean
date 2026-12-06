@@ -67,7 +67,7 @@ structure DimIndepState where
 namespace DimIndepState
 
 /-- Initial empty state at `t = 0`. -/
-@[expose] def empty : DimIndepState :=
+@[expose, nolint defsWithUnderscore] def empty : DimIndepState :=
   { av := ∅
     rvLatest := ∅
     repVLatest := fun _ ↦ none
@@ -75,7 +75,7 @@ namespace DimIndepState
     repsV := fun _ ↦ ∅ }
 
 /-- Total number of stored timestamps in a single guess state. -/
-@[expose] def memSize (st : DimIndepState) : ℕ :=
+@[expose, nolint defsWithUnderscore] def memSize (st : DimIndepState) : ℕ :=
   st.av.card + st.rvLatest.card + st.rvFair.card
 
 /-- Cardinality-sum expansion of `DimIndepState.memSize`. -/
@@ -1488,5 +1488,10 @@ theorem runDimIndep_fair_inv {ι : Type*} {d : ℕ → ℕ → ℝ}
       (expireDimIndep n (t + 1) (runDimIndep d col cap n k γ t)).1.av).Nonempty
     · exact runDimIndep_fair_inv_nonempty hself hsymm col cap hcap hn k hγ t ih hEV
     · exact runDimIndep_fair_inv_empty hself hsymm col cap hcap hn k hγ t ih hEV
-
+attribute [nolint defsWithUnderscore] DimIndepState.av DimIndepState.rvLatest
+  DimIndepState.repVLatest DimIndepState.rvFair DimIndepState.repsV DimIndepStepResult.state
+  DimIndepStepResult.psiVal DimIndepStepResult.stepCost cleanupDimIndep expireDimIndep
+  updateDimIndepStep runDimIndep dimIndepPsiAt dimIndepUpdateCostAt totalDimIndepMemory
+  totalDimIndepUpdateCost queryDimIndepSelectExp queryDimIndepSolution queryDimIndepTotalCost
+  DimRelevant dimIndepColorBucket
 end Papers.arxiv_2503_05260

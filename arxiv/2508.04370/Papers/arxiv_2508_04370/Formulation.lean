@@ -64,18 +64,19 @@ and inequality multiplier sign recovery are formalized in
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2508.04370v1`):
-- Section 1.1 (Notation) and Section 2 (`\label{sec:formulation}`): internal boxed primal and dual
-  linear programs (`\label{eq:primal}`, `\label{eq:dual}`), active bound sets $\mathcal{L},
-  \mathcal{U}$, and no-free-variables condition $\mathcal{L} \cup \mathcal{U} = \{1, \dots, n\}$.
-- Section 3 (`\label{eq:big_system}`) and Subsection 3.1 (Termination): primal–dual objective values
-  $f_p, f_d$ and primal–dual residual vectors $r_1, r_2, r_3, r_4$.
+- Section 1.1 (Notation) and Section 2 (Linear programming formulation, lines 114–147): internal
+  boxed primal and dual linear programs (Equations (1)–(2)), active bound sets
+  $\mathcal{L}, \mathcal{U}$, and no-free-variables condition $\mathcal{L} \cup \mathcal{U} =
+  \{1, \dots, n\}$.
+- Section 3 (Equation (5), lines 166–197) and Subsection 3.1 (Termination, lines 244–260):
+  primal–dual objective values $f_p, f_d$ and primal–dual residual vectors $r_1, r_2, r_3, r_4$.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04370
 
@@ -86,11 +87,12 @@ open scoped Matrix
 section InternalLP
 
 /-- Primal objective value $c^\top x$ of an internal linear program. -/
+@[nolint defsWithUnderscore]
 def primalObj {n : Type*} [Fintype n] (c x : n → ℝ) : ℝ :=
   c ⬝ᵥ x
 
 lemma primalObj_def {n : Type*} [Fintype n] (c x : n → ℝ) :
-    primalObj c x = c ⬝ᵥ x := rfl
+    primalObj c x = c ⬝ᵥ x := by rfl
 
 @[simp, grind =]
 lemma primalObj_zero_right {n : Type*} [Fintype n] (c : n → ℝ) :
@@ -123,13 +125,14 @@ lemma primalObj_smul_left {n : Type*} [Fintype n] (a : ℝ) (c x : n → ℝ) :
   smul_dotProduct a c x
 
 /-- Dual objective value $b^\top y + l^\top z^l - u^\top z^u$ of an internal boxed LP. -/
+@[nolint defsWithUnderscore]
 def dualObj {m n : Type*} [Fintype m] [Fintype n]
     (b : m → ℝ) (l u : n → ℝ) (y : m → ℝ) (zl zu : n → ℝ) : ℝ :=
   b ⬝ᵥ y + l ⬝ᵥ zl - u ⬝ᵥ zu
 
 lemma dualObj_def {m n : Type*} [Fintype m] [Fintype n]
     (b : m → ℝ) (l u : n → ℝ) (y : m → ℝ) (zl zu : n → ℝ) :
-    dualObj b l u y zl zu = b ⬝ᵥ y + l ⬝ᵥ zl - u ⬝ᵥ zu := rfl
+    dualObj b l u y zl zu = b ⬝ᵥ y + l ⬝ᵥ zl - u ⬝ᵥ zu := by rfl
 
 @[simp, grind =]
 lemma dualObj_zero_vars {m n : Type*} [Fintype m] [Fintype n]
@@ -159,55 +162,60 @@ lemma dualObj_smul_vars {m n : Type*} [Fintype m] [Fintype n]
   ring
 
 /-- Equality-constraint residual $r_1 = b - A x$. -/
+@[nolint defsWithUnderscore]
 def primalEqRes {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (x : n → ℝ) : m → ℝ :=
   b - A *ᵥ x
 
 lemma primalEqRes_def {m n : Type*} [Fintype n] (A : Matrix m n ℝ) (b : m → ℝ) (x : n → ℝ) :
-    primalEqRes A b x = b - A *ᵥ x := rfl
+    primalEqRes A b x = b - A *ᵥ x := by rfl
 
 @[simp, grind =]
 lemma primalEqRes_apply {m n : Type*} [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (x : n → ℝ) (i : m) :
-    primalEqRes A b x i = b i - (A *ᵥ x) i := rfl
+    primalEqRes A b x i = b i - (A *ᵥ x) i := by rfl
 
 /-- Lower-bound slack residual $r_2 = l - x + x^l$. -/
+@[nolint defsWithUnderscore]
 def lowerBoundRes {n : Type*} (l x xl : n → ℝ) : n → ℝ :=
   l - x + xl
 
 lemma lowerBoundRes_def {n : Type*} (l x xl : n → ℝ) :
-    lowerBoundRes l x xl = l - x + xl := rfl
+    lowerBoundRes l x xl = l - x + xl := by rfl
 
 @[simp, grind =]
 lemma lowerBoundRes_apply {n : Type*} (l x xl : n → ℝ) (j : n) :
-    lowerBoundRes l x xl j = l j - x j + xl j := rfl
+    lowerBoundRes l x xl j = l j - x j + xl j := by rfl
 
 /-- Upper-bound slack residual $r_3 = u - x - x^u$. -/
+@[nolint defsWithUnderscore]
 def upperBoundRes {n : Type*} (u x xu : n → ℝ) : n → ℝ :=
   u - x - xu
 
 lemma upperBoundRes_def {n : Type*} (u x xu : n → ℝ) :
-    upperBoundRes u x xu = u - x - xu := rfl
+    upperBoundRes u x xu = u - x - xu := by rfl
 
 @[simp, grind =]
 lemma upperBoundRes_apply {n : Type*} (u x xu : n → ℝ) (j : n) :
-    upperBoundRes u x xu j = u j - x j - xu j := rfl
+    upperBoundRes u x xu j = u j - x j - xu j := by rfl
 
 /-- Dual feasibility residual $r_4 = c - A^\top y - z^l + z^u$. -/
+@[nolint defsWithUnderscore]
 def dualRes {m n : Type*} [Fintype m]
     (A : Matrix m n ℝ) (c : n → ℝ) (y : m → ℝ) (zl zu : n → ℝ) : n → ℝ :=
   c - Aᵀ *ᵥ y - zl + zu
 
 lemma dualRes_def {m n : Type*} [Fintype m]
     (A : Matrix m n ℝ) (c : n → ℝ) (y : m → ℝ) (zl zu : n → ℝ) :
-    dualRes A c y zl zu = c - Aᵀ *ᵥ y - zl + zu := rfl
+    dualRes A c y zl zu = c - Aᵀ *ᵥ y - zl + zu := by rfl
 
 @[simp, grind =]
 lemma dualRes_apply {m n : Type*} [Fintype m]
     (A : Matrix m n ℝ) (c : n → ℝ) (y : m → ℝ) (zl zu : n → ℝ) (j : n) :
-    dualRes A c y zl zu j = c j - (Aᵀ *ᵥ y) j - zl j + zu j := rfl
+    dualRes A c y zl zu j = c j - (Aᵀ *ᵥ y) j - zl j + zu j := by rfl
 
 /-- Primal feasibility for the internal boxed LP:
 $A x = b$, $x - x^l = l$, $x + x^u = u$, and $x^l, x^u \ge 0$. -/
+@[nolint defsWithUnderscore]
 def IsInternalPrimalFeasible {m n : Type*} [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (l u x xl xu : n → ℝ) : Prop :=
   A *ᵥ x = b ∧ x - xl = l ∧ x + xu = u ∧ (∀ j, 0 ≤ xl j) ∧ (∀ j, 0 ≤ xu j)
@@ -215,9 +223,9 @@ def IsInternalPrimalFeasible {m n : Type*} [Fintype n]
 lemma isInternalPrimalFeasible_def {m n : Type*} [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (l u x xl xu : n → ℝ) :
     IsInternalPrimalFeasible A b l u x xl xu =
-      (A *ᵥ x = b ∧ x - xl = l ∧ x + xu = u ∧ (∀ j, 0 ≤ xl j) ∧ (∀ j, 0 ≤ xu j)) := rfl
+      (A *ᵥ x = b ∧ x - xl = l ∧ x + xu = u ∧ (∀ j, 0 ≤ xl j) ∧ (∀ j, 0 ≤ xu j)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isInternalPrimalFeasible_iff {m n : Type*} [Fintype n]
     {A : Matrix m n ℝ} {b : m → ℝ} {l u x xl xu : n → ℝ} :
     IsInternalPrimalFeasible A b l u x xl xu ↔
@@ -302,6 +310,7 @@ theorem isInternalPrimalFeasible_canonical_iff {m n : Type*} [Fintype n]
 
 /-- Dual feasibility for the internal boxed LP:
 $A^\top y + z^l - z^u = c$ and $z^l, z^u \ge 0$. -/
+@[nolint defsWithUnderscore]
 def IsInternalDualFeasible {m n : Type*} [Fintype m]
     (A : Matrix m n ℝ) (c : n → ℝ) (y : m → ℝ) (zl zu : n → ℝ) : Prop :=
   Aᵀ *ᵥ y + zl - zu = c ∧ (∀ j, 0 ≤ zl j) ∧ (∀ j, 0 ≤ zu j)
@@ -309,9 +318,9 @@ def IsInternalDualFeasible {m n : Type*} [Fintype m]
 lemma isInternalDualFeasible_def {m n : Type*} [Fintype m]
     (A : Matrix m n ℝ) (c : n → ℝ) (y : m → ℝ) (zl zu : n → ℝ) :
     IsInternalDualFeasible A c y zl zu =
-      (Aᵀ *ᵥ y + zl - zu = c ∧ (∀ j, 0 ≤ zl j) ∧ (∀ j, 0 ≤ zu j)) := rfl
+      (Aᵀ *ᵥ y + zl - zu = c ∧ (∀ j, 0 ≤ zl j) ∧ (∀ j, 0 ≤ zu j)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isInternalDualFeasible_iff {m n : Type*} [Fintype m]
     {A : Matrix m n ℝ} {c : n → ℝ} {y : m → ℝ} {zl zu : n → ℝ} :
     IsInternalDualFeasible A c y zl zu ↔
@@ -343,6 +352,7 @@ theorem IsInternalDualFeasible.zu_nonneg {m n : Type*} [Fintype m]
   h.2.2 j
 
 /-- Primal optimality for the internal boxed LP. -/
+@[nolint defsWithUnderscore]
 def IsInternalPrimalOptimal {m n : Type*} [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (c l u x xl xu : n → ℝ) : Prop :=
   IsInternalPrimalFeasible A b l u x xl xu ∧
@@ -354,9 +364,9 @@ lemma isInternalPrimalOptimal_def {m n : Type*} [Fintype n]
     IsInternalPrimalOptimal A b c l u x xl xu =
       (IsInternalPrimalFeasible A b l u x xl xu ∧
         ∀ x' xl' xu', IsInternalPrimalFeasible A b l u x' xl' xu' →
-          primalObj c x ≤ primalObj c x') := rfl
+          primalObj c x ≤ primalObj c x') := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isInternalPrimalOptimal_iff {m n : Type*} [Fintype n]
     {A : Matrix m n ℝ} {b : m → ℝ} {c l u x xl xu : n → ℝ} :
     IsInternalPrimalOptimal A b c l u x xl xu ↔
@@ -380,6 +390,7 @@ theorem IsInternalPrimalOptimal.le {m n : Type*} [Fintype n]
   h.2 x' xl' xu' h'
 
 /-- Dual optimality for the internal boxed LP. -/
+@[nolint defsWithUnderscore]
 def IsInternalDualOptimal {m n : Type*} [Fintype m] [Fintype n]
     (A : Matrix m n ℝ) (b : m → ℝ) (c l u : n → ℝ) (y : m → ℝ) (zl zu : n → ℝ) : Prop :=
   IsInternalDualFeasible A c y zl zu ∧
@@ -391,9 +402,9 @@ lemma isInternalDualOptimal_def {m n : Type*} [Fintype m] [Fintype n]
     IsInternalDualOptimal A b c l u y zl zu =
       (IsInternalDualFeasible A c y zl zu ∧
         ∀ y' zl' zu', IsInternalDualFeasible A c y' zl' zu' →
-          dualObj b l u y' zl' zu' ≤ dualObj b l u y zl zu) := rfl
+          dualObj b l u y' zl' zu' ≤ dualObj b l u y zl zu) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isInternalDualOptimal_iff {m n : Type*} [Fintype m] [Fintype n]
     {A : Matrix m n ℝ} {b : m → ℝ} {c l u : n → ℝ} {y : m → ℝ} {zl zu : n → ℝ} :
     IsInternalDualOptimal A b c l u y zl zu ↔
@@ -546,12 +557,13 @@ section ActiveBounds
 
 /-- Active lower-bound index set $\mathcal{L} = \{j : l_j \neq -\infty\}$ for extended lower bounds
 `lExt : n → WithBot ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lowerActiveSet {n : Type*} [Fintype n] (lExt : n → WithBot ℝ) : Finset n :=
   @Finset.filter n (fun j ↦ lExt j ≠ ⊥) (Classical.decPred _) Finset.univ
 
 lemma lowerActiveSet_def {n : Type*} [Fintype n] (lExt : n → WithBot ℝ) :
     lowerActiveSet lExt =
-      @Finset.filter n (fun j ↦ lExt j ≠ ⊥) (Classical.decPred _) Finset.univ := rfl
+      @Finset.filter n (fun j ↦ lExt j ≠ ⊥) (Classical.decPred _) Finset.univ := by rfl
 
 @[simp, grind =]
 lemma mem_lowerActiveSet_iff {n : Type*} [Fintype n] {lExt : n → WithBot ℝ} {j : n} :
@@ -576,12 +588,13 @@ lemma lowerActiveSet_const_bot {n : Type*} [Fintype n] :
 
 /-- Active upper-bound index set $\mathcal{U} = \{j : u_j \neq +\infty\}$ for extended upper bounds
 `uExt : n → WithTop ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def upperActiveSet {n : Type*} [Fintype n] (uExt : n → WithTop ℝ) : Finset n :=
   @Finset.filter n (fun j ↦ uExt j ≠ ⊤) (Classical.decPred _) Finset.univ
 
 lemma upperActiveSet_def {n : Type*} [Fintype n] (uExt : n → WithTop ℝ) :
     upperActiveSet uExt =
-      @Finset.filter n (fun j ↦ uExt j ≠ ⊤) (Classical.decPred _) Finset.univ := rfl
+      @Finset.filter n (fun j ↦ uExt j ≠ ⊤) (Classical.decPred _) Finset.univ := by rfl
 
 @[simp, grind =]
 lemma mem_upperActiveSet_iff {n : Type*} [Fintype n] {uExt : n → WithTop ℝ} {j : n} :
@@ -606,11 +619,12 @@ lemma upperActiveSet_const_top {n : Type*} [Fintype n] :
 
 /-- No-free-variables condition $\mathcal{L} \cup \mathcal{U} = \mathrm{univ}$, requiring every
 variable to possess at least one finite bound. -/
+@[nolint defsWithUnderscore]
 def HasNoFreeVars {n : Type*} [Fintype n] [DecidableEq n] (L U : Finset n) : Prop :=
   L ∪ U = Finset.univ
 
 lemma hasNoFreeVars_def {n : Type*} [Fintype n] [DecidableEq n] (L U : Finset n) :
-    HasNoFreeVars L U = (L ∪ U = Finset.univ) := rfl
+    HasNoFreeVars L U = (L ∪ U = Finset.univ) := by rfl
 
 @[simp, grind =]
 lemma hasNoFreeVars_iff {n : Type*} [Fintype n] [DecidableEq n] {L U : Finset n} :
@@ -639,6 +653,7 @@ theorem card_pos_of_hasNoFreeVars {n : Type*} [Fintype n] [DecidableEq n] [Nonem
 
 /-- Active-bound primal feasibility enforcing $A x = b$, lower-bound slack relations on
 $j \in \mathcal{L}$, and upper-bound slack relations on $j \in \mathcal{U}$. -/
+@[nolint defsWithUnderscore]
 def IsActivePrimalFeasible {m n : Type*} [Fintype n]
     (L U : Finset n) (A : Matrix m n ℝ) (b : m → ℝ) (l u x xl xu : n → ℝ) : Prop :=
   A *ᵥ x = b ∧
@@ -650,9 +665,9 @@ lemma isActivePrimalFeasible_def {m n : Type*} [Fintype n]
     IsActivePrimalFeasible L U A b l u x xl xu =
       (A *ᵥ x = b ∧
         (∀ j ∈ L, x j - xl j = l j ∧ 0 ≤ xl j) ∧
-        (∀ j ∈ U, x j + xu j = u j ∧ 0 ≤ xu j)) := rfl
+        (∀ j ∈ U, x j + xu j = u j ∧ 0 ≤ xu j)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isActivePrimalFeasible_iff {m n : Type*} [Fintype n]
     {L U : Finset n} {A : Matrix m n ℝ} {b : m → ℝ} {l u x xl xu : n → ℝ} :
     IsActivePrimalFeasible L U A b l u x xl xu ↔
@@ -715,6 +730,7 @@ theorem IsActivePrimalFeasible.le_upper {m n : Type*} [Fintype n]
 /-- Active-bound dual feasibility enforcing $A^\top y + z^l - z^u = c$, $z^l, z^u \ge 0$, and
 vanishing dual multipliers $z^l_j = 0$ for $j \notin \mathcal{L}$ and $z^u_j = 0$ for
 $j \notin \mathcal{U}$. -/
+@[nolint defsWithUnderscore]
 def IsActiveDualFeasible {m n : Type*} [Fintype m]
     (L U : Finset n) (A : Matrix m n ℝ) (c : n → ℝ) (y : m → ℝ) (zl zu : n → ℝ) : Prop :=
   Aᵀ *ᵥ y + zl - zu = c ∧
@@ -726,9 +742,9 @@ lemma isActiveDualFeasible_def {m n : Type*} [Fintype m]
     IsActiveDualFeasible L U A c y zl zu =
       (Aᵀ *ᵥ y + zl - zu = c ∧
         (∀ j, 0 ≤ zl j) ∧ (∀ j, 0 ≤ zu j) ∧
-        (∀ j, j ∉ L → zl j = 0) ∧ (∀ j, j ∉ U → zu j = 0)) := rfl
+        (∀ j, j ∉ L → zl j = 0) ∧ (∀ j, j ∉ U → zu j = 0)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isActiveDualFeasible_iff {m n : Type*} [Fintype m]
     {L U : Finset n} {A : Matrix m n ℝ} {c : n → ℝ} {y : m → ℝ} {zl zu : n → ℝ} :
     IsActiveDualFeasible L U A c y zl zu ↔
@@ -759,6 +775,7 @@ theorem IsActiveDualFeasible.zu_eq_zero_of_notMem {m n : Type*} [Fintype m]
 
 /-- Active-bound dual objective $b^\top y + \sum_{j \in \mathcal{L}} l_j z^l_j
 - \sum_{j \in \mathcal{U}} u_j z^u_j$. -/
+@[nolint defsWithUnderscore]
 def activeDualObj {m n : Type*} [Fintype m]
     (L U : Finset n) (b : m → ℝ) (l u : n → ℝ) (y : m → ℝ) (zl zu : n → ℝ) : ℝ :=
   b ⬝ᵥ y + (∑ j ∈ L, l j * zl j) - (∑ j ∈ U, u j * zu j)
@@ -766,7 +783,7 @@ def activeDualObj {m n : Type*} [Fintype m]
 lemma activeDualObj_def {m n : Type*} [Fintype m]
     (L U : Finset n) (b : m → ℝ) (l u : n → ℝ) (y : m → ℝ) (zl zu : n → ℝ) :
     activeDualObj L U b l u y zl zu =
-      b ⬝ᵥ y + (∑ j ∈ L, l j * zl j) - (∑ j ∈ U, u j * zu j) := rfl
+      b ⬝ᵥ y + (∑ j ∈ L, l j * zl j) - (∑ j ∈ U, u j * zu j) := by rfl
 
 @[simp, grind =]
 lemma activeDualObj_zero_vars {m n : Type*} [Fintype m]
@@ -902,7 +919,7 @@ theorem isActiveDualFeasible_univ_iff {m n : Type*} [Fintype m] [Fintype n]
 @[simp, grind =]
 theorem activeDualObj_univ {m n : Type*} [Fintype m] [Fintype n]
     (b : m → ℝ) (l u : n → ℝ) (y : m → ℝ) (zl zu : n → ℝ) :
-    activeDualObj Finset.univ Finset.univ b l u y zl zu = dualObj b l u y zl zu :=
+    activeDualObj Finset.univ Finset.univ b l u y zl zu = dualObj b l u y zl zu := by
   rfl
 
 /-- Concrete coupled primal–dual witness on `Fin 1 × Fin 2` with strictly proper active sets

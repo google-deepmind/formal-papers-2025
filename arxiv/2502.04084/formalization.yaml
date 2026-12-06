@@ -1,0 +1,57 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv_2502_04084"
+  description: "Lean 4 formalization of \"Modular Units on $X_{1}( p)$ and Quotients of the Cuspidal Group\" (arxiv:2502.04084)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Modular Units on $X_{1}( p)$ and Quotients of the Cuspidal Group"
+    authors:
+      - "Elvira Lupoian"
+    id: "arxiv:2502.04084"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2502.04084"
+    source_category: "arxiv"
+    arxiv: "2502.04084"
+    arxiv_version: "v1"
+    submitted_date: "2025-02-06"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.ModularForm.kubertLang_modularUnit_representation
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "See README.md ## Formalization Notes"
+
+review:
+  status: "agent-reviewed"

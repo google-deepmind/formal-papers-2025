@@ -30,7 +30,7 @@ This module builds on `Papers.arxiv_2508_15677.Segments` to formalize:
    obstruction equivalence.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_15677
 
@@ -103,7 +103,7 @@ theorem mem_segmentVerts_of_mem_segmentEdges {Γ : SerreGraph} {R : Set Γ.V}
     exact ⟨mem_segmentVerts_inr.mpr ⟨p, hp, hs⟩, mem_segmentVerts_inr.mpr ⟨p, hp, ht⟩⟩
 
 /-- Subgraph of `Γ` induced by a vertex subset `V'` and edge subset `E'` closed under endpoints. -/
-def inducedSubgraph (Γ : SerreGraph) (V' : Set Γ.V) (E' : Set Γ.Edge)
+@[expose] def inducedSubgraph (Γ : SerreGraph) (V' : Set Γ.V) (E' : Set Γ.Edge)
     (hVE : ∀ {e : Γ.E}, Γ.edge e ∈ E' → Γ.src e ∈ V' ∧ Γ.tgt e ∈ V') : SerreGraph where
   V := {u : Γ.V // u ∈ V'}
   E := {e : Γ.E // Γ.edge e ∈ E'}
@@ -543,7 +543,7 @@ def IsSegment (Γ : SerreGraph) (R : Set Γ.V) (S : Segment Γ R) : Prop :=
 
 /-- Construct the `Segment Γ R` corresponding to `s : SegmentId Γ R` under a weak segment
 decomposition. -/
-noncomputable def Segment.ofId (Γ : SerreGraph) (R : Set Γ.V)
+@[expose] noncomputable def Segment.ofId (Γ : SerreGraph) (R : Set Γ.V)
     (hweak : HasWeakSegmentDecomposition Γ R) (s : SegmentId Γ R) : Segment Γ R where
   verts := segmentVerts Γ R s
   edges := segmentEdges Γ R s

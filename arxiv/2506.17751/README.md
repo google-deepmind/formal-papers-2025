@@ -1,4 +1,4 @@
-# On differentiation with respect to filters (`arXiv:2506.17751`)
+# On differentiation with respect to filters (`arXiv:2506.17751v1`)
 
 ## Formalization Notes
 
@@ -40,7 +40,6 @@ Three statement discrepancies in the source preprint (in the punctured-filter ba
 
 | Section / Topic | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
-| Umbrella export | `Papers.arxiv_2506_17751` (`Papers/arxiv_2506_17751.lean`) | Re-exports all modules below |
 | Sections 2–3 & Def. 2 (filter derivatives, punctured bases, classical bridge) | `Papers.arxiv_2506_17751.Basic` | `filterDiffQuot`, `HasFilterDerivAt`, `FilterDifferentiableAt`, `filterDeriv`, `FilterContinuousAt`, `puncturedBall`, `isBasis_puncturedBall`, `puncturedFilter`, `puncturedFilter_eq_nhdsNE`, `hasDerivAt_iff_hasFilterDerivAt_puncturedFilter_zero`, `deriv_eq_filterDeriv_puncturedFilter_zero`, `hasDerivAt_iff_tendsto_slope_puncturedFilter` |
 | Section 4 (linearity, product, and quotient rules) | `Papers.arxiv_2506_17751.CalculusRules` | `hasFilterDerivAt_const`, `HasFilterDerivAt.linear_comb`, `filterDeriv_linear_comb`, `HasFilterDerivAt.mul`, `HasFilterDerivAt.mul_of_filterContinuousAt_left`, `FilterDifferentiableAt.mul`, `filterDeriv_mul`, `HasFilterDerivAt.div`, `filterDeriv_div` |
 | Section 4 closing example (`B_{0+}`, `B_{0-}`, and `|x|` at `0`) | `Papers.arxiv_2506_17751.Examples` | `isBasis_Ioo_zero_right`, `rightZeroFilter`, `rightZeroFilter_eq_nhdsGT`, `isBasis_Ioo_zero_left`, `leftZeroFilter`, `leftZeroFilter_eq_nhdsLT`, `hasFilterDerivAt_abs_zero_right`, `filterDeriv_abs_zero_right`, `hasFilterDerivAt_abs_zero_left`, `filterDeriv_abs_zero_left`, `not_filterDifferentiableAt_abs_zero_punctured` |

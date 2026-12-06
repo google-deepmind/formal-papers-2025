@@ -41,7 +41,8 @@ open scoped ENNReal Function NNReal Matrix ProbabilityTheory unitInterval
 /-! ### Conditional Mixture Distributions and Mode-Matched Bi-Fidelity Transfer -/
 
 /-- A weight vector $\pi : \mathrm{Fin}\,K \to \mathbb{R}$ lies in the standard simplex. -/
-@[expose] def IsSimplexWeights {K : ℕ} (π : Fin K → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsSimplexWeights {K : ℕ} (π : Fin K → ℝ) : Prop :=
   π ∈ Set.range (fun t : Convexity.StdSimplex ℝ (Fin K) ↦ (t.weights : Fin K → ℝ))
 /-- Definitional expansion of `IsSimplexWeights`. -/
 theorem isSimplexWeights_def {K : ℕ} (π : Fin K → ℝ) : IsSimplexWeights π =
@@ -78,6 +79,7 @@ theorem isSimplexWeights_binary (π : unitInterval) : IsSimplexWeights ![(π : �
 
 /-- Finite $K$-component mixture density $\sum_k \pi_k f_k(v)$, reusing
 `ProbabilityTheory.mixtureDensity`. -/
+@[nolint defsWithUnderscore]
 abbrev mixtureDensity {K : ℕ} {E : Type*} (π : Fin K → ℝ) (f : Fin K → E → ℝ) (v : E) : ℝ :=
   ProbabilityTheory.mixtureDensity π f v
 /-- Definitional expansion of `mixtureDensity`. -/
@@ -112,7 +114,8 @@ theorem integral_mixtureDensity_eq_one {K : ℕ} {E : Type*} [MeasurableSpace E]
     by rw [integral_mixtureDensity π hf_int]; simp [hf_one, hπ.sum_eq_one]⟩
 
 /-- Measure on $E$ with density `mixtureDensity π f` relative to $\mu$. -/
-@[expose] noncomputable def mixtureMeasure {K : ℕ} {E : Type*} [MeasurableSpace E]
+@[expose, nolint defsWithUnderscore]
+noncomputable def mixtureMeasure {K : ℕ} {E : Type*} [MeasurableSpace E]
     (μ : Measure E) (π : Fin K → ℝ) (f : Fin K → E → ℝ) : Measure E :=
   μ.withDensity fun v ↦ ENNReal.ofReal (mixtureDensity π f v)
 /-- Definitional expansion of `mixtureMeasure`. -/
@@ -151,7 +154,8 @@ theorem mixtureMeasure_preimage_cluster_eq {K : ℕ} {E : Type*} [MeasurableSpac
     ENNReal.toReal_ofReal hπk]
 
 /-- Parametric conditional mixture density $f(v \mid \xi) = \sum_k \pi_k(\xi) f_k(v; \xi)$. -/
-@[expose] def condMixtureDensity {K : ℕ} {Ξ E : Type*} (π : Ξ → Fin K → ℝ)
+@[expose, nolint defsWithUnderscore]
+def condMixtureDensity {K : ℕ} {Ξ E : Type*} (π : Ξ → Fin K → ℝ)
     (f : Fin K → Ξ → E → ℝ) (ξ : Ξ) (v : E) : ℝ := mixtureDensity (π ξ) (fun k ↦ f k ξ) v
 /-- Definitional expansion of `condMixtureDensity`. -/
 theorem condMixtureDensity_def {K : ℕ} {Ξ E : Type*} (π : Ξ → Fin K → ℝ) (f : Fin K → Ξ → E → ℝ)
@@ -173,7 +177,8 @@ theorem integral_condMixtureDensity_eq_one {K : ℕ} {Ξ E : Type*} [MeasurableS
   integral_mixtureDensity_eq_one hπ hf_int hf_one
 
 /-- Parametric conditional mixture measure on $E$ with density `condMixtureDensity π f ξ`. -/
-@[expose] noncomputable def condMixtureMeasure {K : ℕ} {Ξ E : Type*} [MeasurableSpace E]
+@[expose, nolint defsWithUnderscore]
+noncomputable def condMixtureMeasure {K : ℕ} {Ξ E : Type*} [MeasurableSpace E]
     (μ : Measure E) (π : Ξ → Fin K → ℝ) (f : Fin K → Ξ → E → ℝ) (ξ : Ξ) : Measure E :=
   mixtureMeasure μ (π ξ) (fun k ↦ f k ξ)
 /-- Definitional expansion of `condMixtureMeasure`. -/
@@ -190,7 +195,8 @@ theorem isProbabilityMeasure_condMixtureMeasure {K : ℕ} {Ξ E : Type*} [Measur
   isProbabilityMeasure_mixtureMeasure hπ hf_nn hf_int hf_one
 
 /-- Rank-$r$ interpolative combination $\sum_{l=0}^{r-1} c_l b_l \in \mathbb{R}^M$. -/
-@[expose] def stochasticInterpApprox {r M : ℕ} (basis : Fin r → Fin M → ℝ) (c : Fin r → ℝ) :
+@[expose, nolint defsWithUnderscore]
+def stochasticInterpApprox {r M : ℕ} (basis : Fin r → Fin M → ℝ) (c : Fin r → ℝ) :
     Fin M → ℝ := ∑ l, c l • basis l
 /-- Definitional expansion of `stochasticInterpApprox`. -/
 theorem stochasticInterpApprox_def {r M : ℕ} (basis : Fin r → Fin M → ℝ) (c : Fin r → ℝ) :
@@ -257,7 +263,8 @@ theorem modeMatched_highFidelity_eq_of_injective_mulVec {Ξ Ω : Type*} {r K M_L
   rw [hswap, ← hcL, hvL]
 
 /-- Bimodal quadratic QoI: $(x_m - \xi)^2$ in mode $0$ and $(x_m + \xi)^2$ in mode $1$. -/
-@[expose] def bimodalQuadraticQoI {M : ℕ} (x : Fin M → ℝ) (ξ : ℝ) (ω : Fin 2) : Fin M → ℝ :=
+@[expose, nolint defsWithUnderscore]
+def bimodalQuadraticQoI {M : ℕ} (x : Fin M → ℝ) (ξ : ℝ) (ω : Fin 2) : Fin M → ℝ :=
   fun m ↦ if ω = 0 then (x m - ξ) ^ 2 else (x m + ξ) ^ 2
 /-- Definitional expansion of `bimodalQuadraticQoI`. -/
 theorem bimodalQuadraticQoI_def {M : ℕ} (x : Fin M → ℝ) (ξ : ℝ) (ω : Fin 2) :
@@ -304,10 +311,12 @@ theorem exists_bimodal_transfer_failure_of_mismatch :
 /-! ### Basis Mismatch Probability Bounds and Asymptotic Failure -/
 
 /-- Minimum mixture weight $\min_k \pi_k$ for $0 < K$. -/
-@[expose] def minMixtureWeight {K : ℕ} (π : Fin K → ℝ) (hK : 0 < K) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def minMixtureWeight {K : ℕ} (π : Fin K → ℝ) (hK : 0 < K) : ℝ :=
   Finset.univ.inf' (Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hK)) π
 /-- Maximum mixture weight $\max_k \pi_k$ for $0 < K$. -/
-@[expose] def maxMixtureWeight {K : ℕ} (π : Fin K → ℝ) (hK : 0 < K) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def maxMixtureWeight {K : ℕ} (π : Fin K → ℝ) (hK : 0 < K) : ℝ :=
   Finset.univ.sup' (Finset.univ_nonempty_iff.mpr (Fin.pos_iff_nonempty.mp hK)) π
 /-- Definitional expansion of `minMixtureWeight`. -/
 theorem minMixtureWeight_def {K : ℕ} (π : Fin K → ℝ) (hK : 0 < K) : minMixtureWeight π hK =
@@ -366,7 +375,8 @@ theorem minMixtureWeight_le_sum_sq_and_le_maxMixtureWeight {K : ℕ} {π : Fin K
   rw [hπ.sum_eq_one, mul_one] at hlo hhi; exact ⟨hlo, hhi⟩
 
 /-- Event where at least one basis index exhibits a cluster mismatch $\chi_L(i) \neq \chi_H(i)$. -/
-@[expose] def basisMismatchEvent {Ω : Type*} {r K : ℕ} (χL χH : Fin r → Ω → Fin K) : Set Ω :=
+@[expose, nolint defsWithUnderscore]
+def basisMismatchEvent {Ω : Type*} {r K : ℕ} (χL χH : Fin r → Ω → Fin K) : Set Ω :=
   {ω | ∃ i : Fin r, χL i ω ≠ χH i ω}
 /-- Definitional expansion of `basisMismatchEvent`. -/
 theorem basisMismatchEvent_def {Ω : Type*} {r K : ℕ} (χL χH : Fin r → Ω → Fin K) :
@@ -613,7 +623,8 @@ theorem tendsto_uniform_basisMismatch_one {K : ℕ} (hK : 2 ≤ K) :
   have h := tendsto_one_sub_maxMixtureWeight_pow hπ hmax; rwa [maxMixtureWeight_uniform] at h
 
 /-- Discrete probability measure on `Fin K` with point masses $\pi_k$. -/
-@[expose] noncomputable def simplexFinMeasure {K : ℕ} {π : Fin K → ℝ} (hπ : IsSimplexWeights π) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def simplexFinMeasure {K : ℕ} {π : Fin K → ℝ} (hπ : IsSimplexWeights π) :
     Measure (Fin K) :=
   (PMF.ofFintype (fun k ↦ ENNReal.ofReal (π k)) (by
     rw [← ENNReal.ofReal_sum_of_nonneg (fun k _ ↦ hπ.nonneg k), hπ.sum_eq_one,
@@ -638,7 +649,8 @@ private theorem pi_eval_real_singleton {ι : Type*} [Fintype ι] {K : ℕ} {π :
     measureReal_def, simplexFinMeasure_singleton, ENNReal.toReal_ofReal (hπ.nonneg k)]
 
 /-- Canonical product measure on `(Fin r ⊕ Fin r) → Fin K` for $2r$ i.i.d. mode draws. -/
-@[expose] noncomputable def canonicalMismatchMeasure {K : ℕ} {π : Fin K → ℝ}
+@[expose, nolint defsWithUnderscore]
+noncomputable def canonicalMismatchMeasure {K : ℕ} {π : Fin K → ℝ}
     (hπ : IsSimplexWeights π) (r : ℕ) : Measure ((Fin r ⊕ Fin r) → Fin K) :=
   Measure.pi fun _ : Fin r ⊕ Fin r ↦ simplexFinMeasure hπ
 /-- Definitional expansion of `canonicalMismatchMeasure`. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Katherine J. Pearce, Anna Yesypenko, James
    Levitt, Per-Gunnar Martinsson, "Randomized Block Low-Rank Matrix Compression by Tagging",
-   arXiv:2501.05528, https://arxiv.org/abs/2501.05528, DOI: https://doi.org/10.1137/25m175857x.
+   arXiv:2501.05528v2, https://arxiv.org/abs/2501.05528v2, DOI: https://doi.org/10.1137/25m175857x.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Tagging in Uniform BLR Matrix Compression
 
 Formalization of the randomized tagging compression method and its complexity analysis from
-`arXiv:2501.05528` (*"Randomized Rank-Structured Matrix Compression by Tagging"* / *"Randomized
+`arXiv:2501.05528v2` (*"Randomized Rank-Structured Matrix Compression by Tagging"* / *"Randomized
 Block Low-Rank Matrix Compression by Tagging"* by Katherine J. Pearce, Anna Yesypenko, James
 Levitt, and Per-Gunnar Martinsson):
 
@@ -42,11 +42,11 @@ Levitt, and Per-Gunnar Martinsson):
      sum `∑ c, z c • rowBlock (extendedTestMatrix T gen c) q`.
    - Reduction of the projected-tag sketches
      `∑ c, z c • rowBlock (A * extendedTestMatrix T gen c) i` and
-     `∑ c, star (z c) • rowBlock (Aᴴ * extendedTestMatrix T H c) i` to far-field sums over
+     `∑ c, z c • rowBlock (Aᴴ * extendedTestMatrix T H c) i` to far-field sums over
      `q ∈ farField G i` weighted by projected tags `∑ c, T q c * z c`.
    - Orthonormality and orthogonal projection identities for the extracted left and right cluster
-     bases `U_i` and `V_i`, together with exact uniform BLR reconstruction via
-     `taggingBLRFactors`.
+     bases `U_i` and `V_i`, together with exact uniform BLR reconstruction via Algorithm 2
+     (`taggingBLRFactors`, `taggingBLRFactors_spec`, `toMatrix_taggingBLRFactors_eq`).
 3. **Asymptotic complexity counts and exact matvec bound (`taggingTagMatSamples`,
    `taggingGeneratorSamples`, `taggingTestScaleFlops`, `taggingBasisMatvecs`,
    `taggingTotalMatvecs`)**:
@@ -74,6 +74,7 @@ Levitt, and Per-Gunnar Martinsson):
   `Papers.arxiv_2501_05528.tagging_colBasis_proj_mul`,
   `Papers.arxiv_2501_05528.tagging_rowBasis_proj_mul`,
   `Papers.arxiv_2501_05528.taggingBLRFactors`,
+  `Papers.arxiv_2501_05528.taggingBLRFactors_spec`,
   `Papers.arxiv_2501_05528.toMatrix_taggingBLRFactors_eq`.
 - `Papers.arxiv_2501_05528.taggingTagMatSamples`,
   `Papers.arxiv_2501_05528.taggingGeneratorSamples`,
@@ -85,20 +86,20 @@ Levitt, and Per-Gunnar Martinsson):
 
 ## Source correspondence
 
-- `sec_tagging.tex`, Section `\label{sec:tagging}`:
-  - `\label{sec:tagging_overview}`, `\label{eq:extend_test_mat}`: `extendedTestMatrix`,
+- `sec_tagging.tex`, Section 4:
+  - Section 4.1, Eq. (4.6): `extendedTestMatrix`,
     `rowBlock_extendedTestMatrix`.
-  - `\label{eq:tagsubmat}`: `taggingSubmatrix`, `rank_taggingSubmatrix_le`, `taggingNullMatrix`,
+  - Eq. (4.12): `taggingSubmatrix`, `rank_taggingSubmatrix_le`, `taggingNullMatrix`,
     `taggingNullVec`, `taggingNullMatrix_isUnitaryCols`,
     `taggingSubmatrix_mul_taggingNullMatrix_eq_zero`,
     `taggingSubmatrix_mulVec_taggingNullVec_eq_zero`, `taggingNullVec_norm_sq`,
     `exists_unit_taggingVec`.
-  - `\label{eq:projected_tags}` and Algorithm `\label{alg:stepI_tagging}`:
+  - Eq. (4.15) and Algorithm 2:
     `sum_smul_extendedTestMatrix_rowBlock`,
     `sum_smul_extendedTestMatrix_eq_zero_of_mem_closedNeighbors`, `tagging_rowSketch_eq`,
     `tagging_colSketch_eq`, `tagging_colBasis_proj_mul`, `tagging_rowBasis_proj_mul`,
-    `taggingBLRFactors`, `toMatrix_taggingBLRFactors_eq`.
-  - `\label{sec:tagging_complexity}`: `taggingTagMatSamples`, `taggingGeneratorSamples`,
+    `taggingBLRFactors`, `taggingBLRFactors_spec`, `toMatrix_taggingBLRFactors_eq`.
+  - Section 4.2: `taggingTagMatSamples`, `taggingGeneratorSamples`,
     `taggingTestScaleFlops`, `taggingBasisMatvecs`, `taggingTotalMatvecs`,
     `taggingTotalMatvecs_eq`, `taggingBasisMatvecs_lt_paper_claimed`.
 
@@ -108,12 +109,12 @@ Levitt, and Per-Gunnar Martinsson):
   `2 (3^d + 1) r = 2 \cdot 3^d r + 2 r` matrix-vector products and the reconstruction step uses
   `3^d m + k b` matrix-vector products, giving a total of
   `2 \cdot 3^d r + 2 r + 3^d m + k b` matrix-vector products (`taggingTotalMatvecs_eq`). In the
-  combined summary formula and comparison prose at the end of `\label{sec:tagging_complexity}`, the
+  combined summary formula and comparison prose at the end of Section 4.2, the
   basis-construction matvec count `2 (3^d + 1) r` is miswritten as `2 \cdot 3^{d+1} r`, which is
   strictly larger whenever `0 < r` (`taggingBasisMatvecs_lt_paper_claimed`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix ComplexOrder
 
@@ -125,6 +126,7 @@ section ExtendedTestAndNullSpace
 
 /-- The `c`-th block-column slice `Ω_c` of the extended random test matrix `Ω`, whose `i`-th
 block-row of size `m × r` is `T i c • gen i`. -/
+@[nolint defsWithUnderscore]
 def extendedTestMatrix {b m r ℓ : ℕ} {𝕜 : Type*} [Ring 𝕜]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜) (gen : Fin b → Matrix (Fin m) (Fin r) 𝕜) (c : Fin ℓ) :
     Matrix (Fin b × Fin m) (Fin r) 𝕜 :=
@@ -133,14 +135,14 @@ def extendedTestMatrix {b m r ℓ : ℕ} {𝕜 : Type*} [Ring 𝕜]
 /-- Definitional formula for `extendedTestMatrix`. -/
 theorem extendedTestMatrix_def {b m r ℓ : ℕ} {𝕜 : Type*} [Ring 𝕜]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜) (gen : Fin b → Matrix (Fin m) (Fin r) 𝕜) (c : Fin ℓ) :
-    extendedTestMatrix T gen c = Matrix.of fun (i, row) col ↦ T i c * gen i row col := rfl
+    extendedTestMatrix T gen c = Matrix.of fun (i, row) col ↦ T i c * gen i row col := by rfl
 
 /-- Entrywise evaluation of `extendedTestMatrix`. -/
 @[simp, grind =]
 theorem extendedTestMatrix_apply {b m r ℓ : ℕ} {𝕜 : Type*} [Ring 𝕜]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜) (gen : Fin b → Matrix (Fin m) (Fin r) 𝕜) (c : Fin ℓ)
     (i : Fin b) (row : Fin m) (col : Fin r) :
-    extendedTestMatrix T gen c (i, row) col = T i c * gen i row col := rfl
+    extendedTestMatrix T gen c (i, row) col = T i c * gen i row col := by rfl
 
 /-- Block-row evaluation of `extendedTestMatrix`: the `i`-th block-row of `Ω_c` is
 `T i c • gen i`. -/
@@ -154,6 +156,7 @@ theorem rowBlock_extendedTestMatrix {b m r ℓ : ℕ} {𝕜 : Type*} [Ring 𝕜]
 
 /-- The near-field tag submatrix `T^{(i)} = T(𝒩_i, :)` restricting the rows of `T` to the
 closed neighbor set `closedNeighbors G i`. -/
+@[nolint defsWithUnderscore]
 def taggingSubmatrix {b ℓ : ℕ} {𝕜 : Type*}
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜) (i : Fin b) :
@@ -164,7 +167,7 @@ def taggingSubmatrix {b ℓ : ℕ} {𝕜 : Type*}
 theorem taggingSubmatrix_def {b ℓ : ℕ} {𝕜 : Type*}
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜) (i : Fin b) :
-    taggingSubmatrix G T i = T.submatrix Subtype.val id := rfl
+    taggingSubmatrix G T i = T.submatrix Subtype.val id := by rfl
 
 /-- Entrywise evaluation of `taggingSubmatrix`. -/
 @[simp, grind =]
@@ -172,7 +175,7 @@ theorem taggingSubmatrix_apply {b ℓ : ℕ} {𝕜 : Type*}
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜) (i : Fin b)
     (q : ↥(closedNeighbors G i)) (c : Fin ℓ) :
-    taggingSubmatrix G T i q c = T q.1 c := rfl
+    taggingSubmatrix G T i q c = T q.1 c := by rfl
 
 /-- The rank of `taggingSubmatrix G T i` is at most `(closedNeighbors G i).card`. -/
 theorem rank_taggingSubmatrix_le {b ℓ : ℕ} {𝕜 : Type*} [Field 𝕜]
@@ -183,6 +186,7 @@ theorem rank_taggingSubmatrix_le {b ℓ : ℕ} {𝕜 : Type*} [Field 𝕜]
 
 /-- Orthonormal null-space basis matrix of size `ℓ × s` for `taggingSubmatrix G T i` when
 `s ≤ ℓ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def taggingNullMatrix {b ℓ s : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜) (i : Fin b) (hs : s ≤ ℓ) :
@@ -196,10 +200,11 @@ theorem taggingNullMatrix_def {b ℓ s : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜) (i : Fin b) (hs : s ≤ ℓ) :
     taggingNullMatrix G T i hs =
       nullBasis
-        ((taggingSubmatrix G T i).submatrix (closedNeighbors G i).equivFin.symm id) s hs := rfl
+        ((taggingSubmatrix G T i).submatrix (closedNeighbors G i).equivFin.symm id) s hs := by rfl
 
 /-- Unit-norm null-space tagging vector `z^{(i)}` extracted as the first column of
 `taggingNullMatrix` when `0 < s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def taggingNullVec {b ℓ s : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜) (i : Fin b) (hs : s ≤ ℓ) (hs0 : 0 < s) :
@@ -210,7 +215,7 @@ noncomputable def taggingNullVec {b ℓ s : ℕ} {𝕜 : Type*} [RCLike 𝕜]
 theorem taggingNullVec_def {b ℓ s : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜) (i : Fin b) (hs : s ≤ ℓ) (hs0 : 0 < s) :
-    taggingNullVec G T i hs hs0 = fun c ↦ taggingNullMatrix G T i hs c ⟨0, hs0⟩ := rfl
+    taggingNullVec G T i hs hs0 = fun c ↦ taggingNullMatrix G T i hs c ⟨0, hs0⟩ := by rfl
 
 /-- The columns of `taggingNullMatrix G T i hs` are orthonormal. -/
 theorem taggingNullMatrix_isUnitaryCols {b ℓ s : ℕ} {𝕜 : Type*} [RCLike 𝕜]
@@ -388,39 +393,25 @@ theorem tagging_rowSketch_eq {b m n r ℓ : ℕ} {𝕜 : Type*} [CommRing 𝕜]
     rw [sum_tag_mul_eq_zero_of_mem_closedNeighbors G T hz hq, zero_smul]
   rw [hzero, zero_add]
 
-/-- Dual projected-tag column-sketch identity for `Aᴴ * extendedTestMatrix T H c`: when `T` has
-self-adjoint (real) entries (`∀ q c, star (T q c) = T q c`) and
-`taggingSubmatrix G T i *ᵥ z = 0`, the `(star ∘ z)`-weighted linear combination of the `i`-th
-block-rows of `Aᴴ * extendedTestMatrix T H c` reduces to the far-field sum over
-`farField G i`. -/
+/-- Dual projected-tag column-sketch identity for `Aᴴ * extendedTestMatrix T H c`: when
+`taggingSubmatrix G T i *ᵥ z = 0`, the `z`-weighted linear combination of the `i`-th block-rows
+of `Aᴴ * extendedTestMatrix T H c` eliminates all near-field blocks `closedNeighbors G i` and
+reduces to the far-field sum over `farField G i`. -/
 theorem tagging_colSketch_eq {b m n r ℓ : ℕ} {𝕜 : Type*} [CommRing 𝕜] [StarRing 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜)
     (A : Matrix (Fin b × Fin m) (Fin b × Fin n) 𝕜)
     (H : Fin b → Matrix (Fin m) (Fin r) 𝕜)
     {i : Fin b} {z : Fin ℓ → 𝕜}
-    (hT : ∀ q c, star (T q c) = T q c)
     (hz : taggingSubmatrix G T i *ᵥ z = 0) :
-    (∑ c : Fin ℓ, star (z c) • rowBlock (Aᴴ * extendedTestMatrix T H c) i) =
+    (∑ c : Fin ℓ, z c • rowBlock (Aᴴ * extendedTestMatrix T H c) i) =
       ∑ q ∈ farField G i,
-        star (∑ c : Fin ℓ, T q c * z c) • ((blockSubmatrix A q i)ᴴ * H q) := by
-  have hstar_sum : ∀ q : Fin b,
-      star (∑ c : Fin ℓ, T q c * z c) = ∑ c : Fin ℓ, T q c * star (z c) := by
-    intro q
-    rw [star_sum]
-    refine Finset.sum_congr rfl fun c _ ↦ ?_
-    rw [star_mul, hT q c, mul_comm]
-  have hz_star : taggingSubmatrix G T i *ᵥ (fun c ↦ star (z c)) = 0 := by
-    ext q
-    have hq := congrFun hz q
-    simp only [Matrix.mulVec, dotProduct, taggingSubmatrix_apply, Pi.zero_apply] at hq ⊢
-    rw [← hstar_sum q.1, hq]
-    exact star_zero 𝕜
-  rw [tagging_rowSketch_eq G T Aᴴ H hz_star]
+        (∑ c : Fin ℓ, T q c * z c) • ((blockSubmatrix A q i)ᴴ * H q) := by
+  rw [tagging_rowSketch_eq G T Aᴴ H hz]
   refine Finset.sum_congr rfl fun q _ ↦ ?_
-  rw [← hstar_sum q, blockSubmatrix_conjTranspose]
+  rw [blockSubmatrix_conjTranspose]
 
-/-- Real/trivial-star specialization of `tagging_colSketch_eq` where `hT` holds automatically. -/
+/-- Real/trivial-star specialization of `tagging_colSketch_eq` written with `star`. -/
 theorem tagging_colSketch_eq_of_trivialStar {b m n r ℓ : ℕ} {𝕜 : Type*}
     [CommRing 𝕜] [StarRing 𝕜] [TrivialStar 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
@@ -431,8 +422,9 @@ theorem tagging_colSketch_eq_of_trivialStar {b m n r ℓ : ℕ} {𝕜 : Type*}
     (hz : taggingSubmatrix G T i *ᵥ z = 0) :
     (∑ c : Fin ℓ, star (z c) • rowBlock (Aᴴ * extendedTestMatrix T H c) i) =
       ∑ q ∈ farField G i,
-        star (∑ c : Fin ℓ, T q c * z c) • ((blockSubmatrix A q i)ᴴ * H q) :=
-  tagging_colSketch_eq G T A H (fun _ _ ↦ star_trivial _) hz
+        star (∑ c : Fin ℓ, T q c * z c) • ((blockSubmatrix A q i)ᴴ * H q) := by
+  simp only [star_trivial]
+  exact tagging_colSketch_eq G T A H hz
 
 private lemma eq_mul_conjTranspose_mul_of_range_le {m n k : ℕ} {𝕜 : Type*}
     [CommRing 𝕜] [StarRing 𝕜]
@@ -523,7 +515,7 @@ theorem range_tagging_rowSketch_le_iSup {b m n r ℓ : ℕ} {𝕜 : Type*} [Comm
   exact ⟨(∑ c : Fin ℓ, T q c * z c) • (gen q *ᵥ x), rfl⟩
 
 /-- Dual right cluster basis orthonormality and far-field projection identity: if
-`V_i = colBasis (∑ c, star (z c) • rowBlock (Aᴴ * extendedTestMatrix T H c) i) k hkn` spans
+`V_i = colBasis (∑ c, z c • rowBlock (Aᴴ * extendedTestMatrix T H c) i) k hkn` spans
 `(blockSubmatrix A q i)ᴴ` for every `q ∈ farField G i`, then `V_iᴴ * V_i = 1` and
 `blockSubmatrix A q i * V_i * V_iᴴ = blockSubmatrix A q i`. -/
 theorem tagging_rowBasis_proj_mul {b m n r ℓ k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
@@ -536,10 +528,9 @@ theorem tagging_rowBasis_proj_mul {b m n r ℓ k : ℕ} {𝕜 : Type*} [RCLike �
       LinearMap.range (blockSubmatrix A q i)ᴴ.mulVecLin ≤
         LinearMap.range
           (colBasis
-            (∑ c : Fin ℓ,
-              star (z c) • rowBlock (Aᴴ * extendedTestMatrix T H c) i) k hkn).mulVecLin) :
+            (∑ c : Fin ℓ, z c • rowBlock (Aᴴ * extendedTestMatrix T H c) i) k hkn).mulVecLin) :
     let V_i := colBasis
-      (∑ c : Fin ℓ, star (z c) • rowBlock (Aᴴ * extendedTestMatrix T H c) i) k hkn
+      (∑ c : Fin ℓ, z c • rowBlock (Aᴴ * extendedTestMatrix T H c) i) k hkn
     V_iᴴ * V_i = 1 ∧
       ∀ q ∈ farField G i, blockSubmatrix A q i * V_i * V_iᴴ = blockSubmatrix A q i := by
   intro V_i
@@ -550,27 +541,97 @@ theorem tagging_rowBasis_proj_mul {b m n r ℓ k : ℕ} {𝕜 : Type*} [RCLike �
   simpa only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
     using hconj
 
-/-- Uniform BLR factorization assembled from block bases `U, V`, compressed coupling
-`Atilde = (blockDiagMat U)ᴴ * A * blockDiagMat V`, and near-field discrepancy
-`B = discrepancyMatrix G A U V`. -/
-def taggingBLRFactors {b m k : ℕ} {𝕜 : Type*} [CommRing 𝕜] [StarRing 𝕜]
+/-- Sketch-range version of `tagging_rowBasis_proj_mul`: whenever the projected-tag column sketch
+`Z_i = ∑ c, z c • rowBlock (Aᴴ * extendedTestMatrix T H c) i` has rank at most `k` and its
+column space contains the column space of `(blockSubmatrix A q i)ᴴ` for all `q ∈ farField G i`,
+`V_i = colBasis Z_i k hkn` satisfies `V_iᴴ * V_i = 1` and
+`blockSubmatrix A q i * V_i * V_iᴴ = blockSubmatrix A q i`. -/
+theorem tagging_rowBasis_proj_mul_of_sketch_range {b m n r ℓ k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
+    (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
+    (T : Matrix (Fin b) (Fin ℓ) 𝕜)
+    (A : Matrix (Fin b × Fin m) (Fin b × Fin n) 𝕜)
+    (H : Fin b → Matrix (Fin m) (Fin r) 𝕜)
+    (z : Fin ℓ → 𝕜) (i : Fin b)
+    (hk : (∑ c : Fin ℓ, z c • rowBlock (Aᴴ * extendedTestMatrix T H c) i).rank ≤ k)
+    (hkn : k ≤ n)
+    (hspan : ∀ q ∈ farField G i,
+      LinearMap.range (blockSubmatrix A q i)ᴴ.mulVecLin ≤
+        LinearMap.range
+          (∑ c : Fin ℓ, z c • rowBlock (Aᴴ * extendedTestMatrix T H c) i).mulVecLin) :
+    let V_i := colBasis
+      (∑ c : Fin ℓ, z c • rowBlock (Aᴴ * extendedTestMatrix T H c) i) k hkn
+    V_iᴴ * V_i = 1 ∧
+      ∀ q ∈ farField G i, blockSubmatrix A q i * V_i * V_iᴴ = blockSubmatrix A q i := by
+  have hcol := range_mulVecLin_le_colBasis
+    (∑ c : Fin ℓ, z c • rowBlock (Aᴴ * extendedTestMatrix T H c) i) k hk hkn
+  exact tagging_rowBasis_proj_mul G T A H z i hkn fun q hq ↦ (hspan q hq).trans hcol
+
+/-- Uniform BLR factorization produced by the tagging basis-construction algorithm (Algorithm 2):
+for each block `i`, computes `z_i = taggingNullVec G T i hℓ Nat.zero_lt_one`, extracts
+`U_i = colBasis (∑ c, z_i c • rowBlock (A * extendedTestMatrix T gen c) i) k hkm` and
+`V_i = colBasis (∑ c, z_i c • rowBlock (Aᴴ * extendedTestMatrix T H c) i) k hkm`, and couples them
+via `Atilde = (blockDiagMat U)ᴴ * A * blockDiagMat V` and `B = discrepancyMatrix G A U V`. -/
+@[nolint defsWithUnderscore]
+noncomputable def taggingBLRFactors {b m r ℓ k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
-    (U V : Fin b → Matrix (Fin m) (Fin k) 𝕜) :
-    UniformBLRFactors b m k 𝕜 where
-  U := U
-  V := V
-  Atilde := (blockDiagMat U)ᴴ * A * blockDiagMat V
-  B := discrepancyMatrix G A U V
+    (T : Matrix (Fin b) (Fin ℓ) 𝕜)
+    (gen H : Fin b → Matrix (Fin m) (Fin r) 𝕜)
+    (hℓ : 1 ≤ ℓ) (hkm : k ≤ m) :
+    UniformBLRFactors b m k 𝕜 :=
+  let z : Fin b → Fin ℓ → 𝕜 := fun i ↦ taggingNullVec G T i hℓ Nat.zero_lt_one
+  let U : Fin b → Matrix (Fin m) (Fin k) 𝕜 := fun i ↦
+    colBasis (∑ c : Fin ℓ, z i c • rowBlock (A * extendedTestMatrix T gen c) i) k hkm
+  let V : Fin b → Matrix (Fin m) (Fin k) 𝕜 := fun i ↦
+    colBasis (∑ c : Fin ℓ, z i c • rowBlock (Aᴴ * extendedTestMatrix T H c) i) k hkm
+  UniformBLRFactors.mk U V ((blockDiagMat U)ᴴ * A * blockDiagMat V) (discrepancyMatrix G A U V)
 
-private theorem blockSubmatrix_taggingBLRFactors_Atilde {b m k : ℕ} {𝕜 : Type*}
-    [CommRing 𝕜] [StarRing 𝕜]
+/-- Definitional formula for `taggingBLRFactors`. -/
+theorem taggingBLRFactors_def {b m r ℓ k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
+    (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
+    (T : Matrix (Fin b) (Fin ℓ) 𝕜)
+    (gen H : Fin b → Matrix (Fin m) (Fin r) 𝕜)
+    (hℓ : 1 ≤ ℓ) (hkm : k ≤ m) :
+    taggingBLRFactors G A T gen H hℓ hkm =
+      let z : Fin b → Fin ℓ → 𝕜 := fun i ↦ taggingNullVec G T i hℓ Nat.zero_lt_one
+      let U : Fin b → Matrix (Fin m) (Fin k) 𝕜 := fun i ↦
+        colBasis (∑ c : Fin ℓ, z i c • rowBlock (A * extendedTestMatrix T gen c) i) k hkm
+      let V : Fin b → Matrix (Fin m) (Fin k) 𝕜 := fun i ↦
+        colBasis (∑ c : Fin ℓ, z i c • rowBlock (Aᴴ * extendedTestMatrix T H c) i) k hkm
+      UniformBLRFactors.mk U V
+        ((blockDiagMat U)ᴴ * A * blockDiagMat V) (discrepancyMatrix G A U V) := by rfl
+
+@[simp, grind =]
+theorem taggingBLRFactors_U {b m r ℓ k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
+    (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
+    (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
+    (T : Matrix (Fin b) (Fin ℓ) 𝕜)
+    (gen H : Fin b → Matrix (Fin m) (Fin r) 𝕜)
+    (hℓ : 1 ≤ ℓ) (hkm : k ≤ m) (i : Fin b) :
+    (taggingBLRFactors G A T gen H hℓ hkm).U i =
+      colBasis
+        (∑ c : Fin ℓ, taggingNullVec G T i hℓ Nat.zero_lt_one c •
+          rowBlock (A * extendedTestMatrix T gen c) i) k hkm := by rfl
+
+@[simp, grind =]
+theorem taggingBLRFactors_V {b m r ℓ k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
+    (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
+    (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
+    (T : Matrix (Fin b) (Fin ℓ) 𝕜)
+    (gen H : Fin b → Matrix (Fin m) (Fin r) 𝕜)
+    (hℓ : 1 ≤ ℓ) (hkm : k ≤ m) (i : Fin b) :
+    (taggingBLRFactors G A T gen H hℓ hkm).V i =
+      colBasis
+        (∑ c : Fin ℓ, taggingNullVec G T i hℓ Nat.zero_lt_one c •
+          rowBlock (Aᴴ * extendedTestMatrix T H c) i) k hkm := by rfl
+
+private theorem blockSubmatrix_compressed_coupling_tagging {b m k : ℕ} {𝕜 : Type*}
+    [CommRing 𝕜] [StarRing 𝕜]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
     (U V : Fin b → Matrix (Fin m) (Fin k) 𝕜) (i j : Fin b) :
-    blockSubmatrix (taggingBLRFactors G A U V).Atilde i j =
+    blockSubmatrix ((blockDiagMat U)ᴴ * A * blockDiagMat V) i j =
       (U i)ᴴ * blockSubmatrix A i j * V j := by
-  change blockSubmatrix ((blockDiagMat U)ᴴ * A * blockDiagMat V) i j = _
   rw [block_mul_apply ((blockDiagMat U)ᴴ * A) (blockDiagMat V) i j, Fintype.sum_eq_single j]
   · rw [block_mul_apply (blockDiagMat U)ᴴ A i j, Fintype.sum_eq_single i]
     · simp
@@ -579,33 +640,126 @@ private theorem blockSubmatrix_taggingBLRFactors_Atilde {b m k : ℕ} {𝕜 : Ty
   · intro l hl
     rw [blockSubmatrix_blockDiagMat_ne V hl, Matrix.mul_zero]
 
-/-- Exact uniform BLR matrix reconstruction: if `U` and `V` capture the column and row spaces of
-all far-field blocks (`j ∈ farField G i`), then `(taggingBLRFactors G A U V).toMatrix = A`. -/
-theorem toMatrix_taggingBLRFactors_eq {b m k : ℕ} {𝕜 : Type*} [CommRing 𝕜] [StarRing 𝕜]
+/-- Near-field elimination for the internal tagged sketches of `taggingBLRFactors`: whenever
+`(closedNeighbors G i).card < ℓ`, the internal tagging vector `z_i = taggingNullVec ...`
+annihilates `taggingSubmatrix G T i`, so the weighted row and column sketches reduce to pure
+far-field sums over `farField G i`. -/
+theorem taggingBLRFactors_sketches_eq {b m r ℓ : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
-    (U V : Fin b → Matrix (Fin m) (Fin k) 𝕜)
-    (hU : ∀ i, ∀ j ∈ farField G i,
-      U i * (U i)ᴴ * blockSubmatrix A i j = blockSubmatrix A i j)
-    (hV : ∀ i, ∀ j ∈ farField G i,
-      blockSubmatrix A i j * V j * (V j)ᴴ = blockSubmatrix A i j) :
-    (taggingBLRFactors G A U V).toMatrix = A := by
-  apply blockSubmatrix_ext
-  intro i j
-  rw [UniformBLRFactors.blockSubmatrix_toMatrix]
-  change U i * blockSubmatrix (taggingBLRFactors G A U V).Atilde i j * (V j)ᴴ +
-    blockSubmatrix (discrepancyMatrix G A U V) i j = blockSubmatrix A i j
-  rw [blockSubmatrix_taggingBLRFactors_Atilde]
-  by_cases hij : j ∈ closedNeighbors G i
-  · rw [blockSubmatrix_discrepancyMatrix_of_mem G A U V hij]
-    abel
-  · have hfar : j ∈ farField G i := (mem_farField_iff G i j).mpr hij
-    rw [blockSubmatrix_discrepancyMatrix_of_not_mem G A U V hij, add_zero]
-    calc U i * ((U i)ᴴ * blockSubmatrix A i j * V j) * (V j)ᴴ
-        = (U i * (U i)ᴴ * blockSubmatrix A i j) * V j * (V j)ᴴ := by
-          simp only [Matrix.mul_assoc]
-      _ = blockSubmatrix A i j * V j * (V j)ᴴ := by rw [hU i j hfar]
-      _ = blockSubmatrix A i j := hV i j hfar
+    (T : Matrix (Fin b) (Fin ℓ) 𝕜)
+    (gen H : Fin b → Matrix (Fin m) (Fin r) 𝕜)
+    {i : Fin b} (hcard : (closedNeighbors G i).card < ℓ) :
+    let hℓ : 1 ≤ ℓ := Nat.succ_le_of_lt (lt_of_le_of_lt (Nat.zero_le _) hcard)
+    let z_i := taggingNullVec G T i hℓ Nat.zero_lt_one
+    (∑ c : Fin ℓ, z_i c • rowBlock (A * extendedTestMatrix T gen c) i) =
+      ∑ q ∈ farField G i, (∑ c : Fin ℓ, T q c * z_i c) • (blockSubmatrix A i q * gen q) ∧
+    (∑ c : Fin ℓ, z_i c • rowBlock (Aᴴ * extendedTestMatrix T H c) i) =
+      ∑ q ∈ farField G i, (∑ c : Fin ℓ, T q c * z_i c) • ((blockSubmatrix A q i)ᴴ * H q) := by
+  intro hℓ z_i
+  have hrank : (taggingSubmatrix G T i).rank + 1 ≤ ℓ :=
+    Nat.succ_le_of_lt (lt_of_le_of_lt (rank_taggingSubmatrix_le G T i) hcard)
+  have hz : taggingSubmatrix G T i *ᵥ z_i = 0 :=
+    taggingSubmatrix_mulVec_taggingNullVec_eq_zero G T i (s := 1) hrank Nat.zero_lt_one
+  exact ⟨tagging_rowSketch_eq G T A gen hz, tagging_colSketch_eq G T A H hz⟩
+
+/-- Full specification of `taggingBLRFactors`: whenever the tagged row and column sketches have
+rank at most `k` and span the corresponding far-field blocks, `F.toMatrix = A`, every `F.U i` and
+`F.V j` has unitary columns, `(blockDiagMat F.U)ᴴ * blockDiagMat F.U = 1`, and `F.B` vanishes
+identically on all far-field blocks. -/
+theorem taggingBLRFactors_spec {b m r ℓ k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
+    (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
+    (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
+    (T : Matrix (Fin b) (Fin ℓ) 𝕜)
+    (gen H : Fin b → Matrix (Fin m) (Fin r) 𝕜)
+    (hℓ : 1 ≤ ℓ) (hkm : k ≤ m)
+    (hrow_rank : ∀ i,
+      (∑ c : Fin ℓ, taggingNullVec G T i hℓ Nat.zero_lt_one c •
+        rowBlock (A * extendedTestMatrix T gen c) i).rank ≤ k)
+    (hrow_span : ∀ i, ∀ j ∈ farField G i,
+      LinearMap.range (blockSubmatrix A i j).mulVecLin ≤
+        LinearMap.range
+          (∑ c : Fin ℓ, taggingNullVec G T i hℓ Nat.zero_lt_one c •
+            rowBlock (A * extendedTestMatrix T gen c) i).mulVecLin)
+    (hcol_rank : ∀ i,
+      (∑ c : Fin ℓ, taggingNullVec G T i hℓ Nat.zero_lt_one c •
+        rowBlock (Aᴴ * extendedTestMatrix T H c) i).rank ≤ k)
+    (hcol_span : ∀ i, ∀ j ∈ farField G i,
+      LinearMap.range (blockSubmatrix A j i)ᴴ.mulVecLin ≤
+        LinearMap.range
+          (∑ c : Fin ℓ, taggingNullVec G T i hℓ Nat.zero_lt_one c •
+            rowBlock (Aᴴ * extendedTestMatrix T H c) i).mulVecLin) :
+    let F := taggingBLRFactors G A T gen H hℓ hkm
+    F.toMatrix = A ∧
+      (∀ i, (F.U i).IsUnitaryCols) ∧
+      (∀ j, (F.V j).IsUnitaryCols) ∧
+      (blockDiagMat F.U)ᴴ * blockDiagMat F.U = 1 ∧
+      (∀ i j, j ∈ farField G i → blockSubmatrix F.B i j = 0) := by
+  intro F
+  have hUcols : ∀ i, (F.U i).IsUnitaryCols := fun i ↦ colBasis_isUnitaryCols _ k hkm
+  have hVcols : ∀ j, (F.V j).IsUnitaryCols := fun j ↦ colBasis_isUnitaryCols _ k hkm
+  have hUproj : ∀ i j, j ∈ farField G i →
+      F.U i * (F.U i)ᴴ * blockSubmatrix A i j = blockSubmatrix A i j := fun i j hj ↦
+    (tagging_colBasis_proj_mul_of_sketch_range G T A gen
+      (taggingNullVec G T i hℓ Nat.zero_lt_one) i (hrow_rank i) hkm (hrow_span i)).2 j hj
+  have hVproj : ∀ i j, j ∈ farField G i →
+      blockSubmatrix A i j * F.V j * (F.V j)ᴴ = blockSubmatrix A i j := by
+    intro i j hj
+    have hi : i ∈ farField G j := (mem_farField_symm G i j).mp hj
+    exact (tagging_rowBasis_proj_mul_of_sketch_range G T A H
+      (taggingNullVec G T j hℓ Nat.zero_lt_one) j (hcol_rank j) hkm (hcol_span j)).2 i hi
+  have htoMat : F.toMatrix = A := by
+    apply blockSubmatrix_ext
+    intro i j
+    rw [UniformBLRFactors.blockSubmatrix_toMatrix]
+    change F.U i * blockSubmatrix ((blockDiagMat F.U)ᴴ * A * blockDiagMat F.V) i j * (F.V j)ᴴ +
+      blockSubmatrix (discrepancyMatrix G A F.U F.V) i j = blockSubmatrix A i j
+    rw [blockSubmatrix_compressed_coupling_tagging]
+    by_cases hij : j ∈ closedNeighbors G i
+    · rw [blockSubmatrix_discrepancyMatrix_of_mem G A F.U F.V hij]
+      abel
+    · have hfar : j ∈ farField G i := (mem_farField_iff G i j).mpr hij
+      rw [blockSubmatrix_discrepancyMatrix_of_not_mem G A F.U F.V hij, add_zero]
+      calc F.U i * ((F.U i)ᴴ * blockSubmatrix A i j * F.V j) * (F.V j)ᴴ
+          = (F.U i * (F.U i)ᴴ * blockSubmatrix A i j) * F.V j * (F.V j)ᴴ := by
+            simp only [Matrix.mul_assoc]
+        _ = blockSubmatrix A i j * F.V j * (F.V j)ᴴ := by rw [hUproj i j hfar]
+        _ = blockSubmatrix A i j := hVproj i j hfar
+  have hdiagU : (blockDiagMat F.U)ᴴ * blockDiagMat F.U = 1 :=
+    (conjTranspose_blockDiagMat_mul_self_eq_one_iff F.U).mpr fun i ↦
+      Matrix.isUnitaryCols_iff.mp (hUcols i)
+  have hB : ∀ i j, j ∈ farField G i → blockSubmatrix F.B i j = 0 := fun i j hj ↦
+    blockSubmatrix_discrepancyMatrix_of_not_mem G A F.U F.V ((mem_farField_iff G i j).mp hj)
+  exact ⟨htoMat, hUcols, hVcols, hdiagU, hB⟩
+
+/-- **Exact uniform BLR reconstruction from tagging**: whenever the tagged row and column sketches
+have rank at most `k` and span the corresponding far-field blocks,
+`(taggingBLRFactors G A T gen H hℓ hkm).toMatrix = A`. -/
+theorem toMatrix_taggingBLRFactors_eq {b m r ℓ k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
+    (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
+    (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜)
+    (T : Matrix (Fin b) (Fin ℓ) 𝕜)
+    (gen H : Fin b → Matrix (Fin m) (Fin r) 𝕜)
+    (hℓ : 1 ≤ ℓ) (hkm : k ≤ m)
+    (hrow_rank : ∀ i,
+      (∑ c : Fin ℓ, taggingNullVec G T i hℓ Nat.zero_lt_one c •
+        rowBlock (A * extendedTestMatrix T gen c) i).rank ≤ k)
+    (hrow_span : ∀ i, ∀ j ∈ farField G i,
+      LinearMap.range (blockSubmatrix A i j).mulVecLin ≤
+        LinearMap.range
+          (∑ c : Fin ℓ, taggingNullVec G T i hℓ Nat.zero_lt_one c •
+            rowBlock (A * extendedTestMatrix T gen c) i).mulVecLin)
+    (hcol_rank : ∀ i,
+      (∑ c : Fin ℓ, taggingNullVec G T i hℓ Nat.zero_lt_one c •
+        rowBlock (Aᴴ * extendedTestMatrix T H c) i).rank ≤ k)
+    (hcol_span : ∀ i, ∀ j ∈ farField G i,
+      LinearMap.range (blockSubmatrix A j i)ᴴ.mulVecLin ≤
+        LinearMap.range
+          (∑ c : Fin ℓ, taggingNullVec G T i hℓ Nat.zero_lt_one c •
+            rowBlock (Aᴴ * extendedTestMatrix T H c) i).mulVecLin) :
+    (taggingBLRFactors G A T gen H hℓ hkm).toMatrix = A :=
+  (taggingBLRFactors_spec
+    G A T gen H hℓ hkm hrow_rank hrow_span hcol_rank hcol_span).1
 
 end SketchIdentities
 
@@ -615,12 +769,13 @@ section ComplexityAndWitness
 
 /-- Number of scalar random samples `(3^d + 1) * b` required to form the tagging matrix `T` of
 size `b × (3^d + 1)` in `d`-dimensional geometry. -/
+@[nolint defsWithUnderscore]
 def taggingTagMatSamples (d b : ℕ) : ℕ :=
   (3 ^ d + 1) * b
 
 /-- Definitional formula for `taggingTagMatSamples`. -/
 theorem taggingTagMatSamples_def (d b : ℕ) :
-    taggingTagMatSamples d b = (3 ^ d + 1) * b := rfl
+    taggingTagMatSamples d b = (3 ^ d + 1) * b := by rfl
 
 /-- When `N = m * b` with `0 < m`, `taggingTagMatSamples d b = (3^d + 1) * (N / m)`. -/
 theorem taggingTagMatSamples_eq_div {d m b N : ℕ} (hm : 0 < m) (hN : N = m * b) :
@@ -629,39 +784,43 @@ theorem taggingTagMatSamples_eq_div {d m b N : ℕ} (hm : 0 < m) (hN : N = m * b
 
 /-- Number of scalar random samples `2 * N * r` required to draw the per-block generator matrices
 `G_i, H_i ∈ ℝ^{m × r}` (`i = 1, ..., b`, `N = m * b`). -/
+@[nolint defsWithUnderscore]
 def taggingGeneratorSamples (N r : ℕ) : ℕ :=
   2 * N * r
 
 /-- Definitional formula for `taggingGeneratorSamples`. -/
 theorem taggingGeneratorSamples_def (N r : ℕ) :
-    taggingGeneratorSamples N r = 2 * N * r := rfl
+    taggingGeneratorSamples N r = 2 * N * r := by rfl
 
 /-- Floating-point operation count `2 * (3^d + 1) * N * r` for scaling `G_i` and `H_i` by the
 entries of `T` to form the extended test matrices `Ω` and `Ψ`. -/
+@[nolint defsWithUnderscore]
 def taggingTestScaleFlops (d N r : ℕ) : ℕ :=
   2 * (3 ^ d + 1) * N * r
 
 /-- Definitional formula for `taggingTestScaleFlops`. -/
 theorem taggingTestScaleFlops_def (d N r : ℕ) :
-    taggingTestScaleFlops d N r = 2 * (3 ^ d + 1) * N * r := rfl
+    taggingTestScaleFlops d N r = 2 * (3 ^ d + 1) * N * r := by rfl
 
 /-- Number of matrix-vector products `2 * (3^d + 1) * r` with `A` and `A^*` required to form the
 sketches `Y = A * Ω` and `Z = A^* * Ψ`. -/
+@[nolint defsWithUnderscore]
 def taggingBasisMatvecs (d r : ℕ) : ℕ :=
   2 * (3 ^ d + 1) * r
 
 /-- Definitional formula for `taggingBasisMatvecs`. -/
 theorem taggingBasisMatvecs_def (d r : ℕ) :
-    taggingBasisMatvecs d r = 2 * (3 ^ d + 1) * r := rfl
+    taggingBasisMatvecs d r = 2 * (3 ^ d + 1) * r := by rfl
 
 /-- Total number of matrix-vector products `2 * (3^d + 1) * r + (3^d * m + k * b)` for basis
 construction and full uniform BLR reconstruction. -/
+@[nolint defsWithUnderscore]
 def taggingTotalMatvecs (d m r k b : ℕ) : ℕ :=
   2 * (3 ^ d + 1) * r + (3 ^ d * m + k * b)
 
 /-- Definitional formula for `taggingTotalMatvecs`. -/
 theorem taggingTotalMatvecs_def (d m r k b : ℕ) :
-    taggingTotalMatvecs d m r k b = 2 * (3 ^ d + 1) * r + (3 ^ d * m + k * b) := rfl
+    taggingTotalMatvecs d m r k b = 2 * (3 ^ d + 1) * r + (3 ^ d * m + k * b) := by rfl
 
 /-- Expanded total matrix-vector product count:
 `taggingTotalMatvecs d m r k b = 2 * 3 ^ d * r + 2 * r + 3 ^ d * m + k * b`. -/

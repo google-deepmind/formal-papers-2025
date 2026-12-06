@@ -77,6 +77,7 @@ variable {n l : ℕ}
 
 /-- Linearization remainder $G_{\tau,\theta}(\Delta p) = (x(\theta,\{p\}) - x(\theta,\{p_0\})) -
 Y_\tau(\theta)\Psi_{\tau,\theta}(p - p_0)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearizationRemainder : EuclideanSpace ℝ (Fin n) :=
   (cauchySol f D x₀ T p θ - cauchySol f D x₀ T p₀ θ) -
     (fundamentalMatrix f D x₀ T p₀ τ θ).toEuclideanLin

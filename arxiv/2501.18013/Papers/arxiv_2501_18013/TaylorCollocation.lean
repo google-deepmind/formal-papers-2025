@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Burcu Gürbüz, Aytül Gökçe, and Mahmut
    Modanlı, "A comprehensive numerical investigation of a coupled mathematical model of neuronal
-   excitability", arXiv:2501.18013, https://arxiv.org/abs/2501.18013. Original paper copyright
+   excitability", arXiv:2501.18013v1, https://arxiv.org/abs/2501.18013. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Formalization of the truncated Taylor polynomial collocation method and convergence error analysis
 from Section 3 (lines 304–483) of Burcu Gürbüz, Aytül Gökçe, and Mahmut
 Modanlı, *A comprehensive numerical investigation of a coupled mathematical model of neuronal
-excitability* (`arXiv:2501.18013`).
+excitability* (`arXiv:2501.18013v1`).
 
 ## Main declarations
 
@@ -71,7 +71,7 @@ excitability* (`arXiv:2501.18013`).
   `taylorCollocation_paperCorollary2_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators Nat
@@ -84,6 +84,7 @@ section CollocationDefs
 
 /-- Uniform collocation nodes `t_i = d + ((e - d) / N) * i` for `i : Fin (N + 1)`
 (Eq. (12)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def collocationNode (d e : ℝ) (N : ℕ) (i : Fin (N + 1)) : ℝ :=
   d + ((e - d) / (N : ℝ)) * (i : ℝ)
 
@@ -131,6 +132,7 @@ theorem strictMono_collocationNode {d e : ℝ} (hde : d < e) (N : ℕ) :
 
 /-- Truncated degree-`N` polynomial centered at `c`, `u_N(t) = ∑ n : Fin (N + 1), a n * (t - c) ^ n`
 (Eq. (10)). -/
+@[expose, nolint defsWithUnderscore]
 def taylorApproxPoly {N : ℕ} (a : Fin (N + 1) → ℝ) (c t : ℝ) : ℝ :=
   ∑ n : Fin (N + 1), a n * (t - c) ^ (n : ℕ)
 
@@ -144,7 +146,7 @@ theorem taylorApproxPoly_at_center {N : ℕ} (a : Fin (N + 1) → ℝ) (c : ℝ)
   simp
 
 /-- Monomial basis row vector `T(t) = [1, t, t^2, ..., t^N]` (`T(t) : Fin (N + 1) → ℝ`). -/
-def monomialRow (N : ℕ) (t : ℝ) : Fin (N + 1) → ℝ :=
+@[expose, nolint defsWithUnderscore] def monomialRow (N : ℕ) (t : ℝ) : Fin (N + 1) → ℝ :=
   fun n ↦ t ^ (n : ℕ)
 
 theorem monomialRow_def (N : ℕ) (t : ℝ) :
@@ -156,6 +158,7 @@ theorem monomialRow_apply (N : ℕ) (t : ℝ) (n : Fin (N + 1)) :
 
 /-- Operational differentiation matrix `B : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ` from
 Eq. (13), with `B i j = j` if `i + 1 = j` and `0` otherwise. -/
+@[expose, nolint defsWithUnderscore]
 def diffShiftMatrix (N : ℕ) : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   Matrix.of fun i j : Fin (N + 1) ↦ if (i : ℕ) + 1 = (j : ℕ) then (j : ℝ) else 0
 
@@ -169,6 +172,7 @@ theorem diffShiftMatrix_apply (N : ℕ) (i j : Fin (N + 1)) :
 
 /-- Collocation monomial matrix `T : Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ` whose `i`-th row is
 `monomialRow N (collocationNode d e N i)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def collocationMatrix (d e : ℝ) (N : ℕ) :
     Matrix (Fin (N + 1)) (Fin (N + 1)) ℝ :=
   Matrix.of fun i ↦ monomialRow N (collocationNode d e N i)
@@ -305,6 +309,7 @@ section NonlinearSystem
 
 /-- Exact coefficient of `t ^ m` in the product of two finite power sums of degree `≤ N`:
 `(∑ i ≤ N, p_i t^i) * (∑ j ≤ N, q_j t^j) = ∑ m ≤ 2N, (∑_{i+j=m} p_i q_j) t^m`. -/
+@[expose, nolint defsWithUnderscore]
 def polyMulCoeff {N : ℕ} (p q : Fin (N + 1) → ℝ) (m : ℕ) : ℝ :=
   ∑ i : Fin (N + 1), if h : (i : ℕ) ≤ m ∧ m - (i : ℕ) < N + 1 then
     p i * q ⟨m - (i : ℕ), h.2⟩ else 0
@@ -379,6 +384,7 @@ theorem fhnNonlin_taylorApproxPoly_eq_sum {N : ℕ} (paramA : ℝ) (a₁ : Fin (
 in Eq. (16) is replaced by the initial conditions `(v_N(0), ω_N(0)) = (v₀, ω₀)`
 (`a₁ 0 = v₀ ∧ a₂ 0 = ω₀`), leaving the `N` collocation nodes
 `t_i = collocationNode d e N i.castSucc` (`i : Fin N`). -/
+@[expose, nolint defsWithUnderscore]
 def IsTaylorCollocationSolution (paramA μ γ I d e v₀ ω₀ : ℝ) (N : ℕ)
     (a₁ a₂ : Fin (N + 1) → ℝ) : Prop :=
   0 < N ∧ a₁ 0 = v₀ ∧ a₂ 0 = ω₀ ∧
@@ -500,6 +506,7 @@ section ConvergenceAnalysis
 
 /-- Exact Taylor polynomial of `u` of degree `N` centered at `c`, matching `taylorWithinEval` on
 `ℝ` (`T_n(t)` in Theorem 1). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def exactTaylorPoly (u : ℝ → ℝ) (N : ℕ) (c t : ℝ) : ℝ :=
   ∑ n : Fin (N + 1), (iteratedDeriv (n : ℕ) u c / ((n : ℕ)! : ℝ)) * (t - c) ^ (n : ℕ)
 
@@ -666,22 +673,33 @@ theorem taylorCollocation_error_bound {u : ℝ → ℝ} {d e c : ℝ} {N : ℕ}
         (M / ((N + 1)! : ℝ) * |iteratedDeriv (N + 1) u ξ|))⟩
 
 /-- Connecting `benchmark_taylorCollocation_N1_existsUnique` to `taylorCollocation_error_bound`:
-when the exact degree-1 polynomial `v_1(t) = 100 * t` and `ω_1(t) = -1/5 + (59/250) * t` are
-approximated by the `N = 1` Taylor collocation solution on `[0, 1]`, the uniform error bound
-vanishes identically (`|u(t) - u_1(t)| = 0`). -/
+for the unique `N = 1` collocation solution `a₁ = ![0, 100]`, `a₂ = ![-1/5, 59/250]` on `[0, 1]`
+at `a = 0.22`, `μ = 0.008`, `γ = 1.18`, `I = 0.6`, `(v₀, ω₀) = (0, -0.2)`, the single retained
+collocation node `t₀ = 0` enforces the exact ODE slope at `t = 0`. Consequently, any `C^2`
+pair `(v, w)` on `[0, 1]` matching the initial conditions `(0, -0.2)` and the FHN ODE derivative
+at `t = 0` (in particular, any `C^2` FHN ODE solution on `[0, 1]`) has zero coefficient error
+`e_0(0) = e_1(0) = 0`, so `taylorCollocation_error_bound` yields the uniform Lagrange remainder
+bounds `|v(t) - v_1(t)| ≤ (1 / 2) * |v''(ξ_v)|` and `|w(t) - ω_1(t)| ≤ (1 / 2) * |ω''(ξ_w)|`. -/
 theorem benchmark_taylorCollocation_N1_error_bound :
+    let a : ℝ := 22 / 100
+    let μ : ℝ := 8 / 1000
+    let γ : ℝ := 118 / 100
+    let I : ℝ := 6 / 10
     let a₁ : Fin 2 → ℝ := ![0, 100]
     let a₂ : Fin 2 → ℝ := ![-1 / 5, 59 / 250]
-    let vExact : ℝ → ℝ := taylorApproxPoly a₁ 0
-    let wExact : ℝ → ℝ := taylorApproxPoly a₂ 0
-    IsTaylorCollocationSolution (22 / 100) (8 / 1000) (118 / 100) (6 / 10) 0 1 0 (-1 / 5) 1 a₁ a₂ ∧
-    ∀ t ∈ Set.Icc (0 : ℝ) 1,
-      |vExact t - taylorApproxPoly a₁ 0 t| = 0 ∧
-      |wExact t - taylorApproxPoly a₂ 0 t| = 0 := by
-  intro a₁ a₂ vExact wExact
-  obtain ⟨⟨b₁, b₂⟩, hb, hb_uniq⟩ := benchmark_taylorCollocation_N1_existsUnique
-  have hcol : IsTaylorCollocationSolution (22 / 100) (8 / 1000) (118 / 100) (6 / 10)
-      0 1 0 (-1 / 5) 1 a₁ a₂ := by
+    IsTaylorCollocationSolution a μ γ I 0 1 0 (-1 / 5) 1 a₁ a₂ ∧
+    (∀ v w : ℝ → ℝ,
+      v 0 = 0 → w 0 = -1 / 5 →
+      HasDerivAt v ((fhnField a μ γ I (v 0, w 0)).1) 0 →
+      HasDerivAt w ((fhnField a μ γ I (v 0, w 0)).2) 0 →
+      (∀ s ∈ Set.Icc (0 : ℝ) 1, ContDiffAt ℝ 2 v s ∧ ContDiffAt ℝ 2 w s) →
+      (∃ ξv ∈ Set.Icc (0 : ℝ) 1, ∀ t ∈ Set.Icc (0 : ℝ) 1,
+        |v t - taylorApproxPoly a₁ 0 t| ≤ (1 / 2 : ℝ) * |iteratedDeriv 2 v ξv|) ∧
+      (∃ ξw ∈ Set.Icc (0 : ℝ) 1, ∀ t ∈ Set.Icc (0 : ℝ) 1,
+        |w t - taylorApproxPoly a₂ 0 t| ≤ (1 / 2 : ℝ) * |iteratedDeriv 2 w ξw|)) := by
+  intro a μ γ I a₁ a₂
+  obtain ⟨⟨b₁, b₂⟩, _, hb_uniq⟩ := benchmark_taylorCollocation_N1_existsUnique
+  have hcol : IsTaylorCollocationSolution a μ γ I 0 1 0 (-1 / 5) 1 a₁ a₂ := by
     refine ⟨by decide, by simp [a₁], by simp [a₂], fun i ↦ ?_⟩
     fin_cases i
     simp only [collocationNode_def, Fin.val_castSucc, Fin.val_zero, Nat.cast_zero, mul_zero,
@@ -689,62 +707,91 @@ theorem benchmark_taylorCollocation_N1_error_bound :
       Fin.isValue, Fin.val_succ, ↓reduceIte, zero_add, Nat.add_eq_zero_iff, one_ne_zero,
       and_false, Nat.cast_one, add_tsub_cancel_right, pow_zero, mul_one, fhnNonlin_def,
       Finset.univ_eq_empty, Finset.sum_empty, add_zero, zero_mul]
-    norm_num [a₁, a₂]
+    norm_num [a, μ, γ, I, a₁, a₂]
   have _ : (a₁, a₂) = (b₁, b₂) := hb_uniq (a₁, a₂) hcol
-  refine ⟨hcol, fun t ht ↦ ?_⟩
-  obtain ⟨ξv, _, hξv⟩ := taylorCollocation_error_bound (u := vExact) (d := 0) (e := 1) (c := 0)
-    (N := 1) ⟨le_rfl, zero_le_one⟩ (fun _ _ ↦ by unfold vExact taylorApproxPoly; fun_prop)
-    (fun n ↦ iteratedDeriv (n : ℕ) vExact 0)
-  have hv2 : iteratedDeriv 2 vExact ξv = 0 := by
-    have hfn : vExact = fun s : ℝ ↦ (0 : ℝ) + 100 * s := by
-      ext s; simp [vExact, taylorApproxPoly_def, Fin.sum_univ_two, a₁]
-    rw [hfn, iteratedDeriv_succ, iteratedDeriv_one]
-    have hd : deriv (fun s : ℝ ↦ (0 : ℝ) + 100 * s) = fun _ ↦ (100 : ℝ) := by
-      ext s
-      exact (((hasDerivAt_id s).const_mul (100 : ℝ)).const_add 0).congr_deriv
-        (by ring) |>.deriv
-    rw [hd]; simp
-  have hv_bnd := (hξv t ht).1
-  obtain ⟨ξw, _, hξw⟩ := taylorCollocation_error_bound (u := wExact) (d := 0) (e := 1) (c := 0)
-    (N := 1) ⟨le_rfl, zero_le_one⟩ (fun _ _ ↦ by unfold wExact taylorApproxPoly; fun_prop)
-    (fun n ↦ iteratedDeriv (n : ℕ) wExact 0)
-  have hw2 : iteratedDeriv 2 wExact ξw = 0 := by
-    have hfn : wExact = fun s : ℝ ↦ (-1 / 5 : ℝ) + (59 / 250) * s := by
-      ext s; simp [wExact, taylorApproxPoly_def, Fin.sum_univ_two, a₂]
-    rw [hfn, iteratedDeriv_succ, iteratedDeriv_one]
-    have hd : deriv (fun s : ℝ ↦ (-1 / 5 : ℝ) + (59 / 250) * s) = fun _ ↦ (59 / 250 : ℝ) := by
-      ext s
-      exact (((hasDerivAt_id s).const_mul (59 / 250 : ℝ)).const_add (-1 / 5)).congr_deriv
-        (by ring) |>.deriv
-    rw [hd]; simp
-  have hw_bnd := (hξw t ht).1
-  have hv_exact :
-      taylorApproxPoly (fun n : Fin 2 ↦ iteratedDeriv (n : ℕ) vExact 0 / ((n : ℕ)! : ℝ)) 0 =
-        taylorApproxPoly a₁ 0 := by
-    ext s; simp only [taylorApproxPoly_def]; refine Finset.sum_congr rfl fun n _ ↦ ?_
-    rw [show iteratedDeriv (n : ℕ) vExact 0 = ((n : ℕ)! : ℝ) * a₁ n from
-      iteratedDeriv_taylorApproxPoly_center a₁ 0 n.isLt,
+  refine ⟨hcol, fun v w hv0 hw0 hdv0 hdw0 hcd ↦ ?_⟩
+  let approx₁ : Fin 2 → ℝ := fun n ↦ ((n : ℕ)! : ℝ) * a₁ n
+  let approx₂ : Fin 2 → ℝ := fun n ↦ ((n : ℕ)! : ℝ) * a₂ n
+  have hcoeff₁ : ∀ n : Fin 2, iteratedDeriv (n : ℕ) v 0 = approx₁ n := by
+    intro n
+    fin_cases n
+    · simp [approx₁, a₁, hv0]
+    · simp only [iteratedDeriv_one, Nat.factorial_one, Nat.cast_one, one_mul, approx₁, a₁]
+      rw [hdv0.deriv, fhnField_fst, hv0, hw0, fhnNonlin_zero]
+      norm_num [a, μ, I]
+  have hcoeff₂ : ∀ n : Fin 2, iteratedDeriv (n : ℕ) w 0 = approx₂ n := by
+    intro n
+    fin_cases n
+    · simp [approx₂, a₂, hw0]
+    · simp only [iteratedDeriv_one, Nat.factorial_one, Nat.cast_one, one_mul, approx₂, a₂]
+      rw [hdw0.deriv, fhnField_snd, hv0, hw0]
+      norm_num [γ]
+  have ha₁_eq : taylorApproxPoly (fun n : Fin 2 ↦ approx₁ n / ((n : ℕ)! : ℝ)) 0 =
+      taylorApproxPoly a₁ 0 := by
+    ext t; simp only [taylorApproxPoly_def]; refine Finset.sum_congr rfl fun n _ ↦ ?_
+    rw [show approx₁ n / ((n : ℕ)! : ℝ) = a₁ n from
       mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))]
-  have hw_exact :
-      taylorApproxPoly (fun n : Fin 2 ↦ iteratedDeriv (n : ℕ) wExact 0 / ((n : ℕ)! : ℝ)) 0 =
-        taylorApproxPoly a₂ 0 := by
-    ext s; simp only [taylorApproxPoly_def]; refine Finset.sum_congr rfl fun n _ ↦ ?_
-    rw [show iteratedDeriv (n : ℕ) wExact 0 = ((n : ℕ)! : ℝ) * a₂ n from
-      iteratedDeriv_taylorApproxPoly_center a₂ 0 n.isLt,
+  have ha₂_eq : taylorApproxPoly (fun n : Fin 2 ↦ approx₂ n / ((n : ℕ)! : ℝ)) 0 =
+      taylorApproxPoly a₂ 0 := by
+    ext t; simp only [taylorApproxPoly_def]; refine Finset.sum_congr rfl fun n _ ↦ ?_
+    rw [show approx₂ n / ((n : ℕ)! : ℝ) = a₂ n from
       mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n))]
-  constructor
-  · have herr0 : (Finset.univ.sup' Finset.univ_nonempty
-        fun n : Fin 2 ↦ |iteratedDeriv (n : ℕ) vExact 0 - iteratedDeriv (n : ℕ) vExact 0|) = 0 := by
-      simp
-    rw [hv_exact] at hv_bnd
-    simp only [hv2, herr0, abs_zero, mul_zero, add_zero] at hv_bnd
-    exact le_antisymm hv_bnd (abs_nonneg _)
-  · have herr0 : (Finset.univ.sup' Finset.univ_nonempty
-        fun n : Fin 2 ↦ |iteratedDeriv (n : ℕ) wExact 0 - iteratedDeriv (n : ℕ) wExact 0|) = 0 := by
-      simp
-    rw [hw_exact] at hw_bnd
-    simp only [hw2, herr0, abs_zero, mul_zero, add_zero] at hw_bnd
-    exact le_antisymm hw_bnd (abs_nonneg _)
+  obtain ⟨ξv, hξv_mem, hξv⟩ := taylorCollocation_error_bound (u := v) (d := 0) (e := 1) (c := 0)
+    (N := 1) ⟨le_rfl, zero_le_one⟩ (fun s hs ↦ (hcd s hs).1) approx₁
+  obtain ⟨ξw, hξw_mem, hξw⟩ := taylorCollocation_error_bound (u := w) (d := 0) (e := 1) (c := 0)
+    (N := 1) ⟨le_rfl, zero_le_one⟩ (fun s hs ↦ (hcd s hs).2) approx₂
+  have herr₁ : (Finset.univ.sup' Finset.univ_nonempty
+      fun n : Fin 2 ↦ |iteratedDeriv (n : ℕ) v 0 - approx₁ n|) = 0 := by
+    refine le_antisymm (Finset.sup'_le Finset.univ_nonempty _ fun n _ ↦ ?_) ?_
+    · rw [hcoeff₁ n, sub_self, abs_zero]
+    · exact le_trans (abs_nonneg _)
+        (Finset.le_sup' (f := fun k : Fin 2 ↦ |iteratedDeriv (k : ℕ) v 0 - approx₁ k|)
+          (Finset.mem_univ 0))
+  have herr₂ : (Finset.univ.sup' Finset.univ_nonempty
+      fun n : Fin 2 ↦ |iteratedDeriv (n : ℕ) w 0 - approx₂ n|) = 0 := by
+    refine le_antisymm (Finset.sup'_le Finset.univ_nonempty _ fun n _ ↦ ?_) ?_
+    · rw [hcoeff₂ n, sub_self, abs_zero]
+    · exact le_trans (abs_nonneg _)
+        (Finset.le_sup' (f := fun k : Fin 2 ↦ |iteratedDeriv (k : ℕ) w 0 - approx₂ k|)
+          (Finset.mem_univ 0))
+  refine ⟨⟨ξv, hξv_mem, fun t ht ↦ ?_⟩, ⟨ξw, hξw_mem, fun t ht ↦ ?_⟩⟩
+  · have hv1 := (hξv t ht).1
+    rw [ha₁_eq, herr₁] at hv1
+    norm_num only [Nat.reduceAdd, zero_sub, abs_neg, abs_zero, ne_eq, OfNat.ofNat_ne_zero,
+      not_false_eq_true, zero_pow, abs_one, one_pow, max_eq_right, zero_le_one, Nat.factorial_two,
+      Nat.cast_ofNat, mul_zero, add_zero] at hv1
+    exact hv1
+  · have hw1 := (hξw t ht).1
+    rw [ha₂_eq, herr₂] at hw1
+    norm_num only [Nat.reduceAdd, zero_sub, abs_neg, abs_zero, ne_eq, OfNat.ofNat_ne_zero,
+      not_false_eq_true, zero_pow, abs_one, one_pow, max_eq_right, zero_le_one, Nat.factorial_two,
+      Nat.cast_ofNat, mul_zero, add_zero] at hw1
+    exact hw1
+
+private example :
+    let a : ℝ := 22 / 100
+    let μ : ℝ := 8 / 1000
+    let γ : ℝ := 118 / 100
+    let I : ℝ := 6 / 10
+    let a₁ : Fin 2 → ℝ := ![0, 100]
+    let a₂ : Fin 2 → ℝ := ![-1 / 5, 59 / 250]
+    let v : ℝ → ℝ := fun t ↦ 100 * t + t ^ 2
+    let w : ℝ → ℝ := fun t ↦ -1 / 5 + (59 / 250) * t + t ^ 2
+    v 0 = 0 ∧ w 0 = -1 / 5 ∧
+    HasDerivAt v ((fhnField a μ γ I (v 0, w 0)).1) 0 ∧
+    HasDerivAt w ((fhnField a μ γ I (v 0, w 0)).2) 0 ∧
+    (∀ s ∈ Set.Icc (0 : ℝ) 1, ContDiffAt ℝ 2 v s ∧ ContDiffAt ℝ 2 w s) ∧
+    |v 1 - taylorApproxPoly a₁ 0 1| = 1 ∧
+    |w 1 - taylorApproxPoly a₂ 0 1| = 1 := by
+  refine ⟨by norm_num, by norm_num, ?_, ?_, fun s _ ↦ ⟨by fun_prop, by fun_prop⟩, ?_, ?_⟩
+  · simpa [fhnField_fst, fhnNonlin_zero] using
+      ((((hasDerivAt_id (0 : ℝ)).const_mul (100 : ℝ)).fun_add
+        ((hasDerivAt_id (0 : ℝ)).fun_pow 2))).congr_deriv (by norm_num)
+  · simpa [fhnField_snd] using
+      ((((hasDerivAt_id (0 : ℝ)).const_mul (59 / 250 : ℝ)).const_add (-1 / 5 : ℝ)).fun_add
+        ((hasDerivAt_id (0 : ℝ)).fun_pow 2)).congr_deriv (by norm_num)
+  · simp [taylorApproxPoly_def, Fin.sum_univ_two]
+  · simp [taylorApproxPoly_def, Fin.sum_univ_two]
 
 /-- Counterexample to the literal inequality Eq. (19) / Eq. (21) in Theorem 1
 (lines 433–436, 467): taking `N = 1`, `[d, e] = [0, 1]`, `c = 0`, `u(t) = 1 + t`

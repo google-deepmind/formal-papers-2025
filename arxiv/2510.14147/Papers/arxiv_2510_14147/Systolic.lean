@@ -18,6 +18,7 @@ public import Papers.arxiv_2510_14147.VertexSplit
 
 import Mathlib.Data.Finset.Range
 import Mathlib.Data.Nat.ModEq
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -389,5 +390,9 @@ theorem systolicHalfRing_local_strict_subset_witness :
     · norm_num [Real.dist_eq]
 
 end SystolicAlgorithm
+
+attribute [nolint defsWithUnderscore]
+  IsValidLocalTree queryLocalTree buildLocalTree ringPrev ringNext ringChunkIdx ringState
+  systolicStepEdges systolicLocalEdges symClosure
 
 end Papers.arxiv_2510_14147

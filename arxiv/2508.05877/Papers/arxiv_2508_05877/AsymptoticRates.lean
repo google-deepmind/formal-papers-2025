@@ -35,7 +35,7 @@ import Mathlib.Topology.Algebra.Order.LiminfLimsup
 /-!
 # Asymptotic Rates for CVRP, SDVRP, and Basic-VRPSD
 
-Formalization of Sections 7.1--7.4 of `main_v2.tex`:
+Formalization of Sections 8.1--8.4 of `main_v2.tex`:
 the Euclidean i.i.d. stochastic demand model, the almost sure Haimovich--Rinnooy Kan asymptotic
 rates for the CVRP (Theorem 9) and SDVRP (Theorem 10), the DTD failure-accounting bounds
 (Lemmas 4 and 5), and the almost sure convergence of the Basic-VRPSD under both the OR and DTD
@@ -63,13 +63,13 @@ recourse policies to the SDVRP rate (Lemmas 6 and 7, Theorem 11).
   `Papers.arxiv_2508_05877.basicVRPSDOptValueDTD_tendsto_ae` (Theorem 11).
 
 ## Source correspondence
-- `main_v2.tex`, Sections 7.1--7.4:
-  - Section 7.1: i.i.d. compact-support Euclidean model.
-  - Section 7.2: CVRP and SDVRP
+- `main_v2.tex`, Sections 8.1--8.4:
+  - Section 8.1: i.i.d. compact-support Euclidean model.
+  - Section 8.2: CVRP and SDVRP
     almost-sure asymptotic rates.
-  - Section 7.3: DTD failure
+  - Section 8.3: DTD failure
     accounting and linear route-length recourse bound.
-  - Section 7.4: Basic-VRPSD lower/upper asymptotic bounds and convergence.
+  - Section 8.4: Basic-VRPSD lower/upper asymptotic bounds and convergence.
 
 ## Formalization notes
 
@@ -83,7 +83,7 @@ namespace Papers.arxiv_2508_05877
 open MeasureTheory ProbabilityTheory Filter
 open scoped Topology
 
-/-! ### 1. Section 7.1: Euclidean i.i.d. setting and bin-packing constants -/
+/-! ### 1. Section 8.1: Euclidean i.i.d. setting and bin-packing constants -/
 
 section Setting
 
@@ -147,7 +147,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] (M : EuclideanIIDModel Ω)
 @[expose] noncomputable def binPackingCap : ℕ :=
   Nat.floor (M.Q / M.meanDemand)
 
-/-- Bin-packing constant `α := Q / (μ * κ)` (`\eqref{eq:alpha_def}`). -/
+/-- Bin-packing constant `α := Q / (μ * κ)` (Eq. (8.1)). -/
 @[expose] noncomputable def binPackingAlpha : ℝ :=
   M.Q / (M.meanDemand * (M.binPackingCap : ℝ))
 
@@ -344,7 +344,7 @@ theorem euclideanIIDModel_nonempty :
 
 end Setting
 
-/-! ### 2. Section 7.2: Asymptotic rates for the CVRP and SDVRP -/
+/-! ### 2. Section 8.2: Asymptotic rates for the CVRP and SDVRP -/
 
 section CVRPAndSDVRPRates
 
@@ -463,12 +463,12 @@ theorem haimovich_sdvrp_ae {Ω : Type*} [MeasurableSpace Ω] (M : EuclideanIIDMo
 
 end CVRPAndSDVRPRates
 
-/-! ### 3. Section 7.3: DTD accounting and linear recourse bound -/
+/-! ### 3. Section 8.3: DTD accounting and linear recourse bound -/
 
 section DTDAccounting
 
 /-- Expected number of DTD restocking failures at 0-indexed position `j` along an i.i.d.
-sequence `ξ : ℕ → Ω → ℝ` (`\eqref{eq:phi_def}`, shifted from 1-indexed `j + 1` to `j`). -/
+sequence `ξ : ℕ → Ω → ℝ` (Eq. (8.4), shifted from 1-indexed `j + 1` to `j`). -/
 @[expose] noncomputable def dtdPhi {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (Q : ℝ) (ξ : ℕ → Ω → ℝ) (j : ℕ) : ℝ :=
   ∑' l : ℕ, P.real (dtdFailureEvent Q ξ (List.range (j + 1)) ⟨j, by simp⟩ l)
@@ -667,7 +667,7 @@ theorem sum_dtdPhi_eq_integral_failureTripsReal {Ω : Type*} [MeasurableSpace Ω
     rw [integral_sub hRpost_int hRpre_int] at hstep
     linarith
 
-/-- Lemma 4 (`\label{lem:accounting}`, lower bound):
+/-- Lemma 4 (lower bound):
 `j * μ / Q - 1 ≤ ∑ k ∈ Finset.range j, dtdPhi P Q ξ k`. -/
 theorem sum_dtdPhi_ge_sub_one {Ω : Type*} [MeasurableSpace Ω] (M : EuclideanIIDModel Ω) (j : ℕ) :
     (j : ℝ) * M.meanDemand / M.Q - 1 ≤ ∑ k ∈ Finset.range j, dtdPhi M.P M.Q M.ξ k := by
@@ -692,7 +692,7 @@ theorem sum_dtdPhi_ge_sub_one {Ω : Type*} [MeasurableSpace Ω] (M : EuclideanII
     probReal_univ, smul_eq_mul, mul_one, hint_S] at hmono
   exact hmono
 
-/-- Lemma 4 (`\label{lem:accounting}`, upper bound):
+/-- Lemma 4 (upper bound):
 `∑ k ∈ Finset.range j, dtdPhi P Q ξ k ≤ j * μ / Q`. -/
 theorem sum_dtdPhi_le {Ω : Type*} [MeasurableSpace Ω] (M : EuclideanIIDModel Ω) (j : ℕ) :
     ∑ k ∈ Finset.range j, dtdPhi M.P M.Q M.ξ k ≤ (j : ℝ) * M.meanDemand / M.Q := by
@@ -717,7 +717,7 @@ theorem sum_dtdPhi_le {Ω : Type*} [MeasurableSpace Ω] (M : EuclideanIIDModel �
   exact hmono
 
 /-- Oriented DTD expected recourse along a `Nodup` route `p` in `Fin n` simplifies to the
-order-independent formula `\eqref{eq:recourse_DTD}`: `∑ j, 2 * dtdPhi P Q ξ j * ‖x p[j]‖`. -/
+order-independent formula Eq. (8.6): `∑ j, 2 * dtdPhi P Q ξ j * ‖x p[j]‖`. -/
 theorem dtdOrientedRecourse_eq_sum_dtdPhi {Ω : Type*} [MeasurableSpace Ω]
     (M : EuclideanIIDModel Ω) {n : ℕ} (x : Fin n → Euc2) {p : List (Fin n)} (hp : p.Nodup) :
     dtdOrientedRecourse (eucMetricCost x) 0 M.Q M.P (fun i : Fin n ↦ M.ξ i.1) p =
@@ -814,7 +814,7 @@ theorem dtdOrientedRecourse_le_routeLen_mul {Ω : Type*} [MeasurableSpace Ω]
 
 end DTDAccounting
 
-/-! ### 4. Section 7.4: Asymptotic rate of the Basic-VRPSD -/
+/-! ### 4. Section 8.4: Asymptotic rate of the Basic-VRPSD -/
 
 section BasicVRPSDAsymptotic
 
@@ -1007,8 +1007,7 @@ private lemma isBoundedUnder_dtd_div {Ω : Type*} [MeasurableSpace Ω] (M : Eucl
    ⟨0, eventually_map.mpr (Eventually.of_forall fun _n ↦
       div_nonneg (basicVRPSDOptValueDTD_nonneg _ _ _ _) (Nat.cast_nonneg _))⟩⟩
 
-/-- Deterministic radial lower bound for the Basic-VRPSD under the OR policy
-(`\eqref{eq:lb_V^OR_n}`). -/
+/-- Deterministic radial lower bound for the Basic-VRPSD under the OR policy (Eq. (8.12)). -/
 theorem basicVRPSDOptValueOR_ge_radial {Ω : Type*} [MeasurableSpace Ω] (M : EuclideanIIDModel Ω)
     {n : ℕ} (x : Fin n → Euc2) :
     (2 * M.meanDemand / M.Q) * ∑ i : Fin n, ‖x i‖ ≤
@@ -1234,8 +1233,8 @@ theorem basicVRPSDOptValueDTD_limsup_le {Ω : Type*} [MeasurableSpace Ω] (M : E
         (24 * M.R * Real.sqrt (n : ℝ) + 26 * M.R)) / (n : ℝ) by ring]
   exact div_le_div_of_nonneg_right hle hn_pos.le
 
-/-- Theorem 11 (`\label{thm:asymptotic}`, OR policy): almost surely, the per-customer OR
-Basic-VRPSD optimal value converges to `2 * μ * dBar / Q`. -/
+/-- Theorem 11 (OR policy): almost surely, the per-customer OR Basic-VRPSD optimal value converges
+to `2 * μ * dBar / Q`. -/
 theorem basicVRPSDOptValueOR_tendsto_ae {Ω : Type*} [MeasurableSpace Ω] (M : EuclideanIIDModel Ω) :
     ∀ᵐ ω ∂M.P, Tendsto (fun n : ℕ ↦ basicVRPSDOptValueOR (fun i : Fin n ↦ M.X i.1 ω) M.Q
       (fun _ ↦ M.demandLaw) / (n : ℝ)) atTop
@@ -1253,8 +1252,8 @@ theorem basicVRPSDOptValueOR_tendsto_ae {Ω : Type*} [MeasurableSpace Ω] (M : E
       hbd_or.2.isCoboundedUnder_le hbd_dtd.1
   exact tendsto_of_le_liminf_of_limsup_le hinf (hle_sup.trans hsup) hbd_or.1 hbd_or.2
 
-/-- Theorem 11 (`\label{thm:asymptotic}`, DTD policy): almost surely, the per-customer DTD
-Basic-VRPSD optimal value converges to `2 * μ * dBar / Q`. -/
+/-- Theorem 11 (DTD policy): almost surely, the per-customer DTD Basic-VRPSD optimal value
+converges to `2 * μ * dBar / Q`. -/
 theorem basicVRPSDOptValueDTD_tendsto_ae {Ω : Type*} [MeasurableSpace Ω] (M : EuclideanIIDModel Ω) :
     ∀ᵐ ω ∂M.P, Tendsto (fun n : ℕ ↦ basicVRPSDOptValueDTD (fun i : Fin n ↦ M.X i.1 ω) M.Q M.P
       (fun i : Fin n ↦ M.ξ i.1) / (n : ℝ)) atTop
@@ -1273,5 +1272,11 @@ theorem basicVRPSDOptValueDTD_tendsto_ae {Ω : Type*} [MeasurableSpace Ω] (M : 
   exact tendsto_of_le_liminf_of_limsup_le (hinf.trans hle_inf) hsup hbd_dtd.1 hbd_dtd.2
 
 end BasicVRPSDAsymptotic
+
+attribute [nolint defsWithUnderscore] EuclideanIIDModel.P EuclideanIIDModel.X
+  EuclideanIIDModel.ξ EuclideanIIDModel.R EuclideanIIDModel.Q EuclideanIIDModel.demandLaw
+  EuclideanIIDModel.meanDemand EuclideanIIDModel.meanDist EuclideanIIDModel.binPackingCap
+  EuclideanIIDModel.binPackingAlpha dtdPhi IsBasicVRPSDPartition basicVRPSDOptValueOR
+  basicVRPSDOptValueDTD
 
 end Papers.arxiv_2508_05877

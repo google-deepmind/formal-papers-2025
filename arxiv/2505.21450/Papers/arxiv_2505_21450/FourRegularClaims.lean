@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harmender Gahlawat, "Pushing Cops and
-   Robber on Graphs of Maximum Degree 4", arXiv:2505.21450v1, https://arxiv.org/abs/2505.21450v1.
+   Robber on Graphs of Maximum Degree 4", arXiv:2505.21450v2, https://arxiv.org/abs/2505.21450v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Data.Set.Card
 
 This module formalizes the local pure-push trapping combinators and the structural case analyses on
 orientations of $4$-regular simple graphs from Harmender Gahlawat, *Pushing Cops and Robber on
-Graphs of Maximum Degree 4* (`arXiv:2505.21450`), proved under standard Lean axioms on top of
+Graphs of Maximum Degree 4* (`arXiv:2505.21450v2`), proved under standard Lean axioms on top of
 `Papers.«arxiv-2505.21450».PushGame`:
 
 1. **Pure-push finite-round trapping (`PurePushTrapsWithin`) and forced-move combinators**:
@@ -81,27 +81,27 @@ Graphs of Maximum Degree 4* (`arXiv:2505.21450`), proved under standard Lean axi
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{P:trap}` (Proposition 2.1, lines 314–316), `\label{L:trivial}` (Lemma 4.1, lines
-    354–359), and `\label{R:trivial}` (Remark 4.2, lines 362–364): `PurePushTrapsWithin`,
-    `purePushTrapsWithin_zero_of_outDegree_le_one`, `purePushTrapsWithin_of_outDegree_le_one`,
+  - Proposition 2.1 (lines 314–316), Lemma 4.1 (lines 354–359), and Remark 4.2 (lines 362–364):
+    `PurePushTrapsWithin`, `purePushTrapsWithin_zero_of_outDegree_le_one`,
+    `purePushTrapsWithin_of_outDegree_le_one`,
     `purePushTrapsWithin_robberStep_of_outNeighborSet_eq_singleton`,
     `purePushTrapsWithin_of_push_outNeighbor_pair`,
     `purePushTrapsWithin_of_push_self_inNeighbor_singleton`,
     `purePushTrapsWithin_of_double_push_outNeighbor_pair`, and
     `PurePushTrapsWithin.toOneCopStrongCaptures`.
-  - `\label{C:edge}` (Claim 4.4, lines 389–476):
+  - Claim 4.4 (lines 389–476):
     `purePushTrapsWithin_three_of_outNeighborSet_pair_adj`,
     `purePushTrapsWithin_of_outNeighborSet_pair_adj`, and
     `oneCopStrongCaptures_of_outNeighborSet_pair_adj`.
-  - `\label{C:neighborvisited}` (Claim 4.5, lines 481–492):
+  - Claim 4.5 (lines 481–492):
     `purePushTrapsWithin_two_of_outDegree_ne_two` and `oneCopStrongCaptures_of_outDegree_ne_two`.
-  - `\label{C:nonEdge}` Case 1 (Claim 4.6 Case 1, lines 505–573):
+  - Claim 4.6 (first case, lines 505–573):
     `purePushTrapsWithin_four_of_nonEdge_case_one_adj`,
     `purePushTrapsWithin_four_of_nonEdge_case_one`, `purePushTrapsWithin_of_nonEdge_case_one`, and
     `oneCopStrongCaptures_of_nonEdge_case_one`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_21450
 

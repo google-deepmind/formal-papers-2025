@@ -44,12 +44,11 @@ under relative subproblem accuracy.
 
 Formalizes Section 4 of `arXiv:2511.06542`
 (`Collapsing_Categories_for_Regression_with_Mixed_Predictors.tex`):
-- `\label{eq_opt_problem_lr}`, `\label{subproblem_ls}`, `\label{inexact update}`,
-  `\label{eq_cond}`, `\label{alg:IPG-ls}`;
+- Eqs. `(9)`, `(10)`, `(11)`, `(12)`, and Algorithm 1 (Section 4.1);
 - Fixed-point optimality remark (`exactProxGradMap_grad_eq_self_iff_isMinOn`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators InnerProductSpace NNReal Pointwise
@@ -147,7 +146,7 @@ noncomputable def pvfSubproblem {m p : ℕ} (α : Fin m → ℝ) (lam : Fin m �
 theorem pvfSubproblem_def {m p : ℕ} (α : Fin m → ℝ) (lam : Fin m → Fin m → ℝ)
     (βHat : BlockVec m p) (β : BlockVec m p) :
     pvfSubproblem α lam βHat β =
-      (∑ u : Fin m, (2 * α u)⁻¹ * ‖β u - βHat u‖ ^ 2) + pairPenalty lam β := rfl
+      (∑ u : Fin m, (2 * α u)⁻¹ * ‖β u - βHat u‖ ^ 2) + pairPenalty lam β := by rfl
 
 /-- Continuity of `pvfSubproblem α lam βHat` on `BlockVec m p`. -/
 theorem continuous_pvfSubproblem {m p : ℕ} (α : Fin m → ℝ) (lam : Fin m → Fin m → ℝ)
@@ -253,7 +252,7 @@ noncomputable def exactProxGradMap {m p : ℕ} (α : Fin m → ℝ) (lam : Fin m
 theorem exactProxGradMap_def {m p : ℕ} (α : Fin m → ℝ) (lam : Fin m → Fin m → ℝ)
     (hα : ∀ u, 0 < α u) (hlam : ∀ i j, i < j → 0 ≤ lam i j) (βHat : BlockVec m p) :
     exactProxGradMap α lam hα hlam βHat =
-      Classical.choose (existsUnique_isMinOn_pvfSubproblem α lam hα hlam βHat) := rfl
+      Classical.choose (existsUnique_isMinOn_pvfSubproblem α lam hα hlam βHat) := by rfl
 
 /-- `exactProxGradMap α lam hα hlam βHat` minimizes `pvfSubproblem α lam βHat` globally. -/
 theorem exactProxGradMap_spec {m p : ℕ} (α : Fin m → ℝ) (lam : Fin m → Fin m → ℝ)
@@ -565,7 +564,7 @@ theorem isInexactProxGradStep_def {m p : ℕ} (G : BlockVec m p → BlockVec m p
       (let βHat : BlockVec m p := WithLp.toLp 2 (fun u ↦ βCurr u - α u • G βCurr u)
        let βStar : BlockVec m p := exactProxGradMap α lam hα hlam βHat
        pvfSubproblem α lam βHat βNext - pvfSubproblem α lam βHat βStar ≤
-         τ * (pvfSubproblem α lam βHat βCurr - pvfSubproblem α lam βHat βNext)) := rfl
+         τ * (pvfSubproblem α lam βHat βCurr - pvfSubproblem α lam βHat βNext)) := by rfl
 
 /-- Characterization of `IsInexactProxGradStep`. -/
 @[simp, grind =]
@@ -577,7 +576,8 @@ theorem isInexactProxGradStep_iff {m p : ℕ} {G : BlockVec m p → BlockVec m p
         pvfSubproblem α lam (WithLp.toLp 2 (fun u ↦ βCurr u - α u • G βCurr u))
           (exactProxGradMap α lam hα hlam (WithLp.toLp 2 (fun u ↦ βCurr u - α u • G βCurr u))) ≤
       τ * (pvfSubproblem α lam (WithLp.toLp 2 (fun u ↦ βCurr u - α u • G βCurr u)) βCurr -
-        pvfSubproblem α lam (WithLp.toLp 2 (fun u ↦ βCurr u - α u • G βCurr u)) βNext) := Iff.rfl
+        pvfSubproblem α lam (WithLp.toLp 2 (fun u ↦ βCurr u - α u • G βCurr u)) βNext) :=
+          by exact Iff.rfl
 
 /-- One-step subproblem decrease and step-norm bound implied by `IsInexactProxGradStep`. -/
 theorem ipg_subproblem_decrease_and_step_bound {m p : ℕ} {G : BlockVec m p → BlockVec m p}

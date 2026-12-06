@@ -25,10 +25,9 @@ public import Papers.arxiv_2509_00913.ConditionAndSparsity
 /-!
 # Networks-Based Linear System Problems: Graph Laplacians and Directed Incidence Matrices
 
-This module formalizes Section III (`\label{sec:cn-lsp}`), Section VI (`s = d_max + 1`),
-Section S.2 (`\label{sm:gt}`), and the zero-sum solvability condition of Section S.4
-(`\label{app:scope}`) from Shetty et al., *"Do quantum linear solvers offer advantage for
-networks-based system of linear equations?"* (`arXiv:2509.00913v1`).
+This module formalizes Section III, Section VI (`s = d_max + 1`), Section S.2, and the
+zero-sum solvability condition of Section S.4 from Shetty et al., *"Do quantum linear solvers offer
+advantage for networks-based system of linear equations?"* (`arXiv:2509.00913v1`).
 
 ## Main declarations
 
@@ -60,7 +59,7 @@ networks-based system of linear equations?"* (`arXiv:2509.00913v1`).
   Section S.2, and Section S.4 (`sum_i b_i = 0`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -72,7 +71,7 @@ section GraphLaplacians
 
 open ElectricalNetwork SimpleGraph
 
-/-- Entrywise evaluation of `SimpleGraph.adjMatrix` (`\label{def:adjmat}`). -/
+/-- Entrywise evaluation of `SimpleGraph.adjMatrix` (Definition S.2.7). -/
 theorem simpleGraph_adjMatrix_apply {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj]
     (u v : V) :
     G.adjMatrix ℝ u v = if G.Adj u v then 1 else 0 := by
@@ -80,7 +79,7 @@ theorem simpleGraph_adjMatrix_apply {V : Type*} (G : SimpleGraph V) [DecidableRe
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- Entrywise evaluation of `SimpleGraph.degMatrix` (`\label{def:degmat}`). -/
+/-- Entrywise evaluation of `SimpleGraph.degMatrix` (Definition S.2.6). -/
 theorem simpleGraph_degMatrix_apply (G : SimpleGraph V) [DecidableRel G.Adj] (u v : V) :
     G.degMatrix ℝ u v = if u = v then (G.degree u : ℝ) else 0 := by
   by_cases huv : u = v
@@ -88,7 +87,7 @@ theorem simpleGraph_degMatrix_apply (G : SimpleGraph V) [DecidableRel G.Adj] (u 
     simp [SimpleGraph.degMatrix]
   · simp [SimpleGraph.degMatrix, huv]
 
-/-- Definitional expansion $L(G) = D(G) - Q(G)$ (`\label{def:lapmat}`). -/
+/-- Definitional expansion $L(G) = D(G) - Q(G)$ (Definition III.2). -/
 theorem simpleGraph_lapMatrix_eq_degMatrix_sub_adjMatrix (G : SimpleGraph V)
     [DecidableRel G.Adj] :
     G.lapMatrix ℝ = G.degMatrix ℝ - G.adjMatrix ℝ := rfl
@@ -127,7 +126,7 @@ theorem rowNonzeros_lapMatrix_simpleGraph (G : SimpleGraph V) [DecidableRel G.Ad
       G.card_neighborFinset_eq_degree]
 
 /-- For any nonempty simple graph `G ≠ ⊥`, the sparsity of `G.lapMatrix ℝ` equals
-$d_{\max}(G) + 1$ (`\label{sec:lessons}`, `\label{def:sparsity}`). -/
+$d_{\max}(G) + 1$ (Section VI, Definition II.2). -/
 theorem matrixSparsity_lapMatrix_simpleGraph_of_ne_bot (G : SimpleGraph V) [DecidableRel G.Adj]
     (hG : G ≠ ⊥) :
     matrixSparsity (G.lapMatrix ℝ) = (Finset.univ.sup fun v : V ↦ G.degree v) + 1 := by
@@ -165,7 +164,7 @@ theorem matrixSparsity_lapMatrix_bot :
     matrixSparsity ((⊥ : SimpleGraph V).lapMatrix ℝ) = 0 := by
   simp [SimpleGraph.lapMatrix_bot]
 
-/-- Subgraph monotonicity (`\label{def:sub_graph}`): if `H ≤ G`, then every row of `H.lapMatrix ℝ`
+/-- Subgraph monotonicity (Definition S.2.5): if `H ≤ G`, then every row of `H.lapMatrix ℝ`
 has at most as many nonzero entries as the corresponding row of `G.lapMatrix ℝ`. -/
 theorem rowNonzeros_lapMatrix_le_of_le {H G : SimpleGraph V} [DecidableRel H.Adj]
     [DecidableRel G.Adj] (hHG : H ≤ G) (v : V) :
@@ -178,7 +177,7 @@ theorem rowNonzeros_lapMatrix_le_of_le {H G : SimpleGraph V} [DecidableRel H.Adj
       exact hH0 (Nat.eq_zero_of_le_zero (hG0 ▸ hdeg))
     · simp [rowNonzeros_lapMatrix_simpleGraph, hH0, hG0, hdeg]
 
-/-- Subgraph monotonicity (`\label{def:sub_graph}`): if `H ≤ G`, then
+/-- Subgraph monotonicity (Definition S.2.5): if `H ≤ G`, then
 `matrixSparsity (H.lapMatrix ℝ) ≤ matrixSparsity (G.lapMatrix ℝ)`. -/
 theorem matrixSparsity_lapMatrix_le_of_le {H G : SimpleGraph V} [DecidableRel H.Adj]
     [DecidableRel G.Adj] (hHG : H ≤ G) :
@@ -190,7 +189,7 @@ theorem matrixSparsity_lapMatrix_le_of_le {H G : SimpleGraph V} [DecidableRel H.
 
 /-- Exact row nonzero count of a weighted network Laplacian `N.laplacianMatrix` in terms of the
 support-graph neighbor count `(N.supportGraph.neighborSet v).ncard`
-(`\label{def:degmat}`, `\label{def:adjmat}`, `\label{def:lapmat}`). -/
+(Definitions III.2, S.2.6, S.2.7). -/
 theorem rowNonzeros_laplacianMatrix_resistorNetwork (N : ResistorNetwork V) (v : V) :
     rowNonzeros N.laplacianMatrix v =
       if (N.supportGraph.neighborSet v).ncard = 0 then 0
@@ -312,7 +311,7 @@ theorem matrixSparsity_laplacianMatrix_resistorNetwork_degree (N : ResistorNetwo
   simpa [hncard] using matrixSparsity_laplacianMatrix_resistorNetwork N hN
 
 /-- Any right-hand side `b` of a solvable simple-graph Laplacian system `G.lapMatrix ℝ *ᵥ x = b`
-satisfies `∑ i, b i = 0` (`\label{eqn:lx=b}`, Section S.4). -/
+satisfies `∑ i, b i = 0` (Eq. (4), Section S.4). -/
 theorem sum_eq_zero_of_lapMatrix_mulVec_eq (G : SimpleGraph V) [DecidableRel G.Adj]
     {x b : V → ℝ} (h : G.lapMatrix ℝ *ᵥ x = b) : ∑ i : V, b i = 0 := by
   rw [← h]
@@ -324,7 +323,7 @@ theorem sum_eq_zero_of_lapMatrix_mulVec_eq (G : SimpleGraph V) [DecidableRel G.A
     _ = 0 := by rw [G.lapMatrix_mulVec_one_eq_zero ℝ, zero_dotProduct]
 
 /-- Zero is an eigenvalue of `N.laplacianMatrix` on any nonempty resistor network
-(`\label{eqn:lx=b}`). -/
+(Eq. (4)). -/
 theorem zero_mem_spectrum_resistorNetwork_laplacianMatrix [Nonempty V] (N : ResistorNetwork V) :
     (0 : ℝ) ∈ spectrum ℝ N.laplacianMatrix := by
   rw [spectrum.mem_iff, Algebra.algebraMap_eq_smul_one, zero_smul, zero_sub,
@@ -344,7 +343,7 @@ theorem sum_eq_zero_of_resistorNetwork_laplacianMatrix_mulVec_eq (N : ResistorNe
 
 /-- For any resistor network `N` and any potential vector `u` solving Kirchhoff's equations
 `N.laplacianMatrix.mulVec u = unitDemand s t`, the Moore–Penrose effective resistance equals the
-potential drop `u s - u t` (`\label{ex1}`). -/
+potential drop `u s - u t` (Example 1). -/
 theorem mpEffectiveResistance_eq_sub_of_laplacianMatrix_mulVec (N : ResistorNetwork V)
     {s t : V} {u : V → ℝ} (hu : N.laplacianMatrix.mulVec u = unitDemand s t) :
     N.mpEffectiveResistance s t = u s - u t := by
@@ -440,7 +439,7 @@ variable {V : Type*}
 
 /-- A directed graph has no source and no sink vertices (`D.IsSourceFree ∧ D.IsSinkFree`,
 `Section III`, `Section IV.B`: `main.tex:317, 762`). -/
-def HasNoSourceOrSink (D : Digraph V) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasNoSourceOrSink (D : Digraph V) : Prop :=
   D.IsSourceFree ∧ D.IsSinkFree
 
 theorem hasNoSourceOrSink_def (D : Digraph V) :
@@ -452,7 +451,7 @@ theorem hasNoSourceOrSink_iff [Fintype V] (D : Digraph V) :
     Digraph.isSinkFree_iff_forall_outDegree_pos, forall_and]
 
 /-- Subtype of arcs `(u, v) : V × V` satisfying `D.Adj u v`. -/
-abbrev DigraphArc (D : Digraph V) : Type _ :=
+@[nolint defsWithUnderscore] abbrev DigraphArc (D : Digraph V) : Type _ :=
   {e : V × V // D.Adj e.1 e.2}
 
 /-- The number of arcs in `DigraphArc D` equals `D.arcCount`. -/
@@ -461,14 +460,14 @@ theorem card_digraphArc [Fintype V] (D : Digraph V) [DecidableRel D.Adj] :
     Fintype.card (DigraphArc D) = D.arcCount := by
   rw [Digraph.arcCount_eq_card_filter, Fintype.card_subtype]
 
-/-- The $N \times M$ arc-indexed incidence matrix $B(\overrightarrow{G})$ (`\label{def:incmat}`),
+/-- The $N \times M$ arc-indexed incidence matrix $B(\overrightarrow{G})$ (Definition III.3),
 defined by restricting `Digraph.incMatrix R D` to the `M` arcs `DigraphArc D`. -/
-def digraphArcIncMatrix (R : Type*) [Ring R] (D : Digraph V) [DecidableEq V]
-    [DecidableRel D.Adj] :
+@[expose, nolint defsWithUnderscore] def digraphArcIncMatrix (R : Type*) [Ring R] (D : Digraph V)
+    [DecidableEq V] [DecidableRel D.Adj] :
     Matrix V (DigraphArc D) R :=
   Matrix.of fun w e ↦ D.incMatrix R w e.1
 
-/-- Entrywise evaluation of `digraphArcIncMatrix` (`\label{def:incmat}`). -/
+/-- Entrywise evaluation of `digraphArcIncMatrix` (Definition III.3). -/
 @[simp]
 theorem digraphArcIncMatrix_apply (R : Type*) [Ring R] (D : Digraph V) [DecidableEq V]
     [DecidableRel D.Adj] (w : V) (e : DigraphArc D) :
@@ -477,7 +476,7 @@ theorem digraphArcIncMatrix_apply (R : Type*) [Ring R] (D : Digraph V) [Decidabl
   simp [digraphArcIncMatrix, Digraph.incMatrix_apply, e.2]
 
 /-- Entrywise evaluation of `digraphArcIncMatrix` for loopless digraphs: `+1` at terminal vertex,
-`-1` at initial vertex, and `0` otherwise (`\label{def:incmat}`). -/
+`-1` at initial vertex, and `0` otherwise (Definition III.3). -/
 theorem digraphArcIncMatrix_apply_of_isLoopless (R : Type*) [Ring R] {D : Digraph V}
     [DecidableEq V] [DecidableRel D.Adj] (hD : D.IsLoopless) (w : V) (e : DigraphArc D) :
     digraphArcIncMatrix R D w e =
@@ -516,13 +515,13 @@ theorem isOrientationOf_digraphArcIncMatrix_mul_transpose [Fintype V] [Decidable
     hD.incMatrix_mul_transpose_eq_lapMatrix R]
 
 /-- The Hermitian block dilation `Matrix.blockDilation (digraphArcIncMatrix ℝ D)` has system size
-$N' = N + M$ (`\label{eqn:HX=C}`). -/
+$N' = N + M$ (Eq. (6)). -/
 theorem systemSize_blockDilation_digraphArcIncMatrix [Fintype V] [DecidableEq V] (D : Digraph V)
     [DecidableRel D.Adj] :
     systemSize (Matrix.blockDilation (digraphArcIncMatrix ℝ D)) = Fintype.card V + D.arcCount := by
   rw [systemSize_eq_card, Fintype.card_sum, card_digraphArc]
 
-/-- Linear system equivalence (`\label{eqn:Bx=b}` and `\label{eqn:HX=C}`):
+/-- Linear system equivalence (Eqs. (5) and (6)):
 $\begin{pmatrix} 0 & B \\ B^{\mathsf{T}} & 0 \end{pmatrix} \begin{pmatrix} 0 \\ x \end{pmatrix}
 = \begin{pmatrix} b \\ 0 \end{pmatrix}$ holds if and only if $B x = b$. -/
 theorem blockDilation_mulVec_elim_iff {m n R : Type*} [Fintype m] [Fintype n] [CommRing R]

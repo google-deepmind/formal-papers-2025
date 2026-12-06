@@ -601,4 +601,6 @@ theorem not_isIrreducible_phenomMatrix_two {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
 
 end PhenomenologicalChain
 
+attribute [nolint defsWithUnderscore] phenomMatrix
+
 end Papers.arxiv_2509_13678

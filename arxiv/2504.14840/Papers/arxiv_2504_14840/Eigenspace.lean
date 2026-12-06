@@ -1,15 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Gavin Robertson, "Spectral Properties of
-   the Gramian of Finite Ultrametric Spaces", arXiv:2504.14840,
-   https://arxiv.org/abs/2504.14840v1. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gavin Robertson, "Spectral Properties of the
@@ -72,13 +62,13 @@ has dimension $5$ rather than $3$.
     - Theorem 5.2 (lines 273–292): `eigenspace_gramian_minEigenvalue_eq`,
       `eigenspace_gramian_eq_coterieProjSubspace`,
       `eigenspace_gramian_eq_map_coterieZeroSubspace`.
-    - Corollary 5.3 (`\label{Dimension}`, lines 294–302):
+    - Corollary 5.3 (lines 294–302):
       `eigenspaceGramianBasis`,
       `finrank_eigenspace_gramian_of_mem_nonCoterieSet`,
       `finrank_eigenspace_gramian_minEigenvalue_of_mem_nonCoterieSet`,
       `finrank_eigenspace_gramian_of_mem_biUnion_coteries`,
       `finrank_eigenspace_gramian_minEigenvalue_of_mem_biUnion_coteries`.
-  - Section 6 (`\label{Example Section}`, lines 304–314):
+  - Section 6 (lines 304–314):
     `minEigenvalue_gramian_robertsonLabelling`,
     `eigenspace_gramian_robertsonLabelling_eq`,
     `robertsonEigenspaceBasis`, `coe_robertsonEigenspaceBasis`,
@@ -91,7 +81,7 @@ has dimension $5$ rather than $3$.
 
 ## Formalization Notes
 
-- In `arXiv:2504.14840v1`, Theorem 5.2 and Corollary 5.3 (`\label{Dimension}`, lines 273–302) omit
+- In `arXiv:2504.14840v1`, Theorem 5.2 and Corollary 5.3 (lines 273–302) omit
   an explicit $p > 0$ hypothesis, and Section 6 (lines 311–313) states $\lambda_{\min}(G_p) = 1 / 2$
   for all $p \ge 0$ before asserting without restricting to $p > 0$ that
   $\{(-1, 1, 0, 0, 0, 0)^T, (0, 0, -1, 1, 0, 0)^T, (0, 0, 0, 0, -1, 1)^T\}$ forms a basis of the
@@ -226,7 +216,7 @@ theorem eigenspace_gramian_minEigenvalue_eq {n : ℕ} {x : Fin (n + 1) ≃ X}
     rw [hw0_iff, hnon_iff, hcot_iff]
     tauto
 
-/-- Variant of `Metric.eigenspace_gramian_minEigenvalue_eq` written in terms of
+/-- Variant of `eigenspace_gramian_minEigenvalue_eq` written in terms of
 `(gramian x p).minEigenvalue`. -/
 theorem eigenspace_gramian_eq_coterieProjSubspace {n : ℕ} {x : Fin (n + 1) ≃ X}
     (hnd : IsNondegenerate x) {p : ℝ} (hp : 0 < p) :
@@ -255,7 +245,7 @@ section EigenspaceDimension
 variable {X : Type*} [Fintype X] [MetricSpace X] [IsUltrametricDist X] [Nontrivial X]
 
 /-- Canonical `ℝ`-basis of the `minPosDist X ^ p / 2`-eigenspace of `(gramian x p).mulVecLin`
-for a nondegenerate labelling `x` and `0 < p`, transported from `Metric.coterieProjBasis x`. -/
+for a nondegenerate labelling `x` and `0 < p`, transported from `coterieProjBasis x`. -/
 noncomputable def eigenspaceGramianBasis {n : ℕ} {x : Fin (n + 1) ≃ X}
     (hnd : IsNondegenerate x) {p : ℝ} (hp : 0 < p) :
     Module.Basis (CoterieBasisIndex x) ℝ

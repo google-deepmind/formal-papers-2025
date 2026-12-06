@@ -17,8 +17,8 @@ public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Papers.arxiv_2504_09661.KaufmanSpinor
 public import Papers.arxiv_2504_09661.LatticeIsing
-public import Papers.arxiv_2504_09661.OnsagerIdentities
 
+import Papers.arxiv_2504_09661.OnsagerIdentities
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.Analysis.SpecialFunctions.Exponential
@@ -52,7 +52,7 @@ solutions" (`arXiv:2504.09661v1`) on `QuantumInformation.QubitSpace k` (continue
   $(\cosh^2\theta)^{(M-1)(N-1)}$ (corrected by eq. 5848).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -97,7 +97,7 @@ def openLatticeEnergy (m n : ℕ) (J : ℝ) (σ : Fin (m + 1) × Fin (n + 1) →
 theorem openLatticeEnergy_def (m n : ℕ) (J : ℝ) (σ : Fin (m + 1) × Fin (n + 1) → Bool) :
     openLatticeEnergy m n J σ = -J * ∑ i : Fin m, ∑ j : Fin n,
       isingSpin (σ (i.castSucc, j.castSucc)) *
-        (isingSpin (σ (i.succ, j.castSucc)) + isingSpin (σ (i.castSucc, j.succ))) := rfl
+        (isingSpin (σ (i.succ, j.castSucc)) + isingSpin (σ (i.castSucc, j.succ))) := by rfl
 
 /-- Partition function of the open-boundary `(m + 1) × (n + 1)` 2D Ising model at coupling
 $\theta = J/T$ (eq. 5793 of `arXiv:2504.09661v1`). -/
@@ -112,7 +112,7 @@ theorem openLatticePartition_def (m n : ℕ) (θ : ℝ) :
     openLatticePartition m n θ = ∑ σ : Fin (m + 1) × Fin (n + 1) → Bool,
       Real.exp (θ * ∑ i : Fin m, ∑ j : Fin n,
         isingSpin (σ (i.castSucc, j.castSucc)) *
-          (isingSpin (σ (i.succ, j.castSucc)) + isingSpin (σ (i.castSucc, j.succ)))) := rfl
+          (isingSpin (σ (i.succ, j.castSucc)) + isingSpin (σ (i.castSucc, j.succ)))) := by rfl
 
 /-- Hyperbolic bond identity $\exp(\theta \sigma_1 \sigma_2) = \cosh\theta +
 \sigma_1 \sigma_2 \sinh\theta$ (eq. 5810 of `arXiv:2504.09661v1`). -/
@@ -172,7 +172,7 @@ def openVertexDeg {m n : ℕ} (E : Finset (OpenLatticeEdge m n))
   (E.filter fun e ↦ (openEdgeEndpoints e).2 = v).card
 
 /-- Closed-loop predicate on the open-boundary `(m + 1) × (n + 1)` grid. -/
-def IsOpenClosedLoop {m n : ℕ} (E : Finset (OpenLatticeEdge m n)) : Prop :=
+@[expose] def IsOpenClosedLoop {m n : ℕ} (E : Finset (OpenLatticeEdge m n)) : Prop :=
   ∀ v : Fin (m + 1) × Fin (n + 1), Even (openVertexDeg E v)
 
 /-- Decidability of `IsOpenClosedLoop`. -/
@@ -433,14 +433,14 @@ noncomputable def vergelesPsi (θ : ℝ) : ℝ :=
 
 /-- Definitional formula for `vergelesLambda`. -/
 theorem vergelesLambda_def (θ : ℝ) :
-    vergelesLambda θ = Real.cosh θ / Real.sqrt (Real.cosh (2 * θ)) := rfl
+    vergelesLambda θ = Real.cosh θ / Real.sqrt (Real.cosh (2 * θ)) := by rfl
 
 /-- Definitional formula for `vergelesMu`. -/
 theorem vergelesMu_def (θ : ℝ) :
-    vergelesMu θ = Real.sinh θ / Real.sqrt (Real.cosh (2 * θ)) := rfl
+    vergelesMu θ = Real.sinh θ / Real.sqrt (Real.cosh (2 * θ)) := by rfl
 
 /-- Definitional formula for `vergelesPsi`. -/
-theorem vergelesPsi_def (θ : ℝ) : vergelesPsi θ = 2 * Real.arcsin (vergelesMu θ) := rfl
+theorem vergelesPsi_def (θ : ℝ) : vergelesPsi θ = 2 * Real.arcsin (vergelesMu θ) := by rfl
 
 /-- Positivity of $\lambda(\theta)$. -/
 theorem vergelesLambda_pos (θ : ℝ) : 0 < vergelesLambda θ :=
@@ -544,7 +544,7 @@ noncomputable def vergelesBondRot (k : ℕ) (x y : Fin (2 * k)) (θ : ℝ) :
 /-- Definitional formula for `vergelesBondRot`. -/
 theorem vergelesBondRot_def (k : ℕ) (x y : Fin (2 * k)) (θ : ℝ) :
     vergelesBondRot k x y θ =
-      (vergelesLambda θ : ℂ) • 1 + (vergelesMu θ : ℂ) • (kaufmanGamma k x * kaufmanGamma k y) :=
+      (vergelesLambda θ : ℂ) • 1 + (vergelesMu θ : ℂ) • (kaufmanGamma k x * kaufmanGamma k y) := by
   rfl
 
 /-- `vergelesBondRot k x y θ` coincides identically with `kaufmanPlaneRot k x y (vergelesPsi θ)`. -/
@@ -1326,7 +1326,7 @@ noncomputable def vergelesSpinGen (k : ℕ) (A : Matrix (Fin (2 * k)) (Fin (2 * 
 theorem vergelesSpinGen_def (k : ℕ) (A : Matrix (Fin (2 * k)) (Fin (2 * k)) ℂ) :
     vergelesSpinGen k A =
       (1 / 4 : ℂ) • ∑ x : Fin (2 * k), ∑ y : Fin (2 * k),
-        A x y • (kaufmanGamma k x * kaufmanGamma k y) := rfl
+        A x y • (kaufmanGamma k x * kaufmanGamma k y) := by rfl
 
 /-- Infinitesimal spinor-vector commutator $[\mathcal{A}(A), \gamma_z] = \sum_x A_{xz}\gamma_x$
 for antisymmetric $A^{\mathsf{T}} = -A$ (eqs. 6039–6044 of `arXiv:2504.09661v1`). -/

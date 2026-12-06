@@ -64,10 +64,13 @@ Arrival events are indexed by their positive arrival timestamps `ℕ`. -/
   /-- Current `c`-representative set `repsC_γ(a)` for each active `c`-attractor `a ∈ a`. -/
   repsC : ℕ → Finset ℕ
 
+attribute [nolint defsWithUnderscore]
+  GuessState.av GuessState.rv GuessState.repV GuessState.a GuessState.r GuessState.repsC
+
 namespace GuessState
 
 /-- Initial empty state at time `t = 0`. -/
-@[expose] def empty : GuessState where
+@[expose, nolint defsWithUnderscore] def empty : GuessState where
   av := ∅
   rv := ∅
   repV := fun _ ↦ none
@@ -76,7 +79,7 @@ namespace GuessState
   repsC := fun _ ↦ ∅
 
 /-- Number of points stored in the four sets `AV_γ`, `RV_γ`, `A_γ`, `R_γ` for a single guess. -/
-@[expose] def memSize (st : GuessState) : ℕ :=
+@[expose, nolint defsWithUnderscore] def memSize (st : GuessState) : ℕ :=
   st.av.card + st.rv.card + st.a.card + st.r.card
 
 /-- `GuessState.empty` has no active `v`-attractors. -/
@@ -118,10 +121,14 @@ structure UpdateStepResult where
   /-- Exact count of elementary set scans and distance/TTL comparisons executed in this step. -/
   stepCost : ℕ
 
+attribute [nolint defsWithUnderscore]
+  UpdateStepResult.state UpdateStepResult.psiVal UpdateStepResult.phiVal UpdateStepResult.stepCost
+
 /-- **Algorithm 2 (`Cleanup`)**: if `|AV_γ| = k + 2`, evicts the oldest `v`-attractor
 `v_old = argmin TTL` (equivalently `min'`); then if `|AV_γ| = k + 1`, removes all points with
 timestamp `< min AV_γ` (equivalently `TTL < t_min`) from `A_γ`, `RV_γ`, `R_γ`, and `repsC_γ`.
 Returns the cleaned state and exact scan cost. -/
+@[nolint defsWithUnderscore]
 def cleanupState (k : ℕ) (st : GuessState) : GuessState × ℕ :=
   let step1 :=
     if h2 : st.av.card = k + 2 then
@@ -150,6 +157,7 @@ def cleanupState (k : ℕ) (st : GuessState) : GuessState × ℕ :=
 
 /-- Elementary expiration pass (Algorithm 1, Line 313): removes the expired timestamp
 `x = expiredPoint n t` from `AV_γ`, `A_γ`, `RV_γ`, `R_γ`, `repV_γ`, and `repsC_γ`. -/
+@[nolint defsWithUnderscore]
 def expireState (n t : ℕ) (st : GuessState) : GuessState × ℕ :=
   let x := expiredPoint n t
   let st' : GuessState :=
@@ -167,6 +175,7 @@ def expireState (n t : ℕ) (st : GuessState) : GuessState × ℕ :=
 
 /-- Deterministic selection of `argmin_{a ∈ eSet} |repsC_γ^i(a)|` (Algorithm 1, Line 340): picks
 the oldest element of `eSet` attaining the minimum color-`i` representative count. -/
+@[nolint defsWithUnderscore]
 noncomputable def pickMinColorAttractor {ι : Type*} (col : ℕ → ι) (repsC : ℕ → Finset ℕ)
     (eSet : Finset ℕ) (hE : eSet.Nonempty) (i : ι) : ℕ := by
   classical
@@ -202,6 +211,7 @@ theorem pickMinColorAttractor_spec {ι : Type*} [DecidableEq ι] (col : ℕ → 
 /-- Stage 2 of Algorithm 1 (`Update`, Lines 316, 320–330): assigns `t` to a `v`-attractor
 `ψ_γ(t)` and updates `AV_γ`, `RV_γ`, `repV_γ` (calling `cleanupState` when `EV = ∅`).
 Returns `(nextState, psiVal, stageCost)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def updateValidationStep (d : ℕ → ℕ → ℝ) (k : ℕ) (γ : ℝ)
     (st1 : GuessState) (t : ℕ) : GuessState × ℕ × ℕ := by
   classical
@@ -226,6 +236,7 @@ noncomputable def updateValidationStep (d : ℕ → ℕ → ℝ) (k : ℕ) (γ :
 /-- Stage 3 of Algorithm 1 (`Update`, Lines 333–352; prose Lines 382–391): assigns `t` to a
 `c`-attractor `φ_γ(t)` via `argmin_{a ∈ E} |repsC_γ^i(a)|` and updates `A_γ`, `R_γ`, `repsC_γ`.
 Returns `(nextState, phiVal, stageCost)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def updateCoresetStep {ι : Type*} (d : ℕ → ℕ → ℝ) (col : ℕ → ι) (cap : ι → ℕ)
     (δ γ : ℝ) (st2 : GuessState) (t : ℕ) : GuessState × ℕ × ℕ := by
   classical
@@ -256,6 +267,7 @@ noncomputable def updateCoresetStep {ι : Type*} (d : ℕ → ℕ → ℝ) (col 
 
 /-- **Algorithm 1 (`Update`)** for a single guess `γ` upon arrival of point `t`:
 composes `expireState`, `updateValidationStep`, and `updateCoresetStep`. -/
+@[nolint defsWithUnderscore]
 noncomputable def updateGuessStep {ι : Type*} (d : ℕ → ℕ → ℝ) (col : ℕ → ι) (cap : ι → ℕ)
     (n k : ℕ) (δ γ : ℝ) (st : GuessState) (t : ℕ) : UpdateStepResult :=
   let expRes := expireState n t st
@@ -267,22 +279,26 @@ noncomputable def updateGuessStep {ι : Type*} (d : ℕ → ℕ → ℝ) (col : 
     stepCost := expRes.2 + valRes.2.2 + corRes.2.2 }
 
 /-- State of a single guess `γ` after processing arrivals `1, 2, ..., t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def runGuess {ι : Type*} (d : ℕ → ℕ → ℝ) (col : ℕ → ι) (cap : ι → ℕ)
     (n k : ℕ) (δ γ : ℝ) : ℕ → GuessState
   | 0 => GuessState.empty
   | t + 1 => (updateGuessStep d col cap n k δ γ (runGuess d col cap n k δ γ t) (t + 1)).state
 
 /-- Analysis-only `v`-attractor assignment `ψ_γ(s)` computed upon arrival `s ≥ 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def psiAt {ι : Type*} (d : ℕ → ℕ → ℝ) (col : ℕ → ι) (cap : ι → ℕ)
     (n k : ℕ) (δ γ : ℝ) (s : ℕ) : ℕ :=
   (updateGuessStep d col cap n k δ γ (runGuess d col cap n k δ γ (s - 1)) s).psiVal
 
 /-- Analysis-only `c`-attractor assignment `φ_γ(s)` computed upon arrival `s ≥ 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def phiAt {ι : Type*} (d : ℕ → ℕ → ℝ) (col : ℕ → ι) (cap : ι → ℕ)
     (n k : ℕ) (δ γ : ℝ) (s : ℕ) : ℕ :=
   (updateGuessStep d col cap n k δ γ (runGuess d col cap n k δ γ (s - 1)) s).phiVal
 
 /-- Step cost of `Update` on a single guess `γ` at arrival time `t ≥ 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def updateGuessCostAt {ι : Type*} (d : ℕ → ℕ → ℝ) (col : ℕ → ι) (cap : ι → ℕ)
     (n k : ℕ) (δ γ : ℝ) (t : ℕ) : ℕ :=
   (updateGuessStep d col cap n k δ γ (runGuess d col cap n k δ γ (t - 1)) t).stepCost
@@ -560,6 +576,7 @@ theorem updateGuessStep_cost_le {ι : Type*} (d : ℕ → ℕ → ℝ) (col : �
 /-- Inner greedy `2γ`-clustering loop of Algorithm 3 (`Query`, Lines 402–409): traverses a list
 of representatives, adding `q` to `C` whenever `C = ∅` or `d(q, C) > 2γ`, stopping early as soon
 as `|C| > k`, and counting exact distance comparisons. -/
+@[nolint defsWithUnderscore]
 noncomputable def queryGreedyCluster (d : ℕ → ℕ → ℝ) (k : ℕ) (γ : ℝ) :
     List ℕ → Finset ℕ → Finset ℕ × ℕ
   | [], C => (C, 0)
@@ -662,6 +679,7 @@ theorem queryGreedyCluster_card_le_one {d : ℕ → ℕ → ℝ} (hsymm : ∀ x 
 /-- Guess selection loop of Algorithm 3 (`Query`, Lines 401–415): traverses a list of candidate
 exponents `exps` in order, testing `|AV_γ| ≤ k` and `|queryGreedyCluster| ≤ k`, returning the
 first passing exponent (if any) together with the total validation scan cost. -/
+@[nolint defsWithUnderscore]
 noncomputable def querySelectExp (d : ℕ → ℕ → ℝ) (k : ℕ) (β : ℝ) (stOf : ℤ → GuessState) :
     List ℤ → Option ℤ × ℕ
   | [] => (none, 0)
@@ -680,6 +698,7 @@ noncomputable def querySelectExp (d : ℕ → ℕ → ℝ) (k : ℕ) (β : ℝ) 
       (next.1, 1 + next.2)
 
 /-- Predicate asserting that guess exponent `i` passes the validation checks of `Query`. -/
+@[nolint defsWithUnderscore]
 def guessPassesQuery (d : ℕ → ℕ → ℝ) (k : ℕ) (β : ℝ) (stOf : ℤ → GuessState) (i : ℤ) : Prop :=
   (stOf i).av.card ≤ k ∧
     (queryGreedyCluster d k (guessVal β i) ((stOf i).rv.sort (· ≤ ·)) ∅).1.card ≤ k
@@ -761,6 +780,7 @@ theorem querySelectExp_cost_le {d : ℕ → ℕ → ℝ} {k M : ℕ} {β : ℝ} 
 
 /-- Full **Algorithm 3 (`Query`)**: selects the smallest passing guess `γ̂ ∈ Γ` via
 `querySelectExp` and invokes the sequential fair center algorithm `alg` on `R_{γ̂}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def querySolution (d : ℕ → ℕ → ℝ) (k : ℕ) (dmin dmax β : ℝ)
     (stOf : ℤ → GuessState) (alg : Finset ℕ → Finset ℕ) : Finset ℕ :=
   let exps := (guessExponents dmin dmax β).sort (· ≤ ·)
@@ -777,6 +797,7 @@ theorem querySolution_eq_of_select {d : ℕ → ℕ → ℝ} {k : ℕ} {dmin dma
 
 /-- Total operation cost of **Algorithm 3 (`Query`)**, parameterized by the sequential
 algorithm's running-time bound `T_alg : ℕ → ℕ` evaluated on the actual coreset size `|R_{γ̂}|`. -/
+@[nolint defsWithUnderscore]
 noncomputable def queryTotalCost (d : ℕ → ℕ → ℝ) (k : ℕ) (dmin dmax β : ℝ)
     (stOf : ℤ → GuessState) (T_alg : ℕ → ℕ) : ℕ :=
   let exps := (guessExponents dmin dmax β).sort (· ≤ ·)
@@ -804,6 +825,7 @@ theorem queryTotalCost_eq_of_none {d : ℕ → ℕ → ℝ} {k : ℕ} {dmin dmax
   simp only [queryTotalCost, h]
 
 /-- Total working memory across all guesses `γ ∈ Γ` at time `t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalWorkingMemory {ι : Type*} (d : ℕ → ℕ → ℝ) (col : ℕ → ι) (cap : ι → ℕ)
     (n k : ℕ) (dmin dmax β δ : ℝ) (t : ℕ) : ℕ :=
   ∑ i ∈ guessExponents dmin dmax β,
@@ -817,6 +839,7 @@ theorem totalWorkingMemory_eq_sum {ι : Type*} (d : ℕ → ℕ → ℝ) (col : 
         (runGuess d col cap n k δ (guessVal β i) t).memSize := by rfl
 
 /-- Total update step cost across all guesses `γ ∈ Γ` at arrival time `t ≥ 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalUpdateCost {ι : Type*} (d : ℕ → ℕ → ℝ) (col : ℕ → ι) (cap : ι → ℕ)
     (n k : ℕ) (dmin dmax β δ : ℝ) (t : ℕ) : ℕ :=
   ∑ i ∈ guessExponents dmin dmax β,

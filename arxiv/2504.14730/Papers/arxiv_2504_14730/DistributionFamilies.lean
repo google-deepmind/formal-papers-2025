@@ -18,38 +18,38 @@ public import TauCeti.MeasureTheory.Measure.WithDensity
 /-!
 # Finite-Dimensional Symmetric Noise Distribution Families
 
-This module formalizes Section 3.1 (Remark 3.2 and Definitions 3.3 (`\ref{def-pc-pdf}`) and 3.4
-(`\ref{def:pmf-fam}`)) together with the finite-dimensional objective expressions from Section 3.2
-(eq. `\eqref{eq:obj-func}`) of Gilani et al. (`arXiv:2504.14730v1`).
+This module formalizes Section 3.1 (Remark 3.2 and Definitions 3.3 (`def-pc-pdf`) and 3.4
+(`def:pmf-fam`)) together with the finite-dimensional objective expressions from Section 3.2
+(Eq. (24) `eq:obj-func`) of Gilani et al. (`arXiv:2504.14730v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.14730».binInterval`, `pairwise_disjoint_binInterval`, `volume_binInterval`,
+- `Papers.arxiv_2504_14730.binInterval`, `pairwise_disjoint_binInterval`, `volume_binInterval`,
   `ae_mem_iUnion_binInterval`: open bin intervals $I_i = ((i - 1/2)\Delta, (i + 1/2)\Delta)$ and
   Lebesgue nullity of breakpoints (Remark 3.2).
-- `Papers.«arxiv-2504.14730».pcWeight`: piecewise-constant / geometric-tail bin weights $p_{|i|}$
+- `Papers.arxiv_2504_14730.pcWeight`: piecewise-constant / geometric-tail bin weights $p_{|i|}$
   ($|i| < N$) and $p_N r^{|i| - N}$ ($|i| \ge N$), with symmetry and positivity API.
-- `Papers.«arxiv-2504.14730».pcPdf`, `Papers.«arxiv-2504.14730».pcPdfPos`: continuous symmetric
+- `Papers.arxiv_2504_14730.pcPdf`, `Papers.arxiv_2504_14730.pcPdfPos`: continuous symmetric
   piecewise-constant PDF $f_{\mathbf{p}, r, N, \Delta}$ and its floor-based a.e. representative.
-- `Papers.«arxiv-2504.14730».IsNormalizedWeights`, `continuousNoiseMeasure`,
+- `Papers.arxiv_2504_14730.IsNormalizedWeights`, `continuousNoiseMeasure`,
   `discreteNoiseMeasure`, `discreteNoisePMF`: normalization constraint, probability measure
   proofs, `HasPDF`, and reflection symmetry (`IsSymmetricNoise`).
-- `Papers.«arxiv-2504.14730».gObjUnrestricted`, `Papers.«arxiv-2504.14730».gObjFormula`,
-  `Papers.«arxiv-2504.14730».gObjFormulaFin`: finite-sum Hellinger objective formulas in
-  $\mathbf{p}$ for Section 3.2 (`\eqref{eq:obj-func}`).
+- `Papers.arxiv_2504_14730.gObjUnrestricted`, `Papers.arxiv_2504_14730.gObjFormula`,
+  `Papers.arxiv_2504_14730.gObjFormulaFin`: finite-sum Hellinger objective formulas in
+  $\mathbf{p}$ for Section 3.2 (Eq. (24)).
 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2504.14730v1`):
 - Remark 3.2 (`main.tex:407-409`): `ae_mem_iUnion_binInterval`, `pcPdf_eq_ae_pcPdfPos`.
-- Definition 3.3 (`\label{def-pc-pdf}`, `main.tex:411-424`): `binInterval`, `pcWeight`, `pcPdf`,
+- Definition 3.3 (`def-pc-pdf`, `main.tex:411-424`): `binInterval`, `pcWeight`, `pcPdf`,
   `pcPdfPos`, `IsNormalizedWeights`, `continuousNoiseMeasure`,
   `isProbabilityMeasure_continuousNoiseMeasure`, `hasPDF_continuousNoiseMeasure`,
   `reflectMeasure_continuousNoiseMeasure`, `isSymmetricNoise_continuousNoiseMeasure`.
-- Definition 3.4 (`\label{def:pmf-fam}`, `main.tex:447-459`): `discreteNoiseMeasure`,
+- Definition 3.4 (`def:pmf-fam`, `main.tex:447-459`): `discreteNoiseMeasure`,
   `discreteNoisePMF`, `isProbabilityMeasure_discreteNoiseMeasure`,
   `reflectMeasure_discreteNoiseMeasure`, `isSymmetricNoise_discreteNoiseMeasure`.
-- Equation `\eqref{eq:obj-func}` (`main.tex:525-528`): `gObjUnrestricted`, `gObjFormula`,
+- Equation (24) (`eq:obj-func`, `main.tex:525-528`): `gObjUnrestricted`, `gObjFormula`,
   `gObjFormulaFin`, `gObjFormula_eq_gObjFormulaFin`.
 
 ## Formalization notes
@@ -69,7 +69,7 @@ section BinIntervals
 
 /-- Open bin interval $I_i = ((i - 1/2)\Delta, (i + 1/2)\Delta)$ of width $\Delta$ centered at
 $i\Delta$. -/
-@[expose] noncomputable def binInterval (Δ : ℝ) (i : ℤ) : Set ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def binInterval (Δ : ℝ) (i : ℤ) : Set ℝ :=
   Set.Ioo ((i - 1 / 2 : ℝ) * Δ) ((i + 1 / 2 : ℝ) * Δ)
 
 /-- Unfolding formula for `binInterval`. -/
@@ -153,7 +153,8 @@ section WeightsAndDensities
 
 /-- Symmetric piecewise-constant / geometric-tail bin probability weight:
 $p_{|i|}$ for $|i| < N$ and $p_N r^{|i| - N}$ for $|i| \ge N$. -/
-@[expose] def pcWeight (N : ℕ) (r : ℝ) (p : Fin (N + 1) → ℝ) (i : ℤ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def pcWeight (N : ℕ) (r : ℝ) (p : Fin (N + 1) → ℝ) (i : ℤ) : ℝ :=
   if h : i.natAbs < N then p ⟨i.natAbs, Nat.lt_succ_of_lt h⟩
   else p ⟨N, Nat.lt_succ_self N⟩ * r ^ (i.natAbs - N)
 
@@ -215,7 +216,8 @@ lemma pcWeight_natCast (N : ℕ) (r : ℝ) (p : Fin (N + 1) → ℝ) (n : ℕ) :
 
 /-- Symmetric piecewise-constant probability density function $f_{\mathbf{p}, r, N, \Delta}(z)$,
 equal to `pcWeight N r p i / Δ` on each open bin $I_i$ and $0$ at breakpoints. -/
-@[expose] noncomputable def pcPdf (N : ℕ) (r Δ : ℝ) (p : Fin (N + 1) → ℝ) (z : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def pcPdf (N : ℕ) (r Δ : ℝ) (p : Fin (N + 1) → ℝ) (z : ℝ) : ℝ :=
   @ite ℝ (∃ i : ℤ, z ∈ binInterval Δ i) (Classical.propDecidable _)
     (pcWeight N r p (Int.floor (z / Δ + 1 / 2)) / Δ) 0
 
@@ -226,7 +228,8 @@ lemma pcPdf_def (N : ℕ) (r Δ : ℝ) (p : Fin (N + 1) → ℝ) (z : ℝ) :
 
 /-- Everywhere-defined floor-based representative of $f_{\mathbf{p}, r, N, \Delta}(z)$ that is
 strictly positive everywhere when $p > 0$, $r > 0$, $\Delta > 0$. -/
-@[expose] noncomputable def pcPdfPos (N : ℕ) (r Δ : ℝ) (p : Fin (N + 1) → ℝ) (z : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def pcPdfPos (N : ℕ) (r Δ : ℝ) (p : Fin (N + 1) → ℝ) (z : ℝ) : ℝ :=
   pcWeight N r p (Int.floor (z / Δ + 1 / 2)) / Δ
 
 /-- Unfolding formula for `pcPdfPos`. -/
@@ -319,7 +322,8 @@ section NormalizationAndMeasures
 
 /-- Symmetric geometric-tail probability normalization constraint:
 $p_0 + 2 \sum_{j=1}^{N-1} p_j + \frac{2 p_N}{1 - r} = 1$. -/
-@[expose] def IsNormalizedWeights (N : ℕ) (r : ℝ) (p : Fin (N + 1) → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsNormalizedWeights (N : ℕ) (r : ℝ) (p : Fin (N + 1) → ℝ) : Prop :=
   p ⟨0, Nat.zero_lt_succ N⟩ +
     2 * (∑ j : Fin N, if j.1 = 0 then (0 : ℝ) else p j.castSucc) +
     2 * p ⟨N, Nat.lt_succ_self N⟩ / (1 - r) = 1
@@ -456,7 +460,8 @@ private lemma lintegral_pcPdf {N : ℕ} (hN : 0 < N) {r Δ : ℝ} (hr0 : 0 ≤ r
 
 /-- Continuous symmetric piecewise-constant noise distribution on $\mathbb{R}$, defined as
 `volume.withDensity (fun z ↦ ENNReal.ofReal (pcPdf N r Δ p z))`. -/
-@[expose] noncomputable def continuousNoiseMeasure (N : ℕ) (r Δ : ℝ) (p : Fin (N + 1) → ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def continuousNoiseMeasure (N : ℕ) (r Δ : ℝ) (p : Fin (N + 1) → ℝ) :
     Measure ℝ :=
   volume.withDensity fun z ↦ ENNReal.ofReal (pcPdf N r Δ p z)
 
@@ -559,7 +564,8 @@ theorem isSymmetricNoise_continuousNoiseMeasure (N : ℕ) (r : ℝ) {Δ : ℝ} (
 
 /-- Discrete symmetric geometric-tail noise distribution on $\mathbb{Z}$, defined as
 `Measure.count.withDensity (fun i ↦ ENNReal.ofReal (pcWeight N r p i))`. -/
-@[expose] noncomputable def discreteNoiseMeasure (N : ℕ) (r : ℝ) (p : Fin (N + 1) → ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def discreteNoiseMeasure (N : ℕ) (r : ℝ) (p : Fin (N + 1) → ℝ) :
     Measure ℤ :=
   Measure.count.withDensity fun i : ℤ ↦ ENNReal.ofReal (pcWeight N r p i)
 
@@ -615,7 +621,8 @@ theorem isProbabilityMeasure_discreteNoiseMeasure {N : ℕ} (hN : 0 < N) {r : �
     (hasSum_pcWeight_one_of_isNormalized hN hr0 hr1 hp_norm)).tsum_eq
 
 /-- Probability mass function (`PMF ℤ`) associated with `discreteNoiseMeasure N r p`. -/
-@[expose] noncomputable def discreteNoisePMF {N : ℕ} (hN : 0 < N) {r : ℝ} (hr0 : 0 ≤ r)
+@[expose, nolint defsWithUnderscore]
+noncomputable def discreteNoisePMF {N : ℕ} (hN : 0 < N) {r : ℝ} (hr0 : 0 ≤ r)
     (hr1 : r < 1) {p : Fin (N + 1) → ℝ} (hp : ∀ j, 0 ≤ p j)
     (hp_norm : IsNormalizedWeights N r p) : PMF ℤ :=
   ⟨fun i ↦ ENNReal.ofReal (pcWeight N r p i), by
@@ -657,7 +664,8 @@ section ObjectiveExpressions
 and all integer shifts $t \ge 0$:
 $\frac{p_N r}{1 - r}(r^{(1-\alpha)t} + r^{\alpha t}) +
 \sum_{j = -t - N}^{N} w_{t+j}^\alpha w_j^{1-\alpha}$. -/
-@[expose] noncomputable def gObjUnrestricted (N : ℕ) (r α : ℝ) (p : Fin (N + 1) → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def gObjUnrestricted (N : ℕ) (r α : ℝ) (p : Fin (N + 1) → ℝ)
     (t : ℕ) : ℝ :=
   (p ⟨N, Nat.lt_succ_self N⟩ * r / (1 - r)) *
       (r ^ ((1 - α) * (t : ℝ)) + r ^ (α * (t : ℝ))) +
@@ -676,7 +684,8 @@ lemma gObjUnrestricted_def (N : ℕ) (r α : ℝ) (p : Fin (N + 1) → ℝ) (t :
 $\frac{p_N r}{1 - r}(r^{(1-\alpha)t} + r^{\alpha t}) + \sum_{j=-N}^{N-t} p_{|t+j|}^\alpha
 p_{|j|}^{1-\alpha} + p_N^\alpha r^{\alpha(t-N)} \sum_{j=N-t+1}^{N} r^{\alpha j} p_{|j|}^{1-\alpha}
 + p_N^{1-\alpha} r^{-N(1-\alpha)} \sum_{j=-t-N}^{-N-1} p_{|t+j|}^\alpha r^{-j(1-\alpha)}$. -/
-@[expose] noncomputable def gObjFormula (N : ℕ) (r α : ℝ) (p : Fin (N + 1) → ℝ) (t : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def gObjFormula (N : ℕ) (r α : ℝ) (p : Fin (N + 1) → ℝ) (t : ℕ) : ℝ :=
   (p ⟨N, Nat.lt_succ_self N⟩ * r / (1 - r)) *
       (r ^ ((1 - α) * (t : ℝ)) + r ^ (α * (t : ℝ))) +
     (∑ j ∈ Finset.Icc (-(N : ℤ)) ((N : ℤ) - (t : ℤ)),
@@ -704,7 +713,8 @@ lemma gObjFormula_def (N : ℕ) (r α : ℝ) (p : Fin (N + 1) → ℝ) (t : ℕ)
 
 /-- Pure `Fin (N + 1)`-indexed formulation of the partitioned Hellinger objective when
 $1 \le t \le 2N + 1$, indexing `p` directly without any tail-extension lookup. -/
-@[expose] noncomputable def gObjFormulaFin {N : ℕ} (r α : ℝ) (p : Fin (N + 1) → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def gObjFormulaFin {N : ℕ} (r α : ℝ) (p : Fin (N + 1) → ℝ)
     {t : ℕ} (ht1 : 1 ≤ t) (htN : t ≤ 2 * N + 1) : ℝ :=
   (p ⟨N, Nat.lt_succ_self N⟩ * r / (1 - r)) *
       (r ^ ((1 - α) * (t : ℝ)) + r ^ (α * (t : ℝ))) +

@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Extend
 
 This module constructs the isometric $C^*$-algebra isomorphism
 $\mathcal{B}_{\mathcal{Q}} \simeq C(\partial\mathbb{B}_d, \mathbb{C})$ from Theorem 2.3
-(`\label{eq4}`) of Arya Gayathri Memana, *Szegő-Type Limit Theorem in the Drury-Arveson Space*
+(Eq. (4)) of Arya Gayathri Memana, *Szegő-Type Limit Theorem in the Drury-Arveson Space*
 (`arXiv:2508.00708`), following W. Arveson (`\cite{MR1668582}`).
 
 ## Main declarations
@@ -40,7 +40,7 @@ $\mathcal{B}_{\mathcal{Q}} \simeq C(\partial\mathbb{B}_d, \mathbb{C})$ from Theo
 ## Source correspondence
 
 * `main.tex` (`arXiv:2508.00708`):
-  * Section 2, Theorem 2.3 (`\label{eq4}`, citing Arveson `\cite{MR1668582}`):
+  * Section 2, Theorem 2.3 (Eq. (4), citing Arveson `\cite{MR1668582}`):
     `calkinToeplitzStarAlgEquiv`, `calkinToeplitzStarAlgEquiv_calkinShift`.
 -/
 
@@ -57,6 +57,7 @@ instance instIsClosedCalkinToeplitzSubalgebra (d : ℕ) :
   rw [calkinToeplitzSubalgebra_def]
   exact (calkinShiftStarSubalgebra d).isClosed_topologicalClosure
 
+@[nolint defsWithUnderscore]
 noncomputable instance instCStarAlgebraCalkinToeplitzSubalgebra (d : ℕ) :
     CStarAlgebra (calkinToeplitzSubalgebra d) :=
   StarSubalgebra.cstarAlgebra (calkinToeplitzSubalgebra d)
@@ -246,6 +247,7 @@ private theorem injective_calkinCharacterToSphere (d : ℕ) :
   exact congr_fun heq_fun x
 
 /-- Normal-ordered Calkin monomial $q(S^\alpha) q(S^\beta)^*$ in `calkinToeplitzSubalgebra d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def calkinNormalMonomial (d : ℕ) (α β : MultiIndex d) :
     calkinToeplitzSubalgebra d :=
   ⟨ContinuousLinearMap.calkinStarAlgHom (DruryArvesonSpace d)
@@ -1151,10 +1153,11 @@ private theorem bijective_calkinToeplitzGelfandStarAlgHom (d : ℕ) :
   @gelfandTransform_bijective (calkinToeplitzSubalgebra d)
     (commCStarAlgebraCalkinToeplitzSubalgebra d)
 
-/-- **Arveson's Theorem 2.3 (`\label{eq4}`, Calkin identification)**:
+/-- **Arveson's Theorem 2.3 (Eq. (4), Calkin identification)**:
 For $d \ge 1$, the Calkin Toeplitz subalgebra $\mathcal{B}_{\mathcal{Q}} \cong
 \mathcal{T}_d / \mathcal{K}(H_d^2)$ is isometrically $C^*$-isomorphic to
 $C(\partial\mathbb{B}_d, \mathbb{C})$, sending $q(S_i) \mapsto z_i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def calkinToeplitzStarAlgEquiv (d : ℕ) [NeZero d] :
     calkinToeplitzSubalgebra d ≃⋆ₐ[ℂ] C(ComplexBallBoundary d, ℂ) :=
   (StarAlgEquiv.ofBijective (calkinToeplitzGelfandStarAlgHom d)

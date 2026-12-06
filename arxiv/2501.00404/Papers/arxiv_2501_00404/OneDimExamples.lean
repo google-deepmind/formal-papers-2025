@@ -24,32 +24,30 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # One-Dimensional Bounded $0$-Persistent Curves, Reflection Symmetry, and Discontinuity Witness
 
-Companion module to `OneDimPersistent` (`arXiv:2501.00404v3`), proving Corollary 1, the sign-flip
+Companion module to `OneDimPersistent` (`arXiv:2501.00404v3`), proving Corollary 4.8, the sign-flip
 reduction for $t'(0) > 0$, and the explicit univariate fourth-degree polynomial example exhibiting
 minimizer-curve discontinuity and transient minimizers under standard Lean axioms.
 
 ## Main declarations
 
-- `exists_maximal_bounded_zeroPersistent_iff`, `exists_bounded_zeroPersistent_iff`: Corollary 1
-  (`\label{thm:0_persistent}`) characterizing the existence of a bounded $0$-persistent minimizer
-  curve via $t'(\bar{\alpha}) = 0$.
+- `exists_maximal_bounded_zeroPersistent_iff`, `exists_bounded_zeroPersistent_iff`: Corollary 4.8
+  characterizing the existence of a bounded $0$-persistent minimizer curve via
+  $t'(\bar{\alpha}) = 0$.
 - `reflectPoly`, `isPersistentRegMinimizer_reflectPoly_iff`,
   `one_dimensional_persistent_minimizers_pos_deriv_empty`,
   `one_dimensional_persistent_minimizers_pos_deriv_nonempty`: reflection reduction for $t'(0) > 0$
-  (`\label{rem:negative_derivative_t}`).
+  (Remark 4.10).
 - `fig4Poly`, `fig4AlphaLeft`, `fig4AlphaRight`, `fig4_isLeast_oneDimRootSet`,
   `fig4_persistent_iff`, `fig4_transient_of_gt`, `fig4_transient_witness`,
   `fig4_not_exists_zeroPersistent`, `fig4_critical_sigma_values`: concrete $p = 3$ model
-  $3x^4 - 10x^3 + 12x^2 - 5x$ (`\label{fig:discontinuity}`,
-  `\label{fig:prerejection_illustration}`).
+  $3x^4 - 10x^3 + 12x^2 - 5x$ (Figure 6 and Figure 7).
 
 ## Source correspondence
 
 - `ARp.tex` (lines 663–681, 736–748, 834–898):
-  `\label{fig:discontinuity}`, `\label{thm:0_persistent}`, `\label{rem:negative_derivative_t}`,
-  `\label{fig:prerejection_illustration}`.
+  Figure 6, Corollary 4.8, Remark 4.10, Figure 7.
 - `appendix.tex` (lines 265–279):
-  `\label{sec:thm_prf_0_persistent}`.
+  Appendix B.3 (Proof of Corollary 4.8).
 -/
 
 public section

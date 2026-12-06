@@ -58,7 +58,7 @@ $n$-fold golden product states.
   - Section 2.3, Eqs. (8)–(10) (lines 290–320): Lubkin–Page mean, Scott–Caves variance,
     $M_{\mathrm{lin}}$ variance, and Chebyshev typicality.
   - Section 3, Eqs. (12)–(14) (lines 334–344): golden state, Jensen bound, and $n \ge 5$ bounds.
-  - Appendix D (`\label{var_calc}`, lines 1620–1627): 8-copy expectation and
+  - Appendix D (lines 1620–1627): 8-copy expectation and
     $\Delta^2 M_{\mathrm{lin}}$ (imported via `S8PauliSums`).
 
 ## Formalization Notes
@@ -81,6 +81,7 @@ namespace Papers.arxiv_2501_19261
 
 /-- Factorized permutation operator $T_{\pi_A}^A \otimes T_{\pi_B}^B$ acting on $k$ copies of
 a bipartite index space $m_A \times m_B$. -/
+@[nolint defsWithUnderscore]
 def bipartitePermOp (mA mB : Type*) [DecidableEq mA] [DecidableEq mB] {k : ℕ}
     (πA πB : Equiv.Perm (Fin k)) : Matrix (Fin k → mA × mB) (Fin k → mA × mB) ℂ :=
   Matrix.of fun v u ↦ if (fun i ↦ ((u (πA⁻¹ i)).1, (u (πB⁻¹ i)).2)) = v then 1 else 0
@@ -929,6 +930,7 @@ private noncomputable def goldenSingleQubit : Matrix (Fin 2) (Fin 2) ℂ :=
 
 /-- The single-qubit golden state density matrix (Section 3, Eq. 12):
 $|G\rangle\langle G| = \frac{1}{2}\!\left(I_2 + \frac{X + Y + Z}{\sqrt{3}}\right)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def goldenStateMatrix : Matrix (QubitIdx 1) (QubitIdx 1) ℂ :=
   (1 / 2 : ℂ) • (1 + ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) •
     (pauliString (fun _ ↦ 1) + pauliString (fun _ ↦ 2) + pauliString (fun _ ↦ 3)))
@@ -942,6 +944,7 @@ lemma goldenStateMatrix_def :
 
 /-- The $n$-qubit golden product state $|G\rangle\langle G|^{\otimes n}$
 (Section 3, Eqs. 13–14). -/
+@[nolint defsWithUnderscore]
 noncomputable def goldenStateProductMatrix (n : ℕ) : Matrix (QubitIdx n) (QubitIdx n) ℂ :=
   qubitTensorProd (fun _ : Fin n ↦
     (1 / 2 : ℂ) • (1 + ((Real.sqrt 3 : ℝ)⁻¹ : ℂ) •

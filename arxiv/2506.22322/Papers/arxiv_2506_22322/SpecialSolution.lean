@@ -32,7 +32,7 @@ radial edges `e_j` of `T` and the extended cyclic edges `ē_j` of `T̄`.
   \prod_{k \neq j} \sin(z l_k)` (vanishing for `z \in \mathbb{Z}`) and `\phi_j(l_j; z) = 0`.
 * `Papers.arxiv_2506_22322.starEdgeSolDeriv_zero_eq`,
   `Papers.arxiv_2506_22322.sum_starEdgeSolDerivZero`: central-vertex derivative `\phi_j'(0; z)`
-  (`\eqref{2.3}`) and sum `\sum_j \phi_j'(0; z)` (`\eqref{25}`).
+  (Eq. (2.7)) and sum `\sum_j \phi_j'(0; z)` (Eq. (2.8)).
 * `Papers.arxiv_2506_22322.hasDerivAt_starEdgeSol`,
   `Papers.arxiv_2506_22322.starEdgeSolSecondDeriv`,
   `Papers.arxiv_2506_22322.starEdgeSolSecondDeriv_def`,
@@ -60,20 +60,20 @@ radial edges `e_j` of `T` and the extended cyclic edges `ē_j` of `T̄`.
   `Papers.arxiv_2506_22322.isExtendedStarSystemSol_zero`,
   `Papers.arxiv_2506_22322.kirchhoff_sum_specialSol_eq_neg_charFuncKirchhoff`,
   `Papers.arxiv_2506_22322.isExtendedStarSystemSol_of_specialSol`: zero and special-solution
-  profiles for the extended non-local Sturm–Liouville system `\eqref{1.5}` and exact identification
+  profiles for the extended non-local Sturm–Liouville system Eq. (1.5) and exact identification
   of the total Kirchhoff boundary functional with `-charFuncKirchhoff`.
 
 ## Source correspondence
 
 * `Top_Star.tex` (`arXiv:2506.22322v1`):
-  Section 1 (`\eqref{1.5}`), Section 2 (`\eqref{2.2}`–`\eqref{288}`, `\eqref{Phi}`), and Section 3
+  Section 1 (Eq. (1.5)), Section 2 (Eqs. (2.3)–(2.12), Eq. (2.13)), and Section 3
   (Lemma 3.1, `Top_Star.tex:173-191`).
 
 ## Formalization notes
 
-* In `\eqref{2.2}`, `\eqref{3333}`, `\eqref{2.3}`, and `\eqref{288}`, the spectral-parameter
+* In Eqs. (2.3), (2.6), (2.7), and `Top_Star.tex:152`, the spectral-parameter
   denominator `(z\pi / l_j)^2 - (n\pi / l_j)^2` (in place of `z^2 - (n\pi / l_j)^2`) ensures
-  that termwise differentiation produces the eigenvalue `(z\pi / l_j)^2` in `\eqref{1.5}`.
+  that termwise differentiation produces the eigenvalue `(z\pi / l_j)^2` in Eq. (1.5).
 * At integer spectral parameters `z = k \in \mathbb{Z}`, the series denominator
   `(k\pi / l_j)^2 - ((n + 1)\pi / l_j)^2` vanishes at `n + 1 = |k|` when `k \neq 0`, so the
   non-pole condition requires `(z\pi / l_j)^2 \neq ((n + 1)\pi / l_j)^2` only on active modes
@@ -81,13 +81,13 @@ radial edges `e_j` of `T` and the extended cyclic edges `ē_j` of `T̄`.
   series prefactor `\sin(z l_j)` leaves an inhomogeneous residual
   `-\sin(k l_j) (\prod_{r \neq j} \sin(k l_r)) q_j(x)` unless `k = 0`, `q_j = 0`, or
   `k l_r \in \pi \mathbb{Z}` for some `r`.
-* In `\eqref{119}`, `\phi_j(0; z)` equals `\sin(z\pi) \prod_{k \neq j} \sin(z l_k)`, which
+* In `Top_Star.tex:119`, `\phi_j(0; z)` equals `\sin(z\pi) \prod_{k \neq j} \sin(z l_k)`, which
   vanishes for all `z \in \mathbb{Z}` (`starEdgeSol_zero_of_int`).
 -/
 
 namespace Papers.arxiv_2506_22322
 
-@[expose] public section
+public section
 
 open scoped ComplexConjugate
 open Filter Topology
@@ -127,32 +127,32 @@ theorem starEdgeSol_zero {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T
   rw [hzero, Pi.zero_def, tsum_zero]; simp
 
 /-- At every integer `k : ℤ`, `\phi_j(0; k) = 0` for all `j`, establishing the common vertex
-continuity condition `\phi_1(0; k) = \dots = \phi_m(0; k) = 0` in `\eqref{1.2}`. -/
+continuity condition `\phi_1(0; k) = \dots = \phi_m(0; k) = 0` in Eq. (1.2). -/
 theorem starEdgeSol_zero_of_int {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
     (j : Fin m) (k : ℤ) : starEdgeSol T Q j 0 k = 0 := by
-  rw [starEdgeSol_zero, complex_sin_int_mul_pi, zero_mul]
+  rw [starEdgeSol_zero T Q, complex_sin_int_mul_pi, zero_mul]
 
 /-- Dirichlet boundary condition `\phi_j(l_j; z) = 0` at the outer vertex `x = l_j`
-(`\eqref{1.2}`). -/
+(Eq. (1.2)). -/
 @[simp]
 theorem starEdgeSol_edgeLen {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
     (j : Fin m) (z : ℂ) : starEdgeSol T Q j (T.edgeLen j) z = 0 := by
   have hlj : (T.edgeLen j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (T.edgeLen_pos j).ne'
-  simp [starEdgeSol_def, div_self hlj]
+  simp [starEdgeSol_def T Q, div_self hlj]
 
 /-- Consistency of the formal derivative expression `starEdgeSolDeriv` at `x = 0` with
-`starEdgeSolDerivZero` (`\eqref{2.3}`). -/
+`starEdgeSolDerivZero` (Eq. (2.7)). -/
 theorem starEdgeSolDeriv_zero_eq {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
     (j : Fin m) (z : ℂ) : starEdgeSolDeriv T Q j 0 z = starEdgeSolDerivZero T Q j z := by
   have hlj : (T.edgeLen j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (T.edgeLen_pos j).ne'
-  simp only [starEdgeSolDeriv_def, starEdgeSolDerivZero_def, Complex.ofReal_zero, zero_div,
+  simp only [starEdgeSolDeriv_def T Q, starEdgeSolDerivZero_def T Q, Complex.ofReal_zero, zero_div,
     sub_zero, mul_one]
   congr 3; refine tsum_congr fun n ↦ ?_
   have harg : (((n + 1 : ℕ) : ℂ) * Real.pi / T.edgeLen j) * T.edgeLen j =
       ((n + 1 : ℕ) : ℂ) * Real.pi := by field_simp [hlj]
   rw [harg, complex_cos_nat_mul_pi']; ring
 
-/-- Central-vertex derivative sum `\sum_j \phi_j'(0; z)` (`\eqref{25}`). -/
+/-- Central-vertex derivative sum `\sum_j \phi_j'(0; z)` (Eq. (2.8)). -/
 theorem sum_starEdgeSolDerivZero {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
     (z : ℂ) :
     ∑ j : Fin m, starEdgeSolDerivZero T Q j z =
@@ -278,7 +278,7 @@ private lemma summable_norm_div_lam_of_ell1 {L : ℝ} (hL : 0 < L) {g : ℕ → 
     _ ≤ (2 * (L / Real.pi) ^ 2) * g n := by gcongr; exact div_le_self (hg0 n) h1_le
 
 /-- Spatial differentiability of `starEdgeSol T Q j · z` on `ℝ` with derivative
-`starEdgeSolDeriv T Q j x z` (`\eqref{3333}`). -/
+`starEdgeSolDeriv T Q j x z` (Eq. (2.6)). -/
 theorem hasDerivAt_starEdgeSol {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
     (j : Fin m) (z : ℂ)
     (hz : ∀ n : ℕ, fourierSineCoeff (T.edgeLen j) (Q.pot j) (n + 1) ≠ 0 →
@@ -343,8 +343,8 @@ theorem hasDerivAt_starEdgeSol {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotent
 
 /-- Formal second spatial derivative `\phi_j''(x; z)` of `starEdgeSol` along the radial edge
 `e_j`. -/
-noncomputable def starEdgeSolSecondDeriv {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
-    (j : Fin m) (x : ℝ) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def starEdgeSolSecondDeriv {m : ℕ}
+    (T : StarGraphConfig m) (Q : EdgePotentials T) (j : Fin m) (x : ℝ) (z : ℂ) : ℂ :=
   let lj : ℂ := T.edgeLen j
   let lamZ : ℂ := (z * Real.pi / lj) ^ 2
   (-lamZ * Complex.sin (z * Real.pi * (1 - (x : ℂ) / lj)) -
@@ -370,7 +370,7 @@ theorem starEdgeSolSecondDeriv_def {m : ℕ} (T : StarGraphConfig m) (Q : EdgePo
   rfl
 
 /-- Second spatial differentiability of `starEdgeSol` under `ℓ¹` summability of Fourier-sine
-coefficients (`\eqref{331}`). -/
+coefficients (Eq. (3.1)). -/
 theorem hasDerivAt_starEdgeSolDeriv {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
     (j : Fin m) (z : ℂ)
     (hz : ∀ n : ℕ, fourierSineCoeff (T.edgeLen j) (Q.pot j) (n + 1) ≠ 0 →
@@ -523,12 +523,12 @@ theorem lemma_3_1_starEdgeSol_satisfies_ode {m : ℕ} (T : StarGraphConfig m) (Q
 
 /-! ### Extended Cyclic Edge Solutions `\phi_j^{ext}(x; z)` on `T̄` -/
 
-/-- At every integer `k : ℤ`, `\phi_j^{ext}(0; k) = 0` (`\eqref{146}`). -/
+/-- At every integer `k : ℤ`, `\phi_j^{ext}(0; k) = 0` (`Top_Star.tex:146`). -/
 @[simp]
 theorem extEdgeSol_zero_of_int {m : ℕ} (T : StarGraphConfig m) (j : Fin m) (k : ℤ) :
     extEdgeSol T j 0 k = 0 := by simp [extEdgeSol_def, complex_sin_int_mul_pi]
 
-/-- Dirichlet boundary value `\phi_j^{ext}(l̄_j; z) = 0` (`\eqref{146}`). -/
+/-- Dirichlet boundary value `\phi_j^{ext}(l̄_j; z) = 0` (`Top_Star.tex:146`). -/
 theorem extEdgeSol_extEdgeLen {m : ℕ} (T : StarGraphConfig m) (j : Fin m) (z : ℂ) :
     extEdgeSol T j (T.extEdgeLen j) z = 0 := by
   have hlb : (T.extEdgeLen j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (T.extEdgeLen_pos j).ne'
@@ -545,13 +545,14 @@ theorem extEdgeSol_eq_zero_iff {m : ℕ} (T : StarGraphConfig m) (j : Fin m) (x 
   simp only [Complex.sin_eq_zero_iff]
 
 /-- Spatial derivative `(\phi_j^{ext})'(x; z)` on the extended cyclic edge `\bar{e}_j`. -/
-noncomputable def extEdgeSolDeriv {m : ℕ} (T : StarGraphConfig m) (j : Fin m) (x : ℝ) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def extEdgeSolDeriv {m : ℕ}
+    (T : StarGraphConfig m) (j : Fin m) (x : ℝ) (z : ℂ) : ℂ :=
   -(z * Real.pi / T.extEdgeLen j) *
     Complex.cos (z * Real.pi * (1 - (x : ℂ) / T.extEdgeLen j)) * otherSinProd T j z
 
 /-- Second spatial derivative `(\phi_j^{ext})''(x; z)` on the extended cyclic edge `\bar{e}_j`. -/
-noncomputable def extEdgeSolSecondDeriv {m : ℕ} (T : StarGraphConfig m) (j : Fin m)
-    (x : ℝ) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def extEdgeSolSecondDeriv {m : ℕ}
+    (T : StarGraphConfig m) (j : Fin m) (x : ℝ) (z : ℂ) : ℂ :=
   -((z * Real.pi / T.extEdgeLen j) ^ 2) * extEdgeSol T j x z
 
 /-- First spatial derivative of `extEdgeSol T j · z` on `ℝ`. -/
@@ -569,14 +570,14 @@ theorem hasDerivAt_extEdgeSolDeriv {m : ℕ} (T : StarGraphConfig m) (j : Fin m)
     (by simp only [extEdgeSolSecondDeriv, extEdgeSol_def]; ring)
 
 /-- Differential equation `-(\phi_j^{ext})''(x; z) = (z\pi / \bar{l}_j)^2 \phi_j^{ext}(x; z)`
-along every extended cyclic edge `\bar{e}_j` (`\eqref{148}`). -/
+along every extended cyclic edge `\bar{e}_j` (`Top_Star.tex:148`). -/
 theorem extEdgeSol_satisfies_ode {m : ℕ} (T : StarGraphConfig m) (j : Fin m) (x : ℝ) (z : ℂ) :
     -extEdgeSolSecondDeriv T j x z =
       ((z * Real.pi / T.extEdgeLen j) ^ 2) * extEdgeSol T j x z := by
   simp [extEdgeSolSecondDeriv]
 
 /-- Boundary derivative evaluations at `x = l_j` for `starEdgeSolDeriv` and at `x = 0, l̄_j` for
-`extEdgeSolDeriv` (`\eqref{288}`). -/
+`extEdgeSolDeriv` (`Top_Star.tex:152`). -/
 @[simp]
 theorem starEdgeSolDeriv_edgeLen {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
     (j : Fin m) (z : ℂ) :
@@ -603,7 +604,7 @@ theorem extEdgeSolDeriv_extEdgeLen {m : ℕ} (T : StarGraphConfig m) (j : Fin m)
   have hlb : (T.extEdgeLen j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (T.extEdgeLen_pos j).ne'
   rw [extEdgeSolDeriv, div_self hlb, sub_self, mul_zero, Complex.cos_zero, mul_one]
 
-/-- Outer-vertex Kirchhoff derivative sum at `v_j` (`\eqref{288}`). -/
+/-- Outer-vertex Kirchhoff derivative sum at `v_j` (`Top_Star.tex:152`). -/
 theorem outer_vertex_deriv_sum {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
     (j : Fin m) (z : ℂ) :
     starEdgeSolDeriv T Q j (T.edgeLen j) z +
@@ -656,19 +657,20 @@ theorem sum_outer_vertex_deriv {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotent
 /-! ### Extended Non-Local Star System Profiles and `charFuncKirchhoff` -/
 
 /-- Zero edge-profile triple `(0, 0, 0)` on `m` edges. -/
-def EdgeProfile.zero (m : ℕ) : EdgeProfile m where
+@[expose, nolint defsWithUnderscore] def EdgeProfile.zero (m : ℕ) : EdgeProfile m where
   val _ _ := 0; deriv _ _ := 0; secondDeriv _ _ := 0
 
 /-- Edge-profile triple `(φ_j(·; z), φ_j'(·; z), φ_j''(·; z))` of special radial solutions. -/
-noncomputable def specialRadialProfile {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
-    (z : ℂ) : EdgeProfile m where
+@[expose, nolint defsWithUnderscore] noncomputable def specialRadialProfile {m : ℕ}
+    (T : StarGraphConfig m) (Q : EdgePotentials T) (z : ℂ) : EdgeProfile m where
   val j x := starEdgeSol T Q j x z
   deriv j x := starEdgeSolDeriv T Q j x z
   secondDeriv j x := starEdgeSolSecondDeriv T Q j x z
 
 /-- Edge-profile triple `(φ_j^{ext}(·; z), (φ_j^{ext})'(·; z), (φ_j^{ext})''(·; z))` of special
 extended cyclic solutions. -/
-noncomputable def specialOuterProfile {m : ℕ} (T : StarGraphConfig m) (z : ℂ) : EdgeProfile m where
+@[expose, nolint defsWithUnderscore] noncomputable def specialOuterProfile {m : ℕ}
+    (T : StarGraphConfig m) (z : ℂ) : EdgeProfile m where
   val j x := extEdgeSol T j x z
   deriv j x := extEdgeSolDeriv T j x z
   secondDeriv j x := extEdgeSolSecondDeriv T j x z
@@ -823,7 +825,7 @@ private lemma integral_starEdgeSol_mul_conj {m : ℕ} (T : StarGraphConfig m) (Q
     dsimp only [c, lamZ, L]; field_simp [hne]
 
 /-- Exact evaluation of the total Kirchhoff vertex-derivative sum on the special solutions
-`starEdgeSol` and `extEdgeSol` as `-charFuncKirchhoff T Q z` (`\eqref{1.5}`, `\eqref{Phi}`). -/
+`starEdgeSol` and `extEdgeSol` as `-charFuncKirchhoff T Q z` (Eq. (1.5), Eq. (2.13)). -/
 theorem kirchhoff_sum_specialSol_eq_neg_charFuncKirchhoff {m : ℕ} (T : StarGraphConfig m)
     (Q : EdgePotentials T) (z : ℂ)
     (hz : ∀ j : Fin m, ∀ n : ℕ, fourierSineCoeff (T.edgeLen j) (Q.pot j) (n + 1) ≠ 0 →
@@ -845,7 +847,7 @@ theorem kirchhoff_sum_specialSol_eq_neg_charFuncKirchhoff {m : ℕ} (T : StarGra
   simp only [charFuncKirchhoff_def]; ring
 
 /-- The special solution profiles `(specialRadialProfile T Q k, specialOuterProfile T k)` solve the
-extended non-local Sturm–Liouville system `\eqref{1.5}` at `z = k : ℤ` whenever
+extended non-local Sturm–Liouville system (Eq. (1.5)) at `z = k : ℤ` whenever
 `charFuncKirchhoff T Q k = 0` and the Lemma 3.1 vanishing condition holds on every radial edge. -/
 theorem isExtendedStarSystemSol_of_specialSol {m : ℕ} (T : StarGraphConfig m)
     (Q : EdgePotentials T) (k : ℤ)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyang Guo, Klas Markström, "Density
-   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218,
+   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218v1,
    https://arxiv.org/abs/2503.05218, DOI: https://doi.org/10.1002/jgt.70079. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -27,20 +27,20 @@ import Mathlib.Tactic.Ring
 
 This module completes the formalization of Section 4 and its corresponding introduction results
 from Mingyang Guo and Klas Markström, *Density conditions for $k$ vertex-disjoint triangles in
-tripartite graphs* (`arXiv:2503.05218`, DOI `10.1002/jgt.70079`), strictly under standard Lean
+tripartite graphs* (`arXiv:2503.05218v1`, DOI `10.1002/jgt.70079`), strictly under standard Lean
 axioms.
 
 ## Main declarations
 
-- `triangleFactor_of_factorDensityCond`: repaired Section 4 `Theorem` (`arxiv.tex:605-633`,
+- `triangleFactor_of_factorDensityCond`: repaired Section 4 `Theorem 4.2` (`arxiv.tex:605-633`,
   `672-676`), combining the boundary completeness case with covering small-degree (`< n / 2`)
   and large-deficit (`≤ 4n / 5`) vertices and finishing the balanced remainder via Hall's theorem.
 - `factorDensityCond_of_factorEdgeCond`, `triangleFactor_of_factorEdgeCond`: equivalence with
-  the edge-count formulation and repaired `Theorem \ref{main-theorem2}` (`arxiv.tex:163-175`,
+  the edge-count formulation and repaired `Theorem 1.5` (`arxiv.tex:163-175`,
   `604`).
 - `factorTightPartA`, `factorTightPartB`, `factorTightPartC`, `factorTightGraph`,
   `factorTightGraph_isTripartiteWith`, `factorEdgeCond_tightness`: explicit tightness
-  construction from the Section 1 `Remark` (`arxiv.tex:178-180`, on `Theorem \ref{main-theorem2}`)
+  construction from the Section 1 `Remark` (`arxiv.tex:178-180`, on `Theorem 1.5`)
   achieving equality in the first edge-number inequality and strict inequality in the other two
   without a triangle-factor.
 - `literalFactorDensityCond_counterexample`, `not_literal_triangleFactor_of_densityCond`,
@@ -49,12 +49,12 @@ axioms.
 - `exists_nonvacuous_factorDensityCond_and_factorEdgeCond`: non-vacuity witness on the complete
   balanced tripartite graph on `Fin (3 * 241)`.
 
-## Source correspondence & errata
+## Source correspondence and formalization notes
 
-- `arxiv.tex:605-633, 672-676`: Section 4 `Theorem` requires `1 - 1 / n ≤ α, β, γ`
+- `arxiv.tex:605-633, 672-676`: Section 4 `Theorem 4.2` requires `1 - 1 / n ≤ α, β, γ`
   (`FactorDensityCond`) and `|S'_{ij}| ≤ 5` (so `|T₁ ∪ T₂| ≤ 18` rather than `12`); both leave
   ample room under `n > 240`.
-- `arxiv.tex:163-175`: `Theorem \ref{main-theorem2}` requires `0 ≤ α', β', γ'` (`FactorEdgeCond`).
+- `arxiv.tex:163-175`: `Theorem 1.5` requires `0 ≤ α', β', γ'` (`FactorEdgeCond`).
 - `arxiv.tex:178-180`: `Remark` writes `\beta^2` for `\beta n^2` and omits
   `E(G[B, C]) = (B × C) \ (B₁ × C₁)`; `factorTightGraph` implements the intended construction.
 -/

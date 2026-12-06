@@ -12,12 +12,14 @@ module
 -/
 
 public import PaperLib.Optimization.Control.ArrowSufficiency
+public import Papers.arxiv_2501_08706.NumericalEquilibria
 public import Papers.arxiv_2501_08706.SwitchingPoint
 
 import Mathlib.Analysis.Convex.Deriv
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Arrow Sufficiency, Infinite-Horizon Transversality, and Local Convexity of `H⁰`
@@ -62,6 +64,8 @@ Bayón--Fortuny Ayuso--García-Nieto--Grau--Ruiz, *"Optimal Control of Counter-T
   `Papers.arxiv_2501_08706.convexOn_minimizedHamiltonian_quadCost_of_deriv2_nonneg`,
   `Papers.arxiv_2501_08706.counterTerror_quad_local_optimality_of_deriv2_nonneg`,
   `Papers.arxiv_2501_08706.baseCase_quadDerivedHXX_pos_on_Icc`,
+  `Papers.arxiv_2501_08706.baseCase_quadDerivedHXX_pos_steadyState_costate`,
+  `Papers.arxiv_2501_08706.baseCase_quadSteadyState_local_optimal`,
   `Papers.arxiv_2501_08706.baseCase_linearDerivedHXX_neg_at_one`:
   derived Hamiltonians, envelope derivatives, convexity criterion, and `baseCase` witnesses.
 
@@ -82,7 +86,7 @@ Bayón--Fortuny Ayuso--García-Nieto--Grau--Ruiz, *"Optimal Control of Counter-T
   (`arrow_infiniteHorizon_repaired`) requires `∀ ε > 0, ∃ᶠ T in atTop, -ε ≤ ⟪λ*(T), x*(T) - x(T)⟫`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -628,7 +632,7 @@ end InfiniteHorizonArrow
 section DerivedHamiltonian
 
 /-- Derived (minimized) Pontryagin Hamiltonian `H⁰(t, x, λ)` for the linear-cost problem. -/
-noncomputable def linearDerivedH (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
+@[expose] noncomputable def linearDerivedH (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
   linearHamiltonian p t x (optWater p t x lam) (optFirePos p t x lam) lam
 
 lemma linearDerivedH_def (p : CounterTerrorParams) : linearDerivedH p = fun t x lam ↦
@@ -648,7 +652,7 @@ theorem linearDerivedH_eq_minimizedHamiltonian (p : CounterTerrorParams) (hp : p
 
 /-- Derived (minimized) Pontryagin Hamiltonian `H⁰(t, x, λ)` for the Section 6.2 quadratic-cost
 problem (`L1192--1200`). -/
-noncomputable def quadDerivedH (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
+@[expose] noncomputable def quadDerivedH (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
   quadHamiltonian p t x (optWater p t x lam) (optFirePos p t x lam) lam
 
 lemma quadDerivedH_def (p : CounterTerrorParams) : quadDerivedH p = fun t x lam ↦
@@ -667,7 +671,7 @@ theorem quadDerivedH_eq_minimizedHamiltonian (p : CounterTerrorParams) (hp : p.A
   rw [quadDerivedH_apply, minimizedHamiltonian_quadCost_eq p t hβ.le hγ hρ hk.le hlam hx]
 
 /-- Closed-form second state derivative `H⁰_{xx}` for `quadCost` above `switchingPoint p`. -/
-noncomputable def quadDerivedHXX (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
+@[expose] noncomputable def quadDerivedHXX (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
   let u := optWater p t x lam; let v := optFire p t x lam
   let hxu := -(p.β * lam * p.θ * x ^ (p.θ - 1) / (1 + u))
   let huu := 2 * Real.exp (-p.r * t) + p.β * lam * x ^ p.θ / (1 + u) ^ 2
@@ -693,7 +697,7 @@ lemma quadDerivedHXX_apply (p : CounterTerrorParams) (t x lam : ℝ) :
         (2 * Real.exp (-p.r * t) + lam * p.γ * x / (1 + optFire p t x lam) ^ 2) := rfl
 
 /-- Closed-form second state derivative `H⁰_{xx}` for `linearCost` above `switchingPoint p`. -/
-noncomputable def linearDerivedHXX (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
+@[expose] noncomputable def linearDerivedHXX (p : CounterTerrorParams) (t x lam : ℝ) : ℝ :=
   let u := optWater p t x lam; let v := optFire p t x lam
   let hxu := -(p.β * lam * p.θ * x ^ (p.θ - 1) / (1 + u))
   let huu := 2 * Real.exp (-p.r * t) + p.β * lam * x ^ p.θ / (1 + u) ^ 2
@@ -1137,42 +1141,104 @@ private lemma suffBaseCase_γ_eq : baseCase.γ = 1 / 10 := rfl
 private lemma suffBaseCase_c_eq : baseCase.c = 1 := rfl
 private lemma suffBaseCase_r_eq : baseCase.r = 1 / 20 := rfl
 
-/-- **Concrete Section 6.2 `baseCase` local convexity witness (`t = 0`, `λ = 18`).** On
-`[1/2, 4/5]` (surrounding the quadratic high-value steady state `x_s ≈ 0.605`),
-`0 < quadDerivedHXX baseCase 0 x 18` holds everywhere, and hence
-`x ↦ Dynamics.minimizedHamiltonian (vecFlow baseCase) (quadCost baseCase) controlSet 0 x 18` is
-convex on `(1/2, 4/5)`. -/
-theorem baseCase_quadDerivedHXX_pos_on_Icc :
-    (∀ x ∈ Icc (1 / 2 : ℝ) (4 / 5), 0 < quadDerivedHXX baseCase 0 x 18) ∧
-      ConvexOn ℝ (Ioo (1 / 2) (4 / 5))
+/-- Discounted scaling of `optWater`, `optFire`, and `quadDerivedHXX` along an exponential
+costate `m * exp (-p.r * t)`. -/
+theorem quadDerivedHXX_discounted (p : CounterTerrorParams) {t x m : ℝ} :
+    optWater p t x (m * Real.exp (-p.r * t)) = optWater p 0 x m ∧
+      optFire p t x (m * Real.exp (-p.r * t)) = optFire p 0 x m ∧
+      quadDerivedHXX p t x (m * Real.exp (-p.r * t)) =
+        Real.exp (-p.r * t) * quadDerivedHXX p 0 x m := by
+  have hE := exp_neg_mul_exp_rt p.r t
+  have hE_pos : 0 < Real.exp (-p.r * t) := Real.exp_pos _
+  have hu : optWater p t x (m * Real.exp (-p.r * t)) = optWater p 0 x m := by
+    rw [optWater_apply, optWater_apply, mul_zero, Real.exp_zero, mul_one]
+    have hmul : 2 * p.β * (m * Real.exp (-p.r * t)) * Real.exp (p.r * t) * x ^ p.θ + 1 =
+        2 * p.β * m * x ^ p.θ + 1 := by
+      calc 2 * p.β * (m * Real.exp (-p.r * t)) * Real.exp (p.r * t) * x ^ p.θ + 1
+          = 2 * p.β * m * (Real.exp (-p.r * t) * Real.exp (p.r * t)) * x ^ p.θ + 1 := by ring
+        _ = 2 * p.β * m * x ^ p.θ + 1 := by rw [hE, mul_one]
+    rw [hmul]
+  have hv : optFire p t x (m * Real.exp (-p.r * t)) = optFire p 0 x m := by
+    rw [optFire_apply, optFire_apply, mul_zero, Real.exp_zero, mul_one]
+    have hA : p.k * (m * Real.exp (-p.r * t)) * p.ρ * Real.exp (p.r * t) * x ^ p.α =
+        p.k * m * p.ρ * x ^ p.α := by
+      calc p.k * (m * Real.exp (-p.r * t)) * p.ρ * Real.exp (p.r * t) * x ^ p.α
+          = p.k * m * p.ρ * (Real.exp (-p.r * t) * Real.exp (p.r * t)) * x ^ p.α := by ring
+        _ = p.k * m * p.ρ * x ^ p.α := by rw [hE, mul_one]
+    have hC : 8 * p.γ * (m * Real.exp (-p.r * t)) * x * Real.exp (p.r * t) =
+        8 * p.γ * m * x * 1 := by
+      calc 8 * p.γ * (m * Real.exp (-p.r * t)) * x * Real.exp (p.r * t)
+          = 8 * p.γ * m * x * (Real.exp (-p.r * t) * Real.exp (p.r * t)) := by ring
+        _ = 8 * p.γ * m * x * 1 := by rw [hE]
+    rw [hA, hC]
+  refine ⟨hu, hv, ?_⟩
+  rw [quadDerivedHXX_apply, quadDerivedHXX_apply, hu, hv, show -p.r * 0 = 0 by ring, Real.exp_zero,
+    mul_one]
+  set E := Real.exp (-p.r * t)
+  set u0 := optWater p 0 x m; set v0 := optFire p 0 x m
+  have h1 : (-(p.β * (m * E) * p.θ * x ^ (p.θ - 1) / (1 + u0))) ^ 2 /
+      (2 * E + p.β * (m * E) * x ^ p.θ / (1 + u0) ^ 2) =
+      E * ((-(p.β * m * p.θ * x ^ (p.θ - 1) / (1 + u0))) ^ 2 /
+        (2 + p.β * m * x ^ p.θ / (1 + u0) ^ 2)) := by
+    by_cases hden : 2 + p.β * m * x ^ p.θ / (1 + u0) ^ 2 = 0
+    · have heq : 2 * E + p.β * (m * E) * x ^ p.θ / (1 + u0) ^ 2 =
+          E * (2 + p.β * m * x ^ p.θ / (1 + u0) ^ 2) := by ring
+      rw [heq, hden, mul_zero, div_zero, div_zero, mul_zero]
+    · field_simp [hE_pos.ne', hden]
+  have h2 : (m * E * (p.ρ * p.k * p.α * x ^ (p.α - 1) - p.γ / (1 + v0))) ^ 2 /
+      (2 * E + m * E * p.γ * x / (1 + v0) ^ 2) =
+      E * ((m * (p.ρ * p.k * p.α * x ^ (p.α - 1) - p.γ / (1 + v0))) ^ 2 /
+        (2 + m * p.γ * x / (1 + v0) ^ 2)) := by
+    by_cases hden : 2 + m * p.γ * x / (1 + v0) ^ 2 = 0
+    · have heq : 2 * E + m * E * p.γ * x / (1 + v0) ^ 2 =
+          E * (2 + m * p.γ * x / (1 + v0) ^ 2) := by ring
+      rw [heq, hden, mul_zero, div_zero, div_zero, mul_zero]
+    · field_simp [hE_pos.ne', hden]
+  rw [h1, h2]; ring
+
+/-- Uniform positivity of `quadDerivedHXX` and local convexity of `minimizedHamiltonian` on
+`[1/2, 4/5]` for every `m ∈ [0, 22]` and discounted costate `m * exp (-baseCase.r * t)` at all
+times `t : ℝ`. -/
+theorem baseCase_quadDerivedHXX_pos_on_Icc_of_le {m : ℝ} (hm0 : 0 ≤ m) (hm22 : m ≤ 22) (t : ℝ) :
+    (∀ x ∈ Icc (1 / 2 : ℝ) (4 / 5),
+      0 < quadDerivedHXX baseCase t x (m * Real.exp (-baseCase.r * t))) ∧
+      (0 < m → ConvexOn ℝ (Ioo (1 / 2) (4 / 5))
         (fun x ↦ Dynamics.minimizedHamiltonian (vecFlow baseCase) (quadCost baseCase) controlSet
-          0 x 18) := by
-  have hpos : ∀ x ∈ Icc (1 / 2 : ℝ) (4 / 5), 0 < quadDerivedHXX baseCase 0 x 18 := by
+          t x (m * Real.exp (-baseCase.r * t)))) := by
+  have hpos0 : ∀ x ∈ Icc (1 / 2 : ℝ) (4 / 5), 0 < quadDerivedHXX baseCase 0 x m := by
     intro x hx
     have hx_pos : 0 < x := by linarith [hx.1]
     have hx_le1 : x ≤ 1 := by linarith [hx.2]
-    set u := optWater baseCase 0 x 18; set v := optFire baseCase 0 x 18
+    set u := optWater baseCase 0 x m; set v := optFire baseCase 0 x m
     have hu_nn : 0 ≤ u := optWater_nonneg baseCase 0 (by rw [suffBaseCase_β_eq]; norm_num)
-      hx_pos.le (by norm_num)
-    have hv_pos : 0 < v := by
-      have hxS : switchingPoint baseCase < x := by rw [baseCase_switchingPoint_eq]; linarith [hx.1]
-      have hnot : ¬ baseCase.γ * x ≤ baseCase.ρ * baseCase.k * x ^ baseCase.α := by
-        rw [le_switchingPoint_iff baseCase (by rw [suffBaseCase_ρ_eq]; norm_num)
-          (by rw [suffBaseCase_k_eq]; norm_num) (by rw [suffBaseCase_γ_eq]; norm_num)
-          (by rw [suffBaseCase_α_eq]; norm_num) hx_pos]
-        exact not_le_of_gt hxS
-      exact (optFire_pos_iff baseCase 0 (by norm_num) hx_pos (by rw [suffBaseCase_k_eq]; norm_num)
-        (by rw [suffBaseCase_ρ_eq]; norm_num)).mpr (lt_of_not_ge hnot)
+      hx_pos.le hm0
+    have hv_nn : 0 ≤ v := by
+      dsimp only [v]
+      rcases eq_or_lt_of_le hm0 with rfl | hm_pos
+      · rw [optFire_lam_zero]
+      · have hxS : switchingPoint baseCase < x := by
+          rw [baseCase_switchingPoint_eq]; linarith [hx.1]
+        have hnot : ¬ baseCase.γ * x ≤ baseCase.ρ * baseCase.k * x ^ baseCase.α := by
+          rw [le_switchingPoint_iff baseCase (by rw [suffBaseCase_ρ_eq]; norm_num)
+            (by rw [suffBaseCase_k_eq]; norm_num) (by rw [suffBaseCase_γ_eq]; norm_num)
+            (by rw [suffBaseCase_α_eq]; norm_num) hx_pos]
+          exact not_le_of_gt hxS
+        exact ((optFire_pos_iff baseCase 0 hm_pos hx_pos (by rw [suffBaseCase_k_eq]; norm_num)
+          (by rw [suffBaseCase_ρ_eq]; norm_num)).mpr (lt_of_not_ge hnot)).le
+    have hx34_ge : (1 / 2 : ℝ) ≤ x ^ (3 / 4 : ℝ) := by
+      have h1 : (1 / 2 : ℝ) ≤ (1 / 2 : ℝ) ^ (3 / 4 : ℝ) := by
+        simpa only [Real.rpow_one] using Real.rpow_le_rpow_of_exponent_ge (by norm_num)
+          (by norm_num) (by norm_num : (3 / 4 : ℝ) ≤ 1)
+      exact h1.trans (Real.rpow_le_rpow (by norm_num) hx.1 (by norm_num))
     have hv_lt : v < 1 / 2 := by
       dsimp only [v]
       rw [optFire_apply, suffBaseCase_k_eq, suffBaseCase_ρ_eq, suffBaseCase_r_eq,
         suffBaseCase_α_eq, suffBaseCase_γ_eq, mul_zero, Real.exp_zero, mul_one]
-      have hx34_nn : 0 ≤ x ^ (3 / 4 : ℝ) := Real.rpow_nonneg hx_pos.le _
-      have hx34_le : x ^ (3 / 4 : ℝ) ≤ 1 := Real.rpow_le_one hx_pos.le hx_le1 (by norm_num)
-      have hAsq : ((1 / 20 : ℝ) * 18 * 1 * x ^ (3 / 4 : ℝ) - 2) ^ 2 ≤ 4 := by nlinarith
-      have hsqrt : Real.sqrt (((1 / 20 : ℝ) * 18 * 1 * x ^ (3 / 4 : ℝ) - 2) ^ 2 +
-          8 * (1 / 10 : ℝ) * 18 * x * 1) < 4 := by
-        rw [Real.sqrt_lt' (by norm_num)]; linarith [hx.2]
+      set A : ℝ := (1 / 20 : ℝ) * m * 1 * x ^ (3 / 4 : ℝ)
+      have hA_ge : m / 40 ≤ A := by dsimp [A]; nlinarith
+      have hA_nn : 0 ≤ A := by dsimp [A]; positivity
+      have hsqrt : Real.sqrt ((A - 2) ^ 2 + 8 * (1 / 10 : ℝ) * m * x * 1) < A + 4 := by
+        rw [Real.sqrt_lt' (by linarith)]; nlinarith [hx.2]
       linarith
     have hx_14_ge : 1 ≤ x ^ (-(1 / 4 : ℝ)) :=
       Real.one_le_rpow_of_pos_of_le_one_of_nonpos hx_pos hx_le1 (by norm_num)
@@ -1206,72 +1272,216 @@ theorem baseCase_quadDerivedHXX_pos_on_Icc :
       show (1 / 10 : ℝ) - 2 = -(19 / 10 : ℝ) by norm_num,
       show (3 / 4 : ℝ) - 1 = -(1 / 4 : ℝ) by norm_num,
       show (1 / 10 : ℝ) - 1 = -(9 / 10 : ℝ) by norm_num]
-    have hwater_nn : 0 ≤ -(1 / 100 : ℝ) * Real.log (1 + u) * (1 / 10) * ((1 / 10) - 1) *
-        x ^ (-(19 / 10 : ℝ)) := by
+    have hwater_nn : 0 ≤ m * (-(1 / 100 : ℝ) * Real.log (1 + u) * (1 / 10) * ((1 / 10) - 1) *
+        x ^ (-(19 / 10 : ℝ))) := by
       have hlog_nn : 0 ≤ Real.log (1 + u) := Real.log_nonneg (by linarith)
       have hpow_nn : 0 ≤ x ^ (-(19 / 10 : ℝ)) := Real.rpow_nonneg hx_pos.le _
-      rw [show -(1 / 100 : ℝ) * Real.log (1 + u) * (1 / 10) * ((1 / 10) - 1) *
-        x ^ (-(19 / 10 : ℝ)) = (9 / 10000 : ℝ) * Real.log (1 + u) * x ^ (-(19 / 10 : ℝ)) by ring]
-      positivity
-    have hfire_bd : -(81 / 128 : ℝ) ≤
-        18 * ((1 + 1 * v) * (1 / 20) * (3 / 4) * ((3 / 4) - 1) * x ^ (-(5 / 4 : ℝ))) := by
-      have hx_nn : 0 ≤ x ^ (-(5 / 4 : ℝ)) := Real.rpow_nonneg hx_pos.le _; nlinarith
-    have hxu_bd : (-(1 / 100 * 18 * (1 / 10) * x ^ (-(9 / 10 : ℝ)) / (1 + u))) ^ 2 /
-        (2 * 1 + 1 / 100 * 18 * x ^ (1 / 10 : ℝ) / (1 + u) ^ 2) ≤ (9 / 250 : ℝ) ^ 2 / 2 := by
+      rw [show m * (-(1 / 100 : ℝ) * Real.log (1 + u) * (1 / 10) * ((1 / 10) - 1) *
+        x ^ (-(19 / 10 : ℝ))) = (9 / 10000 : ℝ) * m * Real.log (1 + u) * x ^ (-(19 / 10 : ℝ))
+        by ring]; positivity
+    have hfire_bd : -(99 / 128 : ℝ) ≤
+        m * ((1 + 1 * v) * (1 / 20) * (3 / 4) * ((3 / 4) - 1) * x ^ (-(5 / 4 : ℝ))) := by
+      have hx_nn : 0 ≤ x ^ (-(5 / 4 : ℝ)) := Real.rpow_nonneg hx_pos.le _
+      have hmul_le : m * (1 + v) ≤ 33 := by nlinarith
+      nlinarith
+    have hxu_bd : (-(1 / 100 * m * (1 / 10) * x ^ (-(9 / 10 : ℝ)) / (1 + u))) ^ 2 /
+        (2 * 1 + 1 / 100 * m * x ^ (1 / 10 : ℝ) / (1 + u) ^ 2) ≤ (11 / 250 : ℝ) ^ 2 / 2 := by
       have hx910_nn : 0 ≤ x ^ (-(9 / 10 : ℝ)) := Real.rpow_nonneg hx_pos.le _
       have hx10_nn : 0 ≤ x ^ (1 / 10 : ℝ) := Real.rpow_nonneg hx_pos.le _
-      have hnum_le : |-(1 / 100 * 18 * (1 / 10) * x ^ (-(9 / 10 : ℝ)) / (1 + u))| ≤ 9 / 250 := by
-        have hpv : 0 ≤ 1 / 100 * 18 * (1 / 10) * x ^ (-(9 / 10 : ℝ)) / (1 + u) := by positivity
-        rw [abs_neg, abs_of_nonneg hpv, div_le_iff₀ (by linarith)]; linarith
-      have hsq_le : (-(1 / 100 * 18 * (1 / 10) * x ^ (-(9 / 10 : ℝ)) / (1 + u))) ^ 2 ≤
-          (9 / 250 : ℝ) ^ 2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hnum_le 2
-      have hden_ge : 2 ≤ 2 * 1 + 1 / 100 * 18 * x ^ (1 / 10 : ℝ) / (1 + u) ^ 2 := by
-        have hn : 0 ≤ 1 / 100 * 18 * x ^ (1 / 10 : ℝ) / (1 + u) ^ 2 := by positivity
+      have hnum_le : |-(1 / 100 * m * (1 / 10) * x ^ (-(9 / 10 : ℝ)) / (1 + u))| ≤ 11 / 250 := by
+        have hpv : 0 ≤ 1 / 100 * m * (1 / 10) * x ^ (-(9 / 10 : ℝ)) / (1 + u) := by positivity
+        rw [abs_neg, abs_of_nonneg hpv, div_le_iff₀ (by linarith)]; nlinarith
+      have hsq_le : (-(1 / 100 * m * (1 / 10) * x ^ (-(9 / 10 : ℝ)) / (1 + u))) ^ 2 ≤
+          (11 / 250 : ℝ) ^ 2 := by rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hnum_le 2
+      have hden_ge : 2 ≤ 2 * 1 + 1 / 100 * m * x ^ (1 / 10 : ℝ) / (1 + u) ^ 2 := by
+        have hn : 0 ≤ 1 / 100 * m * x ^ (1 / 10 : ℝ) / (1 + u) ^ 2 := by positivity
         linarith
       exact div_le_div₀ (by positivity) hsq_le (by norm_num) hden_ge
-    have hxv_bd : (18 * (1 * (1 / 20) * (3 / 4) * x ^ (-(1 / 4 : ℝ)) - (1 / 10) / (1 + v))) ^ 2 /
-        (2 * 1 + 18 * (1 / 10) * x / (1 + v) ^ 2) ≤ (9 / 8 : ℝ) ^ 2 / 2 := by
+    have hxv_bd : (m * (1 * (1 / 20) * (3 / 4) * x ^ (-(1 / 4 : ℝ)) - (1 / 10) / (1 + v))) ^ 2 /
+        (2 * 1 + m * (1 / 10) * x / (1 + v) ^ 2) ≤ (11 / 8 : ℝ) ^ 2 / 2 := by
       have h2_ge : (1 / 15 : ℝ) ≤ (1 / 10 : ℝ) / (1 + v) := by
         rw [le_div_iff₀ (by linarith)]; linarith
-      have h2_le : (1 / 10 : ℝ) / (1 + v) ≤ 1 / 10 := by
-        rw [div_le_iff₀ (by linarith)]; linarith
+      have h2_le : (1 / 10 : ℝ) / (1 + v) ≤ 1 / 10 := by rw [div_le_iff₀ (by linarith)]; linarith
       have hdiff_abs : |1 * (1 / 20) * (3 / 4) * x ^ (-(1 / 4 : ℝ)) -
           (1 / 10) / (1 + v)| ≤ 1 / 16 := abs_le.mpr ⟨by linarith, by linarith⟩
-      have hnum_le : |18 * (1 * (1 / 20) * (3 / 4) * x ^ (-(1 / 4 : ℝ)) -
-          (1 / 10) / (1 + v))| ≤ 9 / 8 := by
-        rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 18)]; linarith
-      have hsq_le : (18 * (1 * (1 / 20) * (3 / 4) * x ^ (-(1 / 4 : ℝ)) -
-          (1 / 10) / (1 + v))) ^ 2 ≤ (9 / 8 : ℝ) ^ 2 := by
+      have hnum_le : |m * (1 * (1 / 20) * (3 / 4) * x ^ (-(1 / 4 : ℝ)) -
+          (1 / 10) / (1 + v))| ≤ 11 / 8 := by
+        rw [abs_mul, abs_of_nonneg hm0]; nlinarith [abs_nonneg (1 * (1 / 20) * (3 / 4) *
+          x ^ (-(1 / 4 : ℝ)) - (1 / 10) / (1 + v))]
+      have hsq_le : (m * (1 * (1 / 20) * (3 / 4) * x ^ (-(1 / 4 : ℝ)) -
+          (1 / 10) / (1 + v))) ^ 2 ≤ (11 / 8 : ℝ) ^ 2 := by
         rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) hnum_le 2
-      have hden_ge : 2 ≤ 2 * 1 + 18 * (1 / 10) * x / (1 + v) ^ 2 := by
-        have hn : 0 ≤ 18 * (1 / 10) * x / (1 + v) ^ 2 := by positivity
+      have hden_ge : 2 ≤ 2 * 1 + m * (1 / 10) * x / (1 + v) ^ 2 := by
+        have hn : 0 ≤ m * (1 / 10) * x / (1 + v) ^ 2 := by positivity
         linarith
       exact div_le_div₀ (by positivity) hsq_le (by norm_num) hden_ge
-    dsimp only [u, v] at hwater_nn hfire_bd hxu_bd hxv_bd; linarith
-  refine ⟨hpos, convexOn_minimizedHamiltonian_quadCost_of_deriv2_nonneg baseCase
-    baseCase_strictAdmissible 0 (by rw [baseCase_switchingPoint_eq]; norm_num)
-    (by norm_num) fun x hx ↦ (hpos x (Ioo_subset_Icc_self hx)).le⟩
+    dsimp only [u, v] at hwater_nn hfire_bd hxu_bd hxv_bd
+    have hsplit : m * ((1 + 1 * v) * (1 / 20) * (3 / 4) * ((3 / 4) - 1) * x ^ (-(5 / 4 : ℝ)) -
+        1 / 100 * Real.log (1 + u) * (1 / 10) * ((1 / 10) - 1) * x ^ (-(19 / 10 : ℝ))) =
+        m * ((1 + 1 * v) * (1 / 20) * (3 / 4) * ((3 / 4) - 1) * x ^ (-(5 / 4 : ℝ))) +
+        m * (-(1 / 100 : ℝ) * Real.log (1 + u) * (1 / 10) * ((1 / 10) - 1) *
+          x ^ (-(19 / 10 : ℝ))) := by ring
+    dsimp only [u, v] at hsplit; linarith
+  have hpos_t : ∀ x ∈ Icc (1 / 2 : ℝ) (4 / 5),
+      0 < quadDerivedHXX baseCase t x (m * Real.exp (-baseCase.r * t)) := fun x hx ↦ by
+    rw [(quadDerivedHXX_discounted baseCase).2.2]
+    exact mul_pos (Real.exp_pos _) (hpos0 x hx)
+  refine ⟨hpos_t, fun hm_pos ↦ convexOn_minimizedHamiltonian_quadCost_of_deriv2_nonneg baseCase
+    baseCase_strictAdmissible t (by rw [baseCase_switchingPoint_eq]; norm_num)
+    (mul_pos hm_pos (Real.exp_pos _)) fun x hx ↦ (hpos_t x (Ioo_subset_Icc_self hx)).le⟩
+
+/-- **Concrete Section 6.2 `baseCase` local convexity witness (`t = 0`, `λ = 18`).** On
+`[1/2, 4/5]` (surrounding the quadratic high-value steady state `x_s ≈ 0.605`),
+`0 < quadDerivedHXX baseCase 0 x 18` holds everywhere, and hence
+`x ↦ Dynamics.minimizedHamiltonian (vecFlow baseCase) (quadCost baseCase) controlSet 0 x 18` is
+convex on `(1/2, 4/5)`. -/
+theorem baseCase_quadDerivedHXX_pos_on_Icc :
+    (∀ x ∈ Icc (1 / 2 : ℝ) (4 / 5), 0 < quadDerivedHXX baseCase 0 x 18) ∧
+      ConvexOn ℝ (Ioo (1 / 2) (4 / 5))
+        (fun x ↦ Dynamics.minimizedHamiltonian (vecFlow baseCase) (quadCost baseCase) controlSet
+          0 x 18) := by
+  have h := baseCase_quadDerivedHXX_pos_on_Icc_of_le (m := 18) (by norm_num) (by norm_num) 0
+  simp only [mul_zero, Real.exp_zero, mul_one] at h
+  exact ⟨h.1, h.2 (by norm_num)⟩
+
+/-- **Section 6.2 exact steady-state costate verification for `baseCase` (`L1202--1205`).**
+Plugging the exact implicit steady-state costate `λ_s(t) = m_s * exp (-baseCase.r * t)` from
+`exists_highSteadyState_quad_baseCase_spec` into `quadDerivedHXX` yields `H⁰_{xx}(t, x, λ_s(t)) > 0`
+for every `t : ℝ` and `x ∈ [1/2, 4/5]`, and local convexity of the minimized Hamiltonian on
+`(1/2, 4/5)` for all `t : ℝ`. -/
+theorem baseCase_quadDerivedHXX_pos_steadyState_costate :
+    ∃ x_s ∈ Ioo (1 / 2 : ℝ) (4 / 5), ∃ u_s v_s m_s : ℝ,
+      0 < u_s ∧ 0 < v_s ∧ 0 < m_s ∧ m_s < 22 ∧
+      u_s = optWater baseCase 0 x_s m_s ∧ v_s = optFire baseCase 0 x_s m_s ∧
+      1 + v_s < fireBranchThreshold baseCase x_s ∧
+      u_s = waterFeedback baseCase v_s x_s ∧ v_s = fireFeedback baseCase u_s x_s ∧
+      flow baseCase x_s u_s v_s = 0 ∧ quadWaterEvolution baseCase v_s x_s = 0 ∧
+      quadFireEvolution baseCase u_s x_s = 0 ∧
+      2 * baseCase.c * x_s = m_s * (baseCase.r - flowDerivX baseCase x_s u_s v_s) ∧
+      (∀ t : ℝ, ∀ x ∈ Icc (1 / 2 : ℝ) (4 / 5),
+        0 < quadDerivedHXX baseCase t x (m_s * Real.exp (-baseCase.r * t))) ∧
+      (∀ t : ℝ, ConvexOn ℝ (Ioo (1 / 2) (4 / 5))
+        (fun x ↦ Dynamics.minimizedHamiltonian (vecFlow baseCase) (quadCost baseCase) controlSet
+          t x (m_s * Real.exp (-baseCase.r * t)))) := by
+  obtain ⟨x_s, hx_mem, u_s, v_s, m_s, _, hu_pos, hv_pos, hm_pos, hm_lt, hu_eq, hv_eq, hflow, hW,
+    hF, hcost, _⟩ := exists_highSteadyState_quad_baseCase_spec
+  have hx_sub : x_s ∈ Ioo (1 / 2 : ℝ) (4 / 5) :=
+    ⟨lt_trans (by norm_num) hx_mem.1, lt_trans hx_mem.2 (by norm_num)⟩
+  have hchar := steadyState_characterization_quad baseCase baseCase_strictAdmissible.admissible
+    (by rw [suffBaseCase_ρ_eq]; norm_num) (lt_trans (by norm_num) hx_sub.1) hu_pos.le hv_pos
+    hm_pos hu_eq hv_eq hflow hcost
+  refine ⟨x_s, hx_sub, u_s, v_s, m_s, hu_pos, hv_pos, hm_pos, hm_lt, hu_eq, hv_eq, hchar.1,
+    hchar.2.1, hchar.2.2.1, hflow, hW, hF, hcost,
+    fun t ↦ (baseCase_quadDerivedHXX_pos_on_Icc_of_le hm_pos.le hm_lt.le t).1,
+    fun t ↦ (baseCase_quadDerivedHXX_pos_on_Icc_of_le hm_pos.le hm_lt.le t).2 hm_pos⟩
+
+/-- **Local Arrow optimality of the Section 6.2 `baseCase` quadratic steady state.**
+Every competing infinite-horizon admissible process starting from `x_s` whose trajectory remains
+in `(1/2, 4/5)` has discounted quadratic cost at least the steady-state cost
+`(baseCase.c * x_s ^ 2 + u_s ^ 2 + v_s ^ 2) / baseCase.r`. -/
+theorem baseCase_quadSteadyState_local_optimal :
+    ∃ x_s ∈ Ioo (1 / 2 : ℝ) (4 / 5), ∃ u_s v_s m_s : ℝ,
+      0 < u_s ∧ 0 < v_s ∧ 0 < m_s ∧ m_s < 22 ∧
+      u_s = optWater baseCase 0 x_s m_s ∧ v_s = optFire baseCase 0 x_s m_s ∧
+      1 + v_s < fireBranchThreshold baseCase x_s ∧
+      u_s = waterFeedback baseCase v_s x_s ∧ v_s = fireFeedback baseCase u_s x_s ∧
+      flow baseCase x_s u_s v_s = 0 ∧ quadWaterEvolution baseCase v_s x_s = 0 ∧
+      quadFireEvolution baseCase u_s x_s = 0 ∧
+      2 * baseCase.c * x_s = m_s * (baseCase.r - flowDerivX baseCase x_s u_s v_s) ∧
+      (∀ t : ℝ, ∀ x ∈ Icc (1 / 2 : ℝ) (4 / 5),
+        0 < quadDerivedHXX baseCase t x (m_s * Real.exp (-baseCase.r * t))) ∧
+      (∀ (x : ℝ → ℝ) (uv : ℝ → ℝ × ℝ) (J : ℝ),
+        Dynamics.IsInfiniteHorizonProcess (vecFlow baseCase) (quadCost baseCase) controlSet
+          0 x_s x uv →
+        (∀ t > 0, x t ∈ Ioo (1 / 2 : ℝ) (4 / 5)) →
+        Tendsto (fun T ↦ ∫ t in (0 : ℝ)..T, quadCost baseCase t (x t) (uv t)) atTop (𝓝 J) →
+        (baseCase.c * x_s ^ 2 + u_s ^ 2 + v_s ^ 2) / baseCase.r ≤ J) := by
+  obtain ⟨x_s, hx_mem, u_s, v_s, m_s, _, hu_pos, hv_pos, hm_pos, hm_lt, hu_eq, hv_eq, hflow, hW,
+    hF, hcost, _⟩ := exists_highSteadyState_quad_baseCase_spec
+  have hx_sub : x_s ∈ Ioo (1 / 2 : ℝ) (4 / 5) :=
+    ⟨lt_trans (by norm_num) hx_mem.1, lt_trans hx_mem.2 (by norm_num)⟩
+  have hchar := steadyState_characterization_quad baseCase baseCase_strictAdmissible.admissible
+    (by rw [suffBaseCase_ρ_eq]; norm_num) (lt_trans (by norm_num) hx_sub.1) hu_pos.le hv_pos
+    hm_pos hu_eq hv_eq hflow hcost
+  have hpos_t := fun t ↦ (baseCase_quadDerivedHXX_pos_on_Icc_of_le hm_pos.le hm_lt.le t).1
+  refine ⟨x_s, hx_sub, u_s, v_s, m_s, hu_pos, hv_pos, hm_pos, hm_lt, hu_eq, hv_eq, hchar.1,
+    hchar.2.1, hchar.2.2.1, hflow, hW, hF, hcost, hpos_t, fun x uv J hadm hx_Ioo hJ ↦ ?_⟩
+  have hr_pos : 0 < baseCase.r := by rw [suffBaseCase_r_eq]; norm_num
+  have hexp_zero : Tendsto (fun t : ℝ ↦ Real.exp (-baseCase.r * t)) atTop (𝓝 0) :=
+    Real.tendsto_exp_atBot.comp ((tendsto_neg_atBot_iff.mpr
+      (tendsto_id.const_mul_atTop hr_pos)).congr fun t ↦ by simp [neg_mul])
+  let lam : ℝ → ℝ := fun t ↦ m_s * Real.exp (-baseCase.r * t)
+  have hadm_star : Dynamics.IsInfiniteHorizonProcess (vecFlow baseCase) (quadCost baseCase)
+      controlSet 0 x_s (fun _ ↦ x_s) (fun _ ↦ (u_s, v_s)) := fun T _ ↦
+    ⟨rfl, continuousOn_const, fun _ _ ↦ ⟨hu_pos.le, hv_pos.le⟩,
+      by simp only [vecFlow_apply, hflow]; exact intervalIntegrable_const,
+      ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).const_mul
+        (baseCase.c * x_s ^ 2 + u_s ^ 2 + v_s ^ 2)).intervalIntegrable 0 T,
+      ⟨∅, fun t _ ↦ by simpa only [vecFlow_apply, hflow] using hasDerivAt_const t x_s⟩⟩
+  have hlam_cont : ∀ T : ℝ, 0 ≤ T → ContinuousOn lam (Icc 0 T) := fun _ _ ↦
+    ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).const_mul m_s).continuousOn
+  have hlam'_int : ∀ T : ℝ, 0 ≤ T → IntervalIntegrable
+      (fun t ↦ -(2 * baseCase.c * x_s * Real.exp (-baseCase.r * t) +
+        lam t * flowDerivX baseCase x_s u_s v_s)) volume 0 T := fun T _ ↦
+    (((Real.continuous_exp.comp (continuous_const.mul continuous_id)).const_mul
+      (2 * baseCase.c * x_s)).add (((Real.continuous_exp.comp
+      (continuous_const.mul continuous_id)).const_mul m_s).mul_const
+      (flowDerivX baseCase x_s u_s v_s))).neg.intervalIntegrable 0 T
+  have hlam_deriv : ∀ T : ℝ, 0 ≤ T → ∀ t ∈ Ioo 0 T \ ((∅ : Finset ℝ) : Set ℝ),
+      HasDerivAt lam (-(2 * baseCase.c * x_s * Real.exp (-baseCase.r * t) +
+        lam t * flowDerivX baseCase x_s u_s v_s)) t := fun _ _ t _ ↦ by
+    have hd : HasDerivAt (fun s ↦ -baseCase.r * s) (-baseCase.r) t := by
+      simpa only [mul_one] using (hasDerivAt_id' t).const_mul (-baseCase.r)
+    refine (hd.exp.const_mul m_s).congr_deriv ?_; dsimp only [lam]; rw [hcost]; ring
+  have hmin : ∀ t > 0, ∀ uv' ∈ controlSet, quadHamiltonian baseCase t x_s u_s v_s (lam t) ≤
+      quadHamiltonian baseCase t x_s uv'.1 uv'.2 (lam t) := fun t _ uv' huv' ↦ by
+    have hsc := quadDerivedHXX_discounted baseCase (t := t) (x := x_s) (m := m_s)
+    have hopt := (isMinOn_quadHamiltonian_controlSet baseCase t (x := x_s) (lam := lam t)
+      (by rw [suffBaseCase_β_eq]; norm_num) (by rw [suffBaseCase_γ_eq]; norm_num)
+      (by rw [suffBaseCase_ρ_eq]; norm_num) (by rw [suffBaseCase_k_eq]; norm_num)
+      (mul_pos hm_pos (Real.exp_pos _)).le (by linarith [hx_sub.1])).2 huv'
+    rwa [mem_ofPred_eq, hsc.1, ← hu_eq, optFirePos_apply, hsc.2.1, ← hv_eq,
+      max_eq_right hv_pos.le] at hopt
+  have hJ_star : Tendsto (fun T ↦ ∫ t in (0 : ℝ)..T, quadCost baseCase t x_s (u_s, v_s)) atTop
+      (𝓝 ((baseCase.c * x_s ^ 2 + u_s ^ 2 + v_s ^ 2) / baseCase.r)) := by
+    set C_s := baseCase.c * x_s ^ 2 + u_s ^ 2 + v_s ^ 2
+    have hexp_eq : ∀ T : ℝ, ∫ t in (0 : ℝ)..T, quadCost baseCase t x_s (u_s, v_s) =
+        C_s / baseCase.r - (C_s / baseCase.r) * Real.exp (-baseCase.r * T) := fun T ↦ by
+      have hint : IntervalIntegrable (fun t ↦ C_s * Real.exp (-baseCase.r * t)) volume 0 T :=
+        ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).const_mul
+          C_s).intervalIntegrable 0 T
+      have hderiv : ∀ t ∈ uIcc 0 T, HasDerivAt (fun s ↦ -(C_s / baseCase.r) * Real.exp
+          (-baseCase.r * s)) (C_s * Real.exp (-baseCase.r * t)) t := fun t _ ↦ by
+        have hd : HasDerivAt (fun s ↦ -baseCase.r * s) (-baseCase.r) t := by
+          simpa only [mul_one] using (hasDerivAt_id' t).const_mul (-baseCase.r)
+        refine (hd.exp.const_mul (-(C_s / baseCase.r))).congr_deriv ?_; field_simp [hr_pos.ne']
+      simp only [quadCost_apply]
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv hint,
+        show -baseCase.r * 0 = 0 by ring, Real.exp_zero, mul_one]; ring
+    simp_rw [hexp_eq]; simpa only [mul_zero, sub_zero] using
+      tendsto_const_nhds.sub (tendsto_const_nhds.mul hexp_zero)
+  exact counterTerror_quad_local_optimality_of_deriv2_nonneg baseCase baseCase_strictAdmissible
+    (by rw [baseCase_switchingPoint_eq]; norm_num) hadm_star (fun _ _ ↦ hx_sub) hlam_cont
+    (fun _ _ ↦ mul_pos hm_pos (Real.exp_pos _)) hlam'_int hlam_deriv hmin
+    (fun t _ x hx ↦ (hpos_t t x (Ioo_subset_Icc_self hx)).le)
+    (by simpa only [mul_zero] using tendsto_const_nhds.mul hexp_zero) hadm hx_Ioo hJ_star hJ
 
 /-- **Concrete Section 6.2 linear-cost failure witness (`t = 0`, `x = 1`, `λ = 15`).** -/
 theorem baseCase_linearDerivedHXX_neg_at_one : linearDerivedHXX baseCase 0 1 15 < 0 := by
   set u := optWater baseCase 0 1 15; set v := optFire baseCase 0 1 15
   have hu_lt : u < 1 / 10 := by
-    dsimp only [u]
-    rw [optWater_apply, suffBaseCase_β_eq, suffBaseCase_r_eq, suffBaseCase_θ_eq, mul_zero,
-      Real.exp_zero, Real.one_rpow]
-    have hsqrt : Real.sqrt (2 * (1 / 100) * 15 * 1 * 1 + 1) < 6 / 5 := by
-      rw [Real.sqrt_lt' (by norm_num)]; norm_num
-    linarith
+    dsimp only [u]; rw [optWater_apply, suffBaseCase_β_eq, suffBaseCase_r_eq, suffBaseCase_θ_eq,
+      mul_zero, Real.exp_zero, Real.one_rpow]
+    linarith [show Real.sqrt (2 * (1 / 100) * 15 * 1 * 1 + 1) < 6 / 5 by
+      rw [Real.sqrt_lt' (by norm_num)]; norm_num]
   have hv_nn : 0 ≤ v := by
-    dsimp only [v]
-    rw [optFire_nonneg_iff baseCase 0 (by norm_num) zero_lt_one
+    dsimp only [v]; rw [optFire_nonneg_iff baseCase 0 (by norm_num) zero_lt_one
       (by rw [suffBaseCase_k_eq]; norm_num) (by rw [suffBaseCase_ρ_eq]; norm_num),
-      suffBaseCase_ρ_eq, suffBaseCase_k_eq, suffBaseCase_γ_eq, Real.one_rpow]
-    norm_num
+      suffBaseCase_ρ_eq, suffBaseCase_k_eq, suffBaseCase_γ_eq, Real.one_rpow]; norm_num
   have hu_nn : 0 ≤ u := optWater_nonneg baseCase 0 (by rw [suffBaseCase_β_eq]; norm_num)
     zero_le_one (by norm_num)
   have hlog_le : Real.log (1 + u) ≤ u := by
-    have h := Real.log_le_sub_one_of_pos (by linarith : 0 < 1 + u); linarith
+    linarith [Real.log_le_sub_one_of_pos (by linarith : 0 < 1 + u)]
   rw [linearDerivedHXX_apply, flowDerivXX_apply, suffBaseCase_r_eq, suffBaseCase_ρ_eq,
     suffBaseCase_k_eq, suffBaseCase_α_eq, suffBaseCase_β_eq, suffBaseCase_θ_eq, suffBaseCase_γ_eq,
     show -(1 / 20 : ℝ) * 0 = 0 by ring, Real.exp_zero, Real.one_rpow, Real.one_rpow,
@@ -1283,5 +1493,5 @@ theorem baseCase_linearDerivedHXX_neg_at_one : linearDerivedHXX baseCase 0 1 15 
   dsimp only [u, v] at hu_lt hv_nn hu_nn hlog_le hterm1 hterm2; nlinarith
 
 end DerivedHamiltonian
-
+attribute [nolint defsWithUnderscore] linearDerivedH quadDerivedH quadDerivedHXX linearDerivedHXX
 end Papers.arxiv_2501_08706

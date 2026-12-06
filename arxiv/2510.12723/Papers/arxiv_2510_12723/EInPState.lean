@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -197,7 +197,7 @@ theorem EpItem.cycHead_eq_getElem_zero {d : ℕ} (x : EpItem d) :
   (x.rows : ℕ) • x.bar.monom
 
 theorem EpItem.monom_def {d : ℕ} (x : EpItem d) :
-    x.monom = (x.rows : ℕ) • x.bar.monom := by unfold EpItem.monom; rfl
+    x.monom = (x.rows : ℕ) • x.bar.monom := rfl
 
 /-- Canonical list of `EpItem` blocks encoding `(α, π, T)` in Section 3.5. -/
 @[ext]
@@ -262,13 +262,14 @@ theorem mem_drop_head_lt {d : ℕ} (s : EpState d) {i : ℕ} {y : EpItem d}
 @[expose] def markedRbtCast {a b : ℕ} (h : a = b) (M : MarkedRBT a) : MarkedRBT b := h ▸ M
 
 theorem markedRbtCast_bars {a b : ℕ} (h : a = b) (M : MarkedRBT a) :
-    (markedRbtCast h M).toRBT.toWBT.bars = M.toRBT.toWBT.bars := by subst h; rfl
+    (markedRbtCast h M).toRBT.toWBT.bars = M.toRBT.toWBT.bars := by
+  subst h; rcases M with ⟨_, _⟩; rfl
 
 theorem markedRbtCast_mark {a b : ℕ} (h : a = b) (M : MarkedRBT a) :
-    (markedRbtCast h M).mark.1 = M.mark.1 := by subst h; rfl
+    (markedRbtCast h M).mark.1 = M.mark.1 := by subst h; rcases M with ⟨_, _⟩; rfl
 
 theorem markedRbtCast_monom {a b : ℕ} (h : a = b) (M : MarkedRBT a) :
-    (markedRbtCast h M).monom = M.monom := by subst h; rfl
+    (markedRbtCast h M).monom = M.monom := by subst h; rcases M with ⟨_, _⟩; rfl
 
 theorem markedRBT_eq {d : ℕ} {M₁ M₂ : MarkedRBT d}
     (hb : M₁.toRBT.toWBT.bars = M₂.toRBT.toWBT.bars) (hm : M₁.mark.1 = M₂.mark.1) : M₁ = M₂ := by
@@ -408,7 +409,11 @@ theorem ofEpState_cycles {d : ℕ} (s : EpState d) :
     (kAlphaEquivCanonCycleList (ofEpState s).1 (ofEpState s).2.1).cycles =
       s.items.map EpItem.cyc := by
   dsimp only [ofEpState]
-  exact congrArg CanonCycleList.cycles ((kAlphaEquivCanonCycleList _).apply_symm_apply _)
+  have hlen : (s.items.map EpItem.cyc).map List.length =
+      (s.items.map fun x ↦ (x.rows : ℕ) * x.bar.lenNat) := by
+    rw [List.map_map]; exact List.map_congr_left fun x _ ↦ x.cyc_len
+  exact congrArg CanonCycleList.cycles
+    ((kAlphaEquivCanonCycleList _).apply_symm_apply ⟨s.items.map EpItem.cyc, s.isCanon, hlen⟩)
 
 theorem ofEpState_tabs {d : ℕ} (s : EpState d) {i : ℕ}
     (hi : i < (PolyComp.ofComposition (ofEpState s).1).blocks.length) :
@@ -498,11 +503,11 @@ theorem epStateEquiv_monom {d : ℕ}
 
 theorem epStateEquiv_symm_monom {d : ℕ} (s : EpState d) :
     ((epStateEquiv d).symm s).2.2.monom = s.monom := by
-  rw [← epStateEquiv_monom, (epStateEquiv d).apply_symm_apply]
+  rw [← epStateEquiv_monom, (epStateEquiv d).apply_symm_apply s]
 
 theorem epStateEquiv_symm_length {d : ℕ} (s : EpState d) :
     ((epStateEquiv d).symm s).1.length = s.items.length := by
-  rw [← epStateEquiv_length, (epStateEquiv d).apply_symm_apply]
+  rw [← epStateEquiv_length, (epStateEquiv d).apply_symm_apply s]
 
 theorem epStateEquiv_bars {d : ℕ}
     (q : Σ α : Composition d, KAlpha α × MarkedPRBT (PolyComp.ofComposition α)) :

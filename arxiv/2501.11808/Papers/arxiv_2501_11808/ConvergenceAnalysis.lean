@@ -44,7 +44,7 @@ selected by the conserved dual average) via LaSalle's invariance principle.
 ## Source correspondence
 
 * Source preprint: `arXiv:2501.11808` (`mainMultiplex.tex`).
-* Equations `(29)`–`(30)`: coupled primal-dual vector field `saddlePointVectorField`, global
+* Equations `(28)`–`(29)`: coupled primal-dual vector field `saddlePointVectorField`, global
   Lipschitz continuity under Assumption 1 (`lipschitzWith_saddlePointVectorField`), and global
   existence/uniqueness (`existsUnique_saddlePointTrajectory`).
 * Theorem 1 (`mainMultiplex.tex:449-459`) and Appendix B (`mainMultiplex.tex:645-703`):
@@ -80,7 +80,8 @@ private theorem dualRhs_eq (net : MultilayerNetwork L V) (Y : Tensor2 V) :
 /-- Coupled continuous-time primal-dual saddle-point vector field
 $(Y, \Lambda) \mapsto (-\nabla_Y \tilde{f}(Y) - \mathcal{L} Y - \mathcal{L} \Lambda,
 \mathcal{L} Y)$ on $\mathbb{R}^{V} \times \mathbb{R}^{V}$. -/
-@[expose] noncomputable def saddlePointVectorField (net : MultilayerNetwork L V)
+@[expose, nolint defsWithUnderscore]
+noncomputable def saddlePointVectorField (net : MultilayerNetwork L V)
     (f : NodeLayer V → ℝ → ℝ) (p : Tensor2 V × Tensor2 V) : Tensor2 V × Tensor2 V :=
   (primalRhs net f p.1 p.2, dualRhs net p.1)
 
@@ -219,7 +220,8 @@ omit [DecidableEq L] [∀ h, DecidableEq (V h)] in
 /-- Quadratic candidate Lyapunov function
 $V(Y, \Lambda) = \frac{1}{2} \|Y - Y^\star\|_F^2 + \frac{1}{2} \|\Lambda - \Lambda^\star\|_F^2$
 around a reference saddle point $(Y^\star, \Lambda^\star)$. -/
-@[expose] noncomputable def lyapunovFunction (Ystar Λstar Y Λ : Tensor2 V) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def lyapunovFunction (Ystar Λstar Y Λ : Tensor2 V) : ℝ :=
   (1 / 2 : ℝ) * dot2 (Y - Ystar) (Y - Ystar) + (1 / 2 : ℝ) * dot2 (Λ - Λstar) (Λ - Λstar)
 
 omit [DecidableEq L] [∀ h, DecidableEq (V h)] in

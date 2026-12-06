@@ -13,31 +13,34 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Papers.arxiv_2511_20491.OptimalControl
 
+import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.Trajectory
 
-import all TauCeti.Geometry.Manifold.Riemannian.Nil.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Nil.Basic
 
 /-!
 # Sub-Riemannian Problem `P_0`, Distance Bounds, and Exponential Map `Exp_0`
 
 Formalization of the sub-Riemannian optimal control problem `P_0`, Riemannian-to-sub-Riemannian
 distance comparisons, the sub-Riemannian exponential map `Exp_0`, and exact non-asymptotic
-comparisons with `Exp_ε` from Section 10 (`\label{xt4}`–`\label{change}` and Subsection 10.1
+comparisons with `Exp_ε` from Section 10 (eqs. (13)–(17) and Subsection 10.1
 coordinate identities) of Yu. Sachkov, *"Family of Riemannian problems on the Heisenberg group"*
 (`arXiv:2511.20491v1`):
 
 - Sub-Riemannian time-optimal control problem `P_0` (`subRiemannianControlSet`,
-  `IsSubRiemannianAdmissible`, `IsSubRiemannianTimeOptimal`), inclusion of `P_0`-admissible
-  trajectories into `P_ε`, Riemannian metric monotonicity `dist_heisenbergSpace_anti`, and
-  Carnot–Carathéodory bounds `dist_heisenbergSpace_le_ccDist` and
-  `ccDist_le_of_isSubRiemannianAdmissible`.
+  Lipschitz/`L^∞` admissible trajectories `IsSubRiemannianAdmissible`,
+  `IsSubRiemannianTimeOptimal`), inclusion of `P_0`-admissible trajectories into `P_ε`,
+  Riemannian metric monotonicity `dist_heisenbergSpace_anti`, and Carnot–Carathéodory bounds
+  `dist_heisenbergSpace_le_ccDist` and `ccDist_le_of_isSubRiemannianAdmissible`.
 - Real-analytic sub-Riemannian exponential map `expZero` and `AddCircle`-quotiented `expZeroCircle`
-  (`\label{xt4}`–`\label{xyzt4}`), horizontal admissibility `isSubRiemannianAdmissible_expZero`,
+  (eqs. (13)–(16)), horizontal admissibility `isSubRiemannianAdmissible_expZero`,
   Carnot–Carathéodory upper bound `ccDist_zero_expZero_le`, frequency-angle change of variables
-  `subRiemannianFreq` and `riemannianAngle` (`\label{change}`), rotational equivariance under
+  `subRiemannianFreq` and `riemannianAngle` (eq. (17)), rotational equivariance under
   `Heisenberg.symmRot`, exact coordinate identities comparing `expEps` with `expZero`, and explicit
   uniform `O(ε²)` error bound `norm_expEpsCircle_sub_expZeroCircle_le`.
 
@@ -66,7 +69,8 @@ coordinate identities) of Yu. Sachkov, *"Family of Riemannian problems on the He
 public section
 
 open Bundle Filter Function Manifold MeasureTheory Metric Set
-open scoped ContDiff ENNReal InnerProductSpace Manifold NNReal RealInnerProductSpace Topology
+open scoped ContDiff ENNReal InnerProductSpace Interval Manifold NNReal RealInnerProductSpace
+  Topology
 
 noncomputable section
 
@@ -77,6 +81,7 @@ namespace Papers.arxiv_2511_20491
 section SubRiemannianProblemAndExp
 
 /-- Horizontal control disk `U_0 = {(u₁, u₂) ∈ ℝ² | u₁² + u₂² ≤ 1}` in problem `P_0`. -/
+@[nolint defsWithUnderscore]
 def subRiemannianControlSet : Set (ℝ × ℝ) := {u | u.1 ^ 2 + u.2 ^ 2 ≤ 1}
 
 lemma subRiemannianControlSet_def : subRiemannianControlSet = {u | u.1 ^ 2 + u.2 ^ 2 ≤ 1} := by rfl
@@ -85,23 +90,52 @@ lemma subRiemannianControlSet_def : subRiemannianControlSet = {u | u.1 ^ 2 + u.2
     u ∈ subRiemannianControlSet ↔ u.1 ^ 2 + u.2 ^ 2 ≤ 1 := by rfl
 
 /-- Admissible horizontal trajectory `(q, u)` on `[0, t₁]` for the sub-Riemannian problem `P_0`
-starting at `q(0) = 0` and steering to `q(t₁) = q₁`. -/
+starting at `q(0) = 0` and steering to `q(t₁) = q₁`: `q` is Lipschitz on `[0, t₁]`, `u` is
+measurable on `[0, t₁]` taking values in `subRiemannianControlSet` almost everywhere
+(`u ∈ L^∞([0, t₁], U_0)`), and `q` solves the horizontal control ODE almost everywhere on
+`[0, t₁]`. -/
+@[nolint defsWithUnderscore]
 def IsSubRiemannianAdmissible (q : ℝ → ℝ × ℝ × ℝ) (u : ℝ → ℝ × ℝ) (q₁ : ℝ × ℝ × ℝ)
     (t₁ : ℝ) : Prop :=
-  0 ≤ t₁ ∧ ContDiffOn ℝ 1 q (Icc 0 t₁) ∧ q 0 = 0 ∧ q t₁ = q₁ ∧
-    (∀ t ∈ Icc 0 t₁, u t ∈ subRiemannianControlSet) ∧
-    ∀ t ∈ Icc 0 t₁, derivWithin q (Icc 0 t₁) t =
-      (u t).1 • frameX₁ (q t) + (u t).2 • frameX₂ (q t)
+  0 ≤ t₁ ∧ (∃ C : ℝ≥0, LipschitzOnWith C q (Icc 0 t₁)) ∧ q 0 = 0 ∧ q t₁ = q₁ ∧
+    AEStronglyMeasurable u (volume.restrict (Icc 0 t₁)) ∧
+    (∀ᵐ t ∂volume.restrict (Icc 0 t₁), u t ∈ subRiemannianControlSet) ∧
+    ∀ᵐ t ∂volume.restrict (Icc 0 t₁), HasDerivAt q
+      ((u t).1 • frameX₁ (q t) + (u t).2 • frameX₂ (q t)) t
 
 lemma isSubRiemannianAdmissible_def (q : ℝ → ℝ × ℝ × ℝ) (u : ℝ → ℝ × ℝ) (q₁ : ℝ × ℝ × ℝ)
     (t₁ : ℝ) :
     IsSubRiemannianAdmissible q u q₁ t₁ ↔
-      0 ≤ t₁ ∧ ContDiffOn ℝ 1 q (Icc 0 t₁) ∧ q 0 = 0 ∧ q t₁ = q₁ ∧
-        (∀ t ∈ Icc 0 t₁, u t ∈ subRiemannianControlSet) ∧
-        ∀ t ∈ Icc 0 t₁, derivWithin q (Icc 0 t₁) t =
-          (u t).1 • frameX₁ (q t) + (u t).2 • frameX₂ (q t) := by rfl
+      0 ≤ t₁ ∧ (∃ C : ℝ≥0, LipschitzOnWith C q (Icc 0 t₁)) ∧ q 0 = 0 ∧ q t₁ = q₁ ∧
+        AEStronglyMeasurable u (volume.restrict (Icc 0 t₁)) ∧
+        (∀ᵐ t ∂volume.restrict (Icc 0 t₁), u t ∈ subRiemannianControlSet) ∧
+        ∀ᵐ t ∂volume.restrict (Icc 0 t₁), HasDerivAt q
+          ((u t).1 • frameX₁ (q t) + (u t).2 • frameX₂ (q t)) t := by rfl
+
+/-- Convenience constructor showing any `C¹` horizontal solution on `ℝ` of the control ODE on
+`[0, t₁]` with measurable controls in `subRiemannianControlSet` is `P_0`-admissible. -/
+theorem isSubRiemannianAdmissible_of_contDiff {q : ℝ → ℝ × ℝ × ℝ} {u : ℝ → ℝ × ℝ}
+    {q₁ : ℝ × ℝ × ℝ} {t₁ : ℝ} (ht₁ : 0 ≤ t₁) (hq_smooth : ContDiff ℝ 1 q)
+    (hq0 : q 0 = 0) (hqt₁ : q t₁ = q₁)
+    (hu_meas : AEStronglyMeasurable u (volume.restrict (Icc 0 t₁)))
+    (hu_mem : ∀ t ∈ Icc 0 t₁, u t ∈ subRiemannianControlSet)
+    (hode : ∀ t ∈ Icc 0 t₁, deriv q t =
+      (u t).1 • frameX₁ (q t) + (u t).2 • frameX₂ (q t)) :
+    IsSubRiemannianAdmissible q u q₁ t₁ := by
+  have hq_diff : Differentiable ℝ q := hq_smooth.differentiable one_ne_zero
+  obtain ⟨C, hC⟩ := (isCompact_Icc : IsCompact (Icc (0 : ℝ) t₁)).exists_bound_of_continuousOn
+    (hq_smooth.continuous_deriv le_rfl).continuousOn
+  have hlip : LipschitzOnWith C.toNNReal q (Icc 0 t₁) :=
+    (convex_Icc 0 t₁).lipschitzOnWith_of_nnNorm_deriv_le (fun t _ ↦ hq_diff t)
+      (fun t ht ↦ NNReal.coe_le_coe.mp ((hC t ht).trans (Real.le_coe_toNNReal C)))
+  refine ⟨ht₁, ⟨C.toNNReal, hlip⟩, hq0, hqt₁, hu_meas,
+    ae_restrict_of_forall_mem measurableSet_Icc hu_mem,
+    ae_restrict_of_forall_mem measurableSet_Icc fun t ht ↦ ?_⟩
+  rw [← hode t ht]
+  exact (hq_diff t).hasDerivAt
 
 /-- Time-optimality of an admissible trajectory `(q, u)` on `[0, t₁]` in problem `P_0`. -/
+@[nolint defsWithUnderscore]
 def IsSubRiemannianTimeOptimal (q : ℝ → ℝ × ℝ × ℝ) (u : ℝ → ℝ × ℝ) (q₁ : ℝ × ℝ × ℝ)
     (t₁ : ℝ) : Prop :=
   IsSubRiemannianAdmissible q u q₁ t₁ ∧
@@ -119,9 +153,16 @@ theorem IsSubRiemannianAdmissible.toIsAdmissibleTrajectory {q : ℝ → ℝ × �
     {u : ℝ → ℝ × ℝ} {q₁ : ℝ × ℝ × ℝ} {t₁ : ℝ}
     (h : IsSubRiemannianAdmissible q u q₁ t₁) (ε : ℝ) :
     IsAdmissibleTrajectory ε q (fun t ↦ ((u t).1, (u t).2, 0)) q₁ t₁ := by
-  obtain ⟨ht₁, hq_smooth, hq0, hqt₁, hu_mem, hode⟩ := h
-  refine ⟨ht₁, hq_smooth, hq0, hqt₁, fun t ht ↦ ?_, fun t ht ↦ by simpa using hode t ht⟩
-  rw [mem_controlSet_iff]; simpa using mem_subRiemannianControlSet_iff.mp (hu_mem t ht)
+  obtain ⟨ht₁, hq_lip, hq0, hqt₁, hu_meas, hu_mem, hode⟩ := h
+  have hu3_meas : AEStronglyMeasurable (fun t ↦ ((u t).1, (u t).2, (0 : ℝ)))
+      (volume.restrict (Icc 0 t₁)) :=
+    (continuous_fst.comp_aestronglyMeasurable hu_meas).prodMk
+      ((continuous_snd.comp_aestronglyMeasurable hu_meas).prodMk aestronglyMeasurable_const)
+  refine ⟨ht₁, hq_lip, hq0, hqt₁, hu3_meas, ?_, ?_⟩
+  · filter_upwards [hu_mem] with t ht
+    rw [mem_controlSet_iff]; simpa using mem_subRiemannianControlSet_iff.mp ht
+  · filter_upwards [hode] with t ht
+    simpa using ht
 
 /-- Monotonicity of the Riemannian distance `d_ε` on the Heisenberg group: for `0 < ε₁ ≤ ε₂`,
 `d_{ε₂}(p, q) ≤ d_{ε₁}(p, q)`. -/
@@ -139,20 +180,28 @@ theorem dist_heisenbergSpace_anti {ε₁ ε₂ : ℝ} {hε₁ : 0 < ε₁} {hε�
     simpa [r] using
       (dist_heisenbergSpace_symmMul_left (ε := ε₂) (hε := hε₂) (Heisenberg.symmInv p) p q).symm
   rw [hleft₁, hleft₂]
-  obtain ⟨q₀, u₀, ht₁, hq_smooth, hq0, hqr, hu_mem, hode⟩ := exists_isAdmissibleTrajectory hε₁ r
+  obtain ⟨q₀, u₀, ht₁, hq_lip, hq0, hqr, hu_meas, hu_mem, hode⟩ :=
+    exists_isAdmissibleTrajectory hε₁ r
   let u₂ : ℝ → ℝ × ℝ × ℝ := fun t ↦ ((u₀ t).1, (u₀ t).2.1, (ε₁ / ε₂) * (u₀ t).2.2)
+  have hu₂_meas : AEStronglyMeasurable u₂ (volume.restrict (Icc 0 _)) :=
+    (continuous_fst.comp_aestronglyMeasurable hu_meas).prodMk
+      (((continuous_fst.comp continuous_snd).comp_aestronglyMeasurable hu_meas).prodMk
+        ((continuous_const.mul (continuous_snd.comp continuous_snd)).comp_aestronglyMeasurable
+          hu_meas))
   have hratio_sq : (ε₁ / ε₂) ^ 2 ≤ 1 := by
     nlinarith [div_nonneg hε₁.le hε₂.le, (div_le_one hε₂).mpr h₁₂]
   refine dist_le_of_isAdmissibleTrajectory (q := q₀) (u := u₂) hε₂
-    ⟨ht₁, hq_smooth, hq0, hqr, fun t ht ↦ ?_, fun t ht ↦ ?_⟩
-  · rw [mem_controlSet_iff]
-    have hu := mem_controlSet_iff.mp (hu_mem t ht)
+    ⟨ht₁, hq_lip, hq0, hqr, hu₂_meas, ?_, ?_⟩
+  · filter_upwards [hu_mem] with t ht
+    rw [mem_controlSet_iff]
+    have hu := mem_controlSet_iff.mp ht
     have hsq : ((ε₁ / ε₂) * (u₀ t).2.2) ^ 2 ≤ (u₀ t).2.2 ^ 2 := by
       rw [mul_pow]; nlinarith [sq_nonneg (u₀ t).2.2]
     dsimp [u₂]; linarith
-  · dsimp [u₂]
+  · filter_upwards [hode] with t ht
+    dsimp [u₂]
     have hmul : ε₂ * (ε₁ / ε₂ * (u₀ t).2.2) = ε₁ * (u₀ t).2.2 := by field_simp [hε₂.ne']
-    rw [hmul]; exact hode t ht
+    rw [hmul]; exact ht
 
 private lemma deriv_toProd_comp_nil {η : ℝ → TauCeti.Nil} {t : ℝ}
     (hη : MDifferentiableAt 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) η t) :
@@ -165,15 +214,8 @@ private lemma deriv_toProd_comp_nil {η : ℝ → TauCeti.Nil} {t : ℝ}
   have hmap := TauCeti.Manifold.curveVelocityWithin_map hp uniqueDiffWithinAt_univ
     hη.mdifferentiableWithinAt
   rw [TauCeti.Manifold.curveVelocityWithin_univ, TauCeti.Manifold.curveVelocityWithin_univ] at hmap
-  have hmf : ∀ v : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (η t),
-      mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) TauCeti.Nil.toProd (η t) v =
-        (NormedSpace.fromTangentSpace (TauCeti.Nil.toProd (η t))).symm
-          (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) (η t) v) :=
-    fun v ↦ congrArg (fun L ↦ L v) (ContinuousLinearMap.id ℝ (ℝ × ℝ × ℝ)).mfderiv_eq
-  have hcast := congrArg (NormedSpace.fromTangentSpace (𝕜 := ℝ) (TauCeti.Nil.toProd (η t))) hmap
-  rw [hmf, ContinuousLinearEquiv.apply_symm_apply, NormedSpace.fromTangentSpace_apply,
-    TauCeti.Manifold.curveVelocity_eq_deriv] at hcast
-  exact hcast
+  rw [TauCeti.Nil.mfderiv_toProd_apply, TauCeti.Manifold.curveVelocity_eq_deriv] at hmap
+  exact hmap
 
 /-- Extended-distance bound `edist_ε(0, q) ≤ ccEDist 0 q` comparing every Riemannian metric `g_ε`
 with the sub-Riemannian Carnot–Carathéodory distance. -/
@@ -214,8 +256,8 @@ theorem edist_heisenbergSpace_zero_le_ccEDist {ε : ℝ} (hε : 0 < ε) (q : ℝ
     have hhor_t : deriv (fun s ↦ (g s).2.2) t = (g t).1 * deriv (fun s ↦ (g s).2.1) t := by
       have hm := TauCeti.Nil.mem_horizontalDistribution_iff.mp
         (Manifold.isHorizontalCurve_iff_curveVelocity.mp hhor t)
-      rw [← deriv_toProd_comp_nil (hηd t)] at hm
-      change (deriv g t).2.2 = (η t).x * (deriv g t).2.1 at hm; rwa [hdg] at hm
+      rw [← deriv_toProd_comp_nil (hηd t), ← TauCeti.Nil.fst_toProd] at hm
+      change (deriv g t).2.2 = (g t).1 * (deriv g t).2.1 at hm; rwa [hdg] at hm
     have hdc : HasDerivAt c
         (deriv (fun s ↦ (g s).1) t, deriv (fun s ↦ (g s).2.1) t,
           deriv (fun s ↦ (g s).2.2) t -
@@ -276,12 +318,12 @@ theorem dist_heisenbergSpace_le_ccDist_of_pair {ε : ℝ} (hε : 0 < ε) (p q : 
     simpa [r] using (Heisenberg.ccDist_symmMul_left (Heisenberg.symmInv p) p q).symm
   rw [h1, h2]; exact dist_heisenbergSpace_le_ccDist hε r
 
-/-- Every admissible horizontal trajectory `(q, u)` of `P_0` on `[0, t₁]` steering `0` to `q₁`
-satisfies `Heisenberg.ccDist 0 q₁ ≤ t₁`. -/
-theorem ccDist_le_of_isSubRiemannianAdmissible {q : ℝ → ℝ × ℝ × ℝ} {u : ℝ → ℝ × ℝ}
-    {q₁ : ℝ × ℝ × ℝ} {t₁ : ℝ} (hadm : IsSubRiemannianAdmissible q u q₁ t₁) :
+private lemma ccDist_le_of_contDiffOn_subRiemannian {q : ℝ → ℝ × ℝ × ℝ} {u : ℝ → ℝ × ℝ}
+    {q₁ : ℝ × ℝ × ℝ} {t₁ : ℝ} (ht₁ : 0 ≤ t₁) (hq_smooth : ContDiffOn ℝ 1 q (Icc 0 t₁))
+    (hq0 : q 0 = 0) (hqt₁ : q t₁ = q₁) (hu_mem : ∀ t ∈ Icc 0 t₁, u t ∈ subRiemannianControlSet)
+    (hode : ∀ t ∈ Icc 0 t₁, derivWithin q (Icc 0 t₁) t =
+      (u t).1 • frameX₁ (q t) + (u t).2 • frameX₂ (q t)) :
     Heisenberg.ccDist 0 q₁ ≤ t₁ := by
-  obtain ⟨ht₁, hq_smooth, hq0, hqt₁, hu_mem, hode⟩ := hadm
   rcases ht₁.eq_or_lt with rfl | ht₁_pos
   · rw [← hqt₁, hq0, Heisenberg.ccDist_self]
   · let Φ : ℝ × ℝ × ℝ → ℝ × ℝ × ℝ := fun p ↦ (p.1, p.2.1, p.2.2 + p.1 * p.2.1 / 2)
@@ -326,15 +368,9 @@ theorem ccDist_le_of_isSubRiemannianAdmissible {q : ℝ → ℝ × ℝ × ℝ} {
       have hsymm_d := (hsymm_s.mdifferentiable one_ne_zero) (Φ (q t))
       have hΦq_md := (hΦq_c1.contMDiffOn.mdifferentiableOn one_ne_zero) t ht
       have hmap := TauCeti.Manifold.curveVelocityWithin_map hsymm_d hu_diff hΦq_md
-      have hmf : ∀ v : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (Φ (q t)),
-          tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) (TauCeti.Nil.toProd.symm (Φ (q t)))
-              (mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ)
-                TauCeti.Nil.toProd.symm (Φ (q t)) v) =
-            NormedSpace.fromTangentSpace (Φ (q t)) v :=
-        fun v ↦ congrArg (fun L ↦ L v) (ContinuousLinearMap.id ℝ (ℝ × ℝ × ℝ)).mfderiv_eq
       have hcast := congrArg (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) (γ t)) hmap
       dsimp only [Function.comp_apply, γ] at hcast
-      rw [hmf, NormedSpace.fromTangentSpace_apply,
+      rw [TauCeti.Nil.tangentSpaceCastModel_mfderiv_toProd_symm,
         TauCeti.Manifold.curveVelocityWithin_eq_derivWithin, hderiv_Φq, hode t ht,
         hΦ_fderiv] at hcast
       exact hcast.trans (by ext <;> dsimp [frameX₁_apply, frameX₂_apply] <;> ring)
@@ -366,8 +402,377 @@ theorem ccDist_le_of_isSubRiemannianAdmissible {q : ℝ → ℝ × ℝ × ℝ} {
         hlen
     rw [Heisenberg.ccDist_def]; exact ENNReal.toReal_le_of_le_ofReal ht₁_pos.le hed
 
-/-- Sub-Riemannian exponential map `Exp_0(c, ψ, t)` for problem `P_0` (`\label{xt4}`–`\label{xyzt4}`
+private lemma integral_coord_eq_of_isSubRiemannianAdmissible {q : ℝ → ℝ × ℝ × ℝ}
+    {u : ℝ → ℝ × ℝ} {q₁ : ℝ × ℝ × ℝ} {t₁ : ℝ}
+    (hadm : IsSubRiemannianAdmissible q u q₁ t₁) :
+    ∀ t ∈ Icc 0 t₁,
+      (q t).1 = ∫ s in (0 : ℝ)..t, (u s).1 ∧
+      (q t).2.1 = ∫ s in (0 : ℝ)..t, (u s).2 ∧
+      (q t).2.2 = ∫ s in (0 : ℝ)..t, ((u s).2 * (q s).1 - (u s).1 * (q s).2.1) / 2 := by
+  obtain ⟨ht₁, ⟨C, hlip⟩, hq0, -, -, -, hode⟩ := hadm
+  have hAC1 : AbsolutelyContinuousOnInterval (fun s ↦ (q s).1) 0 t₁ := by
+    have h : LipschitzOnWith (1 * C) (fun s ↦ (q s).1) (uIcc 0 t₁) := by
+      rw [uIcc_of_le ht₁]
+      exact (LipschitzWith.prod_fst).comp_lipschitzOnWith hlip
+    exact h.absolutelyContinuousOnInterval
+  have hAC2 : AbsolutelyContinuousOnInterval (fun s ↦ (q s).2.1) 0 t₁ := by
+    have h : LipschitzOnWith (1 * 1 * C) (fun s ↦ (q s).2.1) (uIcc 0 t₁) := by
+      rw [uIcc_of_le ht₁]
+      exact (LipschitzWith.prod_fst.comp LipschitzWith.prod_snd).comp_lipschitzOnWith hlip
+    exact h.absolutelyContinuousOnInterval
+  have hAC3 : AbsolutelyContinuousOnInterval (fun s ↦ (q s).2.2) 0 t₁ := by
+    have h : LipschitzOnWith (1 * 1 * C) (fun s ↦ (q s).2.2) (uIcc 0 t₁) := by
+      rw [uIcc_of_le ht₁]
+      exact (LipschitzWith.prod_snd.comp LipschitzWith.prod_snd).comp_lipschitzOnWith hlip
+    exact h.absolutelyContinuousOnInterval
+  have hae_deriv : ∀ᵐ s ∂volume.restrict (Icc 0 t₁),
+      deriv (fun r ↦ (q r).1) s = (u s).1 ∧
+      deriv (fun r ↦ (q r).2.1) s = (u s).2 ∧
+      deriv (fun r ↦ (q r).2.2) s = ((u s).2 * (q s).1 - (u s).1 * (q s).2.1) / 2 := by
+    filter_upwards [hode] with s hs
+    have hs1 : HasDerivAt (fun r ↦ (q r).1) (u s).1 s := by
+      have h := (ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ)).hasFDerivAt.comp_hasDerivAt s hs
+      have heq : (ContinuousLinearMap.fst ℝ ℝ (ℝ × ℝ))
+          ((u s).1 • frameX₁ (q s) + (u s).2 • frameX₂ (q s)) = (u s).1 := by
+        dsimp [frameX₁_apply, frameX₂_apply]; ring
+      exact heq ▸ h
+    have hs2 : HasDerivAt (fun r ↦ (q r).2.1) (u s).2 s := by
+      have h := ((ContinuousLinearMap.fst ℝ ℝ ℝ).comp
+        (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))).hasFDerivAt.comp_hasDerivAt s hs
+      have heq : ((ContinuousLinearMap.fst ℝ ℝ ℝ).comp
+          (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)))
+          ((u s).1 • frameX₁ (q s) + (u s).2 • frameX₂ (q s)) = (u s).2 := by
+        dsimp [frameX₁_apply, frameX₂_apply]; ring
+      exact heq ▸ h
+    have hs3 : HasDerivAt (fun r ↦ (q r).2.2)
+        (((u s).2 * (q s).1 - (u s).1 * (q s).2.1) / 2) s := by
+      have h := ((ContinuousLinearMap.snd ℝ ℝ ℝ).comp
+        (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))).hasFDerivAt.comp_hasDerivAt s hs
+      have heq : ((ContinuousLinearMap.snd ℝ ℝ ℝ).comp
+          (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ)))
+          ((u s).1 • frameX₁ (q s) + (u s).2 • frameX₂ (q s)) =
+          ((u s).2 * (q s).1 - (u s).1 * (q s).2.1) / 2 := by
+        dsimp [frameX₁_apply, frameX₂_apply]; ring
+      exact heq ▸ h
+    exact ⟨hs1.deriv, hs2.deriv, hs3.deriv⟩
+  intro t ht
+  have hsub_uIcc : uIcc 0 t ⊆ uIcc 0 t₁ := by
+    rw [uIcc_of_le ht₁, uIcc_of_le ht.1]; exact Icc_subset_Icc_right ht.2
+  have hsub_Ioc : Ι 0 t ⊆ Icc 0 t₁ := by
+    rw [uIoc_of_le ht.1]; exact Ioc_subset_Icc_self.trans (Icc_subset_Icc_right ht.2)
+  have hcongr_ae : ∀ {g₁ g₂ : ℝ → ℝ},
+      (∀ᵐ s ∂volume.restrict (Icc 0 t₁), g₁ s = g₂ s) →
+      ∫ s in (0 : ℝ)..t, g₁ s = ∫ s in (0 : ℝ)..t, g₂ s := fun {g₁ g₂} h ↦ by
+    refine intervalIntegral.integral_congr_ae ?_
+    exact (ae_restrict_iff' measurableSet_uIoc).mp (ae_restrict_of_ae_restrict_of_subset hsub_Ioc h)
+  have hq10 : (q 0).1 = 0 := by rw [hq0]; rfl
+  have hq20 : (q 0).2.1 = 0 := by rw [hq0]; rfl
+  have hq30 : (q 0).2.2 = 0 := by rw [hq0]; rfl
+  refine ⟨?_, ?_, ?_⟩
+  · have hftc := (hAC1.mono hsub_uIcc).integral_deriv_eq_sub
+    rw [hq10, sub_zero] at hftc
+    exact hftc.symm.trans (hcongr_ae (hae_deriv.mono fun _ h ↦ h.1))
+  · have hftc := (hAC2.mono hsub_uIcc).integral_deriv_eq_sub
+    rw [hq20, sub_zero] at hftc
+    exact hftc.symm.trans (hcongr_ae (hae_deriv.mono fun _ h ↦ h.2.1))
+  · have hftc := (hAC3.mono hsub_uIcc).integral_deriv_eq_sub
+    rw [hq30, sub_zero] at hftc
+    exact hftc.symm.trans (hcongr_ae (hae_deriv.mono fun _ h ↦ h.2.2))
+
+/-- Every admissible horizontal trajectory `(q, u)` of `P_0` on `[0, t₁]` steering `0` to `q₁`
+satisfies `Heisenberg.ccDist 0 q₁ ≤ t₁`. -/
+theorem ccDist_le_of_isSubRiemannianAdmissible {q : ℝ → ℝ × ℝ × ℝ} {u : ℝ → ℝ × ℝ}
+    {q₁ : ℝ × ℝ × ℝ} {t₁ : ℝ} (hadm : IsSubRiemannianAdmissible q u q₁ t₁) :
+    Heisenberg.ccDist 0 q₁ ≤ t₁ := by
+  have ht₁ := hadm.1
+  rcases ht₁.eq_or_lt with rfl | ht₁_pos
+  · obtain ⟨-, -, hq0, hqt₁, -, -, -⟩ := hadm
+    have hq1 : q₁ = 0 := hqt₁.symm.trans hq0
+    rw [hq1, Heisenberg.ccDist_self]
+  · have hint_q := integral_coord_eq_of_isSubRiemannianAdmissible hadm
+    obtain ⟨-, ⟨C, hlip⟩, hq0, hqt₁, hu_meas, hu_mem, -⟩ := hadm
+    have hq_cont : ContinuousOn q (Icc 0 t₁) := hlip.continuousOn
+    obtain ⟨M, hM⟩ := (isCompact_Icc : IsCompact (Icc (0 : ℝ) t₁)).exists_bound_of_continuousOn
+      hq_cont
+    have hM_nn : 0 ≤ M := (norm_nonneg (q 0)).trans (hM 0 (left_mem_Icc.mpr ht₁_pos.le))
+    have hu_int : IntegrableOn u (Icc 0 t₁) volume := by
+      refine Integrable.of_bound hu_meas 1 ?_
+      filter_upwards [hu_mem] with t ht
+      have hsq := mem_subRiemannianControlSet_iff.mp ht
+      have h1 : ‖(u t).1‖ ≤ 1 := abs_le.mpr
+        ⟨by nlinarith [sq_nonneg (u t).2], by nlinarith [sq_nonneg (u t).2]⟩
+      have h2 : ‖(u t).2‖ ≤ 1 := abs_le.mpr
+        ⟨by nlinarith [sq_nonneg (u t).1], by nlinarith [sq_nonneg (u t).1]⟩
+      exact max_le h1 h2
+    have hcc_cont : Continuous (fun p : ℝ × ℝ × ℝ ↦ Heisenberg.ccDist 0 p) := by
+      have hcont_cc : Continuous Heisenberg.toCC :=
+        Heisenberg.WithCCMetric.homeomorphProd.symm.continuous
+      simp_rw [← Heisenberg.dist_toCC]
+      exact continuous_const.dist hcont_cc
+    refine le_of_forall_pos_lt_add fun η hη ↦ ?_
+    obtain ⟨δ_ball, hδ_pos, hδ_ball⟩ :=
+      Metric.continuousAt_iff.mp (hcc_cont.continuousAt (x := q₁)) η hη
+    let K : ℝ := 1 + t₁ + M
+    have hK_pos : 0 < K := by positivity
+    let u₃ : ℝ → ℝ × ℝ × ℝ := fun t ↦ ((u t).1, (u t).2, 0)
+    have hu3_meas : AEStronglyMeasurable u₃ (volume.restrict (Icc 0 t₁)) :=
+      (continuous_fst.comp_aestronglyMeasurable hu_meas).prodMk
+        ((continuous_snd.comp_aestronglyMeasurable hu_meas).prodMk aestronglyMeasurable_const)
+    have hu3_mem : ∀ᵐ t ∂volume.restrict (Icc 0 t₁), u₃ t ∈ controlSet := by
+      filter_upwards [hu_mem] with t ht
+      rw [mem_controlSet_iff]; simpa [u₃] using mem_subRiemannianControlSet_iff.mp ht
+    obtain ⟨v₃, hv3_cont, hv3_mem, hv3_l1⟩ := exists_continuous_control_l1_approx ht₁_pos.le
+      hu3_meas hu3_mem (δ := δ_ball / (2 * K)) (by positivity)
+    let v : ℝ → ℝ × ℝ := fun t ↦ ((v₃ t).1, (v₃ t).2.1)
+    have hv_cont : Continuous v :=
+      (continuous_fst.comp hv3_cont).prodMk
+        (continuous_fst.comp (continuous_snd.comp hv3_cont))
+    have hv_mem : ∀ t : ℝ, v t ∈ subRiemannianControlSet := fun t ↦ by
+      rw [mem_subRiemannianControlSet_iff]
+      have h := mem_controlSet_iff.mp (hv3_mem t)
+      dsimp [v]
+      linarith [sq_nonneg (v₃ t).2.2]
+    let xₙ : ℝ → ℝ := fun t ↦ ∫ s in (0 : ℝ)..t, (v s).1
+    let yₙ : ℝ → ℝ := fun t ↦ ∫ s in (0 : ℝ)..t, (v s).2
+    let zₙ : ℝ → ℝ := fun t ↦ ∫ s in (0 : ℝ)..t, ((v s).2 * xₙ s - (v s).1 * yₙ s) / 2
+    let pₙ : ℝ → ℝ × ℝ × ℝ := fun t ↦ (xₙ t, yₙ t, zₙ t)
+    have hxₙ_d : ∀ t : ℝ, HasDerivAt xₙ (v t).1 t := fun t ↦
+      intervalIntegral.integral_hasDerivAt_right
+        ((continuous_fst.comp hv_cont).intervalIntegrable 0 t)
+        (continuous_fst.comp hv_cont).stronglyMeasurable.stronglyMeasurableAtFilter
+        (continuous_fst.comp hv_cont).continuousAt
+    have hyₙ_d : ∀ t : ℝ, HasDerivAt yₙ (v t).2 t := fun t ↦
+      intervalIntegral.integral_hasDerivAt_right
+        ((continuous_snd.comp hv_cont).intervalIntegrable 0 t)
+        (continuous_snd.comp hv_cont).stronglyMeasurable.stronglyMeasurableAtFilter
+        (continuous_snd.comp hv_cont).continuousAt
+    have hz_cont : Continuous (fun s ↦ ((v s).2 * xₙ s - (v s).1 * yₙ s) / 2) := by
+      have hx_c : Continuous xₙ := continuous_iff_continuousAt.mpr fun t ↦ (hxₙ_d t).continuousAt
+      have hy_c : Continuous yₙ := continuous_iff_continuousAt.mpr fun t ↦ (hyₙ_d t).continuousAt
+      fun_prop
+    have hzₙ_d : ∀ t : ℝ, HasDerivAt zₙ (((v t).2 * xₙ t - (v t).1 * yₙ t) / 2) t := fun t ↦
+      intervalIntegral.integral_hasDerivAt_right (hz_cont.intervalIntegrable 0 t)
+        hz_cont.stronglyMeasurable.stronglyMeasurableAtFilter hz_cont.continuousAt
+    have hpₙ_d : ∀ t : ℝ, HasDerivAt pₙ
+        ((v t).1 • frameX₁ (pₙ t) + (v t).2 • frameX₂ (pₙ t)) t := fun t ↦ by
+      have hd := (hxₙ_d t).prodMk ((hyₙ_d t).prodMk (hzₙ_d t))
+      have heq : ((v t).1, (v t).2, ((v t).2 * xₙ t - (v t).1 * yₙ t) / 2) =
+          (v t).1 • frameX₁ (pₙ t) + (v t).2 • frameX₂ (pₙ t) := by
+        ext <;> simp [pₙ, frameX₁_apply, frameX₂_apply]; ring
+      exact heq ▸ hd
+    have hpₙ_c1 : ContDiffOn ℝ 1 pₙ (Icc 0 t₁) := by
+      refine (contDiff_one_iff_deriv.mpr ⟨fun t ↦ (hpₙ_d t).differentiableAt, ?_⟩).contDiffOn
+      have hderiv_eq : deriv pₙ = fun t ↦
+          (v t).1 • frameX₁ (pₙ t) + (v t).2 • frameX₂ (pₙ t) :=
+        funext fun t ↦ (hpₙ_d t).deriv
+      rw [hderiv_eq]
+      have hp_c : Continuous pₙ := continuous_iff_continuousAt.mpr fun t ↦ (hpₙ_d t).continuousAt
+      have hX1 : Continuous (fun t ↦ frameX₁ (pₙ t)) := by simp only [frameX₁_apply]; fun_prop
+      have hX2 : Continuous (fun t ↦ frameX₂ (pₙ t)) := by simp only [frameX₂_apply]; fun_prop
+      exact ((continuous_fst.comp hv_cont).smul hX1).add ((continuous_snd.comp hv_cont).smul hX2)
+    have hpₙ_dist : Heisenberg.ccDist 0 (pₙ t₁) ≤ t₁ := by
+      refine ccDist_le_of_contDiffOn_subRiemannian ht₁_pos.le hpₙ_c1
+        (by simp [pₙ, xₙ, yₙ, zₙ]) rfl (fun t _ ↦ hv_mem t) fun t ht ↦ ?_
+      rw [(hpₙ_d t).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc ht₁_pos t ht)]
+    have hv_int_icc : IntegrableOn (fun s ↦ ‖v s - u s‖) (Icc 0 t₁) volume :=
+      ((hv_cont.continuousOn.integrableOn_Icc).sub hu_int).norm
+    have hv_ii : IntervalIntegrable (fun s ↦ ‖v s - u s‖) volume 0 t₁ :=
+      (intervalIntegrable_iff_integrableOn_Icc_of_le ht₁_pos.le).mpr hv_int_icc
+    have hv_le_v3 : ∫ s in (0 : ℝ)..t₁, ‖v s - u s‖ ≤ ∫ s in (0 : ℝ)..t₁, ‖v₃ s - u₃ s‖ := by
+      have hv3_int_icc : IntegrableOn (fun s ↦ ‖v₃ s - u₃ s‖) (Icc 0 t₁) volume := by
+        have hu3_int : IntegrableOn u₃ (Icc 0 t₁) volume := by
+          refine Integrable.of_bound hu3_meas 1 ?_
+          filter_upwards [hu3_mem] with s hs
+          have hsq := mem_controlSet_iff.mp hs
+          exact max_le
+            (abs_le.mpr ⟨by nlinarith [sq_nonneg (u₃ s).2.1, sq_nonneg (u₃ s).2.2],
+              by nlinarith [sq_nonneg (u₃ s).2.1, sq_nonneg (u₃ s).2.2]⟩)
+            (max_le
+              (abs_le.mpr ⟨by nlinarith [sq_nonneg (u₃ s).1, sq_nonneg (u₃ s).2.2],
+                by nlinarith [sq_nonneg (u₃ s).1, sq_nonneg (u₃ s).2.2]⟩)
+              (abs_le.mpr ⟨by nlinarith [sq_nonneg (u₃ s).1, sq_nonneg (u₃ s).2.1],
+                by nlinarith [sq_nonneg (u₃ s).1, sq_nonneg (u₃ s).2.1]⟩))
+        exact ((hv3_cont.continuousOn.integrableOn_Icc).sub hu3_int).norm
+      refine intervalIntegral.integral_mono_on ht₁_pos.le hv_ii
+        ((intervalIntegrable_iff_integrableOn_Icc_of_le ht₁_pos.le).mpr hv3_int_icc) fun s _ ↦ ?_
+      change max ‖(v₃ s).1 - (u s).1‖ ‖(v₃ s).2.1 - (u s).2‖ ≤
+        max ‖(v₃ s).1 - (u s).1‖ (max ‖(v₃ s).2.1 - (u s).2‖ ‖(v₃ s).2.2 - 0‖)
+      exact max_le (le_max_left _ _) ((le_max_left _ _).trans (le_max_right _ _))
+    have hx_diff (t : ℝ) (ht : t ∈ Icc 0 t₁) :
+        |xₙ t - (q t).1| ≤ ∫ s in (0 : ℝ)..t₁, ‖v s - u s‖ := by
+      rw [(hint_q t ht).1]; dsimp only [xₙ]
+      have hi1 : IntervalIntegrable (fun s ↦ (v s).1) volume 0 t :=
+        (continuous_fst.comp hv_cont).intervalIntegrable 0 t
+      have hi2_on : IntegrableOn (fun s ↦ (u s).1) (Icc 0 t) volume :=
+        IntegrableOn.mono_set ((ContinuousLinearMap.fst ℝ ℝ ℝ).integrable_comp hu_int)
+          (Icc_subset_Icc_right ht.2)
+      have hi2 : IntervalIntegrable (fun s ↦ (u s).1) volume 0 t :=
+        (intervalIntegrable_iff_integrableOn_Icc_of_le ht.1).mpr hi2_on
+      have hsub_ii : IntervalIntegrable (fun s ↦ ‖v s - u s‖) volume 0 t :=
+        (intervalIntegrable_iff_integrableOn_Icc_of_le ht.1).mpr
+          (hv_int_icc.mono_set (Icc_subset_Icc_right ht.2))
+      rw [← intervalIntegral.integral_sub hi1 hi2]
+      calc |∫ s in (0 : ℝ)..t, (v s).1 - (u s).1|
+          ≤ ∫ s in (0 : ℝ)..t, ‖(v s).1 - (u s).1‖ := by
+            change ‖∫ s in (0 : ℝ)..t, (v s).1 - (u s).1‖ ≤ _
+            exact intervalIntegral.norm_integral_le_integral_norm ht.1
+        _ ≤ ∫ s in (0 : ℝ)..t, ‖v s - u s‖ :=
+            intervalIntegral.integral_mono_on ht.1 (hi1.sub hi2).norm hsub_ii
+              fun _ _ ↦ le_max_left _ _
+        _ ≤ ∫ s in (0 : ℝ)..t₁, ‖v s - u s‖ := by
+            rw [intervalIntegral.integral_of_le ht.1, intervalIntegral.integral_of_le ht₁_pos.le]
+            exact setIntegral_mono_set (hv_int_icc.mono_set Ioc_subset_Icc_self)
+              (Eventually.of_forall fun _ ↦ norm_nonneg _)
+              (Eventually.of_forall fun _ h ↦ Ioc_subset_Ioc_right ht.2 h)
+    have hy_diff (t : ℝ) (ht : t ∈ Icc 0 t₁) :
+        |yₙ t - (q t).2.1| ≤ ∫ s in (0 : ℝ)..t₁, ‖v s - u s‖ := by
+      rw [(hint_q t ht).2.1]; dsimp only [yₙ]
+      have hi1 : IntervalIntegrable (fun s ↦ (v s).2) volume 0 t :=
+        (continuous_snd.comp hv_cont).intervalIntegrable 0 t
+      have hi2_on : IntegrableOn (fun s ↦ (u s).2) (Icc 0 t) volume :=
+        IntegrableOn.mono_set ((ContinuousLinearMap.snd ℝ ℝ ℝ).integrable_comp hu_int)
+          (Icc_subset_Icc_right ht.2)
+      have hi2 : IntervalIntegrable (fun s ↦ (u s).2) volume 0 t :=
+        (intervalIntegrable_iff_integrableOn_Icc_of_le ht.1).mpr hi2_on
+      have hsub_ii : IntervalIntegrable (fun s ↦ ‖v s - u s‖) volume 0 t :=
+        (intervalIntegrable_iff_integrableOn_Icc_of_le ht.1).mpr
+          (hv_int_icc.mono_set (Icc_subset_Icc_right ht.2))
+      rw [← intervalIntegral.integral_sub hi1 hi2]
+      calc |∫ s in (0 : ℝ)..t, (v s).2 - (u s).2|
+          ≤ ∫ s in (0 : ℝ)..t, ‖(v s).2 - (u s).2‖ := by
+            change ‖∫ s in (0 : ℝ)..t, (v s).2 - (u s).2‖ ≤ _
+            exact intervalIntegral.norm_integral_le_integral_norm ht.1
+        _ ≤ ∫ s in (0 : ℝ)..t, ‖v s - u s‖ :=
+            intervalIntegral.integral_mono_on ht.1 (hi1.sub hi2).norm hsub_ii
+              fun _ _ ↦ le_max_right _ _
+        _ ≤ ∫ s in (0 : ℝ)..t₁, ‖v s - u s‖ := by
+            rw [intervalIntegral.integral_of_le ht.1, intervalIntegral.integral_of_le ht₁_pos.le]
+            exact setIntegral_mono_set (hv_int_icc.mono_set Ioc_subset_Icc_self)
+              (Eventually.of_forall fun _ ↦ norm_nonneg _)
+              (Eventually.of_forall fun _ h ↦ Ioc_subset_Ioc_right ht.2 h)
+    have hz_diff : |zₙ t₁ - (q t₁).2.2| ≤ K * ∫ s in (0 : ℝ)..t₁, ‖v s - u s‖ := by
+      have ht1_icc : t₁ ∈ Icc 0 t₁ := right_mem_Icc.mpr ht₁_pos.le
+      rw [(hint_q t₁ ht1_icc).2.2]; dsimp only [zₙ]
+      set g₁ : ℝ → ℝ := fun s ↦ ((v s).2 * xₙ s - (v s).1 * yₙ s) / 2
+      set g₂ : ℝ → ℝ := fun s ↦ ((u s).2 * (q s).1 - (u s).1 * (q s).2.1) / 2
+      have hi1 : IntervalIntegrable g₁ volume 0 t₁ := hz_cont.intervalIntegrable 0 t₁
+      have hi2 : IntervalIntegrable g₂ volume 0 t₁ := by
+        have hu21 : IntegrableOn (fun s ↦ (u s).2 * (q s).1) (Icc 0 t₁) volume := by
+          refine Integrable.of_bound
+            (((ContinuousLinearMap.snd ℝ ℝ ℝ).integrable_comp hu_int).aestronglyMeasurable.mul
+              ((continuous_fst.comp_continuousOn hq_cont).aestronglyMeasurable
+                measurableSet_Icc))
+            (1 * M) ?_
+          filter_upwards [ae_restrict_mem measurableSet_Icc, hu_mem] with s hs_icc hus
+          have hu2 : |(u s).2| ≤ 1 := by
+            have := mem_subRiemannianControlSet_iff.mp hus
+            exact abs_le.mpr
+              ⟨by nlinarith [sq_nonneg (u s).1], by nlinarith [sq_nonneg (u s).1]⟩
+          have hq1 : |(q s).1| ≤ M :=
+            (show ‖(q s).1‖ ≤ ‖q s‖ from le_max_left _ _).trans (hM s hs_icc)
+          simpa only [Real.norm_eq_abs, abs_mul] using mul_le_mul hu2 hq1 (abs_nonneg _) zero_le_one
+        have hu12 : IntegrableOn (fun s ↦ (u s).1 * (q s).2.1) (Icc 0 t₁) volume := by
+          refine Integrable.of_bound
+            (((ContinuousLinearMap.fst ℝ ℝ ℝ).integrable_comp hu_int).aestronglyMeasurable.mul
+              (((continuous_fst.comp continuous_snd).comp_continuousOn
+                hq_cont).aestronglyMeasurable measurableSet_Icc))
+            (1 * M) ?_
+          filter_upwards [ae_restrict_mem measurableSet_Icc, hu_mem] with s hs_icc hus
+          have hu1 : |(u s).1| ≤ 1 := by
+            have := mem_subRiemannianControlSet_iff.mp hus
+            exact abs_le.mpr
+              ⟨by nlinarith [sq_nonneg (u s).2], by nlinarith [sq_nonneg (u s).2]⟩
+          have hq2 : |(q s).2.1| ≤ M :=
+            (show ‖(q s).2.1‖ ≤ ‖q s‖ from
+              (le_max_left _ _).trans (le_max_right _ _)).trans (hM s hs_icc)
+          simpa only [Real.norm_eq_abs, abs_mul] using mul_le_mul hu1 hq2 (abs_nonneg _) zero_le_one
+        exact (intervalIntegrable_iff_integrableOn_Icc_of_le ht₁_pos.le).mpr
+          ((hu21.sub hu12).div_const 2)
+      rw [← intervalIntegral.integral_sub hi1 hi2]
+      set L := ∫ s in (0 : ℝ)..t₁, ‖v s - u s‖
+      have hL_nn : 0 ≤ L := intervalIntegral.integral_nonneg ht₁_pos.le fun _ _ ↦ norm_nonneg _
+      have hpt : ∀ᵐ s ∂volume.restrict (Icc 0 t₁), |g₁ s - g₂ s| ≤ L + M * ‖v s - u s‖ := by
+        filter_upwards [ae_restrict_mem measurableSet_Icc, hu_mem] with s hs_icc _
+        have hv1 : |(v s).1| ≤ 1 := by
+          have := mem_subRiemannianControlSet_iff.mp (hv_mem s)
+          exact abs_le.mpr ⟨by nlinarith [sq_nonneg (v s).2], by nlinarith [sq_nonneg (v s).2]⟩
+        have hv2 : |(v s).2| ≤ 1 := by
+          have := mem_subRiemannianControlSet_iff.mp (hv_mem s)
+          exact abs_le.mpr ⟨by nlinarith [sq_nonneg (v s).1], by nlinarith [sq_nonneg (v s).1]⟩
+        have hq1 : |(q s).1| ≤ M := (show ‖(q s).1‖ ≤ ‖q s‖ from le_max_left _ _).trans
+          (hM s hs_icc)
+        have hq2 : |(q s).2.1| ≤ M := (show ‖(q s).2.1‖ ≤ ‖q s‖ from
+          (le_max_left _ _).trans (le_max_right _ _)).trans (hM s hs_icc)
+        have hd1 : |(v s).1 - (u s).1| ≤ ‖v s - u s‖ := le_max_left _ _
+        have hd2 : |(v s).2 - (u s).2| ≤ ‖v s - u s‖ := le_max_right _ _
+        have halg : g₁ s - g₂ s =
+            ((v s).2 * (xₙ s - (q s).1) + ((v s).2 - (u s).2) * (q s).1 -
+              ((v s).1 * (yₙ s - (q s).2.1) + ((v s).1 - (u s).1) * (q s).2.1)) / 2 := by
+          dsimp only [g₁, g₂]; ring
+        rw [halg, abs_div, abs_of_pos (zero_lt_two' ℝ)]
+        have htri : |(v s).2 * (xₙ s - (q s).1) + ((v s).2 - (u s).2) * (q s).1 -
+              ((v s).1 * (yₙ s - (q s).2.1) + ((v s).1 - (u s).1) * (q s).2.1)| ≤
+            |(v s).2| * |xₙ s - (q s).1| + |(v s).2 - (u s).2| * |(q s).1| +
+            (|(v s).1| * |yₙ s - (q s).2.1| + |(v s).1 - (u s).1| * |(q s).2.1|) := by
+          calc _ ≤ |(v s).2 * (xₙ s - (q s).1) + ((v s).2 - (u s).2) * (q s).1| +
+                |(v s).1 * (yₙ s - (q s).2.1) + ((v s).1 - (u s).1) * (q s).2.1| :=
+                abs_sub _ _
+            _ ≤ (|(v s).2 * (xₙ s - (q s).1)| + |((v s).2 - (u s).2) * (q s).1|) +
+                (|(v s).1 * (yₙ s - (q s).2.1)| + |((v s).1 - (u s).1) * (q s).2.1|) := by
+                gcongr <;> exact abs_add_le _ _
+            _ = _ := by simp only [abs_mul]
+        have hxL := hx_diff s hs_icc
+        have hyL := hy_diff s hs_icc
+        have hm1 : |(v s).2| * |xₙ s - (q s).1| ≤ 1 * L :=
+          mul_le_mul hv2 hxL (abs_nonneg _) zero_le_one
+        have hm2 : |(v s).2 - (u s).2| * |(q s).1| ≤ ‖v s - u s‖ * M :=
+          mul_le_mul hd2 hq1 (abs_nonneg _) (norm_nonneg _)
+        have hm3 : |(v s).1| * |yₙ s - (q s).2.1| ≤ 1 * L :=
+          mul_le_mul hv1 hyL (abs_nonneg _) zero_le_one
+        have hm4 : |(v s).1 - (u s).1| * |(q s).2.1| ≤ ‖v s - u s‖ * M :=
+          mul_le_mul hd1 hq2 (abs_nonneg _) (norm_nonneg _)
+        linarith
+      have hrhs_int : IntervalIntegrable (fun s ↦ L + M * ‖v s - u s‖) volume 0 t₁ :=
+        intervalIntegrable_const.add (hv_ii.const_mul M)
+      calc |∫ s in (0 : ℝ)..t₁, g₁ s - g₂ s|
+          ≤ ∫ s in (0 : ℝ)..t₁, ‖g₁ s - g₂ s‖ := by
+            change ‖∫ s in (0 : ℝ)..t₁, g₁ s - g₂ s‖ ≤ _
+            exact intervalIntegral.norm_integral_le_integral_norm ht₁_pos.le
+        _ ≤ ∫ s in (0 : ℝ)..t₁, L + M * ‖v s - u s‖ :=
+            intervalIntegral.integral_mono_ae_restrict ht₁_pos.le (hi1.sub hi2).norm hrhs_int
+              (hpt.mono fun s hs ↦ by simpa only [Real.norm_eq_abs] using hs)
+        _ = t₁ * L + M * L := by
+            rw [intervalIntegral.integral_add intervalIntegrable_const (hv_ii.const_mul M),
+              intervalIntegral.integral_const, smul_eq_mul, sub_zero,
+              intervalIntegral.integral_const_mul]
+        _ ≤ K * L := by
+            have : (t₁ + M) * L ≤ K * L :=
+              mul_le_mul_of_nonneg_right (by dsimp [K]; linarith) hL_nn
+            linarith
+    have hL_nn : 0 ≤ ∫ s in (0 : ℝ)..t₁, ‖v s - u s‖ :=
+      intervalIntegral.integral_nonneg ht₁_pos.le fun _ _ ↦ norm_nonneg _
+    have hK_ge_one : 1 ≤ K := by dsimp [K]; linarith [ht₁_pos.le, hM_nn]
+    have hnorm_diff : ‖pₙ t₁ - q₁‖ < δ_ball := by
+      rw [← hqt₁]
+      have ht1_icc : t₁ ∈ Icc 0 t₁ := right_mem_Icc.mpr ht₁_pos.le
+      have hx1 := (hx_diff t₁ ht1_icc).trans (le_mul_of_one_le_left hL_nn hK_ge_one)
+      have hy1 := (hy_diff t₁ ht1_icc).trans (le_mul_of_one_le_left hL_nn hK_ge_one)
+      have hmax : ‖pₙ t₁ - q t₁‖ ≤ K * ∫ s in (0 : ℝ)..t₁, ‖v s - u s‖ := by
+        change max ‖xₙ t₁ - (q t₁).1‖ (max ‖yₙ t₁ - (q t₁).2.1‖ ‖zₙ t₁ - (q t₁).2.2‖) ≤ _
+        exact max_le hx1 (max_le hy1 hz_diff)
+      calc ‖pₙ t₁ - q t₁‖ ≤ K * ∫ s in (0 : ℝ)..t₁, ‖v s - u s‖ := hmax
+        _ ≤ K * ∫ s in (0 : ℝ)..t₁, ‖v₃ s - u₃ s‖ := mul_le_mul_of_nonneg_left hv_le_v3 hK_pos.le
+        _ < K * (δ_ball / (2 * K)) := mul_lt_mul_of_pos_left hv3_l1 hK_pos
+        _ = δ_ball / 2 := by field_simp [hK_pos.ne']
+        _ < δ_ball := half_lt_self hδ_pos
+    have hdist_diff : dist (Heisenberg.ccDist 0 (pₙ t₁)) (Heisenberg.ccDist 0 q₁) < η :=
+      hδ_ball hnorm_diff
+    rw [Real.dist_eq] at hdist_diff
+    linarith [abs_lt.mp hdist_diff |>.1, hpₙ_dist]
+
+/-- Sub-Riemannian exponential map `Exp_0(c, ψ, t)` for problem `P_0` (eqs. (13)–(16)
 of `arXiv:2511.20491v1`), smoothly extended across `c = 0`. -/
+@[nolint defsWithUnderscore]
 def expZero (c ψ t : ℝ) : ℝ × ℝ × ℝ :=
   (t * (Real.cos ψ * Real.sinc (c * t) + Real.sin ψ * cosSubOneDiv (c * t)),
     t * (Real.sin ψ * Real.sinc (c * t) - Real.cos ψ * cosSubOneDiv (c * t)),
@@ -392,7 +797,7 @@ lemma expZero_def (c ψ t : ℝ) :
 
 @[simp] theorem expZero_zero_time (c ψ : ℝ) : expZero c ψ 0 = 0 := by ext <;> simp [expZero_def]
 
-/-- Explicit trigonometric formula `\label{xt4}`–`\label{zt4}` for `expZero c ψ t` when `c ≠ 0`. -/
+/-- Explicit trigonometric formula (eqs. (13)–(15)) for `expZero c ψ t` when `c ≠ 0`. -/
 theorem expZero_of_ne_zero {c : ℝ} (hc : c ≠ 0) (ψ t : ℝ) :
     expZero c ψ t =
       ((Real.sin (ψ + c * t) - Real.sin ψ) / c,
@@ -407,7 +812,7 @@ theorem expZero_of_ne_zero {c : ℝ} (hc : c ≠ 0) (ψ t : ℝ) :
     · rw [Real.sin_add]; field_simp [hc, ht]; ring
     · rw [Real.cos_add]; field_simp [hc, ht]; ring
 
-/-- Straight-line horizontal geodesic formula `\label{xyzt4}` for `expZero 0 ψ t` at `c = 0`. -/
+/-- Straight-line horizontal geodesic formula (eq. (16)) for `expZero 0 ψ t` at `c = 0`. -/
 theorem expZero_zero_freq (ψ t : ℝ) : expZero 0 ψ t = (t * Real.cos ψ, t * Real.sin ψ, 0) := by
   ext <;> simp [expZero_def]
 
@@ -445,6 +850,7 @@ theorem periodic_expZero (c t : ℝ) : Function.Periodic (fun ψ ↦ expZero c �
   fun ψ ↦ expZero_add_two_pi c ψ t
 
 /-- Sub-Riemannian exponential map `Exp_0(c, ψ, t)` with `ψ ∈ ℝ/(2πℤ)`. -/
+@[nolint defsWithUnderscore]
 def expZeroCircle (c : ℝ) (ψ : AddCircle (2 * Real.pi)) (t : ℝ) : ℝ × ℝ × ℝ :=
   (periodic_expZero c t).lift ψ
 
@@ -514,11 +920,12 @@ theorem isSubRiemannianAdmissible_expZero (c ψ : ℝ) {t₁ : ℝ} (ht₁ : 0 <
     IsSubRiemannianAdmissible (expZero c ψ)
       (fun t ↦ (Real.cos (ψ + c * t), Real.sin (ψ + c * t)))
       (expZero c ψ t₁) t₁ := by
-  rw [isSubRiemannianAdmissible_def]
-  refine ⟨ht₁.le, ((contDiff_expZero_time c ψ).of_le (by simp)).contDiffOn,
-    expZero_zero_time c ψ, rfl, fun t _ ↦ ?_, fun t ht ↦
-      (hasDerivAt_expZero_time c ψ t).hasDerivWithinAt.derivWithin (uniqueDiffOn_Icc ht₁ t ht)⟩
-  rw [mem_subRiemannianControlSet_iff]; exact (Real.cos_sq_add_sin_sq (ψ + c * t)).le
+  refine isSubRiemannianAdmissible_of_contDiff ht₁.le
+    ((contDiff_expZero_time c ψ).of_le (by simp)) (expZero_zero_time c ψ) rfl ?_
+    (fun t _ ↦ by rw [mem_subRiemannianControlSet_iff]; exact (Real.cos_sq_add_sin_sq _).le)
+    fun t _ ↦ (hasDerivAt_expZero_time c ψ t).deriv
+  exact (by fun_prop : Continuous fun t ↦
+    (Real.cos (ψ + c * t), Real.sin (ψ + c * t))).aestronglyMeasurable
 
 /-- Upper bound `Heisenberg.ccDist 0 (expZero c ψ t₁) ≤ t₁` for `0 ≤ t₁`. -/
 theorem ccDist_zero_expZero_le (c ψ : ℝ) {t₁ : ℝ} (ht₁ : 0 ≤ t₁) :
@@ -533,13 +940,15 @@ theorem ccDist_zero_expZeroCircle_le (c : ℝ) (ψ : AddCircle (2 * Real.pi)) {t
   induction ψ using QuotientAddGroup.induction_on with
   | H x => simpa using ccDist_zero_expZero_le c x ht₁
 
-/-- Frequency map `c(ε, θ) = sin θ / ε` from `\label{change}`. -/
+/-- Frequency map `c(ε, θ) = sin θ / ε` from eq. (17). -/
+@[nolint defsWithUnderscore]
 def subRiemannianFreq (ε θ : ℝ) : ℝ := Real.sin θ / ε
 
 lemma subRiemannianFreq_def (ε θ : ℝ) : subRiemannianFreq ε θ = Real.sin θ / ε := by rfl
 
-/-- Inverse angle map `θ(ε, c) = arcsin(ε c)` inverting `\label{change}` on `[-π/2, π/2]` when
+/-- Inverse angle map `θ(ε, c) = arcsin(ε c)` inverting eq. (17) on `[-π/2, π/2]` when
 `|ε c| ≤ 1`. -/
+@[nolint defsWithUnderscore]
 def riemannianAngle (ε c : ℝ) : ℝ := Real.arcsin (ε * c)
 
 lemma riemannianAngle_def (ε c : ℝ) : riemannianAngle ε c = Real.arcsin (ε * c) := by rfl

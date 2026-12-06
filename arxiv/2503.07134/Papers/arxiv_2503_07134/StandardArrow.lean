@@ -45,7 +45,10 @@ control problems with free right end point* (`arXiv:2503.07134v1`) under standar
 
 ## Formalization notes
 
-None.
+Because Lean's `sSup` on `ℝ` totalizes unbounded-above sets to `0`, `arrow_sufficient_condition`
+and `arrow_sufficient_condition_global` include explicit `BddAbove` hypotheses on the Pontryagin
+function over `P.U` so `standardHamiltonian` agrees with the finite real supremum assumed in
+`1-4-Arrow.tex`.
 -/
 
 public section
@@ -177,10 +180,10 @@ theorem convexOn_subgradient_of_hasGradientAt {E : Type*} [NormedAddCommGroup E]
 
 /-- **Arrow's sufficient optimality theorem**: if `(x_*, u_*)` is admissible and `IsLipRegularWith`
 of radius `γ > 0`, `p ∈ PC₁([t₀, t₁], E)` satisfies the adjoint ODE a.e., terminal transversality
-`p(t₁) = -∇S(x_*(t₁))`, and Pontryagin maximum condition a.e., `x ↦ ℋ^S(t, x, p(t))` is bounded
-above on `U` and concave on `ball (x_*(t)) γ` for every `t ∈ [t₀, t₁]`, and `S` is convex on
-`ball (x_*(t₁)) γ`, then `(x_*, u_*)` minimizes `P.objective` among all admissible `(x, u)` in the
-`γ`-tube around `x_*` and is therefore a strong local minimum. -/
+`p(t₁) = -∇S(x_*(t₁))`, and Pontryagin maximum condition a.e., `u ↦ H^S(t, x, u, p(t))` is bounded
+above on `U` and `x ↦ ℋ^S(t, x, p(t))` is concave on `ball (x_*(t)) γ` for every `t ∈ [t₀, t₁]`,
+and `S` is convex on `ball (x_*(t₁)) γ`, then `(x_*, u_*)` minimizes `P.objective` among all
+admissible `(x, u)` in the `γ`-tube around `x_*` and is therefore a strong local minimum. -/
 theorem arrow_sufficient_condition {E X : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] [TopologicalSpace X]
     {P : StandardControlProblem E X} {x_star p : ℝ → E} {u_star : ℝ → X} {γ : ℝ}
@@ -284,8 +287,9 @@ theorem arrow_sufficient_condition {E X : Type*} [NormedAddCommGroup E]
 
 /-- **Global Arrow sufficient optimality theorem**: when `f`, `φ`, `f_x`, and `φ_x` are continuous
 across the entire state space `E` for `t ∈ [t₀, t₁]`, `S` is `C¹` at `x_*(t₁)` and convex on `E`,
-and `ℋ^S(t, ·, p(t))` is bounded above on `U` and concave on `E` for every `t ∈ [t₀, t₁]`, the
-Pontryagin conditions are sufficient for global optimality (`P.IsGlobalMin x_* u_*`). -/
+`u ↦ H^S(t, x, u, p(t))` is bounded above on `U` and `x ↦ ℋ^S(t, x, p(t))` is concave on `E` for
+every `t ∈ [t₀, t₁]`, the Pontryagin conditions are sufficient for global optimality
+(`P.IsGlobalMin x_* u_*`). -/
 theorem arrow_sufficient_condition_global {E X : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] [TopologicalSpace X]
     {P : StandardControlProblem E X} {x_star p : ℝ → E} {u_star : ℝ → X}

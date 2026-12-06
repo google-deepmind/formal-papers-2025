@@ -19,16 +19,16 @@ public import TauCeti.RepresentationTheory.Quiver.LastArrow
 
 Formalizes Sections 6.1–6.3 of Schmid–Tohmé–Chin (`arXiv:2510.23580`):
 - `minCover_subcatTopology_of_mem` and `mem_minCover_subcatTopology_iff_of_not_mem`
-  (Lemma 6.1, `\label{res:6-1}`): explicit description of minimal covers $J_\Sigma(w)$ via
+  (Lemma 6.1): explicit description of minimal covers $J_\Sigma(w)$ via
   $V^{\circ}(f) \cap \Sigma \neq \varnothing$.
-- `isSheaf_subcatTopology_iff_forall_minCover` (Lemma 6.2, `\label{res:6-2}`).
+- `isSheaf_subcatTopology_iff_forall_minCover` (Lemma 6.2).
 - `ReducedQuiver`, `RedPath`, `isAcyclic_reducedQuiver`, and `finite_hom_reducedQuiver`
-  (Definition 6.3, `\label{res:6-3}`).
+  (Definition 6.3).
 - `reducedToPaths`, `reducedPathEquiv`, and `reducedPathsEquivFullSubcat`
-  (Lemma 6.4, `\label{res:6-4}`: $C|_\Sigma$ is the path category of $Q_\Sigma$).
+  (Lemma 6.4: $C|_\Sigma$ is the path category of $Q_\Sigma$).
 - `unrolledMap`, `thetaSet`, `isSheaf_subcatTopology_iff_unrolled`,
   `unrolled_bijective_iff_thetaSet_bijective`, `isSheaf_subcatTopology_tfae`, and
-  `existsUnique_of_isSheaf_of_forall_isEmpty_path` (Proposition 6.5, `\label{res:6-5}`).
+  `existsUnique_of_isSheaf_of_forall_isEmpty_path` (Proposition 6.5).
 -/
 
 namespace Papers.arxiv_2510_23580
@@ -212,7 +212,7 @@ theorem homPreTargetVertices_comp_arrow {u : Paths Q} {y w : Q}
 theorem homPreTargetVertices_pathToHom {u w : Q} (p : Path u w) :
     homPreTargetVertices (pathToHom p) = preTargetVertices p := rfl
 
-/-- Lemma 6.1, first case (`\label{res:6-1}`, line 675): if $w \in \Sigma$, then
+/-- Lemma 6.1, first case (line 675): if $w \in \Sigma$, then
 $J_\Sigma(w) = t_w$. -/
 theorem minCover_subcatTopology_of_mem [Finite Q] (hQ : Quiver.IsAcyclic Q)
     {U : Set Q} {w : Q} (hw : w ∈ U) :
@@ -220,7 +220,7 @@ theorem minCover_subcatTopology_of_mem [Finite Q] (hQ : Quiver.IsAcyclic Q)
   rw [minCover_subcatTopology]
   exact (subcatConsistent_eq_top_iff hQ U w).mpr hw
 
-/-- Lemma 6.1, second case (`\label{res:6-1}`, lines 675–682): if $w \notin \Sigma$, then
+/-- Lemma 6.1, second case (lines 675–682): if $w \notin \Sigma$, then
 $J_\Sigma(w) = \{ f \text{ a path into } w \mid V^{\circ}(f) \cap \Sigma \neq \varnothing \}$. -/
 theorem mem_minCover_subcatTopology_iff_of_not_mem [Finite Q] (hQ : Quiver.IsAcyclic Q)
     {U : Set Q} {w : Q} (hw : w ∉ U) {u : Paths Q} (f : u ⟶ (Paths.of Q).obj w) :
@@ -306,7 +306,7 @@ theorem mem_minCover_subcatTopology_iff_of_toVertex_not_mem [Finite Q] (hQ : Qui
       (homPreTargetVertices f ∩ U).Nonempty :=
   mem_minCover_subcatTopology_iff_of_not_mem hQ hv f
 
-/-- Lemma 6.2 (`\label{res:6-2}`): a presheaf $F$ is a $G_\Sigma$-sheaf if and only if $F$
+/-- Lemma 6.2: a presheaf $F$ is a $G_\Sigma$-sheaf if and only if $F$
 satisfies the sheaf condition with respect to the minimal cover $J_\Sigma(v)$ at every vertex $v$
 simultaneously. -/
 theorem isSheaf_subcatTopology_iff_forall_minCover [Finite Q] (hQ : Quiver.IsAcyclic Q)
@@ -423,7 +423,7 @@ theorem disjoint_afterSource_of_disjoint_strictInterior_cons {a b c : Q} {U : Se
     rw [afterSourceVertices_eq_insert_strictInteriorVertices hpos]
     rwa [strictInteriorVertices_cons_of_length_pos hpos e] at hd
 
-/-- Definition 6.3 (`\label{res:6-3}`, lines 726–730): the vertex carrier of the **reduced quiver**
+/-- Definition 6.3 (lines 726–730): the vertex carrier of the **reduced quiver**
 $Q_\Sigma$ on a vertex subset $\Sigma \subseteq Q_0$. -/
 @[ext]
 structure ReducedQuiver (Q : Type u) (U : Set Q) : Type u where
@@ -458,7 +458,7 @@ structure ReducedArrow {Q : Type u} [Quiver.{v} Q] (U : Set Q)
 instance instQuiverReducedQuiver (U : Set Q) : Quiver.{max u v} (ReducedQuiver Q U) where
   Hom := ReducedArrow U
 
-/-- Definition 6.3 (`\label{res:6-3}`, lines 730–732): for $w \in Q_0$ (in particular $w \notin
+/-- Definition 6.3 (lines 730–732): for $w \in Q_0$ (in particular $w \notin
 \Sigma$), $\mathrm{Red}_\Sigma(w)$ is the type of nonempty paths $\pi : u \to w$ in $Q$ with
 $s(\pi) = u \in \Sigma$ and all strict interior vertices outside $\Sigma$. -/
 @[ext]
@@ -650,7 +650,7 @@ theorem expandReducedPath_comp {U : Set Q} {u x w : ReducedQuiver Q U}
     simp only [Path.comp_cons, expandReducedPath, ih, Path.comp_assoc]
 
 /-- Canonical functor $\mathrm{Paths}(Q_\Sigma) \to \mathrm{Paths}(Q)$ expanding reduced paths
-into paths in $Q$ (Lemma 6.4, `\label{res:6-4}`). -/
+into paths in $Q$ (Lemma 6.4). -/
 @[expose] def reducedToPaths (Q : Type u) [Quiver.{v} Q] (U : Set Q) :
     Paths (ReducedQuiver Q U) ⥤ Paths Q where
   obj u := ofVertex (toVertex u).val
@@ -685,7 +685,7 @@ theorem length_expandReducedPath_pos_of_length_pos {U : Set Q} {u w : ReducedQui
     have he := e.length_pos
     omega
 
-/-- Definition 6.3 (`\label{res:6-3}`, line 733): if $Q$ is acyclic, then the reduced quiver
+/-- Definition 6.3 (line 733): if $Q$ is acyclic, then the reduced quiver
 $Q_\Sigma$ is acyclic. -/
 theorem isAcyclic_reducedQuiver (hQ : Quiver.IsAcyclic Q) (U : Set Q) :
     Quiver.IsAcyclic (ReducedQuiver Q U) := by
@@ -693,7 +693,7 @@ theorem isAcyclic_reducedQuiver (hQ : Quiver.IsAcyclic Q) (U : Set Q) :
   intro u p hp
   exact hQ.not_length_pos (expandReducedPath p) (length_expandReducedPath_pos_of_length_pos p hp)
 
-/-- Definition 6.3 (`\label{res:6-3}`, line 733): if $Q$ is finite and acyclic, then $Q_\Sigma$ has
+/-- Definition 6.3 (line 733): if $Q$ is finite and acyclic, then $Q_\Sigma$ has
 finitely many arrows between any two vertices. -/
 theorem finite_hom_reducedQuiver [Finite Q] [∀ a b : Q, Finite (a ⟶ b)]
     (hQ : Quiver.IsAcyclic Q) (U : Set Q) (u w : ReducedQuiver Q U) :
@@ -829,7 +829,7 @@ private theorem expandReducedPath_injective (U : Set Q) {u : ReducedQuiver Q U} 
         rfl
 
 /-- Bijection `Path u w ≃ Path u.val w.val` between paths in $Q_\Sigma$ and paths in $Q$
-(Lemma 6.4, `\label{res:6-4}`). -/
+(Lemma 6.4). -/
 noncomputable def expandReducedPathEquiv (U : Set Q) (u w : ReducedQuiver Q U) :
     Path u w ≃ Path u.val w.val :=
   Equiv.ofBijective expandReducedPath
@@ -845,7 +845,7 @@ theorem expandReducedPathEquiv_apply {U : Set Q} {u w : ReducedQuiver Q U} (P : 
   rfl
 
 /-- Bijection between morphisms in `Paths (ReducedQuiver Q U)` and morphisms in `Paths Q` between
-$\Sigma$-vertices (Lemma 6.4, `\label{res:6-4}`). -/
+$\Sigma$-vertices (Lemma 6.4). -/
 noncomputable def reducedPathEquiv (U : Set Q) (u w : ReducedQuiver Q U) :
     (ofVertex u ⟶ ofVertex w) ≃ (ofVertex u.val ⟶ ofVertex w.val) :=
   (ofVertexHomEquivPath u w).trans
@@ -908,7 +908,7 @@ instance (U : Set Q) : (reducedToFullSubcat Q U).EssSurj where
 
 instance (U : Set Q) : (reducedToFullSubcat Q U).IsEquivalence where
 
-/-- Lemma 6.4 (`\label{res:6-4}`): the full subcategory $C|_\Sigma$ of $C = \mathrm{Paths}(Q)$ on
+/-- Lemma 6.4: the full subcategory $C|_\Sigma$ of $C = \mathrm{Paths}(Q)$ on
 $\Sigma$ is equivalent to the path category $\mathrm{Paths}(Q_\Sigma)$ of the reduced quiver
 $Q_\Sigma$. -/
 noncomputable def reducedPathsEquivFullSubcat (Q : Type u) [Quiver.{v} Q] (U : Set Q) :
@@ -919,14 +919,14 @@ noncomputable def reducedPathsEquivFullSubcat (Q : Type u) [Quiver.{v} Q] (U : S
 
 /-- The unrolled canonical evaluation map
 $F(w) \to \prod_{\pi \in \mathrm{Red}_\Sigma(w)} F(s(\pi))$, $x \mapsto (x \cdot \pi)_\pi$, of
-Proposition 6.5(ii) (`\label{res:6-5}`, lines 758–760). -/
+Proposition 6.5(ii) (lines 758–760). -/
 @[expose] def unrolledMap (F : (Paths Q)ᵒᵖ ⥤ Type w') (U : Set Q) (w : Q)
     (x : F.obj (op (ofVertex w))) (r : RedPath Q U w) :
     F.obj (op (ofVertex r.src.val)) :=
   F.map (pathToHom r.path).op x
 
 /-- The one-step canonical map $\theta^F_w : F(w) \to \prod_{a : v \to w} F(v)$,
-$x \mapsto (x \cdot a)_a$, of Proposition 6.5(iii) (`\label{res:6-5}`, lines 764–766). -/
+$x \mapsto (x \cdot a)_a$, of Proposition 6.5(iii) (lines 764–766). -/
 @[expose] def thetaSet (F : (Paths Q)ᵒᵖ ⥤ Type w') (w : Q)
     (x : F.obj (op (ofVertex w))) (p : Σ v : Q, v ⟶ w) :
     F.obj (op (ofVertex p.1)) :=
@@ -1117,7 +1117,7 @@ theorem redPathLastArrowEquiv_symm_apply {U : Set Q} {w : Q} (hw : w ∉ U)
   unfold redPathLastArrowEquiv
   exact redPathFromLastArrowEquiv_apply hw x
 
-/-- Proposition 6.5, (i) $\Leftrightarrow$ (ii) (`\label{res:6-5}`): $F$ is a $G_\Sigma$-sheaf iff
+/-- Proposition 6.5, (i) $\Leftrightarrow$ (ii): $F$ is a $G_\Sigma$-sheaf iff
 for every $w \notin \Sigma$, the unrolled map `unrolledMap F U w` is a bijection. -/
 theorem isSheaf_subcatTopology_iff_unrolled [Finite Q] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
     (F : (Paths Q)ᵒᵖ ⥤ Type w') :
@@ -1210,7 +1210,7 @@ theorem isSheaf_subcatTopology_iff_unrolled [Finite Q] (hQ : Quiver.IsAcyclic Q)
           exact ⟨r.src.val, source_mem_preTargetVertices r.length_pos, r.src.prop⟩
         exact hy (pathToHom r.path) hr_mem
 
-/-- Proposition 6.5, (ii) $\Leftrightarrow$ (iii) (`\label{res:6-5}`): the unrolled maps are
+/-- Proposition 6.5, (ii) $\Leftrightarrow$ (iii): the unrolled maps are
 bijective at all $w \notin \Sigma$ iff the one-step maps $\theta^F_w$ are bijective at all
 $w \notin \Sigma$. -/
 theorem unrolled_bijective_iff_thetaSet_bijective [Finite Q] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
@@ -1340,7 +1340,7 @@ theorem unrolled_bijective_iff_thetaSet_bijective [Finite Q] (hQ : Quiver.IsAcyc
     rw [← hid]
     exact totalSymm.symm.bijective.comp hcomp_bij
 
-/-- Proposition 6.5 (`\label{res:6-5}`, lines 753–770): three-way `List.TFAE` equivalence between
+/-- Proposition 6.5 (lines 753–770): three-way `List.TFAE` equivalence between
 the $G_\Sigma$-sheaf condition, the unrolled product condition, and the one-step product condition.
 -/
 theorem isSheaf_subcatTopology_tfae [Finite Q] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
@@ -1353,7 +1353,7 @@ theorem isSheaf_subcatTopology_tfae [Finite Q] (hQ : Quiver.IsAcyclic Q) (U : Se
   tfae_have 2 ↔ 3 := unrolled_bijective_iff_thetaSet_bijective hQ U F
   tfae_finish
 
-/-- Proposition 6.5 consequence (`\label{res:6-5}`, lines 771–772): if $F$ is a $G_\Sigma$-sheaf and
+/-- Proposition 6.5 consequence (lines 771–772): if $F$ is a $G_\Sigma$-sheaf and
 no vertex of $\Sigma$ admits a path to $w$, then $F(w)$ is a singleton (`∃! x, True`). -/
 theorem existsUnique_of_isSheaf_of_forall_isEmpty_path [Finite Q] (hQ : Quiver.IsAcyclic Q)
     {U : Set Q} {F : (Paths Q)ᵒᵖ ⥤ Type w'} (hF : Presieve.IsSheaf (subcatTopology hQ U) F)

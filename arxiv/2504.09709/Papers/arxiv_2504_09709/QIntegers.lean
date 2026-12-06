@@ -307,6 +307,7 @@ end QInteger
 section GeneralizedFibonacci
 
 /-- The `n`-th generalized Fibonacci number of order `p`, denoted `s_n^{(p)}`. -/
+@[nolint defsWithUnderscore]
 def pFib (p : ℕ) : ℕ → ℕ
   | 0 => 0
   | n + 1 =>
@@ -344,6 +345,7 @@ theorem pFib_of_le {p n : ℕ} (hpn : p ≤ n) (hp : 0 < p) :
 
 /-- The finite set `\Comp_n^{(p)}` of strong compositions of `n` having no part divisible by `p`.
 -/
+@[nolint defsWithUnderscore]
 def compsAvoidMult (p n : ℕ) : Finset (List ℕ+) :=
   (NSym.compsOfWeight n).filter fun α ↦ ∀ a ∈ α, ¬ p ∣ (a : ℕ)
 

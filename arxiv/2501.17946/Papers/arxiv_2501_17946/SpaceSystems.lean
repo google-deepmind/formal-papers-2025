@@ -115,7 +115,7 @@ In Example 9 (`main.tex` lines 890–902, `arXiv:2501.17946v1`):
   assumes `PreservesDimensionOn (kolmogorov3DPhi ψ) Ω`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_17946
 
@@ -247,6 +247,7 @@ end Helpers
 section Example9
 
 /-- Coordinate pullback map `Φ(x, y, z) = (x y z, ψ(x, y, z), z)` for Example 9. -/
+@[expose, nolint defsWithUnderscore]
 def kolmogorov3DPhi (ψ : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![x 0 * x 1 * x 2, ψ x, x 2]
 
@@ -262,7 +263,9 @@ theorem kolmogorov3DPhi_apply (ψ : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ)
   rfl
 
 /-- First 3D Kolmogorov vector field generated from `ψ` via `adj(DΦ) *ᵥ (0, 0, 1)`. -/
-noncomputable def kolmogorov3DField (ψ : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def kolmogorov3DField (ψ : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) :
+    Fin 3 → ℝ :=
   ![x 0 * (x 2 * partialDeriv 2 ψ x - x 1 * partialDeriv 1 ψ x),
     x 1 * (x 0 * partialDeriv 0 ψ x - x 2 * partialDeriv 2 ψ x),
     x 2 * (x 1 * partialDeriv 1 ψ x - x 0 * partialDeriv 0 ψ x)]
@@ -474,7 +477,7 @@ end Example9
 section Example10
 
 /-- Polynomial map `Φ(x, y, z) = (y z, x z + x^2, x z - y)` for Example 10. -/
-def kolmogorov3D2Phi (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore] def kolmogorov3D2Phi (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![x 1 * x 2, x 0 * x 2 + x 0 ^ 2, x 0 * x 2 - x 1]
 
 /-- Definitional equality for `kolmogorov3D2Phi`. -/
@@ -489,7 +492,7 @@ theorem kolmogorov3D2Phi_apply (x : Fin 3 → ℝ) (i : Fin 3) :
   rfl
 
 /-- Reduced linear vector field `G(u, v, w) = (u, -v, -w)` for Example 10. -/
-def kolmogorov3D2G (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore] def kolmogorov3D2G (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![u 0, -u 1, -u 2]
 
 /-- Definitional equality for `kolmogorov3D2G`. -/
@@ -503,7 +506,7 @@ theorem kolmogorov3D2G_apply (u : Fin 3 → ℝ) (i : Fin 3) :
   rfl
 
 /-- Second 3D Kolmogorov vector field from Example 10. -/
-def kolmogorov3D2Field (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore] def kolmogorov3D2Field (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![x 0 * (x 0 * x 1 + 3 * x 1 * x 2 + x 0 ^ 2 * x 2),
     x 1 * (2 * x 0 * x 1 + x 1 * x 2 - 3 * x 0 ^ 2 * x 2),
     x 2 * (-4 * x 0 * x 1 - 2 * x 1 * x 2 + x 0 ^ 2 * x 2)]
@@ -526,7 +529,7 @@ theorem kolmogorov3D2Field_apply (x : Fin 3 → ℝ) (i : Fin 3) :
   rfl
 
 /-- First explicit polynomial first integral `H₁(x) = y z (x z + x^2)` for Example 10. -/
-noncomputable def kolmogorov3D2H1 : MvPolynomial (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def kolmogorov3D2H1 : MvPolynomial (Fin 3) ℝ :=
   (MvPolynomial.X 1 * MvPolynomial.X 2) *
     (MvPolynomial.X 0 * MvPolynomial.X 2 + MvPolynomial.X 0 ^ 2)
 
@@ -544,7 +547,7 @@ theorem eval_kolmogorov3D2H1 (x : Fin 3 → ℝ) :
   simp [kolmogorov3D2H1_def]
 
 /-- Second explicit polynomial first integral `H₂(x) = y z (x z - y)` for Example 10. -/
-noncomputable def kolmogorov3D2H2 : MvPolynomial (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def kolmogorov3D2H2 : MvPolynomial (Fin 3) ℝ :=
   (MvPolynomial.X 1 * MvPolynomial.X 2) *
     (MvPolynomial.X 0 * MvPolynomial.X 2 - MvPolynomial.X 1)
 
@@ -714,7 +717,7 @@ end Example10
 section Example11
 
 /-- Analytic map `Φ(x, y, z) = ((x^2 + y^2) / 2 + z, y, z)` for Example 11. -/
-noncomputable def rosslerPhi (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def rosslerPhi (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![(x 0 ^ 2 + x 1 ^ 2) / 2 + x 2, x 1, x 2]
 
 /-- Definitional equality for `rosslerPhi`. -/
@@ -729,7 +732,7 @@ theorem rosslerPhi_apply (x : Fin 3 → ℝ) (i : Fin 3) :
   rfl
 
 /-- Reduced vector field `G(u, v, w) = (0, 1, w)` for Example 11. -/
-def rosslerG (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore] def rosslerG (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![0, 1, u 2]
 
 /-- Definitional equality for `rosslerG`. -/
@@ -742,7 +745,7 @@ theorem rosslerG_apply (u : Fin 3 → ℝ) (i : Fin 3) : rosslerG u i = ![0, 1, 
   rfl
 
 /-- Completely integrable Rössler vector field `(-y - z, x, x z)`. -/
-def rosslerField (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore] def rosslerField (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![-x 1 - x 2, x 0, x 0 * x 2]
 
 /-- Definitional equality for `rosslerField`. -/
@@ -756,7 +759,7 @@ theorem rosslerField_apply (x : Fin 3 → ℝ) (i : Fin 3) :
   rfl
 
 /-- First explicit first integral `H₁(x, y, z) = (x^2 + y^2) / 2 + z` of the Rössler system. -/
-noncomputable def rosslerH1 (x : Fin 3 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def rosslerH1 (x : Fin 3 → ℝ) : ℝ :=
   (x 0 ^ 2 + x 1 ^ 2) / 2 + x 2
 
 /-- Definitional equality for `rosslerH1`. -/
@@ -769,7 +772,7 @@ theorem rosslerH1_apply (x : Fin 3 → ℝ) : rosslerH1 x = (x 0 ^ 2 + x 1 ^ 2) 
   rfl
 
 /-- Second explicit Darboux first integral `H₂(x, y, z) = z * exp(-y)` of the Rössler system. -/
-noncomputable def rosslerH2 (x : Fin 3 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def rosslerH2 (x : Fin 3 → ℝ) : ℝ :=
   x 2 * Real.exp (-x 1)
 
 /-- Definitional equality for `rosslerH2`. -/
@@ -938,7 +941,7 @@ end Example11
 section Example12
 
 /-- Polynomial map `Φ(x, y, z) = ((x + y) / 2, y - x, x^2 + z^2)` for Example 12. -/
-noncomputable def rikitakePhi (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def rikitakePhi (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![(x 0 + x 1) / 2, x 1 - x 0, x 0 ^ 2 + x 2 ^ 2]
 
 /-- Definitional equality for `rikitakePhi`. -/
@@ -953,7 +956,7 @@ theorem rikitakePhi_apply (x : Fin 3 → ℝ) (i : Fin 3) :
   rfl
 
 /-- Reduced vector field `G(u, v, w) = (u / 2, -v / 2, 1)` for Example 12. -/
-noncomputable def rikitakeG (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def rikitakeG (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![u 0 / 2, -u 1 / 2, 1]
 
 /-- Definitional equality for `rikitakeG`. -/
@@ -967,7 +970,7 @@ theorem rikitakeG_apply (u : Fin 3 → ℝ) (i : Fin 3) :
   rfl
 
 /-- Completely integrable Rikitake vector field `(y z, x z, 1 - x y)`. -/
-def rikitakeField (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore] def rikitakeField (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![x 1 * x 2, x 0 * x 2, 1 - x 0 * x 1]
 
 /-- Definitional equality for `rikitakeField`. -/
@@ -982,7 +985,7 @@ theorem rikitakeField_apply (x : Fin 3 → ℝ) (i : Fin 3) :
   rfl
 
 /-- First explicit first integral `H₁(x, y, z) = (y^2 - x^2) / 2` of the Rikitake system. -/
-noncomputable def rikitakeH1 (x : Fin 3 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def rikitakeH1 (x : Fin 3 → ℝ) : ℝ :=
   (x 1 ^ 2 - x 0 ^ 2) / 2
 
 /-- Definitional equality for `rikitakeH1`. -/
@@ -996,7 +999,7 @@ theorem rikitakeH1_apply (x : Fin 3 → ℝ) : rikitakeH1 x = (x 1 ^ 2 - x 0 ^ 2
 
 /-- Second explicit Darboux first integral `H₂(x, y, z) = (y - x)^2 * exp(x^2 + z^2)` of the
 Rikitake system. -/
-noncomputable def rikitakeH2 (x : Fin 3 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def rikitakeH2 (x : Fin 3 → ℝ) : ℝ :=
   (x 1 - x 0) ^ 2 * Real.exp (x 0 ^ 2 + x 2 ^ 2)
 
 /-- Definitional equality for `rikitakeH2`. -/
@@ -1180,7 +1183,7 @@ end Example12
 section Example14
 
 /-- Degenerate polynomial map `Φ(x, y, z) = (x z - y^2, y z - y^2, x z - y z)` for Example 14. -/
-def degenerate3DPhi (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore] def degenerate3DPhi (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![x 0 * x 2 - x 1 ^ 2, x 1 * x 2 - x 1 ^ 2, x 0 * x 2 - x 1 * x 2]
 
 /-- Definitional equality for `degenerate3DPhi`. -/
@@ -1196,7 +1199,7 @@ theorem degenerate3DPhi_apply (x : Fin 3 → ℝ) (i : Fin 3) :
   rfl
 
 /-- Constant reduced vector field `G(u) = (0, 0, 1)` for Example 14. -/
-def degenerate3DG (_ : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore] def degenerate3DG (_ : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![0, 0, 1]
 
 /-- Definitional equality for `degenerate3DG`. -/
@@ -1211,7 +1214,7 @@ theorem degenerate3DG_apply (u : Fin 3 → ℝ) (i : Fin 3) :
 
 /-- Degenerate-differential 3D polynomial vector field
 `(2 x y - x z - 2 y^2, -y z, -2 y z + z^2)`. -/
-def degenerate3DField (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
+@[expose, nolint defsWithUnderscore] def degenerate3DField (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![2 * x 0 * x 1 - x 0 * x 2 - 2 * x 1 ^ 2, -x 1 * x 2, -2 * x 1 * x 2 + x 2 ^ 2]
 
 /-- Definitional equality for `degenerate3DField`. -/
@@ -1228,7 +1231,7 @@ theorem degenerate3DField_apply (x : Fin 3 → ℝ) (i : Fin 3) :
   rfl
 
 /-- First explicit polynomial first integral `H₁(x, y, z) = x z - y^2` for Example 14. -/
-noncomputable def degenerate3DH1 : MvPolynomial (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def degenerate3DH1 : MvPolynomial (Fin 3) ℝ :=
   MvPolynomial.X 0 * MvPolynomial.X 2 - MvPolynomial.X 1 ^ 2
 
 /-- Definitional equality for `degenerate3DH1`. -/
@@ -1243,7 +1246,7 @@ theorem eval_degenerate3DH1 (x : Fin 3 → ℝ) :
   simp [degenerate3DH1_def]
 
 /-- Second explicit polynomial first integral `H₂(x, y, z) = y z - y^2` for Example 14. -/
-noncomputable def degenerate3DH2 : MvPolynomial (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def degenerate3DH2 : MvPolynomial (Fin 3) ℝ :=
   MvPolynomial.X 1 * MvPolynomial.X 2 - MvPolynomial.X 1 ^ 2
 
 /-- Definitional equality for `degenerate3DH2`. -/

@@ -53,7 +53,7 @@ and $\mathrm{U}(1)$, the $p = 0$ Ising reduction, and $p$-form global symmetry W
 ## Source correspondence
 
 - Source: `arXiv_ver1.tex` (`arXiv:2507.06555v1`),
-  Section 2.1 (`\label{Higher gauge theory on the lattice}`, lines 288–367),
+  Section 2.1 (lines 288–367),
   Section 2.2 (lines 368–432), Section 3.1 (Eq. (19), lines 547–554), and
   Section 5.1 (Eq. (123), lines 1966–1971).
 
@@ -105,14 +105,15 @@ lemma wilsonSurface_def {D L p : ℕ} [NeZero L] {H : Type*} [CommGroup H]
 lemma wilsonSurface_zero {D L p : ℕ} [NeZero L] {H : Type*} [CommGroup H]
     (U : HypercubicCell D L p → H) :
     wilsonSurface U 0 = 1 := by
-  simp [wilsonSurface_def]
+  simp [wilsonSurface_def U]
 
 /-- Orientation reversal $W[-C_p] = W[C_p]^{-1}$ (equation (3)). -/
 @[simp]
 lemma wilsonSurface_neg {D L p : ℕ} [NeZero L] {H : Type*} [CommGroup H]
     (U : HypercubicCell D L p → H) (C : HypercubicCell D L p → ℤ) :
     wilsonSurface U (-C) = (wilsonSurface U C)⁻¹ := by
-  simp only [wilsonSurface_def, Pi.neg_apply, zpow_neg, Finset.prod_inv_distrib]
+  simp only [wilsonSurface_def U (-C), wilsonSurface_def U C,
+    Pi.neg_apply, zpow_neg, Finset.prod_inv_distrib]
 
 /-- Composition rule $W[C_1 + C_2] = W[C_1] W[C_2]$ for Wilson-surface operators
 (equation (10)). -/
@@ -120,17 +121,17 @@ lemma wilsonSurface_neg {D L p : ℕ} [NeZero L] {H : Type*} [CommGroup H]
 lemma wilsonSurface_add {D L p : ℕ} [NeZero L] {H : Type*} [CommGroup H]
     (U : HypercubicCell D L p → H) (C₁ C₂ : HypercubicCell D L p → ℤ) :
     wilsonSurface U (C₁ + C₂) = wilsonSurface U C₁ * wilsonSurface U C₂ := by
-  simp only [wilsonSurface_def, Pi.add_apply, zpow_add, Finset.prod_mul_distrib]
+  simp only [wilsonSurface_def U, Pi.add_apply, zpow_add, Finset.prod_mul_distrib]
 
 lemma wilsonSurface_sub {D L p : ℕ} [NeZero L] {H : Type*} [CommGroup H]
     (U : HypercubicCell D L p → H) (C₁ C₂ : HypercubicCell D L p → ℤ) :
     wilsonSurface U (C₁ - C₂) = wilsonSurface U C₁ * (wilsonSurface U C₂)⁻¹ := by
-  rw [sub_eq_add_neg, wilsonSurface_add, wilsonSurface_neg]
+  rw [sub_eq_add_neg, wilsonSurface_add U, wilsonSurface_neg U]
 
 lemma wilsonSurface_neg_circle_coe {D L p : ℕ} [NeZero L]
     (U : HypercubicCell D L p → Circle) (C : HypercubicCell D L p → ℤ) :
     ((wilsonSurface U (-C) : Circle) : ℂ) = star ((wilsonSurface U C : Circle) : ℂ) := by
-  rw [wilsonSurface_neg, Circle.coe_inv_eq_conj, Complex.star_def]
+  rw [wilsonSurface_neg U C, Circle.coe_inv_eq_conj, Complex.star_def]
 
 /-- Surface-plaquette factorization $W[C_p]^* W[C_p + \mathrm{P}_p] = W[\mathrm{P}_p]$
 (equation (19)), which matches the combinatorial erasure-and-attachment operation whenever
@@ -141,7 +142,7 @@ theorem wilsonSurface_surfaceSum_circle {D L p : ℕ} [NeZero L]
     star ((wilsonSurface U C : Circle) : ℂ) *
         ((wilsonSurface U (C + P.toChain) : Circle) : ℂ) =
       ((wilsonSurface U P.toChain : Circle) : ℂ) := by
-  rw [← wilsonSurface_neg_circle_coe, ← Circle.coe_mul, ← wilsonSurface_add]
+  rw [← wilsonSurface_neg_circle_coe U C, ← Circle.coe_mul, ← wilsonSurface_add U]
   congr 2
   abel
 
@@ -149,14 +150,14 @@ theorem wilsonSurface_surfaceSum_circle {D L p : ℕ} [NeZero L]
 lemma wilsonSurface_mul {D L p : ℕ} [NeZero L] {H : Type*} [CommGroup H]
     (U₁ U₂ : HypercubicCell D L p → H) (C : HypercubicCell D L p → ℤ) :
     wilsonSurface (fun c ↦ U₁ c * U₂ c) C = wilsonSurface U₁ C * wilsonSurface U₂ C := by
-  simp only [wilsonSurface_def, mul_zpow, Finset.prod_mul_distrib]
+  simp only [wilsonSurface_def _ C, mul_zpow, Finset.prod_mul_distrib]
 
 /-- Explicit $\mathbb{Z}_N$ link variable $U_{L_p} = e^{2\pi i m / N}$ (equation (2), top). -/
 lemma wilsonSurface_zmod_single {D L p N : ℕ} [NeZero L] [NeZero N]
     (m : HypercubicCell D L p → ZMod N) (c : HypercubicCell D L p) :
     ((wilsonSurface (fun x ↦ ZMod.toCircle (m x)) (Pi.single c 1) : Circle) : ℂ) =
       Complex.exp (2 * Real.pi * Complex.I * (m c).val / N) := by
-  rw [wilsonSurface_def, Finset.prod_eq_single c]
+  rw [wilsonSurface_def (fun x ↦ ZMod.toCircle (m x)), Finset.prod_eq_single c]
   · simp [ZMod.toCircle_apply]
   · intro x _ hne
     simp [Pi.single_eq_of_ne hne]
@@ -190,7 +191,7 @@ theorem wilsonSurface_addChar {D L p : ℕ} [NeZero L] {G H : Type*} [AddCommGro
     [CommGroup H] (χ : AddChar G H) (θ : HypercubicCell D L p → G)
     (C : HypercubicCell D L p → ℤ) :
     wilsonSurface (fun c ↦ χ (θ c)) C = χ (∑ c : HypercubicCell D L p, C c • θ c) := by
-  rw [wilsonSurface_def, addChar_map_sum]
+  rw [wilsonSurface_def _ C, addChar_map_sum]
   refine Finset.prod_congr rfl fun c _ ↦ ?_
   rw [← χ.map_zsmul_eq_zpow]
 
@@ -233,7 +234,7 @@ lemma addGaugeTransform_compat {D L p : ℕ} [NeZero L] {G H : Type*} [AddCommGr
     (θ : HypercubicCell D L (p + 1) → G) (c₁ : HypercubicCell D L (p + 1)) :
     χ (addGaugeTransform g θ c₁) =
       gaugeTransform (fun c₀ ↦ χ (g c₀)) (fun c ↦ χ (θ c)) c₁ := by
-  simp only [addGaugeTransform_def, Pi.add_apply, gaugeTransform_def, cobdry_apply]
+  simp only [addGaugeTransform_def g, Pi.add_apply, gaugeTransform_def, cobdry_apply]
   rw [χ.map_add_eq_mul, addChar_map_sum]
   congr 1
   refine Finset.prod_congr rfl fun c₀ _ ↦ ?_
@@ -318,7 +319,7 @@ theorem wilsonSurface_gaugeTransform_of_bdry_eq_zero {D L p : ℕ} [NeZero L] {H
     [CommGroup H] (g : HypercubicCell D L p → H) (U : HypercubicCell D L (p + 1) → H)
     {C : HypercubicCell D L (p + 1) → ℤ} (hC : bdry C = 0) :
     wilsonSurface (gaugeTransform g U) C = wilsonSurface U C := by
-  simp only [wilsonSurface_def, gaugeTransform_def, mul_zpow, Finset.prod_mul_distrib]
+  simp only [wilsonSurface_def _ C, gaugeTransform_def g U, mul_zpow, Finset.prod_mul_distrib]
   have htriv : ∏ c₁ : HypercubicCell D L (p + 1),
       (∏ c₀ : HypercubicCell D L p, g c₀ ^ inc c₁ c₀) ^ C c₁ = 1 := by
     simp_rw [← Finset.prod_zpow, ← zpow_mul]
@@ -344,7 +345,7 @@ theorem wilsonSurface_gaugeTransform_plaquette {D L p : ℕ} [NeZero L] {H : Typ
 theorem cobdry_addGaugeTransform {D L p : ℕ} [NeZero L] {G : Type*} [AddCommGroup G]
     (g : HypercubicCell D L p → G) (θ : HypercubicCell D L (p + 1) → G) :
     cobdry (addGaugeTransform g θ) = cobdry θ := by
-  rw [addGaugeTransform_def, map_add, cobdry_cobdry_eq_zero, add_zero]
+  rw [addGaugeTransform_def g, map_add, cobdry_cobdry_eq_zero, add_zero]
 
 end GaugeTransformation
 
@@ -372,7 +373,7 @@ theorem wilsonAction_eq_half_sum {D L p : ℕ} [NeZero L] (β : ℝ)
         (1 - (1 / 2 : ℂ) *
           (((wilsonSurface U (plaquette c₁) : Circle) : ℂ) +
             ((wilsonSurface U (-plaquette c₁) : Circle) : ℂ))) := by
-  rw [wilsonAction_def]
+  rw [wilsonAction_def β U]
   push_cast
   congr 1
   refine Finset.sum_congr rfl fun c₁ _ ↦ ?_
@@ -397,7 +398,7 @@ on $(p+1)$-link variables. -/
 theorem wilsonAction_gaugeTransform {D L p : ℕ} [NeZero L] (β : ℝ)
     (g : HypercubicCell D L p → Circle) (U : HypercubicCell D L (p + 1) → Circle) :
     wilsonAction β (gaugeTransform g U) = wilsonAction β U := by
-  simp only [wilsonAction_def, wilsonSurface_gaugeTransform_plaquette]
+  simp only [wilsonAction_def β, wilsonSurface_gaugeTransform_plaquette g U]
 
 /-- General gauge-invariant lattice higher-gauge action
 $S^{(p)} = \beta \sum_{L_{p+1}} F(\nabla \theta(L_{p+1}))$ (equation (123)). -/
@@ -415,7 +416,7 @@ theorem finiteGaugeAction_addGaugeTransform {D L p : ℕ} [NeZero L] {G : Type*}
     (β : ℝ) (F : G → ℝ) (g : HypercubicCell D L p → G)
     (θ : HypercubicCell D L (p + 1) → G) :
     finiteGaugeAction β F (addGaugeTransform g θ) = finiteGaugeAction β F θ := by
-  simp only [finiteGaugeAction_def, cobdry_addGaugeTransform]
+  simp only [finiteGaugeAction_def, cobdry_addGaugeTransform g]
 
 /-- Matching the Wilson action `wilsonAction` with `finiteGaugeAction` for
 $F(g) = 1 - \mathrm{Re}\,\chi(g)$. -/
@@ -603,7 +604,7 @@ theorem wilsonAction_globalShift {D L p : ℕ} [NeZero L] (β : ℝ)
     {Λ : HypercubicCell D L p → Circle} (hΛ : IsFlatCochain Λ)
     (U : HypercubicCell D L p → Circle) :
     wilsonAction β (globalShift Λ U) = wilsonAction β U := by
-  rw [wilsonAction_def, wilsonAction_def]
+  rw [wilsonAction_def β (globalShift Λ U), wilsonAction_def β U]
   refine congrArg (β * ·) (Finset.sum_congr rfl fun c₁ _ ↦ ?_)
   rw [wilsonSurface_globalShift, hΛ c₁, one_mul]
 
@@ -776,5 +777,11 @@ theorem u1Expectation_wilsonSurface_add_of_cobdry_eq_zero {D L p : ℕ} [NeZero 
   ring
 
 end GlobalSymmetry
+
+-- Suppress `defsWithUnderscore` triggered by the underscore in `Papers.arxiv_2507_06555`.
+attribute [nolint defsWithUnderscore]
+  wilsonSurface gaugeTransform addGaugeTransform wilsonAction finiteGaugeAction
+  finitePartitionFun finiteExpectation u1LinkMeasure u1PartitionFun u1Expectation
+  IsFlatCochain globalShift
 
 end Papers.arxiv_2507_06555

@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # State Representation and Monotone Enclosure Certificates
 
-Section 6 (Subsections 6.1–6.2) of Benjamin Marsh, *The Algorithmic Geometry of Decompression
+Section 5 (Subsections 5.1–5.2) of Benjamin Marsh, *The Algorithmic Geometry of Decompression
 Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Main declarations
@@ -46,7 +46,7 @@ Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`: Sections 6.1–6.2 (`thm:state-obstruction`,
+* `main.tex`: Sections 5.1–5.2 (`thm:state-obstruction`,
   `thm:cap-enclosure`).
 
 ## Formalization notes
@@ -54,7 +54,7 @@ Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology
@@ -112,7 +112,7 @@ theorem DecompressionModel.normTension_bijective {z : ℝ} (hz : 0 ≤ z) :
   (m.normTensionEquiv hz).bijective
 
 /-- Exact tissue state evolution over duration `t` under inspired inert pressure `q` from `P`. -/
-noncomputable def DecompressionModel.continuationFlow (q : ℝ → ℝ) (t : ℝ)
+@[expose] noncomputable def DecompressionModel.continuationFlow (q : ℝ → ℝ) (t : ℝ)
     (P : EuclideanSpace ℝ (Fin m.n)) : EuclideanSpace ℝ (Fin m.n) :=
   WithLp.toLp 2 (fun i => tissueCoord (m.rateConst i) (P i) q t)
 
@@ -123,7 +123,7 @@ theorem DecompressionModel.continuationFlow_apply (q : ℝ → ℝ) (t : ℝ)
     m.continuationFlow q t P i = tissueCoord (m.rateConst i) (P i) q t := rfl
 
 /-- Exact running oversaturation risk along continuation `(z, q)` on `[0, T]` from `P`. -/
-noncomputable def DecompressionModel.continuationRunningRisk (z q : ℝ → ℝ) (T : ℝ)
+@[expose] noncomputable def DecompressionModel.continuationRunningRisk (z q : ℝ → ℝ) (T : ℝ)
     (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
   ∫ t in (0 : ℝ)..T, m.runningPenalty (z t) (m.continuationFlow q t P)
 
@@ -134,12 +134,12 @@ theorem DecompressionModel.continuationRunningRisk_def (z q : ℝ → ℝ) (T : 
       ∫ t in (0 : ℝ)..T, m.runningPenalty (z t) (m.continuationFlow q t P) := rfl
 
 /-- Exact total risk (running plus terminal) along continuation `(z, q)` on `[0, T]` from `P`. -/
-noncomputable def DecompressionModel.continuationTotalRisk (z q : ℝ → ℝ) (T : ℝ)
+@[expose] noncomputable def DecompressionModel.continuationTotalRisk (z q : ℝ → ℝ) (T : ℝ)
     (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
   m.continuationRunningRisk z q T P + m.psi (m.continuationFlow q T P)
 
 /-- Exact constant-depth hold tissue flow at depth `z`, breathing gas `g`, and dwell `tau`. -/
-noncomputable def DecompressionModel.holdFlow (z : ℝ) (g : G) (tau : ℝ)
+@[expose] noncomputable def DecompressionModel.holdFlow (z : ℝ) (g : G) (tau : ℝ)
     (P : EuclideanSpace ℝ (Fin m.n)) : EuclideanSpace ℝ (Fin m.n) :=
   m.continuationFlow (fun _ => m.inspiredInert g z) tau P
 
@@ -151,12 +151,12 @@ theorem DecompressionModel.holdFlow_apply (z : ℝ) (g : G) (tau : ℝ)
   tissueCoord_const (m.rateConst i) (P i) (m.inspiredInert g z) tau
 
 /-- Exact running risk incurred during a hold at depth `z` on gas `g` for duration `tau`. -/
-noncomputable def DecompressionModel.holdRunningRisk (z : ℝ) (g : G) (tau : ℝ)
+@[expose] noncomputable def DecompressionModel.holdRunningRisk (z : ℝ) (g : G) (tau : ℝ)
     (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
   m.continuationRunningRisk (fun _ => z) (fun _ => m.inspiredInert g z) tau P
 
 /-- Maximum-rate ascent transit duration from `z₁` down to `z₂`. -/
-noncomputable def DecompressionModel.transitDuration (z₁ z₂ : ℝ) : ℝ :=
+@[expose] noncomputable def DecompressionModel.transitDuration (z₁ z₂ : ℝ) : ℝ :=
   (z₁ - z₂) / m.zDotMax
 
 /-- Definitional equality for `DecompressionModel.transitDuration`. -/
@@ -164,7 +164,7 @@ theorem DecompressionModel.transitDuration_def (z₁ z₂ : ℝ) :
     m.transitDuration z₁ z₂ = (z₁ - z₂) / m.zDotMax := rfl
 
 /-- Exact tissue flow along a maximum-rate ascent arc `z₁ → z₂` on breathing gas `g`. -/
-noncomputable def DecompressionModel.transitFlow (z₁ z₂ : ℝ) (g : G)
+@[expose] noncomputable def DecompressionModel.transitFlow (z₁ z₂ : ℝ) (g : G)
     (P : EuclideanSpace ℝ (Fin m.n)) : EuclideanSpace ℝ (Fin m.n) :=
   m.continuationFlow (fun s => m.inspiredInert g (z₁ - m.zDotMax * s))
     (m.transitDuration z₁ z₂) P
@@ -177,7 +177,7 @@ theorem DecompressionModel.transitFlow_def (z₁ z₂ : ℝ) (g : G)
         (m.transitDuration z₁ z₂) P := rfl
 
 /-- Exact running risk incurred along a maximum-rate ascent arc `z₁ → z₂` on breathing gas `g`. -/
-noncomputable def DecompressionModel.transitRunningRisk (z₁ z₂ : ℝ) (g : G)
+@[expose] noncomputable def DecompressionModel.transitRunningRisk (z₁ z₂ : ℝ) (g : G)
     (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
   m.continuationRunningRisk (fun s => z₁ - m.zDotMax * s)
     (fun s => m.inspiredInert g (z₁ - m.zDotMax * s)) (m.transitDuration z₁ z₂) P
@@ -505,7 +505,7 @@ end StateObstruction
 section EnclosureCertificate
 
 /-- Upward risk binning `U_{Δr}(x) = Δr * ⌈x / Δr⌉`. -/
-noncomputable def upwardRiskBin (dr x : ℝ) : ℝ := dr * ↑(Int.ceil (x / dr))
+@[expose] noncomputable def upwardRiskBin (dr x : ℝ) : ℝ := dr * ↑(Int.ceil (x / dr))
 
 /-- Definitional equality for `upwardRiskBin`. -/
 theorem upwardRiskBin_def (dr x : ℝ) : upwardRiskBin dr x = dr * ↑(Int.ceil (x / dr)) := rfl
@@ -531,7 +531,7 @@ theorem upwardRiskBin_nonneg {dr x : ℝ} (hdr : 0 < dr) (hx : 0 ≤ x) :
     0 ≤ upwardRiskBin dr x := hx.trans (le_upwardRiskBin hdr x)
 
 /-- Exact unrounded tissue sequence `P_0, P_1, ..., P_m` generated by arc maps `F_j`. -/
-noncomputable def exactSeq {n mSteps : ℕ}
+@[expose] noncomputable def exactSeq {n mSteps : ℕ}
     (F : Fin mSteps → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (P0 : EuclideanSpace ℝ (Fin n)) : ℕ → EuclideanSpace ℝ (Fin n)
   | 0 => P0
@@ -545,7 +545,7 @@ theorem exactSeq_succ {n mSteps : ℕ}
   dsimp only [exactSeq]; split_ifs; rfl
 
 /-- Upward-projected tissue sequence `P_hat_0 = Q_0(P^0)`, `P_hat_{j+1} = Q_{j+1}(F_j(P_hat_j))`. -/
-noncomputable def enclosedSeq {n mSteps : ℕ}
+@[expose] noncomputable def enclosedSeq {n mSteps : ℕ}
     (F : Fin mSteps → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (Q : Fin (mSteps + 1) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (P0 : EuclideanSpace ℝ (Fin n)) : ℕ → EuclideanSpace ℝ (Fin n)
@@ -564,7 +564,7 @@ theorem enclosedSeq_succ {n mSteps : ℕ}
   dsimp only [enclosedSeq]; split_ifs; rfl
 
 /-- Exact unrounded path risk `∑ j, r_j(P_j) + Ψ(P_m)`. -/
-noncomputable def exactPathRisk {n mSteps : ℕ}
+@[expose] noncomputable def exactPathRisk {n mSteps : ℕ}
     (F : Fin mSteps → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (r : Fin mSteps → EuclideanSpace ℝ (Fin n) → ℝ)
     (psi : EuclideanSpace ℝ (Fin n) → ℝ) (P0 : EuclideanSpace ℝ (Fin n)) : ℝ :=
@@ -579,7 +579,7 @@ theorem exactPathRisk_def {n mSteps : ℕ}
       (∑ j : Fin mSteps, r j (exactSeq F P0 j.1)) + psi (exactSeq F P0 mSteps) := rfl
 
 /-- Upward-rounded path risk `∑ j, U_{Δr}(r_j(P_hat_j)) + U_{Δr}(Ψ(P_hat_m))`. -/
-noncomputable def enclosedPathRisk {n mSteps : ℕ} (dr : ℝ)
+@[expose] noncomputable def enclosedPathRisk {n mSteps : ℕ} (dr : ℝ)
     (F : Fin mSteps → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
     (r : Fin mSteps → EuclideanSpace ℝ (Fin n) → ℝ)
     (psi : EuclideanSpace ℝ (Fin n) → ℝ)

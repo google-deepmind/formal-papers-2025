@@ -53,7 +53,7 @@ and $(\sim\!\to\mathrm{I})$ causes open-assumption inclusion rather than equalit
 $\beta$-reduction in $\mathrm{nC}$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_00498
 
@@ -80,23 +80,23 @@ inductive NatDedSystem : Type
 namespace NatDedSystem
 
 /-- Whether connexive negation rules are enabled in `L : NatDedSystem`. -/
-def hasNeg : NatDedSystem → Bool
+@[expose] def hasNeg : NatDedSystem → Bool
   | njPlus => false
   | nC | nC3 | nMC | nCN => true
 
 /-- Whether the excluded middle rule `(EM)` is enabled in `L : NatDedSystem`. -/
-def hasEM : NatDedSystem → Bool
+@[expose] def hasEM : NatDedSystem → Bool
   | nC3 | nCN => true
   | njPlus | nC | nMC => false
 
 /-- Whether the generalized excluded middle rule `(GEM)` is enabled in `L : NatDedSystem`. -/
-def hasGEM : NatDedSystem → Bool
+@[expose] def hasGEM : NatDedSystem → Bool
   | nMC | nCN => true
   | njPlus | nC | nC3 => false
 
 /-- Companion Gentzen sequent calculus corresponding to `L : NatDedSystem` for the embedding
 between natural deduction and cut-free sequent derivations. -/
-def toSeqSystem : NatDedSystem → SeqSystem
+@[expose] def toSeqSystem : NatDedSystem → SeqSystem
   | njPlus => .sC
   | nC => .sC
   | nC3 => .sC3
@@ -205,12 +205,12 @@ namespace NDeriv
 variable {α : Type u} [DecidableEq α] {L : NatDedSystem}
 
 /-- Equality transport on the bound context of `NDeriv`. -/
-def castCtx {Γ₁ Γ₂ : List (Formula α)} {φ : Formula α} (h : Γ₁ = Γ₂)
+@[expose] def castCtx {Γ₁ Γ₂ : List (Formula α)} {φ : Formula α} (h : Γ₁ = Γ₂)
     (d : NDeriv L Γ₁ φ) : NDeriv L Γ₂ φ :=
   h ▸ d
 
 /-- Equality transport on the end-formula of `NDeriv`. -/
-def castFormula {Γ : List (Formula α)} {φ₁ φ₂ : Formula α} (h : φ₁ = φ₂)
+@[expose] def castFormula {Γ : List (Formula α)} {φ₁ φ₂ : Formula α} (h : φ₁ = φ₂)
     (d : NDeriv L Γ φ₁) : NDeriv L Γ φ₂ :=
   h ▸ d
 
@@ -223,7 +223,7 @@ def castFormula {Γ : List (Formula α)} {φ₁ φ₂ : Formula α} (h : φ₁ =
 /-! ### Open Assumptions, Provability, and Normality -/
 
 /-- Finite set `oa(d)` of open assumptions occurring in a natural deduction derivation `d`. -/
-def oa : ∀ {Γ : List (Formula α)} {φ : Formula α}, NDeriv L Γ φ → Finset (Formula α)
+@[expose] def oa : ∀ {Γ : List (Formula α)} {φ : Formula α}, NDeriv L Γ φ → Finset (Formula α)
   | _, _, .assume φ => {φ}
   | _, _, .bound _ => ∅
   | _, _, .impI _ _ d => d.oa
@@ -303,7 +303,7 @@ end
 
 /-- Whether the last inference of `d` is an introduction rule (`true` for the eleven introduction
 rules including `(EM)` and `(GEM)`, `false` otherwise). -/
-def isIntroRoot : ∀ {Γ : List (Formula α)} {φ : Formula α}, NDeriv L Γ φ → Bool
+@[expose] def isIntroRoot : ∀ {Γ : List (Formula α)} {φ : Formula α}, NDeriv L Γ φ → Bool
   | _, _, .impI _ _ _ | _, _, .andI _ _ | _, _, .orI1 _ _ | _, _, .orI2 _ _
   | _, _, .cnegCnegI _ _ | _, _, .cnegImpI _ _ _ _ | _, _, .cnegAndI1 _ _ _
   | _, _, .cnegAndI2 _ _ _ | _, _, .cnegOrI _ _ _ | _, _, .emRule _ _ _ _
@@ -312,7 +312,7 @@ def isIntroRoot : ∀ {Γ : List (Formula α)} {φ : Formula α}, NDeriv L Γ φ
 
 /-- Whether the last inference of `d` is an elimination rule (`true` for the nine elimination
 rules, `false` otherwise). -/
-def isElimRoot : ∀ {Γ : List (Formula α)} {φ : Formula α}, NDeriv L Γ φ → Bool
+@[expose] def isElimRoot : ∀ {Γ : List (Formula α)} {φ : Formula α}, NDeriv L Γ φ → Bool
   | _, _, .impE _ _ | _, _, .andE1 _ | _, _, .andE2 _ | _, _, .orE _ _ _
   | _, _, .cnegCnegE _ _ | _, _, .cnegImpE _ _ _ | _, _, .cnegAndE _ _ _ _
   | _, _, .cnegOrE1 _ _ | _, _, .cnegOrE2 _ _ => true
@@ -321,7 +321,7 @@ def isElimRoot : ∀ {Γ : List (Formula α)} {φ : Formula α}, NDeriv L Γ φ 
 /-- Whether the conclusion of `d` qualifies as a potential maximum formula when used as the major
 premise of an elimination rule (`true` for all eleven introduction rules, `(∨E)`, and
 `(∼∧E)`). -/
-def isIntroOrElimSplit : ∀ {Γ : List (Formula α)} {φ : Formula α}, NDeriv L Γ φ → Bool
+@[expose] def isIntroOrElimSplit : ∀ {Γ : List (Formula α)} {φ : Formula α}, NDeriv L Γ φ → Bool
   | _, _, .impI _ _ _ | _, _, .andI _ _ | _, _, .orI1 _ _ | _, _, .orI2 _ _
   | _, _, .orE _ _ _ | _, _, .cnegCnegI _ _ | _, _, .cnegImpI _ _ _ _
   | _, _, .cnegAndI1 _ _ _ | _, _, .cnegAndI2 _ _ _ | _, _, .cnegAndE _ _ _ _
@@ -393,7 +393,7 @@ end
 
 /-- Boolean normality check on `NDeriv`: no elimination rule has a major premise with
 `isIntroOrElimSplit = true`, and all subderivations are normal. -/
-def isNormal : ∀ {Γ : List (Formula α)} {φ : Formula α}, NDeriv L Γ φ → Bool
+@[expose] def isNormal : ∀ {Γ : List (Formula α)} {φ : Formula α}, NDeriv L Γ φ → Bool
   | _, _, .assume _ => true
   | _, _, .bound _ => true
   | _, _, .impI _ _ d => d.isNormal
@@ -487,7 +487,7 @@ variable {Γ : List (Formula α)} {φ ψ γ : Formula α}
 end
 
 /-- Propositional normality predicate: `d` contains no maximum formula. -/
-def IsNormal {Γ : List (Formula α)} {φ : Formula α} (d : NDeriv L Γ φ) : Prop :=
+@[expose] def IsNormal {Γ : List (Formula α)} {φ : Formula α} (d : NDeriv L Γ φ) : Prop :=
   d.isNormal = true
 
 lemma isNormal_def {Γ : List (Formula α)} {φ : Formula α} (d : NDeriv L Γ φ) :
@@ -500,7 +500,7 @@ end NDeriv
 
 /-- Natural deduction provability `L ⊢ φ`: there exists a derivation of `φ` in `L` with no
 open assumptions and empty bound context. -/
-def NatDedProves {α : Type u} [DecidableEq α] (L : NatDedSystem) (φ : Formula α) : Prop :=
+@[expose] def NatDedProves {α : Type u} [DecidableEq α] (L : NatDedSystem) (φ : Formula α) : Prop :=
   ∃ d : NDeriv L [] φ, d.oa = ∅
 
 lemma natDedProves_def {α : Type u} [DecidableEq α] (L : NatDedSystem) (φ : Formula α) :

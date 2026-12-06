@@ -20,44 +20,45 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 /-!
 # Privacy Model: Definitions and Canonical Mechanism Bridges
 
-Formalization of Section 3 (`\label{sec:model}`) definitions of `arXiv:2502.04045v1` under
+Formalization of Section 3 definitions of `arXiv:2502.04045v1` under
 standard Lean axioms, grounded directly on canonical `Mathlib`, `TauCeti`, and `PaperLib`
 carriers:
 
-- **Differential Privacy (`\label{def:DP}`, Eq. `\label{eq:dp}`)**: `isApproxDP`,
+- **Differential Privacy (Definition 1, Eq. (1))**: `isApproxDP`,
   `isApproxDP_iff_isMeasureApproxDP`, and `isApproxDP_adjacentDatasets_iff`.
-- **Metric Privacy (`\label{def:metric}`, Eq. `\label{eq:metric}`)**: `isMetricDP`,
+- **Metric Privacy (Definition 2, Eq. (2))**: `isMetricDP`,
   `isMetricDP_iff_isMetricPrivate`, and `isMetricDP_one_iff_isMetricPrivate`.
-- **Gaussian Mechanism (`\label{def:gaussian}`, Eq. `\label{eq:gaussian}`)**: `gaussianMechPDF`,
+- **Gaussian Mechanism (Definition 3, Eq. (3))**: `gaussianMechPDF`,
   `gaussianMechMeasure`, `gaussianMechPDF_eq_multivariateGaussianPDFReal`,
   `gaussianMechMeasure_eq_withDensity`, and `renyiDiv_gaussianMechMeasure`.
-- **von Mises–Fisher Mechanism (Eq. `\label{eq:VMF}`) and Multivariate VMF**:
+- **von Mises–Fisher Mechanism (Definition 4, Eq. (4)) and Multivariate VMF (Eq. (6))**:
   `vmfNormConst`, `vmfMechPDF`, `vmfMechMeasure`, `vmfMechMeasure_eq_withDensity`,
   `isMetricDP_vmfMechMeasure`, `multiVmfMechPDF`, and `multiVmfMechMeasure`.
-- **Rényi Differential Privacy (`\label{def:rdp}`, Eq. `\label{eq:rdp}`)**: `isRenyiDP`,
+- **Rényi Differential Privacy (Definition 5, Eq. (5))**: `isRenyiDP`,
   `isRenyiDP_iff_informationTheory`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2502.04045».isApproxDP`
-- `Papers.«arxiv-2502.04045».isMetricDP`
-- `Papers.«arxiv-2502.04045».gaussianMechPDF`
-- `Papers.«arxiv-2502.04045».gaussianMechMeasure`
-- `Papers.«arxiv-2502.04045».vmfNormConst`
-- `Papers.«arxiv-2502.04045».vmfMechPDF`
-- `Papers.«arxiv-2502.04045».vmfMechMeasure`
-- `Papers.«arxiv-2502.04045».multiVmfMechPDF`
-- `Papers.«arxiv-2502.04045».multiVmfMechMeasure`
-- `Papers.«arxiv-2502.04045».isRenyiDP`
+- `Papers.arxiv_2502_04045.isApproxDP`
+- `Papers.arxiv_2502_04045.isMetricDP`
+- `Papers.arxiv_2502_04045.gaussianMechPDF`
+- `Papers.arxiv_2502_04045.gaussianMechMeasure`
+- `Papers.arxiv_2502_04045.vmfNormConst`
+- `Papers.arxiv_2502_04045.vmfMechPDF`
+- `Papers.arxiv_2502_04045.vmfMechMeasure`
+- `Papers.arxiv_2502_04045.multiVmfMechPDF`
+- `Papers.arxiv_2502_04045.multiVmfMechMeasure`
+- `Papers.arxiv_2502_04045.isRenyiDP`
 
 ## Source correspondence
 
-- `\label{def:DP}` / `\label{eq:dp}`: `isApproxDP`, `isApproxDP_iff_isMeasureApproxDP`.
-- `\label{def:metric}` / `\label{eq:metric}`: `isMetricDP`, `isMetricDP_iff_isMetricPrivate`.
-- `\label{def:gaussian}` / `\label{eq:gaussian}`: `gaussianMechPDF`, `gaussianMechMeasure`.
-- `\label{eq:VMF}`: `vmfNormConst`, `vmfMechPDF`, `vmfMechMeasure`, `isMetricDP_vmfMechMeasure`.
-- `\label{def:rdp}` / `\label{eq:rdp}`: `isRenyiDP`, `isRenyiDP_iff_informationTheory`.
-- `\label{eq:VMFmulti}`: `multiVmfMechPDF`, `multiVmfMechMeasure`.
+- Definition 1 / Eq. (1): `isApproxDP`, `isApproxDP_iff_isMeasureApproxDP`.
+- Definition 2 / Eq. (2): `isMetricDP`, `isMetricDP_iff_isMetricPrivate`.
+- Definition 3 / Eq. (3): `gaussianMechPDF`, `gaussianMechMeasure`.
+- Definition 4 / Eq. (4): `vmfNormConst`, `vmfMechPDF`, `vmfMechMeasure`,
+  `isMetricDP_vmfMechMeasure`.
+- Definition 5 / Eq. (5): `isRenyiDP`, `isRenyiDP_iff_informationTheory`.
+- Eq. (6): `multiVmfMechPDF`, `multiVmfMechMeasure`.
 -/
 
 public section
@@ -75,6 +76,7 @@ section PrivacyDefinitions
 differential privacy with respect to an adjacency relation $\mathrm{Adj}$ ($\varepsilon \ge 0$,
 $\delta \in [0, 1)$) when every adjacent pair $x \sim x'$ and measurable event $S$ satisfy
 $M(x)(S) \le e^\varepsilon M(x')(S) + \delta$. -/
+@[nolint defsWithUnderscore]
 def isApproxDP {X Y : Type*} [MeasurableSpace Y]
     (Adj : X → X → Prop) (M : X → Measure Y) (ε δ : ℝ) : Prop :=
   0 ≤ ε ∧ 0 ≤ δ ∧ δ < 1 ∧
@@ -120,6 +122,7 @@ theorem isApproxDP_adjacentDatasets_iff {Z Y : Type*} [MeasurableSpace Y] {n : �
 a mechanism $M : X \to \mathrm{Measure}\,Y$ satisfies $d_X$-privacy if
 $M(x)(S) \le e^{\mathrm{dist}(x, x')} M(x')(S)$ for all secrets $x, x' \in X$ and measurable events
 $S \subseteq Y$. -/
+@[nolint defsWithUnderscore]
 def isMetricDP {X Y : Type*} [PseudoMetricSpace X] [MeasurableSpace Y]
     (M : X → Measure Y) (ε : ℝ := 1) : Prop :=
   ∀ x x' : X, ∀ S : Set Y, MeasurableSet S →
@@ -153,12 +156,13 @@ theorem isMetricDP_one_iff_isMetricPrivate {X Y : Type*} [PseudoMetricSpace X] [
 
 end PrivacyDefinitions
 
-/-! ### Gaussian Mechanism (Definition 3, Eq. `\label{eq:gaussian}`) -/
+/-! ### Gaussian Mechanism (Definition 3, Eq. (3)) -/
 
 section GaussianMechanism
 
 /-- Isotropic $p$-dimensional Gaussian probability density function
 $f^G_{p, \sigma^2}(x)(y) = \exp(-\|y - x\|_2^2 / (2 \sigma^2)) / (\sqrt{2 \pi \sigma^2})^p$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianMechPDF (p : ℕ) (σ : ℝ) (x y : EuclideanSpace ℝ (Fin p)) : ℝ :=
   Real.exp (-(‖y - x‖ ^ 2) / (2 * σ ^ 2)) / (Real.sqrt (2 * Real.pi * σ ^ 2)) ^ p
 
@@ -211,6 +215,7 @@ theorem gaussianMechPDF_eq_multivariateGaussianPDFReal (p : ℕ) {σ : ℝ} (hσ
 
 /-- Canonical `p`-dimensional Gaussian mechanism with coordinate variance `σ ^ 2` around `x`,
 defined directly on `ProbabilityTheory.multivariateGaussian`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianMechMeasure (p : ℕ) (σ : ℝ) (x : EuclideanSpace ℝ (Fin p)) :
     Measure (EuclideanSpace ℝ (Fin p)) :=
   multivariateGaussian x ((σ ^ 2) • (1 : Matrix (Fin p) (Fin p) ℝ))
@@ -254,13 +259,14 @@ theorem renyiDiv_gaussianMechMeasure (p : ℕ) {σ α : ℝ} (hσ : 0 < σ) (hα
 
 end GaussianMechanism
 
-/-! ### von Mises–Fisher Mechanism (Eq. `\label{eq:VMF}` and `\label{eq:VMFmulti}`) -/
+/-! ### von Mises–Fisher Mechanism (Definition 4, Eq. (4) and Eq. (6)) -/
 
 section VMFMechanism
 
 /-- Normalization constant $C_{p, \kappa} = (2\pi)^{\nu + 1} I_\nu(\kappa) / \kappa^\nu$
 ($\nu = p/2 - 1$) of the $p$-dimensional von Mises–Fisher density relative to unit-sphere surface
 measure `toSphere`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vmfNormConst (p : ℕ) (κ : ℝ) : ℝ :=
   (2 * Real.pi) ^ ((p : ℝ) / 2) * Real.besselI ((p : ℝ) / 2 - 1) κ / κ ^ ((p : ℝ) / 2 - 1)
 
@@ -337,8 +343,9 @@ theorem vmfNormConst_eq_roundSphereVolume_mul {p : ℕ} (hp : 2 ≤ p) {κ : ℝ
   field_simp [hG]
 
 /-- Probability density function of the von Mises–Fisher mechanism on $\mathbb{S}^{p-1}$
-with respect to unit-sphere surface measure `toSphere` (Eq. `\label{eq:VMF}`):
+with respect to unit-sphere surface measure `toSphere` (Definition 4, Eq. (4)):
 $f^V_{p, \kappa}(x)(y) = \exp(\kappa \langle x, y \rangle) / C_{p, \kappa}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def vmfMechPDF (p : ℕ) (κ : ℝ)
     (x y : Metric.sphere (0 : EuclideanSpace ℝ (Fin p)) 1) : ℝ :=
   Real.exp (κ * ⟪(x : EuclideanSpace ℝ (Fin p)), (y : EuclideanSpace ℝ (Fin p))⟫) /
@@ -358,6 +365,7 @@ lemma vmfMechPDF_apply (p : ℕ) (κ : ℝ)
 
 /-- Canonical $p$-dimensional von Mises–Fisher mechanism on $\mathbb{S}^{p-1}$, grounded directly
 in `TauCeti.Probability.vonMisesFisherMeasure`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vmfMechMeasure (p : ℕ) (κ : ℝ)
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin p)) 1) :
     Measure (Metric.sphere (0 : EuclideanSpace ℝ (Fin p)) 1) :=
@@ -379,7 +387,7 @@ theorem isProbabilityMeasure_vmfMechMeasure (p : ℕ) {κ : ℝ} (hκ : 0 ≤ κ
   TauCeti.Probability.isProbabilityMeasure_vonMisesFisherMeasure x hκ
 
 /-- Exact density representation of `vmfMechMeasure p κ x` against unit-sphere surface measure
-`toSphere` via `vmfMechPDF p κ x` (Eq. `\label{eq:VMF}`). -/
+`toSphere` via `vmfMechPDF p κ x` (Definition 4, Eq. (4)). -/
 theorem vmfMechMeasure_eq_withDensity {p : ℕ} (hp : 2 ≤ p) {κ : ℝ} (hκ : 0 < κ)
     (x : Metric.sphere (0 : EuclideanSpace ℝ (Fin p)) 1) :
     vmfMechMeasure p κ x =
@@ -429,13 +437,13 @@ theorem vmfMechMeasure_eq_withDensity {p : ℕ} (hp : 2 ≤ p) {κ : ℝ} (hκ :
 
 /-- **Metric privacy of the VMF mechanism** (Weggenmann–Kerschbaum, 2021): on the unit sphere
 $\mathbb{S}^{p-1}$ equipped with angular distance $\theta(x, x') := \arccos\langle x, x' \rangle$,
-`vmfMechMeasure p κ` with concentration $\kappa \ge 0$ satisfies $(2\kappa)$-angular metric
+`vmfMechMeasure p κ` with concentration $\kappa \ge 0$ satisfies $\kappa$-angular metric
 privacy. -/
 theorem isMetricDP_vmfMechMeasure (p : ℕ) {κ : ℝ} (hκ : 0 ≤ κ) :
     ∀ x x' : Metric.sphere (0 : EuclideanSpace ℝ (Fin p)) 1,
       ∀ S : Set (Metric.sphere (0 : EuclideanSpace ℝ (Fin p)) 1), MeasurableSet S →
         (vmfMechMeasure p κ x).real S ≤
-          Real.exp (2 * κ * Real.arccos
+          Real.exp (κ * Real.arccos
             ⟪(x : EuclideanSpace ℝ (Fin p)), (x' : EuclideanSpace ℝ (Fin p))⟫) *
             (vmfMechMeasure p κ x').real S := by
   intro x x' S hS
@@ -480,39 +488,95 @@ theorem isMetricDP_vmfMechMeasure (p : ℕ) {κ : ℝ} (hκ : 0 ≤ κ) :
   have hz_pos : 0 < ∫ y : Metric.sphere (0 : E) 1,
       Real.exp ⟪κ • (x : E), (y : E)⟫ ∂uniformSphereMeasure E :=
     TauCeti.Probability.integral_exp_inner_uniformSphereMeasure_pos (κ • (x : E))
-  have hz'_pos : 0 < ∫ y : Metric.sphere (0 : E) 1,
-      Real.exp ⟪κ • (x' : E), (y : E)⟫ ∂uniformSphereMeasure E :=
-    TauCeti.Probability.integral_exp_inner_uniformSphereMeasure_pos (κ • (x' : E))
+  have hZ_eq :
+      (∫ z : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x : E), (z : E)⟫ ∂uniformSphereMeasure E) =
+        ∫ z : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x' : E), (z : E)⟫
+          ∂uniformSphereMeasure E := by
+    rcases eq_or_lt_of_le hκ with rfl | hκ_pos
+    · simp
+    · by_cases hp0 : p = 0
+      · exfalso
+        have hx0 : (x : E) = 0 := by
+          ext i; exact Fin.elim0 (hp0 ▸ i)
+        have hx1 : ‖(x : E)‖ = 1 := by simp
+        simp [hx0] at hx1
+      · by_cases hp1 : p = 1
+        · have h_eq_or_neg : (x' : E) = (x : E) ∨ (x' : E) = -(x : E) := by
+            let i0 : Fin p := ⟨0, by omega⟩
+            have hnorm_sq : ∀ v : E, ‖v‖ ^ 2 = (v i0) ^ 2 := fun v ↦ by
+              rw [EuclideanSpace.norm_sq_eq]
+              have : (Finset.univ : Finset (Fin p)) = {i0} := by
+                ext j; simp [Fin.ext_iff, i0]; omega
+              rw [this, Finset.sum_singleton, Real.norm_eq_abs, sq_abs]
+            have hx_sq : ((x : E) i0) ^ 2 = 1 := by
+              have h1 := hnorm_sq (x : E)
+              rw [show ‖(x : E)‖ = 1 from by simp, one_pow] at h1
+              exact h1.symm
+            have hx'_sq : ((x' : E) i0) ^ 2 = 1 := by
+              have h1 := hnorm_sq (x' : E)
+              rw [show ‖(x' : E)‖ = 1 from by simp, one_pow] at h1
+              exact h1.symm
+            have huniq : ∀ j : Fin p, j = i0 := fun j ↦ by
+              ext; simp [i0]; omega
+            rcases sq_eq_one_iff.mp hx_sq with h1 | h1 <;>
+              rcases sq_eq_one_iff.mp hx'_sq with h2 | h2
+            · left; ext j; rw [huniq j, h1, h2]
+            · right; ext j; rw [huniq j]; simp [h1, h2]
+            · right; ext j; rw [huniq j]; simp [h1, h2]
+            · left; ext j; rw [huniq j, h1, h2]
+          rcases h_eq_or_neg with heq | hneg
+          · simp [heq]
+          · let negIso : E ≃ₗᵢ[ℝ] E :=
+              { toFun := Neg.neg
+                invFun := Neg.neg
+                left_inv := neg_neg
+                right_inv := neg_neg
+                map_add' := neg_add
+                map_smul' := fun c v ↦ by simp [smul_neg]
+                norm_map' := norm_neg }
+            have hmap := negIso.map_uniformSphereMeasure
+            have h_eval : ∀ z : Metric.sphere (0 : E) 1,
+                Real.exp ⟪κ • (x : E), (z : E)⟫ =
+                  Real.exp ⟪κ • (x' : E), (negIso z : E)⟫ := fun z ↦ by
+              change Real.exp ⟪κ • (x : E), (z : E)⟫ = Real.exp ⟪κ • (x' : E), -(z : E)⟫
+              rw [hneg, smul_neg, inner_neg_left, inner_neg_right, neg_neg]
+            have h_meas : Measurable (Subtype.map (negIso : E → E)
+                (fun z hz ↦ by simpa [negIso] using hz) :
+                  Metric.sphere (0 : E) 1 → Metric.sphere (0 : E) 1) :=
+              (negIso.continuous.subtype_map _).measurable
+            have h_aesm : AEStronglyMeasurable
+                (fun z : Metric.sphere (0 : E) 1 ↦ Real.exp ⟪κ • (x' : E), (z : E)⟫)
+                ((uniformSphereMeasure E).map (Subtype.map (negIso : E → E)
+                  (fun z hz ↦ by simpa [negIso] using hz))) :=
+              (by fun_prop : Continuous fun z : Metric.sphere (0 : E) 1 ↦
+                Real.exp ⟪κ • (x' : E), (z : E)⟫).aestronglyMeasurable
+            conv_rhs =>
+              rw [← hmap, integral_map h_meas.aemeasurable h_aesm]
+            refine integral_congr_ae (Filter.Eventually.of_forall fun z ↦ ?_)
+            exact h_eval z
+        · have hd : 2 ≤ Module.finrank ℝ E := by
+            rw [finrank_euclideanSpace_fin]; omega
+          have hx_ne : κ • (x : E) ≠ 0 :=
+            smul_ne_zero hκ_pos.ne' (ne_zero_of_mem_sphere one_ne_zero x)
+          have hx'_ne : κ • (x' : E) ≠ 0 :=
+            smul_ne_zero hκ_pos.ne' (ne_zero_of_mem_sphere one_ne_zero x')
+          have h1 := TauCeti.Probability.integral_exp_inner_uniformSphereMeasure_eq_besselI hd hx_ne
+          have h2 :=
+            TauCeti.Probability.integral_exp_inner_uniformSphereMeasure_eq_besselI hd hx'_ne
+          have hn1 : ‖κ • (x : E)‖ = κ := by simp [norm_smul, abs_of_pos hκ_pos]
+          have hn2 : ‖κ • (x' : E)‖ = κ := by simp [norm_smul, abs_of_pos hκ_pos]
+          rw [hn1] at h1
+          rw [hn2] at h2
+          exact h1.trans h2.symm
   have hpt : ∀ y : Metric.sphere (0 : E) 1,
       Real.exp ⟪κ • (x : E), (y : E)⟫ /
         (∫ z : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x : E), (z : E)⟫ ∂uniformSphereMeasure E) ≤
-      Real.exp (2 * κ * Real.arccos ⟪(x : E), (x' : E)⟫) *
+      Real.exp (κ * Real.arccos ⟪(x : E), (x' : E)⟫) *
         (Real.exp ⟪κ • (x' : E), (y : E)⟫ /
           (∫ z : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x' : E), (z : E)⟫
             ∂uniformSphereMeasure E)) := fun y ↦ by
-    have hneg_le : ∀ z : Metric.sphere (0 : E) 1,
-        Real.exp ⟪κ • (x' : E), (z : E)⟫ ≤
-          Real.exp (κ * ‖(x : E) - (x' : E)‖) * Real.exp ⟪κ • (x : E), (z : E)⟫ := fun z ↦ by
-      rw [← Real.exp_add]; refine Real.exp_le_exp.2 ?_
-      have hz_norm : ‖(z : E)‖ = 1 := by simp
-      have hcs : ⟪κ • ((x' : E) - (x : E)), (z : E)⟫ ≤ κ * ‖(x : E) - (x' : E)‖ := by
-        rw [real_inner_smul_left]
-        have h1 : |⟪(x' : E) - (x : E), (z : E)⟫| ≤ ‖(x' : E) - (x : E)‖ * ‖(z : E)‖ :=
-          abs_real_inner_le_norm _ _
-        rw [hz_norm, mul_one, norm_sub_rev] at h1
-        exact mul_le_mul_of_nonneg_left ((le_abs_self _).trans h1) hκ
-      linarith [show ⟪κ • (x' : E), (z : E)⟫ - ⟪κ • (x : E), (z : E)⟫ =
-        ⟪κ • ((x' : E) - (x : E)), (z : E)⟫ by rw [smul_sub, inner_sub_left]]
-    have hZ_ratio :
-        (∫ z : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x' : E), (z : E)⟫ ∂uniformSphereMeasure E) ≤
-          Real.exp (κ * ‖(x : E) - (x' : E)‖) *
-            (∫ z : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x : E), (z : E)⟫
-              ∂uniformSphereMeasure E) := by
-      rw [← integral_const_mul]
-      exact integral_mono (integrable_exp_inner_uniformSphereMeasure _)
-        ((integrable_exp_inner_uniformSphereMeasure _).const_mul _) hneg_le
     have hnum_le : Real.exp ⟪κ • (x : E), (y : E)⟫ ≤
-        Real.exp (κ * ‖(x : E) - (x' : E)‖) * Real.exp ⟪κ • (x' : E), (y : E)⟫ := by
+        Real.exp (κ * Real.arccos ⟪(x : E), (x' : E)⟫) * Real.exp ⟪κ • (x' : E), (y : E)⟫ := by
       rw [← Real.exp_add]; refine Real.exp_le_exp.2 ?_
       have hy_norm : ‖(y : E)‖ = 1 := by simp
       have hcs : ⟪κ • ((x : E) - (x' : E)), (y : E)⟫ ≤ κ * ‖(x : E) - (x' : E)‖ := by
@@ -521,49 +585,11 @@ theorem isMetricDP_vmfMechMeasure (p : ℕ) {κ : ℝ} (hκ : 0 ≤ κ) :
           abs_real_inner_le_norm _ _
         rw [hy_norm, mul_one] at h1
         exact mul_le_mul_of_nonneg_left ((le_abs_self _).trans h1) hκ
+      have h2 := mul_le_mul_of_nonneg_left hd_angle hκ
       linarith [show ⟪κ • (x : E), (y : E)⟫ - ⟪κ • (x' : E), (y : E)⟫ =
         ⟪κ • ((x : E) - (x' : E)), (y : E)⟫ by rw [smul_sub, inner_sub_left]]
-    have hprod_le :
-        Real.exp ⟪κ • (x : E), (y : E)⟫ *
-          (∫ z : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x' : E), (z : E)⟫
-            ∂uniformSphereMeasure E) ≤
-        Real.exp (2 * κ * Real.arccos ⟪(x : E), (x' : E)⟫) * Real.exp ⟪κ • (x' : E), (y : E)⟫ *
-          (∫ z : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x : E), (z : E)⟫
-            ∂uniformSphereMeasure E) := by
-      have hexp2 : Real.exp (κ * ‖(x : E) - (x' : E)‖) * Real.exp (κ * ‖(x : E) - (x' : E)‖) ≤
-          Real.exp (2 * κ * Real.arccos ⟪(x : E), (x' : E)⟫) := by
-        rw [← Real.exp_add]; refine Real.exp_le_exp.2 ?_
-        have h2 := mul_le_mul_of_nonneg_left hd_angle hκ
-        linarith [h2]
-      calc Real.exp ⟪κ • (x : E), (y : E)⟫ * _
-          ≤ (Real.exp (κ * ‖(x : E) - (x' : E)‖) * Real.exp ⟪κ • (x' : E), (y : E)⟫) *
-              (Real.exp (κ * ‖(x : E) - (x' : E)‖) *
-                ∫ z : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x : E), (z : E)⟫
-                  ∂uniformSphereMeasure E) :=
-            mul_le_mul hnum_le hZ_ratio (integral_nonneg fun _ ↦ (Real.exp_pos _).le)
-              (by positivity)
-        _ = (Real.exp (κ * ‖(x : E) - (x' : E)‖) * Real.exp (κ * ‖(x : E) - (x' : E)‖)) *
-              Real.exp ⟪κ • (x' : E), (y : E)⟫ *
-              (∫ z : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x : E), (z : E)⟫
-                ∂uniformSphereMeasure E) := by ring
-        _ ≤ _ := mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_right hexp2 (Real.exp_pos _).le)
-            (integral_nonneg fun _ ↦ (Real.exp_pos _).le)
-    rw [div_le_iff₀ hz_pos, mul_div_assoc']
-    have hmul : (Real.exp (2 * κ * Real.arccos ⟪(x : E), (x' : E)⟫) *
-        Real.exp ⟪κ • (x' : E), (y : E)⟫ /
-          ∫ z : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x' : E), (z : E)⟫
-            ∂uniformSphereMeasure E) *
-        ∫ y : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x : E), (y : E)⟫
-          ∂uniformSphereMeasure E =
-      (Real.exp (2 * κ * Real.arccos ⟪(x : E), (x' : E)⟫) * Real.exp ⟪κ • (x' : E), (y : E)⟫ *
-        ∫ z : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x : E), (z : E)⟫
-          ∂uniformSphereMeasure E) /
-        ∫ z : Metric.sphere (0 : E) 1, Real.exp ⟪κ • (x' : E), (z : E)⟫
-          ∂uniformSphereMeasure E := by
-      rw [div_mul_eq_mul_div]
-    rw [hmul, le_div_iff₀ hz'_pos]
-    exact hprod_le
+    rw [← hZ_eq, mul_div_assoc']
+    exact div_le_div_of_nonneg_right hnum_le hz_pos.le
   have eval_real : ∀ (m : Metric.sphere (0 : E) 1),
       (vmfMechMeasure p κ m).real S =
         ∫ y in S, Real.exp ⟪κ • (m : E), (y : E)⟫ /
@@ -592,7 +618,8 @@ theorem isMetricDP_vmfMechMeasure (p : ℕ) {κ : ℝ} (hκ : 0 ≤ κ) :
     hS fun y _ ↦ hpt y
 
 /-- Independent multi-variate von Mises–Fisher probability density function over `R` blocks of
-dimensions `p r` and concentrations `κ r` (Eq. `\label{eq:VMFmulti}`). -/
+dimensions `p r` and concentrations `κ r` (Eq. (6)). -/
+@[nolint defsWithUnderscore]
 noncomputable def multiVmfMechPDF {R : ℕ} (p : Fin R → ℕ) (κ : Fin R → ℝ)
     (x y : ∀ r : Fin R, Metric.sphere (0 : EuclideanSpace ℝ (Fin (p r))) 1) : ℝ :=
   ∏ r : Fin R, vmfMechPDF (p r) (κ r) (x r) (y r)
@@ -608,6 +635,7 @@ lemma multiVmfMechPDF_apply {R : ℕ} (p : Fin R → ℕ) (κ : Fin R → ℝ)
 /-- Independent multi-variate von Mises–Fisher mechanism over `R` blocks of dimensions `p r`
 and concentrations `κ r`, defined as the finite product measure `Measure.pi` of
 `vmfMechMeasure (p r) (κ r) (x r)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def multiVmfMechMeasure {R : ℕ} (p : Fin R → ℕ) (κ : Fin R → ℝ)
     (x : ∀ r : Fin R, Metric.sphere (0 : EuclideanSpace ℝ (Fin (p r))) 1) :
     Measure (∀ r : Fin R, Metric.sphere (0 : EuclideanSpace ℝ (Fin (p r))) 1) :=
@@ -633,13 +661,14 @@ theorem isProbabilityMeasure_multiVmfMechMeasure {R : ℕ} (p : Fin R → ℕ) {
 
 end VMFMechanism
 
-/-! ### Rényi Differential Privacy (Definition 5, Eq. `\label{eq:rdp}`) -/
+/-! ### Rényi Differential Privacy (Definition 5, Eq. (5)) -/
 
 section RenyiDPDefinition
 
 /-- A randomized mechanism $M : X \to \mathrm{Measure}\,Y$ satisfies $(\alpha, \tau)$-Rényi
 differential privacy ($\alpha > 1$, $\tau \ge 0$) with respect to adjacency relation $\mathrm{Adj}$
 when $D_\alpha(M(x) \Vert M(x')) \le \tau$ for all adjacent $x \sim x'$. -/
+@[nolint defsWithUnderscore]
 def isRenyiDP {X Y : Type*} [MeasurableSpace Y]
     (Adj : X → X → Prop) (M : X → Measure Y) (α τ : ℝ) : Prop :=
   1 < α ∧ 0 ≤ τ ∧

@@ -24,25 +24,25 @@ import TauCeti.Probability.Independence.DisjointBlocks
 /-!
 # Median QMC Estimator and Probabilistic Error Bounds
 
-This module formalizes the single-sample probabilistic error bound (`Theorem 2` / `\label{Thm2}`),
-the construction-free median QMC estimator `medianQMC` (`\eqref{median}`), and the median
-probabilistic tail bound (`Theorem 3` / `\label{Thm3}`). The subsequent rate simplifications and
-$L^1$ mean absolute error bounds (`Corollary 2`, `Theorem 4`, and `Corollary 3`) are established
-in `Papers.«arxiv-2503.05334».MedianConvergence`.
+This module formalizes the single-sample probabilistic error bound (`Theorem 3.4`),
+the construction-free median QMC estimator `medianQMC` (`Eq. (3.1)`), and the median
+probabilistic tail bound (`Theorem 3.5`). The subsequent rate simplifications and
+$L^1$ mean absolute error bounds (`Corollary 3.6`, `Theorem 3.7`, and `Corollary 3.8`) are
+established in `Papers.«arxiv-2503.05334».MedianConvergence`.
 
 ## Main declarations
 
 * `measurable_weightedSobolevSpace`, `measurable_shiftedLatticeQMC_prod`: Borel measurability of
   functions in `WeightedSobolevSpace` and shifted lattice QMC estimators.
 * `prob_abs_shiftedLatticeQMC_sub_gt_le`, `prob_abs_shiftedLatticeQMC_sub_ge_le`: single-sample
-  probabilistic QMC error bounds (`Theorem \ref{Thm2}`, `\eqref{prob}`).
+  probabilistic QMC error bounds (`Theorem 3.4`, `Eq. (3.8)`).
 * `medianQMC`, `medianQMC_def`, `exists_eq_medianQMC`, `sq_medianQMC_sub_le_sum`,
   `measurable_medianQMC`, `aemeasurable_medianQMC`: median QMC rank-1 lattice estimator
-  (`\eqref{median}`) and its structural and measurability properties.
+  (`Eq. (3.1)`) and its structural and measurability properties.
 * `iIndepFun_pairs_of_indep_sequences`: independence of coordinate pairs `(Z_l, Δ_l)` from
   independent sequences `Z` and `Δ`.
 * `prob_abs_medianQMC_sub_gt_le`, `prob_abs_medianQMC_sub_ge_le`: median probabilistic error
-  bounds (`Theorem \ref{Thm3}`, `\eqref{m_up}`).
+  bounds (`Theorem 3.5`, `Eq. (3.11)`).
 
 ## Source correspondence
 
@@ -54,7 +54,7 @@ and weak `≥` holds whenever `1 ≤ s` and `f ≠ 0`; counterexamples are forma
 `Papers.«arxiv-2503.05334».MedianConvergence`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,6 +78,7 @@ lemma measurable_weightedSobolevSpace {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin s �
   have hkern_meas : ∀ x : Fin s → ℝ,
       Measurable (fun y : Fin s → ℝ ↦ sobolevKernel φ ψ γ x y) := by
     intro x
+    simp only [sobolevKernel_def]
     refine Finset.measurable_sum _ fun u _ ↦ measurable_const.mul ?_
     refine Finset.measurable_prod _ fun j _ ↦ ?_
     exact (measurable_etaFactor (φ := φ) (ψ := ψ) j).comp
@@ -128,6 +129,7 @@ lemma measurable_weightedSobolevSpace {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin s �
 lemma measurable_shiftedLatticePoint_prod {s : ℕ} (N n : ℕ) :
     Measurable (fun p : (Fin s → ℕ) × (Fin s → ℝ) ↦ shiftedLatticePoint N p.1 p.2 n) := by
   refine Measurable.of_eval fun j ↦ ?_
+  simp only [shiftedLatticePoint_apply]
   refine measurable_fract.comp ?_
   have hz : Measurable (fun p : (Fin s → ℕ) × (Fin s → ℝ) ↦
       (n : ℝ) * (p.1 j : ℝ) / (N : ℝ)) :=
@@ -144,7 +146,9 @@ lemma measurable_shiftedLatticeQMC_prod {s : ℕ} (N : ℕ) {φ : ℝ → ℝ} {
   simp only [shiftedLatticeQMC_def]
   refine measurable_const.mul (Finset.measurable_sum _ fun n _ ↦ ?_)
   refine (measurable_weightedSobolevSpace f).comp ?_
-  refine Measurable.of_eval fun j ↦ (Measure.measurable_quantile (densityMeasure φ)).comp ?_
+  refine Measurable.of_eval fun j ↦ ?_
+  simp only [invTransform_apply]
+  refine (Measure.measurable_quantile (densityMeasure φ)).comp ?_
   exact (measurable_pi_apply j).comp (measurable_shiftedLatticePoint_prod N n)
 
 /-- Measurability of `Δ ↦ shiftedLatticeQMC N φ z Δ f` for fixed `z` and
@@ -160,7 +164,7 @@ lemma measurable_shiftedLatticeQMC_shift {s : ℕ} (N : ℕ) {φ : ℝ → ℝ} 
 
 end Measurability
 
-/-! ### Part 2: Single-Sample Probabilistic Bound (`Theorem \ref{Thm2}`, `\eqref{prob}`) -/
+/-! ### Part 2: Single-Sample Probabilistic Bound (`Theorem 3.4`, `Eq. (3.8)`) -/
 
 section Theorem2
 
@@ -493,13 +497,14 @@ theorem prob_abs_shiftedLatticeQMC_sub_ge_le {s N : ℕ} (hs : 1 ≤ s) [NeZero 
 
 end Theorem2
 
-/-! ### Part 3: Median QMC Estimator and `Theorem \ref{Thm3}` (`\eqref{m_up}`) -/
+/-! ### Part 3: Median QMC Estimator and `Theorem 3.5` (`Eq. (3.11)`) -/
 
 section MedianAndTheorem3
 
 /-- Median QMC estimator $M_k(f)$: the sample median (order statistic at index `⌊k / 2⌋`) of
 `k` randomly shifted lattice rule estimators `Q_{P_{s, Z_l, Δ_l}}(f)` (defaulting to `0` when
 `k = 0`). -/
+@[nolint defsWithUnderscore]
 def medianQMC {s k : ℕ} (N : ℕ) (φ : ℝ → ℝ) (Z : Fin k → Fin s → ℕ)
     (Δ : Fin k → Fin s → ℝ) (f : (Fin s → ℝ) → ℝ) : ℝ :=
   if hk : 0 < k then

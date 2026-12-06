@@ -43,8 +43,9 @@ This module develops the calculus of generalized conditional expectations (`nonn
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2512.16759`):
-Section 2 (`main.tex:108-139, 250, 259, 295`) and Appendix A (`main.tex:467-543`).
+From `main.tex` (`arXiv:2512.16759v2`):
+Section 2 (`main.tex:80-97, 161-165`), Appendix A.4 (`main.tex:304-319`), and
+Appendix C (`main.tex:444-531`).
 
 ## Formalization Notes
 

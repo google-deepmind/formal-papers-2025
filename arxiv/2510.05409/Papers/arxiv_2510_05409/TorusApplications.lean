@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo L. Dattori da Silva, André Pedroso
-   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409,
+   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409v1,
    https://arxiv.org/abs/2510.05409. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,26 +10,33 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.NumberTheory.Transcendental.Liouville.LiouvilleWith
 public import Papers.arxiv_2510_05409.DirectionalPoincare
-public import TauCeti.NumberTheory.DiophantineApproximation.BadlyApproximable
-public import TauCeti.NumberTheory.DiophantineApproximation.Dirichlet
-public import TauCeti.NumberTheory.DiophantineApproximation.Exponent
-public import TauCeti.NumberTheory.DiophantineApproximation.Roth.Theorem
-public import TauCeti.RepresentationTheory.Compact.FourierPeterWeyl
+public import Papers.arxiv_2510_05409.GreenfieldWallach
+public import TauCeti.Geometry.Manifold.Algebra.LieGroup
+public import TauCeti.Geometry.Manifold.Instances.AddCircle
+public import TauCeti.Geometry.Manifold.IsManifold.Pi
+public import TauCeti.RepresentationTheory.LinearCharacter.Basic
 
+import Mathlib.NumberTheory.Transcendental.Liouville.LiouvilleWith
+import TauCeti.NumberTheory.DiophantineApproximation.BadlyApproximable
+import TauCeti.NumberTheory.DiophantineApproximation.Dirichlet
+import TauCeti.NumberTheory.DiophantineApproximation.Exponent
+import TauCeti.NumberTheory.DiophantineApproximation.Roth.Theorem
+import TauCeti.RepresentationTheory.Compact.FourierPeterWeyl
 import PaperLib.NumberTheory.DiophantineApproximation.Metric.LinearForm
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.RingTheory.AdjoinRoot
 import Mathlib.RingTheory.Polynomial.Eisenstein.Criterion
+import TauCeti.Geometry.Lie.Exponential.Classification
+import TauCeti.Geometry.Lie.Exponential.CommutativeGroup.Basic
 
 /-!
 # Directional Poincaré Inequality on the $n$-Torus $\mathbb{T}^n$
 
-This module formalizes the unitary dual skeleton and Corollaries 3.8–3.9 of Section 3.1.1 of
-Dattori da Silva and Pedroso Kowacs (`arXiv:2510.05409v1`) (Corollaries 3.10 and the unnumbered
-loss-of-derivatives corollary are formalized in `TorusTwoApplications`):
+This module formalizes the unitary dual skeleton and Corollaries 3.9–3.10 of Section 3.1.1 of
+Dattori da Silva and Pedroso Kowacs (`arXiv:2510.05409v1`) (Corollaries 3.11–3.12
+are formalized in `TorusTwoApplications`):
 
 1. **Unitary dual skeleton and global symbols on `\mathbb{T}^n`**:
    `torusIrrepModel` constructs the one-dimensional irreducible unitary representations indexed by
@@ -38,7 +45,7 @@ loss-of-derivatives corollary are formalized in `TorusTwoApplications`):
    and `torusVectorFieldSymbol` / `torusRealVectorFieldSymbol` define
    `\sigma_Y(\xi) = (i \langle \xi, \alpha \rangle)` for
    `Y = \langle \nabla_{\mathbb{T}^n}, \alpha \rangle`.
-2. **Diophantine directions on `\mathbb{T}^n` (`\label{coro_irrational}`)**:
+2. **Diophantine directions on `\mathbb{T}^n` (Corollary 3.9)**:
    `coro_irrational_iff`, `coro_irrational_empty_of_lt`, `coro_irrational_nonempty_self`,
    `coro_irrational_nonempty`, `coro_irrational_nonempty_iff`,
    `coro_irrational_uncountable_of_nonempty`, and `coro_irrational_mono` characterize the set
@@ -47,38 +54,38 @@ loss-of-derivatives corollary are formalized in `TorusTwoApplications`):
    `TauCeti.dirichlet_linearForm_infinite`, nonemptiness for all `\delta \ge n` (`n \ge 2`) via
    Perron's algebraic-integer construction (`(1, 2^{1/n}, \dots, 2^{(n-1)/n})`) and the metric
    Khintchine--Groshev theorem, uncountability, and monotonicity in `\delta`.
-3. **`\mathbb{Q}`-collinear directions (`\label{coro_rational}`)**:
+3. **`\mathbb{Q}`-collinear directions (Corollary 3.10)**:
    `coro_rational_iff`, `coro_rational_uncountable`, and `coro_rational_measure_zero` characterize
    the `\delta = 1` directions as the `\mathbb{Q}`-collinear vectors `\alpha = c q`
    (`c \in \mathbb{R}`, `q \in \mathbb{Q}^n`), proving uncountability and Lebesgue nullity.
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.05409».torusIrrepModel`, `Papers.«arxiv-2510.05409».torusLaplacianEig`,
-  `Papers.«arxiv-2510.05409».torusVectorFieldSymbol`
-* `Papers.«arxiv-2510.05409».diophantineDirectionSet`,
-  `Papers.«arxiv-2510.05409».coro_irrational_iff`,
-  `Papers.«arxiv-2510.05409».coro_irrational_empty_of_lt`,
-  `Papers.«arxiv-2510.05409».coro_irrational_nonempty_of_gt`,
-  `Papers.«arxiv-2510.05409».coro_irrational_uncountable_of_nonempty`,
-  `Papers.«arxiv-2510.05409».coro_irrational_mono`
-* `Papers.«arxiv-2510.05409».rationalDirectionSet`,
-  `Papers.«arxiv-2510.05409».coro_rational_iff`,
-  `Papers.«arxiv-2510.05409».coro_rational_uncountable`,
-  `Papers.«arxiv-2510.05409».coro_rational_measure_zero`
+* `Papers.arxiv_2510_05409.torusIrrepModel`, `Papers.arxiv_2510_05409.torusLaplacianEig`,
+  `Papers.arxiv_2510_05409.torusVectorFieldSymbol`
+* `Papers.arxiv_2510_05409.diophantineDirectionSet`,
+  `Papers.arxiv_2510_05409.coro_irrational_iff`,
+  `Papers.arxiv_2510_05409.coro_irrational_empty_of_lt`,
+  `Papers.arxiv_2510_05409.coro_irrational_nonempty_of_gt`,
+  `Papers.arxiv_2510_05409.coro_irrational_uncountable_of_nonempty`,
+  `Papers.arxiv_2510_05409.coro_irrational_mono`
+* `Papers.arxiv_2510_05409.rationalDirectionSet`,
+  `Papers.arxiv_2510_05409.coro_rational_iff`,
+  `Papers.arxiv_2510_05409.coro_rational_uncountable`,
+  `Papers.arxiv_2510_05409.coro_rational_measure_zero`
 
 ## Source correspondence
 
 * `main.tex`:
-  * Corollary (`\label{coro_irrational}`): `coro_irrational_iff`,
+  * Corollary 3.9: `coro_irrational_iff`,
     `coro_irrational_empty_of_lt`, `coro_irrational_nonempty_of_gt`,
     `coro_irrational_nonempty_two`, `coro_irrational_uncountable_of_nonempty`,
     `coro_irrational_mono`.
-  * Corollary (`\label{coro_rational}`): `coro_rational_iff`, `coro_rational_uncountable`,
+  * Corollary 3.10: `coro_rational_iff`, `coro_rational_uncountable`,
     `coro_rational_measure_zero`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Matrix Real
 open scoped InnerProductSpace BigOperators ENNReal
@@ -114,7 +121,7 @@ noncomputable def torusRep {n : ℕ} (ξ : Fin n → ℤ) :
       map_mul' := fun x y => ContinuousLinearMap.ext fun z => by simp [mul_assoc, mul_left_comm] }
 
 theorem torusRep_apply {n : ℕ} (ξ : Fin n → ℤ) (x : TorusGroup n) (z : ℂ) :
-    torusRep ξ x z = (torusLinearChar ξ x : ℂ) * z := rfl
+    torusRep ξ x z = (torusLinearChar ξ x : ℂ) * z := (rfl)
 
 theorem toRepresentation_torusRep {n : ℕ} (ξ : Fin n → ℤ) :
     (torusRep ξ).toRepresentation = Representation.ofLinearCharacter (torusLinearChar ξ) :=
@@ -172,7 +179,7 @@ theorem isIrreducible_torusRep {n : ℕ} (ξ : Fin n → ℤ) :
   infer_instance
 
 /-- One-dimensional irreducible unitary representation `\xi \in \mathbb{Z}^n` on `\mathbb{T}^n`. -/
-noncomputable def torusIrrepModel (n : ℕ) (ξ : Fin n → ℤ) :
+@[expose] noncomputable def torusIrrepModel (n : ℕ) (ξ : Fin n → ℤ) :
     TauCeti.IrrepModel ℂ (TorusGroup n) where
   dim := 1
   rep := ContinuousLinearEquiv.congr
@@ -182,7 +189,7 @@ noncomputable def torusIrrepModel (n : ℕ) (ξ : Fin n → ℤ) :
   isIrreducible := ContinuousLinearEquiv.isIrreducible_congr _ (isIrreducible_torusRep ξ)
 
 @[simp]
-theorem torusIrrepModel_dim (n : ℕ) (ξ : Fin n → ℤ) : (torusIrrepModel n ξ).dim = 1 := rfl
+theorem torusIrrepModel_dim (n : ℕ) (ξ : Fin n → ℤ) : (torusIrrepModel n ξ).dim = 1 := (rfl)
 
 /-- Laplace--Beltrami eigenvalue `\nu_\xi = \sum_{j=1}^n \xi_j^2` on `\mathbb{T}^n`. -/
 def torusLaplacianEig {n : ℕ} (ξ : Fin n → ℤ) : ℝ :=
@@ -232,29 +239,259 @@ theorem torusFreqNorm_pos_of_ne_zero {n : ℕ} {ξ : Fin n → ℤ} (hξ : ξ �
   Real.sqrt_pos.mpr (lt_of_lt_of_le zero_lt_one (one_le_torusLaplacianEig_of_ne_zero hξ))
 
 theorem torusFreqNorm_le_laplacianWeight {n : ℕ} (ξ : Fin n → ℤ) :
-    torusFreqNorm ξ ≤ laplacianWeight (torusLaplacianEig ξ) :=
-  Real.sqrt_le_sqrt (by linarith [torusLaplacianEig_nonneg ξ])
+    torusFreqNorm ξ ≤ laplacianWeight (torusLaplacianEig ξ) := by
+  rw [torusFreqNorm_def, laplacianWeight_def]
+  exact Real.sqrt_le_sqrt (by linarith [torusLaplacianEig_nonneg ξ])
 
 theorem laplacianWeight_le_sqrt_two_mul_torusFreqNorm {n : ℕ} {ξ : Fin n → ℤ} (hξ : ξ ≠ 0) :
     laplacianWeight (torusLaplacianEig ξ) ≤ Real.sqrt 2 * torusFreqNorm ξ := by
   rw [laplacianWeight_def, torusFreqNorm, ← Real.sqrt_mul zero_le_two]
   exact Real.sqrt_le_sqrt (by linarith [one_le_torusLaplacianEig_of_ne_zero hξ])
 
+section TorusLieGroup
+
+open scoped ContDiff Manifold
+
+/-- Canonical homeomorphism between `CircleGroup` and `AddCircle (2 * π)`. -/
+def circleGroupHomeo : CircleGroup ≃ₜ AddCircle (2 * Real.pi) where
+  toEquiv := Multiplicative.toAdd
+  continuous_toFun := continuous_toAdd
+  continuous_invFun := continuous_ofAdd
+
+theorem instFactTwoPi : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
+
+attribute [local instance] instFactTwoPi
+
+/-- Smooth charted-space structure on `CircleGroup = Multiplicative (AddCircle (2 * π))`
+pulled back from `AddCircle (2 * π)`. -/
+@[instance_reducible]
+noncomputable def circleGroupChartedSpace : ChartedSpace ℝ CircleGroup :=
+  circleGroupHomeo.pullbackChartedSpace
+
+/-- Smooth manifold structure on `CircleGroup`. -/
+theorem circleGroupIsManifold :
+    let _ := circleGroupChartedSpace
+    IsManifold 𝓘(ℝ) ∞ CircleGroup :=
+  circleGroupHomeo.pullback_isManifold 𝓘(ℝ) ∞
+
+/-- Smooth Lie group structure on `CircleGroup`. -/
+theorem circleGroupLieGroup :
+    let _ := circleGroupChartedSpace
+    LieGroup 𝓘(ℝ) ∞ CircleGroup := by
+  let _ := circleGroupChartedSpace; let _ := circleGroupIsManifold
+  let e : CircleGroup ≃ₘ^∞⟮𝓘(ℝ), 𝓘(ℝ)⟯ AddCircle (2 * Real.pi) :=
+    circleGroupHomeo.pullbackDiffeomorph 𝓘(ℝ) ∞
+  have hm : ContMDiff (𝓘(ℝ).prod 𝓘(ℝ)) 𝓘(ℝ) ∞ fun p : CircleGroup × CircleGroup => p.1 * p.2 := by
+    rw [show (fun p : CircleGroup × CircleGroup => p.1 * p.2) = fun p => e.symm (e p.1 + e p.2) from
+      funext fun p => by simp [e]; rfl]
+    exact e.symm.contMDiff.comp
+      ((e.contMDiff.comp contMDiff_fst).add (e.contMDiff.comp contMDiff_snd))
+  have hi : ContMDiff 𝓘(ℝ) 𝓘(ℝ) ∞ fun x : CircleGroup => x⁻¹ := by
+    rw [show (fun x : CircleGroup => x⁻¹) = fun x => e.symm (-e x) from
+      funext fun x => by simp [e]; rfl]
+    exact e.symm.contMDiff.comp e.contMDiff.neg
+  exact { contMDiff_mul := hm, contMDiff_inv := hi }
+
+attribute [local instance] circleGroupChartedSpace circleGroupIsManifold circleGroupLieGroup
+
+/-- Product charted-space structure on `TorusGroup n = Fin n → CircleGroup`. -/
+@[instance_reducible]
+noncomputable def torusChartedSpace (n : ℕ) : ChartedSpace (Fin n → ℝ) (TorusGroup n) :=
+  piChartedSpace (fun _ => ℝ) (fun _ => CircleGroup)
+
+/-- Smooth manifold structure on `TorusGroup n` over `𝓘(ℝ, Fin n → ℝ)`. -/
+theorem torusIsManifold (n : ℕ) :
+    let _ := torusChartedSpace n
+    IsManifold 𝓘(ℝ, Fin n → ℝ) ∞ (TorusGroup n) := by
+  let _ := torusChartedSpace n
+  have hfw : ∀ k : Fin n → OpenPartialHomeomorph ℝ ℝ, (∀ i, k i ∈ contDiffGroupoid ∞ 𝓘(ℝ)) →
+      ContDiffOn ℝ ∞ (OpenPartialHomeomorph.pi k) (OpenPartialHomeomorph.pi k).source := by
+    intro k hk x hx
+    refine (contDiffWithinAt_pi.mpr fun i => ?_).congr (fun _ _ => rfl) rfl
+    exact (by simpa using (hk i).1 (x i) (by simpa using hx i (Set.mem_univ i)) :
+        ContDiffWithinAt ℝ ∞ (k i) (k i).source (x i)).comp x
+      (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin n => ℝ) i).contDiff.contDiffWithinAt
+      fun y hy => hy i (Set.mem_univ i)
+  refine { compatible := fun {e e'} he he' => ?_ }
+  rcases he with ⟨f, hf, rfl⟩; rcases he' with ⟨f', hf', rfl⟩
+  rw [OpenPartialHomeomorph.pi_symm, OpenPartialHomeomorph.pi_trans]
+  have hg := fun i => (contDiffGroupoid ∞ 𝓘(ℝ)).compatible (hf i trivial) (hf' i trivial)
+  refine ⟨fun x hx => by simpa using (hfw _ hg) x (by simpa using hx), fun x hx => ?_⟩
+  rw [OpenPartialHomeomorph.pi_symm]
+  simpa using (hfw _ fun i => (contDiffGroupoid ∞ 𝓘(ℝ)).symm (hg i)) x (by simpa using hx)
+
+/-- Smooth Lie group structure on `TorusGroup n` over `𝓘(ℝ, Fin n → ℝ)`. -/
+theorem torusLieGroup (n : ℕ) :
+    let _ := torusChartedSpace n
+    LieGroup 𝓘(ℝ, Fin n → ℝ) ∞ (TorusGroup n) := by
+  let _ := torusChartedSpace n; let _ := torusIsManifold n
+  let I₁ := ModelWithCorners.pi fun _ : Fin n => 𝓘(ℝ); let I₂ := 𝓘(ℝ, Fin n → ℝ)
+  have hPiMan : IsManifold I₁ ∞ (TorusGroup n) := TauCeti.instIsManifoldPi
+  have mkId : ∀ (Ia Ib : ModelWithCorners ℝ (Fin n → ℝ) (Fin n → ℝ)),
+      (∀ x z, extChartAt Ia x z = chartAt (Fin n → ℝ) x z) →
+      (∀ x z, extChartAt Ib x z = chartAt (Fin n → ℝ) x z) →
+      (∀ x y, (extChartAt Ib x).symm y = (chartAt (Fin n → ℝ) x).symm y) →
+      ContMDiff Ib Ia ∞ (id : TorusGroup n → TorusGroup n) := fun Ia Ib ha hb hsb x => by
+    rw [contMDiffAt_iff]
+    refine ⟨continuousAt_id, contDiffWithinAt_id.congr_of_eventuallyEq ?_ ?_⟩
+    · have ht : (chartAt (Fin n → ℝ) x).target ∈ nhds (extChartAt Ib x x) := by
+        rw [hb]; exact (chartAt (Fin n → ℝ) x).open_target.mem_nhds (mem_chart_target _ x)
+      filter_upwards [nhdsWithin_le_nhds ht] with y hy
+      dsimp only [Function.comp_def, id_eq]; rw [hsb, ha, (chartAt (Fin n → ℝ) x).right_inv hy]
+    · dsimp only [Function.comp_def, id_eq]
+      rw [hsb, ha, hb, (chartAt (Fin n → ℝ) x).right_inv (mem_chart_target _ x)]
+  have hid_to : ContMDiff I₂ I₁ ∞ (id : TorusGroup n → TorusGroup n) :=
+    mkId I₁ I₂ (fun _ _ => funext fun _ => rfl) (fun _ _ => rfl) (fun _ _ => rfl)
+  have hid_from : ContMDiff I₁ I₂ ∞ (id : TorusGroup n → TorusGroup n) :=
+    mkId I₂ I₁ (fun _ _ => rfl) (fun _ _ => funext fun _ => rfl)
+      (fun x _ => congrArg (chartAt (Fin n → ℝ) x).symm (funext fun _ => rfl))
+  have hm_pi : ContMDiff (I₁.prod I₁) I₁ ∞ fun p : TorusGroup n × TorusGroup n => p.1 * p.2 := by
+    rw [contMDiff_pi_iff]
+    exact fun i => ((contMDiff_apply (Ii := fun _ : Fin n => 𝓘(ℝ)) (i := i)).comp contMDiff_fst).mul
+      ((contMDiff_apply (Ii := fun _ : Fin n => 𝓘(ℝ)) (i := i)).comp contMDiff_snd)
+  have hi_pi : ContMDiff I₁ I₁ ∞ fun x : TorusGroup n => x⁻¹ := by
+    rw [contMDiff_pi_iff]
+    exact fun i => (contMDiff_apply (Ii := fun _ : Fin n => 𝓘(ℝ)) (i := i)).inv
+  exact
+    { contMDiff_mul := hid_from.comp (hm_pi.comp
+        ((hid_to.comp contMDiff_fst).prodMk (hid_to.comp contMDiff_snd)))
+      contMDiff_inv := hid_from.comp (hi_pi.comp hid_to) }
+
+attribute [local instance] torusChartedSpace torusIsManifold torusLieGroup
+
+/-- Infinitesimal generator `\partial_t` on `CircleGroup = \mathbb{T}^1`. -/
+noncomputable def circleGroupPartialDeriv : LeftInvariantDerivation 𝓘(ℝ) CircleGroup :=
+  (oneParameterSubgroupEquiv (I := 𝓘(ℝ)) (G := CircleGroup)).symm
+    { toFun := fun t => Multiplicative.ofAdd (t.toAdd : AddCircle (2 * Real.pi))
+      map_one' := rfl
+      map_mul' := fun _ _ => rfl
+      continuous_toFun :=
+        continuous_ofAdd.comp ((AddCircle.continuous_mk' _).comp continuous_toAdd) }
+
+theorem lieExp_smul_circleGroupPartialDeriv (t : ℝ) :
+    lieExp (I := 𝓘(ℝ)) (t • circleGroupPartialDeriv) =
+      Multiplicative.ofAdd (t : AddCircle (2 * Real.pi)) := by
+  rw [← oneParameterSubgroup_apply, circleGroupPartialDeriv, ← oneParameterSubgroupEquiv_apply,
+    Equiv.apply_symm_apply]
+  rfl
+
+/-- Coordinate left-invariant derivation `\partial / \partial x_j` on `\mathbb{T}^n`. -/
+noncomputable def torusPartialDeriv (n : ℕ) (j : Fin n) :
+    LeftInvariantDerivation 𝓘(ℝ, Fin n → ℝ) (TorusGroup n) :=
+  (oneParameterSubgroupEquiv (I := 𝓘(ℝ, Fin n → ℝ)) (G := TorusGroup n)).symm
+    { toFun := fun t i =>
+        if i = j then Multiplicative.ofAdd (t.toAdd : AddCircle (2 * Real.pi)) else 1
+      map_one' := funext fun i => by split_ifs <;> rfl
+      map_mul' := fun s t => funext fun i => by by_cases hi : i = j <;> simp [hi, ofAdd_add]
+      continuous_toFun := continuous_pi fun i => by
+        by_cases hi : i = j
+        · simp only [hi, ↓reduceIte]
+          exact continuous_ofAdd.comp ((AddCircle.continuous_mk' _).comp continuous_toAdd)
+        · simp only [hi, ↓reduceIte]; exact continuous_const }
+
+/-- Real directional left-invariant vector field `Y = \sum_{j=1}^n \alpha_j \partial_{x_j}`
+on `\mathbb{T}^n`. -/
+noncomputable def torusLieVectorField {n : ℕ} (α : Fin n → ℝ) :
+    LeftInvariantDerivation 𝓘(ℝ, Fin n → ℝ) (TorusGroup n) :=
+  ∑ j : Fin n, α j • torusPartialDeriv n j
+
+theorem lieExp_smul_torusLieVectorField {n : ℕ} (α : Fin n → ℝ) (t : ℝ) (i : Fin n) :
+    lieExp (I := 𝓘(ℝ, Fin n → ℝ)) (t • torusLieVectorField α) i =
+      Multiplicative.ofAdd ((t * α i : ℝ) : AddCircle (2 * Real.pi)) := by
+  have hsum : t • torusLieVectorField α = ∑ j : Fin n, (t * α j) • torusPartialDeriv n j := by
+    rw [torusLieVectorField, Finset.smul_sum]
+    exact Finset.sum_congr rfl fun j _ => smul_smul t (α j) (torusPartialDeriv n j)
+  have hprod : ∀ s : Finset (Fin n),
+      lieExp (I := 𝓘(ℝ, Fin n → ℝ)) (∑ j ∈ s, (t * α j) • torusPartialDeriv n j) =
+        ∏ j ∈ s, lieExp (I := 𝓘(ℝ, Fin n → ℝ)) ((t * α j) • torusPartialDeriv n j) := by
+    classical
+    intro s; induction s using Finset.induction_on with
+    | empty => simp [lieExp_zero]
+    | @insert a s ha ih => rw [Finset.sum_insert ha, Finset.prod_insert ha, TauCeti.lieExp_add, ih]
+  rw [hsum, hprod Finset.univ, Finset.prod_apply]
+  have hcoord : ∀ j : Fin n,
+      lieExp (I := 𝓘(ℝ, Fin n → ℝ)) ((t * α j) • torusPartialDeriv n j) i =
+        if i = j then Multiplicative.ofAdd ((t * α j : ℝ) : AddCircle (2 * Real.pi)) else 1 := by
+    intro j
+    rw [← oneParameterSubgroup_apply, torusPartialDeriv, ← oneParameterSubgroupEquiv_apply,
+      Equiv.apply_symm_apply]
+    rfl
+  simp_rw [hcoord]
+  rw [Finset.prod_eq_single i (fun j _ hj => ite_eq_right_iff.mpr fun h => absurd h.symm hj)
+    (fun hi => absurd (Finset.mem_univ i) hi)]
+  simp only [↓reduceIte]
+
+theorem lieVectorFieldSymbol_torusLieVectorField {n : ℕ} (α : Fin n → ℝ) (ξ : Fin n → ℤ) :
+    lieVectorFieldSymbol (E := Fin n → ℝ) (torusIrrepModel n) (torusLieVectorField α) ξ =
+      Matrix.of fun _ _ => Complex.I * ∑ j : Fin n, (α j : ℂ) * (ξ j : ℂ) := by
+  let z : ℂ := Complex.I * ∑ j : Fin n, (α j : ℂ) * (ξ j : ℂ)
+  have hpi : (2 * Real.pi : ℂ) ≠ 0 := by exact_mod_cast (by positivity : (2 * Real.pi : ℝ) ≠ 0)
+  have hinf : ∀ v : EuclideanSpace ℂ (Fin (torusIrrepModel n ξ).dim),
+      infinitesimalRep (torusIrrepModel n ξ).rep (torusLieVectorField α) v = z • v := by
+    intro v
+    have hcurve : (fun t : ℝ =>
+        (torusIrrepModel n ξ).rep
+          (lieExp (I := 𝓘(ℝ, Fin n → ℝ)) (t • torusLieVectorField α)) v) =
+        fun t : ℝ => Complex.exp ((t : ℂ) * z) • v := by
+      funext t
+      have hrep : (torusIrrepModel n ξ).rep
+          (lieExp (I := 𝓘(ℝ, Fin n → ℝ)) (t • torusLieVectorField α)) v =
+          (torusLinearChar ξ (lieExp (I := 𝓘(ℝ, Fin n → ℝ))
+            (t • torusLieVectorField α)) : ℂ) • v := by
+        let g := lieExp (I := 𝓘(ℝ, Fin n → ℝ)) (t • torusLieVectorField α)
+        let v1 : EuclideanSpace ℂ (Fin 1) := v
+        have h1 : ContinuousLinearEquiv.congr
+            TauCeti.IrrepModel.oneDimensionalEquiv.toContinuousLinearEquiv
+            (torusRep ξ) g v1 = (torusLinearChar ξ g : ℂ) • v1 := by
+          rw [ContinuousLinearEquiv.congr_apply, torusRep_apply, ← smul_eq_mul, map_smul,
+            ContinuousLinearEquiv.apply_symm_apply]
+        exact h1
+      rw [hrep]; congr 1
+      rw [torusLinearChar, MonoidHom.coe_mk, OneHom.coe_mk, coe_prod_units]
+      have hprod_exp : (∏ j : Fin n, (TauCeti.fourierChar (2 * Real.pi) (ξ j)
+          (lieExp (I := 𝓘(ℝ, Fin n → ℝ)) (t • torusLieVectorField α) j) : ℂ)) =
+          ∏ j : Fin n, Complex.exp ((t : ℂ) * (Complex.I * (α j : ℂ) * (ξ j : ℂ))) := by
+        refine Finset.prod_congr rfl fun j _ => ?_
+        rw [TauCeti.coe_fourierChar, lieExp_smul_torusLieVectorField, toAdd_ofAdd,
+          fourier_coe_apply]
+        congr 1; push_cast; field_simp [hpi]
+      rw [hprod_exp, ← Complex.exp_sum]
+      congr 1; simp only [z, Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ => ?_; ring
+    have hd1 := hasDerivAt_comp_lieExp_smul_apply (E := Fin n → ℝ)
+      (torusIrrepModel n ξ).rep (torusIrrepModel n ξ).continuous_rep (torusLieVectorField α) v
+    rw [hcurve] at hd1
+    have hlin : HasDerivAt (fun t : ℝ => (t : ℂ) * z) z 0 := by
+      simpa using (Complex.ofRealCLM.hasDerivAt (x := (0 : ℝ))).mul_const z
+    have hexp : HasDerivAt (fun t : ℝ => Complex.exp ((t : ℂ) * z)) z 0 := by
+      simpa [zero_mul, Complex.exp_zero, mul_one] using hlin.cexp
+    exact hd1.unique (by convert hexp.smul_const v)
+  have hlin : (infinitesimalRep (torusIrrepModel n ξ).rep (torusLieVectorField α)).toLinearMap =
+      z • LinearMap.id := LinearMap.ext hinf
+  rw [lieVectorFieldSymbol_def, hlin, map_smul, LinearMap.toMatrix_id]
+  ext r c
+  have hrc : r = c := Fin.ext (by
+    have h1 : (r : ℕ) < 1 := r.isLt; have h2 : (c : ℕ) < 1 := c.isLt; omega)
+  subst hrc; rw [Matrix.smul_apply, Matrix.one_apply_eq, smul_eq_mul, mul_one, Matrix.of_apply]
+
 /-- Global matrix symbol
 `\sigma_Y(\xi) = (i \langle \xi, \alpha \rangle) \in \mathbb{C}^{1 \times 1}` of the directional
-derivative `Y = \langle \nabla_{\mathbb{T}^n}, \alpha \rangle` on `\mathbb{T}^n`. -/
-def torusVectorFieldSymbol {n : ℕ} (α : Fin n → ℝ) (ξ : Fin n → ℤ) :
+derivative `Y = \langle \nabla_{\mathbb{T}^n}, \alpha \rangle` on `\mathbb{T}^n`, defined
+directly via the infinitesimal symbol `lieVectorFieldSymbol` of `torusLieVectorField α`. -/
+noncomputable def torusVectorFieldSymbol {n : ℕ} (α : Fin n → ℝ) (ξ : Fin n → ℤ) :
     Matrix (Fin (torusIrrepModel n ξ).dim) (Fin (torusIrrepModel n ξ).dim) ℂ :=
-  Matrix.of fun _ _ => Complex.I * ∑ j : Fin n, (α j : ℂ) * (ξ j : ℂ)
+  lieVectorFieldSymbol (E := Fin n → ℝ) (torusIrrepModel n) (torusLieVectorField α) ξ
 
-/-- Definitional unfolding of `torusVectorFieldSymbol`. -/
+/-- Closed-form unfolding of `torusVectorFieldSymbol`. -/
 theorem torusVectorFieldSymbol_def {n : ℕ} (α : Fin n → ℝ) (ξ : Fin n → ℤ) :
     torusVectorFieldSymbol α ξ =
-      Matrix.of fun _ _ => Complex.I * ∑ j : Fin n, (α j : ℂ) * (ξ j : ℂ) := (rfl)
+      Matrix.of fun _ _ => Complex.I * ∑ j : Fin n, (α j : ℂ) * (ξ j : ℂ) :=
+  lieVectorFieldSymbol_torusLieVectorField α ξ
+
+end TorusLieGroup
 
 /-- Bundled `FourierMultiplierSymbol` of order `1` for the directional derivative
 `Y = \langle \nabla_{\mathbb{T}^n}, \alpha \rangle` on `\mathbb{T}^n`. -/
-noncomputable def torusVectorFieldMultiplier {n : ℕ} (α : Fin n → ℝ) :
+@[expose] noncomputable def torusVectorFieldMultiplier {n : ℕ} (α : Fin n → ℝ) :
     FourierMultiplierSymbol (torusIrrepModel n) torusLaplacianEig 1 where
   symbol := torusVectorFieldSymbol α
   bound := by
@@ -270,8 +507,8 @@ noncomputable def torusVectorFieldMultiplier {n : ℕ} (α : Fin n → ℝ) :
         (Complex.I * ∑ j : Fin n, (α j : ℂ) * (ξ j : ℂ)) • v := by
       ext i
       simp only [LinearMap.coe_toContinuousLinearMap', Matrix.toEuclideanLin,
-        Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, torusVectorFieldSymbol, Matrix.of_apply,
-        PiLp.smul_apply, smul_eq_mul]
+        Matrix.toLpLin_apply, Matrix.mulVec, dotProduct, torusVectorFieldSymbol_def,
+        Matrix.of_apply, PiLp.smul_apply, smul_eq_mul]
       refine Finset.sum_eq_single_of_mem i (Finset.mem_univ i) fun k _ hk => ?_
       exfalso
       apply hk
@@ -316,7 +553,7 @@ noncomputable def torusVectorFieldMultiplier {n : ℕ} (α : Fin n → ℝ) :
 
 @[simp]
 theorem torusVectorFieldMultiplier_symbol {n : ℕ} (α : Fin n → ℝ) (ξ : Fin n → ℤ) :
-    (torusVectorFieldMultiplier α).symbol ξ = torusVectorFieldSymbol α ξ := rfl
+    (torusVectorFieldMultiplier α).symbol ξ = torusVectorFieldSymbol α ξ := (rfl)
 
 theorem torusVectorFieldSymbol_eq_zero_iff {n : ℕ} (α : Fin n → ℝ) (ξ : Fin n → ℤ) :
     torusVectorFieldSymbol α ξ = 0 ↔ ∑ j : Fin n, α j * (ξ j : ℝ) = 0 := by
@@ -324,7 +561,7 @@ theorem torusVectorFieldSymbol_eq_zero_iff {n : ℕ} (α : Fin n → ℝ) (ξ : 
   constructor
   · intro h
     have h00 := congrFun (congrFun h z0) z0
-    simp only [torusVectorFieldSymbol, Matrix.of_apply, Matrix.zero_apply, mul_eq_zero,
+    simp only [torusVectorFieldSymbol_def, Matrix.of_apply, Matrix.zero_apply, mul_eq_zero,
       Complex.I_ne_zero, false_or] at h00
     exact_mod_cast h00
   · intro h
@@ -333,7 +570,7 @@ theorem torusVectorFieldSymbol_eq_zero_iff {n : ℕ} (α : Fin n → ℝ) (ξ : 
     have hc : c = z0 := Fin.ext (Nat.lt_one_iff.mp (torusIrrepModel_dim n ξ ▸ c.isLt))
     subst hr; subst hc
     have hsum0 : ∑ j : Fin n, (α j : ℂ) * (ξ j : ℂ) = 0 := by exact_mod_cast h
-    simp only [torusVectorFieldSymbol, Matrix.of_apply, Matrix.zero_apply, hsum0, mul_zero]
+    simp only [torusVectorFieldSymbol_def, Matrix.of_apply, Matrix.zero_apply, hsum0, mul_zero]
 
 /-- Real left-invariant vector field symbol on `\mathbb{T}^n` with trivial character `0`. -/
 noncomputable def torusRealVectorFieldSymbol {n : ℕ} (α : Fin n → ℝ) :
@@ -387,22 +624,23 @@ theorem smallestPosSingularValue_torusVectorFieldSymbol {n : ℕ} (α : Fin n �
     have hcast : (∑ j : Fin n, (α j : ℂ) * (ξ j : ℂ)) =
         ((∑ j : Fin n, α j * (ξ j : ℝ) : ℝ) : ℂ) := by push_cast; rfl
     rw [hcast, Complex.norm_real, Real.norm_eq_abs]
+  rw [torusVectorFieldSymbol_def]
   exact hval.trans hnorm
 
 end TorusCarrier
 
-/-! ### 2. Diophantine directions on $\mathbb{T}^n$ (`\label{coro_irrational}`) -/
+/-! ### 2. Diophantine directions on $\mathbb{T}^n$ (Corollary 3.9) -/
 
 section TorusIrrational
 
 /-- The set `\mathcal{B}_\delta \subset \mathbb{R}^n` of Diophantine directions of order `\delta`:
 `\alpha \in \mathbb{R}^n` such that there exists `C > 0` with
 `|\langle \xi, \alpha \rangle| \ge C |\xi|^{-(\delta - 1)}` for each nonzero `\xi`. -/
-def diophantineDirectionSet (n : ℕ) (δ : ℝ) : Set (Fin n → ℝ) :=
+@[expose] def diophantineDirectionSet (n : ℕ) (δ : ℝ) : Set (Fin n → ℝ) :=
   {α | ∃ C > 0, ∀ ξ : Fin n → ℤ, ξ ≠ 0 →
     C * (torusFreqNorm ξ) ^ (-(δ - 1)) ≤ |∑ j : Fin n, α j * (ξ j : ℝ)|}
 
-/-- **Monotonicity of `\mathcal{B}_\delta` (`\label{coro_irrational}`)**:
+/-- **Monotonicity of `\mathcal{B}_\delta` (Corollary 3.9)**:
 For `\delta \le \delta'`, `\mathcal{B}_\delta \subset \mathcal{B}_{\delta'}`. -/
 theorem coro_irrational_mono {n : ℕ} {δ δ' : ℝ} (hδ : δ ≤ δ') :
     diophantineDirectionSet n δ ⊆ diophantineDirectionSet n δ' := by
@@ -415,7 +653,7 @@ theorem coro_irrational_mono {n : ℕ} {δ δ' : ℝ} (hδ : δ ≤ δ') :
   exact (mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hnorm1 hexp) hC.le).trans
     (hα ξ hξ)
 
-/-- **Corollary 3.8 (`\label{coro_irrational}`), characterization**:
+/-- **Corollary 3.9, characterization**:
 For `\delta \ge 1`, `\alpha \in \mathcal{B}_\delta` if and only if there exists `c_\alpha > 0`
 such that
 `\|\nabla_{\mathbb{T}^n} f\|_{L^2(\mathbb{T}^n)}^{\delta - 1}`
@@ -533,7 +771,7 @@ theorem coro_irrational_iff {n : ℕ} (α : Fin n → ℝ) {δ : ℝ} (hδ : 1 �
           mul_le_mul_of_nonneg_left hrpow hC.le
       _ ≤ |∑ j : Fin n, α j * (ξ j : ℝ)| := h1
 
-/-- **Corollary 3.8, emptiness for `\delta < 1` (`n \ge 2`)**:
+/-- **Corollary 3.9, emptiness for `\delta < 1` (`n \ge 2`)**:
 For any `n \ge 2` and `\delta < 1`, `\mathcal{B}_\delta = \emptyset`. -/
 theorem coro_irrational_empty_of_lt_one {n : ℕ} (hn : 2 ≤ n) {δ : ℝ} (hδ : δ < 1) :
     diophantineDirectionSet n δ = ∅ := by
@@ -624,7 +862,7 @@ theorem coro_irrational_empty_of_lt_one {n : ℕ} (hn : 2 ≤ n) {δ : ℝ} (hδ
       mul_le_mul_of_nonneg_left hrpow_mono hC.le
     linarith
 
-/-- **Corollary 3.8, emptiness for `1 \le \delta < n`**:
+/-- **Corollary 3.9, emptiness for `1 \le \delta < n`**:
 By Dirichlet's approximation theorem (`TauCeti.dirichlet_linearForm_infinite`),
 `\mathcal{B}_\delta = \emptyset` whenever `1 \le \delta < n`. -/
 theorem coro_irrational_empty_of_lt {n : ℕ} {δ : ℝ} (hδ1 : 1 ≤ δ) (hδ : δ < n) :
@@ -821,7 +1059,7 @@ theorem coro_irrational_empty_of_lt {n : ℕ} {δ : ℝ} (hδ1 : 1 ≤ δ) (hδ 
       exact abs_le.mp hyi_int
   exact hinf hfin
 
-/-- **Corollary 3.8, nonemptiness for `\delta > n` (`n \ge 2`)**:
+/-- **Corollary 3.9, nonemptiness for `\delta > n` (`n \ge 2`)**:
 By the metric Khintchine--Groshev theorem (`TauCeti.ae_linearFormExponent_eq_card`),
 `\mathcal{B}_\delta` is nonempty for every `\delta > n`. -/
 theorem coro_irrational_nonempty_of_gt {n : ℕ} (hn : 2 ≤ n) {δ : ℝ} (hδ : (n : ℝ) < δ) :
@@ -966,7 +1204,7 @@ theorem coro_irrational_nonempty_of_gt {n : ℕ} (hn : 2 ≤ n) {δ : ℝ} (hδ 
       _ = ‖x‖ ^ (-w) := one_mul _
       _ ≤ |(x.1 : ℝ) + ∑ i : Fin m, (x.2 i : ℝ) * θ i| := hx_mem.le
 
-/-- **Corollary 3.8, endpoint `\delta = n = 2`**:
+/-- **Corollary 3.9, endpoint `\delta = n = 2`**:
 The badly approximable direction `(1, \sqrt{2})` belongs to `\mathcal{B}_2`. -/
 theorem coro_irrational_nonempty_two : (diophantineDirectionSet 2 2).Nonempty := by
   obtain ⟨c, hc, hsqrt2⟩ :=
@@ -1029,7 +1267,7 @@ theorem coro_irrational_nonempty_two : (diophantineDirectionSet 2 2).Nonempty :=
       _ ≤ |(ξ 1 : ℝ)| * |Real.sqrt 2 - -(ξ 0 : ℝ) / (ξ 1 : ℝ)| :=
           mul_le_mul_of_nonneg_left hrat_bound hξ1_pos.le
 
-/-- **Corollary 3.8, uncountability**:
+/-- **Corollary 3.9, uncountability**:
 For `n \ge 1`, whenever `\mathcal{B}_\delta` is nonempty, it is uncountable (by positive scalar
 rescaling). -/
 theorem coro_irrational_uncountable_of_nonempty {n : ℕ} (hn : 1 ≤ n) {δ : ℝ}
@@ -1065,16 +1303,16 @@ theorem coro_irrational_uncountable_of_nonempty {n : ℕ} (hn : 1 ≤ n) {δ : �
 
 end TorusIrrational
 
-/-! ### 3. $\mathbb{Q}$-collinear directions (`\label{coro_rational}`) -/
+/-! ### 3. $\mathbb{Q}$-collinear directions (Corollary 3.10) -/
 
 section TorusRational
 
 /-- The set `\mathcal{B}_1 \subset \mathbb{R}^n` of `\mathbb{Q}`-collinear directions
 `\alpha = c \cdot q` (`c \in \mathbb{R}`, `q \in \mathbb{Q}^n`). -/
-def rationalDirectionSet (n : ℕ) : Set (Fin n → ℝ) :=
+@[expose] def rationalDirectionSet (n : ℕ) : Set (Fin n → ℝ) :=
   {α | ∃ (c : ℝ) (q : Fin n → ℚ), α = fun j => c * (q j : ℝ)}
 
-/-- **Corollary 3.9, characterization**:
+/-- **Corollary 3.10, characterization**:
 For `\alpha \in \mathbb{R}^n`, there exists `c_\alpha > 0` such that
 `\|\langle \nabla_{\mathbb{T}^n} f, \alpha \rangle\|_{L^2(\mathbb{T}^n)} \ge`
 `c_\alpha \|f\|_{L^2(\mathbb{T}^n)}`
@@ -1217,7 +1455,7 @@ theorem coro_rational_iff {n : ℕ} (α : Fin n → ℝ) :
       refine ⟨α j₀, q, funext fun j => ?_⟩
       rw [← hq j, mul_div_cancel₀ _ hj₀]
 
-/-- **Corollary 3.9 (`\label{coro_rational}`), uncountability**:
+/-- **Corollary 3.10, uncountability**:
 For `n \ge 1`, `\mathcal{B}_1` is uncountable. -/
 theorem coro_rational_uncountable {n : ℕ} (hn : 1 ≤ n) :
     ¬ (rationalDirectionSet n).Countable := by
@@ -1232,7 +1470,7 @@ theorem coro_rational_uncountable {n : ℕ} (hn : 1 ≤ n) :
     exact hcount.mono (Set.range_subset_iff.mpr fun t => hmem _ (Real.exp_pos t))
   exact Set.not_countable_univ (Set.countable_of_injective_of_countable_image hinj.injOn himg)
 
-/-- **Corollary 3.9 (`\label{coro_rational}`), Lebesgue nullity**:
+/-- **Corollary 3.10, Lebesgue nullity**:
 For `n \ge 2`, `\mathcal{B}_1` has Lebesgue measure zero in `\mathbb{R}^n`. -/
 theorem coro_rational_measure_zero {n : ℕ} (hn : 2 ≤ n) :
     volume (rationalDirectionSet n) = 0 := by

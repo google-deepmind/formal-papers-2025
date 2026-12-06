@@ -35,7 +35,7 @@ is invertible.
 * `rooksn.tex`:
   - Example `n = 1` (`lines 1833–1844`): `equivAdjoinRootRing`, `equivAdjoinRootLinear`,
     `basis_pairOneV_mul`, `mul_basis_pairOneV`.
-  - Example `\label{exa.Nabla-alg.n=2}` (`lines 1846–1863`): multiplication table for `n = 2`
+  - Example `exa.Nabla-alg.n=2` (`lines 1846–1863`): multiplication table for `n = 2`
     and `exists_unity_abstractNabla_two_iff`.
   - Example `n = 3` (`lines 1865–1880`): `card_nablaPair_three`, `unityThree`,
     `exists_unity_abstractNabla_three`.
@@ -45,7 +45,7 @@ is invertible.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_22386
 

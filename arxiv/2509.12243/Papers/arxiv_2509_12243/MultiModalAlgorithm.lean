@@ -25,12 +25,12 @@ decomposition (ID) algorithm from Cutforth, Fan, Zahtila, Doostan, and Darve
 (`arXiv:2509.12243v1`), building on the basis-selection, SAA, bootstrapping, and vertical-stacking
 theory in `Papers.«arxiv-2509.12243».MultiModalBasisSelection`:
 
-- **Tikhonov matrix ridge regression** (`sections/3-method.tex`, §3.3, Eq. (17) and `λ = 1`
+- **Tikhonov matrix ridge regression** (`sections/3-method.tex`, §3.3, Eq. (18) and `λ = 1`
   specialization): `ridgeMatrixObjective`, `ridgeInterpWeights`, exact quadratic excess identity,
   global uniqueness for `0 < lam` and `lam = 1`, and zero-damping limit `lam → 0⁺` recovering
   `leastSquaresInterpMatrix`.
 - **Bayes MAP mode classification & mode-matched resampling** (`sections/A-appendix.tex`, App. C,
-  Algorithms `alg:1` and `alg:2`): `matchingSampleIndices` with existence of valid basis sample
+  Algorithms 2 and 3): `matchingSampleIndices` with existence of valid basis sample
   selections, Bayes MAP classifier `bayesModeLabel` (`bayesModeLabel_spec`), `resampleMatrix`,
   `resampledModeLabel`, `multiModalIDRealization`, `multiModalIDUnregRealization`, exact
   mode-matched recovery under a linear operator
@@ -63,7 +63,8 @@ private lemma toEuclideanLin_col_sub_idApprox {mL n r : Type*} [Fintype r] [Deci
 
 /-- Matrix Tikhonov ridge objective `‖L - idApprox L J C‖_F^2 + lam * ‖C‖_F^2` for regularized
 interpolation weights `C : Matrix r n ℝ`. -/
-@[expose] noncomputable def ridgeMatrixObjective {mL n r : Type*} [Fintype mL] [Fintype n]
+@[expose, nolint defsWithUnderscore]
+noncomputable def ridgeMatrixObjective {mL n r : Type*} [Fintype mL] [Fintype n]
   [Fintype r]
     (L : Matrix mL n ℝ) (J : r → n) (lam : ℝ) (C : Matrix r n ℝ) : ℝ :=
   ‖L - idApprox L J C‖ ^ 2 + lam * ‖C‖ ^ 2
@@ -100,7 +101,8 @@ theorem ridgeMatrixObjective_eq_sum_col_tikhonovObjective {mL n r : Type*} [Fint
 
 /-- Tikhonov-regularized interpolation weight matrix `(skeletonMatrix L J).tikhonovMatrix lam * L`.
 -/
-@[expose] noncomputable def ridgeInterpWeights {mL n r : Type*} [Fintype mL] [Fintype r]
+@[expose, nolint defsWithUnderscore]
+noncomputable def ridgeInterpWeights {mL n r : Type*} [Fintype mL] [Fintype r]
     [DecidableEq r] (L : Matrix mL n ℝ) (J : r → n) (lam : ℝ) : Matrix r n ℝ :=
   (skeletonMatrix L J).tikhonovMatrix lam * L
 
@@ -213,7 +215,8 @@ theorem tendsto_ridgeInterpWeights_zero {mL n r : Type*} [Fintype mL] [Fintype r
 
 /-- Finite set of low-fidelity sample indices `i : Fin N_S` whose cluster label at column `j`
 matches `target`. -/
-@[expose] def matchingSampleIndices {N_S : ℕ} {n K : Type*} [DecidableEq K] (χL : Fin N_S → n → K)
+@[expose, nolint defsWithUnderscore]
+def matchingSampleIndices {N_S : ℕ} {n K : Type*} [DecidableEq K] (χL : Fin N_S → n → K)
     (j : n) (target : K) : Finset (Fin N_S) :=
   Finset.univ.filter fun i ↦ χL i j = target
 
@@ -246,8 +249,9 @@ theorem exists_basisChoice_matchingSampleIndices {N_S : ℕ} {n r K : Type*} [De
       ∀ l : r, basisChoice l ∈ matchingSampleIndices χL (J l) (χH l) :=
   ⟨fun l ↦ (hne l).choose, fun l ↦ (hne l).choose_spec⟩
 
-/-- Bayes MAP cluster mode classifier `argmax_χ P(χ | v_H(ξ_j))` (Algorithm 1, Step 3),
+/-- Bayes MAP cluster mode classifier `argmax_χ P(χ | v_H(ξ_j))` (Algorithm 2, Step 3),
 selecting a mode in `K` that maximizes the posterior weight `post : K → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bayesModeLabel {K : Type*} [Fintype K] [Nonempty K] (post : K → ℝ) : K :=
   (Finset.exists_max_image Finset.univ post Finset.univ_nonempty).choose
 
@@ -267,7 +271,8 @@ theorem bayesModeLabel_eq_of_strictMax {K : Type*} [Fintype K] [Nonempty K] (pos
 
 /-- Resampled low-fidelity data matrix selecting sample `basisChoice l` on basis columns `j = J l`
 and `nonBasisChoice j` on non-basis columns. -/
-@[expose] noncomputable def resampleMatrix {N_S : ℕ} {mL n r : Type*} [Fintype r] [DecidableEq n]
+@[expose, nolint defsWithUnderscore]
+noncomputable def resampleMatrix {N_S : ℕ} {mL n r : Type*} [Fintype r] [DecidableEq n]
     (J : r → n) (samples : Fin N_S → Matrix mL n ℝ) (basisChoice : r → Fin N_S)
     (nonBasisChoice : n → Fin N_S) : Matrix mL n ℝ :=
   Matrix.of fun i j ↦
@@ -343,7 +348,8 @@ theorem resampleMatrix_basis_cluster_match {N_S : ℕ} {mL n r K : Type*} [Finty
     mem_matchingSampleIndices_iff.mp (hmatch l)⟩
 
 /-- Columnwise cluster label trace induced on `n` by `basisChoice` and `nonBasisChoice`. -/
-@[expose] noncomputable def resampledModeLabel {N_S : ℕ} {n r K : Type*} [Fintype r] [DecidableEq n]
+@[expose, nolint defsWithUnderscore]
+noncomputable def resampledModeLabel {N_S : ℕ} {n r K : Type*} [Fintype r] [DecidableEq n]
     (J : r → n) (χL : Fin N_S → n → K) (basisChoice : r → Fin N_S)
     (nonBasisChoice : n → Fin N_S) (j : n) : K :=
   if h : ∃ l : r, J l = j then χL (basisChoice h.choose) j
@@ -381,7 +387,8 @@ theorem resampledModeLabel_nonBasis {N_S : ℕ} {n r K : Type*} [Fintype r] [Dec
   simp [resampledModeLabel_def, hno]
 
 /-- Tikhonov-regularized multi-modal ID realization synthesized from `H_r` and `resampleMatrix`. -/
-@[expose] noncomputable def multiModalIDRealization {N_S : ℕ} {mH mL n r : Type*} [Fintype mL]
+@[expose, nolint defsWithUnderscore]
+noncomputable def multiModalIDRealization {N_S : ℕ} {mH mL n r : Type*} [Fintype mL]
     [Fintype r] [DecidableEq r] [DecidableEq n] (H_r : Matrix mH r ℝ) (J : r → n)
     (samples : Fin N_S → Matrix mL n ℝ) (basisChoice : r → Fin N_S)
     (nonBasisChoice : n → Fin N_S) (lam : ℝ) : Matrix mH n ℝ :=
@@ -399,7 +406,8 @@ theorem multiModalIDRealization_def {N_S : ℕ} {mH mL n r : Type*} [Fintype mL]
 
 /-- Zero-damping multi-modal ID realization synthesized via `leastSquaresInterpMatrix` on
 `resampleMatrix`. -/
-@[expose] noncomputable def multiModalIDUnregRealization {N_S : ℕ} {mH mL n r : Type*}
+@[expose, nolint defsWithUnderscore]
+noncomputable def multiModalIDUnregRealization {N_S : ℕ} {mH mL n r : Type*}
     [Fintype mL] [Fintype r] [DecidableEq n] (H_r : Matrix mH r ℝ) (J : r → n)
     (samples : Fin N_S → Matrix mL n ℝ) (basisChoice : r → Fin N_S)
     (nonBasisChoice : n → Fin N_S) : Matrix mH n ℝ :=

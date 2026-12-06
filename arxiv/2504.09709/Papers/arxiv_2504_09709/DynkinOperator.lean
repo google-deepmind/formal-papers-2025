@@ -79,6 +79,7 @@ section VPermutations
 /-- A permutation `w : Equiv.Perm (Fin n)` is a V-permutation if there exists a valley
 `k : Fin n` such that `w` strictly decreases on `[0, k]` and strictly increases on
 `[k, n - 1]`. -/
+@[nolint defsWithUnderscore]
 def IsVPerm {n : ℕ} (w : Equiv.Perm (Fin n)) : Prop :=
   ∃ k : Fin n,
     (∀ i j : Fin n, i < j → j ≤ k → w j < w i) ∧ (∀ i j : Fin n, k ≤ i → i < j → w i < w j)
@@ -90,6 +91,7 @@ theorem isVPerm_iff {n : ℕ} (w : Equiv.Perm (Fin n)) :
   Iff.rfl
 
 /-- Decidability of `IsVPerm` on `Equiv.Perm (Fin n)`. -/
+@[nolint defsWithUnderscore]
 instance instDecidablePredIsVPerm {n : ℕ} : DecidablePred (IsVPerm (n := n)) := fun w ↦
   decidable_of_iff (∃ k : Fin n,
     (∀ i j : Fin n, i < j → j ≤ k → w j < w i) ∧ (∀ i j : Fin n, k ≤ i → i < j → w i < w j))
@@ -97,6 +99,7 @@ instance instDecidablePredIsVPerm {n : ℕ} : DecidablePred (IsVPerm (n := n)) :
 
 /-- The initial prefix `{0, ..., k - 1}` inside `Fin (n - 1)`, corresponding to `[k]` inside
 `[n - 1]`. -/
+@[nolint defsWithUnderscore]
 def prefixSet (n k : ℕ) : Finset (Fin (n - 1)) :=
   Finset.univ.filter fun j : Fin (n - 1) ↦ j.1 < k
 
@@ -190,6 +193,7 @@ theorem permDescentSet_eq_prefixSet_iff {n : ℕ} (hn : 0 < n) (w : Equiv.Perm (
 
 /-- A permutation `w : Equiv.Perm (Fin n)` has an empty peak set if no interior index
 `1 ≤ j < n - 1` satisfies `w (j - 1) < w j` and `w (j + 1) < w j`. -/
+@[nolint defsWithUnderscore]
 def IsEmptyPeakSet {n : ℕ} (w : Equiv.Perm (Fin n)) : Prop :=
   ∀ i j k : Fin n, i.1 + 1 = j.1 → j.1 + 1 = k.1 → ¬ (w i < w j ∧ w k < w j)
 
@@ -212,6 +216,7 @@ theorem isEmptyPeakSet_iff_nat {n : ℕ} (w : Equiv.Perm (Fin n)) :
     show (⟨j.1 + 1, by omega⟩ : Fin n) = k from Fin.ext (by dsimp; omega)] at h'
 
 /-- Decidability of `IsEmptyPeakSet` on `Equiv.Perm (Fin n)`. -/
+@[nolint defsWithUnderscore]
 instance instDecidablePredIsEmptyPeakSet {n : ℕ} : DecidablePred (IsEmptyPeakSet (n := n)) :=
   fun w ↦ decidable_of_iff
     (∀ i j k : Fin n, i.1 + 1 = j.1 → j.1 + 1 = k.1 → ¬ (w i < w j ∧ w k < w j))
@@ -284,6 +289,7 @@ section DynkinDefinition
 
 /-- The `q`-deformed Dynkin operator `\mathbf{V}_n^{(q)} \in k S_n`, equal to `0` when `n = 0`
 and `\sum_{w \in S_n \text{ V-perm}} (-q)^{w^{-1}(0)} w` for `n = m + 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dynkinQ (k : Type*) [CommRing k] :
     (n : ℕ) → k → MonoidAlgebra k (Equiv.Perm (Fin n))
   | 0, _ => 0
@@ -291,6 +297,7 @@ noncomputable def dynkinQ (k : Type*) [CommRing k] :
       ∑ w : Equiv.Perm (Fin (m + 1)) with IsVPerm w, MonoidAlgebra.single w ((-q) ^ (w⁻¹ 0).1)
 
 /-- The classical Dynkin operator `\mathbf{V}_n = \mathbf{V}_n^{(1)} \in k S_n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dynkinOp (k : Type*) [CommRing k] (n : ℕ) :
     MonoidAlgebra k (Equiv.Perm (Fin n)) :=
   dynkinQ k n 1
@@ -399,6 +406,7 @@ private theorem prefixCycleFunVal_inv {n i x : ℕ} :
 /-- The descending prefix cycle `\mathrm{cyc}_{i, i-1, \dots, 1}` in `Equiv.Perm (Fin n)`,
 mapping `0 ↦ i - 1`, `j ↦ j - 1` for `0 < j < i`, and fixing `j ≥ i` when `i ≤ n` (and equal to
 `1` when `n < i` or `i ≤ 1`). -/
+@[nolint defsWithUnderscore]
 def prefixCycle (n i : ℕ) : Equiv.Perm (Fin n) where
   toFun j := ⟨prefixCycleFunVal n i j.1, prefixCycleFunVal_lt j.isLt⟩
   invFun j := ⟨prefixCycleInvVal n i j.1, prefixCycleInvVal_lt j.isLt⟩
@@ -702,6 +710,7 @@ section DescentExpansion
 
 /-- The piece `\mathbf{V}_{n, m+1} := \mathbf{D}_{[m]}` in `k S_n` (indexed by `m : ℕ`
 corresponding to `prefixSet n m`). -/
+@[nolint defsWithUnderscore]
 noncomputable def dynkinPiece (k : Type*) [CommRing k] (n m : ℕ) :
     MonoidAlgebra k (Equiv.Perm (Fin n)) :=
   basisD k n (prefixSet n m)

@@ -33,10 +33,12 @@ bounded jump support, and the countdown Markov chain representation.
 * `Papers.«arxiv-2510.14020».erdos_feller_pollard_repaired`,
   `Papers.«arxiv-2510.14020».erdos_feller_pollard_finite_mean`,
   `Papers.«arxiv-2510.14020».erdos_feller_pollard_infinite_mean`,
-  `Papers.«arxiv-2510.14020».erdos_feller_pollard_iff_isAperiodicJump_of_finiteMean`: repaired
-  unbounded-support Erdős–Feller–Pollard convergence theorem (`uₙ → (𝔼[X₀])⁻¹`, or `0` when
-  `𝔼[X₀] = ∞`) under aperiodicity, together with necessity of aperiodicity in the finite-mean
-  regime.
+  `Papers.«arxiv-2510.14020».erdos_feller_pollard_iff_isAperiodicJump_of_finiteMean`,
+  `Papers.«arxiv-2510.14020».exists_tendsto_renewalProb_iff`,
+  `Papers.«arxiv-2510.14020».erdos_feller_pollard_iff`: repaired unbounded-support
+  Erdős–Feller–Pollard convergence theorem (`uₙ → (𝔼[X₀])⁻¹` under aperiodicity, and `uₙ → 0`
+  whenever `𝔼[X₀] = ∞` even without aperiodicity), together with sharp characterizations of
+  convergence.
 * `Papers.«arxiv-2510.14020».jumpDGF`, `Papers.«arxiv-2510.14020».renewalDGF`,
   `Papers.«arxiv-2510.14020».jumpDGF_eq_pgf`, `Papers.«arxiv-2510.14020».jumpPowerSeries`,
   `Papers.«arxiv-2510.14020».renewalPowerSeries`,
@@ -63,9 +65,11 @@ bounded jump support, and the countdown Markov chain representation.
   - Lines 1--5 (unbounded-support Erdős–Feller–Pollard theorem):
     `Papers.«arxiv-2510.14020».erdos_feller_pollard_repaired`,
     `Papers.«arxiv-2510.14020».erdos_feller_pollard_finite_mean`,
-    `Papers.«arxiv-2510.14020».erdos_feller_pollard_infinite_mean`, and
-    `Papers.«arxiv-2510.14020».erdos_feller_pollard_iff_isAperiodicJump_of_finiteMean`.
-  - Lines 1--5, Eq. `\eqref{poln}`: `Papers.«arxiv-2510.14020».jumpDGF`,
+    `Papers.«arxiv-2510.14020».erdos_feller_pollard_infinite_mean`,
+    `Papers.«arxiv-2510.14020».erdos_feller_pollard_iff_isAperiodicJump_of_finiteMean`,
+    `Papers.«arxiv-2510.14020».exists_tendsto_renewalProb_iff`, and
+    `Papers.«arxiv-2510.14020».erdos_feller_pollard_iff`.
+  - Lines 1--5, Eq. (5): `Papers.«arxiv-2510.14020».jumpDGF`,
     `Papers.«arxiv-2510.14020».renewalDGF`, `Papers.«arxiv-2510.14020».jumpPowerSeries`,
     `Papers.«arxiv-2510.14020».renewalPowerSeries`,
     `Papers.«arxiv-2510.14020».renewalPowerSeries_eq_inv`,
@@ -81,13 +85,15 @@ bounded jump support, and the countdown Markov chain representation.
 ## Formalization notes
 
 * `3.Background_and_History.tex` (lines 1--5) omits the aperiodicity
-  hypothesis `IsAperiodicJump P X` in the unbounded-support convergence statement (refuted by the
-  finite-mean period-`2` counterexample `Papers.«arxiv-2510.14020».erratum_efp_periodic` in
-  `Papers/arxiv-2510.14020/EfpCounterexamples.lean`). The theorems `erdos_feller_pollard_repaired`,
-  `erdos_feller_pollard_finite_mean`, and `erdos_feller_pollard_infinite_mean` supply the sharp
-  repaired statement under `IsAperiodicJump P X`, while
-  `erdos_feller_pollard_iff_isAperiodicJump_of_finiteMean` proves necessity of aperiodicity when
-  the mean is finite.
+  hypothesis `IsAperiodicJump P X` in the unbounded-support convergence statement when the mean is
+  finite (refuted by the finite-mean period-`2` counterexample
+  `Papers.«arxiv-2510.14020».erratum_efp_periodic` in
+  `Papers/arxiv_2510_14020/EfpCounterexamples.lean`). The theorems `erdos_feller_pollard_repaired`
+  and `erdos_feller_pollard_finite_mean` supply the repaired statement under `IsAperiodicJump P X`,
+  `erdos_feller_pollard_infinite_mean` proves `uₙ → 0` when `jumpMeanENN P X = ⊤` without
+  assuming aperiodicity, `erdos_feller_pollard_iff_isAperiodicJump_of_finiteMean` proves necessity
+  of aperiodicity when the mean is finite, and `erdos_feller_pollard_iff` characterizes
+  convergence globally by `jumpMeanENN P X = ⊤ ∨ IsAperiodicJump P X`.
 -/
 
 public section
@@ -156,14 +162,24 @@ theorem erdos_feller_pollard_finite_mean (hindep : iIndepFun X P)
   rw [one_div_integral_eq_toReal_inv_jumpMeanENN hpos hint]
   exact erdos_feller_pollard_repaired hindep hid hpos haper
 
-/-- Infinite-mean specialization of the Erdős–Feller–Pollard theorem: if `jumpMeanENN P X = ⊤`
-and the jump law is aperiodic, then `renewalProb P X n → 0`. -/
-theorem erdos_feller_pollard_infinite_mean (hindep : iIndepFun X P)
-    (hid : ∀ n, IdentDistrib (X n) (X 0) P P) (hpos : P {ω | X 0 ω = 0} = 0)
-    (haper : IsAperiodicJump P X) (hinf : jumpMeanENN P X = ⊤) :
-    Tendsto (renewalProb P X) atTop (𝓝 0) := by
-  have hlim := erdos_feller_pollard_repaired hindep hid hpos haper
-  rwa [hinf, ENNReal.inv_top, ENNReal.toReal_zero] at hlim
+private lemma setGcd_pos_of_pos [IsProbabilityMeasure P] (hX0 : AEMeasurable (X 0) P)
+    (hpos : P {ω | X 0 ω = 0} = 0) :
+    0 < Nat.setGcd {j : ℕ | 0 < j ∧ 0 < jumpProb P X j} := by
+  let s : Set ℕ := {j : ℕ | 0 < j ∧ 0 < jumpProb P X j}
+  have hex_pos : ∃ j, 0 < j ∧ 0 < jumpProb P X j := by
+    by_contra! hall
+    have hzero : ∀ j : ℕ, jumpProb P X (j + 1) = 0 := fun j ↦
+      le_antisymm (hall (j + 1) (Nat.succ_pos j)) (jumpProb_nonneg P X (j + 1))
+    have hsum := (hasSum_jumpProb hX0 hpos).tsum_eq
+    simp [hzero] at hsum
+  obtain ⟨j₀, hj₀_pos, hj₀⟩ := hex_pos
+  exact Nat.pos_of_dvd_of_pos (Nat.setGcd_dvd_of_mem (s := s) ⟨hj₀_pos, hj₀⟩) hj₀_pos
+
+private lemma setGcd_dvd_of_pos_jumpProb {j : ℕ} (hj : 0 < jumpProb P X j) :
+    Nat.setGcd {k : ℕ | 0 < k ∧ 0 < jumpProb P X k} ∣ j := by
+  rcases Nat.eq_zero_or_pos j with rfl | hj_pos
+  · exact dvd_zero _
+  · exact Nat.setGcd_dvd_of_mem ⟨hj_pos, hj⟩
 
 private lemma renewalProb_eq_zero_of_not_dvd {P : Measure Ω} [IsProbabilityMeasure P]
     {X : ℕ → Ω → ℕ} (hid : ∀ n, IdentDistrib (X n) (X 0) P P) {d : ℕ}
@@ -203,41 +219,17 @@ private lemma renewalProb_eq_zero_of_not_dvd {P : Measure Ω} [IsProbabilityMeas
   rw [renewalProb_def, measureReal_eq_zero_iff (measure_ne_top P _)]
   exact hnull
 
-/-- When the jump mean is finite, convergence of `renewalProb P X` is equivalent to aperiodicity
-of the jump distribution. -/
-theorem erdos_feller_pollard_iff_isAperiodicJump_of_finiteMean (hindep : iIndepFun X P)
-    (hid : ∀ n, IdentDistrib (X n) (X 0) P P) (hpos : P {ω | X 0 ω = 0} = 0)
-    (hne : jumpMeanENN P X ≠ ⊤) :
-    (∃ L : ℝ, Tendsto (renewalProb P X) atTop (𝓝 L)) ↔ IsAperiodicJump P X := by
-  refine ⟨?_, fun haper ↦ ⟨_, erdos_feller_pollard_repaired hindep hid hpos haper⟩⟩
-  rintro ⟨L, hL⟩
-  by_contra hnot
+private lemma tendsto_renewalProb_mul_setGcd (hindep : iIndepFun X P)
+    (hid : ∀ n, IdentDistrib (X n) (X 0) P P) (hpos : P {ω | X 0 ω = 0} = 0) :
+    Tendsto
+      (fun k : ℕ ↦ renewalProb P X (k * Nat.setGcd {j : ℕ | 0 < j ∧ 0 < jumpProb P X j}))
+      atTop
+      (𝓝 ((Nat.setGcd {j : ℕ | 0 < j ∧ 0 < jumpProb P X j} : ℝ) *
+        ((jumpMeanENN P X)⁻¹).toReal)) := by
   have := hindep.isProbabilityMeasure
   have hX0 : AEMeasurable (X 0) P := (hid 0).aemeasurable_fst
   let s : Set ℕ := {j : ℕ | 0 < j ∧ 0 < jumpProb P X j}
   let d : ℕ := Nat.setGcd s
-  have hex_pos : ∃ j, 0 < j ∧ 0 < jumpProb P X j := by
-    by_contra! hall
-    have hzero : ∀ j : ℕ, jumpProb P X (j + 1) = 0 := fun j ↦
-      le_antisymm (hall (j + 1) (Nat.succ_pos j)) (jumpProb_nonneg P X (j + 1))
-    have hsum := (hasSum_jumpProb hX0 hpos).tsum_eq
-    simp [hzero] at hsum
-  obtain ⟨j₀, hj₀_pos, hj₀⟩ := hex_pos
-  have hd_pos : 0 < d :=
-    Nat.pos_of_dvd_of_pos (Nat.setGcd_dvd_of_mem (s := s) ⟨hj₀_pos, hj₀⟩) hj₀_pos
-  have hd_ne_one : d ≠ 1 := by
-    rwa [isAperiodicJump_iff] at hnot
-  have hd_ge_two : 2 ≤ d := by omega
-  have hdvd_all : ∀ j : ℕ, 0 < jumpProb P X j → d ∣ j := by
-    intro j hj
-    rcases Nat.eq_zero_or_pos j with rfl | hj_pos
-    · exact dvd_zero d
-    · exact Nat.setGcd_dvd_of_mem (s := s) ⟨hj_pos, hj⟩
-  have hodd_zero (k : ℕ) : renewalProb P X (k * d + 1) = 0 := by
-    refine renewalProb_eq_zero_of_not_dvd hid hdvd_all fun hdvd ↦ ?_
-    have hd1 : d ∣ 1 := (Nat.dvd_add_right (dvd_mul_left d k)).1 hdvd
-    have hle : d ≤ 1 := Nat.le_of_dvd one_pos hd1
-    omega
   have : IsProbabilityMeasure (nnrealJumpLaw P X) := isProbabilityMeasure_nnrealJumpLaw hX0
   have h1 : (nnrealJumpLaw P X).IsLatticeSpan 1 := isLatticeSpan_nnrealJumpLaw_one hX0
   have h0compl : (nnrealJumpLaw P X) {0}ᶜ ≠ 0 := by
@@ -253,13 +245,58 @@ theorem erdos_feller_pollard_iff_isAperiodicJump_of_finiteMean (hindep : iIndepF
     exact hg
   have hlim_mul := hmax.1.tendsto_renewalMeasure_real_mul hmax
   rw [← jumpMeanENN_eq_lintegral_nnrealJumpLaw hX0] at hlim_mul
-  have hlim_even : Tendsto (fun k : ℕ ↦ renewalProb P X (k * d)) atTop
-      (𝓝 ((d : ℝ) * ((jumpMeanENN P X)⁻¹).toReal)) := by
-    refine hlim_mul.congr fun k ↦ ?_
-    rw [renewalProb_eq_renewalMeasure_real hindep hid hpos (k * d)]
-    congr 2
-    push_cast
-    rfl
+  refine hlim_mul.congr fun k ↦ ?_
+  rw [renewalProb_eq_renewalMeasure_real hindep hid hpos (k * d)]
+  congr 2
+  push_cast
+  rfl
+
+/-- Infinite-mean specialization of the Erdős–Feller–Pollard theorem: if `jumpMeanENN P X = ⊤`,
+then `renewalProb P X n → 0` regardless of whether the jump law is aperiodic or periodic. -/
+theorem erdos_feller_pollard_infinite_mean (hindep : iIndepFun X P)
+    (hid : ∀ n, IdentDistrib (X n) (X 0) P P) (hpos : P {ω | X 0 ω = 0} = 0)
+    (hinf : jumpMeanENN P X = ⊤) :
+    Tendsto (renewalProb P X) atTop (𝓝 0) := by
+  have := hindep.isProbabilityMeasure
+  have hX0 : AEMeasurable (X 0) P := (hid 0).aemeasurable_fst
+  let d : ℕ := Nat.setGcd {j : ℕ | 0 < j ∧ 0 < jumpProb P X j}
+  have hd_pos : 0 < d := setGcd_pos_of_pos hX0 hpos
+  have hlim_mul := tendsto_renewalProb_mul_setGcd hindep hid hpos
+  rw [hinf, ENNReal.inv_top, ENNReal.toReal_zero, mul_zero] at hlim_mul
+  rw [tendsto_nhds]
+  intro U hU_open h0U
+  obtain ⟨K, hK⟩ := eventually_atTop.1 (hlim_mul (hU_open.mem_nhds h0U))
+  refine eventually_atTop.2 ⟨K * d, fun n hn ↦ ?_⟩
+  by_cases hdvd : d ∣ n
+  · obtain ⟨k, rfl⟩ := hdvd
+    have hk : K ≤ k := Nat.le_of_mul_le_mul_right (by simpa [Nat.mul_comm] using hn) hd_pos
+    simpa [Nat.mul_comm] using hK k hk
+  · rw [renewalProb_eq_zero_of_not_dvd hid (fun _ hj ↦ setGcd_dvd_of_pos_jumpProb hj) hdvd]
+    exact h0U
+
+/-- When the jump mean is finite, convergence of `renewalProb P X` is equivalent to aperiodicity
+of the jump distribution. -/
+theorem erdos_feller_pollard_iff_isAperiodicJump_of_finiteMean (hindep : iIndepFun X P)
+    (hid : ∀ n, IdentDistrib (X n) (X 0) P P) (hpos : P {ω | X 0 ω = 0} = 0)
+    (hne : jumpMeanENN P X ≠ ⊤) :
+    (∃ L : ℝ, Tendsto (renewalProb P X) atTop (𝓝 L)) ↔ IsAperiodicJump P X := by
+  refine ⟨?_, fun haper ↦ ⟨_, erdos_feller_pollard_repaired hindep hid hpos haper⟩⟩
+  rintro ⟨L, hL⟩
+  by_contra hnot
+  have := hindep.isProbabilityMeasure
+  have hX0 : AEMeasurable (X 0) P := (hid 0).aemeasurable_fst
+  let d : ℕ := Nat.setGcd {j : ℕ | 0 < j ∧ 0 < jumpProb P X j}
+  have hd_pos : 0 < d := setGcd_pos_of_pos hX0 hpos
+  have hd_ne_one : d ≠ 1 := by
+    rwa [isAperiodicJump_iff] at hnot
+  have hd_ge_two : 2 ≤ d := by omega
+  have hodd_zero (k : ℕ) : renewalProb P X (k * d + 1) = 0 := by
+    refine renewalProb_eq_zero_of_not_dvd hid (fun _ hj ↦ setGcd_dvd_of_pos_jumpProb hj)
+      fun hdvd ↦ ?_
+    have hd1 : d ∣ 1 := (Nat.dvd_add_right (dvd_mul_left d k)).1 hdvd
+    have hle : d ≤ 1 := Nat.le_of_dvd one_pos hd1
+    omega
+  have hlim_even := tendsto_renewalProb_mul_setGcd hindep hid hpos
   have hlim_odd : Tendsto (fun k : ℕ ↦ renewalProb P X (k * d + 1)) atTop (𝓝 0) :=
     tendsto_const_nhds.congr' (Eventually.of_forall fun k ↦ (hodd_zero k).symm)
   have ht_mul : Tendsto (fun k : ℕ ↦ k * d) atTop atTop :=
@@ -276,6 +313,37 @@ theorem erdos_feller_pollard_iff_isAperiodicJump_of_finiteMean (hindep : iIndepF
   have hprod_pos : 0 < (d : ℝ) * ((jumpMeanENN P X)⁻¹).toReal := mul_pos hd_real hinv_pos
   linarith
 
+/-- Sharp global characterization of convergence for arbitrary positive integer jump distributions:
+`renewalProb P X` has a finite limit if and only if either the mean is infinite or the jump
+distribution is aperiodic. -/
+theorem exists_tendsto_renewalProb_iff (hindep : iIndepFun X P)
+    (hid : ∀ n, IdentDistrib (X n) (X 0) P P) (hpos : P {ω | X 0 ω = 0} = 0) :
+    (∃ L : ℝ, Tendsto (renewalProb P X) atTop (𝓝 L)) ↔
+      (jumpMeanENN P X = ⊤ ∨ IsAperiodicJump P X) := by
+  constructor
+  · intro hex
+    by_cases hinf : jumpMeanENN P X = ⊤
+    · exact Or.inl hinf
+    · exact Or.inr
+        ((erdos_feller_pollard_iff_isAperiodicJump_of_finiteMean hindep hid hpos hinf).1 hex)
+  · rintro (hinf | haper)
+    · exact ⟨0, erdos_feller_pollard_infinite_mean hindep hid hpos hinf⟩
+    · exact ⟨_, erdos_feller_pollard_repaired hindep hid hpos haper⟩
+
+/-- Sharp global characterization of convergence to `((jumpMeanENN P X)⁻¹).toReal` for arbitrary
+positive integer jump distributions. -/
+theorem erdos_feller_pollard_iff (hindep : iIndepFun X P)
+    (hid : ∀ n, IdentDistrib (X n) (X 0) P P) (hpos : P {ω | X 0 ω = 0} = 0) :
+    Tendsto (renewalProb P X) atTop (𝓝 ((jumpMeanENN P X)⁻¹).toReal) ↔
+      (jumpMeanENN P X = ⊤ ∨ IsAperiodicJump P X) := by
+  constructor
+  · intro hlim
+    exact (exists_tendsto_renewalProb_iff hindep hid hpos).1 ⟨_, hlim⟩
+  · rintro (hinf | haper)
+    · rw [hinf, ENNReal.inv_top, ENNReal.toReal_zero]
+      exact erdos_feller_pollard_infinite_mean hindep hid hpos hinf
+    · exact erdos_feller_pollard_repaired hindep hid hpos haper
+
 end ErdosFellerPollard
 
 section GeneratingFunctions
@@ -283,6 +351,7 @@ section GeneratingFunctions
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : ℕ → Ω → ℕ}
 
 /-- The discrete generating function `F(s) = ∑' n, fₙ sⁿ` of the single-jump probabilities. -/
+@[nolint defsWithUnderscore]
 def jumpDGF (P : Measure Ω) (X : ℕ → Ω → ℕ) (s : ℝ) : ℝ :=
   ∑' n : ℕ, jumpProb P X n * s ^ n
 
@@ -333,6 +402,7 @@ theorem jumpDGF_eq_pgf [IsFiniteMeasure P] (hX0 : AEMeasurable (X 0) P) {s : ℝ
   rfl
 
 /-- The discrete generating function `U(s) = ∑' n, uₙ sⁿ` of the renewal probabilities. -/
+@[nolint defsWithUnderscore]
 def renewalDGF (P : Measure Ω) (X : ℕ → Ω → ℕ) (s : ℝ) : ℝ :=
   ∑' n : ℕ, renewalProb P X n * s ^ n
 
@@ -365,6 +435,7 @@ theorem summable_renewalDGF_of_abs_lt_one [IsFiniteMeasure P] (X : ℕ → Ω �
   (summable_norm_renewalDGF_of_abs_lt_one X hs).of_norm
 
 /-- Formal power series `∑ fₙ Xⁿ` of the single-jump probabilities. -/
+@[nolint defsWithUnderscore]
 def jumpPowerSeries (P : Measure Ω) (X : ℕ → Ω → ℕ) : PowerSeries ℝ :=
   PowerSeries.mk (jumpProb P X)
 
@@ -378,6 +449,7 @@ theorem jumpPowerSeries_coeff (P : Measure Ω) (X : ℕ → Ω → ℕ) (n : ℕ
   rw [jumpPowerSeries_def, PowerSeries.coeff_mk]
 
 /-- Formal power series `∑ uₙ Xⁿ` of the renewal probabilities. -/
+@[nolint defsWithUnderscore]
 def renewalPowerSeries (P : Measure Ω) (X : ℕ → Ω → ℕ) : PowerSeries ℝ :=
   PowerSeries.mk (renewalProb P X)
 
@@ -552,6 +624,7 @@ theorem renewalDGF_eq_one_div_one_sub_jumpDGF (hindep : iIndepFun X P)
 
 /-- Polynomial `1 - ∑ j ∈ Finset.Icc 1 S, fⱼ Xʲ` representing `1 - F(s)` under bounded jump
 support `S`. -/
+@[nolint defsWithUnderscore]
 def oneSubJumpPoly (P : Measure Ω) (X : ℕ → Ω → ℕ) (S : ℕ) : Polynomial ℝ :=
   1 - ∑ j ∈ Finset.Icc 1 S, Polynomial.C (jumpProb P X j) * Polynomial.X ^ j
 

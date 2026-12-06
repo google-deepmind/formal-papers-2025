@@ -27,18 +27,21 @@ only standard Lean axioms.
 Corresponds to the implicative orthomodular lattice examples in
 `Implicative-ortholattices_as_orthogonality_spaces.tex`:
 
-- `\label{dioml-60-10}`: `Ex10`, `ex10Imp`, `Ex10.instImplicativeOrthomodularLattice`,
-  `ex10CapExpected`, `ex10_cap_table`.
-- `\label{cioml-60-70}`: `ex10_comm_a_f_not_ortho`, `ex10_cap_a_e`, `ex10SasakiAEExpected`,
-  `ex10_sasakiProj_a_e_table`, `ex10_sasakiProj_a_e_comm`, `ex10_sasakiProj_a_e_comp_eq`.
-- `\label{ssioml-90}`: `ExMO2`, `exMO2Imp`, `ExMO2.instImplicativeOrthomodularLattice`,
-  `exMO2CapExpected`, `exMO2_cap_table`, `exMO2SasakiExpected`, `exMO2_sasakiProj_table`,
-  `exMO2_sasakiProjSet_eq`, `exMO2_isFullSasakiProjSet`.
-- `\label{cioml-100}`(e)–(f), `\label{cioml-130-10}` (erratum witness):
-  `not_cioml100_literal_symm_exMO2`.
-- `\label{sasm-40}`: `ExMO2Alt`, `exMO2AltImp`, `ExMO2Alt.instImplicativeOrthomodularLattice`,
-  `exMO2AltCapExpected`, `exMO2Alt_cap_table`, `exMO2EquivAlt`, `altA`, `altB`, `altC`, `altD`,
-  `altOne`, `exMO2Alt_perpSingleton_a`, `exMO2Alt_perpSingleton_b`, `exMO2Alt_perpSingleton_c`,
+- Example 2.23 (`Implicative-ortholattices_as_orthogonality_spaces.tex:618`): `Ex10`, `ex10Imp`,
+  `Ex10.instImplicativeOrthomodularLattice`, `ex10CapExpected`, `ex10_cap_table`.
+- Example 4.18 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1233`):
+  `ex10_comm_a_f_not_ortho`, `ex10_cap_a_e`, `ex10SasakiAEExpected`, `ex10_sasakiProj_a_e_table`,
+  `ex10_sasakiProj_a_e_comm`, `ex10_sasakiProj_a_e_comp_eq`.
+- Example 6.11 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1693`): `ExMO2`,
+  `exMO2Imp`, `ExMO2.instImplicativeOrthomodularLattice`, `exMO2CapExpected`, `exMO2_cap_table`,
+  `exMO2SasakiExpected`, `exMO2_sasakiProj_table`, `exMO2_sasakiProjSet_eq`,
+  `exMO2_isFullSasakiProjSet`.
+- Theorem 5.6(e)–(f) (`Implicative-ortholattices_as_orthogonality_spaces.tex:1329-1330`) and
+  Corollary 5.13 (`:1423-1426`) counterexample witness: `not_cioml100_literal_symm_exMO2`.
+- Example 7.12 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1993`): `ExMO2Alt`,
+  `exMO2AltImp`, `ExMO2Alt.instImplicativeOrthomodularLattice`, `exMO2AltCapExpected`,
+  `exMO2Alt_cap_table`, `exMO2EquivAlt`, `altA`, `altB`, `altC`, `altD`, `altOne`,
+  `exMO2Alt_perpSingleton_a`, `exMO2Alt_perpSingleton_b`, `exMO2Alt_perpSingleton_c`,
   `exMO2Alt_perpSingleton_d`, `exMO2Alt_perpSingleton_one`, `altClA`, `altClB`, `altClC`,
   `altClD`, `exMO2Alt_orthoclosed_eq_six`, `sasakiMapAltBot`, `sasakiMapAltA`, `sasakiMapAltB`,
   `sasakiMapAltC`, `sasakiMapAltD`, `sasakiMapAltTop`, `exMO2Alt_isSasakiSpace`,
@@ -46,8 +49,9 @@ Corresponds to the implicative orthomodular lattice examples in
 
 ## Formalization Notes
 
-In `arXiv:2503.01848v1`, Theorem `\label{cioml-100}` parts (e)–(f) and Corollary
-`\label{cioml-130-10}` state $x \mathrel{\mathcal{C}} y = y \mathrel{\mathcal{C}} x$ and
+In `arXiv:2503.01848v1`, Theorem 5.6(e)–(f)
+(`Implicative-ortholattices_as_orthogonality_spaces.tex:1329-1330`) and Corollary 5.13
+(`:1423-1426`) state $x \mathrel{\mathcal{C}} y = y \mathrel{\mathcal{C}} x$ and
 $x \mathrel{\mathcal{D}} y = y \mathrel{\mathcal{D}} x$ as conditions equivalent to an
 implicative orthomodular lattice being an implicative Boolean algebra. Under the literal
 equivalence reading $\iff$, `not_cioml100_literal_symm_exMO2` proves that both symmetry laws hold
@@ -227,7 +231,7 @@ theorem ex10_sasakiProj_a_e_comp_eq :
     sasakiProj Ex10.a ∘ sasakiProj Ex10.e = sasakiProj Ex10.e ∘ sasakiProj Ex10.a :=
   funext fun x ↦ (ex10_sasakiProj_a_e_comm x).1
 
-/-! ### Six-element modular ortholattice `ExMO2` and erratum counterexample -/
+/-! ### Six-element modular ortholattice `ExMO2` and counterexample witness -/
 
 /-- Underlying six-element carrier $\{0, a, b, c, d, 1\}$ of the modular implicative orthomodular
 lattice `ExMO2` with $a^* = b$ and $c^* = d$. -/
@@ -766,6 +770,23 @@ theorem exMO2Alt_isSasakiSpace : IsSasakiSpace (Nonzero ExMO2Alt) := by
 /-- The associated orthogonality space $(\mathrm{ExMO2Alt})'$ is a Dacey space. -/
 theorem exMO2Alt_isDaceySpace : IsDaceySpace (Nonzero ExMO2Alt) :=
   isDaceySpace_of_isSasakiSpace exMO2Alt_isSasakiSpace
+
+attribute [nolint defsWithUnderscore]
+  instDecidableEqEx10 instReprEx10 instReprEx10.repr ex10Imp Ex10.instFintype Ex10.instOne
+  Ex10.instZero Ex10.instLE Ex10.instDecidableLE Ex10.instBEAlgebra Ex10.instBoundedBEAlgebra
+  Ex10.instInvolutiveBEAlgebra Ex10.instImplicativeBEAlgebra Ex10.instImplicativeOrtholattice
+  Ex10.instImplicativeOrthomodularLattice ex10CapExpected ex10SasakiAEExpected
+  instDecidableEqExMO2 instReprExMO2 instReprExMO2.repr exMO2Imp ExMO2.instFintype ExMO2.instOne
+  ExMO2.instZero ExMO2.instLE ExMO2.instDecidableLE ExMO2.instBEAlgebra ExMO2.instBoundedBEAlgebra
+  ExMO2.instInvolutiveBEAlgebra ExMO2.instImplicativeBEAlgebra ExMO2.instImplicativeOrtholattice
+  ExMO2.instImplicativeOrthomodularLattice exMO2CapExpected exMO2SasakiExpected
+  instDecidableEqExMO2Alt instReprExMO2Alt instReprExMO2Alt.repr exMO2AltImp ExMO2Alt.instFintype
+  ExMO2Alt.instOne ExMO2Alt.instZero ExMO2Alt.instLE ExMO2Alt.instDecidableLE
+  ExMO2Alt.instBEAlgebra ExMO2Alt.instBoundedBEAlgebra ExMO2Alt.instInvolutiveBEAlgebra
+  ExMO2Alt.instImplicativeBEAlgebra ExMO2Alt.instImplicativeOrtholattice
+  ExMO2Alt.instImplicativeOrthomodularLattice exMO2AltCapExpected exMO2EquivAlt altA altB altC
+  altD altOne altClA altClB altClC altClD sasakiMapAltBot sasakiMapAltA sasakiMapAltB
+  sasakiMapAltC sasakiMapAltD sasakiMapAltTop
 
 end Papers.arxiv_2503_01848
 

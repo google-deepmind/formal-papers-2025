@@ -24,21 +24,21 @@ Lean 4 formalization of the mathematical theory in `arXiv:2509.25584v1` under st
 - **Empirical evaluation boundary & formalization conventions**:
   - Empirical VLM evaluations on LLaVA, DeepSeek-VL, and Qwen-2.5-VL across VQA/captioning benchmarks, spectral-norm scatter plots, and dataset protocols (Sections 4.2–4.3 and Appendices A.4, B–E) report experimental measurements rather than mathematical claims.
   - In the Late Entry (Theorem 6) and Early Exit (Lemma 5) error bounds, `LayerSkipping.lean` provides general truncated geometric-sum bounds (`lateEntry_error_le_sum`, `earlyExit_error_le_sum`) valid for all Lipschitz constants `lam`, unit-ratio specializations (`lam = 1`), and closed-form quotient bounds under the non-degeneracy guard `lam ≠ 1`. Standard measurability, integrability, and positive ball-measure hypotheses used implicitly in continuous/discrete information-theoretic manipulations are stated explicitly on Lean's measure-theoretic and Hilbert-space carriers.
-  - Two boundary conditions in compiled theorem statements are documented with compiling counterexamples under `## Formalization Notes` below.
+  - Three boundary and totalization conditions in compiled theorem statements are documented under `## Formalization Notes` below.
 
 ## Formalization Notes
 
-This section records two boundary conditions in compiled statements of Max Hartman, Vidhata Jayaraman, Moulik Choraria, Akhil Bhimaraju, and Lav R. Varshney, *"Skip-It? Theoretical Conditions for Layer Skipping in Vision-Language Models"* (`arXiv:2509.25584v1`, `example_paper.tex`), together with their formalized repairs and compiling counterexamples in `Papers.arxiv_2509_25584`.
+This section records three boundary and totalization conditions in compiled statements of Max Hartman, Vidhata Jayaraman, Moulik Choraria, Akhil Bhimaraju, and Lav R. Varshney, *"Skip-It? Theoretical Conditions for Layer Skipping in Vision-Language Models"* (`arXiv:2509.25584v1`, `example_paper.tex`), together with their formalized repairs and compiling counterexamples in `Papers.arxiv_2509_25584`.
 
 ### 1. Upper threshold condition `t < 1` in Proposition 1
 
 - **Compiled location**: Section 3.4, Proposition 1 (`example_paper.tex`, lines 225–228) and Appendix A.2 (`example_paper.tex`, lines 674–686) in `arXiv:2509.25584v1`.
 - **Statement discrepancy**: Proposition 1 states that for any symmetric function $\rho : \mathcal{X} \times \mathcal{X} \to \mathbb{R}$ with $0 \le \rho \le 1$,
   $$\mathbb{P}[\rho(X, Y) > t] < \frac{\epsilon - t}{1 - t} \implies \mathbb{E}[\rho(X, Y)] < \epsilon,$$
-  without restricting $t$ to $[0, 1)$. In the proof (`example_paper.tex`, lines 680–684), the integral $\int_0^1 \mathbb{P}[D > s]\,\mathrm{d}s$ is split at $t \in [0, 1]$ and the strict inequality $\mathbb{P}[D > t] < (\epsilon - t)/(1 - t)$ is multiplied by $1 - t$, which preserves $<$ only when $1 - t > 0$ (i.e., $t < 1$). Even when $1 - t \neq 0$, for $t > 1$ (for example $t = 2$ and $\epsilon = 1/2$), the right-hand side is $(\epsilon - t)/(1 - t) = 3/2 > 0$, while $0 \le \rho \le 1$ forces $\mathbb{P}[\rho(X, Y) > 2] = 0 < 3/2$ even when $\mathbb{E}[\rho(X, Y)] = 1 \ge \epsilon$.
+  without restricting $t < 1$. In the proof (`example_paper.tex`, lines 680–684), the integral $\int_0^1 \mathbb{P}[D > s]\,\mathrm{d}s$ is split at $t \in [0, 1]$ and the strict inequality $\mathbb{P}[D > t] < (\epsilon - t)/(1 - t)$ is multiplied by $1 - t$, which preserves $<$ only when $1 - t > 0$ (i.e., $t < 1$). Even when $1 - t \neq 0$, for $t > 1$ (for example $t = 2$ and $\epsilon = 1/2$), the right-hand side is $(\epsilon - t)/(1 - t) = 3/2 > 0$, while $0 \le \rho \le 1$ forces $\mathbb{P}[\rho(X, Y) > 2] = 0 < 3/2$ even when $\mathbb{E}[\rho(X, Y)] = 1 \ge \epsilon$.
 - **Counterexample & formalized repair**:
   - Counterexample on unit-norm vectors in `EuclideanSpace ℝ (Fin 2)` using normalized cosine distance $\rho = \frac{1}{2}\mathrm{cosineDist} \in [0, 1]$, $t = 2$, and $\epsilon = 1/2$: `Papers.arxiv_2509_25584.prop_probgeo_counterexample_of_gt_one` in [`ProximalAndCosine.lean`](Papers/arxiv_2509_25584/ProximalAndCosine.lean).
-  - Repaired statements with $0 \le t$ and $t < 1$: `Papers.arxiv_2509_25584.integral_lt_of_prob_gt_lt`, `Papers.arxiv_2509_25584.isGeometricRedundant_of_prob_gt_lt`, and `Papers.arxiv_2509_25584.isGeometricRedundant_of_isProximalRedundant` in [`ProximalAndCosine.lean`](Papers/arxiv_2509_25584/ProximalAndCosine.lean).
+  - Repaired statements with $t < 1$: `Papers.arxiv_2509_25584.integral_lt_of_prob_gt_lt`, `Papers.arxiv_2509_25584.isGeometricRedundant_of_prob_gt_lt`, and `Papers.arxiv_2509_25584.isGeometricRedundant_of_isProximalRedundant` in [`ProximalAndCosine.lean`](Papers/arxiv_2509_25584/ProximalAndCosine.lean).
 
 ### 2. Non-strict `≤` vs. strict `<` when Lipschitz constants (and estimator errors) vanish in Theorems 1 and 2
 
@@ -52,11 +52,16 @@ This section records two boundary conditions in compiled statements of Max Hartm
   - Counterexamples on unit-norm vectors in `EuclideanSpace ℝ (Fin 2)` with $\epsilon = 1 > 0$: `Papers.arxiv_2509_25584.thm_copying_strict_counterexample_of_zero_lip` and `Papers.arxiv_2509_25584.thm_empcopy_strict_counterexample_of_zero_err_and_lip` in [`ProximalAndCosine.lean`](Papers/arxiv_2509_25584/ProximalAndCosine.lean).
   - Unconditional non-strict bounds ($\le$, matching `example_paper.tex` lines 721 and 740) and strict bounds ($<$ under $0 < \alpha^2 + \beta^2$, resp. $0 < \eta_\ell + \eta_{\ell-1} + \alpha^2 + \beta^2$): `Papers.arxiv_2509_25584.functionalRedundant_le_of_geometricRedundant`, `Papers.arxiv_2509_25584.functionalRedundant_of_geometricRedundant`, `Papers.arxiv_2509_25584.empiricalFunctionalRedundant_le_of_geometricRedundant`, and `Papers.arxiv_2509_25584.empiricalFunctionalRedundant_lt_of_geometricRedundant` in [`FunctionalRedundancy.lean`](Papers/arxiv_2509_25584/FunctionalRedundancy.lean).
 
+### 3. Removable singularity `λ = 1` in Theorem 6 and Lemma 5
+
+- **Compiled location**: Appendix A.2, Theorem 6 (`example_paper.tex`, lines 856–870; proof lines 872–897) and Lemma 5 (`example_paper.tex`, lines 899–904; proof lines 905–937) in `arXiv:2509.25584v1`.
+- **Statement note**: Theorem 6 and Lemma 5 write closed-form geometric-series quotients $(\lambda^L - 1)/(\lambda - 1)$ and $(\lambda^{n-L-1} - 1)/(\lambda - 1)$ without explicitly excluding the removable singularity $\lambda = 1$ (which evaluates to $0$ under Lean's division-by-zero totalization).
+- **Formalized statements**: [`LayerSkipping.lean`](Papers/arxiv_2509_25584/LayerSkipping.lean) proves the unguarded truncated geometric-sum bounds valid for all $\lambda \ge 0$ (`Papers.arxiv_2509_25584.lateEntry_error_le_sum`, `Papers.arxiv_2509_25584.earlyExit_error_le_sum`), the exact $\lambda = 1$ specializations (`Papers.arxiv_2509_25584.lateEntry_error_le_of_one`, `Papers.arxiv_2509_25584.earlyExit_error_le_of_one`), and the closed-form quotient bounds guarded by `lam ≠ 1` (`Papers.arxiv_2509_25584.lateEntry_error_le_of_ne_one`, `Papers.arxiv_2509_25584.earlyExit_error_le_of_ne_one`).
+
 ## Module Map
 
 | Module | Contents |
 | :--- | :--- |
-| [`Papers/arxiv_2509_25584.lean`](Papers/arxiv_2509_25584/) | Top-level umbrella re-exporting all modules in `Papers.arxiv_2509_25584`. |
 | [`Definitions.lean`](Papers/arxiv_2509_25584/Definitions.lean) | `cosineDist`, `IsGeometricRedundant`, `IsProximalRedundant`, `IsFunctionalRedundant`, `IsInformationalRedundant`, `VlmLayer`, Late Entry / Early Exit trajectories, empirical metrics (`avgAdjCosineDist`, `proximalProb`, `visualAttentionRatio`), `findLateEntryLayer` / `findEarlyExitLayer`, `PidDecomposition`, and `brojaUni`. |
 | [`ProximalAndCosine.lean`](Papers/arxiv_2509_25584/ProximalAndCosine.lean) | Metric/Hilbert norm lemmas (Lemmas 1–3), proximal-to-geometric redundancy (Proposition 1), and boundary counterexamples for `## Formalization Notes`. |
 | [`FunctionalRedundancy.lean`](Papers/arxiv_2509_25584/FunctionalRedundancy.lean) | Hilbert-space MMSE projection optimality of `MeasureTheory.condExp`, optimal and empirical geometric-to-functional redundancy bounds (Theorems 1 and 2), and unit-sphere non-vacuity witness. |

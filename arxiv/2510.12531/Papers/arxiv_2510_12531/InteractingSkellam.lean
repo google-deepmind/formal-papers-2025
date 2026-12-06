@@ -13,7 +13,6 @@ module
 
 public import Papers.arxiv_2510_12531.SkellamProcesses
 
-import all Papers.arxiv_2510_12531.SkellamProcesses
 import Mathlib.MeasureTheory.Constructions.Pi
 import TauCeti.Probability.Independence.Process.HasIndepIncrements
 
@@ -236,8 +235,9 @@ lemma hasIndepIncrements_interactingSkellam_centered
     (hproc : IsInteractingSkellamProcess P N₁ N₂ n₁ n₂
       lam₁ lam₂ mu₁ mu₂ delta₁ delta₂ eta₁₂ eta₂₁) :
     HasIndepIncrements (fun t : ℝ≥0 ↦ fun ω ↦ (N₁ t ω - n₁, N₂ t ω - n₂)) P := by
+  rcases (isInteractingSkellamProcess_iff ..).mp hproc with ⟨_, _, _, hind, _⟩
   intro k grid hmono
-  refine (hproc.2.2.2.1 k grid hmono).congr fun i ↦ Eventually.of_forall fun ω ↦ ?_
+  refine (hind k grid hmono).congr fun i ↦ Eventually.of_forall fun ω ↦ ?_
   ext <;> dsimp <;> ring
 
 private lemma indepFun_eval_sub
@@ -246,13 +246,14 @@ private lemma indepFun_eval_sub
     {s τ : ℝ} (hs : 0 ≤ s) (hsτ : s ≤ τ) :
     IndepFun (fun ω ↦ (N₁ s ω, N₂ s ω))
       (fun ω ↦ (N₁ τ ω - N₁ s ω, N₂ τ ω - N₂ s ω)) P := by
+  rcases (isInteractingSkellamProcess_iff ..).mp hproc with ⟨_, hm, h0, _⟩
   let s_nn : ℝ≥0 := ⟨s, hs⟩
   let τ_nn : ℝ≥0 := ⟨τ, hs.trans hsτ⟩
   let I : Finset ℝ≥0 := {s_nn}
   have hmX : ∀ u : ℝ≥0, Measurable (fun ω ↦ (N₁ u ω - n₁, N₂ u ω - n₂)) := fun u ↦
-    (((hproc.2.1 u.2).1.sub measurable_const).prodMk ((hproc.2.1 u.2).2.sub measurable_const))
+    (((hm u.2).1.sub measurable_const).prodMk ((hm u.2).2.sub measurable_const))
   have h0X : ∀ᵐ ω ∂P, (N₁ (0 : ℝ≥0) ω - n₁, N₂ (0 : ℝ≥0) ω - n₂) = 0 := by
-    filter_upwards [hproc.2.2.1] with ω ⟨h1, h2⟩; change (N₁ 0 ω - n₁, N₂ 0 ω - n₂) = (0, 0)
+    filter_upwards [h0] with ω ⟨h1, h2⟩; change (N₁ 0 ω - n₁, N₂ 0 ω - n₂) = (0, 0)
     rw [h1, h2, sub_self, sub_self]
   have hind := (hasIndepIncrements_interactingSkellam_centered hproc).indepFun_finset_sub hmX h0X I
     (by simp [I]) (show s_nn ≤ τ_nn from hsτ)
@@ -283,7 +284,8 @@ private lemma integral_inc_split {E : Type*} [NormedAddCommGroup E] [NormedSpace
         ∫ ω in {ω | (N₁ (t + δ) ω - N₁ t ω, N₂ (t + δ) ω - N₂ t ω) ≠ (0, 0) ∧
           ∀ j : Fin 8, (N₁ (t + δ) ω - N₁ t ω, N₂ (t + δ) ω - N₂ t ω) ≠ interactingSkellamStep j},
           f ω ∂P := by
-  have hm_t := hproc.2.1 ht; have hm_td := hproc.2.1 (by linarith : 0 ≤ t + δ)
+  rcases (isInteractingSkellamProcess_iff ..).mp hproc with ⟨_, hm, _⟩
+  have hm_t := hm ht; have hm_td := hm (by linarith : 0 ≤ t + δ)
   let D : Ω → ℤ × ℤ := fun ω ↦ (N₁ (t + δ) ω - N₁ t ω, N₂ (t + δ) ω - N₂ t ω)
   have hmD : Measurable D := (hm_td.1.sub hm_t.1).prodMk (hm_td.2.sub hm_t.2)
   let A0 : Set Ω := {ω | N₁ (t + δ) ω = N₁ t ω ∧ N₂ (t + δ) ω = N₂ t ω}

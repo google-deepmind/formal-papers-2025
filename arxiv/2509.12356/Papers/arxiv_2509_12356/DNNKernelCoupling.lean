@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -43,12 +43,12 @@ integral transform (PIT), Demirkaya Lemma 12 (`lem:dem12`), and Demirkaya Lemma 
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Supp_TDNN_KernelResults.tex`):
+From `arXiv:2509.12356` (`Parts/Supp_TDNN_KernelResults.tex`):
 
-- `\label{lem:dem12}`: `ae_dnnSelector_mul_eq_zero`, `ae_sum_dnnSelector_eq_one`,
+- Lemma 6: `ae_dnnSelector_mul_eq_zero`, `ae_sum_dnnSelector_eq_one`,
   `integral_dnnSelector_eq_inv`, `integral_mul_dnnSelector_eq_profile`,
   `condExp_dnnSelector_ae_eq_profile`, `condExp_dnnSelector_ae_eq_profile_pair`.
-- `\label{lem:dem13}`: `tendsto_integral_mul_nat_mul_dnnSelectorProfile`,
+- Lemma 7: `tendsto_integral_mul_nat_mul_dnnSelectorProfile`,
   `tendsto_integral_mul_dnnSelector_of_tendsto`.
 -/
 
@@ -734,7 +734,7 @@ private lemma abs_integral_mul_dnnSelectorProfile_sub_le
     (hM : IsNprModel φ f μ σSq P_XY) {x : EuclideanSpace ℝ (Fin k)} {δ ε : ℝ}
     (hε_nonneg : 0 ≤ ε)
     {h : EuclideanSpace ℝ (Fin k) → ℝ} (hh_int : Integrable h φ)
-    (hδ : ∀ ⦃u⦄, dist u x < δ → |h u - h x| ≤ ε)
+    (hδ : ∀ ⦃u⦄, u ∈ Measure.support φ → dist u x < δ → |h u - h x| ≤ ε)
     {n : ℕ} (hn : 1 ≤ n) :
     |∫ u, h u * ((n : ℝ) * dnnSelectorProfile φ n x u) ∂φ - h x| ≤
       ε + (n : ℝ) * (1 - φ.real (Metric.ball x δ)) ^ (n - 1) * ∫ u, |h u - h x| ∂φ := by
@@ -755,12 +755,12 @@ private lemma abs_integral_mul_dnnSelectorProfile_sub_le
   let w : EuclideanSpace ℝ (Fin k) → ℝ := fun u ↦ (n : ℝ) * dnnSelectorProfile φ n x u
   have hw_nonneg : ∀ u, 0 ≤ w u := fun u ↦
     mul_nonneg (Nat.cast_nonneg n) (dnnSelectorProfile_nonneg_le_one φ n x u).1
-  have hpoint : ∀ u, |(h u - h x) * w u| ≤
+  have hpoint : ∀ᵐ u ∂φ, |(h u - h x) * w u| ≤
       ε * w u + (n : ℝ) * (1 - p₀) ^ (n - 1) * |h u - h x| := by
-    intro u
+    filter_upwards [Measure.support_mem_ae (μ := φ)] with u hu_supp
     rw [abs_mul, abs_of_nonneg (hw_nonneg u)]
     by_cases hu : dist u x < δ
-    · have h1 := mul_le_mul_of_nonneg_right (hδ hu) (hw_nonneg u)
+    · have h1 := mul_le_mul_of_nonneg_right (hδ hu_supp hu) (hw_nonneg u)
       have h2 : 0 ≤ (n : ℝ) * (1 - p₀) ^ (n - 1) * |h u - h x| :=
         mul_nonneg (mul_nonneg (Nat.cast_nonneg n) (pow_nonneg hr_nonneg _)) (abs_nonneg _)
       linarith
@@ -788,7 +788,7 @@ private lemma abs_integral_mul_dnnSelectorProfile_sub_le
   calc |∫ u, (h u - h x) * w u ∂φ|
       ≤ ∫ u, |(h u - h x) * w u| ∂φ := abs_integral_le_integral_abs
     _ ≤ ∫ u, (ε * w u + (n : ℝ) * (1 - p₀) ^ (n - 1) * |h u - h x|) ∂φ :=
-        integral_mono hint_diff.abs (hw_int.add htail_int) hpoint
+        integral_mono_ae hint_diff.abs (hw_int.add htail_int) hpoint
     _ = ε * ∫ u, w u ∂φ + (n : ℝ) * (1 - p₀) ^ (n - 1) * ∫ u, |h u - h x| ∂φ := by
         rw [integral_add hw_int htail_int, integral_const_mul ε w,
           integral_const_mul ((n : ℝ) * (1 - p₀) ^ (n - 1)) (fun u ↦ |h u - h x|)]
@@ -797,13 +797,14 @@ private lemma abs_integral_mul_dnnSelectorProfile_sub_le
 
 theorem tendsto_integral_mul_nat_mul_dnnSelectorProfile (hM : IsNprModel φ f μ σSq P_XY)
     {x : EuclideanSpace ℝ (Fin k)} (hx : x ∈ Measure.support φ)
-    {g : EuclideanSpace ℝ (Fin k) → ℝ} (hg_int : Integrable g φ) (hg_cont : ContinuousAt g x) :
+    {g : EuclideanSpace ℝ (Fin k) → ℝ} (hg_int : Integrable g φ)
+    (hg_cont : ContinuousWithinAt g (Measure.support φ) x) :
     Tendsto (fun s : ℕ ↦ ∫ u, g u * ((s : ℝ) * dnnSelectorProfile φ s x u) ∂φ)
       atTop (𝓝 (g x)) := by
   have := hM.prob_φ
   rw [Metric.tendsto_atTop]
   intro ε hε
-  obtain ⟨δ, hδ_pos, hδ⟩ := Metric.continuousAt_iff.mp hg_cont (ε / 2) (half_pos hε)
+  obtain ⟨δ, hδ_pos, hδ⟩ := Metric.continuousWithinAt_iff.mp hg_cont (ε / 2) (half_pos hε)
   let p₀ : ℝ := φ.real (Metric.ball x δ)
   have hp₀_pos : 0 < p₀ := by
     dsimp only [p₀]; rw [measureReal_def]
@@ -824,7 +825,8 @@ theorem tendsto_integral_mul_nat_mul_dnnSelectorProfile (hM : IsNprModel φ f μ
     exact h0
   rw [Real.dist_eq]
   have hbd := abs_integral_mul_dnnSelectorProfile_sub_le hM (half_pos hε).le hg_int
-    (fun u hu ↦ by simpa [Real.dist_eq] using (hδ hu).le) (le_trans (le_max_left _ _) hs)
+    (fun u hu_supp hu_ball ↦ by simpa [Real.dist_eq] using (hδ hu_supp hu_ball).le)
+    (le_trans (le_max_left _ _) hs)
   linarith
 
 theorem tendsto_integral_mul_dnnSelector_of_tendsto (hM : IsNprModel φ f μ σSq P_XY)
@@ -836,7 +838,8 @@ theorem tendsto_integral_mul_dnnSelector_of_tendsto (hM : IsNprModel φ f μ σS
     (hZ_indep : ∀ n, iIndepFun (Z n) (P n))
     (hZ_law : ∀ n r, HasLaw (Z n r) P_XY (P n))
     (i : ∀ n, Fin (s n))
-    {g : EuclideanSpace ℝ (Fin k) → ℝ} (hg_int : Integrable g φ) (hg_cont : ContinuousAt g x) :
+    {g : EuclideanSpace ℝ (Fin k) → ℝ} (hg_int : Integrable g φ)
+    (hg_cont : ContinuousWithinAt g (Measure.support φ) x) :
     Tendsto (fun n ↦ ∫ ω, g (Z n (i n) ω).1 *
         ((s n : ℝ) * dnnSelector x (fun r ↦ Z n r ω) (i n)) ∂(P n))
       atTop (𝓝 (g x)) := by
@@ -865,7 +868,8 @@ theorem tendsto_integral_mul_condExp_dnnSelector_of_tendsto (hM : IsNprModel φ 
     (hZ_law : ∀ n r, HasLaw (Z n r) P_XY (P n))
     (i : ∀ n, Fin (s n))
     (hX_meas : ∀ n, Measurable (fun ω ↦ (Z n (i n) ω).1))
-    {g : EuclideanSpace ℝ (Fin k) → ℝ} (hg_int : Integrable g φ) (hg_cont : ContinuousAt g x) :
+    {g : EuclideanSpace ℝ (Fin k) → ℝ} (hg_int : Integrable g φ)
+    (hg_cont : ContinuousWithinAt g (Measure.support φ) x) :
     Tendsto (fun n ↦ ∫ ω, g (Z n (i n) ω).1 *
         ((s n : ℝ) * (P n)[fun ω' ↦ dnnSelector x (fun r ↦ Z n r ω') (i n) |
           MeasurableSpace.comap (fun ω' ↦ (Z n (i n) ω').1) inferInstance] ω) ∂(P n))
@@ -888,6 +892,5 @@ theorem tendsto_integral_mul_condExp_dnnSelector_of_tendsto (hM : IsNprModel φ 
   exact (hXi.integral_comp hgs_int.aestronglyMeasurable).symm
 
 end Dem13
-
 
 end Papers.arxiv_2509_12356

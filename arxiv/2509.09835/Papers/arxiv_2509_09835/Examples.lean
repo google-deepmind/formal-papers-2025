@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Gwee, Mihail Zervos, "A
-   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835,
-   https://arxiv.org/abs/2509.09835, DOI: https://doi.org/10.1137/24m166557x. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835v1,
+   https://arxiv.org/abs/2509.09835v1, DOI: https://doi.org/10.1137/24m166557x. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import TauCeti.Probability.Process.TimeAverage
 # Examples and Counterexamples for Admissibility and Assumption 2
 
 Lean 4 formalization of Examples 1–3 and Remark 1 in Section 2 of Gwee and Zervos,
-*A Risk-Sensitive Ergodic Singular Stochastic Control Problem* (`arXiv:2509.09835`),
+*A Risk-Sensitive Ergodic Singular Stochastic Control Problem* (`arXiv:2509.09835v1`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -57,8 +57,8 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `GweeZervos.tex` (`arXiv:2509.09835`):
-  - Section 2, Example 1 (`\label{ex:OU}`, L291–326): `assumption1_ou`, `ouMean`, `ouVar`,
+- `GweeZervos.tex` (`arXiv:2509.09835v1`):
+  - Section 2, Example 1 (L291–326): `assumption1_ou`, `ouMean`, `ouVar`,
     `isControlledState_ou_zero`, `ou_controlledState_indist`, `hasLaw_ou`, `mgf_ou_sub_mean_eq`,
     `mgf_abs_ou_le_symm`, `mgf_abs_ou_le`, `not_mgf_eq_paper_ou_formula`,
     `isAdmissibleControl_ou_zero`.
@@ -69,7 +69,7 @@ under standard Lean axioms.
     `alphaMinus_ex2_of_neg`, `alphaPlus_ex2_of_neg`, `betaMinus_ex2_of_nonneg`,
     `betaPlus_ex2_of_nonneg`, `betaMinus_ex2_of_neg`, `betaPlus_ex2_of_neg`,
     `ex2_beta_sign_typo_ne`, `ex2_beta_sign_typo_counterexample`.
-  - Section 2, Example 3 (`\label{ex:BM}`, L460–472): `HMinus_ex3`, `HPlus_ex3`,
+  - Section 2, Example 3 (L460–472): `HMinus_ex3`, `HPlus_ex3`,
     `assumption1_and_assumption2_ex3`, `alphaMinus_ex3`, `alphaPlus_ex3`, `betaMinus_ex3`,
     `betaPlus_ex3`, `alpha_beta_ex3`.
 
@@ -530,6 +530,7 @@ theorem assumption1_ou {γ σ₀ : ℝ} (hσ₀ : σ₀ ≠ 0) (μ : ℝ) :
 
 /-- Conditional mean $m_T = \mu + (x - \mu) e^{-\gamma T}$ of the uncontrolled
 Ornstein–Uhlenbeck process in Example 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def ouMean (γ μ x : ℝ) (T : ℝ≥0) : ℝ :=
   μ + (x - μ) * Real.exp (-γ * (T : ℝ))
 
@@ -549,6 +550,7 @@ theorem ouMean_eq_ornsteinUhlenbeckMean (γ μ x : ℝ) (T : ℝ≥0) :
 
 /-- Conditional variance $\Sigma_T^2 = \frac{\sigma_0^2}{2\gamma}(1 - e^{-2\gamma T})$ of the
 uncontrolled Ornstein–Uhlenbeck process in Example 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def ouVar (γ σ₀ : ℝ) (T : ℝ≥0) : ℝ≥0 :=
   Real.toNNReal ((σ₀ ^ 2 / (2 * γ)) * (1 - Real.exp (-2 * γ * (T : ℝ))))
 
@@ -658,7 +660,7 @@ theorem ou_controlledState_indist {Ω : Type*} {mΩ : MeasurableSpace Ω}
   exact congrFun hfun t
 
 /-- Exact marginal Gaussian distribution of the uncontrolled Ornstein–Uhlenbeck process in
-Example 1 (`\label{ex:OU}`, L300–308): for $\gamma > 0$ and $T \in \mathbb{R}_{\ge 0}$,
+Example 1 (L300–308): for $\gamma > 0$ and $T \in \mathbb{R}_{\ge 0}$,
 $\overline{X}_T \sim \mathcal{N}(m_T, \Sigma_T^2)$. -/
 theorem hasLaw_ou {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -689,8 +691,7 @@ theorem mgf_ou_sub_mean_eq {Ω : Type*} {mΩ : MeasurableSpace Ω}
   congr 1
   ring
 
-/-- Symmetry and triangle-inequality exponential moment steps from Example 1 (`\label{ex:OU}`,
-eq. (11), L312–315):
+/-- Symmetry and triangle-inequality exponential moment steps from Example 1 (L312–315):
 $\mathbb{E}[e^{p |\overline{X}_T|}] \le e^{p |m_T|} \mathbb{E}[e^{p |\overline{X}_T - m_T|}]$
 and $\mathbb{E}[e^{p |\overline{X}_T - m_T|}] \le 2 \mathbb{E}[e^{p (\overline{X}_T - m_T)}]$. -/
 theorem mgf_abs_ou_le_symm {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -762,7 +763,7 @@ theorem mgf_abs_ou_le_symm {Ω : Type*} {mΩ : MeasurableSpace Ω}
     exact hle.trans_eq (two_mul _).symm
 
 /-- Corrected exponential moment bound for the uncontrolled Ornstein–Uhlenbeck process in
-Example 1 (`\label{ex:OU}`, L312–317):
+Example 1 (L312–317):
 $\mathbb{E}[e^{p |\overline{X}_T|}] \le 2 \exp(p |m_T| + \frac{1}{2} p^2 \Sigma_T^2)$ for all
 $p \ge 0$. -/
 theorem mgf_abs_ou_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -824,7 +825,7 @@ theorem not_mgf_eq_paper_ou_formula {Ω : Type*} {mΩ : MeasurableSpace Ω}
     linarith
   exact ne_of_gt (mul_lt_mul_of_pos_right hcoef_lt hexp_pos)
 
-/-- Example 1 (`\label{ex:OU}`, L323–325): for $\gamma > 0$, the zero control $\xi = 0$ is
+/-- Example 1 (L323–325): for $\gamma > 0$, the zero control $\xi = 0$ is
 admissible (`IsAdmissibleControl`) for the Ornstein–Uhlenbeck dynamics
 $\mathrm{d}X_t = \gamma(\mu - X_t)\,\mathrm{d}t + \sigma_0\,\mathrm{d}W_t$. -/
 theorem isAdmissibleControl_ou_zero {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -1312,7 +1313,7 @@ end Example2
 
 section Example3
 
-/-- Exact expression for $H_-(x, \theta)$ in Example 3 (`\label{ex:BM}`, L466–469):
+/-- Exact expression for $H_-(x, \theta)$ in Example 3 (`GweeZervos.tex:466-469`):
 $H_-(x, \theta) = c x^2 + \frac{1}{2}\theta \sigma_0^2 K^2$. -/
 theorem HMinus_ex3 (σ₀ c K x θ : ℝ) :
     HMinus (fun _ ↦ (0 : ℝ)) (fun _ ↦ σ₀) (fun y ↦ c * y ^ 2) (fun _ ↦ K) x θ =
@@ -1320,7 +1321,7 @@ theorem HMinus_ex3 (σ₀ c K x θ : ℝ) :
   simp only [HMinus_apply, deriv_const', mul_zero, sub_zero, zero_mul]
   ring
 
-/-- Exact expression for $H_+(x, \theta)$ in Example 3 (`\label{ex:BM}`, L466–469):
+/-- Exact expression for $H_+(x, \theta)$ in Example 3 (`GweeZervos.tex:466-469`):
 $H_+(x, \theta) = c x^2 + \frac{1}{2}\theta \sigma_0^2 K^2$. -/
 theorem HPlus_ex3 (σ₀ c K x θ : ℝ) :
     HPlus (fun _ ↦ (0 : ℝ)) (fun _ ↦ σ₀) (fun y ↦ c * y ^ 2) (fun _ ↦ K) x θ =
@@ -1342,7 +1343,7 @@ private lemma isHPlusSplit_ex3 {c : ℝ} (hc : 0 < c) {K : ℝ} (hK : 0 < K)
     (isQuadSplit_of_nonneg hc (Δ := (1 / 2) * θ * σ₀ ^ 2 * K ^ 2) (by positivity) fun x ↦ ?_)
   rw [HPlus_ex3, sub_zero]
 
-/-- Example 3 (`\label{ex:BM}`, L470–471): for $\sigma_0 \ne 0$, $c > 0$, $K > 0$, Brownian
+/-- Example 3 (`GweeZervos.tex:470-471`): for $\sigma_0 \ne 0$, $c > 0$, $K > 0$, Brownian
 dynamics with $h(y) = c y^2$ and $k_+ = k_- = K$ jointly satisfy `Assumption1` and
 `Assumption2`. -/
 theorem assumption1_and_assumption2_ex3 {σ₀ c K : ℝ} (hσ₀ : σ₀ ≠ 0) (hc : 0 < c) (hK : 0 < K) :

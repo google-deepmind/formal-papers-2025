@@ -45,7 +45,7 @@ closed and compact inside $\mathrm{U}(2^n)$.
 - `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`):
   - Section 2.2(ii) (line 284): monotonicity of $M_{\mathrm{lin}}$ and $M_2$ over
     $\mathrm{STAB}$-preserving free operations.
-  - Section 4, Eq. (25) (`\label{eq:stab_power}`, lines 485–490): `nonStabilizingPower`.
+  - Section 4, Eq. (25) (lines 485–490): `nonStabilizingPower`.
 
 ## Formalization Notes
 
@@ -62,6 +62,7 @@ namespace Papers.arxiv_2501_19261
 /-- The **non-stabilizing power** of a unitary $U \in \mathrm{U}(2^n)$ (Section 4, Eq. 25):
 $\mathcal{M}(U) := \frac{1}{|\mathrm{STAB}|} \sum_{\rho \in \mathrm{STAB}}
 M_{\mathrm{lin}}(U \rho U^{\dagger})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonStabilizingPower {n : ℕ}
     (U : Matrix.unitaryGroup (QubitIdx n) ℂ) : ℝ :=
   ((finite_stabilizerStates n).toFinset.card : ℝ)⁻¹ *
@@ -167,6 +168,7 @@ private lemma hadamardTwo_conj_singlePauli (a : Fin 4) :
   · exact ⟨1, 1, Or.inl rfl, by rw [one_smul]; exact hadamardTwo_conj_Z⟩
 
 /-- Tensor product of Hadamard gates on the qubits marked by `P`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hadamardOn {n : ℕ} (P : Fin n → Bool) :
     Matrix.unitaryGroup (QubitIdx n) ℂ :=
   ⟨qubitTensorProd (fun i ↦ if P i then hadamardTwo else 1), by

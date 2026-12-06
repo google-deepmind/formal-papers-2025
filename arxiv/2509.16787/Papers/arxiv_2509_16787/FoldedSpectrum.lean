@@ -31,8 +31,8 @@ Matrices* (`arXiv:2509.16787v1`), proved under standard Lean axioms:
   telescoping eigenvalue perturbation bound.
 - Periodicity and unimodularity of the $q$-step Jacobi transfer matrix $M^{(q)}(z)$, together with
   the $2 \times 2$ $\mathrm{SL}(2, \mathbb{C})$ trace-power product factorization.
-- The folded Floquet polynomial and eigenvalue set identities `(3.6)` relating period $\ell q$ to
-  period $q$.
+- The folded Floquet polynomial and eigenvalue set identities (Theorem 3.2, line 537) relating
+  period $\ell q$ to period $q$.
 - Injectivity of the folded branches $(\theta + r)/\ell$ on $(0, 1/2)$ and the global non-crossing
   branch theorem equating $\lambda_{\ell q, k}(\theta)$ to a fixed branch
   $\lambda_{q, m}((\theta + r)/\ell)$ uniformly on $[0, 1/2]$.
@@ -44,7 +44,7 @@ Matrices* (`arXiv:2509.16787v1`), proved under standard Lean axioms:
 - `abs_floquetEigenvalue_sub_le_of_telescoping`, `eventually_abs_floquetEigenvalue_sub_le_gamma`:
   stepwise and asymptotic $\mathrm{EC}(\eta)$ eigenvalue distance estimates.
 - `floquetEigenvalue_folded_prod_eq`, `iUnion_floquetEigenvalue_mul_eq`: folded characteristic
-  polynomial factorization and Floquet spectrum set identity `(3.6)`.
+  polynomial factorization and Floquet spectrum set identity (line 537).
 - `foldedBranch_injOn_Ioo`, `exists_folded_branch_eq_on_Icc`: injectivity of folded branches on
   $(0, 1/2)$ and global non-crossing branch correspondence on $[0, 1/2]$.
 
@@ -54,9 +54,8 @@ Corresponds to `Ballistic_paper.tex` (`arXiv:2509.16787v1`):
 - Section 3:
   `gammaSeq`, `abs_floquetEigenvalue_sub_le_of_telescoping`,
   `eventually_abs_floquetEigenvalue_sub_le_gamma` under standard Lean axioms.
-- Section 3 (`(3.6)` and non-crossing branch correspondence in
-  `\label{theorem : estimate for bad sets}`): `floquetEigenvalue_folded_prod_eq`,
-  `iUnion_floquetEigenvalue_mul_eq`, `foldedBranch_injOn_Ioo`,
+- Section 3 (line 537 and non-crossing branch correspondence in Theorem 3.2):
+  `floquetEigenvalue_folded_prod_eq`, `iUnion_floquetEigenvalue_mul_eq`, `foldedBranch_injOn_Ioo`,
   `exists_folded_branch_eq_on_Icc` under standard Lean axioms.
 
 ## Formalization notes
@@ -78,6 +77,7 @@ namespace Papers.arxiv_2509_16787
 
 /-- Perturbation scale $\gamma_{n+1} = e^{-\eta q_n} / q_{n+1}^3$ for consecutive periodic
 approximants in Section 3. -/
+@[nolint defsWithUnderscore]
 def gammaSeq (η : ℝ) (q : ℕ → ℕ) (n : ℕ) : ℝ :=
   Real.exp (-η * (q n : ℝ)) / (q (n + 1) : ℝ) ^ 3
 

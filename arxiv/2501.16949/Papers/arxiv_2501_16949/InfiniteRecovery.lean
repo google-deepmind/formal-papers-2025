@@ -40,20 +40,19 @@ Ruchi and Lalit Kumar Vashisht, *Frames for source recovery from non-uniform dyn
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2501.16949v1`, Subsection 3.4
-`\label{Sec.V}`):
+From `main.tex` (`arXiv:2501.16949v1`, Subsection 3.4):
 
-- Theorem 3.19 (`\label{Th3.17}`, ll. 1301–1371):
+- Theorem 3.19 (ll. 1301–1371):
   `isStablyRecoverableInfinite_iff_exists_isHilbertFrame_adjoint` (strictly generalizes the paper
   statement by omitting the unused linearity hypothesis on `F` and positivity `0 < β`).
-- Theorem 3.21 (`\label{Th3.19}`, ll. 1412–1470): `IsStablyRecoverableLinearInfinite`,
+- Theorem 3.21 (ll. 1412–1470): `IsStablyRecoverableLinearInfinite`,
   `isStablyRecoverableInfinite_linearEvolution_iff`,
   `isStablyRecoverableLinearInfinite_iff_exists_isHilbertFrame`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` and `InfiniteExamples.lean` for the intermediate
-proof inequality at `main.tex:1464–1467` in Theorem 3.21 (`\label{Th3.19}`, repaired via
+proof inequality at `main.tex:1464–1467` in Theorem 3.21 (repaired via
 `isUnit_one_sub_of_spectralRadius_lt_one`).
 -/
 
@@ -201,7 +200,8 @@ lemma bddAbove_norm_nonuniformState {N r : ℕ} (h : IsNonuniformParam N r)
 /-- Doubly infinite data matrix `D(x0, xNeg2, w)` for the linear system `nonuniformState A x0
 xNeg2 w` when `spectralRadius ℂ A < 1`, packaged in `strongRowConvSubmodule (NonuniformIdx N r)`.
 -/
-@[expose] def nonuniformStateStrongData {N r : ℕ} (h : IsNonuniformParam N r)
+@[expose, nolint defsWithUnderscore]
+def nonuniformStateStrongData {N r : ℕ} (h : IsNonuniformParam N r)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     {A : H →L[ℂ] H} (hρ : spectralRadius ℂ A < 1) {g : NonuniformIdx N r → H} {β : ℝ}
     (hg : IsBesselFamily ℂ g β) (x0 xNeg2 w : H) :
@@ -247,7 +247,8 @@ theorem nonuniformStateStrongData_eq_linearEvolution {N r : ℕ} (h : IsNonunifo
 
 /-- Stable infinite-time source recovery for the linear non-uniform discrete dynamical system
 with `spectralRadius ℂ A < 1`. -/
-@[expose] def IsStablyRecoverableLinearInfinite {N r : ℕ} (h : IsNonuniformParam N r)
+@[expose, nolint defsWithUnderscore]
+def IsStablyRecoverableLinearInfinite {N r : ℕ} (h : IsNonuniformParam N r)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     {A : H →L[ℂ] H} (hρ : spectralRadius ℂ A < 1) (W : Submodule ℂ H)
     {g : NonuniformIdx N r → H} {β : ℝ} (hg : IsBesselFamily ℂ g β) : Prop :=

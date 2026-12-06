@@ -49,7 +49,7 @@ with Boas-Buck polynomials. All results are proved under standard Lean axioms.
   `szaszDurrmeyerOp_mono`, `tendstoUniformlyOn_szaszDurrmeyerOp`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_02243
 
@@ -61,7 +61,7 @@ open Filter MeasureTheory Set
 /-- Half-line admissibility predicate for the Szasz-Durrmeyer operators $\mathcal{B}_n^*$:
 `f` is `AEStronglyMeasurable` on `(0, ∞)` and satisfies `|f s| ≤ K * (1 + s ^ σ)` on `(0, ∞)`
 for some `0 ≤ σ` and `0 ≤ K`. -/
-def SzaszDurrmeyerAdmissible (f : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def SzaszDurrmeyerAdmissible (f : ℝ → ℝ) : Prop :=
   AEStronglyMeasurable f (Measure.restrict volume (Ioi 0)) ∧
     ∃ σ K : ℝ, 0 ≤ σ ∧ 0 ≤ K ∧ ∀ s ∈ Ioi (0 : ℝ), |f s| ≤ K * (1 + s ^ σ)
 

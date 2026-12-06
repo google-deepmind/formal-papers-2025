@@ -39,7 +39,7 @@ layer-peeling and subcube-lifting lemmas for Claus Kadelka,
   `Papers.«arxiv-2510.26556».ExtendedMonomialForm`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_26556
 
@@ -59,6 +59,8 @@ structure CanalizingLayer (n : ℕ) where
   /-- Normalization of `shift` outside `vars` for canonical uniqueness. -/
   support_shift : ∀ j, j ∉ vars → shift j = 0
 
+attribute [nolint defsWithUnderscore] CanalizingLayer.vars CanalizingLayer.shift
+
 @[ext]
 lemma CanalizingLayer.ext {n : ℕ} {L₁ L₂ : CanalizingLayer n}
     (hvars : L₁.vars = L₂.vars) (hshift : L₁.shift = L₂.shift) : L₁ = L₂ := by
@@ -68,13 +70,14 @@ lemma CanalizingLayer.ext {n : ℕ} {L₁ L₂ : CanalizingLayer n}
   exact ⟨hvars, hshift⟩
 
 /-- Evaluation of a canalizing layer $M_i(x) = \prod_{j \in V_i} (x_j + a_j)$ in `ZMod 2`. -/
+@[expose, nolint defsWithUnderscore]
 def CanalizingLayer.eval {n : ℕ} (L : CanalizingLayer n) (x : Fin n → Bool) : ZMod 2 :=
   ∏ j ∈ L.vars, (boolEquivZMod2 (x j) + L.shift j)
 
 /-- Evaluation of the nested extended monomial expression
 $M_1(M_2(\cdots(M_{r-1}(M_r p_C + 1) + 1)\cdots) + 1) + q$ over `ZMod 2`.
 For $r = 0$ (`layers = []`), this evaluates to $p_C(x) + q$. -/
-def evalNestedLayers {n : ℕ} :
+@[expose, nolint defsWithUnderscore] def evalNestedLayers {n : ℕ} :
     List (CanalizingLayer n) → ((Fin n → Bool) → ZMod 2) → ZMod 2 → (Fin n → Bool) → ZMod 2
   | [], pC, q, x => pC x + q
   | [L], pC, q, x => L.eval x * pC x + q
@@ -91,6 +94,7 @@ lemma evalNestedLayers_singleton {n : ℕ} (L : CanalizingLayer n)
     evalNestedLayers [L] pC q x = L.eval x * pC x + q := rfl
 
 /-- The union of variable sets across all canalizing layers $M_1, \dots, M_r$. -/
+@[expose, nolint defsWithUnderscore]
 def layerVarsUnion {n : ℕ} (layers : List (CanalizingLayer n)) : Finset (Fin n) :=
   layers.foldr (fun L acc ↦ L.vars ∪ acc) ∅
 
@@ -106,6 +110,7 @@ lemma layerVarsUnion_cons {n : ℕ} (L : CanalizingLayer n) (rest : List (Canali
 non-identically-zero Boolean function $f : (\text{Fin } n \to \text{Bool}) \to \text{Bool}$
 (Theorem 2.5, Equation 2.2), including variable partition, non-canalizing core, and the
 exceptional cases (i)–(ii). -/
+@[expose, nolint defsWithUnderscore]
 def IsValidExtendedMonomialForm {n : ℕ} (f : (Fin n → Bool) → Bool)
     (layers : List (CanalizingLayer n)) (core : (Fin n → Bool) → Bool) (q : ZMod 2) : Prop :=
   (∀ x, boolEquivZMod2 (f x) = evalNestedLayers layers (fun y ↦ boolEquivZMod2 (core y)) q x) ∧
@@ -594,6 +599,7 @@ lemma validForm_singleVar_twoOutputs {n : ℕ} {f : (Fin n → Bool) → Bool}
 
 /-- Lift a canalizing layer from `Fin m` to `Fin n` along an equivalence
 `e : Fin m ≃ {u : Fin n // u ∉ S}`. -/
+@[expose, nolint defsWithUnderscore]
 def liftLayer {n m : ℕ} {S : Finset (Fin n)} (e : Fin m ≃ {u : Fin n // u ∉ S})
     (L : CanalizingLayer m) : CanalizingLayer n where
   vars := L.vars.map ⟨fun k ↦ (e k).1, fun _ _ h ↦ e.injective (Subtype.ext h)⟩
@@ -609,6 +615,7 @@ def liftLayer {n m : ℕ} {S : Finset (Fin n)} (e : Fin m ≃ {u : Fin n // u �
 
 /-- Restrict a canalizing layer on `Fin n` disjoint from `S` to `Fin m` along
 `e : Fin m ≃ {u : Fin n // u ∉ S}`. -/
+@[expose, nolint defsWithUnderscore]
 def restrictLayer {n m : ℕ} {S : Finset (Fin n)} (e : Fin m ≃ {u : Fin n // u ∉ S})
     (L : CanalizingLayer n) (hdisj : Disjoint L.vars S) : CanalizingLayer m where
   vars := Finset.univ.filter (fun k ↦ (e k).1 ∈ L.vars)
@@ -627,7 +634,7 @@ def restrictLayer {n m : ℕ} {S : Finset (Fin n)} (e : Fin m ≃ {u : Fin n // 
 lemma liftLayer_vars_card {n m : ℕ} {S : Finset (Fin n)} (e : Fin m ≃ {u : Fin n // u ∉ S})
     (L : CanalizingLayer m) :
     (liftLayer e L).vars.card = L.vars.card :=
-  Finset.card_map _
+  Finset.card_map _ (s := L.vars)
 
 /-- The variable set of `liftLayer e L` is disjoint from `S`. -/
 lemma disjoint_liftLayer_vars {n m : ℕ} {S : Finset (Fin n)} (e : Fin m ≃ {u : Fin n // u ∉ S})

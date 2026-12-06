@@ -55,7 +55,7 @@ re-exposed inside `namespace Papers.arxiv_2501_17406` via transparent aliases.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_17406
 
@@ -351,7 +351,7 @@ structure SegmentCongruenceAxioms (L : Set (Set P)) (B : P → P → P → Prop)
     cong a c a' c' → cong a b a' b' → cong b c b' c'
 
 /-- The circle with center `o` passing through `r`: `{x | cong o x o r}`. -/
-def circle (cong : P → P → P → P → Prop) (o r : P) : Set P := {x : P | cong o x o r}
+@[expose] def circle (cong : P → P → P → P → Prop) (o r : P) : Set P := {x : P | cong o x o r}
 
 lemma circle_def (cong : P → P → P → P → Prop) (o r : P) :
     circle cong o r = {x : P | cong o x o r} := rfl
@@ -361,7 +361,7 @@ lemma circle_def (cong : P → P → P → P → Prop) (o r : P) :
 
 /-- Point `m` is the *midpoint* of segment `a b` if `m` lies strictly between `a` and `b` and
 `am ≅ mb`. -/
-def IsMidpoint (B : P → P → P → Prop) (cong : P → P → P → P → Prop) (m a b : P) : Prop :=
+@[expose] def IsMidpoint (B : P → P → P → Prop) (cong : P → P → P → P → Prop) (m a b : P) : Prop :=
   B a m b ∧ cong a m m b
 
 lemma isMidpoint_def (B : P → P → P → Prop) (cong : P → P → P → P → Prop) (m a b : P) :
@@ -371,13 +371,13 @@ lemma isMidpoint_def (B : P → P → P → Prop) (cong : P → P → P → P �
     {m a b : P} : IsMidpoint B cong m a b ↔ B a m b ∧ cong a m m b := Iff.rfl
 
 /-- Existence of midpoints for all non-degenerate segments (`Eucl.tex` Section 4). -/
-def HasMidpoints (B : P → P → P → Prop) (cong : P → P → P → P → Prop) : Prop :=
+@[expose] def HasMidpoints (B : P → P → P → Prop) (cong : P → P → P → P → Prop) : Prop :=
   ∀ {a b : P}, a ≠ b → ∃ m : P, IsMidpoint B cong m a b
 
 /-- **Axiom T** (`Eucl.tex` Section 3): if `a, b, c` are non-collinear and `a'b' ≅ ab`, then on
 either side of the line `l = lineThrough L a' b'` (specified by `s ∉ l`), there exists `c'` on the
 same side of `l` as `s` such that `a'c' ≅ ac` and `b'c' ≅ bc`. -/
-def HasTriangleTransport (L : Set (Set P)) (B : P → P → P → Prop)
+@[expose] def HasTriangleTransport (L : Set (Set P)) (B : P → P → P → Prop)
     (cong : P → P → P → P → Prop) : Prop :=
   ∀ {a b c a' b' s : P}, ¬ AreCollinear L a b c → cong a' b' a b →
     s ∉ lineThrough L a' b' →
@@ -386,7 +386,7 @@ def HasTriangleTransport (L : Set (Set P)) (B : P → P → P → Prop)
 /-- **Paired right angles** (`Eucl.tex` Section 6): `∠amb` and `∠amc` form paired right angles at
 vertex `m` on the side of `lineThrough L b c` containing `a` when `m` is the midpoint of `bc` and
 `abc` is an isosceles triangle with `ab ≅ ac`. -/
-def ArePairedRightAngles (L : Set (Set P)) (B : P → P → P → Prop)
+@[expose] def ArePairedRightAngles (L : Set (Set P)) (B : P → P → P → Prop)
     (cong : P → P → P → P → Prop) (m b a c : P) : Prop :=
   B b m c ∧ cong m b m c ∧ a ∉ lineThrough L b c ∧ cong a b a c
 
@@ -398,7 +398,7 @@ lemma arePairedRightAngles_def (L : Set (Set P)) (B : P → P → P → Prop)
 /-- A **right angle** (`Eucl.tex` Section 6): an angle `∠uvw` (with `u, v, w` non-collinear) is a
 right angle if its vertex `v` and two bounding rays coincide with one of the two angles in a pair
 of paired right angles. -/
-def IsRightAngle (L : Set (Set P)) (B : P → P → P → Prop)
+@[expose] def IsRightAngle (L : Set (Set P)) (B : P → P → P → Prop)
     (cong : P → P → P → P → Prop) (u v w : P) : Prop :=
   ¬ AreCollinear L u v w ∧
     ∃ b c a : P, ArePairedRightAngles L B cong v b a c ∧
@@ -415,21 +415,21 @@ lemma isRightAngle_def (L : Set (Set P)) (B : P → P → P → Prop)
 
 /-- **Axiom R1** (`Eucl.tex` Section 6): if `∠bac` and `∠edf` are right angles with `ab ≅ de` and
 `ac ≅ df`, then `bc ≅ ef`. -/
-def HasRightAngleCong (L : Set (Set P)) (B : P → P → P → Prop)
+@[expose] def HasRightAngleCong (L : Set (Set P)) (B : P → P → P → Prop)
     (cong : P → P → P → P → Prop) : Prop :=
   ∀ {a b c d e f : P}, IsRightAngle L B cong b a c → IsRightAngle L B cong e d f →
     cong a b d e → cong a c d f → cong b c e f
 
 /-- **Axiom R2** (`Eucl.tex` Section 6): at most one angle of a non-collinear triangle is a right
 angle. -/
-def HasAtMostOneRightAngle (L : Set (Set P)) (B : P → P → P → Prop)
+@[expose] def HasAtMostOneRightAngle (L : Set (Set P)) (B : P → P → P → Prop)
     (cong : P → P → P → P → Prop) : Prop :=
   ∀ {a b c : P}, ¬ AreCollinear L a b c →
     IsRightAngle L B cong b a c → ¬ IsRightAngle L B cong a b c
 
 /-- Assumption of dropping perpendiculars (`Eucl.tex` Section 7): from any point `p ∉ l` (`l ∈ L`)
 there exists a foot `f ∈ l` such that `pf` is perpendicular to `l` at `f`. -/
-def HasDropPerpendicular (L : Set (Set P)) (B : P → P → P → Prop)
+@[expose] def HasDropPerpendicular (L : Set (Set P)) (B : P → P → P → Prop)
     (cong : P → P → P → P → Prop) : Prop :=
   ∀ {l : Set P} {p : P}, l ∈ L → p ∉ l →
     ∃ f ∈ l, ∀ x ∈ l, x ≠ f → IsRightAngle L B cong p f x

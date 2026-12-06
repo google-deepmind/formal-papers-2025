@@ -30,19 +30,18 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Derivative of the 1D Return Map, Stable Period-1 Cycle & Numerical Examples
 
-Formalizes the remainder of Section 6.2 (`\label{sec:1dfast}`, Eqs. `\eqref{eq:mapyd}`–
-`\eqref{eq:mapydasmall}` and Theorem `\ref{thm:stable:fixedpoint}`) and Section 7
-(`\label{sec:examples}`, Examples 1 and 2) of `arXiv:2508.03942` under standard Lean axioms
+Formalizes the remainder of Section 6.2 (Eqs. (76)–(78) and Theorem 6.1) and Section 7
+(Examples 1 and 2) of `arXiv:2508.03942` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Multiplier function `psi(t)`**: positivity `0 < psi t`, strict contraction bound `psi t < 1`
    for all `t > 0`, asymptotic decay `psi t → 0` as `t → +∞`, and local Taylor limit
    `psi t → 1` as `t → 0^+`.
-2. **Exact derivative of the 1D Poincaré return map (`Eq. \eqref{eq:mapyd}`)**:
+2. **Exact derivative of the 1D Poincaré return map (Eq. (76))**:
    differentiability and exact derivative formulas for the half-return travel times `t₁`, `t₂`
    and half-return maps `y₁`, `y₂`, yielding
    `deriv D.returnMap1D y₀ = psi (D.t₁ y₀) * psi (D.t₂ (D.y₁ y₀)) ∈ (0, 1)` on `(T_-, ∞)`.
-3. **Theorem 3 (`thm_stable_fixed_point`, `existsUnique_stable_fixed_point`) & endpoint note**:
+3. **Theorem 6.1 (`thm_stable_fixed_point`, `existsUnique_stable_fixed_point`) & endpoint note**:
    strict monotonicity and injectivity of `returnMap1D` on `(T_-, ∞)`, asymptotic decay
    `deriv D.returnMap1D y₀ → 0` as `y₀ → +∞`, continuous extension to `y₀ = T_-`, disproof
    `counterexample_endpoint_deriv_limit` showing `deriv D.returnMap1D y₀ → psi (D.t₂ D.TMinus) < 1`
@@ -76,12 +75,11 @@ Formalizes the remainder of Section 6.2 (`\label{sec:1dfast}`, Eqs. `\eqref{eq:m
 ## Source correspondence
 
 - Compiled source `main.tex` (`arXiv:2508.03942`), Section 6.2
-  (Eqs. `\eqref{eq:mapyd}`–`\eqref{eq:mapydasmall}`, Theorem `\ref{thm:stable:fixedpoint}`) and
-  Section 7 (`\label{sec:examples}`, Examples 1 and 2).
+  (Eqs. (76)–(78), Theorem 6.1) and Section 7 (Examples 1 and 2).
 
 ## Formalization notes
 
-- In `main.tex:1122` (Theorem `\ref{thm:stable:fixedpoint}`) and `main.tex:1149`, it is stated
+- In `main.tex:1122` (Theorem 6.1) and `main.tex:1149`, it is stated
   that `dy₂/dy₀ ↓ 1` as `y₀ ↓ T_-` (`ε_± ↓ 0`) for a fixed system. In fact, `t₁(y₀) → 0^+` as
   `y₀ ↓ T_-`, whereas `y₁(y₀) → T_- < T_+` so `t₂(y₁(y₀)) → t₂(T_-) > 0` remains bounded away
   from zero, and hence `dy₂/dy₀ → psi(t₂(T_-)) < 1` (`counterexample_endpoint_deriv_limit`).
@@ -97,7 +95,7 @@ namespace Papers.arxiv_2508_03942
 /-! ### 1. Half-Return Contraction Multiplier `psi` -/
 
 /-- Half-return derivative multiplier `ψ(t) = (e^{-t}(t - 1) + e^{-2t}) / (1 - e^{-t}(1 + t))`
-factoring `dy₁/dy₀ = -ψ(t₁(y₀))` and `dy₂/dy₁ = -ψ(t₂(y₁))` (`Eq. \eqref{eq:mapyd}`). -/
+factoring `dy₁/dy₀ = -ψ(t₁(y₀))` and `dy₂/dy₁ = -ψ(t₂(y₁))` (Eq. (76)). -/
 noncomputable def psi (t : ℝ) : ℝ :=
   (Real.exp (-t) * (t - 1) + Real.exp (-2 * t)) / (1 - Real.exp (-t) * (1 + t))
 
@@ -251,7 +249,7 @@ theorem tendsto_psi_nhdsGT_zero : Tendsto psi (𝓝[>] 0) (𝓝 1) := by
 private lemma continuousAt_psi {t : ℝ} (ht : 0 < t) : ContinuousAt psi t :=
   ContinuousAt.div (by fun_prop) (by fun_prop) (ne_of_gt (one_sub_exp_mul_one_add_pos ht))
 
-/-! ### 2. Differentiability & Exact Derivative of `returnMap1D` (`Eq. \eqref{eq:mapyd}`) -/
+/-! ### 2. Differentiability & Exact Derivative of `returnMap1D` (Eq. (76)) -/
 
 namespace OneDimFastData
 
@@ -439,7 +437,7 @@ private lemma hmulPlus_of_lt (D : OneDimFastData E) {y₁ : ℝ} (hy₁ : y₁ <
   have h := D.phiPlus_t₂_eq_zero hy₁; rw [phiPlus_def] at h; linarith
 
 /-- Exact derivative of the first-excursion travel time `t₁(y₀)` on `(T_-, ∞)`
-(`Eq. \eqref{eq:mapyd}`, `main.tex:1079`). -/
+(Eq. (76), `main.tex:1079`). -/
 theorem hasDerivAt_t₁ (D : OneDimFastData E) {y₀ : ℝ} (hy₀ : D.TMinus < y₀) :
     HasDerivAt D.t₁
       ((1 - Real.exp (-D.t₁ y₀)) /
@@ -457,7 +455,7 @@ theorem hasDerivAt_t₁ (D : OneDimFastData E) {y₀ : ℝ} (hy₀ : D.TMinus < 
     (D.hmulMinus_of_pos hy₀)] at hinv
 
 /-- Exact derivative `dy₁/dy₀ = -ψ(t₁(y₀))` of the first-switch fast coordinate on `(T_-, ∞)`
-(`Eq. \eqref{eq:mapyd}`). -/
+(Eq. (76)). -/
 theorem hasDerivAt_y₁ (D : OneDimFastData E) {y₀ : ℝ} (hy₀ : D.TMinus < y₀) :
     HasDerivAt D.y₁ (-psi (D.t₁ y₀)) y₀ := by
   have hy₁ := hasDerivAt_halfReturn_aux (ysl := D.yslMinus) (D.hasDerivAt_t₁ hy₀)
@@ -468,7 +466,7 @@ theorem hasDerivAt_y₁ (D : OneDimFastData E) {y₀ : ℝ} (hy₀ : D.TMinus < 
     (ne_of_gt (sub_pos.2 D.yslMinus_lt_TMinus)) (D.hmulMinus_of_pos hy₀)] at hy₁
 
 /-- Exact derivative of the second-excursion travel time `t₂(y₁)` on `(-∞, T_+)`
-(`Eq. \eqref{eq:mapyd}`, `main.tex:1080`). -/
+(Eq. (76), `main.tex:1080`). -/
 theorem hasDerivAt_t₂ (D : OneDimFastData E) {y₁ : ℝ} (hy₁ : y₁ < D.TPlus) :
     HasDerivAt D.t₂
       ((1 - Real.exp (-D.t₂ y₁)) /
@@ -486,7 +484,7 @@ theorem hasDerivAt_t₂ (D : OneDimFastData E) {y₁ : ℝ} (hy₁ : y₁ < D.TP
     (D.hmulPlus_of_lt hy₁)] at hinv
 
 /-- Exact derivative `dy₂/dy₁ = -ψ(t₂(y₁))` of the second-switch fast coordinate on `(-∞, T_+)`
-(`Eq. \eqref{eq:mapyd}`). -/
+(Eq. (76)). -/
 theorem hasDerivAt_y₂ (D : OneDimFastData E) {y₁ : ℝ} (hy₁ : y₁ < D.TPlus) :
     HasDerivAt D.y₂ (-psi (D.t₂ y₁)) y₁ := by
   have hy₂ := hasDerivAt_halfReturn_aux (ysl := D.yslPlus) (D.hasDerivAt_t₂ hy₁)
@@ -497,14 +495,14 @@ theorem hasDerivAt_y₂ (D : OneDimFastData E) {y₁ : ℝ} (hy₁ : y₁ < D.TP
     (ne_of_lt (sub_neg.2 D.TPlus_lt_yslPlus)) (D.hmulPlus_of_lt hy₁)] at hy₂
 
 /-- Chain-rule derivative `dR/dy₀ = ψ(t₁(y₀)) ψ(t₂(y₁(y₀)))` of the 1D Poincaré return map on
-`(T_-, ∞)` (`Eq. \eqref{eq:mapyd}`). -/
+`(T_-, ∞)` (Eq. (76)). -/
 theorem hasDerivAt_returnMap1D (D : OneDimFastData E) {y₀ : ℝ} (hy₀ : D.TMinus < y₀) :
     HasDerivAt D.returnMap1D (psi (D.t₁ y₀) * psi (D.t₂ (D.y₁ y₀))) y₀ := by
   have hc := (D.hasDerivAt_y₂ (D.y₁_lt_TPlus hy₀)).comp y₀ (D.hasDerivAt_y₁ hy₀)
   have heq : D.y₂ ∘ D.y₁ = D.returnMap1D := by ext y; rw [Function.comp_apply, returnMap1D_def]
   rw [heq] at hc; exact hc.congr_deriv (by ring)
 
-/-- Exact expanded derivative formula `Eq. \eqref{eq:mapyd}` (`main.tex:1078–1081`). -/
+/-- Exact expanded derivative formula Eq. (76) (`main.tex:1078–1081`). -/
 theorem deriv_returnMap1D_eq_formula (D : OneDimFastData E) {y₀ : ℝ} (hy₀ : D.TMinus < y₀) :
     deriv D.returnMap1D y₀ =
       Real.exp (-(D.t₁ y₀ + D.t₂ (D.y₁ y₀))) *
@@ -539,7 +537,7 @@ theorem deriv_returnMap1D_lt_one (D : OneDimFastData E) {y₀ : ℝ} (hy₀ : D.
   have h4 := psi_lt_one (D.t₂_pos (D.y₁_lt_TPlus hy₀))
   nlinarith
 
-/-! ### 3. Theorem 3 (`thm_stable_fixed_point`) & Endpoint Derivative Erratum -/
+/-! ### 3. Theorem 6.1 (`thm_stable_fixed_point`) & Endpoint Derivative Erratum -/
 
 theorem strictMonoOn_returnMap1D (D : OneDimFastData E) :
     StrictMonoOn D.returnMap1D (Ioi D.TMinus) :=
@@ -644,8 +642,7 @@ theorem not_tendsto_deriv_returnMap1D_one (D : OneDimFastData E) :
   exact (psi_lt_one (D.t₂_pos D.TMinus_lt_TPlus)).ne heq
 
 /-- Right-differentiability of the continuous extension of `returnMap1D` at `y₀ = T_-` with
-exact right derivative `ψ(t₂(T_-)) < 1` (`Theorem \ref{thm:stable:fixedpoint}`,
-`main.tex:1122`). -/
+exact right derivative `ψ(t₂(T_-)) < 1` (Theorem 6.1, `main.tex:1122`). -/
 theorem hasDerivWithinAt_returnMap1D_Ici_TMinus (D : OneDimFastData E) :
     HasDerivWithinAt (fun y : ℝ ↦ if y ≤ D.TMinus then D.y₂ D.TMinus else D.returnMap1D y)
       (psi (D.t₂ D.TMinus)) (Ici D.TMinus) D.TMinus := by
@@ -689,7 +686,7 @@ theorem hasDerivWithinAt_returnMap1D_Ici_TMinus (D : OneDimFastData E) :
   exact hball hc_mem.1 hdist_c
 
 /-- Left-differentiability of `returnMap1D` at the right endpoint `y₀ = y_{sl,+}`
-(`Theorem \ref{thm:stable:fixedpoint}`, `main.tex:1122`). -/
+(Theorem 6.1, `main.tex:1122`). -/
 theorem hasDerivWithinAt_returnMap1D_Iic_yslPlus (D : OneDimFastData E) :
     HasDerivWithinAt D.returnMap1D
       (psi (D.t₁ D.yslPlus) * psi (D.t₂ (D.y₁ D.yslPlus)))
@@ -697,7 +694,7 @@ theorem hasDerivWithinAt_returnMap1D_Iic_yslPlus (D : OneDimFastData E) :
   (D.hasDerivAt_returnMap1D D.TMinus_lt_yslPlus).hasDerivWithinAt
 
 /-- Existence and uniqueness of a linearly stable fixed point `y^* ∈ (T_-, y_{sl,+}]` of
-`returnMap1D` (`Theorem \ref{thm:stable:fixedpoint}`, `main.tex:1119–1123`). -/
+`returnMap1D` (Theorem 6.1, `main.tex:1119–1123`). -/
 theorem existsUnique_stable_fixed_point (D : OneDimFastData E) :
     ∃! yStar : ℝ, yStar ∈ Ioc D.TMinus D.yslPlus ∧
       D.returnMap1D yStar = yStar ∧
@@ -750,7 +747,7 @@ theorem existsUnique_stable_fixed_point (D : OneDimFastData E) :
   · rfl
   · exact (h_no_lt hyStar_gt hfix hy'_fix hgt).elim
 
-/-- Theorem 3 (`Theorem \ref{thm:stable:fixedpoint}`, `main.tex:1119–1123`): on
+/-- Theorem 6.1 (`main.tex:1119–1123`): on
 `I₀ = (T_-, y_{sl,+}]`, `returnMap1D` is strictly increasing and injective into
 `I₂ = (T_+, y_{sl,+})`, its derivative tends to `0` as `y₀ → +∞` and to `ψ(t₂(T_-)) < 1` as
 `y₀ ↓ T_-`, and it admits a unique linearly stable fixed point `y^* ∈ (T_+, y_{sl,+})` with
@@ -775,7 +772,7 @@ end DerivativeAndStability
 
 end OneDimFastData
 
-/-! ### 4. Section 7 Numerical Examples (`\label{sec:examples}`, `main.tex:1166–1187`) -/
+/-! ### 4. Section 7 Numerical Examples (`main.tex:1166–1187`) -/
 
 section NumericalExamples
 

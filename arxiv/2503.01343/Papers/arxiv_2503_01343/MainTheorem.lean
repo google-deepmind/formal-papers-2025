@@ -16,10 +16,10 @@ public import Papers.arxiv_2503_01343.Counterexamples
 import Mathlib.Tactic.Linarith
 
 /-!
-# Main Theorem (`maintheorem` / Conjecture `Max-cM2`)
+# Main Theorem (`maintheorem` / Conjecture 1)
 
 Formalization (under standard Lean axioms) of the concluding argument (`main.tex:441-456`) and
-Theorem 1 (`maintheorem`, `main.tex:162-170`) of Hui Gao, *Extremal graphs with maximum
+Theorem 1 (`maintheorem`, `main.tex:168-170`) of Hui Gao, *Extremal graphs with maximum
 complementary second Zagreb index* (`arXiv:2503.01343`):
 
 - **`xFinset_isClique_of_isMax`**: on any vertex type `V` with `3 ≤ Fintype.card V`, the set
@@ -294,7 +294,7 @@ theorem xFinset_isClique_of_isMax {V : Type*} [Fintype V] (hn : 3 ≤ Fintype.ca
     nlinarith
   linarith
 
-/-- **Theorem 1** (`maintheorem` / sharp `3 ≤ n` form of Conjecture 1 `Max-cM2`): every simple
+/-- **Theorem 1** (`maintheorem` / sharp `3 ≤ n` form of Conjecture 1): every simple
 graph `G` on `n ≥ 3` vertices maximizing the complementary second Zagreb index is isomorphic to
 the complete split graph `K_m ∨ K̄_{n - m}` for some `1 ≤ m ≤ n - 1`. -/
 theorem maintheorem {V : Type*} [Fintype V] (hn : 3 ≤ Fintype.card V)

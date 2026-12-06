@@ -43,8 +43,8 @@ under standard Lean axioms. Remaining Figure 3.1 panels live in
 Source: Elisenda Feliu, Joan Ferrer, Máté L. Telek, *Copositivity, discriminants and nonseparable
 signed supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{fig:pentagons}` top-left (`main.tex:898-950`) & `\label{example:simplices:nonseparable}`
-  (`main.tex:1259-1267`): `pentagonVertex`, `pentagonPosSupport`,
+- Figure 3.1 top-left (`main.tex:898-950`) & Example 3.3 (`main.tex:1259-1267`): `pentagonVertex`,
+  `pentagonPosSupport`,
   `card_dSimplices_pentagonPosSupport`, `pentagonCenterCell`,
   `pentagonCenterCell_mem_topRegularCells`, `isNonseparable_pentagon_origin`.
 -/
@@ -598,7 +598,7 @@ lemma dSimplices_pentagonPosSupport_eq :
     rw [himg, ← pentagonTri_def]
     exact mem_dSimplices_iff.mp (pentagonTri_mem_dSimplices hij hjk)
 
-/-- **Example 3.3 (`\label{example:simplices:nonseparable}`, `main.tex:1259-1264`)**: the regular
+/-- **Example 3.3 (`main.tex:1259-1264`)**: the regular
 pentagon has `#Λ(A_+) = 10` full-dimensional simplices, under standard Lean axioms. -/
 theorem card_dSimplices_pentagonPosSupport : (dSimplices pentagonPosSupport).card = 10 := by
   rw [dSimplices_pentagonPosSupport_eq, Finset.card_image_of_injOn]
@@ -664,7 +664,7 @@ private lemma pentagonCenter_origin_in_interior :
       · simp only [cross2_def, pentagonVertex_one, pentagonVertex_two, pentagonVertex_four,
           Matrix.cons_val_zero, Matrix.cons_val_one]; nlinarith
 
-/-- **Example 3.3 (`\label{example:simplices:nonseparable}`, center cell)**:
+/-- **Example 3.3 (center cell)**:
 `pentagonCenterCell ∈ topRegularCells pentagonPosSupport` and
 `containingSimplices pentagonPosSupport pentagonCenterCell = pentagonCenterSimplices`,
 under standard Lean axioms. -/

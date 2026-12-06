@@ -11,8 +11,12 @@ module
 -/
 
 public import PaperLib.Analysis.Fourier.PeriodicSobolev.Basic
-public import PaperLib.NumericalAnalysis.NeuralNetwork.SigmoidUniversal
+public import PaperLib.NumericalAnalysis.NeuralNetwork.Defs
+public import Mathlib.Analysis.SpecialFunctions.Sigmoid
 public import Papers.arxiv_2505_20721.Architecture
+
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
+import PaperLib.NumericalAnalysis.NeuralNetwork.SigmoidUniversal
 
 /-!
 # Boundedness of Multigrid Neural Operators and Universal Approximation
@@ -27,13 +31,20 @@ This module formalizes Proposition 1 and Lemma 1 from Appendix B of `arXiv:2505.
    $\mathcal{K}^l$ are bounded linear operators, and that composing $L + 1$ hidden layers with
    Lipschitz activations and affine biases yields a bounded, Lipschitz-continuous Multigrid Neural
    Operator $\mathcal{G}_\theta$ (Proposition 1).
-2. **Universal approximation property (`PeriodicSobolevNeuralOperator`,
-   `exists_neuralOperator_approx_compact`)**: constructs finite-band Fourier-encoded sigmoid neural
-   operators on periodic Sobolev spaces $H^s_{\mathrm{per}}([0, 1]^2) \to
-   H^r_{\mathrm{per}}([0, 1]^2)$ (`UnitAddTorus.PeriodicSobolev 2 1`) and proves that every
-   continuous operator $\mathcal{O}^* : H^s_{\mathrm{per}}([0, 1]^2) \to
-   H^r_{\mathrm{per}}([0, 1]^2)$ can be uniformly approximated within $\epsilon > 0$ on any
-   compact set $\mathcal{C} \subset H^s_{\mathrm{per}}([0, 1]^2)$ (Lemma 1).
+2. **Universal approximation properties (`PeriodicSobolevNeuralOperator`,
+   `exists_neuralOperator_approx_compact`, `exists_mgno_grid_approx_compact`)**:
+   - constructs finite-band Fourier-encoded sigmoid neural operators on periodic Sobolev spaces
+     $H^s_{\mathrm{per}}([0, 1]^2) \to H^r_{\mathrm{per}}([0, 1]^2)$
+     (`UnitAddTorus.PeriodicSobolev 2 1`) and proves that every continuous operator
+     $\mathcal{O}^* : H^s_{\mathrm{per}}([0, 1]^2) \to H^r_{\mathrm{per}}([0, 1]^2)$ can be
+     uniformly approximated within $\epsilon > 0$ on any compact set
+     $\mathcal{C} \subset H^s_{\mathrm{per}}([0, 1]^2)$ (`exists_neuralOperator_approx_compact`);
+   - proves universal approximation on compact subsets of discretized 2D periodic grids
+     `Fin (2 * h) × Fin (2 * w) → ℝ` (`0 < h`, `0 < w`) directly for the MgNO V-cycle
+     architecture `mkMultigridNeuralOperator` with 2-level convolutional `MultigridHierarchy`
+     V-cycles `gridConvVCycle` (`conv2DGridCLM`, `stridedRestrict2DCLM`, `transposedProlong2DCLM`
+     on coarse grid `Fin h × Fin w → ℝ`), constant first-layer bias, `affineBias`, and pointwise
+     `Real.sigmoid` activation (`exists_mgno_grid_approx_compact`).
 
 ## Main declarations
 
@@ -48,27 +59,49 @@ This module formalizes Proposition 1 and Lemma 1 from Appendix B of `arXiv:2505.
   `Papers.arxiv_2505_20721.channelVCycleCLM`,
   `Papers.arxiv_2505_20721.mkMultigridNeuralOperator`,
   `Papers.arxiv_2505_20721.mgno_vCycle_bounded`,
-  `Papers.arxiv_2505_20721.concreteGridVcycleHierarchy`.
+  `Papers.arxiv_2505_20721.concreteGridVcycleHierarchy`,
+  `Papers.arxiv_2505_20721.gridConvVCycle`.
 - `Papers.arxiv_2505_20721.PeriodicSobolevNeuralOperator`,
   `Papers.arxiv_2505_20721.PeriodicSobolevNeuralOperator.eval`,
-  `Papers.arxiv_2505_20721.exists_neuralOperator_approx_compact`.
+  `Papers.arxiv_2505_20721.PeriodicSobolevNeuralOperator.eval_def`,
+  `Papers.arxiv_2505_20721.PeriodicSobolevNeuralOperator.continuous_eval`,
+  `Papers.arxiv_2505_20721.exists_neuralOperator_approx_compact`,
+  `Papers.arxiv_2505_20721.exists_mgno_grid_approx_compact`.
 
 ## Source correspondence
 
 From `RNO.tex` (`arXiv:2505.20721v1`):
 
-- Appendix B, Proposition 1: `residualCorrectionStep_norm_sub_le`,
+- Appendix B, Proposition 1 (`RNO.tex:464-466`): `residualCorrectionStep_norm_sub_le`,
   `residualCorrection_bounded`, `mgnoRestrict_norm_le`, `mgnoProlong_norm_le`,
-  `multigridHierarchy_vCycle_bounded`, `deepNeuralOperator_lipschitz`, `mgno_bounded`.
-- Appendix B, Lemma 1: `PeriodicSobolevNeuralOperator`,
-  `PeriodicSobolevNeuralOperator.eval`, `exists_neuralOperator_approx_compact`.
+  `multigridHierarchy_vCycle_bounded`, `deepNeuralOperator_lipschitz`, `mgno_bounded`,
+  `mgno_vCycle_bounded`.
+- Appendix B, Lemma 1 (`RNO.tex:468-476`): `PeriodicSobolevNeuralOperator`,
+  `PeriodicSobolevNeuralOperator.eval`, `exists_neuralOperator_approx_compact`, and
+  `exists_mgno_grid_approx_compact`.
 
 ## Formalization Notes
 
-None.
+- **Appendix B Lemma 1 domain specialization and architecture (`RNO.tex:468-476`)**:
+  `RNO.tex` states Lemma 1 for continuous operators $\mathcal{O}^* : H^s(\Omega) \to H^r(\Omega)$
+  citing Theorem 3.1 of He et al. (2024) for MgNO. In `exists_neuralOperator_approx_compact`, the
+  domain and codomain are specialized to the 2D periodic Sobolev spaces
+  `PeriodicSobolev 2 1 s → PeriodicSobolev 2 1 r` on $\Omega = [0, 1]^2$ with integer orders
+  `s, r : ℕ` (matching the 2D periodic benchmark PDE domain of Appendix C), and the approximating
+  operator is realized as a finite-band Fourier encoder–sigmoid MLP–decoder
+  (`PeriodicSobolevNeuralOperator`) rather than `mkMultigridNeuralOperator` (whose single-space
+  `V → V` V-cycle structure does not change Sobolev regularity `s → r` and whose pointwise
+  sigmoid activation on $H^r_{\mathrm{per}}$ for `r ≥ 1` requires higher-order Sobolev
+  Nemytskii composition theorems). To establish universal approximation directly for the genuine
+  MgNO V-cycle architecture, the companion theorem `exists_mgno_grid_approx_compact` proves
+  compact-set universal approximation for `mkMultigridNeuralOperator` with 2-level convolutional
+  `MultigridHierarchy` V-cycles `gridConvVCycle` on 2D periodic grids
+  `Fin (2 * h) × Fin (2 * w) → ℝ` (coarse grid `Fin h × Fin w → ℝ`, `conv2DGridCLM`,
+  `stridedRestrict2DCLM`, `transposedProlong2DCLM`), constant first-layer bias `b0`, `affineBias`,
+  and pointwise `Real.sigmoid`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_20721
 
@@ -113,8 +146,8 @@ theorem residualCorrection_bounded {V : Type*} [NormedAddCommGroup V] [NormedSpa
             C_u * ‖u₁ - u₂‖ + C_f * ‖f₁ - f₂‖) ∧
         residualCorrection (As.map fun T ↦ (T : V → V))
           (Bs.map fun T ↦ (T : V → V)) 0 0 = 0
-  | [], _ => ⟨1, 0, zero_le_one, le_rfl, fun _ _ u₁ u₂ ↦ by simp, rfl⟩
-  | _ :: _, [] => ⟨1, 0, zero_le_one, le_rfl, fun _ _ u₁ u₂ ↦ by simp, rfl⟩
+  | [], _ => ⟨1, 0, zero_le_one, le_rfl, fun _ _ u₁ u₂ ↦ by simp, by simp⟩
+  | _ :: _, [] => ⟨1, 0, zero_le_one, le_rfl, fun _ _ u₁ u₂ ↦ by simp, by simp⟩
   | A :: As, B :: Bs => by
     obtain ⟨C_u', C_f', hCu', hCf', hrec, hzero⟩ := residualCorrection_bounded As Bs
     let α : ℝ := 1 + ‖B‖ * ‖A‖
@@ -202,11 +235,10 @@ theorem multigridHierarchy_vCycle_bounded :
         simpa [u_pre₁, u_pre₂] using hpre g₁ g₂ 0 0
       set f_c₁ := (mgnoRestrict restrictA restrictR g₁ u_pre₁).1
       set f_c₂ := (mgnoRestrict restrictA restrictR g₂ u_pre₂).1
-      have h_fc_eq : f_c₁ - f_c₂ =
-          (mgnoRestrict restrictA restrictR (g₁ - g₂) (u_pre₁ - u_pre₂)).1 := by
-        simp only [f_c₁, f_c₂, mgnoRestrict_fst, map_sub]
-        abel_nf
       have h_fc : ‖f_c₁ - f_c₂‖ ≤ C_f_coarse * ‖g₁ - g₂‖ := by
+        have h_fc_eq : f_c₁ - f_c₂ =
+            (mgnoRestrict restrictA restrictR (g₁ - g₂) (u_pre₁ - u_pre₂)).1 := by
+          simp only [f_c₁, f_c₂, mgnoRestrict_fst, map_sub]; abel_nf
         rw [h_fc_eq]
         have hr := mgnoRestrict_norm_le restrictA restrictR (g₁ - g₂) (u_pre₁ - u_pre₂)
         have hmul : ‖restrictR‖ * (‖g₁ - g₂‖ + ‖restrictA‖ * ‖u_pre₁ - u_pre₂‖) ≤
@@ -218,18 +250,15 @@ theorem multigridHierarchy_vCycle_bounded :
           C_f_coarse * ‖g₁ - g₂‖ by dsimp [C_f_coarse]; ring]
       set u_c₁ := coarse.vCycleEval f_c₁
       set u_c₂ := coarse.vCycleEval f_c₂
-      have h_uc : ‖u_c₁ - u_c₂‖ ≤ C_coarse * C_f_coarse * ‖g₁ - g₂‖ := by
-        calc ‖u_c₁ - u_c₂‖ ≤ C_coarse * ‖f_c₁ - f_c₂‖ := hcoarse_lip f_c₁ f_c₂
-          _ ≤ C_coarse * (C_f_coarse * ‖g₁ - g₂‖) :=
-              mul_le_mul_of_nonneg_left h_fc hC_coarse
-          _ = C_coarse * C_f_coarse * ‖g₁ - g₂‖ := by ring
+      have h_uc : ‖u_c₁ - u_c₂‖ ≤ C_coarse * C_f_coarse * ‖g₁ - g₂‖ :=
+        (hcoarse_lip f_c₁ f_c₂).trans
+          ((mul_le_mul_of_nonneg_left h_fc hC_coarse).trans_eq (by ring))
       set u_p₁ := (mgnoProlong prolongP g₁ u_pre₁ u_c₁).2
       set u_p₂ := (mgnoProlong prolongP g₂ u_pre₂ u_c₂).2
-      have h_up_eq : u_p₁ - u_p₂ =
-          (mgnoProlong prolongP (g₁ - g₂) (u_pre₁ - u_pre₂) (u_c₁ - u_c₂)).2 := by
-        simp only [u_p₁, u_p₂, mgnoProlong_snd, map_sub]
-        abel
       have h_up : ‖u_p₁ - u_p₂‖ ≤ C_prolong * ‖g₁ - g₂‖ := by
+        have h_up_eq : u_p₁ - u_p₂ =
+            (mgnoProlong prolongP (g₁ - g₂) (u_pre₁ - u_pre₂) (u_c₁ - u_c₂)).2 := by
+          simp only [u_p₁, u_p₂, mgnoProlong_snd, map_sub]; abel
         rw [h_up_eq]
         have hp := mgnoProlong_norm_le prolongP (g₁ - g₂) (u_pre₁ - u_pre₂) (u_c₁ - u_c₂)
         have hmul : ‖u_pre₁ - u_pre₂‖ + ‖prolongP‖ * ‖u_c₁ - u_c₂‖ ≤
@@ -253,14 +282,10 @@ theorem multigridHierarchy_vCycle_bounded :
       have h_fc0 : (mgnoRestrict restrictA restrictR (0 : V_fine) 0).1 = 0 := by
         simp [mgnoRestrict_fst]
       have h_uc0 : coarse.vCycleEval 0 = 0 := by
-        have h_le := hcoarse0 0
-        rw [norm_zero, mul_zero] at h_le
-        exact norm_le_zero_iff.mp h_le
-      have h_up0 : (mgnoProlong prolongP (0 : V_fine) 0 0).2 = 0 := by
-        simp [mgnoProlong_snd]
+        have h_le := hcoarse0 0; rw [norm_zero, mul_zero] at h_le; exact norm_le_zero_iff.mp h_le
+      have h_up0 : (mgnoProlong prolongP (0 : V_fine) 0 0).2 = 0 := by simp [mgnoProlong_snd]
       simp only [hpre0, h_fc0, h_uc0, h_up0, hpost0]
-    have h1 := hlip g 0
-    simpa [h0] using h1
+    simpa [h0] using hlip g 0
 
 /-- **Proposition 1 (Boundedness and Lipschitz Continuity of Deep / Multigrid Neural Operators)**:
 if the activation $\sigma : U \to U$ is $L_\sigma$-Lipschitz and the bias maps $b^l$ are Lipschitz
@@ -276,26 +301,22 @@ theorem deepNeuralOperator_lipschitz {F U : Type*}
       ∀ g₁ g₂ : Fin n → U, ‖G.hiddenBias l g₁ - G.hiddenBias l g₂‖ ≤ L_bl * ‖g₁ - g₂‖) :
     ∃ C_G : ℝ, 0 ≤ C_G ∧ ∀ f₁ f₂ : F, ‖G.eval f₁ - G.eval f₂‖ ≤ C_G * ‖f₁ - f₂‖ := by
   have hchan : ∀ v₁ v₂ : Fin n → U, ‖G.channelAct v₁ - G.channelAct v₂‖ ≤ L_act * ‖v₁ - v₂‖ := by
-    intro v₁ v₂
-    rw [pi_norm_le_iff_of_nonneg (mul_nonneg hLact (norm_nonneg _))]
+    intro v₁ v₂; rw [pi_norm_le_iff_of_nonneg (mul_nonneg hLact (norm_nonneg _))]
     intro i
+    rw [Pi.sub_apply, DeepNeuralOperator.channelAct_apply, DeepNeuralOperator.channelAct_apply]
     exact (hact (v₁ i) (v₂ i)).trans
       (mul_le_mul_of_nonneg_left (norm_le_pi_norm (v₁ - v₂) i) hLact)
   have hstate : ∀ (k : ℕ) (hk : k ≤ L),
       ∃ C_k : ℝ, 0 ≤ C_k ∧
         ∀ f₁ f₂ : F, ‖G.hiddenState f₁ k hk - G.hiddenState f₂ k hk‖ ≤ C_k * ‖f₁ - f₂‖ := by
-    intro k
-    induction k with
+    intro k; induction k with
     | zero =>
-      intro _
-      refine ⟨L_act * (‖G.firstLinear‖ + L_b0), by positivity, fun f₁ f₂ ↦ ?_⟩
+      intro _; refine ⟨L_act * (‖G.firstLinear‖ + L_b0), by positivity, fun f₁ f₂ ↦ ?_⟩
       simp only [DeepNeuralOperator.hiddenState_zero]
       have hlin : ‖(G.firstLinear f₁ + G.firstBias f₁) - (G.firstLinear f₂ + G.firstBias f₂)‖ ≤
           (‖G.firstLinear‖ + L_b0) * ‖f₁ - f₂‖ := by
-        have heq : (G.firstLinear f₁ + G.firstBias f₁) - (G.firstLinear f₂ + G.firstBias f₂) =
-            G.firstLinear (f₁ - f₂) + (G.firstBias f₁ - G.firstBias f₂) := by
-          rw [map_sub]; abel
-        rw [heq]
+        rw [show (G.firstLinear f₁ + G.firstBias f₁) - (G.firstLinear f₂ + G.firstBias f₂) =
+            G.firstLinear (f₁ - f₂) + (G.firstBias f₁ - G.firstBias f₂) by rw [map_sub]; abel]
         calc ‖G.firstLinear (f₁ - f₂) + (G.firstBias f₁ - G.firstBias f₂)‖
             ≤ ‖G.firstLinear (f₁ - f₂)‖ + ‖G.firstBias f₁ - G.firstBias f₂‖ := norm_add_le _ _
           _ ≤ ‖G.firstLinear‖ * ‖f₁ - f₂‖ + L_b0 * ‖f₁ - f₂‖ :=
@@ -305,12 +326,10 @@ theorem deepNeuralOperator_lipschitz {F U : Type*}
               G.channelAct (G.firstLinear f₂ + G.firstBias f₂)‖
           ≤ L_act * ‖(G.firstLinear f₁ + G.firstBias f₁) -
               (G.firstLinear f₂ + G.firstBias f₂)‖ := hchan _ _
-        _ ≤ L_act * ((‖G.firstLinear‖ + L_b0) * ‖f₁ - f₂‖) :=
-            mul_le_mul_of_nonneg_left hlin hLact
+        _ ≤ L_act * ((‖G.firstLinear‖ + L_b0) * ‖f₁ - f₂‖) := mul_le_mul_of_nonneg_left hlin hLact
         _ = L_act * (‖G.firstLinear‖ + L_b0) * ‖f₁ - f₂‖ := by ring
     | succ k ih =>
-      intro hk
-      obtain ⟨C_k, hCk, hprev⟩ := ih (Nat.le_of_succ_le hk)
+      intro hk; obtain ⟨C_k, hCk, hprev⟩ := ih (Nat.le_of_succ_le hk)
       let idx : Fin L := ⟨k, Nat.lt_of_succ_le hk⟩
       obtain ⟨L_bl, hLbl, hb_idx⟩ := hbl idx
       refine ⟨L_act * (‖G.hiddenLinear idx‖ + L_bl) * C_k, by positivity, fun f₁ f₂ ↦ ?_⟩
@@ -320,11 +339,10 @@ theorem deepNeuralOperator_lipschitz {F U : Type*}
       have hlin : ‖(G.hiddenLinear idx p₁ + G.hiddenBias idx p₁) -
             (G.hiddenLinear idx p₂ + G.hiddenBias idx p₂)‖ ≤
           (‖G.hiddenLinear idx‖ + L_bl) * ‖p₁ - p₂‖ := by
-        have heq : (G.hiddenLinear idx p₁ + G.hiddenBias idx p₁) -
+        rw [show (G.hiddenLinear idx p₁ + G.hiddenBias idx p₁) -
               (G.hiddenLinear idx p₂ + G.hiddenBias idx p₂) =
-            G.hiddenLinear idx (p₁ - p₂) + (G.hiddenBias idx p₁ - G.hiddenBias idx p₂) := by
-          rw [map_sub]; abel
-        rw [heq]
+            G.hiddenLinear idx (p₁ - p₂) + (G.hiddenBias idx p₁ - G.hiddenBias idx p₂) by
+          rw [map_sub]; abel]
         calc ‖G.hiddenLinear idx (p₁ - p₂) + (G.hiddenBias idx p₁ - G.hiddenBias idx p₂)‖
             ≤ ‖G.hiddenLinear idx (p₁ - p₂)‖ + ‖G.hiddenBias idx p₁ - G.hiddenBias idx p₂‖ :=
               norm_add_le _ _
@@ -379,6 +397,11 @@ noncomputable def MultigridHierarchy.toContinuousLinearMap {J : ℕ} {V : Type*}
   let C_V := Classical.choose (multigridHierarchy_vCycle_bounded H)
   lin.mkContinuous C_V (Classical.choose_spec (multigridHierarchy_vCycle_bounded H)).2.2
 
+@[simp]
+lemma MultigridHierarchy.toContinuousLinearMap_apply {J : ℕ} {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℝ V] (H : MultigridHierarchy V J) (g : V) :
+    H.toContinuousLinearMap g = H.vCycleEval g := by rfl
+
 /-- Multi-channel multigrid V-cycle linear operator `(Fin n → V) →L[ℝ] (Fin n → V)` formed by
 channelwise V-cycle hierarchies `H i j : MultigridHierarchy V J`. -/
 noncomputable def channelVCycleCLM {J n : ℕ} {V : Type*}
@@ -412,9 +435,16 @@ noncomputable def channelVCycleCLM {J n : ℕ} {V : Type*}
           (Finset.sum_mul _ _ _).symm
       _ ≤ C_tot * ‖g‖ := mul_le_mul_of_nonneg_right hrow (norm_nonneg g)
 
+@[simp]
+lemma channelVCycleCLM_apply {J n : ℕ} {V : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (H : Fin n → Fin n → MultigridHierarchy V J) (g : Fin n → V) (i : Fin n) :
+    channelVCycleCLM H g i = ∑ j : Fin n, (H i j).vCycleEval (g j) := by rfl
+
 /-- Construct an `(L + 1)`-layer Multigrid Neural Operator (`DeepNeuralOperator V V L n`) from
 first-layer and hidden-layer V-cycle hierarchies, affine bias parameters `(α, β)`, activation
 `σ`, and readout `Q`. -/
+@[expose]
 noncomputable def mkMultigridNeuralOperator {J L n : ℕ} {V : Type*}
     [NormedAddCommGroup V] [NormedSpace ℝ V]
     (liftLinear : V →L[ℝ] (Fin n → V))
@@ -481,6 +511,47 @@ noncomputable def concreteGridVcycleHierarchy
         postA := []
         postB := [] })
 
+/-- General 2-level 2D periodic grid V-cycle hierarchy on `Fin (2 * h) × Fin (2 * w) → ℝ`
+refined to coarse grid `Fin h × Fin w → ℝ`, parameterized by fine-grid convolution kernels
+`K_fine, B_fine`, strided restriction kernel `R_grid`, transposed prolongation kernel `P_grid`,
+and coarse-grid convolution kernels `K_coarse, B_coarse`. -/
+noncomputable def gridConvVCycle (h w : ℕ)
+    (K_fine B_fine R_grid P_grid : Fin (2 * h) × Fin (2 * w) → ℝ)
+    (K_coarse B_coarse : Fin h × Fin w → ℝ) :
+    MultigridHierarchy (Fin (2 * h) × Fin (2 * w) → ℝ) 1 :=
+  MultigridHierarchy.refine
+    { preA := [conv2DGridCLM K_fine]
+      preB := [conv2DGridCLM B_fine]
+      postA := [conv2DGridCLM K_fine]
+      postB := [conv2DGridCLM B_fine] }
+    (conv2DGridCLM K_fine)
+    (stridedRestrict2DCLM (h := h) (w := w) R_grid)
+    (transposedProlong2DCLM (h := h) (w := w) P_grid)
+    (MultigridHierarchy.coarsest
+      { preA := [conv2DGridCLM K_coarse]
+        preB := [conv2DGridCLM B_coarse]
+        postA := []
+        postB := [] })
+
+/-- Definitional unfolding of `gridConvVCycle` across module boundaries. -/
+lemma gridConvVCycle_def (h w : ℕ)
+    (K_fine B_fine R_grid P_grid : Fin (2 * h) × Fin (2 * w) → ℝ)
+    (K_coarse B_coarse : Fin h × Fin w → ℝ) :
+    gridConvVCycle h w K_fine B_fine R_grid P_grid K_coarse B_coarse =
+      MultigridHierarchy.refine
+        { preA := [conv2DGridCLM K_fine]
+          preB := [conv2DGridCLM B_fine]
+          postA := [conv2DGridCLM K_fine]
+          postB := [conv2DGridCLM B_fine] }
+        (conv2DGridCLM K_fine)
+        (stridedRestrict2DCLM (h := h) (w := w) R_grid)
+        (transposedProlong2DCLM (h := h) (w := w) P_grid)
+        (MultigridHierarchy.coarsest
+          { preA := [conv2DGridCLM K_coarse]
+            preB := [conv2DGridCLM B_coarse]
+            postA := []
+            postB := [] }) := by rfl
+
 end MgNOBoundedness
 
 /-! ### 2. Universal Approximation on Compact Sets of $H^s_{\mathrm{per}}([0, 1]^2)$ (Lemma 1) -/
@@ -525,14 +596,12 @@ noncomputable def periodicFourierEncode (s : ℕ) (S : Finset (Fin 2 → ℤ)) :
         if q.2 then PeriodicSobolev.sinCoeffCLM q.1.1 u
         else PeriodicSobolev.cosCoeffCLM q.1.1 u
       map_add' := fun u v ↦ by
-        ext q
-        simp only [WithLp.ofLp_add, Pi.add_apply]
+        ext q; simp only [WithLp.ofLp_add, Pi.add_apply]
         by_cases hq : q.2
         · simp only [hq, ↓reduceIte, map_add]
         · simp only [hq, Bool.false_eq_true, ↓reduceIte, map_add]
       map_smul' := fun c u ↦ by
-        ext q
-        simp only [WithLp.ofLp_smul, Pi.smul_apply, RingHom.id_apply]
+        ext q; simp only [WithLp.ofLp_smul, Pi.smul_apply, RingHom.id_apply]
         by_cases hq : q.2
         · simp only [hq, ↓reduceIte, map_smul]
         · simp only [hq, Bool.false_eq_true, ↓reduceIte, map_smul] }
@@ -547,12 +616,9 @@ noncomputable def periodicFourierEncode (s : ℕ) (S : Finset (Fin 2 → ℤ)) :
            else ‖(PeriodicSobolev.cosCoeffCLM (d := 2) (L := 1) (m := s) q.1.1)‖) * ‖u‖ := by
       refine Finset.sum_le_sum fun q _ ↦ ?_
       by_cases hq : q.2
-      · simp only [lin, LinearMap.coe_mk, AddHom.coe_mk, WithLp.ofLp_toLp, hq, ↓reduceIte]
-        simpa [Real.norm_eq_abs] using
+      · simpa [lin, hq, Real.norm_eq_abs] using
           (PeriodicSobolev.sinCoeffCLM (d := 2) (L := 1) (m := s) q.1.1).le_opNorm u
-      · simp only [lin, LinearMap.coe_mk, AddHom.coe_mk, WithLp.ofLp_toLp, hq, Bool.false_eq_true,
-          ↓reduceIte]
-        simpa [Real.norm_eq_abs] using
+      · simpa [lin, hq, Real.norm_eq_abs] using
           (PeriodicSobolev.cosCoeffCLM (d := 2) (L := 1) (m := s) q.1.1).le_opNorm u
     simpa [C_enc, Finset.sum_mul] using hsum
 
@@ -577,23 +643,21 @@ noncomputable def periodicFourierDecode (r : ℕ) (S : Finset (Fin 2 → ℤ)) :
       (fun k ↦ by
         by_cases hk : k ∈ T
         · have hnk : -k ∈ T := (mem_symm2D_iff S k).2 hk
-          simp only [cOf, hk, hnk, ↓reduceDIte, neg_neg]
-          ring
+          simp only [cOf, hk, hnk, ↓reduceDIte, neg_neg]; ring
         · have hnk : -k ∉ T := mt (mem_symm2D_iff S k).1 hk
           simp [cOf, hk, hnk])
       (fun k ↦ by
         by_cases hk : k ∈ T
         · have hnk : -k ∈ T := (mem_symm2D_iff S k).2 hk
-          simp only [sOf, hk, hnk, ↓reduceDIte, neg_neg]
-          ring
+          simp only [sOf, hk, hnk, ↓reduceDIte, neg_neg]; ring
         · have hnk : -k ∉ T := mt (mem_symm2D_iff S k).1 hk
           simp [sOf, hk, hnk])
       (summable_of_ne_finset_zero (s := T) fun k hk ↦ by simp [cOf, sOf, hk])
   let lin : EuclideanSpace ℝ ({k : Fin 2 → ℤ // k ∈ T} × Bool) →ₗ[ℝ] PeriodicSobolev 2 1 r :=
     { toFun := toSob
       map_add' := fun y₁ y₂ ↦ by
-        apply PeriodicSobolev.ext
-        refine eq_of_torusCoeff_eq_periodic zero_lt_one (fun k ↦ ?_) (fun k ↦ ?_)
+        refine PeriodicSobolev.ext
+          (eq_of_torusCoeff_eq_periodic zero_lt_one (fun k ↦ ?_) fun k ↦ ?_)
         · rw [PeriodicSobolev.val_add, torusCosCoeff_add_periodic zero_lt_one]
           simp only [toSob, PeriodicSobolev.torusCosCoeff_ofRealFourierCoeffs, cOf]
           by_cases hk : k ∈ T
@@ -605,8 +669,8 @@ noncomputable def periodicFourierDecode (r : ℕ) (S : Finset (Fin 2 → ℤ)) :
           · simp only [hk, ↓reduceDIte, WithLp.ofLp_add, Pi.add_apply]; ring
           · simp [hk]
       map_smul' := fun a y ↦ by
-        apply PeriodicSobolev.ext
-        refine eq_of_torusCoeff_eq_periodic zero_lt_one (fun k ↦ ?_) (fun k ↦ ?_)
+        refine PeriodicSobolev.ext
+          (eq_of_torusCoeff_eq_periodic zero_lt_one (fun k ↦ ?_) fun k ↦ ?_)
         · rw [PeriodicSobolev.val_smul, torusCosCoeff_smul_periodic zero_lt_one, RingHom.id_apply]
           simp only [toSob, PeriodicSobolev.torusCosCoeff_ofRealFourierCoeffs, cOf]
           by_cases hk : k ∈ T
@@ -630,14 +694,14 @@ noncomputable def periodicFourierDecode (r : ℕ) (S : Finset (Fin 2 → ℤ)) :
             refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun k hk ↦ ?_) (sq_nonneg _)
             simp only [toSob, PeriodicSobolev.torusCosCoeff_ofRealFourierCoeffs,
               PeriodicSobolev.torusSinCoeff_ofRealFourierCoeffs, cOf, sOf, hk, ↓reduceDIte]
-            set c₁ : ℝ := y.ofLp (⟨k, hk⟩, false)
-            set c₂ : ℝ := y.ofLp (⟨-k, (mem_symm2D_iff S k).2 hk⟩, false)
-            set s₁ : ℝ := y.ofLp (⟨k, hk⟩, true)
-            set s₂ : ℝ := y.ofLp (⟨-k, (mem_symm2D_iff S k).2 hk⟩, true)
-            have hc1 : |c₁| ≤ ‖y‖ := euclid_abs_ofLp_le_norm y _
-            have hc2 : |c₂| ≤ ‖y‖ := euclid_abs_ofLp_le_norm y _
-            have hs1 : |s₁| ≤ ‖y‖ := euclid_abs_ofLp_le_norm y _
-            have hs2 : |s₂| ≤ ‖y‖ := euclid_abs_ofLp_le_norm y _
+            set c₁ := y.ofLp (⟨k, hk⟩, false)
+            set c₂ := y.ofLp (⟨-k, (mem_symm2D_iff S k).2 hk⟩, false)
+            set s₁ := y.ofLp (⟨k, hk⟩, true)
+            set s₂ := y.ofLp (⟨-k, (mem_symm2D_iff S k).2 hk⟩, true)
+            have hc1 := euclid_abs_ofLp_le_norm y (⟨k, hk⟩, false)
+            have hc2 := euclid_abs_ofLp_le_norm y (⟨-k, (mem_symm2D_iff S k).2 hk⟩, false)
+            have hs1 := euclid_abs_ofLp_le_norm y (⟨k, hk⟩, true)
+            have hs2 := euclid_abs_ofLp_le_norm y (⟨-k, (mem_symm2D_iff S k).2 hk⟩, true)
             have hc_sq : ((c₁ + c₂) / 2) ^ 2 ≤ ‖y‖ ^ 2 := by
               nlinarith [sq_abs c₁, sq_abs c₂, abs_nonneg c₁, abs_nonneg c₂,
                 norm_nonneg y, sq_nonneg (c₁ - c₂)]
@@ -647,21 +711,15 @@ noncomputable def periodicFourierDecode (r : ℕ) (S : Finset (Fin 2 → ℤ)) :
             have hw_nonneg : 0 ≤ (1 + periodicFreqSq 1 k) ^ r :=
               (one_add_periodicFreqSq_pow_pos 1 r k).le
             nlinarith
-        _ = 2 * W_max * ‖y‖ ^ 2 := by
-            rw [← Finset.sum_mul]
-            dsimp [W_max]
-            ring
-    have hW_nonneg : 0 ≤ W_max := Finset.sum_nonneg fun k _ ↦
-      (one_add_periodicFreqSq_pow_pos 1 r k).le
-    have hW0 : 0 ≤ 2 * W_max := by linarith
+        _ = 2 * W_max * ‖y‖ ^ 2 := by rw [← Finset.sum_mul]; dsimp [W_max]; ring
+    have hW0 : 0 ≤ 2 * W_max :=
+      mul_nonneg zero_le_two (Finset.sum_nonneg fun k _ ↦ (one_add_periodicFreqSq_pow_pos 1 r k).le)
     have hrhs_sq : (Real.sqrt (2 * W_max) * ‖y‖) ^ 2 = 2 * W_max * ‖y‖ ^ 2 := by
       rw [mul_pow, Real.sq_sqrt hW0]
     change ‖toSob y‖ ≤ Real.sqrt (2 * W_max) * ‖y‖
     by_contra! hlt
-    have hha : 0 ≤ Real.sqrt (2 * W_max) * ‖y‖ :=
-      mul_nonneg (Real.sqrt_nonneg _) (norm_nonneg y)
-    have hsq_lt : (Real.sqrt (2 * W_max) * ‖y‖) ^ 2 < ‖toSob y‖ ^ 2 :=
-      pow_lt_pow_left₀ hlt hha two_ne_zero
+    have hha := mul_nonneg (Real.sqrt_nonneg (2 * W_max)) (norm_nonneg y)
+    have hsq_lt := pow_lt_pow_left₀ hlt hha two_ne_zero
     linarith
 
 /-- Composition `periodicFourierDecode m S (periodicFourierEncode m S u)` equals `freqTrunc S u`. -/
@@ -722,6 +780,44 @@ noncomputable def eval {s r : ℕ} (O : PeriodicSobolevNeuralOperator s r)
     WithLp.toLp 2 fun q ↦ yVec ((eOut q).cast O.outDim_eq.symm)
   periodicFourierDecode r O.outModes y
 
+/-- Definitional unfolding of `PeriodicSobolevNeuralOperator.eval` across module boundaries. -/
+lemma eval_def {s r : ℕ} (O : PeriodicSobolevNeuralOperator s r)
+    (u : PeriodicSobolev 2 1 s) :
+    O.eval u =
+      let eIn :=
+        Fintype.equivFin ({k : Fin 2 → ℤ // k ∈ O.inModes ∪ O.inModes.image Neg.neg} × Bool)
+      let eOut :=
+        Fintype.equivFin ({k : Fin 2 → ℤ // k ∈ O.outModes ∪ O.outModes.image Neg.neg} × Bool)
+      let x : Fin O.net.inDim → ℝ := fun idx ↦
+        (periodicFourierEncode s O.inModes u).ofLp (eIn.symm (idx.cast O.inDim_eq))
+      let yVec : Fin O.net.outDim → ℝ := O.net.realizeAt Real.sigmoid rfl rfl x
+      let y : EuclideanSpace ℝ
+          ({k : Fin 2 → ℤ // k ∈ O.outModes ∪ O.outModes.image Neg.neg} × Bool) :=
+        WithLp.toLp 2 fun q ↦ yVec ((eOut q).cast O.outDim_eq.symm)
+      periodicFourierDecode r O.outModes y := by rfl
+
+/-- Every `PeriodicSobolevNeuralOperator.eval` is continuous from
+$H^s_{\mathrm{per}}([0, 1]^2)$ to $H^r_{\mathrm{per}}([0, 1]^2)$. -/
+theorem continuous_eval {s r : ℕ} (O : PeriodicSobolevNeuralOperator s r) :
+    Continuous O.eval := by
+  let eIn := Fintype.equivFin ({k : Fin 2 → ℤ // k ∈ O.inModes ∪ O.inModes.image Neg.neg} × Bool)
+  let eOut := Fintype.equivFin ({k : Fin 2 → ℤ // k ∈ O.outModes ∪ O.outModes.image Neg.neg} × Bool)
+  have hx : Continuous (fun u : PeriodicSobolev 2 1 s ↦ fun idx : Fin O.net.inDim ↦
+      (periodicFourierEncode s O.inModes u).ofLp (eIn.symm (idx.cast O.inDim_eq))) :=
+    continuous_pi fun idx ↦
+      ((continuous_apply _).comp (PiLp.continuous_ofLp 2 _)).comp
+        (periodicFourierEncode s O.inModes).continuous
+  have hyVec := (O.net.continuous_realizeAt (by fun_prop : Continuous Real.sigmoid) rfl rfl).comp hx
+  have hy : Continuous (fun u : PeriodicSobolev 2 1 s ↦ (WithLp.toLp 2 fun q ↦
+      O.net.realizeAt Real.sigmoid rfl rfl (fun idx : Fin O.net.inDim ↦
+        (periodicFourierEncode s O.inModes u).ofLp (eIn.symm (idx.cast O.inDim_eq)))
+        ((eOut q).cast O.outDim_eq.symm) :
+      EuclideanSpace ℝ
+        ({k : Fin 2 → ℤ // k ∈ O.outModes ∪ O.outModes.image Neg.neg} × Bool))) :=
+    (PiLp.continuous_toLp 2 _).comp
+      (continuous_pi fun q ↦ (continuous_apply ((eOut q).cast O.outDim_eq.symm)).comp hyVec)
+  exact (periodicFourierDecode r O.outModes).continuous.comp hy
+
 end PeriodicSobolevNeuralOperator
 
 private lemma norm_freqTrunc_sub_le (m : ℕ) (S : Finset (Fin 2 → ℤ))
@@ -751,30 +847,24 @@ private lemma exists_uniform_freqTrunc_on_compact {m : ℕ}
     {K : Set (PeriodicSobolev 2 1 m)} (hK : IsCompact K) {δ : ℝ} (hδ : 0 < δ) :
     ∃ S : Finset (Fin 2 → ℤ), ∀ v ∈ K, ‖PeriodicSobolev.freqTrunc S v - v‖ < δ := by
   classical
-  rcases K.eq_empty_or_nonempty with rfl | hne
+  rcases K.eq_empty_or_nonempty with rfl | _
   · exact ⟨∅, by simp⟩
-  · have hcov : K ⊆ ⋃ v ∈ K, Metric.ball v (δ / 3) := fun v hv ↦
-      Set.mem_biUnion hv (Metric.mem_ball_self (by positivity))
-    obtain ⟨F_set, _, hF_fin, hsub⟩ := hK.elim_finite_subcover_image
-      (fun v _ ↦ Metric.isOpen_ball) hcov
+  · obtain ⟨F_set, _, hF_fin, hsub⟩ := hK.elim_finite_subcover_image
+      (fun v _ ↦ Metric.isOpen_ball)
+      (fun v hv ↦ Set.mem_biUnion hv (Metric.mem_ball_self (by positivity : 0 < δ / 3)))
     let F : Finset (PeriodicSobolev 2 1 m) := hF_fin.toFinset
     have hS_each : ∀ v ∈ F, ∃ Sv : Finset (Fin 2 → ℤ),
-        ∀ S, Sv ⊆ S → ‖PeriodicSobolev.freqTrunc S v - v‖ < δ / 3 := by
-      intro v _
-      have ht :=
+        ∀ S, Sv ⊆ S → ‖PeriodicSobolev.freqTrunc S v - v‖ < δ / 3 := fun v _ ↦ by
+      simpa [dist_eq_norm] using
         Metric.tendsto_atTop.1 (PeriodicSobolev.tendsto_freqTrunc v) (δ / 3) (by positivity)
-      simpa [dist_eq_norm] using ht
     choose Sv hSv using hS_each
     let S_all : Finset (Fin 2 → ℤ) := F.biUnion fun v ↦ if hv : v ∈ F then Sv v hv else ∅
     refine ⟨S_all, fun v hv ↦ ?_⟩
     obtain ⟨w, hwF_set, hvw⟩ := Set.mem_iUnion₂.1 (hsub hv)
     have hwF : w ∈ F := hF_fin.mem_toFinset.2 hwF_set
     rw [Metric.mem_ball, dist_eq_norm] at hvw
-    have hSv_sub : Sv w hwF ⊆ S_all := by
-      intro k hk
-      refine Finset.mem_biUnion.2 ⟨w, hwF, ?_⟩
-      simpa [hwF] using hk
-    have hw_trunc := hSv w hwF S_all hSv_sub
+    have hw_trunc := hSv w hwF S_all
+      (fun k hk ↦ Finset.mem_biUnion.2 ⟨w, hwF, by simpa [hwF] using hk⟩)
     have hlip := norm_freqTrunc_sub_le m S_all v w
     have htri : ‖PeriodicSobolev.freqTrunc S_all v - v‖ ≤
         ‖PeriodicSobolev.freqTrunc S_all v - PeriodicSobolev.freqTrunc S_all w‖ +
@@ -782,27 +872,22 @@ private lemma exists_uniform_freqTrunc_on_compact {m : ℕ}
       have heq : PeriodicSobolev.freqTrunc S_all v - v =
           (PeriodicSobolev.freqTrunc S_all v - PeriodicSobolev.freqTrunc S_all w) +
             (PeriodicSobolev.freqTrunc S_all w - w) + (w - v) := by abel
-      rw [heq]
-      exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
-    rw [norm_sub_rev w v] at htri
-    linarith
+      rw [heq]; exact (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
+    rw [norm_sub_rev w v] at htri; linarith
 
 private lemma exists_tube_radius_on_compact {X Y : Type*} [MetricSpace X] [MetricSpace Y]
     {f : X → Y} (hf : Continuous f) {C : Set X} (hC : IsCompact C) {ε : ℝ} (hε : 0 < ε) :
     ∃ δ > 0, ∀ u ∈ C, ∀ v : X, dist v u < δ → dist (f v) (f u) < ε := by
   classical
-  have hpoint : ∀ u ∈ C, ∃ r > 0, ∀ w : X, dist w u < 2 * r → dist (f w) (f u) < ε / 2 := by
-    intro u _
-    obtain ⟨δu, hδu, hcont⟩ := Metric.continuous_iff.1 hf u (ε / 2) (by positivity)
-    refine ⟨δu / 2, by positivity, fun w hw ↦ hcont w (by linarith)⟩
+  have hpoint : ∀ u ∈ C, ∃ r > 0, ∀ w : X, dist w u < 2 * r → dist (f w) (f u) < ε / 2 :=
+    fun u _ ↦ by
+      obtain ⟨δu, _, hcont⟩ := Metric.continuous_iff.1 hf u (ε / 2) (by positivity)
+      exact ⟨δu / 2, by positivity, fun w hw ↦ hcont w (by linarith)⟩
   choose r hr_pos hr_bound using hpoint
-  have hcov : C ⊆ ⋃ u ∈ C, Metric.ball u (if hu : u ∈ C then r u hu else 1) := by
-    intro u hu
-    refine Set.mem_biUnion hu ?_
-    simp only [hu, ↓reduceDIte]
-    exact Metric.mem_ball_self (hr_pos u hu)
-  obtain ⟨F_set, hF_sub, hF_fin, hsub⟩ := hC.elim_finite_subcover_image
-    (fun u _ ↦ Metric.isOpen_ball) hcov
+  have hcov : C ⊆ ⋃ u ∈ C, Metric.ball u (if hu : u ∈ C then r u hu else 1) := fun u hu ↦
+    Set.mem_biUnion hu (by simp only [hu, ↓reduceDIte]; exact Metric.mem_ball_self (hr_pos u hu))
+  obtain ⟨F_set, hF_sub, hF_fin, hsub⟩ :=
+    hC.elim_finite_subcover_image (fun u _ ↦ Metric.isOpen_ball) hcov
   let F : Finset X := hF_fin.toFinset
   by_cases hF_empty : F = ∅
   · refine ⟨1, zero_lt_one, fun u hu _ _ ↦ ?_⟩
@@ -812,29 +897,21 @@ private lemma exists_tube_radius_on_compact {X Y : Type*} [MetricSpace X] [Metri
   · have hF_ne : F.Nonempty := Finset.nonempty_iff_ne_empty.2 hF_empty
     let δ : ℝ := F.inf' hF_ne fun u ↦
       if hu : u ∈ F then r u (hF_sub (hF_fin.mem_toFinset.1 hu)) else 1
-    have hδ : 0 < δ := by
-      rw [Finset.lt_inf'_iff]
-      intro u hu
-      simp only [hu, ↓reduceDIte]
-      exact hr_pos u (hF_sub (hF_fin.mem_toFinset.1 hu))
+    have hδ : 0 < δ := (Finset.lt_inf'_iff _).2 fun u hu ↦ by
+      simp only [hu, ↓reduceDIte]; exact hr_pos u (hF_sub (hF_fin.mem_toFinset.1 hu))
     refine ⟨δ, hδ, fun u hu v hvu ↦ ?_⟩
     obtain ⟨w, hw_set, huw⟩ := Set.mem_iUnion₂.1 (hsub hu)
     have hwF : w ∈ F := hF_fin.mem_toFinset.2 hw_set
     have hwC : w ∈ C := hF_sub (hF_fin.mem_toFinset.1 hwF)
     simp only [Metric.mem_ball, hwC, ↓reduceDIte] at huw
     have hδ_le : δ ≤ r w hwC := by
-      have hle := Finset.inf'_le (f := fun z ↦
+      simpa [hwF] using Finset.inf'_le (f := fun z ↦
         if hz : z ∈ F then r z (hF_sub (hF_fin.mem_toFinset.1 hz)) else 1) hwF
-      simpa [hwF] using hle
-    have hvw : dist v w < 2 * r w hwC := by
-      calc dist v w ≤ dist v u + dist u w := dist_triangle v u w
-        _ < δ + r w hwC := add_lt_add hvu huw
-        _ ≤ r w hwC + r w hwC := add_le_add_left hδ_le (r w hwC)
-        _ = 2 * r w hwC := by ring
+    have hvw : dist v w < 2 * r w hwC :=
+      (dist_triangle v u w).trans_lt (by linarith)
     calc dist (f v) (f u) ≤ dist (f v) (f w) + dist (f w) (f u) := dist_triangle _ _ _
       _ = dist (f v) (f w) + dist (f u) (f w) := by rw [dist_comm (f w) (f u)]
-      _ < ε / 2 + ε / 2 :=
-          add_lt_add (hr_bound w hwC v hvw) (hr_bound w hwC u (by linarith))
+      _ < ε / 2 + ε / 2 := add_lt_add (hr_bound w hwC v hvw) (hr_bound w hwC u (by linarith))
       _ = ε := add_halves ε
 
 private lemma exists_multiOutput_sigmoid_ann {d_in d_out : ℕ}
@@ -849,11 +926,9 @@ private lemma exists_multiOutput_sigmoid_ann {d_in d_out : ℕ}
       ∃ (N : ℕ) (W₁ : Matrix (Fin N) (Fin d_in) ℝ) (b₁ w₂ : Fin N → ℝ) (b₂ : ℝ),
         ∀ x ∈ K,
           |(NeuralNetwork.ANN.singleHiddenLayer W₁ b₁ w₂ b₂).realizeEuclidScalar
-            Real.sigmoid rfl rfl x - (g x).ofLp i| < δ_coord := by
-    intro i
-    have hgi : ContinuousOn (fun x ↦ (g x).ofLp i) K :=
-      ((continuous_apply i).comp (PiLp.continuous_ofLp 2 _)).comp_continuousOn hg
-    exact NeuralNetwork.exists_singleHiddenLayer_sigmoid_approx_compact hK hgi hδ_coord
+            Real.sigmoid rfl rfl x - (g x).ofLp i| < δ_coord := fun i ↦
+    NeuralNetwork.exists_singleHiddenLayer_sigmoid_approx_compact hK
+      (((continuous_apply i).comp (PiLp.continuous_ofLp 2 _)).comp_continuousOn hg) hδ_coord
   choose N W₁ b₁ w₂ b₂ happrox using heach
   let idxType := Σ i : Fin d_out, Fin (N i)
   let N_tot := Fintype.card idxType
@@ -866,8 +941,7 @@ private lemma exists_multiOutput_sigmoid_ann {d_in d_out : ℕ}
         if h : (e.symm k).1 = i then w₂ i (h ▸ (e.symm k).2) else 0
       bias := fun i ↦ b₂ i }
   let net : NeuralNetwork.ANN :=
-    { inDim := d_in
-      outDim := d_out
+    { inDim := d_in, outDim := d_out
       chain := NeuralNetwork.ANNChain.cons L_in (NeuralNetwork.ANNChain.single L_out) }
   refine ⟨net, rfl, rfl, fun x hx ↦ ?_⟩
   have hcoord : ∀ i : Fin d_out,
@@ -875,43 +949,29 @@ private lemma exists_multiOutput_sigmoid_ann {d_in d_out : ℕ}
         (NeuralNetwork.ANN.singleHiddenLayer (W₁ i) (b₁ i) (w₂ i) (b₂ i)).realizeEuclidScalar
           Real.sigmoid rfl rfl x := by
     intro i
-    simp only [net, NeuralNetwork.ANN.realizeAt_apply,
-      NeuralNetwork.ANN.realize_mk, NeuralNetwork.ANNChain.realize_cons,
-      NeuralNetwork.ANNChain.realize_single,
-      NeuralNetwork.AffineLayer.eval_apply,
-      NeuralNetwork.multidimAct_apply, L_in, L_out, Matrix.mulVec, dotProduct, Matrix.of_apply,
+    simp only [net, NeuralNetwork.ANN.realizeAt_apply, NeuralNetwork.ANN.realize_mk,
+      NeuralNetwork.ANNChain.realize_cons, NeuralNetwork.ANNChain.realize_single,
+      NeuralNetwork.AffineLayer.eval_apply, NeuralNetwork.multidimAct_apply, L_in, L_out,
+      Matrix.mulVec, dotProduct, Matrix.of_apply,
       NeuralNetwork.ANN.realizeEuclidScalar_singleHiddenLayer]
-    congr 1
-    rw [← e.sum_comp]
-    rw [Fintype.sum_sigma]
-    rw [Finset.sum_eq_single i]
+    congr 1; rw [← e.sum_comp, Fintype.sum_sigma, Finset.sum_eq_single i]
     · refine Finset.sum_congr rfl fun r _ ↦ ?_
       have hp : e.symm (e ⟨i, r⟩) = ⟨i, r⟩ := e.symm_apply_apply ⟨i, r⟩
-      generalize hq : e.symm (e ⟨i, r⟩) = q at hp ⊢
-      subst hp
-      simp
-    · intro i' _ hi'
-      refine Finset.sum_eq_zero fun r _ ↦ ?_
-      have hp : e.symm (e ⟨i', r⟩) = ⟨i', r⟩ := e.symm_apply_apply ⟨i', r⟩
-      simp [hp, hi']
-    · intro hi
-      exact absurd (Finset.mem_univ i) hi
+      generalize e.symm (e ⟨i, r⟩) = q at hp ⊢; subst hp; simp
+    · intro i' _ hi'; exact Finset.sum_eq_zero fun r _ ↦ by simp [e.symm_apply_apply ⟨i', r⟩, hi']
+    · intro hi; exact absurd (Finset.mem_univ i) hi
   have hsq : ‖WithLp.toLp 2 (net.realizeAt Real.sigmoid rfl rfl x.ofLp) - g x‖ ^ 2 ≤ δ ^ 2 := by
     rw [EuclideanSpace.norm_sq_eq]
     calc ∑ i : Fin d_out,
             ‖(WithLp.toLp 2 (net.realizeAt Real.sigmoid rfl rfl x.ofLp) - g x).ofLp i‖ ^ 2
-        ≤ ∑ _i : Fin d_out, δ_coord ^ 2 := by
-          refine Finset.sum_le_sum fun i _ ↦ ?_
+        ≤ ∑ _i : Fin d_out, δ_coord ^ 2 := Finset.sum_le_sum fun i _ ↦ by
           rw [WithLp.ofLp_sub, Pi.sub_apply, WithLp.ofLp_toLp, Real.norm_eq_abs, hcoord i]
           exact pow_le_pow_left₀ (abs_nonneg _) (happrox i x hx).le 2
       _ = (d_out : ℝ) * δ_coord ^ 2 := by simp [Finset.sum_const, nsmul_eq_mul]
-      _ ≤ ((d_out : ℝ) + 1) * δ_coord ^ 2 := by
-          refine mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+      _ ≤ ((d_out : ℝ) + 1) * δ_coord ^ 2 := mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
       _ = δ ^ 2 := by
-          dsimp [δ_coord]
-          rw [div_pow, Real.sq_sqrt (by positivity)]
-          have hpos : (d_out : ℝ) + 1 ≠ 0 := by positivity
-          field_simp [hpos]
+          dsimp [δ_coord]; rw [div_pow, Real.sq_sqrt (by positivity)]
+          field_simp [show (d_out : ℝ) + 1 ≠ 0 by positivity]
   nlinarith [norm_nonneg (WithLp.toLp 2 (net.realizeAt Real.sigmoid rfl rfl x.ofLp) - g x), hδ]
 
 /-- **Lemma 1 (Universal Approximation Property on Compact Sets of
@@ -927,14 +987,11 @@ theorem exists_neuralOperator_approx_compact {s r : ℕ}
     {C : Set (PeriodicSobolev 2 1 s)} (hC : IsCompact C)
     {eps : ℝ} (heps : 0 < eps) :
     ∃ O : PeriodicSobolevNeuralOperator s r, ∀ u ∈ C, ‖O.eval u - OStar u‖ ≤ eps := by
-  -- Step 1: Truncate output modes on compact image `OStar '' C` within `eps / 3`
   obtain ⟨S_out, hSout⟩ :=
     exists_uniform_freqTrunc_on_compact (hC.image hOCont) (by positivity : 0 < eps / 3)
-  -- Step 2: Uniform continuity tube around compact `C` for `OStar` within `eps / 3`
   obtain ⟨δ_in, hδ_in, hδ_unif⟩ :=
     exists_tube_radius_on_compact hOCont hC (by positivity : 0 < eps / 3)
   obtain ⟨S_in, hSin⟩ := exists_uniform_freqTrunc_on_compact hC hδ_in
-  -- Step 3: Approximate reduced finite-dimensional spectral map within `eps / 3`
   let T_in := S_in ∪ S_in.image Neg.neg
   let T_out := S_out ∪ S_out.image Neg.neg
   let d_in := Fintype.card ({k : Fin 2 → ℤ // k ∈ T_in} × Bool)
@@ -946,45 +1003,32 @@ theorem exists_neuralOperator_approx_compact {s r : ℕ}
   let encOutCLM := periodicFourierEncode r S_out
   let decOutCLM := periodicFourierDecode r S_out
   let toFinIn : EuclideanSpace ℝ ({k : Fin 2 → ℤ // k ∈ T_in} × Bool) →
-      EuclideanSpace ℝ (Fin d_in) :=
-    fun v ↦ WithLp.toLp 2 fun idx ↦ v.ofLp (eIn.symm idx)
+      EuclideanSpace ℝ (Fin d_in) := fun v ↦ WithLp.toLp 2 fun idx ↦ v.ofLp (eIn.symm idx)
   let fromFinIn : EuclideanSpace ℝ (Fin d_in) →
       EuclideanSpace ℝ ({k : Fin 2 → ℤ // k ∈ T_in} × Bool) :=
     fun x ↦ WithLp.toLp 2 fun q ↦ x.ofLp (eIn q)
   let toFinOut : EuclideanSpace ℝ ({k : Fin 2 → ℤ // k ∈ T_out} × Bool) →
-      EuclideanSpace ℝ (Fin d_out) :=
-    fun w ↦ WithLp.toLp 2 fun idx ↦ w.ofLp (eOut.symm idx)
+      EuclideanSpace ℝ (Fin d_out) := fun w ↦ WithLp.toLp 2 fun idx ↦ w.ofLp (eOut.symm idx)
   let fromFinOut : EuclideanSpace ℝ (Fin d_out) →
       EuclideanSpace ℝ ({k : Fin 2 → ℤ // k ∈ T_out} × Bool) :=
     fun y ↦ WithLp.toLp 2 fun q ↦ y.ofLp (eOut q)
-  have htoFinIn_cont : Continuous toFinIn :=
-    (PiLp.continuous_toLp 2 _).comp
-      (continuous_pi fun idx ↦ (continuous_apply (eIn.symm idx)).comp (PiLp.continuous_ofLp 2 _))
-  have hfromFinIn_cont : Continuous fromFinIn :=
-    (PiLp.continuous_toLp 2 _).comp
-      (continuous_pi fun q ↦ (continuous_apply (eIn q)).comp (PiLp.continuous_ofLp 2 _))
-  have htoFinOut_cont : Continuous toFinOut :=
-    (PiLp.continuous_toLp 2 _).comp
-      (continuous_pi fun idx ↦ (continuous_apply (eOut.symm idx)).comp (PiLp.continuous_ofLp 2 _))
+  have htoFinIn_cont : Continuous toFinIn := (PiLp.continuous_toLp 2 _).comp
+    (continuous_pi fun idx ↦ (continuous_apply (eIn.symm idx)).comp (PiLp.continuous_ofLp 2 _))
+  have hfromFinIn_cont : Continuous fromFinIn := (PiLp.continuous_toLp 2 _).comp
+    (continuous_pi fun q ↦ (continuous_apply (eIn q)).comp (PiLp.continuous_ofLp 2 _))
+  have htoFinOut_cont : Continuous toFinOut := (PiLp.continuous_toLp 2 _).comp
+    (continuous_pi fun idx ↦ (continuous_apply (eOut.symm idx)).comp (PiLp.continuous_ofLp 2 _))
   let g : EuclideanSpace ℝ (Fin d_in) → EuclideanSpace ℝ (Fin d_out) :=
     fun x ↦ toFinOut (encOutCLM (OStar (decInCLM (fromFinIn x))))
-  have hg_cont : Continuous g :=
-    htoFinOut_cont.comp (encOutCLM.continuous.comp
-      (hOCont.comp (decInCLM.continuous.comp hfromFinIn_cont)))
+  have hg_cont : Continuous g := htoFinOut_cont.comp
+    (encOutCLM.continuous.comp (hOCont.comp (decInCLM.continuous.comp hfromFinIn_cont)))
   let K_fin : Set (EuclideanSpace ℝ (Fin d_in)) := (fun u ↦ toFinIn (encCLM u)) '' C
-  have hK_fin : IsCompact K_fin :=
-    hC.image (htoFinIn_cont.comp encCLM.continuous)
   let C_dec := ‖decOutCLM‖ + 1
   have hCdec_pos : 0 < C_dec := by positivity
-  obtain ⟨net, hin, hout, hnet_approx⟩ :=
-    exists_multiOutput_sigmoid_ann hK_fin hg_cont.continuousOn
-      (by positivity : 0 < (eps / 3) / C_dec)
+  obtain ⟨net, hin, hout, hnet_approx⟩ := exists_multiOutput_sigmoid_ann
+    (hC.image (htoFinIn_cont.comp encCLM.continuous)) hg_cont.continuousOn
+    (by positivity : 0 < (eps / 3) / C_dec)
   refine ⟨⟨S_in, S_out, net, hin, hout⟩, fun u hu ↦ ?_⟩
-  -- Compare `O.eval u` with `freqTrunc S_out (OStar (freqTrunc S_in u))`
-  have h_from_to_in : fromFinIn (toFinIn (encCLM u)) = encCLM u := by
-    ext q; simp [fromFinIn, toFinIn]
-  have h_dec_enc_in : decInCLM (encCLM u) = PeriodicSobolev.freqTrunc S_in u :=
-    periodicFourierDecode_encode_eq_freqTrunc s S_in u
   have h_eval_eq :
       (⟨S_in, S_out, net, hin, hout⟩ : PeriodicSobolevNeuralOperator s r).eval u -
         PeriodicSobolev.freqTrunc S_out (OStar (PeriodicSobolev.freqTrunc S_in u)) =
@@ -995,68 +1039,449 @@ theorem exists_neuralOperator_approx_compact {s r : ℕ}
         decOutCLM (fromFinOut (g (toFinIn (encCLM u)))) := by
       have hfrom_to_out : ∀ w, fromFinOut (toFinOut w) = w := fun w ↦ by
         ext q; simp [fromFinOut, toFinOut]
+      have hfrom_to_in : fromFinIn (toFinIn (encCLM u)) = encCLM u := by
+        ext q; simp [fromFinIn, toFinIn]
       rw [← periodicFourierDecode_encode_eq_freqTrunc r S_out]
-      dsimp [g]
-      rw [hfrom_to_out, h_from_to_in, h_dec_enc_in]
+      dsimp [g]; rw [hfrom_to_out, hfrom_to_in, periodicFourierDecode_encode_eq_freqTrunc s S_in u]
     rw [h1]
     have hmap_sub : ∀ y₁ y₂ : EuclideanSpace ℝ (Fin d_out),
         decOutCLM (fromFinOut y₁) - decOutCLM (fromFinOut y₂) =
-          decOutCLM (fromFinOut (y₁ - y₂)) := by
-      intro y₁ y₂
-      rw [← map_sub]
-      congr 1
-    rw [← hmap_sub]
-    rfl
-  have hfromOut_norm : ∀ z : EuclideanSpace ℝ (Fin d_out), ‖fromFinOut z‖ = ‖z‖ := by
-    intro z
+          decOutCLM (fromFinOut (y₁ - y₂)) := fun y₁ y₂ ↦ by rw [← map_sub]; congr 1
+    rw [← hmap_sub]; rfl
+  have hfromOut_norm : ∀ z : EuclideanSpace ℝ (Fin d_out), ‖fromFinOut z‖ = ‖z‖ := fun z ↦ by
     have hsq : ‖fromFinOut z‖ ^ 2 = ‖z‖ ^ 2 := by
       rw [EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
-      simp only [fromFinOut]
       exact eOut.sum_comp fun q ↦ ‖z.ofLp q‖ ^ 2
     nlinarith [norm_nonneg (fromFinOut z), norm_nonneg z]
   have hstep3 :
       ‖(⟨S_in, S_out, net, hin, hout⟩ : PeriodicSobolevNeuralOperator s r).eval u -
-        PeriodicSobolev.freqTrunc S_out (OStar (PeriodicSobolev.freqTrunc S_in u))‖ ≤
-        eps / 3 := by
+        PeriodicSobolev.freqTrunc S_out (OStar (PeriodicSobolev.freqTrunc S_in u))‖ ≤ eps / 3 := by
     rw [h_eval_eq]
-    calc ‖decOutCLM (fromFinOut _)‖
-        ≤ ‖decOutCLM‖ * ‖fromFinOut _‖ := decOutCLM.le_opNorm _
+    calc ‖decOutCLM (fromFinOut _)‖ ≤ ‖decOutCLM‖ * ‖fromFinOut _‖ := decOutCLM.le_opNorm _
       _ = ‖decOutCLM‖ *
             ‖WithLp.toLp 2 (net.realizeAt Real.sigmoid hin hout (toFinIn (encCLM u)).ofLp) -
               g (toFinIn (encCLM u))‖ := by rw [hfromOut_norm]
       _ ≤ C_dec * ((eps / 3) / C_dec) :=
           mul_le_mul (by linarith) (hnet_approx _ ⟨u, hu, rfl⟩) (norm_nonneg _) hCdec_pos.le
       _ = eps / 3 := mul_div_cancel₀ _ hCdec_pos.ne'
-  -- Step 2: `‖freqTrunc S_out (OStar (freqTrunc S_in u)) - freqTrunc S_out (OStar u)‖ ≤ eps/3`
   have hO_diff : ‖OStar (PeriodicSobolev.freqTrunc S_in u) - OStar u‖ < eps / 3 := by
-    have hdist : dist (PeriodicSobolev.freqTrunc S_in u) u < δ_in := by
-      rw [dist_eq_norm]
-      exact hSin u hu
-    simpa [dist_eq_norm] using hδ_unif u hu (PeriodicSobolev.freqTrunc S_in u) hdist
+    simpa [dist_eq_norm] using
+      hδ_unif u hu (PeriodicSobolev.freqTrunc S_in u) (by rw [dist_eq_norm]; exact hSin u hu)
   have hstep2 :
       ‖PeriodicSobolev.freqTrunc S_out (OStar (PeriodicSobolev.freqTrunc S_in u)) -
         PeriodicSobolev.freqTrunc S_out (OStar u)‖ ≤ eps / 3 :=
     (norm_freqTrunc_sub_le r S_out _ _).trans hO_diff.le
-  -- Step 1 bound: `‖freqTrunc S_out (OStar u) - OStar u‖ ≤ eps / 3`
   have hstep1 : ‖PeriodicSobolev.freqTrunc S_out (OStar u) - OStar u‖ ≤ eps / 3 :=
     (hSout (OStar u) ⟨u, hu, rfl⟩).le
-  -- Combine all three bounds via triangle inequality
   set t₁ := (⟨S_in, S_out, net, hin, hout⟩ : PeriodicSobolevNeuralOperator s r).eval u -
     PeriodicSobolev.freqTrunc S_out (OStar (PeriodicSobolev.freqTrunc S_in u))
   set t₂ := PeriodicSobolev.freqTrunc S_out (OStar (PeriodicSobolev.freqTrunc S_in u)) -
     PeriodicSobolev.freqTrunc S_out (OStar u)
   set t₃ := PeriodicSobolev.freqTrunc S_out (OStar u) - OStar u
   have htotal : (⟨S_in, S_out, net, hin, hout⟩ : PeriodicSobolevNeuralOperator s r).eval u -
-      OStar u = (t₁ + t₂) + t₃ := by
-    dsimp [t₁, t₂, t₃]
-    abel
+      OStar u = (t₁ + t₂) + t₃ := by dsimp [t₁, t₂, t₃]; abel
   calc ‖(⟨S_in, S_out, net, hin, hout⟩ : PeriodicSobolevNeuralOperator s r).eval u - OStar u‖
       = ‖(t₁ + t₂) + t₃‖ := by rw [htotal]
-    _ ≤ ‖t₁ + t₂‖ + ‖t₃‖ := norm_add_le _ _
-    _ ≤ (‖t₁‖ + ‖t₂‖) + ‖t₃‖ := add_le_add (norm_add_le _ _) le_rfl
+    _ ≤ (‖t₁‖ + ‖t₂‖) + ‖t₃‖ := (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
     _ ≤ (eps / 3 + eps / 3) + eps / 3 := add_le_add (add_le_add hstep3 hstep2) hstep1
     _ = eps := by ring
 
+private lemma abs_sub_zero_le_of_hasDerivAt {f f' : ℝ → ℝ} (hf0 : f 0 = 0)
+    (hcont : Continuous f) (hderiv : ∀ x, HasDerivAt f (f' x) x) (t M : ℝ)
+    (hbound : ∀ c, |c| ≤ |t| → |f' c| ≤ M) : |f t| ≤ M * |t| := by
+  rcases lt_trichotomy t 0 with ht | rfl | ht
+  · obtain ⟨c, hc_mem, hc⟩ :=
+      exists_hasDerivAt_eq_slope f f' ht hcont.continuousOn (fun x _ ↦ hderiv x)
+    have hft : f t = f' c * t := by
+      have hdiff : f 0 - f t = f' c * (0 - t) := by
+        rw [hc, div_mul_cancel₀ _ (by linarith : (0 : ℝ) - t ≠ 0)]
+      linarith [hf0]
+    rw [hft, abs_mul]
+    exact mul_le_mul_of_nonneg_right
+      (hbound c (by rw [abs_of_neg hc_mem.2, abs_of_neg ht]; linarith [hc_mem.1])) (abs_nonneg t)
+  · simp [hf0]
+  · obtain ⟨c, hc_mem, hc⟩ :=
+      exists_hasDerivAt_eq_slope f f' ht hcont.continuousOn (fun x _ ↦ hderiv x)
+    have hft : f t = f' c * t := by
+      have hdiff : f t - f 0 = f' c * (t - 0) := by
+        rw [hc, div_mul_cancel₀ _ (by linarith : t - 0 ≠ 0)]
+      linarith [hf0]
+    rw [hft, abs_mul]
+    exact mul_le_mul_of_nonneg_right
+      (hbound c (by rw [abs_of_pos hc_mem.1, abs_of_pos ht]; linarith [hc_mem.2])) (abs_nonneg t)
+
+private lemma abs_sigmoid_sub_half_le (t : ℝ) : |Real.sigmoid t - 1 / 2| ≤ |t| / 4 := by
+  have hle := abs_sub_zero_le_of_hasDerivAt
+    (f := fun s ↦ Real.sigmoid s - 1 / 2) (f' := fun s ↦ Real.sigmoid s * (1 - Real.sigmoid s))
+    (by simp [Real.sigmoid_zero]) (by fun_prop)
+    (fun x ↦ (Real.hasDerivAt_sigmoid x).sub_const _) t (1 / 4) fun c _ ↦ by
+      have hpos : 0 ≤ Real.sigmoid c * (1 - Real.sigmoid c) :=
+        mul_nonneg (Real.sigmoid_pos c).le (sub_nonneg.mpr (Real.sigmoid_lt_one c).le)
+      rw [abs_of_nonneg hpos]
+      nlinarith [sq_nonneg (Real.sigmoid c - 1 / 2)]
+  linarith
+
+private lemma abs_sigmoid_linearization_error (t : ℝ) :
+    |Real.sigmoid t - 1 / 2 - t / 4| ≤ t ^ 2 / 8 := by
+  have hle := abs_sub_zero_le_of_hasDerivAt
+    (f := fun s ↦ Real.sigmoid s - 1 / 2 - s / 4)
+    (f' := fun s ↦ Real.sigmoid s * (1 - Real.sigmoid s) - 1 / 4)
+    (by norm_num [Real.sigmoid_zero]) (by fun_prop)
+    (fun x ↦ ((Real.hasDerivAt_sigmoid x).sub_const _).sub ((hasDerivAt_id x).div_const 4))
+    t (|t| / 8) fun c hc ↦ by
+      have hfeq : Real.sigmoid c * (1 - Real.sigmoid c) - 1 / 4 =
+          -((Real.sigmoid c - 1 / 2) ^ 2) := by ring
+      rw [hfeq, abs_neg, abs_sq]
+      have h1 : |Real.sigmoid c - 1 / 2| ≤ |c| / 4 := abs_sigmoid_sub_half_le c
+      have h2 : |Real.sigmoid c - 1 / 2| ≤ 1 / 2 := abs_le.2
+        ⟨by linarith [Real.sigmoid_pos c], by linarith [Real.sigmoid_lt_one c]⟩
+      calc (Real.sigmoid c - 1 / 2) ^ 2
+          = |Real.sigmoid c - 1 / 2| * |Real.sigmoid c - 1 / 2| := by rw [← sq_abs, sq]
+        _ ≤ (|c| / 4) * (1 / 2) := mul_le_mul h1 h2 (abs_nonneg _) (by positivity)
+        _ ≤ |t| / 8 := by linarith
+  calc |Real.sigmoid t - 1 / 2 - t / 4| ≤ (|t| / 8) * |t| := hle
+    _ = t ^ 2 / 8 := by rw [← sq_abs, sq]; ring
+
+private lemma abs_sigmoid_scaled_diff_le {η z : ℝ} (hη : 0 < η) :
+    |(4 / η) * (Real.sigmoid (η * z) - 1 / 2) - z| ≤ η * z ^ 2 / 2 := by
+  have heq : (4 / η) * (Real.sigmoid (η * z) - 1 / 2) - z =
+      (4 / η) * (Real.sigmoid (η * z) - 1 / 2 - (η * z) / 4) := by field_simp [hη.ne']
+  rw [heq, abs_mul, abs_of_pos (by positivity : 0 < 4 / η)]
+  calc (4 / η) * |Real.sigmoid (η * z) - 1 / 2 - (η * z) / 4|
+      ≤ (4 / η) * ((η * z) ^ 2 / 8) :=
+        mul_le_mul_of_nonneg_left (abs_sigmoid_linearization_error (η * z)) (by positivity)
+    _ = η * z ^ 2 / 2 := by field_simp [hη.ne']; ring
+
+private def dirac2D (nr nc : ℕ) : Fin nr × Fin nc → ℝ :=
+  fun q ↦ if q.1.val = 0 ∧ q.2.val = 0 then 1 else 0
+
+private lemma conv2DGrid_dirac {nr nc : ℕ} (hnr : 0 < nr) (hnc : 0 < nc)
+    (g : Fin nr × Fin nc → ℝ) :
+    conv2DGrid (dirac2D nr nc) g = g := by
+  ext p
+  let z0 : Fin nr × Fin nc := (⟨0, hnr⟩, ⟨0, hnc⟩)
+  rw [conv2DGrid_apply, Finset.sum_eq_single z0]
+  · have hsub1 : p.1 - z0.1 = p.1 := Fin.ext (by simp [z0, Fin.sub_def, Nat.mod_eq_of_lt p.1.isLt])
+    have hsub2 : p.2 - z0.2 = p.2 := Fin.ext (by simp [z0, Fin.sub_def, Nat.mod_eq_of_lt p.2.isLt])
+    simp [dirac2D, z0, hsub1, hsub2]
+  · intro q _ hq
+    have hnot : ¬ (q.1.val = 0 ∧ q.2.val = 0) := by
+      rintro ⟨h1, h2⟩; exact hq (Prod.ext (Fin.ext h1) (Fin.ext h2))
+    simp [dirac2D, hnot]
+  · intro hmem; exact absurd (Finset.mem_univ z0) hmem
+
+private lemma gridConvVCycle_dirac_eval (h w : ℕ) (hh : 0 < h) (hw : 0 < w)
+    (g : Fin (2 * h) × Fin (2 * w) → ℝ) :
+    (gridConvVCycle h w (dirac2D (2 * h) (2 * w)) (dirac2D (2 * h) (2 * w)) 0 0 0 0).vCycleEval g =
+      g := by
+  have hconv : ∀ u, conv2DGrid (dirac2D (2 * h) (2 * w)) u = u :=
+    fun u ↦ conv2DGrid_dirac (by omega) (by omega) u
+  have hconv0 : ∀ (nr nc : ℕ) (u : Fin nr × Fin nc → ℝ), conv2DGrid 0 u = 0 := by
+    intro nr nc u; ext p; simp [conv2DGrid_apply]
+  simp [gridConvVCycle, MultigridHierarchy.vCycleEval_refine,
+    MultigridHierarchy.vCycleEval_coarsest, hconv, hconv0]
+
+private lemma gridConvVCycle_zero_eval (h w : ℕ) (g : Fin (2 * h) × Fin (2 * w) → ℝ) :
+    (gridConvVCycle h w 0 0 0 0 0 0).vCycleEval g = 0 := by
+  have hconv0 : ∀ (nr nc : ℕ) (u : Fin nr × Fin nc → ℝ),
+      conv2DGridCLM (0 : Fin nr × Fin nc → ℝ) u = 0 := by
+    intro nr nc u; ext p; simp [conv2DGridCLM_apply, conv2DGrid_apply]
+  simp [gridConvVCycle, MultigridHierarchy.vCycleEval_refine,
+    MultigridHierarchy.vCycleEval_coarsest, hconv0]
+
+/-- **Lemma 1 (MgNO Grid Universal Approximation)**:
+on any discretized 2D periodic grid $V = \mathrm{Fin}(2h) \times \mathrm{Fin}(2w) \to \mathbb{R}$
+($0 < h, 0 < w$), every continuous operator $\mathcal{O}^* : V \to V$ can be uniformly
+approximated within any $\epsilon > 0$ on any compact set $\mathcal{C} \subset V$ by a depth-1
+Multigrid Neural Operator `mkMultigridNeuralOperator` using 2-level convolutional
+`MultigridHierarchy` V-cycles `gridConvVCycle` (`conv2DGridCLM`, `stridedRestrict2DCLM`,
+`transposedProlong2DCLM` on coarse grid $\mathrm{Fin}(h) \times \mathrm{Fin}(w) \to \mathbb{R}$),
+constant first-layer bias `b0`, `affineBias`, and pointwise `Real.sigmoid` activation. -/
+theorem exists_mgno_grid_approx_compact {h w : ℕ} (hh : 0 < h) (hw : 0 < w)
+    (OStar : (Fin (2 * h) × Fin (2 * w) → ℝ) → (Fin (2 * h) × Fin (2 * w) → ℝ))
+    (hOCont : Continuous OStar)
+    {C : Set (Fin (2 * h) × Fin (2 * w) → ℝ)} (hC : IsCompact C)
+    {eps : ℝ} (heps : 0 < eps) :
+    ∃ (n : ℕ)
+      (liftLinear : (Fin (2 * h) × Fin (2 * w) → ℝ) →L[ℝ]
+        (Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ)))
+      (K_fine B_fine R_grid P_grid :
+        Fin 1 → Fin n → Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ))
+      (K_coarse B_coarse :
+        Fin 1 → Fin n → Fin n → (Fin h × Fin w → ℝ))
+      (b0 : Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ))
+      (alpha : Fin 1 → Matrix (Fin n) (Fin n) ℝ)
+      (beta : Fin 1 → (Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ)))
+      (readout : (Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ)) →L[ℝ]
+        (Fin (2 * h) × Fin (2 * w) → ℝ)),
+      ∀ f ∈ C,
+        ‖(mkMultigridNeuralOperator liftLinear
+            (fun l i j ↦ gridConvVCycle h w (K_fine l i j) (B_fine l i j)
+              (R_grid l i j) (P_grid l i j) (K_coarse l i j) (B_coarse l i j))
+            (fun _ ↦ b0) alpha beta (fun v p ↦ Real.sigmoid (v p)) readout).eval f -
+          OStar f‖ ≤ eps := by
+  let d := Fintype.card (Fin (2 * h) × Fin (2 * w))
+  let eGrid : Fin (2 * h) × Fin (2 * w) ≃ Fin d := Fintype.equivFin _
+  let toEuclid : (Fin (2 * h) × Fin (2 * w) → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
+    LinearMap.toContinuousLinearMap
+      { toFun := fun v ↦ WithLp.toLp 2 fun i ↦ v (eGrid.symm i)
+        map_add' := fun u v ↦ by ext i; rfl
+        map_smul' := fun c v ↦ by ext i; rfl }
+  let fromEuclid : EuclideanSpace ℝ (Fin d) →L[ℝ] (Fin (2 * h) × Fin (2 * w) → ℝ) :=
+    LinearMap.toContinuousLinearMap
+      { toFun := fun x p ↦ x.ofLp (eGrid p)
+        map_add' := fun x y ↦ by ext p; rfl
+        map_smul' := fun c x ↦ by ext p; rfl }
+  let K_euc : Set (EuclideanSpace ℝ (Fin d)) := toEuclid '' C
+  have hK_euc : IsCompact K_euc := hC.image toEuclid.continuous
+  let δ_coord : ℝ := (eps / 2) / Real.sqrt ((d : ℝ) + 1)
+  have hδ_coord : 0 < δ_coord := by positivity
+  have heach : ∀ i : Fin d,
+      ∃ (N : ℕ) (W₁ : Matrix (Fin N) (Fin d) ℝ) (b₁ w₂ : Fin N → ℝ) (b₂ : ℝ),
+        ∀ x ∈ K_euc,
+          |(NeuralNetwork.ANN.singleHiddenLayer W₁ b₁ w₂ b₂).realizeEuclidScalar
+            Real.sigmoid rfl rfl x - (toEuclid (OStar (fromEuclid x))).ofLp i| < δ_coord := by
+    intro i
+    have hgi : ContinuousOn (fun x ↦ (toEuclid (OStar (fromEuclid x))).ofLp i) K_euc :=
+      (((continuous_apply i).comp (PiLp.continuous_ofLp 2 _)).comp
+        (toEuclid.continuous.comp (hOCont.comp fromEuclid.continuous))).continuousOn
+    exact NeuralNetwork.exists_singleHiddenLayer_sigmoid_approx_compact hK_euc hgi hδ_coord
+  choose N W₁ b₁ w₂ b₂ happrox using heach
+  let idxType := Σ i : Fin d, Fin (N i)
+  let N_tot := Fintype.card idxType
+  let e : idxType ≃ Fin N_tot := Fintype.equivFin idxType
+  let W₁_flat : Matrix (Fin N_tot) (Fin d) ℝ :=
+    Matrix.of fun k j ↦ W₁ (e.symm k).1 (e.symm k).2 j
+  let b₁_flat : Fin N_tot → ℝ := fun k ↦ b₁ (e.symm k).1 (e.symm k).2
+  let W₂_flat : Matrix (Fin d) (Fin N_tot) ℝ :=
+    Matrix.of fun i k ↦ if h : (e.symm k).1 = i then w₂ i (h ▸ (e.symm k).2) else 0
+  let y_ann : (Fin (2 * h) × Fin (2 * w) → ℝ) → Fin d → ℝ := fun f i ↦
+    ∑ k : Fin N_tot,
+      W₂_flat i k * Real.sigmoid ((W₁_flat.mulVec (toEuclid f).ofLp) k + b₁_flat k) + b₂ i
+  have hy_ann_eq : ∀ (f : Fin (2 * h) × Fin (2 * w) → ℝ) (i : Fin d),
+      y_ann f i =
+        (NeuralNetwork.ANN.singleHiddenLayer (W₁ i) (b₁ i) (w₂ i) (b₂ i)).realizeEuclidScalar
+          Real.sigmoid rfl rfl (toEuclid f) := by
+    intro f i
+    simp only [y_ann, NeuralNetwork.ANN.realizeEuclidScalar_singleHiddenLayer,
+      Matrix.mulVec, dotProduct, W₁_flat, b₁_flat, W₂_flat, Matrix.of_apply]
+    congr 1
+    rw [← e.sum_comp, Fintype.sum_sigma, Finset.sum_eq_single i]
+    · refine Finset.sum_congr rfl fun r _ ↦ ?_
+      have hp : e.symm (e ⟨i, r⟩) = ⟨i, r⟩ := e.symm_apply_apply ⟨i, r⟩
+      generalize e.symm (e ⟨i, r⟩) = q at hp ⊢
+      subst hp; simp
+    · intro i' _ hi'; exact Finset.sum_eq_zero fun r _ ↦ by simp [e.symm_apply_apply ⟨i', r⟩, hi']
+    · intro hi; exact absurd (Finset.mem_univ i) hi
+  let M : ℝ := ∑ i : Fin d, (∑ k : Fin N_tot, |W₂_flat i k| + |b₂ i|)
+  have hM : ∀ f : Fin (2 * h) × Fin (2 * w) → ℝ, ∀ i : Fin d, |y_ann f i| ≤ M := fun f i ↦ by
+    have hi : |y_ann f i| ≤ ∑ k : Fin N_tot, |W₂_flat i k| + |b₂ i| := by
+      refine (abs_add_le _ _).trans (add_le_add ?_ le_rfl)
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun k _ ↦ ?_)
+      rw [abs_mul, abs_of_pos (Real.sigmoid_pos _)]
+      exact mul_le_of_le_one_right (abs_nonneg _) (Real.sigmoid_lt_one _).le
+    exact hi.trans (Finset.single_le_sum
+      (f := fun i' ↦ ∑ k : Fin N_tot, |W₂_flat i' k| + |b₂ i'|)
+      (fun i' _ ↦ add_nonneg (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (abs_nonneg _))
+      (Finset.mem_univ i))
+  let η : ℝ := eps / (M ^ 2 + 1)
+  have hη : 0 < η := by positivity
+  let n : ℕ := (N_tot + 1) + (d + 1)
+  let hidIdx : Fin N_tot → Fin n := fun k ↦ Fin.castAdd (d + 1) (Fin.castAdd 1 k)
+  let biasIdx : Fin n := Fin.castAdd (d + 1) (Fin.natAdd N_tot (0 : Fin 1))
+  let outIdx : Fin d → Fin n := fun i ↦ Fin.natAdd (N_tot + 1) (Fin.castAdd 1 i)
+  let refIdx : Fin n := Fin.natAdd (N_tot + 1) (Fin.natAdd d (0 : Fin 1))
+  let liftLinear :
+      (Fin (2 * h) × Fin (2 * w) → ℝ) →L[ℝ] (Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ)) :=
+    LinearMap.toContinuousLinearMap
+      { toFun := fun f ↦ Fin.addCases
+          (Fin.addCases (fun k _ ↦ (W₁_flat.mulVec (toEuclid f).ofLp) k) (fun _ _ ↦ 0))
+          (fun _ _ ↦ 0)
+        map_add' := fun f₁ f₂ ↦ by
+          ext c p
+          induction c using Fin.addCases with
+          | left a =>
+            induction a using Fin.addCases with
+            | left k => simp [Pi.add_apply, map_add, WithLp.ofLp_add, Matrix.mulVec_add]
+            | right u => simp [Pi.add_apply]
+          | right b => simp [Pi.add_apply]
+        map_smul' := fun r f ↦ by
+          ext c p
+          induction c using Fin.addCases with
+          | left a =>
+            induction a using Fin.addCases with
+            | left k => simp [Pi.smul_apply, map_smul, WithLp.ofLp_smul, Matrix.mulVec_smul]
+            | right u => simp [Pi.smul_apply]
+          | right b => simp [Pi.smul_apply] }
+  let K_fine : Fin 1 → Fin n → Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ) :=
+    fun _ i j ↦ if i = j then dirac2D (2 * h) (2 * w) else 0
+  let B_fine : Fin 1 → Fin n → Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ) :=
+    fun _ i j ↦ if i = j then dirac2D (2 * h) (2 * w) else 0
+  let R_grid : Fin 1 → Fin n → Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ) := fun _ _ _ ↦ 0
+  let P_grid : Fin 1 → Fin n → Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ) := fun _ _ _ ↦ 0
+  let K_coarse : Fin 1 → Fin n → Fin n → (Fin h × Fin w → ℝ) := fun _ _ _ ↦ 0
+  let B_coarse : Fin 1 → Fin n → Fin n → (Fin h × Fin w → ℝ) := fun _ _ _ ↦ 0
+  let vcycles : Fin 1 → Fin n → Fin n → MultigridHierarchy (Fin (2 * h) × Fin (2 * w) → ℝ) 1 :=
+    fun l i j ↦ gridConvVCycle h w (K_fine l i j) (B_fine l i j)
+      (R_grid l i j) (P_grid l i j) (K_coarse l i j) (B_coarse l i j)
+  let b0 : Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ) :=
+    Fin.addCases
+      (Fin.addCases (fun k _ ↦ b₁_flat k) (fun _ _ ↦ 0)) (fun _ _ ↦ 0)
+  let outWeight : Fin n → Fin n → ℝ := fun a b ↦
+    Fin.addCases (fun _ ↦ 0) (Fin.addCases
+      (fun i ↦ Fin.addCases
+        (Fin.addCases (fun k ↦ η * W₂_flat i k) (fun _ ↦ η * 2 * b₂ i))
+        (fun _ ↦ 0) b)
+      (fun _ ↦ 0)) a
+  let alpha : Fin 1 → Matrix (Fin n) (Fin n) ℝ :=
+    fun _ ↦ Matrix.of fun a b ↦ (if a = b then -1 else 0) + outWeight a b
+  let beta : Fin 1 → (Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ)) := fun _ _ _ ↦ 0
+  let act : (Fin (2 * h) × Fin (2 * w) → ℝ) → (Fin (2 * h) × Fin (2 * w) → ℝ) :=
+    fun v p ↦ Real.sigmoid (v p)
+  let readout :
+      (Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ)) →L[ℝ] (Fin (2 * h) × Fin (2 * w) → ℝ) :=
+    LinearMap.toContinuousLinearMap
+      { toFun := fun g p ↦ (4 / η) * (g (outIdx (eGrid p)) p - g refIdx p)
+        map_add' := fun g₁ g₂ ↦ by ext p; simp only [Pi.add_apply]; ring
+        map_smul' := fun r g ↦ by ext p; simp only [Pi.smul_apply, RingHom.id_apply]; ring }
+  refine ⟨n, liftLinear, K_fine, B_fine, R_grid, P_grid, K_coarse, B_coarse,
+    b0, alpha, beta, readout, fun f hf ↦ ?_⟩
+  let G := mkMultigridNeuralOperator liftLinear vcycles (fun _ ↦ b0) alpha beta act readout
+  have hg1_hid : ∀ (k : Fin N_tot) (p : Fin (2 * h) × Fin (2 * w)),
+      G.hiddenState f 0 (Nat.zero_le 1) (hidIdx k) p =
+        Real.sigmoid ((W₁_flat.mulVec (toEuclid f).ofLp) k + b₁_flat k) := fun k p ↦ by
+    rw [DeepNeuralOperator.hiddenState_zero, DeepNeuralOperator.channelAct_apply, Pi.add_apply]
+    simp [G, mkMultigridNeuralOperator, act, liftLinear, b0, hidIdx]
+  have hg1_bias : ∀ p : Fin (2 * h) × Fin (2 * w),
+      G.hiddenState f 0 (Nat.zero_le 1) biasIdx p = 1 / 2 := fun p ↦ by
+    rw [DeepNeuralOperator.hiddenState_zero, DeepNeuralOperator.channelAct_apply, Pi.add_apply]
+    simp [G, mkMultigridNeuralOperator, act, liftLinear, b0, biasIdx, Real.sigmoid_zero]
+  have hvcycle_id : ∀ (g : Fin n → (Fin (2 * h) × Fin (2 * w) → ℝ)) (a : Fin n),
+      channelVCycleCLM (vcycles 0) g a = g a := fun g a ↦ by
+    change ∑ b : Fin n, (vcycles 0 a b).toContinuousLinearMap (g b) = g a
+    rw [Finset.sum_eq_single a]
+    · simp only [vcycles, K_fine, B_fine, R_grid, P_grid, K_coarse, B_coarse, ↓reduceIte]
+      exact gridConvVCycle_dirac_eval h w hh hw (g a)
+    · intro b _ hba
+      simp only [vcycles, K_fine, B_fine, R_grid, P_grid, K_coarse, B_coarse, hba.symm, ↓reduceIte]
+      exact gridConvVCycle_zero_eval h w (g b)
+    · intro ha; exact absurd (Finset.mem_univ a) ha
+  have hlayer2_sum : ∀ (a : Fin n) (p : Fin (2 * h) × Fin (2 * w)),
+      (G.hiddenLinear 0 (G.hiddenState f 0 (Nat.zero_le 1)) +
+        G.hiddenBias 0 (G.hiddenState f 0 (Nat.zero_le 1))) a p =
+      ∑ b : Fin n, outWeight a b * G.hiddenState f 0 (Nat.zero_le 1) b p := fun a p ↦ by
+    let g1 := G.hiddenState f 0 (Nat.zero_le 1)
+    change (channelVCycleCLM (vcycles 0) g1 a + affineBias (alpha 0) (beta 0) g1 a) p =
+      ∑ b : Fin n, outWeight a b * g1 b p
+    rw [Pi.add_apply, hvcycle_id g1 a, affineBias_apply, Pi.add_apply, Finset.sum_apply]
+    simp only [beta, add_zero, Pi.smul_apply, smul_eq_mul, alpha, Matrix.of_apply, add_mul,
+      Finset.sum_add_distrib]
+    have hdiag : ∑ b : Fin n, (if a = b then (-1 : ℝ) else 0) * g1 b p = -g1 a p := by
+      rw [Finset.sum_eq_single a]
+      · simp
+      · intro b _ hba; simp [hba.symm]
+      · intro ha; exact absurd (Finset.mem_univ a) ha
+    rw [hdiag]; ring
+  have hg2_out : ∀ (i : Fin d) (p : Fin (2 * h) × Fin (2 * w)),
+      G.hiddenState f 1 le_rfl (outIdx i) p = Real.sigmoid (η * y_ann f i) := fun i p ↦ by
+    rw [DeepNeuralOperator.hiddenState_succ, DeepNeuralOperator.channelAct_apply]
+    change Real.sigmoid ((G.hiddenLinear 0 (G.hiddenState f 0 (Nat.zero_le 1)) +
+      G.hiddenBias 0 (G.hiddenState f 0 (Nat.zero_le 1))) (outIdx i) p) = _
+    congr 1
+    rw [hlayer2_sum (outIdx i) p, Fin.sum_univ_add, Fin.sum_univ_add]
+    have hhid : ∑ k : Fin N_tot,
+        outWeight (outIdx i) (Fin.castAdd (d + 1) (Fin.castAdd 1 k)) *
+          G.hiddenState f 0 (Nat.zero_le 1) (Fin.castAdd (d + 1) (Fin.castAdd 1 k)) p =
+        ∑ k : Fin N_tot,
+          (η * W₂_flat i k) * Real.sigmoid ((W₁_flat.mulVec (toEuclid f).ofLp) k + b₁_flat k) := by
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      have hw : outWeight (outIdx i) (hidIdx k) = η * W₂_flat i k := by
+        simp [outWeight, outIdx, hidIdx]
+      rw [show Fin.castAdd (d + 1) (Fin.castAdd 1 k) = hidIdx k from rfl, hw, hg1_hid k p]
+    have hbias : ∑ _u : Fin 1,
+        outWeight (outIdx i) (Fin.castAdd (d + 1) (Fin.natAdd N_tot _u)) *
+          G.hiddenState f 0 (Nat.zero_le 1) (Fin.castAdd (d + 1) (Fin.natAdd N_tot _u)) p =
+        η * b₂ i := by
+      rw [Fin.sum_univ_one]
+      have hw : outWeight (outIdx i) biasIdx = η * 2 * b₂ i := by
+        simp [outWeight, outIdx, biasIdx]
+      rw [show Fin.castAdd (d + 1) (Fin.natAdd N_tot 0) = biasIdx from rfl, hw, hg1_bias p]; ring
+    have hrest : ∑ j : Fin (d + 1),
+        outWeight (outIdx i) (Fin.natAdd (N_tot + 1) j) *
+          G.hiddenState f 0 (Nat.zero_le 1) (Fin.natAdd (N_tot + 1) j) p = 0 :=
+      Finset.sum_eq_zero fun j _ ↦ by simp [outWeight, outIdx]
+    rw [hhid, hbias, hrest, add_zero]
+    simp only [y_ann, mul_add, Finset.mul_sum]
+    congr 1; exact Finset.sum_congr rfl fun k _ ↦ by ring
+  have hg2_ref : ∀ p : Fin (2 * h) × Fin (2 * w),
+      G.hiddenState f 1 le_rfl refIdx p = 1 / 2 := fun p ↦ by
+    rw [DeepNeuralOperator.hiddenState_succ, DeepNeuralOperator.channelAct_apply]
+    change Real.sigmoid ((G.hiddenLinear 0 (G.hiddenState f 0 (Nat.zero_le 1)) +
+      G.hiddenBias 0 (G.hiddenState f 0 (Nat.zero_le 1))) refIdx p) = 1 / 2
+    rw [hlayer2_sum refIdx p]
+    have h0 : ∑ b : Fin n, outWeight refIdx b * G.hiddenState f 0 (Nat.zero_le 1) b p = 0 :=
+      Finset.sum_eq_zero fun b _ ↦ by simp [outWeight, refIdx]
+    rw [h0, Real.sigmoid_zero]; norm_num
+  have hpart1 : ‖G.eval f - fromEuclid (WithLp.toLp 2 (y_ann f))‖ ≤ eps / 2 := by
+    rw [pi_norm_le_iff_of_nonneg (by positivity)]
+    intro p
+    have hev : G.eval f p = (4 / η) * (Real.sigmoid (η * y_ann f (eGrid p)) - 1 / 2) := by
+      rw [DeepNeuralOperator.eval_def]
+      change (4 / η) * (G.hiddenState f 1 le_rfl (outIdx (eGrid p)) p -
+        G.hiddenState f 1 le_rfl refIdx p) = _
+      rw [hg2_out (eGrid p) p, hg2_ref p]
+    have hfrom : fromEuclid (WithLp.toLp 2 (y_ann f)) p = y_ann f (eGrid p) := by simp [fromEuclid]
+    change |G.eval f p - fromEuclid (WithLp.toLp 2 (y_ann f)) p| ≤ eps / 2
+    rw [hev, hfrom]
+    have hM_sq : y_ann f (eGrid p) ^ 2 ≤ M ^ 2 := by
+      have habs := hM f (eGrid p)
+      nlinarith [abs_nonneg (y_ann f (eGrid p)), sq_abs (y_ann f (eGrid p))]
+    have hM2_le : η * M ^ 2 ≤ eps := by
+      dsimp [η]; rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity : 0 < M ^ 2 + 1)]; nlinarith
+    exact (abs_sigmoid_scaled_diff_le (z := y_ann f (eGrid p)) hη).trans (by nlinarith [hη])
+  have hpart2 : ‖fromEuclid (WithLp.toLp 2 (y_ann f)) - OStar f‖ ≤ eps / 2 := by
+    have hfrom_norm : ∀ z : EuclideanSpace ℝ (Fin d), ‖fromEuclid z‖ ≤ ‖z‖ := fun z ↦
+      (pi_norm_le_iff_of_nonneg (norm_nonneg z)).2 fun p ↦ euclid_abs_ofLp_le_norm z (eGrid p)
+    have hfrom_to : fromEuclid (toEuclid (OStar f)) = OStar f := by
+      ext p; simp [fromEuclid, toEuclid]
+    have hsq : ‖WithLp.toLp 2 (y_ann f) - toEuclid (OStar f)‖ ^ 2 ≤ (eps / 2) ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq]
+      calc ∑ i : Fin d, ‖(WithLp.toLp 2 (y_ann f) - toEuclid (OStar f)).ofLp i‖ ^ 2
+          ≤ ∑ _i : Fin d, δ_coord ^ 2 := by
+            refine Finset.sum_le_sum fun i _ ↦ ?_
+            rw [WithLp.ofLp_sub, Pi.sub_apply, WithLp.ofLp_toLp, Real.norm_eq_abs, hy_ann_eq f i]
+            have hto_from : fromEuclid (toEuclid f) = f := by ext p; simp [fromEuclid, toEuclid]
+            have hap := happrox i (toEuclid f) ⟨f, hf, rfl⟩
+            rw [hto_from] at hap
+            exact pow_le_pow_left₀ (abs_nonneg _) hap.le 2
+        _ = (d : ℝ) * δ_coord ^ 2 := by simp [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ ((d : ℝ) + 1) * δ_coord ^ 2 :=
+            mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)
+        _ = (eps / 2) ^ 2 := by
+            dsimp [δ_coord]
+            rw [div_pow, Real.sq_sqrt (by positivity)]
+            field_simp [show (d : ℝ) + 1 ≠ 0 by positivity]
+    have hnorm_euc : ‖WithLp.toLp 2 (y_ann f) - toEuclid (OStar f)‖ ≤ eps / 2 := by
+      nlinarith [norm_nonneg (WithLp.toLp 2 (y_ann f) - toEuclid (OStar f)), heps]
+    calc ‖fromEuclid (WithLp.toLp 2 (y_ann f)) - OStar f‖
+        = ‖fromEuclid (WithLp.toLp 2 (y_ann f) - toEuclid (OStar f))‖ := by rw [map_sub, hfrom_to]
+      _ ≤ ‖WithLp.toLp 2 (y_ann f) - toEuclid (OStar f)‖ := hfrom_norm _
+      _ ≤ eps / 2 := hnorm_euc
+  calc ‖G.eval f - OStar f‖
+      = ‖(G.eval f - fromEuclid (WithLp.toLp 2 (y_ann f))) +
+          (fromEuclid (WithLp.toLp 2 (y_ann f)) - OStar f)‖ := by abel_nf
+    _ ≤ ‖G.eval f - fromEuclid (WithLp.toLp 2 (y_ann f))‖ +
+          ‖fromEuclid (WithLp.toLp 2 (y_ann f)) - OStar f‖ := norm_add_le _ _
+    _ ≤ eps / 2 + eps / 2 := add_le_add hpart1 hpart2
+    _ = eps := add_halves eps
+
 end UniversalApproximation
+
+attribute [nolint defsWithUnderscore]
+  MultigridHierarchy.toContinuousLinearMap channelVCycleCLM
+  mkMultigridNeuralOperator concreteGridVcycleHierarchy gridConvVCycle
+  periodicFourierEncode periodicFourierDecode
+  PeriodicSobolevNeuralOperator.inModes PeriodicSobolevNeuralOperator.outModes
+  PeriodicSobolevNeuralOperator.net PeriodicSobolevNeuralOperator.eval
 
 end Papers.arxiv_2505_20721

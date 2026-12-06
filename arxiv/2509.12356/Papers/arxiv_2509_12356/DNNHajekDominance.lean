@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -43,11 +43,11 @@ M_\mu^2 + \overline{\sigma}_\varepsilon^2$) under standard Lean axioms.
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Supp_TDNN_Expectations.tex`, `Parts/Supp_DNN_Covariances.tex`)
+From `arXiv:2509.12356` (`Parts/Supp_TDNN_Expectations.tex`, `Parts/Supp_DNN_Covariances.tex`)
 under standard Lean axioms:
 
-- `\label{lem:DNN_k_exp}`: `integral_dnnKernel_eq`, `tendsto_integral_dnnKernel`.
-- `\label{lem:omega_s}`: `dnnKernelVar`, `integral_dnnKernel_sq_eq`, `integral_dnnKernel_sq_le`,
+- Lemma 12: `integral_dnnKernel_eq`, `tendsto_integral_dnnKernel`.
+- Lemma 14: `dnnKernelVar`, `integral_dnnKernel_sq_eq`, `integral_dnnKernel_sq_le`,
   `zetaFullVar_dnnKernel_le`, `tendsto_integral_dnnKernel_sq`.
 -/
 
@@ -236,7 +236,8 @@ theorem integral_dnnKernel_eq (hM : IsNprModel φ f μ σSq P_XY)
 $\mathbb{E}[h_s(x; D_{[s]})] \to \mu(x)$ as $s \to \infty$ for $x \in \mathrm{supp}(\varphi)$ at
 which $\mu$ is continuous. -/
 theorem tendsto_integral_dnnKernel (hM : IsNprModel φ f μ σSq P_XY)
-    {x : EuclideanSpace ℝ (Fin k)} (hx : x ∈ Measure.support φ) (hμ_cont : ContinuousAt μ x) :
+    {x : EuclideanSpace ℝ (Fin k)} (hx : x ∈ Measure.support φ)
+    (hμ_cont : ContinuousWithinAt μ (Measure.support φ) x) :
     Tendsto (fun s : ℕ ↦ genKernelMean P_XY (Measure.dirac ()) s (dnnKernel x))
       atTop (𝓝 (μ x)) := by
   have ht := tendsto_integral_mul_nat_mul_dnnSelectorProfile hM hx hM.integrable_mu hμ_cont
@@ -297,7 +298,7 @@ theorem integral_dnnKernel_sq_le (hM : IsNprModel φ f μ σSq P_XY)
     (hD : IsTdnnVarianceDesign φ f μ σSq) {M_mu : ℝ} (_hM_nn : 0 ≤ M_mu)
     (hmu_bdd : ∀ u ∈ Measure.support φ, |μ u| ≤ M_mu)
     (x : EuclideanSpace ℝ (Fin k)) {s : ℕ} (hs : 1 ≤ s) :
-    dnnKernelVar P_XY s x ≤ M_mu ^ 2 + hD.σSq_hi := by
+    dnnKernelVar P_XY s x ≤ M_mu ^ 2 + hD.σSqHi := by
   have := hM.prob_φ
   rw [integral_dnnKernel_sq_eq hM x hs, ← integral_const_mul]
   have h1_int : Integrable (fun u ↦ (s : ℝ) * ((μ u ^ 2 + σSq u) *
@@ -306,29 +307,29 @@ theorem integral_dnnKernel_sq_le (hM : IsNprModel φ f μ σSq P_XY)
       (((hM.memLp_mu.integrable_mul hM.memLp_mu).congr
         (Eventually.of_forall fun u ↦ (sq (μ u)).symm)).add hM.integrable_σSq)).congr
       (Eventually.of_forall fun u ↦ by dsimp only [Pi.add_apply]; ring)
-  have h2_int : Integrable (fun u ↦ (M_mu ^ 2 + hD.σSq_hi) *
+  have h2_int : Integrable (fun u ↦ (M_mu ^ 2 + hD.σSqHi) *
       ((s : ℝ) * dnnSelectorProfile φ s x u)) φ :=
-    (integrable_mul_dnnSelectorProfile hM x s (integrable_const (M_mu ^ 2 + hD.σSq_hi))).congr
+    (integrable_mul_dnnSelectorProfile hM x s (integrable_const (M_mu ^ 2 + hD.σSqHi))).congr
       (Eventually.of_forall fun u ↦ by ring)
   have hae : ∀ᵐ u ∂φ, (s : ℝ) * ((μ u ^ 2 + σSq u) * dnnSelectorProfile φ s x u) ≤
-      (M_mu ^ 2 + hD.σSq_hi) * ((s : ℝ) * dnnSelectorProfile φ s x u) := by
+      (M_mu ^ 2 + hD.σSqHi) * ((s : ℝ) * dnnSelectorProfile φ s x u) := by
     filter_upwards [hD.ae_mem_support] with u hu
     have hμ_sq : μ u ^ 2 ≤ M_mu ^ 2 := by
       rw [← sq_abs (μ u)]
       exact pow_le_pow_left₀ (abs_nonneg _) (hmu_bdd u hu) 2
-    have hσ_le : σSq u ≤ hD.σSq_hi := (hD.σSq_bounds u hu).2
+    have hσ_le : σSq u ≤ hD.σSqHi := (hD.σSq_bounds u hu).2
     have hq_nn : 0 ≤ (s : ℝ) * dnnSelectorProfile φ s x u :=
       mul_nonneg (Nat.cast_nonneg s) (dnnSelectorProfile_nonneg_le_one φ s x u).1
     calc (s : ℝ) * ((μ u ^ 2 + σSq u) * dnnSelectorProfile φ s x u)
         = (μ u ^ 2 + σSq u) * ((s : ℝ) * dnnSelectorProfile φ s x u) := by ring
-      _ ≤ (M_mu ^ 2 + hD.σSq_hi) * ((s : ℝ) * dnnSelectorProfile φ s x u) :=
+      _ ≤ (M_mu ^ 2 + hD.σSqHi) * ((s : ℝ) * dnnSelectorProfile φ s x u) :=
           mul_le_mul_of_nonneg_right (add_le_add hμ_sq hσ_le) hq_nn
   calc ∫ u, (s : ℝ) * ((μ u ^ 2 + σSq u) * dnnSelectorProfile φ s x u) ∂φ
-      ≤ ∫ u, (M_mu ^ 2 + hD.σSq_hi) * ((s : ℝ) * dnnSelectorProfile φ s x u) ∂φ :=
+      ≤ ∫ u, (M_mu ^ 2 + hD.σSqHi) * ((s : ℝ) * dnnSelectorProfile φ s x u) ∂φ :=
         integral_mono_ae h1_int h2_int hae
-    _ = (M_mu ^ 2 + hD.σSq_hi) * ∫ u, (s : ℝ) * dnnSelectorProfile φ s x u ∂φ :=
+    _ = (M_mu ^ 2 + hD.σSqHi) * ∫ u, (s : ℝ) * dnnSelectorProfile φ s x u ∂φ :=
         integral_const_mul _ _
-    _ = M_mu ^ 2 + hD.σSq_hi := by
+    _ = M_mu ^ 2 + hD.σSqHi := by
         rw [integral_nat_mul_dnnSelectorProfile_eq_one hM x hs, mul_one]
 
 /-- Uniform finite-sample bound $\zeta_s^s(x) \le M_\mu^2 + \overline{\sigma}_\varepsilon^2$ for
@@ -337,7 +338,7 @@ theorem zetaFullVar_dnnKernel_le (hM : IsNprModel φ f μ σSq P_XY)
     (hD : IsTdnnVarianceDesign φ f μ σSq) {M_mu : ℝ} (hM_nn : 0 ≤ M_mu)
     (hmu_bdd : ∀ u ∈ Measure.support φ, |μ u| ≤ M_mu)
     (x : EuclideanSpace ℝ (Fin k)) {s : ℕ} (hs : 1 ≤ s) :
-    zetaFullVar P_XY (Measure.dirac ()) s (dnnKernel x) ≤ M_mu ^ 2 + hD.σSq_hi := by
+    zetaFullVar P_XY (Measure.dirac ()) s (dnnKernel x) ≤ M_mu ^ 2 + hD.σSqHi := by
   have := hM.prob_P_XY
   have h2 := memLp_dnnKernel hM x s
   have h2_sq : Integrable (fun p : (Fin s → EuclideanSpace ℝ (Fin k) × ℝ) × Unit ↦
@@ -357,10 +358,12 @@ theorem zetaFullVar_dnnKernel_le (hM : IsNprModel φ f μ σSq P_XY)
 
 /-- Second-moment convergence (`lem:omega_s`):
 $\Omega_s(x) \to \mu(x)^2 + \sigma_\varepsilon^2(x)$ as $s \to \infty$, when $\mu$ and
-$\sigma_\varepsilon^2$ are continuous at $x \in \mathrm{supp}(\varphi)$. -/
+$\sigma_\varepsilon^2$ are continuous at $x \in \mathrm{supp}(\varphi)$ within
+$\mathrm{supp}(\varphi)$. -/
 theorem tendsto_integral_dnnKernel_sq (hM : IsNprModel φ f μ σSq P_XY)
-    {x : EuclideanSpace ℝ (Fin k)} (hx : x ∈ Measure.support φ) (hμ_cont : ContinuousAt μ x)
-    (hσ_cont : ContinuousAt σSq x) :
+    {x : EuclideanSpace ℝ (Fin k)} (hx : x ∈ Measure.support φ)
+    (hμ_cont : ContinuousWithinAt μ (Measure.support φ) x)
+    (hσ_cont : ContinuousWithinAt σSq (Measure.support φ) x) :
     Tendsto (fun s : ℕ ↦ dnnKernelVar P_XY s x) atTop (𝓝 (μ x ^ 2 + σSq x)) := by
   have hg_int : Integrable (fun u ↦ μ u ^ 2 + σSq u) φ :=
     ((hM.memLp_mu.integrable_mul hM.memLp_mu).congr

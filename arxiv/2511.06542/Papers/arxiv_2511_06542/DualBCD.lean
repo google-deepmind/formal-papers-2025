@@ -15,10 +15,10 @@ public import Papers.arxiv_2511_06542.OptimizationIPG
 /-!
 # Dual Block Coordinate Descent (BCD) Subproblem Solver and Finite Termination
 
-Dual formulation (`\label{eq_dual_ls}`), weak and strong duality, sufficient stopping criterion
-(`\label{eq_sufficient_stopping}`), block coordinate descent (BCD) coordinate update
-(`\label{eq_cord_update_ls}`), and finite-iteration termination (`\label{thm_opt_ls_sub}`,
-Theorem 4.2) for solving the quadratic proximal gradient subproblem (`\label{subproblem_ls}`).
+Dual formulation (Eq. `(13)`), weak and strong duality, sufficient stopping criterion
+(Eq. `(15)`), block coordinate descent (BCD) coordinate update (Eq. `(14)`), and
+finite-iteration termination (Theorem 4.2) for solving the quadratic proximal gradient subproblem
+(Eq. `(10)`).
 
 ## Main declarations
 
@@ -37,15 +37,14 @@ Theorem 4.2) for solving the quadratic proximal gradient subproblem (`\label{sub
 
 Formalizes Section 4.1 of `arXiv:2511.06542`
 (`Collapsing_Categories_for_Regression_with_Mixed_Predictors.tex`):
-- `\label{eq_lag_ls}`, `\label{eq_dual_ls}`: `dualSubproblemObj`, `dualRowSum`,
+- Unnumbered Lagrangian `L_t(q; β)` and Eq. `(13)`: `dualSubproblemObj`, `dualRowSum`,
   `primalFromDual`, `weak_duality_pvfSubproblem`, `exists_dual_eq_neg_pvfSubproblem`;
-- `\label{eq_cord_update_ls}`: `ballProj`, `dualCoordTarget`, `dualCoordUpdate`;
-- `\label{eq_sufficient_stopping}`: `sufficient_stopping_implies_inexact_step`;
-- Algorithm 2 (`\label{alg:IPG-ls-sub}`) and Theorem 4.2 (`\label{thm_opt_ls_sub}`):
-  `bcdSweep`, `bcdIter`, `thm_opt_ls_sub`.
+- Eq. `(14)`: `ballProj`, `dualCoordTarget`, `dualCoordUpdate`;
+- Eq. `(15)`: `sufficient_stopping_implies_inexact_step`;
+- Algorithm 2 and Theorem 4.2: `bcdSweep`, `bcdIter`, `thm_opt_ls_sub`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators InnerProductSpace NNReal Pointwise
@@ -73,7 +72,7 @@ def symWeight {m : ℕ} (lam : Fin m → Fin m → ℝ) (u v : Fin m) : ℝ :=
 
 /-- Definitional unfolding of `symWeight`. -/
 theorem symWeight_def {m : ℕ} (lam : Fin m → Fin m → ℝ) (u v : Fin m) :
-    symWeight lam u v = if u < v then lam u v else if v < u then lam v u else 0 := rfl
+    symWeight lam u v = if u < v then lam u v else if v < u then lam v u else 0 := by rfl
 
 @[simp, grind =] theorem symWeight_self {m : ℕ} (lam : Fin m → Fin m → ℝ) (u : Fin m) :
     symWeight lam u u = 0 := by simp [symWeight_def]
@@ -146,15 +145,14 @@ theorem pairPenalty_eq_half_sum_symWeight {m p : ℕ} (lam : Fin m → Fin m →
 /-- Dual variable `q = {q_{uu'}}_{u,u' ∈ [m]}` in `(ℝ^p)^{m × m}`. -/
 abbrev DualVar (m p : ℕ) := Fin m → Fin m → EuclideanSpace ℝ (Fin p)
 
-/-- Dual feasible region `{q | q_{uu} = 0 ∧ ∀ u ≠ v, ‖q_{uv}‖ ≤ λ_{uv} / 2}` in
-`\eqref{eq_dual_ls}`. -/
+/-- Dual feasible region `{q | q_{uu} = 0 ∧ ∀ u ≠ v, ‖q_{uv}‖ ≤ λ_{uv} / 2}` in Eq. `(13)`. -/
 def dualFeasibleSet {m p : ℕ} (lam : Fin m → Fin m → ℝ) : Set (DualVar m p) :=
   {q | (∀ u, q u u = 0) ∧ (∀ u v, u ≠ v → ‖q u v‖ ≤ symWeight lam u v / 2)}
 
 /-- Definitional unfolding of `dualFeasibleSet`. -/
 theorem dualFeasibleSet_def {m p : ℕ} (lam : Fin m → Fin m → ℝ) :
     dualFeasibleSet (p := p) lam =
-      {q | (∀ u, q u u = 0) ∧ (∀ u v, u ≠ v → ‖q u v‖ ≤ symWeight lam u v / 2)} := rfl
+      {q | (∀ u, q u u = 0) ∧ (∀ u v, u ≠ v → ‖q u v‖ ≤ symWeight lam u v / 2)} := by rfl
 
 /-- Zero dual variable is feasible whenever `lam_{ij} ≥ 0`. -/
 theorem zero_mem_dualFeasibleSet {m p : ℕ} {lam : Fin m → Fin m → ℝ}
@@ -169,10 +167,10 @@ noncomputable def dualRowSum {m p : ℕ} (q : DualVar m p) (u : Fin m) :
 
 /-- Definitional unfolding of `dualRowSum`. -/
 theorem dualRowSum_def {m p : ℕ} (q : DualVar m p) (u : Fin m) :
-    dualRowSum q u = ∑ v : Fin m, (q u v - q v u) := rfl
+    dualRowSum q u = ∑ v : Fin m, (q u v - q v u) := by rfl
 
 /-- Dual subproblem objective
-`D_t(q) = ∑_{u=1}^m ((α_u / 2) ‖Q_u(q)‖² - ⟨Q_u(q), βHat_u⟩)` in `\eqref{eq_dual_ls}`. -/
+`D_t(q) = ∑_{u=1}^m ((α_u / 2) ‖Q_u(q)‖² - ⟨Q_u(q), βHat_u⟩)` in Eq. `(13)`. -/
 noncomputable def dualSubproblemObj {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m p)
     (q : DualVar m p) : ℝ :=
   ∑ u : Fin m, ((α u / 2) * ‖dualRowSum q u‖ ^ 2 - ⟪dualRowSum q u, βHat u⟫_ℝ)
@@ -181,7 +179,7 @@ noncomputable def dualSubproblemObj {m p : ℕ} (α : Fin m → ℝ) (βHat : Bl
 theorem dualSubproblemObj_def {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m p)
     (q : DualVar m p) :
     dualSubproblemObj α βHat q =
-      ∑ u : Fin m, ((α u / 2) * ‖dualRowSum q u‖ ^ 2 - ⟪dualRowSum q u, βHat u⟫_ℝ) := rfl
+      ∑ u : Fin m, ((α u / 2) * ‖dualRowSum q u‖ ^ 2 - ⟪dualRowSum q u, βHat u⟫_ℝ) := by rfl
 
 /-- Primal-from-dual link function `β^{t+1}(q)_u = βHat_u - α_u Q_u(q)`. -/
 noncomputable def primalFromDual {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m p)
@@ -191,11 +189,11 @@ noncomputable def primalFromDual {m p : ℕ} (α : Fin m → ℝ) (βHat : Block
 /-- Definitional unfolding of `primalFromDual`. -/
 theorem primalFromDual_def {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m p)
     (q : DualVar m p) :
-    primalFromDual α βHat q = WithLp.toLp 2 (fun u ↦ βHat u - α u • dualRowSum q u) := rfl
+    primalFromDual α βHat q = WithLp.toLp 2 (fun u ↦ βHat u - α u • dualRowSum q u) := by rfl
 
 @[simp, grind =] theorem primalFromDual_apply {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m p)
     (q : DualVar m p) (u : Fin m) :
-    primalFromDual α βHat q u = βHat u - α u • dualRowSum q u := rfl
+    primalFromDual α βHat q u = βHat u - α u • dualRowSum q u := by rfl
 
 end DualFormulation
 
@@ -294,7 +292,7 @@ theorem exists_dual_eq_neg_pvfSubproblem {m p : ℕ} {α : Fin m → ℝ}
     have h1 := hξ_mem (i, j) (mem_orderedPairs.2 hij)
     rw [lemma_subdifferential_vecfuse] at h1
     by_cases heq : βStar i = βStar j
-    · rw [ite_eq_left heq] at h1
+    · rw [ite_eq_left heq, mem_activeSubdiffSet_iff] at h1
       obtain ⟨g, hg_norm, hg_eq⟩ := h1
       exact ⟨g, hg_norm, by simp [heq], hg_eq.symm⟩
     · rw [ite_eq_right heq, Set.mem_singleton_iff] at h1
@@ -448,9 +446,9 @@ theorem exists_dual_eq_neg_pvfSubproblem {m p : ℕ} {α : Fin m → ℝ}
   dsimp only [βStar]
   simp
 
-/-- **Sufficient stopping condition (`\eqref{eq_sufficient_stopping}`)**:
+/-- **Sufficient stopping condition (Eq. `(15)`)**:
 if `q ∈ dualFeasibleSet lam` satisfies `L_t(β^{t+1}(q)) + D_t(q) ≤ τ (L_t(β^t) - L_t(β^{t+1}(q)))`,
-then `β^{t+1} = β^{t+1}(q)` satisfies the IPG relative accuracy criterion `\eqref{eq_cond}`. -/
+then `β^{t+1} = β^{t+1}(q)` satisfies the IPG relative accuracy criterion Eq. `(12)`. -/
 theorem sufficient_stopping_implies_inexact_step {m p : ℕ}
     (G : BlockVec m p → BlockVec m p) (α : Fin m → ℝ) (lam : Fin m → Fin m → ℝ)
     (hα : ∀ u, 0 < α u) (hlam : ∀ i j, i < j → 0 ≤ lam i j)
@@ -476,7 +474,7 @@ end DualityAndStopping
 
 section CoordinateUpdate
 
-/-- Euclidean projection onto the closed ball `{x | ‖x‖ ≤ r}` (`\label{eq_cord_update_ls}`). -/
+/-- Euclidean projection onto the closed ball `{x | ‖x‖ ≤ r}` (Eq. `(14)`). -/
 noncomputable def ballProj {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (r : ℝ) (x : E) : E :=
   if ‖x‖ ≤ r then x else (r / ‖x‖) • x
@@ -484,7 +482,7 @@ noncomputable def ballProj {E : Type*} [NormedAddCommGroup E] [InnerProductSpace
 /-- Definitional unfolding of `ballProj`. -/
 theorem ballProj_def {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (r : ℝ) (x : E) :
-    ballProj r x = if ‖x‖ ≤ r then x else (r / ‖x‖) • x := rfl
+    ballProj r x = if ‖x‖ ≤ r then x else (r / ‖x‖) • x := by rfl
 
 theorem norm_ballProj_le {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {r : ℝ} (hr : 0 ≤ r) (x : E) :
@@ -520,7 +518,7 @@ def dualCoordSet {m p : ℕ} (q : DualVar m p) (u v : Fin m)
 /-- Definitional unfolding of `dualCoordSet`. -/
 theorem dualCoordSet_def {m p : ℕ} (q : DualVar m p) (u v : Fin m)
     (w : EuclideanSpace ℝ (Fin p)) :
-    dualCoordSet q u v w = Function.update q u (Function.update (q u) v w) := rfl
+    dualCoordSet q u v w = Function.update q u (Function.update (q u) v w) := by rfl
 
 @[simp, grind =] theorem dualCoordSet_apply_self {m p : ℕ} (q : DualVar m p) (u v : Fin m)
     (w : EuclideanSpace ℝ (Fin p)) :
@@ -536,7 +534,7 @@ theorem dualCoordSet_apply_of_ne {m p : ℕ} (q : DualVar m p) {u v a b : Fin m}
     simp [hbv]
   · simp [hau]
 
-/-- Unconstrained coordinate minimizer target in `\eqref{eq_cord_update_ls}`:
+/-- Unconstrained coordinate minimizer target in Eq. `(14)`:
 `(α_{u'}(Q_{u'}(q) + q_{uu'}) + βHat_u - α_u(Q_u(q) - q_{uu'}) - βHat_{u'}) / (α_u + α_{u'})`. -/
 noncomputable def dualCoordTarget {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m p)
     (q : DualVar m p) (u v : Fin m) : EuclideanSpace ℝ (Fin p) :=
@@ -548,9 +546,10 @@ theorem dualCoordTarget_def {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m
     (q : DualVar m p) (u v : Fin m) :
     dualCoordTarget α βHat q u v =
       (α u + α v)⁻¹ •
-        (α v • (dualRowSum q v + q u v) + βHat u - α u • (dualRowSum q u - q u v) - βHat v) := rfl
+        (α v • (dualRowSum q v + q u v) + βHat u - α u • (dualRowSum q u - q u v) - βHat v) :=
+          by rfl
 
-/-- Exact BCD block coordinate update `\hat{q}_{uu'}(q_{-uu'})` in `\eqref{eq_cord_update_ls}`. -/
+/-- Exact BCD block coordinate update `\hat{q}_{uu'}(q_{-uu'})` in Eq. `(14)`. -/
 noncomputable def dualCoordUpdate {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m p)
     (lam : Fin m → Fin m → ℝ) (q : DualVar m p) (u v : Fin m) : DualVar m p :=
   if u = v then q
@@ -562,7 +561,7 @@ theorem dualCoordUpdate_def {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m
     dualCoordUpdate α βHat lam q u v =
       if u = v then q
       else dualCoordSet q u v
-        (ballProj (symWeight lam u v / 2) (dualCoordTarget α βHat q u v)) := rfl
+        (ballProj (symWeight lam u v / 2) (dualCoordTarget α βHat q u v)) := by rfl
 
 theorem dualCoordUpdate_mem_dualFeasibleSet {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m p)
     {lam : Fin m → Fin m → ℝ} (hlam : ∀ i j, i < j → 0 ≤ lam i j)
@@ -744,7 +743,7 @@ noncomputable def bcdSweep {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m 
 theorem bcdSweep_def {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m p)
     (lam : Fin m → Fin m → ℝ) (q : DualVar m p) :
     bcdSweep α βHat lam q =
-      (offDiagPairList m).foldl (fun acc uv ↦ dualCoordUpdate α βHat lam acc uv.1 uv.2) q := rfl
+      (offDiagPairList m).foldl (fun acc uv ↦ dualCoordUpdate α βHat lam acc uv.1 uv.2) q := by rfl
 
 /-- `k`-th outer iterate of cyclic BCD (`Algorithm 2`). -/
 noncomputable def bcdIter {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m p)
@@ -754,7 +753,7 @@ noncomputable def bcdIter {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m p
 /-- Definitional unfolding of `bcdIter`. -/
 theorem bcdIter_def {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m p)
     (lam : Fin m → Fin m → ℝ) (q₀ : DualVar m p) (k : ℕ) :
-    bcdIter α βHat lam q₀ k = (bcdSweep α βHat lam)^[k] q₀ := rfl
+    bcdIter α βHat lam q₀ k = (bcdSweep α βHat lam)^[k] q₀ := by rfl
 
 theorem bcdSweep_mem_dualFeasibleSet {m p : ℕ} (α : Fin m → ℝ) (βHat : BlockVec m p)
     {lam : Fin m → Fin m → ℝ} (hlam : ∀ i j, i < j → 0 ≤ lam i j)
@@ -1223,13 +1222,13 @@ theorem tendsto_dualSubproblemObj_bcdIter {m p : ℕ} {α : Fin m → ℝ} (hα 
     Real.continuous_sqrt.continuousAt.tendsto.comp (hnorm_sq ▸ hsq_sum_lim)
   simpa [Real.sqrt_sq (norm_nonneg _)] using hsqrt_lim
 
-/-- **Theorem 4.2 (`\label{thm_opt_ls_sub}`, finite-iteration termination of cyclic BCD)**:
+/-- **Theorem 4.2 (finite-iteration termination of cyclic BCD)**:
 Suppose `β^t ≠ S_t(β^t)` (i.e., `βCurr ≠ exactProxGradMap α lam hα hlam βHat` where
 `βHat_u = βCurr_u - α_u G_u`), `τ > 0`, and `q₀ ∈ dualFeasibleSet lam`. Then there exists a finite
 iteration count `K : ℕ` such that for every `k ≥ K`, the cyclic BCD iterate
 `q_k = bcdIter α βHat lam q₀ k` satisfies both:
-1. the sufficient stopping criterion `\eqref{eq_sufficient_stopping}`, and
-2. the inexact proximal gradient relative accuracy criterion `\eqref{eq_cond}`
+1. the sufficient stopping criterion Eq. `(15)`, and
+2. the inexact proximal gradient relative accuracy criterion Eq. `(12)`
    (`IsInexactProxGradStep G α lam hα hlam τ βCurr (primalFromDual α βHat q_k)`). -/
 theorem thm_opt_ls_sub {m p : ℕ} (G : BlockVec m p → BlockVec m p)
     (α : Fin m → ℝ) (lam : Fin m → Fin m → ℝ) (hα : ∀ u, 0 < α u)

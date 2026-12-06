@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo L. Dattori da Silva, André Pedroso
-   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409,
+   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409v1,
    https://arxiv.org/abs/2510.05409. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,8 +11,8 @@ module
 -/
 
 public import PaperLib.RepresentationTheory.SU2.FrobeniusSchur
-public import TauCeti.RepresentationTheory.SU2.StandardBasis
 public import Papers.arxiv_2510_05409.DirectionalPoincare
+public import Papers.arxiv_2510_05409.SU2WeightModel
 public import Papers.arxiv_2510_05409.TridiagonalSl2
 
 import Mathlib.Analysis.Matrix.Spectrum
@@ -23,49 +23,61 @@ import TauCeti.Analysis.Matrix.Spectrum
 /-!
 # Directional Poincaré Inequality on the 3-Sphere $\mathbb{S}^3 \cong SU(2)$
 
-This module formalizes Section 3.2 (`\label{section_sphere}`, Theorem 3.14
-`\label{theo_directional_sphere}`) of Dattori da Silva and Pedroso Kowacs (`arXiv:2510.05409v1`):
+This module formalizes Section 3.2 (`main.tex:666`, Theorem 3.14,
+`main.tex:749`) of Dattori da Silva and Pedroso Kowacs (`arXiv:2510.05409v1`):
 
-* Using the canonical Lie algebra `TauCeti.SU2.lieAlgebra` (`TauCeti.suTwoEquiv`) and unitary dual
-  skeleton `TauCeti.SU2.su2IrrepModel` (`d \in \mathbb{N}`, `d = 2\ell`), `su2VectorFieldSymbol`
-  and `su2IrrepModelMultiplier` define the global order-1 matrix symbol `\sigma_Y(d)` of any
-  real left-invariant vector field `Y = \alpha_1 D_1 + \alpha_2 D_2 + \alpha_3 D_3` on
-  `\mathbb{S}^3 \cong SU(2)` (Ruzhansky--Turunen, §12.2).
+* Pulling back the embedded Lie subgroup structure of `TauCeti.GLSpecialUnitary (Fin 2) ℂ` equips
+  `TauCeti.SU2` with a smooth Lie group structure (`su2ChartedSpace`, `su2LieGroup`), coordinate
+  left-invariant vector fields `su2D : Fin 3 → LeftInvariantDerivation ... SU2` generating the
+  Pauli one-parameter subgroups, and `su2LieVectorField α = ∑ a, α a • su2D a`.
+* Rescaling the weight basis of `Symᵈ(ℂ²)` by Bombieri binomial weights `\sqrt{\binom{d}{k}}`
+  builds an explicit unitary irreducible skeleton `su2WeightModel : ℕ → IrrepModel ℂ SU2`
+  (`isIrrepSkeleton_su2WeightModel`), in which `su2VectorFieldSymbol α d` is defined directly as
+  `lieVectorFieldSymbol su2WeightModel (su2LieVectorField α) d` (`su2VectorFieldSymbol_def`),
+  yielding the global order-1 matrix symbol `\sigma_Y(d)` of Ruzhansky--Turunen (§12.2).
 * Diagonal similarity and spherical coordinates reduce `\sigma_Y(d)` to `C_1(\ell, \theta)`
   (odd `d`) and `C_2(\ell, \theta)` (even `d`) from `TridiagonalSl2`, establishing
   `\lambda_{\min}^{>0}[\sigma_Y(d)] \ge \|\alpha\|_2 / 2` (`su2_symbol_smallestPosSingularValue_ge`)
   and the directional Poincaré inequality
   `\|\langle \nabla_{\mathbb{S}^3} f, \alpha \rangle\|_{L^2(\mathbb{S}^3)} \ge
-  \frac{\|\alpha\|_2}{2} \|f\|_{L^2(\mathbb{S}^3)}` (`directional_poincare_sphere`) for all
-  `\alpha \in \mathbb{R}^3` and `f \in (\ker Y|_{H^1(\mathbb{S}^3)})^\perp`.
+  \frac{\|\alpha\|_2}{2} \|f\|_{L^2(\mathbb{S}^3)}` (`directional_poincare_sphere` and
+  `directional_poincare_sphere_lieVectorField`) for all `\alpha \in \mathbb{R}^3` and
+  `f \in (\ker Y|_{H^1(\mathbb{S}^3)})^\perp`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.05409».su2LaplacianEig`,
-  `Papers.«arxiv-2510.05409».su2VectorFieldSymbol`,
-  `Papers.«arxiv-2510.05409».su2IrrepModelSymbol`,
-  `Papers.«arxiv-2510.05409».su2IrrepModelMultiplier`
-* `Papers.«arxiv-2510.05409».vec3Norm`
-* `Papers.«arxiv-2510.05409».su2_symbol_smallestPosSingularValue_ge`,
-  `Papers.«arxiv-2510.05409».su2VectorFieldSymbol_ne_zero`,
-  `Papers.«arxiv-2510.05409».directional_poincare_sphere`
+* `Papers.arxiv_2510_05409.su2ChartedSpace`,
+  `Papers.arxiv_2510_05409.su2LieGroup`,
+  `Papers.arxiv_2510_05409.su2D`,
+  `Papers.arxiv_2510_05409.su2LieVectorField`,
+  `Papers.arxiv_2510_05409.su2WeightModel`,
+  `Papers.arxiv_2510_05409.isIrrepSkeleton_su2WeightModel`
+* `Papers.arxiv_2510_05409.su2LaplacianEig`,
+  `Papers.arxiv_2510_05409.su2VectorFieldSymbol`,
+  `Papers.arxiv_2510_05409.su2IrrepModelSymbol`,
+  `Papers.arxiv_2510_05409.su2IrrepModelMultiplier`
+* `Papers.arxiv_2510_05409.vec3Norm`
+* `Papers.arxiv_2510_05409.su2_symbol_smallestPosSingularValue_ge`,
+  `Papers.arxiv_2510_05409.su2VectorFieldSymbol_ne_zero`,
+  `Papers.arxiv_2510_05409.directional_poincare_sphere`,
+  `Papers.arxiv_2510_05409.directional_poincare_sphere_lieVectorField`
 
 ## Source correspondence
 
 * `main.tex`:
-  * Theorem (`\label{theo_directional_sphere}`): `su2_symbol_smallestPosSingularValue_ge`,
-    `directional_poincare_sphere`.
+  * Theorem 3.14: `su2_symbol_smallestPosSingularValue_ge`,
+    `directional_poincare_sphere`, `directional_poincare_sphere_lieVectorField`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Complex Real Filter
-open scoped BigOperators InnerProductSpace
+open scoped BigOperators InnerProductSpace Matrix.Norms.Operator
 
 namespace Papers.arxiv_2510_05409
 
 /-! ### Directional Poincaré inequality on $\mathbb{S}^3 \cong SU(2)$
-(`\label{theo_directional_sphere}`) -/
+(Theorem 3.14) -/
 
 section SphereSU2
 
@@ -91,22 +103,17 @@ theorem three_quarters_le_su2LaplacianEig {d : ℕ} (hd : d ≠ 0) :
   unfold su2LaplacianEig
   nlinarith
 
+attribute [local instance] su2ChartedSpace su2IsManifold su2LieGroup
 /-- Global matrix symbol `\sigma_Y(d) \in \mathbb{C}^{(d+1) \times (d+1)}` (`d = 2\ell`) of the
 left-invariant vector field `Y = \alpha_1 D_1 + \alpha_2 D_2 + \alpha_3 D_3` on
-`\mathbb{S}^3 \cong SU(2)` in the weight basis (Ruzhansky--Turunen, §12.2). -/
+`\mathbb{S}^3 \cong SU(2)`, defined directly via `lieVectorFieldSymbol` on `su2LieVectorField α`
+in the Bombieri-weighted unitary skeleton `su2WeightModel` (Ruzhansky--Turunen, §12.2). -/
 noncomputable def su2VectorFieldSymbol (α : Fin 3 → ℝ) (d : ℕ) :
     Matrix (Fin (d + 1)) (Fin (d + 1)) ℂ :=
-  let αStar : ℂ := (Complex.I * (α 0 : ℂ) - (α 1 : ℂ)) / 2
-  Matrix.of fun j k =>
-    if (j : ℕ) = (k : ℕ) then
-      Complex.I * (α 2 : ℂ) * (((d : ℂ) - 2 * (j : ℂ)) / 2)
-    else if (k : ℕ) = (j : ℕ) + 1 then
-      -star αStar * (Real.sqrt (((d : ℝ) - (j : ℝ)) * ((j : ℝ) + 1)) : ℂ)
-    else if (j : ℕ) = (k : ℕ) + 1 then
-      αStar * (Real.sqrt (((d : ℝ) - (k : ℝ)) * ((k : ℝ) + 1)) : ℂ)
-    else 0
+  lieVectorFieldSymbol (E := TauCeti.SU2.lieAlgebra.toSubmodule)
+    su2WeightModel (su2LieVectorField α) d
 
-/-- Definitional unfolding of `su2VectorFieldSymbol`. -/
+/-- Definitional unfolding of `su2VectorFieldSymbol` as the explicit tridiagonal matrix symbol. -/
 theorem su2VectorFieldSymbol_def (α : Fin 3 → ℝ) (d : ℕ) :
     su2VectorFieldSymbol α d =
       let αStar : ℂ := (Complex.I * (α 0 : ℂ) - (α 1 : ℂ)) / 2
@@ -117,24 +124,21 @@ theorem su2VectorFieldSymbol_def (α : Fin 3 → ℝ) (d : ℕ) :
           -star αStar * (Real.sqrt (((d : ℝ) - (j : ℝ)) * ((j : ℝ) + 1)) : ℂ)
         else if (j : ℕ) = (k : ℕ) + 1 then
           αStar * (Real.sqrt (((d : ℝ) - (k : ℝ)) * ((k : ℝ) + 1)) : ℂ)
-        else 0 := (rfl)
+        else 0 :=
+  (lieVectorFieldSymbol_su2LieVectorField α d).trans (su2RawSymbol_def α d)
 
 @[simp]
 theorem su2VectorFieldSymbol_zero (α : Fin 3 → ℝ) : su2VectorFieldSymbol α 0 = 0 := by
   ext j k
   fin_cases j; fin_cases k
-  simp [su2VectorFieldSymbol]
+  simp [su2VectorFieldSymbol_def]
 
 /-- `\sigma_Y(d)` is anti-Hermitian: `\sigma_Y(d)^* = -\sigma_Y(d)`. -/
 theorem su2VectorFieldSymbol_conjTranspose (α : Fin 3 → ℝ) (d : ℕ) :
     (su2VectorFieldSymbol α d)ᴴ = -su2VectorFieldSymbol α d := by
-  ext j k
-  simp only [Matrix.conjTranspose_apply, Matrix.neg_apply, su2VectorFieldSymbol, Matrix.of_apply]
-  split_ifs with h1 h2 h3 h4 h5 h6 <;> try omega
-  · simp [h1]
-  · simp
-  · simp
-  · simp
+  rw [su2VectorFieldSymbol, lieVectorFieldSymbol_su2LieVectorField]
+  exact su2RawSymbol_conjTranspose α d
+
 
 /-- Euclidean norm `\|\alpha\|_2 = \sqrt{\alpha_1^2 + \alpha_2^2 + \alpha_3^2}` on
 `\mathbb{R}^3`. -/
@@ -324,7 +328,7 @@ private theorem smallestPosSingularValue_ge_of_antiHermitian_isConj_diag {n : �
           · exact mul_le_mul_of_nonneg_right (hev_bound i hvi) (sq_nonneg _)
   nlinarith [norm_nonneg (Matrix.toEuclideanLin A v)]
 
-/-- **Theorem 3.14 (`\label{theo_directional_sphere}`), symbol lower bound**:
+/-- **Theorem 3.14, symbol lower bound**:
 For every `\alpha \in \mathbb{R}^3` and every `d \in \mathbb{N}` such that `\sigma_Y(d) \ne 0`,
 `\lambda_{\min}^{>0}[\sigma_Y(d)] \ge \frac{\|\alpha\|_2}{2}`. -/
 theorem su2_symbol_smallestPosSingularValue_ge (α : Fin 3 → ℝ) (d : ℕ)
@@ -337,7 +341,7 @@ theorem su2_symbol_smallestPosSingularValue_ge (α : Fin 3 → ℝ) (d : ℕ)
     rintro rfl
     apply hσ
     ext j k
-    simp [su2VectorFieldSymbol]
+    simp [su2VectorFieldSymbol_def]
   have hα_pos : 0 < vec3Norm α := by
     unfold vec3Norm
     refine Real.sqrt_pos.mpr ?_
@@ -366,7 +370,7 @@ theorem su2_symbol_smallestPosSingularValue_ge (α : Fin 3 → ℝ) (d : ℕ)
     let diag : Fin (d + 1) → ℂ := fun j => Complex.I * (α 2 : ℂ) * (((d : ℂ) - 2 * (j : ℂ)) / 2)
     have hdiag_eq : su2VectorFieldSymbol α d = Matrix.diagonal diag := by
       ext j k
-      simp only [su2VectorFieldSymbol, hα0, hα1, Complex.ofReal_zero, mul_zero, zero_sub,
+      simp only [su2VectorFieldSymbol_def, hα0, hα1, Complex.ofReal_zero, mul_zero, zero_sub,
         neg_zero, zero_div, star_zero, Matrix.of_apply, Matrix.diagonal_apply, Fin.ext_iff, diag]
       split_ifs <;> simp
     refine smallestPosSingularValue_ge_of_antiHermitian_isConj_diag
@@ -629,8 +633,8 @@ theorem su2_symbol_smallestPosSingularValue_ge (α : Fin 3 → ℝ) (d : ℕ)
           (N : ℂ) • (Complex.I • tridiagIntMatrix ℓ θ) := by
         ext j k
         rw [hD'_val, hD'_inv, Matrix.mul_diagonal, Matrix.diagonal_mul]
-        simp only [Matrix.smul_apply, su2VectorFieldSymbol, tridiagIntMatrix_def, Matrix.of_apply,
-          smul_eq_mul, hcos_θ, hsin_θ]
+        simp only [Matrix.smul_apply, su2VectorFieldSymbol_def, tridiagIntMatrix_def,
+          Matrix.of_apply, smul_eq_mul, hcos_θ, hsin_θ]
         split_ifs with h1 h2 h3
         · have hjk : j = k := Fin.ext h1
           subst hjk
@@ -705,7 +709,7 @@ theorem su2_symbol_smallestPosSingularValue_ge (α : Fin 3 → ℝ) (d : ℕ)
           (N : ℂ) • (Complex.I • tridiagHalfIntMatrix ℓ θ) := by
         ext j k
         rw [hD'_val, hD'_inv, Matrix.mul_diagonal, Matrix.diagonal_mul]
-        simp only [Matrix.smul_apply, su2VectorFieldSymbol, tridiagHalfIntMatrix_def,
+        simp only [Matrix.smul_apply, su2VectorFieldSymbol_def, tridiagHalfIntMatrix_def,
           Matrix.of_apply, smul_eq_mul, hcos_θ, hsin_θ]
         split_ifs with h1 h2 h3
         · have hjk : j = k := Fin.ext h1
@@ -781,15 +785,15 @@ theorem su2VectorFieldSymbol_ne_zero {α : Fin 3 → ℝ} (hα : α ≠ 0) {d : 
   have hd_pos : 0 < d := Nat.pos_of_ne_zero hd
   have hα2 : α 2 = 0 := by
     have h00 := congrFun (congrFun h0 ⟨0, by omega⟩) ⟨0, by omega⟩
-    simp only [su2VectorFieldSymbol, Matrix.of_apply, ↓reduceIte, CharP.cast_eq_zero,
+    simp only [su2VectorFieldSymbol_def, Matrix.of_apply, ↓reduceIte, CharP.cast_eq_zero,
       mul_zero, sub_zero, Matrix.zero_apply, mul_eq_zero, Complex.I_ne_zero, false_or,
       Complex.ofReal_eq_zero, div_eq_zero_iff, Nat.cast_eq_zero, OfNat.ofNat_ne_zero, or_false]
       at h00
     exact h00.resolve_right hd
   have h01 := congrFun (congrFun h0 ⟨0, by omega⟩) ⟨1, by omega⟩
-  simp only [su2VectorFieldSymbol, Matrix.of_apply, zero_ne_one, ↓reduceIte, CharP.cast_eq_zero,
-    sub_zero, zero_add, mul_one, Matrix.zero_apply, mul_eq_zero, neg_eq_zero, star_eq_zero,
-    Complex.ofReal_eq_zero, Real.sqrt_eq_zero'] at h01
+  simp only [su2VectorFieldSymbol_def, Matrix.of_apply, zero_ne_one, ↓reduceIte,
+    CharP.cast_eq_zero, sub_zero, zero_add, mul_one, Matrix.zero_apply, mul_eq_zero, neg_eq_zero,
+    star_eq_zero, Complex.ofReal_eq_zero, Real.sqrt_eq_zero'] at h01
   have hd_not_le : ¬ ((d : ℝ) ≤ 0) := not_le.mpr (Nat.cast_pos.mpr hd_pos)
   have hαStar0 : (Complex.I * (α 0 : ℂ) - (α 1 : ℂ)) / 2 = 0 :=
     h01.resolve_right hd_not_le
@@ -1123,7 +1127,7 @@ noncomputable def su2RealVectorFieldSymbol (α : Fin 3 → ℝ) :
     intro _
     exact su2VectorFieldSymbol_zero α
 
-/-- **Theorem 3.14 (`\label{theo_directional_sphere}`), directional Poincaré inequality on
+/-- **Theorem 3.14, directional Poincaré inequality on
 `\mathbb{S}^3 \cong SU(2)`**:
 Every left-invariant vector field `Y = \alpha_1 D_1 + \alpha_2 D_2 + \alpha_3 D_3` on
 `\mathbb{S}^3 \cong SU(2)` satisfies the directional Poincaré inequality
@@ -1154,6 +1158,63 @@ theorem directional_poincare_sphere (α : Fin 3 → ℝ)
     (fun d hσ => ?_) hu hYu horth
   rw [(hsym_eq d).1]
   exact su2_symbol_smallestPosSingularValue_ge α d (fun h0 => hσ ((hsym_eq d).2.mpr h0))
+
+/-- Order-1 `FourierMultiplierSymbol` on `su2WeightModel` whose symbol is literally
+`lieVectorFieldSymbol su2WeightModel (su2LieVectorField α)`. -/
+noncomputable def su2WeightModelMultiplier (α : Fin 3 → ℝ) :
+    FourierMultiplierSymbol su2WeightModel su2LaplacianEig 1 where
+  symbol := lieVectorFieldSymbol (E := TauCeti.SU2.lieAlgebra.toSubmodule)
+    su2WeightModel (su2LieVectorField α)
+  bound := by
+    let B : ℝ := 1 + 6 * (|α 0| + |α 1| + |α 2|)
+    refine ⟨B, by positivity, fun d => ?_⟩
+    have hd_le : (d : ℝ) ≤ 2 * laplacianWeight (su2LaplacianEig d) := by
+      rw [laplacianWeight_def, su2LaplacianEig_def]
+      have hsq : (d : ℝ) ^ 2 ≤ (2 * Real.sqrt (1 + (d : ℝ) * ((d : ℝ) + 2) / 4)) ^ 2 := by
+        rw [mul_pow, Real.sq_sqrt (by positivity)]
+        nlinarith [Nat.cast_nonneg (α := ℝ) d]
+      nlinarith [Nat.cast_nonneg (α := ℝ) d,
+        Real.sqrt_nonneg (1 + (d : ℝ) * ((d : ℝ) + 2) / 4)]
+    rw [Real.rpow_one]
+    calc ‖(Matrix.toEuclideanLin (lieVectorFieldSymbol (E := TauCeti.SU2.lieAlgebra.toSubmodule)
+            su2WeightModel (su2LieVectorField α) d)).toContinuousLinearMap‖
+        ≤ 3 * (|α 0| + |α 1| + |α 2|) * (d : ℝ) := su2VectorFieldSymbol_opNorm_le α d
+      _ ≤ 3 * (|α 0| + |α 1| + |α 2|) * (2 * laplacianWeight (su2LaplacianEig d)) := by gcongr
+      _ ≤ B * laplacianWeight (su2LaplacianEig d) := by
+          dsimp [B]
+          have hw := laplacianWeight_pos (su2LaplacianEig_nonneg d)
+          nlinarith
+
+/-- `RealVectorFieldSymbol` on `su2WeightModel` for the genuine `LeftInvariantDerivation`
+`su2LieVectorField α`. -/
+noncomputable def su2WeightRealVectorFieldSymbol (α : Fin 3 → ℝ) :
+    RealVectorFieldSymbol su2WeightModel su2LaplacianEig 0 where
+  toFourierMultiplierSymbol := su2WeightModelMultiplier α
+  skew_hermitian d := su2VectorFieldSymbol_conjTranspose α d
+  symbol_trivial := su2VectorFieldSymbol_zero α
+
+/-- **Theorem 3.14** stated directly for the genuine
+`LeftInvariantDerivation` `su2LieVectorField α` on `SU(2)` via `lieVectorFieldSymbol` in the
+unitary irreducible skeleton `su2WeightModel`. -/
+theorem directional_poincare_sphere_lieVectorField (α : Fin 3 → ℝ)
+    {u : FourierSeq su2WeightModel}
+    (hu : MemSobolev su2LaplacianEig 1 u)
+    (horth : u ∈ orthKerSobolev su2LaplacianEig 1 0
+      (lieVectorFieldSymbol (E := TauCeti.SU2.lieAlgebra.toSubmodule)
+        su2WeightModel (su2LieVectorField α))) :
+    (vec3Norm α / 2) * sobolevNorm su2LaplacianEig 0 u ≤
+      sobolevNorm su2LaplacianEig 0
+        (multiplierApply (lieVectorFieldSymbol (E := TauCeti.SU2.lieAlgebra.toSubmodule)
+          su2WeightModel (su2LieVectorField α)) u) := by
+  have hYu : MemSobolev su2LaplacianEig 0
+      (multiplierApply (lieVectorFieldSymbol (E := TauCeti.SU2.lieAlgebra.toSubmodule)
+        su2WeightModel (su2LieVectorField α)) u) :=
+    (su2WeightModelMultiplier α).memSobolev_apply su2LaplacianEig_nonneg (by simpa using hu)
+  refine sobolevNorm_zero_le_of_smallestPosSingularValue_ge su2LaplacianEig_nonneg
+    (lieVectorFieldSymbol (E := TauCeti.SU2.lieAlgebra.toSubmodule)
+      su2WeightModel (su2LieVectorField α))
+    (by have := vec3Norm_nonneg α; positivity)
+    (fun d hσ => su2_symbol_smallestPosSingularValue_ge α d hσ) hu hYu horth
 
 end SphereSU2
 

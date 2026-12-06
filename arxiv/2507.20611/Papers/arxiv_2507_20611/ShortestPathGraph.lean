@@ -25,9 +25,9 @@ import Mathlib.Tactic.Ring
 # Layered Shortest-Path Graph and Path-to-Schedule Soundness
 
 Formalization of the layered card digraph `G = (V, E)` of Section 4 (`algorithm.tex`) from Leib,
-Heller, and Kühn (`arXiv:2507.20611v1`),
-together with its polynomial `O(kHat * N_0 * N_1)` vertex bound, arc-weight conservativity via
-`Quiver.IsConservativeWeight`, and forward path-to-schedule soundness.
+Heller, and Kühn (`arXiv:2507.20611v1`), together with its polynomial `O(kHat * N_0 * N_1)` vertex
+bound, arc-weight conservativity via `Quiver.IsConservativeWeight`, and forward path-to-schedule
+soundness.
 
 ## Main declarations
 
@@ -43,6 +43,9 @@ together with its polynomial `O(kHat * N_0 * N_1)` vertex bound, arc-weight cons
 - `edgeJobs`, `pathJobs`, `path_to_schedule_sound`: decoding every directed `s - t_l` walk into a
   valid permutation schedule `S` with `totalColorChange S = l + 2` and `totalTempChange S` equal
   to the walk weight.
+
+For the `O(kHat * N^2)` edge-count bound and constructive DAG shortest-path solver
+`shortestPathDAG`, see `Papers/arxiv_2507_20611/ShortestPathDAG.lean`.
 
 ## Source correspondence
 
@@ -925,5 +928,18 @@ theorem target_path_to_schedule_sound {P : Finset (Job Bool)} {kHat : ℕ}
   obtain ⟨l, hsched, hcol, htemp⟩ := prefixPathInvariant_of_path p
   have hl_bound : l.1 + 2 ≤ kHat := by have := l.2; omega
   exact ⟨isFeasibleSchedule_iff.mpr ⟨hsched, by omega⟩, htemp⟩
+
+attribute [nolint defsWithUnderscore]
+  colorJobs
+  sortedColorJobs
+  instDecidableEqScheduleGraphVertex.decEq
+  instDecidableEqScheduleGraphVertex
+  scheduleVertexEquiv
+  instFintypeScheduleGraphVertex
+  instQuiverScheduleGraphVertex
+  scheduleEdgeWeight
+  edgeJobs
+  pathJobs
+  PrefixPathInvariant
 
 end Papers.arxiv_2507_20611

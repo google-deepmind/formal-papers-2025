@@ -68,6 +68,7 @@ open scoped InnerProductSpace ContDiff ENNReal Interval
 /-! ### Rotating-Frame Three-Body Gravitational Potential (`3BDPotential`, `main2.tex:94-96`) -/
 
 /-- Position `(-μ, 0)` of the larger primary in rotating coordinates. -/
+@[nolint defsWithUnderscore]
 def primaryOne (μ : ℝ) : Plane :=
   mkPlane (-μ) 0
 
@@ -76,6 +77,7 @@ theorem primaryOne_def (μ : ℝ) : primaryOne μ = mkPlane (-μ) 0 := by
   rw [primaryOne]
 
 /-- Position `(1 - μ, 0)` of the smaller primary in rotating coordinates. -/
+@[nolint defsWithUnderscore]
 def primaryTwo (μ : ℝ) : Plane :=
   mkPlane (1 - μ) 0
 
@@ -96,6 +98,7 @@ theorem norm_primaryTwo {μ : ℝ} (hμ : μ ≤ 1) : ‖primaryTwo μ‖ = 1 - 
 
 /-- The gravitational potential `V(q) = (1 - μ) / ‖q - (-μ, 0)‖ + μ / ‖q - (1 - μ, 0)‖` of the
 planar circular restricted three-body problem in rotating coordinates. -/
+@[nolint defsWithUnderscore]
 def threeBodyPotential (μ : ℝ) (q : Plane) : ℝ :=
   (1 - μ) / ‖q - primaryOne μ‖ + μ / ‖q - primaryTwo μ‖
 
@@ -139,6 +142,7 @@ theorem threeBodyPotential_polarPt (μ r θ : ℝ) :
 /-! ### Exterior Constants and Admissibility (`Cond3BD`, `main2.tex:153`, `535-555`) -/
 
 /-- Exterior radius `R₁ = max {2(1 - μ), ‖q₀‖, ‖q₁‖}`. -/
+@[nolint defsWithUnderscore]
 def threeBodyRadius (μ : ℝ) (q₀ q₁ : Plane) : ℝ :=
   max (2 * (1 - μ)) (max ‖q₀‖ ‖q₁‖)
 
@@ -148,6 +152,7 @@ theorem threeBodyRadius_def (μ : ℝ) (q₀ q₁ : Plane) :
   rw [threeBodyRadius]
 
 /-- Decay constant `a = (1 - μ) R₁ / (R₁ - μ) + μ R₁ / (R₁ - (1 - μ))`. -/
+@[nolint defsWithUnderscore]
 def threeBodyDecayConst (μ R₁ : ℝ) : ℝ :=
   (1 - μ) * R₁ / (R₁ - μ) + μ * R₁ / (R₁ - (1 - μ))
 
@@ -412,6 +417,7 @@ theorem thm_chords3BD
 /-- Smooth cutoff-regularized three-body potential equal to `0` on `‖q‖ ≤ 1 - μ / 2` (which
 contains both primaries `(-μ, 0)` and `(1 - μ, 0)` for `0 < μ ≤ 1/2`) and agreeing identically
 with `threeBodyPotential μ` for `‖q‖ ≥ 1`. -/
+@[nolint defsWithUnderscore]
 def regularizedThreeBodyPotential (μ : ℝ) (q : Plane) : ℝ :=
   if ‖q‖ ≤ 1 - μ / 2 then 0
   else (1 - stdCutoff ((‖q‖ - (1 - μ / 2)) / (μ / 2))) * threeBodyPotential μ q

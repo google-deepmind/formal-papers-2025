@@ -44,7 +44,7 @@ permutational equivalence (`PermEquiv`).
   `pty:OPS.orbitSpace.multi.oneElem`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09471
 
@@ -53,7 +53,7 @@ universe u v
 section QuotientAndClosure
 
 /-- Setoid induced on `OIE T A` by permutational equivalence `PermEquiv`. -/
-def oiePermSetoid (T : Type u) (A : Type v) : Setoid (OIE T A) where
+@[expose] def oiePermSetoid (T : Type u) (A : Type v) : Setoid (OIE T A) where
   r := PermEquiv
   iseqv := permEquiv_equivalence
 
@@ -252,13 +252,13 @@ variable {T : Type u} [LinearOrder T]
 
 /-- Orbit space of complete sequential addition for a finite `OIE` family
 (`defi:OPS.orbitSpace.add`). -/
-def orbitSpaceAdd {A : Type v} {n : ℕ} (oies : Fin n → OIE T A)
+@[expose] def orbitSpaceAdd {A : Type v} {n : ℕ} (oies : Fin n → OIE T A)
     (infeas : Set (Fin n → T × T)) (α β : T) : Set (OIEPermQuot T A) :=
   { q | ∃ π : IdxTuple n, Quotient.mk (oiePermSetoid T A) (completeSeqAdd oies infeas π α β) = q }
 
 /-- Orbit space of complete sequential multiplication for a finite `OIE` family
 (`defi:OPS.orbitSpace.mul`). -/
-def orbitSpaceMul {A : Type v} {n : ℕ} (oies : Fin n → OIE T A)
+@[expose] def orbitSpaceMul {A : Type v} {n : ℕ} (oies : Fin n → OIE T A)
     (infeas : Set (Fin n → T × T)) : Set (OIEPermQuot T A) :=
   { q | ∃ π : IdxTuple n, Quotient.mk (oiePermSetoid T A) (completeSeqMul oies infeas π) = q }
 

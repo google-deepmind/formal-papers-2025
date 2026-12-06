@@ -32,7 +32,7 @@ public section
 
 namespace Papers.arxiv_2503_01343
 
-/-! ### 1. Claim 5 (`claim5`) -/
+/-! ### 1. Claim 5 (`main.tex:381-383`) -/
 
 section Claim5
 
@@ -107,8 +107,8 @@ private lemma card_filter_xFinset_eq_of_degree_eq {V : Type*} [Fintype V] (G : S
   · exact heq
   · exact False.elim (haux hb ha hdeg.symm hgt)
 
-/-- **Claim 5** (`claim5`): for any `u, v ∈ X` with `d_G(v) ≤ d_G(u)`, every out-neighbor of `v`
-in `Y` is also an out-neighbor of `u` in `Y`. -/
+/-- **Claim 5** (`main.tex:381-383`): for any `u, v ∈ X` with `d_G(v) ≤ d_G(u)`, every
+out-neighbor of `v` in `Y` is also an out-neighbor of `u` in `Y`. -/
 theorem claim_5 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (hmax : IsMaxComplementarySecondZagreb G) {u v : V} (hu : u ∈ xFinset G)
     (hv : v ∈ xFinset G) (hdeg : G.degree v ≤ G.degree u) :
@@ -286,8 +286,8 @@ theorem claim_5 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     nlinarith
   exact hmax.not_lt (addEdge (delEdge G v w) u w) hlt
 
-/-- **Claim 5** (`claim5`, finset-inclusion form): for `u, v ∈ X` with `d_G(v) ≤ d_G(u)`,
-`N⁺_F(v) ∩ Y ⊆ N⁺_F(u) ∩ Y`. -/
+/-- **Claim 5** (finset-inclusion form, `main.tex:381-383`): for `u, v ∈ X` with
+`d_G(v) ≤ d_G(u)`, `N⁺_F(v) ∩ Y ⊆ N⁺_F(u) ∩ Y`. -/
 theorem claim_5_subset {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (hmax : IsMaxComplementarySecondZagreb G) {u v : V} (hu : u ∈ xFinset G)
     (hv : v ∈ xFinset G) (hdeg : G.degree v ≤ G.degree u) :
@@ -299,7 +299,7 @@ theorem claim_5_subset {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel
 
 end Claim5
 
-/-! ### 2. Claim 6 and Corollary 3 (`claim6`, `cor-3`) -/
+/-! ### 2. Claim 6 and Corollary 3 (`main.tex:409-436`) -/
 
 section Claim6
 
@@ -418,8 +418,8 @@ private lemma claim_6_ordered {V : Type*} [Fintype V] (G : SimpleGraph V) [Decid
     nlinarith
   exact hmax.not_lt (addEdge G v₀ w₀) hlt
 
-/-- **Claim 6** (`claim6`): every pair of vertices `u, v ∈ X` shares the exact same set of
-out-neighbors in `Y`: `N⁺_F(u) ∩ Y = N⁺_F(v) ∩ Y`. -/
+/-- **Claim 6** (`main.tex:409-411`): every pair of vertices `u, v ∈ X` shares the exact same set
+of out-neighbors in `Y`: `N⁺_F(u) ∩ Y = N⁺_F(v) ∩ Y`. -/
 theorem claim_6 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (hmax : IsMaxComplementarySecondZagreb G) {u v : V} (hu : u ∈ xFinset G)
     (hv : v ∈ xFinset G) :
@@ -438,8 +438,8 @@ theorem claim_6 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     have hnot_arc : ¬ (degreeOrient G).arc v w := fun h ↦ hnot (Finset.mem_filter.mpr ⟨hw.1, h⟩)
     exact claim_6_ordered G hmax hv hw.1 hw.2 hnot_arc
 
-/-- **Corollary 3** (`cor-3`): for every `u ∈ X` and every `v ∈ Y`, `u → v` is an arc of
-`F = degreeOrient G` (in particular, `G.Adj u v`). -/
+/-- **Corollary 3** (`main.tex:434-436`): for every `u ∈ X` and every `v ∈ Y`, `u → v` is an arc
+of `F = degreeOrient G` (in particular, `G.Adj u v`). -/
 theorem corollary_3 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (hmax : IsMaxComplementarySecondZagreb G) {u v : V} (hu : u ∈ xFinset G)
     (hv : v ∈ yFinset G) :

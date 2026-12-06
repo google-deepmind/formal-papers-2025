@@ -17,8 +17,8 @@ public import Papers.arxiv_2504_19933.Problem
 /-!
 # Inter-Decision Transition Segments, Decision-Step Reward, and Area Integral
 
-Formalizes Definition 4.3 (`\label{eq:reward_func}`) and the area-under-the-curve step-function
-characterization (`\cref{fig:reward_function}`) of Section 4.4 of `arXiv:2504.19933v1` under
+Formalizes Definition 4.3 (Eq. (3)) and the area-under-the-curve step-function
+characterization (Figure 7) of Section 4.4 of `arXiv:2504.19933v1` under
 standard Lean axioms on canonical `Mathlib` carriers (`Multiset`, `Fin`, and `intervalIntegral`):
 
 - **Transition segments**: chronological inter-decision sample `TransitionSegment` recording
@@ -32,28 +32,28 @@ standard Lean axioms on canonical `Mathlib` carriers (`Multiset`, `Fin`, and `in
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.19933».TransitionSegment`,
-  `Papers.«arxiv-2504.19933».TransitionSegment.caseCount`,
-  `Papers.«arxiv-2504.19933».TransitionSegment.timeMultiset`,
-  `Papers.«arxiv-2504.19933».TransitionSegment.caseCountMultiset`,
-  `Papers.«arxiv-2504.19933».TransitionSegment.card_erase_endTime_timeMultiset`.
-- `Papers.«arxiv-2504.19933».TransitionSegment.decisionReward`,
-  `Papers.«arxiv-2504.19933».TransitionSegment.decisionReward_nonpos`,
-  `Papers.«arxiv-2504.19933».TransitionSegment.singleton`,
-  `Papers.«arxiv-2504.19933».TransitionSegment.snoc`.
-- `Papers.«arxiv-2504.19933».TransitionSegment.stepCaseCount`,
-  `Papers.«arxiv-2504.19933».intervalIntegral_eq_sum_mul_sub_of_eq_on_Ioo`,
-  `Papers.«arxiv-2504.19933».TransitionSegment.decisionReward_eq_neg_intervalIntegral_stepCaseCount`
+- `Papers.arxiv_2504_19933.TransitionSegment`,
+  `Papers.arxiv_2504_19933.TransitionSegment.caseCount`,
+  `Papers.arxiv_2504_19933.TransitionSegment.timeMultiset`,
+  `Papers.arxiv_2504_19933.TransitionSegment.caseCountMultiset`,
+  `Papers.arxiv_2504_19933.TransitionSegment.card_erase_endTime_timeMultiset`.
+- `Papers.arxiv_2504_19933.TransitionSegment.decisionReward`,
+  `Papers.arxiv_2504_19933.TransitionSegment.decisionReward_nonpos`,
+  `Papers.arxiv_2504_19933.TransitionSegment.singleton`,
+  `Papers.arxiv_2504_19933.TransitionSegment.snoc`.
+- `Papers.arxiv_2504_19933.TransitionSegment.stepCaseCount`,
+  `Papers.arxiv_2504_19933.intervalIntegral_eq_sum_mul_sub_of_eq_on_Ioo`,
+  `Papers.arxiv_2504_19933.TransitionSegment.decisionReward_eq_neg_intervalIntegral_stepCaseCount`
   (step-function area equivalence).
 
 ## Source correspondence
 
 Corresponds to `04_method.tex` (`arXiv:2504.19933v1`,
-L141–166, `\label{eq:reward_func}`, `\cref{fig:reward_function}`).
+L141–166, Eq. (3), Figure 7).
 
 ## Formalization notes
 
-In Definition 4.3 (`\label{eq:reward_func}`), `0 ≤ i < n` indexes the `n = |T_t \ {τ_n}|`
+In Definition 4.3 (Eq. (3)), `0 ≤ i < n` indexes the `n = |T_t \ {τ_n}|`
 subintervals; see `README.md#formalization-notes` for Theorem 1's post-`t_max` boundary.
 -/
 
@@ -71,7 +71,7 @@ universe u v
 
 /-- Chronological sample of `numIntervals + 1` DTAP transition timestamps `τ_0 ≤ τ_1 ≤ ⋯ ≤ τ_n`
 and problem states `s_{τ_0}, …, s_{τ_n}` between consecutive decision steps (or from `τ = 0` for
-decision `t = 0`) in `\label{eq:reward_func}`. -/
+decision `t = 0`) in Eq. (3). -/
 structure TransitionSegment (M : Type u) (L : Type v) where
   /-- Number `n` of elementary inter-transition subintervals (`n + 1` sample timestamps). -/
   numIntervals : ℕ
@@ -85,61 +85,58 @@ structure TransitionSegment (M : Type u) (L : Type v) where
 section TransitionSegmentAPI
 variable {M : Type u} {L : Type v}
 
-/-- Active-plus-busy case count `c_i = |C^a_{τ_i}| + |C^b_{τ_i}|` at index `i`
-(`\label{eq:reward_func}`). -/
+/-- Active-plus-busy case count `c_i = |C^a_{τ_i}| + |C^b_{τ_i}|` at index `i` (Eq. (3)). -/
 def TransitionSegment.caseCount (seg : TransitionSegment M L)
     (i : Fin (seg.numIntervals + 1)) : ℕ :=
   (seg.state i).systemCaseCount
 
 lemma TransitionSegment.caseCount_def (seg : TransitionSegment M L)
     (i : Fin (seg.numIntervals + 1)) :
-    seg.caseCount i = (seg.state i).systemCaseCount := (rfl)
+    seg.caseCount i = (seg.state i).systemCaseCount := by rfl
 
 @[simp, grind =]
 lemma TransitionSegment.caseCount_apply (seg : TransitionSegment M L)
     (i : Fin (seg.numIntervals + 1)) :
     seg.caseCount i = Multiset.card (seg.state i).activeCases +
       Multiset.card (seg.state i).busyCases := by
-  rw [TransitionSegment.caseCount_def, DTAPState.systemCaseCount_apply]
+  rw [TransitionSegment.caseCount_def seg i, DTAPState.systemCaseCount_apply (seg.state i)]
 
 /-- Initial timestamp `τ_0` of a transition segment. -/
 def TransitionSegment.startTime (seg : TransitionSegment M L) : ℝ := seg.time 0
 
 lemma TransitionSegment.startTime_def (seg : TransitionSegment M L) :
-    seg.startTime = seg.time 0 := (rfl)
+    seg.startTime = seg.time 0 := by rfl
 
 /-- Terminal timestamp `τ_n` of a transition segment. -/
 def TransitionSegment.endTime (seg : TransitionSegment M L) : ℝ :=
   seg.time (Fin.last seg.numIntervals)
 
 lemma TransitionSegment.endTime_def (seg : TransitionSegment M L) :
-    seg.endTime = seg.time (Fin.last seg.numIntervals) := (rfl)
+    seg.endTime = seg.time (Fin.last seg.numIntervals) := by rfl
 
 /-- Terminal DTAP state `s_{τ_n}` of a transition segment. -/
 def TransitionSegment.endState (seg : TransitionSegment M L) : DTAPState M L :=
   seg.state (Fin.last seg.numIntervals)
 
 lemma TransitionSegment.endState_def (seg : TransitionSegment M L) :
-    seg.endState = seg.state (Fin.last seg.numIntervals) := (rfl)
+    seg.endState = seg.state (Fin.last seg.numIntervals) := by rfl
 
 /-- Every transition segment satisfies `startTime ≤ endTime`. -/
 theorem TransitionSegment.startTime_le_endTime (seg : TransitionSegment M L) :
     seg.startTime ≤ seg.endTime :=
   seg.mono_time (Fin.zero_le _)
 
-/-- Multiset `T_t = {τ_0, …, τ_n}` of transition timestamps recorded by `seg`
-(`\label{eq:reward_func}`). -/
+/-- Multiset `T_t = {τ_0, …, τ_n}` of transition timestamps recorded by `seg` (Eq. (3)). -/
 def TransitionSegment.timeMultiset (seg : TransitionSegment M L) : Multiset ℝ :=
   Finset.univ.val.map seg.time
 
 /-- Multiset `C_t = {|C^a_{τ_0}| + |C^b_{τ_0}|, …, |C^a_{τ_n}| + |C^b_{τ_n}|}` of active-plus-busy
-case counts recorded by `seg` (`\label{eq:reward_func}`). -/
+case counts recorded by `seg` (Eq. (3)). -/
 def TransitionSegment.caseCountMultiset (seg : TransitionSegment M L) : Multiset ℕ :=
   Finset.univ.val.map seg.caseCount
 
 /-- Removing one copy of `τ_n = seg.endTime` from the multiset `T_t` of `n + 1` transition
-timestamps yields exact cardinality `|T_t \ {τ_n}| = n = seg.numIntervals`
-(`\label{eq:reward_func}`). -/
+timestamps yields exact cardinality `|T_t \ {τ_n}| = n = seg.numIntervals` (Eq. (3)). -/
 theorem TransitionSegment.card_erase_endTime_timeMultiset (seg : TransitionSegment M L) :
     Multiset.card (seg.timeMultiset.erase seg.endTime) = seg.numIntervals := by
   have hmem : seg.endTime ∈ seg.timeMultiset :=
@@ -152,7 +149,7 @@ theorem TransitionSegment.card_erase_endTime_timeMultiset (seg : TransitionSegme
   omega
 
 /-- Decision-step reward `r_t = - ∑_{i=0}^{n-1} c_i (τ_{i+1} - τ_i)` accumulating the negative
-case-hours elapsed across all subintervals of a transition segment (`\label{eq:reward_func}`). -/
+case-hours elapsed across all subintervals of a transition segment (Eq. (3)). -/
 def TransitionSegment.decisionReward (seg : TransitionSegment M L) : ℝ :=
   - ∑ i : Fin seg.numIntervals,
       (seg.caseCount i.castSucc : ℝ) * (seg.time i.succ - seg.time i.castSucc)
@@ -160,7 +157,7 @@ def TransitionSegment.decisionReward (seg : TransitionSegment M L) : ℝ :=
 lemma TransitionSegment.decisionReward_def (seg : TransitionSegment M L) :
     seg.decisionReward =
       - ∑ i : Fin seg.numIntervals,
-          (seg.caseCount i.castSucc : ℝ) * (seg.time i.succ - seg.time i.castSucc) := (rfl)
+          (seg.caseCount i.castSucc : ℝ) * (seg.time i.succ - seg.time i.castSucc) := by rfl
 
 /-- Every decision-step reward `r_t` is nonpositive (`r_t ≤ 0`). -/
 theorem TransitionSegment.decisionReward_nonpos (seg : TransitionSegment M L) :
@@ -178,24 +175,25 @@ def TransitionSegment.singleton (τ : ℝ) (s : DTAPState M L) : TransitionSegme
 
 @[simp, grind =]
 lemma TransitionSegment.numIntervals_singleton (τ : ℝ) (s : DTAPState M L) :
-    (TransitionSegment.singleton τ s).numIntervals = 0 := (rfl)
+    (TransitionSegment.singleton τ s).numIntervals = 0 := by rfl
 
 @[simp, grind =]
 lemma TransitionSegment.startTime_singleton (τ : ℝ) (s : DTAPState M L) :
-    (TransitionSegment.singleton τ s).startTime = τ := (rfl)
+    (TransitionSegment.singleton τ s).startTime = τ := by rfl
 
 @[simp, grind =]
 lemma TransitionSegment.endTime_singleton (τ : ℝ) (s : DTAPState M L) :
-    (TransitionSegment.singleton τ s).endTime = τ := (rfl)
+    (TransitionSegment.singleton τ s).endTime = τ := by rfl
 
 @[simp, grind =]
 lemma TransitionSegment.endState_singleton (τ : ℝ) (s : DTAPState M L) :
-    (TransitionSegment.singleton τ s).endState = s := (rfl)
+    (TransitionSegment.singleton τ s).endState = s := by rfl
 
 @[simp, grind =]
 lemma TransitionSegment.decisionReward_singleton (τ : ℝ) (s : DTAPState M L) :
     (TransitionSegment.singleton τ s).decisionReward = 0 := by
-  simp [TransitionSegment.decisionReward_def, TransitionSegment.singleton]
+  change - ∑ i : Fin 0, ((s.systemCaseCount : ℝ) * _) = 0
+  simp
 
 /-- Append a chronological transition sample `(τ', s')` with `seg.endTime ≤ τ'` to `seg`. -/
 def TransitionSegment.snoc (seg : TransitionSegment M L) (τ' : ℝ) (s' : DTAPState M L)
@@ -217,17 +215,20 @@ def TransitionSegment.snoc (seg : TransitionSegment M L) (τ' : ℝ) (s' : DTAPS
 @[simp, grind =]
 lemma TransitionSegment.startTime_snoc (seg : TransitionSegment M L) (τ' : ℝ) (s' : DTAPState M L)
     (hτ : seg.endTime ≤ τ') : (seg.snoc τ' s' hτ).startTime = seg.startTime := by
+  cases s'
   simp only [TransitionSegment.startTime, TransitionSegment.snoc]
   exact Fin.snoc_castSucc (α := fun _ ↦ ℝ) τ' seg.time 0
 
 @[simp, grind =]
 lemma TransitionSegment.endTime_snoc (seg : TransitionSegment M L) (τ' : ℝ) (s' : DTAPState M L)
     (hτ : seg.endTime ≤ τ') : (seg.snoc τ' s' hτ).endTime = τ' := by
+  cases seg; cases s'
   simp [TransitionSegment.endTime, TransitionSegment.snoc]
 
 @[simp, grind =]
 lemma TransitionSegment.endState_snoc (seg : TransitionSegment M L) (τ' : ℝ) (s' : DTAPState M L)
     (hτ : seg.endTime ≤ τ') : (seg.snoc τ' s' hτ).endState = s' := by
+  cases seg; cases s'
   simp [TransitionSegment.endState, TransitionSegment.snoc]
 
 @[simp, grind =]
@@ -235,6 +236,7 @@ lemma TransitionSegment.decisionReward_snoc (seg : TransitionSegment M L) (τ' :
     (s' : DTAPState M L) (hτ : seg.endTime ≤ τ') :
     (seg.snoc τ' s' hτ).decisionReward =
       seg.decisionReward - (seg.endState.systemCaseCount : ℝ) * (τ' - seg.endTime) := by
+  have hst : s'.activeCases = s'.activeCases := rfl
   change - ∑ i : Fin (seg.numIntervals + 1),
       ((DTAPState.systemCaseCount
           (Fin.snoc (α := fun _ ↦ DTAPState M L) seg.state s' i.castSucc) : ℝ) *
@@ -258,7 +260,7 @@ lemma TransitionSegment.decisionReward_snoc (seg : TransitionSegment M L) (τ' :
   ring
 
 /-- Right-continuous piecewise-constant case-count step function `N(x)` taking value `c_i` on each
-nonempty half-open transition subinterval `[τ_i, τ_{i+1})` (`\cref{fig:reward_function}`). -/
+nonempty half-open transition subinterval `[τ_i, τ_{i+1})` (Figure 7). -/
 def TransitionSegment.stepCaseCount (seg : TransitionSegment M L) (x : ℝ) : ℝ :=
   ∑ i : Fin seg.numIntervals,
     (Set.Ico (seg.time i.castSucc) (seg.time i.succ)).indicator
@@ -268,7 +270,7 @@ lemma TransitionSegment.stepCaseCount_def (seg : TransitionSegment M L) (x : ℝ
     seg.stepCaseCount x =
       ∑ i : Fin seg.numIntervals,
         (Set.Ico (seg.time i.castSucc) (seg.time i.succ)).indicator
-          (fun _ ↦ (seg.caseCount i.castSucc : ℝ)) x := (rfl)
+          (fun _ ↦ (seg.caseCount i.castSucc : ℝ)) x := by rfl
 
 /-- On every subinterval `[τ_i, τ_{i+1})`, `TransitionSegment.stepCaseCount` equals `c_i`. -/
 theorem TransitionSegment.stepCaseCount_of_mem_Ico (seg : TransitionSegment M L)
@@ -342,7 +344,7 @@ theorem intervalIntegral_eq_sum_mul_sub_of_eq_on_Ioo {n : ℕ} (τ : Fin (n + 1)
     obtain ⟨hint_last, hval_last⟩ :=
       intervalIntegrable_and_integral_of_eq_on_Ioo (hmono (Fin.last m).castSucc_le_succ)
         (hN (Fin.last m))
-    have h0 : (0 : Fin (m + 1)).castSucc = (0 : Fin (m + 2)) := rfl
+    have h0 : (0 : Fin (m + 1)).castSucc = (0 : Fin (m + 2)) := by rfl
     have hlast : (Fin.last m).succ = Fin.last (m + 1) := Fin.succ_last m
     rw [h0] at hint_init hval_init
     rw [hlast] at hint_last hval_last
@@ -356,9 +358,9 @@ theorem TransitionSegment.decisionReward_eq_neg_sum_intervalIntegral (seg : Tran
     seg.decisionReward =
       - ∑ i : Fin seg.numIntervals,
           ∫ _x in seg.time i.castSucc..seg.time i.succ, (seg.caseCount i.castSucc : ℝ) := by
-  rw [TransitionSegment.decisionReward_def, sum_mul_sub_eq_sum_intervalIntegral]
+  rw [TransitionSegment.decisionReward_def seg, sum_mul_sub_eq_sum_intervalIntegral]
 
-/-- Area-under-the-curve characterization (`04_method.tex:142`, `\cref{fig:reward_function}`): the
+/-- Area-under-the-curve characterization (`04_method.tex:142`, Figure 7): the
 decision-step reward `r_t` equals the negated `intervalIntegral` of `seg.stepCaseCount` from
 `seg.startTime` to `seg.endTime`. -/
 theorem TransitionSegment.decisionReward_eq_neg_intervalIntegral_stepCaseCount

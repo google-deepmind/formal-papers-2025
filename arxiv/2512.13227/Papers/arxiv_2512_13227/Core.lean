@@ -52,12 +52,12 @@ for `arXiv:2512.13227v1`.
 
 ## Source correspondence
 
-* `\label{eqn:problem}` (`L216`): stochastic objective setup and `logisticWelschObj`.
-* `\label{assum:Hessian_boundedvariance_v2}` (`L225`): `IsUnbiasedBoundedVarGrad`,
+* Eq. (1) (`L216`): stochastic objective setup and `logisticWelschObj`.
+* Assumption 1 (`L225`): `IsUnbiasedBoundedVarGrad`,
   `IsUnbiasedBoundedVarHessian`.
-* `\label{assum:lower_bound}` (`L241`): `IsBoundedBelowBy`.
-* `\label{eqn:norm_diff}` (`L273`): `IsNormComparison`.
-* `\label{eq:descent_inequality}` (`L719`): `lmo_sum_descent_le`, `lmo_expected_sum_descent_le`.
+* Assumption 2 (`L241`): `IsBoundedBelowBy`.
+* Eq. (2) (`L273`): `IsNormComparison`.
+* Eq. (8) (`L719`): `lmo_sum_descent_le`, `lmo_expected_sum_descent_le`.
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/
@@ -76,7 +76,8 @@ section Assumptions
 variable {Ξ E : Type*} [MeasurableSpace Ξ]
   [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 /-- Unbiased stochastic gradient `∇ f_ξ(x)` with continuous sample gradients, variance `≤ σ_g²`. -/
-@[expose] def IsUnbiasedBoundedVarGrad (μD : Measure Ξ) (f : E → ℝ) (f_ξ : Ξ → E → ℝ)
+@[expose, nolint defsWithUnderscore]
+def IsUnbiasedBoundedVarGrad (μD : Measure Ξ) (f : E → ℝ) (f_ξ : Ξ → E → ℝ)
     (σ_g : ℝ) : Prop :=
   0 ≤ σ_g ∧ (∀ ξ, Continuous (gradient (f_ξ ξ))) ∧
   (∀ x, AEStronglyMeasurable (fun ξ ↦ gradient (f_ξ ξ) x) μD) ∧
@@ -117,7 +118,8 @@ theorem IsUnbiasedBoundedVarGrad.var_le (x : E) :
     ∫ ξ, ‖gradient (f_ξ ξ) x - gradient f x‖ ^ 2 ∂μD ≤ σ ^ 2 := h.2.2.2.2.2.2 x
 end GradProj
 /-- Unbiased stochastic Hessian `∇² f_ξ(x) w` with operator variance `≤ σ_H² ‖w‖²`. -/
-@[expose] def IsUnbiasedBoundedVarHessian (μD : Measure Ξ) (f : E → ℝ) (f_ξ : Ξ → E → ℝ)
+@[expose, nolint defsWithUnderscore]
+def IsUnbiasedBoundedVarHessian (μD : Measure Ξ) (f : E → ℝ) (f_ξ : Ξ → E → ℝ)
     (σ_H : ℝ) : Prop :=
   0 ≤ σ_H ∧ (∀ ξ, Continuous (TauCeti.hessianOperator (f_ξ ξ))) ∧
   (∀ x w, Integrable (fun ξ ↦ TauCeti.hessianOperator (f_ξ ξ) x w) μD) ∧
@@ -163,7 +165,8 @@ end Assumptions
 section LowerBound
 variable {E : Type*}
 /-- Uniform lower bound condition `f_inf ≤ f x` for all `x`. -/
-@[expose] def IsBoundedBelowBy (f : E → ℝ) (f_inf : ℝ) : Prop := ∀ x : E, f_inf ≤ f x
+@[expose, nolint defsWithUnderscore]
+def IsBoundedBelowBy (f : E → ℝ) (f_inf : ℝ) : Prop := ∀ x : E, f_inf ≤ f x
 theorem isBoundedBelowBy_def (f : E → ℝ) (f_inf : ℝ) :
     IsBoundedBelowBy f f_inf = ∀ x : E, f_inf ≤ f x := rfl
 @[simp, grind =] theorem isBoundedBelowBy_iff {f : E → ℝ} {f_inf : ℝ} :
@@ -175,7 +178,8 @@ section NormComparison
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- Norm-comparison constants between the Euclidean norm, `‖e x‖`, and `‖dualOfInner e x‖`. -/
-@[expose] def IsNormComparison (e : E ≃L[ℝ] F) (ρ₁ ρ₂ θ₁ θ₂ : ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsNormComparison (e : E ≃L[ℝ] F) (ρ₁ ρ₂ θ₁ θ₂ : ℝ) : Prop :=
   0 < ρ₁ ∧ 0 < ρ₂ ∧ 0 < θ₁ ∧ 0 < θ₂ ∧ (∀ x : E, ρ₁ * ‖x‖ ≤ ‖dualOfInner e x‖ ∧
     ‖dualOfInner e x‖ ≤ ρ₂ * ‖x‖) ∧ (∀ x : E, θ₁ * ‖x‖ ≤ ‖e x‖ ∧ ‖e x‖ ≤ θ₂ * ‖x‖)
 theorem isNormComparison_def (e : E ≃L[ℝ] F) (ρ₁ ρ₂ θ₁ θ₂ : ℝ) :
@@ -238,7 +242,8 @@ end NormComparison
 section Sampling
 variable {Ω Ξ α G : Type*} {mΩ : MeasurableSpace Ω} [mΞ : MeasurableSpace Ξ]
 /-- Adapted i.i.d. sample sequence: `ξ k` is `ℱ (k + 1)`-measurable, indep. of `ℱ k`, `~ μD`. -/
-@[expose] def IsIndependentSampleSeq (ℱ : Filtration ℕ mΩ) (P : Measure Ω) (μD : Measure Ξ)
+@[expose, nolint defsWithUnderscore]
+def IsIndependentSampleSeq (ℱ : Filtration ℕ mΩ) (P : Measure Ω) (μD : Measure Ξ)
     (ξ : ℕ → Ω → Ξ) : Prop :=
   ∀ k : ℕ, Measurable[ℱ (k + 1)] (ξ k) ∧ Indep (ℱ k) (mΞ.comap (ξ k)) P ∧ Measure.map (ξ k) P = μD
 theorem isIndependentSampleSeq_def (ℱ : Filtration ℕ mΩ) (P : Measure Ω) (μD : Measure Ξ)
@@ -476,7 +481,8 @@ section LmoSteps
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- Single LMO momentum iterate update `x_next - x ∈ argmin_{‖e d‖ ≤ η} ⟪m, d⟫`. -/
-@[expose] def IsLmoStep (e : E ≃L[ℝ] F) (η : ℝ) (x m x_next : E) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsLmoStep (e : E ≃L[ℝ] F) (η : ℝ) (x m x_next : E) : Prop :=
   IsLinearMinOracle {d : E | ‖e d‖ ≤ η} m (x_next - x)
 theorem isLmoStep_def (e : E ≃L[ℝ] F) (η : ℝ) (x m x_next : E) :
     IsLmoStep e η x m x_next = IsLinearMinOracle {d : E | ‖e d‖ ≤ η} m (x_next - x) := rfl
@@ -488,7 +494,8 @@ theorem IsLmoStep.inner_sub_eq {e : E ≃L[ℝ] F} {η : ℝ} (hη : 0 ≤ η) {
     (h : IsLmoStep e η x m x_next) : ⟪m, x_next - x⟫ = -η * ‖dualOfInner e m‖ :=
   (lmo_closedBall_preimage_inner_eq e hη h).2
 /-- Measurable selection `lmo : E → E` of LMO over `{d | ‖e d‖ ≤ η}`. -/
-@[expose] def IsMeasurableLmo [MeasurableSpace E] (e : E ≃L[ℝ] F) (η : ℝ) (lmo : E → E) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsMeasurableLmo [MeasurableSpace E] (e : E ≃L[ℝ] F) (η : ℝ) (lmo : E → E) : Prop :=
   Measurable lmo ∧ ∀ u : E, IsLinearMinOracle {d : E | ‖e d‖ ≤ η} u (lmo u)
 theorem isMeasurableLmo_def [MeasurableSpace E] (e : E ≃L[ℝ] F) (η : ℝ) (lmo : E → E) :
     IsMeasurableLmo e η lmo =
@@ -524,7 +531,8 @@ end LmoSteps
 
 section Descent
 /-- The effective gradient-descent coefficient `φ(L₁, η) = 1 - exp(L₁ η) * (L₁ η / 2)`. -/
-@[expose] def descentCoeff (L₁ η : ℝ) : ℝ := 1 - Real.exp (L₁ * η) * (L₁ * η / 2)
+@[expose, nolint defsWithUnderscore]
+def descentCoeff (L₁ η : ℝ) : ℝ := 1 - Real.exp (L₁ * η) * (L₁ * η / 2)
 theorem descentCoeff_def (L₁ η : ℝ) :
     descentCoeff L₁ η = 1 - Real.exp (L₁ * η) * (L₁ * η / 2) := rfl
 @[simp, grind =] theorem descentCoeff_apply (L₁ η : ℝ) :
@@ -617,7 +625,8 @@ theorem lmo_expected_sum_descent_le {Ω : Type*} [MeasurableSpace Ω]
     integral_const, probReal_univ, one_smul] at hint_le
   simpa only [integral_const_mul, Pi.sub_apply] using hint_le
 /-- Minimum expected dual gradient norm `min_{k ∈ {0, ..., K}} E[‖∇ f(x_k)‖_*]`. -/
-@[expose] def minExpectedGradNorm {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+@[expose, nolint defsWithUnderscore]
+def minExpectedGradNorm {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (e : E ≃L[ℝ] F) (f : E → ℝ) (x : ℕ → Ω → E) (K : ℕ) : ℝ :=
   (Finset.range (K + 1)).inf' Finset.nonempty_range_add_one
     (fun k ↦ ∫ ω, ‖dualOfInner e (gradient f (x k ω))‖ ∂P)
@@ -707,7 +716,8 @@ end Descent
 
 section RecurrenceAndGeomSums
 /-- Product `∏_{j=i}^{k-1} (1 - α_j)` (with `prodOneSub α i k = 1` whenever `k ≤ i`). -/
-@[expose] def prodOneSub (α : ℕ → ℝ) (i k : ℕ) : ℝ := ∏ j ∈ Finset.Ico i k, (1 - α j)
+@[expose, nolint defsWithUnderscore]
+def prodOneSub (α : ℕ → ℝ) (i k : ℕ) : ℝ := ∏ j ∈ Finset.Ico i k, (1 - α j)
 theorem prodOneSub_def (α : ℕ → ℝ) (i k : ℕ) :
     prodOneSub α i k = ∏ j ∈ Finset.Ico i k, (1 - α j) := rfl
 @[simp, grind =] theorem prodOneSub_apply (α : ℕ → ℝ) (i k : ℕ) :
@@ -909,7 +919,8 @@ end MartingaleBounds
 
 section Witness
 /-- Nonconvex Welsch regularizer scalar term `t ↦ t² / (1 + t²)`. -/
-@[expose] def welschTerm (t : ℝ) : ℝ := t ^ 2 / (1 + t ^ 2)
+@[expose, nolint defsWithUnderscore]
+def welschTerm (t : ℝ) : ℝ := t ^ 2 / (1 + t ^ 2)
 theorem welschTerm_def (t : ℝ) : welschTerm t = t ^ 2 / (1 + t ^ 2) := rfl
 @[simp, grind =] theorem welschTerm_apply (t : ℝ) : welschTerm t = t ^ 2 / (1 + t ^ 2) := rfl
 private def welschDeriv (t : ℝ) : ℝ := 2 * t / (1 + t ^ 2) ^ 2
@@ -965,7 +976,8 @@ private lemma abs_sigmoid_deriv2_le (s : ℝ) :
     ⟨by linarith, by linarith⟩ : |1 - 2 * Real.sigmoid s| ≤ 1) (abs_nonneg _) zero_le_one).trans
     (by norm_num)
 /-- Signed feature vector `c_b = -y_b • a_b ∈ ℝ²` (`c_false = -e_0`, `c_true = e_1`). -/
-@[expose] def logisticWitnessVec (b : Bool) : EuclideanSpace ℝ (Fin 2) :=
+@[expose, nolint defsWithUnderscore]
+def logisticWitnessVec (b : Bool) : EuclideanSpace ℝ (Fin 2) :=
   if b then EuclideanSpace.single 1 1 else -EuclideanSpace.single 0 1
 theorem logisticWitnessVec_def (b : Bool) : logisticWitnessVec b =
     if b then EuclideanSpace.single 1 1 else -EuclideanSpace.single 0 1 := rfl
@@ -974,7 +986,8 @@ theorem logisticWitnessVec_def (b : Bool) : logisticWitnessVec b =
 private lemma norm_logisticWitnessVec (b : Bool) : ‖logisticWitnessVec b‖ = 1 := by
   cases b <;> simp [logisticWitnessVec_apply, EuclideanSpace.single, PiLp.norm_single]
 /-- Stochastic sample objective for Welsch-regularized binary logistic regression on `ℝ²`. -/
-@[expose] def logisticWelschSample (lam : ℝ) (b : Bool) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def logisticWelschSample (lam : ℝ) (b : Bool) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   Real.log (1 + Real.exp ⟪logisticWitnessVec b, x⟫) + lam * ∑ j : Fin 2, welschTerm (x j)
 theorem logisticWelschSample_def (lam : ℝ) (b : Bool) (x : EuclideanSpace ℝ (Fin 2)) :
     logisticWelschSample lam b x = Real.log (1 + Real.exp ⟪logisticWitnessVec b, x⟫) +
@@ -984,7 +997,8 @@ theorem logisticWelschSample_def (lam : ℝ) (b : Bool) (x : EuclideanSpace ℝ 
       Real.log (1 + Real.exp ⟪logisticWitnessVec b, x⟫) +
         lam * ∑ j : Fin 2, welschTerm (x j) := rfl
 /-- Fair Bernoulli probability distribution on `Bool`. -/
-@[expose] def fairBoolMeasure : Measure Bool :=
+@[expose, nolint defsWithUnderscore]
+def fairBoolMeasure : Measure Bool :=
   ProbabilityTheory.bernoulliMeasure false true ⟨1 / 2, by norm_num, by norm_num⟩
 theorem fairBoolMeasure_def : fairBoolMeasure =
     ProbabilityTheory.bernoulliMeasure false true ⟨1 / 2, by norm_num, by norm_num⟩ := rfl
@@ -1003,7 +1017,8 @@ private lemma integral_fairBool_sub_mean_sq {V : Type*} [NormedAddCommGroup V] [
     show u true - ((1 / 2 : ℝ) • u false + (1 / 2 : ℝ) • u true) =
       (-(1 / 2 : ℝ)) • (u false - u true) by module, norm_smul, norm_smul]; norm_num; ring
 /-- Population Welsch-regularized logistic regression objective `f(x) = E[f_b(x)]`. -/
-@[expose] def logisticWelschObj (lam : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def logisticWelschObj (lam : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   ∫ b, logisticWelschSample lam b x ∂fairBoolMeasure
 theorem logisticWelschObj_def (lam : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     logisticWelschObj lam x = ∫ b, logisticWelschSample lam b x ∂fairBoolMeasure := rfl

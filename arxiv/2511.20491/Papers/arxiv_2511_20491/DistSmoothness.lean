@@ -70,6 +70,7 @@ namespace Papers.arxiv_2511_20491
 /-! ### Proposition 3(1): Smoothness of the Riemannian Distance Function -/
 
 /-- Coordinate Riemannian distance `d_ε(q) = d_ε(0, q)` from the origin in problem `P_ε`. -/
+@[nolint defsWithUnderscore]
 def distFromOrigin (ε : ℝ) (hε : 0 < ε) (q : ℝ × ℝ × ℝ) : ℝ :=
   dist (toHeisenberg ε hε 0) (toHeisenberg ε hε q)
 
@@ -248,10 +249,12 @@ private lemma hasDerivAt_expEps_conjEnd {ε z₀ : ℝ} (hε : 0 < ε)
   have hz₀_ne : z₀ ≠ 0 := abs_pos.mp (lt_trans (by positivity) hz₀)
   have hdiff : DifferentiableAt ℝ (expEps ε θ₀ φ) r₀ :=
     (contDiff_expEps ε θ₀ φ).differentiable (by simp) r₀
-  have hadm := (isAdmissibleTrajectory_expEps hε θ₀ φ hr₀_pos).2.2.2.2.2 r₀
-    (right_mem_Icc.mpr hr₀_pos.le)
-  rw [hdiff.derivWithin (uniqueDiffOn_Icc hr₀_pos r₀ (right_mem_Icc.mpr hr₀_pos.le)),
-    hexp φ] at hadm
+  have hadm : deriv (expEps ε θ₀ φ) r₀ =
+      (expControl ε θ₀ φ r₀).1 • frameX₁ (expEps ε θ₀ φ r₀) +
+        (expControl ε θ₀ φ r₀).2.1 • frameX₂ (expEps ε θ₀ φ r₀) +
+        (ε * (expControl ε θ₀ φ r₀).2.2) • frameX₃ (expEps ε θ₀ φ r₀) :=
+    (hasDerivAt_expEps_eq_frame hε.ne' θ₀ φ r₀).deriv
+  rw [hexp φ] at hadm
   have hphase : Real.sin θ₀ / ε * r₀ = Real.sign z₀ * (2 * Real.pi) := by
     rw [hsin_θ₀, show Real.sqrt (4 * Real.pi * |z₀| - 4 * Real.pi ^ 2 * ε ^ 2) = r₀ from rfl]
     field_simp [hε.ne', hr₀_pos.ne']

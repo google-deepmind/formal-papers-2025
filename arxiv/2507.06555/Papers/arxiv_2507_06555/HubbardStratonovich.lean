@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Circle
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.GroupTheory.Perm.Sign
@@ -27,6 +28,7 @@ import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2507_06555.LatticeSurface
 
 /-!
 # Hubbard–Stratonovich Transformation and Lattice Landau Theory
@@ -53,16 +55,13 @@ instance instDecidableIsClosedChain {D L : ℕ} [NeZero L] :
   | 0, C => decidable_of_iff True (isClosedChain_zero_iff C).symm
   | _ + 1, C => decidable_of_iff (bdry C = 0) (isClosedChain_succ_iff C).symm
 
-instance instDecidableIsNonBranching {D L : ℕ} [NeZero L] :
-    ∀ {p : ℕ} (C : HypercubicCell D L p → ℤ), Decidable (IsNonBranching C)
-  | 0, C => decidable_of_iff True (isNonBranching_zero_iff C).symm
-  | _ + 1, C => decidable_of_iff (∀ e, (univ.filter fun c ↦ C c ≠ 0 ∧ inc c e ≠ 0).card ≤ 2)
-      (isNonBranching_succ_iff C).symm
+noncomputable instance instDecidableIsNonBranching {D L : ℕ} [NeZero L]
+    {p : ℕ} (C : HypercubicCell D L p → ℤ) : Decidable (IsNonBranching C) :=
+  Classical.propDecidable _
 
-instance instDecidableIsSelfAvoidingSurface {D L p : ℕ} [NeZero L]
+noncomputable instance instDecidableIsSelfAvoidingSurface {D L p : ℕ} [NeZero L]
     (C : HypercubicCell D L p → ℤ) : Decidable (IsSelfAvoidingSurface C) :=
-  decidable_of_iff (C ≠ 0 ∧ IsClosedChain C ∧ (∀ c, C c = -1 ∨ C c = 0 ∨ C c = 1) ∧
-    IsNonBranching C) (isSelfAvoidingSurface_iff C).symm
+  Classical.propDecidable _
 
 /-- Space $\Gamma_p$ of self-avoiding closed $p$-surfaces on $\Lambda_D(L)$. -/
 abbrev SelfAvoidingSurface (D L p : ℕ) [NeZero L] :=
@@ -89,7 +88,7 @@ end Surfaces
 
 section PlaquetteOperatorAndAction
 /-- Plaquette translation operator $\Pi_{\mathrm{P}_p}$ (equation (20)). -/
-def plaquetteTrans {D L p : ℕ} [NeZero L] (P : OrientedPlaquette D L p)
+noncomputable def plaquetteTrans {D L p : ℕ} [NeZero L] (P : OrientedPlaquette D L p)
     (ψ : SelfAvoidingSurface D L p → ℂ) (C : SelfAvoidingSurface D L p) : ℂ :=
   if h : IsSelfAvoidingSurface (C.1 + P.toChain) then ψ ⟨C.1 + P.toChain, h⟩ else 0
 lemma plaquetteTrans_def {D L p : ℕ} [NeZero L] (P : OrientedPlaquette D L p) : plaquetteTrans P =
@@ -159,7 +158,7 @@ theorem wilsonAction_eq_half_surfaceQuadratic {D L p : ℕ} [NeZero L]
       ((β : ℂ) / 2) * ∑ C : SelfAvoidingSurface D L p,
         w C * star ((wilsonSurface U C.1 : Circle) : ℂ) * surfaceOperator D L p
           (fun C' ↦ star (w C') * ((wilsonSurface U C'.1 : Circle) : ℂ)) C := by
-  rw [wilsonAction_eq_half_sum, wilsonAction_eq_surfaceQuadratic hw]
+  rw [wilsonAction_eq_half_sum β U, wilsonAction_eq_surfaceQuadratic hw U]
   simp only [sub_eq_add_neg, sum_add_distrib, sum_const, card_univ, nsmul_eq_mul, mul_one,
     ← Finset.mul_sum, sum_neg_distrib]; ring
 end PlaquetteOperatorAndAction
@@ -254,16 +253,62 @@ private lemma weightDenom_eq_of_cellIso {D L : ℕ} [NeZero L] (φ : ∀ {k}, Ce
       (forall_congr' fun c ↦ by simp only [act]; rcases hs c with h | h <;> simp [h]; omega)
     have hnb : IsNonBranching (act X) ↔ IsNonBranching X := by
       cases m with | zero => simp [isNonBranching_zero] | succ q =>
+        have hinc_nz : ∀ {k} (c : Cell D L (k + 1)) (e : Cell D L k),
+            inc (φ c) (φ e) ≠ 0 ↔ inc c e ≠ 0 := fun c e ↦ by
+          rw [hinc]; simp [hsz c, hsz e]
+        have hface : ∀ {r s} (v : Cell D L r) (c : Cell D L s),
+            IsCellFace (φ v) (φ c) ↔ IsCellFace v c :=
+          fun v c ↦ isCellFace_equiv_iff (fun {_} ↦ φ) hinc_nz v c
+        have hact_nz : ∀ c : Cell D L (q + 1), act X (φ c) ≠ 0 ↔ X c ≠ 0 := fun c ↦ by
+          simp [act, hsz c]
+        have hadj : ∀ {r} (v : Cell D L r) (c₁ c₂ : Cell D L (q + 1)),
+            LinkAdj (act X) (φ v) (φ c₁) (φ c₂) ↔ LinkAdj X v c₁ c₂ := by
+          intro r v c₁ c₂
+          simp only [linkAdj_iff, hact_nz, hface]
+          refine and_congr_right fun _ ↦ and_congr_right fun _ ↦
+            and_congr_right fun _ ↦ and_congr_right fun _ ↦ ?_
+          exact ⟨fun ⟨e, h1, h2, h3⟩ ↦ ⟨φ.symm e, (hface v (φ.symm e)).mp (by simpa using h1),
+            (hinc_nz c₁ (φ.symm e)).mp (by simpa using h2),
+            (hinc_nz c₂ (φ.symm e)).mp (by simpa using h3)⟩,
+            fun ⟨e, h1, h2, h3⟩ ↦ ⟨φ e, (hface v e).mpr h1, (hinc_nz c₁ e).mpr h2,
+              (hinc_nz c₂ e).mpr h3⟩⟩
+        have hrtg : ∀ {r} (v : Cell D L r) (c₁ c₂ : Cell D L (q + 1)),
+            Relation.ReflTransGen (LinkAdj (act X) (φ v)) (φ c₁) (φ c₂) ↔
+              Relation.ReflTransGen (LinkAdj X v) c₁ c₂ := by
+          intro r v c₁ c₂
+          constructor
+          · intro h
+            have hinj : ∀ {a b : Cell D L (q + 1)},
+                Relation.ReflTransGen (LinkAdj (act X) (φ v)) a b →
+                  Relation.ReflTransGen (LinkAdj X v) (φ.symm a) (φ.symm b) := by
+              intro a b h
+              induction h with
+              | refl => exact Relation.ReflTransGen.refl
+              | @tail y z _ hab ih =>
+                refine Relation.ReflTransGen.tail ih ?_
+                rw [← φ.apply_symm_apply y, ← φ.apply_symm_apply z] at hab
+                exact (hadj v _ _).mp hab
+            simpa [Equiv.symm_apply_apply] using hinj h
+          · intro h
+            induction h with
+            | refl => exact Relation.ReflTransGen.refl
+            | tail _ hab ih => exact Relation.ReflTransGen.tail ih ((hadj v _ _).mpr hab)
         simp only [isNonBranching_succ_iff]
-        refine (Equiv.forall_congr_left φ.symm).trans (forall_congr' fun e ↦ ?_)
-        rw [Equiv.symm_symm, show (univ.filter fun c ↦ act X c ≠ 0 ∧ inc c (φ e) ≠ 0) =
-            (univ.filter fun c ↦ X c ≠ 0 ∧ inc c e ≠ 0).image φ from by
-          ext c'; simp only [mem_filter, mem_univ, true_and, mem_image, act]
-          refine ⟨fun ⟨h1, h2⟩ ↦ ⟨φ.symm c', ⟨fun h0 ↦ h1 (by simp [h0]), fun h0 ↦ h2 (by
-            have := hinc (φ.symm c') e; rw [φ.apply_symm_apply] at this; simp [this, h0])⟩,
-            φ.apply_symm_apply c'⟩, ?_⟩
-          rintro ⟨c, ⟨h1, h2⟩, rfl⟩; simp [hsz c, h1, hinc c e, hsz e, h2],
-          card_image_of_injective _ φ.injective]
+        refine and_congr ?_ ?_
+        · refine (Equiv.forall_congr_left φ.symm).trans (forall_congr' fun e ↦ ?_)
+          rw [Equiv.symm_symm, show (univ.filter fun c ↦ act X c ≠ 0 ∧ inc c (φ e) ≠ 0) =
+              (univ.filter fun c ↦ X c ≠ 0 ∧ inc c e ≠ 0).image φ from by
+            ext c'; simp only [mem_filter, mem_univ, true_and, mem_image, act]
+            refine ⟨fun ⟨h1, h2⟩ ↦ ⟨φ.symm c', ⟨fun h0 ↦ h1 (by simp [h0]), fun h0 ↦ h2 (by
+              have := hinc (φ.symm c') e; rw [φ.apply_symm_apply] at this; simp [this, h0])⟩,
+              φ.apply_symm_apply c'⟩, ?_⟩
+            rintro ⟨c, ⟨h1, h2⟩, rfl⟩; simp [hsz c, h1, hinc c e, hsz e, h2],
+            card_image_of_injective _ φ.injective]
+        · refine forall_congr' fun r ↦ forall_congr' fun _ ↦ ?_
+          refine (Equiv.forall_congr_left φ.symm).trans (forall_congr' fun v ↦ ?_)
+          refine (Equiv.forall_congr_left φ.symm).trans (forall_congr' fun c₁ ↦ ?_)
+          refine (Equiv.forall_congr_left φ.symm).trans (forall_congr' fun c₂ ↦ ?_)
+          simp only [Equiv.symm_symm, hact_nz, hface, hrtg]
     simp only [isSelfAvoidingSurface_iff, hne, hcl, hunit, hnb]
   let f : SAS D L p → SAS D L p := fun C ↦ ⟨act C.1, (hiff C.1).mpr C.2⟩
   have hinj : Function.Injective f := fun _ _ heq ↦ Subtype.ext (funext fun c ↦
@@ -329,135 +374,6 @@ private lemma weightDenom_const (D L p : ℕ) [NeZero L] (P₁ P₂ : OPlaq D L 
   · have h := hperm c₁ true
     simp only [show invSign σ c₁.dirs ≠ 1 by omega, ↓reduceIte, Bool.not_true] at h
     exact (h.trans (weightDenom_bool D L p c₁ true)).symm
-private lemma zmod_add_ne {L a : ℕ} (ha0 : 0 < a) (haL : a < L) (x : ZMod L) :
-    x + a ≠ x := fun h ↦ by
-  have hv := congrArg ZMod.val (by simpa using congrArg (· - x) h : (a : ZMod L) = 0)
-  rw [ZMod.val_natCast_of_lt haL, ZMod.val_zero] at hv; omega
-private lemma zmod_add_one_ne {L : ℕ} (hL : 2 ≤ L) (x : ZMod L) : x + 1 ≠ x := by
-  simpa using zmod_add_ne (by omega) hL x
-private lemma zmod_add_two_ne {L : ℕ} (hL : 3 ≤ L) (x : ZMod L) : x + 1 + 1 ≠ x := by
-  simpa [add_assoc, one_add_one_eq_two] using zmod_add_ne (by omega) hL x
-private lemma plaquette_shift_cancel {D L q : ℕ} [NeZero L] (hL : 2 ≤ L)
-    (c₁ : Cell D L (q + 1)) (μ : Fin D) (hμ : μ ∈ c₁.dirs) {c : Cell D L q}
-    (hp : c.pos = c₁.pos + unitVec D L μ) (hd : c.dirs = c₁.dirs.erase μ) :
-    (plaquette ⟨c₁.pos + unitVec D L μ, c₁.dirs, c₁.card_eq⟩ + plaquette c₁) c = 0 := by
-  let c₁' : Cell D L (q + 1) := ⟨c₁.pos + unitVec D L μ, c₁.dirs, c₁.card_eq⟩
-  rw [Pi.add_apply, plaquette_apply, plaquette_apply, inc_eq_of_mem_erase c₁' c hμ hd,
-    inc_eq_of_mem_erase c₁ c hμ hd, hp]
-  simp [c₁', add_unitVec_ne_self hL c₁.pos μ, (add_unitVec_ne_self hL c₁'.pos μ).symm]
-private lemma plaquette_shift_overlap {D L q : ℕ} [NeZero L] (hL : 3 ≤ L) (c₁ : Cell D L (q + 1))
-    (μ : Fin D) (c : Cell D L q)
-    (h1 : plaquette ⟨c₁.pos + unitVec D L μ, c₁.dirs, c₁.card_eq⟩ c ≠ 0)
-    (h2 : plaquette c₁ c ≠ 0) : c.pos = c₁.pos + unitVec D L μ ∧ c.dirs = c₁.dirs.erase μ := by
-  have hL2 : 2 ≤ L := by omega
-  let c₁' : Cell D L (q + 1) := ⟨c₁.pos + unitVec D L μ, c₁.dirs, c₁.card_eq⟩
-  rcases (inc_ne_zero_iff hL2 c₁' c).mp (by simpa [plaquette_apply] using h1) with ⟨α, _, d1, p1⟩
-  rcases (inc_ne_zero_iff hL2 c₁ c).mp (by simpa [plaquette_apply] using h2) with ⟨β, hβ, d2, p2⟩
-  have hαβ : α = β := by by_contra h; exact (mem_erase.mp (d1.symm.trans d2 ▸
-    mem_erase.mpr ⟨Ne.symm h, hβ⟩)).1 rfl
-  subst hαβ; have hαμ : α = μ := by
-    by_contra hne
-    have h1m : c.pos μ = c₁.pos μ + 1 := by
-      rcases p1 with h | h <;> simp [c₁', h, unitVec_ne D L (Ne.symm hne)]
-    have h2m : c.pos μ = c₁.pos μ := by
-      rcases p2 with h | h <;> simp [h, unitVec_ne D L (Ne.symm hne)]
-    exact absurd (h1m.symm.trans h2m) (zmod_add_one_ne hL2 (c₁.pos μ))
-  subst hαμ; refine ⟨?_, d2⟩; let x := c₁.pos α
-  rcases p1 with p1 | p1 <;> rcases p2 with p2 | p2
-  · exact absurd (by simpa [c₁'] using congrFun (p1.symm.trans p2) α) (zmod_add_one_ne hL2 x)
-  · exact p2
-  · exact absurd (by simpa [c₁'] using congrFun (p1.symm.trans p2) α) (zmod_add_two_ne hL x)
-  · exact absurd (by simpa [c₁'] using congrFun (p1.symm.trans p2) α) (zmod_add_one_ne hL2 x)
-private lemma plaquette_inc_pos_mu {D L q : ℕ} [NeZero L] (hL : 2 ≤ L)
-    {c₀ : Cell D L (q + 2)} {c : Cell D L (q + 1)} {e : Cell D L q} {μ : Fin D}
-    (hp : plaquette c₀ c ≠ 0) (hi : inc c e ≠ 0) :
-    (e.pos μ = c₀.pos μ ∨ e.pos μ = c₀.pos μ + 1) ∧ (μ ∈ e.dirs → e.pos μ = c₀.pos μ) := by
-  rcases (inc_ne_zero_iff hL c₀ c).mp (by simpa [plaquette_apply] using hp) with ⟨β, _, hd, hpc⟩
-  rcases (inc_ne_zero_iff hL c e).mp hi with ⟨α, hα, hed, hpe⟩
-  by_cases hβ : β = μ
-  · subst hβ; have hαμ : α ≠ β := fun h ↦ by rw [h, hd] at hα; exact notMem_erase _ _ hα
-    have hec : e.pos β = c.pos β := by
-      rcases hpe with h | h <;> simp [h, unitVec_ne D L (Ne.symm hαμ)]
-    refine ⟨by rcases hpc with h | h <;> [left; right] <;> simp [hec, h],
-      fun hm ↦ absurd (erase_subset α c.dirs (hed ▸ hm)) (by rw [hd]; exact notMem_erase _ _)⟩
-  · have hcm : c.pos μ = c₀.pos μ := by
-      rcases hpc with h | h <;> simp [h, unitVec_ne D L (Ne.symm hβ)]
-    refine ⟨?_, fun hm ↦ ?_⟩
-    · by_cases hαμ : α = μ
-      · subst hαμ; rcases hpe with h | h <;> [left; right] <;> simp [h, hcm]
-      · left; rcases hpe with h | h <;> simp [h, hcm, unitVec_ne D L (Ne.symm hαμ)]
-    · have hαμ : α ≠ μ := fun h ↦ by subst h; rw [hed] at hm; exact notMem_erase _ _ hm
-      rcases hpe with h | h <;> simp [h, hcm, unitVec_ne D L (Ne.symm hαμ)]
-private lemma plaquette_add_shift_nonBranching {D L p : ℕ} [NeZero L] (hL : 3 ≤ L)
-    (c₁ : Cell D L (p + 1)) (μ : Fin D) (hμ : μ ∈ c₁.dirs) :
-    IsNonBranching (plaquette ⟨c₁.pos + unitVec D L μ, c₁.dirs, c₁.card_eq⟩ + plaquette c₁) := by
-  cases p with | zero => exact isNonBranching_zero _ | succ q =>
-    rw [isNonBranching_succ_iff]; intro e
-    let c₁' : Cell D L (q + 2) := ⟨c₁.pos + unitVec D L μ, c₁.dirs, c₁.card_eq⟩
-    let S := univ.filter fun c ↦ (plaquette c₁' + plaquette c₁) c ≠ 0 ∧ inc c e ≠ 0
-    let S₁ := univ.filter fun c ↦ plaquette c₁ c ≠ 0 ∧ inc c e ≠ 0
-    let S₂ := univ.filter fun c ↦ plaquette c₁' c ≠ 0 ∧ inc c e ≠ 0
-    have hL2 : 2 ≤ L := by omega
-    have hS_sub : S ⊆ S₁ ∪ S₂ := fun c hc ↦ by
-      rcases mem_filter.mp hc with ⟨_, hs, hi⟩; by_cases h1 : plaquette c₁ c = 0
-      · exact mem_union_right _ (mem_filter.mpr
-          ⟨mem_univ _, fun h2 ↦ hs (by rw [Pi.add_apply, h2, h1, add_zero]), hi⟩)
-      · exact mem_union_left _ (mem_filter.mpr ⟨mem_univ _, h1, hi⟩)
-    by_cases hS1 : S₁ = ∅
-    · exact (Finset.card_le_card hS_sub).trans (by
-        rw [hS1, empty_union]
-        exact (isNonBranching_succ_iff _).mp
-          (isSelfAvoidingSurface_plaquette hL2 c₁').nonBranching e)
-    by_cases hS2 : S₂ = ∅
-    · exact (Finset.card_le_card hS_sub).trans (by
-        rw [hS2, union_empty]
-        exact (isNonBranching_succ_iff _).mp
-          (isSelfAvoidingSurface_plaquette hL2 c₁).nonBranching e)
-    rcases nonempty_iff_ne_empty.mpr hS1 with ⟨ca, hca⟩
-    rcases nonempty_iff_ne_empty.mpr hS2 with ⟨cb, hcb⟩
-    have ha := plaquette_inc_pos_mu hL2 (μ := μ) (mem_filter.mp hca).2.1 (mem_filter.mp hca).2.2
-    have hb := plaquette_inc_pos_mu hL2 (μ := μ) (mem_filter.mp hcb).2.1 (mem_filter.mp hcb).2.2
-    have hμe : μ ∉ e.dirs := fun hm ↦ absurd
-      (by simpa [c₁'] using (hb.2 hm).symm.trans (ha.2 hm)) (zmod_add_one_ne hL2 (c₁.pos μ))
-    have hm1 : e.pos μ = c₁.pos μ + 1 := by
-      rcases ha.1 with h1 | h1
-      · rcases hb.1 with h2 | h2 <;> simp only [c₁', Pi.add_apply, unitVec_self] at h2
-        · exact absurd (h2.symm.trans h1) (zmod_add_one_ne hL2 (c₁.pos μ))
-        · exact absurd (h2.symm.trans h1) (zmod_add_two_ne hL (c₁.pos μ))
-      · exact h1
-    have hcard : (insert μ e.dirs).card = q + 1 := by rw [card_insert_of_notMem hμe, e.card_eq]
-    let T : Finset (Cell D L (q + 1)) :=
-      {⟨e.pos, insert μ e.dirs, hcard⟩, ⟨e.pos - unitVec D L μ, insert μ e.dirs, hcard⟩}
-    refine (Finset.card_le_card (t := T) fun c hc ↦ ?_).trans Finset.card_le_two
-    rcases (inc_ne_zero_iff hL2 c e).mp (mem_filter.mp hc).2.2 with ⟨α, hαc, hedirs, hpe⟩
-    have hstep {γ} (hγ : γ ∈ c₁.dirs) (hd : c.dirs = c₁.dirs.erase γ)
-        (hcp : γ = μ → c.pos = c₁.pos + unitVec D L μ) : c ∈ T := by
-      by_cases hγμ : γ = μ
-      · subst hγμ; exact absurd (plaquette_shift_cancel hL2 c₁ γ hγ (hcp rfl) hd)
-          (mem_filter.mp hc).2.1
-      · have hαμ : α = μ := by by_contra hne; exact hμe (hedirs ▸ mem_erase.mpr
-          ⟨fun heq ↦ hne heq.symm, hd ▸ mem_erase.mpr ⟨Ne.symm hγμ, hμ⟩⟩)
-        have hcd : c.dirs = insert μ e.dirs := by rw [hedirs, ← hαμ, insert_erase hαc]
-        subst hαμ; rcases hpe with h1 | h2
-        · exact mem_insert.mpr (Or.inl (HypercubicCell.ext h1.symm hcd))
-        · exact mem_insert.mpr (Or.inr (mem_singleton.mpr
-            (HypercubicCell.ext (eq_sub_of_add_eq h2.symm) hcd)))
-    have hposμ (hd : c.dirs = c₁.dirs.erase μ) : c.pos μ = c₁.pos μ + 1 := by
-      have hαne : α ≠ μ := fun h ↦ by subst h; rw [hd] at hαc; exact notMem_erase _ _ hαc
-      exact (by rcases hpe with h | h <;> simp [h, unitVec_ne D L (Ne.symm hαne)] :
-        e.pos μ = c.pos μ).symm.trans hm1
-    rcases mem_union.mp (hS_sub hc) with hS | hS
-    · rcases (inc_ne_zero_iff hL2 c₁ c).mp
-          (by simpa [plaquette_apply] using (mem_filter.mp hS).2.1) with ⟨γ, hγ, hd, hp⟩
-      refine hstep hγ hd fun hγμ ↦ by subst hγμ; exact hp.elim (fun h ↦
-        absurd (by simpa [h] using hposμ hd) (zmod_add_one_ne hL2 (c₁.pos γ)).symm) id
-    · rcases (inc_ne_zero_iff hL2 c₁' c).mp
-          (by simpa [plaquette_apply] using (mem_filter.mp hS).2.1) with ⟨γ, hγ, hd, hp⟩
-      refine hstep hγ hd fun hγμ ↦ by
-        subst hγμ
-        exact hp.elim id (fun h ↦
-          absurd (by simpa [c₁', h] using (hposμ hd).symm)
-            (zmod_add_one_ne hL2 (c₁.pos γ + 1)))
 private lemma weightDenom_pos {D L p : ℕ} [NeZero L] (hp : p + 1 ≤ D) (hL : 3 ≤ L)
     (P : OPlaq D L p) : 0 < weightDenom D L p P := by
   rw [weightDenom_bool D L p P.1 P.2]; let c₁ := P.1; have hL2 : 2 ≤ L := by omega
@@ -1212,13 +1128,104 @@ theorem discreteAreaDeriv_perm_linear {D L p : ℕ} [NeZero L] (a : ℝ)
     (x : Fin D → ZMod L) (μ : Fin (p + 1) → Fin D) (hμ : Function.Injective μ)
     (σ : Equiv.Perm (Fin (p + 1))) : discreteAreaDeriv a ψ C x (μ ∘ σ) (hμ.comp σ.injective) =
       (((Equiv.Perm.sign σ : ℤˣ) : ℤ) : ℂ) * discreteAreaDeriv a ψ C x μ hμ := by
-  rw [discreteAreaDeriv_def, discreteAreaDeriv_def, orderedPlaquette_perm x μ hμ σ]
+  rw [discreteAreaDeriv_def a ψ C, discreteAreaDeriv_def a ψ C, orderedPlaquette_perm x μ hμ σ]
   rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h
   · simp [h]
   · simp only [h, Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one, neg_mul, one_mul]
     rw [ite_eq_right_iff.mpr (fun h1 : (-1 : ℤˣ) = 1 ↦ absurd h1 (by decide)),
       OrientedPlaquette.toChain_rev, map_add, map_add, map_neg, add_sub_cancel_left,
       add_sub_cancel_left, neg_div]
+/-- Asymptotic discrete area derivative for an arbitrary differentiable nonlinear functional
+`f (x₀ + a ^ (p + 1) * Φ C)` as lattice spacing `a → 0` (Section 3.2,
+`arXiv_ver1.tex:887-891`). -/
+theorem discreteAreaDeriv_nonlinear_tendsto {D L p : ℕ} [NeZero L]
+    (Φ : (HypercubicCell D L p → ℤ) →+ ℝ) {f : ℝ → ℂ} {x₀ : ℝ} {f' : ℂ}
+    (hf : HasDerivAt f f' x₀) (C : HypercubicCell D L p → ℤ) (x : Fin D → ZMod L)
+    (μ : Fin (p + 1) → Fin D) (hμ : Function.Injective μ) :
+    Filter.Tendsto (fun a : ℝ ↦
+        discreteAreaDeriv a (fun C' ↦ f (x₀ + a ^ (p + 1) * Φ C')) C x μ hμ)
+      (nhdsWithin 0 {(0 : ℝ)}ᶜ)
+      (nhds ((Φ (orderedPlaquette x μ hμ).toChain : ℂ) * f')) := by
+  let P := orderedPlaquette x μ hμ
+  have hslope : ∀ w : ℝ, Filter.Tendsto (fun t : ℝ ↦ (f (x₀ + t * w) - f x₀) / (t : ℂ))
+      (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds ((w : ℂ) * f')) := by
+    intro w
+    by_cases hw : w = 0
+    · subst hw
+      have hfn : (fun t : ℝ ↦ (f (x₀ + t * 0) - f x₀) / (t : ℂ)) = fun _ ↦ 0 :=
+        funext fun _ ↦ by simp
+      rw [hfn, Complex.ofReal_zero, zero_mul]
+      exact tendsto_const_nhds
+    · have ht : Filter.Tendsto (fun t : ℝ ↦ x₀ + t * w) (nhdsWithin 0 {(0 : ℝ)}ᶜ)
+          (nhdsWithin x₀ {x₀}ᶜ) := by
+        rw [tendsto_nhdsWithin_iff]
+        refine ⟨?_, ?_⟩
+        · have hlim : Filter.Tendsto (fun t : ℝ ↦ x₀ + t * w) (nhds (0 : ℝ)) (nhds x₀) := by
+            have hcont : Continuous (fun t : ℝ ↦ x₀ + t * w) :=
+              continuous_const.add (continuous_id.mul continuous_const)
+            simpa using hcont.tendsto 0
+          exact hlim.mono_left nhdsWithin_le_nhds
+        · filter_upwards [self_mem_nhdsWithin] with t ht
+          simp only [Set.mem_compl_iff, Set.mem_singleton_iff]
+          intro heq
+          have htw : t * w = 0 := by linarith
+          exact (mul_ne_zero ht hw) htw
+      have h0 := (hasDerivAt_iff_tendsto_slope.mp hf).comp ht
+      have h1 : Filter.Tendsto
+          (fun t : ℝ ↦ (w : ℂ) * slope f x₀ (x₀ + t * w))
+          (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds ((w : ℂ) * f')) :=
+        tendsto_const_nhds.mul h0
+      refine h1.congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with t ht
+      simp only [slope_def_module, add_sub_cancel_left]
+      change (w : ℂ) * (((t * w)⁻¹ : ℝ) • (f (x₀ + t * w) - f x₀)) = _
+      rw [Complex.real_smul, Complex.ofReal_inv, Complex.ofReal_mul]
+      field_simp [Complex.ofReal_ne_zero.mpr ht, Complex.ofReal_ne_zero.mpr hw]
+  have hpow : Filter.Tendsto (fun a : ℝ ↦ a ^ (p + 1)) (nhdsWithin 0 {(0 : ℝ)}ᶜ)
+      (nhdsWithin 0 {(0 : ℝ)}ᶜ) := by
+    rw [tendsto_nhdsWithin_iff]
+    refine ⟨?_, ?_⟩
+    · have hlim : Filter.Tendsto (fun a : ℝ ↦ a ^ (p + 1)) (nhds (0 : ℝ)) (nhds 0) := by
+        simpa using (continuous_pow (p + 1)).tendsto (0 : ℝ)
+      exact hlim.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with a ha
+      exact pow_ne_zero (p + 1) ha
+  have hsum := ((hslope (Φ C + Φ P.toChain)).sub (hslope (Φ C))).comp hpow
+  have hlim : (((Φ C + Φ P.toChain : ℝ) : ℂ) * f' - ((Φ C : ℝ) : ℂ) * f') =
+      ((Φ P.toChain : ℂ) * f') := by push_cast; ring
+  rw [hlim] at hsum
+  refine hsum.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with a _
+  simp only [Function.comp_apply, discreteAreaDeriv_def, map_add, Complex.ofReal_pow]
+  ring
+/-- Asymptotic permutation antisymmetry of `discreteAreaDeriv` for arbitrary differentiable
+nonlinear functionals `f (x₀ + a ^ (p + 1) * Φ C)` as `a → 0` (Section 3.2,
+`arXiv_ver1.tex:874-891`). -/
+theorem discreteAreaDeriv_perm_nonlinear_tendsto {D L p : ℕ} [NeZero L]
+    (Φ : (HypercubicCell D L p → ℤ) →+ ℝ) {f : ℝ → ℂ} {x₀ : ℝ} {f' : ℂ}
+    (hf : HasDerivAt f f' x₀) (C : HypercubicCell D L p → ℤ) (x : Fin D → ZMod L)
+    (μ : Fin (p + 1) → Fin D) (hμ : Function.Injective μ) (σ : Equiv.Perm (Fin (p + 1))) :
+    Filter.Tendsto (fun a : ℝ ↦
+        discreteAreaDeriv a (fun C' ↦ f (x₀ + a ^ (p + 1) * Φ C')) C x (μ ∘ σ)
+          (hμ.comp σ.injective) -
+        (((Equiv.Perm.sign σ : ℤˣ) : ℤ) : ℂ) *
+          discreteAreaDeriv a (fun C' ↦ f (x₀ + a ^ (p + 1) * Φ C')) C x μ hμ)
+      (nhdsWithin 0 {(0 : ℝ)}ᶜ) (nhds 0) := by
+  have h1 := discreteAreaDeriv_nonlinear_tendsto Φ hf C x (μ ∘ σ) (hμ.comp σ.injective)
+  have h2 := (tendsto_const_nhds (x := ((((Equiv.Perm.sign σ : ℤˣ) : ℤ) : ℂ)))).mul
+    (discreteAreaDeriv_nonlinear_tendsto Φ hf C x μ hμ)
+  have hdiff := h1.sub h2
+  have hzero : (Φ (orderedPlaquette x (μ ∘ σ) (hμ.comp σ.injective)).toChain : ℂ) * f' -
+      (((Equiv.Perm.sign σ : ℤˣ) : ℤ) : ℂ) *
+        ((Φ (orderedPlaquette x μ hμ).toChain : ℂ) * f') = 0 := by
+    rw [orderedPlaquette_perm x μ hμ σ]
+    rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h
+    · simp [h]
+    · simp only [h, Units.val_neg, Units.val_one, Int.cast_neg, Int.cast_one, neg_mul, one_mul]
+      rw [ite_eq_right_iff.mpr (fun h1 : (-1 : ℤˣ) = 1 ↦ absurd h1 (by decide)),
+        OrientedPlaquette.toChain_rev, map_neg, Complex.ofReal_neg]
+      ring
+  rwa [hzero] at hdiff
 /-- Open-surface Wilson operator $\tilde{W}[D_{q+1}]$ of a $(q+1)$-form gauge field `M`
 (equation (159)). -/
 def openWilsonSurface {D L q : ℕ} [NeZero L] {H : Type*} [CommGroup H]
@@ -1232,7 +1239,7 @@ theorem openWilsonSurface_gaugeTransform {D L q : ℕ} [NeZero L] {H : Type*} [C
     (g : HypercubicCell D L q → H) (M : HypercubicCell D L (q + 1) → H)
     (D_surf : HypercubicCell D L (q + 1) → ℤ) : openWilsonSurface (gaugeTransform g M) D_surf =
       openWilsonSurface M D_surf * wilsonSurface g (bdry D_surf) := by
-  simp only [openWilsonSurface_def, wilsonSurface_def, gaugeTransform_def, mul_zpow,
+  simp only [openWilsonSurface_def, wilsonSurface_def, gaugeTransform_def g M, mul_zpow,
     prod_mul_distrib]
   congr 1; simp_rw [← prod_zpow, ← zpow_mul]; rw [prod_comm]; refine prod_congr rfl fun c₀ _ ↦ ?_
   rw [bdry_apply]
@@ -1247,7 +1254,7 @@ theorem openWilsonSurface_mul_wilsonSurface_gaugeTransform {D L q : ℕ} [NeZero
     openWilsonSurface (gaugeTransform g M) D_surf *
         wilsonSurface (globalShift (fun c₀ ↦ (g c₀)⁻¹) U) C =
       openWilsonSurface M D_surf * wilsonSurface U C := by
-  rw [openWilsonSurface_gaugeTransform, hbdry, wilsonSurface_globalShift,
+  rw [openWilsonSurface_gaugeTransform g M, hbdry, wilsonSurface_globalShift _ U,
     show wilsonSurface (fun c₀ ↦ (g c₀)⁻¹) C = (wilsonSurface g C)⁻¹ from by
       simp [wilsonSurface_def, prod_inv_distrib]]; group
 /-- The $(q+1)$-cell chain $\pm L_{q+1}$ whose boundary equals the oriented $q$-plaquette `P`. -/
@@ -1353,7 +1360,7 @@ theorem gaugedWilsonAction_gaugeTransform_matter {D L r : ℕ} [NeZero L] (β : 
     (M : HypercubicCell D L (r + 2) → Circle) (g₀ : HypercubicCell D L r → Circle)
     (U : HypercubicCell D L (r + 1) → Circle) :
     gaugedWilsonAction β M (gaugeTransform g₀ U) = gaugedWilsonAction β M U := by
-  simp only [gaugedWilsonAction_def, wilsonSurface_gaugeTransform_plaquette]
+  simp only [gaugedWilsonAction_def β M, wilsonSurface_gaugeTransform_plaquette g₀ U]
 /-- Covariant discrete area derivative with open-surface transporter (Appendix D, eq. (165)). -/
 noncomputable def covariantDiscreteAreaDeriv {D L q : ℕ} [NeZero L] (a : ℝ)
     (M : HypercubicCell D L (q + 1) → Circle) (ψ : (HypercubicCell D L q → ℤ) → ℂ)
@@ -1392,5 +1399,16 @@ theorem covariantDiscreteAreaDeriv_gaugeCovariant {D L q : ℕ} [NeZero L] (a : 
       = gC * (wM * ψ (C + P.toChain) * (gPi * gP) - ψ C) / ((a : ℂ) ^ (q + 1)) := by ring
     _ = _ := by rw [hcancel, mul_one]; ring
 end AreaDerivativeAndAppendixD
+
+-- Suppress `defsWithUnderscore` triggered by the underscore in `Papers.arxiv_2507_06555`.
+attribute [nolint defsWithUnderscore]
+  instDecidableIsClosedChain instDecidableIsNonBranching
+  instDecidableIsSelfAvoidingSurface SelfAvoidingSurface instFintypeSelfAvoidingSurface
+  plaquetteTrans surfaceOperator IsNormalizedWeight surfaceOperatorMatrix
+  surfaceSymMatrix surfaceWeightedInner IsSelfAvoidingAdj symAdjSurfaceOperator
+  hsDualPotential u1DualPotential surfaceGlobalShift surfaceDelta orderedPlaquetteSign
+  orderedPlaquette discreteAreaDeriv openWilsonSurface orientedPlaquetteCellChain
+  gaugedPlaquetteTrans gaugedSurfaceOperator gaugedWilsonAction
+  covariantDiscreteAreaDeriv
 
 end Papers.arxiv_2507_06555

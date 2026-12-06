@@ -1,0 +1,373 @@
+ℹ [6812/6945] Replayed PaperLib.RingTheory.LaurentSeries.ChristolUniformPart
+info: PaperLib/RingTheory/LaurentSeries/ChristolUniformPart.lean:700:87: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✖ [6944/6945] Building Papers.arxiv_2502_00768.CartierCongruence (32s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2502_00768/CartierCongruence.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_00768/CartierCongruence.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_00768/CartierCongruence.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2502_00768/CartierCongruence.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2502_00768/CartierCongruence.setup.json --json
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:90:100: This line exceeds the 100 character limit, please shorten it!
+
+Note: This linter can be disabled with `set_option linter.style.longLine false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:622:56: Type mismatch
+  mul_comm ?m.1619 ?m.1620
+has type
+  ?m.1619 * ?m.1620 = ?m.1620 * ?m.1619
+but is expected to have type
+  ↑(M i k) * AnalyticElement.eulerDeriv ↑(N k j) = AnalyticElement.eulerDeriv ↑(M i k) * ↑(N k j)
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  tsum ↦ 4
+  nhds ↦ 148
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:627:64: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:623:6: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:498:0: (deterministic) timeout at `isDefEq`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.
+
+Hint: Additional diagnostic information may be available using the `set_option diagnostics true` command.
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:658:8: (kernel) unknown constant '_private.Papers.arxiv_2502_00768.CartierCongruence.0.Papers.arxiv_2502_00768.compPassageE0K_main'
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:791:64: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ↑(e0kEulerDeriv ?p ?K ?g)
+in the target expression
+  AnalyticElement.eulerDeriv ↑(compPassageE0K p a (k + 1) i j) =
+    ↑((compPassageE0K p a (k + 1)).map (e0kEulerDeriv p K) i j)
+
+case refine_1
+p : ℕ
+inst✝² : Fact (Nat.Prime p)
+K : IntermediateField ℚ_[p] ℂ_[p]
+inst✝¹ : CompleteSpace ↥K
+n : ℕ
+inst✝ : NeZero n
+a : Fin n → ↥(E0K p K)
+ha_mom : IsMomAtZero fun j ↦ (e0kToPS p K) (a j)
+hA : MemMK p K ((eulerCompanion a).map Subtype.val)
+k : ℕ
+hm : 1 ≤ k.succ
+hpm : p ^ k.succ ≠ 0
+hmom_k : IsMomAtZero fun j ↦ (e0kToPS p K) ((frobAntecedentE0K p)^[k] a j)
+hmem_k : MemMK p K ((eulerCompanion ((frobAntecedentE0K p)^[k] a)).map Subtype.val)
+left✝ :
+  ∀ (f : (↥K)⟦X⟧),
+    InOneAddZ (↥K) f →
+      eulerDiffEval (⇑(psEulerDeriv ↥K)) (fun j ↦ (e0kToPS p K) (a j)) f = 0 →
+        eulerDiffEval (⇑(psEulerDeriv ↥K)) (fun j ↦ (e0kToPS p K) ((frobAntecedentE0K p)^[k] a j))
+            ((PowerSeries.cartier (↥K) (p ^ k) 0) f) =
+          0
+right✝ :
+  uniformPart (eulerCompanion fun j ↦ (e0kToPS p K) ((frobAntecedentE0K p)^[k] a j)) =
+    (powDiag (↑p ^ k)⁻¹ n).map ⇑PowerSeries.C *
+        matCartier (p ^ k) (uniformPart (eulerCompanion fun j ↦ (e0kToPS p K) (a j))) *
+      (powDiag (↑p ^ k) n).map ⇑PowerSeries.C
+hmom_s : IsMomAtZero fun j ↦ (e0kToPS p K) ((frobAntecedentE0K p)^[k + 1] a j)
+hmem_s : MemMK p K ((eulerCompanion ((frobAntecedentE0K p)^[k + 1] a)).map Subtype.val)
+hsol_s :
+  ∀ (f : (↥K)⟦X⟧),
+    InOneAddZ (↥K) f →
+      eulerDiffEval (⇑(psEulerDeriv ↥K)) (fun j ↦ (e0kToPS p K) (a j)) f = 0 →
+        eulerDiffEval (⇑(psEulerDeriv ↥K)) (fun j ↦ (e0kToPS p K) ((frobAntecedentE0K p)^[k + 1] a j))
+            ((PowerSeries.cartier (↥K) (p ^ (k + 1)) 0) f) =
+          0
+hunif_s :
+  uniformPart (eulerCompanion fun j ↦ (e0kToPS p K) ((frobAntecedentE0K p)^[k + 1] a j)) =
+    (powDiag (↑p ^ (k + 1))⁻¹ n).map ⇑PowerSeries.C *
+        matCartier (p ^ (k + 1)) (uniformPart (eulerCompanion fun j ↦ (e0kToPS p K) (a j))) *
+      (powDiag (↑p ^ (k + 1)) n).map ⇑PowerSeries.C
+hstep :
+  have hp_ne := ⋯;
+  have a_ps := fun j ↦ (e0kToPS p K) ((frobAntecedentE0K p)^[k] a j);
+  have a₁ := frobAntecedentE0K p ((frobAntecedentE0K p)^[k] a);
+  have a₁_ps := fun j ↦ (e0kToPS p K) (a₁ j);
+  have H₁ := frobPassageE0K p ((frobAntecedentE0K p)^[k] a);
+  a₁_ps = frobAntecedentCoeff p a_ps ∧
+    IsMomAtZero a₁_ps ∧
+      (∀ (f : (↥K)⟦X⟧),
+          InOneAddZ (↥K) f →
+            eulerDiffEval (⇑(psEulerDeriv ↥K)) a_ps f = 0 →
+              eulerDiffEval (⇑(psEulerDeriv ↥K)) a₁_ps ((PowerSeries.cartier (↥K) p 0) f) = 0) ∧
+        uniformPart (eulerCompanion a₁_ps) =
+            (powDiag (↑p)⁻¹ n).map ⇑PowerSeries.C * matCartier p (uniformPart (eulerCompanion a_ps)) *
+              (powDiag (↑p) n).map ⇑PowerSeries.C ∧
+          MemMK p K ((eulerCompanion a₁).map Subtype.val) ∧
+            matNorm ((eulerCompanion a₁).map Subtype.val) ≤ 1 ∧
+              (↑H₁).map ⇑(e0kToPS p K) =
+                  uniformPart (eulerCompanion a_ps) *
+                      ((matCartier p (uniformPart (eulerCompanion a_ps))).map ⇑(PowerSeries.expand p hp_ne))⁻¹ *
+                    (powDiag (↑p) n).map ⇑PowerSeries.C ∧
+                matEvalZero ((↑H₁).map ⇑(e0kToPS p K)) = powDiag (↑p) n ∧
+                  matNorm ((↑H₁).map Subtype.val) = 1 ∧
+                    (↑H₁).map (e0kEulerDeriv p K) =
+                      eulerCompanion ((frobAntecedentE0K p)^[k] a) * ↑H₁ -
+                        ↑p • (↑H₁ * (eulerCompanion a₁).map ⇑(e0kExpand p K p hp_ne))
+hnorm_le : matNorm ((eulerCompanion ((frobAntecedentE0K p)^[k + 1] a)).map Subtype.val) ≤ 1
+hH_le : matNorm ((compPassageE0K p a (k + 1)).map Subtype.val) ≤ 1
+hH_eval : matEvalZero ((compPassageE0K p a (k + 1)).map ⇑(e0kToPS p K)) = powDiag (↑p ^ (k + 1)) n
+hH_ps :
+  (compPassageE0K p a (k + 1)).map ⇑(e0kToPS p K) =
+    uniformPart (eulerCompanion fun j ↦ (e0kToPS p K) (a j)) *
+        ((matCartier (p ^ (k + 1)) (uniformPart (eulerCompanion fun j ↦ (e0kToPS p K) (a j)))).map
+            ⇑(PowerSeries.expand (p ^ (k + 1)) ⋯))⁻¹ *
+      (powDiag (↑p ^ (k + 1)) n).map ⇑PowerSeries.C
+hH_unit : IsUnit (compPassageE0K p a (k + 1))
+hH_ode :
+  (compPassageE0K p a (k + 1)).map (e0kEulerDeriv p K) =
+    eulerCompanion a * compPassageE0K p a (k + 1) -
+      ↑p ^ (k + 1) •
+        (compPassageE0K p a (k + 1) *
+          (eulerCompanion ((frobAntecedentE0K p)^[k + 1] a)).map ⇑(e0kExpand p K (p ^ (k + 1)) ⋯))
+hH_unit_ek : IsUnit ((compPassageE0K p a (k + 1)).map Subtype.val)
+hH_norm : matNorm ((compPassageE0K p a (k + 1)).map Subtype.val) = 1
+hval :
+  ((compPassageE0K p a (k + 1)).map (e0kEulerDeriv p K)).map Subtype.val =
+    (eulerCompanion a * compPassageE0K p a (k + 1) -
+          ↑p ^ (k + 1) •
+            (compPassageE0K p a (k + 1) *
+              (eulerCompanion ((frobAntecedentE0K p)^[k + 1] a)).map ⇑(e0kExpand p K (p ^ (k + 1)) ⋯))).map
+      Subtype.val
+i j : Fin n
+⊢ AnalyticElement.eulerDeriv ↑(compPassageE0K p a (k + 1) i j) =
+    ↑((compPassageE0K p a (k + 1)).map (e0kEulerDeriv p K) i j)
+
+Note: The target expression is not type-correct under the `implicit` transparency level, which may have triggered the failure. This is usually caused by unfolding of semireducible definitions in prior tactic steps. Use `set_option linter.tacticCheckInstances true` to investigate the source of the issue.
+Full error:
+  function expected
+    compPassageE0K p a (k + 1) i
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:793:69: Unknown constant `Subalgebra.coe_sum`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:795:15: Type mismatch
+  Finset.sum_congr rfl fun r x ↦ mul_left_comm (?m.1027 r) (?m.1028 r) (?m.1029 r)
+[Error pretty printing: (deterministic) timeout at `whnf`, maximum number of heartbeats (200000) has been reached
+
+Note: Use `set_option maxHeartbeats <num>` to set the limit.(invalid MessageData.lazy, missing context)]
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:730:8: (kernel) unknown constant '_private.Papers.arxiv_2502_00768.CartierCongruence.0.Papers.arxiv_2502_00768.compPassageE0K_main'
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:792:53: This simp argument is unused:
+  Matrix.smul_apply
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Matrix.map_apply, Matrix.sub_apply, Matrix.mul_apply, Subalgebra.coe_sub, Subalgebra.coe_smul,
+    Subalgebra.coe_mul, Subalgebra.coe_sum, coe_e0kExpand, Algebra.smul_def, smul_eq_mul, map_pow, map_natCast,
+    Finset.mul_sum]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:793:28: This simp argument is unused:
+  Subalgebra.coe_smul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Matrix.map_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply, Subalgebra.coe_sub,
+    Subalgebra.coe_mul, Subalgebra.coe_sum, coe_e0kExpand, Algebra.smul_def, smul_eq_mul, map_pow, map_natCast,
+    Finset.mul_sum]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:793:49: This simp argument is unused:
+  Subalgebra.coe_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Matrix.map_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply, Subalgebra.coe_sub,
+    Subalgebra.coe_smul, Subalgebra.coe_sum, coe_e0kExpand, Algebra.smul_def, smul_eq_mul, map_pow, map_natCast,
+    Finset.mul_sum]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:794:8: This simp argument is unused:
+  coe_e0kExpand
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Matrix.map_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply, Subalgebra.coe_sub,
+    Subalgebra.coe_smul, Subalgebra.coe_mul, Subalgebra.coe_sum, Algebra.smul_def, smul_eq_mul, map_pow, map_natCast,
+    Finset.mul_sum]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:794:41: This simp argument is unused:
+  smul_eq_mul
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Matrix.map_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply, Subalgebra.coe_sub,
+    Subalgebra.coe_smul, Subalgebra.coe_mul, Subalgebra.coe_sum, coe_e0kExpand, Algebra.smul_def, map_pow, map_natCast,
+    Finset.mul_sum]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1243:55: Application type mismatch: The argument
+  hrMat_exp
+has type
+  ∀ (l : ℕ), 1 ≤ l → ∀ (i j : Fin n), rMat l i j ∈ Set.range ⇑(PowerSeries.expand p hp_ne)
+but is expected to have type
+  ∀ (l : ℕ), 1 ≤ l → l < m → ∀ (i j : Fin n), rMat l i j ∈ Set.range ⇑(PowerSeries.expand p hp_ne)
+in the application
+  minorProdMat_entry_mem_range_expand (↑p) p hp_ne hrMat_exp
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1244:49: Application type mismatch: The argument
+  hrMat_eval
+has type
+  ∀ (l : ℕ), matEvalZero (rMat l) = 1
+but is expected to have type
+  ∀ (l : ℕ), 1 ≤ l → l < m → matEvalZero (rMat l) = 1
+in the application
+  constantCoeff_minorProdMat_zero_zero (↑p) hrMat_eval
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1245:61: Application type mismatch: The argument
+  hrMat_eval
+has type
+  ∀ (l : ℕ), matEvalZero (rMat l) = 1
+but is expected to have type
+  ∀ (l : ℕ), 1 ≤ l → l < m → matEvalZero (?m.136 l) = 1
+in the application
+  @natCast_pow_dvd_minorProdMat_minor ?m.132 ?m.133 ?m.134 ?m.135 p ?m.136 m hm2 hrMat_eval
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1353:6: unsolved goals
+p : ℕ
+inst✝¹ : Fact (Nat.Prime p)
+K : IntermediateField ℚ_[p] ℂ_[p]
+inst✝ : CompleteSpace ↥K
+n : ℕ
+H : ℕ → Matrix (Fin n) (Fin n) ↥(E0K p K)
+Dp : Matrix (Fin n) (Fin n) ↥(E0K p K)
+rMat : ℕ → Matrix (Fin n) (Fin n) (↥(intSubring ↥K))⟦X⟧
+hDp : Dp.map ⇑(e0kToPS p K) = (powDiag (↑p) n).map ⇑PowerSeries.C
+hrMat_map :
+  ∀ (l : ℕ),
+    (rMat l).map ⇑(PowerSeries.map (intSubring ↥K).subtype) = ((H l).map ⇑(e0kExpand p K (p ^ l) ⋯)).map ⇑(e0kToPS p K)
+hp_ne : p ≠ 0
+R : Subring ↥K := intSubring ↥K
+ιR : (↥R)⟦X⟧ →+* (↥K)⟦X⟧ := PowerSeries.map (intSubring ↥K).subtype
+hmap_mul_e0k :
+  ∀ (A B : Matrix (Fin n) (Fin n) ↥(E0K p K)), (A * B).map ⇑(e0kToPS p K) = A.map ⇑(e0kToPS p K) * B.map ⇑(e0kToPS p K)
+hmap_mul_ιR : ∀ (A B : Matrix (Fin n) (Fin n) (↥R)⟦X⟧), (A * B).map ⇑ιR = A.map ⇑ιR * B.map ⇑ιR
+h1_eq : Matrix.map 1 ⇑(e0kToPS p K) = Matrix.map 1 ⇑ιR
+⊢ minorProdMat (↑p) rMat 0 = 1
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1360:8: unsolved goals
+p : ℕ
+inst✝¹ : Fact (Nat.Prime p)
+K : IntermediateField ℚ_[p] ℂ_[p]
+inst✝ : CompleteSpace ↥K
+n : ℕ
+H : ℕ → Matrix (Fin n) (Fin n) ↥(E0K p K)
+Dp : Matrix (Fin n) (Fin n) ↥(E0K p K)
+rMat : ℕ → Matrix (Fin n) (Fin n) (↥(intSubring ↥K))⟦X⟧
+hDp : Dp.map ⇑(e0kToPS p K) = (powDiag (↑p) n).map ⇑PowerSeries.C
+hrMat_map :
+  ∀ (l : ℕ),
+    (rMat l).map ⇑(PowerSeries.map (intSubring ↥K).subtype) = ((H l).map ⇑(e0kExpand p K (p ^ l) ⋯)).map ⇑(e0kToPS p K)
+hp_ne : p ≠ 0
+R : Subring ↥K := intSubring ↥K
+ιR : (↥R)⟦X⟧ →+* (↥K)⟦X⟧ := PowerSeries.map (intSubring ↥K).subtype
+hmap_mul_e0k :
+  ∀ (A B : Matrix (Fin n) (Fin n) ↥(E0K p K)), (A * B).map ⇑(e0kToPS p K) = A.map ⇑(e0kToPS p K) * B.map ⇑(e0kToPS p K)
+hmap_mul_ιR : ∀ (A B : Matrix (Fin n) (Fin n) (↥R)⟦X⟧), (A * B).map ⇑ιR = A.map ⇑ιR * B.map ⇑ιR
+h1_eq : Matrix.map 1 ⇑(e0kToPS p K) = Matrix.map 1 ⇑ιR
+ih :
+  (List.map (fun l ↦ (H l).map ⇑(e0kExpand p K (p ^ l) ⋯) * Dp) (List.Ico 1 0)).prod.map ⇑(e0kToPS p K) =
+    (minorProdOverRing p rMat 0).map ⇑(PowerSeries.map (intSubring ↥K).subtype)
+⊢ minorProdMat (↑p) rMat 1 = 1
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1368:62: unsolved goals
+p : ℕ
+inst✝¹ : Fact (Nat.Prime p)
+K : IntermediateField ℚ_[p] ℂ_[p]
+inst✝ : CompleteSpace ↥K
+n : ℕ
+H : ℕ → Matrix (Fin n) (Fin n) ↥(E0K p K)
+Dp : Matrix (Fin n) (Fin n) ↥(E0K p K)
+rMat : ℕ → Matrix (Fin n) (Fin n) (↥(intSubring ↥K))⟦X⟧
+hDp : Dp.map ⇑(e0kToPS p K) = (powDiag (↑p) n).map ⇑PowerSeries.C
+hrMat_map :
+  ∀ (l : ℕ),
+    (rMat l).map ⇑(PowerSeries.map (intSubring ↥K).subtype) = ((H l).map ⇑(e0kExpand p K (p ^ l) ⋯)).map ⇑(e0kToPS p K)
+hp_ne : p ≠ 0
+R : Subring ↥K := intSubring ↥K
+ιR : (↥R)⟦X⟧ →+* (↥K)⟦X⟧ := PowerSeries.map (intSubring ↥K).subtype
+hmap_mul_e0k :
+  ∀ (A B : Matrix (Fin n) (Fin n) ↥(E0K p K)), (A * B).map ⇑(e0kToPS p K) = A.map ⇑(e0kToPS p K) * B.map ⇑(e0kToPS p K)
+hmap_mul_ιR : ∀ (A B : Matrix (Fin n) (Fin n) (↥R)⟦X⟧), (A * B).map ⇑ιR = A.map ⇑ιR * B.map ⇑ιR
+h1_eq : Matrix.map 1 ⇑(e0kToPS p K) = Matrix.map 1 ⇑ιR
+k : ℕ
+ih :
+  (List.map (fun l ↦ (H l).map ⇑(e0kExpand p K (p ^ l) ⋯) * Dp) (List.Ico 1 k)).prod.map ⇑(e0kToPS p K) =
+    (minorProdOverRing p rMat k).map ⇑(PowerSeries.map (intSubring ↥K).subtype)
+hk0 : ¬k = 0
+hk1 : 1 ≤ k
+hIco : List.Ico 1 (k + 1) = List.Ico 1 k ++ [k]
+⊢ minorProdMat (↑p) rMat (k + 1) = minorProdMat (↑p) rMat k * (rMat k * (powDiag (↑p) n).map ⇑PowerSeries.C)
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1354:38: This simp argument is unused:
+  List.Ico.eq_nil_of_le (Nat.zero_le 1)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [minorProdOverRing, List.map_nil, List.prod_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1354:77: This simp argument is unused:
+  List.map_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [minorProdOverRing, List.Ico.eq_nil_of_le (Nat.zero_le 1), List.prod_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1355:10: This simp argument is unused:
+  List.prod_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [minorProdOverRing, List.Ico.eq_nil_of_le (Nat.zero_le 1), List.map_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1361:40: This simp argument is unused:
+  List.Ico.eq_nil_of_le le_rfl
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [minorProdOverRing, List.map_nil, List.prod_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1361:70: This simp argument is unused:
+  List.map_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [minorProdOverRing, List.Ico.eq_nil_of_le le_rfl, List.prod_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1361:84: This simp argument is unused:
+  List.prod_nil
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [minorProdOverRing, List.Ico.eq_nil_of_le le_rfl, List.map_nil]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1369:38: This simp argument is unused:
+  hIco
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [minorProdOverRing, List.map_append, List.prod_append, List.map_singleton, List.prod_singleton]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1369:44: This simp argument is unused:
+  List.map_append
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [minorProdOverRing, hIco, List.prod_append, List.map_singleton, List.prod_singleton]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1369:61: This simp argument is unused:
+  List.prod_append
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [minorProdOverRing, hIco, List.map_append, List.map_singleton, List.prod_singleton]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1369:79: This simp argument is unused:
+  List.map_singleton
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [minorProdOverRing, hIco, List.map_append, List.prod_append, List.prod_singleton]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2502_00768/CartierCongruence.lean:1370:10: This simp argument is unused:
+  List.prod_singleton
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [minorProdOverRing, hIco, List.map_append, List.prod_append, List.map_singleton]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Some required targets logged failures:
+- Papers.arxiv_2502_00768.CartierCongruence
+error: build failed

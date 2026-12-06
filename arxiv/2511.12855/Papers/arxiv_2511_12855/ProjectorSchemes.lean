@@ -66,25 +66,25 @@ pivot column embedding `γ := luColOrderEmb rowNorm A₀`:
 ## Source correspondence
 
 * Section 1.2 (`compact.tex`, lines 263–304):
-  - Step 1 (`\label{eq:ldl1p6}`): `pinvSelfStep1`, `pinvSelfStep1_apply_lower`,
+  - Step 1 (`(1.10)`): `pinvSelfStep1`, `pinvSelfStep1_apply_lower`,
     `pinvSelfStep1_luFactor_apply_lower`.
   - Step 2: `pinvSelfFactor`, `pinvSelfPrep`, `pinvSelfPrep_lower_mul_diag_mul_conjTranspose`.
-  - Step 3, Algorithm $A^+ A B$ (`\label{eq:ldl1pc1}`–`\label{eq:ldl1pc5}`):
+  - Step 3, Algorithm $A^+ A B$ (`(1.12)`–`(1.16)`):
     `pinvSelfApplyStep1`, `pinvSelfApply`, `compactPinvSelfMul`,
     `compactPinvSelfMul_eq_pinv_mul_self_mul`.
 * Section 1.3 (`compact.tex`, lines 306–398):
-  - Step 1 (`\label{eq:ldl1pc6}`–`\label{eq:ldl1pc7}`): `selfPinvStep1`,
+  - Step 1 (`(1.17)`–`(1.18)`): `selfPinvStep1`,
     `selfPinvNormalizedLower`, `selfPinvStep1_luFactor_apply_strictLower`.
-  - Step 2 (`\label{eq:ldl1pc8}`): `selfPinvStep2`, `selfPinvStep2_apply_upper`,
+  - Step 2 (`(1.19)`): `selfPinvStep2`, `selfPinvStep2_apply_upper`,
     `selfPinvStep2_luFactor_apply_upper`.
-  - Step 3 (`\label{eq:ldl1pc9}`–`\label{eq:ldl1pc10}`): `selfPinvFactor`, `selfPinvPrep`,
+  - Step 3 (`(1.21)`–`(1.22)`): `selfPinvFactor`, `selfPinvPrep`,
     `selfPinvPrep_upperHfs_mul_diag_mul_conjTranspose`.
-  - Step 4, Algorithm $A A^+ B$ (`\label{eq:ldl1pd1}`–`\label{eq:ldl1pd5}`):
+  - Step 4, Algorithm $A A^+ B$ (`(1.23)`–`(1.27)`):
     `selfPinvApplyStep1`, `selfPinvApply`, `compactSelfPinvMul`,
     `compactSelfPinvMul_eq_self_mul_pinv_mul`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder Matrix
 
@@ -242,7 +242,7 @@ section PinvSelfScheme
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
-/-- Step 1 of preparation for $A^+ A B$ (`\label{eq:ldl1p6}`): overwrites the indexed lower
+/-- Step 1 of preparation for $A^+ A B$ (`(1.10)`): overwrites the indexed lower
 triangle `(ρ j, γ i)` (`i ≤ j`) of `A` in place with the lower triangular entries of $U U^*$
 while leaving all other entries untouched. -/
 def pinvSelfStep1 {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o Fin n)
@@ -264,7 +264,7 @@ theorem pinvSelfStep1_def {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o 
         let diagOrUpper : 𝕜 :=
           if i < j then star (acc' (ρ i) (γ j)) else if j = i then 1 else 0
         let tail : 𝕜 := ∑ k ∈ Finset.Ioi (γ j), acc' (ρ j) k * star (acc' (ρ i) k)
-        hfsUpdate acc' (ρ j) (γ i) (diagOrUpper + tail)) acc) A := rfl
+        hfsUpdate acc' (ρ j) (γ i) (diagOrUpper + tail)) acc) A := by rfl
 
 /-- Step 2 of preparation for $A^+ A B$: applies `hfsFactor ρ γ.toEmbedding` to compute the
 in-place $\mathcal{L}\mathcal{D}\mathcal{L}^*$ factorization of $U U^*$ in `(ρ j, γ i)`
@@ -276,7 +276,7 @@ def pinvSelfFactor {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o Fin n)
 /-- Definitional unfolding of `pinvSelfFactor`. -/
 theorem pinvSelfFactor_def {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o Fin n)
     (A : Matrix (Fin m) (Fin n) 𝕜) :
-    pinvSelfFactor ρ γ A = hfsFactor ρ γ.toEmbedding (pinvSelfStep1 ρ γ A) := rfl
+    pinvSelfFactor ρ γ A = hfsFactor ρ γ.toEmbedding (pinvSelfStep1 ρ γ A) := by rfl
 
 /-- Reusable preparation phase for $A^+ A B$ starting from `A₀ : Matrix (Fin m) (Fin n) 𝕜` and
 row norm `rowNorm`. -/
@@ -289,9 +289,9 @@ theorem pinvSelfPrep_def {m n : ℕ} (rowNorm : AddGroupNorm (Fin n → 𝕜))
     (A₀ : Matrix (Fin m) (Fin n) 𝕜) :
     pinvSelfPrep rowNorm A₀ =
       pinvSelfFactor (luRowEmb rowNorm A₀) (luColOrderEmb rowNorm A₀)
-        (luFactor rowNorm A₀).mat := rfl
+        (luFactor rowNorm A₀).mat := by rfl
 
-/-- Equation `(1.9)` (`\label{eq:ldl1pc1}`) of Algorithm $A^+ A B$: computes $C = U B$ in place
+/-- Equation `(1.12)` of Algorithm $A^+ A B$: computes $C = U B$ in place
 inside rows `γ i` of `B`. -/
 def pinvSelfApplyStep1 {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o Fin n)
     (A_prep : Matrix (Fin m) (Fin n) 𝕜) (B : Matrix (Fin n) (Fin p) 𝕜) :
@@ -307,9 +307,9 @@ theorem pinvSelfApplyStep1_def {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin 
     pinvSelfApplyStep1 ρ γ A_prep B = Fin.foldl p (fun acc q ↦
       Fin.foldl r (fun acc' i ↦
         hfsUpdate acc' (γ i) q
-          (acc' (γ i) q + ∑ j ∈ Finset.Ioi (γ i), A_prep (ρ i) j * acc' j q)) acc) B := rfl
+          (acc' (γ i) q + ∑ j ∈ Finset.Ioi (γ i), A_prep (ρ i) j * acc' j q)) acc) B := by rfl
 
-/-- Application phase (`Algorithm A^+AB`, equations `(1.9)`–`(1.13)`): given a prepared matrix
+/-- Application phase (`Algorithm A^+AB`, equations `(1.12)`–`(1.16)`): given a prepared matrix
 `A_prep` and arbitrary `B : Matrix (Fin n) (Fin p) 𝕜`, computes $U^* (U U^*)^{-1} U B$. -/
 def pinvSelfApply {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o Fin n)
     (A_prep : Matrix (Fin m) (Fin n) 𝕜) (B : Matrix (Fin n) (Fin p) 𝕜) :
@@ -327,7 +327,7 @@ theorem pinvSelfApply_def {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪
       let B₂ := hfsSolve ρ γ.toEmbedding γ.toEmbedding A_prep B₁
       Matrix.of fun i q ↦ ∑ k : Fin r,
         B₂ (γ k) q * (if i = γ k then 1 else if γ k < i then star (A_prep (ρ k) i) else 0) :=
-  rfl
+  by rfl
 
 /-- Full compact scheme for $A^+ A B$: factors `A₀`, prepares `A_prep = pinvSelfPrep rowNorm A₀`,
 and applies `pinvSelfApply` to `B`. -/
@@ -341,7 +341,7 @@ theorem compactPinvSelfMul_def {m n p : ℕ} (rowNorm : AddGroupNorm (Fin n → 
     (A₀ : Matrix (Fin m) (Fin n) 𝕜) (B : Matrix (Fin n) (Fin p) 𝕜) :
     compactPinvSelfMul rowNorm A₀ B =
       pinvSelfApply (luRowEmb rowNorm A₀) (luColOrderEmb rowNorm A₀)
-        (pinvSelfPrep rowNorm A₀) B := rfl
+        (pinvSelfPrep rowNorm A₀) B := by rfl
 
 private theorem pinvSelfStep1_spec {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o Fin n)
     (A : Matrix (Fin m) (Fin n) 𝕜) :
@@ -486,7 +486,7 @@ theorem pinvSelfStep1_apply_of_col_gt {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ :
   pinvSelfStep1_apply_of_not_mem_lower ρ γ A fun ⟨_, _, hij, hrow, hcol⟩ ↦
     not_le_of_gt hc (hcol ▸ ρ.injective hrow ▸ γ.monotone hij)
 
-/-- Closed-form entry formula (`\label{eq:ldl1p6}`) on the indexed lower triangle `(ρ j, γ i)`
+/-- Closed-form entry formula (`(1.10)`) on the indexed lower triangle `(ρ j, γ i)`
 (`i ≤ j`) after `pinvSelfStep1`. -/
 theorem pinvSelfStep1_apply_lower {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o Fin n)
     (A : Matrix (Fin m) (Fin n) 𝕜) {i j : Fin r} (hij : i ≤ j) :
@@ -586,14 +586,14 @@ private theorem pinvSelfApplyStep1_col_spec {m n p r : ℕ} (ρ : Fin r ↪ Fin 
       (hcol s).trans ((foldl_row_update_gt_spec γ.toEmbedding q _ hstep B).1 s q (Or.inl hs)),
     fun i ↦ (hcol (γ i)).trans ((foldl_row_update_gt_spec γ.toEmbedding q _ hstep B).2.2 i)⟩
 
-/-- Rows outside `Set.range γ` are untouched by `pinvSelfApplyStep1` (`\label{eq:ldl1pc1}`). -/
+/-- Rows outside `Set.range γ` are untouched by `pinvSelfApplyStep1` (`(1.12)`). -/
 theorem pinvSelfApplyStep1_apply_of_not_mem_range {m n p r : ℕ} (ρ : Fin r ↪ Fin m)
     (γ : Fin r ↪o Fin n) (A_prep : Matrix (Fin m) (Fin n) 𝕜) (B : Matrix (Fin n) (Fin p) 𝕜)
     {s : Fin n} (hs : s ∉ Set.range γ) (q : Fin p) :
     pinvSelfApplyStep1 ρ γ A_prep B s q = B s q :=
   (pinvSelfApplyStep1_col_spec ρ γ A_prep B q).1 s hs
 
-/-- Entrywise evaluation of `pinvSelfApplyStep1` (`\label{eq:ldl1pc1}`) at pivot row `γ i`. -/
+/-- Entrywise evaluation of `pinvSelfApplyStep1` (`(1.12)`) at pivot row `γ i`. -/
 theorem pinvSelfApplyStep1_apply_gamma {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o Fin n)
     (A_prep : Matrix (Fin m) (Fin n) 𝕜) (B : Matrix (Fin n) (Fin p) 𝕜)
     (i : Fin r) (q : Fin p) :
@@ -676,7 +676,7 @@ section SelfPinvScheme
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
-/-- Step 1 of preparation for $A A^+ B$ (`\label{eq:ldl1pc7}`): divides strict subdiagonal
+/-- Step 1 of preparation for $A A^+ B$ (`(1.18)`): divides strict subdiagonal
 entries `A (ρ_perm k) (γ i)` (`i < k`) in place by the diagonal pivot `A (ρ i) (γ i)`. -/
 def selfPinvStep1 {m n r : ℕ} (ρ_perm : Equiv.Perm (Fin m)) (hrm : r ≤ m)
     (γ : Fin r ↪o Fin n) (A : Matrix (Fin m) (Fin n) 𝕜) : Matrix (Fin m) (Fin n) 𝕜 :=
@@ -695,7 +695,7 @@ theorem selfPinvStep1_def {m n r : ℕ} (ρ_perm : Equiv.Perm (Fin m)) (hrm : r 
         Fin.foldl (m - (i.val + 1)) (fun acc' (t : Fin (m - (i.val + 1))) ↦
           let k : Fin m := ⟨i.val + 1 + t.val, by omega⟩
           hfsUpdate acc' (ρ_perm k) (γ i) (acc' (ρ_perm k) (γ i) / acc' (ρ i) (γ i))) acc) A :=
-  rfl
+  by rfl
 
 /-- Diagonal pivot-reciprocal scaling matrix $Q = \mathrm{diag}(1 / A_{\rho_i, \gamma_i})$
 (`compact.tex`, line 308). -/
@@ -754,7 +754,7 @@ theorem selfPinvNormalizedLower_apply {m n : ℕ} (rowNorm : AddGroupNorm (Fin n
     have hne : k.val ≠ i.val := Nat.ne_of_lt hgt
     simp [hnle, hnlt, hne]
 
-/-- Step 2 of preparation for $A A^+ B$ (`\label{eq:ldl1pc8}`): overwrites the indexed upper
+/-- Step 2 of preparation for $A A^+ B$ (`(1.19)`): overwrites the indexed upper
 triangle `(ρ i, γ j)` (`i ≤ j`) in place with the lower triangular part of
 $L_{\mathrm{norm}}^* L_{\mathrm{norm}}$ while preserving strict lower-triangle entries
 `(ρ_perm k, γ q)` (`q < k`). -/
@@ -782,9 +782,9 @@ theorem selfPinvStep2_def {m n r : ℕ} (ρ_perm : Equiv.Perm (Fin m)) (hrm : r 
           let j : Fin r := ⟨i.val + t.val, by omega⟩
           let val : 𝕜 := ∑ k ∈ Finset.Ici (Fin.castLE hrm j),
             entry' acc' k i * star (entry' acc' k j)
-          hfsUpdate acc' (ρ i) (γ j) val) acc) A := rfl
+          hfsUpdate acc' (ρ i) (γ j) val) acc) A := by rfl
 
-/-- Step 3 of preparation for $A A^+ B$ (`\label{eq:ldl1pc9}`–`\label{eq:ldl1pc10}`): applies
+/-- Step 3 of preparation for $A A^+ B$ (`(1.21)`–`(1.22)`): applies
 `upperHfsFactor` to compute the transposed upper-triangular $\mathcal{L}\mathcal{D}\mathcal{L}^*$
 factorization of $L_{\mathrm{norm}}^* L_{\mathrm{norm}}$ in `(ρ i, γ j)` (`i ≤ j`) while preserving
 $L_{\mathrm{norm}}$ in `(ρ_perm k, γ q)` (`q < k`). -/
@@ -799,7 +799,7 @@ theorem selfPinvFactor_def {m n r : ℕ} (ρ_perm : Equiv.Perm (Fin m)) (hrm : r
     selfPinvFactor ρ_perm hrm γ A =
       let ρ : Fin r ↪ Fin m := (Fin.castLEEmb hrm).trans ρ_perm.toEmbedding
       upperHfsFactor ρ γ.toEmbedding
-        (selfPinvStep2 ρ_perm hrm γ (selfPinvStep1 ρ_perm hrm γ A)) := rfl
+        (selfPinvStep2 ρ_perm hrm γ (selfPinvStep1 ρ_perm hrm γ A)) := by rfl
 
 /-- Reusable preparation phase for $A A^+ B$ starting from `A₀ : Matrix (Fin m) (Fin n) 𝕜` and
 row norm `rowNorm`. -/
@@ -815,9 +815,9 @@ theorem selfPinvPrep_def {m n : ℕ} (rowNorm : AddGroupNorm (Fin n → 𝕜))
     selfPinvPrep rowNorm A₀ =
       let st := luFactor rowNorm A₀
       selfPinvFactor st.rho (luFactor_rankCount_le_rows rowNorm A₀)
-        (luColOrderEmb rowNorm A₀) st.mat := rfl
+        (luColOrderEmb rowNorm A₀) st.mat := by rfl
 
-/-- Equation `(1.20)` (`\label{eq:ldl1pd1}`) of Algorithm $A A^+ B$: computes
+/-- Equation `(1.23)` of Algorithm $A A^+ B$: computes
 $C = L_{\mathrm{norm}}^* P B$ in place inside rows `ρ i` of `B`. -/
 def selfPinvApplyStep1 {m n p r : ℕ} (ρ_perm : Equiv.Perm (Fin m)) (hrm : r ≤ m)
     (γ : Fin r ↪o Fin n) (A_prep : Matrix (Fin m) (Fin n) 𝕜) (B : Matrix (Fin m) (Fin p) 𝕜) :
@@ -838,9 +838,9 @@ theorem selfPinvApplyStep1_def {m n p r : ℕ} (ρ_perm : Equiv.Perm (Fin m)) (h
         Fin.foldl r (fun acc' i ↦
           hfsUpdate acc' (ρ i) q
             (acc' (ρ i) q + ∑ k ∈ Finset.Ioi (Fin.castLE hrm i),
-              star (A_prep (ρ_perm k) (γ i)) * acc' (ρ_perm k) q)) acc) B := rfl
+              star (A_prep (ρ_perm k) (γ i)) * acc' (ρ_perm k) q)) acc) B := by rfl
 
-/-- Application phase (`Algorithm AA^+B`, equations `(1.20)`–`(1.24)`): given a prepared matrix
+/-- Application phase (`Algorithm AA^+B`, equations `(1.23)`–`(1.27)`): given a prepared matrix
 `A_prep` and arbitrary `B : Matrix (Fin m) (Fin p) 𝕜`, computes
 $P^* L_{\mathrm{norm}} (L_{\mathrm{norm}}^* L_{\mathrm{norm}})^{-1} L_{\mathrm{norm}}^* P B$. -/
 def selfPinvApply {m n p r : ℕ} (ρ_perm : Equiv.Perm (Fin m)) (hrm : r ≤ m)
@@ -864,7 +864,7 @@ theorem selfPinvApply_def {m n p r : ℕ} (ρ_perm : Equiv.Perm (Fin m)) (hrm : 
       Matrix.of fun s q ↦
         let i : Fin m := ρ_perm.symm s
         ∑ k : Fin r, B₂ (ρ k) q *
-          (if k.val < i.val then A_prep s (γ k) else if i.val = k.val then 1 else 0) := rfl
+          (if k.val < i.val then A_prep s (γ k) else if i.val = k.val then 1 else 0) := by rfl
 
 /-- Full compact scheme for $A A^+ B$: factors `A₀`, prepares `A_prep = selfPinvPrep rowNorm A₀`,
 and applies `selfPinvApply` to `B`. -/
@@ -881,7 +881,7 @@ theorem compactSelfPinvMul_def {m n p : ℕ} (rowNorm : AddGroupNorm (Fin n → 
     compactSelfPinvMul rowNorm A₀ B =
       let st := luFactor rowNorm A₀
       selfPinvApply st.rho (luFactor_rankCount_le_rows rowNorm A₀)
-        (luColOrderEmb rowNorm A₀) (selfPinvPrep rowNorm A₀) B := rfl
+        (luColOrderEmb rowNorm A₀) (selfPinvPrep rowNorm A₀) B := by rfl
 
 private theorem selfPinvStep1_spec {m n r : ℕ} (ρ_perm : Equiv.Perm (Fin m)) (hrm : r ≤ m)
     (γ : Fin r ↪o Fin n) (A : Matrix (Fin m) (Fin n) 𝕜) :
@@ -992,7 +992,7 @@ theorem selfPinvStep1_apply_of_not_mem_strictLower {m n r : ℕ} (ρ_perm : Equi
     selfPinvStep1 ρ_perm hrm γ A s c = A s c :=
   (selfPinvStep1_spec ρ_perm hrm γ A).1 s c h
 
-/-- Closed-form entry formula (`\label{eq:ldl1pc7}`) on the strict lower triangle
+/-- Closed-form entry formula (`(1.18)`) on the strict lower triangle
 `(ρ_perm k, γ i)` (`i < k`) after `selfPinvStep1`. -/
 theorem selfPinvStep1_apply_strictLower {m n r : ℕ} (ρ_perm : Equiv.Perm (Fin m)) (hrm : r ≤ m)
     (γ : Fin r ↪o Fin n) (A : Matrix (Fin m) (Fin n) 𝕜) {i : Fin r} {k : Fin m}
@@ -1149,7 +1149,7 @@ theorem selfPinvStep2_apply_strictLower {m n r : ℕ} (ρ_perm : Equiv.Perm (Fin
     have hq_eq : q.val = j.val := congrArg Fin.val (γ.injective hcol)
     have := Fin.le_def.mp hij; omega
 
-/-- Closed-form entry formula (`\label{eq:ldl1pc8}`) on the indexed upper triangle `(ρ i, γ j)`
+/-- Closed-form entry formula (`(1.19)`) on the indexed upper triangle `(ρ i, γ j)`
 (`i ≤ j`) after `selfPinvStep2`. -/
 theorem selfPinvStep2_apply_upper {m n r : ℕ} (ρ_perm : Equiv.Perm (Fin m)) (hrm : r ≤ m)
     (γ : Fin r ↪o Fin n) (A : Matrix (Fin m) (Fin n) 𝕜) {i j : Fin r} (hij : i ≤ j) :
@@ -1290,7 +1290,7 @@ private theorem selfPinvApplyStep1_col_spec {m n p r : ℕ} (ρ_perm : Equiv.Per
   exact ⟨fun s hs ↦ (hcol s).trans ((foldl_row_update_gt_spec ρ q _ hstep B).1 s q (Or.inl hs)),
     fun i ↦ (hcol (ρ i)).trans ((foldl_row_update_gt_spec ρ q _ hstep B).2.2 i)⟩
 
-/-- Rows outside `Set.range ρ` are untouched by `selfPinvApplyStep1` (`\label{eq:ldl1pd1}`). -/
+/-- Rows outside `Set.range ρ` are untouched by `selfPinvApplyStep1` (`(1.23)`). -/
 theorem selfPinvApplyStep1_apply_of_not_mem_range {m n p r : ℕ} (ρ_perm : Equiv.Perm (Fin m))
     (hrm : r ≤ m) (γ : Fin r ↪o Fin n) (A_prep : Matrix (Fin m) (Fin n) 𝕜)
     (B : Matrix (Fin m) (Fin p) 𝕜) {s : Fin m}
@@ -1298,7 +1298,7 @@ theorem selfPinvApplyStep1_apply_of_not_mem_range {m n p r : ℕ} (ρ_perm : Equ
     selfPinvApplyStep1 ρ_perm hrm γ A_prep B s q = B s q :=
   (selfPinvApplyStep1_col_spec ρ_perm hrm γ A_prep B q).1 s hs
 
-/-- Entrywise evaluation of `selfPinvApplyStep1` (`\label{eq:ldl1pd1}`) at pivot row `ρ i`. -/
+/-- Entrywise evaluation of `selfPinvApplyStep1` (`(1.23)`) at pivot row `ρ i`. -/
 theorem selfPinvApplyStep1_apply_rho {m n p r : ℕ} (ρ_perm : Equiv.Perm (Fin m)) (hrm : r ≤ m)
     (γ : Fin r ↪o Fin n) (A_prep : Matrix (Fin m) (Fin n) 𝕜) (B : Matrix (Fin m) (Fin p) 𝕜)
     (i : Fin r) (q : Fin p) :
@@ -1481,4 +1481,11 @@ theorem exists_complex_projector_schemes_benchmark :
     selfPinvApply_prep_eq_self_mul_pinv_mul (supRowNorm 4 ℂ) A₀ C₁,
     selfPinvApply_prep_eq_self_mul_pinv_mul (supRowNorm 4 ℂ) A₀ C₂⟩
 end Witness
+
+attribute [nolint defsWithUnderscore] pinvSelfStep1 pinvSelfFactor pinvSelfPrep pinvSelfApplyStep1
+attribute [nolint defsWithUnderscore] pinvSelfApply compactPinvSelfMul selfPinvStep1
+attribute [nolint defsWithUnderscore] selfPinvScaleDiag selfPinvNormalizedLower selfPinvStep2
+attribute [nolint defsWithUnderscore] selfPinvFactor selfPinvPrep selfPinvApplyStep1
+attribute [nolint defsWithUnderscore] selfPinvApply compactSelfPinvMul
+
 end Papers.arxiv_2511_12855

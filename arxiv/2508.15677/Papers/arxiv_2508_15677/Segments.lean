@@ -12,14 +12,14 @@ module
 
 public import TauCeti.Combinatorics.Graph.Serre.Basic
 public import TauCeti.Combinatorics.Graph.Serre.Multigraph
-public import TauCeti.Combinatorics.Graph.Serre.Tree
-public import TauCeti.Combinatorics.Graph.Serre.SpanningTree
 public import TauCeti.Combinatorics.Graph.Serre.Path.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.Set.Card
 public import Mathlib.Data.Sym.Sym2
 import Mathlib.Data.Finset.Card
 import Mathlib.Tactic.FinCases
+import TauCeti.Combinatorics.Graph.Serre.SpanningTree
+import TauCeti.Combinatorics.Graph.Serre.Tree
 
 /-!
 # Admissible Paths, Pair Subgraphs, and Overlap Graphs
@@ -42,7 +42,7 @@ multigraphs equipped with a subset `R` of ramified vertices:
    and internal-vertex and edge disjointness across distinct overlap components and endpoint pairs.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_15677
 
@@ -52,12 +52,12 @@ section TailsAndPaths
 
 /-- An unramified vertex `u ∉ R` is a tail vertex if it has a unique neighbour `v ≠ u`, no loop,
 and a unique undirected edge between `u` and `v`. -/
-def IsTailVertex (Γ : SerreGraph) (R : Set Γ.V) (u : Γ.V) : Prop :=
+@[expose] def IsTailVertex (Γ : SerreGraph) (R : Set Γ.V) (u : Γ.V) : Prop :=
   u ∉ R ∧ ∃ v : Γ.V, v ≠ u ∧ (∀ d : Γ.E, Γ.src d = u → Γ.tgt d = v) ∧
     ∃! q : Γ.Edge, Γ.edgeEnds q = s(u, v)
 
 /-- A graph `(Γ, R)` is tail-free if it has no tail vertices. -/
-def IsTailFree (Γ : SerreGraph) (R : Set Γ.V) : Prop :=
+@[expose] def IsTailFree (Γ : SerreGraph) (R : Set Γ.V) : Prop :=
   ∀ u, ¬ IsTailVertex Γ R u
 
 theorem isTailVertex_iff (Γ : SerreGraph) (R : Set Γ.V) (u : Γ.V) :
@@ -123,7 +123,7 @@ theorem isTailVertex_iff_card_filter_eq_one (Γ : SerreGraph) [Fintype Γ.E]
         rw [← Γ.edge_rev d, hrev]
 
 /-- The ordered list of vertices visited by a Serre path, starting at `a` and ending at `b`. -/
-def Path.vertices (Γ : SerreGraph) {a : Γ.V} : ∀ {b : Γ.V}, Γ.Path a b → List Γ.V
+@[expose] def Path.vertices (Γ : SerreGraph) {a : Γ.V} : ∀ {b : Γ.V}, Γ.Path a b → List Γ.V
   | _, .nil => [a]
   | c, .cons p _ => Path.vertices Γ p ++ [c]
 
@@ -182,7 +182,7 @@ theorem Path.vertices_toPath_comp (Γ : SerreGraph) {a b c : Γ.V}
   | cons p f ih => rw [Quiver.Path.comp_cons, Path.vertices_cons, ih, Path.vertices_cons]; rfl
 
 /-- The list of strictly internal vertices of a Serre path (excluding both endpoints). -/
-def Path.internalVertices (Γ : SerreGraph) {a : Γ.V} : ∀ {b : Γ.V}, Γ.Path a b → List Γ.V
+@[expose] def Path.internalVertices (Γ : SerreGraph) {a : Γ.V} : ∀ {b : Γ.V}, Γ.Path a b → List Γ.V
   | _, .nil => []
   | _, .cons p _ => (Path.vertices Γ p).tail
 
@@ -235,7 +235,7 @@ theorem Path.internalVertices_subset_vertices (Γ : SerreGraph) {a b : Γ.V}
   exact (Path.mem_vertices_iff Γ p w).mpr (Or.inr (Or.inl hw))
 
 /-- The set of undirected edges traversed by a Serre path. -/
-def Path.edgeSet (Γ : SerreGraph) {a b : Γ.V} (p : Γ.Path a b) : Set Γ.Edge :=
+@[expose] def Path.edgeSet (Γ : SerreGraph) {a b : Γ.V} (p : Γ.Path a b) : Set Γ.Edge :=
   {q | ∃ e ∈ SerreGraph.Path.darts Γ p, Γ.edge e = q}
 
 @[simp] theorem Path.edgeSet_nil (Γ : SerreGraph) (a : Γ.V) :
@@ -489,18 +489,18 @@ section AdmissiblePaths
 
 /-- An open admissible path between distinct ramified vertices `v` and `v'` is a simple path
 whose endpoints lie in `R` and whose internal vertices are all unramified. -/
-def IsOpenAdmissiblePath (Γ : SerreGraph) (R : Set Γ.V) (v v' : Γ.V)
+@[expose] def IsOpenAdmissiblePath (Γ : SerreGraph) (R : Set Γ.V) (v v' : Γ.V)
     (p : Γ.Path v v') : Prop :=
   v ∈ R ∧ v' ∈ R ∧ v ≠ v' ∧ (Path.vertices Γ p).Nodup ∧
     ∀ u ∈ Path.internalVertices Γ p, u ∉ R
 
 /-- Two ramified vertices are adjacent if there exists an open admissible path between them. -/
-def AreAdjacentRamified (Γ : SerreGraph) (R : Set Γ.V) (v v' : Γ.V) : Prop :=
+@[expose] def AreAdjacentRamified (Γ : SerreGraph) (R : Set Γ.V) (v v' : Γ.V) : Prop :=
   ∃ p : Γ.Path v v', IsOpenAdmissiblePath Γ R v v' p
 
 /-- A simple closed path at `v ∈ R` is a nonempty reduced closed path at `v` whose vertex list
 after dropping the initial `v` has no duplicates and whose internal vertices are unramified. -/
-def IsSimpleClosedPathAt (Γ : SerreGraph) (R : Set Γ.V) (v : Γ.V)
+@[expose] def IsSimpleClosedPathAt (Γ : SerreGraph) (R : Set Γ.V) (v : Γ.V)
     (p : Γ.Path v v) : Prop :=
   v ∈ R ∧ 0 < p.length ∧ SerreGraph.Path.IsReduced Γ p ∧
     (Path.vertices Γ p).tail.Nodup ∧ ∀ u ∈ Path.internalVertices Γ p, u ∉ R
@@ -508,18 +508,18 @@ def IsSimpleClosedPathAt (Γ : SerreGraph) (R : Set Γ.V) (v : Γ.V)
 /-- A closed admissible path at `v ∈ R` is a simple closed path at `v` none of whose internal
 vertices appears as an internal vertex of an open admissible path from `v` to any other
 ramified vertex `v' ≠ v`. -/
-def IsClosedAdmissiblePath (Γ : SerreGraph) (R : Set Γ.V) (v : Γ.V)
+@[expose] def IsClosedAdmissiblePath (Γ : SerreGraph) (R : Set Γ.V) (v : Γ.V)
     (p : Γ.Path v v) : Prop :=
   IsSimpleClosedPathAt Γ R v p ∧
     ∀ u ∈ Path.internalVertices Γ p, ∀ v' ∈ R, v' ≠ v →
       ∀ q : Γ.Path v v', IsOpenAdmissiblePath Γ R v v' q → u ∉ Path.internalVertices Γ q
 
 /-- A ramified vertex `v` is self-adjacent if there exists a closed admissible path at `v`. -/
-def IsSelfAdjacentRamified (Γ : SerreGraph) (R : Set Γ.V) (v : Γ.V) : Prop :=
+@[expose] def IsSelfAdjacentRamified (Γ : SerreGraph) (R : Set Γ.V) (v : Γ.V) : Prop :=
   ∃ p : Γ.Path v v, IsClosedAdmissiblePath Γ R v p
 
 /-- Every undirected edge of `Γ` lies on at least one open or closed admissible path. -/
-def HasAdmissibleEdgeCoverage (Γ : SerreGraph) (R : Set Γ.V) : Prop :=
+@[expose] def HasAdmissibleEdgeCoverage (Γ : SerreGraph) (R : Set Γ.V) : Prop :=
   ∀ q : Γ.Edge,
     (∃ (v v' : Γ.V) (p : Γ.Path v v'), IsOpenAdmissiblePath Γ R v v' p ∧ q ∈ Path.edgeSet Γ p) ∨
     (∃ (v : Γ.V) (p : Γ.Path v v), IsClosedAdmissiblePath Γ R v p ∧ q ∈ Path.edgeSet Γ p)
@@ -764,21 +764,21 @@ abbrev TotalOpenAdmissiblePath (Γ : SerreGraph) (R : Set Γ.V) : Type _ :=
 
 /-- The overlap graph `X̃(v, v')` on open admissible paths between `v` and `v'`, where two
 distinct paths are adjacent if they share at least one undirected edge. -/
-def pairOverlapGraph (Γ : SerreGraph) (R : Set Γ.V) (v v' : Γ.V) :
+@[expose] def pairOverlapGraph (Γ : SerreGraph) (R : Set Γ.V) (v v' : Γ.V) :
     SimpleGraph (OpenAdmissiblePath Γ R v v') where
   Adj p q := p ≠ q ∧ ¬ Disjoint (Path.edgeSet Γ p.1) (Path.edgeSet Γ q.1)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, fun hd ↦ h.2 hd.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
 /-- The overlap graph on closed admissible paths based at `v`. -/
-def closedOverlapGraph (Γ : SerreGraph) (R : Set Γ.V) (v : Γ.V) :
+@[expose] def closedOverlapGraph (Γ : SerreGraph) (R : Set Γ.V) (v : Γ.V) :
     SimpleGraph (ClosedAdmissiblePath Γ R v) where
   Adj p q := p ≠ q ∧ ¬ Disjoint (Path.edgeSet Γ p.1) (Path.edgeSet Γ q.1)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, fun hd ↦ h.2 hd.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
 
 /-- The total overlap graph `X̃` on all open admissible paths in `Γ`. -/
-def totalOverlapGraph (Γ : SerreGraph) (R : Set Γ.V) :
+@[expose] def totalOverlapGraph (Γ : SerreGraph) (R : Set Γ.V) :
     SimpleGraph (TotalOpenAdmissiblePath Γ R) where
   Adj x y := x ≠ y ∧ ¬ Disjoint (Path.edgeSet Γ x.2.2.1) (Path.edgeSet Γ y.2.2.1)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, fun hd ↦ h.2 hd.symm⟩⟩
@@ -810,7 +810,7 @@ theorem totalOverlapGraph_reachable_of_non_disjoint {Γ : SerreGraph} {R : Set �
 
 /-- A graph `(Γ, R)` has a weak segment decomposition if no edge in `X̃` joins paths with
 different unordered pairs of ramified endpoints. -/
-def HasWeakSegmentDecomposition (Γ : SerreGraph) (R : Set Γ.V) : Prop :=
+@[expose] def HasWeakSegmentDecomposition (Γ : SerreGraph) (R : Set Γ.V) : Prop :=
   ∀ x y : TotalOpenAdmissiblePath Γ R,
     (totalOverlapGraph Γ R).Adj x y → s(x.1, x.2.1) = s(y.1, y.2.1)
 
@@ -820,7 +820,7 @@ theorem hasWeakSegmentDecomposition_iff (Γ : SerreGraph) (R : Set Γ.V) :
         (totalOverlapGraph Γ R).Adj x y → s(x.1, x.2.1) = s(y.1, y.2.1) := Iff.rfl
 
 /-- Open admissible paths with distinct unordered endpoint pairs share no undirected edges. -/
-def PairwiseEdgeDisjointOpenAdmissible (Γ : SerreGraph) (R : Set Γ.V) : Prop :=
+@[expose] def PairwiseEdgeDisjointOpenAdmissible (Γ : SerreGraph) (R : Set Γ.V) : Prop :=
   ∀ ⦃v₁ v₁' v₂ v₂' : Γ.V⦄ (p₁ : Γ.Path v₁ v₁') (p₂ : Γ.Path v₂ v₂'),
     IsOpenAdmissiblePath Γ R v₁ v₁' p₁ → IsOpenAdmissiblePath Γ R v₂ v₂' p₂ →
     s(v₁, v₁') ≠ s(v₂, v₂') → Disjoint (Path.edgeSet Γ p₁) (Path.edgeSet Γ p₂)

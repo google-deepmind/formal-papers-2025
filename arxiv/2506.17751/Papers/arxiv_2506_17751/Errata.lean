@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmytro Seliutin, "On differentiation with
-   respect to filters", arXiv:2506.17751, https://arxiv.org/abs/2506.17751. Original paper
+   respect to filters", arXiv:2506.17751v1, https://arxiv.org/abs/2506.17751. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,16 +10,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2506_17751.CalculusRules
-public import Papers.arxiv_2506_17751.Examples
+public import Papers.arxiv_2506_17751.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Papers.arxiv_2506_17751.CalculusRules
+import Papers.arxiv_2506_17751.Examples
 
 /-!
 # Filter Differentiation: Source Discrepancy Counterexamples
 
 Formalizes concrete Lean counterexamples witnessing three source discrepancies in Dmytro Seliutin,
-*"On differentiation with respect to filters"* (`arXiv:2506.17751`):
+*"On differentiation with respect to filters"* (`arXiv:2506.17751v1`):
 
 1. **Section 3 (punctured neighborhood base center)**: `puncturedFilter x₀` (`𝓝[≠] x₀`) applied
    to the increment difference quotient `h ↦ (f (x₀ + h) - f x₀) / h` evaluates the slope of `f`
@@ -55,7 +56,7 @@ Formalizes concrete Lean counterexamples witnessing three source discrepancies i
 * `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 

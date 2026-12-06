@@ -11,40 +11,41 @@ module
 -/
 
 public import Mathlib.LinearAlgebra.TensorProduct.Basic
-public import Papers.arxiv_2508_15677.IwasawaModules
 public import Papers.arxiv_2508_15677.LayerDeterminant
+public import Papers.arxiv_2508_15677.ProjectiveLimitEquiv
 
 import PaperLib.NumberTheory.Iwasawa.GrowthFormula
 import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.LinearAlgebra.TensorProduct.RightExactness
 import Mathlib.RingTheory.Flat.Basic
 import Mathlib.RingTheory.Flat.TorsionFree
+import TauCeti.NumberTheory.Padics.PadicIntegers
 
 /-!
 # Growth of Segmental Spanning Forests and Segment Decomposition of Iwasawa Invariants
 
 This module proves the level-`n` quotient bridge, asymptotic growth formulas, and segment
-decomposition of Iwasawa invariants from Sections 6.2 and 6.3, Corollary 5.12, and Introduction
+decomposition of Iwasawa invariants from Sections 6.2 and 6.3, Corollary 5.14, and Introduction
 Theorem C of `arXiv:2508.15677`:
 
 1. **Level-`n` quotient bridge**: flat `ℤ_[p]`-base change for finite abelian groups and the
    canonical level-`n` isomorphism
    `QuotSMulTop (Iwasawa.omegaSeries p ℤ_[p] n) (unramifiedIwasawaModule T) ≃+
      TensorProduct ℤ ℤ_[p] (UnramifiedDivisorQuotient (T.layerGraph n) (layerRamified T n))`.
-2. **Asymptotic growth formulas**: Theorem 6.8 (`thm:segment-growth`) for segmental spanning
-   forests, Remark 6.10(1) for trivial voltages, and the GV24 spanning-tree Iwasawa growth formula
-   for `ord_p(κ(X_n))` with uniqueness of `(towerMu T, towerLambda T, ν)`.
-3. **Segment decomposition of characteristic ideals and invariants**: Proposition 6.12
-   (`prop:char-idel`), Corollary 6.14 (`cor:iwasawa-invariants`), Introduction Theorem C, and
-   Corollary 5.12.
+2. **Asymptotic growth formulas**: Theorem 6.8 for segmental spanning forests, Remark 6.10(1) for
+   trivial voltages, and the GV24 spanning-tree Iwasawa growth formula for `ord_p(κ(X_n))` with
+   uniqueness of `(towerMu T, towerLambda T, ν)`.
+3. **Segment decomposition of characteristic ideals and invariants**: Proposition 6.11,
+   Corollary 6.13, Introduction Theorem C, and Corollary 5.14, both for the cokernel presentations
+   and directly for the genuine projective-limit modules `picardProjLim T` and `jacobianProjLim T`
+   when `T.IsTotallyRamified`.
 
 ## Source correspondence
 
 Debanjana Kundu and Katharina Mueller, "Understanding ramification of branched `ℤ_p`-covers"
-(`arXiv:2508.15677`): Corollary 5.12 (`main.tex:2263-2273`), Introduction Theorem C
-(`main.tex:310-325`), Theorem 6.8 (`\label{thm:segment-growth}`, `main.tex:3103-3220`), Remark 6.10
-(`main.tex:3179-3186`), Proposition 6.12 (`\label{prop:char-idel}`, `main.tex:3230-3271`), and
-Corollary 6.14 (`\label{cor:iwasawa-invariants}`, `main.tex:3321-3351`).
+(`arXiv:2508.15677`): Corollary 5.14 (`main.tex:2263-2273`), Introduction Theorem C
+(`main.tex:310-325`), Theorem 6.8 (`main.tex:3103-3220`), Remark 6.10 (`main.tex:3179-3186`),
+Proposition 6.11 (`main.tex:3230-3271`), and Corollary 6.13 (`main.tex:3321-3351`).
 -/
 
 public section
@@ -766,8 +767,7 @@ noncomputable def towerMu {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
 /-- Unfolded definition of `towerMu`. -/
 theorem towerMu_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
     [Fintype T.base.V] [Fintype T.base.E] [DecidablePred (· ∈ T.ramified)] :
-    towerMu T = TauCeti.Iwasawa.muInvariant ℤ_[p] (unramifiedIwasawaModule T) := by
-  unfold towerMu; rfl
+    towerMu T = TauCeti.Iwasawa.muInvariant ℤ_[p] (unramifiedIwasawaModule T) := by rfl
 
 /-- The Iwasawa `λ`-invariant `λ(T) = λ(ℱ(T)) + (|R| - 1)` of a branched `ℤ_p`-tower `T`. -/
 noncomputable def towerLambda {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
@@ -779,8 +779,7 @@ theorem towerLambda_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
     [Fintype T.base.V] [Fintype T.base.E] [DecidablePred (· ∈ T.ramified)] :
     towerLambda T =
       TauCeti.Iwasawa.lambdaInvariant ℤ_[p] (unramifiedIwasawaModule T) +
-        (T.ramified.ncard - 1) := by
-  unfold towerLambda; rfl
+        (T.ramified.ncard - 1) := by rfl
 
 /-- `towerMu T` equals `TauCeti.Iwasawa.muInvariant ℤ_[p] (jacobianIwasawaModule T)`. -/
 theorem towerMu_eq_jacobianIwasawaModule {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
@@ -884,7 +883,7 @@ theorem towerMu_towerLambda_unique {p : ℕ} [Fact p.Prime]
 
 end GrowthFormulas
 
-/-! ### 3. Proposition 6.12, Corollary 6.14, Theorem C, and Corollary 5.12 -/
+/-! ### 3. Proposition 6.11, Corollary 6.13, Theorem C, and Corollary 5.14 -/
 
 section SegmentDecompositionInvariants
 
@@ -934,8 +933,8 @@ theorem segmentForestMu_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
     (hweak : HasWeakSegmentDecomposition T.base T.ramified)
     (s : SegmentId T.base T.ramified) :
     segmentForestMu T hweak s =
-      TauCeti.Iwasawa.muInvariant ℤ_[p] (unramifiedIwasawaModule (segmentIdTower T hweak s)) := by
-  unfold segmentForestMu; rfl
+      TauCeti.Iwasawa.muInvariant ℤ_[p] (unramifiedIwasawaModule (segmentIdTower T hweak s)) :=
+  by rfl
 
 /-- The segmental forest `λ`-invariant `λ_s^{(t_s)}` of a segment `s`. -/
 noncomputable def segmentForestLambda {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
@@ -951,11 +950,10 @@ theorem segmentForestLambda_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
     (s : SegmentId T.base T.ramified) :
     segmentForestLambda T hweak s =
       TauCeti.Iwasawa.lambdaInvariant ℤ_[p]
-        (unramifiedIwasawaModule (segmentIdTower T hweak s)) := by
-  unfold segmentForestLambda; rfl
+        (unramifiedIwasawaModule (segmentIdTower T hweak s)) := by rfl
 
-/-- **Proposition 6.12**: under a segment decomposition,
-`Char_Λ(Pic_Λ(T)) = (X ^ |R|) * ∏ s, Char_Λ(ℱ(S^s))`. -/
+/-- **Proposition 6.11** (cokernel presentation, `main.tex:3230-3258`): under a segment
+decomposition, `Char_Λ(Pic_Λ(T)) = (X ^ |R|) * ∏ s, Char_Λ(ℱ(S^s))`. -/
 theorem charIdeal_picardIwasawaModule_eq_X_pow_mul_prod_segments {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) [Fintype T.base.V] [Fintype T.base.E]
     (hconn : T.base.Connected) (hR : T.ramified.Nonempty)
@@ -976,8 +974,8 @@ theorem charIdeal_picardIwasawaModule_eq_X_pow_mul_prod_segments {p : ℕ} [Fact
     ((unramifiedIwasawaModule_torsion_and_charIdeal (segmentIdTower T hweak s)
       (segmentIdTower_connected T hweak s) (segmentIdTower_ramified_nonempty T hweak s)).2.1).symm
 
-/-- **Corollary 6.14**: per-segment and global relationships
-between tower Iwasawa invariants and segmental forest invariants. -/
+/-- **Corollary 6.13** (`main.tex:3321-3351`): per-segment and global relationships between tower
+Iwasawa invariants and segmental forest invariants. -/
 theorem iwasawa_invariants_segment_decomposition {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) [Fintype T.base.V] [Fintype T.base.E] [DecidablePred (· ∈ T.ramified)]
     (hconn : T.base.Connected) (hR : T.ramified.Nonempty)
@@ -1023,8 +1021,105 @@ theorem iwasawa_invariants_segment_decomposition {p : ℕ} [Fact p.Prime]
   rw [hmu_global]
   exact Finset.sum_congr rfl fun s _ ↦ by rw [towerMu_def, segmentForestMu_def]
 
+/-- When `T.base` is connected, `T.ramified` is nonempty, and `T` is totally ramified, the
+projective-limit Picard module `picardProjLim T = lim_n (ℤ_[p] ⊗[ℤ] Pic(X_n))` is `Λ`-torsion
+with characteristic ideal `(det(D' - B)) = (X ^ |R| * det(M_α))` (`main.tex:3235, 3257`). -/
+theorem picardProjLim_torsion_and_charIdeal {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
+    [Fintype T.base.V] [DecidableEq T.base.V] [Fintype T.base.E]
+    (hconn : T.base.Connected) (hR : T.ramified.Nonempty) (htot : T.IsTotallyRamified) :
+    Module.IsTorsion ℤ_[p]⟦X⟧ (picardProjLim T) ∧
+      TauCeti.Iwasawa.charIdeal ℤ_[p]⟦X⟧ (picardProjLim T) =
+        Ideal.span {(modifiedIwasawaMatrix T).det} ∧
+      TauCeti.Iwasawa.charIdeal ℤ_[p]⟦X⟧ (picardProjLim T) =
+        Ideal.span {PowerSeries.X ^ T.ramified.ncard * (iwasawaMatrix T).det} := by
+  let e := picardProjLimEquiv T htot
+  obtain ⟨hPicTors, hdet, hprod⟩ := picardIwasawaModule_torsion_and_charIdeal T hconn hR
+  have hTors : Module.IsTorsion ℤ_[p]⟦X⟧ (picardProjLim T) := fun x ↦ by
+    obtain ⟨⟨a, ha⟩, ha0⟩ := @hPicTors (e x)
+    refine ⟨⟨a, ha⟩, e.injective ?_⟩
+    change e ((a : ℤ_[p]⟦X⟧) • x) = e 0
+    rw [LinearEquiv.map_smul, map_zero]
+    exact ha0
+  refine ⟨hTors, ?_, ?_⟩
+  · rw [e.charIdeal_eq]; exact hdet
+  · rw [e.charIdeal_eq]; exact hprod
+
+/-- Exact relation `Char_Λ(Pic_Λ(X_∞)) = (X) * Char_Λ(Jac_Λ(X_∞))` and Iwasawa invariants of
+`jacobianProjLim T = lim_n (ℤ_[p] ⊗[ℤ] Jac(X_n))` (`main.tex:3346`). -/
+theorem jacobianProjLim_charIdeal_and_invariants {p : ℕ} [Fact p.Prime]
+    (T : BranchedTower p) [Fintype T.base.V] [DecidableEq T.base.V] [Fintype T.base.E]
+    [DecidablePred (· ∈ T.ramified)]
+    (hconn : T.base.Connected) (hR : T.ramified.Nonempty) (htot : T.IsTotallyRamified) :
+    TauCeti.Iwasawa.charIdeal ℤ_[p]⟦X⟧ (picardProjLim T) =
+        Ideal.span {(PowerSeries.X : ℤ_[p]⟦X⟧)} *
+          TauCeti.Iwasawa.charIdeal ℤ_[p]⟦X⟧ (jacobianProjLim T) ∧
+      TauCeti.Iwasawa.charIdeal ℤ_[p]⟦X⟧ (jacobianProjLim T) =
+        Ideal.span {PowerSeries.X ^ (T.ramified.ncard - 1) * (iwasawaMatrix T).det} ∧
+      TauCeti.Iwasawa.muInvariant ℤ_[p] (jacobianProjLim T) =
+        TauCeti.Iwasawa.muInvariant ℤ_[p] (unramifiedIwasawaModule T) ∧
+      TauCeti.Iwasawa.lambdaInvariant ℤ_[p] (jacobianProjLim T) =
+        TauCeti.Iwasawa.lambdaInvariant ℤ_[p] (unramifiedIwasawaModule T) +
+          (T.ramified.ncard - 1) := by
+  rw [(picardProjLimEquiv T htot).charIdeal_eq, (jacobianProjLimEquiv T htot).charIdeal_eq,
+    (jacobianProjLimEquiv T htot).muInvariant_eq, (jacobianProjLimEquiv T htot).lambdaInvariant_eq]
+  exact jacobianIwasawaModule_charIdeal_and_invariants T hconn hR
+
+/-- **Proposition 6.11** (projective-limit form, `main.tex:3230-3238`): for a finite connected
+totally ramified branched `ℤ_p`-tower with a segment decomposition,
+`Char_Λ(lim_n (ℤ_p ⊗ Pic(X_n))) = (X ^ |R|) * ∏ s, Char_Λ(ℱ(S^s))`. -/
+theorem charIdeal_picardProjLim_eq_X_pow_mul_prod_segments {p : ℕ} [Fact p.Prime]
+    (T : BranchedTower p) [Finite T.base.V] [Fintype T.base.E]
+    (hconn : T.base.Connected) (hR : T.ramified.Nonempty) (htot : T.IsTotallyRamified)
+    (hseg : HasSegmentDecomposition T.base T.ramified) :
+    let hweak := ((hasSegmentDecomposition_iff_weak_and_covered T.base T.ramified).mp hseg).1
+    TauCeti.Iwasawa.charIdeal ℤ_[p]⟦X⟧ (picardProjLim T) =
+      Ideal.span {PowerSeries.X ^ T.ramified.ncard} *
+        ∏ s : SegmentId T.base T.ramified,
+          TauCeti.Iwasawa.charIdeal ℤ_[p]⟦X⟧
+            (unramifiedIwasawaModule (segmentIdTower T hweak s)) := by
+  let _ : Fintype T.base.V := Fintype.ofFinite T.base.V
+  rw [(picardProjLimEquiv T htot).charIdeal_eq]
+  exact charIdeal_picardIwasawaModule_eq_X_pow_mul_prod_segments T hconn hR hseg
+
+/-- **Corollary 6.13** (projective-limit form, `main.tex:3321-3351`): per-segment and global
+Iwasawa invariants of the projective-limit Jacobian modules `jacobianProjLim` in terms of
+segmental forest invariants. -/
+theorem iwasawa_invariants_segment_decomposition_projLim {p : ℕ} [Fact p.Prime]
+    (T : BranchedTower p) [Fintype T.base.V] [Fintype T.base.E]
+    (hconn : T.base.Connected) (hR : T.ramified.Nonempty) (htot : T.IsTotallyRamified)
+    (hseg : HasSegmentDecomposition T.base T.ramified) :
+    let hweak := ((hasSegmentDecomposition_iff_weak_and_covered T.base T.ramified).mp hseg).1
+    (∀ s : SegmentId T.base T.ramified,
+        TauCeti.Iwasawa.muInvariant ℤ_[p] (jacobianProjLim (segmentIdTower T hweak s)) =
+          segmentForestMu T hweak s ∧
+        TauCeti.Iwasawa.lambdaInvariant ℤ_[p] (jacobianProjLim (segmentIdTower T hweak s)) =
+          segmentForestLambda T hweak s + ((segmentIdTower T hweak s).ramified.ncard - 1)) ∧
+      TauCeti.Iwasawa.muInvariant ℤ_[p] (jacobianProjLim T) =
+        ∑ s : SegmentId T.base T.ramified,
+          TauCeti.Iwasawa.muInvariant ℤ_[p] (jacobianProjLim (segmentIdTower T hweak s)) ∧
+      TauCeti.Iwasawa.lambdaInvariant ℤ_[p] (jacobianProjLim T) =
+        (∑ s : SegmentId T.base T.ramified, segmentForestLambda T hweak s) +
+          (T.ramified.ncard - 1) := by
+  classical
+  intro hweak
+  obtain ⟨hseg_eq, hmu, hlam⟩ := iwasawa_invariants_segment_decomposition T hconn hR hseg
+  have hsegJ : ∀ s : SegmentId T.base T.ramified,
+      TauCeti.Iwasawa.muInvariant ℤ_[p] (jacobianProjLim (segmentIdTower T hweak s)) =
+        towerMu (segmentIdTower T hweak s) ∧
+      TauCeti.Iwasawa.lambdaInvariant ℤ_[p] (jacobianProjLim (segmentIdTower T hweak s)) =
+        towerLambda (segmentIdTower T hweak s) := fun s ↦ by
+    have hJ := jacobianProjLim_charIdeal_and_invariants (segmentIdTower T hweak s)
+      (segmentIdTower_connected T hweak s) (segmentIdTower_ramified_nonempty T hweak s)
+      (segmentIdTower_isTotallyRamified T hweak s htot)
+    exact ⟨hJ.2.2.1.trans (towerMu_def _).symm, hJ.2.2.2.trans (towerLambda_def _).symm⟩
+  have hTJ := jacobianProjLim_charIdeal_and_invariants T hconn hR htot
+  refine ⟨fun s ↦ ⟨(hsegJ s).1.trans (hseg_eq s).1, (hsegJ s).2.trans (hseg_eq s).2⟩, ?_,
+    hTJ.2.2.2.trans ((towerLambda_def T).symm.trans hlam)⟩
+  rw [hTJ.2.2.1, ← towerMu_def T, hmu]
+  exact Finset.sum_congr rfl fun s _ ↦ (hsegJ s).1.symm
+
 /-- **Introduction Theorem C** (`main.tex:310-325`): combining Theorem 6.8 on every segment with
-Corollary 6.14 for a finite connected totally ramified branched `ℤ_p`-tower admitting a segment
+Corollary 6.13 for a finite connected totally ramified branched `ℤ_p`-tower admitting a segment
 decomposition. -/
 theorem theorem_C_segment_growth_and_invariants {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) [Fintype T.base.V] [Fintype T.base.E] [DecidablePred (· ∈ T.ramified)]
@@ -1049,7 +1144,7 @@ theorem theorem_C_segment_growth_and_invariants {p : ℕ} [Fact p.Prime]
     segmentalForestCount_growth_iwasawa (segmentIdTower T hweak s)
       (segmentIdTower_connected T hweak s) h1 h2 (segmentIdTower_isTotallyRamified T hweak s htot)
 
-/-- **Corollary 5.12** (`main.tex:2263-2273`): under trivial voltage assignment and a segment
+/-- **Corollary 5.14** (`main.tex:2263-2273`): under trivial voltage assignment and a segment
 decomposition, `det(D' - B) = (∏_s F_{t_s}(S^s)) * X ^ |R|`, `λ(T) = |R| - 1`, and
 `μ(T) = ∑_s ord_p(F_{t_s}(S^s))`. -/
 theorem det_modifiedIwasawaMatrix_and_invariants_of_trivial_voltage {p : ℕ} [Fact p.Prime]

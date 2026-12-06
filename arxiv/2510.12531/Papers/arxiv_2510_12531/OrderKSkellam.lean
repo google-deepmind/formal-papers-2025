@@ -112,7 +112,7 @@ private lemma orderKJumpSet_sum_eq (K : ℕ) (f : orderKJumpSet K → ℤ) :
   rw [← (orderKJumpSetEquiv K).sum_comp, Fintype.sum_sum_type, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun h _ ↦ ?_; dsimp [orderKJumpSetEquiv]; ring
 
-/-- Algebraic reduction of `(2.14)`–`(2.15)` to Remark 2.5's order-`K` decomposition. -/
+/-- Algebraic reduction of `(2.20)`–`(2.21)` to Remark 2.5's order-`K` decomposition. -/
 theorem orderK_sum_eq (n₁ n₂ : ℤ) (K : ℕ) (N₁I N₂I : orderKJumpSet K → ℕ)
     (NI : orderKJumpSet K → orderKJumpSet K → ℕ) (N₁N N₂N : Finset.Icc 1 K → ℕ) :
     bidimGeneralizedSkellamSum₁ n₁ (orderKJumpSet K) (orderKJumpSet K)

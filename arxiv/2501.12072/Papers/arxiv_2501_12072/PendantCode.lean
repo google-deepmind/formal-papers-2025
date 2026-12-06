@@ -59,6 +59,7 @@ section
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- L2-embedded stabilizer codespace inside `QuditSpace (ZMod 2) ι`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stabilizerQuditCodespace
     (S : Subgroup (Matrix.unitaryGroup (ι → ZMod 2) ℂ)) : Submodule ℂ (QuditSpace (ZMod 2) ι) :=
   (stabilizerCodespace S).map (WithLp.linearEquiv 2 ℂ ((ι → ZMod 2) → ℂ)).symm.toLinearMap
@@ -215,23 +216,134 @@ theorem isStabilizerSubgroup_quantumSingletonBound
   exact ⟨h2d, by have := (Nat.pow_le_pow_iff_right (by decide : 1 < 2)).mp hpow; omega⟩
 end
 
+/-- Any symplectic check pair with `finrank = 2 ^ k` and positive minimum distance
+`0 < stabilizerMinDist` necessarily encodes at least one logical qubit (`1 ≤ k`). -/
+theorem one_le_k_of_stabilizerMinDist_pos {r ι : Type*} [Finite r] [Fintype ι] [DecidableEq ι]
+    {HX HZ : Matrix r ι (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
+    (hli : LinearIndependent (ZMod 2) (fun i : r ↦ (HX.row i, HZ.row i))) {k : ℕ}
+    (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
+    (hd : 0 < stabilizerMinDist (checkStabilizerSubgroup HX HZ)) :
+    1 ≤ k := by
+  by_contra hk0
+  have hk : k = 0 := by omega
+  subst hk; simp only [pow_zero] at hdim
+  cases nonempty_fintype r
+  have hprod := natCard_mul_finrank_stabilizerCodespace
+    (isStabilizerSubgroup_checkStabilizerSubgroup hsymp hli)
+  rw [natCard_checkStabilizerSubgroup hsymp hli, hdim, mul_one] at hprod
+  have hcard : Fintype.card r = Fintype.card ι :=
+    Nat.pow_right_injective (by decide : 1 < 2) hprod
+  have hne : {d : ℕ | ∃ U : Matrix.pauliGroup ι, U ∈ Subgroup.normalizer
+      ((checkStabilizerSubgroup HX HZ).subgroupOf (Matrix.pauliGroup ι) :
+        Set (Matrix.pauliGroup ι)) ∧ U ∉ Subgroup.center (Matrix.pauliGroup ι) ⊔
+      (checkStabilizerSubgroup HX HZ).subgroupOf (Matrix.pauliGroup ι) ∧
+      pauliWeight U = d}.Nonempty := by
+    by_contra he
+    rw [stabilizerMinDist_def, Set.not_nonempty_iff_eq_empty.mp he, Nat.sInf_empty] at hd
+    omega
+  obtain ⟨_, U, hnorm, hnot, _⟩ := hne
+  let a := (Matrix.pauliSymplecticRepr U).1
+  let b := (Matrix.pauliSymplecticRepr U).2
+  have hsyn : checkPairSyndrome HX HZ a b = 0 :=
+    (mem_normalizer_checkStabilizerSubgroup_iff hsymp hli).mp hnorm
+  have hnotrow : (a, b) ∉ checkRowSpace HX HZ :=
+    (mem_center_sup_checkStabilizerSubgroup_iff U).not.mp hnot
+  let A : Matrix r (ι ⊕ ι) (ZMod 2) := Matrix.fromCols HZ HX
+  have hkerT : LinearMap.ker Aᵀ.mulVecLin = ⊥ := by
+    rw [LinearMap.ker_eq_bot']
+    intro c hc
+    have hZ : c ᵥ* HZ = 0 := funext fun q ↦ by
+      have hq := congrFun hc (Sum.inl q)
+      simpa [A, Matrix.mulVec, Matrix.vecMul, dotProduct, mul_comm] using hq
+    have hX : c ᵥ* HX = 0 := funext fun q ↦ by
+      have hq := congrFun hc (Sum.inr q)
+      simpa [A, Matrix.mulVec, Matrix.vecMul, dotProduct, mul_comm] using hq
+    exact funext (Fintype.linearIndependent_iff.mp hli c (by
+      ext q
+      · simpa [Prod.fst_sum, Matrix.vecMul, dotProduct] using congrFun hX q
+      · simpa [Prod.snd_sum, Matrix.vecMul, dotProduct] using congrFun hZ q))
+  have hrankT : Aᵀ.rank = Fintype.card r := by
+    have h := LinearMap.finrank_range_add_finrank_ker Aᵀ.mulVecLin
+    rw [hkerT, finrank_bot, add_zero, Module.finrank_fintype_fun_eq_card] at h
+    exact h
+  have hrank : Module.finrank (ZMod 2) (LinearMap.range A.mulVecLin) = Fintype.card r := by
+    change A.rank = Fintype.card r
+    rw [← Matrix.rank_transpose, hrankT]
+  have hker_dim : Module.finrank (ZMod 2) (LinearMap.ker A.mulVecLin) = Fintype.card ι := by
+    have h := LinearMap.finrank_range_add_finrank_ker A.mulVecLin
+    rw [hrank, Module.finrank_fintype_fun_eq_card, Fintype.card_sum, hcard] at h
+    omega
+  let e : ((ι → ZMod 2) × (ι → ZMod 2)) ≃ₗ[ZMod 2] ((ι ⊕ ι) → ZMod 2) :=
+    { toFun := fun p ↦ Sum.elim p.1 p.2
+      invFun := fun v ↦ (v ∘ Sum.inl, v ∘ Sum.inr)
+      left_inv := fun ⟨x, z⟩ ↦ Prod.ext rfl rfl
+      right_inv := fun v ↦ funext fun x ↦ by cases x <;> rfl
+      map_add' := fun p q ↦ funext fun x ↦ by cases x <;> rfl
+      map_smul' := fun s p ↦ funext fun x ↦ by cases x <;> rfl }
+  have he_ker : ∀ p : (ι → ZMod 2) × (ι → ZMod 2),
+      e p ∈ LinearMap.ker A.mulVecLin ↔ checkPairSyndrome HX HZ p.1 p.2 = 0 := fun p ↦ by
+    rw [LinearMap.mem_ker]
+    refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩ <;> ext i
+    · have hi := congrFun h i
+      simpa [A, e, checkPairSyndrome_apply, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
+        add_comm] using hi
+    · have hi := congrFun h i
+      simpa [A, e, checkPairSyndrome_apply, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
+        add_comm] using hi
+  let W : Submodule (ZMod 2) ((ι ⊕ ι) → ZMod 2) :=
+    (checkRowSpace HX HZ).map e.toLinearMap
+  have hW_lt : W < LinearMap.ker A.mulVecLin := by
+    refine lt_of_le_of_ne ?_ ?_
+    · rintro _ ⟨p, hp, rfl⟩
+      exact (he_ker p).mpr (checkPairSyndrome_eq_zero_of_mem_checkRowSpace hsymp hp)
+    · intro heq
+      have hmem : e (a, b) ∈ W := by rw [heq]; exact (he_ker (a, b)).mpr hsyn
+      rcases hmem with ⟨p, hp, hpab⟩
+      exact hnotrow (e.injective hpab ▸ hp)
+  have hlt := Submodule.finrank_lt_finrank_of_lt hW_lt
+  have hW_dim : Module.finrank (ZMod 2) W = Fintype.card r := by
+    let T : (r → ZMod 2) →ₗ[ZMod 2] ((ι ⊕ ι) → ZMod 2) :=
+      { toFun := fun c ↦ e (c ᵥ* HX, c ᵥ* HZ)
+        map_add' := fun c₁ c₂ ↦ by
+          rw [← map_add]; congr 1; ext q <;> simp [Matrix.add_vecMul]
+        map_smul' := fun s c ↦ by
+          rw [RingHom.id_apply, ← map_smul]; congr 1; ext q <;> simp [Matrix.smul_vecMul] }
+    have hTrange : LinearMap.range T = W := by
+      ext v; constructor
+      · rintro ⟨c, rfl⟩
+        exact ⟨(c ᵥ* HX, c ᵥ* HZ), (mem_checkRowSpace_iff.mpr ⟨c, rfl⟩), rfl⟩
+      · rintro ⟨p, hp, rfl⟩
+        obtain ⟨c, hc⟩ := mem_checkRowSpace_iff.mp hp
+        exact ⟨c, by simp [T, ← hc]⟩
+    have hTinj : Function.Injective T := by
+      rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+      intro c hc
+      have hc' : (c ᵥ* HX, c ᵥ* HZ) = 0 := e.injective (by simpa [T] using hc)
+      exact funext (Fintype.linearIndependent_iff.mp hli c (by
+        ext q
+        · simpa [Prod.fst_sum, Matrix.vecMul, dotProduct] using congrFun (congrArg Prod.fst hc') q
+        · simpa [Prod.snd_sum, Matrix.vecMul, dotProduct] using congrFun (congrArg Prod.snd hc') q))
+    rw [← hTrange, LinearMap.finrank_range_of_inj hTinj, Module.finrank_fintype_fun_eq_card]
+  omega
+
 /-- Quantum Singleton Bound for check-matrix binary stabilizer codes. -/
 theorem stabilizer_quantumSingletonBound {r ι : Type*} [Finite r] [Fintype ι] [DecidableEq ι]
     {HX HZ : Matrix r ι (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : r ↦ (HX.row i, HZ.row i))) {k d : ℕ}
     (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = d) (hk : 1 ≤ k) (hd1 : 1 ≤ d) :
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = d) (hd1 : 1 ≤ d) :
     2 * (d - 1) ≤ Fintype.card ι ∧ k + 2 * (d - 1) ≤ Fintype.card ι :=
   isStabilizerSubgroup_quantumSingletonBound
-    (isStabilizerSubgroup_checkStabilizerSubgroup hsymp hli) hdim hd hk hd1
+    (isStabilizerSubgroup_checkStabilizerSubgroup hsymp hli) hdim hd
+    (one_le_k_of_stabilizerMinDist_pos hsymp hli hdim (hd.symm ▸ hd1)) hd1
 
 /-- Existence of a weight-3 logical Pauli operator and an idle physical hub qubit `h`
-for any `[[n, k, 3]]` stabilizer code with `k ≥ 1`. -/
+for any `[[n, k, 3]]` stabilizer code. -/
 theorem exists_weight_three_logical_and_hub {r ι : Type*} [Finite r] [Fintype ι]
     [DecidableEq ι] {HX HZ : Matrix r ι (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : r ↦ (HX.row i, HZ.row i))) {k : ℕ}
     (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3) :
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3) :
     5 ≤ Fintype.card ι ∧ ∃ L₀ : Matrix.pauliGroup ι,
       L₀ ∈ Subgroup.normalizer ((checkStabilizerSubgroup HX HZ).subgroupOf (Matrix.pauliGroup ι) :
           Set (Matrix.pauliGroup ι)) ∧
@@ -239,7 +351,8 @@ theorem exists_weight_three_logical_and_hub {r ι : Type*} [Finite r] [Fintype �
         (checkStabilizerSubgroup HX HZ).subgroupOf (Matrix.pauliGroup ι) ∧
       pauliWeight L₀ = 3 ∧ ∃ h : ι,
         (Matrix.pauliSymplecticRepr L₀).1 h = 0 ∧ (Matrix.pauliSymplecticRepr L₀).2 h = 0 := by
-  have ⟨_, hb⟩ := stabilizer_quantumSingletonBound hsymp hli hdim hd hk (by decide)
+  have hk := one_le_k_of_stabilizerMinDist_pos hsymp hli hdim (by rw [hd]; decide)
+  have ⟨_, hb⟩ := stabilizer_quantumSingletonBound hsymp hli hdim hd (by decide)
   have hne : {d : ℕ | ∃ U : Matrix.pauliGroup ι, U ∈ Subgroup.normalizer
       ((checkStabilizerSubgroup HX HZ).subgroupOf (Matrix.pauliGroup ι) :
         Set (Matrix.pauliGroup ι)) ∧ U ∉ Subgroup.center (Matrix.pauliGroup ι) ⊔
@@ -263,6 +376,7 @@ section
 variable {r ι : Type*}
 
 /-- Parity vector `γ_a = ω(g_a, Z_h) = (H_X)_{a, h}` measuring anticommutation with `Z_h`. -/
+@[nolint defsWithUnderscore]
 def gammaVec [Fintype ι] [DecidableEq ι] (HX HZ : Matrix r ι (ZMod 2)) (h : ι) : r → ZMod 2 :=
   fun a ↦ symplecticPairing (HX.row a) (HZ.row a) 0 (Pi.single h (1 : ZMod 2) : ι → ZMod 2)
 theorem gammaVec_def [Fintype ι] [DecidableEq ι] (HX HZ : Matrix r ι (ZMod 2)) (h : ι) :
@@ -271,6 +385,7 @@ theorem gammaVec_def [Fintype ι] [DecidableEq ι] (HX HZ : Matrix r ι (ZMod 2)
     (h : ι) (a : r) : gammaVec HX HZ h a = HX a h := by simp [gammaVec_def, symplecticPairing_def]
 
 /-- X-check matrix `[H_X | 0 ; 0 | I_J]` of the pendant extension on `ι ⊕ J`. -/
+@[nolint defsWithUnderscore]
 def pendantHX (HX : Matrix r ι (ZMod 2)) (J : Type*) [DecidableEq J] :
     Matrix (r ⊕ J) (ι ⊕ J) (ZMod 2) := Matrix.fromBlocks HX 0 0 1
 theorem pendantHX_def (HX : Matrix r ι (ZMod 2)) (J : Type*) [DecidableEq J] :
@@ -284,6 +399,7 @@ theorem pendantHX_def (HX : Matrix r ι (ZMod 2)) (J : Type*) [DecidableEq J] :
   ext (i | ℓ') <;> simp [pendantHX, Matrix.one_apply, Pi.single_apply, eq_comm]
 
 /-- Z-check matrix of the pendant extension on `ι ⊕ J`. -/
+@[nolint defsWithUnderscore]
 def pendantHZ [DecidableEq ι] (HX HZ : Matrix r ι (ZMod 2)) (h : ι) (J : Type*) :
     Matrix (r ⊕ J) (ι ⊕ J) (ZMod 2) := Matrix.fromBlocks HZ (Matrix.of fun a _ ↦ HX a h)
     (Matrix.of fun _ i ↦ (Pi.single h (1 : ZMod 2) : ι → ZMod 2) i) 0
@@ -301,6 +417,7 @@ theorem pendantHZ_def [DecidableEq ι] (HX HZ : Matrix r ι (ZMod 2)) (h : ι) (
 end
 
 /-- Extended logical pair `L^{(r)} = L ∏_{ℓ ∈ J} Z_ℓ^{ω(L, Z_h)}` on `ι ⊕ J`. -/
+@[nolint defsWithUnderscore]
 def pendantLogical {ι : Type*} (h : ι) (J : Type*) (L : (ι → ZMod 2) × (ι → ZMod 2)) :
     ((ι ⊕ J) → ZMod 2) × ((ι ⊕ J) → ZMod 2) := (Sum.elim L.1 0, Sum.elim L.2 (fun _ ↦ L.1 h))
 theorem pendantLogical_def {ι : Type*} (h : ι) (J : Type*) (L : (ι → ZMod 2) × (ι → ZMod 2)) :
@@ -468,6 +585,7 @@ private theorem diagPMUnitary_conj_pauliHermUnitary {κ : Type*} [Fintype κ] [D
     ZMod.val_zero, pow_zero, one_smul, hb']
 
 /-- Controlled-Z unitary `CZ_{u, v}` in `Matrix.unitaryGroup (κ → ZMod 2) ℂ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def czUnitary {κ : Type*} [Fintype κ] [DecidableEq κ] (u v : κ) :
     Matrix.unitaryGroup (κ → ZMod 2) ℂ := diagPMUnitary fun x ↦ x u * x v
 @[simp] theorem coe_czUnitary {κ : Type*} [Fintype κ] [DecidableEq κ] (u v : κ) :
@@ -510,6 +628,7 @@ theorem czUnitary_conj_pauliX_right {κ : Type*} [Fintype κ] [DecidableEq κ] {
     Pi.single_eq_of_ne huv.symm, add_comm]
 
 /-- Pendant entangling unitary `U_J = ∏_{ℓ ∈ J} CZ_{h, ℓ}` in `Matrix.unitaryGroup`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pendantCZUnitary {ι : Type*} [Fintype ι] [DecidableEq ι] (h : ι) (J : Type*)
     [Fintype J] [DecidableEq J] : Matrix.unitaryGroup ((ι ⊕ J) → ZMod 2) ℂ :=
   diagPMUnitary fun x ↦ x (Sum.inl h) * ∑ ℓ : J, x (Sum.inr ℓ)
@@ -546,6 +665,7 @@ theorem pendantCZUnitary_conj_pendantX {ι : Type*} [Fintype ι] [DecidableEq ι
                simp [zmod2_two_eq_zero]
 
 /-- Linear embedding `ψ ↦ ψ ⊗ |+⟩^{⊗ J}` from `(ι → ZMod 2) → ℂ` into `(ι ⊕ J → ZMod 2) → ℂ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tensorPlusLinearMap {ι : Type*} (J : Type*) [Fintype J] :
     ((ι → ZMod 2) → ℂ) →ₗ[ℂ] (((ι ⊕ J) → ZMod 2) → ℂ) where
   toFun ψ z := ((1 / Real.sqrt 2 : ℝ) : ℂ) ^ Fintype.card J * ψ (z ∘ Sum.inl)
@@ -556,6 +676,7 @@ noncomputable def tensorPlusLinearMap {ι : Type*} (J : Type*) [Fintype J] :
       ((1 / Real.sqrt 2 : ℝ) : ℂ) ^ Fintype.card J * ψ (z ∘ Sum.inl) := by rfl
 
 /-- Tensor-extension codespace `C ⊗ |+⟩^{⊗ J}` inside `((ι ⊕ J) → ZMod 2) → ℂ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def codespaceTensorPlus {ι : Type*} (J : Type*) [Fintype J]
     (C : Submodule ℂ ((ι → ZMod 2) → ℂ)) : Submodule ℂ (((ι ⊕ J) → ZMod 2) → ℂ) :=
   C.map (tensorPlusLinearMap J)
@@ -730,6 +851,7 @@ theorem map_codespaceTensorPlus_pendantCZUnitary {r ι J : Type*} [Finite r] [Fi
 /-! ## Section 4: Theorem 7 — Minimum Distance Preservation (`thm:pendant-parameters`) -/
 
 /-- Pulled-back logical component `L` on `ι` via `U_J†`-conjugation and restriction off `J`. -/
+@[nolint defsWithUnderscore]
 def pendantPullbackLogical {ι : Type*} (J : Type*) [Fintype J] [DecidableEq ι] (h : ι)
     (a' b' : (ι ⊕ J) → ZMod 2) : (ι → ZMod 2) × (ι → ZMod 2) :=
   (a' ∘ Sum.inl, b' ∘ Sum.inl + (∑ ℓ : J, a' (Sum.inr ℓ)) • Pi.single h (1 : ZMod 2))
@@ -847,7 +969,7 @@ theorem pendant_parameters {r ι : Type*} (J : Type*) [Finite r] [Fintype ι] [D
     [Fintype J] [DecidableEq J] {HX HZ : Matrix r ι (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : r ↦ (HX.row i, HZ.row i))) {k : ℕ}
     (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3) :
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3) :
     ∃ h : ι, IsSymplecticCheckPair (pendantHX HX J) (pendantHZ HX HZ h J) ∧
       LinearIndependent (ZMod 2) (fun u : r ⊕ J ↦
         ((pendantHX HX J).row u, (pendantHZ HX HZ h J).row u)) ∧
@@ -855,7 +977,7 @@ theorem pendant_parameters {r ι : Type*} (J : Type*) [Finite r] [Fintype ι] [D
         (checkStabilizerSubgroup (pendantHX HX J) (pendantHZ HX HZ h J))) = 2 ^ k ∧
       stabilizerMinDist (checkStabilizerSubgroup (pendantHX HX J) (pendantHZ HX HZ h J)) = 3 := by
   obtain ⟨_, L₀, hnorm, hnot, _, h, hh1, hh2⟩ :=
-    exists_weight_three_logical_and_hub hsymp hli hdim hk hd
+    exists_weight_three_logical_and_hub hsymp hli hdim hd
   exact ⟨h, isSymplecticCheckPair_pendant hsymp h, linearIndependent_pendant hli h,
     finrank_stabilizerCodespace_pendant hsymp hli hdim h,
     stabilizerMinDist_pendant_eq_three hsymp hli hd h ⟨Matrix.pauliSymplecticRepr L₀,

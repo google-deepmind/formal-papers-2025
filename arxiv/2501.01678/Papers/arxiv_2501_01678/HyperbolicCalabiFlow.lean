@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shengyu Li, Zhigang Wang, "Combinatorial
-   Calabi flow for ideal circle pattern", arXiv:2501.01678, https://arxiv.org/abs/2501.01678,
+   Calabi flow for ideal circle pattern", arXiv:2501.01678v1, https://arxiv.org/abs/2501.01678,
    DOI: https://doi.org/10.1007/s12220-025-01993-7. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -13,10 +13,11 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_01678.BobenkoSpringborn
+public import Papers.arxiv_2501_01678.Preliminaries
 public import Papers.arxiv_2501_01678.TwoCircleTriangles
 public import PaperLib.Analysis.ODE.CompactExit
 
+import Papers.arxiv_2501_01678.BobenkoSpringborn
 import PaperLib.Analysis.Convex.SublevelCoercivity
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -29,61 +30,63 @@ import Mathlib.Analysis.Convex.Deriv
 
 This module formalizes Section 3 (together with the uniform two-circle decay form of Lemma 3 and
 both the sharp statement and boundary counterexample for Lemma 7) of Shengyu Li and Zhigang Wang,
-*Combinatorial Calabi flow for ideal circle pattern* (`arXiv:2501.01678`), under standard Lean
+*Combinatorial Calabi flow for ideal circle pattern* (`arXiv:2501.01678v1`), under standard Lean
 axioms:
 
-1. **Uniform two-circle hyperbolic angle decay (Lemma 3, `\label{23}`)**:
+1. **Uniform two-circle hyperbolic angle decay (Lemma 3)**:
    - `exists_radius_hyperTwoCircleAngle_lt_uniform`: $\vartheta_i(\Theta_k, r_i, r_j) < \varepsilon$
      for $r_i > M$ uniformly over all $r_j > 0$.
-2. **Coercivity of strictly convex functions (Lemma 7, `\label{L-3-4-1}`) & `#8` sharpness**:
+2. **Coercivity of strictly convex functions (Lemma 7) & boundary sharpness**:
    - `strictConvexOn_unique_global_min`: part (i), uniqueness of the global minimum at a critical
      point $p \in \Omega$.
-   - `tendsto_atTop_of_strictConvexOn_open`: sharp part (ii) on open convex domains
+   - `tendsto_atTop_of_strictConvexOn_open`, `tendsto_atTop_of_strictConvexOn_interior`: sharp
+     part (ii) on open convex domains and when $p \in \mathrm{int}(\Omega)$
      ($\lim_{\|x\| \to +\infty, x \in \Omega} f(x) = +\infty$).
-   - `not_lemma_3_4_1_without_interior`: explicit `#8` counterexample showing part (ii) fails on
+   - `not_lemma_3_4_1_without_interior`: explicit counterexample showing part (ii) fails on
      a non-open unbounded convex set $\Omega = \{(x, y) \in \mathbb{R}^2 \mid x > 0, y > 0\} \cup
      \{(0, 0)\}$ when the critical point $p = (0, 0)$ lies on $\partial\Omega$.
-3. **Hyperbolic Calabi flow in $u$- and $r$-coordinates (`\eqref{E-3-1}` & `\eqref{E-1-4}`)**:
+3. **Hyperbolic Calabi flow in $u$- and $r$-coordinates (Eq. (3.1) & Eq. (1.4))**:
    - `hyperCalabiFieldU`, `hyperCurvaturePartialR`, `hyperCalabiFieldR`, chain-rule equivalence
      `isGlobalForwardODESol_hyperCalabiFieldR_iff`, potential `hyperCalabiPsi`, Lyapunov function
-     `hyperCalabiLambda`, and Lemma 6 (`tendsto_hyperCalabiLambda_atTop`, `\label{L-3-1}`).
-4. **Long-time existence (Theorem 2, `\label{0703}`) & exponential convergence (Theorem 3,
-   `\label{19}`)**:
+     `hyperCalabiLambda`, and Lemma 6 (`tendsto_hyperCalabiLambda_atTop`).
+4. **Long-time existence (Theorem 2) & exponential convergence (Theorem 3)**:
    - `hyperCalabiFlowU_global_existence`, `hyperCalabiEnergy`,
      `hyperCalabiFlowU_exp_convergence`, and radius-coordinate flow convergence
-     `hyperCalabiFlowR_global_exp_convergence` (hyperbolic half of Theorem 1, `\label{T-1-2}`).
+     `hyperCalabiFlowR_global_exp_convergence` (hyperbolic half of Theorem 1).
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.01678».exists_radius_hyperTwoCircleAngle_lt_uniform`
-* `Papers.«arxiv-2501.01678».strictConvexOn_unique_global_min`,
-  `Papers.«arxiv-2501.01678».tendsto_atTop_of_strictConvexOn_open`,
-  `Papers.«arxiv-2501.01678».lemma7CounterexampleDom`,
-  `Papers.«arxiv-2501.01678».lemma7CounterexampleFn`,
-  `Papers.«arxiv-2501.01678».not_lemma_3_4_1_without_interior`
-* `Papers.«arxiv-2501.01678».hyperCalabiFieldU`,
-  `Papers.«arxiv-2501.01678».hyperCurvaturePartialR`,
-  `Papers.«arxiv-2501.01678».hyperCalabiFieldR`,
-  `Papers.«arxiv-2501.01678».isGlobalForwardODESol_hyperCalabiFieldR_iff`,
-  `Papers.«arxiv-2501.01678».hyperCalabiPsi`,
-  `Papers.«arxiv-2501.01678».hyperCalabiLambda`,
-  `Papers.«arxiv-2501.01678».tendsto_hyperCalabiLambda_atTop`
-* `Papers.«arxiv-2501.01678».hyperCalabiFlowU_global_existence`,
-  `Papers.«arxiv-2501.01678».hyperCalabiEnergy`,
-  `Papers.«arxiv-2501.01678».hyperCalabiFlowU_exp_convergence`,
-  `Papers.«arxiv-2501.01678».hyperCalabiFlowR_global_exp_convergence`
+* `Papers.arxiv_2501_01678.exists_radius_hyperTwoCircleAngle_lt_uniform`
+* `Papers.arxiv_2501_01678.strictConvexOn_unique_global_min`,
+  `Papers.arxiv_2501_01678.tendsto_atTop_of_strictConvexOn_open`,
+  `Papers.arxiv_2501_01678.tendsto_atTop_of_strictConvexOn_interior`,
+  `Papers.arxiv_2501_01678.lemma7CounterexampleDom`,
+  `Papers.arxiv_2501_01678.lemma7CounterexampleFn`,
+  `Papers.arxiv_2501_01678.not_lemma_3_4_1_without_interior`
+* `Papers.arxiv_2501_01678.hyperCalabiFieldU`,
+  `Papers.arxiv_2501_01678.hyperCurvaturePartialR`,
+  `Papers.arxiv_2501_01678.hyperCalabiFieldR`,
+  `Papers.arxiv_2501_01678.isGlobalForwardODESol_hyperCalabiFieldR_iff`,
+  `Papers.arxiv_2501_01678.hyperCalabiPsi`,
+  `Papers.arxiv_2501_01678.hyperCalabiLambda`,
+  `Papers.arxiv_2501_01678.tendsto_hyperCalabiLambda_atTop`
+* `Papers.arxiv_2501_01678.hyperCalabiFlowU_global_existence`,
+  `Papers.arxiv_2501_01678.hyperCalabiEnergy`,
+  `Papers.arxiv_2501_01678.hyperCalabiFlowU_exp_convergence`,
+  `Papers.arxiv_2501_01678.hyperCalabiFlowR_global_exp_convergence`
 
 ## Source correspondence
 
-Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678`):
-* Section 2, Lemma 3 (`\label{23}`): `exists_radius_hyperTwoCircleAngle_lt_uniform`.
-* Section 3.1, flow `\eqref{E-3-1}`, `\eqref{E-1-4}`, Lemma 6 (`\label{L-3-1}`), Lemma 7
-  (`\label{L-3-4-1}`): `hyperCalabiFieldU`, `hyperCurvaturePartialR`, `hyperCalabiFieldR`,
+Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678v1`):
+* Section 2, Lemma 3: `exists_radius_hyperTwoCircleAngle_lt_uniform`.
+* Section 3.1, flow Eq. (3.1), Eq. (1.4), Lemma 6, Lemma 7:
+  `hyperCalabiFieldU`, `hyperCurvaturePartialR`, `hyperCalabiFieldR`,
   `isGlobalForwardODESol_hyperCalabiFieldR_iff`, `hyperCalabiPsi`, `hyperCalabiLambda`,
   `strictConvexOn_unique_global_min`, `tendsto_atTop_of_strictConvexOn_open`,
-  `not_lemma_3_4_1_without_interior`, `tendsto_hyperCalabiLambda_atTop`.
-* Section 3.2, Theorem 2 (`\label{0703}`): `hyperCalabiFlowU_global_existence`.
-* Section 3.3, Theorem 3 (`\label{19}`) and hyperbolic Theorem 1 (`\label{T-1-2}`):
+  `tendsto_atTop_of_strictConvexOn_interior`, `not_lemma_3_4_1_without_interior`,
+  `tendsto_hyperCalabiLambda_atTop`.
+* Section 3.2, Theorem 2: `hyperCalabiFlowU_global_existence`.
+* Section 3.3, Theorem 3 and hyperbolic Theorem 1:
   `hyperCalabiEnergy`, `hyperCalabiFlowU_exp_convergence`,
   `hyperCalabiFlowR_global_exp_convergence`.
 -/
@@ -95,11 +98,11 @@ namespace Papers.arxiv_2501_01678
 open DiscreteConformal Filter ODE Set
 open scoped ContDiff Matrix Topology
 
-/-! ### 1. Uniform Lemma 3 and Lemma 7 (Sharp Coercivity + `#8` Boundary Counterexample) -/
+/-! ### 1. Uniform Lemma 3 and Lemma 7 (Sharp Coercivity + Boundary Counterexample) -/
 
 section ConvexPreliminaries
 
-/-- Uniform version of Lemma 3 (`\label{23}`): for fixed $\Theta_k \in (0, \pi)$ and any
+/-- Uniform version of Lemma 3: for fixed $\Theta_k \in (0, \pi)$ and any
 $\varepsilon > 0$, there exists $M > 0$ independent of $r_j$ such that
 $\vartheta_i(\Theta_k, r_i, r_j) < \varepsilon$ for all $r_i > M$ and all $r_j > 0$. -/
 theorem exists_radius_hyperTwoCircleAngle_lt_uniform {Θ_k ε : ℝ}
@@ -202,7 +205,7 @@ theorem exists_radius_hyperTwoCircleAngle_lt_uniform {Θ_k ε : ℝ}
     exact Real.arccos_lt_arccos (by linarith) hcos_lt_Q hQ_le_one
   exact lt_trans harc hδ_lt_eps
 
-/-- **Lemma 7(i)** (`\label{L-3-4-1}`): if `f` is strictly convex on a convex set `Ω`, `p ∈ Ω`,
+/-- **Lemma 7(i)**: if `f` is strictly convex on a convex set `Ω`, `p ∈ Ω`,
 and `f` has Fréchet derivative `g` at `p` vanishing along `Ω - p`, then `p` is the unique global
 minimum point of `f` on `Ω`. -/
 theorem strictConvexOn_unique_global_min {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -218,7 +221,7 @@ theorem strictConvexOn_unique_global_min {E : Type*} [NormedAddCommGroup E] [Nor
   have hmin_x : IsMinOn f Ω x := fun y hy ↦ heq.symm ▸ hmin hy
   exact hf.eq_of_isMinOn hmin_x hmin hx hp
 
-/-- **Lemma 7(ii) (sharp open-domain form)** (`\label{L-3-4-1}`, `\cite[Lemma 2.8]{GHZ1}`): if
+/-- **Lemma 7(ii) (sharp open-domain form)** (`[GHZ1, Lemma 2.8]`): if
 `Ω` is an open convex subset of a finite-dimensional real normed space `E`, `f` is strictly convex
 on `Ω`, and `p ∈ Ω` is a critical point (`HasFDerivAt f 0 p`), then `f(x) → +∞` as `‖x‖ → +∞`
 within `Ω`. -/
@@ -238,8 +241,34 @@ theorem tendsto_atTop_of_strictConvexOn_open {E : Type*} [NormedAddCommGroup E] 
   rw [Metric.mem_closedBall, dist_zero_right] at hmem
   linarith [le_max_left R₀ 0]
 
+/-- **Lemma 7(ii) (sharp interior-point form)** (`[GHZ1, Lemma 2.8]`): if
+`Ω` is a convex subset of a finite-dimensional real normed space `E`, `f` is strictly convex on `Ω`,
+and `p ∈ interior Ω` is a critical point (`HasFDerivAt f 0 p`), then `f(x) → +∞` as `‖x‖ → +∞`
+within `Ω`. -/
+theorem tendsto_atTop_of_strictConvexOn_interior {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [FiniteDimensional ℝ E] {Ω : Set E} {f : E → ℝ} {p : E}
+    (hf : StrictConvexOn ℝ Ω f) (hp_int : p ∈ interior Ω)
+    (hf' : HasFDerivAt f (0 : E →L[ℝ] ℝ) p) :
+    Tendsto f (comap norm atTop ⊓ 𝓟 Ω) atTop := by
+  rw [Filter.tendsto_atTop]
+  intro M
+  obtain ⟨r, hr, hball⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hp_int)
+  have hbdd := Convex.isBounded_sublevel_on_convex_of_hasFDerivAt_zero_of_strictConvexOn
+    hf.convexOn hball hf' hr (hf.subset hball (convex_ball p r)) M
+  obtain ⟨R₀, hR₀⟩ := (Metric.isBounded_iff_subset_closedBall (0 : E)).mp hbdd
+  let R := max R₀ 0 + 1
+  refine Filter.mem_inf_of_inter (Filter.preimage_mem_comap (Filter.mem_atTop R))
+    (Filter.mem_principal_self _) fun x ⟨hxR, hxΩ⟩ ↦ ?_
+  change R ≤ ‖x‖ at hxR
+  change M ≤ f x
+  by_contra hlt
+  have hmem : x ∈ Metric.closedBall (0 : E) R₀ := hR₀ ⟨hxΩ, (le_of_not_ge hlt)⟩
+  rw [Metric.mem_closedBall, dist_zero_right] at hmem
+  linarith [le_max_left R₀ 0]
+
 /-- Non-open unbounded convex domain in $\mathbb{R}^2$ for the Lemma 7(ii) boundary sharpness
 counterexample: $\Omega = \{(x, y) \in \mathbb{R}^2 \mid x > 0 \wedge y > 0\} \cup \{(0, 0)\}$. -/
+@[nolint defsWithUnderscore]
 def lemma7CounterexampleDom : Set (ℝ × ℝ) :=
   {z : ℝ × ℝ | 0 < z.1 ∧ 0 < z.2} ∪ {(0, 0)}
 
@@ -247,6 +276,7 @@ lemma lemma7CounterexampleDom_def :
     lemma7CounterexampleDom = {z : ℝ × ℝ | 0 < z.1 ∧ 0 < z.2} ∪ {(0, 0)} := by rfl
 
 /-- Smooth counterexample function $f(x, y) = y^2 (1 + e^{-x})$ on $\mathbb{R}^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def lemma7CounterexampleFn (z : ℝ × ℝ) : ℝ :=
   z.2 ^ 2 * (1 + Real.exp (-z.1))
 
@@ -257,7 +287,7 @@ lemma lemma7CounterexampleFn_def (z : ℝ × ℝ) :
 lemma lemma7CounterexampleFn_apply (x y : ℝ) :
     lemma7CounterexampleFn (x, y) = y ^ 2 * (1 + Real.exp (-x)) := by rfl
 
-/-- **`#8` Boundary Counterexample to Literal Lemma 7(ii)** (`\label{L-3-4-1}`): without requiring
+/-- **Boundary Counterexample to Literal Lemma 7(ii)**: without requiring
 $\Omega$ to be open (or $p$ to lie in the relative interior of $\Omega$), `lemma7CounterexampleDom`
 is convex and unbounded, `lemma7CounterexampleFn` is $C^\infty$ and strictly convex on
 `lemma7CounterexampleDom` with critical point $p = (0, 0) \in \Omega$, yet along
@@ -435,15 +465,16 @@ theorem not_lemma_3_4_1_without_interior :
 
 end ConvexPreliminaries
 
-/-! ### 2. Hyperbolic Calabi Flow Vector Fields, Potentials, and Lemma 6 (`\label{L-3-1}`) -/
+/-! ### 2. Hyperbolic Calabi Flow Vector Fields, Potentials, and Lemma 6 -/
 
 section HyperbolicFlowSetup
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Hyperbolic combinatorial Calabi flow vector field in logarithmic coordinates
-$u \in \mathbb{R}_-^V$ (`\eqref{E-3-1}`):
+$u \in \mathbb{R}_-^V$ (Eq. (3.1)):
 $v_i^H(u) = \sum_{j \in V} (k_j - K_j^H(u)) \frac{\partial K_j^H}{\partial u_i}(u)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperCalabiFieldU (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (k u : V → ℝ) : V → ℝ :=
   fun i ↦ ∑ j : V, (k j - hyperIdealCurvatureU T Θ u j) * hyperIdealJacobian T Θ u j i
@@ -460,6 +491,7 @@ lemma hyperCalabiFieldU_apply (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
 
 /-- Partial derivative $\frac{\partial K_j^H}{\partial r_i}(r)$ of the hyperbolic curvature map
 in positive radius coordinates. -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperCurvaturePartialR (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (r : V → ℝ) (j i : V) : ℝ :=
   deriv (fun x ↦ hyperIdealCurvature T Θ (Function.update r i x) j) (r i)
@@ -470,9 +502,10 @@ lemma hyperCurvaturePartialR_def (T : TriangulatedSurface V) (Θ : Sym2 V → �
       deriv (fun x ↦ hyperIdealCurvature T Θ (Function.update r i x) j) (r i) := by rfl
 
 /-- Hyperbolic combinatorial Calabi flow vector field in positive radius coordinates
-$r \in \mathbb{R}_+^V$ (`\eqref{E-1-4}`):
+$r \in \mathbb{R}_+^V$ (Eq. (1.4)):
 $\frac{dr_i}{dt} = \sum_{j \in V} (k_j - K_j^H(r)) \frac{\partial K_j^H}{\partial r_i}(r)
 \sinh^2 r_i$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperCalabiFieldR (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (k r : V → ℝ) : V → ℝ :=
   fun i ↦ ∑ j : V,
@@ -532,8 +565,8 @@ theorem hyperCurvaturePartialR_eq {T : TriangulatedSurface V} {Θ : Sym2 V → �
       hyperIdealJacobian T Θ (hyperSurfaceUOfRadius r) j i / Real.sinh (r i) :=
   (hasDerivAt_hyperIdealCurvature_coord hΘ hr j i).deriv
 
-/-- Relation between the $r$-coordinate flow field `\eqref{E-1-4}` and the $u$-coordinate flow
-field `\eqref{E-3-1}`: $v_i^{H,r}(r) = \sinh(r_i)\, v_i^{H,u}(u(r))$. -/
+/-- Relation between the $r$-coordinate flow field Eq. (1.4) and the $u$-coordinate flow
+field Eq. (3.1): $v_i^{H,r}(r) = \sinh(r_i)\, v_i^{H,u}(u(r))$. -/
 theorem hyperCalabiFieldR_eq_mul_sinh {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
     (hΘ : IsIdealAngleCond T Θ) {k r : V → ℝ} (hr : r ∈ RadiusDom V) (i : V) :
     hyperCalabiFieldR T Θ k r i =
@@ -544,8 +577,8 @@ theorem hyperCalabiFieldR_eq_mul_sinh {T : TriangulatedSurface V} {Θ : Sym2 V �
   rw [hyperCurvaturePartialR_eq hΘ hr j i, hyperIdealCurvature_def]
   field_simp [hsi]
 
-/-- Pushforward of a global solution of the $r$-coordinate flow `\eqref{E-1-4}` to the
-$u$-coordinate flow `\eqref{E-3-1}`. -/
+/-- Pushforward of a global solution of the $r$-coordinate flow Eq. (1.4) to the
+$u$-coordinate flow Eq. (3.1). -/
 theorem hyperCalabiFieldU_sol_of_fieldR {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
     (hΘ : IsIdealAngleCond T Θ) {k r₀ : V → ℝ} {r : ℝ → V → ℝ}
     (hr_sol : IsGlobalForwardODESol (hyperCalabiFieldR T Θ k) (RadiusDom V) r₀ r) :
@@ -563,8 +596,8 @@ theorem hyperCalabiFieldU_sol_of_fieldR {T : TriangulatedSurface V} {Θ : Sym2 V
   rw [hyperCalabiFieldR_eq_mul_sinh hΘ (hmem t ht) i]
   field_simp [hsi]
 
-/-- Pushforward of a global solution of the $u$-coordinate flow `\eqref{E-3-1}` to the
-$r$-coordinate flow `\eqref{E-1-4}`. -/
+/-- Pushforward of a global solution of the $u$-coordinate flow Eq. (3.1) to the
+$r$-coordinate flow Eq. (1.4). -/
 theorem hyperCalabiFieldR_sol_of_fieldU {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
     (hΘ : IsIdealAngleCond T Θ) {k u₀ : V → ℝ} {u : ℝ → V → ℝ}
     (hu_sol : IsGlobalForwardODESol (hyperCalabiFieldU T Θ k) (hyperSurfaceUDom V) u₀ u) :
@@ -583,8 +616,8 @@ theorem hyperCalabiFieldR_sol_of_fieldU {T : TriangulatedSurface V} {Θ : Sym2 V
     hyperSurfaceUOfRadius_hyperSurfaceRadiusOfU (hmem t ht), hyperSurfaceRadiusOfU_apply]
   ring
 
-/-- Exact trajectory equivalence between the hyperbolic Calabi flow `\eqref{E-1-4}` in radius
-coordinates and `\eqref{E-3-1}` in logarithmic coordinates on $[0, \infty)$. -/
+/-- Exact trajectory equivalence between the hyperbolic Calabi flow Eq. (1.4) in radius
+coordinates and Eq. (3.1) in logarithmic coordinates on $[0, \infty)$. -/
 theorem isGlobalForwardODESol_hyperCalabiFieldR_iff {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
     (hΘ : IsIdealAngleCond T Θ) {k r₀ : V → ℝ} (hr₀ : r₀ ∈ RadiusDom V) {r : ℝ → V → ℝ}
     (hr_dom : ∀ t ∈ Ici (0 : ℝ), r t ∈ RadiusDom V) :
@@ -601,6 +634,7 @@ theorem isGlobalForwardODESol_hyperCalabiFieldR_iff {T : TriangulatedSurface V} 
 
 /-- Hyperbolic Calabi potential $\Psi(u) = \int_{u_0}^u \sum_{i \in V} (K_i^H - k_i)\,du_i$
 (Section 3.1). -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperCalabiPsi (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (k u₀ u : V → ℝ) : ℝ :=
   hyperCalabiPotential T (fun e ↦ Real.cos (Θ e)) k u₀ u
@@ -614,6 +648,7 @@ lemma hyperCalabiPsi_self (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ) (k u
   hyperCalabiPotential_self T (fun e ↦ Real.cos (Θ e)) k u₀
 
 /-- Hyperbolic Lyapunov function $\Lambda(u) = \Psi(u) - \Psi(u^*)$ (Section 3.1). -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperCalabiLambda (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (k u₀ u_star u : V → ℝ) : ℝ :=
   hyperCalabiPsi T Θ k u₀ u - hyperCalabiPsi T Θ k u₀ u_star
@@ -676,7 +711,7 @@ theorem hasFDerivAt_hyperCalabiLambda_zero {T : TriangulatedSurface V} {Θ : Sym
   ext h
   simp [hyperCurvatureForm_apply, ← hyperIdealCurvatureU_apply, hk_eq]
 
-/-- Explicit norm-coercivity form of **Lemma 6** (`\label{L-3-1}`): $\Lambda(u) \to +\infty$ as
+/-- Explicit norm-coercivity form of **Lemma 6**: $\Lambda(u) \to +\infty$ as
 $\|u\| \to +\infty$ in $\mathbb{R}_-^V$. -/
 theorem exists_norm_le_hyperCalabiLambda {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
     (hΘ : IsIdealAngleCond T Θ) {k u₀ u_star : V → ℝ} (hu₀ : u₀ ∈ hyperSurfaceUDom V)
@@ -688,7 +723,7 @@ theorem exists_norm_le_hyperCalabiLambda {T : TriangulatedSurface V} {Θ : Sym2 
     (strictConvexOn_hyperCalabiLambda hΘ k u_star hu₀) hu_star
     (hasFDerivAt_hyperCalabiLambda_zero hΘ hu₀ hu_star hk_eq) M
 
-/-- **Lemma 6** (`\label{L-3-1}`): in hyperbolic background geometry,
+/-- **Lemma 6**: in hyperbolic background geometry,
 $\lim_{\|u\| \to +\infty,\, u \in \mathbb{R}_-^V} \Lambda(u) = +\infty$. -/
 theorem tendsto_hyperCalabiLambda_atTop {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
     (hΘ : IsIdealAngleCond T Θ) {k u₀ u_star : V → ℝ} (hu₀ : u₀ ∈ hyperSurfaceUDom V)
@@ -719,7 +754,7 @@ theorem locallyLipschitzOn_hyperCalabiFieldU {T : TriangulatedSurface V} {Θ : S
 
 end HyperbolicFlowSetup
 
-/-! ### 3. Long-Time Existence of Hyperbolic Calabi Flow (Theorem 2, `\label{0703}`) -/
+/-! ### 3. Long-Time Existence of Hyperbolic Calabi Flow (Theorem 2) -/
 
 section HyperbolicLongTimeExistence
 
@@ -865,8 +900,8 @@ private lemma local_sol_upper_barrier {T : TriangulatedSurface V} {Θ : Sym2 V �
         (sub_nonpos.mpr hs.2.le))
   linarith
 
-/-- **Theorem 2** (`\label{0703}`): for any hyperbolic attainable curvature vector $\overline{K}$
-and initial vector $u_0 \in \mathbb{R}_-^V$, the hyperbolic Calabi flow `\eqref{E-3-1}` has a
+/-- **Theorem 2**: for any hyperbolic attainable curvature vector $\overline{K}$
+and initial vector $u_0 \in \mathbb{R}_-^V$, the hyperbolic Calabi flow Eq. (3.1) has a
 unique global forward solution $u : [0, \infty) \to \mathbb{R}_-^V$ which stays in a compact box
 $[a_{\mathrm{low}}, B_{\mathrm{up}}]^V \subset \mathbb{R}_-^V$. -/
 theorem hyperCalabiFlowU_global_existence {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
@@ -954,7 +989,7 @@ theorem hyperCalabiFlowU_global_existence {T : TriangulatedSurface V} {Θ : Sym2
 
 end HyperbolicLongTimeExistence
 
-/-! ### 4. Exponential Convergence (Theorem 3, `\label{19}`, & Hyperbolic Theorem 1) -/
+/-! ### 4. Exponential Convergence (Theorem 3 & Hyperbolic Theorem 1) -/
 
 section HyperbolicConvergence
 
@@ -962,6 +997,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Hyperbolic combinatorial Calabi energy $C^H(u) = \sum_{i \in V} (K_i^H(u) - k_i)^2$
 (Section 3.3). -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperCalabiEnergy (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (k u : V → ℝ) : ℝ :=
   ∑ i : V, (hyperIdealCurvatureU T Θ u i - k i) ^ 2
@@ -1154,8 +1190,8 @@ private lemma abs_hyperRadiusOfU_sub_le {B_up a b : ℝ} (hB : B_up < 0)
     exact hstep hba ha
 
 open scoped Matrix.Norms.Elementwise in
-/-- **Theorem 3** (`\label{19}`): if $\overline{K} = k$ is hyperbolic attainable, then for every
-initial vector $u_0 \in \mathbb{R}_-^V$, the hyperbolic Calabi flow `\eqref{E-3-1}` exists for all
+/-- **Theorem 3**: if $\overline{K} = k$ is hyperbolic attainable, then for every
+initial vector $u_0 \in \mathbb{R}_-^V$, the hyperbolic Calabi flow Eq. (3.1) exists for all
 $t \ge 0$, is unique, and converges exponentially fast to the unique $u^* \in \mathbb{R}_-^V$ (and
 its radius vector $r(t) = r(u(t))$ converges exponentially fast to the unique $r^* = r(u^*) \in
 \mathbb{R}_+^V$ producing a hyperbolic ideal circle pattern metric with curvature $k$). -/
@@ -1328,9 +1364,9 @@ theorem hyperCalabiFlowU_exp_convergence {T : TriangulatedSurface V} {Θ : Sym2 
       _ = (L_r * (A / μ)) * Real.exp (-μ * t) := by ring
       _ ≤ C_exp * Real.exp (-μ * t) := mul_le_mul_of_nonneg_right hleC (Real.exp_pos _).le
 
-/-- **Theorem 1 (Hyperbolic Background Geometry)** (`\label{T-1-2}`, flow `\eqref{E-1-4}`): under
+/-- **Theorem 1 (Hyperbolic Background Geometry)** (flow Eq. (1.4)): under
 condition $\mathbf{(C1)}$, if $\overline{K} = k$ is hyperbolic attainable, then for every initial
-radius vector $r_0 \in \mathbb{R}_+^V$, the hyperbolic combinatorial Calabi flow `\eqref{E-1-4}` has
+radius vector $r_0 \in \mathbb{R}_+^V$, the hyperbolic combinatorial Calabi flow Eq. (1.4) has
 a unique global forward solution $r : [0, \infty) \to \mathbb{R}_+^V$, which converges exponentially
 fast to the unique radius vector $r^* \in \mathbb{R}_+^V$ producing a hyperbolic ideal circle
 pattern metric with discrete curvatures $k$. -/

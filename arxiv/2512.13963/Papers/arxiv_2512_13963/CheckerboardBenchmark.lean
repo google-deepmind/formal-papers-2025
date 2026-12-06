@@ -13,6 +13,8 @@ See README.md.
 
 public import Papers.arxiv_2512_13963.OmmiInterpolation
 
+import Mathlib.Tactic.Linter.Style
+
 /-!
 # Two-Group 2-D Checkerboard Model & End-to-End OMMI-POD Instantiation (Sections 3–4)
 
@@ -79,7 +81,12 @@ of freedom, and end-to-end OMMI-POD pipeline instantiation from Sections 3–4 o
 - `Papers.arxiv_2512_13963.checkerboardTwoCellEqs`,
   `Papers.arxiv_2512_13963.checkerboardTwoCellEqs_contractive`,
   `Papers.arxiv_2512_13963.checkerboardTwoCellEqs_miPodSweepFamily`,
-  `Papers.arxiv_2512_13963.checkerboardEndToEndWitness`.
+  `Papers.arxiv_2512_13963.checkerboardSnDgEquiv`,
+  `Papers.arxiv_2512_13963.checkerboardSnDgEqs`,
+  `Papers.arxiv_2512_13963.checkerboardSnDgEqs_dgSweep_miPodSweepFamily`,
+  `Papers.arxiv_2512_13963.checkerboardEndToEndWitness_withScheme`,
+  `Papers.arxiv_2512_13963.checkerboardEndToEndWitness`,
+  `Papers.arxiv_2512_13963.checkerboardEndToEndWitness_riemannian`.
 
 ## Source correspondence
 
@@ -95,18 +102,22 @@ of freedom, and end-to-end OMMI-POD pipeline instantiation from Sections 3–4 o
     rank $r = 5$ (`main.tex:139`): `Papers.arxiv_2512_13963.checkerboardAngularUnknowns`,
     `Papers.arxiv_2512_13963.checkerboardAngularUnknowns_eq`,
     `Papers.arxiv_2512_13963.checkerboardPodRank`.
-  - Multi-cell, multi-angle, two-group discrete-ordinates model & rank-reduced end-to-end OMMI-POD
-    pipeline verification: `Papers.arxiv_2512_13963.checkerboardTwoCellEqs`,
+  - Multi-cell, multi-angle, two-group discrete-ordinates model, $S_N$ / DG block sweep
+    (`dgSweep`), & scheme-parametric end-to-end OMMI-POD verification:
+    `Papers.arxiv_2512_13963.checkerboardTwoCellEqs`,
     `Papers.arxiv_2512_13963.checkerboardTwoCellEqs_contractive`,
     `Papers.arxiv_2512_13963.checkerboardTwoCellEqs_miPodSweepFamily`,
-    `Papers.arxiv_2512_13963.checkerboardEndToEndWitness`.
+    `Papers.arxiv_2512_13963.checkerboardSnDgEqs_dgSweep_miPodSweepFamily`,
+    `Papers.arxiv_2512_13963.checkerboardEndToEndWitness_withScheme`,
+    `Papers.arxiv_2512_13963.checkerboardEndToEndWitness`,
+    `Papers.arxiv_2512_13963.checkerboardEndToEndWitness_riemannian`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_13963
 
@@ -120,6 +131,7 @@ section CheckerboardModel
 /-- Two-dimensional parameter box $\Theta = [7.5, 12.5] \times [0.5, 1.0] \subset \mathbb{R}^2$
 parameterized by $\theta_1$ (absorber total cross section) and $\theta_2$ (scatterer
 down-scattering ratio). -/
+@[nolint defsWithUnderscore]
 def checkerboardParamSet : Set (EuclideanSpace ℝ (Fin 2)) :=
   {θ : EuclideanSpace ℝ (Fin 2) |
     θ.ofLp 0 ∈ Set.Icc (7.5 : ℝ) 12.5 ∧ θ.ofLp 1 ∈ Set.Icc (0.5 : ℝ) 1.0}
@@ -147,7 +159,11 @@ structure CheckerboardConfig where
   /-- Domain bound $0.5 \le \theta_2 \le 1.0$. -/
   theta2_mem : theta2 ∈ Set.Icc (0.5 : ℝ) 1.0
 
+attribute [nolint defsWithUnderscore]
+  CheckerboardConfig.theta1 CheckerboardConfig.theta2
+
 /-- Parameter vector $\theta = (\theta_1, \theta_2) \in \mathbb{R}^2$ of a `CheckerboardConfig`. -/
+@[nolint defsWithUnderscore]
 noncomputable def CheckerboardConfig.toParam (cfg : CheckerboardConfig) :
     EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![cfg.theta1, cfg.theta2]
@@ -172,6 +188,7 @@ theorem CheckerboardConfig.theta2_pos (cfg : CheckerboardConfig) : 0 < cfg.theta
 
 /-- Clamp an arbitrary parameter vector $\theta \in \mathbb{R}^2$ onto `CheckerboardConfig`, acting
 as the identity on `checkerboardParamSet`. -/
+@[nolint defsWithUnderscore]
 def CheckerboardConfig.ofVec (θ : EuclideanSpace ℝ (Fin 2)) : CheckerboardConfig where
   theta1 := max 7.5 (min 12.5 (θ.ofLp 0))
   theta2 := max 0.5 (min 1.0 (θ.ofLp 1))
@@ -190,6 +207,7 @@ theorem CheckerboardConfig.ofVec_toParam (cfg : CheckerboardConfig) :
 /-- Background scatterer group-to-group scattering matrix
 $$S(\theta_2) = \begin{pmatrix} 1 - \theta_2 & 0 \\ \theta_2 & 1 \end{pmatrix}$$
 acting on two energy groups `(Fin 2)`, where entry `(g', g)` is $\sigma_{s, g \to g'}$. -/
+@[nolint defsWithUnderscore]
 def checkerboardScatterMatrix (θ₂ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun g' g ↦
     if g' = 0 ∧ g = 0 then 1 - θ₂
@@ -202,7 +220,7 @@ theorem checkerboardScatterMatrix_def (θ₂ : ℝ) :
       if g' = 0 ∧ g = 0 then 1 - θ₂
       else if g' = 1 ∧ g = 0 then θ₂
       else if g' = 1 ∧ g = 1 then 1
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Zero upscattering ($\sigma_{s, 1 \to 0} = 0$) in `checkerboardScatterMatrix`. -/
 @[simp, grind =]
@@ -233,6 +251,7 @@ theorem checkerboardScatterMatrix_colSum (θ₂ : ℝ) (g : Fin 2) :
 
 /-- Absorber occlusion total cross section in group $g \in \mathrm{Fin}\ 2$: $\sigma_t = \theta_1$
 (independent of energy group) with zero scattering cross section. -/
+@[nolint defsWithUnderscore]
 def absorberTotalXS (cfg : CheckerboardConfig) (_g : Fin 2) : ℝ := cfg.theta1
 
 /-- Positivity of the absorber total cross section in each energy group. -/
@@ -246,15 +265,19 @@ end CheckerboardModel
 section DiscretizationScale
 
 /-- Number of discrete angular directions $N_\Omega = 1{,}024$. -/
+@[nolint defsWithUnderscore]
 def checkerboardNumAngles : ℕ := 1024
 
 /-- Number of spatial Discontinuous Galerkin degrees of freedom $N_x = 19{,}600$. -/
+@[nolint defsWithUnderscore]
 def checkerboardSpatialDofs : ℕ := 19600
 
 /-- Number of energy groups $G = 2$. -/
+@[nolint defsWithUnderscore]
 def checkerboardNumGroups : ℕ := 2
 
 /-- Total full-order angular flux unknowns $N_\Omega \times N_x \times G$. -/
+@[nolint defsWithUnderscore]
 def checkerboardAngularUnknowns : ℕ :=
   checkerboardNumAngles * checkerboardSpatialDofs * checkerboardNumGroups
 
@@ -266,6 +289,7 @@ theorem checkerboardAngularUnknowns_eq :
     checkerboardNumGroups]
 
 /-- POD truncation rank $r = 5$ used for the checkerboard reduced model. -/
+@[nolint defsWithUnderscore]
 def checkerboardPodRank : ℕ := 5
 
 end DiscretizationScale
@@ -289,6 +313,7 @@ cross-energy-group entries!
 -/
 
 /-- Streaming rate $\tau_a > 0$ of discrete angle $a \in \{0, 1\}$ (`τ_0 = 2`, `τ_1 = 3`). -/
+@[nolint defsWithUnderscore]
 def checkerboardAngleRate (p : Fin 8) : ℝ :=
   if p.1 % 2 = 0 then 2 else 3
 
@@ -300,6 +325,7 @@ $L(\theta_1) \in \mathbb{R}^{8 \times 8}$:
 - Off-diagonal downwind streaming entry `(p, j)` equals $-\tau_a$ strictly when `p = j + 4`
   (transporting from cell `0` to cell `1` within the **same** discrete angle and energy group),
   and `0` otherwise. -/
+@[nolint defsWithUnderscore]
 def checkerboardLossMatrix (θ₁ : ℝ) : Matrix (Fin 8) (Fin 8) ℝ :=
   Matrix.of fun p j ↦
     if p = j then
@@ -344,12 +370,14 @@ theorem checkerboardLossMatrix_diag_ne_zero (cfg : CheckerboardConfig) (p : Fin 
 
 /-- Discrete-to-moment angular quadrature operator $D \in \mathbb{R}^{4 \times 8}$ averaging the
 two discrete angles (`weight = 1 / 2`) in each `(cell, group)` slot `q = 2 * c + g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def checkerboardDiscreteToMoment : Matrix (Fin 4) (Fin 8) ℝ :=
   Matrix.of fun q p ↦
     if q.1 = 2 * (p.1 / 4) + (p.1 % 4) / 2 then (1 / 2 : ℝ) else 0
 
 /-- Moment-to-discrete isotropic broadcast operator $M \in \mathbb{R}^{8 \times 4}$ evaluating
 each `(cell, group)` scalar moment identically along both discrete angles. -/
+@[nolint defsWithUnderscore]
 def checkerboardMomentToDiscrete : Matrix (Fin 8) (Fin 4) ℝ :=
   Matrix.of fun p q ↦
     if q.1 = 2 * (p.1 / 4) + (p.1 % 4) / 2 then 1 else 0
@@ -357,6 +385,7 @@ def checkerboardMomentToDiscrete : Matrix (Fin 8) (Fin 4) ℝ :=
 /-- Spatial-block-diagonal two-group scattering operator $S(\theta_2) \in \mathbb{R}^{4 \times 4}$:
 - Cell `0` (`q < 2`, pure scatterer) carries `checkerboardScatterMatrix θ₂`.
 - Cell `1` (`2 ≤ q`, pure absorber occlusion) has identically zero scattering (`σ_s = 0`). -/
+@[nolint defsWithUnderscore]
 def checkerboardCellScatterOp (θ₂ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun q q' ↦
     if h : q.1 < 2 ∧ q'.1 < 2 then
@@ -364,11 +393,13 @@ def checkerboardCellScatterOp (θ₂ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
     else 0
 
 /-- External fast-group source in upstream scatterer cell `0` (`g = 0, c = 0`, i.e., `p < 2`). -/
+@[nolint defsWithUnderscore]
 noncomputable def checkerboardExternalSource : EuclideanSpace ℝ (Fin 8) :=
   WithLp.toLp 2 fun p ↦ if p.1 < 2 then (1 : ℝ) else 0
 
 /-- Physically faithful two-cell, two-angle, two-group discrete-ordinates checkerboard transport
 system (`α = Fin 8`, `μ = Fin 4`, `card α ≠ card μ`) parameterized by `cfg : CheckerboardConfig`. -/
+@[nolint defsWithUnderscore]
 noncomputable def checkerboardTwoCellEqs (cfg : CheckerboardConfig) :
     DiscreteTransportEqs (Fin 8) (Fin 4) where
   lossOp := checkerboardLossMatrix cfg.theta1
@@ -554,24 +585,173 @@ theorem checkerboardTwoCellEqs_miPodSweepFamily {r : ℕ} (cfg : CheckerboardCon
     (checkerboardLossMatrix_isLowerTriangular cfg.theta1)
     (checkerboardLossMatrix_diag_ne_zero cfg) U
 
-/-- **Joint intended-domain end-to-end witness for the complete OMMI-POD pipeline**:
-On the two-cell, two-angle, two-group checkerboard model (`α = Fin 8`, `μ = Fin 4`) over
-$\Theta = [7.5, 12.5] \times [0.5, 1.0]$:
-1. Instantiates two distinct training configurations `cfg₀ = (8, 0.5)` and `cfg₁ = (12, 1.0)` plus
-   an out-of-sample test configuration `cfgStar = (10, 0.75)` in `checkerboardParamSet`.
-2. Generates exact full-order scalar-flux snapshots `snaps k = A(θ_k)⁻¹ b(θ_k) ∈ ℝ⁴` solving the
-   coupled 8-DOF angular / 4-DOF moment transport system (`∃ ψ, SolvesDiscreteSystem ψ (snaps k)`),
-   with `snaps 0 ≠ 0`.
-3. Extracts the **strictly rank-reduced** (`r = 1 < 4`) left-singular POD basis
-   `U₁ = podBasisMatrix (ReducedOrder.snapshotMatrix snaps) 1 hr : Matrix (Fin 4) (Fin 1) ℝ`,
-   verifying `U₁.IsOrthonormalCols` and the exact POD residual identity
-   `sum_norm_podBasis_proj_sub_sq`.
-4. Constructs the offline Petrov–Galerkin library `lib = buildTransportPgLibrary params sys U₁`
-   (assembled at each parameter via `1 + 1 = 2` matrix-free `forwardSweep` calls in
-   `miPodSweepFamily`), proving `(lib.matrices k).PosDef`, `(rbfGramMatrix K params).PosDef`,
-   exact nodal reproduction at `params 0, params 1`, and strict `PosDef` + unique online
-   solvability `ommiOnlineSolve_spec` at out-of-sample `cfgStar.toParam`. -/
-theorem checkerboardEndToEndWitness :
+/-- Explicit bijection `(a, g, c, _) ↔ 4 * c + 2 * g + a` between the structured $S_2$ /
+2-group / 2-cell / 1-DOF DG index space `SnDgIdx 2 2 2 1` and `Fin 8`. -/
+@[nolint defsWithUnderscore]
+def checkerboardSnDgEquiv : SnDgIdx 2 2 2 1 ≃ Fin 8 where
+  toFun p := ⟨4 * p.2.2.1.1 + 2 * p.2.1.1 + p.1.1, by omega⟩
+  invFun p :=
+    (⟨p.1 % 2, Nat.mod_lt _ (by decide)⟩,
+     ⟨(p.1 % 4) / 2, by omega⟩,
+     ⟨p.1 / 4, by omega⟩,
+     0)
+  left_inv p := by
+    rcases p with ⟨a, g, c, l⟩
+    fin_cases a <;> fin_cases g <;> fin_cases c <;> fin_cases l <;> rfl
+  right_inv p := by fin_cases p <;> rfl
+
+/-- The structured `SnDgIdx 2 2 2 1` view of `checkerboardLossMatrix θ₁` is an
+`IsDgBlockSweepOp (fun _ ↦ Equiv.refl _)` operator for any `cfg : CheckerboardConfig`. -/
+theorem checkerboardSnDgLossMatrix_isDgBlockSweepOp (cfg : CheckerboardConfig) :
+    IsDgBlockSweepOp (fun _ : Fin 2 ↦ Equiv.refl (Fin 2))
+      ((checkerboardLossMatrix cfg.theta1).submatrix
+        checkerboardSnDgEquiv checkerboardSnDgEquiv) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro a a' g g' c c' p p' hne
+    have hfin : (checkerboardSnDgEquiv (a, g, c, p)).1 ≠
+        (checkerboardSnDgEquiv (a', g', c', p')).1 := by
+      simp only [checkerboardSnDgEquiv, Equiv.coe_fn_mk]
+      rcases hne with h | h <;> intro heq <;> apply h <;> ext <;> omega
+    have h4 : (checkerboardSnDgEquiv (a, g, c, p)).1 ≠
+        (checkerboardSnDgEquiv (a', g', c', p')).1 + 4 := by
+      simp only [checkerboardSnDgEquiv, Equiv.coe_fn_mk]
+      rcases hne with h | h <;> intro heq <;> apply h <;> ext <;> omega
+    simp [Matrix.submatrix_apply, checkerboardLossMatrix, Fin.ext_iff, hfin, h4]
+  · intro a g s s' p p' hs
+    have hlt : checkerboardSnDgEquiv (a, g, s, p) < checkerboardSnDgEquiv (a, g, s', p') := by
+      simp only [checkerboardSnDgEquiv, Equiv.coe_fn_mk, Fin.lt_def]
+      omega
+    have hne : checkerboardSnDgEquiv (a, g, s, p) ≠ checkerboardSnDgEquiv (a, g, s', p') :=
+      ne_of_lt hlt
+    have h4 : (checkerboardSnDgEquiv (a, g, s, p)).1 ≠
+        (checkerboardSnDgEquiv (a, g, s', p')).1 + 4 := by
+      simp only [checkerboardSnDgEquiv, Equiv.coe_fn_mk]
+      omega
+    simp [Matrix.submatrix_apply, checkerboardLossMatrix, hne, h4]
+  · intro a g c
+    let blk : Matrix (Fin 1) (Fin 1) ℝ := dgCellBlock
+      ((checkerboardLossMatrix cfg.theta1).submatrix
+        checkerboardSnDgEquiv checkerboardSnDgEquiv) a g c
+    have hdiag : blk 0 0 ≠ 0 := by
+      change (checkerboardLossMatrix cfg.theta1) (checkerboardSnDgEquiv (a, g, c, 0))
+        (checkerboardSnDgEquiv (a, g, c, 0)) ≠ 0
+      exact checkerboardLossMatrix_diag_ne_zero cfg _
+    exact isUnit_of_isLowerTriangular_pos_diag blk
+      (fun i j hij ↦ by fin_cases i; fin_cases j; simp at hij)
+      (fun i ↦ by fin_cases i; exact hdiag)
+
+/-- Structured `SnDgIdx 2 2 2 1` presentation of `checkerboardTwoCellEqs cfg` reindexing the
+8 angular-group-cell DOFs via `checkerboardSnDgEquiv`. -/
+@[nolint defsWithUnderscore]
+noncomputable def checkerboardSnDgEqs (cfg : CheckerboardConfig) :
+    DiscreteTransportEqs (SnDgIdx 2 2 2 1) (Fin 4) where
+  lossOp := (checkerboardLossMatrix cfg.theta1).submatrix
+    checkerboardSnDgEquiv checkerboardSnDgEquiv
+  momentToDiscrete := (checkerboardTwoCellEqs cfg).momentToDiscrete.submatrix
+    checkerboardSnDgEquiv id
+  scatterOp := (checkerboardTwoCellEqs cfg).scatterOp
+  discreteToMoment := (checkerboardTwoCellEqs cfg).discreteToMoment.submatrix
+    id checkerboardSnDgEquiv
+  externalSource := WithLp.toLp 2 fun idx ↦
+    (checkerboardTwoCellEqs cfg).externalSource.ofLp (checkerboardSnDgEquiv idx)
+  lossOp_isUnit :=
+    isUnit_of_isDgBlockSweepOp (checkerboardSnDgLossMatrix_isDgBlockSweepOp cfg)
+
+private lemma checkerboardSnDgEqs_inv_submatrix (cfg : CheckerboardConfig) :
+    (checkerboardSnDgEqs cfg).lossOp⁻¹ =
+      (checkerboardTwoCellEqs cfg).lossOp⁻¹.submatrix
+        checkerboardSnDgEquiv checkerboardSnDgEquiv := by
+  refine Matrix.inv_eq_right_inv ?_
+  ext p q
+  change ∑ k : SnDgIdx 2 2 2 1,
+      (checkerboardTwoCellEqs cfg).lossOp (checkerboardSnDgEquiv p) (checkerboardSnDgEquiv k) *
+        (checkerboardTwoCellEqs cfg).lossOp⁻¹ (checkerboardSnDgEquiv k) (checkerboardSnDgEquiv q) =
+    (1 : Matrix (SnDgIdx 2 2 2 1) (SnDgIdx 2 2 2 1) ℝ) p q
+  rw [Equiv.sum_comp checkerboardSnDgEquiv fun k ↦
+    (checkerboardTwoCellEqs cfg).lossOp (checkerboardSnDgEquiv p) k *
+      (checkerboardTwoCellEqs cfg).lossOp⁻¹ k (checkerboardSnDgEquiv q)]
+  have hdet : IsUnit (checkerboardTwoCellEqs cfg).lossOp.det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp (checkerboardTwoCellEqs cfg).lossOp_isUnit
+  have hmul := congrFun (congrFun (Matrix.mul_nonsing_inv _ hdet)
+    (checkerboardSnDgEquiv p)) (checkerboardSnDgEquiv q)
+  simpa [Matrix.mul_apply, Matrix.one_apply, checkerboardSnDgEquiv.apply_eq_iff_eq] using hmul
+
+/-- Reindexing via `checkerboardSnDgEquiv` preserves the eliminated matrix $A(\theta)$ and
+eliminated RHS $b(\theta)$ identically. -/
+theorem checkerboardSnDgEqs_eliminatedMatrix_and_rhs (cfg : CheckerboardConfig) :
+    (checkerboardSnDgEqs cfg).eliminatedMatrix = (checkerboardTwoCellEqs cfg).eliminatedMatrix ∧
+      (checkerboardSnDgEqs cfg).eliminatedRhs = (checkerboardTwoCellEqs cfg).eliminatedRhs := by
+  have hdm : (checkerboardSnDgEqs cfg).discreteToMoment * (checkerboardSnDgEqs cfg).lossOp⁻¹ =
+      ((checkerboardTwoCellEqs cfg).discreteToMoment *
+        (checkerboardTwoCellEqs cfg).lossOp⁻¹).submatrix id checkerboardSnDgEquiv := by
+    ext q idx
+    rw [checkerboardSnDgEqs_inv_submatrix]
+    simp only [Matrix.mul_apply, Matrix.submatrix_apply, checkerboardSnDgEqs, id_eq]
+    exact Equiv.sum_comp checkerboardSnDgEquiv fun k ↦
+      (checkerboardTwoCellEqs cfg).discreteToMoment q k *
+        (checkerboardTwoCellEqs cfg).lossOp⁻¹ k (checkerboardSnDgEquiv idx)
+  constructor
+  · ext i j
+    rw [DiscreteTransportEqs.eliminatedMatrix_eq_one_sub,
+      DiscreteTransportEqs.eliminatedMatrix_eq_one_sub,
+      DiscreteTransportEqs.scatteringIterationOp_def,
+      DiscreteTransportEqs.scatteringIterationOp_def]
+    simp only [Matrix.sub_apply, Matrix.one_apply]
+    congr 1
+    have hms : (((checkerboardTwoCellEqs cfg).discreteToMoment *
+        (checkerboardTwoCellEqs cfg).lossOp⁻¹).submatrix id checkerboardSnDgEquiv *
+          (checkerboardSnDgEqs cfg).momentToDiscrete) =
+        (checkerboardTwoCellEqs cfg).discreteToMoment *
+          (checkerboardTwoCellEqs cfg).lossOp⁻¹ *
+          (checkerboardTwoCellEqs cfg).momentToDiscrete := by
+      ext q m
+      simp only [Matrix.mul_apply, Matrix.submatrix_apply, checkerboardSnDgEqs, id_eq]
+      exact Equiv.sum_comp checkerboardSnDgEquiv fun k ↦
+        ((checkerboardTwoCellEqs cfg).discreteToMoment *
+            (checkerboardTwoCellEqs cfg).lossOp⁻¹) q k *
+          (checkerboardTwoCellEqs cfg).momentToDiscrete k m
+    rw [hdm, hms]; rfl
+  · apply WithLp.ofLp_injective 2
+    rw [DiscreteTransportEqs.eliminatedRhs_def, DiscreteTransportEqs.eliminatedRhs_def]
+    ext i
+    change (((checkerboardSnDgEqs cfg).discreteToMoment * (checkerboardSnDgEqs cfg).lossOp⁻¹) *ᵥ
+        (checkerboardSnDgEqs cfg).externalSource.ofLp) i =
+      (((checkerboardTwoCellEqs cfg).discreteToMoment *
+        (checkerboardTwoCellEqs cfg).lossOp⁻¹) *ᵥ
+        (checkerboardTwoCellEqs cfg).externalSource.ofLp) i
+    rw [hdm]
+    simp only [Matrix.mulVec, dotProduct, Matrix.submatrix_apply, checkerboardSnDgEqs, id_eq]
+    exact Equiv.sum_comp checkerboardSnDgEquiv fun k ↦
+      ((checkerboardTwoCellEqs cfg).discreteToMoment *
+          (checkerboardTwoCellEqs cfg).lossOp⁻¹) i k *
+        (checkerboardTwoCellEqs cfg).externalSource.ofLp k
+
+/-- $S_N$ / multigroup / DG block-sweep assembly (`dgSweep`) of $A_r$ and $b_r$ on
+`checkerboardSnDgEqs cfg` (matching `checkerboardTwoCellEqs cfg` identically). -/
+theorem checkerboardSnDgEqs_dgSweep_miPodSweepFamily {r : ℕ} (cfg : CheckerboardConfig)
+    (U : Matrix (Fin 4) (Fin r) ℝ) :
+    let sys := checkerboardSnDgEqs cfg
+    let sweep := dgSweep (fun _ : Fin 2 ↦ Equiv.refl (Fin 2)) sys.lossOp
+    let wCol : Fin r → EuclideanSpace ℝ (Fin 4) := fun j ↦
+      (WithLp.toLp 2 fun k ↦ U k j) -
+        sys.discreteToMoment.toEuclideanLin (miPodSweepFamilyWith sys sweep U j.succ)
+    let bVec : EuclideanSpace ℝ (Fin 4) :=
+      sys.discreteToMoment.toEuclideanLin (miPodSweepFamilyWith sys sweep U 0)
+    (∀ i j : Fin r, pgReducedMatrix (checkerboardTwoCellEqs cfg).eliminatedMatrix U i j =
+        ⟪wCol i, wCol j⟫_ℝ) ∧
+      (∀ i : Fin r, (pgReducedRhs (checkerboardTwoCellEqs cfg).eliminatedMatrix U
+          (checkerboardTwoCellEqs cfg).eliminatedRhs).ofLp i = ⟪wCol i, bVec⟫_ℝ) := by
+  have heq := checkerboardSnDgEqs_eliminatedMatrix_and_rhs cfg
+  simpa [heq.1, heq.2] using pgReducedMatrix_and_rhs_of_dgSweep
+    (fun _ : Fin 2 ↦ Equiv.refl (Fin 2)) (checkerboardSnDgEqs cfg)
+    (checkerboardSnDgLossMatrix_isDgBlockSweepOp cfg) U
+
+/-- **Scheme-parametric joint intended-domain end-to-end witness for the OMMI-POD pipeline**:
+Holds for **any** SPD-preserving, nodally-exact matrix-manifold interpolation operator
+`scheme : SpdManifoldScheme 1` (`logEuclideanScheme`, `riemannianSpdScheme Aref`, etc.) on the
+two-cell, two-angle, two-group checkerboard model (`α = Fin 8`, `μ = Fin 4`) over
+$\Theta = [7.5, 12.5] \times [0.5, 1.0]$. -/
+theorem checkerboardEndToEndWitness_withScheme (scheme : SpdManifoldScheme 1) :
     let cfg₀ : CheckerboardConfig := ⟨8, 0.5, by norm_num, by norm_num⟩
     let cfg₁ : CheckerboardConfig := ⟨12, 1.0, by norm_num, by norm_num⟩
     let cfgStar : CheckerboardConfig := ⟨10, 0.75, by norm_num, by norm_num⟩
@@ -608,11 +788,12 @@ theorem checkerboardEndToEndWitness :
         (∀ i : Fin 1, (lib.rhss k).ofLp i = ⟪wCol k i, bVec k⟫_ℝ)) ∧
       (∀ k : Fin 2, (lib.matrices k).PosDef) ∧
       (rbfGramMatrix K params).PosDef ∧
-      (∀ k : Fin 2, ommiMatrixInterp K lib (params k) = lib.matrices k ∧
+      (∀ k : Fin 2, ommiMatrixInterpWith scheme K lib (params k) = lib.matrices k ∧
         ommiRhsInterp K lib (params k) = lib.rhss k) ∧
-      (ommiMatrixInterp K lib cfgStar.toParam).PosDef ∧
-      (ommiMatrixInterp K lib cfgStar.toParam).toEuclideanLin
-        (ommiOnlineSolve K lib cfgStar.toParam) = ommiRhsInterp K lib cfgStar.toParam := by
+      (ommiMatrixInterpWith scheme K lib cfgStar.toParam).PosDef ∧
+      (ommiMatrixInterpWith scheme K lib cfgStar.toParam).toEuclideanLin
+        (ommiOnlineSolveWith scheme K lib cfgStar.toParam) =
+        ommiRhsInterp K lib cfgStar.toParam := by
   intro cfg₀ cfg₁ cfgStar params sys snaps X hr U₁ lib K wCol bVec
   have hinj : Function.Injective params := by
     intro a b hab
@@ -672,14 +853,108 @@ theorem checkerboardEndToEndWitness :
   have hG : (rbfGramMatrix K params).PosDef :=
     rbfGramMatrix_posDef (RadialBasis.isStrictlyPosDefKernel_gaussianKernel (t := 1) one_pos)
       hinj
-  have hnodes : ∀ k : Fin 2, ommiMatrixInterp K lib (params k) = lib.matrices k ∧
-      ommiRhsInterp K lib (params k) = lib.rhss k :=
-    fun k ↦ ⟨ommiMatrixInterp_apply_node K lib hG k (hlib_pd k),
-      ommiRhsInterp_apply_node K lib hG k⟩
+  have hGlib : (rbfGramMatrix K lib.params).PosDef := by
+    simpa [lib, buildTransportPgLibrary_def] using hG
+  have hnodes : ∀ k : Fin 2, ommiMatrixInterpWith scheme K lib (params k) = lib.matrices k ∧
+      ommiRhsInterp K lib (params k) = lib.rhss k := fun k ↦ by
+    have hk : lib.params k = params k := by simp [lib, buildTransportPgLibrary_def]
+    refine ⟨?_, ?_⟩
+    · simpa [hk] using ommiMatrixInterpWith_apply_node scheme K lib hGlib k (hlib_pd k)
+    · simpa [hk] using ommiRhsInterp_apply_node K lib hGlib k
   exact ⟨cfg₀.toParam_mem, cfg₁.toParam_mem, cfgStar.toParam_mem, hinj, hsol, hsnap0_ne, hU₁,
     hpod_res, hsweep, hlib_pd, hG, hnodes,
-    ommiMatrixInterp_posDef hlib_pd cfgStar.toParam,
-    (ommiOnlineSolve_spec hlib_pd cfgStar.toParam).1⟩
+    ommiMatrixInterpWith_posDef scheme hlib_pd cfgStar.toParam,
+    (ommiOnlineSolveWith_spec scheme hlib_pd cfgStar.toParam).1⟩
+
+/-- **Joint intended-domain end-to-end witness for the complete OMMI-POD pipeline**
+(`logEuclideanScheme 1` specialization). -/
+theorem checkerboardEndToEndWitness :
+    let cfg₀ : CheckerboardConfig := ⟨8, 0.5, by norm_num, by norm_num⟩
+    let cfg₁ : CheckerboardConfig := ⟨12, 1.0, by norm_num, by norm_num⟩
+    let cfgStar : CheckerboardConfig := ⟨10, 0.75, by norm_num, by norm_num⟩
+    let params : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+      fun k ↦ if k = 0 then cfg₀.toParam else cfg₁.toParam
+    let sys : EuclideanSpace ℝ (Fin 2) → DiscreteTransportEqs (Fin 8) (Fin 4) :=
+      fun θ ↦ checkerboardTwoCellEqs (CheckerboardConfig.ofVec θ)
+    let snaps : Fin 2 → EuclideanSpace ℝ (Fin 4) :=
+      fun k ↦ (sys (params k)).eliminatedMatrix⁻¹.toEuclideanLin (sys (params k)).eliminatedRhs
+    let X := ReducedOrder.snapshotMatrix snaps
+    let hr : 1 ≤ min 4 (1 + 1) := by decide
+    let U₁ : Matrix (Fin 4) (Fin 1) ℝ := podBasisMatrix X 1 hr
+    let lib := buildTransportPgLibrary params sys U₁
+    let K := RadialBasis.gaussianKernel 1 (E := EuclideanSpace ℝ (Fin 2))
+    let wCol : Fin 2 → Fin 1 → EuclideanSpace ℝ (Fin 4) := fun k j ↦
+      (WithLp.toLp 2 fun m ↦ U₁ m j) -
+        (sys (params k)).discreteToMoment.toEuclideanLin
+          (miPodSweepFamily (sys (params k)) U₁ j.succ)
+    let bVec : Fin 2 → EuclideanSpace ℝ (Fin 4) := fun k ↦
+      (sys (params k)).discreteToMoment.toEuclideanLin
+        (miPodSweepFamily (sys (params k)) U₁ 0)
+    cfg₀.toParam ∈ checkerboardParamSet ∧
+      cfg₁.toParam ∈ checkerboardParamSet ∧
+      cfgStar.toParam ∈ checkerboardParamSet ∧
+      Function.Injective params ∧
+      (∀ k : Fin 2, ∃ ψ : EuclideanSpace ℝ (Fin 8),
+        (sys (params k)).SolvesDiscreteSystem ψ (snaps k)) ∧
+      snaps 0 ≠ 0 ∧
+      U₁.IsOrthonormalCols ∧
+      ∑ k : Fin 2, ‖U₁.toEuclideanLin (U₁ᵀ.toEuclideanLin (snaps k)) - snaps k‖ ^ 2 =
+        (1 - svdInfoRetained X 1) * ∑ k : Fin 2, ‖snaps k‖ ^ 2 ∧
+      (∀ k : Fin 2,
+        (∀ i j : Fin 1, lib.matrices k i j = ⟪wCol k i, wCol k j⟫_ℝ) ∧
+        (∀ i : Fin 1, (lib.rhss k).ofLp i = ⟪wCol k i, bVec k⟫_ℝ)) ∧
+      (∀ k : Fin 2, (lib.matrices k).PosDef) ∧
+      (rbfGramMatrix K params).PosDef ∧
+      (∀ k : Fin 2, ommiMatrixInterp K lib (params k) = lib.matrices k ∧
+        ommiRhsInterp K lib (params k) = lib.rhss k) ∧
+      (ommiMatrixInterp K lib cfgStar.toParam).PosDef ∧
+      (ommiMatrixInterp K lib cfgStar.toParam).toEuclideanLin
+        (ommiOnlineSolve K lib cfgStar.toParam) = ommiRhsInterp K lib cfgStar.toParam := by
+  intro cfg₀ cfg₁ cfgStar params sys snaps X hr U₁ lib K wCol bVec
+  have hw := checkerboardEndToEndWitness_withScheme (logEuclideanScheme 1)
+  have hmat_eq : ∀ θ, ommiMatrixInterpWith (logEuclideanScheme 1) K lib θ =
+      ommiMatrixInterp K lib θ := fun θ ↦ by
+    rw [ommiMatrixInterpWith_def, ommiMatrixInterp_def]
+    rfl
+  have hsolve_eq : ommiOnlineSolveWith (logEuclideanScheme 1) K lib cfgStar.toParam =
+      ommiOnlineSolve K lib cfgStar.toParam := by
+    rw [ommiOnlineSolveWith_def, ommiOnlineSolve_def, hmat_eq]
+  rcases hw with ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14⟩
+  refine ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11,
+    fun k ↦ ⟨(hmat_eq (params k)).symm.trans (h12 k).1, (h12 k).2⟩, ?_, ?_⟩
+  · rwa [← hmat_eq]
+  · rwa [← hmat_eq, ← hsolve_eq]
+
+/-- **Affine-invariant Riemannian tangent-space witness** on the checkerboard benchmark using
+sample basepoint $A_{\mathrm{ref}} = A_{r,0}$ (`riemannianSpdScheme (lib.matrices 0) h0`). -/
+theorem checkerboardEndToEndWitness_riemannian :
+    let K := RadialBasis.gaussianKernel 1 (E := EuclideanSpace ℝ (Fin 2))
+    let sys : EuclideanSpace ℝ (Fin 2) → DiscreteTransportEqs (Fin 8) (Fin 4) :=
+      fun θ ↦ checkerboardTwoCellEqs (CheckerboardConfig.ofVec θ)
+    let params : Fin 2 → EuclideanSpace ℝ (Fin 2) :=
+      fun k ↦ if k = 0 then (⟨8, 0.5, by norm_num, by norm_num⟩ : CheckerboardConfig).toParam
+        else (⟨12, 1.0, by norm_num, by norm_num⟩ : CheckerboardConfig).toParam
+    let θStar := (⟨10, 0.75, by norm_num, by norm_num⟩ : CheckerboardConfig).toParam
+    let snaps : Fin 2 → EuclideanSpace ℝ (Fin 4) :=
+      fun k ↦ (sys (params k)).eliminatedMatrix⁻¹.toEuclideanLin (sys (params k)).eliminatedRhs
+    let lib := buildTransportPgLibrary params sys
+      (podBasisMatrix (ReducedOrder.snapshotMatrix snaps) 1 (by decide))
+    ∃ (h0 : (lib.matrices 0).PosDef),
+      let scheme := riemannianSpdScheme (lib.matrices 0) h0
+      (∀ k : Fin 2, ommiMatrixInterpWith scheme K lib (params k) = lib.matrices k ∧
+        ommiRhsInterp K lib (params k) = lib.rhss k) ∧
+      (ommiMatrixInterpWith scheme K lib θStar).PosDef ∧
+      (ommiMatrixInterpWith scheme K lib θStar).toEuclideanLin
+        (ommiOnlineSolveWith scheme K lib θStar) = ommiRhsInterp K lib θStar := by
+  intro K sys params θStar snaps lib
+  have hK_all : ∀ θ : EuclideanSpace ℝ (Fin 2), ‖(sys θ).scatteringIterationOp‖ < 1 :=
+    fun θ ↦ (checkerboardTwoCellEqs_contractive (CheckerboardConfig.ofVec θ)).1
+  have h0 : (lib.matrices 0).PosDef :=
+    buildTransportPgLibrary_posDef params sys (fun k ↦ hK_all (params k))
+      (podBasisMatrix_isOrthonormalCols (ReducedOrder.snapshotMatrix snaps) 1 (by decide)) 0
+  have hw := checkerboardEndToEndWitness_withScheme (riemannianSpdScheme (lib.matrices 0) h0)
+  exact ⟨h0, hw.2.2.2.2.2.2.2.2.2.2.2.1, hw.2.2.2.2.2.2.2.2.2.2.2.2.1,
+    hw.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
 
 end MultiCellEndToEnd
 

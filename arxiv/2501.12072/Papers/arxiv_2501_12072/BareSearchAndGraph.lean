@@ -66,6 +66,7 @@ variable {r ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Local interaction-order search filtering candidate Pauli sequences for a stabilizer `g`
 to those valid sequences realizing `g` whose hook errors are jointly valid with single-qubit
 errors. -/
+@[nolint defsWithUnderscore]
 noncomputable def localOrderSearch (HX HZ : Matrix r ι (ZMod 2))
     (g : (ι → ZMod 2) × (ι → ZMod 2)) (ord : List (PauliSeq ι))
     (hookSet : PauliSeq ι → Set ((ι → ZMod 2) × (ι → ZMod 2))) :
@@ -136,6 +137,7 @@ section GlobalSearch
 variable {r ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Recursive backtracking procedure for global generator-and-ordering search. -/
+@[nolint defsWithUnderscore]
 noncomputable def globalBasisOrderingSearchAux (HX HZ : Matrix r ι (ZMod 2))
     (targetRank : ℕ) (ordMap : ((ι → ZMod 2) × (ι → ZMod 2)) → List (PauliSeq ι))
     (hookSet : PauliSeq ι → Set ((ι → ZMod 2) × (ι → ZMod 2)))
@@ -163,6 +165,7 @@ noncomputable def globalBasisOrderingSearchAux (HX HZ : Matrix r ι (ZMod 2))
 termination_by rest.length
 
 /-- Top-level global generators-and-ordering search initialized at empty basis and `E_1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def globalBasisOrderingSearch (HX HZ : Matrix r ι (ZMod 2))
     (targetRank : ℕ) (cand : List ((ι → ZMod 2) × (ι → ZMod 2)))
     (ordMap : ((ι → ZMod 2) × (ι → ZMod 2)) → List (PauliSeq ι))
@@ -553,6 +556,7 @@ theorem globalBasisOrderingSearch_complete
 /-- Finset of all `(B, P)` pairs explored by the global branch-and-bound search: `B` is an
 `m`-element ordered sublist of `cand` indexed by strictly increasing indices, and `P` chooses one
 candidate ordering from `ordMap g` for each selected stabilizer `g`. -/
+@[nolint defsWithUnderscore]
 def globalSearchCandidates {α : Type*} [Fintype α] [DecidableEq α]
     (cand : List ((α → ZMod 2) × (α → ZMod 2))) (m : ℕ)
     (ordMap : ((α → ZMod 2) × (α → ZMod 2)) → List (PauliSeq α)) :
@@ -635,6 +639,7 @@ private lemma sum_fin_eq_add_skipPivot {α : Type*} [AddCommMonoid α]
     exact Fin.sum_univ_succAbove f piv
 
 /-- Canonical pivot basis vector `t_i^(p) = e_i + b_i e_p` in `b^⊥`. -/
+@[nolint defsWithUnderscore]
 def pivotBasisVec (b : Fin n → ZMod 2) (piv : Fin n) (i : Fin (n - 1)) : Fin n → ZMod 2 :=
   Pi.single (skipPivot piv i) 1 + b (skipPivot piv i) • Pi.single piv 1
 
@@ -737,6 +742,7 @@ theorem mem_span_pivotBasisVec_iff (b : Fin n → ZMod 2) {piv : Fin n} (hpiv : 
     exact Submodule.sum_mem _ fun i _ ↦ Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
 /-- Pivot-independent binary stabilizer set `S(A, b) = {(u, A u) | b · u = 0}`. -/
+@[nolint defsWithUnderscore]
 def graphCodeStabilizerSet (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (b : Fin n → ZMod 2) : Set ((Fin n → ZMod 2) × (Fin n → ZMod 2)) :=
   { v | ∃ u : Fin n → ZMod 2, b ⬝ᵥ u = 0 ∧ v = (u, G.adjMatrix (ZMod 2) *ᵥ u) }
@@ -1058,6 +1064,7 @@ section GraphErrorCoordinates
 variable {n : ℕ}
 
 /-- Support `W(u) = supp(u) ∪ supp(A u)` of the graph-code stabilizer element `(u, A u)`. -/
+@[nolint defsWithUnderscore]
 def graphStabilizerSupport (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (u : Fin n → ZMod 2) : Finset (Fin n) :=
   Finset.univ.filter fun v ↦ u v ≠ 0 ∨ (G.adjMatrix (ZMod 2) *ᵥ u) v ≠ 0
@@ -1074,6 +1081,7 @@ theorem mem_graphStabilizerSupport_iff (G : SimpleGraph (Fin n)) [DecidableRel G
   simp [graphStabilizerSupport]
 
 /-- Local single-qubit Pauli factor `μ_v(u) = (u_v e_v, (A u)_v e_v)` at vertex `v`. -/
+@[nolint defsWithUnderscore]
 def graphLocalPauli (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (u : Fin n → ZMod 2) (v : Fin n) : (Fin n → ZMod 2) × (Fin n → ZMod 2) :=
   (u v • Pi.single v 1, (G.adjMatrix (ZMod 2) *ᵥ u) v • Pi.single v 1)
@@ -1111,6 +1119,7 @@ theorem sum_graphLocalPauli_eq (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
 
 /-- Graph-coordinate vector `q_A(E) = z + A x` reducing a Pauli error `E = (x, z)` modulo the
 parent graph-state stabilizers. -/
+@[nolint defsWithUnderscore]
 def graphCoordVec (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (e : (Fin n → ZMod 2) × (Fin n → ZMod 2)) : Fin n → ZMod 2 :=
   e.2 + G.adjMatrix (ZMod 2) *ᵥ e.1
@@ -1216,6 +1225,7 @@ theorem checkPairSyndrome_encodeSingleMessage_eq_iff_graphCoordVec (G : SimpleGr
       exact dotProduct_pivotBasisVec b hpiv i
 
 /-- Non-identity Pauli label assigned to a vertex `v` in the support of `(u, A u)`. -/
+@[nolint defsWithUnderscore]
 def graphSitePauliLabel (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (u : Fin n → ZMod 2) (v : Fin n) : PauliLabel :=
   if u v = 1 then
@@ -1234,6 +1244,7 @@ theorem pauliLabelPair_graphSitePauliLabel (G : SimpleGraph (Fin n)) [DecidableR
   · apply Prod.ext <;> simp [graphSitePauliLabel, graphLocalPauli, hu1, ha1]
 
 /-- Ordered Pauli sequence induced by an interaction order `pi` on the support of `(u, A u)`. -/
+@[nolint defsWithUnderscore]
 def graphPauliSeq (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (u : Fin n → ZMod 2) (pi : List (Fin n)) : PauliSeq (Fin n) :=
   pi.map fun v ↦ (v, graphSitePauliLabel G u v)
@@ -1259,6 +1270,7 @@ theorem seqPair_graphPauliSeq (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
 
 /-- Graph-code prefix hook error `E_{t, R}^{(u, π)} = (∑_{j < t} μ_{v_j}(u)) + R_{v_t}` for
 1-indexed fault location `t` and data Pauli `R`. -/
+@[nolint defsWithUnderscore]
 def graphHookError (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (u : Fin n → ZMod 2) (pi : List (Fin n)) (t : ℕ) (R : PauliLabel) :
     (Fin n → ZMod 2) × (Fin n → ZMod 2) :=

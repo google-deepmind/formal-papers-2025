@@ -27,7 +27,7 @@ import Mathlib.Data.Nat.Choose.Basic
 /-!
 # `Σ₂ᵖ`-Completeness of Defensive Domination (Section 2, Theorem 1)
 
-Formalizes **Theorem 1** (`\label{thm:main}`, `defensive_domination.tex:193, 373`) and Section 2
+Formalizes **Theorem 1** (`defensive_domination.tex:193, 373`) and Section 2
 (`defensive_domination.tex:195–212, 260–373`) of *A Note on the Complexity of Defensive Domination*
 (`arXiv:2504.14390`), proving under standard Lean axioms on canonical `Cslib.Complexity` carriers
 that both `DefensiveDominatingSet` and `DefensiveDominatingMultiset` are `Σ₂ᵖ`-complete. Also proves
@@ -51,7 +51,7 @@ a concrete witness on `(K₆, s = 1, t = 4)` recording the two-unit defense-budg
   `computableInPolyTime_cndToDefensiveDom`: correctness and polynomial-time computability of the
   Section 2 reduction (`defensive_domination.tex:299–373`).
 * `defensiveDominatingSet_sigmaPComplete`, `defensiveDominatingMultiset_sigmaPComplete`:
-  **Theorem 1** (`\label{thm:main}`, `defensive_domination.tex:193, 373`).
+  **Theorem 1** (`defensive_domination.tex:193, 373`).
 * `defensiveDominating_star_witness`: non-degenerate positive, negative, and separation witness on
   `K_{1, 3}` with attack size `k = 2`.
 * `sec2Gadget_paperDefenseBudget_hypotheses_witness`,
@@ -652,6 +652,7 @@ private theorem graphIso_cnd {V : Type} [Finite V] {FG : _root_.SimpleGraph V} {
 
 /-- Direct Section 2 gadget constructor producing `(G', n + s, ℓ)` from `(G, s, t)` and explicit
 defense budget `ℓ` (so `|I₃| = (n + s) + ℓ`, matching `defensive_domination.tex:280–298`). -/
+@[nolint defsWithUnderscore]
 def sec2GadgetWithBudget (G : Graph) (s t ℓ : ℕ) : DefensiveDomInstance :=
   let vs := G.distinctVertices
   let n := vs.length
@@ -701,7 +702,7 @@ theorem sec2GadgetWithBudget_iff (G : Graph) {s t : ℕ}
     exact mem_cliqueNodeDeletion_iff_disjoint.mpr
       ⟨hs, le_trans (by decide : 1 ≤ 4) ht, (graphIso_cnd isoG s t).mp ⟨X, hXc, hno⟩⟩
 
-/-! ### 4. Full polynomial-time reduction and Theorem 1 (`\label{thm:main}`) -/
+/-! ### 4. Full polynomial-time reduction and Theorem 1 -/
 
 /-- Fixed positive instance `(K₁, 1, 1) ∈ defensiveDominatingSet`. -/
 private def ddYes : DefensiveDomInstance := ⟨⟨[0], []⟩, 1, 1⟩
@@ -755,6 +756,7 @@ private def isTrivialYesCND (x : CliqueNodeDeletionInstance) : Bool :=
 
 /-- **Simultaneous polynomial-time reduction** from `CliqueNodeDeletion` to both
 `DefensiveDominatingSet` and `DefensiveDominatingMultiset` (`defensive_domination.tex:270–298`). -/
+@[nolint defsWithUnderscore]
 def cndToDefensiveDom (x : CliqueNodeDeletionInstance) : DefensiveDomInstance :=
   if isTrivialYesCND x then ddYes
   else if !isNontrivialCND x then ddNo
@@ -1140,13 +1142,13 @@ theorem defensiveDominatingMultiset_sigmaPHard :
   cliqueNodeDeletion_sigmaPHard.trans
     polyTimeReducible_cliqueNodeDeletion_defensiveDominatingMultiset
 
-/-- **Theorem 1 (set variant)** (`\label{thm:main}`, `defensive_domination.tex:193, 373`):
+/-- **Theorem 1 (set variant)** (`defensive_domination.tex:193, 373`):
 `DefensiveDominatingSet` is `Σ₂ᵖ`-complete. -/
 theorem defensiveDominatingSet_sigmaPComplete :
     SigmaPComplete 2 encDefensiveDom defensiveDominatingSet :=
   ⟨defensiveDominatingSet_mem_SigmaP, defensiveDominatingSet_sigmaPHard⟩
 
-/-- **Theorem 1 (multiset variant)** (`\label{thm:main}`, `defensive_domination.tex:193, 373`):
+/-- **Theorem 1 (multiset variant)** (`defensive_domination.tex:193, 373`):
 `DefensiveDominatingMultiset` is `Σ₂ᵖ`-complete. -/
 theorem defensiveDominatingMultiset_sigmaPComplete :
     SigmaPComplete 2 encDefensiveDom defensiveDominatingMultiset :=
@@ -1217,6 +1219,7 @@ theorem defensiveDominating_star_witness :
     rw [hAc] at hle; change 2 ≤ 1 at hle; omega
 
 /-- The complete graph `K₆` on vertices `{0, 1, 2, 3, 4, 5}`. -/
+@[nolint defsWithUnderscore]
 def completeSixGraph : Graph where
   vertices := [0, 1, 2, 3, 4, 5]
   edges := [(0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 2), (1, 3), (1, 4), (1, 5),

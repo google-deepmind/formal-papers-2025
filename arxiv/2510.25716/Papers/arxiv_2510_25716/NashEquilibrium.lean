@@ -58,7 +58,8 @@ variable {α β γ : Type*} [Preorder γ]
 /-- A pair `(xStar, yStar) ∈ X × Y` is a Nash equilibrium of a two-player minimization game
 with strategy sets `X ⊆ α`, `Y ⊆ β` and loss functions `f g : α × β → γ` when neither player
 can strictly decrease their own loss by a unilateral deviation inside their strategy set. -/
-@[expose] def IsTwoPlayerNashEquilibriumOn (X : Set α) (Y : Set β) (f g : α × β → γ)
+@[nolint defsWithUnderscore, expose]
+def IsTwoPlayerNashEquilibriumOn (X : Set α) (Y : Set β) (f g : α × β → γ)
     (wStar : α × β) : Prop :=
   wStar.1 ∈ X ∧ wStar.2 ∈ Y ∧
     (∀ x ∈ X, f wStar ≤ f (x, wStar.2)) ∧
@@ -82,7 +83,8 @@ theorem isTwoPlayerNashEquilibriumOn_iff {X : Set α} {Y : Set β} {f g : α × 
   Iff.rfl
 
 /-- Unconstrained two-player minimization Nash equilibrium on `Set.univ ×ˢ Set.univ`. -/
-@[expose] def IsTwoPlayerNashEquilibrium (f g : α × β → γ) (wStar : α × β) : Prop :=
+@[nolint defsWithUnderscore, expose]
+def IsTwoPlayerNashEquilibrium (f g : α × β → γ) (wStar : α × β) : Prop :=
   (∀ x : α, f wStar ≤ f (x, wStar.2)) ∧ (∀ y : β, g wStar ≤ g (wStar.1, y))
 
 theorem isTwoPlayerNashEquilibrium_def (f g : α × β → γ) (wStar : α × β) :
@@ -102,7 +104,8 @@ theorem isTwoPlayerNashEquilibriumOn_univ_iff {f g : α × β → γ} {wStar : �
   simp
 
 /-- Best-response correspondence `R₁(y)` of player 1 minimizing `x ↦ f (x, y)` over `X`. -/
-@[expose] def bestResponseOne (X : Set α) (f : α × β → γ) (y : β) : Set α :=
+@[nolint defsWithUnderscore, expose]
+def bestResponseOne (X : Set α) (f : α × β → γ) (y : β) : Set α :=
   {x ∈ X | ∀ x' ∈ X, f (x, y) ≤ f (x', y)}
 
 theorem bestResponseOne_def (X : Set α) (f : α × β → γ) (y : β) :
@@ -115,7 +118,8 @@ theorem mem_bestResponseOne_iff {X : Set α} {f : α × β → γ} {y : β} {x :
   Iff.rfl
 
 /-- Best-response correspondence `R₂(x)` of player 2 minimizing `y ↦ g (x, y)` over `Y`. -/
-@[expose] def bestResponseTwo (Y : Set β) (g : α × β → γ) (x : α) : Set β :=
+@[nolint defsWithUnderscore, expose]
+def bestResponseTwo (Y : Set β) (g : α × β → γ) (x : α) : Set β :=
   {y ∈ Y | ∀ y' ∈ Y, g (x, y) ≤ g (x, y')}
 
 theorem bestResponseTwo_def (Y : Set β) (g : α × β → γ) (x : α) :
@@ -128,7 +132,8 @@ theorem mem_bestResponseTwo_iff {Y : Set β} {g : α × β → γ} {x : α} {y :
   Iff.rfl
 
 /-- Joint best-response multifunction `R(x, y) = R₁(y) ×ˢ R₂(x)`. -/
-@[expose] def bestResponseMap (X : Set α) (Y : Set β) (f g : α × β → γ) (w : α × β) :
+@[nolint defsWithUnderscore, expose]
+def bestResponseMap (X : Set α) (Y : Set β) (f g : α × β → γ) (w : α × β) :
     Set (α × β) :=
   bestResponseOne X f w.2 ×ˢ bestResponseTwo Y g w.1
 
@@ -148,7 +153,8 @@ theorem mem_bestResponseMap_iff_isTwoPlayerNashEquilibriumOn {X : Set α} {Y : S
 /-- A point `(xStar, yStar) ∈ X ×ˢ Y` is a local two-player Nash equilibrium if there exist
 neighbourhoods `U ∈ 𝓝 xStar` and `V ∈ 𝓝 yStar` on which unilateral deviations in `X ∩ U` and
 `Y ∩ V` do not improve either player's objective. -/
-@[expose] def IsLocalTwoPlayerNashEquilibrium {E₁ E₂ : Type*}
+@[nolint defsWithUnderscore, expose]
+def IsLocalTwoPlayerNashEquilibrium {E₁ E₂ : Type*}
     [TopologicalSpace E₁] [TopologicalSpace E₂]
     (X : Set E₁) (Y : Set E₂) (f g : E₁ × E₂ → ℝ) (wStar : E₁ × E₂) : Prop :=
   ∃ U ∈ nhds wStar.1, ∃ V ∈ nhds wStar.2,
@@ -173,7 +179,8 @@ theorem isLocalTwoPlayerNashEquilibrium_iff {E₁ E₂ : Type*}
 
 /-- A local two-player Nash equilibrium `wStar` is isolated if there is a neighbourhood of
 `wStar` in which it is the unique local two-player Nash equilibrium. -/
-@[expose] def IsIsolatedLocalTwoPlayerNashEquilibrium {E₁ E₂ : Type*}
+@[nolint defsWithUnderscore, expose]
+def IsIsolatedLocalTwoPlayerNashEquilibrium {E₁ E₂ : Type*}
     [TopologicalSpace E₁] [TopologicalSpace E₂]
     (X : Set E₁) (Y : Set E₂) (f g : E₁ × E₂ → ℝ) (wStar : E₁ × E₂) : Prop :=
   IsLocalTwoPlayerNashEquilibrium X Y f g wStar ∧
@@ -203,7 +210,8 @@ section ExistenceAndBridge
 universe u₁ u₂
 
 /-- Type family indexing two-player strategy spaces lifted to `Type (max u₁ u₂)`. -/
-@[expose] def twoPlayerType (E₁ : Type u₁) (E₂ : Type u₂) : Fin 2 → Type (max u₁ u₂)
+@[nolint defsWithUnderscore, expose]
+def twoPlayerType (E₁ : Type u₁) (E₂ : Type u₂) : Fin 2 → Type (max u₁ u₂)
   | ⟨0, _⟩ => ULift.{u₂, u₁} E₁
   | ⟨1, _⟩ => ULift.{u₁, u₂} E₂
 
@@ -236,7 +244,8 @@ private lemma twoPlayerType_finiteDimensional {E₁ : Type u₁} {E₂ : Type u�
   | ⟨1, _⟩ => inferInstanceAs (FiniteDimensional ℝ (ULift.{u₁, u₂} E₂))
 
 /-- Lifted strategy sets `S 0 = ULift.up ⁻¹' X`, `S 1 = ULift.up ⁻¹' Y` indexed by `Fin 2`. -/
-@[expose] def twoPlayerStrategySets {E₁ : Type u₁} {E₂ : Type u₂} (X : Set E₁) (Y : Set E₂) :
+@[nolint defsWithUnderscore, expose]
+def twoPlayerStrategySets {E₁ : Type u₁} {E₂ : Type u₂} (X : Set E₁) (Y : Set E₂) :
     ∀ i : Fin 2, Set (twoPlayerType E₁ E₂ i)
   | ⟨0, _⟩ => {z : ULift.{u₂, u₁} E₁ | z.down ∈ X}
   | ⟨1, _⟩ => {z : ULift.{u₁, u₂} E₂ | z.down ∈ Y}

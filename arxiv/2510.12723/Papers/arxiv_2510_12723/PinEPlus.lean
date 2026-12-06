@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,18 +18,18 @@ import Mathlib.Data.Nat.Factorization.Basic
 # Singular Dyadic `E^+`-Expansion of `P` (`prop:PinE+`, Section 5.3) and Erratum #2
 
 Formalizes Section 5.3 (`prop:PinE+`, `psymTM_draft7.tex`, lines 1527–1542) of
-`arXiv:2510.12723v1` inside `namespace Papers.«arxiv-2510.12723»` under standard Lean axioms,
+`arXiv:2510.12723v1` inside `namespace Papers.arxiv_2510_12723` under standard Lean axioms,
 together with the `d = 0` statement discrepancy (Erratum #2).
 
 ## Main declarations
 
-- `Papers.«arxiv-2510.12723».PGen_eq_sum_dyadicStar_lastSize_EPlusGen`: for `0 < d`,
+- `Papers.arxiv_2510_12723.PGen_eq_sum_dyadicStar_lastSize_EPlusGen`: for `0 < d`,
   `P_d = ∑_{δ ∈ PCom*_dya(d)} (-1)^{ℓ(δ) - 1} L(δ) E^+_δ`.
-- `Papers.«arxiv-2510.12723».evalBlock_PGen_eq_sum_dyadicStar_lastSize_EPlusGen`: Adams-scaled
+- `Papers.arxiv_2510_12723.evalBlock_PGen_eq_sum_dyadicStar_lastSize_EPlusGen`: Adams-scaled
   block expansion `P_{d^r} = ∑_{δ ∈ PCom*_dya(d)} (-1)^{ℓ(δ) - 1} L(δ) E^+_{δ^r}`.
-- `Papers.«arxiv-2510.12723».sum_dyadicStar_lastSize_EPlusGen_zero`: the right-hand sum vanishes
+- `Papers.arxiv_2510_12723.sum_dyadicStar_lastSize_EPlusGen_zero`: the right-hand sum vanishes
   at `d = 0`.
-- `Papers.«arxiv-2510.12723».PGen_zero_ne_sum_dyadicStar_EPlusGen`: Erratum #2, showing that
+- `Papers.arxiv_2510_12723.PGen_zero_ne_sum_dyadicStar_EPlusGen`: Erratum #2, showing that
   `prop:PinE+` fails at `d = 0` over any nontrivial commutative ring `R`.
 
 ## Source correspondence
@@ -493,7 +493,7 @@ private theorem layer_sbt_sum_eq_rbt_sum (R : Type*) [CommRing R] {d : ℕ} (hd 
     (fun x _ hne ↦ by
       rw [markedCompSbtInv_neg_pow_length_sub_one R m hm hne, neg_mul])
   rw [hinv]
-  let φ := markedCompSbtInv_fixed_equiv m hm
+  let φ := markedCompSbtInvFixedEquiv m hm
   refine Finset.sum_bij (fun x hx ↦ φ ⟨x, (Finset.mem_filter.mp hx).2⟩) ?_ ?_ ?_ ?_
   · intro x hx
     rw [mem_scaleFiber_iff (twoPowPNat k.1) (markedRbtFiber m) (fun _ _ ↦ mem_markedRbtFiber_iff),

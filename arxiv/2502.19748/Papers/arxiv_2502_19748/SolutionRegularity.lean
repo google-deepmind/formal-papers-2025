@@ -54,6 +54,7 @@ private lemma abs_setIntegral_sub_le_Ici {f₁ f₂ : ℝ → ℝ} {S : Set ℝ}
 
 /-- Uniform continuity, boundedness, and Lipschitz package on `[0, T_max]` for the base mortality
 `μ_B` and juvenile indicator `smoothJuvenileIndicator ν τ_star`. -/
+@[nolint defsWithUnderscore]
 def DeathKernelBound (ν τ_star T_max M_μB L_φ L_μB : ℝ) (μ_B : ℝ → ℝ) : Prop :=
   0 ≤ M_μB ∧ 0 ≤ L_φ ∧ 0 ≤ L_μB ∧ ContinuousOn μ_B (Ici 0) ∧
   (∀ σ ∈ Icc 0 T_max, |μ_B σ| ≤ M_μB) ∧

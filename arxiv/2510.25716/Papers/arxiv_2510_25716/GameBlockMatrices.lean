@@ -79,7 +79,8 @@ section EuclideanBlockMatrices
 
 /-- Canonical linear equivalence identifying
 `EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)` with `EuclideanSpace ℝ (Fin m ⊕ Fin n)`. -/
-@[expose] noncomputable def sumEuclideanEquiv (m n : ℕ) :
+@[nolint defsWithUnderscore, expose]
+noncomputable def sumEuclideanEquiv (m n : ℕ) :
     (EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) ≃ₗ[ℝ]
       EuclideanSpace ℝ (Fin m ⊕ Fin n) where
   toFun w := WithLp.toLp 2 (Sum.elim w.1.ofLp w.2.ofLp)
@@ -124,7 +125,8 @@ theorem sumEuclideanEquiv_symm_apply_snd {m n : ℕ}
 
 /-- Continuous linear equivalence between `EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)`
 and `EuclideanSpace ℝ (Fin m ⊕ Fin n)`. -/
-@[expose] noncomputable def sumEuclideanCLE (m n : ℕ) :
+@[nolint defsWithUnderscore, expose]
+noncomputable def sumEuclideanCLE (m n : ℕ) :
     (EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) ≃L[ℝ]
       EuclideanSpace ℝ (Fin m ⊕ Fin n) :=
   (sumEuclideanEquiv m n).toContinuousLinearEquiv
@@ -177,7 +179,8 @@ theorem norm_snd_le_sumEuclideanEquiv {m n : ℕ}
 
 /-- Linear isometry equivalence identifying `EuclideanSpace ℝ (Fin m ⊕ Fin n)` with
 `EuclideanSpace ℝ (Fin (m + n))` via `finSumFinEquiv`. -/
-@[expose] noncomputable def finSumEucIso (m n : ℕ) :
+@[nolint defsWithUnderscore, expose]
+noncomputable def finSumEucIso (m n : ℕ) :
     EuclideanSpace ℝ (Fin m ⊕ Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (m + n)) where
   toFun z := WithLp.toLp 2 (fun k ↦ z.ofLp (finSumFinEquiv.symm k))
   invFun z := WithLp.toLp 2 (fun i ↦ z.ofLp (finSumFinEquiv i))
@@ -264,7 +267,8 @@ theorem spectralNorm_reindex_self {m n : ℕ}
 
 /-- Mixed partial derivative block `∂²_{xy} f(w) ∈ ℝ^{m × n}`, equal to the `(1, 2)` block of
 `gameHessian f g w`. -/
-@[expose] noncomputable def mixedHessianXY {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def mixedHessianXY {m n : ℕ}
     (f : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (w : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin m) (Fin n) ℝ :=
@@ -288,7 +292,8 @@ theorem mixedHessianXY_apply {m n : ℕ}
 
 /-- Mixed partial derivative block `∂²_{yx} g(w) ∈ ℝ^{n × m}`, equal to the `(2, 1)` block of
 `gameHessian f g w`. -/
-@[expose] noncomputable def mixedHessianYX {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def mixedHessianYX {m n : ℕ}
     (g : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n) → ℝ)
     (w : EuclideanSpace ℝ (Fin m) × EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin n) (Fin m) ℝ :=
@@ -312,7 +317,8 @@ theorem mixedHessianYX_apply {m n : ℕ}
 
 /-- Skew-symmetric block matrix `α(M, N) = (1/2) [[0, M - Nᵀ], [N - Mᵀ, 0]]` used in SGA and
 LRSGA `(eq:def_sga_approx)`. -/
-@[expose] noncomputable def lrsgaSkewMatrix {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def lrsgaSkewMatrix {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) ℝ) (N : Matrix (Fin n) (Fin m) ℝ) :
     Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℝ :=
   Matrix.fromBlocks 0 ((1 / 2 : ℝ) • (M - Nᵀ)) ((1 / 2 : ℝ) • (N - Mᵀ)) 0
@@ -349,7 +355,8 @@ theorem lrsgaSkewMatrix_apply₂₂ {m n : ℕ}
 
 /-- Preconditioner matrix `M_{LRSGA}(M, N, τ) = [[I_m, -(τ/2)(M - Nᵀ)], [-(τ/2)(N - Mᵀ), I_n]]`
 of `(eq:def_sga)` and `(MLRSGA)`. -/
-@[expose] noncomputable def lrsgaPreconditionerMatrix {m n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def lrsgaPreconditionerMatrix {m n : ℕ}
     (M : Matrix (Fin m) (Fin n) ℝ) (N : Matrix (Fin n) (Fin m) ℝ) (τ : ℝ) :
     Matrix (Fin m ⊕ Fin n) (Fin m ⊕ Fin n) ℝ :=
   Matrix.fromBlocks 1 (-(τ / 2) • (M - Nᵀ)) (-(τ / 2) • (N - Mᵀ)) 1

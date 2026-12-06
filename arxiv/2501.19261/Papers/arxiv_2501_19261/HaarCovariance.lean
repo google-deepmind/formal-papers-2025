@@ -47,8 +47,8 @@ and the 2-qubit statistical non-independence theorem.
 ## Source correspondence
 
 - `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`):
-  - Section 3, Eq. (15) and Proposition 1 (`\label{corr0}`, lines 348–360);
-  - Appendix E (`\label{cov_calc}`, lines 1630–1760).
+  - Section 3, Eq. (15) and Proposition 1 (lines 348–360);
+  - Appendix E (lines 1630–1760).
 
 ## Formalization Notes
 
@@ -257,6 +257,7 @@ theorem haarIntegral_linearEntanglementEntropy_qubit (nA nB : ℕ)
 
 /-- The 6-copy operator $O_{\mathrm{cov}}$ whose trace against $M^{\otimes 6}$ equals
 $\mathrm{Tr}((\mathrm{Tr}_B M_{\mathrm{split}})^2)\,\mathrm{Tr}(Q M^{\otimes 4})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bipartiteCovOp (nA nB : ℕ) :
     Matrix (Fin 6 → QubitIdx (nA + nB)) (Fin 6 → QubitIdx (nA + nB)) ℂ :=
   ((4 : ℂ) ^ (nA + nB) * (2 : ℂ) ^ nA)⁻¹ •
@@ -272,6 +273,7 @@ theorem bipartiteCovOp_def (nA nB : ℕ) :
   rfl
 /-- Single-qubit $A$-factor sum $\sum_{a,a'} \mathrm{Tr}(T_\pi (\sigma^a)^{\otimes 2} \otimes
 (\sigma^{a'})^{\otimes 4})$ for $\pi \in S_6$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pauliCovSumA (π : Equiv.Perm (Fin 6)) : ℂ :=
   ∑ a : Fin 4, ∑ a' : Fin 4, (permOp (Fin 2) π * Matrix.piKronecker
     fun i : Fin 6 ↦ if i.1 < 2 then singlePauli a else singlePauli a').trace
@@ -281,6 +283,7 @@ theorem pauliCovSumA_def (π : Equiv.Perm (Fin 6)) :
       fun i : Fin 6 ↦ if i.1 < 2 then singlePauli a else singlePauli a').trace := by rfl
 /-- Single-qubit $B$-factor sum $\sum_{b'} \mathrm{Tr}(T_\pi I_2^{\otimes 2} \otimes
 (\sigma^{b'})^{\otimes 4})$ for $\pi \in S_6$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pauliCovSumB (π : Equiv.Perm (Fin 6)) : ℂ :=
   ∑ b' : Fin 4, (permOp (Fin 2) π * Matrix.piKronecker
     fun i : Fin 6 ↦ if i.1 < 2 then 1 else singlePauli b').trace
@@ -1047,6 +1050,7 @@ private lemma isPureStateMatrix_bipartiteTensor {nA nB : ℕ}
      by rw [Matrix.trace_kronecker, hA.2.2, hB.2.2, mul_one]⟩
 /-- Two-qubit pure state $|v\rangle\langle v|$ for $v = \frac{1}{2}(1, 1, 1, i)$, attaining
 linear stabilizer entropy $M_{\mathrm{lin}}(v) = 9/16 > 5/9$. -/
+@[nolint defsWithUnderscore]
 noncomputable def entangledMagicWitness : Matrix (QubitIdx (1 + 1)) (QubitIdx (1 + 1)) ℂ :=
   Matrix.pureVecDensity fun x ↦ if x 0 = 1 ∧ x 1 = 1 then Complex.I / 2 else 1 / 2
 /-- Definitional unfolding of `entangledMagicWitness`. -/

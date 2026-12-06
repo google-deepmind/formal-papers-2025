@@ -73,21 +73,20 @@ This module formalizes Examples 3, 6, 7, and 8 from Section 3 of `arXiv:2501.179
 ## Source correspondence
 
 From `main.tex` (Section 3, `arXiv:2501.17946v1`):
-- Example 3 (,
-  , lines 575–613).
+- Example 3 (lines 575–613).
 - Example 6 (lines 713–755), Example 7 (lines 757–806), and
-  Example 8 (, lines 811–836).
+  Example 8 (lines 811–836).
 
 ## Formalization Notes
 
-- In Example 8 (, lines 833–835), `I(u, v) = u^2 + v`
+- In Example 8 (lines 833–835), `I(u, v) = u^2 + v`
   is stated as a first integral of `G(u, v) = (1, 2u)^T`, whereas `∇I(u, v) · G(u, v) = 4u ≠ 0`
   (`not_ex8G_firstIntegralOn_add`); the true reduced first integral is `I(u, v) = u^2 - v`
   (`ex8I`, `ex8G_firstIntegralOn_univ`), while `H(x, y) = x^2 + s(x)` remains a `C^2` first
   integral of `(0, 2x - s'(x))` (`ex8H_isFirstIntegralOn`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_17946
 
@@ -243,7 +242,7 @@ end Helpers
 section Example3
 
 /-- Irrational parameter `a = √2 + k` in Example 3. -/
-noncomputable def ex3Param (k : ℕ) : ℝ := Real.sqrt 2 + (k : ℝ)
+@[expose, nolint defsWithUnderscore] noncomputable def ex3Param (k : ℕ) : ℝ := Real.sqrt 2 + (k : ℝ)
 theorem ex3Param_def (k : ℕ) : ex3Param k = Real.sqrt 2 + (k : ℝ) := rfl
 
 /-- For every `k : ℕ`, `0 < ex3Param k`. -/
@@ -256,7 +255,7 @@ theorem irrational_ex3Param (k : ℕ) : Irrational (ex3Param k) := by
 
 /-- Linear reduced vector field `G_k(u, v) = ((a + 3) u + 2 a v, -2 a u - (4 a - 3) v)` for
 Example 3. -/
-noncomputable def ex3G (k : ℕ) (u : Fin 2 → ℝ) : Fin 2 → ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex3G (k : ℕ) (u : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![(ex3Param k + 3) * u 0 + 2 * ex3Param k * u 1,
     -2 * ex3Param k * u 0 - (4 * ex3Param k - 3) * u 1]
 theorem ex3G_def (k : ℕ) (u : Fin 2 → ℝ) : ex3G k u =
@@ -267,12 +266,13 @@ theorem ex3G_def (k : ℕ) (u : Fin 2 → ℝ) : ex3G k u =
       -2 * ex3Param k * u 0 - (4 * ex3Param k - 3) * u 1] i := rfl
 
 /-- Squaring map `Φ(x, y) = (x^2, y^2)` for Example 3. -/
-def ex3Phi (x : Fin 2 → ℝ) : Fin 2 → ℝ := ![x 0 ^ 2, x 1 ^ 2]
+@[expose, nolint defsWithUnderscore] def ex3Phi (x : Fin 2 → ℝ) : Fin 2 → ℝ := ![x 0 ^ 2, x 1 ^ 2]
 theorem ex3Phi_def (x : Fin 2 → ℝ) : ex3Phi x = ![x 0 ^ 2, x 1 ^ 2] := rfl
 @[simp, grind =] theorem ex3Phi_apply (x : Fin 2 → ℝ) (i : Fin 2) :
     ex3Phi x i = ![x 0 ^ 2, x 1 ^ 2] i := rfl
 
 /-- Cubic planar vector field in Example 3. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ex3Field (k : ℕ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![2 * (ex3Param k + 3) * x 0 ^ 2 * x 1 + 4 * ex3Param k * x 1 ^ 3,
     -4 * ex3Param k * x 0 ^ 3 - 2 * (4 * ex3Param k - 3) * x 0 * x 1 ^ 2]
@@ -284,7 +284,7 @@ theorem ex3Field_def (k : ℕ) (x : Fin 2 → ℝ) : ex3Field k x =
       -4 * ex3Param k * x 0 ^ 3 - 2 * (4 * ex3Param k - 3) * x 0 * x 1 ^ 2] i := rfl
 
 /-- `C^k` first integral `I(u, v) = (u + 2 v) (2 u + v)^(a - 1)` of `ex3G k`. -/
-noncomputable def ex3I (k : ℕ) (u : Fin 2 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex3I (k : ℕ) (u : Fin 2 → ℝ) : ℝ :=
   (u 0 + 2 * u 1) * signedOrAbsRpow (ex3Param k - 1) (2 * u 0 + u 1)
 theorem ex3I_def (k : ℕ) (u : Fin 2 → ℝ) :
     ex3I k u = (u 0 + 2 * u 1) * signedOrAbsRpow (ex3Param k - 1) (2 * u 0 + u 1) := rfl
@@ -292,7 +292,7 @@ theorem ex3I_def (k : ℕ) (u : Fin 2 → ℝ) :
     ex3I k u = (u 0 + 2 * u 1) * signedOrAbsRpow (ex3Param k - 1) (2 * u 0 + u 1) := rfl
 
 /-- `C^k` first integral `H(x, y) = (x^2 + 2 y^2) (2 x^2 + y^2)^(a - 1)` of `ex3Field k`. -/
-noncomputable def ex3H (k : ℕ) (x : Fin 2 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex3H (k : ℕ) (x : Fin 2 → ℝ) : ℝ :=
   (x 0 ^ 2 + 2 * x 1 ^ 2) * signedOrAbsRpow (ex3Param k - 1) (2 * x 0 ^ 2 + x 1 ^ 2)
 theorem ex3H_def (k : ℕ) (x : Fin 2 → ℝ) : ex3H k x =
     (x 0 ^ 2 + 2 * x 1 ^ 2) * signedOrAbsRpow (ex3Param k - 1) (2 * x 0 ^ 2 + x 1 ^ 2) := rfl
@@ -446,6 +446,7 @@ end Example3
 section Example6
 
 /-- Four-parameter Lotka–Volterra vector field in Example 6. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ex6Field (a b c B : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![x 0 * (a * x 0 + b * x 1 + c), x 1 * ((a * b / B) * x 0 + B * x 1 - c)]
 theorem ex6Field_def (a b c B : ℝ) (x : Fin 2 → ℝ) : ex6Field a b c B x =
@@ -455,6 +456,7 @@ theorem ex6Field_def (a b c B : ℝ) (x : Fin 2 → ℝ) : ex6Field a b c B x =
       ![x 0 * (a * x 0 + b * x 1 + c), x 1 * ((a * b / B) * x 0 + B * x 1 - c)] i := rfl
 
 /-- Polynomial pullback map `Φ(x, y) = (x y, y - (a / B) x)` for Example 6. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ex6Phi (a B : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![x 0 * x 1, x 1 - (a / B) * x 0]
 theorem ex6Phi_def (a B : ℝ) (x : Fin 2 → ℝ) :
@@ -463,13 +465,14 @@ theorem ex6Phi_def (a B : ℝ) (x : Fin 2 → ℝ) :
     ex6Phi a B x i = ![x 0 * x 1, x 1 - (a / B) * x 0] i := rfl
 
 /-- Linear reduced vector field `G(u, v) = ((b + B) u, B v - c)` for Example 6. -/
+@[expose, nolint defsWithUnderscore]
 def ex6G (b c B : ℝ) (u : Fin 2 → ℝ) : Fin 2 → ℝ := ![(b + B) * u 0, B * u 1 - c]
 theorem ex6G_def (b c B : ℝ) (u : Fin 2 → ℝ) : ex6G b c B u = ![(b + B) * u 0, B * u 1 - c] := rfl
 @[simp, grind =] theorem ex6G_apply (b c B : ℝ) (u : Fin 2 → ℝ) (i : Fin 2) :
     ex6G b c B u i = ![(b + B) * u 0, B * u 1 - c] i := rfl
 
 /-- Explicit local `C^ω` first integral `I(u, v) = u (B v - c)^(-(b + B)/B)` of `ex6G`. -/
-noncomputable def ex6I (b c B : ℝ) (u : Fin 2 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex6I (b c B : ℝ) (u : Fin 2 → ℝ) : ℝ :=
   u 0 * signedOrAbsRpow (-(b + B) / B) (B * u 1 - c)
 theorem ex6I_def (b c B : ℝ) (u : Fin 2 → ℝ) :
     ex6I b c B u = u 0 * signedOrAbsRpow (-(b + B) / B) (B * u 1 - c) := rfl
@@ -478,7 +481,7 @@ theorem ex6I_def (b c B : ℝ) (u : Fin 2 → ℝ) :
 
 /-- Explicit local `C^ω` first integral `H(x, y) = x y (B y - a x - c)^(-(b + B)/B)` of
 `ex6Field`. -/
-noncomputable def ex6H (a b c B : ℝ) (x : Fin 2 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex6H (a b c B : ℝ) (x : Fin 2 → ℝ) : ℝ :=
   x 0 * x 1 * signedOrAbsRpow (-(b + B) / B) (B * x 1 - a * x 0 - c)
 theorem ex6H_def (a b c B : ℝ) (x : Fin 2 → ℝ) :
     ex6H a b c B x = x 0 * x 1 * signedOrAbsRpow (-(b + B) / B) (B * x 1 - a * x 0 - c) := rfl
@@ -486,6 +489,7 @@ theorem ex6H_def (a b c B : ℝ) (x : Fin 2 → ℝ) :
     ex6H a b c B x = x 0 * x 1 * signedOrAbsRpow (-(b + B) / B) (B * x 1 - a * x 0 - c) := rfl
 
 /-- Polynomial first integral `H_{p, q}(x, y) = (x y)^q (B y - a x - c)^p` for Example 6. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ex6PolyH (a B c : ℝ) (p q : ℕ) : MvPolynomial (Fin 2) ℝ :=
   (MvPolynomial.X 0 * MvPolynomial.X 1) ^ q *
     (MvPolynomial.C B * MvPolynomial.X 1 - MvPolynomial.C a * MvPolynomial.X 0 -
@@ -766,6 +770,7 @@ end Example6
 section Example7
 
 /-- Second Lotka–Volterra vector field in Example 7. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ex7Field (a b c B : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![x 0 * (a * x 0 + b * x 1 + c),
     x 1 * ((a * (B - b) / b) * x 0 + (B / 2) * x 1 + B * c / b)]
@@ -778,6 +783,7 @@ theorem ex7Field_def (a b c B : ℝ) (x : Fin 2 → ℝ) : ex7Field a b c B x =
         x 1 * ((a * (B - b) / b) * x 0 + (B / 2) * x 1 + B * c / b)] i := rfl
 
 /-- Polynomial pullback map `Φ(x, y) = (x, c y + a x y + (b / 2) y^2)` for Example 7. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ex7Phi (a b c : ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![x 0, c * x 1 + a * x 0 * x 1 + (b / 2) * x 1 ^ 2]
 theorem ex7Phi_def (a b c : ℝ) (x : Fin 2 → ℝ) :
@@ -786,12 +792,14 @@ theorem ex7Phi_def (a b c : ℝ) (x : Fin 2 → ℝ) :
     ex7Phi a b c x i = ![x 0, c * x 1 + a * x 0 * x 1 + (b / 2) * x 1 ^ 2] i := rfl
 
 /-- Linear reduced vector field `G(u, v) = (u, (B / b) v)` for Example 7. -/
-noncomputable def ex7G (b B : ℝ) (u : Fin 2 → ℝ) : Fin 2 → ℝ := ![u 0, (B / b) * u 1]
+@[expose, nolint defsWithUnderscore] noncomputable def ex7G (b B : ℝ) (u : Fin 2 → ℝ) : Fin 2 → ℝ :=
+  ![u 0, (B / b) * u 1]
 theorem ex7G_def (b B : ℝ) (u : Fin 2 → ℝ) : ex7G b B u = ![u 0, (B / b) * u 1] := rfl
 @[simp, grind =] theorem ex7G_apply (b B : ℝ) (u : Fin 2 → ℝ) (i : Fin 2) :
     ex7G b B u i = ![u 0, (B / b) * u 1] i := rfl
 
 /-- Polynomial first integral `I(u, v) = u^q v^p` of `ex7G` when `-b / B = p / q`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ex7PolyI (p q : ℕ) : MvPolynomial (Fin 2) ℝ :=
   MvPolynomial.X 0 ^ q * MvPolynomial.X 1 ^ p
 theorem ex7PolyI_def (p q : ℕ) : ex7PolyI p q = MvPolynomial.X 0 ^ q * MvPolynomial.X 1 ^ p := rfl
@@ -799,6 +807,7 @@ theorem ex7PolyI_def (p q : ℕ) : ex7PolyI p q = MvPolynomial.X 0 ^ q * MvPolyn
     MvPolynomial.eval u (ex7PolyI p q) = u 0 ^ q * u 1 ^ p := by simp [ex7PolyI_def]
 
 /-- Polynomial first integral `H(x, y) = x^q (c y + a x y + (b / 2) y^2)^p` of `ex7Field`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ex7PolyH (a b c : ℝ) (p q : ℕ) : MvPolynomial (Fin 2) ℝ :=
   MvPolynomial.X 0 ^ q *
     (MvPolynomial.C c * MvPolynomial.X 1 + MvPolynomial.C a * MvPolynomial.X 0 * MvPolynomial.X 1 +
@@ -811,7 +820,8 @@ theorem ex7PolyH_def (a b c : ℝ) (p q : ℕ) : ex7PolyH a b c p q = MvPolynomi
       x 0 ^ q * (c * x 1 + a * x 0 * x 1 + (b / 2) * x 1 ^ 2) ^ p := by simp [ex7PolyH_def]
 
 /-- First `C^l` first integral `I₁(u, v) = u |v|^(-b / B)` of `ex7G`. -/
-noncomputable def ex7I₁ (b B : ℝ) (u : Fin 2 → ℝ) : ℝ := u 0 * signedOrAbsRpow (-b / B) (u 1)
+@[expose, nolint defsWithUnderscore] noncomputable def ex7I₁ (b B : ℝ) (u : Fin 2 → ℝ) : ℝ :=
+  u 0 * signedOrAbsRpow (-b / B) (u 1)
 theorem ex7I₁_def (b B : ℝ) (u : Fin 2 → ℝ) :
     ex7I₁ b B u = u 0 * signedOrAbsRpow (-b / B) (u 1) := rfl
 @[simp, grind =] theorem ex7I₁_apply (b B : ℝ) (u : Fin 2 → ℝ) :
@@ -819,7 +829,7 @@ theorem ex7I₁_def (b B : ℝ) (u : Fin 2 → ℝ) :
 
 /-- First `C^l` first integral `H₁(x, y) = x |c y + a x y + (b / 2) y^2|^(-b / B)` of
 `ex7Field`. -/
-noncomputable def ex7H₁ (a b c B : ℝ) (x : Fin 2 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex7H₁ (a b c B : ℝ) (x : Fin 2 → ℝ) : ℝ :=
   x 0 * signedOrAbsRpow (-b / B) (c * x 1 + a * x 0 * x 1 + (b / 2) * x 1 ^ 2)
 theorem ex7H₁_def (a b c B : ℝ) (x : Fin 2 → ℝ) : ex7H₁ a b c B x =
     x 0 * signedOrAbsRpow (-b / B) (c * x 1 + a * x 0 * x 1 + (b / 2) * x 1 ^ 2) := rfl
@@ -827,7 +837,8 @@ theorem ex7H₁_def (a b c B : ℝ) (x : Fin 2 → ℝ) : ex7H₁ a b c B x =
     x 0 * signedOrAbsRpow (-b / B) (c * x 1 + a * x 0 * x 1 + (b / 2) * x 1 ^ 2) := rfl
 
 /-- Second `C^l` first integral `I₂(u, v) = v |u|^(-B / b)` of `ex7G`. -/
-noncomputable def ex7I₂ (b B : ℝ) (u : Fin 2 → ℝ) : ℝ := u 1 * signedOrAbsRpow (-B / b) (u 0)
+@[expose, nolint defsWithUnderscore] noncomputable def ex7I₂ (b B : ℝ) (u : Fin 2 → ℝ) : ℝ :=
+  u 1 * signedOrAbsRpow (-B / b) (u 0)
 theorem ex7I₂_def (b B : ℝ) (u : Fin 2 → ℝ) :
     ex7I₂ b B u = u 1 * signedOrAbsRpow (-B / b) (u 0) := rfl
 @[simp, grind =] theorem ex7I₂_apply (b B : ℝ) (u : Fin 2 → ℝ) :
@@ -835,7 +846,7 @@ theorem ex7I₂_def (b B : ℝ) (u : Fin 2 → ℝ) :
 
 /-- Second `C^l` first integral `H₂(x, y) = (c y + a x y + (b / 2) y^2) |x|^(-B / b)` of
 `ex7Field`. -/
-noncomputable def ex7H₂ (a b c B : ℝ) (x : Fin 2 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def ex7H₂ (a b c B : ℝ) (x : Fin 2 → ℝ) : ℝ :=
   (c * x 1 + a * x 0 * x 1 + (b / 2) * x 1 ^ 2) * signedOrAbsRpow (-B / b) (x 0)
 theorem ex7H₂_def (a b c B : ℝ) (x : Fin 2 → ℝ) : ex7H₂ a b c B x =
     (c * x 1 + a * x 0 * x 1 + (b / 2) * x 1 ^ 2) * signedOrAbsRpow (-B / b) (x 0) := rfl
@@ -1224,18 +1235,20 @@ end Example7
 section Example8
 
 /-- Degenerate pullback map `Φ(x, y) = (x, s(x))` in Example 8. -/
+@[expose, nolint defsWithUnderscore]
 def ex8Phi (s : ℝ → ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ := ![x 0, s (x 0)]
 theorem ex8Phi_def (s : ℝ → ℝ) (x : Fin 2 → ℝ) : ex8Phi s x = ![x 0, s (x 0)] := rfl
 @[simp, grind =] theorem ex8Phi_apply (s : ℝ → ℝ) (x : Fin 2 → ℝ) (i : Fin 2) :
     ex8Phi s x i = ![x 0, s (x 0)] i := rfl
 
 /-- Reduced vector field `G(u, v) = (1, 2 u)` in Example 8. -/
-def ex8G (u : Fin 2 → ℝ) : Fin 2 → ℝ := ![1, 2 * u 0]
+@[expose, nolint defsWithUnderscore] def ex8G (u : Fin 2 → ℝ) : Fin 2 → ℝ := ![1, 2 * u 0]
 theorem ex8G_def (u : Fin 2 → ℝ) : ex8G u = ![1, 2 * u 0] := rfl
 @[simp, grind =] theorem ex8G_apply (u : Fin 2 → ℝ) (i : Fin 2) :
     ex8G u i = ![1, 2 * u 0] i := rfl
 
 /-- Planar vector field `(0, 2 x - s'(x))` in Example 8. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ex8Field (s : ℝ → ℝ) (x : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![0, 2 * x 0 - deriv s (x 0)]
 theorem ex8Field_def (s : ℝ → ℝ) (x : Fin 2 → ℝ) :
@@ -1244,17 +1257,18 @@ theorem ex8Field_def (s : ℝ → ℝ) (x : Fin 2 → ℝ) :
     ex8Field s x i = ![0, 2 * x 0 - deriv s (x 0)] i := rfl
 
 /-- First integral `I(u, v) = u^2 - v` of `ex8G`. -/
-def ex8I (u : Fin 2 → ℝ) : ℝ := u 0 ^ 2 - u 1
+@[expose, nolint defsWithUnderscore] def ex8I (u : Fin 2 → ℝ) : ℝ := u 0 ^ 2 - u 1
 theorem ex8I_def (u : Fin 2 → ℝ) : ex8I u = u 0 ^ 2 - u 1 := rfl
 @[simp, grind =] theorem ex8I_apply (u : Fin 2 → ℝ) : ex8I u = u 0 ^ 2 - u 1 := rfl
 
 /-- Pullback function `H(x, y) = x^2 + s(x)` in Example 8. -/
-def ex8H (s : ℝ → ℝ) (x : Fin 2 → ℝ) : ℝ := x 0 ^ 2 + s (x 0)
+@[expose, nolint defsWithUnderscore] def ex8H (s : ℝ → ℝ) (x : Fin 2 → ℝ) : ℝ := x 0 ^ 2 + s (x 0)
 theorem ex8H_def (s : ℝ → ℝ) (x : Fin 2 → ℝ) : ex8H s x = x 0 ^ 2 + s (x 0) := rfl
 @[simp, grind =] theorem ex8H_apply (s : ℝ → ℝ) (x : Fin 2 → ℝ) :
     ex8H s x = x 0 ^ 2 + s (x 0) := rfl
 
 /-- Natural polynomial first integral `J(x, y) = x` in Example 8. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ex8J : MvPolynomial (Fin 2) ℝ := MvPolynomial.X 0
 theorem ex8J_def : ex8J = MvPolynomial.X 0 := rfl
 @[simp, grind =] theorem eval_ex8J (x : Fin 2 → ℝ) : MvPolynomial.eval x ex8J = x 0 := by
@@ -1330,7 +1344,7 @@ theorem ex8G_firstIntegralOn_univ : IsFirstIntegralOn ⊤ ex8G ex8I Set.univ := 
 /-- The function `(u, v) ↦ u^2 + v` is not a first integral of `ex8G` on `ℝ²`, because
 `∇(u^2 + v) · G(u, v) = 4u ≠ 0` at `u = 1`. -/
 theorem not_ex8G_firstIntegralOn_add :
-    ¬ IsFirstIntegralOn ⊤ ex8G (fun u : Fin 2 → ℝ ↦ u 0 ^ 2 + u 1) Set.univ := by
+    ¬ IsFirstIntegralOn 1 ex8G (fun u : Fin 2 → ℝ ↦ u 0 ^ 2 + u 1) Set.univ := by
   intro hfi
   have horth := (isFirstIntegralOn_pi_iff.mp hfi).2.2.2 ![1, 0] (mem_univ _)
   have h0 : partialDeriv 0 (fun u : Fin 2 → ℝ ↦ u 0 ^ 2 + u 1) ![1, 0] = 2 := by

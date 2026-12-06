@@ -78,10 +78,9 @@ curves, together with its structural network properties and exact reformulation 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2502.21249v2`):
-- Section 4: platform schematic Figure 4, VLP curve $f_{\mathrm{us}}^c$, optimization model
-  `\eqref{eq:oil-model}` with constraints `\eqref{eq:oil-model-c1}`–`\eqref{eq:oil-model-c11}` and
-  `\eqref{eq:oil-model-c12a}`–`\eqref{eq:oil-model-c12b}`, Footnote 3 inactive-well closure, and
-  exact reformulation into `\eqref{eq:problem}` / `\eqref{eq:minlp}`.
+- Section 4: platform schematic Figure 4, VLP curve $f_{\mathrm{us}}^c$, optimization model Eqs.
+  (31a)–(31v), Footnote 3 inactive-well closure, and exact reformulation into Eq. (1) /
+  ($\mathcal{P}$).
 
 ## Formalization Notes
 
@@ -160,8 +159,8 @@ theorem OilNetwork.disjoint_satelliteWells_manifoldWells {nW nM : ℕ} (net : Oi
     (m : Fin nM) : Disjoint net.satelliteWells (net.manifoldWells m) := by
   rw [Finset.disjoint_left]
   intro w hsat hman
-  rw [mem_satelliteWells_iff] at hsat
-  rw [mem_manifoldWells_iff, hsat] at hman
+  rw [net.mem_satelliteWells_iff] at hsat
+  rw [net.mem_manifoldWells_iff, hsat] at hman
   cases hman
 
 /-- Distinct subsea manifolds have disjoint connected-well sets. -/
@@ -170,7 +169,7 @@ theorem OilNetwork.disjoint_manifoldWells_of_ne {nW nM : ℕ} (net : OilNetwork 
     Disjoint (net.manifoldWells m₁) (net.manifoldWells m₂) := by
   rw [Finset.disjoint_left]
   intro w h₁ h₂
-  rw [mem_manifoldWells_iff] at h₁ h₂
+  rw [net.mem_manifoldWells_iff] at h₁ h₂
   exact hne (Option.some.inj (h₁.symm.trans h₂))
 
 /-- Every oil well is either a satellite well or routed to a unique subsea manifold:
@@ -663,7 +662,7 @@ lemma encodeCont_def {nW nM : ℕ} (s : OilState nW nM) (j : Fin (11 * (nW + nM)
 @[simp, grind =]
 lemma encodeCont_apply_equiv {nW nM : ℕ} (s : OilState nW nM) (f : Fin 11)
     (c : OilComp nW nM) : encodeCont s (contCoordEquiv nW nM (f, c)) = s.contField f c := by
-  simp [encodeCont_def]
+  simp [encodeCont_def s]
 
 /-- Encodes the binary variables of `s : OilState nW nM` into `Fin ((nW + nM) + nW) → ℝ`. -/
 def encodeBin {nW nM : ℕ} (s : OilState nW nM) (l : Fin ((nW + nM) + nW)) : ℝ :=
@@ -675,11 +674,11 @@ lemma encodeBin_def {nW nM : ℕ} (s : OilState nW nM) (l : Fin ((nW + nM) + nW)
 
 @[simp, grind =]
 lemma encodeBin_inl {nW nM : ℕ} (s : OilState nW nM) (c : OilComp nW nM) :
-    encodeBin s (binCoordEquiv nW nM (.inl c)) = s.yComp c := by simp [encodeBin_def]
+    encodeBin s (binCoordEquiv nW nM (.inl c)) = s.yComp c := by simp [encodeBin_def s]
 
 @[simp, grind =]
 lemma encodeBin_inr {nW nM : ℕ} (s : OilState nW nM) (w : Fin nW) :
-    encodeBin s (binCoordEquiv nW nM (.inr w)) = s.tGL w := by simp [encodeBin_def]
+    encodeBin s (binCoordEquiv nW nM (.inr w)) = s.tGL w := by simp [encodeBin_def s]
 
 /-- Decodes continuous vector `x` and binary vector `y` back into `OilState nW nM`. -/
 def decodeOilState {nW nM : ℕ} (x : Fin (11 * (nW + nM)) → ℝ)
@@ -891,8 +890,10 @@ theorem OilNetwork.hasGridInDomain_toMultilinearMINLP {nW nM : ℕ}
 theorem OilNetwork.isClosed_X_toMultilinearMINLP {nW nM : ℕ}
     {dimsField : Fin 11 → OilComp nW nM → ℕ} (net : OilNetwork nW nM)
     (grids : OilGrid nW nM dimsField) :
-    IsClosed (net.toMultilinearMINLP grids).X :=
-  isClosed_rectGrid_box grids.toRectGrid
+    IsClosed (net.toMultilinearMINLP grids).X := by
+  have hX : (net.toMultilinearMINLP grids).X = grids.toRectGrid.box := rfl
+  rw [hX]
+  exact isClosed_rectGrid_box grids.toRectGrid
 
 private lemma axis_pair_eq {nW nM : ℕ} {dimsField : Fin 11 → OilComp nW nM → ℕ}
     (grids : OilGrid nW nM dimsField) {p q : Fin 11 × OilComp nW nM} (hpq : p = q)
@@ -930,7 +931,7 @@ theorem OilNetwork.origObj_encode_eq_neg_totalOilProd_of_mem_box {nW nM : ℕ}
     (grids : OilGrid nW nM dimsField) {s : OilState nW nM}
     (hbox : encodeCont s ∈ grids.toRectGrid.box) :
     (net.toMultilinearMINLP grids).origObj (encodeCont s) (encodeBin s) = -totalOilProd s := by
-  rw [MultilinearMINLP.origObj_apply]
+  rw [(net.toMultilinearMINLP grids).origObj_apply]
   change multilinearInterp grids.toRectGrid
       (fun z ↦ -∑ w : Fin nW, z (contCoordEquiv nW nM (6, .inl w))) (encodeCont s) +
       ∑ l : Fin ((nW + nM) + nW), (0 : ℝ) * encodeBin s l = -totalOilProd s
@@ -1388,5 +1389,17 @@ theorem exists_nontrivial_oilInterpFeasible_witness :
       (sampleOilNetwork.oilInterpFeasible_iff_mem_origBoxFeasibleSet
         sampleOilGrid sampleOilState).mp h.2.1⟩,
     ⟨sampleOilState, h.2.1, h.2.2.2.1⟩⟩
+
+attribute [nolint defsWithUnderscore]
+  OilComp OilNetwork.wellConn OilNetwork.vlpFunc OilNetwork.piIdx OilNetwork.pRes
+  OilNetwork.qLiqMax OilNetwork.qInjMax OilNetwork.pSep OilNetwork.qInjMin
+  OilNetwork.qInjMaxWell OilNetwork.bigM OilNetwork.manifoldWells OilNetwork.satelliteWells
+  OilState.qLiq OilState.qWater OilState.qOil OilState.qGas OilState.qInj OilState.pUs
+  OilState.pDs OilState.dpChoke OilState.iglr OilState.gor OilState.wct OilState.yComp
+  OilState.tGL OilState.contField totalOilProd OilGrid.axis OilGrid.vlpRectGrid
+  OilBaseFeasible OilExactFeasible OilInterpFeasible subRectGrid contCoordEquiv
+  binCoordEquiv encodeCont encodeBin decodeOilState oilStateEquiv oilContDims
+  OilGrid.toRectGrid oilNumConstr OilNetwork.toMultilinearMINLP
+  OilNetwork.oilInterpFeasibleEquiv sampleOilNetwork sampleOilGrid sampleOilState
 
 end Papers.arxiv_2502_21249

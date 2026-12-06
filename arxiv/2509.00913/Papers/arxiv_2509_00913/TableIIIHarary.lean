@@ -18,9 +18,8 @@ public import Papers.arxiv_2509_00913.UniversalSpectralBounds
 
 This module formalizes the unconditional deterministic $\Omega(N^2)$ condition-number lower
 bounds and `Nil, Nil, Nil` advantage classifications for Harary graphs $H_{3,n}$ and $H_{n+1,n}$
-from Table III (`\label{tab:yaya2}`) of Shetty et al., *"Do quantum linear solvers offer
-advantage for networks-based system of linear equations?"* (`arXiv:2509.00913v1`), under
-standard Lean axioms.
+from Table III of Shetty et al., *"Do quantum linear solvers offer advantage for networks-based
+system of linear equations?"* (`arXiv:2509.00913v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,7 +34,7 @@ standard Lean axioms.
 * Table III and Section S.5.A.1.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open Filter SimpleGraph

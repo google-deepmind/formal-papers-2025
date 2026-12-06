@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Gwee, Mihail Zervos, "A
-   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835,
-   https://arxiv.org/abs/2509.09835, DOI: https://doi.org/10.1137/24m166557x. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835v1,
+   https://arxiv.org/abs/2509.09835v1, DOI: https://doi.org/10.1137/24m166557x. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -33,7 +33,7 @@ import TauCeti.Probability.Process.Predictable.Basic
 # Problem Formulation, Assumptions, Controlled SDE, and HJB Equation
 
 Lean 4 formalization of Sections 1–3 of Gwee and Zervos,
-*A Risk-Sensitive Ergodic Singular Stochastic Control Problem* (`arXiv:2509.09835`),
+*A Risk-Sensitive Ergodic Singular Stochastic Control Problem* (`arXiv:2509.09835v1`),
 under standard Lean axioms.
 
 ## Main declarations
@@ -50,20 +50,20 @@ under standard Lean axioms.
 - `IsControlledState`, `IsAdmissibleControl`, `admissibleState`: controlled singular SDE (1) and
   the admissibility class $\mathcal{A}$ (Definition 1).
 - `interventionPosCost`, `interventionNegCost`, `pathwiseTotalCost`, `totalCost`,
-  `rawPerformanceIndex`, `performanceIndex`: pathwise singular intervention costs (5)–(6),
-  finite-horizon cost $I_T$ (4), and risk-sensitive ergodic index $J_x(\theta, \xi)$ (2).
-- `IsHJBSolution`: $C^2$ solution $(w, \lambda)$ to the variational HJB equation (14).
+  `rawPerformanceIndex`, `performanceIndex`: pathwise singular intervention costs (4)–(5),
+  finite-horizon cost $I_T$ (3), and risk-sensitive ergodic index $J_x(\theta, \xi)$ (2).
+- `IsHJBSolution`: $C^2$ solution $(w, \lambda)$ to the variational HJB equation (15).
 
 ## Source correspondence
 
-- `GweeZervos.tex` (`arXiv:2509.09835`):
-  - Section 1, eqs. (1)–(6): `IsControlledState`, `interventionPosCost`, `interventionNegCost`,
+- `GweeZervos.tex` (`arXiv:2509.09835v1`):
+  - Section 1, eqs. (1)–(5): `IsControlledState`, `interventionPosCost`, `interventionNegCost`,
     `pathwiseTotalCost`, `totalCost`, `rawPerformanceIndex`, `performanceIndex`.
   - Section 2, Assumption 1: `Assumption1`.
   - Section 2, Definition 1: `IsAdmissibleControl`, `admissibleState`.
   - Section 2, Assumption 2: `HMinus`, `HPlus`, `IsHMinusSplit`, `IsHPlusSplit`, `Assumption2`,
     `alphaMinus`, `alphaPlus`, `betaMinus`, `betaPlus`.
-  - Section 3, eq. (14): `IsHJBSolution`.
+  - Section 3, eq. (15): `IsHJBSolution`.
 
 ## Formalization Notes
 
@@ -84,6 +84,7 @@ section Assumption1Section
 
 /-- Standing regularity and uniform-ellipticity condition on the drift `b` and diffusion `σ`
 (Assumption 1): `b, σ ∈ C¹(ℝ, ℝ)` and `0 < σ(x)^2 < C` uniformly on `ℝ` for some `C > 0`. -/
+@[nolint defsWithUnderscore]
 def Assumption1 (b σ : ℝ → ℝ) : Prop :=
   ContDiff ℝ 1 b ∧ ContDiff ℝ 1 σ ∧ ∃ C : ℝ, 0 < C ∧ ∀ x : ℝ, 0 < σ x ^ 2 ∧ σ x ^ 2 < C
 
@@ -137,11 +138,13 @@ section Hamiltonians
 
 /-- Lower Hamiltonian-type function $H_-(x, \theta)$ from eq. (10):
 $\frac{1}{2}\theta \sigma(x)^2 k_+(x)^2 - \frac{1}{2}\sigma(x)^2 k_+'(x) - b(x)k_+(x) + h(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def HMinus (b σ h kPos : ℝ → ℝ) (x θ : ℝ) : ℝ :=
   (1 / 2) * θ * σ x ^ 2 * kPos x ^ 2 - (1 / 2) * σ x ^ 2 * deriv kPos x - b x * kPos x + h x
 
 /-- Upper Hamiltonian-type function $H_+(x, \theta)$ from eq. (11):
 $\frac{1}{2}\theta \sigma(x)^2 k_-(x)^2 + \frac{1}{2}\sigma(x)^2 k_-'(x) + b(x)k_-(x) + h(x)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def HPlus (b σ h kNeg : ℝ → ℝ) (x θ : ℝ) : ℝ :=
   (1 / 2) * θ * σ x ^ 2 * kNeg x ^ 2 + (1 / 2) * σ x ^ 2 * deriv kNeg x + b x * kNeg x + h x
 
@@ -380,6 +383,7 @@ section Assumption2Section
 
 /-- Splitting property (13) of Assumption 2 for $H_-(\cdot, \theta)$ at thresholds
 $\alpha_- \le \alpha_+$. -/
+@[nolint defsWithUnderscore]
 def IsHMinusSplit (b σ h kPos : ℝ → ℝ) (θ aMinus aPlus : ℝ) : Prop :=
   aMinus ≤ aPlus ∧
     StrictAntiOn (fun x ↦ HMinus b σ h kPos x θ) (Iio aMinus) ∧
@@ -390,6 +394,7 @@ def IsHMinusSplit (b σ h kPos : ℝ → ℝ) (θ aMinus aPlus : ℝ) : Prop :=
 
 /-- Splitting property (14) of Assumption 2 for $H_+(\cdot, \theta)$ at thresholds
 $\beta_- \le \beta_+$. -/
+@[nolint defsWithUnderscore]
 def IsHPlusSplit (b σ h kNeg : ℝ → ℝ) (θ bMinus bPlus : ℝ) : Prop :=
   bMinus ≤ bPlus ∧
     StrictAntiOn (fun x ↦ HPlus b σ h kNeg x θ) (Iio bMinus) ∧
@@ -545,6 +550,7 @@ theorem IsHPlusSplit.eq_zero_of_lt {b σ h kNeg : ℝ → ℝ} {θ bMinus bPlus 
 /-- Standing cost-regularity, boundedness, growth, and Hamiltonian-splitting condition
 (Assumption 2). Note that `0 ≤ h x` reflects the paper's nonnegative sense of "positive"
 matched by Examples 2–3 where $h(x) = c x^2$. -/
+@[nolint defsWithUnderscore]
 def Assumption2 (b σ h kPos kNeg : ℝ → ℝ) : Prop :=
   ContDiff ℝ 1 h ∧
     (∀ x : ℝ, 0 ≤ h x) ∧
@@ -664,24 +670,28 @@ theorem Assumption2.continuous_HPlus_fst {b σ h kPos kNeg : ℝ → ℝ}
 
 /-- Canonical lower threshold $\alpha_-(\theta)$ associated with `IsHMinusSplit`
 (defaulting to `0` if no splitting exists). -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaMinus (b σ h kPos : ℝ → ℝ) (θ : ℝ) : ℝ :=
   @dite _ (∃ aMinus aPlus : ℝ, IsHMinusSplit b σ h kPos θ aMinus aPlus)
     (Classical.propDecidable _) (fun hs ↦ hs.choose) (fun _ ↦ 0)
 
 /-- Canonical upper threshold $\alpha_+(\theta)$ associated with `IsHMinusSplit`
 (defaulting to `0` if no splitting exists). -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaPlus (b σ h kPos : ℝ → ℝ) (θ : ℝ) : ℝ :=
   @dite _ (∃ aMinus aPlus : ℝ, IsHMinusSplit b σ h kPos θ aMinus aPlus)
     (Classical.propDecidable _) (fun hs ↦ hs.choose_spec.choose) (fun _ ↦ 0)
 
 /-- Canonical lower threshold $\beta_-(\theta)$ associated with `IsHPlusSplit`
 (defaulting to `0` if no splitting exists). -/
+@[nolint defsWithUnderscore]
 noncomputable def betaMinus (b σ h kNeg : ℝ → ℝ) (θ : ℝ) : ℝ :=
   @dite _ (∃ bMinus bPlus : ℝ, IsHPlusSplit b σ h kNeg θ bMinus bPlus)
     (Classical.propDecidable _) (fun hs ↦ hs.choose) (fun _ ↦ 0)
 
 /-- Canonical upper threshold $\beta_+(\theta)$ associated with `IsHPlusSplit`
 (defaulting to `0` if no splitting exists). -/
+@[nolint defsWithUnderscore]
 noncomputable def betaPlus (b σ h kNeg : ℝ → ℝ) (θ : ℝ) : ℝ :=
   @dite _ (∃ bMinus bPlus : ℝ, IsHPlusSplit b σ h kNeg θ bMinus bPlus)
     (Classical.propDecidable _) (fun hs ↦ hs.choose_spec.choose) (fun _ ↦ 0)
@@ -836,6 +846,7 @@ section ERealLog
 /-- `EReal`-valued logarithm on `ℝ≥0∞`, mapping `0 ↦ ⊥`, `⊤ ↦ ⊤`, and positive finite values
 `e ↦ (Real.log e.toReal : EReal)`. This avoids Mathlib's `Real.log (∫ ...)` totalization to `0`
 when exponential moments are infinite. -/
+@[nolint defsWithUnderscore]
 noncomputable def erealLog (e : ℝ≥0∞) : EReal :=
   if e = 0 then ⊥ else if e = ⊤ then ⊤ else (Real.log e.toReal : EReal)
 
@@ -926,6 +937,7 @@ section ControlProblem
 /-- Controlled singular SDE (1): `ξ` is strongly adapted with càglàd finite-variation paths
 vanishing at `0`, `Y` is a continuous Brownian Itô process with drift `b(X)` and diffusion `σ(X)`
 starting at `Y_0 = x` `P`-a.s., and `X = Y + ξ`. -/
+@[nolint defsWithUnderscore]
 def IsControlledState {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
     {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω} (_hW : IsFilteredPreBrownianReal ℱ W P)
     (b σ : ℝ → ℝ) (x : ℝ) (ξ Y X : ℝ≥0 → Ω → ℝ) : Prop :=
@@ -1004,6 +1016,7 @@ theorem IsControlledState.ae_isCaglad_state {Ω : Type*} {mΩ : MeasurableSpace 
 $P$-indistinguishably unique non-explosive strong solution $X$ satisfying the subexponential growth
 condition $\limsup_{T \uparrow \infty} \frac{1}{T} \ln \mathbb{E}[\exp(p |X_T|)] = 0$ for all
 $p > 0$. -/
+@[nolint defsWithUnderscore]
 def IsAdmissibleControl {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ}
     {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω} (hW : IsFilteredPreBrownianReal ℱ W P)
     (b σ : ℝ → ℝ) (x : ℝ) (ξ : ℝ≥0 → Ω → ℝ) : Prop :=
@@ -1047,6 +1060,7 @@ theorem isAdmissibleControl_iff {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : F
             atTop = (0 : EReal) := Iff.rfl
 
 /-- Canonical state process $X$ associated with an admissible control $\xi \in \mathcal{A}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def admissibleState {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     {hW : IsFilteredPreBrownianReal ℱ W P} {b σ : ℝ → ℝ} {x : ℝ} {ξ : ℝ≥0 → Ω → ℝ}
@@ -1127,9 +1141,10 @@ theorem admissible_limsup_eq_zero_iff_le_zero {Ω : Type*} {mΩ : MeasurableSpac
     EReal.coe_nonneg.mpr (inv_nonneg.mpr T.coe_nonneg)
   exact mul_nonneg hinv hlog
 
-/-- Positive singular-intervention cost $\int_0^T k_+(X_t) \oplus \mathrm{d}\xi_t^+$ from eq. (5):
+/-- Positive singular-intervention cost $\int_0^T k_+(X_t) \oplus \mathrm{d}\xi_t^+$ from eq. (4):
 continuous Stieltjes integral against $(\xi^+)^{\mathrm{c}}$ on $(0, T]$ plus right-jump
 integrals over $0 \le t \le T$. -/
+@[nolint defsWithUnderscore]
 noncomputable def interventionPosCost (kPos : ℝ → ℝ) (ξ : ℝ≥0 → ℝ) (hξ : IsCagladBVZero ξ)
     (X : ℝ≥0 → ℝ) (T : ℝ≥0) : ℝ :=
   (∫ t in Ioc 0 T, kPos (X t) ∂(cagladContPosStieltjes ξ hξ).measure) +
@@ -1161,8 +1176,9 @@ theorem interventionPosCost_nonneg {kPos : ℝ → ℝ} (hk : ∀ y : ℝ, 0 ≤
   · exact le_rfl
 
 /-- Negative singular-intervention cost $\int_0^T k_-(X_t) \ominus \mathrm{d}\xi_t^-$ from
-eq. (6): continuous Stieltjes integral against $(\xi^-)^{\mathrm{c}}$ on $(0, T]$ plus
+eq. (5): continuous Stieltjes integral against $(\xi^-)^{\mathrm{c}}$ on $(0, T]$ plus
 right-jump integrals over $0 \le t \le T$. -/
+@[nolint defsWithUnderscore]
 noncomputable def interventionNegCost (kNeg : ℝ → ℝ) (ξ : ℝ≥0 → ℝ) (hξ : IsCagladBVZero ξ)
     (X : ℝ≥0 → ℝ) (T : ℝ≥0) : ℝ :=
   (∫ t in Ioc 0 T, kNeg (X t) ∂(cagladContNegStieltjes ξ hξ).measure) +
@@ -1193,7 +1209,8 @@ theorem interventionNegCost_nonneg {kNeg : ℝ → ℝ} (hk : ∀ y : ℝ, 0 ≤
   · exact intervalIntegral.integral_nonneg (cagladJumpNeg_nonneg ξ t) fun r _ ↦ hk (X t - r)
   · exact le_rfl
 
-/-- Pathwise finite-horizon total cost $I_T(\xi)$ from eq. (4). -/
+/-- Pathwise finite-horizon total cost $I_T(\xi)$ from eq. (3). -/
+@[nolint defsWithUnderscore]
 noncomputable def pathwiseTotalCost (h kPos kNeg : ℝ → ℝ) (ξ : ℝ≥0 → ℝ)
     (hξ : IsCagladBVZero ξ) (X : ℝ≥0 → ℝ) (T : ℝ≥0) : ℝ :=
   (∫ t in Ioc 0 T, h (X t) ∂nnvolume) +
@@ -1226,6 +1243,7 @@ theorem pathwiseTotalCost_nonneg {h kPos kNeg : ℝ → ℝ} (hh : ∀ y : ℝ, 
     (interventionNegCost_nonneg hkNeg ξ hξ X T)
 
 /-- Sample-wise finite-horizon total cost process $\omega \mapsto I_T(\xi)(\omega)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def totalCost {Ω : Type*} (h kPos kNeg : ℝ → ℝ) (ξ : ℝ≥0 → Ω → ℝ)
     (hξ : ∀ ω : Ω, IsCagladBVZero (fun t ↦ ξ t ω)) (X : ℝ≥0 → Ω → ℝ) (T : ℝ≥0)
     (ω : Ω) : ℝ :=
@@ -1250,6 +1268,7 @@ theorem totalCost_nonneg {Ω : Type*} {h kPos kNeg : ℝ → ℝ} (hh : ∀ y : 
 
 /-- Risk-sensitive long-term average performance index $J_x(\theta, \xi)$ from eq. (2) evaluated
 against an explicit state process `X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rawPerformanceIndex {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : Measure Ω)
     (h kPos kNeg : ℝ → ℝ) (θ : ℝ) (ξ : ℝ≥0 → Ω → ℝ)
     (hξ : ∀ ω : Ω, IsCagladBVZero (fun t ↦ ξ t ω)) (X : ℝ≥0 → Ω → ℝ) : EReal :=
@@ -1285,6 +1304,7 @@ theorem rawPerformanceIndex_apply {Ω : Type*} {mΩ : MeasurableSpace Ω} (P : M
 /-- Risk-sensitive long-term average performance index $J_x(\theta, \xi)$ from eq. (2) for an
 admissible control $\xi \in \mathcal{A}$, evaluated along its canonical state process
 `admissibleState hξ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def performanceIndex {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hW : IsFilteredPreBrownianReal ℱ W P) (b σ h kPos kNeg : ℝ → ℝ) (x θ : ℝ)
@@ -1365,7 +1385,7 @@ theorem performanceIndex_nonneg {Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 end ControlProblem
 
-/-! ### 6. Variational HJB Equation (14) -/
+/-! ### 6. Variational HJB Equation (15) -/
 
 section HJB
 
@@ -1375,10 +1395,11 @@ private lemma min3_nonneg_of_eq_zero {a b c : ℝ} (h : min a (min b c) = 0) :
    h ▸ (min_le_right a (min b c)).trans (min_le_left b c),
    h ▸ (min_le_right a (min b c)).trans (min_le_right b c)⟩
 
-/-- Classical $C^2$ solution $(w, \lambda)$ to the variational HJB equation (14):
+/-- Classical $C^2$ solution $(w, \lambda)$ to the variational HJB equation (15):
 $w \in C^2(\mathbb{R}, \mathbb{R})$ and
 $\min\bigl\{\frac{1}{2}\sigma^2 w'' + \frac{1}{2}\theta (\sigma w')^2 + b w' + h - \lambda,\;
 k_+ + w',\; k_- - w'\bigr\} = 0$ everywhere on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsHJBSolution (b σ h kPos kNeg : ℝ → ℝ) (θ : ℝ) (w : ℝ → ℝ) (lam : ℝ) : Prop :=
   ContDiff ℝ 2 w ∧
     ∀ x : ℝ,

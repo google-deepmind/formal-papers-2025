@@ -1,11 +1,11 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, Shadman Shahriar, "Simple
-   Quantum Algorithm for Approximate $k$-Mismatch Problem", arXiv:2510.02399,
-   https://arxiv.org/abs/2510.02399. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, "Simple Quantum Algorithm for
+   Approximate $k$-Mismatch Problem", arXiv:2510.02399 (v1), https://arxiv.org/abs/2510.02399.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -607,5 +607,519 @@ theorem eval_ltConstCircuit_ket {w n : ℕ} (bound : ℕ)
           glue_of_not (wire1 tgt) _ x1 (fun _ h ↦ hjt h.symm)]
         dsimp only [x1]
         exact glue_of_not eConst _ x (forall_not_of_not_exists hjc)
+
+/-! ### Structured oracle/subroutine call accounting (`QueryOp`) -/
+
+/-- A structured quantum circuit operation distinguishing elementary gates (`elem`) from tagged
+oracle or subroutine calls (`call`), enabling formal query-complexity accounting tied directly
+to the compiled `Quantum.Circuit W`. -/
+inductive QueryOp (W : ℕ) (Tag : Type*) where
+  | elem (g : PlacedGate W)
+  | call (tag : Tag) (C : Quantum.Circuit W)
+
+/-- Compile a `List (QueryOp W Tag)` to its flattened `Quantum.Circuit W`. -/
+@[expose] def QueryOp.toCircuit {W : ℕ} {Tag : Type*} :
+    List (QueryOp W Tag) → Quantum.Circuit W
+  | [] => []
+  | .elem g :: rest => g :: toCircuit rest
+  | .call _ C :: rest => C ++ toCircuit rest
+
+@[simp] theorem QueryOp.toCircuit_nil {W : ℕ} {Tag : Type*} :
+    QueryOp.toCircuit ([] : List (QueryOp W Tag)) = [] := rfl
+
+@[simp] theorem QueryOp.toCircuit_cons_elem {W : ℕ} {Tag : Type*}
+    (g : PlacedGate W) (rest : List (QueryOp W Tag)) :
+    QueryOp.toCircuit (.elem g :: rest) = g :: QueryOp.toCircuit rest := rfl
+
+@[simp] theorem QueryOp.toCircuit_cons_call {W : ℕ} {Tag : Type*}
+    (t : Tag) (C : Quantum.Circuit W) (rest : List (QueryOp W Tag)) :
+    QueryOp.toCircuit (.call t C :: rest) = C ++ QueryOp.toCircuit rest := rfl
+
+@[simp] theorem QueryOp.toCircuit_append {W : ℕ} {Tag : Type*}
+    (ops₁ ops₂ : List (QueryOp W Tag)) :
+    QueryOp.toCircuit (ops₁ ++ ops₂) =
+      QueryOp.toCircuit ops₁ ++ QueryOp.toCircuit ops₂ := by
+  induction ops₁ with
+  | nil => rfl
+  | cons op rest ih =>
+    cases op <;> simp [QueryOp.toCircuit, ih, List.append_assoc]
+
+@[simp] theorem QueryOp.toCircuit_flatten {W : ℕ} {Tag : Type*}
+    (l : List (List (QueryOp W Tag))) :
+    QueryOp.toCircuit l.flatten = (l.map QueryOp.toCircuit).flatten := by
+  induction l with
+  | nil => rfl
+  | cons a l ih => simp [ih]
+
+theorem QueryOp.toCircuit_flatMap {α : Type*} {W : ℕ} {Tag : Type*}
+    (l : List α) (f : α → List (QueryOp W Tag)) :
+    QueryOp.toCircuit (l.flatMap f) = l.flatMap (fun a ↦ QueryOp.toCircuit (f a)) := by
+  simp [List.flatMap, QueryOp.toCircuit_flatten, List.map_map, Function.comp_def]
+
+/-- Count the number of `.call` entries satisfying predicate `p`. -/
+@[expose] def QueryOp.callCountPred {W : ℕ} {Tag : Type*}
+    (p : Tag → Bool) : List (QueryOp W Tag) → ℕ
+  | [] => 0
+  | .elem _ :: rest => callCountPred p rest
+  | .call t _ :: rest => (if p t then 1 else 0) + callCountPred p rest
+
+/-- Count the number of `.call` entries with tag `tag`. -/
+@[expose] def QueryOp.callCount {W : ℕ} {Tag : Type*} [DecidableEq Tag]
+    (tag : Tag) (ops : List (QueryOp W Tag)) : ℕ :=
+  QueryOp.callCountPred (fun t ↦ decide (t = tag)) ops
+
+theorem QueryOp.callCount_eq_callCountPred {W : ℕ} {Tag : Type*} [DecidableEq Tag]
+    (tag : Tag) (ops : List (QueryOp W Tag)) :
+    QueryOp.callCount tag ops = QueryOp.callCountPred (fun t ↦ decide (t = tag)) ops := rfl
+
+@[simp] theorem QueryOp.callCountPred_nil {W : ℕ} {Tag : Type*} (p : Tag → Bool) :
+    QueryOp.callCountPred p ([] : List (QueryOp W Tag)) = 0 := rfl
+
+@[simp] theorem QueryOp.callCountPred_cons_elem {W : ℕ} {Tag : Type*}
+    (p : Tag → Bool) (g : PlacedGate W) (rest : List (QueryOp W Tag)) :
+    QueryOp.callCountPred p (.elem g :: rest) = QueryOp.callCountPred p rest := rfl
+
+@[simp] theorem QueryOp.callCountPred_cons_call {W : ℕ} {Tag : Type*}
+    (p : Tag → Bool) (t : Tag) (C : Quantum.Circuit W) (rest : List (QueryOp W Tag)) :
+    QueryOp.callCountPred p (.call t C :: rest) =
+      (if p t then 1 else 0) + QueryOp.callCountPred p rest := rfl
+
+@[simp] theorem QueryOp.callCount_nil {W : ℕ} {Tag : Type*} [DecidableEq Tag] (tag : Tag) :
+    QueryOp.callCount tag ([] : List (QueryOp W Tag)) = 0 := rfl
+
+@[simp] theorem QueryOp.callCount_cons_elem {W : ℕ} {Tag : Type*} [DecidableEq Tag]
+    (tag : Tag) (g : PlacedGate W) (rest : List (QueryOp W Tag)) :
+    QueryOp.callCount tag (.elem g :: rest) = QueryOp.callCount tag rest := rfl
+
+@[simp] theorem QueryOp.callCount_cons_call {W : ℕ} {Tag : Type*} [DecidableEq Tag]
+    (tag t : Tag) (C : Quantum.Circuit W) (rest : List (QueryOp W Tag)) :
+    QueryOp.callCount tag (.call t C :: rest) =
+      (if t = tag then 1 else 0) + QueryOp.callCount tag rest := by
+  simp [QueryOp.callCount, QueryOp.callCountPred]
+
+@[simp] theorem QueryOp.callCountPred_append {W : ℕ} {Tag : Type*} (p : Tag → Bool)
+    (ops₁ ops₂ : List (QueryOp W Tag)) :
+    QueryOp.callCountPred p (ops₁ ++ ops₂) =
+      QueryOp.callCountPred p ops₁ + QueryOp.callCountPred p ops₂ := by
+  induction ops₁ with
+  | nil => simp
+  | cons op rest ih =>
+    cases op <;> simp [QueryOp.callCountPred, ih, Nat.add_assoc]
+
+@[simp] theorem QueryOp.callCount_append {W : ℕ} {Tag : Type*} [DecidableEq Tag] (tag : Tag)
+    (ops₁ ops₂ : List (QueryOp W Tag)) :
+    QueryOp.callCount tag (ops₁ ++ ops₂) =
+      QueryOp.callCount tag ops₁ + QueryOp.callCount tag ops₂ :=
+  QueryOp.callCountPred_append _ ops₁ ops₂
+
+theorem QueryOp.callCountPred_flatMap {α : Type*} {W : ℕ} {Tag : Type*}
+    (p : Tag → Bool) (l : List α) (f : α → List (QueryOp W Tag)) :
+    QueryOp.callCountPred p (l.flatMap f) =
+      (l.map fun a ↦ QueryOp.callCountPred p (f a)).sum := by
+  induction l with
+  | nil => simp
+  | cons a l ih => simp [QueryOp.callCountPred_append, ih]
+
+theorem QueryOp.callCount_flatMap {α : Type*} {W : ℕ} {Tag : Type*} [DecidableEq Tag]
+    (tag : Tag) (l : List α) (f : α → List (QueryOp W Tag)) :
+    QueryOp.callCount tag (l.flatMap f) = (l.map fun a ↦ QueryOp.callCount tag (f a)).sum :=
+  QueryOp.callCountPred_flatMap _ l f
+
+theorem QueryOp.callCount_add_eq_callCountPred {W : ℕ} {Tag : Type*} [DecidableEq Tag]
+    {t₁ t₂ : Tag} (hne : t₁ ≠ t₂) (ops : List (QueryOp W Tag)) :
+    QueryOp.callCount t₁ ops + QueryOp.callCount t₂ ops =
+      QueryOp.callCountPred (fun t ↦ decide (t = t₁ ∨ t = t₂)) ops := by
+  induction ops with
+  | nil => rfl
+  | cons op rest ih =>
+    cases op with
+    | elem g => simpa [QueryOp.callCount, QueryOp.callCountPred] using ih
+    | call t C =>
+      simp only [QueryOp.callCount, QueryOp.callCountPred] at ih ⊢
+      by_cases h1 : t = t₁ <;> by_cases h2 : t = t₂ <;> simp_all <;> omega
+
+/-- Every `.elem` gate in `ops` belongs to gate set `B`. -/
+@[expose] def QueryOp.AllElemOver {W : ℕ} {Tag : Type*}
+    (B : Set (Σ k, Gate k)) : List (QueryOp W Tag) → Prop
+  | [] => True
+  | .elem g :: rest => (⟨g.arity, g.gate⟩ : Σ k, Gate k) ∈ B ∧ AllElemOver B rest
+  | .call _ _ :: rest => AllElemOver B rest
+
+@[simp] theorem QueryOp.allElemOver_nil {W : ℕ} {Tag : Type*} (B : Set (Σ k, Gate k)) :
+    QueryOp.AllElemOver B ([] : List (QueryOp W Tag)) := trivial
+
+@[simp] theorem QueryOp.allElemOver_cons_elem {W : ℕ} {Tag : Type*} {B : Set (Σ k, Gate k)}
+    (g : PlacedGate W) (rest : List (QueryOp W Tag)) :
+    QueryOp.AllElemOver B (.elem g :: rest) ↔
+      (⟨g.arity, g.gate⟩ : Σ k, Gate k) ∈ B ∧ QueryOp.AllElemOver B rest := Iff.rfl
+
+@[simp] theorem QueryOp.allElemOver_cons_call {W : ℕ} {Tag : Type*} {B : Set (Σ k, Gate k)}
+    (t : Tag) (C : Quantum.Circuit W) (rest : List (QueryOp W Tag)) :
+    QueryOp.AllElemOver B (.call t C :: rest) ↔ QueryOp.AllElemOver B rest := Iff.rfl
+
+@[simp] theorem QueryOp.allElemOver_append {W : ℕ} {Tag : Type*} {B : Set (Σ k, Gate k)}
+    {ops₁ ops₂ : List (QueryOp W Tag)} :
+    QueryOp.AllElemOver B (ops₁ ++ ops₂) ↔
+      QueryOp.AllElemOver B ops₁ ∧ QueryOp.AllElemOver B ops₂ := by
+  induction ops₁ with
+  | nil => simp [QueryOp.AllElemOver]
+  | cons op rest ih =>
+    cases op <;> simp [QueryOp.AllElemOver, ih, and_assoc]
+
+theorem QueryOp.allElemOver_flatMap {α : Type*} {W : ℕ} {Tag : Type*} {B : Set (Σ k, Gate k)}
+    {l : List α} {f : α → List (QueryOp W Tag)} :
+    QueryOp.AllElemOver B (l.flatMap f) ↔ ∀ a ∈ l, QueryOp.AllElemOver B (f a) := by
+  induction l with
+  | nil => simp
+  | cons a l ih => simp [QueryOp.allElemOver_append, ih]
+
+/-- Every `.call t C` entry in `ops` satisfies specification `P t C`. -/
+@[expose] def QueryOp.AllCallsSat {W : ℕ} {Tag : Type*}
+    (P : Tag → Quantum.Circuit W → Prop) : List (QueryOp W Tag) → Prop
+  | [] => True
+  | .elem _ :: rest => AllCallsSat P rest
+  | .call t C :: rest => P t C ∧ AllCallsSat P rest
+
+@[simp] theorem QueryOp.allCallsSat_nil {W : ℕ} {Tag : Type*}
+    (P : Tag → Quantum.Circuit W → Prop) :
+    QueryOp.AllCallsSat P ([] : List (QueryOp W Tag)) := trivial
+
+@[simp] theorem QueryOp.allCallsSat_cons_elem {W : ℕ} {Tag : Type*}
+    {P : Tag → Quantum.Circuit W → Prop} (g : PlacedGate W) (rest : List (QueryOp W Tag)) :
+    QueryOp.AllCallsSat P (.elem g :: rest) ↔ QueryOp.AllCallsSat P rest := Iff.rfl
+
+@[simp] theorem QueryOp.allCallsSat_cons_call {W : ℕ} {Tag : Type*}
+    {P : Tag → Quantum.Circuit W → Prop}
+    (t : Tag) (C : Quantum.Circuit W) (rest : List (QueryOp W Tag)) :
+    QueryOp.AllCallsSat P (.call t C :: rest) ↔ P t C ∧ QueryOp.AllCallsSat P rest := Iff.rfl
+
+@[simp] theorem QueryOp.allCallsSat_append {W : ℕ} {Tag : Type*}
+    {P : Tag → Quantum.Circuit W → Prop} {ops₁ ops₂ : List (QueryOp W Tag)} :
+    QueryOp.AllCallsSat P (ops₁ ++ ops₂) ↔
+      QueryOp.AllCallsSat P ops₁ ∧ QueryOp.AllCallsSat P ops₂ := by
+  induction ops₁ with
+  | nil => simp [QueryOp.AllCallsSat]
+  | cons op rest ih =>
+    cases op <;> simp [QueryOp.AllCallsSat, ih, and_assoc]
+
+theorem QueryOp.allCallsSat_flatMap {α : Type*} {W : ℕ} {Tag : Type*}
+    {P : Tag → Quantum.Circuit W → Prop} {l : List α} {f : α → List (QueryOp W Tag)} :
+    QueryOp.AllCallsSat P (l.flatMap f) ↔ ∀ a ∈ l, QueryOp.AllCallsSat P (f a) := by
+  induction l with
+  | nil => simp
+  | cons a l ih => simp [QueryOp.allCallsSat_append, ih]
+
+theorem QueryOp.allCallsSat_mono {W : ℕ} {Tag : Type*}
+    {P Q : Tag → Quantum.Circuit W → Prop} (hPQ : ∀ t C, P t C → Q t C)
+    {ops : List (QueryOp W Tag)} (h : QueryOp.AllCallsSat P ops) :
+    QueryOp.AllCallsSat Q ops := by
+  induction ops with
+  | nil => trivial
+  | cons op rest ih =>
+    cases op with
+    | elem _ => exact ih h
+    | call t C => exact ⟨hPQ t C h.1, ih h.2⟩
+
+/-- Lift an elementary circuit to `List (QueryOp W Tag)`. -/
+@[expose] def QueryOp.ofElemCircuit {W : ℕ} {Tag : Type*} (C : Quantum.Circuit W) :
+    List (QueryOp W Tag) :=
+  C.map QueryOp.elem
+
+@[simp] theorem QueryOp.toCircuit_ofElemCircuit {W : ℕ} {Tag : Type*} (C : Quantum.Circuit W) :
+    QueryOp.toCircuit (QueryOp.ofElemCircuit C : List (QueryOp W Tag)) = C := by
+  induction C with
+  | nil => rfl
+  | cons g rest ih =>
+    simp only [QueryOp.ofElemCircuit, List.map_cons, QueryOp.toCircuit]
+    rw [← QueryOp.ofElemCircuit, ih]
+
+@[simp] theorem QueryOp.callCountPred_ofElemCircuit {W : ℕ} {Tag : Type*}
+    (p : Tag → Bool) (C : Quantum.Circuit W) :
+    QueryOp.callCountPred p (QueryOp.ofElemCircuit C : List (QueryOp W Tag)) = 0 := by
+  induction C with
+  | nil => rfl
+  | cons g rest ih =>
+    simp only [QueryOp.ofElemCircuit, List.map_cons, QueryOp.callCountPred]
+    rw [← QueryOp.ofElemCircuit, ih]
+
+@[simp] theorem QueryOp.callCount_ofElemCircuit {W : ℕ} {Tag : Type*} [DecidableEq Tag]
+    (tag : Tag) (C : Quantum.Circuit W) :
+    QueryOp.callCount tag (QueryOp.ofElemCircuit C : List (QueryOp W Tag)) = 0 :=
+  QueryOp.callCountPred_ofElemCircuit _ C
+
+theorem QueryOp.allElemOver_ofElemCircuit {W : ℕ} {Tag : Type*} {B : Set (Σ k, Gate k)}
+    {C : Quantum.Circuit W} (hC : C.IsOver B) :
+    QueryOp.AllElemOver B (QueryOp.ofElemCircuit C : List (QueryOp W Tag)) := by
+  induction C with
+  | nil => trivial
+  | cons g rest ih =>
+    refine ⟨hC g (by simp), ih (fun g' hg' ↦ hC g' (by simp [hg']))⟩
+
+theorem QueryOp.allCallsSat_ofElemCircuit {W : ℕ} {Tag : Type*}
+    (P : Tag → Quantum.Circuit W → Prop) (C : Quantum.Circuit W) :
+    QueryOp.AllCallsSat P (QueryOp.ofElemCircuit C : List (QueryOp W Tag)) := by
+  induction C with
+  | nil => trivial
+  | cons _ _ ih => exact ih
+
+/-- Remap wires across a `List (QueryOp m Tag)`. -/
+@[expose] def QueryOp.mapWires {m n : ℕ} {Tag : Type*} (e : Fin m ↪ Fin n) :
+    List (QueryOp m Tag) → List (QueryOp n Tag)
+  | [] => []
+  | .elem g :: rest => .elem (g.mapWires e) :: mapWires e rest
+  | .call t C :: rest => .call t (C.mapWires e) :: mapWires e rest
+
+@[simp] theorem QueryOp.toCircuit_mapWires {m n : ℕ} {Tag : Type*} (e : Fin m ↪ Fin n)
+    (ops : List (QueryOp m Tag)) :
+    QueryOp.toCircuit (QueryOp.mapWires e ops) = (QueryOp.toCircuit ops).mapWires e := by
+  induction ops with
+  | nil => rfl
+  | cons op rest ih =>
+    cases op with
+    | elem g => simp [QueryOp.mapWires, QueryOp.toCircuit, ih]
+    | call t C =>
+      simp only [QueryOp.mapWires, QueryOp.toCircuit, ih]
+      rw [← mapWires_append]
+
+@[simp] theorem QueryOp.callCountPred_mapWires {m n : ℕ} {Tag : Type*}
+    (p : Tag → Bool) (e : Fin m ↪ Fin n) (ops : List (QueryOp m Tag)) :
+    QueryOp.callCountPred p (QueryOp.mapWires e ops) = QueryOp.callCountPred p ops := by
+  induction ops with
+  | nil => rfl
+  | cons op rest ih => cases op <;> simp [QueryOp.mapWires, QueryOp.callCountPred, ih]
+
+@[simp] theorem QueryOp.callCount_mapWires {m n : ℕ} {Tag : Type*} [DecidableEq Tag]
+    (tag : Tag) (e : Fin m ↪ Fin n) (ops : List (QueryOp m Tag)) :
+    QueryOp.callCount tag (QueryOp.mapWires e ops) = QueryOp.callCount tag ops :=
+  QueryOp.callCountPred_mapWires _ e ops
+
+theorem QueryOp.allElemOver_mapWires {m n : ℕ} {Tag : Type*} {B : Set (Σ k, Gate k)}
+    (e : Fin m ↪ Fin n) {ops : List (QueryOp m Tag)} (h : QueryOp.AllElemOver B ops) :
+    QueryOp.AllElemOver B (QueryOp.mapWires e ops) := by
+  induction ops with
+  | nil => trivial
+  | cons op rest ih =>
+    cases op with
+    | elem g => exact ⟨h.1, ih h.2⟩
+    | call t C => exact ih h
+
+theorem QueryOp.allCallsSat_mapWires {m n : ℕ} {Tag : Type*}
+    {P : Tag → Quantum.Circuit m → Prop} {Q : Tag → Quantum.Circuit n → Prop}
+    (e : Fin m ↪ Fin n) (hPQ : ∀ t C, P t C → Q t (C.mapWires e))
+    {ops : List (QueryOp m Tag)} (h : QueryOp.AllCallsSat P ops) :
+    QueryOp.AllCallsSat Q (QueryOp.mapWires e ops) := by
+  induction ops with
+  | nil => trivial
+  | cons op rest ih =>
+    cases op with
+    | elem g => exact ih h
+    | call t C => exact ⟨hPQ t C h.1, ih h.2⟩
+
+/-- Repeat a `List (QueryOp W Tag)` `k` times sequentially. -/
+@[expose] def QueryOp.repeatOp {W : ℕ} {Tag : Type*} (k : ℕ)
+    (ops : List (QueryOp W Tag)) : List (QueryOp W Tag) :=
+  (List.replicate k ops).flatten
+
+@[simp] theorem QueryOp.toCircuit_repeatOp {W : ℕ} {Tag : Type*} (k : ℕ)
+    (ops : List (QueryOp W Tag)) :
+    QueryOp.toCircuit (QueryOp.repeatOp k ops) =
+      (List.replicate k (QueryOp.toCircuit ops)).flatten := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    simp only [QueryOp.repeatOp, List.replicate_succ, List.flatten_cons,
+      QueryOp.toCircuit_append]
+    rw [← QueryOp.repeatOp, ih]
+
+@[simp] theorem QueryOp.callCountPred_repeatOp {W : ℕ} {Tag : Type*}
+    (p : Tag → Bool) (k : ℕ) (ops : List (QueryOp W Tag)) :
+    QueryOp.callCountPred p (QueryOp.repeatOp k ops) = k * QueryOp.callCountPred p ops := by
+  induction k with
+  | zero => simp [QueryOp.repeatOp]
+  | succ k ih =>
+    simp only [QueryOp.repeatOp, List.replicate_succ, List.flatten_cons,
+      QueryOp.callCountPred_append]
+    rw [← QueryOp.repeatOp, ih, Nat.succ_mul]
+    omega
+
+@[simp] theorem QueryOp.callCount_repeatOp {W : ℕ} {Tag : Type*} [DecidableEq Tag]
+    (tag : Tag) (k : ℕ) (ops : List (QueryOp W Tag)) :
+    QueryOp.callCount tag (QueryOp.repeatOp k ops) = k * QueryOp.callCount tag ops :=
+  QueryOp.callCountPred_repeatOp _ k ops
+
+theorem QueryOp.allElemOver_repeatOp {W : ℕ} {Tag : Type*} {B : Set (Σ k, Gate k)}
+    (k : ℕ) {ops : List (QueryOp W Tag)} (h : QueryOp.AllElemOver B ops) :
+    QueryOp.AllElemOver B (QueryOp.repeatOp k ops) := by
+  induction k with
+  | zero => simp [QueryOp.repeatOp]
+  | succ k ih =>
+    simp only [QueryOp.repeatOp, List.replicate_succ, List.flatten_cons,
+      QueryOp.allElemOver_append] at ih ⊢
+    exact ⟨h, ih⟩
+
+theorem QueryOp.allCallsSat_repeatOp {W : ℕ} {Tag : Type*} {P : Tag → Quantum.Circuit W → Prop}
+    (k : ℕ) {ops : List (QueryOp W Tag)} (h : QueryOp.AllCallsSat P ops) :
+    QueryOp.AllCallsSat P (QueryOp.repeatOp k ops) := by
+  induction k with
+  | zero => simp [QueryOp.repeatOp]
+  | succ k ih =>
+    simp only [QueryOp.repeatOp, List.replicate_succ, List.flatten_cons,
+      QueryOp.allCallsSat_append] at ih ⊢
+    exact ⟨h, ih⟩
+
+/-- Unitary inversion of `List (QueryOp W Tag)` with tag map `invTag`. -/
+@[expose] noncomputable def QueryOp.invOp {W : ℕ} {Tag : Type*} (invTag : Tag → Tag) :
+    List (QueryOp W Tag) → List (QueryOp W Tag)
+  | [] => []
+  | .elem g :: rest => invOp invTag rest ++ [.elem (placedGateInv g)]
+  | .call t C :: rest => invOp invTag rest ++ [.call (invTag t) (circuitInv C)]
+
+@[simp] theorem QueryOp.invOp_nil {W : ℕ} {Tag : Type*} (invTag : Tag → Tag) :
+    QueryOp.invOp invTag ([] : List (QueryOp W Tag)) = [] := rfl
+
+@[simp] theorem QueryOp.invOp_cons_elem {W : ℕ} {Tag : Type*} (invTag : Tag → Tag)
+    (g : PlacedGate W) (rest : List (QueryOp W Tag)) :
+    QueryOp.invOp invTag (.elem g :: rest) =
+      QueryOp.invOp invTag rest ++ [.elem (placedGateInv g)] := rfl
+
+@[simp] theorem QueryOp.invOp_cons_call {W : ℕ} {Tag : Type*} (invTag : Tag → Tag)
+    (t : Tag) (C : Quantum.Circuit W) (rest : List (QueryOp W Tag)) :
+    QueryOp.invOp invTag (.call t C :: rest) =
+      QueryOp.invOp invTag rest ++ [.call (invTag t) (circuitInv C)] := rfl
+
+@[simp] theorem QueryOp.toCircuit_invOp {W : ℕ} {Tag : Type*} (invTag : Tag → Tag)
+    (ops : List (QueryOp W Tag)) :
+    QueryOp.toCircuit (QueryOp.invOp invTag ops) = circuitInv (QueryOp.toCircuit ops) := by
+  induction ops with
+  | nil => simp [QueryOp.invOp, QueryOp.toCircuit]
+  | cons op rest ih =>
+    cases op with
+    | elem g =>
+      simp only [QueryOp.invOp, QueryOp.toCircuit_append, ih, QueryOp.toCircuit, circuitInv_cons]
+    | call t C =>
+      simp only [QueryOp.invOp, QueryOp.toCircuit_append, ih, QueryOp.toCircuit, List.append_nil,
+        circuitInv_append]
+
+theorem QueryOp.allElemOver_invOp {W : ℕ} {Tag : Type*} {B : Set (Σ k, Gate k)}
+    (hB : ∀ {k} {U : Gate k}, (⟨k, U⟩ : Σ k, Gate k) ∈ B → (⟨k, U⁻¹⟩ : Σ k, Gate k) ∈ B)
+    (invTag : Tag → Tag) {ops : List (QueryOp W Tag)} (h : QueryOp.AllElemOver B ops) :
+    QueryOp.AllElemOver B (QueryOp.invOp invTag ops) := by
+  induction ops with
+  | nil => trivial
+  | cons op rest ih =>
+    cases op with
+    | elem g =>
+      simp only [QueryOp.invOp, QueryOp.allElemOver_append, QueryOp.AllElemOver]
+      exact ⟨ih h.2, by simpa only [arity_placedGateInv, gate_placedGateInv] using hB h.1, trivial⟩
+    | call t C =>
+      simp only [QueryOp.invOp, QueryOp.allElemOver_append, QueryOp.AllElemOver]
+      exact ⟨ih h, trivial⟩
+
+theorem QueryOp.allCallsSat_invOp' {W : ℕ} {Tag : Type*}
+    {P Q : Tag → Quantum.Circuit W → Prop} {invTag : Tag → Tag}
+    (hPQ : ∀ t C, P t C → Q (invTag t) (circuitInv C))
+    {ops : List (QueryOp W Tag)} (h : QueryOp.AllCallsSat P ops) :
+    QueryOp.AllCallsSat Q (QueryOp.invOp invTag ops) := by
+  induction ops with
+  | nil => trivial
+  | cons op rest ih =>
+    cases op with
+    | elem g =>
+      simpa only [QueryOp.invOp, QueryOp.allCallsSat_append, QueryOp.AllCallsSat, and_true]
+        using ih h
+    | call t C =>
+      simp only [QueryOp.invOp, QueryOp.allCallsSat_append, QueryOp.AllCallsSat]
+      exact ⟨ih h.2, hPQ t C h.1, trivial⟩
+
+theorem QueryOp.allCallsSat_invOp {W : ℕ} {Tag : Type*}
+    {P : Tag → Quantum.Circuit W → Prop} {invTag : Tag → Tag}
+    (hP : ∀ t C, P t C → P (invTag t) (circuitInv C))
+    {ops : List (QueryOp W Tag)} (h : QueryOp.AllCallsSat P ops) :
+    QueryOp.AllCallsSat P (QueryOp.invOp invTag ops) :=
+  QueryOp.allCallsSat_invOp' hP h
+
+theorem QueryOp.callCountPred_invOp {W : ℕ} {Tag : Type*}
+    (p : Tag → Bool) (invTag : Tag → Tag) (ops : List (QueryOp W Tag)) :
+    QueryOp.callCountPred p (QueryOp.invOp invTag ops) =
+      QueryOp.callCountPred (fun t ↦ p (invTag t)) ops := by
+  induction ops with
+  | nil => rfl
+  | cons op rest ih =>
+    cases op with
+    | elem g => simpa [QueryOp.invOp, QueryOp.callCountPred] using ih
+    | call t C =>
+      simp [QueryOp.invOp, QueryOp.callCountPred_append, QueryOp.callCountPred, ih]
+      omega
+
+theorem QueryOp.callCount_invOp_of_equiv {W : ℕ} {Tag : Type*} [DecidableEq Tag]
+    {invTag : Tag → Tag} (t₁ t₂ : Tag) (hiff : ∀ t, invTag t = t₁ ↔ t = t₂)
+    (ops : List (QueryOp W Tag)) :
+    QueryOp.callCount t₁ (QueryOp.invOp invTag ops) = QueryOp.callCount t₂ ops := by
+  rw [QueryOp.callCount, QueryOp.callCountPred_invOp, QueryOp.callCount]
+  congr 1; ext t; simp [hiff t]
+
+/-- Substitute every `.call t C` in `ops` by a lower-level `List (QueryOp W Tag')`. -/
+@[expose] def QueryOp.bind {W : ℕ} {Tag Tag' : Type*}
+    (f : Tag → Quantum.Circuit W → List (QueryOp W Tag')) :
+    List (QueryOp W Tag) → List (QueryOp W Tag')
+  | [] => []
+  | .elem g :: rest => .elem g :: bind f rest
+  | .call t C :: rest => f t C ++ bind f rest
+
+theorem QueryOp.toCircuit_bind {W : ℕ} {Tag Tag' : Type*}
+    (f : Tag → Quantum.Circuit W → List (QueryOp W Tag'))
+    (hf : ∀ t C, QueryOp.toCircuit (f t C) = C) (ops : List (QueryOp W Tag)) :
+    QueryOp.toCircuit (QueryOp.bind f ops) = QueryOp.toCircuit ops := by
+  induction ops with
+  | nil => rfl
+  | cons op rest ih =>
+    cases op with
+    | elem g => simp [QueryOp.bind, QueryOp.toCircuit, ih]
+    | call t C => simp [QueryOp.bind, QueryOp.toCircuit_append, hf, QueryOp.toCircuit, ih]
+
+theorem QueryOp.allElemOver_bind {W : ℕ} {Tag Tag' : Type*} {B : Set (Σ k, Gate k)}
+    (f : Tag → Quantum.Circuit W → List (QueryOp W Tag'))
+    (hf : ∀ t C, QueryOp.AllElemOver B (f t C)) {ops : List (QueryOp W Tag)}
+    (h : QueryOp.AllElemOver B ops) :
+    QueryOp.AllElemOver B (QueryOp.bind f ops) := by
+  induction ops with
+  | nil => trivial
+  | cons op rest ih =>
+    cases op with
+    | elem g => exact ⟨h.1, ih h.2⟩
+    | call t C => simp [QueryOp.bind, QueryOp.allElemOver_append, hf, ih h]
+
+theorem QueryOp.allCallsSat_bind {W : ℕ} {Tag Tag' : Type*}
+    {P : Tag → Quantum.Circuit W → Prop} {Q : Tag' → Quantum.Circuit W → Prop}
+    (f : Tag → Quantum.Circuit W → List (QueryOp W Tag'))
+    (hf : ∀ t C, P t C → QueryOp.AllCallsSat Q (f t C)) {ops : List (QueryOp W Tag)}
+    (h : QueryOp.AllCallsSat P ops) :
+    QueryOp.AllCallsSat Q (QueryOp.bind f ops) := by
+  induction ops with
+  | nil => trivial
+  | cons op rest ih =>
+    cases op with
+    | elem g => exact ih h
+    | call t C => simp [QueryOp.bind, QueryOp.allCallsSat_append, hf t C h.1, ih h.2]
+
+theorem QueryOp.callCountPred_bind_le {W : ℕ} {Tag Tag' : Type*}
+    (f : Tag → Quantum.Circuit W → List (QueryOp W Tag'))
+    (p : Tag → Bool) (p' : Tag' → Bool) (K : ℕ)
+    {P : Tag → Quantum.Circuit W → Prop}
+    (hfc : ∀ t C, P t C →
+      (if p t then QueryOp.callCountPred p' (f t C) ≤ K
+        else QueryOp.callCountPred p' (f t C) = 0))
+    {ops : List (QueryOp W Tag)} (h : QueryOp.AllCallsSat P ops) :
+    QueryOp.callCountPred p' (QueryOp.bind f ops) ≤ QueryOp.callCountPred p ops * K := by
+  induction ops with
+  | nil => simp [QueryOp.bind]
+  | cons op rest ih =>
+    cases op with
+    | elem g => simpa [QueryOp.bind, QueryOp.callCountPred] using ih h
+    | call t C =>
+      simp only [QueryOp.bind, QueryOp.callCountPred_append, QueryOp.callCountPred]
+      have h1 := hfc t C h.1
+      have h2 := ih h.2
+      cases hpt : p t <;> simp only [hpt, Bool.false_eq_true, ↓reduceIte] at h1 ⊢ <;> nlinarith
 
 end Papers.arxiv_2510_02399

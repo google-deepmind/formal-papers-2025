@@ -28,7 +28,7 @@ detectability and observability in a non-uniform setting"* (`arXiv:2512.13589v1`
   `reciprocodetectabilidadyobservabilidad_vacuous` show that on `[Nonempty n]`, backward NUES of
   $A$ ($\mu < \alpha$), forward NUES of $A - LC$, $\|C(t)\| \le C_{\mathrm{bd}} e^{\gamma |t|}$,
   and $\|L(t)\| \le L_{\mathrm{bd}} e^{-\ell |t|}$ with $\gamma < \ell$ (hence literal
-  `\label{reciprocodetectabilidadyobservabilidad}` with $\ell > \gamma + \varepsilon$) are
+  Theorem 9 (`JDE-observability.tex:2419-2431`) with $\ell > \gamma + \varepsilon$) are
   mutually inconsistent via Liouville's determinant formula.
 * **Closed-loop Gramian lower bound**: `hasLowerBound_gramianM_closedLoop_of_nues_exp_decay`
   proves the lower estimate on $M_{A - LC}(t, t + \sigma)$ (non-vacuous when $\ell \le \gamma$).
@@ -676,7 +676,7 @@ theorem nuco_of_nued_exp_bound {n m : Type*} [Fintype n] [DecidableEq n]
   exact (isNUCO_iff_hasNUCOBoundM_and_hasNUCOBoundN A C).mpr ⟨hM, hN⟩
 
 /-- Non-vacuous reciprocal detectability-to-observability theorem
-(`\label{reciprocodetectabilidadyobservabilidad}` specialized to $\lambda = -\ell$, omitting the
+(Theorem 9, `JDE-observability.tex:2419-2431`, specialized to $\lambda = -\ell$, omitting the
 conflicting decay inequalities $\alpha + \mu < \ell$ and $\gamma + \varepsilon < \ell$ that render
 the literal hypotheses vacuous on nonempty state spaces; see
 `reciprocodetectabilidadyobservabilidad_vacuous`). -/

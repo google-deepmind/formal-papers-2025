@@ -34,26 +34,27 @@ logistic regression step-size majorization (`logisticStepSize`,
   `hasGradientAt_linSmoothLoss`, `linStepSize`, `linStepSize_def`, `linStepSize_pos`,
   `pvfSmoothLoss_quad_upper_bound`, `isBounded_sublevel_pvfLinearObj_of_injective`, `thm_opt_ls`.
 - **General regression IPG convergence & logistic regression**: `AssumptionGlmOpt`,
-  `assumptionGlmOpt_def`, `assumptionGlmOpt_iff`, `thm_opt_glm`, `thm_opt_glm_univ`,
-  `logisticSmoothLoss`, `logisticSmoothLoss_def`, `logisticSmoothGrad`,
-  `logisticSmoothGrad_def`, `hasGradientAt_logisticSmoothLoss`, `convexOn_logisticSmoothLoss`,
-  `logisticStepSize`, `logisticStepSize_def`, `logisticStepSize_pos`,
-  `logisticSmoothLoss_quad_upper_bound`.
+  `assumptionGlmOpt_def`, `assumptionGlmOpt_iff`, `thm_opt_glm`, `thm_opt_glm_of_isCompact`,
+  `thm_opt_glm_univ`, `thm_opt_glm_proper_open_counterexample`, `logisticSmoothLoss`,
+  `logisticSmoothLoss_def`, `logisticSmoothGrad`, `logisticSmoothGrad_def`,
+  `hasGradientAt_logisticSmoothLoss`, `convexOn_logisticSmoothLoss`, `logisticStepSize`,
+  `logisticStepSize_def`, `logisticStepSize_pos`, `logisticSmoothLoss_quad_upper_bound`.
 - **Non-vacuity benchmark witness**: `ipg_optimization_benchmark_witness`.
 
 ## Source correspondence
 
 Formalizes Section 4 of `arXiv:2511.06542`
 (`Collapsing_Categories_for_Regression_with_Mixed_Predictors.tex`):
-- `\label{thm_opt_ls}` (`thm_opt_ls`, `isBounded_sublevel_pvfLinearObj_of_injective`);
-- `\label{eq_opt_problem_glm}`, `\label{assu_glm_opt}` (`AssumptionGlmOpt`),
-  `\label{thm_opt_glm}` (`thm_opt_glm`, `thm_opt_glm_univ`);
+- Theorem 4.1 (Section 4.1: `thm_opt_ls`, `isBounded_sublevel_pvfLinearObj_of_injective`);
+- Eq. `(16)` and Assumption 2 (Section 4.2: `AssumptionGlmOpt`);
+- Theorem 4.3 (Section 4.2: `thm_opt_glm`, `thm_opt_glm_of_isCompact`, `thm_opt_glm_univ`,
+  `thm_opt_glm_proper_open_counterexample`);
 - Logistic regression objective, gradient, and step-size majorization (`logisticSmoothLoss`,
   `logisticSmoothGrad`, `hasGradientAt_logisticSmoothLoss`, `convexOn_logisticSmoothLoss`,
   `logisticStepSize`, `logisticSmoothLoss_quad_upper_bound`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators InnerProductSpace NNReal Pointwise
@@ -225,7 +226,7 @@ noncomputable def linSmoothGrad {m p : ℕ} {n : Fin m → ℕ}
 theorem linSmoothGrad_def {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (Y : RespVec n) (β : BlockVec m p) :
     linSmoothGrad X Y β = WithLp.toLp 2 (fun u ↦
-      (2 : ℝ) • (X u).transpose.toEuclideanLin ((X u).toEuclideanLin (β u) - Y u)) := rfl
+      (2 : ℝ) • (X u).transpose.toEuclideanLin ((X u).toEuclideanLin (β u) - Y u)) := by rfl
 
 /-- Gradient of `pvfSmoothLoss X Y (fun _ ↦ 1)` is `linSmoothGrad X Y`. -/
 theorem hasGradientAt_linSmoothLoss {m p : ℕ} {n : Fin m → ℕ}
@@ -241,7 +242,7 @@ noncomputable def linStepSize {m p : ℕ} {n : Fin m → ℕ}
 /-- Definitional unfolding of `linStepSize`. -/
 theorem linStepSize_def {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (u : Fin m) :
-    linStepSize X u = (2 * ‖Matrix.toEuclideanCLM (𝕜 := ℝ) ((X u).transpose * X u)‖)⁻¹ := rfl
+    linStepSize X u = (2 * ‖Matrix.toEuclideanCLM (𝕜 := ℝ) ((X u).transpose * X u)‖)⁻¹ := by rfl
 
 /-- Strict positivity of `linStepSize X u` whenever `X u ≠ 0`. -/
 theorem linStepSize_pos {m p : ℕ} {n : Fin m → ℕ}
@@ -385,17 +386,24 @@ theorem thm_opt_ls {m p : ℕ} {n : Fin m → ℕ}
   have habs := ipg_clusterPt_isMinOn_univ (convexOn_pvfSmoothLoss X Y (fun _ ↦ zero_le_one))
     (hasGradientAt_linSmoothLoss X Y) hcont_g (fun u ↦ (hα u).1) hlam hτ hstep
     (fun t ↦ pvfSmoothLoss_quad_upper_bound X Y hα (β t) (β (t + 1))) hbdd
+  have hobj_eq : pvfLinearObj X Y (fun _ ↦ 1) lam =
+      fun z : BlockVec m p ↦ pvfSmoothLoss X Y (fun _ ↦ 1) z + pairPenalty lam z := by
+    funext z; rw [pvfLinearObj_def, ← pvfSmoothLoss_def]
   let Ω : Set (BlockVec m p) :=
     {z : BlockVec m p | pvfLinearObj X Y (fun _ ↦ 1) lam z ≤ pvfLinearObj X Y (fun _ ↦ 1) lam (β 0)}
   have hβ_mem : ∀ t : ℕ, β t ∈ Ω := by
     intro t
     induction t with
     | zero => change pvfLinearObj X Y (fun _ ↦ 1) lam (β 0) ≤ _; exact le_rfl
-    | succ k ih => exact (habs.1 k).trans ih
+    | succ k ih =>
+      have hk := habs.1 k
+      rw [← hobj_eq] at hk
+      exact hk.trans ih
   have hΩ_comp : IsCompact Ω := Metric.isCompact_of_isClosed_isBounded
     (isClosed_Iic.preimage (continuous_pvfLinearObj X Y (fun _ ↦ 1) lam)) hΩ
   obtain ⟨βStar, _, φ, hφ_mono, hφ_lim⟩ := hΩ_comp.tendsto_subseq hβ_mem
-  exact ⟨⟨βStar, (hφ_lim.mapClusterPt).of_comp hφ_mono.tendsto_atTop⟩, habs.2.2⟩
+  exact ⟨⟨βStar, (hφ_lim.mapClusterPt).of_comp hφ_mono.tendsto_atTop⟩,
+    by simpa only [← hobj_eq] using habs.2.2⟩
 
 end LinearRegressionIPG
 
@@ -428,10 +436,10 @@ theorem assumptionGlmOpt_def {m p : ℕ} (X_set : Set (BlockVec m p)) (L₁ : Bl
          (∃ βTilde ∈ X_set, IsMinOn L X_set βTilde) ∧
          ∀ βHat ∈ X_set,
            Bornology.IsBounded {β ∈ X_set | L β ≤ L βHat} ∧
-           ∃ K : ℝ≥0, LipschitzOnWith K G {β ∈ X_set | L β ≤ L βHat}) := rfl
+           ∃ K : ℝ≥0, LipschitzOnWith K G {β ∈ X_set | L β ≤ L βHat}) := by rfl
 
 /-- Characterization of `AssumptionGlmOpt`. -/
-@[simp, grind =]
+@[grind =]
 theorem assumptionGlmOpt_iff {m p : ℕ} {X_set : Set (BlockVec m p)} {L₁ : BlockVec m p → ℝ}
     {G : BlockVec m p → BlockVec m p} {lam : Fin m → Fin m → ℝ} :
     AssumptionGlmOpt X_set L₁ G lam ↔
@@ -444,7 +452,8 @@ theorem assumptionGlmOpt_iff {m p : ℕ} {X_set : Set (BlockVec m p)} {L₁ : Bl
           Bornology.IsBounded
             {β ∈ X_set | L₁ β + pairPenalty lam β ≤ L₁ βHat + pairPenalty lam βHat} ∧
           ∃ K : ℝ≥0, LipschitzOnWith K G
-            {β ∈ X_set | L₁ β + pairPenalty lam β ≤ L₁ βHat + pairPenalty lam βHat} := Iff.rfl
+            {β ∈ X_set | L₁ β + pairPenalty lam β ≤ L₁ βHat + pairPenalty lam βHat} :=
+              by exact Iff.rfl
 
 /-- Global convergence of the Inexact Proximal Gradient algorithm for general regression under
 compact sublevel set and sublevel collar conditions. -/
@@ -538,6 +547,51 @@ theorem thm_opt_glm {m p : ℕ} {X_set : Set (BlockVec m p)} {L₁ : BlockVec m 
     r Ω₀).trans hcollar_Ω₁)).continuousOn.continuousWithinAt hmem_thick).continuousAt
     (Metric.isOpen_thickening.mem_nhds hmem_thick)) hclust⟩
 
+/-- Global convergence of the Inexact Proximal Gradient algorithm for general regression under
+compactness of the initial sublevel set alone (deriving the `cthickening` collar automatically from
+openness of `X_set` and continuity of `L`). -/
+theorem thm_opt_glm_of_isCompact {m p : ℕ} {X_set : Set (BlockVec m p)} {L₁ : BlockVec m p → ℝ}
+    {G : BlockVec m p → BlockVec m p} {lam : Fin m → Fin m → ℝ}
+    (hassu : AssumptionGlmOpt X_set L₁ G lam)
+    (hlam : ∀ i j, i < j → 0 ≤ lam i j) {τ : ℝ} (hτ : 0 < τ)
+    {β₀ : BlockVec m p} (hβ₀ : β₀ ∈ X_set)
+    (hcomp : IsCompact {β ∈ X_set | L₁ β + pairPenalty lam β ≤ L₁ β₀ + pairPenalty lam β₀}) :
+    let L : BlockVec m p → ℝ := fun z ↦ L₁ z + pairPenalty lam z
+    ∃ α' > 0, ∀ (α : Fin m → ℝ) (hα : ∀ u, 0 < α u ∧ α u ≤ α') (β : ℕ → BlockVec m p),
+      β 0 = β₀ →
+      (∀ t, IsInexactProxGradStep G α lam (fun u ↦ (hα u).1) hlam τ (β t) (β (t + 1))) →
+      (∀ t, β t ∈ X_set) ∧
+        (∃ βStar ∈ X_set, MapClusterPt βStar atTop β) ∧
+        ∀ βStar, MapClusterPt βStar atTop β → βStar ∈ X_set ∧ IsMinOn L X_set βStar := by
+  intro L
+  have hopen : IsOpen X_set := hassu.2.1
+  have hgrad := hassu.2.2.2.2.2.1
+  let Ω₀ : Set (BlockVec m p) := {β ∈ X_set | L β ≤ L β₀}
+  have hL_cont : ContinuousOn L X_set :=
+    ContinuousOn.add (fun x hx ↦ (hgrad x hx).differentiableAt.continuousAt.continuousWithinAt)
+      (continuous_pairPenalty lam).continuousOn
+  have hsub : ∃ r > 0, Metric.cthickening r Ω₀ ⊆ X_set := by
+    by_cases hne : X_setᶜ.Nonempty
+    · obtain ⟨xMin, hxMin_mem, hxMin⟩ := hcomp.exists_isMinOn ⟨β₀, hβ₀, le_rfl⟩
+        (Metric.continuous_infDist_pt X_setᶜ).continuousOn
+      have hd_pos : 0 < Metric.infDist xMin X_setᶜ :=
+        (hopen.isClosed_compl.notMem_iff_infDist_pos hne).1 (by simp [hxMin_mem.1])
+      refine ⟨Metric.infDist xMin X_setᶜ / 2, half_pos hd_pos, fun y hy ↦ ?_⟩
+      by_contra hy_not
+      have hy' := Metric.cthickening_subset_thickening'
+        (by positivity : 0 < 3 * Metric.infDist xMin X_setᶜ / 4) (by linarith) Ω₀ hy
+      obtain ⟨x, hx_mem, hxy⟩ := Metric.mem_thickening_iff.1 hy'
+      have hx_le : Metric.infDist xMin X_setᶜ ≤ Metric.infDist x X_setᶜ := hxMin hx_mem
+      have hinf_le : Metric.infDist x X_setᶜ ≤ dist x y := Metric.infDist_le_dist_of_mem hy_not
+      rw [dist_comm] at hinf_le
+      linarith
+    · rw [Set.not_nonempty_iff_eq_empty, Set.compl_empty_iff] at hne
+      exact ⟨1, zero_lt_one, by simp [hne]⟩
+  obtain ⟨r, hr_pos, hr_sub⟩ := hsub
+  obtain ⟨β₁, hβ₁_mem, hβ₁_max⟩ := hcomp.cthickening.exists_isMaxOn
+    ⟨β₀, Metric.self_subset_cthickening Ω₀ ⟨hβ₀, le_rfl⟩⟩ (hL_cont.mono hr_sub)
+  exact thm_opt_glm hassu hlam hτ hβ₀ hcomp ⟨r, hr_pos, β₁, hr_sub hβ₁_mem, hr_sub, hβ₁_max⟩
+
 /-- Global convergence of the Inexact Proximal Gradient algorithm on `X_set = Set.univ`, where
 `AssumptionGlmOpt Set.univ L₁ G lam` alone guarantees existence of a uniform step-size cap
 `α' > 0`. -/
@@ -560,13 +614,338 @@ theorem thm_opt_glm_univ {m p : ℕ} {L₁ : BlockVec m p → ℝ}
   have hΩ₀_comp : IsCompact Ω₀ := Metric.isCompact_of_isClosed_isBounded
     ((by ext z; simp [Ω₀] : Ω₀ = L ⁻¹' Set.Iic (L β₀)) ▸ isClosed_Iic.preimage hL_cont)
     (hassu.2.2.2.2.2.2.2 β₀ (Set.mem_univ β₀)).1
-  obtain ⟨β₁, _, hβ₁_max⟩ := hΩ₀_comp.cthickening.exists_isMaxOn
-    ⟨β₀, Metric.self_subset_cthickening Ω₀ ⟨Set.mem_univ β₀, le_rfl⟩⟩ hL_cont.continuousOn
-  obtain ⟨α', hα'_pos, hmain⟩ := thm_opt_glm hassu hlam hτ (Set.mem_univ β₀) hΩ₀_comp
-    ⟨1, zero_lt_one, β₁, Set.mem_univ β₁, Set.subset_univ _, fun y hy ↦ hβ₁_max hy⟩
+  obtain ⟨α', hα'_pos, hmain⟩ := thm_opt_glm_of_isCompact hassu hlam hτ (Set.mem_univ β₀) hΩ₀_comp
   exact ⟨α', hα'_pos, fun α hα β hβ0 hstep ↦
     ⟨⟨(hmain α hα β hβ0 hstep).2.1.choose, (hmain α hα β hβ0 hstep).2.1.choose_spec.2⟩,
       fun βStar hclust ↦ ((hmain α hα β hβ0 hstep).2.2 βStar hclust).2⟩⟩
+
+private lemma proper_open_cx_pen_eq (z : BlockVec 2 1) :
+    pairPenalty (fun (_ _ : Fin 2) ↦ (1 / 2 : ℝ)) z = (1 / 2 : ℝ) * |z 0 0 - z 1 0| := by
+  rw [pairPenalty_def, show orderedPairs 2 = {(0, 1)} by decide, Finset.sum_singleton,
+    pairNorm_apply]
+  have hdiff : z 0 - z 1 = EuclideanSpace.single (0 : Fin 1) (z 0 0 - z 1 0) := by
+    ext j; fin_cases j; simp
+  rw [hdiff, PiLp.norm_single, Real.norm_eq_abs]
+
+private lemma proper_open_cx_assu :
+    let X_set : Set (BlockVec 2 1) := {β | 0 < β 0 0}
+    let L₁ : BlockVec 2 1 → ℝ := fun β ↦ (β 0 0 - 3 / 10) ^ 2 + (β 1 0 + 100) ^ 2
+    let G : BlockVec 2 1 → BlockVec 2 1 := fun β ↦ WithLp.toLp 2
+      ![EuclideanSpace.single 0 (2 * (β 0 0 - 3 / 10)),
+        EuclideanSpace.single 0 (2 * (β 1 0 + 100))]
+    let lam : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ 1 / 2
+    AssumptionGlmOpt X_set L₁ G lam := by
+  intro X_set L₁ G lam
+  let c0 : BlockVec 2 1 →L[ℝ] ℝ :=
+    { toFun := fun z ↦ z 0 0
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl
+      cont := (PiLp.continuous_apply 2 _ (0 : Fin 1)).comp (PiLp.continuous_apply 2 _ (0 : Fin 2)) }
+  let c1 : BlockVec 2 1 →L[ℝ] ℝ :=
+    { toFun := fun z ↦ z 1 0
+      map_add' := fun _ _ ↦ rfl
+      map_smul' := fun _ _ ↦ rfl
+      cont := (PiLp.continuous_apply 2 _ (0 : Fin 1)).comp (PiLp.continuous_apply 2 _ (1 : Fin 2)) }
+  have hc0_app : ∀ z : BlockVec 2 1, c0 z = z 0 0 := fun _ ↦ rfl
+  have hc1_app : ∀ z : BlockVec 2 1, c1 z = z 1 0 := fun _ ↦ rfl
+  let β₀ : BlockVec 2 1 := WithLp.toLp 2
+    ![EuclideanSpace.single 0 (1 / 20), EuclideanSpace.single 0 (-200)]
+  have hX_ne : X_set.Nonempty := ⟨β₀, by dsimp [X_set, β₀]; norm_num⟩
+  have hX_open : IsOpen X_set := by
+    have hpre : X_set = c0 ⁻¹' Set.Ioi 0 := rfl
+    rw [hpre]; exact isOpen_Ioi.preimage c0.continuous
+  have hX_conv : Convex ℝ X_set := by
+    have hpre : X_set = c0.toLinearMap ⁻¹' Set.Ioi 0 := rfl
+    rw [hpre]; exact (convex_Ioi (0 : ℝ)).linear_preimage c0.toLinearMap
+  have hL₁_nontriv : ∃ x ∈ X_set, ∃ y ∈ X_set, L₁ x ≠ L₁ y := by
+    let β₁ : BlockVec 2 1 := WithLp.toLp 2
+      ![EuclideanSpace.single 0 (3 / 10), EuclideanSpace.single 0 (-100)]
+    refine ⟨β₀, by dsimp [X_set, β₀]; norm_num, β₁, by dsimp [X_set, β₁]; norm_num, ?_⟩
+    dsimp [L₁, β₀, β₁]; norm_num
+  have hL₁_conv : ConvexOn ℝ X_set L₁ := by
+    refine ⟨hX_conv, fun x _ y _ a b ha hb hab ↦ ?_⟩
+    have hb_eq : b = 1 - a := by linarith
+    subst hb_eq
+    have hsq : ∀ u v c : ℝ,
+        a * (u - c) ^ 2 + (1 - a) * (v - c) ^ 2 - (a * u + (1 - a) * v - c) ^ 2 =
+          a * (1 - a) * (u - v) ^ 2 := fun u v c ↦ by ring
+    have h0 := hsq (x 0 0) (y 0 0) (3 / 10)
+    have h1 := hsq (x 1 0) (y 1 0) (-100)
+    have hp0 : 0 ≤ a * (1 - a) * (x 0 0 - y 0 0) ^ 2 := by positivity
+    have hp1 : 0 ≤ a * (1 - a) * (x 1 0 - y 1 0) ^ 2 := by positivity
+    dsimp only [L₁, smul_eq_mul, PiLp.add_apply, PiLp.smul_apply]
+    linarith
+  have hL₁_grad : ∀ x ∈ X_set, HasGradientAt L₁ (G x) x := fun x _ ↦ by
+    have hf0 : HasFDerivAt (fun z : BlockVec 2 1 ↦ (c0 z - 3 / 10) ^ 2)
+        ((2 * (x 0 0 - 3 / 10)) • c0) x := by
+      have hc := ((c0.hasFDerivAt (x := x)).sub_const (3 / 10 : ℝ)).pow 2
+      convert hc using 1
+      ext z
+      simp only [smul_apply, smul_eq_mul, hc0_app]
+      ring
+    have hf1 : HasFDerivAt (fun z : BlockVec 2 1 ↦ (c1 z + 100) ^ 2)
+        ((2 * (x 1 0 + 100)) • c1) x := by
+      have hc := ((c1.hasFDerivAt (x := x)).add_const (100 : ℝ)).pow 2
+      convert hc using 1
+      ext z
+      simp only [smul_apply, smul_eq_mul, hc1_app]
+      ring
+    have hsum : HasFDerivAt L₁ ((2 * (x 0 0 - 3 / 10)) • c0 + (2 * (x 1 0 + 100)) • c1) x :=
+      hf0.add hf1
+    rw [hasGradientAt_iff_hasFDerivAt]
+    refine hsum.congr_fderiv ?_
+    ext z
+    simp only [InnerProductSpace.toDual_apply_apply, add_apply, smul_apply, smul_eq_mul,
+      hc0_app, hc1_app]
+    rw [PiLp.inner_apply, Fin.sum_univ_two]
+    simp only [G, Fin.isValue, Matrix.cons_val_zero, Matrix.cons_val_one,
+      PiLp.inner_apply, Fin.sum_univ_one, PiLp.single_apply, ↓reduceIte, RCLike.inner_apply,
+      conj_trivial]
+    ring
+  let βTilde : BlockVec 2 1 := WithLp.toLp 2
+    ![EuclideanSpace.single 0 (1 / 20), EuclideanSpace.single 0 (-399 / 4)]
+  have hmin_tilde : IsMinOn (fun β ↦ L₁ β + pairPenalty lam β) X_set βTilde := fun z _ ↦ by
+    change L₁ βTilde + pairPenalty lam βTilde ≤ L₁ z + pairPenalty lam z
+    dsimp only [L₁]
+    rw [proper_open_cx_pen_eq, proper_open_cx_pen_eq]
+    have hβT0 : βTilde 0 0 = 1 / 20 := by simp [βTilde]
+    have hβT1 : βTilde 1 0 = -399 / 4 := by simp [βTilde]
+    have hval_tilde : (βTilde 0 0 - 3 / 10) ^ 2 + (βTilde 1 0 + 100) ^ 2 +
+        (1 / 2 : ℝ) * |βTilde 0 0 - βTilde 1 0| = 2001 / 40 := by
+      rw [hβT0, hβT1]; norm_num
+    have hcomp : (z 0 0 - 1 / 20) ^ 2 + (z 1 0 + 399 / 4) ^ 2 + 2001 / 40 =
+        (z 0 0 - 3 / 10) ^ 2 + (z 1 0 + 100) ^ 2 + (1 / 2 : ℝ) * (z 0 0 - z 1 0) := by ring
+    have habs := le_abs_self (z 0 0 - z 1 0)
+    nlinarith [sq_nonneg (z 0 0 - 1 / 20), sq_nonneg (z 1 0 + 399 / 4)]
+  have hsub_props : ∀ βHat ∈ X_set,
+      Bornology.IsBounded
+        {β ∈ X_set | L₁ β + pairPenalty lam β ≤ L₁ βHat + pairPenalty lam βHat} ∧
+      ∃ K : ℝ≥0, LipschitzOnWith K G
+        {β ∈ X_set | L₁ β + pairPenalty lam β ≤ L₁ βHat + pairPenalty lam βHat} := by
+    intro βHat _
+    refine ⟨?_, ⟨2, LipschitzOnWith.of_dist_le_mul fun x _ y _ ↦ ?_⟩⟩
+    · rw [Metric.isBounded_iff_subset_closedBall (0 : BlockVec 2 1)]
+      let M := L₁ βHat + pairPenalty lam βHat
+      refine ⟨Real.sqrt (max 0 (2 * M + 20001)), fun z hz ↦ ?_⟩
+      rw [Metric.mem_closedBall, dist_zero_right]
+      have hz_le : L₁ z + pairPenalty lam z ≤ M := hz.2
+      have hpen_nn : 0 ≤ pairPenalty lam z := by rw [proper_open_cx_pen_eq]; positivity
+      have hL₁_le : (z 0 0 - 3 / 10) ^ 2 + (z 1 0 + 100) ^ 2 ≤ M := by
+        change L₁ z ≤ M; linarith
+      have hnorm_sq : ‖z‖ ^ 2 ≤ 2 * M + 20001 := by
+        rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two]
+        simp only [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one, Real.norm_eq_abs, sq_abs]
+        nlinarith [sq_nonneg (z 0 0 - 3 / 5), sq_nonneg (z 1 0 + 200)]
+      exact (Real.le_sqrt_of_sq_le (hnorm_sq.trans (le_max_right _ _)))
+    · have hnorm_diff : ‖G x - G y‖ ^ 2 = (2 : ℝ) ^ 2 * ‖x - y‖ ^ 2 := by
+        rw [PiLp.norm_sq_eq_of_L2, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_two, Fin.sum_univ_two]
+        simp only [PiLp.sub_apply, PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one, Real.norm_eq_abs,
+          sq_abs, G]
+        norm_num; ring
+      rw [dist_eq_norm, dist_eq_norm]
+      exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).1
+        (by simpa [NNReal.coe_ofNat, mul_pow] using hnorm_diff.le)
+  exact assumptionGlmOpt_iff.2 ⟨hX_ne, hX_open, hX_conv, hL₁_nontriv, hL₁_conv, hL₁_grad,
+    ⟨βTilde, by dsimp [X_set, βTilde]; norm_num, hmin_tilde⟩, hsub_props⟩
+
+private lemma proper_open_cx_step (a : ℝ) (ha_pos : 0 < a) (ha_le : a ≤ 1 / 100)
+    (curr : BlockVec 2 1) (hcur0_pos : 0 < curr 0 0) (hcur0_le : curr 0 0 ≤ 1 / 20)
+    (hcur1_lo : -200 ≤ curr 1 0) (hcur1_up : curr 1 0 ≤ -189) :
+    let G : BlockVec 2 1 → BlockVec 2 1 := fun β ↦ WithLp.toLp 2
+      ![EuclideanSpace.single 0 (2 * (β 0 0 - 3 / 10)),
+        EuclideanSpace.single 0 (2 * (β 1 0 + 100))]
+    let lam : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ 1 / 2
+    let α : Fin 2 → ℝ := fun _ ↦ a
+    let next : BlockVec 2 1 := WithLp.toLp 2
+      ![EuclideanSpace.single 0 (curr 0 0 - a),
+        EuclideanSpace.single 0 (curr 1 0 + a * (-399 / 2 - 2 * curr 1 0))]
+    IsInexactProxGradStep G α lam (fun _ ↦ ha_pos) (fun _ _ _ ↦ by norm_num)
+      (1 / 10) curr next := by
+  intro G lam α next
+  have hα_pos : ∀ _ : Fin 2, 0 < a := fun _ ↦ ha_pos
+  have hlam_nn : ∀ i j : Fin 2, i < j → 0 ≤ lam i j := fun _ _ _ ↦ by dsimp [lam]; norm_num
+  rw [isInexactProxGradStep_iff]
+  let βHat : BlockVec 2 1 := WithLp.toLp 2 fun u ↦ curr u - α u • G curr u
+  let βStar := exactProxGradMap α lam hα_pos hlam_nn βHat
+  let z0 : ℝ := βHat 0 0 - a / 2
+  let z1 : ℝ := βHat 1 0 + a / 2
+  let c_const : ℝ := (1 / 2 : ℝ) * (βHat 0 0 - βHat 1 0) - a / 4
+  have hsub_id : ∀ z : BlockVec 2 1,
+      pvfSubproblem α lam βHat z =
+        (2 * a)⁻¹ * ((z 0 0 - z0) ^ 2 + (z 1 0 - z1) ^ 2) +
+          (1 / 2 : ℝ) * (|z 0 0 - z 1 0| - (z 0 0 - z 1 0)) + c_const := by
+    intro z
+    rw [pvfSubproblem_def, proper_open_cx_pen_eq, Fin.sum_univ_two]
+    have hn0 : ‖z 0 - βHat 0‖ ^ 2 = (z 0 0 - βHat 0 0) ^ 2 := by
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]; simp [Real.norm_eq_abs, sq_abs]
+    have hn1 : ‖z 1 - βHat 1‖ ^ 2 = (z 1 0 - βHat 1 0) ^ 2 := by
+      rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_one]; simp [Real.norm_eq_abs, sq_abs]
+    rw [hn0, hn1]; dsimp [α, z0, z1, c_const]; field_simp [ha_pos.ne']; ring
+  have hβHat0 : βHat 0 0 = curr 0 0 + a * (3 / 5 - 2 * curr 0 0) := by
+    dsimp [βHat, α, G]; simp; ring
+  have hβHat1 : βHat 1 0 = curr 1 0 + a * (-200 - 2 * curr 1 0) := by
+    dsimp [βHat, α, G]; simp; ring
+  have hz0_eq : z0 = curr 0 0 + a * (1 / 10 - 2 * curr 0 0) := by
+    dsimp [z0]; rw [hβHat0]; ring
+  have hz1_eq : z1 = curr 1 0 + a * (-399 / 2 - 2 * curr 1 0) := by
+    dsimp [z1]; rw [hβHat1]; ring
+  have hstar_ge : c_const ≤ pvfSubproblem α lam βHat βStar := by
+    rw [hsub_id]
+    have hq : 0 ≤ (2 * a)⁻¹ * ((βStar 0 0 - z0) ^ 2 + (βStar 1 0 - z1) ^ 2) := by positivity
+    have ha1 : 0 ≤ (1 / 2 : ℝ) * (|βStar 0 0 - βStar 1 0| - (βStar 0 0 - βStar 1 0)) := by
+      linarith [le_abs_self (βStar 0 0 - βStar 1 0)]
+    linarith
+  have hcurr_ge : c_const + 15842 * a ≤ pvfSubproblem α lam βHat curr := by
+    rw [hsub_id]
+    have hpos_d : 0 ≤ curr 0 0 - curr 1 0 := by linarith
+    rw [abs_of_nonneg hpos_d, sub_self, mul_zero, add_zero]
+    have h1_le : a * 178 ≤ -(curr 1 0 - z1) := by
+      rw [hz1_eq]
+      have : -(curr 1 0 - (curr 1 0 + a * (-399 / 2 - 2 * curr 1 0))) =
+          a * (-399 / 2 - 2 * curr 1 0) := by ring
+      rw [this]
+      exact mul_le_mul_of_nonneg_left (by linarith) ha_pos.le
+    have hsq_le : a ^ 2 * 178 ^ 2 ≤ (curr 1 0 - z1) ^ 2 := by
+      calc a ^ 2 * 178 ^ 2 = (a * 178) ^ 2 := by ring
+        _ ≤ (-(curr 1 0 - z1)) ^ 2 := pow_le_pow_left₀ (by positivity) h1_le 2
+        _ = (curr 1 0 - z1) ^ 2 := neg_sq _
+    have hinv_le_term : (2 * a)⁻¹ * (a ^ 2 * 178 ^ 2) ≤
+        (2 * a)⁻¹ * ((curr 0 0 - z0) ^ 2 + (curr 1 0 - z1) ^ 2) :=
+      mul_le_mul_of_nonneg_left (by linarith [sq_nonneg (curr 0 0 - z0)]) (by positivity)
+    have hcalc2 : (2 * a)⁻¹ * (a ^ 2 * 178 ^ 2) = 15842 * a := by
+      field_simp [ha_pos.ne']; ring
+    linarith
+  have hnext_eq_val : next 0 0 = curr 0 0 - a ∧ next 1 0 = z1 := by
+    refine ⟨?_, ?_⟩
+    · dsimp [next]; simp
+    · dsimp [next]; rw [hz1_eq]; simp
+  have hnext_le : pvfSubproblem α lam βHat next ≤ c_const + 2 * a := by
+    rw [hsub_id]
+    have hpos_d : 0 ≤ next 0 0 - next 1 0 := by
+      rw [hnext_eq_val.1, hnext_eq_val.2, hz1_eq]; nlinarith
+    rw [abs_of_nonneg hpos_d, sub_self, mul_zero, add_zero, hnext_eq_val.2, sub_self,
+      zero_pow (by norm_num : 2 ≠ 0), add_zero]
+    have hdiff_b : -(2 * a) ≤ next 0 0 - z0 ∧ next 0 0 - z0 ≤ 2 * a := by
+      rw [hnext_eq_val.1, hz0_eq]; constructor <;> nlinarith
+    have hsq_le : (next 0 0 - z0) ^ 2 ≤ 4 * a ^ 2 := by
+      calc (next 0 0 - z0) ^ 2 ≤ (2 * a) ^ 2 := sq_le_sq' hdiff_b.1 hdiff_b.2
+        _ = 4 * a ^ 2 := by ring
+    have hinv_le_term : (2 * a)⁻¹ * (next 0 0 - z0) ^ 2 ≤ (2 * a)⁻¹ * (4 * a ^ 2) :=
+      mul_le_mul_of_nonneg_left hsq_le (by positivity)
+    have hcalc1 : (2 * a)⁻¹ * (4 * a ^ 2) = 2 * a := by
+      field_simp [ha_pos.ne']; norm_num
+    linarith [hinv_le_term, hcalc1]
+  change pvfSubproblem α lam βHat next - pvfSubproblem α lam βHat βStar ≤
+    (1 / 10 : ℝ) * (pvfSubproblem α lam βHat curr - pvfSubproblem α lam βHat next)
+  have h1 : pvfSubproblem α lam βHat next - pvfSubproblem α lam βHat βStar ≤ 2 * a :=
+    (sub_le_sub hnext_le hstar_ge).trans_eq (by ring)
+  have h2 : 15840 * a ≤ pvfSubproblem α lam βHat curr - pvfSubproblem α lam βHat next :=
+    (by ring : (15840 : ℝ) * a = (c_const + 15842 * a) - (c_const + 2 * a)).trans_le
+      (sub_le_sub hcurr_ge hnext_le)
+  have h12 : (2 : ℝ) * a ≤ (1 / 10 : ℝ) * (15840 * a) := by nlinarith [ha_pos]
+  exact h1.trans (h12.trans (mul_le_mul_of_nonneg_left h2 (by norm_num)))
+
+/-- **Counterexample on proper open convex domains (Assumption 2 & Theorem 4.3)**:
+On `X_set = {β : BlockVec 2 1 | 0 < β 0 0}` with quadratic `L₁(β) = (β₀₀ - 3/10)² + (β₁₀ + 100)²`,
+penalty `λ = 1/2`, tolerance `τ = 1/10`, and initial iterate `β₀ = (1/20, -200) ∈ X_set`:
+1. `AssumptionGlmOpt X_set L₁ G lam` holds unconditionally (including bounded sublevels, globally
+   `2`-Lipschitz gradient `G`, and an interior global minimizer `(1/20, -399/4) ∈ X_set`).
+2. Without the compact sublevel and collar hypotheses (`hcomp`, `hcollar`) of `thm_opt_glm`,
+   for every `α' > 0` there exist step sizes `α` with `0 < α u ≤ α'` and valid inexact proximal
+   gradient iterates (`IsInexactProxGradStep`) starting at `β₀` that exit `X_set`. -/
+theorem thm_opt_glm_proper_open_counterexample :
+    let X_set : Set (BlockVec 2 1) := {β | 0 < β 0 0}
+    let L₁ : BlockVec 2 1 → ℝ := fun β ↦ (β 0 0 - 3 / 10) ^ 2 + (β 1 0 + 100) ^ 2
+    let G : BlockVec 2 1 → BlockVec 2 1 := fun β ↦ WithLp.toLp 2
+      ![EuclideanSpace.single 0 (2 * (β 0 0 - 3 / 10)),
+        EuclideanSpace.single 0 (2 * (β 1 0 + 100))]
+    let lam : Fin 2 → Fin 2 → ℝ := fun _ _ ↦ 1 / 2
+    let β₀ : BlockVec 2 1 := WithLp.toLp 2
+      ![EuclideanSpace.single 0 (1 / 20), EuclideanSpace.single 0 (-200)]
+    AssumptionGlmOpt X_set L₁ G lam ∧ (0 : ℝ) < 1 / 10 ∧ β₀ ∈ X_set ∧
+      ∀ α' > 0, ∃ (α : Fin 2 → ℝ) (hα : ∀ u, 0 < α u ∧ α u ≤ α') (β : ℕ → BlockVec 2 1),
+        β 0 = β₀ ∧
+        (∀ t, IsInexactProxGradStep G α lam (fun u ↦ (hα u).1)
+          (fun _ _ _ ↦ by norm_num) (1 / 10) (β t) (β (t + 1))) ∧
+        ∃ t : ℕ, β t ∉ X_set := by
+  intro X_set L₁ G lam β₀
+  refine ⟨proper_open_cx_assu, by norm_num, by dsimp [X_set, β₀]; norm_num, fun α' hα' ↦ ?_⟩
+  let a : ℝ := min α' (1 / 100)
+  have ha_pos : 0 < a := lt_min hα' (by norm_num)
+  have ha_le_α' : a ≤ α' := min_le_left _ _
+  have ha_le : a ≤ 1 / 100 := min_le_right _ _
+  let α : Fin 2 → ℝ := fun _ ↦ a
+  have hα : ∀ u, 0 < α u ∧ α u ≤ α' := fun _ ↦ ⟨ha_pos, ha_le_α'⟩
+  let hα_pos : ∀ u, 0 < α u := fun u ↦ (hα u).1
+  let hlam_nn : ∀ i j : Fin 2, i < j → 0 ≤ lam i j := fun _ _ _ ↦ by dsimp [lam]; norm_num
+  let k : ℕ := Nat.ceil ((1 / 20 : ℝ) / a)
+  let stepFn : BlockVec 2 1 → BlockVec 2 1 := fun cur ↦ WithLp.toLp 2
+    ![EuclideanSpace.single 0 (cur 0 0 - a),
+      EuclideanSpace.single 0 (cur 1 0 + a * (-399 / 2 - 2 * cur 1 0))]
+  let β : ℕ → BlockVec 2 1 := Nat.rec β₀ fun t cur ↦
+    if t < k then stepFn cur
+    else exactProxGradMap α lam hα_pos hlam_nn (WithLp.toLp 2 fun u ↦ cur u - α u • G cur u)
+  have hinv_le : ∀ t ≤ k,
+      β t 0 0 = 1 / 20 - (t : ℝ) * a ∧
+      -200 ≤ β t 1 0 ∧ β t 1 0 ≤ -200 + 201 * ((t : ℝ) * a) := by
+    intro t ht
+    induction t with
+    | zero => dsimp [β, β₀]; norm_num
+    | succ t ih =>
+      have ht_le : t ≤ k := Nat.le_of_succ_le ht
+      obtain ⟨hx0, hx1_lo, hx1_hi⟩ := ih ht_le
+      have ht_lt : t < k := ht
+      have hta_lt : (t : ℝ) * a < 1 / 20 := by
+        have hlt_ceil : (t : ℝ) < (1 / 20 : ℝ) / a := by
+          by_contra hge
+          push Not at hge
+          exact absurd (Nat.ceil_le.2 hge) (not_le_of_gt ht_lt)
+        exact (lt_div_iff₀ ha_pos).1 hlt_ceil
+      have hx1_up : β t 1 0 ≤ -189 := by nlinarith
+      have hβ_next : β (t + 1) = stepFn (β t) := by
+        change (if t < k then stepFn (β t) else _) = stepFn (β t)
+        rw [ite_eq_left ht_lt]
+      have hs0 : stepFn (β t) 0 0 = β t 0 0 - a := by
+        simp [stepFn]
+      have hs1 : stepFn (β t) 1 0 = β t 1 0 + a * (-399 / 2 - 2 * β t 1 0) := by
+        simp [stepFn]
+      rw [hβ_next]
+      refine ⟨?_, ?_, ?_⟩
+      · rw [hs0, hx0]; push_cast; ring
+      · rw [hs1]; nlinarith
+      · rw [hs1]; push_cast
+        have hstep_le : a * (-399 / 2 - 2 * β t 1 0) ≤ a * 201 :=
+          mul_le_mul_of_nonneg_left (by linarith) ha_pos.le
+        nlinarith
+  refine ⟨α, hα, β, rfl, fun t ↦ ?_, ⟨k, ?_⟩⟩
+  · by_cases ht : t < k
+    · obtain ⟨hx0, hx1_lo, hx1_hi⟩ := hinv_le t ht.le
+      have hta_lt : (t : ℝ) * a < 1 / 20 := by
+        have hlt_ceil : (t : ℝ) < (1 / 20 : ℝ) / a := by
+          by_contra hge
+          push Not at hge
+          exact absurd (Nat.ceil_le.2 hge) (not_le_of_gt ht)
+        exact (lt_div_iff₀ ha_pos).1 hlt_ceil
+      have hcur0_pos : 0 < β t 0 0 := by linarith
+      have hcur0_le : β t 0 0 ≤ 1 / 20 := by nlinarith
+      have hcur1_up : β t 1 0 ≤ -189 := by nlinarith
+      have hβ_next : β (t + 1) = stepFn (β t) := by
+        change (if t < k then stepFn (β t) else _) = stepFn (β t)
+        rw [ite_eq_left ht]
+      rw [hβ_next]
+      exact proper_open_cx_step a ha_pos ha_le (β t) hcur0_pos hcur0_le hx1_lo hcur1_up
+    · have hβ_next : β (t + 1) = exactProxGradMap α lam hα_pos hlam_nn
+          (WithLp.toLp 2 fun u ↦ β t u - α u • G (β t) u) := by
+        change (if t < k then stepFn (β t) else _) = _
+        rw [ite_eq_right ht]
+      rw [isInexactProxGradStep_iff, hβ_next, sub_self]
+      have hmin := exactProxGradMap_spec α lam hα_pos hlam_nn
+        (WithLp.toLp 2 fun u ↦ β t u - α u • G (β t) u) (Set.mem_univ (β t))
+      exact mul_nonneg (by norm_num) (sub_nonneg.2 hmin)
+  · dsimp [X_set]
+    obtain ⟨hk0, _, _⟩ := hinv_le k le_rfl
+    have hka : (1 / 20 : ℝ) ≤ (k : ℝ) * a := (div_le_iff₀ ha_pos).1 (Nat.le_ceil _)
+    linarith
 
 /-- Smooth negative log-likelihood term `L₁(β) = ∑_u (1ᵀ log(1 + exp(X_u β_u)) - ⟪X_uᵀ Y_u, β_u⟫)`
 for PVF-LASSO logistic regression. -/
@@ -580,7 +959,7 @@ theorem logisticSmoothLoss_def {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (Y : RespVec n) (β : BlockVec m p) :
     logisticSmoothLoss X Y β = ∑ u : Fin m,
       ((∑ i : Fin (n u), Real.log (1 + Real.exp (((X u).toEuclideanLin (β u)) i))) -
-        ⟪(X u).transpose.toEuclideanLin (Y u), β u⟫_ℝ) := rfl
+        ⟪(X u).transpose.toEuclideanLin (Y u), β u⟫_ℝ) := by rfl
 
 /-- Gradient `∇ L₁(β)` for logistic regression, with `u`-th block `X_uᵀ (p_u(β_u) - Y_u)` where
 `p_u(β_u)_i = (1 + exp(-(X_u β_u)_i))⁻¹ = Real.sigmoid ((X_u β_u)_i)`. -/
@@ -594,7 +973,7 @@ noncomputable def logisticSmoothGrad {m p : ℕ} {n : Fin m → ℕ}
 theorem logisticSmoothGrad_def {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (Y : RespVec n) (β : BlockVec m p) :
     logisticSmoothGrad X Y β = WithLp.toLp 2 (fun u ↦ (X u).transpose.toEuclideanLin
-      (WithLp.toLp 2 (fun i ↦ Real.sigmoid (((X u).toEuclideanLin (β u)) i)) - Y u)) := rfl
+      (WithLp.toLp 2 (fun i ↦ Real.sigmoid (((X u).toEuclideanLin (β u)) i)) - Y u)) := by rfl
 
 /-- Gradient of `logisticSmoothLoss X Y` is `logisticSmoothGrad X Y`. -/
 theorem hasGradientAt_logisticSmoothLoss {m p : ℕ} {n : Fin m → ℕ}
@@ -697,7 +1076,8 @@ noncomputable def logisticStepSize {m p : ℕ} {n : Fin m → ℕ}
 /-- Definitional unfolding of `logisticStepSize`. -/
 theorem logisticStepSize_def {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (u : Fin m) :
-    logisticStepSize X u = (‖Matrix.toEuclideanCLM (𝕜 := ℝ) ((X u).transpose * X u)‖ / 4)⁻¹ := rfl
+    logisticStepSize X u = (‖Matrix.toEuclideanCLM (𝕜 := ℝ) ((X u).transpose * X u)‖ / 4)⁻¹ :=
+      by rfl
 
 /-- Strict positivity of `logisticStepSize X u` whenever `X u ≠ 0`. -/
 theorem logisticStepSize_pos {m p : ℕ} {n : Fin m → ℕ}
@@ -802,10 +1182,16 @@ theorem ipg_optimization_benchmark_witness :
   have hshift0' :
       (WithLp.toLp 2 fun u ↦ (0 : EuclideanSpace ℝ (Fin 2)) - α u • linSmoothGrad X Y 0 u) = 0 :=
     by simpa using hshift0
+  have hmin0' :
+      IsMinOn (fun z ↦ pvfSmoothLoss X Y (fun _ ↦ 1) z + pairPenalty lam z) Set.univ 0 := by
+    have heq : (fun z ↦ pvfSmoothLoss X Y (fun _ ↦ 1) z + pairPenalty lam z) =
+        pvfLinearObj X Y (fun _ ↦ 1) lam :=
+      funext fun z ↦ (by rw [pvfLinearObj_def, pvfSmoothLoss_def])
+    simpa only [heq] using hmin0
   have hfix0 : exactProxGradMap α lam hαPos (fun _ _ _ ↦ zero_le_one) (0 : BlockVec 2 2) = 0 := by
     have h := (exactProxGradMap_grad_eq_self_iff_isMinOn
       (convexOn_pvfSmoothLoss X Y (fun _ ↦ zero_le_one))
-      (hasGradientAt_linSmoothLoss X Y 0) α lam hαPos (fun _ _ _ ↦ zero_le_one)).2 hmin0
+      (hasGradientAt_linSmoothLoss X Y 0) α lam hαPos (fun _ _ _ ↦ zero_le_one)).2 hmin0'
     change exactProxGradMap α lam hαPos (fun _ _ _ ↦ zero_le_one)
       (WithLp.toLp 2 fun u ↦ (0 : EuclideanSpace ℝ (Fin 2)) - α u • linSmoothGrad X Y 0 u) = 0
       at h
@@ -824,7 +1210,7 @@ theorem ipg_optimization_benchmark_witness :
             pvfSmoothLoss X Y (fun _ ↦ 1)
               (WithLp.toLp 2 (fun _ ↦ EuclideanSpace.single 0 (1 : ℝ))) = 2)]⟩,
       convexOn_pvfSmoothLoss X Y (fun _ ↦ zero_le_one), fun x _ ↦ hasGradientAt_linSmoothLoss X Y x,
-      ⟨0, Set.mem_univ 0, hmin0⟩, fun βHat _ ↦ ⟨?_,
+      ⟨0, Set.mem_univ 0, hmin0'⟩, fun βHat _ ↦ ⟨?_,
         2, LipschitzOnWith.of_dist_le_mul fun x _ y _ ↦ ?_⟩⟩⟩
   · have hsub := isBounded_sublevel_pvfLinearObj_of_injective X Y hinj
       (fun _ _ _ ↦ zero_le_one) βHat

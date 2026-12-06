@@ -45,14 +45,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md (## Formalization Notes): sharp threshold c > sqrt(2 a R_1) in prop_rotBound and lem_energy (main2.tex:177,184), and q_0 != q_1 condition for Crit^+ at main2.tex:124."
+  divergences: "See README.md (## Formalization Notes): sharp threshold c > sqrt(2 a R_1) in prop_rotBound and lem_energy (main2.tex:177,184), q_0 != q_1 condition for Crit^+ at main2.tex:124, and explicit 0 < R_1 matching the implicit ball-radius convention at main2.tex:112,176,192."
 
 review:
   status: "agent-reviewed"

@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv-2510.12723"
-  description: "Lean 4 formalization of 'Transition Matrices between Plethystic Bases of Polysymmetric Functions via Bijective Methods' (arXiv:2510.12723) in PaperLib."
+  description: "Lean 4 formalization of 'Transition Matrices between Plethystic Bases of Polysymmetric Functions via Bijective Methods' (arXiv:2510.12723v1)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -46,9 +46,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

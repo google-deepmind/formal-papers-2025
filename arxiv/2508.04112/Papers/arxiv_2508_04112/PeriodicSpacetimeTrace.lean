@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -61,9 +61,9 @@ spatial-derivative trace compatibility for Giesselmann and Ranocha (2025).
 
 ## Source correspondence
 
-* `\label{Sec:mst}`, `\label{thm:convergence_mixed}`: `L^2` initial trace theory at `t = 0`,
+* Section 2, Theorem 2.1: `L^2` initial trace theory at `t = 0`,
   `L^∞(0, T; L^2(Ω))` regularity, and classical smooth periodic bridges.
-* `\label{sec:spatial}`: spatial-derivative trace compatibility at `t = 0`.
+* Section 3: spatial-derivative trace compatibility at `t = 0`.
 
 ## Formalization notes
 

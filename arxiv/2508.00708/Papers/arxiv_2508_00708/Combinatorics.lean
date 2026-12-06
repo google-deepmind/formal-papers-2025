@@ -52,13 +52,13 @@ Chu–Vandermonde-type binomial identities used in Sections 2 and 3 of Arya Gaya
 * `main.tex` (`arXiv:2508.00708`):
   * Section 2 (dimension of $H_N$): `card_multiIndexWeightFinset`, `sum_choose_weight_eq`,
     `card_multiIndexLeFinset`.
-  * Proposition 3.1 (`\label{eq17}`): `folner_ratio_tendsto_zero`.
-  * Lemma 3.5 (`\label{eq16}`): `chuVandermonde_two`.
+  * Proposition 3.1: `folner_ratio_tendsto_zero`.
+  * Lemma 3.5: `chuVandermonde_two`.
   * Lemma 3.6: `chuVandermonde_multi`.
-  * Proposition 3.7 (`\label{eq18}`): `trace_shift_diag_exact`, `trace_shift_diag_ratio_tendsto`.
+  * Proposition 3.7: `trace_shift_diag_exact`, `trace_shift_diag_ratio_tendsto`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset
 open scoped BigOperators Topology
@@ -68,35 +68,37 @@ namespace Papers.arxiv_2508_00708
 /-! ### 1. Multi-Index Operations -/
 
 /-- A multi-index $\alpha = (\alpha_1, \dots, \alpha_d) \in \mathbb{N}^d$. -/
+@[nolint defsWithUnderscore]
 abbrev MultiIndex (d : ℕ) := Fin d → ℕ
 
 /-- The total degree (weight) $|\alpha| = \sum_{i=1}^d \alpha_i$ of a multi-index. -/
-def multiWeight {d : ℕ} (w : MultiIndex d) : ℕ :=
+@[expose, nolint defsWithUnderscore] def multiWeight {d : ℕ} (w : MultiIndex d) : ℕ :=
   ∑ i : Fin d, w i
 
 /-- The multi-index factorial $\alpha! = \prod_{i=1}^d \alpha_i!$. -/
-def multiFactorial {d : ℕ} (w : MultiIndex d) : ℕ :=
+@[expose, nolint defsWithUnderscore] def multiFactorial {d : ℕ} (w : MultiIndex d) : ℕ :=
   ∏ i : Fin d, Nat.factorial (w i)
 
 /-- The multinomial coefficient $\binom{|\alpha|}{\alpha} = \frac{|\alpha|!}{\alpha!}$. -/
-def multinomialCoeff {d : ℕ} (w : MultiIndex d) : ℕ :=
+@[expose, nolint defsWithUnderscore] def multinomialCoeff {d : ℕ} (w : MultiIndex d) : ℕ :=
   Nat.factorial (multiWeight w) / multiFactorial w
 
 /-- The $i$-th standard unit multi-index $\epsilon_i \in \mathbb{N}^d$. -/
+@[nolint defsWithUnderscore]
 def basisIndex {d : ℕ} (i : Fin d) : MultiIndex d :=
   Pi.single i 1
 
 theorem multiWeight_def {d : ℕ} (w : MultiIndex d) :
-    multiWeight w = ∑ i : Fin d, w i :=
-  rfl
+    multiWeight w = ∑ i : Fin d, w i := by
+  unfold multiWeight; rfl
 
 theorem multiFactorial_def {d : ℕ} (w : MultiIndex d) :
-    multiFactorial w = ∏ i : Fin d, Nat.factorial (w i) :=
-  rfl
+    multiFactorial w = ∏ i : Fin d, Nat.factorial (w i) := by
+  unfold multiFactorial; rfl
 
 theorem multinomialCoeff_def {d : ℕ} (w : MultiIndex d) :
-    multinomialCoeff w = Nat.factorial (multiWeight w) / multiFactorial w :=
-  rfl
+    multinomialCoeff w = Nat.factorial (multiWeight w) / multiFactorial w := by
+  unfold multinomialCoeff; rfl
 
 @[simp]
 theorem basisIndex_self {d : ℕ} (i : Fin d) : basisIndex i i = 1 :=
@@ -184,10 +186,12 @@ theorem multinomialCoeff_zero (d : ℕ) : multinomialCoeff (0 : MultiIndex d) = 
 /-! ### 2. Finite Sets of Multi-Indices of Fixed or Bounded Weight -/
 
 /-- The finite set of multi-indices $w \in \mathbb{N}^d$ of exact weight $|w| = j$. -/
+@[nolint defsWithUnderscore]
 def multiIndexWeightFinset (d j : ℕ) : Finset (MultiIndex d) :=
   (Fintype.piFinset fun _ : Fin d => Finset.range (j + 1)).filter (fun w => multiWeight w = j)
 
 /-- The finite set of multi-indices $w \in \mathbb{N}^d$ of weight $|w| \le N$. -/
+@[nolint defsWithUnderscore]
 def multiIndexLeFinset (d N : ℕ) : Finset (MultiIndex d) :=
   (Fintype.piFinset fun _ : Fin d => Finset.range (N + 1)).filter (fun w => multiWeight w ≤ N)
 
@@ -252,7 +256,7 @@ private theorem sum_choose_add_eq (k j : ℕ) :
     have h1 : k + (j + 1) = k + j + 1 := by omega
     rw [h1, Nat.choose_succ_succ (k + j + 1) j]
 
-/-- **Lemma 3.5 (`\label{eq16}`)** (Chu–Vandermonde-type identity):
+/-- **Lemma 3.5** (Chu–Vandermonde-type identity):
 $$\sum_{w_1 + w_2 = j} \binom{k_1 + w_1}{w_1} \binom{k_2 + w_2}{w_2} =
   \binom{k_1 + k_2 + j + 1}{j}.$$ -/
 theorem chuVandermonde_two (k₁ k₂ j : ℕ) :
@@ -501,7 +505,7 @@ theorem choose_weight_div_choose_le_eq {d : ℕ} [NeZero d] (N : ℕ) :
   rw [div_eq_div_iff hpos.ne' hnd]
   linarith
 
-/-- Følner ratio bound in Proposition 3.1 (`\label{eq17}`):
+/-- Følner ratio bound in Proposition 3.1:
 $$\lim_{N \to \infty} \frac{\binom{N + d - 1}{d - 1}}{\binom{N + d}{d}} = 0.$$ -/
 theorem folner_ratio_tendsto_zero {d : ℕ} [NeZero d] :
     Tendsto (fun N : ℕ => (Nat.choose (N + d - 1) (d - 1) : ℝ) / (Nat.choose (N + d) d : ℝ))
@@ -542,7 +546,7 @@ private theorem weight_factorial_ratio_eq_prod_choose {d : ℕ} (w α : MultiInd
   rw [hwa, hfact]
   field_simp
 
-/-- Exact finite-$N$ trace formula in Proposition 3.7 (`\label{eq18}`):
+/-- Exact finite-$N$ trace formula in Proposition 3.7:
 $$\sum_{|w| \le N} \|S^\alpha e_w\|^2 =
   \frac{\alpha!}{(|\alpha| + d - 1)!}
     \sum_{j=0}^N \frac{(|\alpha| + j + d - 1)!}{(|\alpha| + j)!}.$$ -/
@@ -746,7 +750,7 @@ theorem add_one_le_choose_add (d N : ℕ) [NeZero d] :
       exact Nat.le_add_right _ _
     exact ihm.trans hle
 
-/-- Asymptotic diagonal shift trace limit in Proposition 3.7 (`\label{eq18}`):
+/-- Asymptotic diagonal shift trace limit in Proposition 3.7:
 $$\lim_{N \to \infty} \frac{\sum_{|w| \le N} \|S^\alpha e_w\|^2}{\binom{N + d}{d}} =
   \frac{(d - 1)!\,\alpha!}{(d - 1 + |\alpha|)!}.$$ -/
 theorem trace_shift_diag_ratio_tendsto {d : ℕ} [NeZero d] (α : MultiIndex d) :

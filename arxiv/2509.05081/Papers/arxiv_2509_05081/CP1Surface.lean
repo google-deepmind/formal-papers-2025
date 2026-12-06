@@ -35,7 +35,7 @@ Galli, Huang, and Tartaglino-Mazzucchelli (`arXiv:2509.05081v1`):
 
 ## Source correspondence
 
-Corresponds to Section 2.3 (`\label{STCPN}`, lines 1212–1261) of
+Corresponds to Section 2.3 (lines 1212–1261) of
 `current_draft.tex`.
 -/
 

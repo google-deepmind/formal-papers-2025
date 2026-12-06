@@ -23,12 +23,11 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 # Runtime Advantage Classification, Scaling Invariance, and Graph Survey Synthesis
 
-This module formalizes Section II.C (`main.tex:275-299`), Section III.C (`\label{def:good}`,
-`\label{def:bad}`), Section IV Tables II–V (`\label{tab:yaya}`, `\label{tab:yaya2}`,
-`\label{tab:incidence_complexity}`, `\label{tab:incidence2}`), Section VIII item 2 (`GN graph
-(No)` cancellation), Section S.4 edge-weight scaling (`main.tex:1227`), and the
-`\label{th:new_graph}` simple-graph counterexample from Shetty et al., *"Do quantum linear solvers
-offer advantage for networks-based system of linear equations?"* (`arXiv:2509.00913v1`).
+This module formalizes Section II.C (`main.tex:275-299`), Section III.C (Definitions III.4–III.5),
+Section IV Tables II–V, Section VIII item 2 (`GN graph (No)` cancellation), Section S.4
+edge-weight scaling (`main.tex:1227`), and the Theorem 3 simple-graph counterexample from Shetty
+et al., *"Do quantum linear solvers offer advantage for networks-based system of linear
+equations?"* (`arXiv:2509.00913v1`).
 
 ## Main declarations
 
@@ -72,14 +71,14 @@ offer advantage for networks-based system of linear equations?"* (`arXiv:2509.00
   VIII item 2 (`main.tex:989`), and S.4 (`main.tex:1227`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open Filter
 
 namespace Papers.arxiv_2509_00913
 
-/-! ### 1. Section S.4 Uniform Edge-Weight Scaling & `\label{th:new_graph}` Counterexample -/
+/-! ### 1. Section S.4 Uniform Edge-Weight Scaling & Theorem 3 Counterexample -/
 
 section UniformWeightScaling
 
@@ -143,9 +142,10 @@ section NewGraphCounterexample
 
 open ElectricalNetwork SimpleGraph
 
-/-- **Counterexample for `\label{th:new_graph}`**: on $G = K_2$ (`⊤ : SimpleGraph (Fin 2)`) with
-$k = 2$ and repeated tuple $u_0 = u_1 = 0$, the simple twin-vertex extension has twin degree `1`
-and eigenvector `unitDemand (Sum.inr 0) (Sum.inr 1)` of eigenvalue `1 ≠ 2`. -/
+/-- **Counterexample for Theorem 3 (`main.tex:966–969`)**: on $G = K_2$
+(`⊤ : SimpleGraph (Fin 2)`) with $k = 2$ and repeated tuple $u_0 = u_1 = 0$, the simple twin-vertex
+extension has twin degree `1` and eigenvector `unitDemand (Sum.inr 0) (Sum.inr 1)` of eigenvalue
+`1 ≠ 2`. -/
 theorem twinExtensionGraph_fin2_counterexample :
     let G : SimpleGraph (Fin 2) := ⊤
     let u : Fin 2 → Fin 2 := fun _ ↦ 0
@@ -181,7 +181,7 @@ section SolverHierarchyAndThresholds
 
 /-- Asymptotic exponential advantage for HHL-AA (`main.tex:299-300`):
 $\exists \delta > 0,\ \forall^\infty n,\ (N n)^\delta \le R_{\mathrm{HHL\text{-}AA}}$. -/
-def HasHhlAaAdvantage (N s κ : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasHhlAaAdvantage (N s κ : ℕ → ℝ) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop, (N n) ^ δ ≤ hhlAaRuntimeRatio (N n) (s n) (κ n)
 
 /-- Definitional expansion of `HasHhlAaAdvantage`. -/
@@ -191,7 +191,7 @@ theorem hasHhlAaAdvantage_iff (N s κ : ℕ → ℝ) :
   Iff.rfl
 
 /-- Asymptotic exponential advantage for Psi-HHL (`main.tex:299-300`). -/
-def HasPsiHhlAdvantage (N s κ : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasPsiHhlAdvantage (N s κ : ℕ → ℝ) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop, (N n) ^ δ ≤ psiHhlRuntimeRatio (N n) (s n) (κ n)
 
 /-- Definitional expansion of `HasPsiHhlAdvantage`. -/
@@ -201,7 +201,7 @@ theorem hasPsiHhlAdvantage_iff (N s κ : ℕ → ℝ) :
   Iff.rfl
 
 /-- Asymptotic exponential advantage for CKS(1) and AQC(1) (`main.tex:299-300, 440`). -/
-def HasCksOneAdvantage (N s κ : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasCksOneAdvantage (N s κ : ℕ → ℝ) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop, (N n) ^ δ ≤ cksOneRuntimeRatio (N n) (s n) (κ n)
 
 /-- Definitional expansion of `HasCksOneAdvantage`. -/
@@ -212,7 +212,7 @@ theorem hasCksOneAdvantage_iff (N s κ : ℕ → ℝ) :
 
 /-- No asymptotic exponential advantage for CKS(1) and AQC(1) (`Nil` in Tables III & V,
 including constant or logarithmic speedups $R(\mathcal{N})_2 = o(\mathcal{N}^\delta)$). -/
-def HasNoCksOneAdvantage (N s κ : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasNoCksOneAdvantage (N s κ : ℕ → ℝ) : Prop :=
   ∀ δ : ℝ, 0 < δ → ∀ᶠ n in atTop, cksOneRuntimeRatio (N n) (s n) (κ n) < (N n) ^ δ
 
 /-- Definitional expansion of `HasNoCksOneAdvantage`. -/
@@ -227,7 +227,7 @@ theorem HasNoCksOneAdvantage.not_hasCksOneAdvantage {N s κ : ℕ → ℝ}
   rintro ⟨δ, hδ, hg⟩; obtain ⟨n, h1, h2⟩ := ((h δ hδ).and hg).exists; linarith
 
 /-- Asymptotic exponential advantage for Dream QLS (`main.tex:299-300, 440`). -/
-def HasDreamQlsAdvantage (N s κ : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasDreamQlsAdvantage (N s κ : ℕ → ℝ) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop, (N n) ^ δ ≤ dreamQlsRuntimeRatio (N n) (s n) (κ n)
 
 /-- Definitional expansion of `HasDreamQlsAdvantage`. -/
@@ -238,7 +238,7 @@ theorem hasDreamQlsAdvantage_iff (N s κ : ℕ → ℝ) :
 
 /-- No asymptotic exponential advantage for Dream QLS (`Nil` in Tables III & V, including
 constant or logarithmic speedups $R(\mathcal{N})_3 = o(\mathcal{N}^\delta)$, `main.tex:714`). -/
-def HasNoDreamQlsAdvantage (N s κ : ℕ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def HasNoDreamQlsAdvantage (N s κ : ℕ → ℝ) : Prop :=
   ∀ δ : ℝ, 0 < δ → ∀ᶠ n in atTop, dreamQlsRuntimeRatio (N n) (s n) (κ n) < (N n) ^ δ
 
 /-- Definitional expansion of `HasNoDreamQlsAdvantage`. -/
@@ -417,6 +417,7 @@ theorem hasHhlAdvantage_of_sublinear {N s κ : ℕ → ℝ} {δ C : ℝ} (hδ : 
           (by positivity) (div_nonneg hN_pos.le hden_pos.le)
 
 /-- Asymptotic exponential advantage for the phase randomisation method (`main.tex:277, 299`). -/
+@[expose, nolint defsWithUnderscore]
 def HasPhaseRandomisationAdvantage (N κ : ℕ → ℝ) : Prop :=
   ∃ δ : ℝ, 0 < δ ∧ ∀ᶠ n in atTop, (N n) ^ δ ≤ phaseRandomisationRuntimeRatio (N n) (κ n)
 
@@ -1154,8 +1155,11 @@ theorem turanGraph_two_advantage :
     exact (div_le_self (by linarith) hsn).trans
       (hκ3.trans (by exact_mod_cast (by omega : (3 : ℕ) ≤ 3 * (n + 4))))
 
-/-- **Table IV (`directedHypercubeGraph`)**: directed hypercubes achieve exponential advantage
-for HHL, CKS(1)/AQC(1), and Dream QLS. -/
+/-- **Table IV (`Directed Hypercube graph (Yes)`, `main.tex:642–644, 1414–1416`)**: directed
+hypercubes (with their unique source and sink, as tabulated in Table IV) achieve exponential
+advantage for HHL, CKS(1)/AQC(1), and Dream QLS. See
+`DirectedHypercubeElimAdvantage.lean` (`directedHypercubeGraph_alg1_elim_advantage`) for the
+source/sink-eliminated version after Algorithm 1. -/
 theorem directedHypercubeGraph_advantage :
     let B := fun n : ℕ ↦ digraphArcIncMatrix ℝ (directedHypercubeGraph (n + 2))
     let N := fun n : ℕ ↦ (systemSize (Matrix.blockDilation (B n)) : ℝ)

@@ -11,9 +11,9 @@ module
 -/
 
 public import PaperLib.LinearAlgebra.Matrix.SchurComplement
-public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import Mathlib.Algebra.Order.Star.Real
 
 /-!
 # Quasi-Definite Block Matrices, Pivot Elimination, and Dynamic Pivot Regularisation
@@ -55,64 +55,66 @@ Gondzio (`arXiv:2508.04370v1`) under standard Lean axioms over arbitrary finite 
 
 ## Main declarations
 
-* `Papers.«arxiv-2508.04370».quasiDefBlock`, `Papers.«arxiv-2508.04370».IsQuasiDefiniteBlock`:
+* `Papers.arxiv_2508_04370.quasiDefBlock`, `Papers.arxiv_2508_04370.IsQuasiDefiniteBlock`:
   symmetric `2 × 2` block matrices and the quasi-definiteness predicate `M₁₁ ≺ 0`, `M₂₂ ≻ 0`.
-* `Papers.«arxiv-2508.04370».IsQuasiDefiniteBlock.posDef_schur₂₂`,
-  `Papers.«arxiv-2508.04370».IsQuasiDefiniteBlock.neg_posDef_schur₁₁`,
-  `Papers.«arxiv-2508.04370».IsQuasiDefiniteBlock.isUnit`,
-  `Papers.«arxiv-2508.04370».IsQuasiDefiniteBlock.signature_eq`:
+* `Papers.arxiv_2508_04370.IsQuasiDefiniteBlock.posDef_schur₂₂`,
+  `Papers.arxiv_2508_04370.IsQuasiDefiniteBlock.neg_posDef_schur₁₁`,
+  `Papers.arxiv_2508_04370.IsQuasiDefiniteBlock.isUnit`,
+  `Papers.arxiv_2508_04370.IsQuasiDefiniteBlock.signature_eq`:
   definiteness of both Schur complements, invertibility, and Haynsworth inertia.
-* `Papers.«arxiv-2508.04370».pivotStageMatrix`, `Papers.«arxiv-2508.04370».IsNegPivotStructure`,
-  `Papers.«arxiv-2508.04370».negPivotLeadBlock`, `Papers.«arxiv-2508.04370».IsNegDefLeadBlock`:
+* `Papers.arxiv_2508_04370.pivotStageMatrix`, `Papers.arxiv_2508_04370.IsNegPivotStructure`,
+  `Papers.arxiv_2508_04370.negPivotLeadBlock`, `Papers.arxiv_2508_04370.IsNegDefLeadBlock`:
   single-pivot elimination stage structure and negative definiteness of the leading block.
-* `Papers.«arxiv-2508.04370».schurBlock11`, `Papers.«arxiv-2508.04370».schurBlock21`,
-  `Papers.«arxiv-2508.04370».schurBlock22`, `Papers.«arxiv-2508.04370».pivotSchurComplement`,
-  `Papers.«arxiv-2508.04370».pivotSchurComplement_eq_schur`:
+* `Papers.arxiv_2508_04370.schurBlock11`, `Papers.arxiv_2508_04370.schurBlock21`,
+  `Papers.arxiv_2508_04370.schurBlock22`, `Papers.arxiv_2508_04370.pivotSchurComplement`,
+  `Papers.arxiv_2508_04370.pivotSchurComplement_eq_schur`:
   rank-one Schur complement blocks and agreement with matrix block elimination.
-* `Papers.«arxiv-2508.04370».quasidefinite_pivotSchurComplement`,
-  `Papers.«arxiv-2508.04370».quasidefinite_pivotSchurComplement_of_neg_pivot`,
-  `Papers.«arxiv-2508.04370».quasidefinite_schur_of_pos_pivot`,
-  `Papers.«arxiv-2508.04370».exists_posPivot_quasidefinite_witness`:
+* `Papers.arxiv_2508_04370.quasidefinite_pivotSchurComplement`,
+  `Papers.arxiv_2508_04370.quasidefinite_pivotSchurComplement_of_neg_pivot`,
+  `Papers.arxiv_2508_04370.quasidefinite_schur_of_pos_pivot`,
+  `Papers.arxiv_2508_04370.exists_posPivot_quasidefinite_witness`:
   preservation of quasi-definiteness under negative and positive pivot elimination and
   positive-pivot non-vacuity witness.
-* `Papers.«arxiv-2508.04370».perturbed_pivot_telescoping_identity`,
-  `Papers.«arxiv-2508.04370».perturbed_pivot_quadForm_lt_zero_iff`,
-  `Papers.«arxiv-2508.04370».perturbed_pivot_quadForm_nonpos`,
-  `Papers.«arxiv-2508.04370».perturbed_pivot_bound_and_coeff_neg`,
-  `Papers.«arxiv-2508.04370».perturbed_pivot_zero_vec_counterexample`,
-  `Papers.«arxiv-2508.04370».exists_perturbed_schurBlock11_quadForm_gt`,
-  `Papers.«arxiv-2508.04370».pos_pivot_perturbation_spreads_indefiniteness`:
+* `Papers.arxiv_2508_04370.perturbed_pivot_telescoping_identity`,
+  `Papers.arxiv_2508_04370.perturbed_pivot_quadForm_lt_zero_iff`,
+  `Papers.arxiv_2508_04370.perturbed_pivot_quadForm_nonpos`,
+  `Papers.arxiv_2508_04370.perturbed_pivot_bound_and_coeff_neg`,
+  `Papers.arxiv_2508_04370.perturbed_pivot_zero_vec_counterexample`,
+  `Papers.arxiv_2508_04370.exists_perturbed_schurBlock11_quadForm_gt`,
+  `Papers.arxiv_2508_04370.pos_pivot_perturbation_spreads_indefiniteness`:
   perturbed-pivot identity, strict and non-strict inequalities, zero-vector witness, blow-up, and
   sign-flip spread.
-* `Papers.«arxiv-2508.04370».pivotRegRatio`, `Papers.«arxiv-2508.04370».pivotRegMax`,
-  `Papers.«arxiv-2508.04370».schurBlock11_diag_neg_iff_lt_abs`,
-  `Papers.«arxiv-2508.04370».schur_diag_strict_signs_iff`,
-  `Papers.«arxiv-2508.04370».schur_diag_nonpos_iff_le_pivotRegMax`,
-  `Papers.«arxiv-2508.04370».prop_regularise_boundary_counterexample`,
-  `Papers.«arxiv-2508.04370».exists_strict_diag_signs_not_quasidefinite`:
+* `Papers.arxiv_2508_04370.pivotRegRatio`, `Papers.arxiv_2508_04370.pivotRegMax`,
+  `Papers.arxiv_2508_04370.schurBlock11_diag_neg_iff_lt_abs`,
+  `Papers.arxiv_2508_04370.schur_diag_strict_signs_iff`,
+  `Papers.arxiv_2508_04370.schur_diag_nonpos_iff_le_pivotRegMax`,
+  `Papers.arxiv_2508_04370.pivotSchurComplement_diag_strict_signs_iff`,
+  `Papers.arxiv_2508_04370.pivotSchurComplement_diag_nonpos_pos_iff`,
+  `Papers.arxiv_2508_04370.prop_regularise_boundary_counterexample`,
+  `Papers.arxiv_2508_04370.exists_strict_diag_signs_not_quasidefinite`:
   diagonal-sign regularisation threshold, boundary counterexample, and strictness witness.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2508.04370v1`), Subsection 3.2
-(`\label{eq:regul_matrix}`, line 273) and Subsection 4.6 ("Quasi-definiteness and signs of the
-pivots", lines 433–575):
+(`main.tex:273`, Eq. (8)) and Subsection 4.6 ("Quasi-definiteness and signs of the
+pivots", `main.tex:433–575`):
 * Lines 273, 433–435, 515 (quasi-definite block matrices, nonsingularity, diagonal signs, and
   inertia): `quasiDefBlock`, `IsQuasiDefiniteBlock`, `IsQuasiDefiniteBlock.posDef_schur₂₂`,
   `IsQuasiDefiniteBlock.neg_posDef_schur₁₁`, `IsQuasiDefiniteBlock.isUnit`,
   `IsQuasiDefiniteBlock.diag₁₁_neg`, `IsQuasiDefiniteBlock.diag₂₂_pos`,
   `IsQuasiDefiniteBlock.signature_eq`, `IsQuasiDefiniteBlock.sigPos_eq`,
   `IsQuasiDefiniteBlock.sigNeg_eq`, `IsQuasiDefiniteBlock.finrank_radical_eq_zero`.
-* `\label{assum:structure}` (lines 463–474): `pivotStageMatrix`, `IsNegPivotStructure`.
-* `\label{assum:quasi}` (lines 477–483, 493–511): `negPivotLeadBlock`, `IsNegDefLeadBlock`,
+* Assumption 1 (`main.tex:463–474`): `pivotStageMatrix`, `IsNegPivotStructure`.
+* Assumption 2 (`main.tex:477–483, 493–511`): `negPivotLeadBlock`, `IsNegDefLeadBlock`,
   `isNegDefLeadBlock_iff_quadForm`, `IsNegDefLeadBlock.pivot_neg`, `IsNegDefLeadBlock.neg_posDef`.
-* Unlabelled Proposition 1 and positive-pivot counterpart (lines 485–515): `schurBlock11`,
+* Proposition 1 and positive-pivot counterpart (`main.tex:485–515`): `schurBlock11`,
   `schurBlock21`, `schurBlock22`, `pivotSchurComplement`, `pivotSchurComplement_eq_schur`,
   `quasidefinite_pivotSchurComplement`, `quasidefinite_pivotSchurComplement_of_neg_pivot`,
   `posPivotStageMatrix`, `posPivotTrailBlock`, `IsPosDefTrailBlock`,
   `posPivotStageMatrix_schur_eq`, `quasidefinite_schur_of_pos_pivot`,
   `exists_posPivot_quasidefinite_witness`.
-* Unlabelled Proposition 2 and discussion (lines 522–546):
+* Proposition 2 and discussion (`main.tex:522–546`):
   `leadBlock_quadForm_completion_of_squares`, `perturbed_pivot_telescoping_identity`,
   `perturbed_pivot_completion_of_squares`, `perturbed_pivot_quadForm_lt_zero_iff`,
   `perturbed_pivot_quadForm_nonpos`, `perturbed_pivot_bound_and_coeff_neg`,
@@ -124,25 +126,27 @@ pivots", lines 433–575):
   `perturbed_pivot_bound_and_coeff_neg`), while at `x = 0` the homogeneous expression vanishes
   (`perturbed_pivot_zero_vec_counterexample`) and the non-strict bound `≤ 0` holds for all `x`
   (`perturbed_pivot_quadForm_nonpos`).
-* `\label{prop:regularise}` (Proposition 3 and discussion, lines 548–568): `pivotRegRatio`,
+* Proposition 3 and discussion (`main.tex:548–568`): `pivotRegRatio`,
   `pivotRegMax`, `schurBlock11_diag_neg_iff_lt_abs`, `schur_diag_strict_signs_iff`,
-  `schur_diag_nonpos_iff_le_pivotRegMax`, `prop_regularise_boundary_counterexample`,
+  `schur_diag_nonpos_iff_le_pivotRegMax`, `pivotSchurComplement_diag_strict_signs_iff`,
+  `pivotSchurComplement_diag_nonpos_pos_iff`, `prop_regularise_boundary_counterexample`,
   `exists_strict_diag_signs_not_quasidefinite`.
 
 ## Formalization notes
 
-* In `arXiv:2508.04370v1`, Subsection 4.6, Proposition 3 (`\label{prop:regularise}`, lines 551–566),
+* In `arXiv:2508.04370v1`, Subsection 4.6, Proposition 3 (`main.tex:551–566`),
   the statement writes the non-strict threshold `|p| ≥ max_j (q₁)_j² / -(M₁₁)_{jj}` while the proof
-  (lines 563–565) equates strict negativity of the updated `(1,1)` diagonal entries
+  (`main.tex:563–565`) equates strict negativity of the updated `(1,1)` diagonal entries
   `(M₁₁)_{jj} - p⁻¹ (q₁)_j² < 0` with `(M₁₁)_{jj} + |p|⁻¹ (q₁)_j² < 0`, which rearranges to the
   strict inequality `|p| > max_j (q₁)_j² / -(M₁₁)_{jj}`. At boundary equality
   `|p| = max_j (q₁)_j² / -(M₁₁)_{jj}`, an attaining `(1,1)` diagonal entry of the Schur complement
   equals `0` rather than being strictly negative (`prop_regularise_boundary_counterexample`), while
-  the non-strict bound characterizes nonpositivity `≤ 0` (`schur_diag_nonpos_iff_le_pivotRegMax`)
-  and the strict bound characterizes `< 0` (`schur_diag_strict_signs_iff`).
+  the non-strict bound characterizes nonpositivity `≤ 0` (`schur_diag_nonpos_iff_le_pivotRegMax`,
+  `pivotSchurComplement_diag_nonpos_pos_iff`) and the strict bound characterizes `< 0`
+  (`schur_diag_strict_signs_iff`, `pivotSchurComplement_diag_strict_signs_iff`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04370
 
@@ -153,6 +157,7 @@ open scoped Matrix
 section QuasiDefiniteBlock
 
 /-- Symmetric `2 × 2` partitioned matrix `[[M₁₁, M₂₁ᵀ], [M₂₁, M₂₂]]` over `ℝ`. -/
+@[nolint defsWithUnderscore]
 def quasiDefBlock {n₁ n₂ : Type*} (M₁₁ : Matrix n₁ n₁ ℝ) (M₂₁ : Matrix n₂ n₁ ℝ)
     (M₂₂ : Matrix n₂ n₂ ℝ) : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ :=
   Matrix.fromBlocks M₁₁ M₂₁ᵀ M₂₁ M₂₂
@@ -161,31 +166,31 @@ def quasiDefBlock {n₁ n₂ : Type*} (M₁₁ : Matrix n₁ n₁ ℝ) (M₂₁ 
 theorem quasiDefBlock_def {n₁ n₂ : Type*} (M₁₁ : Matrix n₁ n₁ ℝ) (M₂₁ : Matrix n₂ n₁ ℝ)
     (M₂₂ : Matrix n₂ n₂ ℝ) :
     quasiDefBlock M₁₁ M₂₁ M₂₂ = Matrix.fromBlocks M₁₁ M₂₁ᵀ M₂₁ M₂₂ :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem toBlocks₁₁_quasiDefBlock {n₁ n₂ : Type*} (M₁₁ : Matrix n₁ n₁ ℝ) (M₂₁ : Matrix n₂ n₁ ℝ)
     (M₂₂ : Matrix n₂ n₂ ℝ) :
     (quasiDefBlock M₁₁ M₂₁ M₂₂).toBlocks₁₁ = M₁₁ :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem toBlocks₁₂_quasiDefBlock {n₁ n₂ : Type*} (M₁₁ : Matrix n₁ n₁ ℝ) (M₂₁ : Matrix n₂ n₁ ℝ)
     (M₂₂ : Matrix n₂ n₂ ℝ) :
     (quasiDefBlock M₁₁ M₂₁ M₂₂).toBlocks₁₂ = M₂₁ᵀ :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem toBlocks₂₁_quasiDefBlock {n₁ n₂ : Type*} (M₁₁ : Matrix n₁ n₁ ℝ) (M₂₁ : Matrix n₂ n₁ ℝ)
     (M₂₂ : Matrix n₂ n₂ ℝ) :
     (quasiDefBlock M₁₁ M₂₁ M₂₂).toBlocks₂₁ = M₂₁ :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem toBlocks₂₂_quasiDefBlock {n₁ n₂ : Type*} (M₁₁ : Matrix n₁ n₁ ℝ) (M₂₁ : Matrix n₂ n₁ ℝ)
     (M₂₂ : Matrix n₂ n₂ ℝ) :
     (quasiDefBlock M₁₁ M₂₁ M₂₂).toBlocks₂₂ = M₂₂ :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem transpose_quasiDefBlock {n₁ n₂ : Type*} (M₁₁ : Matrix n₁ n₁ ℝ) (M₂₁ : Matrix n₂ n₁ ℝ)
@@ -193,7 +198,7 @@ theorem transpose_quasiDefBlock {n₁ n₂ : Type*} (M₁₁ : Matrix n₁ n₁ 
     (quasiDefBlock M₁₁ M₂₁ M₂₂)ᵀ = quasiDefBlock M₁₁ᵀ M₂₁ M₂₂ᵀ := by
   simp [quasiDefBlock, Matrix.fromBlocks_transpose]
 
-@[simp, grind =]
+@[grind =]
 theorem isSymm_quasiDefBlock_iff {n₁ n₂ : Type*} {M₁₁ : Matrix n₁ n₁ ℝ} {M₂₁ : Matrix n₂ n₁ ℝ}
     {M₂₂ : Matrix n₂ n₂ ℝ} :
     (quasiDefBlock M₁₁ M₂₁ M₂₂).IsSymm ↔ M₁₁.IsSymm ∧ M₂₂.IsSymm := by
@@ -202,6 +207,7 @@ theorem isSymm_quasiDefBlock_iff {n₁ n₂ : Type*} {M₁₁ : Matrix n₁ n₁
 /-- A partitioned real matrix `K : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ` is symmetric quasi-definite if `K`
 is symmetric, its `(1,1)` block `K.toBlocks₁₁` is negative definite (`(-K.toBlocks₁₁).PosDef`), and
 its `(2,2)` block `K.toBlocks₂₂` is positive definite (`K.toBlocks₂₂.PosDef`). -/
+@[nolint defsWithUnderscore]
 def IsQuasiDefiniteBlock {n₁ n₂ : Type*} (K : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ) : Prop :=
   K.IsSymm ∧ (-K.toBlocks₁₁).PosDef ∧ K.toBlocks₂₂.PosDef
 
@@ -215,7 +221,7 @@ private theorem isSymm_of_neg_posDef {n : Type*} {A : Matrix n n ℝ} (h : (-A).
   have hsymm : (-A).IsSymm := Matrix.isHermitian_iff_isSymm.mp h.isHermitian
   simpa [Matrix.IsSymm] using congrArg Neg.neg hsymm.eq
 
-@[simp, grind =]
+@[grind =]
 theorem isQuasiDefiniteBlock_fromBlocks_iff {n₁ n₂ : Type*} {A : Matrix n₁ n₁ ℝ}
     {B : Matrix n₁ n₂ ℝ} {C : Matrix n₂ n₁ ℝ} {D : Matrix n₂ n₂ ℝ} :
     IsQuasiDefiniteBlock (Matrix.fromBlocks A B C D) ↔
@@ -230,11 +236,11 @@ theorem isQuasiDefiniteBlock_fromBlocks_iff {n₁ n₂ : Type*} {A : Matrix n₁
     refine ⟨?_, hA, hD⟩
     simp [Matrix.IsSymm, Matrix.fromBlocks_transpose, hAsymm.eq, hDsymm.eq]
 
-@[simp, grind =]
+@[grind =]
 theorem isQuasiDefiniteBlock_quasiDefBlock_iff {n₁ n₂ : Type*} {M₁₁ : Matrix n₁ n₁ ℝ}
     {M₂₁ : Matrix n₂ n₁ ℝ} {M₂₂ : Matrix n₂ n₂ ℝ} :
     IsQuasiDefiniteBlock (quasiDefBlock M₁₁ M₂₁ M₂₂) ↔ (-M₁₁).PosDef ∧ M₂₂.PosDef := by
-  simp [quasiDefBlock]
+  simp [quasiDefBlock, isQuasiDefiniteBlock_fromBlocks_iff]
 
 namespace IsQuasiDefiniteBlock
 
@@ -276,7 +282,7 @@ private theorem inv_eq_neg_inv_neg {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- For a symmetric quasi-definite block matrix `K`, the `(2,2)` Schur complement
 `K.toBlocks₂₂ - K.toBlocks₂₁ * K.toBlocks₁₁⁻¹ * K.toBlocks₁₂` is strictly positive definite. -/
-theorem posDef_schur₂₂ {n₁ n₂ : Type*} [Fintype n₁] [DecidableEq n₁] [Finite n₂]
+theorem posDef_schur₂₂ {n₁ n₂ : Type*} [Fintype n₁] [DecidableEq n₁]
     {K : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ} (hK : IsQuasiDefiniteBlock K) :
     (K.toBlocks₂₂ - K.toBlocks₂₁ * K.toBlocks₁₁⁻¹ * K.toBlocks₁₂).PosDef := by
   have hinv_neg : (-K.toBlocks₁₁)⁻¹.PosDef := hK.neg_toBlocks₁₁_posDef.inv
@@ -294,7 +300,7 @@ theorem posDef_schur₂₂ {n₁ n₂ : Type*} [Fintype n₁] [DecidableEq n₁]
 
 /-- For a symmetric quasi-definite block matrix `K`, the `(1,1)` Schur complement
 `K.toBlocks₁₁ - K.toBlocks₁₂ * K.toBlocks₂₂⁻¹ * K.toBlocks₂₁` is strictly negative definite. -/
-theorem neg_posDef_schur₁₁ {n₁ n₂ : Type*} [Finite n₁] [Fintype n₂] [DecidableEq n₂]
+theorem neg_posDef_schur₁₁ {n₁ n₂ : Type*} [Fintype n₂] [DecidableEq n₂]
     {K : Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ} (hK : IsQuasiDefiniteBlock K) :
     (-(K.toBlocks₁₁ - K.toBlocks₁₂ * K.toBlocks₂₂⁻¹ * K.toBlocks₂₁)).PosDef := by
   have hinv : K.toBlocks₂₂⁻¹.PosDef := hK.toBlocks₂₂_posDef.inv
@@ -424,6 +430,7 @@ section PivotElimination
 
 /-- Full `(1 + n₁ + n₂) × (1 + n₁ + n₂)` symmetric matrix at a single negative-pivot elimination
 stage: `[[p, q₁ᵀ, q₂ᵀ], [q₁, M₁₁, M₂₁ᵀ], [q₂, M₂₁, M₂₂]]`. -/
+@[nolint defsWithUnderscore]
 def pivotStageMatrix {n₁ n₂ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (q₂ : n₂ → ℝ)
     (M₁₁ : Matrix n₁ n₁ ℝ) (M₂₁ : Matrix n₂ n₁ ℝ) (M₂₂ : Matrix n₂ n₂ ℝ) :
     Matrix (Unit ⊕ (n₁ ⊕ n₂)) (Unit ⊕ (n₁ ⊕ n₂)) ℝ :=
@@ -436,10 +443,11 @@ theorem pivotStageMatrix_def {n₁ n₂ : Type*} (p : ℝ) (q₁ : n₁ → ℝ)
     pivotStageMatrix p q₁ q₂ M₁₁ M₂₁ M₂₂ =
       Matrix.fromBlocks (Matrix.of fun _ _ ↦ p) (Matrix.replicateRow Unit (Sum.elim q₁ q₂))
         (Matrix.replicateCol Unit (Sum.elim q₁ q₂)) (quasiDefBlock M₁₁ M₂₁ M₂₂) :=
-  rfl
+  by rfl
 
 /-- Structural sign and definiteness condition for eliminating a negative pivot `p < 0` alongside a
 negative definite `(1,1)` block `M₁₁` and a positive definite `(2,2)` block `M₂₂`. -/
+@[nolint defsWithUnderscore]
 def IsNegPivotStructure {n₁ n₂ : Type*} (p : ℝ) (M₁₁ : Matrix n₁ n₁ ℝ)
     (M₂₂ : Matrix n₂ n₂ ℝ) : Prop :=
   p < 0 ∧ (-M₁₁).PosDef ∧ M₂₂.PosDef
@@ -450,7 +458,7 @@ theorem isNegPivotStructure_def {n₁ n₂ : Type*} (p : ℝ) (M₁₁ : Matrix 
     IsNegPivotStructure p M₁₁ M₂₂ ↔ p < 0 ∧ (-M₁₁).PosDef ∧ M₂₂.PosDef :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isNegPivotStructure_iff {n₁ n₂ : Type*} {p : ℝ} {M₁₁ : Matrix n₁ n₁ ℝ}
     {M₂₂ : Matrix n₂ n₂ ℝ} :
     IsNegPivotStructure p M₁₁ M₂₂ ↔ p < 0 ∧ (-M₁₁).PosDef ∧ M₂₂.PosDef :=
@@ -458,6 +466,7 @@ theorem isNegPivotStructure_iff {n₁ n₂ : Type*} {p : ℝ} {M₁₁ : Matrix 
 
 /-- Leading `(1 + n₁) × (1 + n₁)` block `[[p, q₁ᵀ], [q₁, M₁₁]]` coupling the negative pivot `p`
 with the remaining `(1,1)` block `M₁₁`. -/
+@[nolint defsWithUnderscore]
 def negPivotLeadBlock {n₁ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (M₁₁ : Matrix n₁ n₁ ℝ) :
     Matrix (Unit ⊕ n₁) (Unit ⊕ n₁) ℝ :=
   Matrix.fromBlocks (Matrix.of fun _ _ ↦ p) (Matrix.replicateRow Unit q₁)
@@ -468,9 +477,10 @@ theorem negPivotLeadBlock_def {n₁ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (M�
     negPivotLeadBlock p q₁ M₁₁ =
       Matrix.fromBlocks (Matrix.of fun _ _ ↦ p) (Matrix.replicateRow Unit q₁)
         (Matrix.replicateCol Unit q₁) M₁₁ :=
-  rfl
+  by rfl
 
 /-- Negative definiteness of the leading `(1 + n₁) × (1 + n₁)` block `[[p, q₁ᵀ], [q₁, M₁₁]]`. -/
+@[nolint defsWithUnderscore]
 def IsNegDefLeadBlock {n₁ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (M₁₁ : Matrix n₁ n₁ ℝ) : Prop :=
   (-(negPivotLeadBlock p q₁ M₁₁)).PosDef
 
@@ -563,6 +573,7 @@ theorem neg_posDef {n₁ : Type*} {p : ℝ} {q₁ : n₁ → ℝ} {M₁₁ : Mat
 end IsNegDefLeadBlock
 
 /-- Updated `(1,1)` block `M₁₁ - p⁻¹ • q₁ q₁ᵀ` after eliminating scalar pivot `p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def schurBlock11 {n₁ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (M₁₁ : Matrix n₁ n₁ ℝ) :
     Matrix n₁ n₁ ℝ :=
   M₁₁ - p⁻¹ • Matrix.vecMulVec q₁ q₁
@@ -570,7 +581,7 @@ noncomputable def schurBlock11 {n₁ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (M
 /-- Definitional equation for `schurBlock11`. -/
 theorem schurBlock11_def {n₁ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (M₁₁ : Matrix n₁ n₁ ℝ) :
     schurBlock11 p q₁ M₁₁ = M₁₁ - p⁻¹ • Matrix.vecMulVec q₁ q₁ :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem schurBlock11_apply {n₁ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (M₁₁ : Matrix n₁ n₁ ℝ)
@@ -579,6 +590,7 @@ theorem schurBlock11_apply {n₁ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (M₁�
   simp [schurBlock11, Matrix.vecMulVec_apply]
 
 /-- Updated `(2,1)` off-diagonal block `M₂₁ - p⁻¹ • q₂ q₁ᵀ` after eliminating scalar pivot `p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def schurBlock21 {n₁ n₂ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (q₂ : n₂ → ℝ)
     (M₂₁ : Matrix n₂ n₁ ℝ) : Matrix n₂ n₁ ℝ :=
   M₂₁ - p⁻¹ • Matrix.vecMulVec q₂ q₁
@@ -587,7 +599,7 @@ noncomputable def schurBlock21 {n₁ n₂ : Type*} (p : ℝ) (q₁ : n₁ → �
 theorem schurBlock21_def {n₁ n₂ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (q₂ : n₂ → ℝ)
     (M₂₁ : Matrix n₂ n₁ ℝ) :
     schurBlock21 p q₁ q₂ M₂₁ = M₂₁ - p⁻¹ • Matrix.vecMulVec q₂ q₁ :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem schurBlock21_apply {n₁ n₂ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (q₂ : n₂ → ℝ)
@@ -596,6 +608,7 @@ theorem schurBlock21_apply {n₁ n₂ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (
   simp [schurBlock21, Matrix.vecMulVec_apply]
 
 /-- Updated `(2,2)` block `M₂₂ - p⁻¹ • q₂ q₂ᵀ` after eliminating scalar pivot `p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def schurBlock22 {n₂ : Type*} (p : ℝ) (q₂ : n₂ → ℝ) (M₂₂ : Matrix n₂ n₂ ℝ) :
     Matrix n₂ n₂ ℝ :=
   M₂₂ - p⁻¹ • Matrix.vecMulVec q₂ q₂
@@ -603,7 +616,7 @@ noncomputable def schurBlock22 {n₂ : Type*} (p : ℝ) (q₂ : n₂ → ℝ) (M
 /-- Definitional equation for `schurBlock22`. -/
 theorem schurBlock22_def {n₂ : Type*} (p : ℝ) (q₂ : n₂ → ℝ) (M₂₂ : Matrix n₂ n₂ ℝ) :
     schurBlock22 p q₂ M₂₂ = M₂₂ - p⁻¹ • Matrix.vecMulVec q₂ q₂ :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem schurBlock22_apply {n₂ : Type*} (p : ℝ) (q₂ : n₂ → ℝ) (M₂₂ : Matrix n₂ n₂ ℝ)
@@ -613,6 +626,7 @@ theorem schurBlock22_apply {n₂ : Type*} (p : ℝ) (q₂ : n₂ → ℝ) (M₂�
 
 /-- Remaining `(n₁ + n₂) × (n₁ + n₂)` Schur complement matrix after eliminating pivot `p` from
 `pivotStageMatrix p q₁ q₂ M₁₁ M₂₁ M₂₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pivotSchurComplement {n₁ n₂ : Type*} (p : ℝ) (q₁ : n₁ → ℝ) (q₂ : n₂ → ℝ)
     (M₁₁ : Matrix n₁ n₁ ℝ) (M₂₁ : Matrix n₂ n₁ ℝ) (M₂₂ : Matrix n₂ n₂ ℝ) :
     Matrix (n₁ ⊕ n₂) (n₁ ⊕ n₂) ℝ :=
@@ -623,7 +637,7 @@ theorem pivotSchurComplement_def {n₁ n₂ : Type*} (p : ℝ) (q₁ : n₁ → 
     (M₁₁ : Matrix n₁ n₁ ℝ) (M₂₁ : Matrix n₂ n₁ ℝ) (M₂₂ : Matrix n₂ n₂ ℝ) :
     pivotSchurComplement p q₁ q₂ M₁₁ M₂₁ M₂₂ =
       quasiDefBlock (schurBlock11 p q₁ M₁₁) (schurBlock21 p q₁ q₂ M₂₁) (schurBlock22 p q₂ M₂₂) :=
-  rfl
+  by rfl
 
 private theorem inv_unit_matrix_of_ne_zero {p : ℝ} (hp : p ≠ 0) :
     (Matrix.of fun _ _ : Unit ↦ p)⁻¹ = Matrix.of fun _ _ : Unit ↦ p⁻¹ := by
@@ -698,7 +712,7 @@ theorem neg_posDef_schurBlock11 {n₁ : Type*} [Finite n₁] {p : ℝ} {q₁ : n
     linarith
 
 /-- If `p < 0` and `M₂₂` is positive definite, then `schurBlock22 p q₂ M₂₂` is positive definite. -/
-theorem posDef_schurBlock22 {n₂ : Type*} [Finite n₂] {p : ℝ} (hp : p < 0) (q₂ : n₂ → ℝ)
+theorem posDef_schurBlock22 {n₂ : Type*} {p : ℝ} (hp : p < 0) (q₂ : n₂ → ℝ)
     {M₂₂ : Matrix n₂ n₂ ℝ} (hM₂₂ : M₂₂.PosDef) :
     (schurBlock22 p q₂ M₂₂).PosDef := by
   have hc : 0 ≤ -p⁻¹ := neg_nonneg.mpr (inv_nonpos.mpr hp.le)
@@ -715,7 +729,7 @@ theorem posDef_schurBlock22 {n₂ : Type*} [Finite n₂] {p : ℝ} (hp : p < 0) 
 /-- **Negative-pivot Schur complement quasi-definiteness**: if the leading `(1 + n₁) × (1 + n₁)`
 block is negative definite and `M₂₂` is positive definite, then eliminating pivot `p` yields a
 symmetric quasi-definite Schur complement. -/
-theorem quasidefinite_pivotSchurComplement {n₁ n₂ : Type*} [Finite n₁] [Finite n₂]
+theorem quasidefinite_pivotSchurComplement {n₁ n₂ : Type*} [Finite n₁]
     {p : ℝ} {q₁ : n₁ → ℝ} (q₂ : n₂ → ℝ) {M₁₁ : Matrix n₁ n₁ ℝ} (M₂₁ : Matrix n₂ n₁ ℝ)
     {M₂₂ : Matrix n₂ n₂ ℝ} (hq : IsNegDefLeadBlock p q₁ M₁₁) (hM₂₂ : M₂₂.PosDef) :
     IsQuasiDefiniteBlock (pivotSchurComplement p q₁ q₂ M₁₁ M₂₁ M₂₂) := by
@@ -724,7 +738,7 @@ theorem quasidefinite_pivotSchurComplement {n₁ n₂ : Type*} [Finite n₁] [Fi
 
 /-- Negative-pivot Schur complement quasi-definiteness stated directly with `IsNegPivotStructure`
 and the `M₁₁`-quadruple quadratic inequality on nonzero pairs `(α, x)`. -/
-theorem quasidefinite_pivotSchurComplement_of_neg_pivot {n₁ n₂ : Type*} [Fintype n₁] [Finite n₂]
+theorem quasidefinite_pivotSchurComplement_of_neg_pivot {n₁ n₂ : Type*} [Fintype n₁]
     {p : ℝ} {q₁ : n₁ → ℝ} (q₂ : n₂ → ℝ) {M₁₁ : Matrix n₁ n₁ ℝ} (M₂₁ : Matrix n₂ n₁ ℝ)
     {M₂₂ : Matrix n₂ n₂ ℝ} (hStruct : IsNegPivotStructure p M₁₁ M₂₂)
     (hQuasi : ∀ (α : ℝ) (x : n₁ → ℝ), (α ≠ 0 ∨ x ≠ 0) →
@@ -736,6 +750,7 @@ theorem quasidefinite_pivotSchurComplement_of_neg_pivot {n₁ n₂ : Type*} [Fin
 
 /-- Symmetric stage matrix when a positive pivot `p > 0` originates from the `(2,2)` block:
 `[[M₁₁, M₂₁ᵀ, q₁], [M₂₁, M₂₂, q₂], [q₁ᵀ, q₂ᵀ, p]]`. -/
+@[nolint defsWithUnderscore]
 def posPivotStageMatrix {n₁ n₂ : Type*} (M₁₁ : Matrix n₁ n₁ ℝ) (M₂₁ : Matrix n₂ n₁ ℝ)
     (M₂₂ : Matrix n₂ n₂ ℝ) (q₁ : n₁ → ℝ) (q₂ : n₂ → ℝ) (p : ℝ) :
     Matrix ((n₁ ⊕ n₂) ⊕ Unit) ((n₁ ⊕ n₂) ⊕ Unit) ℝ :=
@@ -744,12 +759,14 @@ def posPivotStageMatrix {n₁ n₂ : Type*} (M₁₁ : Matrix n₁ n₁ ℝ) (M�
 
 /-- Trailing `(n₂ + 1) × (n₂ + 1)` block `[[M₂₂, q₂], [q₂ᵀ, p]]` coupling a positive pivot `p`
 from the `(2,2)` block with the remaining `(2,2)` block `M₂₂`. -/
+@[nolint defsWithUnderscore]
 def posPivotTrailBlock {n₂ : Type*} (M₂₂ : Matrix n₂ n₂ ℝ) (q₂ : n₂ → ℝ) (p : ℝ) :
     Matrix (n₂ ⊕ Unit) (n₂ ⊕ Unit) ℝ :=
   Matrix.fromBlocks M₂₂ (Matrix.replicateCol Unit q₂) (Matrix.replicateRow Unit q₂)
     (Matrix.of fun _ _ ↦ p)
 
 /-- Positive definiteness of the trailing `(n₂ + 1) × (n₂ + 1)` block `[[M₂₂, q₂], [q₂ᵀ, p]]`. -/
+@[nolint defsWithUnderscore]
 def IsPosDefTrailBlock {n₂ : Type*} (M₂₂ : Matrix n₂ n₂ ℝ) (q₂ : n₂ → ℝ) (p : ℝ) : Prop :=
   (posPivotTrailBlock M₂₂ q₂ p).PosDef
 
@@ -782,7 +799,7 @@ theorem posPivotStageMatrix_schur_eq {n₁ n₂ : Type*} (M₁₁ : Matrix n₁ 
 /-- **Positive-pivot Schur complement quasi-definiteness**: when a positive pivot `p > 0`
 originates from the `(2,2)` block with `(-M₁₁).PosDef` and `IsPosDefTrailBlock M₂₂ q₂ p`, the
 remaining Schur complement after eliminating `p` is symmetric quasi-definite. -/
-theorem quasidefinite_schur_of_pos_pivot {n₁ n₂ : Type*} [Finite n₁] [Finite n₂]
+theorem quasidefinite_schur_of_pos_pivot {n₁ n₂ : Type*} [Finite n₂]
     {M₁₁ : Matrix n₁ n₁ ℝ} (M₂₁ : Matrix n₂ n₁ ℝ) {M₂₂ : Matrix n₂ n₂ ℝ}
     (q₁ : n₁ → ℝ) {q₂ : n₂ → ℝ} {p : ℝ}
     (hM₁₁ : (-M₁₁).PosDef) (htrail : IsPosDefTrailBlock M₂₂ q₂ p) :
@@ -1056,7 +1073,7 @@ theorem exists_perturbed_schurBlock11_quadForm_gt {n₁ : Type*} [Fintype n₁] 
 flips sign to `0 < pTilde` and `(-M₁₁).PosDef`, then the `(1,1)` Schur block remains negative
 definite; however, whenever `q₂ ≠ 0` and `M₂₂.PosDef`, a sufficiently small positive `pTilde > 0`
 destroys positive definiteness of the `(2,2)` Schur block `schurBlock22 pTilde q₂ M₂₂`. -/
-theorem pos_pivot_perturbation_spreads_indefiniteness {n₁ n₂ : Type*} [Finite n₁]
+theorem pos_pivot_perturbation_spreads_indefiniteness {n₁ n₂ : Type*}
     (q₁ : n₁ → ℝ) {M₁₁ : Matrix n₁ n₁ ℝ} (hM₁₁ : (-M₁₁).PosDef)
     {q₂ : n₂ → ℝ} (hq₂ : q₂ ≠ 0) {M₂₂ : Matrix n₂ n₂ ℝ} (hM₂₂ : M₂₂.PosDef) :
     (∀ pTilde : ℝ, 0 < pTilde → (-(schurBlock11 pTilde q₁ M₁₁)).PosDef) ∧
@@ -1093,30 +1110,57 @@ section PivotRegularisation
 
 /-- Diagonal pivot-regularisation ratio `(q₁ j) ^ 2 / (-M₁₁ j j)` for row/column `j` of the `(1,1)`
 block. -/
+@[nolint defsWithUnderscore]
 noncomputable def pivotRegRatio {n₁ : Type*} (q₁ : n₁ → ℝ) (M₁₁ : Matrix n₁ n₁ ℝ) (j : n₁) : ℝ :=
   (q₁ j) ^ 2 / (-M₁₁ j j)
 
 /-- Definitional equation for `pivotRegRatio`. -/
 theorem pivotRegRatio_def {n₁ : Type*} (q₁ : n₁ → ℝ) (M₁₁ : Matrix n₁ n₁ ℝ) (j : n₁) :
     pivotRegRatio q₁ M₁₁ j = (q₁ j) ^ 2 / (-M₁₁ j j) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem pivotRegRatio_apply {n₁ : Type*} (q₁ : n₁ → ℝ) (M₁₁ : Matrix n₁ n₁ ℝ) (j : n₁) :
     pivotRegRatio q₁ M₁₁ j = (q₁ j) ^ 2 / (-M₁₁ j j) :=
-  rfl
+  by rfl
 
-/-- Maximum diagonal pivot-regularisation threshold `max_j (q₁ j) ^ 2 / (-M₁₁ j j)` over a nonempty
-finite `(1,1)` index type `n₁`. -/
-noncomputable def pivotRegMax {n₁ : Type*} [Fintype n₁] [Nonempty n₁] (q₁ : n₁ → ℝ)
+/-- Maximum diagonal pivot-regularisation threshold `max_j (q₁ j) ^ 2 / (-M₁₁ j j)` over a finite
+`(1,1)` index type `n₁` (defined as `0` when `n₁` is empty). -/
+@[nolint defsWithUnderscore]
+noncomputable def pivotRegMax {n₁ : Type*} [Fintype n₁] (q₁ : n₁ → ℝ)
     (M₁₁ : Matrix n₁ n₁ ℝ) : ℝ :=
-  Finset.univ.sup' Finset.univ_nonempty (pivotRegRatio q₁ M₁₁)
+  if h : (Finset.univ : Finset n₁).Nonempty then
+    Finset.univ.sup' h (pivotRegRatio q₁ M₁₁)
+  else 0
 
 /-- Definitional equation for `pivotRegMax`. -/
-theorem pivotRegMax_def {n₁ : Type*} [Fintype n₁] [Nonempty n₁] (q₁ : n₁ → ℝ)
+theorem pivotRegMax_def {n₁ : Type*} [Fintype n₁] (q₁ : n₁ → ℝ)
     (M₁₁ : Matrix n₁ n₁ ℝ) :
-    pivotRegMax q₁ M₁₁ = Finset.univ.sup' Finset.univ_nonempty (pivotRegRatio q₁ M₁₁) :=
-  rfl
+    pivotRegMax q₁ M₁₁ =
+      if h : (Finset.univ : Finset n₁).Nonempty then
+        Finset.univ.sup' h (pivotRegRatio q₁ M₁₁)
+      else 0 :=
+  by rfl
+
+private theorem pivotRegMax_lt_iff_of_pos {n₁ : Type*} [Fintype n₁] {q₁ : n₁ → ℝ}
+    {M₁₁ : Matrix n₁ n₁ ℝ} {B : ℝ} (hB : 0 < B) :
+    pivotRegMax q₁ M₁₁ < B ↔ ∀ j : n₁, pivotRegRatio q₁ M₁₁ j < B := by
+  by_cases h : (Finset.univ : Finset n₁).Nonempty
+  · simp [pivotRegMax, h, Finset.sup'_lt_iff]
+  · have hemp : Finset.univ = (∅ : Finset n₁) := Finset.not_nonempty_iff_eq_empty.mp h
+    simp only [pivotRegMax, h, ↓reduceDIte, hB, true_iff]
+    intro j
+    exact absurd (Finset.mem_univ j) (by simp [hemp])
+
+private theorem pivotRegMax_le_iff_of_nonneg {n₁ : Type*} [Fintype n₁] {q₁ : n₁ → ℝ}
+    {M₁₁ : Matrix n₁ n₁ ℝ} {B : ℝ} (hB : 0 ≤ B) :
+    pivotRegMax q₁ M₁₁ ≤ B ↔ ∀ j : n₁, pivotRegRatio q₁ M₁₁ j ≤ B := by
+  by_cases h : (Finset.univ : Finset n₁).Nonempty
+  · simp [pivotRegMax, h, Finset.sup'_le_iff]
+  · have hemp : Finset.univ = (∅ : Finset n₁) := Finset.not_nonempty_iff_eq_empty.mp h
+    simp only [pivotRegMax, h, ↓reduceDIte, hB, true_iff]
+    intro j
+    exact absurd (Finset.mem_univ j) (by simp [hemp])
 
 /-- When `p < 0` and `M₂₂` is positive definite, every diagonal entry of `schurBlock22 p q₂ M₂₂` is
 strictly positive. -/
@@ -1158,11 +1202,11 @@ theorem schurBlock11_diag_neg_iff_lt_abs {n₁ : Type*} {p : ℝ} (hp : p < 0) (
       field_simp [habs_pos.ne']
     rwa [hsplit] at hdiv
 
-/-- **Sharp diagonal-sign characterization for negative-pivot regularisation**: over a nonempty
-finite `(1,1)` index type `n₁` with `IsNegPivotStructure p M₁₁ M₂₂`, all `(1,1)` Schur diagonal
+/-- **Sharp diagonal-sign characterization for negative-pivot regularisation**: over any finite
+`(1,1)` index type `n₁` with `IsNegPivotStructure p M₁₁ M₂₂`, all `(1,1)` Schur diagonal
 entries are strictly negative and all `(2,2)` Schur diagonal entries are strictly positive if and
 only if `pivotRegMax q₁ M₁₁ < |p|`. -/
-theorem schur_diag_strict_signs_iff {n₁ n₂ : Type*} [Fintype n₁] [Nonempty n₁]
+theorem schur_diag_strict_signs_iff {n₁ n₂ : Type*} [Fintype n₁]
     {p : ℝ} (q₁ : n₁ → ℝ) (q₂ : n₂ → ℝ) {M₁₁ : Matrix n₁ n₁ ℝ} {M₂₂ : Matrix n₂ n₂ ℝ}
     (hStruct : IsNegPivotStructure p M₁₁ M₂₂) :
     ((∀ j : n₁, schurBlock11 p q₁ M₁₁ j j < 0) ∧
@@ -1170,22 +1214,20 @@ theorem schur_diag_strict_signs_iff {n₁ n₂ : Type*} [Fintype n₁] [Nonempty
       pivotRegMax q₁ M₁₁ < |p| := by
   obtain ⟨hp, hM₁₁, hM₂₂⟩ := hStruct
   have h22 : ∀ i : n₂, 0 < schurBlock22 p q₂ M₂₂ i i := schurBlock22_diag_pos hp q₂ hM₂₂
-  have hmax : pivotRegMax q₁ M₁₁ < |p| ↔ ∀ j : n₁, pivotRegRatio q₁ M₁₁ j < |p| := by
-    rw [pivotRegMax, Finset.sup'_lt_iff]
-    simp
-  rw [hmax, ← schurBlock11_diag_neg_iff_lt_abs hp q₁ hM₁₁]
+  rw [pivotRegMax_lt_iff_of_pos (abs_pos.mpr hp.ne),
+    ← schurBlock11_diag_neg_iff_lt_abs hp q₁ hM₁₁]
   exact ⟨fun h ↦ h.1, fun h ↦ ⟨h, h22⟩⟩
 
 /-- **Non-strict regularisation bound characterization**: for `p < 0` and negative definite `M₁₁`
-on a nonempty finite index type `n₁`, the non-strict bound `pivotRegMax q₁ M₁₁ ≤ |p|` holds if and
+on any finite index type `n₁`, the non-strict bound `pivotRegMax q₁ M₁₁ ≤ |p|` holds if and
 only if every `(1,1)` Schur diagonal entry is nonpositive (`≤ 0`). -/
-theorem schur_diag_nonpos_iff_le_pivotRegMax {n₁ : Type*} [Fintype n₁] [Nonempty n₁]
+theorem schur_diag_nonpos_iff_le_pivotRegMax {n₁ : Type*} [Fintype n₁]
     {p : ℝ} (hp : p < 0) (q₁ : n₁ → ℝ) {M₁₁ : Matrix n₁ n₁ ℝ} (hM₁₁ : (-M₁₁).PosDef) :
     (∀ j : n₁, schurBlock11 p q₁ M₁₁ j j ≤ 0) ↔ pivotRegMax q₁ M₁₁ ≤ |p| := by
   have habs : |p| = -p := abs_of_neg hp
   have habs_pos : 0 < |p| := abs_pos.mpr hp.ne
-  rw [pivotRegMax, Finset.sup'_le_iff]
-  refine ⟨fun h j _ ↦ ?_, fun h j ↦ ?_⟩
+  rw [pivotRegMax_le_iff_of_nonneg habs_pos.le]
+  refine ⟨fun h j ↦ ?_, fun h j ↦ ?_⟩
   · have hj := h j
     have hd_pos : 0 < -M₁₁ j j := by
       have hpos : 0 < (-M₁₁) j j := hM₁₁.diag_pos
@@ -1199,7 +1241,7 @@ theorem schur_diag_nonpos_iff_le_pivotRegMax {n₁ : Type*} [Fintype n₁] [None
     have hmul := mul_le_mul_of_nonneg_left hj habs_pos.le
     rw [mul_add, ← mul_assoc, mul_inv_cancel₀ habs_pos.ne', one_mul, mul_zero] at hmul
     linarith
-  · have hj := h j (Finset.mem_univ j)
+  · have hj := h j
     have hd_pos : 0 < -M₁₁ j j := by
       have hpos : 0 < (-M₁₁) j j := hM₁₁.diag_pos
       simpa using hpos
@@ -1211,6 +1253,32 @@ theorem schur_diag_nonpos_iff_le_pivotRegMax {n₁ : Type*} [Fintype n₁] [None
       ring
     rw [hrew]
     exact div_nonpos_of_nonpos_of_nonneg (by linarith) habs_pos.le
+
+/-- Sharp strict diagonal-sign characterization stated directly on `pivotSchurComplement`. -/
+theorem pivotSchurComplement_diag_strict_signs_iff {n₁ n₂ : Type*} [Fintype n₁]
+    {p : ℝ} (q₁ : n₁ → ℝ) (q₂ : n₂ → ℝ) {M₁₁ : Matrix n₁ n₁ ℝ} (M₂₁ : Matrix n₂ n₁ ℝ)
+    {M₂₂ : Matrix n₂ n₂ ℝ} (hStruct : IsNegPivotStructure p M₁₁ M₂₂) :
+    ((∀ j : n₁, pivotSchurComplement p q₁ q₂ M₁₁ M₂₁ M₂₂ (Sum.inl j) (Sum.inl j) < 0) ∧
+      (∀ i : n₂, 0 < pivotSchurComplement p q₁ q₂ M₁₁ M₂₁ M₂₂ (Sum.inr i) (Sum.inr i))) ↔
+      pivotRegMax q₁ M₁₁ < |p| := by
+  simpa [pivotSchurComplement, quasiDefBlock] using
+    schur_diag_strict_signs_iff q₁ q₂ hStruct
+
+/-- Non-strict diagonal-sign characterization stated directly on `pivotSchurComplement`: under
+`IsNegPivotStructure p M₁₁ M₂₂`, all `(1,1)` diagonal entries are `≤ 0` and all `(2,2)` diagonal
+entries are `> 0` if and only if `pivotRegMax q₁ M₁₁ ≤ |p|`. -/
+theorem pivotSchurComplement_diag_nonpos_pos_iff {n₁ n₂ : Type*} [Fintype n₁]
+    {p : ℝ} (q₁ : n₁ → ℝ) (q₂ : n₂ → ℝ) {M₁₁ : Matrix n₁ n₁ ℝ} (M₂₁ : Matrix n₂ n₁ ℝ)
+    {M₂₂ : Matrix n₂ n₂ ℝ} (hStruct : IsNegPivotStructure p M₁₁ M₂₂) :
+    ((∀ j : n₁, pivotSchurComplement p q₁ q₂ M₁₁ M₂₁ M₂₂ (Sum.inl j) (Sum.inl j) ≤ 0) ∧
+      (∀ i : n₂, 0 < pivotSchurComplement p q₁ q₂ M₁₁ M₂₁ M₂₂ (Sum.inr i) (Sum.inr i))) ↔
+      pivotRegMax q₁ M₁₁ ≤ |p| := by
+  obtain ⟨hp, hM₁₁, hM₂₂⟩ := hStruct
+  have h22 : ∀ i : n₂, 0 < schurBlock22 p q₂ M₂₂ i i := schurBlock22_diag_pos hp q₂ hM₂₂
+  have h11 := schur_diag_nonpos_iff_le_pivotRegMax hp q₁ hM₁₁
+  simp only [pivotSchurComplement, quasiDefBlock, Matrix.fromBlocks_apply₁₁,
+    Matrix.fromBlocks_apply₂₂]
+  exact ⟨fun h ↦ h11.mp h.1, fun h ↦ ⟨h11.mpr h, h22⟩⟩
 
 /-- **Boundary counterexample (`5 × 5` stage matrix on `Unit ⊕ (Fin 2 ⊕ Fin 2)`)**: explicit
 non-diagonal symmetric definite blocks `M₁₁, M₂₂`, invertible off-diagonal block `M₂₁`, nonzero
@@ -1236,8 +1304,8 @@ theorem prop_regularise_boundary_counterexample :
   have hStruct : IsNegPivotStructure p benchM11 benchM22 :=
     ⟨by norm_num [p], neg_posDef_benchM11, posDef_benchM22⟩
   have hle : pivotRegMax benchQ1 benchM11 ≤ |p| := by
-    rw [pivotRegMax, Finset.sup'_le_iff]
-    intro j _
+    rw [pivotRegMax_le_iff_of_nonneg (abs_nonneg p)]
+    intro j
     fin_cases j <;> norm_num [p, benchQ1, benchM11, pivotRegRatio]
   have hd0 : schurBlock11 p benchQ1 benchM11 0 0 = 0 := by
     norm_num [p, benchQ1, benchM11, schurBlock11]
@@ -1278,8 +1346,8 @@ theorem exists_strict_diag_signs_not_quasidefinite :
   have hStruct : IsNegPivotStructure p benchM11 benchM22 :=
     ⟨by norm_num [p], neg_posDef_benchM11, posDef_benchM22⟩
   have hlt : pivotRegMax benchQ1 benchM11 < |p| := by
-    rw [pivotRegMax, Finset.sup'_lt_iff]
-    intro j _
+    rw [pivotRegMax_lt_iff_of_pos (by norm_num [p])]
+    intro j
     fin_cases j <;> norm_num [p, benchQ1, benchM11, pivotRegRatio]
   have hsigns := (schur_diag_strict_signs_iff benchQ1 benchQ2 hStruct).mpr hlt
   refine ⟨p, -4, benchQ1, benchQ2, benchM11, benchM21, benchM22,

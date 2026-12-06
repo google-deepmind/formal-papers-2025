@@ -155,6 +155,7 @@ section BlockwiseDefs
 variable {r₁ r₂ ι₁ ι₂ : Type*}
 
 /-- Blockwise `X` parity-check matrix `diag(HX₁, HX₂)` on `ι₁ ⊕ ι₂`. -/
+@[nolint defsWithUnderscore]
 def blockwiseHX (HX₁ : Matrix r₁ ι₁ (ZMod 2)) (HX₂ : Matrix r₂ ι₂ (ZMod 2)) :
     Matrix (r₁ ⊕ r₂) (ι₁ ⊕ ι₂) (ZMod 2) :=
   Matrix.fromBlocks HX₁ 0 0 HX₂
@@ -173,6 +174,7 @@ theorem blockwiseHX_def (HX₁ : Matrix r₁ ι₁ (ZMod 2)) (HX₂ : Matrix r�
   ext (i | j) <;> rfl
 
 /-- Blockwise `Z` parity-check matrix `diag(HZ₁, HZ₂)` on `ι₁ ⊕ ι₂`. -/
+@[nolint defsWithUnderscore]
 def blockwiseHZ (HZ₁ : Matrix r₁ ι₁ (ZMod 2)) (HZ₂ : Matrix r₂ ι₂ (ZMod 2)) :
     Matrix (r₁ ⊕ r₂) (ι₁ ⊕ ι₂) (ZMod 2) :=
   Matrix.fromBlocks HZ₁ 0 0 HZ₂
@@ -191,6 +193,7 @@ theorem blockwiseHZ_def (HZ₁ : Matrix r₁ ι₁ (ZMod 2)) (HZ₂ : Matrix r�
   ext (i | j) <;> rfl
 
 /-- Blockwise interaction ordering `Π_A ⊔ Π_B` acting independently on the two disjoint blocks. -/
+@[nolint defsWithUnderscore]
 def blockwiseSeqs (seqs₁ : r₁ → PauliSeq ι₁) (seqs₂ : r₂ → PauliSeq ι₂) :
     (r₁ ⊕ r₂) → PauliSeq (ι₁ ⊕ ι₂)
   | Sum.inl a => (seqs₁ a).map fun qp ↦ (Sum.inl qp.1, qp.2)
@@ -520,6 +523,7 @@ end BlockwiseProperties
 section BlockwiseBAC
 
 /-- Block-local error set `F₁ ⊔ F₂` on `ι₁ ⊕ ι₂` (`revised4_arxiv.tex:1142-1174`). -/
+@[nolint defsWithUnderscore]
 def blockwiseErrorSet {ι₁ ι₂ : Type*}
     (F₁ : Set ((ι₁ → ZMod 2) × (ι₁ → ZMod 2)))
     (F₂ : Set ((ι₂ → ZMod 2) × (ι₂ → ZMod 2))) :
@@ -1101,7 +1105,7 @@ private lemma two_seed_compose_and_extend_ancillaOnly {r n k r₀ n₀ a b k' n'
     {HX HZ : Matrix (Fin r) (Fin n) (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : Fin r ↦ (HX.row i, HZ.row i)))
     (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : Fin r → PauliSeq (Fin n)} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsOneQubitAncillaFT HX HZ seqs)
     {HX₀ HZ₀ : Matrix (Fin r₀) (Fin n₀) (ZMod 2)} (hsymp₀ : IsSymplecticCheckPair HX₀ HZ₀)
@@ -1127,14 +1131,13 @@ private lemma two_seed_compose_and_extend_ancillaOnly {r n k r₀ n₀ a b k' n'
     iterate_blockwise_ancillaOnly hsymp hli hdim hd hord hft m
   obtain ⟨HXb, HZb, seqsb, hsympb, hlib, hdimb, hdb, hordb, hftb⟩ :=
     append_seed_ancillaOnly hsympa hlia hdima hda horda hfta hsymp₀ hli₀ hdim₀ hd₀ hord₀ hft₀ b
-  have hk'pos : 1 ≤ (m + 1) * k + b := by nlinarith
   have hsum_eq : (m + 1) * r + b * r₀ + k' = (m + 1) * n + b * n₀ := by
     calc (m + 1) * r + b * r₀ + k'
         = (m + 1) * r + b * r₀ + ((m + 1) * k + b) := by rw [hab]
       _ = (m + 1) * (r + k) + b * (r₀ + 1) := by ring
       _ = (m + 1) * n + b * n₀ := by rw [hrk, hrk₀]
   obtain ⟨HXp, HZp, seqsp, hsympp, hlip, hdimp, hdp, hordp, hftp⟩ :=
-    repeated_pendant_extension_ancillaOnly hsympb hlib hdimb hk'pos hdb hordb hftb
+    repeated_pendant_extension_ancillaOnly hsympb hlib hdimb hdb hordb hftb
       (n' - ((m + 1) * n + b * n₀))
   exact reindex_fin_ancillaOnly (by omega) (by omega) hsympp hlip
     (by simpa [hab] using hdimp) hdp hordp hftp
@@ -1143,7 +1146,7 @@ private lemma two_seed_compose_and_extend_correlated {r n k r₀ n₀ a b k' n' 
     {HX HZ : Matrix (Fin r) (Fin n) (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : Fin r ↦ (HX.row i, HZ.row i)))
     (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : Fin r → PauliSeq (Fin n)} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsTwoQubitGateFT HX HZ seqs)
     {HX₀ HZ₀ : Matrix (Fin r₀) (Fin n₀) (ZMod 2)} (hsymp₀ : IsSymplecticCheckPair HX₀ HZ₀)
@@ -1169,27 +1172,26 @@ private lemma two_seed_compose_and_extend_correlated {r n k r₀ n₀ a b k' n' 
     iterate_blockwise_correlated hsymp hli hdim hd hord hft m
   obtain ⟨HXb, HZb, seqsb, hsympb, hlib, hdimb, hdb, hordb, hftb⟩ :=
     append_seed_correlated hsympa hlia hdima hda horda hfta hsymp₀ hli₀ hdim₀ hd₀ hord₀ hft₀ b
-  have hk'pos : 1 ≤ (m + 1) * k + b := by nlinarith
   have hsum_eq : (m + 1) * r + b * r₀ + k' = (m + 1) * n + b * n₀ := by
     calc (m + 1) * r + b * r₀ + k'
         = (m + 1) * r + b * r₀ + ((m + 1) * k + b) := by rw [hab]
       _ = (m + 1) * (r + k) + b * (r₀ + 1) := by ring
       _ = (m + 1) * n + b * n₀ := by rw [hrk, hrk₀]
   obtain ⟨HXp, HZp, seqsp, hsympp, hlip, hdimp, hdp, hordp, hftp⟩ :=
-    repeated_pendant_extension_correlated hsympb hlib hdimb hk'pos hdb hordb hftb
+    repeated_pendant_extension_correlated hsympb hlib hdimb hdb hordb hftb
       (n' - ((m + 1) * n + b * n₀))
   exact reindex_fin_correlated (by omega) (by omega) hsympp hlip
     (by simpa [hab] using hdimp) hdp hordp hftp
 
 /-- Prescribed-`k` extension (`thm:prescribed-k-extension`, `revised4_arxiv.tex:1179-1204`)
-under `M_a`: combining an `[[n, k, 3]]` BAC (`k ≥ 1`) with `k' - k` copies of an `[[n₀, 1, 3]]`
+under `M_a`: combining an `[[n, k, 3]]` BAC with `k' - k` copies of an `[[n₀, 1, 3]]`
 seed BAC and `n' - (n + n₀ * (k' - k))` pendant extensions yields an `[[n', k', 3]]` BAC under
 `M_a`. -/
 theorem prescribed_k_extension_ancillaOnly {r n k r₀ n₀ : ℕ}
     {HX HZ : Matrix (Fin r) (Fin n) (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : Fin r ↦ (HX.row i, HZ.row i)))
     (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : Fin r → PauliSeq (Fin n)} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsOneQubitAncillaFT HX HZ seqs)
     {HX₀ HZ₀ : Matrix (Fin r₀) (Fin n₀) (ZMod 2)} (hsymp₀ : IsSymplecticCheckPair HX₀ HZ₀)
@@ -1207,7 +1209,7 @@ theorem prescribed_k_extension_ancillaOnly {r n k r₀ n₀ : ℕ}
       stabilizerMinDist (checkStabilizerSubgroup HX' HZ') = 3 ∧
       IsOrderedBasis HX' HZ' seqs' ∧
       IsOneQubitAncillaFT HX' HZ' seqs' :=
-  two_seed_compose_and_extend_ancillaOnly hsymp hli hdim hk hd hord hft hsymp₀ hli₀ hdim₀ hd₀
+  two_seed_compose_and_extend_ancillaOnly hsymp hli hdim hd hord hft hsymp₀ hli₀ hdim₀ hd₀
     hord₀ hft₀ (a := 1) (b := k' - k) le_rfl (by omega) (by linarith)
 
 /-- Prescribed-`k` extension (`thm:prescribed-k-extension`, `revised4_arxiv.tex:1179-1204`)
@@ -1216,7 +1218,7 @@ theorem prescribed_k_extension_correlated {r n k r₀ n₀ : ℕ}
     {HX HZ : Matrix (Fin r) (Fin n) (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : Fin r ↦ (HX.row i, HZ.row i)))
     (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : Fin r → PauliSeq (Fin n)} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsTwoQubitGateFT HX HZ seqs)
     {HX₀ HZ₀ : Matrix (Fin r₀) (Fin n₀) (ZMod 2)} (hsymp₀ : IsSymplecticCheckPair HX₀ HZ₀)
@@ -1234,7 +1236,7 @@ theorem prescribed_k_extension_correlated {r n k r₀ n₀ : ℕ}
       stabilizerMinDist (checkStabilizerSubgroup HX' HZ') = 3 ∧
       IsOrderedBasis HX' HZ' seqs' ∧
       IsTwoQubitGateFT HX' HZ' seqs' :=
-  two_seed_compose_and_extend_correlated hsymp hli hdim hk hd hord hft hsymp₀ hli₀ hdim₀ hd₀
+  two_seed_compose_and_extend_correlated hsymp hli hdim hd hord hft hsymp₀ hli₀ hdim₀ hd₀
     hord₀ hft₀ (a := 1) (b := k' - k) le_rfl (by omega) (by linarith)
 
 end PrescribedKExtension
@@ -1250,7 +1252,7 @@ theorem corollary_ancillaOnly_seed_bound {r n k : ℕ}
     {HX HZ : Matrix (Fin r) (Fin n) (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : Fin r ↦ (HX.row i, HZ.row i)))
     (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : Fin r → PauliSeq (Fin n)} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsOneQubitAncillaFT HX HZ seqs)
     {k' n' : ℕ} (hk' : k < k') (hn' : n + 6 * (k' - k) ≤ n') :
@@ -1262,7 +1264,7 @@ theorem corollary_ancillaOnly_seed_bound {r n k : ℕ}
       stabilizerMinDist (checkStabilizerSubgroup HX' HZ') = 3 ∧
       IsOrderedBasis HX' HZ' seqs' ∧
       IsOneQubitAncillaFT HX' HZ' seqs' :=
-  prescribed_k_extension_ancillaOnly hsymp hli hdim hk hd hord hft
+  prescribed_k_extension_ancillaOnly hsymp hli hdim hd hord hft
     isSymplecticCheckPair_code613 linearIndependent_code613 finrank_stabilizerCodespace_code613
     stabilizerMinDist_code613 isOrderedBasis_code613 isOneQubitAncillaFT_code613 hk' hn'
 
@@ -1273,7 +1275,7 @@ theorem corollary_correlated_seed_bound {r n k : ℕ}
     {HX HZ : Matrix (Fin r) (Fin n) (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : Fin r ↦ (HX.row i, HZ.row i)))
     (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : Fin r → PauliSeq (Fin n)} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsTwoQubitGateFT HX HZ seqs)
     {k' n' : ℕ} (hk' : k < k') (hn' : n + 7 * (k' - k) ≤ n') :
@@ -1285,7 +1287,7 @@ theorem corollary_correlated_seed_bound {r n k : ℕ}
       stabilizerMinDist (checkStabilizerSubgroup HX' HZ') = 3 ∧
       IsOrderedBasis HX' HZ' seqs' ∧
       IsTwoQubitGateFT HX' HZ' seqs' :=
-  prescribed_k_extension_correlated hsymp hli hdim hk hd hord hft
+  prescribed_k_extension_correlated hsymp hli hdim hd hord hft
     isSymplecticCheckPair_code713 linearIndependent_code713 finrank_stabilizerCodespace_code713
     stabilizerMinDist_code713 isOrderedBasis_code713 isTwoQubitGateFT_code713 hk' hn'
 
@@ -1297,6 +1299,7 @@ section TwoSeedMinimum
 
 /-- Minimum physical length `N_{two-seed}(k')` generated by at least one copy of an `[[n,k,3]]`
 code and `b ≥ 0` copies of an `[[n₀,1,3]]` seed (`revised4_arxiv.tex:1235`). -/
+@[nolint defsWithUnderscore]
 noncomputable def twoSeedMinBaseLength (n k n₀ k' : ℕ) : ℕ :=
   sInf { m : ℕ | ∃ (a b : ℕ), 1 ≤ a ∧ a * k + b = k' ∧ m = a * n + b * n₀ }
 
@@ -1327,7 +1330,7 @@ theorem twoSeed_extension_ancillaOnly {r n k r₀ n₀ : ℕ}
     {HX HZ : Matrix (Fin r) (Fin n) (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : Fin r ↦ (HX.row i, HZ.row i)))
     (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : Fin r → PauliSeq (Fin n)} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsOneQubitAncillaFT HX HZ seqs)
     {HX₀ HZ₀ : Matrix (Fin r₀) (Fin n₀) (ZMod 2)} (hsymp₀ : IsSymplecticCheckPair HX₀ HZ₀)
@@ -1346,7 +1349,7 @@ theorem twoSeed_extension_ancillaOnly {r n k r₀ n₀ : ℕ}
       IsOrderedBasis HX' HZ' seqs' ∧
       IsOneQubitAncillaFT HX' HZ' seqs' := by
   obtain ⟨a, b, ha, hab, hmin⟩ := twoSeedMinBaseLength_achieved (n := n) (n₀ := n₀) hk'
-  exact two_seed_compose_and_extend_ancillaOnly hsymp hli hdim hk hd hord hft hsymp₀ hli₀ hdim₀ hd₀
+  exact two_seed_compose_and_extend_ancillaOnly hsymp hli hdim hd hord hft hsymp₀ hli₀ hdim₀ hd₀
     hord₀ hft₀ ha hab (hmin.trans_le hn')
 
 /-- Two-seed extension under `M_c` (`revised4_arxiv.tex:1233-1242`). -/
@@ -1354,7 +1357,7 @@ theorem twoSeed_extension_correlated {r n k r₀ n₀ : ℕ}
     {HX HZ : Matrix (Fin r) (Fin n) (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : Fin r ↦ (HX.row i, HZ.row i)))
     (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : Fin r → PauliSeq (Fin n)} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsTwoQubitGateFT HX HZ seqs)
     {HX₀ HZ₀ : Matrix (Fin r₀) (Fin n₀) (ZMod 2)} (hsymp₀ : IsSymplecticCheckPair HX₀ HZ₀)
@@ -1373,7 +1376,7 @@ theorem twoSeed_extension_correlated {r n k r₀ n₀ : ℕ}
       IsOrderedBasis HX' HZ' seqs' ∧
       IsTwoQubitGateFT HX' HZ' seqs' := by
   obtain ⟨a, b, ha, hab, hmin⟩ := twoSeedMinBaseLength_achieved (n := n) (n₀ := n₀) hk'
-  exact two_seed_compose_and_extend_correlated hsymp hli hdim hk hd hord hft hsymp₀ hli₀ hdim₀ hd₀
+  exact two_seed_compose_and_extend_correlated hsymp hli hdim hd hord hft hsymp₀ hli₀ hdim₀ hd₀
     hord₀ hft₀ ha hab (hmin.trans_le hn')
 
 /-- Two-seed extension under `M_a` specialized to the `[[6,1,3]]` seed (`n₀ = 6`). -/
@@ -1381,7 +1384,7 @@ theorem twoSeed_extension_ancillaOnly_six {r n k : ℕ}
     {HX HZ : Matrix (Fin r) (Fin n) (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : Fin r ↦ (HX.row i, HZ.row i)))
     (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : Fin r → PauliSeq (Fin n)} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsOneQubitAncillaFT HX HZ seqs)
     {k' n' : ℕ} (hk' : k ≤ k') (hn' : twoSeedMinBaseLength n k 6 k' ≤ n') :
@@ -1393,7 +1396,7 @@ theorem twoSeed_extension_ancillaOnly_six {r n k : ℕ}
       stabilizerMinDist (checkStabilizerSubgroup HX' HZ') = 3 ∧
       IsOrderedBasis HX' HZ' seqs' ∧
       IsOneQubitAncillaFT HX' HZ' seqs' :=
-  twoSeed_extension_ancillaOnly hsymp hli hdim hk hd hord hft
+  twoSeed_extension_ancillaOnly hsymp hli hdim hd hord hft
     isSymplecticCheckPair_code613 linearIndependent_code613 finrank_stabilizerCodespace_code613
     stabilizerMinDist_code613 isOrderedBasis_code613 isOneQubitAncillaFT_code613 hk' hn'
 
@@ -1402,7 +1405,7 @@ theorem twoSeed_extension_correlated_seven {r n k : ℕ}
     {HX HZ : Matrix (Fin r) (Fin n) (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : Fin r ↦ (HX.row i, HZ.row i)))
     (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : Fin r → PauliSeq (Fin n)} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsTwoQubitGateFT HX HZ seqs)
     {k' n' : ℕ} (hk' : k ≤ k') (hn' : twoSeedMinBaseLength n k 7 k' ≤ n') :
@@ -1414,7 +1417,7 @@ theorem twoSeed_extension_correlated_seven {r n k : ℕ}
       stabilizerMinDist (checkStabilizerSubgroup HX' HZ') = 3 ∧
       IsOrderedBasis HX' HZ' seqs' ∧
       IsTwoQubitGateFT HX' HZ' seqs' :=
-  twoSeed_extension_correlated hsymp hli hdim hk hd hord hft
+  twoSeed_extension_correlated hsymp hli hdim hd hord hft
     isSymplecticCheckPair_code713 linearIndependent_code713 finrank_stabilizerCodespace_code713
     stabilizerMinDist_code713 isOrderedBasis_code713 isTwoQubitGateFT_code713 hk' hn'
 

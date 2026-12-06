@@ -600,4 +600,9 @@ lemma isDivisorApportionment_def (f : ℕ → ℝ) {n : ℕ} (h : ℕ) (p : Fin 
             (1 ≤ a i → f (a i) ≤ p i / d ∧ p i / d ≤ f (a i + 1))) := by
   unfold IsDivisorApportionment; rfl
 
+-- Suppress false-positive `defsWithUnderscore` triggered by the `arxiv_2512_20686` namespace.
+attribute [nolint defsWithUnderscore]
+  stationaryBeats stationaryWinner seqState seqApport seqApportCount seqApportPrefix
+  FavorsLargeParties IsRoundingRule stationaryRounding IsDivisorApportionment
+
 end Papers.arxiv_2512_20686

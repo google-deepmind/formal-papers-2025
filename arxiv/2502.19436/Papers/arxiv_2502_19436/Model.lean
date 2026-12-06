@@ -57,20 +57,22 @@ Fabrice Deluzet, *Multiscale numerical methods for isothermal fluid models of co
   `collisional_parallel_momentum_step`, `collisionalDragFactor_inv_bounds`.
 
 ## Source correspondence
-`paper-arxiv.tex` (`arXiv:2502.19436v1`): `\label{sec:Modelling}`,
-`\eqref{eq:isothermal}`, `\eqref{dimensionlessEP}`,
-`\eqref{eq:Poisson}`, `\eqref{eq:drift:balance}`, `\eqref{eq:perpendicular:drifts}` (131–244);
-`\eqref{eq:syst:discret}`, `\eqref{sys:discret_nue2}`, `\eqref{sys:momentum}`,
-`\eqref{eq:perpendicular:mobility:matrix}` (249–325); `\label{sec:RQ}`,
-`\eqref{eq:discret_nui_collision}`, `\eqref{eq:discret_nui2_collision}`
-(1054–1178).
+`paper-arxiv.tex` (`arXiv:2502.19436v1`): Section 2 (lines 131–244: Eqs. (2.1a)–(2.1c), Table 1,
+Eqs. (2.3a)–(2.3e), and Eqs. (2.4a)–(2.4b)), Section 3.1 (lines 249–325: Eqs. (3.1a)–(3.1c),
+Eqs. (3.2a)–(3.2b), and Eqs. (3.4a)–(3.4d)), Appendix A (lines 1056–1119: Table 2), and
+Appendix B (lines 1120–1178: collisional continuity and momentum systems).
 
 ## Formalization Notes
-Table 1 (`\label{tab:Characteristic_quantities}`, line 194, `arXiv:2502.19436v1`) prints
-`\kappa_\alpha = \bar\nu_\alpha / \bar t`, whereas rescaling `\eqref{eq:isothermal}` to
-`\eqref{dimensionlessEP}` requires `\kappa_\alpha = \bar\nu_\alpha \bar t`
-(`momentum_collision_rescaling_coeff`, `dimensionalMomentumEq_iff_dimensionlessMomentumEq`,
-`collisionNumberPrinted_rescaling_ne`, `collisionNumberPrinted_hitPsi_ne`).
+- Table 1 (`paper-arxiv.tex:194`, `arXiv:2502.19436v1`) prints
+  `\kappa_\alpha = \bar\nu_\alpha / \bar t`, whereas rescaling Eqs. (2.1a)–(2.1c)
+  (`paper-arxiv.tex:137–146`) to Eqs. (2.3b) and (2.3d) (`paper-arxiv.tex:210, 218`) requires
+  `\kappa_\alpha = \bar\nu_\alpha \bar t` (`momentum_collision_rescaling_coeff`,
+  `dimensionalMomentumEq_iff_dimensionlessMomentumEq`, `collisionNumberPrinted_rescaling_ne`,
+  `collisionNumberPrinted_hitPsi_ne`).
+- Following Table 2 (`paper-arxiv.tex:1092`, `\bar T = \bar T_\alpha`),
+  `dimensionalMomentumEq_iff_dimensionlessMomentumEq` uses the shared temperature scale `TeBar`
+  so both species share `\eta = (e \bar\phi)/(k_B \bar T_e)` from Table 1
+  (`paper-arxiv.tex:190`).
 -/
 
 public section
@@ -776,5 +778,15 @@ theorem collisionalDragFactor_inv_bounds {dt ν : ℝ} (hdt : 0 < dt) (hν : 0 <
     0 < 1 / collisionalDragFactor dt ν ∧ 1 / collisionalDragFactor dt ν < 1 := by
   have hgt : 1 < collisionalDragFactor dt ν := by simp only [collisionalDragFactor]; nlinarith
   exact ⟨by positivity, (div_lt_one (by linarith)).mpr hgt⟩
+
+attribute [nolint defsWithUnderscore]
+  instDecidableEqSpecies instReprSpecies instReprSpecies.repr instFintypeSpecies
+  chargeSign particleCharge isothermalPressure dimensionlessPressure euclCross spatialDiv
+  momentumFluxDiv DimensionalPoissonEq ContinuityEq DimensionalMomentumEq debyeLength
+  cyclotronFreq soundSpeed rescaledDebyeLength energyRatioEta machNumber collisionNumber
+  collisionNumberPrinted cyclotronNumber DimensionlessPoissonEq DimensionlessMomentumEq
+  epsMach epsCyclotron electronPerpDrift boltzmannDensity alignedB magCrossMatrix
+  electronMobilityMatrix perpMobilityMatrix momentumStepRhs parallelComp perpComp
+  collisionalDragFactor collisionalMobilityMatrix
 
 end Papers.arxiv_2502_19436

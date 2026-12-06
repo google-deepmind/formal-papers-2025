@@ -71,7 +71,7 @@ one-block and multi-block SDPs (`randSdpOp`, `hasPrimalSlater_randSdpOp`,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_20386
 
@@ -86,7 +86,7 @@ private lemma dite_pos_eq {α : Type*} {P : Prop} [Decidable P] (hP : P)
 section MatrixUtilities
 
 /-- The all-ones matrix `J` on `V × V` over `ℝ`. -/
-def allOnesMatrix (V : Type*) : Matrix V V ℝ := Matrix.of fun _ _ ↦ 1
+@[expose] def allOnesMatrix (V : Type*) : Matrix V V ℝ := Matrix.of fun _ _ ↦ 1
 lemma allOnesMatrix_def (V : Type*) : allOnesMatrix V = Matrix.of fun _ _ ↦ (1 : ℝ) := rfl
 @[simp, grind =] lemma allOnesMatrix_apply {V : Type*} (i j : V) : allOnesMatrix V i j = 1 := rfl
 
@@ -100,7 +100,7 @@ theorem trace_allOnesMatrix_mul {V : Type*} [Fintype V] (X : Matrix V V ℝ) :
   exact Finset.sum_comm
 
 /-- Zero out the main diagonal of a square matrix `C`. -/
-def zeroDiag {V : Type*} [DecidableEq V] (C : Matrix V V ℝ) : Matrix V V ℝ :=
+@[expose] def zeroDiag {V : Type*} [DecidableEq V] (C : Matrix V V ℝ) : Matrix V V ℝ :=
   Matrix.of fun i j ↦ if i = j then 0 else C i j
 lemma zeroDiag_def {V : Type*} [DecidableEq V] (C : Matrix V V ℝ) :
     zeroDiag C = Matrix.of fun i j ↦ if i = j then 0 else C i j := rfl
@@ -140,7 +140,7 @@ end MatrixUtilities
 section MaxCutSection
 
 /-- Cut subset `{v | x v = 1}` induced by an Ising spin vector `x`. -/
-noncomputable def isingCutSet {V : Type*} [Fintype V] (x : V → ℝ) : Finset V :=
+@[expose] noncomputable def isingCutSet {V : Type*} [Fintype V] (x : V → ℝ) : Finset V :=
   let _ := Classical.propDecidable; Finset.univ.filter fun v ↦ x v = 1
 lemma isingCutSet_def {V : Type*} [Fintype V] (x : V → ℝ) :
     let _ := Classical.propDecidable; isingCutSet x = Finset.univ.filter fun v ↦ x v = 1 := rfl
@@ -150,7 +150,7 @@ lemma isingCutSet_def {V : Type*} [Fintype V] (x : V → ℝ) :
   simp [isingCutSet_def]
 
 /-- Weighted graph Laplacian `L = Diag(A e) - A` of a weight matrix `A`. -/
-def weightedLaplacian {V : Type*} [Fintype V] [DecidableEq V] (A : Matrix V V ℝ) :
+@[expose] def weightedLaplacian {V : Type*} [Fintype V] [DecidableEq V] (A : Matrix V V ℝ) :
     Matrix V V ℝ := Matrix.diagonal (A *ᵥ 1) - A
 lemma weightedLaplacian_def {V : Type*} [Fintype V] [DecidableEq V] (A : Matrix V V ℝ) :
     weightedLaplacian A = Matrix.diagonal (A *ᵥ 1) - A := rfl
@@ -214,7 +214,7 @@ theorem lapMatrix_eq_weightedLaplacian_adjMatrix {V : Type*} [Fintype V] [Decida
     SimpleGraph.degree_eq_sum_if_adj]
 
 /-- Total weight of edges crossing the cut `(S, Sᶜ)` under weight matrix `A`. -/
-def weightedCutValue {V : Type*} [Fintype V] [DecidableEq V] (A : Matrix V V ℝ)
+@[expose] def weightedCutValue {V : Type*} [Fintype V] [DecidableEq V] (A : Matrix V V ℝ)
     (S : Finset V) : ℝ := ∑ i ∈ S, ∑ j ∈ Sᶜ, A i j
 lemma weightedCutValue_def {V : Type*} [Fintype V] [DecidableEq V] (A : Matrix V V ℝ)
     (S : Finset V) : weightedCutValue A S = ∑ i ∈ S, ∑ j ∈ Sᶜ, A i j := rfl
@@ -297,7 +297,7 @@ theorem maxCut_unweighted_qubo_eq_edgeCutCount {V : Type*} [Fintype V] [Decidabl
   maxCut_unweighted_qubo_eq_cutEdgeCount G hx
 
 /-- All four metric-polytope triangle inequalities for every triple `i < j < k` in `Fin n`. -/
-def HasTriangleInequalities {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) : Prop :=
+@[expose] def HasTriangleInequalities {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∀ i j k : Fin n, i < j → j < k → -1 ≤ X i j + X i k + X j k ∧ -1 ≤ X i j - X i k - X j k ∧
     -1 ≤ -X i j + X i k - X j k ∧ -1 ≤ -X i j - X i k + X j k
 lemma hasTriangleInequalities_def {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) :
@@ -327,7 +327,7 @@ theorem hasTriangleInequalities_vecMulVec_of_isIsingSpinVec {n : ℕ} {x : Fin n
   fun i j k _ _ ↦ vecMulVec_isIsingSpinVec_triangle hx i j k
 
 /-- Basic Goemans–Williamson Max-Cut SDP feasible set: positive semidefinite with unit diagonal. -/
-def IsMaxCutBasicSdpFeasible {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) : Prop :=
+@[expose] def IsMaxCutBasicSdpFeasible {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   X.PosSemidef ∧ ∀ i : Fin n, X i i = 1
 lemma isMaxCutBasicSdpFeasible_def {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) :
     IsMaxCutBasicSdpFeasible X = (X.PosSemidef ∧ ∀ i : Fin n, X i i = 1) := rfl
@@ -335,7 +335,7 @@ lemma isMaxCutBasicSdpFeasible_def {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) :
     IsMaxCutBasicSdpFeasible X ↔ X.PosSemidef ∧ ∀ i : Fin n, X i i = 1 := Iff.rfl
 
 /-- Strengthened Max-Cut SDP feasible set adding all metric triangle inequalities. -/
-def IsMaxCutMetSdpFeasible {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) : Prop :=
+@[expose] def IsMaxCutMetSdpFeasible {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   IsMaxCutBasicSdpFeasible X ∧ HasTriangleInequalities X
 lemma isMaxCutMetSdpFeasible_def {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) :
     IsMaxCutMetSdpFeasible X = (IsMaxCutBasicSdpFeasible X ∧ HasTriangleInequalities X) :=
@@ -426,7 +426,7 @@ section StabilityNumberSection
 
 /-- Binary quadratic program feasibility for the stability number `α(G)`:
 `x ∈ {0, 1}^V` and `x u * x v = 0` for every edge `{u, v} ∈ E(G)`. -/
-def IsStableSetBinaryVec {V : Type*} (G : SimpleGraph V) (x : V → ℝ) : Prop :=
+@[expose] def IsStableSetBinaryVec {V : Type*} (G : SimpleGraph V) (x : V → ℝ) : Prop :=
   UnitCommitment.IsBinaryVec x ∧ ∀ u v : V, G.Adj u v → x u * x v = 0
 lemma isStableSetBinaryVec_def {V : Type*} (G : SimpleGraph V) (x : V → ℝ) :
     IsStableSetBinaryVec G x =
@@ -469,6 +469,7 @@ theorem exists_isStableSetBinaryVec_sum_eq_indepNum {V : Type*} [Fintype V] (G :
     exact_mod_cast congrArg Finset.card (by ext v; simp : (Finset.univ.filter (· ∈ S)) = S)
 
 /-- Basic Lovász SDP relaxation feasibility for the stability number. -/
+@[expose]
 def IsThetaSdpFeasible {V : Type*} [Fintype V] (G : SimpleGraph V) (X : Matrix V V ℝ) : Prop :=
   X.PosSemidef ∧ X.trace = 1 ∧ ∀ u v : V, G.Adj u v → X u v = 0
 lemma isThetaSdpFeasible_def {V : Type*} [Fintype V] (G : SimpleGraph V) (X : Matrix V V ℝ) :
@@ -495,7 +496,7 @@ theorem thetaSdpOptVal_eq_lovaszTheta {V : Type*} [Fintype V] (G : SimpleGraph V
 
 /-- Doubly nonnegative (DNN) relaxation feasibility for the stability number: adds `X u v ≥ 0` on
 all non-edges `¬ G.Adj u v`. -/
-def IsThetaPrimeSdpFeasible {V : Type*} [Fintype V] (G : SimpleGraph V)
+@[expose] def IsThetaPrimeSdpFeasible {V : Type*} [Fintype V] (G : SimpleGraph V)
     (X : Matrix V V ℝ) : Prop := X.PosSemidef ∧ X.trace = 1 ∧
   (∀ u v : V, G.Adj u v → X u v = 0) ∧ ∀ u v : V, ¬ G.Adj u v → 0 ≤ X u v
 lemma isThetaPrimeSdpFeasible_def {V : Type*} [Fintype V] (G : SimpleGraph V)
@@ -561,7 +562,7 @@ theorem card_orderedPair (n : ℕ) : Fintype.card (OrderedPair n) = n.choose 2 :
   rw [Fintype.card_subtype]; simpa using Fintype.card_product_filter_lt (α := Fin n)
 
 /-- Canonical ordered pair associated with two distinct facilities `u ≠ v`. -/
-def orderedPairOfNe {n : ℕ} (u v : Fin n) (h : u ≠ v) : OrderedPair n :=
+@[expose] def orderedPairOfNe {n : ℕ} (u v : Fin n) (h : u ≠ v) : OrderedPair n :=
   if hlt : u < v then ⟨(u, v), hlt⟩ else ⟨(v, u), lt_of_le_of_ne (not_lt.mp hlt) h.symm⟩
 lemma orderedPairOfNe_def {n : ℕ} (u v : Fin n) (h : u ≠ v) : orderedPairOfNe u v h =
     if hlt : u < v then ⟨(u, v), hlt⟩ else ⟨(v, u), lt_of_le_of_ne (not_lt.mp hlt) h.symm⟩ := rfl
@@ -571,14 +572,14 @@ lemma orderedPairOfNe_def {n : ℕ} (u v : Fin n) (h : u ≠ v) : orderedPairOfN
     orderedPairOfNe u v (ne_of_gt h) = ⟨(v, u), h⟩ := by simp [orderedPairOfNe_def, not_lt_of_gt h]
 
 /-- Orientation sign `+1` when `u < v` and `-1` otherwise (`v < u` for distinct `u, v`). -/
-def orderedSign {n : ℕ} (u v : Fin n) : ℝ := if u < v then 1 else -1
+@[expose] def orderedSign {n : ℕ} (u v : Fin n) : ℝ := if u < v then 1 else -1
 lemma orderedSign_def {n : ℕ} (u v : Fin n) : orderedSign u v = if u < v then 1 else -1 := rfl
 @[simp, grind =] lemma orderedSign_apply {n : ℕ} (u v : Fin n) :
     orderedSign u v = if u < v then 1 else -1 := rfl
 
 /-- Ising spin vector `z_π ∈ {-1, 1}^{OrderedPair n}` encoding pairwise facility precedence under
 layout `π`: `+1` if `i` precedes `j`, `-1` if `j` precedes `i`. -/
-def srflpSpin {n : ℕ} (π : Equiv.Perm (Fin n)) (p : OrderedPair n) : ℝ :=
+@[expose] def srflpSpin {n : ℕ} (π : Equiv.Perm (Fin n)) (p : OrderedPair n) : ℝ :=
   if π.symm p.1.1 < π.symm p.1.2 then 1 else -1
 lemma srflpSpin_def {n : ℕ} (π : Equiv.Perm (Fin n)) (p : OrderedPair n) :
     srflpSpin π p = if π.symm p.1.1 < π.symm p.1.2 then 1 else -1 := rfl
@@ -591,7 +592,7 @@ theorem isIsingSpinVec_srflpSpin {n : ℕ} (π : Equiv.Perm (Fin n)) :
   by_cases h : π.symm p.1.1 < π.symm p.1.2 <;> simp [h]
 
 /-- Basic SRFLP SDP relaxation feasibility on `OrderedPair n`. -/
-def IsSrflpSdpFeasible {n : ℕ} (X : Matrix (OrderedPair n) (OrderedPair n) ℝ) : Prop :=
+@[expose] def IsSrflpSdpFeasible {n : ℕ} (X : Matrix (OrderedPair n) (OrderedPair n) ℝ) : Prop :=
   X.PosSemidef ∧ (∀ p : OrderedPair n, X p p = 1) ∧
     ∀ (i j k : Fin n) (hij : i < j) (hjk : j < k), X ⟨(i, j), hij⟩ ⟨(j, k), hjk⟩ -
       X ⟨(i, j), hij⟩ ⟨(i, k), hij.trans hjk⟩ - X ⟨(i, k), hij.trans hjk⟩ ⟨(j, k), hjk⟩ = -1
@@ -609,7 +610,7 @@ lemma isSrflpSdpFeasible_def {n : ℕ} (X : Matrix (OrderedPair n) (OrderedPair 
 
 /-- Strengthened SRFLP SDP relaxation feasibility adding all triangle inequalities over triples of
 ordered facility pairs. -/
-def IsSrflpMetSdpFeasible {n : ℕ} (X : Matrix (OrderedPair n) (OrderedPair n) ℝ) : Prop :=
+@[expose] def IsSrflpMetSdpFeasible {n : ℕ} (X : Matrix (OrderedPair n) (OrderedPair n) ℝ) : Prop :=
   IsSrflpSdpFeasible X ∧ ∀ p q r : OrderedPair n, -1 ≤ X p q + X p r + X q r ∧
     -1 ≤ X p q - X p r - X q r ∧ -1 ≤ -X p q + X p r - X q r ∧ -1 ≤ -X p q - X p r + X q r
 lemma isSrflpMetSdpFeasible_def {n : ℕ} (X : Matrix (OrderedPair n) (OrderedPair n) ℝ) :
@@ -703,7 +704,7 @@ theorem betweennessIndicator_eq_srflpSpin_mul {n : ℕ} (π : Equiv.Perm (Fin n)
 
 /-- Symmetrized elementary contribution of triple `(i, j, k)` to entry `(p, q)` of
 `srflpCostMatrix`. -/
-noncomputable def srflpTerm {n : ℕ} (ℓ : Fin n → ℝ) (w : Fin n → Fin n → ℝ)
+@[expose] noncomputable def srflpTerm {n : ℕ} (ℓ : Fin n → ℝ) (w : Fin n → Fin n → ℝ)
     (p q : OrderedPair n) (i j k : Fin n) : ℝ :=
   if h : k ≠ i ∧ k ≠ j then
     let pik := orderedPairOfNe i k h.1.symm; let pjk := orderedPairOfNe j k h.2.symm
@@ -727,7 +728,7 @@ lemma srflpTerm_def {n : ℕ} (ℓ : Fin n → ℝ) (w : Fin n → Fin n → ℝ
 
 /-- Symmetrized SRFLP SDP cost matrix `C ∈ S^{OrderedPair n}` built from lengths `ℓ` and flow
 weights `w`. -/
-noncomputable def srflpCostMatrix {n : ℕ} (ℓ : Fin n → ℝ) (w : Fin n → Fin n → ℝ) :
+@[expose] noncomputable def srflpCostMatrix {n : ℕ} (ℓ : Fin n → ℝ) (w : Fin n → Fin n → ℝ) :
     Matrix (OrderedPair n) (OrderedPair n) ℝ :=
   Matrix.of fun p q ↦ ∑ i : Fin n, ∑ j ∈ Finset.univ.filter (i < ·),
     ∑ k ∈ Finset.univ.filter (fun k : Fin n ↦ k ≠ i ∧ k ≠ j), srflpTerm ℓ w p q i j k
@@ -751,7 +752,7 @@ theorem isSymm_srflpCostMatrix {n : ℕ} (ℓ : Fin n → ℝ) (w : Fin n → Fi
 
 /-- Constant offset `c₀` accompanying `srflpCostMatrix ℓ w` so that
 `⟨C, z_π z_πᵀ⟩ + c₀ = FacilityLayout.facObj ℓ w π`. -/
-noncomputable def srflpConst {n : ℕ} (ℓ : Fin n → ℝ) (w : Fin n → Fin n → ℝ) : ℝ :=
+@[expose] noncomputable def srflpConst {n : ℕ} (ℓ : Fin n → ℝ) (w : Fin n → Fin n → ℝ) : ℝ :=
   ∑ i : Fin n, ∑ j ∈ Finset.univ.filter (i < ·), w i j * ((∑ k : Fin n, ℓ k) / 2)
 lemma srflpConst_def {n : ℕ} (ℓ : Fin n → ℝ) (w : Fin n → Fin n → ℝ) : srflpConst ℓ w =
     ∑ i : Fin n, ∑ j ∈ Finset.univ.filter (i < ·), w i j * ((∑ k : Fin n, ℓ k) / 2) := rfl
@@ -912,6 +913,7 @@ section EdgeExpansionSection
 
 /-- The edge expansion `min_{∅ ≠ S ⊂neq V} |E(S, V \ S)| / min(|S|, |V \ S|)` of a finite simple
 graph `G`. -/
+@[expose]
 noncomputable def edgeExpansion {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] : ℝ :=
   sInf ((fun S : Finset (Fin n) ↦
     (G.edgeCutCount S : ℝ) / ((min S.card Sᶜ.card : ℕ) : ℝ)) ''
@@ -923,7 +925,7 @@ lemma edgeExpansion_def {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
         {S : Finset (Fin n) | S.Nonempty ∧ S ≠ Finset.univ}) := rfl
 
 /-- The `(n + 1) × (n + 1)` lifted symmetric block matrix `[[X, x], [xᵀ, ρ]]` on `Fin n ⊕ Fin 1`. -/
-def edgeExpansionBlock {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) (ρ : ℝ) :
+@[expose] def edgeExpansionBlock {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) (ρ : ℝ) :
     Matrix (Fin n ⊕ Fin 1) (Fin n ⊕ Fin 1) ℝ :=
   Matrix.fromBlocks X (Matrix.replicateCol (Fin 1) x) (Matrix.replicateRow (Fin 1) x)
     (Matrix.of fun _ _ : Fin 1 ↦ ρ)
@@ -944,7 +946,7 @@ lemma edgeExpansionBlock_def {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ) (x : Fin
     edgeExpansionBlock X x ρ (Sum.inr k) (Sum.inr l) = ρ := rfl
 
 /-- Basic SDP relaxation feasibility for the edge expansion problem on `n` vertices. -/
-def IsEdgeExpansionSdpFeasible {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ)
+@[expose] def IsEdgeExpansionSdpFeasible {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ)
     (x : Fin n → ℝ) (ρ : ℝ) : Prop :=
   X.trace = 1 ∧ X.diag = x ∧ (1 : ℝ) / ((n / 2 : ℕ) : ℝ) ≤ ρ ∧ ρ ≤ 1 ∧
   (allOnesMatrix (Fin n) * X).trace ≤ ((n / 2 : ℕ) : ℝ) ∧ (edgeExpansionBlock X x ρ).PosSemidef
@@ -961,7 +963,7 @@ lemma isEdgeExpansionSdpFeasible_def {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ)
 
 /-- Strengthened DNN relaxation feasibility for the edge expansion problem, adding entrywise
 nonnegativity of `X` and `x`. -/
-def IsEdgeExpansionDnnFeasible {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ)
+@[expose] def IsEdgeExpansionDnnFeasible {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ)
     (x : Fin n → ℝ) (ρ : ℝ) : Prop :=
   IsEdgeExpansionSdpFeasible X x ρ ∧ (∀ i j : Fin n, 0 ≤ X i j) ∧ (∀ i : Fin n, 0 ≤ x i)
 lemma isEdgeExpansionDnnFeasible_def {n : ℕ} (X : Matrix (Fin n) (Fin n) ℝ)
@@ -1071,9 +1073,10 @@ theorem exists_isEdgeExpansionDnnFeasible_of_cut {n : ℕ}
     simp_rw [hquad, hsq, Finset.sum_add_distrib]
     rw [h1, h2, hT_cut]; dsimp only [t]; rw [hT_card, div_eq_mul_inv]; ring
 
-/-- **Edge expansion SDP/DNN lower-bound soundness**: for any simple graph `G` on `n ≥ 3` vertices,
-the basic SDP infimum is at most the DNN infimum, which is at most `edgeExpansion G` (and both
-relaxation optima are nonnegative). -/
+/-- **Edge expansion SDP/DNN lower-bound soundness** (Section 5.5, Eq. (24), `main.tex:969`,
+which explicitly assumes $|V| = n \ge 3$): for any simple graph `G` on `n ≥ 3` vertices, the basic
+SDP infimum is at most the DNN infimum, which is at most `edgeExpansion G` (and both relaxation
+optima are nonnegative). -/
 theorem edgeExpansion_sdp_soundness {n : ℕ} (hn : 3 ≤ n)
     (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] :
     let sdpSet := (fun X : Matrix (Fin n) (Fin n) ℝ ↦ (G.lapMatrix ℝ * X).trace) ''
@@ -1174,7 +1177,7 @@ theorem randSdp_oneBlock_dualSlater {n mₐ : ℕ} (hm : 1 ≤ mₐ)
 
 /-- Linear equality constraint operator `X ↦ (⟨A_i, X⟩)_{i ∈ Fin mₐ}` on
 `Matrix.SymmFrobenius V`. -/
-noncomputable def randSdpOp {V : Type*} [Fintype V] {mₐ : ℕ}
+@[expose] noncomputable def randSdpOp {V : Type*} [Fintype V] {mₐ : ℕ}
     (A : Fin mₐ → Matrix.SymmFrobenius V) :
     Matrix.SymmFrobenius V →L[ℝ] EuclideanSpace ℝ (Fin mₐ) :=
   LinearMap.toContinuousLinearMap
@@ -1204,7 +1207,7 @@ theorem adjoint_randSdpOp_apply {V : Type*} [Fintype V] {mₐ : ℕ}
     rw [Matrix.trace_mul_comm X.toMatrix (A i).toMatrix, mul_comm]
 
 /-- Canonical right-hand-side vector `a_i = trace(A_i)` for randomly generated SDPs. -/
-noncomputable def randSdpRhs {V : Type*} [Fintype V] {mₐ : ℕ}
+@[expose] noncomputable def randSdpRhs {V : Type*} [Fintype V] {mₐ : ℕ}
     (A : Fin mₐ → Matrix.SymmFrobenius V) : EuclideanSpace ℝ (Fin mₐ) :=
   WithLp.toLp 2 fun i ↦ (A i).toMatrix.trace
 lemma randSdpRhs_def {V : Type*} [Fintype V] {mₐ : ℕ} (A : Fin mₐ → Matrix.SymmFrobenius V) :
@@ -1286,7 +1289,7 @@ theorem posDef_blockDiagonal'_iff {ι : Type*} {κ : ι → Type*} [DecidableEq 
       ⟨i₀, Finset.mem_univ i₀, (hB i₀).dotProduct_mulVec_pos hi₀⟩
 
 /-- Diagonal-block extraction from a matrix indexed over the disjoint union `Σ k, Fin (d k)`. -/
-def blockExtract {q : ℕ} {d : Fin q → ℕ}
+@[expose] def blockExtract {q : ℕ} {d : Fin q → ℕ}
     (X : Matrix (Σ k : Fin q, Fin (d k)) (Σ k : Fin q, Fin (d k)) ℝ) (k : Fin q) :
     Matrix (Fin (d k)) (Fin (d k)) ℝ := X.submatrix (fun j ↦ ⟨k, j⟩) (fun j ↦ ⟨k, j⟩)
 lemma blockExtract_def {q : ℕ} {d : Fin q → ℕ}
@@ -1481,5 +1484,12 @@ theorem witness_randSdp_multiBlock :
   exact ⟨h.1, h.2.2.1, h.2.2.2.1⟩
 
 end ConcreteWitnesses
+
+attribute [nolint defsWithUnderscore] allOnesMatrix zeroDiag isingCutSet weightedLaplacian
+  weightedCutValue HasTriangleInequalities IsMaxCutBasicSdpFeasible IsMaxCutMetSdpFeasible
+  IsStableSetBinaryVec IsThetaSdpFeasible IsThetaPrimeSdpFeasible OrderedPair orderedPairOfNe
+  orderedSign srflpSpin IsSrflpSdpFeasible IsSrflpMetSdpFeasible srflpTerm srflpCostMatrix
+  srflpConst edgeExpansion edgeExpansionBlock IsEdgeExpansionSdpFeasible IsEdgeExpansionDnnFeasible
+  randSdpOp randSdpRhs blockExtract
 
 end Papers.arxiv_2507_20386

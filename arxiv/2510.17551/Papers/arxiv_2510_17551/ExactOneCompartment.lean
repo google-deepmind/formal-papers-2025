@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Exactly Solvable One-Compartment Decompression Stop Problem
 
-Section 5.7 (`subsec:exact-stop`) of Benjamin Marsh, *The Algorithmic Geometry of Decompression
+Section 4.7 (`subsec:exact-stop`) of Benjamin Marsh, *The Algorithmic Geometry of Decompression
 Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Main declarations
@@ -59,7 +59,7 @@ Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`: Section 5.7 (`lem:exact-risk-kernel`,
+* `main.tex`: Section 4.7 (`lem:exact-risk-kernel`,
   `thm:exact-one-compartment-dwell`, `cor:exact-risk-cap-dwell`).
 
 ## Formalization notes
@@ -67,7 +67,7 @@ Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped Topology
@@ -78,7 +78,7 @@ namespace Papers.arxiv_2510_17551
 
 /-- Full-exposure threshold $U := q + (M - q)e^{kL}$ separating partial ceiling hits from
 persistent oversaturation across $[0, L]$. -/
-noncomputable def exactRiskUpper (k L q M : ℝ) : ℝ :=
+@[expose] noncomputable def exactRiskUpper (k L q M : ℝ) : ℝ :=
   q + (M - q) * Real.exp (k * L)
 
 /-- Definitional unfolding of `exactRiskUpper`. -/
@@ -87,11 +87,11 @@ theorem exactRiskUpper_def (k L q M : ℝ) :
 
 /-- Downstream one-compartment risk kernel
 $\Psi_L(x) := \int_0^L \max\bigl(0, (q + (x - q)e^{-kt} - M) / M\bigr)\,dt$. -/
-noncomputable def exactRiskKernel (k L q M x : ℝ) : ℝ :=
+@[expose] noncomputable def exactRiskKernel (k L q M x : ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..L, max 0 ((q + (x - q) * Real.exp (-k * t) - M) / M)
 
 /-- Derivative $\Psi_L'(x)$ of the downstream risk kernel across its three analytic regimes. -/
-noncomputable def exactRiskKernelDeriv (k L q M x : ℝ) : ℝ :=
+@[expose] noncomputable def exactRiskKernelDeriv (k L q M x : ℝ) : ℝ :=
   if x ≤ M then 0
   else if x < exactRiskUpper k L q M then (x - M) / (k * M * (x - q))
   else (1 - Real.exp (-k * L)) / (k * M)
@@ -515,39 +515,39 @@ theorem strictMonoOn_exactRiskKernel {k L q M : ℝ} (hk : 0 < k) (hL : 0 < L) (
 
 /-- Scalarized upstream dwell cost
 $J_\lambda(\tau) := \tau + \lambda \Psi_L\bigl(x_\infty + (x_0 - x_\infty)e^{-k\tau}\bigr)$. -/
-noncomputable def exactDwellCost (k L q M xInf x0 lam tau : ℝ) : ℝ :=
+@[expose] noncomputable def exactDwellCost (k L q M xInf x0 lam tau : ℝ) : ℝ :=
   tau + lam * exactRiskKernel k L q M (xInf + (x0 - xInf) * Real.exp (-k * tau))
 
 /-- Marginal dwell benefit $H_\lambda(x) := \lambda k (x - x_\infty)\Psi_L'(x)$. -/
-noncomputable def exactDwellBenefit (k L q M xInf lam x : ℝ) : ℝ :=
+@[expose] noncomputable def exactDwellBenefit (k L q M xInf lam x : ℝ) : ℝ :=
   lam * k * (x - xInf) * exactRiskKernelDeriv k L q M x
 
 /-- Stationary state $x_F := x_\infty + M / \bigl(\lambda (1 - e^{-kL})\bigr)$ on the
 full-exposure branch. -/
-noncomputable def exactFullExposureState (k L M xInf lam : ℝ) : ℝ :=
+@[expose] noncomputable def exactFullExposureState (k L M xInf lam : ℝ) : ℝ :=
   xInf + M / (lam * (1 - Real.exp (-k * L)))
 
 /-- Stationary state solving $(x - x_\infty)(x - M) = (M / \lambda)(x - q)$ above $M$ on the
 partial-hit branch. -/
-noncomputable def exactPartialHitState (q M xInf lam : ℝ) : ℝ :=
+@[expose] noncomputable def exactPartialHitState (q M xInf lam : ℝ) : ℝ :=
   (xInf + M + M / lam +
     Real.sqrt ((xInf + M + M / lam) ^ 2 - 4 * (xInf * M + M / lam * q))) / 2
 
 /-- Closed-form interior stationary state $x_\lambda^\star \in (M, x_0)$ when
 $H_\lambda(x_0) > 1$. -/
-noncomputable def exactInteriorState (k L q M xInf x0 lam : ℝ) : ℝ :=
+@[expose] noncomputable def exactInteriorState (k L q M xInf x0 lam : ℝ) : ℝ :=
   if exactRiskUpper k L q M ≤ x0 ∧
       exactRiskUpper k L q M ≤ exactFullExposureState k L M xInf lam then
     exactFullExposureState k L M xInf lam
   else exactPartialHitState q M xInf lam
 
 /-- Optimal post-dwell entry state across boundary and interior regimes. -/
-noncomputable def exactOptimalState (k L q M xInf x0 lam : ℝ) : ℝ :=
+@[expose] noncomputable def exactOptimalState (k L q M xInf x0 lam : ℝ) : ℝ :=
   if exactDwellBenefit k L q M xInf lam x0 ≤ 1 then x0
   else exactInteriorState k L q M xInf x0 lam
 
 /-- Optimal scalarized upstream dwell $\tau_\lambda^\star \ge 0$. -/
-noncomputable def exactOptimalDwell (k L q M xInf x0 lam : ℝ) : ℝ :=
+@[expose] noncomputable def exactOptimalDwell (k L q M xInf x0 lam : ℝ) : ℝ :=
   if exactDwellBenefit k L q M xInf lam x0 ≤ 1 then 0
   else (1 / k) * Real.log ((x0 - xInf) / (exactInteriorState k L q M xInf x0 lam - xInf))
 
@@ -1026,13 +1026,13 @@ theorem isMinOn_exactOptimalDwell {k L q M xInf x0 lam : ℝ} (hk : 0 < k) (hL :
 
 /-- Entry state $x_\rho \ge M$ inverting $\Psi_L(x_\rho) = \rho$ across partial-hit and
 full-exposure regimes. -/
-noncomputable def exactRiskCapState (k L q M rho : ℝ) : ℝ :=
+@[expose] noncomputable def exactRiskCapState (k L q M rho : ℝ) : ℝ :=
   if rho ≤ exactRiskKernel k L q M (exactRiskUpper k L q M) then
     q - (M - q) * Real.lambertWNeg (-Real.exp (-1 - k * M * rho / (M - q)))
   else q + (k * M * rho + k * (M - q) * L) / (1 - Real.exp (-k * L))
 
 /-- Minimum dwell $\tau_\rho$ satisfying the downstream risk cap $\Psi_L(x(\tau)) \le \rho$. -/
-noncomputable def exactRiskCapDwell (k L q M xInf x0 rho : ℝ) : ℝ :=
+@[expose] noncomputable def exactRiskCapDwell (k L q M xInf x0 rho : ℝ) : ℝ :=
   (1 / k) * Real.log ((x0 - xInf) / (exactRiskCapState k L q M rho - xInf))
 
 /-- Definitional unfolding of `exactRiskCapDwell`. -/

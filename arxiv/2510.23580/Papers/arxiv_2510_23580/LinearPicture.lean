@@ -12,41 +12,46 @@ module
 
 public import Papers.arxiv_2510_23580.CornerAlgebra
 public import Mathlib.CategoryTheory.Abelian.SerreClass.Localization
-public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
-public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Biproducts
-public import Mathlib.CategoryTheory.Localization.Adjunction
+import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Biproducts
+import Mathlib.CategoryTheory.Localization.Adjunction
 public import TauCeti.RepresentationTheory.Quiver.Representation.KrullSchmidt
-public import TauCeti.RepresentationTheory.Quiver.Representation.Projective.Classification
+import TauCeti.RepresentationTheory.Quiver.Representation.Projective.Classification
 public import TauCeti.RepresentationTheory.Quiver.Representation.Projective.Dimension
+import Mathlib.Algebra.Module.Shrink
+import TauCeti.RepresentationTheory.Quiver.Acyclic.PathAlgebra
 
 /-!
 # Section 6.6 (Part 2): Linear Sheaf Subcategories, Serre Quotients, and Projectives
 
 This module completes Section 6.6 of arXiv:2510.23580 (Proposition 6.8 & Corollary 6.9):
 
-* **Proposition 6.8 (`\label{prop:linear}`, `\label{res:6-8}`)**:
+* **Proposition 6.8**:
   - Linear one-step map `thetaLinear M w` and sheaf subcategory `SheafSubcat k Q U`
     ($\mathrm{Sh}_k = \mathcal{S}_\Sigma$);
   - Exact restriction functor `resMod` ($i^* = (-)e$) and fully faithful right adjoint coinduction
     `coindMod` ($i_* = \mathrm{Hom}_B(Ae, -)$), connected by `resCoindAdjunction`;
   - Equivalence `sheafSubcatEquivModReduced : (SheafSubcat k Q U).FullSubcategory ≌
-    ModkQ k (ReducedQuiver Q U)`;
+    ModkQ k (ReducedQuiver Q U)` (with the explicit identification to `finDimAlgResMod` and
+    `finDimAlgCoindMod` proved in `AlgebraicLinearPicture.lean`);
   - Serre class `ModOff k Q U` ($\mathrm{mod}_{Q_0 \setminus \Sigma}$), kernel identification
     `isZero_resMod_iff`, localization `resMod_isLocalization_serre`, and Serre quotient equivalence
     `modReducedEquivSerreQuotient`.
-* **Corollary 6.9 (`\label{res:6-9}`)**:
+* **Corollary 6.9**:
   - Indecomposable projectives `indecProjMod` ($P_{Q_\Sigma}(u) = k\,C(-, u)|_\Sigma$) and unique
     classification `existsUnique_iso_indecProjMod`;
   - Krull–Schmidt decomposition of every projective object in $\mathrm{mod}\text{-}kQ_\Sigma$ as a
     finite biproduct (`projective_modReduced_iff_exists_biproduct`), together with the transported
     objects `sheafIndecProjMod` in $\mathcal{S}_\Sigma$ (whose intrinsic biproduct characterization
     is completed in `PerpendicularWide.lean` once $\mathcal{S}_\Sigma$ is shown to be abelian);
-  - Heredity of $kQ_\Sigma$ and $\mathrm{mod}\text{-}kQ_\Sigma$
-    (`hasProjectiveDimensionLT_two_reducedPathAlgebra`, `hasProjectiveDimensionLT_two_modkQ`,
-    `hasProjectiveDimensionLT_two_modReduced`).
+  - Heredity of $kQ_\Sigma$ and $B = eAe$ for arbitrary (not necessarily finite-dimensional) left
+    and right modules (`hasProjectiveDimensionLT_two_reducedPathAlgebra`,
+    `hasProjectiveDimensionLT_two_reducedPathAlgebra_right`,
+    `hasProjectiveDimensionLT_two_cornerAlgebra_right`, `projective_of_mono_reducedPathAlgebra`),
+    plus `hasProjectiveDimensionLT_two_modkQ` and `hasProjectiveDimensionLT_two_modReduced`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_23580
 
@@ -61,7 +66,7 @@ section LinearSheafHelpers
 
 /-- Linear one-step map $\theta^M_w : M(w) \to \prod_{a : v \to w} M(v)$ assembled from the
 structure maps of $M \in \mathrm{mod}\text{-}kQ$ (Proposition 6.8 & Lemma 7.1). -/
-def thetaLinear {k : Type u} [Field k] {Q : Type u} [Quiver.{u} Q]
+@[expose] def thetaLinear {k : Type u} [Field k] {Q : Type u} [Quiver.{u} Q]
     (M : ModkQ k Q) (w : Q) :
     M.eval w →ₗ[k] (∀ p : Σ v : Q, v ⟶ w, M.eval p.1) where
   toFun x p := (M.mapArrow p.2) x
@@ -112,7 +117,7 @@ def toTypePresheaf {k : Type u} [Field k] {Q : Type u} [Quiver.{u} Q]
     rfl
 
 /-- Functor `Paths (ReducedQuiver Q U)ᵒᵖ ⥤ Paths Qᵒᵖ` expanding opposite reduced paths. -/
-def reducedOpToPaths (Q : Type u) [Quiver.{u} Q] (U : Set Q) :
+@[expose] def reducedOpToPaths (Q : Type u) [Quiver.{u} Q] (U : Set Q) :
     Paths (ReducedQuiver Q U)ᵒᵖ ⥤ Paths Qᵒᵖ where
   obj x := ofVertex (op (toVertex x).unop.val)
   map {x y} f := pathToHom (R := Qᵒᵖ) (pathOp (expandReducedPath (pathUnop (homToPath f))))
@@ -166,9 +171,9 @@ variable (k : Type u) [Field k] (Q : Type u) [Quiver.{u} Q]
 
 /-- The $k$-linear sheaf subcategory $\mathrm{Sh}_k = \mathcal{S}_\Sigma \subseteq
 \mathrm{mod}\text{-}kQ$ consisting of representations $M$ for which $\theta^M_w$ is bijective for
-every $w \notin \Sigma$ (Proposition 6.8, `\label{prop:linear}`, lines 911–914; Section 7, line
+every $w \notin \Sigma$ (Proposition 6.8, lines 911–914; Section 7, line
 1009). -/
-def SheafSubcat (U : Set Q) : ObjectProperty (ModkQ k Q) :=
+@[expose] def SheafSubcat (U : Set Q) : ObjectProperty (ModkQ k Q) :=
   fun M ↦ ∀ w ∉ U, Function.Bijective (thetaLinear M w)
 
 instance instIsClosedUnderIsomorphismsSheafSubcat (U : Set Q) :
@@ -208,7 +213,7 @@ theorem sheafSubcat_iff_isSheaf_toTypePresheaf [Finite Q] (hQ : Quiver.IsAcyclic
   exact Iff.rfl
 
 /-- Ambient restriction functor on `QuiverRep`. -/
-def resRep (U : Set Q) :
+@[expose] def resRep (U : Set Q) :
     QuiverRep.{u, u, u, u} k Qᵒᵖ ⥤ QuiverRep.{u, u, u, u} k (ReducedQuiver Q U)ᵒᵖ :=
   (Functor.whiskeringLeft _ _ _).obj (reducedOpToPaths Q U)
 
@@ -224,7 +229,7 @@ instance instPreservesFiniteColimitsResRep (U : Set Q) :
 
 /-- Restriction functor $i^* = (-)e : \mathrm{mod}\text{-}kQ \to \mathrm{mod}\text{-}kQ_\Sigma$
 (Proposition 6.8, lines 914–920). -/
-noncomputable def resMod (U : Set Q) :
+@[expose] noncomputable def resMod (U : Set Q) :
     ModkQ k Q ⥤ ModkQ k (ReducedQuiver Q U) :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ resRep k Q U) fun M ↦
     TauCeti.isFinDim_iff.mpr fun x ↦
@@ -259,7 +264,7 @@ instance instPreservesFiniteColimitsResMod (U : Set Q) :
   exact preservesFiniteColimits_of_reflects_of_preserves (resMod k Q U) (ObjectProperty.ι _)
 
 /-- Ambient coinduction functor $\mathrm{Hom}_B(Ae, -)$ on `QuiverRep`. -/
-noncomputable def coindRep (U : Set Q) :
+@[expose] noncomputable def coindRep (U : Set Q) :
     QuiverRep.{u, u, u, u} k (ReducedQuiver Q U)ᵒᵖ ⥤ QuiverRep.{u, u, u, u} k Qᵒᵖ where
   obj N :=
     { obj z := ModuleCat.of k (∀ t : TailTo Q U (toVertex z).unop, N.obj (ofVertex (op t.src)))
@@ -310,7 +315,7 @@ variable (k : Type u) [Field k]
 
 /-- Coinduction functor $i_* = \mathrm{Hom}_B(Ae, -) : \mathrm{mod}\text{-}kQ_\Sigma \to
 \mathrm{mod}\text{-}kQ$ (Proposition 6.8, lines 915–919). -/
-noncomputable def coindMod {Q : Type u} [Quiver.{u} Q] [Finite Q]
+@[expose] noncomputable def coindMod {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (U : Set Q) :
     ModkQ k (ReducedQuiver Q U) ⥤ ModkQ k Q :=
   ObjectProperty.lift _ (ObjectProperty.ι _ ⋙ coindRep k Q U) fun N ↦
@@ -514,7 +519,7 @@ noncomputable def coindResIso {Q : Type u} [Quiver.{u} Q] [Finite Q]
         (y (tailToOfMem (toVertex x).unop.prop))).symm
 
 /-- Unit natural transformation $\eta : \mathbf{1} \to i_* i^*$ on `ModkQ k Q`. -/
-noncomputable def resCoindUnit {Q : Type u} [Quiver.{u} Q] [Finite Q]
+@[expose] noncomputable def resCoindUnit {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (U : Set Q) :
     𝟭 (ModkQ k Q) ⟶ resMod k Q U ⋙ coindMod k hQ U where
   app M := ObjectProperty.homMk
@@ -563,9 +568,9 @@ noncomputable def resCoindUnit {Q : Type u} [Quiver.{u} Q] [Finite Q]
     exact (ConcreteCategory.congr_hom
       (α.hom.naturality (homToOfVertex (z := z) Path.nil ≫ pathToHom (pathOp t.path))) x).symm
 
-/-- Proposition 6.8 adjunction (`\label{prop:linear}`, lines 916–920): restriction $i^* = (-)e$ is
+/-- Proposition 6.8 adjunction (lines 916–920): restriction $i^* = (-)e$ is
 left adjoint to coinduction $i_* = \mathrm{Hom}_B(Ae, -)$. -/
-noncomputable def resCoindAdjunction {Q : Type u} [Quiver.{u} Q] [Finite Q]
+@[expose] noncomputable def resCoindAdjunction {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (U : Set Q) :
     resMod k Q U ⊣ coindMod k hQ U :=
   Adjunction.mkOfUnitCounit
@@ -723,10 +728,10 @@ theorem sheafSubcat_coindMod {Q : Type u} [Quiver.{u} Q] [Finite Q]
     ((resCoindUnit k hQ U).app ((coindMod k hQ U).obj N))
     ((coindMod k hQ U).map ((coindResIso k hQ U).hom.app N))
 
-/-- Proposition 6.8, sheaf equivalence (`\label{prop:linear}`, `\label{res:6-8}`, lines 914–919):
+/-- Proposition 6.8, sheaf equivalence (lines 914–919):
 restriction $i^*$ and coinduction $i_*$ restrict to an equivalence of categories
 $\mathrm{Sh}_k \simeq \mathrm{mod}\text{-}kQ_\Sigma$. -/
-noncomputable def sheafSubcatEquivModReduced {Q : Type u} [Quiver.{u} Q] [Finite Q]
+@[expose] noncomputable def sheafSubcatEquivModReduced {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (U : Set Q) :
     (SheafSubcat k Q U).FullSubcategory ≌ ModkQ k (ReducedQuiver Q U) :=
   CategoryTheory.Equivalence.mk
@@ -767,7 +772,7 @@ variable (k : Type u) [Field k] (Q : Type u) [Quiver.{u} Q]
 
 /-- Subcategory $\mathrm{mod}_{Q_0 \setminus \Sigma}$ of representations supported off $\Sigma$,
 i.e. vanishing at every $u \in \Sigma$ (Proposition 6.8, lines 920–925). -/
-def ModOff (U : Set Q) : ObjectProperty (ModkQ k Q) :=
+@[expose] def ModOff (U : Set Q) : ObjectProperty (ModkQ k Q) :=
   fun M ↦ ∀ u ∈ U, IsZero (M.eval u)
 
 /-- Kernel identification of $i^* = (-)e$ (Proposition 6.8, line 920): `(resMod k Q U).obj M` is
@@ -830,7 +835,7 @@ theorem inverseImage_isomorphisms_resMod_eq_isoModSerre (U : Set Q) :
       Preadditive.epi_of_cokernel_zero (hcok.eq_of_tgt (cokernel.π _) 0)
     exact isIso_of_mono_of_epi ((resMod k Q U).map f)
 
-/-- Proposition 6.8, Serre localization (`\label{prop:linear}`, lines 920–926): restriction
+/-- Proposition 6.8, Serre localization (lines 920–926): restriction
 $i^* : \mathrm{mod}\text{-}kQ \to \mathrm{mod}\text{-}kQ_\Sigma$ is a localization functor with
 respect to the Serre class $\mathrm{mod}_{Q_0 \setminus \Sigma}$. -/
 theorem resMod_isLocalization_serre [Finite Q] [∀ a b : Q, Finite (a ⟶ b)]
@@ -839,7 +844,7 @@ theorem resMod_isLocalization_serre [Finite Q] [∀ a b : Q, Finite (a ⟶ b)]
   rw [← inverseImage_isomorphisms_resMod_eq_isoModSerre k Q U]
   exact (resCoindAdjunction k hQ U).isLocalization
 
-/-- Proposition 6.8, Serre quotient equivalence (`\label{prop:linear}`, `\label{res:6-8}`, lines
+/-- Proposition 6.8, Serre quotient equivalence (lines
 922–926): $\mathrm{mod}\text{-}kQ_\Sigma \simeq \mathrm{mod}\text{-}kQ /
 \mathrm{mod}_{Q_0 \setminus \Sigma}$. -/
 noncomputable def modReducedEquivSerreQuotient [Finite Q] [∀ a b : Q, Finite (a ⟶ b)]
@@ -866,13 +871,13 @@ theorem projective_biproduct_of_finite {C : Type*} [Category* C] [Preadditive C]
 variable (k : Type u) [Field k]
 
 /-- Vertex simple module $S_v \in \mathrm{mod}\text{-}kQ$. -/
-noncomputable def simpleMod (Q : Type u) [Quiver.{u} Q] (v : Q) : ModkQ k Q :=
+@[expose] noncomputable def simpleMod (Q : Type u) [Quiver.{u} Q] (v : Q) : ModkQ k Q :=
   ⟨TauCeti.simpleRep k Qᵒᵖ (op v),
    TauCeti.isFinDim_iff.mpr fun x ↦ TauCeti.finiteDimensional_simpleRep_obj (op v) (toVertex x)⟩
 
 /-- Indecomposable projective module $P_Q(v) = k\,C(-, v) \in \mathrm{mod}\text{-}kQ$ for a finite
 acyclic quiver $Q$ with finite arrow sets (Section 6.6, Corollary 6.9 & Section 7.1). -/
-noncomputable def indecProjMod {Q : Type u} [Quiver.{u} Q] [Finite Q]
+@[expose] noncomputable def indecProjMod {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (v : Q) : ModkQ k Q :=
   ⟨TauCeti.indecProjRep k Qᵒᵖ (op v),
    TauCeti.isFinDim_iff.mpr fun x ↦ by
@@ -882,7 +887,7 @@ noncomputable def indecProjMod {Q : Type u} [Quiver.{u} Q] [Finite Q]
 
 /-- Yoneda isomorphism $\mathrm{Hom}_{\mathrm{mod}\text{-}kQ}(P(v), M) \simeq_k M(v)$
 (proof of Lemma 7.1, line 1058). -/
-noncomputable def indecProjModHomEquiv {Q : Type u} [Quiver.{u} Q] [Finite Q]
+@[expose] noncomputable def indecProjModHomEquiv {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (v : Q) (M : ModkQ k Q) :
     (indecProjMod k hQ v ⟶ M) ≃ₗ[k] M.eval v where
   toFun f := TauCeti.indecProjRepHomEquiv (op v) M.obj f.hom
@@ -1030,7 +1035,7 @@ theorem existsUnique_iso_indecProjMod {R : Type u} [Quiver.{u} R] [Finite R]
   have hop := huniq (op w) ⟨(ObjectProperty.ι _).mapIso e_w⟩
   exact Opposite.op_injective hop
 
-/-- Corollary 6.9, projectives as direct sums (`\label{res:6-9}`, lines 947–949): in
+/-- Corollary 6.9, projectives as direct sums (lines 947–949): in
 $\mathrm{mod}\text{-}kR$ for any finite acyclic quiver $R$ with finite arrow sets (in particular
 $R = Q_\Sigma$), an object is projective iff it is isomorphic to a finite biproduct of the
 indecomposable projectives $P_R(u)$. -/
@@ -1071,7 +1076,7 @@ theorem projective_modkQ_iff_exists_biproduct {R : Type u} [Quiver.{u} R] [Finit
       projective_biproduct_of_finite fun i : Fin n ↦ indecProjMod k hR (u i)
     exact Projective.of_iso e.symm inferInstance
 
-/-- Corollary 6.9 specialized to $Q_\Sigma$ (`\label{res:6-9}`, lines 947–949). -/
+/-- Corollary 6.9 specialized to $Q_\Sigma$ (lines 947–949). -/
 theorem projective_modReduced_iff_exists_biproduct {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
     (P : ModkQ k (ReducedQuiver Q U)) :
@@ -1084,23 +1089,89 @@ theorem projective_modReduced_iff_exists_biproduct {Q : Type u} [Quiver.{u} Q] [
 
 /-- Sheaf-subcategory indecomposable projective $a\,P(u) = i_*(P_{Q_\Sigma}(u)) \in
 \mathcal{S}_\Sigma$ indexed by $u \in \Sigma$ (Corollary 6.9, line 948). -/
-noncomputable def sheafIndecProjMod {Q : Type u} [Quiver.{u} Q] [Finite Q]
+@[expose] noncomputable def sheafIndecProjMod {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
     (u : ReducedQuiver Q U) : (SheafSubcat k Q U).FullSubcategory :=
   let _ : ∀ x y : ReducedQuiver Q U, Finite (x ⟶ y) := finite_hom_reducedQuiver hQ U
   (sheafSubcatEquivModReduced k hQ U).inverse.obj
     (indecProjMod k (isAcyclic_reducedQuiver hQ U) u)
 
-/-- Corollary 6.9, heredity of $kQ_\Sigma$ (`\label{res:6-9}`, lines 949–951): for every subset
-$\Sigma \subseteq Q_0$, every finite-dimensional module over $kQ_\Sigma$ has projective dimension at
-most $1$. -/
+private theorem hasProjectiveDimensionLT_two_of_equivalence {C D : Type*} [Category* C]
+    [Category* D] [Abelian C] [Abelian D] [EnoughProjectives C] (E : C ≌ D) (M : C)
+    (hM : HasProjectiveDimensionLT (E.functor.obj M) 2) :
+    HasProjectiveDimensionLT M 2 := by
+  let S := Projective.kernelShortComplex M
+  have hS : S.ShortExact := Projective.kernelShortComplex_shortExact M
+  have hSE : (S.map E.functor).ShortExact := hS.map_of_exact E.functor
+  have _ : Projective (S.map E.functor).X₂ := (E.map_projective_iff S.X₂).mpr inferInstance
+  have hK : HasProjectiveDimensionLT (E.functor.obj S.X₁) 1 :=
+    hSE.hasProjectiveDimensionLT_X₁ 1 (hasProjectiveDimensionLT_of_ge _ 1 1 le_rfl) hM
+  have _ : Projective S.X₁ :=
+    (E.map_projective_iff S.X₁).mp (projective_iff_hasProjectiveDimensionLT_one.mpr hK)
+  exact hS.hasProjectiveDimensionLT_X₃ 1 (hasProjectiveDimensionLT_of_ge S.X₁ 1 1 le_rfl)
+    (hasProjectiveDimensionLT_of_ge S.X₂ 1 2 (by omega))
+
+/-- Any module (not necessarily finite-dimensional) over the path algebra of a finite acyclic
+quiver with finite arrow sets has projective dimension at most $1$. -/
+theorem hasProjectiveDimensionLT_two_pathAlgebra_of_isAcyclic {R : Type u} [Quiver.{u} R] [Finite R]
+    [∀ a b : R, Finite (a ⟶ b)] (hR : Quiver.IsAcyclic R) (M : ModuleCat.{u} (pathAlgebra k R)) :
+    HasProjectiveDimensionLT M 2 := by
+  have _ : FiniteDimensional k (pathAlgebra k R) :=
+    TauCeti.finiteDimensional_pathAlgebra_of_isAcyclic k R hR
+  refine ModuleCat.hasProjectiveDimensionLE_of_quotients 1 (fun I ↦ ?_) M
+  have _ : Module.Finite (pathAlgebra k R) ((pathAlgebra k R) ⧸ I) :=
+    Module.Finite.of_surjective I.mkQ (Submodule.mkQ_surjective I)
+  exact TauCeti.hasProjectiveDimensionLT_two_pathAlgebra_of_moduleFinite k R _
+    (Module.Finite.equiv (Shrink.linearEquiv (pathAlgebra k R) ((pathAlgebra k R) ⧸ I)).symm)
+
+/-- Corollary 6.9, heredity of $kQ_\Sigma$ (lines 949–951): for every subset
+$\Sigma \subseteq Q_0$, every left module (possibly infinite-dimensional) over $kQ_\Sigma$ has
+projective dimension at most $1$. -/
 theorem hasProjectiveDimensionLT_two_reducedPathAlgebra {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
-    (M : ModuleCat.{u} (pathAlgebra k (ReducedQuiver Q U))) [FiniteDimensional k M] :
-    HasProjectiveDimensionLT M 2 := by
+    (M : ModuleCat.{u} (pathAlgebra k (ReducedQuiver Q U))) :
+    HasProjectiveDimensionLT M 2 :=
   let _ : ∀ a b : ReducedQuiver Q U, Finite (a ⟶ b) := finite_hom_reducedQuiver hQ U
-  exact TauCeti.hasProjectiveDimensionLT_two_pathAlgebra_of_finiteDimensional
-    k (ReducedQuiver Q U) (isAcyclic_reducedQuiver hQ U) M
+  hasProjectiveDimensionLT_two_pathAlgebra_of_isAcyclic k (isAcyclic_reducedQuiver hQ U) M
+
+/-- Corollary 6.9, right heredity of $kQ_\Sigma$ (lines 949–951): for every
+subset $\Sigma \subseteq Q_0$, every right module (possibly infinite-dimensional) over $kQ_\Sigma$
+has projective dimension at most $1$. -/
+theorem hasProjectiveDimensionLT_two_reducedPathAlgebra_right {Q : Type u} [Quiver.{u} Q]
+    [Finite Q] [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
+    (M : ModuleCat.{u} (pathAlgebra k (ReducedQuiver Q U))ᵐᵒᵖ) :
+    HasProjectiveDimensionLT M 2 :=
+  let _ : ∀ a b : ReducedQuiver Q U, Finite (a ⟶ b) := finite_hom_reducedQuiver hQ U
+  let E := moduleCatEquivOfAlgEquiv (opPathAlgebraAlgEquiv k (ReducedQuiver Q U))
+  hasProjectiveDimensionLT_two_of_equivalence E M
+    (hasProjectiveDimensionLT_two_pathAlgebra_of_isAcyclic k
+      (isAcyclic_opposite (isAcyclic_reducedQuiver hQ U)) (E.functor.obj M))
+
+/-- Corollary 6.9, heredity of the corner algebra $B = e(kQ)e \cong kQ_\Sigma$ on arbitrary right
+$B$-modules (lines 949–951). -/
+theorem hasProjectiveDimensionLT_two_cornerAlgebra_right {Q : Type u} [Quiver.{u} Q] [Finite Q]
+    [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
+    (M : ModuleCat.{u} (isIdempotentElem_sigmaIdempotent k U).Cornerᵐᵒᵖ) :
+    HasProjectiveDimensionLT M 2 :=
+  let E := moduleCatEquivOfAlgEquiv (algEquivOp (cornerAlgEquivReducedPathAlgebra k U))
+  hasProjectiveDimensionLT_two_of_equivalence E M
+    (hasProjectiveDimensionLT_two_reducedPathAlgebra_right k hQ U (E.functor.obj M))
+
+/-- Every submodule (monomorphism source) of a projective left $kQ_\Sigma$-module is projective. -/
+theorem projective_of_mono_reducedPathAlgebra {Q : Type u} [Quiver.{u} Q] [Finite Q]
+    [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
+    {M P : ModuleCat.{u} (pathAlgebra k (ReducedQuiver Q U))}
+    (f : M ⟶ P) [Mono f] [Projective P] : Projective M :=
+  (CategoryTheory.forall_hasProjectiveDimensionLE_one_iff_projective_of_mono _).mp
+    (hasProjectiveDimensionLT_two_reducedPathAlgebra k hQ U) f
+
+/-- Every submodule (monomorphism source) of a projective right $kQ_\Sigma$-module is projective. -/
+theorem projective_of_mono_reducedPathAlgebra_right {Q : Type u} [Quiver.{u} Q] [Finite Q]
+    [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
+    {M P : ModuleCat.{u} (pathAlgebra k (ReducedQuiver Q U))ᵐᵒᵖ}
+    (f : M ⟶ P) [Mono f] [Projective P] : Projective M :=
+  (CategoryTheory.forall_hasProjectiveDimensionLE_one_iff_projective_of_mono _).mp
+    (hasProjectiveDimensionLT_two_reducedPathAlgebra_right k hQ U) f
 
 /-- Every object in $\mathrm{mod}\text{-}kR$ for a finite acyclic quiver $R$ has projective
 dimension at most $1$ (`HasProjectiveDimensionLT X 2`). -/
@@ -1111,47 +1182,38 @@ theorem hasProjectiveDimensionLT_two_modkQ {R : Type u} [Quiver.{u} R] [Finite R
   let E := TauCeti.quiverRepEquivalence.{u, u, u, u} k Rᵒᵖ
   let fam : ι → ModkQ k R := fun i ↦ indecProjMod k hR (u i)
   let P₀ : ModkQ k R := ⨁ fam
-  let S : ShortComplex (ModkQ k R) :=
-    ShortComplex.mk (kernel.ι π) π (kernel.condition π)
-  have hS : S.ShortExact :=
-    { exact := ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel π) }
+  let S : ShortComplex (ModkQ k R) := ShortComplex.mk (kernel.ι π) π (kernel.condition π)
+  have hS : S.ShortExact := { exact := ShortComplex.exact_of_f_is_kernel _ (kernelIsKernel π) }
   let fam_obj : ι → QuiverRep.{u, u, u, u} k Rᵒᵖ := fun i ↦ (fam i).obj
   have _ : ∀ i : ι, Projective (fam_obj i) := fun i ↦ TauCeti.projective_indecProjRep (op (u i))
-  have hProj_biprod : Projective (⨁ fam_obj) := projective_biproduct_of_finite fam_obj
   have hProj_P₀_obj : Projective P₀.obj :=
-    Projective.of_iso ((ObjectProperty.ι _).mapBiproduct fam).symm hProj_biprod
+    Projective.of_iso ((ObjectProperty.ι _).mapBiproduct fam).symm
+      (projective_biproduct_of_finite fam_obj)
   let G := ObjectProperty.ι (TauCeti.IsFinDim.{u, u, u, u} k Rᵒᵖ) ⋙ E.functor
   have _ : PreservesFiniteLimits G := comp_preservesFiniteLimits _ _
   have _ : PreservesFiniteColimits G := comp_preservesFiniteColimits _ _
   have hSG : (S.map G).ShortExact := hS.map_of_exact G
-  have hProj_GP₀ : Projective (G.obj P₀) := (E.map_projective_iff P₀.obj).mpr hProj_P₀_obj
-  have _ : FiniteDimensional k (G.obj X) :=
-    TauCeti.module_finite_quiverRepEquivalenceFunctorObj_of_isFinDim k Rᵒᵖ X.obj X.property
-  have hGX_dim : HasProjectiveDimensionLT (G.obj X) 2 :=
-    TauCeti.hasProjectiveDimensionLT_two_pathAlgebra_of_finiteDimensional
-      k Rᵒᵖ (isAcyclic_opposite hR) (G.obj X)
-  have _ : Projective (S.map G).X₂ := hProj_GP₀
+  have _ : Projective (S.map G).X₂ := (E.map_projective_iff P₀.obj).mpr hProj_P₀_obj
   have hK_dim : HasProjectiveDimensionLT (G.obj (kernel π)) 1 :=
-    hSG.hasProjectiveDimensionLT_X₁ 1
-      (hasProjectiveDimensionLT_of_ge (S.map G).X₂ 1 1 (by omega)) hGX_dim
-  have hProj_GK : Projective (G.obj (kernel π)) :=
-    projective_iff_hasProjectiveDimensionLT_one.mpr hK_dim
+    hSG.hasProjectiveDimensionLT_X₁ 1 (hasProjectiveDimensionLT_of_ge _ 1 1 le_rfl)
+      (hasProjectiveDimensionLT_two_pathAlgebra_of_isAcyclic k (isAcyclic_opposite hR) (G.obj X))
   have _ : Projective (kernel π).obj :=
-    (E.map_projective_iff (kernel π).obj).mp hProj_GK
+    (E.map_projective_iff (kernel π).obj).mp
+      (projective_iff_hasProjectiveDimensionLT_one.mpr hK_dim)
   have _ : Projective (kernel π) := projective_of_projective_obj k (kernel π)
   have _ : Projective P₀ := projective_biproduct_of_finite fam
   exact hS.hasProjectiveDimensionLT_X₃ 1
-    (hasProjectiveDimensionLT_of_ge (kernel π) 1 1 (by omega))
+    (hasProjectiveDimensionLT_of_ge (kernel π) 1 1 le_rfl)
     (hasProjectiveDimensionLT_of_ge P₀ 1 2 (by omega))
 
-/-- Corollary 6.9, hereditary property of $\mathrm{mod}\text{-}kQ_\Sigma$ (`\label{res:6-9}`, lines
+/-- Corollary 6.9, hereditary property of $\mathrm{mod}\text{-}kQ_\Sigma$ (lines
 949–951): every object of $\mathrm{mod}\text{-}kQ_\Sigma$ has projective dimension at most $1$. -/
 theorem hasProjectiveDimensionLT_two_modReduced {Q : Type u} [Quiver.{u} Q] [Finite Q]
     [∀ a b : Q, Finite (a ⟶ b)] (hQ : Quiver.IsAcyclic Q) (U : Set Q)
     (Y : ModkQ k (ReducedQuiver Q U)) :
-    HasProjectiveDimensionLT Y 2 := by
+    HasProjectiveDimensionLT Y 2 :=
   let _ : ∀ a b : ReducedQuiver Q U, Finite (a ⟶ b) := finite_hom_reducedQuiver hQ U
-  exact hasProjectiveDimensionLT_two_modkQ k (isAcyclic_reducedQuiver hQ U) Y
+  hasProjectiveDimensionLT_two_modkQ k (isAcyclic_reducedQuiver hQ U) Y
 
 end Corollary69
 

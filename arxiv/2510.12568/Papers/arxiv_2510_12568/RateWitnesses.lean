@@ -26,7 +26,7 @@ import Mathlib.Data.Nat.Sqrt
 
 This module establishes explicit quantitative Szász–Mirakjan error estimates of order
 `O(1 / (m + 1))` and constructs concrete non-vacuity rate witnesses for the repaired Section 5 rate
-theorems `\label{rate1}` and `\label{rate2}` of Dilek Söylemez and Mehmet Ünver, *"On Korovkin-type
+Theorems 5 and 6 (`main.tex:1124-1211`) of Dilek Söylemez and Mehmet Ünver, *"On Korovkin-type
 theorems including exponential test functions on infinite intervals through power series
 convergence"* (`arXiv:2510.12568`), under standard Lean axioms.
 
@@ -36,17 +36,16 @@ convergence"* (`arXiv:2510.12568`), under standard Lean axioms.
   `Papers.arxiv_2510_12568.norm_szaszOp_expTestFun_two_sub_le_two_div`: quantitative uniform
   error bounds `O(1 / (m + 1))` for Szász–Mirakjan operators on `φ_1` and `φ_2`.
 * `Papers.arxiv_2510_12568.example1Op_rate_witness`: concrete positive decreasing rate witness
-  `ς(y) = (y + 1)⁻¹`, `lam(y) = (y + 1)^(-1/4)` satisfying all hypotheses of `\label{rate1}` on
+  `ς(y) = (y + 1)⁻¹`, `lam(y) = (y + 1)^(-1/4)` satisfying all hypotheses of Theorem 5 on
   `example1Op`, `borelMethod`, and `φ = expTestFun 1`.
 * `Papers.arxiv_2510_12568.example3Op_rate_witness`: concrete positive decreasing rate witness
-  `π₁(s) = (s + 1)^(-1/4)`, `π₂(s) = (s + 1)^(-1/8)` satisfying all hypotheses of `\label{rate2}`
-  on `example3Op`, `abelIntegralMethod`, `borelMethod`, and `φ = expTestFun 1`.
+  `π₁(s) = (s + 1)^(-1/4)`, `π₂(s) = (s + 1)^(-1/8)` satisfying all hypotheses of Theorem 6 on
+  `example3Op`, `abelIntegralMethod`, `borelMethod`, and `φ = expTestFun 1`.
 
 ## Source correspondence
 
-* Section 5, Theorem `\label{rate1}` and Theorem `\label{rate2}`
-  (`main.tex`), combined with Section 3 Example 1 and Section 4
-  Example `\label{exmp3}`.
+* Section 5, Theorem 5 (`main.tex:1124-1148`) and Theorem 6 (`main.tex:1188-1211`), combined with
+  Section 3 Example 1 (`main.tex:398-478`) and Section 4 Example 3 (`main.tex:919-1081`).
 
 ## Formalization Notes
 
@@ -198,7 +197,7 @@ theorem norm_szaszOp_expTestFun_two_sub_le_two_div (m : ℕ) :
         _ ≤ 2 / ((m : ℝ) + 1) := half_le_self (by positivity)
     exact (norm_szaszOp_expTestFun_two_sub_le m.succPNat).trans hdiv
 
-/-! ### 2. Non-Vacuity Witness for Theorem `\label{rate1}` (`example1Op`) -/
+/-! ### 2. Non-Vacuity Witness for Theorem 5 (`main.tex:1124`, `example1Op`) -/
 
 private lemma borel_inv_succ_bound {y : ℝ} (hy : 0 < y) :
     Real.exp (-y) * ∑' m : ℕ, (1 / ((m : ℝ) + 1)) * (y ^ m / (m.factorial : ℝ)) ≤ 1 / y := by
@@ -367,7 +366,7 @@ private lemma tendsto_inv_div_rpow_neg_quarter :
   refine squeeze_zero' (hbound.mono fun _ h ↦ h.1) (hbound.mono fun _ h ↦ h.2) ?_
   simpa only [mul_zero] using h1.const_mul (Real.sqrt 40)
 
-/-- Non-vacuity witness for **Theorem `\label{rate1}`**: `example1Op` under `borelMethod` on
+/-- Non-vacuity witness for **Theorem 5** (`main.tex:1124`): `example1Op` under `borelMethod` on
 `φ = expTestFun 1` satisfies all hypotheses with positive decreasing functions
 `ς(y) = (y + 1)⁻¹` and `lam(y) = (y + 1)^(-1/4)`. -/
 theorem example1Op_rate_witness :
@@ -500,7 +499,7 @@ theorem example1Op_rate_witness :
     isLittleO_powerSeries_korovkin_rate borelMethod example1Op hsum hς_pos hlam_pos h0
       (expTestFun 1) hω⟩
 
-/-! ### 3. Non-Vacuity Witness for Theorem `\label{rate2}` (`example3Op`) -/
+/-! ### 3. Non-Vacuity Witness for Theorem 6 (`main.tex:1188`, `example3Op`) -/
 
 private lemma geom_sq_tail_bound {N : ℕ} (hN : 0 < N) {y : ℝ} (hy_pos : 0 < y) (hy1 : y < 1)
     (hsum_sq : Summable (fun k : ℕ ↦ y ^ (k ^ 2))) :
@@ -849,7 +848,7 @@ private lemma example3Op_abelBorel_test_bound {s : ℝ} (hs : 1 ≤ s) (ν : ℕ
     _ ≤ 6 / Real.sqrt (s + 1) + 3 / Real.sqrt (s + 1) := add_le_add hfirst_abs hsecond_abs
     _ = 9 / Real.sqrt (s + 1) := by ring
 
-/-- Non-vacuity witness for **Theorem `\label{rate2}`**: `example3Op` under Abel–Borel
+/-- Non-vacuity witness for **Theorem 6** (`main.tex:1188`): `example3Op` under Abel–Borel
 summability on `φ = expTestFun 1` satisfies all hypotheses with positive decreasing functions
 `π₁(s) = (s + 1)^(-1/4)` and `π₂(s) = (s + 1)^(-1/8)`. -/
 theorem example3Op_rate_witness :

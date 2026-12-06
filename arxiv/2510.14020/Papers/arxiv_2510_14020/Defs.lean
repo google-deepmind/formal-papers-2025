@@ -30,7 +30,7 @@ integer jumps `X : ℕ → Ω → ℕ` on a probability space `(Ω, P)`, strictl
   `fⱼ = P(X₀ = j)`, and tail probabilities `P(X₀ > n)`.
 * `Papers.«arxiv-2510.14020».nnrealJumpLaw`: pushforward jump law on `ℝ≥0`.
 * `Papers.«arxiv-2510.14020».HasBoundedJumpSupport`, `Papers.«arxiv-2510.14020».IsAperiodicJump`,
-  `Papers.«arxiv-2510.14020».jumpMeanENN`: bounded-support assumption (`\label{asm}`), aperiodicity
+  `Papers.«arxiv-2510.14020».jumpMeanENN`: bounded-support assumption (Assumption 1), aperiodicity
   predicate, and extended mean.
 -/
 
@@ -48,6 +48,7 @@ section Pathwise
 variable {Ω : Type*}
 
 /-- The partial sum `X 0 ω + ⋯ + X (k - 1) ω` of the first `k` jump lengths. -/
+@[nolint defsWithUnderscore]
 def jumpSum (X : ℕ → Ω → ℕ) (k : ℕ) (ω : Ω) : ℕ :=
   ∑ i ∈ Finset.range k, X i ω
 
@@ -104,6 +105,7 @@ theorem aemeasurable_jumpSum [MeasurableSpace Ω] {P : Measure Ω} {X : ℕ → 
   exact Finset.aemeasurable_sum _ fun i _ ↦ hX i
 
 /-- The event that the renewal process visits square `n`. -/
+@[nolint defsWithUnderscore]
 def hitsSquare (X : ℕ → Ω → ℕ) (n : ℕ) : Set Ω := {ω | ∃ k : ℕ, jumpSum X k ω = n}
 
 /-- Definitional characterization of `hitsSquare`. -/
@@ -134,6 +136,7 @@ section ProbabilitiesAndPredicates
 variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The renewal probability `uₙ` that the process ever visits square `n`. -/
+@[nolint defsWithUnderscore]
 def renewalProb (P : Measure Ω) (X : ℕ → Ω → ℕ) (n : ℕ) : ℝ := P.real (hitsSquare X n)
 
 /-- Definitional formula for `renewalProb`. -/
@@ -154,6 +157,7 @@ theorem renewalProb_zero {P : Measure Ω} [IsProbabilityMeasure P] (X : ℕ → 
     renewalProb P X 0 = 1 := by simp [renewalProb_def]
 
 /-- The single-jump probability `fⱼ = P(X₀ = j)`. -/
+@[nolint defsWithUnderscore]
 def jumpProb (P : Measure Ω) (X : ℕ → Ω → ℕ) (j : ℕ) : ℝ :=
   P.real {ω | X 0 ω = j}
 
@@ -176,6 +180,7 @@ theorem jumpProb_zero_of_eq_zero {P : Measure Ω} {X : ℕ → Ω → ℕ}
   rw [jumpProb_def, Measure.real_def, hpos, ENNReal.toReal_zero]
 
 /-- The jump tail probability `P(X₀ > n)`. -/
+@[nolint defsWithUnderscore]
 def jumpTailProb (P : Measure Ω) (X : ℕ → Ω → ℕ) (n : ℕ) : ℝ := P.real {ω | n < X 0 ω}
 
 /-- Definitional formula for `jumpTailProb`. -/
@@ -192,6 +197,7 @@ theorem jumpTailProb_le_one {P : Measure Ω} [IsProbabilityMeasure P]
   rw [jumpTailProb_def]; exact measureReal_le_one
 
 /-- The jump distribution transported to `ℝ≥0` via `Nat.cast`. -/
+@[nolint defsWithUnderscore]
 def nnrealJumpLaw (P : Measure Ω) (X : ℕ → Ω → ℕ) : Measure ℝ≥0 :=
   P.map fun ω ↦ (X 0 ω : ℝ≥0)
 
@@ -200,6 +206,7 @@ theorem nnrealJumpLaw_def (P : Measure Ω) (X : ℕ → Ω → ℕ) :
     nnrealJumpLaw P X = P.map fun ω ↦ (X 0 ω : ℝ≥0) := (rfl)
 
 /-- The jump distribution has bounded support at most `S` if `P(X₀ = j) = 0` for all `j > S`. -/
+@[nolint defsWithUnderscore]
 def HasBoundedJumpSupport (P : Measure Ω) (X : ℕ → Ω → ℕ) (S : ℕ) : Prop :=
   ∀ j : ℕ, S < j → jumpProb P X j = 0
 
@@ -209,6 +216,7 @@ theorem hasBoundedJumpSupport_iff {P : Measure Ω} {X : ℕ → Ω → ℕ} {S :
 
 /-- The positive-support jump distribution is aperiodic when the gcd of `{j > 0 | fⱼ > 0}` is `1`.
 -/
+@[nolint defsWithUnderscore]
 def IsAperiodicJump (P : Measure Ω) (X : ℕ → Ω → ℕ) : Prop :=
   Nat.setGcd {j : ℕ | 0 < j ∧ 0 < jumpProb P X j} = 1
 
@@ -217,6 +225,7 @@ theorem isAperiodicJump_iff {P : Measure Ω} {X : ℕ → Ω → ℕ} :
     IsAperiodicJump P X ↔ Nat.setGcd {j : ℕ | 0 < j ∧ 0 < jumpProb P X j} = 1 := Iff.rfl
 
 /-- The extended mean `∫⁻ ω, (X₀ ω : ℝ≥0∞) ∂P` of the jump length. -/
+@[nolint defsWithUnderscore]
 def jumpMeanENN (P : Measure Ω) (X : ℕ → Ω → ℕ) : ℝ≥0∞ := ∫⁻ ω, (X 0 ω : ℝ≥0∞) ∂P
 
 /-- Definitional formula for `jumpMeanENN`. -/

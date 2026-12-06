@@ -53,7 +53,7 @@ limit-periodic Jacobi Matrices* (`arXiv:2509.16787v1`), proved under standard Le
 Corresponds to `Ballistic_paper.tex` (`arXiv:2509.16787v1`):
 - Section 2.2: `badSet`, `badSetMeasure`, `measurableSet_badSet`.
 - Section 2.3: `badSetMeasure_le_last`.
-- Section 3 (`(3.7)` and `\label{theorem : estimate for bad sets}`):
+- Section 3 (Theorem 3.2, lines 520–554):
   `two_mul_torusDist_le_abs_sin_pi`, `badSetMeasure_le_improved`,
   `eventually_badSetMeasure_le_improved`.
 
@@ -76,11 +76,13 @@ namespace Papers.arxiv_2509_16787
 
 /-- The Floquet bad set $\mathcal{B}_{q,\varepsilon} = \{\theta \in [0, 1) :
 \exists j < k,\, |\lambda_{q,j}(\theta) - \lambda_{q,k}(\theta)| \le \varepsilon\}$. -/
+@[nolint defsWithUnderscore]
 def badSet (q : ℕ) (a b : LInftyReal) (ε : ℝ) : Set ℝ :=
   {θ ∈ Set.Ico (0 : ℝ) 1 |
     ∃ j k : Fin q, j < k ∧ |floquetEigenvalue q a b θ j - floquetEigenvalue q a b θ k| ≤ ε}
 
 /-- Lebesgue measure $\mathrm{mes}(\mathcal{B}_{q,\varepsilon})$ on $[0, 1)$. -/
+@[nolint defsWithUnderscore]
 def badSetMeasure (q : ℕ) (a b : LInftyReal) (ε : ℝ) : ℝ :=
   (MeasureTheory.volume (badSet q a b ε)).toReal
 

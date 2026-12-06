@@ -599,6 +599,8 @@ theorem discrete_lyapunov_ultimate_bound {V : ℕ → ℝ} {α b : ℝ}
     rw [Real.dist_eq, sub_zero, abs_of_nonneg hnonneg] at hdist
     linarith [discrete_lyapunov_geometric_bound hα0 hα1 hb hstep t]
 
+attribute [nolint defsWithUnderscore] lambdaMin lambdaMax infLambdaMin supLambdaMax
+
 end
 
 end Papers.arxiv_2502_00248

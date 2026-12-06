@@ -87,8 +87,7 @@ noncomputable def load {N M : ℕ} (_P : ContinuousCSP N M) : ℝ :=
   (M : ℝ) / (N : ℝ)
 
 theorem load_def {N M : ℕ} (P : ContinuousCSP N M) :
-    P.load = (M : ℝ) / (N : ℝ) := by
-  unfold load; rfl
+    P.load = (M : ℝ) / (N : ℝ) := by rfl
 
 /-- The set of solutions `S(κ) = {x ∈ Ω | ∀ μ, h^μ(x) ≥ κ}` at margin `κ`. -/
 def solutionSet {N M : ℕ} (P : ContinuousCSP N M) (κ : ℝ) :
@@ -98,8 +97,7 @@ def solutionSet {N M : ℕ} (P : ContinuousCSP N M) (κ : ℝ) :
 @[simp]
 theorem mem_solutionSet_iff {N M : ℕ} (P : ContinuousCSP N M) (κ : ℝ)
     (x : EuclideanSpace ℝ (Fin N)) :
-    x ∈ P.solutionSet κ ↔ x ∈ P.configSpace ∧ ∀ μ : Fin M, κ ≤ P.constraint μ x := by
-  unfold solutionSet; rfl
+    x ∈ P.solutionSet κ ↔ x ∈ P.configSpace ∧ ∀ μ : Fin M, κ ≤ P.constraint μ x := by rfl
 
 /-- A continuous CSP is satisfiable (`SAT`) at margin `κ` if `solutionSet P κ` is nonempty. -/
 def IsSat {N M : ℕ} (P : ContinuousCSP N M) (κ : ℝ) : Prop :=
@@ -107,8 +105,7 @@ def IsSat {N M : ℕ} (P : ContinuousCSP N M) (κ : ℝ) : Prop :=
 
 @[simp]
 theorem isSat_iff {N M : ℕ} (P : ContinuousCSP N M) (κ : ℝ) :
-    P.IsSat κ ↔ (P.solutionSet κ).Nonempty := by
-  unfold IsSat; rfl
+    P.IsSat κ ↔ (P.solutionSet κ).Nonempty := by rfl
 
 /-- A continuous CSP is unsatisfiable (`UNSAT`) at margin `κ` if `solutionSet P κ` is empty. -/
 def IsUnsat {N M : ℕ} (P : ContinuousCSP N M) (κ : ℝ) : Prop :=
@@ -117,7 +114,7 @@ def IsUnsat {N M : ℕ} (P : ContinuousCSP N M) (κ : ℝ) : Prop :=
 @[simp]
 theorem isUnsat_iff_not_isSat {N M : ℕ} (P : ContinuousCSP N M) (κ : ℝ) :
     P.IsUnsat κ ↔ ¬P.IsSat κ := by
-  unfold IsUnsat IsSat
+  change P.solutionSet κ = ∅ ↔ ¬(P.solutionSet κ).Nonempty
   exact Set.not_nonempty_iff_eq_empty.symm
 
 /-- Increasing the margin shrinks the solution set: if `κ₁ ≤ κ₂`, then
@@ -361,7 +358,8 @@ noncomputable def gapSphere {N M : ℕ} (P : ContinuousCSP N M) (κ r : ℝ)
 theorem mem_gapSphere_iff {N M : ℕ} (P : ContinuousCSP N M) (κ r : ℝ)
     (x : EuclideanSpace ℝ (Fin N)) (μ : Fin M) :
     μ ∈ gapSphere P κ r x ↔ P.constraint μ x - κ = r := by
-  unfold gapSphere; simp
+  change μ ∈ Finset.univ.filter (fun μ' ↦ P.constraint μ' x - κ = r) ↔ P.constraint μ x - κ = r
+  simp
 
 /-- The open ball of radius `r` in gap space centered at `x` with margin `κ`:
 `{μ : Fin M | h^μ(x) - κ < r}` (Section 3, line 275). -/
@@ -373,7 +371,8 @@ noncomputable def gapOpenBall {N M : ℕ} (P : ContinuousCSP N M) (κ r : ℝ)
 theorem mem_gapOpenBall_iff {N M : ℕ} (P : ContinuousCSP N M) (κ r : ℝ)
     (x : EuclideanSpace ℝ (Fin N)) (μ : Fin M) :
     μ ∈ gapOpenBall P κ r x ↔ P.constraint μ x - κ < r := by
-  unfold gapOpenBall; simp
+  change μ ∈ Finset.univ.filter (fun μ' ↦ P.constraint μ' x - κ < r) ↔ P.constraint μ x - κ < r
+  simp
 
 /-- A gap sphere of radius `r` centered at `x ∈ Ω` is embedded in the solution space iff
 its open ball is empty (`∀ μ, κ + r ≤ h^μ(x)`) and its boundary is nonempty (Section 3). -/
@@ -388,8 +387,8 @@ theorem isEmbeddedGapSphere_iff {N M : ℕ} (P : ContinuousCSP N M) (κ r : ℝ)
       x ∈ P.configSpace ∧ (∀ μ : Fin M, κ + r ≤ P.constraint μ x) ∧
         ∃ μ : Fin M, P.constraint μ x - κ = r := by
   unfold IsEmbeddedGapSphere
-  simp only [Finset.eq_empty_iff_forall_notMem, mem_gapOpenBall_iff, not_lt, sub_lt_iff_lt_add',
-    Finset.Nonempty, mem_gapSphere_iff]
+  simp only [Finset.eq_empty_iff_forall_notMem, mem_gapOpenBall_iff P, not_lt, sub_lt_iff_lt_add',
+    Finset.Nonempty, mem_gapSphere_iff P]
 
 /-- The set of centers `x ∈ Ω` of wedged spheres of fixed radius `r` at margin `κ`:
 configurations satisfying all constraints with margin `κ + r` and touching exactly `D`
@@ -404,8 +403,7 @@ theorem mem_wedgedCenters_iff {N M : ℕ} (P : ContinuousCSP N M) (κ r : ℝ)
     (x : EuclideanSpace ℝ (Fin N)) :
     x ∈ wedgedCenters P κ r ↔
       x ∈ P.configSpace ∧ (∀ μ : Fin M, κ + r ≤ P.constraint μ x) ∧
-        (gapSphere P κ r x).card = P.dim := by
-  unfold wedgedCenters; rfl
+        (gapSphere P κ r x).card = P.dim := by rfl
 
 /-- The geometric count `#_r(κ)` of wedged sphere centers of radius `r` at margin `κ`
 when finite (`Set.ncard`). -/
@@ -413,8 +411,7 @@ noncomputable def wedgedCount {N M : ℕ} (P : ContinuousCSP N M) (κ r : ℝ) :
   (wedgedCenters P κ r).ncard
 
 theorem wedgedCount_def {N M : ℕ} (P : ContinuousCSP N M) (κ r : ℝ) :
-    wedgedCount P κ r = (wedgedCenters P κ r).ncard := by
-  unfold wedgedCount; rfl
+    wedgedCount P κ r = (wedgedCenters P κ r).ncard := by rfl
 
 /-- The set of inscribed spheres `(x, r) ∈ Ω × (0, ∞)` at margin `κ`: centers `x` and positive
 radii `r` satisfying all constraints with margin `κ + r` and touching `D + 1` constraint
@@ -431,16 +428,14 @@ theorem mem_inscribedSpheres_iff {N M : ℕ} (P : ContinuousCSP N M) (κ : ℝ)
     p ∈ inscribedSpheres P κ ↔
       p.1 ∈ P.configSpace ∧ 0 < p.2 ∧
         (∀ μ : Fin M, κ + p.2 ≤ P.constraint μ p.1) ∧
-          (gapSphere P κ p.2 p.1).card = P.dim + 1 := by
-  unfold inscribedSpheres; rfl
+          (gapSphere P κ p.2 p.1).card = P.dim + 1 := by rfl
 
 /-- The geometric count `#_insc(κ)` of inscribed spheres at margin `κ` (`Set.ncard`). -/
 noncomputable def inscribedCount {N M : ℕ} (P : ContinuousCSP N M) (κ : ℝ) : ℕ :=
   (inscribedSpheres P κ).ncard
 
 theorem inscribedCount_def {N M : ℕ} (P : ContinuousCSP N M) (κ : ℝ) :
-    inscribedCount P κ = (inscribedSpheres P κ).ncard := by
-  unfold inscribedCount; rfl
+    inscribedCount P κ = (inscribedSpheres P κ).ncard := by rfl
 
 /-- Centered Gaussian probability density `γ_Σ(h) = (2πΣ)^{-1/2} exp(-h² / (2Σ))`
 with variance `Σ` (Section 4.1, Eq. 28). -/
@@ -491,5 +486,13 @@ theorem gaussianCdf_eq_cdf_gaussianReal {variance : ℝ} (hv : 0 < variance) (h 
   have hneg : -h / Real.sqrt (2 * variance) = -(h / Real.sqrt (2 * variance)) := by ring
   rw [hneg, TauCeti.Real.erf_neg]
   ring
+
+attribute [nolint defsWithUnderscore]
+  ContinuousCSP.dim ContinuousCSP.configSpace ContinuousCSP.constraint
+  ContinuousCSP.load ContinuousCSP.solutionSet ContinuousCSP.IsSat ContinuousCSP.IsUnsat
+  sphereCenter sphereJammingConstraint sphereCenterFlat unflattenSpheres sphereJammingCSP
+  randomLorentzGasCSP perceptronSphere perceptronSphereConstraint sphericalPerceptronCSP
+  gapSphere gapOpenBall IsEmbeddedGapSphere wedgedCenters wedgedCount
+  inscribedSpheres inscribedCount gaussianDensity gaussianCdf
 
 end Papers.arxiv_2510_12926

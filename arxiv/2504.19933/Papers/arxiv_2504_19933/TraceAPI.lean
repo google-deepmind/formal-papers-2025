@@ -24,13 +24,13 @@ Cross-module `@[simp, grind =]` evaluation lemmas for all eight `DTAPTrace` step
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.19933».DTAPTrace.currentTime_init`..`advanceToHorizon`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.state_init`..`advanceToHorizon`,
-  `Papers.«arxiv-2504.19933».DTAPTrace.completed_init`..`advanceToHorizon`.
-- `Papers.«arxiv-2504.19933».DTAPTrace.startTime_terminalSegment_init`..`advanceToHorizon`.
-- `Papers.«arxiv-2504.19933».DTAPTrace.terminalHorizonReward_init`..`advanceToHorizon`.
-- `Papers.«arxiv-2504.19933».DTAPTrace.decisionStepSegments_length_planActivity`.
-- `Papers.«arxiv-2504.19933».DTAPTrace.episodeDecisionReturn_one_init`..`advanceToHorizon`.
+- `Papers.arxiv_2504_19933.DTAPTrace.currentTime_init`..`advanceToHorizon`,
+  `Papers.arxiv_2504_19933.DTAPTrace.state_init`..`advanceToHorizon`,
+  `Papers.arxiv_2504_19933.DTAPTrace.completed_init`..`advanceToHorizon`.
+- `Papers.arxiv_2504_19933.DTAPTrace.startTime_terminalSegment_init`..`advanceToHorizon`.
+- `Papers.arxiv_2504_19933.DTAPTrace.terminalHorizonReward_init`..`advanceToHorizon`.
+- `Papers.arxiv_2504_19933.DTAPTrace.decisionStepSegments_length_planActivity`.
+- `Papers.arxiv_2504_19933.DTAPTrace.episodeDecisionReturn_one_init`..`advanceToHorizon`.
 
 ## Source correspondence
 

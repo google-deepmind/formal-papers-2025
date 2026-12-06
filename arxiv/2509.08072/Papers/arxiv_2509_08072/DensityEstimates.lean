@@ -15,6 +15,7 @@ module
 public import PaperLib.Analysis.KineticTransport.RelativisticDispersion
 public import Papers.arxiv_2509_08072.WaveOperators
 
+import PaperLib.Analysis.KineticTransport.KernelInterpolation
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
@@ -58,14 +59,8 @@ relativistic and non-relativistic Vlasov characteristic flows.
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-- Section 3.3 (`\label{prop: density function estimates for perturbed relativistic flows}`,
-  `\label{eq: L 1 density function estimate}`, `\label{eq: L infinity density function estimate}`,
-  `\label{eq: rho_c T1 expression}`, `\label{eq: gc definition0}`): Proposition 3.8,
-  `(3.11)`--`(3.14)`.
-- Section 3.3 (`\label{prop: derivative bounds for perturbed relativistic flows}`,
-  `\label{eq: derivative bound without extra decay}`,
-  `\label{eq: L infinity derivative bound without extra decay}`): Proposition 3.10, `(3.15)` and
-  `(3.18)`.
+- Section 3.3 (Proposition 3.8, `(3.11)`--`(3.14)`).
+- Section 3.3 (Proposition 3.10, `(3.15)` and `(3.18)`).
 -/
 
 public section
@@ -88,7 +83,7 @@ variable (c : WithTop ℝ) (E : ℝ → E3 → E3) (f₀ : E3 → E3 → ℝ)
 
 /-- Phase-space distribution $f_c(t, x, p) = f^0(\mathcal{X}_c(0, t, x, p),
 \mathcal{P}_c(0, t, x, p))$ transported along the backward characteristic flow. -/
-@[expose] def perturbedFlowDist (t : ℝ) (x p : E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def perturbedFlowDist (t : ℝ) (x p : E3) : ℝ :=
   f₀ (charX c E 0 t x p) (charP c E 0 t x p)
 
 lemma perturbedFlowDist_def :
@@ -101,7 +96,7 @@ lemma perturbedFlowDist_def :
     perturbedFlowDist c E f₀ 0 x p = f₀ x p := by simp
 
 /-- Wave-operator pullback profile $g_c(t, x, p) = f^0(\mathcal{W}_c(t)^{-1}(x, p))$. -/
-@[expose] def wavePullbackDist (t : ℝ) (x p : E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def wavePullbackDist (t : ℝ) (x p : E3) : ℝ :=
   f₀ (finiteWaveOpInv c E t (x, p)).1 (finiteWaveOpInv c E t (x, p)).2
 
 lemma wavePullbackDist_def : wavePullbackDist c E f₀ =
@@ -333,7 +328,7 @@ lemma integral_japaneseBracket_neg_rpow_pos {s : ℝ} (hs : 3 < s) :
 
 /-- Explicit positive constant governing the uniform $(1 + t)^{-3}$ spatial $L^\infty$ decay of
 `momentumAverage (perturbedFlowDist c E f₀ t)` for $1 < \alpha$ and $s > 3$. -/
-@[expose] def densitySupConst (α s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def densitySupConst (α s : ℝ) : ℝ :=
   8 * max (∫ p : E3, TauCeti.PDE.japaneseBracket p ^ (-5 : ℝ))
     (∫ y : E3, TauCeti.PDE.japaneseBracket y ^ (-s)) * (2 + 4 * α / (α - 1)) ^ (s + 5)
 

@@ -51,8 +51,8 @@ Lager, Mordant, and Moscovich (`arXiv:2510.01015v3`, `ICML_camera_ready_for_arxi
 ## Source correspondence
 
 - `ICML_camera_ready_for_arxiv.tex` (`arXiv:2510.01015v3`):
-  - Section 3.3 and Appendix `\label{sec: ProofThms}`:
-    - `\label{eq: bound on the expectation of W1 between noises}`:
+  - Section 3.3 and Appendix A (`ICML_camera_ready_for_arxiv.tex:848-1138`):
+    - Eq. (74) (`ICML_camera_ready_for_arxiv.tex:945-948`):
       `integral_wassersteinDist_one_zeroSumGaussian_le`.
     - Theorem 3.4:
       `thm_w1_between_measure_and_noisy_counterpart_eq`,

@@ -56,7 +56,7 @@ Formalization of Section 4.2.2 of Qifan Chen, Zhongshu Xu, Jinjin Zhang, and Don
 
 ## Source correspondence
 
-* Section 4.2.2 (`\label{sec:QoI-2}`, `main.tex` lines 652–663):
+* Section 4.2.2 (`main.tex` lines 652–663):
   `Papers.arxiv_2510_07549.SurfacePressureExpansion`,
   `Papers.arxiv_2510_07549.surfacePressureLinearEquiv`,
   `Papers.arxiv_2510_07549.cylinderPressureModes`,
@@ -71,7 +71,7 @@ Formalization of Section 4.2.2 of Qifan Chen, Zhongshu Xu, Jinjin Zhang, and Don
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -83,7 +83,7 @@ open scoped Matrix
 
 /-- Truncated Fourier series representation
 $P_S(\theta) = a_0 + \sum_{n=1}^N \big(a_n \cos(n \theta) + b_n \sin(n \theta)\big)$
-of the surface pressure distribution on the circular cylinder (`\label{Ps}`, `main.tex` line
+of the surface pressure distribution on the circular cylinder (`Eq. (29)`, `main.tex` line
 656). Here `cosCoeff k` and `sinCoeff k` store $a_{k+1}$ and $b_{k+1}$ for $0 \le k < N$. -/
 @[ext]
 structure SurfacePressureExpansion (N : ℕ) where
@@ -98,11 +98,12 @@ structure SurfacePressureExpansion (N : ℕ) where
 
 /-- Evaluation $P_S(\theta) = a_0 + \sum_{k=0}^{N-1} (a_{k+1} \cos((k+1)\theta) +
 b_{k+1} \sin((k+1)\theta))$ of a truncated surface pressure expansion. -/
-def SurfacePressureExpansion.eval {N : ℕ} (P : SurfacePressureExpansion N) (θ : ℝ) : ℝ :=
+@[expose] def SurfacePressureExpansion.eval {N : ℕ} (P : SurfacePressureExpansion N) (θ : ℝ) : ℝ :=
   P.a0 + ∑ k : Fin N,
     (P.cosCoeff k * Real.cos (((k : ℝ) + 1) * θ) +
      P.sinCoeff k * Real.sin (((k : ℝ) + 1) * θ))
 
+@[nolint defsWithUnderscore]
 instance (N : ℕ) : CoeFun (SurfacePressureExpansion N) (fun _ ↦ ℝ → ℝ) where
   coe := SurfacePressureExpansion.eval
 
@@ -120,21 +121,26 @@ theorem SurfacePressureExpansion.eval_apply {N : ℕ} (P : SurfacePressureExpans
 /-- Continuity of the trigonometric polynomial $P_S(\theta)$ on $\mathbb{R}$. -/
 theorem SurfacePressureExpansion.continuous {N : ℕ} (P : SurfacePressureExpansion N) :
     Continuous (fun θ ↦ P θ) := by
-  simp only [SurfacePressureExpansion.eval_apply]
+  simp only [SurfacePressureExpansion.eval_apply P]
   fun_prop
 
+@[nolint defsWithUnderscore]
 instance (N : ℕ) : Zero (SurfacePressureExpansion N) where
   zero := ⟨0, 0, 0⟩
 
+@[nolint defsWithUnderscore]
 instance (N : ℕ) : Add (SurfacePressureExpansion N) where
   add P Q := ⟨P.a0 + Q.a0, P.cosCoeff + Q.cosCoeff, P.sinCoeff + Q.sinCoeff⟩
 
+@[nolint defsWithUnderscore]
 instance (N : ℕ) : Neg (SurfacePressureExpansion N) where
   neg P := ⟨-P.a0, -P.cosCoeff, -P.sinCoeff⟩
 
+@[nolint defsWithUnderscore]
 instance (N : ℕ) : Sub (SurfacePressureExpansion N) where
   sub P Q := ⟨P.a0 - Q.a0, P.cosCoeff - Q.cosCoeff, P.sinCoeff - Q.sinCoeff⟩
 
+@[nolint defsWithUnderscore]
 instance (N : ℕ) : SMul ℝ (SurfacePressureExpansion N) where
   smul c P := ⟨c * P.a0, c • P.cosCoeff, c • P.sinCoeff⟩
 
@@ -183,6 +189,7 @@ instance (N : ℕ) : SMul ℝ (SurfacePressureExpansion N) where
 @[simp] theorem SurfacePressureExpansion.smul_sinCoeff {N : ℕ} (c : ℝ)
     (P : SurfacePressureExpansion N) : (c • P).sinCoeff = c • P.sinCoeff := rfl
 
+@[nolint defsWithUnderscore]
 instance (N : ℕ) : AddCommGroup (SurfacePressureExpansion N) where
   add_assoc P Q R := by ext <;> simp [add_assoc]
   zero_add P := by ext <;> simp
@@ -193,6 +200,7 @@ instance (N : ℕ) : AddCommGroup (SurfacePressureExpansion N) where
   add_comm P Q := by ext <;> simp [add_comm]
   sub_eq_add_neg P Q := by ext <;> simp [sub_eq_add_neg]
 
+@[nolint defsWithUnderscore]
 instance (N : ℕ) : Module ℝ (SurfacePressureExpansion N) where
   one_smul P := by ext <;> simp
   mul_smul a b P := by ext <;> simp [mul_assoc]
@@ -206,7 +214,7 @@ instance (N : ℕ) : Module ℝ (SurfacePressureExpansion N) where
 /-- Linear equivalence between truncated surface-pressure Fourier expansions of degree $N$ and the
 Case 2 QoI vector $V = (a_0, a_1, \dots, a_N, b_1, \dots, b_N) \in \mathbb{R}^{2N+1}$
 (`main.tex` line 661). -/
-def surfacePressureLinearEquiv (N : ℕ) :
+@[expose] def surfacePressureLinearEquiv (N : ℕ) :
     SurfacePressureExpansion N ≃ₗ[ℝ] EuclideanSpace ℝ (Fin (2 * N + 1)) where
   toFun P := WithLp.toLp 2 fun i : Fin (2 * N + 1) ↦
     if h0 : (i : ℕ) = 0 then P.a0
@@ -259,6 +267,7 @@ def surfacePressureLinearEquiv (N : ℕ) :
 @[simp, grind =]
 theorem surfacePressureLinearEquiv_apply_zero (N : ℕ) (P : SurfacePressureExpansion N) :
     (surfacePressureLinearEquiv N P) (0 : Fin (2 * N + 1)) = P.a0 := by
+  refine Eq.trans ?_ (rfl : P.a0 = P.a0)
   simp [surfacePressureLinearEquiv]
 
 @[simp, grind =]
@@ -266,6 +275,7 @@ theorem surfacePressureLinearEquiv_apply_cos (N : ℕ) (P : SurfacePressureExpan
     (k : Fin N) :
     (surfacePressureLinearEquiv N P) ⟨1 + (k : ℕ), by omega⟩ = P.cosCoeff k := by
   have hk1 : 1 + (k : ℕ) ≤ N := by omega
+  refine Eq.trans ?_ (rfl : P.cosCoeff k = P.cosCoeff k)
   simp [surfacePressureLinearEquiv, hk1]
 
 @[simp, grind =]
@@ -274,6 +284,7 @@ theorem surfacePressureLinearEquiv_apply_sin (N : ℕ) (P : SurfacePressureExpan
     (surfacePressureLinearEquiv N P) ⟨N + 1 + (k : ℕ), by omega⟩ = P.sinCoeff k := by
   have hk1 : ¬(N + 1 + (k : ℕ) ≤ N) := by omega
   have hksub : N + 1 + (k : ℕ) - (N + 1) = (k : ℕ) := by omega
+  refine Eq.trans ?_ (rfl : P.sinCoeff k = P.sinCoeff k)
   simp [surfacePressureLinearEquiv, hk1, hksub]
 
 /-- Dimension $\dim_{\mathbb{R}} \mathrm{SurfacePressureExpansion}(N) = 2N + 1$. -/
@@ -283,7 +294,7 @@ theorem finrank_surfacePressureExpansion (N : ℕ) :
 
 /-- Number of Fourier modes $N = 30$ selected to resolve the cylinder surface pressure in Case 2
 (`main.tex` line 658). -/
-def cylinderPressureModes : ℕ := 30
+@[expose] def cylinderPressureModes : ℕ := 30
 
 theorem cylinderPressureModes_def : cylinderPressureModes = 30 := rfl
 
@@ -327,6 +338,9 @@ private lemma intervalIntegral_neg_pi_pi_odd {f : ℝ → ℝ}
     exact intervalIntegral.integral_congr fun θ _ ↦ by linarith [hf_odd θ]
   rw [hleft, neg_add_cancel]
 
+section
+open TauCeti
+
 /-- Full-period cosine integral $\int_{-\pi}^{\pi} \cos(k \theta)\,d\theta = 2\pi \delta_{k,0}$
 for any integer frequency $k \in \mathbb{Z}$, deduced from `TauCeti.integral_cos_int_mul`. -/
 theorem integral_cos_int_mul_neg_pi_pi (k : ℤ) :
@@ -334,8 +348,10 @@ theorem integral_cos_int_mul_neg_pi_pi (k : ℤ) :
       if k = 0 then 2 * Real.pi else 0 := by
   rw [intervalIntegral_neg_pi_pi_even (by fun_prop) (fun θ ↦ by
     rw [mul_neg, Real.cos_neg])]
-  rw [TauCeti.integral_cos_int_mul k]
+  rw [integral_cos_int_mul k]
   split_ifs <;> ring
+
+end
 
 /-- Full-period sine integral $\int_{-\pi}^{\pi} \sin(k \theta)\,d\theta = 0$ for any integer
 frequency $k \in \mathbb{Z}$. -/
@@ -636,7 +652,7 @@ private lemma integral_surfacePressure_traction_component {N : ℕ}
 $\boldsymbol{\sigma}(x) = -P_S(\theta(x)) \mathbf{I}$ on the unit-diameter cylinder ($L = 1$,
 $U_\infty = 1$) with fluid-domain outward normal $\hat{\mathbf{n}}(\theta) = -(\cos\theta,
 \sin\theta)^T$, the Case 1 normalized force vector equals $(-\pi a_1, -\pi b_1)^T$
-(`\label{sec:QoI-1}`, `main.tex` line 855). -/
+(Section 4.2.1, `main.tex` lines 631, 855). -/
 theorem case1QoIVector_surfacePressure_eq {N : ℕ} (hN : 0 < N)
     (P : SurfacePressureExpansion N) (ν : ℝ) (hν : 0 < ν) :
     case1QoIVector (nonDimCylinderFlow ν hν)
@@ -661,7 +677,7 @@ theorem case1QoIVector_surfacePressure_eq {N : ℕ} (hN : 0 < N)
 /-- Concrete non-degenerate Case 2 surface pressure expansion at $N = 30$ modes (`dim = 61`)
 with $a_0 = 1/2$, $a_1 = -3/5$ (higher stagnation pressure at $\theta = \pm\pi$ than wake pressure
 at $\theta = 0$), $b_1 = -2/5$, and $a_{30} = 1/10$. -/
-def benchmarkSurfacePressure : SurfacePressureExpansion cylinderPressureModes where
+@[expose] def benchmarkSurfacePressure : SurfacePressureExpansion cylinderPressureModes where
   a0 := 1 / 2
   cosCoeff k := if (k : ℕ) = 0 then -(3 / 5) else if (k : ℕ) = 29 then 1 / 10 else 0
   sinCoeff k := if (k : ℕ) = 0 then -(2 / 5) else 0
@@ -750,6 +766,11 @@ theorem benchmarkSurfacePressure_qoi_witness :
     rw [← hk, surfacePressureLinearEquiv_apply_sin, benchmarkSurfacePressure_sinCoeff]
     norm_num
   exact ⟨h1, h0, h30, h31⟩
+
+attribute [nolint defsWithUnderscore]
+  SurfacePressureExpansion.a0 SurfacePressureExpansion.cosCoeff
+  SurfacePressureExpansion.sinCoeff SurfacePressureExpansion.eval
+  surfacePressureLinearEquiv cylinderPressureModes benchmarkSurfacePressure
 
 end Papers.arxiv_2510_07549
 

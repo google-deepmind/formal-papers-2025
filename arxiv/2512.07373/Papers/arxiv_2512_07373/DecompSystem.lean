@@ -47,9 +47,9 @@ from nonnegative solutions (Lemma 3.13,
 Source: E. Feliu, J. Ferrer, M. L. Telek, *Copositivity, discriminants and nonseparable signed
 supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{def:Z}` (`main.tex:1720-1728`), Eq. (3.8): `decompMatrix`,
+- Definition 3.12 (`main.tex:1720-1728`), Eq. (3.8): `decompMatrix`,
   `decompSolSet`, `simplexBarycentricCoord`.
-- `\label{lemma:decomposition:from:nonnegative:solution}` (`main.tex:1732-1765`):
+- Lemma 3.13 (`main.tex:1732-1765`):
   `sum_eq_one_of_mem_decompSolSet`, `nonseparableCircuitComponent`,
   `exists_sonc_of_nonneg_mem_decompSolSet`,
   `sum_extendedCircuitComponent_eq_of_nonneg_mem_decompSolSet`,
@@ -287,7 +287,7 @@ theorem decompMatrix_apply_eq_zero_of_not_vertex {n r : ℕ} [DecidableEq (Fin n
   simp [decompMatrix_apply, simplexBarycentricCoord_eq_zero_of_not_vertex (hΔ k) ha]
 
 /-- Solution set $\mathcal{Z}(\Lambda, c) \subseteq \mathbb{R}^r_{\ge 0}$ from Definition 3.12
-(`\label{def:Z}`, `main.tex:1720-1728`), formalized under standard Lean axioms. -/
+(Eq. (3.8), `main.tex:1720-1728`), formalized under standard Lean axioms. -/
 def decompSolSet {n r : ℕ} [DecidableEq (Fin n → ℝ)] (Apos Aneg : Finset (Fin n → ℝ))
     (Δ : Fin r → Set (Fin n → ℝ)) (c : ↑(Apos ∪ Aneg) → ℝ) : Set (Fin r → ℝ) :=
   {δ : Fin r → ℝ | (∀ k : Fin r, 0 ≤ δ k) ∧ ∀ a : ↥Apos,
@@ -440,8 +440,8 @@ private lemma sum_eq_one_of_mem_decompSolSet_aux {n r : ℕ} [DecidableEq (Fin n
           rw [← Finset.sum_mul, hsum_pos]
   exact mul_right_cancel₀ hsum_ne (by linarith)
 
-/-- **Lemma 3.13(i)** (`\label{lemma:decomposition:from:nonnegative:solution}`,
-`main.tex:1732-1755`): for $f \in \mathcal{S}(\mathcal{A}_+, \mathcal{A}_-)$ with
+/-- **Lemma 3.13(i)** (`main.tex:1732-1755`): for
+$f \in \mathcal{S}(\mathcal{A}_+, \mathcal{A}_-)$ with
 $\mathbbm{1} \in \mathrm{Sing}_{>0}(f)$ and $\mathcal{A}_+ \neq \varnothing$, every
 $\delta \in \mathcal{Z}(\Lambda, c)$ satisfies $\sum_{i=1}^r \delta_i = 1$, formalized under
 standard Lean axioms. -/
@@ -721,7 +721,7 @@ theorem isSONC_nonseparableCircuitComponent {n : ℕ} [DecidableEq (Fin n → �
     (mem_signomialSet_iff.mpr hsupp) ⟨1, h1⟩
 
 /-- **Lemma 3.13(ii) (explicit extended-circuit and circuit decomposition)**
-(`\label{lemma:decomposition:from:nonnegative:solution}`, `main.tex:1732-1765`): from any
+(`main.tex:1732-1765`): from any
 solution $\delta \in \mathcal{Z}(\Lambda, c)$, setting $J = \{j \in [r] \mid \delta_j > 0\}$
 gives a nonempty decomposition $f = \sum_{j \in J} q_j$ into SONC extended-circuit
 components $q_j$ with $\mathbbm{1} \in \mathrm{Sing}_{>0}(q_j)$, formalized under standard Lean
@@ -876,7 +876,7 @@ theorem sum_extendedCircuitComponent_eq_of_nonneg_mem_decompSolSet {n r : ℕ}
   simpa [hVhull] using hasSignedSupport_extendedCircuitComponent hVaff hbhull hbnot hcb
 
 /-- **Lemma 3.13(ii) (SONC conclusion)**
-(`\label{lemma:decomposition:from:nonnegative:solution}`, `main.tex:1732-1765`): if
+(`main.tex:1732-1765`): if
 $\mathcal{Z}(\Lambda, c) \neq \varnothing$, then $f$ is SONC, formalized under standard Lean
 axioms. -/
 theorem isSONC_of_nonneg_mem_decompSolSet {n r : ℕ} [DecidableEq (Fin n → ℝ)]

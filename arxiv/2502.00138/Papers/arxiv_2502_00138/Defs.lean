@@ -57,8 +57,9 @@ The development is organized into three parts matching `arXiv:2502.00138v5`:
 * `Papers.arxiv_2502_00138.runtimeOntology`: instantiation of `Ontology` with Slick policies and
   generic data-exchange runtime configurations.
 * `Papers.arxiv_2502_00138.UpdateStep` and `Papers.arxiv_2502_00138.UpdateChain`: single-step
-  and multi-step runtime transition relations, pinning the unbound agent parameter `α` of the
-  `(enact)` rule in Definition 5.16 to `a.actor` per the surrounding Section 5.5 prose.
+  and multi-step runtime transition relations matching Definition 5.16 (`payload(a) ⊆ v(α)` on
+  `enact`), together with `UpdateStep.enactActor` specializing `α` to `a.actor` per Section 5.5's
+  prose.
 * `Papers.arxiv_2502_00138.LiteralUpdateStep` and
   `Papers.arxiv_2502_00138.LiteralUpdateChain`: counterpart transition relations with a reversed
   subset premise (`v α ⊆ a.payload` for an arbitrary agent `α`) on `enact`, retained for
@@ -74,14 +75,14 @@ The development is organized into three parts matching `arXiv:2502.00138v5`:
   (Definitions 5.1–5.19).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_00138
 
 /-! ### Abstract JustAct Framework Ontology and Predicates -/
 
 /-- Pointwise implication (inclusion) between unary predicates on a type `α`. -/
-def predSubset {α : Type*} (P Q : α → Prop) : Prop := ∀ x, P x → Q x
+@[expose] def predSubset {α : Type*} (P Q : α → Prop) : Prop := ∀ x, P x → Q x
 
 /-- Pointwise characterization of predicate inclusion `predSubset`. -/
 theorem predSubset_iff {α : Type*} {P Q : α → Prop} : predSubset P Q ↔ ∀ x, P x → Q x := Iff.rfl
@@ -137,7 +138,7 @@ namespace Ontology
 abbrev Effect (O : Ontology) : Type _ := O.Agent × O.Fact
 
 /-- Configuration `c'` grows `c` when stated messages and enacted actions of `c` persist in `c'`. -/
-def Growing (O : Ontology) (c c' : O.Config) : Prop :=
+@[expose] def Growing (O : Ontology) (c c' : O.Config) : Prop :=
   O.stated c ⊆ O.stated c' ∧ O.enacted c ⊆ O.enacted c'
 /-- Unfolding characterization of configuration growth `Ontology.Growing`. -/
 theorem growing_iff {O : Ontology} {c c' : O.Config} :
@@ -151,7 +152,7 @@ theorem Growing.enacted_subset {O : Ontology} {c c' : O.Config} (h : O.Growing c
 
 /-- Pair `e = (α, f)` is an effect of action `a` when `f` is true in the policy extracted from
 `a`'s payload and agent `α` affects `f`. -/
-def EffectOf (O : Ontology) (a : O.Action) (e : O.Effect) : Prop :=
+@[expose] def EffectOf (O : Ontology) (a : O.Action) (e : O.Effect) : Prop :=
   e.2 ∈ O.truth (O.extract (O.payload a)) ∧ e.2 ∈ O.affects e.1
 /-- Unfolding characterization of `Ontology.EffectOf` on an arbitrary effect pair. -/
 theorem effectOf_iff {O : Ontology} {a : O.Action} {e : O.Effect} :
@@ -161,66 +162,66 @@ theorem effectOf_mk_iff {O : Ontology} {a : O.Action} {α : O.Agent} {f : O.Fact
     O.EffectOf a (α, f) ↔ f ∈ O.truth (O.extract (O.payload a)) ∧ f ∈ O.affects α := Iff.rfl
 
 /-- Effect `e` is enacted in configuration `c` when some action enacted in `c` has effect `e`. -/
-def EnactedEffect (O : Ontology) (c : O.Config) (e : O.Effect) : Prop :=
+@[expose] def EnactedEffect (O : Ontology) (c : O.Config) (e : O.Effect) : Prop :=
   ∃ a, a ∈ O.enacted c ∧ O.EffectOf a e
 /-- Unfolding characterization of `Ontology.EnactedEffect`. -/
 theorem enactedEffect_iff {O : Ontology} {c : O.Config} {e : O.Effect} :
     O.EnactedEffect c e ↔ ∃ a, a ∈ O.enacted c ∧ O.EffectOf a e := Iff.rfl
 
 /-- Action `a` is statically valid when the policy extracted from its payload lies in `O.valid`. -/
-def ValidAct (O : Ontology) (a : O.Action) : Prop := O.extract (O.payload a) ∈ O.valid
+@[expose] def ValidAct (O : Ontology) (a : O.Action) : Prop := O.extract (O.payload a) ∈ O.valid
 /-- Unfolding characterization of `Ontology.ValidAct`. -/
 theorem validAct_iff {O : Ontology} {a : O.Action} :
     O.ValidAct a ↔ O.extract (O.payload a) ∈ O.valid := Iff.rfl
 
 /-- Action `a` is sourced in `c` when every message in `O.payload a` is stated in `c`. -/
-def Sourced (O : Ontology) (c : O.Config) (a : O.Action) : Prop :=
+@[expose] def Sourced (O : Ontology) (c : O.Config) (a : O.Action) : Prop :=
   ∀ m ∈ O.payload a, m ∈ O.stated c
 /-- Unfolding characterization of `Ontology.Sourced`. -/
 theorem sourced_iff {O : Ontology} {c : O.Config} {a : O.Action} :
     O.Sourced c a ↔ ∀ m ∈ O.payload a, m ∈ O.stated c := Iff.rfl
 
 /-- Action `a` is weakly based in `c` when some message in its payload is agreed in `c`. -/
-def WeakBased (O : Ontology) (c : O.Config) (a : O.Action) : Prop :=
+@[expose] def WeakBased (O : Ontology) (c : O.Config) (a : O.Action) : Prop :=
   ∃ m ∈ O.payload a, m ∈ O.agreed c
 /-- Unfolding characterization of `Ontology.WeakBased`. -/
 theorem weakBased_iff {O : Ontology} {c : O.Config} {a : O.Action} :
     O.WeakBased c a ↔ ∃ m ∈ O.payload a, m ∈ O.agreed c := Iff.rfl
 
 /-- Action `a` is based in `c` when `O.basis a` lies in `O.payload a` and is agreed in `c`. -/
-def Based (O : Ontology) (c : O.Config) (a : O.Action) : Prop :=
+@[expose] def Based (O : Ontology) (c : O.Config) (a : O.Action) : Prop :=
   O.basis a ∈ O.payload a ∧ O.basis a ∈ O.agreed c
 /-- Unfolding characterization of `Ontology.Based`. -/
 theorem based_iff {O : Ontology} {c : O.Config} {a : O.Action} :
     O.Based c a ↔ O.basis a ∈ O.payload a ∧ O.basis a ∈ O.agreed c := Iff.rfl
 
 /-- Action `a` is permitted in `c` when it is valid, sourced in `c`, and based in `c`. -/
-def Permitted (O : Ontology) (c : O.Config) (a : O.Action) : Prop :=
+@[expose] def Permitted (O : Ontology) (c : O.Config) (a : O.Action) : Prop :=
   O.ValidAct a ∧ O.Sourced c a ∧ O.Based c a
 /-- Unfolding characterization of `Ontology.Permitted`. -/
 theorem permitted_iff {O : Ontology} {c : O.Config} {a : O.Action} :
     O.Permitted c a ↔ O.ValidAct a ∧ O.Sourced c a ∧ O.Based c a := Iff.rfl
 
 /-- Action `a` is prohibited in configuration `c` when it is not permitted in `c`. -/
-def Prohibited (O : Ontology) (c : O.Config) (a : O.Action) : Prop := ¬ O.Permitted c a
+@[expose] def Prohibited (O : Ontology) (c : O.Config) (a : O.Action) : Prop := ¬ O.Permitted c a
 /-- Unfolding characterization of `Ontology.Prohibited`. -/
 theorem prohibited_iff {O : Ontology} {c : O.Config} {a : O.Action} :
     O.Prohibited c a ↔ ¬ O.Permitted c a := Iff.rfl
 
 /-- Computable operator type enumerating, for every action `a`, a finite list of its effects. -/
-def EnumEffectsOf (O : Ontology) : Type _ :=
+@[expose] def EnumEffectsOf (O : Ontology) : Type _ :=
   ∀ a : O.Action, { l : List O.Effect // ∀ e, e ∈ l ↔ O.EffectOf a e }
 /-- Membership in the list produced by an `EnumEffectsOf` operator coincides with `EffectOf`. -/
 @[simp] theorem EnumEffectsOf.mem_iff {O : Ontology} (enum : O.EnumEffectsOf) (a : O.Action)
     (e : O.Effect) : e ∈ (enum a).1 ↔ O.EffectOf a e := (enum a).2 e
 
 /-- Computable operator type deciding permission for every action enacted in a configuration. -/
-def DecPermitted (O : Ontology) : Type _ :=
+@[expose] def DecPermitted (O : Ontology) : Type _ :=
   ∀ (c : O.Config) (a : O.Action), a ∈ O.enacted c → Decision (O.Permitted c a)
 
 /-- Configuration `c` and action `a` justify effect `e` when `e` is an effect of `a` and `a` is
 permitted in `c`. -/
-def Justifies (O : Ontology) (c : O.Config) (a : O.Action) (e : O.Effect) : Prop :=
+@[expose] def Justifies (O : Ontology) (c : O.Config) (a : O.Action) (e : O.Effect) : Prop :=
   O.EffectOf a e ∧ O.Permitted c a
 /-- Unfolding characterization of `Ontology.Justifies`. -/
 theorem justifies_iff {O : Ontology} {c : O.Config} {a : O.Action} {e : O.Effect} :
@@ -238,7 +239,8 @@ inductive RoseTree.{u} (α : Type u) : Type u
   | node : List (RoseTree α) → RoseTree α
 
 /-- Computable equality decision instance for rose trees over a type with decidable equality. -/
-instance instDecidableEqRoseTree.{u} {α : Type u} [DecidableEq α] : DecidableEq (RoseTree α) :=
+instance instDecidableEqRoseTree.{u} {α : Type u} [DecidableEq α] :
+    DecidableEq (RoseTree α) :=
   decTree
 where
   /-- Structural equality decision helper on rose trees. -/
@@ -264,7 +266,8 @@ where
       | _, .isFalse h₂ => .isFalse fun hEq ↦ h₂ (List.cons.inj hEq).2
 
 /-- Maps a function over every leaf of a rose tree while preserving its branching structure. -/
-def RoseTree.map.{u, v} {α : Type u} {β : Type v} (f : α → β) : RoseTree α → RoseTree β
+@[expose] def RoseTree.map.{u, v} {α : Type u} {β : Type v} (f : α → β) :
+    RoseTree α → RoseTree β
   | .leaf x => .leaf (f x)
   | .node l => .node (mapList f l)
 where
@@ -296,13 +299,22 @@ inductive Constant : Type
   | var : String → Constant
   /-- Concrete string literal. -/
   | lit : String → Constant
-  deriving DecidableEq, Repr
+  deriving Repr
+
+/-- Computable equality decision instance for `Constant`. -/
+instance instDecidableEqConstant : DecidableEq Constant
+  | .var x, .var y =>
+    if h : x = y then .isTrue (h ▸ rfl) else .isFalse fun e ↦ h (Constant.var.inj e)
+  | .var _, .lit _ => .isFalse nofun
+  | .lit _, .var _ => .isFalse nofun
+  | .lit x, .lit y =>
+    if h : x = y then .isTrue (h ▸ rfl) else .isFalse fun e ↦ h (Constant.lit.inj e)
 
 /-- Slick syntactic atom: a rose tree whose leaves are variables or string literals. -/
 abbrev Atom : Type := RoseTree Constant
 
 /-- Embeds a ground Slick fact as a variable-free atom by wrapping leaves in `Constant.lit`. -/
-def Fact.toAtom (f : Fact) : Atom := f.map Constant.lit
+@[expose] def Fact.toAtom (f : Fact) : Atom := f.map Constant.lit
 
 /-- Embedding a leaf fact yields a literal leaf atom. -/
 @[simp] theorem Fact.toAtom_leaf (s : String) : Fact.toAtom (.leaf s) = .leaf (.lit s) := rfl
@@ -319,7 +331,14 @@ inductive Sign : Type
   | pos : Sign
   /-- Negative polarity requiring the condition not to hold. -/
   | neg : Sign
-  deriving DecidableEq, Repr
+  deriving Repr
+
+/-- Computable equality decision instance for `Sign`. -/
+instance instDecidableEqSign : DecidableEq Sign
+  | .pos, .pos => .isTrue rfl
+  | .pos, .neg => .isFalse nofun
+  | .neg, .pos => .isFalse nofun
+  | .neg, .neg => .isTrue rfl
 
 /-- Body condition of an unrestricted Slick rule schema. -/
 inductive Cond : Type
@@ -329,7 +348,17 @@ inductive Cond : Type
   | same : List Atom → Cond
   /-- Pairwise distinctness condition across a list of atoms. -/
   | diff : List Atom → Cond
-  deriving DecidableEq
+
+/-- Computable equality decision instance for `Cond`. -/
+instance instDecidableEqCond : DecidableEq Cond
+  | .trueAtom a, .trueAtom b =>
+    if h : a = b then .isTrue (h ▸ rfl) else .isFalse fun e ↦ h (Cond.trueAtom.inj e)
+  | .same l₁, .same l₂ =>
+    if h : l₁ = l₂ then .isTrue (h ▸ rfl) else .isFalse fun e ↦ h (Cond.same.inj e)
+  | .diff l₁, .diff l₂ =>
+    if h : l₁ = l₂ then .isTrue (h ▸ rfl) else .isFalse fun e ↦ h (Cond.diff.inj e)
+  | .trueAtom _, .same _ | .trueAtom _, .diff _ | .same _, .trueAtom _ | .same _, .diff _
+  | .diff _, .trueAtom _ | .diff _, .same _ => .isFalse nofun
 
 /-- Unrestricted Slick rule schema consisting of a head atom and signed body conditions. -/
 @[ext]
@@ -338,7 +367,14 @@ structure Rule : Type where
   head : Atom
   /-- Signed antecedent conditions guarding rule application. -/
   body : List (Sign × Cond)
-  deriving DecidableEq
+
+/-- Computable equality decision instance for `Rule`. -/
+instance instDecidableEqRule : DecidableEq Rule
+  | ⟨h₁, b₁⟩, ⟨h₂, b₂⟩ =>
+    if hh : h₁ = h₂ then
+      if hb : b₁ = b₂ then .isTrue (by subst hh hb; rfl)
+      else .isFalse fun e ↦ hb (congrArg Rule.body e)
+    else .isFalse fun e ↦ hh (congrArg Rule.head e)
 
 /-- Inductive relation asserting that variable name `v` occurs inside Slick atom `a`. -/
 inductive HasVar (v : String) : Atom → Prop
@@ -348,7 +384,7 @@ inductive HasVar (v : String) : Atom → Prop
   | node {l : List Atom} {a : Atom} : a ∈ l → HasVar v a → HasVar v (.node l)
 
 /-- Enumerates all variable names occurring in a Slick atom in left-to-right order. -/
-def Atom.vars : Atom → List String
+@[expose] def Atom.vars : Atom → List String
   | .leaf (.var v) => [v]
   | .leaf (.lit _) => []
   | .node l => varsList l
@@ -431,7 +467,7 @@ instance instDecidableHasVar (v : String) (a : Atom) : Decidable (HasVar v a) :=
 
 /-- A Slick rule is safe when every variable occurring in its head also occurs in a positive
 truth-check condition in its body. -/
-def Rule.Safe (r : Rule) : Prop :=
+@[expose] def Rule.Safe (r : Rule) : Prop :=
   ∀ v, HasVar v r.head → ∃ a, (Sign.pos, Cond.trueAtom a) ∈ r.body ∧ HasVar v a
 /-- Unfolding characterization of `Rule.Safe`. -/
 theorem Rule.safe_iff {r : Rule} :
@@ -439,7 +475,7 @@ theorem Rule.safe_iff {r : Rule} :
   Iff.rfl
 
 /-- Boolean test checking whether a signed condition is a positive truth-check containing `v`. -/
-def Cond.hasPosVar (v : String) : Sign × Cond → Bool
+@[expose] def Cond.hasPosVar (v : String) : Sign × Cond → Bool
   | (.pos, .trueAtom a) => decide (HasVar v a)
   | _ => false
 
@@ -459,7 +495,7 @@ theorem Rule.all_hasPosVar_eq_true_iff (r : Rule) :
     exact ⟨(.pos, .trueAtom a), ha, by simpa [Cond.hasPosVar] using hva⟩
 
 /-- Constructive decision procedure determining whether an unrestricted Slick rule `r` is safe. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def decSafe (r : Rule) : Decision r.Safe :=
   decidable_of_iff ((r.head.vars.all fun v ↦ r.body.any (Cond.hasPosVar v)) = true)
     (Rule.all_hasPosVar_eq_true_iff r)
@@ -467,13 +503,13 @@ def decSafe (r : Rule) : Decision r.Safe :=
 instance instDecidableRuleSafe (r : Rule) : Decidable r.Safe := decSafe r
 
 /-- Subtype of Slick rules certified as safe via `@decide r.Safe (decSafe r) = true`. -/
-def SafeRule : Type := { r : Rule // @decide r.Safe (decSafe r) = true }
+@[expose] def SafeRule : Type := { r : Rule // @decide r.Safe (decSafe r) = true }
 /-- Computable equality decision instance for safe Slick rules. -/
 instance instDecidableEqSafeRule : DecidableEq SafeRule := fun r₁ r₂ ↦
   if h : r₁.1 = r₂.1 then .isTrue (Subtype.ext h)
   else .isFalse fun hEq ↦ h (congrArg Subtype.val hEq)
 /-- Packages a Slick rule `r` together with a proof `hr : r.Safe` into a `SafeRule`. -/
-def SafeRule.ofSafe (r : Rule) (hr : r.Safe) : SafeRule :=
+@[expose] def SafeRule.ofSafe (r : Rule) (hr : r.Safe) : SafeRule :=
   ⟨r, @decide_eq_true r.Safe (decSafe r) hr⟩
 /-- Underlying rule of `SafeRule.ofSafe r hr` is `r`. -/
 @[simp] theorem SafeRule.ofSafe_val (r : Rule) (hr : r.Safe) : (SafeRule.ofSafe r hr).1 = r := rfl
@@ -487,12 +523,12 @@ theorem SafeRule.safe (sr : SafeRule) : sr.1.Safe :=
 abbrev Policy : Type := List SafeRule
 
 /-- Distinguished Slick fact `"error"` whose derivation marks a policy as invalid. -/
-def errorFact : Fact := .leaf "error"
+@[expose] def errorFact : Fact := .leaf "error"
 /-- Explicit leaf representation of `errorFact`. -/
 theorem errorFact_eq : errorFact = .leaf "error" := rfl
 
 /-- Fact `f` is true in policy `p` under evaluator `eval` when `f` appears in `eval p`. -/
-def slickTruth (eval : Policy → List Fact) (p : Policy) (f : Fact) : Prop := f ∈ eval p
+@[expose] def slickTruth (eval : Policy → List Fact) (p : Policy) (f : Fact) : Prop := f ∈ eval p
 /-- Unfolding characterization of `slickTruth`. -/
 theorem slickTruth_iff {eval : Policy → List Fact} {p : Policy} {f : Fact} :
     slickTruth eval p f ↔ f ∈ eval p := Iff.rfl
@@ -501,7 +537,8 @@ instance instDecidableSlickTruth (eval : Policy → List Fact) (p : Policy) (f :
     Decidable (slickTruth eval p f) := decidable_of_iff (f ∈ eval p) slickTruth_iff.symm
 
 /-- Policy `p` is valid under evaluator `eval` when `errorFact` is not true in `p`. -/
-def slickValid (eval : Policy → List Fact) (p : Policy) : Prop := ¬ slickTruth eval p errorFact
+@[expose] def slickValid (eval : Policy → List Fact) (p : Policy) : Prop :=
+  ¬ slickTruth eval p errorFact
 /-- Unfolding characterization of `slickValid` in terms of `slickTruth`. -/
 theorem slickValid_iff {eval : Policy → List Fact} {p : Policy} :
     slickValid eval p ↔ ¬ slickTruth eval p errorFact := Iff.rfl
@@ -509,7 +546,7 @@ theorem slickValid_iff {eval : Policy → List Fact} {p : Policy} :
 theorem slickValid_iff_not_mem {eval : Policy → List Fact} {p : Policy} :
     slickValid eval p ↔ errorFact ∉ eval p := Iff.rfl
 /-- Constructively decides whether Slick policy `p` is valid under evaluator `eval`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def decValid (eval : Policy → List Fact) (p : Policy) : Decision (slickValid eval p) :=
   decidable_of_iff (errorFact ∉ eval p) slickValid_iff_not_mem.symm
 /-- Typeclass instance equipping `slickValid` with constructive decidability via `decValid`. -/
@@ -520,7 +557,7 @@ instance instDecidableSlickValid (eval : Policy → List Fact) (p : Policy) :
 abbrev Agent : Type := Fact
 
 /-- Transforms rule `r` to reflect authorship by `a`, wrapping `r.head` in `a "says" r.head`. -/
-def reflectAuthor (r : Rule) (a : Agent) : Rule :=
+@[expose] def reflectAuthor (r : Rule) (a : Agent) : Rule :=
   ⟨.node [Fact.toAtom a, .leaf (.lit "says"), r.head], r.body⟩
 /-- Head of an author-reflected rule `reflectAuthor r a`. -/
 @[simp] theorem reflectAuthor_head (r : Rule) (a : Agent) :
@@ -545,7 +582,7 @@ theorem reflectAuthor_safe (r : Rule) (a : Agent) (hr : r.Safe) : (reflectAuthor
   · rw [reflectAuthor_body]; exact hr v hvt
 
 /-- Lifts authorship reflection `reflectAuthor` from unrestricted rules to `SafeRule`. -/
-def reflectAuthorSafe (sr : SafeRule) (a : Agent) : SafeRule :=
+@[expose] def reflectAuthorSafe (sr : SafeRule) (a : Agent) : SafeRule :=
   SafeRule.ofSafe (reflectAuthor sr.1 a) (reflectAuthor_safe sr.1 a sr.safe)
 /-- Underlying rule of `reflectAuthorSafe sr a` is `reflectAuthor sr.1 a`. -/
 @[simp] theorem reflectAuthorSafe_val (sr : SafeRule) (a : Agent) :
@@ -575,10 +612,17 @@ structure Message : Type where
   author : Agent
   /-- Slick policy carried by the message. -/
   contents : Policy
-  deriving DecidableEq
+
+/-- Computable equality decision instance for `Message`. -/
+instance instDecidableEqMessage : DecidableEq Message
+  | ⟨a₁, c₁⟩, ⟨a₂, c₂⟩ =>
+    if ha : a₁ = a₂ then
+      if hc : c₁ = c₂ then .isTrue (by subst ha hc; rfl)
+      else .isFalse fun e ↦ hc (congrArg Message.contents e)
+    else .isFalse fun e ↦ ha (congrArg Message.author e)
 
 /-- Extracts the authorship-reflective policy from a single message. -/
-def extractOne (m : Message) : Policy :=
+@[expose] def extractOne (m : Message) : Policy :=
   m.contents.flatMap fun r ↦ [r, reflectAuthorSafe r m.author]
 /-- Unfolding equation for `extractOne`. -/
 theorem extractOne_eq (m : Message) :
@@ -594,14 +638,16 @@ theorem extractOne_eq (m : Message) :
     fun | .inl hm => ⟨sr, hm, .inl rfl⟩ | .inr ⟨r, hr, e⟩ => ⟨r, hr, .inr e⟩⟩
 
 /-- Extracts the combined authorship-reflective policy from a list of messages. -/
-def extract (l : List Message) : Policy := l.flatMap extractOne
+@[expose] def extract (l : List Message) : Policy := l.flatMap extractOne
 /-- Unfolding equation for `extract`. -/
 theorem extract_eq (l : List Message) : extract l = l.flatMap extractOne := rfl
 /-- Extracting from the empty message list yields the empty policy. -/
 @[simp] theorem extract_nil : extract [] = [] := rfl
 /-- Extracting from `m :: ms` prepends `extractOne m` to `extract ms`. -/
 @[simp] theorem extract_cons (m : Message) (ms : List Message) :
-    extract (m :: ms) = extractOne m ++ extract ms := List.flatMap_cons
+    extract (m :: ms) = extractOne m ++ extract ms := by
+  change (m :: ms).flatMap extractOne = extractOne m ++ ms.flatMap extractOne
+  exact List.flatMap_cons
 /-- Policy extraction distributes over message-list concatenation. -/
 @[simp] theorem extract_append (l₁ l₂ : List Message) :
     extract (l₁ ++ l₂) = extract l₁ ++ extract l₂ := List.flatMap_append
@@ -610,19 +656,20 @@ theorem extract_eq (l : List Message) : extract l = l.flatMap extractOne := rfl
     sr ∈ extract l ↔ ∃ m ∈ l, sr ∈ extractOne m := List.mem_flatMap
 
 /-- Ground fact asserting that agent `a` is the actor of an action. -/
-def reflectActor (a : Agent) : Fact := .node [.leaf "actor", a]
+@[expose] def reflectActor (a : Agent) : Fact := .node [.leaf "actor", a]
 /-- Explicit rose-tree equation for `reflectActor`. -/
 theorem reflectActor_eq (a : Agent) : reflectActor a = .node [.leaf "actor", a] := rfl
 /-- Every unconditional ground fact rule `⟨Fact.toAtom f, []⟩` is vacuously safe. -/
 theorem factRule_safe (f : Fact) : (Rule.mk (Fact.toAtom f) []).Safe :=
   fun v hv ↦ absurd hv (not_hasVar_toAtom v f)
 /-- Packages a ground Slick fact `f` as an unconditional safe rule with empty body. -/
-def factRule (f : Fact) : SafeRule := SafeRule.ofSafe ⟨Fact.toAtom f, []⟩ (factRule_safe f)
+@[expose] def factRule (f : Fact) : SafeRule :=
+  SafeRule.ofSafe ⟨Fact.toAtom f, []⟩ (factRule_safe f)
 /-- Underlying unrestricted rule of `factRule f`. -/
 @[simp] theorem factRule_val (f : Fact) : (factRule f).1 = ⟨Fact.toAtom f, []⟩ := rfl
 
 /-- Synthetic self-authored message asserting that agent `a` is the actor of an action. -/
-def actorMessage (a : Agent) : Message := ⟨a, [factRule (reflectActor a)]⟩
+@[expose] def actorMessage (a : Agent) : Message := ⟨a, [factRule (reflectActor a)]⟩
 /-- Author of `actorMessage a` is `a`. -/
 @[simp] theorem actorMessage_author (a : Agent) : (actorMessage a).author = a := rfl
 /-- Contents of `actorMessage a` consist of the single ground rule `factRule (reflectActor a)`. -/
@@ -640,10 +687,20 @@ structure Action : Type where
   basis : Message
   /-- Additional supporting messages supplied by the actor. -/
   extra : List Message
-  deriving DecidableEq
+
+/-- Computable equality decision instance for `Action`. -/
+instance instDecidableEqAction : DecidableEq Action
+  | ⟨a₁, b₁, e₁⟩, ⟨a₂, b₂, e₂⟩ =>
+    if ha : a₁ = a₂ then
+      if hb : b₁ = b₂ then
+        if he : e₁ = e₂ then .isTrue (by subst ha hb he; rfl)
+        else .isFalse fun e ↦ he (congrArg Action.extra e)
+      else .isFalse fun e ↦ hb (congrArg Action.basis e)
+    else .isFalse fun e ↦ ha (congrArg Action.actor e)
 
 /-- Complete message payload of an action: `[a.basis, actorMessage a.actor] ++ a.extra`. -/
-def Action.payload (a : Action) : List Message := [a.basis, actorMessage a.actor] ++ a.extra
+@[expose] def Action.payload (a : Action) : List Message :=
+  [a.basis, actorMessage a.actor] ++ a.extra
 /-- Explicit list-cons equation for `Action.payload`. -/
 theorem Action.payload_eq (a : Action) :
     a.payload = a.basis :: actorMessage a.actor :: a.extra := rfl
@@ -663,23 +720,23 @@ structure Config : Type where
   agreedList : List Message
 
 /-- Action `a` is enacted in configuration `c` when it belongs to `c.enactedSet`. -/
-def Config.Enacted (c : Config) (a : Action) : Prop := a ∈ c.enactedSet
+@[expose] def Config.Enacted (c : Config) (a : Action) : Prop := a ∈ c.enactedSet
 /-- Unfolding characterization of `Config.Enacted`. -/
 @[simp] theorem Config.enacted_iff {c : Config} {a : Action} :
     c.Enacted a ↔ a ∈ c.enactedSet := Iff.rfl
 /-- Message `m` is stated in `c` when in `c.statedSet` or in some enacted action's payload. -/
-def Config.Stated (c : Config) (m : Message) : Prop :=
+@[expose] def Config.Stated (c : Config) (m : Message) : Prop :=
   m ∈ c.statedSet ∨ ∃ a, c.Enacted a ∧ m ∈ a.payload
 /-- Unfolding characterization of `Config.Stated`. -/
 theorem Config.stated_iff {c : Config} {m : Message} :
     c.Stated m ↔ m ∈ c.statedSet ∨ ∃ a, c.Enacted a ∧ m ∈ a.payload := Iff.rfl
 /-- Message `m` is agreed in configuration `c` when it belongs to `c.agreedList`. -/
-def Config.Agreed (c : Config) (m : Message) : Prop := m ∈ c.agreedList
+@[expose] def Config.Agreed (c : Config) (m : Message) : Prop := m ∈ c.agreedList
 /-- Unfolding characterization of `Config.Agreed`. -/
 theorem Config.agreed_iff {c : Config} {m : Message} : c.Agreed m ↔ m ∈ c.agreedList := Iff.rfl
 
 /-- Instantiation of `Ontology` with Slick policies (under `eval`) and runtime configurations. -/
-def runtimeOntology (eval : Policy → List Fact) : Ontology where
+@[expose] def runtimeOntology (eval : Policy → List Fact) : Ontology where
   Policy := Policy
   Fact := Fact
   truth p := {f | slickTruth eval p f}
@@ -709,13 +766,19 @@ def runtimeOntology (eval : Policy → List Fact) : Ontology where
     f ∈ (runtimeOntology eval).affects α ↔ Affects α f := Iff.rfl
 /-- Membership in `(runtimeOntology eval).enacted c` simplifies to `c.enactedSet` membership. -/
 @[simp] theorem mem_runtimeOntology_enacted_iff (eval : Policy → List Fact) (c : Config)
-    (a : Action) : a ∈ (runtimeOntology eval).enacted c ↔ a ∈ c.enactedSet := Iff.rfl
+    (a : Action) : a ∈ (runtimeOntology eval).enacted c ↔ a ∈ c.enactedSet := by
+  change a ∈ c.enactedSet ↔ a ∈ c.enactedSet
+  exact Iff.rfl
 /-- Membership in `(runtimeOntology eval).stated c` coincides with `c.Stated`. -/
 @[simp] theorem mem_runtimeOntology_stated_iff (eval : Policy → List Fact) (c : Config)
-    (m : Message) : m ∈ (runtimeOntology eval).stated c ↔ c.Stated m := Iff.rfl
+    (m : Message) : m ∈ (runtimeOntology eval).stated c ↔ c.Stated m := by
+  change c.Stated m ↔ c.Stated m
+  exact Iff.rfl
 /-- Membership in `(runtimeOntology eval).agreed c` coincides with `c.Agreed`. -/
 @[simp] theorem mem_runtimeOntology_agreed_iff (eval : Policy → List Fact) (c : Config)
-    (m : Message) : m ∈ (runtimeOntology eval).agreed c ↔ c.Agreed m := Iff.rfl
+    (m : Message) : m ∈ (runtimeOntology eval).agreed c ↔ c.Agreed m := by
+  change c.Agreed m ↔ c.Agreed m
+  exact Iff.rfl
 /-- The `author` projection of `runtimeOntology eval` is `Message.author`. -/
 @[simp] theorem runtimeOntology_author (eval : Policy → List Fact) :
     (runtimeOntology eval).author = Message.author := rfl
@@ -740,10 +803,20 @@ inductive Reconfiguration : Type
   | enact : Action → Reconfiguration
   /-- Replace the current list of agreed messages. -/
   | agree : List Message → Reconfiguration
-  deriving DecidableEq
+
+/-- Computable equality decision instance for `Reconfiguration`. -/
+instance instDecidableEqReconfiguration : DecidableEq Reconfiguration
+  | .state m₁, .state m₂ =>
+    if h : m₁ = m₂ then .isTrue (h ▸ rfl) else .isFalse fun e ↦ h (Reconfiguration.state.inj e)
+  | .enact a₁, .enact a₂ =>
+    if h : a₁ = a₂ then .isTrue (h ▸ rfl) else .isFalse fun e ↦ h (Reconfiguration.enact.inj e)
+  | .agree l₁, .agree l₂ =>
+    if h : l₁ = l₂ then .isTrue (h ▸ rfl) else .isFalse fun e ↦ h (Reconfiguration.agree.inj e)
+  | .state _, .enact _ | .state _, .agree _ | .enact _, .state _ | .enact _, .agree _
+  | .agree _, .state _ | .agree _, .enact _ => .isFalse nofun
 
 /-- Applies an elementary reconfiguration label to a runtime configuration. -/
-def reconfigure (c : Config) : Reconfiguration → Config
+@[expose] def reconfigure (c : Config) : Reconfiguration → Config
   | .state m => ⟨c.enactedSet, insert m c.statedSet, c.agreedList⟩
   | .enact a => ⟨insert a c.enactedSet, c.statedSet, c.agreedList⟩
   | .agree A' => ⟨c.enactedSet, c.statedSet, A'⟩
@@ -769,7 +842,7 @@ structure System : Type where
   views : Views
 
 /-- Functionally updates agent `α`'s local message view to `ms`. -/
-def updateView (v : Views) (α : Agent) (ms : List Message) : Views :=
+@[expose] def updateView (v : Views) (α : Agent) (ms : List Message) : Views :=
   fun β ↦ if β = α then ms else v β
 /-- Pointwise evaluation equation for `updateView`. -/
 theorem updateView_apply (v : Views) (α β : Agent) (ms : List Message) :
@@ -782,27 +855,26 @@ theorem updateView_apply (v : Views) (α β : Agent) (ms : List Message) :
     updateView v α ms β = v β := by simp [updateView, h]
 
 /-- Removes all occurrences of message `m` from message list `l`. -/
-def removeMsg (m : Message) (l : List Message) : List Message := l.filter (· != m)
+@[expose] def removeMsg (m : Message) (l : List Message) : List Message := l.filter (· != m)
 /-- Unfolding equation for `removeMsg`. -/
 theorem removeMsg_eq (m : Message) (l : List Message) : removeMsg m l = l.filter (· != m) := rfl
 /-- Membership in `removeMsg m l` holds iff the message lies in `l` and differs from `m`. -/
 @[simp] theorem mem_removeMsg_iff {l : List Message} {x m : Message} :
     x ∈ removeMsg m l ↔ x ∈ l ∧ x ≠ m := by simp [removeMsg]
 /-- Message `m` never belongs to `removeMsg m l`. -/
-theorem not_mem_removeMsg_self (m : Message) (l : List Message) : m ∉ removeMsg m l := by
-  simp [removeMsg]
+theorem not_mem_removeMsg_self (m : Message) (l : List Message) : m ∉ removeMsg m l :=
+  fun (hm : m ∈ removeMsg m l) ↦ (mem_removeMsg_iff.mp hm).2 rfl
 
-/-- Single-step asynchronous runtime transition relation over `System`, enforcing that newly
-enacted actions have payloads contained in their actor's local view (pinning the unbound agent
-parameter `α` in Definition 5.16's `(enact)` premise `payload(a) ⊆ v(α)` to `a.actor`). -/
+/-- Single-step asynchronous runtime transition relation over `System`, matching Definition 5.16
+(`payload(a) ⊆ v(α)` on `enact`). -/
 inductive UpdateStep : System → System → Prop
   /-- Author `α = m.author` states fresh message `m ∉ v α`, updating `c` and `v α`. -/
   | state {c : Config} {v : Views} {m : Message} {α : Agent} :
       m ∉ v α → α = m.author →
       UpdateStep ⟨c, v⟩ ⟨reconfigure c (.state m), updateView v α (m :: v α)⟩
-  /-- Actor `a.actor` enacts `a` once every `m ∈ a.payload` lies in `v a.actor`. -/
-  | enact {c : Config} {v : Views} {a : Action} :
-      (∀ m ∈ a.payload, m ∈ v a.actor) →
+  /-- Enacts `a` once every `m ∈ a.payload` lies in `v α` for some agent `α`. -/
+  | enact {c : Config} {v : Views} {a : Action} (α : Agent) :
+      (∀ m ∈ a.payload, m ∈ v α) →
       UpdateStep ⟨c, v⟩ ⟨reconfigure c (.enact a), v⟩
   /-- Agents synchronously replace the configuration's agreement list with `M`. -/
   | agree {c : Config} {v : Views} (M : List Message) :
@@ -815,6 +887,13 @@ inductive UpdateStep : System → System → Prop
   | forget {c : Config} {v : Views} {m : Message} {α : Agent} :
       m ∈ v α →
       UpdateStep ⟨c, v⟩ ⟨c, updateView v α ((v α).filter (· != m))⟩
+
+/-- Actor-pinned specialization of `UpdateStep.enact` matching the Section 5.5 prose, requiring
+every `m ∈ a.payload` to lie in `a.actor`'s local view `v a.actor`. -/
+theorem UpdateStep.enactActor {c : Config} {v : Views} {a : Action}
+    (h : ∀ m ∈ a.payload, m ∈ v a.actor) :
+    UpdateStep ⟨c, v⟩ ⟨reconfigure c (.enact a), v⟩ :=
+  UpdateStep.enact a.actor h
 
 /-- Reflexive-transitive closure of `UpdateStep`, modeling finite runtime execution traces. -/
 inductive UpdateChain : System → System → Prop
@@ -873,13 +952,13 @@ theorem LiteralUpdateChain.trans {s₁ s₂ s₃ : System} (h₁₂ : LiteralUpd
   | step _ hStep ih => exact LiteralUpdateChain.step ih hStep
 
 /-- State `s` has accurate views when every message in any view is stated in `s.config`. -/
-def Accurate (s : System) : Prop := ∀ α, ∀ m ∈ s.views α, s.config.Stated m
+@[expose] def Accurate (s : System) : Prop := ∀ α, ∀ m ∈ s.views α, s.config.Stated m
 /-- Unfolding characterization of `Accurate`. -/
 theorem accurate_iff {s : System} : Accurate s ↔ ∀ α, ∀ m ∈ s.views α, s.config.Stated m :=
   Iff.rfl
 
 /-- Empty initial configuration with no enacted actions, no stated messages, and no agreements. -/
-def initialConfig : Config := ⟨∅, ∅, []⟩
+@[expose] def initialConfig : Config := ⟨∅, ∅, []⟩
 /-- Enacted-action set of `initialConfig` is empty. -/
 @[simp] theorem initialConfig_enactedSet : initialConfig.enactedSet = ∅ := rfl
 /-- Directly stated message set of `initialConfig` is empty. -/
@@ -889,16 +968,19 @@ def initialConfig : Config := ⟨∅, ∅, []⟩
 /-- Explicit record equation for `initialConfig`. -/
 theorem initialConfig_eq : initialConfig = ⟨∅, ∅, []⟩ := rfl
 /-- No action is enacted in `initialConfig`. -/
-theorem not_initialConfig_enacted (a : Action) : ¬ initialConfig.Enacted a := fun h ↦ h
+theorem not_initialConfig_enacted (a : Action) : ¬ initialConfig.Enacted a :=
+  fun (ha : a ∈ initialConfig.enactedSet) ↦ ha
 /-- No message is stated in `initialConfig`. -/
 @[simp] theorem not_initialConfig_stated (m : Message) : ¬ initialConfig.Stated m := by
-  rw [Config.stated_iff]; simp
+  rw [Config.stated_iff]
+  exact not_or.mpr ⟨Set.notMem_empty m, fun ⟨_, ha, _⟩ ↦ ha⟩
 /-- No message is agreed in `initialConfig`. -/
 @[simp] theorem not_initialConfig_agreed (m : Message) : ¬ initialConfig.Agreed m := by
-  rw [Config.agreed_iff]; simp
+  rw [Config.agreed_iff]
+  exact List.not_mem_nil (a := m)
 
 /-- Empty initial runtime state pairing `initialConfig` with empty message views for all agents. -/
-def initialSystem : System := ⟨initialConfig, fun _ ↦ []⟩
+@[expose] def initialSystem : System := ⟨initialConfig, fun _ ↦ []⟩
 /-- Configuration component of `initialSystem` is `initialConfig`. -/
 @[simp] theorem initialSystem_config : initialSystem.config = initialConfig := rfl
 /-- Local message views of `initialSystem` are empty for every agent. -/

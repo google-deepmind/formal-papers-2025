@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jagna Wiśniewska, "Two-boost problem for the
-   Newtonian potential at the infinity" ("The two-boost problem and the boundedness of Reeb
-   chords"), arXiv:2512.13373, https://arxiv.org/abs/2512.13373. Original paper copyright (c) 2026
-   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Jagna Wiśniewska, "Two-boost problem for
+   the Newtonian potential at the infinity", arXiv:2512.13373v2,
+   https://arxiv.org/abs/2512.13373. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Compactly Supported Hamiltonian Perturbations (`arXiv:2512.13373`, Section 2.2)
+# Compactly Supported Hamiltonian Perturbations (`arXiv:2512.13373v2`, Section 2.2)
 
 This module constructs the smooth cutoff function `χ : ℝ → [0, 1]` satisfying `χ(x) = 1` for
 `x ≤ 0`, `χ(x) = 0` for `x ≥ 1`, and `-2 ≤ χ'(x) ≤ 0`, together with the spatial cutoff `χ₀`,
@@ -68,6 +68,7 @@ open scoped InnerProductSpace ContDiff ENNReal Interval
 /-! ### Smooth Monotone Cutoff `χ : ℝ → [0, 1]` (`DefChi`, `main2.tex:284-290`) -/
 
 /-- Smooth non-negative bump kernel supported in `[0, 1]` and equal to `1` on `[1/4, 3/4]`. -/
+@[nolint defsWithUnderscore]
 def bumpKernel (t : ℝ) : ℝ :=
   Real.smoothTransition (4 * t) * Real.smoothTransition (4 * (1 - t))
 
@@ -120,6 +121,7 @@ theorem contDiff_bumpKernel {n : ℕ∞} : ContDiff ℝ n bumpKernel := by
   exact (h1.mul h2).of_le (WithTop.coe_le_coe.mpr le_top)
 
 /-- Total integral `∫₀¹ bumpKernel(t) dt`, bounded between `1/2` and `1`. -/
+@[nolint defsWithUnderscore]
 def bumpMass : ℝ :=
   ∫ t in (0 : ℝ)..1, bumpKernel t
 
@@ -167,6 +169,7 @@ theorem bumpMass_pos : 0 < bumpMass := by
 
 /-- Smooth non-increasing cutoff function `χ : ℝ → [0, 1]` satisfying `χ(x) = 1` for `x ≤ 0`,
 `χ(x) = 0` for `x ≥ 1`, and `-2 ≤ χ'(x) ≤ 0`. -/
+@[nolint defsWithUnderscore]
 def stdCutoff (x : ℝ) : ℝ :=
   1 - bumpMass⁻¹ * ∫ t in (0 : ℝ)..x, bumpKernel t
 
@@ -267,6 +270,7 @@ theorem neg_two_le_deriv_stdCutoff (x : ℝ) : -2 ≤ deriv stdCutoff x := by
 
 /-- Spatial cutoff `χ₀(q) = χ((‖q‖ - R₁) / (R₂ - R₁))` supported in `B(R₂)` and equal to `1` on
 `B(R₁)`. -/
+@[nolint defsWithUnderscore]
 def cutoffChi0 (R₁ R₂ : ℝ) (q : Plane) : ℝ :=
   stdCutoff ((‖q‖ - R₁) / (R₂ - R₁))
 
@@ -392,6 +396,7 @@ theorem angDeriv_cutoffChi0 {R₁ R₂ : ℝ} (hR₁ : 0 < R₁) {q : Plane} (hq
   simp [RabinowitzFloer.inner_self_planarRotVec]
 
 /-- Energy cutoff `χ₁(q, p) = χ(H₀(q, p) - sup V - c)`. -/
+@[nolint defsWithUnderscore]
 def cutoffChi1 (V : Plane → ℝ) (c : ℝ) (x : PhaseSpace) : ℝ :=
   stdCutoff (RabinowitzFloer.planarCoriolisHam x - sSup (Set.range V) - c)
 
@@ -436,6 +441,7 @@ theorem cutoffChi1_le_one (V : Plane → ℝ) (c : ℝ) (x : PhaseSpace) : cutof
   exact stdCutoff_le_one _
 
 /-- The truncated potential `χ₀(q) χ₁(q, p) V(q)`. -/
+@[nolint defsWithUnderscore]
 def perturbedPotential (V : Plane → ℝ) (R₁ R₂ c : ℝ) (x : PhaseSpace) : ℝ :=
   cutoffChi0 R₁ R₂ x.1 * cutoffChi1 V c x * V x.1
 
@@ -445,6 +451,7 @@ theorem perturbedPotential_def (V : Plane → ℝ) (R₁ R₂ c : ℝ) (x : Phas
   rw [perturbedPotential]
 
 /-- The truncated Hamiltonian `H₁ = H₀ - χ₀ χ₁ V`. -/
+@[nolint defsWithUnderscore]
 def perturbedHam (V : Plane → ℝ) (R₁ R₂ c : ℝ) (x : PhaseSpace) : ℝ :=
   RabinowitzFloer.planarCoriolisHam x - perturbedPotential V R₁ R₂ c x
 

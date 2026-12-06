@@ -61,8 +61,8 @@ Section 3), proved under standard Lean axioms:
 ## Source correspondence
 
 Anchored to `MCDA-articleMOPBnB_FINAL.tex` (`arXiv:2506.04554v1`):
-Section 3 Eq. `\label{eq_sample_deterministic}`, Theorem 1,
-Theorem 2, and Appendix Assumption 1.
+Section 3 (deterministic sample-size rule, line 631), Theorem 1 (lines 645--651),
+Theorem 2 (lines 700--706), and Appendix Assumption 1 (lines 1228--1229).
 
 ## Formalization Notes
 
@@ -86,6 +86,7 @@ open scoped ENNReal NNReal
 /-! ### Pareto-dominance closure and concrete domain sufficient conditions -/
 
 /-- Feasible Pareto-dominance downward closure $\{y \in S : \exists x \in A,\, f(y) \le f(x)\}$. -/
+@[nolint defsWithUnderscore]
 def paretoDomClosure {X : Type*} {m : ℕ} (S : Set X) (f : X → Fin m → ℝ) (A : Set X) : Set X :=
   {y ∈ S | ∃ x ∈ A, f y ≤ f x}
 
@@ -101,6 +102,7 @@ theorem subset_paretoDomClosure {X : Type*} {m : ℕ} {S A : Set X} (f : X → F
     (hAS : A ⊆ S) : A ⊆ paretoDomClosure S f A := fun x hx ↦ ⟨hAS hx, x, hx, le_rfl⟩
 
 /-- `A` is downward closed under Pareto dominance on `S` (`x ∈ A`, `y ∈ S`, `f y ≤ f x → y ∈ A`). -/
+@[nolint defsWithUnderscore]
 def IsDominanceClosedOn {X : Type*} {m : ℕ} (S : Set X) (f : X → Fin m → ℝ) (A : Set X) : Prop :=
   ∀ x ∈ A, ∀ y ∈ S, f y ≤ f x → y ∈ A
 
@@ -322,7 +324,8 @@ theorem measureReal_exists_sample_mem_highQualitySet_ge {n₁ n₂ m : ℕ} {Ω 
 /-! ### Deterministic finite-time performance (`MOPBnB(wr)` and `MOPBnB(so)`) -/
 
 /-- Non-dominated sample subset $\mathcal{S}_k = \mathcal{A}(f(x_j))$ of `pts : κ → X`. -/
-@[expose] noncomputable def detStepNonDomSet {X κ : Type*} [Fintype κ] {m : ℕ}
+@[expose, nolint defsWithUnderscore]
+noncomputable def detStepNonDomSet {X κ : Type*} [Fintype κ] {m : ℕ}
     (f : X → Fin m → ℝ) (pts : κ → X) : Finset X := by
   classical exact nonDominatedSamples (Finset.univ.image pts) f
 
@@ -558,7 +561,8 @@ theorem isCommonVarNormalNoise_of_stdGaussian {X ι Ω : Type*} {m : ℕ} [Measu
 
 /-- Two-stage sample-mean objective estimator $\hat{f}_\ell(x_j)$ at iteration `t` (`k = t + 1`)
 of `MOPBnB(wr)` built from `twoStageSampleMean` and `twoStageCriticalConst`. -/
-@[expose] noncomputable def wrTwoStageEstimatedObj {X κ : Type*} [Fintype κ] {m : ℕ}
+@[expose, nolint defsWithUnderscore]
+noncomputable def wrTwoStageEstimatedObj {X κ : Type*} [Fintype κ] {m : ℕ}
     (r₀ B t : ℕ) (α Δ : ℝ) (a_fn : X → ℝ) (pts : κ → X) (obs : Fin m → κ → ℕ → ℝ)
     (j : κ) (ℓ : Fin m) : ℝ :=
   twoStageSampleMean r₀ (twoStageCriticalConst (Fintype.card κ) r₀ (alphaSchedule α B (t + 1)))
@@ -577,7 +581,8 @@ theorem wrTwoStageEstimatedObj_def {X κ : Type*} [Fintype κ] {m : ℕ}
         Δ (fun i ↦ a_fn (pts i)) (obs ℓ) j := by rfl
 
 /-- Estimated non-dominated sample set $\mathcal{S}_{t+1} = \mathcal{A}(\hat{f}(x_j))$. -/
-@[expose] noncomputable def wrTwoStageStepNonDomSet {X κ : Type*} [Fintype κ] {m : ℕ}
+@[expose, nolint defsWithUnderscore]
+noncomputable def wrTwoStageStepNonDomSet {X κ : Type*} [Fintype κ] {m : ℕ}
     (r₀ B t : ℕ) (α Δ : ℝ) (a_fn : X → ℝ) (pts : κ → X) (obs : Fin m → κ → ℕ → ℝ) : Finset X := by
   classical exact (nonDominatedSamples (Finset.univ : Finset κ)
     (wrTwoStageEstimatedObj r₀ B t α Δ a_fn pts obs)).image pts

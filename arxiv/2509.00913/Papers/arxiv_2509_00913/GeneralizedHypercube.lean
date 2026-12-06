@@ -24,10 +24,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # The Generalized Hypercube Superfamily $G_a^m$: Spectrum, Condition Number, and Quantum Advantage
 
-This module formalizes Section V (`\label{sec:graph_superfamily}`), Figure 5 (`gHCG.png`),
-Remarks 1–2 (`\label{rem:ghcg1}`, `\label{rem:ghcg2}`), Claims 1–2, and the complete-graph
-graduation comparison from Table III (`\label{tab:yaya2}`) of Shetty et al., *"Do quantum linear
-solvers offer advantage for networks-based system of linear equations?"* (`arXiv:2509.00913v1`).
+This module formalizes Section V, Figure 5 (`gHCG.png`), Remarks 1–2, Claims 1–2, and the
+complete-graph graduation comparison from Table III of Shetty et al., *"Do quantum linear solvers
+offer advantage for networks-based system of linear equations?"* (`arXiv:2509.00913v1`).
 
 We define $G_a^m$ directly on `SimpleGraph.uniformHammingGraph m a` and prove its exact Laplacian
 spectrum $\{k a \mid 0 \le k \le m\}$ via commuting coordinate-averaging and orthogonal projection
@@ -41,8 +40,8 @@ axioms.
   `Papers.arxiv_2509_00913.systemSize_lapMatrix_generalizedHypercube`,
   `Papers.arxiv_2509_00913.isRegularOfDegree_generalizedHypercube`,
   `Papers.arxiv_2509_00913.matrixSparsity_lapMatrix_generalizedHypercube`,
-  `Papers.arxiv_2509_00913.generalizedHypercube_one_iso_top`,
-  `Papers.arxiv_2509_00913.generalizedHypercube_two_iso_hypercube`,
+  `Papers.arxiv_2509_00913.generalizedHypercubeOneIsoTop`,
+  `Papers.arxiv_2509_00913.generalizedHypercubeTwoIsoHypercube`,
   `Papers.arxiv_2509_00913.generalizedHypercube_four_seven_matrixSparsity`:
   definition, regularity, system size $a^m$, Laplacian sparsity $am - m + 1$, complete/hypercube
   identifications, and Figure 5 cell `(4, 7)` verification.
@@ -72,7 +71,7 @@ axioms.
 * Section V, Figure 5 (`gHCG.png`), Remarks 1–2, Claim 1, Claim 2, and Table III.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00913
 
@@ -82,6 +81,7 @@ section GeneralizedHypercubeGraph
 
 /-- The generalized hypercube $G_a^m$ on vertex set `Fin m → Fin a` (`a^m` vertices), where two
 tuples are adjacent if and only if their Hamming distance is `1`. -/
+@[expose, nolint defsWithUnderscore]
 def generalizedHypercube (a m : ℕ) : SimpleGraph (Fin m → Fin a) :=
   SimpleGraph.uniformHammingGraph m a
 
@@ -97,6 +97,7 @@ theorem generalizedHypercube_eq_uniformHammingGraph (a m : ℕ) :
     generalizedHypercube a m = SimpleGraph.uniformHammingGraph m a := rfl
 
 /-- Decidable adjacency instance for `generalizedHypercube a m`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelGeneralizedHypercubeAdj (a m : ℕ) :
     DecidableRel (generalizedHypercube a m).Adj :=
   SimpleGraph.instDecidableRelUniformHammingGraphAdj m a
@@ -175,15 +176,15 @@ theorem matrixSparsity_lapMatrix_generalizedHypercube {a m : ℕ} (ha : 2 ≤ a)
   exact matrixSparsity_eq_of_const ((generalizedHypercube a m).lapMatrix ℝ)
     (rowNonzeros_lapMatrix_generalizedHypercube ha hm)
 
-/-- Remark 1 (`\label{rem:ghcg1}`): $G_a^1$ is isomorphic to the complete graph $K_a$
+/-- Remark 1: $G_a^1$ is isomorphic to the complete graph $K_a$
 (`⊤ : SimpleGraph (Fin a)`). -/
-def generalizedHypercube_one_iso_top (a : ℕ) :
+@[expose, nolint defsWithUnderscore] def generalizedHypercubeOneIsoTop (a : ℕ) :
     generalizedHypercube a 1 ≃g (⊤ : SimpleGraph (Fin a)) :=
   SimpleGraph.hammingGraphUniqueIsoTop (Fin 1) (Fin a)
 
-/-- Remark 2 (`\label{rem:ghcg2}`): $G_2^m$ is isomorphic to the binary hypercube graph $Q_m$
+/-- Remark 2: $G_2^m$ is isomorphic to the binary hypercube graph $Q_m$
 (`SimpleGraph.hypercubeGraph m`). -/
-def generalizedHypercube_two_iso_hypercube (m : ℕ) :
+@[expose, nolint defsWithUnderscore] def generalizedHypercubeTwoIsoHypercube (m : ℕ) :
     generalizedHypercube 2 m ≃g SimpleGraph.hypercubeGraph m :=
   SimpleGraph.uniformHammingGraphTwoIsoHypercubeGraph m
 
@@ -208,6 +209,7 @@ section LaplacianSpectrum
 
 /-- Coordinate-averaging linear operator on `(Fin m → Fin a) → ℝ` along coordinate `r : Fin m`:
 $(A_r f)(x) = a^{-1} \sum_{c \in \mathrm{Fin}\,a} f(x[r \mapsto c])$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def coordAvgOp (a m : ℕ) (r : Fin m) :
     ((Fin m → Fin a) → ℝ) →ₗ[ℝ] ((Fin m → Fin a) → ℝ) where
   toFun f x := (a : ℝ)⁻¹ * ∑ c : Fin a, f (Function.update x r c)
@@ -224,6 +226,7 @@ theorem coordAvgOp_apply (a m : ℕ) (r : Fin m) (f : (Fin m → Fin a) → ℝ)
     coordAvgOp a m r f x = (a : ℝ)⁻¹ * ∑ c : Fin a, f (Function.update x r c) := rfl
 
 /-- Complementary orthogonal coordinate-projection operator $P_r = I - A_r$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def coordProjOp (a m : ℕ) (r : Fin m) :
     ((Fin m → Fin a) → ℝ) →ₗ[ℝ] ((Fin m → Fin a) → ℝ) :=
   1 - coordAvgOp a m r
@@ -338,7 +341,7 @@ theorem toLin'_lapMatrix_generalizedHypercube {a m : ℕ} (ha : 1 ≤ a) :
 /-- Commuting product projector $P_S = \left(\prod_{r \in S} P_r\right)
 \left(\prod_{r \notin S} A_r\right)$ indexed by a coordinate subset $S \subseteq \mathrm{Fin}\,m$.
 -/
-noncomputable def subsetProj (a m : ℕ) (S : Finset (Fin m)) :
+@[expose, nolint defsWithUnderscore] noncomputable def subsetProj (a m : ℕ) (S : Finset (Fin m)) :
     ((Fin m → Fin a) → ℝ) →ₗ[ℝ] ((Fin m → Fin a) → ℝ) :=
   S.noncommProd (coordProjOp a m) (fun r _ s _ _ ↦ commute_coordProjOp a m r s) *
     Sᶜ.noncommProd (coordAvgOp a m) (fun r _ s _ _ ↦ commute_coordAvgOp a m r s)
@@ -503,7 +506,7 @@ theorem toLin'_lapMatrix_mul_subsetProj {a m : ℕ} (ha : 1 ≤ a) (S : Finset (
 /-- Explicit eigenvector of `(generalizedHypercube a m).lapMatrix ℝ` for eigenvalue `k * a`
 (`k ≤ m`, `2 ≤ a`): `+1` on coordinate `0`, `-1` on coordinate `1`, and `0` elsewhere on the first
 `k` coordinates, and `1` on the remaining coordinates. -/
-def testEigvec (a m k : ℕ) (x : Fin m → Fin a) : ℝ :=
+@[expose, nolint defsWithUnderscore] def testEigvec (a m k : ℕ) (x : Fin m → Fin a) : ℝ :=
   ∏ r : Fin m,
     if r.val < k then
       (if (x r).val = 0 then 1 else if (x r).val = 1 then -1 else 0)
@@ -995,7 +998,7 @@ theorem generalizedHypercube_row_hasHhlAdvantage {m : ℕ} (hm : 2 ≤ m) :
     _ = c * ((b : ℝ) / (Real.log (b : ℝ)) ^ 2) := halg
     _ ≤ hhlRuntimeRatio ((b : ℝ) ^ m) ((b : ℝ) * m - m + 1) (m : ℝ) := hratio_ge
 
-/-- **Row $m = 1$ exception** ($K_a$, `\label{rem:ghcg1}`, Table `\label{tab:yaya2}`): for all
+/-- **Row $m = 1$ exception** ($K_a$, Remark 1, Table III): for all
 `a : ℕ`, the HHL runtime ratio satisfies `hhlRuntimeRatio a a 1 < 1`. -/
 theorem generalizedHypercube_row_one_hhlRuntimeRatio_lt_one (a : ℕ) :
     hhlRuntimeRatio (a : ℝ) (a : ℝ) 1 < 1 := by
@@ -1051,9 +1054,9 @@ theorem generalizedHypercube_row_one_hasNoHhlAdvantage :
     Real.one_le_rpow (by exact_mod_cast (by omega : 1 ≤ a + 2)) hδ.le
   exact hlt1.trans_le h1le
 
-/-- **Graduation under CKS(1) / AQC(1)** (Table `\label{tab:yaya2}`): for the complete-graph row
-`m = 1`, `cksOneRuntimeRatio` on `(generalizedHypercube (a + 2) 1).lapMatrix ℝ` diverges to
-`atTop` as `a → ∞`. -/
+/-- **Graduation under CKS(1) / AQC(1)** (Table III): for the complete-graph row `m = 1`,
+`cksOneRuntimeRatio` on `(generalizedHypercube (a + 2) 1).lapMatrix ℝ` diverges to `atTop` as
+`a → ∞`. -/
 theorem generalizedHypercube_row_one_cksOneRuntimeRatio_tendsto :
     let L := fun a : ℕ ↦ (generalizedHypercube (a + 2) 1).lapMatrix ℝ
     Filter.Tendsto
@@ -1119,9 +1122,9 @@ theorem generalizedHypercube_row_one_cksOneRuntimeRatio_tendsto :
           (Real.log (Real.log (b : ℝ)) / Real.log (Real.log (b : ℝ) * (b : ℝ))) :=
         mul_le_mul_of_nonneg_left hratio (div_nonneg hb_pos.le hlog_pos.le)
 
-/-- **Graduation under Dream QLS** (Table `\label{tab:yaya2}`): for the complete-graph row
-`m = 1`, `dreamQlsRuntimeRatio` on `(generalizedHypercube (a + 2) 1).lapMatrix ℝ` diverges to
-`atTop` as `a → ∞`. -/
+/-- **Graduation under Dream QLS** (Table III): for the complete-graph row `m = 1`,
+`dreamQlsRuntimeRatio` on `(generalizedHypercube (a + 2) 1).lapMatrix ℝ` diverges to `atTop` as
+`a → ∞`. -/
 theorem generalizedHypercube_row_one_dreamQlsRuntimeRatio_tendsto :
     let L := fun a : ℕ ↦ (generalizedHypercube (a + 2) 1).lapMatrix ℝ
     Filter.Tendsto

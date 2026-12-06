@@ -20,11 +20,11 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 /-!
 # Rao-Blackwell Theorems for E-Statistics
 
-This module formalizes Section 2 of `arXiv:2512.16759`, establishing the general Rao-Blackwell
-theory for e-variables, e-processes, compound e-variables, and asymptotic e-variables across
+This module formalizes Section 2 and Appendix A of `arXiv:2512.16759v2`, establishing the general
+Rao-Blackwell theory for e-variables, e-processes, compound e-variables, and asymptotic e-stats
 arbitrary (possibly undominated) statistical models:
 
-- **E-variables and concave utility improvement (`thm:rb-evals`, `main.tex:133-139`)**:
+- **E-variables and concave utility improvement (`thm:rb-evals`, `main.tex:90-97, 105`)**:
   preservation of null validity (`isNullEVariable_universalCondExp_of_sigmaField`,
   `isNullEVariable_universalCondExp`) and expected concave utility improvement
   (`erealExpectation_extendConcaveUtility_le_universalCondExp_of_sigmaField`,
@@ -82,7 +82,8 @@ arbitrary (possibly undominated) statistical models:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2512.16759`), Section 2 (`101-366`).
+From `main.tex` (`arXiv:2512.16759v2`), Section 2 (`main.tex:76-175`) and Appendix A
+(`main.tex:256-333`).
 
 ## Formalization Notes
 
@@ -110,7 +111,7 @@ private lemma measurable_eRatio_pair {Ω : Type*} {mΩ : MeasurableSpace Ω} {E 
 section TheoremRBEVals
 
 /-- Conditioning a null e-variable on a sufficient `σ`-field preserves null validity
-(`main.tex:113-117`, `thm:rb-evals`). -/
+(`main.tex:90-96`, `thm:rb-evals`). -/
 theorem isNullEVariable_universalCondExp_of_sigmaField {Θ Ω : Type*}
     {m : MeasurableSpace Ω} [mΩ : MeasurableSpace Ω] {P : Θ → Measure Ω} {A Θ₀ : Set Θ}
     (hS : IsSufficientSigmaField P A m) (hΘ₀ : Θ₀ ⊆ A)
@@ -128,7 +129,7 @@ theorem isNullEVariable_universalCondExp_of_sigmaField {Θ Ω : Type*}
   exact (hE.isExtendedEVariable hθ).lintegral_le_one
 
 /-- Rao-Blackwell concave utility improvement over a sufficient `σ`-field for any nonnegative
-measurable random variable when both expectations are well-defined (`main.tex:113-136`,
+measurable random variable when both expectations are well-defined (`main.tex:90-97`,
 `thm:rb-evals`). -/
 theorem erealExpectation_extendConcaveUtility_le_universalCondExp_of_sigmaField
     {Θ Ω : Type*} {m : MeasurableSpace Ω} [mΩ : MeasurableSpace Ω] {P : Θ → Measure Ω}
@@ -153,7 +154,7 @@ theorem erealExpectation_extendConcaveUtility_le_universalCondExp_of_sigmaField
   exact hj.trans_eq (erealExpectation_congr_ae hce_eq)
 
 /-- Conditioning a null e-variable on a sufficient statistic preserves null validity
-(`main.tex:115-116`, `thm:rb-evals`). -/
+(`main.tex:90-96`, `thm:rb-evals`). -/
 theorem isNullEVariable_universalCondExp {Θ Ω 𝒮 : Type*} [mΩ : MeasurableSpace Ω]
     [MeasurableSpace 𝒮] {P : Θ → Measure Ω} {A Θ₀ : Set Θ} {S : Ω → 𝒮}
     (hS : IsSufficientStatistic P A S) (hΘ₀ : Θ₀ ⊆ A)
@@ -163,7 +164,7 @@ theorem isNullEVariable_universalCondExp {Θ Ω 𝒮 : Type*} [mΩ : MeasurableS
   isNullEVariable_universalCondExp_of_sigmaField hS.sufficientSigmaField hΘ₀ hfin hE hE_meas
 
 /-- Rao-Blackwell concave utility improvement over a sufficient statistic for any nonnegative
-measurable random variable when both expectations are well-defined (`main.tex:116-136`,
+measurable random variable when both expectations are well-defined (`main.tex:90-97`,
 `thm:rb-evals`). -/
 theorem erealExpectation_extendConcaveUtility_le_universalCondExp {Θ Ω 𝒮 : Type*}
     [mΩ : MeasurableSpace Ω] [MeasurableSpace 𝒮] {P : Θ → Measure Ω} {A : Set Θ}
@@ -182,8 +183,7 @@ theorem erealExpectation_extendConcaveUtility_le_universalCondExp {Θ Ω 𝒮 : 
     hS.sufficientSigmaField hθ hE_meas hf hwell hwell_cond
 
 /-- When a concave utility `f` is bounded above on `(0, ∞)`, both expectations in `thm:rb-evals`
-are automatically well-defined and the Rao-Blackwell utility inequality holds
-(`main.tex:137-139`). -/
+are automatically well-defined and the Rao-Blackwell utility inequality holds (`main.tex:105`). -/
 theorem erealExpectation_extendConcaveUtility_le_universalCondExp_of_bddAbove_of_sigmaField
     {Θ Ω : Type*} {m : MeasurableSpace Ω} [mΩ : MeasurableSpace Ω] {P : Θ → Measure Ω}
     {A : Set Θ} (hS : IsSufficientSigmaField P A m) {θ : Θ} (hθ : θ ∈ A)
@@ -204,7 +204,7 @@ theorem erealExpectation_extendConcaveUtility_le_universalCondExp_of_bddAbove_of
 
 /-- Sufficient-statistic specialization of
 `erealExpectation_extendConcaveUtility_le_universalCondExp_of_bddAbove_of_sigmaField`
-(`main.tex:137-139`). -/
+(`main.tex:105`). -/
 theorem erealExpectation_extendConcaveUtility_le_universalCondExp_of_bddAbove {Θ Ω 𝒮 : Type*}
     [mΩ : MeasurableSpace Ω] [MeasurableSpace 𝒮] {P : Θ → Measure Ω} {A : Set Θ}
     {S : Ω → 𝒮} (hS : IsSufficientStatistic P A S) {θ : Θ} (hθ : θ ∈ A)
@@ -222,8 +222,7 @@ theorem erealExpectation_extendConcaveUtility_le_universalCondExp_of_bddAbove {�
     hS.sufficientSigmaField hθ hE_meas hf hC
 
 /-- When a concave utility `f` is bounded below on `(0, ∞)`, both expectations in `thm:rb-evals`
-are automatically well-defined and the Rao-Blackwell utility inequality holds
-(`main.tex:137-139`). -/
+are automatically well-defined and the Rao-Blackwell utility inequality holds (`main.tex:105`). -/
 theorem erealExpectation_extendConcaveUtility_le_universalCondExp_of_bddBelow_of_sigmaField
     {Θ Ω : Type*} {m : MeasurableSpace Ω} [mΩ : MeasurableSpace Ω] {P : Θ → Measure Ω}
     {A : Set Θ} (hS : IsSufficientSigmaField P A m) {θ : Θ} (hθ : θ ∈ A)
@@ -244,7 +243,7 @@ theorem erealExpectation_extendConcaveUtility_le_universalCondExp_of_bddBelow_of
 
 /-- Sufficient-statistic specialization of
 `erealExpectation_extendConcaveUtility_le_universalCondExp_of_bddBelow_of_sigmaField`
-(`main.tex:137-139`). -/
+(`main.tex:105`). -/
 theorem erealExpectation_extendConcaveUtility_le_universalCondExp_of_bddBelow {Θ Ω 𝒮 : Type*}
     [mΩ : MeasurableSpace Ω] [MeasurableSpace 𝒮] {P : Θ → Measure Ω} {A : Set Θ}
     {S : Ω → 𝒮} (hS : IsSufficientStatistic P A S) {θ : Θ} (hθ : θ ∈ A)
@@ -357,7 +356,7 @@ private lemma isFiniteMeasure_of_mem_effectiveNull {Θ Ω : Type*} [MeasurableSp
 
 /-- If some `Q ∈ effectiveNull P Θ₀` satisfies `klDiv (P θ) Q < ⊤`, then every measurable null
 e-variable `E` has well-defined log-utility expectation strictly below `⊤` under `P θ`
-(`main.tex:202-218`, `lem:log-utility-defined`). -/
+(`main.tex:137-140, 536-548`, `lem:log-utility-defined`). -/
 theorem hasWellDefinedExpectation_extendLogUtility_of_klDiv_lt_top {Θ Ω : Type*}
     [MeasurableSpace Ω] {P : Θ → Measure Ω} {Θ₀ : Set Θ} {Q : Measure Ω}
     (hQ : Q ∈ effectiveNull P Θ₀) (hprob : ∀ θ₀ ∈ Θ₀, IsProbabilityMeasure (P θ₀))
@@ -378,7 +377,7 @@ theorem hasWellDefinedExpectation_extendLogUtility_of_klDiv_lt_top {Θ Ω : Type
       (EReal.coe_ennreal_nonneg _)
   exact hle.trans_lt (EReal.coe_ennreal_lt_coe_ennreal_iff.mpr hpos)
 
-/-- Effective-null log-utility well-definedness (`lem:log-utility-defined`, `main.tex:202-205`):
+/-- Effective-null log-utility well-definedness (`lem:log-utility-defined`, `main.tex:137-140`):
 if `⨅ Q ∈ effectiveNull P Θ₀, klDiv (P θ) Q < ⊤`, then `E_θ[log E]` is well-defined and
 strictly less than `⊤` for every null e-variable `E` for `Θ₀`. -/
 theorem hasWellDefinedExpectation_extendLogUtility_of_inf_klDiv_lt_top {Θ Ω : Type*}
@@ -407,7 +406,7 @@ theorem hasWellDefinedExpectation_extendLogUtility_of_inf_klDiv_lt_top {Θ Ω : 
     (hE.isExtendedEVariable hθ₀).measurable
 
 /-- For any sufficient `σ`-field `m` and measurable `E : Ω → [0, ∞]`, `E_θ[E / G] ≤ 1` for every
-`θ ∈ A` (`main.tex:238, 263`, `thm:rb-log-util-general`). -/
+`θ ∈ A` (`main.tex:163-165, 569`, `thm:rb-log-util-general`). -/
 theorem lintegral_eRatio_universalCondExp_le_one_of_sigmaField {Θ Ω : Type*}
     {m : MeasurableSpace Ω} [mΩ : MeasurableSpace Ω] {P : Θ → Measure Ω} {A : Set Θ}
     (hS : IsSufficientSigmaField P A m) {θ : Θ} (hθ : θ ∈ A)
@@ -417,7 +416,7 @@ theorem lintegral_eRatio_universalCondExp_le_one_of_sigmaField {Θ Ω : Type*}
     (ae_iff.mpr (universalCondExp_ae_eq hS hE hθ))).2
 
 /-- Sufficient-statistic specialization of `lintegral_eRatio_universalCondExp_le_one_of_sigmaField`
-(`main.tex:238, 263`, `thm:rb-log-util-general`). -/
+(`main.tex:163-165, 569`, `thm:rb-log-util-general`). -/
 theorem lintegral_eRatio_universalCondExp_le_one {Θ Ω 𝒮 : Type*} [mΩ : MeasurableSpace Ω]
     [MeasurableSpace 𝒮] {P : Θ → Measure Ω} {A : Set Θ} {S : Ω → 𝒮}
     (hS : IsSufficientStatistic P A S) {θ : Θ} (hθ : θ ∈ A)
@@ -426,7 +425,7 @@ theorem lintegral_eRatio_universalCondExp_le_one {Θ Ω 𝒮 : Type*} [mΩ : Mea
   lintegral_eRatio_universalCondExp_le_one_of_sigmaField hS.sufficientSigmaField hθ hE
 
 /-- General log-utility Rao-Blackwell improvement over a sufficient `σ`-field:
-`E_θ[log(E / G)]` is well-defined and `≤ 0` for every `θ ∈ A` (`main.tex:236-263`,
+`E_θ[log(E / G)]` is well-defined and `≤ 0` for every `θ ∈ A` (`main.tex:163-165, 549-570`,
 `thm:rb-log-util-general`). -/
 theorem erealExpectation_extendLogUtility_eRatio_le_zero_of_sigmaField {Θ Ω : Type*}
     {m : MeasurableSpace Ω} [mΩ : MeasurableSpace Ω] {P : Θ → Measure Ω} {A : Set Θ}
@@ -441,7 +440,7 @@ theorem erealExpectation_extendLogUtility_eRatio_le_zero_of_sigmaField {Θ Ω : 
     (lintegral_eRatio_universalCondExp_le_one_of_sigmaField hS hθ hE)
 
 /-- General log-utility Rao-Blackwell improvement (`thm:rb-log-util-general`,
-`main.tex:236-263`): for any sufficient statistic `S` for `A` and any measurable
+`main.tex:163-165, 549-570`): for any sufficient statistic `S` for `A` and any measurable
 `E : Ω → [0, ∞]`, `E_θ[log(E / G)]` is well-defined and `≤ 0` for every `θ ∈ A`. -/
 theorem erealExpectation_extendLogUtility_eRatio_le_zero {Θ Ω 𝒮 : Type*}
     [mΩ : MeasurableSpace Ω] [MeasurableSpace 𝒮] {P : Θ → Measure Ω} {A : Set Θ}
@@ -462,7 +461,8 @@ end LogUtility
 section EProcesses
 
 /-- Coordinatewise universal conditional expectation `G_t = E_A[E_t | 𝒮_t]` of an `ℱ`-adapted
-process `E` with respect to a sufficient filtration `𝒮` (`main.tex:284`). -/
+process `E` with respect to a sufficient filtration `𝒮` (`main.tex:303-306`). -/
+@[nolint defsWithUnderscore]
 noncomputable def universalCondExpFiltration {Θ Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Θ → Measure[mΩ] Ω} {A : Set Θ} {ℱ 𝒮 : Filtration ℕ mΩ}
     (hS : IsSufficientFiltration P A ℱ 𝒮) (E : ℕ → Ω → ℝ≥0∞)
@@ -554,7 +554,7 @@ theorem measurable_stoppedExtendedValue {Ω : Type*} {mΩ : MeasurableSpace Ω}
       ((hE t hs).inter (hτ.measurableSet_eq t))
 
 /-- Optional-stopping commutation with universal conditional expectations for a sufficient
-filtration (`main.tex:288-291`): `G_τ = E_θ[E_τ | 𝒮_τ]` `P_θ`-a.s. for every `𝒮`-stopping
+filtration (`main.tex:309-312`): `G_τ = E_θ[E_τ | 𝒮_τ]` `P_θ`-a.s. for every `𝒮`-stopping
 time `τ` and `θ ∈ A`. -/
 theorem stoppedExtendedValue_universalCondExp_ae_eq {Θ Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Θ → Measure[mΩ] Ω} {A : Set Θ} {ℱ 𝒮 : Filtration ℕ mΩ}
@@ -616,7 +616,7 @@ theorem stoppedExtendedValue_universalCondExp_ae_eq {Θ Ω : Type*} {mΩ : Measu
     setLIntegral_trim (ℱ.le t) (hE t) hst_Ft]
 
 /-- Conditioning an `ℱ`-adapted null e-process on a sufficient sub-filtration `𝒮` yields an
-`𝒮`-adapted null e-process (`thm:rb-eproc`, `main.tex:284-292`). -/
+`𝒮`-adapted null e-process (`cor:sup-rb-e-proc`, `main.tex:304-313`). -/
 theorem isNullEProcess_universalCondExpFiltration {Θ Ω : Type*} [mΩ : MeasurableSpace Ω]
     {P : Θ → Measure Ω} {A Θ₀ : Set Θ} {ℱ 𝒮 : Filtration ℕ mΩ}
     (hS : IsSufficientFiltration P A ℱ 𝒮) (hΘ₀ : Θ₀ ⊆ A)
@@ -642,7 +642,8 @@ theorem isNullEProcess_universalCondExpFiltration {Θ Ω : Type*} [mΩ : Measura
   exact ((hE.isExtendedEProcess hθ).isExtendedEVariable hτ_F).lintegral_le_one
 
 /-- Stopped concave utility improvement `E_θ[f(E_τ)] ≤ E_θ[f(G_τ)]` for every `𝒮`-stopping time
-`τ` and `θ ∈ A` when both expectations are well-defined (`thm:rb-eproc`, `main.tex:285-296`). -/
+`τ` and `θ ∈ A` when both expectations are well-defined
+(`cor:sup-rb-e-proc`, `main.tex:306, 314-317`). -/
 theorem erealExpectation_extendConcaveUtility_stoppedExtendedValue_le {Θ Ω : Type*}
     [mΩ : MeasurableSpace Ω] {P : Θ → Measure Ω} {A : Set Θ} {ℱ 𝒮 : Filtration ℕ mΩ}
     (hS : IsSufficientFiltration P A ℱ 𝒮) {E : ℕ → Ω → ℝ≥0∞}
@@ -674,7 +675,7 @@ theorem erealExpectation_extendConcaveUtility_stoppedExtendedValue_le {Θ Ω : T
     hτ.measurableSpace_le hEτ_meas hf hwell hwell_ce
   exact hj.trans_eq (erealExpectation_congr_ae hce_eq)
 
-/-- Stopped log-ratio bound for e-processes (`thm:rb-eproc`, `main.tex:285-297`):
+/-- Stopped log-ratio bound for e-processes (`cor:sup-rb-e-proc`, `main.tex:306, 318`):
 `E_θ[log(E_τ / G_τ)]` is well-defined and `≤ 0` for every `𝒮`-stopping time `τ` and `θ ∈ A`. -/
 theorem erealExpectation_extendLogUtility_eRatio_stoppedExtendedValue_le_zero {Θ Ω : Type*}
     [mΩ : MeasurableSpace Ω] {P : Θ → Measure Ω} {A : Set Θ} {ℱ 𝒮 : Filtration ℕ mΩ}
@@ -877,7 +878,7 @@ private lemma halmosSavage_countable_mixture {Θ Ω : Type*} {mΩ : MeasurableSp
     exact measure_mono_null hsub (measure_union_null hP_inter hP_compl)
   exact measure_mono_null hst hPt0
 
-/-- **Neyman factorization criterion for sufficiency** (`main.tex:304-308`): if `{P_θ}_{θ ∈ A}`
+/-- **Neyman factorization criterion for sufficiency** (`main.tex:323-328`): if `{P_θ}_{θ ∈ A}`
 is dominated by a `σ`-finite measure `ν` with densities `h(ω) g_θ(ω)` where `h` is
 `mΩ`-measurable and each `g_θ` is `m`-measurable (`m ≤ mΩ`), then `m` is sufficient for `A`. -/
 theorem isSufficientSigmaField_of_factorization {Θ Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -970,7 +971,8 @@ theorem isSufficientSigmaField_of_factorization {Θ Ω : Type*} {mΩ : Measurabl
   · exact ⟨fun _ ↦ 0, measurable_const, fun θ hθ ↦ absurd ⟨θ, hθ⟩ hA⟩
 
 /-- Generated sub-filtration `𝒮_t = ⨆ i ≤ t, σ(S_i)` associated with a sequence of
-`ℱ_t`-measurable statistics `S_t : Ω → 𝒮_t` (`main.tex:301-308`). -/
+`ℱ_t`-measurable statistics `S_t : Ω → 𝒮_t` (`main.tex:320-328`). -/
+@[nolint defsWithUnderscore]
 def statFiltration {Ω : Type*} {mΩ : MeasurableSpace Ω} (ℱ : Filtration ℕ mΩ)
     {𝒮 : ℕ → Type*} [∀ t : ℕ, MeasurableSpace (𝒮 t)] (S : ∀ t : ℕ, Ω → 𝒮 t)
     (hS : ∀ t : ℕ, Measurable[ℱ t] (S t)) : Filtration ℕ mΩ where
@@ -993,7 +995,7 @@ lemma statFiltration_apply {Ω : Type*} {mΩ : MeasurableSpace Ω} (ℱ : Filtra
     statFiltration ℱ S hS t = ⨆ i ≤ t, MeasurableSpace.comap (S i) inferInstance := by
   unfold statFiltration; rfl
 
-/-- **Locally dominated sufficiency criterion** (`main.tex:304-308`): if `{P_θ|_{ℱ_t}}_{θ ∈ A}`
+/-- **Locally dominated sufficiency criterion** (`main.tex:323-328`): if `{P_θ|_{ℱ_t}}_{θ ∈ A}`
 is dominated by a `σ`-finite measure `ν_t` on `ℱ_t` with Neyman factorization
 `d(P_θ|_{ℱ_t})/dν_t = h_t(ω) g_t(θ; S_t(ω))`, then `𝒮_t = ⨆ i ≤ t, σ(S_i)` is a sufficient
 filtration for `A` in `(Ω, ℱ)`. -/
@@ -1028,7 +1030,7 @@ end EProcesses
 section CompoundAndAsymptotic
 
 /-- Conditioning each component `E_j` of a compound e-variable on a statistic `S_j` sufficient
-for `Θ₀^j ∪ Θ₁` yields a compound e-variable (`main.tex:340-341`, `cor:compound`). -/
+for `Θ₀^j ∪ Θ₁` yields a compound e-variable (`main.tex:269-273`, `cor:compound`). -/
 theorem isCompoundEVariable_universalCondExp {Θ Ω : Type*} [mΩ : MeasurableSpace Ω] {K : ℕ}
     {𝒮 : Fin K → Type*} [∀ j : Fin K, MeasurableSpace (𝒮 j)]
     {P : Θ → Measure Ω} {Θ₀ : Fin K → Set Θ} {Θ₁ : Set Θ}
@@ -1059,7 +1061,7 @@ theorem isCompoundEVariable_universalCondExp {Θ Ω : Type*} [mΩ : MeasurableSp
   rw [hsum_eq]
   exact hE.sum_lintegral_le hθ
 
-/-- Componentwise concave utility improvement for compound e-variables (`main.tex:345`,
+/-- Componentwise concave utility improvement for compound e-variables (`main.tex:273`,
 `cor:compound`). -/
 theorem erealExpectation_extendConcaveUtility_le_compound {Θ Ω : Type*} [mΩ : MeasurableSpace Ω]
     {K : ℕ} {𝒮 : Fin K → Type*} [∀ j : Fin K, MeasurableSpace (𝒮 j)]
@@ -1180,7 +1182,7 @@ private lemma ereal_sum_le_sum_of_no_mix {ι : Type*} (s : Finset ι) (a b : ι 
       exact EReal.toReal_le_toReal (hab i hi) (ha_bot i hi) (hb_top i hi)
 
 /-- Summed concave utility improvement over active hypotheses `{k | θ ∈ Θ₀^k ∪ Θ₁}` for
-compound e-variables (`main.tex:347`, `cor:compound`, reading `G_k`, `E_k`, and `E_θ` for the
+compound e-variables (`main.tex:274-276`, `cor:compound`, reading `G_k`, `E_k`, and `E_θ` for the
 summands in the display equation), assuming all active expectations are well-defined and neither
 side mixes `+∞` and `-∞` summands. -/
 theorem erealExpectation_sum_extendConcaveUtility_le_compound {Θ Ω : Type*}
@@ -1230,7 +1232,7 @@ theorem erealExpectation_sum_extendConcaveUtility_le_compound {Θ Ω : Type*}
     · exact .inl fun k hk ↦ h k (Finset.mem_filter.mp hk).2
     · exact .inr fun k hk ↦ h k (Finset.mem_filter.mp hk).2
 
-/-- Componentwise log-ratio bound for compound e-variables (`main.tex:349`, `cor:compound`). -/
+/-- Componentwise log-ratio bound for compound e-variables (`main.tex:277`, `cor:compound`). -/
 theorem erealExpectation_extendLogUtility_eRatio_le_zero_compound {Θ Ω : Type*}
     [mΩ : MeasurableSpace Ω] {K : ℕ} {𝒮 : Fin K → Type*} [∀ j : Fin K, MeasurableSpace (𝒮 j)]
     {P : Θ → Measure Ω} {Θ₀ : Fin K → Set Θ} {Θ₁ : Set Θ}
@@ -1286,7 +1288,7 @@ private lemma erealExpectation_trim_eq {Ω : Type*} {m₁ mΩ : MeasurableSpace 
 
 /-- Conditioning an `ℱ`-adapted asymptotic e-variable `(E_n)` on statistics `(S_n)` sufficient
 for `A` in `(P ·)|_{ℱ_n}` yields an asymptotic e-variable for `Θ₀ ⊆ A`
-(`cor:asymptotic`, `main.tex:358-366`). -/
+(`cor:sup-asymptotic`, `main.tex:292-295`). -/
 theorem isAsymptoticEVariable_universalCondExp {Θ Ω : Type*} [mΩ : MeasurableSpace Ω]
     {ℱ : Filtration ℕ mΩ} {𝒮 : ℕ → Type*} [∀ n : ℕ, MeasurableSpace (𝒮 n)]
     {P : Θ → Measure Ω} {A Θ₀ : Set Θ} {S : ∀ n : ℕ, Ω → 𝒮 n}
@@ -1309,7 +1311,7 @@ theorem isAsymptoticEVariable_universalCondExp {Θ Ω : Type*} [mΩ : Measurable
 
 /-- Uniform case: conditioning an `ℱ`-adapted uniform asymptotic e-variable `(E_n)` on
 statistics `(S_n)` sufficient for `A` in `(P ·)|_{ℱ_n}` yields a uniform asymptotic e-variable
-for `Θ₀ ⊆ A` (`cor:asymptotic`, `main.tex:358-366`). -/
+for `Θ₀ ⊆ A` (`cor:sup-asymptotic`, `main.tex:292-295`). -/
 theorem isUniformAsymptoticEVariable_universalCondExp {Θ Ω : Type*} [mΩ : MeasurableSpace Ω]
     {ℱ : Filtration ℕ mΩ} {𝒮 : ℕ → Type*} [∀ n : ℕ, MeasurableSpace (𝒮 n)]
     {P : Θ → Measure Ω} {A Θ₀ : Set Θ} {S : ∀ n : ℕ, Ω → 𝒮 n}
@@ -1334,7 +1336,7 @@ theorem isUniformAsymptoticEVariable_universalCondExp {Θ Ω : Type*} [mΩ : Mea
 
 /-- Coordinatewise concave utility improvement `E_θ[f(E_n)] ≤ E_θ[f(G_n)]` for asymptotic
 e-variables for all `n : ℕ` and `θ ∈ A` when both expectations are well-defined
-(`cor:asymptotic`, `main.tex:364-365`). -/
+(`cor:sup-asymptotic`, `main.tex:294`). -/
 theorem erealExpectation_extendConcaveUtility_le_asymptotic {Θ Ω : Type*}
     [mΩ : MeasurableSpace Ω] {ℱ : Filtration ℕ mΩ} {𝒮 : ℕ → Type*}
     [∀ n : ℕ, MeasurableSpace (𝒮 n)] {P : Θ → Measure Ω} {A : Set Θ}
@@ -1370,8 +1372,8 @@ theorem erealExpectation_extendConcaveUtility_le_asymptotic {Θ Ω : Type*}
   exact erealExpectation_extendConcaveUtility_le_universalCondExp (mΩ := ℱ n)
     (hS n) hθ (hE_meas n) hf hwell_trim hwell_cond_trim
 
-/-- Coordinatewise log-ratio bound for asymptotic e-variables (`cor:asymptotic`,
-`main.tex:365-366`): `E_θ[log(E_n / G_n)]` is well-defined and `≤ 0` for all `n : ℕ` and
+/-- Coordinatewise log-ratio bound for asymptotic e-variables (`cor:sup-asymptotic`,
+`main.tex:294`): `E_θ[log(E_n / G_n)]` is well-defined and `≤ 0` for all `n : ℕ` and
 `θ ∈ A`. -/
 theorem erealExpectation_extendLogUtility_eRatio_le_zero_asymptotic {Θ Ω : Type*}
     [mΩ : MeasurableSpace Ω] {ℱ : Filtration ℕ mΩ} {𝒮 : ℕ → Type*}

@@ -58,21 +58,21 @@ specifying spatial properties of Automated Driving Functions under standard Lean
 
 ## Source correspondence
 
-- `sections/asgs.tex` (`\label{sec:asgs}`, `\label{fig:asgeg}`): `EntityRole`, `ObjectModel`,
+- `sections/asgs.tex` (Section 2, Figure 1): `EntityRole`, `ObjectModel`,
   `ObjectModel.Interpretation`, `ConcreteTrafficScene`, `ConcreteTrafficScene.toPFun`,
   `ConcreteTrafficScene.toPFun_class_unique`, `ConcreteTrafficScene.toPFun_hasBasicType`,
   `ConcreteTrafficScene.IsComplete`, `DirectedHeteroGraph`, `AbstractSceneGraph`,
   `AbstractSceneGraph.realize_preds_iff_models_toConstantTheory`, `BrakingExample.brakingASG`.
-- `sections/rm_asg.tex` (`\label{sec:rmasg}`, `\label{alg:sgc}`): `DirectedHeteroGraph.Subgraph`,
+- `sections/rm_asg.tex` (Section 4, Algorithm 1): `DirectedHeteroGraph.Subgraph`,
   `DirectedHeteroGraph.Iso`, `DirectedHeteroGraph.Embedding`,
   `DirectedHeteroGraph.exists_subgraph_iso_iff_nonempty_embedding`,
   `DirectedHeteroGraph.exists_subgraph_iso_mem_iff_exists_embedding`,
   `DirectedHeteroGraph.exists_subgraph_iso_pointed_iff_exists_embedding`.
-- `sections/appendix.tex` (`\label{fig:objectmodel}`, `\label{tab:my-table}`):
+- `sections/appendix.tex` (Appendix, Figure 4, Table 1):
   `ObjectModel.allowedRel`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_14430
 open scoped FirstOrder.MSLanguage
@@ -106,12 +106,20 @@ structure ObjectModel : Type (max uC uT uA uF uR uE + 1) where
   /-- Multi-sorted first-order signature encoding $\mathcal{F}$ and $\mathcal{P}$. -/
   lang : FirstOrder.MSLanguage.{uF, uR, max uC uT} (ObjClass ⊕ BasicType)
   /-- Type $\mathcal{E}$ of spatial relationship labels. -/ RelType : Type uE
-  /-- Compatibility relation specifying whether $r \in \mathcal{E}$ is allowed on $(c_1, c_2)$. -/
-  allowedRel : RelType → ObjClass → ObjClass → Prop
+  /-- Set of allowed spatial relationship triples $(r, c_1, c_2)$. -/
+  allowedRels : Set (RelType × ObjClass × ObjClass)
   /-- Classification of each object class as participant or environment. -/
   role : ObjClass → EntityRole := fun _ ↦ .participant
 
 namespace ObjectModel
+
+/-- Compatibility predicate specifying whether $r \in \mathcal{E}$ is allowed on $(c_1, c_2)$. -/
+@[expose, reducible] def allowedRel (OM : ObjectModel)
+    (r : OM.RelType) (c₁ c₂ : OM.ObjClass) : Prop :=
+  (r, c₁, c₂) ∈ OM.allowedRels
+
+@[simp, grind =] lemma allowedRel_iff {OM : ObjectModel} {r : OM.RelType} {c₁ c₂ : OM.ObjClass} :
+    OM.allowedRel r c₁ c₂ ↔ (r, c₁, c₂) ∈ OM.allowedRels := Iff.rfl
 
 /-- Finiteness of typed attributes for each object class in an `ObjectModel`. -/
 instance instFintypeAttr (OM : ObjectModel.{uC, uT, uA, uF, uR, uE}) (c : OM.ObjClass) :
@@ -127,10 +135,10 @@ abbrev TotalAttr (OM : ObjectModel.{uC, uT, uA, uF, uR, uE}) : Type (max uC uA) 
   Σ c : OM.ObjClass, OM.Attr c
 
 /-- Predicate identifying object classes representing traffic participants. -/
-def IsParticipant (OM : ObjectModel) (c : OM.ObjClass) : Prop := OM.role c = .participant
+@[expose] def IsParticipant (OM : ObjectModel) (c : OM.ObjClass) : Prop := OM.role c = .participant
 
 /-- Predicate identifying object classes representing traffic environment entities. -/
-def IsEnvironment (OM : ObjectModel) (c : OM.ObjClass) : Prop := OM.role c = .environment
+@[expose] def IsEnvironment (OM : ObjectModel) (c : OM.ObjClass) : Prop := OM.role c = .environment
 
 @[simp, grind =] lemma isParticipant_iff {OM : ObjectModel} {c : OM.ObjClass} :
     OM.IsParticipant c ↔ OM.role c = .participant := Iff.rfl
@@ -169,7 +177,7 @@ structure Interpretation (OM : ObjectModel.{uC, uT, uA, uF, uR, uE}) :
 namespace Interpretation
 
 /-- Canonical `Interpretation` whose object representations are typed attribute records. -/
-def ofAttributeRecords (OM : ObjectModel.{uC, uT, uA, uF, uR, uE})
+@[expose] def ofAttributeRecords (OM : ObjectModel.{uC, uT, uA, uF, uR, uE})
     (ValDom : OM.BasicType → Type (max uA uD))
     (msStruct : OM.lang.MSStructure (Sum.elim (OM.AttributeRecord ValDom) ValDom)) :
     Interpretation.{uC, uT, uA, uF, uR, uE, max uA uD} OM where
@@ -206,7 +214,7 @@ section InterpretationAPI
 variable {OM : ObjectModel} (interp : OM.Interpretation)
 
 /-- Sort-indexed carrier family mapping `Sum.inl c` to `ObjDom c` and `Sum.inr t` to `ValDom t`. -/
-def Carrier : OM.SortType → Type _ := Sum.elim interp.ObjDom interp.ValDom
+@[expose] def Carrier : OM.SortType → Type _ := Sum.elim interp.ObjDom interp.ValDom
 
 lemma carrier_def : interp.Carrier = Sum.elim interp.ObjDom interp.ValDom := rfl
 @[simp, grind =] lemma carrier_inl (c : OM.ObjClass) :
@@ -221,7 +229,7 @@ instance instMSStructureCarrier : OM.lang.MSStructure interp.Carrier := interp.m
 abbrev Dom : Type _ := Σ t : OM.BasicType, interp.ValDom t
 
 /-- Predicate stating that $d \in \mathcal{D}$ belongs to basic type $t \in \mathcal{T}$. -/
-def HasBasicType (d : interp.Dom) (t : OM.BasicType) : Prop := d.1 = t
+@[expose] def HasBasicType (d : interp.Dom) (t : OM.BasicType) : Prop := d.1 = t
 
 @[simp, grind =] lemma hasBasicType_iff {d : interp.Dom} {t : OM.BasicType} :
     interp.HasBasicType d t ↔ d.1 = t := Iff.rfl
@@ -230,36 +238,36 @@ lemma hasBasicType_mk (t : OM.BasicType) (v : interp.ValDom t) :
     interp.HasBasicType ⟨t, v⟩ t := rfl
 
 /-- Projects an object representation in `interp.ObjDom c` to its `AttributeRecord`. -/
-def toAttributeRecord {c : OM.ObjClass} (x : interp.ObjDom c) :
+@[expose] def toAttributeRecord {c : OM.ObjClass} (x : interp.ObjDom c) :
     OM.AttributeRecord interp.ValDom c := fun a ↦ interp.evalAttr x a
 
 @[simp, grind =] lemma toAttributeRecord_apply {c : OM.ObjClass} (x : interp.ObjDom c)
     (a : OM.Attr c) : interp.toAttributeRecord x a = interp.evalAttr x a := rfl
 
 /-- Evaluates a constant symbol `k : OM.lang.Constants s` in `interp`. -/
-def evalConst {s : OM.SortType} (k : OM.lang.Constants s) : interp.Carrier s :=
+@[expose] def evalConst {s : OM.SortType} (k : OM.lang.Constants s) : interp.Carrier s :=
   FirstOrder.MSLanguage.constantMap (L := OM.lang) (M := interp.Carrier) k
 
 /-- Evaluates a unary function symbol `f : OM.lang.Functions 1 ![s₁] s₂` in `interp`. -/
-def evalUnaryFunc {s₁ s₂ : OM.SortType} (f : OM.lang.Functions 1 ![s₁] s₂)
+@[expose] def evalUnaryFunc {s₁ s₂ : OM.SortType} (f : OM.lang.Functions 1 ![s₁] s₂)
     (x : interp.Carrier s₁) : interp.Carrier s₂ :=
   FirstOrder.MSLanguage.MSStructure.funMap (L := OM.lang) (M := interp.Carrier) f
     (Fin.cons x (fun i ↦ i.elim0))
 
 /-- Evaluates a binary function symbol `f : OM.lang.Functions 2 ![s₁, s₂] s₃` in `interp`. -/
-def evalBinaryFunc {s₁ s₂ s₃ : OM.SortType} (f : OM.lang.Functions 2 ![s₁, s₂] s₃)
+@[expose] def evalBinaryFunc {s₁ s₂ s₃ : OM.SortType} (f : OM.lang.Functions 2 ![s₁, s₂] s₃)
     (x₁ : interp.Carrier s₁) (x₂ : interp.Carrier s₂) : interp.Carrier s₃ :=
   FirstOrder.MSLanguage.MSStructure.funMap (L := OM.lang) (M := interp.Carrier) f
     (Fin.cons x₁ (Fin.cons x₂ (fun i ↦ i.elim0)))
 
 /-- Evaluates a unary relation symbol `R : OM.lang.Relations 1 ![s₁]` in `interp`. -/
-def HoldsUnaryRel {s₁ : OM.SortType} (R : OM.lang.Relations 1 ![s₁])
+@[expose] def HoldsUnaryRel {s₁ : OM.SortType} (R : OM.lang.Relations 1 ![s₁])
     (x : interp.Carrier s₁) : Prop :=
   Fin.cons x (fun i ↦ i.elim0) ∈
     FirstOrder.MSLanguage.MSStructure.relMap (L := OM.lang) (M := interp.Carrier) R
 
 /-- Evaluates a binary relation symbol `R : OM.lang.Relations 2 ![s₁, s₂]` in `interp`. -/
-def HoldsBinaryRel {s₁ s₂ : OM.SortType} (R : OM.lang.Relations 2 ![s₁, s₂])
+@[expose] def HoldsBinaryRel {s₁ s₂ : OM.SortType} (R : OM.lang.Relations 2 ![s₁, s₂])
     (x₁ : interp.Carrier s₁) (x₂ : interp.Carrier s₂) : Prop :=
   Fin.cons x₁ (Fin.cons x₂ (fun i ↦ i.elim0)) ∈
     FirstOrder.MSLanguage.MSStructure.relMap (L := OM.lang) (M := interp.Carrier) R
@@ -300,14 +308,14 @@ variable {OM : ObjectModel} {interp : OM.Interpretation} (scene : ConcreteTraffi
 instance instFintypeID : Fintype scene.ID := scene.idFintype
 
 /-- Partial attribute lookup $\mathrm{attr}(\mathcal{C}) \rightharpoonup \mathcal{D}$ for `id`. -/
-def objAttrPFun (id : scene.ID) : OM.TotalAttr →. interp.Dom :=
+@[expose] def objAttrPFun (id : scene.ID) : OM.TotalAttr →. interp.Dom :=
   fun ⟨c, a⟩ ↦
     { Dom := DepPropAnd (c ∈ scene.objClass id) (fun hc ↦ (scene.attrVal id c hc a).Dom)
       get := fun h ↦ ⟨OM.attrType a, (scene.attrVal id c h.fst a).get h.snd⟩ }
 
 /-- Induced partial function $\sigma : \mathrm{ID} \rightharpoonup (\mathrm{attr}(\mathcal{C})
 \rightharpoonup \mathcal{D})$ of a concrete traffic scene. -/
-def toPFun : scene.ID →. (OM.TotalAttr →. interp.Dom) :=
+@[expose] def toPFun : scene.ID →. (OM.TotalAttr →. interp.Dom) :=
   fun id ↦ { Dom := (scene.objClass id).Dom, get := fun _ ↦ scene.objAttrPFun id }
 
 @[simp, grind =] theorem dom_toPFun : scene.toPFun.Dom = scene.objClass.Dom := rfl
@@ -353,7 +361,7 @@ theorem toPFun_hasBasicType {id : scene.ID} {φ : OM.TotalAttr →. interp.Dom}
 
 /-- A concrete traffic scene is complete when every active object identity has all attributes of
 its assigned object class defined. -/
-def IsComplete : Prop :=
+@[expose] def IsComplete : Prop :=
   ∀ (id : scene.ID) (c : OM.ObjClass) (hc : c ∈ scene.objClass id) (a : OM.Attr c),
     (scene.attrVal id c hc a).Dom
 
@@ -363,7 +371,7 @@ def IsComplete : Prop :=
         (scene.attrVal id c hc a).Dom := Iff.rfl
 
 /-- Extracts the total `AttributeRecord` of `id` of class `c` from a complete traffic scene. -/
-def attributeRecord {scene : ConcreteTrafficScene interp}
+@[expose] def attributeRecord {scene : ConcreteTrafficScene interp}
     (hcomp : scene.IsComplete) (id : scene.ID) {c : OM.ObjClass} (hc : c ∈ scene.objClass id) :
     OM.AttributeRecord interp.ValDom c :=
   fun a ↦ (scene.attrVal id c hc a).get (hcomp id c hc a)
@@ -382,7 +390,7 @@ theorem attributeRecord_eq_of_mem {scene : ConcreteTrafficScene interp}
   Part.mem_unique (scene.attributeRecord_mem hcomp id hc a) hv
 
 /-- Constructs a complete `ConcreteTrafficScene` from `ID`, total `cls`, and total `attrs`. -/
-def ofTotal (interp : OM.Interpretation) (ID : Type*) [Fintype ID]
+@[expose] def ofTotal (interp : OM.Interpretation) (ID : Type*) [Fintype ID]
     (cls : ID → OM.ObjClass) (attrs : ∀ id : ID, OM.AttributeRecord interp.ValDom (cls id)) :
     ConcreteTrafficScene interp where
   ID := ID
@@ -435,17 +443,17 @@ variable {OM : ObjectModel}
 instance instQuiverNode (G : DirectedHeteroGraph OM) : Quiver G.Node := G.quiver
 
 /-- Set $X_G \subseteq \mathcal{C}$ of object classes occurring on vertices of `G`. -/
-def nodeClassRange (G : DirectedHeteroGraph OM) : Set OM.ObjClass := Set.range G.nodeType
+@[expose] def nodeClassRange (G : DirectedHeteroGraph OM) : Set OM.ObjClass := Set.range G.nodeType
 
 @[simp, grind =] lemma mem_nodeClassRange_iff {G : DirectedHeteroGraph OM} {c : OM.ObjClass} :
     c ∈ G.nodeClassRange ↔ ∃ u : G.Node, G.nodeType u = c := Iff.rfl
 
 /-- Node types present in `G` form a subset of $\mathcal{C}$. -/
 theorem nodeClassRange_subset_univ (G : DirectedHeteroGraph OM) :
-    G.nodeClassRange ⊆ Set.univ := Set.subset_univ _
+    G.nodeClassRange ⊆ Set.univ := Set.subset_univ G.nodeClassRange
 
 /-- Set $Y_G \subseteq \mathcal{E}$ of spatial relationship types occurring on edges of `G`. -/
-def edgeRelRange (G : DirectedHeteroGraph OM) : Set OM.RelType :=
+@[expose] def edgeRelRange (G : DirectedHeteroGraph OM) : Set OM.RelType :=
   { r | ∃ (u v : G.Node) (e : u ⟶ v), G.edgeType e = r }
 
 @[simp, grind =] lemma mem_edgeRelRange_iff {G : DirectedHeteroGraph OM} {r : OM.RelType} :
@@ -453,7 +461,7 @@ def edgeRelRange (G : DirectedHeteroGraph OM) : Set OM.RelType :=
 
 /-- Edge relationship types present in `G` form a subset of $\mathcal{E}$. -/
 theorem edgeRelRange_subset_univ (G : DirectedHeteroGraph OM) :
-    G.edgeRelRange ⊆ Set.univ := Set.subset_univ _
+    G.edgeRelRange ⊆ Set.univ := Set.subset_univ G.edgeRelRange
 
 @[simp] lemma edgeType_cast {G : DirectedHeteroGraph OM} {u v u' v' : G.Node}
     (hu : u = u') (hv : v = v') (e : u ⟶ v) :
@@ -478,13 +486,13 @@ theorem ext {f g : G₁.Hom G₂} (h_obj : ∀ u, f.obj u = g.obj u)
   cases f; cases g; congr; exact Prefunctor.ext h_obj h_map
 
 /-- Identity typed homomorphism on `G`. -/
-@[simps!] protected def id (G : DirectedHeteroGraph OM) : G.Hom G where
+@[expose, simps!] protected def id (G : DirectedHeteroGraph OM) : G.Hom G where
   toPrefunctor := Prefunctor.id G.Node
   nodeType_map _ := rfl
   edgeType_map _ := rfl
 
 /-- Diagrammatic composition of typed graph homomorphisms (`f` followed by `g`). -/
-@[simps!] def comp (f : G₁.Hom G₂) (g : G₂.Hom G₃) : G₁.Hom G₃ where
+@[expose, simps!] def comp (f : G₁.Hom G₂) (g : G₂.Hom G₃) : G₁.Hom G₃ where
   toPrefunctor := f.toPrefunctor.comp g.toPrefunctor
   nodeType_map u := (g.nodeType_map (f.obj u)).trans (f.nodeType_map u)
   edgeType_map e := (g.edgeType_map (f.map e)).trans (f.edgeType_map e)
@@ -514,13 +522,13 @@ theorem ext {f g : G₁.Embedding G₂} (h_obj : ∀ u, f.obj u = g.obj u)
   cases f; cases g; congr; exact TauCeti.QuiverEmbedding.ext _ h_obj h_map
 
 /-- Underlying typed homomorphism of an `Embedding`. -/
-def toHom (emb : G₁.Embedding G₂) : G₁.Hom G₂ where
+@[expose] def toHom (emb : G₁.Embedding G₂) : G₁.Hom G₂ where
   toPrefunctor := emb.toPrefunctor
   nodeType_map := emb.nodeType_map
   edgeType_map := emb.edgeType_map
 
 /-- Identity typed embedding on `G`. -/
-@[refl, simps!] def refl (G : DirectedHeteroGraph OM) : G.Embedding G where
+@[expose, refl, simps!] def refl (G : DirectedHeteroGraph OM) : G.Embedding G where
   toPrefunctor := Prefunctor.id G.Node
   obj_injective := Function.injective_id
   map_injective {_ _} _ _ h := h
@@ -528,7 +536,8 @@ def toHom (emb : G₁.Embedding G₂) : G₁.Hom G₂ where
   edgeType_map _ := rfl
 
 /-- Composition of typed subgraph embeddings (`e₁` followed by `e₂`). -/
-@[trans, simps!] def trans (e₁ : G₁.Embedding G₂) (e₂ : G₂.Embedding G₃) : G₁.Embedding G₃ where
+@[expose, trans, simps!] def trans (e₁ : G₁.Embedding G₂) (e₂ : G₂.Embedding G₃) :
+    G₁.Embedding G₃ where
   toPrefunctor := e₁.toPrefunctor.comp e₂.toPrefunctor
   obj_injective := e₂.obj_injective.comp e₁.obj_injective
   map_injective {_ _} _ _ h := e₁.map_injective (e₂.map_injective h)
@@ -561,7 +570,7 @@ theorem ext {e₁ e₂ : G₁.Iso G₂} (h_node : ∀ u, e₁.nodeEquiv u = e₂
   subst hn; congr; funext u v; exact Equiv.ext (h_edge u v)
 
 /-- Identity typed isomorphism on `G`. -/
-@[refl] def refl (G : DirectedHeteroGraph OM) : G.Iso G where
+@[expose, refl] def refl (G : DirectedHeteroGraph OM) : G.Iso G where
   nodeEquiv := Equiv.refl G.Node; edgeEquiv _ _ := Equiv.refl _
   nodeType_map _ := rfl; edgeType_map _ := rfl
 
@@ -569,7 +578,7 @@ theorem ext {e₁ e₂ : G₁.Iso G₂} (h_node : ∀ u, e₁.nodeEquiv u = e₂
     (refl G).nodeEquiv u = u := rfl
 
 /-- Inverse arrow equivalence induced by a typed graph isomorphism `iso`. -/
-def inverseEdgeEquiv (iso : G₁.Iso G₂) (x y : G₂.Node) :
+@[expose] def inverseEdgeEquiv (iso : G₁.Iso G₂) (x y : G₂.Node) :
     (x ⟶ y) ≃ (iso.nodeEquiv.symm x ⟶ iso.nodeEquiv.symm y) where
   toFun a := (iso.edgeEquiv _ _).symm
     (Quiver.Hom.cast (iso.nodeEquiv.apply_symm_apply x).symm
@@ -580,7 +589,7 @@ def inverseEdgeEquiv (iso : G₁.Iso G₂) (x y : G₂.Node) :
   right_inv b := by simp
 
 /-- Inverse of a typed graph isomorphism. -/
-@[symm] def symm (iso : G₁.Iso G₂) : G₂.Iso G₁ where
+@[expose, symm] def symm (iso : G₁.Iso G₂) : G₂.Iso G₁ where
   nodeEquiv := iso.nodeEquiv.symm; edgeEquiv := iso.inverseEdgeEquiv
   nodeType_map x := by
     rw [← iso.nodeType_map (iso.nodeEquiv.symm x), iso.nodeEquiv.apply_symm_apply]
@@ -592,7 +601,7 @@ def inverseEdgeEquiv (iso : G₁.Iso G₂) (x y : G₂.Node) :
     iso.symm.nodeEquiv x = iso.nodeEquiv.symm x := rfl
 
 /-- Composition of typed graph isomorphisms (`iso₁` followed by `iso₂`). -/
-@[trans] def trans (iso₁ : G₁.Iso G₂) (iso₂ : G₂.Iso G₃) : G₁.Iso G₃ where
+@[expose, trans] def trans (iso₁ : G₁.Iso G₂) (iso₂ : G₂.Iso G₃) : G₁.Iso G₃ where
   nodeEquiv := iso₁.nodeEquiv.trans iso₂.nodeEquiv
   edgeEquiv u v :=
     (iso₁.edgeEquiv u v).trans (iso₂.edgeEquiv (iso₁.nodeEquiv u) (iso₁.nodeEquiv v))
@@ -606,14 +615,14 @@ lemma symm_symm_nodeEquiv_apply (iso : G₁.Iso G₂) (u : G₁.Node) :
     iso.symm.symm.nodeEquiv u = iso.nodeEquiv u := rfl
 
 /-- Underlying typed subgraph embedding of a graph isomorphism. -/
-@[simps!] def toEmbedding (iso : G₁.Iso G₂) : G₁.Embedding G₂ where
+@[expose, simps!] def toEmbedding (iso : G₁.Iso G₂) : G₁.Embedding G₂ where
   obj := iso.nodeEquiv; map := iso.edgeEquiv _ _
   obj_injective := iso.nodeEquiv.injective
   map_injective {_ _} _ _ h := (iso.edgeEquiv _ _).injective h
   nodeType_map := iso.nodeType_map; edgeType_map := iso.edgeType_map
 
 /-- Underlying typed homomorphism of a graph isomorphism. -/
-def toHom (iso : G₁.Iso G₂) : G₁.Hom G₂ := iso.toEmbedding.toHom
+@[expose] def toHom (iso : G₁.Iso G₂) : G₁.Hom G₂ := iso.toEmbedding.toHom
 
 /-- Isomorphic graphs have identical sets of node object classes. -/
 theorem nodeClassRange_eq (iso : G₁.Iso G₂) : G₁.nodeClassRange = G₂.nodeClassRange := by
@@ -633,7 +642,7 @@ theorem edgeRelRange_eq (iso : G₁.Iso G₂) : G₁.edgeRelRange = G₂.edgeRel
 end Iso
 
 /-- Upgrades a typed subgraph embedding surjective on vertices and arrows to a graph isomorphism. -/
-noncomputable def Embedding.toIsoOfSurjective {G₁ G₂ : DirectedHeteroGraph OM}
+@[expose] noncomputable def Embedding.toIsoOfSurjective {G₁ G₂ : DirectedHeteroGraph OM}
     (emb : G₁.Embedding G₂) (h_obj : Function.Surjective emb.obj)
     (h_map : ∀ u v : G₁.Node, Function.Surjective (@emb.map u v)) : G₁.Iso G₂ where
   nodeEquiv := Equiv.ofBijective emb.obj ⟨emb.obj_injective, h_obj⟩
@@ -646,7 +655,7 @@ noncomputable def Embedding.toIsoOfSurjective {G₁ G₂ : DirectedHeteroGraph O
     (emb.toIsoOfSurjective h_obj h_map).nodeEquiv u = emb.obj u := rfl
 
 /-- Existence of a typed graph isomorphism $G_1 \cong G_2$. -/
-def Isomorphic (G₁ G₂ : DirectedHeteroGraph OM) : Prop := Nonempty (G₁.Iso G₂)
+@[expose] def Isomorphic (G₁ G₂ : DirectedHeteroGraph OM) : Prop := Nonempty (G₁.Iso G₂)
 @[simp, grind =] lemma isomorphic_iff {G₁ G₂ : DirectedHeteroGraph OM} :
     G₁.Isomorphic G₂ ↔ Nonempty (G₁.Iso G₂) := Iff.rfl
 
@@ -686,7 +695,7 @@ instance instTop : Top G.Subgraph := ⟨⟨Set.univ, fun _ _ ↦ Set.univ⟩⟩
 instance instBot : Bot G.Subgraph := ⟨⟨∅, fun h _ ↦ h.elim⟩⟩
 
 /-- Reifies a `Subgraph` of `G` as a standalone `DirectedHeteroGraph OM`. -/
-def toGraph (S : G.Subgraph) : DirectedHeteroGraph OM where
+@[expose] def toGraph (S : G.Subgraph) : DirectedHeteroGraph OM where
   Node := ↥S.verts; quiver := ⟨fun u v ↦ ↥(S.arrows u.2 v.2)⟩
   nodeType u := G.nodeType u.1; edgeType e := G.edgeType e.1; edge_allowed e := G.edge_allowed e.1
 
@@ -694,19 +703,19 @@ def toGraph (S : G.Subgraph) : DirectedHeteroGraph OM where
     S.toGraph.nodeType u = G.nodeType u.1 := rfl
 
 /-- Canonical inclusion `Embedding` of `S.toGraph` into `G`. -/
-@[simps!] def embedding (S : G.Subgraph) : S.toGraph.Embedding G where
+@[expose, simps!] def embedding (S : G.Subgraph) : S.toGraph.Embedding G where
   obj u := u.1; map e := e.1; obj_injective := Subtype.val_injective
   map_injective {_ _} _ _ h := Subtype.ext h; nodeType_map _ := rfl; edgeType_map _ := rfl
 
 /-- The top subgraph `(⊤ : G.Subgraph).toGraph` is canonically isomorphic to `G`. -/
-def topIso (G : DirectedHeteroGraph OM) : (⊤ : G.Subgraph).toGraph.Iso G where
+@[expose] def topIso (G : DirectedHeteroGraph OM) : (⊤ : G.Subgraph).toGraph.Iso G where
   nodeEquiv := Equiv.Set.univ G.Node; edgeEquiv _ _ := Equiv.Set.univ _
   nodeType_map _ := rfl; edgeType_map _ := rfl
 
 end Subgraph
 
 /-- Image subgraph of `G₂` cut out by a typed subgraph embedding `emb : G₁.Embedding G₂`. -/
-def Embedding.rangeSubgraph {G₁ G₂ : DirectedHeteroGraph OM}
+@[expose] def Embedding.rangeSubgraph {G₁ G₂ : DirectedHeteroGraph OM}
     (emb : G₁.Embedding G₂) : G₂.Subgraph where
   verts := Set.range emb.obj
   arrows {x y} _ _ :=
@@ -717,7 +726,7 @@ def Embedding.rangeSubgraph {G₁ G₂ : DirectedHeteroGraph OM}
     (emb : G₁.Embedding G₂) : emb.rangeSubgraph.verts = Set.range emb.obj := rfl
 
 /-- Canonical corestriction of `emb : G₁.Embedding G₂` onto `emb.rangeSubgraph.toGraph`. -/
-@[simps!] def Embedding.toRangeSubgraphEmbedding {G₁ G₂ : DirectedHeteroGraph OM}
+@[expose, simps!] def Embedding.toRangeSubgraphEmbedding {G₁ G₂ : DirectedHeteroGraph OM}
     (emb : G₁.Embedding G₂) : G₁.Embedding emb.rangeSubgraph.toGraph where
   obj u := ⟨emb.obj u, ⟨u, rfl⟩⟩
   map {u v} a := ⟨emb.map a, ⟨u, v, rfl, rfl, a, rfl⟩⟩
@@ -727,7 +736,7 @@ def Embedding.rangeSubgraph {G₁ G₂ : DirectedHeteroGraph OM}
 
 /-- Every typed subgraph embedding `emb : G₁.Embedding G₂` induces a typed graph isomorphism
 `emb.rangeSubgraph.toGraph.Iso G₁` between its image subgraph and `G₁`. -/
-noncomputable def Embedding.rangeSubgraphIso {G₁ G₂ : DirectedHeteroGraph OM}
+@[expose] noncomputable def Embedding.rangeSubgraphIso {G₁ G₂ : DirectedHeteroGraph OM}
     (emb : G₁.Embedding G₂) : emb.rangeSubgraph.toGraph.Iso G₁ := by
   refine (emb.toRangeSubgraphEmbedding.toIsoOfSurjective ?_ ?_).symm
   · rintro ⟨_, ⟨u, rfl⟩⟩; exact ⟨u, rfl⟩
@@ -786,16 +795,17 @@ universe uV uH
 variable {OM : ObjectModel}
 
 /-- Sort-indexed free-variable family of a directed heterogeneous graph `G`. -/
+@[expose]
 def NodeVar (G : DirectedHeteroGraph.{uV, uH, _, _, _, _, _, _} OM) : OM.SortType → Type uV
   | Sum.inl c => { u : G.Node // G.nodeType u = c }
   | Sum.inr _ => PEmpty.{uV + 1}
 
 /-- Canonical free-variable witness associated to a vertex `u : G.Node`. -/
-def nodeVar (G : DirectedHeteroGraph OM) (u : G.Node) :
+@[expose] def nodeVar (G : DirectedHeteroGraph OM) (u : G.Node) :
     G.NodeVar (Sum.inl (G.nodeType u)) := ⟨u, rfl⟩
 
 /-- Converts a typed node-object assignment `ρ` into a Tarski valuation on `G.NodeVar`. -/
-def valuation (G : DirectedHeteroGraph OM) (interp : OM.Interpretation)
+@[expose] def valuation (G : DirectedHeteroGraph OM) (interp : OM.Interpretation)
     (ρ : ∀ u : G.Node, interp.ObjDom (G.nodeType u)) :
     ∀ s : OM.SortType, G.NodeVar s → interp.Carrier s
   | Sum.inl _, ⟨u, rfl⟩ => ρ u
@@ -815,7 +825,7 @@ private lemma eqRec_trans {α : Type*} {P : α → Type*} {a b c : α}
     (h₁.trans h₂) ▸ x = h₂ ▸ (h₁ ▸ x) := by subst h₁ h₂; rfl
 
 /-- Bijection between node-indexed object representations and variable valuations on `G.NodeVar`. -/
-@[simps] def valuationEquiv (G : DirectedHeteroGraph OM) (interp : OM.Interpretation) :
+@[expose, simps] def valuationEquiv (G : DirectedHeteroGraph OM) (interp : OM.Interpretation) :
     (∀ u : G.Node, interp.ObjDom (G.nodeType u)) ≃
       (∀ s : OM.SortType, G.NodeVar s → interp.Carrier s) where
   toFun := G.valuation interp
@@ -827,7 +837,7 @@ private lemma eqRec_trans {α : Type*} {P : α → Type*} {a b c : α}
     | inr _ => exact a.elim
 
 /-- Pulls back a node-object assignment `ρ` on `G₂` along `f : G₁.Hom G₂`. -/
-def Hom.pullbackAttrs {G₁ G₂ : DirectedHeteroGraph OM} (f : G₁.Hom G₂)
+@[expose] def Hom.pullbackAttrs {G₁ G₂ : DirectedHeteroGraph OM} (f : G₁.Hom G₂)
     (interp : OM.Interpretation) (ρ : ∀ x : G₂.Node, interp.ObjDom (G₂.nodeType x))
     (u : G₁.Node) : interp.ObjDom (G₁.nodeType u) := f.nodeType_map u ▸ ρ (f.obj u)
 
@@ -849,7 +859,7 @@ lemma Hom.pullbackAttrs_comp {G₁ G₂ G₃ : DirectedHeteroGraph OM}
   funext fun u ↦ eqRec_trans (g.nodeType_map (f.obj u)) (f.nodeType_map u) (ρ (g.obj (f.obj u)))
 
 /-- Pulls back a node-object assignment `ρ` on `G₂` along `emb : G₁.Embedding G₂`. -/
-def Embedding.pullbackAttrs {G₁ G₂ : DirectedHeteroGraph OM} (emb : G₁.Embedding G₂)
+@[expose] def Embedding.pullbackAttrs {G₁ G₂ : DirectedHeteroGraph OM} (emb : G₁.Embedding G₂)
     (interp : OM.Interpretation) (ρ : ∀ x : G₂.Node, interp.ObjDom (G₂.nodeType x))
     (u : G₁.Node) : interp.ObjDom (G₁.nodeType u) := emb.toHom.pullbackAttrs interp ρ u
 
@@ -873,13 +883,13 @@ lemma Iso.pullbackAttrs_symm_trans {G₁ G₂ G₃ : DirectedHeteroGraph OM}
   exact pullbackAttrs_congr (fun u ↦ congrArg emb.obj (iso.nodeEquiv.symm_apply_apply u)) interp ρ
 
 /-- Maps free graph-node variables along a typed homomorphism `f : G₁.Hom G₂`. -/
-def Hom.mapNodeVar {G₁ G₂ : DirectedHeteroGraph OM} (f : G₁.Hom G₂) :
+@[expose] def Hom.mapNodeVar {G₁ G₂ : DirectedHeteroGraph OM} (f : G₁.Hom G₂) :
     ∀ ⦃s : OM.SortType⦄, G₁.NodeVar s → G₂.NodeVar s
   | Sum.inl _, ⟨u, hu⟩ => ⟨f.obj u, (f.nodeType_map u).trans hu⟩
   | Sum.inr _, e => e.elim
 
 /-- Translates a well-typed formula over `G₁.NodeVar` along `f : G₁.Hom G₂` to `G₂.NodeVar`. -/
-def Hom.mapFormula {G₁ G₂ : DirectedHeteroGraph OM} (f : G₁.Hom G₂)
+@[expose] def Hom.mapFormula {G₁ G₂ : DirectedHeteroGraph OM} (f : G₁.Hom G₂)
     (φ : OM.lang.MSFormula G₁.NodeVar) : OM.lang.MSFormula G₂.NodeVar :=
   φ.relabelFree f.mapNodeVar
 
@@ -952,7 +962,7 @@ theorem Hom.realize_mapFormula {G₁ G₂ : DirectedHeteroGraph OM} (f : G₁.Ho
   rw [hval]
 
 /-- Canonical bijection on well-typed graph-node formulas induced by `iso : G₁.Iso G₂`. -/
-@[simps] def Iso.formulaEquiv {G₁ G₂ : DirectedHeteroGraph OM} (iso : G₁.Iso G₂) :
+@[expose, simps] def Iso.formulaEquiv {G₁ G₂ : DirectedHeteroGraph OM} (iso : G₁.Iso G₂) :
     OM.lang.MSFormula G₁.NodeVar ≃ OM.lang.MSFormula G₂.NodeVar where
   toFun := iso.toHom.mapFormula
   invFun := iso.symm.toHom.mapFormula
@@ -986,54 +996,54 @@ abbrev NodeTerm (Γ : List OM.SortType) (s : OM.SortType) : Type _ :=
   OM.lang.MSTerm (fun r ↦ G.NodeVar r ⊕ FirstOrder.MSLanguage.BVar Γ r) s
 
 /-- Singleton dependent term tuple over `![s₁]`. -/
-def termVec1 {Γ : List OM.SortType} {s₁ : OM.SortType} (t₁ : G.NodeTerm Γ s₁) :
+@[expose] def termVec1 {Γ : List OM.SortType} {s₁ : OM.SortType} (t₁ : G.NodeTerm Γ s₁) :
     ∀ i : Fin 1, G.NodeTerm Γ (![s₁] i) :=
   Fin.cons (α := fun i ↦ G.NodeTerm Γ (![s₁] i)) t₁ (fun i ↦ i.elim0)
 
 /-- Pair dependent term tuple over `![s₁, s₂]`. -/
-def termVec2 {Γ : List OM.SortType} {s₁ s₂ : OM.SortType}
+@[expose] def termVec2 {Γ : List OM.SortType} {s₁ s₂ : OM.SortType}
     (t₁ : G.NodeTerm Γ s₁) (t₂ : G.NodeTerm Γ s₂) :
     ∀ i : Fin 2, G.NodeTerm Γ (![s₁, s₂] i) :=
   Fin.cons (α := fun i ↦ G.NodeTerm Γ (![s₁, s₂] i)) t₁ (G.termVec1 t₂)
 
 /-- Bounded term representing the free object-node variable `u : G.Node` in context `Γ`. -/
-def varTerm {Γ : List OM.SortType} (u : G.Node) : G.NodeTerm Γ (Sum.inl (G.nodeType u)) :=
+@[expose] def varTerm {Γ : List OM.SortType} (u : G.Node) : G.NodeTerm Γ (Sum.inl (G.nodeType u)) :=
   .var (Sum.inl (G.nodeVar u))
 
 /-- Bounded term representing a constant symbol `k : OM.lang.Constants s` in context `Γ`. -/
-def constTerm {Γ : List OM.SortType} {s : OM.SortType} (k : OM.lang.Constants s) :
+@[expose] def constTerm {Γ : List OM.SortType} {s : OM.SortType} (k : OM.lang.Constants s) :
     G.NodeTerm Γ s := .func (n := 0) (σ := Fin.elim0) k (fun i ↦ i.elim0)
 
 /-- Unary object predicate formula $R(u)$ constraining a single graph vertex `u`. -/
-def unaryObjFormula (u : G.Node) (R : OM.lang.Relations 1 ![Sum.inl (G.nodeType u)]) :
+@[expose] def unaryObjFormula (u : G.Node) (R : OM.lang.Relations 1 ![Sum.inl (G.nodeType u)]) :
     OM.lang.MSFormula G.NodeVar := .rel R (G.termVec1 (G.varTerm u))
 
 /-- Binary object predicate formula $R(u_1, u_2)$ constraining a pair of graph vertices. -/
-def binaryObjFormula (u₁ u₂ : G.Node)
+@[expose] def binaryObjFormula (u₁ u₂ : G.Node)
     (R : OM.lang.Relations 2 ![Sum.inl (G.nodeType u₁), Sum.inl (G.nodeType u₂)]) :
     OM.lang.MSFormula G.NodeVar := .rel R (G.termVec2 (G.varTerm u₁) (G.varTerm u₂))
 
 /-- Unary attribute equality formula $f(u) =' k$ for an accessor `f` and constant `k`. -/
-def unaryAttrEqFormula (u : G.Node) {t : OM.BasicType}
+@[expose] def unaryAttrEqFormula (u : G.Node) {t : OM.BasicType}
     (f : OM.lang.Functions 1 ![Sum.inl (G.nodeType u)] (Sum.inr t))
     (k : OM.lang.Constants (Sum.inr t)) : OM.lang.MSFormula G.NodeVar :=
   .equal (.func f (G.termVec1 (G.varTerm u))) (G.constTerm k)
 
 /-- Unary attribute predicate formula $P(f(u))$ applying a value relation `P` to `f(u)`. -/
-def unaryAttrRelFormula (u : G.Node) {t : OM.BasicType}
+@[expose] def unaryAttrRelFormula (u : G.Node) {t : OM.BasicType}
     (f : OM.lang.Functions 1 ![Sum.inl (G.nodeType u)] (Sum.inr t))
     (P : OM.lang.Relations 1 ![Sum.inr t]) : OM.lang.MSFormula G.NodeVar :=
   .rel P (G.termVec1 (.func f (G.termVec1 (G.varTerm u))))
 
 /-- Binary function-comparison formula $R(f(u_1, u_2), k)$ on vertices `u₁` and `u₂`. -/
-def binaryFuncRelFormula (u₁ u₂ : G.Node) {t : OM.BasicType}
+@[expose] def binaryFuncRelFormula (u₁ u₂ : G.Node) {t : OM.BasicType}
     (f : OM.lang.Functions 2 ![Sum.inl (G.nodeType u₁), Sum.inl (G.nodeType u₂)] (Sum.inr t))
     (k : OM.lang.Constants (Sum.inr t))
     (R : OM.lang.Relations 2 ![Sum.inr t, Sum.inr t]) : OM.lang.MSFormula G.NodeVar :=
   .rel R (G.termVec2 (.func f (G.termVec2 (G.varTerm u₁) (G.varTerm u₂))) (G.constTerm k))
 
 /-- Binary function-predicate formula $P(f(u_1, u_2))$ on vertices `u₁` and `u₂`. -/
-def binaryFuncPredFormula (u₁ u₂ : G.Node) {t : OM.BasicType}
+@[expose] def binaryFuncPredFormula (u₁ u₂ : G.Node) {t : OM.BasicType}
     (f : OM.lang.Functions 2 ![Sum.inl (G.nodeType u₁), Sum.inl (G.nodeType u₂)] (Sum.inr t))
     (P : OM.lang.Relations 1 ![Sum.inr t]) : OM.lang.MSFormula G.NodeVar :=
   .rel P (G.termVec1 (.func f (G.termVec2 (G.varTerm u₁) (G.varTerm u₂))))
@@ -1143,7 +1153,7 @@ namespace AbstractSceneGraph
 variable {OM : ObjectModel}
 
 /-- Satisfaction of all formulas in `asg.preds` under a multi-sorted valuation `v`. -/
-def SatisfiesValuation (asg : AbstractSceneGraph OM) (interp : OM.Interpretation)
+@[expose] def SatisfiesValuation (asg : AbstractSceneGraph OM) (interp : OM.Interpretation)
     (v : ∀ s, asg.graph.NodeVar s → interp.Carrier s) : Prop :=
   ∀ φ ∈ asg.preds, φ.Realize v
 
@@ -1152,7 +1162,7 @@ def SatisfiesValuation (asg : AbstractSceneGraph OM) (interp : OM.Interpretation
     asg.SatisfiesValuation interp v ↔ ∀ φ ∈ asg.preds, φ.Realize v := Iff.rfl
 
 /-- Satisfaction $\varrho \vDash D$ of all predicate constraints in `asg.preds` under `ρ`. -/
-def SatisfiesAttrs (asg : AbstractSceneGraph OM) (interp : OM.Interpretation)
+@[expose] def SatisfiesAttrs (asg : AbstractSceneGraph OM) (interp : OM.Interpretation)
     (ρ : ∀ u : asg.graph.Node, interp.ObjDom (asg.graph.nodeType u)) : Prop :=
   asg.SatisfiesValuation interp (asg.graph.valuation interp ρ)
 
@@ -1164,11 +1174,12 @@ def SatisfiesAttrs (asg : AbstractSceneGraph OM) (interp : OM.Interpretation)
 /-- An Abstract Scene Graph with empty predicate set holds for every attribute valuation. -/
 theorem satisfiesAttrs_empty (G : DirectedHeteroGraph OM) (interp : OM.Interpretation)
     (ρ : ∀ u : G.Node, interp.ObjDom (G.nodeType u)) :
-    (AbstractSceneGraph.mk G ∅).SatisfiesAttrs interp ρ := fun _ h ↦ False.elim h
+    (AbstractSceneGraph.mk G ∅).SatisfiesAttrs interp ρ :=
+  fun (_ : OM.lang.MSFormula G.NodeVar) h ↦ False.elim h
 
 /-- Closed multi-sorted first-order theory in `OM.lang.withConstants asg.graph.NodeVar`
 corresponding to `asg.preds` via `FirstOrder.MSLanguage.MSSentence.constantsVarsEquiv`. -/
-def toConstantTheory (asg : AbstractSceneGraph OM) :
+@[expose] def toConstantTheory (asg : AbstractSceneGraph OM) :
     (OM.lang.withConstants asg.graph.NodeVar).MSTheory :=
   FirstOrder.MSLanguage.MSSentence.constantsVarsEquiv ⁻¹' asg.preds
 
@@ -1238,7 +1249,7 @@ theorem ext {e₁ e₂ : asg₁.Iso asg₂} (h : e₁.toIso = e₂.toIso) : e₁
   cases e₁; cases e₂; congr
 
 /-- Identity isomorphism on an Abstract Scene Graph. -/
-@[refl] def refl (asg : AbstractSceneGraph OM) : asg.Iso asg where
+@[expose, refl] def refl (asg : AbstractSceneGraph OM) : asg.Iso asg where
   toIso := DirectedHeteroGraph.Iso.refl asg.graph
   preds_map := by
     have h : (DirectedHeteroGraph.Iso.refl asg.graph).formulaEquiv = Equiv.refl _ := by
@@ -1247,14 +1258,14 @@ theorem ext {e₁ e₂ : asg₁.Iso asg₂} (h : e₁.toIso = e₂.toIso) : e₁
     simp [h]
 
 /-- Inverse of an Abstract Scene Graph isomorphism. -/
-@[symm] def symm (e : asg₁.Iso asg₂) : asg₂.Iso asg₁ where
+@[expose, symm] def symm (e : asg₁.Iso asg₂) : asg₂.Iso asg₁ where
   toIso := e.toIso.symm
   preds_map := by
     have h : e.toIso.symm.formulaEquiv = e.toIso.formulaEquiv.symm := Equiv.ext fun _ ↦ rfl
     rw [h, ← e.preds_map, Equiv.symm_image_image]
 
 /-- Composition of Abstract Scene Graph isomorphisms (`e₁` followed by `e₂`). -/
-@[trans] def trans (e₁ : asg₁.Iso asg₂) (e₂ : asg₂.Iso asg₃) : asg₁.Iso asg₃ where
+@[expose, trans] def trans (e₁ : asg₁.Iso asg₂) (e₂ : asg₂.Iso asg₃) : asg₁.Iso asg₃ where
   toIso := e₁.toIso.trans e₂.toIso
   preds_map := by
     have hfun : (e₁.toIso.trans e₂.toIso).formulaEquiv =
@@ -1351,7 +1362,7 @@ instance instFintypeClassAttr : ∀ c, Fintype (ClassAttr c)
   | .staticObj => { elems := {.obsPos, .obsVel}, complete := fun a ↦ by cases a <;> simp }
 
 /-- Basic sort of each attribute in `ClassAttr`. -/
-def classAttrType : ∀ {c : Class}, ClassAttr c → Basic
+@[expose] def classAttrType : ∀ {c : Class}, ClassAttr c → Basic
   | _, .vehPos => .position | _, .vehVel => .velocity | _, .vehAcc => .acceleration
   | _, .obsPos => .position | _, .obsVel => .velocity
 
@@ -1380,20 +1391,20 @@ inductive PredSym : (n : ℕ) → (Fin n → Class ⊕ Basic) → Type
   | distLe : PredSym 2 ![Sum.inr .distance, Sum.inr .distance]
 
 /-- Object Model for the static-obstacle braking property. -/
-def brakingOM : ObjectModel where
+@[expose] def brakingOM : ObjectModel where
   ObjClass := Class
   BasicType := Basic
   Attr := ClassAttr
   attrType := classAttrType
   lang := ⟨FuncSym, PredSym⟩
   RelType := Rel
-  allowedRel _ _ _ := True
+  allowedRels := Set.univ
 
 /-- Real-valued basic domains $\mathcal{D}(t) = \mathbb{R}$ for every basic sort $t$. -/
 abbrev brakingValDom : Basic → Type := fun _ ↦ ℝ
 
 /-- Multi-sorted $\mathbb{R}$-structure interpreting `FuncSym` and `PredSym` on records. -/
-@[instance_reducible] noncomputable def brakingMSStruct :
+@[expose, instance_reducible] noncomputable def brakingMSStruct :
     brakingOM.lang.MSStructure
       (Sum.elim (brakingOM.AttributeRecord brakingValDom) brakingValDom) where
   funMap {_ _ _} sym x :=
@@ -1412,7 +1423,7 @@ abbrev brakingValDom : Basic → Type := fun _ ↦ ℝ
     | .distLe => { x | let d₁ : ℝ := x 0; let d₂ : ℝ := x 1; d₁ ≤ d₂ }
 
 /-- Canonical real-valued `AttributeRecord` interpretation of `brakingOM`. -/
-noncomputable def brakingInterp : brakingOM.Interpretation :=
+@[expose] noncomputable def brakingInterp : brakingOM.Interpretation :=
   ObjectModel.Interpretation.ofAttributeRecords brakingOM brakingValDom brakingMSStruct
 
 /-- Vertex type of the two-node abstract scene graph (`ego` and `obstacle`). -/
@@ -1431,14 +1442,14 @@ instance instQuiverBrakingNode : Quiver BrakingNode where
   Hom | .obstacle, .ego => PUnit | _, _ => PEmpty
 
 /-- Underlying directed heterogeneous multigraph $G_A$ of the braking example. -/
-def brakingGraph : DirectedHeteroGraph brakingOM where
+@[expose] def brakingGraph : DirectedHeteroGraph brakingOM where
   Node := BrakingNode
   nodeType | .ego => .vehicle | .obstacle => .staticObj
   edgeType _ := .inFrontOf
-  edge_allowed _ := trivial
+  edge_allowed _ := Set.mem_univ _
 
 /-- Abstract Scene Graph $ASG = (G_A, D)$ for the static-obstacle braking property. -/
-def brakingASG : AbstractSceneGraph brakingOM where
+@[expose] def brakingASG : AbstractSceneGraph brakingOM where
   graph := brakingGraph
   preds :=
     { brakingGraph.unaryAttrEqFormula .obstacle FuncSym.getObsVel FuncSym.zeroVel,
@@ -1447,7 +1458,7 @@ def brakingASG : AbstractSceneGraph brakingOM where
         FuncSym.pairDist FuncSym.twentyDist PredSym.distLe }
 
 /-- Safe braking attribute assignment ($x_{\mathrm{ego}} = 0$, $a_{\mathrm{ego}} = -1$). -/
-def safeBrakingAttrs :
+@[expose] def safeBrakingAttrs :
     ∀ u : brakingASG.graph.Node, brakingInterp.ObjDom (brakingASG.graph.nodeType u)
   | .ego => fun (a : ClassAttr .vehicle) ↦
     match a with | .vehPos => (0 : ℝ) | .vehVel => (10 : ℝ) | .vehAcc => (-1 : ℝ)
@@ -1455,7 +1466,7 @@ def safeBrakingAttrs :
     match a with | .obsPos => (1 : ℝ) | .obsVel => (0 : ℝ)
 
 /-- Non-braking attribute assignment violating braking ($a_{\mathrm{ego}} = 1 \ge 0$). -/
-def nonBrakingAttrs :
+@[expose] def nonBrakingAttrs :
     ∀ u : brakingASG.graph.Node, brakingInterp.ObjDom (brakingASG.graph.nodeType u)
   | .ego => fun (a : ClassAttr .vehicle) ↦
     match a with | .vehPos => (0 : ℝ) | .vehVel => (10 : ℝ) | .vehAcc => (1 : ℝ)

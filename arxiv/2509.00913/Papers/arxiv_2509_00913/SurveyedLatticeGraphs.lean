@@ -82,11 +82,10 @@ scalings.
 
 ## Source correspondence
 
-* Section S.5.A.1 (`\label{Non_Random_graphs_Laplacian}`, items (2), (3), (4), (5), (6), (11),
-  (12), (13)), Table II (`\label{tab:yaya}`), and Table III (`\label{tab:yaya2}`).
+* Section S.5.A.1 (items (2), (3), (4), (5), (6), (11), (12), (13)), Table II, and Table III.
 -/
 
-@[expose] public section
+public section
 open scoped Matrix
 namespace Papers.arxiv_2509_00913
 open SimpleGraph
@@ -228,6 +227,7 @@ end SpectralHelpers
 section ModifiedMGG
 
 /-- The modified Margulis–Gabber–Galil graph on `ZMod n × ZMod n` (Section S.5.A.1 (2)). -/
+@[expose, nolint defsWithUnderscore]
 def modifiedMggGraph (n : ℕ) : SimpleGraph (ZMod n × ZMod n) where
   Adj u v := u ≠ v ∧ ∃ i : Fin 8, ggPerm n i u = v
   symm := ⟨fun _ _ ⟨hne, i, hi⟩ ↦ ⟨hne.symm, ggInv i, by
@@ -237,6 +237,7 @@ def modifiedMggGraph (n : ℕ) : SimpleGraph (ZMod n × ZMod n) where
 @[simp, grind =] theorem modifiedMggGraph_adj {n : ℕ} {u v : ZMod n × ZMod n} :
     (modifiedMggGraph n).Adj u v ↔ u ≠ v ∧ ∃ i : Fin 8, ggPerm n i u = v := Iff.rfl
 /-- Decidable adjacency instance for `modifiedMggGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelModifiedMggGraphAdj (n : ℕ) : DecidableRel (modifiedMggGraph n).Adj :=
   fun _ _ ↦ decidable_of_iff' _ modifiedMggGraph_adj
 /-- The system size of `modifiedMggGraph n` is $N = n^2$. -/
@@ -318,9 +319,9 @@ end ModifiedMGG
 section SudokuGraph
 
 /-- Vertex type of the Sudoku graph: `((boxRow, boxCol), (inRow, inCol))` (`N = n^4`). -/
-abbrev SudokuVertex (n : ℕ) := (Fin n × Fin n) × (Fin n × Fin n)
+@[nolint defsWithUnderscore] abbrev SudokuVertex (n : ℕ) := (Fin n × Fin n) × (Fin n × Fin n)
 /-- The Sudoku graph on `SudokuVertex n` (Section S.5.A.1 (3)). -/
-def sudokuGraph (n : ℕ) : SimpleGraph (SudokuVertex n) where
+@[expose, nolint defsWithUnderscore] def sudokuGraph (n : ℕ) : SimpleGraph (SudokuVertex n) where
   Adj u v := u ≠ v ∧
     (u.1 = v.1 ∨ (u.1.1 = v.1.1 ∧ u.2.1 = v.2.1) ∨ (u.1.2 = v.1.2 ∧ u.2.2 = v.2.2))
   symm := ⟨fun _ _ ⟨hne, h⟩ ↦ ⟨hne.symm, by rcases h with h1 | h1 | h1 <;> simp [h1]⟩⟩
@@ -330,6 +331,7 @@ def sudokuGraph (n : ℕ) : SimpleGraph (SudokuVertex n) where
     (sudokuGraph n).Adj u v ↔ u ≠ v ∧
       (u.1 = v.1 ∨ (u.1.1 = v.1.1 ∧ u.2.1 = v.2.1) ∨ (u.1.2 = v.1.2 ∧ u.2.2 = v.2.2)) := Iff.rfl
 /-- Decidable adjacency instance for `sudokuGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelSudokuGraphAdj (n : ℕ) : DecidableRel (sudokuGraph n).Adj :=
   fun _ _ ↦ decidable_of_iff' _ sudokuGraph_adj
 /-- The vertex count of `sudokuGraph n` is $N = n^4$. -/
@@ -382,6 +384,7 @@ end SudokuGraph
 section Grid2dGraph
 
 /-- The 2D grid graph (`S.5.A.1 (4)`): `pathGraph (r + 1) □ pathGraph (c + 1)`. -/
+@[expose, nolint defsWithUnderscore]
 def grid2dGraph (r c : ℕ) : SimpleGraph (Fin (r + 1) × Fin (c + 1)) :=
   pathGraph (r + 1) □ pathGraph (c + 1)
 /-- Canonical-carrier equality with `Combinatorics.Grid.rectGridGraph (r + 1) (c + 1)`. -/
@@ -393,6 +396,7 @@ theorem grid2dGraph_eq_rectGridGraph (r c : ℕ) :
     (grid2dGraph r c).Adj x y ↔ ((pathGraph (r + 1)).Adj x.1 y.1 ∧ x.2 = y.2) ∨
       ((pathGraph (c + 1)).Adj x.2 y.2 ∧ x.1 = y.1) := Iff.rfl
 /-- Decidable adjacency instance for `grid2dGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelGrid2dGraphAdj (r c : ℕ) : DecidableRel (grid2dGraph r c).Adj :=
   fun _ _ ↦ decidable_of_iff' _ grid2dGraph_adj
 /-- The system size of `grid2dGraph r c` is $N = (r + 1)(c + 1)$. -/
@@ -419,6 +423,7 @@ theorem matrixSparsity_lapMatrix_grid2dGraph {r c : ℕ} (hr : 2 ≤ r) (hc : 2 
     rw [deg_box_eq (pathGraph (r + 1)) (pathGraph (c + 1)) (grid2dGraph r c) rfl,
       deg_path_one (by omega : 3 ≤ r + 1), deg_path_one (by omega : 3 ≤ c + 1)]) (by omega)
 /-- Isomorphism between `grid2dGraph (n - 1) (n - 1)` and `boxPower 2 (pathGraph n)` (`1 ≤ n`). -/
+@[expose, nolint defsWithUnderscore]
 def grid2dGraphSquareIsoBoxPower (n : ℕ) (hn : 1 ≤ n) :
     grid2dGraph (n - 1) (n - 1) ≃g boxPower 2 (pathGraph n) where
   toFun p := ![⟨p.1.1, by omega⟩, ⟨p.2.1, by omega⟩]
@@ -460,10 +465,10 @@ end Grid2dGraph
 section HexAndTriLattices
 
 /-- Second dropped corner `(2r + 1, c)` (even `c`) or `(0, c)` (odd `c`). -/
-def hexCornerDrop (r c : ℕ) : Fin (2 * r + 2) × Fin (c + 1) :=
+@[expose, nolint defsWithUnderscore] def hexCornerDrop (r c : ℕ) : Fin (2 * r + 2) × Fin (c + 1) :=
   (⟨if Even c then 2 * r + 1 else 0, by split_ifs <;> omega⟩, ⟨c, Nat.lt_succ_self c⟩)
 /-- Vertex set of the hexagonal lattice with `r` rows and `c` columns of hexagons. -/
-abbrev HexLatticeVertex (r c : ℕ) :=
+@[nolint defsWithUnderscore] abbrev HexLatticeVertex (r c : ℕ) :=
   {p : Fin (2 * r + 2) × Fin (c + 1) // p ≠ (0, 0) ∧ p ≠ hexCornerDrop r c}
 /-- For `1 ≤ c`, `HexLatticeVertex r c` has `2 * (r + 1) * (c + 1) - 2` vertices. -/
 theorem card_hexLatticeVertex (r : ℕ) {c : ℕ} (hc : 1 ≤ c) :
@@ -476,6 +481,7 @@ theorem card_hexLatticeVertex (r : ℕ) {c : ℕ} (hc : 1 ≤ c) :
     Finset.card_univ, Fintype.card_prod, Fintype.card_fin, Fintype.card_fin]; ring_nf
 
 /-- The hexagonal lattice graph with `r` rows and `c` columns of hexagons (`S.5.A.1 (5)`). -/
+@[expose, nolint defsWithUnderscore]
 def hexagonalLatticeGraph (r c : ℕ) : SimpleGraph (HexLatticeVertex r c) where
   Adj p q := ((p.1.1.val + 1 = q.1.1.val ∨ q.1.1.val + 1 = p.1.1.val) ∧ p.1.2 = q.1.2) ∨
     (p.1.1 = q.1.1 ∧ ((p.1.2.val + 1 = q.1.2.val ∧ (p.1.1.val + p.1.2.val) % 2 = 1) ∨
@@ -489,6 +495,7 @@ def hexagonalLatticeGraph (r c : ℕ) : SimpleGraph (HexLatticeVertex r c) where
         (p.1.1 = q.1.1 ∧ ((p.1.2.val + 1 = q.1.2.val ∧ (p.1.1.val + p.1.2.val) % 2 = 1) ∨
           (q.1.2.val + 1 = p.1.2.val ∧ (q.1.1.val + q.1.2.val) % 2 = 1))) := Iff.rfl
 /-- Decidable adjacency instance for `hexagonalLatticeGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelHexagonalLatticeGraphAdj (r c : ℕ) :
     DecidableRel (hexagonalLatticeGraph r c).Adj :=
   fun _ _ ↦ decidable_of_iff' _ hexagonalLatticeGraph_adj
@@ -547,7 +554,7 @@ theorem hexagonalLatticeGraph_connected {r c : ℕ} (hr : 1 ≤ r) (hc : 1 ≤ c
     (hrow p.1.2.val p.1.2.isLt).symm).trans ((hrow q.1.2.val q.1.2.isLt).trans (hcol q).symm) }
 
 /-- Triangular lattice vertex set (`S.5.A.1 (6)`): row `i` has `(c + 3 - i % 2) / 2` vertices. -/
-abbrev TriLatticeVertex (r c : ℕ) :=
+@[nolint defsWithUnderscore] abbrev TriLatticeVertex (r c : ℕ) :=
   {p : Fin (r + 1) × Fin ((c + 3) / 2 + 1) // p.2.val < (c + 3 - p.1.val % 2) / 2}
 
 private lemma sum_triRowCount (c m : ℕ) :
@@ -574,11 +581,12 @@ theorem card_triLatticeVertex (r c : ℕ) :
   exact sum_triRowCount c (r + 1)
 
 /-- Cross-row triangular lattice adjacency step between row `p₁` and row `q₁ = p₁ + 1`. -/
-abbrev triRowStep (p₁ p₂ q₁ q₂ : ℕ) : Prop :=
+@[nolint defsWithUnderscore] abbrev triRowStep (p₁ p₂ q₁ q₂ : ℕ) : Prop :=
   p₁ + 1 = q₁ ∧
     ((p₁ % 2 = 0 ∧ (q₂ = p₂ ∨ q₂ + 1 = p₂)) ∨ (p₁ % 2 = 1 ∧ (q₂ = p₂ ∨ q₂ = p₂ + 1)))
 
 /-- The triangular lattice graph with `r` rows and `c` columns (`S.5.A.1 (6)`). -/
+@[expose, nolint defsWithUnderscore]
 def triangularLatticeGraph (r c : ℕ) : SimpleGraph (TriLatticeVertex r c) where
   Adj p q := (p.1.1 = q.1.1 ∧ (p.1.2.val + 1 = q.1.2.val ∨ q.1.2.val + 1 = p.1.2.val)) ∨
     triRowStep p.1.1.val p.1.2.val q.1.1.val q.1.2.val ∨
@@ -597,6 +605,7 @@ def triangularLatticeGraph (r c : ℕ) : SimpleGraph (TriLatticeVertex r c) wher
         triRowStep p.1.1.val p.1.2.val q.1.1.val q.1.2.val ∨
         triRowStep q.1.1.val q.1.2.val p.1.1.val p.1.2.val := Iff.rfl
 /-- Decidable adjacency instance for `triangularLatticeGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelTriangularLatticeGraphAdj (r c : ℕ) :
     DecidableRel (triangularLatticeGraph r c).Adj :=
   fun _ _ ↦ decidable_of_iff' _ triangularLatticeGraph_adj
@@ -656,12 +665,14 @@ end HexAndTriLattices
 section Ladders
 
 /-- The 1D ladder graph of order $N = 2n$ (`S.5.A.1 (11)`): `pathGraph n □ pathGraph 2`. -/
+@[expose, nolint defsWithUnderscore]
 def ladderGraph (n : ℕ) : SimpleGraph (Fin n × Fin 2) := pathGraph n □ pathGraph 2
 /-- Adjacency characterization for `ladderGraph`. -/
 @[simp, grind =] theorem ladderGraph_adj {n : ℕ} {x y : Fin n × Fin 2} :
     (ladderGraph n).Adj x y ↔ ((pathGraph n).Adj x.1 y.1 ∧ x.2 = y.2) ∨
       ((pathGraph 2).Adj x.2 y.2 ∧ x.1 = y.1) := Iff.rfl
 /-- Decidable adjacency instance for `ladderGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelLadderGraphAdj (n : ℕ) : DecidableRel (ladderGraph n).Adj :=
   fun _ _ ↦ decidable_of_iff' _ ladderGraph_adj
 /-- The system size of `ladderGraph n` is $N = 2n$. -/
@@ -700,12 +711,14 @@ theorem finiteConditionNumber_lapMatrix_ladderGraph_ge {n : ℕ} (hn : 2 ≤ n) 
     (algebraicConnectivity_ladderGraph_le hn)
 
 /-- The circular ladder graph of order $N = 2n$ (`S.5.A.1 (12)`): `cycleGraph n □ pathGraph 2`. -/
+@[expose, nolint defsWithUnderscore]
 def circularLadderGraph (n : ℕ) : SimpleGraph (Fin n × Fin 2) := cycleGraph n □ pathGraph 2
 /-- Adjacency characterization for `circularLadderGraph`. -/
 @[simp, grind =] theorem circularLadderGraph_adj {n : ℕ} {x y : Fin n × Fin 2} :
     (circularLadderGraph n).Adj x y ↔ ((cycleGraph n).Adj x.1 y.1 ∧ x.2 = y.2) ∨
       ((pathGraph 2).Adj x.2 y.2 ∧ x.1 = y.1) := Iff.rfl
 /-- Decidable adjacency instance for `circularLadderGraph`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelCircularLadderGraphAdj (n : ℕ) :
     DecidableRel (circularLadderGraph n).Adj :=
   fun _ _ ↦ decidable_of_iff' _ circularLadderGraph_adj
@@ -752,6 +765,7 @@ end Ladders
 section RingOfCliques
 
 /-- The ring of `n` triangle cliques $K_3$ (`N = 3n` vertices, Section S.5.A.1 (13)). -/
+@[expose, nolint defsWithUnderscore]
 def ringOfCliques (n : ℕ) : SimpleGraph (Fin n × Fin 3) where
   Adj u v := (u.1 = v.1 ∧ u.2 ≠ v.2) ∨ ((u.1.val + 1) % n = v.1.val ∧ u.2 = 0 ∧ v.2 = 1) ∨
     ((v.1.val + 1) % n = u.1.val ∧ v.2 = 0 ∧ u.2 = 1)
@@ -763,6 +777,7 @@ def ringOfCliques (n : ℕ) : SimpleGraph (Fin n × Fin 3) where
       (u.1 = v.1 ∧ u.2 ≠ v.2) ∨ ((u.1.val + 1) % n = v.1.val ∧ u.2 = 0 ∧ v.2 = 1) ∨
         ((v.1.val + 1) % n = u.1.val ∧ v.2 = 0 ∧ u.2 = 1) := Iff.rfl
 /-- Decidable adjacency instance for `ringOfCliques`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelRingOfCliquesAdj (n : ℕ) : DecidableRel (ringOfCliques n).Adj :=
   fun _ _ ↦ decidable_of_iff' _ ringOfCliques_adj
 /-- The system size of `ringOfCliques n` is $N = 3n$. -/

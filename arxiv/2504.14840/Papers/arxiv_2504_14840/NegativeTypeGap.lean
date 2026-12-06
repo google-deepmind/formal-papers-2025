@@ -1,15 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Gavin Robertson, "Spectral Properties of
-   the Gramian of Finite Ultrametric Spaces", arXiv:2504.14840,
-   https://arxiv.org/abs/2504.14840v1. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gavin Robertson, "Spectral Properties of the
@@ -22,10 +12,11 @@ See README.md.
 -/
 
 public import PaperLib.Topology.MetricSpace.NegativeType.Basic
-public import PaperLib.Topology.MetricSpace.NegativeType.Schoenberg
-public import PaperLib.Topology.MetricSpace.NegativeType.Supremal
-public import PaperLib.Topology.MetricSpace.NegativeType.Ultrametric
 public import Papers.arxiv_2504_14840.Ultrametric
+
+import PaperLib.Topology.MetricSpace.NegativeType.Schoenberg
+import PaperLib.Topology.MetricSpace.NegativeType.Supremal
+import PaperLib.Topology.MetricSpace.NegativeType.Ultrametric
 
 /-!
 # Tuple Characterizations of Negative Type, Affine-Independent Embeddings, and the Gap $\Gamma_X(p)$

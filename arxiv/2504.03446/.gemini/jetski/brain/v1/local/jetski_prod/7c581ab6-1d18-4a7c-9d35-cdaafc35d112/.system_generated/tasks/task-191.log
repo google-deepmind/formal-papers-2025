@@ -1,0 +1,8 @@
+Build completed successfully (8132 jobs).
+duplicate-declarations: checked 10 local modules and 6471 dependency modules; no duplicate declarations.
+axioms: audited 830 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Nat.not_exists_pos_distinctDivisorChainSum_sub_isBigO"]
+[«arxiv-2504-03446»/Papers_arxiv_2504_03446:default] Axiom audit: 2883 declarations checked; axioms used: [Quot.sound, Classical.choice, propext, _private.PaperLib.NumberTheory.ArithmeticFunction.DivisorPartition.ErdosLoxton.0.PaperLib.Nat.not_exists_pos_distinctDivisorChainSum_sub_isBigO.megatheoremAx]
+-- Linting passed for «arxiv-2504-03446»/Papers_arxiv_2504_03446:default.
+OK   /work/paper/formalization.yaml
+eligible for public

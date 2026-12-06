@@ -11,7 +11,7 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_01543.Formulation
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
@@ -24,6 +24,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2501_01543.Formulation
 
 /-!
 # Asymptotic Regimes Case (i) and Case (ii) at Low Wavenumbers
@@ -64,7 +65,7 @@ of Tro, Grooms, and Julien (`arXiv:2501.01543v1`) under standard Lean axioms.
 None for the results formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_01543
 
@@ -74,6 +75,7 @@ open Set Filter
 
 /-- Rescaled Rayleigh number `Ra_hat₀ = ε ^ (1 / 2) * Ra₀` used in Cases (i)–(iv)
 (Section 3.1, line 320; Section 3.2, line 360). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case1RaHat₀ (ε Ra₀ : ℝ) : ℝ :=
   ε ^ ((1 : ℝ) / 2) * Ra₀
 
@@ -83,6 +85,7 @@ lemma case1RaHat₀_apply (ε Ra₀ : ℝ) : case1RaHat₀ ε Ra₀ = ε ^ ((1 :
 /-- Leading-order linear stability ODE system with Ekman pumping boundary conditions in Case (i)
 (`k_⊥^2 ~ ε^{1/2}`), where `ψ₀ = k_⊥ ^ (-2) * ε ^ (-1/2) * ψ_check₀`, `θ₀ = k_⊥ ^ (-2) * θ_check₀`,
 and `Ra_hat₀ = ε ^ (1 / 2) * Ra₀` (Section 3.1, Eqs. (3.5)–(3.6)). -/
+@[expose, nolint defsWithUnderscore]
 def IsCase1Mode (ε σ k_perp Ra₀ : ℝ) (w₀ ψ_check₀ θ_check₀ : ℝ → ℝ) : Prop :=
   (∀ Z ∈ Ioo (0 : ℝ) 1, -deriv w₀ Z = k_perp ^ 2 * ε ^ (-(1 : ℝ) / 2) * ψ_check₀ Z) ∧
   (∀ Z ∈ Ioo (0 : ℝ) 1, deriv ψ_check₀ Z = ((ε ^ ((1 : ℝ) / 2) * Ra₀) / σ) * θ_check₀ Z) ∧
@@ -99,6 +102,7 @@ lemma isCase1Mode_def (ε σ k_perp Ra₀ : ℝ) (w₀ ψ_check₀ θ_check₀ :
       w₀ 1 = (1 / Real.sqrt 2) * ψ_check₀ 1 := Iff.rfl
 
 /-- Case (i) analytical vertical velocity eigenfunction `w₀(Z)` (Section 3.1, Eq. (3.7a)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case1W₀ (A ε k_perp Ra₀ Z : ℝ) : ℝ :=
   A * ((ε ^ ((1 : ℝ) / 2) / Real.sqrt 2) * (Ra₀ ^ ((1 : ℝ) / 2) / k_perp) *
       Real.cos (Z * Real.sqrt (k_perp ^ 2 * Ra₀)) +
@@ -106,6 +110,7 @@ noncomputable def case1W₀ (A ε k_perp Ra₀ Z : ℝ) : ℝ :=
 
 /-- Case (i) analytical unrescaled streamfunction eigenfunction `ψ₀(Z)`
 (Section 3.1, Eq. (3.7b)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case1Psi₀ (A ε k_perp Ra₀ Z : ℝ) : ℝ :=
   A * (Ra₀ ^ ((1 : ℝ) / 2) / k_perp ^ 3) *
     (-Real.cos (Z * Real.sqrt (k_perp ^ 2 * Ra₀)) +
@@ -114,6 +119,7 @@ noncomputable def case1Psi₀ (A ε k_perp Ra₀ Z : ℝ) : ℝ :=
 
 /-- Case (i) analytical rescaled streamfunction eigenfunction
 `ψ_check₀(Z) = k_⊥ ^ 2 * ε ^ (1 / 2) * ψ₀(Z)` (Section 3.1, Eq. (3.7b)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case1PsiCheck₀ (A ε k_perp Ra₀ Z : ℝ) : ℝ :=
   A * ((ε ^ ((1 : ℝ) / 2) * Ra₀ ^ ((1 : ℝ) / 2)) / k_perp) *
     (-Real.cos (Z * Real.sqrt (k_perp ^ 2 * Ra₀)) +
@@ -122,15 +128,18 @@ noncomputable def case1PsiCheck₀ (A ε k_perp Ra₀ Z : ℝ) : ℝ :=
 
 /-- Case (i) analytical unrescaled temperature eigenfunction `θ₀(Z) = σ * k_⊥ ^ (-2) * w₀(Z)`
 (Section 3.1, line 342). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case1Theta₀ (A σ ε k_perp Ra₀ Z : ℝ) : ℝ :=
   σ * k_perp ^ (-2 : ℤ) * case1W₀ A ε k_perp Ra₀ Z
 
 /-- Case (i) analytical rescaled temperature eigenfunction `θ_check₀(Z) = σ * w₀(Z)`
 (Section 3.1, Eq. (3.5c) and line 342). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case1ThetaCheck₀ (A σ ε k_perp Ra₀ Z : ℝ) : ℝ :=
   σ * case1W₀ A ε k_perp Ra₀ Z
 
 /-- Case (i) eigenvalue dispersion relation for `Ra₀` (Section 3.1, Eq. (3.8)). -/
+@[expose, nolint defsWithUnderscore]
 def case1Dispersion (ε k_perp Ra₀ : ℝ) : Prop :=
   ((Real.sqrt (2 * ε) * Real.sqrt (k_perp ^ 2 * Ra₀)) / k_perp ^ 2) *
       Real.cos (Real.sqrt (k_perp ^ 2 * Ra₀)) +
@@ -594,6 +603,7 @@ theorem tendsto_case1Ra₀_of_small_kPerp {ε : ℝ} (hε : 0 < ε) {Ra₀ : ℝ
 (`ε^{1/2} ≳ k_⊥^2 ≳ ε^2`), where horizontal diffusion of `ψ₀` is subdominant (`∂_Z w₀ = 0`),
 `ψ₀ = k_⊥ ^ (-2) * ε ^ (-1/2) * ψ_check₀`, `θ₀ = k_⊥ ^ (-2) * θ_check₀`, and
 `Ra_hat₀ = ε ^ (1 / 2) * Ra₀` (Section 3.2, Eqs. (3.9) and (3.6)). -/
+@[expose, nolint defsWithUnderscore]
 def IsCase2Mode (ε σ _k_perp Ra₀ : ℝ) (w₀ ψ_check₀ θ_check₀ : ℝ → ℝ) : Prop :=
   (∀ Z ∈ Ioo (0 : ℝ) 1, deriv w₀ Z = 0) ∧
   (∀ Z ∈ Ioo (0 : ℝ) 1, deriv ψ_check₀ Z = ((ε ^ ((1 : ℝ) / 2) * Ra₀) / σ) * θ_check₀ Z) ∧
@@ -610,33 +620,40 @@ lemma isCase2Mode_def (ε σ k_perp Ra₀ : ℝ) (w₀ ψ_check₀ θ_check₀ :
       w₀ 1 = (1 / Real.sqrt 2) * ψ_check₀ 1 := Iff.rfl
 
 /-- Case (ii) vertical velocity profile `w₀(Z) = A` (Section 3.2, Eq. (3.10a)). -/
+@[expose, nolint defsWithUnderscore]
 def case2W₀ (A _Z : ℝ) : ℝ := A
 
 /-- Case (ii) unrescaled streamfunction profile `ψ₀(Z) = A * (Ra₀ / k_⊥ ^ 2) * (Z - 1 / 2)`
 (Section 3.2, Eq. (3.10b)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case2Psi₀ (A k_perp Ra₀ Z : ℝ) : ℝ :=
   A * (Ra₀ / k_perp ^ 2) * (Z - 1 / 2)
 
 /-- Case (ii) rescaled streamfunction profile `ψ_check₀(Z) = A * (ε ^ (1 / 2) * Ra₀) * (Z - 1 / 2)`
 (Section 3.2, Eq. (3.10b)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case2PsiCheck₀ (A ε Ra₀ Z : ℝ) : ℝ :=
   A * (ε ^ ((1 : ℝ) / 2) * Ra₀) * (Z - 1 / 2)
 
 /-- Case (ii) unrescaled temperature profile `θ₀(Z) = (σ * A) / k_⊥ ^ 2`
 (Section 3.2, Eq. (3.10c)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case2Theta₀ (A σ k_perp _Z : ℝ) : ℝ :=
   (σ * A) / k_perp ^ 2
 
 /-- Case (ii) rescaled temperature profile `θ_check₀(Z) = σ * A`
 (Section 3.2, Eq. (3.9c) and Eq. (3.10c)). -/
+@[expose, nolint defsWithUnderscore]
 def case2ThetaCheck₀ (A σ _Z : ℝ) : ℝ :=
   σ * A
 
 /-- Case (ii) rescaled critical Rayleigh number `Ra_hat₀ = 2 * √2` (Section 3.2, Eq. (3.11)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case2RaHat₀ : ℝ :=
   2 * Real.sqrt 2
 
 /-- Case (ii) critical Rayleigh number `Ra₀ = 2 * √2 / ε ^ (1 / 2)` (Section 3.2, Eq. (3.11)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case2Ra₀ (ε : ℝ) : ℝ :=
   2 * Real.sqrt 2 / ε ^ ((1 : ℝ) / 2)
 

@@ -30,7 +30,8 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 Formalization of Sections 3.3 (`L1212–1530`) and 3.5 (`L1805–2093`) of "Ising 100: review of
 solutions" (`arXiv:2504.09661v1`), covering Kronecker product identities (`kronecker_one_one`,
 `kronecker_mul`, `kronecker_transpose`, `kronecker_inv`, `det_kronecker_eq`), Kasteleyn's free-BC
-dimer determinant and free-energy limit, the Fisher 6-site cluster bijection and Schur-complement
+dimer determinant (`pfaffian_sq_kasteleynFreeMatrix`) and free-energy limit, the Fisher 6-site
+cluster bijection and Schur-complement
 $6 \to 4$ determinant reduction, and the toroidal $4MN \times 4MN$ Ising determinant evaluation
 and Onsager free-energy limit.
 

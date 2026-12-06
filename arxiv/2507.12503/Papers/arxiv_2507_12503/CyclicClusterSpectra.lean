@@ -22,12 +22,12 @@ import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.RingTheory.RootsOfUnity.Complex
 
 /-!
-# Cyclic Cluster Spectra, Lemma 3 Errata, and Belief-Propagation Eigenvector Substitution
+# Cyclic Cluster Spectra, Lemma 3 Parity Analysis, and Belief-Propagation Eigenvector Substitution
 
 Circulant spectral theory for the cyclic cluster interaction matrices $T_1, T_2 \in
 \mathbb{R}^{K \times K}$ from Section 4.4 and Appendix C, concrete `K = 4` and general `Even K`
 disproofs of the unqualified single-real-eigenvalue claim in Lemma 3, sharp `Odd K`
-if-and-only-if repairs, and the belief-propagation Eq. (7) substitution bridge to the complex
+if-and-only-if repairs, and the belief-propagation Eq. (8) substitution bridge to the complex
 non-backtracking matrix $B_\alpha$ under standard Lean axioms.
 
 ## Main declarations
@@ -49,7 +49,7 @@ non-backtracking matrix $B_\alpha$ under standard Lean axioms.
   `t2Eigenvalue_im_ne_zero_iff_odd`,
   `existsUnique_real_eigenvalue_cyclicImbalanceMatrix_iff_odd`,
   `existsUnique_real_eigenvalue_cyclicShiftAffinityMatrix_iff_odd`.
-- **BP Eq. (7) and $B_\alpha$ bridges**: `cyclicBPEigenMessage`, `orientedCyclicMode`,
+- **BP Eq. (8) and $B_\alpha$ bridges**: `cyclicBPEigenMessage`, `orientedCyclicMode`,
   `t1_bpMat_mul_transpose_eq_mul_diagonal`, `t2_bpMat_mul_transpose_eq_mul_diagonal`,
   `isOriented_t1_kronecker_iff_bpMat_eq_smul_complexNonBacktrackingMatrix`,
   `isOriented_t2_kronecker_iff_bpMat_eq_smul_complexNonBacktrackingMatrix`,
@@ -60,11 +60,11 @@ non-backtracking matrix $B_\alpha$ under standard Lean axioms.
 
 - Keishi Sando and Hideitsu Hino, *Complex non-backtracking matrix for directed graphs*,
   `arXiv:2507.12503v1`, `main.tex`
-  (`\label{lemma:spectral_matrix_T}` and Appendix C, lines 823–855 and 1068–1086).
+  (Section 4.4, Lemma 3, and Appendix C, lines 823–855 and 1068–1086).
 
 ## Formalization Notes
 
-- **Lemma 3 (`\label{lemma:spectral_matrix_T}`, `main.tex`, lines 844–846, `arXiv:2507.12503v1`)**:
+- **Lemma 3 (Section 4.4, `main.tex`, lines 844–846, `arXiv:2507.12503v1`)**:
   The compiled statement asserts for all cluster counts `K` that $T_1$ has a single real
   eigenvalue with all remaining eigenvalues purely imaginary, and that $T_2$ has a single real
   eigenvalue with the remaining eigenvalues $(f - g)\exp(2\pi i k / K)$ ($k = 1, \dots, K - 1$).
@@ -588,7 +588,7 @@ end CirculantFourierSpectra
 
 /-! ### 3. Lemma 3 Counterexamples (`Even K`) and Sharp `Odd K` Iff Repairs -/
 
-section Lemma3ErrataAndRepairs
+section Lemma3ParityRepairs
 
 private lemma sin_two_pi_mul_div_eq_zero_iff {K k : ℕ} (hk0 : 0 < k) (hkK : k < K) :
     Real.sin (2 * Real.pi * k / K) = 0 ↔ 2 * k = K := by
@@ -870,9 +870,9 @@ theorem existsUnique_real_eigenvalue_cyclicShiftAffinityMatrix_iff_odd {K : ℕ}
         have hzero : (t2Eigenvalue K f g k).im = 0 := by rw [← hk]; simp
         exact (him hzero).elim
 
-end Lemma3ErrataAndRepairs
+end Lemma3ParityRepairs
 
-/-! ### 4. Belief-Propagation Eq. (7) Eigenvector Substitution and CNBT Bridges -/
+/-! ### 4. Belief-Propagation Eq. (8) Eigenvector Substitution and CNBT Bridges -/
 
 section BPEigenvectorBridge
 
@@ -927,7 +927,7 @@ private lemma bpMat_row_cyclicBPEigenMessage {V : Type*} (G : Digraph V) (K : �
   ext a
   simp [bpMat_apply, cyclicBPEigenMessage_apply]
 
-/-- General BP Eq. (7) Sylvester diagonalization for $T_1$ (`K ≥ 3`) under arbitrary Fourier mode
+/-- General BP Eq. (8) Sylvester diagonalization for $T_1$ (`K ≥ 3`) under arbitrary Fourier mode
 assignment `k : Dart → Fin K`. -/
 theorem t1_bpMat_mul_transpose_eq_mul_diagonal {V : Type*} (G : Digraph V)
     [Fintype G.toSimpleGraphInclusive.Dart] [DecidableEq G.toSimpleGraphInclusive.Dart]
@@ -942,7 +942,7 @@ theorem t1_bpMat_mul_transpose_eq_mul_diagonal {V : Type*} (G : Digraph V)
   rw [bpMat_row_cyclicBPEigenMessage, Matrix.mulVec_smul,
     cyclicImbalanceMatrix_mulVec_fourierMode hK e (k d), smul_comm]
 
-/-- General BP Eq. (7) Sylvester diagonalization for $T_2$ (`K ≥ 2`) under arbitrary Fourier mode
+/-- General BP Eq. (8) Sylvester diagonalization for $T_2$ (`K ≥ 2`) under arbitrary Fourier mode
 assignment `k : Dart → Fin K`. -/
 theorem t2_bpMat_mul_transpose_eq_mul_diagonal {V : Type*} (G : Digraph V)
     [Fintype G.toSimpleGraphInclusive.Dart] [DecidableEq G.toSimpleGraphInclusive.Dart]
@@ -1016,7 +1016,7 @@ private lemma t2Eigenvalue_orientedCyclicMode_eq {V : Type*} (G : Digraph V)
       t2Eigenvalue_of_ne_zero f g hk_ne_sub, hm1v, dartWeight_of_strictInAdj _ hd, hstar]
   · exact absurd (biAdj_iff.mp hd).2 (hG.not_adj_symm (biAdj_iff.mp hd).1)
 
-/-- Exact BP Eq. (7) bridge to $B_i$ for $T_1$ (`K ≥ 3`) on any oriented finite digraph `G`:
+/-- Exact BP Eq. (8) bridge to $B_i$ for $T_1$ (`K ≥ 3`) on any oriented finite digraph `G`:
 with `α = i` and scaling `c = (2e - 1) sin(2π/K)`, the Kronecker fixed-point equation
 `δ = (T₁ ⊗ B) *ᵥ δ` is equivalent to `bpMat δ = c • (complexNonBacktrackingMatrix G i * bpMat δ)`.
 -/
@@ -1058,7 +1058,7 @@ theorem isOriented_t1_four_kronecker_iff_bpMat_eq_smul_complexNonBacktrackingMat
   rw [hc] at h
   exact h
 
-/-- Exact BP Eq. (7) bridge to $B_{\zeta_K}$ for $T_2$ (`K ≥ 2`) on any oriented finite digraph
+/-- Exact BP Eq. (8) bridge to $B_{\zeta_K}$ for $T_2$ (`K ≥ 2`) on any oriented finite digraph
 `G`: with `α = exp(2πi/K)` and scaling `c = f - g`, `δ = (T₂ ⊗ B) *ᵥ δ` is equivalent to
 `bpMat δ = (f - g) • (complexNonBacktrackingMatrix G (cyclicRoot K) * bpMat δ)`. -/
 theorem isOriented_t2_kronecker_iff_bpMat_eq_smul_complexNonBacktrackingMatrix {V : Type*}

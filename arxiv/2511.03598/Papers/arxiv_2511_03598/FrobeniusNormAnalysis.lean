@@ -66,11 +66,13 @@ section KRPSketchModel
 
 /-- Sample space `Fin ℓ → (k : Fin d) → Fin (n k) → ℝ` of `ℓ` independent columns across `d`
 standard Gaussian factor matrices of row dimensions `n : Fin d → ℕ`. -/
+@[nolint defsWithUnderscore]
 abbrev KRPSampleSpace {d : ℕ} (n : Fin d → ℕ) (ℓ : ℕ) : Type :=
   Fin ℓ → (k : Fin d) → Fin (n k) → ℝ
 
 /-- Product standard Gaussian measure on `KRPSampleSpace n ℓ`, assigning i.i.d. `𝒩(0, 1)` entries
 across all columns `i : Fin ℓ`, modes `k : Fin d`, and row indices `j : Fin (n k)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def krpGaussianMeasure {d : ℕ} (n : Fin d → ℕ) (ℓ : ℕ) :
     Measure (KRPSampleSpace n ℓ) :=
   Measure.pi fun _ : Fin ℓ ↦ Measure.pi fun k : Fin d ↦ Measure.pi fun _ : Fin (n k) ↦
@@ -87,6 +89,7 @@ instance instIsProbabilityMeasureKrpGaussianMeasure {d : ℕ} (n : Fin d → ℕ
   rw [krpGaussianMeasure_def]; infer_instance
 
 /-- The `k`-th random factor matrix `Ω_k : Matrix (Fin (n k)) (Fin ℓ) ℝ` of a sample `ω`. -/
+@[nolint defsWithUnderscore]
 def krpFactorMat {d : ℕ} {n : Fin d → ℕ} {ℓ : ℕ} (ω : KRPSampleSpace n ℓ) (k : Fin d) :
     Matrix (Fin (n k)) (Fin ℓ) ℝ :=
   of fun j i ↦ ω i k j
@@ -100,6 +103,7 @@ theorem krpFactorMat_def {d : ℕ} {n : Fin d → ℕ} {ℓ : ℕ} (ω : KRPSamp
 
 /-- Measurable equivalence flattening `KRPSampleSpace n ℓ` to entrywise `(k, j, i)` coordinates
 across all factor matrices `Ω_1, …, Ω_d`. -/
+@[nolint defsWithUnderscore]
 def krpFlatMeasurableEquiv {d : ℕ} (n : Fin d → ℕ) (ℓ : ℕ) :
     KRPSampleSpace n ℓ ≃ᵐ (((k : Fin d) × Fin (n k) × Fin ℓ) → ℝ) where
   toFun ω p := ω p.2.2 p.1 p.2.1
@@ -148,6 +152,7 @@ theorem measurePreserving_krpFlatMeasurableEquiv {d : ℕ} (n : Fin d → ℕ) (
 
 /-- Khatri–Rao product sketch matrix `piKhatriRao (krpFactorMat ω)` of dimensions
 `((k : Fin d) → Fin (n k)) × Fin ℓ`. -/
+@[nolint defsWithUnderscore]
 def krpSketchMatrix {d : ℕ} {n : Fin d → ℕ} {ℓ : ℕ} (ω : KRPSampleSpace n ℓ) :
     Matrix ((k : Fin d) → Fin (n k)) (Fin ℓ) ℝ :=
   piKhatriRao (krpFactorMat ω)
@@ -162,6 +167,7 @@ theorem krpSketchMatrix_def {d : ℕ} {n : Fin d → ℕ} {ℓ : ℕ} (ω : KRPS
 /-- Reindexed Khatri–Rao product sketch matrix `(krpSketchMatrix ω).submatrix e id` along an
 arbitrary row equivalence `e : N_idx ≃ ((k : Fin d) → Fin (n k))` (covering reversed-mode
 `Ω_d ⊙ ⋯ ⊙ Ω_1` and `TTSuffixIdx` unfoldings). -/
+@[nolint defsWithUnderscore]
 def krpSketchMatrixReindex {d : ℕ} {n : Fin d → ℕ} {ℓ : ℕ} {N_idx : Type*}
     (e : N_idx ≃ ((k : Fin d) → Fin (n k))) (ω : KRPSampleSpace n ℓ) :
     Matrix N_idx (Fin ℓ) ℝ :=
@@ -315,7 +321,7 @@ theorem krp_frobenius_sq_unbiased_reindex {d ℓ : ℕ} {n : Fin d → ℕ} {m N
   simp_rw [mul_krpSketchMatrixReindex_eq e A]
   rw [krp_frobenius_sq_unbiased hℓ, frobenius_norm_sq_submatrix_right]
 
-/-- **Equation (3.9) (`\label{eqn:krd}`, `main.tex:433`)**: for any row vector
+/-- **Equation (3.8) (`main.tex:433`)**: for any row vector
 `y : ((k : Fin d) → Fin (n k)) → ℝ`, column `i : Fin ℓ`, and real `1 ≤ p`,
 `(∫ ω, |∑ idx, y idx * ∏ k, ω i k (idx k)| ^ p ∂μ) ^ (1 / p) ≤ (C * √p)^d * ‖y‖_2`. -/
 theorem krp_col_inner_lp_le {d ℓ : ℕ} {n : Fin d → ℕ}
@@ -340,6 +346,7 @@ theorem krp_col_inner_lp_le {d ℓ : ℕ} {n : Fin d → ℕ}
 
 /-- Centered normalized `i`-th column squared-norm deviation (`main.tex:425`):
 `X_i(ω) = (1 / ‖A‖^2) * (∑ j, ((A * krpSketchMatrix ω) j i)^2 - ‖A‖^2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def krpColDev {d ℓ : ℕ} {n : Fin d → ℕ} {m : Type*} [Fintype m]
     (A : Matrix m ((k : Fin d) → Fin (n k)) ℝ) (i : Fin ℓ) (ω : KRPSampleSpace n ℓ) : ℝ :=
   (1 / ‖A‖ ^ 2) * ((∑ j : m, ((A * krpSketchMatrix ω) j i) ^ 2) - ‖A‖ ^ 2)
@@ -598,6 +605,7 @@ theorem krpColDev_lp_le {d ℓ : ℕ} {n : Fin d → ℕ} {m : Type*} [Fintype m
 
 /-- Universal `ψ_{1/d}` Orlicz norm bound constant `(2e)^d * 2 * (C_S √2)^(2d)` for
 `krpColDev A i` (`main.tex:441`). -/
+@[nolint defsWithUnderscore]
 noncomputable def krpOrliczConst (d : ℕ) : ℝ :=
   (2 * Real.exp 1) ^ d * (2 * (gaussianSubgaussianConst * Real.sqrt 2) ^ (2 * d))
 
@@ -637,6 +645,7 @@ end UnbiasedAndOrliczBounds
 section Theorem34
 
 /-- Gaussian-regime prefactor `C_1(1/d) * C_d` (`main.tex:444`). -/
+@[nolint defsWithUnderscore]
 noncomputable def krpNormConstRawPrime (d : ℕ) : ℝ :=
   subWeibullSumConst1 (1 / (d : ℝ)) * krpOrliczConst d
 
@@ -648,6 +657,7 @@ theorem krpNormConstRawPrime_pos {d : ℕ} (hd : 1 ≤ d) : 0 < krpNormConstRawP
   exact mul_pos (subWeibullSumConst1_pos (one_div_pos.mpr (mod_cast hd))) (krpOrliczConst_pos d)
 
 /-- Sample-complexity Gaussian-regime constant `√2 * krpNormConstRawPrime d`. -/
+@[nolint defsWithUnderscore]
 noncomputable def krpNormConstPrime (d : ℕ) : ℝ :=
   Real.sqrt 2 * krpNormConstRawPrime d
 
@@ -659,6 +669,7 @@ theorem krpNormConstPrime_pos {d : ℕ} (hd : 1 ≤ d) : 0 < krpNormConstPrime d
   exact mul_pos (Real.sqrt_pos.mpr zero_lt_two) (krpNormConstRawPrime_pos hd)
 
 /-- Heavy-tail-regime constant `C_2(1/d) * C_d` (`main.tex:444`). -/
+@[nolint defsWithUnderscore]
 noncomputable def krpNormConstDoublePrime (d : ℕ) : ℝ :=
   subWeibullSumConst2 (1 / (d : ℝ)) * krpOrliczConst d
 
@@ -803,7 +814,7 @@ private lemma krp_quad_sample_bound {d ℓ : ℕ} (hd : 1 ≤ d) {ε δ : ℝ} (
     _ ≤ ε * 1 := mul_le_mul_of_nonneg_left hsum_le1 hε.le
     _ = ε := mul_one ε
 
-/-- **Theorem 3.4 (`\label{thm:frobenius-preservation}`, `main.tex:410-415`)**:
+/-- **Theorem 3.4 (`main.tex:410-415`)**:
 for any mode count `d ≥ 1` (generalizing `d > 1`), dimensions `n`, row index type `[Fintype m]`,
 matrix `A : Matrix m ((k : Fin d) → Fin (n k)) ℝ`, tolerance `ε > 0`, failure probability
 `0 < δ ≤ 1`, and sample size `ℓ` satisfying
@@ -879,7 +890,7 @@ end Theorem34
 
 section Corollary35
 
-/-- **Corollary 3.5 (`\label{corr:frobeniusnormpreservation}`, `main.tex:458-467`)**:
+/-- **Corollary 3.5 (`main.tex:458-467`)**:
 for any `d ≥ 1`, `ζ > 1`, `0 < δ ≤ 1`, and sample size `ℓ` satisfying
 `4 * max (krpNormConstDoublePrime d * (ζ / (ζ - 1)) * log(2/δ)^d)`
 `  ((ζ / (ζ - 1))^2 * krpNormConstPrime d^2 * log(2/δ)^2) ≤ ℓ`,
@@ -949,6 +960,7 @@ end Corollary35
 section ResidualErrorAndWitness
 
 /-- Suffix mode dimensions `Fin (d - k) → ℕ` matching `Matrix.TTSuffixIdx n k` definitionally. -/
+@[nolint defsWithUnderscore]
 abbrev ttSuffixDims {d : ℕ} (n : Fin d → ℕ) (k : ℕ) : Fin (d - k) → ℕ :=
   fun j ↦ n ⟨k + j.1, by omega⟩
 
@@ -981,7 +993,7 @@ private lemma tt_mode1_mul_krpSketchMatrix {d ℓ : ℕ} (hd : 2 ≤ d) {n : Fin
       (coreVertUnfold T 0 (by omega) * suffixHorizUnfold T 1 (by omega)) * krpSketchMatrix ω :=
   (Matrix.mul_assoc _ _ _).symm
 
-/-- **Remark 3.1 unbiasedness (`\label{rem:normestimation}`, `\eqref{eq:resid_norm_estimation}`)**:
+/-- **Remark 3.1 unbiasedness (Equation (3.7), `main.tex:378-386`)**:
 `(1 / ℓ) * ‖V(X_1) * (H(X_{2:d}) * Ω)‖_F^2` is an unbiased estimator of `‖X‖_F^2` when
 `d ≥ 2` and `r 0 = 1`. -/
 theorem rem_input_norm_sq_unbiased {d ℓ : ℕ} (hd : 2 ≤ d) (hℓ : 1 ≤ ℓ) {n : Fin d → ℕ}
@@ -997,7 +1009,7 @@ theorem rem_input_norm_sq_unbiased {d ℓ : ℕ} (hd : 2 ≤ d) (hℓ : 1 ≤ �
   rw [krp_frobenius_sq_unbiased hℓ,
     frobenius_norm_coreVertUnfold_zero_mul_suffixHorizUnfold hd hr0 T]
 
-/-- **Remark 3.1 relative preservation (`\eqref{eq:resid_norm_estimation}`)**: for `2 ≤ d`,
+/-- **Remark 3.1 relative preservation (Equation (3.7), `main.tex:378-386`)**: for `2 ≤ d`,
 `r 0 = 1`, `0 < ε`, `0 < δ ≤ 1`, and `ℓ` satisfying the `(d - 1)`-mode Theorem 3.4 threshold, the
 mode-1 KRP sketch estimates `‖T.eval‖_F^2` within factor `1 ± ε` with probability `≥ 1 - δ`. -/
 theorem rem_input_norm_preservation {d ℓ : ℕ} (hd : 2 ≤ d) {n : Fin d → ℕ}
@@ -1017,7 +1029,7 @@ theorem rem_input_norm_preservation {d ℓ : ℕ} (hd : 2 ≤ d) {n : Fin d → 
     (coreVertUnfold T 0 (by omega) * suffixHorizUnfold T 1 (by omega)) hε hδ0 hδ1 hℓ
 
 /-- **Remark 3.1 order-of-magnitude preservation**: Corollary 3.5 applied to the mode-1 input
-norm estimator `\eqref{eq:resid_norm_estimation}` with KRP order `d - 1`. -/
+norm estimator (Equation (3.7), `main.tex:378-386`) with KRP order `d - 1`. -/
 theorem rem_input_norm_order_preservation {d ℓ : ℕ} (hd : 2 ≤ d) {n : Fin d → ℕ}
     {r : Fin (d + 1) → ℕ} [NeZero (r 0)] [NeZero (r (Fin.last d))] (hr0 : r 0 = 1)
     (T : TTDecomposition d n r ℝ) {ζ δ : ℝ} (hζ : 1 < ζ) (hδ0 : 0 < δ) (hδ1 : δ ≤ 1)
@@ -1039,6 +1051,7 @@ theorem rem_input_norm_order_preservation {d ℓ : ℕ} (hd : 2 ≤ d) {n : Fin 
 
 /-- Mode-`k` adaptive residual matrix `A_k = (1 - Q_k * Q_kᵀ) * (Z * H(X_{k+1:d}))` from
 `main.tex:485`. -/
+@[nolint defsWithUnderscore]
 def modeResidualMat {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ} (T : TTDecomposition d n r ℝ)
     (k : ℕ) (hk : k + 1 < d) {m_row ρ : Type*} [Fintype m_row] [Fintype ρ]
     [DecidableEq m_row] (Q_k : Matrix m_row ρ ℝ)

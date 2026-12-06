@@ -100,6 +100,7 @@ variable {n l : ℕ}
   (x₀ : EuclideanSpace ℝ (Fin n)) (T : ℝ) (p₀ : ℝ → EuclideanSpace ℝ (Fin l))
 
 /-- Partial Jacobian matrix $\frac{\partial f}{\partial x}(z)$ in `EuclideanSpace.basisFun`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dfdxMatrix (z : ℝ × EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin l)) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.toEuclideanLin.symm ((fderiv ℝ (fun y ↦ f (z.1, y, z.2.2)) z.2.1).toLinearMap)
@@ -112,6 +113,7 @@ theorem dfdxMatrix_def (z : ℝ × EuclideanSpace ℝ (Fin n) × EuclideanSpace 
   rfl
 
 /-- Partial Jacobian matrix $\frac{\partial f}{\partial p}(z)$ in `EuclideanSpace.basisFun`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dfdpMatrix (z : ℝ × EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin l)) :
     Matrix (Fin n) (Fin l) ℝ :=
   Matrix.toEuclideanLin.symm ((fderiv ℝ (fun q ↦ f (z.1, z.2.1, q)) z.2.2).toLinearMap)
@@ -124,6 +126,7 @@ theorem dfdpMatrix_def (z : ℝ × EuclideanSpace ℝ (Fin n) × EuclideanSpace 
   rfl
 
 /-- State-Jacobian matrix $A(t) = \frac{\partial f}{\partial x}(t, x(t, \{p_0\}), p_0(t))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def amat (t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   dfdxMatrix f (t, cauchySol f D x₀ T p₀ t, p₀ t)
 
@@ -133,6 +136,7 @@ theorem amat_def (t : ℝ) :
 
 /-- Parameter-Jacobian matrix
 $\mathcal{D}(t) = \frac{\partial f}{\partial p}(t, x(t, \{p_0\}), p_0(t))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dmat (t : ℝ) : Matrix (Fin n) (Fin l) ℝ :=
   dfdpMatrix f (t, cauchySol f D x₀ T p₀ t, p₀ t)
 
@@ -142,6 +146,7 @@ theorem dmat_def (t : ℝ) :
 
 /-- Two-parameter fundamental matrix $Y_\tau(t)$ of $\dot{y} = A(t)\, y$ with $Y_\tau(\tau) = I$,
 built from `TauCeti.linearPropagator` on the clamped `amat` path. -/
+@[nolint defsWithUnderscore]
 noncomputable def fundamentalMatrix (τ t : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   (Matrix.toEuclideanCLM (n := Fin n) (𝕜 := ℝ)).symm (TauCeti.linearPropagator
     (TauCeti.extendIcc 0 (max 0 T) (le_max_left 0 T)
@@ -158,6 +163,7 @@ theorem fundamentalMatrix_def (τ t : ℝ) :
 
 /-- Variational operator
 $\Psi_{\tau, \theta}(q) = \int_\tau^\theta Y_\tau(s)^{-1} \mathcal{D}(s) q(s)\,ds$. -/
+@[nolint defsWithUnderscore]
 noncomputable def psiOp (τ θ : ℝ) (q : ℝ → EuclideanSpace ℝ (Fin l)) :
     EuclideanSpace ℝ (Fin n) :=
   ∫ s in τ..θ, ((fundamentalMatrix f D x₀ T p₀ τ s)⁻¹).toEuclideanLin

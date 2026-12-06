@@ -12,8 +12,8 @@ non-vacuity witness. All results are proved under standard Lean axioms (`propext
 ## Source & Attribution
 
 - **Title**: *Fair Center Clustering in Sliding Windows*
-- **Author(s)**: Matteo Ceccarello, Andrea Pietracaprina, Geppino Pucci, Francesco VisonÃ
-- **Copyright**: Copyright © 2025 Matteo Ceccarello, Andrea Pietracaprina, Geppino Pucci, Francesco VisonÃ (retained under CC BY 4.0).
+- **Author(s)**: Matteo Ceccarello, Andrea Pietracaprina, Geppino Pucci, Francesco Visonà
+- **Copyright**: Copyright © 2025 Matteo Ceccarello, Andrea Pietracaprina, Geppino Pucci, Francesco Visonà (retained under CC BY 4.0).
 - **Source**: https://arxiv.org/abs/2503.05260 (`arXiv:2503.05260`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,8 +21,8 @@ non-vacuity witness. All results are proved under standard Lean axioms (`propext
 
 ## Module Structure
 
-All declarations live inside `namespace Papers.arxiv_2503_05260` and are re-exported by the root
-module [`Papers/arxiv_2503_05260.lean`](Papers/arxiv_2503_05260/):
+All declarations live inside `namespace Papers.arxiv_2503_05260` across the standalone modules under
+[`Papers/arxiv_2503_05260/`](Papers/arxiv_2503_05260/):
 
 | Module | Summary |
 | :--- | :--- |
@@ -110,9 +110,18 @@ This formalization directly builds on the following upstream declarations:
 - **Fact 1 cardinality notation:** `main.tex:601` writes `RV_{γ,t} ≤ 2(k+1)` without cardinality bars
   around `RV_{γ,t}`; `fact_validation_sizes` formalizes the intended cardinality bound
   `(runGuess ...).rv.card ≤ 2 * (k + 1)`.
+- **Corollary 2 `rvLatest` vs. `rvFair` separation:** In `DimIndependentDefs.lean`, `DimIndepState`
+  maintains both `rvLatest` (one latest representative per `v`-attractor, `≤ 2(k + 1)` points) and
+  the color-stratified `rvFair` (`≤ 2k(k + 1)` points). `Query'` runs the greedy `2γ`-validation
+  loop on `rvLatest` so guess selection retains `O(k^2 log Δ / ε)` time (matching `main.tex:642`,
+  "selecting the right guess `γ` as before"), and then invokes `alg` on `rvFair`.
 - **Corollary 2 explicit constants and distinct-point model:** Setting `β = ε`, `δ = 4`, and
   `α = 3` (`jonesFairCenter`) yields the explicit approximation factor
   `3 + (1 + 2 · 3) · 4 · (1 + ε) = 31 + 28ε` (and `(9α + 4) + 4(1 + 2α)ε` for general `α`),
-  matching the paper's `31 + O(ε)`. In the `OPT_{W_t} = 0` boundary case under `δ = 4`, the theorem
-  assumes `0 < OPT_{W_t}` or distinct metric points in `W_t` (`∀ u v ∈ W_t, d u v = 0 → u = v`),
-  which holds automatically when `W_t` is a set of points in a metric space as in `main.tex:191–196`.
+  matching the paper's `31 + O(ε)`. In the `OPT_{W_t} = 0` boundary case under `δ = 4`,
+  `corollary_dim_independent_general` and `corollary_dim_independent` assume `0 < OPT_{W_t}` or
+  distinct metric points in `W_t` (`∀ u v ∈ W_t, d u v = 0 → u = v`), which holds automatically
+  when `W_t` is a set of points in a metric space as in `main.tex:191–196`. (Without this guard on a
+  multiset allowing duplicate points with `d u v = 0` and `OPT_{W_t} = 0`, `4γ > dmin` can hold at
+  the smallest guess; e.g., on `[0, 1, 1, 1]` with `k = 2`, `n = 4`, `dmin = dmax = 1`, `γ = 1`,
+  the three arrivals at `1` evict the point at `0` from `rvFair`, giving radius `1 > 0`.)

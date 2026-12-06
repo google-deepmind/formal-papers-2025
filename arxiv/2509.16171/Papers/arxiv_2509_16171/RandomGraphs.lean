@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Sorci, "Analyzing and improving a
-   classical Betti number estimation algorithm", arXiv:2509.16171,
+   classical Betti number estimation algorithm", arXiv:2509.16171v1,
    https://arxiv.org/abs/2509.16171. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 
 Shared probabilistic infrastructure for the multipartite Erdős–Rényi random graph `G_{n,k,p}`
 (Definition 3, `main.tex:494-497`) and the standard Erdős–Rényi random graph `G_{n,p}`
-(Definition 4, `main.tex:601-604`) of `arXiv:2509.16171`:
+(Definition 4, `main.tex:601-604`) of `arXiv:2509.16171v1`:
 
 - `EdgeIdx`, `not_isDiag_mk_iff`, `edgeBoolToGraph`, `edgeBoolToGraph_adj_iff`,
   `edgeBoolToGraph_bijective`: canonical bijection between Boolean edge indicators on unordered
@@ -45,6 +45,7 @@ namespace Papers.arxiv_2509_16171
 open MeasureTheory ProbabilityTheory Finset
 
 /-- Unordered pairs of distinct vertices on `Fin n`. -/
+@[nolint defsWithUnderscore]
 abbrev EdgeIdx (n : ℕ) := {e : Sym2 (Fin n) // ¬ e.IsDiag}
 
 /-- An unordered pair `s(u, v)` is non-diagonal iff `u ≠ v`. -/
@@ -54,6 +55,7 @@ theorem not_isDiag_mk_iff {n : ℕ} {u v : Fin n} :
 
 /-- Construct a `SimpleGraph (Fin n)` from Boolean indicators on unordered pairs of distinct
 vertices. -/
+@[nolint defsWithUnderscore]
 def edgeBoolToGraph {n : ℕ} (ω : EdgeIdx n → Bool) : SimpleGraph (Fin n) where
   Adj u v := ∃ h : u ≠ v, ω ⟨s(u, v), not_isDiag_mk_iff.mpr h⟩ = true
   symm := ⟨fun u v ⟨h, hω⟩ ↦ ⟨h.symm, by simpa [Sym2.eq_swap] using hω⟩⟩
@@ -66,6 +68,7 @@ theorem edgeBoolToGraph_adj_iff {n : ℕ} (ω : EdgeIdx n → Bool) (u v : Fin n
   Iff.rfl
 
 /-- Inverse map from `SimpleGraph (Fin n)` to Boolean edge indicators. -/
+@[nolint defsWithUnderscore]
 noncomputable def graphToEdgeBool {n : ℕ} (G : SimpleGraph (Fin n)) : EdgeIdx n → Bool :=
   fun e ↦ @decide (e.1 ∈ G.edgeSet) (Classical.propDecidable _)
 
@@ -137,6 +140,7 @@ theorem measurableSet_simpleGraph_fin {n : ℕ} (A : Set (SimpleGraph (Fin n))) 
 
 /-- Product probability measure on Boolean edge indicators `EdgeIdx n → Bool` with independent
 edge probabilities `prob : EdgeIdx n → Set.Icc (0 : ℝ) 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def indepEdgePiMeasure {n : ℕ}
     (prob : EdgeIdx n → Set.Icc (0 : ℝ) 1) : Measure (EdgeIdx n → Bool) :=
   Measure.pi fun e : EdgeIdx n ↦ ProbabilityTheory.bernoulliMeasure true false (prob e)
@@ -149,6 +153,7 @@ instance isProbabilityMeasure_indepEdgePiMeasure {n : ℕ}
   infer_instance
 
 /-- Independent-edge random graph distribution on `SimpleGraph (Fin n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def indepEdgeGraphMeasure {n : ℕ}
     (prob : EdgeIdx n → Set.Icc (0 : ℝ) 1) : Measure (SimpleGraph (Fin n)) :=
   Measure.map edgeBoolToGraph (indepEdgePiMeasure prob)
@@ -162,6 +167,7 @@ instance isProbabilityMeasure_indepEdgeGraphMeasure {n : ℕ}
     Set.preimage_univ, measure_univ]
 
 /-- Single-edge Bernoulli probability weight. -/
+@[nolint defsWithUnderscore]
 def singleEdgeWeight (p : Set.Icc (0 : ℝ) 1) (b : Bool) : ℝ :=
   if b then (p : ℝ) else 1 - (p : ℝ)
 
@@ -188,6 +194,7 @@ theorem sum_singleEdgeWeight (p : Set.Icc (0 : ℝ) 1) :
   simp [singleEdgeWeight]
 
 /-- Exact probability weight of an edge configuration `ω : EdgeIdx n → Bool`. -/
+@[nolint defsWithUnderscore]
 def edgeWeight {n : ℕ} (prob : EdgeIdx n → Set.Icc (0 : ℝ) 1) (ω : EdgeIdx n → Bool) : ℝ :=
   ∏ e : EdgeIdx n, singleEdgeWeight (prob e) (ω e)
 
@@ -325,6 +332,7 @@ theorem sum_prod_singleEdgeWeight_compl_eq_one {n : ℕ}
   refine Finset.prod_eq_one fun e _ ↦ sum_singleEdgeWeight (prob e.1)
 
 /-- Set of unordered pairs of distinct vertices inside a vertex subset `σ : Finset (Fin n)`. -/
+@[nolint defsWithUnderscore]
 def cliqueEdges {n : ℕ} (σ : Finset (Fin n)) : Finset (EdgeIdx n) :=
   Finset.univ.filter fun e : EdgeIdx n ↦ ∀ v ∈ e.1, v ∈ σ
 

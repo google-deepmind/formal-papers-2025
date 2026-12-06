@@ -10,10 +10,12 @@ statements and proofs translated and formalized in Lean 4; no endorsement by the
 authors is implied. See README.md. -/
 
 public import Papers.arxiv_2510_07549.Defs
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Coeff
 
+import Mathlib.Analysis.Calculus.ContDiff.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -66,13 +68,13 @@ to Fluid Dynamics* (`arXiv:2510.07549v1`, `main.tex` lines
 
 ## Source correspondence
 
-* Section 2.4, memoryless FML (`\label{fml0}`, `main.tex` lines 294–296) and memory-based FML
-  for partially observed states (`\label{fml}`, `main.tex` lines 307–311):
+* Section 2.4, memoryless FML (`Eq. (7)`, `main.tex` lines 294–296) and memory-based FML
+  for partially observed states (`Eq. (8)`, `main.tex` lines 307–311):
   `Papers.arxiv_2510_07549.delayEmbedding`,
   `Papers.arxiv_2510_07549.exists_exact_memory_map_of_observable_injective`,
   `Papers.arxiv_2510_07549.exists_exact_memoryForecaster_of_observable_injective`,
   `Papers.arxiv_2510_07549.exists_no_memoryless_exact_map_of_oscillator`.
-* Section 3.1, continuous full DT (`\label{model}`, `main.tex` line 188) and QoI (`\label{v}`,
+* Section 3.1, continuous full DT (`Eq. (1)`, `main.tex` line 188) and QoI (`Eq. (3)`,
   `main.tex` line 216), Eqs. (9)–(10) (`main.tex` lines 354–373):
   `Papers.arxiv_2510_07549.literalSourceQoIDeriv`,
   `Papers.arxiv_2510_07549.literalSourceAugmentedRHS`,
@@ -105,7 +107,7 @@ and Theorems `Papers.arxiv_2510_07549.repaired_qoi_deriv` and
 autonomous augmented ODE.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_07549
 
@@ -115,69 +117,45 @@ open scoped Matrix
 
 /-- Literal quantity-of-interest derivative $D_u \mathcal{H}(u; \beta) \cdot \mathcal{F}(u; \beta)$
 written in Eq. (9) of `arXiv:2510.07549v1` (`main.tex` line 355). -/
-noncomputable def literalSourceQoIDeriv {N_U N_v N_p : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
-      EuclideanSpace ℝ (Fin N_v))
-    (u : EuclideanSpace ℝ (Fin N_U)) (β : EuclideanSpace ℝ (Fin N_p)) :
-    EuclideanSpace ℝ (Fin N_v) :=
+@[expose] noncomputable def literalSourceQoIDeriv {U V P : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (ℱ : U → P → U) (ℋ : U → P → V) (u : U) (β : P) : V :=
   fderiv ℝ (fun x ↦ ℋ x β) u (ℱ u β)
 
 /-- Definitional unfolding of `literalSourceQoIDeriv`. -/
-theorem literalSourceQoIDeriv_def {N_U N_v N_p : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
-      EuclideanSpace ℝ (Fin N_v))
-    (u : EuclideanSpace ℝ (Fin N_U)) (β : EuclideanSpace ℝ (Fin N_p)) :
+theorem literalSourceQoIDeriv_def {U V P : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (ℱ : U → P → U) (ℋ : U → P → V) (u : U) (β : P) :
     literalSourceQoIDeriv ℱ ℋ u β = fderiv ℝ (fun x ↦ ℋ x β) u (ℱ u β) :=
   rfl
 
 @[simp, grind =]
-theorem literalSourceQoIDeriv_apply {N_U N_v N_p : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
-      EuclideanSpace ℝ (Fin N_v))
-    (u : EuclideanSpace ℝ (Fin N_U)) (β : EuclideanSpace ℝ (Fin N_p)) :
+theorem literalSourceQoIDeriv_apply {U V P : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (ℱ : U → P → U) (ℋ : U → P → V) (u : U) (β : P) :
     literalSourceQoIDeriv ℱ ℋ u β = fderiv ℝ (fun x ↦ ℋ x β) u (ℱ u β) :=
   rfl
 
 /-- Literal augmented vector field
 $(\mathcal{F}(u; \alpha), D_u \mathcal{H}(u; \beta) \cdot \mathcal{F}(u; \beta), 0, 0)$
 written in Eq. (10) of `arXiv:2510.07549v1` (`main.tex` lines 360–373). -/
-noncomputable def literalSourceAugmentedRHS {N_U N_v N_p : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
-      EuclideanSpace ℝ (Fin N_v))
-    (z : EuclideanSpace ℝ (Fin N_U) × EuclideanSpace ℝ (Fin N_v) ×
-      EuclideanSpace ℝ (Fin N_p) × EuclideanSpace ℝ (Fin N_p)) :
-    EuclideanSpace ℝ (Fin N_U) × EuclideanSpace ℝ (Fin N_v) ×
-      EuclideanSpace ℝ (Fin N_p) × EuclideanSpace ℝ (Fin N_p) :=
+@[expose] noncomputable def literalSourceAugmentedRHS {U V P : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [Zero P] (ℱ : U → P → U) (ℋ : U → P → V) (z : U × V × P × P) : U × V × P × P :=
   (ℱ z.1 z.2.2.1, literalSourceQoIDeriv ℱ ℋ z.1 z.2.2.2, 0, 0)
 
 /-- Definitional unfolding of `literalSourceAugmentedRHS`. -/
-theorem literalSourceAugmentedRHS_def {N_U N_v N_p : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
-      EuclideanSpace ℝ (Fin N_v))
-    (z : EuclideanSpace ℝ (Fin N_U) × EuclideanSpace ℝ (Fin N_v) ×
-      EuclideanSpace ℝ (Fin N_p) × EuclideanSpace ℝ (Fin N_p)) :
+theorem literalSourceAugmentedRHS_def {U V P : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [Zero P] (ℱ : U → P → U) (ℋ : U → P → V) (z : U × V × P × P) :
     literalSourceAugmentedRHS ℱ ℋ z =
       (ℱ z.1 z.2.2.1, literalSourceQoIDeriv ℱ ℋ z.1 z.2.2.2, 0, 0) :=
   rfl
 
 @[simp, grind =]
-theorem literalSourceAugmentedRHS_apply {N_U N_v N_p : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
-      EuclideanSpace ℝ (Fin N_v))
-    (z : EuclideanSpace ℝ (Fin N_U) × EuclideanSpace ℝ (Fin N_v) ×
-      EuclideanSpace ℝ (Fin N_p) × EuclideanSpace ℝ (Fin N_p)) :
+theorem literalSourceAugmentedRHS_apply {U V P : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [Zero P] (ℱ : U → P → U) (ℋ : U → P → V) (z : U × V × P × P) :
     literalSourceAugmentedRHS ℱ ℋ z =
       (ℱ z.1 z.2.2.1, literalSourceQoIDeriv ℱ ℋ z.1 z.2.2.2, 0, 0) :=
   rfl
@@ -185,75 +163,53 @@ theorem literalSourceAugmentedRHS_apply {N_U N_v N_p : ℕ}
 /-- Repaired quantity-of-interest derivative
 $D_u \mathcal{H}(u; \beta) \cdot \mathcal{F}(u; \alpha)$ obtained from
 $v(t) = \mathcal{H}(u(t); \beta)$ and $u_t = \mathcal{F}(u; \alpha)$. -/
-noncomputable def repairedQoIDeriv {N_U N_v N_α N_β : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_α) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_β) →
-      EuclideanSpace ℝ (Fin N_v))
-    (u : EuclideanSpace ℝ (Fin N_U))
-    (α : EuclideanSpace ℝ (Fin N_α))
-    (β : EuclideanSpace ℝ (Fin N_β)) :
-    EuclideanSpace ℝ (Fin N_v) :=
+@[expose] noncomputable def repairedQoIDeriv {U V P Q : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (ℱ : U → P → U) (ℋ : U → Q → V) (u : U) (α : P) (β : Q) : V :=
   fderiv ℝ (fun x ↦ ℋ x β) u (ℱ u α)
 
 /-- Definitional unfolding of `repairedQoIDeriv`. -/
-theorem repairedQoIDeriv_def {N_U N_v N_α N_β : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_α) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_β) →
-      EuclideanSpace ℝ (Fin N_v))
-    (u : EuclideanSpace ℝ (Fin N_U))
-    (α : EuclideanSpace ℝ (Fin N_α))
-    (β : EuclideanSpace ℝ (Fin N_β)) :
+theorem repairedQoIDeriv_def {U V P Q : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (ℱ : U → P → U) (ℋ : U → Q → V) (u : U) (α : P) (β : Q) :
     repairedQoIDeriv ℱ ℋ u α β = fderiv ℝ (fun x ↦ ℋ x β) u (ℱ u α) :=
   rfl
 
 @[simp, grind =]
-theorem repairedQoIDeriv_apply {N_U N_v N_α N_β : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_α) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_β) →
-      EuclideanSpace ℝ (Fin N_v))
-    (u : EuclideanSpace ℝ (Fin N_U))
-    (α : EuclideanSpace ℝ (Fin N_α))
-    (β : EuclideanSpace ℝ (Fin N_β)) :
+theorem repairedQoIDeriv_apply {U V P Q : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (ℱ : U → P → U) (ℋ : U → Q → V) (u : U) (α : P) (β : Q) :
     repairedQoIDeriv ℱ ℋ u α β = fderiv ℝ (fun x ↦ ℋ x β) u (ℱ u α) :=
   rfl
+
+/-- When $\mathcal{F}(u; \beta) = \mathcal{F}(u; \alpha)$ (in particular when $\alpha = \beta$),
+the literal expression in Eqs. (9)–(10) coincides with `repairedQoIDeriv`. -/
+theorem literalSourceQoIDeriv_eq_repairedQoIDeriv_of_rhs_eq {U V P : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (ℱ : U → P → U) (ℋ : U → P → V) (u : U) (α β : P) (hF : ℱ u β = ℱ u α) :
+    literalSourceQoIDeriv ℱ ℋ u β = repairedQoIDeriv ℱ ℋ u α β := by
+  simp only [literalSourceQoIDeriv_apply, repairedQoIDeriv_apply, hF]
 
 /-- Repaired autonomous augmented vector field
 $(\mathcal{F}(u; \alpha), D_u \mathcal{H}(u; \beta) \cdot \mathcal{F}(u; \alpha), 0, 0)$
 on $z = (u, v, \alpha, \beta)$. -/
-noncomputable def repairedAugmentedRHS {N_U N_v N_α N_β : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_α) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_β) →
-      EuclideanSpace ℝ (Fin N_v))
-    (z : EuclideanSpace ℝ (Fin N_U) × EuclideanSpace ℝ (Fin N_v) ×
-      EuclideanSpace ℝ (Fin N_α) × EuclideanSpace ℝ (Fin N_β)) :
-    EuclideanSpace ℝ (Fin N_U) × EuclideanSpace ℝ (Fin N_v) ×
-      EuclideanSpace ℝ (Fin N_α) × EuclideanSpace ℝ (Fin N_β) :=
+@[expose] noncomputable def repairedAugmentedRHS {U V P Q : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [Zero P] [Zero Q] (ℱ : U → P → U) (ℋ : U → Q → V) (z : U × V × P × Q) : U × V × P × Q :=
   (ℱ z.1 z.2.2.1, repairedQoIDeriv ℱ ℋ z.1 z.2.2.1 z.2.2.2, 0, 0)
 
 /-- Definitional unfolding of `repairedAugmentedRHS`. -/
-theorem repairedAugmentedRHS_def {N_U N_v N_α N_β : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_α) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_β) →
-      EuclideanSpace ℝ (Fin N_v))
-    (z : EuclideanSpace ℝ (Fin N_U) × EuclideanSpace ℝ (Fin N_v) ×
-      EuclideanSpace ℝ (Fin N_α) × EuclideanSpace ℝ (Fin N_β)) :
+theorem repairedAugmentedRHS_def {U V P Q : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [Zero P] [Zero Q] (ℱ : U → P → U) (ℋ : U → Q → V) (z : U × V × P × Q) :
     repairedAugmentedRHS ℱ ℋ z =
       (ℱ z.1 z.2.2.1, repairedQoIDeriv ℱ ℋ z.1 z.2.2.1 z.2.2.2, 0, 0) :=
   rfl
 
 @[simp, grind =]
-theorem repairedAugmentedRHS_apply {N_U N_v N_α N_β : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_α) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_β) →
-      EuclideanSpace ℝ (Fin N_v))
-    (z : EuclideanSpace ℝ (Fin N_U) × EuclideanSpace ℝ (Fin N_v) ×
-      EuclideanSpace ℝ (Fin N_α) × EuclideanSpace ℝ (Fin N_β)) :
+theorem repairedAugmentedRHS_apply {U V P Q : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [Zero P] [Zero Q] (ℱ : U → P → U) (ℋ : U → Q → V) (z : U × V × P × Q) :
     repairedAugmentedRHS ℱ ℋ z =
       (ℱ z.1 z.2.2.1, repairedQoIDeriv ℱ ℋ z.1 z.2.2.1 z.2.2.2, 0, 0) :=
   rfl
@@ -268,7 +224,7 @@ theorem erratum_eq9_eq10_false_in_general :
         EuclideanSpace ℝ (Fin 1))
       (u v : ℝ → EuclideanSpace ℝ (Fin 1))
       (α β : EuclideanSpace ℝ (Fin 1)),
-      (∀ p, Differentiable ℝ (fun x ↦ ℋ x p)) ∧
+      (∀ p, ContDiff ℝ 1 (fun x ↦ ℋ x p)) ∧
       (∀ t, HasDerivAt u (ℱ (u t) α) t) ∧
       (∀ t, v t = ℋ (u t) β) ∧
       (∀ t, deriv v t ≠ literalSourceQoIDeriv ℱ ℋ (u t) β) ∧
@@ -296,7 +252,7 @@ theorem erratum_eq9_eq10_false_in_general :
   have hlit : ∀ t, literalSourceQoIDeriv ℱ ℋ (u t) β = 0 := by
     intro t
     simp [literalSourceQoIDeriv, ℱ, ℋ, β]
-  refine ⟨ℱ, ℋ, u, v, α, β, fun _ ↦ differentiable_id, hu_deriv, fun _ ↦ rfl, ?_, ?_⟩
+  refine ⟨ℱ, ℋ, u, v, α, β, fun _ ↦ contDiff_id, hu_deriv, fun _ ↦ rfl, ?_, ?_⟩
   · intro t
     rw [(hv_deriv t).deriv, hlit t]
     exact hα_ne
@@ -310,16 +266,11 @@ theorem erratum_eq9_eq10_false_in_general :
     exact hα_ne (congrArg (fun p ↦ p.2.1) h)
 
 /-- Chain-rule time derivative of $v(t) = \mathcal{H}(u(t); \beta)$ along
-$u_t = \mathcal{F}(u; \alpha)$ for time-independent parameters $\alpha, \beta$. -/
-theorem repaired_qoi_deriv {N_U N_v N_α N_β : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_α) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_β) →
-      EuclideanSpace ℝ (Fin N_v))
-    (u : ℝ → EuclideanSpace ℝ (Fin N_U))
-    (α : EuclideanSpace ℝ (Fin N_α))
-    (β : EuclideanSpace ℝ (Fin N_β))
-    (t : ℝ)
+$u_t = \mathcal{F}(u; \alpha)$ for time-independent parameters $\alpha, \beta$ on general normed
+state/QoI spaces `U, V`. -/
+theorem repaired_qoi_deriv {U V P Q : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (ℱ : U → P → U) (ℋ : U → Q → V) (u : ℝ → U) (α : P) (β : Q) (t : ℝ)
     (hu : HasDerivAt u (ℱ (u t) α) t)
     (hℋ : DifferentiableAt ℝ (fun x ↦ ℋ x β) (u t)) :
     HasDerivAt (fun s ↦ ℋ (u s) β)
@@ -329,13 +280,10 @@ theorem repaired_qoi_deriv {N_U N_v N_α N_β : ℕ}
 /-- Specialization of `repaired_qoi_deriv` to `ContinuousFullTwin` and `ContinuousQoIMap`: along
 any classical trajectory `u` of `twin` at parameter `α`, the QoI trajectory
 `s ↦ qoi.eval (u s) β` has derivative `repairedQoIDeriv twin.rhs qoi.eval (u t) α β` at `t`. -/
-theorem repaired_continuousTwin_qoi_deriv {N_U N_v N_α N_β : ℕ}
-    (twin : ContinuousFullTwin N_U N_α)
-    (qoi : ContinuousQoIMap N_U N_v N_β)
-    (α : EuclideanSpace ℝ (Fin N_α))
-    (β : EuclideanSpace ℝ (Fin N_β))
-    (u : ℝ → EuclideanSpace ℝ (Fin N_U))
-    (t : ℝ)
+theorem repaired_continuousTwin_qoi_deriv {U V P Q : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (twin : ContinuousFullTwin U P) (qoi : ContinuousQoIMap U V Q)
+    (α : P) (β : Q) (u : ℝ → U) (t : ℝ)
     (hu : IsContinuousTrajectory twin α u)
     (hℋ : DifferentiableAt ℝ (fun x ↦ qoi.eval x β) (u t)) :
     HasDerivAt (fun s ↦ qoi.eval (u s) β) (repairedQoIDeriv twin.rhs qoi.eval (u t) α β) t :=
@@ -343,17 +291,12 @@ theorem repaired_continuousTwin_qoi_deriv {N_U N_v N_α N_β : ℕ}
 
 /-- Autonomous first-order ODE satisfied by the augmented state trajectory
 $z(t) = (u(t), v(t), \alpha, \beta)$ when $u_t = \mathcal{F}(u; \alpha)$,
-$v(t) = \mathcal{H}(u(t); \beta)$, and $\alpha, \beta$ are time independent. -/
-theorem repaired_augmented_ode {N_U N_v N_α N_β : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_α) →
-      EuclideanSpace ℝ (Fin N_U))
-    (ℋ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_β) →
-      EuclideanSpace ℝ (Fin N_v))
-    (u : ℝ → EuclideanSpace ℝ (Fin N_U))
-    (v : ℝ → EuclideanSpace ℝ (Fin N_v))
-    (α : EuclideanSpace ℝ (Fin N_α))
-    (β : EuclideanSpace ℝ (Fin N_β))
-    (t : ℝ)
+$v(t) = \mathcal{H}(u(t); \beta)$, and $\alpha, \beta$ are time independent on general normed
+spaces `U, V, P, Q`. -/
+theorem repaired_augmented_ode {U V P Q : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [NormedAddCommGroup P] [NormedSpace ℝ P] [NormedAddCommGroup Q] [NormedSpace ℝ Q]
+    (ℱ : U → P → U) (ℋ : U → Q → V) (u : ℝ → U) (v : ℝ → V) (α : P) (β : Q) (t : ℝ)
     (hu : HasDerivAt u (ℱ (u t) α) t)
     (hv : ∀ s, v s = ℋ (u s) β)
     (hℋ : DifferentiableAt ℝ (fun x ↦ ℋ x β) (u t)) :
@@ -369,38 +312,22 @@ theorem repaired_augmented_ode {N_U N_v N_α N_β : ℕ}
 
 /-! ### Intrinsic Time-Dependent Parameter Augmentation (Section 3.1, `main.tex:374`) -/
 
-/-- Autonomous vector field on $(u, \theta) \in \mathbb{R}^{N_U} \times \mathbb{R}^{N_\theta}$
+/-- Autonomous vector field on $(u, \theta) \in U \times \Theta$
 obtained by absorbing an intrinsic time-dependent parameter $\theta(t)$ obeying
 $\theta_t = g(u, \theta)$ into the state vector. -/
-def intrinsicAugmentedRHS {N_U N_θ N_α : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_θ) →
-      EuclideanSpace ℝ (Fin N_α) → EuclideanSpace ℝ (Fin N_U))
-    (g : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_θ) →
-      EuclideanSpace ℝ (Fin N_θ))
-    (w : EuclideanSpace ℝ (Fin N_U) × EuclideanSpace ℝ (Fin N_θ))
-    (α : EuclideanSpace ℝ (Fin N_α)) :
-    EuclideanSpace ℝ (Fin N_U) × EuclideanSpace ℝ (Fin N_θ) :=
+@[expose] def intrinsicAugmentedRHS {U Θ P : Type*}
+    (ℱ : U → Θ → P → U) (g : U → Θ → Θ) (w : U × Θ) (α : P) : U × Θ :=
   (ℱ w.1 w.2 α, g w.1 w.2)
 
 /-- Definitional unfolding of `intrinsicAugmentedRHS`. -/
-theorem intrinsicAugmentedRHS_def {N_U N_θ N_α : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_θ) →
-      EuclideanSpace ℝ (Fin N_α) → EuclideanSpace ℝ (Fin N_U))
-    (g : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_θ) →
-      EuclideanSpace ℝ (Fin N_θ))
-    (w : EuclideanSpace ℝ (Fin N_U) × EuclideanSpace ℝ (Fin N_θ))
-    (α : EuclideanSpace ℝ (Fin N_α)) :
+theorem intrinsicAugmentedRHS_def {U Θ P : Type*}
+    (ℱ : U → Θ → P → U) (g : U → Θ → Θ) (w : U × Θ) (α : P) :
     intrinsicAugmentedRHS ℱ g w α = (ℱ w.1 w.2 α, g w.1 w.2) :=
   rfl
 
 @[simp, grind =]
-theorem intrinsicAugmentedRHS_apply {N_U N_θ N_α : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_θ) →
-      EuclideanSpace ℝ (Fin N_α) → EuclideanSpace ℝ (Fin N_U))
-    (g : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_θ) →
-      EuclideanSpace ℝ (Fin N_θ))
-    (w : EuclideanSpace ℝ (Fin N_U) × EuclideanSpace ℝ (Fin N_θ))
-    (α : EuclideanSpace ℝ (Fin N_α)) :
+theorem intrinsicAugmentedRHS_apply {U Θ P : Type*}
+    (ℱ : U → Θ → P → U) (g : U → Θ → Θ) (w : U × Θ) (α : P) :
     intrinsicAugmentedRHS ℱ g w α = (ℱ w.1 w.2 α, g w.1 w.2) :=
   rfl
 
@@ -408,33 +335,28 @@ theorem intrinsicAugmentedRHS_apply {N_U N_θ N_α : ℕ}
 $\theta_t = g(u, \theta)$ coupled with $u_t = \mathcal{F}(u, \theta; \alpha)$, the combined
 state $t \mapsto (u(t), \theta(t))$ solves an autonomous ODE parameterized solely by the
 time-independent parameter $\alpha$. -/
-theorem intrinsic_param_autonomous_embedding {N_U N_θ N_α : ℕ}
-    (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_θ) →
-      EuclideanSpace ℝ (Fin N_α) → EuclideanSpace ℝ (Fin N_U))
-    (g : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_θ) →
-      EuclideanSpace ℝ (Fin N_θ))
-    (u : ℝ → EuclideanSpace ℝ (Fin N_U))
-    (θ : ℝ → EuclideanSpace ℝ (Fin N_θ))
-    (α : EuclideanSpace ℝ (Fin N_α))
-    (t : ℝ)
+theorem intrinsic_param_autonomous_embedding {U Θ P : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup Θ] [NormedSpace ℝ Θ]
+    (ℱ : U → Θ → P → U) (g : U → Θ → Θ) (u : ℝ → U) (θ : ℝ → Θ) (α : P) (t : ℝ)
     (hu : HasDerivAt u (ℱ (u t) (θ t) α) t)
     (hθ : HasDerivAt θ (g (u t) (θ t)) t) :
     HasDerivAt (fun s ↦ (u s, θ s)) (intrinsicAugmentedRHS ℱ g (u t, θ t) α) t := by
   simpa [intrinsicAugmentedRHS_apply] using hu.prodMk hθ
 
 /-- Euclidean space $\mathbb{R}^{N_U + N_\theta}$ realization of intrinsic parameter
-augmentation via `EuclideanSpace.finAddEquivProd`. -/
+augmentation via `EuclideanSpace.finAddEquivProd`, yielding a single trajectory- and
+parameter-independent autonomous vector field `ℱaug`. -/
 theorem intrinsic_param_euclidean_embedding {N_U N_θ N_α : ℕ}
     (ℱ : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_θ) →
       EuclideanSpace ℝ (Fin N_α) → EuclideanSpace ℝ (Fin N_U))
     (g : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_θ) →
-      EuclideanSpace ℝ (Fin N_θ))
-    (u : ℝ → EuclideanSpace ℝ (Fin N_U))
-    (θ : ℝ → EuclideanSpace ℝ (Fin N_θ))
-    (α : EuclideanSpace ℝ (Fin N_α)) :
+      EuclideanSpace ℝ (Fin N_θ)) :
     ∃ ℱaug : EuclideanSpace ℝ (Fin (N_U + N_θ)) → EuclideanSpace ℝ (Fin N_α) →
         EuclideanSpace ℝ (Fin (N_U + N_θ)),
-      ∀ t, HasDerivAt u (ℱ (u t) (θ t) α) t →
+      ∀ (u : ℝ → EuclideanSpace ℝ (Fin N_U))
+        (θ : ℝ → EuclideanSpace ℝ (Fin N_θ))
+        (α : EuclideanSpace ℝ (Fin N_α)) (t : ℝ),
+        HasDerivAt u (ℱ (u t) (θ t) α) t →
         HasDerivAt θ (g (u t) (θ t)) t →
         HasDerivAt
           (fun s ↦ (EuclideanSpace.finAddEquivProd (𝕜 := ℝ) (n := N_U) (m := N_θ)).symm
@@ -445,7 +367,7 @@ theorem intrinsic_param_euclidean_embedding {N_U N_θ N_α : ℕ}
           t := by
   refine ⟨fun w a ↦ (EuclideanSpace.finAddEquivProd (𝕜 := ℝ) (n := N_U) (m := N_θ)).symm
       (intrinsicAugmentedRHS ℱ g (EuclideanSpace.finAddEquivProd w) a), ?_⟩
-  intro t hu hθ
+  intro u θ α t hu hθ
   have hprod : HasDerivAt (fun s ↦ (u s, θ s))
       (intrinsicAugmentedRHS ℱ g (u t, θ t) α) t :=
     intrinsic_param_autonomous_embedding ℱ g u θ α t hu hθ
@@ -458,7 +380,7 @@ theorem intrinsic_param_euclidean_embedding {N_U N_θ N_α : ℕ}
 /-- Discrete $(n_M + 1)$-lag delay-coordinate embedding mapping $(U_0, p, q)$ to the
 observable history $(H(F^{[n_M]}(U_0; p); q), \dots, H(U_0; q))$ paired with explicit
 parameters $\gamma(p, q)$. -/
-def delayEmbedding {N_U N_v N_p N_q N_γ : ℕ}
+@[expose] def delayEmbedding {N_U N_v N_p N_q N_γ : ℕ}
     (F : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
       EuclideanSpace ℝ (Fin N_U))
     (H : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_q) →
@@ -517,11 +439,12 @@ private lemma trajectory_iterate_eq {N_U N_p : ℕ}
   | succ d ih =>
     rw [← add_assoc, hU (m + d), ih, Function.iterate_succ_apply']
 
-/-- Exact delay-coordinate observability theorem (Eq. `\eqref{fml}` of `arXiv:2510.07549v1`):
-if the $(n_M + 1)$-lag delay-embedding `(U_{n - n_M}, p, q) ↦ (V_n, ..., V_{n - n_M}; γ)` is
-injective on a forward-invariant domain `S`, then there exists a single deterministic memory map
-`G` satisfying `V_{n+1} = G(V_n, ..., V_{n - n_M}; γ)` for all `n ≥ n_M` across every trajectory
-starting in `S`. -/
+/-- Exact delay-coordinate observability theorem (`Eq. (8)`, `main.tex:307`,
+`arXiv:2510.07549v1`): if the $(n_M + 1)$-lag delay-embedding
+`(U_{n - n_M}, p, q) ↦ (V_n, ..., V_{n - n_M}; γ)` is injective on a forward-invariant domain `S`,
+then there exists a single deterministic memory map `G` satisfying
+`V_{n+1} = G(V_n, ..., V_{n - n_M}; γ)` for all `n ≥ n_M` across every trajectory starting in
+`S`. -/
 theorem exists_exact_memory_map_of_observable_injective {N_U N_v N_p N_q N_γ : ℕ}
     (F : EuclideanSpace ℝ (Fin N_U) → EuclideanSpace ℝ (Fin N_p) →
       EuclideanSpace ℝ (Fin N_U))
@@ -763,6 +686,10 @@ theorem exists_no_memoryless_exact_map_of_oscillator :
     have hpred : (n - 1) + 2 = n + 1 := by omega
     rw [← hpred, hV_step2 (n - 1)]
     rfl
+
+attribute [nolint defsWithUnderscore]
+  literalSourceQoIDeriv literalSourceAugmentedRHS repairedQoIDeriv
+  repairedAugmentedRHS intrinsicAugmentedRHS delayEmbedding
 
 end Papers.arxiv_2510_07549
 

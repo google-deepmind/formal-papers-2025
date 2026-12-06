@@ -20,24 +20,24 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# RSGD Convergence with Warm-Up Learning Rates (Cases (iii)–(iv), Theorems 7–8 and 13–14)
+# RSGD Convergence with Warm-Up Learning Rates (Cases (iii)–(iv), Theorems 5–6 and 8–9)
 
-Formalization of Sections 3.3–3.4 (Theorems 7 and 8, `\label{thm:i_w}` and `\label{thm:c_w}`) and
-Appendices D.4–D.5 (Theorems 13 and 14, `\label{thm:i_w_detailed}` and `\label{thm:c_w_detailed}`)
+Formalization of Sections 3.3–3.4 (Theorems 5 and 6, `main.tex:233, 241`) and
+Appendices D.4–D.5 (Theorems 8 and 9, `main.tex:904, 1101`)
 of Kanata Oowada and Hideaki Iiduka, *Faster Convergence of Riemannian Stochastic Gradient Descent
 with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean axioms:
 
-1. **Concrete warm-up schedules (equations (7)–(8), `\label{eq:exp_g_lr}`, `\label{eq:pol_g_lr}`)**:
+1. **Concrete warm-up schedules (equations (7)–(8), `main.tex:222, 227`)**:
    block-ceiling identities `expGrowthLR_eq_zpow_mul_ceil_of_mem_Ico` and
    `polyGrowthLR_eq_mul_ceil_rpow_of_mem_Ico`, positivity, peak attainment `warmupSchedule_sub_one`
    ($\eta_{T_w - 1} = \eta_{\max}$), and bounds `hwarm_expGrowthLR`, `hwarm_polyGrowthLR`.
-2. **Case (iii) — Theorems 7 & 13 (`\label{thm:i_w}`, `\label{thm:i_w_detailed}`)**:
+2. **Case (iii) — Theorems 5 & 8 (`main.tex:233, 904`)**:
    increasing batch size (`expGrowthBS` and `polyGrowthBS` with exact exponent $c$ via
    `(riemannZeta (c : ℂ)).re` for $a, b_0 > 0, c > 1$, plus floor-exponent $\lfloor c\rfloor$
    variants for $1 \leq \min(a, b_0)$) with general warm-ups and concrete `expGrowthLR` /
    `polyGrowthLR` schedules across all four decay parts (`constLR`, `diminishingLR`,
    `cosineAnnealingDecayFrom`, `polyDecayFrom`).
-3. **Case (iv) — Theorems 8 & 14 (`\label{thm:c_w}`, `\label{thm:c_w_detailed}`)**:
+3. **Case (iv) — Theorems 6 & 9 (`main.tex:241, 1101`)**:
    constant batch size `constBS b` ($b > 0$) with general and concrete `expGrowthLR`/`polyGrowthLR`
    warm-up schedules across all four decay parts on $[T_w, T)$, in both full-horizon (from
    $f(x_0) - f^\star$) and post-warm-up window (from $\mathbb{E}[f(x_{T_w})] - f^\star$) forms.
@@ -57,23 +57,23 @@ with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean ax
 
 ## Source correspondence
 
-* Section 3.3, eqs. (7)–(8) & line 232: `expGrowthLR_eq_zpow_mul_ceil_of_mem_Ico`,
+* Section 3.3, eqs. (7)–(8) & `main.tex:232`: `expGrowthLR_eq_zpow_mul_ceil_of_mem_Ico`,
   `polyGrowthLR_eq_mul_ceil_rpow_of_mem_Ico`, `warmupSchedule_sub_one`, `hwarm_expGrowthLR`,
   `hwarm_polyGrowthLR`.
-* Theorem 7 (`\label{thm:i_w}`) & Theorem 13 (`\label{thm:i_w_detailed}`, `\label{prf:i_w}`):
+* Theorem 5 (`main.tex:233`) & Theorem 8 (`main.tex:904`):
   `rsgd_warmup_expGrowthBS_*`, `rsgd_warmup_polyGrowthBS_*`, `rsgd_expGrowthLR_expGrowthBS_*`,
   `rsgd_polyGrowthLR_polyGrowthBS_*`.
-* Theorem 8 (`\label{thm:c_w}`) & Theorem 14 (`\label{thm:c_w_detailed}`, `\label{prf:c_w}`):
+* Theorem 6 (`main.tex:241`) & Theorem 9 (`main.tex:1101`):
   `rsgd_warmup_constBS_*`, `rsgd_expGrowthLR_constBS_*`, `rsgd_polyGrowthLR_constBS_*`.
 
 ## Formalization notes
 
-None for Theorems 7–8 and 13–14 themselves. Note two details in Appendix D.5
+None for Theorems 5–6 and 8–9 themselves. Note two details in Appendix D.5
 (`arXiv:2501.18164v1`): (1) proof displays at lines 1127, 1141, 1155, 1168 write
 `f(x_0) - f^\star` without the $T$-independent warm-up variance accumulation over `[0, T_w)`
 (relying on the informal comment at line 646 that $(\mathbb{E}[f(x_t)])$ is decreasing), so each
 `rsgd_warmup_constBS_*` theorem proves both the rigorous full-horizon bound (with the
-$T$-independent warm-up variance term $L_r \eta_{\max}^2 T_w \sigma^2 / b$, establishing Theorem 14
+$T$-independent warm-up variance term $L_r \eta_{\max}^2 T_w \sigma^2 / b$, establishing Theorem 9
 verbatim) and the exact post-warm-up window bound starting from $\mathbb{E}[f(x_{T_w})] - f^\star$;
 and (2) line 1168 prints the looser factor $2 L_r (p + 1) \eta_{\max}^2$ in its second term,
 implied by our sharper proved coefficient `L_r * (p + 1) * η_max ^ 2`.
@@ -169,7 +169,7 @@ private lemma underlying_rhs_le_of_bounds {L_r σ f_init f_star η_max S_η S_va
 
 end WarmupScheduleProperties
 
-/-! ### 2. Case (iii): Increasing Batch Size; Warm-Up Decaying Learning Rate (Theorems 7 & 13) -/
+/-! ### 2. Case (iii): Increasing Batch Size; Warm-Up Decaying Learning Rate (Theorems 5 & 8) -/
 
 section CaseIIIWarmupIncreasingBS
 
@@ -739,7 +739,7 @@ theorem rsgd_polyGrowthLR_polyGrowthBS_polyDecayFrom {η_min p s η₀ q a b₀ 
 
 end CaseIIIWarmupIncreasingBS
 
-/-! ### 3. Case (iv): Constant Batch Size; Warm-Up Decaying Learning Rate (Theorems 8 & 14) -/
+/-! ### 3. Case (iv): Constant Batch Size; Warm-Up Decaying Learning Rate (Theorems 6 & 9) -/
 
 section CaseIVWarmupConstantBS
 

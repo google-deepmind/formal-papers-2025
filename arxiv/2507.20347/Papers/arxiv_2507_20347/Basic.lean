@@ -2,13 +2,14 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Deepshikha and Aniruddha Samanta, "On spectrally optimal duals for r-erasures of frames generated
-by graphs", arXiv:2507.20347, https://arxiv.org/abs/2507.20347. Original paper copyright (c) 2025
+by graphs", arXiv:2507.20347v1, https://arxiv.org/abs/2507.20347. Original paper copyright (c) 2025
 the authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
 original authors is implied. See README.md. -/
 
-public import PaperLib.Analysis.InnerProductSpace.FiniteFrame
+public import PaperLib.Analysis.InnerProductSpace.DualFrameErasure.DualFrame
+public import PaperLib.Analysis.InnerProductSpace.ErasureOperator
 
 /-!
 # Dual Frames, Erasure Error Operators, and Spectrally Optimal Duals
@@ -52,15 +53,15 @@ invariance under unitary equivalence.
 
 ## Source correspondence
 
-Formalizes the preliminaries (`main.tex:55-73`) and unitary-invariance theorem (`\label{thm3.1}`,
-`main.tex:154-179`) of `arXiv:2507.20347`.
+Formalizes the preliminaries (Remark 2.1, `main.tex:55-73`) and unitary-invariance theorem
+(Theorem 3.1, `main.tex:154-179`) of `arXiv:2507.20347v1`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped InnerProductSpace
@@ -91,114 +92,59 @@ section DualFrames
 
 variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [Fintype ι]
 
-/-- A finite family `Ψ : ι → E` is a dual frame of `Φ : ι → E` if `Ψ` is a frame and both mixed
-reconstruction identities `∑ i, ⟪Φ i, f⟫_ℂ • Ψ i = f` and `∑ i, ⟪Ψ i, f⟫_ℂ • Φ i = f` hold
-for all `f : E`. -/
-def IsDualFrame (Φ Ψ : ι → E) : Prop :=
-  IsFrame ℂ Ψ ∧ (∀ f : E, ∑ i, ⟪Φ i, f⟫_ℂ • Ψ i = f) ∧ (∀ f : E, ∑ i, ⟪Ψ i, f⟫_ℂ • Φ i = f)
+/-- A finite family `Ψ : ι → E` is a dual frame of `Φ : ι → E` if both mixed reconstruction
+identities `∑ i, ⟪Φ i, f⟫_ℂ • Ψ i = f` and `∑ i, ⟪Ψ i, f⟫_ℂ • Φ i = f` hold for all `f : E`
+(which automatically implies `Ψ` is a frame via `PaperLib.FiniteFrame.IsDual.isFrame_right`). -/
+abbrev IsDualFrame (Φ Ψ : ι → E) : Prop :=
+  PaperLib.FiniteFrame.IsDual ℂ Φ Ψ
 
-/-- Definitional equation for `FiniteFrame.IsDualFrame`. -/
+/-- Definitional equation for `IsDualFrame`. -/
 theorem isDualFrame_def (Φ Ψ : ι → E) :
     IsDualFrame Φ Ψ =
-      (IsFrame ℂ Ψ ∧ (∀ f : E, ∑ i, ⟪Φ i, f⟫_ℂ • Ψ i = f) ∧
+      ((∀ f : E, ∑ i, ⟪Φ i, f⟫_ℂ • Ψ i = f) ∧
         (∀ f : E, ∑ i, ⟪Ψ i, f⟫_ℂ • Φ i = f)) := rfl
 
-/-- Equivalent characterization of `FiniteFrame.IsDualFrame`. -/
-@[simp, grind =]
+/-- Equivalent characterization of `IsDualFrame`. -/
+@[grind =]
 theorem isDualFrame_iff {Φ Ψ : ι → E} :
     IsDualFrame Φ Ψ ↔
-      IsFrame ℂ Ψ ∧ (∀ f : E, ∑ i, ⟪Φ i, f⟫_ℂ • Ψ i = f) ∧
+      (∀ f : E, ∑ i, ⟪Φ i, f⟫_ℂ • Ψ i = f) ∧
         (∀ f : E, ∑ i, ⟪Ψ i, f⟫_ℂ • Φ i = f) := Iff.rfl
 
 /-- A dual frame `Ψ` of `Φ` is a finite frame. -/
-theorem IsDualFrame.isFrame {Φ Ψ : ι → E} (h : IsDualFrame Φ Ψ) : IsFrame ℂ Ψ := h.1
+theorem IsDualFrame.isFrame {Φ Ψ : ι → E} (h : IsDualFrame Φ Ψ) : IsFrame ℂ Ψ :=
+  PaperLib.FiniteFrame.IsDual.isFrame_right h
 
 /-- First mixed reconstruction formula `∑ i, ⟪Φ i, f⟫_ℂ • Ψ i = f` for a dual pair `(Φ, Ψ)`. -/
 theorem IsDualFrame.sum_inner_smul {Φ Ψ : ι → E} (h : IsDualFrame Φ Ψ) (f : E) :
-    ∑ i, ⟪Φ i, f⟫_ℂ • Ψ i = f := h.2.1 f
+    ∑ i, ⟪Φ i, f⟫_ℂ • Ψ i = f := h.sum_inner_smul_right f
 
 /-- Second mixed reconstruction formula `∑ i, ⟪Ψ i, f⟫_ℂ • Φ i = f` for a dual pair `(Φ, Ψ)`. -/
 theorem IsDualFrame.sum_dual_inner_smul {Φ Ψ : ι → E} (h : IsDualFrame Φ Ψ) (f : E) :
-    ∑ i, ⟪Ψ i, f⟫_ℂ • Φ i = f := h.2.2 f
+    ∑ i, ⟪Ψ i, f⟫_ℂ • Φ i = f := h.sum_inner_smul_left f
 
 /-- If `Φ` is a finite frame and `∑ i, ⟪Ψ i, f⟫_ℂ • Φ i = f` holds for all `f : E`, then `Ψ` is
 automatically a dual frame of `Φ`. -/
-theorem isDualFrame_of_forall_sum_eq {Φ Ψ : ι → E} (hΦ : IsFrame ℂ Φ)
-    (hsum : ∀ f : E, ∑ i, ⟪Ψ i, f⟫_ℂ • Φ i = f) : IsDualFrame Φ Ψ := by
-  obtain ⟨A, B, hAB⟩ := hΦ
-  have hΨ_frame : IsFrame ℂ Ψ := by
-    refine ⟨B⁻¹, max B⁻¹ (∑ i, ‖Ψ i‖ ^ 2), inv_pos.mpr hAB.pos_upper, le_max_left _ _,
-      fun f ↦ ⟨?_, ?_⟩⟩
-    · by_cases hf : f = 0
-      · simp [hf]
-      · have hfnorm : 0 < ‖f‖ ^ 2 := sq_pos_of_pos (norm_pos_iff.mpr hf)
-        have hcs_inner :
-            ‖f‖ ^ 2 ≤ ∑ i, ‖⟪Ψ i, f⟫_ℂ‖ * ‖⟪Φ i, f⟫_ℂ‖ := by
-          have hff : (‖f‖ ^ 2 : ℝ) = ‖⟪f, f⟫_ℂ‖ := by
-            rw [inner_self_eq_norm_sq_to_K]
-            simp
-          calc (‖f‖ ^ 2 : ℝ)
-              = ‖⟪f, ∑ i, ⟪Ψ i, f⟫_ℂ • Φ i⟫_ℂ‖ := by rw [hff, hsum f]
-            _ = ‖∑ i, ⟪Ψ i, f⟫_ℂ * ⟪f, Φ i⟫_ℂ‖ := by
-                congr 1
-                rw [inner_sum]
-                refine Finset.sum_congr rfl fun i _ ↦ ?_
-                rw [inner_smul_right, mul_comm]
-            _ ≤ ∑ i, ‖⟪Ψ i, f⟫_ℂ * ⟪f, Φ i⟫_ℂ‖ := norm_sum_le _ _
-            _ = ∑ i, ‖⟪Ψ i, f⟫_ℂ‖ * ‖⟪Φ i, f⟫_ℂ‖ := by
-                refine Finset.sum_congr rfl fun i _ ↦ ?_
-                rw [norm_mul, norm_inner_symm f (Φ i)]
-        have hsq :
-            (‖f‖ ^ 2) ^ 2 ≤
-              (∑ i, ‖⟪Ψ i, f⟫_ℂ‖ ^ 2) * (∑ i, ‖⟪Φ i, f⟫_ℂ‖ ^ 2) := by
-          calc (‖f‖ ^ 2) ^ 2
-              ≤ (∑ i, ‖⟪Ψ i, f⟫_ℂ‖ * ‖⟪Φ i, f⟫_ℂ‖) ^ 2 :=
-                pow_le_pow_left₀ (sq_nonneg _) hcs_inner 2
-            _ ≤ (∑ i, ‖⟪Ψ i, f⟫_ℂ‖ ^ 2) * (∑ i, ‖⟪Φ i, f⟫_ℂ‖ ^ 2) :=
-                Finset.sum_mul_sq_le_sq_mul_sq Finset.univ _ _
-        have hle_B : (‖f‖ ^ 2) ^ 2 ≤ (∑ i, ‖⟪Ψ i, f⟫_ℂ‖ ^ 2) * (B * ‖f‖ ^ 2) :=
-          hsq.trans (mul_le_mul_of_nonneg_left (hAB.upper_bound f)
-            (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _))
-        have hmul_le : ‖f‖ ^ 2 ≤ (∑ i, ‖⟪Ψ i, f⟫_ℂ‖ ^ 2) * B := by
-          nlinarith
-        exact (inv_mul_le_iff₀ hAB.pos_upper).mpr (by linarith)
-    · have hle_sum : ∑ i, ‖⟪Ψ i, f⟫_ℂ‖ ^ 2 ≤ (∑ i, ‖Ψ i‖ ^ 2) * ‖f‖ ^ 2 := by
-        rw [Finset.sum_mul]
-        refine Finset.sum_le_sum fun i _ ↦ ?_
-        calc ‖⟪Ψ i, f⟫_ℂ‖ ^ 2
-            ≤ (‖Ψ i‖ * ‖f‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) (norm_inner_le_norm _ _) 2
-          _ = ‖Ψ i‖ ^ 2 * ‖f‖ ^ 2 := mul_pow _ _ 2
-      exact hle_sum.trans (mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg _))
-  refine ⟨hΨ_frame, fun g ↦ ?_, hsum⟩
-  refine ext_inner_left ℂ fun f ↦ ?_
-  calc ⟪f, ∑ i, ⟪Φ i, g⟫_ℂ • Ψ i⟫_ℂ
-      = ∑ i, ⟪f, Ψ i⟫_ℂ * ⟪Φ i, g⟫_ℂ := by
-        rw [inner_sum]
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [inner_smul_right, mul_comm]
-    _ = ∑ i, (starRingEnd ℂ) ⟪Ψ i, f⟫_ℂ * ⟪Φ i, g⟫_ℂ := by
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [inner_conj_symm]
-    _ = ⟪∑ i, ⟪Ψ i, f⟫_ℂ • Φ i, g⟫_ℂ := by
-        rw [sum_inner]
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [inner_smul_left]
-    _ = ⟪f, g⟫_ℂ := by rw [hsum f]
+theorem isDualFrame_of_forall_sum_eq {Φ Ψ : ι → E} (_hΦ : IsFrame ℂ Φ)
+    (hsum : ∀ f : E, ∑ i, ⟪Ψ i, f⟫_ℂ • Φ i = f) : IsDualFrame Φ Ψ :=
+  PaperLib.FiniteFrame.isDual_iff_forall_sum_inner_smul_left.mpr hsum
 
 /-- Duality of frames is symmetric: if `Ψ` is a dual frame of `Φ`, then `Φ` is a dual frame of
 `Ψ`. -/
 theorem IsDualFrame.symm {Φ Ψ : ι → E} (h : IsDualFrame Φ Ψ) : IsDualFrame Ψ Φ :=
-  isDualFrame_of_forall_sum_eq h.isFrame h.sum_inner_smul
+  PaperLib.FiniteFrame.IsDual.symm h
 
 /-- The set of all dual frames of a finite family `Φ : ι → E`. -/
 def dualFrameSet (Φ : ι → E) : Set (ι → E) := {Ψ | IsDualFrame Φ Ψ}
 
-/-- Definitional equation for `FiniteFrame.dualFrameSet`. -/
-theorem dualFrameSet_def (Φ : ι → E) : dualFrameSet Φ = {Ψ | IsDualFrame Φ Ψ} := rfl
+/-- Definitional equation for `dualFrameSet`. -/
+theorem dualFrameSet_def (Φ : ι → E) : dualFrameSet Φ = {Ψ | IsDualFrame Φ Ψ} := by
+  unfold dualFrameSet; rfl
 
 /-- Membership in `dualFrameSet Φ` is equivalent to `IsDualFrame Φ Ψ`. -/
 @[simp, grind =]
-theorem mem_dualFrameSet_iff {Φ Ψ : ι → E} : Ψ ∈ dualFrameSet Φ ↔ IsDualFrame Φ Ψ := Iff.rfl
+theorem mem_dualFrameSet_iff {Φ Ψ : ι → E} : Ψ ∈ dualFrameSet Φ ↔ IsDualFrame Φ Ψ := by
+  unfold dualFrameSet; exact Iff.rfl
 
 section CompleteDualFrames
 
@@ -207,34 +153,20 @@ variable [CompleteSpace E]
 /-- The canonical dual frame of a finite frame `Φ` is a dual frame of `Φ`. -/
 theorem IsFrame.isDualFrame_canonicalDual {Φ : ι → E} (hΦ : IsFrame ℂ Φ) :
     IsDualFrame Φ (canonicalDual ℂ Φ) :=
-  ⟨hΦ.isFrame_canonicalDual, hΦ.sum_inner_smul_canonicalDual, hΦ.sum_canonicalDual_inner_smul⟩
+  PaperLib.FiniteFrame.IsFrame.isDual_canonicalDual hΦ
 
 /-- Adding a perturbation `μ` satisfying `∑ i, ⟪μ i, f⟫_ℂ • Φ i = 0` for all `f : E` to the
 canonical dual of a frame `Φ` yields a dual frame of `Φ`. -/
 theorem IsFrame.isDualFrame_of_add {Φ μ : ι → E} (hΦ : IsFrame ℂ Φ)
     (hμ : ∀ f : E, ∑ i, ⟪μ i, f⟫_ℂ • Φ i = 0) :
-    IsDualFrame Φ (fun i ↦ canonicalDual ℂ Φ i + μ i) := by
-  refine isDualFrame_of_forall_sum_eq hΦ fun f ↦ ?_
-  calc ∑ i, ⟪canonicalDual ℂ Φ i + μ i, f⟫_ℂ • Φ i
-      = ∑ i, (⟪canonicalDual ℂ Φ i, f⟫_ℂ • Φ i + ⟪μ i, f⟫_ℂ • Φ i) := by
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [inner_add_left, add_smul]
-    _ = (∑ i, ⟪canonicalDual ℂ Φ i, f⟫_ℂ • Φ i) + ∑ i, ⟪μ i, f⟫_ℂ • Φ i :=
-        Finset.sum_add_distrib
-    _ = f := by rw [hΦ.sum_canonicalDual_inner_smul f, hμ f, add_zero]
+    IsDualFrame Φ (fun i ↦ canonicalDual ℂ Φ i + μ i) :=
+  (PaperLib.FiniteFrame.IsFrame.isDual_canonicalDual_add_iff_left hΦ).mpr hμ
 
 /-- For any dual frame `Ψ` of `Φ`, the difference `μ i = Ψ i - canonicalDual ℂ Φ i` satisfies
 `∑ i, ⟪μ i, f⟫_ℂ • Φ i = 0` for all `f : E`. -/
 theorem IsDualFrame.sum_sub_canonicalDual_eq_zero {Φ Ψ : ι → E} (h : IsDualFrame Φ Ψ) (f : E) :
-    ∑ i, ⟪Ψ i - canonicalDual ℂ Φ i, f⟫_ℂ • Φ i = 0 := by
-  have hΦ : IsFrame ℂ Φ := h.symm.isFrame
-  calc ∑ i, ⟪Ψ i - canonicalDual ℂ Φ i, f⟫_ℂ • Φ i
-      = ∑ i, (⟪Ψ i, f⟫_ℂ • Φ i - ⟪canonicalDual ℂ Φ i, f⟫_ℂ • Φ i) := by
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [inner_sub_left, sub_smul]
-    _ = (∑ i, ⟪Ψ i, f⟫_ℂ • Φ i) - ∑ i, ⟪canonicalDual ℂ Φ i, f⟫_ℂ • Φ i :=
-        Finset.sum_sub_distrib _ _
-    _ = 0 := by rw [h.sum_dual_inner_smul f, hΦ.sum_canonicalDual_inner_smul f, sub_self]
+    ∑ i, ⟪Ψ i - canonicalDual ℂ Φ i, f⟫_ℂ • Φ i = 0 :=
+  ((PaperLib.FiniteFrame.IsFrame.isDual_iff_sub_canonicalDual_left h.symm.isFrame).mp h) f
 
 /-- Characterization of all dual frames of a finite frame `Φ`: `Ψ` is a dual frame of `Φ` if and
 only if `Ψ = canonicalDual ℂ Φ + μ` for some `μ : ι → E` satisfying
@@ -266,14 +198,16 @@ variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [Comple
 def UnitaryEquiv (Φ Ψ : ι → E) : Prop :=
   ∃ U : unitary (E →L[ℂ] E), ∀ i : ι, (U : E →L[ℂ] E) (Φ i) = Ψ i
 
-/-- Definitional equation for `FiniteFrame.UnitaryEquiv`. -/
+/-- Definitional equation for `UnitaryEquiv`. -/
 theorem unitaryEquiv_def (Φ Ψ : ι → E) :
-    UnitaryEquiv Φ Ψ = (∃ U : unitary (E →L[ℂ] E), ∀ i : ι, (U : E →L[ℂ] E) (Φ i) = Ψ i) := rfl
+    UnitaryEquiv Φ Ψ = (∃ U : unitary (E →L[ℂ] E), ∀ i : ι, (U : E →L[ℂ] E) (Φ i) = Ψ i) := by
+  unfold UnitaryEquiv; rfl
 
-/-- Equivalent characterization of `FiniteFrame.UnitaryEquiv`. -/
+/-- Equivalent characterization of `UnitaryEquiv`. -/
 @[simp, grind =]
 theorem unitaryEquiv_iff {Φ Ψ : ι → E} :
-    UnitaryEquiv Φ Ψ ↔ ∃ U : unitary (E →L[ℂ] E), ∀ i : ι, (U : E →L[ℂ] E) (Φ i) = Ψ i := Iff.rfl
+    UnitaryEquiv Φ Ψ ↔ ∃ U : unitary (E →L[ℂ] E), ∀ i : ι, (U : E →L[ℂ] E) (Φ i) = Ψ i := by
+  unfold UnitaryEquiv; exact Iff.rfl
 
 /-- Unitary equivalence is reflexive. -/
 theorem UnitaryEquiv.refl (Φ : ι → E) : UnitaryEquiv Φ Φ :=
@@ -386,37 +320,35 @@ end UnitaryEquiv
 
 section ErasureOperators
 
-variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [Fintype ι]
 
 /-- The erasure error operator `E_{Φ, Ψ, Λ} f = ∑ i ∈ Λ, ⟪Φ i, f⟫_ℂ • Ψ i` for an erasure index
 subset `Λ : Finset ι`. -/
-def erasureOp (Φ Ψ : ι → E) (Λ : Finset ι) : E →L[ℂ] E :=
-  ∑ i ∈ Λ, (innerSL ℂ (Φ i)).smulRight (Ψ i)
+abbrev erasureOp (Φ Ψ : ι → E) (Λ : Finset ι) : E →L[ℂ] E :=
+  ContinuousLinearMap.erasureErrorOp ℂ Φ Ψ Λ
 
-/-- Definitional equation for `FiniteFrame.erasureOp`. -/
+/-- Definitional equation for `erasureOp`. -/
 theorem erasureOp_def (Φ Ψ : ι → E) (Λ : Finset ι) :
-    erasureOp Φ Ψ Λ = ∑ i ∈ Λ, (innerSL ℂ (Φ i)).smulRight (Ψ i) := rfl
+    erasureOp Φ Ψ Λ = ContinuousLinearMap.erasureErrorOp ℂ Φ Ψ Λ := rfl
 
-/-- Pointwise evaluation of `FiniteFrame.erasureOp`. -/
-@[simp, grind =]
+/-- Pointwise evaluation of `erasureOp`. -/
+@[grind =]
 theorem erasureOp_apply (Φ Ψ : ι → E) (Λ : Finset ι) (f : E) :
-    erasureOp Φ Ψ Λ f = ∑ i ∈ Λ, ⟪Φ i, f⟫_ℂ • Ψ i := by
-  simp [erasureOp_def]
+    erasureOp Φ Ψ Λ f = ∑ i ∈ Λ, ⟪Φ i, f⟫_ℂ • Ψ i :=
+  ContinuousLinearMap.erasureErrorOp_apply Φ Ψ Λ f
 
 /-- The erasure operator over the empty index set is `0`. -/
-@[simp]
-theorem erasureOp_empty (Φ Ψ : ι → E) : erasureOp Φ Ψ ∅ = 0 := by
-  simp [erasureOp_def]
+theorem erasureOp_empty (Φ Ψ : ι → E) : erasureOp Φ Ψ ∅ = 0 :=
+  ContinuousLinearMap.erasureErrorOp_empty Φ Ψ
 
 /-- The erasure operator over a singleton `{i}` is `(innerSL ℂ (Φ i)).smulRight (Ψ i)`. -/
-@[simp]
 theorem erasureOp_singleton (Φ Ψ : ι → E) (i : ι) :
     erasureOp Φ Ψ {i} = (innerSL ℂ (Φ i)).smulRight (Ψ i) := by
-  simp [erasureOp_def]
+  ext f; simp
 
 /-- For a dual frame pair `(Φ, Ψ)`, the erasure operator over all indices `Finset.univ` equals `1`.
 -/
-theorem erasureOp_univ_of_isDualFrame [Fintype ι] {Φ Ψ : ι → E} (h : IsDualFrame Φ Ψ) :
+theorem erasureOp_univ_of_isDualFrame {Φ Ψ : ι → E} (h : IsDualFrame Φ Ψ) :
     erasureOp Φ Ψ Finset.univ = 1 := by
   ext f
   simp [h.sum_inner_smul f]
@@ -439,9 +371,10 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
 def clmSpectralRadius (T : E →L[ℂ] E) : ℝ :=
   (spectralRadius ℂ T).toReal
 
-/-- Definitional equation for `FiniteFrame.clmSpectralRadius`. -/
+/-- Definitional equation for `clmSpectralRadius`. -/
 theorem clmSpectralRadius_def (T : E →L[ℂ] E) :
-    clmSpectralRadius T = (spectralRadius ℂ T).toReal := rfl
+    clmSpectralRadius T = (spectralRadius ℂ T).toReal := by
+  unfold clmSpectralRadius; rfl
 
 /-- The spectral radius `clmSpectralRadius T` is always nonnegative. -/
 theorem clmSpectralRadius_nonneg (T : E →L[ℂ] E) : 0 ≤ clmSpectralRadius T :=
@@ -507,18 +440,18 @@ end SpectralRadius
 
 section ErasureSpectralRadius
 
-variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [Fintype ι]
 
 /-- Maximum spectral radius `ρ^(r)_{Φ, Ψ}` of the erasure operator over all `r`-element subsets
 `Λ : Finset ι` (returning `0` when no `r`-element subset exists). -/
 def erasureSpectralRadius (Φ Ψ : ι → E) (r : ℕ) : ℝ :=
   sSup ((fun Λ ↦ clmSpectralRadius (erasureOp Φ Ψ Λ)) '' {Λ : Finset ι | Λ.card = r})
 
-/-- Definitional equation for `FiniteFrame.erasureSpectralRadius`. -/
+/-- Definitional equation for `erasureSpectralRadius`. -/
 theorem erasureSpectralRadius_def (Φ Ψ : ι → E) (r : ℕ) :
     erasureSpectralRadius Φ Ψ r =
-      sSup ((fun Λ ↦ clmSpectralRadius (erasureOp Φ Ψ Λ)) '' {Λ : Finset ι | Λ.card = r}) :=
-  rfl
+      sSup ((fun Λ ↦ clmSpectralRadius (erasureOp Φ Ψ Λ)) '' {Λ : Finset ι | Λ.card = r}) := by
+  unfold erasureSpectralRadius; rfl
 
 /-- `erasureSpectralRadius Φ Ψ r` is always nonnegative. -/
 theorem erasureSpectralRadius_nonneg (Φ Ψ : ι → E) (r : ℕ) :
@@ -536,7 +469,7 @@ theorem erasureSpectralRadius_le_of_forall_card_eq (Φ Ψ : ι → E) {r : ℕ} 
 
 /-- The spectral radius of any `r`-element erasure operator on a finite index type is bounded above
 by `erasureSpectralRadius Φ Ψ r`. -/
-theorem le_erasureSpectralRadius_of_card_eq [Finite ι] (Φ Ψ : ι → E) {r : ℕ} {Λ : Finset ι}
+theorem le_erasureSpectralRadius_of_card_eq (Φ Ψ : ι → E) {r : ℕ} {Λ : Finset ι}
     (hΛ : Λ.card = r) :
     clmSpectralRadius (erasureOp Φ Ψ Λ) ≤ erasureSpectralRadius Φ Ψ r := by
   have hbdd :
@@ -544,10 +477,6 @@ theorem le_erasureSpectralRadius_of_card_eq [Finite ι] (Φ Ψ : ι → E) {r : 
         {Λ : Finset ι | Λ.card = r}) :=
     ((Set.toFinite _).image _).bddAbove
   exact le_csSup hbdd ⟨Λ, hΛ, rfl⟩
-
-section FintypeErasureSpectralRadius
-
-variable [Fintype ι]
 
 /-- When `Fintype.card ι < r`, there are no `r`-element subsets, so `erasureSpectralRadius Φ Ψ r`
 equals `0`. -/
@@ -595,10 +524,11 @@ theorem erasureSpectralRadius_eq_sup'_powersetCard (Φ Ψ : ι → E) {r : ℕ}
 def minErasureSpectralRadius (Φ : ι → E) (r : ℕ) : ℝ :=
   sInf ((fun Ψ ↦ erasureSpectralRadius Φ Ψ r) '' dualFrameSet Φ)
 
-/-- Definitional equation for `FiniteFrame.minErasureSpectralRadius`. -/
+/-- Definitional equation for `minErasureSpectralRadius`. -/
 theorem minErasureSpectralRadius_def (Φ : ι → E) (r : ℕ) :
     minErasureSpectralRadius Φ r =
-      sInf ((fun Ψ ↦ erasureSpectralRadius Φ Ψ r) '' dualFrameSet Φ) := rfl
+      sInf ((fun Ψ ↦ erasureSpectralRadius Φ Ψ r) '' dualFrameSet Φ) := by
+  unfold minErasureSpectralRadius; rfl
 
 /-- `minErasureSpectralRadius Φ r` is always nonnegative. -/
 theorem minErasureSpectralRadius_nonneg (Φ : ι → E) (r : ℕ) :
@@ -619,8 +549,6 @@ theorem le_minErasureSpectralRadius {Φ : ι → E} {r : ℕ} {c : ℝ}
     (hc : ∀ Ψ, IsDualFrame Φ Ψ → c ≤ erasureSpectralRadius Φ Ψ r) :
     c ≤ minErasureSpectralRadius Φ r :=
   le_csInf (hne.image _) fun _ ⟨Ψ, hΨ, h_eq⟩ ↦ h_eq ▸ hc Ψ hΨ
-
-end FintypeErasureSpectralRadius
 
 end ErasureSpectralRadius
 
@@ -644,18 +572,20 @@ def IsSODFrame : ℕ → (ι → E) → (ι → E) → Prop
 theorem isSODFrame_zero (Φ Ψ : ι → E) : ¬ IsSODFrame 0 Φ Ψ := not_false
 
 /-- Equivalent characterization of `IsSODFrame 1 Φ Ψ`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSODFrame_one_iff (Φ Ψ : ι → E) :
     IsSODFrame 1 Φ Ψ ↔
       1 < Fintype.card ι ∧ IsDualFrame Φ Ψ ∧
-        erasureSpectralRadius Φ Ψ 1 = minErasureSpectralRadius Φ 1 := Iff.rfl
+        erasureSpectralRadius Φ Ψ 1 = minErasureSpectralRadius Φ 1 := by
+  unfold IsSODFrame; exact Iff.rfl
 
 /-- Equivalent characterization of `IsSODFrame (r + 2) Φ Ψ`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSODFrame_add_two_iff (r : ℕ) (Φ Ψ : ι → E) :
     IsSODFrame (r + 2) Φ Ψ ↔
       r + 2 < Fintype.card ι ∧ IsSODFrame (r + 1) Φ Ψ ∧
-        erasureSpectralRadius Φ Ψ (r + 2) = minErasureSpectralRadius Φ (r + 2) := Iff.rfl
+        erasureSpectralRadius Φ Ψ (r + 2) = minErasureSpectralRadius Φ (r + 2) := by
+  conv_lhs => unfold IsSODFrame
 
 /-- Every spectrally optimal dual frame `Ψ` of `Φ` is a dual frame of `Φ`. -/
 theorem IsSODFrame.isDualFrame {r : ℕ} {Φ Ψ : ι → E} (h : IsSODFrame r Φ Ψ) :
@@ -842,11 +772,10 @@ theorem erasureSpectralRadius_one_eq {ι : Type*} [Fintype ι] [Nonempty ι] (Φ
 
 /-- For `1`-erasures on any finite index type, `erasureSpectralRadius Φ Ψ 1` equals
 `sSup (Set.range fun i : ι ↦ ‖⟪Ψ i, Φ i⟫_ℂ‖)`. -/
-theorem erasureSpectralRadius_one_eq_sSup {ι : Type*} [Finite ι] (Φ Ψ : ι → E) :
+theorem erasureSpectralRadius_one_eq_sSup {ι : Type*} [Fintype ι] (Φ Ψ : ι → E) :
     erasureSpectralRadius Φ Ψ 1 = sSup (Set.range fun i : ι ↦ ‖⟪Ψ i, Φ i⟫_ℂ‖) := by
   by_cases hι : Nonempty ι
-  · have : Fintype ι := Fintype.ofFinite ι
-    have : Nonempty ι := hι
+  · have : Nonempty ι := hι
     rw [erasureSpectralRadius_one_eq]
     have hbdd : BddAbove (Set.range fun i : ι ↦ ‖⟪Ψ i, Φ i⟫_ℂ‖) :=
       (Set.finite_range _).bddAbove
@@ -880,6 +809,10 @@ section UnitaryInvariance
 
 variable {E ι : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E] [CompleteSpace E]
 
+section FintypeUnitaryInvariance
+
+variable [Fintype ι]
+
 /-- The erasure spectral radius is invariant under simultaneous action of a unitary operator `U`.
 -/
 theorem UnitaryEquiv.erasureSpectralRadius_comp_eq (U : unitary (E →L[ℂ] E)) (Φ Θ : ι → E)
@@ -894,10 +827,6 @@ theorem UnitaryEquiv.erasureSpectralRadius_comp_eq (U : unitary (E →L[ℂ] E))
     refine Set.image_congr fun Λ _ ↦ ?_
     rw [erasureOp_comp U Φ Θ Λ, clmSpectralRadius_conj_unitary]
   rw [erasureSpectralRadius_def, erasureSpectralRadius_def, himg]
-
-section FintypeUnitaryInvariance
-
-variable [Fintype ι]
 
 /-- Under a unitary equivalence `(U : unitary (E →L[ℂ] E))` carrying `Φ` to `Ψ`, the canonical
 dual erasure operator of `Ψ` is the unitary conjugate of that of `Φ`. -/
@@ -930,42 +859,8 @@ theorem UnitaryEquiv.erasureSpectralRadius_canonicalDual_eq {Φ Ψ : ι → E} (
 /-- Dual frame pairing is preserved under simultaneous action of a unitary operator `U`. -/
 theorem UnitaryEquiv.isDualFrame_comp_iff (U : unitary (E →L[ℂ] E)) (Φ Θ : ι → E) :
     IsDualFrame (fun i ↦ (U : E →L[ℂ] E) (Φ i)) (fun i ↦ (U : E →L[ℂ] E) (Θ i)) ↔
-      IsDualFrame Φ Θ := by
-  have hu_mul : (U : E →L[ℂ] E) ∘L (U : E →L[ℂ] E).adjoint = 1 := by
-    simpa [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.mul_def] using
-      Unitary.coe_mul_star_self U
-  have hu_star : (U : E →L[ℂ] E).adjoint ∘L (U : E →L[ℂ] E) = 1 := by
-    simpa [ContinuousLinearMap.star_eq_adjoint, ContinuousLinearMap.mul_def] using
-      Unitary.coe_star_mul_self U
-  have hsum_iff : ∀ A B : ι → E,
-      (∀ f : E, ∑ i, ⟪(U : E →L[ℂ] E) (A i), f⟫_ℂ • (U : E →L[ℂ] E) (B i) = f) ↔
-        (∀ g : E, ∑ i, ⟪A i, g⟫_ℂ • B i = g) := by
-    intro A B
-    refine ⟨fun h g ↦ ?_, fun h f ↦ ?_⟩
-    · have hfg := congrArg (U : E →L[ℂ] E).adjoint (h ((U : E →L[ℂ] E) g))
-      have h1 :
-          (U : E →L[ℂ] E).adjoint
-            (∑ i, ⟪(U : E →L[ℂ] E) (A i), (U : E →L[ℂ] E) g⟫_ℂ • (U : E →L[ℂ] E) (B i)) =
-            ∑ i, ⟪A i, g⟫_ℂ • B i := by
-        rw [map_sum]
-        refine Finset.sum_congr rfl fun i _ ↦ ?_
-        rw [map_smul, Unitary.inner_map_map U (A i) g]
-        exact congrArg (fun z ↦ ⟪A i, g⟫_ℂ • z) (DFunLike.congr_fun hu_star (B i))
-      have h2 : (U : E →L[ℂ] E).adjoint ((U : E →L[ℂ] E) g) = g :=
-        DFunLike.congr_fun hu_star g
-      rw [h1, h2] at hfg
-      exact hfg
-    · calc ∑ i, ⟪(U : E →L[ℂ] E) (A i), f⟫_ℂ • (U : E →L[ℂ] E) (B i)
-          = (U : E →L[ℂ] E) (∑ i, ⟪A i, (U : E →L[ℂ] E).adjoint f⟫_ℂ • B i) := by
-            rw [map_sum]
-            refine Finset.sum_congr rfl fun i _ ↦ ?_
-            rw [map_smul, ContinuousLinearMap.adjoint_inner_right]
-        _ = (U : E →L[ℂ] E) ((U : E →L[ℂ] E).adjoint f) := by
-            rw [h ((U : E →L[ℂ] E).adjoint f)]
-        _ = f := DFunLike.congr_fun hu_mul f
-  have hframe_iff : IsFrame ℂ (fun i ↦ (U : E →L[ℂ] E) (Θ i)) ↔ IsFrame ℂ Θ :=
-    (UnitaryEquiv.isFrame_iff ⟨U, fun _ ↦ rfl⟩).symm
-  rw [isDualFrame_iff, isDualFrame_iff, hframe_iff, hsum_iff Φ Θ, hsum_iff Θ Φ]
+      IsDualFrame Φ Θ :=
+  PaperLib.FiniteFrame.isDual_comp_unitary_iff U Φ Θ
 
 /-- Unitarily equivalent families have the same minimax erasure spectral radius
 `minErasureSpectralRadius` for every erasure cardinality `r : ℕ`. -/

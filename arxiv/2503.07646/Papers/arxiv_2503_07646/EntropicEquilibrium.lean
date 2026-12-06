@@ -105,19 +105,17 @@ parameters $\beta \in [0, 1]$, in direct contrast with the standard isothermal e
 
 ## Source correspondence
 
-* Section V, Eq. `\eqref{eq:modes_D1Q3_gen}` and stability reduction to
-  `\eqref{eq:condition1}` (lines 457--476): Section 1 below.
-* Section V, Eq. `\eqref{eq:consistency_general}` and sub-quadratic
-  equilibrium pressure discussion (lines 465--470): Section 2 below.
-* Section V, Eq. `\eqref{eq:Pstar_entropic}` and Fig. 14
-  (`\label{Fig:stability_all}`, lines 458--477): Section 3 below.
+* Section V, Eq. (55) and stability reduction to Eq. (25) (lines 457--476): Section 1 below.
+* Section V, Eq. (54) and sub-quadratic equilibrium pressure discussion (lines 465--470):
+  Section 2 below.
+* Section V, Eq. (53) and Fig. 14 (lines 458--477): Section 3 below.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_07646
 
@@ -130,7 +128,7 @@ noncomputable def velDepMomentumFlux1D (piStar : ℝ → ℝ → ℝ) (ρ j : �
   j ^ 2 / ρ + ρ * piStar ρ (j / ρ)
 
 theorem velDepMomentumFlux1D_def (piStar : ℝ → ℝ → ℝ) (ρ j : ℝ) :
-    velDepMomentumFlux1D piStar ρ j = j ^ 2 / ρ + ρ * piStar ρ (j / ρ) := rfl
+    velDepMomentumFlux1D piStar ρ j = j ^ 2 / ρ + ρ * piStar ρ (j / ρ) := by rfl
 
 /-- At nonvanishing density $\rho \neq 0$ and momentum $j = \rho u$, the conservative momentum flux
 evaluates to $\rho u^2 + \rho \pi^*(\rho, u)$. -/
@@ -157,15 +155,15 @@ noncomputable def velDepEulerFlux1D (piStar : ℝ → ℝ → ℝ) (ρ j : ℝ) 
   ![j, velDepMomentumFlux1D piStar ρ j]
 
 theorem velDepEulerFlux1D_def (piStar : ℝ → ℝ → ℝ) (ρ j : ℝ) :
-    velDepEulerFlux1D piStar ρ j = ![j, velDepMomentumFlux1D piStar ρ j] := rfl
+    velDepEulerFlux1D piStar ρ j = ![j, velDepMomentumFlux1D piStar ρ j] := by rfl
 
 @[simp]
 theorem velDepEulerFlux1D_zero (piStar : ℝ → ℝ → ℝ) (ρ j : ℝ) :
-    velDepEulerFlux1D piStar ρ j 0 = j := rfl
+    velDepEulerFlux1D piStar ρ j 0 = j := by rfl
 
 @[simp]
 theorem velDepEulerFlux1D_one (piStar : ℝ → ℝ → ℝ) (ρ j : ℝ) :
-    velDepEulerFlux1D piStar ρ j 1 = velDepMomentumFlux1D piStar ρ j := rfl
+    velDepEulerFlux1D piStar ρ j 1 = velDepMomentumFlux1D piStar ρ j := by rfl
 
 /-- The $2 \times 2$ conservative one-dimensional Euler flux Jacobian matrix
 $\begin{pmatrix} 0 & 1 \\ \partial_\rho(\rho\pi^*) - u\,\partial_u\pi^* - u^2 &
@@ -175,7 +173,7 @@ def velDepEulerJacobian1D (u dpidu dPdrho : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 theorem velDepEulerJacobian1D_def (u dpidu dPdrho : ℝ) :
     velDepEulerJacobian1D u dpidu dPdrho =
-      ![![0, 1], ![dPdrho - u * dpidu - u ^ 2, 2 * u + dpidu]] := rfl
+      ![![0, 1], ![dPdrho - u * dpidu - u ^ 2, 2 * u + dpidu]] := by rfl
 
 private theorem hasDerivAt_affine_step (a b : ℝ) :
     HasDerivAt (fun ε : ℝ ↦ a + ε * b) b 0 := by
@@ -284,7 +282,7 @@ noncomputable def genHydroModePlus (u dpidu dPdrho : ℝ) : ℝ :=
 
 theorem genHydroModePlus_def (u dpidu dPdrho : ℝ) :
     genHydroModePlus u dpidu dPdrho =
-      u + dpidu / 2 + Real.sqrt ((dpidu / 2) ^ 2 + dPdrho) := rfl
+      u + dpidu / 2 + Real.sqrt ((dpidu / 2) ^ 2 + dPdrho) := by rfl
 
 /-- Backward generalized one-dimensional hydrodynamic propagation speed
 $c^- = u + \frac{\partial_u \pi^*}{2} -
@@ -294,7 +292,7 @@ noncomputable def genHydroModeMinus (u dpidu dPdrho : ℝ) : ℝ :=
 
 theorem genHydroModeMinus_def (u dpidu dPdrho : ℝ) :
     genHydroModeMinus u dpidu dPdrho =
-      u + dpidu / 2 - Real.sqrt ((dpidu / 2) ^ 2 + dPdrho) := rfl
+      u + dpidu / 2 - Real.sqrt ((dpidu / 2) ^ 2 + dPdrho) := by rfl
 
 /-- Under the nonnegative square-root convention, the backward generalized propagation speed never
 exceeds the forward generalized propagation speed. -/
@@ -384,7 +382,7 @@ theorem velDepD1Q3EqJacobian_def (u dpidu dPdrho : ℝ) :
       Matrix.of fun σ τ ↦
         (match σ with | .neg => -p / 2 | .zero => 1 + p | .pos => -p / 2) +
           (match σ with | .neg => (s - 1) / 2 | .zero => -s | .pos => (s + 1) / 2) *
-            vel1DVal τ := rfl
+            vel1DVal τ := by rfl
 
 @[simp]
 theorem velDepD1Q3EqJacobian_apply (u dpidu dPdrho : ℝ) (σ τ : Vel1D) :
@@ -393,7 +391,7 @@ theorem velDepD1Q3EqJacobian_apply (u dpidu dPdrho : ℝ) (σ τ : Vel1D) :
       let p := u ^ 2 + u * dpidu - dPdrho
       (match σ with | .neg => -p / 2 | .zero => 1 + p | .pos => -p / 2) +
         (match σ with | .neg => (s - 1) / 2 | .zero => -s | .pos => (s + 1) / 2) *
-          vel1DVal τ := rfl
+          vel1DVal τ := by rfl
 
 /-- Linearized $\mathrm{D}1\mathrm{Q}3$ LBGK collision matrix for a velocity-dependent equation of
 state $\pi^*(\rho, u)$. -/
@@ -403,7 +401,7 @@ noncomputable def velDepD1Q3CollisionMatrix (β u dpidu dPdrho : ℝ) : Matrix V
 theorem velDepD1Q3CollisionMatrix_def (β u dpidu dPdrho : ℝ) :
     velDepD1Q3CollisionMatrix β u dpidu dPdrho =
       (1 - 2 * β) • (1 : Matrix Vel1D Vel1D ℝ) + (2 * β) • velDepD1Q3EqJacobian u dpidu dPdrho :=
-  rfl
+  by rfl
 
 /-- Discrete Fourier amplification matrix on $\mathrm{D}1\mathrm{Q}3$ for a velocity-dependent
 equation of state $\pi^*(\rho, u)$, defined without square roots. -/
@@ -413,7 +411,7 @@ noncomputable def velDepD1Q3AmplificationMatrix (β u dpidu dPdrho k : ℝ) : Ma
 theorem velDepD1Q3AmplificationMatrix_def (β u dpidu dPdrho k : ℝ) :
     velDepD1Q3AmplificationMatrix β u dpidu dPdrho k =
       d1q3StreamingDiag k * (velDepD1Q3CollisionMatrix β u dpidu dPdrho).map (algebraMap ℝ ℂ) :=
-  rfl
+  by rfl
 
 /-- All-Knudsen discrete spectral stability of the velocity-dependent $\mathrm{D}1\mathrm{Q}3$
 LBGK operator across all wavenumbers $k \in \mathbb{R}$. -/
@@ -425,9 +423,8 @@ theorem isVelDepD1Q3DiscreteStable_def (β u dpidu dPdrho : ℝ) :
     IsVelDepD1Q3DiscreteStable β u dpidu dPdrho =
       (∀ k : ℝ, ∀ z : ℂ,
         Polynomial.aeval z (velDepD1Q3AmplificationMatrix β u dpidu dPdrho k).charpoly = 0 →
-          ‖z‖ ≤ 1) := rfl
+          ‖z‖ ≤ 1) := by rfl
 
-@[simp]
 theorem isVelDepD1Q3DiscreteStable_iff (β u dpidu dPdrho : ℝ) :
     IsVelDepD1Q3DiscreteStable β u dpidu dPdrho ↔
       ∀ k : ℝ, ∀ z : ℂ,
@@ -532,7 +529,7 @@ def IsLowVelocityConsistent (piStar : ℝ → ℝ → ℝ) (piStar0 : ℝ → �
 
 theorem isLowVelocityConsistent_def (piStar : ℝ → ℝ → ℝ) (piStar0 : ℝ → ℝ) (ρ : ℝ) :
     IsLowVelocityConsistent piStar piStar0 ρ =
-      ((fun u : ℝ ↦ piStar ρ u - piStar0 ρ) =O[nhds 0] (fun u : ℝ ↦ u ^ 4)) := rfl
+      ((fun u : ℝ ↦ piStar ρ u - piStar0 ρ) =O[nhds 0] (fun u : ℝ ↦ u ^ 4)) := by rfl
 
 @[simp]
 theorem isLowVelocityConsistent_iff (piStar : ℝ → ℝ → ℝ) (piStar0 : ℝ → ℝ) (ρ : ℝ) :
@@ -643,7 +640,8 @@ noncomputable def entropicPiStar (u : ℝ) : ℝ :=
 theorem entropicPiStar_def (u : ℝ) :
     entropicPiStar u =
       latticeSoundSpeed ^ 2 *
-        (2 * Real.sqrt (1 + (u / latticeSoundSpeed) ^ 2) - 1 - (u / latticeSoundSpeed) ^ 2) := rfl
+        (2 * Real.sqrt (1 + (u / latticeSoundSpeed) ^ 2) - 1 - (u / latticeSoundSpeed) ^ 2) :=
+  by rfl
 
 private theorem one_add_three_sq_pos (u : ℝ) : 0 < 1 + 3 * u ^ 2 := by positivity
 
@@ -835,7 +833,8 @@ noncomputable def entropicEquilibriumPop {D : ℕ} (ρ : ℝ) (u : Fin D → ℝ
 
 theorem entropicEquilibriumPop_def {D : ℕ} (ρ : ℝ) (u : Fin D → ℝ) (i : VelDD D) :
     entropicEquilibriumPop ρ u i =
-      ρ * ∏ α : Fin D, psiTriplet (i α) (u α) (eqDiagPressure (entropicPiStar (u α)) (u α)) := rfl
+      ρ * ∏ α : Fin D, psiTriplet (i α) (u α) (eqDiagPressure (entropicPiStar (u α)) (u α)) :=
+  by rfl
 
 /-- Coordinatewise factorized two-dimensional ($\mathrm{D}2\mathrm{Q}9$) entropic isothermal
 equilibrium population. -/
@@ -844,7 +843,8 @@ noncomputable def entropicEquilibriumPop2D (ρ : ℝ) (u : Fin 2 → ℝ) (i : V
 
 theorem entropicEquilibriumPop2D_def (ρ : ℝ) (u : Fin 2 → ℝ) (i : VelDD 2) :
     entropicEquilibriumPop2D ρ u i =
-      ρ * ∏ α : Fin 2, psiTriplet (i α) (u α) (eqDiagPressure (entropicPiStar (u α)) (u α)) := rfl
+      ρ * ∏ α : Fin 2, psiTriplet (i α) (u α) (eqDiagPressure (entropicPiStar (u α)) (u α)) :=
+  by rfl
 
 private theorem sum_prod_mul_entropicEquilibriumPop {D : ℕ} (ρ : ℝ) (u : Fin D → ℝ)
     (w : Fin D → Vel1D → ℝ) :
@@ -1052,7 +1052,7 @@ noncomputable def entropicModePlus (u : ℝ) : ℝ :=
   genHydroModePlus u (deriv entropicPiStar u) (entropicPiStar u)
 
 theorem entropicModePlus_def (u : ℝ) :
-    entropicModePlus u = genHydroModePlus u (deriv entropicPiStar u) (entropicPiStar u) := rfl
+    entropicModePlus u = genHydroModePlus u (deriv entropicPiStar u) (entropicPiStar u) := by rfl
 
 /-- Backward generalized propagation speed $c^-_{\mathrm{ent}}(u)$ of the isothermal entropic
 equilibrium. -/
@@ -1060,7 +1060,7 @@ noncomputable def entropicModeMinus (u : ℝ) : ℝ :=
   genHydroModeMinus u (deriv entropicPiStar u) (entropicPiStar u)
 
 theorem entropicModeMinus_def (u : ℝ) :
-    entropicModeMinus u = genHydroModeMinus u (deriv entropicPiStar u) (entropicPiStar u) := rfl
+    entropicModeMinus u = genHydroModeMinus u (deriv entropicPiStar u) (entropicPiStar u) := by rfl
 
 private theorem entropic_discriminant_eq (u : ℝ) :
     (deriv entropicPiStar u / 2) ^ 2 + entropicPiStar u =

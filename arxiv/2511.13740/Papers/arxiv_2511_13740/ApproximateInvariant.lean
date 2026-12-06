@@ -10,8 +10,8 @@ module
 -/
 
 public import Papers.arxiv_2511_13740.Perturbation
-public import Papers.arxiv_2511_13740.QuadraticInvariant
 
+import Papers.arxiv_2511_13740.QuadraticInvariant
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.MeanValue
@@ -74,12 +74,12 @@ theorem approxA1_def : approxA1 = fun ε t ↦ (1 / 2 : ℝ) * ε * Real.sin t :
     approxA1 ε t = (1 / 2 : ℝ) * ε * Real.sin t := by rfl
 
 /-- Printed `A₁` from Eq. (6.8): `-(1/2) ε sin t`. -/
-noncomputable def approxA1_printed (ε t : ℝ) : ℝ := -(1 / 2 : ℝ) * ε * Real.sin t
-/-- Defining equality for `approxA1_printed`. -/
+noncomputable def approxA1Printed (ε t : ℝ) : ℝ := -(1 / 2 : ℝ) * ε * Real.sin t
+/-- Defining equality for `approxA1Printed`. -/
 theorem approxA1_printed_def :
-    approxA1_printed = fun ε t ↦ -(1 / 2 : ℝ) * ε * Real.sin t := by rfl
+    approxA1Printed = fun ε t ↦ -(1 / 2 : ℝ) * ε * Real.sin t := by rfl
 @[simp] theorem approxA1_printed_apply (ε t : ℝ) :
-    approxA1_printed ε t = -(1 / 2 : ℝ) * ε * Real.sin t := by rfl
+    approxA1Printed ε t = -(1 / 2 : ℝ) * ε * Real.sin t := by rfl
 
 /-- Linear-in-`p` coefficient `A₂(t) = α₁(t) = (1/2) ε cos t` from Eq. (6.9). -/
 noncomputable def approxA2 (ε t : ℝ) : ℝ := (1 / 2 : ℝ) * ε * Real.cos t
@@ -98,21 +98,21 @@ theorem approxA32_def : approxA32 = fun y₀ ε t ↦
     ε * pertRho1 y₀ t + ε ^ 2 * pertRho2 y₀ t + ε ^ 3 * pertRho3 y₀ t := by rfl
 
 /-- Printed `A₃₁(t)` from Eq. (6.11), missing the `O(ε²)` term `-(15/144) ε² y₀^(-6) t sin(2t)`. -/
-noncomputable def approxA31_printed (y₀ ε t : ℝ) : ℝ :=
+noncomputable def approxA31Printed (y₀ ε t : ℝ) : ℝ :=
   ε ^ 3 / (6912 * y₀ ^ (19 / 2 : ℝ)) * (-25 * Real.sin (5 * t) + 120 * Real.sin (4 * t) -
     531 * Real.sin (3 * t) + 644 * Real.sin (2 * t) - 230 * Real.sin t +
     135 * t * Real.cos (3 * t) + 120 * t * Real.cos (2 * t) - 75 * t * Real.cos t) +
   ε ^ 2 / (144 * y₀ ^ (6 : ℝ)) * (-9 * Real.cos (3 * t) + 4 * Real.cos (2 * t) + 5 * Real.cos t) +
   ε / (6 * y₀ ^ (5 / 2 : ℝ)) * (2 * Real.sin (2 * t) - Real.sin t)
-/-- Defining equality for `approxA31_printed`. -/
-theorem approxA31_printed_def : approxA31_printed = fun y₀ ε t ↦
+/-- Defining equality for `approxA31Printed`. -/
+theorem approxA31_printed_def : approxA31Printed = fun y₀ ε t ↦
     ε ^ 3 / (6912 * y₀ ^ (19 / 2 : ℝ)) * (-25 * Real.sin (5 * t) + 120 * Real.sin (4 * t) -
       531 * Real.sin (3 * t) + 644 * Real.sin (2 * t) - 230 * Real.sin t +
       135 * t * Real.cos (3 * t) + 120 * t * Real.cos (2 * t) - 75 * t * Real.cos t) +
     ε ^ 2 / (144 * y₀ ^ (6 : ℝ)) * (-9 * Real.cos (3 * t) + 4 * Real.cos (2 * t) +
       5 * Real.cos t) +
     ε / (6 * y₀ ^ (5 / 2 : ℝ)) * (2 * Real.sin (2 * t) - Real.sin t) := by rfl
-@[simp] theorem approxA31_printed_apply (y₀ ε t : ℝ) : approxA31_printed y₀ ε t =
+@[simp] theorem approxA31_printed_apply (y₀ ε t : ℝ) : approxA31Printed y₀ ε t =
     ε ^ 3 / (6912 * y₀ ^ (19 / 2 : ℝ)) * (-25 * Real.sin (5 * t) + 120 * Real.sin (4 * t) -
       531 * Real.sin (3 * t) + 644 * Real.sin (2 * t) - 230 * Real.sin t +
       135 * t * Real.cos (3 * t) + 120 * t * Real.cos (2 * t) - 75 * t * Real.cos t) +
@@ -153,32 +153,32 @@ theorem approxA3_def :
 @[simp] theorem approxA3_apply (y₀ ε t : ℝ) :
     approxA3 y₀ ε t = approxA31 y₀ ε t + y₀ * Real.exp (approxA32 y₀ ε t) := by rfl
 
-/-- Printed `A₃(t)` using `approxA31_printed`. -/
-noncomputable def approxA3_printed (y₀ ε t : ℝ) : ℝ :=
-  approxA31_printed y₀ ε t + y₀ * Real.exp (approxA32 y₀ ε t)
-/-- Defining equality for `approxA3_printed`. -/
-theorem approxA3_printed_def : approxA3_printed =
-    fun y₀ ε t ↦ approxA31_printed y₀ ε t + y₀ * Real.exp (approxA32 y₀ ε t) := by rfl
+/-- Printed `A₃(t)` using `approxA31Printed`. -/
+noncomputable def approxA3Printed (y₀ ε t : ℝ) : ℝ :=
+  approxA31Printed y₀ ε t + y₀ * Real.exp (approxA32 y₀ ε t)
+/-- Defining equality for `approxA3Printed`. -/
+theorem approxA3_printed_def : approxA3Printed =
+    fun y₀ ε t ↦ approxA31Printed y₀ ε t + y₀ * Real.exp (approxA32 y₀ ε t) := by rfl
 @[simp] theorem approxA3_printed_apply (y₀ ε t : ℝ) :
-    approxA3_printed y₀ ε t = approxA31_printed y₀ ε t + y₀ * Real.exp (approxA32 y₀ ε t) := by rfl
+    approxA3Printed y₀ ε t = approxA31Printed y₀ ε t + y₀ * Real.exp (approxA32 y₀ ε t) := by rfl
 
 /-- Printed `A₄(t)` from Eq. (6.13), with `+ (ε / (3 y₀^(5/2))) (cos t - cos 2t)` at `O(ε)`. -/
-noncomputable def approxA4_printed (y₀ ε t : ℝ) : ℝ :=
+noncomputable def approxA4Printed (y₀ ε t : ℝ) : ℝ :=
   -(ε ^ 3 / (3456 * y₀ ^ (19 / 2 : ℝ))) * (5 * Real.cos (5 * t) - 30 * Real.cos (4 * t) +
     192 * Real.cos (3 * t) - 292 * Real.cos (2 * t) + 155 * Real.cos t +
     45 * t * Real.sin (3 * t) + 60 * t * Real.sin (2 * t) - 75 * t * Real.sin t - 30) -
   ε ^ 2 / (288 * y₀ ^ (6 : ℝ)) * (-12 * Real.sin (3 * t) - 7 * Real.sin (2 * t) +
     20 * Real.sin t + 30 * t * Real.cos (2 * t)) +
   ε / (3 * y₀ ^ (5 / 2 : ℝ)) * (Real.cos t - Real.cos (2 * t))
-/-- Defining equality for `approxA4_printed`. -/
-theorem approxA4_printed_def : approxA4_printed = fun y₀ ε t ↦
+/-- Defining equality for `approxA4Printed`. -/
+theorem approxA4_printed_def : approxA4Printed = fun y₀ ε t ↦
     -(ε ^ 3 / (3456 * y₀ ^ (19 / 2 : ℝ))) * (5 * Real.cos (5 * t) - 30 * Real.cos (4 * t) +
       192 * Real.cos (3 * t) - 292 * Real.cos (2 * t) + 155 * Real.cos t +
       45 * t * Real.sin (3 * t) + 60 * t * Real.sin (2 * t) - 75 * t * Real.sin t - 30) -
     ε ^ 2 / (288 * y₀ ^ (6 : ℝ)) * (-12 * Real.sin (3 * t) - 7 * Real.sin (2 * t) +
       20 * Real.sin t + 30 * t * Real.cos (2 * t)) +
     ε / (3 * y₀ ^ (5 / 2 : ℝ)) * (Real.cos t - Real.cos (2 * t)) := by rfl
-@[simp] theorem approxA4_printed_apply (y₀ ε t : ℝ) : approxA4_printed y₀ ε t =
+@[simp] theorem approxA4_printed_apply (y₀ ε t : ℝ) : approxA4Printed y₀ ε t =
     -(ε ^ 3 / (3456 * y₀ ^ (19 / 2 : ℝ))) * (5 * Real.cos (5 * t) - 30 * Real.cos (4 * t) +
       192 * Real.cos (3 * t) - 292 * Real.cos (2 * t) + 155 * Real.cos t +
       45 * t * Real.sin (3 * t) + 60 * t * Real.sin (2 * t) - 75 * t * Real.sin t - 30) -
@@ -218,12 +218,12 @@ theorem approxA5_def : approxA5 = fun y₀ ε t ↦ y₀ * Real.exp (approxA32 y
     approxA5 y₀ ε t = y₀ * Real.exp (approxA32 y₀ ε t) := by rfl
 
 /-- Printed `A₆(t)` from Eq. (6.15): `(2/3) y₀ exp(-(3/2) A₃₂(t))` (missing `y₀^(-3/2)`). -/
-noncomputable def approxA6_printed (y₀ ε t : ℝ) : ℝ :=
+noncomputable def approxA6Printed (y₀ ε t : ℝ) : ℝ :=
   (2 / 3 : ℝ) * y₀ * Real.exp (-(3 / 2 : ℝ) * approxA32 y₀ ε t)
-/-- Defining equality for `approxA6_printed`. -/
-theorem approxA6_printed_def : approxA6_printed =
+/-- Defining equality for `approxA6Printed`. -/
+theorem approxA6_printed_def : approxA6Printed =
     fun y₀ ε t ↦ (2 / 3 : ℝ) * y₀ * Real.exp (-(3 / 2 : ℝ) * approxA32 y₀ ε t) := by rfl
-@[simp] theorem approxA6_printed_apply (y₀ ε t : ℝ) : approxA6_printed y₀ ε t =
+@[simp] theorem approxA6_printed_apply (y₀ ε t : ℝ) : approxA6Printed y₀ ε t =
     (2 / 3 : ℝ) * y₀ * Real.exp (-(3 / 2 : ℝ) * approxA32 y₀ ε t) := by rfl
 
 /-- Repaired `A₆(t) = (2/3) α₂(t)^(-3/2) = (2/3) y₀^(-3/2) exp(-(3/2) A₃₂(t))`. -/
@@ -995,24 +995,24 @@ theorem exists_local_approxInvariant_trajectory {y₀ : ℝ} (hy₀ : 0 < y₀) 
 
 /-! ### 5. Counterexamples for Section 6 Transcription Typos (Eqs. (6.8), (6.11), (6.13), (6.15)) -/
 
-/-- Counterexample for Eq. (6.8): at `ε = 1, t = π / 2`, `approxA1_printed` evaluates to `-1/2`
+/-- Counterexample for Eq. (6.8): at `ε = 1, t = π / 2`, `approxA1Printed` evaluates to `-1/2`
 whereas `-α₁'(π/2) = +1/2`. -/
 theorem approxA1_printed_68_counterexample :
-    approxA1_printed 1 (Real.pi / 2) ≠ -deriv (harmonicAlpha1 1 1 0) (Real.pi / 2) := by
+    approxA1Printed 1 (Real.pi / 2) ≠ -deriv (harmonicAlpha1 1 1 0) (Real.pi / 2) := by
   rw [← approxA1_eq_neg_deriv_harmonicAlpha1, approxA1_printed_apply, approxA1_apply,
     Real.sin_pi_div_two]
   norm_num
 
 /-- Counterexample for Eq. (6.11): omitting `-(5/48) ε² y₀^(-6) t sin(2t)` prevents
-`approxA31_printed` from approximating `(1/2) (pertYOrder3 1 ε)''(π/4)` even to `O(ε³)`. -/
+`approxA31Printed` from approximating `(1/2) (pertYOrder3 1 ε)''(π/4)` even to `O(ε³)`. -/
 theorem approxA31_printed_611_counterexample :
     ∀ C : ℝ, ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 ∧
-      C * |ε| ^ 3 < |approxA31_printed 1 ε (Real.pi / 4) -
+      C * |ε| ^ 3 < |approxA31Printed 1 ε (Real.pi / 4) -
         (1 / 2 : ℝ) * deriv (deriv (pertYOrder3 1 ε)) (Real.pi / 4)| := by
   obtain ⟨C₃, hC₃, hA31⟩ := approxA31_error_bound zero_lt_one (T := Real.pi / 4) (by positivity)
   have hmem : Real.pi / 4 ∈ Icc (-(Real.pi / 4)) (Real.pi / 4) :=
     ⟨by linarith [Real.pi_pos], le_rfl⟩
-  have hdiff (ε : ℝ) : approxA31 1 ε (Real.pi / 4) - approxA31_printed 1 ε (Real.pi / 4) =
+  have hdiff (ε : ℝ) : approxA31 1 ε (Real.pi / 4) - approxA31Printed 1 ε (Real.pi / 4) =
       -(5 * Real.pi / 192) * ε ^ 2 := by
     simp only [approxA31_apply, approxA31_printed_apply, Real.one_rpow, mul_one,
       show 2 * (Real.pi / 4) = Real.pi / 2 by ring, Real.sin_pi_div_two]
@@ -1026,14 +1026,14 @@ theorem approxA31_printed_611_counterexample :
   refine ⟨ε, hε_pos, hε_le1, ?_⟩
   have hA := hA31 ε hε_abs (Real.pi / 4) hmem
   have htri : (5 * Real.pi / 192) * ε ^ 2 ≤
-      |approxA31_printed 1 ε (Real.pi / 4) - (1 / 2 : ℝ) * deriv (deriv (pertYOrder3 1 ε))
+      |approxA31Printed 1 ε (Real.pi / 4) - (1 / 2 : ℝ) * deriv (deriv (pertYOrder3 1 ε))
         (Real.pi / 4)| + C₃ * |ε| ^ 4 := by
     have habs : |-(5 * Real.pi / 192) * ε ^ 2| = (5 * Real.pi / 192) * ε ^ 2 := by
       rw [abs_mul, abs_neg, abs_of_pos (by positivity), abs_of_nonneg (sq_nonneg ε)]
-    rw [← habs, ← hdiff ε, show approxA31 1 ε (Real.pi / 4) - approxA31_printed 1 ε (Real.pi / 4) =
+    rw [← habs, ← hdiff ε, show approxA31 1 ε (Real.pi / 4) - approxA31Printed 1 ε (Real.pi / 4) =
         (approxA31 1 ε (Real.pi / 4) -
           (1 / 2 : ℝ) * deriv (deriv (pertYOrder3 1 ε)) (Real.pi / 4)) -
-        (approxA31_printed 1 ε (Real.pi / 4) -
+        (approxA31Printed 1 ε (Real.pi / 4) -
           (1 / 2 : ℝ) * deriv (deriv (pertYOrder3 1 ε)) (Real.pi / 4)) by ring]
     exact (abs_sub _ _).trans ((add_le_add hA le_rfl).trans_eq (add_comm _ _))
   have hεK : K * ε ≤ 5 * Real.pi / 384 := by
@@ -1059,14 +1059,14 @@ theorem approxA31_printed_611_counterexample :
   linarith
 
 /-- Counterexample for Eq. (6.13): the wrong sign on `(ε / 3) (cos t - cos 2t)` prevents
-`approxA4_printed` from approximating `-(pertYOrder3 1 ε)'(π/2)` even to `O(ε²)`. -/
+`approxA4Printed` from approximating `-(pertYOrder3 1 ε)'(π/2)` even to `O(ε²)`. -/
 theorem approxA4_printed_613_counterexample :
     ∀ C : ℝ, ∃ ε : ℝ, 0 < ε ∧ ε ≤ 1 ∧ C * |ε| ^ 2 <
-      |approxA4_printed 1 ε (Real.pi / 2) - (-deriv (pertYOrder3 1 ε) (Real.pi / 2))| := by
+      |approxA4Printed 1 ε (Real.pi / 2) - (-deriv (pertYOrder3 1 ε) (Real.pi / 2))| := by
   obtain ⟨C₄, hC₄, hA4⟩ := approxA4_error_bound zero_lt_one (T := Real.pi / 2) (by positivity)
   have hmem : Real.pi / 2 ∈ Icc (-(Real.pi / 2)) (Real.pi / 2) :=
     ⟨by linarith [Real.pi_pos], le_rfl⟩
-  have hdiff (ε : ℝ) : approxA4_printed 1 ε (Real.pi / 2) - approxA4 1 ε (Real.pi / 2) =
+  have hdiff (ε : ℝ) : approxA4Printed 1 ε (Real.pi / 2) - approxA4 1 ε (Real.pi / 2) =
       (2 / 3 : ℝ) * ε := by
     simp only [approxA4_printed_apply, approxA4_apply, Real.one_rpow, mul_one,
       show 2 * (Real.pi / 2) = Real.pi by ring, Real.cos_pi_div_two, Real.cos_pi]
@@ -1080,12 +1080,12 @@ theorem approxA4_printed_613_counterexample :
   refine ⟨ε, hε_pos, hε_le1, ?_⟩
   have hA := hA4 ε hε_abs (Real.pi / 2) hmem
   have htri : (2 / 3 : ℝ) * ε ≤
-      |approxA4_printed 1 ε (Real.pi / 2) - (-deriv (pertYOrder3 1 ε) (Real.pi / 2))| +
+      |approxA4Printed 1 ε (Real.pi / 2) - (-deriv (pertYOrder3 1 ε) (Real.pi / 2))| +
       C₄ * |ε| ^ 4 := by
     have habs : |(2 / 3 : ℝ) * ε| = (2 / 3 : ℝ) * ε := by
       rw [abs_mul, abs_of_pos (by norm_num), abs_of_pos hε_pos]
-    rw [← habs, ← hdiff ε, show approxA4_printed 1 ε (Real.pi / 2) - approxA4 1 ε (Real.pi / 2) =
-        (approxA4_printed 1 ε (Real.pi / 2) - (-deriv (pertYOrder3 1 ε) (Real.pi / 2))) -
+    rw [← habs, ← hdiff ε, show approxA4Printed 1 ε (Real.pi / 2) - approxA4 1 ε (Real.pi / 2) =
+        (approxA4Printed 1 ε (Real.pi / 2) - (-deriv (pertYOrder3 1 ε) (Real.pi / 2))) -
         (approxA4 1 ε (Real.pi / 2) - (-deriv (pertYOrder3 1 ε) (Real.pi / 2))) by ring]
     exact (abs_sub _ _).trans (add_le_add le_rfl hA)
   have hεK : K * ε ≤ 1 / 3 := by
@@ -1110,10 +1110,10 @@ theorem approxA4_printed_613_counterexample :
       _ < (2 / 3 : ℝ) * ε := mul_lt_mul_of_pos_right hlt hε_pos
   linarith
 
-/-- Counterexample for Eq. (6.15): at `y₀ = 2, ε = 0, t = 0`, `approxA6_printed` gives `4/3`
+/-- Counterexample for Eq. (6.15): at `y₀ = 2, ε = 0, t = 0`, `approxA6Printed` gives `4/3`
 instead of `(2/3) 2^(-3/2)`. -/
 theorem approxA6_printed_615_counterexample :
-    approxA6_printed 2 0 0 ≠
+    approxA6Printed 2 0 0 ≠
       (2 / 3 : ℝ) * pertYOrder3 2 0 0 * alpha2Coupling (pertYOrder3 2 0) 0 := by
   rw [← approxA6_eq_pertYOrder3 (by norm_num : (0 : ℝ) < 2)]
   simp only [approxA6_printed_apply, approxA6_apply, approxA32_apply, zero_mul]

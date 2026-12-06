@@ -28,41 +28,49 @@ Lean axioms.
 
 Corresponds to Section 2 of `Implicative-ortholattices_as_orthogonality_spaces.tex`:
 
-- `\label{qbe-10}`: `be_imp_imp_self`, `be_le_cup`, `be_imp_bCompl_comm`, `be_le_bCompl_bCompl`,
-  `be_bCompl_imp_comm`, `be_bCompl_imp_bCompl`, `be_bCompl_imp_imp`,
-  `be_imp_imp_eq_bCompl_imp_bCompl_imp`, `be_bCompl_imp_self_eq`.
-- `\label{qbe-20}`: `invBE_leQ_imp_cap_and_cup`, `invBE_leQ_refl`, `invBE_leQ_antisymm`,
+- Lemma 2.1 (`Implicative-ortholattices_as_orthogonality_spaces.tex:206`): `be_imp_imp_self`,
+  `be_le_cup`, `be_imp_bCompl_comm`, `be_le_bCompl_bCompl`, `be_bCompl_imp_comm`,
+  `be_bCompl_imp_bCompl`, `be_bCompl_imp_imp`, `be_imp_imp_eq_bCompl_imp_bCompl_imp`,
+  `be_bCompl_imp_self_eq`.
+- Proposition 2.2 (`Implicative-ortholattices_as_orthogonality_spaces.tex:232`):
+  `invBE_leQ_imp_cap_and_cup`, `invBE_leQ_refl`, `invBE_leQ_antisymm`,
   `invBE_cup_eq_bCompl_cap_bCompl`, `invBE_le_of_leQ`, `invBE_eq_of_leQ_of_imp_eq`,
   `invBE_le_of_leL`, `invBE_leL_antisymm`, `invBE_leL_trans`, `invBE_leL_odot_of_leL`,
   `invBE_imp_odot_imp_bCompl_comm`.
-- `\label{iol-30}`: `iG_iff_dual`, `iG_iff_odot_self`, `iol_bCompl_imp_self`,
-  `iol_imp_bCompl_self`, `iol_odot_self`, `iol_imp_imp_imp_self`, `iol_imp_imp_eq_imp`.
-- `\label{iol-30-05}`: `leL_refl_iff_iG`, `iol_leL_isPartialOrder`.
-- `\label{iol-30-10}`: `implicative_tfae`.
-- `\label{iol-30-20}`: `iol_leL_iff_bCompl`, `iol_leL_of_leQ`, `iol_leL_imp`,
-  `iol_odot_leL`, `iol_bCompl_eq_imp_iff`, `iol_cap_bCompl_eq_zero_of_cap_eq`,
-  `iol_cap_bCompl_eq_zero_of_leL`, `iol_imp_leL_of_leL`, `iol_cup_cap_leL_of_leL`,
-  `iol_oplus_leL`, `iol_imp_imp_bCompl_leL`, `iol_oplus_leL_oplus`.
-- `\label{ioml-30}`: `iom_tfae`.
-- `\label{dioml-05-50}`: `ioml_tfae_order`.
-- `\label{dioml-05-55}`: `ioml_leQ_iff_leL`.
-- `\label{ioml-50}`: `ioml_imp_cap_right`, `ioml_imp_cup_bCompl_imp`, `ioml_cap_cap_imp`,
-  `ioml_imp_imp_cap`, `not_ioml50_part5_literal_bool`, `ioml_eq_of_leL_of_le`,
-  `ioml_cap_leL_and_leL_cup`, `ioml_imp_cap_comm_eq_one`, `ioml_imp_cup_comm_eq_one`,
-  `ioml_imp_cup_right`, `ioml_cap_cap_right`.
-- `\label{ioml-50-10}`: `ioml_leL_cap`, `ioml_cap_cap_of_leL_right`, `ioml_eq_of_le_of_leL`,
-  `ioml_cup_leL`, `ioml_imp_cap_left`, `ioml_cap_eq_self_of_cap_bCompl_eq_zero`.
-- `\label{dioml-05-60}`: `ioml_tfae`.
-- `\label{dioml-05-70}`: `ioml_leQ_iff_cap_bCompl_eq_zero`, `ioml_leL_iff_cap_bCompl_eq_zero`.
-- `\label{dioml-70}`, `\label{dioml-110}`:
-  `SatisfiesIdis1`, `SatisfiesIdis2`, `SatisfiesIdiv`, `SatisfiesAt`,
-  `satisfiesIdiv_iff_satisfiesAt`, `satisfiesIdis1_iff_odot_oplus_distrib`,
-  `satisfiesIdis2_iff_oplus_odot_distrib`, `ioml_distributive_iff_satisfiesIdiv`,
-  `implicativeBoolean_tfae`.
+- Lemma 2.8 (`Implicative-ortholattices_as_orthogonality_spaces.tex:305`): `iG_iff_dual`,
+  `iG_iff_odot_self`, `iol_bCompl_imp_self`, `iol_imp_bCompl_self`, `iol_odot_self`,
+  `iol_imp_imp_imp_self`, `iol_imp_imp_eq_imp`.
+- Remarks 2.9 (`Implicative-ortholattices_as_orthogonality_spaces.tex:313`): `leL_refl_iff_iG`,
+  `iol_leL_isPartialOrder`.
+- Lemma 2.10 (`Implicative-ortholattices_as_orthogonality_spaces.tex:319`): `implicative_tfae`.
+- Lemma 2.11 (`Implicative-ortholattices_as_orthogonality_spaces.tex:326`): `iol_leL_iff_bCompl`,
+  `iol_leL_of_leQ`, `iol_leL_imp`, `iol_odot_leL`, `iol_bCompl_eq_imp_iff`,
+  `iol_cap_bCompl_eq_zero_of_cap_eq`, `iol_cap_bCompl_eq_zero_of_leL`, `iol_imp_leL_of_leL`,
+  `iol_cup_cap_leL_of_leL`, `iol_oplus_leL`, `iol_imp_imp_bCompl_leL`, `iol_oplus_leL_oplus`.
+- Lemma 2.12 (`Implicative-ortholattices_as_orthogonality_spaces.tex:377`): `iom_tfae`.
+- Theorem 2.16 (`Implicative-ortholattices_as_orthogonality_spaces.tex:419`): `ioml_tfae_order`.
+- Corollary 2.17 (`Implicative-ortholattices_as_orthogonality_spaces.tex:426`): `ioml_leQ_iff_leL`.
+- Proposition 2.18 (`Implicative-ortholattices_as_orthogonality_spaces.tex:433`):
+  `ioml_imp_cap_right`, `ioml_imp_cup_bCompl_imp`, `ioml_cap_cap_imp`, `ioml_imp_imp_cap`,
+  `not_ioml50_part5_literal_bool`, `ioml_eq_of_leL_of_le`, `ioml_cap_leL_and_leL_cup`,
+  `ioml_imp_cap_comm_eq_one`, `ioml_imp_cup_comm_eq_one`, `ioml_imp_cup_right`,
+  `ioml_cap_cap_right`.
+- Proposition 2.19 (`Implicative-ortholattices_as_orthogonality_spaces.tex:447`): `ioml_leL_cap`,
+  `ioml_cap_cap_of_leL_right`, `ioml_eq_of_le_of_leL`, `ioml_cup_leL`, `ioml_imp_cap_left`,
+  `ioml_cap_eq_self_of_cap_bCompl_eq_zero`.
+- Theorem 2.20 (`Implicative-ortholattices_as_orthogonality_spaces.tex:495`): `ioml_tfae`.
+- Remarks 2.21 (`Implicative-ortholattices_as_orthogonality_spaces.tex:543`):
+  `ioml_leQ_iff_cap_bCompl_eq_zero`, `ioml_leL_iff_cap_bCompl_eq_zero`.
+- Definition 2.24 (`Implicative-ortholattices_as_orthogonality_spaces.tex:662`), Proposition 2.25
+  (`:677`), Definition 2.26 (`:689`), Theorem 2.28 (`:718`): `SatisfiesIdis1`, `SatisfiesIdis2`,
+  `SatisfiesIdiv`, `SatisfiesAt`, `satisfiesIdiv_iff_satisfiesAt`,
+  `satisfiesIdis1_iff_odot_oplus_distrib`, `satisfiesIdis2_iff_oplus_odot_distrib`,
+  `ioml_distributive_iff_satisfiesIdiv`, `implicativeBoolean_tfae`.
 
 ## Formalization Notes
 
-In `arXiv:2503.01848v1`, Proposition `\label{ioml-50}` part (5) states that $x \le_L y$ and
+In `arXiv:2503.01848v1`, Proposition 2.18(5)
+(`Implicative-ortholattices_as_orthogonality_spaces.tex:439`) states that $x \le_L y$ and
 $x \le y$ imply $x = y$, which is false on `Bool` for $x = 0, y = 1$ (see
 `not_ioml50_part5_literal_bool`). The intended hypothesis is $y \le_L x$ and $x \le y$, proved in
 `ioml_eq_of_leL_of_le` and `ioml_eq_of_le_of_leL`.
@@ -1008,6 +1016,9 @@ theorem ioml_distributive_iff_satisfiesIdiv {Y : Type*} [ImplicativeOrthomodular
   (implicativeBoolean_tfae Y).out 3 2
 
 end DistributivityAndBoolean
+
+attribute [nolint defsWithUnderscore]
+  SatisfiesIdis1 SatisfiesIdis2 SatisfiesIdiv SatisfiesAt
 
 end Papers.arxiv_2503_01848
 

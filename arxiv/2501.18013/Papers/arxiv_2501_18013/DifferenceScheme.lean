@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Burcu Gürbüz, Aytül Gökçe, and Mahmut
    Modanlı, "A comprehensive numerical investigation of a coupled mathematical model of neuronal
-   excitability", arXiv:2501.18013, https://arxiv.org/abs/2501.18013. Original paper copyright
+   excitability", arXiv:2501.18013v1, https://arxiv.org/abs/2501.18013. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,8 +24,8 @@ Formalization of the discrete `L_{2,τ}` Hilbert-space norm on uniform grids `W�
 explicit Euler finite difference scheme Eq. (24), and the stability estimates of Theorem 4
 (Section 4, lines 485–608) of Burcu Gürbüz, Aytül Gökçe, and Mahmut
 Modanlı, *A comprehensive numerical investigation of a coupled mathematical model of neuronal
-excitability* (`arXiv:2501.18013`), together with explicit counterexamples to the unguarded literal
-claims Eq. (29) and Theorem 4(ii) (Eq. (35)).
+excitability* (`arXiv:2501.18013v1`), together with explicit counterexamples to the unguarded
+literal claims Eq. (29) and Theorem 4(ii) (Eq. (35)).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ claims Eq. (29) and Theorem 4(ii) (Eq. (35)).
   `fhnSchemeW_paperThm2ii_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators
 
@@ -73,7 +73,7 @@ namespace Papers.arxiv_2501_18013
 section DiscreteSpace
 
 /-- Uniform time grid nodes `t_k = k * τ` on `[0, N * τ]` (`W̄^τ`). -/
-def gridPoint (τ : ℝ) (k : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def gridPoint (τ : ℝ) (k : ℕ) : ℝ :=
   (k : ℝ) * τ
 
 theorem gridPoint_def (τ : ℝ) (k : ℕ) : gridPoint τ k = (k : ℝ) * τ := rfl
@@ -84,7 +84,8 @@ theorem gridPoint_zero (τ : ℝ) : gridPoint τ 0 = 0 := by
 
 /-- Discrete `L_{2,τ}` Hilbert-space norm on `EuclideanSpace ℝ (Fin (N + 1))`
 (`‖φ^τ‖_{2τ} = (∑_{m=0}^N (φ_m)^2 * τ)^{1/2}`, Eq. (22) in 1D). -/
-noncomputable def discreteL2τNorm {N : ℕ} (τ : ℝ) (φ : EuclideanSpace ℝ (Fin (N + 1))) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def discreteL2τNorm {N : ℕ} (τ : ℝ)
+    (φ : EuclideanSpace ℝ (Fin (N + 1))) : ℝ :=
   Real.sqrt (∑ m : Fin (N + 1), (φ m) ^ 2 * τ)
 
 theorem discreteL2τNorm_def {N : ℕ} (τ : ℝ) (φ : EuclideanSpace ℝ (Fin (N + 1))) :
@@ -126,6 +127,7 @@ section DifferenceSchemeDefs
 
 /-- Coupled explicit Euler difference scheme `(v_k, ω_k)` from Eq. (24):
 `ω_{k+1} = (1 - γ τ) ω_k + τ v_k` and `v_{k+1} = v_k + (τ / μ)(f(v_k, a) - ω_k + I)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fhnSchemePair (paramA μ γ I τ v₀ ω₀ : ℝ) : ℕ → ℝ × ℝ
   | 0 => (v₀, ω₀)
   | k + 1 =>
@@ -133,10 +135,12 @@ noncomputable def fhnSchemePair (paramA μ γ I τ v₀ ω₀ : ℝ) : ℕ → �
     (p.1 + (τ / μ) * (fhnNonlin paramA p.1 - p.2 + I), (1 - γ * τ) * p.2 + τ * p.1)
 
 /-- Membrane potential iterate `v_k` of Eq. (24). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fhnSchemeV (paramA μ γ I τ v₀ ω₀ : ℝ) (k : ℕ) : ℝ :=
   (fhnSchemePair paramA μ γ I τ v₀ ω₀ k).1
 
 /-- Recovery iterate `ω_k` of Eq. (24). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fhnSchemeW (paramA μ γ I τ v₀ ω₀ : ℝ) (k : ℕ) : ℝ :=
   (fhnSchemePair paramA μ γ I τ v₀ ω₀ k).2
 

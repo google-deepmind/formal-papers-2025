@@ -60,6 +60,7 @@ open Finset Filter Topology
 section CodeRates
 
 /-- Code rate `K / N = (2^r - (r + 1)) / 2^{r+1}` of `dualCode r hr`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dualCodeRate (r : ℕ) : ℝ :=
   ((2 ^ r - (r + 1) : ℕ) : ℝ) / (2 ^ (r + 1) : ℝ)
 
@@ -151,6 +152,7 @@ theorem tendsto_dualCodeRate : Tendsto dualCodeRate atTop (𝓝 (1 / 2 : ℝ)) :
 
 /-- Code rate `(1 / (2d)) * (K / (K + d - 1))` of the prior `[[2d(K+d-1), K, d']]` `w`-codes
 in Table I (line 205). -/
+@[nolint defsWithUnderscore]
 noncomputable def wCodeRate (d K : ℕ) : ℝ :=
   (1 / (2 * (d : ℝ))) * ((K : ℝ) / ((K : ℝ) + (d : ℝ) - 1))
 
@@ -224,6 +226,7 @@ section FidelityAndThresholds
 
 /-- Weight-`≤ 2` binomial tail probability `∑_{i=0}^2 \binom{n}{i} p^i (1 - p)^{n - i}` from
 Eqs. (11) and (13). -/
+@[nolint defsWithUnderscore]
 noncomputable def fidelityTwo (n : ℕ) (p : ℝ) : ℝ :=
   ∑ i ∈ Finset.range 3, (n.choose i : ℝ) * p ^ i * (1 - p) ^ (n - i)
 
@@ -232,6 +235,7 @@ theorem fidelityTwo_def (n : ℕ) (p : ℝ) :
   by rfl
 
 /-- Polynomial form of `fidelityTwo n` in `Polynomial ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fidelityTwoPoly (n : ℕ) : Polynomial ℝ :=
   ∑ i ∈ Finset.range 3,
     Polynomial.C (n.choose i : ℝ) * Polynomial.X ^ i * (1 - Polynomial.X) ^ (n - i)
@@ -327,6 +331,7 @@ theorem erratum3_fidelityTwo_counterexample :
 
 /-- Exact weight-`≤ 1` success probability `(1 - p)^n + n p (1 - p)^{n-1}` for a distance-`3`
 single-error-correcting code on `n` physical qubits (`1 ≤ n`). -/
+@[nolint defsWithUnderscore]
 noncomputable def fidelityOne (n : ℕ) (p : ℝ) : ℝ :=
   (1 - p) ^ n + (n : ℝ) * p * (1 - p) ^ (n - 1)
 
@@ -334,6 +339,7 @@ theorem fidelityOne_def (n : ℕ) (p : ℝ) :
     fidelityOne n p = (1 - p) ^ n + (n : ℝ) * p * (1 - p) ^ (n - 1) := by rfl
 
 /-- Polynomial form of `fidelityOne n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def fidelityOnePoly (n : ℕ) : Polynomial ℝ :=
   (1 - Polynomial.X) ^ n + Polynomial.C (n : ℝ) * Polynomial.X * (1 - Polynomial.X) ^ (n - 1)
 

@@ -27,6 +27,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
 import Papers.arxiv_2503_07134.MultiprocessArrow
+import Papers.arxiv_2503_07134.Multiprocesses
 
 /-!
 # Hybrid Investment Multiprocess: Cases (a) and (b)
@@ -689,6 +690,35 @@ theorem hybridCaseB_arrow_sufficient {α T x₀ : ℝ} (hα₀ : 0 < α) (hα₁
     exact hybridHamiltonian_bddAbove _ _ _ _ _ _ (by linarith [hγ_lt t ht])
   · intro t ht
     exact hybridHamiltonian_concaveOn_ball_Ioo hα₀ hα₁ hγ (hγ_lt t ht).le (hγ_top t ht)
+
+/-- Direct instantiation of `multiprocess_pontryagin_maximum_principle` on Case `(a)` of the
+hybrid investment multiprocess (`x₀ > 1`), witnessing non-vacuity of the multiprocess PMP. -/
+theorem hybridCaseA_pmp_witness {α T x₀ : ℝ} (hα₀ : 0 < α) (hα₁ : α < 1) (h1T : 1 < T)
+    (hx₀ : 1 < x₀) :
+    let P := hybridInvestmentProblem α T x₀
+    let xStar := hybridStateA T x₀
+    let uStar : ∀ _ : Fin 2, ℝ → ℝ := fun _ ↦ hybridCtrlA T
+    let A := constMode0Partition T (zero_lt_one.trans h1T)
+    ∃ p : ℝ → ℝ,
+      TauCeti.IsPiecewiseC1On p P.t₀ P.t₁ ∧
+      (∀ t ∈ Icc P.t₀ P.t₁, pwDeriv p P.t₁ t =
+        -gradient (fun x ↦ multiprocessPontryagin P A t x (fun s ↦ uStar s t) (p t))
+          (xStar t)) ∧
+      p P.t₁ = 0 := by
+  have hLip : (hybridInvestmentProblem α T x₀).IsLipRegular (hybridStateA T x₀) := by
+    rw [MultiprocessProblem.isLipRegular_iff]
+    refine ⟨1, hybridIsLipRegularWith_of_pos (zero_lt_one.trans h1T) zero_lt_one fun t ht ↦ ?_⟩
+    dsimp [hybridStateA]
+    split_ifs with hlt
+    · have : (1 : ℝ) ≤ Real.exp t := Real.one_le_exp ht.1
+      nlinarith
+    · have : (1 : ℝ) ≤ Real.exp (hybridTau1 T) :=
+        Real.one_le_exp (by rw [hybridTau1_apply]; linarith)
+      nlinarith
+  obtain ⟨p, hp_pc1, hp_ode, hp_T, _⟩ := multiprocess_pontryagin_maximum_principle
+    (hybridInvestmentProblem α T x₀) hLip
+    (hybridCaseA_arrow_sufficient hα₀ hα₁ h1T hx₀).2
+  exact ⟨p, hp_pc1, hp_ode, hp_T⟩
 
 end CaseBD
 

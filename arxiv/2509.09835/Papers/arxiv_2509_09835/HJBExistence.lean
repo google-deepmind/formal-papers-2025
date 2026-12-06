@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Gwee, Mihail Zervos, "A
-   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835,
-   https://arxiv.org/abs/2509.09835, DOI: https://doi.org/10.1137/24m166557x. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835v1,
+   https://arxiv.org/abs/2509.09835v1, DOI: https://doi.org/10.1137/24m166557x. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,10 +23,10 @@ import Mathlib.Topology.Order.IntermediateValue
 import Papers.arxiv_2509_09835.Examples
 
 /-!
-# Existence and Uniqueness of the Free-Boundary Pair (Section 4, Theorem 1(I))
+# Existence and Uniqueness of the Free-Boundary Pair (Section 4, Theorem 3(I))
 
-Formalization of Theorem 1(I) (`\label{HJBsoln}` (I), eqs. (29)–(30)) from Section 4 of Gwee
-and Zervos (`arXiv:2509.09835`), under standard Lean axioms: matching map `hjbGamma`,
+Formalization of Theorem 3(I) (eqs. (39)–(40)) from Section 4 of Gwee
+and Zervos (`arXiv:2509.09835v1`), under standard Lean axioms: matching map `hjbGamma`,
 exponential Rayleigh lower bounds, two-step barrier `slEigenvalue_barrier_mono`, unique
 existence `existsUnique_hjbFixedPointPair`, and Section 4 counterexamples.
 -/
@@ -44,6 +44,7 @@ section MatchingMap
 
 /-- Common starting Hamiltonian level
 $\max\{H_-(\alpha_-(\theta), \theta), H_+(\beta_+(\theta), \theta)\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hjbLevelZero (b σ h kPos kNeg : ℝ → ℝ) (θ : ℝ) : ℝ :=
   max (HMinus b σ h kPos (alphaMinus b σ h kPos θ) θ)
     (HPlus b σ h kNeg (betaPlus b σ h kNeg θ) θ)
@@ -83,6 +84,7 @@ private lemma exists_hjbBetaStart {b σ h kPos kNeg : ℝ → ℝ} (h1 : Assumpt
 
 /-- Starting upper boundary $\beta_0(\theta) \ge \beta_+(\theta)$ where $H_+(\beta_0, \theta)$
 reaches `hjbLevelZero`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hjbBetaStart (b σ h kPos kNeg : ℝ → ℝ) (θ : ℝ) : ℝ :=
   @dite ℝ (∃ β₀ : ℝ, betaPlus b σ h kNeg θ ≤ β₀ ∧
       HPlus b σ h kNeg β₀ θ = hjbLevelZero b σ h kPos kNeg θ)
@@ -127,6 +129,7 @@ private lemma exists_hjbGamma {b σ h kPos kNeg : ℝ → ℝ} (h1 : Assumption1
 
 /-- Hamiltonian-matching free-boundary map $\Gamma(\beta) \le \alpha_-(\theta)$ defined for
 $\beta \ge \beta_0(\theta)$ by $H_-(\Gamma(\beta), \theta) = H_+(\beta, \theta)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hjbGamma (b σ h kPos kNeg : ℝ → ℝ) (θ β : ℝ) : ℝ :=
   @dite ℝ (∃ α : ℝ, α ≤ alphaMinus b σ h kPos θ ∧
       HMinus b σ h kPos α θ = HPlus b σ h kNeg β θ)
@@ -469,13 +472,14 @@ theorem exists_hjbBeta_low {b σ h kPos kNeg : ℝ → ℝ} (h1 : Assumption1 b 
 
 end RayleighLowerBound
 
-/-! ### 3. Derivative-Free Barrier Monotonicity and Theorem 1(I) -/
+/-! ### 3. Derivative-Free Barrier Monotonicity and Theorem 3(I) -/
 
 section Theorem1I
 
-/-- Free-boundary fixed-point system for Theorem 1(I) (`\label{HJBsoln}` (I), eqs. (29)–(30)):
+/-- Free-boundary fixed-point system for Theorem 3(I) (eqs. (39)–(40)):
 $\alpha < \alpha_-(\theta)$, $\beta_+(\theta) < \beta$, $\alpha < \beta$, and
 $\uplambda(\alpha, \beta, \theta) = H_-(\alpha, \theta) = H_+(\beta, \theta)$. -/
+@[nolint defsWithUnderscore]
 def IsHJBFixedPointPair (b σ h kPos kNeg : ℝ → ℝ) (θ α β : ℝ) : Prop :=
   α < alphaMinus b σ h kPos θ ∧ betaPlus b σ h kNeg θ < β ∧ α < β ∧
     slEigenvalue b σ h kPos kNeg α β θ = HMinus b σ h kPos α θ ∧
@@ -658,7 +662,7 @@ private lemma isHJBFixedPointPair_iff_hjbGamma {b σ h kPos kNeg : ℝ → ℝ} 
     exact ⟨hjbGamma_lt_alphaMinus h1 h2 hθ hβ₀, (betaPlus_le_hjbBetaStart h1 h2 hθ).trans_lt hβ₀,
       hαβ, by rw [HMinus_hjbGamma h1 h2 hθ hβ₀.le, hHp], hHp⟩
 
-/-- **Theorem 1(I)** (`\label{HJBsoln}` (I), eqs. (29)–(30)): under `Assumption1` and
+/-- **Theorem 3(I)** (eqs. (39)–(40)): under `Assumption1` and
 `Assumption2`, for every $\theta > 0$ there exists a unique free-boundary pair
 $(\alpha_\star(\theta), \beta_\star(\theta))$ satisfying $\alpha_\star(\theta) <
 \alpha_-(\theta)$, $\beta_+(\theta) < \beta_\star(\theta)$, $\alpha_\star(\theta) <
@@ -707,18 +711,21 @@ theorem existsUnique_hjbFixedPointPair {b σ h kPos kNeg : ℝ → ℝ} (h1 : As
       linarith [sub_eq_zero.mp hΦ_eq]
   subst hβ_eq; rfl
 
-/-- Canonical lower optimal free boundary $\alpha_\star(\theta)$ from Theorem 1(I). -/
+/-- Canonical lower optimal free boundary $\alpha_\star(\theta)$ from Theorem 3(I). -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaStar (b σ h kPos kNeg : ℝ → ℝ) (θ : ℝ) : ℝ :=
   @dite ℝ (∃ p : ℝ × ℝ, IsHJBFixedPointPair b σ h kPos kNeg θ p.1 p.2)
     (Classical.propDecidable _) (fun hp ↦ hp.choose.1) (fun _ ↦ 0)
 
-/-- Canonical upper optimal free boundary $\beta_\star(\theta)$ from Theorem 1(I). -/
+/-- Canonical upper optimal free boundary $\beta_\star(\theta)$ from Theorem 3(I). -/
+@[nolint defsWithUnderscore]
 noncomputable def betaStar (b σ h kPos kNeg : ℝ → ℝ) (θ : ℝ) : ℝ :=
   @dite ℝ (∃ p : ℝ × ℝ, IsHJBFixedPointPair b σ h kPos kNeg θ p.1 p.2)
     (Classical.propDecidable _) (fun hp ↦ hp.choose.2) (fun _ ↦ 0)
 
 /-- Canonical optimal risk-sensitive value $\lambda_\star(\theta) =
-\uplambda(\alpha_\star(\theta), \beta_\star(\theta), \theta)$ from eq. (30). -/
+\uplambda(\alpha_\star(\theta), \beta_\star(\theta), \theta)$ from eq. (40). -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaStar (b σ h kPos kNeg : ℝ → ℝ) (θ : ℝ) : ℝ :=
   slEigenvalue b σ h kPos kNeg (alphaStar b σ h kPos kNeg θ) (betaStar b σ h kPos kNeg θ) θ
 
@@ -785,14 +792,14 @@ theorem eq_alphaStar_betaStar_of_isHJBFixedPointPair {b σ h kPos kNeg : ℝ →
 
 end Theorem1I
 
-/-! ### 4. Counterexamples to Auxiliary Steps in the Paper's Proof of Theorem 1(I) -/
+/-! ### 4. Counterexamples to Auxiliary Steps in the Paper's Proof of Theorem 3(I) -/
 
 section ErratumCounterexamples
 
 /-- Counterexample in Example 3: for $c > 0$, $K > 0$, $\sigma_0 \ne 0$, and
 $\theta > 0$, $\alpha_-(\theta) = \beta_+(\theta) = 0$ (so $\alpha_- < \beta_+$ fails) and
 $H_+(\beta_+(\theta), \theta) = \frac{1}{2}\theta \sigma_0^2 K^2 > 0$ (disproving the
-assumption $H_+(\beta_+) = 0$ in Section 4's proof of Theorem 1(I)). -/
+assumption $H_+(\beta_+) = 0$ in Section 4's proof of Theorem 3(I)). -/
 theorem example3_HPlus_betaPlus_pos_and_alphaMinus_eq_betaPlus {σ₀ c K θ : ℝ}
     (hσ₀ : σ₀ ≠ 0) (hc : 0 < c) (hK : 0 < K) (hθ : 0 < θ) :
     let b : ℝ → ℝ := fun _ ↦ 0; let σ : ℝ → ℝ := fun _ ↦ σ₀
@@ -813,7 +820,7 @@ theorem example3_HPlus_betaPlus_pos_and_alphaMinus_eq_betaPlus {σ₀ c K θ : �
   exact ⟨h1, h2, ham, hbp, ham.trans hbp.symm, hHp, hpos, hpos.ne'⟩
 
 /-- Concrete Example 2 counterexample to $\Gamma(\beta_+) = \alpha_-$ in Section 4's proof of
-Theorem 1(I): for $\gamma = 1, \mu = -10, \sigma_0 = 1, c = 1, K = 1, \theta = 10$, `Assumption1`
+Theorem 3(I): for $\gamma = 1, \mu = -10, \sigma_0 = 1, c = 1, K = 1, \theta = 10$, `Assumption1`
 and `Assumption2` hold and $H_+(\beta_+(\theta), \theta) = 0$, yet
 $H_-(\alpha, \theta) \ge \frac{59}{4} > 0$ for all $\alpha \le \alpha_-(\theta)$, so no
 $\alpha \le \alpha_-(\theta)$ satisfies $H_-(\alpha, \theta) = H_+(\beta_+(\theta), \theta)$. -/

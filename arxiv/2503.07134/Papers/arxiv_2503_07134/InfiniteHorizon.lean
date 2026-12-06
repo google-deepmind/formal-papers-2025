@@ -72,6 +72,10 @@ sufficiency conditions are in `InfiniteHorizonPMP`.
   `IsAdmissible ∩ IsLipRegular ∩ IsLimRegular` neither guarantees global existence nor uniform
   convergence of needle-varied trajectories on `[0, ∞)` (counterexample in
   `satzPMPUHA_counterexample`). Repaired in `InfiniteHorizonPMP`.
+* Because Mathlib's `limUnder atTop` on `ℝ` totalizes non-convergent limits to `0`,
+  `InfiniteHorizonControlProblem.IsStrongLocalMin` and `infinite_horizon_arrow_sufficient` use
+  `InfiniteHorizonControlProblem.HasObjective` to explicitly require convergence of the improper
+  objective integral.
 -/
 
 public section

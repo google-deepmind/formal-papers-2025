@@ -18,9 +18,9 @@ public import Papers.arxiv_2501_16949.Spectrum
 
 Formalization of `\mathcal{B}^s(\ell^2(\iota), \ell^\infty(\iota))` (`strongRowConvSubmodule`,
 Definition 3.4), the continuous row-limit operator `rowLimitCLM`, fixed-`H` and universal
-Bessel-sequence characterizations of strong row convergence (Remark 3.7 `\label{R3.5}` and
-Lemma 3.8 `\label{L3.6}`), closedness and completeness (Corollary 3.9 `\label{C3.7}`), sharp
-operator norm of the limit-synthesis operator (Theorem 3.10 `\label{Th3.8}`), and the canonical
+Bessel-sequence characterizations of strong row convergence (Remark 3.7 and
+Lemma 3.8), closedness and completeness (Corollary 3.9), sharp
+operator norm of the limit-synthesis operator (Theorem 3.10), and the canonical
 orthonormal basis example on `ℓ²` (Example 3.11, `main.tex:484–514`).
 
 ## Main declarations
@@ -53,14 +53,14 @@ From `main.tex` (`arXiv:2501.16949v1`, Section 3):
 
 - Definition 3.4 (`\mathcal{B}^s`, Section 3, ll. 201–205): `strongRowConvSubmodule`,
   `mem_strongRowConvSubmodule_iff_tendsto_abs`.
-- Remark 3.7 & Lemma 3.8 (`\label{L3.6}`, Subsection 3.2, ll. 325–378):
+- Remark 3.7 & Lemma 3.8 (Subsection 3.2, ll. 325–378):
   `tsum_opMatrixEntry_smul_eq_synthesisCLM`,
   `mem_strongRowConvSubmodule_iff_forall_bessel_of_not_finiteDimensional`,
   `mem_strongRowConvSubmodule_iff_forall_bessel_abs`,
   `mem_strongRowConvSubmodule_iff_forall_bessel`.
-- Corollary 3.9 (`\label{C3.7}`, Subsection 3.2, ll. 381–420): `isClosed_strongRowConvSubmodule`,
+- Corollary 3.9 (Subsection 3.2, ll. 381–420): `isClosed_strongRowConvSubmodule`,
   `instCompleteSpaceStrongRowConvSubmodule`.
-- Theorem 3.10 (`\label{Th3.8}`, Subsection 3.2, ll. 426–481): `limitSynthesisCLM`,
+- Theorem 3.10 (Subsection 3.2, ll. 426–481): `limitSynthesisCLM`,
   `tendsto_tsum_opMatrixEntry_smul_limitSynthesisCLM`,
   `tendsto_tsum_opMatrixEntry_smul_limitSynthesisCLM_abs`, `norm_limitSynthesisCLM_le`,
   `norm_limitSynthesisCLM_eq_sqrt`, `IsOptimalBesselBound.norm_limitSynthesisCLM_eq_sqrt`.
@@ -108,6 +108,7 @@ private lemma norm_le_of_forall_sum_sq_le_local {α : Type*} (c : lp (fun _ : α
 variable (ι) in
 /-- Submodule `\mathcal{B}^s(\ell^2(\iota), \ell^\infty(\iota))` of operators whose rows
 converge in `ℓ²(ι, ℂ)` along `Filter.cofinite`. -/
+@[nolint defsWithUnderscore]
 def strongRowConvSubmodule :
     Submodule ℂ (lp (fun _ : ι ↦ ℂ) 2 →L[ℂ] lp (fun _ : ι ↦ ℂ) ⊤) where
   carrier := {T | ∃ z : lp (fun _ : ι ↦ ℂ) 2, Tendsto (opRow T) cofinite (𝓝 z)}
@@ -155,6 +156,7 @@ variable (ι) [Infinite ι]
 
 /-- Continuous linear map sending `T ∈ strongRowConvSubmodule ι` to its `cofinite` row limit in
 `ℓ²(ι, ℂ)`. -/
+@[nolint defsWithUnderscore]
 def rowLimitCLM : ↥(strongRowConvSubmodule ι) →L[ℂ] lp (fun _ : ι ↦ ℂ) 2 :=
   LinearMap.mkContinuous
     { toFun := fun T ↦ Classical.choose (mem_strongRowConvSubmodule_iff.mp T.2)
@@ -514,7 +516,7 @@ theorem isClosed_strongRowConvSubmodule (ι : Type*) :
     exact mem_strongRowConvSubmodule_iff.mpr (CompleteSpace.complete hcauchy)
 
 /-- Completeness of the strong row-convergent measurement space `strongRowConvSubmodule ι`. -/
-instance instCompleteSpaceStrongRowConvSubmodule (ι : Type*) :
+scoped instance instCompleteSpaceStrongRowConvSubmodule (ι : Type*) :
     CompleteSpace ↥(strongRowConvSubmodule ι) :=
   (isClosed_strongRowConvSubmodule ι).completeSpace_coe
 
@@ -531,6 +533,7 @@ variable {ι H : Type*} [Infinite ι] [NormedAddCommGroup H] [InnerProductSpace 
 
 /-- Bounded linear limit-synthesis operator `T ↦ lim_i ∑' j, a_{ij} g_j` from
 `strongRowConvSubmodule ι` to `H`, factored as `hg.synthesisCLM.comp (rowLimitCLM ι)`. -/
+@[nolint defsWithUnderscore]
 def limitSynthesisCLM {g : ι → H} {β : ℝ} (hg : IsBesselFamily ℂ g β) :
     ↥(strongRowConvSubmodule ι) →L[ℂ] H :=
   hg.synthesisCLM.comp (rowLimitCLM ι)

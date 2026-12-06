@@ -15,7 +15,7 @@ public import Papers.arxiv_2502_19814.ExplicitSolution
 /-!
 # Direct Verification & Theorem 2 for Second-Order Delayed Discrete Equations (`arXiv:2502.19814v1`)
 
-This module formalizes the direct solution verification, Theorem 2 (`\label{ff1}`, lines
+This module formalizes the direct solution verification, Theorem 2 (Eq. (3.6), lines
 1126–1140), and the initial-history sign counterexample from Section 3 of Nazim I. Mahmudov,
 *Explicit solution of second-order delayed discrete equations* (`arXiv:2502.19814v1`,
 `main.tex`):
@@ -24,14 +24,14 @@ This module formalizes the direct solution verification, Theorem 2 (`\label{ff1}
    Lemma 8 (`fwdDiffSq_delayedCos`, `fwdDiffSq_delayedSin`) that `explicitDelayedSol A B m φ f`
    solves the second-order delayed discrete initial-value problem for **arbitrary** forcing
    `f : ℕ → EuclideanSpace ℝ (Fin d)` without assuming exponential boundedness.
-2. **Theorem 2 (`\label{ff1}`, lines 1126–1140)**: `explicitDelayedSol_eq` (and
+2. **Theorem 2 (Eq. (3.6), lines 1126–1140)**: `explicitDelayedSol_eq` (and
    `explicitDelayedSol_eq_of_two_le` on `t ≥ 2`) proves that any solution `y` of the IVP coincides
    with `explicitDelayedSol A B m φ f` on `ℤ_{-m}^∞` for arbitrary `f`.
 3. **Source sign counterexample (`not_explicitDelayedSol_plus_paper`)**: exhibits an explicit
    instance (`d = 1, m = 1, A = 0, B = 1, φ(-1) = 1, φ(0) = φ(1) = 0, f = 0, t = 2`) showing why
    the initial-history sum `\sum_{i=-m}^{-1} \mathrm{Sin}^{A,B}(t - i - m - 1) B \varphi(i)` carries
    a minus sign (as derived on line 950 of the proof) rather than the plus sign printed in
-   equations `\label{rep1}` and `\label{ff1}`.
+   Eq. (3.1) and Eq. (3.6).
 
 ## Main declarations
 
@@ -43,18 +43,18 @@ This module formalizes the direct solution verification, Theorem 2 (`\label{ff1}
 ## Source correspondence
 
 Anchored to compiled `main.tex`:
-- Section 3 Theorem 2 (`\label{ff1}`, lines 1126–1140): `isDelayedDiscreteSol_explicitDelayedSol`,
+- Section 3 Theorem 2 (Eq. (3.6), lines 1126–1140): `isDelayedDiscreteSol_explicitDelayedSol`,
   `explicitDelayedSol_eq`, `explicitDelayedSol_eq_of_two_le`.
 
 ## Formalization Notes
 
-- Section 3, Theorem 1 (`\label{rep1}`, line 849) & Theorem 2 (`\label{ff1}`, line 1131): the
+- Section 3, Theorem 1 (Eq. (3.1), line 849) & Theorem 2 (Eq. (3.6), line 1131): the
   initial-history sum `\sum_{i=-m}^{-1} \mathrm{Sin}^{A,B}(t - i - m - 1) B \varphi(i)` is
   printed with a leading `+` sign instead of the `-` sign derived on line 950 of the proof (see
   `not_explicitDelayedSol_plus_paper`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_19814
 
@@ -596,7 +596,7 @@ theorem isDelayedDiscreteSol_explicitDelayedSol (A B : Matrix (Fin d) (Fin d) �
         rw [hzero, sub_zero, fwdDiff_def, zero_add]
         abel
 
-/-- **Theorem 2 (`\label{ff1}`, lines 1126–1140)**: for `1 ≤ m` and **arbitrary** forcing
+/-- **Theorem 2 (Eq. (3.6), lines 1126–1140)**: for `1 ≤ m` and **arbitrary** forcing
 `f : ℕ → EuclideanSpace ℝ (Fin d)` (without exponential boundedness), any solution `y` of the
 second-order delayed discrete IVP equals `explicitDelayedSol A B m φ f` on `ℤ_{-m}^∞`. -/
 theorem explicitDelayedSol_eq {A B : Matrix (Fin d) (Fin d) ℝ} {m : ℕ}
@@ -606,7 +606,7 @@ theorem explicitDelayedSol_eq {A B : Matrix (Fin d) (Fin d) ℝ} {m : ℕ}
     y t = explicitDelayedSol A B m φ f t :=
   eq_of_isDelayedDiscreteSol hy (isDelayedDiscreteSol_explicitDelayedSol A B hm φ f) ht
 
-/-- Specialization of Theorem 2 (`\label{ff1}`, line 1131) to `t ≥ 2`. -/
+/-- Specialization of Theorem 2 (Eq. (3.6), line 1131) to `t ≥ 2`. -/
 theorem explicitDelayedSol_eq_of_two_le {A B : Matrix (Fin d) (Fin d) ℝ} {m : ℕ}
     (hm : 1 ≤ m) {φ : ℤ → EuclideanSpace ℝ (Fin d)} {f : ℕ → EuclideanSpace ℝ (Fin d)}
     {y : ℤ → EuclideanSpace ℝ (Fin d)} (hy : IsDelayedDiscreteSol A B m φ f y)
@@ -614,8 +614,8 @@ theorem explicitDelayedSol_eq_of_two_le {A B : Matrix (Fin d) (Fin d) ℝ} {m : 
     y t = explicitDelayedSol A B m φ f t :=
   explicitDelayedSol_eq hm hy (by omega)
 
-/-- Counterexample to the `+` sign before `\sum_{i=-m}^{-1}` in equations `\label{rep1}` (line 849)
-and `\label{ff1}` (line 1131): for `d = 1, m = 1, A = 0, B = 1, φ(-1) = 1, φ(0) = φ(1) = 0, f = 0`,
+/-- Counterexample to the `+` sign before `\sum_{i=-m}^{-1}` in Eq. (3.1) (line 849)
+and Eq. (3.6) (line 1131): for `d = 1, m = 1, A = 0, B = 1, φ(-1) = 1, φ(0) = φ(1) = 0, f = 0`,
 the IVP recurrence forces `y(2) = -1`, whereas the formula with `+` evaluates to `+1`. -/
 theorem not_explicitDelayedSol_plus_paper :
     ∃ (A B : Matrix (Fin 1) (Fin 1) ℝ) (m : ℕ)

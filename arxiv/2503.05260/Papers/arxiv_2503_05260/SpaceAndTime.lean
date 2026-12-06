@@ -477,6 +477,7 @@ end OrphanBounds
 section SpaceAndTimeBounds
 
 /-- The finite metric point set `{stream s | s ∈ W_t}` active in the sliding window `W_t`. -/
+@[nolint defsWithUnderscore]
 noncomputable def windowPoints {X : Type*} (stream : ℕ → X) (n t : ℕ) : Finset X := by
   classical
   exact (window n t).image stream

@@ -22,7 +22,7 @@ import Mathlib.RingTheory.RootsOfUnity.Complex
 
 Fourier block-diagonalization of the finite-layer reduced Laplacian `L_{X_n, v₀}` and unramified
 Laplacian `M(X_n)` for totally ramified branched `ℤ_p`-towers, trivial-voltage sheet
-decompositions (Remarks 5.14, 5.21), Proposition 6.1 (`F_t(X) = det(M(X))` for `1 ≤ |R| ≤ 2`),
+decompositions (Remarks 5.16, 5.25), Proposition 6.1 (`F_t(X) = det(M(X))` for `1 ≤ |R| ≤ 2`),
 and Corollary 6.7 (`F_t(X) = |UnramifiedDivisorQuotient Γ R|`).
 
 ## Main declarations
@@ -57,7 +57,7 @@ def layerRamified {p : ℕ} [Fact p.Prime] (T : BranchedTower p) (n : ℕ) : Set
 
 /-- Unfolded definition of `layerRamified`. -/
 theorem layerRamified_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p) (n : ℕ) :
-    layerRamified T n = {x | x.1 ∈ T.ramified} := by unfold layerRamified; rfl
+    layerRamified T n = {x | x.1 ∈ T.ramified} := by rfl
 
 /-- Membership characterization for `layerRamified`. -/
 @[simp, grind =] theorem mem_layerRamified_iff {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
@@ -391,7 +391,7 @@ private lemma unramifiedLayerVertEquiv_apply (w : {v : T.base.V // v ∉ T.ramif
     (unramifiedLayerVertEquiv T n (w, h)).1 =
       mkLayerV T n w.1 (QuotientGroup.mk (finToMultZMod (p := p) n h)) := rfl
 
-private lemma card_layer_incidentDarts_of_notMem [Fintype T.base.E] {u : T.base.V}
+private lemma card_layer_incidentDarts_of_notMem [Finite T.base.E] {u : T.base.V}
     (hu : u ∉ T.ramified) (k : Fin (p ^ n)) (P : T.base.E → Prop) [DecidablePred P] :
     ((incidentDarts (T.layerGraph n)
         (mkLayerV T n u (QuotientGroup.mk (finToMultZMod (p := p) n k)))).filter
@@ -804,7 +804,7 @@ private lemma sheet_partition_props (htriv : ∀ e, T.voltage.1 e = 1) :
 
 end Sheets
 
-/-- Sheet-decomposition product formula (Remarks 5.14 and 5.21): for any totally ramified
+/-- Sheet-decomposition product formula (Remarks 5.16 and 5.25): for any totally ramified
 trivial-voltage tower, `F_t(X_n) = F_t(X) ^ (p ^ n)`. -/
 theorem segmentalForestCount_layerGraph_of_trivial_voltage {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) (htot : T.IsTotallyRamified) (htriv : ∀ e, T.voltage.1 e = 1) (n : ℕ) :
@@ -817,7 +817,7 @@ theorem segmentalForestCount_layerGraph_of_trivial_voltage {p : ℕ} [Fact p.Pri
   simp_rw [sheet_segmentalForestCount T n htot htriv]
   rw [Finset.prod_const, Finset.card_univ, Fintype.card_multiplicative, ZMod.card]
 
-/-- Sheet-decomposition sum-product formula (Remark 5.21): for a totally ramified trivial-voltage
+/-- Sheet-decomposition sum-product formula (Remark 5.25): for a totally ramified trivial-voltage
 tower with two distinct ramified vertices, `κ(X_n) = p ^ n * κ(X) * F_2(X) ^ (p ^ n - 1)`. -/
 theorem spanningTreeCount_layerGraph_pair_of_trivial_voltage {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) [Finite T.base.E] {v₁ v₂ : T.base.V} (hne : v₁ ≠ v₂)

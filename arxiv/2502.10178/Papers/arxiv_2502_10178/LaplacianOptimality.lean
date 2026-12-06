@@ -53,7 +53,7 @@ and proves optimality of Laplacian smoothing on interior `(0, 1)` predictors and
 From `arXiv:2502.10178`:
 - `background.tex`:
   Bayesian next-token cross-entropy loss and optimal add-`β` estimator.
-- `theory.tex` (`\label{sec:main_thm}` Remark): KL divergence as excess cross-entropy penalty.
+- `theory.tex` (`Section 4.2` Remark): KL divergence as excess cross-entropy penalty.
 - `appendix.tex`: proof of Laplacian smoothing optimality and its
   extension to arbitrary kernel-independent initial distributions.
 

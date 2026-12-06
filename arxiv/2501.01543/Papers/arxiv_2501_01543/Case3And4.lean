@@ -11,15 +11,20 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_01543.Formulation
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Order.Filter.AtTopBot.Basic
+public import Mathlib.Topology.Order.Basic
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Pow
-import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2501_01543.Formulation
 
 /-!
 # Asymptotic Regimes Case (iii) (`k_⊥^2 ~ ε^2`) and Case (iv) (`k_⊥^2 ≲ ε^2`)
@@ -67,7 +72,7 @@ verified counterexample to the misprinted intermediate Maclaurin series in Secti
   `errata_misprinted_logistic_series_ne` and `logistic_taylor_remainder_bound`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_01543
 
@@ -79,6 +84,7 @@ open Set Filter
 scalings `ψ = k_⊥ ^ (-2) * ε ^ (-1/2) * ψ_check`, `θ = k_⊥ ^ (-2) * θ_check`, and
 `Ra = ε ^ (-1/2) * Ra_hat` with Ekman pumping and no-flux/Dirichlet temperature boundary conditions
 (Section 3.3, Eqs. (3.12)–(3.13)). -/
+@[expose, nolint defsWithUnderscore]
 def IsCase3Mode (ε σ k_perp Ra₀ : ℝ) (w₀ ψ_check₀ θ_check₀ : ℝ → ℝ) : Prop :=
   (∀ Z ∈ Ioo (0 : ℝ) 1, deriv w₀ Z = 0) ∧
   (∀ Z ∈ Ioo (0 : ℝ) 1, deriv ψ_check₀ Z = ((ε ^ ((1 : ℝ) / 2) * Ra₀) / σ) * θ_check₀ Z) ∧
@@ -103,6 +109,7 @@ lemma isCase3Mode_def (ε σ k_perp Ra₀ : ℝ) (w₀ ψ_check₀ θ_check₀ :
 /-- Dimensionless bracket `1 / 2 + (1 / x) * (1 / (1 + exp x)) - (1 / x) * (1 / (1 + exp (-x)))`
 appearing in the Case (iii) critical Rayleigh number with `x = k_⊥ / ε` (Section 3.3,
 Eq. (3.15)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case3Bracket (x : ℝ) : ℝ :=
   1 / 2 + (1 / x) * (1 / (1 + Real.exp x)) - (1 / x) * (1 / (1 + Real.exp (-x)))
 
@@ -184,11 +191,13 @@ theorem case3Bracket_pos {x : ℝ} (hx : 0 < x) : 0 < case3Bracket x := by
 
 /-- Rescaled critical Rayleigh number `Ra_hat₀ = √2 / case3Bracket (k_⊥ / ε)` for Case (iii)
 (Section 3.3, Eq. (3.15)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case3RaHat₀ (ε k_perp : ℝ) : ℝ :=
   Real.sqrt 2 / case3Bracket (k_perp / ε)
 
 /-- Unscaled critical reduced Rayleigh number `Ra₀ = (√2 / ε ^ (1/2)) / case3Bracket (k_⊥ / ε)` for
 Case (iii) (Section 3.3, Eq. (3.15)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case3Ra₀ (ε k_perp : ℝ) : ℝ :=
   (Real.sqrt 2 / ε ^ ((1 : ℝ) / 2)) / case3Bracket (k_perp / ε)
 
@@ -213,9 +222,11 @@ theorem case3Ra₀_eq_sqrt_div (ε k_perp : ℝ) :
   rw [case3Ra₀_apply, Real.sqrt_div (by norm_num), Real.sqrt_eq_rpow ε]
 
 /-- Case (iii) vertical velocity eigenfunction `w₀ Z = A` (Section 3.3, Eq. (3.14a)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case3W₀ (A : ℝ) (_Z : ℝ) : ℝ := A
 
 /-- Case (iii) unscaled streamfunction eigenfunction `ψ₀` (Section 3.3, Eq. (3.14b)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case3Psi₀ (A ε k_perp : ℝ) (Z : ℝ) : ℝ :=
   (A * case3Ra₀ ε k_perp / k_perp ^ 2) *
     (Z - 1 / 2 - (ε / k_perp) * (Real.exp (k_perp * Z / ε) / (1 + Real.exp (k_perp / ε))) +
@@ -223,12 +234,14 @@ noncomputable def case3Psi₀ (A ε k_perp : ℝ) (Z : ℝ) : ℝ :=
 
 /-- Case (iii) rescaled streamfunction eigenfunction `ψ_check₀ = k_⊥ ^ 2 * ε ^ (1/2) * ψ₀`
 (Section 3.3, Eqs. (3.12)–(3.14)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case3PsiCheck₀ (A ε k_perp : ℝ) (Z : ℝ) : ℝ :=
   A * ε ^ ((1 : ℝ) / 2) * case3Ra₀ ε k_perp *
     (Z - 1 / 2 - (ε / k_perp) * (Real.exp (k_perp * Z / ε) / (1 + Real.exp (k_perp / ε))) +
       (ε / k_perp) * (Real.exp (-k_perp * Z / ε) / (1 + Real.exp (-k_perp / ε))))
 
 /-- Case (iii) unscaled temperature eigenfunction `θ₀` (Section 3.3, Eq. (3.14c)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case3Theta₀ (A ε σ k_perp : ℝ) (Z : ℝ) : ℝ :=
   (σ * A / k_perp ^ 2) *
     (1 - Real.exp (k_perp * Z / ε) / (1 + Real.exp (k_perp / ε)) -
@@ -236,6 +249,7 @@ noncomputable def case3Theta₀ (A ε σ k_perp : ℝ) (Z : ℝ) : ℝ :=
 
 /-- Case (iii) rescaled temperature eigenfunction `θ_check₀ = k_⊥ ^ 2 * θ₀`
 (Section 3.3, Eqs. (3.12)–(3.14)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case3ThetaCheck₀ (A ε σ k_perp : ℝ) (Z : ℝ) : ℝ :=
   σ * A *
     (1 - Real.exp (k_perp * Z / ε) / (1 + Real.exp (k_perp / ε)) -
@@ -886,6 +900,7 @@ theorem errata_misprinted_logistic_series_ne :
 `ψ = k_⊥ ^ (-2) * ε ^ (-1/2) * ψ_check`, `θ = ε ^ (-2) * θ_check`, and
 `Ra = ε ^ (3/2) * k_⊥ ^ (-2) * Ra_hat` with Ekman pumping and homogeneous Dirichlet temperature
 boundary conditions (Section 3.4, Eqs. (3.16) and (3.13)). -/
+@[expose, nolint defsWithUnderscore]
 def IsCase4Mode (ε σ k_perp Ra₀ : ℝ) (w₀ ψ_check₀ θ_check₀ : ℝ → ℝ) : Prop :=
   (∀ Z ∈ Ioo (0 : ℝ) 1, deriv w₀ Z = 0) ∧
   (∀ Z ∈ Ioo (0 : ℝ) 1,
@@ -909,10 +924,12 @@ lemma isCase4Mode_def (ε σ k_perp Ra₀ : ℝ) (w₀ ψ_check₀ θ_check₀ :
 
 /-- Rescaled critical Rayleigh number `Ra_hat₀ = 24 * √2` for Case (iv)
 (Section 3.4, Eq. (3.18)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case4RaHat₀ : ℝ := 24 * Real.sqrt 2
 
 /-- Unscaled critical reduced Rayleigh number `Ra₀ = 24 * √2 * ε ^ (3/2) / k_⊥ ^ 2` for Case (iv)
 (Section 3.4, Eq. (3.18)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case4Ra₀ (ε k_perp : ℝ) : ℝ :=
   24 * Real.sqrt 2 * ε ^ ((3 : ℝ) / 2) / k_perp ^ 2
 
@@ -932,26 +949,31 @@ theorem case4Ra₀_pos {ε k_perp : ℝ} (hε : 0 < ε) (hk : k_perp ≠ 0) :
     (sq_pos_of_ne_zero hk)
 
 /-- Case (iv) vertical velocity eigenfunction `w₀ Z = A` (Section 3.4, Eq. (3.17a)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case4W₀ (A : ℝ) (_Z : ℝ) : ℝ := A
 
 /-- Case (iv) unscaled streamfunction eigenfunction
 `ψ₀ Z = A * (Ra₀ / ε ^ 2) * (-Z ^ 3 / 6 + Z ^ 2 / 4 - 1 / 24)` (Section 3.4, Eq. (3.17b)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case4Psi₀ (A ε k_perp : ℝ) (Z : ℝ) : ℝ :=
   A * (case4Ra₀ ε k_perp / ε ^ 2) * (-Z ^ 3 / 6 + Z ^ 2 / 4 - 1 / 24)
 
 /-- Case (iv) rescaled streamfunction eigenfunction
 `ψ_check₀ Z = 24 * √2 * A * (-Z ^ 3 / 6 + Z ^ 2 / 4 - 1 / 24)`
 (Section 3.4, Eqs. (3.16)–(3.18)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case4PsiCheck₀ (A : ℝ) (Z : ℝ) : ℝ :=
   24 * Real.sqrt 2 * A * (-Z ^ 3 / 6 + Z ^ 2 / 4 - 1 / 24)
 
 /-- Case (iv) unscaled temperature eigenfunction `θ₀ Z = (σ * A / (2 * ε ^ 2)) * Z * (1 - Z)`
 (Section 3.4, Eq. (3.17c)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case4Theta₀ (A ε σ : ℝ) (Z : ℝ) : ℝ :=
   (σ * A / (2 * ε ^ 2)) * Z * (1 - Z)
 
 /-- Case (iv) rescaled temperature eigenfunction `θ_check₀ Z = (σ * A / 2) * Z * (1 - Z)`
 (Section 3.4, Eqs. (3.16)–(3.18)). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def case4ThetaCheck₀ (A σ : ℝ) (Z : ℝ) : ℝ :=
   (σ * A / 2) * Z * (1 - Z)
 

@@ -869,7 +869,7 @@ theorem quadraticGame_sga_global_linear_convergence {m n : ℕ} (hmn : 1 ≤ m +
     rw [hnum, hL_sq]
     exact hη_ub
   obtain ⟨p, hp_zero, _, q, hq0, hq1, hconv⟩ :=
-    stronglyMonotone_forwardStep_tendsto Set.univ_nonempty isClosed_univ hLΓ hLΓ_pos
+    stronglyMonotone_forwardStep_tendsto Set.univ_nonempty isClosed_univ hLΓ
       hstrong_Γ hη0 hη_lt' (Set.mapsTo_univ _ _)
   have hp_eq : p = sumEuclideanEquiv m n wStar := by
     have hp0 : F_euc p = 0 := by

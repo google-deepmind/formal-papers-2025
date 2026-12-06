@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Nilsson, Anton Åkerman, Pontus Giselsson,
-   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v1),
+   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v2),
    https://arxiv.org/abs/2511.19637. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,12 +25,11 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 import TauCeti.Analysis.Convex.Intrinsic
 
 /-!
-# Extended ADMM (Section 6.1 of `arXiv:2511.19637v1`)
+# Extended ADMM (Section 6.1 of `arXiv:2511.19637v2`)
 
-Formalization under standard Lean axioms of Section 6.1 (`\label{sec::admm}`,
-`\label{alg::ADMM_simpler}` — Algorithm 2, `\label{alg::ADMM_extended}` — Algorithm 3) of Max
+Formalization under standard Lean axioms of Section 6.1 (Algorithm 2 and Algorithm 3) of Max
 Nilsson, Anton Åkerman, and Pontus Giselsson,
-"Extending Douglas-Rachford Splitting for Convex Optimization" (`arXiv:2511.19637v1`).
+"Extending Douglas-Rachford Splitting for Convex Optimization" (`arXiv:2511.19637v2`).
 
 ## Main declarations
 
@@ -49,7 +48,7 @@ Nilsson, Anton Åkerman, and Pontus Giselsson,
 ## Source correspondence
 
 Anchored to `sections/6_ADMM_and_CP.tex`:
-- `\label{sec::admm}`: `infPostcomp`, `ADMM.admmAugLagrangian`, `admmDualF`, `admmDualG`,
+- Section 6.1: `infPostcomp`, `ADMM.admmAugLagrangian`, `admmDualF`, `admmDualG`,
   `augSubproblemObj`, `subdifferential_fenchelConjugate_comp_neg_adjoint_eq`,
   `subdifferential_fenchelConjugate_comp_neg_adjoint_eq_of_intrinsicInterior`,
   `proximalOp_fenchelConjugate_comp_neg_adjoint_iff`,
@@ -60,10 +59,10 @@ Anchored to `sections/6_ADMM_and_CP.tex`:
 ## Formalization Notes
 
 See `README.md#formalization-notes` for the literal `L_\alpha(\theta x^{k+1}, y, u^k)` domain
-discrepancy in Algorithm 3 (`\label{alg::ADMM_extended}`, line 71 of `6_ADMM_and_CP.tex`).
+discrepancy in Algorithm 3 (`sections/6_ADMM_and_CP.tex`, line 71).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped InnerProductSpace NNReal
@@ -166,7 +165,7 @@ variable {H₁ H₂ H₃ : Type*}
   [NormedAddCommGroup H₃] [InnerProductSpace ℝ H₃]
 
 /-- The *infimal postcomposition* $(A \rhd f)(z) := \inf\{f(x) \mid A x = z\}$. -/
-noncomputable def infPostcomp (A : H₁ →L[ℝ] H₃) (f : H₁ → EReal) (z : H₃) : EReal :=
+@[expose] noncomputable def infPostcomp (A : H₁ →L[ℝ] H₃) (f : H₁ → EReal) (z : H₃) : EReal :=
   ⨅ x : {x : H₁ // A x = z}, f x.1
 
 /-- Definitional unfolding of `infPostcomp`. -/
@@ -207,7 +206,7 @@ theorem iInf_admm_primal_eq_iInf_infPostcomp {A : H₁ →L[ℝ] H₃} {B : H₂
       (add_le_add (infPostcomp_le_of_eq A f rfl) (infPostcomp_le_of_eq B g heq))
 
 /-- First ADMM dual objective $\tilde{f}(u) := f^\star(-A^* u)$. -/
-noncomputable def admmDualF [CompleteSpace H₁] [CompleteSpace H₃] (f : H₁ → EReal)
+@[expose] noncomputable def admmDualF [CompleteSpace H₁] [CompleteSpace H₃] (f : H₁ → EReal)
     (A : H₁ →L[ℝ] H₃) (u : H₃) : EReal :=
   TauCeti.fenchelConjugate (innerₗ H₁) f (-A.adjoint u)
 
@@ -217,7 +216,7 @@ theorem admmDualF_def [CompleteSpace H₁] [CompleteSpace H₃] (f : H₁ → ER
     admmDualF f A u = TauCeti.fenchelConjugate (innerₗ H₁) f (-A.adjoint u) := rfl
 
 /-- Second ADMM dual objective $\tilde{g}(u) := g^\star(-B^* u) + \langle c, u \rangle$. -/
-noncomputable def admmDualG [CompleteSpace H₂] [CompleteSpace H₃] (g : H₂ → EReal)
+@[expose] noncomputable def admmDualG [CompleteSpace H₂] [CompleteSpace H₃] (g : H₂ → EReal)
     (B : H₂ →L[ℝ] H₃) (c : H₃) (u : H₃) : EReal :=
   TauCeti.fenchelConjugate (innerₗ H₂) g (-B.adjoint u) + (⟪c, u⟫_ℝ : EReal)
 
@@ -246,7 +245,7 @@ theorem inGamma0_admmDualG [CompleteSpace H₂] [CompleteSpace H₃] {g : H₂ �
 
 /-- Augmented subproblem objective $x \mapsto h(x) + \langle u, C x \rangle +
 \frac{\alpha}{2}\|C x\|^2$. -/
-noncomputable def augSubproblemObj (h : H₁ → EReal) (C : H₁ →L[ℝ] H₃) (α : ℝ) (u : H₃)
+@[expose] noncomputable def augSubproblemObj (h : H₁ → EReal) (C : H₁ →L[ℝ] H₃) (α : ℝ) (u : H₃)
     (x : H₁) : EReal :=
   h x + ((⟪u, C x⟫_ℝ + (α / 2) * ‖C x‖ ^ 2 : ℝ) : EReal)
 
@@ -719,7 +718,7 @@ theorem proximalOp_fenchelConjugate_comp_neg_adjoint_iff_of_intrinsicInterior
 
 /-- **Derived Extended ADMM step relation** (using $\theta A x'$ inside the $y$-subproblem linear
 and quadratic terms, avoiding $f(\theta x')$): relates `(y, u)` to `(x', y', u')`. -/
-def IsExtADMMNext (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₃) (B : H₂ →L[ℝ] H₃)
+@[expose] def IsExtADMMNext (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₃) (B : H₂ →L[ℝ] H₃)
     (c : H₃) (α β θ : ℝ) (y : H₂) (u : H₃) (x' : H₁) (y' : H₂) (u' : H₃) : Prop :=
   IsMinOn (fun x ↦ ADMM.admmAugLagrangian f g A B c β x y (u + (α * (1 - θ)) • (B y - c)))
       Set.univ x' ∧
@@ -740,7 +739,7 @@ theorem isExtADMMNext_def (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ �
         u' = u + (θ * α) • (A x' + B y' - c)) := rfl
 
 /-- **Unrelaxed ($\theta = 1$) Extended ADMM step relation**. -/
-def IsSimpleExtADMMNext (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₃)
+@[expose] def IsSimpleExtADMMNext (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₃)
     (B : H₂ →L[ℝ] H₃) (c : H₃) (α β : ℝ) (y : H₂) (u : H₃) (x' : H₁) (y' : H₂)
     (u' : H₃) : Prop :=
   IsMinOn (fun x ↦ ADMM.admmAugLagrangian f g A B c β x y u) Set.univ x' ∧
@@ -749,7 +748,7 @@ def IsSimpleExtADMMNext (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L
 
 /-- **Literal Extended ADMM step relation** evaluating $L_\alpha(\theta x', z, u)$ directly in
 the $y$-subproblem. -/
-def IsLiteralExtADMMNext (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₃)
+@[expose] def IsLiteralExtADMMNext (f : H₁ → EReal) (g : H₂ → EReal) (A : H₁ →L[ℝ] H₃)
     (B : H₂ →L[ℝ] H₃) (c : H₃) (α β θ : ℝ) (y : H₂) (u : H₃) (x' : H₁) (y' : H₂)
     (u' : H₃) : Prop :=
   IsMinOn (fun x ↦ ADMM.admmAugLagrangian f g A B c β x y (u + (α * (1 - θ)) • (B y - c)))

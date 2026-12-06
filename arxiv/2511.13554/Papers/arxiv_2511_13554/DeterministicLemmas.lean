@@ -10,8 +10,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2511_13554.KernelsBase
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
+import Papers.arxiv_2511_13554.KernelsBase
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 import TauCeti.MeasureTheory.Function.Lp.Translation
@@ -21,7 +22,7 @@ import TauCeti.MeasureTheory.Function.Lp.Translation
 
 This file develops the $L^1$ translation continuity modulus (`lemma:translation_continuous_L1`)
 and the exact Hawkes integrated-intensity Fubini identity and increment decomposition from
-Subsection `\label{subsec:dynamic_approx}` of Abi Jaber, Attal, and Sotnikov (`arXiv:2511.13554`),
+Subsection 2.1 of Abi Jaber, Attal, and Sotnikov (`arXiv:2511.13554`),
 under standard Lean axioms:
 
 1. **$L^1$ translation continuity modulus** (`l1TranslationModulus`, `le_l1TranslationModulus`,
@@ -49,18 +50,18 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-* Subsection `\label{subsec:dynamic_approx}` (`main.tex` L228–251, `\label{eq:G_s_t}`,
-  `\label{eq:Lam_N_relationship}`, and `main.tex` L1286–1290):
+* Subsection 2.1 (`main.tex` L228–251, Equation (2.1),
+  Equation (2.2), and `main.tex` L1286–1290):
   `setIntegral_hawkes_intensity_eq_volterra`, `setIntegral_hawkes_intensity_Ioc_eq_volterra`,
   `hawkesIncrementG`, `volterra_increment_eq_hawkesIncrementG_add`,
   `volterra_increment_eq_hawkesIncrementG_add_stieltjes`.
-* Lemma `\label{lemma:translation_continuous_L1}` (`main.tex` L1306–1323):
+* Lemma 5.9 (`main.tex` L1306–1323):
   `l1TranslationModulus`, `le_l1TranslationModulus`, `tendsto_l1TranslationModulus_nhdsGT_zero`,
   `tendsto_integral_abs_translate_sub_div_atTop`.
 
 ## Formalization notes
 
-* In `arXiv:2511.13554v1` (`main.tex` L234 and `\label{eq:Lam_N_relationship}` at L250), the
+* In `arXiv:2511.13554v1` (`main.tex` L234 and Equation (2.2) at L250), the
   motivational increment display writes $\int_s^t K(t-r)(N_t - N_r)\,dr$ in the decomposition of
   $\Lambda_t - \Lambda_s - G_s(t)$. Under the standing assumptions $0 < T$,
   $g_0, K \in L^1([0, T], \mathbb{R}_+)$, and a unit-jump counting trajectory $N$ on $(0, T]$ with
@@ -85,6 +86,7 @@ namespace Papers.arxiv_2511_13554
 
 /-- Upper $L^1$ translation continuity modulus
 $\sup_{0 \le \eta \le \delta} \int_0^{T - \eta} |K(s + \eta) - K(s)|\,ds$ on $[0, T]$. -/
+@[nolint defsWithUnderscore]
 def l1TranslationModulus (K : ℝ → ℝ) (T δ : ℝ) : ℝ :=
   sSup ((fun η : ℝ ↦ ∫ s in (0 : ℝ)..(T - η), |K (s + η) - K s|) '' Icc 0 δ)
 
@@ -425,7 +427,7 @@ theorem setIntegral_hawkes_intensity_eq_volterra {K : ℝ → ℝ} {T : ℝ}
   exact ⟨h1.trans h3, h2.trans h3⟩
 
 /-- **Exogenous + endogenous Hawkes integrated intensity identity**
-(`\label{eq:integrated_intensity}`, `\label{eq:intensity}`, `main.tex` L118–122 & L228–231):
+(Equation (1.2), Equation (1.1), `main.tex` L118–122 & L228–231):
 if `λ_s = g₀(s) + ∫_{(0, s)} K(s - r) dN_r` (or `Ioc 0 s`), then
 `∫_0^t λ_s ds = ∫_0^t g₀(s) ds + ∫_0^t K(t - s) N_s ds` for `t ∈ [0, T]`. -/
 theorem setIntegral_hawkes_intensity_Ioc_eq_volterra {g₀ K : ℝ → ℝ} {T : ℝ}
@@ -462,9 +464,10 @@ theorem setIntegral_hawkes_intensity_Ioc_eq_volterra {g₀ K : ℝ → ℝ} {T :
   rw [intervalIntegral.integral_add hg₀_ii hint_inner,
     (setIntegral_hawkes_intensity_eq_volterra hK_int ν ht0 htT).1]
 
-/-- **Section 2.1 predictable increment component `G_s(t)`** (`\label{eq:G_s_t}`, `main.tex` L239):
+/-- **Section 2.1 predictable increment component `G_s(t)`** (Equation (2.1), `main.tex` L239):
 for a counting measure `ν` on `(0, T]`,
 `G_s(t) = ∫_s^t g₀(r) dr + ∫_{(0, s]} (∫_s^t K(u - r) du) dν_r`. -/
+@[nolint defsWithUnderscore]
 def hawkesIncrementG (g₀ K : ℝ → ℝ) (ν : Measure ℝ) (s t : ℝ) : ℝ :=
   (∫ r in s..t, g₀ r) + ∫ r in Ioc 0 s, (∫ u in s..t, K (u - r)) ∂ν
 
@@ -473,8 +476,8 @@ theorem hawkesIncrementG_def (g₀ K : ℝ → ℝ) (ν : Measure ℝ) (s t : �
       (∫ r in s..t, g₀ r) + ∫ r in Ioc 0 s, (∫ u in s..t, K (u - r)) ∂ν := by
   unfold hawkesIncrementG; rfl
 
-/-- **Sharp Hawkes integrated-intensity increment decomposition** (`\label{eq:G_s_t}`,
-`\label{eq:Lam_N_relationship}`, correcting `main.tex` L234 & L250):
+/-- **Sharp Hawkes integrated-intensity increment decomposition** (Equation (2.1),
+Equation (2.2), correcting `main.tex` L234 & L250):
 if `Λ_t = ∫_0^t g₀(r) dr + ∫_0^t K(t - r) N_r dr` with `N_r = ν((0, r])`, then for `0 ≤ s ≤ t ≤ T`:
 `Λ_t - Λ_s = G_s(t) + ∫_s^t K(t - r) (N_r - N_s) dr`. -/
 theorem volterra_increment_eq_hawkesIncrementG_add {g₀ K : ℝ → ℝ} {T : ℝ}
@@ -744,7 +747,7 @@ theorem volterra_increment_eq_hawkesIncrementG_add_stieltjes {g₀ K : ℝ → �
     congr 1; linarith
   linarith
 
-/-- **Source discrepancy counterexample** (`main.tex` L234 & `\label{eq:Lam_N_relationship}` at
+/-- **Source discrepancy counterexample** (`main.tex` L234 & Equation (2.2) at
 L250):
 for constant exogenous intensity `g₀ ≡ 0` and kernel `K ≡ 1` on `[0, T]` with `T = 2`, `s = 0`,
 `t = 2`, and a unit jump at `τ = 1/2` (`ν = δ_{1/2}`, `N_r = 1_{[1/2, ∞)}(r)`), the literal paper

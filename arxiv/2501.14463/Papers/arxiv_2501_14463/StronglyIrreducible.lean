@@ -47,12 +47,12 @@ Rivera-Burgos, *"The automorphism group of a strongly irreducible subshift on a 
 
 ## Formalization Notes
 
-* Lemma 2.9 (`\label{lem:conjunto-separado}`, `main.tex:395-399`) omits the hypothesis `1 ∈ K`
-  (used in the greedy covering step `F ⊆ U * K`); `not_lem_separated_subset_without_one_mem`
-  exhibits a counterexample on `Multiplicative (ZMod 2)` with `K = {ofAdd 1}` and `F = univ`.
-  Proposition 2.10 (`prop_lang_exponential`) holds without assuming `1 ∈ K`, since `1 ∈ K` is
-  automatic for non-trivial subshifts (`one_mem_of_isStronglyIrreducibleWith`) and singleton
-  subshifts satisfy `1 ^ e = 1 ≤ |L_F(X)|`. See `README.md#formalization-notes`.
+* Lemma 2.10 (`main.tex:395-399`) omits the hypothesis `1 ∈ K` (used in the greedy covering step
+  `F ⊆ U * K`); `not_lem_separated_subset_without_one_mem` exhibits a counterexample on
+  `Multiplicative (ZMod 2)` with `K = {ofAdd 1}` and `F = univ`. Proposition 2.11
+  (`prop_lang_exponential`) holds without assuming `1 ∈ K`, since `1 ∈ K` is automatic for
+  non-trivial subshifts (`one_mem_of_isStronglyIrreducibleWith`) and singleton subshifts satisfy
+  `1 ^ e = 1 ≤ |L_F(X)|`. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -68,6 +68,7 @@ variable {A G : Type*} [TopologicalSpace A] [Group G]
 
 /-- A family `(U i)_{i ∈ I}` of finite subsets of `G` is **`K`-disjoint** if `(U i) K ∩ U j = ∅`
 whenever `i ≠ j`. -/
+@[nolint defsWithUnderscore]
 def IsKDisjoint (K : Finset G) {I : Type*} (U : I → Finset G) : Prop :=
   ∀ i j : I, i ≠ j → ∀ a ∈ U i, ∀ k ∈ K, a * k ∉ U j
 
@@ -83,6 +84,7 @@ theorem isKDisjoint_iff {K : Finset G} {I : Type*} {U : I → Finset G} :
 /-- A `G`-subshift `X` is **strongly irreducible with constant `K : Finset G`** if for all
 `S, T : Finset G` with `S K ∩ T = ∅` and all `p ∈ lang X S`, `q ∈ lang X T`, there exists `x ∈ X`
 extending both `p` and `q`. -/
+@[nolint defsWithUnderscore]
 def IsStronglyIrreducibleWith (X : MulSubshift A G) (K : Finset G) : Prop :=
   ∀ (S T : Finset G), (∀ s ∈ S, ∀ k ∈ K, s * k ∉ T) →
     ∀ p ∈ lang X S, ∀ q ∈ lang X T, ∃ x ∈ X, res S x = p ∧ res T x = q
@@ -105,6 +107,7 @@ theorem IsStronglyIrreducibleWith.mono {X : MulSubshift A G} {K₁ K₂ : Finset
 
 /-- A `G`-subshift `X` is **strongly irreducible** if it admits some strong irreducibility
 constant `K : Finset G`. -/
+@[nolint defsWithUnderscore]
 def IsStronglyIrreducible (X : MulSubshift A G) : Prop :=
   ∃ K : Finset G, IsStronglyIrreducibleWith X K
 

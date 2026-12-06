@@ -1316,6 +1316,7 @@ theorem oxygenSwitching_iff {G : Type*} (m : DecompressionModel G) (ext : Oxygen
         A * m.inertFrac gL + μStar * ext.doseRate gL zVal ↔
       μStar * (ext.doseRate gH zVal - ext.doseRate gL zVal) ≤
         A * (m.inertFrac gL - m.inertFrac gH) := by
+  have _ := mul_sub μStar (ext.doseRate gH zVal) (ext.doseRate gL zVal)
   constructor <;> intro h <;> linarith
 
 /-- Equality in the two-gas switching score makes every convex mixture of `gH` and `gL` attain the

@@ -29,49 +29,57 @@ open QuantumCode _root_.Matrix
 /-! ### 1. Exposed `Nat`-Bitmask Evaluators -/
 
 /-- Encode `f : ℕ → Bool` on indices `0, ..., k - 1` into a `Nat` bitmask. -/
-@[expose] def bmOfBoolAux (f : ℕ → Bool) : ℕ → ℕ
+@[expose, nolint defsWithUnderscore]
+def bmOfBoolAux (f : ℕ → Bool) : ℕ → ℕ
   | 0 => 0
   | k + 1 => (if f k then 1 <<< k else 0) ||| bmOfBoolAux f k
 
 /-- Encode `f : Fin n → ZMod 2` into a `Nat` bitmask. -/
-@[expose] def bmOfVec {n : ℕ} (f : Fin n → ZMod 2) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def bmOfVec {n : ℕ} (f : Fin n → ZMod 2) : ℕ :=
   bmOfBoolAux (fun i ↦ if h : i < n then decide (f ⟨i, h⟩ = 1) else false) n
 
 /-- Parity of `a &&& b` over bit positions `0, ..., k - 1`. -/
-@[expose] def bmDotAux (a b : ℕ) : ℕ → Bool
+@[expose, nolint defsWithUnderscore]
+def bmDotAux (a b : ℕ) : ℕ → Bool
   | 0 => false
   | k + 1 => xor (bmDotAux a b k) (a.testBit k && b.testBit k)
 
 /-- Syndrome bitmask over rows `0, ..., k - 1`. -/
-@[expose] def bmSynAux (n : ℕ) (hx hz : ℕ → ℕ) (x z : ℕ) : ℕ → ℕ
+@[expose, nolint defsWithUnderscore]
+def bmSynAux (n : ℕ) (hx hz : ℕ → ℕ) (x z : ℕ) : ℕ → ℕ
   | 0 => 0
   | k + 1 =>
     (if xor (bmDotAux (hz k) x n) (bmDotAux (hx k) z n) then 1 <<< k else 0) |||
       bmSynAux n hx hz x z k
 
 /-- Linear combination bitmask of `(hx, hz)` rows selected by `c` over indices `0, ..., k - 1`. -/
-@[expose] def bmRowComboAux (hx hz : ℕ → ℕ) (c : ℕ) : ℕ → ℕ × ℕ
+@[expose, nolint defsWithUnderscore]
+def bmRowComboAux (hx hz : ℕ → ℕ) (c : ℕ) : ℕ → ℕ × ℕ
   | 0 => (0, 0)
   | k + 1 =>
     let acc := bmRowComboAux hx hz c k
     if c.testBit k then (acc.1 ^^^ hx k, acc.2 ^^^ hz k) else acc
 
 /-- Check whether `(x, z)` lies in the `ZMod 2` rowspace of `(hx, hz)` via `c < 2 ^ r`. -/
-@[expose] def bmInRowSpace (r : ℕ) (hx hz : ℕ → ℕ) (x z : ℕ) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def bmInRowSpace (r : ℕ) (hx hz : ℕ → ℕ) (x z : ℕ) : Bool :=
   if x == 0 && z == 0 then true else
     (List.range (2 ^ r)).any fun c ↦
       let v := bmRowComboAux hx hz c r
       v.1 == x && v.2 == z
 
 /-- Count distinct nonzero single-qubit syndromes (`κ`) via `Nat` bitmasks. -/
-@[expose] def bmKappa (n r : ℕ) (hx hz : ℕ → ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def bmKappa (n r : ℕ) (hx hz : ℕ → ℕ) : ℕ :=
   let allSyns := (List.range n).flatMap fun q ↦
     [bmSynAux n hx hz (1 <<< q) 0 r, bmSynAux n hx hz 0 (1 <<< q) r,
       bmSynAux n hx hz (1 <<< q) (1 <<< q) r]
   (allSyns.filter (· != 0)).eraseDups.length
 
 /-- Decide `d ≥ 3` (all weight 1 or 2 errors with zero syndrome lie in rowspace). -/
-@[expose] def bmCheckMinDist3 (n r : ℕ) (hx hz : ℕ → ℕ) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def bmCheckMinDist3 (n r : ℕ) (hx hz : ℕ → ℕ) : Bool :=
   let ok1 := (List.range n).all fun q ↦
     let x := 1 <<< q
     let c1 := bmSynAux n hx hz x 0 r != 0 || bmInRowSpace r hx hz x 0
@@ -88,11 +96,13 @@ open QuantumCode _root_.Matrix
   ok1 && ok2
 
 /-- Single-qubit error list as `(xMask, zMask)`. -/
-@[expose] def bmSingleErrors (n : ℕ) : List (ℕ × ℕ) :=
+@[expose, nolint defsWithUnderscore]
+def bmSingleErrors (n : ℕ) : List (ℕ × ℕ) :=
   (0, 0) :: (List.range n).flatMap fun q ↦ [(1 <<< q, 0), (0, 1 <<< q), (1 <<< q, 1 <<< q)]
 
 /-- Encode a `PauliSeq (Fin n)` into a `(xMask, zMask)` pair. -/
-@[expose] def bmSeqPair {n : ℕ} : PauliSeq (Fin n) → ℕ × ℕ
+@[expose, nolint defsWithUnderscore]
+def bmSeqPair {n : ℕ} : PauliSeq (Fin n) → ℕ × ℕ
   | [] => (0, 0)
   | (q, p) :: t =>
     let r := bmSeqPair t
@@ -101,15 +111,18 @@ open QuantumCode _root_.Matrix
     (r.1 ^^^ bx, r.2 ^^^ bz)
 
 /-- Extract 1q ancilla hook error bitmasks for a single generator `seq`. -/
-@[expose] def bmSeqOneQubitHooks {n : ℕ} (seq : PauliSeq (Fin n)) : List (ℕ × ℕ) :=
+@[expose, nolint defsWithUnderscore]
+def bmSeqOneQubitHooks {n : ℕ} (seq : PauliSeq (Fin n)) : List (ℕ × ℕ) :=
   (List.range seq.length).map fun k ↦ bmSeqPair (seq.drop k)
 
 /-- Extract all 1q ancilla hook error bitmasks of `seqs`. -/
-@[expose] def bmOneQubitHooks {n r : ℕ} (seqs : Fin r → PauliSeq (Fin n)) : List (ℕ × ℕ) :=
+@[expose, nolint defsWithUnderscore]
+def bmOneQubitHooks {n r : ℕ} (seqs : Fin r → PauliSeq (Fin n)) : List (ℕ × ℕ) :=
   (List.finRange r).flatMap fun i ↦ bmSeqOneQubitHooks (seqs i)
 
 /-- Extract 2q gate hook error bitmasks for a single generator `seq`. -/
-@[expose] def bmSeqTwoQubitHooks {n : ℕ} (seq : PauliSeq (Fin n)) : List (ℕ × ℕ) :=
+@[expose, nolint defsWithUnderscore]
+def bmSeqTwoQubitHooks {n : ℕ} (seq : PauliSeq (Fin n)) : List (ℕ × ℕ) :=
   (List.range seq.length).flatMap fun k ↦
     match seq[k]? with
     | none => []
@@ -119,11 +132,13 @@ open QuantumCode _root_.Matrix
         (suf.1 ^^^ (1 <<< q.1), suf.2 ^^^ (1 <<< q.1))]
 
 /-- Extract all 2q gate hook error bitmasks of `seqs`. -/
-@[expose] def bmTwoQubitHooks {n r : ℕ} (seqs : Fin r → PauliSeq (Fin n)) : List (ℕ × ℕ) :=
+@[expose, nolint defsWithUnderscore]
+def bmTwoQubitHooks {n r : ℕ} (seqs : Fin r → PauliSeq (Fin n)) : List (ℕ × ℕ) :=
   (List.finRange r).flatMap fun i ↦ bmSeqTwoQubitHooks (seqs i)
 
 /-- Check lookup-table fault-tolerance over `bmSingleErrors n ++ errs`. -/
-@[expose] def bmCheckLookupFT (n r : ℕ) (hx hz : ℕ → ℕ) (errs : List (ℕ × ℕ)) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def bmCheckLookupFT (n r : ℕ) (hx hz : ℕ → ℕ) (errs : List (ℕ × ℕ)) : Bool :=
   let pool := bmSingleErrors n ++ errs
   let tagged := pool.map fun e ↦ (e, bmSynAux n hx hz e.1 e.2 r)
   tagged.all fun ⟨e₁, s₁⟩ ↦
@@ -131,14 +146,16 @@ open QuantumCode _root_.Matrix
     tagged.all fun ⟨e₂, s₂⟩ ↦ s₁ != s₂ || bmInRowSpace r hx hz (e₁.1 ^^^ e₂.1) (e₁.2 ^^^ e₂.2)
 
 /-- Check whether `(x, z)` represents a Pauli operator of weight `≤ 1` on `Fin n`. -/
-@[expose] def bmIsWeightLeOne (n x z : ℕ) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def bmIsWeightLeOne (n x z : ℕ) : Bool :=
   (x == 0 && z == 0) ||
     (List.range n).any fun q ↦
       let m := 1 <<< q
       (x == m && z == 0) || (x == 0 && z == m) || (x == m && z == m)
 
 /-- Check whether `(x, z)` is uncorrectable (weight `> 1` modulo `checkRowSpace`). -/
-@[expose] def bmIsUncorrectable (n r : ℕ) (hx hz : ℕ → ℕ) (x z : ℕ) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def bmIsUncorrectable (n r : ℕ) (hx hz : ℕ → ℕ) (x z : ℕ) : Bool :=
   !bmIsWeightLeOne n x z &&
     (List.range (2 ^ r)).all fun c ↦
       let v := bmRowComboAux hx hz c r
@@ -146,7 +163,8 @@ open QuantumCode _root_.Matrix
 
 /-- Check that no two distinct generators have uncorrectable hook errors with the same syndrome
 whose product lies outside `checkRowSpace`. -/
-@[expose] def bmNoInterGenCollisions (n r : ℕ) (hx hz : ℕ → ℕ)
+@[expose, nolint defsWithUnderscore]
+def bmNoInterGenCollisions (n r : ℕ) (hx hz : ℕ → ℕ)
     (groups : Fin r → List (ℕ × ℕ)) : Bool :=
   (List.finRange r).all fun m ↦
     let u1 := (groups m).filter fun e ↦ bmIsUncorrectable n r hx hz e.1 e.2
@@ -158,6 +176,7 @@ whose product lies outside `checkRowSpace`. -/
           bmInRowSpace r hx hz (e₁.1 ^^^ e₂.1) (e₁.2 ^^^ e₂.2)
 
 /-- Decode an MSB-first binary table syndrome integer `msb` into a `Fin r → ZMod 2` vector. -/
+@[nolint defsWithUnderscore]
 def synVecOfBits (r msb : ℕ) (i : Fin r) : ZMod 2 :=
   if msb.testBit (r - 1 - i.1) then 1 else 0
 
@@ -165,7 +184,8 @@ theorem synVecOfBits_apply (r msb : ℕ) (i : Fin r) :
     synVecOfBits r msb i = if msb.testBit (r - 1 - i.1) then 1 else 0 := by rfl
 
 /-- Verify a list of `(PauliSeq, msbSyndrome)` pairs against `(hx, hz)`. -/
-@[expose] def bmCheckSyndromeTable (n r : ℕ) (hx hz : ℕ → ℕ)
+@[expose, nolint defsWithUnderscore]
+def bmCheckSyndromeTable (n r : ℕ) (hx hz : ℕ → ℕ)
     (rows : List (PauliSeq (Fin n) × ℕ)) : Bool :=
   rows.all fun row ↦
     let p := bmSeqPair row.1
@@ -1128,7 +1148,8 @@ theorem bmCheckLookupFT_seqTwoQubitHooks_of_isTwoQubitGateFT {n r : ℕ}
   exact h1.2 (v₂, bmSynAux n hx hz v₂.1 v₂.2 r) ⟨v₂, hsub v₂ hv₂, rfl⟩
 
 /-- Bitmask syndrome of a single-qubit Pauli label `p` at site `q`. -/
-@[expose] def bmLabelSyn (n r : ℕ) (hx hz : ℕ → ℕ) (q : Fin n) (p : PauliLabel) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def bmLabelSyn (n r : ℕ) (hx hz : ℕ → ℕ) (q : Fin n) (p : PauliLabel) : ℕ :=
   match p with
   | .X => bmSynAux n hx hz (1 <<< q.1) 0 r
   | .Z => bmSynAux n hx hz 0 (1 <<< q.1) r
@@ -1148,7 +1169,8 @@ theorem bmLabelSyn_eq_bmOfVec {n r : ℕ} (HX HZ : Matrix (Fin r) (Fin n) (ZMod 
       bmSynAux_eq_bmOfVec HX HZ (Pi.single q 1) (Pi.single q 1)
 
 /-- Single-Pauli step of the bitmask Algorithm 2 verifier. -/
-@[expose] def bmAlg2TestPauli (n r : ℕ) (hx hz : ℕ → ℕ) (w k : ℕ) (q : Fin n)
+@[expose, nolint defsWithUnderscore]
+def bmAlg2TestPauli (n r : ℕ) (hx hz : ℕ → ℕ) (w k : ℕ) (q : Fin n)
     (pOrig p : PauliLabel) (c : ℕ) (seen : List ℕ) : Option (List ℕ) :=
   if k = w - 2 ∧ p = pOrig then some seen
   else
@@ -1156,7 +1178,8 @@ theorem bmLabelSyn_eq_bmOfVec {n r : ℕ} (HX HZ : Matrix (Fin r) (Fin n) (ZMod 
     if c' == 0 || seen.contains c' then none else some (c' :: seen)
 
 /-- Loop of the bitmask Algorithm 2 verifier over generator prefix steps. -/
-@[expose] def bmAlg2Loop (n r : ℕ) (hx hz : ℕ → ℕ) (seq : PauliSeq (Fin n)) :
+@[expose, nolint defsWithUnderscore]
+def bmAlg2Loop (n r : ℕ) (hx hz : ℕ → ℕ) (seq : PauliSeq (Fin n)) :
     ℕ → ℕ → List ℕ → Option (List ℕ)
   | 0, _, seen => some seen
   | rem + 1, c, seen =>
@@ -1170,7 +1193,8 @@ theorem bmLabelSyn_eq_bmOfVec {n r : ℕ} (HX HZ : Matrix (Fin r) (Fin n) (ZMod 
       bmAlg2Loop n r hx hz seq rem (c ^^^ bmLabelSyn n r hx hz q pOrig) s3
 
 /-- Computational `Nat`-bitmask Algorithm 2 / Supplemental S1 acceptance verifier. -/
-@[expose] def bmAlg2CheckPerm (n r : ℕ) (hx hz : ℕ → ℕ) (seq : PauliSeq (Fin n)) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def bmAlg2CheckPerm (n r : ℕ) (hx hz : ℕ → ℕ) (seq : PauliSeq (Fin n)) : Bool :=
   if 3 ≤ seq.length then
     match seq[0]? with
     | none => false

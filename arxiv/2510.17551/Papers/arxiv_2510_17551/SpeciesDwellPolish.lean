@@ -53,7 +53,7 @@ axioms.
 ## Source correspondence
 
 * `main.tex`: Section 11, lines 2317–2319 (`prop:multi-structure`,
-  lifting Section 5.5 `prop:polish` to the enlarged `(compartment, species)` state).
+  lifting Section 4.5 `prop:polish` to the enlarged `(compartment, species)` state).
 
 ## Formalization notes
 

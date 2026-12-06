@@ -58,7 +58,7 @@ Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_17406
 
@@ -68,7 +68,7 @@ section Definitions
 
 /-- Strict betweenness on the Euclidean plane `ℝ × ℝ`, defined as metric betweenness with respect
 to `BirkhoffGeometry.euclideanPlaneLines` and `BirkhoffGeometry.euclideanPlaneDist`. -/
-noncomputable def euclideanBetween (a b c : ℝ × ℝ) : Prop :=
+@[expose] noncomputable def euclideanBetween (a b c : ℝ × ℝ) : Prop :=
   MetricBetween euclideanPlaneLines euclideanPlaneDist a b c
 
 lemma euclideanBetween_def :
@@ -81,7 +81,7 @@ plane. -/
 
 /-- Segment congruence on the Euclidean plane `ℝ × ℝ`, defined as equality of Euclidean
 distances `BirkhoffGeometry.euclideanPlaneDist`. -/
-noncomputable def euclideanCong (a b c d : ℝ × ℝ) : Prop :=
+@[expose] noncomputable def euclideanCong (a b c d : ℝ × ℝ) : Prop :=
   euclideanPlaneDist a b = euclideanPlaneDist c d
 
 lemma euclideanCong_def :

@@ -10,7 +10,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_00999.HJBVerificationStep
+public import Papers.arxiv_2509_00999.SmoothPasteMoll
+
+import Papers.arxiv_2509_00999.HJBVerificationStep
+import Papers.arxiv_2509_00999.HJBVerification
 
 /-!
 # Stopped Itô–Reflection Bounds for `smoothPasteGlobal` (`arXiv:2509.00999v1`)
@@ -18,7 +21,7 @@ public import Papers.arxiv_2509_00999.HJBVerificationStep
 Telescopes `step_ineq_smoothPasteMoll` over uniform time grids, passes to the mesh limit
 $N \to \infty$, the mollification limit $\varepsilon \to 0^+$, and the finite-horizon limit
 $T \to \infty$ to obtain the two-sided stopped Itô–reflection expectation bounds for
-`smoothPasteGlobal` used in `Lemma \ref{HJB}`
+`smoothPasteGlobal` used in Lemma 1
 (`mainrevisionarxiv.tex`, lines 340–380).
 
 ## Main declarations
@@ -27,7 +30,7 @@ $T \to \infty$ to obtain the two-sided stopped Itô–reflection expectation bou
   expectation bounds for `smoothPasteGlobal` on $\rho \le \tau_D \wedge \tau^+_{\log K + c}$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -92,7 +95,8 @@ theorem integral_stopped_exp_neg_mul_smoothPasteGlobal_bounds {Ω : Type*} {mΩ 
       (ht.trans (hρ_le ω)).trans (min_le_left _ _)
     have ht_U : (t : WithTop ℝ≥0) ≤ τU ω :=
       (ht.trans (hρ_le ω)).trans (min_le_right _ _)
-    have hM_ge_xbar : xbar ≤ M t ω := le_max_left _ _
+    have hM_ge_xbar : xbar ≤ M t ω := by
+      dsimp only [M]; rw [runningMaxLogPrice_apply]; exact le_max_left _ _
     have hX_ge_Mc : M t ω - c ≤ X t ω :=
       le_logPrice_of_le_drawdownTime x xbar r σ c (hcont ω) hB0 hxx hxc ht_dd
     have hX_le_b : X t ω ≤ Real.log K + c := by
@@ -161,6 +165,7 @@ theorem integral_stopped_exp_neg_mul_smoothPasteGlobal_bounds {Ω : Type*} {mΩ 
   have hmod_le_ba : ∀ {ω : Ω}, B 0 ω = 0 → ∀ (T : ℝ≥0) {δ : ℝ}, 0 ≤ δ →
       pathModulus (Xstop · ω) T δ ≤ b₀ - a₀ := by
     intro ω hB0 T δ hδ
+    rw [pathModulus_def]
     refine csSup_le ⟨0, ⟨0, 0, zero_le, zero_le, by simp [hδ], by simp⟩⟩ ?_
     rintro d ⟨s, t, _, _, _, rfl⟩
     have hs := hXstop_ab hB0 s; have ht := hXstop_ab hB0 t

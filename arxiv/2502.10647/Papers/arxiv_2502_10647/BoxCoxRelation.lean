@@ -38,7 +38,7 @@ standard Lean axioms:
    unattainable by `normBoxCox`, contrasted with unique attainment by `powerTransform` for
    `1 < λ` on `MemNonnegDom` (both for `0 < x < 1` with `exp x - 1 < y < -log (1 - x)` and
    for `1 ≤ x` with `exp x - 1 < y`).
-3. **Counterexamples and sharp repairs for Equation (25) (L350–362)**:
+3. **Counterexamples and sharp repairs for Equation (31) (L350–362)**:
    - Left equation (`if λ > 0`): fails at `λ = 1` where `1 - λ = 0`
      (`not_powerTransform_eq_boxCox_at_one`); repaired by separating `λ = 1 ↦ exp x - 1`
      (`powerTransform_eq_boxCoxOfPower`).
@@ -58,9 +58,9 @@ standard Lean axioms:
 
 ## Formalization notes
 
-* `not_powerTransform_eq_boxCox_at_one`: Equation (25) left (`λ > 0`) divides by `1 - λ = 0` at
+* `not_powerTransform_eq_boxCox_at_one`: Equation (31) left (`λ > 0`) divides by `1 - λ = 0` at
   `λ = 1`.
-* `not_boxCoxOfPower_eq_right_at_zero`, `not_boxCoxOfPower_eq_of_Ioo`: Equation (25) right omits
+* `not_boxCoxOfPower_eq_right_at_zero`, `not_boxCoxOfPower_eq_of_Ioo`: Equation (31) right omits
   `λ = 0` and uses `λ < 0` / `λ > 0` instead of `λ < 1` / `λ > 1`.
 * `not_boxCox_exponent_in_Ico_neg_one_zero`: L363 claims `q ∈ [-1, 0)` for all `λ > 1`, whereas
   `1 < λ < 2` yields `q < -1` (and the blowup endpoint is `-b⁻¹ = λ / (λ - 1) > 1`).
@@ -346,6 +346,7 @@ theorem one_sub_exp_neg_lt_normBoxCox {x : ℝ} (hx : 0 < x) (lam : ℝ) :
 
 /-- The open yellow region above `\hat{h}(x, +∞) = exp x - 1` and below `f(x, +∞) = -log(1 - x)`
 (when `x < 1`) in `boxcox_norm.pdf` (L347). -/
+@[nolint defsWithUnderscore]
 def MemYellowRegion (x y : ℝ) : Prop :=
   0 < x ∧ Real.exp x - 1 < y ∧ (x < 1 → y < -Real.log (1 - x))
 
@@ -505,9 +506,9 @@ theorem yellowRegion_attained_of_memYellowRegion {x y : ℝ} (h : MemYellowRegio
   · exact yellowRegion_attained_by_powerTransform h.1 hx1 h.2.1 (h.2.2 hx1)
   · exact yellowRegion_attained_by_powerTransform_of_one_le hx1 h.2.1
 
-/-! ### 3. Counterexamples and Sharp Repairs for Equation (25) (L350–362) -/
+/-! ### 3. Counterexamples and Sharp Repairs for Equation (31) (L350–362) -/
 
-/-- Counterexample to Equation (25) left (`if λ > 0`, L355): at `λ = 1 > 0`, the
+/-- Counterexample to Equation (31) left (`if λ > 0`, L355): at `λ = 1 > 0`, the
 denominator `1 - λ` vanishes, and no real `(a, q)` makes `a * boxCoxOfPower ((1 - 1) / 1 * x) q`
 agree with `powerTransform x 1 = exp x - 1` for `x > 0`. -/
 theorem not_powerTransform_eq_boxCox_at_one :
@@ -518,7 +519,7 @@ theorem not_powerTransform_eq_boxCox_at_one :
   simp only [sub_self, zero_div, zero_mul, boxCoxOfPower_zero_left, mul_zero, powerTransform_one]
   exact ne_of_gt (sub_pos.mpr (Real.one_lt_exp_iff.mpr one_pos))
 
-/-- Sharp repair of Equation (25) left for `l < 0` (L353):
+/-- Sharp repair of Equation (31) left for `l < 0` (L353):
 `f(x, l) = -l * h(-x / l, l + 1)` for all `x : ℝ`. -/
 theorem powerTransform_coe_neg_eq_boxCox {l : ℝ} (hl : l < 0) (x : ℝ) :
     powerTransform x (l : EReal) = -l * boxCoxOfPower (-x / l) (l + 1) := by
@@ -532,12 +533,12 @@ theorem powerTransform_coe_neg_eq_boxCox {l : ℝ} (hl : l < 0) (x : ℝ) :
       Statistics.boxCox_apply, show 1 + -x / l = 1 - x / l by ring]
     field_simp [hl1]
 
-/-- Sharp repair of Equation (25) left for `l = 0` (L354): `f(x, 0) = h(x, 1)` for all `x : ℝ`. -/
+/-- Sharp repair of Equation (31) left for `l = 0` (L354): `f(x, 0) = h(x, 1)` for all `x : ℝ`. -/
 theorem powerTransform_zero_eq_boxCox (x : ℝ) :
     powerTransform x (0 : EReal) = boxCoxOfPower x 1 := by
   simp [Statistics.boxCox_apply]
 
-/-- Sharp repair of Equation (25) left for `0 < l`, `l ≠ 1` (L355):
+/-- Sharp repair of Equation (31) left for `0 < l`, `l ≠ 1` (L355):
 `f(x, l) = (l / (1 - l)) * h((1 - l) / l * x, 1 / (1 - l))` for all `x : ℝ`. -/
 theorem powerTransform_coe_pos_ne_one_eq_boxCox {l : ℝ} (hl0 : 0 < l) (hl1 : l ≠ 1) (x : ℝ) :
     powerTransform x (l : EReal) =
@@ -547,7 +548,7 @@ theorem powerTransform_coe_pos_ne_one_eq_boxCox {l : ℝ} (hl0 : 0 < l) (hl1 : l
     Statistics.boxCox_apply]
   field_simp [h1l]
 
-/-- Unified sharp repair of Equation (25) left (L352–355) separating `λ = 1`. -/
+/-- Unified sharp repair of Equation (31) left (L352–355) separating `λ = 1`. -/
 theorem powerTransform_eq_boxCoxOfPower (l x : ℝ) :
     powerTransform x (l : EReal) =
       if l < 0 then -l * boxCoxOfPower (-x / l) (l + 1)
@@ -560,7 +561,7 @@ theorem powerTransform_eq_boxCoxOfPower (l x : ℝ) :
   · subst h3; simp
   · exact powerTransform_coe_pos_ne_one_eq_boxCox (lt_of_le_of_ne (not_lt.mp h1) (Ne.symm h2)) h3 x
 
-/-- Counterexample to Equation (25) right at `λ = 0` (L358–360): none of the stated
+/-- Counterexample to Equation (31) right at `λ = 0` (L358–360): none of the stated
 case guards (`λ < 0`, `λ = 1`, `λ > 0`) covers `λ = 0`, and the `λ = 1` branch fails at `x = 1`
 (while the `λ > 0` branch divides by `0`). -/
 theorem not_boxCoxOfPower_eq_right_at_zero :
@@ -573,7 +574,7 @@ theorem not_boxCoxOfPower_eq_right_at_zero :
     exact Real.log_lt_log (by norm_num) (Real.exp_one_gt_d9.trans' (by norm_num))
   exact hlog.ne
 
-/-- Counterexample to Equation (25) right on `0 < λ < 1` (L360): the stated `λ > 0`
+/-- Counterexample to Equation (31) right on `0 < λ < 1` (L360): the stated `λ > 0`
 branch fails inside `MemDomain` (witness `x = 1`, `λ = 1/2`). -/
 theorem not_boxCoxOfPower_eq_of_Ioo :
     ∃ x lam : ℝ, 0 < lam ∧ lam < 1 ∧ 0 < 1 + x ∧
@@ -595,7 +596,7 @@ theorem not_boxCoxOfPower_eq_of_Ioo :
       exact Real.log_lt_log (Real.exp_pos 1) (Real.exp_one_lt_d9.trans (by norm_num))
     linarith
 
-/-- Sharp repair of Equation (25) right for `l < 1` (including `l = 0`, L358):
+/-- Sharp repair of Equation (31) right for `l < 1` (including `l = 0`, L358):
 `h(x, l) = (1 / (1 - l)) * f((1 - l) * x, l - 1)` for all `x : ℝ`. -/
 theorem boxCoxOfPower_of_lt_one {l : ℝ} (hl : l < 1) (x : ℝ) :
     boxCoxOfPower x l = (1 / (1 - l)) * powerTransform ((1 - l) * x) ((l - 1 : ℝ) : EReal) := by
@@ -606,15 +607,15 @@ theorem boxCoxOfPower_of_lt_one {l : ℝ} (hl : l < 1) (x : ℝ) :
   · rw [normBoxCox_of_lt_one_ne_zero h0 hl, boxCoxOfPower_of_ne_zero h0, Statistics.boxCox_apply]
     field_simp [h0, h1l]
 
-/-- Sharp repair of Equation (25) right at `l = 0`: `h(x, 0) = f(x, -1)` for all `x : ℝ`. -/
+/-- Sharp repair of Equation (31) right at `l = 0`: `h(x, 0) = f(x, -1)` for all `x : ℝ`. -/
 theorem boxCoxOfPower_zero_eq_powerTransform (x : ℝ) :
     boxCoxOfPower x 0 = powerTransform x (-1 : EReal) := by simp
 
-/-- Sharp repair of Equation (25) right at `l = 1` (L359): `h(x, 1) = f(x, 0)` for all `x : ℝ`. -/
+/-- Sharp repair of Equation (31) right at `l = 1` (L359): `h(x, 1) = f(x, 0)` for all `x : ℝ`. -/
 theorem boxCoxOfPower_one_eq_powerTransform (x : ℝ) :
     boxCoxOfPower x 1 = powerTransform x (0 : EReal) := by simp [Statistics.boxCox_apply]
 
-/-- Sharp repair of Equation (25) right for `1 < l` (L360):
+/-- Sharp repair of Equation (31) right for `1 < l` (L360):
 `h(x, l) = (1 / (l - 1)) * f((l - 1) * x, 1 - 1 / l)` for all `x : ℝ`. -/
 theorem boxCoxOfPower_of_one_lt {l : ℝ} (hl : 1 < l) (x : ℝ) :
     boxCoxOfPower x l =
@@ -640,7 +641,7 @@ theorem boxCoxOfPower_of_lt_zero_eq_gt_one {l : ℝ} (hl : l < 0) (x : ℝ) :
     show 1 / (1 - (1 - 1 / l)) = l by rw [hsub]; field_simp [hl.ne, h1l]; ring]
   field_simp [hl.ne, h1l]
 
-/-- Unified sharp repair of Equation (25) right (L357–361) using `l < 1`, `l = 1`, `1 < l`. -/
+/-- Unified sharp repair of Equation (31) right (L357–361) using `l < 1`, `l = 1`, `1 < l`. -/
 theorem boxCoxOfPower_eq_powerTransform (l x : ℝ) :
     boxCoxOfPower x l =
       if l < 1 then (1 / (1 - l)) * powerTransform ((1 - l) * x) ((l - 1 : ℝ) : EReal)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Sec 1.3 (222-251): `PSym`, `PSymDeg`, `HGen`, `EPlusGen`, `EGen`, `PGen`, `adams
 `evalComp`, `evalType`, `rowEmbed`, `evalBlock_PGen_eq_sum_divisors`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_12723
 
@@ -38,9 +38,9 @@ open Finset MvPowerSeries
 /-! ### Weighted degree, row symmetry, `PSym`, and `PSymDeg` -/
 
 /-- Variable weight on `(ℕ+ × ℕ+)` assigning weighted degree `i` to `x_{i, j}`. -/
-def rowWeight (p : ℕ+ × ℕ+) : ℕ := (p.1 : ℕ)
+@[expose] def rowWeight (p : ℕ+ × ℕ+) : ℕ := (p.1 : ℕ)
 /-- Weighted degree `∑ i j, i * e (i, j)` of a monomial exponent vector `e`. -/
-def monoDeg (e : (ℕ+ × ℕ+) →₀ ℕ) : ℕ := e.sum fun p k ↦ (p.1 : ℕ) * k
+@[expose] def monoDeg (e : (ℕ+ × ℕ+) →₀ ℕ) : ℕ := e.sum fun p k ↦ (p.1 : ℕ) * k
 theorem monoDeg_eq_weight (e : (ℕ+ × ℕ+) →₀ ℕ) :
     monoDeg e = Finsupp.weight rowWeight e := by classical
   simp only [monoDeg, Finsupp.weight_apply, rowWeight]
@@ -62,7 +62,7 @@ theorem monoDeg_of_row {i : ℕ+} {e : (ℕ+ × ℕ+) →₀ ℕ} (hrow : ∀ p 
   rw [monoDeg, Finsupp.sum, Finsupp.degree_apply, mul_sum]
   exact sum_congr rfl fun p hp ↦ by rw [hrow p hp]
 /-- Permutation of `(ℕ+ × ℕ+)` permuting columns in row `i` by `σ` and fixing other rows. -/
-def rowPerm (i : ℕ+) (σ : Equiv.Perm ℕ+) : Equiv.Perm (ℕ+ × ℕ+) where
+@[expose] def rowPerm (i : ℕ+) (σ : Equiv.Perm ℕ+) : Equiv.Perm (ℕ+ × ℕ+) where
   toFun p := if p.1 = i then (p.1, σ p.2) else p
   invFun p := if p.1 = i then (p.1, σ.symm p.2) else p
   left_inv p := by rcases p with ⟨a, _⟩; by_cases h : a = i <;> simp [h]
@@ -99,17 +99,18 @@ theorem rowPerm_support_card_and_le_one (i : ℕ+) (σ : Equiv.Perm ℕ+) (e : (
   simp only [mapDomain_rowPerm_support, Finset.mem_map, Equiv.coe_toEmbedding,
     forall_exists_index, and_imp, forall_apply_eq_imp_iff₂, mapDomain_rowPerm_apply]
 /-- Weighted homogeneity of degree `n` in `MvPowerSeries (ℕ+ × ℕ+) R`. -/
-def IsWeightedHomogeneous {R : Type*} [CommRing R] (n : ℕ)
+@[expose] def IsWeightedHomogeneous {R : Type*} [CommRing R] (n : ℕ)
     (f : MvPowerSeries (ℕ+ × ℕ+) R) : Prop := ∀ ⦃e : (ℕ+ × ℕ+) →₀ ℕ⦄, f.coeff e ≠ 0 → monoDeg e = n
 theorem isWeightedHomogeneous_iff_mvPowerSeries {R : Type*} [CommRing R] (n : ℕ)
     (f : MvPowerSeries (ℕ+ × ℕ+) R) :
     IsWeightedHomogeneous n f ↔ MvPowerSeries.IsWeightedHomogeneous rowWeight f n := by
   simp only [IsWeightedHomogeneous, MvPowerSeries.IsWeightedHomogeneous, monoDeg_eq_weight]
 /-- Bounded weighted degree for a formal power series in `x_{i, j}`. -/
+@[expose]
 def HasBoundedWeightedDegree {R : Type*} [CommRing R] (f : MvPowerSeries (ℕ+ × ℕ+) R) : Prop :=
   ∃ N : ℕ, ∀ e : (ℕ+ × ℕ+) →₀ ℕ, f.coeff e ≠ 0 → monoDeg e ≤ N
 /-- Row symmetry: invariance of coefficients under permuting the column index in each row. -/
-def IsRowSymmetric {R : Type*} [CommRing R] (f : MvPowerSeries (ℕ+ × ℕ+) R) : Prop :=
+@[expose] def IsRowSymmetric {R : Type*} [CommRing R] (f : MvPowerSeries (ℕ+ × ℕ+) R) : Prop :=
   ∀ (i : ℕ+) (σ : Equiv.Perm ℕ+) (e : (ℕ+ × ℕ+) →₀ ℕ),
     f.coeff (Finsupp.mapDomain (rowPerm i σ) e) = f.coeff e
 theorem isRowSymmetric_iff_rename {R : Type*} [CommRing R] (f : MvPowerSeries (ℕ+ × ℕ+) R) :
@@ -123,7 +124,7 @@ theorem isRowSymmetric_iff_rename {R : Type*} [CommRing R] (f : MvPowerSeries (�
   · have h := congrArg (coeff (Finsupp.embDomain (rowPerm i σ).toEmbedding e)) (hf i σ)
     rwa [coeff_embDomain_rename, Finsupp.embDomain_eq_mapDomain, eq_comm] at h
 /-- The graded `R`-algebra `PSym R` of polysymmetric functions over `R`. -/
-def PSym (R : Type*) [CommRing R] : Subalgebra R (MvPowerSeries (ℕ+ × ℕ+) R) where
+@[expose] def PSym (R : Type*) [CommRing R] : Subalgebra R (MvPowerSeries (ℕ+ × ℕ+) R) where
   carrier := {f | HasBoundedWeightedDegree f ∧ IsRowSymmetric f}
   mul_mem' {a b} ha hb := by classical
     rcases ha, hb with ⟨⟨⟨Na, hNa⟩, hsa⟩, ⟨⟨Nb, hNb⟩, hsb⟩⟩
@@ -154,7 +155,7 @@ theorem mem_PSym_iff {R : Type*} [CommRing R] {f : MvPowerSeries (ℕ+ × ℕ+) 
     (h : ∀ e : (ℕ+ × ℕ+) →₀ ℕ, f.1.coeff e = g.1.coeff e) : f = g :=
   Subtype.ext (MvPowerSeries.ext h)
 /-- The `n`-th graded piece `PSym(n)` as an `R`-submodule of `PSym R`. -/
-def PSymDeg (R : Type*) [CommRing R] (n : ℕ) : Submodule R (PSym R) where
+@[expose] def PSymDeg (R : Type*) [CommRing R] (n : ℕ) : Submodule R (PSym R) where
   carrier := {f | IsWeightedHomogeneous n (f : MvPowerSeries (ℕ+ × ℕ+) R)}
   add_mem' {f g} hf hg e he := by
     rw [Subalgebra.coe_add, map_add] at he; by_cases hfe : f.1.coeff e = 0
@@ -165,7 +166,7 @@ def PSymDeg (R : Type*) [CommRing R] (n : ℕ) : Submodule R (PSym R) where
 @[simp] theorem mem_PSymDeg_iff {R : Type*} [CommRing R] {n : ℕ} {f : PSym R} :
     f ∈ PSymDeg R n ↔ IsWeightedHomogeneous n (f : MvPowerSeries (ℕ+ × ℕ+) R) := Iff.rfl
 /-- Construct a homogeneous polysymmetric function of degree `n`. -/
-def mkHomogPSym {R : Type*} [CommRing R] (n : ℕ) (c : ((ℕ+ × ℕ+) →₀ ℕ) → R)
+@[expose] def mkHomogPSym {R : Type*} [CommRing R] (n : ℕ) (c : ((ℕ+ × ℕ+) →₀ ℕ) → R)
     (hdeg : ∀ e, c e ≠ 0 → monoDeg e = n) (hsym : ∀ (i : ℕ+) (σ : Equiv.Perm ℕ+)
       (e : (ℕ+ × ℕ+) →₀ ℕ), c (Finsupp.mapDomain (rowPerm i σ) e) = c e) : PSym R :=
   ⟨c, mem_PSym_iff.mpr ⟨⟨n, fun e he ↦ (hdeg e he).le⟩, hsym⟩⟩
@@ -194,7 +195,7 @@ theorem prod_mem_PSymDeg {ι : Type*} (s : Finset ι) (f : ι → PSym R) (deg :
     rw [prod_insert ha, sum_insert ha]
     exact mul_mem_PSymDeg (hf a (mem_insert_self a s)) (ih fun i hi ↦ hf i (mem_insert_of_mem hi))
 /-- Projection of a polysymmetric function onto its degree-`n` homogeneous component. -/
-def homPart (n : ℕ) : PSym R →ₗ[R] PSymDeg R n where
+@[expose] def homPart (n : ℕ) : PSym R →ₗ[R] PSymDeg R n where
   toFun f := ⟨mkHomogPSym n (fun e ↦ if monoDeg e = n then f.1.coeff e else 0)
       (fun _ he ↦ by_contra fun hm ↦ he (ite_eq_right hm)) (fun i σ e ↦ by
         simp only [monoDeg_mapDomain_rowPerm]; split_ifs
@@ -232,22 +233,22 @@ end HomogProps
 /-! ### Plethystic generator families `H_d`, `E^+_d`, `E_d`, `P_d` -/
 
 /-- The complete homogeneous polysymmetric generator `H_d` (`H_0 = 1`). -/
-def HGen (R : Type*) [CommRing R] (d : ℕ) : PSym R :=
+@[expose] def HGen (R : Type*) [CommRing R] (d : ℕ) : PSym R :=
   mkHomogPSym d (fun e ↦ if monoDeg e = d then 1 else 0)
     (fun _ he ↦ by_contra fun hm ↦ he (ite_eq_right hm)) (fun _ _ _ ↦ by simp)
 /-- The unsigned elementary polysymmetric generator `E^+_d` (`E^+_0 = 1`). -/
-def EPlusGen (R : Type*) [CommRing R] (d : ℕ) : PSym R :=
+@[expose] def EPlusGen (R : Type*) [CommRing R] (d : ℕ) : PSym R :=
   mkHomogPSym d (fun e ↦ if monoDeg e = d ∧ ∀ p ∈ e.support, e p ≤ 1 then 1 else 0)
     (fun _ he ↦ by_contra fun hm ↦ he (ite_eq_right fun h ↦ hm h.1)) fun i σ e ↦ by
       simp only [monoDeg_mapDomain_rowPerm, (rowPerm_support_card_and_le_one i σ e).2]
 /-- The signed elementary polysymmetric generator `E_d` (`E_0 = 1`). -/
-def EGen (R : Type*) [CommRing R] (d : ℕ) : PSym R := mkHomogPSym d
+@[expose] def EGen (R : Type*) [CommRing R] (d : ℕ) : PSym R := mkHomogPSym d
   (fun e ↦ if monoDeg e = d ∧ ∀ p ∈ e.support, e p ≤ 1 then (-1 : R) ^ e.support.card else 0)
   (fun _ he ↦ by_contra fun hm ↦ he (ite_eq_right fun h ↦ hm h.1)) fun i σ e ↦ by
     have hc := rowPerm_support_card_and_le_one i σ e
     simp only [monoDeg_mapDomain_rowPerm, hc.1, hc.2]
 /-- The power-sum polysymmetric generator `P_d = ∑_{k∣d} ∑_{j≥1} k x_{k,j}^{d/k}` (`P_0 = 1`). -/
-def PGen (R : Type*) [CommRing R] (d : ℕ) : PSym R :=
+@[expose] def PGen (R : Type*) [CommRing R] (d : ℕ) : PSym R :=
   mkHomogPSym d (fun e ↦ if d = 0 then (if e = 0 then 1 else 0)
       else if monoDeg e = d ∧ e.support.card = 1 then e.sum fun p _ ↦ (p.1 : R) else 0)
     (fun e he ↦ by
@@ -319,7 +320,7 @@ theorem expand_mem_PSym (r : ℕ+) {f : MvPowerSeries (ℕ+ × ℕ+) R} (hf : f 
       rw [coeff_expand_of_not_dvd _ r.ne_zero f (by rwa [mapDomain_rowPerm_apply]),
         coeff_expand_of_not_dvd _ r.ne_zero f hp]
 /-- The `r`-th Adams endomorphism `f(x_{**}) ↦ f(x_{**}^r)` on `PSym R`. -/
-noncomputable def adamsHom (r : ℕ+) : PSym R →ₐ[R] PSym R where
+@[expose] noncomputable def adamsHom (r : ℕ+) : PSym R →ₐ[R] PSym R where
   toFun f := ⟨expand (r : ℕ) r.ne_zero f.1, expand_mem_PSym r f.2⟩
   map_one' := Subtype.ext (map_one _); map_mul' _ _ := Subtype.ext (map_mul _ _ _)
   map_zero' := Subtype.ext (map_zero _); map_add' _ _ := Subtype.ext (map_add _ _ _)
@@ -335,17 +336,17 @@ theorem adamsHom_PSymDeg (r : ℕ+) {d : ℕ} {f : PSym R} (hf : f ∈ PSymDeg R
   rw [← hm, show (adamsHom r f).1 = expand (r : ℕ) r.ne_zero f.1 from rfl, coeff_expand_smul] at he
   rw [← hm, monoDeg_smul, hf he, mul_comm]
 /-- Evaluation `F_{d^r} = adamsHom r (F d)` of `F : ℕ → PSym R` on `b = d^r`. -/
-noncomputable def evalBlock (F : ℕ → PSym R) (b : PolyBlock) : PSym R :=
+@[expose] noncomputable def evalBlock (F : ℕ → PSym R) (b : PolyBlock) : PSym R :=
   adamsHom b.mult (F b.deg)
 theorem evalBlock_def (F : ℕ → PSym R) (b : PolyBlock) :
     evalBlock F b = adamsHom b.mult (F b.deg) := rfl
 /-- Evaluation `F_δ = ∏_{b ∈ δ} F_b` on a polycomposition `δ`. -/
-noncomputable def evalComp (F : ℕ → PSym R) {n : ℕ} (δ : PolyComp n) : PSym R :=
+@[expose] noncomputable def evalComp (F : ℕ → PSym R) {n : ℕ} (δ : PolyComp n) : PSym R :=
   (δ.blocks.map (evalBlock F)).prod
 theorem evalComp_def (F : ℕ → PSym R) {n : ℕ} (δ : PolyComp n) :
     evalComp F δ = (δ.blocks.map (evalBlock F)).prod := rfl
 /-- Evaluation `F_τ = F_{τ.toPolyComp}` on a type `τ`. -/
-noncomputable def evalType (F : ℕ → PSym R) {n : ℕ} (τ : PolyType n) : PSym R :=
+@[expose] noncomputable def evalType (F : ℕ → PSym R) {n : ℕ} (τ : PolyType n) : PSym R :=
   evalComp F τ.toPolyComp
 theorem evalType_def (F : ℕ → PSym R) {n : ℕ} (τ : PolyType n) :
     evalType F τ = evalComp F τ.toPolyComp := rfl
@@ -391,19 +392,19 @@ end AdamsEval
 /-! ### Row embeddings `Λ_R →ₐ[R] PSym R` and power-sum divisor relations -/
 
 /-- Embedding `Fin N ↪ ℕ+ × ℕ+` into row `i` via `k ↦ (i, k + 1)`. -/
-def rowFinEmb (i : ℕ+) (N : ℕ) : Fin N ↪ ℕ+ × ℕ+ where
+@[expose] def rowFinEmb (i : ℕ+) (N : ℕ) : Fin N ↪ ℕ+ × ℕ+ where
   toFun k := (i, ⟨k.1 + 1, Nat.succ_pos _⟩)
   inj' _ _ h := Fin.ext (Nat.succ.inj (congrArg (fun p : ℕ+ × ℕ+ ↦ (p.2 : ℕ)) h))
 @[simp] theorem rowFinEmb_apply (i : ℕ+) (N : ℕ) (k : Fin N) :
     rowFinEmb i N k = (i, ⟨k.1 + 1, Nat.succ_pos _⟩) := rfl
 /-- Maximum column index appearing in the support of `e : (ℕ+ × ℕ+) →₀ ℕ`. -/
-def colSup (e : (ℕ+ × ℕ+) →₀ ℕ) : ℕ := e.support.sup fun p ↦ (p.2 : ℕ)
+@[expose] def colSup (e : (ℕ+ × ℕ+) →₀ ℕ) : ℕ := e.support.sup fun p ↦ (p.2 : ℕ)
 theorem le_colSup_of_mem {e : (ℕ+ × ℕ+) →₀ ℕ} {p : ℕ+ × ℕ+} (hp : p ∈ e.support) :
     (p.2 : ℕ) ≤ colSup e := Finset.le_sup (f := fun q : ℕ+ × ℕ+ ↦ (q.2 : ℕ)) hp
 theorem colSup_mono {e₁ e₂ : (ℕ+ × ℕ+) →₀ ℕ} (h : e₁ ≤ e₂) :
     colSup e₁ ≤ colSup e₂ := Finset.sup_mono (Finsupp.support_mono h)
 /-- Restricting an exponent vector `e` to the first `N` columns of row `i`. -/
-noncomputable def rowComap (i : ℕ+) (N : ℕ) (e : (ℕ+ × ℕ+) →₀ ℕ) : Fin N →₀ ℕ :=
+@[expose] noncomputable def rowComap (i : ℕ+) (N : ℕ) (e : (ℕ+ × ℕ+) →₀ ℕ) : Fin N →₀ ℕ :=
   e.comapDomain (rowFinEmb i N) (rowFinEmb i N).injective.injOn
 @[simp] theorem rowComap_apply (i : ℕ+) (N : ℕ) (e : (ℕ+ × ℕ+) →₀ ℕ) (k : Fin N) :
     rowComap i N e k = e (rowFinEmb i N k) := rfl
@@ -471,7 +472,7 @@ theorem multiset_rowComap_eq {i : ℕ+} {N : ℕ} {e : (ℕ+ × ℕ+) →₀ ℕ
   exact Multiset.map_congr rfl fun _ _ ↦ (Finsupp.embDomain_apply_self _ _ _).symm
 
 /-- Underlying power series of `rowEmbed i (DirectSum.of _ m f)`. -/
-noncomputable def rowEmbedDegSeries (R : Type*) [CommRing R] (i : ℕ+) (m : ℕ)
+@[expose] noncomputable def rowEmbedDegSeries (R : Type*) [CommRing R] (i : ℕ+) (m : ℕ)
     (f : TauCeti.stableSymmetricSubmodule R m) : MvPowerSeries (ℕ+ × ℕ+) R :=
   fun e ↦ if ∀ p ∈ e.support, p.1 = i then
     (TauCeti.stableSymmetricProj R m (colSup e) f : MvPolynomial (Fin (colSup e)) R).coeff
@@ -517,7 +518,7 @@ theorem rowEmbedDegSeries_mem_PSym {R : Type*} [CommRing R] (i : ℕ+) (m : ℕ)
   · rw [rowEmbedDegSeries, ite_eq_right (fun h ↦ hrow (hiff.mp h)),
       rowEmbedDegSeries, ite_eq_right hrow]
 /-- Linear map `TauCeti.stableSymmetricSubmodule R m →ₗ[R] PSym R` embedding into row `i`. -/
-noncomputable def rowEmbedDeg (R : Type*) [CommRing R] (i : ℕ+) (m : ℕ) :
+@[expose] noncomputable def rowEmbedDeg (R : Type*) [CommRing R] (i : ℕ+) (m : ℕ) :
     TauCeti.stableSymmetricSubmodule R m →ₗ[R] PSym R where
   toFun f := ⟨rowEmbedDegSeries R i m f, rowEmbedDegSeries_mem_PSym i m f⟩
   map_add' f g := PSym.ext fun e ↦ by
@@ -584,7 +585,7 @@ theorem rowEmbedDeg_gMul {R : Type*} [CommRing R] (i : ℕ+) {m₁ m₂ : ℕ}
     · exact mul_eq_zero_of_right _ (hz f₂ fun h2 ↦ he (by simp [h1, h2]))
     · exact mul_eq_zero_of_left (hz f₁ h1) _
 /-- Embedding `TauCeti.SymmetricFunction R →ₐ[R] PSym R` into row `i` (`x_{i, *}`). -/
-noncomputable def rowEmbed (R : Type*) [CommRing R] (i : ℕ+) :
+@[expose] noncomputable def rowEmbed (R : Type*) [CommRing R] (i : ℕ+) :
     TauCeti.SymmetricFunction R →ₐ[R] PSym R :=
   DirectSum.toAlgebra R _ (rowEmbedDeg R i) (rowEmbedDeg_gOne i)
     fun {_ _} f₁ f₂ ↦ rowEmbedDeg_gMul i f₁ f₂

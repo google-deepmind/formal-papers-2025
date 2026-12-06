@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Function.AEEqOfLIntegral
 /-!
 # Permutation-Based E-Variables and Sufficiency of Order Statistics
 
-This module formalizes Section 3.3 (`sec:permutation`, `main.tex:439-454`) of `arXiv:2512.16759`
+This module formalizes Section 3.3 (`sec:permutation`, `main.tex:226-236`) of `arXiv:2512.16759v2`
 under standard Lean axioms:
 
 - **Order statistics and permutation averaging**: `orderStatisticsMap`, `permAverage`, their
@@ -71,8 +71,8 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2512.16759`), Section 3.3
-(`main.tex:439-454`).
+From `main.tex` (`arXiv:2512.16759v2`), Section 3.3
+(`main.tex:226-236`).
 
 ## Formalization Notes
 
@@ -90,7 +90,8 @@ namespace Papers.arxiv_2512_16759
 
 section OrderStatsAndPermAverage
 
-/-- Order statistics map `x ↦ (x_{(1)}, …, x_{(n)})` on `Fin n → α` (`main.tex:440`). -/
+/-- Order statistics map `x ↦ (x_{(1)}, …, x_{(n)})` on `Fin n → α` (`main.tex:230`). -/
+@[nolint defsWithUnderscore]
 noncomputable def orderStatisticsMap (n : ℕ) (α : Type*) [LinearOrder α]
     (x : Fin n → α) : Fin n → α :=
   fun k ↦ TauCeti.orderStatistic k x
@@ -122,7 +123,8 @@ lemma orderStatisticsMap_eq_comp_sort {n : ℕ} {α : Type*} [LinearOrder α] (x
   ext k; simp [TauCeti.orderStatistic_def]
 
 /-- Permutation average `(1 / n!) ∑_π E(x ∘ π)` of a `[0, ∞]`-valued statistic `E` over all
-coordinate permutations `π : Equiv.Perm (Fin n)` (`main.tex:442, 446`). -/
+coordinate permutations `π : Equiv.Perm (Fin n)` (`main.tex:230`). -/
+@[nolint defsWithUnderscore]
 noncomputable def permAverage {n : ℕ} {α : Type*} (E : (Fin n → α) → ℝ≥0∞)
     (x : Fin n → α) : ℝ≥0∞ :=
   ((Nat.factorial n : ℝ≥0∞)⁻¹) * ∑ π : Equiv.Perm (Fin n), E (x ∘ π)
@@ -277,7 +279,7 @@ private lemma nonnegCondExp_permInvariant_eq_permAverage {n : ℕ} {α : Type*} 
 
 /-- Under any finite permutation-invariant law `P` on `Fin n → α`, the conditional expectation of
 a measurable `E : (Fin n → α) → ℝ≥0∞` given the order statistics `orderStatisticsMap n α`
-agrees `P`-a.s. with the permutation average `permAverage E` (`main.tex:440-443`). -/
+agrees `P`-a.s. with the permutation average `permAverage E` (`main.tex:230`). -/
 theorem nonnegCondExp_orderStatistics_eq_permAverage {n : ℕ} {α : Type*} [LinearOrder α]
     [MeasurableSpace α] [MeasurableInf₂ α] [MeasurableSup₂ α] {P : Measure (Fin n → α)}
     [IsFiniteMeasure P] (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin n))) P)
@@ -295,8 +297,7 @@ theorem nonnegCondExp_orderStatistics_eq_permAverage {n : ℕ} {α : Type*} [Lin
   simp only [Set.mem_preimage, orderStatisticsMap_comp_perm]
 
 /-- For any family `{P_θ}_{θ ∈ A}` of finite permutation-invariant laws on `Fin n → α`, the
-order statistics map `orderStatisticsMap n α` is a sufficient statistic for `A`
-(`main.tex:440`). -/
+order statistics map `orderStatisticsMap n α` is a sufficient statistic for `A` (`main.tex:230`). -/
 theorem isSufficientStatistic_orderStatistics {Θ : Type*} {n : ℕ} {α : Type*}
     [LinearOrder α] [MeasurableSpace α] [MeasurableInf₂ α] [MeasurableSup₂ α]
     {P : Θ → Measure (Fin n → α)} {A : Set Θ} (hfin : ∀ θ ∈ A, IsFiniteMeasure (P θ))
@@ -311,7 +312,7 @@ theorem isSufficientStatistic_orderStatistics {Θ : Type*} {n : ℕ} {α : Type*
   exact ae_iff.mp (nonnegCondExp_orderStatistics_eq_permAverage (hP θ hθ) hE)
 
 /-- Sufficiency of order statistics for an i.i.d. product family `{μ_θ^{\otimes n}}_{θ ∈ A}`
-(`main.tex:440`). -/
+(`main.tex:230`). -/
 theorem isSufficientStatistic_orderStatistics_pi {Θ : Type*} {n : ℕ} {α : Type*}
     [LinearOrder α] [MeasurableSpace α] [MeasurableInf₂ α] [MeasurableSup₂ α]
     {μ : Θ → Measure α} {A : Set Θ} (hfin : ∀ θ ∈ A, IsFiniteMeasure (μ θ)) :
@@ -323,7 +324,7 @@ theorem isSufficientStatistic_orderStatistics_pi {Θ : Type*} {n : ℕ} {α : Ty
     exact isGroupInvariantLaw_domMulAct_pi (μ θ)
 
 /-- Sufficiency of order statistics for a family of `n`-exchangeable prefix laws
-(`main.tex:440`). -/
+(`main.tex:228-230`). -/
 theorem isSufficientStatistic_orderStatistics_prefixLaw {Θ Ω : Type*} {n : ℕ} {α : Type*}
     [MeasurableSpace Ω] [LinearOrder α] [MeasurableSpace α] [MeasurableInf₂ α]
     [MeasurableSup₂ α] {P : Θ → Measure Ω} {X : ℕ → Ω → α} {A : Set Θ}
@@ -348,7 +349,7 @@ end OrderStatisticsSufficiency
 section PermutationRaoBlackwell
 
 /-- Averaging a null e-variable over all coordinate permutations preserves null validity under
-permutation-invariant null laws (`main.tex:444-448`). -/
+permutation-invariant null laws (`main.tex:230`). -/
 theorem isNullEVariable_permAverage {Θ : Type*} {n : ℕ} {α : Type*} [MeasurableSpace α]
     {P : Θ → Measure (Fin n → α)} {Θ₀ : Set Θ}
     (hP : ∀ θ ∈ Θ₀, IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin n))) (P θ))
@@ -363,7 +364,7 @@ theorem isNullEVariable_permAverage {Θ : Type*} {n : ℕ} {α : Type*} [Measura
   exact hEθ.lintegral_le_one
 
 /-- Under a finite permutation-invariant law `P`, `E_P[f(permAverage E)]` inherits well-definedness
-from `E_P[f(E)]` via finite `n!`-averaging (`main.tex:444-448`). -/
+from `E_P[f(E)]` via finite `n!`-averaging (`main.tex:230`). -/
 lemma hasWellDefinedExpectation_extendConcaveUtility_permAverage {n : ℕ} {α : Type*}
     [MeasurableSpace α] {P : Measure (Fin n → α)} [IsFiniteMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin n))) P) {E : (Fin n → α) → ℝ≥0∞}
@@ -464,7 +465,7 @@ lemma hasWellDefinedExpectation_extendConcaveUtility_permAverage {n : ℕ} {α :
     exact (lintegral_mono_ae hneg_perm_le).trans_lt (hV_int.symm ▸ hneg)
 
 /-- Rao-Blackwell concave utility improvement for permutation averaging: under any finite
-permutation-invariant law `P`, `E_P[f(E)] ≤ E_P[f(permAverage E)]` (`main.tex:444-448`). -/
+permutation-invariant law `P`, `E_P[f(E)] ≤ E_P[f(permAverage E)]` (`main.tex:230-232`). -/
 theorem erealExpectation_extendConcaveUtility_le_permAverage {n : ℕ} {α : Type*}
     [MeasurableSpace α] {P : Measure (Fin n → α)} [IsFiniteMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin n))) P) {E : (Fin n → α) → ℝ≥0∞}
@@ -486,7 +487,7 @@ theorem erealExpectation_extendConcaveUtility_le_permAverage {n : ℕ} {α : Typ
   exact hj.trans_eq (erealExpectation_congr_ae hce_eq)
 
 /-- Under any permutation-invariant probability measure `P`, the ratio `E / permAverage E` has
-`P`-expectation at most `1` (`main.tex:444-448`). -/
+`P`-expectation at most `1` (`main.tex:230`). -/
 theorem lintegral_eRatio_permAverage_le_one {n : ℕ} {α : Type*} [MeasurableSpace α]
     {P : Measure (Fin n → α)} [IsProbabilityMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin n))) P) {E : (Fin n → α) → ℝ≥0∞}
@@ -502,7 +503,7 @@ theorem lintegral_eRatio_permAverage_le_one {n : ℕ} {α : Type*} [MeasurableSp
 
 /-- Log-utility Rao-Blackwell improvement for permutation averaging: under any
 permutation-invariant probability measure `P`, `E_P[log(E / permAverage E)]` is well-defined and
-at most `0` (`main.tex:444-448`). -/
+at most `0` (`main.tex:230-232`). -/
 theorem erealExpectation_extendLogUtility_eRatio_permAverage_le_zero {n : ℕ} {α : Type*}
     [MeasurableSpace α] {P : Measure (Fin n → α)} [IsProbabilityMeasure P]
     (hP : IsGroupInvariantLaw (DomMulAct (Equiv.Perm (Fin n))) P) {E : (Fin n → α) → ℝ≥0∞}
@@ -527,7 +528,7 @@ end PermutationRaoBlackwell
 section GROPermutationInvariance
 
 /-- If `E` is invariant under all coordinate permutations, then its permutation average coincides
-with `E` (`main.tex:450`). -/
+with `E` (`main.tex:234`). -/
 theorem permAverage_eq_self_of_permInvariant {n : ℕ} {α : Type*} (E : (Fin n → α) → ℝ≥0∞)
     (hE : ∀ (π : Equiv.Perm (Fin n)) (x : Fin n → α), E (x ∘ π) = E x) :
     permAverage E = E := by
@@ -555,7 +556,7 @@ lemma lintegral_erealPosPart_lt_top_of_erealExpectation_lt_top {Ω : Type*} [Mea
     exact hlt.ne htop_exp
 
 /-- If some `Q ∈ effectiveNull P Θ₀` has `klDiv (P θ) Q < ⊤`, then every null e-variable `E`
-for `Θ₀` satisfies `∫⁻ ω, erealPosPart (extendLogUtility (E ω)) ∂P θ < ⊤` (`main.tex:202-205`). -/
+for `Θ₀` satisfies `∫⁻ ω, erealPosPart (extendLogUtility (E ω)) ∂P θ < ⊤` (`main.tex:137-140`). -/
 lemma lintegral_erealPosPart_extendLogUtility_lt_top_of_effectiveNull {Θ Ω : Type*}
     [MeasurableSpace Ω] {P : Θ → Measure Ω} {Θ₀ : Set Θ} {Q : Measure Ω}
     (hQ : Q ∈ effectiveNull P Θ₀) (hprob : ∀ θ₀ ∈ Θ₀, IsProbabilityMeasure (P θ₀))
@@ -756,7 +757,7 @@ private lemma ae_eq_of_erealExpectation_extendLogUtility_ge_of_eRatio {Ω : Type
   rw [← ENNReal.ofReal_toReal hEt.ne, ← ENNReal.ofReal_toReal hGt.ne, hr_one]
 
 /-- Essential uniqueness of finite-growth GRO e-variables: if `E₁` and `E₂` are both GRO for
-`Θ₀` against `θ₁` with `∫⁻ (log E₁)⁺ ∂P θ₁ < ∞`, then `E₁ = E₂` `P θ₁`-a.s. (`main.tex:450`). -/
+`Θ₀` against `θ₁` with `∫⁻ (log E₁)⁺ ∂P θ₁ < ∞`, then `E₁ = E₂` `P θ₁`-a.s. (`main.tex:234`). -/
 theorem ae_eq_of_isGROEVariable {Θ Ω : Type*} [MeasurableSpace Ω] {P : Θ → Measure Ω}
     {Θ₀ : Set Θ} {θ₁ : Θ} (hprob : ∀ θ ∈ Θ₀ ∪ {θ₁}, IsProbabilityMeasure (P θ))
     {E₁ E₂ : Ω → ℝ≥0∞} (hE₁ : IsGROEVariable P Θ₀ θ₁ E₁)
@@ -884,7 +885,7 @@ theorem ae_eq_of_isGROEVariable {Θ Ω : Type*} [MeasurableSpace Ω] {P : Θ →
 
 /-- Under a permutation-invariant model `{P_θ}_{θ ∈ Θ₀ ∪ {θ₁}}`, any finite-growth GRO
 e-variable `Estar` for `Θ₀` against `θ₁` agrees `P θ₁`-a.s. with its permutation average
-`permAverage Estar` (`main.tex:450`). -/
+`permAverage Estar` (`main.tex:234`). -/
 theorem ae_eq_permAverage_of_isGROEVariable {Θ : Type*} {n : ℕ} {α : Type*} [MeasurableSpace α]
     {P : Θ → Measure (Fin n → α)} {Θ₀ : Set Θ} {θ₁ : Θ}
     (hprob : ∀ θ ∈ Θ₀ ∪ {θ₁}, IsProbabilityMeasure (P θ))
@@ -918,7 +919,7 @@ theorem ae_eq_permAverage_of_isGROEVariable {Θ : Type*} {n : ℕ} {α : Type*} 
 
 /-- Under a permutation-invariant model `{P_θ}_{θ ∈ Θ₀ ∪ {θ₁}}`, any finite-growth GRO
 e-variable `Estar` is essentially permutation-invariant under `P θ₁`: for every
-`π : Equiv.Perm (Fin n)`, `(fun x ↦ Estar (x ∘ π)) =ᵐ[P θ₁] Estar` (`main.tex:450`). -/
+`π : Equiv.Perm (Fin n)`, `(fun x ↦ Estar (x ∘ π)) =ᵐ[P θ₁] Estar` (`main.tex:234`). -/
 theorem ae_comp_perm_eq_of_isGROEVariable {Θ : Type*} {n : ℕ} {α : Type*} [MeasurableSpace α]
     {P : Θ → Measure (Fin n → α)} {Θ₀ : Set Θ} {θ₁ : Θ}
     (hprob : ∀ θ ∈ Θ₀ ∪ {θ₁}, IsProbabilityMeasure (P θ))
@@ -942,7 +943,7 @@ theorem ae_comp_perm_eq_of_isGROEVariable {Θ : Type*} {n : ℕ} {α : Type*} [M
   rw [hx1, permAverage_comp_perm, ← hx2]
 
 /-- Combined essential permutation invariance of a finite-growth GRO e-variable under a
-permutation-invariant model (`main.tex:450`): `Estar` coincides `P θ₁`-a.s. with
+permutation-invariant model (`main.tex:234`): `Estar` coincides `P θ₁`-a.s. with
 `permAverage Estar` and satisfies `(fun x ↦ Estar (x ∘ π)) =ᵐ[P θ₁] Estar` for all
 permutations `π`. -/
 theorem permInvariant_of_isGROEVariable {Θ : Type*} {n : ℕ} {α : Type*} [MeasurableSpace α]
@@ -957,7 +958,7 @@ theorem permInvariant_of_isGROEVariable {Θ : Type*} {n : ℕ} {α : Type*} [Mea
     ae_comp_perm_eq_of_isGROEVariable hprob hP hGRO hpos⟩
 
 /-- Essential permutation invariance of a GRO e-variable whenever some effective null measure `Q`
-satisfies `klDiv (P θ₁) Q < ⊤` (`main.tex:450`, `lem:log-utility-defined`). -/
+satisfies `klDiv (P θ₁) Q < ⊤` (`main.tex:137-140, 234`, `lem:log-utility-defined`). -/
 theorem permInvariant_of_isGROEVariable_of_klDiv_lt_top {Θ : Type*} {n : ℕ} {α : Type*}
     [MeasurableSpace α] {P : Θ → Measure (Fin n → α)} {Θ₀ : Set Θ} {θ₁ : Θ}
     {Q : Measure (Fin n → α)} (hQ : Q ∈ effectiveNull P Θ₀)
@@ -973,7 +974,7 @@ theorem permInvariant_of_isGROEVariable_of_klDiv_lt_top {Θ : Type*} {n : ℕ} {
   exact permInvariant_of_isGROEVariable hprob hP hGRO hpos
 
 /-- Essential permutation invariance of a finite-growth GRO e-variable for an i.i.d. product
-model `{μ_θ^{\otimes n}}_{θ ∈ Θ₀ ∪ {θ₁}}` (`main.tex:450`). -/
+model `{μ_θ^{\otimes n}}_{θ ∈ Θ₀ ∪ {θ₁}}` (`main.tex:234`). -/
 theorem permInvariant_of_isGROEVariable_pi {Θ : Type*} {n : ℕ} {α : Type*} [MeasurableSpace α]
     {μ : Θ → Measure α} {Θ₀ : Set Θ} {θ₁ : Θ}
     (hprob : ∀ θ ∈ Θ₀ ∪ {θ₁}, IsProbabilityMeasure (μ θ))

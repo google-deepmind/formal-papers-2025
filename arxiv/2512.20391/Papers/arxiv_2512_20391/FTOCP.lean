@@ -68,36 +68,35 @@ proved under standard Lean axioms:
 ## Source correspondence
 
 In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
-- `\label{Sec:CMCSetup}`, `\label{Equ:OneStepState}`: `nominalPredState`,
-  `nominalPredState_eq_pow_add_sum`, `continuous_nominalPredState`.
-- `\label{Equ:ChangeContHorizon}`,
-  `\label{Equ:ChangeContHorizonProof2}`: `norm_sub_le_norm_vel_step_and_le_add`,
-  `contingencyHorizon_step_mem`, `contingencyHorizon_step_cases`,
-  `contingencyHorizon_step_le_maxContingencyHorizon`, `change_of_contingencyHorizon`.
-- `\label{Equ:ContingencyInputs}`,
-  `\label{Equ:OptimalCtgPredictions2}`: `ftocpCtgInput`, `ftocpCtgRollout`, `ftocpCtgState`,
-  `ftocpCtgState_eq_pow_add_sum`, `ftocpCtgState_eq_of_succ_le`,
-  `ftocpCtgState_succ_eq_contingencyStepTraj`.
-- `\label{Sec:SetupFTOCP}`,
-  `\label{Equ:OptimalNomPredictions}`: `cmcStateConstraintSet`, `IsFeasibleTruncatedFTOCP`,
-  `IsFeasibleFTOCP`, `IsConfirmedHorizon`, `norm_ftocpCtgInput_le_of_isConfirmedHorizon`,
-  `convex_setOf_isFeasibleFTOCP`, `ftocpObjective`, `ftocpAugmentedObjective`,
-  `convexOn_ftocpObjective`, `convexOn_ftocpAugmentedObjective`, `continuous_ftocpFirstInput`,
-  `continuous_ftocpCtgInput`, `continuous_ftocpCtgState`, `continuous_ftocpObjective`,
-  `continuous_ftocpAugmentedObjective`, `isCompact_setOf_isFeasibleFTOCP`,
-  `exists_isMinOn_isFeasibleFTOCP`, `exists_isMinOn_ftocpAugmentedObjective`.
+- Section V (`MultiAgentMPC_vf.tex:439-475`) and Eq. (19) (`MultiAgentMPC_vf.tex:468-473`):
+  `nominalPredState`, `nominalPredState_eq_pow_add_sum`, `continuous_nominalPredState`.
+- Proposition 8 (`MultiAgentMPC_vf.tex:501-512`) and Eq. (23) (`MultiAgentMPC_vf.tex:532-534`):
+  `norm_sub_le_norm_vel_step_and_le_add`, `contingencyHorizon_step_mem`,
+  `contingencyHorizon_step_cases`, `contingencyHorizon_step_le_maxContingencyHorizon`,
+  `change_of_contingencyHorizon`.
+- Eq. (20) (`MultiAgentMPC_vf.tex:477-483`) and Eq. (29c) (`MultiAgentMPC_vf.tex:625`):
+  `ftocpCtgInput`, `ftocpCtgRollout`, `ftocpCtgState`, `ftocpCtgState_eq_pow_add_sum`,
+  `ftocpCtgState_eq_of_succ_le`, `ftocpCtgState_succ_eq_contingencyStepTraj`.
+- Section V-C (`MultiAgentMPC_vf.tex:556-630`) and Eq. (28) (`MultiAgentMPC_vf.tex:608-613`):
+  `cmcStateConstraintSet`, `IsFeasibleTruncatedFTOCP`, `IsFeasibleFTOCP`, `IsConfirmedHorizon`,
+  `norm_ftocpCtgInput_le_of_isConfirmedHorizon`, `convex_setOf_isFeasibleFTOCP`, `ftocpObjective`,
+  `ftocpAugmentedObjective`, `convexOn_ftocpObjective`, `convexOn_ftocpAugmentedObjective`,
+  `continuous_ftocpFirstInput`, `continuous_ftocpCtgInput`, `continuous_ftocpCtgState`,
+  `continuous_ftocpObjective`, `continuous_ftocpAugmentedObjective`,
+  `isCompact_setOf_isFeasibleFTOCP`, `exists_isMinOn_isFeasibleFTOCP`,
+  `exists_isMinOn_ftocpAugmentedObjective`.
 
 ## Formalization Notes
 
-In `(\ref{Equ:FTOCP}h)` of `arXiv:2512.20391v1`, the collision-avoidance index runs over
-$i = 1, \dots, \hat{N}_{k+1}^{(m)} + 1$, whereas Step (2) of the CMC algorithm and the recursive
-feasibility / collision-avoidance analysis require the augmented stationary contingency state to
-satisfy the bisecting half-space constraints across all prediction steps $i = 1, \dots, N$. Both
-`IsFeasibleTruncatedFTOCP` and `IsFeasibleFTOCP` are formalized here; see
+In Eq. (26h) (`MultiAgentMPC_vf.tex:584-585`) of `arXiv:2512.20391v1`, the collision-avoidance
+index runs over $i = 1, \dots, \hat{N}_{k+1}^{(m)} + 1$, whereas Step (2) of the CMC algorithm and
+the recursive feasibility / collision-avoidance analysis require the augmented stationary
+contingency state to satisfy the bisecting half-space constraints across all prediction steps
+$i = 1, \dots, N$. Both `IsFeasibleTruncatedFTOCP` and `IsFeasibleFTOCP` are formalized here; see
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_20391
 
@@ -110,6 +109,7 @@ variable {d N : ℕ}
 
 /-- Nominal predicted state $\mathbf{s}_{i|k}^{(m)}$ rolled out from `s_k` under `a` (zero-extended
 beyond `N`). -/
+@[nolint defsWithUnderscore]
 noncomputable def nominalPredState (dt : ℝ) (s_k : Fin d ⊕ Fin d → ℝ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) (i : ℕ) : Fin d ⊕ Fin d → ℝ :=
   doubleIntegratorRollout dt s_k (fun l ↦ if h : l < N then a ⟨l, h⟩ else 0) i
@@ -117,18 +117,19 @@ noncomputable def nominalPredState (dt : ℝ) (s_k : Fin d ⊕ Fin d → ℝ)
 theorem nominalPredState_def (dt : ℝ) (s_k : Fin d ⊕ Fin d → ℝ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) (i : ℕ) :
     nominalPredState dt s_k a i =
-      doubleIntegratorRollout dt s_k (fun l ↦ if h : l < N then a ⟨l, h⟩ else 0) i := rfl
+      doubleIntegratorRollout dt s_k (fun l ↦ if h : l < N then a ⟨l, h⟩ else 0) i := by rfl
 
 @[simp, grind =] lemma nominalPredState_zero (dt : ℝ) (s_k : Fin d ⊕ Fin d → ℝ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) : nominalPredState dt s_k a 0 = s_k := by
   simp [nominalPredState_def]
 
 /-- First input extracted from `a : Fin N → EuclideanSpace ℝ (Fin d)` (`0` when `N = 0`). -/
+@[nolint defsWithUnderscore]
 def ftocpFirstInput (a : Fin N → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   if h : 0 < N then a ⟨0, h⟩ else 0
 
 theorem ftocpFirstInput_def (a : Fin N → EuclideanSpace ℝ (Fin d)) :
-    ftocpFirstInput a = if h : 0 < N then a ⟨0, h⟩ else 0 := rfl
+    ftocpFirstInput a = if h : 0 < N then a ⟨0, h⟩ else 0 := by rfl
 
 @[simp, grind =] lemma ftocpFirstInput_of_neZero [NeZero N] (a : Fin N → EuclideanSpace ℝ (Fin d)) :
     ftocpFirstInput a = a 0 := by simp [ftocpFirstInput_def, NeZero.pos N]
@@ -270,6 +271,7 @@ variable {d N : ℕ}
 
 /-- Candidate contingency input $\tilde{\mathbf{a}}_{i|k}^{(m)} = -\frac{1}{\hat{N}\,\Delta t}
 \mathbf{v}_k - \frac{1}{\hat{N}}\mathbf{a}_0$ for $1 \le i \le \hat{N}$ and $0$ otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def ftocpCtgInput (dt : ℝ) (N_hat : ℕ) (s_k : Fin d ⊕ Fin d → ℝ)
     (a₀ : EuclideanSpace ℝ (Fin d)) (i : ℕ) : EuclideanSpace ℝ (Fin d) :=
   if 1 ≤ i ∧ i ≤ N_hat then (-(1 / ((N_hat : ℝ) * dt))) • cmcVel s_k + (-(1 / (N_hat : ℝ))) • a₀
@@ -280,7 +282,7 @@ theorem ftocpCtgInput_def (dt : ℝ) (N_hat : ℕ) (s_k : Fin d ⊕ Fin d → �
     ftocpCtgInput dt N_hat s_k a₀ i =
       if 1 ≤ i ∧ i ≤ N_hat then
         (-(1 / ((N_hat : ℝ) * dt))) • cmcVel s_k + (-(1 / (N_hat : ℝ))) • a₀
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp, grind =] lemma ftocpCtgInput_zero (dt : ℝ) (N_hat : ℕ) (s_k : Fin d ⊕ Fin d → ℝ)
     (a₀ : EuclideanSpace ℝ (Fin d)) : ftocpCtgInput dt N_hat s_k a₀ 0 = 0 := by
@@ -324,6 +326,7 @@ theorem ftocpCtgInput_combo (dt : ℝ) (N_hat : ℕ) (s_k : Fin d ⊕ Fin d → 
   · simp
 
 /-- Unclamped double-integrator rollout applying `a₀` at step `0` followed by `ftocpCtgInput`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ftocpCtgRollout (dt : ℝ) (N_hat : ℕ) (s_k : Fin d ⊕ Fin d → ℝ)
     (a₀ : EuclideanSpace ℝ (Fin d)) : ℕ → Fin d ⊕ Fin d → ℝ :=
   doubleIntegratorRollout dt s_k (fun l ↦ if l = 0 then a₀ else ftocpCtgInput dt N_hat s_k a₀ l)
@@ -331,17 +334,18 @@ noncomputable def ftocpCtgRollout (dt : ℝ) (N_hat : ℕ) (s_k : Fin d ⊕ Fin 
 theorem ftocpCtgRollout_def (dt : ℝ) (N_hat : ℕ) (s_k : Fin d ⊕ Fin d → ℝ)
     (a₀ : EuclideanSpace ℝ (Fin d)) : ftocpCtgRollout dt N_hat s_k a₀ =
       doubleIntegratorRollout dt s_k
-        (fun l ↦ if l = 0 then a₀ else ftocpCtgInput dt N_hat s_k a₀ l) := rfl
+        (fun l ↦ if l = 0 then a₀ else ftocpCtgInput dt N_hat s_k a₀ l) := by rfl
 
 /-- Candidate contingency state $\tilde{\mathbf{s}}_{i|k}^{(m)}$ for candidate horizon `N_hat`,
 clamped at step `N_hat + 1` for all `i ≥ N_hat + 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ftocpCtgState (dt : ℝ) (N_hat : ℕ) (s_k : Fin d ⊕ Fin d → ℝ)
     (a₀ : EuclideanSpace ℝ (Fin d)) (i : ℕ) : Fin d ⊕ Fin d → ℝ :=
   ftocpCtgRollout dt N_hat s_k a₀ (min i (N_hat + 1))
 
 theorem ftocpCtgState_def (dt : ℝ) (N_hat : ℕ) (s_k : Fin d ⊕ Fin d → ℝ)
     (a₀ : EuclideanSpace ℝ (Fin d)) (i : ℕ) :
-    ftocpCtgState dt N_hat s_k a₀ i = ftocpCtgRollout dt N_hat s_k a₀ (min i (N_hat + 1)) := rfl
+    ftocpCtgState dt N_hat s_k a₀ i = ftocpCtgRollout dt N_hat s_k a₀ (min i (N_hat + 1)) := by rfl
 
 @[simp, grind =] lemma ftocpCtgState_zero (dt : ℝ) (N_hat : ℕ) (s_k : Fin d ⊕ Fin d → ℝ)
     (a₀ : EuclideanSpace ℝ (Fin d)) : ftocpCtgState dt N_hat s_k a₀ 0 = s_k := by
@@ -464,11 +468,12 @@ variable {M : Type*} {d N : ℕ}
 
 /-- Block state constraint set $\{\mathbf{s} \mid \mathbf{p} \in \mathbb{S}_{\mathrm{pos}} \land
 \|\mathbf{v}\|_2 \le \bar{v}\}$. -/
+@[nolint defsWithUnderscore]
 def cmcStateConstraintSet (S_pos : Set (EuclideanSpace ℝ (Fin d))) (vBar : ℝ) :
     Set (Fin d ⊕ Fin d → ℝ) := {s | cmcPos s ∈ S_pos ∧ ‖cmcVel s‖ ≤ vBar}
 
 theorem cmcStateConstraintSet_def (S_pos : Set (EuclideanSpace ℝ (Fin d))) (vBar : ℝ) :
-    cmcStateConstraintSet S_pos vBar = {s | cmcPos s ∈ S_pos ∧ ‖cmcVel s‖ ≤ vBar} := rfl
+    cmcStateConstraintSet S_pos vBar = {s | cmcPos s ∈ S_pos ∧ ‖cmcVel s‖ ≤ vBar} := by rfl
 
 @[simp, grind =] lemma mem_cmcStateConstraintSet_iff {S_pos : Set (EuclideanSpace ℝ (Fin d))}
     {vBar : ℝ} {s : Fin d ⊕ Fin d → ℝ} :
@@ -498,6 +503,7 @@ theorem isClosed_cmcStateConstraintSet {S_pos : Set (EuclideanSpace ℝ (Fin d))
   (hS.preimage continuous_cmcPos).inter (isClosed_le continuous_cmcVel.norm continuous_const)
 
 /-- FTOCP feasibility predicate with collision-avoidance horizon bound `H` (`1 ≤ i ≤ H`). -/
+@[nolint defsWithUnderscore]
 def IsFeasibleFTOCPUpTo (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (N_hat H : ℕ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -510,29 +516,34 @@ def IsFeasibleFTOCPUpTo (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → �
         ctgAvoidanceHalfSpace ρ aBar dt (s_k m) (s_k j) i)
 
 /-- Literal horizon-truncated FTOCP feasibility predicate (`1 ≤ i ≤ N_hat + 1`). -/
+@[nolint defsWithUnderscore]
 def IsFeasibleTruncatedFTOCP (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (N_hat : ℕ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) : Prop :=
   IsFeasibleFTOCPUpTo ρ aBar dt S s_k m N_hat (N_hat + 1) a
 
 /-- Full-horizon FTOCP feasibility predicate (`1 ≤ i ≤ N`) on the augmented contingency rollout. -/
+@[nolint defsWithUnderscore]
 def IsFeasibleFTOCP (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (N_hat : ℕ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) : Prop :=
   IsFeasibleFTOCPUpTo ρ aBar dt S s_k m N_hat N a
 
 /-- Candidate horizon confirmation $\hat{N}_{k+1}^{(m)} = \tilde{N}(\mathbf{v}_{1|k}^{(m)})$. -/
+@[nolint defsWithUnderscore]
 def IsConfirmedHorizon (aBar dt : ℝ) (s_k : Fin d ⊕ Fin d → ℝ) (N_hat : ℕ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) : Prop :=
   N_hat = contingencyHorizon aBar dt (cmcVel (nominalPredState dt s_k a 1))
 
 /-- Reduced nominal FTOCP objective $J^{(m)}(\mathbf{a}_{0..N-1}, \mathbf{s}_{1..N})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ftocpObjective (dt : ℝ) (s_k : Fin d ⊕ Fin d → ℝ)
     (J : (Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → Fin d ⊕ Fin d → ℝ) → ℝ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) : ℝ :=
   J (a, fun i ↦ nominalPredState dt s_k a (i.1 + 1))
 
 /-- Augmented FTOCP objective adding a contingency cost $\tilde{J}^{(m)}$ to $J^{(m)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ftocpAugmentedObjective (dt : ℝ) (N_hat : ℕ) (s_k : Fin d ⊕ Fin d → ℝ)
     (J : (Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → Fin d ⊕ Fin d → ℝ) → ℝ)
     (J_ctg : (Fin N_hat → EuclideanSpace ℝ (Fin d)) × (Fin N_hat → Fin d ⊕ Fin d → ℝ) → ℝ)
@@ -551,7 +562,7 @@ theorem isFeasibleFTOCPUpTo_def (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin
           ftocpCtgState dt N_hat (s_k m) (ftocpFirstInput a) i ∈ S m) ∧
         (∀ i : ℕ, 1 ≤ i → i ≤ H → ∀ j : M, j ≠ m →
           cmcPos (ftocpCtgState dt N_hat (s_k m) (ftocpFirstInput a) i) ∈
-            ctgAvoidanceHalfSpace ρ aBar dt (s_k m) (s_k j) i)) := rfl
+            ctgAvoidanceHalfSpace ρ aBar dt (s_k m) (s_k j) i)) := by rfl
 
 @[simp, grind =] lemma isFeasibleFTOCPUpTo_iff {ρ aBar dt : ℝ}
     {S : M → Set (Fin d ⊕ Fin d → ℝ)} {s_k : M → Fin d ⊕ Fin d → ℝ} {m : M} {N_hat H : ℕ}
@@ -568,7 +579,7 @@ theorem isFeasibleFTOCPUpTo_def (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin
 theorem isFeasibleTruncatedFTOCP_def (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (N_hat : ℕ) (a : Fin N → EuclideanSpace ℝ (Fin d)) :
     IsFeasibleTruncatedFTOCP ρ aBar dt S s_k m N_hat a =
-      IsFeasibleFTOCPUpTo ρ aBar dt S s_k m N_hat (N_hat + 1) a := rfl
+      IsFeasibleFTOCPUpTo ρ aBar dt S s_k m N_hat (N_hat + 1) a := by rfl
 
 @[simp, grind =] lemma isFeasibleTruncatedFTOCP_iff {ρ aBar dt : ℝ}
     {S : M → Set (Fin d ⊕ Fin d → ℝ)} {s_k : M → Fin d ⊕ Fin d → ℝ} {m : M} {N_hat : ℕ}
@@ -585,7 +596,7 @@ theorem isFeasibleTruncatedFTOCP_def (ρ aBar dt : ℝ) (S : M → Set (Fin d �
 theorem isFeasibleFTOCP_def (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (N_hat : ℕ) (a : Fin N → EuclideanSpace ℝ (Fin d)) :
     IsFeasibleFTOCP ρ aBar dt S s_k m N_hat a =
-      IsFeasibleFTOCPUpTo ρ aBar dt S s_k m N_hat N a := rfl
+      IsFeasibleFTOCPUpTo ρ aBar dt S s_k m N_hat N a := by rfl
 
 @[simp, grind =] lemma isFeasibleFTOCP_iff {ρ aBar dt : ℝ} {S : M → Set (Fin d ⊕ Fin d → ℝ)}
     {s_k : M → Fin d ⊕ Fin d → ℝ} {m : M} {N_hat : ℕ} {a : Fin N → EuclideanSpace ℝ (Fin d)} :
@@ -654,7 +665,7 @@ theorem isFeasibleFTOCP_iff_le_max {ρ vBar aBar dt : ℝ} {S : M → Set (Fin d
 
 theorem isConfirmedHorizon_def (aBar dt : ℝ) (s_k : Fin d ⊕ Fin d → ℝ) (N_hat : ℕ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) : IsConfirmedHorizon aBar dt s_k N_hat a =
-      (N_hat = contingencyHorizon aBar dt (cmcVel (nominalPredState dt s_k a 1))) := rfl
+      (N_hat = contingencyHorizon aBar dt (cmcVel (nominalPredState dt s_k a 1))) := by rfl
 
 @[simp, grind =] lemma isConfirmedHorizon_iff {aBar dt : ℝ} {s_k : Fin d ⊕ Fin d → ℝ} {N_hat : ℕ}
     {a : Fin N → EuclideanSpace ℝ (Fin d)} : IsConfirmedHorizon aBar dt s_k N_hat a ↔
@@ -699,8 +710,9 @@ private lemma convex_ftocpUpTo (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin 
     exact hS (ha₁.2.2.1 i hi₁ hi₂) (ha₂.2.2.1 i hi₁ hi₂) hc₁ hc₂ hc
   · rw [ftocpFirstInput_combo, ftocpCtgState_combo dt N_hat (s_k m) _ _ hc i, cmcPos_add,
       cmcPos_smul, cmcPos_smul, ctgAvoidanceHalfSpace_def]
-    exact convex_bisectorHalfSpace ρ _ _ (ha₁.2.2.2 i hi₁ hi₂ j hjm)
-      (ha₂.2.2.2 i hi₁ hi₂ j hjm) hc₁ hc₂ hc
+    exact convex_bisectorHalfSpace ρ _ _
+      (by simpa only [ctgAvoidanceHalfSpace_def] using ha₁.2.2.2 i hi₁ hi₂ j hjm)
+      (by simpa only [ctgAvoidanceHalfSpace_def] using ha₂.2.2.2 i hi₁ hi₂ j hjm) hc₁ hc₂ hc
 
 /-- Convexity of the truncated FTOCP feasible input set whenever `S m` is convex. -/
 theorem convex_setOf_isFeasibleTruncatedFTOCP (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
@@ -718,7 +730,7 @@ theorem convex_setOf_isFeasibleFTOCP (ρ aBar dt : ℝ) (S : M → Set (Fin d �
 theorem ftocpObjective_def (dt : ℝ) (s_k : Fin d ⊕ Fin d → ℝ)
     (J : (Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → Fin d ⊕ Fin d → ℝ) → ℝ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) :
-    ftocpObjective dt s_k J a = J (a, fun i ↦ nominalPredState dt s_k a (i.1 + 1)) := rfl
+    ftocpObjective dt s_k J a = J (a, fun i ↦ nominalPredState dt s_k a (i.1 + 1)) := by rfl
 
 theorem ftocpAugmentedObjective_def (dt : ℝ) (N_hat : ℕ) (s_k : Fin d ⊕ Fin d → ℝ)
     (J : (Fin N → EuclideanSpace ℝ (Fin d)) × (Fin N → Fin d ⊕ Fin d → ℝ) → ℝ)
@@ -726,7 +738,7 @@ theorem ftocpAugmentedObjective_def (dt : ℝ) (N_hat : ℕ) (s_k : Fin d ⊕ Fi
     (a : Fin N → EuclideanSpace ℝ (Fin d)) : ftocpAugmentedObjective dt N_hat s_k J J_ctg a =
       ftocpObjective dt s_k J a +
         J_ctg (fun i ↦ ftocpCtgInput dt N_hat s_k (ftocpFirstInput a) (i.1 + 1),
-          fun i ↦ ftocpCtgState dt N_hat s_k (ftocpFirstInput a) (i.1 + 2)) := rfl
+          fun i ↦ ftocpCtgState dt N_hat s_k (ftocpFirstInput a) (i.1 + 2)) := by rfl
 
 private lemma convexOn_ftocpObjective_of_convex (dt : ℝ) (s_k : Fin d ⊕ Fin d → ℝ)
     {D : Set (Fin N → EuclideanSpace ℝ (Fin d))} (hD : Convex ℝ D)

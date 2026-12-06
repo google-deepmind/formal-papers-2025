@@ -52,7 +52,7 @@ axioms for *A Note on the Complexity of Defensive Domination* (`arXiv:2504.14390
 ## Main results
 
 * `isDefensiveDominatingSet_iff_hall`, `isDefensiveDominatingMultiset_iff_hall`: Observation 1
-  (`\label{obs:hall}`, `defensive_domination.tex:219–224`), characterizing `k`-defensive
+  (`defensive_domination.tex:219–224`), characterizing `k`-defensive
   domination via Hall's condition `|A| ≤ count_D(N_G[A])` for all `k`-attacks `A`.
 * `isDefensiveDominatingSet_one_iff_isDominatingSet`, `kDefensiveDominatingSet_one_eq`:
   `1-DefensiveDominatingSet` coincides with `DominatingSet` (`defensive_domination.tex:175`).
@@ -79,11 +79,10 @@ section GraphPredicates
 variable {V : Type*}
 
 /-- Closed neighborhood `N_G[v] = {v} ∪ N_G(v)` of a vertex `v` (`defensive_domination.tex:146`). -/
-@[expose] def closedNbrSet (G : _root_.SimpleGraph V) (v : V) : Set V :=
+@[expose, nolint defsWithUnderscore] def closedNbrSet (G : _root_.SimpleGraph V) (v : V) : Set V :=
   insert v (G.neighborSet v)
 
-@[simp]
-theorem mem_closedNbrSet {G : _root_.SimpleGraph V} {u v : V} :
+@[simp] theorem mem_closedNbrSet {G : _root_.SimpleGraph V} {u v : V} :
     v ∈ closedNbrSet G u ↔ v = u ∨ G.Adj u v := Iff.rfl
 
 theorem self_mem_closedNbrSet (G : _root_.SimpleGraph V) (v : V) : v ∈ closedNbrSet G v :=
@@ -95,14 +94,12 @@ noncomputable def closedNbrFinset [Fintype V] (G : _root_.SimpleGraph V) (A : Fi
     Finset V := by
   classical exact Finset.univ.filter fun w => ∃ a ∈ A, w ∈ closedNbrSet G a
 
-@[simp]
-theorem mem_closedNbrFinset [Fintype V] {G : _root_.SimpleGraph V} {A : Finset V} {w : V} :
+@[simp] theorem mem_closedNbrFinset [Fintype V] {G : _root_.SimpleGraph V} {A : Finset V} {w : V} :
     w ∈ closedNbrFinset G A ↔ ∃ a ∈ A, w = a ∨ G.Adj a w := by
   classical simp only [closedNbrFinset, Finset.mem_filter, Finset.mem_univ, true_and,
     mem_closedNbrSet]
 
-@[simp]
-theorem closedNbrFinset_empty [Fintype V] (G : _root_.SimpleGraph V) :
+@[simp] theorem closedNbrFinset_empty [Fintype V] (G : _root_.SimpleGraph V) :
     closedNbrFinset G ∅ = ∅ := by
   ext w; simp only [mem_closedNbrFinset, Finset.notMem_empty, false_and, exists_false]
 
@@ -124,17 +121,15 @@ theorem closedNbrFinset_union [Fintype V] [DecidableEq V] (G : _root_.SimpleGrap
 
 /-- A **`k`-attack** on `V` is a finite subset `A` of at most `k` vertices
 (`defensive_domination.tex:165`). -/
-def IsAttack (k : ℕ) (A : Finset V) : Prop := A.card ≤ k
+@[nolint defsWithUnderscore] def IsAttack (k : ℕ) (A : Finset V) : Prop := A.card ≤ k
 
-@[simp]
-theorem isAttack_iff {k : ℕ} {A : Finset V} : IsAttack k A ↔ A.card ≤ k := Iff.rfl
+@[simp] theorem isAttack_iff {k : ℕ} {A : Finset V} : IsAttack k A ↔ A.card ≤ k := Iff.rfl
 
 /-- An **`ℓ`-defense** (set setting) on `V` is a finite subset `D` of at most `ℓ` vertices
 (`defensive_domination.tex:166`). -/
-def IsSetDefense (ℓ : ℕ) (D : Finset V) : Prop := D.card ≤ ℓ
+@[nolint defsWithUnderscore] def IsSetDefense (ℓ : ℕ) (D : Finset V) : Prop := D.card ≤ ℓ
 
-@[simp]
-theorem isSetDefense_iff {ℓ : ℕ} {D : Finset V} : IsSetDefense ℓ D ↔ D.card ≤ ℓ := Iff.rfl
+@[simp] theorem isSetDefense_iff {ℓ : ℕ} {D : Finset V} : IsSetDefense ℓ D ↔ D.card ≤ ℓ := Iff.rfl
 
 /-- A set defense `D` **counters** an attack `A` in `G` if there exists an injection `f : A → D`
 matching each `a ∈ A` to a distinct defender `f a ∈ N_G[a]` (`defensive_domination.tex:167`). -/
@@ -146,8 +141,7 @@ theorem setCounters_iff {G : _root_.SimpleGraph V} {D A : Finset V} :
       ∃ f : A → D, Function.Injective f ∧ ∀ a : A, (f a : V) ∈ closedNbrSet G (a : V) :=
   Iff.rfl
 
-@[simp]
-theorem setCounters_empty (G : _root_.SimpleGraph V) (D : Finset V) : SetCounters G D ∅ :=
+@[simp] theorem setCounters_empty (G : _root_.SimpleGraph V) (D : Finset V) : SetCounters G D ∅ :=
   ⟨fun a => (Finset.notMem_empty a.1 a.2).elim,
    fun a => (Finset.notMem_empty a.1 a.2).elim,
    fun a => (Finset.notMem_empty a.1 a.2).elim⟩
@@ -187,8 +181,7 @@ theorem isDefensiveDominatingSet_iff {G : _root_.SimpleGraph V} {k : ℕ} {D : F
     IsDefensiveDominatingSet G k D ↔ ∀ A : Finset V, A.card ≤ k → SetCounters G D A :=
   Iff.rfl
 
-@[simp]
-theorem isDefensiveDominatingSet_zero (G : _root_.SimpleGraph V) (D : Finset V) :
+@[simp] theorem isDefensiveDominatingSet_zero (G : _root_.SimpleGraph V) (D : Finset V) :
     IsDefensiveDominatingSet G 0 D := fun A hA => by
   rw [Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hA)]
   exact setCounters_empty G D
@@ -211,7 +204,7 @@ theorem isDefensiveDominatingSet_univ [Fintype V] (G : _root_.SimpleGraph V) (k 
 
 /-- A **multiset `ℓ`-defense** on `V` is a multiset `D` of at most `ℓ` defenders
 (`defensive_domination.tex:178, 188`). -/
-def IsMultisetDefense (ℓ : ℕ) (D : Multiset V) : Prop := D.card ≤ ℓ
+@[nolint defsWithUnderscore] def IsMultisetDefense (ℓ : ℕ) (D : Multiset V) : Prop := D.card ≤ ℓ
 
 @[simp]
 theorem isMultisetDefense_iff {ℓ : ℕ} {D : Multiset V} : IsMultisetDefense ℓ D ↔ D.card ≤ ℓ :=
@@ -228,8 +221,7 @@ theorem multisetCounters_iff {G : _root_.SimpleGraph V} {D : Multiset V} {A : Fi
       ∃ g : A → V, (∀ a : A, g a ∈ closedNbrSet G (a : V)) ∧ A.attach.val.map g ≤ D :=
   Iff.rfl
 
-@[simp]
-theorem multisetCounters_empty (G : _root_.SimpleGraph V) (D : Multiset V) :
+@[simp] theorem multisetCounters_empty (G : _root_.SimpleGraph V) (D : Multiset V) :
     MultisetCounters G D ∅ :=
   ⟨fun a => (Finset.notMem_empty a.1 a.2).elim,
    fun a => (Finset.notMem_empty a.1 a.2).elim, by simp⟩
@@ -314,8 +306,7 @@ theorem isDefensiveDominatingMultiset_iff {G : _root_.SimpleGraph V} {k : ℕ} {
       ∀ A : Finset V, A.card ≤ k → MultisetCounters G D A :=
   Iff.rfl
 
-@[simp]
-theorem isDefensiveDominatingMultiset_zero (G : _root_.SimpleGraph V) (D : Multiset V) :
+@[simp] theorem isDefensiveDominatingMultiset_zero (G : _root_.SimpleGraph V) (D : Multiset V) :
     IsDefensiveDominatingMultiset G 0 D := fun A hA => by
   rw [Finset.card_eq_zero.mp (Nat.eq_zero_of_le_zero hA)]
   exact multisetCounters_empty G D
@@ -333,19 +324,17 @@ theorem IsDefensiveDominatingMultiset.anti_attackSize {G : _root_.SimpleGraph V}
   fun A hA => h A (hA.trans hk)
 
 /-- Defender count `count_D(X) = |D ∩ X|` for a set defense `D` (`defensive_domination.tex:217`). -/
-noncomputable def setCount (D X : Finset V) : ℕ := by
+@[nolint defsWithUnderscore] noncomputable def setCount (D X : Finset V) : ℕ := by
   classical exact (D ∩ X).card
 
 theorem setCount_eq_card_inter [DecidableEq V] (D X : Finset V) :
     setCount D X = (D ∩ X).card := by
   unfold setCount; congr!
 
-@[simp]
-theorem setCount_empty_left (X : Finset V) : setCount ∅ X = 0 := by
+@[simp] theorem setCount_empty_left (X : Finset V) : setCount ∅ X = 0 := by
   classical simp only [setCount_eq_card_inter, Finset.empty_inter, Finset.card_empty]
 
-@[simp]
-theorem setCount_empty_right (D : Finset V) : setCount D ∅ = 0 := by
+@[simp] theorem setCount_empty_right (D : Finset V) : setCount D ∅ = 0 := by
   classical simp only [setCount_eq_card_inter, Finset.inter_empty, Finset.card_empty]
 
 theorem setCount_le_card_left (D X : Finset V) : setCount D X ≤ D.card := by
@@ -384,27 +373,22 @@ theorem multisetCount_eq_sum [DecidableEq V] (D : Multiset V) (X : Finset V) :
   refine Finset.sum_congr rfl fun _ _ => ?_
   congr!
 
-@[simp]
-theorem multisetCount_zero (X : Finset V) : multisetCount 0 X = 0 := by
+@[simp] theorem multisetCount_zero (X : Finset V) : multisetCount 0 X = 0 := by
   classical simp only [multisetCount_eq_sum, Multiset.count_zero, Finset.sum_const_zero]
 
-@[simp]
-theorem multisetCount_empty (D : Multiset V) : multisetCount D ∅ = 0 := by
+@[simp] theorem multisetCount_empty (D : Multiset V) : multisetCount D ∅ = 0 := by
   classical simp only [multisetCount_eq_sum, Finset.sum_empty]
 
-@[simp]
-theorem multisetCount_singleton [DecidableEq V] (D : Multiset V) (v : V) :
+@[simp] theorem multisetCount_singleton [DecidableEq V] (D : Multiset V) (v : V) :
     multisetCount D {v} = D.count v := by
   simp only [multisetCount_eq_sum, Finset.sum_singleton]
 
-@[simp]
-theorem multisetCount_add (D₁ D₂ : Multiset V) (X : Finset V) :
+@[simp] theorem multisetCount_add (D₁ D₂ : Multiset V) (X : Finset V) :
     multisetCount (D₁ + D₂) X = multisetCount D₁ X + multisetCount D₂ X := by
   classical simp only [multisetCount_eq_sum, Multiset.count_add, Finset.sum_add_distrib]
 
 /-- For a duplicate-free set defense `D`, `multisetCount D.val X` agrees with `setCount D X`. -/
-@[simp]
-theorem multisetCount_coe (D X : Finset V) : multisetCount D.val X = setCount D X := by
+@[simp] theorem multisetCount_coe (D X : Finset V) : multisetCount D.val X = setCount D X := by
   classical
   rw [multisetCount_eq_sum, setCount_eq_card_inter, Finset.inter_comm,
     ← Finset.filter_mem_eq_inter, Finset.card_filter]
@@ -429,8 +413,7 @@ theorem multisetCount_le_card (D : Multiset V) (X : Finset V) : multisetCount D 
   rw [multisetCount_eq_card_filter]
   exact Multiset.card_le_card (Multiset.filter_le _ D)
 
-@[simp]
-theorem multisetCount_univ [Fintype V] (D : Multiset V) :
+@[simp] theorem multisetCount_univ [Fintype V] (D : Multiset V) :
     multisetCount D Finset.univ = D.card := by
   classical
   rw [multisetCount_eq_card_filter, Multiset.filter_eq_self.mpr fun _ _ => Finset.mem_univ _]
@@ -453,8 +436,7 @@ theorem multisetCount_union_disjoint [DecidableEq V] (D : Multiset V) {X₁ X₂
   rw [multisetCount_eq_sum, multisetCount_eq_sum, multisetCount_eq_sum, Finset.sum_union hd]
 
 /-- Viewing a set defense `D` as a multiplicity-`1` multiset preserves countering every attack. -/
-@[simp]
-theorem multisetCounters_coe_iff (G : _root_.SimpleGraph V) (D A : Finset V) :
+@[simp] theorem multisetCounters_coe_iff (G : _root_.SimpleGraph V) (D A : Finset V) :
     MultisetCounters G D.val A ↔ SetCounters G D A := by
   classical
   constructor
@@ -629,7 +611,7 @@ theorem setCounters_iff_forall_subset {V : Type*} [Fintype V]
       ∀ A' ⊆ A, A'.card ≤ setCount D (closedNbrFinset G A') := by
   simp only [← multisetCounters_coe_iff, multisetCounters_iff_forall_subset, multisetCount_coe]
 
-/-- **Observation 1 (set case)** (`\label{obs:hall}`, `defensive_domination.tex:219–224`;
+/-- **Observation 1 (set case)** (`defensive_domination.tex:219–224`;
 Ekim–Farley–Proskurowski 2020): a set defense `D` counters every `k`-attack in `G` if and only if
 `|A| ≤ count_D(N_G[A])` for every `k`-attack `A`. -/
 theorem isDefensiveDominatingSet_iff_hall {V : Type*} [Fintype V]
@@ -640,7 +622,7 @@ theorem isDefensiveDominatingSet_iff_hall {V : Type*} [Fintype V]
    fun h A hA => (setCounters_iff_forall_subset G D A).mpr fun A' hA' =>
      h A' ((Finset.card_le_card hA').trans hA)⟩
 
-/-- **Observation 1 (multiset case)** (`\label{obs:hall}`, `defensive_domination.tex:219–224`;
+/-- **Observation 1 (multiset case)** (`defensive_domination.tex:219–224`;
 Ekim–Farley–Proskurowski 2020): a multiset defense `D` counters every `k`-attack in `G` if and
 only if `|A| ≤ count_D(N_G[A])` for every `k`-attack `A`. -/
 theorem isDefensiveDominatingMultiset_iff_hall {V : Type*} [Fintype V]
@@ -677,14 +659,13 @@ theorem isDefensiveDominatingSet_one_iff_isDominatingSet {V : Type*} (G : _root_
           fun a => Or.inr ((Finset.mem_singleton.mp a.2).symm ▸ hadj)⟩
 
 /-- The star graph `K_{1, t}` on `Option (Fin t)`, joining center `none` to every leaf `some i`. -/
-def starGraph (t : ℕ) : _root_.SimpleGraph (Option (Fin t)) where
+@[nolint defsWithUnderscore] def starGraph (t : ℕ) : _root_.SimpleGraph (Option (Fin t)) where
   Adj u v := (u = none ∧ v.isSome = true) ∨ (u.isSome = true ∧ v = none)
   symm := ⟨fun _ _ h => h.elim (fun h => .inr h.symm) (fun h => .inl h.symm)⟩
   loopless := ⟨fun u h => by cases u <;> simp at h⟩
 
 /-- Adjacency in `starGraph t`: center `none` is adjacent to every leaf `some i`. -/
-@[simp]
-theorem starGraph_adj {t : ℕ} {u v : Option (Fin t)} :
+@[simp] theorem starGraph_adj {t : ℕ} {u v : Option (Fin t)} :
     (starGraph t).Adj u v ↔ (u = none ∧ v.isSome = true) ∨ (u.isSome = true ∧ v = none) :=
   Iff.rfl
 
@@ -788,7 +769,7 @@ end HallAndObservations
 /-- **Problem 1 (`DominatingSet`)** (`defensive_domination.tex:155`): given a graph `G` and a
 positive integer `ℓ`, decide whether `G` admits a dominating set of size at most `ℓ` (defined on
 upstream `Cslib.Complexity.DominatingSetInstance` under `encDominatingSet`). -/
-@[expose] def dominatingSetAtMost : Set DominatingSetInstance :=
+@[expose, nolint defsWithUnderscore] def dominatingSetAtMost : Set DominatingSetInstance :=
   {x | 1 ≤ x.bound ∧ ∃ D : Finset {v // v ∈ x.graph.vertices},
     D.card ≤ x.bound ∧ x.graph.induced.IsDominatingSet (D : Set {v // v ∈ x.graph.vertices})}
 
@@ -831,8 +812,7 @@ theorem kDefensiveDominatingSet_one_eq : kDefensiveDominatingSet 1 = dominatingS
 
 /-- An instance `(graph, attackSize, defenseSize)` of `DefensiveDominatingSet` and
 `DefensiveDominatingMultiset` (`defensive_domination.tex:171, 188`). -/
-@[ext]
-structure DefensiveDomInstance where
+@[ext] structure DefensiveDomInstance where
   /-- The finite simple graph `G`. -/
   graph : Graph
   /-- Maximum attack cardinality `k`. -/
@@ -842,7 +822,7 @@ structure DefensiveDomInstance where
   deriving DecidableEq, Repr, Inhabited
 
 /-- Framed binary encoding of `DefensiveDomInstance` as `((graph, attackSize), defenseSize)`. -/
-@[expose] def encDefensiveDom : DefensiveDomInstance ↪ List Bool where
+@[expose, nolint defsWithUnderscore] def encDefensiveDom : DefensiveDomInstance ↪ List Bool where
   toFun x := encPair (encPair encGraph encNat) encNat ((x.graph, x.attackSize), x.defenseSize)
   inj' x y h := by
     have hp := (encPair (encPair encGraph encNat) encNat).injective h
@@ -850,28 +830,24 @@ structure DefensiveDomInstance where
     simp only [Prod.mk.injEq] at hp
     rw [hp.1.1, hp.1.2, hp.2]
 
-@[fun_prop]
-theorem encDefensiveDom_graph_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encDefensiveDom_graph_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → DefensiveDomInstance} (hf : ComputableInPolyTime f encIn encDefensiveDom) :
     ComputableInPolyTime (fun x => (f x).graph) encIn encGraph :=
   (fst encGraph encNat).comp ((fst (encPair encGraph encNat) encNat).comp
     (hf.of_enc_eq fun _ => rfl))
 
-@[fun_prop]
-theorem encDefensiveDom_attackSize_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encDefensiveDom_attackSize_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → DefensiveDomInstance} (hf : ComputableInPolyTime f encIn encDefensiveDom) :
     ComputableInPolyTime (fun x => (f x).attackSize) encIn encNat :=
   (snd encGraph encNat).comp ((fst (encPair encGraph encNat) encNat).comp
     (hf.of_enc_eq fun _ => rfl))
 
-@[fun_prop]
-theorem encDefensiveDom_defenseSize_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encDefensiveDom_defenseSize_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → DefensiveDomInstance} (hf : ComputableInPolyTime f encIn encDefensiveDom) :
     ComputableInPolyTime (fun x => (f x).defenseSize) encIn encNat :=
   (snd (encPair encGraph encNat) encNat).comp (hf.of_enc_eq fun _ => rfl)
 
-@[fun_prop]
-theorem encDefensiveDom_mk_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encDefensiveDom_mk_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {g : γ → Graph} {k ℓ : γ → ℕ} (hg : ComputableInPolyTime g encIn encGraph)
     (hk : ComputableInPolyTime k encIn encNat) (hℓ : ComputableInPolyTime ℓ encIn encNat) :
     ComputableInPolyTime (fun x => DefensiveDomInstance.mk (g x) (k x) (ℓ x))
@@ -881,14 +857,14 @@ theorem encDefensiveDom_mk_polyTime {γ : Type} {encIn : γ ↪ List Bool}
 /-- **Problem 2 (`DefensiveDominatingSet`)** (`defensive_domination.tex:171`): given a graph `G`
 and positive integers `k` and `ℓ`, decide whether `G` admits an `ℓ`-defense countering every
 `k`-attack in `G`. -/
-@[expose] def defensiveDominatingSet : Set DefensiveDomInstance :=
+@[expose, nolint defsWithUnderscore] def defensiveDominatingSet : Set DefensiveDomInstance :=
   {x | 1 ≤ x.attackSize ∧ 1 ≤ x.defenseSize ∧ ∃ D : Finset {v // v ∈ x.graph.vertices},
     D.card ≤ x.defenseSize ∧ IsDefensiveDominatingSet x.graph.induced x.attackSize D}
 
 /-- **Problem 5 (`DefensiveDominatingMultiset`)** (`defensive_domination.tex:188`): given a graph
 `G` and positive integers `k` and `ℓ`, decide whether `G` admits a multiset `ℓ`-defense countering
 every `k`-attack in `G`. -/
-@[expose] def defensiveDominatingMultiset : Set DefensiveDomInstance :=
+@[expose, nolint defsWithUnderscore] def defensiveDominatingMultiset : Set DefensiveDomInstance :=
   {x | 1 ≤ x.attackSize ∧ 1 ≤ x.defenseSize ∧ ∃ D : Multiset {v // v ∈ x.graph.vertices},
     D.card ≤ x.defenseSize ∧ IsDefensiveDominatingMultiset x.graph.induced x.attackSize D}
 
@@ -901,8 +877,7 @@ theorem defensiveDominatingSet_subset_multiset :
 /-- An instance `(graph, attacks, lowerDefense, upperDefense, defenseSize)` of
 `A-DefensiveDominatingMultiset` (`defensive_domination.tex:181`, Dereniowski–Gavenčiak–Kratochvíl
 2019). -/
-@[ext]
-structure ADefensiveDomMultisetInstance where
+@[ext] structure ADefensiveDomMultisetInstance where
   /-- The input simple graph `G`. -/
   graph : Graph
   /-- Explicit family `𝒜 ⊆ 2^{V(G)}` of allowed attacks, listed as subsets of `G.vertices`. -/
@@ -937,12 +912,10 @@ def vertexMultisetOfList (G : Graph) : List ℕ → Multiset {v // v ∈ G.verti
     if ha : a ∈ G.vertices then ⟨a, ha⟩ ::ₘ vertexMultisetOfList G ls
     else vertexMultisetOfList G ls
 
-@[simp]
-theorem vertexMultisetOfList_nil (G : Graph) : vertexMultisetOfList G [] = 0 := by
+@[simp] theorem vertexMultisetOfList_nil (G : Graph) : vertexMultisetOfList G [] = 0 := by
   simp [vertexMultisetOfList]
 
-@[simp]
-theorem count_vertexMultisetOfList (G : Graph) (L : List ℕ) (v : {v // v ∈ G.vertices}) :
+@[simp] theorem count_vertexMultisetOfList (G : Graph) (L : List ℕ) (v : {v // v ∈ G.vertices}) :
     (vertexMultisetOfList G L).count v = L.count v.1 := by
   induction L with
   | nil => rfl
@@ -989,7 +962,7 @@ countering every attack `A ∈ 𝒜`. -/
 
 /-- **Problem 6 (`Existential-2-Level-SAT`)** (`defensive_domination.tex:205`): canonical
 `Σ₂ᵖ`-complete two-level quantified Boolean formula problem `Cslib.Complexity.SigmaSAT 2`. -/
-abbrev existential2LevelSAT : Set (QBF ℕ) := SigmaSAT 2
+@[nolint defsWithUnderscore] abbrev existential2LevelSAT : Set (QBF ℕ) := SigmaSAT 2
 
 /-- Stockmeyer–Wrathall theorem for `Existential-2-Level-SAT` (`defensive_domination.tex:209`),
 directly recalling upstream `Cslib.Complexity.SigmaSAT_sigmaPComplete`. -/
@@ -999,7 +972,7 @@ theorem existential2LevelSAT_sigmaPComplete :
 
 /-- **Problem 11 (`Existential-2-Level-3-CNF`)** (`defensive_domination.tex:590`): given a 3-CNF
 formula `φ(x₁, …, x_a, y₁, …, y_b)`, decide whether `∃ x, ¬ ∃ y, φ(x, y)` holds. -/
-abbrev existential2Level3CNF : Set Sigma2ThreeCNF := sigma2ThreeCNF
+@[nolint defsWithUnderscore] abbrev existential2Level3CNF : Set Sigma2ThreeCNF := sigma2ThreeCNF
 
 /-- Stockmeyer–Wrathall theorem for `Existential-2-Level-3-CNF` (`defensive_domination.tex:589`),
 recalling `sigma2ThreeCNF_sigmaPComplete`. -/
@@ -1009,8 +982,7 @@ theorem existential2Level3CNF_sigmaPComplete :
 
 /-- An instance `(graph, defense, attackSize)` of `GoodDefense` and `BadDefense`
 (`defensive_domination.tex:215, 228`). -/
-@[ext]
-structure DefenseCheckInstance where
+@[ext] structure DefenseCheckInstance where
   /-- The input simple graph `G`. -/
   graph : Graph
   /-- The subset `D ⊆ V(G)` of defenders. -/
@@ -1020,7 +992,7 @@ structure DefenseCheckInstance where
   deriving DecidableEq, Repr, Inhabited
 
 /-- Framed binary encoding of `DefenseCheckInstance`. -/
-@[expose] def encDefenseCheck : DefenseCheckInstance ↪ List Bool where
+@[expose, nolint defsWithUnderscore] def encDefenseCheck : DefenseCheckInstance ↪ List Bool where
   toFun x := encPair (encPair encGraph (encList encNat)) encNat
     ((x.graph, x.defense), x.attackSize)
   inj' x y h := by
@@ -1029,28 +1001,24 @@ structure DefenseCheckInstance where
     simp only [Prod.mk.injEq] at hp
     rw [hp.1.1, hp.1.2, hp.2]
 
-@[fun_prop]
-theorem encDefenseCheck_graph_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encDefenseCheck_graph_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → DefenseCheckInstance} (hf : ComputableInPolyTime f encIn encDefenseCheck) :
     ComputableInPolyTime (fun x => (f x).graph) encIn encGraph :=
   (fst encGraph (encList encNat)).comp
     ((fst (encPair encGraph (encList encNat)) encNat).comp (hf.of_enc_eq fun _ => rfl))
 
-@[fun_prop]
-theorem encDefenseCheck_defense_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encDefenseCheck_defense_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → DefenseCheckInstance} (hf : ComputableInPolyTime f encIn encDefenseCheck) :
     ComputableInPolyTime (fun x => (f x).defense) encIn (encList encNat) :=
   (snd encGraph (encList encNat)).comp
     ((fst (encPair encGraph (encList encNat)) encNat).comp (hf.of_enc_eq fun _ => rfl))
 
-@[fun_prop]
-theorem encDefenseCheck_attackSize_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encDefenseCheck_attackSize_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → DefenseCheckInstance} (hf : ComputableInPolyTime f encIn encDefenseCheck) :
     ComputableInPolyTime (fun x => (f x).attackSize) encIn encNat :=
   (snd (encPair encGraph (encList encNat)) encNat).comp (hf.of_enc_eq fun _ => rfl)
 
-@[fun_prop]
-theorem encDefenseCheck_mk_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encDefenseCheck_mk_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {g : γ → Graph} {d : γ → List ℕ} {k : γ → ℕ}
     (hg : ComputableInPolyTime g encIn encGraph)
     (hd : ComputableInPolyTime d encIn (encList encNat))
@@ -1070,13 +1038,13 @@ theorem encDefenseCheck_mk_polyTime {γ : Type} {encIn : γ ↪ List Bool}
 
 /-- **Problem 7 (`GoodDefense`)** (`defensive_domination.tex:215`): given a graph `G`, a subset `D`
 of vertices, and a positive integer `k`, decide whether `D` counters every `k`-attack in `G`. -/
-@[expose] def goodDefense : Set DefenseCheckInstance :=
+@[expose, nolint defsWithUnderscore] def goodDefense : Set DefenseCheckInstance :=
   {x | x.IsWellFormed ∧ IsDefensiveDominatingSet x.graph.induced x.attackSize x.defenseFinset}
 
 /-- **Problem 8 (`BadDefense`)** (`defensive_domination.tex:228`): given a graph `G`, a subset `D`
 of vertices, and a positive integer `k`, decide whether there exists a `k`-attack `A` with
 `|A| > count_D(N_G[A])`. -/
-@[expose] def badDefense : Set DefenseCheckInstance :=
+@[expose, nolint defsWithUnderscore] def badDefense : Set DefenseCheckInstance :=
   {x | x.IsWellFormed ∧ ∃ A : Finset {v // v ∈ x.graph.vertices},
     A.card ≤ x.attackSize ∧
       setCount x.defenseFinset (closedNbrFinset x.graph.induced A) < A.card}
@@ -1090,8 +1058,7 @@ theorem mem_goodDefense_iff_not_mem_badDefense {x : DefenseCheckInstance} (hx : 
 
 /-- An instance `(graph, leftPart, rightPart, bound)` of `HallSet` (`defensive_domination.tex:229`):
 a bipartite graph `G` with bipartition classes `U` and `W` and a positive integer `k`. -/
-@[ext]
-structure HallSetInstance where
+@[ext] structure HallSetInstance where
   /-- The bipartite simple graph `G`. -/
   graph : Graph
   /-- First bipartition class `U`. -/
@@ -1103,7 +1070,7 @@ structure HallSetInstance where
   deriving DecidableEq, Repr, Inhabited
 
 /-- Framed binary encoding of `HallSetInstance`. -/
-@[expose] def encHallSet : HallSetInstance ↪ List Bool where
+@[expose, nolint defsWithUnderscore] def encHallSet : HallSetInstance ↪ List Bool where
   toFun x := encPair (encPair encGraph (encPair (encList encNat) (encList encNat))) encNat
     ((x.graph, (x.leftPart, x.rightPart)), x.bound)
   inj' x y h := by
@@ -1113,35 +1080,30 @@ structure HallSetInstance where
     simp only [Prod.mk.injEq] at hp
     rw [hp.1.1, hp.1.2.1, hp.1.2.2, hp.2]
 
-@[fun_prop]
-theorem encHallSet_graph_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encHallSet_graph_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → HallSetInstance} (hf : ComputableInPolyTime f encIn encHallSet) :
     ComputableInPolyTime (fun x => (f x).graph) encIn encGraph :=
   (fst encGraph (encPair (encList encNat) (encList encNat))).comp
     ((fst _ encNat).comp (hf.of_enc_eq fun _ => rfl))
 
-@[fun_prop]
-theorem encHallSet_leftPart_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encHallSet_leftPart_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → HallSetInstance} (hf : ComputableInPolyTime f encIn encHallSet) :
     ComputableInPolyTime (fun x => (f x).leftPart) encIn (encList encNat) :=
   (fst (encList encNat) (encList encNat)).comp
     ((snd encGraph _).comp ((fst _ encNat).comp (hf.of_enc_eq fun _ => rfl)))
 
-@[fun_prop]
-theorem encHallSet_rightPart_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encHallSet_rightPart_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → HallSetInstance} (hf : ComputableInPolyTime f encIn encHallSet) :
     ComputableInPolyTime (fun x => (f x).rightPart) encIn (encList encNat) :=
   (snd (encList encNat) (encList encNat)).comp
     ((snd encGraph _).comp ((fst _ encNat).comp (hf.of_enc_eq fun _ => rfl)))
 
-@[fun_prop]
-theorem encHallSet_bound_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encHallSet_bound_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → HallSetInstance} (hf : ComputableInPolyTime f encIn encHallSet) :
     ComputableInPolyTime (fun x => (f x).bound) encIn encNat :=
   (snd _ encNat).comp (hf.of_enc_eq fun _ => rfl)
 
-@[fun_prop]
-theorem encHallSet_mk_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encHallSet_mk_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {g : γ → Graph} {u w : γ → List ℕ} {k : γ → ℕ}
     (hg : ComputableInPolyTime g encIn encGraph)
     (hu : ComputableInPolyTime u encIn (encList encNat))
@@ -1164,33 +1126,30 @@ partition of `V(G)`, and every edge of `G.induced` connects `U` to `W`. -/
 
 /-- Open neighborhood `N_G(X) = N_G[X] \ X` of a vertex finset `X` (`defensive_domination.tex:147`).
 -/
-noncomputable def openNeighborFinset {V : Type*} [Fintype V]
+@[nolint defsWithUnderscore] noncomputable def openNeighborFinset {V : Type*} [Fintype V]
     (G : _root_.SimpleGraph V) (X : Finset V) : Finset V := by
   classical exact closedNbrFinset G X \ X
 
-@[simp]
-theorem mem_openNeighborFinset {V : Type*} [Fintype V] {G : _root_.SimpleGraph V}
+@[simp] theorem mem_openNeighborFinset {V : Type*} [Fintype V] {G : _root_.SimpleGraph V}
     {X : Finset V} {w : V} :
     w ∈ openNeighborFinset G X ↔ w ∈ closedNbrFinset G X ∧ w ∉ X := by
   classical simp only [openNeighborFinset, Finset.mem_sdiff]
 
-@[simp]
-theorem openNeighborFinset_empty {V : Type*} [Fintype V] (G : _root_.SimpleGraph V) :
+@[simp] theorem openNeighborFinset_empty {V : Type*} [Fintype V] (G : _root_.SimpleGraph V) :
     openNeighborFinset G ∅ = ∅ := by
   ext w; simp only [mem_openNeighborFinset, closedNbrFinset_empty, Finset.notMem_empty, false_and]
 
 /-- **Problem 9 (`HallSet`)** (`defensive_domination.tex:229`): given a bipartite graph `G` with
 bipartition classes `U` and `W` and a positive integer `k`, decide whether there exists `X ⊆ U`
 with `|N_G(X)| < |X| ≤ k`. -/
-@[expose] def hallSet : Set HallSetInstance :=
+@[expose, nolint defsWithUnderscore] def hallSet : Set HallSetInstance :=
   {x | x.IsBipartition ∧ ∃ X : Finset {v // v ∈ x.graph.vertices},
     (∀ u ∈ X, u.1 ∈ x.leftPart) ∧ X.card ≤ x.bound ∧
       (openNeighborFinset x.graph.induced X).card < X.card}
 
 /-- An instance `(graph, delBudget, cliqueSize)` of `CliqueNodeDeletion`
 (`defensive_domination.tex:262`, Rutenburg 1986). -/
-@[ext]
-structure CliqueNodeDeletionInstance where
+@[ext] structure CliqueNodeDeletionInstance where
   /-- The input simple graph `G`. -/
   graph : Graph
   /-- Positive vertex-deletion budget `s`. -/
@@ -1208,28 +1167,24 @@ structure CliqueNodeDeletionInstance where
     simp only [Prod.mk.injEq] at hp
     rw [hp.1.1, hp.1.2, hp.2]
 
-@[fun_prop]
-theorem encCliqueNodeDeletion_graph_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encCliqueNodeDeletion_graph_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → CliqueNodeDeletionInstance} (hf : ComputableInPolyTime f encIn encCliqueNodeDeletion) :
     ComputableInPolyTime (fun x => (f x).graph) encIn encGraph :=
   (fst encGraph encNat).comp ((fst (encPair encGraph encNat) encNat).comp
     (hf.of_enc_eq fun _ => rfl))
 
-@[fun_prop]
-theorem encCliqueNodeDeletion_delBudget_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encCliqueNodeDeletion_delBudget_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → CliqueNodeDeletionInstance} (hf : ComputableInPolyTime f encIn encCliqueNodeDeletion) :
     ComputableInPolyTime (fun x => (f x).delBudget) encIn encNat :=
   (snd encGraph encNat).comp ((fst (encPair encGraph encNat) encNat).comp
     (hf.of_enc_eq fun _ => rfl))
 
-@[fun_prop]
-theorem encCliqueNodeDeletion_cliqueSize_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encCliqueNodeDeletion_cliqueSize_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → CliqueNodeDeletionInstance} (hf : ComputableInPolyTime f encIn encCliqueNodeDeletion) :
     ComputableInPolyTime (fun x => (f x).cliqueSize) encIn encNat :=
   (snd (encPair encGraph encNat) encNat).comp (hf.of_enc_eq fun _ => rfl)
 
-@[fun_prop]
-theorem encCliqueNodeDeletion_mk_polyTime {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem encCliqueNodeDeletion_mk_polyTime {γ : Type} {encIn : γ ↪ List Bool}
     {g : γ → Graph} {s t : γ → ℕ} (hg : ComputableInPolyTime g encIn encGraph)
     (hs : ComputableInPolyTime s encIn encNat) (ht : ComputableInPolyTime t encIn encNat) :
     ComputableInPolyTime (fun x => CliqueNodeDeletionInstance.mk (g x) (s x) (t x))
@@ -1239,7 +1194,7 @@ theorem encCliqueNodeDeletion_mk_polyTime {γ : Type} {encIn : γ ↪ List Bool}
 /-- **Problem 10 (`CliqueNodeDeletion`)** (`defensive_domination.tex:262`): given a graph `G` and
 positive integers `s` and `t`, decide whether `G` admits a set `X` of at most `s` vertices such
 that `G \ X` is `K_t`-free. -/
-@[expose] def cliqueNodeDeletion : Set CliqueNodeDeletionInstance :=
+@[expose, nolint defsWithUnderscore] def cliqueNodeDeletion : Set CliqueNodeDeletionInstance :=
   {x | 1 ≤ x.delBudget ∧ 1 ≤ x.cliqueSize ∧ ∃ X : Finset {v // v ∈ x.graph.vertices},
     X.card ≤ x.delBudget ∧
       (x.graph.induced.induce ((X : Set {v // v ∈ x.graph.vertices})ᶜ)).CliqueFree x.cliqueSize}
@@ -1303,25 +1258,22 @@ theorem mem_cliqueNodeDeletion_iff_isEmpty_embedding {x : CliqueNodeDeletionInst
 /-! ### 5. Shared polynomial-time list and `Graph.ofAdj` helpers -/
 
 /-- Deduplicates a list of natural numbers in order of first occurrence. -/
-def dedupNat (xs : List ℕ) : List ℕ :=
+@[nolint defsWithUnderscore] def dedupNat (xs : List ℕ) : List ℕ :=
   selectDistinct xs (List.replicate xs.length true)
 
-@[simp]
-theorem mem_dedupNat {xs : List ℕ} {v : ℕ} : v ∈ dedupNat xs ↔ v ∈ xs :=
+@[simp] theorem mem_dedupNat {xs : List ℕ} {v : ℕ} : v ∈ dedupNat xs ↔ v ∈ xs :=
   mem_selectDistinct_replicate
 
 theorem nodup_dedupNat (xs : List ℕ) : (dedupNat xs).Nodup :=
   nodup_selectDistinct _ _
 
-@[simp]
-theorem toFinset_dedupNat (xs : List ℕ) : (dedupNat xs).toFinset = xs.toFinset := by
+@[simp] theorem toFinset_dedupNat (xs : List ℕ) : (dedupNat xs).toFinset = xs.toFinset := by
   ext v; simp only [List.mem_toFinset, mem_dedupNat]
 
 theorem length_dedupNat (xs : List ℕ) : (dedupNat xs).length = xs.toFinset.card :=
   length_selectDistinct_replicate xs
 
-@[fun_prop]
-theorem computableInPolyTime_dedupNat {γ : Type} {encIn : γ ↪ List Bool}
+@[fun_prop] theorem computableInPolyTime_dedupNat {γ : Type} {encIn : γ ↪ List Bool}
     {f : γ → List ℕ} (hf : ComputableInPolyTime f encIn (encList encNat)) :
     ComputableInPolyTime (fun x => dedupNat (f x)) encIn (encList encNat) :=
   (computableInPolyTime_selectDistinct encNat).comp
@@ -1329,8 +1281,7 @@ theorem computableInPolyTime_dedupNat {γ : Type} {encIn : γ ↪ List Bool}
       ((length_list encNat).comp hf)))
 
 /-- Mapping a subtype finset to ambient values and restricting back is the identity. -/
-@[simp]
-theorem subtype_map_subtype {α : Type*} {p : α → Prop} [DecidablePred p]
+@[simp] theorem subtype_map_subtype {α : Type*} {p : α → Prop} [DecidablePred p]
     (D : Finset {x // p x}) : (D.map (.subtype p)).subtype p = D := by
   ext ⟨x, hx⟩
   simp only [Finset.mem_subtype, Finset.mem_map, Function.Embedding.coe_subtype, Subtype.exists]
@@ -1373,7 +1324,7 @@ theorem filter_range_lt_eq_range {b : ℕ} :
     · rw [← heq, List.filter_eq_self.mpr fun r hr => decide_eq_true (List.mem_range.mp hr)]
 
 /-- Executable closed-neighborhood membership test `d ∈ N_G[A]` for a list `A` of vertices. -/
-@[expose] def inClosedNbrBool (G : Graph) (A : List ℕ) (d : ℕ) : Bool :=
+@[expose, nolint defsWithUnderscore] def inClosedNbrBool (G : Graph) (A : List ℕ) (d : ℕ) : Bool :=
   A.any fun a => decide (d = a) || G.adjBool a d
 
 /-- For a duplicate-free defender list `D ⊆ V(G)` and attack list `A ⊆ V(G)`, `count_D(N_G[A])`
@@ -1403,7 +1354,7 @@ theorem setCount_closedNbr_eq_filter_length {G : Graph} {D A : List ℕ}
 
 /-- Graph isomorphism identifying `(Graph.ofAdj vs adj).induced` with the simple graph on
 `Fin vs.length` generated by a symmetric Boolean adjacency predicate `adj`. -/
-def ofAdjInducedIso {V : Type} (vs : List V) (adj : V → V → Bool)
+@[nolint defsWithUnderscore] def ofAdjInducedIso {V : Type} (vs : List V) (adj : V → V → Bool)
     (hsym : ∀ u v, adj u v = adj v u) :
     _root_.SimpleGraph.fromRel (fun i j : Fin vs.length => adj vs[i.1] vs[j.1] = true) ≃g
       (Graph.ofAdj vs adj).induced where
@@ -1492,5 +1443,32 @@ theorem mem_goodDefense_iff {x : DefenseCheckInstance} :
 theorem inClosedNbrBool_eq_true_iff (G : Graph) (A : List ℕ) (d : ℕ) :
     inClosedNbrBool G A d = true ↔ ∃ a ∈ A, d = a ∨ G.toSimpleGraph.Adj a d := by
   simp [inClosedNbrBool, Graph.adjBool_eq_true_iff G _ _]
+
+attribute [nolint defsWithUnderscore] DefensiveDomInstance.graph DefensiveDomInstance.attackSize
+  DefensiveDomInstance.defenseSize instDecidableEqDefensiveDomInstance
+  instDecidableEqDefensiveDomInstance.decEq instReprDefensiveDomInstance
+  instReprDefensiveDomInstance.repr instInhabitedDefensiveDomInstance
+  instInhabitedDefensiveDomInstance.default ADefensiveDomMultisetInstance.graph
+  ADefensiveDomMultisetInstance.attacks ADefensiveDomMultisetInstance.lowerDefense
+  ADefensiveDomMultisetInstance.upperDefense ADefensiveDomMultisetInstance.defenseSize
+  instDecidableEqADefensiveDomMultisetInstance instDecidableEqADefensiveDomMultisetInstance.decEq
+  instReprADefensiveDomMultisetInstance instReprADefensiveDomMultisetInstance.repr
+  instInhabitedADefensiveDomMultisetInstance instInhabitedADefensiveDomMultisetInstance.default
+  DefenseCheckInstance.graph DefenseCheckInstance.defense DefenseCheckInstance.attackSize
+  instDecidableEqDefenseCheckInstance instDecidableEqDefenseCheckInstance.decEq
+  instReprDefenseCheckInstance instReprDefenseCheckInstance.repr instInhabitedDefenseCheckInstance
+  instInhabitedDefenseCheckInstance.default HallSetInstance.graph HallSetInstance.leftPart
+  HallSetInstance.rightPart HallSetInstance.bound instDecidableEqHallSetInstance
+  instDecidableEqHallSetInstance.decEq instReprHallSetInstance instReprHallSetInstance.repr
+  instInhabitedHallSetInstance instInhabitedHallSetInstance.default CliqueNodeDeletionInstance.graph
+  CliqueNodeDeletionInstance.delBudget CliqueNodeDeletionInstance.cliqueSize
+  instDecidableEqCliqueNodeDeletionInstance instDecidableEqCliqueNodeDeletionInstance.decEq
+  instReprCliqueNodeDeletionInstance instReprCliqueNodeDeletionInstance.repr
+  instInhabitedCliqueNodeDeletionInstance instInhabitedCliqueNodeDeletionInstance.default
+  closedNbrFinset SetCounters IsDefensiveDominatingSet MultisetCounters
+  IsDefensiveDominatingMultiset multisetCount kDefensiveDominatingSet encADefensiveDomMultiset
+  vertexMultisetOfList ADefensiveDomMultisetInstance.IsWellFormed aDefensiveDominatingMultiset
+  DefenseCheckInstance.defenseFinset DefenseCheckInstance.IsWellFormed HallSetInstance.IsBipartition
+  encCliqueNodeDeletion
 
 end Papers.arxiv_2504_14390

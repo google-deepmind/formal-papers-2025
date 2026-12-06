@@ -21,10 +21,10 @@ import TauCeti.RepresentationTheory.Induction.Character
 /-!
 # Group Representations, Character Theory, and Induced Representations
 
-This module formalizes Sections 2.1–2.3 (`\label{Sec: Prelim}`, `Paper-AMC2025-nbvan-v6.tex`,
+This module formalizes Sections 2.1–2.3 (`Paper-AMC2025-nbvan-v6.tex`,
 lines 134–315) of Bich Van Nguyen and Nguyen Cao Manh Thang, *"Representation Theory of
 $UT_3(\mathbb{F}_3)$ and its Applications to Equivariant Decomposition in Neural Architectures"*
-(`arXiv:2507.08397`).
+(`arXiv:2507.08397v1`).
 
 ## Main declarations
 
@@ -71,37 +71,38 @@ $UT_3(\mathbb{F}_3)$ and its Applications to Equivariant Decomposition in Neural
 ## Source correspondence
 
 * **§2.1 (`Paper-AMC2025-nbvan-v6.tex`, lines 134–226)**:
-  * Definitions 2.1–2.4, Remark 1, & Definitions 2.6–2.7 (eq. `(2.1)`): modeled by `MulAction`,
-    `IsActionInvariant`, `MulActionHom`, `Representation`, `Representation.asModule`,
+  * Definitions 2.1–2.3, Remark 2.4, Definition 2.5, & Definitions 2.7–2.8 (eq. `(2.1)`): modeled by
+    `MulAction`, `IsActionInvariant`, `MulActionHom`, `Representation`, `Representation.asModule`,
     `Representation.IntertwiningMap`, `Representation.Equiv`, `Subrepresentation`,
     `Representation.IsIrreducible`, `Representation.prod`, `Representation.pi`, and
     `directSumPow`.
-  * Lemma 2.5: `intertwiningMap_eq_zero_of_isEmpty_equiv`,
+  * Lemma 2.6: `intertwiningMap_eq_zero_of_isEmpty_equiv`,
     `exists_eq_smul_id_of_isIrreducible`.
-  * Definition 2.8 (`\label{sem}`, eq. `(2.2)`) & Theorem 2.9:
+  * Definition 2.9 (eq. `(2.2)`) & Theorem 2.10:
     `isSemisimpleRepresentation_of_charZero`, `exists_equiv_pi_irreducible`,
     `exists_invertible_matrix_blockDiagonal`.
 * **§2.2 (`Paper-AMC2025-nbvan-v6.tex`, lines 227–293)**:
-  * Definition 2.10, Proposition 2.11, eq. `(2.3)`, &
-    Definition 2.12 (eq. `(2.4)`): `Representation.character`, `character_one_complex`,
+  * Definition 2.11, Proposition 2.12, eq. `(2.3)`, &
+    Definition 2.13 (eq. `(2.4)`): `Representation.character`, `character_one_complex`,
     `character_inv_complex`, `character_conj_complex`, `character_prod_apply`, `character_pi`,
     `character_directSumPow`, `hermitianCharPairing`,
     `hermitianCharPairing_character_eq_characterPairing`.
-  * Theorems 2.13, 2.14 (`\label{char}`, eqs. `(2.5)`–`(2.7)`), Definition 2.15,
-    & Theorem 2.16: `hermitianCharPairing_character_eq_zero_of_isEmpty_equiv`,
+  * Theorems 2.14, 2.15 (eqs. `(2.5)`–`(2.7)`), Definition 2.16,
+    & Theorem 2.17: `hermitianCharPairing_character_eq_zero_of_isEmpty_equiv`,
     `isIrreducible_iff_hermitianCharPairing_self_eq_one`,
     `hermitianCharPairing_directSumPow_eq_multiplicity`, `IsConj`, `ConjClasses`,
     `card_irreducibleCharacters_complex_eq_card_conjClasses`.
 * **§2.3 (`Paper-AMC2025-nbvan-v6.tex`, lines 294–315)**:
-  * Definition 2.17 & Remark 2: `Representation.coind H.subtype θ`,
+  * Definition 2.18 & Remark 2.19: `Representation.coind H.subtype θ`,
     `coindVEquivRightCosetFun`, `instFiniteDimensionalCoindV`, `finrank_coindV`.
-  * Theorem 2.18 (`\label{char3}`, eq. `(2.8)`): `character_coind_eq_character_ind`,
+  * Theorem 2.20 (eq. `(2.8)`): `character_coind_eq_character_ind`,
     `character_coind_eq_character_indFDRep`, `character_coind_eq_sum_quotient`,
     `character_coind_eq_sum_transversal`, `character_coind_eq_card_inv_mul_sum`.
 
 ## Formalization Notes
 
-* **Missing normalization factor in Theorem 2.18, eq. `(2.8)` (`\label{char3}`, line 312)**:
+* **Missing normalization factor in Theorem 2.20, eq. `(2.8)` (`Paper-AMC2025-nbvan-v6.tex`,
+  line 312)**:
   The transversal sum $\chi_{\mathrm{Ind}_H^G(\theta)}(u) = \sum_{r \in R,\, r^{-1} u r \in H}
   \chi_\theta(r^{-1} u r)$ holds as stated (`character_coind_eq_sum_transversal`), whereas the
   second equality omits $|H|^{-1}$ when reindexing from left coset representatives $r \in R$ to all
@@ -111,7 +112,7 @@ $UT_3(\mathbb{F}_3)$ and its Applications to Equivariant Decomposition in Neural
   `character_coind_ne_unnormalized_sum_perm_fin_three`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_08397
 
@@ -123,6 +124,7 @@ section GroupActions
 
 /-- A map `φ : X → Y` is invariant under an action of `G` on `X` if `φ (g • x) = φ x` for all
 `g : G` and `x : X`. -/
+@[nolint defsWithUnderscore]
 def IsActionInvariant (G : Type*) {X Y : Type*} [SMul G X] (φ : X → Y) : Prop :=
   ∀ (g : G) (x : X), φ (g • x) = φ x
 
@@ -168,6 +170,7 @@ variable {k G ι : Type*} [Semiring k] [Monoid G] {V : ι → Type*}
 
 /-- Multiplicity-indexed direct sum `⨁ i, (V i)^(⊕ m i)` of a family of representations `μ i`,
 modeled on the product carrier `∀ i : ι, Fin (m i) → V i` with componentwise action. -/
+@[nolint defsWithUnderscore]
 noncomputable def directSumPow (μ : ∀ i, Representation k G (V i)) (m : ι → ℕ) :
     Representation k G (∀ i : ι, Fin (m i) → V i) :=
   Representation.pi fun i ↦ Representation.pi fun _ ↦ μ i
@@ -446,6 +449,7 @@ section HermitianPairing
 
 /-- Normalized Hermitian inner product `(Nat.card G : ℂ)⁻¹ * ∑ g : G, χ₁ g * conj (χ₂ g)` of two
 complex-valued functions on a finite type `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hermitianCharPairing {G : Type*} [Fintype G] (χ₁ χ₂ : G → ℂ) : ℂ :=
   (Nat.card G : ℂ)⁻¹ * ∑ g : G, χ₁ g * starRingEnd ℂ (χ₂ g)
 
@@ -536,6 +540,7 @@ variable {k G W : Type*} [CommRing k] [Group G] {H : Subgroup G}
 /-- Linear equivalence identifying the coinduced space `Representation.coindV H.subtype θ` with
 functions on the right coset space `Quotient (QuotientGroup.rightRel H) → W`, sending `f` to its
 values at the chosen right-coset representatives `q.out`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coindVEquivRightCosetFun (θ : Representation k H W) :
     Representation.coindV H.subtype θ ≃ₗ[k] (Quotient (QuotientGroup.rightRel H) → W) :=
   TauCeti.Rep.coindSubtypeEquivPi (Rep.of θ)

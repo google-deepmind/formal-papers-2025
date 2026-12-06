@@ -1,0 +1,9 @@
+✔ [15015/15237] Built Papers.arxiv_2503_22966.PGroupUniqueSubgroup (3.3s)
+✔ [15252/15264] Built Papers.arxiv_2503_22966.NonNormalizerCount (6.4s)
+✖ [15254/15264] Building Papers.arxiv_2503_22966.PrimeOrderGroups (11s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2503_22966/PrimeOrderGroups.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2503_22966/PrimeOrderGroups.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2503_22966/PrimeOrderGroups.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2503_22966/PrimeOrderGroups.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2503_22966/PrimeOrderGroups.setup.json --json
+error: Papers/arxiv_2503_22966/PrimeOrderGroups.lean:1035:37: Unknown identifier `NormalSubgroup`
+✔ [15262/15264] Built Papers.arxiv_2503_22966.FewNonNormalizers (9.8s)
+Some required targets logged failures:
+- Papers.arxiv_2503_22966.PrimeOrderGroups
+error: build failed

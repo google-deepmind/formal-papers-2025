@@ -15,14 +15,14 @@ public import Papers.arxiv_2509_15191.TreeTheoryInterp
 public import PaperLib.ModelTheory.BackAndForth.RelationalBridge
 
 /-!
-# Proof of Theorem 1 and Non-Sequentiality Corollaries
+# Proof of Theorem 2 and Non-Sequentiality Corollaries
 
 This module formalizes Section 5 (`cantor_robinson.tex`, lines 3630–3896) and the main results
 of Section 2 (`cantor_robinson.tex`, lines 420–598) of Juvenal Murwanashyaka,
 *"A non-sequential arithmetical theory with pairing"* (`arXiv:2509.15191v1`):
 
-1. **Growth function $\rho_n$ and Counting Lemma** (`cantor_robinson.tex`, lines 3637–3670):
-   `rho` and `counting_lemma`.
+1. **Growth function $\rho_n$ and Counting Lemma** (`cantor_robinson.tex`, lines 3637–3670,
+   Lemma 15): `rho` and `counting_lemma`.
 2. **Row-swap automorphism $\tau$ on $\mathcal{M}$** (`cantor_robinson.tex`, lines 3732–3760):
    `swapRowTSet`, `swapRowEquiv`, handling the standard case $w \in \mathbb{N}$.
 3. **Finite-round Ehrenfeucht–Fraïssé strategy on `robinsonLang.GraphExpanded MModel`**
@@ -31,11 +31,11 @@ of Section 2 (`cantor_robinson.tex`, lines 420–598) of Juvenal Murwanashyaka,
    `TauCeti.EFStrategy` via `firstExtensionLemma_of_isLTIsoOn`, and deduces
    `robinsonLang.UnnestedBoundedRankEquiv n ![w, a] ![w, b]` via
    `FirstOrder.Language.nonempty_efStrategy_graphExpanded_iff_unnestedBoundedRankEquiv`.
-4. **Theorem `\label{QPLUSCANTORPAIRING}`** (`cantor_robinson.tex`, lines 420–428):
+4. **Theorem 2** (`cantor_robinson.tex`, lines 420–428):
    `qThetaTheory_has_model_unnestedBoundedRankEquiv` and `mModel_unnestedBoundedRankEquiv`.
-5. **Corollary `\label{QPLUSCANTORPAIRINGCorollary}`** (`cantor_robinson.tex`, lines 434–521):
+5. **Corollary 3** (`cantor_robinson.tex`, lines 434–521):
    `not_isVaughtTheory_qThetaTheory` and `not_isSequentialDirect_qThetaTheory`.
-6. **Tree-theory Corollary** (`cantor_robinson.tex`, lines 572–598):
+6. **Tree-theory Corollary (Corollary 4)** (`cantor_robinson.tex`, lines 572–598):
    `not_isVaughtTheory_treeTheory` and `not_isSequentialDirect_treeTheory`.
 
 All proofs in this module rely only on standard Lean axioms.
@@ -111,8 +111,7 @@ theorem rho_le_succ (n k : ℕ) : rho n k ≤ rho n (k + 1) :=
 theorem one_le_rho_succ (n k : ℕ) : 1 ≤ rho n (k + 1) := by
   have := rho_lt_succ n k; omega
 
-/-- Cardinality bound used in Case 2 of Theorem `\label{QPLUSCANTORPAIRING}`
-(`cantor_robinson.tex`, line 3772):
+/-- Cardinality bound used in Case 2 of Theorem 2 (`cantor_robinson.tex`, line 3772):
 $|\mathcal{V}_{\rho_n(n)+1}(\{w\})| + 1 < \rho_n(n+1)$. -/
 theorem ncard_vSet_singleton_lt_rho_succ (n : ℕ) (w : ↥TSet) :
     (vSet (rho n n + 1) ({w} : Set ↥TSet)).ncard + 1 < rho n (n + 1) := by
@@ -1014,7 +1013,7 @@ private theorem initial_good_ltIso {K : ℕ} {w : ↥TSet} {qStar pStar : ℕ}
   exact ⟨H, hgoodH, isLTIsoOn_iff.mpr ⟨hembH, himageH⟩,
     hH_w w (subset_wSet K _ rfl), hH_q 0⟩
 
-/-! ### Theorem `\label{QPLUSCANTORPAIRING}` (`cantor_robinson.tex`, lines 420–428, 3697–3896) -/
+/-! ### Theorem 2 (`cantor_robinson.tex`, lines 420–428, 3697–3896) -/
 
 /-- The finite set $A_n = \{\mathsf{d}^0_k \mid 1 \le k \le \rho_n(n+1)\}$ in `MModel`
 (`cantor_robinson.tex`, line 3704). -/
@@ -1029,11 +1028,10 @@ theorem mem_witnessFinset_iff {n : ℕ} {x : MModel} :
   classical
   simp [witnessFinset, eq_comm]
 
-/-- Theorem `\label{QPLUSCANTORPAIRING}` on the concrete tree model `MModel`
-(`cantor_robinson.tex`, lines 420–428, 3697–3896): for every $n \in \mathbb{N}$ and every
-$w \in \mathcal{M}$, there exist $a \in A_n$ and $b \notin A_n$ such that
-$(\mathcal{M}, w, a) \equiv_n (\mathcal{M}, w, b)$ on all unnested first-order formulas of
-quantifier rank at most $n$. -/
+/-- Theorem 2 on the concrete tree model `MModel` (`cantor_robinson.tex`, lines 420–428,
+3697–3896): for every $n \in \mathbb{N}$ and every $w \in \mathcal{M}$, there exist $a \in A_n$
+and $b \notin A_n$ such that $(\mathcal{M}, w, a) \equiv_n (\mathcal{M}, w, b)$ on all unnested
+first-order formulas of quantifier rank at most $n$. -/
 theorem mModel_unnestedBoundedRankEquiv (n : ℕ) :
     ∀ w : MModel, ∃ a ∈ witnessFinset n, ∃ b ∉ witnessFinset n,
       robinsonLang.UnnestedBoundedRankEquiv n ![w, a] ![w, b] := by
@@ -1120,7 +1118,7 @@ theorem mModel_unnestedBoundedRankEquiv (n : ℕ) :
     exact (nonempty_efStrategy_graphExpanded_iff_unnestedBoundedRankEquiv (L := robinsonLang)
       (k := n) (a := ![Sum.inr g, Sum.inr a₀]) (b := ![Sum.inr g, Sum.inr b₀])).mp ⟨hstrat⟩
 
-/-- Theorem `\label{QPLUSCANTORPAIRING}` (`cantor_robinson.tex`, lines 420–428):
+/-- Theorem 2 (`cantor_robinson.tex`, lines 420–428):
 $\mathsf{Q} + \Theta$ has a model $\mathcal{M}$ such that for every $n \in \mathbb{N}$ there
 exists a finite set $A_n \subseteq M$ such that for every $w \in M$ there exist $a \in A_n$ and
 $b \notin A_n$ satisfying $(\mathcal{M}, w, a) \equiv_n (\mathcal{M}, w, b)$ on all unnested
@@ -1133,7 +1131,7 @@ theorem qThetaTheory_has_model_unnestedBoundedRankEquiv :
   ⟨MModel, ⟨Sum.inl 0⟩, instStructureMModel, instModelQThetaTheoryMModel,
     fun n ↦ ⟨witnessFinset n, mModel_unnestedBoundedRankEquiv n⟩⟩
 
-/-! ### Corollary `\label{QPLUSCANTORPAIRINGCorollary}` (`cantor_robinson.tex`, lines 434–521) -/
+/-! ### Corollary 3 (`cantor_robinson.tex`, lines 434–521) -/
 
 /-- Iterated pairing term $\pi_k(t_0, \ldots, t_{k+1})$ (`cantor_robinson.tex`, lines 460–465):
 $\pi_0(t_0, t_1) = \pi(t_0, t_1)$ and
@@ -1384,7 +1382,7 @@ private theorem realize_starMemFormula {M : Type*} [robinsonLang.Structure M] {k
           simp only [hi0, hi1, ↓reduceIte]
           rw [heq_l, heq_r]
 
-/-- Corollary `\label{QPLUSCANTORPAIRINGCorollary}` (`cantor_robinson.tex`, lines 434–521):
+/-- Corollary 3 (`cantor_robinson.tex`, lines 434–521):
 $\mathsf{Q} + \Theta$ is not a Vaught theory (does not directly interpret $\mathsf{VS}$). -/
 theorem not_isVaughtTheory_qThetaTheory : ¬ IsVaughtTheory qThetaTheory := by
   intro hvaught
@@ -1439,19 +1437,19 @@ theorem not_isVaughtTheory_qThetaTheory : ¬ IsVaughtTheory qThetaTheory := by
   rw [BoundedFormula.realize_unnest, BoundedFormula.realize_unnest, hw a, hw b] at hunnest
   exact hbA (hunnest.mp haA)
 
-/-- Consequence of Corollary `\label{QPLUSCANTORPAIRINGCorollary}`: $\mathsf{Q} + \Theta$ is not
-sequential (since every sequential theory is a Vaught theory). -/
+/-- Consequence of Corollary 3: $\mathsf{Q} + \Theta$ is not sequential (since every sequential
+theory is a Vaught theory). -/
 theorem not_isSequentialDirect_qThetaTheory : ¬ IsSequentialDirect qThetaTheory :=
   fun h ↦ not_isVaughtTheory_qThetaTheory h.isVaughtTheory
 
-/-! ### Tree-theory Corollary (`cantor_robinson.tex`, lines 572–598) -/
+/-! ### Corollary 4: Tree-theory Corollary (`cantor_robinson.tex`, lines 572–598) -/
 
-/-- Corollary (`cantor_robinson.tex`, lines 572–598): the tree theory $\mathsf{T}$ of
+/-- Corollary 4 (`cantor_robinson.tex`, lines 572–598): the tree theory $\mathsf{T}$ of
 Kristiansen and Murwanashyaka is not a Vaught theory. -/
 theorem not_isVaughtTheory_treeTheory : ¬ IsVaughtTheory treeTheory :=
   not_isVaughtTheory_treeTheory_of_qThetaTheory not_isVaughtTheory_qThetaTheory
 
-/-- Consequence of the Tree-theory Corollary: $\mathsf{T}$ is not sequential. -/
+/-- Consequence of Corollary 4: $\mathsf{T}$ is not sequential. -/
 theorem not_isSequentialDirect_treeTheory : ¬ IsSequentialDirect treeTheory :=
   not_isSequentialDirect_treeTheory_of_qThetaTheory not_isSequentialDirect_qThetaTheory
 

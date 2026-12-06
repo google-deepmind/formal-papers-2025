@@ -22,6 +22,7 @@ import Mathlib.Algebra.Order.GroupWithZero.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.List.Basic
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Papers.arxiv_2510_14147.VertexSplit
@@ -816,5 +817,9 @@ theorem exists_coverTree (S : Finset X) (hS : S.Nonempty) :
     }, rfl⟩
 
 end AbstractCoverTree
+
+attribute [nolint defsWithUnderscore]
+  CoverTree.points CoverTree.minLevel CoverTree.maxLevel CoverTree.rootPt CoverTree.children
+  CoverTree.levelVerts CoverTree.levelCandidates CoverTree.levelQuery
 
 end Papers.arxiv_2510_14147

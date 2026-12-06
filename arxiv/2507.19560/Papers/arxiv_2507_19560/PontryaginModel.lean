@@ -37,11 +37,8 @@ extremals.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2507.19560`):
-  Eqs. `\eqref{eq:lienard}`, `\eqref{eq:lienard_driven_vector}`, `\eqref{eq:bound_force}`,
-  `\eqref{eq:min_prob}`, `\eqref{eq:initial-and-final-cond}`, `\eqref{eq:hamiltonian}`,
-  `\eqref{eq:canon_eq}`, `\eqref{eq:hamiltonian_optimal}`, `\eqref{eq:transversality}`, and
-  `\eqref{eq:grad_chi}`.
+* `main.tex` (`arXiv:2507.19560v2`):
+  Eqs. `(1)–(9)` and Eq. `(17)`.
 
 ## Formalization Notes
 
@@ -58,7 +55,8 @@ namespace Papers.arxiv_2507_19560
 /-! ### 1. Pontryagin Hamiltonian and Costate Vector Field -/
 
 /-- The Pontryagin Hamiltonian `ℋ(x, p, p₀; F) = ⟪p, f(x, F)⟫ + p₀` for the driven Liénard
-oscillator (`Eq. (6)` of `arXiv:2507.19560`). -/
+oscillator (`Eq. (6)` of `arXiv:2507.19560v2`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pontryaginHamiltonian (μ : ℝ) (h V : ℝ → ℝ)
     (x p : EuclideanSpace ℝ (Fin 2)) (p₀ F : ℝ) : ℝ :=
   p 0 * x 1 + p 1 * (-μ * h (x 0) * x 1 - deriv V (x 0) + F) + p₀
@@ -97,7 +95,8 @@ theorem pontryaginHamiltonian_neg_symmetry (μ : ℝ) (h V : ℝ → ℝ) [ODE.I
   ring
 
 /-- The costate vector field `-∇ₓ ℋ = -(Dₓ f(x, F))* p` governing `dp/dt` (`Eq. (7)` of
-`arXiv:2507.19560`). -/
+`arXiv:2507.19560v2`). -/
+@[nolint defsWithUnderscore]
 noncomputable def costateField (μ : ℝ) (h V : ℝ → ℝ)
     (x p : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   ODE.vec2 (p 1 * (μ * deriv h (x 0) * x 1 + deriv (deriv V) (x 0)))
@@ -158,7 +157,7 @@ theorem costateField_neg_symmetry (μ : ℝ) (h V : ℝ → ℝ) [ODE.IsLienard 
 /-! ### 2. Limit Cycle Defining Function and Directional Derivatives -/
 
 /-- A $C^2$ defining function $\chi_{\ell c} \colon \mathbb{R}^2 \to \mathbb{R}$ for the
-limit cycle of a classical Liénard oscillator (`Eqs. (5), (14), (15)` of `arXiv:2507.19560`):
+limit cycle of a classical Liénard oscillator (`Eqs. (5), (17)` of `arXiv:2507.19560v2`):
 - $\chi_{\ell c}(\bm{x}) = 0$ on the limit cycle, $\chi_{\ell c}(\bm{x}) < 0$ in the interior, and
   $\chi_{\ell c}(\bm{x}) > 0$ in the exterior;
 - the horizontal extreme points of the limit cycle are $(\pm x_{\ell c}^{\max}, 0)$ with
@@ -189,23 +188,29 @@ structure LimitCycleDefiningFunction (μ : ℝ) (h V : ℝ → ℝ) [ODE.IsLiena
   invariant_flow :
     ∀ x : EuclideanSpace ℝ (Fin 2), χ x = 0 → ∀ t : ℝ, 0 ≤ t →
       χ (ODE.lienardFlow μ h V t x) = 0
-  /-- Outward non-vanishing gradient along $\{\chi_{\ell c} = 0\}$ (`Eq. (15)`). -/
+  /-- Outward non-vanishing gradient along $\{\chi_{\ell c} = 0\}$ (`Eq. (17)`). -/
   outward_fderiv :
     ∀ x : EuclideanSpace ℝ (Fin 2), χ x = 0 →
       ∃ c : ℝ, 0 < c ∧ ∀ v : EuclideanSpace ℝ (Fin 2),
         fderiv ℝ χ x v = c * ((μ * h (x 0) * x 1 + deriv V (x 0)) * v 0 + x 1 * v 1)
+
+attribute [nolint defsWithUnderscore]
+  LimitCycleDefiningFunction.χ LimitCycleDefiningFunction.xMax
 
 namespace LimitCycleDefiningFunction
 
 variable {μ : ℝ} {h V : ℝ → ℝ} [ODE.IsLienard μ h V] (lc : LimitCycleDefiningFunction μ h V)
 
 /-- Phase-space interior of the limit cycle (`χ_lc < 0`). -/
+@[nolint defsWithUnderscore]
 def isInterior (x : EuclideanSpace ℝ (Fin 2)) : Prop := lc.χ x < 0
 
 /-- Phase-space exterior of the limit cycle (`χ_lc > 0`). -/
+@[nolint defsWithUnderscore]
 def isExterior (x : EuclideanSpace ℝ (Fin 2)) : Prop := 0 < lc.χ x
 
 /-- Limit cycle locus (`χ_lc = 0`). -/
+@[nolint defsWithUnderscore]
 def memCycle (x : EuclideanSpace ℝ (Fin 2)) : Prop := lc.χ x = 0
 
 theorem isInterior_iff (x : EuclideanSpace ℝ (Fin 2)) : lc.isInterior x ↔ lc.χ x < 0 := Iff.rfl
@@ -239,7 +244,7 @@ theorem fderiv_χ_lienardField_eq_zero {x : EuclideanSpace ℝ (Fin 2)} (hx : lc
   ring
 
 /-- Directional derivative of `χ_lc` along the driven Liénard field on `{χ_lc = 0}` equals
-`c * x₂ * F` (`Eq. (16)` of `arXiv:2507.19560`). -/
+`c * x₂ * F` (`Eq. (19)` of `arXiv:2507.19560v2`). -/
 theorem fderiv_χ_drivenLienardField_eq {x : EuclideanSpace ℝ (Fin 2)} (hx : lc.memCycle x)
     (F : ℝ) :
     ∃ c : ℝ, 0 < c ∧
@@ -251,7 +256,7 @@ theorem fderiv_χ_drivenLienardField_eq {x : EuclideanSpace ℝ (Fin 2)} (hx : l
   ring
 
 /-- Along any curve `γ` reaching `x_f ∈ {χ_lc = 0}` at `t_f` with constant driving `F_f`, the
-first time derivative of `t ↦ χ_lc(γ(t))` at `t_f` is `c_f * x₂(t_f) * F_f` (`Eq. (16)`). -/
+first time derivative of `t ↦ χ_lc(γ(t))` at `t_f` is `c_f * x₂(t_f) * F_f` (`Eq. (19)`). -/
 theorem hasDerivWithinAt_χ_comp_at_terminal {γ : ℝ → EuclideanSpace ℝ (Fin 2)} {s : Set ℝ}
     {tf Ff : ℝ} (hγ : HasDerivWithinAt γ (ODE.drivenLienardField μ h V (γ tf, Ff)) s tf)
     (hmem : lc.memCycle (γ tf)) :
@@ -376,7 +381,7 @@ end LimitCycleDefiningFunction
 
 /-! ### 3. Pontryagin Maximum Principle (PMP) Extremal Conditions -/
 
-/-- Necessary conditions of Pontryagin's Maximum Principle (`Eqs. (4)–(8)` of `arXiv:2507.19560`)
+/-- Necessary conditions of Pontryagin's Maximum Principle (`Eqs. (6)–(9)` of `arXiv:2507.19560v2`)
 for a trajectory-control-costate quadruple `(x, F, p, p₀)` on `[0, t_f]` driving the Liénard
 oscillator to the limit cycle `{χ_lc = 0}` under control bound `|F(t)| ≤ K`. -/
 structure IsPMPExtremal (μ : ℝ) (h V : ℝ → ℝ) [ODE.IsLienard μ h V]
@@ -404,15 +409,15 @@ structure IsPMPExtremal (μ : ℝ) (h V : ℝ → ℝ) [ODE.IsLienard μ h V]
   p₀_nonpos : p₀ ≤ 0
   /-- Non-triviality condition `(p(t), p₀) ≠ (0, 0)` for all `t ∈ [0, t_f]`. -/
   nontrivial : ∀ t ∈ Icc 0 tf, p t ≠ 0 ∨ p₀ ≠ 0
-  /-- Hamiltonian upper bound `ℋ(x(t), p(t), p₀; u) ≤ 0` for all `u ∈ [-K, K]` (`Eq. (7)`). -/
+  /-- Hamiltonian upper bound `ℋ(x(t), p(t), p₀; u) ≤ 0` for all `u ∈ [-K, K]` (`Eq. (8)`). -/
   hamiltonian_max :
     ∀ t ∈ Icc 0 tf, ∀ u ∈ Icc (-K) K, pontryaginHamiltonian μ h V (x t) (p t) p₀ u ≤ 0
-  /-- Hamiltonian vanishing along the optimal control `ℋ(x(t), p(t), p₀; F(t)) = 0` (`Eq. (7)`). -/
+  /-- Hamiltonian vanishing along the optimal control `ℋ(x(t), p(t), p₀; F(t)) = 0` (`Eq. (8)`). -/
   hamiltonian_zero :
     ∀ t ∈ Icc 0 tf, pontryaginHamiltonian μ h V (x t) (p t) p₀ (F t) = 0
   /-- Terminal state lies on the limit cycle `χ_lc(x(t_f)) = 0` (`Eq. (5)`). -/
   terminal_on_lc : lc.memCycle (x tf)
-  /-- Terminal transversality condition `⟪p(t_f), f₀(x(t_f))⟫ = 0` (`Eq. (8)`). -/
+  /-- Terminal transversality condition `⟪p(t_f), f₀(x(t_f))⟫ = 0` (`Eq. (9)`). -/
   transversality : ⟪p tf, ODE.classicalLienardField μ h V (x tf)⟫_ℝ = 0
 
 end Papers.arxiv_2507_19560

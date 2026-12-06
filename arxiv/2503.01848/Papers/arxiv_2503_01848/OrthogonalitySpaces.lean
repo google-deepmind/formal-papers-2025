@@ -10,8 +10,9 @@ module
    README.md.
 -/
 
-public import Papers.arxiv_2503_01848.Preliminaries
+public import PaperLib.Logic.QuantumAlgebra.ImplicativeOrtholattice
 public import PaperLib.Order.Lattice.Orthoposet.OrthogonalitySpace
+import Papers.arxiv_2503_01848.Preliminaries
 
 /-!
 # Implicative Ortholattices as Orthogonality Spaces
@@ -28,19 +29,23 @@ $\mathcal{CL}(X', \perp)$. All proofs use only standard Lean axioms.
 
 Corresponds to Section 3 of `Implicative-ortholattices_as_orthogonality_spaces.tex`:
 
-- `\label{ooml-10}`: `iolOrtho`, `iolOrtho_def`, `iolOrtho_iff`, `instDecidableIolOrtho`.
-- `\label{ooml-20}`: `iolOrtho_comm`, `iolOrtho_symm`, `iolOrtho_self_iff`, `iolOrtho_zero`,
-  `iolOrtho_one_iff`, `iolOrtho_bCompl_of_leL`, `iolOrtho_bCompl_imp`, `iolOrtho_iff_leL_bCompl`.
-- `\label{ooml-30}`: `iolOrtho_imp_bCompl_bCompl`, `not_ooml30_part3_literal_bool`,
-  `not_ooml30_part2_benzeneO6`, `not_ooml30_part3_repaired_benzeneO6`,
-  `not_ooml30_part4_benzeneO6`, `ioml_imp_imp_bCompl_left`, `ioml_imp_imp_bCompl_right`,
-  `ioml_imp_bCompl_bCompl_imp`.
-- `\label{ooml-50}`: `ioml_iolOrtho_iff_cap_eq_zero`.
-- `\label{ooml-40}`: `ioml_iff_iolOrtho_imp_cap_bCompl`.
-- Associated orthogonality space `(X', ⊥)`: `Nonzero`, `instOrthogonalitySpaceNonzero`,
+- Definition 3.2 (`Implicative-ortholattices_as_orthogonality_spaces.tex:755`): `iolOrtho`,
+  `iolOrtho_def`, `iolOrtho_iff`, `instDecidableIolOrtho`.
+- Lemma 3.3 (`Implicative-ortholattices_as_orthogonality_spaces.tex:762`): `iolOrtho_comm`,
+  `iolOrtho_symm`, `iolOrtho_self_iff`, `iolOrtho_zero`, `iolOrtho_one_iff`,
+  `iolOrtho_bCompl_of_leL`, `iolOrtho_bCompl_imp`, `iolOrtho_iff_leL_bCompl`.
+- Lemma 3.4 (`Implicative-ortholattices_as_orthogonality_spaces.tex:773`):
+  `iolOrtho_imp_bCompl_bCompl`, `not_ooml30_part3_literal_bool`, `not_ooml30_part2_benzeneO6`,
+  `not_ooml30_part3_repaired_benzeneO6`, `not_ooml30_part4_benzeneO6`,
+  `ioml_imp_imp_bCompl_left`, `ioml_imp_imp_bCompl_right`, `ioml_imp_bCompl_bCompl_imp`.
+- Proposition 3.5 (`Implicative-ortholattices_as_orthogonality_spaces.tex:789`):
+  `ioml_iolOrtho_iff_cap_eq_zero`.
+- Proposition 3.6 (`Implicative-ortholattices_as_orthogonality_spaces.tex:803`):
+  `ioml_iff_iolOrtho_imp_cap_bCompl`.
+- Associated orthogonality space `(X', ⊥)` (`:814`): `Nonzero`, `instOrthogonalitySpaceNonzero`,
   `ortho_nonzero_iff`.
-- `\label{dacey-10}`, `\label{dacey-20}`:
-  `nonzero_subset_perpSet_perpSet`, `nonzero_perpSet_perpSet_perpSet`,
+- Remarks 3.7 (`Implicative-ortholattices_as_orthogonality_spaces.tex:823`) and Proposition 3.9
+  (`:843`): `nonzero_subset_perpSet_perpSet`, `nonzero_perpSet_perpSet_perpSet`,
   `nonzero_isOrthoclosed_perpSet`, `nonzero_isOrthoclosed_inter`,
   `nonzero_isOrthoclosed_sup`, `orthoclosedImplicativeOrtholattice`,
   `orthoclosedCompleteImplicativeOrtholattice`, `orthoclosedIOL_imp_coe`,
@@ -49,9 +54,9 @@ Corresponds to Section 3 of `Implicative-ortholattices_as_orthogonality_spaces.t
 
 ## Formalization Notes
 
-In `arXiv:2503.01848v1`, Lemma `\label{ooml-30}` states parts (1)–(4) for an arbitrary
-implicative ortholattice, with part (3) written literally as $(x^* \to y) \to x = x^*$. The
-literal part (3) already fails on `Bool` for $x = 0, y = 1$ (see
+In `arXiv:2503.01848v1`, Lemma 3.4 (`Implicative-ortholattices_as_orthogonality_spaces.tex:773`)
+states parts (1)–(4) for an arbitrary implicative ortholattice, with part (3) written literally as
+$(x^* \to y) \to x = x^*$. The literal part (3) already fails on `Bool` for $x = 0, y = 1$ (see
 `not_ooml30_part3_literal_bool`), and part (2), the intended part (3)
 $(x^* \to y) \to y = x^*$, and part (4) all fail in the six-element benzene implicative
 ortholattice `BenzeneO6` for $x = a, y = b$ (see `not_ooml30_part2_benzeneO6`,
@@ -144,7 +149,7 @@ theorem iolOrtho_imp_bCompl_bCompl {x y : X} (h : iolOrtho x y) :
 
 end OrthogonalityRelation
 
-/-! ### Orthogonality identities in implicative orthomodular lattices and errata witnesses -/
+/-! ### Orthogonality identities in i-OMLs and discrepancy witnesses -/
 
 section OrthogonalityIOML
 
@@ -419,6 +424,11 @@ theorem orthoclosedIOL_subset_iff_eq_bCompl_imp_bCompl (A B : Orthoclosed (Nonze
 end OrthoclosedStructure
 
 end AssociatedOrthogonalitySpace
+
+attribute [nolint defsWithUnderscore]
+  iolOrtho instDecidableIolOrtho Nonzero.val Nonzero.instDecidableEq
+  instOrthogonalitySpaceNonzero orthoclosedImplicativeOrtholattice
+  orthoclosedCompleteImplicativeOrtholattice
 
 end Papers.arxiv_2503_01848
 

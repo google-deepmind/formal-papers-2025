@@ -68,18 +68,17 @@ axioms.
 
 ## Source correspondence
 
-- `sections/nhtsa_scenarios.tex` (`\label{sec:nhtsa}`, `\label{fig:p2asg}`) and
-  `sections/rm_asg.tex` (`\label{sec:rmasg}`, `\label{alg:sgc}`): `p1Step1CSG`..`p1Step3CSG`,
-  `p1UnsafeGapCSG`, `p1UnsafeSpeedCSG`, `sgComparison_p1Step1_eq_true`..
-  `sgComparison_p1Step3_eq_true`, `sgComparison_p1UnsafeGap_eq_false`,
-  `sgComparison_p1UnsafeSpeed_eq_false`.
-- `sections/nhtsa_scenarios.tex` (`\label{fig:obsasg}`), `sections/appendix.tex`
-  (`\label{fig:sfig1}`, `\label{fig:sfig2}`), and `sections/rm_asg.tex` (`\label{alg:sgc}`):
+- `sections/nhtsa_scenarios.tex` (Section 3, Figure 2(a)) and `sections/rm_asg.tex` (Section 4,
+  Algorithm 1): `p1Step1CSG`..`p1Step3CSG`, `p1UnsafeGapCSG`, `p1UnsafeSpeedCSG`,
+  `sgComparison_p1Step1_eq_true`..`sgComparison_p1Step3_eq_true`,
+  `sgComparison_p1UnsafeGap_eq_false`, `sgComparison_p1UnsafeSpeed_eq_false`.
+- `sections/nhtsa_scenarios.tex` (Section 3, Figure 2(b)), `sections/appendix.tex` (Appendix,
+  Figures 5(a)–(b)), and `sections/rm_asg.tex` (Section 4, Algorithm 1):
   `p2Step1CSG`..`p2Step5CSG`, `sgComparison_p2Step1_eq_true`..`sgComparison_p2Step5_eq_true`,
   `p2ClutteredStep3CSG`, `AutomotiveNonRigidCounterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_14430
 
@@ -148,8 +147,9 @@ end DirectedHeteroGraph
 
 /-- Builds a `Fintype` instance on each edge type `E u v` from a complete list of sigma-bundled
 edges. -/
-@[instance_reducible]
-def mkFintypeEdge {V : Type} [DecidableEq V] {E : V → V → Type} [∀ u v, DecidableEq (E u v)]
+@[expose, instance_reducible]
+def mkFintypeEdge {V : Type} [DecidableEq V] {E : V → V → Type}
+    [∀ u v, DecidableEq (E u v)]
     (allEdges : List (Σ u' : V, Σ v' : V, E u' v'))
     (hcomplete : ∀ {u v : V} (e : E u v),
       (⟨u, ⟨v, e⟩⟩ : Σ u' : V, Σ v' : V, E u' v') ∈ allEdges)
@@ -171,7 +171,7 @@ def mkFintypeEdge {V : Type} [DecidableEq V] {E : V → V → Type} [∀ u v, De
     · exact False.elim (hu rfl)
 
 /-- Builds a constructive `Fintype` on `G_A.Embedding G_C` for `automotiveOM` scene graphs. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def mkFintypeAutoEmbedding (G_A G_C : DirectedHeteroGraph automotiveOM)
     (fnA : Fintype G_A.Node) (dnA : DecidableEq G_A.Node)
     (fnC : Fintype G_C.Node) (dnC : DecidableEq G_C.Node)
@@ -294,29 +294,30 @@ instance instFintypeP1ActiveEdge (u v : P1Node) : Fintype (P1ActiveEdge u v) :=
     (fun e ↦ by cases e <;> simp) u v
 
 /-- Concrete Scene Graph for parallel parking-exit step 1 (standing still in parking bay). -/
-noncomputable def p1Step1CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
+@[expose] noncomputable def p1Step1CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p1Phase1Graph, p1Step1Attrs⟩
 
 /-- Concrete Scene Graph for parallel parking-exit step 2 (turning safely into driving lane). -/
-noncomputable def p1Step2CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
+@[expose] noncomputable def p1Step2CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p1Phase2Graph, p1Step2Attrs⟩
 
 /-- Concrete Scene Graph for parallel parking-exit step 3 (driving ahead on lane). -/
-noncomputable def p1Step3CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
+@[expose] noncomputable def p1Step3CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p1Phase3Graph, p1Step3Attrs⟩
 
 /-- Three-step sequence of Concrete Scene Graphs along the Euclidean $\mathbb{R}^2$ parking-exit
 trajectory. -/
+@[expose]
 noncomputable def p1TrajectoryCSG : Fin 3 → ConcreteSceneGraph automotiveOM automotiveInterp
   | 0 => p1Step1CSG | 1 => p1Step2CSG | 2 => p1Step3CSG
 
 /-- Unsafe Concrete Scene Graph for parking-exit phase 2 with Euclidean separation
 $< 15\;\mathrm{m}$. -/
-noncomputable def p1UnsafeGapCSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
+@[expose] noncomputable def p1UnsafeGapCSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p1Phase2Graph, p1UnsafeGapAttrs⟩
 
 /-- Unsafe Concrete Scene Graph for parking-exit phase 2 exceeding $30\;\mathrm{km}/\mathrm{h}$. -/
-noncomputable def p1UnsafeSpeedCSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
+@[expose] noncomputable def p1UnsafeSpeedCSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p1Phase2Graph, p1UnsafeSpeedAttrs⟩
 
 /-- Vertex finiteness of `p1Step1CSG`. -/
@@ -415,12 +416,12 @@ theorem subsingleton_p1Phase3Embedding :
   instSubsingletonP1Phase2Embedding
 
 /-- Explicit finite formula list enumerating `p1Phase1ASG.preds`. -/
-def p1Phase1PredList : List (automotiveOM.lang.MSFormula p1Phase1ASG.graph.NodeVar) :=
+@[expose] def p1Phase1PredList : List (automotiveOM.lang.MSFormula p1Phase1ASG.graph.NodeVar) :=
   [ p1Phase1Graph.unaryAttrEqFormula .ego AutoFuncSym.getVehVel AutoFuncSym.zeroVel,
     p1Phase1Graph.binaryObjFormula .ego .parkingBay AutoPredSym.vehInSpot ]
 
 /-- Explicit finite formula list enumerating `p1Phase2ASG.preds`. -/
-def p1Phase2PredList : List (automotiveOM.lang.MSFormula p1Phase2ASG.graph.NodeVar) :=
+@[expose] def p1Phase2PredList : List (automotiveOM.lang.MSFormula p1Phase2ASG.graph.NodeVar) :=
   [ p1Phase2Graph.unaryAttrRelFormula .ego AutoFuncSym.getVehVel AutoPredSym.drivingAheadVel,
     p1Phase2Graph.unaryAttrRelFormula .behindVeh
       AutoFuncSym.getVehVel AutoPredSym.nonnegWithinLimitVel,
@@ -428,7 +429,7 @@ def p1Phase2PredList : List (automotiveOM.lang.MSFormula p1Phase2ASG.graph.NodeV
       AutoFuncSym.distVehVeh AutoFuncSym.dist15 AutoPredSym.distGe ]
 
 /-- Explicit finite formula list enumerating `p1Phase3ASG.preds`. -/
-def p1Phase3PredList : List (automotiveOM.lang.MSFormula p1Phase3ASG.graph.NodeVar) :=
+@[expose] def p1Phase3PredList : List (automotiveOM.lang.MSFormula p1Phase3ASG.graph.NodeVar) :=
   [ p1Phase3Graph.binaryObjFormula .ego .drivingLane AutoPredSym.vehInLane,
     p1Phase3Graph.unaryAttrRelFormula .ego AutoFuncSym.getVehVel AutoPredSym.drivingAheadVel ]
 
@@ -637,23 +638,24 @@ instance instFintypeP2Phase5Edge (u v : P2Node) : Fintype (P2Phase5Edge u v) :=
     (fun e ↦ by cases e <;> simp) u v
 
 /-- Concrete Scene Graph for obstacle-avoidance step 1 (approaching obstacle on `origLane`). -/
-noncomputable def p2Step1CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
+@[expose] noncomputable def p2Step1CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p2Phase1Graph, p2Step1Attrs⟩
 /-- Concrete Scene Graph for obstacle-avoidance step 2 (lane-change into `oppLane`). -/
-noncomputable def p2Step2CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
+@[expose] noncomputable def p2Step2CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p2Phase2Graph, p2Step2Attrs⟩
 /-- Concrete Scene Graph for obstacle-avoidance step 3 (passing obstacle on `oppLane`). -/
-noncomputable def p2Step3CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
+@[expose] noncomputable def p2Step3CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p2Phase3Graph, p2Step3Attrs⟩
 /-- Concrete Scene Graph for obstacle-avoidance step 4 (returning from `oppLane` to `origLane`). -/
-noncomputable def p2Step4CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
+@[expose] noncomputable def p2Step4CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p2Phase4Graph, p2Step4Attrs⟩
 /-- Concrete Scene Graph for obstacle-avoidance step 5 (continuing ahead on `origLane`). -/
-noncomputable def p2Step5CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
+@[expose] noncomputable def p2Step5CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p2Phase5Graph, p2Step5Attrs⟩
 
 /-- Five-step sequence of Concrete Scene Graphs along the Euclidean $\mathbb{R}^2$ obstacle-in-lane
 overtaking maneuver. -/
+@[expose]
 noncomputable def p2ManeuverCSG : Fin 5 → ConcreteSceneGraph automotiveOM automotiveInterp
   | 0 => p2Step1CSG | 1 => p2Step2CSG | 2 => p2Step3CSG | 3 => p2Step4CSG | 4 => p2Step5CSG
 
@@ -677,18 +679,23 @@ theorem p2ManeuverCSG_toTrafficScene_eq (k : Fin 5) :
   fin_cases k <;> rfl
 
 /-- Unsafe phase-2 Concrete Scene Graph with oncoming Euclidean distance $< 30\;\mathrm{m}$. -/
+@[expose]
 noncomputable def p2UnsafePhase2OncomingCSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p2Phase2Graph, p2UnsafePhase2OncomingAttrs⟩
 /-- Unsafe phase-3 Concrete Scene Graph with oncoming Euclidean distance $< 30\;\mathrm{m}$. -/
+@[expose]
 noncomputable def p2UnsafePhase3OncomingCSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p2Phase3Graph, p2UnsafePhase3OncomingAttrs⟩
 /-- Unsafe phase-3 Concrete Scene Graph with lateral obstacle clearance $< 2\;\mathrm{m}$. -/
+@[expose]
 noncomputable def p2UnsafePhase3LateralCSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p2Phase3Graph, p2UnsafePhase3LateralAttrs⟩
 /-- Unsafe phase-4 Concrete Scene Graph with oncoming Euclidean distance $< 20\;\mathrm{m}$. -/
+@[expose]
 noncomputable def p2UnsafePhase4OncomingCSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p2Phase4Graph, p2UnsafePhase4OncomingAttrs⟩
 /-- Unsafe phase-3 Concrete Scene Graph where the obstacle has nonzero velocity. -/
+@[expose]
 noncomputable def p2MovingObstacleCSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p2Phase3Graph, p2MovingObstacleAttrs⟩
 
@@ -758,7 +765,7 @@ instance instSubsingletonP2Phase5Embedding :
     instSubsingletonP2Phase5GraphIso
 
 /-- Explicit finite formula list enumerating `p2Phase1ASG.preds`. -/
-def p2Phase1PredList : List (automotiveOM.lang.MSFormula p2Phase1ASG.graph.NodeVar) :=
+@[expose] def p2Phase1PredList : List (automotiveOM.lang.MSFormula p2Phase1ASG.graph.NodeVar) :=
   [ p2Phase1Graph.unaryAttrEqFormula .obstacle AutoFuncSym.getObsVel AutoFuncSym.zeroVel,
     p2Phase1Graph.unaryAttrRelFormula .ego AutoFuncSym.getVehVel AutoPredSym.drivingAheadVel,
     p2Phase1Graph.unaryAttrRelFormula .oncoming AutoFuncSym.getVehVel AutoPredSym.oncomingVel,
@@ -771,7 +778,7 @@ def p2Phase1PredList : List (automotiveOM.lang.MSFormula p2Phase1ASG.graph.NodeV
     p2Phase1Graph.binaryObjFormula .oppLane .road AutoPredSym.laneSubRoad ]
 
 /-- Explicit finite formula list enumerating `p2Phase2ASG.preds`. -/
-def p2Phase2PredList : List (automotiveOM.lang.MSFormula p2Phase2ASG.graph.NodeVar) :=
+@[expose] def p2Phase2PredList : List (automotiveOM.lang.MSFormula p2Phase2ASG.graph.NodeVar) :=
   [ p2Phase2Graph.unaryAttrEqFormula .obstacle AutoFuncSym.getObsVel AutoFuncSym.zeroVel,
     p2Phase2Graph.unaryAttrRelFormula .ego AutoFuncSym.getVehVel AutoPredSym.drivingAheadVel,
     p2Phase2Graph.unaryAttrRelFormula .oncoming AutoFuncSym.getVehVel AutoPredSym.oncomingVel,
@@ -781,7 +788,7 @@ def p2Phase2PredList : List (automotiveOM.lang.MSFormula p2Phase2ASG.graph.NodeV
       AutoFuncSym.distVehObs AutoFuncSym.dist5 AutoPredSym.distGe ]
 
 /-- Explicit finite formula list enumerating `p2Phase3ASG.preds`. -/
-def p2Phase3PredList : List (automotiveOM.lang.MSFormula p2Phase3ASG.graph.NodeVar) :=
+@[expose] def p2Phase3PredList : List (automotiveOM.lang.MSFormula p2Phase3ASG.graph.NodeVar) :=
   [ p2Phase3Graph.unaryAttrEqFormula .obstacle AutoFuncSym.getObsVel AutoFuncSym.zeroVel,
     p2Phase3Graph.unaryAttrRelFormula .ego AutoFuncSym.getVehVel AutoPredSym.drivingAheadVel,
     p2Phase3Graph.unaryAttrRelFormula .oncoming AutoFuncSym.getVehVel AutoPredSym.oncomingVel,
@@ -792,7 +799,7 @@ def p2Phase3PredList : List (automotiveOM.lang.MSFormula p2Phase3ASG.graph.NodeV
     p2Phase3Graph.binaryObjFormula .ego .oppLane AutoPredSym.vehInLane ]
 
 /-- Explicit finite formula list enumerating `p2Phase4ASG.preds`. -/
-def p2Phase4PredList : List (automotiveOM.lang.MSFormula p2Phase4ASG.graph.NodeVar) :=
+@[expose] def p2Phase4PredList : List (automotiveOM.lang.MSFormula p2Phase4ASG.graph.NodeVar) :=
   [ p2Phase4Graph.unaryAttrEqFormula .obstacle AutoFuncSym.getObsVel AutoFuncSym.zeroVel,
     p2Phase4Graph.unaryAttrRelFormula .ego AutoFuncSym.getVehVel AutoPredSym.drivingAheadVel,
     p2Phase4Graph.unaryAttrRelFormula .oncoming AutoFuncSym.getVehVel AutoPredSym.oncomingVel,
@@ -802,7 +809,7 @@ def p2Phase4PredList : List (automotiveOM.lang.MSFormula p2Phase4ASG.graph.NodeV
       AutoFuncSym.distVehVeh AutoFuncSym.dist20 AutoPredSym.distGe ]
 
 /-- Explicit finite formula list enumerating `p2Phase5ASG.preds`. -/
-def p2Phase5PredList : List (automotiveOM.lang.MSFormula p2Phase5ASG.graph.NodeVar) :=
+@[expose] def p2Phase5PredList : List (automotiveOM.lang.MSFormula p2Phase5ASG.graph.NodeVar) :=
   [ p2Phase5Graph.unaryAttrEqFormula .obstacle AutoFuncSym.getObsVel AutoFuncSym.zeroVel,
     p2Phase5Graph.unaryAttrRelFormula .ego AutoFuncSym.getVehVel AutoPredSym.drivingAheadVel,
     p2Phase5Graph.binaryObjFormula .ego .origLane AutoPredSym.vehInLane ]
@@ -991,7 +998,7 @@ instance instFintypeClutteredExtraNode : Fintype ClutteredExtraNode where
 abbrev ClutteredP2Node : Type := P2Node ⊕ ClutteredExtraNode
 
 /-- Object class assignment for `ClutteredP2Node`. -/
-@[reducible] def clutteredP2NodeType : ClutteredP2Node → AutoClass
+@[expose, reducible] def clutteredP2NodeType : ClutteredP2Node → AutoClass
   | .inl u => p2NodeType u
   | .inr .parkedVeh | .inr .trailingVeh => .vehicle
   | .inr .sideParkingSpot => .parkingSpot
@@ -1042,7 +1049,7 @@ instance instFintypeClutteredP2Phase3Edge (u v : ClutteredP2Node) :
     u v
 
 /-- Edge relationship label of each `ClutteredP2Phase3Edge`. -/
-@[reducible] def clutteredP2EdgeType : ∀ {u v : ClutteredP2Node},
+@[expose, reducible] def clutteredP2EdgeType : ∀ {u v : ClutteredP2Node},
     ClutteredP2Phase3Edge u v → AutoRel
   | _, _, .core e => p2Phase3Graph.edgeType e
   | _, _, .parkedInSpot | _, _, .trailingInOrig => .isIn
@@ -1060,14 +1067,14 @@ private lemma clutteredP2Edge_allowed : ∀ {u v : ClutteredP2Node}
   | _, _, .obsInFrontTrailing => ⟨Or.inr rfl, Or.inl rfl⟩
 
 /-- Directed heterogeneous multigraph of the nine-entity cluttered urban scene. -/
-@[reducible] def p2ClutteredStep3Graph : DirectedHeteroGraph automotiveOM where
+@[expose, reducible] def p2ClutteredStep3Graph : DirectedHeteroGraph automotiveOM where
   Node := ClutteredP2Node
   nodeType := clutteredP2NodeType
   edgeType := clutteredP2EdgeType
   edge_allowed := by exact clutteredP2Edge_allowed
 
 /-- Euclidean $\mathbb{R}^2$ attributes for the nine-entity cluttered urban scene. -/
-noncomputable def p2ClutteredStep3Attrs :
+@[expose] noncomputable def p2ClutteredStep3Attrs :
     ∀ u : ClutteredP2Node, automotiveInterp.ObjDom (clutteredP2NodeType u)
   | .inl u => p2Step3Attrs u
   | .inr .parkedVeh => mkVehicleRecord !₂[20, -1.5] 0 0
@@ -1076,6 +1083,7 @@ noncomputable def p2ClutteredStep3Attrs :
 
 /-- Cluttered urban `ConcreteSceneGraph` extending `p2Step3CSG` with three background entities
 ($|V(G_A)| = 6 < 9 = |V(G_C)|$). -/
+@[expose]
 noncomputable def p2ClutteredStep3CSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨p2ClutteredStep3Graph, p2ClutteredStep3Attrs⟩
 
@@ -1101,7 +1109,7 @@ theorem card_p2Phase3_lt_card_p2ClutteredStep3 :
 
 /-- Explicit attribute-preserving `ConcreteSceneGraph.Embedding` from `p2Step3CSG` into
 `p2ClutteredStep3CSG`. -/
-noncomputable def p2Step3ToClutteredEmb : p2Step3CSG.Embedding p2ClutteredStep3CSG where
+@[expose] noncomputable def p2Step3ToClutteredEmb : p2Step3CSG.Embedding p2ClutteredStep3CSG where
   obj := Sum.inl
   map := ClutteredP2Phase3Edge.core
   obj_injective := Sum.inl_injective
@@ -1111,7 +1119,7 @@ noncomputable def p2Step3ToClutteredEmb : p2Step3CSG.Embedding p2ClutteredStep3C
   attrs_map := rfl
 
 /-- Proper subgraph of `p2ClutteredStep3CSG.graph` cut out by `p2Step3ToClutteredEmb`. -/
-noncomputable def p2ClutteredMatchedSubgraph : p2ClutteredStep3CSG.graph.Subgraph :=
+@[expose] noncomputable def p2ClutteredMatchedSubgraph : p2ClutteredStep3CSG.graph.Subgraph :=
   p2Step3ToClutteredEmb.toEmbedding.rangeSubgraph
 
 /-- Every subgraph of `p2ClutteredStep3CSG.graph` isomorphic to `p2Phase3ASG.graph` is strictly
@@ -1170,7 +1178,7 @@ instance instFintypeLaneSymNode : Fintype LaneSymNode where
   complete u := by cases u <;> simp
 
 /-- Object class assignment for `LaneSymNode`. -/
-@[reducible] def laneSymNodeType : LaneSymNode → AutoClass
+@[expose, reducible] def laneSymNodeType : LaneSymNode → AutoClass
   | .ego | .oncoming => .vehicle | .laneA | .laneB => .lane | .road => .road
 
 /-- Directed spatial relationship edges of `laneSymGraph`: both lanes are part of `road`, `ego`
@@ -1203,7 +1211,7 @@ instance instFintypeLaneSymEdge (u v : LaneSymNode) : Fintype (LaneSymEdge u v) 
     (fun e ↦ by cases e <;> simp) u v
 
 /-- Edge relationship label of each `LaneSymEdge`. -/
-@[reducible] def laneSymEdgeType : ∀ {u v : LaneSymNode}, LaneSymEdge u v → AutoRel
+@[expose, reducible] def laneSymEdgeType : ∀ {u v : LaneSymNode}, LaneSymEdge u v → AutoRel
   | _, _, .laneAPartRoad | _, _, .laneBPartRoad => .isPartOf
   | _, _, .egoInLaneA | _, _, .egoInLaneB => .isIn
   | _, _, .oncInFrontEgo => .inFrontOf
@@ -1215,7 +1223,7 @@ private lemma laneSymEdge_allowed : ∀ {u v : LaneSymNode} (e : LaneSymEdge u v
   | _, _, .oncInFrontEgo => ⟨Or.inl rfl, Or.inl rfl⟩
 
 /-- Directed heterogeneous multigraph on `LaneSymNode` over `automotiveOM`. -/
-@[reducible] def laneSymGraph : DirectedHeteroGraph automotiveOM where
+@[expose, reducible] def laneSymGraph : DirectedHeteroGraph automotiveOM where
   Node := LaneSymNode
   nodeType := laneSymNodeType
   edgeType := laneSymEdgeType
@@ -1224,7 +1232,7 @@ private lemma laneSymEdge_allowed : ∀ {u v : LaneSymNode} (e : LaneSymEdge u v
 /-- Predicate list constraining city-limit speeds, $30\;\mathrm{m}$ oncoming Euclidean safety
 distance, lane-in-road inclusion, centerline containment of `ego`, and spatial containment of
 `oncoming` inside `laneB`'s planar region. -/
-def laneSymPredList : List (automotiveOM.lang.MSFormula laneSymGraph.NodeVar) :=
+@[expose] def laneSymPredList : List (automotiveOM.lang.MSFormula laneSymGraph.NodeVar) :=
   [ laneSymGraph.unaryAttrRelFormula .ego AutoFuncSym.getVehVel AutoPredSym.drivingAheadVel,
     laneSymGraph.unaryAttrRelFormula .oncoming AutoFuncSym.getVehVel AutoPredSym.oncomingVel,
     laneSymGraph.binaryFuncRelFormula .ego .oncoming
@@ -1236,7 +1244,7 @@ def laneSymPredList : List (automotiveOM.lang.MSFormula laneSymGraph.NodeVar) :=
     laneSymGraph.binaryObjFormula .laneB .road AutoPredSym.laneSubRoad ]
 
 /-- Abstract Scene Graph on `laneSymGraph` with predicate set enumerated by `laneSymPredList`. -/
-@[reducible] def laneSymASG : AbstractSceneGraph automotiveOM where
+@[expose, reducible] def laneSymASG : AbstractSceneGraph automotiveOM where
   graph := laneSymGraph
   preds := {φ | φ ∈ laneSymPredList}
 
@@ -1244,7 +1252,7 @@ def laneSymPredList : List (automotiveOM.lang.MSFormula laneSymGraph.NodeVar) :=
 $(44, 3.5)$ with speed $25\;\mathrm{km}/\mathrm{h}$, `oncoming` at $(80, 5.25)$ on
 `p2OppLaneRegion` with velocity $-25\;\mathrm{km}/\mathrm{h}$, `laneA = p2OrigLaneRegion`,
 `laneB = p2OppLaneRegion`, and `road = p2RoadRegion`. -/
-noncomputable def laneSymAttrs :
+@[expose] noncomputable def laneSymAttrs :
     ∀ u : LaneSymNode, automotiveInterp.ObjDom (laneSymNodeType u)
   | .ego => mkVehicleRecord !₂[44, 3.5] 25 0
   | .oncoming => mkVehicleRecord !₂[80, 5.25] (-25) 0
@@ -1254,7 +1262,7 @@ noncomputable def laneSymAttrs :
 
 /-- Concrete Scene Graph over `automotiveOM` and `automotiveInterp` on the Euclidean $\mathbb{R}^2$
 two-lane urban road. -/
-noncomputable def laneSymCSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
+@[expose] noncomputable def laneSymCSG : ConcreteSceneGraph automotiveOM automotiveInterp :=
   ⟨laneSymGraph, laneSymAttrs⟩
 
 /-- Constructive `Fintype` on embeddings of `laneSymASG.graph` into `laneSymCSG.graph`. -/
@@ -1346,7 +1354,7 @@ theorem satisfiesAt_laneSymCSG : laneSymCSG.SatisfiesAt .ego laneSymASG :=
 
 /-- Involution on `LaneSymNode` swapping `laneA` and `laneB` while fixing `ego`, `oncoming`, and
 `road`. -/
-def swapLaneNode : LaneSymNode → LaneSymNode
+@[expose] def swapLaneNode : LaneSymNode → LaneSymNode
   | .ego => .ego | .oncoming => .oncoming
   | .laneA => .laneB | .laneB => .laneA | .road => .road
 
@@ -1355,7 +1363,7 @@ theorem swapLaneNode_involutive (u : LaneSymNode) : swapLaneNode (swapLaneNode u
   cases u <;> rfl
 
 /-- Action of `swapLaneNode` on directed edges `LaneSymEdge`. -/
-def swapLaneEdge : ∀ {u v : LaneSymNode},
+@[expose] def swapLaneEdge : ∀ {u v : LaneSymNode},
     LaneSymEdge u v → LaneSymEdge (swapLaneNode u) (swapLaneNode v)
   | _, _, .laneAPartRoad => .laneBPartRoad | _, _, .laneBPartRoad => .laneAPartRoad
   | _, _, .egoInLaneA => .egoInLaneB | _, _, .egoInLaneB => .egoInLaneA
@@ -1363,7 +1371,7 @@ def swapLaneEdge : ∀ {u v : LaneSymNode},
 
 /-- Typed graph automorphism of `laneSymGraph` fixing `ego`, `oncoming`, and `road` while swapping
 `laneA` and `laneB`. -/
-def swapLanesIso : laneSymGraph.Iso laneSymGraph where
+@[expose] def swapLanesIso : laneSymGraph.Iso laneSymGraph where
   nodeEquiv :=
     { toFun := swapLaneNode, invFun := swapLaneNode,
       left_inv := swapLaneNode_involutive, right_inv := swapLaneNode_involutive }
@@ -1377,6 +1385,7 @@ def swapLanesIso : laneSymGraph.Iso laneSymGraph where
   edgeType_map e := by cases e <;> rfl
 
 /-- Ego-fixing typed VF2 embedding induced by `swapLanesIso`. -/
+@[expose]
 def swapLanesEmb : laneSymASG.graph.Embedding laneSymCSG.graph := swapLanesIso.toEmbedding
 
 /-- `swapLanesEmb` fixes `.ego`. -/
@@ -1435,6 +1444,30 @@ theorem automotive_euclidean_non_rigid_counterexample :
     p2OrigLane_union_oppLane_eq_road, disjoint_interior_p2OrigLane_p2OppLane,
     atMostOneIsoSubgraph_laneSym, satisfiesAt_laneSymCSG, rfl,
     sgComparisonWith_swapLanesEmb_eq_false, sgComparisonBacktrackAt_ego_eq_true⟩
+
+/-- Refutation of un-repaired completeness for single-witness VF2 comparison under
+`AtMostOneIsoSubgraph` without graph rigidity: there exist a Euclidean $\mathbb{R}^2$
+`ConcreteSceneGraph`, a non-rigid `AbstractSceneGraph`, and an ego-fixing VF2 isomorphism witness
+onto the unique isomorphic subgraph (`⊤`) where `csg.SatisfiesAt .ego asg` holds yet
+`sgComparisonWith` returns `false`. -/
+theorem not_sgComparisonWith_complete_of_atMostOneIsoSubgraph :
+    ¬ (∀ (csg : ConcreteSceneGraph.{0, 0} automotiveOM automotiveInterp)
+        (asg : AbstractSceneGraph.{0, 0} automotiveOM)
+        (ego : csg.graph.Node)
+        (emb : asg.graph.Embedding csg.graph)
+        (_ : ego ∈ Set.range emb.obj)
+        (_ : DirectedHeteroGraph.AtMostOneIsoSubgraph asg.graph csg.graph)
+        (predList : List (automotiveOM.lang.MSFormula asg.graph.NodeVar))
+        (_ : {φ | φ ∈ predList} = asg.preds),
+        sgComparisonWith csg asg (some emb) predList = true ↔ csg.SatisfiesAt ego asg) := by
+  intro h
+  have hiff := h laneSymCSG laneSymASG .ego swapLanesEmb ⟨LaneSymNode.ego, rfl⟩
+    atMostOneIsoSubgraph_laneSym laneSymPredList rfl
+  have htrue :
+      sgComparisonWith laneSymCSG laneSymASG (some swapLanesEmb) laneSymPredList = true :=
+    hiff.mpr satisfiesAt_laneSymCSG
+  rw [sgComparisonWith_swapLanesEmb_eq_false] at htrue
+  cases htrue
 
 end AutomotiveNonRigidCounterexample
 

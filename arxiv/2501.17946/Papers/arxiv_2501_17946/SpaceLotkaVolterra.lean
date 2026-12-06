@@ -14,6 +14,7 @@ public import PaperLib.Dynamics.Flow.AutonomousIntegrability.Defs
 public import PaperLib.Dynamics.Flow.AutonomousIntegrability.Pullback
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import Papers.arxiv_2501_17946.PowerHelpers
+public import Mathlib.NumberTheory.Real.Irrational
 
 import PaperLib.Analysis.Analytic.ZeroSet
 import Mathlib.Analysis.Analytic.Polynomial
@@ -28,38 +29,45 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 /-!
 # Three-Dimensional Integrable Lotka–Volterra System (Example 13)
 
-Formalization of Example 13 (, lines 1039–1153 of
-`main.tex`, `arXiv:2501.17946v1`) for the 3D `(a, b, c)`
-Lotka–Volterra system `x' = x (z - c y)`, `y' = y (x - a z)`, `z' = z (y - x / (a c))` with
-`a, c > 0`:
+Formalization of Example 13 (lines 1039–1153 of `main.tex`, `arXiv:2501.17946v1`) for the 3D
+`(a, b, c)` Lotka–Volterra system `x' = x (z - c y)`, `y' = y (x - a z)`,
+`z' = z (y - x / (a c))` with `a, c > 0`:
 
 - **Vector field & adjugate pullbacks**: `lv3DField`, Case 1 (`1 ≤ c`: `lv3DR1`, `lv3DPhi1`,
   `lv3DG1`, `lv3DR1_smul_adjugate_lv3DPhi1_mulVec`,
   `lv3DR1_smul_adjugate_lv3DPhi1_mulVec_of_c_eq_one`, `det_coordJacobianMatrix_lv3DPhi1`,
-  `det_coordJacobianMatrix_lv3DPhi1_of_c_eq_one`, `preservesDimensionOn_lv3DPhi1`), and Case 2
-  (`0 < c < 1`: `lv3DR2`, `lv3DPhi2`, `lv3DG2`, `lv3DR2_smul_adjugate_lv3DPhi2_mulVec`,
-  `det_coordJacobianMatrix_lv3DPhi2`, `preservesDimensionOn_lv3DPhi2`).
-- **Reduced first integrals**: `lv3DI1 = MvPolynomial.X 0` and `lv3DI2_ge_ge`, `lv3DI2_ge_lt`,
-  `lv3DI2_lt_ge`, `lv3DI2_lt_lt`.
+  `det_coordJacobianMatrix_lv3DPhi1_of_c_eq_one`, `preservesDimensionOn_lv3DPhi1`,
+  `tendsto_lv3DR1_atTop_of_one_lt`), and Case 2 (`0 < c < 1`: `lv3DR2`, `lv3DPhi2`, `lv3DG2`,
+  `lv3DR2_smul_adjugate_lv3DPhi2_mulVec`, `det_coordJacobianMatrix_lv3DPhi2`,
+  `preservesDimensionOn_lv3DPhi2`, `tendsto_lv3DR2_atTop_of_lt_one`).
+- **Reduced first integrals**: `lv3DI1 = MvPolynomial.X 0` and `lv3DI2GeGe`, `lv3DI2GeLt`,
+  `lv3DI2LtGe`, `lv3DI2LtLt`.
 - **Global polynomial & `C^k` complete integrability on `Set.univ`**: `lv3DH1`, `lv3DH2Poly`
-  (`lv3DField_isPolynomiallyCompletelyIntegrableOn_of_rat`), `lv3DH2_gt_gt`, `lv3DH2_gt_lt`,
-  `lv3DH2_lt_gt`, `lv3DH2_lt_lt`, and complete integrability theorems for `1 ≤ k ≤ min ...`.
-- **Source erratum**: `lv3DH2_gt_gt_not_contDiff_two_erratum` witnesses that lines 1141 and 1151
-  of `arXiv:2501.17946v1` require `k ≤ min ...` rather than `k ≥ min ...` (`a = 3 / 2`, `c = 2`).
+  (`lv3DField_isPolynomiallyCompletelyIntegrableOn_of_rat`), `lv3DH2GtGt`, `lv3DH2GtLt`,
+  `lv3DH2LtGt`, `lv3DH2LtLt`, and complete integrability theorems for `1 ≤ k ≤ min ...`.
+- **Source discrepancy notes**: `lv3DH2_gt_gt_not_contDiff_two_erratum` witnesses that lines 1141
+  and 1151 of `arXiv:2501.17946v1` require `k ≤ min ...` rather than `k ≥ min ...` (`a = 3 / 2`,
+  `c = √2 ∉ ℚ⁺`), and `tendsto_lv3DR1_atTop_of_one_lt` / `tendsto_lv3DR2_atTop_of_lt_one` witness
+  why the `c ≠ 1` pullback identities restrict to `{0 < x 2}` and `{0 < x 0}`.
 
 ## Source correspondence
 
-From `main.tex` (Section 4, Example 13, ,
-lines 1039–1153, `arXiv:2501.17946v1`).
+From `main.tex` (Section 4, Example 13, lines 1039–1153, `arXiv:2501.17946v1`).
 
 ## Formalization Notes
 
-- Lines 1141 and 1151 print `k ≥ min{...}` instead of `k ≤ min{...}`; at `a = 3 / 2`, `c = 2`,
-  `min{⌊3 / 2⌋, ⌊3⌋} = 1`, yet `lv3DH2_gt_gt (3 / 2) 2` fails `ContDiff ℝ 2`
-  (`lv3DH2_gt_gt_not_contDiff_two_erratum`).
+- Lines 1057 and 1070 describe `R(x) = (1 / c) z^{1 - c}` (`c ≥ 1`) and `R(x) = x^{1 - 1 / c}`
+  (`c < 1`) as `C^1` functions, whereas for `c > 1` (`1 - c < 0`) `lv3DR1 c` diverges as `z → 0⁺`
+  (`tendsto_lv3DR1_atTop_of_one_lt`) and for `0 < c < 1` (`1 - 1 / c < 0`) `lv3DR2 c` diverges as
+  `x → 0⁺` (`tendsto_lv3DR2_atTop_of_lt_one`), and real powers require `z > 0` resp. `x > 0`.
+  Accordingly, the `c ≠ 1` pullback identities are proved on `{x | 0 < x 2}` and `{x | 0 < x 0}`,
+  while global `C^k` complete integrability on `Set.univ` is proved directly.
+- Lines 1141 and 1151 print `k ≥ min{...}` instead of `k ≤ min{...}`; at `a = 3 / 2` and
+  `c = √2 ∉ ℚ⁺`, `min{⌊3 / 2⌋, ⌊3 / 2 * √2⌋} = 1`, yet `lv3DH2GtGt (3 / 2) (Real.sqrt 2)` fails
+  `ContDiff ℝ 2` (`lv3DH2_gt_gt_not_contDiff_two_erratum`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_17946
 
@@ -247,12 +255,13 @@ private lemma reduced_two_var_isFirstIntegralOn
 
 end Helpers
 
-/-! ### Three-dimensional Lotka–Volterra vector field (equation `\eqref{LV-system-1}`) -/
+/-! ### Three-dimensional Lotka–Volterra vector field (Eq. (12)) -/
 
 section VectorField
 
 /-- Three-dimensional Lotka–Volterra vector field
-`(x (z - c y), y (x - a z), z (y - x / (a c)))` from equation `\eqref{LV-system-1}`. -/
+`(x (z - c y), y (x - a z), z (y - x / (a c)))` from Eq. (12). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lv3DField (a c : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![x 0 * (x 2 - c * x 1), x 1 * (x 0 - a * x 2), x 2 * (x 1 - x 0 / (a * c))]
 
@@ -277,7 +286,7 @@ end VectorField
 section Case1
 
 /-- Inverse integrating factor `R(x, y, z) = (1 / c) z^{1 - c}` for `1 ≤ c`. -/
-noncomputable def lv3DR1 (c : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def lv3DR1 (c : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   (1 / c) * signedOrAbsRpow (1 - c) (x 2)
 
 /-- Definitional equality for `lv3DR1`. -/
@@ -290,6 +299,7 @@ theorem lv3DR1_apply (c : ℝ) (x : Fin 3 → ℝ) :
     lv3DR1 c x = (1 / c) * signedOrAbsRpow (1 - c) (x 2) := rfl
 
 /-- Coordinate map `Φ(x, y, z) = (a c z + c y + x, y, x z^c)` for `1 ≤ c`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lv3DPhi1 (a c : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![a * c * x 2 + c * x 1 + x 0, x 1, x 0 * signedOrAbsRpow c (x 2)]
 
@@ -303,6 +313,7 @@ theorem lv3DPhi1_apply (a c : ℝ) (x : Fin 3 → ℝ) (i : Fin 3) :
     lv3DPhi1 a c x i = ![a * c * x 2 + c * x 1 + x 0, x 1, x 0 * signedOrAbsRpow c (x 2)] i := rfl
 
 /-- Reduced vector field `G(u, v, w) = (0, v, -w / a)` for `1 ≤ c`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lv3DG1 (a : ℝ) (u : Fin 3 → ℝ) : Fin 3 → ℝ := ![0, u 1, -u 2 / a]
 
 /-- Definitional equality for `lv3DG1`. -/
@@ -463,7 +474,8 @@ end Case1
 section Case2
 
 /-- Inverse integrating factor `R(x, y, z) = x^{1 - 1 / c}` for `0 < c < 1`. -/
-noncomputable def lv3DR2 (c : ℝ) (x : Fin 3 → ℝ) : ℝ := signedOrAbsRpow (1 - 1 / c) (x 0)
+@[expose, nolint defsWithUnderscore] noncomputable def lv3DR2 (c : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+  signedOrAbsRpow (1 - 1 / c) (x 0)
 
 /-- Definitional equality for `lv3DR2`. -/
 theorem lv3DR2_def (c : ℝ) (x : Fin 3 → ℝ) :
@@ -475,6 +487,7 @@ theorem lv3DR2_apply (c : ℝ) (x : Fin 3 → ℝ) :
     lv3DR2 c x = signedOrAbsRpow (1 - 1 / c) (x 0) := rfl
 
 /-- Coordinate map `Φ(x, y, z) = (a c z + c y + x, y, x^{1 / c} z)` for `0 < c < 1`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lv3DPhi2 (a c : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![a * c * x 2 + c * x 1 + x 0, x 1, signedOrAbsRpow (1 / c) (x 0) * x 2]
 
@@ -489,7 +502,9 @@ theorem lv3DPhi2_apply (a c : ℝ) (x : Fin 3 → ℝ) (i : Fin 3) :
       ![a * c * x 2 + c * x 1 + x 0, x 1, signedOrAbsRpow (1 / c) (x 0) * x 2] i := rfl
 
 /-- Reduced vector field `G(u, v, w) = (0, v, -w / (a c))` for `0 < c < 1`. -/
-noncomputable def lv3DG2 (a c : ℝ) (u : Fin 3 → ℝ) : Fin 3 → ℝ := ![0, u 1, -u 2 / (a * c)]
+@[expose, nolint defsWithUnderscore]
+noncomputable def lv3DG2 (a c : ℝ) (u : Fin 3 → ℝ) : Fin 3 → ℝ :=
+  ![0, u 1, -u 2 / (a * c)]
 
 /-- Definitional equality for `lv3DG2`. -/
 theorem lv3DG2_def (a c : ℝ) (u : Fin 3 → ℝ) : lv3DG2 a c u = ![0, u 1, -u 2 / (a * c)] := rfl
@@ -610,6 +625,7 @@ end Case2
 section ReducedFirstIntegrals
 
 /-- First polynomial first integral `I₁(u, v, w) = u` of `lv3DG1` and `lv3DG2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lv3DI1 : MvPolynomial (Fin 3) ℝ := MvPolynomial.X 0
 
 /-- Definitional equality for `lv3DI1`. -/
@@ -641,23 +657,24 @@ theorem lv3DI1_isPolynomiallyFirstIntegralOn_lv3DG2 (a c : ℝ) :
   · rw [grad_eval_lv3DI1, lv3DG2_def]; simp [dotProduct, Fin.sum_univ_three]
 
 /-- Second reduced first integral `I₂(u, v, w) = v w^a` for `c ≥ 1`, `a ≥ 1`. -/
-noncomputable def lv3DI2_ge_ge (a : ℝ) (u : Fin 3 → ℝ) : ℝ := u 1 * signedOrAbsRpow a (u 2)
+@[expose, nolint defsWithUnderscore] noncomputable def lv3DI2GeGe (a : ℝ) (u : Fin 3 → ℝ) : ℝ :=
+  u 1 * signedOrAbsRpow a (u 2)
 
-/-- Definitional equality for `lv3DI2_ge_ge`. -/
+/-- Definitional equality for `lv3DI2GeGe`. -/
 theorem lv3DI2_ge_ge_def (a : ℝ) (u : Fin 3 → ℝ) :
-    lv3DI2_ge_ge a u = u 1 * signedOrAbsRpow a (u 2) := rfl
+    lv3DI2GeGe a u = u 1 * signedOrAbsRpow a (u 2) := rfl
 
-/-- Evaluation of `lv3DI2_ge_ge`. -/
+/-- Evaluation of `lv3DI2GeGe`. -/
 @[simp, grind =]
 theorem lv3DI2_ge_ge_apply (a : ℝ) (u : Fin 3 → ℝ) :
-    lv3DI2_ge_ge a u = u 1 * signedOrAbsRpow a (u 2) := rfl
+    lv3DI2GeGe a u = u 1 * signedOrAbsRpow a (u 2) := rfl
 
-/-- For `1 ≤ a`, `lv3DI2_ge_ge a` is a `C^{⌊a⌋}` first integral of `lv3DG1 a` on `Set.univ`. -/
+/-- For `1 ≤ a`, `lv3DI2GeGe a` is a `C^{⌊a⌋}` first integral of `lv3DG1 a` on `Set.univ`. -/
 theorem lv3DI2_ge_ge_isFirstIntegralOn {a : ℝ} (ha : 1 ≤ a) :
-    IsFirstIntegralOn (Nat.floor a) (lv3DG1 a) (lv3DI2_ge_ge a) Set.univ := by
+    IsFirstIntegralOn (Nat.floor a) (lv3DG1 a) (lv3DI2GeGe a) Set.univ := by
   have ha0 : 0 < a := lt_of_lt_of_le zero_lt_one ha
   have hβ : 1 ≤ Nat.floor a := Nat.le_floor (by exact_mod_cast ha)
-  have hfun : lv3DI2_ge_ge a = fun u ↦ signedOrAbsRpow 1 (u 1) * signedOrAbsRpow a (u 2) :=
+  have hfun : lv3DI2GeGe a = fun u ↦ signedOrAbsRpow 1 (u 1) * signedOrAbsRpow a (u 2) :=
     funext fun u ↦ by simp [signedOrAbsRpow_one]
   rw [hfun]
   exact reduced_two_var_isFirstIntegralOn le_rfl ha ha0.ne' (by rw [div_self ha0.ne']) hβ
@@ -665,24 +682,25 @@ theorem lv3DI2_ge_ge_isFirstIntegralOn {a : ℝ} (ha : 1 ≤ a) :
       (contDiff_signedOrAbsRpow_of_le (Nat.floor_le ha0.le))) (fun _ ↦ rfl)
 
 /-- Second reduced first integral `I₂(u, v, w) = v^{1 / a} w` for `c ≥ 1`, `0 < a < 1`. -/
-noncomputable def lv3DI2_ge_lt (a : ℝ) (u : Fin 3 → ℝ) : ℝ := signedOrAbsRpow (1 / a) (u 1) * u 2
+@[expose, nolint defsWithUnderscore] noncomputable def lv3DI2GeLt (a : ℝ) (u : Fin 3 → ℝ) : ℝ :=
+  signedOrAbsRpow (1 / a) (u 1) * u 2
 
-/-- Definitional equality for `lv3DI2_ge_lt`. -/
+/-- Definitional equality for `lv3DI2GeLt`. -/
 theorem lv3DI2_ge_lt_def (a : ℝ) (u : Fin 3 → ℝ) :
-    lv3DI2_ge_lt a u = signedOrAbsRpow (1 / a) (u 1) * u 2 := rfl
+    lv3DI2GeLt a u = signedOrAbsRpow (1 / a) (u 1) * u 2 := rfl
 
-/-- Evaluation of `lv3DI2_ge_lt`. -/
+/-- Evaluation of `lv3DI2GeLt`. -/
 @[simp, grind =]
 theorem lv3DI2_ge_lt_apply (a : ℝ) (u : Fin 3 → ℝ) :
-    lv3DI2_ge_lt a u = signedOrAbsRpow (1 / a) (u 1) * u 2 := rfl
+    lv3DI2GeLt a u = signedOrAbsRpow (1 / a) (u 1) * u 2 := rfl
 
-/-- For `0 < a < 1`, `lv3DI2_ge_lt a` is a `C^{⌊1 / a⌋}` first integral of `lv3DG1 a` on
+/-- For `0 < a < 1`, `lv3DI2GeLt a` is a `C^{⌊1 / a⌋}` first integral of `lv3DG1 a` on
 `Set.univ`. -/
 theorem lv3DI2_ge_lt_isFirstIntegralOn {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1) :
-    IsFirstIntegralOn (Nat.floor (1 / a)) (lv3DG1 a) (lv3DI2_ge_lt a) Set.univ := by
+    IsFirstIntegralOn (Nat.floor (1 / a)) (lv3DG1 a) (lv3DI2GeLt a) Set.univ := by
   have h1a : 1 ≤ 1 / a := one_le_one_div ha0 ha1.le
   have hβ : 1 ≤ Nat.floor (1 / a) := Nat.le_floor (by exact_mod_cast h1a)
-  have hfun : lv3DI2_ge_lt a = fun u ↦ signedOrAbsRpow (1 / a) (u 1) * signedOrAbsRpow 1 (u 2) :=
+  have hfun : lv3DI2GeLt a = fun u ↦ signedOrAbsRpow (1 / a) (u 1) * signedOrAbsRpow 1 (u 2) :=
     funext fun u ↦ by simp [signedOrAbsRpow_one]
   rw [hfun]
   exact reduced_two_var_isFirstIntegralOn h1a le_rfl ha0.ne' rfl hβ
@@ -690,23 +708,23 @@ theorem lv3DI2_ge_lt_isFirstIntegralOn {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1) :
       (contDiff_signedOrAbsRpow_one_nat _)) (fun _ ↦ rfl)
 
 /-- Second reduced first integral `I₂(u, v, w) = v^{1 / c} w^a` for `0 < c < 1`, `a ≥ 1`. -/
-noncomputable def lv3DI2_lt_ge (a c : ℝ) (u : Fin 3 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def lv3DI2LtGe (a c : ℝ) (u : Fin 3 → ℝ) : ℝ :=
   signedOrAbsRpow (1 / c) (u 1) * signedOrAbsRpow a (u 2)
 
-/-- Definitional equality for `lv3DI2_lt_ge`. -/
+/-- Definitional equality for `lv3DI2LtGe`. -/
 theorem lv3DI2_lt_ge_def (a c : ℝ) (u : Fin 3 → ℝ) :
-    lv3DI2_lt_ge a c u = signedOrAbsRpow (1 / c) (u 1) * signedOrAbsRpow a (u 2) := rfl
+    lv3DI2LtGe a c u = signedOrAbsRpow (1 / c) (u 1) * signedOrAbsRpow a (u 2) := rfl
 
-/-- Evaluation of `lv3DI2_lt_ge`. -/
+/-- Evaluation of `lv3DI2LtGe`. -/
 @[simp, grind =]
 theorem lv3DI2_lt_ge_apply (a c : ℝ) (u : Fin 3 → ℝ) :
-    lv3DI2_lt_ge a c u = signedOrAbsRpow (1 / c) (u 1) * signedOrAbsRpow a (u 2) := rfl
+    lv3DI2LtGe a c u = signedOrAbsRpow (1 / c) (u 1) * signedOrAbsRpow a (u 2) := rfl
 
-/-- For `0 < c < 1` and `1 ≤ a`, `lv3DI2_lt_ge a c` is a `C^{min ⌊a⌋ ⌊1 / c⌋}` first integral of
+/-- For `0 < c < 1` and `1 ≤ a`, `lv3DI2LtGe a c` is a `C^{min ⌊a⌋ ⌊1 / c⌋}` first integral of
 `lv3DG2 a c` on `Set.univ`. -/
 theorem lv3DI2_lt_ge_isFirstIntegralOn {a c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) (ha : 1 ≤ a) :
     IsFirstIntegralOn (min (Nat.floor a) (Nat.floor (1 / c))) (lv3DG2 a c)
-      (lv3DI2_lt_ge a c) Set.univ := by
+      (lv3DI2LtGe a c) Set.univ := by
   have ha0 : 0 < a := lt_of_lt_of_le zero_lt_one ha
   have h1c : 1 ≤ 1 / c := one_le_one_div hc0 hc1.le
   have hβ : 1 ≤ min (Nat.floor a) (Nat.floor (1 / c)) :=
@@ -720,23 +738,23 @@ theorem lv3DI2_lt_ge_isFirstIntegralOn {a c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) (
       (contDiff_signedOrAbsRpow_of_le hk2)) (fun _ ↦ rfl)
 
 /-- Second reduced first integral `I₂(u, v, w) = v^{1 / (a c)} w` for `0 < c < 1`, `0 < a < 1`. -/
-noncomputable def lv3DI2_lt_lt (a c : ℝ) (u : Fin 3 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def lv3DI2LtLt (a c : ℝ) (u : Fin 3 → ℝ) : ℝ :=
   signedOrAbsRpow (1 / (a * c)) (u 1) * u 2
 
-/-- Definitional equality for `lv3DI2_lt_lt`. -/
+/-- Definitional equality for `lv3DI2LtLt`. -/
 theorem lv3DI2_lt_lt_def (a c : ℝ) (u : Fin 3 → ℝ) :
-    lv3DI2_lt_lt a c u = signedOrAbsRpow (1 / (a * c)) (u 1) * u 2 := rfl
+    lv3DI2LtLt a c u = signedOrAbsRpow (1 / (a * c)) (u 1) * u 2 := rfl
 
-/-- Evaluation of `lv3DI2_lt_lt`. -/
+/-- Evaluation of `lv3DI2LtLt`. -/
 @[simp, grind =]
 theorem lv3DI2_lt_lt_apply (a c : ℝ) (u : Fin 3 → ℝ) :
-    lv3DI2_lt_lt a c u = signedOrAbsRpow (1 / (a * c)) (u 1) * u 2 := rfl
+    lv3DI2LtLt a c u = signedOrAbsRpow (1 / (a * c)) (u 1) * u 2 := rfl
 
-/-- For `0 < c < 1` and `0 < a < 1`, `lv3DI2_lt_lt a c` is a `C^{⌊1 / (a c)⌋}` first integral of
+/-- For `0 < c < 1` and `0 < a < 1`, `lv3DI2LtLt a c` is a `C^{⌊1 / (a c)⌋}` first integral of
 `lv3DG2 a c` on `Set.univ`. -/
 theorem lv3DI2_lt_lt_isFirstIntegralOn {a c : ℝ} (hc0 : 0 < c) (hc1 : c < 1)
     (ha0 : 0 < a) (ha1 : a < 1) :
-    IsFirstIntegralOn (Nat.floor (1 / (a * c))) (lv3DG2 a c) (lv3DI2_lt_lt a c) Set.univ := by
+    IsFirstIntegralOn (Nat.floor (1 / (a * c))) (lv3DG2 a c) (lv3DI2LtLt a c) Set.univ := by
   have hac0 : 0 < a * c := mul_pos ha0 hc0
   have hac1 : a * c < 1 := by
     calc a * c < 1 * c := mul_lt_mul_of_pos_right ha1 hc0
@@ -745,7 +763,7 @@ theorem lv3DI2_lt_lt_isFirstIntegralOn {a c : ℝ} (hc0 : 0 < c) (hc1 : c < 1)
   have h1ac : 1 ≤ 1 / (a * c) := one_le_one_div hac0 hac1.le
   have hβ : 1 ≤ Nat.floor (1 / (a * c)) := Nat.le_floor (by exact_mod_cast h1ac)
   have hfun :
-      lv3DI2_lt_lt a c = fun u ↦ signedOrAbsRpow (1 / (a * c)) (u 1) * signedOrAbsRpow 1 (u 2) :=
+      lv3DI2LtLt a c = fun u ↦ signedOrAbsRpow (1 / (a * c)) (u 1) * signedOrAbsRpow 1 (u 2) :=
     funext fun u ↦ by simp [signedOrAbsRpow_one]
   rw [hfun]
   exact reduced_two_var_isFirstIntegralOn h1ac le_rfl hac0.ne' rfl hβ
@@ -759,7 +777,7 @@ end ReducedFirstIntegrals
 section GlobalIntegrability
 
 /-- Linear polynomial first integral `H₁(x, y, z) = x + c y + a c z` of `lv3DField a c`. -/
-noncomputable def lv3DH1 (a c : ℝ) : MvPolynomial (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def lv3DH1 (a c : ℝ) : MvPolynomial (Fin 3) ℝ :=
   MvPolynomial.X 0 + MvPolynomial.C c * MvPolynomial.X 1 +
     MvPolynomial.C (a * c) * MvPolynomial.X 2
 
@@ -798,6 +816,7 @@ theorem lv3DH1_isPolynomiallyFirstIntegralOn {a c : ℝ} (ha : 0 < a) (hc : 0 < 
 
 /-- Polynomial second first integral `H₂(x, y, z) = x^{p q₁} y^{q q₁} z^{p p₁}` for rational
 `a = p / q` and `c = p₁ / q₁`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lv3DH2Poly (p q p₁ q₁ : ℕ) : MvPolynomial (Fin 3) ℝ :=
   MvPolynomial.X 0 ^ (p * q₁) * MvPolynomial.X 1 ^ (q * q₁) * MvPolynomial.X 2 ^ (p * p₁)
 
@@ -1039,28 +1058,28 @@ private lemma lv3D_product_rpow_integrable
     hci⟩
 
 /-- Second `C^k` first integral `H₂(x, y, z) = x^a y z^{a c}` for `1 < c` and `1 < a`. -/
-noncomputable def lv3DH2_gt_gt (a c : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def lv3DH2GtGt (a c : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   signedOrAbsRpow a (x 0) * x 1 * signedOrAbsRpow (a * c) (x 2)
 
-/-- Definitional equality for `lv3DH2_gt_gt`. -/
+/-- Definitional equality for `lv3DH2GtGt`. -/
 theorem lv3DH2_gt_gt_def (a c : ℝ) (x : Fin 3 → ℝ) :
-    lv3DH2_gt_gt a c x = signedOrAbsRpow a (x 0) * x 1 * signedOrAbsRpow (a * c) (x 2) := rfl
+    lv3DH2GtGt a c x = signedOrAbsRpow a (x 0) * x 1 * signedOrAbsRpow (a * c) (x 2) := rfl
 
-/-- Evaluation of `lv3DH2_gt_gt`. -/
+/-- Evaluation of `lv3DH2GtGt`. -/
 @[simp, grind =]
 theorem lv3DH2_gt_gt_apply (a c : ℝ) (x : Fin 3 → ℝ) :
-    lv3DH2_gt_gt a c x = signedOrAbsRpow a (x 0) * x 1 * signedOrAbsRpow (a * c) (x 2) := rfl
+    lv3DH2GtGt a c x = signedOrAbsRpow a (x 0) * x 1 * signedOrAbsRpow (a * c) (x 2) := rfl
 
 private lemma lv3DH2_gt_gt_int_and_ci {a c : ℝ} (hc : 1 < c) (ha : 1 < a)
     {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ min (Nat.floor a) (Nat.floor (a * c))) :
-    IsFirstIntegralOn k (lv3DField a c) (lv3DH2_gt_gt a c) Set.univ ∧
+    IsFirstIntegralOn k (lv3DField a c) (lv3DH2GtGt a c) Set.univ ∧
       IsCompletelyIntegrableOn k (lv3DField a c) Set.univ := by
   have ha0 : 0 < a := zero_lt_one.trans ha; have hc0 : 0 < c := zero_lt_one.trans hc
   have hkα : (k : ℝ) ≤ a := le_trans (Nat.cast_le.mpr (le_trans hk (min_le_left _ _)))
     (Nat.floor_le ha0.le)
   have hkγ : (k : ℝ) ≤ a * c := le_trans (Nat.cast_le.mpr (le_trans hk (min_le_right _ _)))
     (Nat.floor_le (mul_pos ha0 hc0).le)
-  have hfun : lv3DH2_gt_gt a c =
+  have hfun : lv3DH2GtGt a c =
       fun x ↦ signedOrAbsRpow a (x 0) * signedOrAbsRpow 1 (x 1) * signedOrAbsRpow (a * c) (x 2) :=
     funext fun x ↦ by simp [signedOrAbsRpow_one]
   rw [hfun]
@@ -1069,11 +1088,11 @@ private lemma lv3DH2_gt_gt_int_and_ci {a c : ℝ} (hc : 1 < c) (ha : 1 < a)
     (contDiff_three_var_rpow (contDiff_signedOrAbsRpow_of_le hkα)
       (contDiff_signedOrAbsRpow_one_nat k) (contDiff_signedOrAbsRpow_of_le hkγ))
 
-/-- For `1 < c`, `1 < a`, and `1 ≤ k ≤ min ⌊a⌋ ⌊a c⌋`, `lv3DH2_gt_gt a c` is a `C^k` first
+/-- For `1 < c`, `1 < a`, and `1 ≤ k ≤ min ⌊a⌋ ⌊a c⌋`, `lv3DH2GtGt a c` is a `C^k` first
 integral of `lv3DField a c` on `Set.univ`. -/
 theorem lv3DH2_gt_gt_isFirstIntegralOn {a c : ℝ} (hc : 1 < c) (ha : 1 < a)
     {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ min (Nat.floor a) (Nat.floor (a * c))) :
-    IsFirstIntegralOn k (lv3DField a c) (lv3DH2_gt_gt a c) Set.univ :=
+    IsFirstIntegralOn k (lv3DField a c) (lv3DH2GtGt a c) Set.univ :=
   (lv3DH2_gt_gt_int_and_ci hc ha hk1 hk).1
 
 /-- For `1 < c`, `1 < a`, and `1 ≤ k ≤ min ⌊a⌋ ⌊a c⌋`, `lv3DField a c` is `C^k` completely
@@ -1084,28 +1103,28 @@ theorem lv3DField_isCompletelyIntegrableOn_gt_gt {a c : ℝ} (hc : 1 < c) (ha : 
   (lv3DH2_gt_gt_int_and_ci hc ha hk1 hk).2
 
 /-- Second `C^k` first integral `H₂(x, y, z) = x y^{1 / a} z^c` for `1 < c` and `0 < a < 1`. -/
-noncomputable def lv3DH2_gt_lt (a c : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def lv3DH2GtLt (a c : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   x 0 * signedOrAbsRpow (1 / a) (x 1) * signedOrAbsRpow c (x 2)
 
-/-- Definitional equality for `lv3DH2_gt_lt`. -/
+/-- Definitional equality for `lv3DH2GtLt`. -/
 theorem lv3DH2_gt_lt_def (a c : ℝ) (x : Fin 3 → ℝ) :
-    lv3DH2_gt_lt a c x = x 0 * signedOrAbsRpow (1 / a) (x 1) * signedOrAbsRpow c (x 2) := rfl
+    lv3DH2GtLt a c x = x 0 * signedOrAbsRpow (1 / a) (x 1) * signedOrAbsRpow c (x 2) := rfl
 
-/-- Evaluation of `lv3DH2_gt_lt`. -/
+/-- Evaluation of `lv3DH2GtLt`. -/
 @[simp, grind =]
 theorem lv3DH2_gt_lt_apply (a c : ℝ) (x : Fin 3 → ℝ) :
-    lv3DH2_gt_lt a c x = x 0 * signedOrAbsRpow (1 / a) (x 1) * signedOrAbsRpow c (x 2) := rfl
+    lv3DH2GtLt a c x = x 0 * signedOrAbsRpow (1 / a) (x 1) * signedOrAbsRpow c (x 2) := rfl
 
 private lemma lv3DH2_gt_lt_int_and_ci {a c : ℝ} (hc : 1 < c) (ha0 : 0 < a) (ha1 : a < 1)
     {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ min (Nat.floor (1 / a)) (Nat.floor c)) :
-    IsFirstIntegralOn k (lv3DField a c) (lv3DH2_gt_lt a c) Set.univ ∧
+    IsFirstIntegralOn k (lv3DField a c) (lv3DH2GtLt a c) Set.univ ∧
       IsCompletelyIntegrableOn k (lv3DField a c) Set.univ := by
   have hc0 : 0 < c := zero_lt_one.trans hc
   have hkβ : (k : ℝ) ≤ 1 / a := le_trans (Nat.cast_le.mpr (le_trans hk (min_le_left _ _)))
     (Nat.floor_le (by positivity))
   have hkγ : (k : ℝ) ≤ c := le_trans (Nat.cast_le.mpr (le_trans hk (min_le_right _ _)))
     (Nat.floor_le hc0.le)
-  have hfun : lv3DH2_gt_lt a c =
+  have hfun : lv3DH2GtLt a c =
       fun x ↦ signedOrAbsRpow 1 (x 0) * signedOrAbsRpow (1 / a) (x 1) * signedOrAbsRpow c (x 2) :=
     funext fun x ↦ by simp [signedOrAbsRpow_one]
   rw [hfun]
@@ -1114,11 +1133,11 @@ private lemma lv3DH2_gt_lt_int_and_ci {a c : ℝ} (hc : 1 < c) (ha0 : 0 < a) (ha
     (contDiff_three_var_rpow (contDiff_signedOrAbsRpow_one_nat k)
       (contDiff_signedOrAbsRpow_of_le hkβ) (contDiff_signedOrAbsRpow_of_le hkγ))
 
-/-- For `1 < c`, `0 < a < 1`, and `1 ≤ k ≤ min ⌊1 / a⌋ ⌊c⌋`, `lv3DH2_gt_lt a c` is a `C^k` first
+/-- For `1 < c`, `0 < a < 1`, and `1 ≤ k ≤ min ⌊1 / a⌋ ⌊c⌋`, `lv3DH2GtLt a c` is a `C^k` first
 integral of `lv3DField a c` on `Set.univ`. -/
 theorem lv3DH2_gt_lt_isFirstIntegralOn {a c : ℝ} (hc : 1 < c) (ha0 : 0 < a) (ha1 : a < 1)
     {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ min (Nat.floor (1 / a)) (Nat.floor c)) :
-    IsFirstIntegralOn k (lv3DField a c) (lv3DH2_gt_lt a c) Set.univ :=
+    IsFirstIntegralOn k (lv3DField a c) (lv3DH2GtLt a c) Set.univ :=
   (lv3DH2_gt_lt_int_and_ci hc ha0 ha1 hk1 hk).1
 
 /-- For `1 < c`, `0 < a < 1`, and `1 ≤ k ≤ min ⌊1 / a⌋ ⌊c⌋`, `lv3DField a c` is `C^k` completely
@@ -1130,25 +1149,25 @@ theorem lv3DField_isCompletelyIntegrableOn_gt_lt {a c : ℝ} (hc : 1 < c) (ha0 :
 
 /-- Second `C^k` first integral `H₂(x, y, z) = x^{a / c} y^{1 / c} z^a` for `0 < c < 1` and
 `1 < a`. -/
-noncomputable def lv3DH2_lt_gt (a c : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def lv3DH2LtGt (a c : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   signedOrAbsRpow (a / c) (x 0) * signedOrAbsRpow (1 / c) (x 1) * signedOrAbsRpow a (x 2)
 
-/-- Definitional equality for `lv3DH2_lt_gt`. -/
+/-- Definitional equality for `lv3DH2LtGt`. -/
 theorem lv3DH2_lt_gt_def (a c : ℝ) (x : Fin 3 → ℝ) :
-    lv3DH2_lt_gt a c x =
+    lv3DH2LtGt a c x =
       signedOrAbsRpow (a / c) (x 0) * signedOrAbsRpow (1 / c) (x 1) * signedOrAbsRpow a (x 2) :=
   rfl
 
-/-- Evaluation of `lv3DH2_lt_gt`. -/
+/-- Evaluation of `lv3DH2LtGt`. -/
 @[simp, grind =]
 theorem lv3DH2_lt_gt_apply (a c : ℝ) (x : Fin 3 → ℝ) :
-    lv3DH2_lt_gt a c x =
+    lv3DH2LtGt a c x =
       signedOrAbsRpow (a / c) (x 0) * signedOrAbsRpow (1 / c) (x 1) * signedOrAbsRpow a (x 2) :=
   rfl
 
 private lemma lv3DH2_lt_gt_int_and_ci {a c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) (ha : 1 < a)
     {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ min (Nat.floor (1 / c)) (Nat.floor a)) :
-    IsFirstIntegralOn k (lv3DField a c) (lv3DH2_lt_gt a c) Set.univ ∧
+    IsFirstIntegralOn k (lv3DField a c) (lv3DH2LtGt a c) Set.univ ∧
       IsCompletelyIntegrableOn k (lv3DField a c) Set.univ := by
   have ha0 : 0 < a := zero_lt_one.trans ha
   have hkβ : (k : ℝ) ≤ 1 / c := le_trans (Nat.cast_le.mpr (le_trans hk (min_le_left _ _)))
@@ -1161,11 +1180,11 @@ private lemma lv3DH2_lt_gt_int_and_ci {a c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) (h
     (contDiff_three_var_rpow (contDiff_signedOrAbsRpow_of_le (le_trans hkγ hac_ge))
       (contDiff_signedOrAbsRpow_of_le hkβ) (contDiff_signedOrAbsRpow_of_le hkγ))
 
-/-- For `0 < c < 1`, `1 < a`, and `1 ≤ k ≤ min ⌊1 / c⌋ ⌊a⌋`, `lv3DH2_lt_gt a c` is a `C^k` first
+/-- For `0 < c < 1`, `1 < a`, and `1 ≤ k ≤ min ⌊1 / c⌋ ⌊a⌋`, `lv3DH2LtGt a c` is a `C^k` first
 integral of `lv3DField a c` on `Set.univ`. -/
 theorem lv3DH2_lt_gt_isFirstIntegralOn {a c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) (ha : 1 < a)
     {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ min (Nat.floor (1 / c)) (Nat.floor a)) :
-    IsFirstIntegralOn k (lv3DField a c) (lv3DH2_lt_gt a c) Set.univ :=
+    IsFirstIntegralOn k (lv3DField a c) (lv3DH2LtGt a c) Set.univ :=
   (lv3DH2_lt_gt_int_and_ci hc0 hc1 ha hk1 hk).1
 
 /-- For `0 < c < 1`, `1 < a`, and `1 ≤ k ≤ min ⌊1 / c⌋ ⌊a⌋`, `lv3DField a c` is `C^k` completely
@@ -1177,24 +1196,24 @@ theorem lv3DField_isCompletelyIntegrableOn_lt_gt {a c : ℝ} (hc0 : 0 < c) (hc1 
 
 /-- Second `C^k` first integral `H₂(x, y, z) = x^{1 / c} y^{1 / (a c)} z` for `0 < c < 1` and
 `0 < a < 1`. -/
-noncomputable def lv3DH2_lt_lt (a c : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def lv3DH2LtLt (a c : ℝ) (x : Fin 3 → ℝ) : ℝ :=
   signedOrAbsRpow (1 / c) (x 0) * signedOrAbsRpow (1 / (a * c)) (x 1) * x 2
 
-/-- Definitional equality for `lv3DH2_lt_lt`. -/
+/-- Definitional equality for `lv3DH2LtLt`. -/
 theorem lv3DH2_lt_lt_def (a c : ℝ) (x : Fin 3 → ℝ) :
-    lv3DH2_lt_lt a c x =
+    lv3DH2LtLt a c x =
       signedOrAbsRpow (1 / c) (x 0) * signedOrAbsRpow (1 / (a * c)) (x 1) * x 2 := rfl
 
-/-- Evaluation of `lv3DH2_lt_lt`. -/
+/-- Evaluation of `lv3DH2LtLt`. -/
 @[simp, grind =]
 theorem lv3DH2_lt_lt_apply (a c : ℝ) (x : Fin 3 → ℝ) :
-    lv3DH2_lt_lt a c x =
+    lv3DH2LtLt a c x =
       signedOrAbsRpow (1 / c) (x 0) * signedOrAbsRpow (1 / (a * c)) (x 1) * x 2 := rfl
 
 private lemma lv3DH2_lt_lt_int_and_ci {a c : ℝ} (hc0 : 0 < c) (hc1 : c < 1)
     (ha0 : 0 < a) (ha1 : a < 1)
     {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ min (Nat.floor (1 / c)) (Nat.floor (1 / (a * c)))) :
-    IsFirstIntegralOn k (lv3DField a c) (lv3DH2_lt_lt a c) Set.univ ∧
+    IsFirstIntegralOn k (lv3DField a c) (lv3DH2LtLt a c) Set.univ ∧
       IsCompletelyIntegrableOn k (lv3DField a c) Set.univ := by
   have hac0 : 0 < a * c := mul_pos ha0 hc0
   have hac1 : a * c < 1 := by
@@ -1205,7 +1224,7 @@ private lemma lv3DH2_lt_lt_int_and_ci {a c : ℝ} (hc0 : 0 < c) (hc1 : c < 1)
     (Nat.floor_le (by positivity))
   have hkβ : (k : ℝ) ≤ 1 / (a * c) := le_trans (Nat.cast_le.mpr (le_trans hk (min_le_right _ _)))
     (Nat.floor_le (by positivity))
-  have hfun : lv3DH2_lt_lt a c =
+  have hfun : lv3DH2LtLt a c =
       fun x ↦ signedOrAbsRpow (1 / c) (x 0) * signedOrAbsRpow (1 / (a * c)) (x 1) *
         signedOrAbsRpow 1 (x 2) :=
     funext fun x ↦ by simp [signedOrAbsRpow_one]
@@ -1215,12 +1234,12 @@ private lemma lv3DH2_lt_lt_int_and_ci {a c : ℝ} (hc0 : 0 < c) (hc1 : c < 1)
     (contDiff_three_var_rpow (contDiff_signedOrAbsRpow_of_le hkα)
       (contDiff_signedOrAbsRpow_of_le hkβ) (contDiff_signedOrAbsRpow_one_nat k))
 
-/-- For `0 < c < 1`, `0 < a < 1`, and `1 ≤ k ≤ min ⌊1 / c⌋ ⌊1 / (a c)⌋`, `lv3DH2_lt_lt a c` is a
+/-- For `0 < c < 1`, `0 < a < 1`, and `1 ≤ k ≤ min ⌊1 / c⌋ ⌊1 / (a c)⌋`, `lv3DH2LtLt a c` is a
 `C^k` first integral of `lv3DField a c` on `Set.univ`. -/
 theorem lv3DH2_lt_lt_isFirstIntegralOn {a c : ℝ} (hc0 : 0 < c) (hc1 : c < 1)
     (ha0 : 0 < a) (ha1 : a < 1)
     {k : ℕ} (hk1 : 1 ≤ k) (hk : k ≤ min (Nat.floor (1 / c)) (Nat.floor (1 / (a * c)))) :
-    IsFirstIntegralOn k (lv3DField a c) (lv3DH2_lt_lt a c) Set.univ :=
+    IsFirstIntegralOn k (lv3DField a c) (lv3DH2LtLt a c) Set.univ :=
   (lv3DH2_lt_lt_int_and_ci hc0 hc1 ha0 ha1 hk1 hk).1
 
 /-- For `0 < c < 1`, `0 < a < 1`, and `1 ≤ k ≤ min ⌊1 / c⌋ ⌊1 / (a c)⌋`, `lv3DField a c` is `C^k`
@@ -1264,23 +1283,75 @@ private lemma deriv_abs_rpow_three_halves_zero :
     exact tendsto_zero_iff_norm_tendsto_zero.mpr hnorm
   exact hd.deriv
 
-/-- Counterexample witnessing the reversed inequality erratum on lines 1141 and 1151 of
-`arXiv:2501.17946v1`: for `a = 3 / 2` and `c = 2` (so `1 < c`, `1 < a`, and
-`min ⌊a⌋ ⌊a * c⌋ = 1`), `k = 2 ≥ 1` fails `ContDiff ℝ 2 (lv3DH2_gt_gt (3 / 2) 2)` because
-`t ↦ |t| ^ (3 / 2)` is not twice differentiable at `0`. -/
+/-- For `1 < c`, the integrating factor `lv3DR1 c` diverges to `+∞` as `z → 0⁺`, so it has no
+continuous (hence no `C^1`) extension across `{x | x 2 = 0}`. -/
+theorem tendsto_lv3DR1_atTop_of_one_lt {c : ℝ} (hc : 1 < c) :
+    Tendsto (fun t : ℝ ↦ lv3DR1 c ![0, 0, t]) (𝓝[>] 0) atTop := by
+  have heq : (fun t : ℝ ↦ lv3DR1 c ![0, 0, t]) =ᶠ[𝓝[>] 0]
+      fun t : ℝ ↦ (1 / c) * (t ^ (c - 1))⁻¹ := by
+    filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+    simp only [lv3DR1_apply, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons,
+      signedOrAbsRpow_eq_rpow_of_pos ht, ← Real.rpow_neg ht.le, neg_sub]
+  rw [tendsto_congr' heq]
+  have h0 : Tendsto (fun t : ℝ ↦ t ^ (c - 1)) (𝓝[>] 0) (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+    · have hcont : ContinuousAt (fun t : ℝ ↦ t ^ (c - 1)) 0 :=
+        ((continuous_id : Continuous (id : ℝ → ℝ)).rpow_const
+          fun _ ↦ Or.inr (sub_pos.mpr hc).le).continuousAt
+      simpa [Real.zero_rpow (sub_pos.mpr hc).ne'] using hcont.tendsto.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+      exact Real.rpow_pos_of_pos ht _
+  exact h0.inv_tendsto_nhdsGT_zero.const_mul_atTop (div_pos one_pos (zero_lt_one.trans hc))
+
+/-- For `0 < c < 1`, the integrating factor `lv3DR2 c` diverges to `+∞` as `x → 0⁺`, so it has no
+continuous (hence no `C^1`) extension across `{x | x 0 = 0}`. -/
+theorem tendsto_lv3DR2_atTop_of_lt_one {c : ℝ} (hc0 : 0 < c) (hc1 : c < 1) :
+    Tendsto (fun t : ℝ ↦ lv3DR2 c ![t, 0, 0]) (𝓝[>] 0) atTop := by
+  have heq : (fun t : ℝ ↦ lv3DR2 c ![t, 0, 0]) =ᶠ[𝓝[>] 0]
+      fun t : ℝ ↦ (t ^ (1 / c - 1))⁻¹ := by
+    filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+    simp only [lv3DR2_apply, Matrix.cons_val_zero, signedOrAbsRpow_eq_rpow_of_pos ht,
+      ← Real.rpow_neg ht.le, neg_sub]
+  rw [tendsto_congr' heq]
+  have hsub : 0 < 1 / c - 1 := sub_pos.mpr ((one_lt_div hc0).mpr hc1)
+  have h0 : Tendsto (fun t : ℝ ↦ t ^ (1 / c - 1)) (𝓝[>] 0) (𝓝[>] 0) := by
+    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+    · have hcont : ContinuousAt (fun t : ℝ ↦ t ^ (1 / c - 1)) 0 :=
+        ((continuous_id : Continuous (id : ℝ → ℝ)).rpow_const
+          fun _ ↦ Or.inr hsub.le).continuousAt
+      have htend : Tendsto (fun t : ℝ ↦ t ^ (1 / c - 1)) (𝓝[>] 0)
+          (𝓝 ((0 : ℝ) ^ (1 / c - 1))) := hcont.tendsto.mono_left nhdsWithin_le_nhds
+      rwa [Real.zero_rpow hsub.ne'] at htend
+    · filter_upwards [self_mem_nhdsWithin] with t (ht : 0 < t)
+      exact Real.rpow_pos_of_pos ht _
+  exact h0.inv_tendsto_nhdsGT_zero
+
+/-- Counterexample witnessing the reversed inequality on lines 1141 and 1151 of
+`arXiv:2501.17946v1`: for `a = 3 / 2` and irrational `c = √2 ∉ ℚ⁺` (so `1 < c`, `1 < a`, and
+`min ⌊a⌋ ⌊a * c⌋ = 1`), `k = 2 ≥ 1` fails `ContDiff ℝ 2 (lv3DH2GtGt (3 / 2) (Real.sqrt 2))`
+because `t ↦ |t| ^ (3 / 2)` is not twice differentiable at `0`. -/
 theorem lv3DH2_gt_gt_not_contDiff_two_erratum :
-    ¬ ContDiff ℝ 2 (lv3DH2_gt_gt (3 / 2) 2) := by
+    Irrational (Real.sqrt 2) ∧ (1 : ℝ) < Real.sqrt 2 ∧ (1 : ℝ) < 3 / 2 ∧
+      min (Nat.floor (3 / 2 : ℝ)) (Nat.floor ((3 / 2 : ℝ) * Real.sqrt 2)) = 1 ∧
+      ¬ ContDiff ℝ 2 (lv3DH2GtGt (3 / 2) (Real.sqrt 2)) := by
+  have h1_lt : (1 : ℝ) < Real.sqrt 2 := Real.lt_sqrt_of_sq_lt (by norm_num)
+  refine ⟨irrational_sqrt_two, h1_lt, by norm_num, ?_, ?_⟩
+  · have hfloor_a : Nat.floor (3 / 2 : ℝ) = 1 := by
+      rw [Nat.floor_eq_iff (by norm_num)]; norm_num
+    have hfloor_ac : 1 ≤ Nat.floor ((3 / 2 : ℝ) * Real.sqrt 2) :=
+      Nat.le_floor (by norm_num; nlinarith)
+    rw [hfloor_a, Nat.min_eq_left hfloor_ac]
   intro hcd
   let slice : ℝ → Fin 3 → ℝ := fun t ↦ ![t, 1, 1]
   have hslice_cd : ContDiff ℝ 2 slice := by
     rw [contDiff_pi]; intro i; fin_cases i <;> dsimp [slice] <;> fun_prop
-  have hcomp_eq : lv3DH2_gt_gt (3 / 2) 2 ∘ slice = fun t : ℝ ↦ |t| ^ (3 / 2 : ℝ) := by
+  have hcomp_eq : lv3DH2GtGt (3 / 2) (Real.sqrt 2) ∘ slice =
+      fun t : ℝ ↦ |t| ^ (3 / 2 : ℝ) := by
     ext t
     simp only [Function.comp_apply, lv3DH2_gt_gt_apply, slice, Matrix.cons_val_zero,
       Matrix.cons_val_one, Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons, mul_one]
-    have h3 : signedOrAbsRpow ((3 / 2 : ℝ) * 2) 1 = 1 := by
-      have heq : (3 / 2 : ℝ) * 2 = ((3 : ℕ) : ℝ) := by norm_num
-      rw [heq, signedOrAbsRpow_of_nat]; norm_num
+    have h3 : signedOrAbsRpow ((3 / 2 : ℝ) * Real.sqrt 2) 1 = 1 := by
+      rw [signedOrAbsRpow_eq_rpow_of_pos one_pos, Real.one_rpow]
     rw [h3, mul_one, signedOrAbsRpow_of_not_int three_halves_not_int]
   have hf_cd : ContDiff ℝ 2 (fun t : ℝ ↦ |t| ^ (3 / 2 : ℝ)) := by
     rw [← hcomp_eq]; exact hcd.comp hslice_cd

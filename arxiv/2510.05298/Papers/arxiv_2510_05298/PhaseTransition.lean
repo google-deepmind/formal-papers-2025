@@ -15,8 +15,8 @@ public import Papers.arxiv_2510_05298.GrowthChainBasics
 /-!
 # Phase Transition for Pure-Growth and Hopf-Square Markov Chains
 
-Formalizes Theorem `\ref{thm:phase}` and Corollary / Theorem `\ref{thm:introTheorem}` of
-arXiv:2510.05298 (`Hopf-Square.tex`, lines 164–175, 357–378, and
+Formalizes Theorem 6 and Corollary 7 (Theorem 1) of
+arXiv:2510.05298v1 (`Hopf-Square.tex`, lines 164–175, 357–378, and
 571–640).
 
 Using the shift operator `(Σ α)(i) = α(i + 1)` on stay probabilities, we establish the first-step
@@ -24,8 +24,8 @@ conditioning recursion
 `𝔼[X_{n+1}^α] = (1 - α(0)) (1 + 𝔼[X_n^{Σ α}]) + α(0) 𝔼[X_n^α]`,
 deduce asymptotic shift-invariance of `𝔼[X_n^α] / n` as `n → ∞`, combine this with one-step
 expectation comparison bounds to prove the three-regime phase transition for `X_n^α`
-(`\ref{thm:phase}`), and specialize to `α(i) = q^i / (q^i + 1)` to obtain the phase transition
-at `q = 1` for the Hopf-square Markov chain on `U_q(\mathfrak{sl}_2)` (`\ref{thm:introTheorem}`).
+(Theorem 6), and specialize to `α(i) = q^i / (q^i + 1)` to obtain the phase transition
+at `q = 1` for the Hopf-square Markov chain on `U_q(\mathfrak{sl}_2)` (Theorem 1 / Corollary 7).
 
 ## Main declarations
 
@@ -49,10 +49,10 @@ at `q = 1` for the Hopf-square Markov chain on `U_q(\mathfrak{sl}_2)` (`\ref{thm
   `growthChain_tendsto_iff_shift`, `growthChain_tendsto_iff_iterate_shift`.
 * Expectation comparison bounds (lines 615–637): `growthChain_expectation_step`,
   `growthChain_expectation_ge_mul`, `growthChain_expectation_le_mul`.
-* Theorem `\label{thm:phase}` (lines 358–369, 615–640): `growthChain_tendsto_one_of_antitone`,
+* Theorem 6 (lines 358–369, 615–640): `growthChain_tendsto_one_of_antitone`,
   `growthChain_tendsto_half_of_eq_half`, `growthChain_tendsto_zero_of_monotone`,
   `growthChain_phase_transition`.
-* Corollary / Theorem `\label{thm:introTheorem}` (lines 164–175, 370–378):
+* Corollary 7 / Theorem 1 (lines 164–175, 370–378):
   `hopfAlpha_strictAnti`, `hopfAlpha_tendsto_zero`, `hopfAlpha_strictMono`,
   `hopfAlpha_tendsto_one`, `hopfChain_phase_transition`.
 -/
@@ -646,13 +646,13 @@ theorem growthChain_expectation_le_mul {α : ℕ → ℝ} {hα : ∀ i, α i ∈
 
 end ComparisonBounds
 
-/-! ### 4. Phase transition for the generalized pure-growth chain (`\ref{thm:phase}`) -/
+/-! ### 4. Phase transition for the generalized pure-growth chain (Theorem 6) -/
 
 section PhaseTransitionTheorem
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-/-- **Subcritical (`0 ≤ q < 1`) regime of Theorem `\ref{thm:phase}`**:
+/-- **Subcritical (`0 ≤ q < 1`) regime of Theorem 6**:
 if `α(i) ∈ [0, 1)`, `α` is antitone, and `α(i) → 0` as `i → ∞`, then `𝔼[X_n^α] / n → 1`. -/
 theorem growthChain_tendsto_one_of_antitone {α : ℕ → ℝ} (hα : ∀ i, α i ∈ Set.Icc 0 1)
     (hα_lt : ∀ i, α i < 1) (hant : Antitone α)
@@ -687,7 +687,7 @@ theorem growthChain_tendsto_one_of_antitone {α : ℕ → ℝ} (hα : ∀ i, α 
       (Filter.Eventually.of_forall (norm_exp_le_one hX))
   exact tendsto_of_le_liminf_of_limsup_le hliminf_one hlimsup_one hub_le hub_ge
 
-/-- **Critical (`q = 1`) regime of Theorem `\ref{thm:phase}`**:
+/-- **Critical (`q = 1`) regime of Theorem 6**:
 if `α(i) = 1 / 2` for all `i`, then `𝔼[X_n^α] / n → 1 / 2`. -/
 theorem growthChain_tendsto_half_of_eq_half {α : ℕ → ℝ} (hα : ∀ i, α i ∈ Set.Icc 0 1)
     (hhalf : ∀ i, α i = 1 / 2)
@@ -717,7 +717,7 @@ private lemma growthChain_ae_le_const_of_eq_one {α : ℕ → ℝ} {hα : ∀ i,
       Finset.prod_eq_zero (Finset.mem_range.mpr k.2) (by simp [hj]), zero_mul]
   exact (measureReal_eq_zero_iff).mp hreal
 
-/-- **Supercritical (`q > 1`) regime of Theorem `\ref{thm:phase}`**:
+/-- **Supercritical (`q > 1`) regime of Theorem 6**:
 if `α` is monotone and `α(i) → 1` as `i → ∞`, then `𝔼[X_n^α] / n → 0`. -/
 theorem growthChain_tendsto_zero_of_monotone {α : ℕ → ℝ} (hα : ∀ i, α i ∈ Set.Icc 0 1)
     (hmono : Monotone α) (htend : Filter.Tendsto α Filter.atTop (nhds 1))
@@ -764,7 +764,7 @@ theorem growthChain_tendsto_zero_of_monotone {α : ℕ → ℝ} (hα : ∀ i, α
       simpa using h1
     exact div_le_div_of_nonneg_right hle (Nat.cast_nonneg n)
 
-/-- **Phase transition in expectation for the generalized pure-growth chain (`\ref{thm:phase}`)**:
+/-- **Phase transition in expectation for the generalized pure-growth chain (Theorem 6)**:
 for `α : ℕ → ℝ` with `α(i) ∈ [0, 1]`, as `n → ∞`:
 * if `α(i) < 1` is antitone with `α(i) → 0` (`0 ≤ q < 1` regime), `𝔼[X_n^α] / n → 1`;
 * if `α(i) = 1 / 2` for all `i` (`q = 1` regime), `𝔼[X_n^α] / n → 1 / 2`;
@@ -783,7 +783,7 @@ theorem growthChain_phase_transition {α : ℕ → ℝ} (hα : ∀ i, α i ∈ S
 
 end PhaseTransitionTheorem
 
-/-! ### 5. Phase transition for the Hopf-square Markov chain (`\ref{thm:introTheorem}`) -/
+/-! ### 5. Phase transition for the Hopf-square Markov chain (Theorem 1) -/
 
 section HopfPhaseTransition
 
@@ -887,7 +887,7 @@ theorem hopfChain_tendsto_zero {q : ℝ} (hq1 : 1 < q) {X : ℕ → Ω → ℕ}
   growthChain_tendsto_zero_of_monotone (hopfAlpha_mem_Icc (by linarith))
     (hopfAlpha_monotone hq1.le) (hopfAlpha_tendsto_one hq1) hX
 
-/-- **Phase transition of the Hopf-square Markov chain (`\ref{thm:introTheorem}`)**:
+/-- **Phase transition of the Hopf-square Markov chain (Theorem 1)**:
 for `0 ≤ q` and any realization `X` of the Hopf-square chain `hopfChainLaw q hq`,
 `lim_{n → ∞} 𝔼[X_n] / n` equals `1` for `0 ≤ q < 1` (in particular `0 < q < 1`),
 `1 / 2` for `q = 1`, and `0` for `q > 1`. -/

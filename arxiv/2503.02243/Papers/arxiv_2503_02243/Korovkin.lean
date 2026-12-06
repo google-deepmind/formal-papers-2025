@@ -70,7 +70,7 @@ are proved under standard Lean axioms.
   `erratum_lemma2_4_quad_bound`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_02243
 
@@ -888,7 +888,6 @@ theorem canonicalBoasBuckSetup_hasCentralMomentLimits :
     HasCentralMomentLimits canonicalBoasBuckSetup (fun _ : ℝ ↦ 0) (fun _ : ℝ ↦ 1) 1 where
   toIsConvergent := canonicalBoasBuckSetup_isConvergent
   M_pos := zero_lt_one
-  l₂_nonneg _ _ := zero_le_one
   l₂_le_M _ _ := le_rfl
   U_second_deriv_nonneg := by
     rw [canonical_U_vals.2.2]

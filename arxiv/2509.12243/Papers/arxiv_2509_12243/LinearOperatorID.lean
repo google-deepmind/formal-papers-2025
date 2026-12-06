@@ -60,7 +60,7 @@ approximate rank-`r` Frobenius and spectral perturbation bounds:
 
 ## Source correspondence
 
-- `sections/A-appendix.tex`, Appendix B (`app:linearop`, lines 42–85):
+- `sections/A-appendix.tex`, Appendix B (lines 42–85):
   - Rank-`r` ID existence (`H = H_r C_H`, line 44): `exists_isInterpolativeDecomp_of_rank_eq`,
     `exists_isExactID_of_rank_eq`.
   - Proposition and proof (`C_L = C_H ↔` full column rank of `L_r`, lines 46–71):

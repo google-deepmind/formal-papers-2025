@@ -87,6 +87,7 @@ variable {n : ℕ}
 
 /-- Per-parameter existential variant of $\mathcal{P}_K$ in which the interval constants
 `α, β, γ, κ` are quantified existentially for each parameter `p` and subinterval `k`. -/
+@[nolint defsWithUnderscore]
 def existentialClassPK : Set (ℝ → EuclideanSpace ℝ (Fin n)) :=
   {p | (∃ x, IsCauchySolOn f D x₀ T p x) ∧ ∀ k : Fin (thetaKCount f D x₀ T p₀ + 1),
     ∃ α β γ κ : ℝ, InKInterval f D x₀ T p₀ (tauK f D x₀ T p₀ k.castSucc) (tauK f D x₀ T p₀ k.succ)
@@ -139,6 +140,7 @@ variable {n l : ℕ}
 
 /-- Per-parameter existential variant of $\mathcal{P}_H$ in which the interval constants
 `α, β, γ, κ` are quantified existentially for each parameter `p` and subinterval `k`. -/
+@[nolint defsWithUnderscore]
 def existentialClassPH : Set (ℝ → EuclideanSpace ℝ (Fin l)) :=
   {p | (∃ x, IsCauchySolOn f D x₀ T p x) ∧ ∀ k : Fin (thetaHCount f D x₀ T p₀ + 1),
     ∃ α β γ κ : ℝ,
@@ -199,6 +201,7 @@ private lemma norm_toLp_fin1 (r : ℝ) :
 
 /-- Smooth scalar parameter-dependent ODE vector field $f(t, x, p) = p + p^2$ on
 `ℝ × EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadParamField :
     ℝ × EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) :=
   fun z ↦ WithLp.toLp 2 ![z.2.2 0 + (z.2.2 0) ^ 2]

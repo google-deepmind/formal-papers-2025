@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,8 +16,8 @@ public import Papers.arxiv_2510_12723.BarTableaux
 # Sorted Bar-List and Weak Bar Tableau Operations
 
 Reusable pair-detection, pair-erasure, head-erasure, and sorted insertion operations on weakly
-ordered `Bar` lists and `WBT m` tableaux for `arXiv:2510.12723` inside
-`namespace Papers.«arxiv-2510.12723»` under standard Lean axioms.
+ordered `Bar` lists and `WBT m` tableaux for `arXiv:2510.12723v1` inside
+`namespace Papers.arxiv_2510_12723` under standard Lean axioms.
 -/
 
 public section
@@ -194,7 +194,7 @@ theorem erasePairOnce_insertSortedWeak_twice (B : Bar) (bs : List Bar) :
       · simp
       · have hne : y ≠ x := fun h ↦ hxy (h ▸ le_rfl)
         rw [List.erase_cons_tail (by simp [hne]), ih]
-  rw [erasePairOnce, he, he]
+  rw [erasePairOnce, he B (insertSortedWeak B bs), he B bs]
 
 private theorem insertSortedWeak_count_self (B : Bar) (bs : List Bar) :
     (insertSortedWeak B bs).count B = bs.count B + 1 := by
@@ -250,7 +250,7 @@ private theorem nodup_head_lt_of_mem {B x : Bar} {bs : List Bar} (hs : (B :: bs)
   exact lt_of_le_of_ne hle hne
 
 /-- Drop the head bar of a nonempty `WBT m`. -/
-def wbt_erase_head_nodup {m : ℕ} (W : WBT m) (hne : W.bars ≠ []) :
+def wbtEraseHeadNodup {m : ℕ} (W : WBT m) (hne : W.bars ≠ []) :
     WBT (m - (W.bars.head hne).lenNat) where
   bars := W.bars.tail
   sorted := W.sorted.sublist (List.tail_sublist W.bars)
@@ -260,40 +260,40 @@ def wbt_erase_head_nodup {m : ℕ} (W : WBT m) (hne : W.bars ≠ []) :
     rw [← hcons, List.map_cons, List.sum_cons] at hs
     omega
 
-/-- The `.bars` list of `wbt_erase_head_nodup W hne` is `W.bars.tail`. -/
+/-- The `.bars` list of `wbtEraseHeadNodup W hne` is `W.bars.tail`. -/
 theorem wbt_erase_head_nodup_bars {m : ℕ} (W : WBT m) (hne : W.bars ≠ []) :
-    (wbt_erase_head_nodup W hne).bars = W.bars.tail := by rfl
+    (wbtEraseHeadNodup W hne).bars = W.bars.tail := by rfl
 
 /-- Head erasure preserves `Nodup` of the bar list. -/
 theorem wbt_erase_head_nodup_flag {m : ℕ} (W : WBT m) (hne : W.bars ≠ [])
-    (hnd : W.bars.Nodup) : (wbt_erase_head_nodup W hne).bars.Nodup := by
+    (hnd : W.bars.Nodup) : (wbtEraseHeadNodup W hne).bars.Nodup := by
   rcases W with ⟨bars, _, _⟩
   cases bars with
   | nil => exact absurd rfl hne
   | cons b bs => exact (List.nodup_cons.mp hnd).2
 
 /-- Insert a single bar `B` into a weak bar tableau `W`. -/
-def wbt_insert (B : Bar) {m : ℕ} (W : WBT m) : WBT (m + B.lenNat) where
+def wbtInsert (B : Bar) {m : ℕ} (W : WBT m) : WBT (m + B.lenNat) where
   bars := insertSortedWeak B W.bars
   sorted := insertSortedWeak_pairwise B W.sorted
   sum_len := by rw [insertSortedWeak_sum, W.sum_len, add_comm]
 
-/-- The `.bars` list of `wbt_insert B W` is `insertSortedWeak B W.bars`. -/
+/-- The `.bars` list of `wbtInsert B W` is `insertSortedWeak B W.bars`. -/
 theorem wbt_insert_bars (B : Bar) {m : ℕ} (W : WBT m) :
-    (wbt_insert B W).bars = insertSortedWeak B W.bars := by rfl
+    (wbtInsert B W).bars = insertSortedWeak B W.bars := by rfl
 
 /-- Insert two copies of `B` into a weak bar tableau `W`. -/
-def wbt_insert_twice (B : Bar) {m : ℕ} (W : WBT m) : WBT (m + 2 * B.lenNat) where
+def wbtInsertTwice (B : Bar) {m : ℕ} (W : WBT m) : WBT (m + 2 * B.lenNat) where
   bars := insertSortedWeak B (insertSortedWeak B W.bars)
   sorted := insertSortedWeak_pairwise B (insertSortedWeak_pairwise B W.sorted)
   sum_len := by rw [insertSortedWeak_sum, insertSortedWeak_sum, W.sum_len]; ring
 
-/-- The `.bars` list of `wbt_insert_twice B W` is double sorted insertion. -/
+/-- The `.bars` list of `wbtInsertTwice B W` is double sorted insertion. -/
 theorem wbt_insert_twice_bars (B : Bar) {m : ℕ} (W : WBT m) :
-    (wbt_insert_twice B W).bars = insertSortedWeak B (insertSortedWeak B W.bars) := by rfl
+    (wbtInsertTwice B W).bars = insertSortedWeak B (insertSortedWeak B W.bars) := by rfl
 
 /-- Erase one matching pair of `U`s from `W`. -/
-def wbt_erase_pair (U : Bar) {m : ℕ} (W : WBT m) (hc : 2 ≤ W.bars.count U) :
+def wbtErasePair (U : Bar) {m : ℕ} (W : WBT m) (hc : 2 ≤ W.bars.count U) :
     WBT (m - 2 * U.lenNat) where
   bars := erasePairOnce U W.bars
   sorted := erasePairOnce_pairwise W.sorted
@@ -301,9 +301,9 @@ def wbt_erase_pair (U : Bar) {m : ℕ} (W : WBT m) (hc : 2 ≤ W.bars.count U) :
     have hs := erasePairOnce_sum Bar.lenNat hc
     rw [W.sum_len] at hs; omega
 
-/-- The `.bars` list of `wbt_erase_pair U W hc` is `erasePairOnce U W.bars`. -/
+/-- The `.bars` list of `wbtErasePair U W hc` is `erasePairOnce U W.bars`. -/
 theorem wbt_erase_pair_bars (U : Bar) {m : ℕ} (W : WBT m) (hc : 2 ≤ W.bars.count U) :
-    (wbt_erase_pair U W hc).bars = erasePairOnce U W.bars := by rfl
+    (wbtErasePair U W hc).bars = erasePairOnce U W.bars := by rfl
 
 /-- Twice the length of a repeated bar `U` in `W` is at most `m`. -/
 theorem wbt_len_twice_le_of_count {m : ℕ} (W : WBT m) {U : Bar}
@@ -322,42 +322,43 @@ theorem wbt_bars_eq_nil_of_zero {m : ℕ} (hm : m = 0) (W : WBT m) : W.bars = []
 
 /-- Head erasure decomposes `W.monom`. -/
 theorem wbt_erase_head_nodup_monom {m : ℕ} (W : WBT m) (hne : W.bars ≠ []) :
-    (W.bars.head hne).monom + (wbt_erase_head_nodup W hne).monom = W.monom := by
-  rw [WBT.monom_def, WBT.monom_def, wbt_erase_head_nodup]; dsimp only
-  conv_rhs => rw [← List.cons_head_tail hne, List.map_cons, List.sum_cons]
+    (W.bars.head hne).monom + (wbtEraseHeadNodup W hne).monom = W.monom := by
+  rw [WBT.monom_def (wbtEraseHeadNodup W hne), WBT.monom_def W, wbtEraseHeadNodup]
+  dsimp only; conv_rhs => rw [← List.cons_head_tail hne, List.map_cons, List.sum_cons]
 
 /-- Bar insertion adds `B.monom` to `W.monom`. -/
 theorem wbt_insert_monom (B : Bar) {m : ℕ} (W : WBT m) :
-    (wbt_insert B W).monom = B.monom + W.monom := by
-  rw [WBT.monom_def, WBT.monom_def, wbt_insert]; exact insertSortedWeak_sum Bar.monom B W.bars
+    (wbtInsert B W).monom = B.monom + W.monom := by
+  rw [WBT.monom_def, WBT.monom_def, wbtInsert]; exact insertSortedWeak_sum Bar.monom B W.bars
 
 /-- Bar insertion increments `numRows` by `1`. -/
 theorem wbt_insert_numRows (B : Bar) {m : ℕ} (W : WBT m) :
-    (wbt_insert B W).numRows = W.numRows + 1 := by
-  rw [WBT.numRows_apply, WBT.numRows_apply, wbt_insert]; exact insertSortedWeak_length B W.bars
+    (wbtInsert B W).numRows = W.numRows + 1 := by
+  rw [WBT.numRows_apply, WBT.numRows_apply, wbtInsert]; exact insertSortedWeak_length B W.bars
 
 /-- Double bar insertion adds `2 • B.monom` to `W.monom`. -/
 theorem wbt_insert_twice_monom (B : Bar) {m : ℕ} (W : WBT m) :
-    (wbt_insert_twice B W).monom = 2 • B.monom + W.monom := by
-  rw [WBT.monom_def, WBT.monom_def, wbt_insert_twice]; dsimp only
+    (wbtInsertTwice B W).monom = 2 • B.monom + W.monom := by
+  rw [WBT.monom_def (wbtInsertTwice B W), WBT.monom_def W, wbtInsertTwice]; dsimp only
   rw [insertSortedWeak_sum, insertSortedWeak_sum, two_smul, add_assoc]
 
 /-- Double bar insertion increments `numRows` by `2`. -/
 theorem wbt_insert_twice_numRows (B : Bar) {m : ℕ} (W : WBT m) :
-    (wbt_insert_twice B W).numRows = W.numRows + 2 := by
-  rw [WBT.numRows_apply, WBT.numRows_apply, wbt_insert_twice]; dsimp only
+    (wbtInsertTwice B W).numRows = W.numRows + 2 := by
+  rw [WBT.numRows_apply (wbtInsertTwice B W), WBT.numRows_apply W, wbtInsertTwice]; dsimp only
   rw [insertSortedWeak_length, insertSortedWeak_length]
 
-/-- Pair erasure splits `W.monom` into `(wbt_erase_pair U W hc).monom + 2 • U.monom`. -/
+/-- Pair erasure splits `W.monom` into `(wbtErasePair U W hc).monom + 2 • U.monom`. -/
 theorem wbt_erase_pair_monom (U : Bar) {m : ℕ} (W : WBT m) (hc : 2 ≤ W.bars.count U) :
-    (wbt_erase_pair U W hc).monom + 2 • U.monom = W.monom := by
-  rw [WBT.monom_def, WBT.monom_def, wbt_erase_pair]; dsimp only
+    (wbtErasePair U W hc).monom + 2 • U.monom = W.monom := by
+  rw [WBT.monom_def (wbtErasePair U W hc), WBT.monom_def W, wbtErasePair]; dsimp only
   rw [two_smul, ← add_assoc]; exact erasePairOnce_sum Bar.monom hc
 
 /-- Pair erasure decrements `numRows` by `2`. -/
 theorem wbt_erase_pair_numRows (U : Bar) {m : ℕ} (W : WBT m) (hc : 2 ≤ W.bars.count U) :
-    (wbt_erase_pair U W hc).numRows + 2 = W.numRows := by
-  rw [WBT.numRows_apply, WBT.numRows_apply, wbt_erase_pair]; exact erasePairOnce_length hc
+    (wbtErasePair U W hc).numRows + 2 = W.numRows := by
+  rw [WBT.numRows_apply (wbtErasePair U W hc), WBT.numRows_apply W, wbtErasePair]
+  exact erasePairOnce_length hc
 
 /-- The head bar length is at most `m`. -/
 theorem wbt_erase_head_nodup_len {m : ℕ} (W : WBT m) (hne : W.bars ≠ []) :
@@ -374,8 +375,8 @@ theorem wbt_bars_head_lt_of_nodup {m : ℕ} (W : WBT m) (hne : W.bars ≠ [])
 
 /-- Inserting `U < W.bars.head` prepends `U` to `W.bars`. -/
 theorem wbt_insert_head_lt_bars {m : ℕ} (W : WBT m) (hne : W.bars ≠ []) {U : Bar}
-    (hUB : U < W.bars.head hne) : (wbt_insert U W).bars = U :: W.bars := by
-  rw [wbt_insert]; dsimp only
+    (hUB : U < W.bars.head hne) : (wbtInsert U W).bars = U :: W.bars := by
+  rw [wbtInsert]; dsimp only
   rcases List.exists_cons_of_ne_nil hne with ⟨b, bs, hb⟩
   simp only [hb, List.head_cons] at hUB ⊢
   simp [insertSortedWeak, hUB.le]
@@ -383,7 +384,7 @@ theorem wbt_insert_head_lt_bars {m : ℕ} (W : WBT m) (hne : W.bars ≠ []) {U :
 /-- Inserting `U < W.bars.head` into a duplicate-free `WBT` preserves `Nodup`. -/
 theorem wbt_insert_head_lt_nodup {m : ℕ} (W : WBT m) (hne : W.bars ≠ [])
     (hnd : W.bars.Nodup) {U : Bar} (hUB : U < W.bars.head hne) :
-    (wbt_insert U W).bars.Nodup := by
+    (wbtInsert U W).bars.Nodup := by
   rw [wbt_insert_head_lt_bars W hne hUB, List.nodup_cons]
   refine ⟨fun hmem ↦ ?_, hnd⟩
   rcases List.exists_cons_of_ne_nil hne with ⟨b, bs, hb⟩

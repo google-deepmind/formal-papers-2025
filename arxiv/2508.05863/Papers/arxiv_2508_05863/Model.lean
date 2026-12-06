@@ -136,22 +136,22 @@ lemma StrategicState.toRealVec_def (x : StrategicState R B I J K) (idx : Strateg
       | .inr (.inl j) => (x.termCharger j : ℝ)
       | .inr (.inr (.inl (r, b))) => (x.depotBeb r b : ℝ)
       | .inr (.inr (.inr (.inl r))) => (x.onRouteBeb r : ℝ)
-      | .inr (.inr (.inr (.inr r))) => (x.convBus r : ℝ) := (rfl)
+      | .inr (.inr (.inr (.inr r))) => (x.convBus r : ℝ) := by rfl
 
 @[simp] lemma StrategicState.toRealVec_depotCharger (x : StrategicState R B I J K)
-    (i : I) (k : K) : x.toRealVec (.inl (i, k)) = x.depotCharger i k := (rfl)
+    (i : I) (k : K) : x.toRealVec (.inl (i, k)) = x.depotCharger i k := by rfl
 
 @[simp] lemma StrategicState.toRealVec_termCharger (x : StrategicState R B I J K)
-    (j : J) : x.toRealVec (.inr (.inl j)) = x.termCharger j := (rfl)
+    (j : J) : x.toRealVec (.inr (.inl j)) = x.termCharger j := by rfl
 
 @[simp] lemma StrategicState.toRealVec_depotBeb (x : StrategicState R B I J K)
-    (r : R) (b : B) : x.toRealVec (.inr (.inr (.inl (r, b)))) = x.depotBeb r b := (rfl)
+    (r : R) (b : B) : x.toRealVec (.inr (.inr (.inl (r, b)))) = x.depotBeb r b := by rfl
 
 @[simp] lemma StrategicState.toRealVec_onRouteBeb (x : StrategicState R B I J K)
-    (r : R) : x.toRealVec (.inr (.inr (.inr (.inl r)))) = x.onRouteBeb r := (rfl)
+    (r : R) : x.toRealVec (.inr (.inr (.inr (.inl r)))) = x.onRouteBeb r := by rfl
 
 @[simp] lemma StrategicState.toRealVec_convBus (x : StrategicState R B I J K)
-    (r : R) : x.toRealVec (.inr (.inr (.inr (.inr r)))) = x.convBus r := (rfl)
+    (r : R) : x.toRealVec (.inr (.inr (.inr (.inr r)))) = x.convBus r := by rfl
 
 lemma strategicState_le_iff_toRealVec {x y : StrategicState R B I J K} :
     x ≤ y ↔ x.toRealVec ≤ y.toRealVec := by
@@ -215,27 +215,27 @@ lemma OperationalVars.map_def {R B I J K : Type*} {cap : B → ℕ} {T : ℕ} {�
         v := fun r b s t ↦ f (y.v r b s t)
         z := fun r b i k s t ↦ f (y.z r b i k s t)
         wTilde := fun r j t ↦ f (y.wTilde r j t)
-        wHat := fun r t ↦ f (y.wHat r t) } := (rfl)
+        wHat := fun r t ↦ f (y.wHat r t) } := by rfl
 
 @[simp] lemma OperationalVars.map_w {R B I J K : Type*} {cap : B → ℕ} {T : ℕ} {α β : Type*}
     (f : α → β) (y : OperationalVars R B I J K cap T α) (r : R) (b : B) (s : Fin (cap b))
-    (t : ZMod T) : (y.map f).w r b s t = f (y.w r b s t) := (rfl)
+    (t : ZMod T) : (y.map f).w r b s t = f (y.w r b s t) := by rfl
 
 @[simp] lemma OperationalVars.map_v {R B I J K : Type*} {cap : B → ℕ} {T : ℕ} {α β : Type*}
     (f : α → β) (y : OperationalVars R B I J K cap T α) (r : R) (b : B) (s : Fin (cap b + 1))
-    (t : ZMod T) : (y.map f).v r b s t = f (y.v r b s t) := (rfl)
+    (t : ZMod T) : (y.map f).v r b s t = f (y.v r b s t) := by rfl
 
 @[simp] lemma OperationalVars.map_z {R B I J K : Type*} {cap : B → ℕ} {T : ℕ} {α β : Type*}
     (f : α → β) (y : OperationalVars R B I J K cap T α) (r : R) (b : B) (i : I) (k : K)
-    (s : Fin (cap b)) (t : ZMod T) : (y.map f).z r b i k s t = f (y.z r b i k s t) := (rfl)
+    (s : Fin (cap b)) (t : ZMod T) : (y.map f).z r b i k s t = f (y.z r b i k s t) := by rfl
 
 @[simp] lemma OperationalVars.map_wTilde {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
     {α β : Type*} (f : α → β) (y : OperationalVars R B I J K cap T α) (r : R) (j : J)
-    (t : ZMod T) : (y.map f).wTilde r j t = f (y.wTilde r j t) := (rfl)
+    (t : ZMod T) : (y.map f).wTilde r j t = f (y.wTilde r j t) := by rfl
 
 @[simp] lemma OperationalVars.map_wHat {R B I J K : Type*} {cap : B → ℕ} {T : ℕ} {α β : Type*}
     (f : α → β) (y : OperationalVars R B I J K cap T α) (r : R) (t : ZMod T) :
-    (y.map f).wHat r t = f (y.wHat r t) := (rfl)
+    (y.map f).wHat r t = f (y.wHat r t) := by rfl
 
 /-- Casts integer operational variables `OperationalVars ... ℕ` to real variables. -/
 abbrev OperationalVars.toReal {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
@@ -244,28 +244,28 @@ abbrev OperationalVars.toReal {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
 
 lemma OperationalVars.toReal_def {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
     (y : OperationalVars R B I J K cap T ℕ) :
-    y.toReal = y.map Nat.cast := (rfl)
+    y.toReal = y.map Nat.cast := by rfl
 
 lemma OperationalVars.toReal_w {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
     (y : OperationalVars R B I J K cap T ℕ) (r : R) (b : B) (s : Fin (cap b)) (t : ZMod T) :
-    y.toReal.w r b s t = (y.w r b s t : ℝ) := (rfl)
+    y.toReal.w r b s t = (y.w r b s t : ℝ) := by rfl
 
 lemma OperationalVars.toReal_v {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
     (y : OperationalVars R B I J K cap T ℕ) (r : R) (b : B) (s : Fin (cap b + 1)) (t : ZMod T) :
-    y.toReal.v r b s t = (y.v r b s t : ℝ) := (rfl)
+    y.toReal.v r b s t = (y.v r b s t : ℝ) := by rfl
 
 lemma OperationalVars.toReal_z {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
     (y : OperationalVars R B I J K cap T ℕ) (r : R) (b : B) (i : I) (k : K)
     (s : Fin (cap b)) (t : ZMod T) :
-    y.toReal.z r b i k s t = (y.z r b i k s t : ℝ) := (rfl)
+    y.toReal.z r b i k s t = (y.z r b i k s t : ℝ) := by rfl
 
 lemma OperationalVars.toReal_wTilde {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
     (y : OperationalVars R B I J K cap T ℕ) (r : R) (j : J) (t : ZMod T) :
-    y.toReal.wTilde r j t = (y.wTilde r j t : ℝ) := (rfl)
+    y.toReal.wTilde r j t = (y.wTilde r j t : ℝ) := by rfl
 
 lemma OperationalVars.toReal_wHat {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
     (y : OperationalVars R B I J K cap T ℕ) (r : R) (t : ZMod T) :
-    y.toReal.wHat r t = (y.wHat r t : ℝ) := (rfl)
+    y.toReal.wHat r t = (y.wHat r t : ℝ) := by rfl
 
 end OperationalVarsDefs
 
@@ -359,7 +359,7 @@ def routesOf (j : J) : Finset R :=
   Finset.univ.filter fun r ↦ j ∈ inst.terminalsOf r
 
 lemma routesOf_def (j : J) :
-    inst.routesOf j = Finset.univ.filter fun r ↦ j ∈ inst.terminalsOf r := (rfl)
+    inst.routesOf j = Finset.univ.filter fun r ↦ j ∈ inst.terminalsOf r := by rfl
 
 @[simp] lemma mem_routesOf_iff {j : J} {r : R} :
     r ∈ inst.routesOf j ↔ j ∈ inst.terminalsOf r := by
@@ -372,11 +372,11 @@ def prevState (x : StrategicPlan R B I J K inst.numPeriods) (p : Fin inst.numPer
 
 lemma prevState_def (x : StrategicPlan R B I J K inst.numPeriods) (p : Fin inst.numPeriods) :
     inst.prevState x p =
-      if _ : p.1 = 0 then inst.initialState else x ⟨p.1 - 1, by omega⟩ := (rfl)
+      if _ : p.1 = 0 then inst.initialState else x ⟨p.1 - 1, by omega⟩ := by rfl
 
 @[simp] lemma prevState_zero (x : StrategicPlan R B I J K inst.numPeriods)
     (hp : 0 < inst.numPeriods) :
-    inst.prevState x ⟨0, hp⟩ = inst.initialState := (rfl)
+    inst.prevState x ⟨0, hp⟩ = inst.initialState := by rfl
 
 @[simp] lemma prevState_succ (x : StrategicPlan R B I J K inst.numPeriods) (p : ℕ)
     (hp : p + 1 < inst.numPeriods) :
@@ -391,12 +391,12 @@ def periodInvestCost (x : StrategicPlan R B I J K inst.numPeriods)
 lemma periodInvestCost_def (x : StrategicPlan R B I J K inst.numPeriods)
     (p : Fin inst.numPeriods) :
     inst.periodInvestCost x p =
-      inst.investCost p ((x p).toRealVec - (inst.prevState x p).toRealVec) := (rfl)
+      inst.investCost p ((x p).toRealVec - (inst.prevState x p).toRealVec) := by rfl
 
 @[simp] lemma periodInvestCost_apply (x : StrategicPlan R B I J K inst.numPeriods)
     (p : Fin inst.numPeriods) :
     inst.periodInvestCost x p =
-      inst.investCost p ((x p).toRealVec - (inst.prevState x p).toRealVec) := (rfl)
+      inst.investCost p ((x p).toRealVec - (inst.prevState x p).toRealVec) := by rfl
 
 /-- Strategic feasibility constraints (1b)–(1i) of `main_revision_arxiv.tex:248-284`. -/
 def IsStrategicFeasible (x : StrategicPlan R B I J K inst.numPeriods) : Prop :=
@@ -428,7 +428,7 @@ lemma isStrategicFeasible_def (x : StrategicPlan R B I J K inst.numPeriods) :
         (inst.bebTarget p ≤ (∑ r : R, ∑ b : B, xp.depotBeb r b) + ∑ r : R, xp.onRouteBeb r) ∧
         (∑ r : R, xp.convBus r ≤ inst.retireCap p) ∧
         (∀ i, ∑ k : K, xp.depotCharger i k ≤ inst.depotCap i) ∧
-        (∀ j, xp.termCharger j ≤ inst.terminalCap j)) := (rfl)
+        (∀ j, xp.termCharger j ≤ inst.terminalCap j)) := by rfl
 
 @[simp] lemma isStrategicFeasible_iff {x : StrategicPlan R B I J K inst.numPeriods} :
     inst.IsStrategicFeasible x ↔
@@ -490,7 +490,7 @@ lemma operationalCost_def (p : Fin inst.numPeriods)
             ∑ t : ZMod inst.numIntervals, inst.chargeCost p r b i k s t * y.z r b i k s t) +
          (∑ j ∈ inst.terminalsOf r, ∑ t : ZMod inst.numIntervals,
             inst.onRouteCost p r j t * y.wTilde r j t) +
-         (∑ t : ZMod inst.numIntervals, inst.convCost p r t * y.wHat r t)) := (rfl)
+         (∑ t : ZMod inst.numIntervals, inst.convCost p r t * y.wHat r t)) := by rfl
 
 @[simp] lemma operationalCost_apply (p : Fin inst.numPeriods)
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ) :
@@ -504,7 +504,7 @@ lemma operationalCost_def (p : Fin inst.numPeriods)
             ∑ t : ZMod inst.numIntervals, inst.chargeCost p r b i k s t * y.z r b i k s t) +
          (∑ j ∈ inst.terminalsOf r, ∑ t : ZMod inst.numIntervals,
             inst.onRouteCost p r j t * y.wTilde r j t) +
-         (∑ t : ZMod inst.numIntervals, inst.convCost p r t * y.wHat r t)) := (rfl)
+         (∑ t : ZMod inst.numIntervals, inst.convCost p r t * y.wHat r t)) := by rfl
 
 /-- Nonnegativity of all variables in a real operational plan `y`. -/
 def OperationalVars.Nonneg
@@ -522,7 +522,7 @@ lemma operationalVars_nonneg_def
        (∀ r b s t, 0 ≤ y.v r b s t) ∧
        (∀ r b i k s t, 0 ≤ y.z r b i k s t) ∧
        (∀ r j t, 0 ≤ y.wTilde r j t) ∧
-       (∀ r t, 0 ≤ y.wHat r t)) := (rfl)
+       (∀ r t, 0 ≤ y.wHat r t)) := by rfl
 
 @[simp] lemma operationalVars_nonneg_iff
     {y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ} :
@@ -653,7 +653,7 @@ lemma isOperationalConstraints_def (p : Fin inst.numPeriods) (xp : StrategicStat
         ∑ j ∈ inst.terminalsOf r, y.wTilde r j t ≤ (xp.onRouteBeb r : ℝ)) ∧
       (∀ r : R, ∀ t : ZMod inst.numIntervals, y.wHat r t ≤ (xp.convBus r : ℝ)) ∧
       (∀ r : R, ∀ j : J, j ∉ inst.terminalsOf r → ∀ t : ZMod inst.numIntervals,
-        y.wTilde r j t = 0)) := (rfl)
+        y.wTilde r j t = 0)) := by rfl
 
 /-- Integer operational feasibility for problem (2) at period `p` and strategic state `xp`. -/
 def IsOperationalFeasible (p : Fin inst.numPeriods) (xp : StrategicState R B I J K)
@@ -662,7 +662,7 @@ def IsOperationalFeasible (p : Fin inst.numPeriods) (xp : StrategicState R B I J
 
 lemma isOperationalFeasible_def (p : Fin inst.numPeriods) (xp : StrategicState R B I J K)
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℕ) :
-    inst.IsOperationalFeasible p xp y = inst.IsOperationalConstraints p xp y.toReal := (rfl)
+    inst.IsOperationalFeasible p xp y = inst.IsOperationalConstraints p xp y.toReal := by rfl
 
 @[simp] lemma isOperationalFeasible_iff {p : Fin inst.numPeriods}
     {xp : StrategicState R B I J K}
@@ -678,7 +678,7 @@ def IsOperationalLPFeasible (p : Fin inst.numPeriods) (xp : StrategicState R B I
 lemma isOperationalLPFeasible_def (p : Fin inst.numPeriods) (xp : StrategicState R B I J K)
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ) :
     inst.IsOperationalLPFeasible p xp y =
-      (OperationalVars.Nonneg inst y ∧ inst.IsOperationalConstraints p xp y) := (rfl)
+      (OperationalVars.Nonneg inst y ∧ inst.IsOperationalConstraints p xp y) := by rfl
 
 @[simp] lemma isOperationalLPFeasible_iff {p : Fin inst.numPeriods}
     {xp : StrategicState R B I J K}
@@ -701,7 +701,7 @@ noncomputable def operationalValue (p : Fin inst.numPeriods) (xp : StrategicStat
 lemma operationalValue_def (p : Fin inst.numPeriods) (xp : StrategicState R B I J K) :
     inst.operationalValue p xp =
       sInf ((fun y ↦ (inst.operationalCost p y.toReal : EReal)) ''
-        {y | inst.IsOperationalFeasible p xp y}) := (rfl)
+        {y | inst.IsOperationalFeasible p xp y}) := by rfl
 
 /-- Extended-real LP-relaxation value `\mathcal{Q}_p^{\mathrm{LP}}(x_p) ∈ EReal`. -/
 noncomputable def operationalLPValue (p : Fin inst.numPeriods)
@@ -712,7 +712,7 @@ noncomputable def operationalLPValue (p : Fin inst.numPeriods)
 lemma operationalLPValue_def (p : Fin inst.numPeriods) (xp : StrategicState R B I J K) :
     inst.operationalLPValue p xp =
       sInf ((fun y ↦ (inst.operationalCost p y : EReal)) ''
-        {y | inst.IsOperationalLPFeasible p xp y}) := (rfl)
+        {y | inst.IsOperationalLPFeasible p xp y}) := by rfl
 
 lemma operationalValue_eq_top_of_infeasible (p : Fin inst.numPeriods)
     (xp : StrategicState R B I J K) (h : ¬ ∃ y, inst.IsOperationalFeasible p xp y) :
@@ -763,7 +763,7 @@ noncomputable def periodOperCost (p : Fin inst.numPeriods) (xp : StrategicState 
 
 lemma periodOperCost_def (p : Fin inst.numPeriods) (xp : StrategicState R B I J K) :
     inst.periodOperCost p xp =
-      (inst.maintCost p xp.toRealVec : EReal) + inst.operationalValue p xp := (rfl)
+      (inst.maintCost p xp.toRealVec : EReal) + inst.operationalValue p xp := by rfl
 
 /-- Total discounted BFEP objective (1a) over `p ∈ Fin numPeriods`, with 1-indexed discount
 powers `discountFactor ^ (p.1 + 1)` matching `\sum_{p=1}^P \gamma^p (...)` in Eq. `(1a)`. -/
@@ -774,14 +774,14 @@ noncomputable def bfepTotalCost (x : StrategicPlan R B I J K inst.numPeriods) : 
 lemma bfepTotalCost_def (x : StrategicPlan R B I J K inst.numPeriods) :
     inst.bfepTotalCost x =
       ∑ p : Fin inst.numPeriods, ((inst.discountFactor ^ (p.1 + 1) : ℝ) : EReal) *
-        ((inst.periodInvestCost x p : EReal) + inst.periodOperCost p (x p)) := (rfl)
+        ((inst.periodInvestCost x p : EReal) + inst.periodOperCost p (x p)) := by rfl
 
 /-- Optimal BFEP objective value over all strategically feasible plans. -/
 noncomputable def bfepOptimalValue : EReal :=
   sInf (inst.bfepTotalCost '' {x | inst.IsStrategicFeasible x})
 
 lemma bfepOptimalValue_def :
-    inst.bfepOptimalValue = sInf (inst.bfepTotalCost '' {x | inst.IsStrategicFeasible x}) := (rfl)
+    inst.bfepOptimalValue = sInf (inst.bfepTotalCost '' {x | inst.IsStrategicFeasible x}) := by rfl
 
 end BasicAPI
 
@@ -793,19 +793,19 @@ end BFEPInstance
 admitting a strategically feasible plan whose operational subproblem is feasible in every period.
 -/
 theorem exists_feasible_bfep_witness :
-    ∃ (inst : BFEPInstance (Fin 2) Unit Unit Unit Unit),
+    ∃ (inst : BFEPInstance (Fin 2) (Fin 1) (Fin 1) (Fin 1) (Fin 1)),
       inst.numPeriods = 2 ∧
       inst.numIntervals = 2 ∧
-      ∃ x : StrategicPlan (Fin 2) Unit Unit Unit Unit inst.numPeriods,
+      ∃ x : StrategicPlan (Fin 2) (Fin 1) (Fin 1) (Fin 1) (Fin 1) inst.numPeriods,
         inst.IsStrategicFeasible x ∧
         ∀ p : Fin inst.numPeriods, ∃ y, inst.IsOperationalFeasible p (x p) y := by
-  let x0 : StrategicState (Fin 2) Unit Unit Unit Unit :=
+  let x0 : StrategicState (Fin 2) (Fin 1) (Fin 1) (Fin 1) (Fin 1) :=
     { depotCharger := fun _ _ ↦ 0
       termCharger := fun _ ↦ 0
       depotBeb := fun _ _ ↦ 0
       onRouteBeb := fun _ ↦ 0
       convBus := fun _ ↦ 1 }
-  let inst : BFEPInstance (Fin 2) Unit Unit Unit Unit :=
+  let inst : BFEPInstance (Fin 2) (Fin 1) (Fin 1) (Fin 1) (Fin 1) :=
     { numPeriods := 2
       numIntervals := 2
       numIntervals_pos := by decide
@@ -827,7 +827,7 @@ theorem exists_feasible_bfep_witness :
       depotCap := fun _ ↦ 2
       terminalCap := fun _ ↦ 2
       investCost := fun _ ↦
-        { toFun := fun v ↦ v (.inr (.inl ())) + v (.inr (.inr (.inr (.inl 0)))) +
+        { toFun := fun v ↦ v (.inr (.inl 0)) + v (.inr (.inr (.inr (.inl 0)))) +
             v (.inr (.inr (.inr (.inl 1))))
           map_add' := fun a b ↦ by simp; ring
           map_smul' := fun c a ↦ by simp; ring }
@@ -843,19 +843,19 @@ theorem exists_feasible_bfep_witness :
       onRouteCost_nonneg := fun _ _ _ _ ↦ by norm_num
       convCost := fun _ _ _ ↦ 2
       convCost_nonneg := fun _ _ _ ↦ by norm_num }
-  let x1 : StrategicState (Fin 2) Unit Unit Unit Unit :=
+  let x1 : StrategicState (Fin 2) (Fin 1) (Fin 1) (Fin 1) (Fin 1) :=
     { depotCharger := fun _ _ ↦ 0
       termCharger := fun _ ↦ 2
       depotBeb := fun _ _ ↦ 0
       onRouteBeb := fun _ ↦ 1
       convBus := fun _ ↦ 1 }
-  let x2 : StrategicState (Fin 2) Unit Unit Unit Unit :=
+  let x2 : StrategicState (Fin 2) (Fin 1) (Fin 1) (Fin 1) (Fin 1) :=
     { depotCharger := fun _ _ ↦ 0
       termCharger := fun _ ↦ 2
       depotBeb := fun _ _ ↦ 0
       onRouteBeb := fun _ ↦ 1
       convBus := fun _ ↦ 0 }
-  let x : StrategicPlan (Fin 2) Unit Unit Unit Unit inst.numPeriods :=
+  let x : StrategicPlan (Fin 2) (Fin 1) (Fin 1) (Fin 1) (Fin 1) inst.numPeriods :=
     fun p ↦ if p.1 = 0 then x1 else x2
   refine ⟨inst, rfl, rfl, x, ?_, ?_⟩
   · rw [BFEPInstance.isStrategicFeasible_iff]
@@ -881,7 +881,8 @@ theorem exists_feasible_bfep_witness :
       · intro _; simp [x, x2, inst]
       · intro _; simp [x, x2, inst]
   · intro p
-    let y : OperationalVars (Fin 2) Unit Unit Unit Unit inst.batteryCap inst.numIntervals ℕ :=
+    let y : OperationalVars (Fin 2) (Fin 1) (Fin 1) (Fin 1) (Fin 1) inst.batteryCap
+        inst.numIntervals ℕ :=
       { w := fun _ _ _ _ ↦ 0
         v := fun _ _ _ _ ↦ 0
         z := fun _ _ _ _ _ _ ↦ 0
@@ -889,14 +890,14 @@ theorem exists_feasible_bfep_witness :
         wHat := fun _ _ ↦ 0 }
     refine ⟨y, ?_⟩
     rw [BFEPInstance.isOperationalFeasible_iff, BFEPInstance.isOperationalConstraints_def]
-    have hm2 : ∀ j : Unit, ∑ _r ∈ inst.routesOf j, (1 : ℝ) = 2 := by
-      intro j; simp [BFEPInstance.routesOf_def, inst]
+    have hm2 : ∀ j : Fin 1, ∑ _r ∈ inst.routesOf j, (1 : ℝ) = 2 := by
+      intro j; fin_cases j; simp [BFEPInstance.routesOf_def, inst]
     fin_cases p <;>
       refine ⟨fun _ _ _ ↦ by simp [y], fun j t ↦ ?_, fun r t ↦ ?_,
         fun _ _ _ ↦ by simp [y], fun _ _ _ _ _ hs2 ↦ by simp [inst] at hs2; omega,
         fun _ _ _ ↦ by simp [y], fun _ _ ↦ by simp [y],
         fun r t ↦ ?_, fun _ _ ↦ by simp [y],
-        fun r j hj _ ↦ by simp [inst] at hj⟩
+        fun r j hj _ ↦ by fin_cases j; simp [inst] at hj⟩
     · simp only [OperationalVars.map_wTilde, y, Nat.cast_one]
       rw [hm2 j]; dsimp [inst, x, x1]; norm_num
     · simp only [OperationalVars.map_w, OperationalVars.map_wTilde, OperationalVars.map_wHat, y,

@@ -55,6 +55,7 @@ section PauliSymplectic
 
 /-- Symplectic inner product `∑ i, (x₁ i && z₂ i) + (z₁ i && x₂ i)` in `ZMod 2` between
 two binary `(X, Z)`-exponent pairs on `n` qubits. -/
+@[nolint defsWithUnderscore]
 def symplecticInner {n : ℕ} (x₁ z₁ x₂ z₂ : Fin n → Bool) : ZMod 2 :=
   ∑ i : Fin n, ((if x₁ i && z₂ i then 1 else 0) + (if z₁ i && x₂ i then 1 else 0))
 
@@ -286,6 +287,7 @@ theorem pauliNUnitary_mul_self_eq_one_iff {n : ℕ} (k : ZMod 4) (x z : Fin n �
     · rw [show (2 : ZMod 4) * 2 = 0 from rfl]
 
 /-- Matrix `-I` in `pauliQubitGroup n` is `pauliNUnitary 2 0 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pauliNegOne (n : ℕ) : Matrix.unitaryGroup (Fin n → Bool) ℂ :=
   pauliNUnitary 2 (fun _ ↦ false) (fun _ ↦ false)
 
@@ -316,6 +318,7 @@ theorem coe_pauliNegOne (n : ℕ) :
     rw [hprod, mul_zero]
 
 /-- Pauli weight of `(x, z)` on `n` qubits: number of qubits with `x i || z i`. -/
+@[nolint defsWithUnderscore]
 def pauliWeight {n : ℕ} (x z : Fin n → Bool) : ℕ :=
   (Finset.univ.filter fun i : Fin n ↦ x i || z i).card
 
@@ -358,6 +361,7 @@ theorem pauliWeight_xor_le {n : ℕ} (x₁ z₁ x₂ z₂ : Fin n → Bool) :
   decide
 
 /-- Pauli weight of an element in `pauliQubitGroup n` via `equivPauliQubitGroup`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pauliElementWeight {n : ℕ} (g : pauliQubitGroup n) : ℕ :=
   let p := (equivPauliQubitGroup n).symm g
   pauliWeight p.2.1 p.2.2

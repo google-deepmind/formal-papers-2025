@@ -34,7 +34,7 @@ Formalizes Section 2.1.1 (lines 373–387) of Cinque and Orsingher (*Interacting
   `identDistrib_eval_skellam_sum`), coordinate marginal laws
   (`isNonhomogeneousSkellamProcess_coord`), and existence
   (`exists_isNGroupInteractingSkellamProcess`);
-- explicit $3$-group interacting Skellam model `(2.12)` with all $13$ Skellam components and $15$
+- explicit $3$-group interacting Skellam model `(2.17)` with all $13$ Skellam components and $15$
   rate functions (`IsThreeGroupInteractingSkellamProcess`, `identDistrib_finset_decomposition`)
   and its order-$3$ generalized Skellam signed-sum property
   (`isGeneralizedSkellamProcess_signed_sum`).
@@ -42,7 +42,7 @@ Formalizes Section 2.1.1 (lines 373–387) of Cinque and Orsingher (*Interacting
 ## Source correspondence
 
 - Section 2.1.1, lines 373–387,
-  including Eq. `(2.12)`.
+  including Eq. `(2.17)`.
 
 ## Formalization Notes
 
@@ -221,7 +221,7 @@ theorem card_posSignStep (n : ℕ) : Fintype.card (PosSignStep n) = (3 ^ n - 1) 
 theorem card_posSignStep_two : Fintype.card (PosSignStep 2) = 4 := by
   rw [card_posSignStep]; norm_num
 
-/-- For $n = 3$ groups, there are $(3^3 - 1)/2 = 13$ classical Skellam processes (Eq. `(2.12)`). -/
+/-- For $n = 3$ groups, there are $(3^3 - 1)/2 = 13$ classical Skellam processes (Eq. `(2.17)`). -/
 theorem card_posSignStep_three : Fintype.card (PosSignStep 3) = 13 := by
   rw [card_posSignStep]; norm_num
 
@@ -735,11 +735,11 @@ theorem exists_isNGroupInteractingSkellamProcess (n : ℕ) (n₀ : Fin n → ℤ
       rw [Fintype.sum_sum_type, ← Finset.sum_add_distrib]; rfl
     exact hsum ▸ hstay
 
-/-! ### 2. Explicit 3-group model `(2.12)` and order-3 signed sums (lines 375–384) -/
+/-! ### 2. Explicit 3-group model `(2.17)` and order-3 signed sums (lines 375–384) -/
 
 /-- The $13$ positive sign steps `Fin 13` corresponding to the $13$ Skellam processes
 $S_1, S_2, S_3, S_{1,2}, S_{1,-2}, S_{1,3}, S_{1,-3}, S_{2,3}, S_{2,-3}, S_{1,2,3},
-S_{1,-2,3}, S_{1,2,-3}, S_{1,-2,-3}$ in Eq. `(2.12)`. -/
+S_{1,-2,3}, S_{1,2,-3}, S_{1,-2,-3}$ in Eq. `(2.17)`. -/
 @[expose]
 def threeGroupStepVec : Fin 13 → (Fin 3 → ℤ)
   | 0 => ![1, 0, 0]
@@ -819,13 +819,13 @@ lemma threeGroupStepVec_lead (k : Fin 13) :
   · exact h1 11 rfl
   · exact h1 12 rfl
 
-/-- Embedding of the $13$ named components of Eq. `(2.12)` into `PosSignStep 3`. -/
+/-- Embedding of the $13$ named components of Eq. `(2.17)` into `PosSignStep 3`. -/
 @[expose]
 def threeGroupPosStep (k : Fin 13) : PosSignStep 3 :=
   ⟨⟨threeGroupStepVec k, threeGroupStepVec_range k, threeGroupStepVec_ne_zero k⟩,
     threeGroupStepVec_lead k⟩
 
-/-- Explicit bijection `Fin 13 ≃ PosSignStep 3` matching the $13$ Skellam terms of `(2.12)`. -/
+/-- Explicit bijection `Fin 13 ≃ PosSignStep 3` matching the $13$ Skellam terms of `(2.17)`. -/
 @[expose]
 noncomputable def threeGroupPosStepEquiv : Fin 13 ≃ PosSignStep 3 :=
   Equiv.ofBijective threeGroupPosStep <| by
@@ -840,7 +840,7 @@ noncomputable def threeGroupPosStepEquiv : Fin 13 ≃ PosSignStep 3 :=
     exact (Fintype.bijective_iff_injective_and_card threeGroupPosStep).mpr
       ⟨hinj, by rw [Fintype.card_fin, card_posSignStep_three]⟩
 
-/-- Positive jump rates for the $13$ Skellam processes in the $3$-group model `(2.12)` (L381). -/
+/-- Positive jump rates for the $13$ Skellam processes in the $3$-group model `(2.17)` (L381). -/
 @[expose]
 def threeGroupPosRate (lam₁ lam₂ lam₃ mu₂ mu₃ delta₁ delta₂ delta₃
     eta₂₁ eta₃₁ eta₂₃ eta₃₂ : ℝ → ℝ) (k : Fin 13) (t : ℝ) : ℝ :=
@@ -859,7 +859,7 @@ def threeGroupPosRate (lam₁ lam₂ lam₃ mu₂ mu₃ delta₁ delta₂ delta�
   | 11 => lam₁ t * lam₂ t * mu₃ t + lam₁ t * eta₃₂ t + eta₃₁ t * lam₂ t
   | 12 => lam₁ t * mu₂ t * mu₃ t + eta₂₁ t * mu₃ t + eta₃₁ t * mu₂ t
 
-/-- Negative jump rates for the $13$ Skellam processes in the $3$-group model `(2.12)` (L381). -/
+/-- Negative jump rates for the $13$ Skellam processes in the $3$-group model `(2.17)` (L381). -/
 @[expose]
 def threeGroupNegRate (lam₂ lam₃ mu₁ mu₂ mu₃ delta₁ delta₂ delta₃
     eta₁₂ eta₁₃ eta₂₃ eta₃₂ : ℝ → ℝ) (k : Fin 13) (t : ℝ) : ℝ :=
@@ -878,9 +878,9 @@ def threeGroupNegRate (lam₂ lam₃ mu₁ mu₂ mu₃ delta₁ delta₂ delta�
   | 11 => mu₁ t * mu₂ t * lam₃ t + mu₁ t * eta₂₃ t + eta₁₃ t * mu₂ t
   | 12 => mu₁ t * lam₂ t * lam₃ t + eta₁₂ t * lam₃ t + eta₁₃ t * lam₂ t
 
-/-- **3-group interacting Skellam process (Section 2.1.1, Eq. `(2.12)`, lines 375–382)**:
+/-- **3-group interacting Skellam process (Section 2.1.1, Eq. `(2.17)`, lines 375–382)**:
 specializes `IsNGroupInteractingSkellamProcess 3` along `threeGroupPosStepEquiv` with the exact
-$13$ rate pairs of `(2.12)`. -/
+$13$ rate pairs of `(2.17)`. -/
 def IsThreeGroupInteractingSkellamProcess {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) (N : ℝ → Ω → (Fin 3 → ℤ)) (n₀ : Fin 3 → ℤ)
     (lam₁ lam₂ lam₃ mu₁ mu₂ mu₃ delta₁ delta₂ delta₃
@@ -941,7 +941,7 @@ theorem exists_isThreeGroupInteractingSkellamProcess (n₀ : Fin 3 → ℤ)
         eta₁₂ eta₁₃ eta₂₃ eta₃₂ _ t) (Ici 0) <;>
       dsimp [threeGroupNegRate] <;> fun_prop
 
-/-- Explicit $3$-group Skellam combination `(2.12)` forming $(N_1, N_2, N_3)$ from $13$
+/-- Explicit $3$-group Skellam combination `(2.17)` forming $(N_1, N_2, N_3)$ from $13$
 independent classical non-homogeneous Skellam processes $S_0, \dots, S_{12}$ matching
 $S_1, S_2, S_3, S_{1,2}, S_{1,-2}, S_{1,3}, S_{1,-3}, S_{2,3}, S_{2,-3}, S_{1,2,3},
 S_{1,-2,3}, S_{1,2,-3}, S_{1,-2,-3}$. -/
@@ -962,7 +962,7 @@ private lemma threeGroupSkellamCombination_eq_sum (n₀ : Fin 3 → ℤ) (S : Fi
   fin_cases i <;> simp [threeGroupSkellamCombination, threeGroupStepVec, Fin.sum_univ_succ] <;>
     ring
 
-/-- **3-group Skellam decomposition (Eq. `(2.12)`, finite-dimensional)**:
+/-- **3-group Skellam decomposition (Eq. `(2.17)`, finite-dimensional)**:
 a $3$-group interacting Skellam process matches in finite-dimensional law the explicit linear
 combination `threeGroupSkellamCombination` of $13$ independent classical non-homogeneous Skellam
 processes with rates `(threeGroupPosRate, threeGroupNegRate)`. -/

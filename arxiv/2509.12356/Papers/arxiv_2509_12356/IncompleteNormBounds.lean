@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -40,12 +40,12 @@ axioms.
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Supp_VarEst_incompl.tex`, lines 519--720) under standard Lean
+From `arXiv:2509.12356` (`Parts/Supp_VarEst_incompl.tex`, lines 519--720) under standard Lean
 axioms:
 
-- `\label{eq:full_norm_error_bound}`: `integral_genUStat_sub_htGenUStat_sq_le`.
-- `\label{eq:deleted_norm_error_bound}`: `integral_genUStatDel_sub_htGenUStatDel_sq_le`.
-- `\label{eq:hit_fraction_bound}`: `avoidChoose_div_choose_le`,
+- Eq. (6.93): `integral_genUStat_sub_htGenUStat_sq_le`.
+- Eq. (6.95): `integral_genUStatDel_sub_htGenUStatDel_sq_le`.
+- Eq. (6.99): `avoidChoose_div_choose_le`,
   `one_sub_avoidChoose_div_choose_le_two_mul`, `tendsto_avoidChoose_div_choose_one`.
 -/
 

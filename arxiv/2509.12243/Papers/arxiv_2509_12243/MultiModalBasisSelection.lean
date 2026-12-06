@@ -22,14 +22,14 @@ This module formalizes under standard Lean axioms the stochastic multi-modal bi-
 interpolative decomposition (ID) basis selection, sample average approximation (SAA), column
 bootstrapping, vertical stacking, and Metropolis acceptance probabilities from Cutforth, Fan,
 Zahtila, Doostan, and Darve (`arXiv:2509.12243v1`, `sections/3-method.tex`, §3.2–§3.3,
-Eqs. (11)–(15)):
+Eqs. (12)–(16)):
 
 - Least-squares coefficients `leastSquaresInterpMatrix` and optimality properties;
-- Projection loss `basisSelectionLoss`, expected loss `expectedBasisLoss`, and Eq. (11) minimizer
+- Projection loss `basisSelectionLoss`, expected loss `expectedBasisLoss`, and Eq. (12) minimizer
   attainment `exists_minimizer_expectedBasisLoss`;
 - SAA cost `saaBasisLoss` with minimizer attainment `exists_minimizer_saaBasisLoss`,
   column-bootstrapped synthetic matrices `bootstrapColMatrix` and ensembles `bootstrapColEnsemble`,
-  and Eq. (15) minimizer attainment `exists_minimizer_saaBasisLoss_bootstrap`;
+  and Eq. (16) minimizer attainment `exists_minimizer_saaBasisLoss_bootstrap`;
 - Vertically stacked matrix `verticalStackMatrix` sum-of-squares decomposition and SAA dominance;
 - Simulated annealing Metropolis acceptance probability `metropolisAcceptProb`.
 
@@ -53,7 +53,8 @@ private lemma frobenius_sq_eq_sum_entries {α β : Type*} [Fintype α] [Fintype 
 
 /-- Moore–Penrose least-squares optimal interpolation matrix `(skeletonMatrix L J)⁺ * L` minimizing
 `‖L - idApprox L J C‖_F` for matrix `L` and basis column map `J`. -/
-@[expose] noncomputable def leastSquaresInterpMatrix {mL n r : Type*} [Fintype mL] [Fintype r]
+@[expose, nolint defsWithUnderscore]
+noncomputable def leastSquaresInterpMatrix {mL n r : Type*} [Fintype mL] [Fintype r]
     (L : Matrix mL n ℝ) (J : r → n) : Matrix r n ℝ :=
   (skeletonMatrix L J).pinv * L
 
@@ -98,7 +99,8 @@ theorem leastSquaresInterpMatrix_eq_of_isExactID_full_col_rank {mL n r : Type*} 
 
 /-- Squared Frobenius projection residual `‖L - idApprox L J (leastSquaresInterpMatrix L J)‖_F^2`
 associated with basis column map `J` on realization `L`. -/
-@[expose] noncomputable def basisSelectionLoss {mL n r : Type*} [Fintype mL] [Fintype n] [Fintype r]
+@[expose, nolint defsWithUnderscore]
+noncomputable def basisSelectionLoss {mL n r : Type*} [Fintype mL] [Fintype n] [Fintype r]
     (L : Matrix mL n ℝ) (J : r → n) : ℝ :=
   ‖L - idApprox L J (leastSquaresInterpMatrix L J)‖ ^ 2
 
@@ -161,7 +163,8 @@ theorem basisSelectionLoss_comp_equiv {mL n r r' : Type*} [Fintype mL] [Fintype 
 
 /-- Expected basis selection objective `∫ ω, basisSelectionLoss (L ω) J ∂μ` over a random
 low-fidelity matrix `L : Ω → Matrix mL n ℝ`. -/
-@[expose] noncomputable def expectedBasisLoss {Ω mL n r : Type*} [MeasurableSpace Ω] [Fintype mL]
+@[expose, nolint defsWithUnderscore]
+noncomputable def expectedBasisLoss {Ω mL n r : Type*} [MeasurableSpace Ω] [Fintype mL]
     [Fintype n] [Fintype r] (μ : Measure Ω) (L : Ω → Matrix mL n ℝ) (J : r → n) : ℝ :=
   ∫ ω, basisSelectionLoss (L ω) J ∂μ
 
@@ -186,7 +189,7 @@ theorem expectedBasisLoss_le_integral_frobenius_sub_sq {Ω mL n r : Type*} [Meas
   integral_mono hInt₀ hIntC fun ω ↦ basisSelectionLoss_le_frobenius_sub_sq (L ω) J (C ω)
 
 /-- Whenever `r ≤ N`, the finite space `Fin r ↪ Fin N` of `r`-column basis selections admits a
-global minimizer of `expectedBasisLoss μ L` (`sections/3-method.tex`, Eq. (11)). -/
+global minimizer of `expectedBasisLoss μ L` (`sections/3-method.tex`, Eq. (12)). -/
 theorem exists_minimizer_expectedBasisLoss {Ω mL : Type*} [MeasurableSpace Ω] [Fintype mL]
     {r N : ℕ} (hr : r ≤ N) (μ : Measure Ω) (L : Ω → Matrix mL (Fin N) ℝ) :
     ∃ J_opt : Fin r ↪ Fin N, ∀ J : Fin r ↪ Fin N,
@@ -199,7 +202,8 @@ theorem exists_minimizer_expectedBasisLoss {Ω mL : Type*} [MeasurableSpace Ω] 
 
 /-- Sample average approximation (SAA) cost `(1 / N_S) * ∑ i, basisSelectionLoss (samples i) J`
 over `N_S` low-fidelity realizations. -/
-@[expose] noncomputable def saaBasisLoss {N_S : ℕ} {mL n r : Type*} [Fintype mL] [Fintype n]
+@[expose, nolint defsWithUnderscore]
+noncomputable def saaBasisLoss {N_S : ℕ} {mL n r : Type*} [Fintype mL] [Fintype n]
     [Fintype r] (samples : Fin N_S → Matrix mL n ℝ) (J : r → n) : ℝ :=
   (1 / (N_S : ℝ)) * ∑ i : Fin N_S, basisSelectionLoss (samples i) J
 
@@ -249,7 +253,8 @@ theorem exists_minimizer_saaBasisLoss {N_S r N : ℕ} {mL : Type*} [Fintype mL] 
 
 /-- Column-bootstrapped synthetic low-fidelity matrix combining columns from `samples` according
 to `colChoice : n → Fin N_S` (`sections/3-method.tex`, lines 152–156). -/
-@[expose] def bootstrapColMatrix {N_S : ℕ} {mL n : Type*}
+@[expose, nolint defsWithUnderscore]
+def bootstrapColMatrix {N_S : ℕ} {mL n : Type*}
     (samples : Fin N_S → Matrix mL n ℝ) (colChoice : n → Fin N_S) : Matrix mL n ℝ :=
   Matrix.of fun i j ↦ samples (colChoice j) i j
 
@@ -278,8 +283,9 @@ theorem bootstrapColMatrix_const {N_S : ℕ} {mL n : Type*} (L : Matrix mL n ℝ
   ext i j; rfl
 
 /-- Ensemble of `N_b` column-bootstrapped synthetic low-fidelity matrices
-(`sections/3-method.tex`, Eq. (15)). -/
-@[expose] def bootstrapColEnsemble {N_S N_b : ℕ} {mL n : Type*}
+(`sections/3-method.tex`, Eq. (16)). -/
+@[expose, nolint defsWithUnderscore]
+def bootstrapColEnsemble {N_S N_b : ℕ} {mL n : Type*}
     (samples : Fin N_S → Matrix mL n ℝ) (colChoice : Fin N_b → n → Fin N_S) :
     Fin N_b → Matrix mL n ℝ :=
   fun b ↦ bootstrapColMatrix samples (colChoice b)
@@ -318,7 +324,7 @@ theorem saaBasisLoss_bootstrap_const {N_S N_b : ℕ} (hNb : 1 ≤ N_b) {mL n r :
 
 /-- Whenever `r ≤ N`, the finite space `Fin r ↪ Fin N` of `r`-column basis selections admits a
 global minimizer of the column-bootstrapped SAA basis selection loss
-(`sections/3-method.tex`, Eq. (15)). -/
+(`sections/3-method.tex`, Eq. (16)). -/
 theorem exists_minimizer_saaBasisLoss_bootstrap {N_S N_b r N : ℕ} {mL : Type*} [Fintype mL]
     (hr : r ≤ N) (samples : Fin N_S → Matrix mL (Fin N) ℝ)
     (colChoice : Fin N_b → Fin N → Fin N_S) :
@@ -329,7 +335,8 @@ theorem exists_minimizer_saaBasisLoss_bootstrap {N_S N_b r N : ℕ} {mL : Type*}
 
 /-- Vertically-stacked sample matrix assembling `N_S` realizations into a `(Fin N_S × mL) × n`
 matrix. -/
-@[expose] def verticalStackMatrix {N_S : ℕ} {mL n : Type*} (samples : Fin N_S → Matrix mL n ℝ) :
+@[expose, nolint defsWithUnderscore]
+def verticalStackMatrix {N_S : ℕ} {mL n : Type*} (samples : Fin N_S → Matrix mL n ℝ) :
     Matrix (Fin N_S × mL) n ℝ :=
   Matrix.of fun p j ↦ samples p.1 p.2 j
 
@@ -384,7 +391,8 @@ theorem saaBasisLoss_le_div_basisSelectionLoss_verticalStackMatrix {N_S : ℕ} {
 
 /-- Simulated annealing Metropolis acceptance probability from `lossCurr` to `lossNext` at
 temperature `temp`. -/
-@[expose] noncomputable def metropolisAcceptProb (lossCurr lossNext temp : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def metropolisAcceptProb (lossCurr lossNext temp : ℝ) : ℝ :=
   if lossNext < lossCurr then 1 else Real.exp (-(lossNext - lossCurr) / temp)
 
 /-- Definitional formula for `metropolisAcceptProb`. -/

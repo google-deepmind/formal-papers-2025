@@ -28,9 +28,9 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 # Logistic Regression Smoothness and Adaptive Parameter Update
 
 Formalization of the logistic regression properties (Section 4,
-`main.tex:402-407`) and the adaptive $\gamma_k$ update rule (`\label{eq:gamma_adaptive}`,
+`main.tex:402-407`) and the adaptive $\gamma_k$ update rule (Eq. `(25)`,
 `main.tex:424-433`) from Andrea Iannelli, "Adaptive control mechanisms in gradient descent
-algorithms" (`arXiv:2508.19100`), together with a non-separable 2D non-vacuity witness, under
+algorithms" (`arXiv:2508.19100v1`), together with a non-separable 2D non-vacuity witness, under
 standard Lean axioms.
 
 ## Main declarations
@@ -64,9 +64,9 @@ standard Lean axioms.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2508.19100`), Section 4:
-* `\label{Log_ref}`, `main.tex:402-407`: logistic regression smoothness and sharpness.
-* `\label{eq:gamma_adaptive}`, `main.tex:424-443`: `adaptiveGammaStep`, `IsAdaptiveGammaSeq`,
+From `main.tex` (`arXiv:2508.19100v1`), Section 4:
+* Eq. `(24)`, `main.tex:402-407`: logistic regression smoothness and sharpness.
+* Eq. `(25)`, `main.tex:424-443`: `adaptiveGammaStep`, `IsAdaptiveGammaSeq`,
   `adaptiveGammaStep_gt_of_eq`, `adaptiveGammaStep_lt_of_ne`, `adaptiveGammaStep_mem_Ioo`.
 
 ## Formalization Notes
@@ -74,7 +74,7 @@ From `main.tex` (`arXiv:2508.19100`), Section 4:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators NNReal RealInnerProductSpace
@@ -85,6 +85,7 @@ section FeatureMap
 
 /-- Linear feature operator $S : \mathbb{R}^n \to \mathbb{R}^N$ associated with feature vectors
 $s_0, \dots, s_{N-1} \in \mathbb{R}^n$, mapping $x \mapsto (\langle x, s_i \rangle)_i$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def logisticFeatureMap {N n : ℕ}
     (s : Fin N → EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin N) :=
@@ -137,6 +138,7 @@ end FeatureMap
 section ScalarLogistic
 
 /-- Scalar logistic loss $\phi(t) = \log(1 + e^t)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def scalarLogistic (t : ℝ) : ℝ := Real.log (1 + Real.exp t)
 
 /-- Defining equality for `scalarLogistic`. -/
@@ -537,9 +539,10 @@ end LogisticRegressionProperties
 
 section AdaptiveGamma
 
-/-- Adaptive update step for $\gamma_k$ (`\label{eq:gamma_adaptive}`, `main.tex:424-433`):
+/-- Adaptive update step for $\gamma_k$ (Eq. `(25)`, `main.tex:424-433`):
 $\gamma_k = \gamma_{k-1} / \theta$ when $\alpha_{k-1} = \alpha_{k-1}^{(1)}$, and
 $\gamma_k = \theta \gamma_{k-1}$ when $\alpha_{k-1} = \alpha_{k-1}^{(2)}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def adaptiveGammaStep (θ γ_prev α_prev α1_prev : ℝ) : ℝ :=
   if α_prev = α1_prev then γ_prev / θ else θ * γ_prev
 
@@ -571,6 +574,7 @@ theorem adaptiveGammaStep_pos {θ γ_prev : ℝ} (hθ : 0 < θ) (hγ : 0 < γ_pr
 
 /-- Sequence predicate for the adaptive $\gamma_k$ recursion:
 $\gamma_{k+1} = \mathrm{adaptiveGammaStep}\,\theta\,\gamma_k\,\alpha_k\,\alpha_k^{(1)}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsAdaptiveGammaSeq {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (f : E → ℝ) (x : ℕ → E) (α γ : ℕ → ℝ) (θ : ℝ) : Prop :=
   ∀ k : ℕ, γ (k + 1) = adaptiveGammaStep θ (γ k) (α k) (affgdBound1 f x γ k)
@@ -589,7 +593,7 @@ theorem isAdaptiveGammaSeq_iff {E : Type*} [NormedAddCommGroup E] [InnerProductS
       ∀ k : ℕ, γ (k + 1) = adaptiveGammaStep θ (γ k) (α k) (affgdBound1 f x γ k) := Iff.rfl
 
 /-- Strict growth of `adaptiveGammaStep` when the first bound $\alpha_{k-1}^{(1)}$ is active and
-$\theta \in (0, 1)$ (`\label{eq:gamma_adaptive}`, `main.tex:424-443`). -/
+$\theta \in (0, 1)$ (Eq. `(25)`, `main.tex:424-443`). -/
 theorem adaptiveGammaStep_gt_of_eq {θ γ_prev : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hγ : 0 < γ_prev)
     {α_prev α1_prev : ℝ} (h : α_prev = α1_prev) :
     γ_prev < adaptiveGammaStep θ γ_prev α_prev α1_prev := by
@@ -597,7 +601,7 @@ theorem adaptiveGammaStep_gt_of_eq {θ γ_prev : ℝ} (hθ0 : 0 < θ) (hθ1 : θ
   nlinarith [hθ0, hθ1, hγ]
 
 /-- Strict decrease of `adaptiveGammaStep` when the first bound $\alpha_{k-1}^{(1)}$ is not
-active and $\theta \in (0, 1)$ (`\label{eq:gamma_adaptive}`, `main.tex:424-443`). -/
+active and $\theta \in (0, 1)$ (Eq. `(25)`, `main.tex:424-443`). -/
 theorem adaptiveGammaStep_lt_of_ne {θ γ_prev : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hγ : 0 < γ_prev)
     {α_prev α1_prev : ℝ} (h : α_prev ≠ α1_prev) :
     adaptiveGammaStep θ γ_prev α_prev α1_prev < γ_prev := by
@@ -607,7 +611,7 @@ theorem adaptiveGammaStep_lt_of_ne {θ γ_prev : ℝ} (hθ0 : 0 < θ) (hθ1 : θ
 
 /-- Interval preservation for `adaptiveGammaStep`: if $\theta, \gamma_{k-1} \in (0, 1)$ and
 $\gamma_{k-1} < \theta$ whenever $\alpha_{k-1} = \alpha_{k-1}^{(1)}$, then
-$\gamma_k \in (0, 1)$ (`\label{eq:gamma_adaptive}`, `main.tex:424-443`). -/
+$\gamma_k \in (0, 1)$ (Eq. `(25)`, `main.tex:424-443`). -/
 theorem adaptiveGammaStep_mem_Ioo {θ γ_prev : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1)
     (hγ : γ_prev ∈ Ioo (0 : ℝ) 1) {α_prev α1_prev : ℝ} (hlt : α_prev = α1_prev → γ_prev < θ) :
     adaptiveGammaStep θ γ_prev α_prev α1_prev ∈ Ioo (0 : ℝ) 1 := by
@@ -623,6 +627,7 @@ section NonVacuityWitness
 
 /-- Concrete 2D non-separable feature dataset ($N = 4, n = 2$):
 $s_0 = s_1 = (1, 0)$ and $s_2 = s_3 = (0, 1)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def logisticExampleFeatures : Fin 4 → EuclideanSpace ℝ (Fin 2)
   | 0 => WithLp.toLp 2 ![1, 0]
   | 1 => WithLp.toLp 2 ![1, 0]
@@ -646,6 +651,7 @@ noncomputable def logisticExampleFeatures : Fin 4 → EuclideanSpace ℝ (Fin 2)
     logisticExampleFeatures 3 = WithLp.toLp 2 ![0, 1] := rfl
 
 /-- Concrete binary labels $y = (1, -1, 1, -1)$ for the non-separable 2D witness. -/
+@[expose, nolint defsWithUnderscore]
 def logisticExampleLabels : Fin 4 → ℝ
   | 0 => 1
   | 1 => -1

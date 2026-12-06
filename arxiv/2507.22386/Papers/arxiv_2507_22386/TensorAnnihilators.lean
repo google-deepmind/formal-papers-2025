@@ -38,7 +38,7 @@ rook-sum spans.
   `permTensorActionRangeBasisTwin`, `repAnn_charTwist_signLinearCharacter`.
 * **Diagonal action and tuple rook sums (`lem.AnnNnk.1`, `lem.AnnNnk.2`, `thm.AnnNnk`,
   `cor.actonNnk`, `prop.Nabbaspan`)**: `diagTensorAction`, `diagTensorActionAlgHom`,
-  `idealI_int`, `idealJ_int`, `avInc_int`, `avDec_int`, `signTwistIdealI_intTwoSided`,
+  `idealIInt`, `idealJInt`, `avIncInt`, `avDecInt`, `signTwistIdealIIntTwoSided`,
   `tupleNabla`, `tupleNabla_self_eq_signTwist_antisymmetrizerOn`, `signTwist_idealJ_int_eq`,
   `signTwist_idealI_int_eq_repAnn_diagTensorAction`, `diagTensorActionQuotientAlgEquiv`,
   `diagTensorActionRangeBasis`, `diagTensorActionRangeBasisTwin`,
@@ -261,12 +261,13 @@ theorem equalShaped_smul {n m : ℕ} (w : Equiv.Perm (Fin n)) {A B : SetDecomp n
   simp [equalShaped_def, SetDecomp.blocks_smul, Finset.card_image_of_injective _ w.injective]
 
 /-- The left ideal `I_A` spanned by row-to-row sums `∇_{B,A}` with target decomposition `A`. -/
+@[expose]
 noncomputable def setDecompIdeal (k : Type*) [CommRing k] {n m : ℕ} (A : SetDecomp n m) :
     Submodule k (MonoidAlgebra k (Equiv.Perm (Fin n))) :=
   Submodule.span k { x | ∃ B : SetDecomp n m, x = rowNabla k B A }
 
 theorem setDecompIdeal_def (k : Type*) [CommRing k] {n m : ℕ} (A : SetDecomp n m) :
-    setDecompIdeal k A = Submodule.span k { x | ∃ B : SetDecomp n m, x = rowNabla k B A } := (rfl)
+    setDecompIdeal k A = Submodule.span k { x | ∃ B : SetDecomp n m, x = rowNabla k B A } := rfl
 
 theorem mul_mem_setDecompIdeal_left {k : Type*} [CommRing k] {n m : ℕ} {A : SetDecomp n m}
     (a : MonoidAlgebra k (Equiv.Perm (Fin n))) {x : MonoidAlgebra k (Equiv.Perm (Fin n))}
@@ -333,6 +334,8 @@ noncomputable def setDecompIdealBasis (k : Type*) [CommRing k] {n m : ℕ} (A : 
 theorem coe_setDecompIdealBasis_apply (k : Type*) [CommRing k] {n m : ℕ} (A : SetDecomp n m)
     (B : { B : SetDecomp n m // EqualShaped A B }) :
     (setDecompIdealBasis k A B : MonoidAlgebra k (Equiv.Perm (Fin n))) = rowNabla k B.1 A := by
+  suffices h : setDecompIdealBasis k A B = ⟨rowNabla k B.1 A, Submodule.subset_span ⟨B.1, rfl⟩⟩ from
+    congrArg Subtype.val h
   rw [setDecompIdealBasis, Module.Basis.coe_mk]
 
 /-- `I_{k₀}` decomposes as the sum of the left ideals `I_A` over all decompositions `A` of length
@@ -375,6 +378,7 @@ theorem setDecompIdealToTensor_apply_basis (k : Type*) [CommRing k] {n k₀ m : 
     (A : SetDecomp n m) (B : { B : SetDecomp n m // EqualShaped A B }) :
     setDecompIdealToTensor k hm A (setDecompIdealBasis k A B) =
       TauCeti.tensorPowerBasis k k₀ n (fun p ↦ Fin.castLE hm (B.1.blockOf p)) := by
+  change (setDecompIdealToTensor k hm A).toLinearMap (setDecompIdealBasis k A B) = _
   simp [setDecompIdealToTensor]
 
 /-- The equivariant map `ψ_A : I_A → V_{k₀}^{⊗ n}` is injective. -/
@@ -652,69 +656,69 @@ theorem diagTensorActionAlgHom_apply_tensorPowerBasis (k : Type*) [CommRing k] {
     · intro hnot; exact absurd (Finset.mem_univ σ) hnot
 
 /-- The `ℤ`-indexed extension of `I_m`, defined as `⊥` for `m < 0`. -/
-noncomputable def idealI_int (k : Type*) [CommRing k] (n : ℕ) (m : ℤ) :
+noncomputable def idealIInt (k : Type*) [CommRing k] (n : ℕ) (m : ℤ) :
     Submodule k (MonoidAlgebra k (Equiv.Perm (Fin n))) := if 0 ≤ m then idealI k n m.toNat else ⊥
 
 /-- The `ℤ`-indexed extension of `J_m`, defined as `⊤ = k[S_n]` for `m < 0`. -/
-noncomputable def idealJ_int (k : Type*) [CommRing k] (n : ℕ) (m : ℤ) :
+noncomputable def idealJInt (k : Type*) [CommRing k] (n : ℕ) (m : ℤ) :
     Submodule k (MonoidAlgebra k (Equiv.Perm (Fin n))) := if 0 ≤ m then idealJ k n m.toNat else ⊤
 
 /-- The `ℤ`-indexed extension of `Av_n(m)`, defined as `∅` for `m < 0`. -/
-noncomputable def avInc_int (n : ℕ) (m : ℤ) : Finset (Equiv.Perm (Fin n)) :=
+noncomputable def avIncInt (n : ℕ) (m : ℤ) : Finset (Equiv.Perm (Fin n)) :=
   if 0 ≤ m then avInc n m.toNat else ∅
 
 /-- The `ℤ`-indexed extension of `Av'_n(m)`, defined as `∅` for `m < 0`. -/
-noncomputable def avDec_int (n : ℕ) (m : ℤ) : Finset (Equiv.Perm (Fin n)) :=
+noncomputable def avDecInt (n : ℕ) (m : ℤ) : Finset (Equiv.Perm (Fin n)) :=
   if 0 ≤ m then avDec n m.toNat else ∅
 
 theorem idealI_int_ofNat (k : Type*) [CommRing k] (n m : ℕ) :
-    idealI_int k n (m : ℤ) = idealI k n m := by simp [idealI_int]
+    idealIInt k n (m : ℤ) = idealI k n m := by simp [idealIInt]
 
 theorem idealI_int_of_neg (k : Type*) [CommRing k] (n : ℕ) {m : ℤ} (hm : m < 0) :
-    idealI_int k n m = ⊥ := by simp [idealI_int, not_le.mpr hm]
+    idealIInt k n m = ⊥ := by simp [idealIInt, not_le.mpr hm]
 
 theorem idealJ_int_ofNat (k : Type*) [CommRing k] (n m : ℕ) :
-    idealJ_int k n (m : ℤ) = idealJ k n m := by simp [idealJ_int]
+    idealJInt k n (m : ℤ) = idealJ k n m := by simp [idealJInt]
 
 theorem idealJ_int_of_neg (k : Type*) [CommRing k] (n : ℕ) {m : ℤ} (hm : m < 0) :
-    idealJ_int k n m = ⊤ := by simp [idealJ_int, not_le.mpr hm]
+    idealJInt k n m = ⊤ := by simp [idealJInt, not_le.mpr hm]
 
-theorem avInc_int_ofNat (n m : ℕ) : avInc_int n (m : ℤ) = avInc n m := by simp [avInc_int]
+theorem avInc_int_ofNat (n m : ℕ) : avIncInt n (m : ℤ) = avInc n m := by simp [avIncInt]
 
-theorem avInc_int_of_neg (n : ℕ) {m : ℤ} (hm : m < 0) : avInc_int n m = ∅ := by
-  simp [avInc_int, not_le.mpr hm]
+theorem avInc_int_of_neg (n : ℕ) {m : ℤ} (hm : m < 0) : avIncInt n m = ∅ := by
+  simp [avIncInt, not_le.mpr hm]
 
-theorem avDec_int_ofNat (n m : ℕ) : avDec_int n (m : ℤ) = avDec n m := by simp [avDec_int]
+theorem avDec_int_ofNat (n m : ℕ) : avDecInt n (m : ℤ) = avDec n m := by simp [avDecInt]
 
-theorem avDec_int_of_neg (n : ℕ) {m : ℤ} (hm : m < 0) : avDec_int n m = ∅ := by
-  simp [avDec_int, not_le.mpr hm]
+theorem avDec_int_of_neg (n : ℕ) {m : ℤ} (hm : m < 0) : avDecInt n m = ∅ := by
+  simp [avDecInt, not_le.mpr hm]
 
 theorem mul_mem_idealI_int_left {k : Type*} [CommRing k] {n : ℕ} {m : ℤ}
     (a : MonoidAlgebra k (Equiv.Perm (Fin n))) {x : MonoidAlgebra k (Equiv.Perm (Fin n))}
-    (hx : x ∈ idealI_int k n m) : a * x ∈ idealI_int k n m := by
+    (hx : x ∈ idealIInt k n m) : a * x ∈ idealIInt k n m := by
   by_cases hm : 0 ≤ m
-  · simp only [idealI_int, hm, ↓reduceIte] at hx ⊢; exact mul_mem_idealI_left a hx
-  · simp only [idealI_int, hm, ↓reduceIte, Submodule.mem_bot] at hx ⊢; simp [hx]
+  · simp only [idealIInt, hm, ↓reduceIte] at hx ⊢; exact mul_mem_idealI_left a hx
+  · simp only [idealIInt, hm, ↓reduceIte, Submodule.mem_bot] at hx ⊢; simp [hx]
 
 theorem mul_mem_idealI_int_right {k : Type*} [CommRing k] {n : ℕ} {m : ℤ}
     {x : MonoidAlgebra k (Equiv.Perm (Fin n))} (b : MonoidAlgebra k (Equiv.Perm (Fin n)))
-    (hx : x ∈ idealI_int k n m) : x * b ∈ idealI_int k n m := by
+    (hx : x ∈ idealIInt k n m) : x * b ∈ idealIInt k n m := by
   by_cases hm : 0 ≤ m
-  · simp only [idealI_int, hm, ↓reduceIte] at hx ⊢; exact mul_mem_idealI_right b hx
-  · simp only [idealI_int, hm, ↓reduceIte, Submodule.mem_bot] at hx ⊢; simp [hx]
+  · simp only [idealIInt, hm, ↓reduceIte] at hx ⊢; exact mul_mem_idealI_right b hx
+  · simp only [idealIInt, hm, ↓reduceIte, Submodule.mem_bot] at hx ⊢; simp [hx]
 
 theorem idealI_int_eq_lAnn_idealJ_int (k : Type*) [CommRing k] (n : ℕ) (m : ℤ) :
-    idealI_int k n m = lAnn k (idealJ_int k n m : Set (MonoidAlgebra k (Equiv.Perm (Fin n)))) := by
+    idealIInt k n m = lAnn k (idealJInt k n m : Set (MonoidAlgebra k (Equiv.Perm (Fin n)))) := by
   by_cases hm : 0 ≤ m
-  · simp only [idealI_int, idealJ_int, hm, ↓reduceIte]; exact idealI_eq_lAnn_idealJ k n m.toNat
+  · simp only [idealIInt, idealJInt, hm, ↓reduceIte]; exact idealI_eq_lAnn_idealJ k n m.toNat
   · rw [idealI_int_of_neg k n (not_le.mp hm), idealJ_int_of_neg k n (not_le.mp hm)]
     ext a; simp only [Submodule.mem_bot, mem_lAnn, Submodule.top_coe, Set.mem_univ, forall_const]
     exact ⟨fun ha _ ↦ by simp [ha], fun h ↦ by simpa using h 1⟩
 
 /-- The two-sided ideal `T_sign(I_m)` of `k[S_n]` for `m : ℤ`. -/
-noncomputable def signTwistIdealI_intTwoSided (k : Type*) [CommRing k] (n : ℕ) (m : ℤ) :
+noncomputable def signTwistIdealIIntTwoSided (k : Type*) [CommRing k] (n : ℕ) (m : ℤ) :
     TwoSidedIdeal (MonoidAlgebra k (Equiv.Perm (Fin n))) :=
-  TwoSidedIdeal.mk' (Submodule.map (TauCeti.signTwist k (Fin n)).toLinearMap (idealI_int k n m))
+  TwoSidedIdeal.mk' (Submodule.map (TauCeti.signTwist k (Fin n)).toLinearMap (idealIInt k n m))
     (Submodule.zero_mem _) (fun ha hb ↦ Submodule.add_mem _ ha hb) (fun ha ↦ Submodule.neg_mem _ ha)
     (fun {a _} hb ↦ by
       rcases Submodule.mem_map.mp hb with ⟨y, hy, rfl⟩
@@ -728,9 +732,9 @@ noncomputable def signTwistIdealI_intTwoSided (k : Type*) [CommRing k] (n : ℕ)
 @[simp]
 theorem mem_signTwistIdealI_intTwoSided {k : Type*} [CommRing k] {n : ℕ} {m : ℤ}
     {x : MonoidAlgebra k (Equiv.Perm (Fin n))} :
-    x ∈ signTwistIdealI_intTwoSided k n m ↔
-      x ∈ Submodule.map (TauCeti.signTwist k (Fin n)).toLinearMap (idealI_int k n m) := by
-  rw [signTwistIdealI_intTwoSided, TwoSidedIdeal.mem_mk', SetLike.mem_coe]
+    x ∈ signTwistIdealIIntTwoSided k n m ↔
+      x ∈ Submodule.map (TauCeti.signTwist k (Fin n)).toLinearMap (idealIInt k n m) := by
+  rw [signTwistIdealIIntTwoSided, TwoSidedIdeal.mem_mk', SetLike.mem_coe]
 
 /-- The tuple rook sum `∇_{b, a} = ∑_{w ∈ S_n, w ∘ a = b} w` in `k[S_n]`. -/
 noncomputable def tupleNabla (k : Type*) [Semiring k] {n k₀ : ℕ} (b a : Fin k₀ → Fin n) :
@@ -801,7 +805,7 @@ private lemma map_signTwist_top (k : Type*) [CommRing k] (n : ℕ) :
 -/
 theorem signTwist_idealJ_int_eq (k : Type*) [CommRing k] {n k₀ : ℕ} (hnk : 0 < n ∨ k₀ = 0) :
     Submodule.map (TauCeti.signTwist k (Fin n)).toLinearMap
-        (idealJ_int k n ((n : ℤ) - k₀ - 1)) =
+        (idealJInt k n ((n : ℤ) - k₀ - 1)) =
       (⊤ : Submodule k (MonoidAlgebra k (Equiv.Perm (Fin n)))) *
         Submodule.span k { x | ∃ a : Fin k₀ → Fin n, x = tupleNabla k a a } := by
   by_cases hkn : k₀ < n
@@ -990,7 +994,7 @@ private lemma orbit_cyclic_equiv (k : Type*) [CommRing k] {n k₀ : ℕ} (a : Fi
 of the diagonal representation `N_n^{⊗ k₀}`. -/
 theorem signTwist_idealI_int_eq_repAnn_diagTensorAction (k : Type*) [CommRing k] {n k₀ : ℕ}
     (hnk : 0 < n ∨ k₀ = 0) :
-    Submodule.map (TauCeti.signTwist k (Fin n)).toLinearMap (idealI_int k n ((n : ℤ) - k₀ - 1)) =
+    Submodule.map (TauCeti.signTwist k (Fin n)).toLinearMap (idealIInt k n ((n : ℤ) - k₀ - 1)) =
       repAnn (diagTensorAction k n k₀) := by
   rw [idealI_int_eq_lAnn_idealJ_int, map_signTwist_lAnn, signTwist_idealJ_int_eq k hnk]
   let I_a : (Fin k₀ → Fin n) → Submodule k (MonoidAlgebra k (Equiv.Perm (Fin n))) :=
@@ -1021,11 +1025,11 @@ theorem signTwist_idealI_int_eq_repAnn_diagTensorAction (k : Type*) [CommRing k]
   refine iInf_congr fun a ↦ ?_
   rw [← repAnn_leftMulRep_eq_lAnn (I_a a) (hIa a)]; exact (orbit_cyclic_equiv k a).symm
 
-/-- The two-sided ideal `signTwistIdealI_intTwoSided k n (n - k₀ - 1)` equals the kernel of
+/-- The two-sided ideal `signTwistIdealIIntTwoSided k n (n - k₀ - 1)` equals the kernel of
 `diagTensorActionAlgHom` when `0 < n ∨ k₀ = 0`. -/
 theorem asIdeal_signTwistIdealI_intTwoSided_eq_ker_diagTensorAction (k : Type*) [CommRing k]
     {n k₀ : ℕ} (hnk : 0 < n ∨ k₀ = 0) :
-    (signTwistIdealI_intTwoSided k n ((n : ℤ) - k₀ - 1)).asIdeal =
+    (signTwistIdealIIntTwoSided k n ((n : ℤ) - k₀ - 1)).asIdeal =
       RingHom.ker (diagTensorActionAlgHom k n k₀ :
         MonoidAlgebra k (Equiv.Perm (Fin n)) →+* Module.End k (⨂[k] _ : Fin k₀, Fin n → k)) := by
   ext x; rw [TwoSidedIdeal.mem_asIdeal, mem_signTwistIdealI_intTwoSided,
@@ -1038,7 +1042,7 @@ theorem asIdeal_signTwistIdealI_intTwoSided_eq_ker_diagTensorAction (k : Type*) 
 noncomputable def diagTensorActionQuotientAlgEquiv (k : Type*) [CommRing k] (n k₀ : ℕ)
     (hnk : 0 < n ∨ k₀ = 0) :
     (MonoidAlgebra k (Equiv.Perm (Fin n)) ⧸
-        (signTwistIdealI_intTwoSided k n ((n : ℤ) - k₀ - 1)).asIdeal) ≃ₐ[k]
+        (signTwistIdealIIntTwoSided k n ((n : ℤ) - k₀ - 1)).asIdeal) ≃ₐ[k]
       (diagTensorActionAlgHom k n k₀).range :=
   (Ideal.quotientEquivAlgOfEq k
     (asIdeal_signTwistIdealI_intTwoSided_eq_ker_diagTensorAction k hnk)).trans
@@ -1048,7 +1052,7 @@ noncomputable def diagTensorActionQuotientAlgEquiv (k : Type*) [CommRing k] (n k
 theorem diagTensorActionQuotientAlgEquiv_mk (k : Type*) [CommRing k] (n k₀ : ℕ)
     (hnk : 0 < n ∨ k₀ = 0) (a : MonoidAlgebra k (Equiv.Perm (Fin n))) :
     (diagTensorActionQuotientAlgEquiv k n k₀ hnk
-      (Ideal.Quotient.mk (signTwistIdealI_intTwoSided k n ((n : ℤ) - k₀ - 1)).asIdeal a) :
+      (Ideal.Quotient.mk (signTwistIdealIIntTwoSided k n ((n : ℤ) - k₀ - 1)).asIdeal a) :
         Module.End k (⨂[k] _ : Fin k₀, Fin n → k)) =
       diagTensorActionAlgHom k n k₀ a := (rfl)
 
@@ -1064,14 +1068,14 @@ private noncomputable def quotientSignTwistBasisOf (k : Type*) [CommRing k] (n k
       (MonoidAlgebra k (Equiv.Perm (Fin n)) ⧸ idealI k n m)) :
     Module.Basis { w : Equiv.Perm (Fin n) // w ∉ Av_int ((n : ℤ) - k₀) } k
       (MonoidAlgebra k (Equiv.Perm (Fin n)) ⧸
-        (signTwistIdealI_intTwoSided k n ((n : ℤ) - k₀ - 1)).asIdeal) := by
+        (signTwistIdealIIntTwoSided k n ((n : ℤ) - k₀ - 1)).asIdeal) := by
   by_cases hkn : k₀ < n
   · have hIeq : (n : ℤ) - k₀ - 1 = ((n - k₀ - 1 : ℕ) : ℤ) := by omega
     have hAveq : (n : ℤ) - k₀ = ((n - k₀ : ℕ) : ℤ) := by omega
     have hsucc : n - k₀ - 1 + 1 = n - k₀ := by omega
     have hAv : Av_int ((n : ℤ) - k₀) = Av (n - k₀ - 1 + 1) := by rw [hAveq, hAvNat, hsucc]
     let eQ := quotientEquivTwoSided k (TauCeti.signTwist k (Fin n)).toLinearEquiv
-      (idealI k n (n - k₀ - 1)) (signTwistIdealI_intTwoSided k n ((n : ℤ) - k₀ - 1))
+      (idealI k n (n - k₀ - 1)) (signTwistIdealIIntTwoSided k n ((n : ℤ) - k₀ - 1))
       fun x ↦ by
         rw [mem_signTwistIdealI_intTwoSided, hIeq, idealI_int_ofNat]
         refine ⟨fun hx ↦ Submodule.mem_map_of_mem hx, fun hx ↦ ?_⟩
@@ -1085,7 +1089,7 @@ private noncomputable def quotientSignTwistBasisOf (k : Type*) [CommRing k] (n k
       { toFun := fun w ↦ ⟨w.1, by simpa [hAv] using w.2⟩
         invFun := fun w ↦ ⟨w.1, by simpa [hAv] using w.2⟩
         left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
-  · have hI : signTwistIdealI_intTwoSided k n ((n : ℤ) - k₀ - 1) = ⊥ := by
+  · have hI : signTwistIdealIIntTwoSided k n ((n : ℤ) - k₀ - 1) = ⊥ := by
       ext x; rw [mem_signTwistIdealI_intTwoSided, idealI_int_of_neg k n (by omega),
         Submodule.map_bot, Submodule.mem_bot, TwoSidedIdeal.mem_bot]
     have hAv : Av_int ((n : ℤ) - k₀) = ∅ := by
@@ -1095,7 +1099,7 @@ private noncomputable def quotientSignTwistBasisOf (k : Type*) [CommRing k] (n k
         subst heq; simpa using (hAvNat 0).trans hAv0
     let eBot := (Submodule.quotEquivOfEqBot (⊥ : Submodule k _) rfl).symm.trans
       (quotientEquivTwoSided k (LinearEquiv.refl k _) ⊥
-        (signTwistIdealI_intTwoSided k n ((n : ℤ) - k₀ - 1)) fun x ↦ by simp [hI])
+        (signTwistIdealIIntTwoSided k n ((n : ℤ) - k₀ - 1)) fun x ↦ by simp [hI])
     exact ((MonoidAlgebra.basis (Equiv.Perm (Fin n)) k).map eBot).reindex
       { toFun := fun w ↦ ⟨w, by simp [hAv]⟩, invFun := fun w ↦ w.1,
         left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
@@ -1109,7 +1113,7 @@ private lemma quotientSignTwistBasisOf_apply (k : Type*) [CommRing k] (n k₀ : 
     (hb : ∀ m w, b m w = (idealI k n m).mkQ (MonoidAlgebra.single w.1 (1 : k)))
     (w : { w : Equiv.Perm (Fin n) // w ∉ Av_int ((n : ℤ) - k₀) }) :
     quotientSignTwistBasisOf k n k₀ Av Av_int hAvNat hAvNeg hAv0 b w =
-      Ideal.Quotient.mk (signTwistIdealI_intTwoSided k n ((n : ℤ) - k₀ - 1)).asIdeal
+      Ideal.Quotient.mk (signTwistIdealIIntTwoSided k n ((n : ℤ) - k₀ - 1)).asIdeal
         (MonoidAlgebra.single w.1 (1 : k)) := by
   dsimp only [quotientSignTwistBasisOf]
   split_ifs with hkn
@@ -1130,20 +1134,20 @@ private lemma quotientSignTwistBasisOf_apply (k : Type*) [CommRing k] (n k₀ : 
 `End_k(N_n^{⊗ k₀})` is a free `k`-module with basis `(ρ_{k₀}(w))_{w ∉ Av_n(n - k₀)}`. -/
 noncomputable def diagTensorActionRangeBasis (k : Type*) [CommRing k] (n k₀ : ℕ)
     (hnk : 0 < n ∨ k₀ = 0) :
-    Module.Basis { w : Equiv.Perm (Fin n) // w ∉ avInc_int n ((n : ℤ) - k₀) } k
+    Module.Basis { w : Equiv.Perm (Fin n) // w ∉ avIncInt n ((n : ℤ) - k₀) } k
       (diagTensorActionAlgHom k n k₀).range :=
-  (quotientSignTwistBasisOf k n k₀ (avInc n) (avInc_int n) (avInc_int_ofNat n)
+  (quotientSignTwistBasisOf k n k₀ (avInc n) (avIncInt n) (avInc_int_ofNat n)
     (fun _ hm ↦ avInc_int_of_neg n hm) (avInc_zero n) (quotientIdealIBasis k n)).map
     (diagTensorActionQuotientAlgEquiv k n k₀ hnk).toLinearEquiv
 
 @[simp]
 theorem coe_diagTensorActionRangeBasis_apply (k : Type*) [CommRing k] (n k₀ : ℕ)
     (hnk : 0 < n ∨ k₀ = 0)
-    (w : { w : Equiv.Perm (Fin n) // w ∉ avInc_int n ((n : ℤ) - k₀) }) :
+    (w : { w : Equiv.Perm (Fin n) // w ∉ avIncInt n ((n : ℤ) - k₀) }) :
     (diagTensorActionRangeBasis k n k₀ hnk w : Module.End k (⨂[k] _ : Fin k₀, Fin n → k)) =
       diagTensorActionAlgHom k n k₀ (MonoidAlgebra.single w.1 (1 : k)) := by
   simp only [diagTensorActionRangeBasis, Module.Basis.map_apply,
-    quotientSignTwistBasisOf_apply k n k₀ (avInc n) (avInc_int n) (avInc_int_ofNat n)
+    quotientSignTwistBasisOf_apply k n k₀ (avInc n) (avIncInt n) (avInc_int_ofNat n)
       (fun _ hm ↦ avInc_int_of_neg n hm) (avInc_zero n) (quotientIdealIBasis k n)
       (fun m u ↦ quotientIdealIBasis_apply k n m u),
     AlgEquiv.toLinearEquiv_apply, diagTensorActionQuotientAlgEquiv_mk]
@@ -1152,20 +1156,20 @@ theorem coe_diagTensorActionRangeBasis_apply (k : Type*) [CommRing k] (n k₀ : 
 `End_k(N_n^{⊗ k₀})` is a free `k`-module with basis `(ρ_{k₀}(w))_{w ∉ Av'_n(n - k₀)}`. -/
 noncomputable def diagTensorActionRangeBasisTwin (k : Type*) [CommRing k] (n k₀ : ℕ)
     (hnk : 0 < n ∨ k₀ = 0) :
-    Module.Basis { w : Equiv.Perm (Fin n) // w ∉ avDec_int n ((n : ℤ) - k₀) } k
+    Module.Basis { w : Equiv.Perm (Fin n) // w ∉ avDecInt n ((n : ℤ) - k₀) } k
       (diagTensorActionAlgHom k n k₀).range :=
-  (quotientSignTwistBasisOf k n k₀ (avDec n) (avDec_int n) (avDec_int_ofNat n)
+  (quotientSignTwistBasisOf k n k₀ (avDec n) (avDecInt n) (avDec_int_ofNat n)
     (fun _ hm ↦ avDec_int_of_neg n hm) (avDec_zero n) (quotientIdealIBasisTwin k n)).map
     (diagTensorActionQuotientAlgEquiv k n k₀ hnk).toLinearEquiv
 
 @[simp]
 theorem coe_diagTensorActionRangeBasisTwin_apply (k : Type*) [CommRing k] (n k₀ : ℕ)
     (hnk : 0 < n ∨ k₀ = 0)
-    (w : { w : Equiv.Perm (Fin n) // w ∉ avDec_int n ((n : ℤ) - k₀) }) :
+    (w : { w : Equiv.Perm (Fin n) // w ∉ avDecInt n ((n : ℤ) - k₀) }) :
     (diagTensorActionRangeBasisTwin k n k₀ hnk w : Module.End k (⨂[k] _ : Fin k₀, Fin n → k)) =
       diagTensorActionAlgHom k n k₀ (MonoidAlgebra.single w.1 (1 : k)) := by
   simp only [diagTensorActionRangeBasisTwin, Module.Basis.map_apply,
-    quotientSignTwistBasisOf_apply k n k₀ (avDec n) (avDec_int n) (avDec_int_ofNat n)
+    quotientSignTwistBasisOf_apply k n k₀ (avDec n) (avDecInt n) (avDec_int_ofNat n)
       (fun _ hm ↦ avDec_int_of_neg n hm) (avDec_zero n) (quotientIdealIBasisTwin k n)
       (fun m u ↦ quotientIdealIBasisTwin_apply k n m u),
     AlgEquiv.toLinearEquiv_apply, diagTensorActionQuotientAlgEquiv_mk]
@@ -1174,7 +1178,7 @@ theorem coe_diagTensorActionRangeBasisTwin_apply (k : Type*) [CommRing k] (n k�
 `k`-linear span of all tuple rook sums `∇_{b, a}` for `a, b ∈ [n]^{k₀}`. -/
 theorem signTwist_idealJ_int_eq_span_tupleNabla (k : Type*) [CommRing k] {n k₀ : ℕ}
     (hnk : 0 < n ∨ k₀ = 0) :
-    Submodule.map (TauCeti.signTwist k (Fin n)).toLinearMap (idealJ_int k n ((n : ℤ) - k₀ - 1)) =
+    Submodule.map (TauCeti.signTwist k (Fin n)).toLinearMap (idealJInt k n ((n : ℤ) - k₀ - 1)) =
       Submodule.span k { x | ∃ a b : Fin k₀ → Fin n, x = tupleNabla k b a } := by
   rw [signTwist_idealJ_int_eq k hnk]; refine le_antisymm ?_ (Submodule.span_le.mpr ?_)
   · rw [Submodule.mul_le]; intro r hr y hy; clear hr
@@ -1208,14 +1212,14 @@ private lemma one_ne_zero_monoidAlgebra_fin0
 private lemma one_mem_signTwist_idealJ_zero :
     (1 : MonoidAlgebra ℤ (Equiv.Perm (Fin 0))) ∈
       Submodule.map (TauCeti.signTwist ℤ (Fin 0)).toLinearMap
-        (idealJ_int ℤ 0 ((0 : ℤ) - (1 : ℕ) - 1)) := by
+        (idealJInt ℤ 0 ((0 : ℤ) - (1 : ℕ) - 1)) := by
   rw [idealJ_int_of_neg ℤ 0 (by omega), map_signTwist_top]; trivial
 
 /-- Counterexample at `n = 0, k₀ = 1, k = ℤ` to the unguarded statement of `thm.AnnNnk`:
 `T_sign(I_{-2}) = ⊥` whereas `Ann(N_0^{⊗ 1}) = ⊤`. -/
 theorem counterexample_annNnk_zero :
     Submodule.map (TauCeti.signTwist ℤ (Fin 0)).toLinearMap
-        (idealI_int ℤ 0 ((0 : ℤ) - (1 : ℕ) - 1)) ≠
+        (idealIInt ℤ 0 ((0 : ℤ) - (1 : ℕ) - 1)) ≠
       repAnn (diagTensorAction ℤ 0 1) := by
   intro heq
   have h1 : (1 : MonoidAlgebra ℤ (Equiv.Perm (Fin 0))) ∈ repAnn (diagTensorAction ℤ 0 1) :=
@@ -1227,7 +1231,7 @@ theorem counterexample_annNnk_zero :
 `T_sign(J_{-2}) = ⊤` whereas `A · span {∇_{a, a} | a : Fin 1 → Fin 0} = ⊥`. -/
 theorem counterexample_lem_annNnk2_zero :
     Submodule.map (TauCeti.signTwist ℤ (Fin 0)).toLinearMap
-        (idealJ_int ℤ 0 ((0 : ℤ) - (1 : ℕ) - 1)) ≠
+        (idealJInt ℤ 0 ((0 : ℤ) - (1 : ℕ) - 1)) ≠
       (⊤ : Submodule ℤ (MonoidAlgebra ℤ (Equiv.Perm (Fin 0)))) *
         Submodule.span ℤ { x | ∃ a : Fin 1 → Fin 0, x = tupleNabla ℤ a a } := by
   intro heq
@@ -1243,16 +1247,16 @@ theorem counterexample_lem_annNnk2_zero :
 trivial (`0`), so the family `(ρ_1(w))_{w ∉ Av_0(-1)}` is not `ℤ`-linearly independent. -/
 theorem counterexample_actonNnk_zero :
     ¬ LinearIndependent ℤ
-        (fun w : { w : Equiv.Perm (Fin 0) // w ∉ avInc_int 0 ((0 : ℤ) - (1 : ℕ)) } ↦
+        (fun w : { w : Equiv.Perm (Fin 0) // w ∉ avIncInt 0 ((0 : ℤ) - (1 : ℕ)) } ↦
           (⟨diagTensorActionAlgHom ℤ 0 1 (MonoidAlgebra.single w.1 (1 : ℤ)),
             AlgHom.mem_range_self _ _⟩ : (diagTensorActionAlgHom ℤ 0 1).range)) := by
   intro hli
-  have hnot : (1 : Equiv.Perm (Fin 0)) ∉ avInc_int 0 ((0 : ℤ) - (1 : ℕ)) := by
+  have hnot : (1 : Equiv.Perm (Fin 0)) ∉ avIncInt 0 ((0 : ℤ) - (1 : ℕ)) := by
     rw [avInc_int_of_neg 0 (by omega)]; exact Finset.notMem_empty 1
   have hsub : Subsingleton (diagTensorActionAlgHom ℤ 0 1).range :=
     ⟨fun _ _ ↦ Subtype.ext (LinearMap.ext fun _ ↦
       @Subsingleton.elim _ subsingleton_tensor_one_zero _ _)⟩
-  let i₀ : { w : Equiv.Perm (Fin 0) // w ∉ avInc_int 0 ((0 : ℤ) - (1 : ℕ)) } := ⟨1, hnot⟩
+  let i₀ : { w : Equiv.Perm (Fin 0) // w ∉ avIncInt 0 ((0 : ℤ) - (1 : ℕ)) } := ⟨1, hnot⟩
   have heq : Finsupp.single i₀ (1 : ℤ) = 0 := hli (@Subsingleton.elim _ hsub _ _)
   have h10 : (1 : ℤ) = 0 := by simpa using congrArg (fun f : _ →₀ ℤ ↦ f i₀) heq
   exact one_ne_zero h10
@@ -1261,7 +1265,7 @@ theorem counterexample_actonNnk_zero :
 `T_sign(J_{-2}) = ⊤` whereas `span {∇_{b, a} | a, b : Fin 1 → Fin 0} = ⊥`. -/
 theorem counterexample_nabbaspan_zero :
     Submodule.map (TauCeti.signTwist ℤ (Fin 0)).toLinearMap
-        (idealJ_int ℤ 0 ((0 : ℤ) - (1 : ℕ) - 1)) ≠
+        (idealJInt ℤ 0 ((0 : ℤ) - (1 : ℕ) - 1)) ≠
       Submodule.span ℤ { x | ∃ a b : Fin 1 → Fin 0, x = tupleNabla ℤ b a } := by
   intro heq
   have h1 := one_mem_signTwist_idealJ_zero

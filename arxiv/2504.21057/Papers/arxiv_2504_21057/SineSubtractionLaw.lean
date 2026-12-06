@@ -32,15 +32,15 @@ Ajebbar, Elqorachi, and Jafar (`arXiv:2504.21057v1`).
 ## Source correspondence
 
 - Cited external result in Section 3 of
-  `integral_kannappan-sine.tex`:
-  `\cite[Theorem 4.2]{vb}` (Ebanks 2023).
+  `integral_kannappan-sine.tex:347-388`:
+  Ebanks (2023), Theorem 4.2.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_21057
 

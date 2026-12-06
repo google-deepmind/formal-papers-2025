@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Nilsson, Anton Åkerman, Pontus Giselsson,
-   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v1),
+   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v2),
    https://arxiv.org/abs/2511.19637. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ Formalization under standard Lean axioms of the auxiliary subgradient sequences,
 residual functionals, Appendix A $5 \times 5$ matrix identities, monotonicity-pairing
 nonnegativity, and Proposition 4.1 (one-step Lyapunov equality on $S^{(1)}$ and $S^{(2)}$) from
 Section 4 and Appendix A of Max Nilsson, Anton Åkerman, and Pontus Giselsson,
-"Extending Douglas-Rachford Splitting for Convex Optimization" (`arXiv:2511.19637v1`).
+"Extending Douglas-Rachford Splitting for Convex Optimization" (`arXiv:2511.19637v2`).
 
 ## Main declarations
 
@@ -43,13 +43,13 @@ Section 4 and Appendix A of Max Nilsson, Anton Åkerman, and Pontus Giselsson,
 
 Anchored to `sections/`:
 - `4_Lyapunov_Analysis.tex`:
-  - `\label{def::us}`: `edrUStar`, `edrU1Seq`, `edrU2Seq` and membership lemmas.
-  - `\label{def::V_R}` and Remarks 4.1–4.4: `lyapunovQ1`, `lyapunovV1`, `lyapunovR1`,
+  - Definition 4.1 and Remark 4.1: `edrUStar`, `edrU1Seq`, `edrU2Seq` and membership lemmas.
+  - Definition 4.2 and Remarks 4.1–4.4: `lyapunovQ1`, `lyapunovV1`, `lyapunovR1`,
     `lyapunovQ2`, `lyapunovV2`, `lyapunovR2`, `lyapunovMatrixQV1`, `lyapunovMatrixQV2`,
     `lyapunovV1_eq_lyapunovV2`, `lyapunovR1_eq_lyapunovR2`, `lyapunovQ1_eq_kroneckerQuadForm`,
     `lyapunovQ2_eq_kroneckerQuadForm`.
-  - `\label{def::I_k}` and `\label{lem::I_k}`: `lyapunovI`, `lyapunovI_nonneg`.
-  - `\label{lemma::analysis}`: `lyapunov_equality_S1`, `lyapunov_equality_S2`.
+  - Definition 4.3 and Lemma 4.2: `lyapunovI`, `lyapunovI_nonneg`.
+  - Proposition 4.1: `lyapunov_equality_S1`, `lyapunov_equality_S2`.
 - `appendix.tex`:
   - Appendix A 5×5 matrices and `(LE)`: `appendixQV1`, `appendixQV2`, `appendixQR1`, `appendixQR2`,
     `appendixM`, `appendixQ1`, `appendixQ2`, `appendixQI`,
@@ -60,7 +60,7 @@ Anchored to `sections/`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped InnerProductSpace NNReal
@@ -74,7 +74,7 @@ section AuxiliarySubgradients
 variable {H : Type*}
 
 /-- Auxiliary fixed-point subgradient $u^\star := \alpha^{-1}(z^\star - x^\star)$. -/
-noncomputable def edrUStar [Sub H] [SMul ℝ H] (α : ℝ) (xStar zStar : H) : H :=
+@[expose] noncomputable def edrUStar [Sub H] [SMul ℝ H] (α : ℝ) (xStar zStar : H) : H :=
   α⁻¹ • (zStar - xStar)
 
 /-- Definitional unfolding of `edrUStar`. -/
@@ -82,7 +82,7 @@ theorem edrUStar_def [Sub H] [SMul ℝ H] (α : ℝ) (xStar zStar : H) :
     edrUStar α xStar zStar = α⁻¹ • (zStar - xStar) := rfl
 
 /-- First auxiliary operator-inclusion sequence $u_1^k := \alpha^{-1}(z^k - x_1^k)$. -/
-noncomputable def edrU1Seq [AddCommGroup H] [Module ℝ H]
+@[expose] noncomputable def edrU1Seq [AddCommGroup H] [Module ℝ H]
     (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (k : ℕ) : H :=
   α⁻¹ • (edrZSeq A B z₀ α β θ k - edrX1Seq A B z₀ α β θ k)
 
@@ -93,7 +93,7 @@ theorem edrU1Seq_def [AddCommGroup H] [Module ℝ H]
 
 /-- Second auxiliary operator-inclusion sequence
 $u_2^k := \beta^{-1}\bigl((1 + \beta/\alpha)x_1^k - (\beta/\alpha)z^k - x_2^k\bigr)$. -/
-noncomputable def edrU2Seq [AddCommGroup H] [Module ℝ H]
+@[expose] noncomputable def edrU2Seq [AddCommGroup H] [Module ℝ H]
     (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (k : ℕ) : H :=
   β⁻¹ • ((1 + β / α) • edrX1Seq A B z₀ α β θ k - (β / α) • edrZSeq A B z₀ α β θ k -
     edrX2Seq A B z₀ α β θ k)
@@ -199,7 +199,7 @@ section Functions
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Quadratic part $Q_k^{(1)}$ of the first Lyapunov representation. -/
-noncomputable def lyapunovQ1 (A B : H → Set H) (z₀ xStar zStar : H) (α β θ : ℝ)
+@[expose] noncomputable def lyapunovQ1 (A B : H → Set H) (z₀ xStar zStar : H) (α β θ : ℝ)
     (k : ℕ) : ℝ :=
   let τ := α / β
   let x₁ := edrX1Seq A B z₀ α β θ k
@@ -220,7 +220,7 @@ theorem lyapunovQ1_def (A B : H → Set H) (z₀ xStar zStar : H) (α β θ : �
 
 /-- First Lyapunov function $V_k^{(1)} := Q_k^{(1)} + 2\alpha(1 - \tau) D_f(x_1^k, x^\star,
 u^\star)$. -/
-noncomputable def lyapunovV1 (f : H → EReal) (B : H → Set H) (z₀ xStar zStar : H)
+@[expose] noncomputable def lyapunovV1 (f : H → EReal) (B : H → Set H) (z₀ xStar zStar : H)
     (α β θ : ℝ) (k : ℕ) : ℝ :=
   let A := TauCeti.subdifferential (innerₗ H) f
   lyapunovQ1 A B z₀ xStar zStar α β θ k +
@@ -237,7 +237,7 @@ theorem lyapunovV1_def (f : H → EReal) (B : H → Set H) (z₀ xStar zStar : H
           (edrUStar α xStar zStar) := rfl
 
 /-- First residual function $R_k^{(1)}$. -/
-noncomputable def lyapunovR1 (f : H → EReal) (B : H → Set H) (z₀ : H) (α β θ : ℝ)
+@[expose] noncomputable def lyapunovR1 (f : H → EReal) (B : H → Set H) (z₀ : H) (α β θ : ℝ)
     (k : ℕ) : ℝ :=
   let A := TauCeti.subdifferential (innerₗ H) f
   let τ := α / β
@@ -263,7 +263,7 @@ theorem lyapunovR1_def (f : H → EReal) (B : H → Set H) (z₀ : H) (α β θ 
           (edrU1Seq (TauCeti.subdifferential (innerₗ H) f) B z₀ α β θ (k + 1)) := rfl
 
 /-- Quadratic part $Q_k^{(2)}$ of the second Lyapunov representation. -/
-noncomputable def lyapunovQ2 (A B : H → Set H) (z₀ xStar zStar : H) (α β θ : ℝ)
+@[expose] noncomputable def lyapunovQ2 (A B : H → Set H) (z₀ xStar zStar : H) (α β θ : ℝ)
     (k : ℕ) : ℝ :=
   let τ := α / β
   let x₁ := edrX1Seq A B z₀ α β θ k
@@ -286,7 +286,7 @@ theorem lyapunovQ2_def (A B : H → Set H) (z₀ xStar zStar : H) (α β θ : �
 
 /-- Second Lyapunov function $V_k^{(2)} := Q_k^{(2)} + 2\alpha(\tau - 1) D_f(x^\star, x_1^k,
 u_1^k)$. -/
-noncomputable def lyapunovV2 (f : H → EReal) (B : H → Set H) (z₀ xStar zStar : H)
+@[expose] noncomputable def lyapunovV2 (f : H → EReal) (B : H → Set H) (z₀ xStar zStar : H)
     (α β θ : ℝ) (k : ℕ) : ℝ :=
   let A := TauCeti.subdifferential (innerₗ H) f
   lyapunovQ2 A B z₀ xStar zStar α β θ k +
@@ -303,7 +303,7 @@ theorem lyapunovV2_def (f : H → EReal) (B : H → Set H) (z₀ xStar zStar : H
           (edrU1Seq (TauCeti.subdifferential (innerₗ H) f) B z₀ α β θ k) := rfl
 
 /-- Second residual function $R_k^{(2)}$. -/
-noncomputable def lyapunovR2 (f : H → EReal) (B : H → Set H) (z₀ : H) (α β θ : ℝ)
+@[expose] noncomputable def lyapunovR2 (f : H → EReal) (B : H → Set H) (z₀ : H) (α β θ : ℝ)
     (k : ℕ) : ℝ :=
   let A := TauCeti.subdifferential (innerₗ H) f
   let τ := α / β
@@ -331,6 +331,7 @@ theorem lyapunovR2_def (f : H → EReal) (B : H → Set H) (z₀ : H) (α β θ 
           (edrU1Seq (TauCeti.subdifferential (innerₗ H) f) B z₀ α β θ k) := rfl
 
 /-- Monotonicity-pairing quantity $I_k$ appearing in the Lyapunov equality. -/
+@[expose]
 noncomputable def lyapunovI (A B : H → Set H) (z₀ xStar zStar : H) (α β θ : ℝ) (k : ℕ) : ℝ :=
   ⟪edrU1Seq A B z₀ α β θ k - edrUStar α xStar zStar, edrX1Seq A B z₀ α β θ k - xStar⟫_ℝ +
     ⟪edrU2Seq A B z₀ α β θ k + edrUStar α xStar zStar, edrX2Seq A B z₀ α β θ k - xStar⟫_ℝ +
@@ -355,7 +356,7 @@ section Matrices
 
 /-- Symmetric $3 \times 3$ quadratic-form matrix representing $Q_k^{(1)}$ in
 $(x_1^k - x^\star, x_2^k - x^\star, z^k - z^\star)$. -/
-noncomputable def lyapunovMatrixQV1 (τ θ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] noncomputable def lyapunovMatrixQV1 (τ θ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![
     ![θ - τ + 1, -(θ * (1 + τ) / 2), τ - 1 - θ / 2],
     ![-(θ * (1 + τ) / 2), θ * τ, θ / 2],
@@ -373,7 +374,7 @@ theorem lyapunovMatrixQV1_def (τ θ : ℝ) :
 
 /-- Symmetric $3 \times 3$ quadratic-form matrix representing $Q_k^{(2)}$ in
 $(x_1^k - x^\star, x_2^k - x^\star, z^k - z^\star)$. -/
-noncomputable def lyapunovMatrixQV2 (τ θ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] noncomputable def lyapunovMatrixQV2 (τ θ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of ![
     ![θ + τ - 1, -(θ * (1 + τ) / 2), -(θ / 2)],
     ![-(θ * (1 + τ) / 2), θ * τ, θ / 2],
@@ -401,7 +402,7 @@ theorem lyapunovMatrixQV2_transpose (τ θ : ℝ) :
 
 /-- Lifted $5 \times 5$ matrix $Q_V^{(1)}$ in the state vector
 $(x_1^k - x^\star, x_2^k - x^\star, x_1^{k+1} - x^\star, x_2^{k+1} - x^\star, z^k - z^\star)$. -/
-noncomputable def appendixQV1 (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
+@[expose] noncomputable def appendixQV1 (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.of ![
     ![θ - τ + 1, -(θ * (1 + τ) / 2), 0, 0, τ - 1 - θ / 2],
     ![-(θ * (1 + τ) / 2), θ * τ, 0, 0, θ / 2],
@@ -411,7 +412,7 @@ noncomputable def appendixQV1 (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   ]
 
 /-- Lifted $5 \times 5$ matrix $Q_V^{(2)}$. -/
-noncomputable def appendixQV2 (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
+@[expose] noncomputable def appendixQV2 (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.of ![
     ![θ + τ - 1, -(θ * (1 + τ) / 2), 0, 0, -(θ / 2)],
     ![-(θ * (1 + τ) / 2), θ * τ, 0, 0, θ / 2],
@@ -421,7 +422,7 @@ noncomputable def appendixQV2 (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   ]
 
 /-- Lifted $5 \times 5$ matrix $Q_R^{(1)}$ representing the quadratic part of $R_k^{(1)}$. -/
-noncomputable def appendixQR1 (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
+@[expose] noncomputable def appendixQR1 (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.of ![
     ![θ * (2 * τ - θ) - τ + 1, -(θ * (2 * τ - θ)), -(1 - τ), 0, 0],
     ![-(θ * (2 * τ - θ)), θ * (2 * τ - θ), 0, 0, 0],
@@ -431,7 +432,7 @@ noncomputable def appendixQR1 (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   ]
 
 /-- Lifted $5 \times 5$ matrix $Q_R^{(2)}$ representing the quadratic part of $R_k^{(2)}$. -/
-noncomputable def appendixQR2 (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
+@[expose] noncomputable def appendixQR2 (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.of ![
     ![θ * (2 - θ) + τ - 1, θ * (θ - 1 - τ), (θ - 1) * (τ - 1), 0, 0],
     ![θ * (θ - 1 - τ), θ * (2 * τ - θ), -(θ * (τ - 1)), 0, 0],
@@ -442,7 +443,7 @@ noncomputable def appendixQR2 (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
 
 /-- One-step shift matrix $M$ mapping $(x_1^k, x_2^k, x_1^{k+1}, x_2^{k+1}, z^k)$ to
 $(x_1^{k+1}, x_2^{k+1}, 0, 0, z^{k+1})$ (relative to fixed points). -/
-noncomputable def appendixM (θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
+@[expose] noncomputable def appendixM (θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.of ![
     ![0, 0, 1, 0, 0],
     ![0, 0, 0, 1, 0],
@@ -452,7 +453,7 @@ noncomputable def appendixM (θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   ]
 
 /-- Lifted $5 \times 5$ matrix $Q^{(1)}$ for the Bregman three-point difference in $V_k^{(1)}$. -/
-noncomputable def appendixQ1 (θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
+@[expose] noncomputable def appendixQ1 (θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.of ![
     ![-θ, θ / 2, (θ - 1) / 2, 0, 1 / 2],
     ![θ / 2, 0, -(θ / 2), 0, 0],
@@ -462,7 +463,7 @@ noncomputable def appendixQ1 (θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   ]
 
 /-- Lifted $5 \times 5$ matrix $Q^{(2)}$ for the Bregman three-point difference in $V_k^{(2)}$. -/
-noncomputable def appendixQ2 (θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
+@[expose] noncomputable def appendixQ2 (θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.of ![
     ![0, 0, (1 - θ) / 2, 0, 0],
     ![0, 0, θ / 2, 0, 0],
@@ -472,7 +473,7 @@ noncomputable def appendixQ2 (θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   ]
 
 /-- Lifted $5 \times 5$ matrix $Q_I$ representing $\alpha I_k$. -/
-noncomputable def appendixQI (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
+@[expose] noncomputable def appendixQI (τ θ : ℝ) : Matrix (Fin 5) (Fin 5) ℝ :=
   Matrix.of ![
     ![-1, (1 + τ) / 2, -(θ / 2), θ / 2, 1 / 2],
     ![(1 + τ) / 2, -τ, θ / 2, -(θ / 2), -(1 / 2)],

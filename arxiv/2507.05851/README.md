@@ -1,7 +1,7 @@
-# Some Poincaré–Sobolev Inequalities for Differential Forms (`arXiv:2507.05851`)
+# Some Poincaré–Sobolev Inequalities for Differential Forms (`arXiv:2507.05851v1`)
 
 Lean 4 formalization of Vladimir Gol'dshtein, Yaroslav Kopylov, and Roman Panenko,
-*Some Poincaré--Sobolev inequalities for differential forms*, `arXiv:2507.05851`
+*Some Poincaré--Sobolev inequalities for differential forms*, `arXiv:2507.05851v1`
 (2025-11-29 arXiv LaTeX snapshot `GKP2025.tex`).
 
 ## Scope & Foundations
@@ -9,10 +9,10 @@ Lean 4 formalization of Vladimir Gol'dshtein, Yaroslav Kopylov, and Roman Panenk
 Every compiled definition, lemma, corollary, remark, and theorem in `GKP2025.tex` is
 formalized under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`)
 with no extra axioms, no `sorry`, and no imported megatheorems (the unnumbered Section 1
-expository asymptotic sketch and numerical table in `GKP2025.tex`, lines 252–406, are
+expository asymptotic sketch and numerical table in `GKP2025.tex`, lines 252–407, are
 outside the formalization scope). All paper declarations reside in
-`namespace Papers.arxiv_2507_05851`, exported via
-[Papers/arxiv-2507.05851.lean](Papers/arxiv_2507_05851/).
+`namespace Papers.arxiv_2507_05851`, located in
+[Papers/arxiv_2507_05851/](Papers/arxiv_2507_05851/).
 
 Four compiled-source statements or intermediate steps contain mathematical discrepancies
 relative to their literal formulas (the scaling exponent in Theorem 2.1, the missing
@@ -56,7 +56,7 @@ carriers:
 
 ## Formalization Notes
 
-Source snapshot: `GKP2025.tex` (`arXiv:2507.05851`,
+Source snapshot: `GKP2025.tex` (`arXiv:2507.05851v1`,
 2025-11-29 snapshot; Vladimir Gol'dshtein, Yaroslav Kopylov, Roman Panenko,
 *Some Poincaré--Sobolev inequalities for differential forms*).
 
@@ -253,7 +253,7 @@ Two adjustments are required:
 
 * **Title**: *Some Poincaré--Sobolev inequalities for differential forms*
 * **Authors**: Vladimir Gol'dshtein, Yaroslav Kopylov, Roman Panenko
-* **Identifier**: `arXiv:2507.05851` (2025-11-29 snapshot; <https://arxiv.org/abs/2507.05851>)
+* **Identifier**: `arXiv:2507.05851v1` (2025-11-29 snapshot; <https://arxiv.org/abs/2507.05851>)
 * **Copyright**: Original paper copyright (c) 2025 the author(s).
 * **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
@@ -261,7 +261,7 @@ Two adjustments are required:
   without warranties (see Section 5 of the CC BY 4.0 legal code).
 * **Formalization license**: The Lean 4 formalization code in this directory is licensed under
   the Apache License, Version 2.0 (`Apache-2.0`).
-* **Adaptation notice**: This directory and [Papers/arxiv-2507.05851.lean](Papers/arxiv_2507_05851/)
+* **Adaptation notice**: This directory and [Papers/arxiv_2507_05851/](Papers/arxiv_2507_05851/)
   contain an adapted Lean 4 formalization of the mathematical definitions, statements,
   and proofs of the original paper, together with explicit counterexamples and repaired
   formulations for the items recorded in `## Formalization Notes`. No endorsement by the

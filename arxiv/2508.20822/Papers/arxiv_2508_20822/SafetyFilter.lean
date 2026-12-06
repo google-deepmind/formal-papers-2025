@@ -28,11 +28,11 @@ Formalizes the safety-filter constructions in Section II.A of Gacsi, Cohen, and 
    `b(x) = Γ⁻¹ L_g h(x)^T`.
 2. **Closed-form weighted QP safety filter** (`lambdaQP`, `qpSafetyFilter`,
    `IsWeightedSafetyFilterMinimizer`, `qpSafetyFilter_feasible`, `qpSafetyFilter_minimizer`,
-   `qpSafetyFilter_one_eq_affineSafetyFilter`): exact solution of (`eq:QP`–`eq:lambda_QP`),
+   `qpSafetyFilter_one_eq_affineSafetyFilter`): exact solution of (`Eq. (6)`–`Eq. (8)`),
    uniqueness, and equivalence with `Dynamics.affineSafetyFilter` when `Γ = 1`.
 3. **Smooth half-Sontag safety filter** (`lambdaSmooth`, `smoothSafetyFilter`,
    `contDiffOn_lambdaSmooth`, `smoothSafetyFilter_strict`, `tendsto_lambdaSmooth_zero`):
-   `C^∞` regularity on `{(a, b) | 0 < a ∨ 0 < b}`, strict CBF satisfaction (`eq:lambda_smooth`),
+   `C^∞` regularity on `{(a, b) | 0 < a ∨ 0 < b}`, strict CBF satisfaction (`Eq. (9)`),
    and recovery of `lambdaQP` as `σ → 0⁺`.
 
 ## Main declarations
@@ -42,7 +42,9 @@ Formalizes the safety-filter constructions in Section II.A of Gacsi, Cohen, and 
   `Papers.arxiv_2508_20822.IsWeightedSafetyFilterMinimizer`,
   `Papers.arxiv_2508_20822.qpSafetyFilter_feasible`,
   `Papers.arxiv_2508_20822.qpSafetyFilter_minimizer`,
-  `Papers.arxiv_2508_20822.qpSafetyFilter_one_eq_affineSafetyFilter`
+* `Papers.arxiv_2508_20822.qpSafetyFilter_one_eq_affineSafetyFilter`,
+  `Papers.arxiv_2508_20822.locallyLipschitzOn_lambdaQP`,
+  `Papers.arxiv_2508_20822.locallyLipschitzOn_qpSafetyFilter`
 * `Papers.arxiv_2508_20822.lambdaSmooth`, `Papers.arxiv_2508_20822.smoothSafetyFilter`,
   `Papers.arxiv_2508_20822.contDiffOn_lambdaSmooth`,
   `Papers.arxiv_2508_20822.smoothSafetyFilter_strict`,
@@ -51,10 +53,11 @@ Formalizes the safety-filter constructions in Section II.A of Gacsi, Cohen, and 
 ## Source correspondence
 
 * `lcss_cdc_2025.tex` (`arXiv:2508.20822v1`, Section II.A):
-  - `\label{eq:QP}`, `\label{eq:lambda_QP}`:
+  - `Eq. (6)`–`Eq. (8)`:
     `weightedNormSq`, `cbfGradientVec`, `lambdaQP`, `qpSafetyFilter`,
-    `IsWeightedSafetyFilterMinimizer`, `qpSafetyFilter_feasible`, `qpSafetyFilter_minimizer`.
-  - `\label{eq:lambda_smooth}`: `lambdaSmooth`, `smoothSafetyFilter`,
+    `IsWeightedSafetyFilterMinimizer`, `qpSafetyFilter_feasible`, `qpSafetyFilter_minimizer`,
+    `locallyLipschitzOn_lambdaQP`, `locallyLipschitzOn_qpSafetyFilter`.
+  - `Eq. (9)`: `lambdaSmooth`, `smoothSafetyFilter`,
     `contDiffOn_lambdaSmooth`, `smoothSafetyFilter_strict`, `tendsto_lambdaSmooth_zero`.
 
 ## Formalization Notes
@@ -65,6 +68,7 @@ None.
 public section
 
 open Filter Metric Set Topology
+open scoped NNReal
 
 namespace Papers.arxiv_2508_20822
 
@@ -73,13 +77,15 @@ section SafetyFilters
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Diagonal-weighted inner product `∑ i, Γ i * u i * v i` for `Γ : Fin m → ℝ`. -/
+@[nolint defsWithUnderscore]
 def weightedInner {m : ℕ} (Γ : Fin m → ℝ) (u v : EuclideanSpace ℝ (Fin m)) : ℝ :=
   ∑ i : Fin m, Γ i * u i * v i
 
 theorem weightedInner_def {m : ℕ} (Γ : Fin m → ℝ) (u v : EuclideanSpace ℝ (Fin m)) :
     weightedInner Γ u v = ∑ i : Fin m, Γ i * u i * v i := by rfl
 
-/-- Diagonal-weighted squared norm `‖u‖^2_Γ = ∑ i, Γ i * (u i)^2` (`eq:QP`). -/
+/-- Diagonal-weighted squared norm `‖u‖^2_Γ = ∑ i, Γ i * (u i)^2` (`Eq. (6)`). -/
+@[nolint defsWithUnderscore]
 def weightedNormSq {m : ℕ} (Γ : Fin m → ℝ) (u : EuclideanSpace ℝ (Fin m)) : ℝ :=
   ∑ i : Fin m, Γ i * u i ^ 2
 
@@ -122,7 +128,8 @@ private lemma weightedNormSq_add {m : ℕ} (Γ : Fin m → ℝ) (u v : Euclidean
   ring
 
 /-- Weighted CBF gradient vector `b(x) = Γ⁻¹ L_g h(x)^T` in `EuclideanSpace ℝ (Fin m)`
-(`eq:safetyfilter`). -/
+(`Eq. (7)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cbfGradientVec {m : ℕ} (g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E)
     (h : E → ℝ) (Γ : Fin m → ℝ) (x : E) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 fun i ↦ (Γ i)⁻¹ * (fderiv ℝ h x).comp (g x) (EuclideanSpace.single i 1)
@@ -139,7 +146,7 @@ theorem cbfGradientVec_apply {m : ℕ} (g : E → EuclideanSpace ℝ (Fin m) →
     cbfGradientVec g h Γ x i = (Γ i)⁻¹ * (fderiv ℝ h x).comp (g x) (EuclideanSpace.single i 1) := by
   rfl
 
-/-- `weightedInner Γ (cbfGradientVec g h Γ x) u = (fderiv ℝ h x ∘SL g x) u` (`eq:safetyfilter`). -/
+/-- `weightedInner Γ (cbfGradientVec g h Γ x) u = (fderiv ℝ h x ∘SL g x) u` (`Eq. (7)`). -/
 theorem weightedInner_cbfGradientVec {m : ℕ} {g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E}
     {h : E → ℝ} {Γ : Fin m → ℝ} (hΓ : ∀ i, 0 < Γ i) (x : E) (u : EuclideanSpace ℝ (Fin m)) :
     weightedInner Γ (cbfGradientVec g h Γ x) u = (fderiv ℝ h x).comp (g x) u := by
@@ -170,7 +177,8 @@ theorem cbfGradientVec_eq_zero_iff {m : ℕ} {g : E → EuclideanSpace ℝ (Fin 
     ext i
     simp [h0]
 
-/-- QP safety-filter multiplier `λ(a, b)` (`eq:lambda_QP`). -/
+/-- QP safety-filter multiplier `λ(a, b)` (`Eq. (8)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaQP (a b : ℝ) : ℝ :=
   if b ≤ 0 then 0 else max 0 (-a / b)
 
@@ -187,7 +195,8 @@ theorem lambdaQP_of_pos {a b : ℝ} (hb : 0 < b) : lambdaQP a b = max 0 (-a / b)
   rw [lambdaQP_def, ite_eq_right]
   exact not_le.mpr hb
 
-/-- Closed-form weighted QP safety-filter controller (`eq:QP`–`eq:lambda_QP`). -/
+/-- Closed-form weighted QP safety-filter controller (`Eq. (6)`–`Eq. (8)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def qpSafetyFilter {m : ℕ} (f : E → E) (g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E)
     (h : E → ℝ) (Γ : Fin m → ℝ) (α : ℝ → ℝ) (k_d : E → EuclideanSpace ℝ (Fin m)) (x : E) :
     EuclideanSpace ℝ (Fin m) :=
@@ -200,7 +209,8 @@ theorem qpSafetyFilter_def {m : ℕ} (f : E → E) (g : E → EuclideanSpace ℝ
       k_d x + lambdaQP (dotH f g h x (k_d x) + α (h x))
         (weightedNormSq Γ (cbfGradientVec g h Γ x)) • cbfGradientVec g h Γ x := by rfl
 
-/-- Pointwise weighted-QP minimizer predicate (`eq:QP`). -/
+/-- Pointwise weighted-QP minimizer predicate (`Eq. (6)`). -/
+@[nolint defsWithUnderscore]
 def IsWeightedSafetyFilterMinimizer {m : ℕ} (f : E → E)
     (g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E) (h : E → ℝ) (Γ : Fin m → ℝ) (α : ℝ → ℝ)
     (k_d : E → EuclideanSpace ℝ (Fin m)) (x : E) (uStar : EuclideanSpace ℝ (Fin m)) : Prop :=
@@ -258,7 +268,7 @@ theorem qpSafetyFilter_feasible {m : ℕ} (f : E → E)
         zero_mul, add_zero]
       exact ha
 
-/-- Optimality and uniqueness of `qpSafetyFilter` (`eq:QP`–`eq:lambda_QP`). -/
+/-- Optimality and uniqueness of `qpSafetyFilter` (`Eq. (6)`–`Eq. (8)`). -/
 theorem qpSafetyFilter_minimizer {m : ℕ} (f : E → E)
     (g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E) (h : E → ℝ) {Γ : Fin m → ℝ}
     (hΓ : ∀ i, 0 < Γ i) (α : ℝ → ℝ) (k_d : E → EuclideanSpace ℝ (Fin m)) (x : E)
@@ -387,7 +397,8 @@ theorem qpSafetyFilter_one_eq_affineSafetyFilter {m : ℕ}
       · have hB_pos : 0 < ‖b_vec‖ ^ 2 := lt_of_not_ge hB0
         rw [lambdaQP_of_pos hB_pos, max_eq_right (div_nonneg (neg_nonneg.mpr ha_neg.le) hB_pos.le)]
 
-/-- Smooth half-Sontag multiplier `λ(a, b)` with parameter `σ > 0` (`eq:lambda_smooth`). -/
+/-- Smooth half-Sontag multiplier `λ(a, b)` with parameter `σ > 0` (`Eq. (9)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaSmooth (σ a b : ℝ) : ℝ :=
   if b = 0 then 0 else (-a + Real.sqrt (a ^ 2 + σ * b ^ 2)) / (2 * b)
 
@@ -422,7 +433,7 @@ theorem lambdaSmooth_eq_div_of_pos {σ a b : ℝ} (hσ : 0 ≤ σ) (ha : 0 < a) 
     nlinarith [hsq]
 
 /-- Smoothness (`C^∞`) of `(a, b) ↦ lambdaSmooth σ a b` on the open domain
-`{(a, b) | 0 < a ∨ 0 < b}` for `σ > 0` (`eq:lambda_smooth`). -/
+`{(a, b) | 0 < a ∨ 0 < b}` for `σ > 0` (`Eq. (9)`). -/
 theorem contDiffOn_lambdaSmooth {σ : ℝ} (hσ : 0 < σ) :
     ContDiffOn ℝ ⊤ (fun p : ℝ × ℝ ↦ lambdaSmooth σ p.1 p.2)
       {p : ℝ × ℝ | 0 < p.1 ∨ 0 < p.2} := by
@@ -469,7 +480,7 @@ theorem contDiffOn_lambdaSmooth {σ : ℝ} (hσ : 0 < σ) :
     exact ((hG.contDiffAt (hopen2.mem_nhds hp2)).congr_of_eventuallyEq heq).contDiffWithinAt
 
 /-- Pointwise limit of the half-Sontag multiplier `lambdaSmooth σ a b` as `σ → 0⁺` recovers
-`lambdaQP a b` (`eq:lambda_smooth` → `eq:lambda_QP`). -/
+`lambdaQP a b` (`Eq. (9)` → `Eq. (8)`). -/
 theorem tendsto_lambdaSmooth_zero {a b : ℝ} (hb : 0 ≤ b) :
     Tendsto (fun σ : ℝ ↦ lambdaSmooth σ a b) (𝓝[>] 0) (𝓝 (lambdaQP a b)) := by
   rcases eq_or_lt_of_le hb with rfl | hb_pos
@@ -490,7 +501,8 @@ theorem tendsto_lambdaSmooth_zero {a b : ℝ} (hb : 0 ≤ b) :
         ring
     exact h0 ▸ (hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
 
-/-- Smooth half-Sontag safety-filter controller (`eq:safetyfilter` + `eq:lambda_smooth`). -/
+/-- Smooth half-Sontag safety-filter controller (`Eq. (7)` + `Eq. (9)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def smoothSafetyFilter {m : ℕ} (f : E → E)
     (g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E) (h : E → ℝ) (Γ : Fin m → ℝ) (α : ℝ → ℝ)
     (σ : ℝ) (k_d : E → EuclideanSpace ℝ (Fin m)) (x : E) : EuclideanSpace ℝ (Fin m) :=
@@ -544,6 +556,390 @@ theorem smoothSafetyFilter_strict {m : ℕ} (f : E → E)
       have : 0 < σ * B ^ 2 := mul_pos hσ (sq_pos_of_pos hB_pos)
       linarith
     linarith [neg_abs_le a]
+
+/-- Local Lipschitz continuity of the QP multiplier `(a, b) ↦ lambdaQP a b` on the open domain
+`{(a, b) | 0 < a ∨ 0 < b}` (`Eq. (8)`). -/
+theorem locallyLipschitzOn_lambdaQP :
+    LocallyLipschitzOn {p : ℝ × ℝ | 0 < p.1 ∨ 0 < p.2} (fun p : ℝ × ℝ ↦ lambdaQP p.1 p.2) := by
+  intro p hp
+  have hopen1 : IsOpen {q : ℝ × ℝ | 0 < q.1} := isOpen_lt continuous_const continuous_fst
+  have hopen2 : IsOpen {q : ℝ × ℝ | 0 < q.2} := isOpen_lt continuous_const continuous_snd
+  rcases hp with hp1 | hp2
+  · have hzero : ∀ q ∈ {q : ℝ × ℝ | 0 < q.1}, lambdaQP q.1 q.2 = 0 := by
+      intro q hq
+      rcases le_or_gt q.2 0 with hq2 | hq2
+      · exact lambdaQP_of_nonpos hq2
+      · rw [lambdaQP_of_pos hq2, max_eq_left]
+        exact div_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hq.le) hq2.le
+    refine ⟨0, {q : ℝ × ℝ | 0 < q.1}, nhdsWithin_le_nhds (hopen1.mem_nhds hp1), ?_⟩
+    refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
+    simp [hzero x hx, hzero y hy]
+  · have hG : ContDiffOn ℝ 1 (fun q : ℝ × ℝ ↦ -q.1 / q.2) {q : ℝ × ℝ | 0 < q.2} :=
+      (contDiff_fst.neg.contDiffOn).div contDiff_snd.contDiffOn fun q (hq : 0 < q.2) ↦
+        ne_of_gt hq
+    obtain ⟨K, t, ht, hlip⟩ := (hG.contDiffAt (hopen2.mem_nhds hp2)).exists_lipschitzOnWith
+    refine ⟨K, {q : ℝ × ℝ | 0 < q.2} ∩ t,
+      nhdsWithin_le_nhds (inter_mem (hopen2.mem_nhds hp2) ht), ?_⟩
+    refine LipschitzOnWith.of_dist_le_mul fun x hx y hy ↦ ?_
+    rw [Real.dist_eq, lambdaQP_of_pos hx.1, lambdaQP_of_pos hy.1]
+    have hmax : |max (0 : ℝ) (-x.1 / x.2) - max 0 (-y.1 / y.2)| ≤
+        |-x.1 / x.2 - (-y.1 / y.2)| := by
+      rcases le_total 0 (-x.1 / x.2) with hx0 | hx0 <;>
+        rcases le_total 0 (-y.1 / y.2) with hy0 | hy0
+      · rw [max_eq_right hx0, max_eq_right hy0]
+      · rw [max_eq_right hx0, max_eq_left hy0, sub_zero, abs_of_nonneg hx0]
+        exact le_trans (by linarith) (le_abs_self _)
+      · rw [max_eq_left hx0, max_eq_right hy0, zero_sub, abs_neg, abs_of_nonneg hy0]
+        exact le_trans (by linarith) (neg_le_abs _)
+      · rw [max_eq_left hx0, max_eq_left hy0, sub_self, abs_zero]
+        exact abs_nonneg _
+    have hdist : |-x.1 / x.2 - (-y.1 / y.2)| ≤ (K : ℝ) * dist x y := by
+      simpa only [Real.dist_eq] using hlip.dist_le_mul x hx.2 y hy.2
+    exact hmax.trans hdist
+
+omit [NormedSpace ℝ E] in
+private lemma locallyLipschitzOn_const_loc {F : Type*} [PseudoEMetricSpace F]
+    {s : Set E} (c : F) :
+    LocallyLipschitzOn s (fun _ : E ↦ c) :=
+  fun _ _ ↦ ⟨0, s, self_mem_nhdsWithin, fun _ _ _ _ ↦ by simp⟩
+
+omit [NormedSpace ℝ E] in
+private lemma locallyLipschitzOn_add_loc {F : Type*} [NormedAddCommGroup F]
+    {s : Set E} (hs : IsOpen s) {u v : E → F}
+    (hu : LocallyLipschitzOn s u) (hv : LocallyLipschitzOn s v) :
+    LocallyLipschitzOn s (fun x ↦ u x + v x) := by
+  intro x hx
+  obtain ⟨Ku, su, hsu, hlipu⟩ := hu hx
+  obtain ⟨Kv, sv, hsv, hlipv⟩ := hv hx
+  rw [hs.nhdsWithin_eq hx] at hsu hsv
+  refine ⟨Ku + Kv, su ∩ sv, nhdsWithin_le_nhds (inter_mem hsu hsv),
+    LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ ?_⟩
+  have huyz : ‖u y - u z‖ ≤ (Ku : ℝ) * dist y z := by
+    simpa only [dist_eq_norm] using (hlipu.mono inter_subset_left).dist_le_mul y hy z hz
+  have hvyz : ‖v y - v z‖ ≤ (Kv : ℝ) * dist y z := by
+    simpa only [dist_eq_norm] using (hlipv.mono inter_subset_right).dist_le_mul y hy z hz
+  rw [dist_eq_norm, show (u y + v y) - (u z + v z) = (u y - u z) + (v y - v z) by abel]
+  calc ‖(u y - u z) + (v y - v z)‖
+      ≤ ‖u y - u z‖ + ‖v y - v z‖ := norm_add_le _ _
+    _ ≤ (Ku : ℝ) * dist y z + (Kv : ℝ) * dist y z := add_le_add huyz hvyz
+    _ = ((Ku + Kv : ℝ≥0) : ℝ) * dist y z := by simp [add_mul]
+
+omit [NormedSpace ℝ E] in
+private lemma locallyLipschitzOn_smul_loc {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {s : Set E} (hs : IsOpen s) {c : E → ℝ} {v : E → F}
+    (hc : LocallyLipschitzOn s c) (hv : LocallyLipschitzOn s v) :
+    LocallyLipschitzOn s (fun x ↦ c x • v x) := by
+  intro x hx
+  obtain ⟨Kc, sc, hsc, hlipc⟩ := hc hx
+  obtain ⟨Kv, sv, hsv, hlipv⟩ := hv hx
+  rw [hs.nhdsWithin_eq hx] at hsc hsv
+  obtain ⟨r, hr, hr_sub⟩ := Metric.nhds_basis_closedBall.mem_iff.mp (inter_mem hsc hsv)
+  let Mc : ℝ := |c x| + (Kc : ℝ) * r
+  let Mv : ℝ := ‖v x‖ + (Kv : ℝ) * r
+  let K : ℝ≥0 := ⟨Mc * (Kv : ℝ) + (Kc : ℝ) * Mv, by positivity⟩
+  have hK : (K : ℝ) = Mc * (Kv : ℝ) + (Kc : ℝ) * Mv := rfl
+  refine ⟨K, closedBall x r, nhdsWithin_le_nhds (closedBall_mem_nhds x hr),
+    LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ ?_⟩
+  have hx_mem : x ∈ closedBall x r := mem_closedBall_self hr.le
+  have hcyz : |c y - c z| ≤ (Kc : ℝ) * dist y z := by
+    simpa only [Real.dist_eq] using
+      (hlipc.mono (hr_sub.trans inter_subset_left)).dist_le_mul y hy z hz
+  have hvyz : ‖v y - v z‖ ≤ (Kv : ℝ) * dist y z := by
+    simpa only [dist_eq_norm] using
+      (hlipv.mono (hr_sub.trans inter_subset_right)).dist_le_mul y hy z hz
+  have hcy_bd : |c y| ≤ Mc := by
+    have hcyx : |c y - c x| ≤ (Kc : ℝ) * ‖y - x‖ := by
+      have htmp : dist (c y) (c x) ≤ (Kc : ℝ) * dist y x :=
+        (hlipc.mono (hr_sub.trans inter_subset_left)).dist_le_mul y hy x hx_mem
+      rwa [Real.dist_eq, dist_eq_norm] at htmp
+    have hyx : ‖y - x‖ ≤ r := mem_closedBall_iff_norm.mp hy
+    linarith [abs_sub_abs_le_abs_sub (c y) (c x), mul_le_mul_of_nonneg_left hyx Kc.coe_nonneg]
+  have hvz_bd : ‖v z‖ ≤ Mv := by
+    have hvzx : ‖v z - v x‖ ≤ (Kv : ℝ) * ‖z - x‖ := by
+      simpa only [dist_eq_norm] using
+        (hlipv.mono (hr_sub.trans inter_subset_right)).dist_le_mul z hz x hx_mem
+    have hzx : ‖z - x‖ ≤ r := mem_closedBall_iff_norm.mp hz
+    linarith [norm_le_norm_sub_add (v z) (v x), mul_le_mul_of_nonneg_left hzx Kv.coe_nonneg]
+  rw [dist_eq_norm, show c y • v y - c z • v z = c y • (v y - v z) + (c y - c z) • v z by
+    simp [smul_sub, sub_smul]]
+  calc ‖c y • (v y - v z) + (c y - c z) • v z‖
+      ≤ ‖c y • (v y - v z)‖ + ‖(c y - c z) • v z‖ := norm_add_le _ _
+    _ = |c y| * ‖v y - v z‖ + |c y - c z| * ‖v z‖ := by
+        simp [norm_smul, Real.norm_eq_abs]
+    _ ≤ Mc * ((Kv : ℝ) * dist y z) + ((Kc : ℝ) * dist y z) * Mv :=
+        add_le_add (mul_le_mul hcy_bd hvyz (norm_nonneg _) (by positivity))
+          (mul_le_mul hcyz hvz_bd (norm_nonneg _) (by positivity))
+    _ = (K : ℝ) * dist y z := by rw [hK]; ring
+
+omit [NormedSpace ℝ E] in
+private lemma locallyLipschitzOn_clm_comp_loc {U V W : Type*}
+    [NormedAddCommGroup U] [NormedSpace ℝ U] [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [NormedAddCommGroup W] [NormedSpace ℝ W]
+    {s : Set E} (hs : IsOpen s) {A : E → V →L[ℝ] W} {B : E → U →L[ℝ] V}
+    (hA : LocallyLipschitzOn s A) (hB : LocallyLipschitzOn s B) :
+    LocallyLipschitzOn s (fun x ↦ (A x).comp (B x)) := by
+  intro x hx
+  obtain ⟨Ka, sa, hsa, hlipa⟩ := hA hx
+  obtain ⟨Kb, sb, hsb, hlipb⟩ := hB hx
+  rw [hs.nhdsWithin_eq hx] at hsa hsb
+  obtain ⟨r, hr, hr_sub⟩ := Metric.nhds_basis_closedBall.mem_iff.mp (inter_mem hsa hsb)
+  let Ma : ℝ := ‖A x‖ + (Ka : ℝ) * r
+  let Mb : ℝ := ‖B x‖ + (Kb : ℝ) * r
+  let K : ℝ≥0 := ⟨Ma * (Kb : ℝ) + (Ka : ℝ) * Mb, by positivity⟩
+  have hK : (K : ℝ) = Ma * (Kb : ℝ) + (Ka : ℝ) * Mb := rfl
+  refine ⟨K, closedBall x r, nhdsWithin_le_nhds (closedBall_mem_nhds x hr),
+    LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ ?_⟩
+  have hx_mem : x ∈ closedBall x r := mem_closedBall_self hr.le
+  have hayz : ‖A y - A z‖ ≤ (Ka : ℝ) * dist y z := by
+    simpa only [dist_eq_norm] using
+      (hlipa.mono (hr_sub.trans inter_subset_left)).dist_le_mul y hy z hz
+  have hbyz : ‖B y - B z‖ ≤ (Kb : ℝ) * dist y z := by
+    simpa only [dist_eq_norm] using
+      (hlipb.mono (hr_sub.trans inter_subset_right)).dist_le_mul y hy z hz
+  have hay_bd : ‖A y‖ ≤ Ma := by
+    have hayx : ‖A y - A x‖ ≤ (Ka : ℝ) * ‖y - x‖ := by
+      simpa only [dist_eq_norm] using
+        (hlipa.mono (hr_sub.trans inter_subset_left)).dist_le_mul y hy x hx_mem
+    have hyx : ‖y - x‖ ≤ r := mem_closedBall_iff_norm.mp hy
+    linarith [norm_le_norm_sub_add (A y) (A x), mul_le_mul_of_nonneg_left hyx Ka.coe_nonneg]
+  have hbz_bd : ‖B z‖ ≤ Mb := by
+    have hbzx : ‖B z - B x‖ ≤ (Kb : ℝ) * ‖z - x‖ := by
+      simpa only [dist_eq_norm] using
+        (hlipb.mono (hr_sub.trans inter_subset_right)).dist_le_mul z hz x hx_mem
+    have hzx : ‖z - x‖ ≤ r := mem_closedBall_iff_norm.mp hz
+    linarith [norm_le_norm_sub_add (B z) (B x), mul_le_mul_of_nonneg_left hzx Kb.coe_nonneg]
+  rw [dist_eq_norm, show (A y).comp (B y) - (A z).comp (B z) =
+      (A y).comp (B y - B z) + (A y - A z).comp (B z) by ext u; simp [sub_apply]]
+  calc ‖(A y).comp (B y - B z) + (A y - A z).comp (B z)‖
+      ≤ ‖(A y).comp (B y - B z)‖ + ‖(A y - A z).comp (B z)‖ := norm_add_le _ _
+    _ ≤ ‖A y‖ * ‖B y - B z‖ + ‖A y - A z‖ * ‖B z‖ :=
+        add_le_add ((A y).opNorm_comp_le _) ((A y - A z).opNorm_comp_le _)
+    _ ≤ Ma * ((Kb : ℝ) * dist y z) + ((Ka : ℝ) * dist y z) * Mb :=
+        add_le_add (mul_le_mul hay_bd hbyz (norm_nonneg _) (by positivity))
+          (mul_le_mul hayz hbz_bd (norm_nonneg _) (by positivity))
+    _ = (K : ℝ) * dist y z := by rw [hK]; ring
+
+omit [NormedSpace ℝ E] in
+private lemma locallyLipschitzOn_clm_apply_loc {V W : Type*}
+    [NormedAddCommGroup V] [NormedSpace ℝ V] [NormedAddCommGroup W] [NormedSpace ℝ W]
+    {s : Set E} (hs : IsOpen s) {A : E → V →L[ℝ] W} {v : E → V}
+    (hA : LocallyLipschitzOn s A) (hv : LocallyLipschitzOn s v) :
+    LocallyLipschitzOn s (fun x ↦ A x (v x)) := by
+  intro x hx
+  obtain ⟨Ka, sa, hsa, hlipa⟩ := hA hx
+  obtain ⟨Kv, sv, hsv, hlipv⟩ := hv hx
+  rw [hs.nhdsWithin_eq hx] at hsa hsv
+  obtain ⟨r, hr, hr_sub⟩ := Metric.nhds_basis_closedBall.mem_iff.mp (inter_mem hsa hsv)
+  let Ma : ℝ := ‖A x‖ + (Ka : ℝ) * r
+  let Mv : ℝ := ‖v x‖ + (Kv : ℝ) * r
+  let K : ℝ≥0 := ⟨Ma * (Kv : ℝ) + (Ka : ℝ) * Mv, by positivity⟩
+  have hK : (K : ℝ) = Ma * (Kv : ℝ) + (Ka : ℝ) * Mv := rfl
+  refine ⟨K, closedBall x r, nhdsWithin_le_nhds (closedBall_mem_nhds x hr),
+    LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ ?_⟩
+  have hx_mem : x ∈ closedBall x r := mem_closedBall_self hr.le
+  have hayz : ‖A y - A z‖ ≤ (Ka : ℝ) * dist y z := by
+    simpa only [dist_eq_norm] using
+      (hlipa.mono (hr_sub.trans inter_subset_left)).dist_le_mul y hy z hz
+  have hvyz : ‖v y - v z‖ ≤ (Kv : ℝ) * dist y z := by
+    simpa only [dist_eq_norm] using
+      (hlipv.mono (hr_sub.trans inter_subset_right)).dist_le_mul y hy z hz
+  have hay_bd : ‖A y‖ ≤ Ma := by
+    have hayx : ‖A y - A x‖ ≤ (Ka : ℝ) * ‖y - x‖ := by
+      simpa only [dist_eq_norm] using
+        (hlipa.mono (hr_sub.trans inter_subset_left)).dist_le_mul y hy x hx_mem
+    have hyx : ‖y - x‖ ≤ r := mem_closedBall_iff_norm.mp hy
+    linarith [norm_le_norm_sub_add (A y) (A x), mul_le_mul_of_nonneg_left hyx Ka.coe_nonneg]
+  have hvz_bd : ‖v z‖ ≤ Mv := by
+    have hvzx : ‖v z - v x‖ ≤ (Kv : ℝ) * ‖z - x‖ := by
+      simpa only [dist_eq_norm] using
+        (hlipv.mono (hr_sub.trans inter_subset_right)).dist_le_mul z hz x hx_mem
+    have hzx : ‖z - x‖ ≤ r := mem_closedBall_iff_norm.mp hz
+    linarith [norm_le_norm_sub_add (v z) (v x), mul_le_mul_of_nonneg_left hzx Kv.coe_nonneg]
+  rw [dist_eq_norm, show A y (v y) - A z (v z) = A y (v y - v z) + (A y - A z) (v z) by
+    simp [map_sub, sub_apply]]
+  calc ‖A y (v y - v z) + (A y - A z) (v z)‖
+      ≤ ‖A y (v y - v z)‖ + ‖(A y - A z) (v z)‖ := norm_add_le _ _
+    _ ≤ ‖A y‖ * ‖v y - v z‖ + ‖A y - A z‖ * ‖v z‖ :=
+        add_le_add ((A y).le_opNorm _) ((A y - A z).le_opNorm _)
+    _ ≤ Ma * ((Kv : ℝ) * dist y z) + ((Ka : ℝ) * dist y z) * Mv :=
+        add_le_add (mul_le_mul hay_bd hvyz (norm_nonneg _) (by positivity))
+          (mul_le_mul hayz hvz_bd (norm_nonneg _) (by positivity))
+    _ = (K : ℝ) * dist y z := by rw [hK]; ring
+
+omit [NormedSpace ℝ E] in
+private lemma locallyLipschitzOn_comp_open_loc {F G : Type*}
+    [PseudoMetricSpace F] [PseudoMetricSpace G]
+    {s : Set E} {t : Set F} (hs : IsOpen s) (ht : IsOpen t)
+    {φ : E → F} {ψ : F → G} (hmap : MapsTo φ s t)
+    (hφ : LocallyLipschitzOn s φ) (hψ : LocallyLipschitzOn t ψ) :
+    LocallyLipschitzOn s (fun x ↦ ψ (φ x)) := by
+  intro x hx
+  obtain ⟨Kφ, s₁, hs₁, hlipφ⟩ := hφ hx
+  obtain ⟨Kψ, t₁, ht₁, hlipψ⟩ := hψ (hmap hx)
+  rw [hs.nhdsWithin_eq hx] at hs₁
+  rw [ht.nhdsWithin_eq (hmap hx)] at ht₁
+  have hcont : ContinuousAt φ x := (hlipφ.continuousOn.mono (by simp)).continuousAt hs₁
+  have hs₂ : φ ⁻¹' t₁ ∈ 𝓝 x := hcont.preimage_mem_nhds ht₁
+  refine ⟨Kψ * Kφ, s₁ ∩ φ ⁻¹' t₁, nhdsWithin_le_nhds (inter_mem hs₁ hs₂),
+    LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ ?_⟩
+  have h1 : dist (ψ (φ y)) (ψ (φ z)) ≤ (Kψ : ℝ) * dist (φ y) (φ z) :=
+    hlipψ.dist_le_mul (φ y) hy.2 (φ z) hz.2
+  have h2 : dist (φ y) (φ z) ≤ (Kφ : ℝ) * dist y z :=
+    hlipφ.dist_le_mul y hy.1 z hz.1
+  calc dist (ψ (φ y)) (ψ (φ z))
+      ≤ (Kψ : ℝ) * ((Kφ : ℝ) * dist y z) := h1.trans (mul_le_mul_of_nonneg_left h2 Kψ.coe_nonneg)
+    _ = ((Kψ * Kφ : ℝ≥0) : ℝ) * dist y z := by simp [mul_assoc]
+
+/-- Local Lipschitz continuity of `qpSafetyFilter f g h Γ α k_d` on an open set `E_dom` under
+local Lipschitz regularity of `f, g, h, fderiv ℝ h, k_d, α` and the pointwise CBF implication
+(`Eq. (8)`). -/
+theorem locallyLipschitzOn_qpSafetyFilter {m : ℕ} {f : E → E}
+    {g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E} {h : E → ℝ} {Γ : Fin m → ℝ}
+    {α : ℝ → ℝ} {k_d : E → EuclideanSpace ℝ (Fin m)} {E_dom : Set E}
+    (hE : IsOpen E_dom) (hΓ : ∀ i, 0 < Γ i)
+    (hf : LocallyLipschitzOn E_dom f) (hg : LocallyLipschitzOn E_dom g)
+    (hh : LocallyLipschitzOn E_dom h) (hdh : LocallyLipschitzOn E_dom (fderiv ℝ h))
+    (hkd : LocallyLipschitzOn E_dom k_d) (hα : LocallyLipschitzOn Set.univ α)
+    (hcbf_pt : ∀ x ∈ E_dom, (fderiv ℝ h x).comp (g x) = 0 →
+      -α (h x) < Dynamics.lieDeriv f h x) :
+    LocallyLipschitzOn E_dom (qpSafetyFilter f g h Γ α k_d) := by
+  have hcomp : LocallyLipschitzOn E_dom (fun x ↦ (fderiv ℝ h x).comp (g x)) :=
+    locallyLipschitzOn_clm_comp_loc hE hdh hg
+  have hcoord : ∀ i : Fin m,
+      LocallyLipschitzOn E_dom
+        (fun x ↦ (Γ i)⁻¹ * (fderiv ℝ h x).comp (g x) (EuclideanSpace.single i 1)) := by
+    intro i
+    have heval : LocallyLipschitzOn E_dom
+        (fun x ↦ (fderiv ℝ h x).comp (g x) (EuclideanSpace.single i 1)) :=
+      locallyLipschitzOn_clm_apply_loc hE hcomp (locallyLipschitzOn_const_loc _)
+    simpa only [smul_eq_mul] using
+      locallyLipschitzOn_smul_loc hE (locallyLipschitzOn_const_loc (Γ i)⁻¹) heval
+  have hb : LocallyLipschitzOn E_dom (fun x ↦ cbfGradientVec g h Γ x) := by
+    intro x hx
+    choose Kc sc hsc hlipc using fun i ↦ hcoord i hx
+    have hsc_nhds : ∀ i, sc i ∈ 𝓝 x := fun i ↦ (hE.nhdsWithin_eq hx) ▸ hsc i
+    let S : Set E := ⋂ i : Fin m, sc i
+    have hS_nhds : S ∈ 𝓝 x := Filter.iInter_mem.mpr hsc_nhds
+    let K : ℝ≥0 := ∑ i : Fin m, Kc i
+    refine ⟨K, S, nhdsWithin_le_nhds hS_nhds, LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ ?_⟩
+    have hnorm_le : ∀ w : EuclideanSpace ℝ (Fin m), ‖w‖ ≤ ∑ i : Fin m, |w i| := by
+      intro w
+      rw [EuclideanSpace.norm_eq]
+      refine Real.sqrt_le_iff.mpr ⟨Finset.sum_nonneg fun _ _ ↦ abs_nonneg _, ?_⟩
+      simp only [Real.norm_eq_abs, sq_abs]
+      have hsq_le : ∀ s : Finset (Fin m),
+          ∑ i ∈ s, w i ^ 2 ≤ (∑ i ∈ s, |w i|) ^ 2 := by
+        intro s
+        induction s using Finset.induction_on with
+        | empty => simp
+        | @insert i s hi ih =>
+          rw [Finset.sum_insert hi, Finset.sum_insert hi, add_sq]
+          have h2 : 0 ≤ 2 * |w i| * ∑ j ∈ s, |w j| :=
+            mul_nonneg (mul_nonneg (by positivity) (abs_nonneg _))
+              (Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
+          rw [sq_abs]
+          linarith
+      exact hsq_le Finset.univ
+    rw [dist_eq_norm]
+    calc ‖cbfGradientVec g h Γ y - cbfGradientVec g h Γ z‖
+        ≤ ∑ i : Fin m, |(cbfGradientVec g h Γ y - cbfGradientVec g h Γ z) i| := hnorm_le _
+      _ = ∑ i : Fin m, dist (cbfGradientVec g h Γ y i) (cbfGradientVec g h Γ z i) := by
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [PiLp.sub_apply, Real.dist_eq]
+      _ ≤ ∑ i : Fin m, (Kc i : ℝ) * dist y z := by
+          refine Finset.sum_le_sum fun i _ ↦ ?_
+          have hyi : y ∈ sc i := mem_iInter.mp hy i
+          have hzi : z ∈ sc i := mem_iInter.mp hz i
+          simpa only [cbfGradientVec_apply] using (hlipc i).dist_le_mul y hyi z hzi
+      _ = (K : ℝ) * dist y z := by
+          rw [← Finset.sum_mul]
+          simp [K]
+  have hB : LocallyLipschitzOn E_dom (fun x ↦ weightedNormSq Γ (cbfGradientVec g h Γ x)) := by
+    have heq : (fun x ↦ weightedNormSq Γ (cbfGradientVec g h Γ x)) =
+        fun x ↦ ∑ i : Fin m,
+          (Γ i * cbfGradientVec g h Γ x i) * cbfGradientVec g h Γ x i := by
+      funext x
+      simp only [weightedNormSq_def, sq, mul_assoc]
+    rw [heq]
+    suffices ∀ s : Finset (Fin m), LocallyLipschitzOn E_dom
+        (fun x ↦ ∑ i ∈ s, (Γ i * cbfGradientVec g h Γ x i) * cbfGradientVec g h Γ x i) from
+      this Finset.univ
+    intro s
+    induction s using Finset.induction_on with
+    | empty => simpa using locallyLipschitzOn_const_loc (0 : ℝ)
+    | @insert i s hi ih =>
+      have hterm : LocallyLipschitzOn E_dom
+          (fun x ↦ (Γ i * cbfGradientVec g h Γ x i) * cbfGradientVec g h Γ x i) := by
+        have hci : LocallyLipschitzOn E_dom (fun x ↦ cbfGradientVec g h Γ x i) := hcoord i
+        have hgi : LocallyLipschitzOn E_dom (fun x ↦ Γ i * cbfGradientVec g h Γ x i) :=
+          locallyLipschitzOn_smul_loc hE (locallyLipschitzOn_const_loc (Γ i)) hci
+        exact locallyLipschitzOn_smul_loc hE hgi hci
+      have hsum : (fun x ↦ ∑ j ∈ insert i s,
+            (Γ j * cbfGradientVec g h Γ x j) * cbfGradientVec g h Γ x j) =
+          fun x ↦ (Γ i * cbfGradientVec g h Γ x i) * cbfGradientVec g h Γ x i +
+            ∑ j ∈ s, (Γ j * cbfGradientVec g h Γ x j) * cbfGradientVec g h Γ x j := by
+        funext x
+        exact Finset.sum_insert hi
+      rw [hsum]
+      exact locallyLipschitzOn_add_loc hE hterm ih
+  have hcl : LocallyLipschitzOn E_dom (closedLoopField f g k_d) :=
+    locallyLipschitzOn_closedLoopField hE hf hg hkd
+  have hdot : LocallyLipschitzOn E_dom (fun x ↦ dotH f g h x (k_d x)) := by
+    have heq : (fun x ↦ dotH f g h x (k_d x)) = fun x ↦ fderiv ℝ h x (closedLoopField f g k_d x) :=
+      funext fun x ↦ by
+        simp only [dotH_def, Dynamics.lieDeriv_def, ContinuousLinearMap.comp_apply,
+          closedLoopField_apply, map_add]
+    rw [heq]
+    exact locallyLipschitzOn_clm_apply_loc hE hdh hcl
+  have hαh : LocallyLipschitzOn E_dom (fun x ↦ α (h x)) :=
+    locallyLipschitzOn_comp_open_loc hE isOpen_univ (mapsTo_univ _ _) hh hα
+  have ha : LocallyLipschitzOn E_dom (fun x ↦ dotH f g h x (k_d x) + α (h x)) :=
+    locallyLipschitzOn_add_loc hE hdot hαh
+  have hpair : LocallyLipschitzOn E_dom
+      (fun x ↦ (dotH f g h x (k_d x) + α (h x), weightedNormSq Γ (cbfGradientVec g h Γ x))) := by
+    intro x hx
+    obtain ⟨Ka, sa, hsa, hlipa⟩ := ha hx
+    obtain ⟨KB, sB, hsB, hlipB⟩ := hB hx
+    rw [hE.nhdsWithin_eq hx] at hsa hsB
+    refine ⟨max Ka KB, sa ∩ sB, nhdsWithin_le_nhds (inter_mem hsa hsB),
+      LipschitzOnWith.of_dist_le_mul fun y hy z hz ↦ ?_⟩
+    have ha_le : dist (dotH f g h y (k_d y) + α (h y)) (dotH f g h z (k_d z) + α (h z)) ≤
+        (max Ka KB : ℝ) * dist y z :=
+      (hlipa.dist_le_mul y hy.1 z hz.1).trans
+        (mul_le_mul_of_nonneg_right (by exact_mod_cast le_max_left Ka KB) dist_nonneg)
+    have hB_le : dist (weightedNormSq Γ (cbfGradientVec g h Γ y))
+          (weightedNormSq Γ (cbfGradientVec g h Γ z)) ≤
+        (max Ka KB : ℝ) * dist y z :=
+      (hlipB.dist_le_mul y hy.2 z hz.2).trans
+        (mul_le_mul_of_nonneg_right (by exact_mod_cast le_max_right Ka KB) dist_nonneg)
+    rw [Prod.dist_eq]
+    exact max_le ha_le hB_le
+  have hopen_dom : IsOpen {p : ℝ × ℝ | 0 < p.1 ∨ 0 < p.2} :=
+    (isOpen_lt continuous_const continuous_fst).union (isOpen_lt continuous_const continuous_snd)
+  have hmaps : MapsTo
+      (fun x ↦ (dotH f g h x (k_d x) + α (h x), weightedNormSq Γ (cbfGradientVec g h Γ x)))
+      E_dom {p : ℝ × ℝ | 0 < p.1 ∨ 0 < p.2} := by
+    intro x hx
+    by_cases hcomp0 : (fderiv ℝ h x).comp (g x) = 0
+    · refine Or.inl ?_
+      have h1 := hcbf_pt x hx hcomp0
+      simpa [dotH_def, hcomp0] using (by linarith : 0 < Dynamics.lieDeriv f h x + α (h x))
+    · refine Or.inr ?_
+      have hb_ne : cbfGradientVec g h Γ x ≠ 0 :=
+        mt (cbfGradientVec_eq_zero_iff hΓ x).mp hcomp0
+      have hB_ne : weightedNormSq Γ (cbfGradientVec g h Γ x) ≠ 0 :=
+        mt (weightedNormSq_eq_zero_iff hΓ).mp hb_ne
+      exact lt_of_le_of_ne (weightedNormSq_nonneg hΓ _) hB_ne.symm
+  have hlam : LocallyLipschitzOn E_dom
+      (fun x ↦ lambdaQP (dotH f g h x (k_d x) + α (h x))
+        (weightedNormSq Γ (cbfGradientVec g h Γ x))) :=
+    locallyLipschitzOn_comp_open_loc (F := ℝ × ℝ) (G := ℝ)
+      hE hopen_dom hmaps hpair locallyLipschitzOn_lambdaQP
+  have hres := locallyLipschitzOn_add_loc hE hkd (locallyLipschitzOn_smul_loc hE hlam hb)
+  intro x hx
+  obtain ⟨K, t, ht, hlip⟩ := hres hx
+  refine ⟨K, t, ht, fun y hy z hz ↦ ?_⟩
+  simpa only [qpSafetyFilter_def] using hlip hy hz
 
 end SafetyFilters
 

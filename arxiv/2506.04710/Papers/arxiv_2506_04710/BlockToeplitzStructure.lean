@@ -39,10 +39,10 @@ lossless reconstruction formalized in `Papers.«arxiv-2506.04710».SparseReconst
    exact block identities `blockAInner_eq_submatrixA1_of_le` and
    `blockAInner_eq_transpose_submatrixA1_of_lt`.
 3. **Block Toeplitz structure of $B$**: `blockB1`, `blockB2`, `isBlockToeplitz_blockB1`,
-   `isBlockToeplitz_blockB2`, repaired strip generator `submatrixB12_0` with identities
+   `isBlockToeplitz_blockB2`, repaired strip generator `submatrixB12Zero` with identities
    `blockB1_eq_submatrixB12_0` and `blockB2_eq_submatrixB12_0`, horizontal panels `blockB3Panel`
    and `blockB4Panel` with `isBlockToeplitz_blockB3Panel` and `isBlockToeplitz_blockB4Panel`,
-   repaired panel generator `submatrixB34_0` with `blockB3Panel_eq_submatrixB34_0` and
+   repaired panel generator `submatrixB34Zero` with `blockB3Panel_eq_submatrixB34_0` and
    `blockB4Panel_eq_submatrixB34_0`, and corner blocks `blockB5` through `blockB8`.
 4. **Block Toeplitz structure of $C$**: margin-group index family `MarginGroupIdx`, blocks
    `blockC` (`C_{ij}` for `i, j : Fin 5`), block Toeplitz theorems `isBlockToeplitz_C11`,
@@ -60,11 +60,11 @@ lossless reconstruction formalized in `Papers.«arxiv-2506.04710».SparseReconst
   `NineComponentArrayMesh.submatrixA1`, `blockAInner_eq_submatrixA1_of_le`,
   `blockAInner_eq_transpose_submatrixA1_of_lt`.
 * `NineComponentArrayMesh.blockB1`, `NineComponentArrayMesh.blockB2`,
-  `isBlockToeplitz_blockB1`, `isBlockToeplitz_blockB2`, `NineComponentArrayMesh.submatrixB12_0`,
+  `isBlockToeplitz_blockB1`, `isBlockToeplitz_blockB2`, `NineComponentArrayMesh.submatrixB12Zero`,
   `blockB1_eq_submatrixB12_0`, `blockB2_eq_submatrixB12_0`,
   `NineComponentArrayMesh.blockB3Panel`, `NineComponentArrayMesh.blockB4Panel`,
   `isBlockToeplitz_blockB3Panel`, `isBlockToeplitz_blockB4Panel`,
-  `NineComponentArrayMesh.submatrixB34_0`, `blockB3Panel_eq_submatrixB34_0`,
+  `NineComponentArrayMesh.submatrixB34Zero`, `blockB3Panel_eq_submatrixB34_0`,
   `blockB4Panel_eq_submatrixB34_0`, `blockB3`, `blockB4`, `blockB5`, `blockB6`, `blockB7`,
   `blockB8`.
 * `MarginGroupIdx`, `NineComponentArrayMesh.blockC`, `isBlockToeplitz_C11`,
@@ -74,35 +74,34 @@ lossless reconstruction formalized in `Papers.«arxiv-2506.04710».SparseReconst
 
 ## Source correspondence
 
-* `main.tex` (`\label{sec:Toeplitz}`, Section II.C):
+* `main.tex` (`sec:Toeplitz`, Section II.C):
   * Lines 763–770: translation invariance of EFIE submatrices (`partSubmatrix_eq_of_gridDiff_eq`).
-  * Lines 826–848 (`\label{eq:submatrixAA}`): two-level block Toeplitz decomposition of $A$
+  * Lines 826–848 (`eq:submatrixAA`, Eq. (12)): two-level block Toeplitz decomposition of $A$
     (`blockA`, `blockAInner`, `isBlockToeplitz_blockA`, `isBlockToeplitz_blockAInner`,
     `submatrixA0`, `submatrixA1`, `blockAInner_eq_submatrixA1_of_le`,
     `blockAInner_eq_transpose_submatrixA1_of_lt`).
-  * Lines 883–949 (`\label{eq:submatrixBB}`, `\label{eq:submatrixB12}`,
-    `\label{eq:submatrixB34}`): block Toeplitz structure of $B_1, \dots, B_4$ and full
-    structure of $B_5, \dots, B_8$.
-  * Lines 977–1036 (`\label{eq:submatrixCC}`, `\label{eq:submatrixC123}`,
-    `\label{eq:submatrixC456}`): block Toeplitz structure of $C_{11}, C_{21}, C_{22}, C_{33},
-    C_{43}, C_{44}$ and transpose symmetry $C_{ij} = C_{ji}^T$.
+  * Lines 883–949 (`eq:submatrixBB`, `eq:submatrixB12`, `eq:submatrixB34`, Eqs. (13)–(15)):
+    block Toeplitz structure of $B_1, \dots, B_4$ and full structure of $B_5, \dots, B_8$.
+  * Lines 977–1036 (`eq:submatrixCC`, `eq:submatrixC123`, `eq:submatrixC456`, Eqs. (16)–(18)):
+    block Toeplitz structure of $C_{11}, C_{21}, C_{22}, C_{33}, C_{43}, C_{44}$ and transpose
+    symmetry $C_{ij} = C_{ji}^T$.
 
 ## Formalization notes
 
-* In `main.tex` (arXiv:2506.04710v1), Section II.C, eq.
-  `\label{eq:submatrixB12}` (line 914), the $1 \times N_x$ block-row generator $B_j^{[0]}(i)$ is
+* In `main.tex` (`arXiv:2506.04710v1`, Section II.C), eq.
+  `eq:submatrixB12` (Eq. (14), line 914), the $1 \times N_x$ block-row generator $B_j^{[0]}(i)$ is
   printed as $[Z_{p,q} \ \cdots \ Z_{p, q + N_x}]$ ($N_x + 1$ submatrices instead of $N_x$).
-  The valid $N_x$-block range is $[Z_{p,q} \ \cdots \ Z_{p, q + N_x - 1}]$ (`submatrixB12_0`).
-* In `main.tex` (arXiv:2506.04710v1), Section II.C, eq.
-  `\label{eq:submatrixB34}` (lines 937 and 939), the main diagonal of $B_j^{[1]}(i)$ is printed
+  The valid $N_x$-block range is $[Z_{p,q} \ \cdots \ Z_{p, q + N_x - 1}]$ (`submatrixB12Zero`).
+* In `main.tex` (`arXiv:2506.04710v1`, Section II.C), eq.
+  `eq:submatrixB34` (Eq. (15), lines 937 and 939), the main diagonal of $B_j^{[1]}(i)$ is printed
   with subscript $k = 1$ ($B_1^{[0]}(i, j)$) instead of $k = 0$ ($B_0^{[0]}(i, j)$,
-  `submatrixB34_0`).
+  `submatrixB34Zero`).
 -/
 
 open MeasureTheory
 open scoped Matrix
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_04710
 
@@ -128,6 +127,7 @@ structure NineComponentArrayMesh where
 namespace NineComponentArrayMesh
 
 /-- Translated RWG basis element for local edge `a` of structured array part `p`. -/
+@[expose]
 noncomputable def partRWG (arr : NineComponentArrayMesh) {Nx Ny : ℕ}
     (p : ArrayPartBlock Nx Ny) (a : Fin (arr.numEdges (partComp p))) : RWGElement :=
   translateRWG (partOffset arr.dx arr.dy p) (arr.compEdges (partComp p) a)
@@ -144,9 +144,10 @@ theorem partRWG_support (arr : NineComponentArrayMesh) {Nx Ny : ℕ}
     (p : ArrayPartBlock Nx Ny) (a : Fin (arr.numEdges (partComp p))) :
     (arr.partRWG p a).support =
       (fun x ↦ partOffset arr.dx arr.dy p + x) '' (arr.compEdges (partComp p) a).support := by
-  rw [partRWG_def, translateRWG_support]
+  rw [arr.partRWG_def, translateRWG_support]
 
 /-- Assembled MoM impedance submatrix block $Z_{pq}$ between structured array parts `p` and `q`. -/
+@[expose]
 noncomputable def partSubmatrix (arr : NineComponentArrayMesh) (k η : ℝ) {Nx Ny : ℕ}
     (p q : ArrayPartBlock Nx Ny) :
     Matrix (Fin (arr.numEdges (partComp p))) (Fin (arr.numEdges (partComp q))) ℂ :=
@@ -260,44 +261,41 @@ abbrev EFIEPairIntegrable (k η : ℝ) (e₁ e₂ : RWGElement) : Prop :=
   IntegrableOn (Function.uncurry (efieKernel k η e₁ e₂)) (e₁.support ×ˢ e₂.support)
     ((μHE[2].restrict e₁.support).prod (μHE[2].restrict e₂.support))
 
-/-- **Transpose Reciprocity of Part Submatrices**: whenever the EFIE kernel is integrable on
-the product supports of all basis-element pairs between `p` and `q`,
-`(arr.partSubmatrix k η q p)ᵀ = arr.partSubmatrix k η p q`. -/
+/-- Every pair of RWG elements satisfies `EFIEPairIntegrable k η e₁ e₂`. -/
+theorem efiePairIntegrable (k η : ℝ) (e₁ e₂ : RWGElement) :
+    EFIEPairIntegrable k η e₁ e₂ :=
+  integrableOn_efieKernel k η e₁ e₂
+
+/-- **Transpose Reciprocity of Part Submatrices**:
+`(arr.partSubmatrix k η q p)ᵀ = arr.partSubmatrix k η p q` unconditionally. -/
 theorem partSubmatrix_transpose (arr : NineComponentArrayMesh) (k η : ℝ) {Nx Ny : ℕ}
-    (p q : ArrayPartBlock Nx Ny)
-    (hInt : ∀ (a : Fin (arr.numEdges (partComp p))) (b : Fin (arr.numEdges (partComp q))),
-      EFIEPairIntegrable k η (arr.partRWG p a) (arr.partRWG q b)) :
+    (p q : ArrayPartBlock Nx Ny) :
     (arr.partSubmatrix k η q p)ᵀ = arr.partSubmatrix k η p q := by
   ext a b
   simp only [Matrix.transpose_apply, NineComponentArrayMesh.partSubmatrix_apply]
-  exact (efieImpedance_symm k η (arr.partRWG p a) (arr.partRWG q b) (hInt a b)).symm
+  exact (efieImpedance_symm k η (arr.partRWG p a) (arr.partRWG q b)).symm
 
 /-- **Transpose Reciprocity for Disjoint Parts**: if all RWG supports in part `p` are disjoint
 from all RWG supports in part `q`,
 then `(arr.partSubmatrix k η q p)ᵀ = arr.partSubmatrix k η p q`. -/
 theorem partSubmatrix_transpose_of_disjoint (arr : NineComponentArrayMesh) (k η : ℝ)
     {Nx Ny : ℕ} (p q : ArrayPartBlock Nx Ny)
-    (hdisj : ∀ (a : Fin (arr.numEdges (partComp p))) (b : Fin (arr.numEdges (partComp q))),
+    (_hdisj : ∀ (a : Fin (arr.numEdges (partComp p))) (b : Fin (arr.numEdges (partComp q))),
       Disjoint (arr.partRWG p a).support (arr.partRWG q b).support) :
     (arr.partSubmatrix k η q p)ᵀ = arr.partSubmatrix k η p q :=
-  partSubmatrix_transpose arr k η p q fun a b ↦
-    integrableOn_efieKernel_of_disjoint k η (arr.partRWG p a) (arr.partRWG q b) (hdisj a b)
+  partSubmatrix_transpose arr k η p q
 
 /-- Self-transpose reciprocity when distinct basis elements within part `p` have disjoint
 supports (diagonal scalar entries are symmetric identically). -/
 theorem partSubmatrix_transpose_self_of_disjoint (arr : NineComponentArrayMesh) (k η : ℝ)
     {Nx Ny : ℕ} (p : ArrayPartBlock Nx Ny)
-    (hdisj : ∀ a b : Fin (arr.numEdges (partComp p)),
+    (_hdisj : ∀ a b : Fin (arr.numEdges (partComp p)),
       a ≠ b → Disjoint (arr.partRWG p a).support (arr.partRWG p b).support) :
-    (arr.partSubmatrix k η p p)ᵀ = arr.partSubmatrix k η p p := by
-  ext a b
-  simp only [Matrix.transpose_apply, NineComponentArrayMesh.partSubmatrix_apply]
-  rcases eq_or_ne a b with rfl | hab
-  · rfl
-  · exact (efieImpedance_symm_of_disjoint k η (arr.partRWG p a) (arr.partRWG p b)
-      (hdisj a b hab)).symm
+    (arr.partSubmatrix k η p p)ᵀ = arr.partSubmatrix k η p p :=
+  partSubmatrix_transpose arr k η p p
 
 /-- Lookup of the structured array part corresponding to a 1-based part index `p ∈ [1, P_N]`. -/
+@[expose]
 def partOfIndex1 (Nx Ny p : ℕ) : ArrayPartBlock Nx Ny :=
   if h : 1 ≤ p ∧ p ≤ totalParts Nx Ny then
     (partIndexEquiv Nx Ny).symm ⟨p - 1, by omega⟩
@@ -322,6 +320,7 @@ theorem partOfIndex1_partIndex1 {Nx Ny : ℕ} (q : ArrayPartBlock Nx Ny) :
 
 /-- One-based part submatrix $Z_{pq}$ for `p, q : ℕ` (matching the 1-based indexing in
 Section II.C of the paper). -/
+@[expose]
 noncomputable def NineComponentArrayMesh.partSubmatrix1 (arr : NineComponentArrayMesh)
     (k η : ℝ) (Nx Ny p q : ℕ) :
     Matrix (Fin (arr.numEdges (partComp (partOfIndex1 Nx Ny p))))
@@ -337,6 +336,7 @@ theorem NineComponentArrayMesh.partSubmatrix1_def (arr : NineComponentArrayMesh)
 /-- Reindex `arr.partSubmatrix1 k η Nx Ny p1 q1` to target component sizes `c₁` and `c₂`
 given 1-based index equalities `p1 = partIndex1 bp`, `q1 = partIndex1 bq` and component
 equalities `partComp bp = c₁`, `partComp bq = c₂`. -/
+@[expose]
 noncomputable def reindexPartSubmatrix1 (arr : NineComponentArrayMesh) (k η : ℝ)
     {Nx Ny : ℕ} (p1 q1 : ℕ) (bp bq : ArrayPartBlock Nx Ny) {c₁ c₂ : Fin 9}
     (hp1 : p1 = partIndex1 bp) (hq1 : q1 = partIndex1 bq)
@@ -359,7 +359,7 @@ theorem reindexPartSubmatrix1_apply (arr : NineComponentArrayMesh) (k η : ℝ)
     reindexPartSubmatrix1 arr k η p1 q1 bp bq hp1 hq1 hcp hcq a b =
       arr.partSubmatrix k η bp bq a' b' := by
   simp only [reindexPartSubmatrix1, Matrix.reindex_apply, finCongr_symm]
-  apply partSubmatrix_apply_eq_of_gridDiff_eq
+  apply (partSubmatrix_apply_eq_of_gridDiff_eq arr)
   · rw [hp1, partOfIndex1_partIndex1]
   · rw [hq1, partOfIndex1_partIndex1]
   · rw [hp1, hq1, partOfIndex1_partIndex1, partOfIndex1_partIndex1]
@@ -382,6 +382,7 @@ namespace NineComponentArrayMesh
 
 /-- Center array-element interaction matrix $A = A^{[2]}$ of size $N_y \times N_y$ outer blocks
 and $N_x \times N_x$ inner blocks of component `comp5`. -/
+@[expose]
 noncomputable def blockA (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix (Fin Ny × (Fin Nx × Fin (arr.numEdges comp5)))
       (Fin Ny × (Fin Nx × Fin (arr.numEdges comp5))) ℂ :=
@@ -404,6 +405,7 @@ theorem blockA_apply (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ)
   rfl
 
 /-- Inner $(r_1, r_2)$ row-pair block of $A$ of size $N_x \times N_x$ blocks. -/
+@[expose]
 noncomputable def blockAInner (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ)
     (r₁ r₂ : Fin Ny) :
     Matrix (Fin Nx × Fin (arr.numEdges comp5)) (Fin Nx × Fin (arr.numEdges comp5)) ℂ :=
@@ -459,6 +461,7 @@ theorem isBlockToeplitz_blockAInner (arr : NineComponentArrayMesh) (k η : ℝ) 
 
 /-- Generator submatrix $A_j^{[0]}(i) = Z_{i N_x + 1 + (|j| + j)/2,\; 1 + (|j| - j)/2}$ for
 `i : ℕ` (`0 ≤ i < Ny`) and `j : ℤ` (`-(Nx : ℤ) < j < Nx`). -/
+@[expose]
 noncomputable def NineComponentArrayMesh.submatrixA0 (arr : NineComponentArrayMesh)
     (k η : ℝ) (Nx Ny i : ℕ) (j : ℤ) :
     Matrix (Fin (arr.numEdges comp5)) (Fin (arr.numEdges comp5)) ℂ :=
@@ -486,6 +489,7 @@ theorem NineComponentArrayMesh.submatrixA0_eq_partSubmatrix (arr : NineComponent
   · rfl
 
 /-- First-level Toeplitz block $A_i^{[1]}$ for row offset `i : ℕ`. -/
+@[expose]
 noncomputable def NineComponentArrayMesh.submatrixA1 (arr : NineComponentArrayMesh)
     (k η : ℝ) (Nx Ny i : ℕ) :
     Matrix (Fin Nx × Fin (arr.numEdges comp5)) (Fin Nx × Fin (arr.numEdges comp5)) ℂ :=
@@ -525,24 +529,21 @@ theorem blockAInner_eq_submatrixA1_of_le (arr : NineComponentArrayMesh) (k η : 
   · rfl
   · rfl
 
-/-- For `(r₁ : ℕ) < r₂`, the `(r₁, r₂)` inner block of $A$ equals $(A_{r_2 - r_1}^{[1]})^T$ under
-EFIE reciprocity. -/
+/-- For `(r₁ : ℕ) < r₂`, the `(r₁, r₂)` inner block of $A$ equals $(A_{r_2 - r_1}^{[1]})^T$
+unconditionally. -/
 theorem blockAInner_eq_transpose_submatrixA1_of_lt (arr : NineComponentArrayMesh) (k η : ℝ)
-    {Nx Ny : ℕ} {r₁ r₂ : Fin Ny} (hr : (r₁ : ℕ) < r₂)
-    (hInt : ∀ (c₁ c₂ : Fin Nx) (a b : Fin (arr.numEdges comp5)),
-      EFIEPairIntegrable k η
-        (arr.partRWG (ArrayPartBlock.elem r₁ c₁) a)
-        (arr.partRWG (ArrayPartBlock.elem r₂ c₂) b)) :
+    {Nx Ny : ℕ} {r₁ r₂ : Fin Ny} (hr : (r₁ : ℕ) < r₂) :
     arr.blockAInner k η Nx Ny r₁ r₂ = (arr.submatrixA1 k η Nx Ny ((r₂ : ℕ) - r₁))ᵀ := by
   ext ⟨c₁, a⟩ ⟨c₂, b⟩
   rw [← blockAInner_eq_submatrixA1_of_le arr k η hr.le, Matrix.transpose_apply,
     NineComponentArrayMesh.blockAInner_apply, NineComponentArrayMesh.blockAInner_apply]
   exact efieImpedance_symm k η (arr.partRWG (ArrayPartBlock.elem r₁ c₁) a)
-    (arr.partRWG (ArrayPartBlock.elem r₂ c₂) b) (hInt c₁ c₂ a b)
+    (arr.partRWG (ArrayPartBlock.elem r₂ c₂) b)
 
 /-! ### Section 3: Block Toeplitz Structure of Matrix $B$ -/
 
 /-- Component index selector for margin strips $B_1$ (`comp2`) and $B_2$ (`comp8`). -/
+@[expose]
 def b12Comp : Fin 2 → Fin 9
   | ⟨0, _⟩ => comp2
   | ⟨1, _⟩ => comp8
@@ -551,6 +552,7 @@ def b12Comp : Fin 2 → Fin 9
 @[simp] theorem b12Comp_one : b12Comp 1 = comp8 := rfl
 
 /-- Component index selector for margin strips $B_3$ (`comp6`) and $B_4$ (`comp4`). -/
+@[expose]
 def b34Comp : Fin 2 → Fin 9
   | ⟨0, _⟩ => comp6
   | ⟨1, _⟩ => comp4
@@ -561,6 +563,7 @@ def b34Comp : Fin 2 → Fin 9
 namespace NineComponentArrayMesh
 
 /-- Left-margin-to-element interaction block $B_1$ (component `comp2` vs `comp5`). -/
+@[expose]
 noncomputable def blockB1 (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix (Fin Ny × Fin (arr.numEdges comp2))
       (Fin Ny × (Fin Nx × Fin (arr.numEdges comp5))) ℂ :=
@@ -583,6 +586,7 @@ theorem blockB1_apply (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ)
   rfl
 
 /-- Right-margin-to-element interaction block $B_2$ (component `comp8` vs `comp5`). -/
+@[expose]
 noncomputable def blockB2 (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix (Fin Ny × Fin (arr.numEdges comp8))
       (Fin Ny × (Fin Nx × Fin (arr.numEdges comp5))) ℂ :=
@@ -631,6 +635,7 @@ theorem isBlockToeplitz_blockB2 (arr : NineComponentArrayMesh) (k η : ℝ) (Nx 
   omega
 
 /-- Structured part selector for $B_1$ (`i = 0`, left) and $B_2$ (`i = 1`, right). -/
+@[expose]
 def b12Part (Nx Ny : ℕ) (i : Fin 2) (r : Fin Ny) : ArrayPartBlock Nx Ny :=
   match i with
   | ⟨0, _⟩ => ArrayPartBlock.left r
@@ -670,7 +675,8 @@ private lemma partIndex1_b12Part {Nx Ny : ℕ} (i : Fin 2) (r : Fin Ny) :
 $B_j^{[0]}(i) = [Z_{p,q} \ \cdots \ Z_{p, q + N_x - 1}]$
 for $B_1$ (`i = 0`) and $B_2$ (`i = 1`), where
 $p = N_x N_y + i N_y + (|j| + j)/2 + 1$ and $q = [(|j| - j)/2] N_x + 1$. -/
-noncomputable def NineComponentArrayMesh.submatrixB12_0 (arr : NineComponentArrayMesh)
+@[expose]
+noncomputable def NineComponentArrayMesh.submatrixB12Zero (arr : NineComponentArrayMesh)
     (k η : ℝ) (Nx Ny : ℕ) (i : Fin 2) (j : ℤ) :
     Matrix (Fin (arr.numEdges (b12Comp i))) (Fin Nx × Fin (arr.numEdges comp5)) ℂ :=
   Matrix.of fun a ⟨c₂, b⟩ ↦
@@ -688,15 +694,15 @@ noncomputable def NineComponentArrayMesh.submatrixB12_0 (arr : NineComponentArra
 theorem NineComponentArrayMesh.submatrixB12_0_eq_partSubmatrix (arr : NineComponentArrayMesh)
     (k η : ℝ) {Nx Ny : ℕ} (i : Fin 2) {j : ℤ} (hj : j.natAbs < Ny)
     (a : Fin (arr.numEdges (b12Comp i))) (c₂ : Fin Nx) (b : Fin (arr.numEdges comp5)) :
-    arr.submatrixB12_0 k η Nx Ny i j a (c₂, b) =
+    arr.submatrixB12Zero k η Nx Ny i j a (c₂, b) =
       arr.partSubmatrix k η
         (b12Part Nx Ny i ⟨(j.natAbs + j).toNat / 2, (int_pos_neg_lt hj).1⟩)
         (ArrayPartBlock.elem ⟨(j.natAbs - j).toNat / 2, (int_pos_neg_lt hj).2⟩ c₂)
         ((finCongr (congrArg arr.numEdges (partComp_b12Part i _))).symm a) b := by
-  rw [NineComponentArrayMesh.submatrixB12_0, Matrix.of_apply]
+  rw [NineComponentArrayMesh.submatrixB12Zero, Matrix.of_apply]
   dsimp
   rw [dite_eq_left_of_eq_true (eq_true hj)]
-  apply reindexPartSubmatrix1_apply
+  apply (reindexPartSubmatrix1_apply arr)
   · simp
   · rfl
 
@@ -705,7 +711,7 @@ private lemma blockB12_eq (arr : NineComponentArrayMesh) (k η : ℝ) {Nx Ny : �
     (c₂ : Fin Nx) (b : Fin (arr.numEdges comp5)) :
     arr.partSubmatrix k η (b12Part Nx Ny i r₁) (ArrayPartBlock.elem r₂ c₂)
         ((finCongr (congrArg arr.numEdges (partComp_b12Part i r₁))).symm a) b =
-      arr.submatrixB12_0 k η Nx Ny i ((r₁ : ℤ) - (r₂ : ℤ)) a (c₂, b) := by
+      arr.submatrixB12Zero k η Nx Ny i ((r₁ : ℤ) - (r₂ : ℤ)) a (c₂, b) := by
   have hj : ((r₁ : ℤ) - (r₂ : ℤ)).natAbs < Ny := by
     have hr₁ := r₁.isLt; have hr₂ := r₂.isLt; omega
   rw [arr.submatrixB12_0_eq_partSubmatrix k η i hj a c₂ b]
@@ -720,25 +726,28 @@ private lemma blockB12_eq (arr : NineComponentArrayMesh) (k η : ℝ) {Nx Ny : �
   · fin_cases i <;> rfl
   · rfl
 
-/-- Entrywise characterization of $B_1$ via the repaired generator `submatrixB12_0 k η Nx Ny 0`. -/
+/-- Entrywise characterization of $B_1$ via the repaired generator `submatrixB12Zero k η Nx Ny 0`.
+-/
 theorem blockB1_eq_submatrixB12_0 (arr : NineComponentArrayMesh) (k η : ℝ) {Nx Ny : ℕ}
     (r₁ r₂ : Fin Ny) (a : Fin (arr.numEdges comp2))
     (c₂ : Fin Nx) (b : Fin (arr.numEdges comp5)) :
     arr.blockB1 k η Nx Ny (r₁, a) (r₂, (c₂, b)) =
-      arr.submatrixB12_0 k η Nx Ny 0 ((r₁ : ℤ) - (r₂ : ℤ)) a (c₂, b) :=
+      arr.submatrixB12Zero k η Nx Ny 0 ((r₁ : ℤ) - (r₂ : ℤ)) a (c₂, b) :=
   blockB12_eq arr k η 0 r₁ r₂ a c₂ b
 
-/-- Entrywise characterization of $B_2$ via the repaired generator `submatrixB12_0 k η Nx Ny 1`. -/
+/-- Entrywise characterization of $B_2$ via the repaired generator `submatrixB12Zero k η Nx Ny 1`.
+-/
 theorem blockB2_eq_submatrixB12_0 (arr : NineComponentArrayMesh) (k η : ℝ) {Nx Ny : ℕ}
     (r₁ r₂ : Fin Ny) (a : Fin (arr.numEdges comp8))
     (c₂ : Fin Nx) (b : Fin (arr.numEdges comp5)) :
     arr.blockB2 k η Nx Ny (r₁, a) (r₂, (c₂, b)) =
-      arr.submatrixB12_0 k η Nx Ny 1 ((r₁ : ℤ) - (r₂ : ℤ)) a (c₂, b) :=
+      arr.submatrixB12Zero k η Nx Ny 1 ((r₁ : ℤ) - (r₂ : ℤ)) a (c₂, b) :=
   blockB12_eq arr k η 1 r₁ r₂ a c₂ b
 
 namespace NineComponentArrayMesh
 
 /-- Horizontal panel $B_j^{[1]}(3)$ of $B_3$ (top margin `comp6` vs element row `j`). -/
+@[expose]
 noncomputable def blockB3Panel (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ)
     (j : Fin Ny) :
     Matrix (Fin Nx × Fin (arr.numEdges comp6)) (Fin Nx × Fin (arr.numEdges comp5)) ℂ :=
@@ -759,6 +768,7 @@ theorem blockB3Panel_apply (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : 
   rfl
 
 /-- Horizontal panel $B_j^{[1]}(4)$ of $B_4$ (bottom margin `comp4` vs element row `j`). -/
+@[expose]
 noncomputable def blockB4Panel (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ)
     (j : Fin Ny) :
     Matrix (Fin Nx × Fin (arr.numEdges comp4)) (Fin Nx × Fin (arr.numEdges comp5)) ℂ :=
@@ -809,6 +819,7 @@ theorem isBlockToeplitz_blockB4Panel (arr : NineComponentArrayMesh) (k η : ℝ)
   omega
 
 /-- Structured part selector for $B_3$ (`i = 0`, top) and $B_4$ (`i = 1`, bottom). -/
+@[expose]
 def b34Part (Nx Ny : ℕ) (i : Fin 2) (c : Fin Nx) : ArrayPartBlock Nx Ny :=
   match i with
   | ⟨0, _⟩ => ArrayPartBlock.top c
@@ -848,7 +859,8 @@ private lemma partIndex1_b34Part {Nx Ny : ℕ} (i : Fin 2) (c : Fin Nx) :
 panel `j : ℕ`, and column offset `m : ℤ`, where
 $p = N_x N_y + 2 N_y + i N_x + (|m| + m)/2 + 1$ and $q = j N_x + 1 + (|m| - m)/2$.
 Evaluating at `m = 0` gives the repaired diagonal $B_0^{[0]}(i, j)$. -/
-noncomputable def NineComponentArrayMesh.submatrixB34_0 (arr : NineComponentArrayMesh)
+@[expose]
+noncomputable def NineComponentArrayMesh.submatrixB34Zero (arr : NineComponentArrayMesh)
     (k η : ℝ) (Nx Ny : ℕ) (i : Fin 2) (j : ℕ) (m : ℤ) :
     Matrix (Fin (arr.numEdges (b34Comp i))) (Fin (arr.numEdges comp5)) ℂ :=
   if h : j < Ny ∧ m.natAbs < Nx then
@@ -864,12 +876,12 @@ noncomputable def NineComponentArrayMesh.submatrixB34_0 (arr : NineComponentArra
 
 theorem NineComponentArrayMesh.submatrixB34_0_eq_partSubmatrix (arr : NineComponentArrayMesh)
     (k η : ℝ) {Nx Ny j : ℕ} (i : Fin 2) {m : ℤ} (hj : j < Ny) (hm : m.natAbs < Nx) :
-    arr.submatrixB34_0 k η Nx Ny i j m =
+    arr.submatrixB34Zero k η Nx Ny i j m =
       Matrix.reindex (finCongr (congrArg arr.numEdges (partComp_b34Part i _))) (Equiv.refl _)
         (arr.partSubmatrix k η
           (b34Part Nx Ny i ⟨(m.natAbs + m).toNat / 2, (int_pos_neg_lt hm).1⟩)
           (ArrayPartBlock.elem ⟨j, hj⟩ ⟨(m.natAbs - m).toNat / 2, (int_pos_neg_lt hm).2⟩)) := by
-  rw [NineComponentArrayMesh.submatrixB34_0, dite_eq_left_of_eq_true (eq_true ⟨hj, hm⟩)]
+  rw [NineComponentArrayMesh.submatrixB34Zero, dite_eq_left_of_eq_true (eq_true ⟨hj, hm⟩)]
   ext a b
   simp only [Matrix.reindex_apply, finCongr_symm, Equiv.refl_symm]
   apply reindexPartSubmatrix1_apply
@@ -881,7 +893,7 @@ private lemma blockB34_eq (arr : NineComponentArrayMesh) (k η : ℝ) {Nx Ny : �
     (a : Fin (arr.numEdges (b34Comp i))) (b : Fin (arr.numEdges comp5)) :
     arr.partSubmatrix k η (b34Part Nx Ny i c₁) (ArrayPartBlock.elem j c₂)
         ((finCongr (congrArg arr.numEdges (partComp_b34Part i c₁))).symm a) b =
-      arr.submatrixB34_0 k η Nx Ny i j ((c₁ : ℤ) - (c₂ : ℤ)) a b := by
+      arr.submatrixB34Zero k η Nx Ny i j ((c₁ : ℤ) - (c₂ : ℤ)) a b := by
   have hm : ((c₁ : ℤ) - (c₂ : ℤ)).natAbs < Nx := by
     have hc₁ := c₁.isLt; have hc₂ := c₂.isLt; omega
   rw [arr.submatrixB34_0_eq_partSubmatrix k η i j.isLt hm]
@@ -897,57 +909,63 @@ private lemma blockB34_eq (arr : NineComponentArrayMesh) (k η : ℝ) {Nx Ny : �
   · fin_cases i <;> rfl
   · rfl
 
-/-- Entrywise characterization of panel `j` of $B_3$ via `submatrixB34_0` (with repaired
+/-- Entrywise characterization of panel `j` of $B_3$ via `submatrixB34Zero` (with repaired
 main diagonal `m = 0`). -/
 theorem blockB3Panel_eq_submatrixB34_0 (arr : NineComponentArrayMesh) (k η : ℝ) {Nx Ny : ℕ}
     (j : Fin Ny) (c₁ c₂ : Fin Nx)
     (a : Fin (arr.numEdges comp6)) (b : Fin (arr.numEdges comp5)) :
     arr.blockB3Panel k η Nx Ny j (c₁, a) (c₂, b) =
-      arr.submatrixB34_0 k η Nx Ny 0 j ((c₁ : ℤ) - (c₂ : ℤ)) a b :=
+      arr.submatrixB34Zero k η Nx Ny 0 j ((c₁ : ℤ) - (c₂ : ℤ)) a b :=
   blockB34_eq arr k η 0 j c₁ c₂ a b
 
-/-- Entrywise characterization of panel `j` of $B_4$ via `submatrixB34_0` (with repaired
+/-- Entrywise characterization of panel `j` of $B_4$ via `submatrixB34Zero` (with repaired
 main diagonal `m = 0`). -/
 theorem blockB4Panel_eq_submatrixB34_0 (arr : NineComponentArrayMesh) (k η : ℝ) {Nx Ny : ℕ}
     (j : Fin Ny) (c₁ c₂ : Fin Nx)
     (a : Fin (arr.numEdges comp4)) (b : Fin (arr.numEdges comp5)) :
     arr.blockB4Panel k η Nx Ny j (c₁, a) (c₂, b) =
-      arr.submatrixB34_0 k η Nx Ny 1 j ((c₁ : ℤ) - (c₂ : ℤ)) a b :=
+      arr.submatrixB34Zero k η Nx Ny 1 j ((c₁ : ℤ) - (c₂ : ℤ)) a b :=
   blockB34_eq arr k η 1 j c₁ c₂ a b
 
 namespace NineComponentArrayMesh
 
 /-- Full top-margin-to-element block $B_3$ (component `comp6` vs `comp5`). -/
+@[expose]
 noncomputable def blockB3 (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix (Fin Nx × Fin (arr.numEdges comp6))
       (Fin Ny × (Fin Nx × Fin (arr.numEdges comp5))) ℂ :=
   Matrix.of fun p q ↦ arr.blockB3Panel k η Nx Ny q.1 p q.2
 
 /-- Full bottom-margin-to-element block $B_4$ (component `comp4` vs `comp5`). -/
+@[expose]
 noncomputable def blockB4 (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix (Fin Nx × Fin (arr.numEdges comp4))
       (Fin Ny × (Fin Nx × Fin (arr.numEdges comp5))) ℂ :=
   Matrix.of fun p q ↦ arr.blockB4Panel k η Nx Ny q.1 p q.2
 
 /-- Top-left-corner-to-element block $B_5$ (component `comp3` vs `comp5`). -/
+@[expose]
 noncomputable def blockB5 (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix (Fin (arr.numEdges comp3)) (Fin Ny × (Fin Nx × Fin (arr.numEdges comp5))) ℂ :=
   Matrix.of fun a q ↦
     arr.partSubmatrix k η ArrayPartBlock.topLeft (ArrayPartBlock.elem q.1 q.2.1) a q.2.2
 
 /-- Top-right-corner-to-element block $B_6$ (component `comp9` vs `comp5`). -/
+@[expose]
 noncomputable def blockB6 (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix (Fin (arr.numEdges comp9)) (Fin Ny × (Fin Nx × Fin (arr.numEdges comp5))) ℂ :=
   Matrix.of fun a q ↦
     arr.partSubmatrix k η ArrayPartBlock.topRight (ArrayPartBlock.elem q.1 q.2.1) a q.2.2
 
 /-- Bottom-left-corner-to-element block $B_7$ (component `comp1` vs `comp5`). -/
+@[expose]
 noncomputable def blockB7 (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix (Fin (arr.numEdges comp1)) (Fin Ny × (Fin Nx × Fin (arr.numEdges comp5))) ℂ :=
   Matrix.of fun a q ↦
     arr.partSubmatrix k η ArrayPartBlock.bottomLeft (ArrayPartBlock.elem q.1 q.2.1) a q.2.2
 
 /-- Bottom-right-corner-to-element block $B_8$ (component `comp7` vs `comp5`). -/
+@[expose]
 noncomputable def blockB8 (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix (Fin (arr.numEdges comp7)) (Fin Ny × (Fin Nx × Fin (arr.numEdges comp5))) ℂ :=
   Matrix.of fun a q ↦
@@ -958,6 +976,7 @@ end NineComponentArrayMesh
 /-! ### Section 4: Block Toeplitz Structure of Matrix $C$ -/
 
 /-- Corner array part selector (`0: topLeft, 1: topRight, 2: bottomLeft, 3: bottomRight`). -/
+@[expose]
 def cornerPart (Nx Ny : ℕ) : Fin 4 → ArrayPartBlock Nx Ny
   | ⟨0, _⟩ => ArrayPartBlock.topLeft
   | ⟨1, _⟩ => ArrayPartBlock.topRight
@@ -965,6 +984,7 @@ def cornerPart (Nx Ny : ℕ) : Fin 4 → ArrayPartBlock Nx Ny
   | ⟨3, _⟩ => ArrayPartBlock.bottomRight
 
 /-- Corner component index selector (`0: comp3, 1: comp9, 2: comp1, 3: comp7`). -/
+@[expose]
 def cornerComp : Fin 4 → Fin 9
   | ⟨0, _⟩ => comp3
   | ⟨1, _⟩ => comp9
@@ -979,6 +999,7 @@ theorem partComp_cornerPart {Nx Ny : ℕ} (k : Fin 4) :
 /-- Scalar edge index type for each of the five margin groups `i : Fin 5` of matrix $C$:
 `0` (left, `comp2`), `1` (right, `comp8`), `2` (top, `comp6`), `3` (bottom, `comp4`),
 and `4` (four corners `comp3, comp9, comp1, comp7`). -/
+@[expose]
 def MarginGroupIdx (arr : NineComponentArrayMesh) (Nx Ny : ℕ) : Fin 5 → Type
   | ⟨0, _⟩ => Fin Ny × Fin (arr.numEdges comp2)
   | ⟨1, _⟩ => Fin Ny × Fin (arr.numEdges comp8)
@@ -987,6 +1008,7 @@ def MarginGroupIdx (arr : NineComponentArrayMesh) (Nx Ny : ℕ) : Fin 5 → Type
   | ⟨4, _⟩ => Σ k : Fin 4, Fin (arr.numEdges (cornerComp k))
 
 /-- Structured array part associated with an element `x : MarginGroupIdx arr Nx Ny i`. -/
+@[expose]
 def marginGroupPart (arr : NineComponentArrayMesh) (Nx Ny : ℕ) :
     (i : Fin 5) → MarginGroupIdx arr Nx Ny i → ArrayPartBlock Nx Ny
   | ⟨0, _⟩, ⟨r, _⟩ => ArrayPartBlock.left r
@@ -996,6 +1018,7 @@ def marginGroupPart (arr : NineComponentArrayMesh) (Nx Ny : ℕ) :
   | ⟨4, _⟩, ⟨k, _⟩ => cornerPart Nx Ny k
 
 /-- Local edge index in `Fin (arr.numEdges (partComp (marginGroupPart arr Nx Ny i x)))`. -/
+@[expose]
 def marginGroupEdge (arr : NineComponentArrayMesh) (Nx Ny : ℕ) :
     (i : Fin 5) → (x : MarginGroupIdx arr Nx Ny i) →
       Fin (arr.numEdges (partComp (marginGroupPart arr Nx Ny i x)))
@@ -1008,6 +1031,7 @@ def marginGroupEdge (arr : NineComponentArrayMesh) (Nx Ny : ℕ) :
 namespace NineComponentArrayMesh
 
 /-- Margin-to-margin interaction submatrix $C_{ij}$ for margin groups `i, j : Fin 5`. -/
+@[expose]
 noncomputable def blockC (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) (i j : Fin 5) :
     Matrix (MarginGroupIdx arr Nx Ny i) (MarginGroupIdx arr Nx Ny j) ℂ :=
   Matrix.of fun x y ↦
@@ -1032,17 +1056,20 @@ theorem blockC_apply (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) (
 end NineComponentArrayMesh
 
 /-- Margin-group index selector for left/right vertical margins (`0 ↦ 0`, `1 ↦ 1`). -/
+@[expose]
 def c12Group : Fin 2 → Fin 5
   | ⟨0, _⟩ => 0
   | ⟨1, _⟩ => 1
 
 /-- Margin-group index selector for top/bottom horizontal margins (`0 ↦ 2`, `1 ↦ 3`). -/
+@[expose]
 def c34Group : Fin 2 → Fin 5
   | ⟨0, _⟩ => 2
   | ⟨1, _⟩ => 3
 
 /-- Canonical equivalence between `MarginGroupIdx arr Nx Ny (c12Group i)` and
 `Fin Ny × Fin (arr.numEdges (b12Comp i))`. -/
+@[expose]
 def c12GroupEquiv (arr : NineComponentArrayMesh) (Nx Ny : ℕ) :
     (i : Fin 2) → MarginGroupIdx arr Nx Ny (c12Group i) ≃
       Fin Ny × Fin (arr.numEdges (b12Comp i))
@@ -1051,6 +1078,7 @@ def c12GroupEquiv (arr : NineComponentArrayMesh) (Nx Ny : ℕ) :
 
 /-- Canonical equivalence between `MarginGroupIdx arr Nx Ny (c34Group i)` and
 `Fin Nx × Fin (arr.numEdges (b34Comp i))`. -/
+@[expose]
 def c34GroupEquiv (arr : NineComponentArrayMesh) (Nx Ny : ℕ) :
     (i : Fin 2) → MarginGroupIdx arr Nx Ny (c34Group i) ≃
       Fin Nx × Fin (arr.numEdges (b34Comp i))
@@ -1105,7 +1133,8 @@ theorem isBlockToeplitz_C22 (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny :
 /-- Generator submatrix $C_m^{[0]}(i, j) = Z_{p + (|m| + m)/2,\; q + (|m| - m)/2}$ for
 left/right vertical margin groups `i, j : Fin 2` (`0 ↦ left`, `1 ↦ right`), where
 $p = N_x N_y + i N_y + 1$ and $q = N_x N_y + j N_y + 1$. -/
-noncomputable def NineComponentArrayMesh.submatrixC123_0 (arr : NineComponentArrayMesh)
+@[expose]
+noncomputable def NineComponentArrayMesh.submatrixC123Zero (arr : NineComponentArrayMesh)
     (k η : ℝ) (Nx Ny : ℕ) (i j : Fin 2) (m : ℤ) :
     Matrix (Fin (arr.numEdges (b12Comp i))) (Fin (arr.numEdges (b12Comp j))) ℂ :=
   if h : m.natAbs < Ny then
@@ -1122,27 +1151,27 @@ noncomputable def NineComponentArrayMesh.submatrixC123_0 (arr : NineComponentArr
 
 theorem NineComponentArrayMesh.submatrixC123_0_eq_partSubmatrix (arr : NineComponentArrayMesh)
     (k η : ℝ) {Nx Ny : ℕ} (i j : Fin 2) {m : ℤ} (hm : m.natAbs < Ny) :
-    arr.submatrixC123_0 k η Nx Ny i j m =
+    arr.submatrixC123Zero k η Nx Ny i j m =
       Matrix.reindex (finCongr (congrArg arr.numEdges (partComp_b12Part i _)))
         (finCongr (congrArg arr.numEdges (partComp_b12Part j _)))
         (arr.partSubmatrix k η
           (b12Part Nx Ny i ⟨(m.natAbs + m).toNat / 2, (int_pos_neg_lt hm).1⟩)
           (b12Part Nx Ny j ⟨(m.natAbs - m).toNat / 2, (int_pos_neg_lt hm).2⟩)) := by
-  rw [NineComponentArrayMesh.submatrixC123_0, dite_eq_left_of_eq_true (eq_true hm)]
+  rw [NineComponentArrayMesh.submatrixC123Zero, dite_eq_left_of_eq_true (eq_true hm)]
   ext a b
   simp only [Matrix.reindex_apply, finCongr_symm]
-  apply reindexPartSubmatrix1_apply
+  apply (reindexPartSubmatrix1_apply arr)
   · simp
   · simp
 
-/-- Entrywise characterization of $C_{11}, C_{12}, C_{21}, C_{22}$ via `submatrixC123_0`. -/
+/-- Entrywise characterization of $C_{11}, C_{12}, C_{21}, C_{22}$ via `submatrixC123Zero`. -/
 theorem blockC123_eq_submatrixC123_0 (arr : NineComponentArrayMesh) (k η : ℝ) {Nx Ny : ℕ}
     (i j : Fin 2) (r₁ r₂ : Fin Ny)
     (a : Fin (arr.numEdges (b12Comp i))) (b : Fin (arr.numEdges (b12Comp j))) :
     arr.blockC k η Nx Ny (c12Group i) (c12Group j)
         ((c12GroupEquiv arr Nx Ny i).symm (r₁, a))
         ((c12GroupEquiv arr Nx Ny j).symm (r₂, b)) =
-      arr.submatrixC123_0 k η Nx Ny i j ((r₁ : ℤ) - (r₂ : ℤ)) a b := by
+      arr.submatrixC123Zero k η Nx Ny i j ((r₁ : ℤ) - (r₂ : ℤ)) a b := by
   have hm : ((r₁ : ℤ) - (r₂ : ℤ)).natAbs < Ny := by
     have hr₁ := r₁.isLt; have hr₂ := r₂.isLt; omega
   rw [NineComponentArrayMesh.blockC_apply,
@@ -1196,7 +1225,8 @@ theorem isBlockToeplitz_C44 (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny :
 /-- Generator submatrix $C_m^{[0]}(i, j) = Z_{p + (|m| + m)/2,\; q + (|m| - m)/2}$ for
 top/bottom horizontal margin groups `i, j : Fin 2` (`0 ↦ top`, `1 ↦ bottom`), where
 $p = N_x N_y + 2 N_y + i N_x + 1$ and $q = N_x N_y + 2 N_y + j N_x + 1$. -/
-noncomputable def NineComponentArrayMesh.submatrixC456_0 (arr : NineComponentArrayMesh)
+@[expose]
+noncomputable def NineComponentArrayMesh.submatrixC456Zero (arr : NineComponentArrayMesh)
     (k η : ℝ) (Nx Ny : ℕ) (i j : Fin 2) (m : ℤ) :
     Matrix (Fin (arr.numEdges (b34Comp i))) (Fin (arr.numEdges (b34Comp j))) ℂ :=
   if h : m.natAbs < Nx then
@@ -1213,27 +1243,27 @@ noncomputable def NineComponentArrayMesh.submatrixC456_0 (arr : NineComponentArr
 
 theorem NineComponentArrayMesh.submatrixC456_0_eq_partSubmatrix (arr : NineComponentArrayMesh)
     (k η : ℝ) {Nx Ny : ℕ} (i j : Fin 2) {m : ℤ} (hm : m.natAbs < Nx) :
-    arr.submatrixC456_0 k η Nx Ny i j m =
+    arr.submatrixC456Zero k η Nx Ny i j m =
       Matrix.reindex (finCongr (congrArg arr.numEdges (partComp_b34Part i _)))
         (finCongr (congrArg arr.numEdges (partComp_b34Part j _)))
         (arr.partSubmatrix k η
           (b34Part Nx Ny i ⟨(m.natAbs + m).toNat / 2, (int_pos_neg_lt hm).1⟩)
           (b34Part Nx Ny j ⟨(m.natAbs - m).toNat / 2, (int_pos_neg_lt hm).2⟩)) := by
-  rw [NineComponentArrayMesh.submatrixC456_0, dite_eq_left_of_eq_true (eq_true hm)]
+  rw [NineComponentArrayMesh.submatrixC456Zero, dite_eq_left_of_eq_true (eq_true hm)]
   ext a b
   simp only [Matrix.reindex_apply, finCongr_symm]
-  apply reindexPartSubmatrix1_apply
+  apply (reindexPartSubmatrix1_apply arr)
   · simp
   · simp
 
-/-- Entrywise characterization of $C_{33}, C_{34}, C_{43}, C_{44}$ via `submatrixC456_0`. -/
+/-- Entrywise characterization of $C_{33}, C_{34}, C_{43}, C_{44}$ via `submatrixC456Zero`. -/
 theorem blockC456_eq_submatrixC456_0 (arr : NineComponentArrayMesh) (k η : ℝ) {Nx Ny : ℕ}
     (i j : Fin 2) (c₁ c₂ : Fin Nx)
     (a : Fin (arr.numEdges (b34Comp i))) (b : Fin (arr.numEdges (b34Comp j))) :
     arr.blockC k η Nx Ny (c34Group i) (c34Group j)
         ((c34GroupEquiv arr Nx Ny i).symm (c₁, a))
         ((c34GroupEquiv arr Nx Ny j).symm (c₂, b)) =
-      arr.submatrixC456_0 k η Nx Ny i j ((c₁ : ℤ) - (c₂ : ℤ)) a b := by
+      arr.submatrixC456Zero k η Nx Ny i j ((c₁ : ℤ) - (c₂ : ℤ)) a b := by
   have hm : ((c₁ : ℤ) - (c₂ : ℤ)).natAbs < Nx := by
     have hc₁ := c₁.isLt; have hc₂ := c₂.isLt; omega
   rw [NineComponentArrayMesh.blockC_apply,
@@ -1252,21 +1282,15 @@ theorem blockC456_eq_submatrixC456_0 (arr : NineComponentArrayMesh) (k η : ℝ)
   · fin_cases j <;> rfl
 
 /-- **Block Reciprocity of $C$**: $(C_{ji})^T = C_{ij}$ for all margin groups `i, j : Fin 5`
-whenever the EFIE kernel is integrable on the product supports between `marginGroupPart i x` and
-`marginGroupPart j y`. -/
-theorem C_transpose (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) (i j : Fin 5)
-    (hInt : ∀ (x : MarginGroupIdx arr Nx Ny i) (y : MarginGroupIdx arr Nx Ny j),
-      EFIEPairIntegrable k η
-        (arr.partRWG (marginGroupPart arr Nx Ny i x) (marginGroupEdge arr Nx Ny i x))
-        (arr.partRWG (marginGroupPart arr Nx Ny j y) (marginGroupEdge arr Nx Ny j y))) :
+unconditionally. -/
+theorem C_transpose (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) (i j : Fin 5) :
     (arr.blockC k η Nx Ny j i)ᵀ = arr.blockC k η Nx Ny i j := by
   ext x y
   simp only [Matrix.transpose_apply, NineComponentArrayMesh.blockC_apply,
     NineComponentArrayMesh.partSubmatrix_apply]
   exact (efieImpedance_symm k η
     (arr.partRWG (marginGroupPart arr Nx Ny i x) (marginGroupEdge arr Nx Ny i x))
-    (arr.partRWG (marginGroupPart arr Nx Ny j y) (marginGroupEdge arr Nx Ny j y))
-    (hInt x y)).symm
+    (arr.partRWG (marginGroupPart arr Nx Ny j y) (marginGroupEdge arr Nx Ny j y))).symm
 
 end Papers.arxiv_2506_04710
 

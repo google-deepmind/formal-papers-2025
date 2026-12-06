@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Varsha Jarali, Prasanna Poojary, Vadiraja
    Bhatta G. R, "Some more constructions of $n-$cycle permutation polynomials",
-   arXiv:2506.21936, https://arxiv.org/abs/2506.21936. Original paper copyright (c) 2025 the
+   arXiv:2506.21936v1, https://arxiv.org/abs/2506.21936. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,9 +18,9 @@ import Mathlib.FieldTheory.Finite.GaloisField
 /-!
 # Boolean Perturbations, Trace-Kernel Involutions, and Quadruple/Quintuple Binomial Cycles
 
-This module formalizes Sections 3 (Theorem `\ref{t4}`, Remark 3.2) and 4 (Propositions `\ref{c1}`,
-`\ref{c2}`, `\ref{c3}`) of Varsha Jarali, Prasanna Poojary, and Vadiraja Bhatta G. R.,
-*Some more constructions of $n$-cycle permutation polynomials* (`arXiv:2506.21936`):
+This module formalizes Sections 3 (Theorem 3.2, Remark 3.2) and 4 (Propositions 4.1, 4.2, 4.3) of
+Varsha Jarali, Prasanna Poojary, and Vadiraja Bhatta G. R.,
+*Some more constructions of $n$-cycle permutation polynomials* (`arXiv:2506.21936v1`):
 
 1. **Boolean-perturbed $n$-cycles (`isCycleMap_add_mul_bool_iff`,
    `isCyclePermPoly_add_mul_bool_iff`)**: over a finite field $F$ of characteristic $2$, for an
@@ -42,32 +42,32 @@ This module formalizes Sections 3 (Theorem `\ref{t4}`, Remark 3.2) and 4 (Propos
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.21936».isCycleMap_add_mul_bool_iff`,
-  `Papers.«arxiv-2506.21936».isCyclePermPoly_add_mul_bool_iff`
-- `Papers.«arxiv-2506.21936».not_isCyclePermPoly_add_mul_bool_of_odd`,
-  `Papers.«arxiv-2506.21936».isCyclePermPoly_add_mul_bool_of_even_comm`
-- `Papers.«arxiv-2506.21936».linearized_add_trace_involution`
-- `Papers.«arxiv-2506.21936».charTwo_add_pow`,
-  `Papers.«arxiv-2506.21936».quadruple_pow_add_mul_bool_map_iff`,
-  `Papers.«arxiv-2506.21936».quadruple_pow_add_mul_bool_iff`,
-  `Papers.«arxiv-2506.21936».quintuple_pow_add_mul_bool_map_iff`,
-  `Papers.«arxiv-2506.21936».quintuple_pow_add_mul_bool_iff`
+- `Papers.arxiv_2506_21936.isCycleMap_add_mul_bool_iff`,
+  `Papers.arxiv_2506_21936.isCyclePermPoly_add_mul_bool_iff`
+- `Papers.arxiv_2506_21936.not_isCyclePermPoly_add_mul_bool_of_odd`,
+  `Papers.arxiv_2506_21936.isCyclePermPoly_add_mul_bool_of_even_comm`
+- `Papers.arxiv_2506_21936.linearized_add_trace_involution`
+- `Papers.arxiv_2506_21936.charTwo_add_pow`,
+  `Papers.arxiv_2506_21936.quadruple_pow_add_mul_bool_map_iff`,
+  `Papers.arxiv_2506_21936.quadruple_pow_add_mul_bool_iff`,
+  `Papers.arxiv_2506_21936.quintuple_pow_add_mul_bool_map_iff`,
+  `Papers.arxiv_2506_21936.quintuple_pow_add_mul_bool_iff`
 
 ## Source correspondence
 
-- `archive_format.tex` (`arXiv:2506.21936`, lines 310–480):
-  - Theorem `\ref{t4}` (lines 312–318): `isCycleMap_add_mul_bool_iff`,
+- `archive_format.tex` (`arXiv:2506.21936v1`, lines 310–480):
+  - Theorem 3.2 (lines 312–318): `isCycleMap_add_mul_bool_iff`,
     `isCyclePermPoly_add_mul_bool_iff`.
   - Remark 3.2 (lines 390–392): `not_isCyclePermPoly_add_mul_bool_of_odd`,
     `isCyclePermPoly_add_mul_bool_of_even_comm`.
-  - Proposition `\ref{c1}` (lines 395–397): `linearized_add_trace_involution`.
-  - Proposition `\ref{c2}` (lines 410–417): `quadruple_pow_add_mul_bool_map_iff`,
+  - Proposition 4.1 (lines 395–397): `linearized_add_trace_involution`.
+  - Proposition 4.2 (lines 410–417): `quadruple_pow_add_mul_bool_map_iff`,
     `quadruple_pow_add_mul_bool_iff`.
-  - Proposition `\ref{c3}` (lines 466–480): `quintuple_pow_add_mul_bool_map_iff`,
+  - Proposition 4.3 (lines 466–480): `quintuple_pow_add_mul_bool_map_iff`,
     `quintuple_pow_add_mul_bool_iff`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Polynomial
 
@@ -808,6 +808,25 @@ theorem exists_quadruple_empty_support_counterexample :
     decide
   have hcard_roots : P.roots.card ≤ 8 := (Polynomial.card_roots' P).trans hdeg
   omega
+
+/-- Counterexample witness for the unquantified constant-sum condition in the quintuple
+proposition over `GaloisField 2 5` ($d = 2, f = 0, \gamma = 1$). -/
+theorem exists_quintuple_empty_support_counterexample :
+    ∃ γ : GaloisField 2 5, γ ≠ 0 ∧
+      IsCyclePermPoly (X ^ 2 + C γ * (0 : (GaloisField 2 5)[X])) 5 ∧
+      γ ^ 2 ^ 4 + γ ^ 2 ^ 3 + γ ^ 2 ^ 2 + γ ^ 2 + γ ≠ 0 := by
+  refine ⟨1, one_ne_zero, ?_, ?_⟩
+  · rw [mul_zero, add_zero]
+    exact isCyclePermPoly_X_pow_of_modEq (by decide) (by decide)
+      (GaloisField.card 2 5 (by decide)) (by decide)
+  · simp only [one_pow]
+    have h2 : (2 : GaloisField 2 5) = 0 := CharTwo.two_eq_zero
+    intro h0
+    have h1 : (1 : GaloisField 2 5) = 0 := by
+      calc (1 : GaloisField 2 5) = (1 + 1 + 1 + 1 + 1) - 2 * (1 + 1 : GaloisField 2 5) := by ring
+        _ = 0 - 0 := by rw [h0, h2, zero_mul]
+        _ = 0 := sub_zero 0
+    exact one_ne_zero h1
 
 end BinomialCycles
 

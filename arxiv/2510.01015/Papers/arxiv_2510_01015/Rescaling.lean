@@ -40,8 +40,7 @@ uniqueness of the balancing factor, and non-vacuity and sharpness witnesses.
 ## Source correspondence
 
 - `ICML_camera_ready_for_arxiv.tex` (`arXiv:2510.01015v3`):
-  - Section 3.1 and Appendix `\label{sec: ProofThms}` (`\label{thm: noiseImpact}`, Theorem 3.1,
-    lines 266–286 and 769–845):
+  - Section 3.1 and Appendix A (Theorem 3.1, `ICML_camera_ready_for_arxiv.tex:266-286,769-845`):
     `Papers.arxiv_2510_01015.thm_noiseImpact`,
     `Papers.arxiv_2510_01015.thm_noiseImpact_mass_imbalance`, and
     `Papers.arxiv_2510_01015.rescaling_unbalanced_sup_unbounded`.

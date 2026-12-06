@@ -21,8 +21,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Bridges, Source Divergences, and Non-Vacuity Witnesses (`arXiv:2510.03478v1`)
 
-Provides canonical carrier bridges, discounted non-oblivious separation, Case-1 source
-divergence disproofs, and joint-hypothesis non-vacuity witnesses for Quan Nguyen,
+Provides canonical carrier bridges, discounted non-oblivious separation, source
+discrepancy disproofs, and joint-hypothesis non-vacuity witnesses for Quan Nguyen,
 *How to Set $\beta_1, \beta_2$ in Adam: An Online Learning Perspective* (`arXiv:2510.03478v1`):
 
 1. **Canonical `PaperLib` carrier bridges**: identifies `clipToRadius`, `ftrlUpdate`
@@ -32,11 +32,11 @@ divergence disproofs, and joint-hypothesis non-vacuity witnesses for Quan Nguyen
 2. **Discounted-regret form of non-oblivious sub-optimality**: transfers the FTRL separation
    `nonOblivious_ftrlRegret_A_lt_APrime` directly to Algorithm 1 (`discountedRegret` and
    `adamUpdate`).
-3. **Case-1 Source Divergence #1 disproof (Theorem 9, Equation 27, `alt2026-sample.tex:481`)**:
+3. **Source Discrepancy #1 disproof (Theorem 9, Equation 27, `alt2026-sample.tex:481`)**:
    refutes the literal lower summation index `t = 1..T` in `√(∑_{t=1}^T β₂⁻ᵗ g_t²)` (instead of
    `t = 0..T`) on both bounded `[-D, D]` and unbounded `ℝ` domains under all standing and local
    hypotheses.
-4. **Case-1 Source Divergence #2 disproof (Theorem 11, `alt2026-sample.tex:538,558-563`)**:
+4. **Source Discrepancy #2 disproof (Theorem 11, `alt2026-sample.tex:538,558-563`)**:
    refutes the literal Theorem 11 claim under `a, b ∈ (0, 1)` with `a ≠ b`, and further shows
    that even `0 < a < b < 1` is insufficient without `a < b²` (Lemma 12, `alt2026-sample.tex:590`).
 5. **Non-vacuity joint-hypothesis witnesses**: concrete instantiations of all standing and local
@@ -116,7 +116,7 @@ theorem discountedRegret_eq_optimization_discountedRegret {β₁ : ℝ} (hβ₁ 
 
 /-! ### Discounted-regret form of non-oblivious sub-optimality -/
 
-/-- Theorem 11 (`\label{theorem:notoptimal}`, discounted-regret form): under the non-oblivious
+/-- Theorem 11 (Equation 37, discounted-regret form): under the non-oblivious
 adversary with `a, b ∈ (0, 1)`, `a < b ^ 2`, `v > 0`, `u = -1`, and `T ≥ 2`, the discounted regret
 of clipped Adam with `β₁ < √β₂` is strictly smaller than that with `β₂ = β₁ ^ 2`. -/
 theorem nonOblivious_discountedRegret_A_lt_APrime {β₁ β₂ a b v : ℝ}
@@ -151,7 +151,7 @@ theorem nonOblivious_discountedRegret_A_lt_APrime {β₁ β₂ a b v : ℝ}
     (nonOblivious_ftrlRegret_A_lt_APrime hp0 hp1 ha0 hb0 hb1 hab hv hT)
     (pow_pos hβ₁0 T)
 
-/-! ### Case-1 Source Divergence #1: omitting `t = 0` in the `β₂` sum for `√β₂ ≤ β₁` -/
+/-! ### Source Discrepancy #1: omitting `t = 0` in the `β₂` sum for `√β₂ ≤ β₁` -/
 
 private noncomputable def divergenceOneWitnessGrad (t : ℕ) : ℝ :=
   if t = 0 then -512 else (1 / 2 : ℝ) ^ t
@@ -376,7 +376,7 @@ theorem theorem_three_literal_sum_from_one_false_unbounded :
     dsimp only at hrhs hreg
     linarith
 
-/-! ### Case-1 Source Divergence #2: omitting `a < b ^ 2` in the non-oblivious separation -/
+/-! ### Source Discrepancy #2: omitting `a < b ^ 2` in the non-oblivious separation -/
 
 private lemma ftrlRegret_Icc_one_two_eq (v Δ : ℕ → ℝ) (u : ℝ) :
     ftrlRegret v Δ 2 u = v 1 * (Δ 1 - u) + v 2 * (Δ 2 - u) := by
@@ -406,7 +406,7 @@ private lemma perRoundRegretAPrime_one (a : ℝ) {b v : ℝ} (hb0 : 0 < b) (hb1 
   simp only [pow_one, mul_one]
   field_simp [h1b, hrt_pos.ne']
 
-/-- Theorem 11 (`\label{theorem:notoptimal}`, Equation 37) disproof showing that `a, b ∈ (0, 1)`
+/-- Theorem 11 (Equation 37) disproof showing that `a, b ∈ (0, 1)`
 with `a ≠ b` is insufficient for the non-oblivious strict regret separation without `a < b ^ 2`
 (Lemma 12). -/
 theorem theorem_four_literal_without_a_lt_b_sq_false :
@@ -456,7 +456,7 @@ theorem theorem_four_literal_without_a_lt_b_sq_false :
     nlinarith
   linarith
 
-/-- Theorem 11 (`\label{theorem:notoptimal}`, Equation 37) disproof showing that even
+/-- Theorem 11 (Equation 37) disproof showing that even
 strengthening `a ≠ b` to `0 < a < b < 1` is insufficient without `a < b ^ 2` (Lemma 12). -/
 theorem theorem_four_literal_a_lt_b_insufficient :
     ∃ (p a b v : ℝ) (T : ℕ),

@@ -23,12 +23,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Numerical Case Studies, Non-Vacuity Witnesses, and Errata Counterexamples
+# Numerical Case Studies, Non-Vacuity Witnesses, and Discrepancy Counterexamples
 
 This module formalizes the concrete parameter regimes studied numerically in Sections 3.2 and 4.2
 of Das and Mandal (`arXiv:2503.01250v1`), certifies rigorous rational brackets for the Hopf
 thresholds $a_H$ and critical efficiency $\epsilon_{\mathrm{critical}}$, and provides compiling
-counterexamples for the three source discrepancies documented in `README.md#formalization-notes`.
+counterexamples for the four source discrepancies documented in `README.md#formalization-notes`.
 
 ## Main declarations
 
@@ -40,8 +40,8 @@ counterexamples for the three source discrepancies documented in `README.md#form
   `sec4_fig3_stableCoexistence`, `sec4_fig4ab_no_positive_root`,
   `sec4_fig4c_hopfThreshold_bounds`, `sec4_fig5_hopfThreshold_bounds`, and `sec4_fig5_benchmarks`.
 * **Source discrepancy counterexamples**:
-  `erratum_sec3_discriminant_threshold`, `erratum_sec4_nonpos_denom_counterexample`, and
-  `erratum_sec4_fig4c_root_counterexample`.
+  `erratum_sec3_discriminant_threshold`, `erratum_sec4_typeII_rescaling_counterexample`,
+  `erratum_sec4_nonpos_denom_counterexample`, and `erratum_sec4_fig4c_root_counterexample`.
 
 ## Source correspondence
 
@@ -60,6 +60,8 @@ counterexamples for the three source discrepancies documented in `README.md#form
 * `erratum_sec3_discriminant_threshold`: at $d = 1, \epsilon = 1/2, a = \ln 2$,
   $T(E_1)^2 = 4 D(E_1)$ holds at $a = -\ln(1 + \epsilon - d) = \ln 2 > 0$, refuting the printed
   sign $-\ln(1 + d - \epsilon)$.
+* `erratum_sec4_typeII_rescaling_counterexample`: when $A = 2 \ne 1$, setting $h = A \bar{h} K$
+  instead of $h = \bar{h} K$ violates the Holling type-II vector-field rescaling identity.
 * `erratum_sec4_nonpos_denom_counterexample`: at $h = 2, d = 1, \epsilon = 7, a = 1$,
   $\epsilon > \epsilon_{\mathrm{critical}}$ holds while $1 + 2 h x^* - h = -1/5 < 0$ and
   $T(E^*) > 0$.
@@ -601,6 +603,31 @@ theorem erratum_sec3_discriminant_threshold :
     have hneg : -Real.log (1 + (1 : ℝ) - 1 / 2) < 0 :=
       neg_lt_zero.mpr (Real.log_pos (by norm_num))
     linarith
+
+/-- Counterexample for Section 4 (`Allee_effect_in_prey_arxiv.tex`, lines 256–282): when
+$A = 2 \ne 1$ and $\bar{h} = K = \bar{r} = \bar{a} = \bar{\epsilon} = D = 1$, using the paper's
+printed formula $h = A \bar{h} K = 2$ (instead of $h = \bar{h} K = 1$) fails to match the rescaled
+dimensional Holling type-II vector field at $(N, P) = (1, 1)$. -/
+theorem erratum_sec4_typeII_rescaling_counterexample :
+    ∃ p : DimTypeIIParams, ∃ N P : ℝ,
+      let wrongParams : TypeIIParams :=
+        ⟨p.aBar * p.K, p.epsBar * p.A * p.K / p.rBar, p.D / p.rBar, p.A * p.hBar * p.K,
+          mul_pos p.aBar_pos p.K_pos,
+          div_pos (mul_pos (mul_pos p.epsBar_pos p.A_pos) p.K_pos) p.rBar_pos,
+          div_pos p.D_pos p.rBar_pos,
+          mul_pos (mul_pos p.A_pos p.hBar_pos) p.K_pos⟩
+      ![(1 / p.K) * (dimTypeIIVectorField p ![N, P] 0 / p.rBar),
+        (p.A / p.rBar) * (dimTypeIIVectorField p ![N, P] 1 / p.rBar)] ≠
+        typeIIVectorField wrongParams ![(1 / p.K) * N, (p.A / p.rBar) * P] := by
+  let p : DimTypeIIParams :=
+    ⟨1, 1, 1, 2, 1, 1, 1, by norm_num, by norm_num, by norm_num, by norm_num,
+      by norm_num, by norm_num, by norm_num⟩
+  refine ⟨p, 1, 1, ?_⟩
+  intro wrongParams heq
+  have h0 := congrFun heq 0
+  simp only [p, wrongParams, dimTypeIIVectorField_apply_zero, typeIIVectorField_apply_zero,
+    alleeFunc_apply, Matrix.cons_val_zero, Matrix.cons_val_one] at h0
+  norm_num at h0
 
 /-- Counterexample for Section 4.1.2 (`Allee_effect_in_prey_arxiv.tex`, lines 338–354): at
 $a = 1, \epsilon = 7, d = 1, h = 2$, we have $\epsilon > \epsilon_{\mathrm{critical}}$ and

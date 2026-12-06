@@ -37,11 +37,11 @@ Sotnikov (`arXiv:2511.13554`).
 
 ## Source correspondence
 
-* Appendix `\label{app:kernels}`: Section 1.
-* Section `\label{subsec:resolvent_scheme}` (`\label{eq:integrated_variance_res}`): Section 2.
+* Appendix A: Section 1.
+* Subsection 4.3 (Proposition 4.2 / Equation (4.2)): Section 2.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -55,11 +55,13 @@ namespace Papers.arxiv_2511_13554
 section VolterraConvolution
 
 /-- Causal Volterra convolution `(R * K)(t) = ∫ s in 0..t, R (t - s) * K s`. -/
+@[nolint defsWithUnderscore]
 def kernelConv (R K : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..t, R (t - s) * K s
 
 theorem kernelConv_def (R K : ℝ → ℝ) (t : ℝ) :
-    kernelConv R K t = ∫ s in (0 : ℝ)..t, R (t - s) * K s := rfl
+    kernelConv R K t = ∫ s in (0 : ℝ)..t, R (t - s) * K s := by
+  unfold kernelConv; rfl
 
 @[simp, grind =]
 theorem kernelConv_zero (R K : ℝ → ℝ) : kernelConv R K 0 = 0 := by
@@ -74,11 +76,13 @@ theorem kernelConv_zero_right (R : ℝ → ℝ) (t : ℝ) : kernelConv R 0 t = 0
   simp [kernelConv_def]
 
 /-- Integrated kernel `K̄(t) = ∫ s in 0..t, K s`. -/
+@[nolint defsWithUnderscore]
 def integratedKernel (K : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..t, K s
 
 theorem integratedKernel_def (K : ℝ → ℝ) (t : ℝ) :
-    integratedKernel K t = ∫ s in (0 : ℝ)..t, K s := rfl
+    integratedKernel K t = ∫ s in (0 : ℝ)..t, K s := by
+  unfold integratedKernel; rfl
 
 @[simp, grind =]
 theorem integratedKernel_zero (K : ℝ → ℝ) : integratedKernel K 0 = 0 := by
@@ -105,14 +109,15 @@ theorem kernelConv_congr_Ioo {R₁ R₂ K₁ K₂ : ℝ → ℝ} {t : ℝ} (ht :
 
 /-- `R` is a finite-horizon Volterra resolvent of the second kind for `K` on `[0, T]` when both
 `K` and `R` are Lebesgue integrable on `(0, T]` and `R * K = R - K` a.e. on `(0, T]`. -/
-def IsVolterraResolventOn (T : ℝ) (K R : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsVolterraResolventOn (T : ℝ) (K R : ℝ → ℝ) : Prop :=
   IntegrableOn K (Ioc 0 T) ∧ IntegrableOn R (Ioc 0 T) ∧
     ∀ᵐ t ∂volume.restrict (Ioc 0 T), kernelConv R K t = R t - K t
 
 theorem isVolterraResolventOn_def (T : ℝ) (K R : ℝ → ℝ) :
     IsVolterraResolventOn T K R =
       (IntegrableOn K (Ioc 0 T) ∧ IntegrableOn R (Ioc 0 T) ∧
-        ∀ᵐ t ∂volume.restrict (Ioc 0 T), kernelConv R K t = R t - K t) := rfl
+        ∀ᵐ t ∂volume.restrict (Ioc 0 T), kernelConv R K t = R t - K t) := by
+  unfold IsVolterraResolventOn; rfl
 
 private lemma integrable_kernelConv_and_integral_Ioc {R K : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hR : IntegrableOn R (Ioc 0 T)) (hK : IntegrableOn K (Ioc 0 T)) :
@@ -480,16 +485,18 @@ theorem volterra_linear_eq_iff {T Cf Cg : ℝ} (hT : 0 ≤ T) {K R f g : ℝ →
 
 end VolterraConvolution
 
-/-! ### 3. Resolvent Intensity Representation (`\label{eq:integrated_variance_res}`) -/
+/-! ### 3. Resolvent Intensity Representation (Proposition 4.2 / Equation (4.2)) -/
 
 section ResolventIntensity
 
 /-- Resolvent baseline integrated intensity `G_0^R(t) = G_0(t) + (R * G_0)(t)`. -/
+@[nolint defsWithUnderscore]
 def resolventG0 (G₀ R : ℝ → ℝ) (t : ℝ) : ℝ :=
   G₀ t + kernelConv R G₀ t
 
 theorem resolventG0_def (G₀ R : ℝ → ℝ) (t : ℝ) :
-    resolventG0 G₀ R t = G₀ t + kernelConv R G₀ t := rfl
+    resolventG0 G₀ R t = G₀ t + kernelConv R G₀ t := by
+  unfold resolventG0; rfl
 
 private lemma measurable_extend_Icc {T : ℝ} {f : ℝ → ℝ}
     (hf_meas : Measurable ((Icc 0 T).domRestrict f)) :
@@ -600,7 +607,7 @@ private lemma measurable_and_bdd_kernelConv {T C : ℝ} {K f : ℝ → ℝ}
         (setIntegral_mono_set hK.norm (ae_of_all _ fun _ ↦ norm_nonneg _)
           (Ioc_subset_Ioc_right ht.2).eventuallySubset) (le_max_right C 0)
 
-/-- **Proposition (`\label{eq:integrated_variance_res}`)**: for `0 ≤ T`, a resolvent pair `(K, R)`
+/-- **Proposition 4.2 (Equation (4.2))**: for `0 ≤ T`, a resolvent pair `(K, R)`
 on `[0, T]`, and bounded Borel paths `N, Λ, G₀` on `[0, T]`,
 `Λ = G₀ + K * N` on `[0, T]` if and only if `Λ = G₀^R + R * (N - Λ)` on `[0, T]`. -/
 theorem integratedIntensity_resolvent_iff {T CN CΛ CG : ℝ} (hT : 0 ≤ T)
@@ -716,18 +723,23 @@ end ResolventIntensity
 section DiscreteGrid
 
 /-- Uniform grid point `t_i^n = i * T / n`. -/
+@[nolint defsWithUnderscore]
 def stepGridPt (T : ℝ) (n i : ℕ) : ℝ := (i : ℝ) * T / (n : ℝ)
 
-theorem stepGridPt_def (T : ℝ) (n i : ℕ) : stepGridPt T n i = (i : ℝ) * T / (n : ℝ) := rfl
+theorem stepGridPt_def (T : ℝ) (n i : ℕ) : stepGridPt T n i = (i : ℝ) * T / (n : ℝ) := by
+  unfold stepGridPt; rfl
 
 /-- Step-interval integral `∫_{t_i^n}^{t_{i+1}^n} f(s) ds`. -/
+@[nolint defsWithUnderscore]
 def stepWeight (f : ℝ → ℝ) (T : ℝ) (n i : ℕ) : ℝ :=
   ∫ s in stepGridPt T n i..stepGridPt T n (i + 1), f s
 
 theorem stepWeight_def (f : ℝ → ℝ) (T : ℝ) (n i : ℕ) :
-    stepWeight f T n i = ∫ s in stepGridPt T n i..stepGridPt T n (i + 1), f s := rfl
+    stepWeight f T n i = ∫ s in stepGridPt T n i..stepGridPt T n (i + 1), f s := by
+  unfold stepWeight; rfl
 
 /-- Quadratic Volterra pre-intensity sum `∫_{t_i^n}^{t_{i+1}^n} g₀ + ∑_{j<i} w_{i-j}^n X_j`. -/
+@[nolint defsWithUnderscore]
 def quadAlphaFun {Ω : Type*} (g₀ K : ℝ → ℝ) (T : ℝ) (n : ℕ) (X : ℕ → Ω → ℝ)
     (i : ℕ) (ω : Ω) : ℝ :=
   stepWeight g₀ T n i + ∑ j ∈ Finset.range i, stepWeight K T n (i - j) * X j ω
@@ -735,7 +747,8 @@ def quadAlphaFun {Ω : Type*} (g₀ K : ℝ → ℝ) (T : ℝ) (n : ℕ) (X : �
 theorem quadAlphaFun_def {Ω : Type*} (g₀ K : ℝ → ℝ) (T : ℝ) (n : ℕ) (X : ℕ → Ω → ℝ)
     (i : ℕ) (ω : Ω) :
     quadAlphaFun g₀ K T n X i ω =
-      stepWeight g₀ T n i + ∑ j ∈ Finset.range i, stepWeight K T n (i - j) * X j ω := rfl
+      stepWeight g₀ T n i + ∑ j ∈ Finset.range i, stepWeight K T n (i - j) * X j ω := by
+  unfold quadAlphaFun; rfl
 
 end DiscreteGrid
 

@@ -1229,6 +1229,10 @@ theorem halfGaussWindowSpecs_prod_eq (m : ℕ) {α : ℝ} (hα : |α| ≤ 1) (u 
     refine List.map_congr_left fun s _ ↦ ?_; simp [Fin.append_right]
   rw [← hmap_u]; exact h1
 
+attribute [nolint defsWithUnderscore] halfGaussAncillas halfGaussWindowSpecs halfGaussWindowCircuit
+  halfGaussianCircuit mergePairCircuit symmetrizeCircuit fullGaussPairSpecs fullGaussianCircuit
+  fullGaussSubnorm unmergedGaussSubnorm betaGaussianUnnorm
+
 end Papers.arxiv_2508_03987
 
 

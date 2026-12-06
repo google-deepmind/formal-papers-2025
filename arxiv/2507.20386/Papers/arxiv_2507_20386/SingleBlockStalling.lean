@@ -50,7 +50,7 @@ the explicit off-diagonal equality constraint $2 X_{01} = 0$ (`counterExampleSin
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped InnerProductSpace Matrix.Norms.Frobenius
@@ -79,6 +79,7 @@ section SingleBlockThreeEq
 
 /-- Single $2\times 2$ block formulation of `counterExampleMultiSdp` with the explicit
 off-diagonal equality constraint $2 X_{01} = 0$ (`MixedSdp 2 3 0`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def counterExampleSingleBlock3Eq : MixedSdp 2 3 0 where
   C := counterExampleMixedSdp.C
   A i := match i with

@@ -28,7 +28,9 @@ Source paper attribution (adapted work):
 
 public import Papers.arxiv_2510_15043.StabilityAndConservation
 public import Papers.arxiv_2510_15043.VonNeumann
+import Mathlib.Algebra.Polynomial.Splits
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan
+import Mathlib.FieldTheory.IsAlgClosed.Basic
 
 /-!
 # Linear Instability Counterexample for Generalized Sobolev Stable FR (GSFR) Schemes
@@ -79,6 +81,7 @@ namespace Papers.arxiv_2510_15043
 /-- The Generalized Sobolev Stable FR (GSFR) matrix
 $\mathbf{Q}_{GSFR} = \sum_{k=1}^p b_k (\mathbf{D}^k)^T \mathbf{M} \mathbf{D}^k$ (Eq. 36),
 indexed by $k \in \mathrm{Fin}\,p$ corresponding to derivative order $k + 1 \in \{1, \dots, p\}$. -/
+@[expose, nolint defsWithUnderscore]
 def gsfrMatrix (p : ℕ) (B : PolyBasis p) (b : Fin p → ℝ) :
     Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ :=
   ∑ k : Fin p, b k • ((B.derivMatrix ^ (k.1 + 1))ᵀ * B.massMatrix * B.derivMatrix ^ (k.1 + 1))
@@ -86,14 +89,13 @@ def gsfrMatrix (p : ℕ) (B : PolyBasis p) (b : Fin p → ℝ) :
 lemma gsfrMatrix_def (p : ℕ) (B : PolyBasis p) (b : Fin p → ℝ) :
     gsfrMatrix p B b =
       ∑ k : Fin p,
-        b k • ((B.derivMatrix ^ (k.1 + 1))ᵀ * B.massMatrix * B.derivMatrix ^ (k.1 + 1)) := by
-  unfold gsfrMatrix; rfl
+        b k • ((B.derivMatrix ^ (k.1 + 1))ᵀ * B.massMatrix * B.derivMatrix ^ (k.1 + 1)) := rfl
 
 theorem gsfrMatrix_apply (p : ℕ) (B : PolyBasis p) (b : Fin p → ℝ) (i j : Fin (p + 1)) :
     gsfrMatrix p B b i j =
       ∑ k : Fin p,
         b k * ((B.derivMatrix ^ (k.1 + 1))ᵀ * B.massMatrix * B.derivMatrix ^ (k.1 + 1)) i j := by
-  rw [gsfrMatrix_def, Matrix.sum_apply]
+  rw [gsfrMatrix_def p B b, Matrix.sum_apply]
   refine Finset.sum_congr rfl fun k _ => ?_
   simp only [Matrix.smul_apply, smul_eq_mul]
 
@@ -172,6 +174,7 @@ theorem gsfrMatrix_massAdd_posDef_of_nonneg (p : ℕ) (B : PolyBasis p) {b : Fin
 
 /-- Diagonal element block of the global periodic FR system matrix $\mathbf{A}_{sys}$ for
 normalized advection speed $\hat{a} = a N$ and flux upwinding parameter $\alpha$. -/
+@[nolint defsWithUnderscore]
 def frDiagBlock (p : ℕ) (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
     (aHat α : ℝ) : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ :=
   -(aHat • B.derivMatrix) +
@@ -180,12 +183,14 @@ def frDiagBlock (p : ℕ) (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 
         (aHat / 2 + (1 - α) * |aHat| / 2) • Matrix.vecMulVec B.leftVec B.leftVec)
 
 /-- Right-neighbor ($k + 1 \bmod N$) off-diagonal block of $\mathbf{A}_{sys}$. -/
+@[nolint defsWithUnderscore]
 def frNextBlock (p : ℕ) (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
     (aHat α : ℝ) : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ :=
   -((B.massMatrix + Q)⁻¹ *
     ((aHat / 2 - (1 - α) * |aHat| / 2) • Matrix.vecMulVec B.rightVec B.leftVec))
 
 /-- Left-neighbor ($k - 1 \bmod N$) off-diagonal block of $\mathbf{A}_{sys}$. -/
+@[nolint defsWithUnderscore]
 def frPrevBlock (p : ℕ) (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ)
     (aHat α : ℝ) : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ :=
   (B.massMatrix + Q)⁻¹ *
@@ -194,6 +199,7 @@ def frPrevBlock (p : ℕ) (B : PolyBasis p) (Q : Matrix (Fin (p + 1)) (Fin (p + 
 /-- Global periodic system matrix $\mathbf{A}_{sys} \in \mathbb{R}^{(N(p+1)) \times (N(p+1))}$
 (Eq. 44) for $N > 0$ uniform elements on $[-1, 1]$ with advection speed $a$ and flux parameter
 $\alpha$ (normalized speed $\hat{a} = a N$). -/
+@[nolint defsWithUnderscore]
 def frPeriodicSystemMatrix {N : ℕ} (hN : 0 < N) (p : ℕ) (B : PolyBasis p)
     (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) (a α : ℝ) :
     Matrix (Fin N × Fin (p + 1)) (Fin N × Fin (p + 1)) ℝ :=
@@ -205,6 +211,7 @@ def frPeriodicSystemMatrix {N : ℕ} (hN : 0 < N) (p : ℕ) (B : PolyBasis p)
 
 /-- Flat-indexed $\mathbf{A}_{sys} \in \mathbb{R}^{(p+1)N \times (p+1)N}$ obtained via
 `finProdFinEquiv : Fin N × Fin (p + 1) ≃ Fin (N * (p + 1))`. -/
+@[nolint defsWithUnderscore]
 def frPeriodicSystemMatrixFlat {N : ℕ} (hN : 0 < N) (p : ℕ) (B : PolyBasis p)
     (Q : Matrix (Fin (p + 1)) (Fin (p + 1)) ℝ) (a α : ℝ) :
     Matrix (Fin (N * (p + 1))) (Fin (N * (p + 1))) ℝ :=
@@ -457,6 +464,7 @@ theorem hasEigenvalue_frPeriodicSystemMatrix_of_bloch {N : ℕ} (hN : 0 < N) (p 
 /-! ## Explicit $p = 3$ GSFR Counterexample (Appendix B) -/
 
 /-- Parameter vector $b = (0.03, 0.03, 0.0075)$ for the $p = 3$ GSFR scheme of Appendix B. -/
+@[nolint defsWithUnderscore]
 def gsfrP3Params : Fin 3 → ℝ :=
   ![3 / 100, 3 / 100, 3 / 400]
 

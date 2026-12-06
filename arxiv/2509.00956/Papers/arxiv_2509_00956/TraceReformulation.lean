@@ -59,11 +59,11 @@ ambiguity sets, game values, and trace expectation identities are imported from
 
 ## Source correspondence
 
-* Section 4.1 (`\label{proposition:trace_rewriting}`):
+* Section 4.1 (Proposition 2):
   `exists_optimal_purifiedAffinePolicy_of_gaussian`, `lowerBoundValueENNReal_eq_traceLowerValue`.
-* Section 4.2 (`\label{eq:upper_bound}`, `\label{eq:trace_upperbound}`):
+* Section 4.2 (Eq. (14), Eq. (15)):
   `upperBoundValueENNReal_eq_traceUpperValue`.
-* Appendix (`\label{prop:SDP_reformulation}` KKT characterization):
+* Appendix (Proposition 5 KKT characterization):
   `exists_kkt_multiplier_of_posDef`.
 
 ## Formalization notes
@@ -71,7 +71,7 @@ ambiguity sets, game values, and trace expectation identities are imported from
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00956
 
@@ -234,7 +234,7 @@ private lemma sInf_ofReal_image {S : Set ℝ} (hne : S.Nonempty) (hnn : ∀ x �
     simpa [ENNReal.ofReal_coe_nnreal] using ENNReal.ofReal_add_le (p := sInf S) (q := ε)
   exact h1.trans (h2.trans h3)
 
-/-- Proposition 4 (`\label{eq:upper_bound}`, `\label{eq:trace_upperbound}`): the
+/-- Proposition 4 (Eqs. (14) and (15)): the
 infinite-dimensional Gelbrich upper bound equals `ENNReal.ofReal` of the finite-dimensional trace
 upper bound. -/
 theorem upperBoundValueENNReal_eq_traceUpperValue (plant : LtvPlant T d m p)
@@ -1366,7 +1366,7 @@ theorem exists_optimal_purifiedAffinePolicy_of_gaussian (plant : LtvPlant T d m 
     _ = ∫ ω, trajCost plant Q R pol ω ∂P := by
         rw [hfn, integral_add hi_12 hi_quad, integral_add hi_star hi_cross, integral_const_mul]
 
-/-- Proposition 2 (`\label{proposition:trace_rewriting}`, `\label{eq:trace_lowerbound}`): the
+/-- Proposition 2 (Eq. (10)): the
 infinite-dimensional Gaussian lower bound equals `ENNReal.ofReal` of the finite-dimensional trace
 lower bound. -/
 theorem lowerBoundValueENNReal_eq_traceLowerValue (plant : LtvPlant T d m p)

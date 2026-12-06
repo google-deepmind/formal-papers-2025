@@ -3,7 +3,7 @@
 - **Title**: *Rigorous Perturbation Bounds for the `QX` Decomposition for Centrosymmetric Matrices*
 - **Authors**: Aamir Farooq, Rewayat Khan, Uzma Rani, M. Tariq Rahim
 - **Source**: `arXiv:2502.04698v1` (`paper_2.tex`, DOI `10.1080/03081087.2025.2464652`, CC BY 4.0)
-- **Umbrella Module**: `Papers.arxiv_2502_04698` (`Papers/arxiv_2502_04698.lean`)
+- **Modules**: `Papers.arxiv_2502_04698.*` (`Papers/arxiv_2502_04698/*.lean`)
 
 ## Overview & Scope
 
@@ -13,10 +13,10 @@ This package formalizes all definitions, lemmas, theorems, corollaries, and anal
 - **Section 2 (Rigorous Norm-wise & Component-wise Perturbation Bounds)**:
   - **Section 2.1**: Theorem 2.1 (equations `(2.1)`–`(2.15)`) via the refined matrix-equation method, and Remarks 2.2–2.3 (equations `(2.16)`–`(2.18)`).
   - **Section 2.2**: Theorem 2.4 (equations `(2.19)`–`(2.22)`) via the modified matrix-vector equation, Lyapunov majorant function, and Banach fixed-point theorem, together with Remarks 2.5–2.7 (equations `(2.33)`–`(2.36)` and sharpness over Theorem 2.1).
-  - **Section 2.3**: Component-wise perturbation model `(2.38)`, Theorem 2.8 (equations `(2.39)`–`(2.49)`), Theorem 2.9 (equations `(2.50)`–`(2.55)`), and Remarks 2.10–2.12 (equations `(2.56)`–`(2.59)`).
-- **Section 3 (Mixed and Component-wise Condition Numbers)**: Implicit-function Fréchet differentiability of the `QX` factor maps `(3.1)` along the centrosymmetric subspace, Theorem 3.1 (equations `(3.2)`–`(3.3)`), unstructured dominance inequalities, and Corollary 3.2 (equations `(3.4)`–`(3.7)`).
-- **Section 4 (Numerical Experiments)**: Concrete finite-dimensional benchmark witnesses (`Fin 2`, `Fin 4`) and the ill-conditioned parametric `(5, 4)` centrosymmetric matrix family of Example 4.3 (`Table 5`, `ex43Matrix`, `isQXFactorization_ex43Matrix`, `kappa2_ex43Matrix`, `tendsto_kappa2_ex43Matrix`, `qxMixedCondX_ex43Matrix_le`). The floating-point MATLAB R2023a tables (`Tables 1–7`) are empirical illustrations rather than formal theorems.
-- **Formalization notes**: Twelve local typographical or square-matrix-assumption discrepancies in `arXiv:2502.04698v1` are documented in `## Formalization Notes` with verified counterexamples and adjusted formulations.
+  - **Section 2.3**: Component-wise perturbation model `(2.38)`, Theorem 2.8 (equations `(2.39)`–`(2.49)`), Theorem 2.9 (equations `(2.50)`–`(2.55)` with non-strict `≤ 1/4` threshold), and Remarks 2.10–2.12 (equations `(2.56)`–`(2.59)` with non-strict `≤ 1/2` simplified threshold).
+- **Section 3 (Mixed and Component-wise Condition Numbers)**: Implicit-function Fréchet differentiability of the `QX` factor maps `(3.1)` along the centrosymmetric subspace, Theorem 3.1 (equations `(3.2)`–`(3.3)` for `0 < n`), unstructured dominance inequalities, and Corollary 3.2 (equations `(3.4)`–`(3.7)`).
+- **Section 4 (Numerical Experiments)**: Concrete finite-dimensional benchmark witnesses (`Fin 2`, `Fin 4`) and a parametric `(5, 4)` centrosymmetric matrix family illustrating the ill-conditioning phenomenon of Example 4.3 (`Table 5`, `ex43Matrix`, `isQXFactorization_ex43Matrix`, `kappa2_ex43Matrix`, `tendsto_kappa2_ex43Matrix`, `qxMixedCondX_ex43Matrix_le`). The floating-point MATLAB R2023a tables (`Tables 1–7`) are empirical illustrations rather than formal theorems.
+- **Formalization notes**: Thirteen local typographical, domain-guard, or square-matrix-assumption discrepancies in `arXiv:2502.04698v1` are documented in `## Formalization Notes` with verified counterexamples and adjusted formulations.
 
 ## Module Index & Source Correspondence
 
@@ -30,14 +30,14 @@ This package formalizes all definitions, lemmas, theorems, corollaries, and anal
 | `ModifiedMatrixVector.lean` | Sec. 2.2, Thm. 2.4 (`(2.19)`–`(2.32)`), Rem. 2.6 (`(2.36)`), Rem. 2.7 | `lyapunovRoot`, `existsUnique_qx_perturbation_modified`, `existsUnique_qx_perturbation_modified_of_thm21`, `modified_cond_of_simplified_cond`, `spectralNorm_qxGX_le`, `modified_bound_lt_refined_bound_of_ne_zero` |
 | `RefinedMatrixEquation.lean` | Sec. 2.1, Thm. 2.1 (`(2.1)`–`(2.15)`) | `qx_perturbed_sylvester_eq`, `qx_perturbed_upx_eq`, `frobNorm_deltaX_mul_inv_le`, `frobNorm_deltaX_le`, `frobNorm_deltaQ_le`, `refined_perturbation_thm21`, `refined_perturbation_thm21_of_sq` |
 | `RefinedMatrixEquationRemarks.lean` | Sec. 2.1 Rem. 2.2–2.3 (`(2.16)`–`(2.18)`), Sec. 2.2 Rem. 2.5 (`(2.33)`–`(2.35)`) | `frobNorm_deltaX_div_spectralNorm_le_remark216`, `frobNorm_deltaX_div_spectralNorm_le_remark217`, `remark218_first_order_const_comparison`, `vec_deltaQ_eq_remark235`, `qxGQPaper_sub_qxGQ`, `frobNorm_deltaQ_le_of_spectralNorm_inv_mul_frobNorm_le`, `erratum_thm21_square_assumption_counterexample`, `erratum_remark216_frob_denom_counterexample`, `erratum_remark217_discriminant_counterexample` |
-| `ComponentwisePerturbation.lean` | Sec. 2.3 (`(2.38)`), Thm. 2.8 (`(2.39)`–`(2.49)`) | `IsComponentwisePerturbation`, `existsUnique_qx_perturbation_componentwise`, `existsUnique_qx_perturbation_componentwise_square` |
+| `ComponentwisePerturbation.lean` | Sec. 2.3 (`(2.38)`), Thm. 2.8 (`(2.39)`–`(2.49)`) | `IsComponentwisePerturbation`, `frobNorm_deltaX_mul_inv_centroPosDiag_le`, `existsUnique_qx_perturbation_componentwise`, `existsUnique_qx_perturbation_componentwise_square` |
 | `ComponentwiseStrongPerturbation.lean` | Sec. 2.3, Thm. 2.9 (`(2.50)`–`(2.55)`), Rem. 2.10–2.12 (`(2.56)`–`(2.59)`) | `compMajorantA`, `compMajorantB`, `compMajorantC`, `existsUnique_qx_perturbation_componentwise_modified`, `componentwise_modified_cond_of_simplified_cond`, `frobNorm_deltaX_le_first_order_of_componentwise_modified`, `existsUnique_qx_perturbation_componentwise_refined`, `erratum_thm23_cond239_counterexample`, `erratum_thm23_bound240_counterexample`, `erratum_thm23_rect_bound241_242_counterexample`, `erratum_remark256_unabs_counterexample` |
 | `QXConditionNumbers.lean` | Sec. 3, `(3.1)`, Thm. 3.1 (`(3.2)`–`(3.3)`) | `qxMapX`, `qxMapQ`, `hasFDerivWithinAt_qxMapX`, `hasFDerivWithinAt_qxMapQ`, `qxMixedCondX_eq`, `qxCompCondX_eq`, `qxMixedCondQ_eq`, `qxCompCondQ_eq`, `qxMixedCondX_le_unstructured`, `qxCompCondX_le_unstructured`, `qxMixedCondQ_le_unstructured`, `qxCompCondQ_le_unstructured` |
-| `QXConditionNumbersBounds.lean` | Sec. 3, Cor. 3.2 (`(3.4)`–`(3.7)`), Sec. 4 Ex. 4.3 (`Table 5`) | `qxMixedCondX_le_upper`, `qxCompCondX_le_upper`, `qxMixedCondQ_le_upper`, `qxCompCondQ_le_upper`, `erratum_thm32_mQ_vecQ_counterexample`, `erratum_cor33_cX_product_counterexample`, `erratum_cor33_rect_dim_counterexample`, `ex43Matrix`, `isQXFactorization_ex43Matrix`, `kappa2_ex43Matrix`, `tendsto_kappa2_ex43Matrix`, `qxMixedCondX_ex43Matrix_le` |
+| `QXConditionNumbersBounds.lean` | Sec. 3, Cor. 3.2 (`(3.4)`–`(3.7)`), Sec. 4 Ex. 4.3 (`Table 5`) | `qxMixedCondX_le_upper`, `qxCompCondX_le_upper`, `qxMixedCondQ_le_upper`, `qxCompCondQ_le_upper`, `erratum_thm32_mQ_vecQ_counterexample`, `erratum_thm31_unprojected_counterexample`, `erratum_cor33_cX_product_counterexample`, `erratum_cor33_rect_dim_counterexample`, `ex43Matrix`, `isQXFactorization_ex43Matrix`, `kappa2_ex43Matrix`, `tendsto_kappa2_ex43Matrix`, `qxMixedCondX_ex43Matrix_le` |
 
 ## Formalization Notes
 
-All references below are to the compiled LaTeX source `paper_2.tex` (`arXiv:2502.04698v1`, DOI `10.1080/03081087.2025.2464652`). Every discrepancy listed below is a local typographical or square-matrix-assumption oversight that admits a concrete finite-dimensional counterexample together with an adjusted formulation verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All references below are to the compiled LaTeX source `paper_2.tex` (`arXiv:2502.04698v1`, DOI `10.1080/03081087.2025.2464652`). Every discrepancy listed below is a local typographical, domain-guard, or square-matrix-assumption oversight that admits a concrete finite-dimensional counterexample together with an adjusted formulation verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
@@ -55,9 +55,9 @@ All references below are to the compiled LaTeX source `paper_2.tex` (`arXiv:2502
 ### 2. Theorem 2.1, Condition `(2.4)` and Bound `(2.8)` for Rectangular $m > n$ (`paper_2.tex:307–309`, `353–355`, `417`)
 
 - **Compiled statement**: Theorem 2.1 assumes $A = QX \in \mathbb{R}^{m \times n}$ has a thin $QX$ factorization, $\Delta A \in \mathbb{R}^{m \times n}$ is centrosymmetric with $\|\Delta A A^\dagger\|_2 < 1$, and imposes `(2.4)`: $\|Q^T \Delta A X^{-1}\|_F \le \sqrt{3/2} - 1$.
-- **Note**: When $m = n$, $Q$ is orthogonal ($Q Q^T = I_n$), so $\|Q^T \Delta A X^{-1}\|_F = \|\Delta A X^{-1}\|_F$ and line `417` ($\|\Delta Q\|_F = \|Q^T Q \Delta Q\|_F$) holds. When $m > n$, however, a centrosymmetric perturbation $\Delta A$ supported in $\ker(Q^T)$ satisfies $\Delta A A^\dagger = 0$ and $Q^T \Delta A X^{-1} = 0$, while $\|\Delta A X^{-1}\|_F$ can be arbitrarily large—causing the quadratic discriminant $1 - 4\|Q^T\Delta A X^{-1}\|_F - 2\|\Delta A X^{-1}\|_F^2$ in `(2.8)` to become negative and $\|\Delta X X^{-1}\|_F > 1/\sqrt{2}$.
-- **Counterexample**: `Papers.arxiv_2502_04698.erratum_thm21_square_assumption_counterexample` (`RefinedMatrixEquationRemarks.lean`) constructs an $8 \times 4$ centrosymmetric factorization with $\|\Delta A A^\dagger\|_2 = 0 < 1$ and $\|Q^T \Delta A X^{-1}\|_F = 0$, yet $\|\Delta X X^{-1}\|_F > 1/\sqrt{2}$.
-- **Formalization**: `Papers.arxiv_2502_04698.refined_perturbation_thm21` (`RefinedMatrixEquation.lean`) proves `(2.1)`–`(2.3)` and `(2.8)` for general $m \ge n$ under the amended hypothesis $\|\Delta A X^{-1}\|_F \le \sqrt{3/2} - 1$, and `Papers.arxiv_2502_04698.refined_perturbation_thm21_of_sq` proves that `(2.4)` is equivalent to this hypothesis when $m = n$.
+- **Note**: When $m = n$, $Q$ is orthogonal ($Q Q^T = I_n$), so $\|Q^T \Delta A X^{-1}\|_F = \|\Delta A X^{-1}\|_F$ and line `417` ($\|\Delta Q\|_F = \|Q^T Q \Delta Q\|_F$) holds. When $m > n$, however, a centrosymmetric perturbation $\Delta A$ supported in $\ker(Q^T)$ satisfies $A^\dagger \Delta A = 0$ and $Q^T \Delta A X^{-1} = 0$, while $\|\Delta A A^\dagger\|_2 < 1$ and $\|\Delta A X^{-1}\|_F$ can exceed $\sqrt{3/2} - 1$—causing the quadratic discriminant $1 - 4\|Q^T\Delta A X^{-1}\|_F - 2\|\Delta A X^{-1}\|_F^2$ in `(2.8)` to become negative and $\|\Delta X X^{-1}\|_F > 1/\sqrt{2}$. Under the rectangular condition $\|\Delta A X^{-1}\|_F \le \sqrt{3/2} - 1$, the exact printed $Q$-factor bound `(2.3)` holds verbatim for all $m \ge n$.
+- **Counterexample**: `Papers.arxiv_2502_04698.erratum_thm21_square_assumption_counterexample` (`RefinedMatrixEquationRemarks.lean`) constructs an $8 \times 4$ centrosymmetric factorization with $\|\Delta A A^\dagger\|_2 = 19/20 < 1$ and $\|Q^T \Delta A X^{-1}\|_F = 0$, yet $\|\Delta X X^{-1}\|_F > 1/\sqrt{2}$.
+- **Formalization**: `Papers.arxiv_2502_04698.refined_perturbation_thm21` (`RefinedMatrixEquation.lean`) proves `(2.1)`–`(2.3)` and `(2.8)` verbatim for general $m \ge n$ under the amended hypothesis $\|\Delta A X^{-1}\|_F \le \sqrt{3/2} - 1$, and `Papers.arxiv_2502_04698.refined_perturbation_thm21_of_sq` proves that `(2.4)` is equivalent to this hypothesis when $m = n$.
 
 ---
 
@@ -73,9 +73,9 @@ All references below are to the compiled LaTeX source `paper_2.tex` (`arXiv:2502
 ### 4. Remark 2.2, Equation `(2.17)`, Rectangular Discriminant Positivity (`paper_2.tex:426`)
 
 - **Compiled statement**: Equation `(2.17)` writes $\sqrt{1 - 4\kappa_2(A)\frac{\|\Delta A\|_F}{\|A\|_2} - 2\kappa_2^2(A)\frac{\|\Delta A\|_F^2}{\|A\|_2^2}}$ under the hypotheses of Theorem 2.1.
-- **Note**: For rectangular $m > n$, condition `(2.4)` ($\|Q^T \Delta A X^{-1}\|_F \le \sqrt{3/2} - 1$) does not bound $\|\Delta A\|_F$, so the quantity under the square root can be strictly negative.
-- **Counterexample**: `Papers.arxiv_2502_04698.erratum_remark217_discriminant_counterexample` (`RefinedMatrixEquationRemarks.lean`) exhibits a $4 \times 2$ centrosymmetric instance satisfying `(2.4)` where $1 - 4\kappa_2(A)\frac{\|\Delta A\|_F}{\|A\|_2} - 2\kappa_2^2(A)\frac{\|\Delta A\|_F^2}{\|A\|_2^2} < 0$.
-- **Formalization**: `Papers.arxiv_2502_04698.frobNorm_deltaX_div_spectralNorm_le_remark217` (`RefinedMatrixEquationRemarks.lean`) establishes `(2.17)` under $\kappa_2(A)\frac{\|\Delta A\|_F}{\|A\|_2} \le \sqrt{3/2} - 1$ (and `frobNorm_deltaX_div_spectralNorm_le_remark217_of_sq` derives it directly from `(2.4)` when $m = n$).
+- **Note**: For rectangular $m > n$, condition `(2.4)` ($\|Q^T \Delta A X^{-1}\|_F \le \sqrt{3/2} - 1$) and $\|\Delta A A^\dagger\|_2 < 1$ do not bound $\|\Delta A\|_F$, so the quantity under the square root can be strictly negative.
+- **Counterexample**: `Papers.arxiv_2502_04698.erratum_remark217_discriminant_counterexample` (`RefinedMatrixEquationRemarks.lean`) exhibits a $4 \times 2$ centrosymmetric instance satisfying both $\|\Delta A A^\dagger\|_2 = \frac{1}{2} < 1$ and `(2.4)` ($\|Q^T \Delta A X^{-1}\|_F = 0$) where $1 - 4\kappa_2(A)\frac{\|\Delta A\|_F}{\|A\|_2} - 2\kappa_2^2(A)\frac{\|\Delta A\|_F^2}{\|A\|_2^2} = -2\sqrt{2} < 0$.
+- **Formalization**: `Papers.arxiv_2502_04698.frobNorm_deltaX_div_spectralNorm_le_remark217` (`RefinedMatrixEquationRemarks.lean`) establishes `(2.17)` under $\kappa_2(A)\frac{\|\Delta A\|_F}{\|A\|_2} \le \sqrt{3/2} - 1$, and `frobNorm_deltaX_div_spectralNorm_le_remark217_of_sq` specializes $\kappa_2(A)$ to `A.l2CondNumber` when $m = n$ under the same condition `A.l2CondNumber * (frobNorm ΔA / spectralNorm A) ≤ √(3/2) - 1` (noting that `(2.4)` alone does not imply this condition even for $m = n$ when $\kappa_2(A) > 1$).
 
 ---
 
@@ -90,18 +90,18 @@ All references below are to the compiled LaTeX source `paper_2.tex` (`arXiv:2502
 ### 6. Theorem 2.8, Equation `(2.39)` as Hypothesis Rather Than Conclusion (`paper_2.tex:606–609`)
 
 - **Compiled statement**: Theorem 2.8 states that if the hypotheses of Theorem 2.1 and `(2.38)` ($|\Delta A| \le \varepsilon K |A|$) hold, then `(2.39)` ($\|\,|Q^T|\,|K|\,|X^{-1}|\,\|_F\,\mathrm{cond}(X)\,\varepsilon < \frac{1}{\sqrt{6}+2}$) is satisfied.
-- **Note**: Inequality `(2.39)` is the smallness hypothesis required to ensure that the quadratic discriminant $\gamma$ in `(2.44)` is nonnegative; it does not follow from $\|\Delta A A^\dagger\|_2 < 1$ and `(2.38)`.
+- **Note**: Inequality `(2.39)` is the smallness hypothesis required to ensure that the quadratic discriminant $\gamma$ in `(2.44)` is nonnegative; it does not follow from $\|\Delta A A^\dagger\|_2 < 1$ and `(2.38)`. In addition, `(2.39)` prints $\|\,|Q^T|\,|K|\,|X^{-1}|\,\|_F$ (which is dimensionally non-conformable when $m \neq n$) in place of $\|\,|Q^T|\,K\,|Q|\,\|_F$ (matching `(2.41)`–`(2.42)` and `(2.49)` when $m = n$, or $\|K\,|Q|\|_F$ for general $m \ge n$), and $\frac{1}{\sqrt{6}+2} = \sqrt{3/2} - 1$.
 - **Counterexample**: `Papers.arxiv_2502_04698.erratum_thm23_cond239_counterexample` (`ComponentwiseStrongPerturbation.lean`) takes $A = X = 10^{-3} I_4$, $Q = K = I_4$, $\varepsilon = 1/10$, and $\Delta A = \varepsilon A$, where $\|\Delta A A^\dagger\|_2 = 1/10 < 1$ and `(2.38)` hold while the left-hand side of `(2.39)` equals $200 > \frac{1}{\sqrt{6}+2}$.
-- **Formalization**: `Papers.arxiv_2502_04698.existsUnique_qx_perturbation_componentwise` (`ComponentwisePerturbation.lean`) places the smallness condition in hypothesis position.
+- **Formalization**: `Papers.arxiv_2502_04698.existsUnique_qx_perturbation_componentwise` and `Papers.arxiv_2502_04698.existsUnique_qx_perturbation_componentwise_square` (`ComponentwisePerturbation.lean`) place the smallness condition ($\|K\,|Q|\|_F\,\mathrm{cond}(X)\,\varepsilon \le \sqrt{3/2}-1$ and $\|\,|Q^T|\,K\,|Q|\,\|_F\,\mathrm{cond}(X)\,\varepsilon \le \sqrt{3/2}-1$, respectively) in hypothesis position.
 
 ---
 
 ### 7. Theorem 2.8, Missing Factor $\|D_n^{-1} X\|_2$ in Equation `(2.40)` (`paper_2.tex:612`)
 
-- **Compiled statement**: Equation `(2.40)` writes the denominator $\sqrt{2}-1$ bound for $\|\Delta X\|_F$ with $\inf_{D_n \in \mathbb{D}_n} \|\,|X|\,|X^{-1} D_n|\,\|_2 (\dots)$ omitting $\|D_n^{-1} X\|_2$.
-- **Note**: Without $\|D_n^{-1} X\|_2$ inside the infimum over $D_n \in \mathbb{D}_n$, taking $D_n = c I_n$ with $c \to 0^+$ drives the right-hand side of `(2.40)` to $0$ even when $\|\Delta X\|_F > 0$.
+- **Compiled statement**: Equation `(2.40)` writes the denominator $\sqrt{2}-1$ bound for $\|\Delta X\|_F$ with $\inf_{D_n \in \mathbb{D}_n} \|\,|X|\,X^{-1} D_n\,\|_2 (\dots)$ omitting $\|D_n^{-1} X\|_2$.
+- **Note**: Without $\|D_n^{-1} X\|_2$ inside the infimum over $D_n \in \mathbb{D}_n$, taking $D_n = c I_n$ with $c \to 0^+$ drives the right-hand side of `(2.40)` to $0$ even when $\|\Delta X\|_F > 0$. Furthermore, `(2.40)` prints $|X|\,X^{-1} D_n$ rather than $|X|\,|X^{-1}|\,D_n$ as in `(2.41)` and the proof's entrywise bound.
 - **Counterexample**: `Papers.arxiv_2502_04698.erratum_thm23_bound240_counterexample` (`ComponentwiseStrongPerturbation.lean`) sets $A = Q = X = K = I_4$ and $\Delta A = \frac{1}{100} I_4$, showing the infimum in `(2.40)` equals $0$ while $\|\Delta X\|_F = \frac{1}{50}$.
-- **Formalization**: `Papers.arxiv_2502_04698.existsUnique_qx_perturbation_componentwise_square` (`ComponentwisePerturbation.lean`) includes $\|D_n^{-1} X\|_2$ inside the infimum.
+- **Formalization**: `Papers.arxiv_2502_04698.frobNorm_deltaX_mul_inv_centroPosDiag_le`, `Papers.arxiv_2502_04698.existsUnique_qx_perturbation_componentwise`, and `Papers.arxiv_2502_04698.existsUnique_qx_perturbation_componentwise_square` (`ComponentwisePerturbation.lean`) include $\|D_n^{-1} X\|_2$ and $\|\,|X|\,|X^{-1}|\,D_n\,\|_2$ inside the infimum and expose repaired `(2.40)` in their public conclusions.
 
 ---
 
@@ -118,15 +118,15 @@ All references below are to the compiled LaTeX source `paper_2.tex` (`arXiv:2502
 
 - **Compiled statement**: Equation `(2.56)` simplifies `(2.51)` using $\|H_X\|_2$ and $\|G_X (X^T \otimes I_m)\|_2$ without entrywise absolute values.
 - **Note**: Because `(2.51)` uses $\hat{c} = \|\,|H_X|\,\|_2$ and $\hat{a} = \|\,|G_X|(|X^T| \otimes I_m)\,\|_2 \|K|Q|\|_F$, cancellation in signed matrix products can make the un-absoluted expression in `(2.56)` strictly less than $1/2$ while $\hat{c}(\hat{a}\varepsilon + \hat{b}\varepsilon^2) > 1/4$.
-- **Counterexample**: `Papers.arxiv_2502_04698.erratum_remark256_unabs_counterexample` (`ComponentwiseStrongPerturbation.lean`) gives a $2 \times 2$ counterexample with $X = \begin{bmatrix} 1 & -9/10 \\ -9/10 & 1 \end{bmatrix}$ and $\varepsilon = 1/170$.
-- **Formalization**: `Papers.arxiv_2502_04698.componentwise_modified_cond_of_simplified_cond` (`ComponentwiseStrongPerturbation.lean`) proves the implication to `(2.51)` using entrywise absolute values.
+- **Counterexample**: `Papers.arxiv_2502_04698.erratum_remark256_unabs_counterexample` (`ComponentwiseStrongPerturbation.lean`) gives a $2 \times 2$ counterexample with $X = \begin{bmatrix} 1 & -99/100 \\ -99/100 & 1 \end{bmatrix}$ and $\varepsilon = 1/6000$.
+- **Formalization**: `Papers.arxiv_2502_04698.componentwise_modified_cond_of_simplified_cond` (`ComponentwiseStrongPerturbation.lean`) proves the implication to `(2.51)` using entrywise absolute values under the non-strict condition `≤ 1/2`.
 
 ---
 
 ### 10. Theorem 3.1, Equation `(3.3)` Numerator `vec(|Q|)` vs `vec(|A|)` (`paper_2.tex:802`)
 
 - **Compiled statement**: Equation `(3.3)` prints $m_Q = \frac{\|\,|G_Q|\,\mathrm{vec}(|Q|)\,\|_\infty}{\|Q\|_{\max}}$.
-- **Note**: By Lemma 1.3, the mixed condition number of $\varphi_2 : \mathrm{vec}(A) \mapsto \mathrm{vec}(Q)$ evaluates the Jacobian at the input $\mathrm{vec}(|A|)$, not $\mathrm{vec}(|Q|)$ (and along the centrosymmetric subspace, $G_Q$ is pre-multiplied by the centrosymmetric involution projector).
+- **Note**: By Lemma 1.3, the mixed condition number of $\varphi_2 : \mathrm{vec}(A) \mapsto \mathrm{vec}(Q)$ evaluates the Jacobian at the input $\mathrm{vec}(|A|)$, not $\mathrm{vec}(|Q|)$.
 - **Counterexample**: `Papers.arxiv_2502_04698.erratum_thm32_mQ_vecQ_counterexample` (`QXConditionNumbersBounds.lean`) exhibits a $3 \times 3$ factorization with $A = 200 Q$ where the printed formula is $< 1/5$ while $m_Q \ge 1/4$.
 - **Formalization**: `Papers.arxiv_2502_04698.qxMixedCondQ_eq` and `Papers.arxiv_2502_04698.qxMixedCondQ_le_unstructured` (`QXConditionNumbers.lean`) give the exact structured formula and unstructured upper bound with `vec(|A|)`.
 
@@ -147,6 +147,15 @@ All references below are to the compiled LaTeX source `paper_2.tex` (`arXiv:2502
 - **Note**: For $A \in \mathbb{R}^{m \times n}$ and $X \in \mathbb{R}^{n \times n}$, $|X^{-1}|$ has shape $n \times n$ while $|A|$ has shape $m \times n$, so $|X^{-1}||A|$ is undefined whenever $m \neq n$; from `(2.35)`, the correct product is $|A|\,|X^{-1}| \in \mathbb{R}^{m \times n}$.
 - **Counterexample**: `Papers.arxiv_2502_04698.erratum_cor33_rect_dim_counterexample` (`QXConditionNumbersBounds.lean`) records the $(m, n) = (4, 2)$ dimension mismatch and verifies the repaired product.
 - **Formalization**: `Papers.arxiv_2502_04698.qxMixedCondQ_le_upper` and `Papers.arxiv_2502_04698.qxCompCondQ_le_upper` (`QXConditionNumbersBounds.lean`) prove `(3.6)` and `(3.7)` with $|A|\,|X^{-1}|$.
+
+---
+
+### 13. Theorem 3.1, Centrosymmetric Subspace Projection and `0 < n` Non-Degeneracy Guard (`paper_2.tex:798–804`)
+
+- **Compiled statement**: Theorem 3.1 states exact equalities in `(3.2)`–`(3.3)` for the structured mixed and componentwise condition numbers $m_X, c_X, m_Q, c_Q$ in terms of the unprojected Jacobians $|G_X|$ and $|G_Q|$ without an explicit `n > 0` hypothesis.
+- **Note**: Restricting perturbations $\Delta A$ to the centrosymmetric subspace $\mathrm{ran}(P_{\mathrm{centro}})$ replaces the linear operator $J$ by $J P_{\mathrm{centro}}$, whose entrywise absolute value $|J P_{\mathrm{centro}}|$ is in general strictly smaller than $|J|$ because $|J P_{\mathrm{centro}}| \le |J|\,|P_{\mathrm{centro}}|$ and averaging $\frac{1}{2}(J_{:, c} + J_{:, \sigma(c)})$ cancels opposite-signed entries before taking absolute values; hence unprojected $|G_X|, |G_Q|$ yield upper bounds (`≤`) rather than equalities (`=`). In addition, Definition 1.2 assumes $x \neq 0$ and $F(x) \neq 0$, which for a thin $QX$ factorization holds iff $0 < n$ (at $n = 0$ all factors vanish identically).
+- **Counterexample**: `Papers.arxiv_2502_04698.erratum_thm31_unprojected_counterexample` (`QXConditionNumbersBounds.lean`) exhibits $A = Q X$ on $\mathbb{R}^{2 \times 2}$ with $Q = I_2$ and $X = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ where the exact structured condition numbers are $m_X = 1$, $c_X = 1$, and $m_Q = 0$, whereas the unprojected formulas satisfy `1 < ‖|G_X| vec(|A|)‖_∞ / ‖X‖_max`, `1 < ‖entrywiseDiv (|G_X| vec(|A|)) (xvec(|X|))‖_∞`, and `0 < ‖|G_Q| vec(|A|)‖_∞ / ‖Q‖_max`.
+- **Formalization**: `Papers.arxiv_2502_04698.qxMixedCondX_eq`, `qxCompCondX_eq`, `qxMixedCondQ_eq`, and `qxCompCondQ_eq` (`QXConditionNumbers.lean`) assume `hn : 0 < n` and state the exact equalities using `involutionProjMatrix (centroInvolution m n)`, while `qxMixedCondX_le_unstructured`, `qxCompCondX_le_unstructured`, `qxMixedCondQ_le_unstructured`, and `qxCompCondQ_le_unstructured` establish the unstructured upper bounds.
 
 ## Source & Attribution
 

@@ -1453,4 +1453,12 @@ theorem gaussianState_apply (n : ℕ) (α : ℝ) (x : Fin n → Bool) :
       ((‖gaussianUnnorm n α‖⁻¹ : ℝ) : ℂ) *
         ((α ^ (((natOfBits x : ℝ) - ((2 ^ n : ℝ) - 1) / 2) ^ 2) : ℝ) : ℂ) := by rfl
 
+attribute [nolint defsWithUnderscore] bitNat natOfBits bitsOfNat bitsFinEquiv strictPairs
+  polyBinaryCoeff subsetBitProd boundedNonemptySubsets ryMatrix ryGate aGateOfRatio aGateReal
+  aGate bGate bGateOfCos phaseGateMatrix phaseGate zGate openCnot targetFirstControlled cbGate
+  doublyControlled multiControlledPhase multiControlled persBits dataBits cleanBits persDataBits
+  joinRegister joinPersData registerEquiv persDataEquiv IsStatePreparation castCircuit
+  polyPhaseState expStateNormSq expState halfGaussianUnnorm halfGaussianState gaussianUnnorm
+  gaussianState
+
 end Papers.arxiv_2508_03987

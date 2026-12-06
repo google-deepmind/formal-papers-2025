@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2501_01795.Basic
 public import Papers.arxiv_2501_01795.RandomCoefficientsIBP
 
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
@@ -52,9 +53,14 @@ open scoped Topology
 
 section FourierPDEAndCharacteristicSolution
 
-/-- Solution predicate for the fourth-order averaged PDE `(4.15)` in `(x, t)`. -/
-@[expose] noncomputable def isRandomCoeffPDESol (k ν ζ θ₁ θ₂ θ₃ θ₄ : ℝ)
+/-- Solution predicate for the fourth-order averaged PDE `(4.15)` in `(x, t)` coupled with the
+normalization `(4.4)` and mean-productivity definition `(4.5)`. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def isRandomCoeffPDESol (k ν ζ θ₁ θ₂ θ₃ θ₄ : ℝ)
     (γ : ℝ → ℝ) (fbar : ℝ → ℝ → ℝ) : Prop :=
+  (∀ t : ℝ, ∫ x : ℝ, fbar x t = 1) ∧
+  (∀ t : ℝ, Integrable (fun x : ℝ ↦ x * fbar x t)) ∧
+  (∀ t : ℝ, γ t = ∫ x : ℝ, x * fbar x t) ∧
   (∀ x t : ℝ, DifferentiableAt ℝ (fun τ : ℝ ↦ fbar x τ) t) ∧
   (∀ t : ℝ, ContDiff ℝ 4 (fun x : ℝ ↦ fbar x t)) ∧
   ∀ x t : ℝ, deriv (fun τ : ℝ ↦ fbar x τ) t =
@@ -65,6 +71,9 @@ section FourierPDEAndCharacteristicSolution
 /-- Unfolding lemma for `isRandomCoeffPDESol`. -/
 theorem isRandomCoeffPDESol_def (k ν ζ θ₁ θ₂ θ₃ θ₄ : ℝ) (γ : ℝ → ℝ) (fbar : ℝ → ℝ → ℝ) :
     isRandomCoeffPDESol k ν ζ θ₁ θ₂ θ₃ θ₄ γ fbar ↔
+      (∀ t : ℝ, ∫ x : ℝ, fbar x t = 1) ∧
+      (∀ t : ℝ, Integrable (fun x : ℝ ↦ x * fbar x t)) ∧
+      (∀ t : ℝ, γ t = ∫ x : ℝ, x * fbar x t) ∧
       (∀ x t : ℝ, DifferentiableAt ℝ (fun τ : ℝ ↦ fbar x τ) t) ∧
       (∀ t : ℝ, ContDiff ℝ 4 (fun x : ℝ ↦ fbar x t)) ∧
       ∀ x t : ℝ, deriv (fun τ : ℝ ↦ fbar x τ) t =
@@ -73,7 +82,8 @@ theorem isRandomCoeffPDESol_def (k ν ζ θ₁ θ₂ θ₃ θ₄ : ℝ) (γ : �
           θ₃ * t * iteratedDeriv 3 (fun y : ℝ ↦ fbar y t) x +
           θ₄ * t * iteratedDeriv 4 (fun y : ℝ ↦ fbar y t) x := Iff.rfl
 /-- Frequency symbol `Ω(ω) = iθ₁ω + θ₂ω² - iθ₃ω³ - θ₄ω⁴` from `(4.18)`. -/
-@[expose] noncomputable def Omega (θ₁ θ₂ θ₃ θ₄ : ℝ) (ω : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def Omega (θ₁ θ₂ θ₃ θ₄ : ℝ) (ω : ℂ) : ℂ :=
   I * (θ₁ : ℂ) * ω + (θ₂ : ℂ) * ω ^ 2 - I * (θ₃ : ℂ) * ω ^ 3 - (θ₄ : ℂ) * ω ^ 4
 /-- Unfolding lemma for `Omega`. -/
 theorem Omega_def (θ₁ θ₂ θ₃ θ₄ : ℝ) (ω : ℂ) : Omega θ₁ θ₂ θ₃ θ₄ ω =
@@ -131,7 +141,7 @@ theorem isRandomCoeffPDESol_implies_fourierPDE {k ν ζ θ₁ θ₂ θ₃ θ₄ 
       (I * (k : ℂ) * deriv (fun w : ℂ ↦ fourierRep (fun z ↦ fbar z t) w) ω -
         ((k * γ t : ℂ) + I * (ν : ℂ) * ω + (ζ : ℂ) * ω ^ 2 +
           (t : ℂ) * Omega θ₁ θ₂ θ₃ θ₄ ω) * fourierRep (fun z ↦ fbar z t) ω) t := by
-  obtain ⟨ht_diff, hcd, hpde⟩ := (isRandomCoeffPDESol_def k ν ζ θ₁ θ₂ θ₃ θ₄ γ fbar).mp hsol
+  obtain ⟨_, _, _, ht_diff, hcd, hpde⟩ := (isRandomCoeffPDESol_def k ν ζ θ₁ θ₂ θ₃ θ₄ γ fbar).mp hsol
   obtain ⟨δ, hδ_pos, B, hB_int, hB_bound⟩ := h_dom ω.im
   let g : ℝ → ℝ := fun y ↦ fbar y t; let E : ℝ → ℂ := fun z ↦ Complex.exp (-I * ω * z)
   let F : ℝ → ℝ → ℂ := fun τ z ↦ E z * (fbar z τ : ℂ)
@@ -190,8 +200,38 @@ theorem isRandomCoeffPDESol_implies_fourierPDE {k ν ζ θ₁ θ₂ θ₃ θ₄ 
   simp only [integral_const_mul]; rw [h_ibp 1 (by decide), h_ibp 2 (by decide),
     h_ibp 3 (by decide), h_ibp 4 (by decide), h_dw, fourierRep_def, Omega_def]
   dsimp only [E, g]; push_cast; ring_nf; simp only [i_pows]; ring
+/-- Coupled normalization `(4.4)` and mean identity `(4.29)` in Fourier space deduced from
+`isRandomCoeffPDESol`. -/
+theorem isRandomCoeffPDESol_fourier_norm_and_mean {k ν ζ θ₁ θ₂ θ₃ θ₄ : ℝ} {γ : ℝ → ℝ}
+    {fbar : ℝ → ℝ → ℝ} (hsol : isRandomCoeffPDESol k ν ζ θ₁ θ₂ θ₃ θ₄ γ fbar)
+    (h_exp_t : ∀ (a τ : ℝ), Integrable (fun z : ℝ ↦ Real.exp (a * z) * fbar z τ)) (t : ℝ) :
+    fourierRep (fun z ↦ fbar z t) 0 = (2 * π : ℂ)⁻¹ ∧
+      (2 * π * I : ℂ) * deriv (fun w : ℂ ↦ fourierRep (fun z ↦ fbar z t) w) 0 =
+        (γ t : ℂ) := by
+  obtain ⟨h_norm, _, h_gamma, _, _, _⟩ :=
+    (isRandomCoeffPDESol_def k ν ζ θ₁ θ₂ θ₃ θ₄ γ fbar).mp hsol
+  refine ⟨?_, ?_⟩
+  · rw [fourierRep_zero, h_norm t]; simp
+  · rw [two_pi_I_mul_deriv_fourierRep_zero _ (fun a ↦ h_exp_t a t), ← h_gamma t]
+/-- A normalized, mean-coupled solution of the averaged kinetic equation `(4.6)` with
+`deltaPairingExact` correlator and smooth `q` satisfying `q'(0) = 0` solves `(4.15)`. -/
+theorem isRandomCoeffPDESol_of_averagedEvolution {k ν ζ σ s : ℝ} {γ : ℝ → ℝ}
+    {q : ℝ → ℝ} (hq : ContDiff ℝ 2 q) (hq1 : deriv q 0 = 0)
+    {fbar : ℝ → ℝ → ℝ} (h_norm : ∀ t : ℝ, ∫ x : ℝ, fbar x t = 1)
+    (h_xint : ∀ t : ℝ, Integrable (fun x : ℝ ↦ x * fbar x t))
+    (h_gamma : ∀ t : ℝ, γ t = ∫ x : ℝ, x * fbar x t)
+    (ht_diff : ∀ x t : ℝ, DifferentiableAt ℝ (fun τ : ℝ ↦ fbar x τ) t)
+    (hcd : ∀ t : ℝ, ContDiff ℝ 4 (fun x : ℝ ↦ fbar x t))
+    (h_eq : ∀ x t : ℝ, deriv (fun τ : ℝ ↦ fbar x τ) t =
+      averagedEvolutionRHS k ν ζ σ s γ fbar
+        (fun y τ ↦ deltaPairingExact σ s τ q (fun z ↦ fbar z τ) y) x t) :
+    isRandomCoeffPDESol k ν ζ (theta1 σ s (iteratedDeriv 2 q 0))
+      (theta2 σ s (q 0) (iteratedDeriv 2 q 0)) (theta3 σ s (q 0)) (theta4 s (q 0)) γ fbar :=
+  ⟨h_norm, h_xint, h_gamma, ht_diff, hcd, fun x t ↦ by
+    rw [h_eq x t, averagedEvolution_eq_randomCoeffPDE_rhs k ν ζ σ s γ hq hq1 hcd x t]⟩
 /-- Polynomial `Q(ω, t)` from `(4.26)`. -/
-@[expose] noncomputable def QPoly (θ₁ θ₂ θ₃ θ₄ k : ℝ) (ω : ℂ) (t : ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def QPoly (θ₁ θ₂ θ₃ θ₄ k : ℝ) (ω : ℂ) (t : ℝ) : ℂ :=
   (k : ℂ)⁻¹ ^ 2 * (((θ₁ * k * t / 2 : ℝ) : ℂ) * ω ^ 2 +
     (-(I * (θ₁ : ℂ) / 6) - (θ₂ : ℂ) * I * (k : ℂ) * (t : ℂ) / 3) * ω ^ 3 +
     (-((θ₂ : ℂ) / 12) - ((θ₃ * k * t / 4 : ℝ) : ℂ)) * ω ^ 4 +
@@ -205,7 +245,8 @@ theorem QPoly_def (θ₁ θ₂ θ₃ θ₄ k : ℝ) (ω : ℂ) (t : ℝ) : QPoly
       (I * (θ₃ : ℂ) / 20 + (θ₄ : ℂ) * I * (k : ℂ) * (t : ℂ) / 5) * ω ^ 5 +
       ((θ₄ / 30 : ℝ) : ℂ) * ω ^ 6) := rfl
 /-- Initial-time polynomial `Q₀(ω) = Q(ω, 0)` from `(4.32)`. -/
-@[expose] noncomputable def Q0Poly (θ₁ θ₂ θ₃ θ₄ k : ℝ) (ω : ℂ) : ℂ := (k : ℂ)⁻¹ ^ 2 *
+@[expose, nolint defsWithUnderscore]
+noncomputable def Q0Poly (θ₁ θ₂ θ₃ θ₄ k : ℝ) (ω : ℂ) : ℂ := (k : ℂ)⁻¹ ^ 2 *
   (-(I * (θ₁ : ℂ) / 6) * ω ^ 3 - ((θ₂ : ℂ) / 12) * ω ^ 4 +
     (I * (θ₃ : ℂ) / 20) * ω ^ 5 + ((θ₄ / 30 : ℝ) : ℂ) * ω ^ 6)
 /-- Unfolding lemma for `Q0Poly`. -/
@@ -213,7 +254,8 @@ theorem Q0Poly_def (θ₁ θ₂ θ₃ θ₄ k : ℝ) (ω : ℂ) : Q0Poly θ₁ �
     (-(I * (θ₁ : ℂ) / 6) * ω ^ 3 - ((θ₂ : ℂ) / 12) * ω ^ 4 +
       (I * (θ₃ : ℂ) / 20) * ω ^ 5 + ((θ₄ / 30 : ℝ) : ℂ) * ω ^ 6) := rfl
 /-- Characteristic exponent `G(ω, t) = Q(ω, t) + Q₀(ikt) - Q₀(ω + ikt)` from `(4.34)`. -/
-@[expose] noncomputable def GPoly (θ₁ θ₂ θ₃ θ₄ k : ℝ) (ω : ℂ) (t : ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def GPoly (θ₁ θ₂ θ₃ θ₄ k : ℝ) (ω : ℂ) (t : ℝ) : ℂ :=
   QPoly θ₁ θ₂ θ₃ θ₄ k ω t + Q0Poly θ₁ θ₂ θ₃ θ₄ k (I * (k : ℂ) * (t : ℂ)) -
     Q0Poly θ₁ θ₂ θ₃ θ₄ k (ω + I * (k : ℂ) * (t : ℂ))
 /-- Unfolding lemma for `GPoly`. -/
@@ -277,7 +319,8 @@ theorem QPoly_characteristic_pde (θ₁ θ₂ θ₃ θ₄ : ℝ) {k : ℝ} (hk :
   rw [(hasDerivAt_QPoly_t θ₁ θ₂ θ₃ θ₄ k ω t).deriv, (hasDerivAt_QPoly_ω θ₁ θ₂ θ₃ θ₄ k ω t).deriv,
     Omega_def]; push_cast; field_simp [hkC]; ring_nf; simp only [Complex.I_sq]; ring
 /-- Characteristic solution `u(ω, t) = p(ω + ikt) exp(Q(ω, t))` from `(4.27)`. -/
-@[expose] noncomputable def randomCoeffUSol (θ₁ θ₂ θ₃ θ₄ k : ℝ) (p : ℂ → ℂ) (ω : ℂ) (t : ℝ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def randomCoeffUSol (θ₁ θ₂ θ₃ θ₄ k : ℝ) (p : ℂ → ℂ) (ω : ℂ) (t : ℝ) : ℂ :=
   p (ω + I * (k : ℂ) * (t : ℂ)) * Complex.exp (QPoly θ₁ θ₂ θ₃ θ₄ k ω t)
 /-- Unfolding lemma for `randomCoeffUSol`. -/
 theorem randomCoeffUSol_def (θ₁ θ₂ θ₃ θ₄ k : ℝ) (p : ℂ → ℂ) (ω : ℂ) (t : ℝ) :
@@ -317,7 +360,8 @@ theorem randomCoeffUSol_solves_transport_pde (θ₁ θ₂ θ₃ θ₄ : ℝ) {k 
   linear_combination (p (ω + I * (k : ℂ) * (t : ℂ)) *
     Complex.exp (QPoly θ₁ θ₂ θ₃ θ₄ k ω t)) * QPoly_characteristic_pde θ₁ θ₂ θ₃ θ₄ hk ω t
 /-- Exact Fourier-space solution `F(ω, t)` from `(4.35)`. -/
-@[expose] noncomputable def randomCoeffFourierSol (f₀ : ℝ → ℝ) (k ν ζ θ₁ θ₂ θ₃ θ₄ : ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def randomCoeffFourierSol (f₀ : ℝ → ℝ) (k ν ζ θ₁ θ₂ θ₃ θ₄ : ℝ)
     (ω : ℂ) (t : ℝ) : ℂ :=
   (fourierRep f₀ (ω + I * (k : ℂ) * (t : ℂ)) /
       (2 * π * fourierRep f₀ (I * (k : ℂ) * (t : ℂ)))) *
@@ -456,7 +500,8 @@ theorem randomCoeffFourierSol_solves_pde (f₀ : ℝ → ℝ)
       randomCoeffFourierSol_eq_randomCoeffUSol_form f₀ hk ν ζ θ₁ θ₂ θ₃ θ₄ ω t]
   push_cast; field_simp [hkC]; ring_nf; simp only [i_pows]; ring
 /-- Physical-space Gaussian non-vacuity solution of `(4.15)` for `ζ = 0`, `θ = 0`. -/
-@[expose] noncomputable def gaussianPhysicalSol (α X k ν x t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def gaussianPhysicalSol (α X k ν x t : ℝ) : ℝ :=
   gaussianDensity α (X + (k / (2 * α ^ 2) + ν) * t) x
 /-- Unfolding lemma for `gaussianPhysicalSol`. -/
 theorem gaussianPhysicalSol_def (α X k ν x t : ℝ) : gaussianPhysicalSol α X k ν x t =
@@ -469,8 +514,9 @@ private theorem hasDerivAt_gaussianPhysicalSol_t (α X k ν x t : ℝ) :
   simp_rw [gaussianPhysicalSol_def, gaussianDensity_def]
   exact ((((hμ.const_sub x).pow 2).const_mul (-α ^ 2)).exp.const_mul (α / √π)).congr_deriv
     (by dsimp [μ]; simp only [pow_one, mul_one]; ring)
-/-- `gaussianPhysicalSol` satisfies `isRandomCoeffPDESol` for `α ≠ 0`. -/
-theorem gaussianPhysicalSol_isRandomCoeffPDESol {α : ℝ} (hα : α ≠ 0) (X k ν : ℝ) :
+/-- `gaussianPhysicalSol` satisfies `isRandomCoeffPDESol` (including `(4.4)` normalization and
+`(4.5)` mean coupling) for `0 < α`. -/
+theorem gaussianPhysicalSol_isRandomCoeffPDESol {α : ℝ} (hα : 0 < α) (X k ν : ℝ) :
     isRandomCoeffPDESol k ν 0 0 0 0 0 (fun t ↦ X + (k / (2 * α ^ 2) + ν) * t)
       (gaussianPhysicalSol α X k ν) := by
   let μ : ℝ → ℝ := fun t ↦ X + (k / (2 * α ^ 2) + ν) * t
@@ -483,11 +529,24 @@ theorem gaussianPhysicalSol_isRandomCoeffPDESol {α : ℝ} (hα : α ≠ 0) (X k
       (-α ^ 2)).exp.const_mul (α / √π)).congr_deriv ?_
     rw [gaussianPhysicalSol_def, gaussianDensity_def]; dsimp [μ]
     simp only [pow_one, mul_one]; ring
-  refine ⟨fun x t ↦ (hasDerivAt_gaussianPhysicalSol_t α X k ν x t).differentiableAt, fun t ↦ by
-    rw [h_eq t]; exact contDiff_const.mul ((contDiff_const.mul
-      ((contDiff_id.sub contDiff_const).pow 2)).exp), fun x t ↦ ?_⟩
+  have h_norm t : ∫ x : ℝ, gaussianPhysicalSol α X k ν x t = 1 := by
+    simp only [gaussianPhysicalSol_def]; exact integral_gaussianDensity hα (μ t)
+  have h_xint t : Integrable (fun x : ℝ ↦ x * gaussianPhysicalSol α X k ν x t) := by
+    simpa only [gaussianPhysicalSol_def, pow_one, zero_mul, Real.exp_zero, mul_one] using
+      integrable_pow_mul_exp_mul (gaussianDensity α (μ t))
+        (integrable_exp_mul_gaussianDensity hα (μ t)) 1 0
+  have h_gamma t : μ t = ∫ x : ℝ, x * gaussianPhysicalSol α X k ν x t := by
+    have hm := tiltedMoment_one_gaussianDensity hα (μ t) 0
+    rw [tiltedMoment_def] at hm
+    simp only [pow_one, zero_mul, Real.exp_zero, mul_one, one_mul, zero_div, add_zero,
+      integral_gaussianDensity hα (μ t), div_one] at hm
+    simpa only [gaussianPhysicalSol_def] using hm.symm
+  refine ⟨h_norm, h_xint, h_gamma,
+    fun x t ↦ (hasDerivAt_gaussianPhysicalSol_t α X k ν x t).differentiableAt, fun t ↦ by
+      rw [h_eq t]; exact contDiff_const.mul ((contDiff_const.mul
+        ((contDiff_id.sub contDiff_const).pow 2)).exp), fun x t ↦ ?_⟩
   rw [(hasDerivAt_gaussianPhysicalSol_t α X k ν x t).deriv, (h_x_d x t).deriv]
-  simp only [zero_mul, sub_zero, zero_add]; dsimp [μ]; field_simp [hα]; ring
+  simp only [zero_mul, sub_zero, zero_add]; dsimp [μ]; field_simp [hα.ne']; ring
 private theorem integrable_exp_mul_iteratedDeriv_gaussian {α : ℝ} (hα : 0 < α) (c₀ a : ℝ)
     (m : ℕ) :
     Integrable (fun z : ℝ ↦ Real.exp (a * z) * iteratedDeriv m (gaussianDensity α c₀) z) := by

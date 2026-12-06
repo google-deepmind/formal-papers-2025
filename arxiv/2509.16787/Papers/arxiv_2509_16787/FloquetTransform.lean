@@ -52,16 +52,19 @@ namespace Papers.arxiv_2509_16787
 /-! ### Floquet Hilbert Space $\mathcal{H}_q$ and Unitary Transform $\mathcal{F}_q$ -/
 
 /-- Normalized Haar measure on the unit circle $\mathbb{T} = \mathbb{R}/\mathbb{Z}$. -/
+@[nolint defsWithUnderscore]
 abbrev torusHaar : Measure (AddCircle (1 : ℝ)) :=
   @AddCircle.haarAddCircle 1 ⟨zero_lt_one⟩
 
 /-- The Floquet Hilbert space $\mathcal{H}_q \cong L^2(\mathbb{T}; \mathbb{C}^q)$ realized as
 the $\ell^2$-direct sum of $q$ copies of $L^2(\mathbb{T}, d\theta)$. -/
+@[nolint defsWithUnderscore]
 abbrev FloquetSpace (q : ℕ) : Type :=
   PiLp 2 (fun _ : Fin q ↦ Lp ℂ 2 torusHaar)
 
 /-- Euclidean-division bijection $\mathrm{Fin}\, q \times \mathbb{Z} \simeq \mathbb{Z}$ given by
 $(k, p) \mapsto k + p q$. -/
+@[nolint defsWithUnderscore]
 def periodModEquiv {q : ℕ} (hq : 0 < q) : Fin q × ℤ ≃ ℤ where
   toFun kp := (kp.1.1 : ℤ) + kp.2 * (q : ℤ)
   invFun n :=
@@ -104,6 +107,7 @@ lemma memℓp_slice_of_L2Z {q : ℕ} (hq : 0 < q) (ϕ : L2Z) (k : Fin q) :
 
 /-- The $k$-th slice sequence $m \mapsto \phi_{k - m q} \in \ell^2(\mathbb{Z})$ whose Fourier
 series on $\mathbb{T}$ is $\sum_{p \in \mathbb{Z}} \phi_{k + pq} e^{-2\pi i p \theta}$. -/
+@[nolint defsWithUnderscore]
 def floquetSlice {q : ℕ} (hq : 0 < q) (ϕ : L2Z) (k : Fin q) : L2Z :=
   ⟨fun m : ℤ ↦ ϕ ((k.1 : ℤ) - m * (q : ℤ)), memℓp_slice_of_L2Z hq ϕ k⟩
 
@@ -161,6 +165,7 @@ lemma memℓp_assemble_of_slices {q : ℕ} (hq : 0 < q) (g : FloquetSpace q) :
 /-- The unitary $q$-periodic Floquet transform $\mathcal{F}_q : \ell^2(\mathbb{Z})
 \xrightarrow{\sim} \mathcal{H}_q$, sending $(\mathcal{F}_q \phi)_k(\theta) =
 \sum_{p \in \mathbb{Z}} \phi_{k+pq} e^{-2\pi i p \theta}$. -/
+@[nolint defsWithUnderscore]
 def floquetTransform {q : ℕ} (hq : 0 < q) : L2Z ≃ₗᵢ[ℂ] FloquetSpace q where
   toFun ϕ :=
     WithLp.toLp 2 fun k : Fin q ↦
@@ -336,6 +341,7 @@ lemma memLp_periodic_mul {f : ℝ → ℂ} (hmeas : Measurable f) (hper : Functi
 
 /-- Pointwise multiplication of an $L^2(\mathbb{T}; \mathbb{C})$ function by a bounded
 measurable $1$-periodic function $f : \mathbb{R} \to \mathbb{C}$. -/
+@[nolint defsWithUnderscore]
 def periodicMulL2 {f : ℝ → ℂ} (hmeas : Measurable f) (hper : Function.Periodic f 1)
     {C : ℝ} (hC : 0 ≤ C) (hbdd : ∀ θ : ℝ, ‖f θ‖ ≤ C) :
     Lp ℂ 2 torusHaar →L[ℂ] Lp ℂ 2 torusHaar :=
@@ -398,6 +404,7 @@ lemma periodicMulL2_apply {f : ℝ → ℂ} (hmeas : Measurable f) (hper : Funct
 /-- Direct-integral fiberwise multiplication operator $\int^\oplus_{[0,1)} M(\theta)\,d\theta$ on
 $\mathcal{H}_q$ induced by a measurable, $1$-periodic, uniformly bounded family of $q \times q$
 matrices $M(\theta)$. -/
+@[nolint defsWithUnderscore]
 def fiberwiseOp {q : ℕ} (M : ℝ → Matrix (Fin q) (Fin q) ℂ)
     (hmeas : ∀ i j, Measurable fun θ ↦ M θ i j)
     (hper : ∀ θ, M (θ + 1) = M θ)
@@ -482,6 +489,7 @@ lemma fiberwiseOp_ofLp_apply {q : ℕ} (M : ℝ → Matrix (Fin q) (Fin q) ℂ)
 
 /-- Operator conjugated by the $q$-periodic Floquet transform:
 $\widehat{M} = \mathcal{F}_q^{-1} (\int^\oplus_{[0,1)} M(\theta)\,d\theta) \mathcal{F}_q$. -/
+@[nolint defsWithUnderscore]
 def floquetConjugate {q : ℕ} (hq : 0 < q) (M : ℝ → Matrix (Fin q) (Fin q) ℂ)
     (hmeas : ∀ i j, Measurable fun θ ↦ M θ i j)
     (hper : ∀ θ, M (θ + 1) = M θ)

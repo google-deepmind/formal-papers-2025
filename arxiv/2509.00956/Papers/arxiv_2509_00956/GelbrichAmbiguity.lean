@@ -61,7 +61,7 @@ feasibility radius for Sinkhorn ambiguity sets.
 
 ## Source correspondence
 
-* `\eqref{eq:smallest_radius}`: `trueMinRadius`, `minSinkhornCov`,
+* Eq. (3): `trueMinRadius`, `minSinkhornCov`,
   `trueMinRadius_le_sinkhornDiscrepancy`, `sinkhornDiscrepancy_minSinkhornCov`,
   `sinkhornAmbiguitySet_nonempty_iff`.
 * Corollary 1: `sinkhornAmbiguitySet`, `gelbrichAmbiguitySet`,
@@ -69,7 +69,7 @@ feasibility radius for Sinkhorn ambiguity sets.
   `sinkhornAmbiguitySet_subset_gelbrichAmbiguitySet`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00956
 
@@ -84,7 +84,7 @@ variable {d : ℕ}
 
 /-- The zero-mean Sinkhorn ambiguity set around `N(0, S₁)` with reference covariance `S`,
 regularization parameter `ε`, and radius `ρ`, requiring `Q ≪ N(0, S)` as in Definition 2. -/
-def sinkhornAmbiguitySet (S S₁ : Matrix (Fin d) (Fin d) ℝ) (ε ρ : ℝ) :
+@[expose] def sinkhornAmbiguitySet (S S₁ : Matrix (Fin d) (Fin d) ℝ) (ε ρ : ℝ) :
     Set (Measure (EuclideanSpace ℝ (Fin d))) :=
   {Q | IsProbabilityMeasure Q ∧ Q ≪ multivariateGaussian 0 S ∧ (∫ x, x ∂Q = 0) ∧
     sinkhornDiscrepancy (multivariateGaussian 0 S₁) (multivariateGaussian 0 S) ε
@@ -100,7 +100,7 @@ theorem mem_sinkhornAmbiguitySet {S S₁ : Matrix (Fin d) (Fin d) ℝ} {ε ρ : 
   Iff.rfl
 
 /-- The positive-definite covariance matrix set `D = {M ≻ 0 : G_ε(S₁, M) ≤ ρ}`. -/
-def gelbrichMatrixSet (S S₁ : Matrix (Fin d) (Fin d) ℝ) (ε ρ : ℝ) :
+@[expose] def gelbrichMatrixSet (S S₁ : Matrix (Fin d) (Fin d) ℝ) (ε ρ : ℝ) :
     Set (Matrix (Fin d) (Fin d) ℝ) :=
   {M | M.PosDef ∧ entropyRegGelbrich S S₁ M ε ≤ ρ}
 
@@ -111,7 +111,7 @@ theorem mem_gelbrichMatrixSet {S S₁ M : Matrix (Fin d) (Fin d) ℝ} {ε ρ : �
 
 /-- The entropy-regularized Gelbrich ambiguity set of zero-mean square-integrable probability
 distributions whose covariance lies in `gelbrichMatrixSet S S₁ ε ρ`. -/
-def gelbrichAmbiguitySet (S S₁ : Matrix (Fin d) (Fin d) ℝ) (ε ρ : ℝ) :
+@[expose] def gelbrichAmbiguitySet (S S₁ : Matrix (Fin d) (Fin d) ℝ) (ε ρ : ℝ) :
     Set (Measure (EuclideanSpace ℝ (Fin d))) :=
   {Q | IsProbabilityMeasure Q ∧ MemLp id 2 Q ∧ (∫ x, x ∂Q = 0) ∧
     (TauCeti.covMatrix Q).PosDef ∧ entropyRegGelbrich S S₁ (TauCeti.covMatrix Q) ε ≤ ρ}
@@ -310,7 +310,7 @@ theorem memLp_two_and_posDef_of_mem_sinkhornAmbiguitySet
     memLp_two_snd_of_lintegral_sub_sq_lt_top IsGaussian.memLp_two_id hγ hwas
   exact ⟨hQ2, posDef_covMatrix_of_ac_multivariateGaussian hS hQ2 hQ0 hQac⟩
 
-/-- Corollary 1 (`\cref{proposition:Gelbrich}`): for `0 ≤ ε` and `0 ≤ ρ`, the zero-mean
+/-- Corollary 1 (via Proposition 3): for `0 ≤ ε` and `0 ≤ ρ`, the zero-mean
 Sinkhorn ambiguity set is contained in the entropy-regularized Gelbrich ambiguity set. -/
 theorem sinkhornAmbiguitySet_subset_gelbrichAmbiguitySet
     {S S₁ : Matrix (Fin d) (Fin d) ℝ} (hS : S.PosDef) (hS₁ : S₁.PosDef)
@@ -338,8 +338,8 @@ def trueMinRadius (S S₁ : Matrix (Fin d) (Fin d) ℝ) (ε : ℝ) : ℝ :=
 theorem trueMinRadius_def (S S₁ : Matrix (Fin d) (Fin d) ℝ) (ε : ℝ) :
     trueMinRadius S S₁ ε =
       (ε / 2) * (((S + (ε / 2) • (1 : Matrix (Fin d) (Fin d) ℝ))⁻¹ * S₁).trace +
-        Real.log (S + (ε / 2) • (1 : Matrix (Fin d) (Fin d) ℝ)).det - d * Real.log (ε / 2)) :=
-  rfl
+        Real.log (S + (ε / 2) • (1 : Matrix (Fin d) (Fin d) ℝ)).det - d * Real.log (ε / 2)) := by
+  rw [trueMinRadius]
 
 /-- The covariance matrix `S (S + ε/2 I)⁻¹ S₁ (S + ε/2 I)⁻¹ S + ε/2 S (S + ε/2 I)⁻¹`
 of the zero-mean Gaussian distribution attaining `trueMinRadius S S₁ ε`. -/
@@ -682,12 +682,19 @@ theorem sinkhornDiscrepancy_minSinkhornCov {S S₁ : Matrix (Fin d) (Fin d) ℝ}
   rw [sinkhornDiscrepancy_gaussian_eq hS hS₁ (posDef_minSinkhornCov hS hS₁ hε) hε.le,
     entropyRegGelbrich_minSinkhornCov hS hS₁ hε]
 
-/-- `trueMinRadius S S₁ ε` is nonnegative. -/
+@[simp]
+theorem trueMinRadius_zero (S S₁ : Matrix (Fin d) (Fin d) ℝ) :
+    trueMinRadius S S₁ 0 = 0 := by
+  simp [trueMinRadius]
+
+/-- `trueMinRadius S S₁ ε` is nonnegative for `0 ≤ ε`. -/
 theorem trueMinRadius_nonneg {S S₁ : Matrix (Fin d) (Fin d) ℝ}
-    (hS : S.PosDef) (hS₁ : S₁.PosDef) {ε : ℝ} (hε : 0 < ε) :
+    (hS : S.PosDef) (hS₁ : S₁.PosDef) {ε : ℝ} (hε : 0 ≤ ε) :
     0 ≤ trueMinRadius S S₁ ε := by
-  rw [← entropyRegGelbrich_minSinkhornCov hS hS₁ hε]
-  exact entropyRegGelbrich_nonneg hS hS₁ (posDef_minSinkhornCov hS hS₁ hε) hε.le
+  rcases eq_or_lt_of_le hε with rfl | hε_pos
+  · simp
+  · rw [← entropyRegGelbrich_minSinkhornCov hS hS₁ hε_pos]
+    exact entropyRegGelbrich_nonneg hS hS₁ (posDef_minSinkhornCov hS hS₁ hε_pos) hε_pos.le
 
 /-- `trueMinRadius S S₁ ε` lower-bounds `sinkhornDiscrepancy` for every measure `Q`. -/
 theorem trueMinRadius_le_sinkhornDiscrepancy {S S₁ : Matrix (Fin d) (Fin d) ℝ}
@@ -872,7 +879,7 @@ theorem trueMinRadius_le_sinkhornDiscrepancy {S S₁ : Matrix (Fin d) (Fin d) �
     change ENNReal.ofReal (‖(e z).1 - (e z).2‖ ^ 2) =
       ENNReal.ofReal ε * ENNReal.ofReal (‖(e z).1 - (e z).2‖ ^ 2 / ε)
     rw [← ENNReal.ofReal_mul hε.le, mul_div_cancel₀ _ hε.ne']
-  have hmin_nn := trueMinRadius_nonneg hS hS₁ hε
+  have hmin_nn := trueMinRadius_nonneg hS hS₁ hε.le
   have hG_eq : ENNReal.ofReal (trueMinRadius S S₁ ε) =
       ENNReal.ofReal ε * ENNReal.ofReal (trueMinRadius S S₁ ε / ε) := by
     rw [← ENNReal.ofReal_mul hε.le, mul_div_cancel₀ _ hε.ne']
@@ -1083,35 +1090,66 @@ theorem trueMinRadius_le_entropyRegGelbrich {S S₁ S₂ : Matrix (Fin d) (Fin d
   rw [sinkhornDiscrepancy_gaussian_eq hS hS₁ hS₂ hε.le] at h1
   exact (ENNReal.ofReal_le_ofReal_iff (entropyRegGelbrich_nonneg hS hS₁ hS₂ hε.le)).mp h1
 
-/-- For `0 < ε`, `gelbrichMatrixSet S S₁ ε ρ` is nonempty iff `trueMinRadius S S₁ ε ≤ ρ`. -/
+/-- For `0 ≤ ε`, `gelbrichMatrixSet S S₁ ε ρ` is nonempty iff `trueMinRadius S S₁ ε ≤ ρ`. -/
 theorem gelbrichMatrixSet_nonempty_iff {S S₁ : Matrix (Fin d) (Fin d) ℝ}
-    (hS : S.PosDef) (hS₁ : S₁.PosDef) {ε : ℝ} (hε : 0 < ε) (ρ : ℝ) :
+    (hS : S.PosDef) (hS₁ : S₁.PosDef) {ε : ℝ} (hε : 0 ≤ ε) (ρ : ℝ) :
     (gelbrichMatrixSet S S₁ ε ρ).Nonempty ↔ trueMinRadius S S₁ ε ≤ ρ := by
-  constructor
-  · rintro ⟨M, hM, hle⟩
-    exact (trueMinRadius_le_entropyRegGelbrich hS hS₁ hM hε).trans hle
-  · intro hle
-    refine ⟨minSinkhornCov S S₁ ε, posDef_minSinkhornCov hS hS₁ hε, ?_⟩
-    rwa [entropyRegGelbrich_minSinkhornCov hS hS₁ hε]
+  rcases eq_or_lt_of_le hε with rfl | hε_pos
+  · constructor
+    · rintro ⟨M, hM, hle⟩
+      rw [trueMinRadius_zero]
+      exact (entropyRegGelbrich_nonneg hS hS₁ hM le_rfl).trans hle
+    · intro hle
+      rw [trueMinRadius_zero] at hle
+      refine ⟨S₁, hS₁, ?_⟩
+      have hsq : CFC.sqrt S₁ * S₁ * CFC.sqrt S₁ = S₁ * S₁ := by
+        have hr : CFC.sqrt S₁ * CFC.sqrt S₁ = S₁ :=
+          CFC.sqrt_mul_sqrt_self S₁ hS₁.posSemidef.nonneg
+        calc CFC.sqrt S₁ * S₁ * CFC.sqrt S₁
+            = CFC.sqrt S₁ * (CFC.sqrt S₁ * CFC.sqrt S₁) * CFC.sqrt S₁ := by rw [hr]
+          _ = (CFC.sqrt S₁ * CFC.sqrt S₁) * (CFC.sqrt S₁ * CFC.sqrt S₁) := by
+              simp only [Matrix.mul_assoc]
+          _ = S₁ * S₁ := by rw [hr]
+      have hrt : CFC.sqrt (S₁ * S₁) = S₁ := CFC.sqrt_mul_self S₁ hS₁.posSemidef.nonneg
+      rw [entropyRegGelbrich_zero, hsq, hrt]
+      linarith
+  · constructor
+    · rintro ⟨M, hM, hle⟩
+      exact (trueMinRadius_le_entropyRegGelbrich hS hS₁ hM hε_pos).trans hle
+    · intro hle
+      refine ⟨minSinkhornCov S S₁ ε, posDef_minSinkhornCov hS hS₁ hε_pos, ?_⟩
+      rwa [entropyRegGelbrich_minSinkhornCov hS hS₁ hε_pos]
 
-/-- For `0 < ε` and `0 ≤ ρ`, `sinkhornAmbiguitySet S S₁ ε ρ` is nonempty iff
+/-- For `0 ≤ ε` and `0 ≤ ρ`, `sinkhornAmbiguitySet S S₁ ε ρ` is nonempty iff
 `trueMinRadius S S₁ ε ≤ ρ`. -/
 theorem sinkhornAmbiguitySet_nonempty_iff {S S₁ : Matrix (Fin d) (Fin d) ℝ}
-    (hS : S.PosDef) (hS₁ : S₁.PosDef) {ε ρ : ℝ} (hε : 0 < ε) (hρ : 0 ≤ ρ) :
+    (hS : S.PosDef) (hS₁ : S₁.PosDef) {ε ρ : ℝ} (hε : 0 ≤ ε) (hρ : 0 ≤ ρ) :
     (sinkhornAmbiguitySet S S₁ ε ρ).Nonempty ↔ trueMinRadius S S₁ ε ≤ ρ := by
-  constructor
-  · rintro ⟨Q, hprob, _, _, hW⟩
-    have hle := (trueMinRadius_le_sinkhornDiscrepancy hS hS₁ hε Q).trans hW
-    exact (ENNReal.ofReal_le_ofReal_iff hρ).mp hle
-  · intro hle
-    refine ⟨multivariateGaussian 0 (minSinkhornCov S S₁ ε), inferInstance,
-      InformationTheory.multivariateGaussian_absolutelyContinuous_multivariateGaussian
-        0 0 (posDef_minSinkhornCov hS hS₁ hε) hS,
-      integral_id_multivariateGaussian, ?_⟩
-    rw [sinkhornDiscrepancy_minSinkhornCov hS hS₁ hε]
-    exact ENNReal.ofReal_le_ofReal hle
+  rcases eq_or_lt_of_le hε with rfl | hε_pos
+  · constructor
+    · intro _
+      rw [trueMinRadius_zero]
+      exact hρ
+    · intro hle
+      obtain ⟨M, hM⟩ := (gelbrichMatrixSet_nonempty_iff hS hS₁ le_rfl ρ).mpr hle
+      exact ⟨multivariateGaussian 0 M,
+        (multivariateGaussian_mem_sinkhornAmbiguitySet_iff hS hS₁ hM.1 le_rfl hρ).mpr hM⟩
+  · constructor
+    · rintro ⟨Q, hprob, _, _, hW⟩
+      have hle := (trueMinRadius_le_sinkhornDiscrepancy hS hS₁ hε_pos Q).trans hW
+      exact (ENNReal.ofReal_le_ofReal_iff hρ).mp hle
+    · intro hle
+      refine ⟨multivariateGaussian 0 (minSinkhornCov S S₁ ε), inferInstance,
+        InformationTheory.multivariateGaussian_absolutelyContinuous_multivariateGaussian
+          0 0 (posDef_minSinkhornCov hS hS₁ hε_pos) hS,
+        integral_id_multivariateGaussian, ?_⟩
+      rw [sinkhornDiscrepancy_minSinkhornCov hS hS₁ hε_pos]
+      exact ENNReal.ofReal_le_ofReal hle
 
 end MinimumRadius
 
 end
+attribute [nolint defsWithUnderscore] sinkhornAmbiguitySet gelbrichMatrixSet gelbrichAmbiguitySet
+  trueMinRadius minSinkhornCov
+
 end Papers.arxiv_2509_00956

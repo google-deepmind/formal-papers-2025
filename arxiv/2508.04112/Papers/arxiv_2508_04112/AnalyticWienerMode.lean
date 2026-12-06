@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -50,11 +50,11 @@ associated Duhamel differentiability and conjugate-symmetry identities.
 
 ## Source correspondence
 
-* Section 3.2 (`sec:kawahara`, `\eqref{eq:kawahara_hyperbolic}`): rescaled Fourier-mode form of
+* Section 3.2 (Eq. (3.35)): rescaled Fourier-mode form of
   the five-component energy-conservative hyperbolic Kawahara approximation.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 namespace Papers.arxiv_2508_04112.AnalyticPDE
@@ -70,7 +70,7 @@ abbrev ModeVec : Type := EuclideanSpace ℂ (Fin 5)
 abbrev ModeSeq : Type := ℤ → ModeVec
 
 /-- Componentwise complex conjugation on `ModeVec`. -/
-def vecConj (v : ModeVec) : ModeVec :=
+@[expose] def vecConj (v : ModeVec) : ModeVec :=
   WithLp.toLp 2 fun j ↦ star (v.ofLp j)
 
 theorem vecConj_def (v : ModeVec) :
@@ -93,7 +93,7 @@ theorem norm_vecConj (v : ModeVec) : ‖vecConj v‖ = ‖v‖ := by
   nlinarith [norm_nonneg (vecConj v), norm_nonneg v]
 
 /-- Componentwise complex conjugation on `ModeVec` as a real linear isometry equivalence. -/
-def vecConjLIE : ModeVec ≃ₗᵢ[ℝ] ModeVec where
+@[expose] def vecConjLIE : ModeVec ≃ₗᵢ[ℝ] ModeVec where
   toFun := vecConj
   invFun := vecConj
   left_inv v := by ext j; simp
@@ -107,7 +107,7 @@ theorem vecConjLIE_apply (v : ModeVec) : vecConjLIE v = vecConj v := rfl
 
 /-- Conjugate-symmetry predicate `vecConj (u (-k)) = u k` characterizing real-valued periodic
 Fourier expansions. -/
-def IsConjSymm (u : ModeSeq) : Prop :=
+@[expose] def IsConjSymm (u : ModeSeq) : Prop :=
   ∀ k : ℤ, vecConj (u (-k)) = u k
 
 theorem isConjSymm_def (u : ModeSeq) :
@@ -132,7 +132,7 @@ theorem norm_ofLp_le (v : ModeVec) (j : Fin 5) : ‖v.ofLp j‖ ≤ ‖v‖ := b
   simpa using PiLp.norm_apply_le v j
 
 /-- Injection of a scalar `z : ℂ` into the `0`-th slot of `ModeVec`. -/
-def e0Vec (z : ℂ) : ModeVec := z • EuclideanSpace.single (0 : Fin 5) (1 : ℂ)
+@[expose] def e0Vec (z : ℂ) : ModeVec := z • EuclideanSpace.single (0 : Fin 5) (1 : ℂ)
 
 theorem e0Vec_def (z : ℂ) :
     e0Vec z = z • EuclideanSpace.single (0 : Fin 5) (1 : ℂ) := rfl
@@ -186,7 +186,7 @@ private lemma abs_mul_exp_le {ρ ρ' : ℝ} (hρ : ρ < ρ') (x : ℝ) :
     _ = Real.exp (ρ' * |x|) := by rw [← Real.exp_add]; ring_nf
 
 /-- Exponentially weighted term `exp (ρ * |k|) * ‖u k‖` for analytic Wiener sequences. -/
-def wienerTerm (ρ : ℝ) (u : ModeSeq) (k : ℤ) : ℝ :=
+@[expose] def wienerTerm (ρ : ℝ) (u : ModeSeq) (k : ℤ) : ℝ :=
   Real.exp (ρ * |(k : ℝ)|) * ‖u k‖
 
 @[simp]
@@ -197,13 +197,13 @@ theorem wienerTerm_nonneg (ρ : ℝ) (u : ModeSeq) (k : ℤ) :
     0 ≤ wienerTerm ρ u k := by unfold wienerTerm; positivity
 
 /-- Analytic Wiener norm `∑' k : ℤ, exp (ρ * |k|) * ‖u k‖`. -/
-def wienerNorm (ρ : ℝ) (u : ModeSeq) : ℝ := ∑' k : ℤ, wienerTerm ρ u k
+@[expose] def wienerNorm (ρ : ℝ) (u : ModeSeq) : ℝ := ∑' k : ℤ, wienerTerm ρ u k
 
 theorem wienerNorm_def (ρ : ℝ) (u : ModeSeq) :
     wienerNorm ρ u = ∑' k : ℤ, wienerTerm ρ u k := rfl
 
 /-- Guarded membership in the analytic Wiener ball of radius `R` at analyticity strip `ρ`. -/
-def IsWienerBounded (ρ R : ℝ) (u : ModeSeq) : Prop :=
+@[expose] def IsWienerBounded (ρ R : ℝ) (u : ModeSeq) : Prop :=
   Summable (wienerTerm ρ u) ∧ wienerNorm ρ u ≤ R
 
 theorem isWienerBounded_def (ρ R : ℝ) (u : ModeSeq) :
@@ -259,7 +259,7 @@ private lemma isWienerBounded_neg {ρ R : ℝ} {u : ModeSeq}
 
 /-- Quadratic Burgers mode convolution `-(i k / 2) ∑' m, (u m)_0 (v (k - m))_0` placed in the
 `0`-th component. -/
-def quadMode (u v : ModeSeq) (k : ℤ) : ModeVec :=
+@[expose] def quadMode (u v : ModeSeq) (k : ℤ) : ModeVec :=
   e0Vec (-(Complex.I * (k : ℂ) / 2) * ∑' m : ℤ, (u m).ofLp 0 * (v (k - m)).ofLp 0)
 
 theorem quadMode_def (u v : ModeSeq) (k : ℤ) :
@@ -470,7 +470,7 @@ theorem isConjSymm_quadMode {u v : ModeSeq} (hu : IsConjSymm u) (hv : IsConjSymm
 
 /-- Rescaled $5 \times 5$ skew-Hermitian linear relaxation symbol matrix $L_\tau(k)$ at mode
 frequency `k : ℤ`. -/
-def kawaharaRescaledMat (τ : ℝ) (k : ℤ) : Matrix (Fin 5) (Fin 5) ℂ :=
+@[expose] def kawaharaRescaledMat (τ : ℝ) (k : ℤ) : Matrix (Fin 5) (Fin 5) ℂ :=
   let σ : ℂ := ((Real.sqrt τ)⁻¹ : ℝ)
   let ik : ℂ := Complex.I * (k : ℂ)
   Matrix.of fun i j : Fin 5 ↦
@@ -504,7 +504,7 @@ private lemma map_star_kawaharaRescaledMat (τ : ℝ) (k : ℤ) :
   ext i j; fin_cases i <;> fin_cases j <;> simp [kawaharaRescaledMat, Matrix.map_apply]
 
 /-- Bounded linear operator on `ModeVec` induced by `kawaharaRescaledMat τ k`. -/
-def linOp (τ : ℝ) (k : ℤ) : ModeVec →L[ℂ] ModeVec :=
+@[expose] def linOp (τ : ℝ) (k : ℤ) : ModeVec →L[ℂ] ModeVec :=
   (Matrix.toEuclideanLin (kawaharaRescaledMat τ k)).toContinuousLinearMap
 
 theorem linOp_def (τ : ℝ) (k : ℤ) :
@@ -587,7 +587,7 @@ private lemma linOp_mem_skewAdjoint (τ : ℝ) (k : ℤ) :
   rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint, conjTranspose_kawaharaRescaledMat, map_neg]
 
 /-- Unitary exponential propagator `exp (t • linOp τ k)` on `ModeVec`. -/
-def propOp (τ t : ℝ) (k : ℤ) : ModeVec →L[ℂ] ModeVec :=
+@[expose] def propOp (τ t : ℝ) (k : ℤ) : ModeVec →L[ℂ] ModeVec :=
   NormedSpace.exp (t • linOp τ k)
 
 theorem propOp_def (τ t : ℝ) (k : ℤ) :

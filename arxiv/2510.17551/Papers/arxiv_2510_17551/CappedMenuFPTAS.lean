@@ -13,13 +13,13 @@ module
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Papers.arxiv_2510_17551.Model
 public import Papers.arxiv_2510_17551.MarkovObstruction
 public import Papers.arxiv_2510_17551.ProductGridDP
 public import Papers.arxiv_2510_17551.NumericsAndFPTAS
 public import Papers.arxiv_2510_17551.DiscretizationError
 public import Papers.arxiv_2510_17551.DiscretizationFPTAS
 
+import Papers.arxiv_2510_17551.Model
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Analysis.Calculus.Deriv.Slope
 import Mathlib.Analysis.Calculus.MeanValue

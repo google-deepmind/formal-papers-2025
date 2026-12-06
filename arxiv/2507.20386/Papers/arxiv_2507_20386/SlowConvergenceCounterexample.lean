@@ -59,7 +59,7 @@ DOI `10.1080/10556788.2026.2683647`) under standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped InnerProductSpace Matrix.Norms.Frobenius
@@ -114,7 +114,7 @@ section SlowConvergenceExample
 
 /-- Symmetric $3\times 3$ cost matrix $\begin{pmatrix} 1 & 1 & 0 \\ 1 & 1 & 0 \\ 0 & 0 & 0
 \end{pmatrix}$ in `Matrix.SymmFrobenius (Fin 3)`. -/
-def slowConvergenceC0 : Matrix.SymmFrobenius (Fin 3) :=
+@[expose] def slowConvergenceC0 : Matrix.SymmFrobenius (Fin 3) :=
   Matrix.SymmFrobenius.ofIsSymm
     (Matrix.of fun i j : Fin 3 ↦ if i.1 ≤ 1 ∧ j.1 ≤ 1 then (1 : ℝ) else 0)
     (by ext i j; simp only [Matrix.transpose_apply, Matrix.of_apply]; split_ifs <;> tauto)
@@ -123,14 +123,14 @@ def slowConvergenceC0 : Matrix.SymmFrobenius (Fin 3) :=
     slowConvergenceC0.toMatrix i j = if i.1 ≤ 1 ∧ j.1 ≤ 1 then (1 : ℝ) else 0 := rfl
 
 /-- Symmetric $3\times 3$ all-ones matrix $J_3$ in `Matrix.SymmFrobenius (Fin 3)`. -/
-def slowConvergenceJ3 : Matrix.SymmFrobenius (Fin 3) :=
+@[expose] def slowConvergenceJ3 : Matrix.SymmFrobenius (Fin 3) :=
   Matrix.SymmFrobenius.ofIsSymm (Matrix.of fun _ _ : Fin 3 ↦ (1 : ℝ)) (by ext; rfl)
 
 @[simp, grind =] lemma slowConvergenceJ3_apply (i j : Fin 3) :
     slowConvergenceJ3.toMatrix i j = 1 := rfl
 
 /-- Symmetric $3\times 3$ identity matrix $I_3$ in `Matrix.SymmFrobenius (Fin 3)`. -/
-def slowConvergenceI3 : Matrix.SymmFrobenius (Fin 3) :=
+@[expose] def slowConvergenceI3 : Matrix.SymmFrobenius (Fin 3) :=
   Matrix.SymmFrobenius.ofIsSymm (1 : Matrix (Fin 3) (Fin 3) ℝ) Matrix.isSymm_one
 
 @[simp, grind =] lemma slowConvergenceI3_apply (i j : Fin 3) :
@@ -138,7 +138,7 @@ def slowConvergenceI3 : Matrix.SymmFrobenius (Fin 3) :=
   change (1 : Matrix (Fin 3) (Fin 3) ℝ) i j = _; simp [Matrix.one_apply]
 
 /-- Two-block slow-convergence SDP (`sec:fail`, $3\times 3 + 1\times 1$). -/
-def slowConvergenceMultiSdp : MultiBlockSdp ![3, 1] 2 0 where
+@[expose] def slowConvergenceMultiSdp : MultiBlockSdp ![3, 1] 2 0 where
   C r := match r with | 0 => slowConvergenceC0 | 1 => scalarSymm 1
   A i r := match i, r with
     | 0, 0 => slowConvergenceI3 | 0, 1 => scalarSymm 1
@@ -459,7 +459,7 @@ theorem slowConvergence_slater_and_linearIndep :
     by rw [barvinokPatakiRank_def]; norm_num [hsq3], hmu⟩
 
 /-- Optimal primal matrix block pair `(diag(0, 0, 4), 0)` for `slowConvergenceMultiSdp`. -/
-def slowConvergenceOptPrimal :
+@[expose] def slowConvergenceOptPrimal :
     ∀ r : Fin 2, Matrix.SymmFrobenius (Fin ((![3, 1] : Fin 2 → ℕ) r))
   | 0 => Matrix.SymmFrobenius.ofIsSymm (Matrix.diagonal ![0, 0, (4 : ℝ)])
       (Matrix.isSymm_diagonal _)
@@ -478,7 +478,7 @@ private lemma slowConvergenceOptPrimal_1_apply (i j : Fin ((![3, 1] : Fin 2 → 
 
 /-- Rank-1 Burer–Monteiro factor pair `(V₁, V₂)` at `multiBlockRank ![3, 1] 2 0` realizing
 `slowConvergenceOptPrimal`. -/
-def slowConvergenceOptFactor :
+@[expose] def slowConvergenceOptFactor :
     ∀ r : Fin 2,
       Matrix (Fin (multiBlockRank ![3, 1] 2 0 r)) (Fin ((![3, 1] : Fin 2 → ℕ) r)) ℝ
   | 0 => Matrix.of fun q i ↦ if q.1 = 0 ∧ i.1 = 2 then 2 else 0
@@ -793,7 +793,7 @@ theorem slowConvergence_kkt_and_unique_optimal :
 /-- Rank-`2` near-optimal Burer–Monteiro factor family `V(ε) : Matrix (Fin 2) (Fin 4) ℝ`
 for `slowConvergenceMixedSdp` (`0 < ε ≤ 2`), realizing objective `ε`, zero first-constraint
 residual, and second-constraint residual `ε`. -/
-noncomputable def slowConvergenceNearOptFactor (ε : ℝ) : Matrix (Fin 2) (Fin 4) ℝ :=
+@[expose] noncomputable def slowConvergenceNearOptFactor (ε : ℝ) : Matrix (Fin 2) (Fin 4) ℝ :=
   Matrix.of fun q j ↦ match q, j with
     | 0, 0 => Real.sqrt (ε / 2)
     | 0, 1 => -Real.sqrt (ε / 2)
@@ -921,5 +921,9 @@ theorem slowConvergence_nearOpt_small_dual_step {ε₀ ε₁ p μ δ : ℝ} (hε
     exact penaltyUpdate_gt_of_gt hμ (by simp; norm_num) (by simpa using hgt)
 
 end SlowConvergenceExample
+
+attribute [nolint defsWithUnderscore] slowConvergenceC0 slowConvergenceJ3 slowConvergenceI3
+  slowConvergenceMultiSdp slowConvergenceMixedSdp slowConvergenceOptPrimal
+  slowConvergenceOptFactor slowConvergenceNearOptFactor
 
 end Papers.arxiv_2507_20386

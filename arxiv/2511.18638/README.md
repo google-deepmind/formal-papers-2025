@@ -2,11 +2,10 @@
 
 Lean 4 formalization of Chidi Elijah Nwakpa, Chinedu Izuchukwu, and Chibueze Christian Okeke,
 *Forward-Backward-Forward Dynamical System for Solving Mixed Variational Inequality Problems*
-(`arXiv:2511.18638`, `Dynamical_system_for_MVIP.tex`).
+(`arXiv:2511.18638v1`, `Dynamical_system_for_MVIP.tex`).
 
 ## Module Structure
 
-- [`Papers/arxiv_2511_18638.lean`](Papers/arxiv_2511_18638/): Root umbrella importing all submodules.
 - [`Defs.lean`](Papers/arxiv_2511_18638/Defs.lean): Mixed variational inequality solution set `mviSolutionSet` and special
   cases (`mviSolutionSet_charIndicator_eq_vip`, `mviSolutionSet_zero_eq_argmin`); generalized
   monotonicity hierarchy (`IsMonotoneOnSet`, `IsStronglyMonotoneOnSet`, `IsPseudomonotoneOnSet`,
@@ -36,11 +35,14 @@ Lean 4 formalization of Chidi Elijah Nwakpa, Chinedu Izuchukwu, and Chibueze Chr
   `integrableOn_norm_sub_fbfAuxMap_sq`, `tendsto_norm_sub_fbfAuxMap_zero`, Lemma 3.5), and weak
   convergence of trajectories to a solution of MVI (`weakClusterPoint_mem_mviSolutionSet`,
   `exists_mem_mviSolutionSet_tendsto_toWeakSpace`, Theorem 3.6).
-- [`Stability.lean`](Papers/arxiv_2511_18638/Stability.lean): Uniqueness of the MVI solution under $h$-strong
-  pseudomonotonicity (`mviSolutionSet_subsingleton_of_hStronglyPseudomonotone`), key residual lower
-  bound (`norm_sub_fbfAuxMap_ge_of_hStronglyPseudomonotone`), exponential squared-norm decay
+- [`Stability.lean`](Papers/arxiv_2511_18638/Stability.lean): Existence and uniqueness of the MVI solution under
+  $h$-strong pseudomonotonicity (`mviSolutionSet_subsingleton_of_hStronglyPseudomonotone`,
+  `exists_mem_mviSolutionSet_of_hStronglyPseudomonotone`,
+  `existsUnique_mem_mviSolutionSet_of_hStronglyPseudomonotone`), key residual lower bound
+  (`norm_sub_fbfAuxMap_ge_of_hStronglyPseudomonotone`), exponential squared-norm decay
   (`norm_sub_sq_le_exp_of_hStronglyPseudomonotone`), and global exponential stability of the
-  equilibrium point (`isGloballyExponentiallyStable_fbfVectorField`, Theorem 3.7).
+  unique equilibrium point (`isGloballyExponentiallyStable_fbfVectorField`,
+  `existsUnique_isGloballyExponentiallyStable_fbfVectorField`, Theorem 3.7).
 - [`Examples.lean`](Papers/arxiv_2511_18638/Examples.lean): Worked examples from Section 4 (`ex1Op`/`ex1Potential` for
   Example 4.1, `ex2Op` for Example 4.2, and `ex3Loss` for Example 4.3) plus joint intended-domain
   non-vacuity witnesses (`jointWitness_hasMVIConvergenceAssumptions`,
@@ -63,7 +65,7 @@ Lean 4 formalization of Chidi Elijah Nwakpa, Chinedu Izuchukwu, and Chibueze Chr
 | Lemma 3.4 (Lyapunov inequality) | `inner_fbfVectorField_sub_le`, `inner_deriv_sub_le_of_hasDerivAt`, `ae_inner_deriv_sub_le` |
 | Lemma 3.5 (Boundedness & $L^2$ residual decay) | `antitoneOn_norm_sub_sq`, `norm_sub_le_initial`, `exists_tendsto_norm_sub`, `integrableOn_norm_sub_fbfAuxMap_sq`, `tendsto_norm_sub_fbfAuxMap_zero` |
 | Theorem 3.6 (Weak convergence) | `weakClusterPoint_mem_mviSolutionSet`, `exists_mem_mviSolutionSet_tendsto_toWeakSpace` |
-| Theorem 3.7 (Global exponential stability) | `mviSolutionSet_subsingleton_of_hStronglyPseudomonotone`, `norm_sub_fbfAuxMap_ge_of_hStronglyPseudomonotone`, `norm_sub_sq_le_exp_of_hStronglyPseudomonotone`, `isGloballyExponentiallyStable_fbfVectorField` |
+| Theorem 3.7 (Global exponential stability) | `mviSolutionSet_subsingleton_of_hStronglyPseudomonotone`, `exists_mem_mviSolutionSet_of_hStronglyPseudomonotone`, `existsUnique_mem_mviSolutionSet_of_hStronglyPseudomonotone`, `norm_sub_fbfAuxMap_ge_of_hStronglyPseudomonotone`, `norm_sub_sq_le_exp_of_hStronglyPseudomonotone`, `isGloballyExponentiallyStable_fbfVectorField`, `existsUnique_isGloballyExponentiallyStable_fbfVectorField` |
 | Example 4.1 | `ex1Set`, `ex1Potential`, `ex1Op`, `ex1_isHPseudomonotoneOnSet`, `ex1_not_isPseudomonotoneOnSet`, `ex1_mviSolutionSet_eq`, `ex1_hasMVILyapunovAssumptions` |
 | Example 4.2 | `ex2Set`, `ex2Op`, `ex2Op_isHStronglyPseudomonotone`, `ex2Op_not_monotone`, `ex2Op_lipschitzWith` |
 | Example 4.3 | `logisticLoss`, `l1Reg`, `ex3Loss`, `convexOn_logisticLoss`, `convexOn_l1Reg`, `convexOn_ex3Loss` |
@@ -74,7 +76,7 @@ See `## Formalization Notes` for minor mathematical edge-case clarifications enc
 
 Minor edge-case clarifications identified while formalizing Nwakpa, Izuchukwu, and Okeke,
 *Forward-Backward-Forward Dynamical System for Solving Mixed Variational Inequality Problems*
-(`arXiv:2511.18638`, `Dynamical_system_for_MVIP.tex`):
+(`arXiv:2511.18638v1`, `Dynamical_system_for_MVIP.tex`):
 
 1. **Remark 2.6(1) — Nontriviality of $\mathcal{C}$ for $\alpha \le \beta$**:
    - **Source statement**: If $\mathcal{T} : \mathcal{H} \to \mathcal{H}$ is $\alpha$-strongly monotone and
@@ -118,25 +120,33 @@ Minor edge-case clarifications identified while formalizing Nwakpa, Izuchukwu, a
      [`ae_inner_deriv_sub_le`](Papers/arxiv_2511_18638/Convergence.lean) proves it almost everywhere on $[0, +\infty)$ for
      all strong global solutions.
 
-4. **Theorem 3.7 — Existence of the equilibrium $\bar{c}$**:
-   - **Source statement**: States that under `(C_2)`–`(C_4)` and $h$-strong pseudomonotonicity of
-     $\mathcal{T}$ on $\mathcal{C}$, the dynamical system (3.2) has a unique equilibrium point
-     $\bar{c} \in S^{MVI(\mathcal{T}; h; \mathcal{C})}$ which is globally exponentially stable.
-   - **Clarification**: In an infinite-dimensional Hilbert space, $h$-strong pseudomonotonicity on an
-     unbounded closed convex set $\mathcal{C}$ without coercivity does not by itself imply
-     nonemptiness of $S^{MVI(\mathcal{T}; h; \mathcal{C})}$; the proof begins by picking
-     $\bar{c} \in S^{MVI(\mathcal{T}; h; \mathcal{C})}$ (Assumption `(C_1)`).
-   - **Formalization**: [`mviSolutionSet_subsingleton_of_hStronglyPseudomonotone`](Papers/arxiv_2511_18638/Stability.lean)
-     proves uniqueness of the MVI solution unconditionally, and
-     [`isGloballyExponentiallyStable_fbfVectorField`](Papers/arxiv_2511_18638/Stability.lean) establishes global exponential
-     stability for any $\bar{c} \in S^{MVI(\mathcal{T}; h; \mathcal{C})}$.
+4. **Theorem 3.7 — Existence and uniqueness of the equilibrium $\bar{c}$**:
+   - **Source statement**: States that when $\mathcal{T} : \mathcal{H} \to \mathcal{H}$ is
+     $h$-strongly pseudomonotone on $\mathcal{C}$ with modulus $\mu > 0$ and $\beta$-Lipschitz
+     continuous with $\beta > 0$, $0 < \lambda < \frac{1}{1 + \beta^2}$, and $h$ is proper, lower
+     semicontinuous, and convex (on the standing nonempty closed convex set $\mathcal{C}$ with
+     $\mathrm{dom}\,h \subseteq \mathcal{C}$), the unique solution $\bar{c}$ of the MVI is a
+     globally exponentially stable equilibrium point of dynamical system (3.2).
+   - **Clarification**: The paper's proof omits the existence argument and opens directly by fixing
+     a solution $\bar{c} \in S^{MVI(\mathcal{T}; h; \mathcal{C})}$. Mathematically, existence (as
+     well as uniqueness) follows unconditionally from Theorem 3.7's stated hypotheses: Hahn–Banach
+     affine minorization of $h$ combined with $h$-strong pseudomonotonicity yields coercivity, Ky Fan
+     minimax (via Brouwer's fixed-point theorem) yields dual MVI solutions on finite convex hulls in
+     a bounded closed convex set $B = \mathcal{C} \cap \overline{B}(x_0, R)$, weak compactness of
+     $B$ yields a dual MVI solution, and Minty's trick yields $\bar{c} \in S^{MVI(\mathcal{T}; h; \mathcal{C})}$.
+   - **Formalization**: [`existsUnique_mem_mviSolutionSet_of_hStronglyPseudomonotone`](Papers/arxiv_2511_18638/Stability.lean)
+     proves existence and uniqueness of $\bar{c} \in S^{MVI(\mathcal{T}; h; \mathcal{C})}$ unconditionally,
+     [`existsUnique_isGloballyExponentiallyStable_fbfVectorField`](Papers/arxiv_2511_18638/Stability.lean)
+     states and proves Theorem 3.7 without an external existence hypothesis, and
+     [`isGloballyExponentiallyStable_fbfVectorField`](Papers/arxiv_2511_18638/Stability.lean) provides the
+     $\bar{c}$-parameterized global exponential stability statement for any explicit solution $\bar{c}$.
 
 ## Source & Attribution
 
 - **Title**: *Forward-Backward-Forward Dynamical System for Solving Mixed Variational Inequality Problems*
 - **Author(s)**: Chidi Elijah Nwakpa, Chinedu Izuchukwu, Chibueze Christian Okeke
 - **Copyright**: Copyright © 2025 Chidi Elijah Nwakpa, Chinedu Izuchukwu, Chibueze Christian Okeke (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.18638 (`arXiv:2511.18638`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2511.18638 (`arXiv:2511.18638v1`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

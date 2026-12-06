@@ -48,29 +48,36 @@ open Cslib.Complexity Cslib.Logic.PL Turing.MultiTapeTM
 * `(3, i, r₁, r₂, h)`: edge-choice clique on `{xPos i r₁, xNeg i r₂}` (`h < t - 2`).
 * `(4, k, p, q, h)`: edge-choice clique on `{good k p, bad k q}` (`h < t - 2`).
 * `(5, k, h, 0, 0)`: auxiliary vertices of `Q_{C_k}` (`h < t - 1 - g_k`). -/
+@[nolint defsWithUnderscore]
 abbrev RVert := ℕ × (ℕ × (ℕ × (ℕ × ℕ)))
 
 /-- Unary tuple encoding of `RVert`. -/
+@[nolint defsWithUnderscore]
 abbrev encRVert : RVert ↪ List Bool :=
   encPair encUnary (encPair encUnary (encPair encUnary (encPair encUnary encUnary)))
 
 /-- Converts `Bool` to `{0, 1}`. -/
-@[expose] def b2n (b : Bool) : ℕ := if b then 1 else 0
+@[expose, nolint defsWithUnderscore]
+def b2n (b : Bool) : ℕ := if b then 1 else 0
 
 /-- The `p`-th literal of the `k`-th clause of `m` (defaulting to `(0, false)`). -/
-@[expose] def litAt (m : CNF ℕ) (k p : ℕ) : ℕ × Bool :=
+@[expose, nolint defsWithUnderscore]
+def litAt (m : CNF ℕ) (k p : ℕ) : ℕ × Bool :=
   (m.getD k []).getD p (0, false)
 
 /-- Tests whether the `p`-th literal of clause `k` is an outer (`X`) variable (`< a`). -/
-@[expose] def isXGood (m : CNF ℕ) (a k p : ℕ) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def isXGood (m : CNF ℕ) (a k p : ℕ) : Bool :=
   decide ((litAt m k p).1 < a)
 
 /-- Tests whether the `p`-th literal of clause `k` is an inner (`Y`) variable (`≥ a`). -/
-@[expose] def isYGood (m : CNF ℕ) (a k p : ℕ) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def isYGood (m : CNF ℕ) (a k p : ℕ) : Bool :=
   !(isXGood m a k p)
 
 /-- Number of `X`-good positions among `{0, 1, 2}` in clause `k`. -/
-@[expose] def xGoodCount (m : CNF ℕ) (a k : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def xGoodCount (m : CNF ℕ) (a k : ℕ) : ℕ :=
   (if isXGood m a k 0 = true then 1 else 0) +
     (if isXGood m a k 1 = true then 1 else 0) +
     (if isXGood m a k 2 = true then 1 else 0)
@@ -89,7 +96,8 @@ theorem xGoodCount_le_three (m : CNF ℕ) (a k : ℕ) : xGoodCount m a k ≤ 3 :
   split <;> split <;> split <;> omega
 
 /-- Tests whether clause `k` contains literal `(v, pol)` in positions `{0, 1, 2}`. -/
-@[expose] def clauseHasLit (m : CNF ℕ) (k v : ℕ) (pol : Bool) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def clauseHasLit (m : CNF ℕ) (k v : ℕ) (pol : Bool) : Bool :=
   decide (litAt m k 0 = (v, pol)) || decide (litAt m k 1 = (v, pol)) ||
     decide (litAt m k 2 = (v, pol))
 
@@ -108,11 +116,13 @@ theorem clauseHasLit_iff (m : CNF ℕ) (k v : ℕ) (pol : Bool) :
     | 2, _ => exact .inr h
 
 /-- Clause index associated with a candidate member of a clause-`X` clique `Q_{C_k}`. -/
-@[expose] def qClauseOf (u : RVert) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def qClauseOf (u : RVert) : ℕ :=
   if u.1 = 5 then u.2.1 else if u.1 = 2 then u.2.2.1 else u.2.2.2.1
 
 /-- Membership predicate of vertex `u` in the clause-`X` clique `Q_{C_k}`. -/
-@[expose] def inQClique (m : CNF ℕ) (a k : ℕ) (u : RVert) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def inQClique (m : CNF ℕ) (a k : ℕ) (u : RVert) : Bool :=
   (decide (u.1 = 5) && decide (u.2.1 = k)) ||
     (decide (u.1 = 2) && decide (u.2.1 = 0) && decide (u.2.2.1 = k) &&
       isXGood m a k u.2.2.2.1) ||
@@ -126,11 +136,13 @@ theorem qClauseOf_eq_of_inQClique {m : CNF ℕ} {a k : ℕ} {u : RVert}
   rcases h with (⟨h1, h2⟩ | ⟨⟨⟨h1, _⟩, h2⟩, _⟩) | ⟨⟨h1, h2⟩, _⟩ <;> simp [qClauseOf, h1, h2]
 
 /-- Tests whether `u` is a clause-bad vertex or a `Y`-good vertex in `G_{C_k}`. -/
-@[expose] def isBadOrYGood (m : CNF ℕ) (a : ℕ) (u : RVert) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def isBadOrYGood (m : CNF ℕ) (a : ℕ) (u : RVert) : Bool :=
   decide (u.1 = 2) && (decide (u.2.1 = 1) || isYGood m a u.2.2.1 u.2.2.2.1)
 
 /-- Directed (pre-symmetrized) edge relation of Rutenburg's graph. -/
-@[expose] def rutDir (m : CNF ℕ) (a : ℕ) (u v : RVert) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def rutDir (m : CNF ℕ) (a : ℕ) (u v : RVert) : Bool :=
   -- (1) G_{x_i} = K_{c, c} and xEdgeClique K_t's
   (decide (u.1 = 0) && decide (v.1 = 0) && decide (u.2.1 ≠ v.2.1) &&
       decide (u.2.2.1 = v.2.2.1)) ||
@@ -163,7 +175,8 @@ theorem qClauseOf_eq_of_inQClique {m : CNF ℕ} {a k : ℕ} {u : RVert}
   (isBadOrYGood m a u && isBadOrYGood m a v && decide (u.2.2.1 ≠ v.2.2.1))
 
 /-- Symmetric irreflexive Boolean adjacency of Rutenburg's graph. -/
-@[expose] def rutAdj (m : CNF ℕ) (a : ℕ) (u v : RVert) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def rutAdj (m : CNF ℕ) (a : ℕ) (u v : RVert) : Bool :=
   decide (u ≠ v) && (rutDir m a u v || rutDir m a v u)
 
 /-- Symmetry of `rutAdj`. -/
@@ -179,7 +192,8 @@ theorem rutAdj_irrefl (m : CNF ℕ) (a : ℕ) (u : RVert) : rutAdj m a u u = fal
   simp [rutAdj]
 
 /-- Complete duplicate-free vertex list of Rutenburg's graph on `(m, a, b, c)` with `t = b + c`. -/
-@[expose] def rutVerts (m : CNF ℕ) (a b c : ℕ) : List RVert :=
+@[expose, nolint defsWithUnderscore]
+def rutVerts (m : CNF ℕ) (a b c : ℕ) : List RVert :=
   let t := b + c
   let v0 : List RVert := (List.range 2).flatMap fun sgn =>
     (List.range a).flatMap fun i => (List.range c).map fun r => (0, (sgn, (i, (r, 0))))
@@ -476,7 +490,8 @@ private theorem bipartite_edge_cover {V : Type*} [DecidableEq V] {d : ℕ} (hd :
       · have := hmul (by omega) (by omega); omega
 
 /-- Membership specification for a Rutenburg vertex list on `(m, a, b, c)`. -/
-@[expose] def IsRutVertList (m : CNF ℕ) (a b c : ℕ) (rvs : List RVert) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsRutVertList (m : CNF ℕ) (a b c : ℕ) (rvs : List RVert) : Prop :=
   rvs.Nodup ∧ ∀ u : RVert, u ∈ rvs ↔
     (∃ sgn < 2, ∃ i < a, ∃ r < c, u = (0, (sgn, (i, (r, 0))))) ∨
     (∃ sgn < 2, ∃ j < b, u = (1, (sgn, (j, (0, 0))))) ∨

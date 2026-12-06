@@ -14,7 +14,11 @@ public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.Perfect
 
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.LocalExtr.Rolle
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.SmoothSeries
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Symmetric Fat Cantor Set and $C^\infty$ Complementary Bump Function
@@ -33,39 +37,43 @@ monotonicity laws on every complementary gap.
   - `isClosed_fatCantorSet`, `zero_mem_fatCantorSet`, `fatCantorSet_subset_Icc`,
     `interior_fatCantorSet_eq_empty`, `dense_compl_fatCantorSet`, `perfect_fatCantorSet`,
     `exists_ne_mem_fatCantorSet_of_mem`, `exists_gap_mem_of_mem_fatCantorSet_inter_Ioo`,
-    `exists_gap_mem_of_mem_fatCantorSet`, `volume_fatCantorSet_inter_Ioo_pos`.
+    `exists_gap_mem_of_mem_fatCantorSet`, `exists_gap_mem_of_mem_Ioo_diff_fatCantorSet`,
+    `volume_fatCantorSet_inter_Ioo_pos`.
 - **Smooth bump function `fatBump`**:
   - `unitBump`, `gapScale`, `gapBump`, `posGapSum`, `fatBump`.
   - `contDiff_fatBump`, `fatBump_nonneg`, `fatBump_neg`, `fatBump_eq_zero_iff`,
     `fatBump_pos_iff`, `fatBump_eq_on_gap`, `fatBump_strictMonoOn_gap_left`,
     `fatBump_strictAntiOn_gap_right`, `fatBump_pos_of_mem_Ioo_gap`,
-    `fatBump_pos_le_of_mem_gap_left`, `fatBump_pos_le_of_mem_gap_right`.
+    `fatBump_pos_le_of_mem_gap_left`, `fatBump_pos_le_of_mem_gap_right`,
+    `deriv_fatBump_eq_zero_of_mem`, `deriv_unitBump_pos_of_mem_Ioo`,
+    `deriv_fatBump_pos_of_mem_gap_left`, `dense_deriv_fatBump_ne_zero`,
+    `fatCantor_partialDeriv_zero_vanish`.
 
 ## Source correspondence
 
-- Supporting $C^\infty$ fat-Cantor construction for `arXiv:2501.17946v1` (non-analytic examples
-  and openness versus full-measure hypotheses in  and
-  ).
+- Supporting $C^\infty$ fat-Cantor construction for `arXiv:2501.17946v1` (openness versus
+  full-measure hypotheses in Theorem 1(ii)–(iii), Remarks 2–3, and Corollaries 1–2).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_17946
 
 open MeasureTheory Set
-open scoped ENNReal
+open scoped ENNReal Topology
 
 /-! ### Stage lengths and gap lengths -/
 
 /-- Length of each stage-`n` closed interval: `2⁻¹ ^ (n + 1) + 2⁻¹ * 4⁻¹ ^ n`. -/
-noncomputable def stageLen (n : ℕ) : ℝ := (2⁻¹ : ℝ) ^ (n + 1) + (2⁻¹ : ℝ) * (4⁻¹ : ℝ) ^ n
+@[expose, nolint defsWithUnderscore] noncomputable def stageLen (n : ℕ) : ℝ :=
+  (2⁻¹ : ℝ) ^ (n + 1) + (2⁻¹ : ℝ) * (4⁻¹ : ℝ) ^ n
 
 /-- Length of each stage-`n` open middle gap: `4⁻¹ ^ (n + 1)`. -/
-noncomputable def gapLen (n : ℕ) : ℝ := (4⁻¹ : ℝ) ^ (n + 1)
+@[expose, nolint defsWithUnderscore] noncomputable def gapLen (n : ℕ) : ℝ := (4⁻¹ : ℝ) ^ (n + 1)
 
 /-- Definitional unfolding of `stageLen`. -/
 lemma stageLen_def (n : ℕ) : stageLen n = (2⁻¹ : ℝ) ^ (n + 1) + (2⁻¹ : ℝ) * (4⁻¹ : ℝ) ^ n := rfl
@@ -106,27 +114,31 @@ lemma exists_stageLen_lt {ε : ℝ} (hε : 0 < ε) : ∃ n : ℕ, stageLen n < �
 /-! ### Stage intervals and complementary gaps on `[0, 1]` -/
 
 /-- Left endpoint of the stage-`n` closed subinterval indexed by `w : Fin n → Bool`. -/
-noncomputable def stageLeft : (n : ℕ) → (Fin n → Bool) → ℝ
+@[expose, nolint defsWithUnderscore] noncomputable def stageLeft : (n : ℕ) → (Fin n → Bool) → ℝ
   | 0, _ => 0
   | n + 1, w =>
     let parent := stageLeft n (Fin.init w)
     if w (Fin.last n) then parent + stageLen (n + 1) + gapLen n else parent
 
 /-- Right endpoint of the stage-`n` closed subinterval indexed by `w : Fin n → Bool`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stageRight (n : ℕ) (w : Fin n → Bool) : ℝ := stageLeft n w + stageLen n
 
 /-- Closed subinterval at stage `n` indexed by `w : Fin n → Bool`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stageInterval (n : ℕ) (w : Fin n → Bool) : Set ℝ :=
   Set.Icc (stageLeft n w) (stageRight n w)
 
 /-- Left endpoint of the open middle gap removed from `stageInterval n w`. -/
-noncomputable def gapLeft (n : ℕ) (w : Fin n → Bool) : ℝ := stageLeft n w + stageLen (n + 1)
+@[expose, nolint defsWithUnderscore] noncomputable def gapLeft (n : ℕ) (w : Fin n → Bool) : ℝ :=
+  stageLeft n w + stageLen (n + 1)
 
 /-- Right endpoint of the open middle gap removed from `stageInterval n w`. -/
-noncomputable def gapRight (n : ℕ) (w : Fin n → Bool) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def gapRight (n : ℕ) (w : Fin n → Bool) : ℝ :=
   stageLeft n w + stageLen (n + 1) + gapLen n
 
 /-- Open middle gap removed from `stageInterval n w`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def gapInterval (n : ℕ) (w : Fin n → Bool) : Set ℝ :=
   Set.Ioo (gapLeft n w) (gapRight n w)
 
@@ -284,10 +296,11 @@ lemma stageInterval_disjoint_of_ne {n : ℕ} {w₁ w₂ : Fin n → Bool} (h : w
 /-! ### Stage sets, positive Cantor set, and gap disjointness -/
 
 /-- Union of all closed subintervals at stage `n`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def stageSet (n : ℕ) : Set ℝ := ⋃ w : Fin n → Bool, stageInterval n w
 
 /-- Positive-half fat Cantor set on `[0, 1]`: `[0, 1]` minus all open middle gaps. -/
-noncomputable def posCantor : Set ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def posCantor : Set ℝ :=
   Set.Icc (0 : ℝ) 1 \ ⋃ (n : ℕ) (w : Fin n → Bool), gapInterval n w
 
 /-- Definitional unfolding of `stageSet`. -/
@@ -414,6 +427,7 @@ lemma one_mem_posCantor : (1 : ℝ) ∈ posCantor := by
 /-! ### Symmetric fat Cantor set, topology, and Lebesgue measure -/
 
 /-- Symmetric fat Cantor set on `[-1, 1]`: `posCantor ∪ Neg.neg '' posCantor`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fatCantorSet : Set ℝ := posCantor ∪ Neg.neg '' posCantor
 
 /-- Definitional unfolding of `fatCantorSet`. -/
@@ -452,7 +466,7 @@ theorem fatCantorSet_subset_Icc : fatCantorSet ⊆ Set.Icc (-1 : ℝ) 1 := fun _
 
 /-- Predicate identifying the bounded complementary open gaps `(a, b)` of `fatCantorSet`:
 either `(gapLeft n w, gapRight n w)` or `(-gapRight n w, -gapLeft n w)`. -/
-def IsComplementaryGap (a b : ℝ) : Prop :=
+@[nolint defsWithUnderscore] def IsComplementaryGap (a b : ℝ) : Prop :=
   ∃ (n : ℕ) (w : Fin n → Bool),
     (a = gapLeft n w ∧ b = gapRight n w) ∨ (a = -gapRight n w ∧ b = -gapLeft n w)
 
@@ -699,6 +713,7 @@ theorem volume_fatCantorSet_inter_Ioo_pos {δ : ℝ} (hδ : 0 < δ) :
 
 /-- Standard $C^\infty$ bump function supported on `(0, 1)`:
 `unitBump t = expNegInvGlue t * expNegInvGlue (1 - t)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def unitBump (t : ℝ) : ℝ := expNegInvGlue t * expNegInvGlue (1 - t)
 
 /-- Definitional unfolding of `unitBump`. -/
@@ -766,11 +781,11 @@ lemma unitBump_strictAntiOn : StrictAntiOn unitBump (Set.Icc (1 / 2 : ℝ) 1) :=
     ⟨by linarith [ht₁.2], by linarith [ht₁.1]⟩ (by linarith)
 
 /-- Positive weight `(n !)⁻¹` scaling stage-`n` gap bumps. -/
-noncomputable def gapScale (n : ℕ) : ℝ := (Nat.factorial n : ℝ)⁻¹
+@[nolint defsWithUnderscore] noncomputable def gapScale (n : ℕ) : ℝ := (Nat.factorial n : ℝ)⁻¹
 private lemma gapScale_pos (n : ℕ) : 0 < gapScale n := by dsimp [gapScale]; positivity
 
 /-- Smooth bump function supported on the single positive gap `gapInterval n w`. -/
-noncomputable def gapBump (n : ℕ) (w : Fin n → Bool) (x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def gapBump (n : ℕ) (w : Fin n → Bool) (x : ℝ) : ℝ :=
   gapScale n * unitBump ((x - gapLeft n w) / gapLen n)
 private lemma contDiff_gapBump (n : ℕ) (w : Fin n → Bool) {m : ℕ∞} :
     ContDiff ℝ m (gapBump n w) :=
@@ -787,6 +802,7 @@ private lemma gapBump_eq_zero_of_notMem {n : ℕ} {w : Fin n → Bool} {x : ℝ}
   simp [gapBump, unitBump_eq_zero_iff.2 hnot]
 
 /-- Sum of all positive-side gap bumps across all stages `n` and words `w : Fin n → Bool`. -/
+@[nolint defsWithUnderscore]
 noncomputable def posGapSum (x : ℝ) : ℝ := ∑' n : ℕ, ∑ w : Fin n → Bool, gapBump n w x
 private lemma posGapSum_nonneg (x : ℝ) : 0 ≤ posGapSum x :=
   tsum_nonneg fun n ↦ Finset.sum_nonneg fun w _ ↦ gapBump_nonneg n w x
@@ -852,7 +868,7 @@ private lemma contDiff_posGapSum : ContDiff ℝ (⊤ : ℕ∞) posGapSum := by
   simp [Finset.sum_const, nsmul_eq_mul, v, gapScale, pow_succ', mul_pow, div_eq_mul_inv]; ring
 
 /-- Global $C^\infty$ nonnegative bump function vanishing precisely on `fatCantorSet`. -/
-noncomputable def fatBump (x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def fatBump (x : ℝ) : ℝ :=
   expNegInvGlue (-1 - x) + expNegInvGlue (x - 1) + posGapSum x + posGapSum (-x)
 
 /-- Definitional unfolding of `fatBump`. -/
@@ -991,5 +1007,433 @@ theorem fatBump_pos_le_of_mem_gap_right {a b t s : ℝ} (hgap : IsComplementaryG
   ⟨fatBump_pos_of_mem_Ioo_gap hgap ⟨(by linarith [hgap.lt] : a < (a + b) / 2).trans_le ht.1, ht.2⟩,
     (fatBump_strictAntiOn_gap_right hgap).antitoneOn ⟨hs.1, hs.2.trans ht.2.le⟩
       ⟨ht.1, ht.2.le⟩ hs.2⟩
+
+/-- Every point `x ∈ (-1, 1) \ fatCantorSet` lies in a complementary open gap `(a, b)` of
+`fatCantorSet`. -/
+theorem exists_gap_mem_of_mem_Ioo_diff_fatCantorSet {x : ℝ}
+    (hx : x ∈ Set.Ioo (-1 : ℝ) 1) (hx_not : x ∉ fatCantorSet) :
+    ∃ a b : ℝ, IsComplementaryGap a b ∧ x ∈ Set.Ioo a b := by
+  by_cases hx0 : 0 ≤ x
+  · have hpos : x ∉ posCantor := fun h ↦ hx_not (posCantor_subset_fatCantorSet h)
+    rw [mem_posCantor_iff] at hpos
+    push Not at hpos
+    obtain ⟨n, w, hxw⟩ := hpos ⟨hx0, hx.2.le⟩
+    exact ⟨gapLeft n w, gapRight n w, isComplementaryGap_pos n w, hxw⟩
+  · have hneg : -x ∉ posCantor := fun h ↦
+      hx_not (neg_mem_fatCantorSet_iff.1 (posCantor_subset_fatCantorSet h))
+    rw [mem_posCantor_iff] at hneg
+    push Not at hneg
+    obtain ⟨n, w, hxw⟩ := hneg ⟨by linarith, by linarith [hx.1]⟩
+    exact ⟨-gapRight n w, -gapLeft n w, isComplementaryGap_neg n w,
+      ⟨by linarith [hxw.2], by linarith [hxw.1]⟩⟩
+
+/-- At every point `x ∈ fatCantorSet`, `deriv fatBump x = 0`. -/
+theorem deriv_fatBump_eq_zero_of_mem {x : ℝ} (hx : x ∈ fatCantorSet) :
+    deriv fatBump x = 0 := by
+  have hfx : fatBump x = 0 := (fatBump_eq_zero_iff x).2 hx
+  have hd : HasDerivAt fatBump (deriv fatBump x) x :=
+    (contDiff_fatBump.differentiable (by norm_num) x).hasDerivAt
+  have hs : Filter.Tendsto (slope fatBump x) (𝓝[≠] x) (𝓝 (deriv fatBump x)) :=
+    hasDerivAt_iff_tendsto_slope.1 hd
+  have hnonneg : 0 ≤ deriv fatBump x := by
+    refine ge_of_tendsto (hs.mono_left (nhdsWithin_mono x fun y (hy : y ∈ Set.Ioi x) ↦
+      ne_of_gt hy)) ?_
+    filter_upwards [self_mem_nhdsWithin] with y (hy : x < y)
+    rw [slope_def_field, hfx, sub_zero]
+    exact div_nonneg (fatBump_nonneg y) (sub_pos.2 hy).le
+  have hnonpos : deriv fatBump x ≤ 0 := by
+    refine le_of_tendsto (hs.mono_left (nhdsWithin_mono x fun y (hy : y ∈ Set.Iio x) ↦
+      ne_of_lt hy)) ?_
+    filter_upwards [self_mem_nhdsWithin] with y (hy : y < x)
+    rw [slope_def_field, hfx, sub_zero]
+    exact div_nonpos_of_nonneg_of_nonpos (fatBump_nonneg y) (sub_neg.2 hy).le
+  exact le_antisymm hnonpos hnonneg
+
+/-- On `(0, 1 / 2)`, `unitBump` has strictly positive derivative. -/
+theorem deriv_unitBump_pos_of_mem_Ioo {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) (1 / 2)) :
+    0 < deriv unitBump t := by
+  have ht0 : t ≠ 0 := ht.1.ne'
+  have ht1 : 1 - t ≠ 0 := by linarith [ht.2]
+  have hev : unitBump =ᶠ[𝓝 t] fun u : ℝ ↦ Real.exp (-u⁻¹ - (1 - u)⁻¹) := by
+    filter_upwards [(isOpen_Ioo (a := (0 : ℝ)) (b := 1)).mem_nhds ⟨ht.1, by linarith [ht.2]⟩]
+      with u hu
+    exact unitBump_eq_exp_of_mem_Ioo hu
+  have hinv1 : HasDerivAt (fun u : ℝ ↦ -u⁻¹) ((t ^ 2)⁻¹) t := by
+    convert (hasDerivAt_inv ht0).neg using 1
+    rw [neg_neg]
+  have hinv2 : HasDerivAt (fun u : ℝ ↦ -(1 - u)⁻¹) (-((1 - t) ^ 2)⁻¹) t := by
+    have hsub : HasDerivAt (fun u : ℝ ↦ 1 - u) (-1 : ℝ) t := (hasDerivAt_id t).const_sub 1
+    convert ((hasDerivAt_inv ht1).comp t hsub).neg using 1
+    · ext u; simp
+    · ring
+  have hexp : HasDerivAt (fun u : ℝ ↦ Real.exp (-u⁻¹ - (1 - u)⁻¹))
+      (Real.exp (-t⁻¹ - (1 - t)⁻¹) * ((t ^ 2)⁻¹ - ((1 - t) ^ 2)⁻¹)) t := by
+    simpa [sub_eq_add_neg] using (hinv1.add hinv2).exp
+  rw [hev.deriv_eq, hexp.deriv]
+  have hsq : t ^ 2 < (1 - t) ^ 2 := by nlinarith [ht.1, ht.2]
+  have hinv_lt : ((1 - t) ^ 2)⁻¹ < (t ^ 2)⁻¹ := inv_strictAnti₀ (sq_pos_of_pos ht.1) hsq
+  exact mul_pos (Real.exp_pos _) (sub_pos.2 hinv_lt)
+
+/-- On the left half `(a, (a + b) / 2)` of any complementary gap, `deriv fatBump x > 0`. -/
+theorem deriv_fatBump_pos_of_mem_gap_left {a b x : ℝ} (hgap : IsComplementaryGap a b)
+    (hx : x ∈ Set.Ioo a ((a + b) / 2)) : 0 < deriv fatBump x := by
+  obtain ⟨c, hcpos, hceq⟩ := fatBump_eq_on_gap hgap
+  have hab : 0 < b - a := sub_pos.2 hgap.lt
+  have hev : fatBump =ᶠ[𝓝 x] fun y : ℝ ↦ c * unitBump ((y - a) / (b - a)) := by
+    filter_upwards [(isOpen_Ioo (a := a) (b := b)).mem_nhds
+      ⟨hx.1, hx.2.trans (by linarith [hgap.lt])⟩] with y hy
+    exact hceq y (Set.Ioo_subset_Icc_self hy)
+  have hu : (x - a) / (b - a) ∈ Set.Ioo (0 : ℝ) (1 / 2) :=
+    ⟨div_pos (sub_pos.2 hx.1) hab, (div_lt_iff₀ hab).2 (by linarith [hx.2])⟩
+  have hd_unit : HasDerivAt unitBump (deriv unitBump ((x - a) / (b - a))) ((x - a) / (b - a)) :=
+    (contDiff_unitBump (n := (⊤ : ℕ∞)).differentiable (by norm_num) _).hasDerivAt
+  have hd_aff : HasDerivAt (fun y : ℝ ↦ (y - a) / (b - a)) (b - a)⁻¹ x := by
+    simpa using ((hasDerivAt_id x).sub_const a).div_const (b - a)
+  have hd_comp : HasDerivAt (fun y : ℝ ↦ c * unitBump ((y - a) / (b - a)))
+      (c * (deriv unitBump ((x - a) / (b - a)) * (b - a)⁻¹)) x := by
+    simpa [Function.comp_def] using (hd_unit.comp x hd_aff).const_mul c
+  rw [hev.deriv_eq, hd_comp.deriv]
+  exact mul_pos hcpos (mul_pos (deriv_unitBump_pos_of_mem_Ioo hu) (inv_pos.2 hab))
+
+/-- The set `{x : ℝ | deriv fatBump x ≠ 0}` is dense in `ℝ`. -/
+theorem dense_deriv_fatBump_ne_zero : Dense {x : ℝ | deriv fatBump x ≠ 0} := by
+  refine dense_iff_inter_open.2 fun U hU hUne ↦ ?_
+  by_cases hIoo : (U ∩ Set.Ioo (-1 : ℝ) 1).Nonempty
+  · have hopen : IsOpen (U ∩ Set.Ioo (-1 : ℝ) 1) := hU.inter isOpen_Ioo
+    obtain ⟨x₀, hx₀_mem, hx₀_compl⟩ := dense_compl_fatCantorSet.inter_open_nonempty
+      (U ∩ Set.Ioo (-1 : ℝ) 1) hopen hIoo
+    obtain ⟨a, b, hgap, hx₀_gap⟩ := exists_gap_mem_of_mem_Ioo_diff_fatCantorSet hx₀_mem.2 hx₀_compl
+    have hV_open : IsOpen (U ∩ Set.Ioo a b) := hU.inter isOpen_Ioo
+    let x₁ := x₀
+    have hx₁_mem : x₁ ∈ U ∩ Set.Ioo a b := ⟨hx₀_mem.1, hx₀_gap⟩
+    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 (hV_open.mem_nhds hx₁_mem)
+    have hpick : ∃ x₂ ∈ U ∩ Set.Ioo a b, x₂ ≠ (a + b) / 2 := by
+      by_cases hmid : x₁ = (a + b) / 2
+      · refine ⟨x₁ + ε / 2, hball ?_, by linarith⟩
+        rw [Metric.mem_ball, Real.dist_eq]
+        simpa [abs_of_pos (half_pos hε)] using half_lt_self hε
+      · exact ⟨x₁, hx₁_mem, hmid⟩
+    obtain ⟨x₂, ⟨hx₂_U, hx₂_gap⟩, hx₂_mid⟩ := hpick
+    rcases lt_or_gt_of_ne hx₂_mid with hlt | hgt
+    · exact ⟨x₂, hx₂_U, (deriv_fatBump_pos_of_mem_gap_left hgap ⟨hx₂_gap.1, hlt⟩).ne'⟩
+    · have hgap_neg : IsComplementaryGap (-b) (-a) := isComplementaryGap_neg_symm hgap
+      have hpos : 0 < deriv fatBump (-x₂) :=
+        deriv_fatBump_pos_of_mem_gap_left hgap_neg ⟨by linarith [hx₂_gap.2], by linarith⟩
+      have hneg_deriv : deriv fatBump x₂ = -deriv fatBump (-x₂) := by
+        have hcomp : (fun y : ℝ ↦ fatBump (-y)) = fatBump := funext fun y ↦ fatBump_neg y
+        have hd : HasDerivAt (fun y : ℝ ↦ fatBump (-y)) (-deriv fatBump (-x₂)) x₂ := by
+          have hd_at := (contDiff_fatBump.differentiable (by norm_num) (-x₂)).hasDerivAt
+          simpa [Function.comp_def] using hd_at.comp x₂ (hasDerivAt_id x₂).neg
+        conv_lhs => rw [← hcomp]
+        exact hd.deriv
+      refine ⟨x₂, hx₂_U, ?_⟩
+      change deriv fatBump x₂ ≠ 0
+      rw [hneg_deriv]; linarith
+  · rw [Set.not_nonempty_iff_eq_empty] at hIoo
+    obtain ⟨x₀, hx₀⟩ := hUne
+    have houtside : x₀ ≤ -1 ∨ 1 ≤ x₀ := by
+      by_contra h
+      push Not at h
+      exact Set.eq_empty_iff_forall_notMem.1 hIoo x₀ ⟨hx₀, h.1, h.2⟩
+    have hgt1 : ∃ x₁ ∈ U, 1 < |x₁| := by
+      obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.1 (hU.mem_nhds hx₀)
+      rcases houtside with hle | hge
+      · refine ⟨x₀ - ε / 2, hball ?_, ?_⟩
+        · rw [Metric.mem_ball, Real.dist_eq]
+          simpa [abs_of_pos (half_pos hε)] using half_lt_self hε
+        · rw [abs_of_neg (by linarith)]; linarith
+      · refine ⟨x₀ + ε / 2, hball ?_, ?_⟩
+        · rw [Metric.mem_ball, Real.dist_eq]
+          simpa [abs_of_pos (half_pos hε)] using half_lt_self hε
+        · rw [abs_of_pos (by linarith)]; linarith
+    obtain ⟨x₁, hx₁_U, hx₁_abs⟩ := hgt1
+    have hout_pos : ∀ {y : ℝ}, 1 < y → 0 < deriv fatBump y := by
+      intro y hy
+      have hev : fatBump =ᶠ[𝓝 y] fun t : ℝ ↦ Real.exp (-(t - 1)⁻¹) := by
+        filter_upwards [(isOpen_Ioi (a := (1 : ℝ))).mem_nhds hy] with t (ht : 1 < t)
+        have ht1 : expNegInvGlue (-1 - t) = 0 :=
+          expNegInvGlue.zero_iff_nonpos.2 (by linarith)
+        have ht2 : expNegInvGlue (t - 1) = Real.exp (-(t - 1)⁻¹) := by
+          simp [expNegInvGlue, (sub_pos.2 ht).not_ge]
+        have ht3 : posGapSum t = 0 := posGapSum_eq_zero_of_notMem fun n w hgap ↦
+          by linarith [(gapInterval_subset_Ioo_zero_one n w hgap).2]
+        have ht4 : posGapSum (-t) = 0 := posGapSum_neg_eq_zero (by linarith)
+        rw [fatBump_def, ht1, ht2, ht3, ht4]; ring
+      have hd : HasDerivAt (fun t : ℝ ↦ Real.exp (-(t - 1)⁻¹))
+          (Real.exp (-(y - 1)⁻¹) * ((y - 1) ^ 2)⁻¹) y := by
+        have hsub : HasDerivAt (fun t : ℝ ↦ t - 1) 1 y := (hasDerivAt_id y).sub_const 1
+        have hinv : HasDerivAt (fun t : ℝ ↦ -(t - 1)⁻¹) (((y - 1) ^ 2)⁻¹) y := by
+          convert ((hasDerivAt_inv (sub_pos.2 hy).ne').comp y hsub).neg using 1
+          · ext t; simp
+          · ring
+        exact hinv.exp
+      rw [hev.deriv_eq, hd.deriv]
+      exact mul_pos (Real.exp_pos _) (inv_pos.2 (sq_pos_of_pos (sub_pos.2 hy)))
+    rcases lt_or_ge x₁ 0 with hx₁_neg | hx₁_nonneg
+    · have hy : 1 < -x₁ := by rwa [abs_of_neg hx₁_neg] at hx₁_abs
+      have hpos := hout_pos hy
+      have hneg_deriv : deriv fatBump x₁ = -deriv fatBump (-x₁) := by
+        have hcomp : (fun y : ℝ ↦ fatBump (-y)) = fatBump := funext fun y ↦ fatBump_neg y
+        have hd : HasDerivAt (fun y : ℝ ↦ fatBump (-y)) (-deriv fatBump (-x₁)) x₁ := by
+          have hd_at := (contDiff_fatBump.differentiable (by norm_num) (-x₁)).hasDerivAt
+          simpa [Function.comp_def] using hd_at.comp x₁ (hasDerivAt_id x₁).neg
+        conv_lhs => rw [← hcomp]
+        exact hd.deriv
+      refine ⟨x₁, hx₁_U, ?_⟩
+      change deriv fatBump x₁ ≠ 0
+      rw [hneg_deriv]; linarith
+    · have hy : 1 < x₁ := by rwa [abs_of_nonneg hx₁_nonneg] at hx₁_abs
+      exact ⟨x₁, hx₁_U, (hout_pos hy).ne'⟩
+
+private lemma fatCantor_gap_endpoints_eq
+    {H : (Fin 2 → ℝ) → ℝ} {Ω : Set (Fin 2 → ℝ)} (hΩ : IsOpen Ω) {δ : ℝ}
+    (hΩ_sub : ∀ z : Fin 2 → ℝ, z 0 ∈ Set.Ioo (-δ) δ → z 1 ∈ Set.Ioo (-δ) δ → z ∈ Ω)
+    (hH_cont : ContDiffOn ℝ 1 H Ω)
+    (hH_orth : ∀ z ∈ Ω,
+      fderiv ℝ H z (Pi.single 0 1) * (-deriv fatBump (z 1)) +
+        fderiv ℝ H z (Pi.single 1 1) * deriv fatBump (z 0) = 0)
+    {c d : ℝ} (hgap_y : IsComplementaryGap c d) (hcd_sub : Set.Icc c d ⊆ Set.Ioo (-δ) δ)
+    {y₀ : ℝ} (hy₀ : y₀ ∈ Set.Ioo c ((c + d) / 2))
+    {a b : ℝ} (hgap_x : IsComplementaryGap a b) (hab_sub : Set.Icc a b ⊆ Set.Ioo (-δ) δ)
+    (hlt : ∀ t ∈ Set.Icc a b, fatBump t < fatBump y₀) :
+    H ![a, y₀] = H ![b, y₀] := by
+  let S : Set ℝ := Set.Ioo c ((c + d) / 2)
+  let M : ℝ := fatBump ((c + d) / 2)
+  have hMy_lt : fatBump y₀ < M :=
+    fatBump_strictMonoOn_gap_left hgap_y ⟨hy₀.1.le, hy₀.2.le⟩ ⟨by linarith [hgap_y.lt], le_rfl⟩
+      hy₀.2
+  let T : Set ℝ := Set.Ioo 0 M
+  have himg : ∀ u ∈ T, ∃ y ∈ S, fatBump y = u := by
+    intro u hu
+    have hfa : fatBump c = 0 := (fatBump_eq_zero_iff c).2 hgap_y.left_mem
+    have hcont : ContinuousOn fatBump (Set.Icc c ((c + d) / 2)) :=
+      contDiff_fatBump.continuous.continuousOn
+    have hmem := intermediate_value_Ioo (by linarith [hgap_y.lt] : c ≤ (c + d) / 2) hcont
+    rw [hfa] at hmem
+    exact hmem hu
+  choose g_inv hg_mem hg_eq using fun u (hu : u ∈ T) ↦ himg u hu
+  let gInv (u : ℝ) : ℝ := if hu : u ∈ T then g_inv u hu else 0
+  have hgInv_mem : ∀ u ∈ T, gInv u ∈ S := fun u hu ↦ by simp [gInv, hu, hg_mem u hu]
+  have hgInv_eq : ∀ u ∈ T, fatBump (gInv u) = u := fun u hu ↦ by simp [gInv, hu, hg_eq u hu]
+  have hgInv_contAt : ∀ u₀ ∈ T, ContinuousAt gInv u₀ := by
+    intro u₀ hu₀
+    rw [Metric.continuousAt_iff]
+    intro ε hε
+    let y₁ := gInv u₀
+    have hy₁S : y₁ ∈ S := hgInv_mem u₀ hu₀
+    let r := min ε (min (y₁ - c) ((c + d) / 2 - y₁))
+    have hr_pos : 0 < r := lt_min hε (lt_min (sub_pos.2 hy₁S.1) (sub_pos.2 hy₁S.2))
+    have hr_le1 : r ≤ ε := min_le_left _ _
+    have hr_le2 : r ≤ y₁ - c := (min_le_right _ _).trans (min_le_left _ _)
+    have hr_le3 : r ≤ (c + d) / 2 - y₁ := (min_le_right _ _).trans (min_le_right _ _)
+    have hyL_mem : y₁ - r ∈ Set.Icc c ((c + d) / 2) := ⟨by linarith, by linarith [hy₁S.2]⟩
+    have hyR_mem : y₁ + r ∈ Set.Icc c ((c + d) / 2) := ⟨by linarith [hy₁S.1], by linarith⟩
+    have hmono := fatBump_strictMonoOn_gap_left hgap_y
+    have hltL : fatBump (y₁ - r) < u₀ := by
+      rw [← hgInv_eq u₀ hu₀]
+      exact hmono hyL_mem ⟨hy₁S.1.le, hy₁S.2.le⟩ (by linarith)
+    have hltR : u₀ < fatBump (y₁ + r) := by
+      rw [← hgInv_eq u₀ hu₀]
+      exact hmono ⟨hy₁S.1.le, hy₁S.2.le⟩ hyR_mem (by linarith)
+    let η := min (u₀ - fatBump (y₁ - r)) (fatBump (y₁ + r) - u₀)
+    have hη_pos : 0 < η := lt_min (sub_pos.2 hltL) (sub_pos.2 hltR)
+    refine ⟨min η (min u₀ (M - u₀)), lt_min hη_pos (lt_min hu₀.1 (sub_pos.2 hu₀.2)), ?_⟩
+    intro u hu
+    rw [Real.dist_eq] at hu ⊢
+    have hu_bd : |u - u₀| < min u₀ (M - u₀) := lt_of_lt_of_le hu (min_le_right _ _)
+    have hmin1 : min u₀ (M - u₀) ≤ u₀ := min_le_left _ _
+    have hmin2 : min u₀ (M - u₀) ≤ M - u₀ := min_le_right _ _
+    have huT : u ∈ T := ⟨by linarith [(abs_lt.1 hu_bd).1], by linarith [(abs_lt.1 hu_bd).2]⟩
+    have hu_η : |u - u₀| < η := lt_of_lt_of_le hu (min_le_left _ _)
+    have hη1 : η ≤ u₀ - fatBump (y₁ - r) := min_le_left _ _
+    have hη2 : η ≤ fatBump (y₁ + r) - u₀ := min_le_right _ _
+    have hbuL : fatBump (y₁ - r) < fatBump (gInv u) := by
+      rw [hgInv_eq u huT]; linarith [(abs_lt.1 hu_η).1]
+    have hbuR : fatBump (gInv u) < fatBump (y₁ + r) := by
+      rw [hgInv_eq u huT]; linarith [(abs_lt.1 hu_η).2]
+    have hyuS := hgInv_mem u huT
+    have hyu_gt : y₁ - r < gInv u := by
+      by_contra hle; push Not at hle
+      exact hbuL.not_ge (hmono.monotoneOn ⟨hyuS.1.le, hyuS.2.le⟩ hyL_mem hle)
+    have hyu_lt : gInv u < y₁ + r := by
+      by_contra hle; push Not at hle
+      exact hbuR.not_ge (hmono.monotoneOn hyR_mem ⟨hyuS.1.le, hyuS.2.le⟩ hle)
+    exact (abs_lt.2 ⟨by linarith, by linarith⟩).trans_le hr_le1
+  have hgInv_deriv : ∀ u₀ ∈ T, HasDerivAt gInv (deriv fatBump (gInv u₀))⁻¹ u₀ := by
+    intro u₀ hu₀
+    have hfa : HasDerivAt fatBump (deriv fatBump (gInv u₀)) (gInv u₀) :=
+      (contDiff_fatBump.differentiable (by norm_num) _).hasDerivAt
+    have hpos : deriv fatBump (gInv u₀) ≠ 0 :=
+      (deriv_fatBump_pos_of_mem_gap_left hgap_y (hgInv_mem u₀ hu₀)).ne'
+    have hev : ∀ᶠ u in 𝓝 u₀, fatBump (gInv u) = u := by
+      filter_upwards [isOpen_Ioo.mem_nhds hu₀] with u hu
+      exact hgInv_eq u hu
+    exact hfa.of_local_left_inverse (hgInv_contAt u₀ hu₀) hpos hev
+  let γ (t : ℝ) : ℝ := gInv (fatBump y₀ - fatBump t)
+  have hγ_mem : ∀ t ∈ Set.Icc a b, fatBump y₀ - fatBump t ∈ T := fun t ht ↦
+    ⟨sub_pos.2 (hlt t ht), by linarith [fatBump_nonneg t, hMy_lt]⟩
+  have hγ_deriv : ∀ t ∈ Set.Icc a b,
+      HasDerivAt γ (-deriv fatBump t * (deriv fatBump (γ t))⁻¹) t := by
+    intro t ht
+    have h1 : HasDerivAt (fun s ↦ fatBump y₀ - fatBump s) (-deriv fatBump t) t :=
+      ((contDiff_fatBump.differentiable (by norm_num) t).hasDerivAt).const_sub (fatBump y₀)
+    have h2 : HasDerivAt gInv (deriv fatBump (γ t))⁻¹ (fatBump y₀ - fatBump t) :=
+      hgInv_deriv _ (hγ_mem t ht)
+    dsimp only [γ]
+    convert h2.comp t h1 using 1
+    · rfl
+    · ring
+  have hγ_a : γ a = y₀ := by
+    have hfa : fatBump a = 0 := (fatBump_eq_zero_iff a).2 hgap_x.left_mem
+    have haT : fatBump y₀ - fatBump a ∈ T := hγ_mem a ⟨le_rfl, hgap_x.lt.le⟩
+    have haT' : fatBump y₀ ∈ T := by simpa [hfa] using haT
+    have h1 : fatBump (γ a) = fatBump y₀ := by simp [γ, hfa, hgInv_eq _ haT']
+    have h2 : γ a ∈ S := hgInv_mem _ haT
+    exact (fatBump_strictMonoOn_gap_left hgap_y).injOn ⟨h2.1.le, h2.2.le⟩
+      ⟨hy₀.1.le, hy₀.2.le⟩ h1
+  have hγ_b : γ b = y₀ := by
+    have hfb : fatBump b = 0 := (fatBump_eq_zero_iff b).2 hgap_x.right_mem
+    have hbT : fatBump y₀ - fatBump b ∈ T := hγ_mem b ⟨hgap_x.lt.le, le_rfl⟩
+    have hbT' : fatBump y₀ ∈ T := by simpa [hfb] using hbT
+    have h1 : fatBump (γ b) = fatBump y₀ := by simp [γ, hfb, hgInv_eq _ hbT']
+    have h2 : γ b ∈ S := hgInv_mem _ hbT
+    exact (fatBump_strictMonoOn_gap_left hgap_y).injOn ⟨h2.1.le, h2.2.le⟩
+      ⟨hy₀.1.le, hy₀.2.le⟩ h1
+  let φ (t : ℝ) : ℝ := H ![t, γ t]
+  have hφ_deriv : ∀ t ∈ Set.Icc a b, HasDerivAt φ 0 t := by
+    intro t ht
+    have hγS : γ t ∈ S := hgInv_mem _ (hγ_mem t ht)
+    have hγIcc : γ t ∈ Set.Icc c d := ⟨hγS.1.le, hγS.2.le.trans (by linarith [hgap_y.lt])⟩
+    have hzΩ : ![t, γ t] ∈ Ω := hΩ_sub ![t, γ t] (hab_sub ht) (hcd_sub hγIcc)
+    have hH_diff : DifferentiableAt ℝ H ![t, γ t] :=
+      (hH_cont.differentiableOn one_ne_zero).differentiableAt (hΩ.mem_nhds hzΩ)
+    let v : Fin 2 → ℝ :=
+      (1 : ℝ) • Pi.single (0 : Fin 2) (1 : ℝ) +
+        (-deriv fatBump t * (deriv fatBump (γ t))⁻¹) • Pi.single (1 : Fin 2) (1 : ℝ)
+    have hcurve : HasDerivAt (fun s : ℝ ↦ (![s, γ s] : Fin 2 → ℝ)) v t := by
+      have hcurve_eq : (fun s : ℝ ↦ (![s, γ s] : Fin 2 → ℝ)) =
+          fun s : ℝ ↦ s • Pi.single (0 : Fin 2) (1 : ℝ) +
+            γ s • Pi.single (1 : Fin 2) (1 : ℝ) := by
+        ext s i; fin_cases i <;> simp
+      rw [hcurve_eq]
+      exact ((hasDerivAt_id t).smul_const _).add ((hγ_deriv t ht).smul_const _)
+    have hcomp := hH_diff.hasFDerivAt.comp_hasDerivAt t hcurve
+    have hval : (fderiv ℝ H ![t, γ t]) v = 0 := by
+      dsimp [v]
+      rw [map_add, map_smul, map_smul]
+      have horth := hH_orth ![t, γ t] hzΩ
+      simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at horth
+      have hpos : deriv fatBump (γ t) ≠ 0 :=
+        (deriv_fatBump_pos_of_mem_gap_left hgap_y hγS).ne'
+      simp only [smul_eq_mul, one_mul]
+      field_simp
+      linarith
+    rw [hval] at hcomp
+    exact hcomp
+  have heq : φ a = φ b := (convex_Icc a b).is_const_of_fderivWithin_eq_zero
+    (fun t ht ↦ (hφ_deriv t ht).differentiableAt.differentiableWithinAt)
+    (fun t ht ↦ by
+      rw [(hφ_deriv t ht).hasFDerivAt.hasFDerivWithinAt.fderivWithin
+        (uniqueDiffOn_Icc hgap_x.lt t ht)]
+      simp)
+    (Set.left_mem_Icc.mpr hgap_x.lt.le) (Set.right_mem_Icc.mpr hgap_x.lt.le)
+  simpa [φ, hγ_a, hγ_b] using heq
+
+/-- If `H` is `C^1` on an open set `Ω ⊇ (-δ, δ)²` and `∇H` is orthogonal to
+`(-deriv fatBump y, deriv fatBump x)` on `Ω`, then `∂₀ H ![x, y] = 0` on
+`(fatCantorSet ∩ (-δ, δ))²`. -/
+theorem fatCantor_partialDeriv_zero_vanish
+    {H : (Fin 2 → ℝ) → ℝ} {Ω : Set (Fin 2 → ℝ)} (hΩ : IsOpen Ω) {δ : ℝ}
+    (hΩ_sub : ∀ z : Fin 2 → ℝ, z 0 ∈ Set.Ioo (-δ) δ → z 1 ∈ Set.Ioo (-δ) δ → z ∈ Ω)
+    (hH_cont : ContDiffOn ℝ 1 H Ω)
+    (hH_orth : ∀ z ∈ Ω,
+      fderiv ℝ H z (Pi.single 0 1) * (-deriv fatBump (z 1)) +
+        fderiv ℝ H z (Pi.single 1 1) * deriv fatBump (z 0) = 0) :
+    ∀ x ∈ fatCantorSet ∩ Set.Ioo (-δ) δ, ∀ y ∈ fatCantorSet ∩ Set.Ioo (-δ) δ,
+      fderiv ℝ H ![x, y] (Pi.single 0 1) = 0 := by
+  let pd0 : (Fin 2 → ℝ) → ℝ := fun z ↦ fderiv ℝ H z (Pi.single (0 : Fin 2) (1 : ℝ))
+  have hpd_cont : ContinuousOn pd0 Ω :=
+    (hH_cont.continuousOn_fderiv_of_isOpen hΩ le_rfl).clm_apply continuousOn_const
+  have hstepC : ∀ x ∈ fatCantorSet ∩ Set.Ioo (-δ) δ,
+      ∀ {c d : ℝ}, IsComplementaryGap c d → Set.Icc c d ⊆ Set.Ioo (-δ) δ →
+      ∀ y₀ ∈ Set.Ioo c ((c + d) / 2), pd0 ![x, y₀] = 0 := by
+    intro x hx c d hgap_y hcd_sub y₀ hy₀
+    have hy₀_Ioo : y₀ ∈ Set.Ioo (-δ) δ :=
+      hcd_sub ⟨hy₀.1.le, hy₀.2.le.trans (by linarith [hgap_y.lt])⟩
+    have hxy₀_Ω : ![x, y₀] ∈ Ω := hΩ_sub ![x, y₀] hx.2 hy₀_Ioo
+    have hpd_at : ContinuousAt (fun t : ℝ ↦ pd0 ![t, y₀]) x := by
+      have hcomp : ContinuousAt (fun t : ℝ ↦ (![t, y₀] : Fin 2 → ℝ)) x := by
+        rw [continuousAt_pi]
+        intro i; fin_cases i <;> [exact continuousAt_id; exact continuousAt_const]
+      exact (hpd_cont.continuousAt (hΩ.mem_nhds hxy₀_Ω)).comp (f := fun t : ℝ ↦ ![t, y₀]) hcomp
+    by_contra hne
+    have hε : 0 < |pd0 ![x, y₀]| := abs_pos.2 hne
+    obtain ⟨η, hη, hη_ball⟩ := Metric.continuousAt_iff.1 hpd_at _ hε
+    have hy₀_pos : 0 < fatBump y₀ :=
+      fatBump_pos_of_mem_Ioo_gap hgap_y ⟨hy₀.1, hy₀.2.trans (by linarith [hgap_y.lt])⟩
+    obtain ⟨η₂, hη₂, hfb_ball⟩ := Metric.continuousAt_iff.1
+      contDiff_fatBump.continuous.continuousAt (fatBump y₀) hy₀_pos
+    obtain ⟨a, b, hgap_x, _, _, _, hab_sub, _⟩ :=
+      exists_gap_mem_of_mem_fatCantorSet_inter_Ioo hx.1 hx.2 (lt_min hη hη₂)
+    have hlt : ∀ t ∈ Set.Icc a b, fatBump t < fatBump y₀ := fun t ht ↦ by
+      have ht_Ioo := (hab_sub ht).2
+      have htx : dist t x < η₂ := by
+        rw [Real.dist_eq, abs_lt]
+        exact ⟨by linarith [ht_Ioo.1, min_le_right η η₂],
+          by linarith [ht_Ioo.2, min_le_right η η₂]⟩
+      have hdist := hfb_ball htx
+      rwa [(fatBump_eq_zero_iff x).2 hx.1, Real.dist_eq, sub_zero,
+        abs_of_nonneg (fatBump_nonneg t)] at hdist
+    have heq_ab : H ![a, y₀] = H ![b, y₀] :=
+      fatCantor_gap_endpoints_eq hΩ hΩ_sub hH_cont hH_orth hgap_y hcd_sub hy₀ hgap_x
+        (fun t ht ↦ (hab_sub ht).1) hlt
+    have hslice_deriv : ∀ t ∈ Set.Icc a b,
+        HasDerivAt (fun s : ℝ ↦ H ![s, y₀]) (pd0 ![t, y₀]) t := fun t ht ↦ by
+      have hzΩ : ![t, y₀] ∈ Ω := hΩ_sub ![t, y₀] (hab_sub ht).1 hy₀_Ioo
+      have hH_diff : DifferentiableAt ℝ H ![t, y₀] :=
+        (hH_cont.differentiableOn one_ne_zero).differentiableAt (hΩ.mem_nhds hzΩ)
+      have hcurve : HasDerivAt (fun s : ℝ ↦ (![s, y₀] : Fin 2 → ℝ)) (Pi.single 0 1) t := by
+        have heq : (fun s : ℝ ↦ (![s, y₀] : Fin 2 → ℝ)) =
+            fun s : ℝ ↦ s • Pi.single (0 : Fin 2) (1 : ℝ) +
+              y₀ • Pi.single (1 : Fin 2) (1 : ℝ) := by
+          ext s i; fin_cases i <;> simp
+        rw [heq]
+        simpa using ((hasDerivAt_id t).smul_const (Pi.single (0 : Fin 2) (1 : ℝ))).add_const
+          (y₀ • Pi.single (1 : Fin 2) (1 : ℝ))
+      exact hH_diff.hasFDerivAt.comp_hasDerivAt t hcurve
+    obtain ⟨ξ, hξ, hξ_deriv⟩ := exists_hasDerivAt_eq_zero hgap_x.lt
+      (fun t ht ↦ (hslice_deriv t ht).continuousAt.continuousWithinAt) heq_ab
+      fun t ht ↦ hslice_deriv t (Set.Ioo_subset_Icc_self ht)
+    have hξ_dist : dist ξ x < η := by
+      have hξ_Ioo := (hab_sub (Set.Ioo_subset_Icc_self hξ)).2
+      rw [Real.dist_eq, abs_lt]
+      exact ⟨by linarith [hξ_Ioo.1, min_le_left η η₂],
+        by linarith [hξ_Ioo.2, min_le_left η η₂]⟩
+    have hdist_pd := hη_ball hξ_dist
+    rw [hξ_deriv, Real.dist_eq, zero_sub, abs_neg] at hdist_pd
+    exact lt_irrefl _ hdist_pd
+  intro x hx y hy
+  have hxy_Ω : ![x, y] ∈ Ω := hΩ_sub ![x, y] hx.2 hy.2
+  have hpd_at : ContinuousAt (fun s : ℝ ↦ pd0 ![x, s]) y := by
+    have hcomp : ContinuousAt (fun s : ℝ ↦ (![x, s] : Fin 2 → ℝ)) y := by
+      rw [continuousAt_pi]
+      intro i; fin_cases i <;> [exact continuousAt_const; exact continuousAt_id]
+    exact (hpd_cont.continuousAt (hΩ.mem_nhds hxy_Ω)).comp (f := fun s : ℝ ↦ ![x, s]) hcomp
+  by_contra hne
+  have hε : 0 < |pd0 ![x, y]| := abs_pos.2 hne
+  obtain ⟨η, hη, hη_ball⟩ := Metric.continuousAt_iff.1 hpd_at _ hε
+  obtain ⟨c, d, hgap_y, _, _, _, hcd_sub, _⟩ :=
+    exists_gap_mem_of_mem_fatCantorSet_inter_Ioo hy.1 hy.2 hη
+  let y₀ := (3 * c + d) / 4
+  have hy₀_gap : y₀ ∈ Set.Ioo c ((c + d) / 2) :=
+    ⟨by dsimp [y₀]; linarith [hgap_y.lt], by dsimp [y₀]; linarith [hgap_y.lt]⟩
+  have hy₀_Icc : y₀ ∈ Set.Icc c d := ⟨hy₀_gap.1.le, hy₀_gap.2.le.trans (by linarith [hgap_y.lt])⟩
+  have hy₀_dist : dist y₀ y < η := by
+    have hy₀_Ioo := (hcd_sub hy₀_Icc).2
+    rw [Real.dist_eq, abs_lt]; exact ⟨by linarith [hy₀_Ioo.1], by linarith [hy₀_Ioo.2]⟩
+  have hdist_pd := hη_ball hy₀_dist
+  rw [hstepC x hx hgap_y (fun t ht ↦ (hcd_sub ht).1) y₀ hy₀_gap, Real.dist_eq, zero_sub, abs_neg]
+    at hdist_pd
+  exact lt_irrefl _ hdist_pd
 
 end Papers.arxiv_2501_17946

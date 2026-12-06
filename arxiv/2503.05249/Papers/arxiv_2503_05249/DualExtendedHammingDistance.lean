@@ -276,6 +276,7 @@ private lemma dualQ1_lt {r : ℕ} (hr : 1 ≤ r) : 2 ^ (r - 1) < 2 ^ r :=
 
 /-- Weight-`3` logical witness `X_{2^{r-1}-1} Z_{2^{r-1}} X_{2^{r-1}-1+2^r}` (line 311 of
 `arXiv:2503.05249v1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def dualWitnessErr (r : ℕ) (hr : 2 ≤ r) : pauliQubitGroup (2 ^ (r + 1)) :=
   let q₀ : Fin (2 ^ r) := ⟨2 ^ (r - 1) - 1, dualQ0_lt r⟩
   let q₁ : Fin (2 ^ r) := ⟨2 ^ (r - 1), dualQ1_lt (by omega)⟩

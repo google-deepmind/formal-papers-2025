@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harmender Gahlawat, "Pushing Cops and
-   Robber on Graphs of Maximum Degree 4", arXiv:2505.21450v1, https://arxiv.org/abs/2505.21450v1.
+   Robber on Graphs of Maximum Degree 4", arXiv:2505.21450v2, https://arxiv.org/abs/2505.21450v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2505_21450.PushGame
 
 This module formalizes the structure and pursuit-evasion theory of oriented graphs that can be
 transformed into directed acyclic graphs (DAGs) via vertex pushes, as developed in Harmender
-Gahlawat, *Pushing Cops and Robber on Graphs of Maximum Degree 4* (`arXiv:2505.21450`), proved in
+Gahlawat, *Pushing Cops and Robber on Graphs of Maximum Degree 4* (`arXiv:2505.21450v2`), proved in
 standard Lean axioms:
 
 1. **Orientations pushable to DAGs (`IsPushableToDAG`)**:
@@ -73,19 +73,19 @@ standard Lean axioms:
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{L:pushDAG}` (Lemma 3.1, lines 321–332): `pushSet_compl_reflTransGen_step` and
+  - Lemma 3.1 (lines 321–332): `pushSet_compl_reflTransGen_step` and
     `exists_pushList_compl_reflTransGen_step`.
-  - `\label{T:DAG}` (Lemma 3.2, lines 335–340): `exists_isPushReachable_isAcyclic_of_isSource`,
+  - Lemma 3.2 (lines 335–340): `exists_isPushReachable_isAcyclic_of_isSource`,
     `exists_isPushReachable_isAcyclic_forall_reflTransGen`, and
     `exists_isPushReachable_isAcyclic_unique_source`.
-  - `\label{C:DAG}` (Theorem 1.1, lines 219–223 and 343–346):
+  - Theorem 1.1 (lines 219–223 and 343–346):
     `classicalCapturesFrom_of_isAcyclic_reflTransGen`,
     `isCopWin_one_of_isAcyclic_unique_isSource`,
     `isStrongPushCopWin_one_of_isPushableToDAG`, and
     `strongPushCopNumber_eq_one_of_isPushableToDAG`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_21450
 
@@ -96,7 +96,7 @@ variable {V : Type*}
 
 /-- A digraph `D` is pushable to a DAG if some finite sequence of vertex pushes transforms `D` into
 an acyclic digraph `D'`. -/
-def IsPushableToDAG (D : Digraph V) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsPushableToDAG (D : Digraph V) : Prop :=
   ∃ D' : Digraph V, IsPushReachable D D' ∧ D'.IsAcyclic
 
 lemma isPushableToDAG_def (D : Digraph V) :
@@ -616,7 +616,7 @@ section WitnessFinFour
 
 /-- The 4-vertex diamond simple graph on `Fin 4` (`K₄` minus the edge `{1, 3}`, equivalently the
 4-cycle `0-1-2-3-0` together with the chord `0-2`). -/
-def diamondGraphFinFour : SimpleGraph (Fin 4) where
+@[expose, nolint defsWithUnderscore] def diamondGraphFinFour : SimpleGraph (Fin 4) where
   Adj u v := u ≠ v ∧ ¬ ((u = 1 ∧ v = 3) ∨ (u = 3 ∧ v = 1))
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, by tauto⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
@@ -645,7 +645,7 @@ theorem not_adj_diamondGraphFinFour_one_three : ¬ diamondGraphFinFour.Adj 1 3 :
 
 /-- Cyclic orientation of `diamondGraphFinFour` with directed 3-cycle `0 → 1 → 2 → 0` and arcs
 `0 → 3` and `3 → 2`. -/
-def cyclicDiamondDigraph : Digraph (Fin 4) where
+@[expose, nolint defsWithUnderscore] def cyclicDiamondDigraph : Digraph (Fin 4) where
   Adj u v :=
     (u = 0 ∧ v = 1) ∨ (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 0) ∨
       (u = 0 ∧ v = 3) ∨ (u = 3 ∧ v = 2)

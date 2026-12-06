@@ -12,7 +12,7 @@
 
 ## Scope
 
-All definitions, intermediate lemmas, examples, main existence/verification theorems, and comparative statics in Sections 1–5 of `GweeZervos.tex` (`arXiv:2509.09835v1`, 1,755 compiled lines) are formalized inside `namespace Papers.arxiv_2509_09835` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero extra axioms, zero megatheorems, and zero unproved conjecture hypotheses.
+All definitions, intermediate lemmas, examples, main existence/verification theorems, and comparative statics in Sections 1–4 of `GweeZervos.tex` (`arXiv:2509.09835v1`, 1,755 compiled lines) are formalized inside `namespace Papers.arxiv_2509_09835` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero extra axioms, zero megatheorems, and zero unproved conjecture hypotheses.
 
 Five mathematical statements or auxiliary proof steps in the source preprint do not hold in general under the standing assumptions (`Assumption1` and `Assumption2`): the spurious normalizing constant in Example 1 (L316), the sign typo in Example 2 (L450), the auxiliary identities $H_+(\beta_+) = 0$ and $\Gamma(\beta_+) = \alpha_-$ in Section 4's proof of Theorem 3(I) (L1117, L1165, L1172–1173), the claim $\lim_{\theta \downarrow 0} \lambda_\star'(\theta) = \infty$ in Lemma 5(I) (L1488–1489), and the derivative signs $\alpha_\star'(\theta) < 0$, $\beta_\star'(\theta) > 0$ in Lemma 5(II) (L1493–1501). All five are documented with compiling genuine-carrier counterexamples and repaired statements in [Formalization Notes](#formalization-notes). All core results (Examples 1–3, Remark 1, Lemmas 1–2, Theorems 3(I)–(II), Theorem 4, and the corrected Lemma 5) are formally proved, together with non-vacuity witnesses on `ProbabilityTheory.SingleWienerSpace`.
 
@@ -59,11 +59,12 @@ Paper-independent analytic and probabilistic prerequisites are built on `Mathlib
 
 ## Verification
 
-Build the umbrella library and inspect axiom usage under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+Build the package and inspect axiom usage under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ```bash
 lake build
-lake exe axioms --module Papers.arxiv_2509_09835
+lake exe axioms --module Papers.arxiv_2509_09835.Verification
+lake exe axioms --module Papers.arxiv_2509_09835.ComparativeStatics
 ```
 
 ## Formalization Notes
@@ -116,7 +117,7 @@ Each item below documents a mathematical statement or intermediate step in the c
 
 - **Compiled statement**: Lemma 5(I) claims that under Assumptions 1 and 2,
   $$\lambda_\star'(\theta) > 0 \quad \text{and} \quad \lim_{\theta \downarrow 0} \lambda_\star'(\theta) = \infty.$$
-- **Discrepancy**: While $\lambda_\star'(\theta) > 0$ holds, $\lambda_\star'(\theta)$ is uniformly bounded above for all $\theta > 0$ and cannot diverge to $\infty$ as $\theta \downarrow 0$. Indeed, by Theorem 3(II) we have $|w_x(y, \theta)| = |\phi'(y)/(\theta\phi(y))| \le K$ on $(\alpha_\star, \beta_\star)$, so $\bigl(\phi'(y)\bigr)^2 \le \theta^2 K^2 \phi(y)^2$. Using the uniform bound $\sigma^2(y) < C$ from Assumption 1, the eigenfunction normalization (24), and the $\theta$-derivative identity in Lemma 1,
+- **Discrepancy**: While $\lambda_\star'(\theta) > 0$ holds, $\lambda_\star'(\theta)$ is uniformly bounded above for all $\theta > 0$ and cannot diverge to $\infty$ as $\theta \downarrow 0$. Indeed, by Theorem 3(II) we have $|w_x(y, \theta)| = |\phi'(y)/(\theta\phi(y))| \le K$ on $(\alpha_\star, \beta_\star)$, so $\bigl(\phi'(y)\bigr)^2 \le \theta^2 K^2 \phi(y)^2$. Using the uniform bound $\sigma^2(y) < C$ from Assumption 1, the eigenfunction normalization (27), and the $\theta$-derivative identity in Lemma 1,
   $$\lambda_\star'(\theta) = \frac{1}{\theta} \int_{\alpha_\star}^{\beta_\star} q(y)\bigl(\phi'(y)\bigr)^2\,\mathrm{d}y \le \frac{1}{2} C K^2 \int_{\alpha_\star}^{\beta_\star} \frac{2\theta q(y)}{\sigma^2(y)}\phi(y)^2\,\mathrm{d}y = \frac{1}{2} C K^2$$
   (strictly, since $\sigma^2(y) < C$ on the nontrivial interval $(\alpha_\star, \beta_\star)$). The misreading in `GweeZervos.tex:1527–1529` comes from treating the explicit $1/\theta$ factor in the $\theta$-derivative identity of Lemma 1 as dominating while omitting that $\phi' = \theta w'\phi$ carries an offsetting factor $\theta$.
 - **Formal counterexamples**:
@@ -142,3 +143,4 @@ Each item below documents a mathematical statement or intermediate step in the c
 
 - **Terminal evaluation $w(X_{T+})$ vs. $w(X_T)$ (`GweeZervos.tex:1403` vs. `1430`, and `986` vs. `1018`)**: In the proof of Lemma 2, the reflected control $\xi^{\alpha,\beta}$ is continuous on $(0, \infty)$, so $X_{T+}^{\alpha,\beta} = X_T^{\alpha,\beta}$ for every $T > 0$ (`totalCost_reflectedControl_eq_indist`). In the proof of Theorem 4, line 1403 obtains $+w(X_{T+}, \theta - \varepsilon)$ on the left-hand side and line 1430 writes $+(\theta - \varepsilon)w(X_T, \theta - \varepsilon)$ on the right-hand side without accounting for a possible jump $\Delta \xi_T$ at $t = T$. While the line 1430 inequality itself remains valid, proving it rigorously uses the pre-jump $C^2$ Itô formula (`itoTanaka_totalCost_contDiff_lt_indist` in [`ReflectedPerformance.lean`](Papers/arxiv_2509_09835/ReflectedPerformance.lean)) together with $k_\pm \ge 0$ (`Verification.lean`), which absorbs $w(X_{T+}) - w(X_T)$ into the terminal jump cost at $t = T$.
 - **Standing positivity convention (`GweeZervos.tex:362`)**: Assumption 2 calls $h$ "positive", whereas Examples 2–3 take $h(x) = c x^2$ with $h(0) = 0$; [`Formulation.lean`](Papers/arxiv_2509_09835/Formulation.lean) formalizes the intended nonnegativity condition `∀ x : ℝ, 0 ≤ h x`.
+- **Usual-conditions null-completeness (`GweeZervos.tex:248`)**: Section 2 assumes filtered probability spaces satisfy the usual conditions (completeness and right-continuity); Lemma 2 (`isAdmissibleControl_reflectedControl`, `performanceIndex_reflectedControl_eq` in [`ReflectedPerformance.lean`](Papers/arxiv_2509_09835/ReflectedPerformance.lean)) and Theorem 4 (`verification_main_theorem` in [`Verification.lean`](Papers/arxiv_2509_09835/Verification.lean)) carry this explicitly as `hnull : ProbabilityTheory.IsNullComplete μ Ω`.

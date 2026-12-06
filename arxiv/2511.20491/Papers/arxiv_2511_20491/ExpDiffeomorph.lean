@@ -31,7 +31,7 @@ import TauCeti.Geometry.Manifold.LocalDiffeomorph.Prod.Basic
 /-!
 # Diffeomorphism Property of the Riemannian Exponential Map
 
-Formalization of Section 5 (`\label{prop:diff}`, lines 205–285) of Yu. Sachkov,
+Formalization of Section 5 (Proposition 2, lines 205–285) of Yu. Sachkov,
 *"Family of Riemannian problems on the Heisenberg group"* (`arXiv:2511.20491v1`): smooth manifold
 carriers `ExpDomainN` and `openTargetD`, **Proposition 2(1)** (`expTauRaw_mem_expTargetSet`,
 `expTauRaw_sq_add_sq`), loop formula at `τ = π` (`expTauRaw_pi`), monotonicity and solvability of
@@ -72,6 +72,7 @@ private lemma sin_eq_two_mul_half (w : ℝ) :
 /-! ### 1. Domain `N`, Target `D`, and Polar Coordinates -/
 
 /-- Open polar-angle interval `(0, π/2) ⊆ ℝ` as an open submanifold. -/
+@[nolint defsWithUnderscore]
 def openThetaInterval : Opens ℝ := ⟨Ioo 0 (Real.pi / 2), isOpen_Ioo⟩
 theorem openThetaInterval_def : openThetaInterval = ⟨Ioo 0 (Real.pi / 2), isOpen_Ioo⟩ := by rfl
 @[simp] theorem coe_openThetaInterval : (openThetaInterval : Set ℝ) = Ioo 0 (Real.pi / 2) := by rfl
@@ -79,6 +80,7 @@ theorem openThetaInterval_def : openThetaInterval = ⟨Ioo 0 (Real.pi / 2), isOp
     θ ∈ openThetaInterval ↔ θ ∈ Ioo 0 (Real.pi / 2) := by rfl
 
 /-- Open rescaled-time interval `(0, 2π) ⊆ ℝ` as an open submanifold. -/
+@[nolint defsWithUnderscore]
 def openTauInterval : Opens ℝ := ⟨Ioo 0 (2 * Real.pi), isOpen_Ioo⟩
 theorem openTauInterval_def : openTauInterval = ⟨Ioo 0 (2 * Real.pi), isOpen_Ioo⟩ := by rfl
 @[simp] theorem coe_openTauInterval : (openTauInterval : Set ℝ) = Ioo 0 (2 * Real.pi) := by rfl
@@ -86,9 +88,11 @@ theorem openTauInterval_def : openTauInterval = ⟨Ioo 0 (2 * Real.pi), isOpen_I
     τ ∈ openTauInterval ↔ τ ∈ Ioo 0 (2 * Real.pi) := by rfl
 
 /-- Smooth preimage manifold `N = (0, π/2) × ℝ/(2πℤ) × (0, 2π)`. -/
+@[nolint defsWithUnderscore]
 abbrev ExpDomainN : Type := openThetaInterval × AddCircle (2 * Real.pi) × openTauInterval
 
 /-- Target set `D = {(x, y, z) ∈ ℝ³ | x² + y² > 0 ∧ z > 0}`. -/
+@[nolint defsWithUnderscore]
 def expTargetSet : Set (ℝ × ℝ × ℝ) := {q | 0 < q.1 ^ 2 + q.2.1 ^ 2 ∧ 0 < q.2.2}
 theorem expTargetSet_def :
     expTargetSet = {q : ℝ × ℝ × ℝ | 0 < q.1 ^ 2 + q.2.1 ^ 2 ∧ 0 < q.2.2} := by rfl
@@ -102,12 +106,14 @@ theorem isOpen_expTargetSet : IsOpen expTargetSet :=
     (isOpen_lt continuous_const (continuous_snd.comp continuous_snd))
 
 /-- Smooth open target submanifold `D ⊆ ℝ³`. -/
+@[nolint defsWithUnderscore]
 def openTargetD : Opens (ℝ × ℝ × ℝ) := ⟨expTargetSet, isOpen_expTargetSet⟩
 theorem openTargetD_def : openTargetD = ⟨expTargetSet, isOpen_expTargetSet⟩ := by rfl
 @[simp] theorem coe_openTargetD : (openTargetD : Set (ℝ × ℝ × ℝ)) = expTargetSet := by rfl
 @[simp] theorem mem_openTargetD_iff {q : ℝ × ℝ × ℝ} : q ∈ openTargetD ↔ q ∈ expTargetSet := by rfl
 
 /-- Exponential map in `(θ, φ, τ)` coordinates with `t = ε τ / sin θ`. -/
+@[nolint defsWithUnderscore]
 def expTauRaw (ε θ : ℝ) (φ : AddCircle (2 * Real.pi)) (τ : ℝ) : ℝ × ℝ × ℝ :=
   expEpsCircle ε θ φ (ε * τ / Real.sin θ)
 theorem expTauRaw_def (ε θ : ℝ) (φ : AddCircle (2 * Real.pi)) (τ : ℝ) :
@@ -170,6 +176,7 @@ theorem expTauRaw_mem_expTargetSet {ε : ℝ} (hε : 0 < ε) {θ : ℝ} (hθ : �
         (mul_pos (sq_pos_of_pos hε) hτ.1)
 
 /-- Restricted exponential map `Exp : N → D` between `ExpDomainN` and `openTargetD`. -/
+@[nolint defsWithUnderscore]
 def expMapND (ε : ℝ) (hε : 0 < ε) (p : ExpDomainN) : openTargetD :=
   ⟨expTauRaw ε p.1.1 p.2.1 p.2.2.1, mem_openTargetD_iff.mpr
     (expTauRaw_mem_expTargetSet hε (mem_openThetaInterval_iff.mp p.1.2) p.2.1
@@ -186,6 +193,7 @@ theorem expMapND_def (ε : ℝ) (hε : 0 < ε) (p : ExpDomainN) :
 /-! ### 2. Heisenberg Vertical Profile Function `heisenbergProfile` -/
 
 /-- Vertical profile `heisenbergProfile τ = (τ - sin τ) / (8 sin²(τ / 2))`. -/
+@[nolint defsWithUnderscore]
 def heisenbergProfile (τ : ℝ) : ℝ := (τ - Real.sin τ) / (8 * Real.sin (τ / 2) ^ 2)
 
 theorem heisenbergProfile_def (τ : ℝ) :
@@ -339,7 +347,7 @@ theorem existsUnique_heisenbergProfile_eq {R z : ℝ} (ε : ℝ) (hR : 0 < R) (h
     ⟨lt_of_lt_of_le ha_Ioo.1 hτ_Icc.1, lt_of_le_of_lt hτ_Icc.2 hb_Ioo.2⟩
   exact ⟨τ, ⟨hτ, hΦτ⟩, fun τ' ⟨hτ', hΦτ'⟩ ↦ hΦ_mono.injOn hτ' hτ (hΦτ'.trans hΦτ.symm)⟩
 
-/-! ### 3. Bijectivity, Smooth Local Diffeomorphism, and Proposition 2(2) (`\label{prop:diff}`) -/
+/-! ### 3. Bijectivity, Smooth Local Diffeomorphism, and Proposition 2(2) -/
 
 private lemma expTauRaw_snd_snd_eq_profile {ε : ℝ} (hε : ε ≠ 0) {θ : ℝ} (hsin : Real.sin θ ≠ 0)
     (φ : AddCircle (2 * Real.pi)) {τ : ℝ} (hτ : Real.sin (τ / 2) ≠ 0) :
@@ -596,6 +604,7 @@ theorem isLocalDiffeomorph_expMapND (ε : ℝ) (hε : 0 < ε) :
     hcont_ND.continuousAt
 
 /-- Smooth `C^∞` diffeomorphism `expNDiffeomorph ε hε : ExpDomainN ≃ₘ^∞ openTargetD`. -/
+@[nolint defsWithUnderscore]
 def expNDiffeomorph (ε : ℝ) (hε : 0 < ε) :
     Diffeomorph (𝓘(ℝ, ℝ).prod (𝓘(ℝ, ℝ).prod 𝓘(ℝ, ℝ))) 𝓘(ℝ, ℝ × ℝ × ℝ)
       ExpDomainN openTargetD ∞ where
@@ -645,6 +654,7 @@ theorem isCoveringMap_expMapND (ε : ℝ) (hε : 0 < ε) : IsCoveringMap (expMap
 /-! ### 4. Global Cartesian Slab Injectivity and Image (`|v₃| < 2π ε²`) -/
 
 /-- Image of `cartSlabSet ε = {v | |v₃| < 2π ε²}` under `cartExpEps ε`. -/
+@[nolint defsWithUnderscore]
 def cartSlabTargetSet (ε : ℝ) : Set (ℝ × ℝ × ℝ) :=
   {q | q.1 = 0 ∧ q.2.1 = 0 → |q.2.2| < 2 * Real.pi * ε ^ 2}
 

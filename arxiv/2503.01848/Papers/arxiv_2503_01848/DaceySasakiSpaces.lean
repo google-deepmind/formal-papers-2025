@@ -29,26 +29,35 @@ $\mathcal{CL}(X', \perp)$. All proofs use only standard Lean axioms.
 
 Corresponds to Section 7 of `Implicative-ortholattices_as_orthogonality_spaces.tex`:
 
-- `\label{dacey-30}`: `isDaceySpace_nonzero_iff_orthoclosed_ioml`.
-- `\label{dacey-40}`: `isDaceySpace_nonzero_iff_ortho_mem_booleanSubalgebra`.
-- `\label{sasm-10}`: `isDaceySpace_nonzero_of_isSasakiSpace`.
-- `\label{sasm-10-10}`: `iolDown`, `iolDown_def`, `mem_iolDown`, `iolPerpSet`, `iolPerpSet_def`,
-  `mem_iolPerpSet`, `principalDown`, `principalDown_def`, `mem_principalDown`,
-  `iolDown_inter_iolDown_bCompl`, `iolDown_inter_ortho_eq_singleton_zero`, `iolPerpSet_iolDown`,
-  `iolDown_bCompl_eq_ortho`, `iolPerpSet_iolDown_inter_ne_zero`, `perpSet_principalDown`,
-  `principalDown_bCompl_eq_ortho`, `iolDown_inter_iolDown`, `principalDown_inter_principalDown`,
-  `iolDown_imp`, `principalDown_imp`, `iInter_iolDown`, `iInter_principalDown`,
-  `iolPerpSet_eq_iolDown_sInfL`, `perpSet_eq_principalDown_sInfL`.
-- `\label{sasm-20-10}`: `isOrthoclosed_principalDown`, `principalDownOrthoclosed`,
-  `coe_principalDownOrthoclosed`, `mem_principalDownOrthoclosed`, `principalDown_injective`,
-  `principalDownOrthoclosed_injective`, `orthoclosed_eq_range_principalDown`,
-  `setOf_isOrthoclosed_eq_range_principalDown`, `range_principalDownOrthoclosed`,
-  `completeIOL_equiv_orthoclosed`, `completeIOL_equiv_orthoclosed_apply`.
-- `\label{sasm-20}`: `completeIOML_sasakiMap`, `completeIOML_isSasakiSpace`,
-  `completeIOML_isDaceySpace`.
-- `\label{sasm-50}`: `isSasakiSpace_of_exists_isFullSasakiProjSet`.
-- `\label{normal-20}`, `\label{normal-30}`: `isNormal_nonzero_iff_perpSet_isDecomposition`.
-- `\label{normal-40}`: `blockBooleanSubalgebra`, `mem_blockBooleanSubalgebra_iff`,
+- Definition 7.1 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1781`):
+  `isDaceySpace_nonzero_iff_orthoclosed_ioml`.
+- Proposition 7.2 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1787`):
+  `isDaceySpace_nonzero_iff_ortho_mem_booleanSubalgebra`.
+- Definition 7.3 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1807`):
+  `isDaceySpace_nonzero_of_isSasakiSpace`.
+- Lemma 7.4 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1827`):
+  `iolDown`, `iolDown_def`, `mem_iolDown`, `iolPerpSet`, `iolPerpSet_def`, `mem_iolPerpSet`,
+  `principalDown`,
+  `principalDown_def`, `mem_principalDown`, `iolDown_inter_iolDown_bCompl`,
+  `iolDown_inter_ortho_eq_singleton_zero`, `iolPerpSet_iolDown`, `iolDown_bCompl_eq_ortho`,
+  `iolPerpSet_iolDown_inter_ne_zero`, `perpSet_principalDown`, `principalDown_bCompl_eq_ortho`,
+  `iolDown_inter_iolDown`, `principalDown_inter_principalDown`, `iolDown_imp`, `principalDown_imp`,
+  `iInter_iolDown`, `iInter_principalDown`, `iolPerpSet_eq_iolDown_sInfL`,
+  `perpSet_eq_principalDown_sInfL`.
+- Proposition 7.5 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1875`):
+  `isOrthoclosed_principalDown`, `principalDownOrthoclosed`, `coe_principalDownOrthoclosed`,
+  `mem_principalDownOrthoclosed`, `principalDown_injective`, `principalDownOrthoclosed_injective`,
+  `orthoclosed_eq_range_principalDown`, `setOf_isOrthoclosed_eq_range_principalDown`,
+  `range_principalDownOrthoclosed`, `completeIOLEquivOrthoclosed`,
+  `completeIOLEquivOrthoclosed_apply`.
+- Theorem 7.6 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1897`):
+  `completeIOMLSasakiMap`, `completeIOML_isSasakiSpace`, `completeIOML_isDaceySpace`.
+- Proposition 7.7 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1923`):
+  `isSasakiSpace_of_exists_isFullSasakiProjSet`.
+- Definition 7.8 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1939`) and Lemma 7.9
+  (`:1947`): `isNormal_nonzero_iff_perpSet_isDecomposition`.
+- Proposition 7.10 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1953`):
+  `blockBooleanSubalgebra`, `mem_blockBooleanSubalgebra_iff`,
   `blockBooleanSubalgebra_isImplicativeBoolean`.
 
 ## Formalization Notes
@@ -426,7 +435,7 @@ theorem range_principalDownOrthoclosed :
 
 /-- Every complete implicative ortholattice `X` is isomorphic as an implicative ortholattice to
 $\mathcal{CL}(X', \perp)$ via $H(x) = \downarrow x \cap X'$. -/
-noncomputable def completeIOL_equiv_orthoclosed :
+noncomputable def completeIOLEquivOrthoclosed :
     @ImplicativeOrtholatticeEquiv X (Orthoclosed (Nonzero X)) _
       (orthoclosedImplicativeOrtholattice X) :=
   @ImplicativeOrtholatticeEquiv.mk X (Orthoclosed (Nonzero X)) _
@@ -450,15 +459,15 @@ noncomputable def completeIOL_equiv_orthoclosed :
           Set (Nonzero X))
       rw [orthoclosedIOL_zero_coe, coe_principalDownOrthoclosed, principalDown_zero])
 
-/-- Pointwise evaluation of `completeIOL_equiv_orthoclosed`:
+/-- Pointwise evaluation of `completeIOLEquivOrthoclosed`:
 $H(x) = \downarrow x \cap X'$. -/
 @[simp]
-lemma completeIOL_equiv_orthoclosed_apply (x : X) :
+lemma completeIOLEquivOrthoclosed_apply (x : X) :
     @DFunLike.coe _ _ _
       (@EquivLike.toFunLike _ _ _
         (@ImplicativeOrtholatticeEquiv.instEquivLike X (Orthoclosed (Nonzero X)) _
           (orthoclosedImplicativeOrtholattice X)))
-      completeIOL_equiv_orthoclosed x = principalDownOrthoclosed x := by
+      completeIOLEquivOrthoclosed x = principalDownOrthoclosed x := by
   rfl
 
 end CompleteIOL
@@ -472,7 +481,7 @@ variable {X : Type*} [CompleteImplicativeOrthomodularLattice X]
 /-- The Sasaki map onto an orthoclosed subset $A = \downarrow x \cap X'$ of $(X', \perp)$ for a
 complete implicative orthomodular lattice, induced by restricting the Sasaki projection $\varphi_x$
 to $\complement A^\perp = X' \setminus \downarrow x^*$. -/
-def completeIOML_sasakiMap (A : Orthoclosed (Nonzero X)) : SasakiMap A :=
+def completeIOMLSasakiMap (A : Orthoclosed (Nonzero X)) : SasakiMap A :=
   let x : X := CompleteImplicativeOrtholattice.sInfL
     ((fun u : Nonzero X ↦ bCompl u.val) '' perpSet (A : Set (Nonzero X)))
   have hA : (A : Set (Nonzero X)) = principalDown x := by
@@ -501,7 +510,7 @@ def completeIOML_sasakiMap (A : Orthoclosed (Nonzero X)) : SasakiMap A :=
 /-- The associated orthogonality space $(X', \perp)$ of any complete implicative orthomodular
 lattice is a Sasaki space. -/
 theorem completeIOML_isSasakiSpace : IsSasakiSpace (Nonzero X) :=
-  isSasakiSpace_iff.mpr fun A ↦ ⟨completeIOML_sasakiMap A⟩
+  isSasakiSpace_iff.mpr fun A ↦ ⟨completeIOMLSasakiMap A⟩
 
 /-- The associated orthogonality space $(X', \perp)$ of any complete implicative orthomodular
 lattice is a Dacey space. -/
@@ -686,6 +695,10 @@ theorem blockBooleanSubalgebra_isImplicativeBoolean {E : Set (Nonzero X)}
   rw [hlhs, hrhs, hset]
 
 end NormalBlockBoolean
+
+attribute [nolint defsWithUnderscore]
+  iolDown iolPerpSet principalDown principalDownOrthoclosed completeIOLEquivOrthoclosed
+  completeIOMLSasakiMap blockBooleanSubalgebra
 
 end Papers.arxiv_2503_01848
 

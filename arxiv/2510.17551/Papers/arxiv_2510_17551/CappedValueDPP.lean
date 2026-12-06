@@ -77,20 +77,20 @@ variable [MeasurableSpace G] {m : DecompressionModel G}
 
 /-- Accrued running risk `R_h(z, P, u, g) = ∫₀ʰ ∑_i φ_i(S_i(t)) dt` along `arc : OnlineArc m z0 h`
 (`subsec:cap-dpp`). -/
-noncomputable def OnlineArc.runningRisk {z0 h : ℝ} (arc : OnlineArc m z0 h)
+@[expose] noncomputable def OnlineArc.runningRisk {z0 h : ℝ} (arc : OnlineArc m z0 h)
     (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
   ∫ t in (0 : ℝ)..h, m.runningPenalty (arc.z t) (arc.tissueState P t)
 
 /-- Definitional equality for `OnlineArc.runningRisk`. -/
 theorem OnlineArc.runningRisk_def {z0 h : ℝ} (arc : OnlineArc m z0 h)
     (P : EuclideanSpace ℝ (Fin m.n)) :
-    arc.runningRisk P = ∫ t in (0 : ℝ)..h, m.runningPenalty (arc.z t) (arc.tissueState P t) := by
+    arc.runningRisk P = ∫ t in (0 : ℝ)..h, m.runningPenalty (arc.z t) (arc.tissueState P t) :=
   rfl
 
 /-- Evaluation lemma for `OnlineArc.runningRisk`. -/
 @[simp] theorem OnlineArc.runningRisk_apply {z0 h : ℝ} (arc : OnlineArc m z0 h)
     (P : EuclideanSpace ℝ (Fin m.n)) :
-    arc.runningRisk P = ∫ t in (0 : ℝ)..h, m.runningPenalty (arc.z t) (arc.tissueState P t) := by
+    arc.runningRisk P = ∫ t in (0 : ℝ)..h, m.runningPenalty (arc.z t) (arc.tissueState P t) :=
   rfl
 
 /-- Nonnegativity of `OnlineArc.runningRisk`. -/

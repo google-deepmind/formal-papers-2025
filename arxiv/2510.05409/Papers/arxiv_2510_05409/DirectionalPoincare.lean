@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo L. Dattori da Silva, André Pedroso
-   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409,
+   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409v1,
    https://arxiv.org/abs/2510.05409. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,30 +17,30 @@ import Mathlib.LinearAlgebra.Matrix.Symmetric
 /-!
 # Directional Poincaré Inequality on Compact Lie Groups
 
-This module formalizes Section 3.1 (`\label{sect_nec_suff}`) of Dattori da Silva and Pedroso Kowacs
+This module formalizes Section 3.1 of Dattori da Silva and Pedroso Kowacs
 (`arXiv:2510.05409`):
 
-1. **Mean-zero necessity and one-dimensional reduction (`\label{prop_necessary}`)**:
+1. **Mean-zero necessity and one-dimensional reduction (Proposition 3.1)**:
    `directional_poincare_meanZero_mp` proves unconditionally that a directional Poincaré
    inequality on mean-value-zero functions in `H^1(G)` forces `\lambda_{\min}[\sigma_Y(\xi)] \ge
    C \langle \xi \rangle^{-(\delta - 1)}` for every non-trivial `[\xi] \in \widehat{G}`, while
    `directional_poincare_meanZero_of_dim_eq_one` proves the full equivalence unconditionally when
    all irreducible representations are one-dimensional (e.g. on any torus; the general compact
-   Lie group sufficiency and torus rigidity `\label{coro_poincare_implies_torus}` are proved
-   unconditionally in `Papers.«arxiv-2510.05409».GreenfieldWallach`).
-2. **Fourier characterization of `(\ker P|_{H^{m+s}(G)})^\perp` (`\label{def_EY}`,
-   `\label{prop_EP_equiv_Fourier}`)**:
+   Lie group sufficiency and torus rigidity (Corollary 3.2) are proved
+   unconditionally in `Papers.arxiv_2510_05409.GreenfieldWallach`).
+2. **Fourier characterization of `(\ker P|_{H^{m+s}(G)})^\perp` (Definition 3.3,
+   Proposition 3.4)**:
    `orthKerSobolev` and `mem_orthKerSobolev_iff_cols_mem_orthKer` prove that `f \in (\ker
    P|_{H^{m+s}(G)})^\perp` if and only if for every `[\xi] \in \widehat{G}`, every column of
    `\widehat{f}(\xi)` belongs to `(\ker \sigma_P(\xi))^\perp`.
-3. **Main directional Poincaré theorem (`\label{theo_directional_poincare_general}`)**:
+3. **Main directional Poincaré theorem (Theorem 3.5)**:
    `directional_poincare_general_iff` proves unconditionally that for a left-invariant real vector
    field `Y` on a compact Lie group `G` and `\delta \ge 1`, a directional Poincaré inequality
    holds on `(\ker Y|_{H^1(G)})^\perp` if and only if `\lambda_{\min}^{>0}[\sigma_Y(\xi)] \ge
    C \langle \xi \rangle^{-(\delta - 1)}` whenever `\sigma_Y(\xi) \ne 0`, with explicit constant
    `\frac{\sqrt{3} C}{(4 \sqrt{C_1})^{\delta - 1}}`.
-4. **General Fourier multipliers and composed inequalities (`\label{coro_poincare_multipliers}`,
-   `\label{prop_composed_ineq_general}`)**:
+4. **General Fourier multipliers and composed inequalities (Corollary 3.6,
+   Proposition 3.7)**:
    `directional_poincare_multiplier_iff` extends the characterization to general Fourier
    multipliers (with the sharp guard `\delta = 1 \vee \sigma_P(\mathbf{1}_G) = 0`;
    `coro_poincare_multipliers_counterexample_id` exhibits the failure at `P = \mathrm{Id}`,
@@ -49,33 +49,33 @@ This module formalizes Section 3.1 (`\label{sect_nec_suff}`) of Dattori da Silva
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.05409».directional_poincare_meanZero_mp`,
-  `Papers.«arxiv-2510.05409».directional_poincare_meanZero_of_dim_eq_one`
-* `Papers.«arxiv-2510.05409».orthKerSobolev`,
-  `Papers.«arxiv-2510.05409».mem_orthKerSobolev_iff_cols_mem_orthKer`
-* `Papers.«arxiv-2510.05409».directional_poincare_general_iff`
-* `Papers.«arxiv-2510.05409».directional_poincare_multiplier_iff`,
-  `Papers.«arxiv-2510.05409».coro_poincare_multipliers_counterexample_id`
-* `Papers.«arxiv-2510.05409».composed_ineq_normal`,
-  `Papers.«arxiv-2510.05409».composed_ineq_normal_orthKer`,
-  `Papers.«arxiv-2510.05409».composed_ineq_vectorField`
+* `Papers.arxiv_2510_05409.directional_poincare_meanZero_mp`,
+  `Papers.arxiv_2510_05409.directional_poincare_meanZero_of_dim_eq_one`
+* `Papers.arxiv_2510_05409.orthKerSobolev`,
+  `Papers.arxiv_2510_05409.mem_orthKerSobolev_iff_cols_mem_orthKer`
+* `Papers.arxiv_2510_05409.directional_poincare_general_iff`
+* `Papers.arxiv_2510_05409.directional_poincare_multiplier_iff`,
+  `Papers.arxiv_2510_05409.coro_poincare_multipliers_counterexample_id`
+* `Papers.arxiv_2510_05409.composed_ineq_normal`,
+  `Papers.arxiv_2510_05409.composed_ineq_normal_orthKer`,
+  `Papers.arxiv_2510_05409.composed_ineq_vectorField`
 
 ## Source correspondence
 
 * `main.tex`:
-  * Proposition (`\label{prop_necessary}`): `directional_poincare_meanZero_mp`,
+  * Proposition 3.1: `directional_poincare_meanZero_mp`,
     `directional_poincare_meanZero_of_dim_eq_one`.
-  * Definition (`\label{def_EY}`): `orthKerSobolev`.
-  * Proposition (`\label{prop_EP_equiv_Fourier}`): `mem_orthKerSobolev_iff_cols_mem_orthKer`.
-  * Theorem (`\label{theo_directional_poincare_general}`): `directional_poincare_general_iff`.
-  * Corollary (`\label{coro_poincare_multipliers}`): `directional_poincare_multiplier_iff`.
-  * Proposition (`\label{prop_composed_ineq_general}`): `composed_ineq_normal`,
+  * Definition 3.3: `orthKerSobolev`.
+  * Proposition 3.4: `mem_orthKerSobolev_iff_cols_mem_orthKer`.
+  * Theorem 3.5: `directional_poincare_general_iff`.
+  * Corollary 3.6: `directional_poincare_multiplier_iff`.
+  * Proposition 3.7: `composed_ineq_normal`,
     `composed_ineq_normal_orthKer`.
   * Unnumbered Corollary (Section 3.1): `composed_ineq_vectorField`,
     `composed_ineq_vectorField_orthKer`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Matrix
 open scoped InnerProductSpace BigOperators
@@ -175,7 +175,7 @@ section PropNecessary
 variable {G ι : Type*} [Group G] [TopologicalSpace G]
   {models : ι → TauCeti.IrrepModel ℂ G}
 
-/-- **Proposition 3.1 (`\label{prop_necessary}`), necessity direction**:
+/-- **Proposition 3.1, necessity direction**:
 If a left-invariant operator `Y` with symbol `\sigma_Y` satisfies the directional Poincaré
 inequality on all mean-value-zero `u \in H^1(G)` (`u i₀ = 0`), then there exists `C > 0` such that
 `\lambda_{\min}[\sigma_Y(\xi)] \ge C \langle \xi \rangle^{-(\delta - 1)}` for all non-trivial
@@ -304,17 +304,17 @@ structure RealVectorFieldSymbol (models : ι → TauCeti.IrrepModel ℂ G) (ν :
 
 end PropNecessary
 
-/-! ### 2. Orthogonal complement of the kernel in Sobolev space (`\label{def_EY}`,
-`\label{prop_EP_equiv_Fourier}`) -/
+/-! ### 2. Orthogonal complement of the kernel in Sobolev space (Definition 3.3,
+Proposition 3.4) -/
 
 section OrthKer
 
 variable {G ι : Type*} [Group G] [TopologicalSpace G]
   {models : ι → TauCeti.IrrepModel ℂ G}
 
-/-- **Definition 3.3 (`\label{def_EY}`)**: the orthogonal complement `(\ker P|_{H^{m+s}(G)})^\perp`
+/-- **Definition 3.3**: the orthogonal complement `(\ker P|_{H^{m+s}(G)})^\perp`
 inside `H^{m+s}(G)` with respect to the `H^{m+s}(G)` inner product. -/
-def orthKerSobolev (ν : ι → ℝ) (m s : ℝ)
+@[expose] def orthKerSobolev (ν : ι → ℝ) (m s : ℝ)
     (σ : ∀ i : ι, Matrix (Fin (models i).dim) (Fin (models i).dim) ℂ) :
     Set (FourierSeq models) :=
   {f | MemSobolev ν (m + s) f ∧
@@ -330,7 +330,7 @@ theorem mem_orthKerSobolev_iff (ν : ι → ℝ) (m s : ℝ)
         sobolevInner ν (m + s) f u = 0 :=
   Iff.rfl
 
-/-- **Proposition 3.4 (`\label{prop_EP_equiv_Fourier}`)**:
+/-- **Proposition 3.4**:
 A distribution `f \in H^{m+s}(G)` belongs to `(\ker P|_{H^{m+s}(G)})^\perp` if and only if for
 every `[\xi] \in \widehat{G}`, every column of `\widehat{f}(\xi)` belongs to
 `(\ker \sigma_P(\xi))^\perp`. -/
@@ -422,14 +422,14 @@ theorem apply_eq_zero_of_mem_orthKerSobolev_of_symbol_eq_zero {ν : ι → ℝ}
 
 end OrthKer
 
-/-! ### 3. Main directional Poincaré theorem (`\label{theo_directional_poincare_general}`) -/
+/-! ### 3. Main directional Poincaré theorem (Theorem 3.5) -/
 
 section MainTheorem
 
 variable {G ι : Type*} [Group G] [TopologicalSpace G]
   {models : ι → TauCeti.IrrepModel ℂ G}
 
-/-- Tail truncation bound (`\label{ineq_L^2_norm}`): for any `g \in H^1(G)` with `\|g\|_{L^2} > 0`
+/-- Tail truncation bound (Eq. (3.8)): for any `g \in H^1(G)` with `\|g\|_{L^2} > 0`
 and `\|\nabla g\|_{L^2} > 0`, the `L^2` energy on modes with
 `\sqrt{\nu_i} < 2 \|\nabla g\|_{L^2} / \|g\|_{L^2}` is at least `\frac{3}{4} \|g\|_{L^2}^2`. -/
 theorem low_frequency_l2_energy_ge {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i) {g : FourierSeq models}
@@ -502,8 +502,8 @@ theorem low_frequency_l2_energy_ge {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i) {
     nlinarith [sq_pos_of_pos hG_pos]
   linarith
 
-/-- **Corollary 3.6 (`\label{coro_poincare_multipliers}`) / Theorem 3.5
-(`\label{theo_directional_poincare_general}`)** for Fourier multipliers and left-invariant vector
+/-- **Corollary 3.6 / Theorem 3.5**
+(`main.tex:394, 505`) for Fourier multipliers and left-invariant vector
 fields:
 Given a left-invariant multiplier `P` of order `m ∈ ℝ` on a compact Lie group `G` (with
 trivial representation index `i₀`, `\nu_{i₀} = 0`, spectral gap `0 < \nu_{\min} \le \nu_i` for
@@ -907,7 +907,7 @@ theorem directional_poincare_multiplier_iff {ν : ι → ℝ} (hν : ∀ i, 0 �
         mul_nonneg (Real.rpow_nonneg (gradientNorm_nonneg ν f) (δ - 1))
           (sobolevNorm_nonneg ν 0 (multiplierApply P.symbol f))]
 
-/-- **Theorem 3.5 (`\label{theo_directional_poincare_general}`)**:
+/-- **Theorem 3.5**:
 For a left-invariant real vector field `Y` on a compact Lie group `G`
 (so `\sigma_Y(\mathbf{1}_G) = 0`) and `\delta \ge 1`, there exists `c > 0` such that
 `\|\nabla_G f\|_{L^2(G)}^{\delta - 1} \|Yf\|_{L^2(G)} \ge c \|f\|_{L^2(G)}^\delta`
@@ -925,7 +925,7 @@ theorem directional_poincare_general_iff {ν : ι → ℝ} (hν : ∀ i, 0 ≤ �
       smallestPosSingularValue (Y.symbol i) ≥ C * laplacianWeight (ν i) ^ (-(δ - 1))) := by
   simpa using directional_poincare_multiplier_iff hν hMin hGap Y le_rfl hδ (Or.inr hYi₀)
 
-/-- **Counterexample to unguarded Corollary 3.6 (`\label{coro_poincare_multipliers}`)**:
+/-- **Counterexample to unguarded Corollary 3.6**:
 For the identity operator `P = \mathrm{Id}` (`\sigma_{\mathrm{Id}}(\xi) = I_{d_\xi}`, so
 `\sigma_{\mathrm{Id}}(\mathbf{1}_G) = 1 \ne 0`) and `\delta = 2`, the symbol lower bound
 `\lambda_{\min}^{>0}[\sigma_{\mathrm{Id}}(\xi)] = 1 \ge 1 \cdot \langle \xi \rangle^{-1}` holds
@@ -995,7 +995,7 @@ theorem coro_poincare_multipliers_counterexample_id [DecidableEq ι]
         simp [f₀, hi]
     simpa [Real.rpow_two] using hsq
 
-/-- **Proposition 3.1 (`\label{prop_necessary}`), unconditional torus case**:
+/-- **Proposition 3.1, unconditional torus case**:
 When every irreducible unitary representation of `G` is one-dimensional (e.g. on any torus),
 `\lambda_{\min}[\sigma_Y(\xi)] \ge C \langle \xi \rangle^{-(\delta - 1)}` for all `i \ne i₀`
 is equivalent to the directional Poincaré inequality on all mean-value-zero `u \in H^1(G)`. -/
@@ -1069,7 +1069,7 @@ theorem directional_poincare_meanZero_of_dim_eq_one
 end MainTheorem
 
 /-! ### 4. Iterated inequalities for normal multipliers and vector fields
-(`\label{prop_composed_ineq_general}`) -/
+(Proposition 3.7) -/
 
 section ComposedInequalities
 
@@ -1136,8 +1136,8 @@ private theorem col_mul_mem_orthKer_of_normal {n : ℕ} {A : Matrix (Fin n) (Fin
     _ = star (Aᴴ *ᵥ WithLp.ofLp v) ⬝ᵥ (fun k : Fin n => B k j) := by rw [Matrix.star_mulVec]
     _ = 0 := by rw [hAstar_v, star_zero, zero_dotProduct]
 
-/-- **Proposition 3.7 (`\label{prop_composed_ineq_general}`), first inequality
-(`\label{ineq_Y2}`)**:
+/-- **Proposition 3.7, first inequality
+(Eq. (3.10))**:
 For a normal Fourier multiplier `P` of order `m ∈ ℝ` satisfying
 `\lambda_{\min}^{>0}[\sigma_P(\xi)] \ge C \langle \xi \rangle^{-(\delta - 1)}`,
 there exists `c > 0` such that
@@ -1163,8 +1163,8 @@ theorem composed_ineq_normal {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
     (by simpa [add_sub_cancel] using hPu1)).mpr fun i j => ?_
   simpa [multiplierApply_apply] using col_mul_mem_orthKer_of_normal (hNorm i) (u i) j
 
-/-- **Proposition 3.7 (`\label{prop_composed_ineq_general}`), second inequality
-(`\label{ineq_Y22}`)**:
+/-- **Proposition 3.7, second inequality
+(Eq. (3.11))**:
 If additionally `u \in (\ker P|_{H^1(G)})^\perp`, then
 `\|\nabla_G u\|_{L^2(G)}^{\delta(\delta - 1)} \|\nabla_G(Pu)\|_{L^2(G)}^{\delta - 1}
 \|P^2 u\|_{L^2(G)} \ge c^{\delta + 1} \|u\|_{L^2(G)}^{\delta^2}`. -/

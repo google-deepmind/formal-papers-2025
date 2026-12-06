@@ -28,7 +28,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.Vec
 # Geodesic Exponential Map and Levi-Civita Identification
 
 Formalization of the explicit trigonometric geodesic exponential map from Section 3
-(`\label{xt}`–`\label{par}`) of Yu. Sachkov, *"Family of Riemannian problems on the Heisenberg
+(eqs. (5)–(8)) of Yu. Sachkov, *"Family of Riemannian problems on the Heisenberg
 group"* (`arXiv:2511.20491v1`):
 
 - Smooth real-analytic auxiliary functions `cosSubOneDiv` (`(cos x - 1) / x`) and `subSinDivSq`
@@ -69,7 +69,7 @@ namespace Papers.arxiv_2511_20491
 section AnalyticExponential
 
 /-- Smooth real-analytic function `(cos x - 1) / x` (with value `0` at `x = 0`). -/
-@[expose] def cosSubOneDiv (x : ℝ) : ℝ := dslope Real.cos 0 x
+@[expose, nolint defsWithUnderscore] def cosSubOneDiv (x : ℝ) : ℝ := dslope Real.cos 0 x
 
 @[simp] theorem cosSubOneDiv_zero : cosSubOneDiv 0 = 0 := by
   simp [cosSubOneDiv]
@@ -109,7 +109,8 @@ private lemma deriv_sinc_zero : deriv Real.sinc 0 = 0 := by
   linarith [h1.unique h2]
 
 /-- Smooth real-analytic function `(x - sin x) / x ^ 2` (with value `0` at `x = 0`). -/
-@[expose] def subSinDivSq (x : ℝ) : ℝ := dslope (fun t : ℝ ↦ 1 - Real.sinc t) 0 x
+@[expose, nolint defsWithUnderscore] def subSinDivSq (x : ℝ) : ℝ :=
+  dslope (fun t : ℝ ↦ 1 - Real.sinc t) 0 x
 
 @[simp] theorem subSinDivSq_zero : subSinDivSq 0 = 0 := by
   rw [subSinDivSq, dslope_same]
@@ -140,7 +141,7 @@ theorem contDiff_subSinDivSq : ContDiff ℝ ω subSinDivSq :=
   contDiff_omega_iff_analyticOnNhd.mpr fun x _ ↦ analyticAt_subSinDivSq x
 
 /-- Cartesian geodesic exponential map `v ↦ exp_0(v)` on `M = ℝ³` for metric parameter `ε`. -/
-@[expose] def cartExpEps (ε : ℝ) (v : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+@[expose, nolint defsWithUnderscore] def cartExpEps (ε : ℝ) (v : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   let freq := v.2.2 / ε ^ 2
   (v.1 * Real.sinc freq + v.2.1 * cosSubOneDiv freq,
     v.2.1 * Real.sinc freq - v.1 * cosSubOneDiv freq,
@@ -189,7 +190,7 @@ theorem cartExpEps_smul_of_v3_ne_zero {ε : ℝ} (hε : ε ≠ 0) {v : ℝ × �
 
 /-- Unit tangent vector at the origin parameterized by `(θ, φ) ∈ [-π/2, π/2] × ℝ`:
 `(cos θ cos φ, cos θ sin φ, ε sin θ)`. -/
-@[expose] def unitTangent (ε θ φ : ℝ) : ℝ × ℝ × ℝ :=
+@[expose, nolint defsWithUnderscore] def unitTangent (ε θ φ : ℝ) : ℝ × ℝ × ℝ :=
   (Real.cos θ * Real.cos φ, Real.cos θ * Real.sin φ, ε * Real.sin θ)
 
 @[simp] lemma unitTangent_fst (ε θ φ : ℝ) :
@@ -272,7 +273,7 @@ theorem exists_unitTangent_eq {ε : ℝ} (hε : ε ≠ 0) {w : ℝ × ℝ × ℝ
 
 /-- Geodesic exponential map `Exp_ε(θ, φ, t)` from the identity
 (Section 3 of `arXiv:2511.20491v1`). -/
-@[expose] def expEps (ε θ φ t : ℝ) : ℝ × ℝ × ℝ :=
+@[expose, nolint defsWithUnderscore] def expEps (ε θ φ t : ℝ) : ℝ × ℝ × ℝ :=
   cartExpEps ε (t • unitTangent ε θ φ)
 
 lemma expEps_def (ε θ φ t : ℝ) :
@@ -346,6 +347,7 @@ theorem periodic_unitTangent (ε θ : ℝ) :
   simp [unitTangent, Real.cos_add_two_pi, Real.sin_add_two_pi]
 
 /-- Unit tangent vector at the origin parameterized by `(θ, φ) ∈ [-π/2, π/2] × ℝ/(2πℤ)`. -/
+@[nolint defsWithUnderscore]
 def unitTangentCircle (ε θ : ℝ) (φ : AddCircle (2 * Real.pi)) : ℝ × ℝ × ℝ :=
   (periodic_unitTangent ε θ).lift φ
 
@@ -359,6 +361,7 @@ theorem periodic_expEps (ε θ t : ℝ) :
   expEps_add_two_pi ε θ φ t
 
 /-- Geodesic exponential map `Exp_ε(θ, φ, t)` with angular parameter `φ ∈ ℝ/(2πℤ)`. -/
+@[nolint defsWithUnderscore]
 def expEpsCircle (ε θ : ℝ) (φ : AddCircle (2 * Real.pi)) (t : ℝ) : ℝ × ℝ × ℝ :=
   (periodic_expEps ε θ t).lift φ
 

@@ -22,7 +22,7 @@ import TauCeti.Probability.Distributions.Dirichlet.Marginal
 /-!
 # Repaired Lower Bound on Recurrent Hidden Memory Capacity
 
-Formalizes the repaired high-probability version of `\label{thm:lower-bound}` (`theory.tex:84-103`
+Formalizes the repaired high-probability version of Theorem 2 (`theory.tex:84-103`
 and `appendix.tex:408-492`) from *From Markov to Laplace: How Mamba In-Context Learns Markov
 Chains* (`arXiv:2502.10178v2`):
 
@@ -42,7 +42,7 @@ Chains* (`arXiv:2502.10178v2`):
 ## Source correspondence
 
 From `arXiv:2502.10178`:
-- `theory.tex:84-103` (`\label{thm:lower-bound}`, time-varying remark).
+- `theory.tex:84-103` (Theorem 2, time-varying remark).
 - `appendix.tex:408-492`.
 
 ## Formalization notes
@@ -1196,7 +1196,7 @@ private lemma log_div_log_two_ge {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1 / 3) 
   rw [le_div_iff₀ hlog2_pos, hlog_eq, heq_lhs]
   linarith
 
-/-- **Repaired Theorem (`\label{thm:lower-bound}`, `theory.tex:84-103`)**: any finite-state
+/-- **Repaired Theorem 2** (`theory.tex:84-103`): any finite-state
 (possibly time-varying) recurrent architecture with at most `2 ^ (d * p)` states satisfying
 `FiniteStateRecurrentHighProbConvergence` at error `ε ∈ (0, 1)` obeys
 `(d : ℝ) * (p : ℝ) ≥ (2 ^ k : ℝ) * (1 - 3 * ε) * Real.log (1 / ε)`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo L. Dattori da Silva, André Pedroso
-   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409,
+   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409v1,
    https://arxiv.org/abs/2510.05409. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2510_05409.TubeSobolev
 
 This module establishes the $L^2(\mathbb{T}^1 \times G)$ unitarity, sharp
 $H^1(\mathbb{T}^1 \times G)$ gradient estimates, orthogonal-complement invariance, distributional
-transpose pairing, Remark 5.1, and global solvability equivalence for variable-coefficient
+transpose pairing, Remark 2, and global solvability equivalence for variable-coefficient
 tube-type vector fields `Y = \partial_t + a(t) X` (`a \in C^\infty(\mathbb{T}^1, \mathbb{R})`) on
 full untruncated Fourier sequences `FourierSeq (tubeProductModel models)`:
 
@@ -31,11 +31,11 @@ full untruncated Fourier sequences `FourierSeq (tubeProductModel models)`:
   `(\ker Y|_{H^1(\mathbb{T}^1 \times G)})^\perp` under `\Psi^{-1}`.
 * `tubeTransposeY`, `fourierDualityPair_tubeFourierY`, `InKerTubeTransposeAnnihilator`,
   `IsTubeGloballySolvable`, `remark_tube_ran_ker`, `isTubeGloballySolvable_iff_Y0`: distributional
-  transpose `{}^t Y`, Remark 5.1 for variable-coefficient `Y`, and equivalence of global
+  transpose `{}^t Y`, Remark 2 for variable-coefficient `Y`, and equivalence of global
   solvability between `Y` and `Y_0 = \partial_t + a_0 X`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Matrix Real
 open scoped InnerProductSpace BigOperators ENNReal ContDiff
@@ -171,16 +171,20 @@ theorem memSobolev_zero_tubeFourierPsiInv {ν : ι → ℝ} (hν : ∀ i, 0 ≤ 
     {a : ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (ha_per : Function.Periodic a (2 * Real.pi))
     (μ : ∀ i : ι, Fin (models i).dim → ℝ)
     {u : FourierSeq (tubeProductModel models)} (hu : MemSobolev (tubeLaplacianEig ν) 0 u) :
-    MemSobolev (tubeLaplacianEig ν) 0 (tubeFourierPsiInv a μ u) :=
-  (memSobolev_zero_and_norm_tubeFourierPsi hν (contDiff_neg_fn ha) (periodic_neg ha_per) μ hu).1
+    MemSobolev (tubeLaplacianEig ν) 0 (tubeFourierPsiInv a μ u) := by
+  rw [tubeFourierPsiInv_eq_neg]
+  exact (memSobolev_zero_and_norm_tubeFourierPsi hν (contDiff_neg_fn ha) (periodic_neg ha_per)
+    μ hu).1
 
 theorem sobolevNorm_zero_tubeFourierPsiInv {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
     {a : ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (ha_per : Function.Periodic a (2 * Real.pi))
     (μ : ∀ i : ι, Fin (models i).dim → ℝ)
     {u : FourierSeq (tubeProductModel models)} (hu : MemSobolev (tubeLaplacianEig ν) 0 u) :
     sobolevNorm (tubeLaplacianEig ν) 0 (tubeFourierPsiInv a μ u) =
-      sobolevNorm (tubeLaplacianEig ν) 0 u :=
-  (memSobolev_zero_and_norm_tubeFourierPsi hν (contDiff_neg_fn ha) (periodic_neg ha_per) μ hu).2
+      sobolevNorm (tubeLaplacianEig ν) 0 u := by
+  rw [tubeFourierPsiInv_eq_neg]
+  exact (memSobolev_zero_and_norm_tubeFourierPsi hν (contDiff_neg_fn ha) (periodic_neg ha_per)
+    μ hu).2
 
 /-- `\Psi` preserves the `L^2(\mathbb{T}^1 \times G)` inner product `sobolevInner ... 0`. -/
 theorem sobolevInner_zero_tubeFourierPsi {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
@@ -286,8 +290,9 @@ theorem sobolevInner_zero_tubeFourierPsiInv {ν : ι → ℝ} (hν : ∀ i, 0 �
     {u v : FourierSeq (tubeProductModel models)}
     (hu : MemSobolev (tubeLaplacianEig ν) 0 u) (hv : MemSobolev (tubeLaplacianEig ν) 0 v) :
     sobolevInner (tubeLaplacianEig ν) 0 (tubeFourierPsiInv a μ u) (tubeFourierPsiInv a μ v) =
-      sobolevInner (tubeLaplacianEig ν) 0 u v :=
-  sobolevInner_zero_tubeFourierPsi hν (contDiff_neg_fn ha) (periodic_neg ha_per) μ hu hv
+      sobolevInner (tubeLaplacianEig ν) 0 u v := by
+  simp_rw [tubeFourierPsiInv_eq_neg]
+  exact sobolevInner_zero_tubeFourierPsi hν (contDiff_neg_fn ha) (periodic_neg ha_per) μ hu hv
 
 private lemma mode_grad_bound_tubeFourierPsi {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
     {a : ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (ha_per : Function.Periodic a (2 * Real.pi))
@@ -583,7 +588,7 @@ theorem memSobolev_one_and_gradientNorm_tubeFourierPsiInv_le {ν : ι → ℝ} (
 /-- `L^2(\mathbb{T}^1 \times G)`-orthogonal complement
 `(\ker Y|_{H^1(\mathbb{T}^1 \times G)})^\perp` inside `H^1(\mathbb{T}^1 \times G)` for a
 variable-coefficient tube vector field `Y = \partial_t + a(t) X`. -/
-def orthKerTubeH1 (ν : ι → ℝ) (a : ℝ → ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ) :
+@[expose] def orthKerTubeH1 (ν : ι → ℝ) (a : ℝ → ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ) :
     Set (FourierSeq (tubeProductModel models)) :=
   {f | MemSobolev (tubeLaplacianEig ν) 1 f ∧
     ∀ u : FourierSeq (tubeProductModel models),
@@ -736,7 +741,7 @@ theorem mem_orthKerTubeH1_iff_psiInv_mem_orthKerSobolev {ν : ι → ℝ} (hν :
 
 end TubeUnitarityAndGradient
 
-/-! ### 2. Distributional transpose ${}^t Y$, Remark 5.1, and global solvability of $Y$ -/
+/-! ### 2. Distributional transpose ${}^t Y$, Remark 2, and global solvability of $Y$ -/
 
 section TubeGlobalSolvability
 
@@ -748,8 +753,9 @@ variable {G ι : Type*} [Group G] [TopologicalSpace G]
 theorem tubeConjDim (conjIdx_G : ι ≃ ι)
     (hdim_G : ∀ i : ι, (models (conjIdx_G i)).dim = (models i).dim) (p : ℤ × ι) :
     (tubeProductModel models (tubeConjIdx conjIdx_G p)).dim =
-      (tubeProductModel models p).dim :=
-  hdim_G p.2
+      (tubeProductModel models p).dim := by
+  rw [tubeConjIdx_def]
+  exact hdim_G p.2
 
 /-- Contragredient spatial eigenvalue family `\mu^*_r(\xi) = -\mu_r(\overline{\xi})`, matching the
 formal transpose `\sigma_{{}^t X}(\xi) = \sigma_X(\overline{\xi})^t`. -/
@@ -810,9 +816,10 @@ theorem transposeDualSymbol_tubeSymbolY0 (conjIdx_G : ι ≃ ι)
   split_ifs with h1 h2 h2
   · subst h2
     dsimp only [tubeDualEig]
-    have heig : μ (conjIdx_G i) ⟨r.1, _⟩ =
+    have hconj_snd : (tubeConjIdx conjIdx_G (k, i)).2 = conjIdx_G i := by rw [tubeConjIdx_def]
+    have heig : ∀ h', μ (tubeConjIdx conjIdx_G (k, i)).2 ⟨r.1, h'⟩ =
         μ (conjIdx_G i) ⟨r.1, (hdim_G i).symm ▸ r.2⟩ :=
-      apply_eig_of_eq μ rfl _ _ rfl
+      fun _ => apply_eig_of_eq μ hconj_snd _ _ rfl
     rw [heig]
     push_cast; ring
   · exfalso; exact h2 (Fin.ext (Fin.mk.inj h1).symm)
@@ -938,16 +945,28 @@ private lemma fourierDualityPair_tube_eq_tsum_irrep {ν : ι → ℝ} (hν : ∀
             u (-q.2, conjIdx_G q.1)
               ⟨r.1, (hdim_G q.1).symm ▸ r.2⟩ ⟨c.1, (hdim_G q.1).symm ▸ c.2⟩ := by
     rintro ⟨i, k⟩
-    change ((models i).dim : ℂ) *
-        Matrix.trace
-          (w (k, i) *
-            (recastMat (tubeConjDim conjIdx_G hdim_G (k, i)) (u (-k, conjIdx_G i)))ᵀ) =
-      ((models i).dim : ℂ) *
-        ∑ r : Fin (models i).dim, ∑ c : Fin (models i).dim,
-          w (k, i) r c *
-            u (-k, conjIdx_G i)
-              ⟨r.1, (hdim_G i).symm ▸ r.2⟩ ⟨c.1, (hdim_G i).symm ▸ c.2⟩
-    rfl
+    have hstep : ∀ p : ℤ × ι, p = (k, i) →
+        ((tubeProductModel models p).dim : ℂ) *
+          Matrix.trace (w p * (recastMat (tubeConjDim conjIdx_G hdim_G p)
+            (u (tubeConjIdx conjIdx_G p)))ᵀ) =
+        ((models i).dim : ℂ) * ∑ r : Fin (models i).dim, ∑ c : Fin (models i).dim,
+          w (k, i) r c * u (-k, conjIdx_G i) ⟨r.1, (hdim_G i).symm ▸ r.2⟩
+            ⟨c.1, (hdim_G i).symm ▸ c.2⟩ := by
+      rintro p rfl
+      dsimp only [Matrix.trace, Matrix.diag_apply]
+      refine congrArg (((tubeProductModel models (k, i)).dim : ℂ) * ·)
+        (Finset.sum_congr rfl fun r _ => ?_)
+      rw [Matrix.mul_apply]
+      refine Finset.sum_congr rfl fun c _ => ?_
+      rw [Matrix.transpose_apply, recastMat_apply]
+      congr 1
+      have hu_eq : ∀ {p₁ p₂ : ℤ × ι} (hp : p₁ = p₂)
+          (r₁ c₁ : Fin (tubeProductModel models p₁).dim)
+          (r₂ c₂ : Fin (tubeProductModel models p₂).dim),
+          r₁.1 = r₂.1 → c₁.1 = c₂.1 → u p₁ r₁ c₁ = u p₂ r₂ c₂ := by
+        intro p₁ p₂ hp r₁ c₁ r₂ c₂ hr hc; subst hp; congr 1 <;> exact Fin.ext ‹_›
+      exact hu_eq (tubeConjIdx_def conjIdx_G (k, i)) _ _ _ _ rfl rfl
+    exact hstep (Equiv.prodComm ι ℤ (i, k)) rfl
   have hswap : Summable fun q : ι × ℤ =>
       ((models q.1).dim : ℂ) *
         ∑ r : Fin (models q.1).dim, ∑ c : Fin (models q.1).dim,
@@ -1214,9 +1233,9 @@ theorem multiplierApply_neg_sym
       Matrix (Fin (tubeProductModel models p).dim) (Fin (tubeProductModel models p).dim) ℂ)
     (w : FourierSeq (tubeProductModel models)) :
     multiplierApply (-σ) w = -multiplierApply σ w := by
-  ext p : 1
-  change -(σ p) * w p = -(σ p * w p)
-  exact neg_mul (σ p) (w p)
+  ext p r c
+  rw [multiplierApply_apply, Pi.neg_apply, Pi.neg_apply, Matrix.neg_apply,
+    multiplierApply_apply, Matrix.neg_mul, Matrix.neg_apply]
 
 /-- Distributional transpose duality `\langle u, Y v \rangle = \langle {}^t Y u, v \rangle` for
 `u \in \mathcal{D}'(\mathbb{T}^1 \times G)` and `v \in C^\infty(\mathbb{T}^1 \times G)`. -/
@@ -1236,7 +1255,7 @@ theorem fourierDualityPair_tubeFourierY {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν
       fourierDualityPair (tubeConjIdx conjIdx_G) (tubeConjDim conjIdx_G hdim_G)
         (tubeTransposeY conjIdx_G hdim_G a μ u) v := by
   have hinv_tube : ∀ p : ℤ × ι, tubeConjIdx conjIdx_G (tubeConjIdx conjIdx_G p) = p :=
-    fun p => Prod.ext (neg_neg p.1) (hinv_G p.2)
+    fun p => by simp [tubeConjIdx_def, hinv_G]
   have hμ_dual_bound := tubeDualEig_bound conjIdx_G hdim_G hν_conj μ hμ_bound
   have hv_inv := memSmooth_tubeFourierPsiInv hν ha ha_per μ hμ_bound hv
   have hY0v_inv : MemSmooth (tubeLaplacianEig ν)
@@ -1285,7 +1304,7 @@ theorem fourierDualityPair_tubeFourierY {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν
 
 /-- Annihilator `(\ker {}^t Y)^0` of the distributional transpose kernel of
 `Y = \partial_t + a(t) X` (Definition 4.1 on `\mathbb{T}^1 \times G`). -/
-def InKerTubeTransposeAnnihilator (ν : ι → ℝ) (conjIdx_G : ι ≃ ι)
+@[expose] def InKerTubeTransposeAnnihilator (ν : ι → ℝ) (conjIdx_G : ι ≃ ι)
     (hdim_G : ∀ i : ι, (models (conjIdx_G i)).dim = (models i).dim)
     (a : ℝ → ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ)
     (f : FourierSeq (tubeProductModel models)) : Prop :=
@@ -1298,7 +1317,7 @@ def InKerTubeTransposeAnnihilator (ν : ι → ℝ) (conjIdx_G : ι ≃ ι)
 `Y = \partial_t + a(t) X` is globally solvable on `\mathbb{T}^1 \times G` if for every
 `f \in C^\infty(\mathbb{T}^1 \times G) \cap (\ker {}^t Y)^0` there exists
 `u \in C^\infty(\mathbb{T}^1 \times G)` such that `Y u = f`. -/
-def IsTubeGloballySolvable (ν : ι → ℝ) (conjIdx_G : ι ≃ ι)
+@[expose] def IsTubeGloballySolvable (ν : ι → ℝ) (conjIdx_G : ι ≃ ι)
     (hdim_G : ∀ i : ι, (models (conjIdx_G i)).dim = (models i).dim)
     (a : ℝ → ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ) : Prop :=
   ∀ f : FourierSeq (tubeProductModel models),
@@ -1370,7 +1389,7 @@ theorem inKerTubeTransposeAnnihilator_iff_psiInv {ν : ι → ℝ} (hν : ∀ i,
             ha ha_per μ hμ_bound hu hf_inv
       _ = 0 := hann _ hu_inv hker0
 
-/-- **Remark 5.1 for variable-coefficient tube vector fields (`remark_tube_ran_ker`)**:
+/-- **Remark 2 for variable-coefficient tube vector fields (`remark_tube_ran_ker`)**:
 For every smooth `f \in C^\infty(\mathbb{T}^1 \times G)`,
 `f \in (\ker {}^t Y)^0 \iff f \in (\ker Y|_{H^1(\mathbb{T}^1 \times G)})^\perp`. -/
 theorem remark_tube_ran_ker {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
@@ -1389,7 +1408,7 @@ theorem remark_tube_ran_ker {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
     rw [laplacianWeight_def, ← Real.sqrt_mul hCX.le, ← Real.sqrt_sq_eq_abs]
     exact Real.sqrt_le_sqrt (by nlinarith [hμ_sq i r])
   have hinv_tube : ∀ p : ℤ × ι, tubeConjIdx conjIdx_G (tubeConjIdx conjIdx_G p) = p :=
-    fun p => Prod.ext (neg_neg p.1) (hinv_G p.2)
+    fun p => by simp [tubeConjIdx_def, hinv_G]
   have hnorm_Y0 : ∀ p : ℤ × ι,
       Commute (tubeSymbolY0 (tubeCircleMean a) μ p) (tubeSymbolY0 (tubeCircleMean a) μ p)ᴴ := by
     intro p

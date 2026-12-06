@@ -34,7 +34,7 @@ frames at spectral parameter $z = i\lambda$ ($\lambda \in \mathbb{R}$) to `Paper
 
 ## Source correspondence
 
-Corresponds to Section 2.3 (`\label{STCPN}`, lines 1212–1261) of
+Corresponds to Section 2.3 (lines 1212–1261) of
 `current_draft.tex`.
 -/
 

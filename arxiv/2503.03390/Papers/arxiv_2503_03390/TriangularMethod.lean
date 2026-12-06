@@ -29,8 +29,8 @@ import TauCeti.RingTheory.PowerSeries.OpenDisc.Eval
 
 This module connects the formal triangular algebraic system (`TriangularCore`) to genuine complex
 algebraic space curves, birational plane-to-space lifting (`PuiseuxCovering`), and polynomial
-parametrizations (`ParamCurve`), proving Theorem `\ref{T-final}`, Remark `\ref{R-infpoint3}`, and
-Corollary `\ref{C-final}` of Sonia Pérez-Díaz, Li-Yong Shen, Xin-Yu Wang, and
+parametrizations (`ParamCurve`), proving Theorem 3, Remark 6, and
+Corollary 2 of Sonia Pérez-Díaz, Li-Yong Shen, Xin-Yu Wang, and
 R. Magdalena-Benedicto (*Infinity Branches and Asymptotic Analysis of Algebraic Space Curves: New
 Techniques and Applications*, `arXiv:2503.03390`), plus a joint-hypothesis instantiation on
 Example 1. All results are proved under standard Lean axioms.
@@ -38,11 +38,11 @@ Example 1. All results are proved under standard Lean axioms.
 ## Source correspondence
 
 From `SpacialCurves-Method.tex` (`arXiv:2503.03390`):
-* `\label{T-final}`: `theorem_T_final`, `theorem_T_final_of_ramification_eq_degree`.
-* `\label{R-infpoint3}`: items 1 & 3 in `theorem_T_final`, item 2 in
+* Theorem 3: `theorem_T_final`, `theorem_T_final_of_ramification_eq_degree`.
+* Remark 6: items 1 & 3 in `theorem_T_final`, item 2 in
   `remark_R_infpoint3_infinityPoint`.
-* `\label{C-final}`: `corollary_C_final`.
-* `\label{E-infbranches}` / `\label{E-method-ant-a}`: `ex1_triangular_method_instantiation`.
+* Corollary 2: `corollary_C_final`.
+* Example 1 / Example 3: `ex1_triangular_method_instantiation`.
 -/
 
 public section
@@ -421,6 +421,7 @@ theorem triangular_lift_powerSeries
 /-! ### Section 2: Polynomial Truncation Helpers and Parametric Asymptote Convergence -/
 
 /-- Homogenized polynomial truncation `∑_{j=0}^{k} c_j t^{k-j}` of a level-`k` branch. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncBranchPoly (k : ℕ+) (c : ℕ → ℂ) : Polynomial ℂ :=
   ∑ j ∈ Finset.range ((k : ℕ) + 1), Polynomial.C (c j) * Polynomial.X ^ ((k : ℕ) - j)
 
@@ -473,6 +474,7 @@ private lemma isConvergentAtZero_truncPowerSeries (k : ℕ+) (c : ℕ → ℂ) :
 
 /-- The truncated spatial infinity branch associated with `truncBranchPoly k a` and
 `truncBranchPoly k b` at level `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def paramBranchOfTrunc (k : ℕ+) (a b : ℕ → ℂ) : SpaceInfinityBranch where
   φ₂ := TauCeti.puiseuxField.levelEmbedding ℂ k
     (HahnSeries.ofPowerSeries ℤ ℂ (truncPowerSeries k a))
@@ -688,7 +690,7 @@ private lemma isProperParam_truncBranchPoly_branchDegree (B : SpaceInfinityBranc
     rw [branchDegree_def]; exact Nat.lcm_dvd (PNat.dvd_iff.mp h₂_dvd) (PNat.dvd_iff.mp h₃_dvd))
   exact orderOf_eq_one_iff.mp (show e = 1 by nlinarith [N'.pos])
 
-/-! ### Section 4: Theorem `\ref{T-final}`, Remark `\ref{R-infpoint3}`, and `\ref{C-final}` -/
+/-! ### Section 4: Theorem 3, Remark 6, and Corollary 2 -/
 
 private lemma coeff_eq_puiseuxCoeff_of_levelEmbedding {φ : TauCeti.puiseuxField ℂ} {k : ℕ+}
     {ψ : PowerSeries ℂ}
@@ -697,7 +699,7 @@ private lemma coeff_eq_puiseuxCoeff_of_levelEmbedding {φ : TauCeti.puiseuxField
   have hc := puiseuxCoeff_levelEmbedding_intCast_div k (HahnSeries.ofPowerSeries ℤ ℂ ψ) (j : ℤ)
   rw [← hφ, Int.cast_natCast, HahnSeries.ofPowerSeries_apply_coeff] at hc; exact hc.symm
 
-/-- **Theorem `\ref{T-final}` (repaired)** together with **Remark `\ref{R-infpoint3}`** (items 1
+/-- **Theorem 3 (repaired)** together with **Remark 6** (items 1
 and 3): under a valid `x₃`-projection `(fp, h₁, h₂)` with standard infinity points, homogeneous
 lifts `H₁` (degree `d₂ + 1`) and `H₂` (degree `d₂`), a plane infinity branch `Bp` of `V(fp)` along
 which `h₂` is eventually nonzero, and a level `k : ℕ+` divisible by `ramificationIndex Bp.φ₂`,
@@ -775,7 +777,7 @@ theorem theorem_T_final
     exact paramMap_comp_pow nB d q₂_red q₃_red t
   · rw [← hmul_k, ← hq₂_comp, ← hq₃_comp]; exact paramCurveIdeal_comp_pow nB d q₂_red q₃_red
 
-/-- Specialization of Theorem `\ref{T-final}` to `k = planeBranchDegree Bp` whenever
+/-- Specialization of Theorem 3 to `k = planeBranchDegree Bp` whenever
 `ramificationIndex Bp.φ₂ = planeBranchDegree Bp`. -/
 theorem theorem_T_final_of_ramification_eq_degree
     {I : Ideal (MvPolynomial (Fin 3) ℂ)} {fp h₁ h₂ : MvPolynomial (Fin 2) ℂ}
@@ -805,7 +807,7 @@ theorem theorem_T_final_of_ramification_eq_degree
             paramCurveIdeal k q₂ q₃ = paramCurveIdeal nB q₂_red q₃_red) :=
   theorem_T_final hproj hstd hH₁ hH₂ hdeh₁ hdeh₂ hBp hden (hram ▸ dvd_refl _)
 
-/-- **Remark `\ref{R-infpoint3}` (item 2)**: in the setting of Theorem `\ref{T-final}`, `b 0`
+/-- **Remark 6 (item 2)**: in the setting of Theorem 3, `b 0`
 satisfies `Λ₀(b₀) = 0` if and only if `(1 : a₀ : b₀ : 0) ∈ ℙ³(ℂ)` equals the point at infinity
 of the lifted spatial branch `B`. -/
 theorem remark_R_infpoint3_infinityPoint
@@ -832,7 +834,7 @@ theorem remark_R_infpoint3_infinityPoint
     have hc1 : (c : ℂ) = 1 := by simpa [Units.smul_def, smul_eq_mul] using congrFun hc 0
     simpa [Units.smul_def, smul_eq_mul, hc1] using congrFun hc 2
 
-/-- **Corollary `\ref{C-final}`**: under the hypotheses of Theorem `\ref{T-final}`, for every
+/-- **Corollary 2**: under the hypotheses of Theorem 3, for every
 `m : ℕ` and every `n ≥ j₀ + m`, the extended triangular system `Λ_j = 0` (`j = 0, ..., k + m`)
 recovers `b₀, ..., b_{k+m}` of `r₃(z)`, and the truncated expansion has remainder `o(z^{-m/k})`. -/
 theorem corollary_C_final
@@ -900,10 +902,12 @@ theorem corollary_C_final
 /-! ### Section 5: Joint-Hypothesis Instantiation on Example 1 -/
 
 /-- Homogeneous degree-2 lift `H₁(x₁, x₂, x₄) = x₁ x₂ - x₂²` of `ex1H1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1HomogH1 : MvPolynomial (Fin 3) ℂ :=
   MvPolynomial.X 0 * MvPolynomial.X 1 - (MvPolynomial.X 1) ^ 2
 
 /-- Homogeneous degree-1 lift `H₂(x₁, x₂, x₄) = x₄` of `ex1H2 = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1HomogH2 : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 2
 
 theorem ex1HomogH1_isHomogeneous : ex1HomogH1.IsHomogeneous 2 :=

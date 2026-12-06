@@ -13,6 +13,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Group.Convolution
 public import Mathlib.Probability.Distributions.Binomial
+public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Moments.Covariance
 public import Papers.arxiv_2510_12531.BirthDeathMigration
 public import TauCeti.Probability.Distributions.Multinomial.Basic
@@ -21,6 +22,7 @@ import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2510_12531.Basic
 import TauCeti.Probability.Distributions.Multinomial.Aggregation
 import TauCeti.Probability.Distributions.Multinomial.Marginal
 import TauCeti.Probability.Distributions.Multinomial.Moments
@@ -32,7 +34,7 @@ Formalizes the core theory of Section 3.1 of Cinque and Orsingher (*Interacting 
 `arXiv:2510.12531v1`, `CinqueOrsingher_InteractingPointProcesses_03.tex` lines 582–669):
 - **Automatic total-population bounds** (`ae_add_le_of_zero_birth`, `ae_add_eq_of_zero_birth_death`)
   and **joint PGF PDE `(3.13)`** (`hasDerivWithinAt_bdmPGF_of_zero_birth`);
-- **Joint PGF `(3.19)`–`(3.22)`** (`dmA₁`, `dmB₁`, `dmA₂`, `dmB₂`, `bdmPGF_deathMigration`);
+- **Joint PGF `(3.21)`–`(3.25)`** (`dmA₁`, `dmB₁`, `dmA₂`, `dmB₂`, `bdmPGF_deathMigration`);
 - **Theorem 3.1**: multinomial decomposition (`identDistrib_deathMigration_multinomial`), covariance
   (`covariance_deathMigration`, `covariance_deathMigration_nonpos`), and binomial total sum
   (`hasLaw_add_deathMigration_binomial`).
@@ -278,7 +280,7 @@ theorem IsBirthDeathMigrationProcess.hasDerivWithinAt_bdmPGF_of_zero_birth
 
 end PopulationBounds
 
-/-! ### 2. PGF Parameters `(3.18)`–`(3.21)` and Exact PGF Solution `(3.19)`–`(3.20)` -/
+/-! ### 2. PGF Parameters `(3.18)`, `(3.24)` and Exact PGF Solution `(3.21)`–`(3.22)` -/
 
 section PGFParameters
 
@@ -303,7 +305,7 @@ lemma dmM_eq_bdmM (mu₁ mu₂ eta₁ eta₂ : ℝ) :
 lemma dmR_eq_bdmR (mu₁ mu₂ eta₁ eta₂ : ℝ) :
     dmR mu₁ mu₂ eta₁ eta₂ = bdmR 0 0 mu₁ mu₂ eta₁ eta₂ := by rw [dmR_def, bdmR_def, ← dmM_eq_bdmM]
 
-/-- Multinomial cell weight $A_1(t)$ from Eq. `(3.21)` (including the confluent $R = 0$ limit). -/
+/-- Multinomial cell weight $A_1(t)$ from Eq. `(3.24)` (including the confluent $R = 0$ limit). -/
 def dmA₁ (mu₁ mu₂ eta₁ eta₂ t : ℝ) : ℝ :=
   let L := dmL mu₁ mu₂ eta₁ eta₂; let M := dmM mu₁ mu₂ eta₁ eta₂; let R := dmR mu₁ mu₂ eta₁ eta₂
   if R = 0 then Real.exp (-L * t / 2)
@@ -317,7 +319,7 @@ lemma dmA₁_def (mu₁ mu₂ eta₁ eta₂ t : ℝ) :
       else Real.exp (-L * t / 2) / (2 * R) *
         ((R - M) * Real.exp (R * t / 2) + (R + M) * Real.exp (-R * t / 2)) := by rfl
 
-/-- Multinomial cell weight $B_1(t)$ from Eq. `(3.21)` (including the confluent $R = 0$ limit). -/
+/-- Multinomial cell weight $B_1(t)$ from Eq. `(3.24)` (including the confluent $R = 0$ limit). -/
 def dmB₁ (mu₁ mu₂ eta₁ eta₂ t : ℝ) : ℝ :=
   let L := dmL mu₁ mu₂ eta₁ eta₂; let R := dmR mu₁ mu₂ eta₁ eta₂
   if R = 0 then eta₁ * t * Real.exp (-L * t / 2)
@@ -330,12 +332,12 @@ lemma dmB₁_def (mu₁ mu₂ eta₁ eta₂ t : ℝ) :
       else Real.exp (-L * t / 2) / R * eta₁ *
         (Real.exp (R * t / 2) - Real.exp (-R * t / 2)) := by rfl
 
-/-- Multinomial cell weight $A_2(t)$ from Eq. `(3.21)`. -/
+/-- Multinomial cell weight $A_2(t)$ from Eq. `(3.24)`. -/
 def dmA₂ (mu₁ mu₂ eta₁ eta₂ t : ℝ) : ℝ := dmB₁ mu₂ mu₁ eta₂ eta₁ t
 private lemma dmA₂_def (mu₁ mu₂ eta₁ eta₂ t : ℝ) :
     dmA₂ mu₁ mu₂ eta₁ eta₂ t = dmB₁ mu₂ mu₁ eta₂ eta₁ t := by rfl
 
-/-- Multinomial cell weight $B_2(t)$ from Eq. `(3.21)`. -/
+/-- Multinomial cell weight $B_2(t)$ from Eq. `(3.24)`. -/
 def dmB₂ (mu₁ mu₂ eta₁ eta₂ t : ℝ) : ℝ := dmA₁ mu₂ mu₁ eta₂ eta₁ t
 private lemma dmB₂_def (mu₁ mu₂ eta₁ eta₂ t : ℝ) :
     dmB₂ mu₁ mu₂ eta₁ eta₂ t = dmA₁ mu₂ mu₁ eta₂ eta₁ t := by rfl
@@ -717,7 +719,7 @@ lemma bdmPGF_eq_of_characteristic {Ω : Type*} [MeasurableSpace Ω] {P : Measure
   have hconst := eq_const_of_hasDerivWithinAt_Ici_zero ht hF_cont hF_deriv
   dsimp [F] at hconst; rwa [hUt, hVt, hP.bdmPGF_zero] at hconst
 
-/-- **Joint PGF solution `(3.19)` and `(3.22)`** for the homogeneous death-migration process:
+/-- **Joint PGF solution `(3.21)` and `(3.25)`** for the homogeneous death-migration process:
 $G(t, u, v) = (1 - A_1(t)(1 - u) - B_1(t)(1 - v))^{n_1}(1 - A_2(t)(1 - u) - B_2(t)(1 - v))^{n_2}$
 for all $t \ge 0$ and all $u, v \in \mathbb{R}$. -/
 theorem IsBirthDeathMigrationProcess.bdmPGF_deathMigration {Ω : Type*} [MeasurableSpace Ω]
@@ -759,7 +761,7 @@ theorem IsBirthDeathMigrationProcess.bdmPGF_deathMigration {Ω : Type*} [Measura
     (fun s _ ↦ (hVd s).continuousAt.continuousWithinAt) (by dsimp [U]; simp) (by dsimp [V]; simp)
     (fun s _ ↦ (hUd s).hasDerivWithinAt) (fun s _ ↦ (hVd s).hasDerivWithinAt)
 
-/-- Hyperbolic-function form `(3.20)` of the joint PGF when $R = \sqrt{M^2 + 4\eta_1\eta_2} > 0$.
+/-- Hyperbolic-function form `(3.22)` of the joint PGF when $R = \sqrt{M^2 + 4\eta_1\eta_2} > 0$.
 -/
 theorem IsBirthDeathMigrationProcess.bdmPGF_deathMigration_cosh_sinh {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} {N₁ N₂ : ℝ → Ω → ℕ} {n₁ n₂ : ℕ} {mu₁ mu₂ eta₁ eta₂ : ℝ}
@@ -939,7 +941,7 @@ private lemma ae_sum_pair_multinomial_prod (n₁ n₂ : ℕ)
       (ae_sum_multinomialMeasure_fin3 n₂ s₂)] with p hp1 hp2
   rw [Fin.sum_univ_three] at hp1 hp2; omega
 
-/-- **Theorem 3.1 `(3.21)`–`(3.22)`**: at any $t \ge 0$, the death-migration count vector
+/-- **Theorem 3.1 `(3.23)`–`(3.24)`**: at any $t \ge 0$, the death-migration count vector
 $(N_1(t), N_2(t))$ has the same distribution as $(X_1 + Y_1, X_2 + Y_2)$, where
 $X \sim \mathrm{Multinomial}(n_1, (A_1(t), B_1(t), 1 - A_1(t) - B_1(t)))$ and
 $Y \sim \mathrm{Multinomial}(n_2, (A_2(t), B_2(t), 1 - A_2(t) - B_2(t)))$ are independent. -/

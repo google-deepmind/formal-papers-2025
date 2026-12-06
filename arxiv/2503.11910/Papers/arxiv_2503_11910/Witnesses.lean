@@ -73,11 +73,13 @@ and establishes joint intended-domain non-vacuity and sharp endpoint counterexam
 
 ## Formalization Notes
 
-Documents and proves the endpoint counterexamples for closed `[c_e, a_{t(e)}]` vs. open
-`(c_e, a_{t(e)})` intervals in Appendix H, Lemma H.1 (`README.md#formalization-notes`).
+- Documents and proves the endpoint counterexamples for closed `[c_e, a_{t(e)}]` vs. open
+  `(c_e, a_{t(e)})` intervals in Appendix H, Lemma H.1 (`README.md#formalization-notes`).
+- `rtdLiteAutoencoderLoss` carries explicit `Function.Injective` hypotheses on `X` and `Z`
+  (via `ofPointCloud`), matching `main.tex:951` that $A^{\le 0}$ and $C^{\le 0}$ are edgeless.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_11910
 

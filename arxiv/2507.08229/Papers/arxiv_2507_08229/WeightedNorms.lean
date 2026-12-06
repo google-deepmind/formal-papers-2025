@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emer Lopera, Nsoki Mavinga, Diana Sanchez,
    "Nonresonance for problems involving $(p,q)$-Laplacian equations with nonlinear
-   perturbations", arXiv:2507.08229, https://arxiv.org/abs/2507.08229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   perturbations", arXiv:2507.08229 (v1), https://arxiv.org/abs/2507.08229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -39,12 +39,12 @@ functional `K_q`.
 
 ## Source correspondence
 
-Corresponds to `Manuscript.tex` (`arXiv:2507.08229`):
-* Definition `\label{def-sol-nonlin}` (lines 132–138): `weakFormB`, `IsWeakSolution`.
-* Definition `\label{def_eig}` / `\label{def-eigen-1}` (lines 140–146): `IsEigenvalue`.
-* Weight functional `\label{def-K_q}` (lines 175–177): `K_q`, `K_q_W`.
-* Weighted norm equivalence (`[BLMG, Lemma 1]`, lines 260–265) and trace bound
-  `\label{bound-K_q}` (lines 495–499): `exists_weightedEnergy_le_mul_norm_rpow`,
+Corresponds to `Manuscript.tex` (`arXiv:2507.08229v1`):
+* Definition 1 (`Manuscript.tex:132–138`): `weakFormB`, `IsWeakSolution`.
+* Definition 2 / Eq. (3) (`Manuscript.tex:140–146`): `IsEigenvalue`.
+* Weight functional Eq. (8) (`Manuscript.tex:175–177`): `K_q`, `K_q_W`.
+* Weighted norm equivalence (`[BLMG, Lemma 1]`, `Manuscript.tex:260–265`) and trace bound
+  Eq. (29) (`Manuscript.tex:495–499`): `exists_weightedEnergy_le_mul_norm_rpow`,
   `exists_pos_mul_norm_rpow_le_weightedEnergy`, `exists_K_q_le_mul_norm_rpow`,
   `exists_K_q_W_le_mul_norm_rpow`.
 -/
@@ -97,6 +97,7 @@ private lemma integral_bdd_mul_abs_rpow_le {α : Type*} [MeasurableSpace α] {μ
 section WeightedEnergies
 
 /-- The weighted `θ`-energy `‖u‖_{c,θ}^θ = ∫_Ω |∇u|^θ + ∫_Ω c(x) |u|^θ` on `W^{1,θ}(Ω)`. -/
+@[nolint defsWithUnderscore]
 def weightedEnergy {N : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin N)))
     (c : EuclideanSpace ℝ (Fin N) → ℝ) (θ : ℝ≥0∞) [Fact (1 ≤ θ)]
     (u : W1p volume Ω θ) : ℝ :=
@@ -113,6 +114,7 @@ theorem weightedEnergy_def {N : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin N)))
           c x * |W1p.value u x| ^ θ.toReal := by rfl
 
 /-- The weighted Sobolev norm `‖u‖_{c,θ} = (weightedEnergy Ω c θ u) ^ (1 / θ)`. -/
+@[nolint defsWithUnderscore]
 def weightedNorm {N : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin N)))
     (c : EuclideanSpace ℝ (Fin N) → ℝ) (θ : ℝ≥0∞) [Fact (1 ≤ θ)]
     (u : W1p volume Ω θ) : ℝ :=
@@ -439,7 +441,8 @@ end WeightedEnergies
 
 section WeakFormAndSpectralWeight
 
-/-- The `(p,q)`-Laplacian weighted pairing `B(u, φ)` from `\label{B(u,phi)}`. -/
+/-- The `(p,q)`-Laplacian weighted pairing `B(u, φ)` from Eq. (59) (`Manuscript.tex:777`). -/
+@[nolint defsWithUnderscore]
 def weakFormB {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₁ c₂ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -523,8 +526,9 @@ theorem weakFormB_self {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     _ = weightedEnergy Ω c₁ p (toW1p hΩ p q u) + weightedEnergy Ω c₂ q (toW1q hΩ p q u) :=
         (add_assoc _ _ _).trans (add_add_add_comm _ _ _ _)
 
-/-- Weak solution predicate (`\label{def-sol-nonlin}`) for the nonlinear boundary value problem
-`(1)` in `W = W^{1,max p q}(Ω)`. -/
+/-- Weak solution predicate (Definition 1, `Manuscript.tex:132`) for the nonlinear boundary value
+problem `(1)` in `W = W^{1,max p q}(Ω)`. -/
+@[nolint defsWithUnderscore]
 def IsWeakSolution {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₁ c₂ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -566,7 +570,8 @@ theorem isWeakSolution_iff {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
             ∫ x, g x (traceLq hΩ p q hq_top u x) * traceLq hΩ p q hq_top φ x
               ∂euclideanSurfaceMeasure (Ω : Set (EuclideanSpace ℝ (Fin N))) := by rfl
 
-/-- Eigenvalue predicate (`\label{def_eig}`, `\label{def-eigen-1}`) for problem `(2)`. -/
+/-- Eigenvalue predicate (Definition 2, Eq. (3), `Manuscript.tex:140–145`) for problem `(2)`. -/
+@[nolint defsWithUnderscore]
 def IsEigenvalue {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -615,7 +620,8 @@ theorem isEigenvalue_iff {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
                 ∂euclideanSurfaceMeasure (Ω : Set (EuclideanSpace ℝ (Fin N)))) := by rfl
 
 /-- The spectral weight functional `K_q(w) = ∫_Ω m |w|^q + ∫_{∂Ω} ρ |w|^q` on `W^{1,q}(Ω)`
-from `\label{def-K_q}`. -/
+from Eq. (8) (`Manuscript.tex:175`). -/
+@[nolint defsWithUnderscore]
 def K_q {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -635,6 +641,7 @@ theorem K_q_def {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
           ∂euclideanSurfaceMeasure (Ω : Set (EuclideanSpace ℝ (Fin N))) := by rfl
 
 /-- `K_q` lifted to the ambient space `W = W^{1,max p q}(Ω)`. -/
+@[nolint defsWithUnderscore]
 def K_q_W {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -764,7 +771,7 @@ theorem K_q_W_smul {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     K_q_W hΩ m ρ p q hq_top (t • u) = |t| ^ q.toReal * K_q_W hΩ m ρ p q hq_top u := by
   rw [K_q_W_def, K_q_W_def, map_smul, K_q_smul]
 
-/-- Trace-norm domination `K_q w ≤ C₁ * ‖w‖ ^ q.toReal` (`\label{bound-K_q}`). -/
+/-- Trace-norm domination `K_q w ≤ C₁ * ‖w‖ ^ q.toReal` (Eq. (29), `Manuscript.tex:496`). -/
 theorem exists_K_q_le_mul_norm_rpow {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     {m ρ : EuclideanSpace ℝ (Fin N) → ℝ} (hc2 : CondC2 Ω m ρ)
@@ -798,7 +805,8 @@ theorem exists_K_q_le_mul_norm_rpow {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (F
   have hnn : 0 ≤ ‖w‖ ^ q.toReal := Real.rpow_nonneg (norm_nonneg w) _
   linarith
 
-/-- Ambient `W^{1,max p q}(Ω)` bound `K_q_W u ≤ C₁ * ‖u‖ ^ q.toReal` (`\label{bound-K_q}`). -/
+/-- Ambient `W^{1,max p q}(Ω)` bound `K_q_W u ≤ C₁ * ‖u‖ ^ q.toReal` (Eq. (29),
+`Manuscript.tex:496`). -/
 theorem exists_K_q_W_le_mul_norm_rpow {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     {m ρ : EuclideanSpace ℝ (Fin N) → ℝ} (hc2 : CondC2 Ω m ρ)

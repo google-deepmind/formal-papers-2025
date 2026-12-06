@@ -9,7 +9,7 @@ under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 statements and proofs translated and formalized in Lean 4; no endorsement by the original
 authors is implied. See README.md. -/
 
-public import PaperLib.NumericalAnalysis.NeuralNetwork.Parallelization
+import PaperLib.NumericalAnalysis.NeuralNetwork.Parallelization
 public import PaperLib.NumericalAnalysis.NeuralNetwork.SigmoidUniversal
 public import Papers.arxiv_2510_07549.DiscreteFramework
 
@@ -67,7 +67,7 @@ Formalization of Sections 3.2 and 3.3 of Qifan Chen, Zhongshu Xu, Jinjin Zhang, 
   `Papers.arxiv_2510_07549.NeuralTDT.contDiff_eval_sigmoid`,
   `Papers.arxiv_2510_07549.NeuralTDT.contDiff_eval_tanh`,
   `Papers.arxiv_2510_07549.exists_neuralTDT_sigmoid_approx_compact`: API lemmas for the deep
-  neural network targeted digital twin architecture (`\label{G-trained}`, Fig. 2 `DT_DNN_1.pdf`),
+  neural network targeted digital twin architecture (`Eq. (24)`, Fig. 2 `DT_DNN_1.pdf`),
   `C^∞` smoothness under logistic sigmoid and hyperbolic tangent activations, and vector-valued
   compact universal approximation theorem.
 * `Papers.arxiv_2510_07549.predictiveRollout_eq_recurrentRollout`,
@@ -91,7 +91,7 @@ Formalization of Sections 3.2 and 3.3 of Qifan Chen, Zhongshu Xu, Jinjin Zhang, 
   `Papers.arxiv_2510_07549.TrajectoryEnsemble.totalForwardSteps_def`,
   `Papers.arxiv_2510_07549.TrajectoryEnsemble.inDomains_def`,
   `Papers.arxiv_2510_07549.collectQoITrajectories_def`.
-* Section 3.2.2 (`\label{G-theta}`, Eq. (19),
+* Section 3.2.2 (`Eq. (16)`, Eq. (19),
   Fig. 2 `DT_DNN_1.pdf`): `Papers.arxiv_2510_07549.burstLength_def`,
   `Papers.arxiv_2510_07549.burstLength_ge`,
   `Papers.arxiv_2510_07549.BurstArchive.totalCount_def`,
@@ -119,7 +119,7 @@ Formalization of Sections 3.2 and 3.3 of Qifan Chen, Zhongshu Xu, Jinjin Zhang, 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_07549
 
@@ -155,7 +155,7 @@ end ParameterPartition
 
 /-- Canonical parameter partition with no explicit parameters (`n_γ = 0`), placing all
 parameters `(p, q)` into the hidden component `ℝ^{N_p + N_q}`. -/
-noncomputable def emptyExplicitPartition (N_p N_q : ℕ) :
+@[expose] noncomputable def emptyExplicitPartition (N_p N_q : ℕ) :
     ParameterPartition N_p N_q 0 (N_p + N_q) where
   equiv :=
     { toFun := fun pq ↦ (0, WithLp.toLp 2 (Fin.append pq.1.ofLp pq.2.ofLp))
@@ -256,9 +256,11 @@ theorem inDomains_def {N_U N_p N_q n_M N_sim N_step : ℕ}
     ens.InDomains I_U I_P I_Q ↔
       (∀ j : Fin N_sim, ens.initStates j ∈ I_U) ∧
       (∀ j : Fin N_sim, ens.sysParams j ∈ I_P) ∧
-      (∀ j : Fin N_sim, ens.qoiParams j ∈ I_Q) := Iff.rfl
+      (∀ j : Fin N_sim, ens.qoiParams j ∈ I_Q) := by
+  have _ := ens.initStates
+  exact Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem inDomains_iff {N_U N_p N_q n_M N_sim N_step : ℕ}
     (ens : TrajectoryEnsemble N_U N_p N_q n_M N_sim N_step)
     (I_U : Set (EuclideanSpace ℝ (Fin N_U)))
@@ -267,7 +269,8 @@ theorem inDomains_iff {N_U N_p N_q n_M N_sim N_step : ℕ}
     ens.InDomains I_U I_P I_Q ↔
       (∀ j : Fin N_sim, ens.initStates j ∈ I_U) ∧
       (∀ j : Fin N_sim, ens.sysParams j ∈ I_P) ∧
-      (∀ j : Fin N_sim, ens.qoiParams j ∈ I_Q) := Iff.rfl
+      (∀ j : Fin N_sim, ens.qoiParams j ∈ I_Q) :=
+  inDomains_def ens I_U I_P I_Q
 
 end TrajectoryEnsemble
 
@@ -346,7 +349,7 @@ theorem extractBurstArchive_bursts {n_v n_γ N_sim N_step : ℕ}
     (b : Fin n_B) (s : Fin N_sim) (k : Fin (burstLength n_M n_R)) :
     (extractBurstArchive arch n_M n_R n_B offsets hoff).bursts (finProdFinEquiv (b, s)) k =
       arch.trajectories s ⟨offsets s b + k.val, by have := hoff s b; omega⟩ := by
-  simp only [extractBurstArchive_def, Equiv.symm_apply_apply]
+  simp only [extractBurstArchive_def arch, Equiv.symm_apply_apply]
 
 @[simp, grind =]
 theorem extractBurstArchive_explicitParams {n_v n_γ N_sim N_step : ℕ}
@@ -357,7 +360,7 @@ theorem extractBurstArchive_explicitParams {n_v n_γ N_sim N_step : ℕ}
     (extractBurstArchive arch n_M n_R n_B offsets hoff).explicitParams
         (finProdFinEquiv (b, s)) =
       arch.explicitParams s := by
-  rw [extractBurstArchive_def]
+  rw [extractBurstArchive_def arch]
   dsimp only
   rw [Equiv.symm_apply_apply]
 
@@ -472,7 +475,7 @@ theorem oneStepBurstLoss_nonneg {n_v n_M n_R n_γ n_B N_sim : ℕ} {Θ : Type*}
     (G : (Fin (n_M + 1) → EuclideanSpace ℝ (Fin n_v)) →
       EuclideanSpace ℝ (Fin n_γ) → Θ → EuclideanSpace ℝ (Fin n_v))
     (θ : Θ) (hnR : 1 ≤ n_R) : 0 ≤ oneStepBurstLoss arch G θ hnR := by
-  rw [oneStepBurstLoss_apply]
+  rw [oneStepBurstLoss_apply arch]
   exact div_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Nat.cast_nonneg _)
 
 /-- Non-negativity of `stepBurstLoss`. -/
@@ -482,7 +485,7 @@ theorem stepBurstLoss_nonneg {n_v n_M n_R n_γ n_B N_sim : ℕ} {Θ : Type*}
       EuclideanSpace ℝ (Fin n_γ) → Θ → EuclideanSpace ℝ (Fin n_v))
     (θ : Θ) (k : ℕ) (hk1 : 1 ≤ k) (hkR : k ≤ n_R) :
     0 ≤ stepBurstLoss arch G θ k hk1 hkR := by
-  rw [stepBurstLoss_apply]
+  rw [stepBurstLoss_apply arch]
   exact div_nonneg (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _) (Nat.cast_nonneg _)
 
 /-- Non-negativity of `multiStepBurstLoss`. -/
@@ -632,7 +635,7 @@ theorem recurrentRollout_lipschitz_error_bound {n_v n_M n_γ : ℕ} {Θ : Type*}
   induction m using Nat.strong_induction_on with
   | ind m ih =>
     by_cases hm : m ≤ n_M
-    · have hsub : m - n_M = 0 := Nat.sub_eq_zero_of_le hm
+    · have hsub : m - n_M = 0 := by omega
       rw [hsub]
       simp only [Finset.range_zero, Finset.sum_empty, mul_zero]
       rw [recurrentRollout_of_le G init γ θ hm, hinit ⟨m, Nat.lt_succ_of_le hm⟩, sub_self,
@@ -675,7 +678,7 @@ theorem recurrentRollout_lipschitz_error_bound {n_v n_M n_γ : ℕ} {Θ : Type*}
         _ = δ * (M * S (n - n_M) + 1) := by ring
         _ = δ * S ((n - n_M) + 1) := by rw [hS_succ]
 
-/-! ### 4. Neural Network Targeted Digital Twin (`\label{G-trained}`, Fig. 2 `DT_DNN_1.pdf`) -/
+/-! ### 4. Neural Network Targeted Digital Twin (`Eq. (24)`, Fig. 2 `DT_DNN_1.pdf`) -/
 
 /-- Definitional unfolding of `packMemoryInput`. -/
 theorem packMemoryInput_def {n_v n_M n_γ : ℕ}
@@ -694,7 +697,7 @@ theorem packMemoryInput_apply {n_v n_M n_γ : ℕ}
 /-- Continuous linear equivalence between memory-window-plus-parameter pairs
 `(Fin (n_M + 1) → EuclideanSpace ℝ (Fin n_v)) × EuclideanSpace ℝ (Fin n_γ)` and the flat
 Euclidean input space `EuclideanSpace ℝ (Fin ((n_M + 1) * n_v + n_γ))`. -/
-noncomputable def memoryInputEquiv (n_v n_M n_γ : ℕ) :
+@[expose] noncomputable def memoryInputEquiv (n_v n_M n_γ : ℕ) :
     ((Fin (n_M + 1) → EuclideanSpace ℝ (Fin n_v)) × EuclideanSpace ℝ (Fin n_γ)) ≃L[ℝ]
       EuclideanSpace ℝ (Fin ((n_M + 1) * n_v + n_γ)) where
   toFun p := WithLp.toLp 2 (packMemoryInput p.1 p.2)
@@ -1077,7 +1080,7 @@ theorem neuralTDT_rollout_eq_recurrentRollout {n_v n_M n_γ : ℕ}
 /-- Concrete non-degenerate parameter partition (`N_p = 2, N_q = 1, n_γ = 2, n_hat = 1`) for
 the 2D damped rotational oscillator, retaining the 2D oscillator parameter `p` as explicit
 parameter `γ` and placing `q` in the hidden component `\hat{γ}`. -/
-noncomputable def oscillatorParamPartition : ParameterPartition 2 1 2 1 where
+@[expose] noncomputable def oscillatorParamPartition : ParameterPartition 2 1 2 1 where
   equiv := ContinuousLinearEquiv.refl ℝ (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin 1))
 
 /-- Definitional unfolding of `oscillatorParamPartition`. -/
@@ -1097,7 +1100,7 @@ theorem oscillatorParamPartition_hiddenParam
 
 /-- Concrete non-degenerate simulation ensemble (`N_U = 2, N_p = 2, N_q = 1, n_M = 1, N_sim = 2,
 N_step = 4`) for the 2D damped rotational oscillator starting from `!₂[1, 0]` and `!₂[0, 1]`. -/
-noncomputable def oscillatorTrajectoryEnsemble : TrajectoryEnsemble 2 2 1 1 2 4 where
+@[expose] noncomputable def oscillatorTrajectoryEnsemble : TrajectoryEnsemble 2 2 1 1 2 4 where
   simPos := by omega
   stepGe := by omega
   initStates j := if j = 0 then !₂[1, 0] else !₂[0, 1]
@@ -1106,20 +1109,20 @@ noncomputable def oscillatorTrajectoryEnsemble : TrajectoryEnsemble 2 2 1 1 2 4 
 
 /-- Concrete QoI trajectory archive collected from `oscillatorDiscreteTwin` and
 `oscillatorDiscreteQoI` across `oscillatorTrajectoryEnsemble`. -/
-noncomputable def oscillatorTrajectoryArchive : TrajectoryArchive 1 2 2 4 :=
+@[expose] noncomputable def oscillatorTrajectoryArchive : TrajectoryArchive 1 2 2 4 :=
   collectQoITrajectories oscillatorDiscreteTwin oscillatorDiscreteQoI
     oscillatorParamPartition oscillatorTrajectoryEnsemble
 
 /-- Concrete QoI burst dataset (`n_v = 1, n_M = 1, n_R = 2, n_γ = 2, n_B = 2, N_sim = 2`,
 total `N_data = 4` bursts of length `4`) extracted from `oscillatorTrajectoryArchive`. -/
-noncomputable def oscillatorBurstArchive : BurstArchive 1 1 2 2 2 2 :=
+@[expose] noncomputable def oscillatorBurstArchive : BurstArchive 1 1 2 2 2 2 :=
   extractBurstArchive oscillatorTrajectoryArchive 1 2 2
     (fun _ b ↦ b.val)
     (fun _ b ↦ by rw [burstLength_def]; fin_cases b <;> omega)
 
 /-- Concrete non-degenerate 2-layer `NeuralTDT` (`n_v = 1, n_M = 1, n_γ = 2`, architecture
-`[4, 2, 1]`) for the 2D damped rotational oscillator (`\label{G-trained}`, Fig. 2). -/
-noncomputable def oscillatorNeuralTDT : NeuralTDT 1 1 2 where
+`[4, 2, 1]`) for the 2D damped rotational oscillator (`Eq. (24)`, Fig. 2). -/
+@[expose] noncomputable def oscillatorNeuralTDT : NeuralTDT 1 1 2 where
   net := NeuralNetwork.ANN.singleHiddenLayer
     (Matrix.of fun (i : Fin 2) (j : Fin 4) ↦ if i.val = j.val then (1 : ℝ) else 0)
     ![-1, 1]
@@ -1151,7 +1154,7 @@ theorem oscillatorTrainingWitness_nondegenerate :
     oscillatorTrajectoryEnsemble.totalForwardSteps = 8 ∧
     oscillatorBurstArchive.totalCount = 4 ∧
     multiStepBurstLoss oscillatorBurstArchive
-      (fun hist γ (_ : Unit) ↦ oscillatorForecaster.step hist γ) () = 0 ∧
+      (fun hist γ (fc : MemoryForecaster 1 1 2) ↦ fc.step hist γ) oscillatorForecaster = 0 ∧
     oscillatorNeuralTDT.net.length = 2 ∧
     oscillatorNeuralTDT.net.HasPosDims ∧
     ContDiff ℝ ⊤
@@ -1182,9 +1185,9 @@ theorem oscillatorTrainingWitness_nondegenerate :
     rw [hexp, hburst m]
     suffices hrec :
         ∀ k : ℕ, k < burstLength 1 2 →
-          recurrentRollout (fun hist γ (_ : Unit) ↦ oscillatorForecaster.step hist γ)
+          recurrentRollout (fun hist γ (fc : MemoryForecaster 1 1 2) ↦ fc.step hist γ)
             (oscillatorBurstArchive.initWindow (finProdFinEquiv (b, s)))
-            oscillatorWitnessParam () k =
+            oscillatorWitnessParam oscillatorForecaster k =
           inducedQoISequence oscillatorDiscreteTwin oscillatorDiscreteQoI
             (oscillatorTrajectoryEnsemble.initStates s) oscillatorWitnessParam 0 (b.val + k) from
       hrec m.val m.isLt
@@ -1199,16 +1202,16 @@ theorem oscillatorTrainingWitness_nondegenerate :
         obtain ⟨r, rfl⟩ : ∃ r, n = r + 1 := ⟨n - 1, by omega⟩
         rw [recurrentRollout_add_one _ _ _ _ hn1]
         have ih1 :
-            recurrentRollout (fun hist γ (_ : Unit) ↦ oscillatorForecaster.step hist γ)
+            recurrentRollout (fun hist γ (fc : MemoryForecaster 1 1 2) ↦ fc.step hist γ)
               (oscillatorBurstArchive.initWindow (finProdFinEquiv (b, s)))
-              oscillatorWitnessParam () (r + 1) =
+              oscillatorWitnessParam oscillatorForecaster (r + 1) =
             inducedQoISequence oscillatorDiscreteTwin oscillatorDiscreteQoI
               (oscillatorTrajectoryEnsemble.initStates s) oscillatorWitnessParam 0
               (b.val + (r + 1)) := ih (r + 1) (by omega) (by omega)
         have ih0 :
-            recurrentRollout (fun hist γ (_ : Unit) ↦ oscillatorForecaster.step hist γ)
+            recurrentRollout (fun hist γ (fc : MemoryForecaster 1 1 2) ↦ fc.step hist γ)
               (oscillatorBurstArchive.initWindow (finProdFinEquiv (b, s)))
-              oscillatorWitnessParam () r =
+              oscillatorWitnessParam oscillatorForecaster r =
             inducedQoISequence oscillatorDiscreteTwin oscillatorDiscreteQoI
               (oscillatorTrajectoryEnsemble.initStates s) oscillatorWitnessParam 0
               (b.val + r) := ih r (by omega) (by omega)
@@ -1227,5 +1230,10 @@ theorem oscillatorTrainingWitness_nondegenerate :
     intro d hd
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hd
     rcases hd with rfl | rfl | rfl <;> omega
+
+attribute [nolint defsWithUnderscore]
+  emptyExplicitPartition memoryInputEquiv oscillatorParamPartition
+  oscillatorTrajectoryEnsemble oscillatorTrajectoryArchive
+  oscillatorBurstArchive oscillatorNeuralTDT
 
 end Papers.arxiv_2510_07549

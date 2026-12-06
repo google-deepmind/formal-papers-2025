@@ -240,6 +240,7 @@ end SmoothBridge
 section OptionSmoothness
 
 /-- Effective sensitivity coefficient `c_m = σ * A_{m, 0}` of time step `m` with respect to `y₀`. -/
+@[nolint defsWithUnderscore]
 def optionStepCoeff (d : ℕ) (σ T : ℝ) (m : Fin (d + 1)) : ℝ := σ * pcaMatrix d T m 0
 
 /-- Definitional equation for `optionStepCoeff`. -/
@@ -252,6 +253,7 @@ lemma optionStepCoeff_pos {d : ℕ} {σ T : ℝ} (hσ : 0 < σ) (hT : 0 < T) (m 
 
 /-- Normalized positive weights `w_m(ỹ) = S_m(ξ(K, ỹ), ỹ) / ((d + 1) K)` along the threshold
 surface. -/
+@[nolint defsWithUnderscore]
 def optionWeight {d : ℕ} (S₀ R σ T K : ℝ) (m : Fin (d + 1)) (ytilde : Fin d → ℝ) : ℝ :=
   asianOptionStepPrice S₀ R σ T m (asianOptionThreshold S₀ R σ T K ytilde) ytilde /
     (((d : ℝ) + 1) * K)
@@ -293,6 +295,7 @@ lemma optionWeight_le_one {d : ℕ} {S₀ R σ T K : ℝ}
     (Finset.mem_univ m)
 
 /-- Auxiliary Black--Scholes normal-CDF factor `Ψ(c, t) = exp(-c t + c^2 / 2) Φ(t - c)`. -/
+@[nolint defsWithUnderscore]
 def auxPsi (c t : ℝ) : ℝ := Real.exp (-c * t + c ^ 2 / 2) * cdf (gaussianReal 0 1) (t - c)
 
 /-- Definitional equation for `auxPsi`. -/

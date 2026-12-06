@@ -667,7 +667,8 @@ theorem exists_not_tendsto_diffDispersionFormula_div :
   linarith
 
 /-- Turning time `t_s = (|ν| - k / (2α²)) / (2ζk)` from `(3.28)`. -/
-@[expose] noncomputable def diffTurningTime (ζ k ν α : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def diffTurningTime (ζ k ν α : ℝ) : ℝ :=
   (|ν| - k / (2 * α ^ 2)) / (2 * ζ * k)
 
 /-- Unfolding lemma for `diffTurningTime`. -/

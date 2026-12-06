@@ -62,22 +62,19 @@ contour reduction onto $k \in \{0, \pi\}$, and the all-Knudsen stability square.
 
 ## Source correspondence
 
-* Section III.B, Eqs. `\eqref{eq:cond_1}`--`\eqref{eq:cond_3}`,
-  Figs. 5--6, and Section V
-  Eqs. `\eqref{eq:Pstar_entropic}`--`\eqref{eq:modes_D1Q3_gen}`.
+* Section III.B, Eqs. (29)--(31), Figs. 5--6, and Section V Eqs. (53)--(55).
 
 ## Formalization Notes
 
-* In the captions of Figs. 5 and 6 (`\label{stability_3d}` and `\label{D1Q3_linear_stability}` in
-  `arXiv:2503.07646v1`), $\cos^2(k / 2)$ has half-period $[0, \pi]$ reaching $0$ at $k = \pi$
-  rather than $k = \pi / 2$ (where $\cos^2(\pi / 4) = 1 / 2$). Condition `\eqref{eq:cond_3}` alone
-  over $k \in [0, 2\pi]$ is the intersection of the $k = 0$ and $k = \pi$ contours
-  (`isD1Q3SchurCond3_forall_iff`) rather than $k = 0$ and $k = \pi / 2$
-  (`not_isD1Q3SchurCond3_all_of_zero_and_pi_div_two`); intersecting with `\eqref{eq:cond_2}` leaves
-  the final stability square $0 \le c^+ \le 1$, $-1 \le c^- \le 0$ unchanged.
+* In the captions of Figs. 5 and 6 in `arXiv:2503.07646v1`, $\cos^2(k / 2)$ has half-period
+  $[0, \pi]$ reaching $0$ at $k = \pi$ rather than $k = \pi / 2$ (where $\cos^2(\pi / 4) = 1 / 2$).
+  Condition (31) alone over $k \in [0, 2\pi]$ is the intersection of the $k = 0$ and $k = \pi$
+  contours (`isD1Q3SchurCond3_forall_iff`) rather than $k = 0$ and $k = \pi / 2$
+  (`not_isD1Q3SchurCond3_all_of_zero_and_pi_div_two`); intersecting with Condition (30) leaves the
+  final stability square $0 \le c^+ \le 1$, $-1 \le c^- \le 0$ unchanged.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_07646
 
@@ -194,19 +191,19 @@ private theorem complex_cubic_split (a₂ a₁ a₀ : ℂ) :
 /-- First Schur--Cohn reduction coefficient $b_2 = 1 - \|a_0\|^2$ of a monic cubic. -/
 noncomputable def complexCubicSchurB2 (a₀ : ℂ) : ℝ := 1 - ‖a₀‖ ^ 2
 
-theorem complexCubicSchurB2_def (a₀ : ℂ) : complexCubicSchurB2 a₀ = 1 - ‖a₀‖ ^ 2 := rfl
+theorem complexCubicSchurB2_def (a₀ : ℂ) : complexCubicSchurB2 a₀ = 1 - ‖a₀‖ ^ 2 := by rfl
 
 /-- Linear Schur--Cohn reduction coefficient $b_1 = a_2 - a_0 \overline{a_1}$ of a monic cubic. -/
 noncomputable def complexCubicSchurB1 (a₂ a₁ a₀ : ℂ) : ℂ := a₂ - a₀ * star a₁
 
 theorem complexCubicSchurB1_def (a₂ a₁ a₀ : ℂ) :
-    complexCubicSchurB1 a₂ a₁ a₀ = a₂ - a₀ * star a₁ := rfl
+    complexCubicSchurB1 a₂ a₁ a₀ = a₂ - a₀ * star a₁ := by rfl
 
 /-- Constant Schur--Cohn reduction coefficient $b_0 = a_1 - a_0 \overline{a_2}$ of a monic cubic. -/
 noncomputable def complexCubicSchurB0 (a₂ a₁ a₀ : ℂ) : ℂ := a₁ - a₀ * star a₂
 
 theorem complexCubicSchurB0_def (a₂ a₁ a₀ : ℂ) :
-    complexCubicSchurB0 a₂ a₁ a₀ = a₁ - a₀ * star a₂ := rfl
+    complexCubicSchurB0 a₂ a₁ a₀ = a₁ - a₀ * star a₂ := by rfl
 
 private theorem star_complex_ofReal (x : ℝ) : star (x : ℂ) = (x : ℂ) := by simp
 
@@ -491,11 +488,11 @@ noncomputable def d1q3ConsEquilibrium (piStar : ℝ → ℝ → ℝ) (ρ j : ℝ
   equilibriumPop1D (piStar ρ (j / ρ)) ρ (j / ρ) σ
 
 theorem d1q3ConsEquilibrium_def (piStar : ℝ → ℝ → ℝ) (ρ j : ℝ) (σ : Vel1D) :
-    d1q3ConsEquilibrium piStar ρ j σ = equilibriumPop1D (piStar ρ (j / ρ)) ρ (j / ρ) σ := rfl
+    d1q3ConsEquilibrium piStar ρ j σ = equilibriumPop1D (piStar ρ (j / ρ)) ρ (j / ρ) σ := by rfl
 
 @[simp]
 theorem d1q3ConsEquilibrium_apply (piStar : ℝ → ℝ → ℝ) (ρ j : ℝ) (σ : Vel1D) :
-    d1q3ConsEquilibrium piStar ρ j σ = equilibriumPop1D (piStar ρ (j / ρ)) ρ (j / ρ) σ := rfl
+    d1q3ConsEquilibrium piStar ρ j σ = equilibriumPop1D (piStar ρ (j / ρ)) ρ (j / ρ) σ := by rfl
 
 /-- Density-sensitivity column $\partial_\rho f_\sigma^{\mathrm{eq}}$ of the linearized
 $\mathrm{D}1\mathrm{Q}3$ equilibrium in terms of characteristic speeds $c^+, c^-$. -/
@@ -509,7 +506,7 @@ theorem d1q3EqJacobianRhoCoeff_def (cPlus cMinus : ℝ) (σ : Vel1D) :
       match σ with
       | .neg => -(cPlus * cMinus) / 2
       | .zero => 1 + cPlus * cMinus
-      | .pos => -(cPlus * cMinus) / 2 := rfl
+      | .pos => -(cPlus * cMinus) / 2 := by rfl
 
 /-- Momentum-sensitivity column $\partial_j f_\sigma^{\mathrm{eq}}$ of the linearized
 $\mathrm{D}1\mathrm{Q}3$ equilibrium in terms of characteristic speeds $c^+, c^-$. -/
@@ -523,7 +520,7 @@ theorem d1q3EqJacobianMomCoeff_def (cPlus cMinus : ℝ) (σ : Vel1D) :
       match σ with
       | .neg => (cPlus + cMinus - 1) / 2
       | .zero => -(cPlus + cMinus)
-      | .pos => (cPlus + cMinus + 1) / 2 := rfl
+      | .pos => (cPlus + cMinus + 1) / 2 := by rfl
 
 /-- The $3 \times 3$ linearized $\mathrm{D}1\mathrm{Q}3$ equilibrium Jacobian matrix on population
 space `Vel1D → ℝ` parameterized by characteristic propagation speeds $c^+, c^-$. -/
@@ -534,13 +531,13 @@ noncomputable def d1q3EqJacobian (cPlus cMinus : ℝ) : Matrix Vel1D Vel1D ℝ :
 theorem d1q3EqJacobian_def (cPlus cMinus : ℝ) :
     d1q3EqJacobian cPlus cMinus = Matrix.of fun σ τ ↦
       d1q3EqJacobianRhoCoeff cPlus cMinus σ +
-        d1q3EqJacobianMomCoeff cPlus cMinus σ * vel1DVal τ := rfl
+        d1q3EqJacobianMomCoeff cPlus cMinus σ * vel1DVal τ := by rfl
 
 @[simp]
 theorem d1q3EqJacobian_apply (cPlus cMinus : ℝ) (σ τ : Vel1D) :
     d1q3EqJacobian cPlus cMinus σ τ =
       d1q3EqJacobianRhoCoeff cPlus cMinus σ +
-        d1q3EqJacobianMomCoeff cPlus cMinus σ * vel1DVal τ := rfl
+        d1q3EqJacobianMomCoeff cPlus cMinus σ * vel1DVal τ := by rfl
 
 /-- Applying `d1q3EqJacobian` to any population perturbation $\delta f$ decomposes into its
 macroscopic density and momentum perturbations. -/
@@ -644,6 +641,7 @@ theorem hasDerivAt_d1q3ConsEquilibrium_of_eos
     simpa using hdP
   have hcomp := (hdP0.comp (0 : ℝ) hr_deriv).congr_deriv
     (show dPdrho * macroDensity1D df = dPdrho * macroDensity1D df + 0 * macroMomentum1D df by ring)
+  simp only [Function.comp_def, thermoPressure_def] at hcomp
   exact hasDerivAt_consEq_core hρ hcomp (by linarith) hprod σ
 
 /-- Directional derivative bridge for general velocity-dependent reduced pressures $\pi^*(\rho, u)$:
@@ -704,7 +702,7 @@ noncomputable def d1q3CollisionMatrix (β cPlus cMinus : ℝ) : Matrix Vel1D Vel
 
 theorem d1q3CollisionMatrix_def (β cPlus cMinus : ℝ) :
     d1q3CollisionMatrix β cPlus cMinus =
-      (1 - 2 * β) • (1 : Matrix Vel1D Vel1D ℝ) + (2 * β) • d1q3EqJacobian cPlus cMinus := rfl
+      (1 - 2 * β) • (1 : Matrix Vel1D Vel1D ℝ) + (2 * β) • d1q3EqJacobian cPlus cMinus := by rfl
 
 /-- Fourier streaming diagonal matrix $S(k) = \mathrm{diag}(e^{-\mathrm{i} k c_\sigma})$. -/
 noncomputable def d1q3StreamingDiag (k : ℝ) : Matrix Vel1D Vel1D ℂ :=
@@ -712,7 +710,7 @@ noncomputable def d1q3StreamingDiag (k : ℝ) : Matrix Vel1D Vel1D ℂ :=
 
 theorem d1q3StreamingDiag_def (k : ℝ) :
     d1q3StreamingDiag k =
-      Matrix.diagonal fun σ : Vel1D ↦ Complex.exp (-Complex.I * (k * vel1DVal σ : ℝ)) := rfl
+      Matrix.diagonal fun σ : Vel1D ↦ Complex.exp (-Complex.I * (k * vel1DVal σ : ℝ)) := by rfl
 
 /-- Discrete Fourier amplification matrix $G(\beta, c^+, c^-, k) = S(k) C(\beta, c^+, c^-)$. -/
 noncomputable def d1q3AmplificationMatrix (β cPlus cMinus k : ℝ) : Matrix Vel1D Vel1D ℂ :=
@@ -720,7 +718,7 @@ noncomputable def d1q3AmplificationMatrix (β cPlus cMinus k : ℝ) : Matrix Vel
 
 theorem d1q3AmplificationMatrix_def (β cPlus cMinus k : ℝ) :
     d1q3AmplificationMatrix β cPlus cMinus k =
-      d1q3StreamingDiag k * (d1q3CollisionMatrix β cPlus cMinus).map (algebraMap ℝ ℂ) := rfl
+      d1q3StreamingDiag k * (d1q3CollisionMatrix β cPlus cMinus).map (algebraMap ℝ ℂ) := by rfl
 
 /-! ### 3. Characteristic polynomial and exact Schur--Cohn minor factorizations -/
 
@@ -734,7 +732,7 @@ theorem d1q3AmpCharpolyA2_def (β cPlus cMinus k : ℝ) :
     d1q3AmpCharpolyA2 β cPlus cMinus k =
       -(((1 + 2 * β * (cPlus * cMinus) +
             2 * (1 - β - β * (cPlus * cMinus)) * Real.cos k : ℝ) : ℂ)) +
-        Complex.I * ((2 * β * (cPlus + cMinus) * Real.sin k : ℝ) : ℂ) := rfl
+        Complex.I * ((2 * β * (cPlus + cMinus) * Real.sin k : ℝ) : ℂ) := by rfl
 
 /-- Linear coefficient $a_1$ (principal $2 \times 2$ minor sum) of `charpoly G`. -/
 noncomputable def d1q3AmpCharpolyA1 (β cPlus cMinus k : ℝ) : ℂ :=
@@ -746,12 +744,12 @@ theorem d1q3AmpCharpolyA1_def (β cPlus cMinus k : ℝ) :
     d1q3AmpCharpolyA1 β cPlus cMinus k =
       ((1 - 2 * β - 2 * β * (cPlus * cMinus) +
           2 * (1 - β + β * (cPlus * cMinus)) * Real.cos k : ℝ) : ℂ) -
-        Complex.I * ((2 * β * (cPlus + cMinus) * Real.sin k : ℝ) : ℂ) := rfl
+        Complex.I * ((2 * β * (cPlus + cMinus) * Real.sin k : ℝ) : ℂ) := by rfl
 
 /-- Constant coefficient $a_0 = -\det(G) = 2\beta - 1$ of `charpoly G`. -/
 noncomputable def d1q3AmpCharpolyA0 (β : ℝ) : ℂ := ((2 * β - 1 : ℝ) : ℂ)
 
-theorem d1q3AmpCharpolyA0_def (β : ℝ) : d1q3AmpCharpolyA0 β = ((2 * β - 1 : ℝ) : ℂ) := rfl
+theorem d1q3AmpCharpolyA0_def (β : ℝ) : d1q3AmpCharpolyA0 β = ((2 * β - 1 : ℝ) : ℂ) := by rfl
 
 private def vel1DEquivFin3 : Vel1D ≃ Fin 3 where
   toFun | .neg => 0 | .zero => 1 | .pos => 2
@@ -822,13 +820,12 @@ theorem d1q3AmplificationMatrix_charpoly (β cPlus cMinus k : ℝ) :
 
 /-- Left-hand side $\beta(\beta - 1)$ of the first discrete Schur--Cohn stability inequality. -/
 def d1q3SchurCond1LHS (β : ℝ) : ℝ := β * (β - 1)
-theorem d1q3SchurCond1LHS_def (β : ℝ) : d1q3SchurCond1LHS β = β * (β - 1) := rfl
+theorem d1q3SchurCond1LHS_def (β : ℝ) : d1q3SchurCond1LHS β = β * (β - 1) := by rfl
 
 /-- First discrete Schur--Cohn stability condition $\beta(\beta - 1) \le 0$. -/
 def IsD1Q3SchurCond1 (β : ℝ) : Prop := d1q3SchurCond1LHS β ≤ 0
-theorem isD1Q3SchurCond1_def (β : ℝ) : IsD1Q3SchurCond1 β = (d1q3SchurCond1LHS β ≤ 0) := rfl
+theorem isD1Q3SchurCond1_def (β : ℝ) : IsD1Q3SchurCond1 β = (d1q3SchurCond1LHS β ≤ 0) := by rfl
 
-@[simp]
 theorem isD1Q3SchurCond1_iff (β : ℝ) : IsD1Q3SchurCond1 β ↔ 0 ≤ β ∧ β ≤ 1 := by
   rw [isD1Q3SchurCond1_def, d1q3SchurCond1LHS_def]
   exact ⟨fun h ↦ ⟨by by_contra h0; push Not at h0; nlinarith,
@@ -838,12 +835,12 @@ theorem isD1Q3SchurCond1_iff (β : ℝ) : IsD1Q3SchurCond1 β ↔ 0 ≤ β ∧ �
 def d1q3SchurCond2LHS (cPlus cMinus : ℝ) : ℝ :=
   cPlus * cMinus * (cPlus ^ 2 - 1) * (cMinus ^ 2 - 1)
 theorem d1q3SchurCond2LHS_def (cPlus cMinus : ℝ) :
-    d1q3SchurCond2LHS cPlus cMinus = cPlus * cMinus * (cPlus ^ 2 - 1) * (cMinus ^ 2 - 1) := rfl
+    d1q3SchurCond2LHS cPlus cMinus = cPlus * cMinus * (cPlus ^ 2 - 1) * (cMinus ^ 2 - 1) := by rfl
 
 /-- Second discrete Schur--Cohn stability condition $c^+ c^- ((c^+)^2 - 1) ((c^-)^2 - 1) \le 0$. -/
 def IsD1Q3SchurCond2 (cPlus cMinus : ℝ) : Prop := d1q3SchurCond2LHS cPlus cMinus ≤ 0
 theorem isD1Q3SchurCond2_def (cPlus cMinus : ℝ) :
-    IsD1Q3SchurCond2 cPlus cMinus = (d1q3SchurCond2LHS cPlus cMinus ≤ 0) := rfl
+    IsD1Q3SchurCond2 cPlus cMinus = (d1q3SchurCond2LHS cPlus cMinus ≤ 0) := by rfl
 
 @[simp]
 theorem isD1Q3SchurCond2_iff (cPlus cMinus : ℝ) :
@@ -858,12 +855,12 @@ noncomputable def d1q3SchurCond3LHS (cPlus cMinus k : ℝ) : ℝ :=
 theorem d1q3SchurCond3LHS_def (cPlus cMinus k : ℝ) :
     d1q3SchurCond3LHS cPlus cMinus k =
       cPlus * cMinus - Real.cos (k / 2) ^ 2 + (cMinus ^ 2 + cPlus ^ 2) * Real.cos (k / 2) ^ 2 +
-        cMinus ^ 2 * cPlus ^ 2 * (1 - Real.cos (k / 2) ^ 2) := rfl
+        cMinus ^ 2 * cPlus ^ 2 * (1 - Real.cos (k / 2) ^ 2) := by rfl
 
 /-- Third discrete Schur--Cohn stability condition `d1q3SchurCond3LHS cPlus cMinus k ≤ 0`. -/
 def IsD1Q3SchurCond3 (cPlus cMinus k : ℝ) : Prop := d1q3SchurCond3LHS cPlus cMinus k ≤ 0
 theorem isD1Q3SchurCond3_def (cPlus cMinus k : ℝ) :
-    IsD1Q3SchurCond3 cPlus cMinus k = (d1q3SchurCond3LHS cPlus cMinus k ≤ 0) := rfl
+    IsD1Q3SchurCond3 cPlus cMinus k = (d1q3SchurCond3LHS cPlus cMinus k ≤ 0) := by rfl
 
 @[simp]
 theorem isD1Q3SchurCond3_iff (cPlus cMinus k : ℝ) :
@@ -991,7 +988,8 @@ def IsD1Q3DiscreteStrictStableAt (β cPlus cMinus k : ℝ) : Prop :=
 theorem isD1Q3DiscreteStrictStableAt_def (β cPlus cMinus k : ℝ) :
     IsD1Q3DiscreteStrictStableAt β cPlus cMinus k =
       ∀ z : ℂ,
-        Polynomial.aeval z (d1q3AmplificationMatrix β cPlus cMinus k).charpoly = 0 → ‖z‖ < 1 := rfl
+        Polynomial.aeval z (d1q3AmplificationMatrix β cPlus cMinus k).charpoly = 0 → ‖z‖ < 1 :=
+  by rfl
 
 /-- Closed-disk single-wavenumber discrete spectral stability of the $\mathrm{D}1\mathrm{Q}3$ LBGK
 system at wavenumber $k$: every eigenvalue of `d1q3AmplificationMatrix` satisfies $\|z\| \le 1$. -/
@@ -1001,7 +999,8 @@ def IsD1Q3DiscreteStableAt (β cPlus cMinus k : ℝ) : Prop :=
 theorem isD1Q3DiscreteStableAt_def (β cPlus cMinus k : ℝ) :
     IsD1Q3DiscreteStableAt β cPlus cMinus k =
       ∀ z : ℂ,
-        Polynomial.aeval z (d1q3AmplificationMatrix β cPlus cMinus k).charpoly = 0 → ‖z‖ ≤ 1 := rfl
+        Polynomial.aeval z (d1q3AmplificationMatrix β cPlus cMinus k).charpoly = 0 → ‖z‖ ≤ 1 :=
+  by rfl
 
 /-- All-Knudsen (arbitrary-wavenumber) discrete spectral stability of the $\mathrm{D}1\mathrm{Q}3$
 LBGK system across all wavenumbers $k \in \mathbb{R}$. -/
@@ -1009,9 +1008,8 @@ def IsD1Q3DiscreteStable (β cPlus cMinus : ℝ) : Prop :=
   ∀ k : ℝ, IsD1Q3DiscreteStableAt β cPlus cMinus k
 
 theorem isD1Q3DiscreteStable_def (β cPlus cMinus : ℝ) :
-    IsD1Q3DiscreteStable β cPlus cMinus = ∀ k : ℝ, IsD1Q3DiscreteStableAt β cPlus cMinus k := rfl
+    IsD1Q3DiscreteStable β cPlus cMinus = ∀ k : ℝ, IsD1Q3DiscreteStableAt β cPlus cMinus k := by rfl
 
-@[simp]
 theorem isD1Q3DiscreteStable_iff (β cPlus cMinus : ℝ) :
     IsD1Q3DiscreteStable β cPlus cMinus ↔ ∀ k : ℝ, IsD1Q3DiscreteStableAt β cPlus cMinus k :=
   Iff.rfl

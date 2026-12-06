@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo L. Dattori da Silva, André Pedroso
-   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409,
+   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409v1,
    https://arxiv.org/abs/2510.05409. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,16 +12,16 @@ module
 
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 public import Papers.arxiv_2510_05409.DirectionalPoincare
 
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 import Mathlib.Analysis.Matrix.Normed
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # $\mathfrak{sl}_2$ Matrix Exponential Conjugation and Tridiagonal Families
 
-This module formalizes Lemma 3.13 (`\label{lemma_tridiagonal_eig}`) of Dattori da Silva and
+This module formalizes Lemma 3.13 (`main.tex:675`) of Dattori da Silva and
 Pedroso Kowacs (`arXiv:2510.05409`):
 
 1. **Matrix exponential conjugation for $\mathfrak{sl}_2$ triples (`exp_conj_of_sl2_triple`)**:
@@ -29,7 +29,7 @@ Pedroso Kowacs (`arXiv:2510.05409`):
    $\exp(\theta Z) X \exp(-\theta Z) = \cos(\theta) X + \sin(\theta) Y$ for all
    $\theta \in \mathbb{R}$.
 2. **Parameter independence of eigenvalues for tridiagonal matrix families
-   (`\label{lemma_tridiagonal_eig}`)**:
+   (Lemma 3.13)**:
    `tridiagHalfIntMatrix` ($C_1(\ell, \theta)$) and `tridiagIntMatrix` ($C_2(\ell, \theta)$) satisfy
    the $\mathfrak{sl}_2$ commutation relations $[X, Y] = Z$, $[Y, Z] = X$, $[X, Z] = -Y$ for
    $X = i C_k(\ell, 0)$ and $Y = i C_k(\ell, \pi/2)$. Consequently $i C_k(\ell, \theta)$ is
@@ -39,20 +39,20 @@ Pedroso Kowacs (`arXiv:2510.05409`):
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.05409».exp_conj_of_sl2_triple`
-* `Papers.«arxiv-2510.05409».tridiagHalfIntMatrix`,
-  `Papers.«arxiv-2510.05409».tridiagIntMatrix`
-* `Papers.«arxiv-2510.05409».tridiagHalfIntMatrix_isConj_diag`,
-  `Papers.«arxiv-2510.05409».tridiagIntMatrix_isConj_diag`
+* `Papers.arxiv_2510_05409.exp_conj_of_sl2_triple`
+* `Papers.arxiv_2510_05409.tridiagHalfIntMatrix`,
+  `Papers.arxiv_2510_05409.tridiagIntMatrix`
+* `Papers.arxiv_2510_05409.tridiagHalfIntMatrix_isConj_diag`,
+  `Papers.arxiv_2510_05409.tridiagIntMatrix_isConj_diag`
 
 ## Source correspondence
 
 * `main.tex`:
-  * Lemma (`\label{lemma_tridiagonal_eig}`): `tridiagHalfIntMatrix_isConj_diag`,
+  * Lemma 3.13: `tridiagHalfIntMatrix_isConj_diag`,
     `tridiagIntMatrix_isConj_diag`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Complex Real Filter
 open scoped BigOperators
@@ -259,12 +259,12 @@ theorem exp_conj_of_sl2_triple {n : ℕ} (X Y Z : Matrix (Fin n) (Fin n) ℂ)
 end Sl2Exponential
 
 /-! ### 2. Tridiagonal matrix families $C_1(\ell, \theta)$ and $C_2(\ell, \theta)$
-(`\label{lemma_tridiagonal_eig}`) -/
+(Lemma 3.13) -/
 
 section TridiagonalEigenvalues
 
 /-- The `(2\ell + 2) × (2\ell + 2)` tridiagonal matrix `C_1(\ell, \theta)` from Lemma 3.13
-(`\label{lemma_tridiagonal_eig}`). -/
+(`main.tex:675`). -/
 noncomputable def tridiagHalfIntMatrix (ℓ : ℕ) (θ : ℝ) :
     Matrix (Fin (2 * ℓ + 2)) (Fin (2 * ℓ + 2)) ℂ :=
   Matrix.of fun j k =>
@@ -289,7 +289,7 @@ theorem tridiagHalfIntMatrix_def (ℓ : ℕ) (θ : ℝ) :
         else 0 := (rfl)
 
 /-- The `(2\ell + 1) × (2\ell + 1)` tridiagonal matrix `C_2(\ell, \theta)` from Lemma 3.13
-(`\label{lemma_tridiagonal_eig}`). -/
+(`main.tex:675`). -/
 noncomputable def tridiagIntMatrix (ℓ : ℕ) (θ : ℝ) :
     Matrix (Fin (2 * ℓ + 1)) (Fin (2 * ℓ + 1)) ℂ :=
   Matrix.of fun j k =>
@@ -313,7 +313,7 @@ theorem tridiagIntMatrix_def (ℓ : ℕ) (θ : ℝ) :
           (Real.cos θ : ℂ) * ((2 * (ℓ : ℂ) - (k : ℂ)) / 2)
         else 0 := (rfl)
 
-/-- **Lemma 3.13 (`\label{lemma_tridiagonal_eig}`), half-integer family**:
+/-- **Lemma 3.13, half-integer family**:
 For every `\ell \in \mathbb{N}` and `\theta \in \mathbb{R}`, `i C_1(\ell, \theta)` is conjugate
 to the diagonal matrix `\mathrm{diag}\big(i\frac{2\ell+1}{2}, i\frac{2\ell-1}{2}, \dots,
 -i\frac{2\ell+1}{2}\big)`, so its eigenvalues are independent of `\theta` and equal
@@ -574,7 +574,7 @@ theorem tridiagHalfIntMatrix_isConj_diag (ℓ : ℕ) (θ : ℝ) :
     _ = NormedSpace.exp (cpi • Z) * X * NormedSpace.exp (-cpi • Z) := by
         rw [hexp_cancel_l, one_mul, mul_one]
 
-/-- **Lemma 3.13 (`\label{lemma_tridiagonal_eig}`), integer family**:
+/-- **Lemma 3.13, integer family**:
 For every `\ell \in \mathbb{N}` and `\theta \in \mathbb{R}`, `i C_2(\ell, \theta)` is conjugate
 to the diagonal matrix `\mathrm{diag}(i\ell, i(\ell-1), \dots, -i\ell)`, so its eigenvalues are
 independent of `\theta` and equal `\{0, \pm 1, \dots, \pm \ell\}`. -/

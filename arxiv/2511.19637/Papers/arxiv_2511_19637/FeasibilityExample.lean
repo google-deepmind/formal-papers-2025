@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Nilsson, Anton Åkerman, Pontus Giselsson,
-   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v1),
+   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v2),
    https://arxiv.org/abs/2511.19637. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,8 +23,8 @@ public import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 
 Formalization under standard Lean axioms of the two-dimensional convex feasibility problem
 $0 \in \partial \iota_{C_1}(x) + \partial \iota_{C_2}(x)$ on $\mathbb{R}^2$ from Section 7 of
-Max Nilsson, Anton Åkerman, and Pontus Giselsson, "Extending Douglas-Rachford Splitting for Convex
-Optimization" (`arXiv:2511.19637v1`), including:
+the `v1` preprint (commented out in `v2` of Max Nilsson, Anton Åkerman, and Pontus Giselsson,
+"Extending Douglas-Rachford Splitting for Convex Optimization", `arXiv:2511.19637v2`), including:
 - explicit iteration matrix $T(\alpha, \beta, \theta)$ and its restriction at $c = 1/2$,
 - strict positivity of $\det(T)$ (invertibility), unique fixed point $(0, 0)$, and convergence of
   $T^k z_0 \to 0$ across the unconditional convergence region,
@@ -55,8 +55,8 @@ Optimization" (`arXiv:2511.19637v1`), including:
 
 ## Source correspondence
 
-Anchored to `sections/7_Operator_Interpretation.tex` (lines 307–336,
-`\label{eq:feas_prob}` and `\label{fig:conic-compositions_example}`):
+Anchored to Section 7 of the `v1` preprint (commented out in `v2`, two-dimensional feasibility
+problem and example figure):
 - Feasibility lines and matrix representation: `feasLine₁`, `feasLine₂`, `feasIterMatrixGeneral`,
   `feasIterMatrix`, `extendedDROp_feasLines_eq_toEuclideanLin`,
   `extendedDROp_feasLines_half_eq_toEuclideanLin`.
@@ -76,7 +76,7 @@ Anchored to `sections/7_Operator_Interpretation.tex` (lines 307–336,
 None (see `ConicComposition.lean` for Fact 7.1(iii)).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix MonotoneOperator Set Topology VariationalAnalysis WithLp
 open scoped InnerProductSpace NNReal
@@ -88,11 +88,11 @@ namespace Papers.arxiv_2511_19637
 section FeasibilitySubspaces
 
 /-- The line $C_1(c) := \{(c t, t) \mid t \in \mathbb{R}\} \subseteq \mathbb{R}^2$. -/
-def feasLine₁ (c : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def feasLine₁ (c : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | x 0 = c * x 1}
 
 /-- The vertical line $C_2 := \{(0, t) \mid t \in \mathbb{R}\} \subseteq \mathbb{R}^2$. -/
-def feasLine₂ : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def feasLine₂ : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | x 0 = 0}
 
 /-- `feasLine₁ c` is nonempty, closed, and convex. -/
@@ -177,7 +177,7 @@ $$T(c; \alpha, \beta, \theta) = \begin{bmatrix}
   1 - \frac{\theta c^2}{c^2 + 1} & -\frac{\theta c}{c^2 + 1} \\
   \frac{\theta \beta c}{\alpha (c^2 + 1)} & 1 - \frac{\theta \beta c^2}{\alpha (c^2 + 1)}
 \end{bmatrix}.$$ -/
-noncomputable def feasIterMatrixGeneral (c α β θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def feasIterMatrixGeneral (c α β θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![1 - θ * c ^ 2 / (c ^ 2 + 1), -(θ * c / (c ^ 2 + 1));
     θ * β * c / (α * (c ^ 2 + 1)), 1 - θ * β * c ^ 2 / (α * (c ^ 2 + 1))]
 
@@ -186,7 +186,7 @@ $$T(\alpha, \beta, \theta) = \begin{bmatrix}
   1 - \frac{\theta}{5} & -\frac{2\theta}{5} \\
   \frac{2\theta\beta}{5\alpha} & 1 - \frac{\theta\beta}{5\alpha}
 \end{bmatrix}.$$ -/
-noncomputable def feasIterMatrix (α β θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] noncomputable def feasIterMatrix (α β θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![1 - θ / 5, -(2 * θ / 5);
     2 * θ * β / (5 * α), 1 - θ * β / (5 * α)]
 
@@ -304,7 +304,7 @@ theorem det_feasIterMatrix_pos {α β θ : ℝ} (hα : 0 < α) (hβ : 0 < β) (h
 
 /-- Spectral radius of a real $2 \times 2$ matrix `M`, computed explicitly from `M.trace` and
 `M.det`. -/
-noncomputable def spectralRadius2x2 (M : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
+@[expose] noncomputable def spectralRadius2x2 (M : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   let tr := M.trace
   let d := M.det
   if tr ^ 2 - 4 * d ≤ 0 then √d
@@ -796,7 +796,7 @@ theorem dr_feasIterMatrix_optimal_rate {α θ : ℝ} (hα : 0 < α) (hθ0 : 0 < 
         Real.sqrt_sq (by norm_num)]
 
 /-- Optimal asymmetry parameter $\sigma := 9 - 4\sqrt{5} \in (0, 1)$. -/
-noncomputable def sigmaOpt : ℝ := 9 - 4 * √5
+@[expose] noncomputable def sigmaOpt : ℝ := 9 - 4 * √5
 
 /-- Bounds $0 < \sigma < 1/10 < 1$ and algebraic identity $\sigma^2 - 18\sigma + 1 = 0$. -/
 theorem sigmaOpt_bounds :
@@ -814,12 +814,12 @@ theorem sigmaOpt_bounds :
 
 /-- First optimal parameter choice:
 $(\alpha, \beta, \theta) = (1, (1 - \varepsilon)/\sigma, 2\sigma)$. -/
-noncomputable def optParams₁ (ε : ℝ) : ℝ × ℝ × ℝ :=
+@[expose] noncomputable def optParams₁ (ε : ℝ) : ℝ × ℝ × ℝ :=
   (1, (1 - ε) / sigmaOpt, 2 * sigmaOpt)
 
 /-- Second optimal parameter choice:
 $(\alpha, \beta, \theta) = (1, \sigma/(1 - \varepsilon), 2(1 - \varepsilon))$. -/
-noncomputable def optParams₂ (ε : ℝ) : ℝ × ℝ × ℝ :=
+@[expose] noncomputable def optParams₂ (ε : ℝ) : ℝ × ℝ × ℝ :=
   (1, sigmaOpt / (1 - ε), 2 * (1 - ε))
 
 /-- Both optimal parameter families belong to the unconditional convergence region
@@ -840,7 +840,7 @@ theorem optParams_feasible {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
     nlinarith
 
 /-- The skew-orthogonal permutation matrix $P = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$. -/
-def feasPermMatrix : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
+@[expose] def feasPermMatrix : Matrix (Fin 2) (Fin 2) ℝ := !![0, 1; -1, 0]
 
 /-- `feasPermMatrix` belongs to the unitary group `Matrix.unitaryGroup (Fin 2) ℝ`. -/
 theorem feasPermMatrix_mem_unitaryGroup :

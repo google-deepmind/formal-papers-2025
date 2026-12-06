@@ -11,19 +11,19 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2503_19927.Defs
+public import Mathlib.Algebra.Polynomial.Roots
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Polynomial
+public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import PaperLib.LinearAlgebra.Charpoly.FaddeevLeVerrier
 
 /-!
 # Lax's Simple-Eigenvalue Differentiability Theorem
 
 Formalization of Lax's theorem on the differentiability of a simple eigenvalue and an associated
-nonzero eigenvector of a differentiable matrix family (`\label{thm:lax}` in Section 3.2 of
-`content_PRcontrol.tex`, citing P. D. Lax, *Linear Algebra and Its
-Applications*, Theorem 8, p. 130).
+nonzero eigenvector of a differentiable matrix family (Theorem 4, `content_PRcontrol.tex:238-240`,
+citing P. D. Lax, *Linear Algebra and Its Applications*, Theorem 8, p. 130).
 
 ## Main declarations
 
@@ -36,11 +36,14 @@ Applications*, Theorem 8, p. 130).
 ## Source correspondence
 
 - `content_PRcontrol.tex` (`arXiv:2503.19927v1`), Section 3.2,
-  Theorem `\label{thm:lax}` (lines 238–240).
+  Theorem 4 (`content_PRcontrol.tex:238-240`).
 
 ## Formalization Notes
 
-- None.
+- `lax_differentiable_simple_eigenvector` and `lax_differentiableOn_simple_eigenvector` make
+  explicit the continuous eigenvalue branch selection (`ContinuousAt a t₀` / `ContinuousOn a s`)
+  implicit in Theorem 4 (`content_PRcontrol.tex:238-240`), preventing discontinuous jumps between
+  distinct eigenvalue branches near `t₀`. See `README.md#formalization-notes`.
 -/
 
 namespace Papers.arxiv_2503_19927

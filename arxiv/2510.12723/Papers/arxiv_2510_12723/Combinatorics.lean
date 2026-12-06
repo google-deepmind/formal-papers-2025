@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.PNat.Basic
 # Polycompositions, Types, and Multiplicative Weights
 
 This module develops the combinatorial objects of Section 1.2, Section 1.4, and Section 3.4 of
-`arXiv:2510.12723`: blocks (`PolyBlock`), polycompositions (`PolyComp n`), types (`PolyType n`),
+`arXiv:2510.12723v1`: blocks (`PolyBlock`), polycompositions (`PolyComp n`), types (`PolyType n`),
 sorting (`psort`), Adams scaling (`adams`), restricted families (`IsSquarefree`, `IsTypeP`,
 `IsTypeE`, `IsTypeH`, `IsDyadic`, `IsDyadicPrime`, `IsDyadicStar`), last-block size `lastSize`,
 composition/polycomposition weights `compProdZ` ($Z_\alpha$) and `polyCompProdZ` ($Z_\delta$), and
@@ -29,13 +29,13 @@ the tensor centralizer weight `zTensor` ($z_\tau^\otimes$).
 
 ## Main declarations
 
-- `Papers.«arxiv-2510.12723».PolyBlock`: a block $d^r$ of degree $d \ge 1$ and multiplicity
+- `Papers.arxiv_2510_12723.PolyBlock`: a block $d^r$ of degree $d \ge 1$ and multiplicity
   $r \ge 1$.
-- `Papers.«arxiv-2510.12723».PolyComp`: polycompositions of $n$ ($\mathrm{PCom}(n)$).
-- `Papers.«arxiv-2510.12723».PolyType`: types (polypartitions) of $n$ ($\mathrm{Typ}(n)$).
-- `Papers.«arxiv-2510.12723».psort`: sorting each multiplicity layer weakly decreasingly.
-- `Papers.«arxiv-2510.12723».compProdZ`, `Papers.«arxiv-2510.12723».polyCompProdZ`,
-  `Papers.«arxiv-2510.12723».zTensor`: multiplicative weights $Z_\alpha$, $Z_\delta$,
+- `Papers.arxiv_2510_12723.PolyComp`: polycompositions of $n$ ($\mathrm{PCom}(n)$).
+- `Papers.arxiv_2510_12723.PolyType`: types (polypartitions) of $n$ ($\mathrm{Typ}(n)$).
+- `Papers.arxiv_2510_12723.psort`: sorting each multiplicity layer weakly decreasingly.
+- `Papers.arxiv_2510_12723.compProdZ`, `Papers.arxiv_2510_12723.polyCompProdZ`,
+  `Papers.arxiv_2510_12723.zTensor`: multiplicative weights $Z_\alpha$, $Z_\delta$,
   $z_\tau^\otimes$.
 
 ## Source correspondence
@@ -49,7 +49,7 @@ Source file: `psymTM_draft7.tex`:
 - Section 3.4 (lines 666-695): `compProdZ`, `polyCompProdZ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_12723
 
@@ -69,7 +69,7 @@ structure PolyBlock where
 namespace PolyBlock
 
 /-- Weighted size `deg * mult` of a block $d^r$. -/
-def size (b : PolyBlock) : ℕ := (b.deg : ℕ) * (b.mult : ℕ)
+@[expose] def size (b : PolyBlock) : ℕ := (b.deg : ℕ) * (b.mult : ℕ)
 
 theorem size_def (b : PolyBlock) : b.size = (b.deg : ℕ) * (b.mult : ℕ) := rfl
 
@@ -128,7 +128,7 @@ structure PolyComp (n : ℕ) where
 namespace PolyComp
 
 /-- The empty polycomposition of `0`. -/
-def empty : PolyComp 0 where
+@[expose] def empty : PolyComp 0 where
   blocks := []
   mult_sorted := List.Pairwise.nil
   sum_size := rfl
@@ -149,7 +149,7 @@ instance : Unique (PolyComp 0) where
       omega
 
 /-- A single-block polycomposition `d^r` of `d * r`. -/
-def single (d r : ℕ+) : PolyComp ((d : ℕ) * (r : ℕ)) where
+@[expose] def single (d r : ℕ+) : PolyComp ((d : ℕ) * (r : ℕ)) where
   blocks := [⟨d, r⟩]
   mult_sorted := List.pairwise_singleton _ _
   sum_size := by simp [PolyBlock.size]
@@ -158,7 +158,7 @@ def single (d r : ℕ+) : PolyComp ((d : ℕ) * (r : ℕ)) where
 theorem single_blocks (d r : ℕ+) : (single d r).blocks = [⟨d, r⟩] := rfl
 
 /-- Length `ℓ(δ)`: number of blocks in `δ`. -/
-def length {n : ℕ} (δ : PolyComp n) : ℕ := δ.blocks.length
+@[expose] def length {n : ℕ} (δ : PolyComp n) : ℕ := δ.blocks.length
 
 theorem length_def {n : ℕ} (δ : PolyComp n) : δ.length = δ.blocks.length := rfl
 
@@ -169,7 +169,7 @@ theorem length_empty : (empty).length = 0 := rfl
 theorem length_single (d r : ℕ+) : (single d r).length = 1 := rfl
 
 /-- Cast a polycomposition across a size equality. -/
-def cast {m n : ℕ} (h : m = n) (δ : PolyComp m) : PolyComp n where
+@[expose] def cast {m n : ℕ} (h : m = n) (δ : PolyComp m) : PolyComp n where
   blocks := δ.blocks
   mult_sorted := δ.mult_sorted
   sum_size := h ▸ δ.sum_size
@@ -184,7 +184,7 @@ theorem cast_length {m n : ℕ} (h : m = n) (δ : PolyComp m) : (δ.cast h).leng
 
 /-- Concatenate two polycompositions when all blocks in `δ₁` have multiplicity at most those in
 `δ₂`. -/
-def append {m n : ℕ} (δ₁ : PolyComp m) (δ₂ : PolyComp n)
+@[expose] def append {m n : ℕ} (δ₁ : PolyComp m) (δ₂ : PolyComp n)
     (hle : ∀ a ∈ δ₁.blocks, ∀ b ∈ δ₂.blocks, a.mult ≤ b.mult) : PolyComp (m + n) where
   blocks := δ₁.blocks ++ δ₂.blocks
   mult_sorted := by
@@ -209,14 +209,14 @@ theorem append_length {m n : ℕ} (δ₁ : PolyComp m) (δ₂ : PolyComp n)
   List.length_append
 
 /-- The list of degrees in multiplicity layer `r` (`δ|^r`). -/
-def layerList {n : ℕ} (δ : PolyComp n) (r : ℕ+) : List ℕ :=
+@[expose] def layerList {n : ℕ} (δ : PolyComp n) (r : ℕ+) : List ℕ :=
   (δ.blocks.filter (·.mult == r)).map fun b ↦ (b.deg : ℕ)
 
 theorem layerList_def {n : ℕ} (δ : PolyComp n) (r : ℕ+) :
     δ.layerList r = (δ.blocks.filter (·.mult == r)).map fun b ↦ (b.deg : ℕ) := rfl
 
 /-- Sum of degrees in multiplicity layer `r` (`|δ|^r|`). -/
-def layerSum {n : ℕ} (δ : PolyComp n) (r : ℕ+) : ℕ :=
+@[expose] def layerSum {n : ℕ} (δ : PolyComp n) (r : ℕ+) : ℕ :=
   (δ.layerList r).sum
 
 theorem layerSum_def {n : ℕ} (δ : PolyComp n) (r : ℕ+) :
@@ -229,7 +229,7 @@ theorem layerList_pos {n : ℕ} (δ : PolyComp n) (r : ℕ+) {d : ℕ} (hd : d �
   exact b.deg.pos
 
 /-- The composition `δ|^r` formed by the degrees of multiplicity `r`. -/
-def layer {n : ℕ} (δ : PolyComp n) (r : ℕ+) : Composition (δ.layerSum r) where
+@[expose] def layer {n : ℕ} (δ : PolyComp n) (r : ℕ+) : Composition (δ.layerSum r) where
   blocks := δ.layerList r
   blocks_pos := δ.layerList_pos r
   blocks_sum := rfl
@@ -338,7 +338,7 @@ theorem adams_sum_size_list (r : ℕ+) (l : List PolyBlock) :
     ring
 
 /-- Adams scaling `δ^r` multiplies every block multiplicity in `δ` by `r`. -/
-def adams {n : ℕ} (r : ℕ+) (δ : PolyComp n) : PolyComp ((r : ℕ) * n) where
+@[expose] def adams {n : ℕ} (r : ℕ+) (δ : PolyComp n) : PolyComp ((r : ℕ) * n) where
   blocks := δ.blocks.map fun b ↦ ⟨b.deg, r * b.mult⟩
   mult_sorted := by
     rw [List.map_map]
@@ -360,7 +360,7 @@ theorem adams_length {n : ℕ} (r : ℕ+) (δ : PolyComp n) :
   List.length_map _
 
 /-- Last-block size `L(δ)` (`0` when `δ` is empty). -/
-def lastSize {n : ℕ} (δ : PolyComp n) : ℕ :=
+@[expose] def lastSize {n : ℕ} (δ : PolyComp n) : ℕ :=
   δ.blocks.getLast?.elim 0 PolyBlock.size
 
 theorem lastSize_def {n : ℕ} (δ : PolyComp n) :
@@ -391,34 +391,34 @@ theorem lastSize_eq_getLast {n : ℕ} (δ : PolyComp n) (hne : δ.blocks ≠ [])
 /-! ### Restricted families of polycompositions -/
 
 /-- `PCom_sqf(n)`: polycompositions whose blocks all have multiplicity `1`. -/
-def IsSquarefree {n : ℕ} (δ : PolyComp n) : Prop :=
+@[expose] def IsSquarefree {n : ℕ} (δ : PolyComp n) : Prop :=
   ∀ b ∈ δ.blocks, b.mult = 1
 
 /-- `PCom_P(n)`: polycompositions of the form `α^1 β^2`. -/
-def IsTypeP {n : ℕ} (δ : PolyComp n) : Prop :=
+@[expose] def IsTypeP {n : ℕ} (δ : PolyComp n) : Prop :=
   ∀ b ∈ δ.blocks, b.mult = 1 ∨ b.mult = 2
 
 /-- `PCom_E(n)`: polycompositions of the form `α^1 (b)^2` with at most one block of multiplicity
 `2`. -/
-def IsTypeE {n : ℕ} (δ : PolyComp n) : Prop :=
+@[expose] def IsTypeE {n : ℕ} (δ : PolyComp n) : Prop :=
   δ.IsTypeP ∧ (δ.blocks.filter (·.mult == 2)).length ≤ 1
 
 /-- `PCom_H(n)`: polycompositions of the form `(a)^1 β^2` with at most one block of multiplicity
 `1`. -/
-def IsTypeH {n : ℕ} (δ : PolyComp n) : Prop :=
+@[expose] def IsTypeH {n : ℕ} (δ : PolyComp n) : Prop :=
   δ.IsTypeP ∧ (δ.blocks.filter (·.mult == 1)).length ≤ 1
 
 /-- `PCom_dya(n)`: dyadic polycompositions whose multiplicities are powers of `2`. -/
-def IsDyadic {n : ℕ} (δ : PolyComp n) : Prop :=
+@[expose] def IsDyadic {n : ℕ} (δ : PolyComp n) : Prop :=
   ∀ b ∈ δ.blocks, ∃ k ≤ (b.mult : ℕ), (b.mult : ℕ) = 2 ^ k
 
 /-- `PCom'_dya(n)`: dyadic polycompositions with at most one part in each multiplicity layer. -/
-def IsDyadicPrime {n : ℕ} (δ : PolyComp n) : Prop :=
+@[expose] def IsDyadicPrime {n : ℕ} (δ : PolyComp n) : Prop :=
   δ.IsDyadic ∧ ∀ b ∈ δ.blocks, (δ.layerList b.mult).length ≤ 1
 
 /-- `PCom*_dya(n)`: nonempty polycompositions having a unique multiplicity that is a power of
 `2`. -/
-def IsDyadicStar {n : ℕ} (δ : PolyComp n) : Prop :=
+@[expose] def IsDyadicStar {n : ℕ} (δ : PolyComp n) : Prop :=
   δ.blocks ≠ [] ∧ ∃ k ≤ n, ∀ b ∈ δ.blocks, (b.mult : ℕ) = 2 ^ k
 
 theorem isSquarefree_iff {n : ℕ} {δ : PolyComp n} :
@@ -527,7 +527,7 @@ theorem IsDyadicStar.isDyadic {n : ℕ} {δ : PolyComp n} (h : δ.IsDyadicStar) 
   exact fun b hb ↦ ⟨k, hk b hb⟩
 
 /-- Embed a composition `α` as the square-free polycomposition `α^1`. -/
-def ofComposition {n : ℕ} (α : Composition n) : PolyComp n where
+@[expose] def ofComposition {n : ℕ} (α : Composition n) : PolyComp n where
   blocks := α.blocks.pmap (fun d hd ↦ ⟨⟨d, hd⟩, 1⟩) (fun _ h ↦ α.blocks_pos h)
   mult_sorted := by
     have hmap :
@@ -578,6 +578,7 @@ theorem ofComposition_layerSum_one {n : ℕ} (α : Composition n) :
   simp [layerSum]
 
 /-- Equivalence between `Composition n` and square-free polycompositions of `n`. -/
+@[expose]
 def squarefreeEquiv (n : ℕ) : Composition n ≃ {δ : PolyComp n // δ.IsSquarefree} where
   toFun α := ⟨ofComposition α, ofComposition_isSquarefree α⟩
   invFun δ :=
@@ -685,7 +686,7 @@ instance instFintype (n : ℕ) : Fintype (PolyType n) :=
   Fintype.ofEquiv _ (equivSubtype n).symm
 
 /-- The empty type of `0`. -/
-def empty : PolyType 0 where
+@[expose] def empty : PolyType 0 where
   toPolyComp := PolyComp.empty
   sorted := List.Pairwise.nil
 
@@ -699,7 +700,7 @@ instance : Unique (PolyType 0) where
     exact Unique.uniq _ τ.toPolyComp
 
 /-- The partition `τ|^r` of degrees in multiplicity layer `r`. -/
-def layerPartition {n : ℕ} (τ : PolyType n) (r : ℕ+) :
+@[expose] def layerPartition {n : ℕ} (τ : PolyType n) (r : ℕ+) :
     Nat.Partition (τ.toPolyComp.layerSum r) :=
   Nat.Partition.ofComposition _ (τ.toPolyComp.layer r)
 
@@ -718,7 +719,7 @@ end PolyType
 
 /-- Sort each multiplicity layer of a polycomposition `δ` in weakly decreasing order (`psort(δ)`).
 -/
-def psort {n : ℕ} (δ : PolyComp n) : PolyType n where
+@[expose] def psort {n : ℕ} (δ : PolyComp n) : PolyType n where
   toPolyComp :=
     { blocks := δ.blocks.mergeSort (· ≤ ·)
       mult_sorted := by
@@ -813,7 +814,7 @@ theorem psort_isDyadicStar_iff {n : ℕ} (δ : PolyComp n) :
 
 /-- Prefix-sum product `Z_α = α_1 (α_1 + α_2) ⋯ (α_1 + ⋯ + α_l)` of a composition `α` (`1` for
 the empty composition). -/
-def compProdZ {n : ℕ} (α : Composition n) : ℕ :=
+@[expose] def compProdZ {n : ℕ} (α : Composition n) : ℕ :=
   ∏ i : Fin α.length, (α.blocks.take (i.1 + 1)).sum
 
 theorem compProdZ_def {n : ℕ} (α : Composition n) :
@@ -878,7 +879,7 @@ theorem compProdZ_single (n : ℕ) (hn : 0 < n) :
 
 /-- Multiplicative weight `Z_δ = ∏_r Z_{δ|^r}` over active multiplicity layers of `δ`. For
 square-free `δ = α^1`, `Z_δ = Z_α`; for `δ = α^1 β^2`, `Z_δ = Z_α Z_β`. -/
-def polyCompProdZ {n : ℕ} (δ : PolyComp n) : ℕ :=
+@[expose] def polyCompProdZ {n : ℕ} (δ : PolyComp n) : ℕ :=
   ∏ r ∈ (δ.blocks.map PolyBlock.mult).toFinset, compProdZ (δ.layer r)
 
 theorem polyCompProdZ_def {n : ℕ} (δ : PolyComp n) :
@@ -920,7 +921,7 @@ theorem polyCompProdZ_of_isSquarefree {n : ℕ} {δ : PolyComp n} (h : δ.IsSqua
     simp [h b hb]
 
 /-- Tensor centralizer weight `z_τ^⊗ = ∏_{r ≥ 1} z_{τ|^r}` of a type `τ`. -/
-def zTensor {n : ℕ} (τ : PolyType n) : ℕ :=
+@[expose] def zTensor {n : ℕ} (τ : PolyType n) : ℕ :=
   ∏ r ∈ (τ.toPolyComp.blocks.map PolyBlock.mult).toFinset, TauCeti.zPart (τ.layerPartition r)
 
 theorem zTensor_def {n : ℕ} (τ : PolyType n) :

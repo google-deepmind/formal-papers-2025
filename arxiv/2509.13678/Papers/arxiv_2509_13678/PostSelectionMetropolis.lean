@@ -1220,4 +1220,8 @@ theorem postSelection_island_and_multiStep_mixing {p : ℝ} (hp0 : 0 < p) (hp12 
 
 end PostSelectionWitness
 
+attribute [nolint defsWithUnderscore]
+  multiStepCandidates singletonCircuitEvent multiCircuitStep multiAddPairs multiDelPairs
+  multiAltPairs multiReverseDelta gateAcceptWeight multiCircuitAccept multiCircuitMatrix
+
 end Papers.arxiv_2509_13678

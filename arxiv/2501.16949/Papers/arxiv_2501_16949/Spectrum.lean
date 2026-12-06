@@ -45,7 +45,7 @@ From `main.tex` (`arXiv:2501.16949v1`):
 - Section 2.2 (ll. 132–146): `IsNonuniformParam`, `nonuniformSet`, `NonuniformIdx`.
 - Definition 2.4 (ll. 143–145, non-uniform frame): `InnerProductSpace.IsHilbertFrame` over
   `NonuniformIdx N r`.
-- Section 3 (`\label{Section 3}`, ll. 148–153): finite window `[2K]` (`finWindow` of cardinality
+- Section 3 (ll. 148–153): finite window `[2K]` (`finWindow` of cardinality
   `4 * K` for `K ≥ 1`).
 
 ## Formalization Notes
@@ -61,7 +61,7 @@ namespace Papers.arxiv_2501_16949
 
 /-- Admissibility parameters `(N, r)` for the non-uniform spectrum `Λ = {0, r / N} + 2ℤ`:
 `1 ≤ N`, `Odd r`, `Nat.Coprime r N`, and `1 ≤ r ≤ 2 * N - 1`. -/
-@[expose] def IsNonuniformParam (N r : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsNonuniformParam (N r : ℕ) : Prop :=
   1 ≤ N ∧ Odd r ∧ Nat.Coprime r N ∧ 1 ≤ r ∧ r ≤ 2 * N - 1
 
 /-- Definitional equation for `IsNonuniformParam`. -/
@@ -69,7 +69,7 @@ theorem isNonuniformParam_def (N r : ℕ) :
     IsNonuniformParam N r = (1 ≤ N ∧ Odd r ∧ Nat.Coprime r N ∧ 1 ≤ r ∧ r ≤ 2 * N - 1) := rfl
 
 /-- Characterization of `IsNonuniformParam`. -/
-@[simp, grind =] theorem isNonuniformParam_iff {N r : ℕ} :
+@[grind =] theorem isNonuniformParam_iff {N r : ℕ} :
     IsNonuniformParam N r ↔ 1 ≤ N ∧ Odd r ∧ Nat.Coprime r N ∧ 1 ≤ r ∧ r ≤ 2 * N - 1 := Iff.rfl
 
 section ParamProjections
@@ -114,7 +114,7 @@ theorem isNonuniformParam_two_three : IsNonuniformParam 2 3 := by
   refine ⟨by omega, ⟨1, rfl⟩, by decide, by omega, by omega⟩
 
 /-- The non-uniform spectrum `Λ = {0, r / N} + 2ℤ` as a subset of `ℝ`. -/
-@[expose] def nonuniformSet (N r : ℕ) : Set ℝ :=
+@[expose, nolint defsWithUnderscore] def nonuniformSet (N r : ℕ) : Set ℝ :=
   {x : ℝ | ∃ k : ℤ, x = 2 * (k : ℝ) ∨ x = 2 * (k : ℝ) + (r : ℝ) / (N : ℝ)}
 
 /-- Definitional equation for `nonuniformSet`. -/
@@ -128,10 +128,11 @@ theorem nonuniformSet_def (N r : ℕ) :
       ∃ k : ℤ, x = 2 * (k : ℝ) ∨ x = 2 * (k : ℝ) + (r : ℝ) / (N : ℝ) := Iff.rfl
 
 /-- Index subtype for elements of the non-uniform spectrum `nonuniformSet N r`. -/
+@[nolint defsWithUnderscore]
 abbrev NonuniformIdx (N r : ℕ) := ↥(nonuniformSet N r)
 
 /-- Even-branch point `2 * k` in `NonuniformIdx N r`. -/
-@[expose] def evenPt (N r : ℕ) (k : ℤ) : NonuniformIdx N r :=
+@[expose, nolint defsWithUnderscore] def evenPt (N r : ℕ) (k : ℤ) : NonuniformIdx N r :=
   ⟨2 * (k : ℝ), ⟨k, Or.inl rfl⟩⟩
 
 /-- Definitional equation for `evenPt`. -/
@@ -143,7 +144,7 @@ theorem evenPt_def (N r : ℕ) (k : ℤ) :
     ((evenPt N r k : NonuniformIdx N r) : ℝ) = 2 * (k : ℝ) := rfl
 
 /-- Shifted-branch point `2 * k + r / N` in `NonuniformIdx N r`. -/
-@[expose] def shiftedPt (N r : ℕ) (k : ℤ) : NonuniformIdx N r :=
+@[expose, nolint defsWithUnderscore] def shiftedPt (N r : ℕ) (k : ℤ) : NonuniformIdx N r :=
   ⟨2 * (k : ℝ) + (r : ℝ) / (N : ℝ), ⟨k, Or.inr rfl⟩⟩
 
 /-- Definitional equation for `shiftedPt`. -/
@@ -205,7 +206,7 @@ theorem exists_evenPt_or_shiftedPt {N r : ℕ} (x : NonuniformIdx N r) :
   · exact Or.inr ⟨k, Subtype.ext (by simp [hk])⟩
 
 /-- Countability of `NonuniformIdx N r`. -/
-instance instCountableNonuniformIdx (N r : ℕ) : Countable (NonuniformIdx N r) := by
+scoped instance instCountableNonuniformIdx (N r : ℕ) : Countable (NonuniformIdx N r) := by
   refine Function.Surjective.countable (f := Sum.elim (evenPt N r) (shiftedPt N r)) fun x ↦ ?_
   rcases exists_evenPt_or_shiftedPt x with ⟨k, rfl⟩ | ⟨k, rfl⟩
   · exact ⟨Sum.inl k, rfl⟩
@@ -216,12 +217,12 @@ theorem countable_nonuniformSet (N r : ℕ) : (nonuniformSet N r).Countable :=
   Set.countable_coe_iff.mp (instCountableNonuniformIdx N r)
 
 /-- Infinitude of `NonuniformIdx N r`. -/
-instance instInfiniteNonuniformIdx (N r : ℕ) : Infinite (NonuniformIdx N r) :=
+scoped instance instInfiniteNonuniformIdx (N r : ℕ) : Infinite (NonuniformIdx N r) :=
   Infinite.of_injective (evenPt N r) (evenPt_injective N r)
 
 /-- Nonnegative ray enumeration `ℕ → NonuniformIdx N r` sending `2 * m ↦ evenPt m` and
 `2 * m + 1 ↦ shiftedPt m`. -/
-@[expose] def posRay (N r : ℕ) (n : ℕ) : NonuniformIdx N r :=
+@[expose, nolint defsWithUnderscore] def posRay (N r : ℕ) (n : ℕ) : NonuniformIdx N r :=
   if n % 2 = 0 then evenPt N r ((n / 2 : ℕ) : ℤ) else shiftedPt N r ((n / 2 : ℕ) : ℤ)
 
 /-- Definitional equation for `posRay`. -/
@@ -242,7 +243,7 @@ theorem posRay_def (N r n : ℕ) :
 
 /-- Negative ray enumeration `ℕ → NonuniformIdx N r` sending `2 * m ↦ evenPt (-(m + 1))` and
 `2 * m + 1 ↦ shiftedPt (-(m + 1))`. -/
-@[expose] def negRay (N r : ℕ) (n : ℕ) : NonuniformIdx N r :=
+@[expose, nolint defsWithUnderscore] def negRay (N r : ℕ) (n : ℕ) : NonuniformIdx N r :=
   if n % 2 = 0 then evenPt N r (-((n / 2 : ℕ) + 1 : ℤ))
   else shiftedPt N r (-((n / 2 : ℕ) + 1 : ℤ))
 
@@ -392,7 +393,7 @@ theorem comap_abs_eq_cofinite {N r : ℕ} (h : IsNonuniformParam N r) :
 
 /-- Finite window `[2K]` of size `4 * K` in `NonuniformIdx N r`, formed by the first `2 * K`
 elements of `posRay N r` and `negRay N r`. -/
-@[expose] def finWindow (N r K : ℕ) : Finset (NonuniformIdx N r) :=
+@[expose, nolint defsWithUnderscore] def finWindow (N r K : ℕ) : Finset (NonuniformIdx N r) :=
   let _ := Classical.decEq (NonuniformIdx N r)
   (Finset.range (2 * K)).image (posRay N r) ∪ (Finset.range (2 * K)).image (negRay N r)
 

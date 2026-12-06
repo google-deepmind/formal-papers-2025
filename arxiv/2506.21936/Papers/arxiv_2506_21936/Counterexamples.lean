@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Varsha Jarali, Prasanna Poojary, Vadiraja
    Bhatta G. R, "Some more constructions of $n-$cycle permutation polynomials",
-   arXiv:2506.21936, https://arxiv.org/abs/2506.21936. Original paper copyright (c) 2025 the
+   arXiv:2506.21936v1, https://arxiv.org/abs/2506.21936. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.FieldTheory.Finite.Trace
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 /-!
-# Source Discrepancy Counterexamples and Non-Vacuity Witnesses (`arXiv:2506.21936`)
+# Source Discrepancy Counterexamples and Non-Vacuity Witnesses (`arXiv:2506.21936v1`)
 
 This module provides explicit, self-contained finite-field counterexamples on `GaloisField` and
 `ZMod` for the source discrepancies documented in `README.md#formalization-notes`, together
@@ -61,39 +61,39 @@ theorems:
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.21936».dicksonDet_erratum_doubleCount_gf9`,
-  `Papers.«arxiv-2506.21936».dicksonDet_erratum_baseTwo_gf9`
-- `Papers.«arxiv-2506.21936».linearizedCycle_erratum_sum_gf8`
-- `Papers.«arxiv-2506.21936».monomialCycle_erratum_zero_deg_gf2`
-- `Papers.«arxiv-2506.21936».traceCycle_erratum_upperBound_gf9`
-- `Papers.«arxiv-2506.21936».exists_boolCycle_nontrivial_gf16`,
-  `Papers.«arxiv-2506.21936».exists_traceKernelInvolution_nontrivial_gf16`
-- `Papers.«arxiv-2506.21936».exists_quadruple_bool_nontrivial_gf16`,
-  `Papers.«arxiv-2506.21936».exists_quintuple_bool_nontrivial_gf32`
-- `Papers.«arxiv-2506.21936».linearBinomial_erratum_eq524_gf8`,
-  `Papers.«arxiv-2506.21936».linearBinomial_part2_i0_nontrivial_gf64`,
-  `Papers.«arxiv-2506.21936».linearBinomial_part2_twoThirds_gf64`,
-  `Papers.«arxiv-2506.21936».linearBinomial_part3_jPos_gf64`,
-  `Papers.«arxiv-2506.21936».linearBinomial_half_nontrivial_gf16`
+- `Papers.arxiv_2506_21936.dicksonDet_erratum_doubleCount_gf9`,
+  `Papers.arxiv_2506_21936.dicksonDet_erratum_baseTwo_gf9`
+- `Papers.arxiv_2506_21936.linearizedCycle_erratum_sum_gf8`
+- `Papers.arxiv_2506_21936.monomialCycle_erratum_zero_deg_gf2`
+- `Papers.arxiv_2506_21936.traceCycle_erratum_upperBound_gf9`
+- `Papers.arxiv_2506_21936.exists_boolCycle_nontrivial_gf16`,
+  `Papers.arxiv_2506_21936.exists_traceKernelInvolution_nontrivial_gf16`
+- `Papers.arxiv_2506_21936.exists_quadruple_bool_nontrivial_gf16`,
+  `Papers.arxiv_2506_21936.exists_quintuple_bool_nontrivial_gf32`
+- `Papers.arxiv_2506_21936.linearBinomial_erratum_eq524_gf8`,
+  `Papers.arxiv_2506_21936.linearBinomial_part2_i0_nontrivial_gf64`,
+  `Papers.arxiv_2506_21936.linearBinomial_part2_twoThirds_gf64`,
+  `Papers.arxiv_2506_21936.linearBinomial_part3_jPos_gf64`,
+  `Papers.arxiv_2506_21936.linearBinomial_half_nontrivial_gf16`
 
 ## Source correspondence
 
-- `archive_format.tex` (`arXiv:2506.21936`):
-  - Theorem `\ref{t1}` Eq. (2): `dicksonDet_erratum_doubleCount_gf9`,
+- `archive_format.tex` (`arXiv:2506.21936v1`):
+  - Theorem 2.1 Eq. (2): `dicksonDet_erratum_doubleCount_gf9`,
     `dicksonDet_erratum_baseTwo_gf9`.
-  - Theorem `\ref{t2}` Eq. (13): `linearizedCycle_erratum_sum_gf8`.
-  - Lemma `\ref{l1}`: `monomialCycle_erratum_zero_deg_gf2`.
-  - Corollary `\ref{t3}` Eq. (27): `traceCycle_erratum_upperBound_gf9`.
-  - Theorem `\ref{t4}` & Proposition `\ref{c1}`: `exists_boolCycle_nontrivial_gf16`,
+  - Theorem 3.1 Eq. (13): `linearizedCycle_erratum_sum_gf8`.
+  - Lemma 3.1: `monomialCycle_erratum_zero_deg_gf2`.
+  - Corollary 3.1 Eq. (27): `traceCycle_erratum_upperBound_gf9`.
+  - Theorem 3.2 & Proposition 4.1: `exists_boolCycle_nontrivial_gf16`,
     `exists_traceKernelInvolution_nontrivial_gf16`.
-  - Propositions `\ref{c2}` & `\ref{c3}`: `exists_quadruple_bool_nontrivial_gf16`,
+  - Propositions 4.2 & 4.3: `exists_quadruple_bool_nontrivial_gf16`,
     `exists_quintuple_bool_nontrivial_gf32`.
-  - Theorem `\ref{t5}` & Corollary 4.1: `linearBinomial_erratum_eq524_gf8`,
+  - Theorem 4.1 & Corollary 4.1: `linearBinomial_erratum_eq524_gf8`,
     `linearBinomial_part2_i0_nontrivial_gf64`, `linearBinomial_part2_twoThirds_gf64`,
     `linearBinomial_part3_jPos_gf64`, `linearBinomial_half_nontrivial_gf16`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Matrix Polynomial
 
@@ -253,7 +253,7 @@ theorem traceCycle_erratum_upperBound_gf9 :
       (∀ x : E, algebraMap K E (Algebra.trace K E (F.eval x)) =
         Fbar (algebraMap K E (Algebra.trace K E x))) ∧
       (∀ y ∈ Set.range (Algebra.trace K E),
-        (∑ i ∈ Finset.range (2 - 1),
+        (∑ i ∈ Finset.range 2,
           (fun z : E ↦ L.eval z)^[i]
             ((h.map (algebraMap K E)).eval (Fbar^[3 - 1 - i] (algebraMap K E y)))) = 0) ∧
       ¬ IsCyclePermPoly F 3 := by
@@ -301,8 +301,9 @@ theorem traceCycle_erratum_upperBound_gf9 :
       _ = 0 * x + 0 * x ^ 3 := by rw [h3zero]
       _ = 0 := by ring
   refine ⟨hLlin, hLcyc, one_ne_zero, hcomm, fun y _ ↦ ?_, fun hFcyc ↦ ?_⟩
-  · simp only [Finset.range_one, Finset.sum_singleton, Function.iterate_zero_apply, Nat.reduceSub,
-      Function.iterate_succ_apply', hFbar_zero, h, Polynomial.map_X, eval_X]
+  · rw [Finset.sum_range_succ, Finset.sum_range_one]
+    simp only [Function.iterate_zero_apply, Nat.reduceSub, Function.iterate_succ_apply',
+      hFbar_zero, h, Polynomial.map_X, eval_X, L, add_zero]
   · have hiff := (linearized_add_trace_isCyclePermPoly_iff (by decide : 0 < 3) L hLlin hLcyc
       h one_ne_zero hcomm).mp hFcyc
     obtain ⟨α, hα⟩ := FiniteField.trace_surjective (K := K) (L := E) 1

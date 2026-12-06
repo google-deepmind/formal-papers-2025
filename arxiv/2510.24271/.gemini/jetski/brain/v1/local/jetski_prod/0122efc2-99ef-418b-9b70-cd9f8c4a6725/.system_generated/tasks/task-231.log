@@ -1,0 +1,11 @@
+✖ [10192/10198] Building Papers.arxiv_2510_24271.Natural (7.3s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2510_24271/Natural.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2510_24271/Natural.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2510_24271/Natural.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2510_24271/Natural.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2510_24271/Natural.setup.json --json
+error: Papers/arxiv_2510_24271/Natural.lean:552:10: typeclass instance problem is stuck
+  HasDistribNeg ?m.244
+
+Note: Lean will not try to resolve this typeclass instance problem because the first and second type arguments to `HasDistribNeg` are metavariables. These arguments must be fully determined before Lean will try to resolve the typeclass.
+
+Hint: Adding type annotations and supplying implicit arguments to functions can give Lean more information for typeclass resolution. For example, if you have a variable `x` that you intend to be a `Nat`, but Lean reports it as having an unresolved type like `?m`, replacing `x` with `(x : Nat)` can get typeclass resolution un-stuck.
+Some required targets logged failures:
+- Papers.arxiv_2510_24271.Natural
+error: build failed

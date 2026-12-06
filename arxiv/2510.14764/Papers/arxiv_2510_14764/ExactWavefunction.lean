@@ -1371,6 +1371,9 @@ theorem exactWavefunction_nondegenerate_witness :
 
 end NonDegenerateWitness
 
+attribute [nolint defsWithUnderscore]
+  rescaledRapidities sitePermOp qkzAmplitude exactAmplitude exactWavefunction
+
 end Papers.arxiv_2510_14764
 
 end

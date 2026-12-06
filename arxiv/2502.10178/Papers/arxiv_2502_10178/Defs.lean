@@ -45,10 +45,10 @@ and a concrete non-degenerate instantiation of `MambaParams`.
 
 From `arXiv:2502.10178`:
 - `background.tex`: full Mamba language model.
-- `appendix.tex` (`\label{app:full-llm}`, `\label{eq:embedding}`--`\label{eq:prediction}`):
+- `appendix.tex` (`app:full-llm`, `eq:embedding`--`eq:prediction`):
   explicit full Mamba LM pipeline including Hadamard-gated MLP.
-- `theory.tex` (`\label{sec:mambazero}`, `\label{eq:embedding-simple}`--
-  `\label{eq:mamba-eqs-simple}`): `MambaZero` architecture.
+- `theory.tex` (`sec:mambazero`, `eq:embedding-simple`--
+  `eq:mamba-eqs-simple`): `MambaZero` architecture.
 - `appendix.tex`: confusable binary sequences of length `6`.
 
 ## Formalization notes
@@ -79,7 +79,7 @@ lemma causalConv_def {m w : ℕ} (K : Fin m → Fin w → ℝ) (u : ℕ → Fin 
 /-! ### Full Mamba architecture -/
 
 /-- Parameters of a single-layer Mamba language model (`eq:mamba_block`, `eq:mamba-params`,
-`eq:embedding`--`\label{eq:prediction}`, `background.tex:55-103`). -/
+`eq:embedding`--`eq:prediction`, `background.tex:55-103`). -/
 structure MambaParams (d e N w : ℕ) where
   /-- Embedding vector for token `0` (`false`). -/
   emb0 : Fin d → ℝ

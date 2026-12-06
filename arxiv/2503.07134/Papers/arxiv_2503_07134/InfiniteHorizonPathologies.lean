@@ -60,7 +60,7 @@ problems with free right end point* (`arXiv:2503.07134v1`) under standard Lean a
   `investmentOpt_isGlobalMax`, `investmentOpt_obj_eq`, `investmentOpt_obj_tendsto_atTop`,
   `investmentOptState_tendsto`, `investmentOptControl_tendsto`, `investmentLimit_state_eq`,
   `investmentLimit_infinite_integral_eq_zero`, `investmentLimit_isGlobalMin_integrand`,
-  `investmentLimit_isGlobalMin_integral`.
+  `investmentLimit_isGlobalMin_integral`, `investmentLimit_isGlobalMin_lintegral`.
 * `generalPontryaginMin`, `generalPontryaginMax` (with `_def`, `_apply`, `_one`, `_zero` lemmas).
 * `halkin1State_solves`, `halkin1State_eq`, `halkin1State_monotoneOn`, `halkin1State_mem_Icc`,
   `halkin1State_exists_tendsto`, `halkin1Obj_eq_limit`, `halkin1_isGlobalMax_of_tendsto_one`,
@@ -78,7 +78,8 @@ problems with free right end point* (`arXiv:2503.07134v1`) under standard Lean a
   `investmentOptControl`, `investmentOptState`, `investmentObj`, `investmentOpt_admissible`,
   `investmentOpt_isGlobalMax`, `investmentOpt_obj_eq`, `investmentOpt_obj_tendsto_atTop`,
   `investmentOptState_tendsto`, `investmentOptControl_tendsto`, `investmentLimit_state_eq`,
-  `investmentLimit_infinite_integral_eq_zero`, `investmentLimit_isGlobalMin_integral`.
+  `investmentLimit_infinite_integral_eq_zero`, `investmentLimit_isGlobalMin_integral`,
+  `investmentLimit_isGlobalMin_lintegral`.
 * `3-1-Vorbereitungen.tex` (lines 39–48, 89): `generalPontryaginMin`, `generalPontryaginMax`.
 * `3-1-Vorbereitungen.tex` (Halkin Example 1, lines 55–74): `halkin1State_solves`,
   `halkin1State_eq`, `halkin1State_monotoneOn`, `halkin1State_mem_Icc`,
@@ -93,7 +94,10 @@ problems with free right end point* (`arXiv:2503.07134v1`) under standard Lean a
 
 ## Formalization notes
 
-None.
+Because Lean's Bochner integral on `ℝ` totalizes non-integrable functions to `0`,
+`investmentLimit_isGlobalMin_integral` carries an explicit `IntegrableOn` hypothesis on the
+competing discounted integrand, while `investmentLimit_isGlobalMin_lintegral` states the
+unconditional `ENNReal` (`∫⁻`) lower bound.
 -/
 
 public section
@@ -613,19 +617,33 @@ theorem investmentLimit_isGlobalMin_integrand (ρ : ℝ) {x u : ℝ → ℝ}
     0 ≤ Real.exp (-ρ * t) * (1 - u t) * x t :=
   mul_nonneg (mul_nonneg (Real.exp_pos _).le (sub_nonneg.mpr (hu t ht).2)) (hx t ht)
 
-/-- **Global minimum property of the limit pair**: for every admissible half-line process `(x, u)`
-solving `x(t) = 1 + ∫_0^t u(s) x(s) ds` with `u ∈ [0, 1]` locally piecewise continuous on `[0, ∞)`,
+/-- **Global minimum property of the limit pair (integrable Bochner case)**: for every
+admissible half-line process `(x, u)` solving `x(t) = 1 + ∫_0^t u(s) x(s) ds` with `u ∈ [0, 1]`
+locally piecewise continuous on `[0, ∞)` whose discounted cost integrand is integrable on `(0, ∞)`,
 the infinite-horizon objective is bounded below by the value `0` of `(e^t, 1)`. -/
 theorem investmentLimit_isGlobalMin_integral (ρ : ℝ) {x u : ℝ → ℝ}
     (hx_cont : ContinuousOn x (Ici 0)) (hu_loc : IsLocallyPiecewiseContinuousHalfLine u)
     (hx_dyn : ∀ t ≥ 0, x t = 1 + ∫ s in (0 : ℝ)..t, u s * x s)
-    (hu_mem : ∀ t ≥ 0, u t ∈ Icc (0 : ℝ) 1) :
+    (hu_mem : ∀ t ≥ 0, u t ∈ Icc (0 : ℝ) 1)
+    (_h_int : IntegrableOn (fun t ↦ Real.exp (-ρ * t) * (1 - u t) * x t) (Ioi 0)) :
     ∫ t in Ioi (0 : ℝ), Real.exp (-ρ * t) * (1 - (1 : ℝ)) * Real.exp t ≤
       ∫ t in Ioi (0 : ℝ), Real.exp (-ρ * t) * (1 - u t) * x t := by
   rw [investmentLimit_infinite_integral_eq_zero]
   refine setIntegral_nonneg measurableSet_Ioi fun t ht ↦ ?_
   refine investmentLimit_isGlobalMin_integrand ρ (fun s hs ↦ ?_) hu_mem ht.le
   rw [halfLine_homog_state_eq hx_cont hu_loc hx_dyn hs]; exact (Real.exp_pos _).le
+
+/-- **Extended (`ENNReal`) global minimum property of the limit pair**: without any
+integrability assumption on competing admissible half-line processes `(x, u)`, the Lebesgue
+integral `∫⁻` of the nonnegative discounted integrand is bounded below by `0`. -/
+theorem investmentLimit_isGlobalMin_lintegral (ρ : ℝ) {x u : ℝ → ℝ}
+    (_hx_cont : ContinuousOn x (Ici 0)) (_hu_loc : IsLocallyPiecewiseContinuousHalfLine u)
+    (_hx_dyn : ∀ t ≥ 0, x t = 1 + ∫ s in (0 : ℝ)..t, u s * x s)
+    (_hu_mem : ∀ t ≥ 0, u t ∈ Icc (0 : ℝ) 1) :
+    (∫⁻ t in Ioi (0 : ℝ),
+        ENNReal.ofReal (Real.exp (-ρ * t) * (1 - (1 : ℝ)) * Real.exp t)) ≤
+      ∫⁻ t in Ioi (0 : ℝ), ENNReal.ofReal (Real.exp (-ρ * t) * (1 - u t) * x t) := by
+  simp
 
 end InvestmentExample
 

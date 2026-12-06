@@ -241,4 +241,10 @@ theorem circuitMetropolisAccept_def {G : Type*} {F : G → Type*}
       if e.1 ∉ E.activeGates then min 1 ((p e.1 / (1 - p e.1)) * q e.1 e.2)
       else if e ∈ E.pairs then min 1 ((1 - p e.1) / (p e.1 * q e.1 e.2)) else q e.1 e.2 := rfl
 
+attribute [nolint defsWithUnderscore]
+  iidFaultProb failureProb condFailureProbAt splittingWeight heuristicNextRate faultThreshold
+  condDist condSubDist condExpectation bennettOptFun empiricalAvg phenomStep CircuitEvent.pairs
+  instDecidableEqCircuitEvent instMeasurableSpaceCircuitEvent emptyCircuitEvent
+  CircuitEvent.activeGates circuitStep circuitProb circuitAccept circuitMetropolisAccept
+
 end Papers.arxiv_2509_13678

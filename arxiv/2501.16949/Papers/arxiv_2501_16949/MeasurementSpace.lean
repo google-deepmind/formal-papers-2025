@@ -41,7 +41,7 @@ From `main.tex` (`arXiv:2501.16949v1`, Section 3):
 
 - Definitions 3.2–3.3 (Section 3, ll. 187–199): `FiniteRowSpace`, `finiteRowSpace_norm_eq`,
   `finiteRowSpaceOpEquiv`, `opRow`.
-- Lemma 3.6 (`\label{L3.4}`, Subsection 3.2, ll. 275–282): `opNorm_eq_iSup_norm_opRow`,
+- Lemma 3.6 (Subsection 3.2, ll. 275–282): `opNorm_eq_iSup_norm_opRow`,
   `opNorm_eq_sSup_norm_opRow`, `opNorm_eq_iSup_sqrt_tsum`.
 
 ## Formalization Notes
@@ -172,6 +172,7 @@ variable (ι κ : Type*) [Fintype κ]
 
 /-- Finite-row measurement space `\mathcal{B}(\ell^2(\iota), \mathbb{C}^\kappa)`, modeled as
 the `ℓ¹` direct sum `PiLp 1 (fun _ : κ ↦ ℓ²(ι, ℂ))` so that `‖T‖ = ∑ i : κ, ‖T i‖`. -/
+@[nolint defsWithUnderscore]
 abbrev FiniteRowSpace := PiLp 1 (fun _ : κ ↦ lp (fun _ : ι ↦ ℂ) 2)
 
 variable {ι κ}
@@ -236,6 +237,7 @@ private def finiteRowToOpLinearEquiv :
 variable (ι κ) in
 /-- Topological linear isomorphism between the finite-row measurement space `FiniteRowSpace ι κ`
 and bounded linear operators `ℓ²(ι, ℂ) →L[ℂ] (κ → ℂ)`. -/
+@[nolint defsWithUnderscore]
 def finiteRowSpaceOpEquiv : FiniteRowSpace ι κ ≃L[ℂ] (lp (fun _ : ι ↦ ℂ) 2 →L[ℂ] (κ → ℂ)) :=
   finiteRowToOpLinearEquiv.toContinuousLinearEquivOfBounds 1 (Fintype.card κ)
     (fun T ↦ by
@@ -280,6 +282,7 @@ variable {ι : Type*}
 
 /-- Matrix entry `a_{ij} := (T e_j)_i` of a bounded linear operator `T : ℓ²(ι, ℂ) →L[ℂ] ℓ^∞(ι, ℂ)`.
 -/
+@[nolint defsWithUnderscore]
 def opMatrixEntry (T : lp (fun _ : ι ↦ ℂ) 2 →L[ℂ] lp (fun _ : ι ↦ ℂ) ⊤) (i j : ι) : ℂ :=
   clmToScalarEntry ((lp.evalCLM ℂ (fun _ : ι ↦ ℂ) ⊤ i).comp T) j
 
@@ -329,6 +332,7 @@ theorem memℓp_opMatrixEntry (T : lp (fun _ : ι ↦ ℂ) 2 →L[ℂ] lp (fun _
   memℓp_clmToScalarEntry ((lp.evalCLM ℂ (fun _ : ι ↦ ℂ) ⊤ i).comp T)
 
 /-- The `i`-th row of `T : ℓ²(ι, ℂ) →L[ℂ] ℓ^∞(ι, ℂ)` as an element of `ℓ²(ι, ℂ)`. -/
+@[nolint defsWithUnderscore]
 def opRow (T : lp (fun _ : ι ↦ ℂ) 2 →L[ℂ] lp (fun _ : ι ↦ ℂ) ⊤) (i : ι) :
     lp (fun _ : ι ↦ ℂ) 2 :=
   ⟨opMatrixEntry T i, memℓp_opMatrixEntry T i⟩
@@ -432,6 +436,7 @@ private lemma sSup_norm_range_nonneg (r : ι → lp (fun _ : ι ↦ ℂ) 2)
 
 /-- Bounded operator `ℓ²(ι, ℂ) →L[ℂ] ℓ^∞(ι, ℂ)` constructed from a norm-bounded family of `ℓ²`
 rows `r : ι → ℓ²(ι, ℂ)`. -/
+@[nolint defsWithUnderscore]
 def boundedRowOpOfRows (r : ι → lp (fun _ : ι ↦ ℂ) 2)
     (hbdd : BddAbove (Set.range fun i ↦ ‖r i‖)) :
     lp (fun _ : ι ↦ ℂ) 2 →L[ℂ] lp (fun _ : ι ↦ ℂ) ⊤ :=
@@ -477,6 +482,7 @@ theorem opNorm_boundedRowOpOfRows (r : ι → lp (fun _ : ι ↦ ℂ) 2)
   simp [opNorm_eq_sSup_norm_opRow]
 
 /-- Operator `ℓ²(ι, ℂ) →L[ℂ] ℓ^∞(ι, ℂ)` all of whose rows equal a fixed vector `z : ℓ²(ι, ℂ)`. -/
+@[nolint defsWithUnderscore]
 def constRowOp (z : lp (fun _ : ι ↦ ℂ) 2) :
     lp (fun _ : ι ↦ ℂ) 2 →L[ℂ] lp (fun _ : ι ↦ ℂ) ⊤ :=
   boundedRowOpOfRows (fun _ ↦ z) (bddAbove_singleton.mono Set.range_const_subset)
@@ -527,6 +533,7 @@ private lemma diagL2_memℓp (μ : ι → ℂ) {M : ℝ} (hμ : ∀ i, ‖μ i�
 
 /-- Bounded diagonal linear operator `x ↦ (i ↦ μ i * x i)` on `ℓ²(ι, ℂ)` when `∀ i, ‖μ i‖ ≤ M`.
 -/
+@[nolint defsWithUnderscore]
 def diagL2Op (μ : ι → ℂ) {M : ℝ} (hM : 0 ≤ M) (hμ : ∀ i, ‖μ i‖ ≤ M) :
     lp (fun _ : ι ↦ ℂ) 2 →L[ℂ] lp (fun _ : ι ↦ ℂ) 2 :=
   LinearMap.mkContinuous

@@ -40,7 +40,7 @@ Section 3.2, `L720–745`):
 Corresponds to `paperv2.tex` (`arXiv:2511.05258`, Section 3.2):
 - `L724–729`: `realActiveRays`, `hermActiveRays`, `realLiftMap_eq_sum_realActiveRays`,
   `hermLiftMap_eq_sum_hermActiveRays`.
-- `\label{lem.pair}` (`L737–743`): `relaxedDualOptVal_realActiveRays_le`,
+- Lemma 2 (`L737–743`): `relaxedDualOptVal_realActiveRays_le`,
   `relaxedDualOptVal_hermActiveRays_le`, `counterexample_lem_pair_equality_false`.
 
 ## Formalization notes
@@ -507,5 +507,8 @@ theorem witness_lem_pair_equality :
   refine ⟨hfeas, hR, neg_injective, hrel0.trans hdual0.symm, by rw [hrel0]; simp [z]⟩
 
 end PairingLemma
+
+attribute [nolint defsWithUnderscore]
+  realActiveRays realRayMult hermActiveRays hermRayMult
 
 end Papers.arxiv_2511_05258

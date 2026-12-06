@@ -12,12 +12,14 @@ module
 -/
 
 public import Papers.arxiv_2506_04710.EFIE
+public import Papers.arxiv_2506_04710.SubdomainPartition
 public import Papers.arxiv_2506_04710.ArrayGeometry
 public import Papers.arxiv_2506_04710.MemoryScaling
 public import Papers.arxiv_2506_04710.BlockToeplitzStructure
 public import Papers.arxiv_2506_04710.SparseReconstruction
 public import Papers.arxiv_2506_04710.LinearSolverAndPhysics
 public import Papers.arxiv_2506_04710.AsymBowtieGeometry
+public import Papers.arxiv_2506_04710.AsymBowtieEFIEBounds
 
 import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Geometry.Euclidean.Volume.Basic
@@ -29,10 +31,10 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Far-Field Propagation Phase Erratum (`eq:efieldFF`) and Joint Intended-Domain Witness
+# Far-Field Phase Erratum, Algorithm 2 Counterexample, and Joint Intended-Domain Witness
 
-This module formalizes under standard Lean axioms the counterexample and repaired consistency
-theorem for the outgoing spherical-wave phase sign in Section II.E (`eq:efieldFF`, Eq. (22)) of
+This module formalizes under standard Lean axioms the counterexamples and repaired theorems for
+Section II.E (`eq:efieldFF`, Eq. (22)) and Section II.A (`algo:partitioningAlgo`, Algorithm 2) of
 Åkerstedt, Hultin, and Jonsson (`arXiv:2506.04710v1`, `main.tex`),
 together with a joint intended-domain non-vacuity theorem simultaneously inhabiting all array
 decomposition, multilevel block-Toeplitz, lossless reconstruction, and memory-scaling hypotheses on
@@ -44,7 +46,12 @@ concrete 3D RWG arrays (`bowtieArrayMesh` and `asymArrayMesh`).
    $\hat{\bm{r}} = (0, 0, 1)$ and $r = \pi / 4$, `literalScatteredFarField` differs strictly from
    `scatteredFarField` (`errata_efieldFF_sign_counterexample`), while `repaired_efieldFF_consistent`
    establishes exact agreement with `farFieldVector` and `farFieldPolarization`.
-2. **Joint intended-domain non-vacuity (`intendedDomain_joint_witness`)**:
+2. **Literal edge-complement omission in Algorithm 2 (`algo:partitioningAlgo`, lines 481–488)**:
+   Lines 10–12 of Algorithm 2 split $Z_{ij}$ at the edge-subset level `(ℐ, 𝒥)` and their
+   complements, omitting nonzero cross-terms when `∅ ⊂neq ℐ ⊂neq [1, N_i]` or
+   `∅ ⊂neq 𝒥 ⊂neq [1, N_j]` (`errata_algo2_literal_complement_counterexample`), whereas
+   `sharedTriPairBlock_add_regularTriPairBlock` recovers `Z_{ij}` identically.
+3. **Joint intended-domain non-vacuity (`intendedDomain_joint_witness`)**:
    Simultaneously verifies on `bowtieArrayMesh` ($2 \times 2$ and $4 \times 6$) and
    `asymArrayMesh` ($2 \times 2$) positive component edge counts, `ZPart_eq_fromBlocks`, two-level
    `Matrix.IsBlockToeplitz` structure of `blockA`, `Matrix.IsBlockToeplitz` structure of
@@ -56,13 +63,17 @@ concrete 3D RWG arrays (`bowtieArrayMesh` and `asymArrayMesh`).
 * `Papers.«arxiv-2506.04710».literalScatteredFarField`,
   `Papers.«arxiv-2506.04710».errata_efieldFF_sign_counterexample`,
   `Papers.«arxiv-2506.04710».repaired_efieldFF_consistent`.
+* `Papers.«arxiv-2506.04710».errata_algo2_literal_complement_counterexample`.
 * `Papers.«arxiv-2506.04710».intendedDomain_joint_witness`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2506.04710v1`, Section II.E):
-  * Lines 1149, 1163, and 1174 (`\label{eq:efieldFF}`, `\label{eq:farfield}`,
-    `\label{eq:farfieldThetaPhi}`, Eqs. (22)–(24)): Discrepancy 3 (`eq:efieldFF`, Eq. (22):
+* `main.tex` (`arXiv:2506.04710v1`):
+  * Section II.A, lines 370–379 and 481–488 (`algo:partitioningAlgo`, Algorithm 2):
+    shared-triangle vs regular-triangle quadrature splitting (`sharedTriPairBlock`,
+    `regularTriPairBlock`, `errata_algo2_literal_complement_counterexample`).
+  * Section II.E, lines 1149, 1163, and 1174 (`eq:efieldFF`, `eq:farfield`,
+    `eq:farfieldThetaPhi`, Eqs. (22)–(24)): Discrepancy 3 (`eq:efieldFF`, Eq. (22):
     propagation phase factor `\exp(\mathrm{j} k r)` is repaired to `\exp(-\mathrm{j} k r)` to
     match `eq:farfield` (Eq. (23)) and `eq:farfieldThetaPhi` (Eq. (24))).
 -/
@@ -297,23 +308,277 @@ theorem repaired_efieldFF_consistent (k η r : ℝ) (rHat : Point3) (eTau : Fin 
     (dotProduct (toC3 rHat) (toC3 rHat) = 1 →
       dotProduct eTau (toC3 rHat) = 0 →
       farFieldPolarization k η rHat eTau S J =
-        -(Complex.I * (k : ℂ) * (η : ℂ)) * dotProduct eTau (radiationIntegral k rHat S J) ∧
-      dotProduct eTau (scatteredFarField k η r rHat S J) =
+        -(Complex.I * (k : ℂ) * (η : ℂ)) *
+          dotProduct (star eTau) (radiationIntegral k rHat S J) ∧
+      dotProduct (star eTau) (scatteredFarField k η r rHat S J) =
         (Complex.exp (-Complex.I * (k : ℂ) * (r : ℂ)) / (4 * (Real.pi : ℂ) * (r : ℂ))) *
           farFieldPolarization k η rHat eTau S J ∧
-      dotProduct eTau (scatteredFarField k η r rHat S J) =
+      dotProduct (star eTau) (scatteredFarField k η r rHat S J) =
         -(Complex.I * (k : ℂ) * (η : ℂ)) *
           (Complex.exp (-Complex.I * (k : ℂ) * (r : ℂ)) / (4 * (Real.pi : ℂ) * (r : ℂ))) *
-          dotProduct eTau (radiationIntegral k rHat S J)) := by
+          dotProduct (star eTau) (radiationIntegral k rHat S J)) := by
   refine ⟨scatteredFarField_eq_farFieldVector k η r rHat S J, fun hr he ↦ ?_⟩
   have hpol := farFieldPolarization_eq k η rHat eTau S J hr he
-  have hdot : dotProduct eTau (scatteredFarField k η r rHat S J) =
+  have hdot : dotProduct (star eTau) (scatteredFarField k η r rHat S J) =
       (Complex.exp (-Complex.I * (k : ℂ) * (r : ℂ)) / (4 * (Real.pi : ℂ) * (r : ℂ))) *
         farFieldPolarization k η rHat eTau S J := by
     rw [scatteredFarField_eq_farFieldVector, dotProduct_smul, smul_eq_mul, farFieldPolarization_def]
   refine ⟨hpol, hdot, ?_⟩
   rw [hdot, hpol]
   ring
+
+/-! ### Algorithm 2 Literal Edge-Complement Counterexample (`algo:partitioningAlgo`) -/
+
+private lemma algo2_affineIndependent_yz {p0 p1 p2 : Point3}
+    (h01_1 : (p1 -ᵥ p0) 1 ≠ 0) (h02_1 : (p2 -ᵥ p0) 1 = 0) (h02_2 : (p2 -ᵥ p0) 2 ≠ 0) :
+    AffineIndependent ℝ ![p0, p1, p2] := by
+  rw [affineIndependent_iff_linearIndependent_vsub ℝ _ 0, Fintype.linearIndependent_iff]
+  intro g hg i
+  have huniv : (Finset.univ : Finset { x : Fin 3 // x ≠ 0 }) =
+      {⟨1, by decide⟩, ⟨2, by decide⟩} := by decide
+  have h1 := congrArg (· (1 : Fin 3)) hg
+  have h2 := congrArg (· (2 : Fin 3)) hg
+  simp only [PiLp.zero_apply, huniv,
+    Finset.sum_pair (by decide : (⟨1, by decide⟩ : { x : Fin 3 // x ≠ 0 }) ≠ ⟨2, by decide⟩),
+    PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Matrix.cons_val_one, Matrix.cons_val_two,
+    Matrix.cons_val_zero, Matrix.vecHead, Matrix.vecTail, Function.comp_apply,
+    Fin.succ_zero_eq_one] at h1 h2
+  rw [h02_1, mul_zero, add_zero] at h1
+  have hg1 : g ⟨1, by decide⟩ = 0 := (mul_eq_zero.mp h1).resolve_right h01_1
+  rw [hg1, zero_mul, zero_add] at h2
+  have hg2 : g ⟨2, by decide⟩ = 0 := (mul_eq_zero.mp h2).resolve_right h02_2
+  fin_cases i <;> assumption
+
+private noncomputable def algo2BridgeTri : Tri3 :=
+  ⟨![!₂[(0 : ℝ), 0, 1], !₂[(0 : ℝ), 1 / 1000, 0], !₂[(0 : ℝ), 0, 0]],
+    algo2_affineIndependent_yz (by simp) (by simp) (by simp)⟩
+
+private lemma algo2Bridge_inter_measure_zero :
+    μHE[2] (asymBowtieRWG.triPlus.closedInterior ∩ algo2BridgeTri.closedInterior) = 0 := by
+  let f : ℝ → Point3 := fun t ↦ !₂[0, t, 0]
+  have hf : Isometry f := isometry_iff_dist_eq.mpr fun t₁ t₂ ↦ by
+    rw [dist_eq_norm, Real.dist_eq]
+    have hsq : ‖f t₁ - f t₂‖ ^ 2 = |t₁ - t₂| ^ 2 := by
+      simp [f, EuclideanSpace.norm_sq_eq, Fin.sum_univ_three, sq_abs]
+    nlinarith [norm_nonneg (f t₁ - f t₂), abs_nonneg (t₁ - t₂)]
+  have hsub : asymBowtieRWG.triPlus.closedInterior ∩ algo2BridgeTri.closedInterior ⊆
+      f '' Set.Icc 0 (1 / 1000) := by
+    rintro x ⟨hxp, hxm⟩
+    obtain ⟨wp, hwp1, rfl⟩ := eq_affineCombination_of_mem_affineSpan_of_fintype
+      (asymBowtieRWG.triPlus.closedInterior_subset_affineSpan hxp)
+    obtain ⟨wm, hwm1, heq⟩ := eq_affineCombination_of_mem_affineSpan_of_fintype
+      (algo2BridgeTri.closedInterior_subset_affineSpan hxm)
+    have hwm := (algo2BridgeTri.affineCombination_mem_closedInterior_iff hwm1).mp (heq ▸ hxm)
+    have hcoord2 := congrArg (· (2 : Fin 3)) heq
+    rw [Finset.affineCombination_eq_linear_combination _ _ _ hwp1,
+      Finset.affineCombination_eq_linear_combination _ _ _ hwm1] at hcoord2
+    change (∑ i : Fin 3, (wp i • asymBowtieRWG.triPlus.points i) 2) =
+        (∑ i : Fin 3, (wm i • algo2BridgeTri.points i) 2) at hcoord2
+    simp only [Fin.sum_univ_three, asymBowtieRWG_triPlus_points, algo2BridgeTri,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.vecHead,
+      Matrix.vecTail, Function.comp_apply, Fin.succ_zero_eq_one, PiLp.smul_apply, smul_eq_mul,
+      mul_zero, mul_one, zero_add] at hcoord2
+    have hwm0 : wm 0 = 0 := by linarith [hcoord2]
+    refine ⟨(1 / 1000 : ℝ) * wm 1, ⟨by have := (hwm 1).1; positivity,
+      by have := (hwm 1).2; linarith⟩, ?_⟩
+    rw [heq, Finset.affineCombination_eq_linear_combination _ _ _ hwm1]
+    ext i
+    change (f ((1 / 1000 : ℝ) * wm 1)) i = (∑ j : Fin 3, (wm j • algo2BridgeTri.points j) i)
+    fin_cases i <;> simp [f, hwm0, algo2BridgeTri, Fin.sum_univ_three, mul_comm]
+  have h1_lt : μHE[1] (f '' Set.Icc 0 (1 / 1000)) < ⊤ := by
+    rw [hf.euclideanHausdorffMeasure_image,
+      show (1 : ℕ) = Module.finrank ℝ ℝ from (Module.finrank_self ℝ).symm,
+      InnerProductSpace.euclideanHausdorffMeasure_eq_volume, Real.volume_Icc]
+    exact ENNReal.ofReal_lt_top
+  rcases Measure.euclideanHausdorffMeasure_zero_or_top (by decide : 1 < 2)
+      (f '' Set.Icc 0 (1 / 1000)) with h0 | htop
+  · exact measure_mono_null hsub h0
+  · exact False.elim (h1_lt.ne htop)
+
+/-- Auxiliary non-degenerate RWG bridge edge sharing `asymBowtieRWG.triPlus`. -/
+noncomputable def algo2BridgeEdge : RWGElement where
+  triPlus := asymBowtieRWG.triPlus
+  triMinus := algo2BridgeTri
+  edgeVert0 := !₂[(0 : ℝ), 0, 0]
+  edgeVert1 := !₂[(0 : ℝ), 1 / 1000, 0]
+  freePlus := !₂[(-1000 : ℝ), 0, 0]
+  freeMinus := !₂[(0 : ℝ), 0, 1]
+  triPlus_eq := asymBowtieRWG_triPlus_points
+  triMinus_eq := rfl
+  edge_ne := fun h ↦ by have h1 := congrArg (· (1 : Fin 3)) h; simp at h1
+  areaPlus_pos := Affine.Simplex.volume_pos asymBowtieRWG.triPlus
+  areaMinus_pos := Affine.Simplex.volume_pos algo2BridgeTri
+  inter_measure_zero := algo2Bridge_inter_measure_zero
+
+/-- Non-degenerate 3-edge, 5-triangle RWG mesh witnessing Algorithm 2's missing cross-term when
+edges are split by literal set complement rather than supporting triangle pairs. -/
+noncomputable def algo2CounterMesh : RWGMesh 3 5 where
+  triangles := ![asymBowtieRWG.triPlus, asymBowtieRWG.triMinus, algo2BridgeTri,
+    (translateRWG !₂[(0 : ℝ), 1, 0] asymBowtieRWG).triPlus,
+    (translateRWG !₂[(0 : ℝ), 1, 0] asymBowtieRWG).triMinus]
+  edges := ![algo2BridgeEdge, translateRWG !₂[(0 : ℝ), 1, 0] asymBowtieRWG, asymBowtieRWG]
+  plusTri := ![0, 3, 0]
+  minusTri := ![2, 4, 1]
+  triPlus_eq m := by fin_cases m <;> rfl
+  triMinus_eq m := by fin_cases m <;> rfl
+  plus_ne_minus m := by fin_cases m <;> decide
+
+private theorem algo2CounterMesh_plusTri (m : Fin 3) :
+    algo2CounterMesh.plusTri m = ![0, 3, 0] m := by
+  rw [algo2CounterMesh]
+
+private theorem algo2CounterMesh_minusTri (m : Fin 3) :
+    algo2CounterMesh.minusTri m = ![2, 4, 1] m := by
+  rw [algo2CounterMesh]
+
+/-- Two-subdomain partition of `algo2CounterMesh`: subdomain `0` has `{edge 0, edge 1}`
+and subdomain `1` has `{edge 2}`, sharing triangle `0`. -/
+def algo2CounterPart : SubdomainPartition algo2CounterMesh 2 where
+  numEdges
+    | 0 => 2
+    | 1 => 1
+  edgeIdx
+    | 0 => ⟨![0, 1], fun a b h ↦ by fin_cases a <;> fin_cases b <;> simp_all⟩
+    | 1 => ⟨![2], fun a b _ ↦ Subsingleton.elim a b⟩
+  edge_disjoint {i j} a b h := by
+    dsimp at h
+    fin_cases i <;> fin_cases j <;> fin_cases a <;> fin_cases b <;>
+      first | rfl | exact absurd h (by decide)
+  edge_cover m := by
+    fin_cases m
+    · exact ⟨0, 0, rfl⟩
+    · exact ⟨0, 1, rfl⟩
+    · exact ⟨1, 0, rfl⟩
+
+private theorem algo2CounterMesh_edges (m : Fin 3) :
+    algo2CounterMesh.edges m =
+      ![algo2BridgeEdge, translateRWG !₂[(0 : ℝ), 1, 0] asymBowtieRWG, asymBowtieRWG] m := by
+  rw [algo2CounterMesh]
+
+/-- Subdomain `0` edge count of `algo2CounterPart`. -/
+theorem algo2CounterPart_numEdges_zero : algo2CounterPart.numEdges 0 = 2 := by
+  rw [algo2CounterPart]
+
+/-- Subdomain `1` edge count of `algo2CounterPart`. -/
+theorem algo2CounterPart_numEdges_one : algo2CounterPart.numEdges 1 = 1 := by
+  rw [algo2CounterPart]
+
+private lemma algo2CounterPart_edgeIdx_zero (a : Fin (algo2CounterPart.numEdges 0)) :
+    algo2CounterPart.edgeIdx 0 a = if a.val = 0 then 0 else 1 := by
+  rcases a with ⟨va, hva⟩
+  have hva' : va < 2 := algo2CounterPart_numEdges_zero ▸ hva
+  interval_cases va <;> rfl
+
+private lemma algo2CounterPart_edgeIdx_one (b : Fin (algo2CounterPart.numEdges 1)) :
+    algo2CounterPart.edgeIdx 1 b = 2 := by
+  rcases b with ⟨vb, hvb⟩
+  have hvb' : vb < 1 := algo2CounterPart_numEdges_one ▸ hvb
+  interval_cases vb
+  rfl
+
+private lemma translateRWG_add''' (d₁ d₂ : Point3) (e : RWGElement) :
+    translateRWG d₁ (translateRWG d₂ e) = translateRWG (d₁ + d₂) e := by
+  ext i <;> simp [add_assoc]
+
+/-- **Counterexample to Literal Edge-Complement Splitting in Algorithm 2 (`algo:partitioningAlgo`,
+lines 481–488)**: on `algo2CounterMesh` and `algo2CounterPart`, edge `0` of subdomain `0` shares
+triangle `0` with subdomain `1`, so `ℐ = {0} ⊂neq Fin 2` and `𝒥 = {0} = Fin 1`. At `(a = 1, b = 0)`,
+literal edge-complement splitting yields `0`, whereas the true impedance entry is strictly nonzero
+(`Im < -1 / 10000`), while `sharedTriPairBlock + regularTriPairBlock` matches `submatrixBlock`
+identically. -/
+theorem errata_algo2_literal_complement_counterexample :
+    let a0 : Fin (algo2CounterPart.numEdges 0) :=
+      ⟨0, by rw [algo2CounterPart_numEdges_zero]; decide⟩
+    let a1 : Fin (algo2CounterPart.numEdges 0) :=
+      ⟨1, by rw [algo2CounterPart_numEdges_zero]; decide⟩
+    let b0 : Fin (algo2CounterPart.numEdges 1) :=
+      ⟨0, by rw [algo2CounterPart_numEdges_one]; decide⟩
+    algo2CounterPart.triSet 0 ∩ algo2CounterPart.triSet 1 = {0} ∧
+      literalAlgo2SharedEdges algo2CounterPart 0 1 = {a0} ∧
+      literalAlgo2SharedEdges algo2CounterPart 1 0 = {b0} ∧
+      (literalAlgo2SharedBlock algo2CounterMesh algo2CounterPart (1 / 10000) 1 0 1 +
+          literalAlgo2RegularBlock algo2CounterMesh algo2CounterPart (1 / 10000) 1 0 1) a1 b0 =
+        0 ∧
+      (algo2CounterPart.submatrixBlock
+        (algo2CounterMesh.impedanceMatrix (1 / 10000) 1) 0 1 a1 b0).im < -1 / 10000 ∧
+      literalAlgo2SharedBlock algo2CounterMesh algo2CounterPart (1 / 10000) 1 0 1 +
+          literalAlgo2RegularBlock algo2CounterMesh algo2CounterPart (1 / 10000) 1 0 1 ≠
+        algo2CounterPart.submatrixBlock
+          (algo2CounterMesh.impedanceMatrix (1 / 10000) 1) 0 1 ∧
+      sharedTriPairBlock algo2CounterMesh algo2CounterPart (1 / 10000) 1 0 1 +
+          regularTriPairBlock algo2CounterMesh algo2CounterPart (1 / 10000) 1 0 1 =
+        algo2CounterPart.submatrixBlock
+          (algo2CounterMesh.impedanceMatrix (1 / 10000) 1) 0 1 := by
+  intro a0 a1 b0
+  have hshared : algo2CounterPart.triSet 0 ∩ algo2CounterPart.triSet 1 = {0} := by
+    ext t
+    simp only [Finset.mem_inter, SubdomainPartition.triSet_def,
+      SubdomainPartition.plusTriSet_def, SubdomainPartition.minusTriSet_def,
+      Finset.mem_union, Finset.mem_image, Finset.mem_univ, true_and, Finset.mem_singleton,
+      algo2CounterPart, algo2CounterMesh]
+    fin_cases t <;> decide
+  have hI : literalAlgo2SharedEdges algo2CounterPart 0 1 = {a0} := by
+    ext a
+    rw [mem_literalAlgo2SharedEdges, hshared]
+    simp only [Finset.mem_singleton, algo2CounterPart_edgeIdx_zero, algo2CounterMesh_plusTri,
+      algo2CounterMesh_minusTri, Fin.ext_iff]
+    rcases a with ⟨va, hva⟩
+    have hva' : va < 2 := algo2CounterPart_numEdges_zero ▸ hva
+    interval_cases va <;> simp [a0]
+  have hJ : literalAlgo2SharedEdges algo2CounterPart 1 0 = {b0} := by
+    ext b
+    rw [mem_literalAlgo2SharedEdges, Finset.inter_comm, hshared]
+    simp only [Finset.mem_singleton, algo2CounterPart_edgeIdx_one, algo2CounterMesh_plusTri,
+      algo2CounterMesh_minusTri, Fin.ext_iff]
+    rcases b with ⟨vb, hvb⟩
+    have hvb' : vb < 1 := algo2CounterPart_numEdges_one ▸ hvb
+    interval_cases vb
+    simp [b0]
+  have haNot : a1 ∉ literalAlgo2SharedEdges algo2CounterPart 0 1 := by
+    rw [hI, Finset.mem_singleton, Fin.ext_iff]
+    simp [a1, a0]
+  have hbIn : b0 ∈ literalAlgo2SharedEdges algo2CounterPart 1 0 := by
+    rw [hJ, Finset.mem_singleton]
+  have he01 :
+      algo2CounterMesh.edges (algo2CounterPart.edgeIdx 0 a1) =
+        translateRWG !₂[(0 : ℝ), 1, 0] asymBowtieRWG := by
+    rw [algo2CounterPart_edgeIdx_zero, algo2CounterMesh_edges]
+    simp [a1]
+  have he10 : algo2CounterMesh.edges (algo2CounterPart.edgeIdx 1 b0) = asymBowtieRWG := by
+    rw [algo2CounterPart_edgeIdx_one, algo2CounterMesh_edges]
+    rfl
+  have him :
+      (algo2CounterPart.submatrixBlock
+        (algo2CounterMesh.impedanceMatrix (1 / 10000) 1) 0 1 a1 b0).im < -1 / 10000 := by
+    simp only [SubdomainPartition.submatrixBlock_apply, RWGMesh.impedanceMatrix_apply, he01, he10]
+    have htr : efieImpedance (1 / 10000) 1
+        (translateRWG !₂[(0 : ℝ), 1, 0] asymBowtieRWG) asymBowtieRWG =
+        efieImpedance (1 / 10000) 1
+          (translateRWG !₂[10000, 3 / 2, 0] asymBowtieRWG)
+          (translateRWG !₂[10000, 1 / 2, 0] asymBowtieRWG) := by
+      have hd : (!₂[(10000 : ℝ), 3 / 2, 0] : Point3) = !₂[10000, 1 / 2, 0] + !₂[0, 1, 0] := by
+        ext k; fin_cases k <;> norm_num
+      rw [hd, ← translateRWG_add''', efieImpedance_translate]
+    rw [htr]
+    exact asymBowtie_z9_1_im_lt
+  have hne : efieImpedance (1 / 10000) 1
+      (algo2CounterMesh.edges (algo2CounterPart.edgeIdx 0 a1))
+      (algo2CounterMesh.edges (algo2CounterPart.edgeIdx 1 b0)) ≠ 0 := by
+    intro h0
+    have him0 : (efieImpedance (1 / 10000) 1
+        (algo2CounterMesh.edges (algo2CounterPart.edgeIdx 0 a1))
+        (algo2CounterMesh.edges (algo2CounterPart.edgeIdx 1 b0))).im = 0 := by
+      rw [h0]; simp
+    have him' : (efieImpedance (1 / 10000) 1
+        (algo2CounterMesh.edges (algo2CounterPart.edgeIdx 0 a1))
+        (algo2CounterMesh.edges (algo2CounterPart.edgeIdx 1 b0))).im < -1 / 10000 := by
+      simpa only [SubdomainPartition.submatrixBlock_apply, RWGMesh.impedanceMatrix_apply] using him
+    linarith
+  obtain ⟨hzero, hneq⟩ :=
+    literalAlgo2_missing_cross_entry algo2CounterMesh algo2CounterPart (1 / 10000) 1 0 1
+      (Or.inl ⟨haNot, hbIn⟩)
+  exact ⟨hshared, hI, hJ, hzero, him, hneq hne,
+    sharedTriPairBlock_add_regularTriPairBlock algo2CounterMesh algo2CounterPart (1 / 10000) 1 0 1⟩
 
 /-! ### Joint Intended-Domain Non-Vacuity Theorem -/
 
@@ -324,16 +589,8 @@ private theorem zPart_eq_fromBlocks_bowtie (k η : ℝ) (Nx Ny : ℕ) :
       Matrix.fromBlocks (bowtieArrayMesh.blockA k η Nx Ny)
         (bowtieArrayMesh.blockB k η Nx Ny)ᵀ
         (bowtieArrayMesh.blockB k η Nx Ny)
-        (bowtieArrayMesh.blockCMatrix k η Nx Ny) := by
-  refine ZPart_eq_fromBlocks bowtieArrayMesh k η Nx Ny fun r c a m b ↦
-    integrableOn_efieKernel_of_disjoint k η _ _
-      (bowtieArrayMesh_disjoint (p := ArrayPartBlock.elem r c) (q := marginPart m) ?_ a b)
-  rcases m with r' | r' | c' | c' | k'
-  · intro h; cases h
-  · intro h; cases h
-  · intro h; cases h
-  · intro h; cases h
-  · fin_cases k' <;> intro h <;> cases h
+        (bowtieArrayMesh.blockCMatrix k η Nx Ny) :=
+  ZPart_eq_fromBlocks bowtieArrayMesh k η Nx Ny
 
 private theorem zPart_eq_fromBlocks_asym (k η : ℝ) (Nx Ny : ℕ) :
     Matrix.reindex (arrayEdgeSplitEquiv asymArrayMesh Nx Ny)
@@ -342,16 +599,8 @@ private theorem zPart_eq_fromBlocks_asym (k η : ℝ) (Nx Ny : ℕ) :
       Matrix.fromBlocks (asymArrayMesh.blockA k η Nx Ny)
         (asymArrayMesh.blockB k η Nx Ny)ᵀ
         (asymArrayMesh.blockB k η Nx Ny)
-        (asymArrayMesh.blockCMatrix k η Nx Ny) := by
-  refine ZPart_eq_fromBlocks asymArrayMesh k η Nx Ny fun r c a m b ↦
-    integrableOn_efieKernel_of_disjoint k η _ _
-      (asymArrayMesh_disjoint (p := ArrayPartBlock.elem r c) (q := marginPart m) ?_ a b)
-  rcases m with r' | r' | c' | c' | k'
-  · intro h; cases h
-  · intro h; cases h
-  · intro h; cases h
-  · intro h; cases h
-  · fin_cases k' <;> intro h <;> cases h
+        (asymArrayMesh.blockCMatrix k η Nx Ny) :=
+  ZPart_eq_fromBlocks asymArrayMesh k η Nx Ny
 
 private theorem blockToeplitz_all (arr : NineComponentArrayMesh) (k η : ℝ) (Nx Ny : ℕ) :
     Matrix.IsBlockToeplitz (arr.blockA k η Nx Ny) ∧

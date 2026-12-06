@@ -21,16 +21,16 @@ import TauCeti.LinearAlgebra.Matrix.Rank
 /-!
 # Rank-2 Semi-Separability of the Jacobi Differentiation Matrix and Its Square
 
-Formalizes Section 1.3 (line 135) and Section 3 (`\label{thm:3.1}`, Footnote 3,
-and lines 427–454) of Arieh Iserles, *On semi-separability and differentiation matrices*
-(`arXiv:2512.07365v1`), constructing the explicit rank-2 skew-symmetric semi-separable generator of
-`jacobiDiffMatrix α β`, proving exact semi-separable rank `2` (and `Matrix.IsOffDiagSemiseparable 2`
-but not `1`) for all `0 < α` and `0 < β`, proving rank-1 parity blocks for ultraspherical
-parameters `α = β`, establishing sharp Stirling-asymptotic summability criteria (`1 < α`, `1 < β`,
-and `2 < α + β`) for `\label{eq:3.5}` and entrywise summability of `𝒟²` (with direct refutation at
-`(α, β) = (1, 1)`), proving the infinite-dimensional Parseval inner-product formula and negative
-semidefiniteness of every finite leading principal submatrix of `𝒟²`, and recording the Footnote-3
-skew-symmetry and semidefiniteness power laws for `𝒟_N`.
+Formalizes Section 1.3 (line 135) and Section 3 (Theorem 3.1, Footnote 3, and lines 427–454)
+of Arieh Iserles, *On semi-separability and differentiation matrices* (`arXiv:2512.07365v1`),
+constructing the explicit rank-2 skew-symmetric semi-separable generator of `jacobiDiffMatrix α β`,
+proving exact semi-separable rank `2` (and `Matrix.IsOffDiagSemiseparable 2` but not `1`) for all
+`0 < α` and `0 < β`, proving rank-1 parity blocks for ultraspherical parameters `α = β`,
+establishing sharp Stirling-asymptotic summability and partial-sum convergence criteria (`1 < α`,
+`1 < β`, and `2 < α + β`) for Eq. `(3.4)` and entrywise convergence of `𝒟²` (with direct
+refutation at `(α, β) = (1, 1)`), proving the infinite-dimensional Parseval inner-product formula
+and negative semidefiniteness of every finite principal submatrix of `𝒟²`, and recording the
+Footnote-3 skew-symmetry and semidefiniteness power laws for `𝒟_N`.
 
 ## Main declarations
 
@@ -54,18 +54,24 @@ skew-symmetry and semidefiniteness power laws for `𝒟_N`.
   `Papers.arxiv_2512_07365.summable_jacobiDiffGenB1_sq_iff`,
   `Papers.arxiv_2512_07365.summable_jacobiDiffGenB2_sq_iff`,
   `Papers.arxiv_2512_07365.summable_jacobiDiffGenB1_mul_B2_iff`,
+  `Papers.arxiv_2512_07365.partialSumConverges_jacobiDiffGenB1_sq_iff`,
+  `Papers.arxiv_2512_07365.partialSumConverges_jacobiDiffGenB2_sq_iff`,
   `Papers.arxiv_2512_07365.not_summable_jacobiDiffGenB1_sq_one`: closed-form Gamma ratios,
   Stirling asymptotic equivalences `~ (1 / 2) n ^ (1 - 2 * β)` / `(1 / 2) n ^ (1 - 2 * α)` /
-  `(1 / 2) n ^ (1 - (α + β))`, exact `iff` summability thresholds `1 < β`, `1 < α`, and
-  `2 < α + β`, and divergence witness at `(α, β) = (1, 1)`.
-* `Papers.arxiv_2512_07365.infMatrixMulSummable_jacobiDiffMatrix`,
+  `(1 / 2) n ^ (1 - (α + β))`, exact `iff` summability and partial-sum convergence thresholds
+  `1 < β`, `1 < α`, and `2 < α + β`, and divergence witness at `(α, β) = (1, 1)`.
+* `Papers.arxiv_2512_07365.infMatrixMulConverges_jacobiDiffMatrix`,
+  `Papers.arxiv_2512_07365.infMatrixMulSummable_jacobiDiffMatrix`,
+  `Papers.arxiv_2512_07365.infMatrixMulConverges_jacobiDiffMatrix_iff`,
   `Papers.arxiv_2512_07365.infMatrixMulSummable_jacobiDiffMatrix_iff`,
+  `Papers.arxiv_2512_07365.not_infMatrixMulConverges_jacobiDiffMatrix_one`,
   `Papers.arxiv_2512_07365.not_infMatrixMulSummable_jacobiDiffMatrix_one`,
   `Papers.arxiv_2512_07365.jacobiDiffMatrixSqGen`,
   `Papers.arxiv_2512_07365.toMatrix_jacobiDiffMatrixSqGen`,
   `Papers.arxiv_2512_07365.isSemiSeparableRankLe_jacobiDiffMatrix_sq`,
   `Papers.arxiv_2512_07365.isOffDiagSemiseparable_jacobiDiffMatrix_sq`,
   `Papers.arxiv_2512_07365.infMatrixMul_jacobiDiffMatrix_eq_neg_inner`,
+  `Papers.arxiv_2512_07365.posSemidef_neg_infMatrixMul_jacobiDiffMatrix_submatrix`,
   `Papers.arxiv_2512_07365.posSemidef_neg_infMatrixMul_jacobiDiffMatrix_trunc`,
   `Papers.arxiv_2512_07365.jacobiDiffMatrixTrunc`,
   `Papers.arxiv_2512_07365.jacobiDiffMatrixTrunc_transpose`,
@@ -73,10 +79,11 @@ skew-symmetry and semidefiniteness power laws for `𝒟_N`.
   `Papers.arxiv_2512_07365.jacobiDiffMatrixTrunc_pow_odd_transpose`,
   `Papers.arxiv_2512_07365.posSemidef_neg_jacobiDiffMatrixTrunc_pow_four_mul_add_two`,
   `Papers.arxiv_2512_07365.posSemidef_jacobiDiffMatrixTrunc_pow_four_mul`: sharp `iff`
-  (`1 < α ∧ 1 < β`) for entrywise summability of `𝒟²` and refutation at `(1, 1)`, explicit rank-4
-  semi-separable generator and `Matrix.IsOffDiagSemiseparable 4` bound for `𝒟²`, infinite
-  Parseval Gram identity `-⟪φ_m', φ_n'⟫` and negative semidefiniteness of finite principal
-  submatrices of `𝒟²`, and Footnote-3 skew-symmetry and semidefiniteness power laws for `𝒟_N`.
+  (`1 < α ∧ 1 < β`) for both conditional and unconditional entrywise convergence of `𝒟²` and
+  refutation at `(1, 1)`, explicit rank-4 semi-separable generator and
+  `Matrix.IsOffDiagSemiseparable 4` bound for `𝒟²`, infinite Parseval Gram identity `-⟪φ_m', φ_n'⟫`
+  and negative semidefiniteness of every finite principal submatrix of `𝒟²`, and Footnote-3
+  skew-symmetry and semidefiniteness power laws for `𝒟_N`.
 * `Papers.arxiv_2512_07365.jacobiDiffMatrix_self_eq_rank_one_of_lt_of_odd`,
   `Papers.arxiv_2512_07365.rank_submatrix_jacobiDiffMatrix_self_le_one_of_parity`: ultraspherical
   (`α = β`) odd-parity rank-1 factorization and parity-block submatrix rank bound `≤ 1`
@@ -84,34 +91,34 @@ skew-symmetry and semidefiniteness power laws for `𝒟_N`.
 
 ## Source correspondence
 
-* `SemiSeparability_paper.tex` (`arXiv:2512.07365v1`, Section 1.3
-  and Section 3):
+* `SemiSeparability_paper.tex` (`arXiv:2512.07365v1`, Section 1.3 and Section 3):
   - Line 135 (Section 1.3): `jacobiDiffMatrix_self_eq_rank_one_of_lt_of_odd` and
     `rank_submatrix_jacobiDiffMatrix_self_le_one_of_parity`.
-  - Lines 331–344: `jacobiDiffGenA1` through
+  - Lines 331–344 (Theorem 3.1): `jacobiDiffGenA1` through
     `not_isOffDiagSemiseparable_one_jacobiDiffMatrix`.
   - Line 346 (Footnote 3): `jacobiDiffMatrixTrunc_pow_odd_transpose`,
     `posSemidef_neg_jacobiDiffMatrixTrunc_pow_four_mul_add_two`, and
     `posSemidef_jacobiDiffMatrixTrunc_pow_four_mul`.
-  - Lines 427–454 (`\label{eq:3.5}` and conclusion of Section 3): `jacobiDiffGenB1_sq` through
+  - Lines 427–454 (Eq. `(3.4)` and conclusion of Section 3): `jacobiDiffGenB1_sq` through
     `posSemidef_neg_jacobiDiffMatrixTrunc_sq`.
 
 ## Formalization Notes
 
-* In `\label{thm:3.1}` (lines 334–339), inheriting the omitted `n!` factor from `Eq. (2.2)` and
-  the sign error from `Eq. (2.11)`, the paper writes `1 / m!` in `𝐚_m^{[1]}, 𝐚_m^{[2]}`, omits
+* In Theorem 3.1 (lines 334–339), inheriting the omitted `n!` factor from Eq. `(2.2)` and the
+  sign error from Eq. `(2.11)`, the paper writes `1 / m!` in `𝐚_m^{[1]}, 𝐚_m^{[2]}`, omits
   `√(n!)` in `𝐛_n^{[1]}, 𝐛_n^{[2]}`, and reverses the signs of `𝐚_m^{[1]}` and `𝐚_m^{[2]}`;
   repaired in `jacobiDiffGenA1`, `jacobiDiffGenB1`, `jacobiDiffGenA2`, `jacobiDiffGenB2`, and
   `toMatrix_jacobiDiffGen`.
-* In `\label{eq:3.5}` and lines 438–453, omitting `n!` in `𝐛_n^{[1]}, 𝐛_n^{[2]}` made the series
-  in `\label{eq:3.5}` appear to be entire hypergeometric series converging for all `α, β > 0`. With
-  the true orthonormalization constants `κ_n`, Stirling's asymptotic `Γ(n + 1 + s) ~ n^s n!` yields
+* In Eq. `(3.4)` (lines 433–453), omitting `n!` in `𝐛_n^{[1]}, 𝐛_n^{[2]}` made the series in
+  Eq. `(3.4)` appear to be entire hypergeometric series converging for all `α, β > 0`. With the
+  true orthonormalization constants `κ_n`, Stirling's asymptotic `Γ(n + 1 + s) ~ n^s n!` yields
   `(𝐛_n^{[1]})² ~ (1 / 2) n^{1 - 2β}`, `(𝐛_n^{[2]})² ~ (1 / 2) n^{1 - 2α}`, and
-  `|𝐛_n^{[1]} 𝐛_n^{[2]}| ~ (1 / 2) n^{1 - (α + β)}`, so unconditional convergence of
-  `\label{eq:3.5}` and entrywise summability of `𝒟²` hold if and only if `1 < α` and `1 < β`
-  (`summable_jacobiDiffGenB1_sq_iff`, `summable_jacobiDiffGenB2_sq_iff`,
-  `summable_jacobiDiffGenB1_mul_B2_iff`, `infMatrixMulSummable_jacobiDiffMatrix_iff`), and fail
-  at `(α, β) = (1, 1)` (`not_summable_jacobiDiffGenB1_sq_one`,
+  `|𝐛_n^{[1]} 𝐛_n^{[2]}| ~ (1 / 2) n^{1 - (α + β)}`, so convergence of Eq. `(3.4)` and entrywise
+  convergence (both conditional and unconditional) of `𝒟²` hold if and only if `1 < α` and
+  `1 < β` (`summable_jacobiDiffGenB1_sq_iff`, `summable_jacobiDiffGenB2_sq_iff`,
+  `summable_jacobiDiffGenB1_mul_B2_iff`, `infMatrixMulConverges_jacobiDiffMatrix_iff`,
+  `infMatrixMulSummable_jacobiDiffMatrix_iff`), and fail at `(α, β) = (1, 1)`
+  (`not_summable_jacobiDiffGenB1_sq_one`, `not_infMatrixMulConverges_jacobiDiffMatrix_one`,
   `not_infMatrixMulSummable_jacobiDiffMatrix_one`).
 -/
 
@@ -127,6 +134,7 @@ open scoped Matrix Nat Topology
 section RankTwoGenerator
 
 /-- First left generator sequence `𝐚_m^{[1]}` of `jacobiDiffMatrix α β`. -/
+@[nolint defsWithUnderscore]
 def jacobiDiffGenA1 (α β : ℝ) (m : ℕ) : ℝ :=
   ((-1 : ℝ) ^ m / (2 * Real.sqrt (m ! : ℝ))) *
     Real.sqrt ((2 * (m : ℝ) + α + β + 1) *
@@ -134,12 +142,14 @@ def jacobiDiffGenA1 (α β : ℝ) (m : ℕ) : ℝ :=
       Real.Gamma ((m : ℝ) + α + 1))
 
 /-- First right generator sequence `𝐛_n^{[1]}` of `jacobiDiffMatrix α β`. -/
+@[nolint defsWithUnderscore]
 def jacobiDiffGenB1 (α β : ℝ) (n : ℕ) : ℝ :=
   ((-1 : ℝ) ^ n * Real.sqrt (n ! : ℝ) / 2) *
     Real.sqrt ((2 * (n : ℝ) + α + β + 1) * Real.Gamma ((n : ℝ) + α + 1) /
       (Real.Gamma ((n : ℝ) + β + 1) * Real.Gamma ((n : ℝ) + α + β + 1)))
 
 /-- Second left generator sequence `𝐚_m^{[2]}` of `jacobiDiffMatrix α β`. -/
+@[nolint defsWithUnderscore]
 def jacobiDiffGenA2 (α β : ℝ) (m : ℕ) : ℝ :=
   -(1 / (2 * Real.sqrt (m ! : ℝ))) *
     Real.sqrt ((2 * (m : ℝ) + α + β + 1) *
@@ -147,12 +157,14 @@ def jacobiDiffGenA2 (α β : ℝ) (m : ℕ) : ℝ :=
       Real.Gamma ((m : ℝ) + β + 1))
 
 /-- Second right generator sequence `𝐛_n^{[2]}` of `jacobiDiffMatrix α β`. -/
+@[nolint defsWithUnderscore]
 def jacobiDiffGenB2 (α β : ℝ) (n : ℕ) : ℝ :=
   (Real.sqrt (n ! : ℝ) / 2) *
     Real.sqrt ((2 * (n : ℝ) + α + β + 1) * Real.Gamma ((n : ℝ) + β + 1) /
       (Real.Gamma ((n : ℝ) + α + 1) * Real.Gamma ((n : ℝ) + α + β + 1)))
 
 /-- Rank-2 skew-symmetric semi-separable generator of `jacobiDiffMatrix α β`. -/
+@[nolint defsWithUnderscore]
 def jacobiDiffGen (α β : ℝ) : SemiSeparableGen ℕ ℝ 2 :=
   SemiSeparableGen.skewSymm
     ![jacobiDiffGenA1 α β, jacobiDiffGenA2 α β]
@@ -646,6 +658,20 @@ theorem summable_jacobiDiffGenB1_mul_B2_iff {α β : ℝ} (hα : 0 < α) (hβ : 
     summable_half_mul_nat_rpow_iff]
   constructor <;> intro h <;> linarith
 
+/-- For `0 < α` and `0 < β`, partial sums of `(𝐛_n^{[1]})²` converge conditionally if and only
+if `1 < β`. -/
+theorem partialSumConverges_jacobiDiffGenB1_sq_iff {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
+    PartialSumConverges (fun n : ℕ ↦ (jacobiDiffGenB1 α β n) ^ 2) ↔ 1 < β := by
+  rw [partialSumConverges_iff_summable_of_nonneg (fun n ↦ sq_nonneg _),
+    summable_jacobiDiffGenB1_sq_iff hα hβ]
+
+/-- For `0 < α` and `0 < β`, partial sums of `(𝐛_n^{[2]})²` converge conditionally if and only
+if `1 < α`. -/
+theorem partialSumConverges_jacobiDiffGenB2_sq_iff {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
+    PartialSumConverges (fun n : ℕ ↦ (jacobiDiffGenB2 α β n) ^ 2) ↔ 1 < α := by
+  rw [partialSumConverges_iff_summable_of_nonneg (fun n ↦ sq_nonneg _),
+    summable_jacobiDiffGenB2_sq_iff hα hβ]
+
 /-- At the Legendre parameters `(α, β) = (1, 1)`, the series `∑' n, (𝐛_n^{[1]})²` diverges. -/
 theorem not_summable_jacobiDiffGenB1_sq_one :
     ¬ Summable (fun n : ℕ ↦ (jacobiDiffGenB1 1 1 n) ^ 2) := by
@@ -668,6 +694,19 @@ private lemma jacobiDiffGen_pair_summable {α β : ℝ} (hα : 1 < α) (hβ : 1 
   · simpa [jacobiDiffGen] using h12
   · simpa [jacobiDiffGen, mul_comm] using h12
   · simpa [jacobiDiffGen, sq] using h22
+
+private lemma jacobiDiffGen_pair_converges {α β : ℝ} (hα : 1 < α) (hβ : 1 < β) (k ℓ : Fin 2) :
+    PartialSumConverges fun n : ℕ ↦
+      (jacobiDiffGen α β).upperCol k n * (jacobiDiffGen α β).lowerRow ℓ n :=
+  partialSumConverges_of_summable (jacobiDiffGen_pair_summable hα hβ k ℓ)
+
+/-- Entrywise conditional partial-sum convergence of the infinite-dimensional matrix square `𝒟²`
+of `jacobiDiffMatrix α β` whenever `1 < α` and `1 < β`. -/
+theorem infMatrixMulConverges_jacobiDiffMatrix {α β : ℝ} (hα : 1 < α) (hβ : 1 < β) :
+    InfMatrixMulConverges (jacobiDiffMatrix α β) (jacobiDiffMatrix α β) := by
+  rw [← toMatrix_jacobiDiffGen (by linarith) (by linarith)]
+  exact (jacobiDiffGen α β).infMatrixMulConverges_of_semiSeparableGen
+    (jacobiDiffGen_pair_converges hα hβ)
 
 /-- Entrywise summability of the infinite-dimensional matrix square `𝒟²` of `jacobiDiffMatrix α β`
 whenever `1 < α` and `1 < β`. -/
@@ -778,12 +817,9 @@ private lemma jacobiDiffGenB2_odd_pos {α β : ℝ} (hα : 0 < α) (hβ : 0 < β
       (mul_pos (Real.Gamma_pos_of_pos (by linarith)) (Real.Gamma_pos_of_pos (by linarith))))
   positivity
 
-/-- Sharp necessary and sufficient threshold for entrywise summability of the infinite-dimensional
-matrix square `𝒟²` of `jacobiDiffMatrix α β` (`0 < α`, `0 < β`): `InfMatrixMulSummable 𝒟 𝒟` holds
-if and only if `1 < α ∧ 1 < β`. -/
-theorem infMatrixMulSummable_jacobiDiffMatrix_iff {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
-    InfMatrixMulSummable (jacobiDiffMatrix α β) (jacobiDiffMatrix α β) ↔ 1 < α ∧ 1 < β := by
-  refine ⟨fun h ↦ ?_, fun ⟨hα1, hβ1⟩ ↦ infMatrixMulSummable_jacobiDiffMatrix hα1 hβ1⟩
+private lemma gt_one_of_summable_zero_zero {α β : ℝ} (hα : 0 < α) (hβ : 0 < β)
+    (h00 : Summable fun k : ℕ ↦ jacobiDiffMatrix α β 0 k * jacobiDiffMatrix α β k 0) :
+    1 < α ∧ 1 < β := by
   have hsq : Summable fun k : ℕ ↦ (jacobiDiffMatrix α β 0 k) ^ 2 := by
     have hcongr : (fun k : ℕ ↦ -(jacobiDiffMatrix α β 0 k * jacobiDiffMatrix α β k 0)) =
         fun k : ℕ ↦ (jacobiDiffMatrix α β 0 k) ^ 2 := by
@@ -793,7 +829,7 @@ theorem infMatrixMulSummable_jacobiDiffMatrix_iff {α β : ℝ} (hα : 0 < α) (
       rw [hk0]
       ring
     rw [← hcongr]
-    exact ((infMatrixMulSummable_iff.mp h) 0 0).neg
+    exact h00.neg
   have hodd : Summable fun j : ℕ ↦ (jacobiDiffMatrix α β 0 (2 * j + 1)) ^ 2 :=
     hsq.comp_injective fun _ _ hab ↦ by omega
   have h0_odd : ∀ j : ℕ, jacobiDiffMatrix α β 0 (2 * j + 1) =
@@ -838,6 +874,38 @@ theorem infMatrixMulSummable_jacobiDiffMatrix_iff {α β : ℝ} (hα : 0 < α) (
     (jacobiDiffGenB2_sq_isEquivalent hα hβ) hb2_odd
   exact ⟨by linarith, by linarith⟩
 
+/-- Sharp necessary and sufficient threshold for entrywise conditional partial-sum convergence of
+the infinite-dimensional matrix square `𝒟²` of `jacobiDiffMatrix α β` (`0 < α`, `0 < β`):
+`InfMatrixMulConverges 𝒟 𝒟` holds if and only if `1 < α ∧ 1 < β`. -/
+theorem infMatrixMulConverges_jacobiDiffMatrix_iff {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
+    InfMatrixMulConverges (jacobiDiffMatrix α β) (jacobiDiffMatrix α β) ↔ 1 < α ∧ 1 < β := by
+  refine ⟨fun h ↦ ?_, fun ⟨hα1, hβ1⟩ ↦ infMatrixMulConverges_jacobiDiffMatrix hα1 hβ1⟩
+  have h00_conv : PartialSumConverges fun k : ℕ ↦
+      jacobiDiffMatrix α β 0 k * jacobiDiffMatrix α β k 0 :=
+    (infMatrixMulConverges_iff.mp h) 0 0
+  have h00_nonpos : ∀ k : ℕ, jacobiDiffMatrix α β 0 k * jacobiDiffMatrix α β k 0 ≤ 0 := fun k ↦ by
+    have hsym := jacobiDiffMatrix_symm hα hβ k 0
+    have hk0 : jacobiDiffMatrix α β k 0 = -jacobiDiffMatrix α β 0 k := by linarith
+    rw [hk0]
+    nlinarith [sq_nonneg (jacobiDiffMatrix α β 0 k)]
+  exact gt_one_of_summable_zero_zero hα hβ
+    ((partialSumConverges_iff_summable_of_nonpos h00_nonpos).mp h00_conv)
+
+/-- Sharp necessary and sufficient threshold for entrywise summability of the infinite-dimensional
+matrix square `𝒟²` of `jacobiDiffMatrix α β` (`0 < α`, `0 < β`): `InfMatrixMulSummable 𝒟 𝒟` holds
+if and only if `1 < α ∧ 1 < β`. -/
+theorem infMatrixMulSummable_jacobiDiffMatrix_iff {α β : ℝ} (hα : 0 < α) (hβ : 0 < β) :
+    InfMatrixMulSummable (jacobiDiffMatrix α β) (jacobiDiffMatrix α β) ↔ 1 < α ∧ 1 < β :=
+  ⟨fun h ↦ gt_one_of_summable_zero_zero hα hβ ((infMatrixMulSummable_iff.mp h) 0 0),
+    fun ⟨hα1, hβ1⟩ ↦ infMatrixMulSummable_jacobiDiffMatrix hα1 hβ1⟩
+
+/-- At the Legendre parameters `(α, β) = (1, 1)`, the infinite-dimensional matrix square `𝒟²` does
+not converge entrywise in the sense of partial sums. -/
+theorem not_infMatrixMulConverges_jacobiDiffMatrix_one :
+    ¬ InfMatrixMulConverges (jacobiDiffMatrix 1 1) (jacobiDiffMatrix 1 1) := by
+  rw [infMatrixMulConverges_jacobiDiffMatrix_iff zero_lt_one zero_lt_one]
+  norm_num
+
 /-- At the Legendre parameters `(α, β) = (1, 1)`, the infinite-dimensional matrix square `𝒟²` is
 not entrywise summable. -/
 theorem not_infMatrixMulSummable_jacobiDiffMatrix_one :
@@ -847,6 +915,7 @@ theorem not_infMatrixMulSummable_jacobiDiffMatrix_one :
 
 /-- Explicit rank-4 semi-separable generator for the infinite-dimensional matrix square `𝒟²` of
 `jacobiDiffMatrix α β`. -/
+@[nolint defsWithUnderscore]
 def jacobiDiffMatrixSqGen (α β : ℝ) : SemiSeparableGen ℕ ℝ 4 :=
   (jacobiDiffGen α β).mulNat (jacobiDiffGen α β)
 
@@ -856,7 +925,7 @@ theorem toMatrix_jacobiDiffMatrixSqGen {α β : ℝ} (hα : 1 < α) (hβ : 1 < �
     (jacobiDiffMatrixSqGen α β).toMatrix =
       infMatrixMul (jacobiDiffMatrix α β) (jacobiDiffMatrix α β) := by
   rw [← toMatrix_jacobiDiffGen (by linarith) (by linarith)]
-  exact (jacobiDiffGen α β).toMatrix_mulNat (jacobiDiffGen_pair_summable hα hβ)
+  exact (jacobiDiffGen α β).toMatrix_mulNat (jacobiDiffGen_pair_converges hα hβ)
 
 /-- For all `1 < α` and `1 < β`, the infinite-dimensional matrix square `𝒟²` is semi-separable of
 submatrix rank at most `4`. -/
@@ -879,22 +948,32 @@ theorem infMatrixMul_jacobiDiffMatrix_eq_neg_inner {α β : ℝ} (hα : 1 < α) 
     (m n : ℕ) :
     infMatrixMul (jacobiDiffMatrix α β) (jacobiDiffMatrix α β) m n =
       -inner ℝ (jacobiWFunctionDerivLp hα hβ m) (jacobiWFunctionDerivLp hα hβ n) := by
-  rw [infMatrixMul_apply, tsum_jacobiDiffMatrix_mul_eq_neg_inner hα hβ m n]
+  have hsum : Summable fun k : ℕ ↦ jacobiDiffMatrix α β m k * jacobiDiffMatrix α β k n := by
+    have hcongr : (fun k : ℕ ↦ jacobiDiffMatrix α β m k * jacobiDiffMatrix α β k n) =
+        fun k : ℕ ↦ -(jacobiDiffMatrix α β m k * jacobiDiffMatrix α β n k) := by
+      ext k
+      have hsym := jacobiDiffMatrix_symm (by linarith : 0 < α) (by linarith : 0 < β) k n
+      have hkn : jacobiDiffMatrix α β k n = -jacobiDiffMatrix α β n k := by linarith
+      rw [hkn, mul_neg]
+    rw [hcongr]
+    exact (summable_jacobiDiffMatrix_mul_row hα hβ m n).neg
+  rw [infMatrixMul_apply_of_summable hsum, tsum_jacobiDiffMatrix_mul_eq_neg_inner hα hβ m n]
 
-/-- For all `1 < α`, `1 < β`, and `N : ℕ`, the negated `N × N` leading principal submatrix of
-the infinite-dimensional matrix square `𝒟²` is positive semidefinite (i.e., every finite leading
+/-- For all `1 < α`, `1 < β`, and any finite index family `idx : ι → ℕ`, the negated finite
+principal submatrix `-((𝒟²).submatrix idx idx)` is positive semidefinite (i.e., every finite
 principal submatrix of `𝒟²` is negative semidefinite, being the negated Gram matrix of
-`φ_0', ..., φ_{N-1}'` in `L²(-1, 1)`). -/
-theorem posSemidef_neg_infMatrixMul_jacobiDiffMatrix_trunc {α β : ℝ} (hα : 1 < α) (hβ : 1 < β)
-    (N : ℕ) :
+`φ_{idx i}'` in `L²(-1, 1)`). -/
+theorem posSemidef_neg_infMatrixMul_jacobiDiffMatrix_submatrix {α β : ℝ}
+    (hα : 1 < α) (hβ : 1 < β) {ι : Type*} [Finite ι] (idx : ι → ℕ) :
     (-((infMatrixMul (jacobiDiffMatrix α β) (jacobiDiffMatrix α β)).submatrix
-      (Fin.val : Fin N → ℕ) (Fin.val : Fin N → ℕ))).PosSemidef := by
-  let M : Matrix (Fin N) (Fin N) ℝ :=
-    -((infMatrixMul (jacobiDiffMatrix α β) (jacobiDiffMatrix α β)).submatrix
-      (Fin.val : Fin N → ℕ) (Fin.val : Fin N → ℕ))
-  let g : Fin N → MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Ioo (-1 : ℝ) 1)) :=
-    fun i ↦ jacobiWFunctionDerivLp hα hβ i.val
-  have hM : ∀ i j : Fin N, M i j = inner ℝ (g i) (g j) := fun i j ↦ by
+      idx idx)).PosSemidef := by
+  classical
+  let : Fintype ι := Fintype.ofFinite ι
+  let M : Matrix ι ι ℝ :=
+    -((infMatrixMul (jacobiDiffMatrix α β) (jacobiDiffMatrix α β)).submatrix idx idx)
+  let g : ι → MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict (Set.Ioo (-1 : ℝ) 1)) :=
+    fun i ↦ jacobiWFunctionDerivLp hα hβ (idx i)
+  have hM : ∀ i j : ι, M i j = inner ℝ (g i) (g j) := fun i j ↦ by
     simp only [M, g, Matrix.neg_apply, submatrix_apply,
       infMatrixMul_jacobiDiffMatrix_eq_neg_inner hα hβ, neg_neg]
   rw [Matrix.posSemidef_iff_dotProduct_mulVec]
@@ -903,7 +982,7 @@ theorem posSemidef_neg_infMatrixMul_jacobiDiffMatrix_trunc {α β : ℝ} (hα : 
     simp only [Matrix.conjTranspose_apply, star_trivial]
     exact (hM j i).trans ((real_inner_comm (g i) (g j)).trans (hM i j).symm)
   · have hquad : star x ⬝ᵥ M.mulVec x =
-        inner ℝ (∑ i : Fin N, x i • g i) (∑ j : Fin N, x j • g j) := by
+        inner ℝ (∑ i : ι, x i • g i) (∑ j : ι, x j • g j) := by
       simp only [dotProduct, Matrix.mulVec, star_trivial, hM, sum_inner, inner_sum,
         real_inner_smul_left, real_inner_smul_right, Finset.mul_sum]
       refine Finset.sum_congr rfl fun i _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
@@ -912,7 +991,18 @@ theorem posSemidef_neg_infMatrixMul_jacobiDiffMatrix_trunc {α β : ℝ} (hα : 
     rw [hquad]
     exact real_inner_self_nonneg
 
+/-- For all `1 < α`, `1 < β`, and `N : ℕ`, the negated `N × N` leading principal submatrix of
+the infinite-dimensional matrix square `𝒟²` is positive semidefinite (i.e., every finite leading
+principal submatrix of `𝒟²` is negative semidefinite, being the negated Gram matrix of
+`φ_0', ..., φ_{N-1}'` in `L²(-1, 1)`). -/
+theorem posSemidef_neg_infMatrixMul_jacobiDiffMatrix_trunc {α β : ℝ} (hα : 1 < α) (hβ : 1 < β)
+    (N : ℕ) :
+    (-((infMatrixMul (jacobiDiffMatrix α β) (jacobiDiffMatrix α β)).submatrix
+      (Fin.val : Fin N → ℕ) (Fin.val : Fin N → ℕ))).PosSemidef :=
+  posSemidef_neg_infMatrixMul_jacobiDiffMatrix_submatrix hα hβ Fin.val
+
 /-- The `N × N` leading principal truncation `𝒟_N` of `jacobiDiffMatrix α β`. -/
+@[nolint defsWithUnderscore]
 def jacobiDiffMatrixTrunc (α β : ℝ) (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   (jacobiDiffMatrix α β).submatrix Fin.val Fin.val
 

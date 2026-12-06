@@ -51,22 +51,18 @@ autonomous robot swarms in Euclidean space $\mathbb{R}^d$, proved under standard
 ## Source correspondence
 
 In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
-- `\label{Sec:Problem}`, `\label{Equ:FTOCP}`:
+- Section III (`MultiAgentMPC_vf.tex:242-328`) and Eq. (26i)–(26j) (`MultiAgentMPC_vf.tex:646-659`):
   `cmcStateVec`, `cmcPos`, `cmcVel`, `doubleIntegratorVelProj`, `cmcPosLinearForm`,
   `dotProduct_sumElim_zero_eq_inner_cmcPos`, `norm_toLp_doubleIntegratorVelProj_mulVec`.
-- `\label{Equ:DTSystem}`, `\label{Equ:NominalStatePredictions}`:
+- Eq. (1) (`MultiAgentMPC_vf.tex:245-247`) and Eq. (18) (`MultiAgentMPC_vf.tex:456-458`):
   `doubleIntegratorA`, `doubleIntegratorB`, `doubleIntegratorA_pow`, `doubleIntegrator_step`,
   `doubleIntegratorRollout`, `doubleIntegratorRollout_eq_pow_add_sum`.
-- `\label{The:AgentDim}`, `\label{The:Swarm}`:
+- Assumption 2 (`MultiAgentMPC_vf.tex:302-304`) and Assumption 3 (`MultiAgentMPC_vf.tex:319-321`):
   `IsCollisionFreePair`, `disjoint_ball_iff_isCollisionFreePair`, `IsSwarmCollisionFree`,
   `pairwise_disjoint_ball_iff_isSwarmCollisionFree`.
-
-## Formalization Notes
-
-None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_20391
 
@@ -78,43 +74,46 @@ section StateVector
 
 /-- Block state vector $\mathbf{s} = [\mathbf{p}^\top, \mathbf{v}^\top]^\top \in \mathbb{R}^{2d}$
 stacking position $\mathbf{p}$ and velocity $\mathbf{v}$ in `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 def cmcStateVec {d : ℕ} (p v : EuclideanSpace ℝ (Fin d)) : Fin d ⊕ Fin d → ℝ :=
   Sum.elim p v
 
 theorem cmcStateVec_def {d : ℕ} (p v : EuclideanSpace ℝ (Fin d)) :
-    cmcStateVec p v = Sum.elim p v := rfl
+    cmcStateVec p v = Sum.elim p v := by rfl
 
 @[simp, grind =]
 lemma cmcStateVec_inl {d : ℕ} (p v : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
-    cmcStateVec p v (Sum.inl i) = p i := rfl
+    cmcStateVec p v (Sum.inl i) = p i := by rfl
 
 @[simp, grind =]
 lemma cmcStateVec_inr {d : ℕ} (p v : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
-    cmcStateVec p v (Sum.inr i) = v i := rfl
+    cmcStateVec p v (Sum.inr i) = v i := by rfl
 
 /-- Position component $\mathbf{p} \in \mathbb{R}^d$ extracted from a block state vector
 $\mathbf{s} \in \mathbb{R}^{2d}$. -/
+@[nolint defsWithUnderscore]
 def cmcPos {d : ℕ} (s : Fin d ⊕ Fin d → ℝ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (s ∘ Sum.inl)
 
 theorem cmcPos_def {d : ℕ} (s : Fin d ⊕ Fin d → ℝ) :
-    cmcPos s = WithLp.toLp 2 (s ∘ Sum.inl) := rfl
+    cmcPos s = WithLp.toLp 2 (s ∘ Sum.inl) := by rfl
 
 @[simp, grind =]
 lemma cmcPos_apply {d : ℕ} (s : Fin d ⊕ Fin d → ℝ) (i : Fin d) :
-    cmcPos s i = s (Sum.inl i) := rfl
+    cmcPos s i = s (Sum.inl i) := by rfl
 
 /-- Velocity component $\mathbf{v} \in \mathbb{R}^d$ extracted from a block state vector
 $\mathbf{s} \in \mathbb{R}^{2d}$. -/
+@[nolint defsWithUnderscore]
 def cmcVel {d : ℕ} (s : Fin d ⊕ Fin d → ℝ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (s ∘ Sum.inr)
 
 theorem cmcVel_def {d : ℕ} (s : Fin d ⊕ Fin d → ℝ) :
-    cmcVel s = WithLp.toLp 2 (s ∘ Sum.inr) := rfl
+    cmcVel s = WithLp.toLp 2 (s ∘ Sum.inr) := by rfl
 
 @[simp, grind =]
 lemma cmcVel_apply {d : ℕ} (s : Fin d ⊕ Fin d → ℝ) (i : Fin d) :
-    cmcVel s i = s (Sum.inr i) := rfl
+    cmcVel s i = s (Sum.inr i) := by rfl
 
 @[simp, grind =]
 lemma cmcPos_cmcStateVec {d : ℕ} (p v : EuclideanSpace ℝ (Fin d)) :
@@ -188,11 +187,12 @@ theorem continuous_cmcVel {d : ℕ} :
 
 /-- Block matrix $\mathrm{diag}(0_d, I_d) \in \mathbb{R}^{2d \times 2d}$ projecting a block state
 onto its velocity subvector. -/
+@[nolint defsWithUnderscore]
 def doubleIntegratorVelProj (d : ℕ) : Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℝ :=
   Matrix.fromBlocks 0 0 0 1
 
 theorem doubleIntegratorVelProj_def (d : ℕ) :
-    doubleIntegratorVelProj d = Matrix.fromBlocks 0 0 0 1 := rfl
+    doubleIntegratorVelProj d = Matrix.fromBlocks 0 0 0 1 := by rfl
 
 /-- Multiplying `doubleIntegratorVelProj` by a block state zeros out position and retains
 velocity. -/
@@ -219,12 +219,13 @@ theorem norm_toLp_doubleIntegratorVelProj_mulVec {d : ℕ} (s : Fin d ⊕ Fin d 
 
 /-- Linear functional $\mathbf{s} \mapsto \langle \mathbf{g}, \mathbf{p} \rangle$ extracting the
 inner product of $\mathbf{g} \in \mathbb{R}^d$ with the position block of $\mathbf{s}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cmcPosLinearForm {d : ℕ} (g : EuclideanSpace ℝ (Fin d))
     (s : Fin d ⊕ Fin d → ℝ) : ℝ :=
   inner ℝ g (cmcPos s)
 
 theorem cmcPosLinearForm_def {d : ℕ} (g : EuclideanSpace ℝ (Fin d)) (s : Fin d ⊕ Fin d → ℝ) :
-    cmcPosLinearForm g s = inner ℝ g (cmcPos s) := rfl
+    cmcPosLinearForm g s = inner ℝ g (cmcPos s) := by rfl
 
 @[simp, grind =]
 lemma cmcPosLinearForm_cmcStateVec {d : ℕ} (g p v : EuclideanSpace ℝ (Fin d)) :
@@ -248,16 +249,18 @@ section DoubleIntegrator
 /-- Discrete-time double-integrator state-transition matrix
 $\mathbf{A}(\Delta t) = \begin{bmatrix} I_d & \Delta t\, I_d \\ 0_d & I_d \end{bmatrix} \in
 \mathbb{R}^{2d \times 2d}$. -/
+@[nolint defsWithUnderscore]
 def doubleIntegratorA (d : ℕ) (dt : ℝ) : Matrix (Fin d ⊕ Fin d) (Fin d ⊕ Fin d) ℝ :=
   Matrix.fromBlocks 1 (dt • (1 : Matrix (Fin d) (Fin d) ℝ)) 0 1
 
 theorem doubleIntegratorA_def (d : ℕ) (dt : ℝ) :
     doubleIntegratorA d dt =
-      Matrix.fromBlocks 1 (dt • (1 : Matrix (Fin d) (Fin d) ℝ)) 0 1 := rfl
+      Matrix.fromBlocks 1 (dt • (1 : Matrix (Fin d) (Fin d) ℝ)) 0 1 := by rfl
 
 /-- Discrete-time double-integrator input matrix
 $\mathbf{B}(\Delta t) = \begin{bmatrix} \frac{(\Delta t)^2}{2} I_d \\ \Delta t\, I_d \end{bmatrix}
 \in \mathbb{R}^{2d \times d}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def doubleIntegratorB (d : ℕ) (dt : ℝ) : Matrix (Fin d ⊕ Fin d) (Fin d) ℝ :=
   Matrix.fromRows ((dt ^ 2 / 2 : ℝ) • (1 : Matrix (Fin d) (Fin d) ℝ))
     (dt • (1 : Matrix (Fin d) (Fin d) ℝ))
@@ -265,7 +268,7 @@ noncomputable def doubleIntegratorB (d : ℕ) (dt : ℝ) : Matrix (Fin d ⊕ Fin
 theorem doubleIntegratorB_def (d : ℕ) (dt : ℝ) :
     doubleIntegratorB d dt =
       Matrix.fromRows ((dt ^ 2 / 2 : ℝ) • (1 : Matrix (Fin d) (Fin d) ℝ))
-        (dt • (1 : Matrix (Fin d) (Fin d) ℝ)) := rfl
+        (dt • (1 : Matrix (Fin d) (Fin d) ℝ)) := by rfl
 
 /-- Closed-form matrix power $\mathbf{A}(\Delta t)^i =
 \begin{bmatrix} I_d & (i\,\Delta t) I_d \\ 0_d & I_d \end{bmatrix}$ for all $i \in \mathbb{N}$. -/
@@ -294,6 +297,7 @@ theorem doubleIntegrator_step {d : ℕ} (dt : ℝ) (p v a : EuclideanSpace ℝ (
 
 /-- Discrete-time double-integrator state rollout from initial state `s₀` under acceleration
 sequence `a : ℕ → EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def doubleIntegratorRollout {d : ℕ} (dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ)
     (a : ℕ → EuclideanSpace ℝ (Fin d)) : ℕ → Fin d ⊕ Fin d → ℝ :=
   Matrix.controlTrajectory (doubleIntegratorA d dt) (doubleIntegratorB d dt) s₀
@@ -303,29 +307,29 @@ theorem doubleIntegratorRollout_def {d : ℕ} (dt : ℝ) (s₀ : Fin d ⊕ Fin d
     (a : ℕ → EuclideanSpace ℝ (Fin d)) :
     doubleIntegratorRollout dt s₀ a =
       Matrix.controlTrajectory (doubleIntegratorA d dt) (doubleIntegratorB d dt) s₀
-        (fun k ↦ (a k : Fin d → ℝ)) := rfl
+        (fun k ↦ (a k : Fin d → ℝ)) := by rfl
 
 @[simp, grind =]
 lemma doubleIntegratorRollout_zero {d : ℕ} (dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ)
     (a : ℕ → EuclideanSpace ℝ (Fin d)) :
-    doubleIntegratorRollout dt s₀ a 0 = s₀ := rfl
+    doubleIntegratorRollout dt s₀ a 0 = s₀ := by rfl
 
 @[grind =]
 lemma doubleIntegratorRollout_succ {d : ℕ} (dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ)
     (a : ℕ → EuclideanSpace ℝ (Fin d)) (k : ℕ) :
     doubleIntegratorRollout dt s₀ a (k + 1) =
       doubleIntegratorA d dt *ᵥ doubleIntegratorRollout dt s₀ a k +
-        doubleIntegratorB d dt *ᵥ (a k : Fin d → ℝ) := rfl
+        doubleIntegratorB d dt *ᵥ (a k : Fin d → ℝ) := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma cmcPos_doubleIntegratorRollout_zero {d : ℕ} (dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ)
     (a : ℕ → EuclideanSpace ℝ (Fin d)) :
-    cmcPos (doubleIntegratorRollout dt s₀ a 0) = cmcPos s₀ := rfl
+    cmcPos (doubleIntegratorRollout dt s₀ a 0) = cmcPos s₀ := by rfl
 
-@[simp, grind =]
+@[grind =]
 lemma cmcVel_doubleIntegratorRollout_zero {d : ℕ} (dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ)
     (a : ℕ → EuclideanSpace ℝ (Fin d)) :
-    cmcVel (doubleIntegratorRollout dt s₀ a 0) = cmcVel s₀ := rfl
+    cmcVel (doubleIntegratorRollout dt s₀ a 0) = cmcVel s₀ := by rfl
 
 @[simp, grind =]
 lemma cmcPos_doubleIntegratorRollout_succ {d : ℕ} (dt : ℝ) (s₀ : Fin d ⊕ Fin d → ℝ)
@@ -379,11 +383,12 @@ section CollisionFree
 
 /-- Pairwise collision-free predicate for spherical agents of radius `ρ` at positions `p₁` and
 `p₂` in `EuclideanSpace ℝ (Fin d)`: their center distance is at least `2 * ρ`. -/
+@[nolint defsWithUnderscore]
 def IsCollisionFreePair {d : ℕ} (ρ : ℝ) (p₁ p₂ : EuclideanSpace ℝ (Fin d)) : Prop :=
   2 * ρ ≤ dist p₁ p₂
 
 theorem isCollisionFreePair_def {d : ℕ} (ρ : ℝ) (p₁ p₂ : EuclideanSpace ℝ (Fin d)) :
-    IsCollisionFreePair ρ p₁ p₂ = (2 * ρ ≤ dist p₁ p₂) := rfl
+    IsCollisionFreePair ρ p₁ p₂ = (2 * ρ ≤ dist p₁ p₂) := by rfl
 
 @[simp, grind =]
 lemma isCollisionFreePair_iff {d : ℕ} {ρ : ℝ} {p₁ p₂ : EuclideanSpace ℝ (Fin d)} :
@@ -433,12 +438,13 @@ theorem disjoint_ball_iff_isCollisionFreePair {d : ℕ} {ρ : ℝ} (hρ : 0 < ρ
 
 /-- Swarm-wide collision-free configuration predicate: every pair of distinct agents `m ≠ j`
 satisfies `IsCollisionFreePair ρ (p m) (p j)`. -/
+@[nolint defsWithUnderscore]
 def IsSwarmCollisionFree {M : Type*} {d : ℕ} (ρ : ℝ) (p : M → EuclideanSpace ℝ (Fin d)) : Prop :=
   Pairwise fun m j ↦ IsCollisionFreePair ρ (p m) (p j)
 
 theorem isSwarmCollisionFree_def {M : Type*} {d : ℕ} (ρ : ℝ)
     (p : M → EuclideanSpace ℝ (Fin d)) :
-    IsSwarmCollisionFree ρ p = Pairwise (fun m j ↦ IsCollisionFreePair ρ (p m) (p j)) := rfl
+    IsSwarmCollisionFree ρ p = Pairwise (fun m j ↦ IsCollisionFreePair ρ (p m) (p j)) := by rfl
 
 @[simp, grind =]
 lemma isSwarmCollisionFree_iff {M : Type*} {d : ℕ} {ρ : ℝ}

@@ -14,10 +14,10 @@ public import Papers.arxiv_2502_04698.QXConditionNumbers
 /-!
 # Computable Condition Number Bounds, Source Discrepancies, and Example 4.3
 
-This module proves the computable matrix upper bounds of Corollary 3.3 (`(3.4)`–`(3.7)`) for the
+This module proves the computable matrix upper bounds of Corollary 3.2 (`(3.4)`–`(3.7)`) for the
 structured mixed and componentwise condition numbers defined in
-`Papers.arxiv_2502_04698.QXConditionNumbers`, provides formal counterexamples for the three
-printed typographical errors in Section 3, and formalizes the ill-conditioned parametric `(5, 4)`
+`Papers.arxiv_2502_04698.QXConditionNumbers`, provides formal counterexamples for the four
+Section 3 source discrepancies, and formalizes the ill-conditioned parametric `(5, 4)`
 centrosymmetric matrix family from Section 4, Example 4.3 (`Table 5`).
 
 All proofs are checked under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -27,9 +27,10 @@ All proofs are checked under standard Lean axioms (`propext`, `Classical.choice`
 - `qxPerturbMajorant`, `qxMixedCondXUpper`, `qxCompCondXUpper`, `qxMixedCondQUpper`,
   `qxCompCondQUpper`, `entryAbs_qxGX_mulVec_le`, `entryAbs_qxGQ_mulVec_le`,
   `qxMixedCondX_le_upper`, `qxCompCondX_le_upper`, `qxMixedCondQ_le_upper`,
-  `qxCompCondQ_le_upper`: Corollary 3.3 computable matrix upper bounds (`(3.4)`–`(3.7)`).
-- `erratum_thm32_mQ_vecQ_counterexample`, `erratum_cor33_cX_product_counterexample`,
-  `erratum_cor33_rect_dim_counterexample`: counterexamples to the three printed Section 3 typos.
+  `qxCompCondQ_le_upper`: Corollary 3.2 computable matrix upper bounds (`(3.4)`–`(3.7)`).
+- `erratum_thm32_mQ_vecQ_counterexample`, `erratum_thm31_unprojected_counterexample`,
+  `erratum_cor33_cX_product_counterexample`, `erratum_cor33_rect_dim_counterexample`:
+  counterexamples to the Section 3 source discrepancies.
 - `ex43Matrix`, `ex43FactorQ`, `ex43FactorX`, `isQXFactorization_ex43Matrix`,
   `kappa2_ex43Matrix`, `tendsto_kappa2_ex43Matrix`, `qxMixedCondX_ex43Matrix_le`: Section 4,
   Example 4.3 parametric `(5, 4)` family with `κ_2(A) = 10^(2e) → ∞` and uniformly bounded `m_X`.
@@ -37,7 +38,7 @@ All proofs are checked under standard Lean axioms (`propext`, `Classical.choice`
 ## Source correspondence
 
 Corresponds to `arXiv:2502.04698v1` (`paper_2.tex`):
-- Section 3, Corollary 3.3 (`(3.4)`–`(3.7)`, lines 806–828): `qxPerturbMajorant`,
+- Section 3, Corollary 3.2 (`(3.4)`–`(3.7)`, lines 806–828): `qxPerturbMajorant`,
   `qxMixedCondXUpper`, `qxCompCondXUpper`, `qxMixedCondQUpper`, `qxCompCondQUpper`, and
   `*_le_upper`.
 - Section 4, Example 4.3 (Table 5, lines 970–1001): `ex43Matrix`, `ex43FactorQ`, `ex43FactorX`,
@@ -46,15 +47,20 @@ Corresponds to `arXiv:2502.04698v1` (`paper_2.tex`):
 ## Formalization Notes
 
 See `README.md#formalization-notes` for full details and counterexamples:
-1. In Theorem 3.2, Equation `(3.3)`, `m_Q` is printed with `vec(|Q|)` instead of `vec(|A|)`;
-   `erratum_thm32_mQ_vecQ_counterexample` exhibits a `3 × 3` `QX` factorization with
+1. In Theorem 3.1, Equations `(3.2)`–`(3.3)` omit the centrosymmetric subspace
+   projector `involutionProjMatrix (centroInvolution m n)` and the `0 < n` non-degeneracy guard;
+   `erratum_thm31_unprojected_counterexample` shows on `Fin 2 × Fin 2` (`Q = 1`,
+   `X = !![2, 1; 1, 2]`, `A = Q * X`) that omitting the projector strictly inflates `m_X`
+   (`5/3 > 1`), `c_X` (`7/3 > 1`), and `m_Q` (`4/3 > 0`).
+2. In Theorem 3.1, Equation `(3.3)`, `m_Q` is printed with `vec(|Q|)` instead of
+   `vec(|A|)`; `erratum_thm32_mQ_vecQ_counterexample` exhibits a `3 × 3` `QX` factorization with
    `X = 200 • 1, A = 200 • Q` where the printed expression is `< 1 / 5` while `1 / 4 ≤ m_Q`.
-2. In Corollary 3.3, Equation `(3.5)`, `c_X^{upp}(A)` omits the `+` between the two triple
-   products and divides by `‖X‖_max` instead of entrywise division by `|X|`;
+3. In Corollary 3.2, Equation `(3.5)`, `c_X^{upp}(A)` omits the `+` between the
+   two triple products and divides by `‖X‖_max` instead of entrywise division by `|X|`;
    `erratum_cor33_cX_product_counterexample` shows that for `A = Q = X = I_2` the printed formula
    gives `1 / 2` while `1 ≤ c_X`.
-3. In Corollary 3.3, Equations `(3.6)`–`(3.7)`, the leading term is printed as `|X⁻¹| |A|`
-   instead of `|A| |X⁻¹|`, which is undefined whenever `m ≠ n`;
+4. In Corollary 3.2, Equations `(3.6)`–`(3.7)`, the leading term is printed as
+   `|X⁻¹| |A|` instead of `|A| |X⁻¹|`, which is undefined whenever `m ≠ n`;
    `erratum_cor33_rect_dim_counterexample` records the dimension mismatch for `(m, n) = (4, 2)`.
 -/
 
@@ -67,12 +73,12 @@ namespace Papers.arxiv_2502_04698
 open Matrix
 open scoped Kronecker
 
-/-! ### 1. Corollary 3.3: Computable matrix upper bounds (`(3.4)`–`(3.7)`) -/
+/-! ### 1. Corollary 3.2: Computable matrix upper bounds (`(3.4)`–`(3.7)`) -/
 
 section Corollary33
 
 /-- Common symmetric double-cone perturbation majorant
-`upx (|X⁻¹ᵀ| |Aᵀ| |Q| + |Qᵀ| |A| |X⁻¹|)` appearing in Corollary 3.3 (`(3.4)`–`(3.7)`). -/
+`upx (|X⁻¹ᵀ| |Aᵀ| |Q| + |Qᵀ| |A| |X⁻¹|)` appearing in Corollary 3.2 (`(3.4)`–`(3.7)`). -/
 noncomputable def qxPerturbMajorant {m n : ℕ} (A Q : Matrix (Fin m) (Fin n) ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
   upx (X⁻¹ᵀ.entryAbs * Aᵀ.entryAbs * Q.entryAbs + Qᵀ.entryAbs * A.entryAbs * X⁻¹.entryAbs)
@@ -84,7 +90,7 @@ theorem qxPerturbMajorant_def {m n : ℕ} (A Q : Matrix (Fin m) (Fin n) ℝ)
       upx (X⁻¹ᵀ.entryAbs * Aᵀ.entryAbs * Q.entryAbs + Qᵀ.entryAbs * A.entryAbs * X⁻¹.entryAbs) := by
   rfl
 
-/-- Computable matrix upper bound `m_X^{upp}(A)` from Corollary 3.3, Equation `(3.4)`. -/
+/-- Computable matrix upper bound `m_X^{upp}(A)` from Corollary 3.2, Equation `(3.4)`. -/
 noncomputable def qxMixedCondXUpper {m n : ℕ} (A Q : Matrix (Fin m) (Fin n) ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   (qxPerturbMajorant A Q X * X.entryAbs).maxNorm / X.maxNorm
@@ -95,7 +101,7 @@ theorem qxMixedCondXUpper_def {m n : ℕ} (A Q : Matrix (Fin m) (Fin n) ℝ)
     qxMixedCondXUpper A Q X = (qxPerturbMajorant A Q X * X.entryAbs).maxNorm / X.maxNorm := by
   rfl
 
-/-- Repaired computable matrix upper bound `c_X^{upp}(A)` from Corollary 3.3, Equation `(3.5)`
+/-- Repaired computable matrix upper bound `c_X^{upp}(A)` from Corollary 3.2, Equation `(3.5)`
 (restoring the omitted `+` inside `upx` and entrywise division by `|X|`). -/
 noncomputable def qxCompCondXUpper {m n : ℕ} (A Q : Matrix (Fin m) (Fin n) ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
@@ -108,7 +114,7 @@ theorem qxCompCondXUpper_def {m n : ℕ} (A Q : Matrix (Fin m) (Fin n) ℝ)
       (matrixEntrywiseDiv (qxPerturbMajorant A Q X * X.entryAbs) X.entryAbs).maxNorm := by
   rfl
 
-/-- Repaired computable matrix upper bound `m_Q^{upp}(A)` from Corollary 3.3, Equation `(3.6)`
+/-- Repaired computable matrix upper bound `m_Q^{upp}(A)` from Corollary 3.2, Equation `(3.6)`
 (with `|A| |X⁻¹|` in place of the dimension-mismatched `|X⁻¹| |A|`). -/
 noncomputable def qxMixedCondQUpper {m n : ℕ} (A Q : Matrix (Fin m) (Fin n) ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
@@ -121,7 +127,7 @@ theorem qxMixedCondQUpper_def {m n : ℕ} (A Q : Matrix (Fin m) (Fin n) ℝ)
       (A.entryAbs * X⁻¹.entryAbs + Q.entryAbs * qxPerturbMajorant A Q X).maxNorm / Q.maxNorm := by
   rfl
 
-/-- Repaired computable matrix upper bound `c_Q^{upp}(A)` from Corollary 3.3, Equation `(3.7)`
+/-- Repaired computable matrix upper bound `c_Q^{upp}(A)` from Corollary 3.2, Equation `(3.7)`
 (with `|A| |X⁻¹|` in place of the dimension-mismatched `|X⁻¹| |A|`). -/
 noncomputable def qxCompCondQUpper {m n : ℕ} (A Q : Matrix (Fin m) (Fin n) ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
@@ -370,7 +376,7 @@ theorem entryAbs_qxGQ_mulVec_le {m n : ℕ} (A Q : Matrix (Fin m) (Fin n) ℝ)
         rw [hsum_eq, sum_entryAbs_smul_single, ← entryAbs_transpose A,
           qxPerturbMajorant_def, add_comm (X⁻¹ᵀ.entryAbs * _ * _)]
 
-/-- **Corollary 3.3, Equation `(3.4)`**: `m_X ≤ m_X^{upp}(A)`. -/
+/-- **Corollary 3.2, Equation `(3.4)`**: `m_X ≤ m_X^{upp}(A)`. -/
 theorem qxMixedCondX_le_upper {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) ℝ}
     {X : Matrix (Fin n) (Fin n) ℝ} (hQX : (IsQXFactorization A) Q X) :
     qxMixedCondX A ≤ qxMixedCondXUpper A Q X := by
@@ -389,7 +395,7 @@ theorem qxMixedCondX_le_upper {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fi
       ((le_abs_self _).trans (norm_le_pi_norm (xvec (qxPerturbMajorant A Q X * X.entryAbs)) ij))
   exact hnorm_le.trans (norm_xvec_le_maxNorm _)
 
-/-- **Corollary 3.3, repaired Equation `(3.5)`**: `c_X ≤ c_X^{upp}(A)`. -/
+/-- **Corollary 3.2, repaired Equation `(3.5)`**: `c_X ≤ c_X^{upp}(A)`. -/
 theorem qxCompCondX_le_upper {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) ℝ}
     {X : Matrix (Fin n) (Fin n) ℝ} (hQX : (IsQXFactorization A) Q X) :
     qxCompCondX A ≤ qxCompCondXUpper A Q X := by
@@ -415,7 +421,7 @@ theorem qxCompCondX_le_upper {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin
   exact norm_le_pi_norm (entrywiseDiv (qxPerturbMajorant A Q X * X.entryAbs).vec X.entryAbs.vec)
     ij.1
 
-/-- **Corollary 3.3, repaired Equation `(3.6)`**: `m_Q ≤ m_Q^{upp}(A)`. -/
+/-- **Corollary 3.2, repaired Equation `(3.6)`**: `m_Q ≤ m_Q^{upp}(A)`. -/
 theorem qxMixedCondQ_le_upper {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) ℝ}
     {X : Matrix (Fin n) (Fin n) ℝ} (hQX : (IsQXFactorization A) Q X) :
     qxMixedCondQ A ≤ qxMixedCondQUpper A Q X := by
@@ -437,7 +443,7 @@ theorem qxMixedCondQ_le_upper {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fi
     ((le_abs_self _).trans
       (norm_le_pi_norm (A.entryAbs * X⁻¹.entryAbs + Q.entryAbs * qxPerturbMajorant A Q X).vec q))
 
-/-- **Corollary 3.3, repaired Equation `(3.7)`**: `c_Q ≤ c_Q^{upp}(A)`. -/
+/-- **Corollary 3.2, repaired Equation `(3.7)`**: `c_Q ≤ c_Q^{upp}(A)`. -/
 theorem qxCompCondQ_le_upper {m n : ℕ} (hn : 0 < n) {A Q : Matrix (Fin m) (Fin n) ℝ}
     {X : Matrix (Fin n) (Fin n) ℝ} (hQX : (IsQXFactorization A) Q X) :
     qxCompCondQ A ≤ qxCompCondQUpper A Q X := by
@@ -795,6 +801,250 @@ theorem erratum_cor33_rect_dim_counterexample :
           |A 0 0| * |X⁻¹ 0 0| + |A 0 1| * |X⁻¹ 1 0| := by
   refine ⟨by simp, fun A X ↦ ?_⟩
   simp [Matrix.mul_apply, Fin.sum_univ_two, entryAbs_apply]
+
+/-- **Necessity of the centrosymmetric subspace projector in Theorem 3.1 (Equations
+`(3.2)`–`(3.3)`)**: on `Fin 2 × Fin 2` with `Q = 1`, `X = !![2, 1; 1, 2]`, and `A = Q * X`,
+omitting `involutionProjMatrix (centroInvolution 2 2)` yields strictly larger formulas than the
+true structured condition numbers: `m_X = 1 < 5 / 3`, `c_X = 1 < 7 / 3`, and `m_Q = 0 < 4 / 3`. -/
+theorem erratum_thm31_unprojected_counterexample :
+    let Q : Matrix (Fin 2) (Fin 2) ℝ := 1
+    let X : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![(2 : ℝ), 1], ![1, 2]]
+    let A : Matrix (Fin 2) (Fin 2) ℝ := Q * X
+    (IsQXFactorization A) Q X ∧
+      qxMixedCondX A = 1 ∧
+      1 < ‖(qxGX Q X).entryAbs *ᵥ A.entryAbs.vec‖ / X.maxNorm ∧
+      qxCompCondX A = 1 ∧
+      1 < ‖entrywiseDiv ((qxGX Q X).entryAbs *ᵥ A.entryAbs.vec) (xvec X.entryAbs)‖ ∧
+      qxMixedCondQ A = 0 ∧
+      0 < ‖(qxGQ Q X).entryAbs *ᵥ A.entryAbs.vec‖ / Q.maxNorm := by
+  intro Q X A
+  have hXC : IsCentrosymmetric X := by
+    rw [isCentrosymmetric_iff_apply]; intro i j
+    fin_cases i <;> fin_cases j <;> norm_num [X, Fin.rev]
+  have hXD : IsDoubleCone X :=
+    (isDoubleCone_def X).mpr fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp [coneDepth_def] at hij
+  have hXpos : HasPosConeDiag X :=
+    (hasPosConeDiag_def X).mpr
+      ⟨fun i hi ↦ by
+        fin_cases i
+        · norm_num [X, Fin.rev]
+        · simp [Fin.rev] at hi,
+       fun i hi ↦ by fin_cases i <;> simp [Fin.rev] at hi⟩
+  have hQX : (IsQXFactorization A) Q X :=
+    (isQXFactorization_def A Q X).mpr
+      ⟨isPerplecticCols_one, (isXMatrix_def X).mpr ⟨hXC, hXD⟩, hXpos, rfl⟩
+  have hXinv : X⁻¹ =
+      Matrix.of ![![(2 / 3 : ℝ), -(1 / 3)], ![-(1 / 3), 2 / 3]] := by
+    refine Matrix.inv_eq_right_inv ?_
+    ext i j; fin_cases i <;> fin_cases j <;> norm_num [X, Matrix.mul_apply, Fin.sum_univ_two]
+  have hX_max : X.maxNorm = 2 := by
+    rw [← norm_vec_eq_maxNorm]
+    refine le_antisymm ?_ ?_
+    · rw [pi_norm_le_iff_of_nonneg (by norm_num)]
+      rintro ⟨i, j⟩; rw [Real.norm_eq_abs]; fin_cases i <;> fin_cases j <;> norm_num [X]
+    · have h0 := norm_le_pi_norm X.vec (0, 0)
+      rw [Real.norm_eq_abs] at h0
+      norm_num [X] at h0; exact h0
+  have hQ_max : Q.maxNorm = 1 := by
+    rw [← norm_vec_eq_maxNorm]
+    refine le_antisymm ?_ ?_
+    · rw [pi_norm_le_iff_of_nonneg (by norm_num)]
+      rintro ⟨i, j⟩; rw [Real.norm_eq_abs]; fin_cases i <;> fin_cases j <;> simp [Q]
+    · have h0 := norm_le_pi_norm Q.vec (0, 0)
+      rw [Real.norm_eq_abs] at h0
+      dsimp only [Q]; rw [norm_vec_eq_maxNorm]; simpa [Q] using h0
+  have hinvProj_apply : ∀ (M : Matrix (DoubleConeIdx 2) (Fin 2 × Fin 2) ℝ) (r : DoubleConeIdx 2)
+      (c : Fin 2 × Fin 2),
+      (M * involutionProjMatrix (centroInvolution 2 2)) r c =
+        (M r c + M r (centroInvolution 2 2 c)) / 2 := by
+    intro M r c
+    rw [Matrix.mul_apply]
+    have hσ : ∀ k, (centroInvolution 2 2 k = c ↔ k = centroInvolution 2 2 c) := fun k ↦ by
+      refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+      · rw [← h]; simp [centroInvolution_apply, Fin.rev_rev]
+      · rw [h]; simp [centroInvolution_apply, Fin.rev_rev]
+    simp only [involutionProjMatrix_apply, hσ, mul_add, mul_ite, mul_one, mul_zero,
+      Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+    ring
+  have hGX_entry : ∀ (r : DoubleConeIdx 2) (c : Fin 2 × Fin 2),
+      qxGX Q X r c =
+        ((Matrix.single c.2 c.1 (1 : ℝ) * X⁻¹ +
+          X⁻¹ᵀ * (Matrix.single c.2 c.1 (1 : ℝ))ᵀ) * X) r.1.2 r.1.1 / 2 := by
+    intro r c
+    let E : Matrix (Fin 2) (Fin 2) ℝ := Matrix.single c.2 c.1 (1 : ℝ)
+    have hvec : (qxGX Q X *ᵥ E.vec) r = qxGX Q X r c := by
+      rw [mulVec, dotProduct, Finset.sum_eq_single c]
+      · change qxGX Q X r c * E c.2 c.1 = qxGX Q X r c; simp [E]
+      · intro q _ hqc
+        have hq : ¬ (c.2 = q.2 ∧ c.1 = q.1) := fun h ↦ hqc (Prod.ext h.2.symm h.1.symm)
+        change qxGX Q X r q * E q.2 q.1 = 0; simp [E, hq]
+      · intro hmem; exact absurd (Finset.mem_univ c) hmem
+    rw [← hvec, qxGX_mulVec_vec, xvec_apply]
+    have hupx : ∀ M : Matrix (Fin 2) (Fin 2) ℝ, upx M = (2 : ℝ)⁻¹ • M := by
+      intro M; ext i j
+      fin_cases i <;> fin_cases j <;> simp [upx_apply, coneDepth_def]
+    simp only [Q, transpose_one, Matrix.one_mul, Matrix.mul_one]
+    rw [hupx, Matrix.smul_mul]
+    change (2 : ℝ)⁻¹ * _ = _
+    ring
+  have hA_eq : A = X := by dsimp [A, Q]; rw [Matrix.one_mul]
+  have hmX : qxMixedCondX A = 1 := by
+    rw [qxMixedCondX_eq (by omega) hQX, hX_max, hA_eq]
+    have hvec_eq : ‖(qxGX Q X * involutionProjMatrix (centroInvolution 2 2)).entryAbs *ᵥ
+        X.entryAbs.vec‖ = 2 := by
+      refine le_antisymm ?_ ?_
+      · rw [pi_norm_le_iff_of_nonneg (by norm_num)]
+        rintro ⟨⟨r1, r2⟩, hr⟩
+        rw [Real.norm_eq_abs, abs_of_nonneg (by
+          rw [mulVec, dotProduct]
+          exact Finset.sum_nonneg fun _ _ ↦
+            mul_nonneg (entryAbs_nonneg _ _ _) (entryAbs_nonneg _ _ _))]
+        rw [mulVec, dotProduct, Fintype.sum_prod_type]
+        simp only [Fin.sum_univ_two, entryAbs_apply, hinvProj_apply, hGX_entry,
+          centroInvolution_apply, Fin.rev]
+        rw [hXinv]
+        fin_cases r1 <;> fin_cases r2 <;>
+          (simp only [X, Matrix.mul_apply, Matrix.add_apply, transpose_apply,
+            Matrix.single_apply, Matrix.of_apply, Fin.sum_univ_two]; norm_num)
+      · have h0 := norm_le_pi_norm
+          ((qxGX Q X * involutionProjMatrix (centroInvolution 2 2)).entryAbs *ᵥ X.entryAbs.vec)
+          ⟨(0, 0), le_rfl⟩
+        rw [Real.norm_eq_abs, abs_of_nonneg (by
+          rw [mulVec, dotProduct]
+          exact Finset.sum_nonneg fun _ _ ↦
+            mul_nonneg (entryAbs_nonneg _ _ _) (entryAbs_nonneg _ _ _))] at h0
+        rw [mulVec, dotProduct, Fintype.sum_prod_type] at h0
+        simp only [Fin.sum_univ_two, entryAbs_apply, hinvProj_apply, hGX_entry,
+          centroInvolution_apply, Fin.rev] at h0
+        rw [hXinv] at h0
+        simp only [Q, X, Matrix.mul_apply, Matrix.add_apply, transpose_apply,
+          Matrix.single_apply, Matrix.of_apply, Fin.sum_univ_two] at h0
+        norm_num at h0
+        exact h0
+    rw [hvec_eq]; norm_num
+  have hunproj_mX : 1 < ‖(qxGX Q X).entryAbs *ᵥ A.entryAbs.vec‖ / X.maxNorm := by
+    rw [hX_max, hA_eq]
+    have h0 := norm_le_pi_norm ((qxGX Q X).entryAbs *ᵥ X.entryAbs.vec) ⟨(0, 0), le_rfl⟩
+    rw [Real.norm_eq_abs, abs_of_nonneg (by
+      rw [mulVec, dotProduct]
+      exact Finset.sum_nonneg fun _ _ ↦
+        mul_nonneg (entryAbs_nonneg _ _ _) (entryAbs_nonneg _ _ _))] at h0
+    rw [mulVec, dotProduct, Fintype.sum_prod_type] at h0
+    simp only [Fin.sum_univ_two, entryAbs_apply, hGX_entry] at h0
+    rw [hXinv] at h0
+    simp only [Q, X, Matrix.mul_apply, Matrix.add_apply, transpose_apply,
+      Matrix.single_apply, Matrix.of_apply, Fin.sum_univ_two] at h0
+    norm_num at h0
+    linarith
+  have hcX : qxCompCondX A = 1 := by
+    rw [qxCompCondX_eq (by omega) hQX, hA_eq]
+    refine le_antisymm ?_ ?_
+    · rw [pi_norm_le_iff_of_nonneg (by norm_num)]
+      rintro ⟨⟨r1, r2⟩, hr⟩
+      rw [entrywiseDiv_apply, xvec_apply, entryAbs_apply, Real.norm_eq_abs]
+      have hnn : 0 ≤ ((qxGX Q X * involutionProjMatrix (centroInvolution 2 2)).entryAbs *ᵥ
+          X.entryAbs.vec) ⟨(r1, r2), hr⟩ := by
+        rw [mulVec, dotProduct]
+        exact Finset.sum_nonneg fun _ _ ↦
+          mul_nonneg (entryAbs_nonneg _ _ _) (entryAbs_nonneg _ _ _)
+      rw [mulVec, dotProduct, Fintype.sum_prod_type]
+      simp only [Fin.sum_univ_two, entryAbs_apply, hinvProj_apply, hGX_entry,
+        centroInvolution_apply, Fin.rev]
+      rw [hXinv]
+      fin_cases r1 <;> fin_cases r2 <;>
+        (simp only [X, Matrix.mul_apply, Matrix.add_apply, transpose_apply,
+          Matrix.single_apply, Matrix.of_apply, Fin.sum_univ_two]; norm_num)
+    · have h0 := norm_le_pi_norm
+        (entrywiseDiv
+          ((qxGX Q X * involutionProjMatrix (centroInvolution 2 2)).entryAbs *ᵥ X.entryAbs.vec)
+          (xvec X.entryAbs))
+        ⟨(0, 0), le_rfl⟩
+      rw [entrywiseDiv_apply, xvec_apply, entryAbs_apply, Real.norm_eq_abs, mulVec, dotProduct,
+        Fintype.sum_prod_type] at h0
+      simp only [Fin.sum_univ_two, entryAbs_apply, hinvProj_apply, hGX_entry,
+        centroInvolution_apply, Fin.rev] at h0
+      rw [hXinv] at h0
+      simp only [Q, X, Matrix.mul_apply, Matrix.add_apply, transpose_apply,
+        Matrix.single_apply, Matrix.of_apply, Fin.sum_univ_two] at h0
+      norm_num at h0
+      exact h0
+  have hunproj_cX : 1 < ‖entrywiseDiv ((qxGX Q X).entryAbs *ᵥ A.entryAbs.vec)
+      (xvec X.entryAbs)‖ := by
+    rw [hA_eq]
+    have h0 := norm_le_pi_norm
+      (entrywiseDiv ((qxGX Q X).entryAbs *ᵥ X.entryAbs.vec) (xvec X.entryAbs))
+      ⟨(1, 0), by simp [coneDepth_def]⟩
+    rw [entrywiseDiv_apply, xvec_apply, entryAbs_apply, Real.norm_eq_abs, mulVec, dotProduct,
+      Fintype.sum_prod_type] at h0
+    simp only [Fin.sum_univ_two, entryAbs_apply, hGX_entry] at h0
+    rw [hXinv] at h0
+    simp only [Q, X, Matrix.mul_apply, Matrix.add_apply, transpose_apply,
+      Matrix.single_apply, Matrix.of_apply, Fin.sum_univ_two] at h0
+    norm_num at h0
+    linarith
+  have hGQ_entry : ∀ r c : Fin 2 × Fin 2,
+      qxGQ Q X r c =
+        (Matrix.single c.2 c.1 (1 : ℝ) * X⁻¹) r.2 r.1 -
+          (Matrix.single c.2 c.1 (1 : ℝ) * X⁻¹ +
+            X⁻¹ᵀ * (Matrix.single c.2 c.1 (1 : ℝ))ᵀ) r.2 r.1 / 2 := by
+    intro r c
+    let E : Matrix (Fin 2) (Fin 2) ℝ := Matrix.single c.2 c.1 (1 : ℝ)
+    have hvec : (qxGQ Q X *ᵥ E.vec) r = qxGQ Q X r c := by
+      rw [mulVec, dotProduct, Finset.sum_eq_single c]
+      · change qxGQ Q X r c * E c.2 c.1 = qxGQ Q X r c; simp [E]
+      · intro q _ hqc
+        have hq : ¬ (c.2 = q.2 ∧ c.1 = q.1) := fun h ↦ hqc (Prod.ext h.2.symm h.1.symm)
+        change qxGQ Q X r q * E q.2 q.1 = 0; simp [E, hq]
+      · intro hmem; exact absurd (Finset.mem_univ c) hmem
+    rw [← hvec, qxGQ_mulVec_vec]
+    have hupx : ∀ M : Matrix (Fin 2) (Fin 2) ℝ, upx M = (2 : ℝ)⁻¹ • M := by
+      intro M; ext i j
+      fin_cases i <;> fin_cases j <;> simp [upx_apply, coneDepth_def]
+    simp only [Q, transpose_one, Matrix.one_mul, Matrix.mul_one]
+    rw [hupx]
+    simp only [E, Matrix.vec, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]
+    ring
+  have hinvProjQ_apply : ∀ (M : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℝ) (r c : Fin 2 × Fin 2),
+      (M * involutionProjMatrix (centroInvolution 2 2)) r c =
+        (M r c + M r (centroInvolution 2 2 c)) / 2 := by
+    intro M r c
+    rw [Matrix.mul_apply]
+    have hσ : ∀ k, (centroInvolution 2 2 k = c ↔ k = centroInvolution 2 2 c) := fun k ↦ by
+      refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+      · rw [← h]; simp [centroInvolution_apply, Fin.rev_rev]
+      · rw [h]; simp [centroInvolution_apply, Fin.rev_rev]
+    simp only [involutionProjMatrix_apply, hσ, mul_add, mul_ite, mul_one, mul_zero,
+      Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+    ring
+  have hmQ : qxMixedCondQ A = 0 := by
+    rw [qxMixedCondQ_eq (by omega) hQX, hQ_max, div_one, hA_eq]
+    have hzero : (qxGQ Q X * involutionProjMatrix (centroInvolution 2 2)).entryAbs *ᵥ
+        X.entryAbs.vec = 0 := by
+      ext ⟨r1, r2⟩
+      rw [mulVec, dotProduct, Fintype.sum_prod_type]
+      simp only [Fin.sum_univ_two, entryAbs_apply, hinvProjQ_apply, hGQ_entry,
+        centroInvolution_apply, Fin.rev, Pi.zero_apply]
+      rw [hXinv]
+      fin_cases r1 <;> fin_cases r2 <;>
+        (simp only [X, Matrix.mul_apply, Matrix.add_apply, transpose_apply,
+          Matrix.single_apply, Matrix.of_apply, Fin.sum_univ_two]; norm_num)
+    rw [hzero, norm_zero]
+  have hunproj_mQ : 0 < ‖(qxGQ Q X).entryAbs *ᵥ A.entryAbs.vec‖ / Q.maxNorm := by
+    rw [hQ_max, div_one, hA_eq]
+    have h0 := norm_le_pi_norm ((qxGQ Q X).entryAbs *ᵥ X.entryAbs.vec) (1, 0)
+    rw [Real.norm_eq_abs, abs_of_nonneg (by
+      rw [mulVec, dotProduct]
+      exact Finset.sum_nonneg fun _ _ ↦
+        mul_nonneg (entryAbs_nonneg _ _ _) (entryAbs_nonneg _ _ _))] at h0
+    rw [mulVec, dotProduct, Fintype.sum_prod_type] at h0
+    simp only [Fin.sum_univ_two, entryAbs_apply, hGQ_entry] at h0
+    rw [hXinv] at h0
+    simp only [Q, X, Matrix.mul_apply, Matrix.add_apply, transpose_apply,
+      Matrix.single_apply, Matrix.of_apply, Fin.sum_univ_two] at h0
+    norm_num at h0
+    linarith
+  exact ⟨hQX, hmX, hunproj_mX, hcX, hunproj_cX, hmQ, hunproj_mQ⟩
 
 end SourceErrataCounterexamples
 

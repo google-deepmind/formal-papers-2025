@@ -930,8 +930,7 @@ noncomputable def truncPMF (θ : ℕ) (p : StochasticLanguage A) : PMF (TruncDom
 
 /-- Unfolding identity for `truncPMF`. -/
 theorem truncPMF_eq (θ : ℕ) (p : StochasticLanguage A) :
-    truncPMF θ p = p.toPMF.map (truncMap θ) := by
-  rfl
+    truncPMF θ p = p.toPMF.map (truncMap θ) := by rfl
 
 /-- Mass of `truncPMF θ p` at an in-bounds word `some w` equals `p w`. -/
 theorem truncPMF_some_toReal (θ : ℕ) (p : StochasticLanguage A) (w : BoundedWord A θ) :

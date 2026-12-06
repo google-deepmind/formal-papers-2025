@@ -24,7 +24,7 @@ import TauCeti.Geometry.Manifold.Riemannian.Geodesic.HopfRinow
 import TauCeti.Geometry.Manifold.Riemannian.Isometry.Completeness
 import TauCeti.Geometry.Manifold.Riemannian.Isometry.Distance
 
-import all TauCeti.Geometry.Manifold.Riemannian.Nil.Basic
+import TauCeti.Geometry.Manifold.Riemannian.Nil.Basic
 
 /-!
 # Left-Invariant Riemannian Geometry on the Heisenberg Group
@@ -84,13 +84,13 @@ private def coordZL : (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
   (ContinuousLinearMap.snd ℝ ℝ ℝ).comp (ContinuousLinearMap.snd ℝ ℝ (ℝ × ℝ))
 
 /-- Left-invariant horizontal frame field `X₁ = ∂_x - (y / 2) ∂_z` on `ℝ³`. -/
-@[expose] def frameX₁ (q : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ := (1, 0, -q.2.1 / 2)
+@[expose, nolint defsWithUnderscore] def frameX₁ (q : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ := (1, 0, -q.2.1 / 2)
 
 /-- Left-invariant horizontal frame field `X₂ = ∂_y + (x / 2) ∂_z` on `ℝ³`. -/
-@[expose] def frameX₂ (q : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ := (0, 1, q.1 / 2)
+@[expose, nolint defsWithUnderscore] def frameX₂ (q : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ := (0, 1, q.1 / 2)
 
 /-- Left-invariant vertical frame field `X₃ = ∂_z` on `ℝ³`. -/
-@[expose] def frameX₃ (_q : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ := (0, 0, 1)
+@[expose, nolint defsWithUnderscore] def frameX₃ (_q : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ := (0, 0, 1)
 
 @[grind =] lemma frameX₁_apply (q : ℝ × ℝ × ℝ) : frameX₁ q = (1, 0, -q.2.1 / 2) := rfl
 
@@ -115,7 +115,7 @@ theorem differentiable_frameX₂ : Differentiable ℝ frameX₂ :=
   (contDiff_frameX₂ (n := ω)).differentiable (by simp)
 
 /-- Left-invariant contact 1-form `θ_q(v) = v₃ + (y / 2) v₁ - (x / 2) v₂` on `ℝ³`. -/
-@[expose] def contactOneForm (q v : ℝ × ℝ × ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def contactOneForm (q v : ℝ × ℝ × ℝ) : ℝ :=
   v.2.2 + q.2.1 / 2 * v.1 - q.1 / 2 * v.2.1
 
 @[grind =] lemma contactOneForm_apply (q v : ℝ × ℝ × ℝ) :
@@ -199,6 +199,7 @@ private lemma contactOneFormCLM_apply (q v : ℝ × ℝ × ℝ) :
     ContinuousLinearMap.coe_snd', smul_eq_mul, contactOneForm_apply]
 
 /-- Left-invariant bilinear form `g_ε(q)(v, w)` with orthonormal frame `{X₁, X₂, ε X₃}`. -/
+@[nolint defsWithUnderscore]
 def heisenbergBilinearForm (ε : ℝ) (q : ℝ × ℝ × ℝ) :
     (ℝ × ℝ × ℝ) →L[ℝ] (ℝ × ℝ × ℝ) →L[ℝ] ℝ :=
   coordXL.smulRight coordXL + coordYL.smulRight coordYL +
@@ -286,18 +287,20 @@ end LeftInvariantStructure
 section RiemannianCarrier
 
 /-- The Heisenberg manifold `M = ℝ³` equipped with the left-invariant Riemannian metric `g_ε`. -/
-@[expose] def HeisenbergSpace (ε : ℝ) (_hε : 0 < ε) : Type := ℝ × ℝ × ℝ
+@[expose, nolint defsWithUnderscore] def HeisenbergSpace (ε : ℝ) (_hε : 0 < ε) : Type := ℝ × ℝ × ℝ
 
 section CarrierInstances
 
 variable {ε : ℝ} {hε : 0 < ε}
 
 /-- Coordinate equivalence `ℝ × ℝ × ℝ ≃ HeisenbergSpace ε hε`. -/
-@[expose] def toHeisenberg (ε : ℝ) (hε : 0 < ε) : ℝ × ℝ × ℝ ≃ HeisenbergSpace ε hε :=
+@[expose, nolint defsWithUnderscore] def toHeisenberg (ε : ℝ) (hε : 0 < ε) :
+    ℝ × ℝ × ℝ ≃ HeisenbergSpace ε hε :=
   Equiv.refl _
 
 /-- Underlying coordinate projection `HeisenbergSpace ε hε ≃ ℝ × ℝ × ℝ`. -/
-@[expose] def ofHeisenberg (ε : ℝ) (hε : 0 < ε) : HeisenbergSpace ε hε ≃ ℝ × ℝ × ℝ :=
+@[expose, nolint defsWithUnderscore] def ofHeisenberg (ε : ℝ) (hε : 0 < ε) :
+    HeisenbergSpace ε hε ≃ ℝ × ℝ × ℝ :=
   Equiv.refl _
 
 @[simp] lemma toHeisenberg_symm : (toHeisenberg ε hε).symm = ofHeisenberg ε hε := rfl
@@ -314,6 +317,7 @@ variable {ε : ℝ} {hε : 0 < ε}
     (h : ofHeisenberg ε hε p = ofHeisenberg ε hε q) : p = q :=
   (ofHeisenberg ε hε).injective h
 
+@[nolint defsWithUnderscore]
 instance : TopologicalSpace (HeisenbergSpace ε hε) :=
   inferInstanceAs (TopologicalSpace (ℝ × ℝ × ℝ))
 
@@ -323,6 +327,7 @@ instance : T2Space (HeisenbergSpace ε hε) :=
 instance : PreconnectedSpace (HeisenbergSpace ε hε) :=
   inferInstanceAs (PreconnectedSpace (ℝ × ℝ × ℝ))
 
+@[nolint defsWithUnderscore]
 instance : ChartedSpace (ℝ × ℝ × ℝ) (HeisenbergSpace ε hε) :=
   inferInstanceAs (ChartedSpace (ℝ × ℝ × ℝ) (ℝ × ℝ × ℝ))
 
@@ -337,7 +342,7 @@ instance : Nontrivial (HeisenbergSpace ε hε) :=
     norm_num at h1⟩
 
 /-- Global coordinate diffeomorphism `(ℝ × ℝ × ℝ) ≃ₘ HeisenbergSpace ε hε`. -/
-@[expose] def toHeisenbergDiffeomorph (ε : ℝ) (hε : 0 < ε) :
+@[expose, nolint defsWithUnderscore] def toHeisenbergDiffeomorph (ε : ℝ) (hε : 0 < ε) :
     (ℝ × ℝ × ℝ) ≃ₘ⟮𝓘(ℝ, ℝ × ℝ × ℝ), 𝓘(ℝ, ℝ × ℝ × ℝ)⟯ HeisenbergSpace ε hε where
   toEquiv := toHeisenberg ε hε
   contMDiff_toFun := contMDiff_id
@@ -350,6 +355,7 @@ instance : Nontrivial (HeisenbergSpace ε hε) :=
     ⇑(toHeisenbergDiffeomorph ε hε).symm = ofHeisenberg ε hε := rfl
 
 /-- The analytic Riemannian metric `g_ε` on `HeisenbergSpace ε hε`. -/
+@[nolint defsWithUnderscore]
 def heisenbergRiemannianMetric (ε : ℝ) (hε : 0 < ε) :
     ContMDiffRiemannianMetric 𝓘(ℝ, ℝ × ℝ × ℝ) ω (ℝ × ℝ × ℝ)
       (fun x : HeisenbergSpace ε hε ↦ TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) x) :=
@@ -357,6 +363,7 @@ def heisenbergRiemannianMetric (ε : ℝ) (hε : 0 < ε) :
     (contDiff_heisenbergBilinearForm ε) (heisenbergBilinearForm_symm ε)
     (isCoercive_heisenbergBilinearForm hε.ne')
 
+@[nolint defsWithUnderscore]
 instance :
     RiemannianBundle (fun x : HeisenbergSpace ε hε ↦ TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) x) :=
   ⟨(heisenbergRiemannianMetric ε hε).toRiemannianMetric⟩
@@ -370,6 +377,7 @@ instance : IsContinuousRiemannianBundle (ℝ × ℝ × ℝ)
   Bundle.instIsContinuousRiemannianBundle
     (heisenbergRiemannianMetric ε hε).toContinuousRiemannianMetric
 
+@[nolint defsWithUnderscore]
 instance : MetricSpace (HeisenbergSpace ε hε) :=
   let _ : T3Space (HeisenbergSpace ε hε) := inferInstanceAs (T3Space (ℝ × ℝ × ℝ))
   TauCeti.MetricSpace.ofRiemannianMetric 𝓘(ℝ, ℝ × ℝ × ℝ) (HeisenbergSpace ε hε)
@@ -462,6 +470,7 @@ private lemma contMDiff_toNilInv :
       TauCeti.Nil.toProdDiffeomorph.contMDiff)
 
 /-- Exact Riemannian isometry from `(HeisenbergSpace 1 zero_lt_one, g_1)` onto `TauCeti.Nil`. -/
+@[nolint defsWithUnderscore]
 def toNilIsometry :
     TauCeti.RiemannianIsometry 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ)
       (HeisenbergSpace 1 zero_lt_one) TauCeti.Nil where
@@ -476,16 +485,43 @@ def toNilIsometry :
       fun r ↦ (r.1, r.2.1, r.2.2 + r.1 * r.2.1 / 2)
     have hΦ : DifferentiableAt ℝ Φ (ofHeisenberg 1 zero_lt_one p) := by
       dsimp [Φ]; fun_prop
-    have hm : HasMFDerivAt 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ)
-        toNilFun p (fderiv ℝ Φ (ofHeisenberg 1 zero_lt_one p)) :=
+    have h1 : MDifferentiableAt 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) TauCeti.Nil.toProd.symm
+        (Φ (ofHeisenberg 1 zero_lt_one p)) := by
+      rw [← TauCeti.Nil.coe_toProdDiffeomorph_symm]
+      exact (TauCeti.Nil.toProdDiffeomorph.symm.mdifferentiable (by simp)) _
+    have h2 : HasMFDerivAt 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) Φ (ofHeisenberg 1 zero_lt_one p)
+        (fderiv ℝ Φ (ofHeisenberg 1 zero_lt_one p)) :=
       hΦ.hasFDerivAt.hasMFDerivAt
+    have h3 : HasMFDerivAt 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) (ofHeisenberg 1 zero_lt_one) p
+        (ContinuousLinearMap.id ℝ (ℝ × ℝ × ℝ)) :=
+      (hasFDerivAt_id (ofHeisenberg 1 zero_lt_one p)).hasMFDerivAt
+    have hfun : toNilFun = TauCeti.Nil.toProd.symm ∘ (Φ ∘ ofHeisenberg 1 zero_lt_one) := by
+      funext q
+      dsimp only [Function.comp_apply]
+      apply TauCeti.Nil.ext <;> simp [toNilFun, Φ]
+    have hm : HasMFDerivAt 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) toNilFun p
+        ((mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) TauCeti.Nil.toProd.symm
+            (Φ (ofHeisenberg 1 zero_lt_one p))).comp
+          ((fderiv ℝ Φ (ofHeisenberg 1 zero_lt_one p)).comp
+            (ContinuousLinearMap.id ℝ (ℝ × ℝ × ℝ)))) :=
+      (h1.hasMFDerivAt.comp p (h2.comp p h3)).congr_of_eventuallyEq
+        (Eventually.of_forall (congrFun hfun))
     have hcast : ∀ u : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) p,
         tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) (toNilFun p)
             (mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) toNilFun p u) =
           fderiv ℝ Φ (ofHeisenberg 1 zero_lt_one p)
             (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) p u) := fun u ↦ by
-      rw [hm.mfderiv]
-      rfl
+      have hmf : mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) toNilFun p u =
+          mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) TauCeti.Nil.toProd.symm
+            (Φ (ofHeisenberg 1 zero_lt_one p))
+            (fderiv ℝ Φ (ofHeisenberg 1 zero_lt_one p)
+              (tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) p u)) :=
+        congrArg (· u) hm.mfderiv
+      have hpt : toNilFun p = TauCeti.Nil.toProd.symm (Φ (ofHeisenberg 1 zero_lt_one p)) :=
+        congrFun hfun p
+      rw [hmf, hpt]
+      exact TauCeti.Nil.tangentSpaceCastModel_mfderiv_toProd_symm
+        (Φ (ofHeisenberg 1 zero_lt_one p)) _
     change inner ℝ (mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) toNilFun p v)
       (mfderiv 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ) toNilFun p w) = inner ℝ v w
     rw [TauCeti.Nil.inner_def, heisenbergSpace_inner_def, heisenbergBilinearForm_apply,
@@ -497,7 +533,7 @@ def toNilIsometry :
     ring
 
 /-- Left translation by `p : ℝ × ℝ × ℝ` as a Riemannian isometry of `HeisenbergSpace ε hε`. -/
-@[expose] def leftMulIsometry (ε : ℝ) (hε : 0 < ε) (p : ℝ × ℝ × ℝ) :
+@[expose, nolint defsWithUnderscore] def leftMulIsometry (ε : ℝ) (hε : 0 < ε) (p : ℝ × ℝ × ℝ) :
     TauCeti.Isom 𝓘(ℝ, ℝ × ℝ × ℝ) (HeisenbergSpace ε hε) where
   toFun q := toHeisenberg ε hε (Heisenberg.symmMul p (ofHeisenberg ε hε q))
   invFun q := toHeisenberg ε hε (Heisenberg.symmMul (Heisenberg.symmInv p) (ofHeisenberg ε hε q))
@@ -596,7 +632,7 @@ theorem dist_heisenbergSpace_symmMul_left (a p q : ℝ × ℝ × ℝ) :
     hisom.dist_eq (toHeisenberg ε hε p) (toHeisenberg ε hε q)
 
 /-- Parabolic homothety `(x, y, z) ↦ (x / ε, y / ε, z / ε²)` mapping `g_ε` to `g_1`. -/
-@[expose] def homothetyMap (ε : ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
+@[expose, nolint defsWithUnderscore] def homothetyMap (ε : ℝ) (p : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   (p.1 / ε, p.2.1 / ε, p.2.2 / ε ^ 2)
 
 @[simp, grind =] lemma homothetyMap_apply (ε : ℝ) (p : ℝ × ℝ × ℝ) :

@@ -52,7 +52,7 @@ $\mathrm{U}(1)^{d_A}$ for $d_A \ge 2$).
 ## Source correspondence
 
 - `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`):
-  - Section 4 (lines 415–438, Eq. 17) and Appendix A (`\label{sec:Haar}`, lines 1190–1216).
+  - Section 4 (lines 415–438, Eq. 17) and Appendix A (lines 1190–1216).
 
 ## Formalization Notes
 
@@ -69,6 +69,7 @@ namespace Papers.arxiv_2501_19261
 /-! ### Part 1: Amplitude Matrix and Bipartite Reduced Traces -/
 
 /-- The bipartite amplitude matrix $\Psi_{i,j} = \psi(i, j)$ of a state vector $\psi$. -/
+@[nolint defsWithUnderscore]
 def amplitudeMatrix {m n : Type*} (ψ : EuclideanSpace ℂ (m × n)) : Matrix m n ℂ :=
   Matrix.of fun i j ↦ ψ.ofLp (i, j)
 
@@ -211,6 +212,7 @@ theorem exists_svd_fin_antitone {r : ℕ} {n : Type*} [Fintype n] [DecidableEq n
 
 /-- Canonical Schmidt reference vector
 $|\psi^{\boldsymbol{\lambda}}\rangle = \sum_i \sqrt{\lambda_i} |i, \iota(i)\rangle$. -/
+@[nolint defsWithUnderscore]
 noncomputable def schmidtRefVec {m n : Type*} [DecidableEq n] (ι : m ↪ n) (lam : m → ℝ) :
     EuclideanSpace ℂ (m × n) :=
   WithLp.toLp 2 fun p : m × n ↦ if p.2 = ι p.1 then (Real.sqrt (lam p.1) : ℂ) else 0
@@ -227,6 +229,7 @@ lemma schmidtRefVec_apply {m n : Type*} [DecidableEq n] (ι : m ↪ n) (lam : m 
 
 /-- Density matrix $|\psi^{\boldsymbol{\lambda}}\rangle\langle\psi^{\boldsymbol{\lambda}}|$
 of the Schmidt reference state. -/
+@[nolint defsWithUnderscore]
 noncomputable def schmidtRefState {m n : Type*} [DecidableEq n] (ι : m ↪ n) (lam : m → ℝ) :
     Matrix (m × n) (m × n) ℂ :=
   Matrix.pureStateDensity (schmidtRefVec ι lam)
@@ -326,6 +329,7 @@ theorem exists_schmidt_decomposition {m n : Type*} [Fintype m] [DecidableEq m]
   exact ⟨UA, UB, lam, fun k ↦ sq_nonneg (σ k), hsum, hdens.symm⟩
 
 /-- Canonical zero-padding embedding `QubitIdx nA ↪ QubitIdx nB` when `nA ≤ nB`. -/
+@[nolint defsWithUnderscore]
 def qubitSplitInj {nA nB : ℕ} (hle : nA ≤ nB) : QubitIdx nA ↪ QubitIdx nB where
   toFun x i := if hi : i.1 < nA then x ⟨i.1, hi⟩ else 0
   inj' x y h := by funext j; simpa [j.2] using congrFun h ⟨j.1, lt_of_lt_of_le j.2 hle⟩
@@ -479,6 +483,7 @@ theorem haarProb_prod_eq (G₁ G₂ : Type*) [Group G₁] [TopologicalSpace G₁
 /-- The $U(1)^{d_A}$ diagonal Schmidt gauge subgroup
 $H = \{(\mathrm{diag}(\theta), \mathrm{diag}(\theta^*_{\mathrm{ext}}))\}
 \le \mathrm{U}(m) \times \mathrm{U}(n)$ stabilizing $|\psi^{\boldsymbol{\lambda}}\rangle$. -/
+@[nolint defsWithUnderscore]
 def schmidtGaugeSubgroup {m n : Type*} [Fintype m] [DecidableEq m] [Fintype n] [DecidableEq n]
     (ι : m ↪ n) : Subgroup (Matrix.unitaryGroup m ℂ × Matrix.unitaryGroup n ℂ) where
   carrier := {p | ∃ θ : m → ℂ, (∀ i, ‖θ i‖ = 1) ∧
@@ -675,6 +680,7 @@ theorem continuous_linearStabilizerEntropy {n : ℕ} :
     fun ρ ↦ by rw [linearStabilizerEntropy_def, stabilizerPurity_def]
 
 /-- Bipartite linear stabilizer entropy on `QubitIdx nA × QubitIdx nB`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bipartiteStabilizerEntropy (nA nB : ℕ)
     (ρ : Matrix (QubitIdx nA × QubitIdx nB) (QubitIdx nA × QubitIdx nB) ℂ) : ℝ :=
   linearStabilizerEntropy

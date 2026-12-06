@@ -62,7 +62,7 @@ This module formalizes the Hilbert-space convergence analysis of Vater, Foglia, 
   `thm:variable-skew-cocoercive-weak-convergence` fails on `U = (-1, 2)`, `C = [0, 1] ⊆ ℝ`,
   `F = id`, `A = 0`, `τ = 3/2`, `η = 1` (`skewCorrected_not_averaged_into_self`).
   `IsAveragedNonexpansiveOnHilbert` follows `Optimization.IsAveragedOn` (`R : H → H`
-  nonexpansive on `C`). See `Papers/arxiv_2510_25716/README.md#formalization-notes`.
+  nonexpansive on `C`). See `README.md#formalization-notes`.
 -/
 
 public section
@@ -478,7 +478,13 @@ theorem exists_ball_relativeBounds_of_symm_strongPos {U : Set H} (hU : IsOpen U)
     (hS_strong : ∀ z ∈ Metric.ball zStar r₀, ∀ h : H,
       μr * ‖h‖ ^ 2 ≤ ⟪MonotoneEquation.symmPart (fderiv ℝ F z) h, h⟫_ℝ)
     (hτ_pos : 0 < τ) (hτ_ub : sU = 0 ∨ τ < 2 / sU) :
-    ∃ (r βΓ : ℝ), 0 < r ∧ r ≤ r₀ ∧ 0 < βΓ ∧
+    ∃ (r βΓ θ ρ : ℝ), 0 < r ∧ r ≤ r₀ ∧ 0 < βΓ ∧ 0 ≤ θ ∧ θ < 1 ∧ 0 ≤ ρ ∧
+      (∀ z ∈ Metric.ball zStar r, ∀ h : H,
+        τ * |⟪F z, fderiv ℝ A z h h⟫_ℝ| ≤
+          θ * ⟪fderiv ℝ F z h - τ • A z (fderiv ℝ F z h), h⟫_ℝ) ∧
+      (∀ z ∈ Metric.ball zStar r, ∀ h : H,
+        τ * ‖fderiv ℝ A z h (F z)‖ ≤
+          ρ * ‖fderiv ℝ F z h - τ • A z (fderiv ℝ F z h)‖) ∧
       ∀ ⦃z v : H⦄, z ∈ Metric.ball zStar r → v ∈ Metric.ball zStar r →
         βΓ * ‖skewCorrectedOp F A τ z - skewCorrectedOp F A τ v‖ ^ 2 ≤
           ⟪skewCorrectedOp F A τ z - skewCorrectedOp F A τ v, z - v⟫_ℝ := by
@@ -678,7 +684,9 @@ theorem exists_ball_relativeBounds_of_symm_strongPos {U : Set H} (hU : IsOpen U)
     (fun z hz ↦ hS_bd z (hball_sub hz))
     hA_ball
     hτ_pos hτ_ub hθr_lt hρr_nn hrel1 hrel2
-  refine ⟨r, _, hr_pos, hr_le_r₀, hβ_pos, fun z v hz hv ↦ ?_⟩
+  have hθr_nn : 0 ≤ θr := by positivity
+  refine ⟨r, _, θr, ρr, hr_pos, hr_le_r₀, hβ_pos, hθr_nn, hθr_lt, hρr_nn, hrel1, hrel2,
+    fun z v hz hv ↦ ?_⟩
   exact hcoco ((convex_ball zStar r).segment_subset hv hz)
 
 /-- **Lemma (`lem:variable-skew-local-cocoercivity-relative`, Part 2b)**: explicit coercivity
@@ -958,7 +966,7 @@ theorem skewCorrected_weak_convergence_and_rate {U C : Set H} (hU : IsOpen U)
   rw [hbig_sqrt]
   exact hF_le_Γ.trans hdiv
 
-/-- **Erratum counterexample for literal `Def 4.1(iv)` (`R : C → C`) in `Thm 4.10`**:
+/-- **Counterexample for literal `Def 4.1(iv)` (`R : C → C`) in `Thm 4.10`**:
 on `U = (-1, 2) ⊆ ℝ` and `C = [0, 1] ⊆ U`, for `F = id`, `A = 0`, `sU = 1`, `aU = 0`,
 `τ = 3 / 2`, `θ = 0`, `ρ = 0`, and `η = 1 < 2 * β_Γ = 3 / 2`, all hypotheses of
 `thm:variable-skew-cocoercive-weak-convergence` hold (including `sgaStepOp F A η τ (C) ⊆ C`),
@@ -1077,7 +1085,7 @@ theorem skewCorrected_optimal_stepsize_rate {βΓ N d₀ η : ℝ} (hβ : 0 < β
 
 /-- **Theorem (`thm:local-convergence-cocoercive-sga`)**: under the local coercivity alternative
 of `lem:variable-skew-local-cocoercivity-relative` at `z_*` with `m_{Γ,r} > 0`, on any nonempty
-closed convex subset `C ⊆ Metric.ball z_* r` on which `Γ_τ` is `L_Γ`-Lipschitz (`0 < L_Γ`) and
+closed convex subset `C ⊆ Metric.ball z_* r` on which `Γ_τ` is `L_Γ`-Lipschitz and
 invariant under `T_{η,τ}` for `0 < η < 2 * m_{Γ,r} / L_Γ²`, `T_{η,τ}` is a contraction on `C`
 and its iterates converge strongly and linearly to `z_*` (the unique zero of `F` in `C`). -/
 theorem skewCorrected_local_linear_convergence {U C : Set H} (hU : IsOpen U)
@@ -1096,7 +1104,7 @@ theorem skewCorrected_local_linear_convergence {U C : Set H} (hU : IsOpen U)
     (hDA_bd : ∀ z ∈ Metric.ball zStar r, ‖fderiv ℝ A z‖ ≤ Lr)
     (hτ_pos : 0 < τ) (hτ_ub : sU = 0 ∨ τ < 2 / sU)
     (hsmall : Lr * Mr * r < μr ^ 2 / 2)
-    (hLΓ : IsLipschitzOnHilbert C LΓ (skewCorrectedOp F A τ)) (hLΓ_pos : 0 < LΓ)
+    (hLΓ : IsLipschitzOnHilbert C LΓ (skewCorrectedOp F A τ))
     (hη0 : 0 < η) (hη : η < 2 * (τ * (μr ^ 2 / 2 - Lr * Mr * r)) / LΓ ^ 2)
     (hMaps : Set.MapsTo (sgaStepOp F A η τ) C C) :
     zStar ∈ zeroSetOn C F ∧
@@ -1111,7 +1119,7 @@ theorem skewCorrected_local_linear_convergence {U C : Set H} (hU : IsOpen U)
       (skewCorrectedOp F A τ) :=
     ⟨hstrong_ball.1, fun z hz v hv ↦ hstrong_ball.2 z (hC_ball hz) v (hC_ball hv)⟩
   obtain ⟨p, hp_zero, hp_uniq, q, hq0, hq1, hconv_p⟩ :=
-    stronglyMonotone_forwardStep_tendsto hne hcl hLΓ hLΓ_pos hstrong_C hη0 hη hMaps
+    stronglyMonotone_forwardStep_tendsto hne hcl hLΓ hstrong_C hη0 hη hMaps
   have hA_skew_C : ∀ z ∈ C, ContinuousLinearMap.adjoint (A z) = -A z := fun z hz ↦ by
     rw [hA_eq z (hball_U (hC_ball hz))]
     exact MonotoneEquation.adjoint_skewPart _
@@ -1138,7 +1146,8 @@ section FrozenSkewConvergence
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
 /-- Frozen-skew operator `Γ_{τ,*}(z) = (Id - τ A_*) F(z)` with fixed skew operator `A_*`. -/
-@[expose] def frozenSkewOp (F : H → H) (AStar : H →L[ℝ] H) (τ : ℝ) (z : H) : H :=
+@[nolint defsWithUnderscore, expose]
+def frozenSkewOp (F : H → H) (AStar : H →L[ℝ] H) (τ : ℝ) (z : H) : H :=
   F z - τ • AStar (F z)
 
 omit [CompleteSpace H] in
@@ -1153,7 +1162,8 @@ theorem frozenSkewOp_apply (F : H → H) (AStar : H →L[ℝ] H) (τ : ℝ) (z :
   rfl
 
 /-- Frozen-skew fixed-point iteration `T^*_{η,τ}(z) = z - η Γ_{τ,*}(z)`. -/
-@[expose] def frozenSkewStepOp (F : H → H) (AStar : H →L[ℝ] H) (η τ : ℝ) (z : H) : H :=
+@[nolint defsWithUnderscore, expose]
+def frozenSkewStepOp (F : H → H) (AStar : H →L[ℝ] H) (η τ : ℝ) (z : H) : H :=
   z - η • frozenSkewOp F AStar τ z
 
 omit [CompleteSpace H] in

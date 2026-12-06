@@ -15,43 +15,42 @@ public import Papers.arxiv_2504_14730.Preliminaries
 /-!
 # Symmetry and Convexity Optimality for Minimax Rényi DP Noise
 
-This module formalizes Section 3 (eq. `\eqref{eq:RDP-opt-cont-dis}`–`\eqref{def:inner-max}`) and
-Theorem 3.1 (`\label{prop:sym-optimality}`, with complete proof from Appendix A) of Gilani et al.
-(`arXiv:2504.14730v1`).
+This module formalizes Section 3 (Eqs. (11)–(13)) and Theorem 3.1 (`prop:sym-optimality`, with
+complete proof from Appendix A) of Gilani et al. (`arXiv:2504.14730v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.14730».contShiftSet`, `Papers.«arxiv-2504.14730».discShiftSet`:
+- `Papers.arxiv_2504_14730.contShiftSet`, `Papers.arxiv_2504_14730.discShiftSet`:
   continuous shift interval $\mathcal{S} = [-s, s] \subseteq \mathbb{R}$ and discrete shift set
   $\mathcal{S} = \{-s, \dots, s\} \subseteq \mathbb{Z}$.
-- `Papers.«arxiv-2504.14730».gPointwise`, `Papers.«arxiv-2504.14730».gMax`,
-  `Papers.«arxiv-2504.14730».gMaxReal`, `Papers.«arxiv-2504.14730».rdpMax`:
+- `Papers.arxiv_2504_14730.gPointwise`, `Papers.arxiv_2504_14730.gMax`,
+  `Papers.arxiv_2504_14730.gMaxReal`, `Papers.arxiv_2504_14730.rdpMax`:
   inner Hellinger objective $g_\alpha(P_Z, t) = H_\alpha(P_Z \Vert T_t P_Z)$ and worst-case shift
   suprema $g_\alpha(P_Z) = \sup_{t \in \mathcal{S}} g_\alpha(P_Z, t)$ and
   $\sup_{t \in \mathcal{S}} D_\alpha(P_Z \Vert T_t P_Z)$.
-- `Papers.«arxiv-2504.14730».IsFeasibleNoise`, `Papers.«arxiv-2504.14730».IsSymmetricNoise`,
-  `Papers.«arxiv-2504.14730».symmetrizeMeasure`:
+- `Papers.arxiv_2504_14730.IsFeasibleNoise`, `Papers.arxiv_2504_14730.IsSymmetricNoise`,
+  `Papers.arxiv_2504_14730.symmetrizeMeasure`:
   cost-constrained feasible noise distributions $\mathcal{P}_f$, reflection symmetry
   $P_{-Z} = P_Z$, and symmetrization $\frac{1}{2}(P_Z + P_{-Z})$.
-- `Papers.«arxiv-2504.14730».gPointwise_convex`, `Papers.«arxiv-2504.14730».gMax_convex`,
-  `Papers.«arxiv-2504.14730».gMaxReal_convex`:
+- `Papers.arxiv_2504_14730.gPointwise_convex`, `Papers.arxiv_2504_14730.gMax_convex`,
+  `Papers.arxiv_2504_14730.gMaxReal_convex`:
   convexity of $g_\alpha(P_Z, t)$ and $g_\alpha(P_Z)$ in $P_Z$ for $\alpha > 1$.
-- `Papers.«arxiv-2504.14730».isFeasibleNoise_convex`,
-  `Papers.«arxiv-2504.14730».isFeasibleNoise_reflect`,
-  `Papers.«arxiv-2504.14730».gPointwise_reflect`, `Papers.«arxiv-2504.14730».gMax_reflect`:
+- `Papers.arxiv_2504_14730.isFeasibleNoise_convex`,
+  `Papers.arxiv_2504_14730.isFeasibleNoise_reflect`,
+  `Papers.arxiv_2504_14730.gPointwise_reflect`, `Papers.arxiv_2504_14730.gMax_reflect`:
   convexity and reflection invariance of $\mathcal{P}_f$ and reflection invariance
   $g_\alpha(P_{-Z}) = g_\alpha(P_Z)$.
-- `Papers.«arxiv-2504.14730».gMax_symmetrizeMeasure_le`,
-  `Papers.«arxiv-2504.14730».rdpMax_symmetrizeMeasure_le`,
-  `Papers.«arxiv-2504.14730».iInf_gMax_symm_eq`,
-  `Papers.«arxiv-2504.14730».iInf_rdpMax_symm_eq`,
-  `Papers.«arxiv-2504.14730».exists_symm_minimizer_of_minimizer`:
-  **Theorem 3.1 (`\label{prop:sym-optimality}`)** — symmetrization dominates any feasible noise
+- `Papers.arxiv_2504_14730.gMax_symmetrizeMeasure_le`,
+  `Papers.arxiv_2504_14730.rdpMax_symmetrizeMeasure_le`,
+  `Papers.arxiv_2504_14730.iInf_gMax_symm_eq`,
+  `Papers.arxiv_2504_14730.iInf_rdpMax_symm_eq`,
+  `Papers.arxiv_2504_14730.exists_symm_minimizer_of_minimizer`:
+  **Theorem 3.1 (`prop:sym-optimality`)** — symmetrization dominates any feasible noise
   distribution, infima over all feasible vs symmetric feasible distributions coincide, and every
   optimal noise distribution admits a symmetric optimal counterpart.
-- `Papers.«arxiv-2504.14730».cont_symmetry_optimality`,
-  `Papers.«arxiv-2504.14730».disc_symmetry_optimality`,
-  `Papers.«arxiv-2504.14730».exists_symm_feasible_quadratic_witness`:
+- `Papers.arxiv_2504_14730.cont_symmetry_optimality`,
+  `Papers.arxiv_2504_14730.disc_symmetry_optimality`,
+  `Papers.arxiv_2504_14730.exists_symm_feasible_quadratic_witness`:
   concrete continuous ($\mathbb{R}$) and discrete ($\mathbb{Z}$) specializations and
   non-vacuity witness.
 
@@ -59,9 +58,9 @@ Theorem 3.1 (`\label{prop:sym-optimality}`, with complete proof from Appendix A)
 
 From `main.tex` (`arXiv:2504.14730v1`), Section 3 & Appendix A:
 
-- Minimax setup (`main.tex:343-361`, eqs. `\eqref{eq:RDP-opt-cont-dis}`–`\eqref{def:inner-max}`):
+- Minimax setup (`main.tex:343-361`, Eqs. (11)–(13)):
   `contShiftSet`, `discShiftSet`, `gPointwise`, `gMax`, `gMaxReal`, `rdpMax`, `IsFeasibleNoise`.
-- Theorem 3.1 (`\label{prop:sym-optimality}`, `main.tex:363-365`) & Appendix A
+- Theorem 3.1 (`prop:sym-optimality`, `main.tex:363-365`) & Appendix A
   (`main.tex:935-1008`):
   `isFeasibleNoise_convex`, `isFeasibleNoise_reflect`, `gPointwise_convex`, `gMax_convex`,
   `gPointwise_reflect`, `gMax_reflect`, `gMax_symmetrizeMeasure_le`, `rdpMax_symmetrizeMeasure_le`,
@@ -79,7 +78,7 @@ namespace Papers.arxiv_2504_14730
 section MinimaxSetup
 
 /-- Continuous sensitivity shift set $\mathcal{S} = [-s, s] \subseteq \mathbb{R}$. -/
-@[expose] def contShiftSet (s : ℝ) : Set ℝ := Set.Icc (-s) s
+@[expose, nolint defsWithUnderscore] def contShiftSet (s : ℝ) : Set ℝ := Set.Icc (-s) s
 
 /-- Unfolding formula for `contShiftSet`. -/
 lemma contShiftSet_def (s : ℝ) : contShiftSet s = Set.Icc (-s) s := rfl
@@ -94,7 +93,7 @@ lemma neg_mem_contShiftSet {s t : ℝ} (ht : t ∈ contShiftSet s) : -t ∈ cont
   exact ⟨neg_le_neg ht.2, neg_le.mp ht.1⟩
 
 /-- Discrete sensitivity shift set $\mathcal{S} = \{-s, \dots, s\} \subseteq \mathbb{Z}$. -/
-@[expose] def discShiftSet (s : ℤ) : Set ℤ := Set.Icc (-s) s
+@[expose, nolint defsWithUnderscore] def discShiftSet (s : ℤ) : Set ℤ := Set.Icc (-s) s
 
 /-- Unfolding formula for `discShiftSet`. -/
 lemma discShiftSet_def (s : ℤ) : discShiftSet s = Set.Icc (-s) s := rfl
@@ -111,7 +110,8 @@ lemma neg_mem_discShiftSet {s t : ℤ} (ht : t ∈ discShiftSet s) : -t ∈ disc
 variable {Z : Type*} [MeasurableSpace Z]
 
 /-- Pointwise inner Hellinger objective $g_\alpha(P_Z, t) = H_\alpha(P_Z \Vert T_t P_Z)$. -/
-@[expose] noncomputable def gPointwise [Add Z] (α : ℝ) (P : Measure Z) (t : Z) : ℝ≥0∞ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def gPointwise [Add Z] (α : ℝ) (P : Measure Z) (t : Z) : ℝ≥0∞ :=
   hellingerIntegral α P (shiftMeasure t P)
 
 /-- Unfolding formula for `gPointwise`. -/
@@ -125,7 +125,8 @@ lemma gPointwise_apply [Add Z] (α : ℝ) (P : Measure Z) (t : Z) :
 
 /-- Inner maximization objective $g_\alpha(P_Z) = \sup_{t \in \mathcal{S}} g_\alpha(P_Z, t)$
 in $[0, \infty]$. -/
-@[expose] noncomputable def gMax [Add Z] (α : ℝ) (S : Set Z) (P : Measure Z) : ℝ≥0∞ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def gMax [Add Z] (α : ℝ) (S : Set Z) (P : Measure Z) : ℝ≥0∞ :=
   ⨆ t ∈ S, gPointwise α P t
 
 /-- Unfolding formula for `gMax`. -/
@@ -133,7 +134,8 @@ lemma gMax_def [Add Z] (α : ℝ) (S : Set Z) (P : Measure Z) :
     gMax α S P = ⨆ t ∈ S, gPointwise α P t := rfl
 
 /-- Real-valued inner maximization objective $g_\alpha(P_Z) \in \mathbb{R}$. -/
-@[expose] noncomputable def gMaxReal [Add Z] (α : ℝ) (S : Set Z) (P : Measure Z) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def gMaxReal [Add Z] (α : ℝ) (S : Set Z) (P : Measure Z) : ℝ :=
   (gMax α S P).toReal
 
 /-- Unfolding formula for `gMaxReal`. -/
@@ -142,7 +144,8 @@ lemma gMaxReal_def [Add Z] (α : ℝ) (S : Set Z) (P : Measure Z) :
 
 /-- Worst-case Rényi divergence over shifts $t \in \mathcal{S}$:
 $\sup_{t \in \mathcal{S}} D_\alpha(P_Z \Vert T_t P_Z)$. -/
-@[expose] noncomputable def rdpMax [Add Z] (α : ℝ) (S : Set Z) (P : Measure Z) : ℝ≥0∞ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rdpMax [Add Z] (α : ℝ) (S : Set Z) (P : Measure Z) : ℝ≥0∞ :=
   ⨆ t ∈ S, renyiDiv (ENNReal.ofReal α) P (shiftMeasure t P)
 
 /-- Unfolding formula for `rdpMax`. -/
@@ -151,7 +154,8 @@ lemma rdpMax_def [Add Z] (α : ℝ) (S : Set Z) (P : Measure Z) :
 
 /-- Feasible noise distribution predicate $P_Z \in \mathcal{P}_f$: $P_Z$ is a probability measure
 with integrable cost $c$ satisfying $\mathbb{E}_{P_Z}[c(Z)] \le C$. -/
-@[expose] def IsFeasibleNoise (c : Z → ℝ) (C : ℝ) (P : Measure Z) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsFeasibleNoise (c : Z → ℝ) (C : ℝ) (P : Measure Z) : Prop :=
   IsProbabilityMeasure P ∧ Integrable c P ∧ ∫ z, c z ∂P ≤ C
 
 /-- Unfolding formula for `IsFeasibleNoise`. -/
@@ -164,7 +168,8 @@ lemma isFeasibleNoise_iff {c : Z → ℝ} {C : ℝ} {P : Measure Z} :
     IsFeasibleNoise c C P ↔ IsProbabilityMeasure P ∧ Integrable c P ∧ ∫ z, c z ∂P ≤ C := Iff.rfl
 
 /-- Reflection symmetry predicate $P_{-Z} = P_Z$. -/
-@[expose] def IsSymmetricNoise [Neg Z] (P : Measure Z) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsSymmetricNoise [Neg Z] (P : Measure Z) : Prop :=
   reflectMeasure P = P
 
 /-- Unfolding formula for `IsSymmetricNoise`. -/
@@ -177,7 +182,8 @@ lemma isSymmetricNoise_iff [Neg Z] {P : Measure Z} :
     IsSymmetricNoise P ↔ reflectMeasure P = P := Iff.rfl
 
 /-- Symmetrization of a measure $P_Z$: $\bar{P}_Z = \frac{1}{2} P_Z + \frac{1}{2} P_{-Z}$. -/
-@[expose] noncomputable def symmetrizeMeasure [Neg Z] (P : Measure Z) : Measure Z :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def symmetrizeMeasure [Neg Z] (P : Measure Z) : Measure Z :=
   ENNReal.ofReal (1 / 2) • P + ENNReal.ofReal (1 / 2) • reflectMeasure P
 
 /-- Unfolding formula for `symmetrizeMeasure`. -/

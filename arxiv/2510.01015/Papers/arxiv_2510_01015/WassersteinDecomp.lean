@@ -20,7 +20,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.KantorovichRubinstein
 # Rescaled Split Measures, Multiscale Bounds, and Wasserstein Decompositions
 
 Formalizes the rescaled Mainini split-measure API, Proposition 2.1, Appendix A Propositions
-6.1–6.4, and the Section 3.1 rescaling duality identities of Lager, Mordant, and Moscovich
+A.1–A.4, and the Section 3.1 rescaling duality identities of Lager, Mordant, and Moscovich
 (`arXiv:2510.01015v3`, `ICML_camera_ready_for_arxiv.tex`):
 
 1. **Rescaled split measures**: probability normalization and Bochner integral identities for
@@ -35,7 +35,7 @@ Formalizes the rescaled Mainini split-measure API, Proposition 2.1, Appendix A P
    `Papers.arxiv_2510_01015.prop_wasserstein_distance_decomposition_of_boundedSpace`,
    `Papers.arxiv_2510_01015.prop_additive_noise_wasserstein`,
    `Papers.arxiv_2510_01015.prop_decomposition_via_kr_duality`, and
-   `Papers.arxiv_2510_01015.prop_wp_to_w1_on_noisy_images`.
+   `Papers.arxiv_2510_01015.prop_wp_to_w1_on_noisy_images` (Appendix A, Propositions A.1–A.4).
 4. **Rescaling duality and deterministic Kantorovich–Rubinstein identity**:
    `Papers.arxiv_2510_01015.rescaled_wp_duality_decomposition` and
    `Papers.arxiv_2510_01015.thm_noiseImpact_deterministic`.
@@ -65,11 +65,12 @@ Formalizes the rescaled Mainini split-measure API, Proposition 2.1, Appendix A P
   - Section 2: `isProbabilityMeasure_rescaledSplitPosMeasure`,
     `isProbabilityMeasure_rescaledSplitNegMeasure`, `integral_rescaledSplitPosMeasure`, and
     `integral_rescaledSplitNegMeasure`.
-  - Section 2 (`\label{prop: Multiscale}`, Proposition 2.1, lines 215–240): `prop_multiscale`.
-  - Section 3.1:
-    `rescaled_wp_duality_decomposition`.
-  - Section 3.1 (`\label{thm: noiseImpact}`, Theorem 3.1): `thm_noiseImpact_deterministic`.
-  - Appendix A: `prop_wasserstein_distance_decomposition_edist`,
+  - Section 2 (Proposition 2.1, `ICML_camera_ready_for_arxiv.tex:215-240`): `prop_multiscale`.
+  - Section 3.1: `rescaled_wp_duality_decomposition`.
+  - Section 3.1 (Theorem 3.1, `ICML_camera_ready_for_arxiv.tex:266-281`):
+    `thm_noiseImpact_deterministic`.
+  - Appendix A (Propositions A.1–A.4, `ICML_camera_ready_for_arxiv.tex:623-765`):
+    `prop_wasserstein_distance_decomposition_edist`,
     `prop_wasserstein_distance_decomposition`,
     `prop_wasserstein_distance_decomposition_of_boundedSpace`,
     `prop_additive_noise_wasserstein`, `prop_decomposition_via_kr_duality`, and
@@ -77,7 +78,7 @@ Formalizes the rescaled Mainini split-measure API, Proposition 2.1, Appendix A P
 
 ## Formalization notes
 
-- (`\label{prop: Multiscale}`, `ICML_camera_ready_for_arxiv.tex:215-240`): the text omits the
+- (Proposition 2.1, `ICML_camera_ready_for_arxiv.tex:215-240`): the text omits the
   `diam(S)` factor in the cell-diameter condition, writing `diam(Q) \le \delta^k` rather than
   `diam(Q) \le \delta^k \cdot diam(S)`. In `Papers.arxiv_2510_01015.prop_multiscale`, this is
   formulated using `MeasureTheory.IsDyadicPartition`, which enforces the `diam(S)`-scaled diameter
@@ -119,7 +120,7 @@ theorem isProbabilityMeasure_rescaledSplitNegMeasure {n : ℕ} {μ ν : TorusGri
 theorem integral_rescaledSplitPosMeasure {n : ℕ} (μ ν : TorusGrid n → ℝ) (f : TorusGrid n → ℝ) :
     ∫ x, f x ∂rescaledSplitPosMeasure μ ν =
       (splitPosMass μ ν)⁻¹ * ∫ x, f x ∂splitPosPartMeasure μ ν := by
-  rw [rescaledSplitPosMeasure_def, integral_smul_measure, smul_eq_mul]
+  rw [rescaledSplitPosMeasure_def, integral_smul_measure (f := f), smul_eq_mul]
   rcases eq_or_lt_of_le (splitPosMass_nonneg μ ν) with h0 | hpos
   · have hzero : splitPosPartMeasure μ ν = 0 := by
       rw [← Measure.measure_univ_eq_zero, splitPosPartMeasure_univ, ← h0, ENNReal.ofReal_zero]
@@ -130,7 +131,7 @@ theorem integral_rescaledSplitPosMeasure {n : ℕ} (μ ν : TorusGrid n → ℝ)
 theorem integral_rescaledSplitNegMeasure {n : ℕ} (μ ν : TorusGrid n → ℝ) (f : TorusGrid n → ℝ) :
     ∫ x, f x ∂rescaledSplitNegMeasure μ ν =
       (splitNegMass μ ν)⁻¹ * ∫ x, f x ∂splitNegPartMeasure μ ν := by
-  rw [rescaledSplitNegMeasure_def, integral_smul_measure, smul_eq_mul]
+  rw [rescaledSplitNegMeasure_def, integral_smul_measure (f := f), smul_eq_mul]
   rcases eq_or_lt_of_le (splitNegMass_nonneg μ ν) with h0 | hpos
   · have hzero : splitNegPartMeasure μ ν = 0 := by
       rw [← Measure.measure_univ_eq_zero, splitNegPartMeasure_univ, ← h0, ENNReal.ofReal_zero]

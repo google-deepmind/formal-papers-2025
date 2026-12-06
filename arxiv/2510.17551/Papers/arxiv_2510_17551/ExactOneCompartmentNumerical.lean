@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Closed-Form One-Compartment Numerical Instance and Finite Menu Nonconvexity
 
-Section 5.7 (`ex:exact-numerical`, `ex:nonconvex-menu`) of Benjamin Marsh, *The Algorithmic
+Section 4.7 (`ex:exact-numerical`, `ex:nonconvex-menu`) of Benjamin Marsh, *The Algorithmic
 Geometry of Decompression Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Main declarations
@@ -38,7 +38,7 @@ Geometry of Decompression Schedules* (`arXiv:2510.17551`), under standard Lean a
 
 ## Source correspondence
 
-* `main.tex`: Section 5.7 (`ex:exact-numerical`,
+* `main.tex`: Section 4.7 (`ex:exact-numerical`,
   `ex:nonconvex-menu`).
 
 ## Formalization notes

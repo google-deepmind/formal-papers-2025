@@ -43,21 +43,25 @@ discrete log-Sobolev inequality* (`arXiv:2503.02793`), proved under standard Lea
 
 ## Main declarations
 
-* `Papers.«arxiv-2503.02793».rankOneMatrix`, `Papers.«arxiv-2503.02793».minProb`,
-  `Papers.«arxiv-2503.02793».sparsityParam_rankOne`,
-  `Papers.«arxiv-2503.02793».relaxationTime_rankOne`,
-  `Papers.«arxiv-2503.02793».invModLogSobolevConst_rankOne_bounds`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_rankOne_bounds` (Remark 2).
-* `Papers.«arxiv-2503.02793».swapMatrix2`, `Papers.«arxiv-2503.02793».uniformProb2`,
-  `Papers.«arxiv-2503.02793».sparsityParam_swapMatrix2`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_swapMatrix2`,
-  `Papers.«arxiv-2503.02793».invModLogSobolevConst_swapMatrix2`,
-  `Papers.«arxiv-2503.02793».bakryEmeryCurvature_swapMatrix2`,
-  `Papers.«arxiv-2503.02793».ollivierRicciCurvature_swapMatrix2`,
-  `Papers.«arxiv-2503.02793».not_theorem2_unconditional_on_swapMatrix2`,
-  `Papers.«arxiv-2503.02793».not_theorem3_unconditional_on_swapMatrix2`.
-* `Papers.«arxiv-2503.02793».uniformMatrix3`, `Papers.«arxiv-2503.02793».uniformProb3`,
-  `Papers.«arxiv-2503.02793».joint_nonvacuity_witness_fin3`.
+* `Papers.arxiv_2503_02793.rankOneMatrix`, `Papers.arxiv_2503_02793.minProb`,
+  `Papers.arxiv_2503_02793.sparsityParam_rankOne`,
+  `Papers.arxiv_2503_02793.relaxationTime_rankOne`,
+  `Papers.arxiv_2503_02793.invModLogSobolevConst_rankOne_bounds`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_rankOne_bounds` (Remark 2).
+* `Papers.arxiv_2503_02793.swapMatrix2`, `Papers.arxiv_2503_02793.uniformProb2`,
+  `Papers.arxiv_2503_02793.sparsityParam_swapMatrix2`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_swapMatrix2`,
+  `Papers.arxiv_2503_02793.invModLogSobolevConst_swapMatrix2`,
+  `Papers.arxiv_2503_02793.bakryEmeryCurvature_swapMatrix2`,
+  `Papers.arxiv_2503_02793.ollivierRicciCurvature_swapMatrix2`,
+  `Papers.arxiv_2503_02793.not_theorem2_unconditional_on_swapMatrix2`,
+  `Papers.arxiv_2503_02793.not_theorem3_unconditional_on_swapMatrix2`,
+  `Papers.arxiv_2503_02793.not_conjecture1_unconditional_on_swapMatrix2`.
+* `Papers.arxiv_2503_02793.uniformMatrix3`, `Papers.arxiv_2503_02793.uniformProb3`,
+  `Papers.arxiv_2503_02793.joint_nonvacuity_witness_fin3`.
+* `Papers.arxiv_2503_02793.cycleMatrix3`,
+  `Papers.arxiv_2503_02793.cycle3_genDirichletForm_ne_dirichletForm`,
+  `Papers.arxiv_2503_02793.cycle3_nonreversible_remark3` (Remark 3 witness).
 
 ## Source correspondence
 
@@ -65,12 +69,12 @@ discrete log-Sobolev inequality* (`arXiv:2503.02793`), proved under standard Lea
   $|\mathbb{X}| = 1$, together with the `Fin 2` deterministic swap chain `swapMatrix2` ($d = 1$,
   $\mathrm{t}_{\mathrm{LS}} = 1$, $\mathrm{t}_{\mathrm{MLS}} = 1/4$, $\kappa = 2$) refuting the
   unguarded $\log d$ upper bounds (`not_theorem2_unconditional_on_swapMatrix2`,
-  `not_theorem3_unconditional_on_swapMatrix2`).
-* `main.tex`, Section 1 (lines 142–144): Remark 2 (Sharpness on the
-  rank-one chain $T(x, y) = \pi(y)$).
+  `not_theorem3_unconditional_on_swapMatrix2`, `not_conjecture1_unconditional_on_swapMatrix2`).
+* `main.tex`, Section 1 (lines 142–150): Remark 2 (Sharpness on the
+  rank-one chain $T(x, y) = \pi(y)$) and Remark 3 (Non-reversible 3-cycle witness).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix NNReal Topology
 open Filter Finset ProbabilityTheory
@@ -82,6 +86,7 @@ namespace Papers.arxiv_2503_02793
 section RankOneSharpness
 
 /-- Rank-one transition matrix $T(x, y) = \pi(y)$ associated with a weight vector $\pi$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rankOneMatrix {X : Type*} (π : X → ℝ) : Matrix X X ℝ :=
   Matrix.of fun _ y ↦ π y
 lemma rankOneMatrix_def {X : Type*} (π : X → ℝ) :
@@ -115,6 +120,7 @@ theorem isIrreducible_rankOne {X : Type*} [Finite X] {π : X → ℝ} (hpos : �
 variable {X : Type*} [Fintype X]
 
 /-- Minimum probability $\pi_\star := \min_{x \in X} \pi(x)$ on a nonempty finite state space. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def minProb [Nonempty X] (π : X → ℝ) : ℝ :=
   Finset.univ.inf' Finset.univ_nonempty π
 lemma minProb_def [Nonempty X] (π : X → ℝ) :
@@ -322,6 +328,7 @@ section TwoStateSwapCounterexample
 
 /-- Deterministic two-state swap transition matrix
 $T = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$ on `Fin 2`. -/
+@[expose, nolint defsWithUnderscore]
 def swapMatrix2 : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then 0 else 1
 lemma swapMatrix2_def :
@@ -330,6 +337,7 @@ lemma swapMatrix2_def :
     swapMatrix2 i j = if i = j then 0 else 1 := rfl
 
 /-- Uniform stationary probability distribution $\pi = (1/2, 1/2)$ on `Fin 2`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def uniformProb2 : Fin 2 → ℝ := fun _ ↦ 1 / 2
 lemma uniformProb2_def : uniformProb2 = fun _ : Fin 2 ↦ (1 / 2 : ℝ) := rfl
 @[simp] lemma uniformProb2_apply (i : Fin 2) : uniformProb2 i = 1 / 2 := rfl
@@ -722,6 +730,16 @@ theorem not_theorem3_unconditional_on_swapMatrix2 :
     bakryEmeryCurvature_swapMatrix2]
   norm_num
 
+/-- Refutation of the unguarded $\log d$ upper bound in Conjecture 1 on `swapMatrix2` ($d = 1$). -/
+theorem not_conjecture1_unconditional_on_swapMatrix2 :
+    ¬ (∃ c : ℝ, 0 < c ∧
+        invLogSobolevConst swapMatrix2 uniformProb2 ≤
+          c * Real.log (sparsityParam swapMatrix2) / ollivierRicciCurvature swapMatrix2) := by
+  rintro ⟨c, -, hc⟩
+  rw [invLogSobolevConst_swapMatrix2, sparsityParam_swapMatrix2, Real.log_one,
+    ollivierRicciCurvature_swapMatrix2] at hc
+  norm_num at hc
+
 end TwoStateSwapCounterexample
 
 /-! ### 3. Joint non-vacuity witness on `Fin 3` -/
@@ -729,11 +747,13 @@ end TwoStateSwapCounterexample
 section JointNonVacuityWitness
 
 /-- Uniform stationary probability distribution $\pi = (1/3, 1/3, 1/3)$ on `Fin 3`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def uniformProb3 : Fin 3 → ℝ := fun _ ↦ 1 / 3
 lemma uniformProb3_def : uniformProb3 = fun _ : Fin 3 ↦ (1 / 3 : ℝ) := rfl
 @[simp] lemma uniformProb3_apply (i : Fin 3) : uniformProb3 i = 1 / 3 := rfl
 
 /-- Uniform rank-one transition matrix $T(x, y) = 1 / 3$ on `Fin 3`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def uniformMatrix3 : Matrix (Fin 3) (Fin 3) ℝ := rankOneMatrix uniformProb3
 lemma uniformMatrix3_def : uniformMatrix3 = rankOneMatrix uniformProb3 := rfl
 @[simp] lemma uniformMatrix3_apply (i j : Fin 3) : uniformMatrix3 i j = 1 / 3 := rfl
@@ -777,6 +797,115 @@ theorem joint_nonvacuity_witness_fin3 :
   exact ⟨hT, hIrr, hπ, hrev, by linarith, by linarith, by linarith, hls.1, hls.2⟩
 
 end JointNonVacuityWitness
+
+/-! ### 4. Non-reversible 3-cycle witness for Remark 3 -/
+
+section NonReversibleCycle3
+
+/-- Deterministic cyclic shift $T(i, j) = \mathbf{1}_{j = i + 1}$ on `Fin 3`. -/
+@[expose, nolint defsWithUnderscore]
+def cycleMatrix3 : Matrix (Fin 3) (Fin 3) ℝ :=
+  Matrix.of fun i j ↦ if j = i + 1 then 1 else 0
+lemma cycleMatrix3_def :
+    cycleMatrix3 = Matrix.of fun i j : Fin 3 ↦ if j = i + 1 then 1 else 0 := rfl
+@[simp] lemma cycleMatrix3_apply (i j : Fin 3) :
+    cycleMatrix3 i j = if j = i + 1 then 1 else 0 := rfl
+
+/-- `cycleMatrix3` is row-stochastic. -/
+theorem isStochasticMatrix_cycleMatrix3 : IsStochasticMatrix cycleMatrix3 := by
+  refine ⟨fun i j ↦ ?_, fun i ↦ ?_⟩
+  · by_cases h : j = i + 1 <;> simp [h]
+  · fin_cases i <;> simp
+
+/-- `cycleMatrix3` is irreducible. -/
+theorem isIrreducible_cycleMatrix3 : cycleMatrix3.IsIrreducible := by
+  rw [Matrix.isIrreducible_iff_exists_pow_pos isStochasticMatrix_cycleMatrix3.nonneg]
+  intro i j
+  have hsq : ∀ a b : Fin 3, (cycleMatrix3 ^ 2) a b = if b = a + 2 then 1 else 0 := by
+    intro a b; fin_cases a <;> fin_cases b <;>
+      simp [pow_two, Matrix.mul_apply, Fin.sum_univ_three]
+  have hcb : ∀ a b : Fin 3, (cycleMatrix3 ^ 3) a b = if b = a then 1 else 0 := by
+    intro a b; fin_cases a <;> fin_cases b <;>
+      simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three]
+  fin_cases i <;> fin_cases j
+  · exact ⟨3, by norm_num, by simp [hcb]⟩
+  · exact ⟨1, by norm_num, by simp⟩
+  · exact ⟨2, by norm_num, by simp [hsq]⟩
+  · exact ⟨2, by norm_num, by simp [hsq]⟩
+  · exact ⟨3, by norm_num, by simp [hcb]⟩
+  · exact ⟨1, by norm_num, by simp⟩
+  · exact ⟨1, by norm_num, by simp⟩
+  · exact ⟨2, by norm_num, by simp [hsq]⟩
+  · exact ⟨3, by norm_num, by simp [hcb]⟩
+
+/-- `uniformProb3` is stationary for `cycleMatrix3`. -/
+theorem isStationaryMeasure_cycleMatrix3 : IsStationaryMeasure cycleMatrix3 uniformProb3 := by
+  ext j
+  simp only [Matrix.vecMul, dotProduct]
+  fin_cases j <;> simp [Fin.sum_univ_three]
+
+/-- `cycleMatrix3` is not reversible with respect to `uniformProb3`. -/
+theorem not_isReversibleMeasure_cycleMatrix3 : ¬ IsReversibleMeasure cycleMatrix3 uniformProb3 := by
+  intro hrev
+  have h01 := hrev 0 1
+  simp only [uniformProb3_apply, cycleMatrix3_apply] at h01
+  norm_num at h01
+
+/-- On the non-reversible 3-cycle `cycleMatrix3`, the genuine generator entropy dissipation
+`genDirichletForm` differs strictly from the symmetrized `dirichletForm` of the additive
+reversibilization at `f = ![1, 4, 2]`: `(5 / 3) * log 2` vs `(3 / 2) * log 2`. -/
+theorem cycle3_genDirichletForm_ne_dirichletForm :
+    let f : Fin 3 → ℝ := ![1, 4, 2]
+    genDirichletForm cycleMatrix3 uniformProb3 f (fun x ↦ Real.log (f x)) ≠
+      dirichletForm (additiveReversibilization cycleMatrix3 uniformProb3) uniformProb3 f
+        (fun x ↦ Real.log (f x)) := by
+  intro f
+  have hgen : genDirichletForm cycleMatrix3 uniformProb3 f (fun x ↦ Real.log (f x)) =
+      (5 / 3 : ℝ) * Real.log 2 := by
+    have hf4 : Real.log 4 = 2 * Real.log 2 := by
+      rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]; push_cast; ring
+    simp only [genDirichletForm_apply, generator_apply, Fin.sum_univ_three,
+      uniformProb3_apply, cycleMatrix3_apply, f, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.cons_val]
+    norm_num [Real.log_one, hf4]; ring
+  have hdir : dirichletForm (additiveReversibilization cycleMatrix3 uniformProb3)
+      uniformProb3 f (fun x ↦ Real.log (f x)) = (3 / 2 : ℝ) * Real.log 2 := by
+    have hpos : ∀ x : Fin 3, 0 < uniformProb3 x := fun _ ↦ by norm_num
+    rw [dirichletForm_additiveReversibilization cycleMatrix3 hpos]
+    have hf4 : Real.log 4 = 2 * Real.log 2 := by
+      rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]; push_cast; ring
+    simp only [dirichletForm_apply, Fin.sum_univ_three, uniformProb3_apply, cycleMatrix3_apply, f,
+      Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    norm_num [Real.log_one, hf4]; ring
+  rw [hgen, hdir]
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  linarith
+
+/-- Non-vacuity of Remark 3 on the non-reversible 3-cycle `cycleMatrix3`:
+$\widehat{d} = 2 \ge 2$ and
+$\mathrm{t}_{\mathrm{LS}} \le 30\,\mathrm{t}_{\mathrm{MLS}}\log \widehat{d}$ holds non-trivially
+with the genuine non-reversible `invModLogSobolevConst`. -/
+theorem cycle3_nonreversible_remark3 :
+    sparsityParam (additiveReversibilization cycleMatrix3 uniformProb3) = 2 ∧
+      invLogSobolevConst cycleMatrix3 uniformProb3 ≤
+        30 * invModLogSobolevConst cycleMatrix3 uniformProb3 *
+          Real.log (sparsityParam (additiveReversibilization cycleMatrix3 uniformProb3)) := by
+  have h01 : 0 < additiveReversibilization cycleMatrix3 uniformProb3 (0 : Fin 3) 1 := by
+    simp [additiveReversibilization_apply]
+  have h01_eq : 1 / additiveReversibilization cycleMatrix3 uniformProb3 (0 : Fin 3) 1 = 2 := by
+    simp [additiveReversibilization_apply]
+  have hd : sparsityParam (additiveReversibilization cycleMatrix3 uniformProb3) = 2 := by
+    refine le_antisymm ?_ ?_
+    · refine csSup_le ⟨2, (0 : Fin 3), (1 : Fin 3), h01, h01_eq.symm⟩ ?_
+      rintro r ⟨i, j, hij, rfl⟩
+      fin_cases i <;> fin_cases j <;>
+        simp [additiveReversibilization_apply] at hij ⊢
+    · exact h01_eq ▸ one_div_le_sparsityParam_of_pos h01
+  refine ⟨hd, invLogSobolevConst_le_thirty_mul_of_nonreversible isStochasticMatrix_cycleMatrix3
+    isIrreducible_cycleMatrix3 isProbDist_uniformProb3 isStationaryMeasure_cycleMatrix3
+    (by linarith)⟩
+
+end NonReversibleCycle3
 
 end Papers.arxiv_2503_02793
 

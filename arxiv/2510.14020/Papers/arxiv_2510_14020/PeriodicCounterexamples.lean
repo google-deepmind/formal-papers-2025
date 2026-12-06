@@ -145,6 +145,7 @@ private lemma renewalProb_pure_eq {c : ℕ} (hc : 0 < c) (n : ℕ) :
 section PeriodicDeterministic
 
 /-- Point mass distribution concentrated at jump size `2`. -/
+@[nolint defsWithUnderscore]
 def periodicDetPMF : PMF ℕ := PMF.pure 2
 
 /-- Pointwise evaluation of `Papers.«arxiv-2510.14020».periodicDetPMF`. -/
@@ -154,6 +155,7 @@ theorem periodicDetPMF_apply (j : ℕ) :
   by_cases hj : j = 2 <;> simp [hj]
 
 /-- Canonical product probability measure for deterministic jumps of size `2`. -/
+@[nolint defsWithUnderscore]
 def periodicDetMeasure : Measure (ℕ → ℕ) := pmfProductMeasure periodicDetPMF
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».periodicDetMeasure`. -/
@@ -166,6 +168,7 @@ instance isProbabilityMeasure_periodicDetMeasure :
   rw [periodicDetMeasure_def]; infer_instance
 
 /-- The `n`-th jump of the deterministic period-`2` renewal process. -/
+@[nolint defsWithUnderscore]
 def periodicDetJump (n : ℕ) (w : ℕ → ℕ) : ℕ := w n
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».periodicDetJump`. -/
@@ -285,6 +288,7 @@ end PeriodicDeterministic
 section PeriodicTwoFour
 
 /-- Uniform probability mass function on `{2, 4}`. -/
+@[nolint defsWithUnderscore]
 def periodicTwoFourPMF : PMF ℕ :=
   PMF.ofFinset (fun j ↦ if j = 2 ∨ j = 4 then (2 : ℝ≥0∞)⁻¹ else 0) ({2, 4} : Finset ℕ)
     (by
@@ -301,6 +305,7 @@ theorem periodicTwoFourPMF_apply (j : ℕ) :
     periodicTwoFourPMF j = if j = 2 ∨ j = 4 then (2 : ℝ≥0∞)⁻¹ else 0 := (rfl)
 
 /-- Canonical product probability measure for i.i.d. jumps equally distributed on `{2, 4}`. -/
+@[nolint defsWithUnderscore]
 def periodicTwoFourMeasure : Measure (ℕ → ℕ) := pmfProductMeasure periodicTwoFourPMF
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».periodicTwoFourMeasure`. -/
@@ -313,6 +318,7 @@ instance isProbabilityMeasure_periodicTwoFourMeasure :
   rw [periodicTwoFourMeasure_def]; infer_instance
 
 /-- The `n`-th jump of the `{2, 4}`-valued periodic renewal process. -/
+@[nolint defsWithUnderscore]
 def periodicTwoFourJump (n : ℕ) (w : ℕ → ℕ) : ℕ := w n
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».periodicTwoFourJump`. -/

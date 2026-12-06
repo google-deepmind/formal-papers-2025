@@ -22,13 +22,12 @@ without stretching"*, `arXiv:2511.00223v1`, proved under standard Lean axioms (`
 - **Disclaimer of Warranties**: The original paper is licensed "as-is" and provided without
   warranties of any kind, as set forth in Section 5 of CC BY 4.0
   (https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: The Lean 4 source files (`Papers/arxiv_2511_00223.lean`
-  and `Papers/arxiv_2511_00223/*.lean`) and companion documentation (`README.md`) are
-  an AI-generated formalization adapted from the preprint above, translating its mathematical
-  definitions, theorems, and examples into Lean 4 and supplying complete machine-checked proofs
-  (including a full $C^2$ proof of Theorem 1, whose proof was left to `[2]` in the
-  symposium paper). No endorsement by, or affiliation with, the original authors, ETH Zurich, or
-  the IASS 2024 Symposium is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 source files (`Papers/arxiv_2511_00223/*.lean`)
+  and companion documentation (`README.md`) are an AI-generated formalization adapted from the
+  preprint above, translating its mathematical definitions, theorems, and examples into Lean 4 and
+  supplying complete machine-checked proofs (including full $C^2$ and piecewise-$C^2$ proofs of
+  Theorem 1, whose proof was left to `[2]` in the symposium paper). No endorsement by, or
+  affiliation with, the original authors, ETH Zurich, or the IASS 2024 Symposium is implied.
 
 ## Mathematical Scope
 
@@ -36,24 +35,28 @@ All declarations in `Papers.arxiv_2511_00223` are proved in **standard Lean axio
 (`propext`, `Classical.choice`, `Quot.sound`), with **zero** external `megatheorem` axioms and
 **zero** open-conjecture hypotheses:
 
-- **Globally $C^2$ periodic graph surfaces (Sections 1–3)**: Every formal definition, theorem,
-  differential-geometric identity, and use case in Sections 1–3 of `arXiv:2511.00223v1` is
-  formalized on genuine Euclidean graph immersions `TauCeti.graphImmersion f : ℝ² → ℝ³` and 3D
-  displacement fields `dx : ℝ² → ℝ³`. Whereas `main.tex` states its main duality result (Theorem 1)
-  without proof (*"Admitted. See [2]"*) and sketches a smooth motivation in Section 2,
-  `LinearizedGauss.lean` and `MainTheorem.lean` prove Theorem 1 in full for globally $C^2$ doubly
-  periodic height functions and $C^2$ displacement fields via Darboux rotation potentials and
-  unit-cell integration by parts.
-- **Polyhedral Miura-ori tessellations (Sections 2–3, Example 4) and smooth vs. creased surfaces**:
-  In addition to globally $C^2$ smooth periodic shells, for the polyhedral Miura-ori tessellation
-  highlighted in Sections 2 and 3 (Example 4), `MiuraOri.lean` and `ExplicitModes.lean` directly
-  model the 3D four-parallelogram-panel unit cell in `ℝ³`, proving zero effective shear
-  (`rigidStrain12_eq_zero`), the exact auxetic in-plane Poisson's ratio `-(1 / tan² ψ) < 0`
-  (`inPlanePoissonRatio_eq`, `inPlanePoissonRatio_neg`), and strictly anticlastic bending
-  curvature (`χ.det < 0`) under strain-curvature duality
-  (`miuraOri_anticlastic_curvature_of_duality`). Qualitative discussion of curved-crease
-  shells with discontinuous partial derivatives across creases (citing `[2]`) is modeled in the
-  globally $C^2$ periodic and discrete Miura-ori settings above.
+- **Globally $C^2$ and piecewise-$C^2$ periodic graph surfaces (Sections 1–3)**: Every formal
+  definition, theorem, differential-geometric identity, and use case in Sections 1–3 of
+  `arXiv:2511.00223v1` is formalized on genuine Euclidean graph immersions
+  `TauCeti.graphImmersion f : ℝ² → ℝ³` and 3D displacement fields `dx : ℝ² → ℝ³`. Whereas
+  `main.tex` states its main duality result (Theorem 1) without proof (*"Admitted. See [2]"*)
+  and sketches a smooth motivation in Section 2, `LinearizedGauss.lean` and `MainTheorem.lean`
+  prove Theorem 1 in full for globally $C^2$ doubly periodic height functions and $C^2$
+  displacement fields via Darboux rotation potentials and unit-cell integration by parts, and
+  `PiecewiseTiling.lean`–`PiecewiseDuality.lean` extend Theorem 1 in full to continuous,
+  piecewise-$C^2$ doubly periodic surfaces and deflections over curvilinear periodic tilings
+  (`PeriodicTiling`), covering curved-crease shells and piecewise-linear origami tessellations via
+  tile-by-tile integration by parts and cancellation along shared periodic creases.
+- **Polyhedral Miura-ori tessellations (Sections 2–3, Example 4)**: `MiuraOri.lean`,
+  `MiuraOriModes.lean`, `ExplicitModes.lean`, and `UseCases.lean` model the 3D
+  four-parallelogram-panel Miura-ori unit cell in `ℝ³` (`rigidStrain12_eq_zero`,
+  `inPlanePoissonRatio_eq`, `inPlanePoissonRatio_neg`), realize it as a continuous,
+  piecewise-$C^2$ doubly periodic graph surface `miuraOriSurf` over `miuraOriTiling`, construct its
+  rigid-folding membrane mode `miuraOriMembraneDisp` and explicit continuous piecewise-$C^2$
+  twisting flexure mode `miuraOriTwistingDisp` (`χ₁₁ = 0, χ₂₂ = 0, χ₁₂ = 1`), and derive both
+  Miura-ori shearlessness (`rigidStrain12_eq_zero_of_theorem1`) and strictly anticlastic bending +
+  out-of-plane Poisson's ratio (`miuraOri_anticlastic_curvature_of_theorem1`) directly from the
+  piecewise-$C^2$ Theorem 1 without assuming the duality equation as a hypothesis.
 - **Section 4 (*Extensions and limitations*)**: Qualitative prose surveying finite isometric
   deformations, cutouts, and intermediate bending scales in external references, containing no
   formal theorem statements.
@@ -117,7 +120,7 @@ Three minor statement discrepancies encountered while formalizing `main.tex` (`a
 ### 2. Area-Element Exponent in the Gaussian Curvature Formula for Smooth Graphs
 
 - **Compiled source location**: `arXiv:2511.00223v1`, `main.tex:168` (Section 2, line 168).
-- **Description**: In motivating the linearized compatibility PDE (`\label{eq:deltaK}`, line 172),
+- **Description**: In motivating the linearized compatibility PDE (`main.tex` lines 171–173),
   line 168 recalls the Gaussian curvature of the graph of a smooth function $f$ as
   $$K_f = \frac{\partial_{xx}f\,\partial_{yy}f - (\partial_{xy}f)^2}
     {\sqrt{1 + (\partial_x f)^2 + (\partial_y f)^2}},$$
@@ -173,9 +176,9 @@ Three minor statement discrepancies encountered while formalizing `main.tex` (`a
 | Source section (`arXiv:2511.00223v1`) | Lean module | Key declarations (`Papers.arxiv_2511_00223.*`) |
 | :--- | :--- | :--- |
 | Section 1, Definitions 1–4 (`main.tex` lines 91–137) | `Papers/arxiv_2511_00223/Defs.lean` | `IsDoublyPeriodic`, `infStrainMatrix`, `hasDerivAt_firstFundForm_deflection`, `IsIsometricDeflection`, `effectiveStrain{11,22,12}`, `rawEffectiveStrain{11,22,12}`, `IsEffectiveMembraneMode`, `HasEffectiveCurvature`, `IsEffectiveFlexureMode` |
-| Section 1, Theorem 1 (`\label{thm}`, `main.tex` lines 141–149) | `Papers/arxiv_2511_00223/MainTheorem.lean` | `strainCurvatureForm_eq_zero_of_isometric`, `effective_strain_curvature_orthogonality`, `strainCurvatureForm_effectiveStrainMatrix_eq_zero`, `rawEffective_strain_curvature_weighted_orthogonality`, `rawEffective_strain_curvature_orthogonality_of_eq_periods` |
-| Section 2, Poisson's ratios & linearized Gauss curvature (`main.tex` lines 152–175) | `Papers/arxiv_2511_00223/PrincipalAxes.lean`, `Defs.lean`, `LinearizedGauss.lean`, `MainTheorem.lean` | `inPlanePoissonRatio`, `outOfPlanePoissonRatio`, `poissonRatio_duality_of_shearless`, `surface_poissonRatio_duality_of_shearless`, `darbouxRot`, `hessianCofactorPairing_eq_zero`, `hasDerivAt_gaussCurvature_deflection`, `isIsometricDeflection_swap` |
-| Section 2 & Section 3, Example 4: Miura-ori tessellation (`main.tex` lines 164, 202–204) | `Papers/arxiv_2511_00223/MiuraOri.lean`, `ExplicitModes.lean`, `UseCases.lean` | `MiuraOri.periodVec1`, `MiuraOri.periodVec2`, `MiuraOri.rigidStrain12_eq_zero`, `MiuraOri.inPlanePoissonRatio_eq`, `MiuraOri.inPlanePoissonRatio_neg`, `MiuraOri.miuraOri_anticlastic_curvature_of_duality`, `effectiveStrain12_eq_zero_of_pure_twisting_flexure` |
+| Section 1, Theorem 1 (`main.tex` lines 94, 141–149, smooth & piecewise-$C^2$) | `Papers/arxiv_2511_00223/MainTheorem.lean`, `PiecewiseTiling.lean`, `PiecewiseShift.lean`, `PiecewiseMembrane.lean`, `PiecewiseEdges.lean`, `PiecewiseDuality.lean` | `strainCurvatureForm_eq_zero_of_isometric`, `effective_strain_curvature_orthogonality`, `PeriodicTiling`, `IsPiecewiseC2Surface`, `IsPiecewiseC2Isometric`, `IsPiecewiseC2FlexureMode`, `piecewise_strainCurvatureForm_eq_zero_of_isometric`, `piecewise_effective_strain_curvature_orthogonality`, `piecewise_strainCurvatureForm_effectiveStrainMatrix_eq_zero`, `piecewise_rawEffective_strain_curvature_weighted_orthogonality`, `piecewise_rawEffective_strain_curvature_orthogonality_of_eq_periods` |
+| Section 2, Poisson's ratios & linearized Gauss curvature (`main.tex` lines 152–175) | `Papers/arxiv_2511_00223/PrincipalAxes.lean`, `Defs.lean`, `LinearizedGauss.lean`, `PiecewiseDuality.lean`, `MainTheorem.lean` | `inPlanePoissonRatio`, `outOfPlanePoissonRatio`, `poissonRatio_duality_of_shearless`, `surface_poissonRatio_duality_of_shearless`, `piecewise_surface_poissonRatio_duality_of_shearless`, `darbouxRot`, `hessianCofactorPairing_eq_zero`, `hasDerivAt_gaussCurvature_deflection`, `isIsometricDeflection_swap` |
+| Section 2 & Section 3, Example 4: Miura-ori tessellation (`main.tex` lines 164, 202–204) | `Papers/arxiv_2511_00223/MiuraOri.lean`, `MiuraOriModes.lean`, `ExplicitModes.lean`, `UseCases.lean` | `MiuraOri.periodVec1`, `MiuraOri.periodVec2`, `MiuraOri.miuraOriTiling`, `MiuraOri.miuraOriSurf`, `MiuraOri.miuraOriTwistingDisp`, `MiuraOri.miuraOriMembraneDisp`, `MiuraOri.rigidStrain12_eq_zero_of_theorem1`, `MiuraOri.miuraOri_anticlastic_curvature_of_theorem1`, `MiuraOri.rigidStrain12_eq_zero`, `MiuraOri.inPlanePoissonRatio_eq`, `MiuraOri.inPlanePoissonRatio_neg`, `MiuraOri.miuraOri_anticlastic_curvature_of_duality`, `MiuraOri.witness_miuraOri_twisting_theorem1`, `effectiveStrain12_eq_zero_of_pure_twisting_flexure` |
 | Section 3, Examples 1–3: Flat, simply corrugated, and doubly corrugated surfaces (`main.tex` lines 178–200) | `Papers/arxiv_2511_00223/ExplicitModes.lean`, `UseCases.lean` | `flatPlaneSurf_no_effectiveMembraneMode`, `corrugatedFlexureDisp`, `corrugatedMembraneDisp`, `corrugatedSurf_effectiveStrain22_eq_zero`, `corrugatedSurf_effectiveCurvature22_eq_zero`, `twistingFlexureDisp`, `isEffectiveFlexureMode_twistingFlexureDisp`, `translationGraphFun_effectiveStrain12_eq_zero` |
 | Section 3, Example 5: Principal-axis rotation, auxetic & anauxetic shells (`main.tex` lines 206–212) | `Papers/arxiv_2511_00223/PrincipalAxes.lean`, `MainTheorem.lean`, `ExplicitModes.lean`, `UseCases.lean` | `strainCurvatureForm_conj_of_orth`, `exists_rotMat_diag`, `principal_strain_duality`, `surface_principal_strain_duality`, `auxetic_det_curvature_neg`, `surface_auxetic_det_curvature_neg`, `anauxetic_principal_curvatures_pos`, `surface_anauxetic_principal_curvatures_pos`, `witness_obliqueSurf_nonzero_shear_duality`, `cosCosMembraneDisp`, `witness_cosCosSurf_anauxetic_duality` |
 

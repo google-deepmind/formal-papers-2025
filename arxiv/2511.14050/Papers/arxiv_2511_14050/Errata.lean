@@ -26,29 +26,29 @@ Explicit counterexamples and parameter-inconsistency proofs for the six mathemat
 $\mathbb{R}^2$ demonstrating that all hypotheses of the repaired SFRBS, SRFBS, and ORFBS weak and
 linear convergence theorems are jointly satisfiable on non-degenerate monotone inclusions:
 
-1. **Erratum 1 (`\label{lemma2}`, `momentum.tex:303-377`)**: `lemma2_fails_for_varying_gamma`
+1. **Erratum 1 (Lemma 3.1, `momentum.tex:303-377`)**: `lemma2_fails_for_varying_gamma`
    constructs a 1D instance satisfying `ThreeOperatorAssumption`, `MomentumKernelAssumption`,
-   `IsSFRBSSeq`, and condition `\eqref{27}` with margin $3/8 > 0$, for which `\eqref{17}` fails
+   `IsSFRBSSeq`, and condition Eq. (18) with margin $3/8 > 0$, for which Eq. (9) fails
    at $k = 1$ because $\gamma_{k+1} \ne \gamma_k$ and $B \ne 0$; `sfrbsPsi_neg_for_gamma_one`
-   exhibits a second 1D instance with $\gamma_1 = 1$, $\beta = 1/10$, and $L_0 = 1/4$ where
-   $\Psi_1(0) = -1/75 < 0$, violating the positivity bound `\eqref{28}`.
-2. **Erratum 2 (`\label{theorem2}`, `momentum.tex:379-531`)**:
+   exhibits a 1D instance with $\gamma_1 = 1$, $\beta = 1/10$, and $L_0 = 1/4$ (without Eq. (18))
+   where $1 - L_0 - \gamma_1 \mu = -1/4 < 0$ and $\Psi_1(0) = -1/225 < 0$.
+2. **Erratum 2 (Theorem 3.1 & Theorem 3.2, `momentum.tex:379-531`)**:
    `theorem2_linear1_fails_for_periodic_varying_gamma` constructs a 2D instance with a
    $1/1000$-strongly monotone operator $A$, a $90^\circ$ rotation $B$ ($\mu = 1$), a
    $1/1000$-cocoercive operator $C$, and periodic step sizes $\gamma_{2m} = 1/40$,
-   $\gamma_{2m+1} = 19/20$ satisfying `\eqref{27}` with margin $\ge 1/100 > 0$, whose iterates
+   $\gamma_{2m+1} = 19/20$ satisfying Eq. (18) with margin $\ge 1/100 > 0$, whose iterates
    grow exponentially ($\|x_{2m}\|^2 \ge (5/4)^m$) and fail to converge to the unique zero $0$.
-3. **Erratum 3 (`\label{lemma3}`, `momentum.tex:564-576`)**: `lemma3_fails_at_k_eq_one` exhibits
-   a 1D instance with $u_0 = 1$ where Lemma 3.2 (`\eqref{30}`) fails at $k = 1$.
-4. **Erratum 4 (`\label{remark1}`, `momentum.tex:445-448, 807-815`)**:
+3. **Erratum 3 (Lemma 3.2, `momentum.tex:564-576`)**: `lemma3_fails_at_k_eq_one` exhibits
+   a 1D instance with $u_0 = 1$ where Lemma 3.2 (Eq. (25)) fails at $k = 1$.
+4. **Erratum 4 (Remark 3.1(iii) & Remark 3.2(ii), `momentum.tex:445-448, 807-815`)**:
    `remark1_iii_sum_not_monotone` shows $D = A_2 + B$ need not be monotone when $A_2$ is only
-   Lipschitz; `remark2_ii_printed_diverges` shows the printed iteration `\eqref{remark2+}` with
+   Lipschitz; `remark2_ii_printed_diverges` shows the printed iteration Eq. (41) with
    $- \gamma C y_k + A_2 x_{k-1}$ diverges exponentially to $+\infty$ for $A_2 = \mathrm{Id}$,
    $\gamma = 1/10$.
-5. **Erratum 5 (`\label{theorem4}`, `momentum.tex:1059-1074`)**: `theorem4_conditions_inconsistent`
+5. **Erratum 5 (Theorem 3.5, `momentum.tex:1059-1074`)**: `theorem4_conditions_inconsistent`
    proves that whenever $\mu > 0$ and $1 - (1 + \varepsilon_6)\gamma^2\mu^2 > 0$, conditions (i)
    and (iii) of Theorem 3.5 cannot hold simultaneously.
-6. **Erratum 6 (`\label{linear3}`, `momentum.tex:1186-1200`)**:
+6. **Erratum 6 (Theorem 3.6, `momentum.tex:1186-1200`)**:
    `linear3_alpha_lower_bound_inconsistent` proves that the lower bound on $\alpha$ in Theorem 3.6
    forces $\nu_k < 0$, contradicting Theorem 3.5(i).
 7. **Joint non-vacuity (`nontrivial_joint_witness_all_algorithms`)**: simultaneous satisfaction of
@@ -124,9 +124,9 @@ private lemma err1State_fst (k : ℕ) :
     (err1State k).1 = seqPrev (1 : ℝ) err1X k := by
   cases k <;> rfl
 
-/-- **Erratum 1 (`\label{lemma2}`, `momentum.tex:303-377`)**: Lemma 3.1 (`\eqref{17}`) fails at
+/-- **Erratum 1 (`momentum.tex:303-377`)**: Lemma 3.1 (Eq. (9)) fails at
 $k = 1$ when $\gamma_{k+1} \ne \gamma_k$ and $B \ne 0$, even when all hypotheses of Assumption 3.1
-and step-size condition `\eqref{27}` hold with uniform margin $3/8 > 0$. -/
+and step-size condition Eq. (18) hold with uniform margin $3/8 > 0$. -/
 theorem lemma2_fails_for_varying_gamma :
     let S : ℝ →L[ℝ] ℝ := ContinuousLinearMap.id ℝ ℝ
     let A : ℝ → Set ℝ := ofFun 0
@@ -251,10 +251,11 @@ private lemma err1bState_fst (k : ℕ) :
     (err1bState k).1 = seqPrev (1 : ℝ) err1bX k := by
   cases k <;> rfl
 
-/-- **Erratum 1 & 2 (Lyapunov nonnegativity failure `\eqref{28}`)**: on $\mathbb{R}$ with
-$\gamma_1 = 1$, $\beta = 1/10$, and $L_0 = 1/4$, Assumption 3.1 and `IsSFRBSSeq` hold, yet
-$1 - L_0 - \gamma_1 \mu = -1/4 < 0$ and $\Psi_1(0) = -1/75 < 0$, violating `\eqref{28}` in
-Theorems 3.1 and 3.2. -/
+/-- **Erratum 1 & 2 (Lyapunov nonnegativity requires step-size bound, Eq. (19))**: on
+$\mathbb{R}$ with $\gamma_1 = 1$, $\beta = 1/10$, and $L_0 = 1/4$, Assumption 3.1 and `IsSFRBSSeq`
+hold (without step-size condition Eq. (18)), yet $1 - L_0 - \gamma_1 \mu = -1/4 < 0$ and
+$\Psi_1(0) = -1/225 < 0$, showing Eq. (19) in Theorems 3.1 and 3.2 does not follow from
+Assumption 3.1 alone. -/
 theorem sfrbsPsi_neg_for_gamma_one :
     let S : ℝ →L[ℝ] ℝ := ContinuousLinearMap.id ℝ ℝ
     let A : ℝ → Set ℝ := ofFun 0
@@ -513,10 +514,10 @@ private lemma err2X_even_growth (m : ℕ) :
       exact (mul_le_mul_of_nonneg_left hx_pow (by norm_num)).trans hx_step
     exact ⟨hx_ge, by linarith⟩
 
-/-- **Erratum 2 (`\label{theorem2}`, `momentum.tex:379-531`)**: both Theorem 3.1
+/-- **Erratum 2 (`momentum.tex:379-531`)**: both Theorem 3.1
 and Theorem 3.2 fail when $\gamma_k$ is allowed to vary, even when $A$ is $(1/1000)$-strongly
 monotone, $B$ is a $1$-Lipschitz skew-symmetric rotation, $C$ is $(1/1000)$-cocoercive, and
-condition `\eqref{27}` holds uniformly with margin $\ge 1/100 > 0$: the iterates grow
+condition Eq. (18) holds uniformly with margin $\ge 1/100 > 0$: the iterates grow
 exponentially ($\|x_{2m}\|^2 \ge (5/4)^m \ge 1$) and fail to converge to the unique zero $0$. -/
 theorem theorem2_linear1_fails_for_periodic_varying_gamma :
     let H := EuclideanSpace ℝ (Fin 2)
@@ -681,7 +682,7 @@ private noncomputable def err3U : ℕ → ℝ
   | 0 => 1
   | _ + 1 => 0
 
-/-- **Erratum 3 (`\label{lemma3}`, `momentum.tex:564-576`)**: Lemma 3.2 (`\eqref{30}`) fails at
+/-- **Erratum 3 (`momentum.tex:564-576`)**: Lemma 3.2 (Eq. (25)) fails at
 $k = 1$ for arbitrary initial $u_0 \in \mathcal{H}$ (here $u_0 = 1$, $x_{-1} = x_0 = y_{-1} = 0$,
 $\gamma = 1/4$, $\varepsilon_2 = 1$). -/
 theorem lemma3_fails_at_k_eq_one :
@@ -745,7 +746,7 @@ end Erratum3
 
 section Erratum4
 
-/-- **Erratum 4(i) (`\label{remark1}` (iii), `momentum.tex:445-448`)**: when $A_2$ is only
+/-- **Erratum 4(i) (Remark 3.1(iii), `momentum.tex:445-448`)**: when $A_2$ is only
 $L$-Lipschitz (without assuming $A_2$ is monotone) and $B$ is monotone, the sum $D = A_2 + B$ need
 not be monotone. -/
 theorem remark1_iii_sum_not_monotone :
@@ -792,7 +793,7 @@ private lemma err4X_geom_growth (k : ℕ) :
     rw [pow_succ']
     exact (mul_le_mul_of_nonneg_left ih (by norm_num)).trans hlo
 
-/-- **Erratum 4(ii) (`\label{remark2}` (ii), `\eqref{remark2+}`, `momentum.tex:807-815`)**: the
+/-- **Erratum 4(ii) (Remark 3.2(ii), Eq. (41), `momentum.tex:807-815`)**: the
 printed four-operator update $x_{k+1} = J_{\gamma A_1}(x_k - 2\gamma A_2 x_k - \gamma B y_k -
 \gamma C y_k + A_2 x_{k-1})$ diverges exponentially to $+\infty$ for $A_1 = 0$, $A_2 = \mathrm{Id}$,
 $B = 0$, $C = \mathrm{Id}$, $\gamma = 1/10$, $x_{-1} = x_0 = 1$, never converging to the unique
@@ -834,7 +835,7 @@ end Erratum4
 
 section Erratum5And6
 
-/-- **Erratum 5 (`\label{theorem4}`, `momentum.tex:1059-1074`)**: whenever $\mu > 0$ and
+/-- **Erratum 5 (`momentum.tex:1059-1074`)**: whenever $\mu > 0$ and
 $1 - (1 + \varepsilon_6)\gamma^2\mu^2 > 0$, the step-size condition (iii) of Theorem 3.5 forces
 $\nu_k < 0$, making conditions (i) and (iii) mutually inconsistent. -/
 theorem theorem4_conditions_inconsistent
@@ -874,7 +875,7 @@ theorem theorem4_conditions_inconsistent
   have h3 : 0 < γ / ε₅ := by positivity
   linarith
 
-/-- **Erratum 6 (`\label{linear3}`, `momentum.tex:1186-1200`)**: the lower bound
+/-- **Erratum 6 (`momentum.tex:1186-1200`)**: the lower bound
 $\alpha > 1 - (1 + \varepsilon_6)\gamma^2\mu^2 - \gamma\mu(\varepsilon_5\mu + 1)$ in Theorem 3.6
 forces $\nu_k < 0$, directly contradicting Theorem 3.5(i) ($\nu_k \ge \varepsilon > 0$). -/
 theorem linear3_alpha_lower_bound_inconsistent
@@ -1041,10 +1042,9 @@ theorem nontrivial_joint_witness_all_algorithms :
       sfrbs_rlinear_of_stronglyMonotone_A hS hThree (by norm_num) hA_sm hM hseq
         (by norm_num) hcond_sfrbs⟩
   · intro x y u hseq
-    exact ⟨srfbs_tendsto_toWeakSpace (yPrev₀ := (0 : Vec2)) hThree hM zero_lt_one (by norm_num)
-        hcond_srfbs hseq,
-      srfbs_rlinear_of_stronglyMonotone_A (yPrev₀ := (0 : Vec2)) hThree (by norm_num) hA_sm hM
-        zero_lt_one (by norm_num) hcond_srfbs hseq⟩
+    exact ⟨srfbs_tendsto_toWeakSpace hThree hM zero_lt_one (by norm_num) hcond_srfbs hseq,
+      srfbs_rlinear_of_stronglyMonotone_A hThree (by norm_num) hA_sm hM zero_lt_one (by norm_num)
+        hcond_srfbs hseq⟩
 
 end JointNonVacuityWitness
 

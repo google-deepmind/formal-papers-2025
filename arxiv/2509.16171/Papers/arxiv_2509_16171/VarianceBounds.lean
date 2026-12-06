@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Sorci, "Analyzing and improving a
-   classical Betti number estimation algorithm", arXiv:2509.16171,
+   classical Betti number estimation algorithm", arXiv:2509.16171v1,
    https://arxiv.org/abs/2509.16171. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Probability.Moments.SubGaussian
 /-!
 # Concentration Inequalities, Variance Bounds, and Corollaries
 
-Formalization of Theorems 2, 3, and 5 and Corollaries 6 and 7 of `arXiv:2509.16171`:
+Formalization of Theorems 2, 3, and 5 and Corollaries 6 and 7 of `arXiv:2509.16171v1`:
 
 - `hoeffding_inequality`, `hoeffding_iid_mean`: Theorem 2 (Hoeffding inequality,
   `main.tex:188-194`).
@@ -31,14 +31,14 @@ Formalization of Theorems 2, 3, and 5 and Corollaries 6 and 7 of `arXiv:2509.161
   Theorem 3 (Chebyshev inequality, `main.tex:196-202`).
 - `secondMoment_ge_lower_bound`, `secondMoment_le_upper_bound`,
   `variance_pathEstimator_le_upper_bound`, `cbne_chebyshev_sample_complexity`:
-  Theorem 5 (`\label{thm:variance_bd_main}`, `main.tex:274-317`).
+  Theorem 5 (`main.tex:274-317`).
 - `secondMoment_ge_spectral_lower_bound`: symmetrized-matrix spectral lower bound used for
   growing path lengths `\ell \to \infty`.
 - `secondMoment_le_general`, `secondMoment_le_cliqueComplex`:
   Corollary 6 (`main.tex:346-366`).
 - `secondMoment_bounds_of_dim_eq`, `variance_le_of_dim_eq`,
   `cor_var_bounds_asymp_counterexample`, `cor_var_bounds_asymp`:
-  Corollary 7 (`\label{cor:var_bounds_asymp}`, `main.tex:370-383`) together with a counterexample
+  Corollary 7 (`main.tex:370-385`) together with a counterexample
   showing why `\delta(S_k) \in \Omega(n)` is needed for the asymptotic variance lower bound.
 -/
 
@@ -326,7 +326,7 @@ private lemma transitionMatrix_pow_le_one {n k : ℕ} (Γ : PreAbstractSimplicia
         Finset.single_le_sum (fun τ' _ ↦ h.1 σ τ') (Finset.mem_univ τ)
     _ = 1 := h.2 σ
 
-/-- Theorem 5, lower bound (`\label{thm:variance_bd_main}`, `main.tex:278`):
+/-- Theorem 5, lower bound (`main.tex:278`):
 for `k > 0`,
 `(1 - \frac{d_{\mathrm{up}} + k + 1}{n})^\ell \frac{1}{|S_k|} \sum_\sigma \|H\ket{\sigma}\|_1^\ell
 \le \mathbb{E}[|f_k(\overline{\bm{\sigma}})|^2]`. -/
@@ -567,7 +567,7 @@ private lemma sum_closed_paths_at_step_le {n k ℓ : ℕ} (Γ : PreAbstractSimpl
           (inv_nonneg.mpr (Nat.cast_nonneg _))
     _ = (Fintype.card (KSimplex Γ k) : ℝ)⁻¹ := mul_one _
 
-/-- Theorem 5, upper bound (`\label{thm:variance_bd_main}`, `main.tex:278`):
+/-- Theorem 5, upper bound (`main.tex:278`):
 `\mathbb{E}[|f_k|^2] \le \frac{1}{|S_k|} \sum_\sigma \|H\ket{\sigma}\|_1^{2\ell}`. -/
 theorem secondMoment_le_upper_bound {n k ℓ : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
     [Nonempty (KSimplex Γ k)] :
@@ -683,7 +683,7 @@ theorem secondMoment_le_upper_bound {n k ℓ : ℕ} (Γ : PreAbstractSimplicialC
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
         rw [← mul_assoc, inv_mul_cancel₀ hℓ_pos.ne', one_mul]
 
-/-- Variance upper bound from Theorem 5 (`\label{thm:variance_bd_main}`, `main.tex:314`):
+/-- Variance upper bound from Theorem 5 (`main.tex:314`):
 `\mathrm{Var}[f_k] \le \frac{1}{|S_k|} \sum_\sigma \|H\ket{\sigma}\|_1^{2\ell}`. -/
 theorem variance_pathEstimator_le_upper_bound {n k ℓ : ℕ}
     (Γ : PreAbstractSimplicialComplex (Fin n)) [Nonempty (KSimplex Γ k)] :
@@ -694,7 +694,7 @@ theorem variance_pathEstimator_le_upper_bound {n k ℓ : ℕ}
     (X := pathEstimator Γ k ℓ) (Measurable.of_discrete.aestronglyMeasurable)
   exact hle.trans (secondMoment_le_upper_bound Γ)
 
-/-- Theorem 5, sample complexity part (`\label{thm:variance_bd_main}`, `main.tex:280-284`):
+/-- Theorem 5, sample complexity part (`main.tex:280-284`):
 using `N_p \ge \frac{1}{\eta \epsilon^2} \frac{1}{|S_k|} \sum_\sigma \|H\ket{\sigma}\|_1^{2\ell}`
 i.i.d. sample paths in Algorithm 1 yields an `(\epsilon, \eta)`-estimate for the normalized trace
 `\frac{1}{|S_k|} \tr(H^\ell)`. -/
@@ -1271,7 +1271,7 @@ theorem variance_le_of_dim_eq {n k ℓ : ℕ} (Γ : PreAbstractSimplicialComplex
 (`main.tex:374`): for every `n ≥ 3`, the `1`-dimensional complex on `Fin n` with a single edge
 `{0, 1}` has `HasComplexDim Γ 1` (so `k = 1 ∈ o(n)`), `\delta(S_1) = 0`, and
 `(1 + \delta(S_1)/n)^\ell = 1`, yet `f_1` is deterministic and `\mathrm{Var}[f_1] = 0`.
-See `Papers/arxiv_2509_16171/README.md` (`## Formalization Notes`). -/
+See `README.md` (`## Formalization Notes`). -/
 theorem cor_var_bounds_asymp_counterexample (n ℓ : ℕ) (hn : 3 ≤ n) :
     ∃ (Γ : PreAbstractSimplicialComplex (Fin n)) (hdim : HasComplexDim Γ 1),
       have : Nonempty (KSimplex Γ 1) := hdim.nonempty
@@ -1316,7 +1316,7 @@ theorem cor_var_bounds_asymp_counterexample (n ℓ : ℕ) (hn : 3 ≤ n) :
   refine ⟨Γ, hdim, hdeg0, ?_, hvar0⟩
   simp [hdeg0]
 
-/-- Corollary 7 (`\label{cor:var_bounds_asymp}`, `main.tex:370-385`, repaired):
+/-- Corollary 7 (`main.tex:370-385`, repaired):
 for a sequence of `k_j`-dimensional complexes `\Gamma_j` on `n_j \to \infty` vertices with
 `0 < k_j`, `k_j \in o(n_j)`, and fixed path length `\ell \ge 1`:
 1. `\mathrm{Var}[f_{k_j}] = \mathcal{O}((1 + \Delta(S_{k_j})/n_j)^{2\ell})` unconditionally.

@@ -33,7 +33,8 @@ Lean axioms.
 ## Main declarations
 
 * `auxConvConst`, `auxConvConst_def`, `auxConvConst_pos`, `expEMConvConst`,
-  `expEMConvConst_def`, `expEMConvConst_pos`: explicit `M`-independent convergence constants.
+  `expEMConvConst_def`, `expEMConvConst_pos`, `expEMAlg1ConvConst`, `expEMAlg1ConvConst_def`,
+  `expEMAlg1ConvConst_pos`: explicit `M`-independent convergence constants.
 * `aestronglyMeasurable_sSup_auxProcess_sub_sol`, `memLp_sSup_auxProcess_sub_sol`,
   `integral_sq_sSup_auxProcess_sub_sol_le`: measurability, `L²` integrability, and **Lemma 3**
   `O(δ^{1 - ε})` bound comparing `auxProcess` and `x`.
@@ -45,6 +46,12 @@ Lean axioms.
   `HasGradLowerBound h L₁`.
 * `strongOrder_expEMPath_sub_sol_of_isCompact`: compact-manifold corollary deducing Assumptions 3
   and 4 automatically from `IsRegularZeroLocus h` and `IsCompact (zeroLocus h)`.
+* `aestronglyMeasurable_sSup_expEMPathAlg1_sub_sol`, `memLp_sSup_expEMPathAlg1_sub_sol`,
+  `integral_sq_sSup_expEMPathAlg1_sub_sol_le`, `strongOrder_expEMPathAlg1_sub_sol_le`,
+  `integral_sq_sSup_expEMPathAlg1_sub_sol_le_of_one`,
+  `strongOrder_expEMPathAlg1_sub_sol_le_of_one`, `strongOrder_expEMPathAlg1_sub_sol_of_isCompact`:
+  matching **Theorem 2** strong convergence theorems for Algorithm 1's literal right-endpoint
+  interpolation `expEMPathAlg1`.
 
 ## Source correspondence
 
@@ -123,6 +130,30 @@ theorem expEMConvConst_pos (n m d : ℕ) {L₁ L₂ L₃ L C ε : ℝ} (hC : 0 <
   have hstep := stepDiscretizationConst_pos m d (L₁ := L₁) (L₂ := L₂) (L₃ := L₃) hC hT hε
   have haux := auxConvConst_nonneg n m d (L₁ := L₁) (L₂ := L₂) (L₃ := L₃) (L := L) hC hT hε
   linarith
+
+/-- Explicit `M`-independent constant for Theorem 2 using Algorithm 1's right-endpoint
+interpolation `expEMPathAlg1`. -/
+def expEMAlg1ConvConst (n m d : ℕ) (L₁ L₂ L₃ L C : ℝ) (T : ℝ≥0) (ε : ℝ) : ℝ :=
+  2 * expEMConvConst n m d L₁ L₂ L₃ L C T ε +
+    16 * C ^ 2 * (T : ℝ) * (T : ℝ) ^ ε +
+    4 * C ^ 2 * (d : ℝ) ^ 2 * (2 * (4 * (T : ℝ)) ^ ε / ε + 4 * (T : ℝ) ^ ε)
+
+/-- Definitional unfolding of `expEMAlg1ConvConst`. -/
+theorem expEMAlg1ConvConst_def (n m d : ℕ) (L₁ L₂ L₃ L C : ℝ) (T : ℝ≥0) (ε : ℝ) :
+    expEMAlg1ConvConst n m d L₁ L₂ L₃ L C T ε =
+      2 * expEMConvConst n m d L₁ L₂ L₃ L C T ε +
+        16 * C ^ 2 * (T : ℝ) * (T : ℝ) ^ ε +
+        4 * C ^ 2 * (d : ℝ) ^ 2 * (2 * (4 * (T : ℝ)) ^ ε / ε + 4 * (T : ℝ) ^ ε) := by
+  rfl
+
+/-- Positivity of `expEMAlg1ConvConst` whenever `C > 0`, `T > 0`, and `ε > 0`. -/
+theorem expEMAlg1ConvConst_pos (n m d : ℕ) {L₁ L₂ L₃ L C ε : ℝ} (hC : 0 < C)
+    {T : ℝ≥0} (hT : 0 < T) (hε : 0 < ε) :
+    0 < expEMAlg1ConvConst n m d L₁ L₂ L₃ L C T ε := by
+  rw [expEMAlg1ConvConst_def]
+  have hT_pos : (0 : ℝ) < (T : ℝ) := NNReal.coe_pos.2 hT
+  have hconv := expEMConvConst_pos n m d (L₁ := L₁) (L₂ := L₂) (L₃ := L₃) (L := L) hC hT hε
+  positivity
 
 end Constants
 
@@ -818,6 +849,22 @@ private lemma sSup_Icc_eq_max_rat_sol {f : ℝ≥0 → ℝ} {T : ℝ≥0} {M : �
     exact (hball ⟨hs_ball, hs_Ico⟩).not_ge (le_ciSup hbdd_S ⟨s, Or.inl (mem_ratGridIcc_iff.2
       ⟨Or.inr (Or.inr ⟨q, rfl⟩), zero_le, hs_Ico.2.le.trans (gridPt_le_of_le hM.ne' k.2)⟩)⟩)
 
+private lemma bddAbove_expEMPath_sub_sol_ae {T : ℝ≥0} {M : ℕ}
+    {hWf : ∀ j, IsFilteredPreBrownianReal ℱ (W j) P}
+    (hsol : IsManifoldSDESolution h ℱ W P hWf αs α x x₀) :
+    ∀ᵐ ω₀ ∂P, BddAbove ((fun t : ℝ≥0 ↦
+      ‖expEMPath h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T) := by
+  filter_upwards [hsol.ae_continuous] with ω₀ hxc
+  obtain ⟨B, hB⟩ := (isCompact_Icc.image hxc.norm).bddAbove
+  refine ⟨(∑ k ∈ Finset.range (M + 1), ‖expEMIterate h αs α W T M x₀ k ω₀‖) + B, ?_⟩
+  rintro _ ⟨t, ht, rfl⟩
+  have hle_hat : ‖expEMPath h αs α W T M x₀ t ω₀‖ ≤
+      ∑ k ∈ Finset.range (M + 1), ‖expEMIterate h αs α W T M x₀ k ω₀‖ := by
+    rw [expEMPath_def]
+    exact Finset.single_le_sum (f := fun k ↦ ‖expEMIterate h αs α W T M x₀ k ω₀‖)
+      (fun _ _ ↦ norm_nonneg _) (Finset.mem_range.2 (Nat.lt_succ_of_le (gridIndex_le T M t)))
+  exact (norm_sub_le _ _).trans (add_le_add hle_hat (hB ⟨t, ht, rfl⟩))
+
 /-- Almost-sure strong measurability of `ω₀ ↦ sup_{0 ≤ t ≤ T} ‖x̂(t) - x(t)‖`. -/
 theorem aestronglyMeasurable_sSup_expEMPath_sub_sol (hr : IsRegularZeroLocus h) {L : ℝ}
     (hL : HasCoeffLipschitz h αs (stratToItoDrift α) α L) (hW : IsFilteredIndepPreBrownian ℱ W P)
@@ -827,7 +874,6 @@ theorem aestronglyMeasurable_sSup_expEMPath_sub_sol (hr : IsRegularZeroLocus h) 
     AEStronglyMeasurable (fun ω₀ ↦ sSup ((fun t : ℝ≥0 ↦
       ‖expEMPath h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)) P := by
   have := hW.isProbabilityMeasure
-  let hWf := hW.coord_isFilteredPreBrownianReal
   let S : Set ℝ≥0 := ratGridIcc 0 T ∪ Set.range (fun k : Fin M ↦ gridPt T M k.1)
   have _ : Countable S := ((countable_ratGridIcc 0 T).union (Set.countable_range _)).to_subtype
   have hx₀_sm := init_stronglyMeasurable_of_sol hsol
@@ -840,8 +886,8 @@ theorem aestronglyMeasurable_sSup_expEMPath_sub_sol (hr : IsRegularZeroLocus h) 
       rw [heq]
       exact (expEMIterate_stronglyMeasurable_of_lipschitz hr hL T M hx₀_mem hx₀_sm hW.2.2.1
         (gridIndex T M t)).mono (ℱ.le _)
-    have hx_pi : StronglyMeasurable (fun ω₀ i ↦ x t ω₀ i) := by
-      exact (measurable_pi_iff.mpr fun i ↦
+    have hx_pi : StronglyMeasurable (fun ω₀ i ↦ x t ω₀ i) :=
+      (measurable_pi_iff.mpr fun i ↦
         (((hsol.coord_isMultiItoProcess i).isStronglyPredictable_X.stronglyAdapted t).mono
           (ℱ.le t)).measurable).stronglyMeasurable
     have hx_sm : StronglyMeasurable (fun ω₀ ↦ x t ω₀) :=
@@ -857,25 +903,11 @@ theorem aestronglyMeasurable_sSup_expEMPath_sub_sol (hr : IsRegularZeroLocus h) 
         (Set.Ico (gridPt T M k.1) (gridPt T M (k.1 + 1))) := fun t ht ↦ by
       dsimp only; rw [expEMPath_eq_iterate_of_mem_Ico hT hM k.2 ht ω₀]
     exact ContinuousOn.congr (Continuous.continuousOn (continuous_const.sub hxc).norm) heq
-  have hbdd_ae : ∀ᵐ ω₀ ∂P, BddAbove ((fun t : ℝ≥0 ↦
-      ‖expEMPath h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T) := by
-    filter_upwards [hsol.ae_continuous] with ω₀ hxc
-    obtain ⟨B, hB⟩ := (isCompact_Icc.image hxc.norm).bddAbove
-    refine ⟨(∑ k ∈ Finset.range (M + 1), ‖expEMIterate h αs α W T M x₀ k ω₀‖) + B, ?_⟩
-    rintro _ ⟨t, ht, rfl⟩
-    have hle_hat : ‖expEMPath h αs α W T M x₀ t ω₀‖ ≤
-        ∑ k ∈ Finset.range (M + 1), ‖expEMIterate h αs α W T M x₀ k ω₀‖ := by
-      rw [expEMPath_def]
-      exact Finset.single_le_sum (f := fun k ↦ ‖expEMIterate h αs α W T M x₀ k ω₀‖)
-        (fun _ _ ↦ norm_nonneg _)
-        (Finset.mem_range.2 (Nat.lt_succ_of_le (gridIndex_le T M t)))
-    have hle_x : ‖x t ω₀‖ ≤ B := hB ⟨t, ht, rfl⟩
-    exact (norm_sub_le _ _).trans (add_le_add hle_hat hle_x)
   have hae_eq : (fun ω₀ ↦ sSup ((fun t : ℝ≥0 ↦
         ‖expEMPath h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)) =ᵐ[P]
       fun ω₀ ↦ max ‖expEMPath h αs α W T M x₀ T ω₀ - x T ω₀‖
         (⨆ p : S, ‖expEMPath h αs α W T M x₀ p.1 ω₀ - x p.1 ω₀‖) := by
-    filter_upwards [hcont_ae, hbdd_ae] with ω₀ hcont hbdd
+    filter_upwards [hcont_ae, bddAbove_expEMPath_sub_sol_ae hsol] with ω₀ hcont hbdd
     exact sSup_Icc_eq_max_rat_sol hT hM hcont hbdd
   exact ((hpath_sm T).aestronglyMeasurable.aemeasurable.sup
     (AEMeasurable.iSup fun p : S ↦
@@ -1124,6 +1156,342 @@ theorem strongOrder_expEMPath_sub_sol_of_isCompact (hr : IsRegularZeroLocus h)
   exact ⟨L₁, L₂, L₃, hL₁, hL₂₃, fun {T ε} hT hε {M} hM ↦
     strongOrder_expEMPath_sub_sol_le hr.contDiff hL₁ hL₂₃ htan hα_diff hL hC hW hW_cont hT hε hM
       hsol hx₀_mem⟩
+
+private lemma sSup_Icc_eq_max_rat_sol_Ioc {f : ℝ≥0 → ℝ} {T : ℝ≥0} {M : ℕ} (hT : 0 < T)
+    (hM : 0 < M)
+    (hcont : ∀ k : Fin M, ContinuousOn f (Set.Ioc (gridPt T M k.1) (gridPt T M (k.1 + 1))))
+    (hbdd : BddAbove (f '' Set.Icc 0 T)) :
+    sSup (f '' Set.Icc 0 T) = max (f 0) (⨆ p : {t : ℝ≥0 // t ∈ ratGridIcc 0 T ∪
+      (Set.range (fun k : Fin M ↦ gridPt T M (k.1 + 1)))}, f p.1) := by
+  let S : Set ℝ≥0 := ratGridIcc 0 T ∪ Set.range (fun k : Fin M ↦ gridPt T M (k.1 + 1))
+  have hS_sub : S ⊆ Set.Icc 0 T := by
+    rintro t (ht | ⟨k, rfl⟩)
+    · exact (mem_ratGridIcc_iff.1 ht).2
+    · exact ⟨zero_le, gridPt_le_of_le hM.ne' k.2⟩
+  have _ : Nonempty S := ⟨⟨0, Or.inl (mem_ratGridIcc_iff.2 ⟨Or.inl rfl, le_rfl, zero_le⟩)⟩⟩
+  have hbdd_S : BddAbove (Set.range fun p : S ↦ f p.1) :=
+    let ⟨B, hB⟩ := hbdd; ⟨B, by rintro _ ⟨p, rfl⟩; exact hB ⟨p.1, hS_sub p.2, rfl⟩⟩
+  refine le_antisymm (csSup_le ⟨f 0, 0, ⟨le_rfl, zero_le⟩, rfl⟩ ?_)
+    (max_le (le_csSup hbdd ⟨0, ⟨le_rfl, zero_le⟩, rfl⟩)
+      (ciSup_le fun p ↦ le_csSup hbdd ⟨p.1, hS_sub p.2, rfl⟩))
+  rintro _ ⟨t, ht, rfl⟩; obtain h_eq | ht_pos := ht.1.eq_or_lt
+  · rw [← h_eq]; exact le_max_left _ _
+  · obtain ⟨hk, ht_Ioc⟩ := gridRightIndex_mem_Ioc_of_pos_of_le hT hM ht_pos ht.2
+    let k : Fin M := ⟨gridRightIndex T M t - 1, hk⟩
+    have ht_Ioc' : t ∈ Set.Ioc (gridPt T M k.1) (gridPt T M (k.1 + 1)) := by
+      simpa [k, Nat.sub_add_cancel (gridRightIndex_pos_of_pos_of_le hT hM ht_pos)] using ht_Ioc
+    refine le_trans ?_ (le_max_right _ _)
+    obtain ht_end | ht_lt := ht_Ioc'.2.eq_or_lt
+    · exact le_ciSup hbdd_S ⟨t, Or.inr ⟨k, ht_end.symm⟩⟩
+    · by_contra hgt; push Not at hgt
+      obtain ⟨ε, _, hball⟩ := Metric.mem_nhdsWithin_iff.1
+        ((hcont k t ht_Ioc').preimage_mem_nhdsWithin (isOpen_Ioi.mem_nhds hgt))
+      obtain ⟨q, hq1, hq2⟩ := exists_rat_btwn
+        (lt_min (by linarith : (t : ℝ) < (t : ℝ) + ε) (NNReal.coe_lt_coe.2 ht_lt))
+      let s : ℝ≥0 := Real.toNNReal (q : ℝ)
+      have hsc : (s : ℝ) = (q : ℝ) := Real.coe_toNNReal _ ((NNReal.coe_nonneg t).trans hq1.le)
+      have hs_Ioc : s ∈ Set.Ioc (gridPt T M k.1) (gridPt T M (k.1 + 1)) :=
+        ⟨ht_Ioc'.1.trans (NNReal.coe_lt_coe.1 (hsc ▸ hq1)),
+         (NNReal.coe_lt_coe.1 (hsc ▸ hq2.trans_le (min_le_right _ _))).le⟩
+      have hs_ball : s ∈ Metric.ball t ε := by
+        rw [Metric.mem_ball, NNReal.dist_eq, hsc, abs_of_nonneg (by linarith)]
+        linarith [hq2.trans_le (min_le_left _ _)]
+      exact (hball ⟨hs_ball, hs_Ioc⟩).not_ge (le_ciSup hbdd_S ⟨s, Or.inl (mem_ratGridIcc_iff.2
+        ⟨Or.inr (Or.inr ⟨q, rfl⟩), zero_le, hs_Ioc.2.trans (gridPt_le_of_le hM.ne' k.2)⟩)⟩)
+
+/-- Almost-sure strong measurability of `ω₀ ↦ sup_{0 ≤ t ≤ T} ‖expEMPathAlg1(t) - x(t)‖`. -/
+theorem aestronglyMeasurable_sSup_expEMPathAlg1_sub_sol (hr : IsRegularZeroLocus h) {L : ℝ}
+    (hL : HasCoeffLipschitz h αs (stratToItoDrift α) α L) (hW : IsFilteredIndepPreBrownian ℱ W P)
+    {T : ℝ≥0} {M : ℕ} (hT : 0 < T) (hM : 0 < M)
+    (hsol : IsManifoldSDESolution h ℱ W P hW.coord_isFilteredPreBrownianReal αs α x x₀)
+    (hx₀_mem : ∀ ω₀, x₀ ω₀ ∈ zeroLocus h) :
+    AEStronglyMeasurable (fun ω₀ ↦ sSup ((fun t : ℝ≥0 ↦
+      ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)) P := by
+  have := hW.isProbabilityMeasure
+  let S : Set ℝ≥0 := ratGridIcc 0 T ∪ Set.range (fun k : Fin M ↦ gridPt T M (k.1 + 1))
+  have _ : Countable S := ((countable_ratGridIcc 0 T).union (Set.countable_range _)).to_subtype
+  have hx₀_sm := init_stronglyMeasurable_of_sol hsol
+  have hpath_sm : ∀ t : ℝ≥0, StronglyMeasurable (fun ω₀ ↦
+      ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) := fun t ↦ by
+    have hhat : StronglyMeasurable (fun ω₀ ↦ expEMPathAlg1 h αs α W T M x₀ t ω₀) := by
+      have heq : (fun ω₀ ↦ expEMPathAlg1 h αs α W T M x₀ t ω₀) =
+          expEMIterate h αs α W T M x₀ (gridRightIndex T M t) :=
+        funext fun ω₀ ↦ expEMPathAlg1_def T M t ω₀
+      rw [heq]; exact (expEMIterate_stronglyMeasurable_of_lipschitz hr hL T M hx₀_mem hx₀_sm
+        hW.2.2.1 (gridRightIndex T M t)).mono (ℱ.le _)
+    have hx_pi : StronglyMeasurable (fun ω₀ i ↦ x t ω₀ i) :=
+      (measurable_pi_iff.mpr fun i ↦
+        (((hsol.coord_isMultiItoProcess i).isStronglyPredictable_X.stronglyAdapted t).mono
+          (ℱ.le t)).measurable).stronglyMeasurable
+    exact (hhat.sub ((PiLp.continuous_toLp 2 (fun _ : Fin (n + m) ↦ ℝ)).comp_stronglyMeasurable
+      hx_pi)).norm
+  have hcont_ae : ∀ᵐ ω₀ ∂P, ∀ k : Fin M, ContinuousOn (fun t : ℝ≥0 ↦
+      ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖)
+      (Set.Ioc (gridPt T M k.1) (gridPt T M (k.1 + 1))) := by
+    filter_upwards [hsol.ae_continuous] with ω₀ hxc k
+    have heq : Set.EqOn
+        (fun t : ℝ≥0 ↦ ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖)
+        (fun t : ℝ≥0 ↦ ‖expEMIterate h αs α W T M x₀ (k.1 + 1) ω₀ - x t ω₀‖)
+        (Set.Ioc (gridPt T M k.1) (gridPt T M (k.1 + 1))) := fun t ht ↦ by
+      dsimp only; rw [expEMPathAlg1_eq_iterate_of_mem_Ioc hT hM k.2 ht ω₀]
+    exact ContinuousOn.congr (Continuous.continuousOn (continuous_const.sub hxc).norm) heq
+  have hbdd_ae : ∀ᵐ ω₀ ∂P, BddAbove ((fun t : ℝ≥0 ↦
+      ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T) := by
+    filter_upwards [hsol.ae_continuous] with ω₀ hxc
+    obtain ⟨B, hB⟩ := (isCompact_Icc.image hxc.norm).bddAbove
+    refine ⟨(∑ k ∈ Finset.range (M + 1), ‖expEMIterate h αs α W T M x₀ k ω₀‖) + B, ?_⟩
+    rintro _ ⟨t, ht, rfl⟩
+    refine (norm_sub_le _ _).trans (add_le_add ?_ (hB ⟨t, ht, rfl⟩))
+    rw [expEMPathAlg1_def]
+    exact Finset.single_le_sum (f := fun k ↦ ‖expEMIterate h αs α W T M x₀ k ω₀‖)
+      (fun _ _ ↦ norm_nonneg _) (Finset.mem_range.2 (Nat.lt_succ_of_le (gridRightIndex_le T M t)))
+  have hae_eq : (fun ω₀ ↦ sSup ((fun t : ℝ≥0 ↦
+        ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)) =ᵐ[P]
+      fun ω₀ ↦ max ‖expEMPathAlg1 h αs α W T M x₀ 0 ω₀ - x 0 ω₀‖
+        (⨆ p : S, ‖expEMPathAlg1 h αs α W T M x₀ p.1 ω₀ - x p.1 ω₀‖) := by
+    filter_upwards [hcont_ae, hbdd_ae] with ω₀ hcont hbdd
+    exact sSup_Icc_eq_max_rat_sol_Ioc hT hM hcont hbdd
+  exact ((hpath_sm 0).aestronglyMeasurable.aemeasurable.sup (AEMeasurable.iSup fun p : S ↦
+    (hpath_sm p.1).aestronglyMeasurable.aemeasurable)).aestronglyMeasurable.congr hae_eq.symm
+
+private lemma norm_expEMPathAlg1_sub_expEMPath_le_ae {C : ℝ}
+    (hC : HasCoeffBound h αs (stratToItoDrift α) α C)
+    (hW_cont : ∀ j, ∀ᵐ ω₀ ∂P, Continuous (fun t ↦ W j t ω₀)) {T : ℝ≥0} {M : ℕ}
+    (hT : 0 < T) (hM : 0 < M) (hx₀_mem : ∀ ω₀, x₀ ω₀ ∈ zeroLocus h) :
+    ∀ᵐ ω₀ ∂P, ∀ t ∈ Set.Icc 0 T,
+      ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - expEMPath h αs α W T M x₀ t ω₀‖ ≤
+        2 * C * (gridStep T M : ℝ) + C * ∑ j : Fin d, gridOsc (W j) T M ω₀ := by
+  filter_upwards [ae_all_iff.mpr hW_cont] with ω₀ hcont t ht
+  have hnn : 0 ≤ 2 * C * (gridStep T M : ℝ) + C * ∑ j : Fin d, gridOsc (W j) T M ω₀ :=
+    add_nonneg (mul_nonneg (mul_nonneg (by norm_num) hC.pos.le) (NNReal.coe_nonneg _))
+      (mul_nonneg hC.pos.le (Finset.sum_nonneg fun j _ ↦ gridOsc_nonneg (W j) T M ω₀))
+  rcases expEMPathAlg1_sub_expEMPath_eq_zero_or_succ hT hM ht ω₀ with heq | ⟨k, hk, h1, h2⟩
+  · rw [heq, sub_self, norm_zero]; exact hnn
+  · rw [h1, h2]
+    refine (norm_expEMIterate_succ_sub_le hC T M (hx₀_mem ω₀) k).trans
+      (add_le_add le_rfl (mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j _ ↦ ?_) hC.pos.le))
+    simpa only [gridPt_def, gridStep_def] using gridOsc_ge_abs_sub (hcont j) ⟨k, hk⟩
+      ⟨mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.le_succ k) zero_le, le_rfl⟩
+
+private lemma sSup_expEMPathAlg1_sub_sol_le_ae {C : ℝ}
+    (hC : HasCoeffBound h αs (stratToItoDrift α) α C)
+    (hW_cont : ∀ j, ∀ᵐ ω₀ ∂P, Continuous (fun t ↦ W j t ω₀)) {T : ℝ≥0} {M : ℕ}
+    (hT : 0 < T) (hM : 0 < M) {hWf : ∀ j, IsFilteredPreBrownianReal ℱ (W j) P}
+    (hsol : IsManifoldSDESolution h ℱ W P hWf αs α x x₀)
+    (hx₀_mem : ∀ ω₀, x₀ ω₀ ∈ zeroLocus h) :
+    ∀ᵐ ω₀ ∂P, sSup ((fun t : ℝ≥0 ↦
+        ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T) ≤
+      sSup ((fun t : ℝ≥0 ↦ ‖expEMPath h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T) +
+        (2 * C * (gridStep T M : ℝ) + C * ∑ j : Fin d, gridOsc (W j) T M ω₀) := by
+  filter_upwards [norm_expEMPathAlg1_sub_expEMPath_le_ae hC hW_cont hT hM hx₀_mem,
+    bddAbove_expEMPath_sub_sol_ae (T := T) (M := M) hsol] with ω₀ hd hbd
+  refine csSup_le ⟨_, 0, ⟨le_rfl, zero_le⟩, rfl⟩ ?_; rintro _ ⟨t, ht, rfl⟩
+  have htri : ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖ ≤
+      ‖expEMPath h αs α W T M x₀ t ω₀ - x t ω₀‖ +
+      ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - expEMPath h αs α W T M x₀ t ω₀‖ :=
+    (norm_sub_le_norm_sub_add_norm_sub _ (expEMPath h αs α W T M x₀ t ω₀) _).trans_eq
+      (add_comm _ _)
+  exact htri.trans (add_le_add (le_csSup hbd ⟨t, ht, rfl⟩) (hd t ht))
+
+/-- `L²(P)` integrability of `ω₀ ↦ sup_{0 ≤ t ≤ T} ‖expEMPathAlg1(t) - x(t)‖`. -/
+theorem memLp_sSup_expEMPathAlg1_sub_sol (hr : IsRegularZeroLocus h) (htan : IsTangentCoeff h αs α)
+    (hα_diff : ∀ x ∈ zeroLocus h, ∀ j, DifferentiableAt ℝ (α j) x) {L₁ L₂ L₃ L C : ℝ}
+    (hc : HasNormalCoercivity h L₁) (hb : HasHigherDerivBounds h L₂ L₃)
+    (hL : HasCoeffLipschitz h αs (stratToItoDrift α) α L)
+    (hC : HasCoeffBound h αs (stratToItoDrift α) α C) (hW : IsFilteredIndepPreBrownian ℱ W P)
+    (hW_cont : ∀ j, ∀ᵐ ω₀ ∂P, Continuous (fun t ↦ W j t ω₀)) {T : ℝ≥0} {M : ℕ} (hT : 0 < T)
+    (hM : 0 < M)
+    (hsol : IsManifoldSDESolution h ℱ W P hW.coord_isFilteredPreBrownianReal αs α x x₀)
+    (hx₀_mem : ∀ ω₀, x₀ ω₀ ∈ zeroLocus h) :
+    MemLp (fun ω₀ ↦ sSup ((fun t : ℝ≥0 ↦
+      ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)) 2 P := by
+  have := hW.isProbabilityMeasure
+  have haesm := aestronglyMeasurable_sSup_expEMPathAlg1_sub_sol hr hL hW hT hM hsol hx₀_mem
+  have hlp_left := memLp_sSup_expEMPath_sub_sol hr htan hα_diff hc hb hL hC hW hW_cont hT hM
+    hsol hx₀_mem
+  have hlp_osc : MemLp (fun ω₀ ↦ 2 * C * (gridStep T M : ℝ) +
+      C * ∑ j : Fin d, gridOsc (W j) T M ω₀) 2 P :=
+    (memLp_const _).add ((memLp_sum_gridOsc (fun j ↦ ⟨hW.2.1 j, hW_cont j⟩) T M).const_mul C)
+  have hdom : ∀ᵐ ω₀ ∂P, ‖sSup ((fun t : ℝ≥0 ↦
+      ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)‖ ≤
+      ‖sSup ((fun t : ℝ≥0 ↦ ‖expEMPath h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T) +
+        (2 * C * (gridStep T M : ℝ) + C * ∑ j : Fin d, gridOsc (W j) T M ω₀)‖ := by
+    filter_upwards [sSup_expEMPathAlg1_sub_sol_le_ae hC hW_cont hT hM hsol hx₀_mem] with ω₀ hle
+    rw [Real.norm_of_nonneg (Real.sSup_nonneg (by rintro _ ⟨_, _, rfl⟩; exact norm_nonneg _)),
+      Real.norm_of_nonneg (add_nonneg
+        (Real.sSup_nonneg (by rintro _ ⟨_, _, rfl⟩; exact norm_nonneg _))
+        (add_nonneg (by positivity [hC.pos])
+          (mul_nonneg hC.pos.le (Finset.sum_nonneg fun j _ ↦ gridOsc_nonneg (W j) T M ω₀))))]
+    exact hle
+  exact (hlp_left.add hlp_osc).mono haesm hdom
+
+/-- **Theorem 2 (`thm:cov-rate`, squared $L^2$ form for Algorithm 1 `alg:exp-eu`)**:
+Uniform $L^2$ convergence bound `O(δ^{1 - ε})` for the literal Algorithm 1 right-endpoint
+trajectory `expEMPathAlg1` against any exact manifold SDE solution `x` on `[0, T]`. -/
+theorem integral_sq_sSup_expEMPathAlg1_sub_sol_le
+    {h : EuclideanSpace ℝ (Fin (n + m)) → Fin m → ℝ}
+    (hh : ContDiff ℝ 3 h) {L₁ L₂ L₃ L C : ℝ} (hc : HasNormalCoercivity h L₁)
+    (hb : HasHigherDerivBounds h L₂ L₃) (htan : IsTangentCoeff h αs α)
+    (hα_diff : ∀ x ∈ zeroLocus h, ∀ j, DifferentiableAt ℝ (α j) x)
+    (hL : HasCoeffLipschitz h αs (stratToItoDrift α) α L)
+    (hC : HasCoeffBound h αs (stratToItoDrift α) α C) (hW : IsFilteredIndepPreBrownian ℱ W P)
+    (hW_cont : ∀ j, ∀ᵐ ω₀ ∂P, Continuous (fun t ↦ W j t ω₀)) {T : ℝ≥0} {M : ℕ} (hT : 0 < T)
+    {ε : ℝ} (hε : 0 < ε) (hM : 0 < M)
+    (hsol : IsManifoldSDESolution h ℱ W P hW.coord_isFilteredPreBrownianReal αs α x x₀)
+    (hx₀_mem : ∀ ω₀, x₀ ω₀ ∈ zeroLocus h) :
+    ∫ ω₀, (sSup ((fun t : ℝ≥0 ↦
+      ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)) ^ 2 ∂P ≤
+      expEMAlg1ConvConst n m d L₁ L₂ L₃ L C T ε * (gridStep T M : ℝ) ^ (1 - ε) := by
+  have := hW.isProbabilityMeasure
+  let hr := IsRegularZeroLocus.of_hasNormalCoercivity hh hc
+  let δ := (gridStep T M : ℝ)
+  have hδ_pos : 0 < δ := NNReal.coe_pos.2 (gridStep_pos hT hM)
+  have hδ_le_T : δ ≤ (T : ℝ) :=
+    (mul_gridStep_eq T hM) ▸ le_mul_of_one_le_left (NNReal.coe_nonneg _) (by exact_mod_cast hM)
+  have hδ2_le : δ ^ 2 ≤ (T : ℝ) * (T : ℝ) ^ ε * δ ^ (1 - ε) := by
+    have hδ_pow : δ ≤ (T : ℝ) ^ ε * δ ^ (1 - ε) :=
+      (by rw [← Real.rpow_add hδ_pos, add_sub_cancel, Real.rpow_one] :
+          δ = δ ^ ε * δ ^ (1 - ε)).trans_le
+        (mul_le_mul_of_nonneg_right (Real.rpow_le_rpow hδ_pos.le hδ_le_T hε.le) (by positivity))
+    exact ((sq δ).trans_le (mul_le_mul hδ_le_T hδ_pow hδ_pos.le (NNReal.coe_nonneg T))).trans_eq
+      (by ring)
+  have hmem_alg := memLp_sSup_expEMPathAlg1_sub_sol hr htan hα_diff hc hb hL hC hW hW_cont hT hM
+    hsol hx₀_mem
+  have hmem_left := memLp_sSup_expEMPath_sub_sol hr htan hα_diff hc hb hL hC hW hW_cont hT hM
+    hsol hx₀_mem
+  have hbd_left := integral_sq_sSup_expEMPath_sub_sol_le hh hc hb htan hα_diff hL hC hW hW_cont
+    hT hε hM hsol hx₀_mem
+  let f1 : Ω → ℝ := fun ω₀ ↦
+    2 * (sSup ((fun t : ℝ≥0 ↦ ‖expEMPath h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)) ^ 2
+  let f2 : Ω → ℝ := fun _ ↦ 16 * C ^ 2 * δ ^ 2
+  let f3 : Ω → ℝ := fun ω₀ ↦ 4 * C ^ 2 * (∑ j : Fin d, gridOsc (W j) T M ω₀) ^ 2
+  have hf1_int : Integrable f1 P := hmem_left.integrable_sq.const_mul 2
+  have hf2_int : Integrable f2 P := integrable_const _
+  have hf3_int : Integrable f3 P :=
+    (integrable_sq_sum_gridOsc (fun j ↦ ⟨hW.2.1 j, hW_cont j⟩) T M).const_mul _
+  have hosc_bd : ∫ ω₀, f3 ω₀ ∂P ≤
+      4 * C ^ 2 * (d : ℝ) ^ 2 * (2 * (4 * (T : ℝ)) ^ ε / ε + 4 * (T : ℝ) ^ ε) * δ ^ (1 - ε) := by
+    dsimp only [f3]; rw [integral_const_mul]
+    have hosc := integral_sq_sum_gridOsc_le (fun j ↦ ⟨hW.2.1 j, hW_cont j⟩) hT hε hM
+    rw [← gridStep_def] at hosc
+    exact (mul_le_mul_of_nonneg_left hosc (by positivity)).trans_eq (by ring)
+  have hae_sq : (fun ω₀ ↦ (sSup ((fun t : ℝ≥0 ↦
+        ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)) ^ 2) ≤ᵐ[P]
+      (f1 + f2) + f3 := by
+    filter_upwards [sSup_expEMPathAlg1_sub_sol_le_ae hC hW_cont hT hM hsol hx₀_mem] with ω₀ hle
+    have hnn1 : 0 ≤ sSup ((fun t : ℝ≥0 ↦
+        ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T) :=
+      Real.sSup_nonneg (by rintro _ ⟨_, _, rfl⟩; exact norm_nonneg _)
+    set A := sSup ((fun t : ℝ≥0 ↦ ‖expEMPath h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)
+    set G := ∑ j : Fin d, gridOsc (W j) T M ω₀
+    have hsq := pow_le_pow_left₀ hnn1 hle 2
+    dsimp only [Pi.add_apply, f1, f2, f3]
+    nlinarith [sq_nonneg (A - (2 * C * δ + C * G)), sq_nonneg (2 * C * δ - C * G)]
+  have hmono := integral_mono_ae hmem_alg.integrable_sq ((hf1_int.add hf2_int).add hf3_int) hae_sq
+  simp only [Pi.add_apply] at hmono
+  have hf12_int : Integrable (fun ω ↦ f1 ω + f2 ω) P := hf1_int.add hf2_int
+  rw [integral_add hf12_int hf3_int, integral_add hf1_int hf2_int,
+    integral_const_mul, integral_const, probReal_univ, one_smul] at hmono
+  have h16 : 16 * C ^ 2 * δ ^ 2 ≤ 16 * C ^ 2 * (T : ℝ) * (T : ℝ) ^ ε * δ ^ (1 - ε) :=
+    (mul_le_mul_of_nonneg_left hδ2_le (by positivity)).trans_eq (by ring)
+  refine hmono.trans ?_; rw [expEMAlg1ConvConst_def]; nlinarith [hbd_left, hosc_bd, h16]
+
+/-- **Theorem 2 (`thm:cov-rate`, strong convergence order `(1 - ε) / 2` for Algorithm 1
+`alg:exp-eu`)**: the literal Algorithm 1 trajectory `expEMPathAlg1` converges strongly to the exact
+manifold SDE solution `x` on `[0, T]` with order `(1 - ε) / 2` for every `ε > 0`. -/
+theorem strongOrder_expEMPathAlg1_sub_sol_le
+    {h : EuclideanSpace ℝ (Fin (n + m)) → Fin m → ℝ}
+    (hh : ContDiff ℝ 3 h) {L₁ L₂ L₃ L C : ℝ} (hc : HasNormalCoercivity h L₁)
+    (hb : HasHigherDerivBounds h L₂ L₃) (htan : IsTangentCoeff h αs α)
+    (hα_diff : ∀ x ∈ zeroLocus h, ∀ j, DifferentiableAt ℝ (α j) x)
+    (hL : HasCoeffLipschitz h αs (stratToItoDrift α) α L)
+    (hC : HasCoeffBound h αs (stratToItoDrift α) α C) (hW : IsFilteredIndepPreBrownian ℱ W P)
+    (hW_cont : ∀ j, ∀ᵐ ω₀ ∂P, Continuous (fun t ↦ W j t ω₀)) {T : ℝ≥0} {M : ℕ} (hT : 0 < T)
+    {ε : ℝ} (hε : 0 < ε) (hM : 0 < M)
+    (hsol : IsManifoldSDESolution h ℱ W P hW.coord_isFilteredPreBrownianReal αs α x x₀)
+    (hx₀_mem : ∀ ω₀, x₀ ω₀ ∈ zeroLocus h) :
+    (∫ ω₀, (sSup ((fun t : ℝ≥0 ↦
+      ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)) ^ 2 ∂P) ^ (1 / 2 : ℝ) ≤
+      Real.sqrt (expEMAlg1ConvConst n m d L₁ L₂ L₃ L C T ε) *
+        (gridStep T M : ℝ) ^ ((1 - ε) / 2) := by
+  have hsq := integral_sq_sSup_expEMPathAlg1_sub_sol_le hh hc hb htan hα_diff hL hC hW hW_cont
+    hT hε hM hsol hx₀_mem
+  have hrpow := Real.rpow_le_rpow (integral_nonneg fun _ ↦ sq_nonneg _) hsq
+    (by norm_num : (0 : ℝ) ≤ 1 / 2)
+  rw [Real.mul_rpow (expEMAlg1ConvConst_pos n m d hC.pos hT hε).le
+      (Real.rpow_nonneg (NNReal.coe_nonneg _) _),
+    ← Real.sqrt_eq_rpow (expEMAlg1ConvConst n m d L₁ L₂ L₃ L C T ε),
+    ← Real.rpow_mul (NNReal.coe_nonneg _), show (1 - ε) * (1 / 2 : ℝ) = (1 - ε) / 2 by ring]
+    at hrpow
+  exact hrpow
+
+/-- Codimension-`1` specialization of `integral_sq_sSup_expEMPathAlg1_sub_sol_le` under
+`HasGradLowerBound h L₁`. -/
+theorem integral_sq_sSup_expEMPathAlg1_sub_sol_le_of_one
+    {h : EuclideanSpace ℝ (Fin (n + 1)) → Fin 1 → ℝ}
+    {αs : EuclideanSpace ℝ (Fin (n + 1)) → EuclideanSpace ℝ (Fin (n + 1))}
+      {α : Fin d → EuclideanSpace ℝ (Fin (n + 1)) → EuclideanSpace ℝ (Fin (n + 1))}
+    {x : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin (n + 1))} {x₀ : Ω → EuclideanSpace ℝ (Fin (n + 1))}
+    (hh : ContDiff ℝ 3 h) {L₁ L₂ L₃ L C : ℝ} (hg : HasGradLowerBound h L₁)
+    (hb : HasHigherDerivBounds h L₂ L₃) (htan : IsTangentCoeff h αs α)
+    (hα_diff : ∀ x ∈ zeroLocus h, ∀ j, DifferentiableAt ℝ (α j) x)
+    (hL : HasCoeffLipschitz h αs (stratToItoDrift α) α L)
+    (hC : HasCoeffBound h αs (stratToItoDrift α) α C) (hW : IsFilteredIndepPreBrownian ℱ W P)
+    (hW_cont : ∀ j, ∀ᵐ ω₀ ∂P, Continuous (fun t ↦ W j t ω₀)) {T : ℝ≥0} {M : ℕ} (hT : 0 < T)
+    {ε : ℝ} (hε : 0 < ε) (hM : 0 < M)
+    (hsol : IsManifoldSDESolution h ℱ W P hW.coord_isFilteredPreBrownianReal αs α x x₀)
+    (hx₀_mem : ∀ ω₀, x₀ ω₀ ∈ zeroLocus h) :
+    ∫ ω₀, (sSup ((fun t : ℝ≥0 ↦
+      ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)) ^ 2 ∂P ≤
+      expEMAlg1ConvConst n 1 d L₁ L₂ L₃ L C T ε * (gridStep T M : ℝ) ^ (1 - ε) :=
+  integral_sq_sSup_expEMPathAlg1_sub_sol_le hh hg.hasNormalCoercivity_of_one hb htan hα_diff hL hC
+    hW hW_cont hT hε hM hsol hx₀_mem
+
+/-- Codimension-`1` specialization of `strongOrder_expEMPathAlg1_sub_sol_le` under
+`HasGradLowerBound h L₁`. -/
+theorem strongOrder_expEMPathAlg1_sub_sol_le_of_one
+    {h : EuclideanSpace ℝ (Fin (n + 1)) → Fin 1 → ℝ}
+    {αs : EuclideanSpace ℝ (Fin (n + 1)) → EuclideanSpace ℝ (Fin (n + 1))}
+      {α : Fin d → EuclideanSpace ℝ (Fin (n + 1)) → EuclideanSpace ℝ (Fin (n + 1))}
+    {x : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin (n + 1))} {x₀ : Ω → EuclideanSpace ℝ (Fin (n + 1))}
+    (hh : ContDiff ℝ 3 h) {L₁ L₂ L₃ L C : ℝ} (hg : HasGradLowerBound h L₁)
+    (hb : HasHigherDerivBounds h L₂ L₃) (htan : IsTangentCoeff h αs α)
+    (hα_diff : ∀ x ∈ zeroLocus h, ∀ j, DifferentiableAt ℝ (α j) x)
+    (hL : HasCoeffLipschitz h αs (stratToItoDrift α) α L)
+    (hC : HasCoeffBound h αs (stratToItoDrift α) α C) (hW : IsFilteredIndepPreBrownian ℱ W P)
+    (hW_cont : ∀ j, ∀ᵐ ω₀ ∂P, Continuous (fun t ↦ W j t ω₀)) {T : ℝ≥0} {M : ℕ} (hT : 0 < T)
+    {ε : ℝ} (hε : 0 < ε) (hM : 0 < M)
+    (hsol : IsManifoldSDESolution h ℱ W P hW.coord_isFilteredPreBrownianReal αs α x x₀)
+    (hx₀_mem : ∀ ω₀, x₀ ω₀ ∈ zeroLocus h) :
+    (∫ ω₀, (sSup ((fun t : ℝ≥0 ↦
+      ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)) ^ 2 ∂P) ^ (1 / 2 : ℝ) ≤
+      Real.sqrt (expEMAlg1ConvConst n 1 d L₁ L₂ L₃ L C T ε) *
+        (gridStep T M : ℝ) ^ ((1 - ε) / 2) :=
+  strongOrder_expEMPathAlg1_sub_sol_le hh hg.hasNormalCoercivity_of_one hb htan hα_diff hL hC hW
+    hW_cont hT hε hM hsol hx₀_mem
+
+/-- **Compact-manifold strong convergence corollary for Algorithm 1 (`alg:exp-eu`)**: on any
+compact regular zero locus `zeroLocus h`, `expEMPathAlg1` achieves `O(δ^{(1 - ε) / 2})` strong
+convergence with constants independent of the time-step count `M`. -/
+theorem strongOrder_expEMPathAlg1_sub_sol_of_isCompact (hr : IsRegularZeroLocus h)
+    (hK : IsCompact (zeroLocus h)) (htan : IsTangentCoeff h αs α)
+    (hα_diff : ∀ x ∈ zeroLocus h, ∀ j, DifferentiableAt ℝ (α j) x) {L C : ℝ}
+    (hL : HasCoeffLipschitz h αs (stratToItoDrift α) α L)
+    (hC : HasCoeffBound h αs (stratToItoDrift α) α C) (hW : IsFilteredIndepPreBrownian ℱ W P)
+    (hW_cont : ∀ j, ∀ᵐ ω₀ ∂P, Continuous (fun t ↦ W j t ω₀))
+    (hsol : IsManifoldSDESolution h ℱ W P hW.coord_isFilteredPreBrownianReal αs α x x₀)
+    (hx₀_mem : ∀ ω₀, x₀ ω₀ ∈ zeroLocus h) :
+    ∃ L₁ L₂ L₃ : ℝ, HasNormalCoercivity h L₁ ∧ HasHigherDerivBounds h L₂ L₃ ∧
+      ∀ {T : ℝ≥0} {ε : ℝ}, 0 < T → 0 < ε → ∀ {M : ℕ}, 0 < M →
+        (∫ ω₀, (sSup ((fun t : ℝ≥0 ↦
+          ‖expEMPathAlg1 h αs α W T M x₀ t ω₀ - x t ω₀‖) '' Set.Icc 0 T)) ^ 2 ∂P) ^ (1 / 2 : ℝ) ≤
+          Real.sqrt (expEMAlg1ConvConst n m d L₁ L₂ L₃ L C T ε) *
+            (gridStep T M : ℝ) ^ ((1 - ε) / 2) := by
+  obtain ⟨L₁, hL₁⟩ := hr.exists_hasNormalCoercivity_of_isCompact hK
+  obtain ⟨L₂, L₃, hL₂₃⟩ := hr.exists_hasHigherDerivBounds_of_isCompact hK
+  exact ⟨L₁, L₂, L₃, hL₁, hL₂₃, fun {T ε} hT hε {M} hM ↦
+    strongOrder_expEMPathAlg1_sub_sol_le hr.contDiff hL₁ hL₂₃ htan hα_diff hL hC hW hW_cont
+      hT hε hM hsol hx₀_mem⟩
 
 end Theorem2
 

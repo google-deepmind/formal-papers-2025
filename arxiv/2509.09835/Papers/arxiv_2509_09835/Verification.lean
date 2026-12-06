@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Gwee, Mihail Zervos, "A
-   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835,
-   https://arxiv.org/abs/2509.09835, DOI: https://doi.org/10.1137/24m166557x. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835v1,
+   https://arxiv.org/abs/2509.09835v1, DOI: https://doi.org/10.1137/24m166557x. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -31,11 +31,11 @@ import Papers.arxiv_2509_09835.SturmLiouville
 import TauCeti.Probability.Process.Filtration.AmbientNullAugmentation
 
 /-!
-# Verification Theorem (Section 5, Theorem 2)
+# Verification Theorem (Section 4, Theorem 4)
 
-Lean 4 formalization of Theorem 2 (`\label{thm:main}`, eq. (34) `\label{J-thm}`) from Section 5
+Lean 4 formalization of Theorem 4 (eq. (52)) from Section 4
 of Gwee and Zervos, *A Risk-Sensitive Ergodic Singular Stochastic Control Problem*
-(`arXiv:2509.09835`), under standard Lean axioms.
+(`arXiv:2509.09835v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ of Gwee and Zervos, *A Risk-Sensitive Ergodic Singular Stochastic Control Proble
 - `lambdaStar_le_performanceIndex`: global verification lower bound
   $\lambda_\star(\theta) \le J_x(\theta, \xi)$ for all $\xi \in \mathcal{A}$, without requiring
   null-completeness of $\mathcal{F}_0$.
-- `verification_main_theorem`: Theorem 2 establishing
+- `verification_main_theorem`: Theorem 4 establishing
   $\inf_{\xi \in \mathcal{A}} J_x(\theta, \xi) = J_x(\theta, \xi^\star) = \lambda_\star(\theta)
   > 0$.
 - `example3_verification_witness`: concrete non-vacuity witness on `SingleWienerSpace` with
@@ -56,17 +56,17 @@ of Gwee and Zervos, *A Risk-Sensitive Ergodic Singular Stochastic Control Proble
 
 ## Source correspondence
 
-- `GweeZervos.tex` (`arXiv:2509.09835`), Section 5:
-  - Theorem 2 (`\label{thm:main}`, eq. `\label{J-thm}`): `optimalControlStar`,
+- `GweeZervos.tex` (`arXiv:2509.09835v1`), Section 4:
+  - Theorem 4 (eq. (52)): `optimalControlStar`,
     `optimalStateStar`, `isAdmissibleControl_optimalControlStar`,
     `performanceIndex_optimalControlStar`, `optimalControlStar_properties`,
     `lambdaStar_le_performanceIndex`, `verification_main_theorem`.
 
 ## Formalization Notes
 
-- In the proof of Theorem 2 (`GweeZervos.tex` L1403 vs. L1430), the paper writes $w(X_{T+})$ in the
+- In the proof of Theorem 4 (`GweeZervos.tex` L1403 vs. L1430), the paper writes $w(X_{T+})$ in the
   initial Itô–Tanaka inequality and then switches to $w(X_T)$ inside the exponential expectation
-  before applying Definition 1 (`\label{adm-lim}`, which constrains $|X_T|$ rather than
+  before applying Definition 1 (eq. (8), which constrains $|X_T|$ rather than
   $|X_{T+}|$). Applying the pre-jump $C^2$ Itô formula (`itoTanaka_totalCost_contDiff_lt_indist`)
   together with $k_\pm \ge 0$ leaves $w(X_T)$ directly on the left-hand side and handles the
   terminal jump cost at $t = T$ via nonnegativity.
@@ -87,7 +87,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} 
   {P : Measure Ω}
 
 /-- Optimal two-barrier reflected control
-$\xi^\star = \xi^{\alpha_\star(\theta), \beta_\star(\theta)}$ from Theorem 2. -/
+$\xi^\star = \xi^{\alpha_\star(\theta), \beta_\star(\theta)}$ from Theorem 4. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalControlStar
     (hW : IsFilteredPreBrownianReal ℱ W P) (hcW : ∀ᵐ ω ∂P, Continuous fun t ↦ W t ω)
     {b σ h kPos kNeg : ℝ → ℝ} (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg)
@@ -96,6 +97,7 @@ noncomputable def optimalControlStar
 
 /-- Optimal continuous Itô driver $Y^\star = Y^{\alpha_\star(\theta), \beta_\star(\theta)}$
 associated with `optimalControlStar`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalDriverStar
     (hW : IsFilteredPreBrownianReal ℱ W P) (hcW : ∀ᵐ ω ∂P, Continuous fun t ↦ W t ω)
     {b σ h kPos kNeg : ℝ → ℝ} (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg)
@@ -104,6 +106,7 @@ noncomputable def optimalDriverStar
 
 /-- Optimal reflected state process $X^\star = X^{\alpha_\star(\theta), \beta_\star(\theta)}$
 associated with `optimalControlStar`. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalStateStar
     (hW : IsFilteredPreBrownianReal ℱ W P) (hcW : ∀ᵐ ω ∂P, Continuous fun t ↦ W t ω)
     {b σ h kPos kNeg : ℝ → ℝ} (h1 : Assumption1 b σ) (h2 : Assumption2 b σ h kPos kNeg)
@@ -198,7 +201,7 @@ theorem performanceIndex_optimalControlStar
     (alphaStar_lt_betaStar h1 h2 hθ) hθ x).1
   simpa only [optimalControlStar, lambdaStar_apply] using hperf
 
-/-- Pathwise characterization of $\xi^\star$ and $X^\star$ in Theorem 2: initial jumps
+/-- Pathwise characterization of $\xi^\star$ and $X^\star$ in Theorem 4: initial jumps
 $\Delta^{+,+}\xi^\star_0 = (\alpha_\star(\theta) - x)^+$ and
 $\Delta^{+,-}\xi^\star_0 = (x - \beta_\star(\theta))^+$, continuity for $t > 0$, confinement of
 $X^\star_t$ to $[\alpha_\star(\theta), \beta_\star(\theta)]$, and boundary support of
@@ -604,7 +607,7 @@ private lemma shifted_rate_le_lambdaStar_sub_eps
     exact (EReal.continuous_coe_iff.mpr continuous_id).continuousAt.tendsto.comp hr
   exact le_of_tendsto hlim_δ (eventually_nhdsWithin_iff.mpr (.of_forall fun δ hδ ↦ h_shift_le δ hδ))
 
-/-- Global verification lower bound (proof of Theorem 2, `GweeZervos.tex:1394-1458`):
+/-- Global verification lower bound (proof of Theorem 4, `GweeZervos.tex:1394-1458`):
 for any admissible control $\xi \in \mathcal{A}$ (without needing null-completeness of
 $\mathcal{F}_0$), $\lambda_\star(\theta) \le J_x(\theta, \xi)$. -/
 theorem lambdaStar_le_performanceIndex
@@ -635,7 +638,7 @@ end VerificationLowerBound
 
 section MainTheorem
 
-/-- **Theorem 2 (`\label{thm:main}`, eq. (34) `\label{J-thm}`)**: under Assumptions 1 and 2, for
+/-- **Theorem 4 (eq. (52))**: under Assumptions 1 and 2, for
 every $\theta > 0$ and $x \in \mathbb{R}$, the optimal reflected control
 $\xi^\star = \xi^{\alpha_\star(\theta), \beta_\star(\theta)} \in \mathcal{A}$ satisfies
 $\inf_{\xi \in \mathcal{A}} J_x(\theta, \xi) = J_x(\theta, \xi^\star) = \lambda_\star(\theta)
@@ -670,7 +673,7 @@ theorem verification_main_theorem
       (le_iInf fun p ↦ hlower p.1 p.2)
   exact ⟨hlower, ⟨ξStar, hξStar, hperf⟩, hinf, lambdaStar_pos h1 h2 hθ⟩
 
-/-- Concrete non-vacuity witness for Theorem 2 on `ProbabilityTheory.SingleWienerSpace` with
+/-- Concrete non-vacuity witness for Theorem 4 on `ProbabilityTheory.SingleWienerSpace` with
 ambient null-augmented Wiener filtration and Example 3 ($b = 0$, $\sigma = 1$, $h(y) = c y^2$,
 $k_+ = k_- = K$). -/
 theorem example3_verification_witness {c K θ : ℝ} (hc : 0 < c) (hK : 0 < K) (hθ : 0 < θ)

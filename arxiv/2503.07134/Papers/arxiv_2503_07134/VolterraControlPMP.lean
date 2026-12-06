@@ -59,6 +59,10 @@ axioms, building on `VolterraAdjoint` and `VolterraControl`.
   `volterra_pontryagin_maximum_principle_stieltjes`.
 * `volterra_pc1_admissibility_counterexample`: explicit non-autonomous Volterra counterexample
   refuting literal `PC₁([t₀, t₁], ℝ)` admissibility under `𝒜^ℐ_Lip` (`5-2-PMP.tex:8, 14`).
+* `volterra_pc1_pmp_counterexample`: explicit non-autonomous Volterra counterexample showing that
+  even for `(x_*, u_*) ∈ PC₁([t₀, t₁], ℝ) × PC([t₀, t₁], U)` that is globally (hence strongly
+  locally) optimal among `PC₁`-admissible processes under `𝒜^ℐ_Lip`, both literal
+  `SatzPMPeinfachIGL2` and `SatzPMPeinfachIGL` fail if admissibility is restricted to `PC₁`.
 * `volterraControlPMP_nonvacuity`: unconditional non-degenerate joint-hypothesis witness
   instantiating `IsStrongLocalMin`, `IsLipRegular`, `volterra_pontryagin_maximum_principle`,
   and `volterra_pontryagin_maximum_principle_stieltjes`.
@@ -67,7 +71,8 @@ axioms, building on `VolterraAdjoint` and `VolterraControl`.
 
 * `5-2-PMP.tex` (`SatzPMPeinfachIGL2`, `SatzPMPeinfachIGL`, lines 33–92):
   `volterra_pontryagin_maximum_principle_stieltjes`, `volterra_pontryagin_maximum_principle`,
-  `volterra_pc1_admissibility_counterexample`, `volterraControlPMP_nonvacuity`.
+  `volterra_pc1_admissibility_counterexample`, `volterra_pc1_pmp_counterexample`,
+  `volterraControlPMP_nonvacuity`.
 * `5-4-Beweis.tex` (lines 43–108): `volterra_shadow_price_identity`,
   `volterra_marginal_objective_pontryagin_diff`, `volterra_pontryagin_maximum_principle_stieltjes`.
 
@@ -77,7 +82,9 @@ axioms, building on `VolterraAdjoint` and `VolterraControl`.
   the Volterra integral equation while `𝒜^ℐ_Lip` assumes only joint continuity of `φ(t, s, x, u)`
   without `∂_t φ`. Refuted under all standing hypotheses in
   `volterra_pc1_admissibility_counterexample` (`x(t) = t √|t - 1/2| ∉ PC₁([0, 1], ℝ)`) and
-  repaired via `ContinuousOn x (Icc t₀ t₁)` in `VolterraControlProblem.IsAdmissible`.
+  `volterra_pc1_pmp_counterexample` (literal `SatzPMPeinfachIGL2`/`SatzPMPeinfachIGL` fail over
+  `PC₁`-admissible trajectories even when `(x_*, u_*) ∈ PC₁ × PC`), and repaired via
+  `ContinuousOn x (Icc t₀ t₁)` in `VolterraControlProblem.IsAdmissible`.
 -/
 
 public section
@@ -1045,6 +1052,267 @@ theorem volterra_pc1_admissibility_counterexample :
   exact ⟨P, x, u, rfl, rfl, ⟨0, left_mem_Icc.mpr zero_le_one⟩, rfl, hadm, hreg1,
     (P.isLipRegular_iff _).mpr ⟨1, hreg1⟩, hglob.isStrongLocalMin, hglob,
     not_isPiecewiseC1On_mul_sqrt_abs⟩
+
+/-- **Refutation of literal `PC₁`-restricted Volterra PMP (`5-2-PMP.tex:8, 14, 33-55, 71-92`)**:
+even when `(x_*, u_*) ∈ PC₁([t₀, t₁], ℝ) × PC([t₀, t₁], U)` is globally (hence strongly locally)
+optimal among `PC₁`-admissible processes under `𝒜^ℐ_Lip`, both literal `SatzPMPeinfachIGL2` and
+`SatzPMPeinfachIGL` fail if admissibility is restricted to `PC₁([t₀, t₁], ℝ)`. On `[0, 1]` with
+`x₀ = 0`, `U = [0, 1]`, `f(t, x, u) = (t - 1/2) u`, `φ(t, s, x, u) = √|t - 1/2| · u`, `S = 0`,
+every `PC₁`-admissible `(x, u)` satisfies `∫_0^{1/2} u(s) ds = 0` and hence
+`J(x_*, u_*) ≤ J(x, u)` for `(x_*, u_*) = (0, 0)`, yet no Stieltjes (`p ∈ PC₁([0, 1), ℝ)`) or
+continuous (`p₀ ∈ PC₁([0, 1], ℝ)`) adjoint satisfies the adjoint equation, transversality, and
+maximum condition a.e. on `[0, 1]`. -/
+theorem volterra_pc1_pmp_counterexample :
+    let P : VolterraControlProblem ℝ ℝ :=
+      { t₀ := 0
+        t₁ := 1
+        x₀ := 0
+        U := Icc 0 1
+        f := fun t _ u ↦ (t - 1 / 2) * u
+        φ := fun t _ _ u ↦ Real.sqrt |t - 1 / 2| * u
+        S := fun _ ↦ 0 }
+    let x_star : ℝ → ℝ := fun _ ↦ 0
+    let u_star : ℝ → ℝ := fun _ ↦ 0
+    P.t₀ < P.t₁ ∧ P.U.Nonempty ∧
+    TauCeti.IsPiecewiseC1On x_star P.t₀ P.t₁ ∧
+    P.IsAdmissible x_star u_star ∧
+    P.IsLipRegularWith x_star 1 ∧ P.IsLipRegular x_star ∧
+    (∀ x u : ℝ → ℝ, TauCeti.IsPiecewiseC1On x P.t₀ P.t₁ →
+      P.IsAdmissible x u → P.objective x_star u_star ≤ P.objective x u) ∧
+    (¬ ∃ p : ℝ → ℝ, IsPiecewiseC1HalfOpen p P.t₀ P.t₁ ∧
+      (∀ t ∈ Ico P.t₀ P.t₁, pwDeriv p P.t₁ t =
+        -gradient (fun y ↦ volterraPontryagin P t y (u_star t) p) (x_star t)) ∧
+      Function.leftLim p P.t₁ = -gradient P.S (x_star P.t₁) ∧ p P.t₁ = 0 ∧
+      (∀ᵐ t ∂(volume.restrict (Icc P.t₀ P.t₁)),
+        ∀ v ∈ P.U, volterraPontryagin P t (x_star t) v p ≤
+          volterraPontryagin P t (x_star t) (u_star t) p)) ∧
+    (¬ ∃ p₀ : ℝ → ℝ, TauCeti.IsPiecewiseC1On p₀ P.t₀ P.t₁ ∧
+      (∀ t ∈ Icc P.t₀ P.t₁, pwDeriv p₀ P.t₁ t =
+        -gradient (fun y ↦ volterraContinuousPontryagin P t y (u_star t) p₀) (x_star t)) ∧
+      p₀ P.t₁ = -gradient P.S (x_star P.t₁) ∧
+      (∀ᵐ t ∂(volume.restrict (Icc P.t₀ P.t₁)),
+        ∀ v ∈ P.U, volterraContinuousPontryagin P t (x_star t) v p₀ ≤
+          volterraContinuousPontryagin P t (x_star t) (u_star t) p₀)) := by
+  let P : VolterraControlProblem ℝ ℝ :=
+    { t₀ := 0
+      t₁ := 1
+      x₀ := 0
+      U := Icc 0 1
+      f := fun t _ u ↦ (t - 1 / 2) * u
+      φ := fun t _ _ u ↦ Real.sqrt |t - 1 / 2| * u
+      S := fun _ ↦ 0 }
+  let x_star : ℝ → ℝ := fun _ ↦ 0
+  let u_star : ℝ → ℝ := fun _ ↦ 0
+  have hx_pc1_star : TauCeti.IsPiecewiseC1On x_star P.t₀ P.t₁ :=
+    TauCeti.IsPiecewiseC1On.of_contDiffOn contDiffOn_const
+  have hadm_star : P.IsAdmissible x_star u_star := by
+    refine (P.isAdmissible_iff _ _).mpr ⟨zero_lt_one, continuousOn_const,
+      isPiecewiseContinuousOn_of_continuousOn continuousOn_const,
+      fun _ _ ↦ left_mem_Icc.mpr zero_le_one, fun t _ ↦ ?_⟩
+    simp [P, x_star, u_star]
+  have hreg1 : P.IsLipRegularWith x_star 1 := by
+    refine (P.isLipRegularWith_iff _ _).mpr ⟨zero_lt_one, ?_, ?_, fun s _ y _ v ↦ ?_, ?_, ?_,
+      contDiffAt_const⟩
+    · dsimp only [P]; fun_prop
+    · dsimp only [P]
+      exact ((Real.continuous_sqrt.comp (continuous_fst.sub continuous_const).abs).mul
+        continuous_snd.snd.snd).continuousOn
+    · exact ⟨differentiableAt_const _, fun t _ ↦ differentiableAt_const _⟩
+    · have hfx : (fun q : ℝ × ℝ × ℝ ↦ fderiv ℝ (fun z ↦ P.f q.1 z q.2.2) q.2.1) = 0 := by
+        funext q; exact fderiv_const_apply _
+      rw [hfx]; exact continuousOn_const
+    · have hφx : (fun q : ℝ × ℝ × ℝ × ℝ ↦ fderiv ℝ (fun z ↦ P.φ q.1 q.2.1 z q.2.2.2) q.2.2.1) =
+          0 := by
+        funext q; exact fderiv_const_apply _
+      rw [hφx]; exact continuousOn_const
+  have hpc1_opt : ∀ x u : ℝ → ℝ, TauCeti.IsPiecewiseC1On x P.t₀ P.t₁ →
+      P.IsAdmissible x u → P.objective x_star u_star ≤ P.objective x u := by
+    intro x u hx_pc1 hx_adm
+    obtain ⟨_, _, hu_pc, hu_mem, hx_eq⟩ := (P.isAdmissible_iff _ _).mp hx_adm
+    have hu_int01 : IntervalIntegrable u volume 0 1 := hu_pc.intervalIntegrable zero_le_one
+    have hu_int0h : IntervalIntegrable u volume 0 (1 / 2) :=
+      hu_int01.mono_set (uIcc_subset_uIcc (by norm_num) (by norm_num))
+    have hu_inth1 : IntervalIntegrable u volume (1 / 2) 1 :=
+      hu_int01.mono_set (uIcc_subset_uIcc (by norm_num) (by norm_num))
+    let c : ℝ := ∫ s in (0 : ℝ)..(1 / 2), u s
+    have hc_nn : 0 ≤ c := intervalIntegral.integral_nonneg (by norm_num) fun s hs ↦
+      (hu_mem ⟨hs.1, hs.2.trans (by norm_num)⟩).1
+    have hc_zero : c = 0 := by
+      by_contra hne
+      have hc_pos : 0 < c := hc_nn.lt_of_ne' hne
+      obtain ⟨K, hK⟩ := hx_pc1.exists_lipschitzOnWith
+      rw [uIcc_of_le zero_le_one] at hK
+      let M : ℝ := (K : ℝ) + 1
+      have hM_pos : 0 < M := by positivity
+      let ε : ℝ := min (1 / 2 : ℝ) (c ^ 2 / (2 * M ^ 2))
+      have hε_pos : 0 < ε := lt_min (by norm_num) (by positivity)
+      have hε_half : ε ≤ 1 / 2 := min_le_left _ _
+      have hε_bd : ε ≤ c ^ 2 / (2 * M ^ 2) := min_le_right _ _
+      have hxh : x (1 / 2) = 0 := by
+        have h := hx_eq (1 / 2) ⟨by norm_num, by norm_num⟩
+        simpa [P] using h
+      have hx_eps : x (1 / 2 + ε) = Real.sqrt ε * ∫ s in (0 : ℝ)..(1 / 2 + ε), u s := by
+        have h := hx_eq (1 / 2 + ε) ⟨by linarith, by linarith⟩
+        rw [show (P.φ (1 / 2 + ε) : ℝ → ℝ → ℝ → ℝ) = fun _ _ u ↦ Real.sqrt ε * u from by
+          ext s y v
+          simp [P, abs_of_pos hε_pos]] at h
+        simpa [P, intervalIntegral.integral_const_mul] using h
+      have hu_int0e : IntervalIntegrable u volume 0 (1 / 2 + ε) := by
+        refine hu_int01.mono_set ?_
+        rw [uIcc_of_le (by linarith), uIcc_of_le zero_le_one]
+        exact Icc_subset_Icc le_rfl (by linarith)
+      have hu_inthe : IntervalIntegrable u volume (1 / 2) (1 / 2 + ε) := by
+        refine hu_int01.mono_set ?_
+        rw [uIcc_of_le (by linarith), uIcc_of_le zero_le_one]
+        exact Icc_subset_Icc (by norm_num) (by linarith)
+      have hsplit : (∫ s in (0 : ℝ)..(1 / 2 + ε), u s) =
+          c + ∫ s in (1 / 2 : ℝ)..(1 / 2 + ε), u s :=
+        (intervalIntegral.integral_add_adjacent_intervals hu_int0h hu_inthe).symm
+      have htail_nn : 0 ≤ ∫ s in (1 / 2 : ℝ)..(1 / 2 + ε), u s :=
+        intervalIntegral.integral_nonneg (by linarith) fun s hs ↦
+          (hu_mem ⟨by linarith [hs.1], by linarith [hs.2]⟩).1
+      have hc_le : c ≤ ∫ s in (0 : ℝ)..(1 / 2 + ε), u s := by linarith
+      have hdist := LipschitzOnWith.le_add_mul hK
+        (⟨by linarith, by linarith⟩ : (1 / 2 + ε : ℝ) ∈ Icc 0 1)
+        (⟨by norm_num, by norm_num⟩ : (1 / 2 : ℝ) ∈ Icc 0 1)
+      rw [Real.dist_eq, hxh, zero_add, show (1 / 2 + ε : ℝ) - 1 / 2 = ε by ring,
+        abs_of_pos hε_pos, hx_eps] at hdist
+      have hsqrt_pos : 0 < Real.sqrt ε := Real.sqrt_pos.mpr hε_pos
+      have hsqrt_sq : Real.sqrt ε * Real.sqrt ε = ε := Real.mul_self_sqrt hε_pos.le
+      have hM_lt : Real.sqrt ε * c < M * ε := by
+        have h1 : Real.sqrt ε * c ≤ (K : ℝ) * ε :=
+          (mul_le_mul_of_nonneg_left hc_le hsqrt_pos.le).trans hdist
+        have h2 : (K : ℝ) * ε < M * ε := mul_lt_mul_of_pos_right (by dsimp [M]; linarith) hε_pos
+        exact h1.trans_lt h2
+      have hcm : c < M * Real.sqrt ε := by
+        have hmul : M * ε = (M * Real.sqrt ε) * Real.sqrt ε := by rw [mul_assoc, hsqrt_sq]
+        rw [hmul, mul_comm (Real.sqrt ε) c] at hM_lt
+        exact lt_of_mul_lt_mul_right hM_lt hsqrt_pos.le
+      have hsq_lt : c ^ 2 < M ^ 2 * ε := by
+        have h := mul_self_lt_mul_self hc_nn hcm
+        nlinarith [hsqrt_sq]
+      have hbd2 : M ^ 2 * ε ≤ c ^ 2 / 2 := by
+        calc M ^ 2 * ε ≤ M ^ 2 * (c ^ 2 / (2 * M ^ 2)) :=
+              mul_le_mul_of_nonneg_left hε_bd (sq_nonneg M)
+          _ = c ^ 2 / 2 := by field_simp [hM_pos.ne']
+      linarith [sq_pos_of_pos hc_pos]
+    have hobj_star : P.objective x_star u_star = 0 := by simp [P, x_star, u_star]
+    have hlin_pc : IsPiecewiseContinuousOn (fun t : ℝ ↦ t - 1 / 2) 0 1 :=
+      isPiecewiseContinuousOn_of_continuousOn (continuousOn_id.sub continuousOn_const)
+    have hf_int01 : IntervalIntegrable (fun t : ℝ ↦ (t - 1 / 2) * u t) volume 0 1 :=
+      (hlin_pc.smul hu_pc).intervalIntegrable zero_le_one
+    have hf_int0h : IntervalIntegrable (fun t : ℝ ↦ (t - 1 / 2) * u t) volume 0 (1 / 2) :=
+      hf_int01.mono_set (uIcc_subset_uIcc (by norm_num) (by norm_num))
+    have hf_inth1 : IntervalIntegrable (fun t : ℝ ↦ (t - 1 / 2) * u t) volume (1 / 2) 1 :=
+      hf_int01.mono_set (uIcc_subset_uIcc (by norm_num) (by norm_num))
+    have hlow_0h : (0 : ℝ) ≤ ∫ t in (0 : ℝ)..(1 / 2), (t - 1 / 2) * u t := by
+      have hneg_int : IntervalIntegrable (fun t : ℝ ↦ -(1 / 2 : ℝ) * u t) volume 0 (1 / 2) :=
+        hu_int0h.const_mul (-(1 / 2))
+      have hmono := intervalIntegral.integral_mono_on (by norm_num : (0 : ℝ) ≤ 1 / 2) hneg_int
+        hf_int0h fun t ht ↦ by
+          have hu_nn : 0 ≤ u t := (hu_mem ⟨ht.1, ht.2.trans (by norm_num)⟩).1
+          nlinarith [ht.1]
+      rw [intervalIntegral.integral_const_mul] at hmono
+      have hzero : -(1 / 2 : ℝ) * ∫ t in (0 : ℝ)..(1 / 2), u t = 0 := by
+        change -(1 / 2 : ℝ) * c = 0; rw [hc_zero, mul_zero]
+      linarith
+    have hlow_h1 : (0 : ℝ) ≤ ∫ t in (1 / 2 : ℝ)..1, (t - 1 / 2) * u t :=
+      intervalIntegral.integral_nonneg (by norm_num) fun t ht ↦
+        mul_nonneg (by linarith [ht.1]) (hu_mem ⟨by linarith [ht.1], ht.2⟩).1
+    have hsplit_obj : (∫ t in (0 : ℝ)..1, (t - 1 / 2) * u t) =
+        (∫ t in (0 : ℝ)..(1 / 2), (t - 1 / 2) * u t) +
+        ∫ t in (1 / 2 : ℝ)..1, (t - 1 / 2) * u t :=
+      (intervalIntegral.integral_add_adjacent_intervals hf_int0h hf_inth1).symm
+    rw [hobj_star, VolterraControlProblem.objective_apply]
+    change 0 ≤ (∫ t in (0 : ℝ)..1, (t - 1 / 2) * u t) + 0
+    linarith
+  have hmeas_pos : (0 : ENNReal) < (volume.restrict (Icc (0 : ℝ) 1)) (Ioo 0 (1 / 2)) := by
+    rw [Measure.restrict_apply measurableSet_Ioo,
+      inter_eq_left.mpr (Ioo_subset_Icc_self.trans (Icc_subset_Icc_right (by norm_num))),
+      Real.volume_Ioo]
+    exact ENNReal.ofReal_pos.mpr (by norm_num)
+  have hno_stieltjes : ¬ ∃ p : ℝ → ℝ, IsPiecewiseC1HalfOpen p P.t₀ P.t₁ ∧
+      (∀ t ∈ Ico P.t₀ P.t₁, pwDeriv p P.t₁ t =
+        -gradient (fun y ↦ volterraPontryagin P t y (u_star t) p) (x_star t)) ∧
+      Function.leftLim p P.t₁ = -gradient P.S (x_star P.t₁) ∧ p P.t₁ = 0 ∧
+      (∀ᵐ t ∂(volume.restrict (Icc P.t₀ P.t₁)),
+        ∀ v ∈ P.U, volterraPontryagin P t (x_star t) v p ≤
+          volterraPontryagin P t (x_star t) (u_star t) p) := by
+    rintro ⟨p, hp, hp_adj, hp_left, hp_end, hp_max⟩
+    have hp_pw0 : ∀ t ∈ Ico (0 : ℝ) 1, pwDeriv p 1 t = 0 := fun t ht ↦ by
+      have hconst : (fun y : ℝ ↦ volterraPontryagin P t y (u_star t) p) =
+          fun _ ↦ volterraPontryagin P t 0 (u_star t) p := funext fun y ↦ by
+        simp only [volterraPontryagin_apply, P]
+      simpa [P, hconst] using hp_adj t ht
+    have hp_left0 : Function.leftLim p 1 = 0 := by
+      have hS0 : (P.S : ℝ → ℝ) = fun _ ↦ 0 := rfl
+      simpa [P, hS0] using hp_left
+    have hH_val : ∀ t ∈ Ioo (0 : ℝ) (1 / 2), ∀ v : ℝ,
+        volterraPontryagin P t (x_star t) v p = -(t - 1 / 2) * v := fun t ht v ↦ by
+      have ht_Ico : t ∈ Ico P.t₀ P.t₁ := ⟨ht.1.le, ht.2.trans (by norm_num)⟩
+      have hφ_cont : ContinuousOn (fun τ ↦ P.φ τ t (x_star t) v) (Icc P.t₀ P.t₁) := by
+        dsimp only [P]; fun_prop
+      rw [volterraPontryagin_eq_integral_pwDeriv zero_lt_one hp
+          (Ico_subset_Icc_self ht_Ico) hφ_cont,
+        ite_eq_left ht_Ico.2]
+      have hint0 : ∫ τ in t..1, ⟪P.φ τ t (x_star t) v, pwDeriv p 1 τ⟫_ℝ = 0 := by
+        have hae : (fun τ ↦ ⟪P.φ τ t (x_star t) v, pwDeriv p 1 τ⟫_ℝ) =ᵐ[volume.restrict (uIoc t 1)]
+            fun _ ↦ 0 := by
+          rw [EventuallyEq, ae_restrict_iff' measurableSet_uIoc, uIoc_of_le ht_Ico.2.le]
+          filter_upwards [compl_mem_ae_iff.mpr (measure_singleton (1 : ℝ))] with τ hτ1 hτ
+          have hτ_Ico : τ ∈ Ico (0 : ℝ) 1 := ⟨ht.1.le.trans hτ.1.le, hτ.2.lt_of_ne hτ1⟩
+          rw [hp_pw0 τ hτ_Ico, inner_zero_right]
+        rw [intervalIntegral.integral_congr_ae ((ae_restrict_iff' measurableSet_uIoc).mp hae),
+          intervalIntegral.integral_zero]
+      have hpend0 : p 1 = 0 := hp_end
+      rw [hint0, hpend0, hp_left0, sub_zero, inner_zero_right, neg_zero, sub_zero]
+      dsimp only [P]; ring
+    have hsub : Ioo (0 : ℝ) (1 / 2) ⊆ {t | ¬ ∀ v ∈ P.U,
+        volterraPontryagin P t (x_star t) v p ≤
+          volterraPontryagin P t (x_star t) (u_star t) p} := fun t ht hfor ↦ by
+      have h1 := hfor 1 (right_mem_Icc.mpr zero_le_one)
+      rw [hH_val t ht 1, hH_val t ht (u_star t)] at h1
+      simp only [u_star, mul_zero, mul_one] at h1
+      linarith [ht.2]
+    exact hmeas_pos.ne' (measure_mono_null hsub (ae_iff.mp hp_max))
+  have hno_cont : ¬ ∃ p₀ : ℝ → ℝ, TauCeti.IsPiecewiseC1On p₀ P.t₀ P.t₁ ∧
+      (∀ t ∈ Icc P.t₀ P.t₁, pwDeriv p₀ P.t₁ t =
+        -gradient (fun y ↦ volterraContinuousPontryagin P t y (u_star t) p₀) (x_star t)) ∧
+      p₀ P.t₁ = -gradient P.S (x_star P.t₁) ∧
+      (∀ᵐ t ∂(volume.restrict (Icc P.t₀ P.t₁)),
+        ∀ v ∈ P.U, volterraContinuousPontryagin P t (x_star t) v p₀ ≤
+          volterraContinuousPontryagin P t (x_star t) (u_star t) p₀) := by
+    rintro ⟨p₀, _, hp₀_adj, hp₀_end, hp₀_max⟩
+    have hp₀_pw0 : ∀ t ∈ Icc (0 : ℝ) 1, pwDeriv p₀ 1 t = 0 := fun t ht ↦ by
+      have hconst : (fun y : ℝ ↦ volterraContinuousPontryagin P t y (u_star t) p₀) =
+          fun _ ↦ volterraContinuousPontryagin P t 0 (u_star t) p₀ := funext fun y ↦ by
+        simp only [volterraContinuousPontryagin_apply, P]
+      simpa [P, hconst] using hp₀_adj t ht
+    have hp₀_end0 : p₀ 1 = 0 := by
+      have hS0 : (P.S : ℝ → ℝ) = fun _ ↦ 0 := rfl
+      simpa [P, hS0] using hp₀_end
+    have hH_val : ∀ t ∈ Ioo (0 : ℝ) (1 / 2), ∀ v : ℝ,
+        volterraContinuousPontryagin P t (x_star t) v p₀ = -(t - 1 / 2) * v := fun t ht v ↦ by
+      rw [volterraContinuousPontryagin_apply]
+      have hint0 : ∫ τ in t..1, ⟪P.φ τ t (x_star t) v, pwDeriv p₀ 1 τ⟫_ℝ = 0 := by
+        have hcongr : EqOn (fun τ ↦ ⟪P.φ τ t (x_star t) v, pwDeriv p₀ 1 τ⟫_ℝ) (fun _ ↦ 0)
+            (uIcc t 1) := fun τ hτ ↦ by
+          rw [uIcc_of_le (by linarith [ht.2])] at hτ
+          dsimp only
+          rw [hp₀_pw0 τ ⟨by linarith [ht.1, hτ.1], hτ.2⟩, inner_zero_right]
+        rw [intervalIntegral.integral_congr hcongr, intervalIntegral.integral_zero]
+      rw [hint0, hp₀_end0, inner_zero_right, neg_zero, add_zero, zero_sub]
+      dsimp only [P]; ring
+    have hsub : Ioo (0 : ℝ) (1 / 2) ⊆ {t | ¬ ∀ v ∈ P.U,
+        volterraContinuousPontryagin P t (x_star t) v p₀ ≤
+          volterraContinuousPontryagin P t (x_star t) (u_star t) p₀} := fun t ht hfor ↦ by
+      have h1 := hfor 1 (right_mem_Icc.mpr zero_le_one)
+      rw [hH_val t ht 1, hH_val t ht (u_star t)] at h1
+      simp only [u_star, mul_zero, mul_one] at h1
+      linarith [ht.2]
+    exact hmeas_pos.ne' (measure_mono_null hsub (ae_iff.mp hp₀_max))
+  exact ⟨zero_lt_one, ⟨0, left_mem_Icc.mpr zero_le_one⟩, hx_pc1_star, hadm_star, hreg1,
+    (P.isLipRegular_iff _).mpr ⟨1, hreg1⟩, hpc1_opt, hno_stieltjes, hno_cont⟩
 
 /-- Unconditional non-degenerate joint-hypothesis witness for `VolterraControlProblem`,
 `IsStrongLocalMin`, `IsLipRegular`, `volterra_pontryagin_maximum_principle`,

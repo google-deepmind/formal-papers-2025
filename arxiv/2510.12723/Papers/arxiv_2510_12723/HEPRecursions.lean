@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Data.List.TakeWhile
 /-!
 # Recursions Among the Plethystic Bases H, E, and P
 
-Formalizes Section 3.1 (`ssec:HEP-rec`, `psymTM_draft7.tex`, lines 425-491) of `arXiv:2510.12723`
+Formalizes Section 3.1 (`ssec:HEP-rec`, `psymTM_draft7.tex`, lines 425-491) of `arXiv:2510.12723v1`
 on `PSym R` under standard Lean axioms via bijections and sign-reversing involutions on single bar
 tableaux:
 

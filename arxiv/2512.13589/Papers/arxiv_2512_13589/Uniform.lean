@@ -409,8 +409,9 @@ theorem isUCO_implies_isCompletelyObservable :
 end WithContAC
 end KalmanObservability
 
-section Erratum1Counterexample
+section CompleteVsTotalCounterexample
 /-- One-dimensional half-rectified sine output matrix $C(t) = [\max(0, \sin t)]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def halfSineOutput (t : ℝ) : Matrix (Fin 1) (Fin 1) ℝ :=
   Matrix.of fun _ _ ↦ max 0 (Real.sin t)
 /-- Definitional expansion of `halfSineOutput`. -/
@@ -498,7 +499,7 @@ theorem not_isTotallyObservable_zero_halfSineOutput {p : Type*} [Fintype p]
     have hC0 : halfSineOutput r = 0 := by ext i j; simp [max_eq_left hsin]
     rw [hC0, Matrix.zero_mul, eucApply_zero_left]
   · intro h0; have h1 := congrFun (congrArg WithLp.ofLp h0) 0; simp at h1
-end Erratum1Counterexample
+end CompleteVsTotalCounterexample
 
 section KalmanBoundedGrowthAndTriad
 variable {n p : Type*} [Fintype n] [DecidableEq n]

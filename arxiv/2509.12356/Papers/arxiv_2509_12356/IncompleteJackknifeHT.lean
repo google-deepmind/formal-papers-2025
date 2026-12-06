@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -42,12 +42,12 @@ and jackknife consistency (`eq:scaled_ht_jkd`), centered-kernel incomplete jackk
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Main_GenUStat.tex`, lines 287--299;
+From `arXiv:2509.12356` (`Parts/Main_GenUStat.tex`, lines 287--299;
 `Parts/Supp_VarEst_incompl.tex`, lines 181--1116) under standard Lean axioms:
 
-- `\label{eq:var_scale_u_bar}`: `tendsto_variance_htGenUStat_div_of_centered`.
-- `\label{eq:scaled_ht_jkd}`: `htJkdVarEst_scaled_tendstoInProbAtTop_of_centered`.
-- `\label{eq:scaled_incomplete_jkd}`: `incomplJkdVarEst_scaled_tendstoInProbAtTop_of_centered`.
+- Eq. (6.62): `tendsto_variance_htGenUStat_div_of_centered`.
+- Eq. (6.82): `htJkdVarEst_scaled_tendstoInProbAtTop_of_centered`.
+- Eq. (6.119): `incomplJkdVarEst_scaled_tendstoInProbAtTop_of_centered`.
 - `Supp_VarEst_incompl.tex` (1075--1116): `tendsto_variance_genUStat_div_of_centered`.
 
 ## Formalization notes

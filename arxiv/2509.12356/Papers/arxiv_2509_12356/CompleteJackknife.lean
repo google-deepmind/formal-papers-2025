@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ import Papers.arxiv_2509_12356.HoeffdingVariance
 # Consistency of the Delete-`d` Jackknife for Complete Generalized U-Statistics
 
 Ratio consistency of the delete-`d` and delete-`1` jackknife variance estimators for complete
-randomized generalized $U$-statistics (`thm:JK_Consistency_compl`), together with reusable
+randomized generalized $U$-statistics (Theorem 3.1), together with reusable
 binomial-ratio bounds and first-projection delete-`d` variance/LLN lemmas.
 
 ## Main declarations
@@ -35,12 +35,18 @@ binomial-ratio bounds and first-projection delete-`d` variance/LLN lemmas.
   normalized leading-sum convergence.
 - `completeJkdVarEst_scaled_tendstoInProbAtTop`, `completeJkdVarEst_ratio_consistency`,
   `completeJkVarEst_ratio_consistency`: delete-`d` and delete-`1` jackknife consistency
-  (`thm:JK_Consistency_compl`).
+  (Theorem 3.1).
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Main_GenUStat.tex`, lines 264--275; `Parts/Supp_VarEst_JKD.tex`,
+From `arXiv:2509.12356` (`Parts/Main_GenUStat.tex`, lines 264--275; `Parts/Supp_VarEst_JKD.tex`,
 lines 1--368) under standard Lean axioms.
+
+## Formalization notes
+
+- `IsRowLrCondition` corresponds to Assumption 2 (`Parts/Main_GenUStat.tex:164-177`) in the
+  `2026-06-11` revision; `IsAsymptoticHajekDominance` bundles `1 ≤ s n` eventually and
+  `s n / n → 0`.
 -/
 
 public section

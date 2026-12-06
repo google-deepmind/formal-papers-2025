@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 # Parameter Fréchet Derivative of the State-Value Function
 
 This module derives the existence, uniform finite-horizon convergence, Bellman recursion, and
-chain-rule Leibniz integral formula (`\label{proof1-line1}`–`\label{proof1-line6}`) for the
+chain-rule Leibniz integral formula (Eq. (17)–Eq. (22), `texts/6_appendix.tex:57`) for the
 parameter Fréchet derivative $D_\theta V^{\mu_\theta}(x)$ in Appendix B of Z. Zhao et al.,
 *Physics-informed Neural-operator Predictive Control for Drag Reduction in Turbulent Flows*,
 `arXiv:2510.03360v1`, under standard Lean axioms.

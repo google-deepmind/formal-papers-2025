@@ -26,29 +26,29 @@ import TauCeti.Topology.Algebra.Module.LinearPMap.Resolvent.Shift
 Main operator-theoretic existence, semigroup generation, and Cauchy-problem well-posedness
 results from Sections 2–3 of `arXiv:2504.21396v1`:
 
-1. **Proposition 3.3 (`prop:square-root-exist`)**: if `A : H →ₗ.[ℂ] H` is closed and
-   `A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ` for some `δ > 0`, then `A` has
+1. **Proposition 3.3**: if `A : H →ₗ.[ℂ] H` is closed and
+   `A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ` for some `δ > 0`, then `A` has
    a square root `B = e^{i π / 4} • C` (`IsOperatorSquareRoot A B`) whose spectrum and numerical
-   range lie in `firstQuadrant`, with `B.spectrum ⊆ _root_.closure B.numericalRange` — and which
+   range lie in `firstQuadrant`, with `B.spectrum ⊆ _root_.closure (numericalRange B)` — and which
    is the unique square root of `A` with numerical range in `firstQuadrant`.
-2. **Corollary 3.4 (`cor:square-root-generation`)**: for the constructed square root `B = A^{1/2}`
+2. **Corollary 3.4**: for the constructed square root `B = A^{1/2}`
    (and any square root of `A` with numerical range in `firstQuadrant`), `(Complex.I • B)`
    generates a complex-linear contractive `C₀`-semigroup on `H`.
-3. **Section 2 Cauchy problem well-posedness (`\eqref{PDPE}`)**: existence, uniqueness, explicit
+3. **Section 2 Cauchy problem well-posedness (Eq. (3))**: existence, uniqueness, explicit
    semigroup representation `u(x) = T_x u_0`, and uniform Lipschitz continuous dependence on
    initial data for both classical (`IsClassicalSolution`) and mild (`IsMildSolution`) solutions
    of `∂u/∂x = i A^{1/2} u` on `[0, ∞)`.
 
 ## Main declarations
 
-- `Papers.arxiv_2504_21396.exists_squareRoot_of_upperStrip`: Proposition 3.3
-  (`prop:square-root-exist`), including `HasSquareRoot A`.
+- `Papers.arxiv_2504_21396.exists_squareRoot_of_upperStrip`: Proposition 3.3,
+  including `HasSquareRoot A`.
 - `Papers.arxiv_2504_21396.hasSquareRoot_of_upperStrip`: concise `HasSquareRoot A` corollary.
 - `Papers.arxiv_2504_21396.exists_contractionSemigroup_I_smul_of_firstQuadrant`: Lumer–Phillips
   contractive `C₀`-semigroup generation for `Complex.I • B` when `B` is closed, `0 ∈ ρ(B)`, and
   `W(B) ⊆ firstQuadrant`.
 - `Papers.arxiv_2504_21396.exists_contractionSemigroup_I_smul_squareRoot`: Corollary 3.4
-  (`cor:square-root-generation`) under the assumptions of Proposition 3.3.
+  under the assumptions of Proposition 3.3.
 - `Papers.arxiv_2504_21396.pdpe_classicalSolution_wellPosed`,
   `Papers.arxiv_2504_21396.pdpe_mildSolution_wellPosed`: Section 2 Cauchy problem existence,
   uniqueness, and uniform contractive continuous dependence on initial data.
@@ -56,20 +56,19 @@ results from Sections 2–3 of `arXiv:2504.21396v1`:
 ## Source correspondence
 
 - `arXiv_preprint-2.tex` (`arXiv:2504.21396v1`):
-  - Section 2 (`\label{sec:pdpe}`, lines 166–180): `pdpe_classicalSolution_wellPosed`,
+  - Section 2 (`arXiv_preprint-2.tex:166-180`): `pdpe_classicalSolution_wellPosed`,
     `pdpe_mildSolution_wellPosed`.
-  - Section 3, Proposition 3.3 (`\label{prop:square-root-exist}`, lines 302–332):
+  - Section 3, Proposition 3.3 (`arXiv_preprint-2.tex:302-332`):
     `exists_squareRoot_of_upperStrip`, `hasSquareRoot_of_upperStrip`.
-  - Section 3, Corollary 3.4 (`\label{cor:square-root-generation}`, lines 344–352):
+  - Section 3, Corollary 3.4 (`arXiv_preprint-2.tex:344-352`):
     `exists_contractionSemigroup_I_smul_of_firstQuadrant`,
     `exists_contractionSemigroup_I_smul_squareRoot`.
 
 ## Formalization Notes
 
-None in `prop:square-root-exist` or `cor:square-root-generation` (note that because
-`prop:square-root-unique` fails without a sectorial/numerical-range condition,
-`cor:square-root-generation` applies to the Kato square root `A^{1/2}` constructed in
-Proposition 3.3, whose numerical range lies in `firstQuadrant`).
+None in Proposition 3.3 or Corollary 3.4 (note that because Proposition 3.1 fails without a
+sectorial/numerical-range condition, Corollary 3.4 applies to the Kato square root `A^{1/2}`
+constructed in Proposition 3.3, whose numerical range lies in `firstQuadrant`).
 -/
 
 public section
@@ -77,6 +76,7 @@ public section
 namespace Papers.arxiv_2504_21396
 
 open Complex Filter Metric Set Topology TauCeti.Semigroups
+open PaperLib.LinearPMap (numericalRange)
 open scoped ComplexConjugate InnerProductSpace LinearPMap
 
 /-! ### Existence of square roots under upper-half-plane numerical range -/
@@ -84,23 +84,24 @@ open scoped ComplexConjugate InnerProductSpace LinearPMap
 section SquareRootExistence
 
 /-- Let `A : H →ₗ.[ℂ] H` be a linear operator on a complex Hilbert space `H` such that
-`A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ` for some `δ > 0`. Then `A` is closed
-and admits an operator square root `B : H →ₗ.[ℂ] H` (`IsOperatorSquareRoot A B`) such that:
-1. `B.spectrum ⊆ firstQuadrant` and `B.numericalRange ⊆ firstQuadrant`,
-2. `B.spectrum ⊆ _root_.closure B.numericalRange`, and
+`A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ` for some `δ > 0`. Then `A` is
+closed and admits an operator square root `B : H →ₗ.[ℂ] H` (`IsOperatorSquareRoot A B`) such
+that:
+1. `B.spectrum ⊆ firstQuadrant` and `numericalRange B ⊆ firstQuadrant`,
+2. `B.spectrum ⊆ _root_.closure (numericalRange B)`, and
 3. `(0 : ℂ) ∈ B.resolventSet`. -/
 theorem exists_squareRoot_of_upperStrip {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] {A : H →ₗ.[ℂ] H}
     {δ : ℝ} (hδ : 0 < δ)
-    (hA_strip : A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ) :
+    (hA_strip : A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ) :
     ∃ B : H →ₗ.[ℂ] H,
       IsOperatorSquareRoot A B ∧
       B.spectrum ⊆ firstQuadrant ∧
-      B.numericalRange ⊆ firstQuadrant ∧
-      B.spectrum ⊆ _root_.closure B.numericalRange ∧
+      numericalRange B ⊆ firstQuadrant ∧
+      B.spectrum ⊆ _root_.closure (numericalRange B) ∧
       (0 : ℂ) ∈ B.resolventSet := by
   have hspec_strip : A.spectrum ⊆ upperStrip δ := subset_union_left.trans hA_strip
-  have hnum_strip : A.numericalRange ⊆ upperStrip δ :=
+  have hnum_strip : numericalRange A ⊆ upperStrip δ :=
     subset_closure.trans (subset_union_right.trans hA_strip)
   let T : H →ₗ.[ℂ] H := (-Complex.I) • A
   have hnegI_ne : (-Complex.I : ℂ) ≠ 0 := neg_ne_zero.mpr Complex.I_ne_zero
@@ -133,7 +134,7 @@ theorem exists_squareRoot_of_upperStrip {H : Type*} [NormedAddCommGroup H]
     rw [exp_I_pi_div_four_sq, smul_smul]
     have hI : Complex.I * (-Complex.I) = 1 := by simp
     rw [hI, one_smul]
-  have hB_num_first : B.numericalRange ⊆ firstQuadrant := by
+  have hB_num_first : numericalRange B ⊆ firstQuadrant := by
     dsimp only [B]
     rw [numericalRange_smul]
     rintro _ ⟨z, hz, rfl⟩
@@ -147,7 +148,7 @@ theorem exists_squareRoot_of_upperStrip {H : Type*} [NormedAddCommGroup H]
     intro z hz
     rw [mem_rightHalfPlane_iff]
     exact (mem_firstQuadrant_iff.mp (hB_spec_first hz)).1
-  have hB_spec_cl : B.spectrum ⊆ _root_.closure B.numericalRange := by
+  have hB_spec_cl : B.spectrum ⊆ _root_.closure (numericalRange B) := by
     dsimp only [B]
     rw [spectrum_smul C hω_ne, numericalRange_smul]
     rintro _ ⟨z, hz, rfl⟩
@@ -161,12 +162,12 @@ theorem exists_squareRoot_of_upperStrip {H : Type*} [NormedAddCommGroup H]
     hB_spec_first, hB_num_first, hB_spec_cl, hB_zero_res⟩
 
 /-- Any operator `A : H →ₗ.[ℂ] H` on a complex Hilbert space satisfying
-`A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ` for `δ > 0` admits an operator
+`A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ` for `δ > 0` admits an operator
 square root (`HasSquareRoot A`). -/
 theorem hasSquareRoot_of_upperStrip {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] {A : H →ₗ.[ℂ] H}
     {δ : ℝ} (hδ : 0 < δ)
-    (hA_strip : A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ) :
+    (hA_strip : A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ) :
     HasSquareRoot A := by
   obtain ⟨B, hB, _⟩ := exists_squareRoot_of_upperStrip hδ hA_strip
   exact (hasSquareRoot_iff A).mpr ⟨B, hB⟩
@@ -178,11 +179,11 @@ end SquareRootExistence
 section SemigroupGeneration
 
 /-- Any operator `B : H →ₗ.[ℂ] H` on a complex Hilbert space with `0 ∈ B.resolventSet` and
-`B.numericalRange ⊆ firstQuadrant` has `-(Complex.I • B)` `m`-accretive; hence `Complex.I • B`
+`numericalRange B ⊆ firstQuadrant` has `-(Complex.I • B)` `m`-accretive; hence `Complex.I • B`
 generates a complex-linear contractive `C₀`-semigroup on `H`. -/
 theorem exists_contractionSemigroup_I_smul_of_firstQuadrant {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] {B : H →ₗ.[ℂ] H}
-    (hB_num : B.numericalRange ⊆ firstQuadrant)
+    (hB_num : numericalRange B ⊆ firstQuadrant)
     (hB_zero : (0 : ℂ) ∈ B.resolventSet) :
     ∃ S : ContractionSemigroup H,
       ∃ hS_cl : S.toStronglyContinuousSemigroup.IsComplexLinear,
@@ -214,19 +215,19 @@ theorem exists_contractionSemigroup_I_smul_of_firstQuadrant {H : Type*}
   exact ⟨S, hS_cl, hS_gen, hS_cgen⟩
 
 /-- For any operator `A : H →ₗ.[ℂ] H` on a complex Hilbert space satisfying
-`A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ` (`δ > 0`), there exists an operator
-square root `B` of `A` (`IsOperatorSquareRoot A B`, `B.spectrum ⊆ firstQuadrant`,
-`B.numericalRange ⊆ firstQuadrant`) such that `Complex.I • B` generates a complex-linear
+`A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ` (`δ > 0`), there exists an
+operator square root `B` of `A` (`IsOperatorSquareRoot A B`, `B.spectrum ⊆ firstQuadrant`,
+`numericalRange B ⊆ firstQuadrant`) such that `Complex.I • B` generates a complex-linear
 contractive `C₀`-semigroup `S` on `H`. -/
 theorem exists_contractionSemigroup_I_smul_squareRoot {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] {A : H →ₗ.[ℂ] H}
     {δ : ℝ} (hδ : 0 < δ)
-    (hA_strip : A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ) :
+    (hA_strip : A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ) :
     ∃ B : H →ₗ.[ℂ] H,
       IsOperatorSquareRoot A B ∧
       B.spectrum ⊆ firstQuadrant ∧
-      B.numericalRange ⊆ firstQuadrant ∧
-      B.spectrum ⊆ _root_.closure B.numericalRange ∧
+      numericalRange B ⊆ firstQuadrant ∧
+      B.spectrum ⊆ _root_.closure (numericalRange B) ∧
       ∃ S : ContractionSemigroup H,
         ∃ hS_cl : S.toStronglyContinuousSemigroup.IsComplexLinear,
           S.toStronglyContinuousSemigroup.generator = (Complex.I • B).restrictScalars ℝ ∧

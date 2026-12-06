@@ -55,6 +55,7 @@ variable {d : ℕ}
 with kinematic viscosity `invRe`, state-dependent forcing `f (u t x) x`, space-time `C¹`
 regularity for `u`, and spatial `C¹` pressure `p`, built
 directly on `TauCeti.PDE.IsClassicalNavierStokesOn`. -/
+@[nolint defsWithUnderscore]
 def IsIncompressibleNSSolution (invRe : ℝ)
     (f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (u : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -167,6 +168,7 @@ theorem IsIncompressibleNSSolution.toIsClassicalNavierStokesOn {invRe : ℝ}
 
 /-- Strain-rate diffusion operator `D u = invRe • ∇ · (∇u + (∇u)ᵀ)` built from
 `TauCeti.PDE.divMatrix` and `TauCeti.PDE.symmGrad` (`sections/appendix_NS.tex`, line 22). -/
+@[nolint defsWithUnderscore]
 def strainRateDiv (invRe : ℝ) (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   invRe • ((2 : ℝ) • divMatrix (symmGrad u) x)
@@ -202,6 +204,7 @@ variable {d : ℕ}
 
 /-- `L²` inner product `⟨u, v⟩ = ∫_{euclideanBox a b} ⟪u(x), v(x)⟫ dx` (`appendix_NS.tex` l. 18).
 -/
+@[nolint defsWithUnderscore]
 def l2BoxInner (a b : EuclideanSpace ℝ (Fin d))
     (u v : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∫ x in euclideanBox a b, ⟪u x, v x⟫_ℝ
@@ -216,6 +219,7 @@ theorem l2BoxInner_zero_left (a b : EuclideanSpace ℝ (Fin d))
   simp [l2BoxInner]
 
 /-- Kinetic energy `E(u) = (1 / 2) ∫_{euclideanBox a b} ‖u(x)‖² dx` (`appendix_NS.tex` l. 18). -/
+@[nolint defsWithUnderscore]
 def flowKineticEnergy (a b : EuclideanSpace ℝ (Fin d))
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 / 2 : ℝ) * ∫ x in euclideanBox a b, ‖u x‖ ^ 2
@@ -236,6 +240,7 @@ theorem flowKineticEnergy_nonneg (a b : EuclideanSpace ℝ (Fin d))
 
 /-- Squared `L²` Frobenius norm `‖∇u‖₂² = ∫_{euclideanBox a b} ∑ i j, (gradMatrix u x i j)²`
 (`sections/appendix_NS.tex`, line 24). -/
+@[nolint defsWithUnderscore]
 def gradFrobeniusSq (a b : EuclideanSpace ℝ (Fin d))
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∫ x in euclideanBox a b, ∑ i : Fin d, ∑ j : Fin d, (gradMatrix u x i j) ^ 2
@@ -252,6 +257,7 @@ theorem gradFrobeniusSq_nonneg (a b : EuclideanSpace ℝ (Fin d))
 
 /-- Homogeneous Dirichlet (no-slip) boundary condition `u = 0` on `frontier (euclideanBox a b)`
 (`sections/appendix_NS.tex`, line 15). -/
+@[nolint defsWithUnderscore]
 def HasNoSlipBC (a b : EuclideanSpace ℝ (Fin d))
     (u : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) : Prop :=
   ∀ x ∈ frontier (euclideanBox a b), u x = 0
@@ -572,7 +578,7 @@ theorem l2BoxInner_momentum_balance {invRe : ℝ} {a b : EuclideanSpace ℝ (Fin
     l2BoxInner_laplacian_eq_neg_gradFrobeniusSq hab hu (hbc.imp And.left id)] at hw0
   linarith
 
-/-- **Continuous Kinetic Energy Evolution** (`appendix_NS.tex` `\label{eqn:energy_continuous}`):
+/-- **Continuous Kinetic Energy Evolution** (`sections/appendix_NS.tex`, line 23):
 `(dE/dt)(t) = -invRe * ‖∇u(t)‖₂² + ⟨f(u(t)), u(t)⟩`. -/
 theorem hasDerivAt_flowKineticEnergy_ns {invRe : ℝ} {a b : EuclideanSpace ℝ (Fin d)}
     (hab : ∀ i, a i ≤ b i) {f u p} (hns : IsIncompressibleNSSolution invRe f u p) (t : ℝ)
@@ -587,7 +593,7 @@ theorem hasDerivAt_flowKineticEnergy_ns {invRe : ℝ} {a b : EuclideanSpace ℝ 
       (hns.contDiff_vel t) (hns.contDiff_press t) hf_cont hbc)
 
 /-- Reynolds-number specialization of continuous kinetic energy evolution for `Re * ν = 1`
-(`sections/appendix_NS.tex`, Eq. (A.2)). -/
+(`sections/appendix_NS.tex`, line 23). -/
 theorem hasDerivAt_flowKineticEnergy_ns_re {Re ν : ℝ} (hν : Re * ν = 1)
     {a b : EuclideanSpace ℝ (Fin d)} (hab : ∀ i, a i ≤ b i) {f u p}
     (hns : IsIncompressibleNSSolution ν f u p) (t : ℝ)
@@ -636,6 +642,7 @@ end EnergyConservation
 section KolmogorovFlow
 
 /-- Upper corner `(2π, 2π)` of the periodic Kolmogorov domain `[0, 2π]²`. -/
+@[nolint defsWithUnderscore]
 def kolmogorovCorner : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm fun _ ↦ 2 * Real.pi
 
@@ -646,6 +653,7 @@ theorem kolmogorovCorner_def :
 theorem kolmogorovCorner_apply (i : Fin 2) : kolmogorovCorner i = 2 * Real.pi := by rfl
 
 /-- Periodic domain `Ω = [0, 2π]²` of the 2D Kolmogorov flow (`sections/results.tex`, line 66). -/
+@[nolint defsWithUnderscore]
 def kolmogorovBox : Set (EuclideanSpace ℝ (Fin 2)) := euclideanBox 0 kolmogorovCorner
 
 theorem kolmogorovBox_def : kolmogorovBox = euclideanBox 0 kolmogorovCorner := by rfl
@@ -655,6 +663,7 @@ private lemma zero_le_kolmogorovCorner : ∀ i : Fin 2, (0 : EuclideanSpace ℝ 
 
 /-- 2D Kolmogorov body force `f(u)(x) = (sin(4 x₁), 0) - 0.1 u` built on
 `TauCeti.PDE.planarShearVelocity` (`sections/results.tex`, line 64). -/
+@[nolint defsWithUnderscore]
 def kolmogorovForcing (u x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   planarShearVelocity (fun y ↦ Real.sin (4 * y)) x - (1 / 10 : ℝ) • u
 
@@ -674,6 +683,7 @@ theorem kolmogorovForcing_one_coord (u x : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Stationary laminar Kolmogorov shear `u(x) = (1 / (16 / Re + 1 / 10)) • (sin(4 x₁), 0)`
 defined via `TauCeti.PDE.planarShearVelocity`. -/
+@[nolint defsWithUnderscore]
 def kolmogorovStationaryShear (Re : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   planarShearVelocity (fun y ↦ (1 / (16 / Re + 1 / 10)) * Real.sin (4 * y)) x

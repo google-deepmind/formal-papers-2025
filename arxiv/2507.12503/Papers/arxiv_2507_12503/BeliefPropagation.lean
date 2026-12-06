@@ -46,18 +46,35 @@ axioms.
   `bpExternalField`, `bpExternalField_eq_of_uniform`, `bpExternalField_card_eq_of_uniform`,
   `bpExternalField_const_of_uniform`, `bp_linearized_delta_eq_of_pairwise_log_ratio`,
   `bp_linearized_delta_eq_of_bpExternalField`,
-  `bp_pairwise_log_ratio_implies_kronecker_delta_eq`.
+  `bp_pairwise_log_ratio_implies_kronecker_delta_eq`,
+  `bp_linearized_delta_eq_of_literal_pairwise_log_ratio`,
+  `bp_literal_pairwise_log_ratio_counterexample`,
+  `not_forall_bp_literal_pairwise_log_ratio_implies_kronecker_delta_eq`,
+  `bp_pairwise_log_ratio_nonvacuity`.
 
 ## Source correspondence
 
 - Keishi Sando and Hideitsu Hino, *Complex non-backtracking matrix for directed graphs*,
   `arXiv:2507.12503v1`, `main.tex`
-  (`\label{eq:delta_equation}` and `\label{appendix:derivation_delta}`, lines 776–822, 847–855,
-  and 1023–1066).
+  (Section 4.4, Eq. (8), lines 776–822, 847–855; and Appendix B, lines 1023–1066).
 
 ## Formalization Notes
 
-None.
+- **Pairwise log-ratio equation in Appendix B (`main.tex`, lines 1060–1066, `arXiv:2507.12503v1`)**:
+  Under the standing uniform-prior and constant-degree assumptions (`ν_{w→u}(d) = 1/K + δ_{w→u}(d)`
+  with `∑_d c_{ad} = c`), the neighbor sum in `Eq. (9)` (`main.tex`, line 1053) expands as
+  `∑_d c_{ad} ν_{w→u}(d) = c / K + ∑_d c_{ad} δ_{w→u}(d)`. Linearizing `log(C + x) ≈ log C + x/C`
+  around `C = c / K` therefore yields the coefficient `(K / c) * (c_{ad} - c_{bd}) δ_{w→u}(d)`
+  rather than the printed `(1 / c) * (c_{ad} - c_{bd}) δ_{w→u}(d)` in `main.tex`, lines 1062–1064.
+  Keeping the literal printed `1 / c` factor misses a factor of `K` and leads to
+  `δ_{u→v}(a) = (1 / K) * ∑_{w ∈ N_u \ {v}} ∑_d (c_{ad} / c) δ_{w→u}(d)`
+  (`bp_linearized_delta_eq_of_literal_pairwise_log_ratio`), which fails to recover `Eq. (8)`
+  (`main.tex`, line 818; refuted in `bp_literal_pairwise_log_ratio_counterexample` and
+  `not_forall_bp_literal_pairwise_log_ratio_implies_kronecker_delta_eq`). Restoring the exact
+  `(K / c)` factor (together with the constant column-sum condition `∑_b c_{bd} = c` alongside
+  `∑_b c_{ab} = c` when summing over `b ≠ a`) in `bp_linearized_delta_eq_of_pairwise_log_ratio`
+  and `bp_pairwise_log_ratio_implies_kronecker_delta_eq` recovers `Eq. (8)`
+  (`bp_pairwise_log_ratio_nonvacuity`).
 -/
 
 public section
@@ -548,9 +565,10 @@ theorem bp_linearized_delta_eq_of_bpExternalField {V W : Type*} [Fintype V] {K :
   bp_linearized_delta_eq_of_pairwise_log_ratio hc hcol
     (bpExternalField_const_of_uniform hrow hν N) hδ_uv hδ_msg hpair a
 
-/-- End-to-end Appendix B derivation of `\label{eq:delta_equation}` on a finite loopless digraph
-`G`: if zero-sum dart message perturbations `δ_msg` satisfy the pairwise linearized log-ratio
-equation with `bpExternalField N C_mat ν` over `(mixedNeighborFinset G f.fst).erase f.snd` for
+/-- End-to-end Appendix B derivation of Eq. (8) (`main.tex`, lines 817–820) on a finite loopless
+digraph `G`: if zero-sum dart message perturbations `δ_msg` satisfy the corrected pairwise
+linearized log-ratio equation (with `(K / c)` in place of the printed `1 / c` at `main.tex`,
+line 1063) with `bpExternalField N C_mat ν` over `(mixedNeighborFinset G f.fst).erase f.snd` for
 every dart `f`, then `δ_rev (a, e) = δ_msg e.symm a` satisfies
 `δ_rev = (T ⊗ B) *ᵥ δ_rev` for `T = c⁻¹ • C_mat` and `B = nonBacktrackingMatrix`. -/
 theorem bp_pairwise_log_ratio_implies_kronecker_delta_eq
@@ -585,6 +603,294 @@ theorem bp_pairwise_log_ratio_implies_kronecker_delta_eq
   rw [bp_linearized_delta_eq_of_bpExternalField hc hrow hcol hν (hδ_zero f) hS_zero (hpair f) a]
   refine Finset.sum_congr rfl fun w _ ↦ Finset.sum_congr rfl fun d _ ↦ ?_
   simp only [Matrix.smul_apply, smul_eq_mul, div_eq_inv_mul]
+
+/-- Consequence of the *literal* printed Appendix B pairwise log-ratio equation (`main.tex`, lines
+1062–1064) with factor `1 / c` instead of `K / c`: summing over `b ≠ a` produces an unwanted
+extra `1 / K` factor relative to `Eq. (8)` (`main.tex`, line 818). -/
+theorem bp_linearized_delta_eq_of_literal_pairwise_log_ratio {W : Type*} {K : ℕ} [NeZero K]
+    {c : ℝ} (hc : c ≠ 0) {C_mat : Matrix (Fin K) (Fin K) ℝ}
+    (hC : ∀ d : Fin K, ∑ b : Fin K, C_mat b d = c)
+    {h : Fin K → ℝ} (hh : ∀ a b : Fin K, h a = h b)
+    {S : Finset W} {δ_uv : Fin K → ℝ} (hδ_uv : ∑ b : Fin K, δ_uv b = 0)
+    {δ_msg : W → Fin K → ℝ} (hδ_msg : ∀ w ∈ S, ∑ d : Fin K, δ_msg w d = 0)
+    (hpair : ∀ a b : Fin K, b ≠ a →
+      (K : ℝ) * δ_uv a - (K : ℝ) * δ_uv b =
+        -(h a - h b) +
+          ∑ w ∈ S, ∑ d : Fin K, (1 / c) * (C_mat a d - C_mat b d) * δ_msg w d)
+    (a : Fin K) :
+    δ_uv a = (1 / (K : ℝ)) * ∑ w ∈ S, ∑ d : Fin K, (C_mat a d / c) * δ_msg w d := by
+  have hK_ne : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne K)
+  have hpair_scaled : ∀ a b : Fin K, b ≠ a →
+      (K : ℝ) * ((K : ℝ) * δ_uv a) - (K : ℝ) * ((K : ℝ) * δ_uv b) =
+        -(h a - h b) +
+          ∑ w ∈ S, ∑ d : Fin K, ((K : ℝ) / c) * (C_mat a d - C_mat b d) * δ_msg w d := by
+    intro a' b' hba
+    have h1 := hpair a' b' hba
+    rw [hh a' b', sub_self, neg_zero, zero_add] at h1 ⊢
+    calc (K : ℝ) * ((K : ℝ) * δ_uv a') - (K : ℝ) * ((K : ℝ) * δ_uv b')
+        = (K : ℝ) * ((K : ℝ) * δ_uv a' - (K : ℝ) * δ_uv b') := by ring
+      _ = (K : ℝ) * ∑ w ∈ S, ∑ d : Fin K, (1 / c) * (C_mat a' d - C_mat b' d) * δ_msg w d :=
+          by rw [h1]
+      _ = ∑ w ∈ S, ∑ d : Fin K, ((K : ℝ) / c) * (C_mat a' d - C_mat b' d) * δ_msg w d := by
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun w _ ↦ ?_
+          rw [Finset.mul_sum]
+          refine Finset.sum_congr rfl fun d _ ↦ by ring
+  have hsum_scaled : ∑ b : Fin K, (K : ℝ) * δ_uv b = 0 := by
+    rw [← Finset.mul_sum, hδ_uv, mul_zero]
+  have hres := bp_linearized_delta_eq_of_pairwise_log_ratio hc hC hh hsum_scaled hδ_msg
+    hpair_scaled a
+  have hmul : (K : ℝ) * δ_uv a = ∑ w ∈ S, ∑ d : Fin K, (C_mat a d / c) * δ_msg w d := hres
+  calc δ_uv a = (1 / (K : ℝ)) * ((K : ℝ) * δ_uv a) := by field_simp [hK_ne]
+    _ = (1 / (K : ℝ)) * ∑ w ∈ S, ∑ d : Fin K, (C_mat a d / c) * δ_msg w d := by rw [hmul]
+
+private lemma k4_mixedNeighborFinset_erase_card
+    (f : (⊤ : SimpleGraph (Fin 4)).toDigraph.toSimpleGraphInclusive.Dart) :
+    #((mixedNeighborFinset (⊤ : SimpleGraph (Fin 4)).toDigraph f.fst).erase f.snd) = 2 := by
+  classical
+  have hL : (⊤ : SimpleGraph (Fin 4)).toDigraph.IsLoopless :=
+    (⊤ : SimpleGraph (Fin 4)).isLoopless_toDigraph
+  rw [isLoopless_mixedNeighborFinset_eq hL f.fst]
+  have hmem : f.snd ∈ (⊤ : SimpleGraph (Fin 4)).toDigraph.toSimpleGraphInclusive.neighborFinset
+      f.fst := by
+    rw [SimpleGraph.mem_neighborFinset]
+    exact f.adj
+  rw [Finset.card_erase_of_mem hmem]
+  have hcard :
+      #((⊤ : SimpleGraph (Fin 4)).toDigraph.toSimpleGraphInclusive.neighborFinset f.fst) = 3 := by
+    have hsub : (⊤ : SimpleGraph (Fin 4)).toDigraph.toSimpleGraphInclusive.neighborFinset f.fst =
+        Finset.univ.erase f.fst := by
+      ext v
+      simp [SimpleGraph.mem_neighborFinset, ne_comm]
+    rw [hsub, Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin]
+  omega
+
+private lemma k4_adj_of_mem_erase
+    (f : (⊤ : SimpleGraph (Fin 4)).toDigraph.toSimpleGraphInclusive.Dart) {w : Fin 4}
+    (hw : w ∈ (mixedNeighborFinset (⊤ : SimpleGraph (Fin 4)).toDigraph f.fst).erase f.snd) :
+    (⊤ : SimpleGraph (Fin 4)).toDigraph.toSimpleGraphInclusive.Adj w f.fst := by
+  classical
+  have hL : (⊤ : SimpleGraph (Fin 4)).toDigraph.IsLoopless :=
+    (⊤ : SimpleGraph (Fin 4)).isLoopless_toDigraph
+  have hmem := (Finset.mem_erase.mp hw).2
+  rw [isLoopless_mixedNeighborFinset_eq hL f.fst, SimpleGraph.mem_neighborFinset] at hmem
+  exact hmem.symm
+
+/-- Concrete counterexample on $K_4$ (`K = 2`) showing that the literal printed Appendix B
+equation (`main.tex`, lines 1062–1064) with `(1 / c)` holds for a nonzero zero-sum dart message
+perturbation `δ_msg`, yet fails to yield `Eq. (8)` (`main.tex`, line 818). -/
+theorem bp_literal_pairwise_log_ratio_counterexample
+    {G : Digraph (Fin 4)} [DecidableRel G.toSimpleGraphInclusive.Adj]
+    (hG : G = (⊤ : SimpleGraph (Fin 4)).toDigraph) :
+    G.IsLoopless ∧ (2 : ℝ) ≠ 0 ∧
+      (∀ a : Fin 2, ∑ b : Fin 2, (!![2, 0; 0, 2] : Matrix (Fin 2) (Fin 2) ℝ) a b = 2) ∧
+      (∀ d : Fin 2, ∑ b : Fin 2, (!![2, 0; 0, 2] : Matrix (Fin 2) (Fin 2) ℝ) b d = 2) ∧
+      (∀ (w : Fin 4) (b : Fin 2), (fun (_ : Fin 4) (_ : Fin 2) ↦ (1 / 2 : ℝ)) w b = 1 / 2) ∧
+      (∀ f : G.toSimpleGraphInclusive.Dart,
+        ∑ b : Fin 2, (fun _ a ↦ if a = 0 then (1 : ℝ) else -1) f b = 0) ∧
+      (fun (_ : G.toSimpleGraphInclusive.Dart) (a : Fin 2) ↦
+        if a = 0 then (1 : ℝ) else -1) ≠ 0 ∧
+      (∀ (f : G.toSimpleGraphInclusive.Dart) (a b : Fin 2),
+        b ≠ a →
+          (2 : ℝ) * (if a = 0 then (1 : ℝ) else -1) -
+              (2 : ℝ) * (if b = 0 then (1 : ℝ) else -1) =
+            -(bpExternalField 4 !![2, 0; 0, 2]
+                  (fun (_ : Fin 4) (_ : Fin 2) ↦ 1 / 2) a -
+                bpExternalField 4 !![2, 0; 0, 2]
+                  (fun (_ : Fin 4) (_ : Fin 2) ↦ 1 / 2) b) +
+              ∑ w ∈ (mixedNeighborFinset G f.fst).erase f.snd,
+                ∑ d : Fin 2, (1 / (2 : ℝ)) *
+                    ((!![2, 0; 0, 2] : Matrix (Fin 2) (Fin 2) ℝ) a d -
+                      (!![2, 0; 0, 2] : Matrix (Fin 2) (Fin 2) ℝ) b d) *
+                  (if _ : G.toSimpleGraphInclusive.Adj w f.fst
+                    then (if d = 0 then (1 : ℝ) else -1) else 0)) ∧
+      (fun p : Fin 2 × G.toSimpleGraphInclusive.Dart ↦
+          if p.1 = 0 then (1 : ℝ) else -1) ≠
+        Matrix.kroneckerMap (· * ·) ((2 : ℝ)⁻¹ • (!![2, 0; 0, 2] : Matrix (Fin 2) (Fin 2) ℝ))
+          (nonBacktrackingMatrix G.toSimpleGraphInclusive ℝ) *ᵥ
+          fun p : Fin 2 × G.toSimpleGraphInclusive.Dart ↦
+            if p.1 = 0 then (1 : ℝ) else -1 := by
+  subst hG
+  let G : Digraph (Fin 4) := (⊤ : SimpleGraph (Fin 4)).toDigraph
+  let C_mat : Matrix (Fin 2) (Fin 2) ℝ := !![2, 0; 0, 2]
+  let ν : Fin 4 → Fin 2 → ℝ := fun _ _ ↦ 1 / 2
+  let δ_msg : G.toSimpleGraphInclusive.Dart → Fin 2 → ℝ := fun _ a ↦ if a = 0 then 1 else -1
+  have hL : G.IsLoopless := (⊤ : SimpleGraph (Fin 4)).isLoopless_toDigraph
+  have hc : (2 : ℝ) ≠ 0 := by norm_num
+  have hrow : ∀ a : Fin 2, ∑ b : Fin 2, C_mat a b = 2 := fun a ↦ by
+    fin_cases a <;> simp [C_mat, Fin.sum_univ_two]
+  have hcol : ∀ d : Fin 2, ∑ b : Fin 2, C_mat b d = 2 := fun d ↦ by
+    fin_cases d <;> simp [C_mat, Fin.sum_univ_two]
+  have hν : ∀ (w : Fin 4) (b : Fin 2), ν w b = 1 / (2 : ℝ) := fun _ _ ↦ rfl
+  have hδ0 : ∀ f : G.toSimpleGraphInclusive.Dart, ∑ b : Fin 2, δ_msg f b = 0 := fun _ ↦ by
+    simp [δ_msg, Fin.sum_univ_two]
+  have hδne : δ_msg ≠ 0 := by
+    intro h0
+    have hadj : G.toSimpleGraphInclusive.Adj 0 1 := by simp [G]
+    have hval := congrFun (congrFun h0 ⟨(0, 1), hadj⟩) 0
+    simp [δ_msg] at hval
+  have hpair : ∀ (f : G.toSimpleGraphInclusive.Dart) (a b : Fin 2), b ≠ a →
+      (2 : ℝ) * δ_msg f a - (2 : ℝ) * δ_msg f b =
+        -(bpExternalField 4 C_mat ν a - bpExternalField 4 C_mat ν b) +
+          ∑ w ∈ (mixedNeighborFinset G f.fst).erase f.snd,
+            ∑ d : Fin 2, (1 / (2 : ℝ)) * (C_mat a d - C_mat b d) *
+              (if hw : G.toSimpleGraphInclusive.Adj w f.fst then
+                δ_msg ⟨(w, f.fst), hw⟩ d else 0) := by
+    intro f a b hba
+    rw [bpExternalField_const_of_uniform hrow hν 4 a b, sub_self, neg_zero, zero_add]
+    have hterm : ∀ w ∈ (mixedNeighborFinset G f.fst).erase f.snd,
+        (∑ d : Fin 2, (1 / (2 : ℝ)) * (C_mat a d - C_mat b d) *
+          (if hw : G.toSimpleGraphInclusive.Adj w f.fst then
+            δ_msg ⟨(w, f.fst), hw⟩ d else 0)) =
+          δ_msg f a - δ_msg f b := fun w hw ↦ by
+      have hadj : G.toSimpleGraphInclusive.Adj w f.fst := k4_adj_of_mem_erase f hw
+      simp only [hadj, ↓reduceDIte]
+      fin_cases a <;> fin_cases b
+      · exact (hba rfl).elim
+      · simp [C_mat, δ_msg, Fin.sum_univ_two]
+      · simp [C_mat, δ_msg, Fin.sum_univ_two]; norm_num
+      · exact (hba rfl).elim
+    rw [Finset.sum_congr rfl hterm, Finset.sum_const, k4_mixedNeighborFinset_erase_card f,
+      nsmul_eq_mul]
+    push_cast
+    ring
+  refine ⟨hL, hc, hrow, hcol, hν, hδ0, hδne, hpair, ?_⟩
+  intro heq
+  have hadj : G.toSimpleGraphInclusive.Adj 0 1 := by simp [G]
+  let e : G.toSimpleGraphInclusive.Dart := ⟨(0, 1), hadj⟩
+  have hpt := congrFun heq (0, e)
+  change δ_msg e.symm 0 =
+      (Matrix.kroneckerMap (· * ·) ((2 : ℝ)⁻¹ • C_mat)
+        (nonBacktrackingMatrix G.toSimpleGraphInclusive ℝ) *ᵥ
+        fun p : Fin 2 × G.toSimpleGraphInclusive.Dart ↦ δ_msg p.2.symm p.1) (0, e) at hpt
+  rw [← bp_neighborhood_sum_symm_eq_kroneckerMap_mulVec G hL ((2 : ℝ)⁻¹ • C_mat) δ_msg e 0] at hpt
+  have hsum2 : (∑ w ∈ (mixedNeighborFinset G e.symm.fst).erase e.symm.snd,
+      ∑ b : Fin 2, ((2 : ℝ)⁻¹ • C_mat) 0 b *
+        (if hw : G.toSimpleGraphInclusive.Adj w e.symm.fst then
+          δ_msg ⟨(w, e.symm.fst), hw⟩ b else 0)) = 2 := by
+    have hterm : ∀ w ∈ (mixedNeighborFinset G e.symm.fst).erase e.symm.snd,
+        (∑ b : Fin 2, ((2 : ℝ)⁻¹ • C_mat) 0 b *
+          (if hw : G.toSimpleGraphInclusive.Adj w e.symm.fst then
+            δ_msg ⟨(w, e.symm.fst), hw⟩ b else 0)) = 1 := fun w hw ↦ by
+      have hadjw : G.toSimpleGraphInclusive.Adj w e.symm.fst := k4_adj_of_mem_erase e.symm hw
+      simp only [hadjw, ↓reduceDIte]
+      simp [C_mat, δ_msg, Fin.sum_univ_two]
+    rw [Finset.sum_congr rfl hterm, Finset.sum_const, k4_mixedNeighborFinset_erase_card e.symm,
+      nsmul_eq_mul]
+    norm_num
+  rw [hsum2] at hpt
+  simp [δ_msg] at hpt
+
+/-- Refutation of the literal printed Appendix B implication (`main.tex`, lines 1062–1064) with
+coefficient `1 / c` across loopless digraphs. -/
+theorem not_forall_bp_literal_pairwise_log_ratio_implies_kronecker_delta_eq :
+    ¬ ∀ (G : Digraph (Fin 4)) [DecidableRel G.toSimpleGraphInclusive.Adj], G.IsLoopless →
+      ∀ (c : ℝ), c ≠ 0 → ∀ (C_mat : Matrix (Fin 2) (Fin 2) ℝ),
+        (∀ a : Fin 2, ∑ b : Fin 2, C_mat a b = c) →
+        (∀ d : Fin 2, ∑ b : Fin 2, C_mat b d = c) →
+        ∀ (ν : Fin 4 → Fin 2 → ℝ), (∀ (w : Fin 4) (b : Fin 2), ν w b = 1 / (2 : ℝ)) →
+        ∀ (δ_msg : G.toSimpleGraphInclusive.Dart → Fin 2 → ℝ),
+          (∀ f : G.toSimpleGraphInclusive.Dart, ∑ b : Fin 2, δ_msg f b = 0) →
+          (∀ (f : G.toSimpleGraphInclusive.Dart) (a b : Fin 2), b ≠ a →
+            (2 : ℝ) * δ_msg f a - (2 : ℝ) * δ_msg f b =
+              -(bpExternalField 4 C_mat ν a - bpExternalField 4 C_mat ν b) +
+                ∑ w ∈ (mixedNeighborFinset G f.fst).erase f.snd,
+                  ∑ d : Fin 2, (1 / c) * (C_mat a d - C_mat b d) *
+                    (if hw : G.toSimpleGraphInclusive.Adj w f.fst then
+                      δ_msg ⟨(w, f.fst), hw⟩ d else 0)) →
+          (fun p : Fin 2 × G.toSimpleGraphInclusive.Dart ↦ δ_msg p.2.symm p.1) =
+            Matrix.kroneckerMap (· * ·) (c⁻¹ • C_mat)
+              (nonBacktrackingMatrix G.toSimpleGraphInclusive ℝ) *ᵥ
+              fun p : Fin 2 × G.toSimpleGraphInclusive.Dart ↦ δ_msg p.2.symm p.1 := by
+  intro hall
+  let inst : DecidableRel (⊤ : SimpleGraph (Fin 4)).toDigraph.toSimpleGraphInclusive.Adj :=
+    Classical.decRel _
+  obtain ⟨hL, hc, hrow, hcol, hν, hδ0, _, hpair, hne⟩ :=
+    @bp_literal_pairwise_log_ratio_counterexample (⊤ : SimpleGraph (Fin 4)).toDigraph inst rfl
+  exact hne (@hall (⊤ : SimpleGraph (Fin 4)).toDigraph inst hL 2 hc !![2, 0; 0, 2] hrow hcol
+    (fun _ _ ↦ 1 / 2) hν (fun _ a ↦ if a = 0 then 1 else -1) hδ0 hpair)
+
+/-- Joint intended-domain non-vacuity for `bp_pairwise_log_ratio_implies_kronecker_delta_eq`: on
+$K_4$ with `K = 2`, `C_mat = !![3, 1; 1, 3]`, `c = 4`, uniform `ν = 1 / 2`, and nonzero zero-sum
+`δ_msg`, all hypotheses of the corrected `(K / c)` Appendix B reduction hold simultaneously and
+yield a genuine nonzero fixed point of `(c⁻¹ • C_mat) ⊗ B`. -/
+theorem bp_pairwise_log_ratio_nonvacuity
+    {G : Digraph (Fin 4)} [DecidableRel G.toSimpleGraphInclusive.Adj]
+    (hG : G = (⊤ : SimpleGraph (Fin 4)).toDigraph) :
+    G.IsLoopless ∧ (4 : ℝ) ≠ 0 ∧
+      (∀ a : Fin 2, ∑ b : Fin 2, (!![3, 1; 1, 3] : Matrix (Fin 2) (Fin 2) ℝ) a b = 4) ∧
+      (∀ d : Fin 2, ∑ b : Fin 2, (!![3, 1; 1, 3] : Matrix (Fin 2) (Fin 2) ℝ) b d = 4) ∧
+      (∀ (w : Fin 4) (b : Fin 2), (fun (_ : Fin 4) (_ : Fin 2) ↦ (1 / 2 : ℝ)) w b = 1 / 2) ∧
+      (∀ f : G.toSimpleGraphInclusive.Dart,
+        ∑ b : Fin 2, (fun _ a ↦ if a = 0 then (1 : ℝ) else -1) f b = 0) ∧
+      (fun (_ : G.toSimpleGraphInclusive.Dart) (a : Fin 2) ↦
+        if a = 0 then (1 : ℝ) else -1) ≠ 0 ∧
+      (∀ (f : G.toSimpleGraphInclusive.Dart) (a b : Fin 2),
+        b ≠ a →
+          (2 : ℝ) * (if a = 0 then (1 : ℝ) else -1) -
+              (2 : ℝ) * (if b = 0 then (1 : ℝ) else -1) =
+            -(bpExternalField 4 !![3, 1; 1, 3]
+                  (fun (_ : Fin 4) (_ : Fin 2) ↦ 1 / 2) a -
+                bpExternalField 4 !![3, 1; 1, 3]
+                  (fun (_ : Fin 4) (_ : Fin 2) ↦ 1 / 2) b) +
+              ∑ w ∈ (mixedNeighborFinset G f.fst).erase f.snd,
+                ∑ d : Fin 2, ((2 : ℝ) / 4) *
+                    ((!![3, 1; 1, 3] : Matrix (Fin 2) (Fin 2) ℝ) a d -
+                      (!![3, 1; 1, 3] : Matrix (Fin 2) (Fin 2) ℝ) b d) *
+                  (if _ : G.toSimpleGraphInclusive.Adj w f.fst
+                    then (if d = 0 then (1 : ℝ) else -1) else 0)) ∧
+      (fun p : Fin 2 × G.toSimpleGraphInclusive.Dart ↦
+          if p.1 = 0 then (1 : ℝ) else -1) =
+        Matrix.kroneckerMap (· * ·) ((4 : ℝ)⁻¹ • (!![3, 1; 1, 3] : Matrix (Fin 2) (Fin 2) ℝ))
+          (nonBacktrackingMatrix G.toSimpleGraphInclusive ℝ) *ᵥ
+          fun p : Fin 2 × G.toSimpleGraphInclusive.Dart ↦
+            if p.1 = 0 then (1 : ℝ) else -1 := by
+  subst hG
+  let G : Digraph (Fin 4) := (⊤ : SimpleGraph (Fin 4)).toDigraph
+  let C_mat : Matrix (Fin 2) (Fin 2) ℝ := !![3, 1; 1, 3]
+  let ν : Fin 4 → Fin 2 → ℝ := fun _ _ ↦ 1 / 2
+  let δ_msg : G.toSimpleGraphInclusive.Dart → Fin 2 → ℝ := fun _ a ↦ if a = 0 then 1 else -1
+  have hL : G.IsLoopless := (⊤ : SimpleGraph (Fin 4)).isLoopless_toDigraph
+  have hc : (4 : ℝ) ≠ 0 := by norm_num
+  have hrow : ∀ a : Fin 2, ∑ b : Fin 2, C_mat a b = 4 := fun a ↦ by
+    fin_cases a <;> simp [C_mat, Fin.sum_univ_two] <;> norm_num
+  have hcol : ∀ d : Fin 2, ∑ b : Fin 2, C_mat b d = 4 := fun d ↦ by
+    fin_cases d <;> simp [C_mat, Fin.sum_univ_two] <;> norm_num
+  have hν : ∀ (w : Fin 4) (b : Fin 2), ν w b = 1 / (2 : ℝ) := fun _ _ ↦ rfl
+  have hδ0 : ∀ f : G.toSimpleGraphInclusive.Dart, ∑ b : Fin 2, δ_msg f b = 0 := fun _ ↦ by
+    simp [δ_msg, Fin.sum_univ_two]
+  have hδne : δ_msg ≠ 0 := by
+    intro h0
+    have hadj : G.toSimpleGraphInclusive.Adj 0 1 := by simp [G]
+    have hval := congrFun (congrFun h0 ⟨(0, 1), hadj⟩) 0
+    simp [δ_msg] at hval
+  have hpair : ∀ (f : G.toSimpleGraphInclusive.Dart) (a b : Fin 2), b ≠ a →
+      (2 : ℝ) * δ_msg f a - (2 : ℝ) * δ_msg f b =
+        -(bpExternalField 4 C_mat ν a - bpExternalField 4 C_mat ν b) +
+          ∑ w ∈ (mixedNeighborFinset G f.fst).erase f.snd,
+            ∑ d : Fin 2, ((2 : ℝ) / 4) * (C_mat a d - C_mat b d) *
+              (if hw : G.toSimpleGraphInclusive.Adj w f.fst then
+                δ_msg ⟨(w, f.fst), hw⟩ d else 0) := by
+    intro f a b hba
+    rw [bpExternalField_const_of_uniform hrow hν 4 a b, sub_self, neg_zero, zero_add]
+    have hterm : ∀ w ∈ (mixedNeighborFinset G f.fst).erase f.snd,
+        (∑ d : Fin 2, ((2 : ℝ) / 4) * (C_mat a d - C_mat b d) *
+          (if hw : G.toSimpleGraphInclusive.Adj w f.fst then
+            δ_msg ⟨(w, f.fst), hw⟩ d else 0)) =
+          δ_msg f a - δ_msg f b := fun w hw ↦ by
+      have hadj : G.toSimpleGraphInclusive.Adj w f.fst := k4_adj_of_mem_erase f hw
+      simp only [hadj, ↓reduceDIte]
+      fin_cases a <;> fin_cases b
+      · exact (hba rfl).elim
+      · simp [C_mat, δ_msg, Fin.sum_univ_two]; norm_num
+      · simp [C_mat, δ_msg, Fin.sum_univ_two]; norm_num
+      · exact (hba rfl).elim
+    rw [Finset.sum_congr rfl hterm, Finset.sum_const, k4_mixedNeighborFinset_erase_card f,
+      nsmul_eq_mul]
+    push_cast
+    ring
+  exact ⟨hL, hc, hrow, hcol, hν, hδ0, hδne, hpair,
+    bp_pairwise_log_ratio_implies_kronecker_delta_eq G hL hc hrow hcol hν hδ0 hpair⟩
 
 end BPLogRatioReduction
 

@@ -41,7 +41,7 @@ axioms:
    `sum_powerStepSchedule_ge_integral_bound`, `sum_sq_powerStepSchedule_le_integral_bound`,
    `sum_sq_powerStepSchedule_le`, and the Robbins–Monro property
    `isRobbinsMonroStepSize_powerStepSchedule`.
-3. **Proposition 5.1 (Bounded Iterates)** (`\label{prop:bounded_iterates_nonconvex}`,
+3. **Proposition 5.1 (Bounded Iterates)** (Section IV-B, Proposition 1,
    lines 560–601): `twoSedFosgdTrajectory`, `norm_twoSedFosgdTrajectory_sub_le`,
    `exists_RDelta_norm_twoSedFosgdTrajectory_sub_le`, `exists_selfConsistent_RDelta`, and the
    genuine-trajectory counterexamples `not_init_step_le_of_CDelta_lt_cGamma` and
@@ -81,7 +81,7 @@ axioms:
     `integral_rpow_neg_rho`, `integral_rpow_neg_two_rho`, `sum_powerStepSchedule_ge_rpow`,
     `sum_powerStepSchedule_ge_integral_bound`, `sum_sq_powerStepSchedule_le_integral_bound`,
     `sum_sq_powerStepSchedule_le`, `isRobbinsMonroStepSize_powerStepSchedule`.
-  - Section IV-B, Proposition 5.1 (`\label{prop:bounded_iterates_nonconvex}`, lines 560–601):
+  - Section IV-B, Proposition 5.1 / Proposition 1 (lines 560–601, Eq. (16)):
     `twoSedFosgdTrajectory`, `norm_twoSedFosgdTrajectory_sub_le`,
     `exists_RDelta_norm_twoSedFosgdTrajectory_sub_le`, `exists_selfConsistent_RDelta`,
     `not_init_step_le_of_CDelta_lt_cGamma`, `not_init_step_le_of_exact_paper_RDelta`.
@@ -96,7 +96,7 @@ axioms:
   $1 / 2$ (`exists_random_grad_exceeding_rms`). Accordingly, `stochasticGrad_second_moment_le`
   records the $L^2$ bound $\sqrt{\mathbb{E}[\|g\|^2]} \le \sqrt{\sigma^2 + G^2}$, while
   Proposition 5.1 assumes the pointwise norm bound explicitly.
-- Section IV-B, Proposition 5.1 (`\label{prop:bounded_iterates_nonconvex}`, lines 560–601): at
+- Section IV-B, Proposition 5.1 / Proposition 1 (lines 560–601): at
   $t = 1$, $\|\theta_1^j - \theta_0^j\| = \mu_0 \|g^j(\theta^0)\|$ is bounded by
   $R_\Delta = \mu_0 \frac{C_\Delta}{c_\Gamma} \sqrt{\sigma^2 + G^2}$ when
   $C_\Delta \ge c_\Gamma$. Both when $R_\Delta = 1 / 8, \mu_0 = 1$
@@ -125,6 +125,7 @@ section StochasticGradientBounds
 
 /-- Multi-layer Euclidean parameter space $\bigoplus_{j=1}^L \mathbb{R}^{d_j}$ equipped with the
 Euclidean $L^2$ norm (`PiLp 2`) (Section IV-A, line 476). -/
+@[nolint defsWithUnderscore]
 abbrev LayerEuclideanSpace {L : ℕ} (d : Fin L → ℕ) : Type :=
   PiLp 2 fun j : Fin L ↦ EuclideanSpace ℝ (Fin (d j))
 
@@ -280,6 +281,7 @@ section StepSizeSchedule
 
 /-- Polynomial decaying learning-rate schedule $\mu_t = \mu_0 / t^\rho$
 (Section IV-A, line 543). -/
+@[nolint defsWithUnderscore]
 def powerStepSchedule (μ₀ ρ : ℝ) (t : ℕ) : ℝ := μ₀ / (t : ℝ) ^ ρ
 
 /-- Definitional expansion of `powerStepSchedule`. -/
@@ -519,7 +521,8 @@ variable {ι : Type*} {H : ι → Type*}
 /-- Recursive 2SEDFOSGD trajectory $\theta : \mathbb{N} \to \mathrm{PiLp}\ 2\ H$ generated from
 initial parameter $\theta^0$, initial step size $\mu_0$, decaying schedule $\mu_t$, adaptive
 exponents $\alpha_t^j$, offset $\delta$, and stochastic gradient sequence $g_t$
-(Algorithm `\label{alg:2sed_frac_sgd}` and Section IV-B, Proposition 5.1). -/
+(Algorithm 1 and Section IV-B, Proposition 5.1 / Proposition 1). -/
+@[nolint defsWithUnderscore]
 def twoSedFosgdTrajectory (μ₀ : ℝ) (μ : ℕ → ℝ) (α : ℕ → ι → ℝ) (δ : ℝ)
     (θ₀ : PiLp 2 H) (g : ℕ → PiLp 2 H) : ℕ → PiLp 2 H
   | 0 => θ₀
@@ -560,7 +563,7 @@ via `twoSedFosgdLayerStep`. -/
         (twoSedFosgdTrajectory μ₀ μ α δ θ₀ g t j) (g (t + 1) j) := by
   simp [twoSedFosgdTrajectory, twoSedFosgdMultiLayerStep_apply]
 
-/-- **Proposition 5.1 (Bounded Iterates)** (`\label{prop:bounded_iterates_nonconvex}`,
+/-- **Proposition 5.1 (Bounded Iterates)** (Section IV-B, Proposition 1,
 lines 560–601):
 For $\mu_t = \mu_0 / t^\rho$ ($\mu_0 \ge 0$, $\rho \ge 0$), $\delta > 0$, adaptive fractional
 orders $\alpha_t^j \in [\alpha_{\min}, \alpha_{\max}] \subseteq [0, 1]$, and layer stochastic

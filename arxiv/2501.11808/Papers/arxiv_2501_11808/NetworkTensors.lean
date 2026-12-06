@@ -57,19 +57,26 @@ multilayer networks, and continuous-time matrix-exponential diffusion dynamics.
 ## Source correspondence
 
 * Source preprint: `arXiv:2501.11808` (`mainMultiplex.tex`).
-* Equations `(7)`–`(13)` and `\label{AppendA}`: single-layer adjacency,
-  strength, degree, and combinatorial Laplacian tensors (`singleAdjacencyTensor`,
+* Equations `(7)`–`(8)`, `(12)`–`(16)` and Appendix A (`mainMultiplex.tex:574-608`): single-layer
+  adjacency, strength, degree, and combinatorial Laplacian tensors (`singleAdjacencyTensor`,
   `singleStrengthTensor_eq_singleDegreeTensor`, `singleLaplacianTensor`,
   `hasDerivAt_singleDiffusionSol`).
-* Equations `(14)`–`(20)` and Appendix A.1 (`\eqref{639}`–`\eqref{641}`): heterogeneous multilayer
-  networks (`NodeLayer`, `MultilayerNetwork`), rank-4 adjacency and multistrength tensors
-  (`multistrengthTensor_eq_multidegreeBasisTensor`), combinatorial Laplacian tensor
-  (`multilayerLaplacian`), and covariant diffusion dynamics (`hasDerivAt_multilayerDiffusionSol`).
+* Equations `(9)`–`(11)`, `(17)`–`(20)` and Appendix A.1 (`mainMultiplex.tex:610-642`):
+  heterogeneous multilayer networks (`NodeLayer`, `MultilayerNetwork`), rank-4 adjacency and
+  multistrength tensors (`multistrengthTensor_eq_multidegreeBasisTensor`), combinatorial Laplacian
+  tensor (`multilayerLaplacian`), and covariant diffusion dynamics
+  (`hasDerivAt_multilayerDiffusionSol`).
 
 ## Formalization Notes
 
-None in this module; for symmetric multilayer networks ($w_{ij}(\tilde{h}\tilde{k}) =
-w_{ji}(\tilde{k}\tilde{h})$), the row-sum and column-sum multidegrees in Appendix A.1 coincide.
+* Because `singleLaplacianTensor` and `multilayerLaplacian` have zero column sums, the paper's
+  contravariant tensor contractions $L^\alpha_\beta x_\alpha$ and
+  $\mathcal{L}^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}} X_{\alpha\tilde{\mu}}$ in Eqs. `(13)`, `(15)`,
+  `(19)`, `(20)` correspond to `(singleLaplacianTensor w)ᵀ *ᵥ x` and
+  `(multilayerLaplacian net)ᵀ *ᵥ X`, preserving constant equilibria for arbitrary (possibly
+  asymmetric) weights; on symmetric networks ($w_{ij}(\tilde{h}\tilde{k}) =
+  w_{ji}(\tilde{k}\tilde{h})$), $L^\mathsf{T} = L$ and row-sum/column-sum multidegrees in
+  Appendix A.1 coincide (`multistrengthTensor_eq_multidegreeBasisTensor`).
 -/
 
 public section
@@ -84,6 +91,7 @@ section SingleLayer
 
 /-- Canonical rank-2 basis tensor $E^\alpha_\beta(ij) = e^\alpha(i) e_\beta(j)$ in
 $\mathbb{R}^{V \times V}$. -/
+@[nolint defsWithUnderscore]
 def singleBasisTensor {V : Type*} [DecidableEq V] (i j : V) : Matrix V V ℝ :=
   Matrix.single i j 1
 
@@ -94,13 +102,15 @@ theorem singleBasisTensor_apply {V : Type*} [DecidableEq V] (i j α β : V) :
   Matrix.single_apply i j (1 : ℝ) α β
 
 /-- All-ones covector $u_\alpha = 1$ on a vertex set `V`. -/
-@[expose] def singleAllOnes (V : Type*) : V → ℝ := fun _ ↦ 1
+@[expose, nolint defsWithUnderscore]
+def singleAllOnes (V : Type*) : V → ℝ := fun _ ↦ 1
 
 /-- Evaluation of `singleAllOnes`. -/
 @[simp, grind =]
 theorem singleAllOnes_apply {V : Type*} (α : V) : singleAllOnes V α = 1 := rfl
 
 /-- Single-layer adjacency tensor $W^\alpha_\beta = \sum_{i,j} w_{ij} E^\alpha_\beta(ij)$. -/
+@[nolint defsWithUnderscore]
 def singleAdjacencyTensor {V : Type*} [Fintype V] [DecidableEq V] (w : V → V → ℝ) :
     Matrix V V ℝ :=
   ∑ i : V, ∑ j : V, w i j • singleBasisTensor i j
@@ -124,6 +134,7 @@ theorem singleAdjacencyTensor_apply {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Single-layer strength tensor
 $\Delta^\alpha_\beta = W^\eta_\gamma u_\eta e^\gamma(\beta) \delta^\alpha_\beta$. -/
+@[nolint defsWithUnderscore]
 def singleStrengthTensor {V : Type*} [Fintype V] [DecidableEq V] (w : V → V → ℝ) :
     Matrix V V ℝ :=
   Matrix.diagonal fun β ↦ ∑ η : V, singleAdjacencyTensor w η β * singleAllOnes V η
@@ -139,6 +150,7 @@ theorem singleStrengthTensor_apply {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Componentwise degree-matrix expansion $\sum_{i,j} d_{ij} e^\alpha(i) e_\beta(j)$ with
 $d_{ij} = \left(\sum_k w_{ki}\right)\delta_{ij}$. -/
+@[nolint defsWithUnderscore]
 def singleDegreeTensor {V : Type*} [Fintype V] [DecidableEq V] (w : V → V → ℝ) :
     Matrix V V ℝ :=
   ∑ i : V, ∑ j : V, (if i = j then ∑ k : V, w k i else 0) • singleBasisTensor i j
@@ -165,6 +177,7 @@ theorem singleStrengthTensor_eq_singleDegreeTensor {V : Type*} [Fintype V] [Deci
 
 /-- Single-layer combinatorial Laplacian tensor
 $L^\alpha_\beta = \Delta^\alpha_\beta - W^\alpha_\beta$. -/
+@[nolint defsWithUnderscore]
 def singleLaplacianTensor {V : Type*} [Fintype V] [DecidableEq V] (w : V → V → ℝ) :
     Matrix V V ℝ :=
   singleStrengthTensor w - singleAdjacencyTensor w
@@ -205,11 +218,37 @@ section SingleDiffusion
 attribute [local instance] Matrix.linftyOpNormedAddCommGroup Matrix.linftyOpNormedRing
   Matrix.linftyOpNormedAlgebra
 
-/-- Closed-form matrix-exponential trajectory $x(t) = \exp(-D L t) x(0)$ for single-layer
-diffusion $\dot{x} = -D L x$. -/
+/-- The transpose `(singleLaplacianTensor w)ᵀ` annihilates `singleAllOnes V` for arbitrary
+(possibly asymmetric) weights, reflecting the zero-column-sum property of
+`singleLaplacianTensor w`. -/
+theorem singleLaplacianTensor_transpose_mulVec_allOnes {V : Type*} [Fintype V] [DecidableEq V]
+    (w : V → V → ℝ) :
+    (singleLaplacianTensor w)ᵀ *ᵥ singleAllOnes V = 0 := by
+  ext β
+  simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, singleLaplacianTensor_apply,
+    singleAllOnes_apply, mul_one, Finset.sum_sub_distrib, Finset.sum_ite_eq', Finset.mem_univ,
+    ↓reduceIte, sub_self, Pi.zero_apply]
+
+/-- Componentwise expansion of `-D ((singleLaplacianTensor w)ᵀ *ᵥ x)` matching Eq. `(12)` of
+`mainMultiplex.tex`: $D \bigl(\sum_\alpha w_{\alpha\beta} x_\alpha -
+(\sum_\alpha w_{\alpha\beta}) x_\beta\bigr)$. -/
+theorem singleLaplacianTensor_transpose_smul_mulVec_apply {V : Type*} [Fintype V] [DecidableEq V]
+    (D : ℝ) (w : V → V → ℝ) (x : V → ℝ) (β : V) :
+    ((-D) • ((singleLaplacianTensor w)ᵀ *ᵥ x)) β =
+      D * (∑ α : V, w α β * x α - (∑ α : V, w α β) * x β) := by
+  simp only [Pi.smul_apply, smul_eq_mul, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
+    singleLaplacianTensor_apply, sub_mul, Finset.sum_sub_distrib, ite_mul, zero_mul,
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+  ring
+
+/-- Closed-form matrix-exponential trajectory
+$x_\beta(t) = x_\alpha(0) \exp(-D L^\alpha_\beta t) = (\exp(-D L^\mathsf{T} t) x(0))_\beta$
+for the single-layer covariant diffusion equation
+$\dot{x}_\beta(t) = -D L^\alpha_\beta x_\alpha(t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def singleDiffusionSol {V : Type*} [Fintype V] [DecidableEq V]
     (D : ℝ) (w : V → V → ℝ) (x₀ : V → ℝ) (t : ℝ) : V → ℝ :=
-  NormedSpace.exp ((-D * t) • singleLaplacianTensor w) *ᵥ x₀
+  NormedSpace.exp ((-D * t) • (singleLaplacianTensor w)ᵀ) *ᵥ x₀
 
 /-- Initial condition `singleDiffusionSol D w x₀ 0 = x₀`. -/
 @[simp]
@@ -218,13 +257,14 @@ theorem singleDiffusionSol_zero {V : Type*} [Fintype V] [DecidableEq V]
     singleDiffusionSol D w x₀ 0 = x₀ := by
   simp [singleDiffusionSol]
 
-/-- `singleDiffusionSol D w x₀` solves the single-layer diffusion ODE $\dot{x}(t) = -D L x(t)$
+/-- `singleDiffusionSol D w x₀` solves the single-layer covariant diffusion ODE
+$\dot{x}_\beta(t) = -D L^\alpha_\beta x_\alpha(t) = -D (L^\mathsf{T} x(t))_\beta$
 at every `t : ℝ`. -/
 theorem hasDerivAt_singleDiffusionSol {V : Type*} [Fintype V] [DecidableEq V]
     (D : ℝ) (w : V → V → ℝ) (x₀ : V → ℝ) (t : ℝ) :
     HasDerivAt (singleDiffusionSol D w x₀)
-      ((-D) • (singleLaplacianTensor w *ᵥ singleDiffusionSol D w x₀ t)) t := by
-  let L := singleLaplacianTensor w
+      ((-D) • ((singleLaplacianTensor w)ᵀ *ᵥ singleDiffusionSol D w x₀ t)) t := by
+  let L := (singleLaplacianTensor w)ᵀ
   have h1 : HasDerivAt (fun u : ℝ ↦ -D * u) (-D) t := by
     simpa using HasDerivAt.const_mul (-D) (hasDerivAt_id t)
   have h2 : HasDerivAt (fun u : ℝ ↦ NormedSpace.exp ((-D * u) • L))
@@ -250,12 +290,15 @@ section Multilayer
 
 /-- Active node-layer pair $(i, \tilde{h})$ in a multilayer network where layer `h : L` has vertex
 set `V h`. -/
+@[nolint defsWithUnderscore]
 abbrev NodeLayer {L : Type*} (V : L → Type*) := Σ h : L, V h
 
 /-- Rank-2 state/multiplier tensor field $Y_{\alpha\tilde{\mu}}$ on `NodeLayer V`. -/
+@[nolint defsWithUnderscore]
 abbrev Tensor2 {L : Type*} (V : L → Type*) := NodeLayer V → ℝ
 
 /-- Rank-4 mixed tensor field $T^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}}$ on `NodeLayer V`. -/
+@[nolint defsWithUnderscore]
 abbrev Tensor4 {L : Type*} (V : L → Type*) := Matrix (NodeLayer V) (NodeLayer V) ℝ
 
 /-- Weighted multilayer network with layer index type `L`, layer-dependent vertex sets `V h`,
@@ -266,20 +309,24 @@ structure MultilayerNetwork (L : Type*) (V : L → Type*) where
   `k`. -/
   weight : NodeLayer V → NodeLayer V → ℝ
 
+attribute [nolint defsWithUnderscore] MultilayerNetwork.weight
+
 namespace MultilayerNetwork
 
 variable {L : Type*} {V : L → Type*}
 
 /-- A multilayer network is undirected if its weights are symmetric, nonnegative, and zero on
 self-loops. -/
-@[expose] def IsUndirected (net : MultilayerNetwork L V) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsUndirected (net : MultilayerNetwork L V) : Prop :=
   (∀ a b : NodeLayer V, net.weight a b = net.weight b a) ∧
   (∀ a b : NodeLayer V, 0 ≤ net.weight a b) ∧
   (∀ a : NodeLayer V, net.weight a a = 0)
 
 /-- Underlying undirected simple graph on `NodeLayer V` whose edges are pairs with strictly
 positive weight. -/
-@[expose] def toSimpleGraph (net : MultilayerNetwork L V) : SimpleGraph (NodeLayer V) where
+@[expose, nolint defsWithUnderscore]
+def toSimpleGraph (net : MultilayerNetwork L V) : SimpleGraph (NodeLayer V) where
   Adj a b := a ≠ b ∧ (0 < net.weight a b ∨ 0 < net.weight b a)
   symm := ⟨fun _ _ h ↦ ⟨h.1.symm, h.2.symm⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
@@ -292,7 +339,8 @@ theorem toSimpleGraph_adj_iff_of_symm {net : MultilayerNetwork L V}
 
 /-- A multilayer network is connected if `NodeLayer V` is nonempty and its underlying simple
 graph is connected. -/
-@[expose] def IsConnected (net : MultilayerNetwork L V) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsConnected (net : MultilayerNetwork L V) : Prop :=
   Nonempty (NodeLayer V) ∧ net.toSimpleGraph.Connected
 
 end MultilayerNetwork
@@ -303,7 +351,8 @@ variable {L : Type*} {V : L → Type*} [Fintype L] [∀ h, Fintype (V h)]
 
 /-- Standard Euclidean inner product $\langle X, Y \rangle = \sum_{a} X_a Y_a$ on rank-2
 multilayer tensors. -/
-@[expose] def dot2 (X Y : Tensor2 V) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def dot2 (X Y : Tensor2 V) : ℝ :=
   ∑ a : NodeLayer V, X a * Y a
 
 /-- Definitional expansion of `dot2`. -/
@@ -342,7 +391,8 @@ theorem dot2_self_eq_zero_iff (X : Tensor2 V) : dot2 X X = 0 ↔ X = 0 := by
 
 /-- Multidegree $k_{i\tilde{h}} = \sum_{\tilde{k}, j} w_{ij}(\tilde{h}\tilde{k})$ of node-layer
 pair `a`. -/
-@[expose] def multidegree (net : MultilayerNetwork L V) (a : NodeLayer V) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def multidegree (net : MultilayerNetwork L V) (a : NodeLayer V) : ℝ :=
   ∑ b : NodeLayer V, net.weight a b
 
 /-- Definitional expansion of `multidegree`. -/
@@ -354,6 +404,7 @@ end MultilayerInner
 section MultilayerTensors
 
 /-- Canonical rank-2 basis tensor $e_\alpha(i) e_{\tilde{\mu}}(\tilde{h})$ on `NodeLayer V`. -/
+@[nolint defsWithUnderscore]
 def basis2 {L : Type*} {V : L → Type*} [DecidableEq L] [∀ h, DecidableEq (V h)]
     (a : NodeLayer V) : Tensor2 V :=
   Pi.single a 1
@@ -361,6 +412,7 @@ def basis2 {L : Type*} {V : L → Type*} [DecidableEq L] [∀ h, DecidableEq (V 
 /-- Canonical rank-4 basis tensor
 $\mathcal{E}^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}}(ij\tilde{h}\tilde{k}) =
 e^\alpha(i)e_\beta(j)e^{\tilde{\mu}}(\tilde{h})e_{\tilde{\nu}}(\tilde{k})$. -/
+@[nolint defsWithUnderscore]
 def basis4 {L : Type*} {V : L → Type*} [DecidableEq L] [∀ h, DecidableEq (V h)]
     (a b : NodeLayer V) : Tensor4 V :=
   Matrix.single a b 1
@@ -373,7 +425,8 @@ theorem basis4_apply {L : Type*} {V : L → Type*} [DecidableEq L] [∀ h, Decid
   Matrix.single_apply a b (1 : ℝ) c d
 
 /-- All-ones rank-2 tensor $U_{\alpha\tilde{\mu}} = 1$. -/
-@[expose] def allOnes2 {L : Type*} (V : L → Type*) : Tensor2 V := fun _ ↦ 1
+@[expose, nolint defsWithUnderscore]
+def allOnes2 {L : Type*} (V : L → Type*) : Tensor2 V := fun _ ↦ 1
 
 /-- Evaluation of `allOnes2`. -/
 @[simp, grind =]
@@ -381,6 +434,7 @@ theorem allOnes2_apply {L : Type*} {V : L → Type*} (a : NodeLayer V) : allOnes
 
 /-- Rank-4 multilayer adjacency tensor
 $M^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}} = \sum_{a,b} w(a, b) \mathcal{E}(a, b)$. -/
+@[nolint defsWithUnderscore]
 def multilayerAdjacencyTensor {L : Type*} {V : L → Type*} [Fintype L] [DecidableEq L]
     [∀ h, Fintype (V h)] [∀ h, DecidableEq (V h)] (net : MultilayerNetwork L V) : Tensor4 V :=
   ∑ a : NodeLayer V, ∑ b : NodeLayer V, net.weight a b • basis4 a b
@@ -407,6 +461,7 @@ theorem multilayerAdjacencyTensor_apply {L : Type*} {V : L → Type*} [Fintype L
 $\Delta^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}} =
 M^{\eta\tilde{\epsilon}}_{\rho\tilde{\sigma}} U_{\eta\tilde{\epsilon}}
 E^{\rho\tilde{\sigma}}(\beta\tilde{\nu}) \delta^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}}$. -/
+@[nolint defsWithUnderscore]
 def multistrengthTensor {L : Type*} {V : L → Type*} [Fintype L] [DecidableEq L]
     [∀ h, Fintype (V h)] [∀ h, DecidableEq (V h)] (net : MultilayerNetwork L V) : Tensor4 V :=
   Matrix.diagonal fun b ↦ ∑ a : NodeLayer V, multilayerAdjacencyTensor net a b * allOnes2 V a
@@ -423,6 +478,7 @@ theorem multistrengthTensor_apply {L : Type*} {V : L → Type*} [Fintype L] [Dec
 
 /-- Componentwise multidegree expansion
 $\sum_{a, b} d_{ab} \mathcal{E}(a, b)$ where $d_{ab} = k_a \delta_{ab}$. -/
+@[nolint defsWithUnderscore]
 def multidegreeBasisTensor {L : Type*} {V : L → Type*} [Fintype L] [DecidableEq L]
     [∀ h, Fintype (V h)] [∀ h, DecidableEq (V h)] (net : MultilayerNetwork L V) : Tensor4 V :=
   ∑ a : NodeLayer V, ∑ b : NodeLayer V,
@@ -457,6 +513,7 @@ theorem multistrengthTensor_eq_multidegreeBasisTensor {L : Type*} {V : L → Typ
 /-- Multilayer combinatorial Laplacian tensor
 $\mathcal{L}^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}} =
 \Delta^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}} - M^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}}$. -/
+@[nolint defsWithUnderscore]
 def multilayerLaplacian {L : Type*} {V : L → Type*} [Fintype L] [DecidableEq L]
     [∀ h, Fintype (V h)] [∀ h, DecidableEq (V h)] (net : MultilayerNetwork L V) : Tensor4 V :=
   multistrengthTensor net - multilayerAdjacencyTensor net
@@ -756,12 +813,43 @@ section MultilayerDiffusion
 attribute [local instance] Matrix.linftyOpNormedAddCommGroup Matrix.linftyOpNormedRing
   Matrix.linftyOpNormedAlgebra
 
-/-- Closed-form matrix-exponential solution $X(t) = \exp(-\mathcal{L} t) X(0)$ of the multilayer
-covariant diffusion equation $\dot{X}(t) = -\mathcal{L} X(t)$. -/
+/-- The transpose `(multilayerLaplacian net)ᵀ` annihilates `allOnes2 V` for arbitrary
+(possibly asymmetric) weights: $\mathcal{L}^\mathsf{T} U = 0$. -/
+theorem multilayerLaplacian_transpose_mulVec_allOnes {L : Type*} {V : L → Type*}
+    [Fintype L] [DecidableEq L] [∀ h, Fintype (V h)] [∀ h, DecidableEq (V h)]
+    (net : MultilayerNetwork L V) :
+    (multilayerLaplacian net)ᵀ *ᵥ allOnes2 V = 0 := by
+  ext b
+  simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, allOnes2_apply, mul_one,
+    Pi.zero_apply]
+  exact sum_col_multilayerLaplacian_eq_zero net b
+
+/-- Componentwise expansion of `-((multilayerLaplacian net)ᵀ *ᵥ X)` matching Eq. `(17)` of
+`mainMultiplex.tex`:
+$\sum_a w(a, b) X_a - \bigl(\sum_a w(a, b)\bigr) X_b$. -/
+theorem multilayerLaplacian_transpose_neg_mulVec_apply {L : Type*} {V : L → Type*}
+    [Fintype L] [DecidableEq L] [∀ h, Fintype (V h)] [∀ h, DecidableEq (V h)]
+    (net : MultilayerNetwork L V) (X : Tensor2 V) (b : NodeLayer V) :
+    (-((multilayerLaplacian net)ᵀ *ᵥ X)) b =
+      ∑ a : NodeLayer V, net.weight a b * X a -
+        (∑ a : NodeLayer V, net.weight a b) * X b := by
+  simp only [Pi.neg_apply, Matrix.mulVec, dotProduct, Matrix.transpose_apply,
+    multilayerLaplacian_apply, sub_mul, Finset.sum_sub_distrib, ite_mul, zero_mul,
+    Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
+  ring
+
+/-- Closed-form matrix-exponential solution
+$X_{\beta\tilde{\nu}}(t) =
+X_{\alpha\tilde{\mu}}(0) \exp(-\mathcal{L}^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}} t) =
+(\exp(-\mathcal{L}^\mathsf{T} t) X(0))_{\beta\tilde{\nu}}$
+of the multilayer covariant diffusion equation
+$\dot{X}_{\beta\tilde{\nu}}(t) =
+-\mathcal{L}^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}} X_{\alpha\tilde{\mu}}(t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def multilayerDiffusionSol {L : Type*} {V : L → Type*}
     [Fintype L] [DecidableEq L] [∀ h, Fintype (V h)] [∀ h, DecidableEq (V h)]
     (net : MultilayerNetwork L V) (X₀ : Tensor2 V) (t : ℝ) : Tensor2 V :=
-  NormedSpace.exp ((-t) • multilayerLaplacian net) *ᵥ X₀
+  NormedSpace.exp ((-t) • (multilayerLaplacian net)ᵀ) *ᵥ X₀
 
 /-- Initial condition `multilayerDiffusionSol net X₀ 0 = X₀`. -/
 @[simp]
@@ -771,14 +859,16 @@ theorem multilayerDiffusionSol_zero {L : Type*} {V : L → Type*}
     multilayerDiffusionSol net X₀ 0 = X₀ := by
   simp [multilayerDiffusionSol]
 
-/-- `multilayerDiffusionSol net X₀` solves the multilayer diffusion ODE
-$\dot{X}(t) = -\mathcal{L} X(t)$ at every `t : ℝ`. -/
+/-- `multilayerDiffusionSol net X₀` solves the multilayer covariant diffusion ODE
+$\dot{X}_{\beta\tilde{\nu}}(t) =
+-\mathcal{L}^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}} X_{\alpha\tilde{\mu}}(t) =
+-(\mathcal{L}^\mathsf{T} X(t))_{\beta\tilde{\nu}}$ at every `t : ℝ`. -/
 theorem hasDerivAt_multilayerDiffusionSol {L : Type*} {V : L → Type*}
     [Fintype L] [DecidableEq L] [∀ h, Fintype (V h)] [∀ h, DecidableEq (V h)]
     (net : MultilayerNetwork L V) (X₀ : Tensor2 V) (t : ℝ) :
     HasDerivAt (multilayerDiffusionSol net X₀)
-      (-(multilayerLaplacian net *ᵥ multilayerDiffusionSol net X₀ t)) t := by
-  let L := multilayerLaplacian net
+      (-((multilayerLaplacian net)ᵀ *ᵥ multilayerDiffusionSol net X₀ t)) t := by
+  let L := (multilayerLaplacian net)ᵀ
   have h1 : HasDerivAt (fun u : ℝ ↦ -u) (-1 : ℝ) t := (hasDerivAt_id t).neg
   have h2 : HasDerivAt (fun u : ℝ ↦ NormedSpace.exp ((-u) • L))
       ((-1 : ℝ) • (L * NormedSpace.exp ((-t) • L))) t :=

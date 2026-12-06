@@ -61,14 +61,14 @@ the $n$-dimensional peanut and bimodal von Mises–Fisher distributions.
 ## Source correspondence
 
 Compiled source `main.tex` (`arXiv:2503.09851v1`), Section 4:
-* Definition 4.1 (`\label{diff_tensor_def}`, `main.tex:445-452`).
-* Definition 4.2 (`\label{FA2,FA3,R}`, `main.tex:458-481`).
-* Lemma 4.3 (`\label{eig_peanut}`, `main.tex:484-511`).
-* Theorem 4.4 (`\label{eig_bi_vonmises}`, `main.tex:517-583`).
+* Definition 4.1 (`main.tex:445-452`).
+* Definition 4.2 (`main.tex:458-481`).
+* Lemma 4.3 (`main.tex:484-511`).
+* Theorem 4.4 (`main.tex:517-583`).
 
 ## Formalization Notes
 
-* In `\eqref{FA3_peanut}` (`main.tex:495`), the first squared term in the numerator is printed as
+* In Eq. (36) (`main.tex:495`), the first squared term in the numerator is printed as
   $(2\hat{\lambda}_1 + \hat{\lambda}_2 - \hat{\lambda}_3)^2$; from
   $\lambda_1 - \bar{\lambda} = \frac{2s^2}{3\mu(n+2)\mathrm{tr}(A)}
   (2\hat{\lambda}_1 - \hat{\lambda}_2 - \hat{\lambda}_3)$ (`main.tex:469, 491`), the sign before
@@ -91,7 +91,7 @@ section Definitions
 /-- Definition 4.1: the diffusion tensor
 $\mathbb{D} = \frac{s^2}{\mu} \mathrm{Var}[q]$ of a velocity-jump process with speed $s$,
 turning rate $\mu$, and spherical turning distribution $q$ on $\mathbb{S}^{n-1}$. -/
-@[expose] def diffusionTensor {n : ℕ} (s μ : ℝ)
+@[expose, nolint defsWithUnderscore] def diffusionTensor {n : ℕ} (s μ : ℝ)
     (q : Measure (sphere (0 : EuclideanSpace ℝ (Fin n)) 1)) : Matrix (Fin n) (Fin n) ℝ :=
   (s ^ 2 / μ) •
     TauCeti.covMatrix (q.map ((↑) : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 →
@@ -117,7 +117,8 @@ theorem isHermitian_diffusionTensor {n : ℕ} (s μ : ℝ)
 /-- Definition 4.2(1): the two-dimensional fractional anisotropy
 $\mathrm{FA}_2 = \sqrt{\frac{2[(\lambda_1 - \bar{\lambda})^2 + (\lambda_2 - \bar{\lambda})^2]}
 {\lambda_1^2 + \lambda_2^2}}$ of a symmetric $2 \times 2$ tensor `D`. -/
-@[expose] def fractionalAnisotropy2 {D : Matrix (Fin 2) (Fin 2) ℝ} (hD : D.IsHermitian) : ℝ :=
+@[expose, nolint defsWithUnderscore] def fractionalAnisotropy2
+    {D : Matrix (Fin 2) (Fin 2) ℝ} (hD : D.IsHermitian) : ℝ :=
   let l₁ := hD.eigenvalues 0
   let l₂ := hD.eigenvalues 1
   let lbar := (l₁ + l₂) / 2
@@ -127,7 +128,8 @@ $\mathrm{FA}_2 = \sqrt{\frac{2[(\lambda_1 - \bar{\lambda})^2 + (\lambda_2 - \bar
 $\mathrm{FA}_3 = \sqrt{\frac{3[(\lambda_1 - \bar{\lambda})^2 + (\lambda_2 - \bar{\lambda})^2
 + (\lambda_3 - \bar{\lambda})^2]}{2(\lambda_1^2 + \lambda_2^2 + \lambda_3^2)}}$ of a symmetric
 $3 \times 3$ tensor `D`. -/
-@[expose] def fractionalAnisotropy3 {D : Matrix (Fin 3) (Fin 3) ℝ} (hD : D.IsHermitian) : ℝ :=
+@[expose, nolint defsWithUnderscore] def fractionalAnisotropy3
+    {D : Matrix (Fin 3) (Fin 3) ℝ} (hD : D.IsHermitian) : ℝ :=
   let l₁ := hD.eigenvalues 0
   let l₂ := hD.eigenvalues 1
   let l₃ := hD.eigenvalues 2
@@ -138,8 +140,8 @@ $3 \times 3$ tensor `D`. -/
 /-- Definition 4.2(3): the anisotropy ratio
 $R = \frac{\max\{\text{eigenvalues of } D\}}{\min\{\text{eigenvalues of } D\}}$ of a symmetric
 $n \times n$ tensor `D` ($n \ge 1$). -/
-@[expose] def anisotropyRatio {n : ℕ} [NeZero n] {D : Matrix (Fin n) (Fin n) ℝ}
-    (hD : D.IsHermitian) : ℝ :=
+@[expose, nolint defsWithUnderscore] def anisotropyRatio {n : ℕ} [NeZero n]
+    {D : Matrix (Fin n) (Fin n) ℝ} (hD : D.IsHermitian) : ℝ :=
   (Finset.univ.sup' Finset.univ_nonempty hD.eigenvalues) /
     (Finset.univ.inf' Finset.univ_nonempty hD.eigenvalues)
 
@@ -312,7 +314,7 @@ end SpectralHelpers
 
 section PeanutAnisotropy
 
-/-- Lemma 4.3 (`\label{eig_peanut}`, `\eqref{diff_tensor_peanut}`): for a symmetric positive
+/-- Lemma 4.3 (Eq. (34)): for a symmetric positive
 definite matrix $A$, the diffusion tensor of the $n$-dimensional peanut distribution is
 $\mathbb{D} = \frac{s^2}{\mu(n+2)}\mathbb{I} + \frac{2s^2}{\mu(n+2)\mathrm{tr}(A)}A$. -/
 theorem diffusionTensor_peanut {n : ℕ} (hn : 1 ≤ n) (s μ : ℝ)
@@ -321,7 +323,9 @@ theorem diffusionTensor_peanut {n : ℕ} (hn : 1 ≤ n) (s μ : ℝ)
       (s ^ 2 / (μ * ((n : ℝ) + 2))) • (1 : Matrix (Fin n) (Fin n) ℝ) +
         (2 * s ^ 2 / (μ * ((n : ℝ) + 2) * A.trace)) • A := by
   have hsymm : Aᵀ = A := hA.isHermitian.eq
-  rw [diffusionTensor_def, covMatrix_peanutMeasure hn hA, hsymm, ← two_smul ℝ A, smul_add,
+  have hpos : ∀ x : Fin n → ℝ, x ≠ 0 → 0 < dotProduct x (A *ᵥ x) :=
+    fun _ hx ↦ hA.dotProduct_mulVec_pos hx
+  rw [diffusionTensor_def, covMatrix_peanutMeasure hn hpos, hsymm, ← two_smul ℝ A, smul_add,
     smul_smul, smul_smul, smul_smul]
   congr 2 <;> simp only [div_eq_mul_inv, mul_inv] <;> ring
 
@@ -347,7 +351,7 @@ theorem eigenvalues_diffusionTensor_peanut {n : ℕ} (hn : 1 ≤ n) (s μ : ℝ)
   simp only [div_eq_mul_inv, mul_inv]
   ring
 
-/-- Lemma 4.3 (`\label{eig_peanut}`, `\eqref{FA2_peanut}`): in dimension $n = 2$, for $s \ne 0$,
+/-- Lemma 4.3 (Eq. (35)): in dimension $n = 2$, for $s \ne 0$,
 $\mu > 0$, and positive definite $A$ with eigenvalues $\hat{\lambda}_1, \hat{\lambda}_2$,
 $0 \le \mathrm{FA}_2 = 2|\hat{\lambda}_1 - \hat{\lambda}_2|
 \sqrt{\frac{1}{(\mathrm{tr}(A) + 2\hat{\lambda}_1)^2 +
@@ -419,7 +423,7 @@ theorem fractionalAnisotropy2_peanut {s μ : ℝ} (hs : s ≠ 0) (hμ : 0 < μ)
   have hnonneg_rhs : 0 ≤ 2 / Real.sqrt 10 := by positivity
   nlinarith
 
-/-- Lemma 4.3 (`\label{eig_peanut}`, `\eqref{FA3_peanut}`, repaired sign): in dimension $n = 3$, for
+/-- Lemma 4.3 (Eq. (36), repaired sign): in dimension $n = 3$, for
 $s \ne 0$, $\mu > 0$, and positive definite $A$ with eigenvalues
 $\hat{\lambda}_1, \hat{\lambda}_2, \hat{\lambda}_3$,
 $0 \le \mathrm{FA}_3 = \sqrt{\frac{2[(2\hat{\lambda}_1 - \hat{\lambda}_2 - \hat{\lambda}_3)^2 +
@@ -608,13 +612,15 @@ end PeanutAnisotropy
 section BimodalVmfAnisotropy
 
 /-- Coefficient $\alpha(k) = \frac{s^2 I_{n/2}(k)}{\mu k I_{n/2 - 1}(k)}$ of the isotropic part
-of the bimodal von Mises–Fisher diffusion tensor (`\eqref{diff_tensor_bi_vonmises}`). -/
+of the bimodal von Mises–Fisher diffusion tensor (Eq. (38)). -/
+@[nolint defsWithUnderscore]
 def biVmfAlpha (n : ℕ) (s μ k : ℝ) : ℝ :=
   s ^ 2 * Real.besselI ((n : ℝ) / 2) k / (μ * k * Real.besselI ((n : ℝ) / 2 - 1) k)
 
 /-- Coefficient $\beta(k) = \frac{s^2 I_{n/2 + 1}(k)}{\mu I_{n/2 - 1}(k)}$ of the rank-one
 directional part $u u^T$ of the bimodal von Mises–Fisher diffusion tensor
-(`\eqref{diff_tensor_bi_vonmises}`). -/
+(Eq. (38)). -/
+@[nolint defsWithUnderscore]
 def biVmfBeta (n : ℕ) (s μ k : ℝ) : ℝ :=
   s ^ 2 * Real.besselI ((n : ℝ) / 2 + 1) k / (μ * Real.besselI ((n : ℝ) / 2 - 1) k)
 
@@ -646,7 +652,7 @@ lemma biVmfBeta_pos {n : ℕ} (hn : 1 ≤ n) {s μ k : ℝ} (hs : s ≠ 0) (hμ 
   have hs2 : 0 < s ^ 2 := sq_pos_of_ne_zero hs
   positivity
 
-/-- Theorem 4.4 (`\label{eig_bi_vonmises}`, `\eqref{diff_tensor_bi_vonmises}`): for $n \ge 1$ and
+/-- Theorem 4.4 (Eq. (38)): for $n \ge 1$ and
 $k > 0$, the diffusion tensor of the bimodal von Mises–Fisher distribution is
 $\mathbb{D} = \alpha(k)\mathbb{I} + \beta(k) u u^T$. -/
 theorem diffusionTensor_bimodalVonMisesFisher {n : ℕ} (hn : 1 ≤ n) (s μ : ℝ)
@@ -903,7 +909,7 @@ private lemma biVmfBeta_div_alpha {n : ℕ} (hn : 1 ≤ n) {s μ k : ℝ} (hs : 
   rw [biVmfAlpha_eq_ratio hn s μ hk, biVmfBeta_eq_ratio hn s μ hk]
   field_simp [hs2, hμ, hr_pos.ne', hr_ne, hk.ne']
 
-/-- Theorem 4.4 (`\eqref{alpha_to_0(k)}`): $\lim_{k \to 0^+} \alpha(k) = \frac{s^2}{\mu n}$. -/
+/-- Theorem 4.4 (Eq. (41)): $\lim_{k \to 0^+} \alpha(k) = \frac{s^2}{\mu n}$. -/
 theorem tendsto_biVmfAlpha_nhdsGT {n : ℕ} (hn : 1 ≤ n) (s μ : ℝ) :
     Tendsto (biVmfAlpha n s μ) (𝓝[>] 0) (𝓝 (s ^ 2 / (μ * (n : ℝ)))) := by
   have hn2 : -1 < (n : ℝ) / 2 - 1 := by
@@ -923,7 +929,7 @@ theorem tendsto_biVmfAlpha_nhdsGT {n : ℕ} (hn : 1 ≤ n) (s μ : ℝ) :
   filter_upwards [self_mem_nhdsWithin] with k hk
   exact (biVmfAlpha_eq_ratio hn s μ hk).symm
 
-/-- Theorem 4.4 (`\eqref{beta_to_0}`): $\lim_{k \to 0^+} \beta(k) = 0$. -/
+/-- Theorem 4.4 (Eq. (42)): $\lim_{k \to 0^+} \beta(k) = 0$. -/
 theorem tendsto_biVmfBeta_nhdsGT {n : ℕ} (hn : 1 ≤ n) (s μ : ℝ) :
     Tendsto (biVmfBeta n s μ) (𝓝[>] 0) (𝓝 0) := by
   have hn1 : -1 < (n : ℝ) / 2 := by

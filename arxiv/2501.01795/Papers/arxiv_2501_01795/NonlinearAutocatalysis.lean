@@ -151,6 +151,7 @@ end PrivateHelpers
 section ModelAndConservation
 
 /-- Kinetic-weighted mean productivity `γ(t)` for exponent `n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonlinearGamma (n : ℕ) (f : ℝ → ℝ) : ℝ :=
   (∫ z : ℝ, z * f z ^ (n + 1)) / (∫ z : ℝ, f z ^ (n + 1))
 /-- Unfolding lemma for `nonlinearGamma`. -/
@@ -161,6 +162,7 @@ theorem nonlinearGamma_zero (f : ℝ → ℝ) :
     nonlinearGamma 0 f = (∫ z : ℝ, z * f z) / (∫ z : ℝ, f z) := by
   simp only [nonlinearGamma_def, zero_add, pow_one]
 /-- Solution predicate for the coupled nonlinear autocatalysis PDE on a time set `T`. -/
+@[nolint defsWithUnderscore]
 def satisfiesNonlinearAutocatalysisPDE (n : ℕ) (k ν ζ : ℝ) (f : ℝ → ℝ → ℝ) (T : Set ℝ) : Prop :=
   ∀ t ∈ T, Integrable (fun z : ℝ ↦ f z t ^ (n + 1)) ∧
     Integrable (fun z : ℝ ↦ z * f z t ^ (n + 1)) ∧
@@ -182,6 +184,7 @@ theorem satisfiesNonlinearAutocatalysisPDE_def (n : ℕ) (k ν ζ : ℝ) (f : �
               ν * deriv (fun y ↦ f y t) x +
               ζ * deriv (fun y ↦ deriv (fun z ↦ f z t) y) x := Iff.rfl
 /-- Full normalized solution predicate for the nonlinear autocatalysis system on `T`. -/
+@[nolint defsWithUnderscore]
 def isNonlinearAutocatalysisSol (n : ℕ) (k ν ζ : ℝ) (f : ℝ → ℝ → ℝ) (T : Set ℝ) : Prop :=
   satisfiesNonlinearAutocatalysisPDE n k ν ζ f T ∧ ∀ t ∈ T, ∫ z : ℝ, f z t = 1
 /-- Unfolding lemma for `isNonlinearAutocatalysisSol`. -/
@@ -250,6 +253,7 @@ end ModelAndConservation
 section LinearReducedModel
 
 /-- Exact reduced solution for linear autocatalysis (`ζ = 0`, `n = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def linearReducedSol (k ν : ℝ) (f₀ Γ : ℝ → ℝ) (x t : ℝ) : ℝ :=
   f₀ (x - ν * t) * Real.exp (k * ((x - ν * t) * t + (ν / 2) * t ^ 2 - Γ t))
 /-- Unfolding lemma for `linearReducedSol`. -/
@@ -489,6 +493,7 @@ theorem integral_rectangularDensity_exp_mul {a₁ a₂ k t : ℝ} (ha : a₁ < a
     intervalIntegral.integral_eq_sub_of_hasDerivAt h_deriv
       (Continuous.continuousOn (by fun_prop)).intervalIntegrable]; ring
 /-- Exact linear-autocatalysis solution for rectangular initial data. -/
+@[nolint defsWithUnderscore]
 noncomputable def linearRectSol (k ν a₁ a₂ x t : ℝ) : ℝ :=
   k * t * Real.exp (k * t * (x - ν * t)) *
     (heaviside (a₂ - (x - ν * t)) - heaviside (a₁ - (x - ν * t))) /
@@ -674,6 +679,7 @@ end LinearReducedModel
 section NonlinearReducedModel
 
 /-- Reduced solution for `n ≥ 1` (falling back to `linearReducedSol` for `n = 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def nonlinearReducedSol (n : ℕ) (k ν : ℝ) (f₀ Γ : ℝ → ℝ) (x t : ℝ) : ℝ :=
   if n = 0 then linearReducedSol k ν f₀ Γ x t
   else let D := (f₀ (x - ν * t) ^ n)⁻¹ - (n : ℝ) * k * ((x - ν * t) * t + (ν / 2) * t ^ 2 - Γ t)
@@ -868,6 +874,7 @@ theorem integral_nonlinearReducedSol_cauchy_iff {k ν α X t : ℝ} (hα : 0 < �
     integral_sub_right_eq_self (fun u ↦ (q u)⁻¹) X]
   exact cauchy_quad_norm_iff hα hk Γ hdisc
 /-- Cauchy-Lorentz traveling-wave solution for `n = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cauchyTravelSol (k ν α X x t : ℝ) : ℝ :=
   cauchyDensity α (X + (ν + k / (2 * π * α)) * t) x
 /-- Unfolding lemma for `cauchyTravelSol`. -/
@@ -1066,6 +1073,7 @@ theorem quad_rect_gamma_cond_iff {k ν a₁ a₂ t : ℝ} (ha : a₁ < a₂) (hk
     field_simp [hk.ne', (sub_pos.mpr ha).ne', h1_e]
   · dsimp [w, g, h] at *; rw [hΓ]; field_simp [hk.ne', (sub_pos.mpr ha).ne', h1_e]; ring
 /-- Exact quadratic-autocatalysis solution for rectangular initial data. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadRectSol (k ν a₁ a₂ x t : ℝ) : ℝ :=
   (heaviside (a₂ - (x - ν * t)) - heaviside (a₁ - (x - ν * t))) /
     (k * t * ((a₂ - a₁ * Real.exp (-k * t)) / (1 - Real.exp (-k * t)) - (x - ν * t)))
@@ -1127,6 +1135,7 @@ theorem integral_quadRectSol (k ν : ℝ) {a₁ a₂ t : ℝ} (ha : a₁ < a₂)
     intervalIntegral.integral_const_mul, integral_inv_quadRectCenter ha hk ht,
     inv_mul_cancel₀ (mul_pos hk ht).ne']
 /-- Exact `Γ(t)` function solving the quadratic rectangular normalization relation. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadRectGamma (k ν a₁ a₂ t : ℝ) : ℝ :=
   (ν / 2) * t ^ 2 - (a₂ - a₁) / k + t * (a₂ - a₁ * Real.exp (-k * t)) / (1 - Real.exp (-k * t))
 /-- Unfolding lemma for `quadRectGamma`. -/

@@ -44,7 +44,7 @@ impossibility (`IsImpossibleEcology σ`).
   completions unconditionally implies `S_n(σ) = ∅`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00165
 
@@ -57,7 +57,8 @@ section SignCompletions
 /-- The partial sign assignment `χ̄(σ)` assigning the `1 + n²` Plücker coordinates
 `p_{[1,...,n]}` and `p_{T_i ∪ {n+k}}` (with exact sign `(-1)^(n - 1 - i)` in ascending column
 order) and `none` (`?`) to all other bases. -/
-def partialSignAssignment {n : ℕ} (σ : EcologySignPattern n) (S : PluckerBasis n) : Option ℤˣ :=
+@[expose] def partialSignAssignment {n : ℕ} (σ : EcologySignPattern n)
+    (S : PluckerBasis n) : Option ℤˣ :=
   if S = leftBasis n then some (∏ i : Fin n, σ.a i)
   else
     match ((List.finRange n).flatMap fun i ↦ (List.finRange n).map fun k ↦ (i, k)).find?
@@ -177,9 +178,23 @@ noncomputable def extendSignToTuple {n : ℕ} (χ : PluckerBasis n → ℤˣ)
     SignType.sign (Equiv.Perm.sign τ : ℤ) * unitToSignType (χ S)
   else 0
 
+theorem extendSignToTuple_def {n : ℕ} (χ : PluckerBasis n → ℤˣ) (f : Fin n → Fin (n + n)) :
+    extendSignToTuple χ f =
+      if hf : Function.Injective f then
+        let S : PluckerBasis n := ⟨Finset.univ.image f, by
+          rw [Finset.card_image_of_injective _ hf, Finset.card_fin]⟩
+        let τ : Equiv.Perm (Fin n) :=
+          Equiv.ofBijective
+            (fun r ↦ (S.1.orderIsoOfFin S.2).symm
+              ⟨f r, Finset.mem_image_of_mem f (Finset.mem_univ r)⟩)
+            ((Finite.injective_iff_bijective).mp fun r₁ r₂ h ↦ hf (by
+              simpa using congrArg (fun x ↦ ((S.1.orderIsoOfFin S.2) x).1) h))
+        SignType.sign (Equiv.Perm.sign τ : ℤ) * unitToSignType (χ S)
+      else 0 := by rfl
+
 /-- Three-term oriented Grassmann–Plücker condition on a complete sign assignment
 `χ : PluckerBasis n → ℤˣ`. -/
-def SatisfiesGrassmannPlucker3 {n : ℕ} (χ : PluckerBasis n → ℤˣ) : Prop :=
+@[expose] def SatisfiesGrassmannPlucker3 {n : ℕ} (χ : PluckerBasis n → ℤˣ) : Prop :=
   2 ≤ n → ∀ (a b c d : Fin (n + n)) (γ : Fin (n - 2) → Fin (n + n)),
     0 ≤ extendSignToTuple χ (OrientedMatroid.prependTwo a d γ) *
         extendSignToTuple χ (OrientedMatroid.prependTwo b c γ) →
@@ -190,20 +205,22 @@ def SatisfiesGrassmannPlucker3 {n : ℕ} (χ : PluckerBasis n → ℤˣ) : Prop 
 
 /-- Feasibility sign constraint (from the Plücker steady-state sums and `p_{[n+1..2n]} > 0`):
 for each species `i`, at least one term `(-1)^i χ({j} ∪ S_i)` is `+1`. -/
-def SatisfiesFeasibilitySigns {n : ℕ} (χ : PluckerBasis n → ℤˣ) : Prop :=
+@[expose] def SatisfiesFeasibilitySigns {n : ℕ} (χ : PluckerBasis n → ℤˣ) : Prop :=
   ∀ i : Fin n, ∃ j : Fin n, (-1 : ℤˣ) ^ i.val * χ (feasBasis j i) = 1
 
 /-- Stability sign constraint (from the mixed Plücker characteristic-polynomial expansion): for
 each `i < n`, at least one summand in `c_i` has positive sign (for `i = 0`, this forces
 `χ([n+1..2n]) = +1`). -/
-def SatisfiesStabilitySigns {n : ℕ} (σ : EcologySignPattern n) (χ : PluckerBasis n → ℤˣ) : Prop :=
+@[expose] def SatisfiesStabilitySigns {n : ℕ} (σ : EcologySignPattern n)
+    (χ : PluckerBasis n → ℤˣ) : Prop :=
   ∀ i : Fin n, ∃ I ∈ Finset.univ.powersetCard i.val,
     Equiv.Perm.sign (shufflePerm I) * (∏ j ∈ Iᶜ, σ.a j) * χ (mixedBasis I) * χ (leftBasis n) = 1
 
 /-- A complete sign assignment `χ : PluckerBasis n → ℤˣ` is a *valid sign completion* of `σ` if it
 extends `partialSignAssignment σ` and satisfies the feasibility sign constraints, stability sign
 constraints, and 3-term Grassmann–Plücker relations. -/
-def IsValidSignCompletion {n : ℕ} (σ : EcologySignPattern n) (χ : PluckerBasis n → ℤˣ) : Prop :=
+@[expose] def IsValidSignCompletion {n : ℕ} (σ : EcologySignPattern n)
+    (χ : PluckerBasis n → ℤˣ) : Prop :=
   (∀ S s, partialSignAssignment σ S = some s → χ S = s) ∧
   SatisfiesFeasibilitySigns χ ∧
   SatisfiesStabilitySigns σ χ ∧

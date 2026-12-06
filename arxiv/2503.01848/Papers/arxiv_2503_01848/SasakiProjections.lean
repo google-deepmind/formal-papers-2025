@@ -11,6 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2503_01848.OrthogonalitySpaces
+public import Mathlib.Data.List.TFAE
+import Papers.arxiv_2503_01848.Preliminaries
 import Mathlib.Tactic.TFAE
 
 /-!
@@ -27,37 +29,50 @@ commutativity via Sasaki projections. All proofs use only standard Lean axioms.
 
 Corresponds to Section 4 of `Implicative-ortholattices_as_orthogonality_spaces.tex`:
 
-- `\label{sioml-10}`: `sasakiProj`, `sasakiProj_def`, `sasakiProj_apply`, `sasakiProjSet`,
-  `sasakiProjSet_def`, `mem_sasakiProjSet_iff`, `dualSasakiProj`, `dualSasakiProj_def`,
-  `dualSasakiProj_apply`, `dualSasakiProj_eq_cup`.
-- `\label{sioml-20}`: `sasakiProj_self`, `sasakiProj_one`, `sasakiProj_right_one`,
-  `sasakiProj_zero`, `sasakiProj_right_zero`, `sasakiProj_bCompl_right`, `sasakiProj_bCompl_left`,
-  `sasakiProj_eq_self_of_leL`, `sasakiProj_sasakiProj_self`, `sasakiProj_eq_of_leQ`,
-  `sasakiProj_mono_leL`.
-- `\label{sioml-30}`: `sasakiProj_cap_eq_one`, `sasakiProj_idem`, `sasakiProj_comp_self`,
+- Definition 4.1 (`Implicative-ortholattices_as_orthogonality_spaces.tex:909`): `sasakiProj`,
+  `sasakiProj_def`, `sasakiProj_apply`, `sasakiProjSet`, `sasakiProjSet_def`,
+  `mem_sasakiProjSet_iff`, `dualSasakiProj`, `dualSasakiProj_def`, `dualSasakiProj_apply`,
+  `dualSasakiProj_eq_cup`.
+- Proposition 4.2 (`Implicative-ortholattices_as_orthogonality_spaces.tex:920`): `sasakiProj_self`,
+  `sasakiProj_one`, `sasakiProj_right_one`, `sasakiProj_zero`, `sasakiProj_right_zero`,
+  `sasakiProj_bCompl_right`, `sasakiProj_bCompl_left`, `sasakiProj_eq_self_of_leL`,
+  `sasakiProj_sasakiProj_self`, `sasakiProj_eq_of_leQ`, `sasakiProj_mono_leL`.
+- Proposition 4.3 (`Implicative-ortholattices_as_orthogonality_spaces.tex:941`):
+  `sasakiProj_cap_eq_one`, `sasakiProj_idem`, `sasakiProj_comp_self`,
   `sasakiProj_bCompl_sasakiProj`, `sasakiProj_bCompl_sasakiProj_leL`,
   `sasakiProj_leL_bCompl_iff`, `sasakiProj_sasakiProj_self_right`,
   `sasakiProj_eq_comp_of_eq_cap`.
-- `\label{sioml-40}`: `sasakiProj_eq_self_iff`, `sasakiProj_eq_zero_iff`,
-  `sasakiProj_comp_of_leL`, `bCompl_sasakiProj_eq_imp_iff`, `sasakiProj_comp_self_eq_zero_iff`,
-  `iolOrtho_sasakiProj_iff`, `iolOrtho_iff_sasakiProj_eq_zero`, `iolOrtho_sasakiProj_bCompl`,
-  `sasakiProj_leL`, `dualSasakiProj_mono_leL`, `dualSasakiProj_idem`, `dualSasakiProj_comp_self`,
+- Proposition 4.4 (`Implicative-ortholattices_as_orthogonality_spaces.tex:976`):
+  `sasakiProj_eq_self_iff`, `sasakiProj_eq_zero_iff`, `sasakiProj_comp_of_leL`,
+  `bCompl_sasakiProj_eq_imp_iff`, `sasakiProj_comp_self_eq_zero_iff`, `iolOrtho_sasakiProj_iff`,
+  `iolOrtho_iff_sasakiProj_eq_zero`, `iolOrtho_sasakiProj_bCompl`, `sasakiProj_leL`,
+  `dualSasakiProj_mono_leL`, `dualSasakiProj_idem`, `dualSasakiProj_comp_self`,
   `bCompl_leL_dualSasakiProj`, `dualSasakiProj_eq_self_iff`.
-- `\label{sioml-40-10}`: `ioml_iff_iolOrtho_sasakiProj`.
-- `\label{cioml-10}`: `iolComm`, `iolComm_def`, `iolComm_iff`, `instDecidableIolComm`.
-- `\label{cioml-20}`: `iolComm_self`, `iolComm_zero_right`, `iolComm_zero_left`,
-  `iolComm_one_right`, `iolComm_one_left`, `iolComm_bCompl_right`, `iolComm_bCompl_left`,
-  `iolComm_of_leL`, `iolComm_of_leL_bCompl`, `iolComm_of_leL_or_leL_bCompl`,
-  `iolComm_imp_left`, `iolComm_bCompl_imp_left`, `iolComm_bCompl_imp_right`.
-- `\label{cioml-30}`: `ioml_iff_iolComm_symm`, `iolComm_symm`, `iolComm_comm`.
-- `\label{cioml-40}`: `ioml_iff_iolComm_imp_cap_comm`.
-- `\label{cioml-50}`: `iolComm_bCompl`.
-- `\label{cioml-60}`: `iolComm_iff_imp_imp_bCompl`.
-- `\label{cioml-60-05}`: `iolComm_of_iolOrtho`.
-- `\label{cioml-60-10}`: `iolComm_iff_cap_eq_bCompl_imp`.
-- `\label{cioml-60-20}`: `iolComm_tfae`.
-- `\label{cioml-60-40}`: `iolComm_sasakiProj_tfae`.
-- `\label{cioml-60-50}`: `sasakiProj_comp_comm_iff`.
+- Theorem 4.5 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1022`):
+  `ioml_iff_iolOrtho_sasakiProj`.
+- Definition 4.6 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1061`): `iolComm`,
+  `iolComm_def`, `iolComm_iff`, `instDecidableIolComm`.
+- Lemma 4.7 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1068`): `iolComm_self`,
+  `iolComm_zero_right`, `iolComm_zero_left`, `iolComm_one_right`, `iolComm_one_left`,
+  `iolComm_bCompl_right`, `iolComm_bCompl_left`, `iolComm_of_leL`, `iolComm_of_leL_bCompl`,
+  `iolComm_of_leL_or_leL_bCompl`, `iolComm_imp_left`, `iolComm_bCompl_imp_left`,
+  `iolComm_bCompl_imp_right`.
+- Theorem 4.8 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1089`):
+  `ioml_iff_iolComm_symm`, `iolComm_symm`, `iolComm_comm`.
+- Corollary 4.9 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1107`):
+  `ioml_iff_iolComm_imp_cap_comm`.
+- Lemma 4.10 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1120`): `iolComm_bCompl`.
+- Proposition 4.11 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1132`):
+  `iolComm_iff_imp_imp_bCompl`.
+- Remark 4.12 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1154`):
+  `iolComm_of_iolOrtho`.
+- Proposition 4.13 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1162`):
+  `iolComm_iff_cap_eq_bCompl_imp`.
+- Corollary 4.14 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1173`): `iolComm_tfae`.
+- Theorem 4.15 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1190`):
+  `iolComm_sasakiProj_tfae`.
+- Corollary 4.16 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1216`):
+  `sasakiProj_comp_comm_iff`.
 
 ## Formalization Notes
 
@@ -753,6 +768,9 @@ theorem sasakiProj_comp_comm_iff {a b : X} :
     exact hx.1.trans hx.2.symm
 
 end CommutativityIOML
+
+attribute [nolint defsWithUnderscore]
+  sasakiProj sasakiProjSet dualSasakiProj iolComm instDecidableIolComm
 
 end Papers.arxiv_2503_01848
 

@@ -69,13 +69,13 @@ the entanglement–magic correlation analysis under standard Lean axioms:
   - Section 3, Footnote 1 (line 385): `memLp_id_two_stdGaussian`, `memLp_sq_two_stdGaussian`,
     `integral_pow_three_stdGaussian`, `covariance_id_sq_eq_third_moment`,
     `covariance_id_sq_stdGaussian`, `not_indepFun_id_sq_stdGaussian`.
-  - Section 3, Eq. (16) (`\label{eq:gauss_approx}`, lines 387–393): `jointGaussianApproxPDF`,
+  - Section 3, Eq. (16) (lines 387–393): `jointGaussianApproxPDF`,
     `jointGaussianApproxPDF_eq_mul_gaussianPDFReal`, `integral_jointGaussianApproxPDF`,
     `integral_fst_mul_jointGaussianApproxPDF`, `integral_snd_mul_jointGaussianApproxPDF`,
     `integral_fst_sq_mul_jointGaussianApproxPDF`, `integral_snd_sq_mul_jointGaussianApproxPDF`,
     `integral_fst_mul_snd_mul_jointGaussianApproxPDF`,
     `integral_pow_mul_jointGaussianApproxPDF_eq_moment`, `jointGaussianApproxPDF_eq_iff_ellipse`.
-  - Section 3 (line 386) and Appendix F (`\label{App:example_correlation}`, lines 1763–1789):
+  - Section 3 (line 386) and Appendix F (lines 1763–1789):
     `indepShrinkingGaussian`, `corrX`, `corrY`, `pearsonCorrelation`,
     `indepFun_fst_snd_indepShrinkingGaussian`, `map_corrY_indepShrinkingGaussian`,
     `variance_corrX`, `variance_corrY`, `tendsto_measureReal_abs_corrX_ge`,
@@ -242,6 +242,7 @@ theorem not_indepFun_id_sq_stdGaussian :
 marginal means $(\mu_E, \mu_M)$ and marginal variances $(\sigma_E^2, \sigma_M^2)$:
 $$P(e, m) = \frac{1}{2\pi \sqrt{\sigma_E^2}\sqrt{\sigma_M^2}}
   \exp\!\left(-\frac{(e - \mu_E)^2}{2\sigma_E^2} - \frac{(m - \mu_M)^2}{2\sigma_M^2}\right).$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def jointGaussianApproxPDF (μE σEsq μM σMsq : ℝ) (p : ℝ × ℝ) : ℝ :=
   (1 / (2 * Real.pi * Real.sqrt σEsq * Real.sqrt σMsq)) *
     Real.exp (-(p.1 - μE) ^ 2 / (2 * σEsq) - (p.2 - μM) ^ 2 / (2 * σMsq))
@@ -635,6 +636,7 @@ theorem jointGaussianApproxPDF_eq_iff_ellipse (μE : ℝ) {σEsq : ℝ} (hσE : 
 /-- Product probability measure $\mathcal{N}(0, (1/n)^2) \otimes \mathcal{N}(0, (1/n)^2)$ on
 $\mathbb{R} \times \mathbb{R}$ modeling two independent shrinking Gaussian random variables
 $Z_1, Z_2 \sim \mathcal{N}(0, \sigma_n^2)$ with $\sigma_n = 1 / n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def indepShrinkingGaussian (n : ℕ) : Measure (ℝ × ℝ) :=
   (gaussianReal 0 (NNReal.mk ((1 / (n : ℝ)) ^ 2) (sq_nonneg _))).prod
     (gaussianReal 0 (NNReal.mk ((1 / (n : ℝ)) ^ 2) (sq_nonneg _)))
@@ -654,6 +656,7 @@ instance instIsProbabilityMeasureIndepShrinkingGaussian (n : ℕ) :
   infer_instance
 
 /-- First coordinate random variable $X(z_1, z_2) = z_1$ on $\mathbb{R} \times \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def corrX : ℝ × ℝ → ℝ :=
   Prod.fst
 
@@ -668,6 +671,7 @@ lemma corrX_apply (z : ℝ × ℝ) : corrX z = z.1 := by
 
 /-- Correlated linear combination $Y_\rho(z_1, z_2) = \rho z_1 + \sqrt{1 - \rho^2}\,z_2$ on
 $\mathbb{R} \times \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def corrY (ρ : ℝ) : ℝ × ℝ → ℝ :=
   fun z ↦ ρ * z.1 + Real.sqrt (1 - ρ ^ 2) * z.2
 
@@ -685,6 +689,7 @@ lemma corrY_apply (ρ : ℝ) (z : ℝ × ℝ) :
 /-- Pearson correlation coefficient
 $\mathrm{Corr}(X, Y) = \mathrm{Cov}(X, Y) / \sqrt{\mathrm{Var}(X)\,\mathrm{Var}(Y)}$ of two
 real-valued random variables $X, Y$ under a measure $\mu$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pearsonCorrelation {Ω : Type*} [MeasurableSpace Ω]
     (X Y : Ω → ℝ) (μ : Measure Ω) : ℝ :=
   covariance X Y μ / Real.sqrt (variance X μ * variance Y μ)

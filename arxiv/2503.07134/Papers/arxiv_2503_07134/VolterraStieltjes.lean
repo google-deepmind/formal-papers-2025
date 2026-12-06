@@ -116,7 +116,7 @@ measures (`BoundedVariationOn.vectorMeasureIcc`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped BigOperators ENNReal NNReal Function

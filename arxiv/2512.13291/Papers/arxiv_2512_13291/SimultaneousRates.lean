@@ -271,7 +271,7 @@ lemma tendsto_v_at_spatialMinPt_u_of_ge_one {N : ℕ} {Ω : Set (EuclideanSpace 
     linarith
   simpa [Real.dist_eq, abs_of_pos hv_pos] using hv_lt
 
-/-- Two-sided asymptotic bounds (`\eqref{equiv.ut}`) for the PDE right-hand side of $u$ at
+/-- Two-sided asymptotic bounds (equation (5.3)) for the PDE right-hand side of $u$ at
 $(x_u(t), t)$ whenever $u(x_u(t), t) \to 0$ and $v(x_u(t), t) \to 0$ as $t \nearrow T$. -/
 lemma rhs_u_asymp_at_spatialMinPt {N : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsNonlocalDomain Ω) {J : EuclideanSpace ℝ (Fin N) → ℝ} (hJ : IsNonlocalKernel J)

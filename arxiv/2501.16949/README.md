@@ -50,7 +50,6 @@ All references below use the compiled numbering of `main.tex` (`arXiv:2501.16949
 
 | Module | Paper Section | Key Formalized Contents |
 |:--- |:--- |:--- |
-| `Papers/arxiv_2501_16949.lean` | Entrypoint | Re-exports all 11 leaf modules of the formalization |
 | `Frames.lean` | §2.1 (Lemma 2.1, Eqs. (2.1)–(2.2)) | Optimal Bessel bounds, dual frames, Lemma 2.1 (`norm_sq_tsum_eq_dual_add_sub`, `tsum_enorm_sq_eq_dual_add_sub`), adjoint helpers |
 | `Spectrum.lean` | §2.2 (Definition 2.4); §3 | `IsNonuniformParam`, `nonuniformSet`, `NonuniformIdx`, `posRay`/`negRay`, `comap_abs_eq_cofinite`, `finWindow` (`[2K]`) |
 | `SpectralPair.lean` | §2.2 (Definition 2.2, Example 2.3) | `gabardoNashedSet` and `isLebesgueSpectralPair_gabardoNashed` |

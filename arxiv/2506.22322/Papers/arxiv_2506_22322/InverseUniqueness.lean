@@ -19,14 +19,14 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Algebra.InfiniteSum.Order
 
 /-!
-# Inverse Spectral Uniqueness for Non-Local Potentials (Theorem 3.3)
+# Inverse Spectral Uniqueness for Non-Local Potentials (Theorem 3.4)
 
 This module formalizes the analytic residue extraction and potential-uniqueness results of
-Theorem 3.3 (`\label{T3.3}`, `Top_Star.tex:252-310`), both off the Dirichlet poles in `ℂ` and
+Theorem 3.4 (source label `T3.3`, `Top_Star.tex:252-310`), both off the Dirichlet poles in `ℂ` and
 along the real spectral line `ℝ \setminus \bigcup_i \{\pm n\pi / l_i\}` (`Top_Star.tex:288`):
 1. Taking residues of `\Phi_{aligned}^1(z) - \Phi_{aligned}^2(z)` at `z = (n + 1)\pi / l_j` under
    `PairwiseIncommensurable T.edgeLen` yields the quadratic Fourier-coefficient system
-   `\eqref{3.16}` (`residue_relation_of_charFuncAligned_eq` and
+   Eq. (3.14) (`residue_relation_of_charFuncAligned_eq` and
    `residue_relation_of_charFuncAligned_eq_on_real`).
 2. Unconditional uniqueness of imaginary parts `\mathrm{Im}(q_j^1) = \mathrm{Im}(q_j^2)` a.e.
    on `(0, l_j]` (`im_potential_ae_eq_of_charFuncAligned_eq` and
@@ -37,13 +37,13 @@ along the real spectral line `ℝ \setminus \bigcup_i \{\pm n\pi / l_i\}` (`Top_
    `∫_0^{l_j} ‖q_j^σ(x)‖^2 dx < π^2 / (8 l_j)`
    (`potential_ae_eq_of_charFuncAligned_eq_of_L2_small` and
    `potential_ae_eq_of_charFuncAligned_eq_on_real_of_L2_small`).
-4. Two-configuration Theorem 3.3 corollaries (`Top_Star.tex:218, 252-255`) comparing two star
+4. Two-configuration Theorem 3.4 corollaries (`Top_Star.tex:218, 252-255`) comparing two star
    graphs `T₁, T₂` with equal radial and extended outer edge lengths (`*_two`).
 -/
 
 namespace Papers.arxiv_2506_22322
 
-@[expose] public section
+public section
 
 open scoped ComplexConjugate
 open Filter Topology MeasureTheory Set
@@ -672,11 +672,11 @@ private lemma residue_relation_of_prod_eq_zero {m : ℕ} (T : StarGraphConfig m)
     convert hR_sub using 1; dsimp only [bracketLimit, q₁, q₂]; simp only [map_sub]; ring
   exact mul_eq_zero.mp hfactor |>.resolve_left hpref_ne
 
-/-! ### Theorem 3.3: Off-Pole Complex Spectral Uniqueness -/
+/-! ### Theorem 3.4: Off-Pole Complex Spectral Uniqueness -/
 
-/-- **Residue extraction for Theorem 3.3** (`\eqref{3.16}`, `Top_Star.tex:256-276`):
+/-- **Residue extraction for Theorem 3.4** (Eq. (3.14), `Top_Star.tex:256-276`):
 Taking the residue of `\Phi_{aligned}^1(z) - \Phi_{aligned}^2(z)` at `z = (n + 1)\pi / l_j`
-under `PairwiseIncommensurable T.edgeLen` yields `\eqref{3.16}`. -/
+under `PairwiseIncommensurable T.edgeLen` yields Eq. (3.14). -/
 theorem residue_relation_of_charFuncAligned_eq {m : ℕ} (T : StarGraphConfig m)
     (Q₁ Q₂ : EdgePotentials T) (hinc : PairwiseIncommensurable T.edgeLen)
     (hchar : ∀ z : ℂ,
@@ -700,8 +700,9 @@ theorem residue_relation_of_charFuncAligned_eq {m : ℕ} (T : StarGraphConfig m)
   exact residue_relation_of_prod_eq_zero T Q₁ Q₂ hinc j n
     (tendsto_nhds_unique (tendsto_charFuncAligned_sub T Q₁ Q₂ hinc j n) hzero_ev)
 
-/-- **Theorem 3.3 (Headline imaginary-part uniqueness from `charFuncAligned`)**
-(`\label{T3.3}`, `Top_Star.tex:252-283`): equality of `\Phi_{aligned}^1(z) = \Phi_{aligned}^2(z)`
+/-- **Theorem 3.4 (Headline imaginary-part uniqueness from `charFuncAligned`)**
+(source label `T3.3`, `Top_Star.tex:252-283`):
+equality of `\Phi_{aligned}^1(z) = \Phi_{aligned}^2(z)`
 away from the Dirichlet poles under `PairwiseIncommensurable T.edgeLen` implies
 `\mathrm{Im}(q_j^1) = \mathrm{Im}(q_j^2)` a.e. on `(0, l_j]`. -/
 theorem im_potential_ae_eq_of_charFuncAligned_eq {m : ℕ} (T : StarGraphConfig m)
@@ -714,8 +715,9 @@ theorem im_potential_ae_eq_of_charFuncAligned_eq {m : ℕ} (T : StarGraphConfig 
   im_potential_ae_eq_of_residue_relation T Q₁ Q₂ j
     (residue_relation_of_charFuncAligned_eq T Q₁ Q₂ hinc hchar j)
 
-/-- **Theorem 3.3 (Headline full potential uniqueness under non-resonance)**
-(`\label{T3.3}`, `Top_Star.tex:252-310`): equality of `\Phi_{aligned}^1(z) = \Phi_{aligned}^2(z)`
+/-- **Theorem 3.4 (Headline full potential uniqueness under non-resonance)**
+(source label `T3.3`, `Top_Star.tex:252-310`):
+equality of `\Phi_{aligned}^1(z) = \Phi_{aligned}^2(z)`
 away from the Dirichlet poles under `PairwiseIncommensurable T.edgeLen` and the non-resonance
 condition on edge `j` implies `q_j^1 = q_j^2` a.e. on `(0, l_j]`. -/
 theorem potential_ae_eq_of_charFuncAligned_eq {m : ℕ} (T : StarGraphConfig m)
@@ -733,8 +735,9 @@ theorem potential_ae_eq_of_charFuncAligned_eq {m : ℕ} (T : StarGraphConfig m)
   potential_ae_eq_of_residue_relation T Q₁ Q₂ j
     (residue_relation_of_charFuncAligned_eq T Q₁ Q₂ hinc hchar j) hnonres
 
-/-- **Theorem 3.3 (Headline `L²`-smallness uniqueness from `charFuncAligned`)**
-(`\label{T3.3}`, `Top_Star.tex:252-310`): equality of `\Phi_{aligned}^1(z) = \Phi_{aligned}^2(z)`
+/-- **Theorem 3.4 (Headline `L²`-smallness uniqueness from `charFuncAligned`)**
+(source label `T3.3`, `Top_Star.tex:252-310`):
+equality of `\Phi_{aligned}^1(z) = \Phi_{aligned}^2(z)`
 away from the Dirichlet poles under `PairwiseIncommensurable T.edgeLen` and the `L²`-smallness
 bound `∫_0^{l_j} ‖q_j^σ(x)‖^2 dx < π^2 / (8 l_j)` implies `q_j^1 = q_j^2` a.e. on `(0, l_j]`. -/
 theorem potential_ae_eq_of_charFuncAligned_eq_of_L2_small {m : ℕ} (T : StarGraphConfig m)
@@ -749,11 +752,11 @@ theorem potential_ae_eq_of_charFuncAligned_eq_of_L2_small {m : ℕ} (T : StarGra
   potential_ae_eq_of_residue_relation_of_L2_small T Q₁ Q₂ j
     (residue_relation_of_charFuncAligned_eq T Q₁ Q₂ hinc hchar j) hsmall₁ hsmall₂
 
-/-! ### Theorem 3.3: Real Spectral Line Uniqueness -/
+/-! ### Theorem 3.4: Real Spectral Line Uniqueness -/
 
-/-- **Residue extraction on the real spectral line** (`\eqref{3.16}`, `Top_Star.tex:256-288`):
+/-- **Residue extraction on the real spectral line** (Eq. (3.14), `Top_Star.tex:256-288`):
 Equality of `\Phi_{aligned}^1(x) = \Phi_{aligned}^2(x)` for `x ∈ ℝ` away from the Dirichlet
-poles under `PairwiseIncommensurable T.edgeLen` yields `\eqref{3.16}`. -/
+poles under `PairwiseIncommensurable T.edgeLen` yields Eq. (3.14). -/
 theorem residue_relation_of_charFuncAligned_eq_on_real {m : ℕ} (T : StarGraphConfig m)
     (Q₁ Q₂ : EdgePotentials T) (hinc : PairwiseIncommensurable T.edgeLen)
     (hchar : ∀ x : ℝ,
@@ -790,8 +793,9 @@ theorem residue_relation_of_charFuncAligned_eq_on_real {m : ℕ} (T : StarGraphC
   exact residue_relation_of_prod_eq_zero T Q₁ Q₂ hinc j n
     (tendsto_nhds_unique hdiff_lim hzero_ev)
 
-/-- **Theorem 3.3 (Imaginary-part uniqueness on the real line)** (`\label{T3.3}`,
-`Top_Star.tex:252-288`): equality of `\Phi_{aligned}^1(x) = \Phi_{aligned}^2(x)` for `x ∈ ℝ`
+/-- **Theorem 3.4 (Imaginary-part uniqueness on the real line)** (source label `T3.3`,
+`Top_Star.tex:252-288`):
+equality of `\Phi_{aligned}^1(x) = \Phi_{aligned}^2(x)` for `x ∈ ℝ`
 away from the Dirichlet poles under `PairwiseIncommensurable T.edgeLen` implies
 `\mathrm{Im}(q_j^1) = \mathrm{Im}(q_j^2)` a.e. on `(0, l_j]`. -/
 theorem im_potential_ae_eq_of_charFuncAligned_eq_on_real {m : ℕ} (T : StarGraphConfig m)
@@ -805,8 +809,9 @@ theorem im_potential_ae_eq_of_charFuncAligned_eq_on_real {m : ℕ} (T : StarGrap
   im_potential_ae_eq_of_residue_relation T Q₁ Q₂ j
     (residue_relation_of_charFuncAligned_eq_on_real T Q₁ Q₂ hinc hchar j)
 
-/-- **Theorem 3.3 (Full potential uniqueness on the real line under non-resonance)**
-(`\label{T3.3}`, `Top_Star.tex:252-310`): equality of `\Phi_{aligned}^1(x) = \Phi_{aligned}^2(x)`
+/-- **Theorem 3.4 (Full potential uniqueness on the real line under non-resonance)**
+(source label `T3.3`, `Top_Star.tex:252-310`):
+equality of `\Phi_{aligned}^1(x) = \Phi_{aligned}^2(x)`
 for `x ∈ ℝ` away from the Dirichlet poles under `PairwiseIncommensurable T.edgeLen` and the
 non-resonance condition on edge `j` implies `q_j^1 = q_j^2` a.e. on `(0, l_j]`. -/
 theorem potential_ae_eq_of_charFuncAligned_eq_on_real {m : ℕ} (T : StarGraphConfig m)
@@ -825,7 +830,7 @@ theorem potential_ae_eq_of_charFuncAligned_eq_on_real {m : ℕ} (T : StarGraphCo
   potential_ae_eq_of_residue_relation T Q₁ Q₂ j
     (residue_relation_of_charFuncAligned_eq_on_real T Q₁ Q₂ hinc hchar j) hnonres
 
-/-- **Theorem 3.3 (`L²`-smallness uniqueness on the real line)** (`\label{T3.3}`,
+/-- **Theorem 3.4 (`L²`-smallness uniqueness on the real line)** (source label `T3.3`,
 `Top_Star.tex:252-310`): equality of `\Phi_{aligned}^1(x) = \Phi_{aligned}^2(x)` for `x ∈ ℝ`
 away from the Dirichlet poles under `PairwiseIncommensurable T.edgeLen` and the `L²`-smallness
 bound `∫_0^{l_j} ‖q_j^σ(x)‖^2 dx < π^2 / (8 l_j)` implies `q_j^1 = q_j^2` a.e. on `(0, l_j]`. -/
@@ -842,7 +847,7 @@ theorem potential_ae_eq_of_charFuncAligned_eq_on_real_of_L2_small {m : ℕ} (T :
   potential_ae_eq_of_residue_relation_of_L2_small T Q₁ Q₂ j
     (residue_relation_of_charFuncAligned_eq_on_real T Q₁ Q₂ hinc hchar j) hsmall₁ hsmall₂
 
-/-! ### Theorem 3.3: Two-Configuration Corollaries -/
+/-! ### Theorem 3.4: Two-Configuration Corollaries -/
 
 private lemma charFuncAligned_eq_transport {m : ℕ} {T₁ T₂ : StarGraphConfig m}
     (hlen : T₁.edgeLen = T₂.edgeLen) (hext : ∀ j : Fin m, T₁.extEdgeLen j = T₂.extEdgeLen j)
@@ -874,9 +879,9 @@ private lemma charFuncAligned_eq_transport_on_real {m : ℕ} {T₁ T₂ : StarGr
     (charFuncAligned_congr_ae hlen.symm (fun j ↦ (hext j).symm)
       (fun _ ↦ Filter.EventuallyEq.rfl) x)
 
-/-- **Two-configuration residue extraction for Theorem 3.3** (`\eqref{3.16}`,
+/-- **Two-configuration residue extraction for Theorem 3.4** (Eq. (3.14),
 `Top_Star.tex:218, 252-276`): comparing two extended star graphs `T₁, T₂` with identical radial
-and extended outer edge lengths under `PairwiseIncommensurable T₁.edgeLen` yields `\eqref{3.16}`. -/
+and extended outer edge lengths under `PairwiseIncommensurable T₁.edgeLen` yields Eq. (3.14). -/
 theorem residue_relation_of_charFuncAligned_eq_two {m : ℕ} (T₁ T₂ : StarGraphConfig m)
     (hlen : T₁.edgeLen = T₂.edgeLen) (hext : ∀ j : Fin m, T₁.extEdgeLen j = T₂.extEdgeLen j)
     (Q₁ : EdgePotentials T₁) (Q₂ : EdgePotentials T₂)
@@ -898,8 +903,8 @@ theorem residue_relation_of_charFuncAligned_eq_two {m : ℕ} (T₁ T₂ : StarGr
   exact residue_relation_of_charFuncAligned_eq T₁ Q₁ Q₂' hinc
     (charFuncAligned_eq_transport hlen hext Q₁ Q₂ hchar) j n
 
-/-- **Two-configuration Theorem 3.3 (Imaginary-part uniqueness from `charFuncAligned`)**
-(`\label{T3.3}`, `Top_Star.tex:218, 252-283`): equality of
+/-- **Two-configuration Theorem 3.4 (Imaginary-part uniqueness from `charFuncAligned`)**
+(source label `T3.3`, `Top_Star.tex:218, 252-283`): equality of
 `\Phi_{aligned}^1(z) = \Phi_{aligned}^2(z)` away from the Dirichlet poles on two star graphs
 `T₁, T₂` with equal radial and extended outer edge lengths under
 `PairwiseIncommensurable T₁.edgeLen` implies `\mathrm{Im}(q_j^1) = \mathrm{Im}(q_j^2)` a.e. on
@@ -917,8 +922,8 @@ theorem im_potential_ae_eq_of_charFuncAligned_eq_two {m : ℕ} (T₁ T₂ : Star
     ⟨Q₂.pot, fun i ↦ hlen ▸ Q₂.memLp_pot i⟩ hinc
     (charFuncAligned_eq_transport hlen hext Q₁ Q₂ hchar) j
 
-/-- **Two-configuration Theorem 3.3 (Full potential uniqueness under non-resonance)**
-(`\label{T3.3}`, `Top_Star.tex:218, 252-310`): equality of
+/-- **Two-configuration Theorem 3.4 (Full potential uniqueness under non-resonance)**
+(source label `T3.3`, `Top_Star.tex:218, 252-310`): equality of
 `\Phi_{aligned}^1(z) = \Phi_{aligned}^2(z)` away from the Dirichlet poles on two star graphs
 `T₁, T₂` with equal radial and extended outer edge lengths under
 `PairwiseIncommensurable T₁.edgeLen` and the non-resonance condition on edge `j` implies
@@ -942,8 +947,8 @@ theorem potential_ae_eq_of_charFuncAligned_eq_two {m : ℕ} (T₁ T₂ : StarGra
     (charFuncAligned_eq_transport hlen hext Q₁ Q₂ hchar) j
     (by simpa only [← hlen] using hnonres)
 
-/-- **Two-configuration Theorem 3.3 (`L²`-smallness uniqueness from `charFuncAligned`)**
-(`\label{T3.3}`, `Top_Star.tex:218, 252-310`): equality of
+/-- **Two-configuration Theorem 3.4 (`L²`-smallness uniqueness from `charFuncAligned`)**
+(source label `T3.3`, `Top_Star.tex:218, 252-310`): equality of
 `\Phi_{aligned}^1(z) = \Phi_{aligned}^2(z)` away from the Dirichlet poles on two star graphs
 `T₁, T₂` with equal radial and extended outer edge lengths under
 `PairwiseIncommensurable T₁.edgeLen` and the `L²`-smallness bound
@@ -963,8 +968,8 @@ theorem potential_ae_eq_of_charFuncAligned_eq_of_L2_small_two {m : ℕ} (T₁ T�
     ⟨Q₂.pot, fun i ↦ hlen ▸ Q₂.memLp_pot i⟩ hinc
     (charFuncAligned_eq_transport hlen hext Q₁ Q₂ hchar) j hsmall₁ (congrFun hlen j ▸ hsmall₂)
 
-/-- **Two-configuration Theorem 3.3 (Imaginary-part uniqueness on the real line)**
-(`\label{T3.3}`, `Top_Star.tex:218, 252-288`): equality of
+/-- **Two-configuration Theorem 3.4 (Imaginary-part uniqueness on the real line)**
+(source label `T3.3`, `Top_Star.tex:218, 252-288`): equality of
 `\Phi_{aligned}^1(x) = \Phi_{aligned}^2(x)` for `x ∈ ℝ` away from the Dirichlet poles on two
 star graphs `T₁, T₂` with equal radial and extended outer edge lengths under
 `PairwiseIncommensurable T₁.edgeLen` implies `\mathrm{Im}(q_j^1) = \mathrm{Im}(q_j^2)` a.e. on
@@ -983,8 +988,8 @@ theorem im_potential_ae_eq_of_charFuncAligned_eq_on_real_two {m : ℕ} (T₁ T�
     ⟨Q₂.pot, fun i ↦ hlen ▸ Q₂.memLp_pot i⟩ hinc
     (charFuncAligned_eq_transport_on_real hlen hext Q₁ Q₂ hchar) j
 
-/-- **Two-configuration Theorem 3.3 (Full potential uniqueness on the real line under
-non-resonance)** (`\label{T3.3}`, `Top_Star.tex:218, 252-310`): equality of
+/-- **Two-configuration Theorem 3.4 (Full potential uniqueness on the real line under
+non-resonance)** (source label `T3.3`, `Top_Star.tex:218, 252-310`): equality of
 `\Phi_{aligned}^1(x) = \Phi_{aligned}^2(x)` for `x ∈ ℝ` away from the Dirichlet poles on two
 star graphs `T₁, T₂` with equal radial and extended outer edge lengths under
 `PairwiseIncommensurable T₁.edgeLen` and the non-resonance condition on edge `j` implies
@@ -1009,8 +1014,8 @@ theorem potential_ae_eq_of_charFuncAligned_eq_on_real_two {m : ℕ} (T₁ T₂ :
     (charFuncAligned_eq_transport_on_real hlen hext Q₁ Q₂ hchar) j
     (by simpa only [← hlen] using hnonres)
 
-/-- **Two-configuration Theorem 3.3 (`L²`-smallness uniqueness on the real line)**
-(`\label{T3.3}`, `Top_Star.tex:218, 252-310`): equality of
+/-- **Two-configuration Theorem 3.4 (`L²`-smallness uniqueness on the real line)**
+(source label `T3.3`, `Top_Star.tex:218, 252-310`): equality of
 `\Phi_{aligned}^1(x) = \Phi_{aligned}^2(x)` for `x ∈ ℝ` away from the Dirichlet poles on two
 star graphs `T₁, T₂` with equal radial and extended outer edge lengths under
 `PairwiseIncommensurable T₁.edgeLen` and the `L²`-smallness bound

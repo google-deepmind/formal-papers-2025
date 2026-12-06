@@ -9,7 +9,7 @@ mathematical statements and proofs translated and formalized in Lean 4; no endor
 original author is implied. See README.md. -/
 
 public import Papers.arxiv_2512_10085.MainTheorems
-public import Papers.arxiv_2512_10085.Examples
+import Papers.arxiv_2512_10085.Examples
 public import Mathlib.Dynamics.Ergodic.Ergodic
 public import TauCeti.Probability.Kernel.Matrix.Invariance
 public import TauCeti.Probability.MarkovChain.Stationary
@@ -18,27 +18,27 @@ public import TauCeti.Probability.MarkovChain.Stationary
 # Finite-State Markov Chain Ergodicity, Instantiation, and Errata Witnesses
 
 This module connects the general large deviation theorems (`teoQ` and `teoR`) in
-`Papers.«arxiv-2512.10085».MainTheorems` to concrete finite-state Markov chains on path spaces
+`Papers.arxiv_2512_10085.MainTheorems` to concrete finite-state Markov chains on path spaces
 `ℕ → Fin N` constructed via `TauCeti.Probability.markovChainLaw`.
 
 ## Main declarations
 
 - **Finite-state Markov chain ergodicity**:
-  - `Papers.«arxiv-2512.10085».toNNRealRowStochastic`, `Papers.«arxiv-2512.10085».toPMF`,
-    `Papers.«arxiv-2512.10085».invariant_toKernel_of_vecMul`.
-  - `Papers.«arxiv-2512.10085».markovChainLaw_ergodic_of_pow_pos`: any stationary finite-state
+  - `Papers.arxiv_2512_10085.toNNRealRowStochastic`, `Papers.arxiv_2512_10085.toPMF`,
+    `Papers.arxiv_2512_10085.invariant_toKernel_of_vecMul`.
+  - `Papers.arxiv_2512_10085.markovChainLaw_ergodic_of_pow_pos`: any stationary finite-state
     Markov chain whose transition matrix has a strictly positive power $M^k > 0$ is ergodic with
     respect to the left shift `leftShift`.
-  - `Papers.«arxiv-2512.10085».markovChainLaw_cylinder_inter_shift_le`: single-step Markov
+  - `Papers.arxiv_2512_10085.markovChainLaw_cylinder_inter_shift_le`: single-step Markov
     decoupling for cylinders ending in a state `b` whose transition row is dominated by `ψ * π`.
 - **Intended-domain instantiation (Section 3.2, Example (b))**:
-  - `Papers.«arxiv-2512.10085».exampleBMarkovMeasure`: stationary path law of the symmetric random
+  - `Papers.arxiv_2512_10085.exampleBMarkovMeasure`: stationary path law of the symmetric random
     walk on the complete graph with $\ell + 2$ vertices and a self-loop at `Fin.last (ℓ + 1)`.
-  - `Papers.«arxiv-2512.10085».exampleBMarkovMeasure_ergodic`,
-    `Papers.«arxiv-2512.10085».exampleB_isPsiProcess`,
-    `Papers.«arxiv-2512.10085».exampleB_hasFiniteCluster`,
-    `Papers.«arxiv-2512.10085».exampleB_integrable_exp`,
-    `Papers.«arxiv-2512.10085».exampleB_teoQ_teoR`.
+  - `Papers.arxiv_2512_10085.exampleBMarkovMeasure_ergodic`,
+    `Papers.arxiv_2512_10085.exampleB_isPsiProcess`,
+    `Papers.arxiv_2512_10085.exampleB_hasFiniteCluster`,
+    `Papers.arxiv_2512_10085.exampleB_integrable_exp`,
+    `Papers.arxiv_2512_10085.exampleB_teoQ_teoR`.
 
 ## Source correspondence
 
@@ -58,7 +58,8 @@ open scoped BigOperators ENNReal NNReal Matrix ProbabilityTheory Function
 
 /-- Convert a real matrix with nonnegative entries and row sums equal to `1` into a
 `Matrix.rowStochastic ℝ≥0 α` element. -/
-@[expose] noncomputable def toNNRealRowStochastic {α : Type*} [Fintype α] [DecidableEq α]
+@[expose, nolint defsWithUnderscore]
+noncomputable def toNNRealRowStochastic {α : Type*} [Fintype α] [DecidableEq α]
     (M : Matrix α α ℝ) (hnonneg : ∀ a b, 0 ≤ M a b) (hrow : ∀ a, ∑ b, M a b = 1) :
     Matrix.rowStochastic ℝ≥0 α :=
   ⟨Matrix.of fun a b ↦ ⟨M a b, hnonneg a b⟩,
@@ -73,6 +74,7 @@ lemma toNNRealRowStochastic_val_apply {α : Type*} [Fintype α] [DecidableEq α]
     ((toNNRealRowStochastic M hnonneg hrow).val a b : ℝ) = M a b := rfl
 
 /-- Convert a nonnegative real vector summing to `1` on a finite type into a `PMF α`. -/
+@[nolint defsWithUnderscore]
 noncomputable def toPMF {α : Type*} [Fintype α] (π : α → ℝ)
     (hnonneg : ∀ a, 0 ≤ π a) (hsum : ∑ a, π a = 1) : PMF α :=
   PMF.ofFintype (fun a ↦ ENNReal.ofReal (π a))
@@ -401,11 +403,13 @@ private lemma null_not_hasFiniteCluster_of_diag_lt_one {α : Type*} [Fintype α]
 /-! ### Intended-domain instantiation: Example (b) (Section 3.2) -/
 
 /-- Base uniform distribution $q_j = 1 / (\ell + 2)$ for Example (b). -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleBBaseDist (ℓ : ℕ) : Fin (ℓ + 2) → ℝ :=
   fun _ ↦ 1 / (ℓ + 2 : ℝ)
 
 /-- Self-transition probability $\rho = (\ell + 1) / (\ell + 2)$ at `Fin.last (ℓ + 1)` in
 Example (b). -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleBRho (ℓ : ℕ) : ℝ :=
   (ℓ + 1 : ℝ) / (ℓ + 2 : ℝ)
 
@@ -469,17 +473,20 @@ private lemma exampleB_stationary_invariant (ℓ : ℕ) :
 
 /-- Row-stochastic transition matrix of the symmetric random walk with loop (Example (b)) on
 `Fin (ℓ + 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleBStochastic (ℓ : ℕ) : Matrix.rowStochastic ℝ≥0 (Fin (ℓ + 2)) :=
   toNNRealRowStochastic (perturbedMarkovMatrix (exampleBBaseDist ℓ) (exampleBRho ℓ))
     (exampleB_matrix_nonneg ℓ) (exampleB_matrix_row_sum ℓ)
 
 /-- Stationary `PMF` of Example (b) on `Fin (ℓ + 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleBPMF (ℓ : ℕ) : PMF (Fin (ℓ + 2)) :=
   toPMF (perturbedMarkovStationary (exampleBBaseDist ℓ) (exampleBRho ℓ))
     (exampleB_stationary_nonneg ℓ) (exampleB_stationary_sum_one ℓ)
 
 /-- Stationary path law on `ℕ → Fin (ℓ + 2)` of the symmetric random walk with self-loop at
 `Fin.last (ℓ + 1)` (Section 3.2, Example (b)). -/
+@[nolint defsWithUnderscore]
 noncomputable def exampleBMarkovMeasure (ℓ : ℕ) : Measure (ℕ → Fin (ℓ + 2)) :=
   TauCeti.Probability.markovChainLaw (exampleBPMF ℓ).toMeasure
     (Matrix.rowStochastic.toKernel (exampleBStochastic ℓ))
@@ -490,6 +497,7 @@ instance exampleBMarkovMeasure_isProbabilityMeasure (ℓ : ℕ) :
   infer_instance
 
 /-- Target event $A = \{w \mid w_0 = \text{last}\}$ for Example (b). -/
+@[nolint defsWithUnderscore]
 def exampleBTarget (ℓ : ℕ) : Set (ℕ → Fin (ℓ + 2)) :=
   {w | w 0 = Fin.last (ℓ + 1)}
 

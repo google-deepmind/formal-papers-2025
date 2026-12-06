@@ -16,52 +16,53 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 /-!
 # Null-Space Restricted LSQR and Decomposed Krylov LSE Solvers
 
-This module formalizes the second half of Subsection 4.2 and Subsection 4.3 (`\label{sec4}`,
-lines 682–834) of Haibo Li, *"Krylov iterative methods for linear least squares problems with
-linear equality constraints"* (`arXiv:2501.01655v1`), under standard Lean axioms, establishing
-matrix-form `NSR-GKB` relations, exact termination, the Givens-QR `NSR-LSQR` solver, operator-norm
-singular-value invariance, and the decomposed Krylov LSE solvers `KIDS-I` and `KIDS-II`:
+This module formalizes Section 4, the second half of Subsection 4.2 and Subsection 4.3
+(`manuscript.tex` lines 682–834) of Haibo Li, *"Krylov iterative methods for linear least squares
+problems with linear equality constraints"* (`arXiv:2501.01655v1`), under standard Lean axioms,
+establishing matrix-form `NSR-GKB` relations, exact termination, the Givens-QR `NSR-LSQR` solver,
+operator-norm singular-value invariance, and the decomposed Krylov LSE solvers `KIDS-I` and
+`KIDS-II`:
 
 1. **Matrix relations, exact termination, `NSR-LSQR`, and operator norm
-   (`Papers.«arxiv-2501.01655».nsrGkbApprox`, `Papers.«arxiv-2501.01655».nsrLsqrIterate`,
-   `Papers.«arxiv-2501.01655».nullSpaceCLM`)**: termination bound
+   (`Papers.arxiv_2501_01655.nsrGkbApprox`, `Papers.arxiv_2501_01655.nsrLsqrIterate`,
+   `Papers.arxiv_2501_01655.nullSpaceCLM`)**: termination bound
    $\min\{\dim \mathcal{N}(C), m\}$, matrix-form bidiagonalization identities, full column rank of
    $B_k$, subproblem and normal-residual norm identities, unconditional exactness
    $x_{k_t} = A_{\mathcal{N}(C)}^\dagger b$, equivalence of `NSR-LSQR` with `NSR-GKB`, and
    basis-independent singular-value identity $\|\mathcal{A}\| = \sigma_{\max}(A W)$.
 2. **Decomposed Krylov LSE solvers `KIDS-I` and `KIDS-II`
-   (`Papers.«arxiv-2501.01655».kidsOneSol`, `Papers.«arxiv-2501.01655».kidsTwoSol`,
-   `Papers.«arxiv-2501.01655».kidsTwoLsqrSol`)**: exact recovery of
-   `Papers.«arxiv-2501.01655».lseMinNormSol A C b d`, minimum 2-norm generalized LSE optimality,
+   (`Papers.arxiv_2501_01655.kidsOneSol`, `Papers.arxiv_2501_01655.kidsTwoSol`,
+   `Papers.arxiv_2501_01655.kidsTwoLsqrSol`)**: exact recovery of
+   `Papers.arxiv_2501_01655.lseMinNormSol A C b d`, minimum 2-norm generalized LSE optimality,
    and a non-degenerate `Fin 3` (`m = 2, n = 3, p = 1`) benchmark.
 
 ## Main declarations
 
-- `Papers.«arxiv-2501.01655».nsrGkbTerminateStep`, `Papers.«arxiv-2501.01655».nsrGkbPMat`,
-  `Papers.«arxiv-2501.01655».nsrGkbQMat`, `Papers.«arxiv-2501.01655».nsrGkbBidiag`,
-  `Papers.«arxiv-2501.01655».nsrGkb_matrix_relations`, `Papers.«arxiv-2501.01655».nsrGkbApprox`,
-  `Papers.«arxiv-2501.01655».nsrGkbApprox_nsrGkbTerminateStep`.
-- `Papers.«arxiv-2501.01655».nsrLsqrIterate`, `Papers.«arxiv-2501.01655».nsrLsqrState`,
-  `Papers.«arxiv-2501.01655».nsrLsqrIterate_nsrGkbTerminateStep`,
-  `Papers.«arxiv-2501.01655».nullSpaceCLM`,
-  `Papers.«arxiv-2501.01655».IsOrthonormalNullBasis.norm_nullSpaceCLM_eq_singularValues_zero`.
-- `Papers.«arxiv-2501.01655».kidsOneSol`, `Papers.«arxiv-2501.01655».kidsTwoSol`,
-  `Papers.«arxiv-2501.01655».kidsTwoLsqrSol`,
-  `Papers.«arxiv-2501.01655».exists_krylov_lse_benchmark_fin_three`.
+- `Papers.arxiv_2501_01655.nsrGkbTerminateStep`, `Papers.arxiv_2501_01655.nsrGkbPMat`,
+  `Papers.arxiv_2501_01655.nsrGkbQMat`, `Papers.arxiv_2501_01655.nsrGkbBidiag`,
+  `Papers.arxiv_2501_01655.nsrGkb_matrix_relations`, `Papers.arxiv_2501_01655.nsrGkbApprox`,
+  `Papers.arxiv_2501_01655.nsrGkbApprox_nsrGkbTerminateStep`.
+- `Papers.arxiv_2501_01655.nsrLsqrIterate`, `Papers.arxiv_2501_01655.nsrLsqrState`,
+  `Papers.arxiv_2501_01655.nsrLsqrIterate_nsrGkbTerminateStep`,
+  `Papers.arxiv_2501_01655.nullSpaceCLM`,
+  `Papers.arxiv_2501_01655.IsOrthonormalNullBasis.norm_nullSpaceCLM_eq_singularValues_zero`.
+- `Papers.arxiv_2501_01655.kidsOneSol`, `Papers.arxiv_2501_01655.kidsTwoSol`,
+  `Papers.arxiv_2501_01655.kidsTwoLsqrSol`,
+  `Papers.arxiv_2501_01655.exists_krylov_lse_benchmark_fin_three`.
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2501.01655v1`), Section 4
-  (`\label{sec4}`, lines 682–834, in namespace `Papers.«arxiv-2501.01655»`):
-  - `\label{eq:GKB_matForm}`, `\label{x_k}`, `\label{thm:naive}`, `\label{alg:alg2}`,
-    `\label{stop}`, `\label{prop:Anorm}` (lines 682–801): `nsrGkbTerminateStep`, `nsrGkbPMat`,
+- `manuscript.tex` (`arXiv:2501.01655v1`), Section 4 (lines 682–834, in namespace
+  `Papers.arxiv_2501_01655`):
+  - Eq. (4.11), Eq. (4.13), Theorem 4.1, Algorithm 3, Eq. (4.14), Proposition 4.3 (lines 682–801):
+    `nsrGkbTerminateStep`, `nsrGkbPMat`,
     `nsrGkbQMat`, `nsrGkbBidiag`, `nsrGkb_matrix_relations`, `nsrGkbCoeff`, `nsrGkbApprox`,
     `norm_nullSpaceProj_transpose_residual_nsrGkbApprox`, `nsrGkbApprox_nsrGkbTerminateStep`,
     `nsrLsqrIterate`, `nsrLsqrState`, `nsrLsqrIterate_eq_nsrGkbApprox`,
     `nsrLsqrIterate_nsrGkbTerminateStep`, `nullSpaceCLM`,
     `IsOrthonormalNullBasis.singularValues_mul_eq`,
     `IsOrthonormalNullBasis.norm_nullSpaceCLM_eq_singularValues_zero`.
-  - `\label{sec4.2}`, `\label{alg:LSE1}`, `\label{alg:LSE2}` (lines 804–832): `kidsOneIterate`,
+  - Subsection 4.3, Algorithms 4–5 (lines 804–832): `kidsOneIterate`,
     `kidsOneSol`, `kidsTwoIterate`, `kidsTwoSol`, `kidsTwoLsqrIterate`, `kidsTwoLsqrSol`,
     `kidsOneSol_eq_lseMinNormSol`, `kidsTwoSol_eq_lseMinNormSol`,
     `exists_krylov_lse_benchmark_fin_three`.
@@ -69,9 +70,9 @@ singular-value invariance, and the decomposed Krylov LSE solvers `KIDS-I` and `K
 ## Formalization notes
 
 - **Matrix-form `NSR-GKB` and Algorithm 3 notation (`manuscript.tex` lines 684–779)**:
-  `\label{eq:GKB_matForm}` uses $P_{k+1} \in \mathbb{R}^{m \times (k+1)}$ and
-  $Q_k \in \mathbb{R}^{n \times k}$ with $\delta_1$; `\label{alg:alg2}` uses
-  $(\delta_{i+1}, q_{i+1}, z_i)$ on lines 757 and 764; `\label{stop}` divides by
+  Eq. (4.11) uses $P_{k+1} \in \mathbb{R}^{m \times (k+1)}$ and
+  $Q_k \in \mathbb{R}^{n \times k}$ with $\delta_1$; Algorithm 3 uses
+  $(\delta_{i+1}, q_{i+1}, z_i)$ on lines 757 and 764; Eq. (4.14) divides by
   $\|\mathcal{A}\| \|b\|_2$ on both sides.
 -/
 

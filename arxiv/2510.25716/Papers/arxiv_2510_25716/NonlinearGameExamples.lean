@@ -64,25 +64,30 @@ section LowDimNonconvexExample
 
 /-- Player 1 objective `f(x, y) = (1 - x)² + 100 (y - x²)²` of Section 6.1
 (`main.tex:2714`). -/
+@[nolint defsWithUnderscore]
 noncomputable def lowDimNonconvexF
     (w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (1 - w.1.ofLp 0) ^ 2 + 100 * (w.2.ofLp 0 - (w.1.ofLp 0) ^ 2) ^ 2
 
 /-- Player 2 objective `g(x, y) = (x - 1)² + (y - 1)²` of Section 6.1
 (`main.tex:2716`). -/
+@[nolint defsWithUnderscore]
 noncomputable def lowDimNonconvexG
     (w : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1)) : ℝ :=
   (w.1.ofLp 0 - 1) ^ 2 + (w.2.ofLp 0 - 1) ^ 2
 
 /-- First stationary point `E₀ = ((-10 - 7√2)/20, 1)` (`main.tex:2745`). -/
+@[nolint defsWithUnderscore]
 noncomputable def lowDimE0 : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) :=
   mkPair1D ((-10 - 7 * Real.sqrt 2) / 20) 1
 
 /-- Second stationary point `E₁ = ((-10 + 7√2)/20, 1)` (`main.tex:2748`). -/
+@[nolint defsWithUnderscore]
 noncomputable def lowDimE1 : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) :=
   mkPair1D ((-10 + 7 * Real.sqrt 2) / 20) 1
 
 /-- Third stationary point `E₂ = (1, 1)` (`main.tex:2751`). -/
+@[nolint defsWithUnderscore]
 noncomputable def lowDimE2 : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 1) :=
   mkPair1D 1 1
 
@@ -526,6 +531,7 @@ section HighDimNonlinearExample
 
 /-- Player 1 objective of Section 6.2 (`main.tex:3057`):
 `f(x, y) = (1/2) ∑ i, qx_i x_i² + α ∑ i, ∑ j, sin(ω x_i) C_{ij} sin(ω y_j)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def highDimNonlinearF {d : ℕ} (qx : Fin d → ℝ)
     (C : Matrix (Fin d) (Fin d) ℝ) (α ω : ℝ)
     (w : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -534,6 +540,7 @@ noncomputable def highDimNonlinearF {d : ℕ} (qx : Fin d → ℝ)
 
 /-- Player 2 objective of Section 6.2 (`main.tex:3063`):
 `g(x, y) = (1/2) ∑ j, qy_j y_j² + β ∑ j, ∑ i, sin(ω y_j) D_{ji} sin(ω x_i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def highDimNonlinearG {d : ℕ} (qy : Fin d → ℝ)
     (D : Matrix (Fin d) (Fin d) ℝ) (β ω : ℝ)
     (w : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin d)) : ℝ :=

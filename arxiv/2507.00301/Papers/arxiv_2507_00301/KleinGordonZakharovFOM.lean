@@ -12,12 +12,13 @@ module
 -/
 
 public import PaperLib.NumericalAnalysis.FiniteDifference.PeriodicLaplacian2D
-public import Papers.arxiv_2507_00301.Defs
+import Papers.arxiv_2507_00301.Defs
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Two-Dimensional Klein–Gordon–Zakharov FOM and Quadratic Lifted FOM
@@ -36,21 +37,20 @@ full-order model and its seven-block quadratic lifted FOM from `arXiv:2507.00301
   equal `4 + 4 tanh⁴ t` and strictly vary between `t = 0` and `t = 1`.
 
 ## Main declarations
-- `Papers.«arxiv-2507.00301».IsKGZFOMTrajectoryOn`
-- `Papers.«arxiv-2507.00301».kgzFOMEnergy_conserved`
-- `Papers.«arxiv-2507.00301».IsKGZLiftedFOMTrajectoryOn`
-- `Papers.«arxiv-2507.00301».kgzLiftedFOMEnergy_conserved`
-- `Papers.«arxiv-2507.00301».isKGZLiftedFOMTrajectoryOn_iff_fom_of_isOpen`
-- `Papers.«arxiv-2507.00301».kgzPrintedFOMEnergy_kgzSoliton_one_ne_zero`
-- `Papers.«arxiv-2507.00301».kgzPrintedLiftedEnergy_kgzSoliton_one_ne_zero`
+- `Papers.arxiv_2507_00301.IsKGZFOMTrajectoryOn`
+- `Papers.arxiv_2507_00301.kgzFOMEnergy_conserved`
+- `Papers.arxiv_2507_00301.IsKGZLiftedFOMTrajectoryOn`
+- `Papers.arxiv_2507_00301.kgzLiftedFOMEnergy_conserved`
+- `Papers.arxiv_2507_00301.isKGZLiftedFOMTrajectoryOn_iff_fom_of_isOpen`
+- `Papers.arxiv_2507_00301.kgzPrintedFOMEnergy_kgzSoliton_one_ne_zero`
+- `Papers.arxiv_2507_00301.kgzPrintedLiftedEnergy_kgzSoliton_one_ne_zero`
 
 ## Source correspondence
-- `main.tex` (`arXiv:2507.00301v2`), `\label{sec:kgz}` (Section 4.3, lines 817–836 for the KGZ
-  energy expressions): coupled 2D KGZ PDEs, six-block nonlinear FOM, and seven-block quadratic
-  lifted FOM.
+- `main.tex` (`arXiv:2507.00301v2`), Section 4.3 (lines 935–955 for the KGZ energy expressions):
+  coupled 2D KGZ PDEs, six-block nonlinear FOM, and seven-block quadratic lifted FOM.
 
 ## Formalization notes
-In `main.tex` Section 4.3 (`\label{sec:kgz}`, lines 817–836, `arXiv:2507.00301v2`),
+In `main.tex` Section 4.3 (lines 935–955, `arXiv:2507.00301v2`),
 `M = blkdiag(I_n - D, I_n - D, I_n, I_n, -D, I_n)` inside `(1/2) yᵀ M y` omits the factor `2` on
 `(q₁, q₂, p₁, p₂)` relative to the conserved KGZ energy of Guo & Zhuang (2023) (`kgzBlockMatrix`).
 Both matrices are formalized here, with conservation proved for `kgzBlockMatrix` and an explicit 2D
@@ -117,6 +117,7 @@ private lemma eq_of_hasDerivAt_zero_on {G : Type*} [NormedAddCommGroup G] [Norme
 /-! ### Coupled 6-Block Non-Canonical KGZ FOM and 7-Block Quadratic Lifted FOM -/
 
 /-- Two-soliton benchmark initial profile `sech(-(x - 2)² - y²) + sech(-x² - (y - 2)²)` on `ℝ²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzBenchmarkInit (x y : ℝ) : ℝ :=
   1 / Real.cosh (-(x - 2) ^ 2 - y ^ 2) + 1 / Real.cosh (-x ^ 2 - (y - 2) ^ 2)
 theorem kgzBenchmarkInit_def (x y : ℝ) : kgzBenchmarkInit x y =
@@ -128,6 +129,7 @@ theorem kgzBenchmarkInit_pos (x y : ℝ) : 0 < kgzBenchmarkInit x y := by
   exact add_pos (one_div_pos.mpr (Real.cosh_pos _)) (one_div_pos.mpr (Real.cosh_pos _))
 
 /-- Six-block packed state vector `y = [q₁ᵀ, q₂ᵀ, p₁ᵀ, p₂ᵀ, φ_potᵀ, φ_ionᵀ]ᵀ` on `ι × Fin 6`. -/
+@[nolint defsWithUnderscore]
 def kgzPackState {ι : Type*} (q₁ q₂ p₁ p₂ φ_pot φ_ion : ι → ℝ) : ι × Fin 6 → ℝ :=
   fun p ↦ (![q₁, q₂, p₁, p₂, φ_pot, φ_ion] p.2) p.1
 theorem kgzPackState_def {ι : Type*} (q₁ q₂ p₁ p₂ φ_pot φ_ion : ι → ℝ) :
@@ -135,12 +137,14 @@ theorem kgzPackState_def {ι : Type*} (q₁ q₂ p₁ p₂ φ_pot φ_ion : ι �
   rfl
 
 /-- Unweighted six-block diagonal matrix `blkdiag(1 - D, 1 - D, 1, 1, -D, 1)`. -/
+@[nolint defsWithUnderscore]
 def kgzPrintedBlockMatrix {ι : Type*} [DecidableEq ι] (D : Matrix ι ι ℝ) :
     Matrix (ι × Fin 6) (ι × Fin 6) ℝ := Matrix.blockDiagonal ![1 - D, 1 - D, 1, 1, -D, 1]
 theorem kgzPrintedBlockMatrix_def {ι : Type*} [DecidableEq ι] (D : Matrix ι ι ℝ) :
     kgzPrintedBlockMatrix D = Matrix.blockDiagonal ![1 - D, 1 - D, 1, 1, -D, 1] := by rfl
 
 /-- Weight-corrected six-block matrix `blkdiag(2 • (1 - D), 2 • (1 - D), 2 • 1, 2 • 1, -D, 1)`. -/
+@[nolint defsWithUnderscore]
 def kgzBlockMatrix {ι : Type*} [DecidableEq ι] (D : Matrix ι ι ℝ) :
     Matrix (ι × Fin 6) (ι × Fin 6) ℝ :=
   Matrix.blockDiagonal ![(2 : ℝ) • (1 - D), (2 : ℝ) • (1 - D), (2 : ℝ) • 1, (2 : ℝ) • 1, -D, 1]
@@ -152,6 +156,7 @@ section FOMTrajectories
 variable {ι : Type*} [Fintype ι]
 
 /-- Trajectory predicate for the six-block space-discretized Klein–Gordon–Zakharov FOM. -/
+@[nolint defsWithUnderscore]
 def IsKGZFOMTrajectoryOn (D : Matrix ι ι ℝ) (q₁ q₂ p₁ p₂ φ_pot φ_ion : ℝ → ι → ℝ)
     (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt q₁ (p₁ t) t ∧ HasDerivAt q₂ (p₂ t) t ∧
@@ -167,6 +172,7 @@ def IsKGZFOMTrajectoryOn (D : Matrix ι ι ℝ) (q₁ q₂ p₁ p₂ φ_pot φ_i
       HasDerivAt φ_ion (D *ᵥ φ_pot t) t := by rfl
 
 /-- Trajectory predicate for the seven-block quadratic lifted Klein–Gordon–Zakharov FOM. -/
+@[nolint defsWithUnderscore]
 def IsKGZLiftedFOMTrajectoryOn (D : Matrix ι ι ℝ) (q₁ q₂ p₁ p₂ φ_pot φ_ion w : ℝ → ι → ℝ)
     (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt q₁ (p₁ t) t ∧ HasDerivAt q₂ (p₂ t) t ∧
@@ -222,6 +228,7 @@ section FOMEnergies
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Space-discretized KGZ energy functional with the unweighted matrix `kgzPrintedBlockMatrix D`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzPrintedFOMEnergy (D : Matrix ι ι ℝ) (q₁ q₂ p₁ p₂ φ_pot φ_ion : ι → ℝ) : ℝ :=
   let y := kgzPackState q₁ q₂ p₁ p₂ φ_pot φ_ion
   (1 / 2 : ℝ) * (y ⬝ᵥ (kgzPrintedBlockMatrix D *ᵥ y)) + φ_ion ⬝ᵥ (q₁ ^ 2 + q₂ ^ 2) +
@@ -233,6 +240,7 @@ theorem kgzPrintedFOMEnergy_def (D : Matrix ι ι ℝ) (q₁ q₂ p₁ p₂ φ_p
       φ_ion ⬝ᵥ (q₁ ^ 2 + q₂ ^ 2) + ∑ i : ι, (1 / 2 : ℝ) * (q₁ i ^ 2 + q₂ i ^ 2) ^ 2 := by rfl
 
 /-- Conserved space-discretized nonlinear energy of the coupled Klein–Gordon–Zakharov FOM. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzFOMEnergy (D : Matrix ι ι ℝ) (q₁ q₂ p₁ p₂ φ_pot φ_ion : ι → ℝ) : ℝ :=
   let y := kgzPackState q₁ q₂ p₁ p₂ φ_pot φ_ion
   (1 / 2 : ℝ) * (y ⬝ᵥ (kgzBlockMatrix D *ᵥ y)) + φ_ion ⬝ᵥ (q₁ ^ 2 + q₂ ^ 2) +
@@ -244,6 +252,7 @@ theorem kgzFOMEnergy_def (D : Matrix ι ι ℝ) (q₁ q₂ p₁ p₂ φ_pot φ_i
       φ_ion ⬝ᵥ (q₁ ^ 2 + q₂ ^ 2) + ∑ i : ι, (1 / 2 : ℝ) * (q₁ i ^ 2 + q₂ i ^ 2) ^ 2 := by rfl
 
 /-- Conserved quadratic lifted energy of the seven-block lifted KGZ FOM. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzLiftedFOMEnergy (D : Matrix ι ι ℝ) (q₁ q₂ p₁ p₂ φ_pot φ_ion w : ι → ℝ) : ℝ :=
   let y := kgzPackState q₁ q₂ p₁ p₂ φ_pot φ_ion
   (1 / 2 : ℝ) * (y ⬝ᵥ (kgzBlockMatrix D *ᵥ y)) + φ_ion ⬝ᵥ w + (1 / 2 : ℝ) * (w ⬝ᵥ w)
@@ -254,6 +263,7 @@ theorem kgzLiftedFOMEnergy_def (D : Matrix ι ι ℝ) (q₁ q₂ p₁ p₂ φ_po
       φ_ion ⬝ᵥ w + (1 / 2 : ℝ) * (w ⬝ᵥ w) := by rfl
 
 /-- Unweighted quadratic lifted energy evaluated with `kgzPrintedBlockMatrix D`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzPrintedLiftedEnergy (D : Matrix ι ι ℝ)
     (q₁ q₂ p₁ p₂ φ_pot φ_ion w : ι → ℝ) : ℝ :=
   let y := kgzPackState q₁ q₂ p₁ p₂ φ_pot φ_ion
@@ -384,15 +394,20 @@ end FOMEnergies
 /-! ### Closed-Form 2D Periodic Disproof of the Unweighted Block Matrix -/
 
 /-- Closed-form `q₁` component `√2 / cosh t` on `ZMod 2 × ZMod 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzSolitonQ1 (t : ℝ) (_ : ZMod 2 × ZMod 2) : ℝ := Real.sqrt 2 / Real.cosh t
 /-- Closed-form `p₁` component `-√2 sinh t / cosh² t` on `ZMod 2 × ZMod 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzSolitonP1 (t : ℝ) (_ : ZMod 2 × ZMod 2) : ℝ :=
   -Real.sqrt 2 * Real.sinh t / Real.cosh t ^ 2
 /-- Closed-form ion potential `-2 t + 2 tanh t` on `ZMod 2 × ZMod 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzSolitonPhiPot (t : ℝ) (_ : ZMod 2 × ZMod 2) : ℝ := -2 * t + 2 * Real.tanh t
 /-- Closed-form ion density `-2` on `ZMod 2 × ZMod 2`. -/
+@[nolint defsWithUnderscore]
 def kgzSolitonPhiIon (_ : ℝ) (_ : ZMod 2 × ZMod 2) : ℝ := -2
 /-- Closed-form lifted intensity `2 / cosh² t` on `ZMod 2 × ZMod 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kgzSolitonW (t : ℝ) (_ : ZMod 2 × ZMod 2) : ℝ := 2 / Real.cosh t ^ 2
 @[simp] theorem kgzSolitonQ1_apply (t : ℝ) (p : ZMod 2 × ZMod 2) :
     kgzSolitonQ1 t p = Real.sqrt 2 / Real.cosh t := by rfl

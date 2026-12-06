@@ -24,37 +24,34 @@ import Mathlib.Tactic.Ring
 /-!
 # Half-Space Love Wave Setup and Stress/PDE Reduction
 
-Formalization of Section 3 (`\label{setLove}`, `\eqref{03}`–`\eqref{x17}`) of
-`arXiv:2505.11103v1`, proved under standard Lean axioms.
+Formalization of Section 3 (Eqs. (3.1)–(3.9)) of `arXiv:2505.11103v2`, proved under standard
+Lean axioms.
 
 ## Main declarations
 
-- **Half-space geometry, traction-free BC & depth decay (`\label{setLove}`, `\eqref{03}`,
-  `\eqref{04}`)**:
+- **Half-space geometry, traction-free BC & depth decay (Section 3, Eqs. (3.1), (3.2))**:
   `loveHalfSpace`, `loveBoundary`, `loveOutwardNormal`, `SatisfiesTractionFreeBC`,
   `SatisfiesLoveAsymptoticDecay`.
-- **Love antiplane ansatz & reduced `3 × 3` stress/couple-stress tensors (`\eqref{stress_tens}`,
-  `\eqref{couple_stress_tens}`)**:
+- **Love antiplane ansatz & reduced `3 × 3` stress/couple-stress tensors (Eqs. (3.4), (3.5))**:
   `loveDisplacementField`, `loveMicrorotationField`, `loveForceStress`, `loveCoupleStress`,
   `loveForceStress_eq_forceStress_transpose`, `loveCoupleStress_eq_coupleStress_transpose`,
   `loveForceStress_transpose_eq_forceStress_cosseratStrain`,
   `loveCoupleStress_transpose_eq_neg_coupleStress_cosseratCurvature`.
-- **Reduced equations of motion, boundary conditions & 3D Cosserat equivalence (`\eqref{49}`,
-  `\eqref{50}`, `\eqref{x6}`, `\eqref{x17}`)**:
+- **Reduced equations of motion, boundary conditions & 3D Cosserat equivalence (Eqs. (3.6)–(3.9))**:
   `SatisfiesLoveStressBalance`, `satisfiesTractionFreeBC_love_iff_satisfiesLoveBC`,
   `satisfiesLovePDE_iff_satisfiesCosseratPDE`, `satisfiesLoveStressBalance_iff_satisfiesLovePDE`.
 
 ## Formalization Notes
 
-- **Section 3 gradient transpose convention (`arXiv:2505.11103v1`, `\eqref{stress_tens}`)**:
+- **Section 3 gradient transpose convention (`arXiv:2505.11103v2`, Eq. (3.4))**:
   Section 3 displays `Du` as the transpose `(∂u_j/∂x_i)` of the row-gradient Jacobian
-  `(∂u_i/∂x_l)` used in Section 2.1 (`\eqref{PDE}`), reversing the relative sign of `Anti(ϑ)` and
-  transposing the stress and couple-stress matrices (`σᵀ n = 0`, `mᵀ n = 0`). Accordingly,
-  `(loveForceStress M u₃ ϑ₁ ϑ₂ x t)ᵀ` equals `forceStress M (cosseratStrain u (-ϑ) x)`,
-  `(loveCoupleStress M ϑ₁ ϑ₂ x t)ᵀ` equals `-coupleStress M (cosseratCurvature (-ϑ) x)`, and
-  `(u₃, ϑ₁, ϑ₂)` satisfies the reduced Love PDE (`\eqref{x6}`) if and only if `(u₃, -ϑ₁, -ϑ₂)`
-  satisfies the 3D Cosserat PDE (`\eqref{PDE}`) on `x₂ ≥ 0`
-  (`satisfiesLovePDE_iff_satisfiesCosseratPDE`).
+  `(∂u_i/∂x_l)` used in Section 2.1 (Eq. (2.6)) and Appendix A, reversing the relative sign of
+  `Anti(ϑ)` and transposing the stress and couple-stress matrices (`σᵀ n = 0`, `mᵀ n = 0`).
+  Accordingly, `(loveForceStress M u₃ ϑ₁ ϑ₂ x t)ᵀ` equals
+  `forceStress M (cosseratStrain u (-ϑ) x)`, `(loveCoupleStress M ϑ₁ ϑ₂ x t)ᵀ` equals
+  `-coupleStress M (cosseratCurvature (-ϑ) x)`, and `(u₃, ϑ₁, ϑ₂)` satisfies the reduced Love
+  PDE (Eq. (3.8)) if and only if `(u₃, -ϑ₁, -ϑ₂)` satisfies the 3D Cosserat PDE (Eq. (2.6)) on
+  `x₂ ≥ 0` (`satisfiesLovePDE_iff_satisfiesCosseratPDE`).
 -/
 
 public section
@@ -62,30 +59,35 @@ public section
 namespace Papers.arxiv_2505_11103
 
 open Matrix Filter
+open TauCeti (crossProductMatrix_apply)
 
 /-! ### Section 3: Half-Space Geometry, Boundary & Asymptotic Decay -/
 
 /-- Elastic half-space `Σ = {(x₁, x₂, x₃) ∈ ℝ³ | x₂ ≥ 0}`. -/
+@[nolint defsWithUnderscore]
 def loveHalfSpace : Set (Fin 3 → ℝ) := {x | 0 ≤ x 1}
 theorem loveHalfSpace_def : loveHalfSpace = {x : Fin 3 → ℝ | 0 ≤ x 1} := by rfl
 @[simp, grind =] theorem mem_loveHalfSpace_iff (x : Fin 3 → ℝ) :
     x ∈ loveHalfSpace ↔ 0 ≤ x 1 := by rfl
 
 /-- Free surface `∂Σ = {(x₁, 0, x₃) ∈ ℝ³}` at depth `x₂ = 0`. -/
+@[nolint defsWithUnderscore]
 def loveBoundary : Set (Fin 3 → ℝ) := {x | x 1 = 0}
 theorem loveBoundary_def : loveBoundary = {x : Fin 3 → ℝ | x 1 = 0} := by rfl
 @[simp, grind =] theorem mem_loveBoundary_iff (x : Fin 3 → ℝ) :
     x ∈ loveBoundary ↔ x 1 = 0 := by rfl
 
 /-- Outward unit normal `n = (0, -1, 0)ᵀ` to the half-space `x₂ ≥ 0`. -/
+@[nolint defsWithUnderscore]
 def loveOutwardNormal : Fin 3 → ℝ := ![0, -1, 0]
 theorem loveOutwardNormal_def : loveOutwardNormal = ![0, -1, 0] := by rfl
 @[simp, grind =] theorem loveOutwardNormal_apply_zero : loveOutwardNormal 0 = 0 := by rfl
 @[simp, grind =] theorem loveOutwardNormal_apply_one : loveOutwardNormal 1 = -1 := by rfl
 @[simp, grind =] theorem loveOutwardNormal_apply_two : loveOutwardNormal 2 = 0 := by rfl
 
-/-- Traction-free surface boundary condition `\eqref{03}` / `\eqref{50}`: `σᵀ n = 0` and
+/-- Traction-free surface boundary condition (Eqs. (3.1), (3.7)): `σᵀ n = 0` and
 `mᵀ n = 0` on `x₂ = 0`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesTractionFreeBC
     (σ m : (Fin 3 → ℝ) → ℝ → Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   ∀ x ∈ loveBoundary, ∀ t : ℝ,
@@ -100,7 +102,8 @@ theorem satisfiesTractionFreeBC_def (σ m : (Fin 3 → ℝ) → ℝ → Matrix (
     SatisfiesTractionFreeBC σ m ↔ ∀ x ∈ loveBoundary, ∀ t : ℝ,
       (σ x t)ᵀ *ᵥ loveOutwardNormal = 0 ∧ (m x t)ᵀ *ᵥ loveOutwardNormal = 0 := by rfl
 
-/-- Asymptotic depth decay condition `\eqref{04}` as `x₂ → +∞` for all `x₁ ∈ ℝ` and `t ≥ 0`. -/
+/-- Asymptotic depth decay condition (Eq. (3.2)) as `x₂ → +∞` for all `x₁ ∈ ℝ` and `t ≥ 0`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesLoveAsymptoticDecay (M : CosseratMaterial) (u₃ ϑ₁ ϑ₂ : ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∀ x₁ t : ℝ, 0 ≤ t →
     Tendsto (fun x₂ : ℝ ↦ u₃ x₁ x₂ t) atTop (nhds 0) ∧
@@ -140,9 +143,10 @@ theorem satisfiesLoveAsymptoticDecay_def (M : CosseratMaterial) (u₃ ϑ₁ ϑ�
         (M.α₃ * deriv (fun s ↦ ϑ₁ s x₂ t) x₁ + M.α₃ * deriv (fun s ↦ ϑ₂ x₁ s t) x₂))
         atTop (nhds 0) := by rfl
 
-/-! ### Section 3 (`\eqref{stress_tens}`, `\eqref{couple_stress_tens}`): Love Ansatz & Stresses -/
+/-! ### Section 3 (Eqs. (3.4), (3.5)): Love Ansatz & Stresses -/
 
 /-- Antiplane 3D displacement field `u(x, t) = (0, 0, u₃(x₁, x₂, t))ᵀ` for Love waves. -/
+@[nolint defsWithUnderscore]
 def loveDisplacementField (u₃ : ℝ → ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℝ :=
   ![0, 0, u₃ (x 0) (x 1) t]
 theorem loveDisplacementField_def (u₃ : ℝ → ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) (t : ℝ) :
@@ -155,6 +159,7 @@ theorem loveDisplacementField_def (u₃ : ℝ → ℝ → ℝ → ℝ) (x : Fin 
     (x : Fin 3 → ℝ) (t : ℝ) : loveDisplacementField u₃ x t 2 = u₃ (x 0) (x 1) t := by rfl
 
 /-- In-plane 3D microrotation field `ϑ(x, t) = (ϑ₁(x₁, x₂, t), ϑ₂(x₁, x₂, t), 0)ᵀ`. -/
+@[nolint defsWithUnderscore]
 def loveMicrorotationField (ϑ₁ ϑ₂ : ℝ → ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) (t : ℝ) : Fin 3 → ℝ :=
   ![ϑ₁ (x 0) (x 1) t, ϑ₂ (x 0) (x 1) t, 0]
 theorem loveMicrorotationField_def (ϑ₁ ϑ₂ : ℝ → ℝ → ℝ → ℝ) (x : Fin 3 → ℝ) (t : ℝ) :
@@ -166,7 +171,8 @@ theorem loveMicrorotationField_def (ϑ₁ ϑ₂ : ℝ → ℝ → ℝ → ℝ) (
 @[simp, grind =] theorem loveMicrorotationField_apply_two (ϑ₁ ϑ₂ : ℝ → ℝ → ℝ → ℝ)
     (x : Fin 3 → ℝ) (t : ℝ) : loveMicrorotationField ϑ₁ ϑ₂ x t 2 = 0 := by rfl
 
-/-- Explicit `3 × 3` Love-wave force-stress tensor `\eqref{stress_tens}`. -/
+/-- Explicit `3 × 3` Love-wave force-stress tensor (Eq. (3.4)). -/
+@[nolint defsWithUnderscore]
 noncomputable def loveForceStress (M : CosseratMaterial) (u₃ ϑ₁ ϑ₂ : ℝ → ℝ → ℝ → ℝ)
     (x : Fin 3 → ℝ) (t : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of
@@ -188,7 +194,8 @@ theorem loveForceStress_def (M : CosseratMaterial) (u₃ ϑ₁ ϑ₂ : ℝ → �
           (M.μ_e - M.μ_c) * deriv (fun s ↦ u₃ (x 0) s t) (x 1) - 2 * M.μ_c * ϑ₁ (x 0) (x 1) t,
           0]] := by rfl
 
-/-- Explicit `3 × 3` Love-wave couple-stress tensor `\eqref{couple_stress_tens}`. -/
+/-- Explicit `3 × 3` Love-wave couple-stress tensor (Eq. (3.5)). -/
+@[nolint defsWithUnderscore]
 noncomputable def loveCoupleStress (M : CosseratMaterial) (ϑ₁ ϑ₂ : ℝ → ℝ → ℝ → ℝ)
     (x : Fin 3 → ℝ) (t : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of
@@ -226,7 +233,7 @@ theorem loveForceStress_eq_forceStress_transpose (M : CosseratMaterial)
         TauCeti.crossProductMatrix ℝ (loveMicrorotationField ϑ₁ ϑ₂ x t)) := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [loveForceStress_def, forceStress_apply, spatialGrad_apply,
-      TauCeti.crossProductMatrix_apply, Matrix.trace, Fin.sum_univ_three] <;> ring
+      crossProductMatrix_apply, Matrix.trace, Fin.sum_univ_three] <;> ring
 
 /-- Under Section 3's transposed gradient convention `(Dϑ)ᵀ`, `loveCoupleStress` coincides
 entry-for-entry with `coupleStress M (spatialGrad ϑ)ᵀ`. -/
@@ -247,7 +254,7 @@ theorem loveForceStress_transpose_eq_forceStress_cosseratStrain (M : CosseratMat
         (fun y ↦ loveMicrorotationField (-ϑ₁) (-ϑ₂) y t) x) := by
   ext i j; fin_cases i <;> fin_cases j <;>
     simp [loveForceStress_def, forceStress_apply, cosseratStrain_def, spatialGrad_apply,
-      TauCeti.crossProductMatrix_apply, Matrix.trace, Fin.sum_univ_three] <;> ring
+      crossProductMatrix_apply, Matrix.trace, Fin.sum_univ_three] <;> ring
 
 /-- Exact transpose relation connecting `loveCoupleStress` to the negated Section 2.1
 couple-stress tensor on `loveMicrorotationField (-ϑ₁) (-ϑ₂)`. -/
@@ -259,13 +266,13 @@ theorem loveCoupleStress_transpose_eq_neg_coupleStress_cosseratCurvature (M : Co
     simp [loveCoupleStress_def, coupleStress_apply, cosseratCurvature_apply, spatialGrad_apply,
       Matrix.trace, Fin.sum_univ_three] <;> ring
 
-/-! ### Section 3 (`\eqref{49}`–`\eqref{x17}`): Reduced Balance, Boundary & 3D PDE Equivalence -/
+/-! ### Section 3 (Eqs. (3.6)–(3.9)): Reduced Balance, Boundary & 3D PDE Equivalence -/
 
 private lemma forall_fin3_iff {P : Fin 3 → Prop} : (∀ i : Fin 3, P i) ↔ P 0 ∧ P 1 ∧ P 2 :=
   ⟨fun h ↦ ⟨h 0, h 1, h 2⟩, fun ⟨h0, h1, h2⟩ i ↦ by fin_cases i <;> assumption⟩
 
-/-- Traction-free surface boundary condition `\eqref{03}` / `\eqref{50}` for `loveForceStress` and
-`loveCoupleStress` is equivalent to `SatisfiesLoveBC` `\eqref{x17}`. -/
+/-- Traction-free surface boundary condition (Eqs. (3.1), (3.7)) for `loveForceStress` and
+`loveCoupleStress` is equivalent to `SatisfiesLoveBC` (Eq. (3.9)). -/
 theorem satisfiesTractionFreeBC_love_iff_satisfiesLoveBC (M : CosseratMaterial)
     (u₃ ϑ₁ ϑ₂ : ℝ → ℝ → ℝ → ℝ) :
     SatisfiesTractionFreeBC (loveForceStress M u₃ ϑ₁ ϑ₂) (loveCoupleStress M ϑ₁ ϑ₂) ↔
@@ -320,8 +327,8 @@ private lemma partialDeriv_neg_fun (l : Fin 3) (g : (Fin 3 → ℝ) → ℝ) :
     partialDeriv l (fun y ↦ -g y) = fun y ↦ -partialDeriv l g y :=
   funext fun y ↦ by rw [partialDeriv_apply, partialDeriv_apply, deriv_neg_fun]
 
-/-- Exact equivalence between the reduced 2D Love-wave PDE `\eqref{x6}` and the full 3D
-Cosserat PDE `\eqref{PDE}` on `loveHalfSpace` for `(u₃, -ϑ₁, -ϑ₂)` when `ϑ₂` has continuous
+/-- Exact equivalence between the reduced 2D Love-wave PDE (Eq. (3.8)) and the full 3D
+Cosserat PDE (Eq. (2.6)) on `loveHalfSpace` for `(u₃, -ϑ₁, -ϑ₂)` when `ϑ₂` has continuous
 second spatial derivatives. -/
 theorem satisfiesLovePDE_iff_satisfiesCosseratPDE (M : CosseratMaterial)
     {u₃ ϑ₁ ϑ₂ : ℝ → ℝ → ℝ → ℝ}
@@ -407,8 +414,9 @@ theorem satisfiesLovePDE_iff_satisfiesCosseratPDE (M : CosseratMaterial)
   · intro h x₁ x₂ t hx; let x : Fin 3 → ℝ := ![x₁, x₂, 0]
     simpa [x] using (hpt x t hx).mp (h x hx t)
 
-/-- Reduced stress-balance equations of motion `\eqref{49}` on `loveHalfSpace` in terms of the
+/-- Reduced stress-balance equations of motion (Eq. (3.6)) on `loveHalfSpace` in terms of the
 `3 × 3` stress and couple-stress tensors `σ` and `m`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesLoveStressBalance (M : CosseratMaterial) (u₃ ϑ₁ ϑ₂ : ℝ → ℝ → ℝ → ℝ)
     (σ m : (Fin 3 → ℝ) → ℝ → Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   ∀ x ∈ loveHalfSpace, ∀ t : ℝ,
@@ -446,8 +454,8 @@ theorem satisfiesLoveStressBalance_def (M : CosseratMaterial) (u₃ ϑ₁ ϑ₂ 
           σ x t 0 2 - σ x t 2 0 := by rfl
 
 /-- Under spatial `C²` regularity of `(u₃, ϑ₁, ϑ₂)`, the reduced stress-balance system
-`\eqref{49}` for `(loveForceStress, loveCoupleStress)` is equivalent to `SatisfiesLovePDE`
-`\eqref{x6}`. -/
+(Eq. (3.6)) for `(loveForceStress, loveCoupleStress)` is equivalent to `SatisfiesLovePDE`
+(Eq. (3.8)). -/
 theorem satisfiesLoveStressBalance_iff_satisfiesLovePDE (M : CosseratMaterial)
     {u₃ ϑ₁ ϑ₂ : ℝ → ℝ → ℝ → ℝ}
     (hu₃ : ∀ x₁ x₂ t : ℝ, 0 ≤ x₂ →

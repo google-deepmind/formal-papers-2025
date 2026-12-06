@@ -1202,7 +1202,7 @@ theorem bidirectionalTerminalCost_def (p : BidirectionalProfile m) (lam : ℝ) :
 
 @[simp] theorem bidirectionalTerminalCost_toBidirectional (p : PureProfile m) (lam : ℝ) :
     bidirectionalTerminalCost p.toBidirectional lam = pureTerminalCost p lam := by
-  rw [bidirectionalTerminalCost_def, pureTerminalCost_def, PureProfile.toBidirectional_horizon,
+  rw [bidirectionalTerminalCost_def, pureTerminalCost_def, p.toBidirectional_horizon,
     bidirectionalProfileState_toBidirectional]
 
 private lemma pureProfile_le_zStart (p : PureProfile m) :

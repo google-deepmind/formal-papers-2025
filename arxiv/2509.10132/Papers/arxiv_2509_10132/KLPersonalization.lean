@@ -145,6 +145,7 @@ private lemma posDef_finset_sum_smul [Finite ι] {w : κ → ℝ} (hw : IsSimple
 
 /-- Per-coordinate standard deviation `√((∑ k, w k * (σ k i)⁻²)⁻¹)` of the reverse-KL barycenter
 of mean-field Gaussian distributions. -/
+@[nolint defsWithUnderscore]
 def rklBaryStd (w : κ → ℝ) (σ : κ → ι → ℝ) : ι → ℝ :=
   fun i ↦ Real.sqrt ((∑ k, w k * ((σ k i) ^ 2)⁻¹)⁻¹)
 
@@ -485,6 +486,7 @@ private lemma meanField_subset_prob :
 
 /-- Closed-form personalized multivariate Gaussian posterior interpolating between global
 posterior `(μ_g, S_g)` and local posterior `(μ_k, S_k)` at Lagrange multiplier `lam`. -/
+@[nolint defsWithUnderscore]
 def rklPersonalizeGaussian (lam : ℝ) (μ_g μ_k : EuclideanSpace ℝ ι) (S_g S_k : Matrix ι ι ℝ) :
     Measure (EuclideanSpace ℝ ι) :=
   rklBaryGaussian ![globalWeight lam, localWeight lam] ![μ_g, μ_k] ![S_g, S_k]

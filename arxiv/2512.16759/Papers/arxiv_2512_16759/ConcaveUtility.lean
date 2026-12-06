@@ -40,8 +40,9 @@ This module develops order-continuous extensions of concave utilities `f : (0, â
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2512.16759`):
-Section 2.1 (`main.tex:202-261`) and Appendix A (`main.tex:467-543`).
+From `main.tex` (`arXiv:2512.16759v2`):
+Section 2.1 (`main.tex:87`), Section 2.3 (`main.tex:131-175`), and
+Appendix C (`main.tex:444-531`).
 
 ## Formalization Notes
 

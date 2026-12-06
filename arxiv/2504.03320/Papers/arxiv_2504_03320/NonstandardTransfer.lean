@@ -18,10 +18,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Transfer of arithmetic, forcing, switching, and standard oracles to `MStar` and cut `I`
 
-This module wraps the `L_meta` operations on `MStar` and transfers every universal/bounded property
+This module wraps the `LMeta` operations on `MStar` and transfers every universal/bounded property
 from `ℕ_meta` to `MStar`:
 1. Arithmetic, order, smash, exponentiation, and nonstandard polylog-vs-exponential bounds on
-   `MStar`, plus the downward-closed cut `CutElem = { x : MStar // ∃ k ≥ 1, x < 2^(n_ns^k) }`.
+   `MStar`, plus the downward-closed cut `CutElem = { x : MStar // ∃ k ≥ 1, x < 2^(nNs^k) }`.
 2. Bounded-formula absoluteness `toMetaFormula` transferring `BASIC`, `compFormula` via
    `msOracle 0`, and all of `ForallSigmaTilde1b1True` via `msOracle (oracleIdxOf ψ)`.
 3. Transfer of partial matchings, PHP decision trees, `(G1)` pigeon matching, `(G2)` tree
@@ -35,165 +35,165 @@ namespace Papers.arxiv_2504_03320
 
 open FirstOrder FirstOrder.Language
 
-/-! ## Named `L_meta` operations on `MStar` -/
+/-! ## Named `LMeta` operations on `MStar` -/
 
 /-- Nonstandard constant `0` in `MStar`. -/
-@[expose] noncomputable def msZero : MStar := Structure.funMap (L := L_meta) MetaFunc.zero Fin.elim0
+@[expose] noncomputable def msZero : MStar := Structure.funMap (L := LMeta) MetaFunc.zero Fin.elim0
 /-- Nonstandard constant `1` in `MStar`. -/
-@[expose] noncomputable def msOne : MStar := Structure.funMap (L := L_meta) MetaFunc.one Fin.elim0
+@[expose] noncomputable def msOne : MStar := Structure.funMap (L := LMeta) MetaFunc.one Fin.elim0
 /-- Nonstandard halving `⌊x / 2⌋` in `MStar`. -/
 @[expose] noncomputable def msHalf (x : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.half ![x]
+  Structure.funMap (L := LMeta) MetaFunc.half ![x]
 /-- Nonstandard bit-length `|x|` in `MStar`. -/
 @[expose] noncomputable def msLen (x : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.len ![x]
+  Structure.funMap (L := LMeta) MetaFunc.len ![x]
 /-- Nonstandard power of two `2^x` in `MStar`. -/
 @[expose] noncomputable def msTwoPow (x : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.twoPow ![x]
+  Structure.funMap (L := LMeta) MetaFunc.twoPow ![x]
 /-- Code of the empty partial matching on `m` holes in `MStar`. -/
 @[expose] noncomputable def msMatchEmpty (m : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.matchEmpty ![m]
+  Structure.funMap (L := LMeta) MetaFunc.matchEmpty ![m]
 /-- Nonstandard addition in `MStar`. -/
 @[expose] noncomputable def msAdd (x y : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.add ![x, y]
+  Structure.funMap (L := LMeta) MetaFunc.add ![x, y]
 /-- Nonstandard multiplication in `MStar`. -/
 @[expose] noncomputable def msMul (x y : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.mul ![x, y]
+  Structure.funMap (L := LMeta) MetaFunc.mul ![x, y]
 /-- Nonstandard smash `x # y` in `MStar`. -/
 @[expose] noncomputable def msSmash (x y : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.smash ![x, y]
+  Structure.funMap (L := LMeta) MetaFunc.smash ![x, y]
 /-- Nonstandard exponentiation `x^y` in `MStar`. -/
 @[expose] noncomputable def msPow (x y : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.pow ![x, y]
+  Structure.funMap (L := LMeta) MetaFunc.pow ![x, y]
 /-- Nonstandard integer division in `MStar`. -/
 @[expose] noncomputable def msDiv (x y : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.div ![x, y]
+  Structure.funMap (L := LMeta) MetaFunc.div ![x, y]
 /-- Nonstandard truncated subtraction in `MStar`. -/
 @[expose] noncomputable def msSub (x y : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.sub ![x, y]
+  Structure.funMap (L := LMeta) MetaFunc.sub ![x, y]
 /-- Nonstandard Cantor pairing in `MStar`. -/
 @[expose] noncomputable def msPair (x y : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.pair ![x, y]
+  Structure.funMap (L := LMeta) MetaFunc.pair ![x, y]
 /-- Cardinality of a coded partial matching in `MStar`. -/
 @[expose] noncomputable def msMatchCard (m r : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.matchCard ![m, r]
+  Structure.funMap (L := LMeta) MetaFunc.matchCard ![m, r]
 /-- Depth of a coded PHP decision tree in `MStar`. -/
 @[expose] noncomputable def msTreeDepth (m t : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.treeDepth ![m, t]
+  Structure.funMap (L := LMeta) MetaFunc.treeDepth ![m, t]
 /-- Skolem matching extending `r` to match pigeon `p` in `MStar`. -/
 @[expose] noncomputable def msExtPigeonMatch (m r p : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.extPigeonMatch ![m, r, p]
+  Structure.funMap (L := LMeta) MetaFunc.extPigeonMatch ![m, r, p]
 /-- Skolem hole assigned to pigeon `p` in `MStar`. -/
 @[expose] noncomputable def msExtPigeonHole (m r p : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.extPigeonHole ![m, r, p]
+  Structure.funMap (L := LMeta) MetaFunc.extPigeonHole ![m, r, p]
 /-- Skolem matching extending `r` to a leaf of tree `t` in `MStar`. -/
 @[expose] noncomputable def msDecideTreeMatch (m t r : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.decideTreeMatch ![m, t, r]
+  Structure.funMap (L := LMeta) MetaFunc.decideTreeMatch ![m, t, r]
 /-- Leaf value (`0` or `1`) reached by `msDecideTreeMatch` in `MStar`. -/
 @[expose] noncomputable def msDecideTreeVal (m t r : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.decideTreeVal ![m, t, r]
+  Structure.funMap (L := LMeta) MetaFunc.decideTreeVal ![m, t, r]
 /-- Indexing into a coded tree family in `MStar`. -/
 @[expose] noncomputable def msFamGet (m z f i : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.famGet ![m, z, f, i]
+  Structure.funMap (L := LMeta) MetaFunc.famGet ![m, z, f, i]
 /-- Skolem matching produced by binary search forcing in `MStar`. -/
 @[expose] noncomputable def msBinSearchMatch (m z d f r : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.binSearchMatch ![m, z, d, f, r]
+  Structure.funMap (L := LMeta) MetaFunc.binSearchMatch ![m, z, d, f, r]
 /-- Skolem step witness produced by binary search forcing in `MStar`. -/
 @[expose] noncomputable def msBinSearchWit (m z d f r : MStar) : MStar :=
-  Structure.funMap (L := L_meta) MetaFunc.binSearchWit ![m, z, d, f, r]
+  Structure.funMap (L := LMeta) MetaFunc.binSearchWit ![m, z, d, f, r]
 
 /-- Skolem pigeon witness for `TreeRep` of `memR t` at a true leaf in `MStar`. -/
 @[expose] noncomputable def msMemRPigeon {ar : ℕ} (t : BATerm ar)
     (m d r T τ : MStar) (w : Fin ar → MStar) : MStar :=
-  Structure.funMap (L := L_meta) (MetaFunc.memRPigeon t)
+  Structure.funMap (L := LMeta) (MetaFunc.memRPigeon t)
     (Fin.cons m (Fin.cons d (Fin.cons r (Fin.cons T (Fin.cons τ w)))))
 /-- Skolem hole witness for `TreeRep` of `memR t` at a true leaf in `MStar`. -/
 @[expose] noncomputable def msMemRHole {ar : ℕ} (t : BATerm ar)
     (m d r T τ : MStar) (w : Fin ar → MStar) : MStar :=
-  Structure.funMap (L := L_meta) (MetaFunc.memRHole t)
+  Structure.funMap (L := LMeta) (MetaFunc.memRHole t)
     (Fin.cons m (Fin.cons d (Fin.cons r (Fin.cons T (Fin.cons τ w)))))
 /-- Skolem alternate hole witness for `TreeRep` of `memR t` at a false leaf in `MStar`. -/
 @[expose] noncomputable def msMemRAltHole {ar : ℕ} (t : BATerm ar)
     (m d r T τ p h : MStar) (w : Fin ar → MStar) : MStar :=
-  Structure.funMap (L := L_meta) (MetaFunc.memRAltHole t)
+  Structure.funMap (L := LMeta) (MetaFunc.memRAltHole t)
     (Fin.cons m (Fin.cons d (Fin.cons r (Fin.cons T (Fin.cons τ (Fin.cons p (Fin.cons h w)))))))
 /-- Skolem left sub-tree for `TreeRep` of `imp φ₁ φ₂` in `MStar`. -/
 @[expose] noncomputable def msImpLeft {ar : ℕ} (φ₁ φ₂ : RelFormula ar)
     (m d r T : MStar) (w : Fin ar → MStar) : MStar :=
-  Structure.funMap (L := L_meta) (MetaFunc.impLeft φ₁ φ₂)
+  Structure.funMap (L := LMeta) (MetaFunc.impLeft φ₁ φ₂)
     (Fin.cons m (Fin.cons d (Fin.cons r (Fin.cons T w))))
 /-- Skolem right sub-tree for `TreeRep` of `imp φ₁ φ₂` in `MStar`. -/
 @[expose] noncomputable def msImpRight {ar : ℕ} (φ₁ φ₂ : RelFormula ar)
     (m d r T : MStar) (w : Fin ar → MStar) : MStar :=
-  Structure.funMap (L := L_meta) (MetaFunc.impRight φ₁ φ₂)
+  Structure.funMap (L := LMeta) (MetaFunc.impRight φ₁ φ₂)
     (Fin.cons m (Fin.cons d (Fin.cons r (Fin.cons T w))))
 /-- Skolem instance tree for `TreeRep` of `bAllNum bnd ψ` in `MStar`. -/
 @[expose] noncomputable def msBAllSub {ar : ℕ} (bnd : BATerm ar) (ψ : RelFormula (ar + 1))
     (m d r T x : MStar) (w : Fin ar → MStar) : MStar :=
-  Structure.funMap (L := L_meta) (MetaFunc.bAllSub bnd ψ)
+  Structure.funMap (L := LMeta) (MetaFunc.bAllSub bnd ψ)
     (Fin.cons m (Fin.cons d (Fin.cons r (Fin.cons T (Fin.cons x w)))))
 /-- Skolem counterexample witness for `TreeRep` of `bAllNum bnd ψ` in `MStar`. -/
 @[expose] noncomputable def msBAllWit {ar : ℕ} (bnd : BATerm ar) (ψ : RelFormula (ar + 1))
     (m d r T τ : MStar) (w : Fin ar → MStar) : MStar :=
-  Structure.funMap (L := L_meta) (MetaFunc.bAllWit bnd ψ)
+  Structure.funMap (L := LMeta) (MetaFunc.bAllWit bnd ψ)
     (Fin.cons m (Fin.cons d (Fin.cons r (Fin.cons T (Fin.cons τ w)))))
 /-- Skolem switching-lemma extension matching in `MStar`. -/
 @[expose] noncomputable def msSwitchMatch {ar : ℕ} (φ : RelFormula ar) (k C₀ : ℕ)
     (n r₀ : MStar) : MStar :=
-  Structure.funMap (L := L_meta) (MetaFunc.switchMatch φ k C₀) ![n, r₀]
+  Structure.funMap (L := LMeta) (MetaFunc.switchMatch φ k C₀) ![n, r₀]
 /-- Skolem switching-lemma representing tree in `MStar`. -/
 @[expose] noncomputable def msSwitchTree {ar : ℕ} (φ : RelFormula ar) (k C₀ : ℕ)
     (n r₀ : MStar) (w : Fin ar → MStar) : MStar :=
-  Structure.funMap (L := L_meta) (MetaFunc.switchTree φ k C₀) (Fin.cons n (Fin.cons r₀ w))
+  Structure.funMap (L := LMeta) (MetaFunc.switchTree φ k C₀) (Fin.cons n (Fin.cons r₀ w))
 /-- Skolem switching-lemma tree family in `MStar`. -/
 @[expose] noncomputable def msSwitchFam {ar : ℕ} (φ : RelFormula (ar + 1)) (k C₀ : ℕ)
     (n r₀ z : MStar) (w : Fin ar → MStar) : MStar :=
-  Structure.funMap (L := L_meta) (MetaFunc.switchFam φ k C₀)
+  Structure.funMap (L := LMeta) (MetaFunc.switchFam φ k C₀)
     (Fin.cons n (Fin.cons r₀ (Fin.cons z w)))
 
 /-- Nonstandard `≤` relation in `MStar`. -/
 @[expose] def msLe (x y : MStar) : Prop :=
-  Structure.RelMap (L := L_meta) MetaRel.le ![x, y]
+  Structure.RelMap (L := LMeta) MetaRel.le ![x, y]
 /-- Nonstandard strict `<` relation in `MStar`. -/
 @[expose] def msLt (x y : MStar) : Prop :=
   msLe x y ∧ x ≠ y
 /-- Nonstandard oracle predicate `idx` in `MStar`. -/
 @[expose] def msOracle (idx : ℕ) (x : MStar) : Prop :=
-  Structure.RelMap (L := L_meta) (MetaRel.oracle idx) ![x]
+  Structure.RelMap (L := LMeta) (MetaRel.oracle idx) ![x]
 /-- Predicate asserting `r` codes a partial matching on `m` holes in `MStar`. -/
 @[expose] def msIsMatch (m r : MStar) : Prop :=
-  Structure.RelMap (L := L_meta) MetaRel.isMatch ![m, r]
+  Structure.RelMap (L := LMeta) MetaRel.isMatch ![m, r]
 /-- Predicate asserting `t` codes a PHP decision tree on `m` holes in `MStar`. -/
 @[expose] def msIsTree (m t : MStar) : Prop :=
-  Structure.RelMap (L := L_meta) MetaRel.isTree ![m, t]
+  Structure.RelMap (L := LMeta) MetaRel.isTree ![m, t]
 /-- Predicate asserting partial matching `r₁` extends `r₂` in `MStar`. -/
 @[expose] def msMatchExt (m r₁ r₂ : MStar) : Prop :=
-  Structure.RelMap (L := L_meta) MetaRel.matchExt ![m, r₁, r₂]
+  Structure.RelMap (L := LMeta) MetaRel.matchExt ![m, r₁, r₂]
 /-- Predicate asserting partial matching `r` maps pigeon `p` to hole `h` in `MStar`. -/
 @[expose] def msMatchEdge (m r p h : MStar) : Prop :=
-  Structure.RelMap (L := L_meta) MetaRel.matchEdge ![m, r, p, h]
+  Structure.RelMap (L := LMeta) MetaRel.matchEdge ![m, r, p, h]
 /-- Predicate asserting tree `t` reaches leaf `b` under matching `r` in `MStar`. -/
 @[expose] def msTreeReaches (m t r b : MStar) : Prop :=
-  Structure.RelMap (L := L_meta) MetaRel.treeReaches ![m, t, r, b]
+  Structure.RelMap (L := LMeta) MetaRel.treeReaches ![m, t, r, b]
 /-- Predicate asserting `f` codes a depth-`≤ d` family of `z + 1` trees in `MStar`. -/
 @[expose] def msIsFam (m z d f : MStar) : Prop :=
-  Structure.RelMap (L := L_meta) MetaRel.isFam ![m, z, d, f]
+  Structure.RelMap (L := LMeta) MetaRel.isFam ![m, z, d, f]
 /-- Predicate asserting tree `T` represents `φ` at parameters `w` over `r` in `MStar`. -/
 @[expose] def msTreeRep {ar : ℕ} (φ : RelFormula ar)
     (m d r T : MStar) (w : Fin ar → MStar) : Prop :=
-  Structure.RelMap (L := L_meta) (MetaRel.treeRep φ)
+  Structure.RelMap (L := LMeta) (MetaRel.treeRep φ)
     (Fin.cons m (Fin.cons d (Fin.cons r (Fin.cons T w))))
 
-/-- Characterization of `msTreeRep` via `L_meta` relation realization. -/
+/-- Characterization of `msTreeRep` via `LMeta` relation realization. -/
 theorem msTreeRep_iff {ar : ℕ} (φ : RelFormula ar)
     (m d r T : MStar) (w : Fin ar → MStar) :
     msTreeRep φ m d r T w ↔
-      Structure.RelMap (L := L_meta) (MetaRel.treeRep φ)
+      Structure.RelMap (L := LMeta) (MetaRel.treeRep φ)
         (Fin.cons m (Fin.cons d (Fin.cons r (Fin.cons T w)))) :=
   Iff.rfl
 
-/-- The nonstandard hole count `m_ns = 2 ^ n_ns - 1`. -/
-@[expose] noncomputable def m_ns : MStar := msSub (msTwoPow n_ns) msOne
+/-- The nonstandard hole count `mNs = 2 ^ nNs - 1`. -/
+@[expose] noncomputable def mNs : MStar := msSub (msTwoPow nNs) msOne
 
 /-- Dummy two-sorted structure on `MStar` carrying the arithmetic operations. -/
 @[expose] noncomputable def msArithStruct : TwoSortedStruct MStar Unit where
@@ -216,10 +216,10 @@ theorem msTreeRep_iff {ar : ℕ} (φ : RelFormula ar)
 
 /-! ## Compact term/formula builders for universal transfer -/
 
-/-- Closed `L_meta`-term with `k` bound variable slots. -/
-abbrev MTerm (k : ℕ) := L_meta.Term (Empty ⊕ Fin k)
-/-- Closed `L_meta`-bounded formula with `k` bound variable slots. -/
-abbrev MForm (k : ℕ) := L_meta.BoundedFormula Empty k
+/-- Closed `LMeta`-term with `k` bound variable slots. -/
+abbrev MTerm (k : ℕ) := LMeta.Term (Empty ⊕ Fin k)
+/-- Closed `LMeta`-bounded formula with `k` bound variable slots. -/
+abbrev MForm (k : ℕ) := LMeta.BoundedFormula Empty k
 
 /-- Variable term `i : Fin k` in `MTerm k`. -/
 @[expose] def mv {k : ℕ} (i : Fin k) : MTerm k := Term.var (Sum.inr i)
@@ -286,61 +286,61 @@ theorem vec5_eq {α : Type*} (f : Fin 5 → α) : f = ![f 0, f 1, f 2, f 3, f 4]
     (Fin.cases rfl (Fin.cases rfl fun j => Fin.elim0 j)))) i
 
 theorem realize_fun1_ms {k : ℕ} (f : MetaFunc 1) (t : MTerm k) (v : Fin k → MStar) :
-    (Term.func (L := L_meta) f ![t]).realize (Sum.elim Empty.elim v) =
-      Structure.funMap (L := L_meta) f ![(t.realize (Sum.elim Empty.elim v))] := by
+    (Term.func (L := LMeta) f ![t]).realize (Sum.elim Empty.elim v) =
+      Structure.funMap (L := LMeta) f ![(t.realize (Sum.elim Empty.elim v))] := by
   simp only [Term.realize]; congr 1; exact vec1_eq _
 
 theorem realize_fun2_ms {k : ℕ} (f : MetaFunc 2) (a b : MTerm k) (v : Fin k → MStar) :
-    (Term.func (L := L_meta) f ![a, b]).realize (Sum.elim Empty.elim v) =
-      Structure.funMap (L := L_meta) f
+    (Term.func (L := LMeta) f ![a, b]).realize (Sum.elim Empty.elim v) =
+      Structure.funMap (L := LMeta) f
         ![a.realize (Sum.elim Empty.elim v), b.realize (Sum.elim Empty.elim v)] := by
   simp only [Term.realize]; congr 1; exact vec2_eq _
 
 theorem realize_fun3_ms {k : ℕ} (f : MetaFunc 3) (a b c : MTerm k) (v : Fin k → MStar) :
-    (Term.func (L := L_meta) f ![a, b, c]).realize (Sum.elim Empty.elim v) =
-      Structure.funMap (L := L_meta) f
+    (Term.func (L := LMeta) f ![a, b, c]).realize (Sum.elim Empty.elim v) =
+      Structure.funMap (L := LMeta) f
         ![a.realize (Sum.elim Empty.elim v), b.realize (Sum.elim Empty.elim v),
           c.realize (Sum.elim Empty.elim v)] := by
   simp only [Term.realize]; congr 1; exact vec3_eq _
 
 theorem realize_fun4_ms {k : ℕ} (f : MetaFunc 4) (a b c d : MTerm k) (v : Fin k → MStar) :
-    (Term.func (L := L_meta) f ![a, b, c, d]).realize (Sum.elim Empty.elim v) =
-      Structure.funMap (L := L_meta) f
+    (Term.func (L := LMeta) f ![a, b, c, d]).realize (Sum.elim Empty.elim v) =
+      Structure.funMap (L := LMeta) f
         ![a.realize (Sum.elim Empty.elim v), b.realize (Sum.elim Empty.elim v),
           c.realize (Sum.elim Empty.elim v), d.realize (Sum.elim Empty.elim v)] := by
   simp only [Term.realize]; congr 1; exact vec4_eq _
 
 theorem realize_fun5_ms {k : ℕ} (f : MetaFunc 5) (a b c d e : MTerm k)
     (v : Fin k → MStar) :
-    (Term.func (L := L_meta) f ![a, b, c, d, e]).realize (Sum.elim Empty.elim v) =
-      Structure.funMap (L := L_meta) f
+    (Term.func (L := LMeta) f ![a, b, c, d, e]).realize (Sum.elim Empty.elim v) =
+      Structure.funMap (L := LMeta) f
         ![a.realize (Sum.elim Empty.elim v), b.realize (Sum.elim Empty.elim v),
           c.realize (Sum.elim Empty.elim v), d.realize (Sum.elim Empty.elim v),
           e.realize (Sum.elim Empty.elim v)] := by
   simp only [Term.realize]; congr 1; exact vec5_eq _
 
 theorem realize_rel2_ms {k : ℕ} (r : MetaRel 2) (a b : MTerm k) (v : Fin k → MStar) :
-    (BoundedFormula.rel (L := L_meta) r ![a, b]).Realize Empty.elim v ↔
-      Structure.RelMap (L := L_meta) r
+    (BoundedFormula.rel (L := LMeta) r ![a, b]).Realize Empty.elim v ↔
+      Structure.RelMap (L := LMeta) r
         ![a.realize (Sum.elim Empty.elim v), b.realize (Sum.elim Empty.elim v)] := by
   simp only [BoundedFormula.Realize]
-  exact iff_of_eq (congrArg (Structure.RelMap (L := L_meta) r) (vec2_eq _))
+  exact iff_of_eq (congrArg (Structure.RelMap (L := LMeta) r) (vec2_eq _))
 
 theorem realize_rel3_ms {k : ℕ} (r : MetaRel 3) (a b c : MTerm k) (v : Fin k → MStar) :
-    (BoundedFormula.rel (L := L_meta) r ![a, b, c]).Realize Empty.elim v ↔
-      Structure.RelMap (L := L_meta) r
+    (BoundedFormula.rel (L := LMeta) r ![a, b, c]).Realize Empty.elim v ↔
+      Structure.RelMap (L := LMeta) r
         ![a.realize (Sum.elim Empty.elim v), b.realize (Sum.elim Empty.elim v),
           c.realize (Sum.elim Empty.elim v)] := by
   simp only [BoundedFormula.Realize]
-  exact iff_of_eq (congrArg (Structure.RelMap (L := L_meta) r) (vec3_eq _))
+  exact iff_of_eq (congrArg (Structure.RelMap (L := LMeta) r) (vec3_eq _))
 
 theorem realize_rel4_ms {k : ℕ} (r : MetaRel 4) (a b c d : MTerm k) (v : Fin k → MStar) :
-    (BoundedFormula.rel (L := L_meta) r ![a, b, c, d]).Realize Empty.elim v ↔
-      Structure.RelMap (L := L_meta) r
+    (BoundedFormula.rel (L := LMeta) r ![a, b, c, d]).Realize Empty.elim v ↔
+      Structure.RelMap (L := LMeta) r
         ![a.realize (Sum.elim Empty.elim v), b.realize (Sum.elim Empty.elim v),
           c.realize (Sum.elim Empty.elim v), d.realize (Sum.elim Empty.elim v)] := by
   simp only [BoundedFormula.Realize]
-  exact iff_of_eq (congrArg (Structure.RelMap (L := L_meta) r) (vec4_eq _))
+  exact iff_of_eq (congrArg (Structure.RelMap (L := LMeta) r) (vec4_eq _))
 
 theorem realize_mv_ms {k : ℕ} (i : Fin k) (v : Fin k → MStar) :
     (mv i).realize (Sum.elim Empty.elim v) = v i := rfl
@@ -630,18 +630,18 @@ theorem ms_mul_le_mul {a b c d : MStar} (h1 : msLe a b) (h2 : msLe c d) :
   simp only [BoundedFormula.realize_imp, realize_mLe_ms, realize_mMul_ms, realize_mv_ms] at ht
   exact ht h1 h2
 
-theorem ms_m_ns_add_one : msAdd m_ns msOne = msTwoPow n_ns := by
+theorem ms_m_ns_add_one : msAdd mNs msOne = msTwoPow nNs := by
   have ht := transfer_univ (k := 1)
     (mAdd (mSub (mTwoPow (mv 0)) m1) m1 =' mTwoPow (mv 0))
     (fun v => by
       simp only [BoundedFormula.realize_bdEqual, realize_mAdd_nat, realize_mSub_nat,
         realize_mTwoPow_nat, realize_m1_nat, realize_mv_nat]
-      have := Nat.one_le_two_pow (n := v 0); omega) ![n_ns]
+      have := Nat.one_le_two_pow (n := v 0); omega) ![nNs]
   simp only [BoundedFormula.realize_bdEqual, realize_mAdd_ms, realize_mSub_ms,
     realize_mTwoPow_ms, realize_m1_ms, realize_mv_ms] at ht
   exact ht
 
-theorem ms_m_ns_ge_twoPow_half : msLe (msTwoPow (msDiv n_ns (msNat 2))) m_ns := by
+theorem ms_m_ns_ge_twoPow_half : msLe (msTwoPow (msDiv nNs (msNat 2))) mNs := by
   have ht := transfer_univ (k := 1)
     ((mLe (mnat 2) (mv 0)) ⟹ mLe (mTwoPow (mDiv (mv 0) (mnat 2))) (mSub (mTwoPow (mv 0)) m1))
     (fun v hv => by
@@ -649,13 +649,13 @@ theorem ms_m_ns_ge_twoPow_half : msLe (msTwoPow (msDiv n_ns (msNat 2))) m_ns := 
         realize_mSub_nat, realize_m1_nat, realize_mv_nat] at hv ⊢
       have hlt : v 0 / 2 < v 0 := by omega
       have h2 : 2 ^ (v 0 / 2) < 2 ^ v 0 := Nat.pow_lt_pow_right (by decide) hlt
-      omega) ![n_ns]
+      omega) ![nNs]
   simp only [BoundedFormula.realize_imp, realize_mLe_ms, realize_mTwoPow_ms, realize_mDiv_ms,
     realize_mSub_ms, realize_m1_ms, realize_mnat_ms, realize_mv_ms] at ht
   exact ht (msNat_lt_n_ns 2).1
 
 theorem ms_poly_lt_twoPow_div (a d C : ℕ) (hC : 1 ≤ C) :
-    msLt (msMul (msNat a) (msPow n_ns (msNat d))) (msTwoPow (msDiv n_ns (msNat C))) := by
+    msLt (msMul (msNat a) (msPow nNs (msNat d))) (msTwoPow (msDiv nNs (msNat C))) := by
   obtain ⟨N, hN⟩ := exists_poly_lt_pow2_div a d C hC
   have ht := transfer_univ (k := 1)
     ((mLe (mnat N) (mv 0)) ⟹
@@ -663,15 +663,15 @@ theorem ms_poly_lt_twoPow_div (a d C : ℕ) (hC : 1 ≤ C) :
     (fun v hv => by
       simp only [realize_mLe_nat, realize_mLt_nat, realize_mMul_nat, realize_mPow_nat,
         realize_mTwoPow_nat, realize_mDiv_nat, realize_mnat_nat, realize_mv_nat] at hv ⊢
-      exact hN (v 0) hv) ![n_ns]
+      exact hN (v 0) hv) ![nNs]
   simp only [BoundedFormula.realize_imp, realize_mLe_ms, realize_mLt_ms, realize_mMul_ms,
     realize_mPow_ms, realize_mTwoPow_ms, realize_mDiv_ms, realize_mnat_ms, realize_mv_ms] at ht
   exact ht (msNat_lt_n_ns N).1
 
 theorem ms_sub_poly_ge_twoPow_div (a d C : ℕ) (hC : 1 ≤ C) (x : MStar)
-    (hx : msLe (msTwoPow (msDiv n_ns (msNat C))) x) :
-    msLe (msTwoPow (msDiv n_ns (msNat (2 * C))))
-      (msSub x (msMul (msNat a) (msPow n_ns (msNat d)))) := by
+    (hx : msLe (msTwoPow (msDiv nNs (msNat C))) x) :
+    msLe (msTwoPow (msDiv nNs (msNat (2 * C))))
+      (msSub x (msMul (msNat a) (msPow nNs (msNat d)))) := by
   obtain ⟨N₁, hN₁⟩ := exists_poly_lt_pow2_div a d (2 * C) (by omega)
   let N := max N₁ (2 * C)
   have ht := transfer_univ (k := 2)
@@ -692,7 +692,7 @@ theorem ms_sub_poly_ge_twoPow_div (a d C : ℕ) (hC : 1 ≤ C) (x : MStar)
       have hpow : 2 * 2 ^ (v 0 / (2 * C)) ≤ 2 ^ (v 0 / C) := by
         rw [← pow_succ']
         exact Nat.pow_le_pow_right (by decide) hdiv
-      omega) ![n_ns, x]
+      omega) ![nNs, x]
   simp only [BoundedFormula.realize_imp, realize_mLe_ms, realize_mTwoPow_ms, realize_mDiv_ms,
     realize_mSub_ms, realize_mMul_ms, realize_mPow_ms, realize_mnat_ms, realize_mv_ms] at ht
   exact ht (msNat_lt_n_ns N).1 hx
@@ -709,35 +709,35 @@ theorem ms_len_le_of_lt_twoPow {x b : MStar} (h : msLt x (msTwoPow b)) : msLe (m
   exact ht h
 
 theorem ms_twoPow_pow_mono {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂) :
-    msLe (msTwoPow (msPow n_ns (msNat k₁))) (msTwoPow (msPow n_ns (msNat k₂))) := by
+    msLe (msTwoPow (msPow nNs (msNat k₁))) (msTwoPow (msPow nNs (msNat k₂))) := by
   have ht := transfer_univ (k := 1)
     ((mLe (mnat 1) (mv 0)) ⟹
       mLe (mTwoPow (mPow (mv 0) (mnat k₁))) (mTwoPow (mPow (mv 0) (mnat k₂))))
     (fun v hv => by
       simp only [realize_mLe_nat, realize_mTwoPow_nat, realize_mPow_nat, realize_mnat_nat,
         realize_mv_nat] at hv ⊢
-      exact Nat.pow_le_pow_right (by decide) (Nat.pow_le_pow_right hv hk)) ![n_ns]
+      exact Nat.pow_le_pow_right (by decide) (Nat.pow_le_pow_right hv hk)) ![nNs]
   simp only [BoundedFormula.realize_imp, realize_mLe_ms, realize_mTwoPow_ms, realize_mPow_ms,
     realize_mnat_ms, realize_mv_ms] at ht
   exact ht (msNat_lt_n_ns 1).1
 
 theorem ms_twoPow_n_ns_lt_pow2 :
-    msLt (msTwoPow n_ns) (msTwoPow (msPow n_ns (msNat 2))) := by
+    msLt (msTwoPow nNs) (msTwoPow (msPow nNs (msNat 2))) := by
   have ht := transfer_univ (k := 1)
     ((mLe (mnat 2) (mv 0)) ⟹ mLt (mTwoPow (mv 0)) (mTwoPow (mPow (mv 0) (mnat 2))))
     (fun v hv => by
       simp only [realize_mLe_nat, realize_mLt_nat, realize_mTwoPow_nat, realize_mPow_nat,
         realize_mnat_nat, realize_mv_nat] at hv ⊢
-      exact Nat.pow_lt_pow_right (by decide) (by nlinarith)) ![n_ns]
+      exact Nat.pow_lt_pow_right (by decide) (by nlinarith)) ![nNs]
   simp only [BoundedFormula.realize_imp, realize_mLe_ms, realize_mLt_ms, realize_mTwoPow_ms,
     realize_mPow_ms, realize_mnat_ms, realize_mv_ms] at ht
   exact ht (msNat_lt_n_ns 2).1
 
 theorem ms_y_lem_props (k : ℕ) :
-    let y := msTwoPow (msSub n_ns msOne)
-    msLt y (msTwoPow (msPow n_ns (msNat 1))) ∧
-    msLen y = n_ns ∧
-    (BATerm.pow2 k (BATerm.var 0)).eval msArithStruct ![y] = msTwoPow (msPow n_ns (msNat k)) := by
+    let y := msTwoPow (msSub nNs msOne)
+    msLt y (msTwoPow (msPow nNs (msNat 1))) ∧
+    msLen y = nNs ∧
+    (BATerm.pow2 k (BATerm.var 0)).eval msArithStruct ![y] = msTwoPow (msPow nNs (msNat k)) := by
   let tY : MTerm 1 := mTwoPow (mSub (mv 0) m1)
   have ht := transfer_univ (k := 1)
     ((mLe (mnat 1) (mv 0)) ⟹
@@ -755,15 +755,15 @@ theorem ms_y_lem_props (k : ℕ) :
       · exact Nat.pow_lt_pow_right (by decide) (by simp; omega)
       · rw [eval_pow2_std]
         change 2 ^ ((2 ^ (v 0 - 1)).size ^ k) = 2 ^ (v 0 ^ k)
-        rw [hsz]) ![n_ns]
+        rw [hsz]) ![nNs]
   simp only [BoundedFormula.realize_imp, BoundedFormula.realize_inf, BoundedFormula.realize_bdEqual,
     realize_mLe_ms, realize_mLt_ms, realize_batToMetaTerm_ms, tY, realize_mTwoPow_ms,
     realize_mSub_ms, realize_mPow_ms, realize_mLen_ms, realize_m1_ms, realize_mnat_ms,
     realize_mv_ms] at ht
   have h1 := ht (msNat_lt_n_ns 1).1
   have hvec : (fun i : Fin 1 =>
-      (![mTwoPow (mSub (mv 0) m1)] i).realize (Sum.elim Empty.elim ![n_ns])) =
-      ![msTwoPow (msSub n_ns msOne)] := by
+      (![mTwoPow (mSub (mv 0) m1)] i).realize (Sum.elim Empty.elim ![nNs])) =
+      ![msTwoPow (msSub nNs msOne)] := by
     ext i; refine Fin.cases ?_ (fun j => Fin.elim0 j) i
     simp only [Matrix.cons_val_zero, realize_mTwoPow_ms, realize_mSub_ms, realize_m1_ms,
       realize_mv_ms]
@@ -771,14 +771,14 @@ theorem ms_y_lem_props (k : ℕ) :
   exact ⟨h1.1.1, h1.1.2, h1.2⟩
 
 theorem ms_y_exp_props (c : ℕ) :
-    let y := msTwoPow n_ns
-    msLen y = msAdd n_ns msOne ∧
-    (BATerm.pow2 1 (BATerm.var 0)).eval msArithStruct ![y] = msTwoPow (msAdd n_ns msOne) ∧
-    msLt (msTwoPow n_ns) (msTwoPow (msAdd n_ns msOne)) ∧
+    let y := msTwoPow nNs
+    msLen y = msAdd nNs msOne ∧
+    (BATerm.pow2 1 (BATerm.var 0)).eval msArithStruct ![y] = msTwoPow (msAdd nNs msOne) ∧
+    msLt (msTwoPow nNs) (msTwoPow (msAdd nNs msOne)) ∧
     (BATerm.pow2 c (BATerm.var 0)).eval msArithStruct ![y] =
-      msTwoPow (msPow (msAdd n_ns msOne) (msNat c)) ∧
-    msLt (msTwoPow (msPow (msAdd n_ns msOne) (msNat c)))
-      (msTwoPow (msPow n_ns (msNat (c + 1)))) := by
+      msTwoPow (msPow (msAdd nNs msOne) (msNat c)) ∧
+    msLt (msTwoPow (msPow (msAdd nNs msOne) (msNat c)))
+      (msTwoPow (msPow nNs (msNat (c + 1)))) := by
   let tY : MTerm 1 := mTwoPow (mv 0)
   let N := 2 ^ (c + 1) + 2
   have ht := transfer_univ (k := 1)
@@ -813,14 +813,14 @@ theorem ms_y_exp_props (c : ℕ) :
       · rw [eval_pow2_std]; change 2 ^ ((2 ^ v 0).size ^ 1) = 2 ^ (v 0 + 1); rw [hsz, pow_one]
       · exact Nat.pow_lt_pow_right (by decide) (Nat.lt_succ_self _)
       · rw [eval_pow2_std]; change 2 ^ ((2 ^ v 0).size ^ c) = 2 ^ ((v 0 + 1) ^ c); rw [hsz]
-      · exact Nat.pow_lt_pow_right (by decide) hpow_lt) ![n_ns]
+      · exact Nat.pow_lt_pow_right (by decide) hpow_lt) ![nNs]
   simp only [BoundedFormula.realize_imp, BoundedFormula.realize_inf, BoundedFormula.realize_bdEqual,
     realize_mLe_ms, realize_mLt_ms, realize_batToMetaTerm_ms, tY, realize_mTwoPow_ms,
     realize_mAdd_ms, realize_mPow_ms, realize_mLen_ms, realize_m1_ms, realize_mnat_ms,
     realize_mv_ms] at ht
   have h1 := ht (msNat_lt_n_ns N).1
   have hvec : (fun i : Fin 1 =>
-      (![mTwoPow (mv 0)] i).realize (Sum.elim Empty.elim ![n_ns])) = ![msTwoPow n_ns] := by
+      (![mTwoPow (mv 0)] i).realize (Sum.elim Empty.elim ![nNs])) = ![msTwoPow nNs] := by
     ext i; refine Fin.cases ?_ (fun j => Fin.elim0 j) i
     simp only [Matrix.cons_val_zero, realize_mTwoPow_ms, realize_mv_ms]
   rw [hvec] at h1
@@ -831,15 +831,15 @@ theorem ms_y_exp_props (c : ℕ) :
 /-- The cut $I = \{ x \in M^* \mid \exists k \ge 1,\, x < 2^{n^k} \}$ forming the number sort of
 our forcing model. -/
 @[expose] def CutElem : Type :=
-  { x : MStar // ∃ k : ℕ, 1 ≤ k ∧ msLt x (msTwoPow (msPow n_ns (msNat k))) }
+  { x : MStar // ∃ k : ℕ, 1 ≤ k ∧ msLt x (msTwoPow (msPow nNs (msNat k))) }
 
 instance instCountableCutElem : Countable CutElem := Subtype.countable
 
 theorem bat_eval_ms_lt_pow2 {ar : ℕ} (t : BATerm ar) :
     ∃ c : ℕ, 1 ≤ c ∧
       ∀ (k : ℕ), 1 ≤ k → ∀ v : Fin ar → MStar,
-        (∀ i, msLt (v i) (msTwoPow (msPow n_ns (msNat k)))) →
-        msLt (t.eval msArithStruct v) (msTwoPow (msPow n_ns (msNat (c * k)))) := by
+        (∀ i, msLt (v i) (msTwoPow (msPow nNs (msNat k)))) →
+        msLt (t.eval msArithStruct v) (msTwoPow (msPow nNs (msNat (c * k)))) := by
   obtain ⟨c, hc, hbound⟩ := bat_eval_lt_pow2 t
   refine ⟨c, hc, fun k hk v hv => ?_⟩
   let vars : Fin ar → MTerm (ar + 1) := fun i => mv i.succ
@@ -848,7 +848,7 @@ theorem bat_eval_ms_lt_pow2 {ar : ℕ} (t : BATerm ar) :
       (mLe (mnat 2) (mv 0))
   let concl : MForm (ar + 1) :=
     mLt (batToMetaTerm vars t) (mTwoPow (mPow (mv 0) (mnat (c * k))))
-  have hprem_iff : ∀ {M : Type} [L_meta.Structure M] (w : Fin (ar + 1) → M),
+  have hprem_iff : ∀ {M : Type} [LMeta.Structure M] (w : Fin (ar + 1) → M),
       prem.Realize Empty.elim w ↔
         (∀ i : Fin ar, (mLt (mv i.succ) (mTwoPow (mPow (mv 0) (mnat k)))).Realize Empty.elim w) ∧
         (mLe (mnat 2) (mv 0)).Realize Empty.elim w := by
@@ -875,11 +875,11 @@ theorem bat_eval_ms_lt_pow2 {ar : ℕ} (t : BATerm ar) :
       simp only [realize_mLt_nat, realize_mTwoPow_nat, realize_mPow_nat, realize_mnat_nat,
         realize_mv_nat] at hi
       exact hi
-    exact hbound (w 0) k h2' hk (fun i => w i.succ) hall') (Fin.cons n_ns v)
+    exact hbound (w 0) k h2' hk (fun i => w i.succ) hall') (Fin.cons nNs v)
   rw [BoundedFormula.realize_imp, hprem_iff] at ht
   have hok : (∀ i : Fin ar, (mLt (mv i.succ) (mTwoPow (mPow (mv 0) (mnat k)))).Realize
-      Empty.elim (Fin.cons n_ns v)) ∧
-      (mLe (mnat 2) (mv 0)).Realize Empty.elim (Fin.cons n_ns v) := by
+      Empty.elim (Fin.cons nNs v)) ∧
+      (mLe (mnat 2) (mv 0)).Realize Empty.elim (Fin.cons nNs v) := by
     refine ⟨fun i => ?_, ?_⟩
     · simp only [realize_mLt_ms, realize_mTwoPow_ms, realize_mPow_ms, realize_mnat_ms,
         realize_mv_ms, Fin.cons_zero, Fin.cons_succ]
@@ -892,12 +892,12 @@ theorem bat_eval_ms_lt_pow2 {ar : ℕ} (t : BATerm ar) :
   exact hres
 
 theorem cut_downward {x : MStar} {y : CutElem} (h : msLe x y.1) :
-    ∃ k : ℕ, 1 ≤ k ∧ msLt x (msTwoPow (msPow n_ns (msNat k))) := by
+    ∃ k : ℕ, 1 ≤ k ∧ msLt x (msTwoPow (msPow nNs (msNat k))) := by
   rcases y.2 with ⟨k, hk, hy⟩
   exact ⟨k, hk, msLt_of_le_of_lt h hy⟩
 
 theorem cut_exists_common_bound {ar : ℕ} (v : Fin ar → CutElem) :
-    ∃ k : ℕ, 1 ≤ k ∧ ∀ i : Fin ar, msLt (v i).1 (msTwoPow (msPow n_ns (msNat k))) := by
+    ∃ k : ℕ, 1 ≤ k ∧ ∀ i : Fin ar, msLt (v i).1 (msTwoPow (msPow nNs (msNat k))) := by
   let ks : Fin ar → ℕ := fun i => (v i).2.choose
   let k := max 1 (Finset.univ.sup ks)
   refine ⟨k, le_max_left _ _, fun i => ?_⟩
@@ -907,7 +907,7 @@ theorem cut_exists_common_bound {ar : ℕ} (v : Fin ar → CutElem) :
 
 theorem cut_closed_bat {ar : ℕ} (t : BATerm ar) (v : Fin ar → CutElem) :
     ∃ k : ℕ, 1 ≤ k ∧ msLt (t.eval msArithStruct (fun i => (v i).1))
-      (msTwoPow (msPow n_ns (msNat k))) := by
+      (msTwoPow (msPow nNs (msNat k))) := by
   obtain ⟨k, hk, hv⟩ := cut_exists_common_bound v
   obtain ⟨c, hc, hbd⟩ := bat_eval_ms_lt_pow2 t
   exact ⟨c * k, Nat.mul_pos hc hk, hbd k hk (fun i => (v i).1) hv⟩
@@ -977,7 +977,7 @@ private theorem revVec_cons {α : Type*} {n : ℕ} (a : α) (v : Fin n → α) :
   · simp [revVec, Fin.snoc_last]
   · simp [revVec, Fin.snoc_castSucc, Fin.rev_castSucc]
 
-/-- Translate a bounded formula `φ : Formula n m` into an `L_meta.BoundedFormula Empty n`
+/-- Translate a bounded formula `φ : Formula n m` into an `LMeta.BoundedFormula Empty n`
 (using reversed variable order so `Formula.allNum` maps cleanly to `BoundedFormula.all`),
 substituting `setAtom j t` for `Formula.mem t j`. -/
 private def toMetaFormula {m : ℕ}
@@ -1212,7 +1212,7 @@ theorem cut_oracle0_comp {S : Type} (neS : Nonempty S) (memRel : CutElem → S �
     isSigma1b0_compFormula le_rfl ![e, t] (fun i => rfl)).mp hMs
   intro k hk j u v x hv hx
   simp only [setAtom, dite_eq_left_of_eq_true (eq_true hk), BoundedFormula.Realize]
-  have hrel : Structure.RelMap (L := L_meta) (MetaRel.oracle 0)
+  have hrel : Structure.RelMap (L := LMeta) (MetaRel.oracle 0)
       (fun i : Fin 1 =>
         (![mPair (mv ⟨0, by omega⟩) (mPair (mv ⟨1, by omega⟩) u)] i).realize
           (Sum.elim Empty.elim fun a => (v a).1)) ↔
@@ -1274,7 +1274,7 @@ theorem cut_oracle_forallSigmaTilde1b1 {S : Type} (neS : Nonempty S)
     (revVec fun i => (v i).1) V ?_ hσ le_rfl v (fun _ => rfl)).mp hMs
   intro k hk j u uvec x huvec hx
   simp only [setAtom, dite_eq_left_of_eq_true (eq_true hk), BoundedFormula.Realize]
-  have hrel : Structure.RelMap (L := L_meta) (MetaRel.oracle idx)
+  have hrel : Structure.RelMap (L := LMeta) (MetaRel.oracle idx)
       (fun i : Fin 1 =>
         (![mPair (mnat j.1)
           (mPair (metaPackTuple fun a : Fin r => mv (k := k) ⟨a.rev.1, by omega⟩) u)] i).realize

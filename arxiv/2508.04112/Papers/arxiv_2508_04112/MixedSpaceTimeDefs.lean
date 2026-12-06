@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,25 +28,26 @@ import Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 Develops the mixed space-time dispersive PDE definitions, hyperbolic relaxation system, global
 flux-Jacobian hyperbolicity, and perturbed state `mixedApproxState` for Giesselmann and Ranocha
-(`arXiv:2508.04112`):
+(`arXiv:2508.04112v2`):
 * `IsMixedLimitSolution`, `IsBBMSolution`, `isMixedLimitSolution_of_classical`,
   `isBBMSolution_iff_explicit`, `isBBMSolution_add_one_iff`: periodic `H^4` solutions of
   `∂_t u + f'(u) ∂_x u - ∂_x^2 ∂_t u = 0`, BBM specialization (`f = burgersFlux`), and `u ↦ u + 1`
-  drift shift (`\label{Sec:mst}`, `\eqref{eq:mixed_limit}`, `\eqref{eq:bbm}`).
+  drift shift (Section 2, Eq. (2.1), Eq. (2.2)).
 * `mixedWeights`, `mixedFlux`, `mixedSource`, `mixedEntropyFlux`, `IsMixedEntropySolution`,
   `hasDerivAt_mixedEnergy_of_classical`, `isMixedEntropySolution_of_classical`: three-component
-  hyperbolic relaxation (`\eqref{eq:mixed_hyperbolic}`), spatial energy conservation, and `C^1`
+  hyperbolic relaxation (Eq. (2.3)), spatial energy conservation, and `C^1`
   classical consistency.
 * `mixedFluxJacobian`, `mixedEigenval`, `mixedEigenvec`, `mixedFluxJacobian_mulVec_mixedEigenvec`,
   `linearIndependent_mixedEigenvec`, `det_mixedFluxJacobian_sub_smul`,
   `not_eigenvalue_printed_mixed_formula`: global hyperbolicity for all `a : ℝ` and `τ > 0`, and
-  counterexample to the line-314 printed eigenvalue formula.
+  counterexample to the line-318 printed eigenvalue formula.
 * `mixedApproxState`, `mixedResidual`, `isBoundedSmoothApproxTestField_mixedApproxState_zero`,
   `isSmoothApproxTestField_mixedApproxState_one`, `isSmoothApproxTestField_mixedApproxState_two`,
   `mixedApproxState_pde_relations`, `memLinfL2_mixedApproxState`,
   `not_remark_printed_zero_rhs_burgersFlux`: perturbed state `\bar q`
-  (`\eqref{eq:approximation_mixed_res}`) and line-450 typo counterexample
-  (`\label{rem:convergence_mixed}`).
+  (Eq. (2.6)) and quadratic Taylor remainder counterexample for the
+  `C |q_0 - q_0|^2` typo (Remark 3.4, line 1307; Remark 2.2
+  at line 454 prints `C |q_0 - \bar q_0|^2` in `arXiv:2508.04112v2`).
 -/
 
 public section
@@ -484,25 +485,23 @@ theorem det_mixedFluxJacobian_sub_smul (a μ : ℝ) {τ : ℝ} (hτ : 0 < τ) :
     simpa [mixedFluxJacobian] using this
   ring
 
-/-- Counterexample refuting `(1 / 2) * f'(q₀) + √(f'(q₀) + 4 τ⁻¹)` on `burgersFlux` at `τ = 1`: at
-`q₀ = 0` (`a = 0`) the formula evaluates to `2`, which is not an eigenvalue of
-`mixedFluxJacobian 0 1` (`det = -3 ≠ 0`), and at `q₀ = -5` (`a = -5`) the radicand is `-1 < 0`. -/
+/-- Counterexample refuting `(1 / 2) * f'(q₀) + √((f'(q₀)) ^ 2 + 4 τ⁻¹)` (line 318 of
+`arXiv:2508.04112v2`) on `burgersFlux` at `τ = 1` and `q₀ = 0` (`a = 0`): the formula evaluates to
+`2`, which is not an eigenvalue of `mixedFluxJacobian 0 1` (`det = -3 ≠ 0`). -/
 theorem not_eigenvalue_printed_mixed_formula :
-    deriv burgersFlux 0 = 0 ∧ (1 / 2 : ℝ) * 0 + Real.sqrt (0 + 4 * (1 : ℝ)⁻¹) = 2 ∧
+    deriv burgersFlux 0 = 0 ∧ (1 / 2 : ℝ) * 0 + Real.sqrt (0 ^ 2 + 4 * (1 : ℝ)⁻¹) = 2 ∧
     (mixedFluxJacobian 0 1 - (2 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)).det = -3 ∧
-    (∀ v : Fin 3 → ℝ, v ≠ 0 → (mixedFluxJacobian 0 1).mulVec v ≠ (2 : ℝ) • v) ∧
-    deriv burgersFlux (-5) = -5 ∧ (-5 : ℝ) + 4 * (1 : ℝ)⁻¹ = -1 ∧
-    (-5 : ℝ) + 4 * (1 : ℝ)⁻¹ < 0 := by
-  have hsqrt4 : Real.sqrt (0 + 4 * (1 : ℝ)⁻¹) = 2 := by
-    rw [show (0 : ℝ) + 4 * (1 : ℝ)⁻¹ = (2 : ℝ) ^ 2 by norm_num]; exact Real.sqrt_sq (by norm_num)
+    (∀ v : Fin 3 → ℝ, v ≠ 0 → (mixedFluxJacobian 0 1).mulVec v ≠ (2 : ℝ) • v) := by
+  have hsqrt4 : Real.sqrt ((0 : ℝ) ^ 2 + 4 * (1 : ℝ)⁻¹) = 2 := by
+    rw [show (0 : ℝ) ^ 2 + 4 * (1 : ℝ)⁻¹ = (2 : ℝ) ^ 2 by norm_num]
+    exact Real.sqrt_sq (by norm_num)
   have hdet : (mixedFluxJacobian 0 1 - (2 : ℝ) • (1 : Matrix (Fin 3) (Fin 3) ℝ)).det = -3 := by
     rw [det_mixedFluxJacobian_sub_smul 0 2 one_pos]
     simp only [mixedEigenval_one, mixedEigenval_two]
     rw [show Real.sqrt ((0 : ℝ) ^ 2 + 4 / 1) = 2 by
       rw [show (0 : ℝ) ^ 2 + 4 / 1 = (2 : ℝ) ^ 2 by norm_num]; exact Real.sqrt_sq (by norm_num)]
     norm_num
-  refine ⟨deriv_burgersFlux 0, by linarith, hdet, fun v hv heig ↦ hv ?_,
-    deriv_burgersFlux (-5), by norm_num, by norm_num⟩
+  refine ⟨deriv_burgersFlux 0, by linarith, hdet, fun v hv heig ↦ hv ?_⟩
   exact Matrix.eq_zero_of_mulVec_eq_zero (by linarith [hdet])
     (by rw [Matrix.sub_mulVec, heig, Matrix.smul_mulVec, Matrix.one_mulVec, sub_self])
 
@@ -629,8 +628,8 @@ theorem memLinfL2_mixedApproxState {L T : ℝ} [Fact (0 < L)] (hT : 0 < T)
       (hu.hasPeriodicWeakTimeDeriv_weakPartial (by omega)).neg
 
 /-- Counterexample on `burgersFlux` (`f(a) = a^2 / 2 ∈ C^2(ℝ)`) confirming that the typographical
-right-hand side `C |q₀ - q₀|^2 = 0` fails on `[-1, 1]`, whereas `C |q₀ - qBar₀|^2` holds with
-`C = 1 / 2`. -/
+right-hand side `C |q₀ - q₀|^2 = 0` (Remark 3.4, line 1307 of `arXiv:2508.04112v2`) fails on
+`[-1, 1]`, whereas `C |q₀ - qBar₀|^2` holds with `C = 1 / 2`. -/
 theorem not_remark_printed_zero_rhs_burgersFlux :
     (¬ ∃ C > 0, ∀ q₀ ∈ Icc (-1 : ℝ) 1, ∀ qBar₀ ∈ Icc (-1 : ℝ) 1,
       |burgersFlux q₀ - burgersFlux qBar₀ - deriv burgersFlux qBar₀ * (q₀ - qBar₀)| ≤

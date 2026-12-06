@@ -13,6 +13,13 @@
   $$s_k \le \left[ s_0 e^{\frac{2(1-m)}{m}} \right] k^{\frac{2(1-m)}{m}}$$
   for all $m \in (0, 1]$ and every $k \ge 1$.
 
+### 2. Sign condition $(1 + \beta)\gamma s_0 t_0 L \ge 1$ in the upper bound on $D$ (Remark 4)
+
+- **Source location**: `main.tex`, Remark 4 (lines 535–541).
+- **Note**: Remark 4 substitutes the smoothness bounds $\|\nabla f(x_0)\|^2 \le 2L(f(x_0) - f^*)$ and $\|\nabla f(x_0)\|^2 \le L^2 \|x_0 - x^*\|^2$ into the gradient-norm term $\frac{s_0 t_0 ((1+\beta)\gamma s_0 t_0 L - 1)}{2L} \|\nabla f(x_0)\|^2$ of $D$ (`main.tex:508`). This preserves the inequality when $(1+\beta)\gamma s_0 t_0 L - 1 \ge 0$, whereas Hypothesis 2.3 allows parameter choices with $(1+\beta)\gamma s_0 t_0 L < 1$ for which the second branch of Remark 4 can be strictly smaller than $D$.
+- **Compiling counterexample**: `Papers.arxiv_2512_20478.not_convexConstD_le_of_neg` in `Papers/arxiv_2512_20478/ConvexConvergence.lean` instantiates $f(x) = \frac{1}{2}\max(0, x - 1)^2$ on $\mathbb{R}$ ($L = 1$, $x^* = 0$) with $m = \frac{1}{2}$, $t_0 = 2$, $\omega = \delta = 0$, $\beta = 1$, $\gamma = \frac{1}{2}$, $s_0 = \frac{1}{4}$, and $x_0 = 1$, where all standing hypotheses hold, $(1+\beta)\gamma s_0 t_0 L - 1 = -\frac{1}{2} < 0$, and $D = 4 > \frac{7}{2}$.
+- **Formalized statement**: `Papers.arxiv_2512_20478.convexConstD_le_of_nonneg` in `Papers/arxiv_2512_20478/ConvexConvergence.lean` proves Remark 4 under the sharp sign condition $0 \le (1 + \beta) \gamma s_0 t_0 L - 1$.
+
 ## Source & Attribution
 
 - **Title**: *Adaptive Accelerated Gradient Method for Smooth Convex Optimization*
@@ -29,7 +36,7 @@ This formalization covers all definitions, propositions, lemmas, theorems, and c
 
 - **Adaptive step-size & inertial sequences** (Section 2): quadratic recurrence and two-sided linear growth bounds for $(t_k)_{k \ge 0}$, uniform positive lower bound $s_k \ge q / L$ for $(s_k)_{k \ge 0}$, and the polynomial upper bound $s_k \le [s_0 e^{2(1-m)/m}] k^{2(1-m)/m}$ for all $k \ge 1$ (with the $k = 0$ boundary behavior documented in `## Formalization Notes`).
 - **Lyapunov energy estimates** (Section 3): one-step energy difference bounds for convex and $\mu$-strongly convex $L$-smooth objectives on a real inner product space, establishing monotonicity and convergence of $(E_k(x^*))_{k \ge 0}$.
-- **Convex convergence & weak iterate convergence** (Section 4): $\mathcal{O}(1 / t_k^2) = \mathcal{O}(1 / k^2)$ function-value convergence rate, explicit specializations for $(\gamma, \beta, t_0) \in \{(1/2, 1, 2), (1, 1/3, 3)\}$, boundedness of $(x_k)$ and $(y_k)$, the weighted real sequence convergence lemma, and weak convergence of both $(x_k)$ and $(y_k)$ in `WeakSpace ℝ H` to a common global minimizer of $f$.
+- **Convex convergence & weak iterate convergence** (Section 4): $\mathcal{O}(1 / t_k^2) = \mathcal{O}(1 / k^2)$ function-value convergence rate, Remark 4 upper bound on $D$ (with the $(1+\beta)\gamma s_0 t_0 L \ge 1$ condition documented in `## Formalization Notes`), explicit specializations for $(\gamma, \beta, t_0) \in \{(1/2, 1, 2), (1, 1/3, 3)\}$, boundedness of $(x_k)$ and $(y_k)$, the weighted real sequence convergence lemma, and weak convergence of both $(x_k)$ and $(y_k)$ in `WeakSpace ℝ H` to a common global minimizer of $f$.
 - **Strongly convex linear convergence** (Section 5): quadratic energy upper bound, linear convergence rate $\mathcal{O}((L / t_k^2)(1 - \rho)^k)$ for $\mu$-strongly convex $L$-smooth objectives, summability $\sum_{k=0}^\infty k^2 \|\nabla f(x_k)\|^2 < \infty$ when $\omega = \delta = 1/2$, explicit specializations for $(\gamma, \beta, t_0) \in \{(1/2, 1, 2), (1, 1/3, 3)\}$, and a non-degenerate witness on `EuclideanSpace ℝ (Fin 2)`.
 
 ## Module Map
@@ -38,6 +45,5 @@ This formalization covers all definitions, propositions, lemmas, theorems, and c
 |:--- |:--- |:--- |
 | Section 2 (Adaptive accelerated gradient method) | `Papers/arxiv_2512_20478/Algorithm.lean` | `tSeq`, `coeffA`, `coeffB`, `coeffC`, `kappaQ`, `AdaAgmParamHypothesis`, `localSmoothEst`, `adaAgmState`, `adaAgmS_ge_div`, `adaAgmS_le_rpow`, `not_adaAgmS_le_rpow_at_zero` |
 | Section 3 (Energy estimations) | `Papers/arxiv_2512_20478/Energy.lean` | `phiSeq`, `energySeq`, `energySeq_sub_le`, `energySeq_sub_le_of_hypo`, `energySeq_antitone`, `tendsto_energySeq` |
-| Section 4 (Convergence analysis I: the convex case) | `Papers/arxiv_2512_20478/ConvexConvergence.lean` | `convexConstD`, `convex_func_value_rate`, `convex_func_value_rate_inv_sq`, `isMinOn_of_weakClusterPt`, `convex_rate_case_one`, `convex_rate_case_two`, `adaAgmX_and_Y_isBounded`, `tendsto_of_weighted_diff_tendsto`, `exists_isMinOn_tendsto_weakSpace` |
+| Section 4 (Convergence analysis I: the convex case) | `Papers/arxiv_2512_20478/ConvexConvergence.lean` | `convexConstD`, `convex_func_value_rate`, `convex_func_value_rate_inv_sq`, `convexConstD_le_of_nonneg`, `not_convexConstD_le_of_neg`, `isMinOn_of_weakClusterPt`, `convex_rate_case_one`, `convex_rate_case_two`, `adaAgmX_and_Y_isBounded`, `tendsto_of_weighted_diff_tendsto`, `exists_isMinOn_tendsto_weakSpace` |
 | Section 5 (Convergence analysis II: the strongly convex case) | `Papers/arxiv_2512_20478/StronglyConvexConvergence.lean` | `energySeq_sub_le_half`, `energySeq_le_of_strongConvexOn`, `linearRateRho`, `stronglyConvex_func_value_rate`, `summable_sq_mul_norm_grad_sq`, `stronglyConvex_rate_case_one`, `stronglyConvex_rate_case_two`, `exists_nontrivial_adaAgm_witness` |
-| Top-level re-export | `Papers/arxiv_2512_20478.lean` | Re-exports all modules above |

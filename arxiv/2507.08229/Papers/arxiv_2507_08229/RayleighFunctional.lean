@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emer Lopera, Nsoki Mavinga, Diana Sanchez,
    "Nonresonance for problems involving $(p,q)$-Laplacian equations with nonlinear
-   perturbations", arXiv:2507.08229, https://arxiv.org/abs/2507.08229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   perturbations", arXiv:2507.08229 (v1), https://arxiv.org/abs/2507.08229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,22 +18,24 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 /-!
 # Spectral Infima Identities and the Rayleigh Energy Functional $J_\lambda$ (`arxiv-2507.08229`)
 
-In Lean with standard Lean axioms, this module formalizes Lemma `\label{0<lambda_q}` and the
-Euler--Lagrange functional `J_\lambda` (`\label{def_J_lamb}`, `\label{deriv_J}`) from Section 3 of
-`arXiv:2507.08229`:
-* Lemma `\label{0<lambda_q}` (i)–(iii): `0 < \lambda_q \le \Lambda_q`,
+In Lean with standard Lean axioms, this module formalizes Lemma 9 (`Manuscript.tex:444`) and the
+Euler--Lagrange functional `J_\lambda` (Eq. (28) and its derivative display,
+`Manuscript.tex:484–488`) from Section 3 of `arXiv:2507.08229v1`:
+* Lemma 9 (i)–(iii) (`Manuscript.tex:444–450`): `0 < \lambda_q \le \Lambda_q`,
   `\tilde{\Lambda}_q = \Lambda_q` (both unconstrained and constrained to `\mathcal{C}`), and
   nonexistence of eigenvalues in `(-\infty, \Lambda_q]` over the unconstrained principal Rayleigh
   infimum `\Lambda_q`.
-* The Euler--Lagrange functional `J_\lambda(u)` (`\label{def_J_lamb}`), its Fréchet derivative,
-  `C^1` regularity, and equivalence of nontrivial critical points with eigenvalues of `(2)`.
+* The Euler--Lagrange functional `J_\lambda(u)` (Eq. (28), `Manuscript.tex:484`), its Fréchet
+  derivative, `C^1` regularity, and equivalence of nontrivial critical points with eigenvalues of
+  `(2)`.
 
 ## Main declarations
 
-* `lambda_q_le_Lambda_q`, `lambda_q_constr_le_Lambda_q_constr`: Lemma `\label{0<lambda_q}` (i).
+* `lambda_q_le_Lambda_q`, `lambda_q_constr_le_Lambda_q_constr`: Lemma 9 (i) (`Manuscript.tex:445`).
 * `tildeLambda_q_eq_Lambda_q`, `tildeLambda_q_constr_eq_Lambda_q_constr`:
-  Lemma `\label{0<lambda_q}` (ii).
-* `not_isEigenvalue_of_le_Lambda_q`: Lemma `\label{0<lambda_q}` (iii) (repaired over `\Lambda_q`).
+  Lemma 9 (ii) (`Manuscript.tex:447`).
+* `not_isEigenvalue_of_le_Lambda_q`: Lemma 9 (iii) (repaired over `\Lambda_q`,
+  `Manuscript.tex:449`).
 * `rayleighFunctional`, `rayleighFunctional_def`, `rayleighFunctional_zero`,
   `rayleighFunctionalFDeriv`, `rayleighFunctionalFDeriv_apply`,
   `hasFDerivAt_rayleighFunctional`, `contDiff_rayleighFunctional`,
@@ -41,18 +43,18 @@ Euler--Lagrange functional `J_\lambda` (`\label{def_J_lamb}`, `\label{deriv_J}`)
 
 ## Source correspondence
 
-Corresponds to `Manuscript.tex` (`arXiv:2507.08229`):
-* Lemma `\label{0<lambda_q}` (lines 444–481).
-* Functional `J_\lambda` `\label{def_J_lamb}` and derivative `\label{deriv_J}` (lines 483–494).
+Corresponds to `Manuscript.tex` (`arXiv:2507.08229v1`):
+* Lemma 9 (`Manuscript.tex:444–481`).
+* Functional `J_\lambda` Eq. (28) and derivative display (`Manuscript.tex:483–494`).
 
 ## Formalization notes
 
-In `Manuscript.tex` lines 160–171, `\Lambda_q` is defined as the infimum over the sign-change cone
-`\mathcal{C} \setminus \{0\}`. Lemma `\label{0<lambda_q}` (iii) fails for the constrained infimum
-`\Lambda_q^{\mathrm{constr}}` whenever a constant or positive eigenfunction exists with eigenvalue
-`\lambda \le \Lambda_q^{\mathrm{constr}}` (refuted on `unitBallR2` in `ErrataCounterexamples.lean`).
-Over the unconstrained principal Rayleigh infimum `\Lambda_q`, Lemma `\label{0<lambda_q}` (iii)
-holds unconditionally.
+In `Manuscript.tex:160–171`, `\Lambda_q` is defined as the infimum over the sign-change cone
+`\mathcal{C} \setminus \{0\}`. Lemma 9 (iii) (`Manuscript.tex:449`) fails for the constrained
+infimum `\Lambda_q^{\mathrm{constr}}` whenever a constant or positive eigenfunction exists with
+eigenvalue `\lambda \le \Lambda_q^{\mathrm{constr}}` (refuted on `unitBallR2` in
+`ErrataCounterexamples.lean`). Over the unconstrained principal Rayleigh infimum `\Lambda_q`,
+Lemma 9 (iii) holds unconditionally.
 -/
 
 public section
@@ -65,12 +67,12 @@ open scoped ContDiff Distributions ENNReal Gradient InnerProductSpace NNReal
 
 namespace Papers.arxiv_2507_08229
 
-/-! ### 1. Properties of $\lambda_q$, $\Lambda_q$, and $\tilde{\Lambda}_q$ (`\label{0<lambda_q}`) -/
+/-! ### 1. Properties of $\lambda_q$, $\Lambda_q$, and $\tilde{\Lambda}_q$ (Lemma 9) -/
 
 section SpectralInfimaIdentities
 
-/-- Lemma `\label{0<lambda_q}` (i) (unconstrained): `0 < \lambda_q \le \Lambda_q` when `N \ge 2`
-and `(C1)`, `(C2)` hold. -/
+/-- Lemma 9 (i) (`Manuscript.tex:445`, unconstrained): `0 < \lambda_q \le \Lambda_q` when
+`N \ge 2` and `(C1)`, `(C2)` hold. -/
 theorem lambda_q_le_Lambda_q {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -99,7 +101,7 @@ theorem lambda_q_le_Lambda_q {N : ℕ} (hN : 2 ≤ N)
     fun h0 ↦ hw0 (injective_toW1q hΩ p q (h0.trans (map_zero _).symm))
   exact ⟨toW1q hΩ p q w, hwq0, by rw [K_q_W_def]⟩
 
-/-- Lemma `\label{0<lambda_q}` (i) (constrained): `0 < \lambda_q^{\mathrm{constr}} \le
+/-- Lemma 9 (i) (`Manuscript.tex:445`, constrained): `0 < \lambda_q^{\mathrm{constr}} \le
 \Lambda_q^{\mathrm{constr}}` when `N \ge 2` and `(C1)`, `(C2)` hold. -/
 theorem lambda_q_constr_le_Lambda_q_constr {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
@@ -291,7 +293,7 @@ private lemma tilde_rayleigh_tendsto_of_ne {N : ℕ} {Ω : Opens (EuclideanSpace
     exact (ENNReal.tendsto_ofReal hlim_real).congr
       fun n ↦ (ofReal_tilde_rayleigh_eq hΩ hc1 hp_top hq_top hvK (by positivity)).symm
 
-/-- Lemma `\label{0<lambda_q}` (ii) (unconstrained): `\tilde{\Lambda}_q = \Lambda_q` whenever
+/-- Lemma 9 (ii) (`Manuscript.tex:447`, unconstrained): `\tilde{\Lambda}_q = \Lambda_q` whenever
 `(C1)`, `(C2)` hold and `p \neq q`. -/
 theorem tildeLambda_q_eq_Lambda_q {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
@@ -381,7 +383,7 @@ private lemma smul_mem_coneC_of_pos {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (F
               traceLq hΩ p q hq_top v x)) := by rw [ht_pow]
   rw [h1, h2, ← mul_add, hv, mul_zero]
 
-/-- Lemma `\label{0<lambda_q}` (ii) (constrained):
+/-- Lemma 9 (ii) (`Manuscript.tex:447`, constrained):
 `\tilde{\Lambda}_q^{\mathrm{constr}} = \Lambda_q^{\mathrm{constr}}` whenever `(C1)`, `(C2)`
 hold and `p \neq q`. -/
 theorem tildeLambda_q_constr_eq_Lambda_q_constr {N : ℕ}
@@ -425,8 +427,8 @@ theorem tildeLambda_q_constr_eq_Lambda_q_constr {N : ℕ}
       exact h2.trans h1
   rw [tildeLambda_q_constr_def, Lambda_q_constr_def, henn]
 
-/-- Lemma `\label{0<lambda_q}` (iii) (repaired over unconstrained `\Lambda_q`): problem `(2)` has
-no eigenvalues in `(-\infty, \Lambda_q]`. -/
+/-- Lemma 9 (iii) (`Manuscript.tex:449`, repaired over unconstrained `\Lambda_q`): problem `(2)`
+has no eigenvalues in `(-\infty, \Lambda_q]`. -/
 theorem not_isEigenvalue_of_le_Lambda_q {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -455,11 +457,13 @@ theorem not_isEigenvalue_of_le_Lambda_q {N : ℕ}
 
 end SpectralInfimaIdentities
 
-/-! ### 2. Rayleigh Energy Functional $J_\lambda$ (`\label{def_J_lamb}`, `\label{deriv_J}`) -/
+/-! ### 2. Rayleigh Energy Functional $J_\lambda$ (Eq. (28), `Manuscript.tex:484–488`) -/
 
 section RayleighFunctional
 
-/-- The Euler--Lagrange energy functional `J_\lambda : W \to \mathbb{R}` (`\label{def_J_lamb}`). -/
+/-- The Euler--Lagrange energy functional `J_\lambda : W \to \mathbb{R}`
+(Eq. (28), `Manuscript.tex:484`). -/
+@[nolint defsWithUnderscore]
 def rayleighFunctional {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -550,6 +554,7 @@ theorem kqW_eq_weightedLpPower {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N)
   field_simp [hq_pos.ne']
 
 /-- The Fréchet derivative of `rayleighFunctional` at `u : W`. -/
+@[nolint defsWithUnderscore]
 def rayleighFunctionalFDeriv {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     {c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ}
@@ -576,7 +581,7 @@ def rayleighFunctionalFDeriv {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
       ((weightedLpPowerFDeriv hq1 hq_top hρ.aestronglyMeasurable
         (memLp_top_ae_abs_le hρ) (traceLq hΩ p q hq_top u)).comp (traceLq hΩ p q hq_top)))
 
-/-- Evaluation of `rayleighFunctionalFDeriv` (`\label{deriv_J}`). -/
+/-- Evaluation of `rayleighFunctionalFDeriv` (derivative display, `Manuscript.tex:488`). -/
 theorem rayleighFunctionalFDeriv_apply {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     {c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ}
@@ -641,7 +646,7 @@ private lemma rayleighFunctional_eq_expanded {N : ℕ} {Ω : Opens (EuclideanSpa
     (1 / p.toReal) * E₁ + (1 / q.toReal) * E₂ - (lam / q.toReal) * (q.toReal * (A + B))
   field_simp [hq_pos.ne']
 
-/-- Fréchet differentiability of `rayleighFunctional` (`\label{deriv_J}`). -/
+/-- Fréchet differentiability of `rayleighFunctional` (derivative display, `Manuscript.tex:488`). -/
 theorem hasFDerivAt_rayleighFunctional {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     {c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ}
@@ -692,7 +697,7 @@ theorem hasFDerivAt_rayleighFunctional {N : ℕ} {Ω : Opens (EuclideanSpace ℝ
       lam * (B₁ + B₂) = A₁ + A₂ - lam * (B₁ + B₂)
   field_simp [hp_pos.ne', hq_pos.ne']
 
-/-- `C^1` regularity of `rayleighFunctional` (`\label{deriv_J}`). -/
+/-- `C^1` regularity of `rayleighFunctional` (derivative display, `Manuscript.tex:488`). -/
 theorem contDiff_rayleighFunctional {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     {c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ}

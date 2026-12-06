@@ -2,40 +2,31 @@
 
 Lean 4 formalization of the Positive semidefinite / Positive semidefinite Splitting (PPS)
 iteration method and its convergence, shift-selection, splitting, and block-preconditioner
-theory, formalized against `NMTA0134.tex` (`arXiv:2503.02361v2`).
-
-**Parameter ordering note:** In `arXiv:2503.02361v2` (`NMTA0134.tex`), the two PPS half-steps (2.2)
-solve with $\Sigma + \mathcal{P}_1$ first and $\Sigma + \mathcal{P}_2$ second. The Lean modules
-parameterize `ppsHalfStep`, `ppsStep`, `ppsIterMatrix`, `ppsM`, `ppsN`, `ppsPrecond`, and the
-Section 3 theorems using the $(\mathcal{P}_1, \mathcal{P}_2)$ ordering of `arXiv:2503.02361v1`,
-which corresponds to $(\mathcal{P}_2, \mathcal{P}_1)$ in `arXiv:2503.02361v2`. By
-`IsPPSplitting.symm`, `spectrum_ppsIterMatrix_swap`, and `spectralRadius_ppsIterMatrix_swap`, all
-convergence results are mathematically equivalent under $\mathcal{P}_1 \leftrightarrow \mathcal{P}_2$,
-and Corollary 3.3 is proved explicitly on both sides.
+theory, formalized directly against `NMTA0134.tex` (`arXiv:2503.02361v2`).
 
 ## Formalization Notes
 
 The notes below record three mathematical statement discrepancies identified while formalizing
 `NMTA0134.tex` (`arXiv:2503.02361v2`, CC0 1.0). Every item is backed by a compiling Lean
 counterexample on genuine matrices satisfying all assumptions of the source and a sharp amended
-theorem proved under standard Lean axioms. (For completeness across versions, `ConvergenceBounds.lean`,
+theorem proved under standard Lean axioms. (For completeness, `ConvergenceBounds.lean`,
 `Convergence.lean`, and `ExamplesAndErrata.lean` also retain `test1_*`/`erratum1_*` and
-`rem39_similarity_counterexample`/`erratum2_*` witnesses from `arXiv:2503.02361v1`, where Example
-`test1` was later removed in `v2` and Remark 3.2 in `v2` already states spectrum equality rather
-than similarity.)
+`rem39_similarity_counterexample`/`erratum2_*` witnesses from an earlier preprint draft, where
+Example `test1` was later omitted and Remark 3.2 in `NMTA0134.tex` already states spectrum equality
+rather than similarity.)
 
 ---
 
-### 1. Saddle-point splittings (3.10)–(3.11): invocation of Remark 3.2(iv)
+### 1. Saddle-point splittings (21)–(22): invocation of Remark 3.2(iv)
 
-- **Source location**: `NMTA0134.tex` (`arXiv:2503.02361v2`), Section 3, Equations (3.9)–(3.11)
+- **Source location**: `NMTA0134.tex` (`arXiv:2503.02361v2`), Section 3, Equations (20)–(22)
   and Remark 3.2(iv).
 - **Note**: For the PD saddle-point matrix $\mathcal{A} =
   \begin{bmatrix} A & B^* \\ -B & C \end{bmatrix}$ ($A$ and $C$ both PD), the discussion after
-  Equations (3.10)–(3.11) invokes condition `(iv)` of Remark 3.2
+  Equations (21)–(22) invokes condition `(iv)` of Remark 3.2
   ($\mathrm{null}(\mathcal{P}_1) \cup \mathrm{null}(\mathcal{P}_2 + \mathcal{P}_2^*) =
   \mathbb{C}^{n+m}$ or $\mathrm{null}(\mathcal{P}_2) \cup \mathrm{null}(\mathcal{P}_1 +
-  \mathcal{P}_1^*) = \mathbb{C}^{n+m}$) to conclude convergence for (3.10) and (3.11). When both
+  \mathcal{P}_1^*) = \mathbb{C}^{n+m}$) to conclude convergence for (21) and (22). When both
   block dimensions $n, m \ge 1$ are positive, $\mathrm{null}(\mathcal{P}_1) = \mathbb{C}^n \times
   \{0\}$ and $\mathrm{null}(\mathcal{P}_2 + \mathcal{P}_2^*) = \{0\} \times \mathbb{C}^m$ are
   proper subspaces whose union never equals $\mathbb{C}^{n+m}$ (e.g., vectors with nonzero entries
@@ -44,9 +35,10 @@ than similarity.)
   index types `ι₁`, `ι₂` and any PD `spMatrix A B C`) and `erratum3_saddlePoint_counterexample`
   (`ExamplesAndErrata.lean`, explicit `Fin 1 ⊕ Fin 1` witness with $A = B = C = 1$ and $v = [1, 1]$).
 - **Amended statements**: Unconditional convergence $\rho(\Gamma_{\mathrm{PPS}}) < 1$ holds for
-  both (3.10) and (3.11) via Theorem 3.3 part `(1)`, because
-  $\mathrm{null}(\mathcal{P}_1 + \mathcal{P}_1^*) = \mathrm{null}(\mathcal{P}_1)$ (in the
-  v1-ordered Lean parameterization): `saddlePoint_eqqA_convergent`, `saddlePoint_eqqB_convergent`
+  both (21) and (22) by swapping $(\mathcal{P}_1, \mathcal{P}_2)$ via Remark 3.2
+  (`spectralRadius_ppsIterMatrix_swap`) and applying Theorem 3.3 part `(1)` to the resulting
+  second factor, since $\mathrm{null}(\mathcal{P}_1 + \mathcal{P}_1^*) = \mathrm{null}(\mathcal{P}_1)$
+  for (21) and (22): `saddlePoint_eqqA_convergent`, `saddlePoint_eqqB_convergent`
   (`Convergence.lean`), and `erratum3_eqqA_repair` (`ExamplesAndErrata.lean`).
 
 ---
@@ -54,7 +46,7 @@ than similarity.)
 ### 2. Non-convergent positive semidefinite example: sign of $\Gamma_{\mathrm{PPS}}$
 
 - **Source location**: `NMTA0134.tex` (`arXiv:2503.02361v2`), Section 3 (immediately following
-  Equation (3.11)).
+  Equation (22)).
 - **Note**: For $\mathcal{A} = \left[\begin{smallmatrix} 0 & -1 \\ 1 & 0 \end{smallmatrix}\right]$
   with splitting $\mathcal{P}_1 = \mathcal{A}$, $\mathcal{P}_2 = 0$, and $\Sigma = \mathcal{I}$,
   the text states $\Gamma_{\mathrm{PPS}} = \mathcal{A}$. Since $\mathcal{A}^2 = -I$, direct
@@ -73,13 +65,13 @@ than similarity.)
 ### 3. Example 6.3: regularization parameter exponent in the saddle-point block system
 
 - **Source location**: `NMTA0134.tex` (`arXiv:2503.02361v2`), Section 6, Example 6.3, Equation
-  (6.5).
-- **Note**: The Tikhonov image-restoration objective (6.5) minimizes
+  (39).
+- **Note**: The Tikhonov image-restoration objective (39) minimizes
   $\|K X - F\|_F^2 + \mu \|G X\|_F^2$ ($\mu > 0$), whose first-order optimality (normal) equation
-  is $(K^* K + \mu G^* G) X = K^* F$. However, the displayed saddle-point matrix below (6.5)
+  is $(K^* K + \mu G^* G) X = K^* F$. However, the displayed saddle-point matrix below (39)
   prints $\mu^2 I_q \otimes (G^* G)$ in its $(2,2)$ block, which instead enforces
   $(K^* K + \mu^2 G^* G) X = K^* F$. When $\mu \neq 1$ and $G^* G \neq 0$, the saddle-point
-  system with $\mu^2$ selects a strictly suboptimal matrix for (6.5). (The prose after (6.5) also
+  system with $\mu^2$ selects a strictly suboptimal matrix for (39). (The prose after (39) also
   writes $D$ where $G$ is intended.)
 - **Lean counterexample**: `erratum5_test6_mu_sq_counterexample` (`ExamplesAndErrata.lean`),
   demonstrating for $K = G = I_2$, $F = [1; 1]$, and $\mu = 1/2$ that the $\mu^2$ saddle-point
@@ -88,7 +80,7 @@ than similarity.)
 - **Formalized statement**: `rest_saddlePoint_iff_normalEq` and
   `rest_saddlePoint_iff_isMinOn_restObjective` (`ExamplesAndErrata.lean`) prove the exact
   equivalence between the saddle-point system with $(2,2)$ block $\mu I_q \otimes (G^* G)$ and
-  global minimization of `restObjective K G F μ` (Equation (6.5)) for all $\mu > 0$.
+  global minimization of `restObjective K G F μ` (Equation (39)) for all $\mu > 0$.
 
 ## Source & Attribution
 
@@ -126,12 +118,11 @@ and 6.3 are all proved formally.
 
 | File | Source sections & items (`NMTA0134.tex`) | Core formal contents |
 |:--- |:--- |:--- |
-| [`Papers/arxiv_2503_02361.lean`](Papers/arxiv_2503_02361/) | Umbrella module | Re-exports all five modules below |
-| [`Method.lean`](Papers/arxiv_2503_02361/Method.lean) | Sec. 1–2 (Eqs. (2.1)–(2.8)), Sec. 3 (normalized similarity) | `IsPPSplitting`, `ppsHalfStep`, `ppsStep`, `ppsIterMatrix`, `tildeMat` (via `CFC.sqrt`), `ppsM`, `ppsN`, `ppsPrecond`, global convergence equivalence, and PHSS/EPSS/SS/HSS/PSS/NSS/GHSS specializations |
-| [`ConvergenceBounds.lean`](Papers/arxiv_2503_02361/ConvergenceBounds.lean) | Sec. 3 (Eq. (3.1), Remark 3.1, Theorem 3.1, Eqs. (3.2)–(3.6), Lemma 3.1) | `ppsCayleyNorm`, all 4 parts of Remark 3.1, `ppsM1`, `ppsM2`, eigenvalue/spectral-radius bounds on `Matrix.eigenvectors`, skew-Hermitian/normal specializations, and `v1` Example `test1` |
-| [`Convergence.lean`](Papers/arxiv_2503_02361/Convergence.lean) | Sec. 2 (i)–(vi), Sec. 3 (Theorem 3.2, `1 - min` formula, Corollaries 3.1–3.2, Theorem 3.3, Corollary 3.3, Remark 3.2, Comments (1)–(3), Eqs. (3.9)–(3.12)) | `ppsR1`, `ppsR2`, `sSup` and `1 - sInf` spectral-radius formulas, iff convergence criterion, `ppsK` and eigenvector commuting bounds, kernel-inclusion criteria, swap spectrum/similarity analysis, saddle-point splittings, non-convergent PSD witness, and damped PPS convergence |
-| [`ChoicesAndPreconditioners.lean`](Papers/arxiv_2503_02361/ChoicesAndPreconditioners.lean) | Sec. 4–5, Sec. 6 (Eq. (6.1), splittings (1)–(4), `SPPS1`/`SPPS2`, Algorithms 1–2) | Optimal shift $\Sigma = \mathcal{P}_1$, Eqs. (4.1)–(4.3) (`phiOptAlpha`, `optAlphaStar`), splitting choices (i)–(ii), triangular/block splittings, Schur inverses, algorithm equivalences, and approximate shifts |
-| [`ExamplesAndErrata.lean`](Papers/arxiv_2503_02361/ExamplesAndErrata.lean) | Sec. 6 (Examples 6.1–6.3, Eq. (6.5), Table 1), plus formalization notes witnesses/repairs | Real block equivalence & PD for Example 6.1 (on `dirichletLaplacian2DMatrix`), SPPS1/SPPS2 splittings for Example 6.2, Toeplitz blur, Frobenius variational equivalence (on `Matrix.vec`/`vecLinearEquiv`) & `nnz(A) < nnz(D)` for Example 6.3, and compiling counterexamples/repairs |
+| [`Method.lean`](Papers/arxiv_2503_02361/Method.lean) | Sec. 1–2 (Eqs. (2)–(10)), Sec. 3 (normalized similarity) | `IsPPSplitting`, `ppsHalfStep`, `ppsStep`, `ppsIterMatrix`, `tildeMat` (via `CFC.sqrt`), `ppsM`, `ppsN`, `ppsPrecond`, global convergence equivalence, and PHSS/EPSS/SS/HSS/PSS/NSS/GHSS specializations |
+| [`ConvergenceBounds.lean`](Papers/arxiv_2503_02361/ConvergenceBounds.lean) | Sec. 3 (Eq. (11), Remark 3.1, Theorem 3.1, Eqs. (12)–(16), Lemma 3.1) | `ppsCayleyNorm`, all 4 parts of Remark 3.1, `ppsM1`, `ppsM2`, eigenvalue/spectral-radius bounds on `Matrix.eigenvectors`, skew-Hermitian/normal specializations, and Example `test1` from an earlier preprint draft |
+| [`Convergence.lean`](Papers/arxiv_2503_02361/Convergence.lean) | Sec. 2 (i)–(vi), Sec. 3 (Theorem 3.2, `1 - min` formula, Corollaries 3.1–3.2, Theorem 3.3, Corollary 3.3, Remark 3.2, Comments (1)–(3), Eqs. (20)–(23)) | `ppsR1`, `ppsR2`, `sSup` and `1 - sInf` spectral-radius formulas, iff convergence criterion, `ppsK` and eigenvector commuting bounds, kernel-inclusion criteria, swap spectrum/similarity analysis, saddle-point splittings, non-convergent PSD witness, and damped PPS convergence |
+| [`ChoicesAndPreconditioners.lean`](Papers/arxiv_2503_02361/ChoicesAndPreconditioners.lean) | Sec. 4–5, Sec. 6 (Eq. (28), splittings (1)–(4), `SPPS1`/`SPPS2`, Algorithms 6.1–6.2) | Ideal shift $\Sigma = \mathcal{P}_1$ (`ppsStep_self_left`), Eqs. (24)–(26) (`phiOptAlpha`, `optAlphaStar`), splitting choices (i)–(ii) and skew-shift reduction, triangular/block splittings, Schur inverses, algorithm equivalences, and approximate shifts |
+| [`ExamplesAndErrata.lean`](Papers/arxiv_2503_02361/ExamplesAndErrata.lean) | Sec. 6 (Examples 6.1–6.3, Eq. (39), Table 1), plus formalization notes witnesses/repairs | Real block equivalence & PD for Example 6.1 (on `dirichletLaplacian2DMatrix`), SPPS1/SPPS2 splittings for Example 6.2, Toeplitz blur, Frobenius variational equivalence (on `Matrix.vec`/`vecLinearEquiv`) & `nnz(A) < nnz(D)` for Example 6.3, and compiling counterexamples/repairs |
 
 ## Verification
 
@@ -139,6 +130,6 @@ Verified on Lean `v4.36.0` via:
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system Papers.arxiv_2503_02361
-lake exe axioms --module Papers.arxiv_2503_02361
+lake exe module-system Papers.arxiv_2503_02361.Method Papers.arxiv_2503_02361.ConvergenceBounds Papers.arxiv_2503_02361.Convergence Papers.arxiv_2503_02361.ChoicesAndPreconditioners Papers.arxiv_2503_02361.ExamplesAndErrata
+lake exe axioms --module Papers.arxiv_2503_02361.ExamplesAndErrata
 ```

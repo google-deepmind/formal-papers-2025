@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.LinearAlgebra.QuantumInformation.PauliGroup
+public import PaperLib.LinearAlgebra.QuantumInformation.JordanWignerExt
 public import Mathlib.Data.Matrix.Mul
 
 import PaperLib.LinearAlgebra.QuantumInformation.Basic
@@ -23,17 +23,21 @@ import Mathlib.Tactic
 
 This module formalizes the Jordan–Wigner transformation and Majorana fermion decomposition of the
 spin-$\frac{1}{2}$ quantum $XX$ chain with a boundary defect $\sigma_0^x \sigma_1^x$
-(Eqs. (1)–(3) of Tang–Kattel–Pixley–Andrei, `arXiv:2501.16415v1`).
+(Eqs. (1)–(3) of Tang–Kattel–Pixley–Andrei, `arXiv:2501.16415v1`), reusing the Jordan–Wigner
+string operator `QuantumInformation.jordanWignerStringOp` and Majorana operators
+`QuantumInformation.majoranaAOp`, `QuantumInformation.majoranaBOp` from
+`PaperLib.LinearAlgebra.QuantumInformation.JordanWignerExt`.
 
 ## Main definitions and results
 
 - `Papers.arxiv_2501_16415.spinHamiltonian`: the spin Hamiltonian $H_s$ on
   `QubitSpace (N + 1)` with boundary defect coupling $J$ on site $0$–$1$ and bulk $XX$
   interactions on sites $1$–$N$ (Eq. (1)), together with `isSymmetric_spinHamiltonian`.
-- `Papers.arxiv_2501_16415.jwString`, `Papers.arxiv_2501_16415.majoranaX`,
-  `Papers.arxiv_2501_16415.majoranaY`, `Papers.arxiv_2501_16415.majoranaOp`: the Jordan–Wigner
-  $Z$-string and Majorana operators $\gamma_{2l-1}, \gamma_{2l}$ (Eq. (2)), with self-adjointness,
-  involution, and canonical anticommutation relations (`anticommutatorOp_majoranaOp`).
+- `Papers.arxiv_2501_16415.majoranaX`, `Papers.arxiv_2501_16415.majoranaY`,
+  `Papers.arxiv_2501_16415.majoranaOp`: the Jordan–Wigner Majorana operators $\gamma_{2l-1},
+  \gamma_{2l}$ (Eq. (2)) defined via `QuantumInformation.jordanWignerStringOp`, with
+  self-adjointness, involution, and canonical anticommutation relations
+  (`anticommutatorOp_majoranaOp`).
 - `Papers.arxiv_2501_16415.majoranaHamiltonian`: the Majorana Hamiltonian $H_m$ (Eq. (3)),
   together with `majoranaHamiltonian_eq_neg_spinHamiltonian` ($H_m = -H_s$), the sublattice flip
   unitary `sublatticeFlipUnitary` ($U H_s U = H_m$), and decoupling of $\gamma_{-1}$
@@ -146,18 +150,6 @@ private lemma list_map_pauliZOp_prod_eq_diagBasisOp {N : ℕ} (L : List (Fin (N 
     change pauliZOp a ∘ₗ diagBasisOp (fun x ↦ (L.map fun m ↦ bitSpin (x m)).prod) = _
     rw [pauliZOp_eq_diagBasisOp, diagBasisOp_comp]; rfl
 
-private lemma list_finRange_map_prod {α : Type*} [CommMonoid α] (n : ℕ) (f : Fin n → α) :
-    ((List.finRange n).map f).prod = ∏ i : Fin n, f i := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [List.finRange_succ, List.map_cons, List.prod_cons, List.map_map, Fin.prod_univ_succ, ih]
-    rfl
-
-private lemma comp_of_comm {V : Type*} [AddCommGroup V] [Module ℂ V] {A B : V →ₗ[ℂ] V}
-    (h : commutatorOp A B = 0) : A ∘ₗ B = B ∘ₗ A :=
-  (commutatorOp_eq_zero_iff A B).mp h
-
 private lemma comp_of_anticomm {V : Type*} [AddCommGroup V] [Module ℂ V] {A B : V →ₗ[ℂ] V}
     (h : anticommutatorOp A B = 0) : A ∘ₗ B = -(B ∘ₗ A) := by
   rw [anticommutatorOp_def] at h; exact eq_neg_of_add_eq_zero_left h
@@ -169,44 +161,14 @@ private lemma commutatorOp_comp_of_anticomm {V : Type*} [AddCommGroup V] [Module
     ← LinearMap.comp_assoc, comp_of_anticomm hAC, LinearMap.neg_comp, neg_neg,
     LinearMap.comp_assoc, sub_self]
 
-private lemma anticommutatorOp_majorana_pair {V : Type*} [AddCommGroup V] [Module ℂ V]
-    {S₁ S₂ P₁ P₂ : V →ₗ[ℂ] V} (hS : S₁ ∘ₗ S₂ = S₂ ∘ₗ S₁)
-    (hS₁P₂ : S₁ ∘ₗ P₂ = P₂ ∘ₗ S₁) (hP₁P₂ : P₁ ∘ₗ P₂ = P₂ ∘ₗ P₁)
-    (hP₁S₂ : P₁ ∘ₗ S₂ = -(S₂ ∘ₗ P₁)) :
-    anticommutatorOp (S₁ ∘ₗ P₁) (S₂ ∘ₗ P₂) = 0 := by
-  rw [anticommutatorOp_def]
-  have hA : (S₁ ∘ₗ P₁) ∘ₗ (S₂ ∘ₗ P₂) = -(S₁ ∘ₗ S₂ ∘ₗ P₁ ∘ₗ P₂) := by
-    calc (S₁ ∘ₗ P₁) ∘ₗ (S₂ ∘ₗ P₂)
-      _ = S₁ ∘ₗ (P₁ ∘ₗ S₂) ∘ₗ P₂ := by simp only [LinearMap.comp_assoc]
-      _ = S₁ ∘ₗ (-(S₂ ∘ₗ P₁)) ∘ₗ P₂ := by rw [hP₁S₂]
-      _ = -(S₁ ∘ₗ S₂ ∘ₗ P₁ ∘ₗ P₂) := by
-        simp only [LinearMap.neg_comp, LinearMap.comp_neg, LinearMap.comp_assoc]
-  have hB : (S₂ ∘ₗ P₂) ∘ₗ (S₁ ∘ₗ P₁) = S₁ ∘ₗ S₂ ∘ₗ P₁ ∘ₗ P₂ := by
-    calc (S₂ ∘ₗ P₂) ∘ₗ (S₁ ∘ₗ P₁)
-      _ = S₂ ∘ₗ (P₂ ∘ₗ S₁) ∘ₗ P₁ := by simp only [LinearMap.comp_assoc]
-      _ = S₂ ∘ₗ (S₁ ∘ₗ P₂) ∘ₗ P₁ := by rw [← hS₁P₂]
-      _ = (S₂ ∘ₗ S₁) ∘ₗ (P₂ ∘ₗ P₁) := by simp only [LinearMap.comp_assoc]
-      _ = (S₁ ∘ₗ S₂) ∘ₗ (P₁ ∘ₗ P₂) := by rw [hS, hP₁P₂]
-      _ = S₁ ∘ₗ S₂ ∘ₗ P₁ ∘ₗ P₂ := by simp only [LinearMap.comp_assoc]
-  rw [hA, hB, neg_add_cancel]
+private lemma isSymmetric_neg_one_pow_smul {V : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℂ V] (m : ℕ) {A : V →ₗ[ℂ] V} (hA : A.IsSymmetric) :
+    (((-1 : ℂ) ^ m) • A).IsSymmetric := fun ψ φ ↦ by
+  simp only [LinearMap.smul_apply, inner_smul_left, inner_smul_right,
+    map_pow, map_neg, map_one, hA ψ φ]
 
-private lemma anticommutatorOp_majorana_same {V : Type*} [AddCommGroup V] [Module ℂ V]
-    {S P₁ P₂ : V →ₗ[ℂ] V} (hSS : S ∘ₗ S = LinearMap.id)
-    (h1 : S ∘ₗ P₁ = P₁ ∘ₗ S) (h2 : S ∘ₗ P₂ = P₂ ∘ₗ S)
-    (hP : anticommutatorOp P₁ P₂ = 0) :
-    anticommutatorOp (S ∘ₗ P₁) (S ∘ₗ P₂) = 0 := by
-  rw [anticommutatorOp_def]
-  have hL : (S ∘ₗ P₁) ∘ₗ (S ∘ₗ P₂) = P₁ ∘ₗ P₂ := by
-    calc (S ∘ₗ P₁) ∘ₗ (S ∘ₗ P₂)
-      _ = S ∘ₗ (P₁ ∘ₗ S) ∘ₗ P₂ := by simp only [LinearMap.comp_assoc]
-      _ = (S ∘ₗ S) ∘ₗ (P₁ ∘ₗ P₂) := by rw [← h1]; simp only [LinearMap.comp_assoc]
-      _ = P₁ ∘ₗ P₂ := by rw [hSS, LinearMap.id_comp]
-  have hR : (S ∘ₗ P₂) ∘ₗ (S ∘ₗ P₁) = P₂ ∘ₗ P₁ := by
-    calc (S ∘ₗ P₂) ∘ₗ (S ∘ₗ P₁)
-      _ = S ∘ₗ (P₂ ∘ₗ S) ∘ₗ P₁ := by simp only [LinearMap.comp_assoc]
-      _ = (S ∘ₗ S) ∘ₗ (P₂ ∘ₗ P₁) := by rw [← h2]; simp only [LinearMap.comp_assoc]
-      _ = P₂ ∘ₗ P₁ := by rw [hSS, LinearMap.id_comp]
-  rw [hL, hR, ← anticommutatorOp_def, hP]
+private lemma neg_one_pow_mul_self (m : ℕ) : ((-1 : ℂ) ^ m) * ((-1 : ℂ) ^ m) = 1 := by
+  rw [← pow_add, ← two_mul, pow_mul]; norm_num
 
 /-! ### 1. Spin Hamiltonian (Eq. 1) -/
 
@@ -262,154 +224,36 @@ lemma isSymmetric_spinHamiltonian (N : ℕ) (J : ℝ) : (spinHamiltonian N J).Is
   · exact isSymmetric_real_smul J hX
   · exact isSymmetric_add hX hY
 
-/-! ### 2. Jordan–Wigner Strings and Majorana Operators (Eq. 2) -/
-
-/-- The Jordan–Wigner parity string $\prod_{m < l} \sigma_m^z$ on `QubitSpace (N + 1)`. -/
-def jwString {N : ℕ} (l : Fin (N + 1)) : QubitSpace (N + 1) →ₗ[ℂ] QubitSpace (N + 1) :=
-  ((List.finRange l.1).map fun m ↦ pauliZOp ⟨m.1, Nat.lt_trans m.2 l.isLt⟩).prod
-
-/-- Definitional expansion of `jwString`. -/
-lemma jwString_def {N : ℕ} (l : Fin (N + 1)) :
-    jwString l =
-      ((List.finRange l.1).map fun m ↦ pauliZOp ⟨m.1, Nat.lt_trans m.2 l.isLt⟩).prod := by rfl
-
-/-- Diagonal basis-operator form of the Jordan–Wigner string `jwString l`. -/
-lemma jwString_eq_diagBasisOp {N : ℕ} (l : Fin (N + 1)) :
-    jwString l =
-      diagBasisOp (fun x ↦ ∏ m : Fin l.1, bitSpin (x ⟨m.1, Nat.lt_trans m.2 l.isLt⟩)) := by
-  rw [jwString_def]
-  have hmap :
-      ((List.finRange l.1).map fun m ↦ pauliZOp ⟨m.1, Nat.lt_trans m.2 l.isLt⟩) =
-        ((List.finRange l.1).map fun m ↦ ⟨m.1, Nat.lt_trans m.2 l.isLt⟩).map pauliZOp := by
-    simp [List.map_map, Function.comp_def]
-  rw [hmap, list_map_pauliZOp_prod_eq_diagBasisOp]
-  congr 1; funext x; rw [List.map_map]
-  exact list_finRange_map_prod l.1 (fun m ↦ bitSpin (x ⟨m.1, Nat.lt_trans m.2 l.isLt⟩))
-
-/-- The Jordan–Wigner string at site `0` is the identity operator. -/
-@[simp]
-lemma jwString_zero {N : ℕ} : jwString (0 : Fin (N + 1)) = LinearMap.id := by
-  rw [jwString_eq_diagBasisOp, ← diagBasisOp_one]; congr 1
-
-/-- Inductive step for the Jordan–Wigner string: $S_{l+1} = S_l \circ Z_l$. -/
-lemma jwString_succ {N : ℕ} (l : Fin N) :
-    jwString l.succ = jwString l.castSucc ∘ₗ pauliZOp l.castSucc := by
-  rw [jwString_eq_diagBasisOp, jwString_eq_diagBasisOp, pauliZOp_eq_diagBasisOp, diagBasisOp_comp]
-  congr 1; funext x
-  exact Fin.prod_univ_castSucc (fun m : Fin (l.1 + 1) ↦ bitSpin (x ⟨m.1, by omega⟩))
-
-/-- Every Jordan–Wigner string `jwString l` is Hermitian (`IsSymmetric`). -/
-lemma isSymmetric_jwString {N : ℕ} (l : Fin (N + 1)) : (jwString l).IsSymmetric := by
-  rw [jwString_eq_diagBasisOp]; exact isSymmetric_diagBasisOp _
-
-/-- Every Jordan–Wigner string is an involution: $S_l \circ S_l = \mathrm{id}$. -/
-@[simp]
-lemma jwString_comp_self {N : ℕ} (l : Fin (N + 1)) :
-    jwString l ∘ₗ jwString l = LinearMap.id := by
-  rw [jwString_eq_diagBasisOp, diagBasisOp_comp, ← diagBasisOp_one]
-  congr 1; funext x; simp [← Finset.prod_mul_distrib]
-
-/-- Applying `jwString l` twice returns the original state. -/
-@[simp]
-lemma jwString_apply_jwString {N : ℕ} (l : Fin (N + 1)) (ψ : QubitSpace (N + 1)) :
-    jwString l (jwString l ψ) = ψ :=
-  DFunLike.congr_fun (jwString_comp_self l) ψ
-
-/-- Any two Jordan–Wigner strings commute: $[S_l, S_m] = 0$. -/
-@[simp]
-lemma commutatorOp_jwString {N : ℕ} (l m : Fin (N + 1)) :
-    commutatorOp (jwString l) (jwString m) = 0 := by
-  rw [jwString_eq_diagBasisOp, jwString_eq_diagBasisOp, commutatorOp_diagBasisOp]
-
-/-- Any Jordan–Wigner string commutes with any Pauli-$Z$ operator: $[S_l, Z_k] = 0$. -/
-@[simp]
-lemma commutatorOp_jwString_pauliZOp {N : ℕ} (l k : Fin (N + 1)) :
-    commutatorOp (jwString l) (pauliZOp k) = 0 := by
-  rw [jwString_eq_diagBasisOp, pauliZOp_eq_diagBasisOp, commutatorOp_diagBasisOp]
-
-private lemma prod_bitSpin_bitFlip_of_le {N : ℕ} {l k : Fin (N + 1)} (hlk : l.1 ≤ k.1)
-    (x : Fin (N + 1) → Bool) :
-    (∏ m : Fin l.1, bitSpin (bitFlip k x ⟨m.1, Nat.lt_trans m.2 l.isLt⟩)) =
-      ∏ m : Fin l.1, bitSpin (x ⟨m.1, Nat.lt_trans m.2 l.isLt⟩) := by
-  refine Finset.prod_congr rfl fun m _ ↦ ?_
-  have hne : (⟨m.1, Nat.lt_trans m.2 l.isLt⟩ : Fin (N + 1)) ≠ k := by
-    intro h; have hm := m.isLt; have hv := congrArg Fin.val h; dsimp at hv; omega
-  rw [bitFlip_ne x hne]
-
-private lemma prod_bitSpin_bitFlip_of_lt {N : ℕ} {l k : Fin (N + 1)} (hkl : k.1 < l.1)
-    (x : Fin (N + 1) → Bool) :
-    (∏ m : Fin l.1, bitSpin (bitFlip k x ⟨m.1, Nat.lt_trans m.2 l.isLt⟩)) =
-      -(∏ m : Fin l.1, bitSpin (x ⟨m.1, Nat.lt_trans m.2 l.isLt⟩)) := by
-  let m₀ : Fin l.1 := ⟨k.1, hkl⟩
-  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ m₀),
-    ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ m₀)]
-  have hm₀ : bitSpin (bitFlip k x ⟨m₀.1, Nat.lt_trans m₀.2 l.isLt⟩) = -bitSpin (x k) := by
-    change bitSpin (bitFlip k x k) = -bitSpin (x k)
-    rw [bitFlip_same, bitSpin_not]
-  have hrest :
-      (∏ m ∈ Finset.univ.erase m₀, bitSpin (bitFlip k x ⟨m.1, Nat.lt_trans m.2 l.isLt⟩)) =
-        ∏ m ∈ Finset.univ.erase m₀, bitSpin (x ⟨m.1, Nat.lt_trans m.2 l.isLt⟩) := by
-    refine Finset.prod_congr rfl fun m hm ↦ ?_
-    have hne_m : m ≠ m₀ := (Finset.mem_erase.mp hm).1
-    have hne : (⟨m.1, Nat.lt_trans m.2 l.isLt⟩ : Fin (N + 1)) ≠ k := by
-      intro h; apply hne_m; ext; have hv := congrArg Fin.val h; dsimp at hv; exact hv
-    rw [bitFlip_ne x hne]
-  rw [hm₀, hrest, neg_mul]
-
-/-- For `l ≤ k`, `jwString l` commutes with `pauliXOp k`: $[S_l, X_k] = 0$. -/
-lemma commutatorOp_jwString_pauliXOp_of_le {N : ℕ} {l k : Fin (N + 1)} (hlk : l.1 ≤ k.1) :
-    commutatorOp (jwString l) (pauliXOp k) = 0 := by
-  rw [jwString_eq_diagBasisOp]
-  ext ψ x
-  simp only [commutatorOp_apply, LinearMap.zero_apply, PiLp.sub_apply, WithLp.ofLp_zero,
-    Pi.zero_apply, diagBasisOp_apply, pauliXOp_apply, prod_bitSpin_bitFlip_of_le hlk, sub_self]
-
-/-- For `l ≤ k`, `jwString l` commutes with `pauliYOp k`: $[S_l, Y_k] = 0$. -/
-lemma commutatorOp_jwString_pauliYOp_of_le {N : ℕ} {l k : Fin (N + 1)} (hlk : l.1 ≤ k.1) :
-    commutatorOp (jwString l) (pauliYOp k) = 0 := by
-  rw [jwString_eq_diagBasisOp]
-  ext ψ x
-  simp only [commutatorOp_apply, LinearMap.zero_apply, PiLp.sub_apply, WithLp.ofLp_zero,
-    Pi.zero_apply, diagBasisOp_apply, pauliYOp_apply, prod_bitSpin_bitFlip_of_le hlk]
-  ring
-
-/-- For `k < l`, `jwString l` anticommutes with `pauliXOp k`: $\{S_l, X_k\} = 0$. -/
-lemma anticommutatorOp_jwString_pauliXOp_of_lt {N : ℕ} {l k : Fin (N + 1)} (hkl : k.1 < l.1) :
-    anticommutatorOp (jwString l) (pauliXOp k) = 0 := by
-  rw [jwString_eq_diagBasisOp]
-  ext ψ x
-  simp only [anticommutatorOp_apply, LinearMap.zero_apply, PiLp.add_apply, WithLp.ofLp_zero,
-    Pi.zero_apply, diagBasisOp_apply, pauliXOp_apply, prod_bitSpin_bitFlip_of_lt hkl,
-    Complex.ofReal_neg, neg_mul, add_neg_cancel]
-
-/-- For `k < l`, `jwString l` anticommutes with `pauliYOp k`: $\{S_l, Y_k\} = 0$. -/
-lemma anticommutatorOp_jwString_pauliYOp_of_lt {N : ℕ} {l k : Fin (N + 1)} (hkl : k.1 < l.1) :
-    anticommutatorOp (jwString l) (pauliYOp k) = 0 := by
-  rw [jwString_eq_diagBasisOp]
-  ext ψ x
-  simp only [anticommutatorOp_apply, LinearMap.zero_apply, PiLp.add_apply, WithLp.ofLp_zero,
-    Pi.zero_apply, diagBasisOp_apply, pauliYOp_apply, prod_bitSpin_bitFlip_of_lt hkl,
-    Complex.ofReal_neg]
-  ring
+/-! ### 2. Jordan–Wigner Majorana Operators (Eq. 2) -/
 
 /-- The Jordan–Wigner Majorana operator $\gamma_{2l-1} = \left(\prod_{m<l} \sigma_m^z\right)
-\sigma_l^x$ on `QubitSpace (N + 1)` (Eq. (2)). -/
+\sigma_l^x$ on `QubitSpace (N + 1)` (Eq. (2)), defined via
+`QuantumInformation.jordanWignerStringOp`. -/
 def majoranaX {N : ℕ} (l : Fin (N + 1)) : QubitSpace (N + 1) →ₗ[ℂ] QubitSpace (N + 1) :=
-  jwString l ∘ₗ pauliXOp l
+  jordanWignerStringOp l.1 ∘ₗ pauliXOp l
 
 /-- Definitional expansion of `majoranaX`. -/
 lemma majoranaX_def {N : ℕ} (l : Fin (N + 1)) :
-    majoranaX l = jwString l ∘ₗ pauliXOp l := by rfl
+    majoranaX l = jordanWignerStringOp l.1 ∘ₗ pauliXOp l := by rfl
 
 /-- The Jordan–Wigner Majorana operator $\gamma_{2l} = \left(\prod_{m<l} \sigma_m^z\right)
-\sigma_l^y$ on `QubitSpace (N + 1)` (Eq. (2)). -/
+\sigma_l^y$ on `QubitSpace (N + 1)` (Eq. (2)), defined via
+`QuantumInformation.jordanWignerStringOp`. -/
 noncomputable def majoranaY {N : ℕ} (l : Fin (N + 1)) :
     QubitSpace (N + 1) →ₗ[ℂ] QubitSpace (N + 1) :=
-  jwString l ∘ₗ pauliYOp l
+  jordanWignerStringOp l.1 ∘ₗ pauliYOp l
 
 /-- Definitional expansion of `majoranaY`. -/
 lemma majoranaY_def {N : ℕ} (l : Fin (N + 1)) :
-    majoranaY l = jwString l ∘ₗ pauliYOp l := by rfl
+    majoranaY l = jordanWignerStringOp l.1 ∘ₗ pauliYOp l := by rfl
+
+private lemma majoranaX_eq_smul_majoranaAOp {N : ℕ} (l : Fin (N + 1)) :
+    majoranaX l = ((-1 : ℂ) ^ l.1) • majoranaAOp l := by
+  rw [majoranaX_def, majoranaAOp_def, smul_smul, neg_one_pow_mul_self, one_smul]
+
+private lemma majoranaY_eq_smul_majoranaBOp {N : ℕ} (l : Fin (N + 1)) :
+    majoranaY l = ((-1 : ℂ) ^ l.1) • majoranaBOp l := by
+  rw [majoranaY_def, majoranaBOp_def, smul_smul, neg_one_pow_mul_self, one_smul]
 
 /-- Unified indexing of the $2N + 2$ Majorana operators `majoranaOp a`: even index `2*l` gives
 `majoranaX l` ($\gamma_{2l-1}$), and odd index `2*l + 1` gives `majoranaY l` ($\gamma_{2l}$). -/
@@ -440,14 +284,14 @@ lemma majoranaOp_two_mul_add_one {N : ℕ} (l : Fin (N + 1)) :
   simp [hmod, hdiv]
 
 /-- Every `majoranaX l` is Hermitian (`IsSymmetric`). -/
-lemma isSymmetric_majoranaX {N : ℕ} (l : Fin (N + 1)) : (majoranaX l).IsSymmetric :=
-  isSymmetric_comp_of_comm (isSymmetric_jwString l) (isSymmetric_pauliXOp l)
-    (commutatorOp_jwString_pauliXOp_of_le (le_refl l.1))
+lemma isSymmetric_majoranaX {N : ℕ} (l : Fin (N + 1)) : (majoranaX l).IsSymmetric := by
+  rw [majoranaX_eq_smul_majoranaAOp]
+  exact isSymmetric_neg_one_pow_smul _ (isSymmetric_majoranaAOp l)
 
 /-- Every `majoranaY l` is Hermitian (`IsSymmetric`). -/
-lemma isSymmetric_majoranaY {N : ℕ} (l : Fin (N + 1)) : (majoranaY l).IsSymmetric :=
-  isSymmetric_comp_of_comm (isSymmetric_jwString l) (isSymmetric_pauliYOp l)
-    (commutatorOp_jwString_pauliYOp_of_le (le_refl l.1))
+lemma isSymmetric_majoranaY {N : ℕ} (l : Fin (N + 1)) : (majoranaY l).IsSymmetric := by
+  rw [majoranaY_eq_smul_majoranaBOp]
+  exact isSymmetric_neg_one_pow_smul _ (isSymmetric_majoranaBOp l)
 
 /-- Every `majoranaOp a` is Hermitian (`IsSymmetric`). -/
 lemma isSymmetric_majoranaOp {N : ℕ} (a : Fin (2 * N + 2)) : (majoranaOp a).IsSymmetric := by
@@ -459,27 +303,15 @@ lemma isSymmetric_majoranaOp {N : ℕ} (a : Fin (2 * N + 2)) : (majoranaOp a).Is
 @[simp]
 lemma majoranaX_comp_self {N : ℕ} (l : Fin (N + 1)) :
     majoranaX l ∘ₗ majoranaX l = LinearMap.id := by
-  rw [majoranaX_def]
-  calc (jwString l ∘ₗ pauliXOp l) ∘ₗ (jwString l ∘ₗ pauliXOp l)
-    _ = (jwString l ∘ₗ jwString l) ∘ₗ (pauliXOp l ∘ₗ pauliXOp l) := by
-      simp only [LinearMap.comp_assoc]
-      rw [← LinearMap.comp_assoc (pauliXOp l),
-        ← comp_of_comm (commutatorOp_jwString_pauliXOp_of_le (le_refl l.1)),
-        LinearMap.comp_assoc]
-    _ = LinearMap.id := by rw [jwString_comp_self, pauliXOp_comp_self, LinearMap.id_comp]
+  rw [majoranaX_eq_smul_majoranaAOp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul,
+    neg_one_pow_mul_self, one_smul, majoranaAOp_comp_self]
 
 /-- Every `majoranaY l` squares to the identity: `majoranaY l ∘ₗ majoranaY l = LinearMap.id`. -/
 @[simp]
 lemma majoranaY_comp_self {N : ℕ} (l : Fin (N + 1)) :
     majoranaY l ∘ₗ majoranaY l = LinearMap.id := by
-  rw [majoranaY_def]
-  calc (jwString l ∘ₗ pauliYOp l) ∘ₗ (jwString l ∘ₗ pauliYOp l)
-    _ = (jwString l ∘ₗ jwString l) ∘ₗ (pauliYOp l ∘ₗ pauliYOp l) := by
-      simp only [LinearMap.comp_assoc]
-      rw [← LinearMap.comp_assoc (pauliYOp l),
-        ← comp_of_comm (commutatorOp_jwString_pauliYOp_of_le (le_refl l.1)),
-        LinearMap.comp_assoc]
-    _ = LinearMap.id := by rw [jwString_comp_self, pauliYOp_comp_self, LinearMap.id_comp]
+  rw [majoranaY_eq_smul_majoranaBOp, LinearMap.smul_comp, LinearMap.comp_smul, smul_smul,
+    neg_one_pow_mul_self, one_smul, majoranaBOp_comp_self]
 
 /-- Every Majorana operator squares to the identity: $\gamma_a^2 = 1$. -/
 @[simp]
@@ -489,71 +321,36 @@ lemma majoranaOp_comp_self {N : ℕ} (a : Fin (2 * N + 2)) :
   · exact majoranaX_comp_self _
   · exact majoranaY_comp_self _
 
-private lemma anticommutatorOp_jw_ne {N : ℕ}
-    (P : Fin (N + 1) → (QubitSpace (N + 1) →ₗ[ℂ] QubitSpace (N + 1)))
-    (hPP : ∀ a b, commutatorOp (P a) (P b) = 0)
-    (hSP_le : ∀ {l k : Fin (N + 1)}, l.1 ≤ k.1 → commutatorOp (jwString l) (P k) = 0)
-    (hSP_lt : ∀ {l k : Fin (N + 1)}, k.1 < l.1 → anticommutatorOp (jwString l) (P k) = 0)
-    {l m : Fin (N + 1)} (hne : l ≠ m) :
-    anticommutatorOp (jwString l ∘ₗ P l) (jwString m ∘ₗ P m) = 0 := by
-  rcases Nat.lt_or_gt_of_ne (fun h ↦ hne (Fin.ext h)) with hlt | hgt
-  · exact anticommutatorOp_majorana_pair (comp_of_comm (commutatorOp_jwString l m))
-      (comp_of_comm (hSP_le (le_of_lt hlt))) (comp_of_comm (hPP l m))
-      (comp_of_anticomm (by rw [anticommutatorOp_comm]; exact hSP_lt hlt))
-  · rw [anticommutatorOp_comm]
-    exact anticommutatorOp_majorana_pair (comp_of_comm (commutatorOp_jwString m l))
-      (comp_of_comm (hSP_le (le_of_lt hgt))) (comp_of_comm (hPP m l))
-      (comp_of_anticomm (by rw [anticommutatorOp_comm]; exact hSP_lt hgt))
-
 /-- Canonical anticommutation relations among `majoranaX` operators. -/
 lemma anticommutatorOp_majoranaX_majoranaX {N : ℕ} (l m : Fin (N + 1)) :
     anticommutatorOp (majoranaX l) (majoranaX m) =
       if l = m then (2 : ℂ) • LinearMap.id else 0 := by
-  by_cases hlm : l = m
+  rw [majoranaX_eq_smul_majoranaAOp, majoranaX_eq_smul_majoranaAOp,
+    anticommutatorOp_smul_left, anticommutatorOp_smul_right, anticommutatorOp_majoranaAOp]
+  split_ifs with hlm
   · subst hlm
-    rw [ite_eq_left_iff.mpr fun h ↦ absurd rfl h, anticommutatorOp_self,
-      majoranaX_comp_self, two_smul, ← two_smul ℂ]
-  · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hlm, majoranaX_def, majoranaX_def]
-    exact anticommutatorOp_jw_ne pauliXOp commutatorOp_pauliXOp
-      commutatorOp_jwString_pauliXOp_of_le anticommutatorOp_jwString_pauliXOp_of_lt hlm
+    rw [smul_smul, smul_smul, neg_one_pow_mul_self, one_mul]
+  · simp
 
 /-- Canonical anticommutation relations among `majoranaY` operators. -/
 lemma anticommutatorOp_majoranaY_majoranaY {N : ℕ} (l m : Fin (N + 1)) :
     anticommutatorOp (majoranaY l) (majoranaY m) =
       if l = m then (2 : ℂ) • LinearMap.id else 0 := by
-  by_cases hlm : l = m
+  rw [majoranaY_eq_smul_majoranaBOp, majoranaY_eq_smul_majoranaBOp,
+    anticommutatorOp_smul_left, anticommutatorOp_smul_right, anticommutatorOp_majoranaBOp]
+  split_ifs with hlm
   · subst hlm
-    rw [ite_eq_left_iff.mpr fun h ↦ absurd rfl h, anticommutatorOp_self,
-      majoranaY_comp_self, two_smul, ← two_smul ℂ]
-  · rw [ite_eq_right_iff.mpr fun h ↦ absurd h hlm, majoranaY_def, majoranaY_def]
-    exact anticommutatorOp_jw_ne pauliYOp commutatorOp_pauliYOp
-      commutatorOp_jwString_pauliYOp_of_le anticommutatorOp_jwString_pauliYOp_of_lt hlm
+    rw [smul_smul, smul_smul, neg_one_pow_mul_self, one_mul]
+  · simp
 
 /-- Every `majoranaX l` anticommutes with every `majoranaY m`: $\{\gamma_{2l-1}, \gamma_{2m}\} =
 0$. -/
 @[simp]
 lemma anticommutatorOp_majoranaX_majoranaY {N : ℕ} (l m : Fin (N + 1)) :
     anticommutatorOp (majoranaX l) (majoranaY m) = 0 := by
-  rw [majoranaX_def, majoranaY_def]
-  rcases lt_trichotomy l.1 m.1 with hlt | heq | hgt
-  · exact anticommutatorOp_majorana_pair (comp_of_comm (commutatorOp_jwString l m))
-      (comp_of_comm (commutatorOp_jwString_pauliYOp_of_le (le_of_lt hlt)))
-      (comp_of_comm (commutatorOp_pauliXOp_pauliYOp_of_ne (fun h ↦ by subst h; omega)))
-      (comp_of_anticomm (by
-        rw [anticommutatorOp_comm]; exact anticommutatorOp_jwString_pauliXOp_of_lt hlt))
-  · have hlm : l = m := Fin.ext heq; subst hlm
-    exact anticommutatorOp_majorana_same (jwString_comp_self l)
-      (comp_of_comm (commutatorOp_jwString_pauliXOp_of_le (le_refl _)))
-      (comp_of_comm (commutatorOp_jwString_pauliYOp_of_le (le_refl _)))
-      (anticommutatorOp_pauliXOp_pauliYOp_same l)
-  · rw [anticommutatorOp_comm]
-    exact anticommutatorOp_majorana_pair (comp_of_comm (commutatorOp_jwString m l))
-      (comp_of_comm (commutatorOp_jwString_pauliXOp_of_le (le_of_lt hgt)))
-      (comp_of_comm (by
-        rw [commutatorOp_skew, commutatorOp_pauliXOp_pauliYOp_of_ne (fun h ↦ by subst h; omega),
-          neg_zero]))
-      (comp_of_anticomm (by
-        rw [anticommutatorOp_comm]; exact anticommutatorOp_jwString_pauliYOp_of_lt hgt))
+  rw [majoranaX_eq_smul_majoranaAOp, majoranaY_eq_smul_majoranaBOp,
+    anticommutatorOp_smul_left, anticommutatorOp_smul_right,
+    anticommutatorOp_majoranaAOp_majoranaBOp, smul_zero, smul_zero]
 
 /-- Every `majoranaY m` anticommutes with every `majoranaX l`: $\{\gamma_{2m}, \gamma_{2l-1}\} =
 0$. -/
@@ -609,35 +406,20 @@ lemma majoranaHamiltonian_def (N : ℕ) (J : ℝ) :
 private lemma majoranaY_comp_majoranaX_succ {N : ℕ} (l : Fin N) :
     majoranaY l.castSucc ∘ₗ majoranaX l.succ =
       Complex.I • (pauliXOp l.castSucc ∘ₗ pauliXOp l.succ) := by
-  rw [majoranaY_def, majoranaX_def, jwString_succ]
-  calc (jwString l.castSucc ∘ₗ pauliYOp l.castSucc) ∘ₗ
-        ((jwString l.castSucc ∘ₗ pauliZOp l.castSucc) ∘ₗ pauliXOp l.succ)
-    _ = jwString l.castSucc ∘ₗ (pauliYOp l.castSucc ∘ₗ jwString l.castSucc) ∘ₗ
-          (pauliZOp l.castSucc ∘ₗ pauliXOp l.succ) := by simp only [LinearMap.comp_assoc]
-    _ = (jwString l.castSucc ∘ₗ jwString l.castSucc) ∘ₗ
-          (pauliYOp l.castSucc ∘ₗ pauliZOp l.castSucc) ∘ₗ pauliXOp l.succ := by
-      rw [← comp_of_comm (commutatorOp_jwString_pauliYOp_of_le (le_refl _))]
-      simp only [LinearMap.comp_assoc]
-    _ = Complex.I • (pauliXOp l.castSucc ∘ₗ pauliXOp l.succ) := by
-      rw [jwString_comp_self, LinearMap.id_comp, pauliYOp_comp_pauliZOp_same, LinearMap.smul_comp]
+  have hsucc : l.succ.1 = l.castSucc.1 + 1 := by simp
+  rw [majoranaY_eq_smul_majoranaBOp, majoranaX_eq_smul_majoranaAOp,
+    pauliXOp_comp_pauliXOp_of_succ hsucc, LinearMap.smul_comp, LinearMap.comp_smul,
+    smul_smul, smul_smul, Fin.val_castSucc, Fin.val_succ, pow_succ, ← mul_assoc,
+    neg_one_pow_mul_self, one_mul, Complex.I_mul_I]
 
 private lemma majoranaX_comp_majoranaY_succ {N : ℕ} (l : Fin N) :
     majoranaX l.castSucc ∘ₗ majoranaY l.succ =
       (-Complex.I) • (pauliYOp l.castSucc ∘ₗ pauliYOp l.succ) := by
-  rw [majoranaX_def, majoranaY_def, jwString_succ]
-  have hXZ : pauliXOp l.castSucc ∘ₗ pauliZOp l.castSucc = (-Complex.I) • pauliYOp l.castSucc := by
-    rw [comp_of_anticomm (anticommutatorOp_pauliXOp_pauliZOp_same _), pauliZOp_comp_pauliXOp_same,
-      neg_smul]
-  calc (jwString l.castSucc ∘ₗ pauliXOp l.castSucc) ∘ₗ
-        ((jwString l.castSucc ∘ₗ pauliZOp l.castSucc) ∘ₗ pauliYOp l.succ)
-    _ = jwString l.castSucc ∘ₗ (pauliXOp l.castSucc ∘ₗ jwString l.castSucc) ∘ₗ
-          (pauliZOp l.castSucc ∘ₗ pauliYOp l.succ) := by simp only [LinearMap.comp_assoc]
-    _ = (jwString l.castSucc ∘ₗ jwString l.castSucc) ∘ₗ
-          (pauliXOp l.castSucc ∘ₗ pauliZOp l.castSucc) ∘ₗ pauliYOp l.succ := by
-      rw [← comp_of_comm (commutatorOp_jwString_pauliXOp_of_le (le_refl _))]
-      simp only [LinearMap.comp_assoc]
-    _ = (-Complex.I) • (pauliYOp l.castSucc ∘ₗ pauliYOp l.succ) := by
-      rw [jwString_comp_self, LinearMap.id_comp, hXZ, LinearMap.smul_comp]
+  have hsucc : l.succ.1 = l.castSucc.1 + 1 := by simp
+  rw [majoranaX_eq_smul_majoranaAOp, majoranaY_eq_smul_majoranaBOp,
+    pauliYOp_comp_pauliYOp_of_succ hsucc, LinearMap.smul_comp, LinearMap.comp_smul,
+    smul_smul, smul_smul, Fin.val_castSucc, Fin.val_succ, pow_succ, ← mul_assoc,
+    neg_one_pow_mul_self, one_mul, mul_neg, neg_mul, neg_neg, Complex.I_mul_I]
 
 /-- Exact operator identity relating Eq. (1) and Eq. (3) under the Jordan–Wigner mapping Eq. (2):
 `majoranaHamiltonian N J = -spinHamiltonian N J`. -/

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miriam Manoel, Leandro Nery, "On affine
-   homogeneous polynomial centrosymmetric matrices", arXiv:2503.20141,
+   homogeneous polynomial centrosymmetric matrices", arXiv:2503.20141v1,
    https://arxiv.org/abs/2503.20141. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Determinant Parity Characterization, Null Space Basis, and Table 1 Examples
 
-This module formalizes Subsections 4.2 and 4.3 of Manoel and Nery (`arXiv:2503.20141`),
+This module formalizes Subsections 4.2 and 4.3 of Manoel and Nery (`arXiv:2503.20141v1`),
 establishing the exact eigenvalue product formula for `det (dnaMatrix n α β)`, the parity
 characterization of singularity under `α ^ 2 - β ^ 2 = 1` with `β ≠ 0`, the explicit
 one-dimensional null space generator `dnaNullVec n` for even `n`, the Table 1 numerical
@@ -46,7 +46,8 @@ necessity of `β ≠ 0`.
   `Papers.arxiv_2503_20141.ker_dnaMatrix_eq_span_dnaNullVec`,
   `Papers.arxiv_2503_20141.finrank_ker_dnaMatrix_eq_one`: Theorem 4.3, showing that for even `n`
   and `α ^ 2 - β ^ 2 = 1` with `β ≠ 0`, the null space of `dnaMatrix n α β` is one-dimensional and
-  spanned by the coefficient vector of `(x ^ 2 - y ^ 2) ^ (n / 2)`.
+  spanned by the coefficient vector of `(x ^ 2 - y ^ 2) ^ (n / 2)` (with Lorentz specializations
+  `ker_dnaMatrix_eq_span_dnaNullVec_hyperbolic`, `finrank_ker_dnaMatrix_eq_one_hyperbolic`).
 * `Papers.arxiv_2503_20141.cosh_log_two`, `Papers.arxiv_2503_20141.sinh_log_two`, and Table 1
   determinant and null-vector evaluations for `n = 1..10` at `θ = Real.log 2`.
 * `Papers.arxiv_2503_20141.counterexample_detpar_odd_one_zero`,
@@ -55,13 +56,14 @@ necessity of `β ≠ 0`.
 
 ## Source correspondence
 
-Corresponds to `centrosymetric_matrices.tex` (`arXiv:2503.20141`):
+Corresponds to `centrosymetric_matrices.tex` (`arXiv:2503.20141v1`):
 * Subsection 4.2, Proposition 4.2:
   `dnaMatrix_det_eq_prod`, `dnaMatrix_det_ne_zero_of_odd`, `dnaMatrix_det_eq_zero_of_even`,
   `dnaMatrix_det_ne_zero_of_odd_hyperbolic`, `dnaMatrix_det_eq_zero_of_even_hyperbolic`.
 * Subsection 4.2, Theorem 4.3: `dnaNullVec`,
   `homogPolyOfVec_dnaNullVec`, `dnaMatrix_mulVec_dnaNullVec`, `dnaNullVec_ne_zero`,
-  `ker_dnaMatrix_eq_span_dnaNullVec`, `finrank_ker_dnaMatrix_eq_one`.
+  `ker_dnaMatrix_eq_span_dnaNullVec`, `finrank_ker_dnaMatrix_eq_one`,
+  `ker_dnaMatrix_eq_span_dnaNullVec_hyperbolic`, `finrank_ker_dnaMatrix_eq_one_hyperbolic`.
 * Subsection 4.3, Table 1: `cosh_log_two`,
   `sinh_log_two`, `dnaMatrix_one_det_log_two` through `dnaMatrix_ten_det_log_two`, and
   `dnaNullVec_two` through `dnaNullVec_ten`.
@@ -316,6 +318,7 @@ section NullSpace
 /-- The explicit null vector of `dnaMatrix n α β` for even `n` (Theorem 4.3
 of Manoel–Nery), whose 0-indexed `j`-th component equals
 `(-1) ^ (j / 2) * Nat.choose (n / 2) (j / 2)` for even `j` and `0` for odd `j`. -/
+@[nolint defsWithUnderscore]
 def dnaNullVec {R : Type*} [Ring R] (n : ℕ) (j : Fin (n + 1)) : R :=
   if Even j.1 then (-1 : R) ^ (j.1 / 2) * ((n / 2).choose (j.1 / 2) : R) else 0
 
@@ -494,6 +497,20 @@ theorem finrank_ker_dnaMatrix_eq_one {n : ℕ} (hn : Even n) {α β : ℝ}
     (h1 : α ^ 2 - β ^ 2 = 1) (hβ : β ≠ 0) :
     Module.finrank ℝ (LinearMap.ker (Matrix.mulVecLin (dnaMatrix n α β))) = 1 := by
   rw [ker_dnaMatrix_eq_span_dnaNullVec hn h1 hβ, finrank_span_singleton (dnaNullVec_ne_zero n)]
+
+/-- Corollary of Theorem 4.3 for real Lorentz rotations `R_θ` (`θ ≠ 0`): for even `n`, the null
+space of `dnaMatrix n (Real.cosh θ) (Real.sinh θ)` equals `ℝ ∙ dnaNullVec n`. -/
+theorem ker_dnaMatrix_eq_span_dnaNullVec_hyperbolic {n : ℕ} (hn : Even n) {θ : ℝ} (hθ : θ ≠ 0) :
+    LinearMap.ker (Matrix.mulVecLin (dnaMatrix n (Real.cosh θ) (Real.sinh θ))) =
+      Submodule.span ℝ {dnaNullVec n} :=
+  ker_dnaMatrix_eq_span_dnaNullVec hn (Real.cosh_sq_sub_sinh_sq θ) (Real.sinh_eq_zero.not.mpr hθ)
+
+/-- Corollary of Theorem 4.3 for real Lorentz rotations `R_θ` (`θ ≠ 0`): for even `n`, the null
+space of `dnaMatrix n (Real.cosh θ) (Real.sinh θ)` has dimension `1`. -/
+theorem finrank_ker_dnaMatrix_eq_one_hyperbolic {n : ℕ} (hn : Even n) {θ : ℝ} (hθ : θ ≠ 0) :
+    Module.finrank ℝ (LinearMap.ker (Matrix.mulVecLin (dnaMatrix n (Real.cosh θ) (Real.sinh θ)))) =
+      1 :=
+  finrank_ker_dnaMatrix_eq_one hn (Real.cosh_sq_sub_sinh_sq θ) (Real.sinh_eq_zero.not.mpr hθ)
 
 end NullSpace
 

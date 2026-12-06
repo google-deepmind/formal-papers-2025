@@ -3,23 +3,11 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi, Marcus
    Hutter, Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic Information Theory
-   Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
+   Approach", arXiv:2507.04780v2, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi,
-Marcus Hutter, and Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic
-Information Theory Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780.
-Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties
-(see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Computability.ComputableAnalysis.EffectiveEncoding
@@ -34,14 +22,13 @@ import Mathlib.Algebra.Order.Round
 # Nearest-Neighbor Density Reconstruction and Outlier Complexity Bounds
 
 Formalization of Approach 2 (nearest-neighbor-based retrodiction) and the algorithmic-information
-outlier analysis from Sections VI.1–VI.2 of Kamal Dingle, Boumediene Hamzi, Marcus Hutter, and
+outlier analysis from Sections VI.A–VI.B of Kamal Dingle, Boumediene Hamzi, Marcus Hutter, and
 Houman Owhadi, *Retrodicting Chaotic Systems: An Algorithmic Information Theory Approach*,
-`arXiv:2507.04780` (`main_PhysD_revision.tex`), under standard
-Lean axioms.
+`arXiv:2507.04780v2` (`main_PhysD_revision.tex`), under standard Lean axioms.
 
 ## Main declarations
 
-* Nearest-neighbor distance and unique recovery (Section VI.1):
+* Nearest-neighbor distance and unique recovery (Section VI.A):
   `Papers.arxiv_2507_04780.nnDist`,
   `Papers.arxiv_2507_04780.exists_mem_erase_nnDist_eq`,
   `Papers.arxiv_2507_04780.nnDist_pos`,
@@ -54,7 +41,7 @@ Lean axioms.
   `Papers.arxiv_2507_04780.dyadicCellCode`,
   `Papers.arxiv_2507_04780.dyadicCellCenter`,
   `Papers.arxiv_2507_04780.injOn_dyadicCellCode_of_lt_nnDist_half`.
-* Nearest-neighbor density weight, posterior, code length, and ranking equivalence (Section VI.1):
+* Nearest-neighbor density weight, posterior, code length, and ranking equivalence (Section VI.A):
   `Papers.arxiv_2507_04780.nnWeight`,
   `Papers.arxiv_2507_04780.nnPosterior`,
   `Papers.arxiv_2507_04780.sum_nnPosterior_eq_one`,
@@ -63,7 +50,7 @@ Lean axioms.
   `Papers.arxiv_2507_04780.nnDist_gt_iff_inv_rpow_lt`,
   `Papers.arxiv_2507_04780.strictRank_neg_nnDist_eq_densityCodeLength`,
   `Papers.arxiv_2507_04780.tieBrokenRank_neg_nnDist_eq_densityCodeLength`.
-* Kolmogorov complexity and outlier analysis (Section VI.2, Eqs. 20–21):
+* Kolmogorov complexity and outlier analysis (Section VI.B, Eqs. 29–30):
   `Papers.arxiv_2507_04780.outlierWord`,
   `Papers.arxiv_2507_04780.outlierItemComplexity`,
   `Papers.arxiv_2507_04780.prefixComplexityNat_le_logb_add_two_logb`,
@@ -71,7 +58,7 @@ Lean axioms.
   `Papers.arxiv_2507_04780.outlierItemComplexity_le_of_computable`,
   `Papers.arxiv_2507_04780.outlierItemComplexity_le_logb_of_code`,
   `Papers.arxiv_2507_04780.outlierItemComplexity_le_logb_of_computable`.
-* Non-converse counterexample (Section VI.2):
+* Non-converse counterexample (Section VI.B):
   `Papers.arxiv_2507_04780.nonConverseSet`,
   `Papers.arxiv_2507_04780.nnDist_nonConverseSet_zero`,
   `Papers.arxiv_2507_04780.nnDist_nonConverseSet_ten`,
@@ -80,12 +67,12 @@ Lean axioms.
 
 ## Source correspondence
 
-In `main_PhysD_revision.tex` (`\label{sec:nnrecon}`, Section VI):
-* Section VI.1 (lines 520–546): nearest-neighbor distance $S^i$, spatial density estimate
+In `main_PhysD_revision.tex` (`arXiv:2507.04780v2`, Section VI):
+* Section VI.A (lines 1051–1076): nearest-neighbor distance $S^i$, spatial density estimate
   $\rho(x^i) \propto (S^i)^{-d}$, crude quantization $\hat{x}$ with unique nearest-neighbor
   recovery inside $B(x, S^i / 2)$ and $\approx \log_2(1/S^i)$ bits per dimension, posterior
   $p_{x^r} = c^{-1}(S^r)^d$, code length $d \log_2(1/S^1) + \log_2 c$, and rank ordering.
-* Section VI.2 (lines 558–578), Eqs. (20)–(21): outlier-rank complexity bound
+* Section VI.B (lines 1089–1108), Eqs. (29)–(30): outlier-rank complexity bound
   $K(s^i) \le K(h(s^i)) + K(S) + O(1)$, logarithmic approximation $K(s^i) \lesssim \log_2 h(s^i)$,
   and non-converse counterexamples of low-complexity non-outliers.
 
@@ -94,7 +81,7 @@ In `main_PhysD_revision.tex` (`\label{sec:nnrecon}`, Section VI):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_04780
 
@@ -107,6 +94,7 @@ noncomputable section
 
 /-- Nearest-neighbor distance from `x` to `C \ {x}` in a pseudometric space (returning `0` when
 `C \ {x}` is empty). -/
+@[nolint defsWithUnderscore]
 def nnDist {E : Type*} [PseudoMetricSpace E] (C : Finset E) (x : E) : ℝ := by
   classical exact if h : (C.erase x).Nonempty then (C.erase x).inf' h (fun z ↦ dist x z) else 0
 
@@ -114,7 +102,7 @@ def nnDist {E : Type*} [PseudoMetricSpace E] (C : Finset E) (x : E) : ℝ := by
 lemma nnDist_def {E : Type*} [PseudoMetricSpace E] (C : Finset E) (x : E) :
     nnDist C x =
       by classical exact
-        if h : (C.erase x).Nonempty then (C.erase x).inf' h (fun z ↦ dist x z) else 0 := rfl
+        if h : (C.erase x).Nonempty then (C.erase x).inf' h (fun z ↦ dist x z) else 0 := by rfl
 
 /-- `nnDist` is always nonnegative. -/
 lemma nnDist_nonneg {E : Type*} [PseudoMetricSpace E] (C : Finset E) (x : E) :
@@ -182,12 +170,12 @@ theorem eq_of_forall_dist_le_of_dist_lt_nnDist_half {E : Type*} [PseudoMetricSpa
   linarith
 
 /-- Rounding a real number `t` to the nearest dyadic grid point in `2⁻ᵏ ℤ`. -/
-def dyadicRound (k : ℕ) (t : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def dyadicRound (k : ℕ) (t : ℝ) : ℝ :=
   (round (t * (2 : ℝ) ^ k) : ℝ) * (2 : ℝ)⁻¹ ^ k
 
 /-- Definitional unfolding of `dyadicRound`. -/
 lemma dyadicRound_def (k : ℕ) (t : ℝ) :
-    dyadicRound k t = (round (t * (2 : ℝ) ^ k) : ℝ) * (2 : ℝ)⁻¹ ^ k := rfl
+    dyadicRound k t = (round (t * (2 : ℝ) ^ k) : ℝ) * (2 : ℝ)⁻¹ ^ k := by rfl
 
 /-- Coordinatewise dyadic rounding error is at most `2⁻¹ ^ (k + 1)`. -/
 theorem abs_dyadicRound_sub_le (k : ℕ) (t : ℝ) :
@@ -206,13 +194,13 @@ theorem abs_dyadicRound_sub_le (k : ℕ) (t : ℝ) :
     _ = (2 : ℝ)⁻¹ ^ (k + 1) := by rw [pow_succ', one_div]
 
 /-- Dyadic grid quantization in `EuclideanSpace ℝ (Fin d)` at precision `k` bits per coordinate. -/
-def dyadicQuantize {d : ℕ} (k : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
+@[nolint defsWithUnderscore] def dyadicQuantize {d : ℕ} (k : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   (EuclideanSpace.equiv (Fin d) ℝ).symm fun i ↦ dyadicRound k (x i)
 
 /-- Definitional unfolding of `dyadicQuantize`. -/
 lemma dyadicQuantize_def {d : ℕ} (k : ℕ) (x : EuclideanSpace ℝ (Fin d)) :
-    dyadicQuantize k x = (EuclideanSpace.equiv (Fin d) ℝ).symm fun i ↦ dyadicRound k (x i) :=
+    dyadicQuantize k x = (EuclideanSpace.equiv (Fin d) ℝ).symm fun i ↦ dyadicRound k (x i) := by
   rfl
 
 /-- Coordinate evaluation of `dyadicQuantize`. -/
@@ -289,20 +277,21 @@ theorem exists_dyadicPrecision_le {d : ℕ} (hd : 0 < d) {s : ℝ} (hs : 0 < s) 
   exact ⟨k, (dyadicQuantize_threshold_iff hd hs).mpr hk_gt, hk_le⟩
 
 /-- `d * k`-bit cell code `(Fin d → Fin (2 ^ k))` of a point `x : EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 def dyadicCellCode {d : ℕ} (k : ℕ) (x : EuclideanSpace ℝ (Fin d)) : Fin d → Fin (2 ^ k) :=
   fun i ↦ ⟨min (Nat.floor (x i * (2 : ℝ) ^ k)) (2 ^ k - 1),
     Nat.lt_of_le_of_lt (min_le_right _ _) (Nat.sub_lt Nat.one_le_two_pow zero_lt_one)⟩
 
 /-- Definitional unfolding of `dyadicCellCode`. -/
 lemma dyadicCellCode_def {d : ℕ} (k : ℕ) (x : EuclideanSpace ℝ (Fin d)) (i : Fin d) :
-    (dyadicCellCode k x i : ℕ) = min (Nat.floor (x i * (2 : ℝ) ^ k)) (2 ^ k - 1) := rfl
+    (dyadicCellCode k x i : ℕ) = min (Nat.floor (x i * (2 : ℝ) ^ k)) (2 ^ k - 1) := by rfl
 
 private lemma card_dyadicCellCode_space (d k : ℕ) :
     Fintype.card (Fin d → Fin (2 ^ k)) = 2 ^ (d * k) := by
   simp [Fintype.card_fin, pow_mul']
 
 /-- Cell-center reconstruction in `EuclideanSpace ℝ (Fin d)` from a `d * k`-bit code. -/
-def dyadicCellCenter {d : ℕ} (k : ℕ) (code : Fin d → Fin (2 ^ k)) :
+@[nolint defsWithUnderscore] def dyadicCellCenter {d : ℕ} (k : ℕ) (code : Fin d → Fin (2 ^ k)) :
     EuclideanSpace ℝ (Fin d) :=
   (EuclideanSpace.equiv (Fin d) ℝ).symm fun i ↦ ((code i : ℝ) + 1 / 2) * (2 : ℝ)⁻¹ ^ k
 
@@ -395,21 +384,23 @@ noncomputable section
 
 /-- Nearest-neighbor unnormalized weight `(nnDist C x) ^ d` (inverse to estimated spatial density
 `(nnDist C x)⁻¹ ^ d`). -/
+@[nolint defsWithUnderscore]
 def nnWeight {E : Type*} [PseudoMetricSpace E] (d : ℝ) (C : Finset E) (x : E) : ℝ :=
   (nnDist C x) ^ d
 
 /-- Definitional unfolding of `nnWeight`. -/
 lemma nnWeight_def {E : Type*} [PseudoMetricSpace E] (d : ℝ) (C : Finset E) (x : E) :
-    nnWeight d C x = (nnDist C x) ^ d := rfl
+    nnWeight d C x = (nnDist C x) ^ d := by rfl
 
 /-- Normalized nearest-neighbor posterior probability
 `p_x = (nnDist C x) ^ d / ∑_{z ∈ C} (nnDist C z) ^ d`. -/
+@[nolint defsWithUnderscore]
 def nnPosterior {E : Type*} [PseudoMetricSpace E] (d : ℝ) (C : Finset E) (x : E) : ℝ :=
   densityPosterior C (nnWeight d C) x
 
 /-- Definitional unfolding of `nnPosterior`. -/
 lemma nnPosterior_def {E : Type*} [PseudoMetricSpace E] (d : ℝ) (C : Finset E) (x : E) :
-    nnPosterior d C x = densityPosterior C (nnWeight d C) x := rfl
+    nnPosterior d C x = densityPosterior C (nnWeight d C) x := by rfl
 
 /-- On a metric space with `2 ≤ C.card`, `nnWeight d C x > 0` for every `x ∈ C`. -/
 lemma nnWeight_pos {E : Type*} [MetricSpace E] {C : Finset E} (hcard : 2 ≤ C.card)
@@ -580,12 +571,12 @@ end NearestNeighborDensity
 section OutlierComplexity
 
 /-- Canonical binary-word encoding of an encodable object `x : α` via `binaryWordEquiv`. -/
-def outlierWord {α : Type*} [Encodable α] (x : α) : List Bool :=
+@[nolint defsWithUnderscore] def outlierWord {α : Type*} [Encodable α] (x : α) : List Bool :=
   binaryWordEquiv (Encodable.encode x)
 
 /-- Definitional unfolding of `outlierWord`. -/
 lemma outlierWord_def {α : Type*} [Encodable α] (x : α) :
-    outlierWord x = binaryWordEquiv (Encodable.encode x) := rfl
+    outlierWord x = binaryWordEquiv (Encodable.encode x) := by rfl
 
 /-- `outlierWord` is injective. -/
 lemma outlierWord_injective {α : Type*} [Encodable α] :
@@ -602,12 +593,13 @@ lemma primrec_outlierWord {α : Type*} [Primcodable α] : Primrec (outlierWord (
   primrec_binaryWordEquiv.comp Primrec.encode
 
 /-- Prefix-free Kolmogorov complexity of an encodable object `x : α` under `outlierWord`. -/
+@[nolint defsWithUnderscore]
 noncomputable def outlierItemComplexity {α : Type*} [Encodable α] (x : α) : ℕ :=
   prefixComplexity (outlierWord x)
 
 /-- Definitional unfolding of `outlierItemComplexity`. -/
 lemma outlierItemComplexity_def {α : Type*} [Encodable α] (x : α) :
-    outlierItemComplexity x = prefixComplexity (outlierWord x) := rfl
+    outlierItemComplexity x = prefixComplexity (outlierWord x) := by rfl
 
 /-- For `n : ℕ`, unary `prefixComplexityNat n` is bounded above by `outlierItemComplexity n + c`. -/
 theorem exists_prefixComplexityNat_le_outlierItemComplexity :
@@ -678,7 +670,7 @@ theorem prefixComplexityNat_le_logb_add_two_logb :
   linarith
 
 /-- Self-delimiting unpairing inverse to `Computability.pairStrings` (defaulting to `([], [])`). -/
-def unpairStringsTotal (w : List Bool) : List Bool × List Bool :=
+@[nolint defsWithUnderscore] def unpairStringsTotal (w : List Bool) : List Bool × List Bool :=
   match decodeWithIndex w with
   | none => ([], [])
   | some (n, t) => (t.take n, t.drop n)
@@ -702,6 +694,7 @@ private lemma primrec_unpairStringsTotal : Primrec unpairStringsTotal := by
 
 /-- Stage search step decoding `(r, S, c_h)` from a paired word `w` and searching candidate `S[i]?`
 with `k`-step bounded evaluation `c_h.evaln k (encode z) = some r` where `(k, i) = s.unpair`. -/
+@[nolint defsWithUnderscore]
 def outlierSearchStep {α : Type*} [Primcodable α] (w : List Bool) (s : ℕ) : Option (List Bool) :=
   let p := unpairStringsTotal w
   let q := unpairStringsTotal p.1
@@ -796,6 +789,7 @@ lemma primrec_outlierSearchStep {α : Type*} [Primcodable α] :
   exact (Primrec.option_bind hoS hinner1).to₂
 
 /-- Partial recursive outlier-rank decoder running `Nat.rfindOpt` on `outlierSearchStep`. -/
+@[nolint defsWithUnderscore]
 noncomputable def outlierSearchDecode {α : Type*} [Primcodable α] (w : List Bool) :
     Part (List Bool) :=
   Nat.rfindOpt (outlierSearchStep (α := α) w)
@@ -860,7 +854,7 @@ private lemma isPrefixFreeMachine_bind_partrec {M : List Bool → List Bool →.
   · refine (hM.isPrefixFree_dom y).anti fun p hp ↦ ?_
     exact (Part.bind_dom.mp hp).1
 
-/-- **Eq. (20) (Variable computable ranker)**: for any `Primcodable` type `α`, there is a constant
+/-- **Eq. (29) (Variable computable ranker)**: for any `Primcodable` type `α`, there is a constant
 `C : ℕ` such that for any Kleene code `c_h` computing `h : α → ℕ` on `S`, any `x ∈ S` where `h` is
 injective at `x` on `S` satisfies `K(x) ≤ K(h(x)) + K(S) + K(c_h) + C`. -/
 theorem outlierItemComplexity_le_of_code {α : Type*} [Primcodable α] :
@@ -903,7 +897,7 @@ theorem outlierItemComplexity_le_of_code {α : Type*} [Primcodable α] :
     ← outlierItemComplexity_def, ← outlierItemComplexity_def, ← outlierItemComplexity_def] at hle
   exact hle
 
-/-- **Eq. (20) (Fixed computable ranker)**: for any fixed computable ranking function `h : α → ℕ`,
+/-- **Eq. (29) (Fixed computable ranker)**: for any fixed computable ranking function `h : α → ℕ`,
 there is a constant `C_h : ℕ` such that for any finite candidate list `S : List α` and `x ∈ S` on
 which `h` is injective on `S`, `K(x) ≤ K(h(x)) + K(S) + C_h`. -/
 theorem outlierItemComplexity_le_of_computable {α : Type*} [Primcodable α] {h : α → ℕ}
@@ -922,7 +916,7 @@ theorem outlierItemComplexity_le_of_computable {α : Type*} [Primcodable α] {h 
   have hbound := hC c_h h S x hx heval fun z hz hzx ↦ hinj hz hx hzx
   omega
 
-/-- **Eq. (21) (Logarithmic outlier complexity bound, variable computable ranker)**:
+/-- **Eq. (30) (Logarithmic outlier complexity bound, variable computable ranker)**:
 `K(x) ≤ log₂(h(x)) + 2 log₂(log₂(h(x)) + 2) + K(S) + K(c_h) + C`. -/
 theorem outlierItemComplexity_le_logb_of_code {α : Type*} [Primcodable α] :
     ∃ C : ℕ, ∀ (c_h : Nat.Partrec.Code) (h : α → ℕ) (S : List α) (x : α),
@@ -944,7 +938,7 @@ theorem outlierItemComplexity_le_logb_of_code {α : Type*} [Primcodable α] :
   push_cast
   linarith
 
-/-- **Eq. (21) (Logarithmic outlier complexity bound, fixed computable ranker)**:
+/-- **Eq. (30) (Logarithmic outlier complexity bound, fixed computable ranker)**:
 `K(x) ≤ log₂(h(x)) + 2 log₂(log₂(h(x)) + 2) + K(S) + C_h`. -/
 theorem outlierItemComplexity_le_logb_of_computable {α : Type*} [Primcodable α] {h : α → ℕ}
     (hh : Computable h) :
@@ -971,12 +965,12 @@ noncomputable section
 
 /-- Explicit 5-element finite candidate set `{0, 1/1000, -1/1000, 10, 20}` illustrating that a
 low-complexity element (`0`) need not be a nearest-neighbor outlier. -/
-def nonConverseSet : Finset ℝ :=
+@[nolint defsWithUnderscore] def nonConverseSet : Finset ℝ :=
   {0, 1 / 1000, -1 / 1000, 10, 20}
 
 /-- Definitional unfolding of `nonConverseSet`. -/
 lemma nonConverseSet_def :
-    nonConverseSet = ({0, 1 / 1000, -1 / 1000, 10, 20} : Finset ℝ) := rfl
+    nonConverseSet = ({0, 1 / 1000, -1 / 1000, 10, 20} : Finset ℝ) := by rfl
 
 /-- `nonConverseSet` has cardinality `5`. -/
 lemma nonConverseSet_card : nonConverseSet.card = 5 := by

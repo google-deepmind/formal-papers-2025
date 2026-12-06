@@ -26,8 +26,8 @@ import Mathlib.Probability.Independence.Integration
 
 Formalizes Section 3.2 and Appendix B of Nikolaj T. Mücke and Benjamin Sanderse, *Physics-aware
 generative models for turbulent fluid flows through energy-consistent stochastic interpolants*
-(`arXiv:2504.05852v1`), under standard Lean axioms (`\label{theorem:energy_interpolant}`,
-`appendix_proof.tex` lines 1–58; see `README.md`
+(`arXiv:2504.05852v1`), under standard Lean axioms (Theorem 3.1, `sections/methodology.tex`,
+lines 19–34; `sections/appendix_proof.tex`, lines 1–58; see `README.md`
 `## Formalization Notes`).
 -/
 
@@ -45,6 +45,7 @@ variable {d : ℕ} {Ω : Type*}
 /-! ### 1. Kinetic Energy Functional and Appendix B Vector Calculus -/
 
 /-- Kinetic energy `Q(x) = (1 / 2) * ‖x‖₂²` on `EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 def interpolantEnergy (x : EuclideanSpace ℝ (Fin d)) : ℝ := (1 / 2 : ℝ) * ‖x‖ ^ 2
 /-- Definitional unfolding of `interpolantEnergy`. -/
 theorem interpolantEnergy_def : interpolantEnergy (d := d) = fun x ↦ (1 / 2 : ℝ) * ‖x‖ ^ 2 := by
@@ -104,6 +105,7 @@ theorem laplacian_interpolantEnergy (x : EuclideanSpace ℝ (Fin d)) :
 /-! ### 2. Dot-Product Expansion, Separable Itô Formula, and Theorem 3.1 -/
 
 /-- Expected energy-rate kernel `H_τ(x₀, x₁; α_τ, β_τ, γ_τ)` (`methodology.tex`, line 32). -/
+@[nolint defsWithUnderscore]
 def energyRateKernel (d : ℕ) (α α' β β' γ γ' : ℝ → ℝ) (τ : ℝ)
     (x₀ x₁ : EuclideanSpace ℝ (Fin d)) : ℝ :=
   α' τ * α τ * ‖x₀‖ ^ 2 + β' τ * β τ * ‖x₁‖ ^ 2 + (β' τ * α τ + α' τ * β τ) * ⟪x₀, x₁⟫ +
@@ -365,6 +367,7 @@ theorem integral_inner_stochasticInterpolant_interpolantDrift
       ((stronglyMeasurable_euclidean_iff.mp hx₁) i).measurable τ).symm)
 
 /-- Closed-form expected kinetic energy curve `E[(1 / 2) ‖I_t‖₂²]`. -/
+@[nolint defsWithUnderscore]
 def expectedInterpolantEnergy (P : Measure Ω) (α β γ : ℝ → ℝ)
     (x₀ x₁ : Ω → EuclideanSpace ℝ (Fin d)) (t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (α t) ^ 2 * (∫ ω, ‖x₀ ω‖ ^ 2 ∂P) + (1 / 2 : ℝ) * (β t) ^ 2 * (∫ ω, ‖x₁ ω‖ ^ 2 ∂P) +
@@ -537,7 +540,9 @@ theorem integral_interpolantEnergy_eq_add_intervalIntegral
 
 /-! ### 3. Energy Loss, Transport Cost, and Schedule Optimization Theory -/
 
-/-- Literal signed energy-rate integral printed in Equation (7). -/
+/-- Literal signed energy-rate integral printed in Equation (14) (`sections/methodology.tex`,
+lines 40–47). -/
+@[nolint defsWithUnderscore]
 def signedEnergyLoss (P : Measure Ω) (α α' β β' γ γ' : ℝ → ℝ)
     (x₀ x₁ : Ω → EuclideanSpace ℝ (Fin d))
     (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
@@ -547,7 +552,9 @@ theorem signedEnergyLoss_def (P : Measure Ω) (α α' β β' γ γ')
     (x₀ x₁ : Ω → EuclideanSpace ℝ (Fin d)) (k) :
     signedEnergyLoss P α α' β β' γ γ' x₀ x₁ k = ∫ τ in (0 : ℝ)..1, ∫ ω,
       (energyRateKernel d α α' β β' γ γ' τ (x₀ ω) (x₁ ω) - k τ (x₀ ω) (x₁ ω)) ∂P := by rfl
-/-- Squared expected energy-rate discrepancy loss `∫_0^1 (E[H_τ - k_τ])² dτ` (Section 3.2). -/
+/-- Squared expected energy-rate discrepancy loss `∫_0^1 (E[H_τ - k_τ])² dτ` (repaired form of
+Equation (14), `sections/methodology.tex`, lines 40–52). -/
+@[nolint defsWithUnderscore]
 def energyConsistencyLoss (P : Measure Ω) (α α' β β' γ γ' : ℝ → ℝ)
     (x₀ x₁ : Ω → EuclideanSpace ℝ (Fin d))
     (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
@@ -558,7 +565,9 @@ theorem energyConsistencyLoss_def (P : Measure Ω) (α α' β β' γ γ')
     energyConsistencyLoss P α α' β β' γ γ' x₀ x₁ k = ∫ τ in (0 : ℝ)..1,
       (∫ ω, (energyRateKernel d α α' β β' γ γ' τ (x₀ ω) (x₁ ω) - k τ (x₀ ω) (x₁ ω)) ∂P) ^ 2 := by
   rfl
-/-- Empirical signed Monte Carlo sum printed in Equation (7) (`methodology.tex`, line 49). -/
+/-- Empirical signed Monte Carlo sum printed in Equation (14) (`sections/methodology.tex`,
+line 49). -/
+@[nolint defsWithUnderscore]
 def empiricalSignedEnergyLoss {Nτ Ns : ℕ} (α α' β β' γ γ' : ℝ → ℝ) (τs : Fin Nτ → ℝ)
     (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d))
     (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
@@ -570,6 +579,7 @@ theorem empiricalSignedEnergyLoss_def {Nτ Ns : ℕ} (α α' β β' γ γ') (τs
       ∑ i : Fin Nτ, ∑ j : Fin Ns, (energyRateKernel d α α' β β' γ γ' (τs i) (x₀s j) (x₁s j) -
         k (τs i) (x₀s j) (x₁s j)) := by rfl
 /-- Empirical squared ensemble-rate energy-consistency loss over `Nτ` times and `Ns` pairs. -/
+@[nolint defsWithUnderscore]
 def empiricalEnergyConsistencyLoss {Nτ Ns : ℕ} (α α' β β' γ γ' : ℝ → ℝ) (τs : Fin Nτ → ℝ)
     (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d))
     (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
@@ -594,7 +604,7 @@ private lemma continuous_integral_energyRateKernel [IsProbabilityMeasure P] (hα
         γ' τ * γ τ * τ * (d : ℝ) + ((d : ℝ) / 2) * (γ τ) ^ 2 from
       funext fun τ ↦ integral_energyRateKernel_eq α α' β β' γ γ' τ hx₀₂ hx₁₂]; fun_prop
 
-/-- Telescoping of `signedEnergyLoss` (Equation (7)) across all `C¹` boundary schedules. -/
+/-- Telescoping of `signedEnergyLoss` (Equation (14)) across all `C¹` boundary schedules. -/
 theorem signedEnergyLoss_eq_endpoint_diff [IsProbabilityMeasure P]
     (hsch : IsInterpolantSchedule α β γ) (hα : ∀ s, HasDerivAt α (α' s) s) (hα' : Continuous α')
     (hβ : ∀ s, HasDerivAt β (β' s) s) (hβ' : Continuous β') (hγ : ∀ s, HasDerivAt γ (γ' s) s)
@@ -692,6 +702,7 @@ theorem energyConsistencyLoss_fourier_zero_eq_zero [IsProbabilityMeasure P]
       intervalIntegral.integral_zero]⟩
 
 /-- Continuous-time Benamou–Brenier transport cost. -/
+@[nolint defsWithUnderscore]
 def transportCost (P : Measure Ω) (α' β' γ' : ℝ → ℝ)
     (x₀ x₁ : Ω → EuclideanSpace ℝ (Fin d)) (W : Fin d → ℝ≥0 → Ω → ℝ) : ℝ :=
   ∫ τ in (0 : ℝ)..1, ∫ ω, ‖interpolantDrift α' β' γ' x₀ x₁ W τ.toNNReal ω‖ ^ 2 ∂P
@@ -701,7 +712,8 @@ theorem transportCost_def (P : Measure Ω) (α' β' γ') (x₀ x₁ : Ω → Euc
 theorem transportCost_nonneg (P : Measure Ω) (α' β' γ') (x₀ x₁ : Ω → EuclideanSpace ℝ (Fin d)) (W) :
     0 ≤ transportCost P α' β' γ' x₀ x₁ W :=
   intervalIntegral.integral_nonneg zero_le_one fun _ _ ↦ integral_nonneg fun _ ↦ sq_nonneg _
-/-- Empirical Monte Carlo transport loss (`methodology.tex`, Equation (10)). -/
+/-- Empirical Monte Carlo transport loss (`sections/methodology.tex`, Equation (18), line 87). -/
+@[nolint defsWithUnderscore]
 def empiricalTransportLoss {Nτ Ns : ℕ} (α' β' γ' : ℝ → ℝ) (τs : Fin Nτ → ℝ)
     (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d)) (ws : Fin Nτ → EuclideanSpace ℝ (Fin d)) : ℝ :=
   (1 / ((Nτ : ℝ) * (Ns : ℝ))) * ∑ i : Fin Nτ, ∑ j : Fin Ns,
@@ -715,8 +727,34 @@ theorem empiricalTransportLoss_nonneg {Nτ Ns : ℕ} (α' β' γ') (τs : Fin N�
     (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d)) (ws) :
     0 ≤ empiricalTransportLoss α' β' γ' τs x₀s x₁s ws :=
   mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)
-/-- Combined interpolant pretraining loss `L_energy + L_transport`.
--/
+/-- Literal combined interpolant loss `signedEnergyLoss + transportCost` from Equations (14)
+and (17) (`sections/methodology.tex`, lines 40–50, 78). -/
+@[nolint defsWithUnderscore]
+def literalInterpolantLoss (P : Measure Ω) (α α' β β' γ γ' : ℝ → ℝ)
+    (x₀ x₁ : Ω → EuclideanSpace ℝ (Fin d)) (W : Fin d → ℝ≥0 → Ω → ℝ)
+    (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
+  signedEnergyLoss P α α' β β' γ γ' x₀ x₁ k + transportCost P α' β' γ' x₀ x₁ W
+theorem literalInterpolantLoss_def (P : Measure Ω) (α α' β β' γ γ')
+    (x₀ x₁ : Ω → EuclideanSpace ℝ (Fin d)) (W k) :
+    literalInterpolantLoss P α α' β β' γ γ' x₀ x₁ W k =
+      signedEnergyLoss P α α' β β' γ γ' x₀ x₁ k + transportCost P α' β' γ' x₀ x₁ W := by rfl
+/-- Empirical literal combined loss `empiricalSignedEnergyLoss + empiricalTransportLoss`. -/
+@[nolint defsWithUnderscore]
+def empiricalLiteralInterpolantLoss {Nτ Ns : ℕ} (α α' β β' γ γ' : ℝ → ℝ) (τs : Fin Nτ → ℝ)
+    (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d)) (ws : Fin Nτ → EuclideanSpace ℝ (Fin d))
+    (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
+  empiricalSignedEnergyLoss α α' β β' γ γ' τs x₀s x₁s k +
+    empiricalTransportLoss α' β' γ' τs x₀s x₁s ws
+theorem empiricalLiteralInterpolantLoss_def {Nτ Ns : ℕ} (α α' β β' γ γ' : ℝ → ℝ)
+    (τs : Fin Nτ → ℝ) (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d))
+    (ws : Fin Nτ → EuclideanSpace ℝ (Fin d))
+    (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) :
+    empiricalLiteralInterpolantLoss α α' β β' γ γ' τs x₀s x₁s ws k =
+      empiricalSignedEnergyLoss α α' β β' γ γ' τs x₀s x₁s k +
+        empiricalTransportLoss α' β' γ' τs x₀s x₁s ws := by rfl
+/-- Repaired combined interpolant pretraining loss `energyConsistencyLoss + transportCost`
+(`sections/methodology.tex`, Equation (17), line 78). -/
+@[nolint defsWithUnderscore]
 def interpolantLoss (P : Measure Ω) (α α' β β' γ γ' : ℝ → ℝ)
     (x₀ x₁ : Ω → EuclideanSpace ℝ (Fin d)) (W : Fin d → ℝ≥0 → Ω → ℝ)
     (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
@@ -730,7 +768,8 @@ theorem interpolantLoss_nonneg (P : Measure Ω) (α α' β β' γ γ')
     0 ≤ interpolantLoss P α α' β β' γ γ' x₀ x₁ W k :=
   add_nonneg (energyConsistencyLoss_nonneg _ _ _ _ _ _ _ _ _ _) (transportCost_nonneg _ _ _ _ _ _ _)
 /-- Empirical combined interpolant loss `empiricalEnergyConsistencyLoss + empiricalTransportLoss`
-(`\label{eq:interpolant_loss}` and `\label{alg:interpolant_optimization}`). -/
+(Equation (17) and Algorithm 2, `sections/methodology.tex`, lines 78, 92–104). -/
+@[nolint defsWithUnderscore]
 def empiricalInterpolantLoss {Nτ Ns : ℕ} (α α' β β' γ γ' : ℝ → ℝ) (τs : Fin Nτ → ℝ)
     (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d)) (ws : Fin Nτ → EuclideanSpace ℝ (Fin d))
     (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
@@ -748,55 +787,73 @@ theorem empiricalInterpolantLoss_nonneg {Nτ Ns : ℕ} (α α' β β' γ γ' : �
     0 ≤ empiricalInterpolantLoss α α' β β' γ γ' τs x₀s x₁s ws k :=
   add_nonneg (empiricalEnergyConsistencyLoss_nonneg _ _ _ _ _ _ _ _ _ _)
     (empiricalTransportLoss_nonneg _ _ _ _ _ _ _)
-/-- Epoch loop of Algorithm 2: evaluates Fourier schedules
-`(fourierAlpha Nα cα, fourierBeta Nβ cβ)` and `empiricalInterpolantLoss`, then applies
-`optimizer` for `epochs` steps. -/
+/-- Empirical interpolant objective viewed as a function of Fourier parameters `(cα, cβ)`. -/
+@[nolint defsWithUnderscore]
+def empiricalInterpolantObjective {Nτ Ns : ℕ} (Nα Nβ : ℕ) (γ γ' : ℝ → ℝ) (τs : Fin Nτ → ℝ)
+    (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d)) (ws : Fin Nτ → EuclideanSpace ℝ (Fin d))
+    (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (p : (Fin Nα → ℝ) × (Fin Nβ → ℝ)) : ℝ :=
+  empiricalInterpolantLoss (fourierAlpha Nα p.1) (fourierAlphaDeriv Nα p.1)
+    (fourierBeta Nβ p.2) (fourierBetaDeriv Nβ p.2) γ γ' τs x₀s x₁s ws k
+theorem empiricalInterpolantObjective_def {Nτ Ns : ℕ} (Nα Nβ : ℕ) (γ γ' : ℝ → ℝ)
+    (τs : Fin Nτ → ℝ) (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d))
+    (ws : Fin Nτ → EuclideanSpace ℝ (Fin d))
+    (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
+    (p : (Fin Nα → ℝ) × (Fin Nβ → ℝ)) :
+    empiricalInterpolantObjective Nα Nβ γ γ' τs x₀s x₁s ws k p =
+      empiricalInterpolantLoss (fourierAlpha Nα p.1) (fourierAlphaDeriv Nα p.1)
+        (fourierBeta Nβ p.2) (fourierBetaDeriv Nβ p.2) γ γ' τs x₀s x₁s ws k := by rfl
+/-- Epoch loop of Algorithm 2 (`sections/methodology.tex`, lines 92–104): passes the parameter
+pair `(cα, cβ)` and the full loss objective `empiricalInterpolantObjective` (supporting gradient,
+Newton, and line-search optimizers as in `sections/implementation.tex`, line 36) to `optimizer`. -/
+@[nolint defsWithUnderscore]
 def interpolantOptimizationLoop {Nτ Ns : ℕ} (Nα Nβ : ℕ) (γ γ' : ℝ → ℝ) (τs : Fin Nτ → ℝ)
     (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d)) (ws : Fin Nτ → EuclideanSpace ℝ (Fin d))
     (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
-    (optimizer : (Fin Nα → ℝ) × (Fin Nβ → ℝ) → ℝ → (Fin Nα → ℝ) × (Fin Nβ → ℝ))
+    (optimizer : (Fin Nα → ℝ) × (Fin Nβ → ℝ) → (((Fin Nα → ℝ) × (Fin Nβ → ℝ)) → ℝ) →
+      (Fin Nα → ℝ) × (Fin Nβ → ℝ))
     (init : (Fin Nα → ℝ) × (Fin Nβ → ℝ)) : ℕ → (Fin Nα → ℝ) × (Fin Nβ → ℝ)
   | 0 => init
   | e + 1 =>
     let prev := interpolantOptimizationLoop Nα Nβ γ γ' τs x₀s x₁s ws k optimizer init e
-    optimizer prev (empiricalInterpolantLoss (fourierAlpha Nα prev.1) (fourierAlphaDeriv Nα prev.1)
-      (fourierBeta Nβ prev.2) (fourierBetaDeriv Nβ prev.2) γ γ' τs x₀s x₁s ws k)
+    optimizer prev (empiricalInterpolantObjective Nα Nβ γ γ' τs x₀s x₁s ws k)
 theorem interpolantOptimizationLoop_def {Nτ Ns : ℕ} (Nα Nβ : ℕ) (γ γ' : ℝ → ℝ) (τs : Fin Nτ → ℝ)
     (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d)) (ws : Fin Nτ → EuclideanSpace ℝ (Fin d))
     (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
-    (optimizer : (Fin Nα → ℝ) × (Fin Nβ → ℝ) → ℝ → (Fin Nα → ℝ) × (Fin Nβ → ℝ))
+    (optimizer : (Fin Nα → ℝ) × (Fin Nβ → ℝ) → (((Fin Nα → ℝ) × (Fin Nβ → ℝ)) → ℝ) →
+      (Fin Nα → ℝ) × (Fin Nβ → ℝ))
     (init : (Fin Nα → ℝ) × (Fin Nβ → ℝ)) :
     interpolantOptimizationLoop Nα Nβ γ γ' τs x₀s x₁s ws k optimizer init 0 = init ∧
       ∀ e : ℕ, interpolantOptimizationLoop Nα Nβ γ γ' τs x₀s x₁s ws k optimizer init (e + 1) =
         let prev := interpolantOptimizationLoop Nα Nβ γ γ' τs x₀s x₁s ws k optimizer init e
-        optimizer prev (empiricalInterpolantLoss (fourierAlpha Nα prev.1)
-          (fourierAlphaDeriv Nα prev.1) (fourierBeta Nβ prev.2) (fourierBetaDeriv Nβ prev.2)
-          γ γ' τs x₀s x₁s ws k) := ⟨by rfl, fun _ ↦ by rfl⟩
+        optimizer prev (empiricalInterpolantObjective Nα Nβ γ γ' τs x₀s x₁s ws k) :=
+  ⟨by rfl, fun _ ↦ by rfl⟩
 @[simp, grind =] theorem interpolantOptimizationLoop_zero {Nτ Ns : ℕ} (Nα Nβ : ℕ) (γ γ' : ℝ → ℝ)
     (τs : Fin Nτ → ℝ) (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d))
     (ws : Fin Nτ → EuclideanSpace ℝ (Fin d))
     (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
-    (optimizer : (Fin Nα → ℝ) × (Fin Nβ → ℝ) → ℝ → (Fin Nα → ℝ) × (Fin Nβ → ℝ))
+    (optimizer : (Fin Nα → ℝ) × (Fin Nβ → ℝ) → (((Fin Nα → ℝ) × (Fin Nβ → ℝ)) → ℝ) →
+      (Fin Nα → ℝ) × (Fin Nβ → ℝ))
     (init : (Fin Nα → ℝ) × (Fin Nβ → ℝ)) :
     interpolantOptimizationLoop Nα Nβ γ γ' τs x₀s x₁s ws k optimizer init 0 = init := by rfl
 @[simp, grind =] theorem interpolantOptimizationLoop_succ {Nτ Ns : ℕ} (Nα Nβ : ℕ) (γ γ' : ℝ → ℝ)
     (τs : Fin Nτ → ℝ) (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d))
     (ws : Fin Nτ → EuclideanSpace ℝ (Fin d))
     (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
-    (optimizer : (Fin Nα → ℝ) × (Fin Nβ → ℝ) → ℝ → (Fin Nα → ℝ) × (Fin Nβ → ℝ))
+    (optimizer : (Fin Nα → ℝ) × (Fin Nβ → ℝ) → (((Fin Nα → ℝ) × (Fin Nβ → ℝ)) → ℝ) →
+      (Fin Nα → ℝ) × (Fin Nβ → ℝ))
     (init : (Fin Nα → ℝ) × (Fin Nβ → ℝ)) (e : ℕ) :
     interpolantOptimizationLoop Nα Nβ γ γ' τs x₀s x₁s ws k optimizer init (e + 1) =
       let prev := interpolantOptimizationLoop Nα Nβ γ γ' τs x₀s x₁s ws k optimizer init e
-      optimizer prev (empiricalInterpolantLoss (fourierAlpha Nα prev.1)
-        (fourierAlphaDeriv Nα prev.1) (fourierBeta Nβ prev.2) (fourierBetaDeriv Nβ prev.2)
-        γ γ' τs x₀s x₁s ws k) := by rfl
+      optimizer prev (empiricalInterpolantObjective Nα Nβ γ γ' τs x₀s x₁s ws k) := by rfl
 /-- Every epoch output of `interpolantOptimizationLoop` satisfies `IsInterpolantSchedule` whenever
 `γ 1 = 0`. -/
 theorem isInterpolantSchedule_interpolantOptimizationLoop {Nτ Ns : ℕ} (Nα Nβ : ℕ)
     {γ γ' : ℝ → ℝ} (hγ : γ 1 = 0) (τs : Fin Nτ → ℝ)
     (x₀s x₁s : Fin Ns → EuclideanSpace ℝ (Fin d)) (ws : Fin Nτ → EuclideanSpace ℝ (Fin d))
     (k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
-    (optimizer : (Fin Nα → ℝ) × (Fin Nβ → ℝ) → ℝ → (Fin Nα → ℝ) × (Fin Nβ → ℝ))
+    (optimizer : (Fin Nα → ℝ) × (Fin Nβ → ℝ) → (((Fin Nα → ℝ) × (Fin Nβ → ℝ)) → ℝ) →
+      (Fin Nα → ℝ) × (Fin Nβ → ℝ))
     (init : (Fin Nα → ℝ) × (Fin Nβ → ℝ)) (epochs : ℕ) :
     let out := interpolantOptimizationLoop Nα Nβ γ γ' τs x₀s x₁s ws k optimizer init epochs
     IsInterpolantSchedule (fourierAlpha Nα out.1) (fourierBeta Nβ out.2) γ :=
@@ -882,6 +939,78 @@ theorem transportCost_linear_eq (hW : ∀ i : Fin d, IsFilteredPreBrownianReal �
     ((hasDerivAt_id s).const_sub 1).congr_deriv (by ring)
   rw [transportCost_eq_linear_add_excess hW hsch hα continuous_const hasDerivAt_id
     continuous_const hγ' hx₀ hx₀₂ hx₁ hx₁₂]; simp
+
+/-- Literal `L_interpolant` (Equations (14) and (17)) decomposes into a schedule-independent
+endpoint difference plus `transportCost`. -/
+theorem literalInterpolantLoss_eq_endpoint_diff_add_transportCost [IsProbabilityMeasure P]
+    (hsch : IsInterpolantSchedule α β γ) (hα : ∀ s, HasDerivAt α (α' s) s) (hα' : Continuous α')
+    (hβ : ∀ s, HasDerivAt β (β' s) s) (hβ' : Continuous β') (hγ : ∀ s, HasDerivAt γ (γ' s) s)
+    (hγ' : Continuous γ') (hx₀₂ : MemLp x₀ 2 P) (hx₁₂ : MemLp x₁ 2 P)
+    {k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hk_int : ∀ τ ∈ Set.Icc (0 : ℝ) 1, Integrable (fun ω ↦ k τ (x₀ ω) (x₁ ω)) P)
+    (hk_ivl : IntervalIntegrable (fun τ ↦ ∫ ω, k τ (x₀ ω) (x₁ ω) ∂P) volume 0 1)
+    (W : Fin d → ℝ≥0 → Ω → ℝ) :
+    literalInterpolantLoss P α α' β β' γ γ' x₀ x₁ W k =
+      ((∫ ω, interpolantEnergy (x₁ ω) ∂P) - (∫ ω, interpolantEnergy (x₀ ω) ∂P) -
+          ∫ τ in (0 : ℝ)..1, ∫ ω, k τ (x₀ ω) (x₁ ω) ∂P) + transportCost P α' β' γ' x₀ x₁ W := by
+  rw [literalInterpolantLoss_def, signedEnergyLoss_eq_endpoint_diff hsch hα hα' hβ hβ' hγ hγ'
+    hx₀₂ hx₁₂ hk_int hk_ivl]
+
+/-- Because `signedEnergyLoss` telescopes, `literalInterpolantLoss` is globally minimized by the
+linear schedule `(1 - τ, τ)`. -/
+theorem literalInterpolantLoss_ge_linear [IsProbabilityMeasure P]
+    (hW : ∀ i : Fin d, IsFilteredPreBrownianReal ℱ (W i) P)
+    (hsch : IsInterpolantSchedule α β γ) (hα : ∀ s, HasDerivAt α (α' s) s) (hα' : Continuous α')
+    (hβ : ∀ s, HasDerivAt β (β' s) s) (hβ' : Continuous β') (hγ : ∀ s, HasDerivAt γ (γ' s) s)
+    (hγ' : Continuous γ') (hx₀ : StronglyMeasurable[ℱ 0] x₀) (hx₀₂ : MemLp x₀ 2 P)
+    (hx₁ : StronglyMeasurable[ℱ 0] x₁) (hx₁₂ : MemLp x₁ 2 P)
+    {k : ℝ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ}
+    (hk_int : ∀ τ ∈ Set.Icc (0 : ℝ) 1, Integrable (fun ω ↦ k τ (x₀ ω) (x₁ ω)) P)
+    (hk_ivl : IntervalIntegrable (fun τ ↦ ∫ ω, k τ (x₀ ω) (x₁ ω) ∂P) volume 0 1) :
+    literalInterpolantLoss P (fun τ ↦ 1 - τ) (fun _ ↦ -1) id (fun _ ↦ 1) γ γ' x₀ x₁ W k ≤
+      literalInterpolantLoss P α α' β β' γ γ' x₀ x₁ W k := by
+  have hschLin : IsInterpolantSchedule (fun τ ↦ 1 - τ) id γ :=
+    isInterpolantSchedule_iff.mpr
+      ⟨by simp, by simp, by simp, by simp, (isInterpolantSchedule_iff.mp hsch).2.2.2.2⟩
+  have hαLin : ∀ s : ℝ, HasDerivAt (fun τ ↦ 1 - τ) (-1) s := fun s ↦
+    ((hasDerivAt_id s).const_sub 1).congr_deriv (by ring)
+  rw [literalInterpolantLoss_eq_endpoint_diff_add_transportCost hschLin hαLin continuous_const
+      hasDerivAt_id continuous_const hγ hγ' hx₀₂ hx₁₂ hk_int hk_ivl,
+    literalInterpolantLoss_eq_endpoint_diff_add_transportCost hsch hα hα' hβ hβ' hγ hγ'
+      hx₀₂ hx₁₂ hk_int hk_ivl,
+    transportCost_linear_eq hW hγ' hx₀ hx₀₂ hx₁ hx₁₂]
+  linarith [transportCost_ge_linear hW hsch hα hα' hβ hβ' hγ' hx₀ hx₀₂ hx₁ hx₁₂]
+
+/-- The linear minimizer `(1 - τ, τ)` of `literalInterpolantLoss` fails energy conservation on
+uncorrelated stationary `L²` endpoints (`E[E(I_{1/2})] = (1/2) E[E(I_0)]`). -/
+theorem linear_schedule_fails_energy_conservation [IsProbabilityMeasure P]
+    (hx₀₂ : MemLp x₀ 2 P) (hx₁₂ : MemLp x₁ 2 P) (hpos : 0 < ∫ ω, ‖x₀ ω‖ ^ 2 ∂P)
+    (hstat : ∫ ω, ‖x₀ ω‖ ^ 2 ∂P = ∫ ω, ‖x₁ ω‖ ^ 2 ∂P) (horth : ∫ ω, ⟪x₀ ω, x₁ ω⟫ ∂P = 0) :
+    expectedInterpolantEnergy P (fun τ ↦ 1 - τ) id 0 x₀ x₁ (1 / 2) =
+        (1 / 2 : ℝ) * expectedInterpolantEnergy P (fun τ ↦ 1 - τ) id 0 x₀ x₁ 0 ∧
+      expectedInterpolantEnergy P (fun τ ↦ 1 - τ) id 0 x₀ x₁ (1 / 2) <
+        expectedInterpolantEnergy P (fun τ ↦ 1 - τ) id 0 x₀ x₁ 0 ∧
+      0 < energyConsistencyLoss P (fun τ ↦ 1 - τ) (fun _ ↦ -1) id (fun _ ↦ 1) 0 0 x₀ x₁ 0 := by
+  have h0 : expectedInterpolantEnergy P (fun τ ↦ 1 - τ) id 0 x₀ x₁ 0 =
+      (1 / 2 : ℝ) * ∫ ω, ‖x₀ ω‖ ^ 2 ∂P := by simp [expectedInterpolantEnergy_apply]
+  have hmid : expectedInterpolantEnergy P (fun τ ↦ 1 - τ) id 0 x₀ x₁ (1 / 2) =
+      (1 / 4 : ℝ) * ∫ ω, ‖x₀ ω‖ ^ 2 ∂P := by
+    simp only [expectedInterpolantEnergy_apply, id_eq, Pi.zero_apply, ne_eq, OfNat.ofNat_ne_zero,
+      not_false_eq_true, zero_pow, mul_zero, add_zero, horth, hstat]
+    ring
+  refine ⟨by rw [h0, hmid]; ring, by rw [h0, hmid]; linarith, ?_⟩
+  refine lt_of_le_of_ne (energyConsistencyLoss_nonneg _ _ _ _ _ _ _ _ _ _) (Ne.symm fun hc ↦ ?_)
+  have hat0 := (energyConsistencyLoss_eq_zero_iff
+    ((continuous_const.sub continuous_id)) continuous_const continuous_id continuous_const
+    continuous_const continuous_const hx₀₂ hx₁₂ (fun _ _ ↦ integrable_zero _ _ _)
+    (by simp only [Pi.zero_apply, integral_zero]; exact continuousOn_const)).mp hc 0
+      ⟨le_rfl, zero_le_one⟩
+  simp only [Pi.zero_apply, sub_zero] at hat0
+  rw [integral_energyRateKernel_eq _ _ _ _ _ _ 0 hx₀₂ hx₁₂, horth] at hat0
+  norm_num [Pi.zero_apply] at hat0
+  change -∫ ω, ‖x₀ ω‖ ^ 2 ∂P + (d : ℝ) / 2 * (0 : ℝ) ^ 2 = 0 at hat0
+  norm_num at hat0
+  linarith
 
 end Measurable
 
@@ -1015,7 +1144,7 @@ theorem exists_counterexample_appendixB_inner_expansion :
   have hvar := (((isFilteredPreBrownianReal_modelWiener₂ 0).toIsPreBrownianReal).hasLaw_eval
     (1 / 2 : ℝ≥0)).variance_eq
   rw [variance_congr hW0_zero, variance_zero, variance_id_gaussianReal] at hvar; norm_num at hvar
-/-- Discrepancy 2 counterexample (`methodology.tex`, Equation (7)). -/
+/-- Discrepancy 2 counterexample (`sections/methodology.tex`, Equation (14), lines 40–50). -/
 theorem quadratic_schedule_signedEnergyLoss_zero_and_energyConsistencyLoss_pos :
     ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (P : @Measure Ω mΩ) (_ : @IsProbabilityMeasure Ω mΩ P)
       (x₀ x₁ : Ω → EuclideanSpace ℝ (Fin 2)),

@@ -26,8 +26,8 @@ import TauCeti.Combinatorics.Graph.Simple
 # Segmental Spanning Forest Counts for Modified Cycle and Complete Graph Families
 
 Formalization of Sections 7.2 ("Modified cycle graphs": Lemma 7.5, Proposition 7.6, repaired
-Proposition 7.7, and counterexample `prop_7_7_counterexample` on `C_5(3; 2, 4)`) and 7.3
-("Complete graphs": Cayley's formula and Proposition 7.8) of Debanjana Kundu and Katharina
+Proposition 7.8, and counterexample `prop_7_7_counterexample` on `C_5(3; 2, 4)`) and 7.3
+("Complete graphs": Cayley's formula and Proposition 7.9) of Debanjana Kundu and Katharina
 Mueller, "Understanding ramification of branched `ℤ_p`-covers" (`arXiv:2508.15677`).
 -/
 
@@ -543,7 +543,7 @@ theorem segmentalForestCount_modifiedCycleGraph_same_arc (n t i j : ℕ) (hn : 3
       show 1 * (t - 1 + 1) - 1 = t - 1 by omega, mul_comm]
   · rfl
 
-/-- **Repaired Proposition 7.7 (`arXiv:2508.15677`)**: for `X = C_n(t; i, j)` with
+/-- **Repaired Proposition 7.8 (`arXiv:2508.15677`)**: for `X = C_n(t; i, j)` with
 `2 ≤ i < t < j ≤ n`, the exact segmental 2-forest count relative to `{v_1, v_t}` is
 `(n - j + 1) * ((i - 1) * (j - i + 1) + (t - i)) + (j - t) * ((t - i) * (n - j + i + 1) +
 (i - 1))`. (In `arXiv:2508.15677`, the factor `n - j + i + 1` in the second term was printed as
@@ -897,7 +897,7 @@ theorem segmentalForestCount_modifiedCycleGraph_cross_arc (n t i j : ℕ) (hi : 
     show j ≤ n by omega, show i ≤ t by omega, show t ≤ j by omega]
   ring
 
-/-- Counterexample to the printed formula of Proposition 7.7 in `arXiv:2508.15677`:
+/-- Counterexample to the printed formula of Proposition 7.8 in `arXiv:2508.15677`:
 on `C_5(3; 2, 4)` (`n = 5`, `t = 3`, `i = 2`, `j = 4`), every standing assumption holds
 (including `2 ≤ t ≤ ⌈n/2⌉ = 3`, `2 ≤ i ≤ t - 1`, and `t + 1 ≤ j ≤ n`), yet the exact count is
 `13` whereas the printed formula evaluates to `14`. -/
@@ -1063,7 +1063,7 @@ theorem spanningTreeCount_completeSerreGraph (n : ℕ) (hn : 1 ≤ n) :
   rw [Graph.spanningTreeCount_def, ← Nat.card_coe_set_eq, Nat.card_congr e,
     SimpleGraph.natCard_isTree (Fin n), Nat.card_fin]
 
-/-- **Proposition 7.8 (`arXiv:2508.15677`)**: for `n ≥ 2` and any two distinct ramified vertices
+/-- **Proposition 7.9 (`arXiv:2508.15677`)**: for `n ≥ 2` and any two distinct ramified vertices
 `v₁ ≠ v₂` of `K(n)`, the segmental 2-tree spanning forest count equals
 `∑ i ∈ Finset.Icc 1 (n - 1), Nat.choose (n - 2) (i - 1) * i ^ (i - 2) * (n - i) ^ (n - i - 2)`. -/
 theorem segmentalForestCount_completeSerreGraph (n : ℕ) (hn : 2 ≤ n)

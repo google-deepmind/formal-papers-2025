@@ -19,15 +19,14 @@ Lean 4 formalization of the theoretical results in Connor Ding, Abhiram Gorle, S
 
 ## Module Structure
 
-- [`Papers/arxiv_2503_17654.lean`](Papers/arxiv_2503_17654/): Top-level module re-exporting the formalization.
 - [`Papers/arxiv_2503_17654/TreeParsing.lean`](Papers/arxiv_2503_17654/TreeParsing.lean):
   - Symbolic MIDI alphabet (`MidiSymbol := Fin 90`, rest `0`, continuation `1`, pitches `2..89`, Section IV-A).
-  - Sequence prefixes (`prefixList`), symbol counts (`symbolCount`, Definition B.3), and empirical corpus prefix counts (`prefixSampleCount`).
-  - LZ78 prefix-tree state (`LZ78State`), incremental parsing (`step`, `parseFrom`, `parseSeq`, `trainCorpus`), and test-time context lookup (`traceNode`, Appendix A & B).
+  - Finite- and infinite-sequence prefixes (`prefixList`, `seqPrefix`), symbol counts (`symbolCount`, Definition B.3), and empirical corpus prefix counts (`prefixSampleCount`).
+  - LZ78 prefix-tree state (`LZ78State`, tracking the ordered node symbol history $\mathcal{S}(u)$ via `history` and derived transition counts `counts`), incremental parsing (`step`, `parseFrom`, `parseSeq`, `trainCorpus`), and test-time context lookup (`traceNode`, Appendix A & B).
   - Prefix-closedness and depth bound `≤ n` (`isValidTree_trainCorpus`, Remark B.2), finite tree cardinality bound (`tree_card_le_maxTreeNodes`), test-time node stabilization (`traceNode_eq_prefixList`), and deterministic sandwich bounds on node visits and symbol counts (`counts_sandwich_bounds`, `nodeVisits_sandwich_bounds`, Fact B.5).
 - [`Papers/arxiv_2503_17654/SequentialAssignment.lean`](Papers/arxiv_2503_17654/SequentialAssignment.lean):
-  - General node-wise sequential probability assignments (`NodeSPA`) and asymptotic empirical consistency (`IsAsymptoticallyConsistent`, Theorem B.4).
-  - Dirichlet-smoothed LZ78 sequential probability assignment (`dirichletWeight`, `dirichletNodeSPA`, Equation `(1)` in Section III and Equation `(6)` in Appendix A), positivity, normalization, and asymptotic empirical consistency (`dirichletNodeSPA_isAsymptoticallyConsistent`).
+  - General sequence-dependent node-wise sequential probability assignments (`NodeSPA`, mapping observed node symbol histories `List α` to `PMF α`) and asymptotic empirical consistency along individual sequences (`IsAsymptoticallyConsistent`, Theorem B.4).
+  - Dirichlet-smoothed LZ78 sequential probability assignment (`dirichletWeight`, `dirichletNodeSPA`, Equation `(1)` in Section III and Equation `(7)` in Appendix A), positivity, normalization, and asymptotic empirical consistency (`dirichletNodeSPA_isAsymptoticallyConsistent`).
   - Induced sequence probability measure $Q^m_{X^n}$ (`lz78SeqPMF`, Definition B.1), chain-rule log-probability decomposition (`neg_log_lz78SeqPMF_eq_sum`), empirical log loss $L(x^n)$ (`lz78LogLoss`, Appendix A), and discrete Kullback–Leibler divergence identity on `PMF` (`klDiv_pmf_eq_ofReal_sum`).
 - [`Papers/arxiv_2503_17654/UniversalConvergence.lean`](Papers/arxiv_2503_17654/UniversalConvergence.lean):
   - Prefix probabilities (`prefixProb`) and telescoping conditional product identity (`prod_prefixProb_ratio_eq`).
@@ -35,3 +34,7 @@ Lean 4 formalization of the theoretical results in Connor Ding, Abhiram Gorle, S
   - Almost-sure unbounded node visits (`tendsto_nodeVisits_ae`, Corollary B.6), convergence of node empirical conditional symbol ratios (`tendsto_empirical_condRatio_ae`, Fact B.5), and convergence of node SPA conditional probabilities (`tendsto_nodeSPA_prob_ae`, Corollary B.7).
   - Universal almost-sure Kullback–Leibler divergence convergence $D(P_{X^n} \| Q^m_{X^n}) \to 0$ for general asymptotically consistent SPAs (`tendsto_klDiv_lz78_ae`, `tendsto_toReal_klDiv_lz78_ae`, Theorem B.4) and for the Dirichlet-smoothed LZ78-SPA (`tendsto_klDiv_dirichletLZ78_ae`, `tendsto_toReal_klDiv_dirichletLZ78_ae`, Theorem III.1).
   - Concrete non-vacuity instantiation on the MIDI alphabet (`midi_dirichletLZ78_universal_convergence`).
+
+## Formalization Notes
+
+- In Appendix B (Fact B.5), the statement in the manuscript contains minor typographical index slips ($Y^{t-1} \in \mathcal{A}^n$ and $P_{X_t \mid X^{t-1}}(a \mid Y^t)$) where its proof uses $Y^{t-1} \in \mathcal{A}^{t-1}$ and $P_{X_t \mid X^{t-1}}(a \mid Y^{t-1})$; `tendsto_empirical_condRatio_ae` formalizes the intended length-$(t-1)$ conditioning prefix (`prefixList y t.val`).

@@ -56,12 +56,10 @@ $u(x, t) = F(x - c t - C_1; C_2, C_3)$.
 
 ## Source correspondence
 
-* `main_arxiv.tex`, Section 1 eq. `\label{c6EqPDEKdV}` (lines
-  179–181) and Section 3 (`\label{travsolutions}`, lines 294–439): ansatz `\label{c6EqTrav2D}`
-  (lines 297–302), ODE `\label{c6EqODEKdV}` (lines 304–324), determining PDEs
-  `\label{determiningPDE}` (lines 327–343), $\mathcal{C}^\infty$-structure `\label{c6EqCanZK2}`
-  and $1$-forms `\label{kdv1formas}` (lines 346–363), and stepwise integration
-  `\label{laH1}`–`\label{TWSgKdV}` (lines 366–439).
+* `main_arxiv.tex`, Section 1 Eq. (1) (lines 179–181) and Section 3 (lines 294–439): ansatz
+  Eq. (4) (lines 297–302), ODE Eq. (5) (lines 304–324), determining PDEs Eq. (6)
+  (lines 327–343), $\mathcal{C}^\infty$-structure Eq. (7) and $1$-forms Eq. (8)
+  (lines 346–363), and stepwise integration Eqs. (9)–(16) (lines 366–439).
 
 ## Formalization Notes
 
@@ -301,27 +299,36 @@ theorem gKdVX3_apply (p : JetSpace 3) : gKdVX3 p = Pi.single 3 1 := by
 
 /-- $X_1 = \partial_z$ is a Lie symmetry of the autonomous gKdV ODE vector field $Z$:
 $[\partial_z, Z] = 0$. -/
-theorem lieBracket_gKdVX1_gKdVVectorField (a : ℝ → ℝ) (c : ℝ) :
+theorem lieBracket_gKdVX1_gKdVVectorField {a : ℝ → ℝ} (ha : Differentiable ℝ a) (c : ℝ) :
     VectorField.lieBracket ℝ gKdVX1 (gKdVVectorField a c) = 0 := by
   funext p
   rw [gKdVX1_def, lieBracket_coordVecField_left, Pi.zero_apply]
-  by_cases hd : DifferentiableAt ℝ (gKdVVectorField a c) p
-  · have h0 : p + (0 : ℝ) • Pi.single (0 : Fin (3 + 1)) (1 : ℝ) = p := by simp
-    have hcurve : HasDerivAt (fun t : ℝ ↦ p + t • Pi.single (0 : Fin (3 + 1)) (1 : ℝ))
-        (Pi.single (0 : Fin (3 + 1)) (1 : ℝ)) (0 : ℝ) := by
-      simpa using ((hasDerivAt_id (0 : ℝ)).smul_const
-        (Pi.single (0 : Fin (3 + 1)) (1 : ℝ))).const_add p
-    have hd0 : HasFDerivAt (gKdVVectorField a c) (fderiv ℝ (gKdVVectorField a c) p)
-        (p + (0 : ℝ) • Pi.single (0 : Fin (3 + 1)) (1 : ℝ)) := h0.symm ▸ hd.hasFDerivAt
-    have hline : HasDerivAt (fun t : ℝ ↦ gKdVVectorField a c (p + t • Pi.single 0 1))
-        (fderiv ℝ (gKdVVectorField a c) p (Pi.single 0 1)) 0 :=
-      hd0.comp_hasDerivAt (0 : ℝ) hcurve
-    have hconst : (fun t : ℝ ↦ gKdVVectorField a c (p + t • Pi.single 0 1)) =
-        fun _ ↦ gKdVVectorField a c p := by
-      ext t j; fin_cases j <;> simp [gKdVVectorField_apply]
-    rw [hconst] at hline
-    exact hline.unique (hasDerivAt_const (0 : ℝ) (gKdVVectorField a c p))
-  · simp [fderiv_zero_of_not_differentiableAt hd]
+  have hd : DifferentiableAt ℝ (gKdVVectorField a c) p := by
+    rw [show gKdVVectorField a c = fun q : JetSpace 3 ↦
+      ![1, q 2, q 3, (c - a (q 1)) * q 2] from funext (gKdVVectorField_apply a c),
+      differentiableAt_pi]
+    intro j; fin_cases j
+    · exact differentiableAt_const 1
+    · exact (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 ↦ ℝ) 2).differentiableAt
+    · exact (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 ↦ ℝ) 3).differentiableAt
+    · exact ((differentiableAt_const c).sub (ha.differentiableAt.comp p
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 ↦ ℝ) 1).differentiableAt)).mul
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 ↦ ℝ) 2).differentiableAt
+  have h0 : p + (0 : ℝ) • Pi.single (0 : Fin (3 + 1)) (1 : ℝ) = p := by simp
+  have hcurve : HasDerivAt (fun t : ℝ ↦ p + t • Pi.single (0 : Fin (3 + 1)) (1 : ℝ))
+      (Pi.single (0 : Fin (3 + 1)) (1 : ℝ)) (0 : ℝ) := by
+    simpa using ((hasDerivAt_id (0 : ℝ)).smul_const
+      (Pi.single (0 : Fin (3 + 1)) (1 : ℝ))).const_add p
+  have hd0 : HasFDerivAt (gKdVVectorField a c) (fderiv ℝ (gKdVVectorField a c) p)
+      (p + (0 : ℝ) • Pi.single (0 : Fin (3 + 1)) (1 : ℝ)) := h0.symm ▸ hd.hasFDerivAt
+  have hline : HasDerivAt (fun t : ℝ ↦ gKdVVectorField a c (p + t • Pi.single 0 1))
+      (fderiv ℝ (gKdVVectorField a c) p (Pi.single 0 1)) 0 :=
+    hd0.comp_hasDerivAt (0 : ℝ) hcurve
+  have hconst : (fun t : ℝ ↦ gKdVVectorField a c (p + t • Pi.single 0 1)) =
+      fun _ ↦ gKdVVectorField a c p := by
+    ext t j; fin_cases j <;> simp [gKdVVectorField_apply]
+  rw [hconst] at hline
+  exact hline.unique (hasDerivAt_const (0 : ℝ) (gKdVVectorField a c p))
 
 private theorem fderiv_gKdVVectorField_ansatzX2 {a : ℝ → ℝ} (ha : ContDiff ℝ ∞ a)
     (c : ℝ) (η : JetSpace 3 → ℝ) (p : JetSpace 3) :
@@ -533,7 +540,7 @@ private theorem fderiv_etaQuot_apply {p : JetSpace 3} (hp1 : p 1 ≠ 0) (v : Jet
   field_simp; ring
 
 /-- The particular solution $\eta(z, y, y_1) = y_1 / y$ satisfies the determining PDEs
-`\label{determiningPDE}` on `gKdVDomain`. -/
+Eq. (6) on `gKdVDomain`. -/
 theorem etaQuot_satisfies_gKdVDeterminingPDE {p : JetSpace 3} (hp : p ∈ gKdVDomain) :
     let η : JetSpace 3 → ℝ := fun q ↦ q 2 / q 1
     η p ^ 2 * p 2 +
@@ -716,7 +723,8 @@ theorem isCInfStructureOn_gKdV {a : ℝ → ℝ} (ha : ContDiff ℝ ∞ a) (c : 
   · fin_cases r
     · change VectorField.lieBracketWithin ℝ (gKdVCInfStructure 0) (odeVectorField _) _ p ∈ _
       rw [hloc hp, gKdVCInfStructure_zero, ← gKdVX1_def, ← gKdVVectorField_def,
-        lieBracket_gKdVX1_gKdVVectorField, Pi.zero_apply]; exact Submodule.zero_mem _
+        lieBracket_gKdVX1_gKdVVectorField (ha.differentiable (by simp)), Pi.zero_apply]
+      exact Submodule.zero_mem _
     · change VectorField.lieBracketWithin ℝ (gKdVCInfStructure 1) (odeVectorField _) _ p ∈ _
       rw [hloc hp, gKdVCInfStructure_one, ← gKdVVectorField_def, VectorField.lieBracket_swap]
       exact Submodule.neg_mem _ (hpde.1 p hp)
@@ -1376,5 +1384,8 @@ theorem exists_local_inverse_gKdVH3 {C2 C3 : ℝ} {H1 H2 H3 : ℝ → ℝ} {Iy :
     Filter.eventually_of_mem (φ.open_target.mem_nhds hξ.1) fun η hη ↦ φ.right_inv hη
   exact ((hstrict (φ.symm ξ) hFξ).hasDerivAt.of_local_left_inverse hcont_at hgξ
     hinv_nhds).differentiableAt.differentiableWithinAt
+
+attribute [nolint defsWithUnderscore] IsGKdVSolOn travelingWaveAnsatz gKdVODERhs gKdVVectorField
+  gKdVX1 gKdVAnsatzX2 gKdVX3 gKdVDomain gKdVCInfStructure gKdVI3 gKdVIota3 gKdVI2 gKdVIota2 gKdVI1
 
 end Papers.arxiv_2507_07112

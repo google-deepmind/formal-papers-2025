@@ -208,7 +208,7 @@ end MagicSquareLocalizationHelpers
 section MagicSquareLocalization
 
 /-- **Single-observable localization for Magic Square** (`lem:ms-single-observable-localization`,
-Lemma 4.7): any two-qubit observable `M` on `n ≥ 1` registers satisfying the trace, scaling, and
+Lemma IV.7): any two-qubit observable `M` on `n ≥ 1` registers satisfying the trace, scaling, and
 near-binary bounds from `lem_mgs_consist_row_col` is `8842 √ε γ`-close (`γ = (1 - ρ)⁻¹`) to a
 single-register traceless binary observable `embedAt ℓ B` whenever `√ε · γ ≤ 1 / 24000`. -/
 theorem lem_mgs_single_observable_localization {n : ℕ} [NeZero n] {ρ ε ε_tr : ℝ}
@@ -526,7 +526,7 @@ theorem lem_mgs_single_observable_localization {n : ℕ} [NeZero n] {ρ ε ε_tr
         linarith
     _ = 8842 * Real.sqrt ε * γ := by ring
 
-/-- **Common-register localization for Magic Square** (`lem:ms-common-register`, Lemma 4.8):
+/-- **Common-register localization for Magic Square** (`lem:ms-common-register`, Lemma IV.8):
 under a near-optimal noisy Magic Square strategy (`(1 + ρ) / 2 - ε_win ≤ msWinProb`,
 `msTraceError alice bob ≤ ε_tr`, `0 < ρ < 1`, `0 ≤ ε_win`), letting `γ = (1 - ρ)⁻¹` and
 `ε = ε_win / ρ + ε_tr² / ρ²`, whenever `√ε · γ ≤ 1 / 60000`, there exist a single register
@@ -589,7 +589,7 @@ theorem lem_mgs_common_register {n : ℕ} [NeZero n] {ρ ε_win ε_tr : ℝ} (h�
     lem_chsh_same_register (isObservable_msRowObs alice i j)
       (isObservable_msRowObs alice i' j')
       (hP_tb i j).isBinary (hP_tb i' j').isBinary (hP_cl i j) (hP_cl i' j')
-      (lem_mgs_anti_commute hρ hρ1 hε_win alice bob htr hwin hi hj)
+      (lem_mgs_anti_commute hρ hρ1 hε_win alice bob htr hwin hi hj).1
       (by linarith)
   set ℓ := ℓP 0 0
   have hℓP_eq (i j : Fin 3) : ℓP i j = ℓ := by

@@ -45,6 +45,7 @@ open QuantumCode PaperLib.QuantumCode _root_.Matrix
 section Code613
 
 /-- Six-qubit cluster graph for the `[[6,1,3]]` MBQC construction (Fig. 6(a)). -/
+@[nolint defsWithUnderscore]
 def graph6 : SimpleGraph (Fin 6) where
   Adj i j :=
     let a := min i.1 j.1
@@ -54,20 +55,24 @@ def graph6 : SimpleGraph (Fin 6) where
   symm := ⟨fun _ _ h ↦ by simpa [Nat.min_comm, Nat.max_comm] using h⟩
   loopless := ⟨fun i h ↦ by simp only [min_self, max_self] at h; omega⟩
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelGraph6Adj : DecidableRel graph6.Adj := fun i j ↦
   inferInstanceAs (Decidable (let a := min i.1 j.1; let b := max i.1 j.1
     (a = 0 ∧ (b = 1 ∨ b = 2 ∨ b = 3)) ∨ (a = 1 ∧ (b = 2 ∨ b = 4 ∨ b = 5)) ∨
     (a = 2 ∧ (b = 4 ∨ b = 5)) ∨ (a = 3 ∧ b = 5) ∨ (a = 4 ∧ b = 5)))
 
 /-- Message-adjacency vector for the `[[6,1,3]]` construction (`{0, 3, 4}`). -/
+@[nolint defsWithUnderscore]
 def msg6 : Fin 6 → ZMod 2 := ![1, 0, 0, 1, 1, 0]
 
 /-- `X` parity-check matrix of the `[[6,1,3]]` certificate (Table VI). -/
+@[nolint defsWithUnderscore]
 def hx613 : Matrix (Fin 5) (Fin 6) (ZMod 2) :=
   ![![0, 1, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0], ![1, 0, 0, 1, 0, 0],
     ![1, 0, 0, 0, 1, 0], ![0, 0, 0, 0, 0, 1]]
 
 /-- `Z` parity-check matrix of the `[[6,1,3]]` certificate (Table VI). -/
+@[nolint defsWithUnderscore]
 def hz613 : Matrix (Fin 5) (Fin 6) (ZMod 2) :=
   ![![1, 0, 1, 0, 1, 1], ![1, 1, 0, 0, 1, 1], ![1, 1, 1, 1, 0, 1],
     ![0, 0, 0, 1, 0, 1], ![0, 1, 1, 1, 1, 0]]
@@ -188,6 +193,7 @@ theorem unusedSyndromeCount_code613 : unusedSyndromeCount hx613 hz613 = 14 := by
   rw [unusedSyndromeCount_def, distinctSingleSyndromeCount_code613]; decide
 
 /-- Interaction-ordered stabilizer basis for the `[[6,1,3]]` certificate (Table VI). -/
+@[nolint defsWithUnderscore]
 def seqs6 : Fin 5 → PauliSeq (Fin 6)
   | 0 => [(0, .Z), (1, .X), (4, .Z), (2, .Z), (5, .Z)]
   | 1 => [(0, .Z), (1, .Z), (4, .Z), (2, .X), (5, .Z)]
@@ -227,6 +233,7 @@ theorem eq_six_safe_degeneracy :
 
 /-- Complete list of 9 ancilla-only hook errors and syndromes for `[[6,1,3]]`
 (Table VII, `tab:errors_due_to_faults_6_1_3`, written in prefix representative form). -/
+@[nolint defsWithUnderscore]
 def table613HookRows : List (PauliSeq (Fin 6) × ℕ) :=
   [([(0, .Z), (1, .X)], 0b01011),
    ([(0, .Z), (1, .X), (4, .Z)], 0b01001),
@@ -349,6 +356,7 @@ end Code613
 section Code713
 
 /-- Seven-qubit cluster graph for the `[[7,1,3]]` MBQC construction (Fig. 6(b)). -/
+@[nolint defsWithUnderscore]
 def graph7 : SimpleGraph (Fin 7) where
   Adj i j :=
     let a := min i.1 j.1
@@ -358,20 +366,24 @@ def graph7 : SimpleGraph (Fin 7) where
   symm := ⟨fun _ _ h ↦ by simpa [Nat.min_comm, Nat.max_comm] using h⟩
   loopless := ⟨fun i h ↦ by simp only [min_self, max_self] at h; omega⟩
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelGraph7Adj : DecidableRel graph7.Adj := fun i j ↦
   inferInstanceAs (Decidable (let a := min i.1 j.1; let b := max i.1 j.1
     (a = 0 ∧ (b = 2 ∨ b = 5 ∨ b = 6)) ∨ (a = 1 ∧ (b = 3 ∨ b = 4 ∨ b = 6)) ∨
     (a = 2 ∧ (b = 3 ∨ b = 4)) ∨ (a = 3 ∧ b = 6) ∨ (a = 5 ∧ b = 6)))
 
 /-- Message-adjacency vector for the `[[7,1,3]]` construction (all 7 data qubits). -/
+@[nolint defsWithUnderscore]
 def msg7 : Fin 7 → ZMod 2 := ![1, 1, 1, 1, 1, 1, 1]
 
 /-- `X` parity-check matrix of the `[[7,1,3]]` correlated certificate (Table VIII). -/
+@[nolint defsWithUnderscore]
 def hx713 : Matrix (Fin 6) (Fin 7) (ZMod 2) :=
   ![![0, 0, 0, 1, 0, 1, 0], ![0, 0, 0, 1, 1, 0, 0], ![0, 1, 1, 0, 0, 0, 0],
     ![1, 0, 0, 1, 0, 0, 0], ![0, 1, 0, 0, 0, 1, 0], ![0, 0, 1, 0, 0, 0, 1]]
 
 /-- `Z` parity-check matrix of the `[[7,1,3]]` correlated certificate (Table VIII). -/
+@[nolint defsWithUnderscore]
 def hz713 : Matrix (Fin 6) (Fin 7) (ZMod 2) :=
   ![![1, 1, 1, 0, 0, 0, 0], ![0, 0, 0, 0, 0, 0, 1], ![1, 0, 0, 0, 0, 0, 1],
     ![0, 1, 0, 0, 0, 1, 0], ![1, 0, 0, 1, 1, 0, 0], ![0, 1, 0, 0, 1, 1, 0]]
@@ -545,6 +557,7 @@ theorem unusedSyndromeCount_code713 : unusedSyndromeCount hx713 hz713 = 42 := by
   rw [unusedSyndromeCount_def, distinctSingleSyndromeCount_code713]; decide
 
 /-- Interaction-ordered stabilizer basis for the `[[7,1,3]]` certificate (Table VIII). -/
+@[nolint defsWithUnderscore]
 def seqs7 : Fin 6 → PauliSeq (Fin 7)
   | 0 => [(1, .Z), (3, .X), (0, .Z), (5, .X), (2, .Z)]
   | 1 => [(3, .X), (4, .X), (6, .Z)]
@@ -751,6 +764,7 @@ theorem isOneQubitAncillaFT_code713 : IsOneQubitAncillaFT hx713 hz713 seqs7 := b
 
 /-- Complete list of 42 correlated hook errors and syndromes for `[[7,1,3]]`
 (Table IX, `tab:errors_due_to_faults_7`, lines 2374–2452). -/
+@[nolint defsWithUnderscore]
 def table713HookRows : List (PauliSeq (Fin 7) × ℕ) :=
   [([(1, .Z), (3, .X)], 0b001000),
    ([(1, .Z), (3, .Y)], 0b111100),
@@ -803,6 +817,7 @@ theorem table713_all_verified :
 
 /-- All 10 safe equal-syndrome pairs for the `[[7,1,3]]` correlated certificate
 (Table X, `tab:seven-safe-degeneracies`, lines 2469–2478), storing `(E, E', syn, g)`. -/
+@[nolint defsWithUnderscore]
 def table713SafeDegeneracies : List (PauliSeq (Fin 7) × PauliSeq (Fin 7) × ℕ × Fin 6) :=
   [([(6, .Z)], [(3, .X), (4, .X)], 0b000001, 1),
    ([(5, .X)], [(0, .Z), (1, .X), (3, .Z), (4, .Z)], 0b000101, 4),

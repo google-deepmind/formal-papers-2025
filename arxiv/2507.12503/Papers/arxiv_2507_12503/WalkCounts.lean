@@ -41,7 +41,8 @@ $\mathrm{tr}(Q_{(k, r)}) = n_{(k, r)}$ under standard Lean axioms.
 
 - Keishi Sando and Hideitsu Hino, *Complex non-backtracking matrix for directed graphs*,
   `arXiv:2507.12503v1`, `main.tex`
-  (`\label{lemma:r_k}`, lines 284–391, and trace identity on lines 471–473).
+  (Section 2.2, Lemma 1, Eq. (5), Lemma 2, and Corollary 1, lines 284–391; trace identity on
+  lines 471–473).
 
 ## Formalization Notes
 
@@ -470,7 +471,7 @@ theorem isLoopless_nbtWalkCountMatrix_two_of_three_le_val {G : Digraph V} (hG : 
     rw [ZMod.val_natCast_of_lt (by omega : R - 2 < R)] at hv; omega
   exact isLoopless_nbtWalkCountMatrix_two_of_ne hG R hr0 hr1 hr2 hrm1 hrm2
 
-/-- Eq. (4) walk-count recurrence for $P_{(k, r)}$ when `k ≥ 3`. -/
+/-- Eq. (5) walk-count recurrence for $P_{(k, r)}$ when `k ≥ 3`. -/
 theorem isLoopless_nbtWalkCountMatrix_ge_three [DecidableEq V] {G : Digraph V}
     (hG : G.IsLoopless) (R : ℕ) {k : ℕ} (hk : 3 ≤ k) (r : ZMod R) :
     nbtWalkCountMatrix G R k r =

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyang Guo, Klas Markström, "Density
-   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218,
+   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218v1,
    https://arxiv.org/abs/2503.05218, DOI: https://doi.org/10.1002/jgt.70079. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,14 +28,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Main Density Theorem and Sharpness Construction
 
-This module formalizes `Theorem \ref{main-theorem}` and the sharpness `Remark` from Section 1
+This module formalizes `Theorem 1.3` and the sharpness `Remark` from Section 1
 and Section 3 of Mingyang Guo and Klas Markström, *Density conditions for $k$ vertex-disjoint
-triangles in tripartite graphs* (`arXiv:2503.05218`, DOI `10.1002/jgt.70079`), proved strictly under
-standard Lean axioms.
+triangles in tripartite graphs* (`arXiv:2503.05218v1`, DOI `10.1002/jgt.70079`), proved strictly
+under standard Lean axioms.
 
 ## Main declarations
 
-- `main_theorem`: `Theorem \ref{main-theorem}` (`arxiv.tex:119-124`).
+- `main_theorem`: `Theorem 1.3` (`arxiv.tex:119-124`).
 - `sharpnessPart`, `sharpnessGraph`, `cyclic_condition_sharpness`,
   `cyclic_condition_sharpness_strict_other`: `Remark` (`arxiv.tex:126-127`).
 -/
@@ -516,7 +516,7 @@ private lemma main_theorem_strong {V : Type*} [Fintype V] [DecidableEq V] :
           exact hcyc''
         exact weighted_exists_triangle_of_isWeightedCyclic G'' hG''_tri hw'' hwcyc'' hG''_cf
 
-/-- **Main Theorem** (`Theorem \ref{main-theorem}`, `arxiv.tex:119-124`): if `2 ≤ k`,
+/-- **Main Theorem** (`Theorem 1.3`, `arxiv.tex:119-124`): if `2 ≤ k`,
 `5 * k + 2 ≤ n`, and `G` is a balanced tripartite graph on parts `A, B, C` of size `n` whose
 bipartite edge densities form a `(k, n)`-cyclic triple, then `G` contains `k` vertex-disjoint
 triangles. -/
@@ -545,7 +545,7 @@ lemma mem_sharpnessPart_iff (n i : ℕ) (v : Fin (3 * n)) :
     v ∈ sharpnessPart n i ↔ v.1 / n = i := by
   simp [sharpnessPart_def]
 
-/-- Explicit tripartite graph on `Fin (3 * n)` witnessing sharpness of `(\ref{cyclic-1})`
+/-- Explicit tripartite graph on `Fin (3 * n)` witnessing sharpness of `Eq. (2)`
 (`Remark`, `arxiv.tex:126-127`). -/
 def sharpnessGraph (n b₁ b₂ c₁ : ℕ) : SimpleGraph (Fin (3 * n)) where
   Adj u v :=
@@ -797,7 +797,7 @@ theorem sharpnessGraph_not_hasDisjointTriangles {n b₁ b₂ c₁ k : ℕ} (hn :
   simp only [Fintype.card_coe, Fintype.card_fin, hcard] at hle
   omega
 
-/-- Sharpness of `Theorem \ref{main-theorem}` (`Remark`, `arxiv.tex:126-127`): for all `2 ≤ k ≤ n`,
+/-- Sharpness of `Theorem 1.3` (`Remark`, `arxiv.tex:126-127`): for all `2 ≤ k ≤ n`,
 there is a balanced `n`-tripartite graph satisfying `β * (α - (k - 1) / n) + γ = 1` without `k`
 vertex-disjoint triangles. -/
 theorem cyclic_condition_sharpness {k n : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n) :
@@ -823,7 +823,7 @@ theorem cyclic_condition_sharpness {k n : ℕ} (hk : 2 ≤ k) (hkn : k ≤ n) :
   field_simp [hnR]
   ring
 
-/-- Strong sharpness of `Theorem \ref{main-theorem}` (`Remark`, `arxiv.tex:126-127`): for all
+/-- Strong sharpness of `Theorem 1.3` (`Remark`, `arxiv.tex:126-127`): for all
 `2 ≤ k` and `5 * k + 2 ≤ n`, `sharpnessGraph n (n - k - 1) (k - 1) (n - 1)` satisfies
 `β * (α - (k - 1) / n) + γ = 1` and all five remaining `(k, n)`-cyclicity inequalities strictly,
 yet has no `k` vertex-disjoint triangles. -/
@@ -909,6 +909,28 @@ theorem cyclic_condition_sharpness_strict_other {k n : ℕ} (hk : 2 ≤ k) (hn :
     rw [heq]
     refine div_pos ?_ hn3
     nlinarith
+
+/-- Joint non-vacuity witness for `main_theorem` on `Fin (3 * 12)` (`k = 2`, `n = 12`). -/
+theorem exists_nonvacuous_main_theorem :
+    ∃ (G : SimpleGraph (Fin (3 * 12))) (_ : DecidableRel G.Adj) (A B C : Finset (Fin (3 * 12))),
+      2 ≤ 2 ∧ 5 * 2 + 2 ≤ 12 ∧ G.IsTripartiteWith A B C ∧
+      A.card = 12 ∧ B.card = 12 ∧ C.card = 12 ∧
+      IsKNCyclic 2 12 (G.edgeDensity A B : ℝ) (G.edgeDensity A C : ℝ)
+        (G.edgeDensity B C : ℝ) ∧
+      HasDisjointTriangles G 2 := by
+  let G := sharpnessGraph 12 0 12 12
+  let A := sharpnessPart 12 0
+  let B := sharpnessPart 12 1
+  let C := sharpnessPart 12 2
+  obtain ⟨hG, hA, hB, hC⟩ := sharpnessGraph_isTripartiteWith (by omega : 0 < 12) 0 12 12
+  obtain ⟨hdAB, hdAC, hdBC⟩ :=
+    sharpnessGraph_edgeDensities (by omega : 0 < 12) 0 12 12 (by omega) (by omega)
+  have hcyc : IsKNCyclic 2 12 (G.edgeDensity A B : ℝ) (G.edgeDensity A C : ℝ)
+      (G.edgeDensity B C : ℝ) := by
+    rw [hdAB, hdAC, hdBC, isKNCyclic_iff]
+    norm_num
+  exact ⟨G, inferInstance, A, B, C, by omega, by omega, hG, hA, hB, hC, hcyc,
+    main_theorem (by omega) (by omega) G hG hA hB hC hcyc⟩
 
 end MainTheoremAndRemark
 

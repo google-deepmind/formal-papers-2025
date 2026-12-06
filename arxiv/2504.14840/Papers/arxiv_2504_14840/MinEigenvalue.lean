@@ -1,15 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Gavin Robertson, "Spectral Properties of
-   the Gramian of Finite Ultrametric Spaces", arXiv:2504.14840,
-   https://arxiv.org/abs/2504.14840v1. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gavin Robertson, "Spectral Properties of the
@@ -59,17 +49,17 @@ satisfying $c_2 = \dots = c_\ell = 0$.
   - Section 4:
     - Lines 181–185: `gammaCoeff`, `gamma_eq_sum_gammaCoeff`,
       `eq_gammaCoeff_of_forall_pos_gamma_eq`.
-    - Theorem 4.1 (`\label{Constants Properties}`, lines 188–194):
+    - Theorem 4.1 (lines 188–194):
       `sum_gammaCoeff_tail_eq_sum_ballPartition_sq`, `sum_gammaCoeff_tail_nonneg`,
       `IsAllowableSet.sum_gammaCoeff_tail_nonneg`, `sum_gammaCoeff_eq_sum_sq`,
       `IsAllowableSet.sum_gammaCoeff_eq_sum_sq`.
-    - Theorem 4.3 (`\label{Minimum Gamma}`, lines 202–224): `minPosDist_rpow_le_gamma`,
+    - Theorem 4.3 (lines 202–224): `minPosDist_rpow_le_gamma`,
       `gamma_eq_minPosDist_rpow_iff`, `minPosDist_rpow_le_gamma_and_eq_iff`.
     - Corollary 4.6 (lines 236–247) and nondegeneracy sharpness (Definition 4.4):
       `minEigenvalue_gramian_eq`, `minEigenvalue_gramian_eq_of_nonneg`,
       `exists_isDegenerate_minEigenvalue_ne`.
   - Section 5:
-    - Theorem 5.1 (`\label{Flat simplicies}`, lines 257–263):
+    - Theorem 5.1 (lines 257–263):
       `forall_gammaCoeff_pos_eq_zero_iff_of_mem_weightVectors`,
       `forall_gammaCoeff_pos_eq_zero_iff`.
 

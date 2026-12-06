@@ -71,9 +71,14 @@ Nico Tauchnitz's monograph *Optimal control problems with free right end point*
 
 ## Formalization notes
 
-None (in `5-6-Arrow.tex:21,43`, the display argument `p(t)` in `ℋ^ℐ(t, x, p(t))` and
-`ℋ₀^ℐ(t, x, p(t))` is a minor notation slip for the multiplier trajectory `p(·)` defined in
-`5-6-Arrow.tex:11,32`).
+* In `5-6-Arrow.tex:21,43`, the display argument `p(t)` in `ℋ^ℐ(t, x, p(t))` and
+  `ℋ₀^ℐ(t, x, p(t))` is a minor notation slip for the multiplier trajectory `p(·)` defined in
+  `5-6-Arrow.tex:11,32`.
+* Because Lean's `sSup` on `ℝ` totalizes unbounded-above sets to `0`,
+  `volterra_arrow_sufficient_stieltjes`, `volterra_arrow_sufficient`, and
+  `volterra_arrow_sufficient_global` include explicit `BddAbove` hypotheses on the Pontryagin
+  function over `P.U` so `volterraHamiltonian` and `volterraContinuousHamiltonian` agree with the
+  finite real suprema assumed in `5-6-Arrow.tex`.
 -/
 
 public section
@@ -252,10 +257,10 @@ section VolterraArrowConditions
 /-- **Stieltjes Arrow sufficient optimality condition (`SatzHBPMPIG2`)**: if `(x_*, u_*)` is
 admissible and `IsLipRegularWith` of radius `γ > 0`, `p ∈ PC₁([t₀, t₁), E)` satisfies the
 Stieltjes adjoint differential equation, jump transversality `p(t₁⁻) = -∇S(x_*(t₁))` and
-`p(t₁) = 0`, and Pontryagin maximum condition a.e. on `[t₀, t₁)`, `x ↦ ℋ^ℐ(t, x, p)` is bounded
-above on `U` and concave on `ball (x_*(t)) γ` for every `t ∈ [t₀, t₁)`, and `S` is convex on
-`ball (x_*(t₁)) γ`, then `(x_*, u_*)` minimizes `P.objective` among all admissible `(x, u)` in the
-`γ`-tube around `x_*` and is therefore a strong local minimum. -/
+`p(t₁) = 0`, and Pontryagin maximum condition a.e. on `[t₀, t₁)`, `u ↦ H^ℐ(t, x, u, p)` is bounded
+above on `U` and `x ↦ ℋ^ℐ(t, x, p)` is concave on `ball (x_*(t)) γ` for every `t ∈ [t₀, t₁)`, and
+`S` is convex on `ball (x_*(t₁)) γ`, then `(x_*, u_*)` minimizes `P.objective` among all admissible
+`(x, u)` in the `γ`-tube around `x_*` and is therefore a strong local minimum. -/
 theorem volterra_arrow_sufficient_stieltjes {E X : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] [TopologicalSpace X]
     {P : VolterraControlProblem E X} {x_star p : ℝ → E} {u_star : ℝ → X} {γ : ℝ}
@@ -432,10 +437,10 @@ theorem volterra_arrow_sufficient_stieltjes {E X : Type*} [NormedAddCommGroup E]
 /-- **Continuous-adjoint Arrow sufficient optimality condition (`SatzHBPMPIG1`)**: if `(x_*, u_*)`
 is admissible and `IsLipRegularWith` of radius `γ > 0`, `p₀ ∈ PC₁([t₀, t₁], E)` satisfies the
 continuous Volterra adjoint equation, terminal transversality `p₀(t₁) = -∇S(x_*(t₁))`, and
-Pontryagin maximum condition for `H₀^ℐ` a.e. on `[t₀, t₁]`, `x ↦ ℋ₀^ℐ(t, x, p₀)` is bounded
-above on `U` and concave on `ball (x_*(t)) γ` for every `t ∈ [t₀, t₁]`, and `S` is convex on
-`ball (x_*(t₁)) γ`, then `(x_*, u_*)` minimizes `P.objective` among all admissible `(x, u)` in the
-`γ`-tube around `x_*` and is therefore a strong local minimum. -/
+Pontryagin maximum condition for `H₀^ℐ` a.e. on `[t₀, t₁]`, `u ↦ H₀^ℐ(t, x, u, p₀)` is bounded
+above on `U` and `x ↦ ℋ₀^ℐ(t, x, p₀)` is concave on `ball (x_*(t)) γ` for every `t ∈ [t₀, t₁]`,
+and `S` is convex on `ball (x_*(t₁)) γ`, then `(x_*, u_*)` minimizes `P.objective` among all
+admissible `(x, u)` in the `γ`-tube around `x_*` and is therefore a strong local minimum. -/
 theorem volterra_arrow_sufficient {E X : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] [TopologicalSpace X]
     {P : VolterraControlProblem E X} {x_star p₀ : ℝ → E} {u_star : ℝ → X} {γ : ℝ}
@@ -519,9 +524,9 @@ theorem volterra_arrow_sufficient {E X : Type*} [NormedAddCommGroup E]
 
 /-- **Global continuous-adjoint Arrow sufficient optimality theorem**: when `f`, `φ`, `f_x`, and
 `φ_x` are continuous across the entire state space `E` for `t, s ∈ [t₀, t₁]`, `S` is `C¹` at
-`x_*(t₁)` and convex on `E`, and `ℋ₀^ℐ(t, ·, p₀)` is bounded above on `U` and concave on `E` for
-every `t ∈ [t₀, t₁]`, the continuous-adjoint Pontryagin conditions are sufficient for global
-optimality (`P.IsGlobalMin x_* u_*`). -/
+`x_*(t₁)` and convex on `E`, `u ↦ H₀^ℐ(t, x, u, p₀)` is bounded above on `U` and
+`x ↦ ℋ₀^ℐ(t, x, p₀)` is concave on `E` for every `t ∈ [t₀, t₁]`, the continuous-adjoint Pontryagin
+conditions are sufficient for global optimality (`P.IsGlobalMin x_* u_*`). -/
 theorem volterra_arrow_sufficient_global {E X : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℝ E] [CompleteSpace E] [TopologicalSpace X]
     {P : VolterraControlProblem E X} {x_star p₀ : ℝ → E} {u_star : ℝ → X}

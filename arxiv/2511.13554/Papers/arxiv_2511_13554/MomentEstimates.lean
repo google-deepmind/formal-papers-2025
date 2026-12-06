@@ -29,32 +29,41 @@ compensated martingale `Z^n = N^n - Λ^n`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2511.13554».tendsto_kernelWeight_zero`,
-  `Papers.«arxiv-2511.13554».exists_n0_kernelWeight_zero_lt_one`
-* `Papers.«arxiv-2511.13554».HawkesIviScheme.monotoneOn_schemeLambda`,
-  `Papers.«arxiv-2511.13554».HawkesIviScheme.monotoneOn_schemeCount`,
-  `Papers.«arxiv-2511.13554».HawkesIviScheme.supAbsFunctional_schemeLambdaD01`,
-  `Papers.«arxiv-2511.13554».HawkesIviScheme.supAbsFunctional_schemeCountD01`,
-  `Papers.«arxiv-2511.13554».HawkesIviScheme.supAbsFunctional_schemeZD01`
-* `Papers.«arxiv-2511.13554».HawkesIviScheme.integral_schemeZ_sq_eq_schemeQuadVar`,
-  `Papers.«arxiv-2511.13554».HawkesIviScheme.integral_sup_schemeZ_sq_le`
-* `Papers.«arxiv-2511.13554».HawkesIviScheme.schemeLambda_gridPt_sub_le`,
-  `Papers.«arxiv-2511.13554».HawkesIviScheme.schemeLambda_gridPt_sub_le_succ`
+* `Papers.arxiv_2511_13554.tendsto_kernelWeight_zero`,
+  `Papers.arxiv_2511_13554.exists_n0_kernelWeight_zero_lt_one`
+* `Papers.arxiv_2511_13554.HawkesIviScheme.monotoneOn_schemeLambda`,
+  `Papers.arxiv_2511_13554.HawkesIviScheme.monotoneOn_schemeCount`,
+  `Papers.arxiv_2511_13554.HawkesIviScheme.supAbsFunctional_schemeLambdaD01`,
+  `Papers.arxiv_2511_13554.HawkesIviScheme.supAbsFunctional_schemeCountD01`,
+  `Papers.arxiv_2511_13554.HawkesIviScheme.supAbsFunctional_schemeZD01`
+* `Papers.arxiv_2511_13554.HawkesIviScheme.integral_schemeZ_sq_eq_schemeQuadVar`,
+  `Papers.arxiv_2511_13554.HawkesIviScheme.integral_sup_schemeZ_sq_le`
+* `Papers.arxiv_2511_13554.HawkesIviScheme.schemeLambda_gridPt_sub_le`,
+  `Papers.arxiv_2511_13554.HawkesIviScheme.schemeLambda_gridPt_sub_le_succ`,
+  `Papers.arxiv_2511_13554.HawkesIviScheme.schemeLambda_gridPt_sub_le_succ_indicator`
 
 ## Source correspondence
 
-* Section `\ref{sect:convergence}` small-step threshold `k_0^n < 1`:
+* Section 3 small-step threshold `k_0^n < 1`:
   `tendsto_kernelWeight_zero`, `exists_n0_kernelWeight_zero_lt_one`.
-* Lemma `\label{lemma:estimates_process}` (`\label{eq:bound_variation_alpha}`):
+* Lemma 5.4 (Equation (5.8)):
   `HawkesIviScheme.schemeLambda_gridPt_sub_le`,
-  `HawkesIviScheme.schemeLambda_gridPt_sub_le_succ`.
-* Remark `\label{remark:additional_bound}` (`\label{eq:exp_quadratic_var_Z}` maximal bound):
+  `HawkesIviScheme.schemeLambda_gridPt_sub_le_succ`,
+  `HawkesIviScheme.schemeLambda_gridPt_sub_le_succ_indicator`.
+* Remark 5.5 (Equation (5.4) maximal bound):
   `HawkesIviScheme.integral_schemeZ_sq_eq_schemeQuadVar`,
   `HawkesIviScheme.integral_sup_schemeZ_sq_le`.
 
 ## Formalization notes
 
-None.
+In Lemma 5.4 (`main.tex` L1018), the literal upper integration limit
+`t_{j+1}^n` evaluates `K(s + t_i^n - t_j^n)` at shifted times up to `T + T/n > T` when `i = n`
+and `s ∈ (t_j^n, t_{j+1}^n)`. Because `N_0^n = 0`, the `m = j` summand drops out, yielding the
+sharper unconditional bound `schemeLambda_gridPt_sub_le` with upper limit `t_j^n` (keeping
+`s + t_i^n - t_j^n ≤ t_i^n ≤ T`). We also prove the literal `t_{j+1}^n` bound both under
+`IntegrableOn K (Icc 0 (2 * T))` (`schemeLambda_gridPt_sub_le_succ`) and unconditionally for the
+paper's zero-extended kernel `K̃ = (Icc 0 T).indicator K` from `main.tex` L222
+(`schemeLambda_gridPt_sub_le_succ_indicator`).
 -/
 
 public section
@@ -690,6 +699,66 @@ theorem schemeLambda_gridPt_sub_le_succ (hK_int2 : IntegrableOn K (Icc 0 (2 * T)
   have hbase_bound := S.schemeLambda_gridPt_sub_le hji hi ω
   have hmul_le := mul_le_mul_of_nonneg_left
     (add_le_add_left hint_le (∫ s in (0 : ℝ)..(gridPt T n i - gridPt T n j), K s))
+    (supAbsFunctional_nonneg (S.schemeCountD01 ω))
+  linarith
+
+/-- Unconditional Lemma 5.4 variation bound (`main.tex` L1018) using the paper's zero-extended
+kernel `K̃(s) = K(s) * 1_{[0, T]}(s)` from `main.tex` L222, requiring only `S.hK_int`. -/
+theorem schemeLambda_gridPt_sub_le_succ_indicator {j i : ℕ} (hji : j < i) (hi : i ≤ n) (ω : Ω) :
+    let Ktilde : ℝ → ℝ := (Icc 0 T).indicator K
+    S.schemeLambda (gridPt T n i) ω - S.schemeLambda (gridPt T n j) ω ≤
+      (∫ s in gridPt T n j..gridPt T n i, g₀ s) +
+        supAbsFunctional (S.schemeCountD01 ω) *
+          ((∫ s in (0 : ℝ)..gridPt T n (j + 1),
+              |Ktilde (s + gridPt T n i - gridPt T n j) - Ktilde s|) +
+            ∫ s in (0 : ℝ)..(gridPt T n i - gridPt T n j), Ktilde s) := by
+  intro Ktilde
+  let δ := gridPt T n i - gridPt T n j
+  have hj_le : j ≤ n := hji.le.trans hi
+  have hj_nn : 0 ≤ gridPt T n j := gridPt_nonneg S.hT.le n j
+  have hj_le_j1 : gridPt T n j ≤ gridPt T n (j + 1) := gridPt_mono S.hT.le n (Nat.le_succ j)
+  have hj1_le_T : gridPt T n (j + 1) ≤ T := gridPt_le_T S.hT.le S.hn (hji.trans_le hi)
+  have hi_le_T : gridPt T n i ≤ T := gridPt_le_T S.hT.le S.hn hi
+  have hKt_int : Integrable Ktilde volume := S.hK_int.integrable_indicator measurableSet_Icc
+  have hint_sub : ∀ {a b : ℝ}, IntervalIntegrable
+      (fun s ↦ |Ktilde (s + gridPt T n i - gridPt T n j) - Ktilde s|) volume a b := by
+    intro a b
+    have hshift :
+        IntervalIntegrable (fun s ↦ Ktilde (s + gridPt T n i - gridPt T n j)) volume a b := by
+      have heq_fn :
+          (fun s ↦ Ktilde (s + gridPt T n i - gridPt T n j)) = fun s ↦ Ktilde (s + δ) := by
+        ext s; rw [add_sub_assoc]
+      rw [heq_fn, IntervalIntegrable.comp_add_right_iff]
+      exact hKt_int.intervalIntegrable
+    exact (hshift.sub hKt_int.intervalIntegrable).norm
+  have hcongr_j : (∫ s in (0 : ℝ)..gridPt T n j, |K (s + gridPt T n i - gridPt T n j) - K s|) =
+      ∫ s in (0 : ℝ)..gridPt T n j, |Ktilde (s + gridPt T n i - gridPt T n j) - Ktilde s| := by
+    refine intervalIntegral.integral_congr fun s hs ↦ ?_
+    rw [uIcc_of_le hj_nn] at hs
+    have hs_mem : s ∈ Icc 0 T := ⟨hs.1, hs.2.trans (hj_le_j1.trans hj1_le_T)⟩
+    have hs_shift_mem : s + gridPt T n i - gridPt T n j ∈ Icc 0 T :=
+      ⟨by linarith [hs.1, gridPt_mono S.hT.le n hji.le], by linarith [hs.2, hi_le_T]⟩
+    simp [Ktilde, indicator_of_mem hs_mem, indicator_of_mem hs_shift_mem]
+  have hcongr_d : (∫ s in (0 : ℝ)..δ, K s) = ∫ s in (0 : ℝ)..δ, Ktilde s := by
+    refine intervalIntegral.integral_congr fun s hs ↦ ?_
+    rw [uIcc_of_le (sub_nonneg.mpr (gridPt_mono S.hT.le n hji.le))] at hs
+    have hs_mem : s ∈ Icc 0 T := ⟨hs.1, by linarith [hs.2, hi_le_T, hj_nn]⟩
+    simp [Ktilde, indicator_of_mem hs_mem]
+  have htail_nn : 0 ≤ ∫ s in gridPt T n j..gridPt T n (j + 1),
+      |Ktilde (s + gridPt T n i - gridPt T n j) - Ktilde s| :=
+    intervalIntegral.integral_nonneg hj_le_j1 fun s _ ↦ abs_nonneg _
+  have hint_le : ∫ s in (0 : ℝ)..gridPt T n j,
+      |Ktilde (s + gridPt T n i - gridPt T n j) - Ktilde s| ≤
+      ∫ s in (0 : ℝ)..gridPt T n (j + 1),
+        |Ktilde (s + gridPt T n i - gridPt T n j) - Ktilde s| := by
+    rw [← intervalIntegral.integral_add_adjacent_intervals
+      (hint_sub (a := 0) (b := gridPt T n j))
+      (hint_sub (a := gridPt T n j) (b := gridPt T n (j + 1)))]
+    linarith
+  have hbase := S.schemeLambda_gridPt_sub_le hji hi ω
+  rw [hcongr_j, hcongr_d] at hbase
+  have hmul_le := mul_le_mul_of_nonneg_left
+    (add_le_add_right hint_le (∫ s in (0 : ℝ)..δ, Ktilde s))
     (supAbsFunctional_nonneg (S.schemeCountD01 ω))
   linarith
 

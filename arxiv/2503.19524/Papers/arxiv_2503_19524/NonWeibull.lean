@@ -158,6 +158,7 @@ private lemma powExp_quantile_solve {a b c r q : ℝ} (ha : 0 < a) (hb : 0 < b) 
 /-! ### 1. Modified Log-Logistic Distribution `MLL(a, b, c)` (Proposition 6) -/
 
 /-- Cumulative distribution function of `MLL(a, b, c)` (`a, b > 0`, `c ≥ 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def mllCdf (a b c t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - (1 + (a * t) ^ b * Real.exp (c * t))⁻¹
 /-- Function-level unfolding of `mllCdf`. -/
@@ -181,6 +182,7 @@ theorem strictMonoOn_mllCdf {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 ≤ 
   rw [mllCdf_eq_powExp]; exact powExpCdf_strictMonoOn ha hb hc zero_lt_one
 
 /-- Borel probability measure of `MLL(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mllMeasure (a b c : ℝ) : Measure ℝ := measureOfCdf (mllCdf a b c)
 /-- Definitional unfolding of `mllMeasure`. -/
 theorem mllMeasure_def (a b c : ℝ) : mllMeasure a b c = measureOfCdf (mllCdf a b c) := by rfl
@@ -204,6 +206,7 @@ theorem survivalFun_mllMeasure {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 �
   split_ifs <;> ring
 
 /-- Closed-form Lambert `W` quantile function of `MLL(a, b, c)` (`c > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def mllQuantile (a b c u : ℝ) : ℝ :=
   (b / c) * Real.lambertW ((c / (a * b)) * ((1 - u)⁻¹ - 1) ^ (1 / b))
 /-- Function-level unfolding of `mllQuantile`. -/
@@ -272,6 +275,7 @@ theorem quantile_mllMeasure_zero {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {u : ℝ}
 /-! ### 2. Gompertz--Makeham Distribution `GM(a, b, c)` (Proposition 7) -/
 
 /-- Cumulative distribution function of `GM(a, b, c)` (`a, b ≥ 0`, `a > 0 ∨ b > 0`, `c > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gmCdf (a b c t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - Real.exp (-a * t - (b / c) * (Real.exp (c * t) - 1))
 /-- Function-level unfolding of `gmCdf`. -/
@@ -330,6 +334,7 @@ theorem strictMonoOn_gmCdf {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : 0 
 
 /-- Borel probability measure of `GM(a, b, c)`, realized via `ProbabilityTheory.expMeasure a`
 at `b = 0` and `ProbabilityTheory.gompertzMakehamMeasure (b / c) c a` for `b ≠ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gmMeasure (a b c : ℝ) : Measure ℝ :=
   if b = 0 then expMeasure a else gompertzMakehamMeasure (b / c) c a
 /-- Definitional unfolding of `gmMeasure`. -/
@@ -393,6 +398,7 @@ theorem survivalFun_gmMeasure {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab :
   split_ifs <;> ring
 
 /-- Closed-form Lambert `W` quantile function of `GM(a, b, c)` (`a, b, c > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def gmQuantile (a b c u : ℝ) : ℝ :=
   Real.log (((a / b) * Real.lambertW ((b / a) * Real.exp ((b - c * Real.log (1 - u)) / a))) ^
     (1 / c))
@@ -470,6 +476,7 @@ theorem measurePreserving_gmQuantile {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc
 /-! ### 3. Modified Power Lomax Distribution `MPL(a, b, c, d)` (Proposition 8) -/
 
 /-- Cumulative distribution function of `MPL(a, b, c, d)` (`a, b, d > 0`, `c ≥ 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def mplCdf (a b c d t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - (1 + (a * t) ^ b * Real.exp (c * t)) ^ (-d)
 /-- Function-level unfolding of `mplCdf`. -/
@@ -490,6 +497,7 @@ theorem strictMonoOn_mplCdf {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 �
   rw [mplCdf_def]; exact powExpCdf_strictMonoOn ha hb hc hd
 
 /-- Borel probability measure of `MPL(a, b, c, d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mplMeasure (a b c d : ℝ) : Measure ℝ := measureOfCdf (mplCdf a b c d)
 /-- Definitional unfolding of `mplMeasure`. -/
 theorem mplMeasure_def (a b c d : ℝ) : mplMeasure a b c d = measureOfCdf (mplCdf a b c d) :=
@@ -520,6 +528,7 @@ theorem mplMeasure_one (a b c : ℝ) : mplMeasure a b c 1 = mllMeasure a b c := 
   rw [mplMeasure_def, mllMeasure_def, funext (mplCdf_one a b c)]
 
 /-- Closed-form Lambert `W` quantile function of `MPL(a, b, c, d)` (`c > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def mplQuantile (a b c d u : ℝ) : ℝ :=
   (b / c) * Real.lambertW ((c / (a * b)) * ((1 - u) ^ (-1 / d) - 1) ^ (1 / b))
 /-- Function-level unfolding of `mplQuantile`. -/
@@ -562,6 +571,7 @@ theorem measurePreserving_mplQuantile {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) 
 
 /-- Repaired cumulative distribution function of `MPIV(a, b, c, d, μ)` supported on `(μ, ∞)`
 (correcting the source cutoff `t ≥ 0` in `main.tex:1258`, which fails `IsCdf` when `μ > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def mpivCdf (a b c d μ t : ℝ) : ℝ :=
   if t ≤ μ then 0 else 1 - (1 + (a * (t - μ)) ^ (1 / b) * Real.exp (c * (t - μ))) ^ (-d)
 /-- Function-level unfolding of `mpivCdf`. -/
@@ -594,6 +604,7 @@ theorem strictMonoOn_mpivCdf {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 �
     (sub_nonneg.mpr hx) (sub_nonneg.mpr hy) (sub_lt_sub_right hxy μ)
 
 /-- Borel probability measure of `MPIV(a, b, c, d, μ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mpivMeasure (a b c d μ : ℝ) : Measure ℝ := measureOfCdf (mpivCdf a b c d μ)
 /-- Definitional unfolding of `mpivMeasure`. -/
 theorem mpivMeasure_def (a b c d μ : ℝ) :
@@ -632,6 +643,7 @@ theorem mpivMeasure_eq_map_add {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0
     ← cdf_eq_real, congrFun (cdf_mplMeasure ha (one_div_pos.mpr hb) hc hd) (t - μ)])
 
 /-- Repaired closed-form Lambert `W` quantile function of `MPIV(a, b, c, d, μ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mpivQuantile (a b c d μ u : ℝ) : ℝ :=
   μ + (1 / (c * b)) * Real.lambertW ((c * b / a) * ((1 - u) ^ (-1 / d) - 1) ^ b)
 /-- Function-level unfolding of `mpivQuantile`. -/
@@ -671,6 +683,7 @@ theorem measurePreserving_mpivQuantile {a b c d : ℝ} (ha : 0 < a) (hb : 0 < b)
 /-! ### 5. Modified Lognormal Distribution `MLN(a, b, c, d, μ)` (Proposition 10) -/
 
 /-- Cumulative distribution function of `MLN(a, b, c, d, μ)` via `cdf (gaussianReal 0 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mlnCdf (a b c d μ t : ℝ) : ℝ := if t ≤ 0 then 0 else
   cdf (gaussianReal 0 1) ((Real.log ((a * t) ^ b * Real.exp (c * t)) - d) / μ)
 /-- Function-level unfolding of `mlnCdf`. -/
@@ -770,6 +783,7 @@ theorem strictMonoOn_mlnCdf {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 ≤ 
   exact div_lt_div_of_pos_right (by nlinarith [mul_le_mul_of_nonneg_left hxy.le hc]) hμ
 
 /-- Borel probability measure of `MLN(a, b, c, d, μ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mlnMeasure (a b c d μ : ℝ) : Measure ℝ := measureOfCdf (mlnCdf a b c d μ)
 /-- Definitional unfolding of `mlnMeasure`. -/
 theorem mlnMeasure_def (a b c d μ : ℝ) :
@@ -834,6 +848,7 @@ theorem quantile_gaussianReal_zero_one {u : ℝ} (hu : u ∈ Ioo 0 1) :
     ((TauCeti.Probability.strictMono_cdf_gaussianReal 0 one_ne_zero).strictMonoOn _)
     (fun _ _ ↦ mem_univ _) hu hcdf
 /-- Closed-form Lambert `W` quantile function of `MLN(a, b, c, d, μ)` (`c > 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def mlnQuantile (a b c d μ u : ℝ) : ℝ := (b / c) *
   Real.lambertW ((c / (a * b)) * (Real.exp (μ * (gaussianReal 0 1).quantile u + d)) ^ (1 / b))
 /-- Function-level unfolding of `mlnQuantile`. -/

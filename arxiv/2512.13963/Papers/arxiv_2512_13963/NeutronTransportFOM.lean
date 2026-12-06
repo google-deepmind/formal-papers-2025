@@ -18,21 +18,23 @@ import PaperLib.Analysis.Matrix.CompactSVD
 import Mathlib.Analysis.Calculus.FDeriv.Linear
 import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.Set
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Neutron Transport Full Order Model (`eq:BTE` and `eq:GMRES`)
 
-Formalizes the continuous and multigroup Boltzmann neutron transport equation (`\label{eq:BTE}`,
-Eq. (1), `main.tex:78-82`), recursive cell-by-cell downstream
-forward transport sweeps (`forwardSweep`, `main.tex:96-97`), and the sweep-eliminated GMRES
-scalar-flux reformulation (`\label{eq:GMRES}`, Eq. (3), `main.tex:91-95`).
+Formalizes the continuous and multigroup Boltzmann neutron transport equation (`eq:BTE`,
+Eq. (1), `main.tex:78-82`), matrix-free downstream transport sweeps—both the general $S_N$ /
+multigroup / Discontinuous Galerkin per-angle cell-by-cell block sweep (`dgSweep`) and scalar
+lower-triangular forward substitution (`forwardSweep`, `main.tex:96-97`)—and the sweep-eliminated
+GMRES scalar-flux reformulation (`eq:GMRES`, Eq. (3), `main.tex:91-95`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_13963
 
@@ -666,6 +668,7 @@ theorem isUnit_of_isLowerTriangular_pos_diag {n : ℕ} (L : Matrix (Fin n) (Fin 
 /-- Auxiliary coordinatewise downstream forward-substitution recursion solving a lower-triangular
 system $L \psi = q$ cell-by-cell from upstream boundary `i = 0` to downstream `i = n - 1`:
 $$\psi_i = \frac{1}{L_{ii}} \Bigl(q_i - \sum_{j < i} L_{ij} \psi_j\Bigr).$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def forwardSweepAux {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ)
     (q : Fin n → ℝ) : Fin n → ℝ
   | ⟨i, hi⟩ =>
@@ -686,17 +689,18 @@ theorem forwardSweepAux_eq {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ) (q : Fin n
 
 /-- Matrix-free cell-by-cell downstream transport sweep operator recreating $L^{-1} q$ on
 `EuclideanSpace ℝ (Fin n)` via `forwardSweepAux` without assembling $L^{-1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def forwardSweep {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ)
     (q : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 (forwardSweepAux L q.ofLp)
 
 theorem forwardSweep_def {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ) (q : EuclideanSpace ℝ (Fin n)) :
-    forwardSweep L q = WithLp.toLp 2 (forwardSweepAux L q.ofLp) := rfl
+    forwardSweep L q = WithLp.toLp 2 (forwardSweepAux L q.ofLp) := by rfl
 
 @[simp, grind =]
 theorem forwardSweep_ofLp_apply {n : ℕ} (L : Matrix (Fin n) (Fin n) ℝ)
     (q : EuclideanSpace ℝ (Fin n)) (i : Fin n) :
-    (forwardSweep L q).ofLp i = forwardSweepAux L q.ofLp i := rfl
+    (forwardSweep L q).ofLp i = forwardSweepAux L q.ofLp i := by rfl
 
 /-- Downstream forward substitution `forwardSweep L q` solves $L \psi = q$ identically whenever $L$
 is lower-triangular (`L.IsLowerTriangular`) with nonzero diagonal (`∀ i, L i i ≠ 0`). -/
@@ -747,16 +751,339 @@ theorem forwardSweep_eq_inv_toEuclideanLin {n : ℕ} {L : Matrix (Fin n) (Fin n)
 
 end ForwardSweep
 
-/-! ### 4. Nontrivial 2-DOF Non-Symmetric Discrete Transport Witness -/
+/-! ### 4. $S_N$ / Multigroup / Discontinuous Galerkin Block Transport Sweep (`dgSweep`) -/
+
+section SnDgBlockSweep
+
+/-- Angular-group-cell-DG-DOF index space `Fin Na × Fin Ng × Fin Nc × Fin Nloc` for an
+$S_N$ discrete-ordinates ($N_a$ angles), multigroup ($N_g$ groups), Discontinuous Galerkin
+($N_c$ spatial cells with $N_{\mathrm{loc}}$ local spatial degrees of freedom per cell) transport
+discretization (`main.tex:82, 96`). -/
+@[nolint defsWithUnderscore]
+abbrev SnDgIdx (Na Ng Nc Nloc : ℕ) := Fin Na × Fin Ng × Fin Nc × Fin Nloc
+
+/-- Local $N_{\mathrm{loc}} \times N_{\mathrm{loc}}$ Discontinuous Galerkin diagonal cell block
+$L_{c,c}^{(a,g)}$ for discrete angle `a`, energy group `g`, and spatial cell `c`. -/
+@[expose, nolint defsWithUnderscore] def dgCellBlock {Na Ng Nc Nloc : ℕ}
+    (L : Matrix (SnDgIdx Na Ng Nc Nloc) (SnDgIdx Na Ng Nc Nloc) ℝ)
+    (a : Fin Na) (g : Fin Ng) (c : Fin Nc) : Matrix (Fin Nloc) (Fin Nloc) ℝ :=
+  Matrix.of fun p p' ↦ L (a, g, c, p) (a, g, c, p')
+
+/-- Off-diagonal spatial cell-to-cell upwind coupling block $L_{c,c'}^{(a,g)}$ for discrete
+angle `a`, energy group `g`, target cell `c`, and source cell `c'`. -/
+@[nolint defsWithUnderscore]
+def dgCellCouplingBlock {Na Ng Nc Nloc : ℕ}
+    (L : Matrix (SnDgIdx Na Ng Nc Nloc) (SnDgIdx Na Ng Nc Nloc) ℝ)
+    (a : Fin Na) (g : Fin Ng) (c c' : Fin Nc) : Matrix (Fin Nloc) (Fin Nloc) ℝ :=
+  Matrix.of fun p p' ↦ L (a, g, c, p) (a, g, c', p')
+
+/-- Predicate asserting that `L` is an $S_N$ / multigroup / Discontinuous Galerkin sweep
+loss operator under per-angle downstream spatial cell orderings
+`π : Fin Na → Equiv.Perm (Fin Nc)`:
+1. `L` decouples distinct discrete angles and energy groups (`a ≠ a' ∨ g ≠ g'`);
+2. within each `(a, g)`, `L` is block lower-triangular along the downstream ordering `π a`
+   (zero coupling from downstream stage `s'` to upstream stage `s < s'`);
+3. every local spatial cell DG block `dgCellBlock L a g c` is invertible (`IsUnit`). -/
+@[expose, nolint defsWithUnderscore] def IsDgBlockSweepOp {Na Ng Nc Nloc : ℕ}
+    (π : Fin Na → Equiv.Perm (Fin Nc))
+    (L : Matrix (SnDgIdx Na Ng Nc Nloc) (SnDgIdx Na Ng Nc Nloc) ℝ) : Prop :=
+  (∀ a a' g g' c c' p p', (a ≠ a' ∨ g ≠ g') → L (a, g, c, p) (a', g', c', p') = 0) ∧
+    (∀ a g (s s' : Fin Nc) p p', s < s' → L (a, g, π a s, p) (a, g, π a s', p') = 0) ∧
+    (∀ a g c, IsUnit (dgCellBlock L a g c))
+
+/-- Stage-ordered cell-by-cell Discontinuous Galerkin forward sweep for discrete angle `a` and
+energy group `g` along downstream cell ordering `π a`: starts at boundary stage `s = 0` and
+inverts each local $N_{\mathrm{loc}} \times N_{\mathrm{loc}}$ cell DG block downstream. -/
+@[nolint defsWithUnderscore]
+noncomputable def dgSweepStageAux {Na Ng Nc Nloc : ℕ}
+    (π : Fin Na → Equiv.Perm (Fin Nc))
+    (L : Matrix (SnDgIdx Na Ng Nc Nloc) (SnDgIdx Na Ng Nc Nloc) ℝ)
+    (a : Fin Na) (g : Fin Ng) (q : SnDgIdx Na Ng Nc Nloc → ℝ) :
+    Fin Nc → Fin Nloc → ℝ
+  | ⟨s, hs⟩ =>
+    (dgCellBlock L a g (π a ⟨s, hs⟩))⁻¹ *ᵥ
+      fun p ↦ q (a, g, π a ⟨s, hs⟩, p) -
+        ∑ s' : Fin s,
+          (dgCellCouplingBlock L a g (π a ⟨s, hs⟩) (π a ⟨s'.1, lt_trans s'.2 hs⟩) *ᵥ
+            dgSweepStageAux π L a g q ⟨s'.1, lt_trans s'.2 hs⟩) p
+termination_by s => s.1
+
+theorem dgSweepStageAux_eq {Na Ng Nc Nloc : ℕ}
+    (π : Fin Na → Equiv.Perm (Fin Nc))
+    (L : Matrix (SnDgIdx Na Ng Nc Nloc) (SnDgIdx Na Ng Nc Nloc) ℝ)
+    (a : Fin Na) (g : Fin Ng) (q : SnDgIdx Na Ng Nc Nloc → ℝ) (s : Fin Nc) :
+    dgSweepStageAux π L a g q s =
+      (dgCellBlock L a g (π a s))⁻¹ *ᵥ
+        fun p ↦ q (a, g, π a s, p) -
+          ∑ s' : Fin s.1,
+            (dgCellCouplingBlock L a g (π a s) (π a ⟨s'.1, lt_trans s'.2 s.2⟩) *ᵥ
+              dgSweepStageAux π L a g q ⟨s'.1, lt_trans s'.2 s.2⟩) p := by
+  cases s with
+  | mk val isLt => rw [dgSweepStageAux]
+
+/-- Matrix-free $S_N$ / multigroup / Discontinuous Galerkin cell-by-cell transport sweep operator
+recreating $L^{-1} q$ on `EuclideanSpace ℝ (SnDgIdx Na Ng Nc Nloc)` by inverting only local
+$N_{\mathrm{loc}} \times N_{\mathrm{loc}}$ cell DG blocks along each angle's downstream cell
+permutation `π a`. -/
+@[nolint defsWithUnderscore]
+noncomputable def dgSweep {Na Ng Nc Nloc : ℕ}
+    (π : Fin Na → Equiv.Perm (Fin Nc))
+    (L : Matrix (SnDgIdx Na Ng Nc Nloc) (SnDgIdx Na Ng Nc Nloc) ℝ)
+    (q : EuclideanSpace ℝ (SnDgIdx Na Ng Nc Nloc)) :
+    EuclideanSpace ℝ (SnDgIdx Na Ng Nc Nloc) :=
+  WithLp.toLp 2 fun idx ↦
+    dgSweepStageAux π L idx.1 idx.2.1 q.ofLp ((π idx.1).symm idx.2.2.1) idx.2.2.2
+
+theorem dgSweep_def {Na Ng Nc Nloc : ℕ}
+    (π : Fin Na → Equiv.Perm (Fin Nc))
+    (L : Matrix (SnDgIdx Na Ng Nc Nloc) (SnDgIdx Na Ng Nc Nloc) ℝ)
+    (q : EuclideanSpace ℝ (SnDgIdx Na Ng Nc Nloc)) :
+    dgSweep π L q = WithLp.toLp 2 fun idx ↦
+      dgSweepStageAux π L idx.1 idx.2.1 q.ofLp ((π idx.1).symm idx.2.2.1) idx.2.2.2 := by rfl
+
+@[simp, grind =]
+theorem dgSweep_ofLp_apply {Na Ng Nc Nloc : ℕ}
+    (π : Fin Na → Equiv.Perm (Fin Nc))
+    (L : Matrix (SnDgIdx Na Ng Nc Nloc) (SnDgIdx Na Ng Nc Nloc) ℝ)
+    (q : EuclideanSpace ℝ (SnDgIdx Na Ng Nc Nloc)) (idx : SnDgIdx Na Ng Nc Nloc) :
+    (dgSweep π L q).ofLp idx =
+      dgSweepStageAux π L idx.1 idx.2.1 q.ofLp ((π idx.1).symm idx.2.2.1) idx.2.2.2 := by rfl
+
+/-- Cell-by-cell Discontinuous Galerkin sweeping `dgSweep π L q` solves $L \psi = q$ identically
+for every $S_N$ / multigroup / DG block-sweep loss operator `L`. -/
+theorem toEuclideanLin_dgSweep {Na Ng Nc Nloc : ℕ}
+    {π : Fin Na → Equiv.Perm (Fin Nc)}
+    {L : Matrix (SnDgIdx Na Ng Nc Nloc) (SnDgIdx Na Ng Nc Nloc) ℝ}
+    (hL : IsDgBlockSweepOp π L)
+    (q : EuclideanSpace ℝ (SnDgIdx Na Ng Nc Nloc)) :
+    L.toEuclideanLin (dgSweep π L q) = q := by
+  rcases hL with ⟨hdec, hcausal, hcell⟩
+  apply WithLp.ofLp_injective 2
+  ext ⟨a, g, c, p⟩
+  change (L *ᵥ (dgSweep π L q).ofLp) (a, g, c, p) = q.ofLp (a, g, c, p)
+  let s : Fin Nc := (π a).symm c
+  have hs : π a s = c := (π a).apply_symm_apply c
+  rw [Matrix.mulVec, dotProduct]
+  simp only [Fintype.sum_prod_type]
+  rw [Finset.sum_eq_single a _ (fun ha ↦ absurd (Finset.mem_univ _) ha),
+    Finset.sum_eq_single g _ (fun hg ↦ absurd (Finset.mem_univ _) hg)]
+  swap
+  · intro g' _ hg'
+    refine Finset.sum_eq_zero fun c' _ ↦ Finset.sum_eq_zero fun p' _ ↦ ?_
+    rw [hdec a a g g' c c' p p' (Or.inr hg'.symm), zero_mul]
+  swap
+  · intro a' _ ha'
+    refine Finset.sum_eq_zero fun g' _ ↦ Finset.sum_eq_zero fun c' _ ↦
+      Finset.sum_eq_zero fun p' _ ↦ ?_
+    rw [hdec a a' g g' c c' p p' (Or.inl ha'.symm), zero_mul]
+  rw [← Fintype.sum_equiv (π a) _ _ (fun _ ↦ rfl)]
+  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun s' : Fin Nc ↦ s'.1 < s.1)]
+  have hge : ∑ s' ∈ Finset.univ.filter (fun s' : Fin Nc ↦ ¬ s'.1 < s.1),
+      ∑ p' : Fin Nloc, L (a, g, c, p) (a, g, π a s', p') *
+        (dgSweep π L q).ofLp (a, g, π a s', p') =
+      (dgCellBlock L a g (π a s) *ᵥ dgSweepStageAux π L a g q.ofLp s) p := by
+    rw [Finset.sum_eq_single s]
+    · simp only [dgSweep_ofLp_apply, hs, dgCellBlock, Matrix.mulVec,
+        dotProduct, Matrix.of_apply, s]
+    · intro s' hs' hne
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hs'
+      have hss' : s < s' := lt_of_le_of_ne hs' hne.symm
+      refine Finset.sum_eq_zero fun p' _ ↦ ?_
+      rw [← hs, hcausal a g s s' p p' hss', zero_mul]
+    · intro hs_not
+      exact absurd (Finset.mem_filter.mpr ⟨Finset.mem_univ s, lt_irrefl _⟩) hs_not
+  have hlt : ∑ s' ∈ Finset.univ.filter (fun s' : Fin Nc ↦ s'.1 < s.1),
+      ∑ p' : Fin Nloc, L (a, g, c, p) (a, g, π a s', p') *
+        (dgSweep π L q).ofLp (a, g, π a s', p') =
+      ∑ s' : Fin s.1,
+        (dgCellCouplingBlock L a g (π a s) (π a ⟨s'.1, lt_trans s'.2 s.2⟩) *ᵥ
+          dgSweepStageAux π L a g q.ofLp ⟨s'.1, lt_trans s'.2 s.2⟩) p := by
+    refine Finset.sum_bij (fun s' hs' ↦ ⟨s'.1, (Finset.mem_filter.mp hs').2⟩)
+      (fun _ _ ↦ Finset.mem_univ _)
+      (fun x _ y _ hxy ↦ Fin.ext (by simpa using congrArg Fin.val hxy))
+      (fun b _ ↦ ⟨⟨b.1, lt_trans b.2 s.2⟩,
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, b.2⟩, rfl⟩)
+      (fun s' _ ↦ ?_)
+    simp only [dgSweep_ofLp_apply, Equiv.symm_apply_apply, hs, dgCellCouplingBlock,
+      Matrix.mulVec, dotProduct, Matrix.of_apply, Fin.eta]
+  have hdet : IsUnit (dgCellBlock L a g (π a s)).det :=
+    (Matrix.isUnit_iff_isUnit_det _).mp (hcell a g (π a s))
+  have hcancel : dgCellBlock L a g (π a s) * (dgCellBlock L a g (π a s))⁻¹ = 1 :=
+    Matrix.mul_nonsing_inv _ hdet
+  rw [add_comm, hge, hlt, dgSweepStageAux_eq, Matrix.mulVec_mulVec, hcancel, Matrix.one_mulVec,
+    hs]
+  ring
+
+/-- Any $S_N$ / multigroup / DG block-sweep loss operator `L` satisfying `IsDgBlockSweepOp π L`
+is globally invertible (`IsUnit L`). -/
+theorem isUnit_of_isDgBlockSweepOp {Na Ng Nc Nloc : ℕ}
+    {π : Fin Na → Equiv.Perm (Fin Nc)}
+    {L : Matrix (SnDgIdx Na Ng Nc Nloc) (SnDgIdx Na Ng Nc Nloc) ℝ}
+    (hL : IsDgBlockSweepOp π L) : IsUnit L := by
+  let R : Matrix (SnDgIdx Na Ng Nc Nloc) (SnDgIdx Na Ng Nc Nloc) ℝ :=
+    Matrix.of fun i j ↦ (dgSweep π L (WithLp.toLp 2 (Pi.single j 1))).ofLp i
+  have hLR : L * R = 1 := by
+    ext i j
+    have hsol := congrArg (fun v : EuclideanSpace ℝ (SnDgIdx Na Ng Nc Nloc) ↦ v.ofLp i)
+      (toEuclideanLin_dgSweep hL (WithLp.toLp 2 (Pi.single j 1)))
+    simpa [R, Matrix.mul_apply, Matrix.mulVec, dotProduct, Matrix.one_apply, Pi.single_apply,
+      eq_comm] using hsol
+  rw [Matrix.isUnit_iff_isUnit_det]
+  have hdet : L.det * R.det = 1 := by rw [← Matrix.det_mul, hLR, Matrix.det_one]
+  exact isUnit_iff_ne_zero.mpr (left_ne_zero_of_mul_eq_one hdet)
+
+/-- Per-angle cell-by-cell Discontinuous Galerkin sweeping `dgSweep π L` recreates the global
+inverse operator action $L^{-1} q$ without assembling $L^{-1}$. -/
+theorem dgSweep_eq_inv_toEuclideanLin {Na Ng Nc Nloc : ℕ}
+    {π : Fin Na → Equiv.Perm (Fin Nc)}
+    {L : Matrix (SnDgIdx Na Ng Nc Nloc) (SnDgIdx Na Ng Nc Nloc) ℝ}
+    (hL : IsDgBlockSweepOp π L)
+    (q : EuclideanSpace ℝ (SnDgIdx Na Ng Nc Nloc)) :
+    dgSweep π L q = L⁻¹.toEuclideanLin q := by
+  have hdet : IsUnit L.det := (Matrix.isUnit_iff_isUnit_det L).mp (isUnit_of_isDgBlockSweepOp hL)
+  have hsol : L *ᵥ (dgSweep π L q).ofLp = q.ofLp :=
+    congrArg WithLp.ofLp (toEuclideanLin_dgSweep hL q)
+  apply WithLp.ofLp_injective 2
+  change (dgSweep π L q).ofLp = L⁻¹ *ᵥ q.ofLp
+  rw [← hsol, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul L hdet, Matrix.one_mulVec]
+
+/-- Lift a single-angle, single-group, scalar-DOF lower-triangular matrix `L : Matrix (Fin Nc)
+(Fin Nc) ℝ` to `SnDgIdx 1 1 Nc 1`, recovering `forwardSweep` as the `Na = Ng = Nloc = 1`, `π = id`
+special case of `dgSweep`. -/
+@[nolint defsWithUnderscore]
+def liftScalarLossOp {Nc : ℕ} (L : Matrix (Fin Nc) (Fin Nc) ℝ) :
+    Matrix (SnDgIdx 1 1 Nc 1) (SnDgIdx 1 1 Nc 1) ℝ :=
+  Matrix.of fun i j ↦ L i.2.2.1 j.2.2.1
+
+theorem isDgBlockSweepOp_liftScalarLossOp {Nc : ℕ} {L : Matrix (Fin Nc) (Fin Nc) ℝ}
+    (htri : L.IsLowerTriangular) (hdiag : ∀ c : Fin Nc, L c c ≠ 0) :
+    IsDgBlockSweepOp (fun _ : Fin 1 ↦ Equiv.refl (Fin Nc)) (liftScalarLossOp L) := by
+  refine ⟨?_, ?_, ?_⟩
+  · intro a a' g g' _ _ _ _ hne
+    fin_cases a; fin_cases a'; fin_cases g; fin_cases g'
+    simp at hne
+  · intro a g s s' p p' hlt
+    simpa [liftScalarLossOp] using htri hlt
+  · intro a g c
+    rw [Matrix.isUnit_iff_isUnit_det]
+    have h1 : (dgCellBlock (liftScalarLossOp L) a g c).det = L c c := by
+      simp [dgCellBlock, liftScalarLossOp]
+    rw [h1]
+    exact isUnit_iff_ne_zero.mpr (hdiag c)
+
+theorem forwardSweep_eq_dgSweep {Nc : ℕ} {L : Matrix (Fin Nc) (Fin Nc) ℝ}
+    (hdiag : ∀ c : Fin Nc, L c c ≠ 0)
+    (q : EuclideanSpace ℝ (Fin Nc)) (c : Fin Nc) :
+    (forwardSweep L q).ofLp c =
+      (dgSweep (fun _ : Fin 1 ↦ Equiv.refl (Fin Nc)) (liftScalarLossOp L)
+        (WithLp.toLp 2 fun idx : SnDgIdx 1 1 Nc 1 ↦ q.ofLp idx.2.2.1)).ofLp (0, 0, c, 0) := by
+  have h1 : (dgSweep (fun _ : Fin 1 ↦ Equiv.refl (Fin Nc)) (liftScalarLossOp L)
+        (WithLp.toLp 2 fun idx : SnDgIdx 1 1 Nc 1 ↦ q.ofLp idx.2.2.1)).ofLp (0, 0, c, 0) =
+      dgSweepStageAux (fun _ : Fin 1 ↦ Equiv.refl (Fin Nc)) (liftScalarLossOp L) 0 0
+        (fun idx ↦ q.ofLp idx.2.2.1) c 0 := rfl
+  rw [h1]
+  have haux : ∀ (s : Fin Nc),
+      forwardSweepAux L q.ofLp s =
+        dgSweepStageAux (fun _ : Fin 1 ↦ Equiv.refl (Fin Nc)) (liftScalarLossOp L) 0 0
+          (fun idx ↦ q.ofLp idx.2.2.1) s 0 := by
+    intro ⟨k, hk⟩
+    induction k using Nat.strong_induction_on with
+    | ind k ih =>
+      rw [forwardSweepAux_eq, dgSweepStageAux_eq]
+      simp only [Equiv.refl_apply]
+      have hinv : ((dgCellBlock (liftScalarLossOp L) 0 0 ⟨k, hk⟩)⁻¹ *ᵥ
+          fun p ↦ q.ofLp ⟨k, hk⟩ - ∑ s' : Fin k,
+            (dgCellCouplingBlock (liftScalarLossOp L) 0 0 ⟨k, hk⟩ ⟨s'.1, lt_trans s'.2 hk⟩ *ᵥ
+              dgSweepStageAux (fun _ : Fin 1 ↦ Equiv.refl (Fin Nc)) (liftScalarLossOp L) 0 0
+                (fun idx ↦ q.ofLp idx.2.2.1) ⟨s'.1, lt_trans s'.2 hk⟩) p) 0 =
+          (L ⟨k, hk⟩ ⟨k, hk⟩)⁻¹ * (q.ofLp ⟨k, hk⟩ - ∑ s' : Fin k,
+            L ⟨k, hk⟩ ⟨s'.1, lt_trans s'.2 hk⟩ *
+              dgSweepStageAux (fun _ : Fin 1 ↦ Equiv.refl (Fin Nc)) (liftScalarLossOp L) 0 0
+                (fun idx ↦ q.ofLp idx.2.2.1) ⟨s'.1, lt_trans s'.2 hk⟩ 0) := by
+        have hblock : dgCellBlock (liftScalarLossOp L) 0 0 ⟨k, hk⟩ =
+            Matrix.of fun _ _ : Fin 1 ↦ L ⟨k, hk⟩ ⟨k, hk⟩ := rfl
+        have hbinv : (dgCellBlock (liftScalarLossOp L) 0 0 ⟨k, hk⟩)⁻¹ =
+            Matrix.of fun _ _ : Fin 1 ↦ (L ⟨k, hk⟩ ⟨k, hk⟩)⁻¹ := by
+          refine Matrix.inv_eq_right_inv ?_
+          ext a b; fin_cases a; fin_cases b
+          simp [hblock, Matrix.mul_apply, mul_inv_cancel₀ (hdiag ⟨k, hk⟩)]
+        rw [hbinv]
+        simp [Matrix.mulVec, dotProduct, dgCellCouplingBlock, liftScalarLossOp]
+      rw [hinv]
+      congr 2
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      rw [ih j.1 j.2 (lt_trans j.2 hk)]
+  exact haux c
+
+/-- **Opposite-direction $S_2$ / 2-cell / 2-DOF Discontinuous Galerkin sweep witness**:
+on `SnDgIdx 2 1 2 2` ($2$ discrete angles, $1$ energy group, $2$ spatial cells, $2$ DG spatial
+DOFs per cell), angle `0` sweeps downstream `0 → 1` (`π 0 = 1`) while opposing angle `1` sweeps
+downstream `1 → 0` (`π 1 = Equiv.swap 0 1`) with non-diagonal $2 \times 2$ cell DG blocks.
+The global matrix `L` is **not** lower triangular in the fixed index order, yet
+`IsDgBlockSweepOp π L` holds, `IsUnit L`, and `dgSweep π L q = L⁻¹.toEuclideanLin q`. -/
+theorem dgSweep_opposite_angles_witness :
+    ∃ (π : Fin 2 → Equiv.Perm (Fin 2))
+      (L : Matrix (SnDgIdx 2 1 2 2) (SnDgIdx 2 1 2 2) ℝ),
+      ¬ L.IsLowerTriangular ∧
+      IsDgBlockSweepOp π L ∧
+      IsUnit L ∧
+      (∀ q : EuclideanSpace ℝ (SnDgIdx 2 1 2 2), dgSweep π L q = L⁻¹.toEuclideanLin q) := by
+  let π : Fin 2 → Equiv.Perm (Fin 2) := fun a ↦ if a = 0 then Equiv.refl _ else Equiv.swap 0 1
+  let B : Matrix (Fin 2) (Fin 2) ℝ :=
+    Matrix.of fun p p' ↦ if p = 0 ∧ p' = 0 then 3 else if p = 0 ∧ p' = 1 then 1
+      else if p = 1 ∧ p' = 1 then 2 else 0
+  let L : Matrix (SnDgIdx 2 1 2 2) (SnDgIdx 2 1 2 2) ℝ :=
+    Matrix.of fun i j ↦
+      if i.1 = j.1 ∧ i.2.1 = j.2.1 then
+        if i.2.2.1 = j.2.2.1 then B i.2.2.2 j.2.2.2
+        else if (π i.1).symm i.2.2.1 = 1 ∧ (π i.1).symm j.2.2.1 = 0 ∧ i.2.2.2 = j.2.2.2 then -1
+        else 0
+      else 0
+  have hB : IsUnit B := by
+    rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_fin_two]
+    simp [B]
+  have hnot_tri : ¬ L.IsLowerTriangular := by
+    intro htri
+    have hlt : ((1, 0, 0, 0) : SnDgIdx 2 1 2 2) < (1, 0, 1, 0) := by
+      simp [Prod.lt_iff]
+    have h0 := htri hlt
+    simp [L, π] at h0
+  have hL : IsDgBlockSweepOp π L := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro a a' g g' c c' p p' hne
+      have hne' : ¬ (a = a' ∧ g = g') := fun ⟨ha, hg⟩ ↦ hne.elim (· ha) (· hg)
+      simp [L, hne']
+    · intro a g s s' p p' hlt
+      have hs0 : s = 0 := by
+        fin_cases s <;> fin_cases s' <;> first | rfl | exact absurd hlt (by decide)
+      have hs1 : s' = 1 := by
+        fin_cases s <;> fin_cases s' <;> first | rfl | exact absurd hlt (by decide)
+      subst hs0 hs1
+      have hneq : π a 0 ≠ π a 1 := (π a).injective.ne (by decide)
+      simp [L, hneq]
+    · intro a g c
+      have hEq : dgCellBlock L a g c = B := by
+        ext p p'
+        simp [dgCellBlock, L]
+      rw [hEq]
+      exact hB
+  exact ⟨π, L, hnot_tri, hL, isUnit_of_isDgBlockSweepOp hL,
+    fun q ↦ dgSweep_eq_inv_toEuclideanLin hL q⟩
+
+end SnDgBlockSweep
+
+/-! ### 5. Nontrivial 2-DOF Non-Symmetric Discrete Transport Witness -/
 
 section ConcreteWitness
 
 /-- Non-symmetric lower-triangular $2 \times 2$ streaming-loss operator $L$ with downwind coupling
 (cell $0 \to 1$), modeling discrete-ordinate sweep ordering. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessLossOp : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = j then 2 else if i = 1 ∧ j = 0 then -1 else 0
 
 /-- $2 \times 2$ discrete scattering operator with down-scattering from index $0$ to index $1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessScatterOp : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if i = 0 ∧ j = 0 then (1 / 4 : ℝ) else if i = 1 ∧ j = 0 then (1 / 4 : ℝ)
     else if i = 1 ∧ j = 1 then (1 / 2 : ℝ) else 0
@@ -764,6 +1091,7 @@ noncomputable def witnessScatterOp : Matrix (Fin 2) (Fin 2) ℝ :=
 /-- Concrete non-diagonal 2-DOF discrete transport system verifying that `DiscreteTransportEqs`
 hypotheses (`lossOp_isUnit`, coupled system ↔ GMRES system, `forwardSweep` inversion, and
 subcritical contraction $\lVert D L^{-1} M S \rVert_2 < 1$) are jointly inhabited. -/
+@[nolint defsWithUnderscore]
 noncomputable def witnessTransportEqs : DiscreteTransportEqs (Fin 2) (Fin 2) where
   lossOp := witnessLossOp
   momentToDiscrete := 1

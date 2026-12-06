@@ -11,12 +11,13 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import PaperLib.Analysis.OperatorTheory.MobiusContraction.UnboundedNumericalRange
 public import PaperLib.Analysis.SectorialCalculus.Basic
-public import PaperLib.Analysis.UnboundedOperator.Multiplication
 
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
+import PaperLib.Analysis.UnboundedOperator.Multiplication
 import TauCeti.Analysis.Normed.Operator.Resolvent.Unbounded
 
 /-!
@@ -43,7 +44,7 @@ a separable Hilbert space witness for the zero-component dense-numerical-range e
   - Section 3, Definition 3.2 (lines 283–288):
     `IsOperatorSquareRoot`, `HasSquareRoot`.
   - Section 3 (lines 293–298, citing Kato V.3.1–V.3.2):
-    `LinearPMap.convex_numericalRange` (reused from `PaperLib`),
+    `PaperLib.LinearPMap.convex_numericalRange`,
     `compl_closure_convex_atMostTwo_components`, `subset_resolventSet_of_component`.
 
 ## Formalization Notes
@@ -55,15 +56,10 @@ a separable Hilbert space witness for the zero-component dense-numerical-range e
 
 public section
 
-/-- Bridge alias for `PaperLib.LinearPMap.numericalRange` so dot notation `A.numericalRange`
-continues to resolve on `H →ₗ.[ℂ] H`. -/
-abbrev _root_.LinearPMap.numericalRange {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E]
-    [InnerProductSpace 𝕜 E] (A : E →ₗ.[𝕜] E) : Set 𝕜 :=
-  PaperLib.LinearPMap.numericalRange A
-
 namespace Papers.arxiv_2504_21396
 
 open Complex Filter Metric Set Topology
+open PaperLib.LinearPMap (numericalRange)
 open scoped InnerProductSpace LinearPMap
 
 /-! ### Complex half-planes, quadrants, and sectors -/
@@ -71,6 +67,7 @@ open scoped InnerProductSpace LinearPMap
 section ComplexRegions
 
 /-- The horizontal upper half-plane strip `{λ : ℂ | δ ≤ λ.im}`. -/
+@[nolint defsWithUnderscore]
 def upperStrip (δ : ℝ) : Set ℂ := {z : ℂ | δ ≤ z.im}
 
 /-- Definitional formula for `upperStrip`. -/
@@ -101,6 +98,7 @@ theorem convex_upperStrip (δ : ℝ) : Convex ℝ (upperStrip δ) := by
   linarith [show (a + b) * δ = δ by rw [hab, one_mul]]
 
 /-- The closed right half-plane `{λ : ℂ | 0 ≤ λ.re}`. -/
+@[nolint defsWithUnderscore]
 def rightHalfPlane : Set ℂ := {z : ℂ | 0 ≤ z.re}
 
 /-- Definitional formula for `rightHalfPlane`. -/
@@ -123,6 +121,7 @@ theorem convex_rightHalfPlane : Convex ℝ rightHalfPlane := by
   exact add_nonneg (mul_nonneg ha hx) (mul_nonneg hb hy)
 
 /-- The open right half-plane `{z : ℂ | 0 < z.re}`. -/
+@[nolint defsWithUnderscore]
 def openRightHalfPlane : Set ℂ := {z : ℂ | 0 < z.re}
 
 /-- Definitional formula for `openRightHalfPlane`. -/
@@ -163,6 +162,7 @@ theorem sq_mem_slitPlane_of_mem_openRightHalfPlane {w : ℂ} (hw : w ∈ openRig
     exact mul_ne_zero two_ne_zero (mul_ne_zero hw.ne' him)
 
 /-- The closed first quadrant `{z : ℂ | 0 ≤ z.re ∧ 0 ≤ z.im}`. -/
+@[nolint defsWithUnderscore]
 def firstQuadrant : Set ℂ := {z : ℂ | 0 ≤ z.re ∧ 0 ≤ z.im}
 
 /-- Definitional formula for `firstQuadrant`. -/
@@ -194,6 +194,7 @@ theorem firstQuadrant_subset_rightHalfPlane : firstQuadrant ⊆ rightHalfPlane :
   exact hz.1
 
 /-- The closed second quadrant `{z : ℂ | z.re ≤ 0 ∧ 0 ≤ z.im}`. -/
+@[nolint defsWithUnderscore]
 def secondQuadrant : Set ℂ := {z : ℂ | z.re ≤ 0 ∧ 0 ≤ z.im}
 
 /-- Definitional formula for `secondQuadrant`. -/
@@ -210,6 +211,7 @@ theorem I_mul_mem_secondQuadrant_iff {z : ℂ} :
 
 /-- The closed quarter-plane sector `{z : ℂ | |z.im| ≤ z.re}`, corresponding to
 `{z : ℂ | |arg z| ≤ π / 4}` together with `0`. -/
+@[nolint defsWithUnderscore]
 def quarterSector : Set ℂ := {z : ℂ | |z.im| ≤ z.re}
 
 /-- Definitional formula for `quarterSector`. -/
@@ -422,6 +424,7 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 
 /-- A partially defined operator `B : X →ₗ.[ℂ] X` is an *operator square root* of
 `A : X →ₗ.[ℂ] X` when `B` is closed, `B.pow 2 = A`, and `B.spectrum ⊆ rightHalfPlane`. -/
+@[nolint defsWithUnderscore]
 def IsOperatorSquareRoot (A B : X →ₗ.[ℂ] X) : Prop :=
   B.IsClosed ∧ B.pow 2 = A ∧ B.spectrum ⊆ rightHalfPlane
 
@@ -430,13 +433,13 @@ theorem isOperatorSquareRoot_def (A B : X →ₗ.[ℂ] X) :
     IsOperatorSquareRoot A B = (B.IsClosed ∧ B.pow 2 = A ∧ B.spectrum ⊆ rightHalfPlane) := by
   rfl
 
-@[simp]
 theorem isOperatorSquareRoot_iff (A B : X →ₗ.[ℂ] X) :
     IsOperatorSquareRoot A B ↔ B.IsClosed ∧ B.pow 2 = A ∧ B.spectrum ⊆ rightHalfPlane := by
   rfl
 
 /-- An operator `A : X →ₗ.[ℂ] X` *has a square root* if there exists `B` satisfying
 `IsOperatorSquareRoot A B`. -/
+@[nolint defsWithUnderscore]
 def HasSquareRoot (A : X →ₗ.[ℂ] X) : Prop :=
   ∃ B : X →ₗ.[ℂ] X, IsOperatorSquareRoot A B
 
@@ -618,12 +621,12 @@ theorem compl_closure_convex_atMostTwo_components {K : Set ℂ} (hK : Convex ℝ
   linarith
 
 /-- There exists a densely defined closed linear operator `A` on the separable Hilbert space
-`lp (fun _ : ℕ ↦ ℂ) 2` whose numerical range `A.numericalRange` is dense in `ℂ`, so
-`(_root_.closure A.numericalRange)ᶜ = ∅` has zero connected components. -/
+`lp (fun _ : ℕ ↦ ℂ) 2` whose numerical range `numericalRange A` is dense in `ℂ`, so
+`(_root_.closure (numericalRange A))ᶜ = ∅` has zero connected components. -/
 theorem exists_dense_numericalRange :
     ∃ A : lp (fun _ : ℕ ↦ ℂ) 2 →ₗ.[ℂ] lp (fun _ : ℕ ↦ ℂ) 2,
       A.IsClosed ∧ Dense (A.domain : Set (lp (fun _ : ℕ ↦ ℂ) 2)) ∧
-        (_root_.closure A.numericalRange)ᶜ = ∅ := by
+        (_root_.closure (numericalRange A))ᶜ = ∅ := by
   obtain ⟨Λ, hΛ_dense⟩ := TopologicalSpace.exists_dense_seq ℂ
   let A := MeasureTheory.lpDiagonalOp Λ
   refine ⟨A, MeasureTheory.lpDiagonalOp_isClosed Λ,
@@ -639,14 +642,14 @@ theorem exists_dense_numericalRange :
     rw [MeasureTheory.lpDiagonalOp_single Λ n 1, inner_smul_right,
       inner_self_eq_norm_sq_to_K, hu_norm]
     simp
-  have hmem : Λ n ∈ A.numericalRange :=
+  have hmem : Λ n ∈ numericalRange A :=
     hu_inner ▸
       PaperLib.LinearPMap.inner_apply_self_mem_numericalRange A (x := ⟨u, hu_mem⟩) hu_norm
   exact ⟨Λ n, hmem, by simpa [dist_comm] using hn⟩
 
 private lemma norm_smul_sub_apply_ge_of_ball_subset_compl {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] (A : H →ₗ.[ℂ] H) {z : ℂ} {r : ℝ}
-    (hball : Metric.ball z r ⊆ (_root_.closure A.numericalRange)ᶜ)
+    (hball : Metric.ball z r ⊆ (_root_.closure (numericalRange A))ᶜ)
     {w : ℂ} (hw : w ∈ Metric.ball z (r / 2)) (x : A.domain) :
     (r / 2) * ‖(x : H)‖ ≤ ‖w • (x : H) - A x‖ := by
   by_cases hx0 : (x : H) = 0
@@ -658,7 +661,7 @@ private lemma norm_smul_sub_apply_ge_of_ball_subset_compl {H : Type*} [NormedAdd
     change ‖c • (x : H)‖ = 1
     rw [norm_smul, Complex.norm_real, Real.norm_of_nonneg (inv_nonneg.mpr hx_pos.le),
       inv_mul_cancel₀ hx_pos.ne']
-  have hmem : ⟪(u : H), A u⟫_ℂ ∈ _root_.closure A.numericalRange :=
+  have hmem : ⟪(u : H), A u⟫_ℂ ∈ _root_.closure (numericalRange A) :=
     subset_closure (PaperLib.LinearPMap.inner_apply_self_mem_numericalRange A hu_norm)
   have hdist_z : r ≤ dist z ⟪(u : H), A u⟫_ℂ := by
     by_contra hlt
@@ -691,14 +694,14 @@ private lemma norm_smul_sub_apply_ge_of_ball_subset_compl {H : Type*} [NormedAdd
     _ = ‖w • (x : H) - A x‖ := by
         rw [mul_comm, ← mul_assoc, mul_inv_cancel₀ hx_pos.ne', one_mul]
 
-/-- If a connected component of `(_root_.closure A.numericalRange)ᶜ` intersects `A.resolventSet`,
+/-- If a connected component of `(_root_.closure (numericalRange A))ᶜ` intersects `A.resolventSet`,
 then the entire connected component lies in `A.resolventSet`. -/
 theorem subset_resolventSet_of_component {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] (A : H →ₗ.[ℂ] H) {z₀ : ℂ}
-    (hinter : (connectedComponentIn (_root_.closure A.numericalRange)ᶜ z₀ ∩
+    (hinter : (connectedComponentIn (_root_.closure (numericalRange A))ᶜ z₀ ∩
       A.resolventSet).Nonempty) :
-    connectedComponentIn (_root_.closure A.numericalRange)ᶜ z₀ ⊆ A.resolventSet := by
-  let U : Set ℂ := (_root_.closure A.numericalRange)ᶜ
+    connectedComponentIn (_root_.closure (numericalRange A))ᶜ z₀ ⊆ A.resolventSet := by
+  let U : Set ℂ := (_root_.closure (numericalRange A))ᶜ
   let C : Set ℂ := connectedComponentIn U z₀
   change C ⊆ A.resolventSet
   have hU_open : IsOpen U := isClosed_closure.isOpen_compl
@@ -753,15 +756,15 @@ theorem subset_resolventSet_of_component {H : Type*} [NormedAddCommGroup H]
   · exact hz₁R (hsubS hz₁C).2
   · exact (hsubCS hz₂C).2 ⟨hz₂C, hz₂R⟩
 
-/-- Any preconnected subset of `(_root_.closure A.numericalRange)ᶜ` intersecting `A.resolventSet`
-is contained in `A.resolventSet`. -/
+/-- Any preconnected subset of `(_root_.closure (numericalRange A))ᶜ` intersecting
+`A.resolventSet` is contained in `A.resolventSet`. -/
 theorem subset_resolventSet_of_isPreconnected_compl_closure_numericalRange {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] (A : H →ₗ.[ℂ] H)
-    {S : Set ℂ} (hS_sub : S ⊆ (_root_.closure A.numericalRange)ᶜ)
+    {S : Set ℂ} (hS_sub : S ⊆ (_root_.closure (numericalRange A))ᶜ)
     (hS_pre : IsPreconnected S) (hinter : (S ∩ A.resolventSet).Nonempty) :
     S ⊆ A.resolventSet := by
   obtain ⟨z₀, hz₀S, hz₀R⟩ := hinter
-  have hcomp : S ⊆ connectedComponentIn (_root_.closure A.numericalRange)ᶜ z₀ :=
+  have hcomp : S ⊆ connectedComponentIn (_root_.closure (numericalRange A))ᶜ z₀ :=
     hS_pre.subset_connectedComponentIn hz₀S hS_sub
   refine hcomp.trans (subset_resolventSet_of_component A ?_)
   exact ⟨z₀, mem_connectedComponentIn (hS_sub hz₀S), hz₀R⟩

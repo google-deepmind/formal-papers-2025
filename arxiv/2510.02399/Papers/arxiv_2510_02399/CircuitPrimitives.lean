@@ -1,11 +1,11 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, Shadman Shahriar, "Simple
-   Quantum Algorithm for Approximate $k$-Mismatch Problem", arXiv:2510.02399,
-   https://arxiv.org/abs/2510.02399. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, "Simple Quantum Algorithm for
+   Approximate $k$-Mismatch Problem", arXiv:2510.02399 (v1), https://arxiv.org/abs/2510.02399.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -204,7 +204,7 @@ theorem mem_elementaryGateSet_inv {k : ℕ} {U : Gate k}
     exact IsElementaryGate.toffoli
 
 /-- Exact inverse of a placed gate: replaces its unitary matrix by its inverse on the same wires. -/
-noncomputable def placedGateInv {n : ℕ} (g : PlacedGate n) : PlacedGate n :=
+@[expose] noncomputable def placedGateInv {n : ℕ} (g : PlacedGate n) : PlacedGate n :=
   ⟨g.arity, g.gate⁻¹, g.wires⟩
 
 /-- The matrix of `placedGateInv g` is the inverse of `g.matrix`. -/
@@ -254,6 +254,27 @@ theorem eval_circuitInv_append {n : ℕ} (C : Circuit n) (ψ : Qubits n) :
 theorem circuitInv_append {n : ℕ} (C D : Circuit n) :
     circuitInv (C ++ D) = circuitInv D ++ circuitInv C := by
   simp [circuitInv]
+
+/-- `circuitInv` of the empty circuit is empty. -/
+@[simp] theorem circuitInv_nil {n : ℕ} : circuitInv ([] : Circuit n) = [] := by
+  simp [circuitInv]
+
+/-- `circuitInv` on a cons gate. -/
+theorem circuitInv_cons {n : ℕ} (g : PlacedGate n) (C : Circuit n) :
+    circuitInv (g :: C) = circuitInv C ++ [placedGateInv g] := by
+  simp [circuitInv]
+
+/-- `placedGateInv` preserves arity. -/
+@[simp] theorem arity_placedGateInv {n : ℕ} (g : PlacedGate n) :
+    (placedGateInv g).arity = g.arity := rfl
+
+/-- `placedGateInv` inverts the gate matrix. -/
+@[simp] theorem gate_placedGateInv {n : ℕ} (g : PlacedGate n) :
+    (placedGateInv g).gate = g.gate⁻¹ := rfl
+
+/-- `placedGateInv` preserves wires. -/
+@[simp] theorem wires_placedGateInv {n : ℕ} (g : PlacedGate n) :
+    (placedGateInv g).wires = g.wires := rfl
 
 /-- `circuitInv` commutes with `Circuit.mapWires`. -/
 theorem circuitInv_mapWires {m n : ℕ} (e : Fin m ↪ Fin n) (C : Circuit m) :

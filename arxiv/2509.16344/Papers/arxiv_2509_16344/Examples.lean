@@ -12,14 +12,15 @@ module
 
 public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
-public import Mathlib.Topology.ContinuousMap.Weierstrass
-public import Papers.arxiv_2509_16344.Defs
+public import Mathlib.Topology.ContinuousMap.Polynomial
 
 import Mathlib.Analysis.Calculus.Deriv.Abs
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.MeasureTheory.Measure.OpenPos
+import Mathlib.Topology.ContinuousMap.Weierstrass
+import Papers.arxiv_2509_16344.Defs
 
 /-!
 # Example of Failure of Bernstein's Lethargy Theorem without Closure Strictness

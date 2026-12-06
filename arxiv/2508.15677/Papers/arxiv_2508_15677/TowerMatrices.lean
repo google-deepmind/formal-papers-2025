@@ -11,13 +11,13 @@ module
 -/
 
 public import PaperLib.LinearAlgebra.Matrix.CofactorCriticalGroup
-public import PaperLib.RingTheory.Iwasawa.CompletedLaurent
 public import Papers.arxiv_2508_15677.Prelims
 public import Papers.arxiv_2508_15677.SegmentDecomposition
 public import TauCeti.RingTheory.Iwasawa.CompletedCoordinate
 public import TauCeti.RingTheory.Iwasawa.LevelCoordinate
 
 import PaperLib.Combinatorics.Graph.ArithmeticalStructure
+import PaperLib.RingTheory.Iwasawa.CompletedLaurent
 import Mathlib.Algebra.Order.Star.Rat
 import Mathlib.Data.Fintype.Sum
 import Mathlib.LinearAlgebra.Matrix.Block
@@ -51,9 +51,9 @@ isomorphism with `Matrix.intCokernel (unramifiedLaplacian Γ R)`.
 ## Source correspondence
 
 Debanjana Kundu and Katharina Mueller, "Understanding ramification of branched `ℤ_p`-covers"
-(`arXiv:2508.15677`): `\label{matrix defn}` (`main.tex:593-654`), principal minor positivity
-(`main.tex:2899-2905`), `\label{Pvi}` and `\label{cor-f2}` (`main.tex:3043-3068`), and
-`\label{prop:char-idel}` matrix step (`main.tex:3240-3271`).
+(`arXiv:2508.15677`): Definition 2.7 (`main.tex:593-654`), principal minor positivity
+(`main.tex:2899-2905`), Definition 6.5 and Corollary 6.7 (`main.tex:3043-3068`), and
+Proposition 6.11 matrix step (`main.tex:3240-3271`).
 
 ## Formalization notes
 
@@ -461,8 +461,7 @@ theorem modifiedDegreeMatrix_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p) 
     modifiedDegreeMatrix T = by
       classical
       exact Matrix.diagonal fun v ↦
-        if v ∈ T.ramified then PowerSeries.X else (valency T.base v : ℤ_[p]⟦X⟧) := by
-  unfold modifiedDegreeMatrix; rfl
+        if v ∈ T.ramified then PowerSeries.X else (valency T.base v : ℤ_[p]⟦X⟧) := by rfl
 
 /-- Entrywise formula for `modifiedDegreeMatrix T`. -/
 @[simp, grind =] theorem modifiedDegreeMatrix_apply {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
@@ -476,19 +475,19 @@ theorem modifiedDegreeMatrix_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p) 
 /-- Diagonal entry of `modifiedDegreeMatrix T` at a ramified vertex. -/
 @[simp] theorem modifiedDegreeMatrix_apply_self_of_mem {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) [Fintype T.base.E] {v : T.base.V} (hv : v ∈ T.ramified) :
-    modifiedDegreeMatrix T v v = PowerSeries.X := by rw [modifiedDegreeMatrix_def]; simp [hv]
+    modifiedDegreeMatrix T v v = PowerSeries.X := by rw [modifiedDegreeMatrix_def T]; simp [hv]
 
 /-- Diagonal entry of `modifiedDegreeMatrix T` at an unramified vertex. -/
 @[simp] theorem modifiedDegreeMatrix_apply_self_of_notMem {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) [Fintype T.base.E] {v : T.base.V} (hv : v ∉ T.ramified) :
     modifiedDegreeMatrix T v v = (valency T.base v : ℤ_[p]⟦X⟧) := by
-  rw [modifiedDegreeMatrix_def]; simp [hv]
+  rw [modifiedDegreeMatrix_def T]; simp [hv]
 
 /-- Off-diagonal entries of `modifiedDegreeMatrix T` vanish. -/
 theorem modifiedDegreeMatrix_apply_of_ne {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
     [Fintype T.base.E] {i j : T.base.V} (h : i ≠ j) : modifiedDegreeMatrix T i j = 0 := by
   classical
-  rw [modifiedDegreeMatrix_def]; exact Matrix.diagonal_apply_ne _ h
+  rw [modifiedDegreeMatrix_def T]; exact Matrix.diagonal_apply_ne _ h
 
 /-- The Iwasawa voltage matrix `D - A_α` of a branched `ℤ_p`-tower `T`. -/
 noncomputable def iwasawaMatrix {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
@@ -497,8 +496,7 @@ noncomputable def iwasawaMatrix {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
 
 /-- Unfolded definition of `iwasawaMatrix`. -/
 theorem iwasawaMatrix_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p) [Fintype T.base.E] :
-    iwasawaMatrix T = ramifiedValencyMatrix T - ramifiedVoltageAdj T := by
-  unfold iwasawaMatrix; rfl
+    iwasawaMatrix T = ramifiedValencyMatrix T - ramifiedVoltageAdj T := by rfl
 
 /-- Entrywise formula for `iwasawaMatrix T`. -/
 @[simp, grind =] theorem iwasawaMatrix_apply {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
@@ -514,8 +512,7 @@ noncomputable def modifiedIwasawaMatrix {p : ℕ} [Fact p.Prime] (T : BranchedTo
 /-- Unfolded definition of `modifiedIwasawaMatrix`. -/
 theorem modifiedIwasawaMatrix_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
     [Fintype T.base.E] :
-    modifiedIwasawaMatrix T = modifiedDegreeMatrix T - ramifiedVoltageAdj T := by
-  unfold modifiedIwasawaMatrix; rfl
+    modifiedIwasawaMatrix T = modifiedDegreeMatrix T - ramifiedVoltageAdj T := by rfl
 
 /-- Entrywise formula for `modifiedIwasawaMatrix T`. -/
 @[simp, grind =] theorem modifiedIwasawaMatrix_apply {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
@@ -721,7 +718,7 @@ theorem segmentTower_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
 /-- Ramified-vertex membership in `segmentTower T S`. -/
 @[simp] theorem mem_segmentTower_ramified {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
     (S : Segment T.base T.ramified) (u : (segmentTower T S).base.V) :
-    u ∈ (segmentTower T S).ramified ↔ u.1 ∈ T.ramified := Iff.rfl
+    u ∈ (segmentTower T S).ramified ↔ u.1 ∈ T.ramified := by rfl
 
 /-- Decidable vertex equality on `segmentTower T S`. -/
 noncomputable instance instDecidableEqSegmentTowerV {p : ℕ} [Fact p.Prime]

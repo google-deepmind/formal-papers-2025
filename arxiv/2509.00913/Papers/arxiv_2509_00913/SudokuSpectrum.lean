@@ -17,9 +17,9 @@ public import Papers.arxiv_2509_00913.SurveyAdvantage
 # Sudoku Graph Laplacian Spectrum, Condition Number, and Quantum Advantage (`S.5.A.1 (3)`)
 
 This module formalizes the exact 4-coordinate commuting projector decomposition of the Sudoku
-graph Laplacian `sudokuGraph n` from Supplemental Material Section S.5.A.1 (3) and Table II
-(`\label{tab:yaya}`) of Shetty et al., *"Do quantum linear solvers offer advantage for
-networks-based system of linear equations?"* (`arXiv:2509.00913v1`), under standard Lean axioms.
+graph Laplacian `sudokuGraph n` from Supplemental Material Section S.5.A.1 (3) and Table II of
+Shetty et al., *"Do quantum linear solvers offer advantage for networks-based system of linear
+equations?"* (`arXiv:2509.00913v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ networks-based system of linear equations?"* (`arXiv:2509.00913v1`), under stand
 * Table II and Section S.5.A.1 (item (3)).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open Filter SimpleGraph
@@ -53,7 +53,8 @@ section SudokuSpectrum
 
 /-- Canonical identification of `SudokuVertex n = (Fin n × Fin n) × (Fin n × Fin n)` with
 4-tuples `Fin 4 → Fin n` (`0 ↦ boxRow, 1 ↦ boxCol, 2 ↦ inRow, 3 ↦ inCol`). -/
-def sudokuToFin4 (n : ℕ) : SudokuVertex n ≃ (Fin 4 → Fin n) where
+@[expose, nolint defsWithUnderscore] def sudokuToFin4 (n : ℕ) :
+    SudokuVertex n ≃ (Fin 4 → Fin n) where
   toFun u := ![u.1.1, u.1.2, u.2.1, u.2.2]
   invFun x := ((x 0, x 1), (x 2, x 3))
   left_inv := fun ⟨⟨_, _⟩, ⟨_, _⟩⟩ ↦ rfl
@@ -61,7 +62,7 @@ def sudokuToFin4 (n : ℕ) : SudokuVertex n ≃ (Fin 4 → Fin n) where
 
 /-- Theoretical eigenvalue of `(sudokuGraph n).lapMatrix ℝ` indexed by active coordinate subsets
 `S : Finset (Fin 4)`. -/
-def sudokuEigenvalue (n : ℕ) (S : Finset (Fin 4)) : ℝ :=
+@[expose, nolint defsWithUnderscore] def sudokuEigenvalue (n : ℕ) (S : Finset (Fin 4)) : ℝ :=
   let δ : Fin 4 → ℝ := fun i ↦ if i ∈ S then 0 else 1
   (3 * (n : ℝ) ^ 2 - 2 * (n : ℝ)) -
     (n : ℝ) ^ 2 * (δ 2 * δ 3 + δ 1 * δ 3 + δ 0 * δ 2) + (n : ℝ) * (δ 3 + δ 2)

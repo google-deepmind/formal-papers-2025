@@ -13,7 +13,6 @@ module
 public import Papers.arxiv_2508_15677.LayerDeterminant
 public import Papers.arxiv_2508_15677.SegmentalForests
 public import Papers.arxiv_2508_15677.TowerMatrices
-public import Papers.arxiv_2508_15677.TrivialVoltageCovers
 public import TauCeti.RingTheory.PowerSeries.Weierstrass.DiscreteValuationRing
 
 import Mathlib.Algebra.BigOperators.Fin
@@ -23,6 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2508_15677.TrivialVoltageCovers
 
 /-!
 # Motivating Examples and Definition 2.7(iv) Counterexample
@@ -32,7 +32,7 @@ motivating `C_5` branched-tower examples from Debanjana Kundu and Katharina Muel
 "Understanding ramification of branched `ℤ_p`-covers" (`arXiv:2508.15677`):
 
 1. **Concrete graph helpers**: `mkFinGraph`, `mkFinVoltage`, `trivialVoltage`, Laplacian/valency
-   formulas, `layerIso_trivial_of_gauge`, and `p`-adic valuation helper `padicInt_addVal_prime`.
+   formulas, `layerIsoTrivialOfGauge`, and `p`-adic valuation helper `padicInt_addVal_prime`.
 2. **Definition 2.7(iv) counterexample (`main.tex:627-634`)**: the literal clause
    `i = j ∨ v_i ∈ R → 1` produces a non-diagonal matrix (`def_2_7_iv_counterexample`) whose
    Iwasawa determinant vanishes whenever `|R| ≥ 2` (`def_2_7_iv_det_counterexample`).
@@ -177,7 +177,7 @@ private lemma mul_right_cancel_aux {G : Type*} [CommGroup G] (a b c : G) :
 
 /-- Gauge isomorphism between the trivial-voltage layer `n` and an arbitrary-voltage layer `n`
 on the same totally ramified base `(Γ, R)`, given compatible vertex and dart gauge maps. -/
-noncomputable def layerIso_trivial_of_gauge {p : ℕ} [Fact p.Prime]
+noncomputable def layerIsoTrivialOfGauge {p : ℕ} [Fact p.Prime]
     (Γ : SerreGraph) (R : Set Γ.V) (inert₀ inert : Γ.V → ℕ)
     (volt₀ volt : VoltageAssignment Γ (Multiplicative ℤ_[p]))
     (htot₀ : ({ base := Γ, ramified := R, inertiaLevel := inert₀, voltage := volt₀ } :
@@ -602,7 +602,7 @@ theorem segmentalForestCount_cycle5Adj :
 
 /-- Gauge isomorphism showing every branched tower on `(C_5, {3, 4})` is layerwise isomorphic to
 the trivial-voltage tower (Section 3.3, Q1). -/
-noncomputable def cycle5Adj_layerIso_trivial (p : ℕ) [Fact p.Prime]
+noncomputable def cycle5AdjLayerIsoTrivial (p : ℕ) [Fact p.Prime]
     (α : VoltageAssignment cycle5 (Multiplicative ℤ_[p])) (n : ℕ) :
     SerreGraphIso ((cycle5TowerAdj p (trivialVoltage p cycle5)).layerGraph n)
       ((cycle5TowerAdj p α).layerGraph n) := by
@@ -620,7 +620,7 @@ noncomputable def cycle5Adj_layerIso_trivial (p : ℕ) [Fact p.Prime]
   have hinv : ∀ i : Fin 5,
       (padicQuotientProj p n) (α.1 (i, true)) = ((padicQuotientProj p n) (α.1 (i, false)))⁻¹ :=
     fun i ↦ by rw [← map_inv, show (α.1 (i, false))⁻¹ = α.1 (i, true) from (α.2 (i, false)).symm]
-  refine layerIso_trivial_of_gauge cycle5 {3, 4} (fun _ ↦ 0) (fun _ ↦ 0)
+  refine layerIsoTrivialOfGauge cycle5 {3, 4} (fun _ ↦ 0) (fun _ ↦ 0)
     (trivialVoltage p cycle5) α (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ ↦ rfl) n g δ ?_ ?_
   · rintro ⟨i, b⟩; fin_cases i <;> cases b <;> simp [δ, v, hinv, mul_assoc]
   · rintro ⟨i, b⟩ hs; fin_cases i <;> cases b <;> simp [δ, g] at hs ⊢
@@ -664,7 +664,7 @@ theorem spanningTreeCount_cycle5Adj (p : ℕ) [Fact p.Prime]
     ((cycle5TowerAdj p α).layerGraph n).toGraph.spanningTreeCount =
       5 * p ^ n * 4 ^ (p ^ n - 1) :=
   spanningTreeCount_cycle5_of_pair p (by decide : (3 : Fin 5) ≠ 4) (Or.inl rfl) 4
-    det_unramifiedLaplacian_cycle5Adj α n (cycle5Adj_layerIso_trivial p α n)
+    det_unramifiedLaplacian_cycle5Adj α n (cycle5AdjLayerIsoTrivial p α n)
 
 /-- For any voltage assignment on `C_5` with non-adjacent ramification `{1, 4}`,
 `det(iwasawaMatrix) = 6`. -/
@@ -738,7 +738,7 @@ theorem segmentalForestCount_cycle5Nonadj :
 
 /-- Gauge isomorphism showing every branched tower on `(C_5, {1, 4})` is layerwise isomorphic to
 the trivial-voltage tower. -/
-noncomputable def cycle5Nonadj_layerIso_trivial (p : ℕ) [Fact p.Prime]
+noncomputable def cycle5NonadjLayerIsoTrivial (p : ℕ) [Fact p.Prime]
     (α : VoltageAssignment cycle5 (Multiplicative ℤ_[p])) (n : ℕ) :
     SerreGraphIso ((cycle5TowerNonadj p (trivialVoltage p cycle5)).layerGraph n)
       ((cycle5TowerNonadj p α).layerGraph n) := by
@@ -754,7 +754,7 @@ noncomputable def cycle5Nonadj_layerIso_trivial (p : ℕ) [Fact p.Prime]
   have hinv : ∀ i : Fin 5,
       (padicQuotientProj p n) (α.1 (i, true)) = ((padicQuotientProj p n) (α.1 (i, false)))⁻¹ :=
     fun i ↦ by rw [← map_inv, show (α.1 (i, false))⁻¹ = α.1 (i, true) from (α.2 (i, false)).symm]
-  refine layerIso_trivial_of_gauge cycle5 {1, 4} (fun _ ↦ 0) (fun _ ↦ 0)
+  refine layerIsoTrivialOfGauge cycle5 {1, 4} (fun _ ↦ 0) (fun _ ↦ 0)
     (trivialVoltage p cycle5) α (fun _ _ ↦ rfl) (fun _ _ ↦ rfl) (fun _ ↦ rfl) n g δ ?_ ?_
   · rintro ⟨i, b⟩; fin_cases i <;> cases b <;> simp [δ, v, hinv, mul_assoc]
   · rintro ⟨i, b⟩ hs; fin_cases i <;> cases b <;> simp [δ, g] at hs ⊢
@@ -766,7 +766,7 @@ theorem spanningTreeCount_cycle5Nonadj (p : ℕ) [Fact p.Prime]
     ((cycle5TowerNonadj p α).layerGraph n).toGraph.spanningTreeCount =
       5 * p ^ n * 6 ^ (p ^ n - 1) :=
   spanningTreeCount_cycle5_of_pair p (by decide : (1 : Fin 5) ≠ 4) (Or.inl rfl) 6
-    det_unramifiedLaplacian_cycle5Nonadj α n (cycle5Nonadj_layerIso_trivial p α n)
+    det_unramifiedLaplacian_cycle5Nonadj α n (cycle5NonadjLayerIsoTrivial p α n)
 
 private lemma muInvariant_mul_prime_natCast_X_sq (p q : ℕ) [Fact p.Prime] (hnd : ¬ p ∣ q) :
     (((p * q : ℕ) : ℤ_[p]⟦X⟧) * PowerSeries.X ^ 2).muInvariant = 1 := by

@@ -21,8 +21,8 @@ import TauCeti.Analysis.Convex.Intrinsic
 /-!
 # Single-Path Homotopy Examples and Circuit Certification (Section 4.2–4.3)
 
-Formalization of Example 4.7 (`\label{example:tracking:1path}`, `main.tex:2145-2156`) and
-Example 4.8 (`\label{example:package:1}`, `main.tex:2170-2196`) from Feliu, Ferrer, and Telek
+Formalization of Example 4.7 (`main.tex:2145-2156`) and Example 4.8 (`main.tex:2170-2196`)
+from Feliu, Ferrer, and Telek
 (`arXiv:2512.07373v3`, `main.tex`), proved completely under
 standard Lean axioms.
 
@@ -42,8 +42,8 @@ standard Lean axioms.
 Source: E. Feliu, J. Ferrer, Máté L. Telek, *Copositivity, discriminants and nonseparable signed
 supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{example:tracking:1path}` (`main.tex:2145-2156`): `example_tracking_1path`.
-- `\label{example:package:1}` (`main.tex:2170-2196`): `isFullDim_pkgSupports`,
+- Example 4.7 (`main.tex:2145-2156`): `example_tracking_1path`.
+- Example 4.8 (`main.tex:2170-2196`): `isFullDim_pkgSupports`,
   `pkgLaurent_eq`, `example_package_homotopy_and_certification`.
 
 ## Formalization notes
@@ -174,7 +174,7 @@ theorem laurentParamHomotopySignomial_trackingSq (s t : ℝ) :
   rw [hcoeff, viroLaurent_squareCoeff]
   simp [Matrix.cons_val_four]
 
-/-- **Example 4.7** (`\label{example:tracking:1path}`, `main.tex:2145-2156`): for
+/-- **Example 4.7** (`main.tex:2145-2156`): for
 $f = 1 + x_1^2 + x_2^2 + x_1^2 x_2^2 - x_1 x_2$, the starting vector
 $\hat{c} = (1/4, 1/4, 1/4, 1/4, 1)$ satisfies $\mathbbm{1} \in \mathrm{Sing}_{>0}(\hat{f})$, the
 unique smooth homotopy path along Eq. (4.3) is $\gamma(s) = (1 + 3s, \mathbbm{1})$ on $[0, 1]$,
@@ -465,7 +465,7 @@ private lemma pkgTheta_mul_prod : pkgTheta * (1 / 36 : ℝ) ^ (1 / 10 : ℝ) = 1
     show (40 : ℝ) * (1 / 36 : ℝ) = 10 / 9 by norm_num, ← Real.rpow_add (by norm_num)]
   norm_num
 
-/-- **Example 4.8** (`\label{example:package:1}`, `main.tex:2170-2196`): for
+/-- **Example 4.8** (`main.tex:2170-2196`): for
 $f = 1 + x_1^{40} + x_2^{40} + x_3^{40} + x_4^{40} - d x_1 x_2 x_3 x_4$ with $d = \Theta + 10^{-7}$,
 the starting coefficient vector $\hat{c} = (9/10, 1/40, 1/40, 1/40, 1/40, 1)$
 satisfies $\mathbbm{1} \in \mathrm{Sing}_{>0}(\hat{f})$, single-path homotopy tracking converges

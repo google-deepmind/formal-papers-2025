@@ -26,20 +26,21 @@ over canonical shared carriers (`TopologicalSpace.stdSimplexInterior`, `IsPreord
 `Order.RepresentsTotalPreorder`):
 
 1. `Papers.arxiv_2503_19927.counterexample_ndr_normalization_factor`: in
-   `\eqref{eq:boldi-dampinig_vector}`–`\eqref{eq:gamma_NDPR}`, `wᵀ (I - A P)⁻¹ e` need not equal
+   Eq. (18)–(19) (`content_PRcontrol.tex:523-529`), `wᵀ (I - A P)⁻¹ e` need not equal
    `wᵀ (I - A)⁻¹ e = ∑ i, w i / (1 - α i)` for non-constant `α`, so dividing by
    `∑ i, w i / (1 - α i)` fails to unit-normalize `π_NPR`.
-2. `Papers.arxiv_2503_19927.counterexample_ndr_localization_interval`: in Lemma
-   `\label{lem:diagonaldom-NPR}` and the subsequent NPR localization theorem, using the scalar
-   multiple `[wᵀ (I - A)⁻¹ e]⁻¹ (I - A P)⁻¹` in place of the row-normalized resolvent
+2. `Papers.arxiv_2503_19927.counterexample_ndr_localization_interval`: in Lemma 10
+   (`content_PRcontrol.tex:577-584`) and Theorem 11 (`content_PRcontrol.tex:615-620`), using the
+   scalar multiple `[wᵀ (I - A)⁻¹ e]⁻¹ (I - A P)⁻¹` in place of the row-normalized resolvent
    `nprFundMatrix P α` yields an interval containing values outside `nprLocalization P α 0`.
-3. `Papers.arxiv_2503_19927.counterexample_ndr_complete_control_necessity`: in Theorem
-   `\label{thm:prop-existencev-ndpr}`, `(max_i α i) * (π₀ ᵥ* P) j < π₀ j` is sufficient
+3. `Papers.arxiv_2503_19927.counterexample_ndr_complete_control_necessity`: in Theorem 12
+   (`content_PRcontrol.tex:670-686`), `(max_i α i) * (π₀ ᵥ* P) j < π₀ j` is sufficient
    (`exists_posSimplex_ndrPageRankVec_of_sup_lt`) but not necessary for realizing `π₀`.
-4. `Papers.arxiv_2503_19927.counterexample_ndr_ranking_control_necessity`: on the unweighted
-   loopless strongly connected 3-node star digraph `threeNodeStarDigraph` (`0 ↔ 1`, `0 ↔ 2`),
-   `(max_k α k) * max_j ∑ i, P i j < 1` is sufficient (`npr_rankingControl_of_sup_mul_colSum_lt`)
-   but not necessary for realizing every total preorder and every strict linear order.
+4. `Papers.arxiv_2503_19927.counterexample_ndr_ranking_control_necessity`: in Theorem 13
+   (`content_PRcontrol.tex:700-717`), on the unweighted loopless strongly connected 3-node star
+   digraph `threeNodeStarDigraph` (`0 ↔ 1`, `0 ↔ 2`), `(max_k α k) * max_j ∑ i, P i j < 1` is
+   sufficient (`npr_rankingControl_of_sup_mul_colSum_lt`) but not necessary for realizing every
+   total preorder and every strict linear order.
 -/
 
 namespace Papers.arxiv_2503_19927
@@ -154,7 +155,7 @@ private lemma cycleTwo_standing_proof :
     cycleTwoDigraph_hasNoDanglingNodes, cycleTwo_adjMatrix_isPositiveWeighting,
     cycleTwoTransition_mem_rowStochastic⟩
 
-/-- **Counterexample 1 (`\eqref{eq:boldi-dampinig_vector}`–`\eqref{eq:gamma_NDPR}`)**: on the
+/-- **Counterexample 1 (Eq. (18)–(19), `content_PRcontrol.tex:523-529`)**: on the
 unweighted loopless strongly connected 2-cycle `cycleTwoDigraph` with row-normalized transition
 matrix `P = rowNormMatrix (cycleTwoDigraph.adjMatrix ℝ)`, `α = (1/2, 1/4)`, and `w = (1/2, 1/2)`,
 the paper's formula `γ_paper = ∑ i, w i / (1 - α i) = 5/3` differs from the true normalizing factor
@@ -203,10 +204,10 @@ theorem counterexample_ndr_normalization_factor :
   · simp only [Pi.smul_apply, smul_eq_mul, Fin.sum_univ_two, hu0, hu1, hγp]; norm_num
   · simp only [Pi.smul_apply, smul_eq_mul, Fin.sum_univ_two, hu0, hu1, hγp]; norm_num
 
-/-- **Counterexample 2 (`\label{lem:diagonaldom-NPR}` and NPR localization)**: on the unweighted
-loopless strongly connected 2-cycle `cycleTwoDigraph` with row-normalized transition matrix
-`P = rowNormMatrix (cycleTwoDigraph.adjMatrix ℝ)`, `α = (1/2, 1/4)`, and `w = (1/2, 1/2)`, the
-scalar-rescaled matrix `X_paper = (∑ i, w i / (1 - α i))⁻¹ • (I - A P)⁻¹` gives
+/-- **Counterexample 2 (Lemma 10 and Theorem 11, `content_PRcontrol.tex:577-620`)**: on the
+unweighted loopless strongly connected 2-cycle `cycleTwoDigraph` with row-normalized transition
+matrix `P = rowNormMatrix (cycleTwoDigraph.adjMatrix ℝ)`, `α = (1/2, 1/4)`, and `w = (1/2, 1/2)`,
+the scalar-rescaled matrix `X_paper = (∑ i, w i / (1 - α i))⁻¹ • (I - A P)⁻¹` gives
 `(X_paper 1 0, X_paper 0 0) = (6/35, 24/35)`, which contains
 `13/70 ∉ nprLocalization P α 0 = Set.Ioo (1/5) (2/3)`. -/
 theorem counterexample_ndr_localization_interval :
@@ -285,13 +286,13 @@ theorem counterexample_ndr_localization_interval :
     rw [hX10, hX00] at heq
     exact hx_not (heq ▸ hx_in)
 
-/-- **Counterexample 3**: on the unweighted loopless
+/-- **Counterexample 3 (Theorem 12, `content_PRcontrol.tex:670-686`)**: on the unweighted loopless
 strongly connected 2-cycle `cycleTwoDigraph` with row-normalized transition matrix
 `P = rowNormMatrix (cycleTwoDigraph.adjMatrix ℝ)`, `α = (3/4, 1/4)`, and target
 `π₀ = (2/5, 3/5) ∈ stdSimplexInterior (Fin 2)`, `π₀` is realized by a positive personalization
 vector `w ∈ stdSimplexInterior (Fin 2)` under `ndrPageRankVec`, even though
 `(max_i α i) * (π₀ ᵥ* P) 0 < π₀ 0` fails (`9/20 > 2/5`), refuting the literal `iff` in
-`\label{thm:prop-existencev-ndpr}`. -/
+Theorem 12 (`content_PRcontrol.tex:670-672`). -/
 theorem counterexample_ndr_complete_control_necessity :
     let P : Matrix (Fin 2) (Fin 2) ℝ := rowNormMatrix (cycleTwoDigraph.adjMatrix ℝ)
     let α : Fin 2 → ℝ := ![3 / 4, 1 / 4]
@@ -361,12 +362,13 @@ theorem threeNodeStarDigraph_loopless : ∀ i, ¬ threeNodeStarDigraph.Adj i i :
   intro i h
   rcases h with ⟨h0, hne⟩ | ⟨hne, h0⟩ <;> exact hne h0
 
-/-- **Counterexample 4 (NPR ranking control, `content_PRcontrol.tex:700-705`)**: on the unweighted
+/-- **Counterexample 4 (Theorem 13, `content_PRcontrol.tex:700-717`)**: on the unweighted
 loopless strongly connected 3-node digraph `threeNodeStarDigraph` (`0 ↔ 1`, `0 ↔ 2`) with
 row-normalized transition matrix `P = rowNormMatrix (threeNodeStarDigraph.adjMatrix ℝ)` and
 damping factors `α = (3/4, 1/4, 1/4)`, every total preorder and every strict ranking on `Fin 3` is
 achievable under `ndrPageRankVec P α`, even though
-`(max_k α k)⁻¹ = 4/3 < 2 = max_j (∑ i, P i j)`, refuting the literal `iff` at lines 700–705. -/
+`(max_k α k)⁻¹ = 4/3 < 2 = max_j (∑ i, P i j)`, refuting the literal `iff` in
+Theorem 13 (`content_PRcontrol.tex:700-705`). -/
 theorem counterexample_ndr_ranking_control_necessity :
     let P : Matrix (Fin 3) (Fin 3) ℝ := rowNormMatrix (threeNodeStarDigraph.adjMatrix ℝ)
     let α : Fin 3 → ℝ := ![3 / 4, 1 / 4, 1 / 4]

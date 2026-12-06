@@ -47,11 +47,11 @@ condition for membership in `(1 - η) • sameGroupSubdiffSum sizes`.
 
 Formalizes Sections 2.2 and 2.3 of `arXiv:2511.06542`
 (`Collapsing_Categories_for_Regression_with_Mixed_Predictors.tex`):
-- `\label{def:irrep}`: `reducedGramOp`, `irrepProj`, `irrepVector`, `irrepContrast`,
+- Assumption 1 (Section 2.3): `reducedGramOp`, `irrepProj`, `irrepVector`, `irrepContrast`,
   `irrepVector_mem_smul_sameGroupSubdiffSum`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators InnerProductSpace NNReal Pointwise
@@ -132,7 +132,7 @@ noncomputable def linMapInv {E : Type*} [AddCommGroup E] [Module ℝ E] (M : E �
     (fun h ↦ (LinearEquiv.ofBijective M h).symm.toLinearMap) (fun _ ↦ 0)
 theorem linMapInv_def {E : Type*} [AddCommGroup E] [Module ℝ E] (M : E →ₗ[ℝ] E) :
     linMapInv M = @dite _ (Function.Bijective M) (Classical.propDecidable _)
-      (fun h ↦ (LinearEquiv.ofBijective M h).symm.toLinearMap) (fun _ ↦ 0) := rfl
+      (fun h ↦ (LinearEquiv.ofBijective M h).symm.toLinearMap) (fun _ ↦ 0) := by rfl
 theorem linMapInv_eq_symm {E : Type*} [AddCommGroup E] [Module ℝ E] {M : E →ₗ[ℝ] E}
     (h : Function.Bijective M) : linMapInv M = (LinearEquiv.ofBijective M h).symm.toLinearMap := by
   rw [linMapInv_def, dite_eq_left h]
@@ -155,8 +155,8 @@ theorem injective_blockDesignOp {m p : ℕ} {n : Fin m → ℕ}
     {X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ}
     (hX : ∀ u, Function.Injective (X u).mulVec) : Function.Injective (blockDesignOp X) := by
   intro β₁ β₂ hβ; ext u j
-  have hu : (X u).toEuclideanLin (β₁ u) = (X u).toEuclideanLin (β₂ u) :=
-    congrArg (fun z : RespVec n ↦ z u) hβ
+  have hu : (X u).toEuclideanLin (β₁ u) = (X u).toEuclideanLin (β₂ u) := by
+    simpa only [blockDesignOp_apply] using congrArg (fun z : RespVec n ↦ z u) hβ
   exact congrArg (fun v : Fin p → ℝ ↦ v j) (hX u (congrArg WithLp.ofLp hu))
 
 private lemma pvfSmoothLoss_one_eq_norm_sq {m p : ℕ} {n : Fin m → ℕ}
@@ -203,8 +203,12 @@ theorem strictConvexOn_pvfSmoothLoss_one_of_injective {m p : ℕ} {n : Fin m →
 theorem strictConvexOn_unweightedPvfObj_of_injective {m p : ℕ} {n : Fin m → ℕ}
     {X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ}
     (hX : ∀ u, Function.Injective (X u).mulVec) (Y : RespVec n) {l : ℝ} (hl : 0 ≤ l) :
-    StrictConvexOn ℝ Set.univ (unweightedPvfObj X Y l) :=
-  (strictConvexOn_pvfSmoothLoss_one_of_injective hX Y).add_convexOn
+    StrictConvexOn ℝ Set.univ (unweightedPvfObj X Y l) := by
+  have heq : unweightedPvfObj X Y l =
+      pvfSmoothLoss X Y (fun _ ↦ 1) + pairPenalty (fun _ _ ↦ l) := by
+    funext β; rw [unweightedPvfObj_def, pvfLinearObj_def, ← pvfSmoothLoss_def]; rfl
+  rw [heq]
+  exact (strictConvexOn_pvfSmoothLoss_one_of_injective hX Y).add_convexOn
     (convexOn_pairPenalty fun _ _ _ ↦ hl)
 
 /-- Existence and uniqueness of the global minimizer of `unweightedPvfObj X Y l` when
@@ -230,7 +234,7 @@ theorem pvfLinearEst_def {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (Y : RespVec n) (l : ℝ) :
     pvfLinearEst X Y l =
       @dite _ (∃ βHat, IsMinOn (unweightedPvfObj X Y l) Set.univ βHat) (Classical.propDecidable _)
-        (fun h ↦ Classical.choose h) (fun _ ↦ 0) := rfl
+        (fun h ↦ Classical.choose h) (fun _ ↦ 0) := by rfl
 theorem pvfLinearEst_isMinOn {m p : ℕ} {n : Fin m → ℕ}
     {X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ}
     (hX : ∀ u, Function.Injective (X u).mulVec) (Y : RespVec n) {l : ℝ} (hl : 0 ≤ l) :
@@ -296,7 +300,7 @@ theorem reducedPvfEst_def {m s p : ℕ} {n : Fin m → ℕ} (sizes : Fin s → �
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (Y : RespVec n) (l : ℝ) :
     reducedPvfEst sizes X Y l =
       @dite _ (∃ γHat, IsMinOn (fun γ ↦ unweightedPvfObj X Y l (collapseOp sizes γ)) Set.univ γHat)
-        (Classical.propDecidable _) (fun h ↦ Classical.choose h) (fun _ ↦ 0) := rfl
+        (Classical.propDecidable _) (fun h ↦ Classical.choose h) (fun _ ↦ 0) := by rfl
 theorem reducedPvfEst_isMinOn {m s p : ℕ} {n : Fin m → ℕ} {sizes : Fin s → ℕ}
     (hpos : ∀ u, 0 < sizes u) (hsum : ∑ u, sizes u = m)
     {X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ}
@@ -352,7 +356,8 @@ theorem hasGradientAt_pairPenalty_collapseOp {m s p : ℕ} (sizes : Fin s → �
   have hfn : (fun γ' : BlockVec s p ↦ pairPenalty (fun _ _ ↦ l) (collapseOp (m := m) sizes γ')) =
       ∑ q ∈ activePairs (m := m) sizes, fun γ' : BlockVec s p ↦
         l * ‖collapseOp (m := m) sizes γ' q.1 - collapseOp (m := m) sizes γ' q.2‖ := by
-    funext γ'; rw [pairPenalty_collapseOp_eq_sum_active sizes hsum l γ', Finset.sum_apply]; rfl
+    funext γ'; rw [pairPenalty_collapseOp_eq_sum_active sizes hsum l γ', Finset.sum_apply]
+    simp only [pairNorm_apply]
   rw [hfn, hasGradientAt_iff_hasFDerivAt]
   have hterm : ∀ q ∈ activePairs (m := m) sizes,
       HasFDerivAt
@@ -427,7 +432,11 @@ theorem reducedPvfEst_normal_eq {m s p : ℕ} {n : Fin m → ℕ} {sizes : Fin s
       (2 • ((collapseOp (m := m) sizes).adjoint
           (gramOp X (collapseOp sizes γHat) - (blockDesignOp X).adjoint Y)) +
         l • (collapseOp (m := m) sizes).adjoint (betweenSubgrad (m := m) sizes γHat)) γHat := by
-    rw [hasGradientAt_iff_hasFDerivAt, map_add, ← map_nsmul]; exact hsmooth.hasFDerivAt.add
+    have heq : (fun γ' : BlockVec s p ↦ unweightedPvfObj X Y l (collapseOp (m := m) sizes γ')) =
+        (fun γ' : BlockVec s p ↦ pvfSmoothLoss X Y (fun _ ↦ 1) (collapseOp (m := m) sizes γ') +
+          pairPenalty (fun _ _ ↦ l) (collapseOp (m := m) sizes γ')) := by
+      funext γ'; rw [unweightedPvfObj_def, pvfLinearObj_def, ← pvfSmoothLoss_def]
+    rw [heq, hasGradientAt_iff_hasFDerivAt, map_add, ← map_nsmul]; exact hsmooth.hasFDerivAt.add
       (hasGradientAt_pairPenalty_collapseOp sizes hsum l hγHat).hasFDerivAt
   exact eq_zero_of_isMinOn_of_hasGradientAt (reducedPvfEst_isMinOn hpos hsum hX Y hl) htot
 
@@ -523,7 +532,7 @@ noncomputable def reducedGramOp {m s p : ℕ} {n : Fin m → ℕ}
     BlockVec s p →ₗ[ℝ] BlockVec s p := (collapseOp sizes).adjoint ∘ₗ gramOp X ∘ₗ collapseOp sizes
 theorem reducedGramOp_def {m s p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (sizes : Fin s → ℕ) :
-    reducedGramOp X sizes = (collapseOp sizes).adjoint ∘ₗ gramOp X ∘ₗ collapseOp sizes := rfl
+    reducedGramOp X sizes = (collapseOp sizes).adjoint ∘ₗ gramOp X ∘ₗ collapseOp sizes := by rfl
 
 theorem bijective_reducedGramOp {m s p : ℕ} {n : Fin m → ℕ} {sizes : Fin s → ℕ}
     (hpos : ∀ u, 0 < sizes u) (hsum : ∑ u, sizes u = m)
@@ -554,7 +563,7 @@ noncomputable def irrepProj {m s p : ℕ} {n : Fin m → ℕ}
 theorem irrepProj_def {m s p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (sizes : Fin s → ℕ) (γ₀ : BlockVec s p) :
     irrepProj X sizes γ₀ = linMapInv (reducedGramOp X sizes)
-      ((collapseOp (m := m) sizes).adjoint (betweenSubgrad sizes γ₀)) := rfl
+      ((collapseOp (m := m) sizes).adjoint (betweenSubgrad sizes γ₀)) := by rfl
 
 /-- Irrepresentable residual vector `Xᵀ X A (Aᵀ Xᵀ X A)⁻¹ Aᵀ v₀ - v₀` in `BlockVec m p`. -/
 noncomputable def irrepVector {m s p : ℕ} {n : Fin m → ℕ}
@@ -563,7 +572,7 @@ noncomputable def irrepVector {m s p : ℕ} {n : Fin m → ℕ}
 theorem irrepVector_def {m s p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (sizes : Fin s → ℕ) (γ₀ : BlockVec s p) :
     irrepVector X sizes γ₀ =
-      gramOp X (collapseOp sizes (irrepProj X sizes γ₀)) - betweenSubgrad sizes γ₀ := rfl
+      gramOp X (collapseOp sizes (irrepProj X sizes γ₀)) - betweenSubgrad sizes γ₀ := by rfl
 
 /-- Within-group contrast vector `B_uᵀ Xᵀ X A (Aᵀ Xᵀ X A)⁻¹ Aᵀ v₀` on group `u`. -/
 noncomputable def irrepContrast {m s p : ℕ} {n : Fin m → ℕ}
@@ -573,7 +582,7 @@ noncomputable def irrepContrast {m s p : ℕ} {n : Fin m → ℕ}
 theorem irrepContrast_def {m s p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (sizes : Fin s → ℕ) (γ₀ : BlockVec s p)
     (u : Fin s) : irrepContrast X sizes γ₀ u = (blockContrastOp (m := m) sizes u).adjoint
-      (gramOp X (collapseOp sizes (irrepProj X sizes γ₀))) := rfl
+      (gramOp X (collapseOp sizes (irrepProj X sizes γ₀))) := by rfl
 
 theorem adjoint_collapseOp_irrepVector {m s p : ℕ} {n : Fin m → ℕ} {sizes : Fin s → ℕ}
     (hpos : ∀ u, 0 < sizes u) (hsum : ∑ u, sizes u = m)
@@ -584,7 +593,7 @@ theorem adjoint_collapseOp_irrepVector {m s p : ℕ} {n : Fin m → ℕ} {sizes 
       (gramOp X (collapseOp sizes (linMapInv (reducedGramOp X sizes)
         ((collapseOp (m := m) sizes).adjoint (betweenSubgrad sizes γ₀))))) =
       reducedGramOp X sizes (linMapInv (reducedGramOp X sizes)
-        ((collapseOp (m := m) sizes).adjoint (betweenSubgrad sizes γ₀))) := rfl
+        ((collapseOp (m := m) sizes).adjoint (betweenSubgrad sizes γ₀))) := by rfl
   rw [h1, apply_linMapInv_apply (bijective_reducedGramOp hpos hsum hX), sub_self]
 
 private lemma betweenSubgrad_mem_range_collapseOp {m s p : ℕ} (sizes : Fin s → ℕ)

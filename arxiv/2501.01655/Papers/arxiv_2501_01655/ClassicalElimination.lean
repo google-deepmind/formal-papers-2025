@@ -20,91 +20,91 @@ linear least squares problems with linear equality constraints"* (`arXiv:2501.01
 standard Lean axioms, developing the variational characterization of strict equality-constrained
 Euclidean least squares and the two classical constraint-elimination reductions:
 
-1. **Strict equality-constrained least squares (`Papers.«arxiv-2501.01655».IsStrictLSESol`)**:
+1. **Strict equality-constrained least squares (`Papers.arxiv_2501_01655.IsStrictLSESol`)**:
    variational definition of $\min_{x \in \mathbb{R}^n} \|A x - b\|_2$ subject to $C x = d$,
    unconstrained specialization at $C = 0, d = 0$, existence equivalence
    $d \in \mathrm{range}(C)$, and uniqueness characterization via full column rank of
    $\begin{pmatrix} A \\ C \end{pmatrix}$ ($\ker(A) \cap \ker(C) = \{0\}$).
-2. **Null-space substitution (`Papers.«arxiv-2501.01655».pivotedQRParticularSol`,
-   `Papers.«arxiv-2501.01655».isStrictLSESol_add_iff_isLeastSquaresSol`)**: affine
+2. **Null-space substitution (`Papers.arxiv_2501_01655.pivotedQRParticularSol`,
+   `Papers.arxiv_2501_01655.isStrictLSESol_add_iff_isLeastSquaresSol`)**: affine
    parametrization $x = x_0 + Z y$ for any particular solution $C x_0 = d$ and null-space
    generator $\mathrm{range}(Z) = \ker(C)$, pivoted QR particular-solution formula
    $x_0 = P \begin{pmatrix} R^{-1} Q^{\mathsf{T}} d \\ 0 \end{pmatrix}$, and exact equivalence
    with the unconstrained problem $\min_y \|A Z y - (b - A x_0)\|_2$.
-3. **Direct elimination (`Papers.«arxiv-2501.01655».directElimMatrix`,
-   `Papers.«arxiv-2501.01655».directElimVec`,
-   `Papers.«arxiv-2501.01655».isStrictLSESol_directElimVec_iff_isLeastSquaresSol`)**:
+3. **Direct elimination (`Papers.arxiv_2501_01655.directElimMatrix`,
+   `Papers.arxiv_2501_01655.directElimVec`,
+   `Papers.arxiv_2501_01655.isStrictLSESol_directElimVec_iff_isLeastSquaresSol`)**:
    block-column elimination $y_1 = C_1^{-1}(d - C_2 y_2)$ under nonsingular $C_1$, the Schur-type
    reduced matrix $\widetilde{A} = A_2 - A_1 C_1^{-1} C_2$, exact residual preservation, and
    equivalence with $\min_{y_2} \|\widetilde{A} y_2 - (b - A_1 C_1^{-1} d)\|_2$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2501.01655».IsStrictLSESol`,
-  `Papers.«arxiv-2501.01655».exists_isStrictLSESol_iff`,
-  `Papers.«arxiv-2501.01655».injective_fromRows_toEuclideanLin_iff`,
-  `Papers.«arxiv-2501.01655».existsUnique_isStrictLSESol_iff_of_mem_range`,
-  `Papers.«arxiv-2501.01655».existsUnique_isStrictLSESol_iff`.
-- `Papers.«arxiv-2501.01655».toEuclideanLin_eq_iff_exists_add_nullSpace`,
-  `Papers.«arxiv-2501.01655».isStrictLSESol_add_iff_isLeastSquaresSol`,
-  `Papers.«arxiv-2501.01655».isStrictLSESol_add_pinv`,
-  `Papers.«arxiv-2501.01655».pivotedQRParticularSol`,
-  `Papers.«arxiv-2501.01655».mulVec_pivotedQR_particularSol`,
-  `Papers.«arxiv-2501.01655».toEuclideanLin_pivotedQRParticularSol`.
-- `Papers.«arxiv-2501.01655».directElimMatrix`,
-  `Papers.«arxiv-2501.01655».directElimVec`,
-  `Papers.«arxiv-2501.01655».mulVec_eq_iff_exists_directElim`,
-  `Papers.«arxiv-2501.01655».mulVec_directElim_sub_eq`,
-  `Papers.«arxiv-2501.01655».isStrictLSESol_directElimVec_iff_isLeastSquaresSol`.
+- `Papers.arxiv_2501_01655.IsStrictLSESol`,
+  `Papers.arxiv_2501_01655.exists_isStrictLSESol_iff`,
+  `Papers.arxiv_2501_01655.injective_fromRows_toEuclideanLin_iff`,
+  `Papers.arxiv_2501_01655.existsUnique_isStrictLSESol_iff_of_mem_range`,
+  `Papers.arxiv_2501_01655.existsUnique_isStrictLSESol_iff`.
+- `Papers.arxiv_2501_01655.toEuclideanLin_eq_iff_exists_add_nullSpace`,
+  `Papers.arxiv_2501_01655.isStrictLSESol_add_iff_isLeastSquaresSol`,
+  `Papers.arxiv_2501_01655.isStrictLSESol_add_pinv`,
+  `Papers.arxiv_2501_01655.pivotedQRParticularSol`,
+  `Papers.arxiv_2501_01655.mulVec_pivotedQR_particularSol`,
+  `Papers.arxiv_2501_01655.toEuclideanLin_pivotedQRParticularSol`.
+- `Papers.arxiv_2501_01655.directElimMatrix`,
+  `Papers.arxiv_2501_01655.directElimVec`,
+  `Papers.arxiv_2501_01655.mulVec_eq_iff_exists_directElim`,
+  `Papers.arxiv_2501_01655.mulVec_directElim_sub_eq`,
+  `Papers.arxiv_2501_01655.isStrictLSESol_directElimVec_iff_isLeastSquaresSol`.
 
 ## Source correspondence
 
 - `manuscript.tex` (`arXiv:2501.01655v1`), Sections 1 and 2.1–2.2:
-  - `\label{sec1}`, `\label{LSE0}` (lines 184–189):
-    `Papers.«arxiv-2501.01655».IsStrictLSESol`,
-    `Papers.«arxiv-2501.01655».isStrictLSESol_def`,
-    `Papers.«arxiv-2501.01655».isStrictLSESol_iff`,
-    `Papers.«arxiv-2501.01655».isStrictLSESol_zero_constraints`,
-    `Papers.«arxiv-2501.01655».exists_isStrictLSESol_iff`,
-    `Papers.«arxiv-2501.01655».injective_fromRows_toEuclideanLin_iff`,
-    `Papers.«arxiv-2501.01655».existsUnique_isStrictLSESol_iff_of_mem_range`,
-    `Papers.«arxiv-2501.01655».existsUnique_isStrictLSESol_iff`.
-  - `\label{sec2}`, `\label{eq:transformed}` (lines 212–232):
-    `Papers.«arxiv-2501.01655».toEuclideanLin_eq_iff_exists_add_nullSpace`,
-    `Papers.«arxiv-2501.01655».toEuclideanLin_eq_iff_existsUnique_add_nullSpace`,
-    `Papers.«arxiv-2501.01655».isStrictLSESol_add_iff_isLeastSquaresSol`,
-    `Papers.«arxiv-2501.01655».isStrictLSESol_add_pinv`,
-    `Papers.«arxiv-2501.01655».range_toEuclideanLin_nullSpaceProj`,
-    `Papers.«arxiv-2501.01655».isStrictLSESol_add_nullSpaceProj_pinv`,
-    `Papers.«arxiv-2501.01655».pivotedQRParticularSol`,
-    `Papers.«arxiv-2501.01655».mulVec_pivotedQR_particularSol`,
-    `Papers.«arxiv-2501.01655».mulVec_perm_pivotedQR_particularSol`,
-    `Papers.«arxiv-2501.01655».toEuclideanLin_pivotedQRParticularSol`,
-    `Papers.«arxiv-2501.01655».isStrictLSESol_pivotedQRParticularSol_add_pinv`.
-  - `\label{eq:ls2}`, `\label{eq:tranformed mx}` (lines 236–261):
-    `Papers.«arxiv-2501.01655».directElimMatrix`,
-    `Papers.«arxiv-2501.01655».directElimMatrix_def`,
-    `Papers.«arxiv-2501.01655».directElimVec`,
-    `Papers.«arxiv-2501.01655».directElimVec_def`,
-    `Papers.«arxiv-2501.01655».mulVec_perm_sumElim_eq_iff`,
-    `Papers.«arxiv-2501.01655».mulVec_eq_iff_exists_directElim`,
-    `Papers.«arxiv-2501.01655».mulVec_directElim_sub_eq`,
-    `Papers.«arxiv-2501.01655».toEuclideanLin_directElimVec`,
-    `Papers.«arxiv-2501.01655».toEuclideanLin_eq_iff_exists_directElimVec`,
-    `Papers.«arxiv-2501.01655».toEuclideanLin_directElimVec_sub_eq`,
-    `Papers.«arxiv-2501.01655».isStrictLSESol_directElimVec_iff_isLeastSquaresSol`,
-    `Papers.«arxiv-2501.01655».isStrictLSESol_directElimVec_pinv`.
+  - Section 1, Eq. (1.1) (lines 181–189):
+    `Papers.arxiv_2501_01655.IsStrictLSESol`,
+    `Papers.arxiv_2501_01655.isStrictLSESol_def`,
+    `Papers.arxiv_2501_01655.isStrictLSESol_iff`,
+    `Papers.arxiv_2501_01655.isStrictLSESol_zero_constraints`,
+    `Papers.arxiv_2501_01655.exists_isStrictLSESol_iff`,
+    `Papers.arxiv_2501_01655.injective_fromRows_toEuclideanLin_iff`,
+    `Papers.arxiv_2501_01655.existsUnique_isStrictLSESol_iff_of_mem_range`,
+    `Papers.arxiv_2501_01655.existsUnique_isStrictLSESol_iff`.
+  - Section 2, Eq. (2.3) (lines 212–232):
+    `Papers.arxiv_2501_01655.toEuclideanLin_eq_iff_exists_add_nullSpace`,
+    `Papers.arxiv_2501_01655.toEuclideanLin_eq_iff_existsUnique_add_nullSpace`,
+    `Papers.arxiv_2501_01655.isStrictLSESol_add_iff_isLeastSquaresSol`,
+    `Papers.arxiv_2501_01655.isStrictLSESol_add_pinv`,
+    `Papers.arxiv_2501_01655.range_toEuclideanLin_nullSpaceProj`,
+    `Papers.arxiv_2501_01655.isStrictLSESol_add_nullSpaceProj_pinv`,
+    `Papers.arxiv_2501_01655.pivotedQRParticularSol`,
+    `Papers.arxiv_2501_01655.mulVec_pivotedQR_particularSol`,
+    `Papers.arxiv_2501_01655.mulVec_perm_pivotedQR_particularSol`,
+    `Papers.arxiv_2501_01655.toEuclideanLin_pivotedQRParticularSol`,
+    `Papers.arxiv_2501_01655.isStrictLSESol_pivotedQRParticularSol_add_pinv`.
+  - Section 2, Eqs. (2.5)–(2.6) (lines 236–261):
+    `Papers.arxiv_2501_01655.directElimMatrix`,
+    `Papers.arxiv_2501_01655.directElimMatrix_def`,
+    `Papers.arxiv_2501_01655.directElimVec`,
+    `Papers.arxiv_2501_01655.directElimVec_def`,
+    `Papers.arxiv_2501_01655.mulVec_perm_sumElim_eq_iff`,
+    `Papers.arxiv_2501_01655.mulVec_eq_iff_exists_directElim`,
+    `Papers.arxiv_2501_01655.mulVec_directElim_sub_eq`,
+    `Papers.arxiv_2501_01655.toEuclideanLin_directElimVec`,
+    `Papers.arxiv_2501_01655.toEuclideanLin_eq_iff_exists_directElimVec`,
+    `Papers.arxiv_2501_01655.toEuclideanLin_directElimVec_sub_eq`,
+    `Papers.arxiv_2501_01655.isStrictLSESol_directElimVec_iff_isLeastSquaresSol`,
+    `Papers.arxiv_2501_01655.isStrictLSESol_directElimVec_pinv`.
 
 ## Formalization notes
 
-- **Section 1, line 188 (implicit consistency in uniqueness of `(1.1)`)**: uniqueness of `(1.1)`
+- **Section 1, line 188 (implicit consistency in uniqueness of Eq. (1.1))**: uniqueness of Eq. (1.1)
   under full column rank of $(A^{\mathsf{T}}, C^{\mathsf{T}})^{\mathsf{T}}$ implicitly assumes
   $C x = d$ is consistent; both the conditional equivalence under $d \in \mathrm{range}(C)$
-  (`Papers.«arxiv-2501.01655».existsUnique_isStrictLSESol_iff_of_mem_range`) and the
+  (`Papers.arxiv_2501_01655.existsUnique_isStrictLSESol_iff_of_mem_range`) and the
   unconditional joint characterization
-  (`Papers.«arxiv-2501.01655».existsUnique_isStrictLSESol_iff`) are proved.
+  (`Papers.arxiv_2501_01655.existsUnique_isStrictLSESol_iff`) are proved.
 - **Section 2, lines 214–261**: the pivoted QR particular solution makes `IsUnit R` explicit, and
-  the second column-block width of $A P = (A_1 \ A_2)$ is $n - p$ (`(2.5)`).
+  the second column-block width of $A P = (A_1 \ A_2)$ is $n - p$ (Eq. (2.4)).
 -/
 
 public section

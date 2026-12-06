@@ -30,9 +30,9 @@ import TauCeti.InformationTheory.KullbackLeibler.Pinsker
 Formalization of the Markov-chain relative-entropy identity, its
 Bayes–Markov kernel chain-rule counterpart against a reference measure, discrete conditional
 expectation fiber representations, and the pointwise Pinsker–total-variation conditional
-expectation bound used in `\label{thm:1_to_5}` of Hartman, Jayaraman, Choraria, Bhimaraju, and
-Varshney, "Skip-It? Theoretical Conditions for Layer Skipping in Vision-Language Models"
-(`arXiv:2509.25584v1`), proved under standard Lean axioms.
+expectation bound used in Theorem 5 (`example_paper.tex:239–242,789–815`) of Hartman, Jayaraman,
+Choraria, Bhimaraju, and Varshney, "Skip-It? Theoretical Conditions for Layer Skipping in
+Vision-Language Models" (`arXiv:2509.25584v1`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,11 +54,11 @@ Varshney, "Skip-It? Theoretical Conditions for Layer Skipping in Vision-Language
 
 ## Source correspondence
 
-- `\label{lem:kl_to_MI}` in `arXiv:2509.25584v1`: `expectedCondKL_eq_condMutualInfoRVReal`,
-  `integral_klDiv_kernel_eq_condMutualInfo`, `lintegral_klDiv_bayes_markov_eq_add`,
-  `lintegral_klDiv_bayes_markov_joint`.
-- `\label{thm:1_to_5}` (pointwise conditional expectation step, eqs. (27)–(31)) in
-  `arXiv:2509.25584v1`: `condExp_discrete_ae_eq`,
+- Lemma 4 (`example_paper.tex:658–671`) in `arXiv:2509.25584v1`:
+  `expectedCondKL_eq_condMutualInfoRVReal`, `integral_klDiv_kernel_eq_condMutualInfo`,
+  `lintegral_klDiv_bayes_markov_eq_add`, `lintegral_klDiv_bayes_markov_joint`.
+- Theorem 5 (`example_paper.tex:789–815`, pointwise conditional expectation step, Eqs. (27)–(31))
+  in `arXiv:2509.25584v1`: `condExp_discrete_ae_eq`,
   `norm_integral_sub_integral_sq_le_two_mul_toReal_klDiv`.
 
 ## Formalization notes
@@ -79,6 +79,7 @@ section ConditionalKLAndMarkov
 
 /-- Conditional probability measure `P_{U | V = y}`, normalized on the fiber `V ⁻¹' {y}` when
 `P (V ⁻¹' {y}) ≠ 0` and guarded to `0` on null fibers. -/
+@[nolint defsWithUnderscore]
 noncomputable def condProbLaw {Ω α β : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
     (U : Ω → α) (V : Ω → β) (P : Measure Ω) (y : β) : Measure α := by
   classical
@@ -291,6 +292,7 @@ theorem ae_pos_inter_fibers {Ω α β : Type*} [MeasurableSpace Ω]
 
 /-- Expected conditional relative entropy `E_{(X, Y)}[D(p_{Z | X} ‖ p_{Z | Y})]` for finite-alphabet
 random variables `X, Y, Z`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expectedCondKL {Ω α β γ : Type*} [MeasurableSpace Ω]
     [Fintype β] [Fintype γ] [MeasurableSpace α]
     (X : Ω → β) (Y : Ω → γ) (Z : Ω → α) (P : Measure Ω) : ℝ :=

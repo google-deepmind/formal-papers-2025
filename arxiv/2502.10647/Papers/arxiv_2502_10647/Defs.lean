@@ -76,6 +76,7 @@ open Real Set MeasureTheory
 /-! ### 1. Exponential/Logarithmic Shorthand Helpers and Core Power Transform -/
 
 /-- Exact real-analytic `expm1` specification `Real.exp x - 1` (Section 8). -/
+@[nolint defsWithUnderscore]
 def powerExpm1 (x : ℝ) : ℝ :=
   Real.exp x - 1
 
@@ -87,6 +88,7 @@ theorem powerExpm1_def (x : ℝ) : powerExpm1 x = Real.exp x - 1 := by rfl
 theorem powerExpm1_apply (x : ℝ) : powerExpm1 x = Real.exp x - 1 := by rfl
 
 /-- Exact real-analytic `log1p` specification `Real.log (1 + x)` (Section 8). -/
+@[nolint defsWithUnderscore]
 def powerLog1p (x : ℝ) : ℝ :=
   Real.log (1 + x)
 
@@ -98,6 +100,7 @@ theorem powerLog1p_def (x : ℝ) : powerLog1p x = Real.log (1 + x) := by rfl
 theorem powerLog1p_apply (x : ℝ) : powerLog1p x = Real.log (1 + x) := by rfl
 
 /-- Piecewise definition of Barron's power transform `f(x, λ)` over `λ ∈ [-∞, +∞]` (`EReal`). -/
+@[nolint defsWithUnderscore]
 def powerTransform (x : ℝ) (lam : EReal) : ℝ :=
   if lam = ⊤ then -Real.log (1 - x)
   else if lam = ⊥ then 1 - Real.exp (-x)
@@ -177,6 +180,7 @@ theorem powerTransform_coe_neg_ne_neg_one {l : ℝ} (hl0 : l < 0) (hl1 : l ≠ -
     hl0.ne, (by linarith : l ≠ 1), hl0.not_gt, hl1]
 
 /-- Root algebraic form `f_root(x, λ)` (Equation 1 of the paper). -/
+@[nolint defsWithUnderscore]
 def powerTransformRoot (x lam : ℝ) : ℝ :=
   (2 * |lam|) / (2 - |lam| + lam) *
     ((1 + (2 - |lam| - lam) / (2 * |lam|) * x) ^ ((1 - |lam|) ^ (-Real.sign lam)) - 1)
@@ -188,7 +192,8 @@ theorem powerTransformRoot_def (x lam : ℝ) :
         ((1 + (2 - |lam| - lam) / (2 * |lam|) * x) ^ ((1 - |lam|) ^ (-Real.sign lam)) - 1) := by
   rfl
 
-/-- Numerically stable `expm1`/`log1p` root form (Equation 11 / line 372 of the paper). -/
+/-- Numerically stable `expm1`/`log1p` root form (Equation 32 / line 372 of the paper). -/
+@[nolint defsWithUnderscore]
 def powerTransformStableRoot (x lam : ℝ) : ℝ :=
   (2 * |lam|) / (2 - |lam| + lam) *
     powerExpm1 ((1 - |lam|) ^ (-Real.sign lam) *
@@ -202,6 +207,7 @@ theorem powerTransformStableRoot_def (x lam : ℝ) :
           powerLog1p ((2 - |lam| - lam) / (2 * |lam|) * x)) := by rfl
 
 /-- Piecewise `expm1`/`log1p` form of `f(x, λ)` (`eq:stablecases`). -/
+@[nolint defsWithUnderscore]
 def powerTransformStable (x : ℝ) (lam : EReal) : ℝ :=
   if lam = ⊤ then -powerLog1p (-x)
   else if lam = ⊥ then -powerExpm1 (-x)
@@ -229,6 +235,7 @@ theorem powerTransformStable_def (x : ℝ) (lam : EReal) :
 /-! ### 2. Domains, Bounds, and Derivative -/
 
 /-- Upper bound `D₊(λ)` on the domain of `x ↦ powerTransform x λ`. -/
+@[nolint defsWithUnderscore]
 def nonnegUpperBound (lam : EReal) : EReal :=
   if lam = ⊤ then (1 : EReal)
   else if (1 : EReal) < lam then ((lam.toReal / (lam.toReal - 1) : ℝ) : EReal)
@@ -263,6 +270,7 @@ theorem nonnegUpperBound_of_one_lt_coe {l : ℝ} (hl : 1 < l) :
 /-- Real-valued upper domain boundary `max_domain(λ)` from Section 9 (`L413-415`), returning `⊤`
 (`(1 : EReal)`) at `λ = +∞`, `l / (l - 1)` for `1 < l < +∞`, and `⊤` (`EReal`) for `λ ≤ 1`.
 This is definitionally equal to `nonnegUpperBound lam`. -/
+@[nolint defsWithUnderscore]
 abbrev maxDomain (lam : EReal) : EReal :=
   nonnegUpperBound lam
 
@@ -273,6 +281,7 @@ theorem maxDomain_coe_of_one_lt {l : ℝ} (hl : 1 < l) :
     max_eq_left (sub_nonneg.mpr hl.le)]
 
 /-- Nonnegative input domain `[0, D₊(λ))` (Section 1 domain inequalities). -/
+@[nolint defsWithUnderscore]
 def MemNonnegDom (x : ℝ) (lam : EReal) : Prop :=
   0 ≤ x ∧ (x : EReal) < nonnegUpperBound lam
 
@@ -282,6 +291,7 @@ theorem memNonnegDom_iff (x : ℝ) (lam : EReal) :
     MemNonnegDom x lam ↔ 0 ≤ x ∧ (x : EReal) < nonnegUpperBound lam := by rfl
 
 /-- Maximal open real domain `(D₋(λ), D₊(λ))` where the base of `powerTransform` is positive. -/
+@[nolint defsWithUnderscore]
 def MemDomain (x : ℝ) (lam : EReal) : Prop :=
   if lam = ⊤ then x < 1
   else if lam = ⊥ then True
@@ -340,6 +350,7 @@ theorem memDomain_coe_neg_ne_neg_one {l : ℝ} (hl0 : l < 0) (hl1 : l ≠ -1) (x
     hl0.ne, (by linarith : l ≠ 1), hl0.not_gt, hl1]
 
 /-- Derivative `g(x, λ) = ∂_x f(x, λ)` (Section 3 of the paper). -/
+@[nolint defsWithUnderscore]
 def powerTransformDeriv (x : ℝ) (lam : EReal) : ℝ :=
   if lam = ⊤ then (1 - x)⁻¹
   else if lam = ⊥ then Real.exp (-x)
@@ -400,6 +411,7 @@ theorem powerTransformDeriv_coe_neg_ne_neg_one {l : ℝ} (hl0 : l < 0) (hl1 : l 
 /-! ### 3. Loss Functions, Kernels, Probability Distributions, and Bump Functions -/
 
 /-- Family of robust loss functions `ρ(x, λ, c) = f(½(x/c)², λ)` (Section 2). -/
+@[nolint defsWithUnderscore]
 def powerLoss (x : ℝ) (lam : EReal) (c : ℝ) : ℝ :=
   powerTransform ((1 / 2 : ℝ) * (x / c) ^ 2) lam
 
@@ -412,6 +424,7 @@ theorem powerLoss_apply (x : ℝ) (lam : EReal) (c : ℝ) :
     powerLoss x lam c = powerTransform ((1 / 2 : ℝ) * (x / c) ^ 2) lam := by rfl
 
 /-- Stationary kernel family `k(x, λ, c) = g(½(x/c)², λ)` (Section 3). -/
+@[nolint defsWithUnderscore]
 def powerKernel (x : ℝ) (lam : EReal) (c : ℝ) : ℝ :=
   powerTransformDeriv ((1 / 2 : ℝ) * (x / c) ^ 2) lam
 
@@ -424,6 +437,7 @@ theorem powerKernel_apply (x : ℝ) (lam : EReal) (c : ℝ) :
     powerKernel x lam c = powerTransformDeriv ((1 / 2 : ℝ) * (x / c) ^ 2) lam := by rfl
 
 /-- Unnormalized density `exp(-ρ(x, λ, c))` extended by `0` outside the loss domain. -/
+@[nolint defsWithUnderscore]
 def powerUnnormDensity (x : ℝ) (lam : EReal) (c : ℝ) : ℝ := by
   classical
   exact if MemDomain ((1 / 2 : ℝ) * (x / c) ^ 2) lam then Real.exp (-powerLoss x lam c) else 0
@@ -455,6 +469,7 @@ theorem powerUnnormDensity_of_not_mem {x : ℝ} {lam : EReal} {c : ℝ}
   · rfl
 
 /-- Partition function `Z(λ) = ∫_{-∞}^∞ exp(-ρ(x, λ, 1)) dx` (Section 4). -/
+@[nolint defsWithUnderscore]
 def powerNormConst (lam : EReal) : ℝ :=
   ∫ x : ℝ, powerUnnormDensity x lam 1
 
@@ -463,6 +478,7 @@ theorem powerNormConst_def (lam : EReal) :
     powerNormConst lam = ∫ x : ℝ, powerUnnormDensity x lam 1 := by rfl
 
 /-- Normalized probability density `P(x, λ, c)` (Section 4). -/
+@[nolint defsWithUnderscore]
 def powerProbDensity (x : ℝ) (lam : EReal) (c : ℝ) : ℝ :=
   powerUnnormDensity x lam c / (c * powerNormConst lam)
 
@@ -475,6 +491,7 @@ theorem powerProbDensity_apply (x : ℝ) (lam : EReal) (c : ℝ) :
     powerProbDensity x lam c = powerUnnormDensity x lam c / (c * powerNormConst lam) := by rfl
 
 /-- Parametric bump function `b(x, λ)` for `λ ∈ (1, ∞)` (Section 5). -/
+@[nolint defsWithUnderscore]
 def powerBump (x lam : ℝ) : ℝ :=
   if |x| < 1 then Real.exp (-powerTransform (lam / (lam - 1) * x ^ 2) (lam : EReal)) else 0
 
@@ -494,6 +511,7 @@ theorem powerBump_of_one_le {x : ℝ} (hx : 1 ≤ |x|) (lam : ℝ) : powerBump x
   simp [powerBump_def, not_lt.mpr hx]
 
 /-- Classic smooth bump function `b_classic(x) = exp(-(1 - x²)⁻¹) · 1_{|x| < 1}` (Section 5). -/
+@[nolint defsWithUnderscore]
 def classicBump (x : ℝ) : ℝ :=
   if |x| < 1 then Real.exp (-(1 - x ^ 2)⁻¹) else 0
 
@@ -513,6 +531,7 @@ theorem classicBump_of_one_le {x : ℝ} (hx : 1 ≤ |x|) : classicBump x = 0 := 
 /-! ### 4. Signed Power Transform and Box-Cox Relation -/
 
 /-- Two-parameter signed power transform `f_±(x, λ₊, λ₋)` (Section 6). -/
+@[nolint defsWithUnderscore]
 def signedPowerTransform (x : ℝ) (lamPos lamNeg : EReal) : ℝ :=
   if 0 ≤ x then powerTransform x lamPos else -powerTransform (-x) lamNeg
 
@@ -532,6 +551,7 @@ theorem signedPowerTransform_of_neg {x : ℝ} (hx : x < 0) (lamPos lamNeg : ERea
   simp [signedPowerTransform_def, not_le.mpr hx]
 
 /-- Box-Cox transform `h(x, λ)` backed by canonical `Statistics.boxCox` (Section 7). -/
+@[nolint defsWithUnderscore]
 def boxCoxOfPower (x lam : ℝ) : ℝ :=
   if lam = 0 then Real.log (1 + x) else Statistics.boxCox lam (1 + x)
 
@@ -550,6 +570,7 @@ theorem boxCoxOfPower_of_ne_zero {lam : ℝ} (hlam : lam ≠ 0) (x : ℝ) :
   simp [boxCoxOfPower_def, hlam]
 
 /-- Zip-NeRF normalized Box-Cox transform `\hat{h}(x, λ)` (Section 7). -/
+@[nolint defsWithUnderscore]
 def normBoxCox (x lam : ℝ) : ℝ :=
   if lam = 0 then Real.log (1 + x)
   else if lam < 1 then (1 / lam - 1) * ((1 + x / (1 - lam)) ^ lam - 1)

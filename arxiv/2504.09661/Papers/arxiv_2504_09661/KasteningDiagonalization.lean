@@ -46,7 +46,7 @@ Formalization of the second half of Subsection 7.3 (`chapter:6`, lines 5540–56
 - Section 7 (`chapter:6`), Subsection 7.3, lines 5540–5690 of `arXiv:2504.09661v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -87,11 +87,11 @@ noncomputable def kastRX2Inv : Matrix (Fin 2) (Fin 2) ℂ :=
 
 /-- Definitional formula for `kastRX2`. -/
 theorem kastRX2_def :
-    kastRX2 = (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) • !![(1 : ℂ), -I; -I, 1] := rfl
+    kastRX2 = (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) • !![(1 : ℂ), -I; -I, 1] := by rfl
 
 /-- Definitional formula for `kastRX2Inv`. -/
 theorem kastRX2Inv_def :
-    kastRX2Inv = (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) • !![(1 : ℂ), I; I, 1] := rfl
+    kastRX2Inv = (((Real.sqrt 2)⁻¹ : ℝ) : ℂ) • !![(1 : ℂ), I; I, 1] := by rfl
 
 /-- Conjugate transpose of `kastRX2` is `kastRX2Inv`. -/
 theorem kastRX2_conjTranspose : kastRX2ᴴ = kastRX2Inv := by
@@ -247,7 +247,7 @@ theorem kastBlockDTilde_def (n : ℕ) (r : Fin n) (l : ℕ) (δ : ℝ) :
       !![Real.cos (((r.val + 1 : ℕ) : ℝ) * (l : ℝ) * Real.pi / (n : ℝ) + δ / 2),
          -Real.sin (((r.val + 1 : ℕ) : ℝ) * (l : ℝ) * Real.pi / (n : ℝ) + δ / 2);
          Real.sin (((r.val + 1 : ℕ) : ℝ) * (l : ℝ) * Real.pi / (n : ℝ) - δ / 2),
-         Real.cos (((r.val + 1 : ℕ) : ℝ) * (l : ℝ) * Real.pi / (n : ℝ) - δ / 2)] := rfl
+         Real.cos (((r.val + 1 : ℕ) : ℝ) * (l : ℝ) * Real.pi / (n : ℝ) - δ / 2)] := by rfl
 
 /-- Exact block product $D_{kl}(\delta) R_{X,2}^{-1} = \tilde D_{kl}(\delta)$ (eqs. 5596–5609). -/
 theorem kastBlockD_mul_kastRX2Inv (n : ℕ) (r : Fin n) (l : ℕ) (δ : ℝ) :
@@ -324,7 +324,7 @@ noncomputable def kastSParam (n : ℕ) (s : Bool) (δ : ℕ → ℝ) :
 
 /-- Definitional formula for `kastSParam`. -/
 theorem kastSParam_def (n : ℕ) (s : Bool) (δ : ℕ → ℝ) :
-    kastSParam n s δ = (kastSInvParam n s δ)ᵀ := rfl
+    kastSParam n s δ = (kastSInvParam n s δ)ᵀ := by rfl
 
 /-- Block-coordinate evaluation of `kastSInvParam`. -/
 theorem kastSInvParam_block (n : ℕ) (s : Bool) (δ : ℕ → ℝ) (r ν : Fin n) (p q : Fin 2) :

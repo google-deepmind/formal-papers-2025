@@ -78,10 +78,13 @@ local notation "ℝ³" => EuclideanSpace ℝ (Fin 3)
 /-! ### Planar coordinates and standard basis vectors -/
 
 /-- First standard basis vector `(1, 0)` of `ℝ²`. -/
+@[nolint defsWithUnderscore]
 def e0 : ℝ² := EuclideanSpace.single (0 : Fin 2) (1 : ℝ)
 /-- Second standard basis vector `(0, 1)` of `ℝ²`. -/
+@[nolint defsWithUnderscore]
 def e1 : ℝ² := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)
 /-- Construct the planar point `(x, y)` in `ℝ²`. -/
+@[nolint defsWithUnderscore]
 def pt (x y : ℝ) : ℝ² := WithLp.toLp 2 ![x, y]
 
 theorem e0_def : e0 = EuclideanSpace.single (0 : Fin 2) (1 : ℝ) := by rfl
@@ -111,6 +114,7 @@ theorem pt_def (x y : ℝ) : pt x y = WithLp.toLp 2 ![x, y] := by rfl
 
 /-- A function `f : ℝ² → ℝ` is doubly periodic with periods `L₁` and `L₂` if translating by
 `L₁ • e0` or `L₂ • e1` leaves `f` invariant everywhere on `ℝ²`. -/
+@[nolint defsWithUnderscore]
 def IsDoublyPeriodic (L₁ L₂ : ℝ) (f : ℝ² → ℝ) : Prop :=
   (∀ p : ℝ², f (p + L₁ • e0) = f p) ∧ (∀ p : ℝ², f (p + L₂ • e1) = f p)
 
@@ -223,12 +227,16 @@ theorem graphImmersion_shift_y {L₁ L₂ : ℝ} {f : ℝ² → ℝ}
 /-! ### Displacement fields and coordinate tangent vectors -/
 
 /-- First horizontal component `u(p) = dx(p)₀` of `dx : ℝ² → ℝ³`. -/
+@[nolint defsWithUnderscore]
 def dispU (dx : ℝ² → ℝ³) (p : ℝ²) : ℝ := dx p 0
 /-- Second horizontal component `v(p) = dx(p)₁` of `dx : ℝ² → ℝ³`. -/
+@[nolint defsWithUnderscore]
 def dispV (dx : ℝ² → ℝ³) (p : ℝ²) : ℝ := dx p 1
 /-- Vertical component `w(p) = dx(p)₂` of `dx : ℝ² → ℝ³`. -/
+@[nolint defsWithUnderscore]
 def dispW (dx : ℝ² → ℝ³) (p : ℝ²) : ℝ := dx p 2
 /-- Assemble a displacement field `dx : ℝ² → ℝ³` from three scalar components `u, v, w`. -/
+@[nolint defsWithUnderscore]
 def mkDisp (u v w : ℝ² → ℝ) (p : ℝ²) : ℝ³ := WithLp.toLp 2 ![u p, v p, w p]
 
 theorem dispU_def (dx : ℝ² → ℝ³) (p : ℝ²) : dispU dx p = dx p 0 := by rfl
@@ -322,20 +330,24 @@ theorem paramTangent_one_eq_partials {dx : ℝ² → ℝ³} {p : ℝ²} (hdx : D
 /-! ### Infinitesimal strains, isometric deflections, and swap symmetry -/
 
 /-- Infinitesimal axial strain `ε₁₁ = ⟨∂_x x, ∂_x dx⟩` at `p`. -/
+@[nolint defsWithUnderscore]
 def infStrain11 (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) (p : ℝ²) : ℝ :=
   ⟪ParametricSurface.paramTangent (TauCeti.graphImmersion f) p 0,
     ParametricSurface.paramTangent dx p 0⟫_ℝ
 /-- Infinitesimal axial strain `ε₂₂ = ⟨∂_y x, ∂_y dx⟩` at `p`. -/
+@[nolint defsWithUnderscore]
 def infStrain22 (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) (p : ℝ²) : ℝ :=
   ⟪ParametricSurface.paramTangent (TauCeti.graphImmersion f) p 1,
     ParametricSurface.paramTangent dx p 1⟫_ℝ
 /-- Infinitesimal shear strain `ε₁₂ = (⟨∂_x x, ∂_y dx⟩ + ⟨∂_y x, ∂_x dx⟩) / 2` at `p`. -/
+@[nolint defsWithUnderscore]
 def infStrain12 (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) (p : ℝ²) : ℝ :=
   (⟪ParametricSurface.paramTangent (TauCeti.graphImmersion f) p 0,
       ParametricSurface.paramTangent dx p 1⟫_ℝ +
     ⟪ParametricSurface.paramTangent (TauCeti.graphImmersion f) p 1,
       ParametricSurface.paramTangent dx p 0⟫_ℝ) / 2
 /-- Symmetric `2 × 2` infinitesimal strain tensor `ε(p)`. -/
+@[nolint defsWithUnderscore]
 def infStrainMatrix (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) (p : ℝ²) : Matrix (Fin 2) (Fin 2) ℝ :=
   symm2x2 (infStrain11 f dx p) (infStrain22 f dx p) (infStrain12 f dx p)
 
@@ -455,6 +467,7 @@ theorem hasDerivAt_firstFundForm_deflection {f : ℝ² → ℝ} {dx : ℝ² → 
 
 /-- A displacement field `dx : ℝ² → ℝ³` is an infinitesimal isometric deflection of `f` if
 all three infinitesimal strain components `ε₁₁`, `ε₂₂`, `ε₁₂` vanish everywhere. -/
+@[nolint defsWithUnderscore]
 def IsIsometricDeflection (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) : Prop :=
   ∀ p : ℝ², infStrain11 f dx p = 0 ∧ infStrain22 f dx p = 0 ∧ infStrain12 f dx p = 0
 
@@ -547,39 +560,51 @@ theorem isIsometricDeflection_swap {f : ℝ² → ℝ} {dx : ℝ² → ℝ³}
 /-! ### Unit-cell vectors, effective strains, and effective membrane modes -/
 
 /-- First unit-cell spanning vector `p₁ = x(L₁, 0) - x(0, 0)`. -/
+@[nolint defsWithUnderscore]
 def cellVec1 (f : ℝ² → ℝ) (L₁ : ℝ) : ℝ³ :=
   TauCeti.graphImmersion f (pt L₁ 0) - TauCeti.graphImmersion f 0
 /-- Second unit-cell spanning vector `p₂ = x(0, L₂) - x(0, 0)`. -/
+@[nolint defsWithUnderscore]
 def cellVec2 (f : ℝ² → ℝ) (L₂ : ℝ) : ℝ³ :=
   TauCeti.graphImmersion f (pt 0 L₂) - TauCeti.graphImmersion f 0
 /-- Deflection `ṗ₁ = dx(L₁, 0) - dx(0, 0)` of the first unit-cell spanning vector. -/
+@[nolint defsWithUnderscore]
 def deflectCellVec1 (dx : ℝ² → ℝ³) (L₁ : ℝ) : ℝ³ := dx (pt L₁ 0) - dx 0
 /-- Deflection `ṗ₂ = dx(0, L₂) - dx(0, 0)` of the second unit-cell spanning vector. -/
+@[nolint defsWithUnderscore]
 def deflectCellVec2 (dx : ℝ² → ℝ³) (L₂ : ℝ) : ℝ³ := dx (pt 0 L₂) - dx 0
 /-- Raw effective axial strain `⟨p₁, ṗ₁⟩`. -/
+@[nolint defsWithUnderscore]
 def rawEffectiveStrain11 (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) (L₁ : ℝ) : ℝ :=
   ⟪cellVec1 f L₁, deflectCellVec1 dx L₁⟫_ℝ
 /-- Raw effective axial strain `⟨p₂, ṗ₂⟩`. -/
+@[nolint defsWithUnderscore]
 def rawEffectiveStrain22 (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) (L₂ : ℝ) : ℝ :=
   ⟪cellVec2 f L₂, deflectCellVec2 dx L₂⟫_ℝ
 /-- Raw effective shear strain `(⟨p₁, ṗ₂⟩ + ⟨p₂, ṗ₁⟩) / 2`. -/
+@[nolint defsWithUnderscore]
 def rawEffectiveStrain12 (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) (L₁ L₂ : ℝ) : ℝ :=
   (⟪cellVec1 f L₁, deflectCellVec2 dx L₂⟫_ℝ + ⟪cellVec2 f L₂, deflectCellVec1 dx L₁⟫_ℝ) / 2
 /-- Symmetric `2 × 2` raw effective strain matrix on `[0, L₁] × [0, L₂]`. -/
+@[nolint defsWithUnderscore]
 def rawEffectiveStrainMatrix (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) (L₁ L₂ : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   symm2x2 (rawEffectiveStrain11 f dx L₁) (rawEffectiveStrain22 f dx L₂)
     (rawEffectiveStrain12 f dx L₁ L₂)
 /-- Normalized effective axial strain `⟨p₁, ṗ₁⟩ / ‖p₁‖²`. -/
+@[nolint defsWithUnderscore]
 def effectiveStrain11 (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) (L₁ : ℝ) : ℝ :=
   rawEffectiveStrain11 f dx L₁ / ‖cellVec1 f L₁‖ ^ 2
 /-- Normalized effective axial strain `⟨p₂, ṗ₂⟩ / ‖p₂‖²`. -/
+@[nolint defsWithUnderscore]
 def effectiveStrain22 (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) (L₂ : ℝ) : ℝ :=
   rawEffectiveStrain22 f dx L₂ / ‖cellVec2 f L₂‖ ^ 2
 /-- Normalized effective shear strain `(⟨p₁, ṗ₂⟩ + ⟨p₂, ṗ₁⟩) / (2 ‖p₁‖ ‖p₂‖)`. -/
+@[nolint defsWithUnderscore]
 def effectiveStrain12 (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) (L₁ L₂ : ℝ) : ℝ :=
   rawEffectiveStrain12 f dx L₁ L₂ / (‖cellVec1 f L₁‖ * ‖cellVec2 f L₂‖)
 /-- Symmetric `2 × 2` normalized effective strain tensor `E` on `[0, L₁] × [0, L₂]`. -/
+@[nolint defsWithUnderscore]
 def effectiveStrainMatrix (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) (L₁ L₂ : ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   symm2x2 (effectiveStrain11 f dx L₁) (effectiveStrain22 f dx L₂) (effectiveStrain12 f dx L₁ L₂)
@@ -728,6 +753,7 @@ theorem effectiveStrain_ne_zero_iff_raw {f : ℝ² → ℝ} {L₁ L₂ : ℝ}
 /-- A displacement field `dx : ℝ² → ℝ³` is an effective membrane mode of `(f, L₁, L₂)` if it is
 an infinitesimal isometric deflection of `f`, `dispW dx` is `(L₁, L₂)`-doubly periodic, and its
 normalized effective strain components are not all zero. -/
+@[nolint defsWithUnderscore]
 def IsEffectiveMembraneMode (f : ℝ² → ℝ) (L₁ L₂ : ℝ) (dx : ℝ² → ℝ³) : Prop :=
   IsIsometricDeflection f dx ∧ IsDoublyPeriodic L₁ L₂ (dispW dx) ∧
     (effectiveStrain11 f dx L₁ ≠ 0 ∨ effectiveStrain22 f dx L₂ ≠ 0 ∨
@@ -752,9 +778,11 @@ theorem isEffectiveMembraneMode_iff_raw {f : ℝ² → ℝ} {L₁ L₂ : ℝ}
 /-! ### Quadratic displacements, effective curvatures, and effective flexure modes -/
 
 /-- Homogeneous quadratic vertical displacement `χ₁₁ x² / 2 + χ₂₂ y² / 2 + χ₁₂ x y` on `ℝ²`. -/
+@[nolint defsWithUnderscore]
 def quadraticDisplacement (χ₁₁ χ₂₂ χ₁₂ : ℝ) (p : ℝ²) : ℝ :=
   χ₁₁ * p 0 ^ 2 / 2 + χ₂₂ * p 1 ^ 2 / 2 + χ₁₂ * p 0 * p 1
 /-- Symmetric `2 × 2` effective curvature matrix `χ`. -/
+@[nolint defsWithUnderscore]
 def curvatureMatrix (χ₁₁ χ₂₂ χ₁₂ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ := symm2x2 χ₁₁ χ₂₂ χ₁₂
 
 theorem quadraticDisplacement_def (χ₁₁ χ₂₂ χ₁₂ : ℝ) (p : ℝ²) :
@@ -831,6 +859,7 @@ theorem partialYY_quadraticDisplacement (χ₁₁ χ₂₂ χ₁₂ : ℝ) (p : 
 /-- A displacement field `dx : ℝ² → ℝ³` has effective curvatures `(χ₁₁, χ₂₂, χ₁₂)` on
 `[0, L₁] × [0, L₂]` if `dispW dx - quadraticDisplacement χ₁₁ χ₂₂ χ₁₂` is `(L₁, L₂)`-doubly
 periodic. -/
+@[nolint defsWithUnderscore]
 def HasEffectiveCurvature (L₁ L₂ : ℝ) (dx : ℝ² → ℝ³) (χ₁₁ χ₂₂ χ₁₂ : ℝ) : Prop :=
   IsDoublyPeriodic L₁ L₂ (fun p ↦ dispW dx p - quadraticDisplacement χ₁₁ χ₂₂ χ₁₂ p)
 
@@ -875,6 +904,7 @@ theorem hasEffectiveCurvature_zero_iff (L₁ L₂ : ℝ) (dx : ℝ² → ℝ³) 
 effective curvatures `(χ₁₁, χ₂₂, χ₁₂)` if it is an infinitesimal isometric deflection of `f`,
 has effective curvatures `(χ₁₁, χ₂₂, χ₁₂)` on `[0, L₁] × [0, L₂]`, and the curvature triple
 is nonzero. -/
+@[nolint defsWithUnderscore]
 def IsEffectiveFlexureMode (f : ℝ² → ℝ) (L₁ L₂ : ℝ) (dx : ℝ² → ℝ³)
     (χ₁₁ χ₂₂ χ₁₂ : ℝ) : Prop :=
   IsIsometricDeflection f dx ∧ HasEffectiveCurvature L₁ L₂ dx χ₁₁ χ₂₂ χ₁₂ ∧

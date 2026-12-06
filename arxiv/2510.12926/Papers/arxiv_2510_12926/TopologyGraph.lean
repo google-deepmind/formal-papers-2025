@@ -15,7 +15,7 @@ public import PaperLib.Combinatorics.SimpleGraph.CycleSpace
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
 public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-public import Papers.arxiv_2510_12926.Defs
+import Papers.arxiv_2510_12926.Defs
 
 /-!
 # Solution-Space Skeleton Graphs, Leaf Counts, and Cyclomatic Bounds
@@ -531,5 +531,9 @@ theorem planar_loop_void_benchmark {G : SimpleGraph V} [DecidableRel G.Adj]
   exact ⟨hc, huni, fun htree ↦ by have := htree.cyclomaticNumber_eq_zero; omega⟩
 
 end SkeletonGraph
+
+attribute [nolint defsWithUnderscore]
+  IsLeaf IsInternalVertex IsSphereSkeleton leafVertices leafCount
+  internalVertices internalCount forestLeafSum forestInternalSum
 
 end Papers.arxiv_2510_12926

@@ -21,55 +21,55 @@ import TauCeti.Probability.Distributions.VonMisesFisher.Moments
 /-!
 # Rényi Differential Privacy for the von Mises–Fisher Mechanism
 
-Formalization of Section 3.3 (`\label{sec:eps:guarantees}`) and Appendix A.1–A.3
-(`\label{app:proofs}`) of `arXiv:2502.04045v1` under standard Lean axioms, grounded directly on
+Formalization of Section 3.1 and Appendix A.1–A.3
+of `arXiv:2502.04045v1` under standard Lean axioms, grounded directly on
 canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
-- **VMF Rényi Divergence and RDP (`\label{prop:vmf:rdp}` and Footnote 2)**: exact two-center
+- **VMF Rényi Divergence and RDP (Proposition 1 and Footnote 2)**: exact two-center
   Rényi divergence (`renyiDiv_vmfMechMeasure`), monotonicity in the angle between centers
   (`renyiDiv_vmfMechMeasure_mono_angle`, `renyiDiv_vmfMechMeasure_strictMono_angle`), antipodal
   attainment (`renyiDiv_vmfMechMeasure_antipodal`), RDP guarantee (`isRenyiDP_vmfMechMeasure`),
   exact KL divergence and upper bound (`klDiv_vmfMechMeasure`, `klDiv_vmfMechMeasure_le`), and
   the $\alpha \to 1^+$ limits (`tendsto_renyiDiv_vmfMechMeasure_nhdsGT_one`,
   `tendsto_vmfTau_nhdsGT_one`).
-- **Parameter Monotonicity (`\label{th:VMF_RenyiDiv_properties}`)**: monotonicity of $\tau_\alpha$
+- **Parameter Monotonicity (Theorem 1)**: monotonicity of $\tau_\alpha$
   in concentration $\kappa$ (`vmfTauOfOrder_mono_kappa`, `vmfTau_mono_kappa`,
   `vmfTau_mono_kappa_ge_one`) and antitonicity in order $\nu$ and dimension $p$
   (`vmfTauOfOrder_antitone_order`, `vmfTauOfOrder_antitoneOn`, `vmfTau_antitone_dim`).
-- **Multi-Variate VMF RDP (`\label{prop:vmf:rdp:multi}`)**: product-measure additivity
+- **Multi-Variate VMF RDP (Proposition 2)**: product-measure additivity
   (`renyiDiv_multiVmfMechMeasure`), antipodal attainment, RDP guarantee
   (`isRenyiDP_multiVmfMechMeasure`), and KL bound (`klDiv_multiVmfMechMeasure_le`).
-- **Flattening Optimality (`\label{prop:flattenisbest}`)**: flattening an $R$-block VMF mechanism
+- **Flattening Optimality (Proposition 3)**: flattening an $R$-block VMF mechanism
   with equal concentrations $\kappa_i = \kappa$ into a single block $R = 1$, $p_1 = \sum_i p_i$
   minimizes $\tau_\alpha$ (`vmfTau_sum_le_multiVmfTau`, `multiVmfTau_flatten_is_best`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2502.04045».vmfTauOfOrder`
-- `Papers.«arxiv-2502.04045».vmfTau`
-- `Papers.«arxiv-2502.04045».multiVmfTau`
-- `Papers.«arxiv-2502.04045».renyiDiv_vmfMechMeasure`
-- `Papers.«arxiv-2502.04045».renyiDiv_vmfMechMeasure_mono_angle`
-- `Papers.«arxiv-2502.04045».isRenyiDP_vmfMechMeasure`
-- `Papers.«arxiv-2502.04045».klDiv_vmfMechMeasure`
-- `Papers.«arxiv-2502.04045».tendsto_vmfTau_nhdsGT_one`
-- `Papers.«arxiv-2502.04045».vmfTau_mono_kappa_ge_one`
-- `Papers.«arxiv-2502.04045».vmfTauOfOrder_antitone_order`
-- `Papers.«arxiv-2502.04045».isRenyiDP_multiVmfMechMeasure`
-- `Papers.«arxiv-2502.04045».vmfTau_sum_le_multiVmfTau`
+- `Papers.arxiv_2502_04045.vmfTauOfOrder`
+- `Papers.arxiv_2502_04045.vmfTau`
+- `Papers.arxiv_2502_04045.multiVmfTau`
+- `Papers.arxiv_2502_04045.renyiDiv_vmfMechMeasure`
+- `Papers.arxiv_2502_04045.renyiDiv_vmfMechMeasure_mono_angle`
+- `Papers.arxiv_2502_04045.isRenyiDP_vmfMechMeasure`
+- `Papers.arxiv_2502_04045.klDiv_vmfMechMeasure`
+- `Papers.arxiv_2502_04045.tendsto_vmfTau_nhdsGT_one`
+- `Papers.arxiv_2502_04045.vmfTau_mono_kappa_ge_one`
+- `Papers.arxiv_2502_04045.vmfTauOfOrder_antitone_order`
+- `Papers.arxiv_2502_04045.isRenyiDP_multiVmfMechMeasure`
+- `Papers.arxiv_2502_04045.vmfTau_sum_le_multiVmfTau`
 
 ## Source correspondence
 
-- `\label{prop:vmf:rdp}` (and Footnote 2): `vmfTau`, `renyiDiv_vmfMechMeasure`,
+- Proposition 1 (and Footnote 2): `vmfTau`, `renyiDiv_vmfMechMeasure`,
   `renyiDiv_vmfMechMeasure_mono_angle`, `renyiDiv_vmfMechMeasure_antipodal`,
   `isRenyiDP_vmfMechMeasure`, `klDiv_vmfMechMeasure`, `klDiv_vmfMechMeasure_le`,
   `tendsto_renyiDiv_vmfMechMeasure_nhdsGT_one`, `tendsto_vmfTau_nhdsGT_one`.
-- `\label{th:VMF_RenyiDiv_properties}` / `\label{app_proof: VMF_RenyiDiv_properties}`:
+- Theorem 1 / Appendix A.1:
   `vmfTauOfOrder_mono_kappa`, `vmfTau_mono_kappa`, `vmfTau_mono_kappa_ge_one`,
   `vmfTauOfOrder_antitone_order`, `vmfTauOfOrder_antitoneOn`, `vmfTau_antitone_dim`.
-- `\label{prop:vmf:rdp:multi}` / `\label{app_proof:vmf:rdp:multi}`: `multiVmfTau`,
+- Proposition 2 / Appendix A.2: `multiVmfTau`,
   `multiVmfTau_eq_div`, `renyiDiv_multiVmfMechMeasure`, `isRenyiDP_multiVmfMechMeasure`.
-- `\label{prop:flattenisbest}` / `\label{app_proof:flattenisbest}`:
+- Proposition 3 / Appendix A.3:
   `vmfTau_sum_le_multiVmfTau`, `multiVmfTau_flatten_is_best`.
 -/
 
@@ -87,6 +87,7 @@ section VMFTauDefinitions
 /-- General-order VMF Rényi differential privacy parameter $\tau_\alpha(\nu, \kappa)$ for order
 $\nu > -1$, concentration $\kappa \ge 0$, and divergence order $\alpha > 1$, continuously extended
 by $0$ at $\kappa = 0$ where the VMF mechanism is uniform on the sphere. -/
+@[nolint defsWithUnderscore]
 noncomputable def vmfTauOfOrder (ν κ α : ℝ) : ℝ :=
   if κ = 0 then 0
   else ν / (α - 1) * Real.log (1 / (2 * α - 1)) +
@@ -110,8 +111,9 @@ lemma vmfTauOfOrder_of_pos (ν : ℝ) {κ : ℝ} (hκ : 0 < κ) (α : ℝ) :
   rw [vmfTauOfOrder_apply, ite_eq_right_iff.mpr fun h ↦ absurd h hκ.ne']
 
 /-- Rényi differential privacy bound $\tau_\alpha$ for the $p$-dimensional von Mises–Fisher
-mechanism with concentration $\kappa \ge 0$ and order $\alpha > 1$ (`\label{prop:vmf:rdp}`),
+mechanism with concentration $\kappa \ge 0$ and order $\alpha > 1$ (Proposition 1),
 continuously extended by $0$ at $\kappa = 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def vmfTau (p : ℕ) (κ α : ℝ) : ℝ :=
   if κ = 0 then 0
   else ((p : ℝ) / 2 - 1) / (α - 1) * Real.log (1 / (2 * α - 1)) +
@@ -144,7 +146,8 @@ lemma vmfTau_of_pos (p : ℕ) {κ : ℝ} (hκ : 0 < κ) (α : ℝ) :
   rw [vmfTau_apply, ite_eq_right_iff.mpr fun h ↦ absurd h hκ.ne']
 
 /-- Rényi differential privacy bound $\tau_\alpha$ for the independent $R$-block multi-variate
-von Mises–Fisher mechanism (Eq. `\label{eq:tau:alpha:multi}`). -/
+von Mises–Fisher mechanism (Eq. (7)). -/
+@[nolint defsWithUnderscore]
 noncomputable def multiVmfTau {R : ℕ} (p : Fin R → ℕ) (κ : Fin R → ℝ) (α : ℝ) : ℝ :=
   ∑ i : Fin R, vmfTau (p i) (κ i) α
 
@@ -159,7 +162,7 @@ lemma multiVmfTau_fin_one (p : ℕ) (κ α : ℝ) :
     multiVmfTau (fun _ : Fin 1 ↦ p) (fun _ ↦ κ) α = vmfTau p κ α := by
   simp [multiVmfTau_apply]
 
-/-- Explicit quotient form of `multiVmfTau` matching Eq. `\label{eq:tau:alpha:multi}` when all
+/-- Explicit quotient form of `multiVmfTau` matching Eq. (7) when all
 block concentrations are strictly positive. -/
 theorem multiVmfTau_eq_div {R : ℕ} (p : Fin R → ℕ) {κ : Fin R → ℝ} (hκ : ∀ i, 0 < κ i) (α : ℝ) :
     multiVmfTau p κ α =
@@ -444,7 +447,7 @@ theorem renyiDiv_vmfMechMeasure {p : ℕ} (hp : 2 ≤ p) {κ α : ℝ} (hκ : 0 
     log_besselNorm_div (nu_gt_neg_one hp) (tiltedRadius_pos hκ hα x x') hκ]
   congr 1; dsimp only [tiltedRadius]; ring
 
-/-- **Angle monotonicity of VMF Rényi divergence** (`\label{prop:vmf:rdp}`, Footnote 2): for
+/-- **Angle monotonicity of VMF Rényi divergence** (Proposition 1, Footnote 2): for
 $p \ge 2$, $\kappa \ge 0$, and $\alpha > 1$, $D_\alpha(\mathrm{VMF}(x, \kappa) \Vert
 \mathrm{VMF}(x', \kappa))$ is monotonically increasing in the angle $\arccos\langle x, x' \rangle$
 between centers. -/
@@ -538,7 +541,7 @@ theorem renyiDiv_vmfMechMeasure_antipodal {p : ℕ} (hp : 2 ≤ p) {κ α : ℝ}
       show κ / ((2 * α - 1) * κ) = 1 / (2 * α - 1) by field_simp [hκpos.ne']]
 
 /-- Upper bound on the Rényi divergence between any two VMF distributions with equal concentration
-$\kappa \ge 0$ (`\label{prop:vmf:rdp}`). -/
+$\kappa \ge 0$ (Proposition 1). -/
 theorem renyiDiv_vmfMechMeasure_le {p : ℕ} (hp : 2 ≤ p) {κ α : ℝ} (hκ : 0 ≤ κ) (hα : 1 < α)
     (x x' : Metric.sphere (0 : EuclideanSpace ℝ (Fin p)) 1) :
     InformationTheory.renyiDiv (ENNReal.ofReal α) (vmfMechMeasure p κ x)
@@ -553,7 +556,7 @@ theorem renyiDiv_vmfMechMeasure_le {p : ℕ} (hp : 2 ≤ p) {κ α : ℝ} (hκ :
   exact (renyiDiv_vmfMechMeasure_mono_angle hp hκ hα x x' x xneg hθ).trans_eq
     (renyiDiv_vmfMechMeasure_antipodal hp hκ hα x)
 
-/-- **Proposition 1 (`\label{prop:vmf:rdp}`)**: for $p \ge 2$, $\kappa \ge 0$, and $\alpha > 1$,
+/-- **Proposition 1**: for $p \ge 2$, $\kappa \ge 0$, and $\alpha > 1$,
 the $p$-dimensional VMF mechanism satisfies $(\alpha, \tau_\alpha)$-Rényi differential privacy
 across all pairs of unit-sphere inputs. -/
 theorem isRenyiDP_vmfMechMeasure {p : ℕ} (hp : 2 ≤ p) {κ α : ℝ} (hκ : 0 ≤ κ) (hα : 1 < α) :
@@ -623,7 +626,7 @@ theorem klDiv_vmfMechMeasure_antipodal {p : ℕ} (hp : 2 ≤ p) {κ : ℝ} (hκ 
     inner_sphere_antipodal x]
   congr 1; ring
 
-/-- **KL divergence bound (`\label{prop:vmf:rdp}`)**: for $p \ge 2$, $\kappa \ge 0$, and all
+/-- **KL divergence bound (Proposition 1)**: for $p \ge 2$, $\kappa \ge 0$, and all
 $x, x' \in \mathbb{S}^{p-1}$,
 $D_1(\mathrm{VMF}(x, \kappa) \Vert \mathrm{VMF}(x', \kappa)) \le
 2\kappa \frac{I_{\nu+1}(\kappa)}{I_\nu(\kappa)}$. -/
@@ -639,7 +642,7 @@ theorem klDiv_vmfMechMeasure_le {p : ℕ} (hp : 2 ≤ p) {κ : ℝ} (hκ : 0 ≤
   nlinarith
 
 /-- Limit $\lim_{\alpha \to 1^+} D_\alpha(\mathrm{VMF}(x, \kappa) \Vert \mathrm{VMF}(x', \kappa))
-= D_1(\mathrm{VMF}(x, \kappa) \Vert \mathrm{VMF}(x', \kappa))$ (`\label{prop:vmf:rdp}`). -/
+= D_1(\mathrm{VMF}(x, \kappa) \Vert \mathrm{VMF}(x', \kappa))$ (Proposition 1). -/
 theorem tendsto_renyiDiv_vmfMechMeasure_nhdsGT_one {p : ℕ} (hp : 2 ≤ p) {κ : ℝ} (hκ : 0 ≤ κ)
     (x x' : Metric.sphere (0 : EuclideanSpace ℝ (Fin p)) 1) :
     Tendsto (fun α : ℝ ↦ InformationTheory.renyiDiv (ENNReal.ofReal α)
@@ -653,7 +656,7 @@ theorem tendsto_renyiDiv_vmfMechMeasure_nhdsGT_one {p : ℕ} (hp : 2 ≤ p) {κ 
   exact InformationTheory.tendsto_renyiDiv_ofReal_nhdsGT_one one_lt_two hfin
 
 /-- Limit $\lim_{\alpha \to 1^+} \tau_\alpha = 2\kappa \frac{I_{\nu+1}(\kappa)}{I_\nu(\kappa)}$
-for the VMF RDP parameter (`\label{prop:vmf:rdp}`). -/
+for the VMF RDP parameter (Proposition 1). -/
 theorem tendsto_vmfTau_nhdsGT_one {p : ℕ} (hp : 2 ≤ p) {κ : ℝ} (hκ : 0 ≤ κ) :
     Tendsto (fun α : ℝ ↦ vmfTau p κ α) (𝓝[>] 1)
       (𝓝 (2 * κ * Real.besselIRatio ((p : ℝ) / 2 - 1) κ)) := by
@@ -732,7 +735,7 @@ private lemma Gamma_add_nat_eq_prod_mul_Gamma {x : ℝ} (hx : 0 < x) :
       Finset.prod_range_succ]
     ring
 
-/-- **Theorem 1(i) (`\label{th:VMF_RenyiDiv_properties}`) in general form**: for $\nu > -1$ and
+/-- **Theorem 1(i)** in general form: for $\nu > -1$ and
 $\alpha > 1$, $\tau_\alpha(\nu, \kappa)$ is monotonically increasing in $\kappa \ge 0$. -/
 theorem vmfTauOfOrder_mono_kappa {ν α κ' κ : ℝ} (hν : -1 < ν) (hα : 1 < α)
     (hκ' : 0 ≤ κ') (hle : κ' ≤ κ) :
@@ -798,13 +801,13 @@ theorem vmfTau_mono_kappa {p : ℕ} (hp : 2 ≤ p) {α : ℝ} (hα : 1 < α) :
   dsimp only; rw [vmfTau_eq_vmfTauOfOrder, vmfTau_eq_vmfTauOfOrder]
   exact vmfTauOfOrder_mono_kappa (nu_gt_neg_one hp) hα hκ' hle
 
-/-- **Theorem 1(i) (`\label{th:VMF_RenyiDiv_properties}` (i))**: for $p \ge 2$ and $\alpha > 1$,
+/-- **Theorem 1(i)**: for $p \ge 2$ and $\alpha > 1$,
 $\kappa \mapsto \tau_\alpha(p, \kappa)$ is an increasing function of $\kappa$ on $[1, \infty)$. -/
 theorem vmfTau_mono_kappa_ge_one {p : ℕ} (hp : 2 ≤ p) {α : ℝ} (hα : 1 < α) :
     MonotoneOn (fun κ : ℝ ↦ vmfTau p κ α) (Set.Ici 1) :=
   (vmfTau_mono_kappa hp hα).mono (fun _ h ↦ le_trans zero_le_one h)
 
-/-- **Theorem 1(ii) (`\label{th:VMF_RenyiDiv_properties}` (ii))**: for $\kappa \ge 0$ and
+/-- **Theorem 1(ii)**: for $\kappa \ge 0$ and
 $\alpha > 1$, $\tau_\alpha(\nu, \kappa)$ is monotonically decreasing in order $\nu > -1$. -/
 theorem vmfTauOfOrder_antitone_order {κ α ν' ν : ℝ} (hκ : 0 ≤ κ) (hα : 1 < α)
     (hν' : -1 < ν') (hle : ν' ≤ ν) :
@@ -918,7 +921,7 @@ end VMFMonotonicity
 section MultiVMFAndFlattening
 
 /-- Product-measure additivity of Rényi divergence for the independent multi-variate VMF mechanism
-(`\label{app_proof:vmf:rdp:multi}`). -/
+(Proposition 2, Appendix A.2). -/
 theorem renyiDiv_multiVmfMechMeasure {R : ℕ} (p : Fin R → ℕ) {κ : Fin R → ℝ}
     (hκ : ∀ i, 0 ≤ κ i) {α : ℝ} (hα : 0 < α)
     (x x' : ∀ i : Fin R, Metric.sphere (0 : EuclideanSpace ℝ (Fin (p i))) 1) :
@@ -954,7 +957,7 @@ theorem renyiDiv_multiVmfMechMeasure_antipodal {R : ℕ} {p : Fin R → ℕ} (hp
     ENNReal.ofReal_sum_of_nonneg (fun i _ ↦ vmfTau_nonneg (hp i) (hκ i) hα)]
   exact Finset.sum_congr rfl fun i _ ↦ renyiDiv_vmfMechMeasure_antipodal (hp i) (hκ i) hα (x i)
 
-/-- **Proposition 2 (`\label{prop:vmf:rdp:multi}`)**: for $p_i \ge 2$, $\kappa_i \ge 0$, and
+/-- **Proposition 2**: for $p_i \ge 2$, $\kappa_i \ge 0$, and
 $\alpha > 1$, the independent multi-variate VMF mechanism satisfies $(\alpha, \tau_\alpha)$-Rényi
 differential privacy with $\tau_\alpha = \sum_{i=1}^R \tau_\alpha(p_i, \kappa_i)$. -/
 theorem isRenyiDP_multiVmfMechMeasure {R : ℕ} {p : Fin R → ℕ} (hp : ∀ i, 2 ≤ p i)
@@ -983,7 +986,7 @@ theorem klDiv_multiVmfMechMeasure_le {R : ℕ} {p : Fin R → ℕ} (hp : ∀ i, 
   rw [ENNReal.ofReal_sum_of_nonneg (fun i _ ↦ hnn i)]
   exact Finset.sum_le_sum fun i _ ↦ klDiv_vmfMechMeasure_le (hp i) (hκ i) (x i) (x' i)
 
-/-- **Proposition 3 (`\label{prop:flattenisbest}`)**: when all $R \ge 1$ blocks share the same
+/-- **Proposition 3**: when all $R \ge 1$ blocks share the same
 concentration $\kappa \ge 0$, flattening all blocks into a single sphere of total dimension
 $P = \sum_{i=1}^R p_i$ achieves the smallest RDP bound $\tau_\alpha$. -/
 theorem vmfTau_sum_le_multiVmfTau {R : ℕ} (hR : 1 ≤ R) {p : Fin R → ℕ} (hp : ∀ i, 2 ≤ p i)
@@ -1007,7 +1010,7 @@ theorem vmfTau_sum_le_multiVmfTau {R : ℕ} (hR : 1 ≤ R) {p : Fin R → ℕ} (
         mul_le_mul_of_nonneg_right hR1 (vmfTau_nonneg hP2 hκ hα)
     _ ≤ multiVmfTau p (fun _ ↦ κ) α := hsum
 
-/-- **Proposition 3 (`\label{prop:flattenisbest}`)** in explicit $R = 1$, $p_1 = \sum_i p_i$ form.
+/-- **Proposition 3** in explicit $R = 1$, $p_1 = \sum_i p_i$ form.
 -/
 theorem multiVmfTau_flatten_is_best {R : ℕ} (hR : 1 ≤ R) {p : Fin R → ℕ} (hp : ∀ i, 2 ≤ p i)
     {κ α : ℝ} (hκ : 0 ≤ κ) (hα : 1 < α) :

@@ -34,23 +34,22 @@ import Mathlib.Tactic.Ring
 # Convex LMI Synthesis, Congruence Linearization, and ADMM Certificate Optimization
 
 Formalizes the Schur-complement and congruence-linearization synthesis LMIs from Section 4.E
-(`main.tex` lines 1146--1189, eq. (18), `\label{residual:op}`--`\label{residual:op_4}`) and the
-constrained imitation-learning convexification and ADMM stability-certificate optimization from
-Section 4.F (`main.tex` lines 1296--1346, `\label{eq:obj_concise}`--`\label{eq:coupling_concise}`,
-`\label{alg:safe_il_pde}`) of Biazetto, Fiacchini, Prieur, and de Andrade (`arXiv:2511.11997v1`),
-proved under standard Lean axioms.
+(`main.tex` lines 1146--1189, Eqs. (38)--(42)) and the constrained imitation-learning
+convexification and ADMM stability-certificate optimization from Section 4.F (`main.tex`
+lines 1296--1346, Eqs. (43)--(45) and Algorithm 1) of Biazetto, Fiacchini, Prieur, and de Andrade
+(`arXiv:2511.11997v1`), proved under standard Lean axioms.
 
 ## Main declarations & source correspondence (`main.tex`)
 
-- Section 4.E Schur complement & congruence linearization (lines 1146--1189, eq. (18),
-  `\label{residual:op}`--`\label{residual:op_4}`): `thetaP`, `schurNvCol`, `schurLmiP`,
+- Section 4.E Schur complement & congruence linearization (lines 1146--1189, Eqs. (38)--(42)):
+  `thetaP`, `schurNvCol`, `schurLmiP`,
   `schurLmiP_posDef_iff`, `thetaH`, `synthesisLMI`, `synthesisLMI_posDef_iff`,
   `stateConstraintLmiH1`, `stateConstraintLmiH1_posSemidef_iff`, `gammaStarMatrix`,
   `neg_gammaStarMatrix_posSemidef_iff`, `hlmi2_of_neg_gammaStarMatrix_posSemidef`,
   `residualAlphaFeasibleSet`, `convex_residualAlphaFeasibleSet`,
   `tildeRnu_gram_sub_tildeRu_gram_posSemidef`, `residualAlpha_of_tildeRnu_bound`.
-- Section 4.F Convexify & Algorithm 1 (`\label{eq:obj_concise}`--`\label{eq:coupling_concise}`,
-  `\label{alg:safe_il_pde}`, lines 1296--1346): `SynthesisCertVars`, `coupling_eq_iff`,
+- Section 4.F Convexify & Algorithm 1 (lines 1296--1346, Eqs. (43)--(45)):
+  `SynthesisCertVars`, `coupling_eq_iff`,
   `isLinearMap_synthesisLMI`, `convex_synthesisFeasibleSet`, `frobeniusNormSq`,
   `augmentedLagrangian`, `convexOn_augmentedLagrangian_cert`, `admmDualUpdate`,
   `admmDualUpdate_fixedPoint_iff`, `admm_converged_certificate_soundness`,
@@ -81,7 +80,7 @@ theorem isSymm_thetaP {n₀ nᵤ nφ : ℕ} {A : Matrix (Fin n₀) (Fin n₀) �
     {B : Matrix (Fin n₀) (Fin nᵤ) ℝ} {P : Matrix (Fin n₀) (Fin n₀) ℝ} (hP : P.IsSymm)
     (δ τ : ℝ) (tildeN : NormalizedControllerBlock n₀ nᵤ nφ) :
     (thetaP A B P δ τ tildeN).IsSymm := by
-  rw [thetaP_def, Matrix.IsSymm]
+  rw [thetaP_def A B P δ τ tildeN, Matrix.IsSymm]
   simp only [Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_transpose,
     Matrix.transpose_smul, hP.eq, Matrix.mul_assoc]; ac_rfl
 /-- Upper-right column block $[\tilde{N}_{\nu z}^T; \tilde{N}_{\nu x}^T]$ of `schurLmiP`. -/
@@ -747,7 +746,7 @@ theorem admmDualUpdate_fixedPoint_iff {n₀ nᵤ nφ : ℕ} {ρ : ℝ} (hρ : ρ
     (FN : Matrix (Fin nᵤ ⊕ Fin nφ) (Fin n₀ ⊕ Fin nφ) ℝ) (v : SynthesisCertVars n₀ nᵤ nφ)
     (Y : Matrix (Fin nᵤ ⊕ Fin nφ) (Fin n₀ ⊕ Fin nφ) ℝ) :
     admmDualUpdate ρ FN v Y = Y ↔ FN * v.certBlockH = v.certBlockL := by
-  rw [admmDualUpdate_def, add_eq_left, smul_eq_zero, or_iff_right hρ, sub_eq_zero]
+  rw [admmDualUpdate_def ρ FN v Y, add_eq_left, smul_eq_zero, or_iff_right hρ, sub_eq_zero]
 /-- Post-training scalar $\alpha$-verification feasible set for fixed $\gamma, R_\beta^2$, and
 converged $(P, \lambda, \tilde{N})$. -/
 def residualAlphaFeasibleSet {n₀ nᵤ nφ : ℕ} (P : Matrix (Fin n₀) (Fin n₀) ℝ)
@@ -808,12 +807,13 @@ theorem tildeRnu_gram_sub_tildeRu_gram_posSemidef {n₀ nᵤ nφ : ℕ}
       Matrix.transpose_sub, Matrix.transpose_mul, Matrix.transpose_transpose]
   · rw [star_trivial, Matrix.sub_mulVec, dotProduct_sub, ← Sum.elim_comp_inl_inr v,
       ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose,
-      tildeRnu_mulVec_sumElim, sumElim_dotProduct_sumElim, tildeRu_gram_quadForm_eq]
+      tildeRnu_mulVec_sumElim tildeN, sumElim_dotProduct_sumElim,
+      tildeRu_gram_quadForm_eq tildeN]
     simp only [add_sub_cancel_right]
     exact Finset.sum_nonneg fun _ _ ↦ mul_self_nonneg _
 
 /-- Any $\alpha > 0$ satisfying the more conservative $\tilde{R}_\nu^T \tilde{R}_\nu$ bound from
-`\label{residual:op_2}` together with $-\Gamma_{n_0+1}^* \succeq 0$ belongs to
+the residual LMI (`main.tex` line 1184) together with $-\Gamma_{n_0+1}^* \succeq 0$ belongs to
 `residualAlphaFeasibleSet`. -/
 theorem residualAlpha_of_tildeRnu_bound {n₀ nᵤ nφ : ℕ} {P : Matrix (Fin n₀) (Fin n₀) ℝ}
     {lam : Fin nφ → ℝ} {τ γ RβSq lamNext qc δ α : ℝ} (hα : 0 < α) (hγ : 0 ≤ γ) (hR : 0 ≤ RβSq)
@@ -880,24 +880,28 @@ theorem hlmi2_of_neg_gammaStarMatrix_posSemidef {n₀ : ℕ} {lamSys : ℕ → �
   have hlam : lamSys n₀ ≤ lamSys (k + n₀) := hmono (Nat.le_add_left n₀ k)
   linarith
 
-/-- End-to-end stability and ROA soundness of a converged ADMM certificate $(v, Y)$: if
-$\rho \ne 0$, $H_1 \succ 0$, $h_2 > 0$, $\mathrm{LMI}(\bar{H}, \bar{L}) \succ 0$,
-`admmDualUpdate ρ nn.toIsolated.tanhNormalizedBlock ... = Y`, and `stateConstraintLmiH1` holds on
-all rows of $-s \le S Z \le s$, then $\mathcal{E}(H_1^{-1}) \subseteq \mathcal{R}$ and every
+/-- End-to-end stability and ROA soundness of a converged ADMM certificate $(v, Y)$ for arbitrary
+equilibrium-preserving biases (`nn.eval 0 = 0`, `0 ∈ hypercubeSet zMin zMax`): if $\rho \ne 0$,
+$H_1 \succ 0$, $h_2 > 0$, $\mathrm{LMI}(\bar{H}, \bar{L}) \succ 0$, `admmDualUpdate` fixes $Y$
+for `nn.toIsolated.shiftedTanhNormalizedBlock`, and `stateConstraintLmiH1` holds on all rows of
+$-s \le S Z \le s$, then $\mathcal{E}(H_1^{-1}) \subseteq \mathcal{R}$ and every
 infinite-dimensional closed-loop modal trajectory starting in $\mathcal{E}(H_1^{-1}) \cap \ell^2$
 decays exponentially in $\ell^2$ at rate $2\delta$. -/
 theorem admm_converged_roa_and_stability {n_z n₀ ℓ : ℕ}
     (nn : FeedforwardController n₀ 1 ℓ) (hφ : nn.φ = Real.tanh)
-    (hb : ∀ i, nn.b i = 0) (hbOut : nn.bOut = 0)
     (lamSys β : ℕ → ℝ) (qc : ℝ)
     (S : Matrix (Fin n_z) (Fin n₀) ℝ) {s : Fin n_z → ℝ} (hs : ∀ i, 0 ≤ s i)
     (zMin zMax : Fin n₀ → ℝ) (hBox : symmetricPolytope S s ⊆ hypercubeSet zMin zMax)
+    (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax) (heq0 : nn.eval 0 = 0)
     {δ τ ρ : ℝ} (hδ : 0 < δ) (hτ : 0 < τ) (hρ : ρ ≠ 0)
     (Y : Matrix (Fin 1 ⊕ Fin nn.totalNeurons) (Fin n₀ ⊕ Fin nn.totalNeurons) ℝ)
     {v : SynthesisCertVars n₀ 1 nn.totalNeurons}
     (hH1 : v.H1.PosDef) (hh2 : ∀ i, 0 < v.h2 i)
     (hlmi : (synthesisLMI (truncStateMatrix n₀ lamSys qc) (truncInputMatrix n₀ β) δ τ v).PosDef)
-    (hfixed : admmDualUpdate ρ (nn.toIsolated.tanhNormalizedBlock zMin zMax).tildeN v Y = Y)
+    (hfixed : admmDualUpdate ρ
+      (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+        zMin zMax).tildeN
+      v Y = Y)
     (hstate : ∀ i : Fin n_z, (stateConstraintLmiH1 v.H1 S s i).PosSemidef)
     (hstab : ∀ k ≥ n₀, -lamSys k + qc < -δ)
     (hres_sum : Summable (fun k : ℕ ↦ (β (k + n₀) / (lamSys (k + n₀) - qc - δ)) ^ 2)) :
@@ -917,14 +921,15 @@ theorem admm_converged_roa_and_stability {n_z n₀ ℓ : ℕ}
   set lam := fun i ↦ (v.h2 i)⁻¹
   set A := truncStateMatrix n₀ lamSys qc
   set B := truncInputMatrix n₀ β
-  let tildeN := nn.toIsolated.tanhNormalizedBlock zMin zMax
+  let tildeN :=
+    nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated zMin zMax
   obtain ⟨hP, hlam_pos, -, hCore, -, hstate_iff⟩ :=
     admm_converged_certificate_soundness A B δ τ 0 0 0 hρ tildeN Y hH1 hh2 hlmi hfixed S s
   have hlmi4 : ∀ i : Fin n_z, (stateConstraintLMI P S s i).PosSemidef := hstate_iff.mp hstate
   have hpoly : ellipsoidSet P ⊆ symmetricPolytope S s :=
     (ellipsoidSet_subset_symmetricPolytope_iff hP S hs).mpr hlmi4
-  have hdir := nn.theorem_lyapunov_stability_dirichlet_resolvent hφ hb hbOut lamSys β qc S hs
-    zMin zMax hBox hP (fun i ↦ (hlam_pos i).le) hδ hτ hCore hlmi4 hstab hres_sum
+  have hdir := nn.theorem_lyapunov_stability_dirichlet_resolvent hφ lamSys β qc S hs
+    zMin zMax hBox h0 heq0 hP (fun i ↦ (hlam_pos i).le) hδ hτ hCore hlmi4 hstab hres_sum
   exact ⟨hpoly, hdir.1, fun z hz hz0 hsum ↦
     ⟨(hdir.2 z hz hz0 hsum).2.2.1, (hdir.2 z hz hz0 hsum).2.2.2⟩⟩
 
@@ -1016,10 +1021,10 @@ theorem nonvacuous_convex_synthesis_and_admm :
 /-- Genuine-carrier dynamical counterexample ($n_0 = n_u = n_\phi = 1$, $A = [-3/4]$, $B = [1]$,
 $P = [1]$, $\delta = 1$, $\tau = 1/2$, $\lambda = [1]$, $\alpha = 1/4$, $\gamma = 1$,
 $R_\beta^2 = 1$, zero controller) refuting the literal $-\delta V_1$ decay inequality in
-`\label{residual:op_2}` (`main.tex` line 1184): $Z(t) = e^{-3t/4} Z_0$ satisfies the scalarized
-residual inequality with $-\delta V_1$ everywhere, yet violates `V₁(t) ≤ Real.exp (-2 * δ * t) *
-V₁(0)` and `‖Z t‖ ≤ Real.exp (-δ * t) * ‖Z 0‖` for all $t > 0$, as well as
-`(-coreLyapunovMatrix ...).PosDef`. -/
+the residual operator inequality (`main.tex` line 1184): $Z(t) = e^{-3t/4} Z_0$ satisfies the
+scalarized residual inequality with $-\delta V_1$ everywhere, yet violates
+`V₁(t) ≤ Real.exp (-2 * δ * t) * V₁(0)` and `‖Z t‖ ≤ Real.exp (-δ * t) * ‖Z 0‖` for all $t > 0$,
+as well as `(-coreLyapunovMatrix ...).PosDef`. -/
 theorem counterexample_residual_op2_decay_rate :
     let A : Matrix (Fin 1) (Fin 1) ℝ := (-3 / 4 : ℝ) • 1
     let B : Matrix (Fin 1) (Fin 1) ℝ := 1
@@ -1137,8 +1142,8 @@ theorem counterexample_residual_op2_decay_rate :
     linarith
 
 /-- Refutation of the universal large-$n_0$ feasibility claim (`main.tex` line 1189) for
-`\label{eq:lmi}`--`\label{eq:lmi4}` and `\label{residual:op_2}`: for every $n_0 > 0$: (1) literal
-`\label{eq:lmi3}` is infeasible for any $\alpha, \gamma > 0, R_\beta^2 \ge 0$ and any controller
+LMIs (1)--(4) and the residual Schur operator bound: for every $n_0 > 0$: (1) literal LMI (3)
+is infeasible for any $\alpha, \gamma > 0, R_\beta^2 \ge 0$ and any controller
 $\tilde{N}$; (2) for canonical Dirichlet actuation ($p \equiv 1, b(x) = -x^2$),
 $\sum_{k \ge 0} \beta_{k + n_0}^2$ diverges so $\|\mathcal{R}_\beta\|_{L^2(0,1)}^2$ is never
 finite; and (3) for $\alpha = \gamma = R_\beta^2 = 1$, $P = I_{n_0}$, and $0 < \tau < 1$, the

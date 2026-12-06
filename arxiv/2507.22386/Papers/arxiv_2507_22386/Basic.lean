@@ -56,22 +56,22 @@ Zero-indexed `[n] ≃ Fin n` is used throughout.
 
 * `rooksn.tex`:
   - Section 1.1 (`lines 404–440`): `antipodeOpp`, `antipode`, `nabla`, `tildeNabla`.
-  - Proposition `\label{prop.Nabla.simple}` (`lines 443–487`): `nabla_eq_zero_of_card_ne`,
+  - Proposition `prop.Nabla.simple` (`lines 443–487`): `nabla_eq_zero_of_card_ne`,
     `tildeNabla_eq_zero_of_card_lt`, `tildeNabla_eq_sum_nabla`, `nabla_compl`,
     `nabla_eq_tildeNabla_of_card_eq`, `antipode_nabla`, `antipode_tildeNabla`,
     `single_mul_nabla`, `single_mul_tildeNabla`, `nabla_mul_single`, `tildeNabla_mul_single`.
   - Section 2.1.1 (`lines 2164–2219`): `SetDecomp`, `SetDecomp.IsComposition`,
     `SetDecomp.removeEmpty`, `rowNabla`.
-  - Proposition `\label{prop.row.simple}` (`lines 2222–2249`):
+  - Proposition `prop.row.simple` (`lines 2222–2249`):
     `rowNabla_eq_zero_of_exists_card_ne`, `rowNabla_relabelBlocks`, `rowNabla_restrictBlocks`,
     `antipode_rowNabla`.
-  - Proposition `\label{prop.row.rook}` (`lines 2344–2350`): `rowNabla_ofSubset`.
-  - Proposition `\label{prop.uNabv}` (`lines 2425–2435`): `single_mul_rowNabla`,
+  - Proposition `prop.row.rook` (`lines 2344–2350`): `rowNabla_ofSubset`.
+  - Proposition `prop.uNabv` (`lines 2425–2435`): `single_mul_rowNabla`,
     `rowNabla_mul_single`, `single_mul_rowNabla_mul_single`.
   - Section 2.1.2 (`lines 2477–2500`): `TauCeti.antisymmetrizerOn`,
     `antipode_antisymmetrizerOn`.
-  - Proposition `\label{prop.wNab-U}` (`lines 2504–2511`): `single_mul_antisymmetrizerOn`.
-  - Proposition `\label{prop.Nab-UV}` (`lines 2558–2562`):
+  - Proposition `prop.wNab-U` (`lines 2504–2511`): `single_mul_antisymmetrizerOn`.
+  - Proposition `prop.Nab-UV` (`lines 2558–2562`):
     `antisymmetrizerOn_exists_mul_right`, `antisymmetrizerOn_mul_submodule_mono`.
 
 ## Formalization Notes
@@ -79,7 +79,7 @@ Zero-indexed `[n] ≃ Fin n` is used throughout.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_22386
 
@@ -168,12 +168,14 @@ section RectangularRookSums
 variable (k : Type*) [Semiring k] {n : ℕ}
 
 /-- The rectangular rook sum `∇_{B,A} = ∑_{w ∈ S_n, w(A) = B} w` in `k[S_n]`. -/
+@[expose]
 noncomputable def nabla (B A : Finset (Fin n)) :
     MonoidAlgebra k (Equiv.Perm (Fin n)) :=
   ∑ w ∈ Finset.univ.filter (fun w : Equiv.Perm (Fin n) ↦ A.image w = B),
     MonoidAlgebra.single w (1 : k)
 
 /-- The subset rectangular rook sum `∇̃_{B,A} = ∑_{w ∈ S_n, w(A) ⊆ B} w` in `k[S_n]`. -/
+@[expose]
 noncomputable def tildeNabla (B A : Finset (Fin n)) :
     MonoidAlgebra k (Equiv.Perm (Fin n)) :=
   ∑ w ∈ Finset.univ.filter (fun w : Equiv.Perm (Fin n) ↦ A.image w ⊆ B),
@@ -416,6 +418,7 @@ namespace SetDecomp
 variable {n m : ℕ}
 
 /-- A set decomposition is a set composition if all its blocks are nonempty. -/
+@[expose]
 def IsComposition (A : SetDecomp n m) : Prop :=
   ∀ i : Fin m, (A.blocks i).Nonempty
 
@@ -483,6 +486,7 @@ theorem smul_eq_iff_blocks (u : Equiv.Perm (Fin n)) (A B : SetDecomp n m) :
   simp [SetDecomp.ext_iff, funext_iff]
 
 /-- Permute the blocks of a set decomposition `A` by `σ : Equiv.Perm (Fin m)`. -/
+@[expose]
 def relabelBlocks (A : SetDecomp n m) (σ : Equiv.Perm (Fin m)) : SetDecomp n m where
   blocks i := A.blocks (σ i)
   pairwise_disjoint _ _ h := A.pairwise_disjoint (σ.injective.ne h)
@@ -500,10 +504,11 @@ theorem smul_relabelBlocks (u : Equiv.Perm (Fin n)) (A : SetDecomp n m)
     (σ : Equiv.Perm (Fin m)) :
     u • A.relabelBlocks σ = (u • A).relabelBlocks σ := by
   ext i x
-  simp
+  simp only [blocks_smul, A.blocks_relabelBlocks, blocks_relabelBlocks]
 
 /-- Restrict a set decomposition `A` along an injection `e : Fin m' ↪ Fin m` whose omitted blocks
 are all empty. -/
+@[expose]
 def restrictBlocks {m' : ℕ} (A : SetDecomp n m) (e : Fin m' ↪ Fin m)
     (he : ∀ i : Fin m, i ∉ Set.range e → A.blocks i = ∅) : SetDecomp n m' where
   blocks j := A.blocks (e j)
@@ -526,6 +531,7 @@ theorem blocks_restrictBlocks {m' : ℕ} (A : SetDecomp n m) (e : Fin m' ↪ Fin
     (A.restrictBlocks e he).blocks j = A.blocks (e j) := rfl
 
 /-- Extend a set decomposition `A` of length `m` to length `m' ≥ m` by appending empty blocks. -/
+@[expose]
 def padRight {m' : ℕ} (A : SetDecomp n m) (hm : m ≤ m') : SetDecomp n m' where
   blocks j := if hj : (j : ℕ) < m then A.blocks ⟨j, hj⟩ else ∅
   pairwise_disjoint i j hij := by
@@ -547,6 +553,7 @@ theorem blocks_padRight {m' : ℕ} (A : SetDecomp n m) (hm : m ≤ m') (j : Fin 
     (A.padRight hm).blocks j = if hj : (j : ℕ) < m then A.blocks ⟨j, hj⟩ else ∅ := rfl
 
 /-- The two-block set decomposition `(A, [n] \ A)` associated to a subset `A ⊆ [n]`. -/
+@[expose]
 def ofSubset (A : Finset (Fin n)) : SetDecomp n 2 where
   blocks i := if i = 0 then A else Aᶜ
   pairwise_disjoint i j hij := by
@@ -569,6 +576,7 @@ theorem blocks_ofSubset_zero (A : Finset (Fin n)) : (ofSubset A).blocks 0 = A :=
 theorem blocks_ofSubset_one (A : Finset (Fin n)) : (ofSubset A).blocks 1 = Aᶜ := rfl
 
 /-- The finset of indices of nonempty blocks in a set decomposition `A`. -/
+@[expose]
 noncomputable def nonemptyIndices (A : SetDecomp n m) : Finset (Fin m) :=
   Finset.univ.filter fun i ↦ (A.blocks i).Nonempty
 
@@ -621,6 +629,7 @@ section RowToRowSums
 variable (k : Type*) [Semiring k] {n m : ℕ}
 
 /-- The row-to-row sum `∇_{B,A} = ∑_{w ∈ S_n, w(A) = B} w` for set decompositions `A, B`. -/
+@[expose]
 noncomputable def rowNabla (B A : SetDecomp n m) :
     MonoidAlgebra k (Equiv.Perm (Fin n)) :=
   ∑ w ∈ Finset.univ.filter (fun w : Equiv.Perm (Fin n) ↦ w • A = B),

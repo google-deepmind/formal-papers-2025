@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Construction and weighted $C^1$ smallness estimates for the smooth compactly supported two-bump
 initial distribution $f^0_{\varepsilon, \delta} \in C^\infty_c(\mathbb{R}^6)$ used to refute the
-literal $(1 + t)^{-\alpha}$ scattering rate stated in Theorem 1.2 (`\label{T2}`).
+literal $(1 + t)^{-\alpha}$ scattering rate stated in Theorem 1.2.
 
 ## Main declarations
 
@@ -36,12 +36,12 @@ literal $(1 + t)^{-\alpha}$ scattering rate stated in Theorem 1.2 (`\label{T2}`)
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-- Section 1.2 (`\label{T2}`), lines 233--243: counterexample initial data family.
+- Section 1.2 (Theorem 1.2), lines 233--243: counterexample initial data family.
 
 ## Formalization notes
 
 Supports the formal counterexample in `ScatteringErrata.lean` refuting the literal
-$(1 + t)^{-\alpha}$ scattering rate in Theorem 1.2 (`\label{T2}`).
+$(1 + t)^{-\alpha}$ scattering rate in Theorem 1.2.
 -/
 
 public section
@@ -61,7 +61,7 @@ section TwoBumpInitialData
 
 /-- Smooth 1D bump equal to `1` on `[a - r₁, a + r₁]`, supported in `(a - r₂, a + r₂)`, and
 taking values in `[0, 1]`. -/
-@[expose] def boxBump (a r₁ r₂ u : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def boxBump (a r₁ r₂ u : ℝ) : ℝ :=
   Real.smoothTransition ((r₂ ^ 2 - (u - a) ^ 2) / (r₂ ^ 2 - r₁ ^ 2))
 
 lemma boxBump_def : boxBump = fun a r₁ r₂ u ↦
@@ -72,7 +72,7 @@ lemma boxBump_def : boxBump = fun a r₁ r₂ u ↦
   rfl
 
 /-- Smooth 6D bulk bump supported in `[-1/4, 1/4]^6` and equal to `1` on `[-1/8, 1/8]^6`. -/
-@[expose] def bulkBump (x p : E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def bulkBump (x p : E3) : ℝ :=
   (∏ i : Fin 3, boxBump 0 (1 / 8) (1 / 4) (x i)) *
     (∏ i : Fin 3, boxBump 0 (1 / 8) (1 / 4) (p i))
 
@@ -86,7 +86,7 @@ lemma bulkBump_def : bulkBump = fun x p ↦
 
 /-- Nonnegative 1D linear ramp `(u + 1/4) * boxBump 0 (1/8) (1/4) u` matching `u + 1/4` on
 `[-1/8, 1/8]` and vanishing outside `(-1/4, 1/4)`. -/
-@[expose] def probeRamp (u : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def probeRamp (u : ℝ) : ℝ :=
   (u + 1 / 4) * boxBump 0 (1 / 8) (1 / 4) u
 
 lemma probeRamp_def : probeRamp = fun u ↦ (u + 1 / 4) * boxBump 0 (1 / 8) (1 / 4) u := rfl
@@ -96,7 +96,7 @@ lemma probeRamp_def : probeRamp = fun u ↦ (u + 1 / 4) * boxBump 0 (1 / 8) (1 /
 
 /-- Smooth 6D probe bump supported in `[-1/4, 1/4]^3 × ([7/4, 9/4] × [-1/4, 1/4]^2)` and equal
 to `x₀ + 1/4` on `[-1/8, 1/8]^3 × ([15/8, 17/8] × [-1/8, 1/8]^2)`. -/
-@[expose] def probeBump (x p : E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def probeBump (x p : E3) : ℝ :=
   probeRamp (x 0) * boxBump 0 (1 / 8) (1 / 4) (x 1) * boxBump 0 (1 / 8) (1 / 4) (x 2) *
     boxBump 2 (1 / 8) (1 / 4) (p 0) * boxBump 0 (1 / 8) (1 / 4) (p 1) *
     boxBump 0 (1 / 8) (1 / 4) (p 2)
@@ -114,7 +114,7 @@ lemma probeBump_def : probeBump = fun x p ↦
 /-- Two-bump $C^\infty_c(\mathbb{R}^6)$ initial datum
 $f^0_{\varepsilon, \delta}(x, p) = \varepsilon (\mathrm{bulkBump}(x, p) +
 \delta\,\mathrm{probeBump}(x, p))$. -/
-@[expose] def twoBumpData (ε δ : ℝ) (x p : E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def twoBumpData (ε δ : ℝ) (x p : E3) : ℝ :=
   ε * (bulkBump x p + δ * probeBump x p)
 
 lemma twoBumpData_def :
@@ -125,18 +125,18 @@ lemma twoBumpData_def :
 
 /-- Plateau cube `[-1/8, 1/8]^3 × ([15/8, 17/8] × [-1/8, 1/8]^2)` where
 `twoBumpData ε δ x p = ε * δ * (x 0 + 1 / 4)`. -/
-@[expose] def probeBox : Set (E3 × E3) :=
+@[expose, nolint defsWithUnderscore] def probeBox : Set (E3 × E3) :=
   { q | (∀ i : Fin 3, |q.1 i| ≤ 1 / 8) ∧ |q.2 0 - 2| ≤ 1 / 8 ∧
     |q.2 1| ≤ 1 / 8 ∧ |q.2 2| ≤ 1 / 8 }
 
 /-- Outer support cube `[-1/4, 1/4]^3 × ([7/4, 9/4] × [-1/4, 1/4]^2)` containing
 `Function.support (Function.uncurry probeBump)`. -/
-@[expose] def probeOuterBox : Set (E3 × E3) :=
+@[expose, nolint defsWithUnderscore] def probeOuterBox : Set (E3 × E3) :=
   { q | (∀ i : Fin 3, |q.1 i| ≤ 1 / 4) ∧ |q.2 0 - 2| ≤ 1 / 4 ∧
     |q.2 1| ≤ 1 / 4 ∧ |q.2 2| ≤ 1 / 4 }
 
 /-- Inner probe cube `[-1/16, 1/16]^3 × ([31/16, 33/16] × [-1/16, 1/16]^2)` inside `probeBox`. -/
-@[expose] def probeInnerBox : Set (E3 × E3) :=
+@[expose, nolint defsWithUnderscore] def probeInnerBox : Set (E3 × E3) :=
   { q | (∀ i : Fin 3, |q.1 i| ≤ 1 / 16) ∧ |q.2 0 - 2| ≤ 1 / 16 ∧
     |q.2 1| ≤ 1 / 16 ∧ |q.2 2| ≤ 1 / 16 }
 

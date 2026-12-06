@@ -16,7 +16,7 @@ public import Papers.arxiv_2509_15191.Defs
 # Sufficient Tree-Like Criterion for Models of $\mathsf{Q} + \Theta$
 
 This module formalizes the sufficient criterion of `arXiv:2509.15191v1`
-(`cantor_robinson.tex`, lines 655–935, Theorem `\label{SectionQTreeModelTheorem}`) ensuring that a
+(`cantor_robinson.tex`, lines 655–935, Theorem 5) ensuring that a
 model $\mathcal{M}$ of Robinson's arithmetic $\mathsf{Q}$ satisfies the pairing injectivity axiom
 $\Theta$:
 

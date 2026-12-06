@@ -1,0 +1,26 @@
+✔ [4153/4351] Built TauCeti.Data.List.Lex (3.4s)
+✔ [4297/4503] Built TauCeti.Combinatorics.Enumerative.Partition.Basic (3.8s)
+✔ [4490/4620] Built TauCeti.Combinatorics.Young.Diagram (4.3s)
+✔ [4600/4620] Built PaperLib.Meta.Megatheorem (5.2s)
+✔ [4602/4620] Built TauCeti.Combinatorics.Young.Partitions (1.8s)
+✔ [4604/4620] Built TauCeti.Combinatorics.Enumerative.Partition.Dominance (2.9s)
+✔ [4606/4620] Built TauCeti.Combinatorics.Enumerative.Partition.Conjugate (1.0s)
+✔ [4608/4620] Built PaperLib.Combinatorics.Enumerative.Partition (4.2s)
+✔ [4610/4620] Built PaperLib.NumberTheory.Diophantine.PrimePowerGap (9.4s)
+✔ [4612/4620] Built PaperLib.Combinatorics.Partition.SunConjecture (4.8s)
+✖ [4614/4620] Building Papers.arxiv_2501_03754.PartitionValues (9.4s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2501_03754/PartitionValues.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2501_03754/PartitionValues.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2501_03754/PartitionValues.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2501_03754/PartitionValues.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2501_03754/PartitionValues.setup.json --json
+error: Papers/arxiv_2501_03754/PartitionValues.lean:492:14: Unknown constant `Nat.bennettSiksekPowerValues`
+error: Papers/arxiv_2501_03754/PartitionValues.lean:493:6: Unknown constant `Nat.eq_explicit_bennettSiksekPowerValues`
+error: Papers/arxiv_2501_03754/PartitionValues.lean:492:67: unsolved goals
+m : ℕ
+hm : m ∈ sorry
+⊢ m ≤ 1974294778625
+error: Papers/arxiv_2501_03754/PartitionValues.lean:503:29: Unknown constant `Nat.bennettSiksekPowerValues`
+error: Papers/arxiv_2501_03754/PartitionValues.lean:505:36: Unknown identifier `le_of_mem_bennettSiksekPowerValues`
+error: Papers/arxiv_2501_03754/PartitionValues.lean:526:31: Unknown constant `Nat.bennettSiksekPowerValues`
+error: Papers/arxiv_2501_03754/PartitionValues.lean:530:6: Unknown constant `Nat.eq_explicit_bennettSiksekPowerValues`
+error: Papers/arxiv_2501_03754/PartitionValues.lean:542:11: Unknown identifier `lt_card_partition_of_mem_bennettSiksekPowerValues`
+Some required targets logged failures:
+- Papers.arxiv_2501_03754.PartitionValues
+error: build failed

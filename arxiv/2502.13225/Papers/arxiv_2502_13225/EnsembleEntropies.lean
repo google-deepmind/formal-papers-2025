@@ -77,14 +77,14 @@ In `manu.tex`:
 - Section 4, Eqs. 5–8:
   `graphEnsemblePMF`, `ensembleTsallisEntropy`, `ensembleShannonEntropy`,
   `ensembleTsallisEntropy_eq_edgeConfig`, `rcmCondTsallisEntropy`, `rcmCondShannonEntropy`.
-- Theorem 1 (`\label{THE3}`, Eq. 9 `\label{9}`):
+- Theorem 3 (`manu.tex:223-228`, Eq. (9)):
   `rcmCondTsallisEntropy_le_ensembleTsallisEntropy`,
   `ensembleTsallisEntropy_le_edgeCount_mul_binTsallisEntropy`,
   `rcmCondTsallisEntropy_le_and_le_edgeCount`.
 
 ## Formalization Notes
 
-- In Eq. 4 (`\label{PD}`, `manu.tex:187`), the source writes
+- In Eq. (4) (`manu.tex:187`), the source writes
   $H^T(\mathcal{G}) = \frac{c_n}{1-q}[p^q + (1-p)^q - 1] = c_n h_q(p)$ for the Erdős–Rényi ensemble
   with $c_n = n(n-1)/2$ independent edges. Because Tsallis entropy is non-extensive for $q \ne 1$,
   the exact value is $\frac{1 - (1 + (1-q) h_q(p))^{c_n}}{q - 1}$
@@ -93,7 +93,7 @@ In `manu.tex`:
   `ensembleTsallisEntropy_binomialRandom_finThree_half`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators ENNReal Topology unitInterval
 open Filter Finset InformationTheory MeasureTheory ProbabilityTheory Set SimpleGraph
@@ -105,6 +105,7 @@ namespace Papers.arxiv_2502_13225
 section EnsembleDefinitions
 
 /-- Combinatorial number of unordered vertex pairs $c_n = n (n - 1) / 2$ on $n$ vertices. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def edgeCount (n : ℕ) : ℝ :=
   (n : ℝ) * ((n : ℝ) - 1) / 2
 
@@ -143,6 +144,7 @@ theorem edgeCount_pos {n : ℕ} (hn : 2 ≤ n) : 0 < edgeCount n := by
 
 /-- Probability mass function $G \mapsto \mu(\{G\})$ of a random graph law $\mu$ on
 `SimpleGraph V`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def graphEnsemblePMF (V : Type*)
     (μ : Measure (SimpleGraph V)) : SimpleGraph V → ℝ :=
   fun G ↦ μ.real {G}
@@ -181,6 +183,7 @@ theorem isProbDist_graphEnsemblePMF (V : Type*) [Fintype V] [DecidableEq V]
 
 /-- Ensemble Shannon entropy $H^S(\mathcal{G}) = -\sum_{G \in \mathcal{G}} P(G) \log P(G)$ of a
 random graph law $\mu$ on `SimpleGraph V`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ensembleShannonEntropy (V : Type*) [Fintype V]
     (μ : Measure (SimpleGraph V)) : ℝ := by
   classical
@@ -194,6 +197,7 @@ lemma ensembleShannonEntropy_def (V : Type*) [Fintype V] (μ : Measure (SimpleGr
 
 /-- Ensemble Tsallis entropy $H^T(\mathcal{G}) = H_q(P)$ of order $q$ for a random graph law $\mu$
 on `SimpleGraph V`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def ensembleTsallisEntropy (V : Type*) [Fintype V] (q : ℝ)
     (μ : Measure (SimpleGraph V)) : ℝ := by
   classical
@@ -310,7 +314,7 @@ private lemma binomialRandom_edgeConfig_eq_prod (V : Type*) [Fintype V] [Decidab
       fun h ↦ hω (hmem.mp h)
     rw [ite_eq_right_of_eq_false _ _ (eq_false he), ite_eq_right_of_eq_false _ _ (eq_false hω)]
 
-/-- **Shannon entropy of the Erdős–Rényi ensemble (Eq. 3 `\label{PD}`)**:
+/-- **Shannon entropy of the Erdős–Rényi ensemble (Eq. (3), `manu.tex:182-184`)**:
 $H^S(\mathcal{G}_{n, p}) = c_n h(p)$. -/
 theorem ensembleShannonEntropy_binomialRandom (V : Type*) [Fintype V] (p : unitInterval) :
     ensembleShannonEntropy V (SimpleGraph.binomialRandom V p) =
@@ -355,7 +359,7 @@ private lemma one_sub_mul_lt_one_sub_pow {a : ℝ} (ha0 : 0 < a) (ha1 : a < 1) :
 
 /-- **Strict sub-additivity gap for the Erdős–Rényi Tsallis entropy ($q > 1$, $n \ge 3$)**:
 for $q > 1$, $|V| \ge 3$, and $0 < p < 1$, the true ensemble Tsallis entropy is strictly smaller
-than the additive product $c_n h_q(p)$ written in Eq. 4. -/
+than the additive product $c_n h_q(p)$ written in Eq. (4). -/
 theorem ensembleTsallisEntropy_binomialRandom_lt_additive (V : Type*) [Fintype V]
     (hV : 3 ≤ Fintype.card V) {q : ℝ} (hq : 1 < q) {p : unitInterval}
     (hp0 : 0 < (p : ℝ)) (hp1 : (p : ℝ) < 1) :
@@ -413,9 +417,11 @@ section ConditionalAndSandwich
 
 /-- Conditional Tsallis entropy $H^T(\mathcal{G} \mid \mathcal{X})$ of order $q$ for the spatial
 random connection model with sampling measure $\nu$ and connection function $g$
-(Eq. 8 `\label{8}`). -/
-noncomputable def rcmCondTsallisEntropy (V : Type*) [Fintype V] {X : Type*} [PseudoMetricSpace X]
-    [MeasurableSpace X] (ν : Measure X) (g : ℝ → unitInterval) (q : ℝ) : ℝ :=
+(Eq. (8), `manu.tex:217-220`). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def rcmCondTsallisEntropy (V : Type*) [Fintype V] {X : Type*}
+    [PseudoMetricSpace X] [MeasurableSpace X] (ν : Measure X) (g : ℝ → unitInterval)
+    (q : ℝ) : ℝ :=
   ∫ x : V → X, ensembleTsallisEntropy V q (rcmCondLaw V g x) ∂(uniformSampleMeasure V ν)
 
 /-- Definitional unfolding of `rcmCondTsallisEntropy`. -/
@@ -427,8 +433,9 @@ lemma rcmCondTsallisEntropy_def (V : Type*) [Fintype V] {X : Type*} [PseudoMetri
 
 /-- Conditional Shannon entropy $H^S(\mathcal{G} \mid \mathcal{X})$ of the spatial random
 connection model with sampling measure $\nu$ and connection function $g$. -/
-noncomputable def rcmCondShannonEntropy (V : Type*) [Fintype V] {X : Type*} [PseudoMetricSpace X]
-    [MeasurableSpace X] (ν : Measure X) (g : ℝ → unitInterval) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rcmCondShannonEntropy (V : Type*) [Fintype V] {X : Type*}
+    [PseudoMetricSpace X] [MeasurableSpace X] (ν : Measure X) (g : ℝ → unitInterval) : ℝ :=
   ∫ x : V → X, ensembleShannonEntropy V (rcmCondLaw V g x) ∂(uniformSampleMeasure V ν)
 
 /-- Definitional unfolding of `rcmCondShannonEntropy`. -/
@@ -479,7 +486,7 @@ theorem rcmCondTsallisEntropy_nonneg (V : Type*) [Fintype V] {X : Type*} [Pseudo
   rw [rcmCondTsallisEntropy_def]
   exact integral_nonneg fun x ↦ ensembleTsallisEntropy_nonneg V hq (rcmCondLaw V g x)
 
-/-- **Conditioning reduces Tsallis entropy (`\label{THE3}`, Eq. 9 left / Eq. 11 `\label{e110}`)**:
+/-- **Conditioning reduces Tsallis entropy (Theorem 3, Eq. (9) left / Eq. (12))**:
 for every $q > 0$, probability measure $\nu$, and measurable connection function $g$,
 $H^T(\mathcal{G} \mid \mathcal{X}) \le H^T(\mathcal{G})$. -/
 theorem rcmCondTsallisEntropy_le_ensembleTsallisEntropy (V : Type*) [Fintype V] {X : Type*}
@@ -501,8 +508,8 @@ theorem rcmCondTsallisEntropy_le_ensembleTsallisEntropy (V : Type*) [Fintype V] 
     exact (rcmLaw_real_singleton V ν hg G).symm
   rwa [hmarg] at hj
 
-/-- **Subadditivity upper bound on ensemble Tsallis entropy (`\label{THE3}`, Eq. 9 right /
-Eq. 10 `\label{e11}`)**: for every $q \ge 1$, probability measure $\nu$, and measurable $g$,
+/-- **Subadditivity upper bound on ensemble Tsallis entropy (Theorem 3, Eq. (9) right /
+Eq. (10))**: for every $q \ge 1$, probability measure $\nu$, and measurable $g$,
 $H^T(\mathcal{G}) \le c_n H_2^T(\bar{p}) \le c_n H_2^T(1/2)$. -/
 theorem ensembleTsallisEntropy_le_edgeCount_mul_binTsallisEntropy (V : Type*) [Fintype V]
     {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X] [OpensMeasurableSpace X]
@@ -597,7 +604,7 @@ theorem ensembleTsallisEntropy_le_edgeCount_mul_binTsallisEntropy (V : Type*) [F
   · refine mul_le_mul_of_nonneg_left ?_ (edgeCount_nonneg _)
     exact binTsallisEntropy_le_half (by linarith) (rcmAvgEdgeProb ν g).2.1 (rcmAvgEdgeProb ν g).2.2
 
-/-- **Two-sided Tsallis entropy sandwich (`\label{THE3}`, Eq. 9 `\label{9}`)**:
+/-- **Two-sided Tsallis entropy sandwich (Theorem 3, Eq. (9))**:
 for every $q \ge 1$, probability measure $\nu$, and measurable connection function $g$,
 $H^T(\mathcal{G} \mid \mathcal{X}) \le H^T(\mathcal{G}) \le c_n H_2^T(\bar{p})$. -/
 theorem rcmCondTsallisEntropy_le_and_le_edgeCount (V : Type*) [Fintype V] {X : Type*}

@@ -56,26 +56,26 @@ continuous-time primal-dual saddle-point dynamics in both tensor and componentwi
 ## Source correspondence
 
 * Source preprint: `arXiv:2501.11808` (`mainMultiplex.tex`).
-* Equations `(21)`–`(25)` and `Assumption 1`: global objective `primalObjective`, consensus-lifted
+* Equations `(21)`–`(24)` and `Assumption 1`: global objective `primalObjective`, consensus-lifted
   problem `liftedObjective` (`primal_min_iff_consensus_lifted_min`), and Lipschitz gradient
   regularity `HasLipschitzGrad`.
-* Equations `(26)`–`(30)` and `Lemma 1`: augmented tensor-Lagrangian
+* Equations `(25)`–`(29)` and `Lemma 1`: augmented tensor-Lagrangian
   `augmentedLagrangian`, saddle-point dual shift invariance (`lemma1_dual_shift`), primal
   optimality of consensus saddle points (`lemma1_primal_opt`), and KKT existence/uniqueness of
   the zero-mean dual multiplier (`lemma1_saddle_point_iff`, `lemma1_exists_saddle_point`,
   `lemma1_existsUnique_orthogonal_dual`).
-* Appendix C (`\label{AppenC}`, `\eqref{723}`–`\eqref{740}`): componentwise form of the
+* Appendix C (`mainMultiplex.tex:705-745`): componentwise form of the
   generalized consensus saddle-point dynamics (`isSaddlePointTrajectory_iff_componentwise`) and
   invariance of the dual average (`dualAverage_const`).
 
 ## Formalization Notes
 
-In Appendix C (`\label{AppenC}`, line `740` of `mainMultiplex.tex`), the explicit componentwise
+In Appendix C (`mainMultiplex.tex:740`), the explicit componentwise
 equation for $\dot{y}_{i\tilde{h}}(t)$ prints a plus sign in front of the gradient sum
-$\sum_{\tilde{k},j} \partial f_{j\tilde{k}} / \partial y_{i\tilde{h}}$, whereas Equation `(29)`
-(`mainMultiplex.tex:415`) correctly has a minus sign
+$\sum_{\tilde{k},j} \partial f_{j\tilde{k}} / \partial y_{i\tilde{h}}$, whereas Equation `(28)`
+(`mainMultiplex.tex:414-416`) correctly has a minus sign
 $-\partial \tilde{f}(Y) / \partial Y^{\beta\tilde{\nu}}$.
-`primalRhs` and `isSaddlePointTrajectory_iff_componentwise` follow Equation `(29)`.
+`primalRhs` and `isSaddlePointTrajectory_iff_componentwise` follow Equation `(28)`.
 -/
 
 public section
@@ -92,7 +92,8 @@ variable {L : Type*} {V : L → Type*}
 
 /-- Global scalar objective $f(x) = \sum_{\tilde{h}, i} f_{i\tilde{h}}(x)$ in the primal
 distributed optimization problem. -/
-@[expose] def primalObjective [Fintype L] [∀ h, Fintype (V h)]
+@[expose, nolint defsWithUnderscore]
+def primalObjective [Fintype L] [∀ h, Fintype (V h)]
     (f : NodeLayer V → ℝ → ℝ) (x : ℝ) : ℝ :=
   ∑ a : NodeLayer V, f a x
 
@@ -103,7 +104,8 @@ theorem primalObjective_def [Fintype L] [∀ h, Fintype (V h)]
 
 /-- Lifted separable objective $\tilde{f}(Y) = \sum_{\tilde{h}, i} f_{i\tilde{h}}(y_{i\tilde{h}})$
 over rank-2 state tensors $Y \in \mathbb{R}^{V}$. -/
-@[expose] def liftedObjective [Fintype L] [∀ h, Fintype (V h)]
+@[expose, nolint defsWithUnderscore]
+def liftedObjective [Fintype L] [∀ h, Fintype (V h)]
     (f : NodeLayer V → ℝ → ℝ) (Y : Tensor2 V) : ℝ :=
   ∑ a : NodeLayer V, f a (Y a)
 
@@ -114,7 +116,8 @@ theorem liftedObjective_def [Fintype L] [∀ h, Fintype (V h)]
 
 /-- Coordinatewise gradient $\nabla_Y \tilde{f}(Y)$ with $(i,\tilde{h})$-component
 $f'_{i\tilde{h}}(y_{i\tilde{h}})$. -/
-@[expose] noncomputable def liftedGrad (f : NodeLayer V → ℝ → ℝ) (Y : Tensor2 V) : Tensor2 V :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def liftedGrad (f : NodeLayer V → ℝ → ℝ) (Y : Tensor2 V) : Tensor2 V :=
   fun a ↦ deriv (f a) (Y a)
 
 /-- Evaluation of `liftedGrad`. -/
@@ -124,7 +127,8 @@ theorem liftedGrad_apply (f : NodeLayer V → ℝ → ℝ) (Y : Tensor2 V) (a : 
 
 /-- Assumption 1: every local cost function $f_{i\tilde{h}} : \mathbb{R} \to \mathbb{R}$ is
 differentiable, convex, and has `L_lip`-Lipschitz continuous derivative. -/
-@[expose] def HasLipschitzGrad (f : NodeLayer V → ℝ → ℝ) (L_lip : NNReal) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def HasLipschitzGrad (f : NodeLayer V → ℝ → ℝ) (L_lip : NNReal) : Prop :=
   (∀ a : NodeLayer V, Differentiable ℝ (f a)) ∧
   (∀ a : NodeLayer V, ConvexOn ℝ Set.univ (f a)) ∧
   (∀ a : NodeLayer V, LipschitzWith L_lip (deriv (f a)))
@@ -308,7 +312,8 @@ private theorem dot2_sub_left (X Y Z : Tensor2 V) :
 /-- Augmented tensor-Lagrangian
 $\mathcal{L}_m(Y, \Lambda) = \tilde{f}(Y) + \langle \Lambda, \mathcal{L} Y \rangle
 + \frac{1}{2} \langle Y, \mathcal{L} Y \rangle$. -/
-@[expose] noncomputable def augmentedLagrangian (net : MultilayerNetwork L V)
+@[expose, nolint defsWithUnderscore]
+noncomputable def augmentedLagrangian (net : MultilayerNetwork L V)
     (f : NodeLayer V → ℝ → ℝ) (Y Λ : Tensor2 V) : ℝ :=
   liftedObjective f Y + dot2 Λ (multilayerLaplacian net *ᵥ Y) +
     (1 / 2 : ℝ) * dot2 Y (multilayerLaplacian net *ᵥ Y)
@@ -322,7 +327,8 @@ theorem augmentedLagrangian_def (net : MultilayerNetwork L V) (f : NodeLayer V �
 
 /-- $(Y^\star, \Lambda^\star)$ is a minimax saddle tensor-point of `augmentedLagrangian net f`
 on $\mathbb{R}^{V} \times \mathbb{R}^{V}$. -/
-@[expose] def IsSaddlePoint (net : MultilayerNetwork L V) (f : NodeLayer V → ℝ → ℝ)
+@[expose, nolint defsWithUnderscore]
+def IsSaddlePoint (net : MultilayerNetwork L V) (f : NodeLayer V → ℝ → ℝ)
     (Ystar Λstar : Tensor2 V) : Prop :=
   IsSaddlePointOn Set.univ Set.univ (augmentedLagrangian net f) Ystar Λstar
 
@@ -648,7 +654,8 @@ variable {L : Type*} {V : L → Type*} [Fintype L] [DecidableEq L]
 variable [∀ h, Fintype (V h)] [∀ h, DecidableEq (V h)]
 
 /-- Primal vector field $-\nabla_Y \tilde{f}(Y) - \mathcal{L} Y - \mathcal{L} \Lambda$. -/
-@[expose] noncomputable def primalRhs (net : MultilayerNetwork L V)
+@[expose, nolint defsWithUnderscore]
+noncomputable def primalRhs (net : MultilayerNetwork L V)
     (f : NodeLayer V → ℝ → ℝ) (Y Λ : Tensor2 V) : Tensor2 V :=
   -liftedGrad f Y - multilayerLaplacian net *ᵥ Y - multilayerLaplacian net *ᵥ Λ
 
@@ -659,7 +666,8 @@ theorem primalRhs_def (net : MultilayerNetwork L V) (f : NodeLayer V → ℝ →
       -liftedGrad f Y - multilayerLaplacian net *ᵥ Y - multilayerLaplacian net *ᵥ Λ := rfl
 
 /-- Dual vector field $\mathcal{L} Y$. -/
-@[expose] def dualRhs (net : MultilayerNetwork L V) (Y : Tensor2 V) : Tensor2 V :=
+@[expose, nolint defsWithUnderscore]
+def dualRhs (net : MultilayerNetwork L V) (Y : Tensor2 V) : Tensor2 V :=
   multilayerLaplacian net *ᵥ Y
 
 /-- Definitional expansion of `dualRhs`. -/
@@ -669,7 +677,8 @@ theorem dualRhs_def (net : MultilayerNetwork L V) (Y : Tensor2 V) :
 /-- A pair of curves $(Y(t), \Lambda(t))$ solves the continuous-time multilayer saddle-point
 dynamics $\dot{Y} = -\nabla_Y \tilde{f}(Y) - \mathcal{L} Y - \mathcal{L} \Lambda$,
 $\dot{\Lambda} = \mathcal{L} Y$ at every $t \in \mathbb{R}$. -/
-@[expose] def IsSaddlePointTrajectory (net : MultilayerNetwork L V)
+@[expose, nolint defsWithUnderscore]
+def IsSaddlePointTrajectory (net : MultilayerNetwork L V)
     (f : NodeLayer V → ℝ → ℝ) (Y Λ : ℝ → Tensor2 V) : Prop :=
   ∀ t : ℝ, HasDerivAt Y (primalRhs net f (Y t) (Λ t)) t ∧ HasDerivAt Λ (dualRhs net (Y t)) t
 
@@ -692,7 +701,8 @@ theorem isSaddlePointTrajectory_iff_componentwise (net : MultilayerNetwork L V)
 
 /-- Average of the dual multiplier tensor $\text{average}(\Lambda) =
 \frac{1}{|V(\mathcal{M})|} \sum_{a} \Lambda_a$. -/
-@[expose] noncomputable def dualAverage (Λ : Tensor2 V) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def dualAverage (Λ : Tensor2 V) : ℝ :=
   (∑ a : NodeLayer V, Λ a) / (Fintype.card (NodeLayer V) : ℝ)
 
 /-- Conservation of $\langle U, \Lambda(t) \rangle$ along any saddle-point trajectory on a

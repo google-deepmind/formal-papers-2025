@@ -45,7 +45,7 @@ open Cslib.Algorithms.Lean.KCenter
 
 /-- A point `q ∈ W_t` is *relevant* for guess `γ` and time `t` if either `|AV_{γ,t}| ≤ k` or
 `q ≥ min_{v ∈ AV_{γ,t}} v` (equivalently `∃ v ∈ AV_{γ,t}, v ≤ q`). -/
-@[expose] def IsRelevant (k : ℕ) (st : GuessState) (n t q : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsRelevant (k : ℕ) (st : GuessState) (n t q : ℕ) : Prop :=
   q ∈ window n t ∧ (st.av.card ≤ k ∨ ∃ v ∈ st.av, v ≤ q)
 
 /-- Complete inductive invariant maintained by `runGuess d col cap n k δ γ t`. -/

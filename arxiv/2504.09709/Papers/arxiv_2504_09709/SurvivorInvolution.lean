@@ -73,6 +73,8 @@ structure NoZeroColMatrix (n : ℕ) (I K : Finset (Fin (n - 1))) where
   /-- Every column contains at least one positive entry. -/
   no_zero_col : ∀ c : Fin q, ∃ r, 0 < mat r c
 
+attribute [nolint defsWithUnderscore] NoZeroColMatrix.q NoZeroColMatrix.mat
+
 /-- Extensionality characterization of `NoZeroColMatrix` avoiding `HEq`. -/
 theorem NoZeroColMatrix.ext_iff_val {n : ℕ} {I K : Finset (Fin (n - 1))}
     {A B : NoZeroColMatrix n I K} :
@@ -112,6 +114,7 @@ theorem NoZeroColMatrix.pos_q_of_pos {n : ℕ} (hn : 0 < n) {I K : Finset (Fin (
   have : IsEmpty (Fin A.q) := (Nat.eq_zero_of_not_pos hq) ▸ Fin.isEmpty; simp at hsum; omega
 
 /-- Decidable equality on `NoZeroColMatrix n I K`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableEqNoZeroColMatrix {n : ℕ} {I K : Finset (Fin (n - 1))} :
     DecidableEq (NoZeroColMatrix n I K) := fun A B ↦
   if h : A.q = B.q then
@@ -123,6 +126,7 @@ instance instDecidableEqNoZeroColMatrix {n : ℕ} {I K : Finset (Fin (n - 1))} :
   else isFalse fun heq ↦ h (congrArg NoZeroColMatrix.q heq)
 
 /-- Finiteness of `NoZeroColMatrix n I K`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instFintypeNoZeroColMatrix {n : ℕ} {I K : Finset (Fin (n - 1))} :
     Fintype (NoZeroColMatrix n I K) := by
   let embed : NoZeroColMatrix n I K → Fin (n + 1) ×
@@ -138,6 +142,7 @@ noncomputable instance instFintypeNoZeroColMatrix {n : ℕ} {I K : Finset (Fin (
 
 /-- The sum `∑ A^\star` of entries in the rightmost column of `A : NoZeroColMatrix n I K`
 (`0` if `A.q = 0`). -/
+@[nolint defsWithUnderscore]
 def NoZeroColMatrix.lastColSum {n : ℕ} {I K : Finset (Fin (n - 1))}
     (A : NoZeroColMatrix n I K) : ℕ :=
   if h : 0 < A.q then ∑ r, A.mat r ⟨A.q - 1, Nat.sub_lt h Nat.zero_lt_one⟩ else 0
@@ -254,6 +259,7 @@ end
 
 /-- Canonical bijection between `\bigsqcup_{J \subseteq [n-1]} \mathbb{N}^{I, J}_K` and
 `\mathbb{N}^I_K` when `0 < n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def noZeroColEquiv {n : ℕ} (_hn : 0 < n) (I K : Finset (Fin (n - 1))) :
     ((J : Finset (Fin (n - 1))) × {M // M ∈ contingencyMatrices n I J K}) ≃
       NoZeroColMatrix n I K where
@@ -373,6 +379,7 @@ end
 
 /-- Column `c` of `A` is splittable if it is not the rightmost column and has at least two
 positive entries. -/
+@[nolint defsWithUnderscore]
 def IsSplittable {n : ℕ} {I K : Finset (Fin (n - 1))}
     (A : NoZeroColMatrix n I K) (c : Fin A.q) : Prop :=
   c.1 + 1 < A.q ∧ 2 ≤ (Finset.univ.filter fun r ↦ 0 < A.mat r c).card
@@ -385,6 +392,7 @@ theorem isSplittable_iff {n : ℕ} {I K : Finset (Fin (n - 1))}
   Iff.rfl
 
 /-- Decidability of `IsSplittable`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsSplittable {n : ℕ} {I K : Finset (Fin (n - 1))}
     (A : NoZeroColMatrix n I K) (c : Fin A.q) : Decidable (IsSplittable A c) :=
   decidable_of_iff _ isSplittable_iff.symm
@@ -392,6 +400,7 @@ instance instDecidableIsSplittable {n : ℕ} {I K : Finset (Fin (n - 1))}
 /-- Column `c` (paired with `c + 1`) of `A` is mergeable if `c + 1` is not the rightmost column,
 column `c` has a unique positive entry (at row `r₀`), and every positive entry of column `c + 1`
 lies strictly below `r₀`. -/
+@[nolint defsWithUnderscore]
 def IsMergeable {n : ℕ} {I K : Finset (Fin (n - 1))}
     (A : NoZeroColMatrix n I K) (c : Fin A.q) : Prop :=
   c.1 + 2 < A.q ∧ (Finset.univ.filter fun r ↦ 0 < A.mat r c).card = 1 ∧
@@ -408,6 +417,7 @@ theorem isMergeable_iff {n : ℕ} {I K : Finset (Fin (n - 1))}
   Iff.rfl
 
 /-- Decidability of `IsMergeable`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsMergeable {n : ℕ} {I K : Finset (Fin (n - 1))}
     (A : NoZeroColMatrix n I K) (c : Fin A.q) : Decidable (IsMergeable A c) :=
   if hc : c.1 + 2 < A.q then
@@ -423,6 +433,7 @@ instance instDecidableIsMergeable {n : ℕ} {I K : Finset (Fin (n - 1))}
 
 /-- A matrix `A : NoZeroColMatrix n I K` is a survivor matrix if it has no splittable column
 and no mergeable adjacent pair of columns. -/
+@[nolint defsWithUnderscore]
 def IsSurvivorMatrix {n : ℕ} {I K : Finset (Fin (n - 1))}
     (A : NoZeroColMatrix n I K) : Prop :=
   ∀ c : Fin A.q, ¬ IsSplittable A c ∧ ¬ IsMergeable A c
@@ -434,6 +445,7 @@ theorem isSurvivorMatrix_iff {n : ℕ} {I K : Finset (Fin (n - 1))}
   Iff.rfl
 
 /-- Decidability of `IsSurvivorMatrix`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableIsSurvivorMatrix {n : ℕ} {I K : Finset (Fin (n - 1))}
     (A : NoZeroColMatrix n I K) : Decidable (IsSurvivorMatrix A) :=
   decidable_of_iff (∀ c : Fin A.q, ¬ IsSplittable A c ∧ ¬ IsMergeable A c)
@@ -828,6 +840,7 @@ end
 
 /-- The sign-reversing split/merge involution on `NoZeroColMatrix n I K`: picks the leftmost
 splittable or mergeable column and splits or merges it, fixing survivor matrices. -/
+@[nolint defsWithUnderscore]
 noncomputable def survivorFlip {n : ℕ} {I K : Finset (Fin (n - 1))}
     (A : NoZeroColMatrix n I K) : NoZeroColMatrix n I K :=
   if h : (activeCols A).Nonempty then
@@ -1377,6 +1390,7 @@ end
 /-- Canonical bijection (`equation.colA` correspondence) between survivor matrices in
 `\mathbb{N}^I_K` and nonempty subsequences `U` of `\overline{K | I}` when `0 < n` and
 `I \subseteq K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def survivorEquiv {n : ℕ} (hn : 0 < n) {I K : Finset (Fin (n - 1))}
     (hIK : I ⊆ K) :
     {A : NoZeroColMatrix n I K // IsSurvivorMatrix A} ≃

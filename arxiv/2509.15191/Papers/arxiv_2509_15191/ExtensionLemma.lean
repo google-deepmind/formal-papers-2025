@@ -15,9 +15,8 @@ public import Papers.arxiv_2509_15191.ExtensionLemmaStep
 /-!
 # First Extension Lemma for $L_{\mathbb{T}}$-Embeddings
 
-This module finishes Section 4 Part 2 (`cantor_robinson.tex`, Lemma
-`\label{SectionQFirstExtensionLemma}`, lines 2546–3582) for Juvenal Murwanashyaka,
-*"A non-sequential arithmetical theory with pairing"* (`arXiv:2509.15191v1`):
+This module finishes Section 4 Part 2 (`cantor_robinson.tex`, Lemma 14, lines 2546–3582) for
+Juvenal Murwanashyaka, *"A non-sequential arithmetical theory with pairing"* (`arXiv:2509.15191v1`):
 
 1. `firstExtensionLemma`: iterates `advanceStage` from the stabilized base stage
    `W ∩ wSet (k + d) X` until all orbits in `wSet k (insert a X)` are covered, producing a
@@ -152,8 +151,8 @@ private theorem firstExtensionLemma_stage {k N : ℕ} {X : Set ↥TSet} (hX : X.
   obtain ⟨stF, hdomF⟩ := hrem_ind S.card st₀ (by convert Finset.card_filter_le S _)
   exact ⟨d, stF, hd_lt_N, hdomF⟩
 
-/-- First Extension Lemma (`cantor_robinson.tex`, Lemma `\label{SectionQFirstExtensionLemma}`,
-lines 2546–3582) under backward `bPair`-child reflection (automatically satisfied by every
+/-- First Extension Lemma (Lemma 14, `cantor_robinson.tex`, lines 2546–3582) under backward
+`bPair`-child reflection (automatically satisfied by every
 $L_{\mathbb{T}}$-isomorphism $\mathcal{W}_{k+N}(X) \cong \mathcal{W}_{k+N}(Y)$ with $F[X] = Y$).
 Given $k \in \mathbb{N}$, a finite set $X \subseteq \mathbb{T}$, $a \in \mathbb{T}$,
 $N \ge 2 |\mathcal{V}_k(X \cup \{a\})| + 1$, and a `Good` $L_{\mathbb{T}}$-embedding
@@ -331,8 +330,8 @@ theorem firstExtensionLemma_of_isLTIsoOn {k N : ℕ} {X Y : Set ↥TSet} (hX : X
 
 /-! ### Counterexample to the unguarded First Extension Lemma -/
 
-/-- Counterexample showing that the literal hypothesis of Lemma
-`\label{SectionQFirstExtensionLemma}` (`cantor_robinson.tex`, lines 2546–2556) — requiring only a
+/-- Counterexample showing that the literal hypothesis of Lemma 14
+(`cantor_robinson.tex`, lines 2546–2556) — requiring only a
 `Good` $L_{\mathbb{T}}$-embedding $F : \mathcal{W}_{k+N}(X) \to \mathbb{T}$ without surjectivity
 onto $\mathcal{W}_{k+N}(F[X])$ or backward `bPair`-child reflection — does not guarantee a `Good`
 $L_{\mathbb{T}}$-embedding $G : \mathcal{W}_k(X \cup \{a\}) \to \mathbb{T}$ agreeing with $F$ on

@@ -36,32 +36,29 @@ functional responses, and range-adjusted Linear Discriminant Analysis from Secti
 *A predator-prey model with age-structured role reversal* (`arXiv:2502.19748v2`), proved under
 standard Lean axioms:
 
-* **Section 4 (`\label{sec:conn2ODE}`, `\eqref{eq:y11}`–`\eqref{eq:Luis_y2}`)**: Age-integrated
-  balance laws `juvenile_balance_law` and `adult_balance_law`, sharp-indicator rates
-  `sharpDeathRate` and `sharpBirthRate` with subpopulation integrals, age-averaged rates
-  `ageAvgTransition` (`D = ū(τ_star) / y₁` at an equilibrium profile `ū`), `ageAvgAdultBirth`,
-  `ageAvgJuvenileDeath`, `ageAvgAdultDeath`, reduced ODE `reducedOdeField`, exact closure
-  `reducedOdeField_ageAvg_eq`, and specialization `reducedOdeField_eq_llwField`.
-* **Section 5 (`\label{sec:conn2DDE}`, `\eqref{eq:predDDE}`–`\eqref{eq:uttau*1}`)**: Exact
-  log-characteristic derivative `hasDerivAt_log_sharpCohort`, `juvenileBaseMortality`,
-  `trapezoidalCohortSurvival` bridged to `intervalIntegral.trapezoidalRule`, `g`-corrected
-  compiled DDE flux `compiledDdeMaturationFlux` and `ddeField`, initial-time discrepancy
-  `compiledDdeMaturationFlux_zero_lt_init`, initial-consistent repair
-  `repairedDdeMaturationFlux`, `t ≥ τ_star` agreement
+* **Section 4 (Eqs. (4.1)–(4.12c))**: Age-integrated balance laws `juvenile_balance_law` and
+  `adult_balance_law`, sharp-indicator rates `sharpDeathRate` and `sharpBirthRate` with
+  subpopulation integrals, age-averaged rates `ageAvgTransition` (`D = ū(τ_star) / y₁` at an
+  equilibrium profile `ū`), `ageAvgAdultBirth`, `ageAvgJuvenileDeath`, `ageAvgAdultDeath`,
+  reduced ODE `reducedOdeField`, exact closure `reducedOdeField_ageAvg_eq`, and specialization
+  `reducedOdeField_eq_llwField`.
+* **Section 5 (Eqs. (5.1)–(5.4e))**: Exact log-characteristic derivative
+  `hasDerivAt_log_sharpCohort`, `juvenileBaseMortality`, `trapezoidalCohortSurvival` bridged to
+  `intervalIntegral.trapezoidalRule`, `g`-corrected compiled DDE flux `compiledDdeMaturationFlux`
+  and `ddeField`, initial-time discrepancy `compiledDdeMaturationFlux_zero_lt_init`,
+  initial-consistent repair `repairedDdeMaturationFlux`, `t ≥ τ_star` agreement
   `compiledDdeMaturationFlux_eq_repaired_of_ge`, and equilibrium `τ_star`-dependence
   `compiledDdeMaturationFlux_const_eq`.
-* **Sections 6.1 and 7.1 (`\label{sec:numerics}`, `\eqref{eq:u_init}`,
-  `\eqref{eq:x_saturated}`–`\eqref{eq:birth_rate_saturated}`)**: Concrete rates `cutoffBaseBirth`,
+* **Sections 6.1 and 7.1 (Eq. (6.6), Eqs. (7.1)–(7.2))**: Concrete rates `cutoffBaseBirth`,
   `expBaseDeath`, and `twoStageInitAge` with bounded piecewise `C¹` proofs on `[0, τ_max]`,
   saturated responses `saturatedPreyRhs` and `saturatedBirthRate` (`mul_tanh_div_zero`,
   `abs_mul_tanh_div_le`, `hasDerivAt_mul_tanh_div_zero`, `saturatedBirthRate_le`), and
-  dominance/boundedness bounds `saturatedPreyRhs_le`, `saturatedPrey_upper_bound`, and
-  `deathRate_expBaseDeath_ge`.
-* **Section 7.2 and Appendix B (`\label{sec:AppB}`, `\eqref{eq:Xdecomp}`–`\eqref{eq:geneig}`)**:
-  Normalized Latin Hypercube matrix `lhsNormalizedMatrix` with `[0, 1]` bounds, affine range
-  decomposition `lhs_range_decomposition`, four-category discriminant rank bound
-  `rank_betweenClassScatter_four_categories`, and range-adjusted scatter, Fisher–Rayleigh
-  quotient, and generalized eigenvector equivariance.
+  dominance/boundedness bounds `saturatedPreyRhs_le`, `saturatedPrey_upper_bound_max`,
+  `saturatedPrey_upper_bound`, and `deathRate_expBaseDeath_ge`.
+* **Section 7.2 and Appendix B (Eq. (7.3), Appendix B)**: Normalized Latin Hypercube matrix
+  `lhsNormalizedMatrix` with `[0, 1]` bounds, affine range decomposition `lhs_range_decomposition`,
+  four-category discriminant rank bound `rank_betweenClassScatter_four_categories`, and
+  range-adjusted scatter, Fisher–Rayleigh quotient, and generalized eigenvector equivariance.
 -/
 
 public section
@@ -105,6 +102,7 @@ theorem adult_balance_law {τ_star τ_max : ℝ} {v v_t v_τ μ : ℝ → ℝ} (
   have h := age_interval_balance_law hτ hderiv hvt hvτ hpde; rw [hvanish] at h; linarith
 
 /-- Sharp-indicator predator mortality rate with exact juvenile cutoff `τ < τ_star`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sharpDeathRate (g μ_M ρ τ_star : ℝ) (μ_B : ℝ → ℝ) (x τ : ℝ) : ℝ :=
   (if τ < τ_star then g * x else 0) + μ_B τ + μ_M * Real.exp (-ρ * x)
 theorem sharpDeathRate_def (g μ_M ρ τ_star : ℝ) (μ_B : ℝ → ℝ) : sharpDeathRate g μ_M ρ τ_star μ_B =
@@ -114,6 +112,7 @@ theorem sharpDeathRate_def (g μ_M ρ τ_star : ℝ) (μ_B : ℝ → ℝ) : shar
       (if τ < τ_star then g * x else 0) + μ_B τ + μ_M * Real.exp (-ρ * x) := by rfl
 
 /-- Sharp-indicator predator birth rate with exact adult cutoff `τ_star ≤ τ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def sharpBirthRate (k ζ τ_star : ℝ) (B_tilde : ℝ → ℝ) (x τ : ℝ) : ℝ :=
   (if τ_star ≤ τ then k * x else 0) + B_tilde τ * (1 - Real.exp (-ζ * x))
 theorem sharpBirthRate_def (k ζ τ_star : ℝ) (B_tilde : ℝ → ℝ) : sharpBirthRate k ζ τ_star B_tilde =
@@ -183,6 +182,7 @@ theorem integral_sharpBirthRate (k ζ : ℝ) {τ_star : ℝ} (x : ℝ) {B_tilde 
 
 /-- Age-averaged maturation transition rate `D = ū(τ_star) / y₁`, evaluated at an equilibrium
 profile `ū` in `v2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ageAvgTransition (τ_star : ℝ) (u : ℝ → ℝ) : ℝ := u τ_star / juvenilePop τ_star u
 theorem ageAvgTransition_def (τ_star : ℝ) :
     ageAvgTransition τ_star = fun u ↦ u τ_star / juvenilePop τ_star u := by rfl
@@ -190,6 +190,7 @@ theorem ageAvgTransition_def (τ_star : ℝ) :
     ageAvgTransition τ_star u = u τ_star / juvenilePop τ_star u := by rfl
 
 /-- Age-averaged adult base birth rate `b₂ = (∫_[τ_star, ∞) B_tilde * u) / y₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ageAvgAdultBirth (τ_star : ℝ) (B_tilde u : ℝ → ℝ) : ℝ :=
   (∫ τ in Ici τ_star, B_tilde τ * u τ) / adultPop τ_star u
 theorem ageAvgAdultBirth_def (τ_star : ℝ) (B_tilde : ℝ → ℝ) : ageAvgAdultBirth τ_star B_tilde =
@@ -199,6 +200,7 @@ theorem ageAvgAdultBirth_def (τ_star : ℝ) (B_tilde : ℝ → ℝ) : ageAvgAdu
       (∫ τ in Ici τ_star, B_tilde τ * u τ) / adultPop τ_star u := by rfl
 
 /-- Age-averaged juvenile base mortality rate `m₁ = (∫_[0, τ_star) μ_B * u) / y₁`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ageAvgJuvenileDeath (τ_star : ℝ) (μ_B u : ℝ → ℝ) : ℝ :=
   (∫ τ in Ico 0 τ_star, μ_B τ * u τ) / juvenilePop τ_star u
 theorem ageAvgJuvenileDeath_def (τ_star : ℝ) (μ_B : ℝ → ℝ) : ageAvgJuvenileDeath τ_star μ_B =
@@ -208,6 +210,7 @@ theorem ageAvgJuvenileDeath_def (τ_star : ℝ) (μ_B : ℝ → ℝ) : ageAvgJuv
       (∫ τ in Ico 0 τ_star, μ_B τ * u τ) / juvenilePop τ_star u := by rfl
 
 /-- Age-averaged adult base mortality rate `m₂ = (∫_[τ_star, ∞) μ_B * u) / y₂`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ageAvgAdultDeath (τ_star : ℝ) (μ_B u : ℝ → ℝ) : ℝ :=
   (∫ τ in Ici τ_star, μ_B τ * u τ) / adultPop τ_star u
 theorem ageAvgAdultDeath_def (τ_star : ℝ) (μ_B : ℝ → ℝ) : ageAvgAdultDeath τ_star μ_B =
@@ -218,6 +221,7 @@ theorem ageAvgAdultDeath_def (τ_star : ℝ) (μ_B : ℝ → ℝ) : ageAvgAdultD
 
 /-- Vector field of the reduced stage-structured ODE for `(x, y₁, y₂)` with natural adult
 reproduction `b₂` and starvation mortality `μ_M * exp(-ρ x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedOdeField (r a s b k g ζ μ_M ρ D b₂ m₁ m₂ : ℝ) (z : Fin 3 → ℝ) :
     Fin 3 → ℝ :=
   ![z 0 * (r - a * z 0 + s * z 1 - b * z 2),
@@ -280,6 +284,7 @@ theorem hasDerivAt_log_sharpCohort {g μ_M ρ τ_star t₀ s : ℝ} {μ_B x : �
   simp only [sharpDeathRate_apply, hs, ↓reduceIte]; rw [mul_div_cancel_right₀ _ hu_pos.ne']; ring
 
 /-- Total base mortality `M_B = ∫ τ in 0..τ_star, μ_B τ` across juvenile ages. -/
+@[nolint defsWithUnderscore]
 noncomputable def juvenileBaseMortality (μ_B : ℝ → ℝ) (τ_star : ℝ) : ℝ := ∫ τ in 0..τ_star, μ_B τ
 theorem juvenileBaseMortality_def :
     juvenileBaseMortality = fun (μ_B : ℝ → ℝ) (τ_star : ℝ) ↦ ∫ τ in 0..τ_star, μ_B τ := by rfl
@@ -288,6 +293,7 @@ theorem juvenileBaseMortality_def :
 
 /-- Exponential cohort survival factor obtained by applying the single-panel trapezoidal rule over
 an age span of width `τ_star` with prey values `x_start` and `x_end`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trapezoidalCohortSurvival (rate μ_M ρ τ_star M_B x_start x_end : ℝ) : ℝ :=
   Real.exp (-(rate * τ_star / 2) * (x_start + x_end) - M_B -
     (μ_M * τ_star / 2) * (Real.exp (-ρ * x_start) + Real.exp (-ρ * x_end)))
@@ -314,6 +320,7 @@ theorem trapezoidalCohortSurvival_exponent_eq_trapezoidalRule
 
 /-- Compiled DDE maturation flux formula for `u(t, τ_star)` across `τ_star ≤ t` and `t < τ_star`,
 using juvenile predation rate `g` in the cohort survival exponent. -/
+@[nolint defsWithUnderscore]
 noncomputable def compiledDdeMaturationFlux (k g ζ μ_M ρ τ_star b₂ M_B : ℝ)
     (u₀ x y₂ : ℝ → ℝ) (t : ℝ) : ℝ :=
   if τ_star ≤ t then
@@ -340,6 +347,7 @@ theorem compiledDdeMaturationFlux_def (k g ζ μ_M ρ τ_star b₂ M_B : ℝ) (u
         trapezoidalCohortSurvival g μ_M ρ τ_star M_B (x (τ_star - t)) (x t) := by rfl
 
 /-- Vector field of the three-component DDE system for `(x, y₁, y₂)` driven by `flux`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ddeField (r a s b k g ζ μ_M ρ b₂ m₁ m₂ flux : ℝ) (z : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![z 0 * (r - a * z 0 + s * z 1 - b * z 2),
     k * z 0 * z 2 + (1 - Real.exp (-ζ * z 0)) * b₂ * z 2 - g * z 0 * z 1 - m₁ * z 1 -
@@ -395,6 +403,7 @@ theorem compiledDdeMaturationFlux_zero_lt_init
 
 /-- Repaired DDE maturation flux integrating along `s ↦ (s, τ_star - t + s)` over `[0, t]` with
 juvenile predation rate `g` for `t < τ_star`. -/
+@[nolint defsWithUnderscore]
 noncomputable def repairedDdeMaturationFlux (k g ζ μ_M ρ τ_star b₂ : ℝ)
     (μ_B u₀ x y₂ : ℝ → ℝ) (t : ℝ) : ℝ :=
   if τ_star ≤ t then
@@ -467,6 +476,7 @@ theorem compiledDdeMaturationFlux_const_eq (k g ζ μ_M ρ τ_star b₂ M_B x_eq
 
 /-- Age-cutoff base predator birth rate vanishing below `τ_star` and decaying exponentially to
 `b_p` above `τ_star`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cutoffBaseBirth (b_p b_ep τ_star τ : ℝ) : ℝ :=
   if τ < τ_star then 0 else b_p * (Real.exp (-b_ep * (τ - τ_star)) + 1)
 theorem cutoffBaseBirth_def (b_p b_ep τ_star : ℝ) : cutoffBaseBirth b_p b_ep τ_star =
@@ -476,6 +486,7 @@ theorem cutoffBaseBirth_def (b_p b_ep τ_star : ℝ) : cutoffBaseBirth b_p b_ep 
       if τ < τ_star then 0 else b_p * (Real.exp (-b_ep * (τ - τ_star)) + 1) := by rfl
 
 /-- Exponentially growing base predator mortality rate centered at lifespan `L`. -/
+@[nolint defsWithUnderscore]
 noncomputable def expBaseDeath (d_p d_ep L τ : ℝ) : ℝ := d_p * Real.exp (d_ep * (τ - L))
 theorem expBaseDeath_def (d_p d_ep L : ℝ) :
     expBaseDeath d_p d_ep L = fun τ ↦ d_p * Real.exp (d_ep * (τ - L)) := by rfl
@@ -484,6 +495,7 @@ theorem expBaseDeath_def (d_p d_ep L : ℝ) :
 
 /-- Two-stage step initial predator age distribution equal to `c₁` on `[0, τ_star)`, `c₂` on
 `[τ_star, L]`, and `0` elsewhere. -/
+@[nolint defsWithUnderscore]
 noncomputable def twoStageInitAge (c₁ c₂ τ_star L τ : ℝ) : ℝ :=
   if τ ∈ Ico 0 τ_star then c₁ else if τ ∈ Icc τ_star L then c₂ else 0
 theorem twoStageInitAge_def (c₁ c₂ τ_star L : ℝ) : twoStageInitAge c₁ c₂ τ_star L =
@@ -566,6 +578,7 @@ theorem isPiecewiseSmoothOn_twoStageInitAge (c₁ c₂ : ℝ) {τ_star L τ_max 
         ⟨le_trans (hP u hu).1 hτ_oo.1.le, lt_of_lt_of_le hτ_oo.2 (not_lt.mp hv_τ)⟩]
 
 /-- Saturated prey ODE right-hand side replacing `s * y₁` by `s * y₁_hat * tanh(y₁ / y₁_hat)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def saturatedPreyRhs (r a s b y₁_hat τ_star : ℝ) (x : ℝ) (u : ℝ → ℝ) : ℝ :=
   x * (r - a * x + s * y₁_hat * Real.tanh (juvenilePop τ_star u / y₁_hat) - b * adultPop τ_star u)
 theorem saturatedPreyRhs_def (r a s b y₁_hat τ_star : ℝ) : saturatedPreyRhs r a s b y₁_hat τ_star =
@@ -577,6 +590,7 @@ theorem saturatedPreyRhs_def (r a s b y₁_hat τ_star : ℝ) : saturatedPreyRhs
         b * adultPop τ_star u) := by rfl
 
 /-- Saturated predator birth rate replacing `k * x` by `k * x_hat * tanh(x / x_hat)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def saturatedBirthRate (k ζ x_hat ν τ_star : ℝ) (B_tilde : ℝ → ℝ) (x τ : ℝ) : ℝ :=
   k * x_hat * Real.tanh (x / x_hat) * smoothAdultIndicator ν τ_star τ +
     B_tilde τ * (1 - Real.exp (-ζ * x))
@@ -647,21 +661,22 @@ theorem saturatedPreyRhs_le {r a s b y₁_hat τ_star x : ℝ} {u : ℝ → ℝ}
     _ = x * (r + s * y₁_hat) - a * x ^ 2 := by ring
 
 /-- Comparison upper bound on `[0, T]` for solutions of `x' ≤ x * M_p - a * x ^ 2` with
-`0 < a`, `0 ≤ M_p`, and `x 0 ≤ M_p / a`. -/
-theorem saturatedPrey_upper_bound {a M_p T : ℝ} {x x' : ℝ → ℝ}
+`0 < a` and `0 ≤ M_p`, without assuming `x 0 ≤ M_p / a`. -/
+theorem saturatedPrey_upper_bound_max {a M_p T : ℝ} {x x' : ℝ → ℝ}
     (ha : 0 < a) (hM : 0 ≤ M_p) (hT : 0 ≤ T)
     (hderiv : ∀ t ∈ Icc 0 T, HasDerivWithinAt x (x' t) (Icc 0 T) t)
-    (hle : ∀ t ∈ Icc 0 T, x' t ≤ x t * M_p - a * x t ^ 2)
-    (hx₀ : x 0 ≤ M_p / a) : ∀ t ∈ Icc 0 T, x t ≤ M_p / a := by
+    (hle : ∀ t ∈ Icc 0 T, x' t ≤ x t * M_p - a * x t ^ 2) :
+    ∀ t ∈ Icc 0 T, x t ≤ max (x 0) (M_p / a) := by
   have hcont : ContinuousOn x (Icc 0 T) := fun t ht ↦ (hderiv t ht).continuousWithinAt
   obtain ⟨t_max, ht_max, hmax⟩ := isCompact_Icc.exists_isMaxOn ⟨0, le_rfl, hT⟩ hcont
   have hmax' : ∀ s ∈ Icc 0 T, x s ≤ x t_max := isMaxOn_iff.mp hmax
-  by_cases hbound : x t_max ≤ M_p / a
+  by_cases hbound : x t_max ≤ max (x 0) (M_p / a)
   · exact fun t ht ↦ (hmax' t ht).trans hbound
   · exfalso
-    have hgt : M_p / a < x t_max := not_le.mp hbound
+    have hgt_max : max (x 0) (M_p / a) < x t_max := not_le.mp hbound
+    have hgt : M_p / a < x t_max := (le_max_right _ _).trans_lt hgt_max
     have ht_pos : 0 < t_max := lt_of_le_of_ne ht_max.1 (fun ht0 ↦
-      not_lt_of_ge (ht0 ▸ hx₀) hgt)
+      not_lt_of_ge (ht0 ▸ le_max_left (x 0) (M_p / a)) hgt_max)
     have hderiv_left : HasDerivWithinAt x (x' t_max) (Ico 0 t_max) t_max :=
       (hderiv t_max ht_max).mono fun s hs ↦ ⟨hs.1, hs.2.le.trans ht_max.2⟩
     have ht_nmem : t_max ∉ Ico 0 t_max := fun h ↦ lt_irrefl t_max h.2
@@ -682,6 +697,15 @@ theorem saturatedPrey_upper_bound {a M_p T : ℝ} {x x' : ℝ → ℝ}
       calc x t_max * M_p - a * x t_max ^ 2 = x t_max * (M_p - a * x t_max) := by ring
         _ < 0 := mul_neg_of_pos_of_neg hx_pos hfac
     exact lt_irrefl 0 (hderiv_nn.trans_lt ((hle t_max ht_max).trans_lt hquad_neg))
+
+/-- Comparison upper bound on `[0, T]` for solutions of `x' ≤ x * M_p - a * x ^ 2` with
+`0 < a`, `0 ≤ M_p`, and `x 0 ≤ M_p / a`. -/
+theorem saturatedPrey_upper_bound {a M_p T : ℝ} {x x' : ℝ → ℝ}
+    (ha : 0 < a) (hM : 0 ≤ M_p) (hT : 0 ≤ T)
+    (hderiv : ∀ t ∈ Icc 0 T, HasDerivWithinAt x (x' t) (Icc 0 T) t)
+    (hle : ∀ t ∈ Icc 0 T, x' t ≤ x t * M_p - a * x t ^ 2)
+    (hx₀ : x 0 ≤ M_p / a) : ∀ t ∈ Icc 0 T, x t ≤ M_p / a := fun t ht ↦
+  (saturatedPrey_upper_bound_max ha hM hT hderiv hle t ht).trans_eq (max_eq_right hx₀)
 
 /-- Uniform lower bound `d_p * exp(-d_ep * L) ≤ deathRate` for `μ_B = expBaseDeath d_p d_ep L`
 at nonnegative predator age `0 ≤ τ`. -/
@@ -704,6 +728,7 @@ theorem deathRate_expBaseDeath_ge {g μ_M ρ ν τ_star d_p d_ep L x τ : ℝ}
 
 /-- Normalized `[0, 1]`-scaled Latin Hypercube sample matrix with entries
 `(X k j - x_min j) / (x_max j - x_min j)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lhsNormalizedMatrix {ι δ : Type*} (X : Matrix ι δ ℝ)
     (x_min x_max : δ → ℝ) : Matrix ι δ ℝ :=
   Matrix.of fun k j ↦ (X k j - x_min j) / (x_max j - x_min j)

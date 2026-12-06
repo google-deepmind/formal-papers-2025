@@ -493,8 +493,7 @@ theorem asymArrayMesh_reconstructZPart_eq (k η : ℝ) (Nx Ny : ℕ) (hNx : 1 �
         asymArrayMesh.ZPart k η Nx Ny ∧
       (SparseADMStorage.ofMesh asymArrayMesh k η Nx Ny).entryCount =
         memTotal Nx Ny asymArrayMesh.numEdges :=
-  ⟨reconstructZPart_eq asymArrayMesh k η Nx Ny fun _ _ a b hpq ↦
-      integrableOn_efieKernel_of_disjoint k η _ _ (asymArrayMesh_disjoint hpq a b),
+  ⟨reconstructZPart_eq asymArrayMesh k η Nx Ny,
     sparseADMStorage_entryCount_eq_memTotal asymArrayMesh Nx Ny hNx hNy _⟩
 
 end Papers.arxiv_2506_04710

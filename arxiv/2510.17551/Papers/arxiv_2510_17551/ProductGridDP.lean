@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Layered Menus and Certified Product-Grid Dynamic Programming
 
-Section 6 (Subsection 6.2, product-grid DP) of Benjamin Marsh, *The Algorithmic Geometry of
+Section 5 (Subsection 5.3, product-grid DP) of Benjamin Marsh, *The Algorithmic Geometry of
 Decompression Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Main declarations
@@ -40,14 +40,14 @@ Decompression Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`: Section 6.2 (`cor:product-grid-dp`).
+* `main.tex`: Section 5.3 (`cor:product-grid-dp`).
 
 ## Formalization notes
 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology
@@ -93,7 +93,7 @@ abbrev MenuPlan (mi : MenuInstance m) :=
   (j : Fin mi.mDepths) → Fin (mi.gCard j) × Fin (mi.mCard j)
 
 /-- Single-layer combined hold-plus-transit tissue update. -/
-noncomputable def MenuInstance.layerFlow (mi : MenuInstance m) (j : Fin mi.mDepths)
+@[expose] noncomputable def MenuInstance.layerFlow (mi : MenuInstance m) (j : Fin mi.mDepths)
     (act : Fin (mi.gCard j) × Fin (mi.mCard j)) (P : EuclideanSpace ℝ (Fin m.n)) :
     EuclideanSpace ℝ (Fin m.n) :=
   m.transitFlow (mi.z j.castSucc) (mi.z j.succ) (mi.transitGas j)
@@ -106,7 +106,7 @@ theorem MenuInstance.layerFlow_def (mi : MenuInstance m) (j : Fin mi.mDepths)
       (m.holdFlow (mi.z j.castSucc) (mi.gasMenu j act.1) (mi.dwellMenu j act.2) P) := rfl
 
 /-- Single-layer duration `τ_j + (z_j - z_{j+1}) / ż_max`. -/
-noncomputable def MenuInstance.layerDuration (mi : MenuInstance m) (j : Fin mi.mDepths)
+@[expose] noncomputable def MenuInstance.layerDuration (mi : MenuInstance m) (j : Fin mi.mDepths)
     (act : Fin (mi.gCard j) × Fin (mi.mCard j)) : ℝ :=
   mi.dwellMenu j act.2 + m.transitDuration (mi.z j.castSucc) (mi.z j.succ)
 
@@ -117,7 +117,7 @@ theorem MenuInstance.layerDuration_def (mi : MenuInstance m) (j : Fin mi.mDepths
       mi.dwellMenu j act.2 + m.transitDuration (mi.z j.castSucc) (mi.z j.succ) := rfl
 
 /-- Single-layer hold-plus-transit running risk increment. -/
-noncomputable def MenuInstance.layerRunningRisk (mi : MenuInstance m) (j : Fin mi.mDepths)
+@[expose] noncomputable def MenuInstance.layerRunningRisk (mi : MenuInstance m) (j : Fin mi.mDepths)
     (act : Fin (mi.gCard j) × Fin (mi.mCard j)) (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
   m.holdRunningRisk (mi.z j.castSucc) (mi.gasMenu j act.1) (mi.dwellMenu j act.2) P +
     m.transitRunningRisk (mi.z j.castSucc) (mi.z j.succ) (mi.transitGas j)
@@ -132,7 +132,7 @@ theorem MenuInstance.layerRunningRisk_def (mi : MenuInstance m) (j : Fin mi.mDep
           (m.holdFlow (mi.z j.castSucc) (mi.gasMenu j act.1) (mi.dwellMenu j act.2) P) := rfl
 
 /-- Total duration of a finite-menu plan `π`. -/
-noncomputable def MenuInstance.planDuration (mi : MenuInstance m) (π : MenuPlan mi) : ℝ :=
+@[expose] noncomputable def MenuInstance.planDuration (mi : MenuInstance m) (π : MenuPlan mi) : ℝ :=
   ∑ j : Fin mi.mDepths, mi.layerDuration j (π j)
 
 /-- Definitional equality for `MenuInstance.planDuration`. -/
@@ -140,7 +140,7 @@ theorem MenuInstance.planDuration_def (mi : MenuInstance m) (π : MenuPlan mi) :
     mi.planDuration π = ∑ j : Fin mi.mDepths, mi.layerDuration j (π j) := rfl
 
 /-- Exact tissue trajectory at depth index `k ≤ mi.mDepths` along finite-menu plan `π`. -/
-noncomputable def MenuInstance.planTissueSeq (mi : MenuInstance m) (π : MenuPlan mi) :
+@[expose] noncomputable def MenuInstance.planTissueSeq (mi : MenuInstance m) (π : MenuPlan mi) :
     ℕ → EuclideanSpace ℝ (Fin m.n) :=
   exactSeq (fun j P => mi.layerFlow j (π j) P) m.pInit
 
@@ -149,7 +149,8 @@ theorem MenuInstance.planTissueSeq_def (mi : MenuInstance m) (π : MenuPlan mi) 
     mi.planTissueSeq π = exactSeq (fun j P => mi.layerFlow j (π j) P) m.pInit := rfl
 
 /-- Exact total continuous risk `R(π)` along finite-menu plan `π`. -/
-noncomputable def MenuInstance.planExactRisk (mi : MenuInstance m) (π : MenuPlan mi) : ℝ :=
+@[expose] noncomputable def MenuInstance.planExactRisk (mi : MenuInstance m) (π : MenuPlan mi) :
+    ℝ :=
   exactPathRisk (fun j P => mi.layerFlow j (π j) P)
     (fun j P => mi.layerRunningRisk j (π j) P) m.psi m.pInit
 
@@ -159,7 +160,7 @@ theorem MenuInstance.planExactRisk_def (mi : MenuInstance m) (π : MenuPlan mi) 
       (fun j P => mi.layerRunningRisk j (π j) P) m.psi m.pInit := rfl
 
 /-- Scalarized objective `T(π) + λ R(π)` along finite-menu plan `π`. -/
-noncomputable def MenuInstance.planScalarCost (mi : MenuInstance m) (lam : ℝ)
+@[expose] noncomputable def MenuInstance.planScalarCost (mi : MenuInstance m) (lam : ℝ)
     (π : MenuPlan mi) : ℝ :=
   mi.planDuration π + lam * mi.planExactRisk π
 
@@ -344,8 +345,10 @@ noncomputable def productGridWork (pg : ProductGridInstance m) : ℕ :=
 theorem productGridWork_eq (pg : ProductGridInstance m) :
     productGridWork pg = (∑ j : Fin pg.mDepths, (pg.gCard j * pg.mCard j + 1)) *
       (pg.Nr * pg.K ^ m.n) := by
+  have hK : (∏ _i : Fin m.n, pg.K) = pg.K ^ m.n := by
+    simp only [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   simp only [productGridWork, Fintype.card_prod, Fintype.card_pi, Fintype.card_fin,
-    Finset.prod_const, Finset.card_univ, Finset.sum_mul]
+    hK, Finset.sum_mul]
   refine Finset.sum_congr rfl fun j _ => by ring
 
 /-- Discretized state trace `(cell_k, bin_k)` of plan `π`. -/

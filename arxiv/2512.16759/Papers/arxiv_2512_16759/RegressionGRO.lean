@@ -22,11 +22,12 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 /-!
 # Growth-Rate Optimal (GRO) E-Variables for Fixed-Design Linear Regression
 
-Formalizes Section 3.1 (`main.tex:385-410`) and Appendix B.1 (`main.tex:548-570`) of
-`arXiv:2512.16759`, deriving the growth-rate optimal (GRO) e-variable for fixed-design Gaussian
-linear regression `Y ~ N(X θ, σ ^ 2 I_n)` with known variance `σ ^ 2 > 0` and full-rank
-`X : Matrix (Fin n) (Fin (d + r)) ℝ` against point alternative `θstar` and composite null
-`Θ₀ = {(0, θ_b) ∈ ℝ^d × ℝ^r}`.
+Formalizes Appendix B.2 (`main.tex:340-368`) of `arXiv:2512.16759v2`, deriving the growth-rate
+optimal (GRO) e-variable for fixed-design Gaussian linear regression `Y ~ N(X θ, σ ^ 2 I_n)` with
+known variance `σ ^ 2 > 0` and full-rank `X : Matrix (Fin n) (Fin (d + r)) ℝ` against point
+alternative `θstar = (β₀*, β₁*)` and composite null `Θ₀ = {(0, β₁) ∈ ℝ^d × ℝ^r}`, together with
+the Schur-complement closed form (`main.tex:358`) and uniform GRO optimality over
+`Θ₁ = {(β₀*, β₁) | β₁ ∈ ℝ^r}` (`main.tex:367`).
 
 ## Main declarations
 
@@ -52,11 +53,24 @@ linear regression `Y ~ N(X θ, σ ^ 2 I_n)` with known variance `σ ^ 2 > 0` and
   `Papers.arxiv_2512_16759.isNullEVariable_regressionGROEVar`,
   `Papers.arxiv_2512_16759.isGROEVariable_reducedRegressionGROEVar`,
   `Papers.arxiv_2512_16759.isGROEVariable_regressionGROEVar`.
+- Schur-complement formula & uniform GRO: `Papers.arxiv_2512_16759.gramBlock₀₀`,
+  `Papers.arxiv_2512_16759.gramBlock₀₁`, `Papers.arxiv_2512_16759.gramBlock₁₁`,
+  `Papers.arxiv_2512_16759.gramSchur`,
+  `Papers.arxiv_2512_16759.regressionProjNull_eq_schur`,
+  `Papers.arxiv_2512_16759.reducedRegressionGROEVar_eq_schur`,
+  `Papers.arxiv_2512_16759.regressionGROEVar_eq_schur`,
+  `Papers.arxiv_2512_16759.reducedRegressionGROEVar_append_eq`,
+  `Papers.arxiv_2512_16759.regressionGROEVar_append_eq`,
+  `Papers.arxiv_2512_16759.isUniformGROEVariable_regressionGROEVar`,
+  `Papers.arxiv_2512_16759.isGROWEVariable_regressionGROEVar`.
 
-## Source correspondence & errata
+## Source correspondence
 
-From `main.tex` (`arXiv:2512.16759`), Section 3.1 (`385-410`)
-and Appendix B.1 (`548-570`). Errata: None.
+From `main.tex` (`arXiv:2512.16759v2`), Appendix B.2 (`main.tex:340-368`, Eq. (9)).
+
+## Formalization Notes
+
+None.
 -/
 
 public section
@@ -72,7 +86,8 @@ namespace Papers.arxiv_2512_16759
 section RegressionModel
 
 /-- Composite null hypothesis `Θ₀ = {(0, θ_b) ∈ ℝ^d × ℝ^r}` testing that the first `d` regression
-coefficients vanish while leaving the remaining `r` nuisance coefficients free (`main.tex:392`). -/
+coefficients vanish while leaving the remaining `r` nuisance coefficients free (`main.tex:341`). -/
+@[nolint defsWithUnderscore]
 def regressionNull (d r : ℕ) : Set (Fin (d + r) → ℝ) :=
   {θ : Fin (d + r) → ℝ | ∀ i : Fin d, θ (Fin.castAdd r i) = 0}
 
@@ -90,7 +105,8 @@ lemma zero_mem_regressionNull (d r : ℕ) : (0 : Fin (d + r) → ℝ) ∈ regres
 lemma regressionNull_nonempty (d r : ℕ) : (regressionNull d r).Nonempty :=
   ⟨0, zero_mem_regressionNull d r⟩
 
-/-- Original fixed-design linear regression law `Y ~ N(X θ, σ ^ 2 I_n)` (`main.tex:388, 553`). -/
+/-- Original fixed-design linear regression law `Y ~ N(X θ, σ ^ 2 I_n)` (`main.tex:341, 344`). -/
+@[nolint defsWithUnderscore]
 noncomputable def regressionMeasure {n d r : ℕ} (X : Matrix (Fin n) (Fin (d + r)) ℝ)
     (σ : ℝ) (θ : Fin (d + r) → ℝ) : Measure (EuclideanSpace ℝ (Fin n)) :=
   multivariateGaussian (WithLp.toLp 2 (X *ᵥ θ)) (σ ^ 2 • 1)
@@ -111,7 +127,8 @@ instance instIsProbabilityMeasureRegressionMeasure {n d r : ℕ}
     IsProbabilityMeasure (regressionMeasure X σ θ) := by
   unfold regressionMeasure; infer_instance
 
-/-- Reduced Gaussian location law `θhat ~ N(θ, σ ^ 2 (Xᵀ X)⁻¹)` (`main.tex:395, 558`). -/
+/-- Reduced Gaussian location law `θhat ~ N(θ, σ ^ 2 (Xᵀ X)⁻¹)` (`main.tex:349, 352`). -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedRegressionMeasure {n d r : ℕ} (X : Matrix (Fin n) (Fin (d + r)) ℝ)
     (σ : ℝ) (θ : Fin (d + r) → ℝ) : Measure (EuclideanSpace ℝ (Fin (d + r))) :=
   multivariateGaussian (WithLp.toLp 2 θ) (σ ^ 2 • (gramMatrix X)⁻¹)
@@ -135,7 +152,8 @@ instance instIsProbabilityMeasureReducedRegressionMeasure {n d r : ℕ}
   unfold reducedRegressionMeasure; infer_instance
 
 /-- Ordinary least-squares estimator `θhat(y) = (Xᵀ X)⁻¹ Xᵀ y` on Euclidean space
-(`main.tex:394, 556`). -/
+(`main.tex:348`). -/
+@[nolint defsWithUnderscore]
 noncomputable def regressionMLE {n d r : ℕ} (X : Matrix (Fin n) (Fin (d + r)) ℝ)
     (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin (d + r)) :=
   WithLp.toLp 2 (multipleOlsEstimate X y.ofLp)
@@ -188,7 +206,7 @@ private lemma posDef_reducedRegressionCov {n d r : ℕ}
   (posDef_gramMatrix_of_isUnit_det hX).inv.smul (sq_pos_of_pos hσ)
 
 /-- Under `Y ~ N(X θ, σ ^ 2 I_n)`, the MLE `θhat(Y)` has law `N(θ, σ ^ 2 (Xᵀ X)⁻¹)`
-(`main.tex:395, 558`). -/
+(`main.tex:349`). -/
 theorem map_regressionMLE_regressionMeasure {n d r : ℕ}
     {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
     {σ : ℝ} (hσ : 0 < σ) (θ : Fin (d + r) → ℝ) :
@@ -440,7 +458,7 @@ private lemma condExp_regressionMeasure_eq {n d r : ℕ}
 
 /-- For full-rank design matrix `X` and `σ > 0`, the OLS estimator `regressionMLE X` is a
 sufficient statistic for the linear regression family `{N(X θ, σ ^ 2 I_n)}_{θ ∈ ℝ^{d+r}}`
-(`main.tex:394, 556`). -/
+(`main.tex:348-349`). -/
 theorem isSufficientStatistic_regressionMLE {n d r : ℕ}
     {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
     {σ : ℝ} (hσ : 0 < σ) :
@@ -511,7 +529,7 @@ private lemma exists_measurable_comp_regressionMLE {n d r : ℕ}
       rw [regressionMLE_liftMLE hX]; exact hy
 
 /-- Pullback of any reduced null e-variable along `regressionMLE` is a null e-variable in the
-original regression experiment (`main.tex:399, 568`). -/
+original regression experiment (`main.tex:349-356`). -/
 theorem isNullEVariable_comp_regressionMLE {n d r : ℕ}
     {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
     {σ : ℝ} (hσ : 0 < σ) {H : EuclideanSpace ℝ (Fin (d + r)) → ℝ≥0∞}
@@ -528,7 +546,7 @@ theorem isNullEVariable_comp_regressionMLE {n d r : ℕ}
   exact hHθ.2
 
 /-- Conversely, if `H ∘ regressionMLE X` is a null e-variable in the original experiment, then
-`H` is a null e-variable in the reduced experiment (`main.tex:399, 568`). -/
+`H` is a null e-variable in the reduced experiment (`main.tex:349-356`). -/
 theorem isNullEVariable_of_comp_regressionMLE {n d r : ℕ}
     {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
     {σ : ℝ} (hσ : 0 < σ) {H : EuclideanSpace ℝ (Fin (d + r)) → ℝ≥0∞}
@@ -604,7 +622,7 @@ private lemma lintegral_erealPosPart_extendLogUtility_lt_top_of_withDensity
 
 /-- Every null e-variable `E` in the original regression experiment can be reduced to a null
 e-variable `H` in the reduced experiment with at least as large expected log-utility under the
-alternative `θstar` (`main.tex:399, 568`). -/
+alternative `θstar` (`main.tex:349-356`). -/
 theorem exists_reduced_eVariable_of_nullEVariable {n d r : ℕ}
     {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
     {σ : ℝ} (hσ : 0 < σ) (θstar : Fin (d + r) → ℝ)
@@ -696,7 +714,8 @@ section KLProjection
 
 /-- Explicit KL projection `θbar = (0, (X_bᵀ X_b)⁻¹ X_bᵀ (X θstar)) ∈ Θ₀` minimizing the
 Mahalanobis distance `(θstar - θ)ᵀ Xᵀ X (θstar - θ)` over `θ ∈ regressionNull d r`
-(`main.tex:404, 565-566`). -/
+(`main.tex:356-360`). -/
+@[nolint defsWithUnderscore]
 noncomputable def regressionProjNull {n d r : ℕ} (X : Matrix (Fin n) (Fin (d + r)) ℝ)
     (θstar : Fin (d + r) → ℝ) : Fin (d + r) → ℝ :=
   Fin.append (0 : Fin d → ℝ)
@@ -768,7 +787,7 @@ theorem regressionProjNull_orth {n d r : ℕ}
     zero_dotProduct]
 
 /-- `regressionProjNull X θstar` minimizes the quadratic form `(θstar - θ)ᵀ Xᵀ X (θstar - θ)`
-over `θ ∈ regressionNull d r` (`main.tex:566`). -/
+over `θ ∈ regressionNull d r` (`main.tex:356-360`). -/
 theorem regressionProjNull_isMinOn {n d r : ℕ}
     {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
     (θstar : Fin (d + r) → ℝ) :
@@ -792,7 +811,7 @@ theorem regressionProjNull_isMinOn {n d r : ℕ}
   rw [hpyth]
   exact le_add_of_nonneg_right (dotProduct_gramMatrix_mulVec_nonneg X (θbar - θ))
 
-/-- Closed-form KL divergence between two reduced regression laws (`main.tex:565-566`). -/
+/-- Closed-form KL divergence between two reduced regression laws (`main.tex:356-360`). -/
 theorem klDiv_reducedRegressionMeasure {n d r : ℕ}
     {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
     {σ : ℝ} (hσ : 0 < σ) (θ₁ θ₂ : Fin (d + r) → ℝ) :
@@ -808,7 +827,7 @@ theorem klDiv_reducedRegressionMeasure {n d r : ℕ}
   congr 1; ring
 
 /-- `regressionProjNull X θstar` achieves the reverse information projection (minimum KL
-divergence) onto `regressionNull d r` in the reduced experiment (`main.tex:565`). -/
+divergence) onto `regressionNull d r` in the reduced experiment (`main.tex:356-360`). -/
 theorem regressionProjNull_isMinOn_klDiv {n d r : ℕ}
     {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
     {σ : ℝ} (hσ : 0 < σ) (θstar : Fin (d + r) → ℝ) :
@@ -829,7 +848,8 @@ end KLProjection
 section GROOptimality
 
 /-- Reduced-experiment GRO candidate e-variable
-`H(θhat) = ρ(θhat; θ*, σ² (Xᵀ X)⁻¹) / ρ(θhat; θbar, σ² (Xᵀ X)⁻¹)` (`main.tex:403, 562`). -/
+`H(θhat) = ρ(θhat; θ*, σ² (Xᵀ X)⁻¹) / ρ(θhat; θbar, σ² (Xᵀ X)⁻¹)` (`main.tex:357-359`). -/
+@[nolint defsWithUnderscore]
 noncomputable def reducedRegressionGROEVar {n d r : ℕ}
     (X : Matrix (Fin n) (Fin (d + r)) ℝ) (σ : ℝ) (θstar : Fin (d + r) → ℝ)
     (z : EuclideanSpace ℝ (Fin (d + r))) : ℝ≥0∞ :=
@@ -853,7 +873,8 @@ lemma measurable_reducedRegressionGROEVar {n d r : ℕ}
     funext (reducedRegressionGROEVar_def X σ θstar)]
   exact (measurable_multivariateGaussianPDF _ _).div (measurable_multivariateGaussianPDF _ _)
 
-/-- Original-experiment GRO candidate e-variable `E(Y) = H(θhat(Y))` (`main.tex:406, 569`). -/
+/-- Original-experiment GRO candidate e-variable `E(Y) = H(θhat(Y))` (`main.tex:357-359`). -/
+@[nolint defsWithUnderscore]
 noncomputable def regressionGROEVar {n d r : ℕ}
     (X : Matrix (Fin n) (Fin (d + r)) ℝ) (σ : ℝ) (θstar : Fin (d + r) → ℝ)
     (y : EuclideanSpace ℝ (Fin n)) : ℝ≥0∞ :=
@@ -940,7 +961,7 @@ private lemma reducedRegressionGROEVar_mul_pdf {n d r : ℕ}
   ring
 
 /-- `reducedRegressionGROEVar X σ θstar` is a null e-variable in the reduced experiment
-(`main.tex:403, 562`). -/
+(`main.tex:357-359`). -/
 theorem isNullEVariable_reducedRegressionGROEVar {n d r : ℕ}
     {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
     {σ : ℝ} (hσ : 0 < σ) (θstar : Fin (d + r) → ℝ) :
@@ -965,7 +986,7 @@ theorem isNullEVariable_reducedRegressionGROEVar {n d r : ℕ}
     ← multivariateGaussian_eq_withDensity hS, measure_univ]
 
 /-- `regressionGROEVar X σ θstar` is a null e-variable in the original regression experiment
-(`main.tex:406, 569`). -/
+(`main.tex:357-359`). -/
 theorem isNullEVariable_regressionGROEVar {n d r : ℕ}
     {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
     {σ : ℝ} (hσ : 0 < σ) (θstar : Fin (d + r) → ℝ) :
@@ -978,7 +999,7 @@ theorem isNullEVariable_regressionGROEVar {n d r : ℕ}
     (isNullEVariable_reducedRegressionGROEVar hX hσ θstar)
 
 /-- `reducedRegressionGROEVar X σ θstar` is growth-rate optimal (GRO) for `regressionNull d r`
-against `θstar` in the reduced Gaussian experiment (`main.tex:402-404, 561-566`). -/
+against `θstar` in the reduced Gaussian experiment (`main.tex:356-359`). -/
 theorem isGROEVariable_reducedRegressionGROEVar {n d r : ℕ}
     {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
     {σ : ℝ} (hσ : 0 < σ) (θstar : Fin (d + r) → ℝ) :
@@ -1063,7 +1084,7 @@ theorem isGROEVariable_reducedRegressionGROEVar {n d r : ℕ}
 
 /-- `regressionGROEVar X σ θstar` is growth-rate optimal (GRO) for `regressionNull d r` against
 `θstar` in the original fixed-design Gaussian linear regression experiment
-(`main.tex:405-406, 568-570`). -/
+(`main.tex:356-359`). -/
 theorem isGROEVariable_regressionGROEVar {n d r : ℕ}
     {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
     {σ : ℝ} (hσ : 0 < σ) (θstar : Fin (d + r) → ℝ) :
@@ -1092,5 +1113,276 @@ theorem isGROEVariable_regressionGROEVar {n d r : ℕ}
   exact hE_le_H.trans (hGRO.trans_eq hmap_eq)
 
 end GROOptimality
+
+/-! ### 6. Schur-Complement Formula and Uniform GRO Optimality -/
+
+section SchurAndUniformGRO
+
+/-- Top-left `d × d` block `Σ₀₀` of the Gram matrix `Xᵀ X` (`main.tex:360-365`). -/
+@[nolint defsWithUnderscore]
+def gramBlock₀₀ {n d r : ℕ} (X : Matrix (Fin n) (Fin (d + r)) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
+  (gramMatrix X).submatrix (Fin.castAdd r) (Fin.castAdd r)
+
+/-- Top-right `d × r` block `Σ₀₁` of the Gram matrix `Xᵀ X` (`main.tex:360-365`). -/
+@[nolint defsWithUnderscore]
+def gramBlock₀₁ {n d r : ℕ} (X : Matrix (Fin n) (Fin (d + r)) ℝ) : Matrix (Fin d) (Fin r) ℝ :=
+  (gramMatrix X).submatrix (Fin.castAdd r) (Fin.natAdd d)
+
+/-- Bottom-right `r × r` block `Σ₁₁` of the Gram matrix `Xᵀ X` (`main.tex:360-365`). -/
+@[nolint defsWithUnderscore]
+def gramBlock₁₁ {n d r : ℕ} (X : Matrix (Fin n) (Fin (d + r)) ℝ) : Matrix (Fin r) (Fin r) ℝ :=
+  (gramMatrix X).submatrix (Fin.natAdd d) (Fin.natAdd d)
+
+/-- Schur complement `Ψ = Σ₀₀ - Σ₀₁ Σ₁₁⁻¹ Σ₀₁ᵀ` (`main.tex:360`). -/
+@[nolint defsWithUnderscore]
+noncomputable def gramSchur {n d r : ℕ} (X : Matrix (Fin n) (Fin (d + r)) ℝ) :
+    Matrix (Fin d) (Fin d) ℝ :=
+  gramBlock₀₀ X - gramBlock₀₁ X * (gramBlock₁₁ X)⁻¹ * (gramBlock₀₁ X)ᵀ
+
+lemma gramBlock₀₀_def {n d r : ℕ} (X : Matrix (Fin n) (Fin (d + r)) ℝ) :
+    gramBlock₀₀ X = (gramMatrix X).submatrix (Fin.castAdd r) (Fin.castAdd r) := by
+  unfold gramBlock₀₀; rfl
+
+lemma gramBlock₀₁_def {n d r : ℕ} (X : Matrix (Fin n) (Fin (d + r)) ℝ) :
+    gramBlock₀₁ X = (gramMatrix X).submatrix (Fin.castAdd r) (Fin.natAdd d) := by
+  unfold gramBlock₀₁; rfl
+
+lemma gramBlock₁₁_def {n d r : ℕ} (X : Matrix (Fin n) (Fin (d + r)) ℝ) :
+    gramBlock₁₁ X = (gramMatrix X).submatrix (Fin.natAdd d) (Fin.natAdd d) := by
+  unfold gramBlock₁₁; rfl
+
+lemma gramSchur_def {n d r : ℕ} (X : Matrix (Fin n) (Fin (d + r)) ℝ) :
+    gramSchur X = gramBlock₀₀ X - gramBlock₀₁ X * (gramBlock₁₁ X)⁻¹ * (gramBlock₀₁ X)ᵀ := by
+  unfold gramSchur; rfl
+
+private lemma gramBlock₁₁_eq_gramMatrix_submatrix {n d r : ℕ}
+    (X : Matrix (Fin n) (Fin (d + r)) ℝ) :
+    gramBlock₁₁ X = gramMatrix (X.submatrix id (Fin.natAdd d)) := by
+  ext i j
+  simp [gramBlock₁₁_def, gramMatrix_def, Matrix.mul_apply]
+
+private lemma gramBlock₀₁_transpose_eq_submatrix {n d r : ℕ}
+    (X : Matrix (Fin n) (Fin (d + r)) ℝ) :
+    (gramBlock₀₁ X)ᵀ = (gramMatrix X).submatrix (Fin.natAdd d) (Fin.castAdd r) := by
+  ext i j
+  have h := congrFun (congrFun (gramMatrix_transpose X) (Fin.castAdd r j)) (Fin.natAdd d i)
+  simpa [gramBlock₀₁_def] using h.symm
+
+private lemma gramBlock₀₁_transpose_mulVec_eq {n d r : ℕ}
+    (X : Matrix (Fin n) (Fin (d + r)) ℝ) (β₀ : Fin d → ℝ) :
+    (gramBlock₀₁ X)ᵀ *ᵥ β₀ =
+      (X.submatrix id (Fin.natAdd d))ᵀ *ᵥ (X.submatrix id (Fin.castAdd r) *ᵥ β₀) := by
+  ext j
+  change ∑ i : Fin d, (gramBlock₀₁ X) i j * β₀ i =
+    ∑ a : Fin n, X a (Fin.natAdd d j) * ∑ i : Fin d, X a (Fin.castAdd r i) * β₀ i
+  simp only [gramBlock₀₁_def, Matrix.submatrix_apply, gramMatrix_def, Matrix.mul_apply,
+    Matrix.transpose_apply]
+  simp_rw [Finset.sum_mul, Finset.mul_sum]
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun i _ ↦ ?_
+  ring
+
+/-- Explicit block-matrix formula for the KL projection
+`β' = (0, Σ₁₁⁻¹ Σ₀₁ᵀ β₀* + β₁*)` (`main.tex:360`). -/
+theorem regressionProjNull_eq_schur {n d r : ℕ}
+    {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
+    (β₀ : Fin d → ℝ) (β₁ : Fin r → ℝ) :
+    regressionProjNull X (Fin.append β₀ β₁) =
+      Fin.append (0 : Fin d → ℝ) ((gramBlock₁₁ X)⁻¹ *ᵥ ((gramBlock₀₁ X)ᵀ *ᵥ β₀) + β₁) := by
+  let X₀ := X.submatrix id (Fin.castAdd r)
+  let X₁ := X.submatrix id (Fin.natAdd d)
+  have hX₁ : IsUnit (gramMatrix X₁).det := isUnit_det_gramMatrix_submatrix_natAdd hX
+  have hmul : X *ᵥ Fin.append β₀ β₁ = X₀ *ᵥ β₀ + X₁ *ᵥ β₁ := by
+    ext i
+    simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_add, Fin.append_left, Fin.append_right,
+      Pi.add_apply, Matrix.submatrix_apply, id_eq, X₀, X₁]
+  rw [regressionProjNull_def]
+  congr 1
+  rw [hmul, multipleOlsEstimate_add, multipleOlsEstimate_mulVec hX₁ β₁, multipleOlsEstimate_def,
+    ← gramBlock₁₁_eq_gramMatrix_submatrix, ← gramBlock₀₁_transpose_mulVec_eq]
+
+private lemma gramMatrix_mulVec_sub_projNull {n d r : ℕ}
+    {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
+    (β₀ : Fin d → ℝ) (β₁ : Fin r → ℝ) :
+    gramMatrix X *ᵥ (Fin.append β₀ β₁ - regressionProjNull X (Fin.append β₀ β₁)) =
+      Fin.append (gramSchur X *ᵥ β₀) (0 : Fin r → ℝ) := by
+  have hX₁ : IsUnit (gramBlock₁₁ X).det := by
+    rw [gramBlock₁₁_eq_gramMatrix_submatrix]
+    exact isUnit_det_gramMatrix_submatrix_natAdd hX
+  let v₁ : Fin r → ℝ := (gramBlock₁₁ X)⁻¹ *ᵥ ((gramBlock₀₁ X)ᵀ *ᵥ β₀)
+  have hδ : Fin.append β₀ β₁ - regressionProjNull X (Fin.append β₀ β₁) =
+      Fin.append β₀ (-v₁) := by
+    rw [regressionProjNull_eq_schur hX]
+    refine funext (Fin.addCases (fun i ↦ ?_) (fun j ↦ ?_))
+    · simp
+    · simp only [Pi.sub_apply, Fin.append_right, Pi.add_apply, Pi.neg_apply, v₁]; ring
+  rw [hδ]
+  refine funext (Fin.addCases (fun i ↦ ?_) (fun j ↦ ?_))
+  · have h00 : (∑ k : Fin d, gramMatrix X (Fin.castAdd r i) (Fin.castAdd r k) * β₀ k) =
+        (gramBlock₀₀ X *ᵥ β₀) i := rfl
+    have h01 : (∑ k : Fin r, gramMatrix X (Fin.castAdd r i) (Fin.natAdd d k) * v₁ k) =
+        ((gramBlock₀₁ X * ((gramBlock₁₁ X)⁻¹ * (gramBlock₀₁ X)ᵀ)) *ᵥ β₀) i := by
+      dsimp only [v₁]
+      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+      rfl
+    change (∑ k : Fin (d + r), gramMatrix X (Fin.castAdd r i) k * Fin.append β₀ (-v₁) k) =
+      Fin.append (gramSchur X *ᵥ β₀) (0 : Fin r → ℝ) (Fin.castAdd r i)
+    rw [Fin.append_left, Fin.sum_univ_add]
+    simp only [Fin.append_left, Fin.append_right, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
+    rw [h00, h01, gramSchur_def, Matrix.sub_mulVec, Matrix.mul_assoc, Pi.sub_apply, sub_eq_add_neg]
+  · have h10 : (∑ k : Fin d, gramMatrix X (Fin.natAdd d j) (Fin.castAdd r k) * β₀ k) =
+        ((gramBlock₀₁ X)ᵀ *ᵥ β₀) j := by
+      simp only [Matrix.mulVec, dotProduct, gramBlock₀₁_transpose_eq_submatrix,
+        Matrix.submatrix_apply]
+    have h11 : (∑ k : Fin r, gramMatrix X (Fin.natAdd d j) (Fin.natAdd d k) * v₁ k) =
+        ((gramBlock₁₁ X * (gramBlock₁₁ X)⁻¹) *ᵥ ((gramBlock₀₁ X)ᵀ *ᵥ β₀)) j := by
+      dsimp only [v₁]
+      rw [← Matrix.mulVec_mulVec]
+      rfl
+    change (∑ k : Fin (d + r), gramMatrix X (Fin.natAdd d j) k * Fin.append β₀ (-v₁) k) =
+      Fin.append (gramSchur X *ᵥ β₀) (0 : Fin r → ℝ) (Fin.natAdd d j)
+    rw [Fin.append_right, Fin.sum_univ_add]
+    simp only [Fin.append_left, Fin.append_right, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
+    rw [h10, h11, Matrix.mul_nonsing_inv _ hX₁, Matrix.one_mulVec, add_neg_cancel, Pi.zero_apply]
+
+/-- Schur-complement closed-form formula for the reduced-experiment GRO e-variable (`main.tex:358`,
+Eq. (9)):
+`ρ(z; (β₀*, β₁*), σ² (Xᵀ X)⁻¹) / ρ(z; β', σ² (Xᵀ X)⁻¹) = exp(σ⁻² (z₀ᵀ Ψ β₀* - ½ β₀*ᵀ Ψ β₀*))`. -/
+theorem reducedRegressionGROEVar_eq_schur {n d r : ℕ}
+    {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
+    {σ : ℝ} (hσ : 0 < σ) (β₀ : Fin d → ℝ) (β₁ : Fin r → ℝ)
+    (z : EuclideanSpace ℝ (Fin (d + r))) :
+    reducedRegressionGROEVar X σ (Fin.append β₀ β₁) z =
+      ENNReal.ofReal (Real.exp ((σ ^ 2)⁻¹ *
+        ((fun i : Fin d ↦ z.ofLp (Fin.castAdd r i)) ⬝ᵥ (gramSchur X *ᵥ β₀) -
+          2⁻¹ * (β₀ ⬝ᵥ (gramSchur X *ᵥ β₀))))) := by
+  set θstar : Fin (d + r) → ℝ := Fin.append β₀ β₁
+  set θbar : Fin (d + r) → ℝ := regressionProjNull X θstar
+  set S : Matrix (Fin (d + r)) (Fin (d + r)) ℝ := σ ^ 2 • (gramMatrix X)⁻¹
+  have hdet : 0 < S.det := (posDef_reducedRegressionCov hX hσ).det_pos
+  have hC_pos : 0 < (2 * Real.pi) ^ (-(Fintype.card (Fin (d + r)) : ℝ) / 2) *
+      S.det ^ (-(1 : ℝ) / 2) := by positivity
+  have hp_bar : 0 < multivariateGaussianPDFReal (WithLp.toLp 2 θbar) S z :=
+    multivariateGaussianPDFReal_pos hdet _ _
+  rw [reducedRegressionGROEVar_def, multivariateGaussianPDF_def, multivariateGaussianPDF_def,
+    ← ENNReal.ofReal_div_of_pos hp_bar]
+  congr 1
+  simp only [multivariateGaussianPDFReal_def]
+  rw [mul_div_mul_left _ _ hC_pos.ne', ← Real.exp_sub]
+  congr 1
+  rw [inner_inv_reducedCov_sub hX hσ θstar z, inner_inv_reducedCov_sub hX hσ θbar z,
+    show -((σ ^ 2)⁻¹ * ((z.ofLp - θstar) ⬝ᵥ (gramMatrix X *ᵥ (z.ofLp - θstar)))) / 2 -
+        -((σ ^ 2)⁻¹ * ((z.ofLp - θbar) ⬝ᵥ (gramMatrix X *ᵥ (z.ofLp - θbar)))) / 2 =
+      -2⁻¹ * (σ ^ 2)⁻¹ *
+        ((z.ofLp - θstar) ⬝ᵥ (gramMatrix X *ᵥ (z.ofLp - θstar)) -
+          (z.ofLp - θbar) ⬝ᵥ (gramMatrix X *ᵥ (z.ofLp - θbar))) by ring,
+    gramQuad_sub_gramQuad_eq_affine X θstar θbar z.ofLp]
+  have horth_bar : (θstar - θbar) ⬝ᵥ (gramMatrix X *ᵥ θbar) = 0 := by
+    have h0 := regressionProjNull_orth hX θstar (zero_mem_regressionNull d r)
+    change (θstar - θbar) ⬝ᵥ (gramMatrix X *ᵥ (0 - θbar)) = 0 at h0
+    rw [zero_sub, Matrix.mulVec_neg, dotProduct_neg, neg_eq_zero] at h0
+    exact h0
+  have hdiff_star : θstar ⬝ᵥ (gramMatrix X *ᵥ θstar) - θbar ⬝ᵥ (gramMatrix X *ᵥ θbar) =
+      (θstar - θbar) ⬝ᵥ (gramMatrix X *ᵥ (θstar - θbar)) := by
+    have hsym : θbar ⬝ᵥ (gramMatrix X *ᵥ (θstar - θbar)) =
+        (θstar - θbar) ⬝ᵥ (gramMatrix X *ᵥ θbar) :=
+      dotProduct_gramMatrix_comm X θbar (θstar - θbar)
+    simp only [sub_dotProduct, Matrix.mulVec_sub, dotProduct_sub] at horth_bar hsym ⊢
+    linarith
+  have hquad_schur : (θstar - θbar) ⬝ᵥ (gramMatrix X *ᵥ (θstar - θbar)) =
+      β₀ ⬝ᵥ (gramSchur X *ᵥ β₀) := by
+    rw [show θstar - θbar = Fin.append β₀ β₁ - regressionProjNull X (Fin.append β₀ β₁) from rfl,
+      gramMatrix_mulVec_sub_projNull hX β₀ β₁, dotProduct, Fin.sum_univ_add]
+    have hzero_tail : ∑ x : Fin r, (θstar - θbar) (Fin.natAdd d x) *
+        Fin.append (gramSchur X *ᵥ β₀) (0 : Fin r → ℝ) (Fin.natAdd d x) = 0 := by
+      simp
+    rw [hzero_tail, add_zero]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    have hzero : θbar (Fin.castAdd r i) = 0 :=
+      mem_regressionNull_iff.mp (regressionProjNull_mem_null X θstar) i
+    rw [Fin.append_left, Pi.sub_apply, Fin.append_left]
+    change (β₀ i - θbar (Fin.castAdd r i)) * (gramSchur X *ᵥ β₀) i = _
+    rw [hzero, sub_zero]
+  have hz_schur : (θbar - θstar) ⬝ᵥ (gramMatrix X *ᵥ z.ofLp) =
+      -((fun i : Fin d ↦ z.ofLp (Fin.castAdd r i)) ⬝ᵥ (gramSchur X *ᵥ β₀)) := by
+    rw [show θbar - θstar = -(θstar - θbar) by abel, neg_dotProduct,
+      dotProduct_gramMatrix_comm X (θstar - θbar) z.ofLp,
+      show θstar - θbar = Fin.append β₀ β₁ - regressionProjNull X (Fin.append β₀ β₁) from rfl,
+      gramMatrix_mulVec_sub_projNull hX β₀ β₁]
+    simp [dotProduct, Fin.sum_univ_add]
+  rw [hdiff_star, hquad_schur, hz_schur]
+  ring
+
+/-- Schur-complement closed-form formula for the original-experiment GRO e-variable (`main.tex:358`,
+Eq. (9)):
+`E(Y) = exp(σ⁻² (θhat₀(Y)ᵀ Ψ β₀* - ½ β₀*ᵀ Ψ β₀*))`. -/
+theorem regressionGROEVar_eq_schur {n d r : ℕ}
+    {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
+    {σ : ℝ} (hσ : 0 < σ) (β₀ : Fin d → ℝ) (β₁ : Fin r → ℝ)
+    (y : EuclideanSpace ℝ (Fin n)) :
+    regressionGROEVar X σ (Fin.append β₀ β₁) y =
+      ENNReal.ofReal (Real.exp ((σ ^ 2)⁻¹ *
+        ((fun i : Fin d ↦ (regressionMLE X y).ofLp (Fin.castAdd r i)) ⬝ᵥ (gramSchur X *ᵥ β₀) -
+          2⁻¹ * (β₀ ⬝ᵥ (gramSchur X *ᵥ β₀))))) := by
+  rw [regressionGROEVar_def, reducedRegressionGROEVar_eq_schur hX hσ]
+
+/-- The reduced-experiment GRO e-variable does not depend on the alternative nuisance vector `β₁*`
+(`main.tex:366-367`). -/
+theorem reducedRegressionGROEVar_append_eq {n d r : ℕ}
+    {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
+    {σ : ℝ} (hσ : 0 < σ) (β₀ : Fin d → ℝ) (β₁ β₁' : Fin r → ℝ)
+    (z : EuclideanSpace ℝ (Fin (d + r))) :
+    reducedRegressionGROEVar X σ (Fin.append β₀ β₁) z =
+      reducedRegressionGROEVar X σ (Fin.append β₀ β₁') z := by
+  rw [reducedRegressionGROEVar_eq_schur hX hσ, reducedRegressionGROEVar_eq_schur hX hσ]
+
+/-- The original-experiment GRO e-variable does not depend on the alternative nuisance vector
+`β₁*` (`main.tex:366-367`). -/
+theorem regressionGROEVar_append_eq {n d r : ℕ}
+    {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
+    {σ : ℝ} (hσ : 0 < σ) (β₀ : Fin d → ℝ) (β₁ β₁' : Fin r → ℝ)
+    (y : EuclideanSpace ℝ (Fin n)) :
+    regressionGROEVar X σ (Fin.append β₀ β₁) y =
+      regressionGROEVar X σ (Fin.append β₀ β₁') y := by
+  rw [regressionGROEVar_def, regressionGROEVar_def,
+    reducedRegressionGROEVar_append_eq hX hσ β₀ β₁ β₁']
+
+/-- **Uniform GRO optimality** (`main.tex:366-367`): for every `β₁ : Fin r → ℝ`,
+`regressionGROEVar X σ (Fin.append β₀ β₁star)` is growth-rate optimal (GRO) for
+`regressionNull d r` against the point alternative `(β₀, β₁)`. -/
+theorem isUniformGROEVariable_regressionGROEVar {n d r : ℕ}
+    {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
+    {σ : ℝ} (hσ : 0 < σ) (β₀ : Fin d → ℝ) (β₁star : Fin r → ℝ) :
+    ∀ β₁ : Fin r → ℝ,
+      IsGROEVariable (regressionMeasure X σ) (regressionNull d r) (Fin.append β₀ β₁)
+        (regressionGROEVar X σ (Fin.append β₀ β₁star)) := by
+  intro β₁
+  have heq : regressionGROEVar X σ (Fin.append β₀ β₁star) =
+      regressionGROEVar X σ (Fin.append β₀ β₁) :=
+    funext fun y ↦ regressionGROEVar_append_eq hX hσ β₀ β₁star β₁ y
+  rw [heq]
+  exact isGROEVariable_regressionGROEVar hX hσ (Fin.append β₀ β₁)
+
+/-- Consequently, `regressionGROEVar X σ (Fin.append β₀ β₁star)` is also GROW for the composite
+alternative `Θ₁ = {(β₀, β₁) | β₁ ∈ ℝ^r}` (`main.tex:366-367`). -/
+theorem isGROWEVariable_regressionGROEVar {n d r : ℕ}
+    {X : Matrix (Fin n) (Fin (d + r)) ℝ} (hX : IsUnit (gramMatrix X).det)
+    {σ : ℝ} (hσ : 0 < σ) (β₀ : Fin d → ℝ) (β₁star : Fin r → ℝ) :
+    IsGROWEVariable (regressionMeasure X σ) (regressionNull d r)
+      {θ : Fin (d + r) → ℝ | ∀ i : Fin d, θ (Fin.castAdd r i) = β₀ i}
+      (regressionGROEVar X σ (Fin.append β₀ β₁star)) := by
+  rw [isGROWEVariable_iff]
+  refine ⟨isNullEVariable_regressionGROEVar hX hσ (Fin.append β₀ β₁star), fun E hE ↦ ?_⟩
+  refine le_iInf₂ fun θ hθ ↦ ?_
+  have hθ_eq : θ = Fin.append β₀ (fun j : Fin r ↦ θ (Fin.natAdd d j)) := by
+    refine funext (Fin.addCases (fun i ↦ ?_) (fun j ↦ ?_))
+    · simpa only [Fin.append_left] using hθ i
+    · simp only [Fin.append_right]
+  have hGRO := isUniformGROEVariable_regressionGROEVar hX hσ β₀ β₁star
+    (fun j : Fin r ↦ θ (Fin.natAdd d j))
+  rw [← hθ_eq] at hGRO
+  exact (iInf₂_le θ hθ).trans ((isGROEVariable_iff.mp hGRO).2 E hE)
+
+end SchurAndUniformGRO
 
 end Papers.arxiv_2512_16759

@@ -48,11 +48,11 @@ Time-dependent Interaction Strength*.
   `threeParticle_yangBaxter_nec_pointwise`, `gnCouplingParam_cauchy_of_yangBaxter`,
   `gnCouplingParam_affine_of_yangBaxter_continuous`, `gnCouplingParam_affine_of_yangBaxter_real`,
   `ThreeParticleRelLR`, `ThreeParticleRelLL`, `ThreeParticlePBC`, `threeParticle_rel_consistency`,
-  `threeParticleRelLL_of_threeParticleRelLR`, `gnSMatrixInv`, `transportOp3_1`, `transportOp3_2`,
-  `transportOp3_3`, `threeParticle_matrixDiffEq1`, `threeParticle_matrixDiffEq2`,
+  `threeParticleRelLL_of_threeParticleRelLR`, `gnSMatrixInv`, `transportOp3Z1`, `transportOp3Z2`,
+  `transportOp3Z3`, `threeParticle_matrixDiffEq1`, `threeParticle_matrixDiffEq2`,
   `threeParticle_matrixDiffEq3`, `threeParticle_matrixDiffEq2_literal_counterexample`,
   `transportOp3_comm_*`, `threeParticleRRL_yangBaxter`,
-  `threeParticleRRL_yangBaxter_nec_pointwise`, `transportOp3RRL_1/2/3`,
+  `threeParticleRRL_yangBaxter_nec_pointwise`, `transportOp3RRLZ1/2/3`,
   `gnCouplingParam_affine_of_yangBaxterRRL_continuous`, `transportOp3RRL_comm_*`.
 
 ## Formalization notes
@@ -438,7 +438,7 @@ lemma twoParticleJumpRel_def (g : ℝ → ℂ) (f₁₂ f₂₁ : ℝ → ℝ �
       ∀ z₁ zbar₂ : ℝ, f₂₁ z₁ zbar₂ = gnSMatrix g z₁ zbar₂ 0 1 (f₁₂ z₁ zbar₂) := Iff.rfl
 
 /-- Two-particle periodic boundary conditions (`eq:2ppbc`, L231-L232). -/
-def TwoParticlePBC (f₁₂ f₂₁ : ℝ → ℝ → QubitSpace 2) (L : ℝ) : Prop :=
+@[nolint defsWithUnderscore] def TwoParticlePBC (f₁₂ f₂₁ : ℝ → ℝ → QubitSpace 2) (L : ℝ) : Prop :=
   (∀ z₁ zbar₂ : ℝ, f₁₂ z₁ zbar₂ = f₂₁ (z₁ + L) zbar₂) ∧
     (∀ z₁ zbar₂ : ℝ, f₂₁ z₁ zbar₂ = f₁₂ z₁ (zbar₂ + L))
 
@@ -516,8 +516,7 @@ theorem twoParticleJumpEq_literal_counterexample :
     fun x₁ x₂ hx₁0 hx₁L hx₂0 hx₂L hne ↦ twoParticleKineticAction_ansatz_eq_zero f₁₂ f₂₁
       hx₁0 hx₁L hx₂0 hx₂L hne (fun _ ↦ hdiff12 _) fun _ ↦ by
         rw [show Function.uncurry f₂₁ = fun p ↦ Complex.I • Function.uncurry f₁₂ p from
-          funext fun ⟨a, b⟩ ↦ hf₂₁_eq a b]
-        exact (hdiff12 _).const_smul Complex.I
+          funext fun ⟨a, b⟩ ↦ hf₂₁_eq a b]; exact (hdiff12 _).const_smul Complex.I
   have hc2 : twoParticleJumpResidual 2 (g t) (f₁₂ (lightConeR x t) (lightConeL x t))
       (f₂₁ (lightConeR x t) (lightConeL x t)) = 0 :=
     (twoParticleJumpResidual_two_iff_gnSMatrix (g := g) (z₁ := lightConeR x t)
@@ -538,8 +537,7 @@ theorem twoParticleJumpEq_literal_counterexample :
       Complex.I * (Real.pi / 2) * (x : ℂ) = 0 by ring, Complex.exp_zero, one_smul]
   simp only [PiLp.sub_apply, twoParticleJumpResidual_def, hf₂₁_eq, hv, g, t, map_smul, map_add,
     hp, PiLp.smul_apply, PiLp.add_apply, smul_eq_mul, ket_apply, ↓reduceIte,
-    PiLp.zero_apply] at hdiff
-  norm_num [Complex.ext_iff] at hdiff
+    PiLp.zero_apply] at hdiff; norm_num [Complex.ext_iff] at hdiff
 
 end TwoParticle
 
@@ -547,7 +545,7 @@ section ThreeParticle
 
 /-- Three-particle $(1, 2)$ wavefunction ansatz $F^{RLL}(x_1, x_2, x_3, t)$ over all $6$ chambers
 (`eq:3pwf`, L257-L260). -/
-noncomputable def threeParticleAnsatz
+@[nolint defsWithUnderscore] noncomputable def threeParticleAnsatz
     (f₁₂₃ f₁₃₂ f₂₁₃ f₃₁₂ f₂₃₁ f₃₂₁ : ℝ → ℝ → ℝ → QubitSpace 3) (L x₁ x₂ x₃ t : ℝ) :
     QubitSpace 3 :=
   let z₁ := lightConeR x₁ t; let zbar₂ := lightConeL x₂ t; let zbar₃ := lightConeL x₃ t
@@ -615,7 +613,7 @@ theorem threeParticleAnsatz_chambers
     simp [threeParticleAnsatz_def, c1, c2, c3, p32, p21, n32, n21, n31]
 
 /-- Plus-branch time-dependent integrable coupling $g_+(t)$ (`eq:intstrength`, L275). -/
-noncomputable def integrableCouplingPlus (α β : ℂ) (t : ℝ) : ℂ :=
+@[nolint defsWithUnderscore] noncomputable def integrableCouplingPlus (α β : ℂ) (t : ℝ) : ℂ :=
   (2 / 3 : ℂ) * (-2 * (2 * α * (t : ℂ) + β) + Complex.sqrt (4 * (2 * α * (t : ℂ) + β) ^ 2 + 3))
 
 lemma integrableCouplingPlus_def (α β : ℂ) (t : ℝ) : integrableCouplingPlus α β t =
@@ -623,7 +621,7 @@ lemma integrableCouplingPlus_def (α β : ℂ) (t : ℝ) : integrableCouplingPlu
       Complex.sqrt (4 * (2 * α * (t : ℂ) + β) ^ 2 + 3)) := by rfl
 
 /-- Minus-branch time-dependent integrable coupling $g_-(t)$ (`eq:intstrength`, L275). -/
-noncomputable def integrableCouplingMinus (α β : ℂ) (t : ℝ) : ℂ :=
+@[nolint defsWithUnderscore] noncomputable def integrableCouplingMinus (α β : ℂ) (t : ℝ) : ℂ :=
   (2 / 3 : ℂ) * (-2 * (2 * α * (t : ℂ) + β) - Complex.sqrt (4 * (2 * α * (t : ℂ) + β) ^ 2 + 3))
 
 lemma integrableCouplingMinus_def (α β : ℂ) (t : ℝ) : integrableCouplingMinus α β t =
@@ -631,11 +629,11 @@ lemma integrableCouplingMinus_def (α β : ℂ) (t : ℝ) : integrableCouplingMi
       Complex.sqrt (4 * (2 * α * (t : ℂ) + β) ^ 2 + 3)) := by rfl
 
 /-- Real-valued plus-branch integrable coupling strength $g_+(t)$ (`eq:intstrength`, L275). -/
-noncomputable def integrableCouplingRealPlus (α β t : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def integrableCouplingRealPlus (α β t : ℝ) : ℝ :=
   (2 / 3 : ℝ) * (-2 * (2 * α * t + β) + Real.sqrt (4 * (2 * α * t + β) ^ 2 + 3))
 
 /-- Real-valued minus-branch integrable coupling strength $g_-(t)$ (`eq:intstrength`, L275). -/
-noncomputable def integrableCouplingRealMinus (α β t : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def integrableCouplingRealMinus (α β t : ℝ) : ℝ :=
   (2 / 3 : ℝ) * (-2 * (2 * α * t + β) - Real.sqrt (4 * (2 * α * t + β) ^ 2 + 3))
 
 lemma integrableCouplingRealPlus_def (α β t : ℝ) : integrableCouplingRealPlus α β t =
@@ -1028,28 +1026,28 @@ private lemma sameChiralitySMatrix_mul_inv_shift {N : ℕ} (α : ℂ) (L z₁ z�
   exact ⟨sameChiralitySMatrix_mul_swap i j ha1' ha2', sameChiralitySMatrix_mul_swap i j ha2' ha1'⟩
 
 /-- First three-particle transport operator $Z_1$ in the $(1, 2)$ sector (`L301`). -/
-noncomputable def transportOp3_1 (g : ℝ → ℂ) (z₁ zbar₂ zbar₃ : ℝ) : Module.End ℂ (QubitSpace 3) :=
+noncomputable def transportOp3Z1 (g : ℝ → ℂ) (z₁ zbar₂ zbar₃ : ℝ) : Module.End ℂ (QubitSpace 3) :=
   gnSMatrix g z₁ zbar₃ 0 2 * gnSMatrix g z₁ zbar₂ 0 1
 
 /-- Second three-particle transport operator $Z_2$ in the $(1, 2)$ sector (`L308`). -/
-noncomputable def transportOp3_2 (g : ℝ → ℂ) (α : ℂ) (L z₁ zbar₂ zbar₃ : ℝ) :
+noncomputable def transportOp3Z2 (g : ℝ → ℂ) (α : ℂ) (L z₁ zbar₂ zbar₃ : ℝ) :
     Module.End ℂ (QubitSpace 3) :=
   gnSMatrixInv g zbar₂ (z₁ + L) 1 0 * sameChiralitySMatrix α zbar₂ zbar₃ 1 2
 
 /-- Third three-particle transport operator $Z_3$ in the $(1, 2)$ sector (`L308`). -/
-noncomputable def transportOp3_3 (g : ℝ → ℂ) (α : ℂ) (L z₁ zbar₂ zbar₃ : ℝ) :
+noncomputable def transportOp3Z3 (g : ℝ → ℂ) (α : ℂ) (L z₁ zbar₂ zbar₃ : ℝ) :
     Module.End ℂ (QubitSpace 3) :=
   sameChiralitySMatrix α zbar₃ (zbar₂ + L) 2 1 * gnSMatrixInv g zbar₃ (z₁ + L) 2 0
 
-lemma transportOp3_1_def (g : ℝ → ℂ) (z₁ zbar₂ zbar₃ : ℝ) :
-    transportOp3_1 g z₁ zbar₂ zbar₃ = gnSMatrix g z₁ zbar₃ 0 2 * gnSMatrix g z₁ zbar₂ 0 1 := by rfl
+lemma transportOp3Z1_def (g : ℝ → ℂ) (z₁ zbar₂ zbar₃ : ℝ) :
+    transportOp3Z1 g z₁ zbar₂ zbar₃ = gnSMatrix g z₁ zbar₃ 0 2 * gnSMatrix g z₁ zbar₂ 0 1 := by rfl
 
-lemma transportOp3_2_def (g : ℝ → ℂ) (α : ℂ) (L z₁ zbar₂ zbar₃ : ℝ) :
-    transportOp3_2 g α L z₁ zbar₂ zbar₃ =
+lemma transportOp3Z2_def (g : ℝ → ℂ) (α : ℂ) (L z₁ zbar₂ zbar₃ : ℝ) :
+    transportOp3Z2 g α L z₁ zbar₂ zbar₃ =
       gnSMatrixInv g zbar₂ (z₁ + L) 1 0 * sameChiralitySMatrix α zbar₂ zbar₃ 1 2 := by rfl
 
-lemma transportOp3_3_def (g : ℝ → ℂ) (α : ℂ) (L z₁ zbar₂ zbar₃ : ℝ) :
-    transportOp3_3 g α L z₁ zbar₂ zbar₃ =
+lemma transportOp3Z3_def (g : ℝ → ℂ) (α : ℂ) (L z₁ zbar₂ zbar₃ : ℝ) :
+    transportOp3Z3 g α L z₁ zbar₂ zbar₃ =
       sameChiralitySMatrix α zbar₃ (zbar₂ + L) 2 1 * gnSMatrixInv g zbar₃ (z₁ + L) 2 0 := by rfl
 
 /-- First three-particle matrix difference equation (`eq:3pme1`, L298). -/
@@ -1057,8 +1055,8 @@ theorem threeParticle_matrixDiffEq1 {g : ℝ → ℂ}
     {f₁₂₃ f₁₃₂ f₂₁₃ f₃₁₂ f₂₃₁ f₃₂₁ : ℝ → ℝ → ℝ → QubitSpace 3} {L : ℝ}
     (hLR : ThreeParticleRelLR g f₁₂₃ f₁₃₂ f₂₁₃ f₃₁₂ f₂₃₁ f₃₂₁)
     (hpbc : ThreeParticlePBC f₁₂₃ f₁₃₂ f₂₁₃ f₃₁₂ f₂₃₁ f₃₂₁ L) (z₁ zbar₂ zbar₃ : ℝ) :
-    f₁₂₃ (z₁ - L) zbar₂ zbar₃ = transportOp3_1 g z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃) := by
-  rw [hpbc.1 (z₁ - L) zbar₂ zbar₃, sub_add_cancel, hLR.2.1, hLR.1, transportOp3_1_def]; rfl
+    f₁₂₃ (z₁ - L) zbar₂ zbar₃ = transportOp3Z1 g z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃) := by
+  rw [hpbc.1 (z₁ - L) zbar₂ zbar₃, sub_add_cancel, hLR.2.1, hLR.1, transportOp3Z1_def]; rfl
 
 /-- Second three-particle matrix difference equation (repaired `eq:3pme2`, L305). -/
 theorem threeParticle_matrixDiffEq2 {g : ℝ → ℂ} {α : ℂ}
@@ -1069,7 +1067,7 @@ theorem threeParticle_matrixDiffEq2 {g : ℝ → ℂ} {α : ℂ}
     (hω : gnPhaseFactor g (zbar₂ - (z₁ + L)) ≠ 0)
     (h1 : Complex.I * gnCouplingParam g (zbar₂ - (z₁ + L)) + 1 ≠ 0)
     (h2 : 1 - Complex.I * gnCouplingParam g (zbar₂ - (z₁ + L)) ≠ 0) :
-    f₁₂₃ z₁ (zbar₂ - L) zbar₃ = transportOp3_2 g α L z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃) := by
+    f₁₂₃ z₁ (zbar₂ - L) zbar₃ = transportOp3Z2 g α L z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃) := by
   have heq : gnSMatrix g (z₁ + L) zbar₂ (0 : Fin 3) 1 (f₁₂₃ z₁ (zbar₂ - L) zbar₃) =
       sameChiralitySMatrix α zbar₂ zbar₃ 1 2 (f₁₂₃ z₁ zbar₂ zbar₃) := by
     rw [gnSMatrix_shift_left, ← hLR.1, hpbc.2.1 z₁ (zbar₂ - L) zbar₃, sub_add_cancel, hLL.1]
@@ -1077,10 +1075,10 @@ theorem threeParticle_matrixDiffEq2 {g : ℝ → ℂ} {α : ℂ}
   calc f₁₂₃ z₁ (zbar₂ - L) zbar₃
       = ((gnSMatrixInv g zbar₂ (z₁ + L) 1 0 * gnSMatrix g (z₁ + L) zbar₂ 0 1 :
           Module.End ℂ (QubitSpace 3)) (f₁₂₃ z₁ (zbar₂ - L) zbar₃)) := by rw [hinv]; rfl
-    _ = transportOp3_2 g α L z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃) := by
+    _ = transportOp3Z2 g α L z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃) := by
           change gnSMatrixInv g zbar₂ (z₁ + L) 1 0
             (gnSMatrix g (z₁ + L) zbar₂ (0 : Fin 3) 1 (f₁₂₃ z₁ (zbar₂ - L) zbar₃)) = _
-          rw [heq, transportOp3_2_def]; rfl
+          rw [heq, transportOp3Z2_def]; rfl
 
 /-- Third three-particle matrix difference equation (repaired `eq:3pme2`, L305). -/
 theorem threeParticle_matrixDiffEq3 {g : ℝ → ℂ} {α : ℂ}
@@ -1093,7 +1091,7 @@ theorem threeParticle_matrixDiffEq3 {g : ℝ → ℂ} {α : ℂ}
     (h2 : 1 - Complex.I * gnCouplingParam g (zbar₃ - (z₁ + L)) ≠ 0)
     (ha1 : Complex.I * α * ((zbar₃ - L) - zbar₂ : ℂ) + 1 ≠ 0)
     (ha2 : Complex.I * α * (zbar₂ - (zbar₃ - L) : ℂ) + 1 ≠ 0) :
-    f₁₂₃ z₁ zbar₂ (zbar₃ - L) = transportOp3_3 g α L z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃) := by
+    f₁₂₃ z₁ zbar₂ (zbar₃ - L) = transportOp3Z3 g α L z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃) := by
   have hrel : gnSMatrix g (z₁ + L) zbar₃ (0 : Fin 3) 2
       (sameChiralitySMatrix α zbar₂ (zbar₃ - L) 1 2 (f₁₂₃ z₁ zbar₂ (zbar₃ - L))) =
       f₁₂₃ z₁ zbar₂ zbar₃ := by
@@ -1109,11 +1107,11 @@ theorem threeParticle_matrixDiffEq3 {g : ℝ → ℂ} {α : ℂ}
               Module.End ℂ (QubitSpace 3))
             (sameChiralitySMatrix α zbar₂ (zbar₃ - L) 1 2 (f₁₂₃ z₁ zbar₂ (zbar₃ - L))))) := by
           rw [hinvS]; rfl
-    _ = transportOp3_3 g α L z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃) := by
+    _ = transportOp3Z3 g α L z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃) := by
           change sameChiralitySMatrix α zbar₃ (zbar₂ + L) 2 1 (gnSMatrixInv g zbar₃ (z₁ + L) 2 0
             (gnSMatrix g (z₁ + L) zbar₃ (0 : Fin 3) 2
               (sameChiralitySMatrix α zbar₂ (zbar₃ - L) 1 2 (f₁₂₃ z₁ zbar₂ (zbar₃ - L))))) = _
-          rw [hrel, transportOp3_3_def]; rfl
+          rw [hrel, transportOp3Z3_def]; rfl
 
 private lemma transport_comm12_alg {M : Type*} [Monoid M] {A Ainv B C A' A'inv : M}
     (hyb : A * B * C = C * B * A) (hAinv : Ainv * A = 1) (hA' : A' * A'inv = 1) :
@@ -1163,11 +1161,11 @@ theorem transportOp3_comm_12 {g : ℝ → ℂ} {α β : ℂ} (L z₁ zbar₂ zba
     (hωL : gnPhaseFactor g (zbar₂ - (z₁ + L)) ≠ 0)
     (h1L : Complex.I * gnCouplingParam g (zbar₂ - (z₁ + L)) + 1 ≠ 0)
     (h2L : 1 - Complex.I * gnCouplingParam g (zbar₂ - (z₁ + L)) ≠ 0) :
-    transportOp3_1 g z₁ (zbar₂ - L) zbar₃ * transportOp3_2 g α L z₁ zbar₂ zbar₃ =
-      transportOp3_2 g α L (z₁ - L) zbar₂ zbar₃ * transportOp3_1 g z₁ zbar₂ zbar₃ := by
+    transportOp3Z1 g z₁ (zbar₂ - L) zbar₃ * transportOp3Z2 g α L z₁ zbar₂ zbar₃ =
+      transportOp3Z2 g α L (z₁ - L) zbar₂ zbar₃ * transportOp3Z1 g z₁ zbar₂ zbar₃ := by
   have hA' := (gnSMatrix_mul_gnSMatrixInv (0 : Fin 3) 1 hωL h1L h2L).1
   rw [gnSMatrix_shift_left] at hA'
-  simpa only [transportOp3_1_def, transportOp3_2_def, sub_add_cancel] using
+  simpa only [transportOp3Z1_def, transportOp3Z2_def, sub_add_cancel] using
     transport_comm12_alg (threeParticle_yangBaxter hf₁₂ hf₁₃)
       (gnSMatrix_mul_gnSMatrixInv (0 : Fin 3) 1 hω h1 h2).2 hA'
 
@@ -1183,14 +1181,14 @@ theorem transportOp3_comm_13 {g : ℝ → ℂ} {α β : ℂ} (L z₁ zbar₂ zba
     (h2L : 1 - Complex.I * gnCouplingParam g (zbar₃ - (z₁ + L)) ≠ 0)
     (ha1 : Complex.I * α * ((zbar₃ - L) - zbar₂ : ℂ) + 1 ≠ 0)
     (ha2 : Complex.I * α * (zbar₂ - (zbar₃ - L) : ℂ) + 1 ≠ 0) :
-    transportOp3_1 g z₁ zbar₂ (zbar₃ - L) * transportOp3_3 g α L z₁ zbar₂ zbar₃ =
-      transportOp3_3 g α L (z₁ - L) zbar₂ zbar₃ * transportOp3_1 g z₁ zbar₂ zbar₃ := by
+    transportOp3Z1 g z₁ zbar₂ (zbar₃ - L) * transportOp3Z3 g α L z₁ zbar₂ zbar₃ =
+      transportOp3Z3 g α L (z₁ - L) zbar₂ zbar₃ * transportOp3Z1 g z₁ zbar₂ zbar₃ := by
   have hB' := (gnSMatrix_mul_gnSMatrixInv (0 : Fin 3) 2 hωL h1L h2L).1
   have hC' := sameChiralitySMatrix_mul_inv_shift α L zbar₂ zbar₃ (1 : Fin 3) 2 ha1 ha2
   rw [gnSMatrix_shift_left] at hB'
   have hf₁₃L' : gnCouplingParam g (zbar₃ - L - z₁) = α * ((zbar₃ - L : ℝ) - z₁ : ℂ) + β := by
     push_cast at hf₁₃L ⊢; exact hf₁₃L
-  simpa only [transportOp3_1_def, transportOp3_3_def, sub_add_cancel] using
+  simpa only [transportOp3Z1_def, transportOp3Z3_def, sub_add_cancel] using
     transport_comm13_alg (threeParticle_yangBaxter hf₁₂ hf₁₃L')
       (gnSMatrix_mul_gnSMatrixInv (0 : Fin 3) 2 hω h1 h2).2 hB' hC'.2 hC'.1
 
@@ -1208,20 +1206,18 @@ theorem transportOp3_comm_23 {g : ℝ → ℂ} {α β : ℂ} (L z₁ zbar₂ zba
     (ha2 : Complex.I * α * (zbar₂ - zbar₃ : ℂ) + 1 ≠ 0)
     (ha1L : Complex.I * α * ((zbar₃ - L) - zbar₂ : ℂ) + 1 ≠ 0)
     (ha2L : Complex.I * α * (zbar₂ - (zbar₃ - L) : ℂ) + 1 ≠ 0) :
-    transportOp3_2 g α L z₁ zbar₂ (zbar₃ - L) * transportOp3_3 g α L z₁ zbar₂ zbar₃ =
-      transportOp3_3 g α L z₁ (zbar₂ - L) zbar₃ * transportOp3_2 g α L z₁ zbar₂ zbar₃ := by
+    transportOp3Z2 g α L z₁ zbar₂ (zbar₃ - L) * transportOp3Z3 g α L z₁ zbar₂ zbar₃ =
+      transportOp3Z3 g α L z₁ (zbar₂ - L) zbar₃ * transportOp3Z2 g α L z₁ zbar₂ zbar₃ := by
   have hA := gnSMatrix_mul_gnSMatrixInv (0 : Fin 3) 1 hω₂ h1₂ h2₂
   have hB := gnSMatrix_mul_gnSMatrixInv (0 : Fin 3) 2 hω₃ h1₃ h2₃
   have hCinv : sameChiralitySMatrix α zbar₃ zbar₂ (2 : Fin 3) 1 *
       sameChiralitySMatrix α zbar₂ zbar₃ 1 2 = 1 := by
     rw [sameChiralitySMatrix_comm_indices]
     exact sameChiralitySMatrix_mul_swap (1 : Fin 3) 2 ha2 ha1
-  have hf₁₂L' : gnCouplingParam g (zbar₂ - (z₁ + L)) = α * (zbar₂ - (z₁ + L : ℝ) : ℂ) + β := by
-    push_cast at hf₁₂L ⊢; exact hf₁₂L
-  have hf₁₃L' : gnCouplingParam g (zbar₃ - (z₁ + L)) = α * (zbar₃ - (z₁ + L : ℝ) : ℂ) + β := by
-    push_cast at hf₁₃L ⊢; exact hf₁₃L
-  simpa only [transportOp3_2_def, transportOp3_3_def, sub_add_cancel] using
-    transport_comm23_alg (threeParticle_yangBaxter hf₁₂L' hf₁₃L') hA.2 hA.1 hB.2 hB.1 hCinv
+  simpa only [transportOp3Z2_def, transportOp3Z3_def, sub_add_cancel] using
+    transport_comm23_alg (threeParticle_yangBaxter
+        (by push_cast at hf₁₂L ⊢; exact hf₁₂L) (by push_cast at hf₁₃L ⊢; exact hf₁₃L))
+      hA.2 hA.1 hB.2 hB.1 hCinv
       (sameChiralitySMatrix_mul_inv_shift α L zbar₂ zbar₃ (1 : Fin 3) 2 ha1L ha2L).1
 
 /-- **Literal `eq:3pme2` counterexample (L305)**: for `L = 1`, `g = -2`, `α = 0`, and
@@ -1243,13 +1239,13 @@ theorem threeParticle_matrixDiffEq2_literal_counterexample :
       ThreeParticleRelLL α f₁₂₃ f₁₃₂ f₂₃₁ f₃₂₁ ∧
       ThreeParticlePBC f₁₂₃ f₁₃₂ f₂₁₃ f₃₁₂ f₂₃₁ f₃₂₁ L ∧
       (∀ z₁ zbar₂ zbar₃, f₁₂₃ (z₁ - L) zbar₂ zbar₃ =
-        transportOp3_1 g z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃)) ∧
+        transportOp3Z1 g z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃)) ∧
       (∀ z₁ zbar₂ zbar₃, f₁₂₃ z₁ (zbar₂ - L) zbar₃ =
-        transportOp3_2 g α L z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃)) ∧
+        transportOp3Z2 g α L z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃)) ∧
       (∀ z₁ zbar₂ zbar₃, f₁₂₃ z₁ zbar₂ (zbar₃ - L) =
-        transportOp3_3 g α L z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃)) ∧
-      f₁₂₃ 0 (0 - L) 0 ≠ transportOp3_1 g 0 0 0 (f₁₂₃ 0 0 0) ∧
-      f₁₂₃ 0 0 (0 - L) ≠ transportOp3_1 g 0 0 0 (f₁₂₃ 0 0 0) := by
+        transportOp3Z3 g α L z₁ zbar₂ zbar₃ (f₁₂₃ z₁ zbar₂ zbar₃)) ∧
+      f₁₂₃ 0 (0 - L) 0 ≠ transportOp3Z1 g 0 0 0 (f₁₂₃ 0 0 0) ∧
+      f₁₂₃ 0 0 (0 - L) ≠ transportOp3Z1 g 0 0 0 (f₁₂₃ 0 0 0) := by
   intro g α L v0 f₁₂₃ f₁₃₂ f₂₁₃ f₂₃₁ f₃₁₂ f₃₂₁
   have hω : ∀ x : ℝ, gnPhaseFactor g x ≠ 0 := fun x ↦ by
     rw [show g = fun _ ↦ -2 from rfl, gnPhaseFactor_neg_two]; exact Complex.I_ne_zero
@@ -1299,12 +1295,11 @@ theorem threeParticle_matrixDiffEq2_literal_counterexample :
     · simp only [f₃₂₁, f₃₁₂, f₁₃₂, f₂₁₃, hp3, map_smul, hS'f, hSf, smul_smul]
     · simp only [f₁₃₂, f₃₂₁, f₃₁₂, hp1, hS'f, map_smul, hSf, smul_smul, Complex.I_mul_I]
       ring_nf; simp
-  have hZ1 : transportOp3_1 g 0 0 0 (f₁₂₃ 0 0 0) = (-1 : ℂ) • f₁₂₃ 0 0 0 := by
-    rw [transportOp3_1_def, Module.End.mul_eq_comp, LinearMap.comp_apply, hSf, map_smul, hSf,
+  have hZ1 : transportOp3Z1 g 0 0 0 (f₁₂₃ 0 0 0) = (-1 : ℂ) • f₁₂₃ 0 0 0 := by
+    rw [transportOp3Z1_def, Module.End.mul_eq_comp, LinearMap.comp_apply, hSf, map_smul, hSf,
       smul_smul, Complex.I_mul_I]
-  have hneq : (-Complex.I) • f₁₂₃ 0 0 0 ≠ transportOp3_1 g 0 0 0 (f₁₂₃ 0 0 0) := fun h ↦ by
-    rw [hZ1] at h
-    have heq := congrArg (fun ψ : QubitSpace 3 ↦ ψ.ofLp (fun _ ↦ false)) h
+  have hneq : (-Complex.I) • f₁₂₃ 0 0 0 ≠ transportOp3Z1 g 0 0 0 (f₁₂₃ 0 0 0) := fun h ↦ by
+    rw [hZ1] at h; have heq := congrArg (fun ψ : QubitSpace 3 ↦ ψ.ofLp (fun _ ↦ false)) h
     have hpt : (f₁₂₃ 0 0 0).ofLp (fun _ ↦ false) = 1 := by simp [f₁₂₃, v0, ket_apply]
     simp only [PiLp.smul_apply, smul_eq_mul, hpt, mul_one] at heq; norm_num [Complex.ext_iff] at heq
   refine ⟨hLR, hLL, hpbc, threeParticle_matrixDiffEq1 hLR hpbc,
@@ -1384,30 +1379,30 @@ theorem gnCouplingParam_affine_of_yangBaxterRRL_continuous {g : ℝ → ℂ} {h 
   simp only [sub_zero, sub_neg_eq_add, zero_add] at h1 h2; linear_combination h2 - h1
 
 /-- First three-particle transport operator $Z_1^{RRL}$ in the $(2, 1)$ sector (`L315`). -/
-noncomputable def transportOp3RRL_1 (g : ℝ → ℂ) (α : ℂ) (z₁ z₂ zbar₃ : ℝ) :
+noncomputable def transportOp3RRLZ1 (g : ℝ → ℂ) (α : ℂ) (z₁ z₂ zbar₃ : ℝ) :
     Module.End ℂ (QubitSpace 3) :=
   gnSMatrix g z₁ zbar₃ 0 2 * sameChiralitySMatrix α z₁ z₂ 0 1
 
 /-- Second three-particle transport operator $Z_2^{RRL}$ in the $(2, 1)$ sector (`L315`). -/
-noncomputable def transportOp3RRL_2 (g : ℝ → ℂ) (α : ℂ) (L z₁ z₂ zbar₃ : ℝ) :
+noncomputable def transportOp3RRLZ2 (g : ℝ → ℂ) (α : ℂ) (L z₁ z₂ zbar₃ : ℝ) :
     Module.End ℂ (QubitSpace 3) :=
   sameChiralitySMatrix α z₂ (z₁ + L) 1 0 * gnSMatrix g z₂ zbar₃ 1 2
 
 /-- Third three-particle transport operator $Z_3^{RRL}$ in the $(2, 1)$ sector (`L315`). -/
-noncomputable def transportOp3RRL_3 (g : ℝ → ℂ) (L z₁ z₂ zbar₃ : ℝ) :
+@[nolint defsWithUnderscore] noncomputable def transportOp3RRLZ3 (g : ℝ → ℂ) (L z₁ z₂ zbar₃ : ℝ) :
     Module.End ℂ (QubitSpace 3) :=
   gnSMatrixInv g zbar₃ (z₂ + L) 2 1 * gnSMatrixInv g zbar₃ (z₁ + L) 2 0
 
-lemma transportOp3RRL_1_def (g : ℝ → ℂ) (α : ℂ) (z₁ z₂ zbar₃ : ℝ) :
-    transportOp3RRL_1 g α z₁ z₂ zbar₃ =
+lemma transportOp3RRLZ1_def (g : ℝ → ℂ) (α : ℂ) (z₁ z₂ zbar₃ : ℝ) :
+    transportOp3RRLZ1 g α z₁ z₂ zbar₃ =
       gnSMatrix g z₁ zbar₃ 0 2 * sameChiralitySMatrix α z₁ z₂ 0 1 := by rfl
 
-lemma transportOp3RRL_2_def (g : ℝ → ℂ) (α : ℂ) (L z₁ z₂ zbar₃ : ℝ) :
-    transportOp3RRL_2 g α L z₁ z₂ zbar₃ =
+lemma transportOp3RRLZ2_def (g : ℝ → ℂ) (α : ℂ) (L z₁ z₂ zbar₃ : ℝ) :
+    transportOp3RRLZ2 g α L z₁ z₂ zbar₃ =
       sameChiralitySMatrix α z₂ (z₁ + L) 1 0 * gnSMatrix g z₂ zbar₃ 1 2 := by rfl
 
-lemma transportOp3RRL_3_def (g : ℝ → ℂ) (L z₁ z₂ zbar₃ : ℝ) :
-    transportOp3RRL_3 g L z₁ z₂ zbar₃ =
+lemma transportOp3RRLZ3_def (g : ℝ → ℂ) (L z₁ z₂ zbar₃ : ℝ) :
+    transportOp3RRLZ3 g L z₁ z₂ zbar₃ =
       gnSMatrixInv g zbar₃ (z₂ + L) 2 1 * gnSMatrixInv g zbar₃ (z₁ + L) 2 0 := by rfl
 
 /-- First transport compatibility relation in the $(2, 1)$ sector (`arXiv:2510.14764v1`, L315). -/
@@ -1417,13 +1412,13 @@ theorem transportOp3RRL_comm_12 {g : ℝ → ℂ} {α β : ℂ} (L z₁ z₂ zba
     (ha1 : Complex.I * α * (z₂ - z₁ : ℂ) + 1 ≠ 0) (ha2 : Complex.I * α * (z₁ - z₂ : ℂ) + 1 ≠ 0)
     (ha1L : Complex.I * α * ((z₂ - L) - z₁ : ℂ) + 1 ≠ 0)
     (ha2L : Complex.I * α * (z₁ - (z₂ - L) : ℂ) + 1 ≠ 0) :
-    transportOp3RRL_1 g α z₁ (z₂ - L) zbar₃ * transportOp3RRL_2 g α L z₁ z₂ zbar₃ =
-      transportOp3RRL_2 g α L (z₁ - L) z₂ zbar₃ * transportOp3RRL_1 g α z₁ z₂ zbar₃ := by
+    transportOp3RRLZ1 g α z₁ (z₂ - L) zbar₃ * transportOp3RRLZ2 g α L z₁ z₂ zbar₃ =
+      transportOp3RRLZ2 g α L (z₁ - L) z₂ zbar₃ * transportOp3RRLZ1 g α z₁ z₂ zbar₃ := by
   have hAinv : sameChiralitySMatrix α z₂ z₁ (1 : Fin 3) 0 *
       sameChiralitySMatrix α z₁ z₂ 0 1 = 1 := by
     rw [sameChiralitySMatrix_comm_indices]
     exact sameChiralitySMatrix_mul_swap (0 : Fin 3) 1 ha2 ha1
-  simpa only [transportOp3RRL_1_def, transportOp3RRL_2_def, sub_add_cancel] using
+  simpa only [transportOp3RRLZ1_def, transportOp3RRLZ2_def, sub_add_cancel] using
     transport_comm12_alg (threeParticleRRL_yangBaxter hf₂₃ hf₁₃).symm hAinv
       (sameChiralitySMatrix_mul_inv_shift α L z₁ z₂ (0 : Fin 3) 1 ha1L ha2L).1
 
@@ -1440,17 +1435,14 @@ theorem transportOp3RRL_comm_13 {g : ℝ → ℂ} {α β : ℂ} (L z₁ z₂ zba
     (hω₂L : gnPhaseFactor g (zbar₃ - (z₂ + L)) ≠ 0)
     (h1₂L : Complex.I * gnCouplingParam g (zbar₃ - (z₂ + L)) + 1 ≠ 0)
     (h2₂L : 1 - Complex.I * gnCouplingParam g (zbar₃ - (z₂ + L)) ≠ 0) :
-    transportOp3RRL_1 g α z₁ z₂ (zbar₃ - L) * transportOp3RRL_3 g L z₁ z₂ zbar₃ =
-      transportOp3RRL_3 g L (z₁ - L) z₂ zbar₃ * transportOp3RRL_1 g α z₁ z₂ zbar₃ := by
+    transportOp3RRLZ1 g α z₁ z₂ (zbar₃ - L) * transportOp3RRLZ3 g L z₁ z₂ zbar₃ =
+      transportOp3RRLZ3 g L (z₁ - L) z₂ zbar₃ * transportOp3RRLZ1 g α z₁ z₂ zbar₃ := by
   have hB' := (gnSMatrix_mul_gnSMatrixInv (0 : Fin 3) 2 hω₁L h1₁L h2₁L).1
   have hC' := gnSMatrix_mul_gnSMatrixInv (1 : Fin 3) 2 hω₂L h1₂L h2₂L
   rw [gnSMatrix_shift_left] at hB' hC'
-  have hf₂₃L' : gnCouplingParam g ((zbar₃ - L) - z₂) = α * ((zbar₃ - L : ℝ) - z₂ : ℂ) + β := by
-    push_cast at hf₂₃L ⊢; exact hf₂₃L
-  have hf₁₃L' : gnCouplingParam g ((zbar₃ - L) - z₁) = α * ((zbar₃ - L : ℝ) - z₁ : ℂ) + β := by
-    push_cast at hf₁₃L ⊢; exact hf₁₃L
-  simpa only [transportOp3RRL_1_def, transportOp3RRL_3_def, sub_add_cancel] using
-    transport_comm13_alg (threeParticleRRL_yangBaxter hf₂₃L' hf₁₃L').symm
+  simpa only [transportOp3RRLZ1_def, transportOp3RRLZ3_def, sub_add_cancel] using
+    transport_comm13_alg (threeParticleRRL_yangBaxter
+        (by push_cast at hf₂₃L ⊢; exact hf₂₃L) (by push_cast at hf₁₃L ⊢; exact hf₁₃L)).symm
       (gnSMatrix_mul_gnSMatrixInv (0 : Fin 3) 2 hω₁ h1₁ h2₁).2 hB' hC'.2 hC'.1
 
 /-- Third transport compatibility relation in the $(2, 1)$ sector (`arXiv:2510.14764v1`, L315). -/
@@ -1468,8 +1460,8 @@ theorem transportOp3RRL_comm_23 {g : ℝ → ℂ} {α β : ℂ} (L z₁ z₂ zba
     (h2₁L : 1 - Complex.I * gnCouplingParam g (zbar₃ - (z₁ + L)) ≠ 0)
     (ha1 : Complex.I * α * (z₂ - (z₁ + L) : ℂ) + 1 ≠ 0)
     (ha2 : Complex.I * α * ((z₁ + L) - z₂ : ℂ) + 1 ≠ 0) :
-    transportOp3RRL_2 g α L z₁ z₂ (zbar₃ - L) * transportOp3RRL_3 g L z₁ z₂ zbar₃ =
-      transportOp3RRL_3 g L z₁ (z₂ - L) zbar₃ * transportOp3RRL_2 g α L z₁ z₂ zbar₃ := by
+    transportOp3RRLZ2 g α L z₁ z₂ (zbar₃ - L) * transportOp3RRLZ3 g L z₁ z₂ zbar₃ =
+      transportOp3RRLZ3 g L z₁ (z₂ - L) zbar₃ * transportOp3RRLZ2 g α L z₁ z₂ zbar₃ := by
   have ha1' : Complex.I * α * (z₂ - (z₁ + L : ℝ) : ℂ) + 1 ≠ 0 := by push_cast at ha1 ⊢; exact ha1
   have ha2' : Complex.I * α * ((z₁ + L : ℝ) - z₂ : ℂ) + 1 ≠ 0 := by push_cast at ha2 ⊢; exact ha2
   have hA1 : sameChiralitySMatrix α z₂ (z₁ + L) (1 : Fin 3) 0 *
@@ -1485,13 +1477,19 @@ theorem transportOp3RRL_comm_23 {g : ℝ → ℂ} {α β : ℂ} (L z₁ z₂ zba
   rw [gnSMatrix_shift_left] at hC'
   have hf₁₃L' : gnCouplingParam g (zbar₃ - (z₁ + L)) = α * (zbar₃ - (z₁ + L : ℝ) : ℂ) + β := by
     push_cast at hf₁₃L ⊢; exact hf₁₃L
-  simpa only [transportOp3RRL_2_def, transportOp3RRL_3_def, sub_add_cancel] using
+  simpa only [transportOp3RRLZ2_def, transportOp3RRLZ3_def, sub_add_cancel] using
     transport_comm23_alg (threeParticleRRL_yangBaxter hf₂₃ hf₁₃L').symm hA1 hA2 hB.2 hB.1
       (gnSMatrix_mul_gnSMatrixInv (1 : Fin 3) 2 hω₂ h1₂ h2₂).2 hC'
 
 end SectorTwoOne
 
 end ThreeParticle
+
+attribute [nolint defsWithUnderscore]
+  oneParticleAnsatzR oneParticleAnsatzL oneParticlePlaneWaveR oneParticlePlaneWaveL
+  twoParticleAnsatz twoParticleKineticAction twoParticleJumpResidual TwoParticleJumpRel
+  ThreeParticleRelLR ThreeParticleRelLL ThreeParticlePBC gnSMatrixInv transportOp3Z1
+  transportOp3Z2 transportOp3Z3 transportOp3RRLZ1 transportOp3RRLZ2
 
 end Papers.arxiv_2510_14764
 

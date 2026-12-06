@@ -9,15 +9,15 @@ Modifications: mathematical statements and proofs translated and formalized in L
 endorsement by the original authors is implied. See README.md. -/
 
 public import Papers.arxiv_2504_09992.Defs
-public import Papers.arxiv_2504_09992.Sufficiency
-public import Papers.arxiv_2504_09992.Necessity
-public import Papers.arxiv_2504_09992.Counterexample
+
+import Papers.arxiv_2504_09992.Sufficiency
+import Papers.arxiv_2504_09992.Necessity
 
 /-!
 # Main Characterization for Weighted Hardy-Kernel Operators on the Unit Disk
 
-Combines the necessity (`Papers.«arxiv-2504.09992».Necessity`) and sufficiency
-(`Papers.«arxiv-2504.09992».Sufficiency`) results to formalize the main theorems of Zipeng Wang
+Combines the necessity (`Papers.arxiv_2504_09992.Necessity`) and sufficiency
+(`Papers.arxiv_2504_09992.Sufficiency`) results to formalize the main theorems of Zipeng Wang
 and Kenan Zhang, *Weighted inequality of integral operators induced by Hardy kernels*
 (`arXiv:2504.09992v1`):
 
@@ -25,9 +25,11 @@ and Kenan Zhang, *Weighted inequality of integral operators induced by Hardy ker
    characterizes $L^p(\omega)$ boundedness of the Hardy-kernel integral operator $K_\alpha$ for
    doubling weights $\omega$ and $\sigma = \omega^{1 - p'}$ by finiteness of the characteristic
    $[\omega]_{p,\alpha} < \infty$.
-2. **Remark 1.1**: `isBoundedHardyKernelOp_iff_of_isDoubling_and_hasReverseDoubling`
-   combines same-box necessity under doubling of $\omega$ with sufficiency under reverse doubling
-   of $\omega$ and $\sigma$.
+2. **Remark 1.1**: `isBoundedHardyKernelOp_iff_of_hasReverseDoubling` combines unconditional
+   same-box necessity (requiring only `IsDiskWeight ω`, without doubling) with sufficiency under
+   reverse doubling of $\omega$ and $\sigma$;
+   `isBoundedHardyKernelOp_iff_of_isDoubling_and_hasReverseDoubling` retains the doubling
+   specialization for $\omega$.
 3. **Guo–Wang conjecture ($\alpha = 1, p = 2$)**: `isBoundedHardyKernelOp_one_two_iff`
    confirms Guo and Wang's conjecture under doubling of $\omega$ and $\omega^{-1}$.
 4. **Joint non-vacuity**: `hardyKernelWeightChar_quadraticDiskWeight_lt_top` and
@@ -37,11 +39,12 @@ and Kenan Zhang, *Weighted inequality of integral operators induced by Hardy ker
 
 ## Main declarations
 
-* `Papers.«arxiv-2504.09992».isBoundedHardyKernelOp_iff_hardyKernelWeightChar_lt_top`
-* `Papers.«arxiv-2504.09992».isBoundedHardyKernelOp_iff_of_isDoubling_and_hasReverseDoubling`
-* `Papers.«arxiv-2504.09992».isBoundedHardyKernelOp_one_two_iff`
-* `Papers.«arxiv-2504.09992».hardyKernelWeightChar_quadraticDiskWeight_lt_top`
-* `Papers.«arxiv-2504.09992».isBoundedHardyKernelOp_quadraticDiskWeight`
+* `Papers.arxiv_2504_09992.isBoundedHardyKernelOp_iff_hardyKernelWeightChar_lt_top`
+* `Papers.arxiv_2504_09992.isBoundedHardyKernelOp_iff_of_hasReverseDoubling`
+* `Papers.arxiv_2504_09992.isBoundedHardyKernelOp_iff_of_isDoubling_and_hasReverseDoubling`
+* `Papers.arxiv_2504_09992.isBoundedHardyKernelOp_one_two_iff`
+* `Papers.arxiv_2504_09992.hardyKernelWeightChar_quadraticDiskWeight_lt_top`
+* `Papers.arxiv_2504_09992.isBoundedHardyKernelOp_quadraticDiskWeight`
 
 ## Source correspondence
 
@@ -52,7 +55,7 @@ and Kenan Zhang, *Weighted inequality of integral operators induced by Hardy ker
   `exists_isDiskWeight_shiftedChar_lt_top_and_hardyKernelWeightChar_eq_top`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09992
 
@@ -71,19 +74,31 @@ theorem isBoundedHardyKernelOp_iff_hardyKernelWeightChar_lt_top {α p p' : ℝ} 
     (hp : p.HolderConjugate p') {ω : ℂ → ℝ} (hω : IsDoublingDiskWeight ω)
     (hσ : IsDoublingDiskWeight (dualDiskWeight p' ω)) :
     IsBoundedHardyKernelOp α p ω ↔ hardyKernelWeightChar p p' α ω < ∞ :=
-  ⟨hardyKernelWeightChar_lt_top_of_isBoundedHardyKernelOp hα hp hω,
+  ⟨hardyKernelWeightChar_lt_top_of_isBoundedHardyKernelOp hα hp (isDoublingDiskWeight_iff.mp hω).1,
    isBoundedHardyKernelOp_of_isDoublingDiskWeight hα hp hω hσ⟩
 
-/-- **Remark 1.1 (doubling necessity + reverse-doubling sufficiency)**: when `ω` is doubling and
+/-- **Remark 1.1 (unconditional necessity + reverse-doubling sufficiency)**: when `ω` and
+`dualDiskWeight p' ω` satisfy reverse doubling (`HasReverseDoubling`),
+`IsBoundedHardyKernelOp α p ω` holds if and only if `hardyKernelWeightChar p p' α ω < ∞` (with
+the necessity direction holding for any `IsDiskWeight ω` via
+`hardyKernelWeightChar_lt_top_of_isBoundedHardyKernelOp`, without requiring doubling or reverse
+doubling). -/
+theorem isBoundedHardyKernelOp_iff_of_hasReverseDoubling {α p p' : ℝ} (hα : 0 < α)
+    (hp : p.HolderConjugate p') {ω : ℂ → ℝ} (hω : HasReverseDoubling ω)
+    (hσ : HasReverseDoubling (dualDiskWeight p' ω)) :
+    IsBoundedHardyKernelOp α p ω ↔ hardyKernelWeightChar p p' α ω < ∞ :=
+  ⟨hardyKernelWeightChar_lt_top_of_isBoundedHardyKernelOp hα hp (hasReverseDoubling_iff.mp hω).1,
+   isBoundedHardyKernelOp_of_hasReverseDoubling hα hp hω hσ⟩
+
+/-- **Remark 1.1 (doubling + reverse-doubling specialization)**: when `ω` is doubling and
 `dualDiskWeight p' ω` satisfies reverse doubling, `IsBoundedHardyKernelOp α p ω` holds if and
-only if `hardyKernelWeightChar p p' α ω < ∞`. (For sufficiency alone under reverse doubling of
-both `ω` and `dualDiskWeight p' ω`, see `isBoundedHardyKernelOp_of_hasReverseDoubling`.) -/
+only if `hardyKernelWeightChar p p' α ω < ∞` (immediate specialization of
+`isBoundedHardyKernelOp_iff_of_hasReverseDoubling`). -/
 theorem isBoundedHardyKernelOp_iff_of_isDoubling_and_hasReverseDoubling {α p p' : ℝ} (hα : 0 < α)
     (hp : p.HolderConjugate p') {ω : ℂ → ℝ} (hω : IsDoublingDiskWeight ω)
     (hσ : HasReverseDoubling (dualDiskWeight p' ω)) :
     IsBoundedHardyKernelOp α p ω ↔ hardyKernelWeightChar p p' α ω < ∞ :=
-  ⟨hardyKernelWeightChar_lt_top_of_isBoundedHardyKernelOp hα hp hω,
-   isBoundedHardyKernelOp_of_hasReverseDoubling hα hp hω.hasReverseDoubling hσ⟩
+  isBoundedHardyKernelOp_iff_of_hasReverseDoubling hα hp hω.hasReverseDoubling hσ
 
 /-- **Confirmation of Guo and Wang's conjecture (`p = 2, α = 1`, Section 1)**: for doubling disk
 weights `ω` and `dualDiskWeight 2 ω` (`z ↦ (ω z)⁻¹`), `hardyKernelOp 1` is bounded on `L^2(ω)`
@@ -102,9 +117,11 @@ theorem hardyKernelWeightChar_quadraticDiskWeight_lt_top {α p p' : ℝ} (hα2 :
     hardyKernelWeightChar p p' α quadraticDiskWeight < ∞ := by
   have hp0 : 0 < p := hp.pos
   have hp1 : 0 < p - 1 := sub_pos.mpr hp.lt
-  have hω : IsDiskWeight quadraticDiskWeight := isDoublingDiskWeight_quadraticDiskWeight.1
+  have hω : IsDiskWeight quadraticDiskWeight :=
+    (isDoublingDiskWeight_iff.mp isDoublingDiskWeight_quadraticDiskWeight).1
   have hσ : IsDiskWeight (dualDiskWeight p' quadraticDiskWeight) :=
-    (isDoublingDiskWeight_dualDiskWeight_quadraticDiskWeight hp.symm.lt).1
+    (isDoublingDiskWeight_iff.mp
+      (isDoublingDiskWeight_dualDiskWeight_quadraticDiskWeight hp.symm.lt)).1
   rw [hardyKernelWeightChar_def]
   refine lt_of_le_of_lt
     (iSup_le fun a ↦ iSup_le fun len ↦ iSup_le fun hlen0 ↦ iSup_le fun hlen1 ↦ ?_)

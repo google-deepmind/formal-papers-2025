@@ -108,18 +108,18 @@ and two-level block-Toeplitz dual-array coupling from Sections II.D–II.F and I
 ## Source correspondence
 
 * `main.tex`:
-  * Lines 1087–1140 (`\label{eq:solveEqSystem1}`–`\label{eq:solveEqSystem2}`, Section II.D):
-    Schur complement block linear solver (`portExcitationMatrix`, `admSchurComplement`,
-    `schur_block_solve`, `schur_block_mulVec`, `schur_block_solve_unique`).
-  * Lines 1141–1246 (`\label{sec:farfield}`, `\label{eq:efieldFF}`–`\label{eq:tensorProd}`,
-    Section II.E): far-field radiation integral, polarization projection, translation phase
-    factor, and nine-component tensor contraction.
+  * Lines 1087–1140 (`eq:solveEqSystem1`–`eq:solveEqSystem2`, Section II.D): Schur complement block
+    linear solver (`portExcitationMatrix`, `admSchurComplement`, `schur_block_solve`,
+    `schur_block_mulVec`, `schur_block_solve_unique`).
+  * Lines 1141–1246 (`sec:farfield`, `eq:efieldFF`–`eq:tensorProd`, Section II.E): far-field
+    radiation integral, polarization projection, translation phase factor, and nine-component
+    tensor contraction.
   * Lines 1248–1298 (Section II.F and Section III.A): subdomain surface current decomposition
     and shared-triangle summation.
   * Lines 1299–1396 (Section III.B): port admittance, port impedance, Kurokawa scattering
     matrix, and two-level block-Toeplitz dual-array coupling block.
-  * Lines 1453–1470 (`\label{eq:TARC}`, Section III.C): total active reflection coefficient
-    `tarc` and its invariance and unitarity properties.
+  * Lines 1453–1470 (`eq:TARC`, Section III.C): total active reflection coefficient `tarc` and
+    its invariance and unitarity properties.
 
 ## Formalization notes
 
@@ -138,7 +138,7 @@ and two-level block-Toeplitz dual-array coupling from Sections II.D–II.F and I
 open MeasureTheory
 open scoped Matrix RealInnerProductSpace
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_04710
 
@@ -146,6 +146,7 @@ namespace Papers.arxiv_2506_04710
 
 /-- Port excitation matrix `V_1 = [\hat{e}_{i_1}, \dots, \hat{e}_{i_p}] \in \mathbb{C}^{N \times p}`
 having `1` at `(portEdges k, k)` and `0` elsewhere. -/
+@[expose]
 def portExcitationMatrix {N p : ℕ} (portEdges : Fin p → Fin N) : Matrix (Fin N) (Fin p) ℂ :=
   Matrix.of fun m k ↦ if m = portEdges k then (1 : ℂ) else 0
 
@@ -173,6 +174,7 @@ theorem mul_portExcitationMatrix_apply {N p q : ℕ} (M : Matrix (Fin q) (Fin N)
 
 /-- Schur complement `C - B * ⅟A * Bᵀ` of the interior block `A` in the partitioned impedance
 matrix `[A, Bᵀ; B, C]`. -/
+@[expose]
 def admSchurComplement {m n : Type*} [Fintype m] [DecidableEq m]
     (A : Matrix m m ℂ) (B : Matrix n m ℂ) (C : Matrix n n ℂ) [Invertible A] : Matrix n n ℂ :=
   C - B * ⅟A * Bᵀ
@@ -348,6 +350,7 @@ theorem schur_block_mulVec_unique {m n : Type*} [Fintype m] [Fintype n]
 /-! ### Section 2: Far-Field Radiation Integral and Tensor Contraction (Section II.E) -/
 
 /-- Canonical embedding of a real 3-vector `v : Point3` into `Fin 3 → ℂ`. -/
+@[expose]
 def toC3 (v : Point3) : Fin 3 → ℂ := fun i ↦ (v i : ℂ)
 
 /-- Unfolding lemma for `toC3`. -/
@@ -389,6 +392,7 @@ theorem dotProduct_toC3 (u v : Point3) :
   ring
 
 /-- Complex three-dimensional vector cross product `u × v` on `Fin 3 → ℂ`. -/
+@[expose]
 def cross3 (u v : Fin 3 → ℂ) : Fin 3 → ℂ :=
   ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
 
@@ -429,6 +433,7 @@ theorem dotProduct_cross3_cross3_of_ortho (rHat : Point3) (eTau J : Fin 3 → �
 
 /-- Spatial Fourier transform radiation integral
 `∫_{S} J(r') exp(j k rHat · r') dS'` over surface `S ⊆ ℝ^3` with respect to `μHE[2]`. -/
+@[expose]
 noncomputable def radiationIntegral (k : ℝ) (rHat : Point3) (S : Set Point3)
     (J : Point3 → Fin 3 → ℂ) : Fin 3 → ℂ :=
   ∫ r' in S, (Complex.exp (Complex.I * (k : ℂ) * (⟪rHat, r'⟫ : ℂ))) • J r' ∂μHE[2]
@@ -442,6 +447,7 @@ theorem radiationIntegral_def (k : ℝ) (rHat : Point3) (S : Set Point3)
 
 /-- Far-field vector amplitude
 `F(rHat) = j k η rHat × (rHat × ∫_{S} J(r') exp(j k rHat · r') dS')`. -/
+@[expose]
 noncomputable def farFieldVector (k η : ℝ) (rHat : Point3) (S : Set Point3)
     (J : Point3 → Fin 3 → ℂ) : Fin 3 → ℂ :=
   (Complex.I * (k : ℂ) * (η : ℂ)) •
@@ -457,6 +463,7 @@ theorem farFieldVector_def (k η : ℝ) (rHat : Point3) (S : Set Point3)
 
 /-- Far-field scattered electric field `E^s(r)` with outgoing spherical phase factor
 `exp(-j k r) / (4 π r)`. -/
+@[expose]
 noncomputable def scatteredFarField (k η r : ℝ) (rHat : Point3) (S : Set Point3)
     (J : Point3 → Fin 3 → ℂ) : Fin 3 → ℂ :=
   ((Complex.I * (k : ℂ) * (η : ℂ)) *
@@ -482,14 +489,16 @@ theorem scatteredFarField_eq_farFieldVector (k η r : ℝ) (rHat : Point3) (S : 
   rw [scatteredFarField_def, farFieldVector_def, smul_smul, mul_comm]
 
 /-- Scalar far-field polarization component `F_τ(rHat) = e_τ^* · F(rHat)`. -/
+@[expose]
 noncomputable def farFieldPolarization (k η : ℝ) (rHat : Point3) (eTau : Fin 3 → ℂ)
     (S : Set Point3) (J : Point3 → Fin 3 → ℂ) : ℂ :=
-  dotProduct eTau (farFieldVector k η rHat S J)
+  dotProduct (star eTau) (farFieldVector k η rHat S J)
 
 /-- Unfolding lemma for `farFieldPolarization`. -/
 theorem farFieldPolarization_def (k η : ℝ) (rHat : Point3) (eTau : Fin 3 → ℂ)
     (S : Set Point3) (J : Point3 → Fin 3 → ℂ) :
-    farFieldPolarization k η rHat eTau S J = dotProduct eTau (farFieldVector k η rHat S J) :=
+    farFieldPolarization k η rHat eTau S J =
+      dotProduct (star eTau) (farFieldVector k η rHat S J) :=
   rfl
 
 /-- **Far-Field Polarization Formula**: for unit `rHat` and transverse polarization vector
@@ -500,22 +509,28 @@ theorem farFieldPolarization_eq (k η : ℝ) (rHat : Point3) (eTau : Fin 3 → �
     (hr : dotProduct (toC3 rHat) (toC3 rHat) = 1)
     (he : dotProduct eTau (toC3 rHat) = 0) :
     farFieldPolarization k η rHat eTau S J =
-      -(Complex.I * (k : ℂ) * (η : ℂ)) * dotProduct eTau (radiationIntegral k rHat S J) := by
+      -(Complex.I * (k : ℂ) * (η : ℂ)) *
+        dotProduct (star eTau) (radiationIntegral k rHat S J) := by
+  have heStar : dotProduct (star eTau) (toC3 rHat) = 0 := by
+    have hconj : dotProduct (star eTau) (toC3 rHat) = star (dotProduct eTau (toC3 rHat)) := by
+      simp [dotProduct, Fin.sum_univ_three, toC3_apply]
+    rw [hconj, he, star_zero]
   rw [farFieldPolarization_def, farFieldVector_def, dotProduct_smul, smul_eq_mul,
-    dotProduct_cross3_cross3_of_ortho rHat eTau (radiationIntegral k rHat S J) hr he]
+    dotProduct_cross3_cross3_of_ortho rHat (star eTau) (radiationIntegral k rHat S J) hr heStar]
   ring
 
 /-- Single-basis far-field tensor entry
 `\hat{F}_{m, τ, n} = e_τ^* · ∫_{supp f} f(r') exp(j k rHat · r') dS'`. -/
+@[expose]
 noncomputable def basisFarFieldTensor (k : ℝ) (rHat : Point3) (eTau : Fin 3 → ℂ)
     (f : RWGElement) : ℂ :=
-  dotProduct eTau (radiationIntegral k rHat f.support (fun r' ↦ toC3 (f.eval r')))
+  dotProduct (star eTau) (radiationIntegral k rHat f.support (fun r' ↦ toC3 (f.eval r')))
 
 /-- Unfolding lemma for `basisFarFieldTensor`. -/
 theorem basisFarFieldTensor_def (k : ℝ) (rHat : Point3) (eTau : Fin 3 → ℂ)
     (f : RWGElement) :
     basisFarFieldTensor k rHat eTau f =
-      dotProduct eTau (radiationIntegral k rHat f.support (fun r' ↦ toC3 (f.eval r'))) :=
+      dotProduct (star eTau) (radiationIntegral k rHat f.support (fun r' ↦ toC3 (f.eval r'))) :=
   rfl
 
 /-- **Far-Field Translation Phase Shift**: displacing an RWG basis element by `d` multiplies its
@@ -754,6 +769,7 @@ theorem farFieldPolarization_tensorContraction_union (k η : ℝ) (rHat : Point3
 
 /-- Spherical radial unit propagation vector
 `rHat(θ, φ) = (sin θ cos φ, sin θ sin φ, cos θ)` in `Point3`. -/
+@[expose]
 noncomputable def sphericalRadialUnit (θ φ : ℝ) : Point3 :=
   !₂[Real.sin θ * Real.cos φ, Real.sin θ * Real.sin φ, Real.cos θ]
 
@@ -764,6 +780,7 @@ theorem sphericalRadialUnit_def (θ φ : ℝ) :
 
 /-- Ludwig's third co-polarization unit vector
 `e_co(θ, φ) = sin φ θHat(θ, φ) + cos φ φHat(θ, φ)` in `Fin 3 → ℂ`. -/
+@[expose]
 noncomputable def ludwig3CoPolar (θ φ : ℝ) : Fin 3 → ℂ :=
   ![((Real.sin φ * Real.cos θ * Real.cos φ - Real.cos φ * Real.sin φ : ℝ) : ℂ),
     ((Real.sin φ * Real.cos θ * Real.sin φ + Real.cos φ * Real.cos φ : ℝ) : ℂ),
@@ -779,6 +796,7 @@ theorem ludwig3CoPolar_def (θ φ : ℝ) :
 
 /-- Ludwig's third cross-polarization unit vector
 `e_cx(θ, φ) = cos φ θHat(θ, φ) - sin φ φHat(θ, φ)` in `Fin 3 → ℂ`. -/
+@[expose]
 noncomputable def ludwig3CrossPolar (θ φ : ℝ) : Fin 3 → ℂ :=
   ![((Real.cos φ * Real.cos θ * Real.cos φ + Real.sin φ * Real.sin φ : ℝ) : ℂ),
     ((Real.cos φ * Real.cos θ * Real.sin φ - Real.sin φ * Real.cos φ : ℝ) : ℂ),
@@ -854,6 +872,7 @@ theorem farFieldPolarization_ludwig3 (k η θ φ : ℝ)
 /-! ### Section 3: Surface Current Visualization and Shared-Triangle Sum (Section II.F & III.A) -/
 
 /-- Global surface current `J(r) = ∑_{n=1}^N I_n f_n(r)` on an RWG surface mesh. -/
+@[expose]
 noncomputable def globalSurfaceCurrent {N NT : ℕ} (mesh : RWGMesh N NT)
     (I : Fin N → ℂ) (r : Point3) : Fin 3 → ℂ :=
   ∑ n : Fin N, I n • toC3 ((mesh.edges n).eval r)
@@ -865,6 +884,7 @@ theorem globalSurfaceCurrent_def {N NT : ℕ} (mesh : RWGMesh N NT)
   rfl
 
 /-- Subdomain (array part) surface current `J_i(r) = ∑_{k ∈ E_i} I_k f_k(r)`. -/
+@[expose]
 noncomputable def partSurfaceCurrent {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (I : Fin N → ℂ) (i : Fin P) (r : Point3) :
     Fin 3 → ℂ :=
@@ -879,6 +899,7 @@ theorem partSurfaceCurrent_def {N NT P : ℕ} {mesh : RWGMesh N NT}
   rfl
 
 /-- Triangle-restricted surface current of part `i` on global triangle `t`. -/
+@[expose]
 noncomputable def partSurfaceCurrentOnTri {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (I : Fin N → ℂ) (i : Fin P) (t : Fin NT)
     (r : Point3) : Fin 3 → ℂ :=
@@ -978,6 +999,7 @@ theorem sum_partSurfaceCurrentOnTri_eq_global {N NT P : ℕ} {mesh : RWGMesh N N
 
 /-- Port current matrix `\hat{I} \in \mathbb{C}^{p \times p}` obtained by extracting the rows of
 `I \in \mathbb{C}^{N \times p}` indexed by `portEdges`. -/
+@[expose]
 def portCurrentMatrix {N p : ℕ} (I : Matrix (Fin N) (Fin p) ℂ)
     (portEdges : Fin p → Fin N) : Matrix (Fin p) (Fin p) ℂ :=
   I.submatrix portEdges id
@@ -1006,6 +1028,7 @@ theorem portCurrentMatrix_eq_transpose_mul {N p : ℕ} (I : Matrix (Fin N) (Fin 
 
 /-- Diagonal matrix `L = \mathrm{diag}(1/\ell_{i_1}, \dots, 1/\ell_{i_p})` of inverse port edge
 lengths. -/
+@[expose]
 noncomputable def edgeLengthDiagInv {N NT p : ℕ} (mesh : RWGMesh N NT)
     (portEdges : Fin p → Fin N) : Matrix (Fin p) (Fin p) ℂ :=
   Matrix.diagonal fun k ↦ (((mesh.edges (portEdges k)).edgeLength : ℂ)⁻¹)
@@ -1018,6 +1041,7 @@ theorem edgeLengthDiagInv_def {N NT p : ℕ} (mesh : RWGMesh N NT)
   rfl
 
 /-- Multiport admittance matrix `Y = L \hat{I} L`. -/
+@[expose]
 noncomputable def admittanceMatrix {N NT p : ℕ} (mesh : RWGMesh N NT)
     (portEdges : Fin p → Fin N) (I : Matrix (Fin N) (Fin p) ℂ) :
     Matrix (Fin p) (Fin p) ℂ :=
@@ -1039,7 +1063,7 @@ theorem admittanceMatrix_apply {N NT p : ℕ} (mesh : RWGMesh N NT)
     admittanceMatrix mesh portEdges I a b =
       ((mesh.edges (portEdges a)).edgeLength : ℂ)⁻¹ * I (portEdges a) b *
         ((mesh.edges (portEdges b)).edgeLength : ℂ)⁻¹ := by
-  simp [admittanceMatrix_def, edgeLengthDiagInv_def]
+  simp [admittanceMatrix_def mesh, edgeLengthDiagInv_def mesh]
 
 /-- Multiport reciprocity: if `Z * I = portExcitationMatrix portEdges` and `Zᵀ = Z`, then the
 admittance matrix `admittanceMatrix mesh portEdges I` is complex symmetric (`Yᵀ = Y`). -/
@@ -1058,6 +1082,7 @@ theorem admittanceMatrix_transpose {N NT p : ℕ} (mesh : RWGMesh N NT)
   rw [hL, Matrix.mul_assoc]
 
 /-- Multiport impedance matrix `Z_{\mathrm{port}} = Y^{-1}`. -/
+@[expose]
 noncomputable def portImpedanceMatrix {p : ℕ} (Y : Matrix (Fin p) (Fin p) ℂ) :
     Matrix (Fin p) (Fin p) ℂ :=
   Y⁻¹
@@ -1070,6 +1095,7 @@ theorem portImpedanceMatrix_def {p : ℕ} (Y : Matrix (Fin p) (Fin p) ℂ) :
 /-- Kurokawa power-wave scattering matrix
 `S = D^{-1} (Z_{\mathrm{port}} - Z_0) (Z_{\mathrm{port}} + Z_0)^{-1} D` for positive real
 port reference impedances `z0 : Fin p → ℝ`, where `D = \mathrm{diag}(\sqrt{z_{0,k}})`. -/
+@[expose]
 noncomputable def scatteringMatrix {p : ℕ} (Zport : Matrix (Fin p) (Fin p) ℂ)
     (z0 : Fin p → ℝ) : Matrix (Fin p) (Fin p) ℂ :=
   let D : Matrix (Fin p) (Fin p) ℂ := Matrix.diagonal fun k ↦ (Real.sqrt (z0 k) : ℂ)
@@ -1113,6 +1139,7 @@ theorem scatteringMatrix_uniform {p : ℕ} (Zport : Matrix (Fin p) (Fin p) ℂ)
 
 /-- **Total Active Reflection Coefficient (TARC)**
 `\Gamma_a^t = (\sum_{i=1}^p |b_i|^2 / \sum_{i=1}^p |a_i|^2)^{1/2}` where `b = S *ᵥ a`. -/
+@[expose]
 noncomputable def tarc {p : ℕ} (S : Matrix (Fin p) (Fin p) ℂ) (a : Fin p → ℂ) : ℝ :=
   Real.sqrt ((∑ i : Fin p, ‖(S *ᵥ a) i‖ ^ 2) / (∑ i : Fin p, ‖a i‖ ^ 2))
 
@@ -1216,6 +1243,7 @@ private theorem efieImpedance_translateRWG_pair (k η : ℝ) (u v : Point3) (e�
 /-- Off-diagonal mutual coupling block `A_{12}` between two disjoint `N_x × N_y` nine-component
 arrays with cell pitches `(dx₁, dy₁)` and `(dx₂, dy₂)`, relative array displacement `d12`, and
 interior component-5 RWG element bases `f₁ : Fin M₁ → RWGElement` and `f₂ : Fin M₂ → RWGElement`. -/
+@[expose]
 noncomputable def dualArrayCouplingBlock {Nx Ny M₁ M₂ : ℕ} (k η dx₁ dy₁ dx₂ dy₂ : ℝ)
     (d12 : Point3) (f₁ : Fin M₁ → RWGElement) (f₂ : Fin M₂ → RWGElement) :
     Matrix (Fin Ny × (Fin Nx × Fin M₁)) (Fin Ny × (Fin Nx × Fin M₂)) ℂ :=

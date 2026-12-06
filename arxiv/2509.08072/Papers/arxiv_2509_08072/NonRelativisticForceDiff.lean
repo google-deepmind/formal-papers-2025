@@ -11,9 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_08072.NonRelativisticRadialIBP
 public import Papers.arxiv_2509_08072.NonRelativisticWavePullbackDiff
 
+import Papers.arxiv_2509_08072.NonRelativisticRadialIBP
+import PaperLib.Analysis.KineticTransport.KernelInterpolation
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -37,8 +38,7 @@ integration by parts along the interpolated free-flow velocity $v_{c,\theta}(p)$
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-- Section 5 (`\label{lemma: difference between force fields}`,
-  `\label{eq: L1 Linfty rho difference bounds}`): Lemma 5.3, Step 1 and 3D kernel interpolation.
+- Section 5 (Lemma 5.3, eq. `(5.6)`): Step 1 and 3D kernel interpolation.
 -/
 
 public section
@@ -77,7 +77,7 @@ private lemma le_mul_rpow_neg_of_pow_le {c C : ℝ} {p : E3} {n : ℕ}
 
 /-- Explicit positive constant governing the non-relativistic force-field difference bound
 `norm_selfForceField_sub_top_le`. -/
-@[expose] def nrForceDiffConst (α C_w s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def nrForceDiffConst (α C_w s : ℝ) : ℝ :=
   let I_s := ∫ y : E3, TauCeti.PDE.japaneseBracket y ^ (-s)
   let J_5 := ∫ p : E3, TauCeti.PDE.japaneseBracket p ^ (-5 : ℝ)
   let K_interp := 2 * C_w * max (3 * volume.real (Metric.ball (0 : E3) 1) / (2 - α)) 1

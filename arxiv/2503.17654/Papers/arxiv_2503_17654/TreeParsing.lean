@@ -30,13 +30,13 @@ Generation* (`arXiv:2503.17654v1`).
 
 - `MidiSymbol`, `midiRest`, `midiContinuation`, `isMidiPitch`: 90-symbol discrete MIDI encoding
   with rest (`0`), note continuation (`1`), and pitch values (`2..89`).
-- `prefixList`, `symbolCount`, `prefixSampleCount`: finite-sequence prefixes, symbol counts
-  $\mathcal{C}(a \mid s)$, and empirical prefix counts $\mathcal{C}_m(w)$ across $m$ sequences
-  of length $n$.
-- `LZ78State`, `LZ78State.empty`, `LZ78State.nodeVisits`, `LZ78State.step`,
+- `prefixList`, `seqPrefix`, `symbolCount`, `prefixSampleCount`: finite- and infinite-sequence
+  prefixes, symbol counts $\mathcal{C}(a \mid s)$, and empirical prefix counts $\mathcal{C}_m(w)$
+  across $m$ sequences of length $n$.
+- `LZ78State`, `LZ78State.empty`, `LZ78State.counts`, `LZ78State.nodeVisits`, `LZ78State.step`,
   `LZ78State.parseFrom`, `LZ78State.parseSeq`, `LZ78State.trainCorpus`, `LZ78State.traceNode`:
-  LZ78 prefix-tree state, incremental phrase parsing, corpus training, and test-time traversal
-  $z_t^m$.
+  LZ78 prefix-tree state tracking node symbol histories $\mathcal{S}(u)$, incremental phrase
+  parsing, corpus training, and test-time traversal $z_t^m$.
 - `IsValidTree`, `isValidTree_trainCorpus`: prefix closure and depth bound ($\le n$) for trees
   trained on length-$n$ sequences.
 - `maxTreeNodes`, `tree_card_le_maxTreeNodes`: deterministic cardinality bound
@@ -62,24 +62,29 @@ Generation* (`arXiv:2503.17654v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_17654
 
 /-! ### MIDI Symbol Alphabet (Section IV-A) -/
 
 /-- Discrete 90-symbol MIDI alphabet $\mathcal{X} = \{0, 1, \dots, 89\}$. -/
+@[nolint defsWithUnderscore]
 abbrev MidiSymbol := Fin 90
 
 /-- Symbol `0` representing a musical rest. -/
+@[nolint defsWithUnderscore]
 def midiRest : MidiSymbol := 0
 
 /-- Symbol `1` representing consecutive note continuation. -/
+@[nolint defsWithUnderscore]
 def midiContinuation : MidiSymbol := 1
 
 /-- Predicate identifying actual note pitch symbols (`2` through `89`). -/
+@[nolint defsWithUnderscore]
 def isMidiPitch (a : MidiSymbol) : Prop := 2 ≤ a.val
 
+@[nolint defsWithUnderscore]
 instance instDecidablePredIsMidiPitch : DecidablePred isMidiPitch :=
   fun a ↦ inferInstanceAs (Decidable (2 ≤ a.val))
 
@@ -131,11 +136,12 @@ theorem isMidiPitch_eightyNine : isMidiPitch ⟨89, by omega⟩ := by
 
 /-- The length-`k` prefix list $x^k = (x_0, \dots, x_{k-1})$ of a finite sequence
 `x : Fin n → α`. -/
+@[nolint defsWithUnderscore]
 def prefixList {α : Type*} {n : ℕ} (x : Fin n → α) (k : ℕ) : List α :=
   (List.ofFn x).take k
 
 theorem prefixList_def {α : Type*} {n : ℕ} (x : Fin n → α) (k : ℕ) :
-    prefixList x k = (List.ofFn x).take k := rfl
+    prefixList x k = (List.ofFn x).take k := by rfl
 
 @[simp, grind =]
 theorem prefixList_zero {α : Type*} {n : ℕ} (x : Fin n → α) :
@@ -186,24 +192,68 @@ theorem prefixList_eq_iff {α : Type*} {n : ℕ} (x y : Fin n → α) {k : ℕ} 
         simpa [hk] using hi1
       simp [prefixList, h i hik]
 
+/-- Length-`m` prefix $(y_0, \dots, y_{m-1})$ of an infinite sequence `y : ℕ → α`. -/
+@[nolint defsWithUnderscore]
+def seqPrefix {α : Type*} (y : ℕ → α) (m : ℕ) : List α :=
+  List.ofFn fun i : Fin m ↦ y i
+
+@[simp, grind =]
+theorem seqPrefix_zero {α : Type*} (y : ℕ → α) :
+    seqPrefix y 0 = [] := by
+  simp [seqPrefix]
+
+@[simp, grind =]
+theorem seqPrefix_length {α : Type*} (y : ℕ → α) (m : ℕ) :
+    (seqPrefix y m).length = m := by
+  simp [seqPrefix]
+
+@[simp]
+theorem seqPrefix_getElem {α : Type*} (y : ℕ → α) (m : ℕ) {i : ℕ}
+    (hi : i < (seqPrefix y m).length) :
+    (seqPrefix y m)[i] = y i := by
+  simp [seqPrefix]
+
 /-- Symbol count $\mathcal{C}(a \mid s)$: number of occurrences of `a` in list `s`. -/
+@[nolint defsWithUnderscore]
 def symbolCount {α : Type*} [DecidableEq α] (a : α) (s : List α) : ℕ :=
   s.count a
 
 theorem symbolCount_def {α : Type*} [DecidableEq α] (a : α) (s : List α) :
-    symbolCount a s = s.count a := rfl
+    symbolCount a s = s.count a := by rfl
 
 @[simp, grind =]
 theorem symbolCount_nil {α : Type*} [DecidableEq α] (a : α) :
-    symbolCount a [] = 0 := rfl
+    symbolCount a [] = 0 := by rfl
 
 @[simp, grind =]
 theorem symbolCount_append {α : Type*} [DecidableEq α] (a : α) (s t : List α) :
     symbolCount a (s ++ t) = symbolCount a s + symbolCount a t :=
   List.count_append
 
+@[simp, grind =]
+theorem symbolCount_singleton {α : Type*} [DecidableEq α] (a b : α) :
+    symbolCount a [b] = if b = a then 1 else 0 := by
+  by_cases h : b = a <;> simp [symbolCount, h]
+
+theorem symbolCount_le_length {α : Type*} [DecidableEq α] (a : α) (s : List α) :
+    symbolCount a s ≤ s.length :=
+  List.count_le_length
+
+/-- Summing `symbolCount a s` over all `a : α` recovers the list length `s.length`. -/
+theorem sum_symbolCount_eq_length {α : Type*} [Fintype α] [DecidableEq α] (s : List α) :
+    ∑ a : α, symbolCount a s = s.length := by
+  induction s with
+  | nil => simp
+  | cons b s ih =>
+    simp only [symbolCount, List.count_cons, Finset.sum_add_distrib, List.length_cons]
+    have h1 : (∑ a : α, if b == a then 1 else 0) = 1 := by
+      simp [beq_iff_eq]
+    have hih : ∑ a : α, s.count a = s.length := ih
+    omega
+
 /-- Empirical count $\mathcal{C}_m(w)$ of training sequences among `X 0, ..., X (m - 1)` whose
 length-`|w|` prefix equals `w`. -/
+@[nolint defsWithUnderscore]
 def prefixSampleCount {α : Type*} [DecidableEq α] {n : ℕ}
     (X : ℕ → Fin n → α) (m : ℕ) (w : List α) : ℕ :=
   ((Finset.range m).filter fun i ↦ prefixList (X i) w.length = w).card
@@ -247,61 +297,92 @@ theorem prefixSampleCount_append_singleton_le {α : Type*} [DecidableEq α] {n :
 
 /-! ### LZ78 Prefix-Tree State and Incremental Parsing -/
 
-/-- State of an LZ78 prefix tree: finite set of phrase nodes `tree` and transition counts
-`counts u a` recording how many times symbol `a` was observed at context node `u`. -/
+/-- State of an LZ78 prefix tree: finite set of phrase nodes `tree` and ordered subsequence
+`history u` ($\mathcal{S}(u)$) of symbols observed at context node `u`. -/
 @[ext]
 structure LZ78State (α : Type*) where
   /-- Set of phrase nodes currently in the prefix tree. -/
   tree : Finset (List α)
-  /-- Transition count $N(a \mid u)$ of symbol `a` following context node `u`. -/
-  counts : List α → α → ℕ
+  /-- Ordered subsequence $\mathcal{S}(u)$ of symbols observed following context node `u`. -/
+  history : List α → List α
 
-/-- Initial LZ78 state containing only the root phrase `[]` and zero transition counts. -/
+attribute [nolint defsWithUnderscore] LZ78State.tree LZ78State.history
+
+/-- Transition count $N(a \mid u) = \mathcal{C}(a \mid \mathcal{S}(u))$ of symbol `a` following
+context node `u`. -/
+@[nolint defsWithUnderscore]
+def LZ78State.counts {α : Type*} [DecidableEq α] (st : LZ78State α) (u : List α) (a : α) : ℕ :=
+  symbolCount a (st.history u)
+
+theorem LZ78State.counts_def {α : Type*} [DecidableEq α]
+    (st : LZ78State α) (u : List α) (a : α) :
+    st.counts u a = symbolCount a (st.history u) := by rfl
+
+/-- Initial LZ78 state containing only the root phrase `[]` and empty node histories. -/
+@[nolint defsWithUnderscore]
 def LZ78State.empty (α : Type*) : LZ78State α where
   tree := {[]}
-  counts := fun _ _ ↦ 0
+  history := fun _ ↦ []
 
 @[simp]
-theorem LZ78State.empty_tree (α : Type*) : (LZ78State.empty α).tree = {[]} := rfl
+theorem LZ78State.empty_tree (α : Type*) : (LZ78State.empty α).tree = {[]} := by rfl
 
 @[simp]
-theorem LZ78State.empty_counts (α : Type*) (u : List α) (a : α) :
-    (LZ78State.empty α).counts u a = 0 := rfl
+theorem LZ78State.empty_history (α : Type*) (u : List α) :
+    (LZ78State.empty α).history u = [] := by rfl
+
+@[simp]
+theorem LZ78State.empty_counts {α : Type*} [DecidableEq α] (u : List α) (a : α) :
+    (LZ78State.empty α).counts u a = 0 := by rfl
 
 /-- Total visit count $\ell(u) = \sum_{a \in \mathcal{A}} N(a \mid u)$ of node `u`. -/
-def LZ78State.nodeVisits {α : Type*} [Fintype α] (st : LZ78State α) (u : List α) : ℕ :=
+@[nolint defsWithUnderscore]
+def LZ78State.nodeVisits {α : Type*} [Fintype α] [DecidableEq α]
+    (st : LZ78State α) (u : List α) : ℕ :=
   ∑ a : α, st.counts u a
 
+theorem LZ78State.nodeVisits_eq_length_history {α : Type*} [Fintype α] [DecidableEq α]
+    (st : LZ78State α) (u : List α) :
+    st.nodeVisits u = (st.history u).length :=
+  sum_symbolCount_eq_length (st.history u)
+
 @[simp]
-theorem LZ78State.empty_nodeVisits (α : Type*) [Fintype α] (u : List α) :
+theorem LZ78State.empty_nodeVisits (α : Type*) [Fintype α] [DecidableEq α] (u : List α) :
     (LZ78State.empty α).nodeVisits u = 0 := by
   simp [LZ78State.nodeVisits]
 
 /-- Single incremental LZ78 parsing step at current node `u` reading symbol `a`:
-increments `counts u a`, advances to `u ++ [a]` if already in `tree`, and otherwise inserts
+appends `a` to `history u`, advances to `u ++ [a]` if already in `tree`, and otherwise inserts
 `u ++ [a]` into `tree` and returns to the root `[]`. -/
+@[nolint defsWithUnderscore]
 def LZ78State.step {α : Type*} [DecidableEq α] (st : LZ78State α) (u : List α) (a : α) :
     LZ78State α × List α :=
-  let counts' : List α → α → ℕ :=
-    fun v b ↦ if v = u ∧ b = a then st.counts v b + 1 else st.counts v b
+  let history' : List α → List α :=
+    fun v ↦ if v = u then st.history v ++ [a] else st.history v
   if u ++ [a] ∈ st.tree then
-    ({ tree := st.tree, counts := counts' }, u ++ [a])
+    ({ tree := st.tree, history := history' }, u ++ [a])
   else
-    ({ tree := insert (u ++ [a]) st.tree, counts := counts' }, [])
+    ({ tree := insert (u ++ [a]) st.tree, history := history' }, [])
+
+@[simp]
+theorem LZ78State.step_history {α : Type*} [DecidableEq α]
+    (st : LZ78State α) (u : List α) (a : α) (v : List α) :
+    (st.step u a).1.history v = if v = u then st.history v ++ [a] else st.history v := by
+  by_cases hmem : u ++ [a] ∈ st.tree <;> simp [LZ78State.step, hmem]
 
 @[simp]
 theorem LZ78State.step_counts {α : Type*} [DecidableEq α]
     (st : LZ78State α) (u : List α) (a : α) (v : List α) (b : α) :
     (st.step u a).1.counts v b =
       st.counts v b + if v = u ∧ b = a then 1 else 0 := by
-  dsimp [LZ78State.step]
-  split_ifs <;> simp_all
+  simp only [LZ78State.counts, LZ78State.step_history]
+  split_ifs with hvu hba <;> simp_all [eq_comm]
 
 @[simp]
 theorem LZ78State.step_nodeVisits {α : Type*} [Fintype α] [DecidableEq α]
     (st : LZ78State α) (u : List α) (a : α) (v : List α) :
     (st.step u a).1.nodeVisits v = st.nodeVisits v + if v = u then 1 else 0 := by
-  simp only [LZ78State.nodeVisits, LZ78State.step_counts, Finset.sum_add_distrib]
+  simp only [LZ78State.nodeVisits, LZ78State.step_counts st u a, Finset.sum_add_distrib]
   congr 1
   by_cases hvu : v = u
   · subst hvu
@@ -312,22 +393,34 @@ theorem LZ78State.step_nodeVisits {α : Type*} [Fintype α] [DecidableEq α]
 theorem LZ78State.step_tree_of_mem {α : Type*} [DecidableEq α]
     (st : LZ78State α) (u : List α) (a : α) (h : u ++ [a] ∈ st.tree) :
     (st.step u a).1.tree = st.tree ∧ (st.step u a).2 = u ++ [a] := by
+  cases st
   simp [LZ78State.step, h]
 
 theorem LZ78State.step_tree_of_notMem {α : Type*} [DecidableEq α]
     (st : LZ78State α) (u : List α) (a : α) (h : u ++ [a] ∉ st.tree) :
     (st.step u a).1.tree = insert (u ++ [a]) st.tree ∧ (st.step u a).2 = [] := by
+  cases st
   simp [LZ78State.step, h]
 
 theorem LZ78State.subset_step_tree {α : Type*} [DecidableEq α]
     (st : LZ78State α) (u : List α) (a : α) :
     st.tree ⊆ (st.step u a).1.tree := by
+  cases st
   dsimp [LZ78State.step]
   split_ifs
   · exact Finset.Subset.rfl
   · exact Finset.subset_insert _ _
 
+theorem LZ78State.history_isPrefix_step {α : Type*} [DecidableEq α]
+    (st : LZ78State α) (u : List α) (a : α) (v : List α) :
+    st.history v <+: (st.step u a).1.history v := by
+  rw [LZ78State.step_history]
+  split_ifs
+  · exact List.prefix_append _ _
+  · exact List.prefix_rfl
+
 /-- Parse a list of symbols starting from state `st` and current tree node `u`. -/
+@[nolint defsWithUnderscore]
 def LZ78State.parseFrom {α : Type*} [DecidableEq α] (st : LZ78State α) (u : List α) :
     List α → LZ78State α × List α
   | [] => (st, u)
@@ -337,12 +430,12 @@ def LZ78State.parseFrom {α : Type*} [DecidableEq α] (st : LZ78State α) (u : L
 
 @[simp]
 theorem LZ78State.parseFrom_nil {α : Type*} [DecidableEq α] (st : LZ78State α) (u : List α) :
-    st.parseFrom u [] = (st, u) := rfl
+    st.parseFrom u [] = (st, u) := by rfl
 
 @[simp]
 theorem LZ78State.parseFrom_cons {α : Type*} [DecidableEq α]
     (st : LZ78State α) (u : List α) (a : α) (xs : List α) :
-    st.parseFrom u (a :: xs) = (st.step u a).1.parseFrom (st.step u a).2 xs := rfl
+    st.parseFrom u (a :: xs) = (st.step u a).1.parseFrom (st.step u a).2 xs := by rfl
 
 theorem LZ78State.parseFrom_append {α : Type*} [DecidableEq α]
     (st : LZ78State α) (u : List α) (xs ys : List α) :
@@ -353,12 +446,26 @@ theorem LZ78State.parseFrom_append {α : Type*} [DecidableEq α]
   | nil => rfl
   | cons a xs ih => simp [ih]
 
+theorem LZ78State.history_isPrefix_parseFrom {α : Type*} [DecidableEq α]
+    (st : LZ78State α) (u : List α) (xs : List α) (v : List α) :
+    st.history v <+: (st.parseFrom u xs).1.history v := by
+  induction xs generalizing st u with
+  | nil => exact List.prefix_rfl
+  | cons b xs ih => exact (st.history_isPrefix_step u b v).trans (ih _ _)
+
 /-- Parse a fixed-length sequence `x : Fin n → α` starting at the root node `[]`. -/
+@[nolint defsWithUnderscore]
 def LZ78State.parseSeq {α : Type*} [DecidableEq α] {n : ℕ}
     (st : LZ78State α) (x : Fin n → α) : LZ78State α :=
   (st.parseFrom [] (List.ofFn x)).1
 
+theorem LZ78State.history_isPrefix_parseSeq {α : Type*} [DecidableEq α] {n : ℕ}
+    (st : LZ78State α) (x : Fin n → α) (v : List α) :
+    st.history v <+: (st.parseSeq x).history v :=
+  st.history_isPrefix_parseFrom [] (List.ofFn x) v
+
 /-- Train an LZ78 prefix tree sequentially over the first `m` sequences `X 0, ..., X (m - 1)`. -/
+@[nolint defsWithUnderscore]
 def LZ78State.trainCorpus {α : Type*} [DecidableEq α] {n : ℕ}
     (X : ℕ → Fin n → α) : ℕ → LZ78State α
   | 0 => LZ78State.empty α
@@ -367,14 +474,25 @@ def LZ78State.trainCorpus {α : Type*} [DecidableEq α] {n : ℕ}
 @[simp]
 theorem LZ78State.trainCorpus_zero {α : Type*} [DecidableEq α] {n : ℕ}
     (X : ℕ → Fin n → α) :
-    LZ78State.trainCorpus X 0 = LZ78State.empty α := rfl
+    LZ78State.trainCorpus X 0 = LZ78State.empty α := by rfl
 
 @[simp]
 theorem LZ78State.trainCorpus_succ {α : Type*} [DecidableEq α] {n : ℕ}
     (X : ℕ → Fin n → α) (m : ℕ) :
-    LZ78State.trainCorpus X (m + 1) = (LZ78State.trainCorpus X m).parseSeq (X m) := rfl
+    LZ78State.trainCorpus X (m + 1) = (LZ78State.trainCorpus X m).parseSeq (X m) := by rfl
+
+theorem LZ78State.history_isPrefix_trainCorpus {α : Type*} [DecidableEq α] {n : ℕ}
+    (X : ℕ → Fin n → α) {m₁ m₂ : ℕ} (hm : m₁ ≤ m₂) (v : List α) :
+    (LZ78State.trainCorpus X m₁).history v <+: (LZ78State.trainCorpus X m₂).history v := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le hm
+  clear hm
+  induction k with
+  | zero => exact List.prefix_rfl
+  | succ k ih =>
+    exact ih.trans ((LZ78State.trainCorpus X (m₁ + k)).history_isPrefix_parseSeq (X (m₁ + k)) v)
 
 /-- Traverse `st.tree` without mutating it from node `u` along a list of symbols. -/
+@[nolint defsWithUnderscore]
 def LZ78State.traceList {α : Type*} [DecidableEq α] (st : LZ78State α) (u : List α) :
     List α → List α
   | [] => u
@@ -384,13 +502,13 @@ def LZ78State.traceList {α : Type*} [DecidableEq α] (st : LZ78State α) (u : L
 
 @[simp]
 theorem LZ78State.traceList_nil {α : Type*} [DecidableEq α] (st : LZ78State α) (u : List α) :
-    st.traceList u [] = u := rfl
+    st.traceList u [] = u := by rfl
 
 @[simp]
 theorem LZ78State.traceList_cons {α : Type*} [DecidableEq α]
     (st : LZ78State α) (u : List α) (a : α) (xs : List α) :
     st.traceList u (a :: xs) =
-      st.traceList (if u ++ [a] ∈ st.tree then u ++ [a] else []) xs := rfl
+      st.traceList (if u ++ [a] ∈ st.tree then u ++ [a] else []) xs := by rfl
 
 theorem LZ78State.traceList_append_singleton {α : Type*} [DecidableEq α]
     (st : LZ78State α) (u : List α) (xs : List α) (a : α) :
@@ -403,14 +521,20 @@ theorem LZ78State.traceList_append_singleton {α : Type*} [DecidableEq α]
 
 /-- Test-time context node $z_t^m$ reached after traversing `st.tree` from `[]` for `t.val` steps
 on test sequence `y : Fin n → α`. -/
+@[nolint defsWithUnderscore]
 def LZ78State.traceNode {α : Type*} [DecidableEq α] {n : ℕ}
     (st : LZ78State α) (y : Fin n → α) (t : Fin n) : List α :=
   st.traceList [] (prefixList y t.val)
+
+theorem LZ78State.traceNode_def {α : Type*} [DecidableEq α] {n : ℕ}
+    (st : LZ78State α) (y : Fin n → α) (t : Fin n) :
+    st.traceNode y t = st.traceList [] (prefixList y t.val) := by rfl
 
 /-! ### Tree Invariants and Depth Bound (Remark B.2) -/
 
 /-- A finite set of phrases `T` is a valid depth-`≤ n` prefix tree if it contains the root `[]`,
 every node has length `≤ n`, and `T` is closed under taking prefixes. -/
+@[nolint defsWithUnderscore]
 def IsValidTree {α : Type*} (n : ℕ) (T : Finset (List α)) : Prop :=
   [] ∈ T ∧ (∀ v ∈ T, v.length ≤ n) ∧ (∀ v ∈ T, ∀ k ≤ v.length, v.take k ∈ T)
 
@@ -477,6 +601,7 @@ theorem isValidTree_trainCorpus {α : Type*} [DecidableEq α] {n : ℕ}
 
 /-- Maximum number of nodes $\sum_{k=0}^n A^k$ in a prefix tree of depth `≤ n` over an alphabet
 of size `A`. -/
+@[nolint defsWithUnderscore]
 def maxTreeNodes (A n : ℕ) : ℕ :=
   ∑ k ∈ Finset.range (n + 1), A ^ k
 

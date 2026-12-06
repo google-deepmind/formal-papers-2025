@@ -28,13 +28,13 @@ optimal Gaussian order $\alpha^*$, and the Newton $\alpha$-update step of Gilani
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.14730».stdNormalCDF`: standard normal CDF $\Phi$, with positivity, strict
+- `Papers.arxiv_2504_14730.stdNormalCDF`: standard normal CDF $\Phi$, with positivity, strict
   monotonicity, upper bound $< 1$, and reflection symmetry (`stdNormalCDF_neg`).
-- `Papers.«arxiv-2504.14730».gaussianInitWeights`, `isNormalizedWeights_gaussianInitWeights`:
+- `Papers.arxiv_2504_14730.gaussianInitWeights`, `isNormalizedWeights_gaussianInitWeights`:
   Gaussian bin-mass initialization vector $\mathbf{p}$ in $(0, 1)^{N+1}$ with normalization.
-- `Papers.«arxiv-2504.14730».NoiseDomainType`, `initNoiseVariance`, `bisectionStep`,
+- `Papers.arxiv_2504_14730.NoiseDomainType`, `initNoiseVariance`, `bisectionStep`,
   `bisectionLoop`, `bisectionMidpoint`, `algInitWeights`: variance bisection and invariants.
-- `Papers.«arxiv-2504.14730».momentsAccountantAlphaObj`, `gaussianMomentsAccountant`,
+- `Papers.arxiv_2504_14730.momentsAccountantAlphaObj`, `gaussianMomentsAccountant`,
   `optimalGaussianAlpha`, `newtonAlphaStep`: moments accountant soundness, unique optimal Gaussian
   order $\alpha^* > 1$, Hellinger shift formula, Newton fixed point, and non-vacuity witness.
 
@@ -43,7 +43,7 @@ optimal Gaussian order $\alpha^*$, and the Newton $\alpha$-update step of Gilani
 From `main.tex` (`arXiv:2504.14730v1`):
 - Notation $\Phi$ (`main.tex:231-232`): `stdNormalCDF`, `stdNormalCDF_pos`, `stdNormalCDF_lt_one`,
   `stdNormalCDF_strictMono`, `stdNormalCDF_neg`, `stdNormalCDF_zero`.
-- Algorithm 2 (`\label{alg:init}`, `main.tex:539-593, 819-829`): `gaussianInitWeights`,
+- Algorithm 2 (`alg:init`, `main.tex:539-593, 819-829`): `gaussianInitWeights`,
   `gaussianInitWeights_pos`, `gaussianInitWeights_lt_one`,
   `isNormalizedWeights_gaussianInitWeights`, `NoiseDomainType`, `initNoiseVariance`,
   `initNoiseVariance_continuous_eq_variance`, `initNoiseVariance_discrete_eq_variance`,
@@ -51,7 +51,7 @@ From `main.tex` (`arXiv:2504.14730v1`):
   `bisectionLoop_fst_nonneg`, `bisectionLoop_fst_lt_snd`, `bisectionLoop_snd_le`,
   `bisectionMidpoint_pos`, `bisectionLoop_width`, `algInitWeights_pos`, `algInitWeights_lt_one`,
   `isNormalizedWeights_algInitWeights`.
-- Equation `\eqref{def:f-mc}`, optimal Gaussian $\alpha^*$ (`main.tex:615, 851-862`), and Newton
+- Equation (27) (`def:f-mc`), optimal Gaussian $\alpha^*$ (`main.tex:615, 851-862`), and Newton
   step (`main.tex:652-658, 863`): `momentsAccountantAlphaObj`,
   `isEpsilonDeltaDP_pi_of_momentsAccountantAlphaObj`, `gaussianMomentsAccountant`,
   `optimalGaussianAlpha`, `optimalGaussianAlpha_gt_one`, `gaussianMomentsAccountant_sub_opt`,
@@ -72,6 +72,7 @@ namespace Papers.arxiv_2504_14730
 section StandardNormalCDF
 
 /-- Cumulative distribution function $\Phi(x) = \mathbb{P}(Z \le x)$ of $\mathcal{N}(0, 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def stdNormalCDF (x : ℝ) : ℝ :=
   ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) x
 
@@ -143,6 +144,7 @@ section GaussianInitializationAndBisection
 
 /-- Symmetric Gaussian bin-mass initialization vector $\mathbf{p} \in \mathbb{R}^{N+1}$ with bin
 width $\Delta$, tail decay ratio $r$, and Gaussian variance parameter $\hat{C}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianInitWeights (N : ℕ) (r Δ C_hat : ℝ) (i : Fin (N + 1)) : ℝ :=
   if i.1 < N then
     stdNormalCDF (((i.1 : ℝ) + 1 / 2) * Δ / Real.sqrt C_hat) -
@@ -225,10 +227,25 @@ theorem isNormalizedWeights_gaussianInitWeights {N : ℕ} (hN : 0 < N) {r : ℝ}
 inductive NoiseDomainType where
   | /-- Continuous real-valued noise domain. -/ continuous
   | /-- Discrete integer-valued noise domain. -/ discrete
-  deriving DecidableEq, Repr
+
+/-- Decidable equality for `NoiseDomainType`. -/
+@[nolint defsWithUnderscore]
+instance instDecidableEqNoiseDomainType : DecidableEq NoiseDomainType
+  | .continuous, .continuous => isTrue rfl
+  | .discrete, .discrete => isTrue rfl
+  | .continuous, .discrete => isFalse (fun h ↦ NoiseDomainType.noConfusion h)
+  | .discrete, .continuous => isFalse (fun h ↦ NoiseDomainType.noConfusion h)
+
+/-- `Repr` instance for `NoiseDomainType`. -/
+@[nolint defsWithUnderscore]
+instance instReprNoiseDomainType : Repr NoiseDomainType where
+  reprPrec
+    | .continuous, _ => "Papers.arxiv_2504_14730.NoiseDomainType.continuous"
+    | .discrete, _ => "Papers.arxiv_2504_14730.NoiseDomainType.discrete"
 
 /-- Closed-form variance functional associated with $\mathbf{p} \in \mathbb{R}^{N+1}$ in the
 continuous or discrete noise domain. -/
+@[nolint defsWithUnderscore]
 noncomputable def initNoiseVariance (kind : NoiseDomainType) (N : ℕ) (r Δ : ℝ)
     (p : Fin (N + 1) → ℝ) : ℝ := match kind with
   | .continuous => Δ ^ 2 / 12 +
@@ -266,6 +283,7 @@ theorem initNoiseVariance_discrete_eq_variance {N : ℕ} (hN : 0 < N) {r : ℝ}
 
 /-- One variance-matching bisection step updating $(\hat{C}_{\min}, \hat{C}_{\max})$ around
 target variance $\sigma^2$ via midpoint $\hat{C} = (\hat{C}_{\min} + \hat{C}_{\max}) / 2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bisectionStep (kind : NoiseDomainType) (N : ℕ) (r Δ σ : ℝ)
     (bracket : ℝ × ℝ) : ℝ × ℝ :=
   let C_hat := (bracket.1 + bracket.2) / 2
@@ -280,6 +298,7 @@ lemma bisectionStep_def (kind : NoiseDomainType) (N : ℕ) (r Δ σ : ℝ) (brac
         (Classical.propDecidable _) (C_hat, bracket.2) (bracket.1, C_hat) := by rfl
 
 /-- $k$-step variance bisection trajectory starting from $(0, 2\sigma^2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bisectionLoop (kind : NoiseDomainType) (N : ℕ) (r Δ σ : ℝ) : ℕ → ℝ × ℝ
   | 0 => (0, 2 * σ ^ 2)
   | k + 1 => bisectionStep kind N r Δ σ (bisectionLoop kind N r Δ σ k)
@@ -294,6 +313,7 @@ noncomputable def bisectionLoop (kind : NoiseDomainType) (N : ℕ) (r Δ σ : �
       bisectionStep kind N r Δ σ (bisectionLoop kind N r Δ σ k) := by rfl
 
 /-- Midpoint $\hat{C}_k = (\hat{C}_{\min, k} + \hat{C}_{\max, k}) / 2$ of step $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def bisectionMidpoint (kind : NoiseDomainType) (N : ℕ) (r Δ σ : ℝ) (k : ℕ) : ℝ :=
   ((bisectionLoop kind N r Δ σ k).1 + (bisectionLoop kind N r Δ σ k).2) / 2
 
@@ -303,6 +323,7 @@ lemma bisectionMidpoint_def (kind : NoiseDomainType) (N : ℕ) (r Δ σ : ℝ) (
       ((bisectionLoop kind N r Δ σ k).1 + (bisectionLoop kind N r Δ σ k).2) / 2 := by rfl
 
 /-- Output Gaussian-initialized weight vector $\mathbf{p}_0$ at bisection step $k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def algInitWeights (kind : NoiseDomainType) (N : ℕ) (r Δ σ : ℝ) (k : ℕ) :
     Fin (N + 1) → ℝ := gaussianInitWeights N r Δ (bisectionMidpoint kind N r Δ σ k)
 
@@ -380,6 +401,7 @@ section MomentsAccountantAndOptimalGaussianOrder
 
 /-- Moments accountant privacy objective in the Rényi order $\alpha$:
 $\gamma(\alpha) = \frac{N_c}{\alpha - 1} \log g + \frac{\log(1/\delta)}{\alpha - 1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def momentsAccountantAlphaObj (g_val : ℝ) (N_c : ℕ) (δ α : ℝ) : ℝ :=
   ((N_c : ℝ) / (α - 1)) * Real.log g_val + Real.log (1 / δ) / (α - 1)
 
@@ -423,6 +445,7 @@ theorem isEpsilonDeltaDP_pi_of_momentsAccountantAlphaObj {D Z : Type*} [Measurab
     momentsAccountantAlphaObj g_val N_c δ α by rw [momentsAccountantAlphaObj_def]; ring] at hcomp
 
 /-- Moments accountant objective specialized to Gaussian noise of scale $\sigma > 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianMomentsAccountant (s σ : ℝ) (N_c : ℕ) (δ α : ℝ) : ℝ :=
   (N_c : ℝ) * (s ^ 2 * α / (2 * σ ^ 2)) + Real.log (1 / δ) / (α - 1)
 
@@ -433,6 +456,7 @@ lemma gaussianMomentsAccountant_def (s σ : ℝ) (N_c : ℕ) (δ α : ℝ) :
 
 /-- Closed-form globally optimal Rényi order for Gaussian noise:
 $\alpha^* = \sqrt{\frac{2 \log(1/\delta)}{N_c}} \frac{\sigma}{s} + 1$. -/
+@[nolint defsWithUnderscore]
 noncomputable def optimalGaussianAlpha (s σ : ℝ) (N_c : ℕ) (δ : ℝ) : ℝ :=
   Real.sqrt (2 * Real.log (1 / δ) / (N_c : ℝ)) * (σ / s) + 1
 
@@ -616,6 +640,7 @@ theorem isEpsilonDeltaDP_pi_gaussian_optimalAlpha {D : Type*} {Adj : D → D →
     dsimp only [g_val]; rw [Real.log_exp]; field_simp [hα_pos.ne', hσ.ne']] at hdp
 
 /-- One-dimensional Newton step $\alpha_{\mathrm{next}} = \alpha - f'(\alpha) / f''(\alpha)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def newtonAlphaStep (f : ℝ → ℝ) (α : ℝ) : ℝ := α - deriv f α / deriv (deriv f) α
 
 /-- Unfolding formula for `newtonAlphaStep`. -/

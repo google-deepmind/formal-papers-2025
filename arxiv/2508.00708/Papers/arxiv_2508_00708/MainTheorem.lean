@@ -20,20 +20,20 @@ public import Papers.arxiv_2508_00708.FolnerSzego
 /-!
 # Szegő-Type Limit Theorem in the Drury–Arveson Space
 
-This module formalizes Section 3 and the main theorem (Theorem 1.1, `\label{eq10}`) of Arya
+This module formalizes Section 3 and the main theorem (Theorem 1.1) of Arya
 Gayathri Memana, *Szegő-Type Limit Theorem in the Drury-Arveson Space* (`arXiv:2508.00708`).
 
 ## Main declarations
 
-* `Papers.arxiv_2508_00708.isFolnerSequence_degreeSubspace_toeplitzCStarAlgebra`: Proposition 3.1
-  (`\label{eq17}`), proving that the degree projections $\{P_N\}_{N \ge 0}$ form a Følner
-  sequence for the Toeplitz $C^*$-algebra $\mathcal{T}_d$.
-* `Papers.arxiv_2508_00708.tendsto_chiN_of_mem_compactTwoSidedIdeal`: Proposition 3.3
-  (`\label{eq19}`), proving $\lim_{N \to \infty} \chi_N(K) = 0$ for every compact operator $K$.
+* `Papers.arxiv_2508_00708.isFolnerSequence_degreeSubspace_toeplitzCStarAlgebra`: Proposition 3.1,
+  proving that the degree projections $\{P_N\}_{N \ge 0}$ form a Følner sequence for the
+  Toeplitz $C^*$-algebra $\mathcal{T}_d$.
+* `Papers.arxiv_2508_00708.tendsto_chiN_of_mem_compactTwoSidedIdeal`: Proposition 3.3, proving
+  $\lim_{N \to \infty} \chi_N(K) = 0$ for every compact operator $K$.
 * `Papers.arxiv_2508_00708.chiN_star_daShiftMulti_mul_daShiftMulti_eq_zero`: Proposition 3.4,
   proving $\chi_N((S^\alpha)^* S^\beta) = 0$ for $\alpha \ne \beta$.
-* `Papers.arxiv_2508_00708.tendsto_chiN_star_daShiftMulti_mul_self`: Proposition 3.7
-  (`\label{eq18}`), proving $\lim_{N \to \infty} \chi_N((S^\alpha)^* S^\alpha) =
+* `Papers.arxiv_2508_00708.tendsto_chiN_star_daShiftMulti_mul_self`: Proposition 3.7, proving
+  $\lim_{N \to \infty} \chi_N((S^\alpha)^* S^\alpha) =
   \frac{(d - 1)!\,\alpha!}{(d - 1 + |\alpha|)!}$.
 * `Papers.arxiv_2508_00708.tendsto_chiN_sum_shiftStar_mul_shift_add_compact`: Corollary 3.8,
   computing $\lim_{N \to \infty} \chi_N(\sum_{m=1}^n c_m (S^{\alpha_m})^* S^{\beta_m} + K)$.
@@ -43,23 +43,23 @@ Gayathri Memana, *Szegő-Type Limit Theorem in the Drury-Arveson Space* (`arXiv:
   \int_{\partial\mathbb{B}_d} \pi(T)\,d\sigma$.
 * `Papers.arxiv_2508_00708.isSzegoPair_degreeSubspace_toeplitzCStarAlgebra`,
   `Papers.arxiv_2508_00708.tendsto_integral_empiricalSpectralMeasure_eq_sphereIntegral`:
-  Theorem 1.1 (`\label{eq10}`), proving that $(\{P_N\}, \chi)$ is a Szegő pair for
-  $\mathcal{T}_d$ and establishing the Szegő eigenvalue distribution limit for positive
-  Toeplitz-like operators $T \in \mathcal{T}_d$.
+  Theorem 1.1, proving that $(\{P_N\}, \chi)$ is a Szegő pair for $\mathcal{T}_d$ and
+  establishing the Szegő eigenvalue distribution limit for positive Toeplitz-like operators
+  $T \in \mathcal{T}_d$.
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2508.00708`):
-  * Section 3, Proposition 3.1 (`\label{eq17}`):
+  * Section 3, Proposition 3.1:
     `isFolnerSequence_degreeSubspace_toeplitzCStarAlgebra`.
-  * Section 3, Proposition 3.3 (`\label{eq19}`):
+  * Section 3, Proposition 3.3:
     `tendsto_chiN_of_mem_compactTwoSidedIdeal`.
   * Section 3, Proposition 3.4: `chiN_star_daShiftMulti_mul_daShiftMulti_eq_zero`.
-  * Section 3, Proposition 3.7 (`\label{eq18}`): `tendsto_chiN_star_daShiftMulti_mul_self`.
+  * Section 3, Proposition 3.7: `tendsto_chiN_star_daShiftMulti_mul_self`.
   * Section 3, Corollary 3.8: `tendsto_chiN_sum_shiftStar_mul_shift_add_compact`.
   * Section 3, Proposition 3.9: `toeplitzLimitState`, `toeplitzLimitState_one`,
     `tendsto_chiN_eq_toeplitzLimitState`.
-  * Section 1 & Section 3, Theorem 1.1 (`\label{eq10}`):
+  * Section 1 & Section 3, Theorem 1.1:
     `isSzegoPair_degreeSubspace_toeplitzCStarAlgebra`,
     `gnsSpectralMeasure_toeplitzLimitState_eq_map`,
     `tendsto_integral_empiricalSpectralMeasure_eq_sphereIntegral`.
@@ -93,7 +93,7 @@ private instance instHasOrthogonalProjectionDegreeSubspace' (d N : ℕ) :
     (degreeSubspace d N).HasOrthogonalProjection :=
   Submodule.HasOrthogonalProjection.ofCompleteSpace (degreeSubspace d N)
 
-/-! ### 1. Følner Sequence Property for $\mathcal{T}_d$ (Proposition 3.1, `\label{eq17}`) -/
+/-! ### 1. Følner Sequence Property for $\mathcal{T}_d$ (Proposition 3.1) -/
 
 private theorem subspaceProj_degreeSubspace_eq (d N : ℕ) :
     subspaceProj (degreeSubspace d) N = degreeProj d N := by
@@ -617,7 +617,7 @@ private theorem isClosed_folnerStarSubalgebra (d : ℕ) [NeZero d] :
       _ = ε := add_halves ε
   exact hsingle.inter (hsingle.preimage continuous_star)
 
-/-- **Proposition 3.1 (`\label{eq17}`)**: The sequence $\{P_N\}_{N \ge 0}$ of finite-rank degree
+/-- **Proposition 3.1**: The sequence $\{P_N\}_{N \ge 0}$ of finite-rank degree
 projections forms a Følner sequence for the Toeplitz $C^*$-algebra $\mathcal{T}_d$. -/
 theorem isFolnerSequence_degreeSubspace_toeplitzCStarAlgebra (d : ℕ) [NeZero d] :
     IsFolnerSequence (degreeSubspace d) (toeplitzCStarAlgebra d) := by
@@ -669,10 +669,12 @@ private theorem tendsto_chiN_rankOne {d : ℕ} [NeZero d] (x y : DruryArvesonSpa
             Finset.sum_mul_sq_le_sq_mul_sq _ _ _
     have hy_hasSum : HasSum (fun w : MultiIndex d => ‖⟪y, daBasis d w⟫_ℂ‖ ^ 2) (‖y‖ ^ 2) := by
       simp only [inner_daBasis_right, RCLike.norm_conj]
-      simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using lp.hasSum_norm (by norm_num) y
+      rw [← Complex.DruryArvesonSpace.norm_toLp y]
+      simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using lp.hasSum_norm (by norm_num) y.toLp
     have hx_hasSum : HasSum (fun w : MultiIndex d => ‖⟪daBasis d w, x⟫_ℂ‖ ^ 2) (‖x‖ ^ 2) := by
       simp only [inner_daBasis_left]
-      simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using lp.hasSum_norm (by norm_num) x
+      rw [← Complex.DruryArvesonSpace.norm_toLp x]
+      simpa only [ENNReal.toReal_ofNat, Real.rpow_two] using lp.hasSum_norm (by norm_num) x.toLp
     have hy_le : ∑ w ∈ multiIndexLeFinset d N, ‖⟪y, daBasis d w⟫_ℂ‖ ^ 2 ≤ ‖y‖ ^ 2 :=
       sum_le_hasSum (multiIndexLeFinset d N) (fun _ _ => sq_nonneg _) hy_hasSum
     have hx_le : ∑ w ∈ multiIndexLeFinset d N, ‖⟪daBasis d w, x⟫_ℂ‖ ^ 2 ≤ ‖x‖ ^ 2 :=
@@ -709,7 +711,7 @@ private theorem chiN_smul {d : ℕ} (N : ℕ) (c : ℂ)
     chiN N (c • A) = c * chiN N A := by
   simp only [chiN_def, smul_apply, inner_smul_right, ← Finset.mul_sum, mul_div_assoc]
 
-/-- **Proposition 3.3 (`\label{eq19}`)**: For every compact operator $K \in \mathcal{K}(H_d^2)$,
+/-- **Proposition 3.3**: For every compact operator $K \in \mathcal{K}(H_d^2)$,
 $$\lim_{N \to \infty} \chi_N(K) = 0.$$ -/
 theorem tendsto_chiN_of_mem_compactTwoSidedIdeal {d : ℕ} [NeZero d]
     {K : DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d}
@@ -791,7 +793,7 @@ theorem chiN_star_daShiftMulti_mul_daShiftMulti_eq_zero {d : ℕ}
     simp [hw_ne]
   rw [hsum, zero_div]
 
-/-- **Proposition 3.7 (`\label{eq18}`)**: For every multi-index $\alpha \in \mathbb{N}^d$,
+/-- **Proposition 3.7**: For every multi-index $\alpha \in \mathbb{N}^d$,
 $$\lim_{N \to \infty} \chi_N((S^\alpha)^* S^\alpha) =
 \frac{(d - 1)!\,\alpha!}{(d - 1 + |\alpha|)!}.$$ -/
 theorem tendsto_chiN_star_daShiftMulti_mul_self {d : ℕ} [NeZero d] (α : MultiIndex d) :
@@ -914,6 +916,7 @@ theorem tendsto_chiN_sum_shiftStar_mul_shift_add_compact {d : ℕ} [NeZero d]
 
 /-- **Proposition 3.9 (Limit State)**: The weak$^*$ limit state
 $\chi(T) = \int_{\partial\mathbb{B}_d} \pi(T)\, d\sigma$ on $\mathcal{T}_d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def toeplitzLimitState (d : ℕ) [NeZero d] : toeplitzCStarAlgebra d →ₚ[ℂ] ℂ where
   toFun T := ∫ z : ComplexBallBoundary d, continuousSymbol T.1 T.2 z ∂(sphereMeasure d)
   map_add' T₁ T₂ := by
@@ -1082,7 +1085,7 @@ theorem tendsto_chiN_eq_toeplitzLimitState (d : ℕ) [NeZero d] (T : toeplitzCSt
     _ < ε / 3 + ε / 3 + ε / 3 := by linarith
     _ = ε := by ring
 
-/-! ### 3. Szegő-Type Limit Theorem in the Drury–Arveson Space (Theorem 1.1, `\label{eq10}`) -/
+/-! ### 3. Szegő-Type Limit Theorem in the Drury–Arveson Space (Theorem 1.1) -/
 
 private theorem subspaceTrace_degreeSubspace_div_rank_eq_chiN {d : ℕ} [NeZero d] (N : ℕ)
     (T : DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d) :
@@ -1124,7 +1127,7 @@ private theorem subspaceTrace_degreeSubspace_div_rank_eq_chiN {d : ℕ} [NeZero 
       simp only [bN, OrthonormalBasis.coe_mk]
       rfl)
 
-/-- **Theorem 1.1 (`\label{eq10}`, Szegő pair)**: For every $d \ge 1$, the pair
+/-- **Theorem 1.1 (Szegő pair)**: For every $d \ge 1$, the pair
 $(\{P_N\}_{N \ge 0}, \chi)$ is a Szegő pair for the Toeplitz $C^*$-algebra $\mathcal{T}_d$. -/
 theorem isSzegoPair_degreeSubspace_toeplitzCStarAlgebra (d : ℕ) [NeZero d] :
     IsSzegoPair (degreeSubspace d) (toeplitzCStarAlgebra d) (toeplitzLimitState d) := by
@@ -1177,7 +1180,7 @@ theorem gnsSpectralMeasure_toeplitzLimitState_eq_map (d : ℕ) [NeZero d]
     exact map_pow (arvesonSymbolHom d) T n
   rw [hpow, hsym_eq, ContinuousMap.pow_apply]
 
-/-- **Theorem 1.1 (`\label{eq10}`)**: Let $d \ge 1$ and let $T \in \mathcal{T}_d$ be a positive
+/-- **Theorem 1.1**: Let $d \ge 1$ and let $T \in \mathcal{T}_d$ be a positive
 Toeplitz-like operator with continuous symbol $\phi = \pi(T)$. For every
 $g \in C(\mathbb{R}, \mathbb{R})$, the empirical spectral measures
 $\mu_T^N = \frac{1}{d_N}\sum_{j=1}^{d_N} \delta_{\lambda_j(P_N T P_N)}$ satisfy

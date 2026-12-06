@@ -37,6 +37,7 @@ of the offshore oil production model under standard Lean axioms.
   `not_exists_infinite_rfeTrace`, `rfeTerminal_infeasible_iff`, `rfeTerminal_optimal_isMinOn`,
   `rfeStep`, `rfeRunAux`, `rfeFinalState`, `rfeResult`, `isRfeInvariant_rfeFinalState`,
   `isRfeTerminal_rfeFinalState`, `rfeResult_terminates_and_optimal`, `rfeResult_trichotomy`,
+  `exists_rfeTerminal_of_attainment`, `not_exists_validRfeStep_open_interval`,
   `rfeResult_fig1GapMINLP`.
 - **Direct exclusion & oil production**: `IsDirectExcludeTerminal`,
   `mem_excludedMilpSet_iff_noGoodCutExpr_pos`, `IsDirectExcludeStep`,
@@ -48,20 +49,23 @@ of the offshore oil production model under standard Lean axioms.
 
 Corresponds to `main.tex` (`arXiv:2502.21249v2`):
 - Section 3.4: Algorithm 1, Theorem 1, Figure 3, and the three termination outcomes
-  (`infeasible`, `optimal`,
-  `unbounded`), together with comparison to the strict combinatorial cut `\eqref{eq:cut}`.
-- Section 4: end-to-end RFE global maximization of the
-  steady-state offshore oil production model `\eqref{eq:oil-model}`.
+  (`infeasible`, `optimal`, `unbounded`), together with comparison to the strict combinatorial cut
+  Eq. (24).
+- Section 4: end-to-end RFE global maximization of the steady-state offshore oil production model
+  (Eqs. (31a)–(31v)).
 
 ## Formalization Notes
 
-In `arXiv:2502.21249v2`, Algorithm 1 Line 9 parameterizes
-`\eqref{eq:no-good-cut}` by `(\lceil \overline{\bm{\xi}} \rceil, \overline{\bm{y}})` rather than
-the extended-`MILP` selector `(\overline{\bm{\zeta}}, \overline{\bm{y}})`. Fixing and excluding
+In `arXiv:2502.21249v2`, Algorithm 1 Line 9 parameterizes Eq. (25) by
+`(\lceil \overline{\bm{\xi}} \rceil, \overline{\bm{y}})` rather than the extended-`MILP` selector
+`(\overline{\bm{\zeta}}, \overline{\bm{y}})`. Fixing and excluding
 by `(\overline{\bm{\zeta}}, \overline{\bm{y}})` (`IsValidRfeStep`) restores strict non-repetition
 at interior breakpoints, while direct exclusion on `excludedMilpSet` (`IsDirectExcludeStep`) uses
 `(\lceil \overline{\bm{\xi}} \rceil, \overline{\bm{y}})` (`README.md#formalization-notes`,
-`Papers.arxiv-2502.21249.CutParameterization`).
+`Papers.arxiv_2502_21249.CutParameterization`).
+- `exists_rfeTerminal_of_attainment` proves Theorem 1 without `IsClosed P.X` under explicit global
+  solver attainment hypotheses, whereas `not_exists_validRfeStep_open_interval` shows that
+  standalone attainment (`rfeResult`) cannot omit `IsClosed P.X`.
 -/
 
 public section
@@ -234,7 +238,9 @@ lemma isRfeInvariant_def (P : MultilinearMINLP n dims m p) (st : RfeState n dims
 
 /-- The initial state `RfeState.init` satisfies `IsRfeInvariant`. -/
 theorem isRfeInvariant_init (P : MultilinearMINLP n dims m p) :
-    IsRfeInvariant P RfeState.init := by simp [isRfeInvariant_iff]
+    IsRfeInvariant P RfeState.init := by
+  rw [isRfeInvariant_iff (P := P)]
+  simp
 
 private lemma incumbent_invariant_update {P : MultilinearMINLP n dims m p}
     {st st' : RfeState n dims p} {ζ₀ : ∀ j : Fin n, Fin (dims j + 1) → ℝ} {y₀ : Fin p → ℝ}
@@ -630,6 +636,219 @@ theorem rfeResult_trichotomy (P : MultilinearMINLP n dims m p) (hX : IsClosed P.
       rcases hopt ξ y hout with ⟨hfeas, hmin, _⟩
       exact Or.inr (Or.inr ⟨ξ, y, rfl, hfeas, hmin⟩)
 
+private lemma exists_rfeTerminal_from_of_attainment {P : MultilinearMINLP n dims m p}
+    (hMilp : ∀ cuts, (P.excludedExtMilpSet cuts).Nonempty →
+      ∃ q ∈ P.excludedExtMilpSet cuts,
+        IsMinOn (fun r ↦ P.interpObj r.2.1 r.2.2.2) (P.excludedExtMilpSet cuts) q)
+    (hFix : ∀ ζ₀ y₀, (P.fixedMinlpSet ζ₀ y₀).Nonempty →
+      ∃ q ∈ P.fixedMinlpSet ζ₀ y₀,
+        IsMinOn (fun r ↦ P.interpObj (prodWeights r.1) r.2) (P.fixedMinlpSet ζ₀ y₀) q) :
+    ∀ (fuel : ℕ) (st : RfeState n dims p),
+      IsRfeInvariant P st → maxRfeIters dims p ≤ st.cuts.length + fuel →
+      ∃ st' : RfeState n dims p, IsRfeInvariant P st' ∧ IsRfeTerminal P st' ∧
+        st'.cuts.length ≤ maxRfeIters dims p
+  | 0, st, hinv, hfuel => by
+    by_cases hterm : IsRfeTerminal P st
+    · exact ⟨st, hinv, hterm, hinv.cuts_length_le_maxRfeIters⟩
+    · exfalso
+      rw [isRfeTerminal_iff, not_le] at hterm
+      have hne_ext : (P.excludedExtMilpSet st.cuts).Nonempty :=
+        Set.nonempty_iff_ne_empty.mpr fun hempty ↦
+          ne_top_of_lt hterm (erealInf_eq_top_iff.mpr hempty)
+      rcases hMilp st.cuts hne_ext with ⟨⟨ξ_bar, lam_bar, ζ_bar, y_bar⟩, hmem_bar, hmin_bar⟩
+      have hlt_bar : (P.interpObj lam_bar y_bar : EReal) < P.incumbentVal st.incumbent :=
+        (erealInf_eq_coe_of_isMinOn hmem_bar hmin_bar) ▸ hterm
+      have hstep : ∃ st', IsValidRfeStep P st st' := by
+        by_cases hne_fix : (P.fixedMinlpSet ζ_bar y_bar).Nonempty
+        · rcases hFix ζ_bar y_bar hne_fix with ⟨⟨ξ_tilde, y_tilde⟩, hmem_t, hmin_t⟩
+          exact ⟨⟨_, (ζ_bar, y_bar) :: st.cuts⟩, ξ_bar, lam_bar, ζ_bar, y_bar, hmem_bar,
+            hmin_bar, hlt_bar, rfl, Or.inr ⟨ξ_tilde, y_tilde, hmem_t, hmin_t, rfl⟩⟩
+        · exact ⟨⟨st.incumbent, (ζ_bar, y_bar) :: st.cuts⟩, ξ_bar, lam_bar, ζ_bar, y_bar,
+            hmem_bar, hmin_bar, hlt_bar, rfl,
+            Or.inl ⟨Set.not_nonempty_iff_eq_empty.mp hne_fix, rfl⟩⟩
+      rcases hstep with ⟨st', hst'⟩
+      rcases hst'.preserve_invariant hinv with ⟨hinv', hlen'⟩
+      have hmax := hinv'.cuts_length_le_maxRfeIters
+      omega
+  | fuel + 1, st, hinv, hfuel => by
+    by_cases hterm : IsRfeTerminal P st
+    · exact ⟨st, hinv, hterm, hinv.cuts_length_le_maxRfeIters⟩
+    · rw [isRfeTerminal_iff, not_le] at hterm
+      have hne_ext : (P.excludedExtMilpSet st.cuts).Nonempty :=
+        Set.nonempty_iff_ne_empty.mpr fun hempty ↦
+          ne_top_of_lt hterm (erealInf_eq_top_iff.mpr hempty)
+      rcases hMilp st.cuts hne_ext with ⟨⟨ξ_bar, lam_bar, ζ_bar, y_bar⟩, hmem_bar, hmin_bar⟩
+      have hlt_bar : (P.interpObj lam_bar y_bar : EReal) < P.incumbentVal st.incumbent :=
+        (erealInf_eq_coe_of_isMinOn hmem_bar hmin_bar) ▸ hterm
+      have hstep : ∃ st', IsValidRfeStep P st st' := by
+        by_cases hne_fix : (P.fixedMinlpSet ζ_bar y_bar).Nonempty
+        · rcases hFix ζ_bar y_bar hne_fix with ⟨⟨ξ_tilde, y_tilde⟩, hmem_t, hmin_t⟩
+          exact ⟨⟨_, (ζ_bar, y_bar) :: st.cuts⟩, ξ_bar, lam_bar, ζ_bar, y_bar, hmem_bar,
+            hmin_bar, hlt_bar, rfl, Or.inr ⟨ξ_tilde, y_tilde, hmem_t, hmin_t, rfl⟩⟩
+        · exact ⟨⟨st.incumbent, (ζ_bar, y_bar) :: st.cuts⟩, ξ_bar, lam_bar, ζ_bar, y_bar,
+            hmem_bar, hmin_bar, hlt_bar, rfl,
+            Or.inl ⟨Set.not_nonempty_iff_eq_empty.mp hne_fix, rfl⟩⟩
+      rcases hstep with ⟨st', hst'⟩
+      rcases hst'.preserve_invariant hinv with ⟨hinv', hlen'⟩
+      exact exists_rfeTerminal_from_of_attainment hMilp hFix fuel st' hinv' (by omega)
+
+/-- **Solver-existence Theorem 1 without `IsClosed P.X`**: assuming global `MILP` and fixed-`NLP`
+minimizers exist whenever their feasible sets are nonempty (the solver assumption of Algorithm 1),
+there exists a terminal invariant state within `maxRfeIters dims p` cuts satisfying global
+optimality or infeasibility certification. -/
+theorem exists_rfeTerminal_of_attainment (P : MultilinearMINLP n dims m p)
+    (hMilp : ∀ cuts, (P.excludedExtMilpSet cuts).Nonempty →
+      ∃ q ∈ P.excludedExtMilpSet cuts,
+        IsMinOn (fun r ↦ P.interpObj r.2.1 r.2.2.2) (P.excludedExtMilpSet cuts) q)
+    (hFix : ∀ ζ₀ y₀, (P.fixedMinlpSet ζ₀ y₀).Nonempty →
+      ∃ q ∈ P.fixedMinlpSet ζ₀ y₀,
+        IsMinOn (fun r ↦ P.interpObj (prodWeights r.1) r.2) (P.fixedMinlpSet ζ₀ y₀) q) :
+    ∃ st : RfeState n dims p, IsRfeInvariant P st ∧ IsRfeTerminal P st ∧
+      st.cuts.length ≤ maxRfeIters dims p ∧
+      (st.toOutcome = .infeasible ↔ P.minlpFeasibleSet = ∅) ∧
+      st.toOutcome ≠ .unbounded ∧
+      (∀ ξ y, st.toOutcome = .optimal ξ y → P.MinlpFeasible ξ y ∧
+        IsMinOn (fun q ↦ P.interpObj (prodWeights q.1) q.2) P.minlpFeasibleSet (ξ, y) ∧
+        (P.interpObj (prodWeights ξ) y : EReal) = P.erealMinlpOpt) := by
+  rcases exists_rfeTerminal_from_of_attainment hMilp hFix (maxRfeIters dims p) RfeState.init
+      (isRfeInvariant_init P) (by simp) with ⟨st, hinv, hterm, hlen⟩
+  exact ⟨st, hinv, hterm, hlen, (rfeTerminal_infeasible_iff hinv hterm).1,
+    st.toOutcome_ne_unbounded, fun _ _ hopt ↦ rfeTerminal_optimal_isMinOn hinv hterm hopt⟩
+
+private def openDomAxis : BreakpointGrid 1 where
+  point := ![0, 1]
+  strictMono a b hab := by fin_cases a <;> fin_cases b <;> simp at hab ⊢
+
+/-- Minimal 1D instance with open continuous domain `X = {x | 0 < x 0}`, witnessing the necessity
+of `IsClosed P.X` for standalone execution without explicit attainment hypotheses. -/
+noncomputable def openDomMINLP : MultilinearMINLP 1 (fun _ ↦ 1) 0 0 where
+  grid := ⟨fun _ ↦ openDomAxis⟩
+  X := {x | 0 < x 0}
+  objFunc x := x 0
+  objBin := Fin.elim0
+  constrFunc := Fin.elim0
+  constrBin := Fin.elim0
+  rhs := Fin.elim0
+
+private lemma openDom_extMilp_mem {t : ℝ} (ht0 : 0 < t) (ht1 : t ≤ 1) :
+    let ξ : ∀ _ : Fin 1, Fin 2 → ℝ := fun _ ↦ ![1 - t, t]
+    (ξ, prodWeights ξ, (fun _ ↦ ![1, 1]), Fin.elim0) ∈ openDomMINLP.excludedExtMilpSet [] ∧
+      openDomMINLP.interpObj (prodWeights ξ) Fin.elim0 = t := by
+  dsimp only
+  let ξ : ∀ _ : Fin 1, Fin 2 → ℝ := fun _ ↦ ![1 - t, t]
+  have hsum : ∀ j : Fin 1, ∑ i : Fin 2, ξ j i = 1 := fun j ↦ by
+    rw [Fin.sum_univ_two]; dsimp [ξ]; ring
+  have hζ : IsSOS2Selector (fun _ : Fin 1 ↦ (![1, 1] : Fin 2 → ℝ)) := by
+    rw [isSOS2Selector_iff]
+    refine fun j ↦ ⟨fun i ↦ ?_, isSOS2_iff.mpr fun _ _ _ _ ↦ by omega⟩
+    fin_cases i
+    · exact isBinary_one
+    · exact isBinary_one
+  have hpw_le : ∀ k : MultiIdx (fun _ : Fin 1 ↦ 1), prodWeights ξ k ∈ Set.Icc (0 : ℝ) 1 :=
+    fun k ↦ by
+      rw [prodWeights_apply, Fin.prod_univ_one]
+      have hk : k 0 = 0 ∨ k 0 = 1 := by
+        simp only [Fin.ext_iff, Fin.val_zero, Fin.val_one]; omega
+      rcases hk with hk | hk <;> rw [hk] <;> dsimp [ξ] <;> constructor <;> linarith
+  have hcoord : openDomMINLP.coordOfWeights ξ 0 = t := by
+    rw [MultilinearMINLP.coordOfWeights_apply, Fin.sum_univ_two]
+    change (1 - t) * openDomAxis.point 0 + t * openDomAxis.point 1 = t
+    simp [openDomAxis]
+  have hext : openDomMINLP.ExtMilpFeasible ξ (prodWeights ξ) (fun _ ↦ ![1, 1]) Fin.elim0 := by
+    rw [MultilinearMINLP.extMilpFeasible_iff]
+    refine ⟨hsum, hζ, fun j i ↦ ?_, hpw_le, isMarginalConstraints_prodWeights hsum,
+      by change 0 < openDomMINLP.coordOfWeights ξ 0; rw [hcoord]; exact ht0,
+      isBinaryVec_iff.mpr fun i ↦ Fin.elim0 i, fun i ↦ Fin.elim0 i⟩
+    fin_cases i <;> dsimp [ξ] <;> linarith
+  have hobj : openDomMINLP.interpObj (prodWeights ξ) Fin.elim0 = t := by
+    rw [MultilinearMINLP.interpObj_apply, multilinearEval_apply, Fin.sum_univ_zero, add_zero]
+    let k0 : MultiIdx (fun _ : Fin 1 ↦ 1) := ![0]
+    let k1 : MultiIdx (fun _ : Fin 1 ↦ 1) := ![1]
+    have hne : k0 ≠ k1 := fun h ↦ Fin.zero_ne_one (congrFun h 0)
+    have huniv : (Finset.univ : Finset (MultiIdx (fun _ : Fin 1 ↦ 1))) = {k0, k1} := by
+      ext k; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+      have hk : k 0 = 0 ∨ k 0 = 1 := by
+        simp only [Fin.ext_iff, Fin.val_zero, Fin.val_one]; omega
+      rcases hk with h | h
+      · left; ext j; fin_cases j; simp [k0, h]
+      · right; ext j; fin_cases j; simp [k1, h]
+    rw [huniv, Finset.sum_pair hne, prodWeights_apply, prodWeights_apply,
+      Fin.prod_univ_one, Fin.prod_univ_one]
+    simp [openDomMINLP, RectGrid.vertex_apply, openDomAxis, ξ, k0, k1]
+  refine ⟨openDomMINLP.mem_excludedExtMilpSet_iff.mpr
+    ⟨openDomMINLP.mem_extMilpFeasibleSet_iff.mpr hext, fun _ hc ↦ by simp at hc⟩, hobj⟩
+
+/-- **Necessity of `IsClosed P.X` for standalone execution**: on `openDomMINLP` (with open
+continuous domain `X = {x | 0 < x 0}`), `RfeState.init` is non-terminal yet admits no valid RFE
+step because no global `MILP` minimizer is attained. -/
+theorem not_exists_validRfeStep_open_interval :
+    ¬ IsClosed openDomMINLP.X ∧
+      ¬ IsRfeTerminal openDomMINLP RfeState.init ∧
+      ¬ ∃ st' : RfeState 1 (fun _ ↦ 1) 0, IsValidRfeStep openDomMINLP RfeState.init st' := by
+  refine ⟨fun hcl ↦ ?_, fun hterm ↦ ?_, ?_⟩
+  · have hlim : (0 : Fin 1 → ℝ) ∈ closure openDomMINLP.X := by
+      rw [Metric.mem_closure_iff]
+      intro ε hε
+      refine ⟨![min (ε / 2) 1], show 0 < min (ε / 2) 1 by positivity, ?_⟩
+      rw [dist_pi_lt_iff hε]
+      intro j; fin_cases j
+      simpa [Real.dist_eq, abs_of_pos (show 0 < min (ε / 2) 1 by positivity)] using
+        lt_of_le_of_lt (min_le_left _ _) (half_lt_self hε)
+    rw [hcl.closure_eq] at hlim
+    exact lt_irrefl (0 : ℝ) hlim
+  · rw [isRfeTerminal_iff, RfeState.init_incumbent, openDomMINLP.incumbentVal_none,
+      RfeState.init_cuts] at hterm
+    have ⟨hmem, hobj⟩ := openDom_extMilp_mem (t := 1 / 2) (by norm_num) (by norm_num)
+    have hle := le_trans hterm (erealInf_le (obj := fun q ↦ openDomMINLP.interpObj q.2.1 q.2.2.2)
+      hmem)
+    rw [hobj] at hle
+    exact top_le_iff.mp hle |> EReal.coe_ne_top _
+  · rintro ⟨st', ξ_bar, lam_bar, ζ_bar, y_bar, hmem, hmin, _⟩
+    have hext := openDomMINLP.mem_extMilpFeasibleSet_iff.mp
+      (openDomMINLP.mem_excludedExtMilpSet_iff.mp hmem).1
+    have hmilp := hext.milpFeasible
+    have ht0 : 0 < openDomMINLP.coordOfWeights ξ_bar 0 :=
+      (openDomMINLP.extMilpFeasible_iff.mp hext).2.2.2.2.2.1
+    have hbox := hmilp.coordOfWeights_mem_box
+    rw [RectGrid.mem_box_iff] at hbox
+    have ht1 : openDomMINLP.coordOfWeights ξ_bar 0 ≤ 1 := by
+      have h := (hbox 0).2
+      simpa [openDomMINLP, BreakpointGrid.maxPoint_def, Fin.last, openDomAxis] using h
+    have ht_eq : openDomMINLP.coordOfWeights ξ_bar 0 = ξ_bar 0 1 := by
+      rw [MultilinearMINLP.coordOfWeights_apply, Fin.sum_univ_two]
+      change ξ_bar 0 0 * openDomAxis.point 0 + ξ_bar 0 1 * openDomAxis.point 1 = ξ_bar 0 1
+      simp [openDomAxis]
+    have hmarg := (openDomMINLP.milpFeasible_iff.mp hmilp).2.2.1
+    dsimp only at hmarg
+    let k0 : MultiIdx (fun _ : Fin 1 ↦ 1) := ![0]
+    let k1 : MultiIdx (fun _ : Fin 1 ↦ 1) := ![1]
+    have hne : k0 ≠ k1 := fun h ↦ Fin.zero_ne_one (congrFun h 0)
+    have huniv : (Finset.univ : Finset (MultiIdx (fun _ : Fin 1 ↦ 1))) = {k0, k1} := by
+      ext k; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+      have hk : k 0 = 0 ∨ k 0 = 1 := by
+        simp only [Fin.ext_iff, Fin.val_zero, Fin.val_one]; omega
+      rcases hk with h | h
+      · left; ext j; fin_cases j; simp [k0, h]
+      · right; ext j; fin_cases j; simp [k1, h]
+    have hlam1 : ξ_bar 0 1 = lam_bar k1 := by
+      rw [(isMarginalConstraints_iff.mp hmarg) 0 1]
+      have hfilt : Finset.univ.filter (fun k : MultiIdx (fun _ : Fin 1 ↦ 1) ↦ k 0 = 1) = {k1} := by
+        ext k; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+        exact ⟨fun h ↦ by ext j; fin_cases j; simp [k1, h], fun h ↦ by subst h; rfl⟩
+      rw [hfilt, Finset.sum_singleton]
+    have hobj_bar : openDomMINLP.interpObj lam_bar y_bar =
+        openDomMINLP.coordOfWeights ξ_bar 0 := by
+      rw [MultilinearMINLP.interpObj_apply, multilinearEval_apply, Fin.sum_univ_zero, add_zero,
+        huniv, Finset.sum_pair hne]
+      simp [openDomMINLP, RectGrid.vertex_apply, openDomAxis, k0, k1, hlam1]
+    have ⟨hmem', hobj'⟩ := openDom_extMilp_mem
+      (t := openDomMINLP.coordOfWeights ξ_bar 0 / 2) (by linarith) (by linarith)
+    have hle := hmin hmem'
+    change openDomMINLP.interpObj lam_bar y_bar ≤
+      openDomMINLP.interpObj (prodWeights _) Fin.elim0 at hle
+    rw [hobj_bar, hobj'] at hle
+    linarith
+
 end ConvergenceAndRunner
 
 /-- Concrete instantiation of `rfeResult` on the strict-relaxation-gap instance `fig1GapMINLP`,
@@ -943,5 +1162,10 @@ theorem solveOilProductionRfe_sample :
     rcases hsome_spec s_star hres with ⟨hfeas_star, hmax_star⟩
     exact ⟨s_star, rfl, hfeas_star,
       by linarith [hmax_star sampleOilState hfeas_sample], hmax_star⟩
+
+attribute [nolint defsWithUnderscore]
+  RfeState.incumbent RfeState.cuts RfeState.init RfeState.toOutcome IsRfeTerminal
+  IsValidRfeStep IsRfeInvariant maxRfeIters rfeStep rfeRunAux rfeFinalState rfeResult
+  openDomMINLP IsDirectExcludeTerminal IsDirectExcludeStep solveOilProductionRfe
 
 end Papers.arxiv_2502_21249

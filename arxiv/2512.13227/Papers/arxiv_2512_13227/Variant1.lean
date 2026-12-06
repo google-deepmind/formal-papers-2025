@@ -37,8 +37,8 @@ import TauCeti.Analysis.SpecialFunctions.Sqrt
 
 ## Source correspondence
 
-* `\label{alg:2_order_momentum}` (`L356`, Variant 1) & `\label{lemma:V1_relaxed_smoothness}`
-  (`L381`): `variant1BetaState`, `variant1State`, `variant1_convergence`.
+* Algorithm 1 (`L356`, Variant 1) & Theorem 1 (`L381`): `variant1BetaState`,
+  `variant1State`, `variant1_convergence`.
 
 ## Formalization notes
 
@@ -60,6 +60,7 @@ open scoped BigOperators ENNReal NNReal RealInnerProductSpace Topology
 section UniformMidpoint
 
 /-- Uniform probability measure on `[0, 1] ⊆ ℝ` for Variant 1 midpoint sampling. -/
+@[nolint defsWithUnderscore]
 def uniformUnitMeasure : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) 1)
 
 /-- Definitional unfolding of `uniformUnitMeasure`. -/
@@ -79,12 +80,12 @@ theorem integral_uniformUnitMeasure {G : Type*} [NormedAddCommGroup G] [NormedSp
 
 /-- Samples from `uniformUnitMeasure` lie in `Set.Icc 0 1` almost everywhere. -/
 theorem ae_mem_Icc_uniformUnitMeasure : ∀ᵐ b ∂uniformUnitMeasure, b ∈ Set.Icc (0 : ℝ) 1 := by
-  rw [uniformUnitMeasure_def]
-  exact ae_restrict_mem measurableSet_Icc
+  rw [uniformUnitMeasure_def]; exact ae_restrict_mem measurableSet_Icc
 
 variable {Ω Ξ : Type*} {mΩ : MeasurableSpace Ω} [mΞ : MeasurableSpace Ξ]
 
 /-- Adapted i.i.d. sample-pair sequence `(ξ_k, b_k) ~ μD × Uniform[0, 1]`. -/
+@[nolint defsWithUnderscore]
 def IsIndependentSamplePairSeq (ℱ : Filtration ℕ mΩ) (P : Measure Ω) (μD : Measure Ξ)
     (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) : Prop :=
   IsIndependentSampleSeq ℱ P (μD.prod uniformUnitMeasure) (fun k ω ↦ (ξ k ω, b k ω))
@@ -97,9 +98,8 @@ theorem isIndependentSamplePairSeq_def (ℱ : Filtration ℕ mΩ) (P : Measure �
   rfl
 
 /-- Equivalence characterization of `IsIndependentSamplePairSeq`. -/
-@[simp, grind =]
-theorem isIndependentSamplePairSeq_iff {ℱ : Filtration ℕ mΩ} {P : Measure Ω} {μD : Measure Ξ}
-    {ξ : ℕ → Ω → Ξ} {b : ℕ → Ω → ℝ} :
+@[simp, grind =] theorem isIndependentSamplePairSeq_iff {ℱ : Filtration ℕ mΩ} {P : Measure Ω}
+    {μD : Measure Ξ} {ξ : ℕ → Ω → Ξ} {b : ℕ → Ω → ℝ} :
     IsIndependentSamplePairSeq ℱ P μD ξ b ↔
       IsIndependentSampleSeq ℱ P (μD.prod uniformUnitMeasure) (fun k ω ↦ (ξ k ω, b k ω)) := by
   exact Iff.rfl
@@ -189,9 +189,10 @@ section AlgorithmVariant1
 variable {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
 
 /-- General-`β` state trajectory `(x_k, m_k)` of midpoint Hessian-corrected LMO momentum. -/
+@[nolint defsWithUnderscore]
 def variant1BetaState (f_ξ : Ξ → E → ℝ) (_η α β : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) : ℕ → Ω → E × E
-  | 0, _ => (x₀, m₀)
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) : ℕ → Ω → E × E
+  | 0, ω => (x₀, m₀ ω)
   | k + 1, ω =>
     let st := variant1BetaState f_ξ _η α β lmo ξ b x₀ m₀ k ω
     let x_next := st.1 + lmo st.2
@@ -200,14 +201,12 @@ def variant1BetaState (f_ξ : Ξ → E → ℝ) (_η α β : ℝ) (lmo : E → E
       TauCeti.hessianOperator (f_ξ (ξ k ω)) x_mid (x_next - st.1)) +
       α • gradient (f_ξ (ξ k ω)) x_next)
 
-@[simp, grind =]
-theorem variant1BetaState_zero (f_ξ : Ξ → E → ℝ) (η α β : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (ω : Ω) :
-    variant1BetaState f_ξ η α β lmo ξ b x₀ m₀ 0 ω = (x₀, m₀) := by rfl
+@[simp, grind =] theorem variant1BetaState_zero (f_ξ : Ξ → E → ℝ) (η α β : ℝ) (lmo : E → E)
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (ω : Ω) :
+    variant1BetaState f_ξ η α β lmo ξ b x₀ m₀ 0 ω = (x₀, m₀ ω) := by rfl
 
-@[simp, grind =]
-theorem variant1BetaState_succ (f_ξ : Ξ → E → ℝ) (η α β : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+@[simp, grind =] theorem variant1BetaState_succ (f_ξ : Ξ → E → ℝ) (η α β : ℝ) (lmo : E → E)
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     variant1BetaState f_ξ η α β lmo ξ b x₀ m₀ (k + 1) ω =
       let st := variant1BetaState f_ξ η α β lmo ξ b x₀ m₀ k ω
       let x_next := st.1 + lmo st.2
@@ -217,9 +216,10 @@ theorem variant1BetaState_succ (f_ξ : Ξ → E → ℝ) (η α β : ℝ) (lmo :
         α • gradient (f_ξ (ξ k ω)) x_next) := by rfl
 
 /-- Midpoint Hessian-corrected LMO momentum `(x_k, m_k)` for `β = 1 - α`, avoiding division. -/
+@[nolint defsWithUnderscore]
 def variant1State (f_ξ : Ξ → E → ℝ) (_η α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) : ℕ → Ω → E × E
-  | 0, _ => (x₀, m₀)
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) : ℕ → Ω → E × E
+  | 0, ω => (x₀, m₀ ω)
   | k + 1, ω =>
     let st := variant1State f_ξ _η α lmo ξ b x₀ m₀ k ω
     let x_next := st.1 + lmo st.2
@@ -228,14 +228,12 @@ def variant1State (f_ξ : Ξ → E → ℝ) (_η α : ℝ) (lmo : E → E)
       TauCeti.hessianOperator (f_ξ (ξ k ω)) x_mid (x_next - st.1)) +
       α • gradient (f_ξ (ξ k ω)) x_next)
 
-@[simp, grind =]
-theorem variant1State_zero (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (ω : Ω) :
-    variant1State f_ξ η α lmo ξ b x₀ m₀ 0 ω = (x₀, m₀) := by rfl
+@[simp, grind =] theorem variant1State_zero (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (ω : Ω) :
+    variant1State f_ξ η α lmo ξ b x₀ m₀ 0 ω = (x₀, m₀ ω) := by rfl
 
-@[simp, grind =]
-theorem variant1State_succ (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+@[simp, grind =] theorem variant1State_succ (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     variant1State f_ξ η α lmo ξ b x₀ m₀ (k + 1) ω =
       let st := variant1State f_ξ η α lmo ξ b x₀ m₀ k ω
       let x_next := st.1 + lmo st.2
@@ -246,7 +244,7 @@ theorem variant1State_succ (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → 
 
 /-- When `α ≠ 1`, `variant1BetaState` with `β = 1 - α` equals `variant1State`. -/
 theorem variant1BetaState_one_sub (f_ξ : Ξ → E → ℝ) (η : ℝ) {α : ℝ} (hα : α ≠ 1)
-    (lmo : E → E) (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) :
+    (lmo : E → E) (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) :
     variant1BetaState f_ξ η α (1 - α) lmo ξ b x₀ m₀ =
       variant1State f_ξ η α lmo ξ b x₀ m₀ := by
   funext k ω
@@ -256,55 +254,55 @@ theorem variant1BetaState_one_sub (f_ξ : Ξ → E → ℝ) (η : ℝ) {α : ℝ
   | succ k ih => simp [variant1BetaState_succ, variant1State_succ, ih, div_self hsub]
 
 /-- Iterate sequence `x_k` of midpoint Hessian-corrected LMO momentum (`β = 1 - α`). -/
+@[nolint defsWithUnderscore]
 def variant1Iterates (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (k : ℕ) (ω : Ω) : E :=
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) : E :=
   (variant1State f_ξ η α lmo ξ b x₀ m₀ k ω).1
 
 theorem variant1Iterates_def (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     variant1Iterates f_ξ η α lmo ξ b x₀ m₀ k ω =
       (variant1State f_ξ η α lmo ξ b x₀ m₀ k ω).1 := by rfl
 
-@[simp, grind =]
-theorem variant1Iterates_apply (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+@[simp, grind =] theorem variant1Iterates_apply (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     variant1Iterates f_ξ η α lmo ξ b x₀ m₀ k ω =
       (variant1State f_ξ η α lmo ξ b x₀ m₀ k ω).1 := by rfl
 
 /-- Momentum sequence `m_k` of midpoint Hessian-corrected LMO momentum (`β = 1 - α`). -/
+@[nolint defsWithUnderscore]
 def variant1Momentum (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (k : ℕ) (ω : Ω) : E :=
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) : E :=
   (variant1State f_ξ η α lmo ξ b x₀ m₀ k ω).2
 
 theorem variant1Momentum_def (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     variant1Momentum f_ξ η α lmo ξ b x₀ m₀ k ω =
       (variant1State f_ξ η α lmo ξ b x₀ m₀ k ω).2 := by rfl
 
-@[simp, grind =]
-theorem variant1Momentum_apply (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+@[simp, grind =] theorem variant1Momentum_apply (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     variant1Momentum f_ξ η α lmo ξ b x₀ m₀ k ω =
       (variant1State f_ξ η α lmo ξ b x₀ m₀ k ω).2 := by rfl
 
 @[grind =]
 theorem variant1Iterates_zero (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (ω : Ω) :
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (ω : Ω) :
     variant1Iterates f_ξ η α lmo ξ b x₀ m₀ 0 ω = x₀ := by rfl
 
 theorem variant1Iterates_succ (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     variant1Iterates f_ξ η α lmo ξ b x₀ m₀ (k + 1) ω =
       variant1Iterates f_ξ η α lmo ξ b x₀ m₀ k ω +
         lmo (variant1Momentum f_ξ η α lmo ξ b x₀ m₀ k ω) := by rfl
 
 @[grind =]
 theorem variant1Momentum_zero (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (ω : Ω) :
-    variant1Momentum f_ξ η α lmo ξ b x₀ m₀ 0 ω = m₀ := by rfl
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (ω : Ω) :
+    variant1Momentum f_ξ η α lmo ξ b x₀ m₀ 0 ω = m₀ ω := by rfl
 
 theorem variant1Momentum_succ (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     variant1Momentum f_ξ η α lmo ξ b x₀ m₀ (k + 1) ω =
       (1 - α) • (variant1Momentum f_ξ η α lmo ξ b x₀ m₀ k ω +
         TauCeti.hessianOperator (f_ξ (ξ k ω))
@@ -318,7 +316,7 @@ theorem variant1Momentum_succ (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E �
 theorem variant1Iterates_isLmoStep {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [MeasurableSpace E] {e : E ≃L[ℝ] F} {η α : ℝ} {lmo : E → E}
     (hlmo : IsMeasurableLmo e η lmo) (f_ξ : Ξ → E → ℝ) (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     IsLmoStep e η (variant1Iterates f_ξ η α lmo ξ b x₀ m₀ k ω)
       (variant1Momentum f_ξ η α lmo ξ b x₀ m₀ k ω)
       (variant1Iterates f_ξ η α lmo ξ b x₀ m₀ (k + 1) ω) := by
@@ -329,7 +327,7 @@ theorem variant1Iterates_isLmoStep {F : Type*} [NormedAddCommGroup F] [NormedSpa
 theorem variant1Iterates_norm_sub_le {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [MeasurableSpace E] {e : E ≃L[ℝ] F} {η α : ℝ} {lmo : E → E}
     (hlmo : IsMeasurableLmo e η lmo) (f_ξ : Ξ → E → ℝ) (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     ‖e (variant1Iterates f_ξ η α lmo ξ b x₀ m₀ (k + 1) ω -
       variant1Iterates f_ξ η α lmo ξ b x₀ m₀ k ω)‖ ≤ η :=
   (variant1Iterates_isLmoStep hlmo f_ξ ξ b x₀ m₀ k ω).norm_sub_le
@@ -486,8 +484,8 @@ private lemma caratheodory_grad_hess_surrogates {Ξ E : Type*} [MeasurableSpace 
 
 private def surrogateState {Ω Ξ E : Type*} [Add E] [Sub E] [SMul ℝ E]
     (Φ_g : E × Ξ → E) (Φ_H : (E × E) × Ξ → E) (α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ m₀ : E) : ℕ → Ω → E × E
-  | 0, _ => (x₀, m₀)
+    (ξ : ℕ → Ω → Ξ) (b : ℕ → Ω → ℝ) (x₀ : E) (m₀ : Ω → E) : ℕ → Ω → E × E
+  | 0, ω => (x₀, m₀ ω)
   | k + 1, ω =>
     let st := surrogateState Φ_g Φ_H α lmo ξ b x₀ m₀ k ω
     let x_next := st.1 + lmo st.2
@@ -502,10 +500,11 @@ private lemma surrogateState_measurable {Ω Ξ E : Type*} {mΩ : MeasurableSpace
     (hpair : IsIndependentSamplePairSeq ℱ P μD ξ b)
     {Φ_g : E × Ξ → E} {Φ_H : (E × E) × Ξ → E}
     (hΦ_g : StronglyMeasurable Φ_g) (hΦ_H : StronglyMeasurable Φ_H)
-    (α : ℝ) {lmo : E → E} (hlmo : Measurable lmo) (x₀ m₀ : E) (k : ℕ) :
+    (α : ℝ) {lmo : E → E} (hlmo : Measurable lmo) (x₀ : E) {m₀ : Ω → E}
+    (hm₀ : Measurable[ℱ 0] m₀) (k : ℕ) :
     Measurable[ℱ k] (surrogateState Φ_g Φ_H α lmo ξ b x₀ m₀ k) := by
   induction k with
-  | zero => exact measurable_const
+  | zero => exact measurable_const.prodMk hm₀
   | succ k ih =>
     have ih' := ih.mono (ℱ.mono (Nat.le_succ k)) le_rfl
     have hx := measurable_fst.comp ih'; have hm := measurable_snd.comp ih'
@@ -533,7 +532,7 @@ private lemma surrogateState_ae_eq {Ω Ξ E : Type*} {mΩ : MeasurableSpace Ω} 
     [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
     {ℱ : Filtration ℕ mΩ} {P : Measure Ω} {μD : Measure Ξ}
     {ξ : ℕ → Ω → Ξ} {b : ℕ → Ω → ℝ} (hpair : IsIndependentSamplePairSeq ℱ P μD ξ b)
-    (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E) (x₀ m₀ : E)
+    (f_ξ : Ξ → E → ℝ) (η α : ℝ) (lmo : E → E) (x₀ : E) (m₀ : Ω → E)
     {Φ_g : E × Ξ → E} {Φ_H : (E × E) × Ξ → E}
     (hΦ_g : ∀ᵐ z ∂μD, ∀ x : E, gradient (f_ξ z) x = Φ_g (x, z))
     (hΦ_H : ∀ᵐ z ∂μD, ∀ p : E × E, TauCeti.hessianOperator (f_ξ z) p.1 p.2 = Φ_H (p, z))
@@ -965,14 +964,15 @@ theorem variant1_convergence
     (hnc : IsNormComparison e ρ_low ρ_high θ_low θ_high)
     {ξ : ℕ → Ω → Ξ} {b : ℕ → Ω → ℝ}
     (hpair : IsIndependentSamplePairSeq ℱ P μD ξ b)
-    (lmo : E → E) (x₀ m₀ : E) (K : ℕ) :
+    (lmo : E → E) (x₀ : E) (m₀ : Ω → E) (hm₀_meas : Measurable[ℱ 0] m₀)
+    (hm₀_int : Integrable (fun ω ↦ ‖dualOfInner e (m₀ ω - gradient f x₀)‖) P) (K : ℕ) :
     let hat_eta : ℝ := (1 / (80 * L₁)) * (ρ_high / ρ_low)⁻¹
     let α : ℝ := 1 / ((K : ℝ) + 1) ^ ((2 : ℝ) / 3)
     let η : ℝ := hat_eta / ((K : ℝ) + 1) ^ ((2 : ℝ) / 3)
     IsMeasurableLmo e η lmo →
       minExpectedGradNorm P e f (variant1Iterates f_ξ η α lmo ξ b x₀ m₀) K ≤
         2 * (f x₀ - f_inf) / (hat_eta * ((K : ℝ) + 1) ^ ((1 : ℝ) / 3)) +
-        4 * (‖dualOfInner e (m₀ - gradient f x₀)‖ + ρ_high * σ_g) /
+        4 * ((∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) + ρ_high * σ_g) /
           ((K : ℝ) + 1) ^ ((1 : ℝ) / 3) +
         hat_eta * L₀ * Real.exp (L₁ * hat_eta) / ((K : ℝ) + 1) ^ ((2 : ℝ) / 3) +
         12 * (ρ_high / ρ_low) * (hat_eta * L₀ / ((K : ℝ) + 1) ^ ((1 : ℝ) / 3)) *
@@ -998,7 +998,10 @@ theorem variant1_convergence
         (Finset.mem_range.mpr (Nat.zero_lt_succ K))).trans_eq hterm0)
         (Finset.le_inf' Finset.nonempty_range_add_one _ fun _ _ ↦
           integral_nonneg fun _ ↦ norm_nonneg _)
-    rw [hmin0]; have hΔ : 0 ≤ f x₀ - f_inf := sub_nonneg.mpr (hbdd.le x₀); positivity
+    rw [hmin0]; have hΔ : 0 ≤ f x₀ - f_inf := sub_nonneg.mpr (hbdd.le x₀)
+    have hg₀ : 0 ≤ ∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P :=
+      integral_nonneg fun _ ↦ norm_nonneg _
+    positivity
   have hρ_le := hnc.rho_le; have hα0 : 0 < α := by dsimp [α]; positivity
   have hα1 : α ≤ 1 := div_le_one_of_le₀ hK23_ge1 (by positivity)
   have hη_pos : 0 < η := by dsimp [η]; positivity
@@ -1011,7 +1014,7 @@ theorem variant1_convergence
   let x_tilde : ℕ → Ω → E := fun k ω ↦ (st k ω).1
   let m_tilde : ℕ → Ω → E := fun k ω ↦ (st k ω).2
   have hst_meas : ∀ k, Measurable[ℱ k] (st k) := fun k ↦
-    surrogateState_measurable hpair hΦ_g_sm hΦ_H_sm α hlmo.measurable x₀ m₀ k
+    surrogateState_measurable hpair hΦ_g_sm hΦ_H_sm α hlmo.measurable x₀ hm₀_meas k
   have hx_tilde_meas : ∀ k, Measurable[ℱ k] (x_tilde k) := fun k ↦
     measurable_fst.comp (hst_meas k)
   have hx_next_meas : ∀ k, Measurable[ℱ k] (fun ω ↦ x_tilde k ω + lmo (m_tilde k ω)) := fun k ↦
@@ -1127,12 +1130,12 @@ theorem variant1_convergence
     ∑ t ∈ Finset.range k, ((1 - α) ^ (k - 1 - t) * α) • V_meas t ω
   let e_tilde : ℕ → Ω → E := fun k ω ↦ m_tilde k ω - gradient f (x_tilde k ω)
   let e_unroll : ℕ → Ω → E := fun k ω ↦
-    (1 - α) ^ k • (m₀ - gradient f x₀) + W_sum k ω + V_sum k ω
+    (1 - α) ^ k • (m₀ ω - gradient f x₀) + W_sum k ω + V_sum k ω
   have he_unroll : ∀ k, e_tilde k =ᵐ[P] e_unroll k := fun k ↦ by
     induction k with
     | zero =>
       exact .of_forall fun ω ↦ by simp [e_tilde, e_unroll, W_sum, V_sum,
-        show x_tilde 0 ω = x₀ from rfl, show m_tilde 0 ω = m₀ from rfl]
+        show x_tilde 0 ω = x₀ from rfl, show m_tilde 0 ω = m₀ ω from rfl]
     | succ k ih =>
       filter_upwards [ih, ae_pullback_null_of_ae hpair hΦ_g_ae k,
         ae_pullback_null_of_ae hpair hΦ_H_ae k, hΦ_W_ae k, hΦ_V_ae k] with
@@ -1247,14 +1250,16 @@ theorem variant1_convergence
   have hV_int : ∀ k, Integrable (fun ω ↦ ‖V_sum k ω‖) P := fun k ↦
     (integrable_finsetSum _ fun t _ ↦ (hV_mds.integrable t).smul _).norm
   have he_pt : ∀ k ω, ‖dualOfInner e (e_unroll k ω)‖ ≤
-      (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+      (1 - α) ^ k * ‖dualOfInner e (m₀ ω - gradient f x₀)‖ +
         ρ_high * ‖W_sum k ω‖ + ρ_high * ‖V_sum k ω‖ := fun k ω ↦ by
-    rw [show e_unroll k ω = (1 - α) ^ k • (m₀ - gradient f x₀) + W_sum k ω + V_sum k ω from rfl,
-      dualOfInner_add, dualOfInner_add, dualOfInner_smul]
+    rw [show e_unroll k ω = (1 - α) ^ k • (m₀ ω - gradient f x₀) + W_sum k ω + V_sum k ω
+      from rfl, dualOfInner_add, dualOfInner_add, dualOfInner_smul]
     refine (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add ?_
       (hnc.dual_le_rho_high_mul _))) (hnc.dual_le_rho_high_mul _))
     rw [norm_smul, Real.norm_of_nonneg (pow_nonneg (sub_nonneg.mpr hα1) _)]
   have he_sm : ∀ k, StronglyMeasurable (fun ω ↦ ‖dualOfInner e (e_unroll k ω)‖) := fun k ↦ by
+    have hm₀_sm : StronglyMeasurable (fun ω ↦ (1 - α) ^ k • (m₀ ω - gradient f x₀)) :=
+      (((hm₀_meas.mono (ℱ.le 0) le_rfl).sub measurable_const).stronglyMeasurable.const_smul _)
     have hW_sm : StronglyMeasurable (W_sum k) := by
       rw [show W_sum k = ∑ t ∈ Finset.range k, fun ω ↦ (1 - α) ^ (k - t) • W_meas t ω from
         funext fun ω ↦ by simp [W_sum, Finset.sum_apply]]
@@ -1267,13 +1272,13 @@ theorem variant1_convergence
       exact Finset.stronglyMeasurable_sum _ fun t _ ↦
         ((hV_mds.stronglyMeasurable_succ t).mono (ℱ.le (t + 1))).const_smul _
     exact ((NonsmoothOptimization.continuous_dualOfInner e).comp_stronglyMeasurable
-      ((stronglyMeasurable_const.add hW_sm).add hV_sm)).norm
+      ((hm₀_sm.add hW_sm).add hV_sm)).norm
   have he_int : ∀ k, Integrable (fun ω ↦ ‖dualOfInner e (e_unroll k ω)‖) P := fun k ↦
-    (((integrable_const _).add ((hW_int k).const_mul ρ_high)).add
+    (((hm₀_int.const_mul ((1 - α) ^ k)).add ((hW_int k).const_mul ρ_high)).add
       ((hV_int k).const_mul ρ_high)).mono' (he_sm k).aestronglyMeasurable
       (.of_forall fun ω ↦ by rw [Real.norm_of_nonneg (norm_nonneg _)]; exact he_pt k ω)
   have herr_k_bound : ∀ k : ℕ, ∫ ω, ‖dualOfInner e (m k ω - gradient f (x k ω))‖ ∂P ≤
-      (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+      (1 - α) ^ k * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) +
       ρ_high * (η / Real.sqrt α) * BHat + ρ_high * Real.sqrt α * σ_g +
       ρ_high * cHat * η * ∑ t ∈ Finset.range k, (1 - α) ^ (k - t) *
         ∫ ω, ‖dualOfInner e (gradient f (x t ω))‖ ∂P := fun k ↦ by
@@ -1282,19 +1287,19 @@ theorem variant1_convergence
       filter_upwards [hx_ae k, hm_ae k, he_unroll k] with ω hxω hmω heω
       rw [show m k ω - gradient f (x k ω) = e_tilde k ω by simp [e_tilde, x, m, hxω, hmω], heω]
     rw [integral_congr_ae hae_eq]
-    have hi1 := integrable_const (μ := P) ((1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖)
+    have hi1 := hm₀_int.const_mul ((1 - α) ^ k)
     have hi2 := (hW_int k).const_mul ρ_high; have hi3 := (hV_int k).const_mul ρ_high
     have hi12 : Integrable (fun ω ↦
-        (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ + ρ_high * ‖W_sum k ω‖) P :=
+        (1 - α) ^ k * ‖dualOfInner e (m₀ ω - gradient f x₀)‖ + ρ_high * ‖W_sum k ω‖) P :=
       hi1.add hi2
     have hi123 : Integrable (fun ω ↦
-        (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ + ρ_high * ‖W_sum k ω‖ +
+        (1 - α) ^ k * ‖dualOfInner e (m₀ ω - gradient f x₀)‖ + ρ_high * ‖W_sum k ω‖ +
           ρ_high * ‖V_sum k ω‖) P := hi12.add hi3
     have hmono : ∫ ω, ‖dualOfInner e (e_unroll k ω)‖ ∂P ≤
-        (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+        (1 - α) ^ k * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) +
           ρ_high * ∫ ω, ‖W_sum k ω‖ ∂P + ρ_high * ∫ ω, ‖V_sum k ω‖ ∂P := by
       refine (integral_mono (he_int k) hi123 (he_pt k)).trans_eq ?_
-      rw [integral_add hi12 hi3, integral_add hi1 hi2, integral_const, probReal_univ, one_smul,
+      rw [integral_add hi12 hi3, integral_add hi1 hi2, integral_const_mul,
         integral_const_mul, integral_const_mul]
     have hW_peel_bound : ∫ ω, ‖W_sum k ω‖ ∂P ≤ (η / Real.sqrt α) * BHat +
         cHat * η * ∑ t ∈ Finset.range k, (1 - α) ^ (k - t) *
@@ -1367,7 +1372,7 @@ theorem variant1_convergence
   rw [← Finset.mul_sum] at hdesc
   have herr_sum : ∑ k ∈ Finset.range (K + 1), η * ∫ ω, ‖dualOfInner e (m k ω -
         gradient f (x k ω))‖ ∂P ≤
-      (η / α) * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+      (η / α) * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) +
       ((K : ℝ) + 1) * η * (ρ_high * (η / Real.sqrt α) * BHat + ρ_high * Real.sqrt α * σ_g) +
       (η * (ρ_high * cHat * (η / α))) *
         ∑ k ∈ Finset.range (K + 1), ∫ ω, ‖dualOfInner e (gradient f (x k ω))‖ ∂P := by
@@ -1376,10 +1381,10 @@ theorem variant1_convergence
     simp only [mul_add, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
       Finset.card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one] at hsum1
     have h1 : η * ∑ k ∈ Finset.range (K + 1), (1 - α) ^ k *
-        ‖dualOfInner e (m₀ - gradient f x₀)‖ ≤
-        (η / α) * ‖dualOfInner e (m₀ - gradient f x₀)‖ := by
+        (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) ≤
+        (η / α) * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) := by
       have hm := mul_le_mul_of_nonneg_right (sum_one_sub_pow_le hα0 hα1 (K + 1))
-        (norm_nonneg (dualOfInner e (m₀ - gradient f x₀)))
+        (integral_nonneg (μ := P) fun ω ↦ norm_nonneg (dualOfInner e (m₀ ω - gradient f x₀)))
       rw [← Finset.sum_mul]
       exact (mul_le_mul_of_nonneg_left hm hη_pos.le).trans_eq (by rw [div_eq_mul_inv]; ring)
     have h2 : η * (ρ_high * cHat * η * ∑ k ∈ Finset.range (K + 1), ∑ t ∈ Finset.range k,
@@ -1447,7 +1452,7 @@ theorem variant1_logisticWelsch_witness :
          let lmo₂ : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
            fun u ↦ (-η / ‖u‖) • u
          minExpectedGradNorm P e₂ f (variant1Iterates f_ξ η α lmo₂
-           (fun k ω ↦ (ω k).1) (fun k ω ↦ (ω k).2) x₀ m₀) K ≤
+           (fun k ω ↦ (ω k).1) (fun k ω ↦ (ω k).2) x₀ (fun _ ↦ m₀)) K ≤
            2 * (f x₀ - 0) / (hat_eta * ((K : ℝ) + 1) ^ ((1 : ℝ) / 3)) +
            4 * (‖dualOfInner e₂ (m₀ - gradient f x₀)‖ + 1 * 1) /
              ((K : ℝ) + 1) ^ ((1 : ℝ) / 3) +
@@ -1461,7 +1466,7 @@ theorem variant1_logisticWelsch_witness :
          let lmo_inf : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
            fun u ↦ WithLp.toLp 2 (fun i : Fin 2 ↦ -η * Real.sign (u i))
          minExpectedGradNorm P e_inf f (variant1Iterates f_ξ η α lmo_inf
-           (fun k ω ↦ (ω k).1) (fun k ω ↦ (ω k).2) x₀ m₀) K ≤
+           (fun k ω ↦ (ω k).1) (fun k ω ↦ (ω k).2) x₀ (fun _ ↦ m₀)) K ≤
            2 * (f x₀ - 0) / (hat_eta * ((K : ℝ) + 1) ^ ((1 : ℝ) / 3)) +
            4 * (‖dualOfInner e_inf (m₀ - gradient f x₀)‖ + Real.sqrt 2 * 1) /
              ((K : ℝ) + 1) ^ ((1 : ℝ) / 3) +
@@ -1477,10 +1482,13 @@ theorem variant1_logisticWelsch_witness :
     ((hsmooth.of_le le_top).contDiffAt (n := 2) (x := x)).hasFDerivAt_gradient.differentiableAt
   obtain ⟨ℱ, P, hprob_P, hpair⟩ := exists_independentSamplePairSeq fairBoolMeasure
   refine ⟨ℱ, P, hprob_P, hpair, fun x₀ m₀ K ↦ ⟨?_, ?_⟩⟩
-  · exact variant1_convergence hgrad_var hhess_var hbdd hgrad_lip₂ one_pos htwice hnc₂ hpair
-      _ x₀ m₀ K (isMeasurableLmo_l2 (by positivity))
-  · exact variant1_convergence hgrad_var hhess_var hbdd hgrad_lip_inf one_pos htwice hnc_inf hpair
-      _ x₀ m₀ K (isMeasurableLmo_linfty_fin2 (by positivity))
+  · simpa only [integral_const, probReal_univ, one_smul] using variant1_convergence
+      hgrad_var hhess_var hbdd hgrad_lip₂ one_pos htwice hnc₂ hpair
+      _ x₀ (fun _ ↦ m₀) measurable_const (integrable_const _) K (isMeasurableLmo_l2 (by positivity))
+  · simpa only [integral_const, probReal_univ, one_smul] using variant1_convergence
+      hgrad_var hhess_var hbdd hgrad_lip_inf one_pos htwice hnc_inf hpair
+      _ x₀ (fun _ ↦ m₀) measurable_const (integrable_const _) K
+      (isMeasurableLmo_linfty_fin2 (by positivity))
 
 end CounterexampleAndWitness
 

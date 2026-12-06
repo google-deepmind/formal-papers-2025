@@ -17,8 +17,8 @@ public import Papers.arxiv_2504_19933.Reward
 # Horizon-Boundary Counterexample and Multi-Case Truncation Witnesses on `loanProcessDTAP`
 
 Constructs concrete `loanProcessDTAP` execution traces exercising the Theorem 1
-(`\label{proof:reward}`, `\label{eq:sum_rewards}`) horizon-boundary analysis from
-`Papers.«arxiv-2504.19933».Reward` strictly via the public `DTAPTrace` constructor and `@[simp]`
+(Eq. (4)) horizon-boundary analysis from
+`Papers.arxiv_2504_19933.Reward` strictly via the public `DTAPTrace` constructor and `@[simp]`
 evaluation APIs:
 
 - `counterexampleEpisode`: single-case (`C_max = 1`) trace ending at `τ_max = 10` whose final
@@ -31,22 +31,22 @@ evaluation APIs:
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.19933».counterexampleEpisode`,
-  `Papers.«arxiv-2504.19933».counterexampleEpisode_episodeDecisionReturn_one_ne`.
-- `Papers.«arxiv-2504.19933».atHorizonEpisode`,
-  `Papers.«arxiv-2504.19933».atHorizonEpisode_eq_neg_mul_avgCycleTime`.
-- `Papers.«arxiv-2504.19933».truncatedMultiCaseEpisode`,
-  `Papers.«arxiv-2504.19933».truncatedMultiCaseEpisode_nonempty_all_and_cycleTime`.
+- `Papers.arxiv_2504_19933.counterexampleEpisode`,
+  `Papers.arxiv_2504_19933.counterexampleEpisode_episodeDecisionReturn_one_ne`.
+- `Papers.arxiv_2504_19933.atHorizonEpisode`,
+  `Papers.arxiv_2504_19933.atHorizonEpisode_eq_neg_mul_avgCycleTime`.
+- `Papers.arxiv_2504_19933.truncatedMultiCaseEpisode`,
+  `Papers.arxiv_2504_19933.truncatedMultiCaseEpisode_nonempty_all_and_cycleTime`.
 
 ## Source correspondence
 
 Corresponds to `04_method.tex` (`arXiv:2504.19933v1`,
-`\label{subsec:rewards}`, `\label{proof:reward}`, `\label{eq:sum_rewards}`).
+Section 4.4, Theorem 1, Eq. (4)).
 
 ## Formalization notes
 
 Constructs `counterexampleEpisode` and proves `counterexampleEpisode_episodeDecisionReturn_one_ne`
-disproving unadjusted `\label{eq:sum_rewards}` when `θ_{t_max} < τ_max`.
+disproving unadjusted Eq. (4) when `θ_{t_max} < τ_max`.
 -/
 
 public section
@@ -74,7 +74,8 @@ private lemma ce1_time : ce1.currentTime = 1 := by simp [ce1]
 private lemma ce1_state : ce1.state = ce0.state.caseArrival loanCaseZero := by simp [ce1]
 
 private def ce2 : DTAPTrace loanProcessDTAP :=
-  ce1.planActivity 1 loanCaseZero (by rw [ce1_state, ce0_state]; simp)
+  ce1.planActivity 1 loanCaseZero
+    (by rw [ce1_state, ce0_state]; simp [DTAPState.isFeasibleCaseAssignment_iff])
 
 private lemma ce2_time : ce2.currentTime = 1 := by simp [ce2, ce1_time]
 private lemma ce2_state : ce2.state = ce1.state.planActivity 1 loanCaseZero := by simp [ce2]
@@ -102,7 +103,8 @@ private lemma ce4_state : ce4.state = ce3.state.completeActivity loanAssignStage
 
 private def ce5 : DTAPTrace loanProcessDTAP :=
   ce4.planActivity 1 (loanCaseZero.withActivity 1) (by
-    rw [ce4_state, ce3_state, ce2_state, ce1_state, ce0_state]; simp)
+    rw [ce4_state, ce3_state, ce2_state, ce1_state, ce0_state]
+    simp [DTAPState.isFeasibleCaseAssignment_iff])
 
 private lemma ce5_time : ce5.currentTime = 4 := by simp [ce5, ce4_time]
 private lemma ce5_state : ce5.state = ce4.state.planActivity 1 (loanCaseZero.withActivity 1) := by
@@ -188,7 +190,7 @@ theorem counterexampleEpisode_terminalHorizonReward :
   simp [counterexampleEpisode, ce7, ce6, ce5, ce4, ce3, ce2, ce1, ce0]
   norm_num
 
-/-- Counterexample to unadjusted `\label{eq:sum_rewards}` when `θ_{t_max} < τ_max`: on
+/-- Counterexample to unadjusted Eq. (4) when `θ_{t_max} < τ_max`: on
 `loanProcessDTAP`, `R_{t_max} = -3 ≠ -6 = - C_max * W`. -/
 theorem counterexampleEpisode_episodeDecisionReturn_one_ne :
     counterexampleEpisode.episodeDecisionReturn 1 ≠
@@ -216,7 +218,8 @@ private lemma ah1_state : ah1.state = ah0.state.caseArrival atHorizonCase := by 
 /-- Witness episode on `loanProcessDTAP` whose final assignment decision occurs at `τ_max = 10`,
 verifying unadjusted `R_{t_max} = - C_max * W` via the public `DTAPTrace` API. -/
 def atHorizonEpisode : DTAPTrace loanProcessDTAP :=
-  ah1.planActivity 0 atHorizonCase (by rw [ah1_state, ah0_state]; simp)
+  ah1.planActivity 0 atHorizonCase
+    (by rw [ah1_state, ah0_state]; simp [DTAPState.isFeasibleCaseAssignment_iff])
 
 /-- For `atHorizonEpisode`, `episodeDecisionReturn_one_eq_of_lastDecision_at_horizon` directly
 establishes `R_{t_max} = - C_max * W` (`= 0`) via the public `DTAPTrace` evaluation API. -/
@@ -251,7 +254,8 @@ private lemma tmc1_time : tmc1.currentTime = 1 := by simp [tmc1]
 private lemma tmc1_state : tmc1.state = tmc0.state.caseArrival multiCaseZero := by simp [tmc1]
 
 private def tmc2 : DTAPTrace loanProcessDTAP :=
-  tmc1.planActivity 0 multiCaseZero (by rw [tmc1_state, tmc0_state]; simp)
+  tmc1.planActivity 0 multiCaseZero
+    (by rw [tmc1_state, tmc0_state]; simp [DTAPState.isFeasibleCaseAssignment_iff])
 
 private lemma tmc2_time : tmc2.currentTime = 1 := by simp [tmc2, tmc1_time]
 private lemma tmc2_state : tmc2.state = tmc1.state.planActivity 0 multiCaseZero := by simp [tmc2]
@@ -285,7 +289,8 @@ private lemma tmc5_time : tmc5.currentTime = 3 := by simp [tmc5]
 private lemma tmc5_state : tmc5.state = tmc4.state.scheduleResources Set.univ := by simp [tmc5]
 
 private def tmc6 : DTAPTrace loanProcessDTAP :=
-  tmc5.planActivity 0 (multiCaseZero.withActivity 1) (by rw [tmc5_state, tmc4_state]; simp)
+  tmc5.planActivity 0 (multiCaseZero.withActivity 1)
+    (by rw [tmc5_state, tmc4_state]; simp [DTAPState.isFeasibleCaseAssignment_iff])
 
 private lemma tmc6_time : tmc6.currentTime = 3 := by simp [tmc6, tmc5_time]
 private lemma tmc6_state :
@@ -331,7 +336,8 @@ private lemma tmc10_time : tmc10.currentTime = 6 := by simp [tmc10]
 private lemma tmc10_state : tmc10.state = tmc9.state.caseArrival multiCaseOne := by simp [tmc10]
 
 private def tmc11 : DTAPTrace loanProcessDTAP :=
-  tmc10.planActivity 0 multiCaseOne (by rw [tmc10_state, tmc9_state]; simp)
+  tmc10.planActivity 0 multiCaseOne
+    (by rw [tmc10_state, tmc9_state]; simp [DTAPState.isFeasibleCaseAssignment_iff])
 
 private lemma tmc11_time : tmc11.currentTime = 6 := by simp [tmc11, tmc10_time]
 private lemma tmc11_state : tmc11.state = tmc10.state.planActivity 0 multiCaseOne := by simp [tmc11]

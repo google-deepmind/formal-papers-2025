@@ -925,4 +925,10 @@ theorem alternating_spectral_sign_witness :
     outerSelf_mem_densitySet_of_norm_eq_one (by simp [e₁]), hv1, hv0,
     fun Y hY ↦ hv1.symm ▸ (hbound Y hY).1, fun Y hY ↦ hv0.symm ▸ (hbound Y hY).2⟩
 
+attribute [nolint defsWithUnderscore]
+  hermRealPart hermImagPart cond1 cond2 cond3 cond4 deltaIdx hermKronReindex defaultRealBox
+  defaultImagBox aggMcCormickValid verbatimMcCormick1059 mcconsViolateTerm1 mcconsViolateTerm2
+  mcconsViolateTerm3 mcconsViolateTerm4 mcconsTotalViolation verbatimViolateTerm2L1211
+  verbatimMaxOverTerm2 branchScore contractExceptMode
+
 end Papers.arxiv_2511_05258

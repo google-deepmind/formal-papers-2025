@@ -23,21 +23,21 @@ import Mathlib.Tactic.Ring
 /-!
 # Logic-Based Benders Decomposition Algorithm (Algorithm 1)
 
-Formalizes Section 4.2.4 (`\label{sec:Benders:outline}`, `main_revision_arxiv.tex:605-644`,
-Algorithm 1 `\label{alg:Benders}`) of Legault, Cabral, and Sun (`arXiv:2508.05863v3`) under
-standard Lean axioms, building on the monotone cuts in `MonotoneCuts.lean`:
+Formalizes Section 4.2.5 (`main_revision_arxiv.tex:605-644`, Algorithm 1) of Legault, Cabral,
+and Sun (`arXiv:2508.05863v3`) under standard Lean axioms, building on the monotone cuts in
+`MonotoneCuts.lean`:
 
 - **Single-route unified cuts and LP Farkas separation**: validity of single-route unified Benders
-  cuts for Eqs. `(8)–(9)` (`\label{model_sr:operations}`,
-  `main_revision_arxiv.tex:459-471`; closest-cut separation `main_revision_arxiv.tex:577-578, 624`;
-  `bfep_singleRoute_unified_cut_valid`) and Farkas feasibility ray extraction when the operational
-  LP relaxation is infeasible (`exists_farkas_unifiedCut_of_lp_infeasible`).
-- **Cut-pool master formulation (`alg:Benders`, `main_revision_arxiv.tex:615`)**: `BendersCutPool`
-  (with monotone optimality cuts `(7b)` `\label{LBBD_MP:opt_cut}`, monotone feasibility cuts
-  `(18)–(20)` `\label{feas_cut_sr}`–`\label{feas_cut_gen}`, and master problem strengthening Eqs.
-  `(10)–(15)` at `main_revision_arxiv.tex:484-541`), `IsSound`, `IsMasterPoolFeasible`,
-  `IsApproxMasterPoolFeasible`, and validity at every operationally feasible plan.
-- **Anytime bounds, `ε`-optimality, and finite convergence (`alg:Benders`,
+  cuts for Eqs. `(8)–(9)` (`main_revision_arxiv.tex:459-471`; closest-cut separation
+  `main_revision_arxiv.tex:577-578, 624`; `bfep_singleRoute_unified_cut_valid`) and Farkas
+  feasibility ray extraction when the operational LP relaxation is infeasible
+  (`exists_farkas_unifiedCut_of_lp_infeasible`).
+- **Cut-pool master formulation (Algorithm 1, `main_revision_arxiv.tex:615`)**: `BendersCutPool`
+  (with monotone optimality cuts `(7b)`, monotone feasibility cuts `(18)–(20)`, and master problem
+  strengthening Eqs. `(10)–(15)` at `main_revision_arxiv.tex:484-541`), `IsSound`,
+  `IsMasterPoolFeasible`, `IsApproxMasterPoolFeasible`, and validity at every operationally
+  feasible plan.
+- **Anytime bounds, `ε`-optimality, and finite convergence (Algorithm 1,
   `main_revision_arxiv.tex:608, 616-641`)**: global bounds `benders_anytime_bounds` (covering
   both exact master solves and early stopping), gap certificate `benders_eps_optimal_of_gap_le`,
   and exact finite termination `benders_finite_termination` via
@@ -57,17 +57,15 @@ standard Lean axioms, building on the monotone cuts in `MonotoneCuts.lean`:
 
 ## Source correspondence
 
-- `main_revision_arxiv.tex:605-644` (`\label{sec:Benders:outline}`, Algorithm 1
-  `\label{alg:Benders}`): Algorithm 1 soundness, anytime bounds and early stopping
-  (`main_revision_arxiv.tex:608, 616-641`), and finite convergence.
+- `main_revision_arxiv.tex:605-644` (Sec. 4.2.5, Algorithm 1): Algorithm 1 soundness, anytime bounds
+  and early stopping (`main_revision_arxiv.tex:608, 616-641`), and finite convergence.
 - `main_revision_arxiv.tex:459-471, 577-578, 624`: single-route subproblem Eqs. `(8)–(9)` and
   closest-cut separation;
   `main_revision_arxiv.tex:484-541`: master problem strengthening Eqs. `(10)–(15)`.
-- See `MonotoneCuts.lean` for monotone optimality cut `(7b)` (`\label{LBBD_MP:opt_cut}`,
-  `main_revision_arxiv.tex:431`), strengthened monotone feasibility cuts `(18)–(20)`
-  (`\label{feas_cut_sr}`,
-  `main_revision_arxiv.tex:581-603`, including the `(inst.terminalsOf r).Nonempty` guard on
-  `(18)`), and sparse indicator pool encoding (`main_revision_arxiv.tex:1088-1090`).
+- See `MonotoneCuts.lean` for monotone optimality cut `(7b)` (`main_revision_arxiv.tex:431`),
+  strengthened monotone feasibility cuts `(18)–(20)` (`main_revision_arxiv.tex:581-603`, including
+  the `(inst.terminalsOf r).Nonempty` guard on `(18)`), and sparse indicator pool encoding
+  (`main_revision_arxiv.tex:1088-1090`).
 -/
 
 public section
@@ -95,7 +93,7 @@ variable {R B I J K : Type*} [Fintype R] [Fintype B] [Fintype I] [Fintype J] [Fi
   (inst : BFEPInstance R B I J K)
 
 /-- Validity of unified Benders cuts for the single-route LP operational subproblems
-`(8)–(9)` (`\label{model_sr:operations}`, `main_revision_arxiv.tex:459-471`;
+`(8)–(9)` (`main_revision_arxiv.tex:459-471`;
 closest-cut separation `main_revision_arxiv.tex:577-578, 624`). -/
 theorem bfep_singleRoute_unified_cut_valid (p : Fin inst.numPeriods) (r : R)
     (xp : StrategicState R B I J K) {θ : ℝ}
@@ -162,22 +160,21 @@ theorem exists_farkas_unifiedCut_of_lp_infeasible (p : Fin inst.numPeriods)
     ← inst.compactNegRHS_eq_sub_mulVec p xp] at hsat
   linarith
 
-/-- Cut pool maintained by Algorithm 1 (`\label{alg:Benders}`, `main_revision_arxiv.tex:605-644`),
+/-- Cut pool maintained by Algorithm 1 (`main_revision_arxiv.tex:605-644`),
 storing multi-route unified LP cuts, single-route unified LP cuts `(8)–(9)`, monotone optimality
-cuts `(7b)` (`\label{LBBD_MP:opt_cut}`, `main_revision_arxiv.tex:431`), and monotone feasibility
-cuts `(18)–(20)` (`\label{feas_cut_sr}`,
-`main_revision_arxiv.tex:581-603`). -/
+cuts `(7b)` (`main_revision_arxiv.tex:431`), and monotone feasibility
+cuts `(18)–(20)` (`main_revision_arxiv.tex:581-603`). -/
 structure BendersCutPool where
-  /-- Multi-route unified LP dual cuts `(π, π₀) ∈ Π^0_p` (`\label{eq:benders_cut}`,
-  `alg:Benders`, `main_revision_arxiv.tex:622`). -/
+  /-- Multi-route unified LP dual cuts `(π, π₀) ∈ Π^0_p` (Eq. `(17)`,
+  Algorithm 1, `main_revision_arxiv.tex:622`). -/
   lpMultiCuts : Fin inst.numPeriods →
     Set ((OpTotalRow R B I J K inst.batteryCap inst.numIntervals → ℝ) × ℝ)
   /-- Single-route unified LP dual cuts `(π, π₀)` for each route `r`
-  (`\label{model_sr:operations}`, `main_revision_arxiv.tex:459-471, 577-578, 624`). -/
+  (Model `(8)`, `main_revision_arxiv.tex:459-471, 577-578, 624`). -/
   lpSingleCuts : Fin inst.numPeriods → R →
     Set ((OpSingleRouteRow B I J K inst.batteryCap inst.numIntervals → ℝ) × ℝ)
   /-- Monotone integer optimality cut anchor points `x'_p ∈ S(Q_p)` (`(7b)`,
-  `main_revision_arxiv.tex:431`, `alg:Benders` line 632). -/
+  `main_revision_arxiv.tex:431`, Algorithm 1 at `main_revision_arxiv.tex:632`). -/
   optCuts : Fin inst.numPeriods → Set (StrategicState R B I J K)
   /-- Single-route monotone feasibility cuts `(r, x'_p)` (`(18)`,
   `main_revision_arxiv.tex:587-589, 634`). -/
@@ -199,8 +196,8 @@ def BendersCutPool.Subset (p₁ p₂ : inst.BendersCutPool) : Prop :=
   (∀ p, p₁.feasCutsGen p ⊆ p₂.feasCutsGen p)
 
 /-- Soundness invariant on a Benders cut pool: every stored cut holds at all operationally
-feasible strategic states (requiring `(inst.terminalsOf r).Nonempty` for single-route cut `(18)`
-`\label{feas_cut_sr}`, see `MonotoneCuts.lean`). -/
+feasible strategic states (requiring `(inst.terminalsOf r).Nonempty` for single-route cut `(18)`,
+see `MonotoneCuts.lean`). -/
 def BendersCutPool.IsSound (pool : inst.BendersCutPool) : Prop :=
   (∀ p q, q ∈ pool.lpMultiCuts p →
     q ∈ UnifiedDualCone inst.compactNegMat (inst.compactCostVec p)) ∧
@@ -227,8 +224,8 @@ lemma emptyBendersCutPool_isSound : inst.emptyBendersCutPool.IsSound :=
    fun _ _ _ h ↦ False.elim h, fun _ _ _ h ↦ False.elim h, fun _ _ h ↦ False.elim h⟩
 
 /-- Feasibility of `(x, Θ, θ)` in the disaggregated relaxed master problem `MP`
-(`alg:Benders`, `main_revision_arxiv.tex:615`, eqs. `(8)–(9)` `\label{model_sr:operations}`,
-`\label{theta_eq}` at `main_revision_arxiv.tex:459-471`). -/
+(Algorithm 1, `main_revision_arxiv.tex:615`, Eqs. `(8)–(9)` at
+`main_revision_arxiv.tex:459-471`). -/
 def IsMasterPoolFeasible (pool : inst.BendersCutPool)
     (x : StrategicPlan R B I J K inst.numPeriods)
     (Θ : Fin inst.numPeriods → ℝ) (θ : Fin inst.numPeriods → R → ℝ) : Prop :=
@@ -249,9 +246,9 @@ def IsMasterPoolFeasible (pool : inst.BendersCutPool)
   (∀ p : Fin inst.numPeriods, ∀ x'p ∈ pool.feasCutsGen p, feasCutGen x'p (x p))
 
 /-- Relaxed master problem `MP` augmented with the compact approximate operational model
-Eqs. `(10)–(15)` (`main_revision_arxiv.tex:484-541`, `alg:Benders` at
+Eqs. `(10)–(15)` (`main_revision_arxiv.tex:484-541`, Algorithm 1 at
 `main_revision_arxiv.tex:615`). -/
-def IsApproxMasterPoolFeasible [Nonempty R] [Nonempty B] [Nonempty I] [Nonempty K]
+def IsApproxMasterPoolFeasible
     (pool : inst.BendersCutPool) (x : StrategicPlan R B I J K inst.numPeriods)
     (Θ : Fin inst.numPeriods → ℝ) (θ : Fin inst.numPeriods → R → ℝ) : Prop :=
   inst.IsMasterPoolFeasible pool x Θ θ ∧
@@ -259,7 +256,7 @@ def IsApproxMasterPoolFeasible [Nonempty R] [Nonempty B] [Nonempty I] [Nonempty 
     inst.IsApproxOperationalFeasible p (x p) ω ∧
     ∀ r : R, inst.approxRouteCost p r ω ≤ θ p r
 
-lemma isApproxMasterPoolFeasible_toMaster [Nonempty R] [Nonempty B] [Nonempty I] [Nonempty K]
+lemma isApproxMasterPoolFeasible_toMaster
     {pool : inst.BendersCutPool} {x : StrategicPlan R B I J K inst.numPeriods}
     {Θ : Fin inst.numPeriods → ℝ} {θ : Fin inst.numPeriods → R → ℝ}
     (h : inst.IsApproxMasterPoolFeasible pool x Θ θ) :
@@ -298,8 +295,8 @@ lemma masterPoolFeasible_of_operationalFeasible {pool : inst.BendersCutPool}
     fun p x'p chiLB hmr ↦ hsound.2.2.2.2.1 p x'p chiLB hmr (x p) ⟨y p, hy p⟩,
     fun p x'p hgen ↦ inst.feasCutGen_sound (hsound.2.2.2.2.2 p x'p hgen) ⟨y p, hy p⟩⟩
 
-lemma approxMasterPoolFeasible_of_operationalFeasible [Nonempty R] [Nonempty B] [Nonempty I]
-    [Nonempty K] {pool : inst.BendersCutPool} (hsound : pool.IsSound)
+lemma approxMasterPoolFeasible_of_operationalFeasible
+    {pool : inst.BendersCutPool} (hsound : pool.IsSound)
     {x : StrategicPlan R B I J K inst.numPeriods} (hx : inst.IsStrategicFeasible x)
     (y : Fin inst.numPeriods →
       OperationalVars R B I J K inst.batteryCap inst.numIntervals ℕ)
@@ -411,8 +408,7 @@ private lemma monotoneMasterObj_le_bfepTotalCost_of_lb {pool : inst.BendersCutPo
     rw [hterm0, EReal.top_add_of_ne_bot (hnb _)]
     exact le_top
 
-/-- State of an iteration of Algorithm 1 (`\label{alg:Benders}`,
-`main_revision_arxiv.tex:616-641`). -/
+/-- State of an iteration of Algorithm 1 (`main_revision_arxiv.tex:616-641`). -/
 structure BendersIterate (inst : BFEPInstance R B I J K) where
   /-- Current active cut pool `pool^l`. -/
   pool : inst.BendersCutPool
@@ -428,10 +424,10 @@ structure BendersIterate (inst : BFEPInstance R B I J K) where
   /-- Current incumbent upper bound `UB` (`⊤` before the first feasible incumbent). -/
   ub : EReal
 
-/-- Anytime validity of bounds `(LB, UB)` produced by Algorithm 1 (`\label{alg:Benders}`,
-`main_revision_arxiv.tex:608, 616-641`): both in the exact master case and under early stopping
-(`LB ≤ inf MP`, `main_revision_arxiv.tex:608`), `LB ≤ bfepOptimalValue ≤ UB`, and incumbent updates
-preserve `bfepOptimalValue ≤ UB`. -/
+/-- Anytime validity of bounds `(LB, UB)` produced by Algorithm 1 (`main_revision_arxiv.tex:608,
+616-641`): both in the exact master case and under early stopping (`LB ≤ inf MP`,
+`main_revision_arxiv.tex:608`), `LB ≤ bfepOptimalValue ≤ UB`, and incumbent updates preserve
+`bfepOptimalValue ≤ UB`. -/
 theorem benders_anytime_bounds {it : BendersIterate inst}
     (hsound : it.pool.IsSound)
     (hlb : ∀ x Θ θ, inst.IsMasterPoolFeasible it.pool x Θ θ →
@@ -445,7 +441,7 @@ theorem benders_anytime_bounds {it : BendersIterate inst}
         let candCost := inst.monotoneMasterObj xCand
           (fun p ↦ (inst.operationalValue p (xCand p)).toReal)
         inst.bfepOptimalValue ≤
-          ((Optimization.bendersUpperBoundUpdate ubPrev candCost : ℝ) : EReal)) := by
+          ((PaperLib.Optimization.bendersUpperBoundUpdate ubPrev candCost : ℝ) : EReal)) := by
   refine ⟨inst.monotoneMasterObj_le_bfepTotalCost_of_lb hsound hlb, hub, ?_⟩
   intro xCand hxCand hsup ubPrev hubPrev candCost
   have hcand_eq : (candCost : EReal) = inst.bfepTotalCost xCand := by
@@ -457,12 +453,12 @@ theorem benders_anytime_bounds {it : BendersIterate inst}
   have hopt_le : inst.bfepOptimalValue ≤ (candCost : EReal) := by
     rw [hcand_eq, bfepOptimalValue_def]
     exact sInf_le ⟨xCand, hxCand, rfl⟩
-  rw [Optimization.bendersUpperBoundUpdate_apply]
+  rw [PaperLib.Optimization.bendersUpperBoundUpdate_apply]
   rcases min_cases ubPrev candCost with ⟨hm, _⟩ | ⟨hm, _⟩ <;> simp [hm, hubPrev, hopt_le]
 
 /-- `ε`-optimality certificate upon Algorithm 1 termination when `relativeOptimalityGap ub lb ≤ ε`
-(`alg:Benders`, `main_revision_arxiv.tex:616`, via
-`Optimization.eps_optimal_of_relativeOptimalityGap_le`). -/
+(Algorithm 1, `main_revision_arxiv.tex:616`, via
+`PaperLib.Optimization.eps_optimal_of_relativeOptimalityGap_le`). -/
 theorem benders_eps_optimal_of_gap_le {ub lb zStar ε : ℝ}
     (hopt : inst.bfepOptimalValue = (zStar : EReal))
     (hubPos : 0 < ub) (hlb : (lb : EReal) ≤ inst.bfepOptimalValue)
@@ -470,16 +466,15 @@ theorem benders_eps_optimal_of_gap_le {ub lb zStar ε : ℝ}
     (hgap : Optimization.relativeOptimalityGap ub lb ≤ ε) :
     (1 - ε) * ub ≤ zStar ∧ ub - zStar ≤ ε * ub ∧ 0 ≤ ub - zStar := by
   rw [hopt, EReal.coe_le_coe_iff] at hlb hub
-  exact Optimization.eps_optimal_of_relativeOptimalityGap_le hubPos hlb hub hgap
+  exact PaperLib.Optimization.eps_optimal_of_relativeOptimalityGap_le hubPos hlb hub hgap
 
-/-- Finite termination and exact global optimality of Algorithm 1 (`\label{alg:Benders}`,
-`main_revision_arxiv.tex:605-644`) over any finite strategically feasible set
+/-- Finite termination and exact global optimality of Algorithm 1
+(`main_revision_arxiv.tex:605-644`) over any finite strategically feasible set
 `{x | inst.IsStrategicFeasible x}.Finite`, proved directly via
-`Optimization.cuttingPlane_finite_termination`: every non-terminated step generates either
-a Farkas LP feasibility cut or monotone feasibility cut `(18)–(20)` (`\label{feas_cut_sr}`,
-`main_revision_arxiv.tex:581-603`) permanently
-excluding `x t`, or a monotone optimality cut `(7b)` (`\label{LBBD_MP:opt_cut}`,
-`main_revision_arxiv.tex:431`) tightening `Θ` on at least one period `p`. -/
+`Optimization.cuttingPlane_finite_termination`: every non-terminated step generates either a
+Farkas LP feasibility cut or monotone feasibility cut `(18)–(20)`
+(`main_revision_arxiv.tex:581-603`) permanently excluding `x t`, or a monotone optimality cut `(7b)`
+(`main_revision_arxiv.tex:431`) tightening `Θ` on at least one period `p`. -/
 theorem benders_finite_termination
     (hXFin : {x : StrategicPlan R B I J K inst.numPeriods | inst.IsStrategicFeasible x}.Finite)
     (pool : ℕ → inst.BendersCutPool)

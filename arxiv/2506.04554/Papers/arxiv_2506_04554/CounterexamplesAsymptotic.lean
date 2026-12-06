@@ -9,14 +9,15 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Optimization.Multiobjective.Simplicial
-public import Papers.arxiv_2506_04554.Asymptotic
+public import Papers.arxiv_2506_04554.Defs
+import Papers.arxiv_2506_04554.Asymptotic
 
 /-!
 # Asymptotic High-Quality Inclusion Counterexample for `arXiv:2506.04554v1`
 
 Genuine-carrier counterexample on `[0, 1] ⊆ MixedSpace 1 0` demonstrating the necessity of the
-positivity guard `0 < qualityQuantile n₁ n₂ S f δ` in `theorem4_mopbnbSo_subset_highQualitySet`.
+positivity guard `0 < qualityQuantile n₁ n₂ S f δ` in
+`theorem4_mopbnbSo_subset_highQualitySet_prob_one`.
 
 ## Main declarations
 
@@ -30,11 +31,12 @@ positivity guard `0 < qualityQuantile n₁ n₂ S f δ` in `theorem4_mopbnbSo_su
 
 Anchored to `MCDA-articleMOPBnB_FINAL.tex` (`arXiv:2506.04554v1`):
 
-- `\label{SOMOPBnBTh1}`: `counterexample_theorem4_zero_quantile`.
+- Theorem 4 (lines 859--865; Appendix lines 1396--1434):
+  `counterexample_theorem4_zero_quantile`.
 
 ## Formalization Notes
 
-Documents the quantile-positivity boundary for `\label{SOMOPBnBTh1}` recorded in
+Documents the quantile-positivity boundary for Theorem 4 recorded in
 `README.md#formalization-notes`.
 -/
 

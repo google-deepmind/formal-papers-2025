@@ -37,9 +37,11 @@ resolution derivation in Section 4.2 (`main.tex:499-522`) of *The Vampire Diary*
   numbers equals the sum of their concatenation (`main.tex:371, 386`), both for arbitrary
   axiomatized functions (`Fig. 2`) and for canonical `List.sum` and `List.append`.
 * `list_structural_induction_axiom`, `list_induction_cnf_skolem`,
-  `not_list_induction_cnf_skolem_of_isEmpty`, and `list_induction_binary_resolution`: Structural
-  induction for lists, its CNF Skolemization under non-empty sorts, sharpness of `[Nonempty α]`,
-  and binary resolution with the negated goal clause (`main.tex:513-520`).
+  `not_list_induction_cnf_skolem_of_isEmpty`, `list_induction_binary_resolution`,
+  `list_induction_binary_resolution_of_base`, and
+  `not_list_induction_binary_resolution_of_isEmpty`: Structural induction for lists, its CNF
+  Skolemization under non-empty sorts, sharpness of `[Nonempty α]`, and binary resolution with
+  the negated goal clause (`main.tex:513-520`).
 * `fig3_step6_7_induction`–`fig3_step19_alasca_norm`, `fig3_refutation`, and
   `motivating_conjecture_via_fig3_refutation`: Faithful step-by-step verification of all 19 steps
   of Vampire's refutation in Figure 3 (`main.tex:402-457`).
@@ -160,8 +162,9 @@ theorem not_list_induction_cnf_skolem_of_isEmpty {α : Type*} [IsEmpty α] (L : 
 
 /-- Binary resolution of the Skolemized induction CNF clauses with the negated goal literal
 `¬ L σ₁` (`main.tex:519-520`), yielding clauses 7 and 6 (`¬ L [] ∨ L σ₄` and
-`¬ L [] ∨ ¬ L (σ₃ :: σ₄)`). Notice that `¬ L σ₁` removes the need for an explicit `[Nonempty α]`
-binder when `L []` holds, since `σ₁` itself must be a `cons`. -/
+`¬ L [] ∨ ¬ L (σ₃ :: σ₄)`). Notice `[Nonempty α]` is required in general when `¬ L []`, as shown
+by `not_list_induction_binary_resolution_of_isEmpty`; when `L []` holds,
+`list_induction_binary_resolution_of_base` removes `[Nonempty α]` because `σ₁` must be a `cons`. -/
 theorem list_induction_binary_resolution {α : Type*} [Nonempty α] (L : List α → Prop)
     (σ₁ : List α) (hGoal : ¬ L σ₁) :
     ∃ (σ₃ : α) (σ₄ : List α), (¬ L [] ∨ L σ₄) ∧ (¬ L [] ∨ ¬ L (σ₃ :: σ₄)) := by
@@ -177,15 +180,39 @@ theorem list_induction_binary_resolution {α : Type*} [Nonempty α] (L : List α
     · exact Or.inr h
     · exact absurd h hGoal
 
+/-- Base-case version of `list_induction_binary_resolution` without `[Nonempty α]`: whenever `L []`
+and `¬ L σ₁` hold, `σ₁` is necessarily a `cons`, inhabiting `α` automatically and yielding Clauses 7
+and 6. -/
+theorem list_induction_binary_resolution_of_base {α : Type*} (L : List α → Prop)
+    (hBase : L []) (σ₁ : List α) (hGoal : ¬ L σ₁) :
+    ∃ (σ₃ : α) (σ₄ : List α), (¬ L [] ∨ L σ₄) ∧ (¬ L [] ∨ ¬ L (σ₃ :: σ₄)) := by
+  cases σ₁ with
+  | nil => exact absurd hBase hGoal
+  | cons a _ =>
+    have : Nonempty α := ⟨a⟩
+    exact list_induction_binary_resolution L (a :: _) hGoal
+
+/-- Sharpness of `[Nonempty α]` in `list_induction_binary_resolution`: over an empty sort `α`, if
+`¬ L []` holds then `σ₁ := []` satisfies `¬ L σ₁` while no `σ₃ : α` exists. -/
+theorem not_list_induction_binary_resolution_of_isEmpty {α : Type*} [IsEmpty α]
+    (L : List α → Prop) (hNotBase : ¬ L []) :
+    ∃ (σ₁ : List α), ¬ L σ₁ ∧
+      ¬ ∃ (σ₃ : α) (σ₄ : List α), (¬ L [] ∨ L σ₄) ∧ (¬ L [] ∨ ¬ L (σ₃ :: σ₄)) := by
+  refine ⟨[], hNotBase, ?_⟩
+  rintro ⟨σ₃, _, _⟩
+  exact IsEmpty.false σ₃
+
 /-- Propositional induction CNF representing the two Skolemized induction clauses and Clause 5
 from Section 4.2 (`main.tex:517-520`) over four atoms (`0 ↦ L[ε]`, `1 ↦ L[σ₄]`,
 `2 ↦ L[σ₃ # σ₄]`, `3 ↦ L[σ₁]`). -/
-@[expose] def fig3InductionPropCNF : CNF (Fin 4) :=
+@[nolint defsWithUnderscore, expose]
+def fig3InductionPropCNF : CNF (Fin 4) :=
   [[(0, false), (1, true), (3, true)], [(0, false), (2, false), (3, true)], [(3, false)]]
 
 /-- Propositional CNF representing Clause 1 (`L[ε]`) together with Clauses 10 and 12 from
 Figure 3 (`main.tex:451-452`). -/
-@[expose] def fig3SubsumptionPropCNF : CNF (Fin 4) :=
+@[nolint defsWithUnderscore, expose]
+def fig3SubsumptionPropCNF : CNF (Fin 4) :=
   [[(0, true)], [(0, false), (1, true)], [(0, false), (2, false)]]
 
 /-- Propositional resolution skeleton of Section 4.2 (`main.tex:517-520`) formalized directly in
@@ -251,94 +278,112 @@ end StructuralInduction
 section Figure3Refutation
 
 /-- Clause 1 of Figure 3 (`main.tex:402`, assumption 1 CNF): `0 = sum(ε)`. -/
-@[expose] def fig3Clause1 (sum : List ℝ → ℝ) : Prop :=
+@[nolint defsWithUnderscore, expose]
+def fig3Clause1 (sum : List ℝ → ℝ) : Prop :=
   0 = sum []
 
 /-- Clause 2 of Figure 3 (`main.tex:403`, assumption 2 CNF):
 `∀ x y, 0 = x + sum(y) - sum(x # y)`. -/
-@[expose] def fig3Clause2 (sum : List ℝ → ℝ) : Prop :=
+@[nolint defsWithUnderscore, expose]
+def fig3Clause2 (sum : List ℝ → ℝ) : Prop :=
   ∀ (x : ℝ) (y : List ℝ), 0 = x + sum y - sum (x :: y)
 
 /-- Clause 3 of Figure 3 (`main.tex:404`, assumption 3 CNF): `Λ α. ∀ x, ε ++ x = x`. -/
-@[expose] def fig3Clause3 (concat : ∀ {α : Type}, List α → List α → List α) : Prop :=
+@[nolint defsWithUnderscore, expose]
+def fig3Clause3 (concat : ∀ {α : Type}, List α → List α → List α) : Prop :=
   ∀ {α : Type} (x : List α), concat [] x = x
 
 /-- Clause 4 of Figure 3 (`main.tex:405`, assumption 4 CNF):
 `Λ α. ∀ y z x, y # (z ++ x) = (y # z) ++ x`. -/
-@[expose] def fig3Clause4 (concat : ∀ {α : Type}, List α → List α → List α) : Prop :=
+@[nolint defsWithUnderscore, expose]
+def fig3Clause4 (concat : ∀ {α : Type}, List α → List α → List α) : Prop :=
   ∀ {α : Type} (y : α) (z x : List α), y :: concat z x = concat (y :: z) x
 
 /-- Clause 5 of Figure 3 (`main.tex:406`, negated Skolemized conjecture CNF):
 `0 ≠ sum(σ₁) + sum(σ₀) - sum(σ₁ ++ σ₀)`. -/
-@[expose] def fig3Clause5 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
+@[nolint defsWithUnderscore, expose]
+def fig3Clause5 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
     (σ₀ σ₁ : List ℝ) : Prop :=
   0 ≠ sum σ₁ + sum σ₀ - sum (concat σ₁ σ₀)
 
 /-- Clause 6 of Figure 3 (`main.tex:409-414`, structural induction 5). -/
-@[expose] def fig3Clause6 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
+@[nolint defsWithUnderscore, expose]
+def fig3Clause6 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
     (σ₀ : List ℝ) (σ₃ : ℝ) (σ₄ : List ℝ) : Prop :=
   (0 ≠ sum (σ₃ :: σ₄) + sum σ₀ - sum (concat (σ₃ :: σ₄) σ₀)) ∨
   (0 ≠ sum [] + sum σ₀ - sum (concat [] σ₀))
 
 /-- Clause 7 of Figure 3 (`main.tex:415-420`, structural induction 5). -/
-@[expose] def fig3Clause7 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
+@[nolint defsWithUnderscore, expose]
+def fig3Clause7 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
     (σ₀ σ₄ : List ℝ) : Prop :=
   (0 = sum σ₄ + sum σ₀ - sum (concat σ₄ σ₀)) ∨
   (0 ≠ sum [] + sum σ₀ - sum (concat [] σ₀))
 
 /-- Clause 8 of Figure 3 (`main.tex:421-426`, forward demodulation 6, 4). -/
-@[expose] def fig3Clause8 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
+@[nolint defsWithUnderscore, expose]
+def fig3Clause8 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
     (σ₀ : List ℝ) (σ₃ : ℝ) (σ₄ : List ℝ) : Prop :=
   (0 ≠ sum σ₀ - sum (σ₃ :: concat σ₄ σ₀) + sum (σ₃ :: σ₄)) ∨
   (0 ≠ sum σ₀ + sum [] - sum (concat [] σ₀))
 
 /-- Clause 9 of Figure 3 (`main.tex:427-432`, forward demodulation 7, 3). -/
-@[expose] def fig3Clause9 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
+@[nolint defsWithUnderscore, expose]
+def fig3Clause9 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
     (σ₀ σ₄ : List ℝ) : Prop :=
   (0 ≠ sum σ₀ + sum [] - sum σ₀) ∨
   (0 = sum σ₀ - sum (concat σ₄ σ₀) + sum σ₄)
 
 /-- Clause 10 of Figure 3 (`main.tex:433-438`, ALASCA normalization 9). -/
-@[expose] def fig3Clause10 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
+@[nolint defsWithUnderscore, expose]
+def fig3Clause10 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
     (σ₀ σ₄ : List ℝ) : Prop :=
   (0 ≠ sum []) ∨ (0 = sum σ₀ - sum (concat σ₄ σ₀) + sum σ₄)
 
 /-- Clause 11 of Figure 3 (`main.tex:439-444`, forward demodulation 8, 3). -/
-@[expose] def fig3Clause11 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
+@[nolint defsWithUnderscore, expose]
+def fig3Clause11 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
     (σ₀ : List ℝ) (σ₃ : ℝ) (σ₄ : List ℝ) : Prop :=
   (0 ≠ sum σ₀ + sum [] - sum σ₀) ∨
   (0 ≠ sum σ₀ + sum (σ₃ :: σ₄) - sum (σ₃ :: concat σ₄ σ₀))
 
 /-- Clause 12 of Figure 3 (`main.tex:445-450`, ALASCA normalization 11). -/
-@[expose] def fig3Clause12 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
+@[nolint defsWithUnderscore, expose]
+def fig3Clause12 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
     (σ₀ : List ℝ) (σ₃ : ℝ) (σ₄ : List ℝ) : Prop :=
   (0 ≠ sum []) ∨ (0 ≠ sum σ₀ + sum (σ₃ :: σ₄) - sum (σ₃ :: concat σ₄ σ₀))
 
 /-- Clause 13 of Figure 3 (`main.tex:451`, subsumption resolution 10, 1). -/
-@[expose] def fig3Clause13 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
+@[nolint defsWithUnderscore, expose]
+def fig3Clause13 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
     (σ₀ σ₄ : List ℝ) : Prop :=
   0 = sum σ₀ - sum (concat σ₄ σ₀) + sum σ₄
 
 /-- Clause 14 of Figure 3 (`main.tex:452`, subsumption resolution 12, 1). -/
-@[expose] def fig3Clause14 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
+@[nolint defsWithUnderscore, expose]
+def fig3Clause14 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
     (σ₀ : List ℝ) (σ₃ : ℝ) (σ₄ : List ℝ) : Prop :=
   0 ≠ sum σ₀ + sum (σ₃ :: σ₄) - sum (σ₃ :: concat σ₄ σ₀)
 
 /-- Clause 15 of Figure 3 (`main.tex:453`, ALASCA superposition 2, 14). -/
-@[expose] def fig3Clause15 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
+@[nolint defsWithUnderscore, expose]
+def fig3Clause15 (sum : List ℝ → ℝ) (concat : ∀ {α : Type}, List α → List α → List α)
     (σ₀ : List ℝ) (σ₃ : ℝ) (σ₄ : List ℝ) : Prop :=
   0 ≠ sum σ₀ + sum (σ₃ :: σ₄) - (σ₃ + sum (concat σ₄ σ₀))
 
 /-- Clause 16 of Figure 3 (`main.tex:454`, ALASCA superposition 13, 15). -/
-@[expose] def fig3Clause16 (sum : List ℝ → ℝ) (σ₀ : List ℝ) (σ₃ : ℝ) (σ₄ : List ℝ) : Prop :=
+@[nolint defsWithUnderscore, expose]
+def fig3Clause16 (sum : List ℝ → ℝ) (σ₀ : List ℝ) (σ₃ : ℝ) (σ₄ : List ℝ) : Prop :=
   0 ≠ sum σ₀ - σ₃ + sum (σ₃ :: σ₄) - (sum σ₀ + sum σ₄)
 
 /-- Clause 17 of Figure 3 (`main.tex:455`, ALASCA normalization 16). -/
-@[expose] def fig3Clause17 (sum : List ℝ → ℝ) (σ₃ : ℝ) (σ₄ : List ℝ) : Prop :=
+@[nolint defsWithUnderscore, expose]
+def fig3Clause17 (sum : List ℝ → ℝ) (σ₃ : ℝ) (σ₄ : List ℝ) : Prop :=
   0 ≠ σ₃ - sum (σ₃ :: σ₄) + sum σ₄
 
 /-- Clause 18 of Figure 3 (`main.tex:456`, ALASCA superposition 2, 17). -/
-@[expose] def fig3Clause18 (sum : List ℝ → ℝ) (σ₃ : ℝ) (σ₄ : List ℝ) : Prop :=
+@[nolint defsWithUnderscore, expose]
+def fig3Clause18 (sum : List ℝ → ℝ) (σ₃ : ℝ) (σ₄ : List ℝ) : Prop :=
   0 ≠ σ₃ - (σ₃ + sum σ₄) + sum σ₄
 
 /-- CNF translation of Assumption 1 (`main.tex:381, 402`). -/

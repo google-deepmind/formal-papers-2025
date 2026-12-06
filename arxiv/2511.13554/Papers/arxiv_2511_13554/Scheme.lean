@@ -43,13 +43,13 @@ lemmas for the Hawkes iVi simulation scheme in `arXiv:2511.13554`:
 
 ## Source correspondence
 
-* Lemma `\label{lemma:estimates_random_variables}` (`\label{eq:exp_N_hat}`,
-  `\label{eq:exp_Z_hat_squared}`): `HawkesIviScheme.estimates_random_variables`,
+* Lemma 5.1 (Equation (5.1),
+  Equation (5.2)): `HawkesIviScheme.estimates_random_variables`,
   `HawkesIviScheme.condExp_Nhat_eq`, `HawkesIviScheme.condExp_Zhat_sq_eq`.
-* Lemma `\label{lemma:martingales}` (`\label{eq:exp_quadratic_var_Z}`):
+* Lemma 5.2 (Equation (5.4)):
   `HawkesIviScheme.martingale_schemeZ`, `HawkesIviScheme.martingale_schemeQuadVar_sub`,
   `HawkesIviScheme.integral_schemeQuadVar_eq`.
-* Lemma `\label{lemma:Volterra}` (`\label{eq:volterra_equation}`):
+* Lemma 5.3 (Equation (5.5)):
   `HawkesIviScheme.schemeLambda_eq_volterra`.
 
 ## Formalization notes
@@ -190,7 +190,11 @@ private lemma memLp_two_step {i : ℕ} (hi : i < n)
   have hN_L2 : MemLp (fun ω ↦ (S.Nhat i ω : ℝ)) 2 P :=
     (memLp_two_iff_integrable_sq
       ((measurable_from_top.comp (S.measurable_Nhat i)).aestronglyMeasurable)).mpr hN_sq_int
-  have hlam_L2 : MemLp (S.lamHat i) 2 P := hα_L2.add (hN_L2.const_mul _)
+  have hlam_L2 : MemLp (S.lamHat i) 2 P := by
+    have heq : S.lamHat i = S.alpha i + fun ω ↦ kernelWeight K T n 0 * (S.Nhat i ω : ℝ) := by
+      ext ω; simp [lamHat_def]
+    rw [heq]
+    exact hα_L2.add (hN_L2.const_mul _)
   exact ⟨hα_L2, hξ_L2, hN_L2, hlam_L2⟩
 
 /-- For every `i < n`, the scheme random variables `α_i^n`, `ξ_i^n`, `N̂_{i,i+1}^n`, and
@@ -557,8 +561,11 @@ lemma memLp_schemeCount {t : ℝ} (ht : t ≤ T) : MemLp (S.schemeCount t) 2 P :
   exact memLp_finsetSum' (ε' := ℝ) _ fun i hi ↦ S.memLp_Nhat ((Finset.mem_range.mp hi).trans_le hle)
 
 /-- Square-integrability of `Z_t^n = N_t^n - Λ_t^n` for `t ≤ T`. -/
-lemma memLp_schemeZ {t : ℝ} (ht : t ≤ T) : MemLp (S.schemeZ t) 2 P :=
-  (S.memLp_schemeCount ht).sub (S.memLp_schemeLambda ht)
+lemma memLp_schemeZ {t : ℝ} (ht : t ≤ T) : MemLp (S.schemeZ t) 2 P := by
+  have heq : S.schemeZ t = S.schemeCount t - S.schemeLambda t := by
+    ext ω; simp [schemeZ_def]
+  rw [heq]
+  exact (S.memLp_schemeCount ht).sub (S.memLp_schemeLambda ht)
 
 /-- Integrability of `[Z^n]_t` for `t ≤ T`. -/
 lemma integrable_schemeQuadVar {t : ℝ} (ht : t ≤ T) : Integrable (S.schemeQuadVar t) P := by
@@ -615,8 +622,12 @@ lemma stronglyAdapted_schemeLambda :
   exact hα.add (stronglyMeasurable_const.mul hN)
 
 /-- `Z^n = N^n - Λ^n` is strongly adapted to `ℱ^n`. -/
-lemma stronglyAdapted_schemeZ : StronglyAdapted S.filtration S.schemeZ :=
-  fun t ↦ (S.stronglyAdapted_schemeCount t).sub (S.stronglyAdapted_schemeLambda t)
+lemma stronglyAdapted_schemeZ : StronglyAdapted S.filtration S.schemeZ := by
+  intro t
+  have heq : S.schemeZ t = S.schemeCount t - S.schemeLambda t := by
+    ext ω; simp [schemeZ_def]
+  rw [heq]
+  exact (S.stronglyAdapted_schemeCount t).sub (S.stronglyAdapted_schemeLambda t)
 
 /-- `[Z^n]` is strongly adapted to `ℱ^n`. -/
 lemma stronglyAdapted_schemeQuadVar : StronglyAdapted S.filtration S.schemeQuadVar := by

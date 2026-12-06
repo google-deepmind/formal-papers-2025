@@ -57,9 +57,9 @@ a pure state density matrix.
 ## Source correspondence
 
 - `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`):
-  - Section 2, Eq. (1) (`\label{eq:Haar0}`, line 229): `exists_unitary_unitaryConj_eq`,
+  - Section 2, Eq. (1) (line 229): `exists_unitary_unitaryConj_eq`,
     `haarIntegral_pureState_indep`.
-  - Appendix D, Eq. (59) (`\label{st_avg}`, line 1427): `haarTensorTwirl_pureStateMatrix`,
+  - Appendix D, Eq. (59) (line 1427): `haarTensorTwirl_pureStateMatrix`,
     `haarIntegral_trace_mul_kroneckerPower_pureState`.
   - Appendix D, Eq. (61) (line 1436): `trace_permOp_mul_piKronecker`,
     `trace_permOp_mul_kroneckerPower_eq_prod_partition`.
@@ -70,7 +70,7 @@ a pure state density matrix.
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped Matrix Matrix.Norms.L2Operator Kronecker BigOperators
@@ -81,6 +81,7 @@ namespace Papers.arxiv_2501_19261
 
 /-- The permutation operator $T_\pi$ acting on $k$-copy tensor product indices
 $\mathrm{Fin}\,k \to m$ by sending the basis vector $|u\rangle$ to $|u \circ \pi^{-1}\rangle$. -/
+@[expose, nolint defsWithUnderscore]
 def permOp (m : Type*) [DecidableEq m] {k : ℕ} (π : Equiv.Perm (Fin k)) :
     Matrix (Fin k → m) (Fin k → m) ℂ :=
   Matrix.of fun v u ↦ if (fun i ↦ u (π⁻¹ i)) = v then 1 else 0
@@ -89,7 +90,7 @@ def permOp (m : Type*) [DecidableEq m] {k : ℕ} (π : Equiv.Perm (Fin k)) :
 @[simp, grind =]
 lemma permOp_apply {m : Type*} [DecidableEq m] {k : ℕ} (π : Equiv.Perm (Fin k))
     (v u : Fin k → m) :
-    permOp m π v u = if (fun i ↦ u (π⁻¹ i)) = v then 1 else 0 := rfl
+    permOp m π v u = if (fun i ↦ u (π⁻¹ i)) = v then 1 else 0 := by rfl
 
 /-- The identity permutation acts as the identity matrix: $T_1 = I$. -/
 @[simp]
@@ -857,7 +858,7 @@ theorem haarTensorTwirl_eq_of_mem_permOp_span_of_trace_eq {m : Type*} [Fintype m
     eq_zero_of_trace_conjTranspose_mul_self_re_eq_zero (by rw [hnorm, Complex.zero_re])
   exact sub_eq_zero.mp hD0
 
-/-! ### Part 5: Exact $k$-Copy Haar Pure-State Average (Eq. 59 `\label{st_avg}`) -/
+/-! ### Part 5: Exact $k$-Copy Haar Pure-State Average (Eq. 59) -/
 
 private lemma multichoose_mul_factorial_eq_prod_range (d k : ℕ) :
     d.multichoose k * Nat.factorial k = ∏ i ∈ Finset.range k, (d + i) := by
@@ -979,7 +980,7 @@ private lemma trace_sum_permOp_eq_prod_range (m : Type*) [Fintype m] [DecidableE
   rw [horb, Sym.card_sym_eq_multichoose, multichoose_mul_factorial_eq_prod_range]
   push_cast; rfl
 
-/-- **Exact $k$-copy Haar pure-state average** (Eq. 59 `\label{st_avg}`):
+/-- **Exact $k$-copy Haar pure-state average** (Eq. 59):
 for any pure state density matrix $\rho$ on a nonempty finite index type $m$,
 $\mathbb{E}_{U \in \mathrm{U}(m)}[(U \rho U^{\dagger})^{\otimes k}] =
 \frac{1}{\prod_{i=0}^{k-1} (|m| + i)} \sum_{\pi \in S_k} T_\pi$. -/
@@ -1133,8 +1134,8 @@ theorem exists_unitary_unitaryConj_eq {m : Type*} [Fintype m] [DecidableEq m]
   obtain ⟨U₂, hU₂⟩ := exists_unitary_compBasisState_eq_pureStateDensity i₀ hψ₂
   exact ⟨U₂ * U₁⁻¹, by rw [← hU₁, ← unitaryConj_mul, mul_assoc, inv_mul_cancel, mul_one, hU₂]⟩
 
-/-- **Fiducial-state independence of the Haar pure-state expectation** (Section 2, Eq. 1
-`\label{eq:Haar0}`): for any function $f : \mathrm{Mat}_{m \times m}(\mathbb{C}) \to E$ into a
+/-- **Fiducial-state independence of the Haar pure-state expectation** (Section 2, Eq. 1):
+for any function $f : \mathrm{Mat}_{m \times m}(\mathbb{C}) \to E$ into a
 real normed space and any two pure state density matrices $\rho_1, \rho_2$, the Haar integral
 $\int_{\mathrm{U}(m)} f(U \rho_0 U^{\dagger})\,\mathrm{d}U$ is independent of the choice of
 fiducial pure state $\rho_0$. -/

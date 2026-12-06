@@ -26,8 +26,9 @@ conditions (both weak PSD and strict `dim ker(μ) = 1`) from Appendix B.3 of Ala
 Walter D. van Suijlekom, *Quadratic Forms, Real Zeros and Echoes of the Spectral Action*
 (`arXiv:2511.23257v1`, `Araki-final-oct25.tex`, lines 1844–1909).
 
-The reduction of the four strict positivity conditions and the resulting `N = 2` even real-zeros
-theorems and counterexamples live in `AppendixB/CaseN2EvenReduce.lean`.
+The reduction of the four strict positivity conditions lives in
+`AppendixB/CaseN2EvenReduce.lean`, and the resulting `N = 2` even real-zeros theorems and
+counterexamples live in `AppendixB/CaseN2EvenRealZeros.lean`.
 
 ## Main declarations
 

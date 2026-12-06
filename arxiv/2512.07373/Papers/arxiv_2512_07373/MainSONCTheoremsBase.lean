@@ -27,10 +27,9 @@ Feliu, Ferrer, and Telek (`arXiv:2512.07373v3`, `main.tex`),
 proved completely under standard Lean axioms:
 
 - **Singleton nonseparability helper**: `isNonseparable_of_singleton_mem_intrinsicInterior`.
-- **Theorem 3.15** (`\label{thm:nonseparable:singular:polynomial:SONC}`, `main.tex:1891-1895`):
+- **Theorem 3.15** (`main.tex:1891-1895`):
   `isSONC_of_isNonseparable_posSingSet_nonempty`, `signedDiscriminant_subset_soncSupportCone`.
-- **Theorem 3.16 & Theorem B** (`\label{thm:nonseparable:signed:supports:SONC}`,
-  `main.tex:272-274, 1905-1944`):
+- **Theorem 3.16 & Theorem B** (`main.tex:272-274, 1905-1944`):
   `isSONCSignedSupport_of_isNonseparable_relint`, `isSONCSignedSupport_of_isNonseparable`,
   `soncSupportCone_eq_copositiveSupportCone_of_isNonseparable_relint`,
   `soncSupportCone_eq_copositiveSupportCone_of_isNonseparable`,
@@ -44,10 +43,9 @@ proved completely under standard Lean axioms:
 Source: E. Feliu, J. Ferrer, M. L. Telek, *Copositivity, discriminants and nonseparable signed
 supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{thm:nonseparable:singular:polynomial:SONC}` (`main.tex:1891-1895`): Theorem 3.15.
-- `\label{thm:nonseparable:signed:supports:SONC}`, `\label{alphabetic:thm:sonc}`
-  (`main.tex:272-274, 1905-1944`): Theorem 3.16, explicit Viro-lifted circuit decomposition,
-  and Theorem B.
+- Theorem 3.15 (`main.tex:1891-1895`).
+- Theorem 3.16 & Theorem B (`main.tex:272-274, 1905-1944`): explicit Viro-lifted circuit
+  decomposition.
 
 ## Formalization notes
 
@@ -192,7 +190,7 @@ end SingletonNonseparable
 
 section Theorem315
 
-/-- **Theorem 3.15** (`\label{thm:nonseparable:singular:polynomial:SONC}`, `main.tex:1891-1895`):
+/-- **Theorem 3.15** (`main.tex:1891-1895`):
 for any nonseparable pair $(\mathcal{A}_+, \mathcal{A}_-)$ in $\mathbb{R}^n$ (allowing
 $\mathcal{A}_- \subseteq \partial\mathrm{conv}(\mathcal{A}_+)$), every
 $f \in \mathcal{S}(\mathcal{A}_+, \mathcal{A}_-)$ with $\mathrm{Sing}_{>0}(f) \neq \varnothing$ is
@@ -261,7 +259,7 @@ theorem isSONC_of_isNonseparable_posSingSet_nonempty {n : ℕ} [DecidableEq (Fin
   exact (isSONC_transformSignomial_iff ψ).mp hgψ_sonc
 
 /-- **Theorem 3.15, SONC inclusion (signomial form)**
-(`\label{thm:nonseparable:singular:polynomial:SONC}`, `main.tex:1891-1895`): for any
+(`main.tex:1891-1895`): for any
 nonseparable signed support $(\mathcal{A}_+, \mathcal{A}_-)$ in $\mathbb{R}^n$, every signomial
 in the signed discriminant belongs to the SONC cone
 $\mathcal{C}_{\mathrm{SONC}}(\mathcal{A}_+, \mathcal{A}_-)$, proved under standard Lean axioms. -/
@@ -314,7 +312,7 @@ private lemma isSONC_of_negSupport_empty {n : ℕ} [DecidableEq (Fin n → ℝ)]
     isSONC_singleton_pos a ((hasSignedSupport_iff.mp hf_supp).2.1 a ha)
 
 /-- **Theorem 3.16 (signomial SONC support theorem, relative-interior base case)**
-(`\label{thm:nonseparable:signed:supports:SONC}`, `main.tex:1905-1909`): every nonseparable
+(`main.tex:1905-1909`): every nonseparable
 signed support $(\mathcal{A}_+, \mathcal{A}_-)$ in $\mathbb{R}^n$ satisfying
 $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$ is a SONC signed
 support ($\mathcal{C}_{\mathrm{SONC}}(\mathcal{A}_+, \mathcal{A}_-) = \mathcal{C}(\mathcal{A}_+,
@@ -384,7 +382,7 @@ theorem isSONCSignedSupport_of_isNonseparable_relint {n : ℕ} [DecidableEq (Fin
         (mul_pos (sub_pos.mpr h1_lt) (mem_posCoeffOrthant_iff.mp hc _))
 
 /-- **Theorem 3.16 (signomial SONC support theorem, arbitrary face)**
-(`\label{thm:nonseparable:signed:supports:SONC}`, `main.tex:1905-1909`): for disjoint finite
+(`main.tex:1905-1909`): for disjoint finite
 sets $\mathcal{A}_+, \mathcal{A}_- \subseteq \mathbb{R}^n$ with
 $\mathcal{A}_- \subseteq \mathrm{relint}(\Gamma)$ for a face $\Gamma$ of
 $\mathrm{conv}(\mathcal{A}_+)$, if $(\mathcal{A}_+^\Gamma, \mathcal{A}_-)$ is nonseparable,
@@ -494,7 +492,7 @@ theorem soncSupportCone_eq_copositiveSupportCone_of_isNonseparable {n : ℕ}
     isSONCSignedSupport_of_isNonseparable hΓ_face hrelint hnsΓ).symm
 
 /-- **Theorem 3.16 (integer exponents, relative-interior base case)**
-(`\label{thm:nonseparable:signed:supports:SONC}`, `main.tex:1905-1909`), proved under standard
+(`main.tex:1905-1909`), proved under standard
 Lean axioms. -/
 theorem isSONCLaurentSignedSupport_of_isNonseparable_relint {n : ℕ} [DecidableEq (Fin n → ℝ)]
     {Apos Aneg : Finset (Fin n → ℤ)}
@@ -505,7 +503,7 @@ theorem isSONCLaurentSignedSupport_of_isNonseparable_relint {n : ℕ} [Decidable
   isSONCLaurentSignedSupport_iff.mpr (isSONCSignedSupport_of_isNonseparable_relint hns hrelint)
 
 /-- **Theorem 3.16 (integer exponents, arbitrary face)**
-(`\label{thm:nonseparable:signed:supports:SONC}`, `main.tex:1905-1909`): every integer signed
+(`main.tex:1905-1909`): every integer signed
 support $(\mathcal{A}_+, \mathcal{A}_-) \subseteq \mathbb{Z}^n \times \mathbb{Z}^n$ with
 $\mathcal{A}_- \subseteq \mathrm{relint}(\Gamma)$ for a face $\Gamma$ of
 $\mathrm{conv}(\mathcal{A}_+)$ and $(\mathcal{A}_+^\Gamma, \mathcal{A}_-)$ nonseparable is a
@@ -725,7 +723,7 @@ theorem exists_viro_circuit_decomp_of_isNonseparable {n r : ℕ} [DecidableEq (F
     exact ⟨hcirc, hcop_t, hineq⟩
 
 /-- **Theorem B (introductory SONC theorem, relative-interior form)**
-(`\label{alphabetic:thm:sonc}`, `main.tex:272-274`): if $f \in \mathcal{S}_n$ has nonseparable
+(`main.tex:272-274`): if $f \in \mathcal{S}_n$ has nonseparable
 signed support $(\mathcal{A}_+(f), \mathcal{A}_-(f))$ with
 $\mathcal{A}_-(f) \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+(f)))$, then $f$ is
 copositive if and only if it admits a SONC decomposition, proved under standard Lean axioms. -/
@@ -742,7 +740,7 @@ theorem thm_alphabetic_sonc_relint {n : ℕ} [DecidableEq (Fin n → ℝ)] (f : 
     IsSONC.isCopositive⟩
 
 /-- **Theorem B (introductory SONC theorem for nonseparable signomials)**
-(`\label{alphabetic:thm:sonc}`, `main.tex:272-274`): if a signomial $f \in \mathcal{S}_n$ has
+(`main.tex:272-274`): if a signomial $f \in \mathcal{S}_n$ has
 nonseparable signed support $(\mathcal{A}_+(f), \mathcal{A}_-(f))$ such that
 $\mathcal{A}_-(f) \subseteq \mathrm{int}(\mathrm{conv}(\mathcal{A}_+(f)))$, then $f$ is
 copositive if and only if it admits a SONC decomposition, proved under standard Lean axioms. -/

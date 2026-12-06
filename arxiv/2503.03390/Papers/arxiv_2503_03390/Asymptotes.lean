@@ -29,7 +29,7 @@ This module develops the degree theory of infinity branches, perfect curves, and
 construction of generalized asymptotes (g-asymptotes) for Sonia Pérez-Díaz, Li-Yong Shen,
 Xin-Yu Wang, and R. Magdalena-Benedicto (*Infinity Branches and Asymptotic Analysis of Algebraic
 Space Curves: New Techniques and Applications*, `arXiv:2503.03390`), and upgrades Theorem
-`\ref{T-final}` to produce a full `IsGAsymptote` with exact degree `branchDegree B`. All results
+Theorem 3 to produce a full `IsGAsymptote` with exact degree `branchDegree B`. All results
 are proved under standard Lean axioms.
 
 ## Main results
@@ -37,32 +37,31 @@ are proved under standard Lean axioms.
 * `branchRamificationIndex_le_curveDegree`, `branchDegree_le_curveDegree`,
   `branchDegree_le_curveDegree_of_approachesAt`: degree inequalities
   `deg(B) ≤ ν(B) ≤ deg(C)` and `deg(B) ≤ deg(C̄)` for approaching curves.
-* `remark_R_minimal_degree`: Remark `\ref{R-minimal-degree}`, minimality of the degree of a
+* `remark_R_minimal_degree`: Remark 3, minimality of the degree of a
   g-asymptote among all algebraic space curves approaching `V(I)` at `B`.
 * `isPerfectCurve_line`: every affine line in `ℂ³` is a perfect curve.
 * `asymptotePolyX2`, `asymptotePolyX3`, `asymptoteParam`, `asymptoteIdeal`, `asymptoteBranch`:
   explicit polynomial parametrization and vanishing ideal of the truncated branch curve `C̃`
-  (equations `\ref{Eq-inf-branch3}` and `\ref{Eq-parametric-case1}`).
+  (equations (3.2) and (3.3)).
 * `isProperParam_asymptoteParam`, `branchesConverge_asymptoteBranch`,
   `isSpaceInfinityBranchOf_asymptoteIdeal`, `approachesAt_asymptoteIdeal`,
   `branchDegree_eq_of_isSpaceInfinityBranchOf_asymptoteIdeal`, `curveDegree_asymptoteIdeal_eq`,
   `isPerfectCurve_asymptoteIdeal`, `isGAsymptote_asymptoteIdeal`, `exists_gAsymptote`:
   properness, exact degree `deg(C̃) = deg(B)`, perfection, and g-asymptote existence.
 * `paramCurveIdeal_truncBranchPoly_eq_asymptoteIdeal`, `theorem_T_final_isGAsymptote`:
-  full `IsGAsymptote` upgrade of Theorem `\ref{T-final}` via `paramCurveIdeal_comp_pow`.
+  full `IsGAsymptote` upgrade of Theorem 3 via `paramCurveIdeal_comp_pow`.
 
 ## Source correspondence
 
 From `SpacialCurves-Method.tex` (`arXiv:2503.03390`):
-* Section `\ref{S-computationasymptote}`: `isPerfectCurve_line`, `remark_R_minimal_degree`,
+* Section 3: `isPerfectCurve_line`, `remark_R_minimal_degree`,
   `branchRamificationIndex_le_curveDegree`, `branchDegree_le_curveDegree`,
   `branchDegree_le_curveDegree_of_approachesAt`.
-* Subsection `\ref{Sub-construction-asymptote}` (`\label{Eq-inf-branch3}`,
-  `\label{Eq-parametric-case1}`): `asymptotePolyX2`, `asymptotePolyX3`, `asymptoteParam`,
+* Subsection 3.1 (equations (3.2), (3.3)): `asymptotePolyX2`, `asymptotePolyX3`, `asymptoteParam`,
   `asymptoteIdeal`, `asymptoteBranch`, `isProperParam_asymptoteParam`,
   `curveDegree_asymptoteIdeal_eq`, `isPerfectCurve_asymptoteIdeal`,
   `isGAsymptote_asymptoteIdeal`, `exists_gAsymptote`.
-* Theorem `\ref{T-final}`: `theorem_T_final_isGAsymptote`.
+* Theorem 3: `theorem_T_final_isGAsymptote`.
 -/
 
 public section
@@ -315,9 +314,9 @@ theorem branchDegree_le_curveDegree_of_approachesAt
   rw [branchDegree_eq_of_branchesConverge hconv]
   exact branchDegree_le_curveDegree hJ hBbar
 
-/-! ### Section 2: Remark `\ref{R-minimal-degree}` and Perfection of Affine Lines -/
+/-! ### Section 2: Remark 3 and Perfection of Affine Lines -/
 
-/-- **Remark `\ref{R-minimal-degree}`**: a g-asymptote `V(J)` of `V(I)` at `B` has minimal degree
+/-- **Remark 3**: a g-asymptote `V(J)` of `V(I)` at `B` has minimal degree
 among all algebraic space curves approaching `B`, and in particular `deg(V(J)) ≤ deg(V(I))`. -/
 theorem remark_R_minimal_degree
     {I J : Ideal (MvPolynomial (Fin 3) ℂ)} {B : SpaceInfinityBranch}
@@ -353,7 +352,8 @@ theorem isPerfectCurve_line (m₂ c₂ m₃ c₃ : ℂ) :
 /-! ### Section 3: Explicit Construction of the g-Asymptote `C̃` -/
 
 /-- The `x₂`-coordinate polynomial `q₂(t)` of the explicit g-asymptote parametrization
-`\widetilde{Q}` (equation `\ref{Eq-parametric-case1}`). -/
+`\widetilde{Q}` (equation (3.3)). -/
+@[nolint defsWithUnderscore]
 noncomputable def asymptotePolyX2 (B : SpaceInfinityBranch) : Polynomial ℂ :=
   truncBranchPoly (branchDegree B) (fun j ↦ puiseuxCoeff B.φ₂ ((j : ℚ) / (branchDegree B : ℕ)))
 
@@ -364,7 +364,8 @@ theorem asymptotePolyX2_def (B : SpaceInfinityBranch) :
   rw [asymptotePolyX2]
 
 /-- The `x₃`-coordinate polynomial `q₃(t)` of the explicit g-asymptote parametrization
-`\widetilde{Q}` (equation `\ref{Eq-parametric-case1}`). -/
+`\widetilde{Q}` (equation (3.3)). -/
+@[nolint defsWithUnderscore]
 noncomputable def asymptotePolyX3 (B : SpaceInfinityBranch) : Polynomial ℂ :=
   truncBranchPoly (branchDegree B) (fun j ↦ puiseuxCoeff B.φ₃ ((j : ℚ) / (branchDegree B : ℕ)))
 
@@ -375,8 +376,9 @@ theorem asymptotePolyX3_def (B : SpaceInfinityBranch) :
   rw [asymptotePolyX3]
 
 /-- Explicit polynomial parametrization `\widetilde{Q}(t) = (t^n, q₂(t), q₃(t))` of the
-g-asymptote associated with `B`, where `n = branchDegree B` (equation `\ref{Eq-parametric-case1}`).
+g-asymptote associated with `B`, where `n = branchDegree B` (equation (3.3)).
 -/
+@[nolint defsWithUnderscore]
 noncomputable def asymptoteParam (B : SpaceInfinityBranch) (t : ℂ) : Fin 3 → ℂ :=
   paramMap (branchDegree B) (asymptotePolyX2 B) (asymptotePolyX3 B) t
 
@@ -385,6 +387,7 @@ theorem asymptoteParam_def (B : SpaceInfinityBranch) (t : ℂ) :
   rw [asymptoteParam]
 
 /-- Vanishing ideal of the explicit g-asymptote `C̃` associated with a space infinity branch `B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def asymptoteIdeal (B : SpaceInfinityBranch) : Ideal (MvPolynomial (Fin 3) ℂ) :=
   paramCurveIdeal (branchDegree B) (asymptotePolyX2 B) (asymptotePolyX3 B)
 
@@ -394,7 +397,8 @@ theorem asymptoteIdeal_def (B : SpaceInfinityBranch) :
   rw [asymptoteIdeal]
 
 /-- The truncated infinity branch `B̃ = (z, r̃₂(z), r̃₃(z))` obtained from `B` by discarding all
-negative-exponent terms (equation `\ref{Eq-inf-branch3}`). -/
+negative-exponent terms (equation (3.2)). -/
+@[nolint defsWithUnderscore]
 noncomputable def asymptoteBranch (B : SpaceInfinityBranch) : SpaceInfinityBranch where
   φ₂ := truncNonneg B.φ₂
   φ₃ := truncNonneg B.φ₃
@@ -827,7 +831,7 @@ theorem exists_gAsymptote
       IsGAsymptote I J B ∧ curveDegree (spaceCurveLocus J) = (branchDegree B : ℕ∞) :=
   ⟨asymptoteIdeal B, isGAsymptote_asymptoteIdeal hB, curveDegree_asymptoteIdeal_eq B⟩
 
-/-! ### Section 4: Full `IsGAsymptote` Upgrade for Theorem `\ref{T-final}` -/
+/-! ### Section 4: Full `IsGAsymptote` Upgrade for Theorem 3 -/
 
 private lemma coeff_comp_X_pow_as (p : Polynomial ℂ) (d : ℕ+) (m : ℕ) :
     (p.comp (Polynomial.X ^ (d : ℕ))).coeff m =
@@ -918,7 +922,7 @@ theorem paramCurveIdeal_truncBranchPoly_eq_asymptoteIdeal
   rw [asymptoteIdeal_def, ← hq₂, ← hq₃, ← hmul]
   exact paramCurveIdeal_comp_pow nB d (asymptotePolyX2 B) (asymptotePolyX3 B)
 
-/-- **Theorem `\ref{T-final}` (full `IsGAsymptote` version)**: under the hypotheses of
+/-- **Theorem 3 (full `IsGAsymptote` version)**: under the hypotheses of
 `theorem_T_final`, every solution `b` of the triangular system `Λ_j = 0` (`j = 0, ..., k`) produces
 the exact g-asymptote `paramCurveIdeal k q₂ q₃ = asymptoteIdeal B` of `V(I)` at `B`, with exact
 degree `branchDegree B` and proper reduced parametrization `asymptoteParam B`. -/
@@ -953,7 +957,8 @@ theorem theorem_T_final_isGAsymptote
   refine ⟨j₀, B, hSpace, htoPlane, hlead, hh2, hh1, hiff, fun n hn b hsol ↦ ?_⟩
   obtain ⟨-, -, -, -, hnB_dvd, -⟩ := hsol_all n hn b hsol
   have ha : ∀ j ≤ (k : ℕ), a j = puiseuxCoeff B.φ₂ ((j : ℚ) / (k : ℕ)) := fun j _ ↦ by
-    have hφ₂ : B.φ₂ = Bp.φ₂ := by simpa using congrArg PlaneInfinityBranch.φ₂ htoPlane
+    have hφ₂ : B.φ₂ = Bp.φ₂ := by
+      simpa using congrArg (fun b : PlaneInfinityBranch ↦ b.φ₂) htoPlane
     simp [a, hφ₂]
   have hb : ∀ j ≤ (k : ℕ), b j = puiseuxCoeff B.φ₃ ((j : ℚ) / (k : ℕ)) := (hiff n hn b).mp hsol
   have hideal : paramCurveIdeal k (truncBranchPoly k a) (truncBranchPoly k b) =

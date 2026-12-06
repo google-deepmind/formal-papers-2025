@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emer Lopera, Nsoki Mavinga, Diana Sanchez,
    "Nonresonance for problems involving $(p,q)$-Laplacian equations with nonlinear
-   perturbations", arXiv:2507.08229, https://arxiv.org/abs/2507.08229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   perturbations", arXiv:2507.08229 (v1), https://arxiv.org/abs/2507.08229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,9 +20,9 @@ import Mathlib.MeasureTheory.Measure.Hausdorff
 # Cone Nonemptiness, Positivity of $\lambda_q$, and Eigenvalue Positivity (`arxiv-2507.08229`)
 
 In Lean with standard Lean axioms, this module formalizes the nonemptiness of the sign-change cones
-`\mathcal{C}_\theta \setminus \eta_\theta` and `\mathcal{C} \setminus \eta`, Proposition
-`\label{lamda_qpositive}` (`0 < \lambda_q` and `0 < \lambda_q^{\mathrm{constr}}`), and
-Proposition `\label{remark-lambda>0}` (positivity of eigenvalues and their weight integrals).
+`\mathcal{C}_\theta \setminus \eta_\theta` and `\mathcal{C} \setminus \eta`, Proposition 7
+(`Manuscript.tex:395`, `0 < \lambda_q` and `0 < \lambda_q^{\mathrm{constr}}`), and
+Proposition 8 (`Manuscript.tex:426`, positivity of eigenvalues and their weight integrals).
 
 ## Main declarations
 
@@ -31,18 +31,18 @@ Proposition `\label{remark-lambda>0}` (positivity of eigenvalues and their weigh
   when `N \ge 2` and `(C2)` holds.
 * `sphereC1Theta_diff_zeroWeightSet_eq`, `lambda_q_ennreal_eq_sInf_sphere`,
   `lambda_q_eq_sInf_sphere`, `lambda_q_constr_ennreal_eq_sInf_sphereC1Theta`,
-  `lambda_q_constr_eq_sInf_sphereC1Theta`, `lambda_q_pos`, `lambda_q_constr_pos`: Proposition
-  `\label{lamda_qpositive}` (`\lambda_q = \inf_{w \in \mathcal{C}_{1,q} \setminus \eta}
+  `lambda_q_constr_eq_sInf_sphereC1Theta`, `lambda_q_pos`, `lambda_q_constr_pos`: Proposition 7
+  (`Manuscript.tex:395–424`, `\lambda_q = \inf_{w \in \mathcal{C}_{1,q} \setminus \eta}
   \|w\|_{c_2,q}^q > 0` and its unconstrained counterpart).
-* `eigenvalue_pos_and_K_q_W_pos`, `isEigenvalue_pos_and_K_q_W_pos`: Proposition
-  `\label{remark-lambda>0}` (`\lambda > 0` and `K_q(u_\lambda) > 0` for any eigenvalue `\lambda`
+* `eigenvalue_pos_and_K_q_W_pos`, `isEigenvalue_pos_and_K_q_W_pos`: Proposition 8
+  (`Manuscript.tex:426–435`, `\lambda > 0` and `K_q(u_\lambda) > 0` for any eigenvalue `\lambda`
   and any corresponding eigenfunction `u_\lambda`).
 
 ## Source correspondence
 
-Corresponds to `Manuscript.tex` (`arXiv:2507.08229`):
-* Proposition `\label{lamda_qpositive}` (lines 395–424).
-* Proposition `\label{remark-lambda>0}` (lines 426–435).
+Corresponds to `Manuscript.tex` (`arXiv:2507.08229v1`):
+* Proposition 7 (`Manuscript.tex:395–424`).
+* Proposition 8 (`Manuscript.tex:426–435`).
 -/
 
 public section
@@ -618,7 +618,7 @@ theorem sphereC1Theta_diff_zeroWeightSet_eq {N : ℕ} {Ω : Opens (EuclideanSpac
   exact one_ne_zero (h1.symm.trans h0)
 
 /-- Extended-real unit-sphere characterization of `lambda_q_ennreal`
-(unconstrained counterpart to Proposition `\label{lamda_qpositive}`). -/
+(unconstrained counterpart to Proposition 7, `Manuscript.tex:395`). -/
 theorem lambda_q_ennreal_eq_sInf_sphere {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (hconn : IsPreconnected (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -647,7 +647,7 @@ theorem lambda_q_ennreal_eq_sInf_sphere {N : ℕ} {Ω : Opens (EuclideanSpace �
     (P := fun _ ↦ True) (fun _ _ ↦ trivial), hsp_eq]
 
 /-- Real-valued unit-sphere characterization of `lambda_q`
-(unconstrained counterpart to `\eqref{lambda_eta_positive}`). -/
+(unconstrained counterpart to Eq. (23), `Manuscript.tex:397`). -/
 theorem lambda_q_eq_sInf_sphere {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (hconn : IsPreconnected (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -693,7 +693,7 @@ theorem lambda_q_eq_sInf_sphere {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N
   exact toReal_sInf_ofReal_image_eq_sInf q hc₂_nn hT_ne
 
 /-- Extended-real unit-sphere characterization of `lambda_q_constr_ennreal`
-(Proposition `\label{lamda_qpositive}`, `\eqref{lambda_eta_positive}`). -/
+(Proposition 7, Eq. (23), `Manuscript.tex:395–399`). -/
 theorem lambda_q_constr_ennreal_eq_sInf_sphereC1Theta {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -727,7 +727,7 @@ theorem lambda_q_constr_ennreal_eq_sInf_sphereC1Theta {N : ℕ}
     (fun ht_pos hw ↦ coneCTheta_smul_of_pos hΩ hq_top ht_pos hw), hsp_eq]
 
 /-- Real-valued unit-sphere characterization of `lambda_q_constr` when `N \ge 2` and `1 < q`
-(Proposition `\label{lamda_qpositive}`, `\eqref{lambda_eta_positive}`). -/
+(Proposition 7, Eq. (23), `Manuscript.tex:395–399`). -/
 theorem lambda_q_constr_eq_sInf_sphereC1Theta {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -800,7 +800,7 @@ private lemma pos_of_sInf_quotient_eq_zero_contra {N : ℕ}
       _ = (1 / 2) * K_q hΩ m ρ q hq_top w := by dsimp [ε]; field_simp
   linarith
 
-/-- Proposition `\label{lamda_qpositive}` (unconstrained): `0 < \lambda_q(m,\rho)`. -/
+/-- Proposition 7 (unconstrained, `Manuscript.tex:395`): `0 < \lambda_q(m,\rho)`. -/
 theorem lambda_q_pos {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (hconn : IsPreconnected (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -852,8 +852,8 @@ theorem lambda_q_pos {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
   exact pos_of_sInf_quotient_eq_zero_contra hΩ hconn hc2 q hq_top hc₂ hc₂_nn hc₂_pos
     (P := fun _ ↦ True) (by simpa using hzero_enn)
 
-/-- Proposition `\label{lamda_qpositive}` (constrained): `0 < \lambda_q^{\mathrm{constr}}(m,\rho)`
-when `N \ge 2`. -/
+/-- Proposition 7 (constrained, `Manuscript.tex:395`):
+`0 < \lambda_q^{\mathrm{constr}}(m,\rho)` when `N \ge 2`. -/
 theorem lambda_q_constr_pos {N : ℕ} (hN : 2 ≤ N)
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -895,7 +895,7 @@ theorem lambda_q_constr_pos {N : ℕ} (hN : 2 ≤ N)
       · rintro ⟨w, h1, h2, h3⟩; exact ⟨w, ⟨h1, h2⟩, h3⟩
       · rintro ⟨w, ⟨h1, h2⟩, h3⟩; exact ⟨w, h1, h2, h3⟩)
 
-/-- Diagonal pairing identity for the RHS of `\eqref{def-eigen-1}`: testing at `w = u`
+/-- Diagonal pairing identity for the RHS of Eq. (3) (`Manuscript.tex:142`): testing at `w = u`
 recovers `K_q_W u`. -/
 theorem eigen_rhs_self_eq_K_q_W {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -927,9 +927,9 @@ theorem eigen_rhs_self_eq_K_q_W {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N
     · rw [← Real.rpow_natCast |traceLq hΩ p q hq_top u x| 2, ← Real.rpow_add (abs_pos.mpr hx0)]
       congr 2; ring
 
-/-- Proposition `\label{remark-lambda>0}`: for any eigenvalue `\lambda` of `(2)` and any
-corresponding eigenfunction `u` (`u ≠ 0` satisfying `\eqref{def-eigen-1}`), both `\lambda > 0`
-and `K_q(u) > 0`. -/
+/-- Proposition 8 (`Manuscript.tex:426`): for any eigenvalue `\lambda` of `(2)` and any
+corresponding eigenfunction `u` (`u ≠ 0` satisfying Eq. (3), `Manuscript.tex:142`), both
+`\lambda > 0` and `K_q(u) > 0`. -/
 theorem eigenvalue_pos_and_K_q_W_pos {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (hconn : IsPreconnected (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -963,7 +963,7 @@ theorem eigenvalue_pos_and_K_q_W_pos {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (
   have hlam_pos : 0 < lam := pos_of_mul_pos_left hprod_pos hK_nn
   exact ⟨hlam_pos, hK_pos⟩
 
-/-- Universal `IsEigenvalue` form of Proposition `\label{remark-lambda>0}`: if `\lambda` is an
+/-- Universal `IsEigenvalue` form of Proposition 8 (`Manuscript.tex:426`): if `\lambda` is an
 eigenvalue of `(2)`, then `\lambda > 0` and every corresponding eigenfunction `u` satisfies
 `K_q(u) > 0`. -/
 theorem isEigenvalue_pos_and_K_q_W_pos {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}

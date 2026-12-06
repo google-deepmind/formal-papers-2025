@@ -18,29 +18,31 @@ public import Papers.arxiv_2507_19560.CriticalAndFinalBang
 # Van der Pol Terminal Bang Rules, Multi-Bang Protocols, and Critical Switch Counting
 
 Formalizes the van der Pol oscillator specialization, multi-bang control structure, and
-critical-trajectory `x₁`-axis crossing count from `arXiv:2507.19560` (`main.tex:201-238`,
-Eq. `(20)` and Figs. `1–2`):
+critical-trajectory `x₁`-axis crossing count from `arXiv:2507.19560v2` (`main.tex:204-258`,
+Eq. `(21)` and Figs. `1–3`):
 
-1. **Van der Pol terminal bang sign rules (`main.tex:210, 238`)**:
+1. **Van der Pol terminal bang sign rules (`main.tex:217, 247`)**:
    - `Papers.arxiv_2507_19560.vdp_terminal_bang_exterior`: for `h(x) = x^2 - 1`, `V(x) = x^2 / 2`,
      any exterior approach to the limit cycle satisfies `sgn(Ff) = -sgn(x₂(tf))` when `x₂(tf) ≠ 0`,
      and `sgn(Ff) = -sgn(x₁(tf))` at `(±x_lc^max, 0)` when `K < x_lc^max` (`BL+` and `BR-`).
    - `Papers.arxiv_2507_19560.vdp_terminal_bang_interior`: reversed terminal bang signs for
      interior approaches (`sgn(Ff) = sgn(x₂(tf))` when `x₂(tf) ≠ 0`, and
      `sgn(Ff) = sgn(x₁(tf))` at `(±x_lc^max, 0)` when `K < x_lc^max`).
-   - `Papers.arxiv_2507_19560.exterior_axis_initial_two_bang_criterion`: no zero-switch (1-bang)
-     exterior PMP extremal starting on the `x₁`-axis (`x₂(0) = 0`) reaches a non-extreme limit
-     cycle point with `F(tf / 2) * x₂(tf) > 0` (`main.tex:220`).
-2. **Bang-bang protocols and critical-trajectory axis-crossing count (`main.tex:222-237`)**:
+   - `Papers.arxiv_2507_19560.exterior_axis_initial_two_bang_criterion`: any zero-switch (1-bang)
+     exterior PMP extremal terminating at a non-extreme limit cycle point `x₂(tf) ≠ 0` satisfies
+     `p₂(tf / 2) * x₂(tf) < 0` and `F(tf / 2) * x₂(tf) < 0` (ruling out `F(0⁺) * x₂(tf) > 0`;
+     cf. `main.tex:217-227`).
+2. **Bang-bang protocols and critical-trajectory axis-crossing count (`main.tex:229-249`)**:
    - `Papers.arxiv_2507_19560.IsBangBangProtocol`: `n`-bang piecewise-constant protocol
      alternating between `+K` and `-K` across `0 = τ₀ < τ₁ < ⋯ < τₙ = tf`.
    - `Papers.arxiv_2507_19560.IsPMPExtremal.isBangBangProtocol_one_of_zero_free` and
      `Papers.arxiv_2507_19560.IsPMPExtremal.isBangBangProtocol_two_of_single_switch`: 1-bang
      and 2-bang characterizations from zero and one interior switching times of `p₂`.
-   - `Papers.arxiv_2507_19560.IsCriticalTrajectory.axis_crossings_eq_bang_switches`: along a
-     non-degenerate `n`-bang critical trajectory, `{t ∈ (0, tf) | x₂(t) = 0}` coincides with the
+   - `Papers.arxiv_2507_19560.IsCriticalTrajectory.axis_crossings_eq_bang_switches`: along an
+     `n`-bang critical trajectory satisfying `V'(x₁(t)) ≠ F(t)` at interior `x₁`-axis crossings on
+     each open bang interval `(τ_k, τ_{k+1})`, `{t ∈ (0, tf) | x₂(t) = 0}` coincides with the
      `n - 1` interior switching times `τ₁, …, τ_{n-1}`.
-3. **Intended-domain non-vacuity witnesses (`main.tex:207`)**:
+3. **Intended-domain non-vacuity witnesses (`main.tex:212`)**:
    - `Papers.arxiv_2507_19560.vanDerPol_paper_param_isLienard` (`μ = 0.1`),
      `Papers.arxiv_2507_19560.isBangBangProtocol_one_witness`, and
      `Papers.arxiv_2507_19560.isBangBangProtocol_two_witness`.
@@ -58,13 +60,20 @@ Eq. `(20)` and Figs. `1–2`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2507.19560`):
-  Numerical analysis setup (`main.tex:201-208`), Exterior points (`main.tex:210-237`),
-  Interior points (`main.tex:238-250`), Eq. `(20)`, and Figs. `1–2`.
+* `main.tex` (`arXiv:2507.19560v2`):
+  Numerical analysis setup (`main.tex:204-213`), Exterior points (`main.tex:215-244`),
+  Interior points (`main.tex:245-258`), Eq. `(21)`, and Figs. `1–3`.
 
 ## Formalization Notes
 
-None.
+* `IsCriticalTrajectory.axis_crossings_eq_bang_switches` assumes the sharp non-degeneracy
+  condition `V'(x₁(t)) ≠ F(t)` at interior `x₁`-axis crossings on each open bang interval
+  `(τ_k, τ_{k+1})`, which applies both outside and inside the limit cycle (including crossings
+  with `|V'(x₁)| ≤ K`).
+* `exterior_axis_initial_two_bang_criterion` establishes the terminal sign obstruction for 1-bang
+  exterior PMP extremals (`p₂(tf / 2) * x₂(tf) < 0 ∧ F(tf / 2) * x₂(tf) < 0`); the global
+  observation in `main.tex:227` (`Fig. 1`, left, `K = 2`) that two bangs are always necessary from
+  the `x₁`-axis is a numerical property of the optimal phase portrait at large `K`.
 -/
 
 public section
@@ -76,7 +85,7 @@ namespace Papers.arxiv_2507_19560
 
 /-! ### 1. Van der Pol Terminal Bang Rules and Exterior Axis Criterion -/
 
-/-- **Van der Pol exterior terminal bang rule (`main.tex:210`)**: for the van der Pol oscillator
+/-- **Van der Pol exterior terminal bang rule (`main.tex:217`)**: for the van der Pol oscillator
 `h(x) = x^2 - 1`, `V(x) = x^2 / 2` with `μ > 0`, any trajectory approaching `{χ_lc = 0}` from
 the exterior (`χ_lc > 0` on `(tf - δ, tf)`) under constant control `|Ff| = K > 0` satisfies
 `sgn(Ff) = -sgn(x₂(tf))` when `x₂(tf) ≠ 0`, and `sgn(Ff) = -sgn(x₁(tf))` when `x₂(tf) = 0` and
@@ -120,7 +129,7 @@ theorem vdp_terminal_bang_exterior {μ δ K tf Ff : ℝ}
     · rw [hL hl hext, show x tf 0 = -lc.xMax by rw [hl]; simp,
         Real.sign_of_pos hK, Real.sign_of_neg (by linarith [lc.xMax_pos]), neg_neg]
 
-/-- **Van der Pol interior terminal bang rule (`main.tex:238`)**: for the van der Pol oscillator
+/-- **Van der Pol interior terminal bang rule (`main.tex:247`)**: for the van der Pol oscillator
 `h(x) = x^2 - 1`, `V(x) = x^2 / 2` with `μ > 0`, any trajectory approaching `{χ_lc = 0}` from
 the interior (`χ_lc < 0` on `(tf - δ, tf)`) under constant control `|Ff| = K > 0` satisfies
 `sgn(Ff) = sgn(x₂(tf))` when `x₂(tf) ≠ 0`, and `sgn(Ff) = sgn(x₁(tf))` when `x₂(tf) = 0` and
@@ -253,27 +262,20 @@ private lemma hasDerivWithinAt_of_const_control_on_Ioo
           ((hgc_cont t ht).continuousAt (Icc_mem_nhds hta htb))).hasDerivWithinAt
   exact (hftc.const_add (x a)).congr hx_eq (hx_eq t ht)
 
-/-- **Exterior `x₁`-axis initial two-bang criterion (`main.tex:220`)**: if an exterior PMP
-extremal starts on the `x₁`-axis (`x₂(0) = 0`), has no interior switching points (`p₂(t) ≠ 0` on
-`(0, tf)`), and terminates at a non-extreme limit cycle state (`x₂(tf) ≠ 0`), then
-`p₂(tf / 2) * x₂(tf) < 0` and `F(tf / 2) * x₂(tf) < 0`. Consequently, no 1-bang exterior
-trajectory from the `x₁`-axis can reach a non-extreme state with `F(0⁺) * x₂(tf) > 0`. -/
+/-- **Exterior 1-bang terminal sign obstruction (`main.tex:217-227`)**: if an exterior PMP
+extremal has no interior switching points (`p₂(t) ≠ 0` on `(0, tf)`) and terminates at a
+non-extreme limit cycle state (`x₂(tf) ≠ 0`), then `p₂(tf / 2) * x₂(tf) < 0` and
+`F(tf / 2) * x₂(tf) < 0`. Consequently, no 1-bang exterior PMP extremal can reach a non-extreme
+state with `F(0⁺) * x₂(tf) > 0`. -/
 theorem exterior_axis_initial_two_bang_criterion
     {μ : ℝ} {h V : ℝ → ℝ} [ODE.IsLienard μ h V]
     {lc : LimitCycleDefiningFunction μ h V} {K tf : ℝ}
     {x p : ℝ → EuclideanSpace ℝ (Fin 2)} {F : ℝ → ℝ} {p₀ : ℝ}
     (ext : IsPMPExtremal μ h V lc K tf x p F p₀)
-    (hx0 : x 0 1 = 0)
     (hp2 : ∀ t ∈ Ioo 0 tf, p t 1 ≠ 0)
     (hxtf : x tf 1 ≠ 0)
     (hext : ∀ t ∈ Ioo 0 tf, lc.isExterior (x t)) :
     p (tf / 2) 1 * x tf 1 < 0 ∧ F (tf / 2) * x tf 1 < 0 := by
-  have hxtf_int : x tf 1 = (∫ τ in (0 : ℝ)..tf, ODE.drivenLienardField μ h V (x τ, F τ)) 1 := by
-    have h0 := congrArg (fun z : EuclideanSpace ℝ (Fin 2) ↦ z 1)
-      (ext.state_integral tf ⟨ext.tf_pos.le, le_rfl⟩)
-    simpa [hx0] using h0
-  have hxtf_imp : (∫ τ in (0 : ℝ)..tf, ODE.drivenLienardField μ h V (x τ, F τ)) 1 ≠ 0 :=
-    hxtf_int ▸ hxtf
   have hp2_cont : ContinuousOn (fun t ↦ p t 1) (Ioo 0 tf) :=
     (ODE.proj1CLM.continuous.comp_continuousOn ext.cont_p).mono Ioo_subset_Icc_self
   have hmid : tf / 2 ∈ Ioo 0 tf := ⟨half_pos ext.tf_pos, half_lt_self ext.tf_pos⟩
@@ -290,7 +292,7 @@ theorem exterior_axis_initial_two_bang_criterion
       exact hasDerivWithinAt_of_const_control_on_Ioo ext hδ.le (half_lt_self ext.tf_pos) le_rfl
         fun t ht ↦ hFc t ⟨hδ.trans ht.1, ht.2⟩
     obtain ⟨hprod, -, -⟩ := terminal_bang_sign_of_exterior_of_snd_ne_zero
-      hδ hc hx_deriv ext.terminal_on_lc (hxtf_int ▸ hxtf_imp) hext_half
+      hδ hc hx_deriv ext.terminal_on_lc hxtf hext_half
     refine ⟨?_, by rw [hFc (tf / 2) hmid]; linarith⟩
     rcases lt_or_gt_of_ne hc with hc_neg | hc_pos
     · have : p (tf / 2) 1 < 0 := by nlinarith
@@ -310,7 +312,8 @@ theorem exterior_axis_initial_two_bang_criterion
 
 /-- An `n`-bang control protocol on `(0, tf)` with amplitude `K > 0`: a strictly increasing
 partition `0 = τ₀ < τ₁ < ⋯ < τₙ = tf` and initial sign `σ ∈ {+1, -1}` such that
-`F(t) = σ (-1)^k K` on each open subinterval `(τ_k, τ_{k+1})` (`main.tex:222-237`). -/
+`F(t) = σ (-1)^k K` on each open subinterval `(τ_k, τ_{k+1})` (`main.tex:229-249`). -/
+@[nolint defsWithUnderscore]
 def IsBangBangProtocol (n : ℕ) (K tf : ℝ) (F : ℝ → ℝ) : Prop :=
   1 ≤ n ∧ 0 < tf ∧ 0 < K ∧ ∃ (τ : ℕ → ℝ) (σ : ℝ),
     (σ = 1 ∨ σ = -1) ∧ τ 0 = 0 ∧ τ n = tf ∧ StrictMonoOn τ (Iic n) ∧
@@ -373,7 +376,7 @@ theorem isBangBangProtocol_one_of_zero_free (ext : IsPMPExtremal μ h V lc K tf 
     rw [ext.control_eq_neg_K_of_p2_neg (Ioo_subset_Icc_self ht) (hneg t ht)]; norm_num
 
 /-- Any PMP extremal with a unique interior switching point `ts ∈ (0, tf)` where `p₂(ts) = 0` is a
-2-bang protocol switching at `ts` (`main.tex:220`). -/
+2-bang protocol switching at `ts` (`main.tex:227`). -/
 theorem isBangBangProtocol_two_of_single_switch (ext : IsPMPExtremal μ h V lc K tf x p F p₀)
     {ts : ℝ} (hts : ts ∈ Ioo 0 tf) (hp2_ts : p ts 1 = 0)
     (hp2_off : ∀ t ∈ Ioo 0 tf, t ≠ ts → p t 1 ≠ 0) :
@@ -462,18 +465,20 @@ variable {μ : ℝ} {h V : ℝ → ℝ} [ODE.IsLienard μ h V]
   {lc : LimitCycleDefiningFunction μ h V} {K tf : ℝ}
   {x p : ℝ → EuclideanSpace ℝ (Fin 2)} {F : ℝ → ℝ} {p₀ : ℝ}
 
-/-- **Critical-trajectory `x₁`-axis crossing count (`main.tex:236`)**: along a non-degenerate
-`n`-bang critical trajectory (`|V'(x₁(t))| > K` at interior `x₁`-axis crossings), every interior
-switching time `τ_k` (`1 ≤ k < n`) satisfies `p₂(τ_k) = 0` and `x₂(τ_k) = 0`, every interior
-`x₁`-axis crossing equals a unique `τ_k` (`1 ≤ k < n`), and `{t ∈ (0, tf) | x₂(t) = 0}` has
-exact cardinality `n - 1`. -/
+/-- **Critical-trajectory `x₁`-axis crossing count (`main.tex:195, 236, 249`)**: along a
+non-degenerate `n`-bang critical trajectory (`V'(x₁(t)) ≠ F(t)` at interior `x₁`-axis crossings
+on each open bang interval `(τ_k, τ_{k+1})`, covering crossings with `|V'(x₁)| ≤ K`), every
+interior switching time `τ_k` (`1 ≤ k < n`) satisfies `p₂(τ_k) = 0` and `x₂(τ_k) = 0`, every
+interior `x₁`-axis crossing equals a unique `τ_k` (`1 ≤ k < n`), and `{t ∈ (0, tf) | x₂(t) = 0}`
+has exact cardinality `n - 1`. -/
 theorem axis_crossings_eq_bang_switches
     (hcrit : IsCriticalTrajectory μ h V lc K tf x p F p₀)
     {n : ℕ} {τ : ℕ → ℝ} {σ : ℝ} (hσ : σ = 1 ∨ σ = -1)
     (hτ0 : τ 0 = 0) (hτn : τ n = tf) (hτ_mono : StrictMonoOn τ (Iic n))
     (hF_bang : ∀ k < n, ∀ t ∈ Ioo (τ k) (τ (k + 1)), F t = σ * (-1 : ℝ) ^ k * K)
     (hp2_off : ∀ k < n, ∀ t ∈ Ioo (τ k) (τ (k + 1)), p t 1 ≠ 0)
-    (h_nondeg : ∀ t ∈ Ioo 0 tf, x t 1 = 0 → K < |deriv V (x t 0)|) :
+    (h_nondeg : ∀ k < n, ∀ t ∈ Ioo (τ k) (τ (k + 1)),
+      x t 1 = 0 → deriv V (x t 0) ≠ F t) :
     (∀ k : ℕ, 1 ≤ k → k < n → p (τ k) 1 = 0 ∧ x (τ k) 1 = 0) ∧
       (∀ t ∈ Ioo 0 tf, x t 1 = 0 ↔ ∃ k ∈ Finset.Ico 1 n, τ k = t) ∧
       {t ∈ Ioo 0 tf | x t 1 = 0} = ((Finset.Ico 1 n).image τ : Set ℝ) ∧
@@ -551,10 +556,10 @@ theorem axis_crossings_eq_bang_switches
     intro t ht
     refine ⟨fun hx2 ↦ ?_, fun ⟨k, hk, hkt⟩ ↦ hkt ▸ (hswitch k (Finset.mem_Ico.mp hk).1
       (Finset.mem_Ico.mp hk).2).2⟩
-    have hp2_t : p t 1 = 0 := hcrit.p2_eq_zero_of_snd_eq_zero_of_lt_abs_deriv_V
-      (Ioo_subset_Icc_self ht) hx2 (h_nondeg t ht hx2)
-    exact (partition_Ioo_by_grid hτ0 n le_rfl t (hτn.symm ▸ ht)).resolve_right
-      fun ⟨k, hk, ht_ioo⟩ ↦ hp2_off k hk t ht_ioo hp2_t
+    refine (partition_Ioo_by_grid hτ0 n le_rfl t (hτn.symm ▸ ht)).resolve_right
+      fun ⟨k, hk, ht_ioo⟩ ↦ hp2_off k hk t ht_ioo
+        (hcrit.p2_eq_zero_of_snd_eq_zero (Ioo_subset_Icc_self ht) hx2
+          (h_nondeg k hk t ht_ioo hx2))
   have hset : {t ∈ Ioo 0 tf | x t 1 = 0} = ((Finset.Ico 1 n).image τ : Set ℝ) := by
     ext t; simp only [Finset.coe_image, mem_image, Finset.mem_coe, Finset.mem_Ico]
     refine ⟨fun ⟨ht, hx2⟩ ↦ ?_, fun ⟨k, ⟨hk1, hkn⟩, hkt⟩ ↦
@@ -569,7 +574,7 @@ end IsCriticalTrajectory
 /-! ### 3. Concrete Intended-Domain Non-Vacuity Witnesses -/
 
 /-- The benchmark damping value `μ = 0.1` (`1 / 10`) used throughout the numerical analysis of
-`arXiv:2507.19560` (`main.tex:207`) satisfies `ODE.IsLienard`. -/
+`arXiv:2507.19560v2` (`main.tex:212`) satisfies `ODE.IsLienard`. -/
 theorem vanDerPol_paper_param_isLienard :
     ODE.IsLienard (1 / 10) ODE.vanDerPolDamping ODE.vanDerPolPotential :=
   ODE.isLienard_vanDerPol (by norm_num)

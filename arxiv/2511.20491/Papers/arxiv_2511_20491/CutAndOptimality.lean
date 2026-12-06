@@ -23,16 +23,16 @@ import TauCeti.Geometry.Manifold.Riemannian.Isometry.Exponential
 /-!
 # Geodesic Optimality, First Caustic, Cut Locus, and Injectivity Radius
 
-Formalization of Sections 6, 7, and 9 (and `\label{pare}`) of Yu. Sachkov, *"Family of Riemannian
+Formalization of Sections 6, 7, and 9 (and eq. (20)) of Yu. Sachkov, *"Family of Riemannian
 problems on the Heisenberg group"* (`arXiv:2511.20491v1`):
 
 - Explicit controls `expControl`, `expControlCircle`, admissibility, slab distance
   `dist_heisenbergSpace_cartExpEps_eq_of_mem_cartSlabSet`, and `dist_heisenbergSpace_vertical`.
-- Section 6 (`\label{th:optim}`, lines 286–313): optimality for `θ = 0`, sharp half-open criterion
+- Section 6 (Theorem 1, lines 286–313): optimality for `θ = 0`, sharp half-open criterion
   `isTimeOptimalTrajectory_expEpsCircle_iff`, and `isTimeOptimalTrajectory_endpoint_counterexample`.
-- Section 7 (`\label{th:conjcut}`, lines 314–349): `cutTime_unitTangentVec_eq_firstConjugateTime`,
+- Section 7 (Theorem 2, lines 314–349): `cutTime_unitTangentVec_eq_firstConjugateTime`,
   `cutDomain_heisenbergSpace_zero`, `firstCaustic_eq_cutSetFamily`, `cutLocus_heisenbergSpace_zero`.
-- Section 9 (lines 381–391) & `\label{pare}` (line 487): `injectivityRadius_heisenbergSpace`,
+- Section 9 (lines 381–391) & eq. (20) (line 487): `injectivityRadius_heisenbergSpace`,
   `sSup_shortest_geodesic_radius`, and `riemannianSphereSet_eq_sphereParamEps`.
 
 ## Source correspondence
@@ -60,6 +60,7 @@ namespace Papers.arxiv_2511_20491
 /-! ### 1. Explicit Optimal Control for `expEps` and `expEpsCircle` -/
 
 /-- Explicit unit-sphere control steering the geodesic `expEps ε θ φ` in problem `P_ε`. -/
+@[nolint defsWithUnderscore]
 def expControl (ε θ φ t : ℝ) : ℝ × ℝ × ℝ :=
   (Real.cos θ * Real.cos (φ + Real.sin θ / ε * t),
     Real.cos θ * Real.sin (φ + Real.sin θ / ε * t), Real.sin θ)
@@ -91,6 +92,7 @@ theorem periodic_expControl (ε θ t : ℝ) :
     Real.cos_add_two_pi, Real.sin_add_two_pi]
 
 /-- Explicit unit-sphere control steering `expEpsCircle ε θ φ` for `φ ∈ ℝ/(2πℤ)`. -/
+@[nolint defsWithUnderscore]
 def expControlCircle (ε θ : ℝ) (φ : AddCircle (2 * Real.pi)) (t : ℝ) : ℝ × ℝ × ℝ :=
   (periodic_expControl ε θ t).lift φ
 
@@ -128,18 +130,26 @@ private lemma deriv_expEps_eq_frame {ε : ℝ} (hε : ε ≠ 0) (θ φ t : ℝ) 
     simp only [mul_zero, zero_add, mul_one]; field_simp [hε]
   rw [hode, hx1, hx2, hx3]
 
-/-- Admissibility of `(expEps ε θ φ, expControl ε θ φ)` on `[0, t₁]` (`ε > 0`, `t₁ > 0`). -/
-theorem isAdmissibleTrajectory_expEps {ε : ℝ} (hε : 0 < ε) (θ φ : ℝ) {t₁ : ℝ} (ht₁ : 0 < t₁) :
-    IsAdmissibleTrajectory ε (expEps ε θ φ) (expControl ε θ φ) (expEps ε θ φ t₁) t₁ := by
-  have hsmooth := contDiff_expEps ε θ φ
-  refine ⟨ht₁.le, (hsmooth.of_le (by simp)).contDiffOn, expEps_zero_time ε θ φ, rfl,
-    fun t _ ↦ expControl_mem_controlSet ε θ φ t, fun t ht ↦ ?_⟩
-  rw [(hsmooth.differentiable (by simp) t).derivWithin (uniqueDiffOn_Icc ht₁ t ht)]
-  exact deriv_expEps_eq_frame hε.ne' θ φ t
+theorem hasDerivAt_expEps_eq_frame {ε : ℝ} (hε : ε ≠ 0) (θ φ t : ℝ) :
+    HasDerivAt (expEps ε θ φ)
+      ((expControl ε θ φ t).1 • frameX₁ (expEps ε θ φ t) +
+        (expControl ε θ φ t).2.1 • frameX₂ (expEps ε θ φ t) +
+        (ε * (expControl ε θ φ t).2.2) • frameX₃ (expEps ε θ φ t)) t := by
+  rw [← deriv_expEps_eq_frame hε θ φ t]
+  exact ((contDiff_expEps ε θ φ).differentiable (by simp) t).hasDerivAt
 
-/-- Admissibility of `(expEpsCircle ε θ φ, expControlCircle ε θ φ)` (`ε > 0`, `t₁ > 0`). -/
+/-- Admissibility of `(expEps ε θ φ, expControl ε θ φ)` on `[0, t₁]` (`ε > 0`, `0 ≤ t₁`). -/
+theorem isAdmissibleTrajectory_expEps {ε : ℝ} (hε : 0 < ε) (θ φ : ℝ) {t₁ : ℝ} (ht₁ : 0 ≤ t₁) :
+    IsAdmissibleTrajectory ε (expEps ε θ φ) (expControl ε θ φ) (expEps ε θ φ t₁) t₁ := by
+  refine isAdmissibleTrajectory_of_contDiff ht₁ ((contDiff_expEps ε θ φ).of_le (by simp))
+    (expEps_zero_time ε θ φ) rfl ?_ (fun t _ ↦ expControl_mem_controlSet ε θ φ t)
+    fun t _ ↦ deriv_expEps_eq_frame hε.ne' θ φ t
+  have hcont : Continuous (expControl ε θ φ) := by unfold expControl; fun_prop
+  exact hcont.aestronglyMeasurable
+
+/-- Admissibility of `(expEpsCircle ε θ φ, expControlCircle ε θ φ)` (`ε > 0`, `0 ≤ t₁`). -/
 theorem isAdmissibleTrajectory_expEpsCircle {ε : ℝ} (hε : 0 < ε) (θ : ℝ)
-    (φ : AddCircle (2 * Real.pi)) {t₁ : ℝ} (ht₁ : 0 < t₁) :
+    (φ : AddCircle (2 * Real.pi)) {t₁ : ℝ} (ht₁ : 0 ≤ t₁) :
     IsAdmissibleTrajectory ε (expEpsCircle ε θ φ) (expControlCircle ε θ φ)
       (expEpsCircle ε θ φ t₁) t₁ := by
   induction φ using QuotientAddGroup.induction_on with | H φ₀ =>
@@ -149,29 +159,12 @@ theorem isAdmissibleTrajectory_expEpsCircle {ε : ℝ} (hε : 0 < ε) (θ : ℝ)
       funext (expControlCircle_coe ε θ φ₀)]
   exact isAdmissibleTrajectory_expEps hε θ φ₀ ht₁
 
-/-- `(expEpsCircle ε θ φ, expControlCircle ε θ φ)` is admissible on `[0, t₁]` iff `0 < t₁`. -/
+/-- `(expEpsCircle ε θ φ, expControlCircle ε θ φ)` is admissible on `[0, t₁]` iff `0 ≤ t₁`. -/
 theorem isAdmissibleTrajectory_expEpsCircle_iff {ε : ℝ} (hε : 0 < ε) (θ : ℝ)
     (φ : AddCircle (2 * Real.pi)) {t₁ : ℝ} :
     IsAdmissibleTrajectory ε (expEpsCircle ε θ φ) (expControlCircle ε θ φ)
-      (expEpsCircle ε θ φ t₁) t₁ ↔ 0 < t₁ := by
-  refine ⟨fun ⟨ht₁_nn, _, _, _, _, hode⟩ ↦ lt_of_le_of_ne ht₁_nn fun h0 ↦ ?_,
-    isAdmissibleTrajectory_expEpsCircle hε θ φ⟩
-  subst h0; induction φ using QuotientAddGroup.induction_on with | H φ₀ =>
-  have h := hode 0 ⟨le_rfl, le_rfl⟩
-  have hd0 : derivWithin (expEps ε θ φ₀) {0} 0 = 0 := by
-    rw [← fderivWithin_derivWithin (𝕜 := ℝ),
-      fderivWithin_zero_of_not_accPt (by rw [accPt_principal_iff_nhdsWithin]; simp)]; rfl
-  rw [show expEpsCircle ε θ (φ₀ : AddCircle (2 * Real.pi)) = expEps ε θ φ₀ from
-      funext (expEpsCircle_coe ε θ φ₀),
-    Set.Icc_self, hd0, expEps_zero_time, expControlCircle_coe] at h
-  have h1 : (expControl ε θ φ₀ 0).1 = 0 := by
-    simpa [frameX₁_apply, frameX₂_apply, frameX₃_apply] using congrArg Prod.fst h.symm
-  have h2 : (expControl ε θ φ₀ 0).2.1 = 0 := by
-    simpa [frameX₁_apply, frameX₂_apply, frameX₃_apply] using congrArg (·.2.1) h.symm
-  have h3 : (expControl ε θ φ₀ 0).2.2 = 0 := (mul_eq_zero.mp (by
-    simpa [frameX₁_apply, frameX₂_apply, frameX₃_apply] using
-      congrArg (·.2.2) h.symm)).resolve_left hε.ne'
-  have hu := expControl_norm_sq ε θ φ₀ 0; rw [h1, h2, h3] at hu; norm_num at hu
+      (expEpsCircle ε θ φ t₁) t₁ ↔ 0 ≤ t₁ :=
+  ⟨fun h ↦ h.1, isAdmissibleTrajectory_expEpsCircle hε θ φ⟩
 
 /-- Time-optimality of `expEpsCircle` (`ε > 0`, `t₁ > 0`) iff `d_ε(0, Exp_ε(θ, φ, t₁)) = t₁`. -/
 theorem isTimeOptimalTrajectory_expEpsCircle_iff_dist_eq {ε : ℝ} (hε : 0 < ε) (θ : ℝ)
@@ -180,7 +173,7 @@ theorem isTimeOptimalTrajectory_expEpsCircle_iff_dist_eq {ε : ℝ} (hε : 0 < �
       (expEpsCircle ε θ φ t₁) t₁ ↔
       dist (toHeisenberg ε hε 0) (toHeisenberg ε hε (expEpsCircle ε θ φ t₁)) = t₁ := by
   rw [isTimeOptimalTrajectory_iff_dist_eq hε]
-  exact ⟨fun h ↦ h.2.symm, fun h ↦ ⟨isAdmissibleTrajectory_expEpsCircle hε θ φ ht₁, h.symm⟩⟩
+  exact ⟨fun h ↦ h.2.symm, fun h ↦ ⟨isAdmissibleTrajectory_expEpsCircle hε θ φ ht₁.le, h.symm⟩⟩
 
 /-! ### 2. Master Slab Distance Formula and Explicit Vertical Distance -/
 
@@ -406,16 +399,19 @@ theorem dist_heisenbergSpace_expEpsCircle_eq_self_iff {ε θ : ℝ} (hε : 0 < �
   dist_heisenbergSpace_expEpsCircle_eq_self_iff_of_sin_ne_zero hε
     (sin_ne_zero_of_mem_Icc_of_ne_zero hθ hθ0) φ ht₁
 
-/-- Sharp half-open optimality (`θ ∈ [-π/2, π/2] \ {0}`): optimal iff `t₁ ∈ (0, 2π ε / |sin θ|]`. -/
+/-- Sharp half-open optimality (`θ ∈ [-π/2, π/2] \ {0}`, `t₁ > 0`):
+optimal iff `t₁ ∈ (0, 2π ε / |sin θ|]`. -/
 theorem isTimeOptimalTrajectory_expEpsCircle_iff {ε θ : ℝ} (hε : 0 < ε)
     (hθ : θ ∈ Icc (-(Real.pi / 2)) (Real.pi / 2)) (hθ0 : θ ≠ 0)
-    (φ : AddCircle (2 * Real.pi)) {t₁ : ℝ} :
+    (φ : AddCircle (2 * Real.pi)) {t₁ : ℝ} (ht₁ : 0 < t₁) :
     IsTimeOptimalTrajectory ε (expEpsCircle ε θ φ) (expControlCircle ε θ φ)
       (expEpsCircle ε θ φ t₁) t₁ ↔ t₁ ∈ Ioc 0 (2 * Real.pi * ε / |Real.sin θ|) := by
   rw [isTimeOptimalTrajectory_iff_dist_eq hε, isAdmissibleTrajectory_expEpsCircle_iff hε θ φ,
     mem_Ioc]
-  exact and_congr_right fun ht₁ ↦
-    eq_comm.trans (dist_heisenbergSpace_expEpsCircle_eq_self_iff hε hθ hθ0 φ ht₁.le)
+  exact ⟨fun ⟨_, hd⟩ ↦ ⟨ht₁, (dist_heisenbergSpace_expEpsCircle_eq_self_iff hε hθ hθ0 φ
+      ht₁.le).mp hd.symm⟩,
+    fun ⟨_, hle⟩ ↦ ⟨ht₁.le, ((dist_heisenbergSpace_expEpsCircle_eq_self_iff hε hθ hθ0 φ
+      ht₁.le).mpr hle).symm⟩⟩
 
 /-- Endpoint counterexample at `ε = 1`, `θ = π/2`, `φ = 0`, `t₁ = 2π` (`2π ∉ (0, 2π)`). -/
 theorem isTimeOptimalTrajectory_endpoint_counterexample :
@@ -426,7 +422,7 @@ theorem isTimeOptimalTrajectory_endpoint_counterexample :
       (2 * Real.pi : ℝ) ∉ Ioo 0 (2 * Real.pi * 1 / |Real.sin (Real.pi / 2)|) := by
   refine ⟨Real.two_pi_pos, ?_, ?_⟩
   · rw [isTimeOptimalTrajectory_expEpsCircle_iff zero_lt_one ⟨by linarith [Real.pi_pos], le_rfl⟩
-      (by positivity) 0, Real.sin_pi_div_two, abs_one, mul_one, div_one]
+      (by positivity) 0 Real.two_pi_pos, Real.sin_pi_div_two, abs_one, mul_one, div_one]
     exact ⟨Real.two_pi_pos, le_rfl⟩
   · rw [Real.sin_pi_div_two, abs_one, mul_one, div_one, mem_Ioo]; exact fun h ↦ lt_irrefl _ h.2
 
@@ -554,22 +550,69 @@ theorem compl_cartSlabTargetSet_eq_cutSetFamily {ε : ℝ} (hε : 0 < ε) :
   ext q; simp only [mem_compl_iff, mem_cartSlabTargetSet_iff, mem_cutSetFamily_of_ne_zero hε.ne',
     Classical.not_imp, not_lt, and_assoc]
 
-/-- First caustic `Conj^1_ε` from the origin: first conjugate points along geodesics in `P_ε`. -/
-def firstCaustic (ε : ℝ) : Set (ℝ × ℝ × ℝ) :=
-  {q | ∃ θ ∈ Icc (-(Real.pi / 2)) (Real.pi / 2), ∃ φ : AddCircle (2 * Real.pi),
-    θ ≠ 0 ∧ expEpsCircle ε θ φ (2 * Real.pi * ε / |Real.sin θ|) = q}
+/-- First caustic `Conj^1_ε` from the origin: first conjugate points along unit-speed geodesics
+in `HeisenbergSpace ε hε` (`TauCeti.Manifold.firstConjugateTime` + `riemannianExp`). -/
+@[nolint defsWithUnderscore]
+def firstCaustic (ε : ℝ) (hε : 0 < ε) : Set (ℝ × ℝ × ℝ) :=
+  {q | ∃ u : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (toHeisenberg ε hε 0), ‖u‖ = 1 ∧
+    ∃ t : ℝ, 0 < t ∧
+      ENNReal.ofReal t = firstConjugateTime 𝓘(ℝ, ℝ × ℝ × ℝ) (HeisenbergSpace ε hε)
+        (toHeisenberg ε hε 0) u ∧
+      ofHeisenberg ε hε (riemannianExp 𝓘(ℝ, ℝ × ℝ × ℝ) (HeisenbergSpace ε hε)
+        (toHeisenberg ε hε 0) (t • u)) = q}
 
-theorem firstCaustic_def (ε : ℝ) : firstCaustic ε =
-    {q | ∃ θ ∈ Icc (-(Real.pi / 2)) (Real.pi / 2), ∃ φ : AddCircle (2 * Real.pi),
-      θ ≠ 0 ∧ expEpsCircle ε θ φ (2 * Real.pi * ε / |Real.sin θ|) = q} := by rfl
+theorem firstCaustic_def (ε : ℝ) (hε : 0 < ε) : firstCaustic ε hε =
+    {q | ∃ u : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (toHeisenberg ε hε 0), ‖u‖ = 1 ∧
+      ∃ t : ℝ, 0 < t ∧
+        ENNReal.ofReal t = firstConjugateTime 𝓘(ℝ, ℝ × ℝ × ℝ) (HeisenbergSpace ε hε)
+          (toHeisenberg ε hε 0) u ∧
+        ofHeisenberg ε hε (riemannianExp 𝓘(ℝ, ℝ × ℝ × ℝ) (HeisenbergSpace ε hε)
+          (toHeisenberg ε hε 0) (t • u)) = q} := by rfl
 
-@[simp] theorem mem_firstCaustic_iff {ε : ℝ} {q : ℝ × ℝ × ℝ} : q ∈ firstCaustic ε ↔
-    ∃ θ ∈ Icc (-(Real.pi / 2)) (Real.pi / 2), ∃ φ : AddCircle (2 * Real.pi),
-      θ ≠ 0 ∧ expEpsCircle ε θ φ (2 * Real.pi * ε / |Real.sin θ|) = q := by rfl
+@[simp] theorem mem_firstCaustic_iff {ε : ℝ} {hε : 0 < ε} {q : ℝ × ℝ × ℝ} :
+    q ∈ firstCaustic ε hε ↔
+      ∃ u : TangentSpace 𝓘(ℝ, ℝ × ℝ × ℝ) (toHeisenberg ε hε 0), ‖u‖ = 1 ∧
+        ∃ t : ℝ, 0 < t ∧
+          ENNReal.ofReal t = firstConjugateTime 𝓘(ℝ, ℝ × ℝ × ℝ) (HeisenbergSpace ε hε)
+            (toHeisenberg ε hε 0) u ∧
+          ofHeisenberg ε hε (riemannianExp 𝓘(ℝ, ℝ × ℝ × ℝ) (HeisenbergSpace ε hε)
+            (toHeisenberg ε hε 0) (t • u)) = q := by rfl
 
-/-- Identification `firstCaustic ε = cutSetFamily ε = {(0, 0, z) | |z| ≥ 2π ε²}` for `ε > 0`. -/
-theorem firstCaustic_eq_cutSetFamily {ε : ℝ} (hε : 0 < ε) : firstCaustic ε = cutSetFamily ε := by
-  ext q; rw [mem_firstCaustic_iff, mem_cutSetFamily_of_ne_zero hε.ne']; constructor
+/-- Angle-parameterized characterization of the intrinsic first caustic `firstCaustic ε hε`. -/
+theorem mem_firstCaustic_iff_exists_angle {ε : ℝ} {hε : 0 < ε} {q : ℝ × ℝ × ℝ} :
+    q ∈ firstCaustic ε hε ↔
+      ∃ θ ∈ Icc (-(Real.pi / 2)) (Real.pi / 2), ∃ φ : AddCircle (2 * Real.pi),
+        θ ≠ 0 ∧ expEpsCircle ε θ φ (2 * Real.pi * ε / |Real.sin θ|) = q := by
+  constructor
+  · rintro ⟨u, hu, t, ht_pos, ht_conj, rfl⟩
+    let cast₀ := tangentSpaceCastModel 𝓘(ℝ, ℝ × ℝ × ℝ) (toHeisenberg ε hε 0)
+    obtain ⟨θ, hθ, φ₀, hunit⟩ := exists_unitTangent_eq hε.ne' (unit_tangent_cast_coords_sq hε hu)
+    let φ : AddCircle (2 * Real.pi) := φ₀
+    have hu_eq : u = unitTangentVec ε hε θ φ := by
+      rw [unitTangentVec_def, unitTangentCircle_coe, hunit]
+      exact (cast₀.symm_apply_apply u).symm
+    have hsin : Real.sin θ ≠ 0 := by
+      intro h0
+      rw [hu_eq, firstConjugateTime_unitTangentVec_of_sin_eq_zero hε h0 φ] at ht_conj
+      exact ENNReal.ofReal_ne_top ht_conj
+    have hθ0 : θ ≠ 0 := fun h0 ↦ hsin (by rw [h0, Real.sin_zero])
+    have ht_eq : t = 2 * Real.pi * ε / |Real.sin θ| := by
+      rw [hu_eq, firstConjugateTime_unitTangentVec_of_sin_ne_zero hε hsin φ] at ht_conj
+      exact (ENNReal.ofReal_eq_ofReal_iff ht_pos.le
+        (div_nonneg (by positivity) (abs_nonneg _))).mp ht_conj
+    refine ⟨θ, hθ, φ, hθ0, ?_⟩
+    rw [← ht_eq, hu_eq, riemannianExp_unitTangentVec hε θ φ t, ofHeisenberg_toHeisenberg]
+  · rintro ⟨θ, hθ, φ, hθ0, rfl⟩
+    have hsin : Real.sin θ ≠ 0 := sin_ne_zero_of_mem_Icc_of_ne_zero hθ hθ0
+    refine ⟨unitTangentVec ε hε θ φ, norm_unitTangentVec ε hε θ φ,
+      2 * Real.pi * ε / |Real.sin θ|, div_pos (by positivity) (abs_pos.mpr hsin), ?_, ?_⟩
+    · exact (firstConjugateTime_unitTangentVec_of_sin_ne_zero hε hsin φ).symm
+    · rw [riemannianExp_unitTangentVec hε θ φ, ofHeisenberg_toHeisenberg]
+
+/-- Identification `firstCaustic ε hε = cutSetFamily ε = {(0, 0, z) | |z| ≥ 2π ε²}` for `ε > 0`. -/
+theorem firstCaustic_eq_cutSetFamily {ε : ℝ} (hε : 0 < ε) :
+    firstCaustic ε hε = cutSetFamily ε := by
+  ext q; rw [mem_firstCaustic_iff_exists_angle, mem_cutSetFamily_of_ne_zero hε.ne']; constructor
   · rintro ⟨θ, hθ, φ, hθ0, rfl⟩
     obtain ⟨hc1, hc2, -, hc_ge⟩ :=
       conjTime_coords_and_abs_ge hε (sin_ne_zero_of_mem_Icc_of_ne_zero hθ hθ0) φ
@@ -626,7 +669,7 @@ theorem image_ofHeisenberg_cutLocus_zero {ε : ℝ} (hε : 0 < ε) :
 
 /-- Equality of the first caustic and the coordinate cut locus from the origin (`Conj^1 = Cut`). -/
 theorem firstCaustic_eq_image_ofHeisenberg_cutLocus_zero {ε : ℝ} (hε : 0 < ε) :
-    firstCaustic ε = ofHeisenberg ε hε ''
+    firstCaustic ε hε = ofHeisenberg ε hε ''
       cutLocus 𝓘(ℝ, ℝ × ℝ × ℝ) (HeisenbergSpace ε hε) (toHeisenberg ε hε 0) :=
   (firstCaustic_eq_cutSetFamily hε).trans (image_ofHeisenberg_cutLocus_zero hε).symm
 
@@ -743,6 +786,7 @@ theorem sSup_timeOptimal_geodesic_radius {ε : ℝ} (hε : 0 < ε) :
     isTimeOptimalTrajectory_expEpsCircle_iff_dist_eq hε θ φ ht₁
 
 /-- Coordinate Riemannian sphere `S_ε(r) = {q ∈ ℝ³ | d_ε(0, q) = r}` centered at `0`. -/
+@[nolint defsWithUnderscore]
 def riemannianSphereSet (ε : ℝ) (hε : 0 < ε) (r : ℝ) : Set (ℝ × ℝ × ℝ) :=
   {q | dist (toHeisenberg ε hε 0) (toHeisenberg ε hε q) = r}
 

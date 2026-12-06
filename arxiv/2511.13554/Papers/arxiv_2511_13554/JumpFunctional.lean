@@ -12,8 +12,8 @@ module
 
 public import PaperLib.Probability.SkorokhodSpace.Compactness
 public import Papers.arxiv_2511_13554.UniformMomentBounds
-public import Papers.arxiv_2511_13554.DeterministicLemmas
 
+import Papers.arxiv_2511_13554.DeterministicLemmas
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Function.L2Space
@@ -24,15 +24,15 @@ import TauCeti.Probability.Distributions.Poisson.Measurability
 # Jump Functional, Skorokhod Continuity, and Scheme Jump Vanishing
 
 This module formalizes the left-limit and maximum-jump functional on `SkorokhodD01`, establishes
-its $J_1$-Lipschitz continuity (`\label{lemma:functionals_continuity}`), proves closedness of
+its $J_1$-Lipschitz continuity (Lemma 5.11), proves closedness of
 continuous/monotone/nonnegative/integer-valued path subsets and continuity of subtraction at a
 continuous path together with the step-modulus addition bound, and derives the Poisson tail bound
 and asymptotic vanishing of jumps exceeding `1` for the Hawkes iVi simulation scheme
-(`\label{lemma:bound_proba_jumps}`), under standard Lean axioms.
+(Lemma 5.6), under standard Lean axioms.
 
 ## Main declarations
 
-* Section 1 (`\label{lemma:functionals_continuity}`):
+* Section 1 (Lemma 5.11):
   `Papers.arxiv_2511_13554.leftLimAt`, `Papers.arxiv_2511_13554.jumpAt`,
   `Papers.arxiv_2511_13554.maxJumpFunctional`,
   `Papers.arxiv_2511_13554.lipschitzWith_maxJumpFunctional`,
@@ -50,7 +50,7 @@ and asymptotic vanishing of jumps exceeding `1` for the Hawkes iVi simulation sc
   `Papers.arxiv_2511_13554.contModulus01`,
   `Papers.arxiv_2511_13554.skorokhodStepModulus_le_contModulus01`,
   `Papers.arxiv_2511_13554.skorokhodStepModulus_add_le`.
-* Section 3 (`\label{lemma:bound_proba_jumps}`):
+* Section 3 (Lemma 5.6):
   `Papers.arxiv_2511_13554.HawkesIviScheme.maxJumpFunctional_schemeCountD01`,
   `Papers.arxiv_2511_13554.HawkesIviScheme.maxJumpFunctional_schemeLambdaD01`,
   `Papers.arxiv_2511_13554.HawkesIviScheme.one_lt_maxJumpFunctional_schemeCountD01_iff`,
@@ -63,10 +63,10 @@ and asymptotic vanishing of jumps exceeding `1` for the Hawkes iVi simulation sc
 
 ## Source correspondence
 
-* Lemma `\label{lemma:functionals_continuity}` (`main.tex` L1382–1405):
+* Lemma 5.11 (`main.tex` L1382–1405):
   `leftLimAt`, `jumpAt`, `maxJumpFunctional`, `lipschitzWith_maxJumpFunctional`,
   `continuous_maxJumpFunctional`.
-* Lemma `\label{lemma:bound_proba_jumps}` (`main.tex` L1109–1158):
+* Lemma 5.6 (`main.tex` L1109–1158):
   `poissonMeasure_real_two_le`,
   `HawkesIviScheme.measureReal_maxJumpFunctional_schemeCountD01_gt_one_le`,
   `HawkesIviScheme.maxJumpFunctional_schemeLambdaD01_le`,
@@ -90,6 +90,7 @@ local notation "I" => Set.Icc (0 : ℝ) 1
 section JumpFunctional
 
 /-- Left limit of a càdlàg path `f : SkorokhodD01` at `t ∈ [0, 1]`, returning `f 0` at `t = 0`. -/
+@[nolint defsWithUnderscore]
 def leftLimAt (f : SkorokhodD01) (t : I) : ℝ :=
   if ht : (0 : I) < t then Classical.choose (f.isCadlag.exists_tendsto_nhdsLT ht) else f 0
 
@@ -166,6 +167,7 @@ theorem continuousAt_iff_leftLimAt_eq (f : SkorokhodD01) (t : I) :
       · exact f.isCadlag.tendsto_nhdsGT ht
 
 /-- Jump `Δf(t) = f(t) - f(t-)` of `f : SkorokhodD01` at `t ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 def jumpAt (f : SkorokhodD01) (t : I) : ℝ := f t - leftLimAt f t
 
 theorem jumpAt_def (f : SkorokhodD01) (t : I) : jumpAt f t = f t - leftLimAt f t := by
@@ -190,6 +192,7 @@ theorem continuous_iff_forall_jumpAt_eq_zero (f : SkorokhodD01) :
   rw [continuousAt_iff_leftLimAt_eq, jumpAt_def, sub_eq_zero, eq_comm]
 
 /-- Maximum jump functional `f ↦ sup_{t ∈ [0, 1]} |Δf(t)|` on `SkorokhodD01`. -/
+@[nolint defsWithUnderscore]
 def maxJumpFunctional (f : SkorokhodD01) : ℝ := sSup (Set.range fun t : I ↦ |jumpAt f t|)
 
 theorem maxJumpFunctional_def (f : SkorokhodD01) :
@@ -304,7 +307,7 @@ theorem lipschitzWith_maxJumpFunctional : LipschitzWith 2 maxJumpFunctional :=
     simpa [Real.dist_eq] using abs_maxJumpFunctional_sub_le f g
 
 /-- `maxJumpFunctional` is continuous for the Skorokhod $J_1$ topology
-(`\label{lemma:functionals_continuity}`). -/
+(Lemma 5.11). -/
 @[continuity, fun_prop]
 theorem continuous_maxJumpFunctional : Continuous maxJumpFunctional :=
   lipschitzWith_maxJumpFunctional.continuous
@@ -570,6 +573,7 @@ theorem continuousAt_sub_of_continuous_snd {p : SkorokhodD01 × SkorokhodD01}
     (hcost.trans_lt (by linarith))
 
 /-- Classical modulus of continuity on `[0, 1]` for `f : SkorokhodD01`. -/
+@[nolint defsWithUnderscore]
 def contModulus01 (f : SkorokhodD01) (δ : ℝ) : ℝ :=
   sSup {r : ℝ | ∃ s t : I, |(t : ℝ) - (s : ℝ)| ≤ δ ∧ r = |f t - f s|}
 
@@ -831,7 +835,7 @@ theorem skorokhodStepModulus_le_contModulus01 (f : SkorokhodD01) {δ : ℝ} (hδ
 
 end TopologyAndModulus
 
-/-! ### 3. Scheme Jump Bounds and Vanishing of Multiple Jumps (`\label{lemma:bound_proba_jumps}`) -/
+/-! ### 3. Scheme Jump Bounds and Vanishing of Multiple Jumps (Lemma 5.6) -/
 
 section SchemeJumpBounds
 
@@ -881,6 +885,7 @@ theorem poissonMeasure_real_two_le {x : ℝ} (hx : 0 ≤ x) :
   linarith
 
 /-- Classical modulus of continuity on `[0, T]` at lag `δ`. -/
+@[nolint defsWithUnderscore]
 def contModulusOnIcc (f : ℝ → ℝ) (T δ : ℝ) : ℝ :=
   sSup {r : ℝ | ∃ s ∈ Icc (0 : ℝ) T, ∃ t ∈ Icc (0 : ℝ) T, |t - s| ≤ δ ∧ r = |f t - f s|}
 
@@ -1341,7 +1346,7 @@ theorem tendsto_integral_maxJumpFunctional_schemeLambdaD01 {Ω : ℕ → Type*}
   have hEN := (hCN (P k) (ν k) (S k)).1
   exact hm.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_right hEN hb_nn))
 
-/-- **Asymptotic unit-jump lemma (`\label{lemma:bound_proba_jumps}`, `main.tex` L1109–1158)**:
+/-- **Asymptotic unit-jump lemma (Lemma 5.6, `main.tex` L1109–1158)**:
 for any sequence of Hawkes iVi schemes with step counts `ν k → ∞`,
 `ℙ(sup_{0 ≤ t ≤ T} ΔN^{ν_k}_t > 1) → 0`. -/
 theorem tendsto_measureReal_maxJumpFunctional_schemeCountD01_gt_one {Ω : ℕ → Type*}

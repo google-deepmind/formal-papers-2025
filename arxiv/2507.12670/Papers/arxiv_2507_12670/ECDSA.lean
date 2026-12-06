@@ -10,6 +10,7 @@ module
 -/
 
 public import Cslib.Foundations.Data.BitString
+public import CslibFrontier.Crypto.Computational.Signature.Scheme
 public import CslibFrontier.Crypto.Primitives.Hash.Keccak
 public import CslibFrontier.Foundations.Data.BitString.Basic
 public import Mathlib.Algebra.Field.ZMod
@@ -25,32 +26,42 @@ Identity-Based Signatures* (`arXiv:2507.12670`, `main.tex:238-273`).
 
 We define Ethereum-style ECDSA with verification key recovery over a genuine prime-order short
 Weierstrass elliptic curve `E / 𝔽_p` (`Mathlib`'s `WeierstrassCurve (ZMod p)` and
-`WeierstrassCurve.Affine.Point`), prove the verification equation, key-recovery correctness,
-signature negation malleability, low-`s` canonical uniqueness, and connect Ethereum address
-derivation (`ℬ_{96..255}(H(P))`) to `Cslib.Crypto.Keccak` and `Cslib.BitString.sndBits`.
+`WeierstrassCurve.Affine.Point`), both deterministically with explicit nonce `r ∈ ℤ_q` and
+probabilistically as a `Cslib.Crypto.Signature.Scheme` (`ecdsaSigScheme`, `ecdsaPointSigScheme`),
+prove the verification equation, key-recovery correctness, signature negation malleability, low-`s`
+canonical uniqueness, and connect Ethereum address derivation (`ℬ_{96..255}(H(P))`) to
+`Cslib.Crypto.Keccak` and `Cslib.BitString.sndBits`.
 
 ## Main definitions
 
 * `Papers.arxiv_2507_12670.EthAddress`: 160-bit Ethereum address (`Cslib.BitString 160`).
 * `Papers.arxiv_2507_12670.rightmost160`: rightmost 160-bit truncation `ℬ_{96..255}` of a
   256-bit digest (`Cslib.BitString.sndBits`).
-* `Papers.arxiv_2507_12670.keccak256Bytes`, `Papers.arxiv_2507_12670.ethereumAddressOfBytes`:
-  Keccak-256 and rightmost-160-bit Ethereum address derivation on `Cslib.Crypto.Keccak`.
+* `Papers.arxiv_2507_12670.keccak256Bytes`, `Papers.arxiv_2507_12670.keccak256Bits`,
+  `Papers.arxiv_2507_12670.ethereumAddressOfBytes`, `Papers.arxiv_2507_12670.encodePoint64`,
+  `Papers.arxiv_2507_12670.keccakEthHashPoint`: Keccak-256 and rightmost-160-bit Ethereum address
+  derivation on `Cslib.Crypto.Keccak`.
 * `Papers.arxiv_2507_12670.ECDSAParams`: elliptic curve domain parameters `(E, G, p, q, H, H_pk)`.
 * `Papers.arxiv_2507_12670.yFlag`, `Papers.arxiv_2507_12670.yFlagLiteral`: repaired (`p / 2`)
   and literal (`q / 2`, `main.tex:249`) point-recovery y-coordinate flags.
 * `Papers.arxiv_2507_12670.ECDSASig`: ECDSA signature tuple `(s, R_x, v)`.
-* `Papers.arxiv_2507_12670.ECDSAParams.ecdsaKeyGen`, `ecdsaSign`, `ecdsaRecover`, `ecdsaVerify`:
-  ECDSA with key recovery algorithms (`main.tex:255-261`).
+* `Papers.arxiv_2507_12670.ECDSAParams.ecdsaKeyGen`, `ecdsaSign`, `ecdsaRecover`, `ecdsaVerify`,
+  `ecdsaSigScheme`, `ecdsaPointSigScheme`: deterministic and probabilistic ECDSA with key
+  recovery algorithms (`main.tex:255-261`).
 
 ## Main results
 
+* `Papers.arxiv_2507_12670.rightmost160_keccak256Bits`,
+  `Papers.arxiv_2507_12670.ECDSAParams.addrOf_eq_of_keccakEthHashPoint`:
+  exact bit-level agreement between `rightmost160 ∘ keccak256Bits` and `ethereumAddressOfBytes`.
 * `Papers.arxiv_2507_12670.yFlag_neg_eq_not`,
+  `Papers.arxiv_2507_12670.yFlagLiteral_fails_of_ne`,
   `Papers.arxiv_2507_12670.ECDSAParams.recoverPoint_some`:
-  unique point recovery from `(R_x, v)` under the repaired `p / 2` threshold.
+  unique point recovery from `(R_x, v)` under `p / 2` and general refutation of `q / 2` for `p ≠ q`.
 * `Papers.arxiv_2507_12670.ECDSAParams.ecdsa_verification_eq`,
   `Papers.arxiv_2507_12670.ECDSAParams.ecdsa_key_recovery_eq`,
-  `Papers.arxiv_2507_12670.ECDSAParams.ecdsaVerify_sign`:
+  `Papers.arxiv_2507_12670.ECDSAParams.ecdsaVerify_sign`,
+  `Papers.arxiv_2507_12670.ECDSAParams.ecdsaSigScheme_verify_of_nondegen`:
   verification equation and full key-recovery correctness (`main.tex:265`).
 * `Papers.arxiv_2507_12670.ECDSAParams.ecdsa_verification_eq_neg`,
   `Papers.arxiv_2507_12670.ECDSAParams.ecdsa_malleability_recover`,
@@ -97,6 +108,70 @@ domain-separation suffix, 32-byte output), reusing `Cslib.Crypto.Keccak.byteSpon
     (ethereumAddressOfBytes input).length = 20 := by
   simp [ethereumAddressOfBytes]
 
+private lemma bytesToBitsBE_drop (xs : List (Fin 256)) (k : ℕ) :
+    Cslib.Crypto.bytesToBitsBE (xs.drop k) =
+      (Cslib.Crypto.bytesToBitsBE xs).drop (8 * k) := by
+  induction xs generalizing k with
+  | nil => simp [Cslib.Crypto.bytesToBitsBE]
+  | cons x xs ih =>
+    cases k with
+    | zero => simp
+    | succ k =>
+      have hlen : (Cslib.Crypto.byteBitsBE x).length = 8 := by
+        simpa [Cslib.Crypto.byteBitsBE] using
+          Cslib.BitString.length_binaryWord (show x.val < 2 ^ 8 from x.isLt)
+      have hdrop1 : (Cslib.Crypto.byteBitsBE x).drop (8 * (k + 1)) = [] :=
+        List.drop_eq_nil_of_le (by omega)
+      rw [List.drop_succ_cons, ih, Cslib.Crypto.bytesToBitsBE, List.drop_append, hdrop1,
+        List.nil_append, hlen, show 8 * (k + 1) - 8 = 8 * k by omega]
+
+/-- 256-bit Ethereum Keccak-256 digest as a `Cslib.BitString 256`. -/
+@[expose] def keccak256Bits (input : List (Fin 256)) : Cslib.BitString 256 :=
+  fun i => (Cslib.Crypto.bytesToBitsBE (keccak256Bytes input)).get
+    ⟨i.val, by
+      rw [Cslib.Crypto.length_bytesToBitsBE, length_keccak256Bytes]
+      exact i.isLt⟩
+
+/-- Taking `rightmost160` of `keccak256Bits input` reads the exact 160 bits of
+`ethereumAddressOfBytes input`. -/
+theorem rightmost160_keccak256Bits (input : List (Fin 256)) (i : Fin 160) :
+    rightmost160 (keccak256Bits input) i =
+      (Cslib.Crypto.bytesToBitsBE (ethereumAddressOfBytes input)).get
+        ⟨i.val, by
+          rw [Cslib.Crypto.length_bytesToBitsBE, length_ethereumAddressOfBytes]
+          exact i.isLt⟩ := by
+  rw [rightmost160_apply, keccak256Bits]
+  have hdrop : Cslib.Crypto.bytesToBitsBE (ethereumAddressOfBytes input) =
+      (Cslib.Crypto.bytesToBitsBE (keccak256Bytes input)).drop 96 := by
+    simpa [ethereumAddressOfBytes] using bytesToBitsBE_drop (keccak256Bytes input) 12
+  simp only [hdrop, List.get_eq_getElem, List.getElem_drop]
+
+/-- Standard 64-byte (512-bit) big-endian serialization of an elliptic curve point `(x, y)`
+(`main.tex:427`, Ethereum Yellow Paper). -/
+@[expose] def encodePoint64 {p : ℕ} {E : WeierstrassCurve (ZMod p)}
+    (P : E.toAffine.Point) : List (Fin 256) :=
+  match P with
+  | .zero => List.replicate 64 0
+  | .some x y _ =>
+    (Cslib.Crypto.natToFixedBytesBE 32 x.val).toList ++
+      (Cslib.Crypto.natToFixedBytesBE 32 y.val).toList
+
+/-- `encodePoint64 P` always has length 64 bytes (512 bits) (`main.tex:427`). -/
+@[simp] theorem length_encodePoint64 {p : ℕ} {E : WeierstrassCurve (ZMod p)}
+    (P : E.toAffine.Point) : (encodePoint64 P).length = 64 := by
+  cases P with
+  | zero => simp [encodePoint64]
+  | some x y _ =>
+    change ((Cslib.Crypto.natToFixedBytesBE 32 x.val).toList ++
+      (Cslib.Crypto.natToFixedBytesBE 32 y.val).toList).length = 64
+    rw [List.length_append, Cslib.Crypto.FixedBytes.length_toList,
+      Cslib.Crypto.FixedBytes.length_toList]
+
+/-- Concrete Keccak-256 point hash `P ↦ Keccak256(encodePoint64 P)` (`main.tex:242, 427`). -/
+@[expose] def keccakEthHashPoint {p : ℕ} {E : WeierstrassCurve (ZMod p)}
+    (P : E.toAffine.Point) : Cslib.BitString 256 :=
+  keccak256Bits (encodePoint64 P)
+
 /-! ### Recovery Flags and Canonical Low-`s` Range -/
 
 /-- Repaired y-coordinate recovery flag for `y ∈ 𝔽_p`: indicates whether `y.val > p / 2`
@@ -123,6 +198,43 @@ theorem yFlag_neg_eq_not {p : ℕ} [Fact p.Prime] (hp_odd : 2 < p) {y : ZMod p} 
   by_cases h : p / 2 < y.val
   · simp [h, show ¬(p / 2 < p - y.val) by omega]
   · simp [h, show p / 2 < p - y.val by omega]
+
+/-- **General refutation of `main.tex:249` (`q / 2` threshold)**: for any distinct odd primes
+`p ≠ q`, there exists nonzero `y ∈ 𝔽_p` with `-y ≠ y` on which `yFlagLiteral p q` takes the
+exact same value at `y` and `-y`. -/
+theorem yFlagLiteral_fails_of_ne {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
+    (hp_odd : 2 < p) (hq_odd : 2 < q) (hpq : p ≠ q) :
+    ∃ y : ZMod p, y ≠ 0 ∧ -y ≠ y ∧ yFlagLiteral p q (-y) = yFlagLiteral p q y := by
+  have hp_prime : p.Prime := Fact.out
+  have hq_prime : q.Prime := Fact.out
+  have hp_odd1 : p % 2 = 1 := hp_prime.eq_two_or_odd.resolve_left (by omega)
+  have hq_odd1 : q % 2 = 1 := hq_prime.eq_two_or_odd.resolve_left (by omega)
+  let k : ℕ := (p - 1) / 2
+  let y : ZMod p := (k : ZMod p)
+  have hk_pos : 0 < k := by omega
+  have hk_lt : k < p := by omega
+  have hy_val : y.val = k := ZMod.val_natCast_of_lt hk_lt
+  have hy_ne : y ≠ 0 := by
+    intro h
+    have := congrArg ZMod.val h
+    rw [hy_val, ZMod.val_zero] at this
+    omega
+  have hneg_val : (-y).val = p - k := by
+    rw [ZMod.neg_val' y, hy_val, Nat.mod_eq_of_lt (by omega)]
+  have hneg_ne : -y ≠ y := by
+    intro h
+    have := congrArg ZMod.val h
+    rw [hneg_val, hy_val] at this
+    omega
+  refine ⟨y, hy_ne, hneg_ne, ?_⟩
+  simp only [yFlagLiteral, hneg_val, hy_val]
+  rcases lt_or_gt_of_ne hpq with hlt | hgt
+  · have h1 : ¬(q / 2 < k) := by omega
+    have h2 : ¬(q / 2 < p - k) := by omega
+    simp [h1, h2]
+  · have h1 : q / 2 < k := by omega
+    have h2 : q / 2 < p - k := by omega
+    simp [h1, h2]
 
 /-- Ethereum low-`s` canonical predicate `0 < s < q / 2 + 1` (`main.tex:267`). -/
 @[expose] def IsLowS (q : ℕ) (s : ZMod q) : Prop :=
@@ -216,6 +328,18 @@ def addrOf (P : params.curve.toAffine.Point) : EthAddress :=
 /-- Bit `i` of `params.addrOf P` is bit `96 + i` of `params.hashPoint P`. -/
 @[simp] theorem addrOf_apply (P : params.curve.toAffine.Point) (i : Fin 160) :
     params.addrOf P i = params.hashPoint P ⟨96 + i.val, by omega⟩ := by rfl
+
+/-- When `params.hashPoint = keccakEthHashPoint`, `params.addrOf P` agrees bit-for-bit with
+the rightmost 20 bytes of `keccak256Bytes (encodePoint64 P)` (`main.tex:242, 427`). -/
+theorem addrOf_eq_of_keccakEthHashPoint
+    (h : params.hashPoint = keccakEthHashPoint)
+    (P : params.curve.toAffine.Point) (i : Fin 160) :
+    params.addrOf P i =
+      (Cslib.Crypto.bytesToBitsBE (ethereumAddressOfBytes (encodePoint64 P))).get
+        ⟨i.val, by
+          rw [Cslib.Crypto.length_bytesToBitsBE, length_ethereumAddressOfBytes]
+          exact i.isLt⟩ := by
+  rw [addrOf, h, keccakEthHashPoint, rightmost160_keccak256Bits]
 
 /-- On the short Weierstrass curve `params.curve`, affine negation satisfies `negY x y = -y`
 (`main.tex:248`). -/
@@ -555,15 +679,51 @@ theorem ecdsa_key_recovery_eq (d r h rxq : ZMod q) (hr : r ≠ 0) (hrxq : rxq �
   params.ecdsa_key_recovery_of_verification_eq hs hrxq
     (params.ecdsa_verification_eq d r h rxq hr hs)
 
+/-- If `r • G` is an affine point `(rx, ry)`, then `r ≠ 0` in `ℤ_q`. -/
+theorem smul_ne_zero_of_eq_some {r : ZMod q} {rx ry : ZMod p}
+    {hR : params.curve.toAffine.Nonsingular rx ry}
+    (hR_eq : params.smul r params.basePoint = WeierstrassCurve.Affine.Point.some rx ry hR) :
+    r ≠ 0 := by
+  intro hr
+  rw [hr, params.zero_smul] at hR_eq
+  cases hR_eq
+
+/-- If `r • G = (rx, ry)` on the odd-prime-order short Weierstrass curve `E`, then `ry ≠ 0`. -/
+theorem y_ne_zero_of_smul_eq_some {r : ZMod q} {rx ry : ZMod p}
+    {hR : params.curve.toAffine.Nonsingular rx ry}
+    (hR_eq : params.smul r params.basePoint = WeierstrassCurve.Affine.Point.some rx ry hR) :
+    ry ≠ 0 := by
+  intro hry
+  have hr : r ≠ 0 := params.smul_ne_zero_of_eq_some hR_eq
+  have hneg_pt : -WeierstrassCurve.Affine.Point.some rx ry hR =
+      WeierstrassCurve.Affine.Point.some rx ry hR := by
+    rw [params.neg_some_eq hR]
+    congr 1
+    simp [hry]
+  have hsmul_neg : params.smul (-r) params.basePoint = params.smul r params.basePoint := by
+    rw [params.neg_smul, hR_eq, hneg_pt]
+  have hr_neg : -r = r := params.smul_basePoint_injective hsmul_neg
+  have h2r : (2 : ZMod q) * r = 0 := by linear_combination -hr_neg
+  have h2_ne : (2 : ZMod q) ≠ 0 := by
+    intro h2
+    have hdvd : q ∣ 2 := (ZMod.natCast_eq_zero_iff 2 q).mp (by simpa using h2)
+    have hq_le : q ≤ 2 := Nat.le_of_dvd (by decide) hdvd
+    exact absurd params.hq_odd (by omega)
+  rcases mul_eq_zero.mp h2r with h2 | hr0
+  · exact h2_ne h2
+  · exact hr hr0
+
 /-- Key-recovery correctness of `ecdsaSign`: an honestly generated signature recovers the exact
 verification key `P = d • G`. -/
 theorem ecdsaRecover_sign {d r : ZMod q} {m : Msg} {rx ry : ZMod p}
     {hR : params.curve.toAffine.Nonsingular rx ry}
     (hR_eq : params.smul r params.basePoint = WeierstrassCurve.Affine.Point.some rx ry hR)
-    (hry : ry ≠ 0) (hr : r ≠ 0) (hrxq : xToScalar (q := q) rx ≠ 0)
+    (hrxq : xToScalar (q := q) rx ≠ 0)
     (hs : (params.hashMsg m + d * xToScalar rx) / r ≠ 0) :
     ∃ σ, params.ecdsaSign d m r = some σ ∧
       params.ecdsaRecover σ (params.hashMsg m) = some (params.smul d params.basePoint) := by
+  have hr : r ≠ 0 := params.smul_ne_zero_of_eq_some hR_eq
+  have hry : ry ≠ 0 := params.y_ne_zero_of_smul_eq_some hR_eq
   refine ⟨⟨(params.hashMsg m + d * xToScalar rx) / r, rx, yFlag p ry⟩, ?_, ?_⟩
   · simp [ecdsaSign, hR_eq]
   · rw [params.ecdsaRecover_eq_some_iff]
@@ -577,11 +737,11 @@ every valid signature generated by `ECDSA.Sig.Sign` under the corresponding addr
 theorem ecdsaVerify_sign {d r : ZMod q} {m : Msg} {rx ry : ZMod p}
     {hR : params.curve.toAffine.Nonsingular rx ry}
     (hR_eq : params.smul r params.basePoint = WeierstrassCurve.Affine.Point.some rx ry hR)
-    (hry : ry ≠ 0) (hr : r ≠ 0) (hrxq : xToScalar (q := q) rx ≠ 0)
+    (hrxq : xToScalar (q := q) rx ≠ 0)
     (hs : (params.hashMsg m + d * xToScalar rx) / r ≠ 0) :
     ∃ σ, params.ecdsaSign d m r = some σ ∧
       params.ecdsaVerify (params.ecdsaKeyGen d).2.2 σ m = true := by
-  obtain ⟨σ, hsign, hrec⟩ := params.ecdsaRecover_sign hR_eq hry hr hrxq hs
+  obtain ⟨σ, hsign, hrec⟩ := params.ecdsaRecover_sign hR_eq hrxq hs
   refine ⟨σ, hsign, (params.ecdsaVerify_eq_true_iff _ _ _).mpr ?_⟩
   exact ⟨params.smul d params.basePoint, hrec, rfl⟩
 
@@ -613,6 +773,152 @@ theorem ecdsa_malleability_verify (addr : EthAddress) (σ : ECDSASig p q) (m : M
   refine ⟨fun ⟨P, hrec, haddr⟩ => ⟨P, ?_, haddr⟩, fun ⟨P, hrec, haddr⟩ => ⟨P, ?_, haddr⟩⟩
   · simpa using params.ecdsa_malleability_recover hrec
   · exact params.ecdsa_malleability_recover hrec
+
+/-! ### Probabilistic `Cslib.Crypto.Signature.Scheme` Instantiation (`main.tex:255-261`) -/
+
+/-- Uniform scalar sampling `r ←$ ℤ_q` in `Cslib.ProbComp` (`main.tex:250, 255, 258`). -/
+def sampleScalar : Cslib.ProbComp (ZMod q) :=
+  (fun i : Fin (q - 1 + 1) => (i.val : ZMod q)) <$> Cslib.ProbComp.unifFin (q - 1)
+
+/-- Every scalar `x ∈ ℤ_q` lies in the support of `sampleScalar`. -/
+theorem mem_support_sampleScalar (x : ZMod q) :
+    x ∈ (Cslib.ProbComp.eval (sampleScalar (q := q))).support := by
+  have hq_pos : 0 < q := (Fact.out : q.Prime).pos
+  have hlt : x.val < q - 1 + 1 := by
+    have := x.val_lt
+    omega
+  rw [sampleScalar, Cslib.ProbComp.eval_map, Cslib.ProbComp.eval_unifFin,
+    PMF.mem_support_map_iff]
+  refine ⟨⟨x.val, hlt⟩, ?_, ZMod.natCast_zmod_val x⟩
+  rw [PMF.mem_support_iff, Cslib.Probability.PMF.uniformOfFintype_apply]
+  exact ENNReal.inv_ne_zero.mpr (ENNReal.natCast_ne_top _)
+
+/-- Probabilistic `ECDSA.Sig.KeyGen`: sample `d ←$ ℤ_q` and output `(addrOf (d • G), d)`
+(`main.tex:255`). -/
+def ecdsaKeyGenProb : Cslib.ProbComp (EthAddress × ZMod q) :=
+  (fun d => (params.addrOf (params.smul d params.basePoint), d)) <$> sampleScalar (q := q)
+
+/-- Probabilistic `ECDSA.Sig.KeyGen` returning the elliptic curve verification key `P = d • G`
+together with `d` (`main.tex:255`). -/
+def ecdsaPointKeyGenProb : Cslib.ProbComp (params.curve.toAffine.Point × ZMod q) :=
+  (fun d => (params.smul d params.basePoint, d)) <$> sampleScalar (q := q)
+
+/-- Probabilistic `ECDSA.Sig.Sign`: sample `r ←$ ℤ_q` and compute `ecdsaSign d m r`
+(`main.tex:258`). -/
+def ecdsaSignProb (d : ZMod q) (m : Msg) : Cslib.ProbComp (Option (ECDSASig p q)) :=
+  (fun r => params.ecdsaSign d m r) <$> sampleScalar (q := q)
+
+/-- Verification predicate for `Option (ECDSASig p q)` under Ethereum address `addr`. -/
+noncomputable def ecdsaVerifyOpt (addr : EthAddress) (m : Msg)
+    (σ? : Option (ECDSASig p q)) : Bool :=
+  match σ? with
+  | none => false
+  | some σ => params.ecdsaVerify addr σ m
+
+/-- Verification predicate for `Option (ECDSASig p q)` checking recovery of exact curve point `P`.
+-/
+noncomputable def ecdsaPointVerifyOpt (P : params.curve.toAffine.Point) (m : Msg)
+    (σ? : Option (ECDSASig p q)) : Bool :=
+  match σ? with
+  | none => false
+  | some σ => decide (params.ecdsaRecover σ (params.hashMsg m) = some P)
+
+/-- Ethereum ECDSA with verification key recovery packaged as a `Cslib.Crypto.Signature.Scheme`
+(`main.tex:255-261`). -/
+noncomputable def ecdsaSigScheme :
+    Cslib.Crypto.Signature.Scheme EthAddress (ZMod q) Msg (Option (ECDSASig p q)) where
+  keyGen := params.ecdsaKeyGenProb
+  sign := params.ecdsaSignProb
+  verify := params.ecdsaVerifyOpt
+
+/-- Point-key ECDSA with key recovery packaged as a `Cslib.Crypto.Signature.Scheme`
+(`main.tex:255-261`, outputting `sigvk = P`). -/
+noncomputable def ecdsaPointSigScheme :
+    Cslib.Crypto.Signature.Scheme params.curve.toAffine.Point (ZMod q) Msg
+      (Option (ECDSASig p q)) where
+  keyGen := params.ecdsaPointKeyGenProb
+  sign := params.ecdsaSignProb
+  verify := params.ecdsaPointVerifyOpt
+
+/-- Support characterization of `ecdsaKeyGenProb`. -/
+theorem mem_support_ecdsaKeyGenProb_iff (addr : EthAddress) (d : ZMod q) :
+    (addr, d) ∈ (Cslib.ProbComp.eval params.ecdsaKeyGenProb).support ↔
+      addr = params.addrOf (params.smul d params.basePoint) := by
+  simp only [ecdsaKeyGenProb, Cslib.ProbComp.eval_map, PMF.mem_support_map_iff, Prod.mk.injEq]
+  constructor
+  · rintro ⟨d', _, haddr, rfl⟩
+    exact haddr.symm
+  · intro haddr
+    exact ⟨d, mem_support_sampleScalar d, haddr.symm, rfl⟩
+
+/-- Semantic characterization of `ecdsaSigScheme.verify` on `some σ`. -/
+@[simp] theorem ecdsaSigScheme_verify_some (addr : EthAddress) (m : Msg) (σ : ECDSASig p q) :
+    params.ecdsaSigScheme.verify addr m (some σ) = params.ecdsaVerify addr σ m := by
+  simp [ecdsaSigScheme, ecdsaVerifyOpt]
+
+/-- Semantic characterization of `ecdsaPointSigScheme.verify` on `some σ`. -/
+@[simp] theorem ecdsaPointSigScheme_verify_some (P : params.curve.toAffine.Point) (m : Msg)
+    (σ : ECDSASig p q) :
+    params.ecdsaPointSigScheme.verify P m (some σ) = true ↔
+      params.ecdsaRecover σ (params.hashMsg m) = some P := by
+  simp [ecdsaPointSigScheme, ecdsaPointVerifyOpt]
+
+/-- If `ecdsaPointSigScheme` verifies a signature under point `P`, then `ecdsaSigScheme` verifies it
+under `addrOf P`. -/
+theorem ecdsaSigScheme_verify_of_pointVerify {P : params.curve.toAffine.Point} {m : Msg}
+    {σ? : Option (ECDSASig p q)}
+    (h : params.ecdsaPointSigScheme.verify P m σ? = true) :
+    params.ecdsaSigScheme.verify (params.addrOf P) m σ? = true := by
+  cases σ? with
+  | none => simp [ecdsaPointSigScheme, ecdsaPointVerifyOpt] at h
+  | some σ =>
+    simp only [ecdsaPointSigScheme, ecdsaPointVerifyOpt, decide_eq_true_eq] at h
+    exact (params.ecdsaVerify_eq_true_iff (params.addrOf P) σ m).mpr ⟨P, h, rfl⟩
+
+/-- Support and non-degenerate correctness of `ecdsaSigScheme`: for every keypair `(addr, d)` in the
+support of `ecdsaSigScheme.keyGen`, any non-degenerate nonce `r` produces a signature in the support
+of `ecdsaSigScheme.sign d m` that passes verification. -/
+theorem ecdsaSigScheme_verify_of_nondegen {addr : EthAddress} {d : ZMod q}
+    (hkey : (addr, d) ∈ (Cslib.ProbComp.eval params.ecdsaSigScheme.keyGen).support)
+    {m : Msg} {r : ZMod q} {rx ry : ZMod p}
+    {hR : params.curve.toAffine.Nonsingular rx ry}
+    (hR_eq : params.smul r params.basePoint = WeierstrassCurve.Affine.Point.some rx ry hR)
+    (hrxq : xToScalar (q := q) rx ≠ 0)
+    (hs : (params.hashMsg m + d * xToScalar rx) / r ≠ 0) :
+    ∃ σ, some σ ∈ (Cslib.ProbComp.eval (params.ecdsaSigScheme.sign d m)).support ∧
+      params.ecdsaSigScheme.verify addr m (some σ) = true := by
+  simp only [ecdsaSigScheme, ecdsaKeyGenProb, Cslib.ProbComp.eval_map,
+    PMF.mem_support_map_iff] at hkey
+  obtain ⟨d', _, hd'⟩ := hkey
+  injection hd' with haddr hd_eq
+  subst hd_eq
+  obtain ⟨σ, hsign, hver⟩ := params.ecdsaVerify_sign hR_eq hrxq hs
+  refine ⟨σ, ?_, ?_⟩
+  · simp only [ecdsaSigScheme, ecdsaSignProb, Cslib.ProbComp.eval_map, PMF.mem_support_map_iff]
+    exact ⟨r, mem_support_sampleScalar r, hsign⟩
+  · simpa [ecdsaSigScheme, ecdsaVerifyOpt, ← haddr, ecdsaKeyGen] using hver
+
+/-- Support and non-degenerate correctness of `ecdsaPointSigScheme`. -/
+theorem ecdsaPointSigScheme_verify_of_nondegen {P : params.curve.toAffine.Point} {d : ZMod q}
+    (hkey : (P, d) ∈ (Cslib.ProbComp.eval params.ecdsaPointSigScheme.keyGen).support)
+    {m : Msg} {r : ZMod q} {rx ry : ZMod p}
+    {hR : params.curve.toAffine.Nonsingular rx ry}
+    (hR_eq : params.smul r params.basePoint = WeierstrassCurve.Affine.Point.some rx ry hR)
+    (hrxq : xToScalar (q := q) rx ≠ 0)
+    (hs : (params.hashMsg m + d * xToScalar rx) / r ≠ 0) :
+    ∃ σ, some σ ∈ (Cslib.ProbComp.eval (params.ecdsaPointSigScheme.sign d m)).support ∧
+      params.ecdsaPointSigScheme.verify P m (some σ) = true := by
+  simp only [ecdsaPointSigScheme, ecdsaPointKeyGenProb, Cslib.ProbComp.eval_map,
+    PMF.mem_support_map_iff] at hkey
+  obtain ⟨d', _, hd'⟩ := hkey
+  injection hd' with hP hd_eq
+  subst hd_eq
+  obtain ⟨σ, hsign, hrec⟩ := params.ecdsaRecover_sign hR_eq hrxq hs
+  refine ⟨σ, ?_, ?_⟩
+  · simp only [ecdsaPointSigScheme, ecdsaSignProb, Cslib.ProbComp.eval_map,
+      PMF.mem_support_map_iff]
+    exact ⟨r, mem_support_sampleScalar r, hsign⟩
+  · simp [ecdsaPointSigScheme, ecdsaPointVerifyOpt, ← hP, hrec]
 
 end ECDSAParams
 

@@ -25,7 +25,7 @@ Theorem 4.2 `thm:termination`), plus a kernel-checkable `RefutationTree` certifi
 impossibility and uniqueness proofs.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00165
 
@@ -120,7 +120,8 @@ private lemma findUnknown_none {n : ℕ} {φ : PartialSignMap n}
 /-! ### 2. Computable Alternating Signs, Shuffle Signs, and 3-Term GP Rules -/
 
 /-- Computable extraction of the `PluckerBasis n` and alternating parity sign `±1` of a tuple. -/
-def tupleBasisSign {n : ℕ} (f : Fin n → Fin (n + n)) : Option (PluckerBasis n × ℤˣ) :=
+@[expose] def tupleBasisSign {n : ℕ} (f : Fin n → Fin (n + n)) :
+    Option (PluckerBasis n × ℤˣ) :=
   let S : Finset (Fin (n + n)) := ((List.finRange n).map f).toFinset
   if h : S.card = n then some (⟨S, h⟩, (-1 : ℤˣ) ^ (Finset.univ.inversions f).card) else none
 
@@ -148,7 +149,7 @@ theorem extendSignToTuple_eq_of_tupleBasisSign {n : ℕ} (χ : PluckerBasis n �
       hf (by simpa using congrArg (fun x ↦ ((S'.1.orderIsoOfFin S'.2) x).1) heq))
   have hext : extendSignToTuple χ f =
       SignType.sign (Equiv.Perm.sign τ : ℤ) * unitToSignType (χ S') := by
-    change (if hf' : Function.Injective f then _ else 0) = _; simp only [hf, ↓reduceDIte]; rfl
+    rw [extendSignToTuple_def]; simp only [hf, ↓reduceDIte]; rfl
   have hinv : Finset.univ.inversions τ = Finset.univ.inversions f := by
     ext ⟨i, j⟩; simp only [Finset.mem_inversions, Finset.mem_univ, true_and, and_congr_right_iff]
     exact fun _ ↦ (S'.1.orderIsoOfFin S'.2).symm.lt_iff_lt
@@ -161,7 +162,8 @@ def evalTupleSign {n : ℕ} (χ : PluckerBasis n → ℤˣ) (f : Fin n → Fin (
 
 theorem evalTupleSign_def {n : ℕ} (χ : PluckerBasis n → ℤˣ) (f : Fin n → Fin (n + n)) :
     evalTupleSign χ f =
-      match tupleBasisSign f with | some (S, s) => unitToSignType (s * χ S) | none => 0 := rfl
+      match tupleBasisSign f with | some (S, s) => unitToSignType (s * χ S) | none => 0 := by
+  rfl
 
 /-- Exact agreement between computable `evalTupleSign` and `extendSignToTuple`. -/
 theorem evalTupleSign_eq_extendSignToTuple {n : ℕ} (χ : PluckerBasis n → ℤˣ)
@@ -173,7 +175,7 @@ theorem evalTupleSign_eq_extendSignToTuple {n : ℕ} (χ : PluckerBasis n → �
     have hnot : ¬ Function.Injective f := fun hf ↦ hcard (by
       rw [show ((List.finRange n).map f).toFinset = Finset.univ.image f by ext x; simp,
         Finset.card_image_of_injective _ hf, Finset.card_fin])
-    symm; change (if hf' : Function.Injective f then _ else 0) = 0; simp only [hnot, ↓reduceDIte]
+    symm; rw [extendSignToTuple_def]; simp only [hnot, ↓reduceDIte]
 
 /-- Swapping the first two entries of `OrientedMatroid.prependTwo` negates `extendSignToTuple`. -/
 theorem extendSignToTuple_prependTwo_swap {n : ℕ} (hn : 2 ≤ n) (χ : PluckerBasis n → ℤˣ)
@@ -209,7 +211,8 @@ theorem extendSignToTuple_prependTwo_swap {n : ℕ} (hn : 2 ≤ n) (χ : Plucker
   · simp
 
 /-- Computable 3-term GP triple `(a,d,γ)(b,c,γ)`, `(c,d,γ)(a,b,γ)`, `-(a,c,γ)(b,d,γ)`. -/
-def gp3Terms {n : ℕ} (hn : 2 ≤ n) (a b c d : Fin (n + n)) (γ : Fin (n - 2) → Fin (n + n)) :
+@[expose] def gp3Terms {n : ℕ} (hn : 2 ≤ n) (a b c d : Fin (n + n))
+    (γ : Fin (n - 2) → Fin (n + n)) :
     Option ((PluckerBasis n × PluckerBasis n × ℤˣ) × (PluckerBasis n × PluckerBasis n × ℤˣ) ×
       (PluckerBasis n × PluckerBasis n × ℤˣ)) :=
   have _hpos : 0 < n := by omega
@@ -264,7 +267,7 @@ theorem gp3_not_all_same_sign {n : ℕ} (hn : 2 ≤ n) {χ : PluckerBasis n → 
   · cases h
 
 /-- Computable sign `(-1)^(∑_{x ∈ I} x + C(|I|, 2))` of `shufflePerm I`. -/
-def shuffleSign {n : ℕ} (I : Finset (Fin n)) : ℤˣ :=
+@[expose] def shuffleSign {n : ℕ} (I : Finset (Fin n)) : ℤˣ :=
   (-1 : ℤˣ) ^ ((∑ x ∈ I, x.val) + I.card.choose 2)
 /-- Exact agreement between computable `shuffleSign I` and `Equiv.Perm.sign (shufflePerm I)`. -/
 theorem shuffleSign_eq_sign_shufflePerm {n : ℕ} (I : Finset (Fin n)) :

@@ -43,14 +43,13 @@ infinite-time Bessel measurement data operators, and stable finite-time source r
 
 From `main.tex` (`arXiv:2501.16949v1`, Section 3):
 
-- Definition 3.1 & `\eqref{Dynamical System}` (ll. 155–164): `affineOrbit`, `nonuniformState`,
+- Definition 3.1 & Eq. (3.1) (ll. 155–164): `affineOrbit`, `nonuniformState`,
   `nonuniformState_evenPt_step`, `nonuniformState_shiftedPt_nonneg_step`,
   `nonuniformState_shiftedPt_neg_step`, `nonuniformState_unique`.
-- Time-space data matrix `\eqref{eq:1.2}` (ll. 166–170) & Lemma 3.12 (`\label{L3.10}`,
-  Subsection 3.3 `\label{Sec.IV}`, ll. 522–533): `finiteDataCLM`, `finiteDataCLM_mem`,
-  `sum_norm_sq_finiteDataCLM_le`, `dataMatrixOfSeq`.
+- Time-space data matrix Eq. (3.2) (ll. 166–170) & Lemma 3.12 (Subsection 3.3, ll. 522–533):
+  `finiteDataCLM`, `finiteDataCLM_mem`, `sum_norm_sq_finiteDataCLM_le`, `dataMatrixOfSeq`.
 - Stable finite-time source recovery (Subsection 3.2, ll. 255–263): `IsStablyRecoverableFinite`.
-- Lemma 3.18 (`\label{L3.16}`, Subsection 3.4 `\label{Sec.V}`, ll. 1259–1297):
+- Lemma 3.18 (Subsection 3.4, ll. 1259–1297):
   `dataMatrixOfSeq_mem_strongRowConvSubmodule`.
 
 ## Formalization Notes
@@ -72,7 +71,7 @@ section AffineOrbit
 variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
 
 /-- Affine discrete orbit `n ↦ xₙ` starting at `x₀ = u` with step `xₙ₊₁ = A xₙ + w`. -/
-@[expose] def affineOrbit (A : H →L[ℂ] H) (u w : H) : ℕ → H
+@[expose, nolint defsWithUnderscore] def affineOrbit (A : H →L[ℂ] H) (u w : H) : ℕ → H
   | 0 => u
   | n + 1 => A (affineOrbit A u w n) + w
 
@@ -183,7 +182,8 @@ variable {N r : ℕ} {H : Type*} [NormedAddCommGroup H] [NormedSpace ℂ H]
 initial states `x0`, `xNeg2`, and source term `w`. Defined via `posRay`/`negRay` so that
 nonnegative indices evolve forward along `affineOrbit A x0 w` and negative indices evolve
 backward along `affineOrbit A xNeg2 w`. -/
-@[expose] def nonuniformState (A : H →L[ℂ] H) (x0 xNeg2 w : H) (l : NonuniformIdx N r) : H := by
+@[expose, nolint defsWithUnderscore]
+def nonuniformState (A : H →L[ℂ] H) (x0 xNeg2 w : H) (l : NonuniformIdx N r) : H := by
   classical
   exact if hpos : ∃ n : ℕ, posRay N r n = l then
     affineOrbit A x0 w (Classical.choose hpos)
@@ -416,7 +416,8 @@ lemma norm_nonuniformState_le (h : IsNonuniformParam N r) (A : H →L[ℂ] H)
 
 /-- The state map `(x0, xNeg2, w) ↦ nonuniformState A x0 xNeg2 w l` at each
 `l : NonuniformIdx N r` as a continuous linear map `(H × H × H) →L[ℂ] H`. -/
-@[expose] def nonuniformStateAtCLM (h : IsNonuniformParam N r) (A : H →L[ℂ] H)
+@[expose, nolint defsWithUnderscore]
+def nonuniformStateAtCLM (h : IsNonuniformParam N r) (A : H →L[ℂ] H)
     (l : NonuniformIdx N r) : (H × H × H) →L[ℂ] H :=
   LinearMap.mkContinuous
     { toFun := fun p ↦ nonuniformState A p.1 p.2.1 p.2.2 l
@@ -457,7 +458,8 @@ section FiniteData
 
 /-- Finite-time data operator `(x0, xNeg2, w) ↦ (l ↦ hg.analysisCLM (x_l))` mapping into
 `FiniteRowSpace (NonuniformIdx N r) (finWindow N r K)`. -/
-@[expose] def finiteDataCLM (h : IsNonuniformParam N r) (A : H →L[ℂ] H)
+@[expose, nolint defsWithUnderscore]
+def finiteDataCLM (h : IsNonuniformParam N r) (A : H →L[ℂ] H)
     {g : NonuniformIdx N r → H} {β : ℝ} (hg : IsBesselFamily ℂ g β) (K : ℕ) :
     (H × H × H) →L[ℂ] FiniteRowSpace (NonuniformIdx N r) (finWindow N r K) :=
   ((PiLp.continuousLinearEquiv 1 ℂ
@@ -517,7 +519,8 @@ there exists a bounded linear reconstruction map
 `R : FiniteRowSpace (NonuniformIdx N r) (finWindow N r K) →L[ℂ] H`
 recovering every `w ∈ W` from `finiteDataCLM h A hg K (x0, xNeg2, w.1)` uniformly over all
 initial states `x0, xNeg2 ∈ H`. -/
-@[expose] def IsStablyRecoverableFinite (h : IsNonuniformParam N r) (A : H →L[ℂ] H)
+@[expose, nolint defsWithUnderscore]
+def IsStablyRecoverableFinite (h : IsNonuniformParam N r) (A : H →L[ℂ] H)
     (W : Submodule ℂ H) {g : NonuniformIdx N r → H} {β : ℝ}
     (hg : IsBesselFamily ℂ g β) (K : ℕ) : Prop :=
   ∃ R : FiniteRowSpace (NonuniformIdx N r) (finWindow N r K) →L[ℂ] H,
@@ -559,7 +562,8 @@ lemma bddAbove_analysisCLM_norm {ι : Type*}
 
 /-- Doubly infinite data matrix operator `[⟪g_j, x_l⟫_ℂ]_{l, j ∈ Λ}` as a bounded linear operator
 `ℓ²(Λ) →L[ℂ] ℓ^∞(Λ)` constructed from any norm-bounded state family `x : NonuniformIdx N r → H`. -/
-@[expose] def dataMatrixOfSeq {g : NonuniformIdx N r → H} {β : ℝ} (hg : IsBesselFamily ℂ g β)
+@[expose, nolint defsWithUnderscore]
+def dataMatrixOfSeq {g : NonuniformIdx N r → H} {β : ℝ} (hg : IsBesselFamily ℂ g β)
     (x : NonuniformIdx N r → H) (hbdd : BddAbove (Set.range fun l ↦ ‖x l‖)) :
     lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 →L[ℂ] lp (fun _ : NonuniformIdx N r ↦ ℂ) ⊤ :=
   boundedRowOpOfRows (fun l ↦ hg.analysisCLM (x l)) (bddAbove_analysisCLM_norm hg x hbdd)

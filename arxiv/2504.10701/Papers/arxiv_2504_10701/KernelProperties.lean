@@ -19,19 +19,19 @@ This module formalizes Section 3 (through the kernel equivalence relation and it
 of Blom, Hokamp, Jimenez, and Laubacher, *Properties of reproducing kernel Hilbert spaces of a
 group action* (`arXiv:2504.10701`):
 
-- `kernelConst` ($c = K_x(x) > 0$) and Lemma 3.1 (`\label{lemmafirst}`, `kernelConst_eq_norm_sq`,
+- `kernelConst` ($c = K_x(x) > 0$) and Lemma 3.1 (`kernelConst_eq_norm_sq`,
   `norm_kernelAt_apply_le`).
-- Lemma 3.2 (`\label{lemperp}`, `inner_kernelAt_eq_zero_iff`, `sub_proj_kernelAt_orthogonal`,
+- Lemma 3.2 (`inner_kernelAt_eq_zero_iff`, `sub_proj_kernelAt_orthogonal`,
   `kernelAt_orthogonal_iff`): orthogonality with `K_x` and projection onto `ℂ ∙ K_x`.
 - Proposition 3.3 (`linearIndependent_kernelAt_of_pairwise_orthogonal`): linear independence of
   pairwise orthogonal families of kernels.
 - Proposition 3.4 (`eq_smul_kernelAt_iff_norm_sq_eq`): equality characterization
   `f = (f(x) / c) • K_x ↔ ‖f‖² = |f(x)|² / c`.
-- Proposition 3.5 (`\label{thmortho}`, `eq_sum_kernelAt_of_orthogonal_basis`) and Corollary 3.6
-  (`\label{corortho}`, `sum_norm_sq_kernelAt_apply_eq`): expansion in an orthogonal kernel basis.
-- Definition 3.7 (`kernelRel`), Lemma 3.8 (`\label{eqrel}`, `equivalence_kernelRel`), Theorem 3.9
-  (`\label{tfaemain}`, `kernelRel_tfae`), Remark 3.10 (`\label{remlambda}`,
-  `kernelRel_scalar_eq_and_norm`), and Corollary 3.11 (`kernelAt_apply_eq_const_iff`).
+- Proposition 3.5 (`eq_sum_kernelAt_of_orthogonal_basis`) and Corollary 3.6
+  (`sum_norm_sq_kernelAt_apply_eq`): expansion in an orthogonal kernel basis.
+- Definition 3.7 (`kernelRel`), Lemma 3.8 (`equivalence_kernelRel`), Theorem 3.9
+  (`kernelRel_tfae`), Remark 3.10 (`kernelRel_scalar_eq_and_norm`), and Corollary 3.11
+  (`kernelAt_apply_eq_const_iff`).
 
 ## Main declarations
 
@@ -58,20 +58,20 @@ group action* (`arXiv:2504.10701`):
 `main.tex` (`arXiv:2504.10701`):
 - Section 3 constant `c` (`main.tex:170`): `kernelConst`, `kernelConst_pos`,
   `kernelAt_diag_eq_ofReal`.
-- Lemma 3.1 (`\label{lemmafirst}`, `main.tex:172-191`): `kernelConst_eq_norm_sq`,
+- Lemma 3.1 (`main.tex:172-191`): `kernelConst_eq_norm_sq`,
   `norm_kernelAt_apply_le`.
-- Lemma 3.2 (`\label{lemperp}`, `main.tex:195-220`): `inner_kernelAt_eq_zero_iff`,
+- Lemma 3.2 (`main.tex:195-220`): `inner_kernelAt_eq_zero_iff`,
   `sub_proj_kernelAt_orthogonal`, `kernelAt_orthogonal_iff`.
 - Proposition 3.3 (`main.tex:222-239`): `linearIndependent_kernelAt_of_pairwise_orthogonal`.
 - Proposition 3.4 (`main.tex:241-259`): `eq_smul_kernelAt_iff_norm_sq_eq`.
-- Proposition 3.5 (`\label{thmortho}`, `main.tex:261-275`): `eq_sum_kernelAt_of_orthogonal_basis`.
-- Corollary 3.6 (`\label{corortho}`, `main.tex:277-293`): `sum_norm_sq_kernelAt_apply_eq`.
+- Proposition 3.5 (`main.tex:261-275`): `eq_sum_kernelAt_of_orthogonal_basis`.
+- Corollary 3.6 (`main.tex:277-293`): `sum_norm_sq_kernelAt_apply_eq`.
 - Definition 3.7 (`main.tex:297-299`): `kernelRel`.
-- Lemma 3.8 (`\label{eqrel}`, `main.tex:301-316`): `equivalence_kernelRel`.
-- Theorem 3.9 (`\label{tfaemain}`, `main.tex:318-348`): `kernelRel_tfae`,
+- Lemma 3.8 (`main.tex:301-316`): `equivalence_kernelRel`.
+- Theorem 3.9 (`main.tex:318-348`): `kernelRel_tfae`,
   `kernelRel_iff_forall_smul`, `kernelRel_iff_forall_norm_apply_eq`,
   `kernelRel_iff_norm_apply_eq_const`.
-- Remark 3.10 (`\label{remlambda}`, `main.tex:350-352`): `kernelRel_scalar_eq_and_norm`.
+- Remark 3.10 (`main.tex:350-352`): `kernelRel_scalar_eq_and_norm`.
 - Corollary 3.11 (`main.tex:354-365`): `kernelAt_apply_eq_const_iff`.
 
 ## Formalization Notes
@@ -89,6 +89,8 @@ open MeasureTheory
 
 namespace Papers.arxiv_2504_10701
 
+open PaperLib.Analysis.ReproducingKernel
+
 section KernelProperties
 
 variable (G : Type*) (X : Type*)
@@ -98,6 +100,7 @@ variable [MulAction G X] [ContinuousSMul G X] [MulAction.IsPretransitive G X]
 variable [MeasurableSpace X] [BorelSpace X]
 
 /-- The positive real kernel diagonal constant `c = K_x(x) > 0` (`main.tex:170`). -/
+@[nolint defsWithUnderscore]
 noncomputable def kernelConst (H : Submodule ℂ C(X, ℂ))
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))] :
     ℝ :=
@@ -106,37 +109,37 @@ noncomputable def kernelConst (H : Submodule ℂ C(X, ℂ))
 /-- Strict positivity `0 < c` when `H` is nontrivial (`main.tex:170`). -/
 theorem kernelConst_pos (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) :
+    (hH : IsActionInvariant G H) :
     0 < kernelConst G X H :=
-  ContinuousMap.kerAt_diag_re_pos H hH (Classical.arbitrary X)
+  kerAt_diag_re_pos H hH (Classical.arbitrary X)
 
 /-- At every `x : X`, the diagonal kernel value `K_x(x)` equals `(c : ℂ)` (`main.tex:170`). -/
 theorem kernelAt_diag_eq_ofReal (H : Submodule ℂ C(X, ℂ))
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) :
+    (hH : IsActionInvariant G H) (x : X) :
     (kernelAt G X H x : X → ℂ) x = (kernelConst G X H : ℂ) := by
   have hdiag : (kernelAt G X H x : X → ℂ) x =
       (kernelAt G X H (Classical.arbitrary X) : X → ℂ) (Classical.arbitrary X) :=
-    ContinuousMap.kerAt_diag_eq H hH x (Classical.arbitrary X)
+    kerAt_diag_eq H hH x (Classical.arbitrary X)
   rw [hdiag]
-  exact ContinuousMap.kerAt_diag_eq_ofReal H (Classical.arbitrary X)
+  exact kerAt_diag_eq_ofReal H (Classical.arbitrary X)
 
-/-- Section 3 Lemma 3.1(i) (`\label{lemmafirst}`, `main.tex:175`):
+/-- Section 3 Lemma 3.1(i) (`main.tex:175`):
 `c = ‖K_x‖₂²`. -/
 theorem kernelConst_eq_norm_sq (H : Submodule ℂ C(X, ℂ))
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x : X) :
+    (hH : IsActionInvariant G H) (x : X) :
     kernelConst G X H = ‖kernelAt G X H x‖ ^ 2 := by
   have h1 : ((kernelAt G X H x : X → ℂ) x).re = ‖kernelAt G X H x‖ ^ 2 := by
     rw [← reproducing_kernelAt G X H (kernelAt G X H x) x, rkhsInner_def]
     exact inner_self_eq_norm_sq (𝕜 := ℂ) _
   rw [← h1, kernelAt_diag_eq_ofReal G X H hH x, Complex.ofReal_re]
 
-/-- Section 3 Lemma 3.1(ii) (`\label{lemmafirst}`, `main.tex:176`):
+/-- Section 3 Lemma 3.1(ii) (`main.tex:176`):
 `|K_x(y)| ≤ c` for all `x, y ∈ X`. -/
 theorem norm_kernelAt_apply_le (H : Submodule ℂ C(X, ℂ))
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x y : X) :
+    (hH : IsActionInvariant G H) (x y : X) :
     ‖(kernelAt G X H x : X → ℂ) y‖ ≤ kernelConst G X H := by
   have h1 : (kernelAt G X H x : X → ℂ) y = rkhsInner G X (kernelAt G X H x) (kernelAt G X H y) :=
     (reproducing_kernelAt G X H (kernelAt G X H x) y).symm
@@ -152,7 +155,7 @@ theorem norm_kernelAt_apply_le (H : Submodule ℂ C(X, ℂ))
     _ = kernelConst G X H := by
           rw [kernelConst_eq_norm_sq G X H hH x, Real.sqrt_sq (norm_nonneg _), ← sq]
 
-/-- Section 3 Lemma 3.2(i) (`\label{lemperp}`, `main.tex:198`):
+/-- Section 3 Lemma 3.2(i) (`main.tex:198`):
 `f ⊥ K_x` if and only if `f(x) = 0`. -/
 theorem inner_kernelAt_eq_zero_iff (H : Submodule ℂ C(X, ℂ))
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
@@ -161,11 +164,11 @@ theorem inner_kernelAt_eq_zero_iff (H : Submodule ℂ C(X, ℂ))
   rw [← reproducing_kernelAt G X H u x, rkhsInner_def, ← inner_conj_symm, starRingEnd_apply,
     star_eq_zero]
 
-/-- Section 3 Lemma 3.2(ii) (`\label{lemperp}`, `main.tex:199`):
+/-- Section 3 Lemma 3.2(ii) (`main.tex:199`):
 `(f - (f(x) / c) K_x) ⊥ K_x`. -/
 theorem sub_proj_kernelAt_orthogonal (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (u : HSpace G X H) (x : X) :
+    (hH : IsActionInvariant G H) (u : HSpace G X H) (x : X) :
     ⟪u - ((u : X → ℂ) x / (kernelConst G X H : ℂ)) • kernelAt G X H x,
       kernelAt G X H x⟫_ℂ = 0 := by
   rw [inner_kernelAt_eq_zero_iff]
@@ -185,7 +188,7 @@ theorem kernelAt_orthogonal_iff (H : Submodule ℂ C(X, ℂ))
 `{K_{x_i}}_{i ∈ ι}` is linearly independent. -/
 theorem linearIndependent_kernelAt_of_pairwise_orthogonal (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) {ι : Type*} (pts : ι → X)
+    (hH : IsActionInvariant G H) {ι : Type*} (pts : ι → X)
     (horth : Pairwise (fun i j ↦ ⟪kernelAt G X H (pts i), kernelAt G X H (pts j)⟫_ℂ = 0)) :
     LinearIndependent ℂ (fun i ↦ kernelAt G X H (pts i)) := by
   rw [linearIndependent_iff']
@@ -211,7 +214,7 @@ theorem linearIndependent_kernelAt_of_pairwise_orthogonal (H : Submodule ℂ C(X
 `f = (f(x) / c) K_x` if and only if `‖f‖₂² = |f(x)|² / c`. -/
 theorem eq_smul_kernelAt_iff_norm_sq_eq (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (u : HSpace G X H) (x : X) :
+    (hH : IsActionInvariant G H) (u : HSpace G X H) (x : X) :
     u = ((u : X → ℂ) x / (kernelConst G X H : ℂ)) • kernelAt G X H x ↔
       ‖u‖ ^ 2 = ‖(u : X → ℂ) x‖ ^ 2 / kernelConst G X H := by
   have hc_pos : 0 < kernelConst G X H := kernelConst_pos G X H hH
@@ -244,12 +247,12 @@ theorem eq_smul_kernelAt_iff_norm_sq_eq (H : Submodule ℂ C(X, ℂ)) [Nontrivia
     have hp : perp = 0 := norm_eq_zero.mp (sq_eq_zero_iff.mp hp0)
     exact sub_eq_zero.mp hp
 
-/-- Section 3 Proposition 3.5 (`\label{thmortho}`, `main.tex:261-275`):
+/-- Section 3 Proposition 3.5 (`main.tex:261-275`):
 if `{K_{x_i}}_{i=1}^n` is an orthogonal basis of `HSpace G X H`, then
 `f = ∑ i, (f(x_i) / c) • K_{x_i}` for all `f ∈ HSpace G X H`. -/
 theorem eq_sum_kernelAt_of_orthogonal_basis (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) {n : ℕ} (pts : Fin n → X)
+    (hH : IsActionInvariant G H) {n : ℕ} (pts : Fin n → X)
     (b : Module.Basis (Fin n) ℂ (HSpace G X H))
     (hb : ∀ i : Fin n, b i = kernelAt G X H (pts i))
     (horth : Pairwise (fun i j ↦ ⟪kernelAt G X H (pts i), kernelAt G X H (pts j)⟫_ℂ = 0))
@@ -275,12 +278,12 @@ theorem eq_sum_kernelAt_of_orthogonal_basis (H : Submodule ℂ C(X, ℂ)) [Nontr
   rw [← hsum]
   exact (eq_div_iff hc0).mpr hinner.symm
 
-/-- Section 3 Corollary 3.6 (`\label{corortho}`, `main.tex:277-293`):
+/-- Section 3 Corollary 3.6 (`main.tex:277-293`):
 if `{K_{x_i}}_{i=1}^n` is an orthogonal basis of `HSpace G X H`, then
 `∑ i, |K_{x_i}(x)|² = c²` for all `x ∈ X`. -/
 theorem sum_norm_sq_kernelAt_apply_eq (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) {n : ℕ} (pts : Fin n → X)
+    (hH : IsActionInvariant G H) {n : ℕ} (pts : Fin n → X)
     (b : Module.Basis (Fin n) ℂ (HSpace G X H))
     (hb : ∀ i : Fin n, b i = kernelAt G X H (pts i))
     (horth : Pairwise (fun i j ↦ ⟪kernelAt G X H (pts i), kernelAt G X H (pts j)⟫_ℂ = 0))
@@ -313,26 +316,26 @@ theorem sum_norm_sq_kernelAt_apply_eq (H : Submodule ℂ C(X, ℂ)) [Nontrivial 
   simp only [← Complex.ofReal_pow, Complex.ofReal_re, Complex.re_sum] at hre
   rw [hre]
   refine Finset.sum_congr rfl fun i _ ↦ ?_
-  rw [ContinuousMap.kerAt_apply_symm (groupMeasure G X) H x (pts i),
-    show ContinuousMap.kerAt (groupMeasure G X) H = kernelAt G X H from rfl,
+  rw [kerAt_apply_symm (groupMeasure G X) H x (pts i),
+    show kerAt (groupMeasure G X) H = kernelAt G X H from rfl,
     Complex.conj_mul']
   norm_cast
 
 /-- Section 3 Definition (`main.tex:297-299`): `x ~ y` if and only if `K_y = λ K_x` for some
 nonzero scalar `λ : ℂ`. -/
+@[nolint defsWithUnderscore]
 def kernelRel (H : Submodule ℂ C(X, ℂ))
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
     (x y : X) : Prop :=
   ∃ c : ℂ, c ≠ 0 ∧ kernelAt G X H y = c • kernelAt G X H x
 
-@[simp]
 theorem kernelRel_iff (H : Submodule ℂ C(X, ℂ))
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
     (x y : X) :
     kernelRel G X H x y ↔ ∃ c : ℂ, c ≠ 0 ∧ kernelAt G X H y = c • kernelAt G X H x :=
   Iff.rfl
 
-/-- Section 3 Lemma 3.8 (`\label{eqrel}`, `main.tex:301-316`): `kernelRel` is an equivalence
+/-- Section 3 Lemma 3.8 (`main.tex:301-316`): `kernelRel` is an equivalence
 relation on `X`. -/
 theorem equivalence_kernelRel (H : Submodule ℂ C(X, ℂ))
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))] :
@@ -345,11 +348,11 @@ theorem equivalence_kernelRel (H : Submodule ℂ C(X, ℂ))
     rintro x y z ⟨c₁, hc₁, hcy⟩ ⟨c₂, hc₂, hcz⟩
     exact ⟨c₂ * c₁, mul_ne_zero hc₂ hc₁, by rw [hcz, hcy, mul_smul]⟩
 
-/-- Section 3 Remark 3.10 (`\label{remlambda}`, `main.tex:350-352`): whenever `K_y = λ K_x`,
+/-- Section 3 Remark 3.10 (`main.tex:350-352`): whenever `K_y = λ K_x`,
 we have `λ = K_y(x) / c` and `‖λ‖ = 1`. -/
 theorem kernelRel_scalar_eq_and_norm (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) {x y : X} {c : ℂ}
+    (hH : IsActionInvariant G H) {x y : X} {c : ℂ}
     (hcy : kernelAt G X H y = c • kernelAt G X H x) :
     c = (kernelAt G X H y : X → ℂ) x / (kernelConst G X H : ℂ) ∧ ‖c‖ = 1 := by
   have hc0 : (kernelConst G X H : ℂ) ≠ 0 :=
@@ -376,11 +379,11 @@ theorem kernelRel_scalar_eq_and_norm (H : Submodule ℂ C(X, ℂ)) [Nontrivial H
     exact mul_right_cancel₀ hnx ((one_mul _).trans hn).symm
   exact ⟨hc_eq, hnorm⟩
 
-/-- Section 3 Theorem 3.9 (`\label{tfaemain}`, `main.tex:318-348`):
+/-- Section 3 Theorem 3.9 (`main.tex:318-348`):
 four equivalent characterizations of `x ~ y`. -/
 theorem kernelRel_tfae (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x y : X) :
+    (hH : IsActionInvariant G H) (x y : X) :
     List.TFAE [
       kernelRel G X H x y,
       ∀ β : G, kernelRel G X H (β • x) (β • y),
@@ -393,8 +396,8 @@ theorem kernelRel_tfae (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     apply RKHS.ext
     intro z
     rw [RKHS.coe_smul, Pi.smul_apply, smul_eq_mul,
-      ContinuousMap.kerAt_smul_apply H hH β y z,
-      ContinuousMap.kerAt_smul_apply H hH β x z]
+      kerAt_smul_apply H hH β y z,
+      kerAt_smul_apply H hH β x z]
     have h1 := congr_arg (fun v : HSpace G X H ↦ (v : X → ℂ) (β⁻¹ • z)) hcy
     simpa [RKHS.coe_smul] using h1
   tfae_have 2 → 3 := by
@@ -424,7 +427,7 @@ theorem kernelRel_tfae (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
         ‖kernelAt G X H y‖ * ‖kernelAt G X H x‖ := by
       have hinner : ⟪kernelAt G X H x, kernelAt G X H y⟫_ℂ = (kernelAt G X H y : X → ℂ) x := by
         rw [← rkhsInner_def, reproducing_kernelAt]
-      rw [hinner, ContinuousMap.kerAt_apply_symm (groupMeasure G X) H y x, starRingEnd_apply,
+      rw [hinner, kerAt_apply_symm (groupMeasure G X) H y x, starRingEnd_apply,
         norm_star, hxy, ← Real.sqrt_mul_self (kernelConst_pos G X H hH).le]
       nth_rw 1 [kernelConst_eq_norm_sq G X H hH y]
       nth_rw 1 [kernelConst_eq_norm_sq G X H hH x]
@@ -441,20 +444,20 @@ theorem kernelRel_tfae (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
 
 theorem kernelRel_iff_forall_smul (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x y : X) :
+    (hH : IsActionInvariant G H) (x y : X) :
     kernelRel G X H x y ↔ ∀ β : G, kernelRel G X H (β • x) (β • y) :=
   (kernelRel_tfae G X H hH x y).out 1 2
 
 theorem kernelRel_iff_forall_norm_apply_eq (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x y : X) :
+    (hH : IsActionInvariant G H) (x y : X) :
     kernelRel G X H x y ↔
       ∀ z : X, ‖(kernelAt G X H z : X → ℂ) x‖ = ‖(kernelAt G X H z : X → ℂ) y‖ :=
   (kernelRel_tfae G X H hH x y).out 1 3
 
 theorem kernelRel_iff_norm_apply_eq_const (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x y : X) :
+    (hH : IsActionInvariant G H) (x y : X) :
     kernelRel G X H x y ↔ ‖(kernelAt G X H x : X → ℂ) y‖ = kernelConst G X H :=
   (kernelRel_tfae G X H hH x y).out 1 4
 
@@ -462,7 +465,7 @@ theorem kernelRel_iff_norm_apply_eq_const (H : Submodule ℂ C(X, ℂ)) [Nontriv
 for all `x, y ∈ X`, `K_x(y) = c` if and only if `K_y = K_x`. -/
 theorem kernelAt_apply_eq_const_iff (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     [IsClosed (H : Set C(X, ℂ))] [IsClosed (HSpace G X H : Set (Lp ℂ 2 (groupMeasure G X)))]
-    (hH : ContinuousMap.IsActionInvariant G H) (x y : X) :
+    (hH : IsActionInvariant G H) (x y : X) :
     (kernelAt G X H x : X → ℂ) y = (kernelConst G X H : ℂ) ↔
       kernelAt G X H y = kernelAt G X H x := by
   constructor
@@ -474,13 +477,13 @@ theorem kernelAt_apply_eq_const_iff (H : Submodule ℂ C(X, ℂ)) [Nontrivial H]
     have hc0 : (kernelConst G X H : ℂ) ≠ 0 :=
       Complex.ofReal_ne_zero.mpr (kernelConst_pos G X H hH).ne'
     have hc1 : c = 1 := by
-      rw [hc_eq, ContinuousMap.kerAt_apply_symm (groupMeasure G X) H y x, hxy, starRingEnd_apply,
+      rw [hc_eq, kerAt_apply_symm (groupMeasure G X) H y x, hxy, starRingEnd_apply,
         Complex.star_def, Complex.conj_ofReal, div_self hc0]
     rw [hcy, hc1, one_smul]
   · intro hky
     rw [← kernelAt_diag_eq_ofReal G X H hH x]
     have h1 := congr_arg (fun v : HSpace G X H ↦ (v : X → ℂ) x) hky
-    rw [ContinuousMap.kerAt_apply_symm (groupMeasure G X) H x y, h1, starRingEnd_apply,
+    rw [kerAt_apply_symm (groupMeasure G X) H x y, h1, starRingEnd_apply,
       Complex.star_def, kernelAt_diag_eq_ofReal G X H hH x, Complex.conj_ofReal]
 
 end KernelProperties

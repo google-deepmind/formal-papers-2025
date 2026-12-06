@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Gol'dshtein, Yaroslav Kopylov,
    Roman Panenko, "Some Poincaré--Sobolev inequalities for differential forms",
-   arXiv:2507.05851, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
+   arXiv:2507.05851v1, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -12,14 +12,14 @@ module
 
 public import PaperLib.Analysis.Sobolev.FormSobolev.Pointwise
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Papers.arxiv_2507_05851.HomotopyOperator
-public import Papers.arxiv_2507_05851.LipschitzPullback
 public import Papers.arxiv_2507_05851.SimplexMap
 
+import Papers.arxiv_2507_05851.LipschitzPullback
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.InnerProductSpace.ExteriorPower
 import Mathlib.Analysis.Normed.Lp.MeasurableSpace
+import Mathlib.MeasureTheory.Function.LpSpace.Basic
 import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
@@ -42,7 +42,7 @@ bi-Lipschitz homeomorphism `φ : Δ_R → B(0, R)` to construct the homotopy ope
 * `hasDistributionalExtDerivOn_simplexHomotopyOp` and `exactFormLp_eq_closedFormLp_simplex`:
   distributional right-inverse identity `d(𝒮 ω) = ω` for all closed (in particular exact) forms.
 * `norm_simplexHomotopyOp_le`, `norm_simplexHomotopyOpOfTwoLe_le` (repaired Theorem 4.1,
-  `\label{main_op}`): sharp and paper-style `L^p` norm estimates with the explicit circumradius
+  `GKP2025.tex:1315`): sharp and paper-style `L^p` norm estimates with the explicit circumradius
   factor `R`.
 * `norm_simplexHomotopyOp_unit_le`, `norm_simplexHomotopyOpOfTwoLe_unit_le`: verbatim Theorem 4.1
   bound at unit circumradius `R = 1`.
@@ -67,7 +67,8 @@ open scoped ENNReal InnerProductSpace NNReal Pointwise Topology
 /-! ### 1. Circumscribed Open Ball and Simplex Homotopy Operator -/
 
 /-- The circumscribed open ball `B(0, R)` of a centered regular `n`-simplex `S` as an `Opens`. -/
-@[expose] def simplexCircumBall {n : ℕ} {R : ℝ} (_S : RegularSimplex n R) :
+@[expose, nolint defsWithUnderscore]
+def simplexCircumBall {n : ℕ} {R : ℝ} (_S : RegularSimplex n R) :
     Opens (EuclideanSpace ℝ (Fin n)) :=
   ⟨Metric.ball 0 R, Metric.isOpen_ball⟩
 
@@ -77,6 +78,7 @@ theorem coe_simplexCircumBall {n : ℕ} {R : ℝ} (S : RegularSimplex n R) :
   rfl
 
 /-- Pullback `(φ⁻¹)^* : Ω^k_p(Δ_R) →L[ℝ] Ω^k_p(B(0, R))` along `ballToSimplexMap S`. -/
+@[nolint defsWithUnderscore]
 def ballToSimplexPullbackLp {n : ℕ} {R : ℝ} (S : RegularSimplex n R) (k : ℕ) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] :
     FormLp (EuclideanSpace ℝ (Fin n)) S.openSet k p →L[ℝ]
@@ -87,6 +89,7 @@ def ballToSimplexPullbackLp {n : ℕ} {R : ℝ} (S : RegularSimplex n R) (k : �
     (lipschitzOnWith_simplexToBallMap S) k p
 
 /-- Pullback `φ^* : Ω^k_p(B(0, R)) →L[ℝ] Ω^k_p(Δ_R)` along `simplexToBallMap S`. -/
+@[nolint defsWithUnderscore]
 def simplexToBallPullbackLp {n : ℕ} {R : ℝ} (S : RegularSimplex n R) (k : ℕ) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] :
     FormLp (EuclideanSpace ℝ (Fin n)) (simplexCircumBall S) k p →L[ℝ]
@@ -99,7 +102,8 @@ def simplexToBallPullbackLp {n : ℕ} {R : ℝ} (S : RegularSimplex n R) (k : �
 /-- **Homotopy operator `𝒮 = φ^* ∘ S ∘ (φ⁻¹)^*`** on an open regular `n`-simplex `S.openSet`
 for degree `m + 1` (`1 ≤ p < ∞`, `0 < p.toReal * m - n + 1`). Note the contravariant pullback
 order `φ^* ∘ S ∘ (φ⁻¹)^*` (`φ : Δ_R → B(0, R)` pulls forms back from `B(0, R)` to `Δ_R`). -/
-@[expose] def simplexHomotopyOp {n : ℕ} {R : ℝ} (S : RegularSimplex n R) (m : ℕ) (p : ℝ≥0∞)
+@[expose, nolint defsWithUnderscore]
+def simplexHomotopyOp {n : ℕ} {R : ℝ} (S : RegularSimplex n R) (m : ℕ) (p : ℝ≥0∞)
     [Fact (1 ≤ p)] (hp_top : p ≠ ∞) (hp : 0 < p.toReal * (m : ℝ) - (n : ℝ) + 1) :
     FormLp (EuclideanSpace ℝ (Fin n)) S.openSet (m + 1) p →L[ℝ]
       FormLp (EuclideanSpace ℝ (Fin n)) S.openSet m p :=
@@ -173,7 +177,7 @@ theorem exactFormLp_eq_closedFormLp_simplex {n : ℕ} {R : ℝ} (S : RegularSimp
     ⟨simplexHomotopyOp S m p hp_top hp ω,
       hasDistributionalExtDerivOn_simplexHomotopyOp S o m p hp_top hp hω⟩
 
-/-! ### 2. Theorem 4.1 (`\label{main_op}`): Norm Estimates on Regular Simplices -/
+/-! ### 2. Theorem 4.1 (`GKP2025.tex:1315`): Norm Estimates on Regular Simplices -/
 
 /-- Exponent-combining algebraic identity for the `C = n ^ 2` bi-Lipschitz transfer factor. -/
 private lemma simplex_transfer_const_eq {n m : ℕ} (hn : 2 ≤ n) (hm : m + 1 ≤ n) {p : ℝ≥0∞}
@@ -261,7 +265,7 @@ theorem norm_simplexHomotopyOp_le_sharp {n : ℕ} {R : ℝ} (S : RegularSimplex 
               ((n - (m + 1)).factorial : ℝ))) * ‖ω‖ := by gcongr
     _ = _ := by rw [simplex_transfer_const_eq S.hn hm Fact.out hp_top]; ring
 
-/-- **Repaired Theorem 4.1 (`\label{main_op}`, general circumradius `R > 0`)**:
+/-- **Repaired Theorem 4.1 (`GKP2025.tex:1315`, general circumradius `R > 0`)**:
 for any open regular `n`-simplex `Δ_R` of circumradius `R > 0`, `m + 1 ≤ n`, `1 ≤ p < ∞`, and
 `0 < p.toReal * m - n + 1`, the operator `𝒮 : Ω^{m+1}_p(Δ_R) →L[ℝ] Ω^m_p(Δ_R)` satisfies
 `‖𝒮 ω‖ ≤ R * (n ^ ((4(p(m+1)+n)-2p)/p) * √(n choose (m+1)) * (n - (m+1) + 1) / (p m - n + 1)^(1/p))
@@ -301,7 +305,7 @@ theorem norm_simplexHomotopyOp_le {n : ℕ} {R : ℝ} (S : RegularSimplex n R) {
     (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hdiv S.hR.le) (sq_nonneg _))
     (norm_nonneg ω)
 
-/-- Operator norm version of Repaired Theorem 4.1 (`\label{main_op}`). -/
+/-- Operator norm version of Repaired Theorem 4.1 (`GKP2025.tex:1315`). -/
 theorem opNorm_simplexHomotopyOp_le {n : ℕ} {R : ℝ} (S : RegularSimplex n R) {m : ℕ}
     (hm : m + 1 ≤ n) {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp_top : p ≠ ∞)
     (hp : 0 < p.toReal * (m : ℝ) - (n : ℝ) + 1) :
@@ -325,8 +329,8 @@ theorem opNorm_simplexHomotopyOp_le {n : ℕ} {R : ℝ} (S : RegularSimplex n R)
     positivity
   exact ContinuousLinearMap.opNorm_le_bound _ hC_nn (norm_simplexHomotopyOp_le S hm hp_top hp)
 
-/-- **Verbatim Theorem 4.1 (`\label{main_op}`, unit circumradius `R = 1`)**: matches the constant of
-`GKP2025.tex`, L1322 verbatim when `Δ` has circumradius `1`. -/
+/-- **Verbatim Theorem 4.1 (`GKP2025.tex:1315`, unit circumradius `R = 1`)**: matches the
+constant of `GKP2025.tex`, L1322 verbatim when `Δ` has circumradius `1`. -/
 theorem norm_simplexHomotopyOp_unit_le {n : ℕ} (S : RegularSimplex n 1) {m : ℕ} (hm : m + 1 ≤ n)
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp_top : p ≠ ∞) (hp : 0 < p.toReal * (m : ℝ) - (n : ℝ) + 1)
     (ω : FormLp (EuclideanSpace ℝ (Fin n)) S.openSet (m + 1) p) :
@@ -338,6 +342,7 @@ theorem norm_simplexHomotopyOp_unit_le {n : ℕ} (S : RegularSimplex n 1) {m : �
   simpa only [one_mul] using norm_simplexHomotopyOp_le S hm hp_top hp ω
 
 /-- Degree-`k` (`k ≥ 2`) formulation of `simplexHomotopyOp` for `p > (n - 1) / (k - 1)`. -/
+@[nolint defsWithUnderscore]
 def simplexHomotopyOpOfTwoLe {n : ℕ} {R : ℝ} (S : RegularSimplex n R) {k : ℕ} (hk : 2 ≤ k)
     (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp_top : p ≠ ∞)
     (hp : ((n : ℝ) - 1) / ((k : ℝ) - 1) < p.toReal) :
@@ -349,7 +354,7 @@ def simplexHomotopyOpOfTwoLe {n : ℕ} {R : ℝ} (S : RegularSimplex n R) {k : �
       rw [show (((m + 1 : ℕ) : ℝ) - 1) = (m : ℝ) by push_cast; ring, div_lt_iff₀ hm] at hp
       linarith)
 
-/-- **Repaired Theorem 4.1 (`\label{main_op}`, degree `2 ≤ k ≤ n`, general `R > 0`)**:
+/-- **Repaired Theorem 4.1 (`GKP2025.tex:1315`, degree `2 ≤ k ≤ n`, general `R > 0`)**:
 for every `ω ∈ B^k_p(Δ_R)` (in fact every `ω ∈ Ω^k_p(Δ_R)`), `‖𝒮 ω‖` obeys the Theorem 4.1
 estimate multiplied by the circumradius `R`. -/
 theorem norm_simplexHomotopyOpOfTwoLe_le {n : ℕ} {R : ℝ} (S : RegularSimplex n R) {k : ℕ}
@@ -367,7 +372,7 @@ theorem norm_simplexHomotopyOpOfTwoLe_le {n : ℕ} {R : ℝ} (S : RegularSimplex
       show (((m + 1 : ℕ) : ℝ) - 1) = (m : ℝ) by push_cast; ring] using
       norm_simplexHomotopyOp_le S hkn hp_top _ ω
 
-/-- **Verbatim Theorem 4.1 (`\label{main_op}`, degree `2 ≤ k ≤ n`, unit circumradius `R = 1`)**. -/
+/-- **Verbatim Theorem 4.1 (`GKP2025.tex:1315`, degree `2 ≤ k ≤ n`, unit circumradius `R = 1`)**. -/
 theorem norm_simplexHomotopyOpOfTwoLe_unit_le {n : ℕ} (S : RegularSimplex n 1) {k : ℕ}
     (hk : 2 ≤ k) (hkn : k ≤ n) (p : ℝ≥0∞) [Fact (1 ≤ p)] (hp_top : p ≠ ∞)
     (hp : ((n : ℝ) - 1) / ((k : ℝ) - 1) < p.toReal)
@@ -383,6 +388,7 @@ theorem norm_simplexHomotopyOpOfTwoLe_unit_le {n : ℕ} (S : RegularSimplex n 1)
 
 /-- Repaired homotopy operator `𝒮 : Ω^1_p(Δ_R) →L[ℝ] Ω^0_p(Δ_R)` on a regular `n`-simplex for
 `n < p < ∞`. -/
+@[nolint defsWithUnderscore]
 def simplexHomotopyOneFormOp {n : ℕ} {R : ℝ} (S : RegularSimplex n R) (p : ℝ≥0∞) [Fact (1 ≤ p)]
     (hp_top : p ≠ ∞) (hp : (n : ℝ) < p.toReal) :
     FormLp (EuclideanSpace ℝ (Fin n)) S.openSet 1 p →L[ℝ]
@@ -481,6 +487,7 @@ theorem norm_simplexHomotopyOneFormOp_le {n : ℕ} {R : ℝ} (S : RegularSimplex
 /-! ### 4. Radial Scaling of Regular Simplices and Counterexample to `R`-Independent Theorem 4.1 -/
 
 /-- Rescaling a unit-circumradius regular `n`-simplex `S` by `R > 0`. -/
+@[nolint defsWithUnderscore]
 def RegularSimplex.scale {n : ℕ} (S : RegularSimplex n 1) (R : ℝ) (hR : 0 < R) :
     RegularSimplex n R where
   v := fun i ↦ R • S.v i
@@ -601,6 +608,7 @@ private lemma fderiv_comp_scale_eq {E : Type*} [NormedAddCommGroup E] [NormedSpa
     rw [fderiv_zero_of_not_differentiableAt hnf, fderiv_zero_of_not_differentiableAt hg]
 
 /-- Constant `L^p` form on a finite-volume open set `Ω ⊂ E`. -/
+@[nolint defsWithUnderscore]
 def constFormLp {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {Ω : Opens E}
     (hΩ_vol : volume (Ω : Set E) ≠ ∞) {k : ℕ} {p : ℝ≥0∞} (v₀ : ⋀[ℝ]^k E) : FormLp E Ω k p := by
@@ -1064,7 +1072,7 @@ private lemma counterexample_main_op_of_simplex (S₁ : RegularSimplex 2 1)
   exact ⟨R, hR, SR, ωR, hωR_ex,
     ratio_mul_gt_of_scale hS₁_pos hω₁_pos hωR_pos rfl hscale_S hscale_ω⟩
 
-/-- **Counterexample to any `R`-independent bound in Theorem 4.1 (`\label{main_op}`)**:
+/-- **Counterexample to any `R`-independent bound in Theorem 4.1 (`GKP2025.tex:1315`)**:
 for every `K : ℝ` and any orientation `o` on `ℝ^2`, there exist a circumradius `R > 0`, a
 centered regular `2`-simplex `S : RegularSimplex 2 R`, and a nonzero exact smooth `2`-form
 `ω ∈ B^2_2(S.openSet)` (`k = 2 ≥ 2`, `p = 2 > (2 - 1) / (2 - 1) = 1`) such that
@@ -1074,13 +1082,15 @@ theorem counterexample_main_op_missing_circumradius
     ∃ (R : ℝ) (_ : 0 < R) (S : RegularSimplex 2 R)
       (ω : FormLp (EuclideanSpace ℝ (Fin 2)) S.openSet 2 2),
       ω ∈ ExactFormLp (EuclideanSpace ℝ (Fin 2)) o S.openSet 2 2 ∧
-      K * ‖ω‖ < ‖simplexHomotopyOp S 1 2 (by simp) two_two_exponent_pos ω‖ :=
-  counterexample_main_op_of_simplex (standardRegularSimplex 2 le_rfl 1 zero_lt_one) o 2
-    (by simp) two_two_exponent_pos K
+      K * ‖ω‖ < ‖simplexHomotopyOp S 1 2 (by simp) two_two_exponent_pos ω‖ := by
+  obtain ⟨R, hR, S, ω, hω_ex, hlt⟩ :=
+    counterexample_main_op_of_simplex (standardRegularSimplex 2 le_rfl 1 zero_lt_one) o 2
+      (by simp) two_two_exponent_pos K
+  exact ⟨R, hR, S, ω, hω_ex, hlt⟩
 
 /-- **Direct counterexample to the literal `R`-independent constant of `GKP2025.tex`, L1322**:
 at `n = 2`, `k = 2`, `p = 2`, there exist `R > 0`, a regular `2`-simplex `S : RegularSimplex 2 R`,
-and `ω ∈ B^2_2(S.openSet)` violating the literal inequality of Theorem 4.1 (`\label{main_op}`). -/
+and `ω ∈ B^2_2(S.openSet)` violating the literal inequality of Theorem 4.1 (`GKP2025.tex:1315`). -/
 theorem counterexample_main_op_literal_L1322
     (o : Orientation ℝ (EuclideanSpace ℝ (Fin 2)) (Fin 2)) :
     ∃ (R : ℝ) (_ : 0 < R) (S : RegularSimplex 2 R)
@@ -1136,7 +1146,7 @@ private lemma theorem_main_op_witness_of_simplex (S : RegularSimplex 2 1)
     hasDistributionalExtDerivOn_simplexHomotopyOp_of_exact S o 1 p hp_top hp ⟨ω, hex⟩,
     norm_simplexHomotopyOp_unit_le S le_rfl hp_top hp ω⟩
 
-/-- Explicit intended-domain witness verifying that Theorem 4.1 (`\label{main_op}`) is jointly
+/-- Explicit intended-domain witness verifying that Theorem 4.1 (`GKP2025.tex:1315`) is jointly
 non-vacuous: on the unit regular triangle `standardRegularSimplex 2 _ 1 _` (`n = 2`, `k = 2`,
 `p = 2`), there is a nonzero exact smooth `2`-form `ω ∈ B^2_2(Δ)` with `𝒮 ω ≠ 0`,
 `d(𝒮 ω) = ω` distributionally, and `𝒮 ω` satisfying the verbatim Theorem 4.1 norm estimate. -/

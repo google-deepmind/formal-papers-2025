@@ -21,6 +21,7 @@ public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 import Mathlib.Data.Finset.Prod
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Positivity
 
 /-!
@@ -527,5 +528,10 @@ theorem center_mem_voronoiCell {P : Finset X} {m : ℕ} {c : Fin m → X}
     exact dist_pos.mpr fun h ↦ (ne_of_lt hj).symm (hcInj h)
 
 end Metric
+
+attribute [nolint defsWithUnderscore]
+  epsilonEdgeSet epsilonGraph pointSetDist ballIn ballUnion coverageRadius IsRNet
+  minPairwiseDist spread voronoiCell voronoiCellRadius HasExpansionBound
+  expansionConstant HasLiteralExpansionBound
 
 end Papers.arxiv_2510_14147

@@ -19,7 +19,7 @@ import Mathlib.Topology.Algebra.MetricSpace.Lipschitz
 /-!
 # Critical Trajectories and Final Bang Signs for Driven Liénard Oscillators
 
-Formalizes Main Results 3 and 4 and their Appendix proofs from `arXiv:2507.19560`:
+Formalizes Main Results 3 and 4 and their Appendix proofs from `arXiv:2507.19560v2`:
 
 1. **Critical trajectories and `x₁`-axis switching equivalence (Main Result 3)**:
    `Papers.arxiv_2507_19560.IsCriticalTrajectory` characterizes PMP extremals terminating at
@@ -28,7 +28,7 @@ Formalizes Main Results 3 and 4 and their Appendix proofs from `arXiv:2507.19560
    (`p₂(ts) = 0`) lies on the `x₁`-axis (`x₂(ts) = 0`), and conversely every `x₁`-axis crossing
    where `V'(x₁(ts)) ≠ F(ts)` is a switching point with non-vanishing derivative
    `ṗ₂(ts) = -p₁(ts)`.
-2. **Sign of the final bang (Main Result 4, Eqs. (15)–(20))**:
+2. **Sign of the final bang (Main Result 4, Eqs. (17)–(21))**:
    First-order expansion of `χ_lc(x(t))` near `tf` determines `sgn(Ff) = -sgn(x₂f)` outside the
    limit cycle and `sgn(Ff) = sgn(x₂f)` inside when `x₂f ≠ 0`; second-order expansion at the
    horizontal extreme points `(±x_lc^max, 0)` determines the final bang from `sgn(x₂(tf⁻))` and
@@ -53,9 +53,9 @@ Formalizes Main Results 3 and 4 and their Appendix proofs from `arXiv:2507.19560
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2507.19560`):
-  Main Result 3 (`\ref{result3}`), Main Result 4 (`\ref{result4}`), and Appendix Eqs.
-  `\eqref{eq:grad_chi}`, `\eqref{eq:x_minus}`, `\eqref{eq:chi_firstorder}`, and Eqs. `(19)–(20)`.
+* `main.tex` (`arXiv:2507.19560v2`):
+  Main Result 3 (`main.tex:195`), Main Result 4 (`main.tex:196-198`), and Appendix Eqs.
+  `(17)–(21)` (`main.tex:345-380`).
 
 ## Formalization Notes
 
@@ -71,21 +71,14 @@ namespace Papers.arxiv_2507_19560
 
 /-! ### 1. Critical Trajectories and `x₁`-Axis Switching Equivalence (Main Result 3) -/
 
-/-- A PMP extremal trajectory is *critical* (`\ref{result3}`, `Eq. (14b)` of `arXiv:2507.19560`) if
-it terminates at one of the horizontal extreme points `(±x_lc^max, 0)` of the limit cycle. -/
+/-- A PMP extremal trajectory is *critical* (Main Result 3, `Eq. (11b)` of `arXiv:2507.19560v2`)
+if it terminates at one of the horizontal extreme points `(±x_lc^max, 0)` of the limit cycle. -/
+@[nolint defsWithUnderscore]
 def IsCriticalTrajectory (μ : ℝ) (h V : ℝ → ℝ) [ODE.IsLienard μ h V]
     (lc : LimitCycleDefiningFunction μ h V) (K tf : ℝ)
     (x p : ℝ → EuclideanSpace ℝ (Fin 2)) (F : ℝ → ℝ) (p₀ : ℝ) : Prop :=
   IsPMPExtremal μ h V lc K tf x p F p₀ ∧
     (x tf = ODE.vec2 lc.xMax 0 ∨ x tf = ODE.vec2 (-lc.xMax) 0)
-
-theorem isCriticalTrajectory_def (μ : ℝ) (h V : ℝ → ℝ) [ODE.IsLienard μ h V]
-    (lc : LimitCycleDefiningFunction μ h V) (K tf : ℝ)
-    (x p : ℝ → EuclideanSpace ℝ (Fin 2)) (F : ℝ → ℝ) (p₀ : ℝ) :
-    IsCriticalTrajectory μ h V lc K tf x p F p₀ =
-      (IsPMPExtremal μ h V lc K tf x p F p₀ ∧
-        (x tf = ODE.vec2 lc.xMax 0 ∨ x tf = ODE.vec2 (-lc.xMax) 0)) :=
-  propext Iff.rfl
 
 @[simp] theorem isCriticalTrajectory_iff {μ : ℝ} {h V : ℝ → ℝ} [ODE.IsLienard μ h V]
     {lc : LimitCycleDefiningFunction μ h V} {K tf : ℝ}
@@ -94,6 +87,14 @@ theorem isCriticalTrajectory_def (μ : ℝ) (h V : ℝ → ℝ) [ODE.IsLienard �
       IsPMPExtremal μ h V lc K tf x p F p₀ ∧
         (x tf = ODE.vec2 lc.xMax 0 ∨ x tf = ODE.vec2 (-lc.xMax) 0) := Iff.rfl
 
+theorem isCriticalTrajectory_def (μ : ℝ) (h V : ℝ → ℝ) [ODE.IsLienard μ h V]
+    (lc : LimitCycleDefiningFunction μ h V) (K tf : ℝ)
+    (x p : ℝ → EuclideanSpace ℝ (Fin 2)) (F : ℝ → ℝ) (p₀ : ℝ) :
+    IsCriticalTrajectory μ h V lc K tf x p F p₀ =
+      (IsPMPExtremal μ h V lc K tf x p F p₀ ∧
+        (x tf = ODE.vec2 lc.xMax 0 ∨ x tf = ODE.vec2 (-lc.xMax) 0)) :=
+  propext (isCriticalTrajectory_iff (lc := lc))
+
 namespace IsCriticalTrajectory
 
 variable {μ : ℝ} {h V : ℝ → ℝ} [ODE.IsLienard μ h V]
@@ -101,7 +102,7 @@ variable {μ : ℝ} {h V : ℝ → ℝ} [ODE.IsLienard μ h V]
   {x p : ℝ → EuclideanSpace ℝ (Fin 2)} {F : ℝ → ℝ} {p₀ : ℝ}
 
 /-- At the terminal time of a critical trajectory, `p₂(tf) = 0`, `p₀ = 0`, and `p₁(tf) ≠ 0`
-(`Eq. (14b)` of `arXiv:2507.19560`). -/
+(`Eq. (11b)` of `arXiv:2507.19560v2`). -/
 theorem terminal_p2_and_p0_eq_zero (hcrit : IsCriticalTrajectory μ h V lc K tf x p F p₀) :
     p tf 1 = 0 ∧ p₀ = 0 ∧ p tf 0 ≠ 0 := by
   obtain ⟨hext, hext_pt⟩ := hcrit
@@ -126,8 +127,8 @@ theorem terminal_p2_and_p0_eq_zero (hcrit : IsCriticalTrajectory μ h V lc K tf 
     hp_ne (ODE.vec2_ext_iff.mpr ⟨by simpa using hp1, by simpa using hp2⟩)
   exact ⟨hp2, hp0, hp1_ne⟩
 
-/-- **Main Result 3 (forward, `arXiv:2507.19560`)**: along a critical trajectory, every switching
-time `ts ∈ [0, tf]` where `p₂(ts) = 0` lies on the `x₁`-axis (`x₂(ts) = 0`). -/
+/-- **Main Result 3 (forward, `arXiv:2507.19560v2`)**: along a critical trajectory, every
+switching time `ts ∈ [0, tf]` where `p₂(ts) = 0` lies on the `x₁`-axis (`x₂(ts) = 0`). -/
 theorem snd_eq_zero_of_p2_eq_zero (hcrit : IsCriticalTrajectory μ h V lc K tf x p F p₀)
     {ts : ℝ} (hts : ts ∈ Icc 0 tf) (hp2 : p ts 1 = 0) :
     x ts 1 = 0 := by
@@ -140,9 +141,9 @@ theorem snd_eq_zero_of_p2_eq_zero (hcrit : IsCriticalTrajectory μ h V lc K tf x
   have hmul : p ts 0 * x ts 1 = 0 := by linarith
   exact (mul_eq_zero.mp hmul).resolve_left hp1_ne
 
-/-- **Main Result 3 (converse, `arXiv:2507.19560`)**: along a critical trajectory, every crossing
-`ts ∈ [0, tf]` of the `x₁`-axis (`x₂(ts) = 0`) with `V'(x₁(ts)) ≠ F(ts)` is a switching point
-(`p₂(ts) = 0`). -/
+/-- **Main Result 3 (converse, `arXiv:2507.19560v2`)**: along a critical trajectory, every
+crossing `ts ∈ [0, tf]` of the `x₁`-axis (`x₂(ts) = 0`) with `V'(x₁(ts)) ≠ F(ts)` is a switching
+point (`p₂(ts) = 0`). -/
 theorem p2_eq_zero_of_snd_eq_zero (hcrit : IsCriticalTrajectory μ h V lc K tf x p F p₀)
     {ts : ℝ} (hts : ts ∈ Icc 0 tf) (hx2 : x ts 1 = 0) (hne : deriv V (x ts 0) ≠ F ts) :
     p ts 1 = 0 := by
@@ -155,7 +156,7 @@ theorem p2_eq_zero_of_snd_eq_zero (hcrit : IsCriticalTrajectory μ h V lc K tf x
   apply hne
   linarith
 
-/-- **Main Result 3 (`arXiv:2507.19560`)**: along a critical trajectory, at any time
+/-- **Main Result 3 (`arXiv:2507.19560v2`)**: along a critical trajectory, at any time
 `ts ∈ [0, tf]` with `V'(x₁(ts)) ≠ F(ts)`, switching (`p₂(ts) = 0`) is equivalent to lying on the
 `x₁`-axis (`x₂(ts) = 0`). -/
 theorem p2_eq_zero_iff_snd_eq_zero (hcrit : IsCriticalTrajectory μ h V lc K tf x p F p₀)
@@ -198,7 +199,7 @@ theorem strict_sign_change_at_interior_switch
 
 end IsCriticalTrajectory
 
-/-! ### 2. Sign of the Final Bang (`Eqs. (15)–(20)`, Main Result 4) -/
+/-! ### 2. Sign of the Final Bang (`Eqs. (17)–(21)`, Main Result 4) -/
 
 section FinalBang
 
@@ -212,7 +213,7 @@ private lemma nhdsLT_le_nhdsWithin_Icc_diff {tf δ : ℝ} (hδ : 0 < δ) :
     Filter.mem_of_superset (Ioo_mem_nhdsLT (by linarith : tf - δ < tf)) fun _ ht ↦
       ⟨⟨ht.1.le, ht.2.le⟩, ht.2.ne⟩
 
-/-- **Main Result 4 (`arXiv:2507.19560`, Eq. (18), exterior case)**: if a trajectory under
+/-- **Main Result 4 (`arXiv:2507.19560v2`, Eq. (19), exterior case)**: if a trajectory under
 constant terminal control `Ff ≠ 0` approaches `x(tf) ∈ {χ_lc = 0}` with `x₂(tf) ≠ 0` from the
 exterior (`χ_lc > 0` on `(tf - δ, tf)`), then `x₂(tf) * Ff < 0`, so `Ff > 0` when `x₂(tf) < 0`
 and `Ff < 0` when `x₂(tf) > 0`. -/
@@ -240,7 +241,7 @@ theorem terminal_bang_sign_of_exterior_of_snd_ne_zero (hδ : 0 < δ) (hFf : Ff �
   have hprod : x tf 1 * Ff < 0 := by nlinarith
   exact ⟨hprod, fun hneg ↦ by nlinarith, fun hpos ↦ by nlinarith⟩
 
-/-- **Main Result 4 (`arXiv:2507.19560`, Eq. (18), interior case)**: if a trajectory under
+/-- **Main Result 4 (`arXiv:2507.19560v2`, Eq. (19), interior case)**: if a trajectory under
 constant terminal control `Ff ≠ 0` approaches `x(tf) ∈ {χ_lc = 0}` with `x₂(tf) ≠ 0` from the
 interior (`χ_lc < 0` on `(tf - δ, tf)`), then `x₂(tf) * Ff > 0`, so `Ff < 0` when `x₂(tf) < 0`
 and `Ff > 0` when `x₂(tf) > 0`. -/
@@ -270,7 +271,7 @@ theorem terminal_bang_sign_of_interior_of_snd_ne_zero (hδ : 0 < δ) (hFf : Ff �
 
 omit [ODE.IsLienard μ h V] in
 /-- Left-hand terminal derivative of `x₂` at an extreme point (`x₂(tf) = 0`) under constant
-control `Ff` (`Eq. (17b)` of `arXiv:2507.19560`). -/
+control `Ff` (`Eq. (18b)` of `arXiv:2507.19560v2`). -/
 theorem hasDerivWithinAt_snd_terminal (hδ : 0 < δ)
     (hx_deriv : ∀ t ∈ Icc (tf - δ) tf,
       HasDerivWithinAt x (ODE.drivenLienardField μ h V (x t, Ff)) (Icc (tf - δ) tf) t)
@@ -335,8 +336,8 @@ private lemma pos_eventually_left_of_second_deriv {tf δ L : ℝ} {g g₁ : ℝ 
     (fun h ↦ not_lt.mpr htft_pos.le h.2) |>.1
   linarith
 
-/-- **Second-order terminal expansion at the extreme points `(±x_lc^max, 0)` (`Eq. (19)` of
-`arXiv:2507.19560`)**: when `x₂(tf) = 0`, the first time derivative
+/-- **Second-order terminal expansion at the extreme points `(±x_lc^max, 0)` (`Eq. (20)` of
+`arXiv:2507.19560v2`)**: when `x₂(tf) = 0`, the first time derivative
 `g₁(t) = Dχ_lc(x(t)) f(x(t), Ff)` vanishes at `tf` and has left derivative
 `cf * (-V'(x₁(tf)) + Ff) * Ff` with `cf > 0`. Consequently, the sign of
 `(-V'(x₁(tf)) + Ff) * Ff` determines whether `x(t)` lies in the exterior or interior of the
@@ -496,7 +497,7 @@ private lemma left_deriv_signs_of_zero {tf δ δ' v : ℝ} {f : ℝ → ℝ} (h�
     rw [smul_eq_mul, hf_tf, sub_zero]
     exact mul_nonpos_of_nonpos_of_nonneg (inv_lt_zero.mpr (sub_neg.mpr ht.2)).le (hpos t ht).le
 
-/-- **Main Result 4 (`arXiv:2507.19560`, extreme exterior case)**: along a critical trajectory
+/-- **Main Result 4 (`arXiv:2507.19560v2`, extreme exterior case)**: along a critical trajectory
 approaching `(±x_lc^max, 0)` from outside the limit cycle (`χ_lc > 0` on `(tf - δ, tf)`), if
 `x₂(t) < 0` (`x₂f⁻ < 0`) immediately prior to `tf`, then `Ff > 0`, whereas if `x₂(t) > 0`
 (`x₂f⁻ > 0`), then `Ff < 0`. -/
@@ -526,7 +527,7 @@ theorem terminal_bang_sign_of_exterior_at_extreme (hδ : 0 < δ) (hFf : Ff ≠ 0
   · have hv₂_neg : v₂ < 0 := lt_of_le_of_ne (hleft_pos hx2_pos) hv₂_ne
     exact (mul_pos_iff.mp hv₂Ff_pos).resolve_left (fun h ↦ not_lt.mpr hv₂_neg.le h.1) |>.2
 
-/-- **Main Result 4 (`arXiv:2507.19560`, extreme interior case)**: along a critical trajectory
+/-- **Main Result 4 (`arXiv:2507.19560v2`, extreme interior case)**: along a critical trajectory
 approaching `(±x_lc^max, 0)` from inside the limit cycle (`χ_lc < 0` on `(tf - δ, tf)`), the bang
 signs are reversed relative to the exterior case (`Ff < 0` when `x₂f⁻ < 0`, `Ff > 0` when
 `x₂f⁻ > 0`). -/
@@ -556,7 +557,7 @@ theorem terminal_bang_sign_of_interior_at_extreme (hδ : 0 < δ) (hFf : Ff ≠ 0
   · have hv₂_neg : v₂ < 0 := lt_of_le_of_ne (hleft_pos hx2_pos) hv₂_ne
     exact (mul_neg_iff.mp hv₂Ff_neg).resolve_left (fun h ↦ not_lt.mpr hv₂_neg.le h.1) |>.2
 
-/-- **Small-bound extreme terminal bang (`Eq. (20)`, `arXiv:2507.19560`)**: when
+/-- **Small-bound extreme terminal bang (`Eq. (21)`, `arXiv:2507.19560v2`)**: when
 `0 < K < V'(x_lc^max)` and `|Ff| = K`, approaching `(-x_lc^max, 0)` from outside uniquely forces
 `Ff = +K` (`BL+`) and from inside forces `Ff = -K`, while approaching `(+x_lc^max, 0)` from
 outside uniquely forces `Ff = -K` (`BR-`) and from inside forces `Ff = +K`. -/

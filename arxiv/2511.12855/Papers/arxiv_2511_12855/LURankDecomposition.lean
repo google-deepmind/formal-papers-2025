@@ -38,7 +38,7 @@ identities from Marc Stromberg, *Compact Schemes for $A^+B$, $A^+AB$ and $AA^+B$
   `Papers.«arxiv-2511.12855».vecMul_injective_luUpper`, `Papers.«arxiv-2511.12855».rank_luLower`,
   `Papers.«arxiv-2511.12855».rank_luUpper`, `Papers.«arxiv-2511.12855».luFactor_rankCount_eq_rank`,
   `Papers.«arxiv-2511.12855».exists_lu_rank_decomposition`:
-  structural rank properties of `luLower` and `luUpper` and Theorem 1.1 (`\label{th:lu1p1}`).
+  structural rank properties of `luLower` and `luUpper` and Theorem 1.1.
 - `Papers.«arxiv-2511.12855».posDef_conjTranspose_mul_self_of_rank_eq`,
   `Papers.«arxiv-2511.12855».posDef_mul_conjTranspose_self_of_rank_eq`,
   `Papers.«arxiv-2511.12855».pinv_eq_of_perm_lu`,
@@ -53,17 +53,17 @@ identities from Marc Stromberg, *Compact Schemes for $A^+B$, $A^+AB$ and $AA^+B$
 
 ## Source correspondence
 
-- Section 1 (`compact.tex`, lines 174–183), Theorem 1.1 (`\label{th:lu1p1}`):
+- Section 1 (`compact.tex`, lines 174–183), Theorem 1.1:
   `exists_lu_rank_decomposition`, `permMatrix_mul_eq_luLower_mul_luUpper`,
   `pinv_eq_of_perm_lu`, `luFactor_pinv_eq`.
 - Section 1.2 (`compact.tex`, line 271) and Section 1.3 (`compact.tex`, lines 306–309,
-  `\label{eq:ldl1pc6}`): `pinv_mul_self_eq_of_perm_lu`, `self_mul_pinv_eq_of_perm_lu`,
+  `(1.17)`): `pinv_mul_self_eq_of_perm_lu`, `self_mul_pinv_eq_of_perm_lu`,
   `self_mul_pinv_eq_of_perm_lu_mul_isUnit`, `luFactor_pinv_mul_self_eq`,
   `luFactor_self_mul_pinv_eq`.
 - Appendix A (`compact.tex`, lines 497–534):
-  - Lemma A.1 (`\label{le:lu1p1}`, `\label{eq:lu1p9}`–`\label{eq:lu1p12}`):
+  - Lemma A.1 (`(A.10)`–`(A.13)`):
     `luFirstPivotCol`, `lu_step_properties`.
-  - Lemma A.2 (`\label{le:lu1p2}`, `\label{eq:lu1p31}`–`\label{eq:lu1p32}`):
+  - Lemma A.2 (`(A.14)`–`(A.15)`):
     `lu_partial_mul_eq`.
 -/
 
@@ -149,6 +149,7 @@ theorem exists_luStepHasPivot_of_ne_zero {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜
 
 /-- The smallest column index `ℓ₀ : Fin n` at which the pivot condition `C > 0` holds when
 `A ≠ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def luFirstPivotCol {m n : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (rowNorm : AddGroupNorm (Fin n → 𝕜)) {A : Matrix (Fin m) (Fin n) 𝕜} (hA : A ≠ 0) : Fin n :=
   by

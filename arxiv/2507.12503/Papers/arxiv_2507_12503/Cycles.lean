@@ -42,7 +42,7 @@ standard Lean axioms.
 
 - Keishi Sando and Hideitsu Hino, *Complex non-backtracking matrix for directed graphs*,
   `arXiv:2507.12503v1`, `main.tex`
-  (`\label{section:preliminaries}`, lines 155–192, and cycle properties on line 442).
+  (Section 2.1, lines 155–192, and cycle properties on line 442).
 
 ## Formalization Notes
 
@@ -159,7 +159,7 @@ def HasTail {u : V} (C : H.Walk u u) : Prop :=
 lemma hasTail_def {u : V} (C : H.Walk u u) :
     HasTail C = (1 ≤ C.length ∧ C.IsReduced ∧ ¬ (iterPow C 2).IsReduced) := by rfl
 
-@[simp, grind =] theorem hasTail_iff {u : V} {C : H.Walk u u} :
+@[grind =] theorem hasTail_iff {u : V} {C : H.Walk u u} :
     HasTail C ↔ 1 ≤ C.length ∧ C.IsReduced ∧ ¬ (iterPow C 2).IsReduced := by rfl
 
 /-- A nontrivial closed walk `C` is a *tailless non-backtracking cycle* if `1 ≤ C.length`, `C` is
@@ -367,7 +367,8 @@ theorem rotate_succ (C : ClosedWalk H) (s : ℕ) : C.rotate (s + 1) = (C.rotate 
 /-- Composition law `(C.rotate s₁).rotate s₂ = C.rotate (s₁ + s₂)`. -/
 theorem rotate_add (C : ClosedWalk H) (s₁ s₂ : ℕ) :
     (C.rotate s₁).rotate s₂ = C.rotate (s₁ + s₂) := by
-  rw [rotate_def, rotate_def, rotate_def, add_comm, Function.iterate_add_apply]
+  rw [rotate_def, rotate_def, rotate_def, add_comm]
+  exact (Function.iterate_add_apply (rotateOne (H := H)) s₂ s₁ C).symm
 
 @[simp] theorem rotate_nil (u : V) (s : ℕ) :
     (⟨u, .nil⟩ : ClosedWalk H).rotate s = ⟨u, .nil⟩ := by

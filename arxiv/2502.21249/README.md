@@ -6,14 +6,13 @@ exclusion theory, algorithm convergence theorems, and offshore oil production op
 
 ## Formalization Notes
 
-The notes below record two mathematical discrepancies encountered when formalizing the compiled source
-`main.tex` (`arXiv:2502.21249v2`) in Lean 4, together with their
-compiling counterexamples on genuine carriers satisfying all standing paper assumptions and the
-corresponding verified repairs.
+The notes below record four mathematical discrepancies encountered when formalizing the compiled
+source `main.tex` (`arXiv:2502.21249v2`) in Lean 4, together with their compiling counterexamples on
+genuine carriers satisfying all standing paper assumptions and the corresponding verified repairs.
 
 ---
 
-### 1. Interior-Breakpoint Parameterization of the Binary Exclusion Cut (Eq. (25) and Algorithm 1, Line 9)
+### 1. Interior-Breakpoint Parameterization of the Binary Exclusion Cut (Eq. (25) and Algorithm 1, Lines 4 and 9)
 
 - **Compiled source location (`arXiv:2502.21249v2`)**:
   - Section 3.3, Eq. (25) (`main.tex:956-958`):
@@ -33,8 +32,13 @@ corresponding verified repairs.
   not already factor as $\prod_j \overline{\xi}^j_{k_j}$ (so $\overline{C} < C$), both coordinate
   axes necessarily carry two positive weights in $\overline{\bm{\xi}}$, forcing
   $\lceil\overline{\bm{\xi}}\rceil = \overline{\bm{\zeta}}$
-  (`Papers.arxiv_2502_21249.MultilinearMINLP.ceilVec_eq_selector_of_lt_erealMinlpOpt_of_le_two`
-  and `Papers.arxiv_2502_21249.not_exists_infinite_isLiteralCeilCutStep_of_le_two`).
+  (`Papers.arxiv_2502_21249.MultilinearMINLP.ceilVec_eq_selector_of_lt_erealMinlpOpt_of_le_two`).
+  Consequently, both bounded trace convergence and full standalone Theorem 1 global optimality hold
+  for literal ceiling parameterization when $n \le 2$
+  (`Papers.arxiv_2502_21249.not_exists_infinite_isLiteralCeilCutStep_of_le_two`,
+  `Papers.arxiv_2502_21249.literalCeilCutTrace_steps_le_maxRfeIters_of_le_two`,
+  `Papers.arxiv_2502_21249.literalCeilCutResult_terminates_and_optimal_of_le_two`, and
+  `Papers.arxiv_2502_21249.literalCeilCutResult_trichotomy_of_le_two`).
 
   In dimensions $n \ge 3$, however, an optimal `MILP` iterate can exhibit a positive relaxation gap
   across two fractional coordinates while sitting at a single interior breakpoint along a third
@@ -104,6 +108,59 @@ corresponding verified repairs.
   `Papers.arxiv_2502_21249.MultilinearMINLP.ceilVec_ne_or_y_ne_of_mem_diff_fixedMilpSet` and
   `Papers.arxiv_2502_21249.MultilinearMINLP.ceilVec_ne_of_mem_diff_fixedMilpSet_fin_zero`.
 
+---
+
+### 3. Problem-Level Fixed-Subproblem Convex Hull Equality and Nonempty Dimension (`main.tex:655-659, 838`)
+
+- **Compiled source location (`arXiv:2502.21249v2`)**:
+  Section 3.1 (`main.tex:655-659`): *"fixing the discrete variables always results in the convex
+  hull of the MINLP problem"*, together with the implicit convention $n \ge 1$ (`main.tex:838`).
+- **Mathematical analysis**:
+  - At the single-cell level, `convexHull ℝ (multilinearCellGraph dims ζ₀) = marginalCellRelaxation dims ζ₀`
+    (`Papers.arxiv_2502_21249.convexHull_multilinearCellGraph_eq_marginalCellRelaxation`) requires
+    $0 < n$: when $n = 0$, the marginal sum constraints are vacuous, permitting $\lambda = 0$ in
+    `marginalCellRelaxation` whereas every point of `multilinearCellGraph` satisfies $\lambda = 1$
+    (`Papers.arxiv_2502_21249.convexHull_multilinearCellGraph_ne_marginalCellRelaxation_zero`).
+  - At the problem level, equality between the convex hull of the lifted fixed `MINLP` slice
+    `fixedMinlpSet ζ₀ y₀` and the fixed `MILP` slice `fixedMilpSet ζ₀ y₀` holds when $0 < n$,
+    `Convex ℝ P.X`, `P.HasGridInDomain`, and $m = 0$ (`Papers.arxiv_2502_21249.MultilinearMINLP.convexHull_fixedMinlpSet_eq_fixedMilpSet`),
+    because each cell slice maps linearly to the marginal relaxation on $X$. However, when even a
+    single general nonlinear-interpolated inequality constraint is present ($m \ge 1$), linear
+    constraints in $\bm{\lambda}$ on the marginal relaxation can remain strictly looser than the
+    convex hull of the `MINLP`-feasible points within the fixed cell, even when $X$ is a grid
+    box containing all breakpoints.
+- **Compiling counterexamples** (`Papers/arxiv_2502_21249/Relaxation.lean`):
+  - `Papers.arxiv_2502_21249.convexHull_multilinearCellGraph_ne_marginalCellRelaxation_zero`:
+    sharpness of $0 < n$.
+  - `Papers.arxiv_2502_21249.oneConstrGapMINLP_convexHull_fixedMinlpSet_ne_fixedMilpSet`:
+    minimal $m = 1$ counterexample (`n = 2`, `p = 0`, `X = fig1Grid.box`, `HasGridInDomain`).
+  - `Papers.arxiv_2502_21249.fig1GapMINLP_convexHull_fixedMinlpSet_ne_fixedMilpSet`:
+    $m = 4$ counterexample on the Figure 1 geometry (`X = fig1Grid.box`, `HasGridInDomain`).
+- **Verified statement**:
+  `convexHull_multilinearCellGraph_eq_marginalCellRelaxation` carries the explicit nonempty
+  dimension guard `0 < n`, and `MultilinearMINLP.convexHull_fixedMinlpSet_eq_fixedMilpSet` adds
+  `0 < n` and `m = 0` (`Papers/arxiv_2502_21249/Relaxation.lean`).
+
+---
+
+### 4. Multilinear Interpolation Exactness on Off-Diagonal vs. Diagonal Quadratic Terms (`main.tex:863`)
+
+- **Compiled source location (`arXiv:2502.21249v2`)**:
+  Section 3.1 (`main.tex:863`), stating exactness of multilinear interpolation on quadratic forms
+  where square terms $x_j^2$ are absent.
+- **Mathematical analysis**:
+  Multilinear interpolation on a rectangular grid is coordinatewise affine and therefore exact on
+  separable affine functions and off-diagonal bilinear forms ($j_1 \neq j_2$), whereas diagonal
+  quadratic terms $x_j^2$ are strictly convex and strictly overestimated in the interior of every
+  non-degenerate grid interval.
+- **Compiling counterexample**:
+  `Papers.arxiv_2502_21249.multilinearInterp_diagSq_ne` (`Papers/arxiv_2502_21249/Relaxation.lean`)
+  proves that on `[1, 2]^2` (`fig1Grid`), the multilinear interpolant of $z \mapsto z_0^2$ at
+  $(3/2, 3/2)$ equals $5/2 \ne (3/2)^2$.
+- **Verified statement**:
+  `Papers.arxiv_2502_21249.multilinearInterp_offDiagBilinear` explicitly zeros diagonal terms
+  (`if j₁ = j₂ then 0 else ...`) via `PaperLib`'s `multilinearInterp_of_offDiagQuad`.
+
 ## Source & Attribution
 
 - **Title**: *A relax-fix-and-exclude algorithm for an MINLP problem with multilinear interpolations*
@@ -128,17 +185,24 @@ hypotheses:
   reformulation (19), fixed `NLP` subproblems (20),
   exact finite subproblem covers (26), strict and binary-selector
   exclusion cuts (24) and (25), and Algorithm 1 / Theorem 1.
-  - *Global subproblem attainment*: Algorithm 1 assumes global `MILP` and `NLP` subproblem solvers.
-    We formalize both solver-independent trace convergence over arbitrary global subproblem
-    minimizers and standalone Weierstrass attainment (`rfeResult`) under the topological closedness
-    condition `IsClosed P.X` on the continuous constraint set $X \subseteq \mathbb{R}^n$ (noting
-    that boundedness of $\bm{\lambda} \in [0, 1]^{|\mathcal{I}|}$ and $\bm{y} \in \{0, 1\}^p$
-    already guarantees `erealMinlpOpt ≠ ⊥` and `erealMilpOpt ≠ ⊥`).
+  - *Global subproblem attainment*: Algorithm 1 assumes global `MILP` and `NLP` subproblem solvers
+    (`main.tex:1308`). We prove Theorem 1 in three complementary forms: (i) solver-independent trace
+    convergence over arbitrary global subproblem minimizers (`rfeTrace_steps_le_maxRfeIters`,
+    `rfeTerminal_optimal_isMinOn`), (ii) solver-existence Theorem 1 **without** `IsClosed P.X`
+    under explicit global `MILP` and fixed-`NLP` minimizer existence hypotheses
+    (`exists_rfeTerminal_of_attainment`), and (iii) standalone Weierstrass execution (`rfeResult`)
+    under the topological closedness condition `IsClosed P.X` on $X \subseteq \mathbb{R}^n$
+    (noting that boundedness of $\bm{\lambda} \in [0, 1]^{|\mathcal{I}|}$ and $\bm{y} \in \{0, 1\}^p$
+    already guarantees `erealMinlpOpt ≠ ⊥` and `erealMilpOpt ≠ ⊥`, while
+    `not_exists_validRfeStep_open_interval` proves `IsClosed P.X` is mathematically necessary for
+    standalone execution without external attainment hypotheses).
   - *Cut parameterization repair*: As documented in `## Formalization Notes` and proved in
     `CutParameterization.lean`, literal ceiling parameterization $(1 - \lceil\overline{\xi}^j_k\rceil)$
-    in Eq. (25) terminates for all $n \le 2$
-    (`not_exists_infinite_isLiteralCeilCutStep_of_le_two`) but can cycle at interior breakpoints for
-    $n \ge 3$ (`ceilLoopMINLP`, `errata_ceil_cut_never_terminates`). Parameterizing fixing and
+    in Eq. (25) terminates with full Theorem 1 global optimality for all $n \le 2$
+    (`not_exists_infinite_isLiteralCeilCutStep_of_le_two`,
+    `literalCeilCutTrace_steps_le_maxRfeIters_of_le_two`,
+    `literalCeilCutResult_terminates_and_optimal_of_le_two`) but can cycle at interior breakpoints
+    for $n \ge 3$ (`ceilLoopMINLP`, `errata_ceil_cut_never_terminates`). Parameterizing fixing and
     exclusion by the extended `MILP` solution's binary selector $(\overline{\bm{\zeta}}, \overline{\bm{y}})$
     restores finite convergence to a global optimum in all dimensions (`rfeResult_terminates_and_optimal`).
 - **Section 4 (Offshore Oil Production Optimization)**:
@@ -170,22 +234,25 @@ hypotheses:
   infimum (`erealInf`) lemmas.
 
 ### Paper Formalization (`Papers/arxiv_2502_21249/`, `namespace Papers.arxiv_2502_21249`)
-- `Papers/arxiv_2502_21249.lean`: top-level umbrella module re-exporting all paper modules.
 - `Papers/arxiv_2502_21249/Defs.lean`: `MultilinearMINLP`, `OrigFeasible`, `MinlpFeasible`,
   `MilpFeasible`, `ExtMilpFeasible`, `fixedMinlpSet`, `fixedMilpSet`, `excludedExtMilpSet`,
   `excludedMilpSet`, `noGoodCutExpr`, `RfeOutcome`, and lower-boundedness of optimal values.
 - `Papers/arxiv_2502_21249/Relaxation.lean`: Section 2 baseline-to-extended `MINLP` equivalence,
   Section 3.1 Proposition 1, $2^n$ sparsity, cell convex-hull tightness, piecewise McCormick
-  equivalence, and Figures 1 & 2 surfaces, triangulations, and strict gap witness.
+  equivalence, Figures 1 & 2 surfaces, triangulations, strict gap witness, and sharpness
+  counterexamples (`0 < n`, `m = 0`, and diagonal quadratic non-exactness).
 - `Papers/arxiv_2502_21249/FixExclude.lean`: Sections 3.2–3.3 binary `SOS2` equivalence,
   hyperrectangle cell localization, ceiling rounding, exact finite covers, strict and binary
   exclusion cut characterizations, and compactness / Weierstrass attainment under `IsClosed P.X`.
 - `Papers/arxiv_2502_21249/Algorithm.lean`: Section 3.4 RFE state machine, universal trace finite
-  convergence and standalone `IsClosed P.X` global optimality for Theorem 1, direct ceiling-set
-  exclusion convergence, and end-to-end RFE optimization of the Section 4 oil production model.
+  convergence, solver-existence Theorem 1 (`exists_rfeTerminal_of_attainment`), standalone
+  `IsClosed P.X` global optimality (and necessity witness `not_exists_validRfeStep_open_interval`),
+  direct ceiling-set exclusion convergence, and end-to-end RFE optimization of the Section 4 oil
+  production model.
 - `Papers/arxiv_2502_21249/CutParameterization.lean`: compiling genuine-carrier counterexamples and
-  sharp dimension-dependent analysis for `## Formalization Notes` (`ceilLoopMINLP`, `sameCeilDiffBinaryMINLP`,
-  and finite termination of literal ceiling cuts for $n \le 2$).
+  sharp dimension-dependent analysis for `## Formalization Notes` (`ceilLoopMINLP`,
+  `sameCeilDiffBinaryMINLP`, and full Theorem 1 finite convergence and optimality of literal
+  ceiling cuts for $n \le 2$).
 - `Papers/arxiv_2502_21249/OilProduction.lean`: Section 4 offshore oil production optimization
   network, physical structural properties, exact `MultilinearMINLP`
   embedding, and non-degenerate multi-component platform witness.

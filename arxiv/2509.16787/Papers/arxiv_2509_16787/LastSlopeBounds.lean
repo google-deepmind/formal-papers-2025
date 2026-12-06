@@ -66,7 +66,7 @@ axioms:
 ## Source correspondence
 
 Corresponds to `Ballistic_paper.tex` (`arXiv:2509.16787v1`):
-- Section 2.2 (`\label{theorem: properties of the eigenvalues}` and Floquet spectrum):
+- Section 2.2 (Theorem 2.2, lines 405–416, and Floquet spectrum):
   `continuous_floquetEigenvalue`, `analyticAt_floquetEigenvalue`, `hasDerivAt_floquetEigenvalue`,
   `deriv_floquetEigenvalue`, `floquetEigenvalue_strictMono_or_strictAnti_Ioo_zero_half`,
   `floquetEigenvalue_strictMono_or_strictAnti_Icc_zero_half`,
@@ -1093,6 +1093,7 @@ theorem spectrum_jacobiOperator_eq_iUnion_floquetEigenvalue {q : ℕ} {a b : LIn
 
 /-- Explicit constant $c_1(R) = \log(6 \max(R, 1)^2) + 6 > 0$ in Last's eigenvalue slope
 estimate. -/
+@[nolint defsWithUnderscore]
 def c1Last (R : ℝ) : ℝ :=
   Real.log (6 * max R 1 ^ 2) + 6
 

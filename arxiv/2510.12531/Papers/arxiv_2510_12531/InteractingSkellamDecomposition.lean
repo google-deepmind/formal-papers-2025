@@ -12,7 +12,6 @@ module
 
 public import Papers.arxiv_2510_12531.InteractingSkellam
 
-import all Papers.arxiv_2510_12531.SkellamProcesses
 import Mathlib.MeasureTheory.Constructions.Pi
 import TauCeti.Probability.Distributions.Skellam.Transforms
 import TauCeti.Probability.Independence.Process.HasIndepIncrements
@@ -22,15 +21,16 @@ import TauCeti.Probability.Independence.Process.HasIndepIncrements
 
 Second part of the Section 2 analysis of `IsInteractingSkellamProcess` in Cinque and Orsingher
 (*Interacting point processes*, `arXiv:2510.12531`):
-- four-Skellam decomposition `(2.7)` at increments, single times, finite-dimensional marginals,
-  and full path laws (`identDistrib_interactingSkellam_sub`, `identDistrib_interactingSkellam_eval`,
-  `identDistrib_interactingSkellam_fin`, `identDistrib_interactingSkellam_process`);
+- four-Skellam decomposition `(2.8)`–`(2.9)` at increments, single times, finite-dimensional
+  marginals, and full path laws (`identDistrib_interactingSkellam_sub`,
+  `identDistrib_interactingSkellam_eval`, `identDistrib_interactingSkellam_fin`,
+  `identDistrib_interactingSkellam_process`);
 - real joint Laurent PGFs `(2.4)`–`(2.5)` for all $u \ne 0, v \ne 0$
   (`interactingSkellam_realPGF_sub`, `interactingSkellam_realPGF_eval`);
 - stationary-increments characterization (`interactingSkellam_stationary_increments_iff`,
   `interactingSkellam_stationary_of_const_rates`) and component symmetry
   (`IsInteractingSkellamProcess.swap`);
-- marginal classical non-homogeneous Skellam laws `(2.6)` and Bessel PMFs `(2.8)`
+- marginal classical non-homogeneous Skellam laws `(2.6)` and Bessel PMFs `(2.7)`
   (`IsInteractingSkellamProcess.marginal_fst`, `IsInteractingSkellamProcess.marginal_snd`,
   `interactingSkellamMarginalRate₁Pos`, `interactingSkellamMarginalRate₁Neg`,
   `interactingSkellamMarginalRate₂Pos`, `interactingSkellamMarginalRate₂Neg`,
@@ -39,8 +39,8 @@ Second part of the Section 2 analysis of `IsInteractingSkellamProcess` in Cinque
 
 ## Source correspondence
 
-- Equations `(2.4)`–`(2.6)` and `(2.8)`, lines 225–254.
-- Theorem 2.1, lines 258–279.
+- Equations `(2.4)`–`(2.7)`, lines 225–254.
+- Theorem 2.1 (`(2.8)`–`(2.9)`), lines 258–279.
 
 ## Formalization Notes
 
@@ -57,7 +57,7 @@ open scoped ENNReal NNReal ProbabilityTheory Topology
 
 namespace Papers.arxiv_2510_12531
 
-/-! ### 3. Four-Skellam decomposition `(2.7)`, real PGFs, stationarity, and marginals `(2.6)` -/
+/-! ### 3. Four-Skellam decomposition `(2.8)`–`(2.9)`, real PGFs, and marginals `(2.6)` -/
 
 section DecompositionAndMarginals
 
@@ -191,7 +191,8 @@ theorem identDistrib_interactingSkellam_sub
     IdentDistrib (fun ω ↦ (N₁ t ω - N₁ s ω, N₂ t ω - N₂ s ω))
       (fun ω' ↦ ((S₁ t ω' + S₃ t ω' + S₄ t ω') - (S₁ s ω' + S₃ s ω' + S₄ s ω'),
         (S₂ t ω' + S₃ t ω' - S₄ t ω') - (S₂ s ω' + S₃ s ω' - S₄ s ω'))) P P' := by
-  have := hproc.1; have := hS₁.isProbabilityMeasure
+  rcases (isInteractingSkellamProcess_iff ..).mp hproc with ⟨hP, hm, _⟩
+  have := hS₁.isProbabilityMeasure
   have ht : 0 ≤ t := hs.trans hst
   let X : Ω → Fin 2 → ℤ := fun ω ↦ ![N₁ t ω - N₁ s ω, N₂ t ω - N₂ s ω]
   let Y : Ω' → Fin 2 → ℤ := fun ω' ↦
@@ -199,8 +200,8 @@ theorem identDistrib_interactingSkellam_sub
       (S₂ t ω' + S₃ t ω' - S₄ t ω') - (S₂ s ω' + S₃ s ω' - S₄ s ω')]
   have hmX : Measurable X := measurable_pi_iff.mpr fun i ↦ by
     fin_cases i
-    · exact (hproc.2.1 ht).1.sub (hproc.2.1 hs).1
-    · exact (hproc.2.1 ht).2.sub (hproc.2.1 hs).2
+    · exact (hm ht).1.sub (hm hs).1
+    · exact (hm ht).2.sub (hm hs).2
   have hmM : ∀ i : Fin 4, Measurable (![fun ω' ↦ S₁ t ω' - S₁ s ω',
       fun ω' ↦ S₂ t ω' - S₂ s ω', fun ω' ↦ S₃ t ω' - S₃ s ω',
       fun ω' ↦ S₄ t ω' - S₄ s ω'] i) := fun i ↦ by
@@ -319,7 +320,8 @@ theorem identDistrib_interactingSkellam_process
       fun ω' (t : ℝ≥0) ↦ S₃ t ω', fun ω' (t : ℝ≥0) ↦ S₄ t ω'] P') :
     IdentDistrib (fun ω (t : ℝ≥0) ↦ (N₁ t ω, N₂ t ω))
       (fun ω' (t : ℝ≥0) ↦ (S₁ t ω' + S₃ t ω' + S₄ t ω', S₂ t ω' + S₃ t ω' - S₄ t ω')) P P' := by
-  have := hproc.1; have := hS₁.isProbabilityMeasure
+  rcases (isInteractingSkellamProcess_iff ..).mp hproc with ⟨hP, hm, h0, _⟩
+  have := hS₁.isProbabilityMeasure
   let X₀ : ℝ≥0 → Ω → ℤ × ℤ := fun t ω ↦ (N₁ t ω - n₁, N₂ t ω - n₂)
   let Y₀ : ℝ≥0 → Ω' → ℤ × ℤ := fun t ω' ↦
     (S₁ t ω' + S₃ t ω' + S₄ t ω' - n₁, S₂ t ω' + S₃ t ω' - S₄ t ω' - n₂)
@@ -347,14 +349,14 @@ theorem identDistrib_interactingSkellam_process
     ((hpi.map' (f := φ) Measurable.of_discrete) k grid hmono).congr fun i ↦
       Eventually.of_forall fun ω' ↦ by ext <;> dsimp [Y₀, φ] <;> ring
   have hmX₀ : ∀ t : ℝ≥0, Measurable (X₀ t) := fun t ↦
-    ((hproc.2.1 t.2).1.sub measurable_const).prodMk ((hproc.2.1 t.2).2.sub measurable_const)
+    ((hm t.2).1.sub measurable_const).prodMk ((hm t.2).2.sub measurable_const)
   have hmY₀ : ∀ t : ℝ≥0, Measurable (Y₀ t) := fun t ↦
     ((((hS₁.measurable_eval t.2).add (hS₃.measurable_eval t.2)).add
       (hS₄.measurable_eval t.2)).sub measurable_const).prodMk
       ((((hS₂.measurable_eval t.2).add (hS₃.measurable_eval t.2)).sub
         (hS₄.measurable_eval t.2)).sub measurable_const)
   have h0X : ∀ᵐ ω ∂P, X₀ ⊥ ω = 0 := by
-    filter_upwards [hproc.2.2.1] with ω ⟨h1, h2⟩
+    filter_upwards [h0] with ω ⟨h1, h2⟩
     change (N₁ 0 ω - n₁, N₂ 0 ω - n₂) = (0, 0); rw [h1, h2, sub_self, sub_self]
   have h0Y : ∀ᵐ ω' ∂P', Y₀ ⊥ ω' = 0 := by
     filter_upwards [hS₁.ae_zero, hS₂.ae_zero, hS₃.ae_zero, hS₄.ae_zero] with ω' h1 h2 h3 h4
@@ -448,6 +450,7 @@ private lemma isNonhomogeneousSkellamProcess_comp_eval {κ α : Type*} [Fintype 
   let P_pi : Measure (κ → α) := Measure.pi fun _ : κ ↦ Q
   have hmp : MeasurePreserving (fun ω : κ → α ↦ ω i) P_pi Q :=
     measurePreserving_eval (fun _ : κ ↦ Q) i
+  rw [isNonhomogeneousSkellamProcess_iff]
   refine ⟨inferInstance, fun t ht ↦ ((hS i).measurable_eval ht).comp (measurable_pi_apply i),
     hmp.quasiMeasurePreserving.ae (hS i).ae_zero, ?_, ?_⟩
   · intro k grid hmono
@@ -708,7 +711,8 @@ theorem interactingSkellam_realPGF_eval
     hu hv le_rfl ht
   have hae : (fun ω ↦ (u ^ n₁ * v ^ n₂) * (u ^ (N₁ t ω - N₁ 0 ω) * v ^ (N₂ t ω - N₂ 0 ω))) =ᵐ[P]
       fun ω ↦ u ^ (N₁ t ω) * v ^ (N₂ t ω) := by
-    filter_upwards [hproc.2.2.1] with ω ⟨h1, h2⟩
+    rcases (isInteractingSkellamProcess_iff ..).mp hproc with ⟨_, _, h0, _⟩
+    filter_upwards [h0] with ω ⟨h1, h2⟩
     rw [h1, h2, mul_mul_mul_comm, ← zpow_add₀ hu, ← zpow_add₀ hv, add_sub_cancel, add_sub_cancel]
   exact ⟨(hsub.1.const_mul (u ^ n₁ * v ^ n₂)).congr hae,
     by rw [← integral_congr_ae hae, integral_const_mul, hsub.2]⟩
@@ -729,19 +733,19 @@ theorem interactingSkellam_stationary_increments_iff
       ∀ j : Fin 8, ∀ s ≥ 0,
         interactingSkellamRate lam₁ lam₂ mu₁ mu₂ delta₁ delta₂ eta₁₂ eta₂₁ j s =
           interactingSkellamRate lam₁ lam₂ mu₁ mu₂ delta₁ delta₂ eta₁₂ eta₂₁ j 0 := by
-  have := hproc.1
+  rcases (isInteractingSkellamProcess_iff ..).mp hproc with ⟨hP, hm, h0, _, _, hderiv⟩
   constructor
   · intro hstat j s hs
-    have hd_s := (hproc.2.2.2.2.2 hs).1 j
-    have hd_0 := (hproc.2.2.2.2.2 le_rfl).1 j
+    have hd_s := (hderiv hs).1 j
+    have hd_0 := (hderiv le_rfl).1 j
     have heq : ∀ δ ≥ 0, P.real {ω | N₁ (s + δ) ω - N₁ s ω = (interactingSkellamStep j).1 ∧
           N₂ (s + δ) ω - N₂ s ω = (interactingSkellamStep j).2} =
         P.real {ω | N₁ (0 + δ) ω - N₁ 0 ω = (interactingSkellamStep j).1 ∧
           N₂ (0 + δ) ω - N₂ 0 ω = (interactingSkellamStep j).2} := fun δ hδ ↦ by
-      have hmδ := hproc.2.1 hδ
+      have hmδ := hm hδ
       have hae0 : (fun ω ↦ (N₁ δ ω - n₁, N₂ δ ω - n₂)) =ᵐ[P]
           fun ω ↦ (N₁ (0 + δ) ω - N₁ 0 ω, N₂ (0 + δ) ω - N₂ 0 ω) := by
-        filter_upwards [hproc.2.2.1] with ω ⟨h1, h2⟩; simp [h1, h2]
+        filter_upwards [h0] with ω ⟨h1, h2⟩; simp [h1, h2]
       have hid := (hstat s hs δ hδ).trans (IdentDistrib.of_ae_eq
         ((hmδ.1.sub measurable_const).prodMk (hmδ.2.sub measurable_const)).aemeasurable hae0)
       have hsetL : {ω | N₁ (s + δ) ω - N₁ s ω = (interactingSkellamStep j).1 ∧
@@ -770,9 +774,9 @@ theorem interactingSkellam_stationary_increments_iff
     exact tendsto_nhds_unique (hasDerivWithinAt_iff_tendsto_slope.mp hd_s')
       (hasDerivWithinAt_iff_tendsto_slope.mp hd_0)
   · intro hconst s hs h hh
-    have hm1 := hproc.2.1 (by linarith : 0 ≤ s + h)
-    have hm2 := hproc.2.1 hs
-    have hmh := hproc.2.1 hh
+    have hm1 := hm (by linarith : 0 ≤ s + h)
+    have hm2 := hm hs
+    have hmh := hm hh
     have hmL : Measurable (fun ω ↦ ![N₁ (s + h) ω - N₁ s ω, N₂ (s + h) ω - N₂ s ω]) :=
       measurable_pi_iff.mpr fun i ↦ Fin.cases (hm1.1.sub hm2.1) (Fin.cases (hm1.2.sub hm2.2)
         finZeroElim) i
@@ -792,7 +796,7 @@ theorem interactingSkellam_stationary_increments_iff
             hc_delta₁ hc_delta₂ hc_eta₁₂ hc_eta₂₁ hz0 hz1 le_rfl hh
           have haeR : (fun ω ↦ z 0 ^ (N₁ h ω - n₁) * z 1 ^ (N₂ h ω - n₂)) =ᵐ[P]
               fun ω ↦ z 0 ^ (N₁ h ω - N₁ 0 ω) * z 1 ^ (N₂ h ω - N₂ 0 ω) := by
-            filter_upwards [hproc.2.2.1] with ω ⟨h1, h2⟩; rw [h1, h2]
+            filter_upwards [h0] with ω ⟨h1, h2⟩; rw [h1, h2]
           rw [hL, integral_congr_ae haeR, hR,
             integral_interactingSkellamExponentComplex_eq hc_lam₁ hc_lam₂ hc_mu₁ hc_mu₂ hc_delta₁
               hc_delta₂ hc_eta₁₂ hc_eta₂₁ hs (z 0) (z 1),
@@ -845,10 +849,10 @@ theorem IsInteractingSkellamProcess.swap
       lam₁ lam₂ mu₁ mu₂ delta₁ delta₂ eta₁₂ eta₂₁) :
     IsInteractingSkellamProcess P N₂ N₁ n₂ n₁
       lam₂ lam₁ mu₂ mu₁ delta₂ delta₁ eta₂₁ eta₁₂ := by
-  have := hproc.1
   rcases (isInteractingSkellamProcess_iff P N₁ N₂ n₁ n₂
     lam₁ lam₂ mu₁ mu₂ delta₁ delta₂ eta₁₂ eta₂₁).mp hproc with
     ⟨hP, hm, h0, hind, hleft, hderiv⟩
+  rw [isInteractingSkellamProcess_iff]
   refine ⟨hP, fun t ht ↦ ⟨(hm ht).2, (hm ht).1⟩, h0.mono fun _ hω ↦ ⟨hω.2, hω.1⟩, ?_, ?_, ?_⟩
   · intro k grid hmono
     exact ((hind k grid hmono).comp (fun _ ↦ Prod.swap) fun _ ↦ measurable_swap).congr
@@ -930,13 +934,14 @@ theorem IsInteractingSkellamProcess.marginal_fst
     IsNonhomogeneousSkellamProcess P N₁ n₁
       (interactingSkellamMarginalRate₁Pos lam₁ lam₂ mu₂ delta₂ eta₂₁)
       (interactingSkellamMarginalRate₁Neg mu₁ lam₂ mu₂ delta₂ eta₁₂) := by
-  have := hproc.1
-  refine ⟨hproc.1, fun _ ht ↦ (hproc.2.1 ht).1, hproc.2.2.1.mono fun _ h ↦ h.1, ?_, ?_⟩
+  rcases (isInteractingSkellamProcess_iff ..).mp hproc with ⟨hP, hm, h0, hind, _⟩
+  rw [isNonhomogeneousSkellamProcess_iff]
+  refine ⟨hP, fun _ ht ↦ (hm ht).1, h0.mono fun _ h ↦ h.1, ?_, ?_⟩
   · intro k grid hmono
-    exact (hproc.2.2.2.1 k grid hmono).comp (fun _ ↦ Prod.fst) fun _ ↦ measurable_fst
+    exact (hind k grid hmono).comp (fun _ ↦ Prod.fst) fun _ ↦ measurable_fst
   · intro s t hs hst
     have hsub : AEMeasurable (fun ω ↦ N₁ t ω - N₁ s ω) P :=
-      ((hproc.2.1 (hs.trans hst)).1.sub (hproc.2.1 hs).1).aemeasurable
+      ((hm (hs.trans hst)).1.sub (hm hs).1).aemeasurable
     have hp_nn : 0 ≤ cumulativeRate
         (interactingSkellamMarginalRate₁Pos lam₁ lam₂ mu₂ delta₂ eta₂₁) s t :=
       cumulativeRate_nonneg_of_nonnegOn (fun r hr ↦ add_nonneg
@@ -1037,7 +1042,7 @@ theorem interactingSkellam_marginal_fst_laurentPGF
     (fun r hr ↦ add_nonneg (mul_nonneg (hmu₁ r hr) (add_nonneg (add_nonneg (hlam₂ r hr)
       (hmu₂ r hr)) (hdelta₂ r hr))) (heta₁₂ r hr)) ht hu
 
-/-- Marginal Bessel PMF `(2.8)` for $P(N_1(t) = m)$ whenever the integrated marginal rates are
+/-- Marginal Bessel PMF `(2.7)` for $P(N_1(t) = m)$ whenever the integrated marginal rates are
 strictly positive. -/
 theorem interactingSkellam_marginal_fst_besselI
     (hproc : IsInteractingSkellamProcess P N₁ N₂ n₁ n₂
@@ -1073,7 +1078,8 @@ theorem interactingSkellam_marginal_fst_besselI
   have hm := hproc.marginal_fst hlam₁ hlam₂ hmu₁ hmu₂ hdelta₁ hdelta₂ heta₁₂ heta₂₁
     hc_lam₁ hc_lam₂ hc_mu₁ hc_mu₂ hc_delta₁ hc_delta₂ hc_eta₁₂ hc_eta₂₁
   have hlaw := hm.hasLaw_sub_init ht
-  have hmeas : Measurable (fun ω ↦ N₁ t ω - n₁) := (hproc.2.1 ht).1.sub measurable_const
+  rcases (isInteractingSkellamProcess_iff ..).mp hproc with ⟨_, hmeasN, _⟩
+  have hmeas : Measurable (fun ω ↦ N₁ t ω - n₁) := (hmeasN ht).1.sub measurable_const
   let rPos := cumulativeRate
     (interactingSkellamMarginalRate₁Pos lam₁ lam₂ mu₂ delta₂ eta₂₁) 0 t
   let rNeg := cumulativeRate
@@ -1086,7 +1092,7 @@ theorem interactingSkellam_marginal_fst_besselI
   rw [hprob, skellamMeasure_real_singleton_eq_besselI (Real.toNNReal_pos.mpr hpos)
     (Real.toNNReal_pos.mpr hneg), Real.coe_toNNReal _ hpos.le, Real.coe_toNNReal _ hneg.le]
 
-/-- Marginal Bessel PMF `(2.8)` for $P(N_2(t) = n)$. -/
+/-- Marginal Bessel PMF `(2.7)` for $P(N_2(t) = n)$. -/
 theorem interactingSkellam_marginal_snd_besselI
     (hproc : IsInteractingSkellamProcess P N₁ N₂ n₁ n₂
       lam₁ lam₂ mu₁ mu₂ delta₁ delta₂ eta₁₂ eta₂₁)

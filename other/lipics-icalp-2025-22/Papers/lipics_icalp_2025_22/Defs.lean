@@ -73,7 +73,8 @@ open scoped Polynomial
 
 /-- A system of polynomials `f₁, …, fₘ ∈ R[x₁, …, xₙ]` has no Boolean solution if for every
 assignment `a ∈ {0, 1}^n`, at least one `fᵢ(a)` is nonzero (`paper.md:92`). -/
-@[expose] def HasNoBoolSolution {σ R : Type*} [CommRing R] {m : ℕ}
+@[expose, nolint defsWithUnderscore]
+def HasNoBoolSolution {σ R : Type*} [CommRing R] {m : ℕ}
     (f : Fin m → MvPolynomial σ R) : Prop :=
   ∀ a : σ → Bool, ∃ i : Fin m, MvPolynomial.eval (bitPoint a) (f i) ≠ 0
 
@@ -125,15 +126,18 @@ theorem hasNoBoolSolution_sub_of_notMem_range {σ F F' : Type*} [Field F] [Field
   exact hβ ⟨MvPolynomial.eval (bitPoint a) f, hzero⟩
 
 /-- Embedding of the `x`-variables into `Fin (n + m + n)`. -/
-@[expose] def xVar (n m : ℕ) (i : Fin n) : Fin (n + m + n) :=
+@[expose, nolint defsWithUnderscore]
+def xVar (n m : ℕ) (i : Fin n) : Fin (n + m + n) :=
   ⟨i.1, by omega⟩
 
 /-- Embedding of the `y`-variables (axiom placeholders) into `Fin (n + m + n)`. -/
-@[expose] def yVar (n m : ℕ) (j : Fin m) : Fin (n + m + n) :=
+@[expose, nolint defsWithUnderscore]
+def yVar (n m : ℕ) (j : Fin m) : Fin (n + m + n) :=
   ⟨n + j.1, by omega⟩
 
 /-- Embedding of the `z`-variables (Boolean axiom placeholders) into `Fin (n + m + n)`. -/
-@[expose] def zVar (n m : ℕ) (i : Fin n) : Fin (n + m + n) :=
+@[expose, nolint defsWithUnderscore]
+def zVar (n m : ℕ) (i : Fin n) : Fin (n + m + n) :=
   ⟨n + m + i.1, by omega⟩
 
 theorem xVar_val (n m : ℕ) (i : Fin n) : (xVar n m i).1 = i.1 := rfl
@@ -183,24 +187,28 @@ theorem yVar_ne_zVar (n m : ℕ) (j : Fin m) (i : Fin n) : yVar n m j ≠ zVar n
   omega
 
 /-- Substitution mapping `(x, y, z) ↦ (x, 0, 0)`. -/
-@[expose] noncomputable def ipsZeroSubst (n m : ℕ) (R : Type*) [CommSemiring R] :
+@[expose, nolint defsWithUnderscore]
+noncomputable def ipsZeroSubst (n m : ℕ) (R : Type*) [CommSemiring R] :
     Fin (n + m + n) → MvPolynomial (Fin n) R := fun v =>
   if h : v.1 < n then X ⟨v.1, h⟩ else 0
 
 /-- Substitution mapping `(x, y, z) ↦ (x, f, x² - x)`. -/
-@[expose] noncomputable def ipsSubst {n m : ℕ} {R : Type*} [CommRing R]
+@[expose, nolint defsWithUnderscore]
+noncomputable def ipsSubst {n m : ℕ} {R : Type*} [CommRing R]
     (f : Fin m → MvPolynomial (Fin n) R) : Fin (n + m + n) → MvPolynomial (Fin n) R := fun v =>
   if h₁ : v.1 < n then X ⟨v.1, h₁⟩
   else if h₂ : v.1 < n + m then f ⟨v.1 - n, by omega⟩
   else boolAxiom ⟨v.1 - (n + m), by omega⟩
 
 /-- Substitution setting `z = 0` while preserving `x` and `y` in `Fin (n + m)`. -/
-@[expose] noncomputable def ipsSetZZero (n m : ℕ) (R : Type*) [CommSemiring R] :
+@[expose, nolint defsWithUnderscore]
+noncomputable def ipsSetZZero (n m : ℕ) (R : Type*) [CommSemiring R] :
     Fin (n + m + n) → MvPolynomial (Fin (n + m)) R := fun v =>
   if h : v.1 < n + m then X ⟨v.1, h⟩ else 0
 
 /-- Substitution for a single-axiom IPS proof mapping `(x, y₀, z) ↦ (x, 1, 0)`. -/
-@[expose] noncomputable def ipsOneZeroSubst (n : ℕ) (R : Type*) [CommSemiring R] :
+@[expose, nolint defsWithUnderscore]
+noncomputable def ipsOneZeroSubst (n : ℕ) (R : Type*) [CommSemiring R] :
     Fin (n + 1 + n) → MvPolynomial (Fin n) R := fun v =>
   if h₁ : v.1 < n then X ⟨v.1, h₁⟩
   else if v.1 = n then 1
@@ -268,7 +276,8 @@ theorem yVar_ne_zVar (n m : ℕ) (j : Fin m) (i : Fin n) : yVar n m j ≠ zVar n
   simp [ipsOneZeroSubst, zVar, h₁, h₂]
 
 /-- The polynomial `A(x) = C(x, 1, 0)` extracted from a single-axiom IPS refutation `C(x, y, z)`. -/
-@[expose] noncomputable def ipsReciprocalPoly {n : ℕ} {R : Type*} [CommSemiring R]
+@[expose, nolint defsWithUnderscore]
+noncomputable def ipsReciprocalPoly {n : ℕ} {R : Type*} [CommSemiring R]
     (C : MvPolynomial (Fin (n + 1 + n)) R) : MvPolynomial (Fin n) R :=
   aeval (ipsOneZeroSubst n R) C
 
@@ -312,24 +321,28 @@ theorem ipsReciprocalPoly_eq_aeval {n : ℕ} {R : Type*} [CommSemiring R]
 
 /-- A polynomial `p` is multilinear if its individual degree in every variable is at most `1`
 (`paper.md:111`). -/
-@[expose] def IsMultilinear {σ R : Type*} [CommSemiring R] (p : MvPolynomial σ R) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsMultilinear {σ R : Type*} [CommSemiring R] (p : MvPolynomial σ R) : Prop :=
   ∀ i : σ, p.degreeOf i ≤ 1
 
 /-- Definition 1 (IPS refutation, `paper.md:92-98`): a polynomial `C(x, y, z)` such that
 `C(x, 0, 0) = 0` and `C(x, f₁, …, fₘ, x₁² - x₁, …, xₙ² - xₙ) = 1`. -/
-@[expose] def IsIPSRefutation {n m : ℕ} {R : Type*} [CommRing R]
+@[expose, nolint defsWithUnderscore]
+def IsIPSRefutation {n m : ℕ} {R : Type*} [CommRing R]
     (f : Fin m → MvPolynomial (Fin n) R) (C : MvPolynomial (Fin (n + m + n)) R) : Prop :=
   aeval (ipsZeroSubst n m R) C = 0 ∧ aeval (ipsSubst f) C = 1
 
 /-- Definition 1 (`IPS_{LIN'}`, `paper.md:101`): an IPS refutation with individual degree at most
 `1` in the axiom variables `y₁, …, yₘ` (and unrestricted degree in `z`). -/
-@[expose] def IsIPSLinPrimeRefutation {n m : ℕ} {R : Type*} [CommRing R]
+@[expose, nolint defsWithUnderscore]
+def IsIPSLinPrimeRefutation {n m : ℕ} {R : Type*} [CommRing R]
     (f : Fin m → MvPolynomial (Fin n) R) (C : MvPolynomial (Fin (n + m + n)) R) : Prop :=
   IsIPSRefutation f C ∧ ∀ j : Fin m, C.degreeOf (yVar n m j) ≤ 1
 
 /-- Definition 1 (`IPS_{LIN}`, `paper.md:58,101,194`): a linear IPS refutation of the form
 `C(x, y, z) = ∑ᵢ Aᵢ(x) yᵢ + ∑ⱼ Bⱼ(x) zⱼ` satisfying `∑ᵢ Aᵢ fᵢ + ∑ⱼ Bⱼ (xⱼ² - xⱼ) = 1`. -/
-@[expose] def IsIPSLinRefutation {n m : ℕ} {R : Type*} [CommRing R]
+@[expose, nolint defsWithUnderscore]
+def IsIPSLinRefutation {n m : ℕ} {R : Type*} [CommRing R]
     (f : Fin m → MvPolynomial (Fin n) R) (C : MvPolynomial (Fin (n + m + n)) R) : Prop :=
   IsIPSRefutation f C ∧
     ∃ (A : Fin m → MvPolynomial (Fin n) R) (B : Fin n → MvPolynomial (Fin n) R),
@@ -338,7 +351,8 @@ theorem ipsReciprocalPoly_eq_aeval {n : ℕ} {R : Type*} [CommSemiring R]
 
 /-- Definition 1 (multilinear `IPS_{LIN'}`, `paper.md:103`): an `IPS_{LIN'}` refutation `C` such
 that `C(x, y, 0)` is multilinear in `x ∪ y`. -/
-@[expose] def IsMultilinearIPSLinPrimeRefutation {n m : ℕ} {R : Type*} [CommRing R]
+@[expose, nolint defsWithUnderscore]
+def IsMultilinearIPSLinPrimeRefutation {n m : ℕ} {R : Type*} [CommRing R]
     (f : Fin m → MvPolynomial (Fin n) R) (C : MvPolynomial (Fin (n + m + n)) R) : Prop :=
   IsIPSLinPrimeRefutation f C ∧ IsMultilinear (aeval (ipsSetZZero n m R) C)
 
@@ -685,6 +699,7 @@ theorem IsMultilinearIPSLinPrimeRefutation.isMultilinear_reciprocal {n : ℕ} {R
 
 /-- Multilinearization operator `ml[p]` (`paper.md:111`): the unique multilinear polynomial agreeing
 with `p` on the Boolean hypercube `{0, 1}^σ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ml {σ R : Type*} [CommRing R] [Fintype σ] [DecidableEq σ]
     (p : MvPolynomial σ R) : MvPolynomial σ R :=
   multilinearExtension fun a : σ → Bool => MvPolynomial.eval (bitPoint a) p
@@ -887,6 +902,7 @@ theorem IsMultilinearIPSLinPrimeRefutation.reciprocal_eq_multilinearExtension {n
 /-! ### Symmetric Multilinear Polynomials and Elementary Symmetric Polynomials -/
 
 /-- The indicator monomial `∏ i ∈ S, X i` as a `Finsupp`. -/
+@[nolint defsWithUnderscore]
 noncomputable def subsetDeg {σ : Type*} (S : Finset σ) : σ →₀ ℕ :=
   ∑ i ∈ S, Finsupp.single i 1
 
@@ -1048,7 +1064,8 @@ theorem multilinear_symmetric_eq_sum_esymm {n : ℕ} {R : Type*} [CommRing R]
 /-! ### Algebraic Computation Models (§1.3) -/
 
 /-- The sparsity of a polynomial is the number of monomials in its support (`paper.md:120`). -/
-@[expose] def sparsity {σ R : Type*} [CommSemiring R] (p : MvPolynomial σ R) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def sparsity {σ R : Type*} [CommSemiring R] (p : MvPolynomial σ R) : ℕ :=
   p.support.card
 
 theorem sparsity_eq_card_support {σ R : Type*} [CommSemiring R] (p : MvPolynomial σ R) :
@@ -1106,14 +1123,16 @@ theorem sparsity_ipsReciprocalPoly_le {n : ℕ} {R : Type*} [CommSemiring R]
 
 /-- A polynomial `f` is computed by a fixed-order read-once oblivious algebraic branching program
 (roABP) of width `w` in variable order `l` (`paper.md:122-125`). -/
-@[expose] def IsFixedOrderROABP {F : Type*} [Field F] {n : ℕ}
+@[expose, nolint defsWithUnderscore]
+def IsFixedOrderROABP {F : Type*} [Field F] {n : ℕ}
     (l : List (Fin n)) (w : ℕ) (f : MvPolynomial (Fin n) F) : Prop :=
   l.Nodup ∧ ∃ (M : Fin n → Matrix (Fin w) (Fin w) F[X]) (s t : Fin w),
     f = roabpProd M l s t
 
 /-- A polynomial `f` is computed by an roABP of width `w` in *some* variable order
 (`paper.md:122-125`, Theorem 5). -/
-@[expose] def IsOrderROABP {F : Type*} [Field F] {n : ℕ}
+@[expose, nolint defsWithUnderscore]
+def IsOrderROABP {F : Type*} [Field F] {n : ℕ}
     (w : ℕ) (f : MvPolynomial (Fin n) F) : Prop :=
   ∃ l : List (Fin n), IsFixedOrderROABP l w f
 

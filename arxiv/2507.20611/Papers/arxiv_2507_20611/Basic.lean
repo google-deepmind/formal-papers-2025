@@ -377,7 +377,7 @@ lemma isFeasibleSchedule_def {α : Type*} [DecidableEq α]
     (P : Finset (Job α)) (kHat : ℕ) (S : List (Job α)) :
     IsFeasibleSchedule P kHat S = (IsSchedule P S ∧ totalColorChange S ≤ kHat) := by rfl
 
-@[simp, grind =] lemma isFeasibleSchedule_iff {α : Type*} [DecidableEq α]
+@[grind =] lemma isFeasibleSchedule_iff {α : Type*} [DecidableEq α]
     {P : Finset (Job α)} {kHat : ℕ} {S : List (Job α)} :
     IsFeasibleSchedule P kHat S ↔ IsSchedule P S ∧ totalColorChange S ≤ kHat := by exact Iff.rfl
 
@@ -394,7 +394,7 @@ lemma isOptimalSchedule_def {α : Type*} [DecidableEq α]
       (IsFeasibleSchedule P kHat S ∧
         ∀ S', IsFeasibleSchedule P kHat S' → totalTempChange S ≤ totalTempChange S') := by rfl
 
-@[simp, grind =] lemma isOptimalSchedule_iff {α : Type*} [DecidableEq α]
+@[grind =] lemma isOptimalSchedule_iff {α : Type*} [DecidableEq α]
     {P : Finset (Job α)} {kHat : ℕ} {S : List (Job α)} :
     IsOptimalSchedule P kHat S ↔
       IsFeasibleSchedule P kHat S ∧
@@ -414,7 +414,7 @@ lemma isImprovement_def {α : Type*} [DecidableEq α]
       (IsSchedule P S' ∧ totalTempChange S' ≤ totalTempChange S ∧
         totalColorChange S' ≤ totalColorChange S) := by rfl
 
-@[simp, grind =] lemma isImprovement_iff {α : Type*} [DecidableEq α]
+@[grind =] lemma isImprovement_iff {α : Type*} [DecidableEq α]
     {P : Finset (Job α)} {S S' : List (Job α)} :
     IsImprovement P S S' ↔
       IsSchedule P S' ∧ totalTempChange S' ≤ totalTempChange S ∧
@@ -453,6 +453,39 @@ theorem exists_isOptimalSchedule_of_feasible {α : Type*} [DecidableEq α]
     Finset.exists_min_image feasSet (fun S ↦ totalTempChange S) hne
   exact ⟨S_best, (hmem_iff S_best).mp hbest_mem,
     fun S' hS' ↦ hbest_min S' ((hmem_iff S').mpr hS')⟩
+
+/-- Any job sequence `S` incurs at most `S.length - 1` color changes. -/
+theorem totalColorChange_le_length_sub_one {α : Type*} [DecidableEq α] :
+    ∀ S : List (Job α), totalColorChange S ≤ S.length - 1
+  | [] => le_rfl
+  | [_] => le_rfl
+  | p :: q :: rest => by
+    have ih := totalColorChange_le_length_sub_one (q :: rest)
+    simp only [totalColorChange_cons_cons, List.length_cons] at ih ⊢
+    split_ifs <;> omega
+
+/-- Clamping the color-change budget `kHat` to `min kHat P.card` preserves feasibility identically,
+since any schedule of `P` has at most `P.card - 1 ≤ P.card` color changes. -/
+theorem isFeasibleSchedule_min_card_iff {α : Type*} [DecidableEq α]
+    (P : Finset (Job α)) (kHat : ℕ) (S : List (Job α)) :
+    IsFeasibleSchedule P (min kHat P.card) S ↔ IsFeasibleSchedule P kHat S := by
+  constructor
+  · rintro ⟨hS, hcol⟩
+    exact ⟨hS, hcol.trans (Nat.min_le_left _ _)⟩
+  · rintro ⟨hS, hcol⟩
+    refine ⟨hS, le_min hcol ?_⟩
+    have hlen : S.length = P.card := by
+      have h1 : S.length = P.toList.length := (isSchedule_def P S ▸ hS).length_eq
+      simpa [Finset.length_toList] using h1
+    exact (totalColorChange_le_length_sub_one S).trans (by omega)
+
+/-- Clamping the color-change budget `kHat` to `min kHat P.card` preserves optimality
+identically. -/
+theorem isOptimalSchedule_min_card_iff {α : Type*} [DecidableEq α]
+    (P : Finset (Job α)) (kHat : ℕ) (S : List (Job α)) :
+    IsOptimalSchedule P (min kHat P.card) S ↔ IsOptimalSchedule P kHat S := by
+  simp only [isOptimalSchedule_iff, isFeasibleSchedule_min_card_iff]
+
 
 /-! ### Four-Point Auxiliary Inequality (Appendix Lemma 1) -/
 
@@ -509,5 +542,20 @@ theorem helper_four_point_ineq {a b c d : ℝ} (hbc : b < c) (had : a < d) :
       · rw [abs_of_nonneg (by linarith), abs_of_nonpos (by linarith),
           abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
         linarith
+
+attribute [nolint defsWithUnderscore]
+  Job
+  Job.temp
+  Job.color
+  IsPositiveTemp
+  totalColorChange
+  boolColorNat
+  totalTempChange
+  tempJunctionCost
+  colorJunctionCost
+  IsSchedule
+  IsFeasibleSchedule
+  IsOptimalSchedule
+  IsImprovement
 
 end Papers.arxiv_2507_20611

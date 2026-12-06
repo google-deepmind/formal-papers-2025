@@ -26,7 +26,7 @@ import TauCeti.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Sqrt
 This module formalizes explicit counterexamples to claims in `arXiv:2509.00956v1` and documents
 their repaired versions established in `GelbrichAmbiguity.lean` and `GelbrichGeometry.lean`:
 
-1. **Minimum ambiguity radius (`\eqref{eq:smallest_radius}`)**: The source preprint states that
+1. **Minimum ambiguity radius (Eq. (3))**: The source preprint states that
    the smallest radius for which the zero-mean Sinkhorn ambiguity set is nonempty is
    `claimedMinRadius S S₁ ε` (corresponding to evaluating at `S₁ + (ε / 2) • 1`).
    * At `d = 1`, `S = 1`, `S₁ = 1`, `ε = 2`, we have `claimedMinRadius S S₁ ε = 1`, whereas the
@@ -37,11 +37,11 @@ their repaired versions established in `GelbrichAmbiguity.lean` and `GelbrichGeo
      `trueMinRadius S S₁ ε = 2 + Real.log 2 < 3 < 4 = claimedMinRadius S S₁ ε`, so
      `sinkhornAmbiguitySet S S₁ ε 3` is nonempty even though `3 < claimedMinRadius S S₁ ε`
      (`claimedMinRadius_not_tight_above`).
-   * The exact nonemptiness threshold for `0 < ε` and `0 ≤ ρ` is `trueMinRadius S S₁ ε`, proved in
+   * The exact nonemptiness threshold for `0 ≤ ε` and `0 ≤ ρ` is `trueMinRadius S S₁ ε`, proved in
      `Papers.«arxiv-2509.00956».sinkhornAmbiguitySet_nonempty_iff` and
      `Papers.«arxiv-2509.00956».gelbrichMatrixSet_nonempty_iff`.
 
-2. **Compactness of the Gelbrich covariance set at `ε = 0` (`\label{lemma:compactness}`)**: The
+2. **Compactness of the Gelbrich covariance set at `ε = 0` (Lemma 1)**: The
    source preprint states that `gelbrichMatrixSet S S₁ ε ρ` is compact for all `ε ≥ 0`. While
    convexity holds for all `ε ≥ 0` (`Papers.«arxiv-2509.00956».convex_gelbrichMatrixSet`),
    compactness fails at `ε = 0`: at `d = 1`, `S = 1`, `S₁ = 1`, `ε = 0`, `ρ = 1`, every scalar
@@ -50,7 +50,7 @@ their repaired versions established in `GelbrichAmbiguity.lean` and `GelbrichGeo
    strictly positive regularization `0 < ε`, compactness holds by
    `Papers.«arxiv-2509.00956».isCompact_gelbrichMatrixSet`.
 
-3. **Conic reformulation of Gelbrich constraints (`\label{prop:SDP_reformulation}`)**: The
+3. **Conic reformulation of Gelbrich constraints (Proposition 5)**: The
    appendix reformulation of the Gelbrich divergence constraints omits a positive-definiteness
    requirement and uses the wrong state dimension in the measurement-noise block:
    * **Missing `E - (ε / 4) I ≻ 0` constraint**: Proposition 5 imposes only `E ⪰ 0` and the
@@ -84,16 +84,16 @@ their repaired versions established in `GelbrichAmbiguity.lean` and `GelbrichGeo
 
 ## Source correspondence
 
-* `\eqref{eq:smallest_radius}`: `claimedMinRadius`, `claimedMinRadius_def`,
+* Eq. (3): `claimedMinRadius`, `claimedMinRadius_def`,
   `claimedMinRadius_counterexample`, `claimedMinRadius_not_tight_above` (repaired in
   `GelbrichAmbiguity.lean` via `trueMinRadius` and `sinkhornAmbiguitySet_nonempty_iff`).
-* `\label{lemma:compactness}`: `gelbrichMatrixSet_not_compact_at_zero` (repaired in
+* Lemma 1: `gelbrichMatrixSet_not_compact_at_zero` (repaired in
   `GelbrichGeometry.lean` for `0 < ε` via `isCompact_gelbrichMatrixSet`).
-* `\label{prop:SDP_reformulation}`: `prop5_missing_posdef_counterexample`,
+* Proposition 5: `prop5_missing_posdef_counterexample`,
   `prop5_dim_mismatch_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00956
 
@@ -116,8 +116,8 @@ def claimedMinRadius (S S₁ : Matrix (Fin d) (Fin d) ℝ) (ε : ℝ) : ℝ :=
 theorem claimedMinRadius_def (S S₁ : Matrix (Fin d) (Fin d) ℝ) (ε : ℝ) :
     claimedMinRadius S S₁ ε =
       (ε / 2) * ((S⁻¹ * (S₁ + (ε / 2) • (1 : Matrix (Fin d) (Fin d) ℝ))).trace - d +
-        Real.log S.det - d * Real.log (ε / 2)) :=
-  rfl
+        Real.log S.det - d * Real.log (ε / 2)) := by
+  rw [claimedMinRadius]
 
 private lemma inv_smul_one_fin_one (a : ℝ) (ha : a ≠ 0) :
     (a • (1 : Matrix (Fin 1) (Fin 1) ℝ))⁻¹ = a⁻¹ • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
@@ -201,14 +201,14 @@ theorem claimedMinRadius_counterexample :
     rw [Set.eq_empty_iff_forall_notMem]
     intro Q hQ
     have hne : (sinkhornAmbiguitySet S S₁ ε ρ).Nonempty := ⟨Q, hQ⟩
-    have hle := (sinkhornAmbiguitySet_nonempty_iff hS hS₁ hε hρ).mp hne
+    have hle := (sinkhornAmbiguitySet_nonempty_iff hS hS₁ hε.le hρ).mp hne
     have hρ1 : ρ = claimedMinRadius S S₁ ε := rfl
     linarith
   have hgelb_empty : gelbrichMatrixSet S S₁ ε ρ = ∅ := by
     rw [Set.eq_empty_iff_forall_notMem]
     intro M hM
     have hne : (gelbrichMatrixSet S S₁ ε ρ).Nonempty := ⟨M, hM⟩
-    have hle := (gelbrichMatrixSet_nonempty_iff hS hS₁ hε ρ).mp hne
+    have hle := (gelbrichMatrixSet_nonempty_iff hS hS₁ hε.le ρ).mp hne
     have hρ1 : ρ = claimedMinRadius S S₁ ε := rfl
     linarith
   exact ⟨hS, hS₁, hε, hρ, hlt, hsink_empty, hgelb_empty⟩
@@ -279,7 +279,7 @@ theorem claimedMinRadius_not_tight_above :
     dsimp only [ρ]
     norm_num
   have hne : (sinkhornAmbiguitySet S S₁ ε ρ).Nonempty :=
-    (sinkhornAmbiguitySet_nonempty_iff hS hS₁ hε hρ).mpr htrue_le
+    (sinkhornAmbiguitySet_nonempty_iff hS hS₁ hε.le hρ).mpr htrue_le
   exact ⟨hS, hS₁, hε, hρ, htrue_le, hlt_claim, hne⟩
 
 end MinimumRadiusCounterexamples
@@ -419,7 +419,7 @@ private lemma gelbrichD_one_smul_sixteenth_four :
   rw [h1, hsum, ← hDD]
   exact CFC.sqrt_mul_self D hDpsd.nonneg
 
-/-- Explicit `n = 2` counterexample showing that Proposition 5 (`\label{prop:SDP_reformulation}`)
+/-- Explicit `n = 2` counterexample showing that Proposition 5
 requires the omitted strict positive-definiteness constraint `E - (ε / 4) • 1 ≻ 0`: at `S = 1`,
 `S₁ = 1`, `ε = 4`, `ρ = 7 / 2`, `M = (1 / 16) • 1`, and `E = 0`, all stated standing assumptions,
 positivity, Schur LMI, and scalar log-determinant inequalities hold while
@@ -451,7 +451,7 @@ theorem prop5_missing_posdef_counterexample :
   have hρ : 0 ≤ ρ := by norm_num
   have htrue_le : trueMinRadius S S₁ ε ≤ ρ := trueMinRadius_one_one_four_le_seven_halves
   have hne : (gelbrichMatrixSet S S₁ ε ρ).Nonempty :=
-    (gelbrichMatrixSet_nonempty_iff hS hS₁ hε ρ).mpr htrue_le
+    (gelbrichMatrixSet_nonempty_iff hS hS₁ hε.le ρ).mpr htrue_le
   have hM : M.PosDef := Matrix.PosDef.one.smul (by norm_num)
   have hE : E.PosSemidef := Matrix.PosSemidef.zero
   have hblock :
@@ -619,7 +619,7 @@ private lemma loewner_le_of_sq_le {d : ℕ} {E D : Matrix (Fin d) (Fin d) ℝ}
   nlinarith
 
 /-- Explicit `d = 1`, `p = 2` counterexample showing that the measurement-noise constraint in
-Proposition 5 (`\label{prop:SDP_reformulation}`) becomes infeasible when the state dimension `d`
+Proposition 5 becomes infeasible when the state dimension `d`
 appears instead of `p`: at `ε = 4`, `Sv = 1`, `Vhat = 1`, `ρ = 7 / 2`, the Gelbrich covariance
 set `gelbrichMatrixSet Sv Vhat ε ρ` is nonempty, yet no positive-definite `V` and
 positive-semidefinite `E` with `E - (ε / 4) • 1 ≻ 0` and the Schur LMI satisfies the
@@ -648,7 +648,7 @@ theorem prop5_dim_mismatch_counterexample :
   have hρ : 0 ≤ ρ := by norm_num
   have htrue_le : trueMinRadius Sv Vhat ε ≤ ρ := trueMinRadius_one_one_four_le_seven_halves
   have hne : (gelbrichMatrixSet Sv Vhat ε ρ).Nonempty :=
-    (gelbrichMatrixSet_nonempty_iff hSv hVhat hε ρ).mpr htrue_le
+    (gelbrichMatrixSet_nonempty_iff hSv hVhat hε.le ρ).mpr htrue_le
   refine ⟨hSv, hVhat, hε, hρ, htrue_le, hne, fun V hV E hE hEsub hblock hineq ↦ ?_⟩
   let A : Matrix (Fin 2) (Fin 2) ℝ :=
     CFC.sqrt Vhat * V * CFC.sqrt Vhat + (ε ^ 2 / 16) • (1 : Matrix (Fin 2) (Fin 2) ℝ)
@@ -751,4 +751,6 @@ theorem prop5_dim_mismatch_counterexample :
 end PropositionFiveCounterexamples
 
 end
+attribute [nolint defsWithUnderscore] claimedMinRadius
+
 end Papers.arxiv_2509_00956

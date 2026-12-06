@@ -18,10 +18,10 @@ import Mathlib.MeasureTheory.Group.Measure
 /-!
 # Closed-Form Hellinger Objective Evaluation and Piecewise-Linearity
 
-This module formalizes the pointwise Hellinger integral analysis from Section 3.2 (eq.
-`\eqref{eq:obj-func}`), Section 4 (`main.tex:868`), and Appendix C (`\label{proof:thm-rdp-obj}`,
+This module formalizes the pointwise Hellinger integral analysis from Section 3.2 (Eq. (24)
+`eq:obj-func`), Section 4 (`main.tex:868`), and Appendix C (`proof:thm-rdp-obj`,
 `main.tex:1044-1134`) of Gilani et al. (`arXiv:2504.14730v1`), together with the validity range
-$t \le 2N + 1$ of `\eqref{eq:obj-func}` and a sharpness counterexample for $t > 2N + 1$.
+$t \le 2N + 1$ of Eq. (24) and a sharpness counterexample for $t > 2N + 1$.
 
 ## Main declarations
 
@@ -46,12 +46,12 @@ $t \le 2N + 1$ of `\eqref{eq:obj-func}` and a sharpness counterexample for $t > 
 
 - Boundary zero singularity (`main.tex:868`): `gPointwise_*_eq_top_of_exists_zero`,
   `gMax_*_eq_top_of_exists_zero`, `rdpMax_*_eq_top_of_exists_zero`.
-- Appendix C piecewise-linear derivation (`\label{proof:thm-rdp-obj}`, `main.tex:1044-1090`):
+- Appendix C piecewise-linear derivation (`proof:thm-rdp-obj`, `main.tex:1044-1090`):
   `gPointwise_discreteNoiseMeasure_eq_tsum`, `gPointwise_continuousNoiseMeasure_affine_interp`,
   `gPointwise_continuousNoiseMeasure_eq_discrete`,
   `gPointwise_continuousNoiseMeasure_le_max_endpoints`.
 - Appendix C geometric-tail summation & Section 3.2 objective (`main.tex:525-530, 1091-1134`,
-  `\eqref{eq:obj-func}`): `tsum_pcWeight_rpow_eq_gObjUnrestricted`,
+  Eq. (24) `eq:obj-func`): `tsum_pcWeight_rpow_eq_gObjUnrestricted`,
   `gObjUnrestricted_eq_gObjFormula`, `gObjUnrestricted_eq_gObjFormulaFin`.
 
 ## Formalization notes

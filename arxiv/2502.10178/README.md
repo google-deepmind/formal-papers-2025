@@ -26,7 +26,7 @@ All formalized definitions, theorems, disproofs, and repairs live inside `namesp
 ## Formalization Notes
 
 1. **Almost-sure quantifier in `thm:lower-bound` (`theory.tex:91-94`, `appendix.tex:422-434, 496`, `arXiv:2502.10178v2`)**:
-   - *Source statement*: `theory.tex:91-94` (`\label{thm:lower-bound}`, for time-varying maps `(h_t, g_t)`) assumes that for any sufficiently large `t`, almost surely over `P ~ Dir(1)` and `x_1^t ~ P`, `‖ℙ_θ(· | x_1^t) - ℙ_1^(k)(· | x_1^t)‖_∞ ≤ ε`. Similarly, `appendix.tex:422-425` requires pointwise closeness almost surely (and `appendix.tex:496` extends this to finite alphabets `S ≥ 2` and `Dir(β)` priors for `β > 0`).
+   - *Source statement*: `theory.tex:91-94` (Theorem 2, for time-varying maps `(h_t, g_t)`) assumes that for any sufficiently large `t`, almost surely over `P ~ Dir(1)` and `x_1^t ~ P`, `‖ℙ_θ(· | x_1^t) - ℙ_1^(k)(· | x_1^t)‖_∞ ≤ ε`. Similarly, `appendix.tex:422-425` requires pointwise closeness almost surely (and `appendix.tex:496` extends this to finite alphabets `S ≥ 2` and `Dir(β)` priors for `β > 0`).
    - *Mathematical divergence*: By the pigeonhole principle on any finite state space `State`, at sufficiently large horizon `t₁` two distinct all-zero prefix lengths collide in hidden state (`H_{t₁}(y₀) = H_{t₁}(y₁)`). Appending a shared deterministic suffix produces two length-`t` sequences `x₀, x₁` with identical recurrent hidden state (hence identical prediction `g_t(H_t)`) whose add-`β` Laplacian probabilities differ by more than `2ε` for any `ε ∈ (0, 1/2)`. Because every interior Markov kernel `P` (`P(u, j) > 0` for all contexts `u` and symbols `j`) assigns positive probability to both `x₀` and `x₁`, no finite-state recurrent model—even time-varying—can satisfy the almost-sure pointwise error bound for even a single interior `P`.
    - *Formal disproofs*:
      - `Papers.arxiv_2502_10178.finiteStateRecurrent_not_all_close_of_Ioo` (`LowerBoundLemma.lean`): exhibits `t ≥ max T₀ k` at which every interior kernel `P` assigns strictly positive `markovSeqPMF` probability to error `> ε`.
@@ -57,13 +57,12 @@ All formalized definitions, theorems, disproofs, and repairs live inside `namesp
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers/arxiv_2502_10178.lean` | Root module re-exporting all submodules |
 | `Papers/arxiv_2502_10178/MarkovDefs.lean` | Order-`k` binary Markov chain law, Dirichlet prior, counts, Laplacian estimator |
 | `Papers/arxiv_2502_10178/Defs.lean` | Full `Mamba` & `MambaZero` binary models, `confusableSeq0`/`1` |
 | `Papers/arxiv_2502_10178/VocabMambaDefs.lean` | General `Fin S` counts, `vocabLaplacianProb`, `MambaVocab`/`MambaZeroVocab`, `Bool ↔ Fin 2` bridge |
 | `Papers/arxiv_2502_10178/LaplacianBridge.lean` | Infinite-path bridge (`orderKChainLaw_map_extractPrefix`) & sequence marginals |
 | `Papers/arxiv_2502_10178/LaplacianOptimality.lean` | Beta-Dirichlet posterior, KL excess loss, binary cross-entropy optimality (`app:laplace`) |
-| `Papers/arxiv_2502_10178/VocabLaplacianOptimality.lean` | General `Fin S` Dirichlet posterior & Bayesian cross-entropy optimality (`eq:loss`, `app:laplace`) |
+| `Papers/arxiv_2502_10178/VocabLaplacianOptimality.lean` | General `Fin S` (`k = 1`, uniform `ν`) Dirichlet posterior & cross-entropy optimality (`eq:loss`, `app:laplace`) |
 | `Papers/arxiv_2502_10178/MambaWarmup.lean` | `sec:warmup` `w = 1` impossibility, `aParam = 0` sharpness, balance lemma |
 | `Papers/arxiv_2502_10178/MambaOrderOne.lean` | Explicit `d = N = 2` binary construction & proof of `thm:binary` (`w_C = 1`) |
 | `Papers/arxiv_2502_10178/MambaOrderOneGeneral.lean` | General `Fin S` exact representation `thm:order1` (`d = 2S, N = S, KL = 0`) & binary `S = 2` specialization |
@@ -80,6 +79,7 @@ All formalized definitions, theorems, disproofs, and repairs live inside `namesp
 | `Papers/arxiv_2502_10178/VocabLowerBound.lean` | `Fin S` (`S ≥ 2`) & `Dir(β)` (`β > 0`) `thm:lower-bound` (`Ω(S^k)`) & `a.s.` / time-invariant disproofs (`appendix.tex:496`) |
 | `Papers/arxiv_2502_10178/VocabWitnessMachine.lean` | Finite-state `Fin S` time-varying epoch estimator `(vocabWitnessH, vocabWitnessG, vocabWitnessS₀)` & trace |
 | `Papers/arxiv_2502_10178/VocabLowerBoundWitness.lean` | Joint non-vacuity witnesses (`exists_high_prob_vocabFiniteStateRecurrent_witness`) for `S ≥ 2, β > 0` |
+| `Papers/arxiv_2502_10178/VocabOrderKOptimality.lean` | Arbitrary-order (`k : ℕ`), arbitrary-`ν`, general `Fin S` (`0 < S`) Bayesian optimality (`Theorem 3`, `appendix.tex:6, 16-59`) & witness |
 
 ## Main Formalized Results
 
@@ -87,9 +87,9 @@ All formalized definitions, theorems, disproofs, and repairs live inside `namesp
 | :--- | :--- | :--- |
 | `background.tex:10-30, 119` | `orderKChainLaw`, `dirichletKernelPrior`, `laplacianProb`, `vocabLaplacianProb`, `markovSeqPMF_snoc_eq` | Canonical `TauCeti` carriers & Markov transition step |
 | `background.tex:55-103`, `theory.tex:13-33` | `mambaLMProb`, `mambaZeroProb`, `mambaVocabLMProb`, `mambaZeroVocabProb`, `mambaLMProb_eq_of_prefix_eq` | Binary & general `Fin S` Mamba / `MambaZero` + causality |
-| `background.tex:109`, `appendix.tex:16-57` | `posteriorNextOneProb_eq_laplacianProb`, `add_beta_minimizes_cross_entropy`, `vocabPosteriorNextPMF_eq_vocabLaplacianProb`, `vocabAddBeta_minimizes_cross_entropy` | Arbitrary kernel-independent `ν` (binary) & general `Fin S` |
+| `background.tex:109`, `appendix.tex:6, 16-59` (`Theorem 3`) | `posteriorNextOneProb_eq_laplacianProb`, `add_beta_minimizes_cross_entropy`, `vocabPosteriorNextPMF_eq_vocabLaplacianProb`, `vocabAddBeta_minimizes_cross_entropy`, `vocabOrderKPosteriorNextPMF_eq_vocabLaplacianProb`, `vocabOrderKAddBeta_minimizes_cross_entropy`, `vocabOrderKAddBeta_minimizes_cross_entropy_uniform`, `vocabOrderKAddBeta_minimizes_cross_entropy_order_one`, `exists_nonvacuous_vocabOrderKLaplacian_optimality` | Arbitrary `k : ℕ` and arbitrary kernel-independent `ν` for binary & general `Fin S` (`0 < S`), plus uniform & `k = 1` specializations and `S = 3, k = 2` non-vacuity witness |
 | `theory.tex:40-46`, `appendix.tex:124-154` (`thm:order1`) | `mambaZeroVocab_represents_order1_laplacian`, `mambaZero_represents_order1_laplacian_exact` | Exact zero KL divergence (`d = 2S, N = S, e = 1, w = 2`) |
-| `theory.tex:47` (Remark) | `excess_cross_entropy_eq_expected_kl`, `vocabExcessCrossEntropy_eq_expected_kl`, `mambaZeroVocab_order1_exact_cross_entropy`, `mambaZero_order1_exact_cross_entropy`, `mambaZero_order1_excess_cross_entropy_le` | Exact optimal loss (`d = 2S`) & `ε`-close loss (`d = 2`) |
+| `theory.tex:47` (Remark) | `excess_cross_entropy_eq_expected_kl`, `vocabExcessCrossEntropy_eq_expected_kl`, `vocabOrderKExcessCrossEntropy_eq_expected_kl`, `mambaZeroVocab_order1_exact_cross_entropy`, `mambaZero_order1_exact_cross_entropy`, `mambaZero_order1_excess_cross_entropy_le` | Exact optimal loss (`d = 2S`) & `ε`-close loss (`d = 2`) |
 | `theory.tex:57`, `appendix.tex:81-116` | `mambaZero_w1_confusable_prob_ne_laplacian`, `mamba_w1_confusable_prob_ne_laplacian` | `w = 1` impossibility on `(0,1,0,1,0,1)` vs `(0,0,0,1,1,1)` |
 | `theory.tex:78` | `transitionCount_one_balance` | Order-`1` binary balance `n₁₀ - n₀₁ ∈ {-1, 0, 1}` |
 | `appendix.tex:158-405` (`thm:binary`) | `mambaZero_represents_order1_laplacian` | Proved for all `β > 0`, `ε > 0` (`d = N = 2, w_C = 1`) |

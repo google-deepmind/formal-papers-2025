@@ -27,7 +27,7 @@ import Papers.arxiv_2504_14390.RutenburgGadget
 /-!
 # `Σ₂ᵖ`-Completeness of `CliqueNodeDeletion` (Theorem 3 and Appendix A)
 
-Formalizes **Theorem 3** (`\label{thm:rutenburg}`, `defensive_domination.tex:267`, Rutenburg 1986)
+Formalizes **Theorem 3** (`defensive_domination.tex:267`, Rutenburg 1986)
 and the complete reduction from `Existential-2-Level-3-CNF` presented in Appendix A
 (`defensive_domination.tex:580–695`) of *A Note on the Complexity of Defensive Domination*
 (`arXiv:2504.14390`), proved under standard Lean axioms on canonical `Cslib.Complexity` carriers.
@@ -47,8 +47,8 @@ and the complete reduction from `Existential-2-Level-3-CNF` presented in Appendi
 * `computableInPolyTime_rutenburgReduction`: polynomial-time computability of
   `rutenburgReduction`.
 * `cliqueNodeDeletion_sigmaPHard`: `CliqueNodeDeletion` is `Σ₂ᵖ`-hard.
-* `cliqueNodeDeletion_sigmaPComplete`: **Theorem 3** (`\label{thm:rutenburg}`,
-  `defensive_domination.tex:267`) — `CliqueNodeDeletion` is `Σ₂ᵖ`-complete.
+* `cliqueNodeDeletion_sigmaPComplete`: **Theorem 3** (`defensive_domination.tex:267`) —
+  `CliqueNodeDeletion` is `Σ₂ᵖ`-complete.
 * `cliqueNodeDeletion_completeFour_witness`: non-degenerate positive and negative witnesses on
   `K₄`.
 -/
@@ -350,6 +350,7 @@ private def isValidStrictInput (x : Sigma2ThreeCNF) : Bool :=
 /-- **Rutenburg's reduction** (`defensive_domination.tex:598–634`) mapping a strict
 `Existential-2-Level-3-CNF` instance `x` to a `CliqueNodeDeletion` instance `(G, s, t)` with
 `s = a * c + 3 * c` and `t = max b 1 + c`. -/
+@[nolint defsWithUnderscore]
 def rutenburgReduction (x : Sigma2ThreeCNF) : CliqueNodeDeletionInstance :=
   if !isValidStrictInput x then cndNo
   else
@@ -1340,7 +1341,7 @@ theorem cliqueNodeDeletion_sigmaPHard :
   strictSigma2ThreeCNF_sigmaPHard.trans
     polyTimeReducible_strictSigma2ThreeCNF_cliqueNodeDeletion
 
-/-- **Theorem 3** (`\label{thm:rutenburg}`, `defensive_domination.tex:267`; Rutenburg 1986):
+/-- **Theorem 3** (`defensive_domination.tex:267`; Rutenburg 1986):
 `CliqueNodeDeletion` is `Σ₂ᵖ`-complete. -/
 theorem cliqueNodeDeletion_sigmaPComplete :
     SigmaPComplete 2 encCliqueNodeDeletion cliqueNodeDeletion :=

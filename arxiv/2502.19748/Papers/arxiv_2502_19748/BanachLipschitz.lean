@@ -28,17 +28,16 @@ This module formalizes Appendices A.1–A.3 and the linear growth bound at the s
 from Luis Suarez, Maria K. Cameron, William F. Fagan, and Doron Levy, *A predator-prey model with
 age-structured role reversal* (`arXiv:2502.19748v2`), using standard Lean axioms:
 
-* **Appendix A.1 (`\eqref{eq:taumax}`, compact age support)**: Maximal predator age `maxAge`,
+* **Appendix A.1 (Eq. (A-1), compact age support)**: Maximal predator age `maxAge`,
   exponential integrating-factor representations `initialCohort_eq_exp` and `renewalCohort_eq_exp`
   along characteristics, and compact age support `predator_eq_zero_of_gt_maxAge`,
   `predator_eq_zero_of_ge_maxAge`, and `lemma_compact_support`.
-* **Appendix A.2 (`\eqref{eq:Xdef}`, `\eqref{eq:normX}`)**: Canonical `L¹`-product Banach space
+* **Appendix A.2 (Eqs. (A-2)–(A-3))**: Canonical `L¹`-product Banach space
   `PreyPredatorSpace τ_max = WithLp 1 (ℝ × Lp ℝ 1 (volume.restrict (Icc 0 τ_max)))`, norm
   identities `norm_ageLpSpace_eq`, `norm_preyPredatorSpace_eq`, and
   `norm_preyPredatorSpace_eq_abs_add_integral`, and completeness `lemma_banach_preyPredatorSpace`.
-* **Appendices A.3–A.4 (`\label{lemma:Lip}`, `\eqref{eq:lip-for-f1}`, `\eqref{eq:lip-for-f2}`,
-  `\eqref{eq:Flip}`, `\eqref{eq:Fbound}`)**: Evolution operator `rhsOp = (rhsF1, rhsF2)` on
-  `PreyPredatorSpace τ_max`, explicit Lipschitz constant `rhsLipschitzConst`, component bounds
+* **Appendices A.3–A.4 (Lemma A.3, Eqs. (A-5)–(A-8))**: Evolution operator `rhsOp = (rhsF1, rhsF2)`
+  on `PreyPredatorSpace τ_max`, explicit Lipschitz constant `rhsLipschitzConst`, component bounds
   `abs_rhsF1_sub_le` and `norm_rhsF2_sub_le`, local Lipschitz continuity `lemma_lip` and
   `lipschitzOnWith_rhsOp`, and linear growth bounds `norm_rhsOp_le` and `norm_rhsOp_le_mul_radius`.
 -/
@@ -50,9 +49,10 @@ namespace Papers.arxiv_2502_19748
 open Filter MeasureTheory Set
 open scoped ENNReal NNReal Topology
 
-/-! ## Appendix A.1: Characteristic Survival & Compact Predator Age Support (`\eqref{eq:taumax}`) -/
+/-! ## Appendix A.1: Characteristic Survival & Compact Predator Age Support (Eq. (A-1)) -/
 
 /-- Maximal possible predator age `τ_0max + t` at time `t`. -/
+@[nolint defsWithUnderscore]
 def maxAge (τ_0max t : ℝ) : ℝ := τ_0max + t
 /-- Function-level unfolding of `maxAge`. -/
 theorem maxAge_def : maxAge = fun (τ_0max t : ℝ) ↦ τ_0max + t := by rfl
@@ -196,16 +196,18 @@ theorem lemma_compact_support
 
 end CharacteristicSurvival
 
-/-! ## Appendix A.2: Product Banach Space `PreyPredatorSpace`
-(`\eqref{eq:Xdef}`, `\eqref{eq:normX}`) -/
+/-! ## Appendix A.2: Product Banach Space `PreyPredatorSpace` (Eqs. (A-2)–(A-3)) -/
 
 /-- Restricted Lebesgue measure on the compact age interval `[0, τ_max]`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev AgeMeasure (τ_max : ℝ) : Measure ℝ := volume.restrict (Icc 0 τ_max)
 
 /-- Banach space `L¹([0, τ_max])` of integrable predator age densities. -/
+@[nolint defsWithUnderscore]
 abbrev AgeLpSpace (τ_max : ℝ) : Type := Lp ℝ 1 (AgeMeasure τ_max)
 
 /-- Product Banach space `ℝ ×_{ℓ¹} L¹([0, τ_max])` for `(x, u)` pairs. -/
+@[nolint defsWithUnderscore]
 abbrev PreyPredatorSpace (τ_max : ℝ) : Type := WithLp 1 (ℝ × AgeLpSpace τ_max)
 
 /-- Every element of `AgeLpSpace τ_max` is Bochner integrable on `[0, τ_max]`. -/
@@ -257,9 +259,10 @@ theorem lemma_banach_preyPredatorSpace (τ_max : ℝ) :
   ⟨inferInstance, norm_preyPredatorSpace_eq_abs_add_integral τ_max⟩
 
 /-! ## Appendices A.3–A.4: Evolution Operator `rhsOp`, Local Lipschitz Bound & Linear Growth
-(`\label{lemma:Lip}`, `\eqref{eq:Flip}`, `\eqref{eq:Fbound}`) -/
+(Lemma A.3, Eqs. (A-5)–(A-8)) -/
 
 /-- Prey evolution component `f₁(x, u)` on `PreyPredatorSpace τ_max`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rhsF1 (r a s b τ_star τ_max : ℝ) (z : PreyPredatorSpace τ_max) : ℝ :=
   z.fst * (r - a * z.fst +
     s * (∫ τ in Ico 0 τ_star ∩ Icc 0 τ_max, z.snd τ) -
@@ -311,6 +314,7 @@ theorem rhsF1_eq_preyRhs {r a s b τ_star τ_max : ℝ} {z : PreyPredatorSpace �
   rhsF1_eq_preyRhs_of_ae_eq hτ_star hu_supp (hz ▸ hu.coeFn_toLp)
 
 /-- Predator mortality multiplication operator `f₂(x, u) = -μ(x, ·) u` on `AgeLpSpace τ_max`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rhsF2 (g μ_M ρ ν τ_star τ_max : ℝ) (μ_B : ℝ → ℝ)
     (z : PreyPredatorSpace τ_max) : AgeLpSpace τ_max :=
   @dite _ (MemLp (fun τ ↦ -deathRate g μ_M ρ ν τ_star μ_B z.fst τ * z.snd τ) 1 (AgeMeasure τ_max))
@@ -377,6 +381,7 @@ theorem rhsF2_coe_ae {g μ_M ρ ν τ_star τ_max : ℝ} {μ_B : ℝ → ℝ}
   · rfl
 
 /-- Combined right-hand side operator `F(x, u) = (f₁(x, u), f₂(x, u))` on `PreyPredatorSpace`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rhsOp (r a s b g μ_M ρ ν τ_star τ_max : ℝ) (μ_B : ℝ → ℝ)
     (z : PreyPredatorSpace τ_max) : PreyPredatorSpace τ_max :=
   WithLp.toLp 1 (rhsF1 r a s b τ_star τ_max z, rhsF2 g μ_M ρ ν τ_star τ_max μ_B z)
@@ -403,6 +408,7 @@ theorem rhsOp_apply (r a s b g μ_M ρ ν τ_star τ_max : ℝ) (μ_B : ℝ → 
   rw [rhsOp_apply, rhsF1_zero, rhsF2_zero]; rfl
 
 /-- Explicit local Lipschitz constant `L_{F, R}` for `rhsOp` on the ball of radius `R`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rhsLipschitzConst (r a s b g μ_M ρ M_B R : ℝ) : ℝ :=
   |r| + M_B + R * (2 * |a| + max |s| |b| + |g| + |μ_M| * |ρ| * Real.exp (|ρ| * R)) +
     |μ_M| * Real.exp (|ρ| * R)

@@ -39,14 +39,20 @@ Models" (`arXiv:2509.25584v1`).
 
 ## Source correspondence
 
-- `\label{thm:skipping}` in `arXiv:2509.25584v1`: `lateEntry_error_le_sum`,
+- Theorem 6 (`example_paper.tex:856–870`) in `arXiv:2509.25584v1`: `lateEntry_error_le_sum`,
   `lateEntry_error_le_of_one`, `lateEntry_error_le_of_ne_one`
-- `\label{lem:vision_skipping}` in `arXiv:2509.25584v1`: `earlyExit_error_le_sum`,
+- Lemma 5 (`example_paper.tex:899–904`) in `arXiv:2509.25584v1`: `earlyExit_error_le_sum`,
   `earlyExit_error_le_of_one`, `earlyExit_error_le_of_ne_one`
 
 ## Formalization notes
 
-None.
+- Theorem 6 (`example_paper.tex:856–870`) and Lemma 5 (`example_paper.tex:899–904`) state
+  closed-form quotients `(lam ^ L - 1) / (lam - 1)` and `(lam ^ (n - L - 1) - 1) / (lam - 1)`
+  without explicitly excluding the removable singularity `lam = 1` (which evaluates to `0` under
+  Lean's division-by-zero totalization). We formalize the general truncated geometric-sum bounds
+  for all `0 ≤ lam` (`lateEntry_error_le_sum`, `earlyExit_error_le_sum`), the exact `lam = 1`
+  specializations (`lateEntry_error_le_of_one`, `earlyExit_error_le_of_one`), and the closed-form
+  quotient bounds under `lam ≠ 1` (`lateEntry_error_le_of_ne_one`, `earlyExit_error_le_of_ne_one`).
 -/
 
 public section

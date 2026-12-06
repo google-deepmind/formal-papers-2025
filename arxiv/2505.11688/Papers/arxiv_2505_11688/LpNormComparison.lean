@@ -17,7 +17,7 @@ import Mathlib.Probability.Independence.Integration
 # Coordinate ℓ_α and ℓ_∞ Norms and Deterministic Estimator Comparisons (Remark 3.4)
 
 This module formalizes the finite-dimensional norm comparisons, global minimizer existence, and
-deterministic `√r`-inflated Frobenius estimation error bounds of `Remark \ref{12infty}` in Jihun
+deterministic `√r`-inflated Frobenius estimation error bounds of `Remark 3.4` in Jihun
 Kim, Yuchen Fang, and Javad Lavaei, *On the Sharp Input-Output Analysis of Nonlinear Systems under
 Adversarial Attacks* (`arXiv:2505.11688v3`):
 - **Coordinate `ℓ_α` and `ℓ_∞` norms and dimension-penalty inequalities**: `lpNorm`, `linfNorm`,
@@ -36,7 +36,7 @@ Adversarial Attacks* (`arXiv:2505.11688v3`):
 ## Source correspondence
 
 In `example_paper.tex` (`arXiv:2505.11688v3`):
-- `Remark \ref{12infty}`: all declarations in this module.
+- `Remark 3.4`: all declarations in this module.
 -/
 
 public section
@@ -302,7 +302,7 @@ theorem measurable_linfNorm {r : ℕ} (hr : 1 ≤ r) : Measurable (linfNorm r hr
 
 end LpAndLinfNorms
 
-/-! ### 2. Deterministic ℓ₁, ℓ_∞, and General ℓ_α Estimator Comparisons (Remark 3.3) -/
+/-! ### 2. Deterministic ℓ₁, ℓ_∞, and General ℓ_α Estimator Comparisons (Remark 3.4) -/
 
 section DeterministicComparison
 
@@ -466,7 +466,7 @@ theorem l1SignedMarginSum_def {r M : ℕ} (W : ℕ → EuclideanSpace ℝ (Fin r
       ∑ t ∈ Finset.Ico τ T,
         signedIndicator (W t = 0) * ∑ i : Fin r, |(Z.toEuclideanLin (ψ t)).ofLp i| := by rfl
 
-/-- Case 1 of `Remark \ref{12infty}`: for any `ℓ₁`-norm minimizer `G_hat`, converting `ℓ₁` residual
+/-- Case 1 of `Remark 3.4`: for any `ℓ₁`-norm minimizer `G_hat`, converting `ℓ₁` residual
 terms to `ℓ₂` via `sum_abs_le_sqrt_mul_norm` (`‖v‖₁ ≤ √r * ‖v‖₂`) introduces an explicit `√r`
 multiplicative factor on the residual error bound. -/
 theorem l1_frobenius_sub_le_of_signedMarginSum_ge {r M : ℕ}
@@ -540,7 +540,7 @@ theorem linfSignedMarginSum_def {r M : ℕ} (hr : 1 ≤ r) (W : ℕ → Euclidea
       ∑ t ∈ Finset.Ico τ T,
         signedIndicator (W t = 0) * linfNorm r hr (Z.toEuclideanLin (ψ t)) := by rfl
 
-/-- Case 2 excitation comparison of `Remark \ref{12infty}`: along attack-free steps `W t = 0`, the
+/-- Case 2 excitation comparison of `Remark 3.4`: along attack-free steps `W t = 0`, the
 `ℓ_∞` signed margin is at least `signedMarginSum / √r` by `div_sqrt_le_sup_abs`, incurring a
 `1 / √r` excitation loss relative to `ℓ₂`. -/
 theorem linfSignedMarginSum_clean_ge_div_sqrt {r M τ T : ℕ} (hr : 1 ≤ r)
@@ -552,7 +552,7 @@ theorem linfSignedMarginSum_clean_ge_div_sqrt {r M τ T : ℕ} (hr : 1 ≤ r)
   rw [signedIndicator_of_true (hW t ht), one_mul, one_mul]
   exact div_sqrt_le_sup_abs hr (Z.toEuclideanLin (ψ t))
 
-/-- Case 2 of `Remark \ref{12infty}`: for any `ℓ_∞`-norm minimizer `G_hat`, an `ℓ_∞` signed-margin
+/-- Case 2 of `Remark 3.4`: for any `ℓ_∞`-norm minimizer `G_hat`, an `ℓ_∞` signed-margin
 lower bound `γ` gives `‖G_star - G_hat‖ ≤ 2 * (∑ ... (‖xRes t‖ + ‖eps t‖)) / γ`. -/
 theorem linf_frobenius_sub_le_of_signedMarginSum_ge {r M : ℕ} (hr : 1 ≤ r)
     {y W xRes eps : ℕ → EuclideanSpace ℝ (Fin r)} {ψ : ℕ → EuclideanSpace ℝ (Fin M)}
@@ -573,7 +573,7 @@ theorem linf_frobenius_sub_le_of_signedMarginSum_ge {r M : ℕ} (hr : 1 ≤ r)
   exact Finset.sum_le_sum fun t _ ↦ (linfNorm_le_norm hr (xRes t + eps t)).trans (norm_add_le _ _)
 
 /-- Transfer of an `ℓ₂` signed-margin lower bound `γ` on attack-free trajectories to the `ℓ_∞`
-estimator with the explicit `√r` dimension penalty (`Remark \ref{12infty}`, Case 2). -/
+estimator with the explicit `√r` dimension penalty (`Remark 3.4`, Case 2). -/
 theorem linf_frobenius_sub_le_of_l2_signedMarginSum_ge {r M : ℕ} (hr : 1 ≤ r)
     {y W xRes eps : ℕ → EuclideanSpace ℝ (Fin r)} {ψ : ℕ → EuclideanSpace ℝ (Fin M)}
     {τ T : ℕ} {G_star G_hat : Matrix (Fin r) (Fin M) ℝ} {γ : ℝ}
@@ -666,7 +666,7 @@ private lemma lp_frobenius_sub_le_of_lp_signedMarginSum_ge {r M : ℕ} {α : ℝ
     (fun hc v ↦ by rw [lpNorm_smul (lt_of_lt_of_le zero_lt_one hα), abs_of_nonneg hc])
     (lpNorm_zero (lt_of_lt_of_le zero_lt_one hα)) hy hG hγ hmargin
 
-/-- Case 1 of `Remark \ref{12infty}` for general `1 ≤ α ≤ 2`: converting `ℓ_α` residuals to `ℓ₂`
+/-- Case 1 of `Remark 3.4` for general `1 ≤ α ≤ 2`: converting `ℓ_α` residuals to `ℓ₂`
 via `lpNorm_le_sqrt_mul_norm` introduces an explicit `√r` multiplicative factor. -/
 theorem lp_frobenius_sub_le_of_signedMarginSum_ge {r M : ℕ} {α : ℝ}
     (hα1 : 1 ≤ α) (hα2 : α ≤ 2)
@@ -686,7 +686,7 @@ theorem lp_frobenius_sub_le_of_signedMarginSum_ge {r M : ℕ} {α : ℝ}
         (mul_le_mul_of_nonneg_left (norm_add_le _ _) (Real.sqrt_nonneg _))
   nlinarith only [hres]
 
-/-- Case 2 excitation comparison of `Remark \ref{12infty}` for `2 ≤ α` and `1 ≤ r`: along
+/-- Case 2 excitation comparison of `Remark 3.4` for `2 ≤ α` and `1 ≤ r`: along
 attack-free steps `W t = 0`, `lpSignedMarginSum α` is at least `signedMarginSum / √r`. -/
 theorem lpSignedMarginSum_clean_ge_div_sqrt {r M τ T : ℕ} {α : ℝ} (hr : 1 ≤ r) (hα : 2 ≤ α)
     {W : ℕ → EuclideanSpace ℝ (Fin r)} (hW : ∀ t ∈ Finset.Ico τ T, W t = 0)
@@ -697,7 +697,7 @@ theorem lpSignedMarginSum_clean_ge_div_sqrt {r M τ T : ℕ} {α : ℝ} (hr : 1 
   rw [signedIndicator_of_true (hW t ht), one_mul, one_mul]
   exact div_sqrt_le_lpNorm hr hα (Z.toEuclideanLin (ψ t))
 
-/-- Case 2 of `Remark \ref{12infty}` for `2 ≤ α`: given an `ℓ_α` signed-margin lower bound `γ`,
+/-- Case 2 of `Remark 3.4` for `2 ≤ α`: given an `ℓ_α` signed-margin lower bound `γ`,
 `‖G_star - G_hat‖ ≤ 2 * (∑ ... (‖xRes t‖ + ‖eps t‖)) / γ`. -/
 theorem lp_frobenius_sub_le_of_signedMarginSum_ge_of_two_le {r M : ℕ} {α : ℝ} (hα : 2 ≤ α)
     {y W xRes eps : ℕ → EuclideanSpace ℝ (Fin r)} {ψ : ℕ → EuclideanSpace ℝ (Fin M)}
@@ -711,7 +711,7 @@ theorem lp_frobenius_sub_le_of_signedMarginSum_ge_of_two_le {r M : ℕ} {α : �
   exact Finset.sum_le_sum fun t _ ↦ (lpNorm_le_norm hα (xRes t + eps t)).trans (norm_add_le _ _)
 
 /-- Transfer of an `ℓ₂` signed-margin lower bound `γ` on attack-free trajectories to the `ℓ_α`
-estimator (`2 ≤ α`, `1 ≤ r`) with the explicit `√r` dimension penalty (`Remark \ref{12infty}`,
+estimator (`2 ≤ α`, `1 ≤ r`) with the explicit `√r` dimension penalty (`Remark 3.4`,
 Case 2). -/
 theorem lp_frobenius_sub_le_of_l2_signedMarginSum_ge {r M : ℕ} {α : ℝ} (hr : 1 ≤ r) (hα : 2 ≤ α)
     {y W xRes eps : ℕ → EuclideanSpace ℝ (Fin r)} {ψ : ℕ → EuclideanSpace ℝ (Fin M)}

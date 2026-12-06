@@ -14,6 +14,7 @@ module
 
 public import Papers.arxiv_2509_08072.DensityGradientDecay
 
+import PaperLib.Analysis.KineticTransport.KernelInterpolation
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Linear
@@ -44,8 +45,7 @@ uniform-in-$c$ ($1 \le c \le \infty$) dispersive bootstrap closure for
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-- Section 4.1 (`\label{eq: initial data assumption2}`,
-  `\label{eq: iterative force field bound assumption}`): self-consistent force-field regularity
+- Section 4.1 (`(4.1)`--`(4.2)`): self-consistent force-field regularity
   and dispersive bootstrap estimate.
 
 ## Formalization notes
@@ -554,7 +554,7 @@ theorem continuous_fderiv_selfForceField_perturbedFlowDist {c : WithTop ℝ} {α
 /-- Explicit dispersive force-field bootstrap constant $C_{\mathrm{boot}}(\alpha, C_w, s) > 0$
 governing the closure estimate for `selfForceField β w (perturbedFlowDist c E f₀)` when
 $1 < \alpha < 2$, $C_w > 0$, and $s > 3$. -/
-@[expose] def forceBootstrapConst (α C_w s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def forceBootstrapConst (α C_w s : ℝ) : ℝ :=
   let K_interp := 2 * C_w * max (3 * volume.real (Metric.ball (0 : E3) 1) / (2 - α)) 1
   let I_s := ∫ x : E3, TauCeti.PDE.japaneseBracket x ^ (-s)
   let J_5 := ∫ p : E3, TauCeti.PDE.japaneseBracket p ^ (-5 : ℝ)

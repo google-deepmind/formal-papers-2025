@@ -11,6 +11,7 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2502_21249.Algorithm
 public import Papers.arxiv_2502_21249.Defs
 public import Papers.arxiv_2502_21249.Relaxation
 public import Papers.arxiv_2502_21249.FixExclude
@@ -44,14 +45,16 @@ standard Lean axioms:
    literal cycling trace `errata_ceil_cut_infinite_loop_exists` (even when every selector sums
    to `2` along each axis), and solver-independent non-termination
    `errata_ceil_cut_never_terminates`.
-3. **Strict-interior agreement and sharp two-dimensional termination**: proof that
+3. **Strict-interior agreement and sharp two-dimensional convergence**: proof that
    $\lceil\overline{\bm{\xi}}\rceil = \overline{\bm{\zeta}}$ whenever every axis of
    $\overline{\bm{\xi}}$ has at least two nonzero weights
    (`MultilinearMINLP.ceilVec_eq_selector_of_two_le_ncard_support`), automatic fulfillment of
    this condition when $n \le 2$ and
    $\overline{\bm{\lambda}} \ne \mathrm{prodWeights}(\overline{\bm{\xi}})$ or the `MILP`
-   objective is strictly below `erealMinlpOpt`, and impossibility of infinite ceiling-cut cycling
-   for all $n \le 2$ (`not_exists_infinite_isLiteralCeilCutStep_of_le_two`).
+   objective is strictly below `erealMinlpOpt`, impossibility of infinite ceiling-cut cycling
+   for all $n \le 2$ (`not_exists_infinite_isLiteralCeilCutStep_of_le_two`), and full finite
+   convergence and global optimality of literal Algorithm 1 for $n \le 2$
+   (`literalCeilCutResult_terminates_and_optimal_of_le_two`).
 
 ## Main declarations
 
@@ -66,20 +69,22 @@ standard Lean axioms:
   `ceilLoopMINLP_minlpFeasibleSet_nonempty`, `ceilLoopMINLP_erealMinlpOpt`,
   `errata_ceil_cut_infinite_loop_two_ones`, `errata_ceil_cut_infinite_loop_exists`,
   `errata_ceil_cut_never_terminates`.
-- **Interior-support & `n ≤ 2` exactness**:
+- **Interior-support & `n ≤ 2` exactness and convergence**:
   `MultilinearMINLP.ceilVec_eq_selector_of_two_le_ncard_support`,
   `MultilinearMINLP.ceilVec_eq_selector_of_ne_prodWeights_of_le_two`,
   `MultilinearMINLP.ceilVec_eq_selector_of_lt_erealMinlpOpt_of_le_two`,
-  `not_exists_infinite_isLiteralCeilCutStep_of_le_two`.
+  `not_exists_infinite_isLiteralCeilCutStep_of_le_two`,
+  `IsLiteralCeilCutStep.preserve_invariant_of_le_two`,
+  `literalCeilCutTrace_steps_le_maxRfeIters_of_le_two`,
+  `literalCeilCutResult`, `literalCeilCutResult_terminates_and_optimal_of_le_two`,
+  `literalCeilCutResult_trichotomy_of_le_two`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2502.21249v2`):
-- Section 3.3: binary-selector no-good cut `\eqref{eq:no-good-cut}`
-  (`main.tex:957`).
-- Section 3.4: Algorithm 1 Line 4 and Line 9
-  (`\label{line:cut}`, `main.tex:1324`), and Proof of Theorem 1 display
-  implication at `main.tex:1025`.
+- Section 3.3: binary-selector no-good cut Eq. (25) (`main.tex:957`).
+- Section 3.4: Algorithm 1 Line 4 and Line 9 (`main.tex:1324`), and Proof of Theorem 1 display
+  implication Eq. (28) (`main.tex:1025`).
 
 ## Formalization Notes
 
@@ -90,8 +95,7 @@ Documents two formalization notes recorded in `README.md#formalization-notes` fo
    implies the disjunction $\lceil\bm{\xi}\rceil \ne \lceil\overline{\bm{\xi}}\rceil \lor
    \bm{y} \ne \overline{\bm{y}}$ rather than $\lceil\bm{\xi}\rceil \ne
    \lceil\overline{\bm{\xi}}\rceil$ alone when $p \ge 1$ (`sameCeilDiffBinaryMINLP`).
-2. In Algorithm 1 (`\label{alg:algorithm}`, Line 9 `\label{line:cut}`) with
-   `\eqref{eq:no-good-cut}` (`main.tex:957`), parameterizing the exclusion cut by
+2. In Algorithm 1 Line 9 with Eq. (25) (`main.tex:957`, `1324`), parameterizing the exclusion cut by
    $\lceil\overline{\bm{\xi}}\rceil$ rather than the active binary selector
    $\overline{\bm{\zeta}}$ can leave an optimal relaxation solution unexcluded when $n \ge 3$ and
    $\overline{\bm{\xi}}$ sits at an interior breakpoint along one axis (`ceilLoopMINLP`), whereas
@@ -1164,5 +1168,283 @@ theorem not_exists_infinite_isLiteralCeilCutStep_of_le_two {n m p : ℕ} (hn : n
         ((P.mem_excludedExtMilpSet_iff.mp (hmem s)).2 _ (hcut_mem t s hgt_st))
   exact Set.infinite_range_of_injective hinj
     ((finite_sos2Selector_prod_binary dims p).subset (Set.range_subset_iff.mpr hmap))
+
+private lemma literal_incumbent_invariant_update {n m p : ℕ} {dims : Fin n → ℕ}
+    {P : MultilinearMINLP n dims m p} {st st' : RfeState n dims p}
+    {ζ₀ : ∀ j : Fin n, Fin (dims j + 1) → ℝ} {y₀ : Fin p → ℝ}
+    (hcuts : st'.cuts = (ζ₀, y₀) :: st.cuts)
+    (hinc_old : match st.incumbent with
+      | none => ∀ c ∈ st.cuts, P.fixedMinlpSet c.1 c.2 = ∅
+      | some q_star => q_star ∈ P.minlpFeasibleSet ∧
+          ∀ c ∈ st.cuts, ∀ q ∈ P.fixedMinlpSet c.1 c.2,
+            P.interpObj (prodWeights q_star.1) q_star.2 ≤ P.interpObj (prodWeights q.1) q.2)
+    (hfix : (P.fixedMinlpSet ζ₀ y₀ = ∅ ∧ st'.incumbent = st.incumbent) ∨
+      ∃ ξ_tilde y_tilde, (ξ_tilde, y_tilde) ∈ P.fixedMinlpSet ζ₀ y₀ ∧
+        IsMinOn (fun q ↦ P.interpObj (prodWeights q.1) q.2) (P.fixedMinlpSet ζ₀ y₀)
+          (ξ_tilde, y_tilde) ∧
+        st'.incumbent = if (P.interpObj (prodWeights ξ_tilde) y_tilde : EReal) <
+            P.incumbentVal st.incumbent then some (ξ_tilde, y_tilde) else st.incumbent) :
+    match st'.incumbent with
+    | none => ∀ c ∈ st'.cuts, P.fixedMinlpSet c.1 c.2 = ∅
+    | some q_star => q_star ∈ P.minlpFeasibleSet ∧
+        ∀ c ∈ st'.cuts, ∀ q ∈ P.fixedMinlpSet c.1 c.2,
+          P.interpObj (prodWeights q_star.1) q_star.2 ≤ P.interpObj (prodWeights q.1) q.2 := by
+  rcases hfix with ⟨hempty, hinc_eq⟩ | ⟨ξ_tilde, y_tilde, hmem_tilde, hmin_tilde, hinc_eq⟩
+  · rw [hinc_eq, hcuts]
+    cases hinc : st.incumbent with
+    | none =>
+      rw [hinc] at hinc_old; intro c hc
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact hempty
+      · exact hinc_old c hc
+    | some q_star =>
+      rw [hinc] at hinc_old
+      refine ⟨hinc_old.1, fun c hc q hq ↦ ?_⟩
+      rcases List.mem_cons.mp hc with rfl | hc
+      · rw [hempty] at hq; exact False.elim hq
+      · exact hinc_old.2 c hc q hq
+  · have hfeas_tilde : (ξ_tilde, y_tilde) ∈ P.minlpFeasibleSet :=
+      P.fixedMinlpSet_subset ζ₀ y₀ hmem_tilde
+    rw [hinc_eq, hcuts]
+    split_ifs with hlt
+    · refine ⟨hfeas_tilde, fun c hc q hq ↦ ?_⟩
+      rcases List.mem_cons.mp hc with rfl | hc
+      · exact hmin_tilde hq
+      · cases hinc : st.incumbent with
+        | none =>
+          rw [hinc] at hinc_old; rw [hinc_old c hc] at hq; exact False.elim hq
+        | some q_star =>
+          rw [hinc, P.incumbentVal_some, EReal.coe_lt_coe_iff] at hlt
+          rw [hinc] at hinc_old
+          exact le_trans (le_of_lt hlt) (hinc_old.2 c hc q hq)
+    · cases hinc : st.incumbent with
+      | none =>
+        rw [hinc, P.incumbentVal_none] at hlt
+        exact False.elim (hlt (EReal.coe_lt_top _))
+      | some q_star =>
+        rw [hinc, P.incumbentVal_some, not_lt, EReal.coe_le_coe_iff] at hlt
+        rw [hinc] at hinc_old
+        refine ⟨hinc_old.1, fun c hc q hq ↦ ?_⟩
+        rcases List.mem_cons.mp hc with rfl | hc
+        · exact le_trans hlt (hmin_tilde hq)
+        · exact hinc_old.2 c hc q hq
+
+/-- For `n ≤ 2`, every literal ceiling-cut step (`IsLiteralCeilCutStep`) preserves `IsRfeInvariant`
+and strictly increments `cuts.length` by `1`. -/
+theorem IsLiteralCeilCutStep.preserve_invariant_of_le_two {n m p : ℕ} (hn : n ≤ 2)
+    {dims : Fin n → ℕ} {P : MultilinearMINLP n dims m p} {st st' : RfeState n dims p}
+    (hinv : IsRfeInvariant P st)
+    (hstep : IsLiteralCeilCutStep P st.incumbent st.cuts st'.incumbent st'.cuts) :
+    IsRfeInvariant P st' ∧ st'.cuts.length = st.cuts.length + 1 := by
+  rcases isRfeInvariant_iff.mp hinv with ⟨hcuts_sel, hnodup, hinc_inv⟩
+  rcases isLiteralCeilCutStep_iff.mp hstep with
+    ⟨ξ_bar, lam_bar, ζ_bar, y_bar, hmem_ext, _, hlt_bar, hcuts_eq, hfix⟩
+  rcases P.mem_excludedExtMilpSet_iff.mp hmem_ext with ⟨hext_mem, hcut_ge⟩
+  have hext : P.ExtMilpFeasible ξ_bar lam_bar ζ_bar y_bar :=
+    P.mem_extMilpFeasibleSet_iff.mp hext_mem
+  have hmilp := hext.milpFeasible
+  have hζ_ceil : IsSOS2Selector (fun j ↦ ceilVec (ξ_bar j)) :=
+    isSOS2Selector_ceilVec hmilp.isUnitIntervalVec_xi
+      fun j ↦ ((P.milpFeasible_iff.mp hmilp).1 j).2
+  have hy_bar : IsBinaryVec y_bar := (P.extMilpFeasible_iff.mp hext).2.2.2.2.2.2.1
+  have hnot_mem : (fun j ↦ ceilVec (ξ_bar j), y_bar) ∉ st.cuts := fun hmem_in ↦ by
+    by_cases hEq : lam_bar = prodWeights ξ_bar
+    · have hmilp' := hmilp
+      rw [hEq] at hmilp'
+      have hminlp : (ξ_bar, y_bar) ∈ P.minlpFeasibleSet :=
+        P.mem_minlpFeasibleSet_iff.mpr (minlpFeasible_of_milpFeasible_prodWeights hmilp')
+      have hfixSelf := P.mem_fixedMinlpSet_ceilVec hminlp
+      cases hinc : st.incumbent with
+      | none =>
+        rw [hinc] at hinc_inv
+        rw [hinc_inv _ hmem_in] at hfixSelf
+        exact hfixSelf
+      | some q_star =>
+        rw [hinc] at hinc_inv
+        have hle := hinc_inv.2 _ hmem_in (ξ_bar, y_bar) hfixSelf
+        rw [hinc, P.incumbentVal_some, EReal.coe_lt_coe_iff, hEq] at hlt_bar
+        linarith
+    · have hceilEq := (P.ceilVec_eq_selector_of_ne_prodWeights_of_le_two hn hext_mem hEq st.cuts).1
+      have hζ_bar : IsSOS2Selector ζ_bar := (P.extMilpFeasible_iff.mp hext).2.1
+      rw [hceilEq] at hmem_in
+      exact ne_of_one_le_noGoodCutExpr (fun j ↦ hζ_bar.isBinaryVec j) hy_bar
+        (hcut_ge (ζ_bar, y_bar) hmem_in) rfl
+  refine ⟨isRfeInvariant_iff.mpr ⟨fun c hc ↦ ?_, ?_,
+    literal_incumbent_invariant_update hcuts_eq hinc_inv hfix⟩, by simp [hcuts_eq]⟩
+  · rw [hcuts_eq] at hc
+    rcases List.mem_cons.mp hc with rfl | hc
+    · exact ⟨hζ_ceil, hy_bar⟩
+    · exact hcuts_sel c hc
+  · rw [hcuts_eq, List.nodup_cons]; exact ⟨hnot_mem, hnodup⟩
+
+/-- For `n ≤ 2`, every chain of `K` literal ceiling-cut steps from an `IsRfeInvariant` state
+satisfies `K ≤ maxRfeIters dims p`. -/
+theorem literalCeilCutTrace_steps_le_maxRfeIters_of_le_two {n m p : ℕ} (hn : n ≤ 2)
+    {dims : Fin n → ℕ} {P : MultilinearMINLP n dims m p} {trace : ℕ → RfeState n dims p}
+    {K : ℕ} (h0 : IsRfeInvariant P (trace 0))
+    (hsteps : ∀ k < K, IsLiteralCeilCutStep P (trace k).incumbent (trace k).cuts
+      (trace (k + 1)).incumbent (trace (k + 1)).cuts) :
+    K ≤ maxRfeIters dims p := by
+  have hchain : ∀ k ≤ K, IsRfeInvariant P (trace k) ∧
+      (trace k).cuts.length = (trace 0).cuts.length + k := fun k hk ↦ by
+    induction k with
+    | zero => exact ⟨h0, by simp⟩
+    | succ k ih =>
+      rcases ih (Nat.le_of_succ_le hk) with ⟨hinv_k, hlen_k⟩
+      rcases IsLiteralCeilCutStep.preserve_invariant_of_le_two hn hinv_k
+          (hsteps k (Nat.lt_of_succ_le hk)) with ⟨hinv_s, hlen_s⟩
+      exact ⟨hinv_s, by omega⟩
+  rcases hchain K le_rfl with ⟨hinv_K, hlen_K⟩
+  have hle := hinv_K.cuts_length_le_maxRfeIters
+  omega
+
+/-- Under `IsClosed P.X`, every non-terminal state admits a concrete next state satisfying the
+literal ceiling-cut step `IsLiteralCeilCutStep`. -/
+theorem exists_literalCeilCutStep_of_not_isLiteralCeilCutTerminal {n m p : ℕ}
+    {dims : Fin n → ℕ} (P : MultilinearMINLP n dims m p) (hX : IsClosed P.X)
+    {st : RfeState n dims p} (hnot : ¬ IsLiteralCeilCutTerminal P st.incumbent st.cuts) :
+    ∃ st' : RfeState n dims p,
+      IsLiteralCeilCutStep P st.incumbent st.cuts st'.incumbent st'.cuts := by
+  rw [isLiteralCeilCutTerminal_iff, not_le] at hnot
+  have hne_ext : (P.excludedExtMilpSet st.cuts).Nonempty :=
+    Set.nonempty_iff_ne_empty.mpr fun hempty ↦
+      ne_top_of_lt hnot (erealInf_eq_top_iff.mpr hempty)
+  rcases P.exists_isMinOn_excludedExtMilpSet hX hne_ext with
+    ⟨⟨ξ_bar, lam_bar, ζ_bar, y_bar⟩, hmem_bar, hmin_bar⟩
+  have hlt_bar : (P.interpObj lam_bar y_bar : EReal) < P.incumbentVal st.incumbent :=
+    (erealInf_eq_coe_of_isMinOn hmem_bar hmin_bar) ▸ hnot
+  let ζ_ceil := fun j ↦ ceilVec (ξ_bar j)
+  by_cases hne_fix : (P.fixedMinlpSet ζ_ceil y_bar).Nonempty
+  · rcases P.exists_isMinOn_fixedMinlpSet hX hne_fix with ⟨⟨ξ_tilde, y_tilde⟩, hmem_t, hmin_t⟩
+    let inc' :=
+      if (P.interpObj (prodWeights ξ_tilde) y_tilde : EReal) < P.incumbentVal st.incumbent then
+        some (ξ_tilde, y_tilde) else st.incumbent
+    exact ⟨⟨inc', (ζ_ceil, y_bar) :: st.cuts⟩, ξ_bar, lam_bar, ζ_bar, y_bar, hmem_bar,
+      hmin_bar, hlt_bar, rfl, Or.inr ⟨ξ_tilde, y_tilde, hmem_t, hmin_t, rfl⟩⟩
+  · exact ⟨⟨st.incumbent, (ζ_ceil, y_bar) :: st.cuts⟩, ξ_bar, lam_bar, ζ_bar, y_bar, hmem_bar,
+      hmin_bar, hlt_bar, rfl, Or.inl ⟨Set.not_nonempty_iff_eq_empty.mp hne_fix, rfl⟩⟩
+
+/-- Single-step literal Algorithm 1 transition function under `IsClosed P.X`. -/
+noncomputable def literalCeilCutStep {n m p : ℕ} {dims : Fin n → ℕ}
+    (P : MultilinearMINLP n dims m p) (hX : IsClosed P.X) (st : RfeState n dims p) :
+    Option (RfeState n dims p) :=
+  @dite _ (IsLiteralCeilCutTerminal P st.incumbent st.cuts) (Classical.propDecidable _)
+    (fun _ ↦ none)
+    (fun h ↦ some (Classical.choose
+      (exists_literalCeilCutStep_of_not_isLiteralCeilCutTerminal P hX h)))
+
+/-- Bounded-fuel runner for literal Algorithm 1 under `IsClosed P.X`. -/
+noncomputable def literalCeilCutRunAux {n m p : ℕ} {dims : Fin n → ℕ}
+    (P : MultilinearMINLP n dims m p) (hX : IsClosed P.X) :
+    ℕ → RfeState n dims p → RfeState n dims p
+  | 0, st => st
+  | fuel + 1, st =>
+      match literalCeilCutStep P hX st with
+      | none => st
+      | some st' => literalCeilCutRunAux P hX fuel st'
+
+/-- Final state of literal Algorithm 1 within `maxRfeIters dims p` steps. -/
+noncomputable def literalCeilCutFinalState {n m p : ℕ} {dims : Fin n → ℕ}
+    (P : MultilinearMINLP n dims m p) (hX : IsClosed P.X) : RfeState n dims p :=
+  literalCeilCutRunAux P hX (maxRfeIters dims p) RfeState.init
+
+/-- Outcome returned by literal Algorithm 1 under `IsClosed P.X`. -/
+noncomputable def literalCeilCutResult {n m p : ℕ} {dims : Fin n → ℕ}
+    (P : MultilinearMINLP n dims m p) (hX : IsClosed P.X) : RfeOutcome n dims p :=
+  (literalCeilCutFinalState P hX).toOutcome
+
+private lemma literalCeilCutStep_eq_none_iff {n m p : ℕ} {dims : Fin n → ℕ}
+    (P : MultilinearMINLP n dims m p) (hX : IsClosed P.X) {st : RfeState n dims p} :
+    literalCeilCutStep P hX st = none ↔ IsLiteralCeilCutTerminal P st.incumbent st.cuts := by
+  rw [literalCeilCutStep]; split_ifs with h
+  · exact ⟨fun _ ↦ h, fun _ ↦ rfl⟩
+  · exact ⟨False.elim, fun ht ↦ False.elim (h ht)⟩
+
+private lemma isLiteralCeilCutStep_of_literalCeilCutStep_eq_some {n m p : ℕ} {dims : Fin n → ℕ}
+    {P : MultilinearMINLP n dims m p} {hX : IsClosed P.X} {st st' : RfeState n dims p}
+    (hstep : literalCeilCutStep P hX st = some st') :
+    IsLiteralCeilCutStep P st.incumbent st.cuts st'.incumbent st'.cuts := by
+  rw [literalCeilCutStep] at hstep; split_ifs at hstep with h
+  injection hstep with hchoose; rw [← hchoose]
+  exact Classical.choose_spec (exists_literalCeilCutStep_of_not_isLiteralCeilCutTerminal P hX h)
+
+private lemma isRfeInvariant_literalCeilCutRunAux {n m p : ℕ} (hn : n ≤ 2) {dims : Fin n → ℕ}
+    (P : MultilinearMINLP n dims m p) (hX : IsClosed P.X) :
+    ∀ (fuel : ℕ) {st : RfeState n dims p},
+      IsRfeInvariant P st → IsRfeInvariant P (literalCeilCutRunAux P hX fuel st)
+  | 0, _, hinv => hinv
+  | fuel + 1, st, hinv => by
+      rw [literalCeilCutRunAux]
+      cases hstep : literalCeilCutStep P hX st with
+      | none => exact hinv
+      | some st' =>
+          exact isRfeInvariant_literalCeilCutRunAux hn P hX fuel
+            (IsLiteralCeilCutStep.preserve_invariant_of_le_two hn hinv
+              (isLiteralCeilCutStep_of_literalCeilCutStep_eq_some hstep)).1
+
+private lemma isLiteralCeilCutTerminal_literalCeilCutRunAux {n m p : ℕ} (hn : n ≤ 2)
+    {dims : Fin n → ℕ} (P : MultilinearMINLP n dims m p) (hX : IsClosed P.X) :
+    ∀ (fuel : ℕ) {st : RfeState n dims p},
+      IsRfeInvariant P st → maxRfeIters dims p ≤ st.cuts.length + fuel →
+      IsLiteralCeilCutTerminal P (literalCeilCutRunAux P hX fuel st).incumbent
+        (literalCeilCutRunAux P hX fuel st).cuts
+  | 0, st, hinv, hfuel => by
+      rw [literalCeilCutRunAux]; by_contra hnot
+      rcases exists_literalCeilCutStep_of_not_isLiteralCeilCutTerminal P hX hnot with
+        ⟨st', hstep⟩
+      rcases IsLiteralCeilCutStep.preserve_invariant_of_le_two hn hinv hstep with
+        ⟨hinv', hlen'⟩
+      have hmax := hinv'.cuts_length_le_maxRfeIters; omega
+  | fuel + 1, st, hinv, hfuel => by
+      rw [literalCeilCutRunAux]
+      cases hstep : literalCeilCutStep P hX st with
+      | none => exact (literalCeilCutStep_eq_none_iff P hX).mp hstep
+      | some st' =>
+          rcases IsLiteralCeilCutStep.preserve_invariant_of_le_two hn hinv
+              (isLiteralCeilCutStep_of_literalCeilCutStep_eq_some hstep) with ⟨hinv', _⟩
+          exact isLiteralCeilCutTerminal_literalCeilCutRunAux hn P hX fuel hinv' (by omega)
+
+/-- **Full Theorem 1 for literal Algorithm 1 in dimension `n ≤ 2`**: under `n ≤ 2` and
+`IsClosed P.X`, `literalCeilCutResult P hX` terminates in at most `maxRfeIters dims p` steps,
+never returns `.unbounded`, returns `.infeasible` iff `P.minlpFeasibleSet = ∅`, and whenever it
+returns `.optimal ξ y`, `(ξ, y)` globally minimizes `P` attaining `P.erealMinlpOpt`. -/
+theorem literalCeilCutResult_terminates_and_optimal_of_le_two {n m p : ℕ} (hn : n ≤ 2)
+    {dims : Fin n → ℕ} (P : MultilinearMINLP n dims m p) (hX : IsClosed P.X) :
+    (literalCeilCutResult P hX = .infeasible ↔ P.minlpFeasibleSet = ∅) ∧
+      literalCeilCutResult P hX ≠ .unbounded ∧
+      (∀ ξ y, literalCeilCutResult P hX = .optimal ξ y → P.MinlpFeasible ξ y ∧
+        IsMinOn (fun q ↦ P.interpObj (prodWeights q.1) q.2) P.minlpFeasibleSet (ξ, y) ∧
+        (P.interpObj (prodWeights ξ) y : EReal) = P.erealMinlpOpt) := by
+  have hinv : IsRfeInvariant P (literalCeilCutFinalState P hX) :=
+    isRfeInvariant_literalCeilCutRunAux hn P hX (maxRfeIters dims p) (isRfeInvariant_init P)
+  have hterm : IsRfeTerminal P (literalCeilCutFinalState P hX) :=
+    isRfeTerminal_iff.mpr (isLiteralCeilCutTerminal_iff.mp
+      (isLiteralCeilCutTerminal_literalCeilCutRunAux hn P hX (maxRfeIters dims p)
+        (isRfeInvariant_init P) (by simp)))
+  rw [literalCeilCutResult]
+  exact ⟨(rfeTerminal_infeasible_iff hinv hterm).1,
+    (literalCeilCutFinalState P hX).toOutcome_ne_unbounded,
+    fun _ _ hopt ↦ rfeTerminal_optimal_isMinOn hinv hterm hopt⟩
+
+/-- **Tri-state Theorem 1 classification for literal Algorithm 1 when `n ≤ 2`**. -/
+theorem literalCeilCutResult_trichotomy_of_le_two {n m p : ℕ} (hn : n ≤ 2)
+    {dims : Fin n → ℕ} (P : MultilinearMINLP n dims m p) (hX : IsClosed P.X) :
+    (literalCeilCutResult P hX = .infeasible ∧ P.minlpFeasibleSet = ∅) ∨
+      (literalCeilCutResult P hX = .unbounded ∧ P.erealMinlpOpt = ⊥) ∨
+      ∃ ξ y, literalCeilCutResult P hX = .optimal ξ y ∧ P.MinlpFeasible ξ y ∧
+        IsMinOn (fun q ↦ P.interpObj (prodWeights q.1) q.2) P.minlpFeasibleSet (ξ, y) := by
+  rcases literalCeilCutResult_terminates_and_optimal_of_le_two hn P hX with
+    ⟨hinf, hne_unb, hopt⟩
+  cases hout : literalCeilCutResult P hX with
+  | infeasible => exact Or.inl ⟨rfl, hinf.mp hout⟩
+  | unbounded => exact False.elim (hne_unb hout)
+  | optimal ξ y =>
+      rcases hopt ξ y hout with ⟨hfeas, hmin, _⟩
+      exact Or.inr (Or.inr ⟨ξ, y, rfl, hfeas, hmin⟩)
+
+attribute [nolint defsWithUnderscore]
+  unitIntervalAxis sameCeilDiffBinaryMINLP IsLiteralCeilCutStep IsLiteralCeilCutTerminal
+  twoCellAxis ceilLoopGrid ceilLoopMINLP literalCeilCutStep literalCeilCutRunAux
+  literalCeilCutFinalState literalCeilCutResult
 
 end Papers.arxiv_2502_21249

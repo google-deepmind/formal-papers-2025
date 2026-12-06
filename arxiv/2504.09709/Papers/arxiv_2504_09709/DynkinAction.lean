@@ -11,7 +11,8 @@ module
 -/
 
 public import Papers.arxiv_2504_09709.SurvivorInvolution
-public import Papers.arxiv_2504_09709.QIntegers
+public import PaperLib.RingTheory.HabiroRing.QAnalogue
+import Papers.arxiv_2504_09709.QIntegers
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
@@ -211,6 +212,7 @@ private noncomputable def mkExample2Mat {q : â„•} (M : Matrix (Fin 2) (Fin q) â„
 
 /-- First survivor matrix for `n = 7`, `I = {2}`, `K = {0, 2, 5}`:
 `[[0, 0, 1, 2], [3, 1, 0, 0]]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example2Mat1 :
     NoZeroColMatrix 7 ({2} : Finset (Fin 6)) ({0, 2, 5} : Finset (Fin 6)) :=
   mkExample2Mat (Matrix.of ![![0, 0, 1, 2], ![3, 1, 0, 0]])
@@ -220,6 +222,7 @@ noncomputable def example2Mat1 :
 
 /-- Second survivor matrix for `n = 7`, `I = {2}`, `K = {0, 2, 5}`:
 `[[0, 1, 2, 0], [3, 0, 0, 1]]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example2Mat2 :
     NoZeroColMatrix 7 ({2} : Finset (Fin 6)) ({0, 2, 5} : Finset (Fin 6)) :=
   mkExample2Mat (Matrix.of ![![0, 1, 2, 0], ![3, 0, 0, 1]])
@@ -229,6 +232,7 @@ noncomputable def example2Mat2 :
 
 /-- Third survivor matrix for `n = 7`, `I = {2}`, `K = {0, 2, 5}`:
 `[[0, 1, 2], [3, 0, 1]]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def example2Mat3 :
     NoZeroColMatrix 7 ({2} : Finset (Fin 6)) ({0, 2, 5} : Finset (Fin 6)) :=
   mkExample2Mat (Matrix.of ![![0, 1, 2], ![3, 0, 1]])

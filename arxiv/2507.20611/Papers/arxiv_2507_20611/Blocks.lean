@@ -586,7 +586,7 @@ def IsInternallySorted {α : Type*} (B : List (Job α)) : Prop :=
 lemma isInternallySorted_def {α : Type*} (B : List (Job α)) :
     IsInternallySorted B = (IsInternallySortedInc B ∨ IsInternallySortedDec B) := by rfl
 
-@[simp, grind =] lemma isInternallySorted_iff {α : Type*} {B : List (Job α)} :
+@[grind =] lemma isInternallySorted_iff {α : Type*} {B : List (Job α)} :
     IsInternallySorted B ↔ IsInternallySortedInc B ∨ IsInternallySortedDec B := by exact Iff.rfl
 
 /-- The block `B` sorted in increasing order of process temperature (`\overrightarrow{B}`). -/
@@ -1173,5 +1173,18 @@ theorem lemma_internal_ordering_block_b {α : Type*} [DecidableEq α]
         simpa [hblocks_S'] using hBs'_len
       omega
     exact ⟨S', isImprovement_iff.mpr ⟨hS'_sched, hT_le, hC_eq.le⟩, hC_eq, by rwa [hblocks_S']⟩
+
+attribute [nolint defsWithUnderscore]
+  blocksAux
+  blocks
+  blockColor
+  blocksTempChange
+  blockMinTemp
+  blockMaxTemp
+  IsInternallySortedInc
+  IsInternallySortedDec
+  IsInternallySorted
+  sortBlockAsc
+  sortBlockDesc
 
 end Papers.arxiv_2507_20611

@@ -32,7 +32,7 @@ gradient descent algorithms" (`arXiv:2508.19100`), under standard Lean axioms.
 * `Papers.arxiv_2508_19100.pythagoras_identity`: Euclidean Pythagoras identity
   $\|u\|^2 = \|u - v\|^2 - \|v\|^2 + 2\langle u, v \rangle$.
 * `Papers.arxiv_2508_19100.bregman_lower_bound_of_hasLipschitzGrad`: Bregman cocoercivity lower
-  bound (`\label{lem:f_glob_smooth}`, Beck 2017 Theorem 5.8).
+  bound (Lemma 4, `main.tex:478-485`, Beck 2017 Theorem 5.8).
 * `Papers.arxiv_2508_19100.norm_gradient_gd_succ_sq_le`: gradient norm monotonicity along GD for
   stepsizes $0 \le \alpha_k \le 2 / L_{\mathrm{s}}$ (Teboulle–Vaisbourd 2022 Lemma 2).
 * `Papers.arxiv_2508_19100.lyapunovSmooth_sub_le_of_mem_Ioo`,
@@ -52,26 +52,26 @@ gradient descent algorithms" (`arXiv:2508.19100`), under standard Lean axioms.
 * `Papers.arxiv_2508_19100.norm_gradient_le_of_hasLipschitzGrad`: $\mathcal{O}(1/k)$ gradient
   norm convergence rate.
 * `Papers.arxiv_2508_19100.norm_gradient_le_sqrt_of_hasLipschitzGrad`: $\mathcal{O}(1/\sqrt{k})$
-  gradient norm bound from Appendix Eq. `(34)` (`main.tex:581`).
+  gradient norm bound from Appendix Eq. `(42)` (`main.tex:581`).
 * `Papers.arxiv_2508_19100.globalSmoothGD_nonvacuous`: joint non-vacuity witness on
   $\mathbb{R}$.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2508.19100`):
+From `main.tex` (`arXiv:2508.19100v1`):
 
 * `main.tex:134`: `pythagoras_identity`.
-* `\label{lem:f_glob_smooth}` (`main.tex:478–485`, citing Beck 2017 Theorem 5.8):
+* Lemma 4 (`main.tex:478-485`, citing Beck 2017 Theorem 5.8):
   `bregman_lower_bound_of_hasLipschitzGrad`.
-* `main.tex:522–524` (citing Teboulle–Vaisbourd 2022 Lemma 2): `norm_gradient_gd_succ_sq_le`.
-* `\label{thm:GD_LF_smooth}`: `lyapunovSmooth_sub_le_of_mem_Ioo`,
+* `main.tex:522-524` (citing Teboulle–Vaisbourd 2022 Lemma 2): `norm_gradient_gd_succ_sq_le`.
+* Theorem 1 (`main.tex:189-207`, Eqs. `(8a)`–`(8c)`): `lyapunovSmooth_sub_le_of_mem_Ioo`,
   `lyapunovSmooth_sub_le_golden`, `lyapunovSmooth_antitone`,
   `norm_sub_minimizer_le_of_hasLipschitzGrad`, `optGap_le_of_hasLipschitzGrad`,
   `norm_gradient_le_of_hasLipschitzGrad`, `norm_gradient_le_sqrt_of_hasLipschitzGrad`.
 
 ## Formalization Notes
 
-1. In `\label{GD_LF_smooth_1}` (`main.tex:198`), the step from `main.tex:511` to `main.tex:528`
+1. In Eq. `(8a)` (`main.tex:198`), the step from `main.tex:511` to `main.tex:528`
    replaces $-\frac{\alpha_k}{L_{\mathrm{s}}}(1 + \alpha_k L_{\mathrm{s}} -
    (\alpha_k L_{\mathrm{s}})^2)\|\nabla f(x_k)\|^2$ with $-\frac{\alpha_k}{L_{\mathrm{s}}}
    (1 + \alpha_k L_{\mathrm{s}} - (\alpha_k L_{\mathrm{s}})^2)\|\nabla f(x_{k+1})\|^2$, which
@@ -80,13 +80,13 @@ From `main.tex` (`arXiv:2508.19100`):
    $L_{\mathrm{s}}\alpha_k \in ((1+\sqrt{5})/2, 2)$ the universal decrease bound holds with
    coefficient $-\frac{\alpha_k}{L_{\mathrm{s}}}(2 - \alpha_k L_{\mathrm{s}})$ (see
    `README.md#formalization-notes`).
-2. In the Appendix proof of Eq. `(7c)` (`\label{GD_LF_smooth_2}`, `main.tex:200`), the bound at
-   `main.tex:581` (Eq. `(34)`) gives $\|\nabla f(x_n)\|^2 \le \frac{L_{\mathrm{s}}^2
+2. In the Appendix proof of Eq. `(8c)` (`main.tex:200`), the bound at
+   `main.tex:581` (Eq. `(42)`) gives $\|\nabla f(x_n)\|^2 \le \frac{L_{\mathrm{s}}^2
    \|x_0 - x^\star\|^2}{c_2^2 n}$, which implies only $\mathcal{O}(1/\sqrt{k})$ decay
    (`norm_gradient_le_sqrt_of_hasLipschitzGrad`) rather than the claimed $\mathcal{O}(1/k)$ rate.
    `norm_gradient_le_of_hasLipschitzGrad` establishes the full $\mathcal{O}(1/k)$ rate via a
    weighted telescoping Lyapunov-objective argument.
-3. In `\label{GD_LF_smooth_2}` (`main.tex:200`), $k \ge 1$ is required so that division by $k$ is
+3. In Eq. `(8c)` (`main.tex:200`), $k \ge 1$ is required so that division by $k$ is
    well-posed, and the rate bounds rely on
    the asymptotic non-degeneracy hypotheses stated at `main.tex:187`.
 -/
@@ -110,7 +110,7 @@ theorem pythagoras_identity (u v : E) :
   rw [norm_sub_sq_real]
   ring
 
-/-- **Bregman cocoercivity lower bound** (`\label{lem:f_glob_smooth}`, Beck 2017 Theorem 5.8):
+/-- **Bregman cocoercivity lower bound** (Lemma 4, `main.tex:478-485`, Beck 2017 Theorem 5.8):
 for any convex and $L_{\mathrm{s}}$-smooth function $f$ ($L_{\mathrm{s}} > 0$),
 $f(y) \ge f(x) + \langle \nabla f(x), y - x \rangle +
 \frac{1}{2L_{\mathrm{s}}}\|\nabla f(y) - \nabla f(x)\|^2$. -/

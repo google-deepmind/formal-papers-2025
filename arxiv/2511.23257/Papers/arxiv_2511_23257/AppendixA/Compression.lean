@@ -63,7 +63,7 @@ lines 1657–1683):
   `lagrangeKernelPoly_mu1VecMin`, `polyP1Plus_eq_zero_imp_im_eq_zero`,
   `polyP1Minus_eq_zero_imp_im_eq_zero`, `isAlgebraic_of_polyP1Plus_eq_zero`,
   `isAlgebraic_of_polyP1Minus_eq_zero`.
-- Anti-periodic modes and extremal eigenspaces (`Fact (i)`–`(ii)`, `lines 1677–1683`):
+- Anti-periodic modes and extremal eigenspaces (`Fact A.4 (i)`–`(ii)`, `lines 1677–1683`):
   `antiPeriodicModeLp`, `antiPeriodicBasis`, `muEig`, `muOp_antiPeriodicModeLp`,
   `isSelfAdjoint_muOp`, `re_inner_muOp_bounds`, `fPlusLp`, `fMinusLp`, `gPlusLp`, `gMinusLp`,
   `muOp_eq_max_smul_iff`, `muOp_eq_min_smul_iff`, `finrank_eigenspace_muOp_max`,

@@ -23,18 +23,18 @@ Ionescu–Tulcea trajectory measure `aosiTrajLaw` on `ℕ → ℕ`, its coincide
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.13226».CausalSchedulingPolicy`,
-  `Papers.«arxiv-2501.13226».stationaryCausalPolicy`.
-* `Papers.«arxiv-2501.13226».aosiStepKernel`, `Papers.«arxiv-2501.13226».aosiTrajLaw`,
-  `Papers.«arxiv-2501.13226».aosiTrajLaw_stationaryCausalPolicy_eq_markovChainLaw`.
-* `Papers.«arxiv-2501.13226».integral_eval_zero_aosiTrajLaw`,
-  `Papers.«arxiv-2501.13226».integral_eval_succ_aosiTrajLaw`,
-  `Papers.«arxiv-2501.13226».integral_state_le_aosiTrajLaw`.
-* `Papers.«arxiv-2501.13226».expectedFiniteAvgCost`,
-  `Papers.«arxiv-2501.13226».longRunAvgCost`,
-  `Papers.«arxiv-2501.13226».longRunAvgCost_nonneg`,
-  `Papers.«arxiv-2501.13226».longRunAvgCost_le`,
-  `Papers.«arxiv-2501.13226».tendsto_longRunAvgCost_eq`.
+* `Papers.arxiv_2501_13226.CausalSchedulingPolicy`,
+  `Papers.arxiv_2501_13226.stationaryCausalPolicy`.
+* `Papers.arxiv_2501_13226.aosiStepKernel`, `Papers.arxiv_2501_13226.aosiTrajLaw`,
+  `Papers.arxiv_2501_13226.aosiTrajLaw_stationaryCausalPolicy_eq_markovChainLaw`.
+* `Papers.arxiv_2501_13226.integral_eval_zero_aosiTrajLaw`,
+  `Papers.arxiv_2501_13226.integral_eval_succ_aosiTrajLaw`,
+  `Papers.arxiv_2501_13226.integral_state_le_aosiTrajLaw`.
+* `Papers.arxiv_2501_13226.expectedFiniteAvgCost`,
+  `Papers.arxiv_2501_13226.longRunAvgCost`,
+  `Papers.arxiv_2501_13226.longRunAvgCost_nonneg`,
+  `Papers.arxiv_2501_13226.longRunAvgCost_le`,
+  `Papers.arxiv_2501_13226.tendsto_longRunAvgCost_eq`.
 
 ## Source correspondence
 
@@ -54,10 +54,12 @@ open scoped ENNReal Topology
 
 /-- A causal (history-dependent) deterministic scheduling policy chooses an action `Fin 3` at each
 time `t : ℕ` as a function of the observed AoSI history on `Finset.Iic t`. -/
+@[nolint defsWithUnderscore]
 abbrev CausalSchedulingPolicy : Type := (t : ℕ) → ((i : Finset.Iic t) → ℕ) → Fin 3
 
 /-- Embedding of a stationary state-feedback policy `σ : ℕ → Fin 3` into
 `CausalSchedulingPolicy` by evaluating `σ` at the current state at time `t`. -/
+@[nolint defsWithUnderscore]
 def stationaryCausalPolicy (σ : ℕ → Fin 3) : CausalSchedulingPolicy :=
   fun t h ↦ σ (h ⟨t, Finset.mem_Iic.mpr le_rfl⟩)
 
@@ -80,6 +82,7 @@ variable (r₀ r₁ ρ p q : ℝ) (hr₀ : 0 ≤ r₀) (hr₀₁ : r₀ ≤ 1) (
 
 /-- Time-`t` history-dependent Markov transition kernel driving the Ionescu–Tulcea trajectory
 measure under causal scheduling policy `π`. -/
+@[nolint defsWithUnderscore]
 def aosiStepKernel (π : CausalSchedulingPolicy) (t : ℕ) : Kernel ((i : Finset.Iic t) → ℕ) ℕ :=
   Kernel.ofPMF (fun h ↦
     aosiStepPMF r₀ r₁ ρ p q hr₀ hr₀₁ hr₁ hr₁₁ hρ₀ hρ₁ hp₀ hp₁ hq₀ hq₁
@@ -92,6 +95,7 @@ instance instIsMarkovKernelAosiStepKernel (π : CausalSchedulingPolicy) (t : ℕ
 
 /-- Ionescu–Tulcea probability law on AoSI trajectories `ℕ → ℕ` started deterministically at `s₀`
 under causal scheduling policy `π`. -/
+@[nolint defsWithUnderscore]
 def aosiTrajLaw (s₀ : ℕ) (π : CausalSchedulingPolicy) : Measure (ℕ → ℕ) :=
   Kernel.trajMeasure (X := fun _ : ℕ ↦ ℕ) (Measure.dirac s₀)
     (aosiStepKernel r₀ r₁ ρ p q hr₀ hr₀₁ hr₁ hr₁₁ hρ₀ hρ₁ hp₀ hp₁ hq₀ hq₁ π)
@@ -402,6 +406,7 @@ variable (r₀ r₁ ρ p q lam₁ lam₂ : ℝ) (hr₀ : 0 ≤ r₀) (hr₀₁ :
 
 /-- Finite-horizon expected average cost over horizon `T` under causal scheduling policy `π`
 started at AoSI state `s₀`. Evaluates to `0` at `T = 0`. -/
+@[nolint defsWithUnderscore]
 def expectedFiniteAvgCost (s₀ : ℕ) (π : CausalSchedulingPolicy) (T : ℕ) : ℝ :=
   (1 / (T : ℝ)) *
     ∫ ω, (∑ t ∈ Finset.range T,
@@ -410,6 +415,7 @@ def expectedFiniteAvgCost (s₀ : ℕ) (π : CausalSchedulingPolicy) (T : ℕ) :
 
 /-- Infinite-horizon long-run average cost `liminf_{T → ∞} expectedFiniteAvgCost ... T` under
 causal scheduling policy `π` started at `s₀`. -/
+@[nolint defsWithUnderscore]
 def longRunAvgCost (s₀ : ℕ) (π : CausalSchedulingPolicy) : ℝ :=
   Filter.liminf
     (expectedFiniteAvgCost r₀ r₁ ρ p q lam₁ lam₂

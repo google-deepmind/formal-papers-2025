@@ -2,17 +2,20 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jihun Kim, Yuchen Fang, Javad Lavaei, "On
    the Sharp Input-Output Analysis of Nonlinear Systems under Adversarial Attacks",
-   arXiv:2505.11688v1, https://arxiv.org/abs/2505.11688. Original paper copyright (c) 2026 the
+   arXiv:2505.11688v3, https://arxiv.org/abs/2505.11688. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2505_11688.SubGaussian
+public import Mathlib.Probability.Moments.SubGaussian
+public import PaperLib.Probability.Moments.OrliczPsiNorm
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
+import PaperLib.Probability.Moments.OrliczCondExp
+import Papers.arxiv_2505_11688.SubGaussian
 
 /-!
 # Conditional Sub-Gaussian Processes and Directional Vector Orlicz Norms
@@ -20,7 +23,7 @@ import Mathlib.MeasureTheory.Function.ConditionalExpectation.CondJensen
 Conditional $\psi_2$ sub-Gaussianity (`HasCondPsi2`), conditional Azuma-Hoeffding concentration for
 adapted magnitude sums, directional $\psi_2$ Orlicz norms (`eVecPsi2Norm`, `vecPsi2Norm`,
 `MemVecPsi2`) on `EuclideanSpace ℝ (Fin d)`, sharp $\sqrt{d}$ norm comparison, and an explicit
-two-dimensional Rademacher separation witness (`arXiv:2505.11688v1`).
+two-dimensional Rademacher separation witness (`arXiv:2505.11688v3`).
 
 ## Main declarations
 
@@ -36,12 +39,12 @@ two-dimensional Rademacher separation witness (`arXiv:2505.11688v1`).
 
 ## Source correspondence
 
-In `iclr2026_conference.tex` (`arXiv:2505.11688v1`):
-* `\label{prelimsub}`, `\label{subgvec}`, `\eqref{normdef}` — `eVecPsi2Norm`, `vecPsi2Norm`,
+In `example_paper.tex` (`arXiv:2505.11688v3`):
+* `Appendix B`, `Definition B.4`, `Eq. (28)` — `eVecPsi2Norm`, `vecPsi2Norm`,
   `MemVecPsi2`, `memVecPsi2_iff_forall_inner`, `psiOrliczNorm_two_inner_le_vecPsi2Norm`,
   `vecPsi2Norm_le_psiOrliczNorm_norm`, `psiOrliczNorm_norm_le_sqrt_mul_vecPsi2Norm`,
   `exists_fin_two_vecPsi2Norm_lt_psiOrliczNorm_norm`.
-* `\label{subattacks}`, `\label{normmax}` — `HasCondPsi2`, `hasCondPsi2_iff`,
+* `Assumption 2.6`, `Lemma D.9` — `HasCondPsi2`, `hasCondPsi2_iff`,
   `HasCondPsi2.mono_scale`, `HasCondPsi2.integrable`, `HasCondPsi2.condExp_abs_le`,
   `HasCondPsi2.sub_condExp`, `HasCondPsi2.condExp_exp_mul_sub_condExp_le`,
   `HasCondPsi2.hasCondSubgaussianMGF_centered`, `measureReal_sum_abs_ge_le_of_hasCondPsi2`,
@@ -49,8 +52,8 @@ In `iclr2026_conference.tex` (`arXiv:2505.11688v1`):
 
 ## Formalization notes
 
-* Statement discrepancy in the illustrative remark of `\label{subgvec}` (line 698): the supremum in
-  `\eqref{normdef}` ranges over deterministic $x \in \mathbb{R}^d$ with $\|x\|_2 \le 1$, whereas
+* Statement discrepancy in the illustrative remark of `Definition B.4` (line 814): the supremum in
+  `Eq. (28)` ranges over deterministic $x \in \mathbb{R}^d$ with $\|x\|_2 \le 1$, whereas
   $w / \|w\|_2$ depends on $\omega$. In general only
   $\|w\|_{\psi_2} \le \||\!|w|\!|_2\|_{\psi_2} \le \sqrt{d}\,\|w\|_{\psi_2}$ holds
   (`vecPsi2Norm_le_psiOrliczNorm_norm`, `psiOrliczNorm_norm_le_sqrt_mul_vecPsi2Norm`); on

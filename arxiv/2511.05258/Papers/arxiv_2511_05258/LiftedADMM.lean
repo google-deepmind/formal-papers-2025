@@ -45,7 +45,7 @@ exact fixed-point optimality, and closed-form quadratic `z`-updates for `exp.ref
 ## Formalization Notes
 
 In `paperv2.tex` (`L645, L647`), `(C)` writes `min { f(y) | ... }` and `f(y) = ⟨c, y⟩` (reducing
-`(C)` to `\eqref{eq:P}`, i.e. `(SDTO)`), whereas `(L)` at `L660`, `\eqref{eq.alm_subz}` at `L690`,
+`(C)` to `(SDTO)`), whereas `(L)` at `L660`, Eq. (9) at `L690`,
 and `(SDTO)` at `L379` apply `f(z)` (resp. `⟨c, z⟩`) to `z`. Here `constrainedFeasible`,
 `IsConstrainedOptimal`, `Lagrangian`, and `augLagrangian` align the objective as `f : Z → ℝ`.
 -/
@@ -895,5 +895,12 @@ theorem thresholdProgram_zStep_maximallyMixed (K : ProperCone ℝ (HermTensorSpa
   · have hle := (isLADMMZStep_iff.mp hz').2 0 h0_coneZ
     rw [hval, hval] at hle; linarith [(ProperCone.mem_positive (R := ℝ)).mp hz'.1]
 end ExampleRef2
+
+attribute [nolint defsWithUnderscore]
+  IsUPOptimal IsUPLocalMin IsSmoothLift liftedObjective spuriousCostTensor spuriousLiftPoint
+  unipartiteRealFactorMat unipartiteHermFactorMat constrainedFeasible IsConstrainedOptimal
+  Lagrangian augLagrangian IsLagrangianSaddlePoint IsLADMMXStep IsLADMMApproxXStep
+  IsLADMMZStep IsLADMMDualUpdate IsLADMMNextStep thresholdAugCoeffA thresholdAugCoeffB
+  thresholdAugConstC
 
 end Papers.arxiv_2511_05258

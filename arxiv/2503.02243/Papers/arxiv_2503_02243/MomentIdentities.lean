@@ -61,6 +61,7 @@ and `HasCentralMomentLimits`. All results are proved under standard Lean axioms.
   `HasCentralMomentLimits`, `eta1`, `tendsto_mul_boasBuckDurrmeyerOp_central_one`,
   `tendsto_mul_boasBuckDurrmeyerOp_central_two`, `mul_one_add_le_eta1`,
   `eventually_boasBuckDurrmeyerOp_central_two_le`,
+  `eventually_boasBuckDurrmeyerOp_central_two_le_mul_one_add`,
   `exists_quad_bound_boasBuckDurrmeyerOp_central_two`.
 
 ## Formalization Notes
@@ -70,11 +71,14 @@ and `HasCentralMomentLimits`. All results are proved under standard Lean axioms.
   $(\mathcal{V}'(1))^2 \xi''(p(x)) / \xi(p(x))$; disproved in `Korovkin.lean`.
 * Section 2, line 144 (`arXiv:2503.02243v1`): the printed $-n\,\xi'(p(x))/\xi(p(x))$ inside
   the limit for $\ell_2(x)$ replaces the $-2$ from Lemma 2.3 and diverges to $-\infty$.
-* Section 2, Lemma 2.4, lines 150 and 158-163 (`arXiv:2503.02243v1`): omits
-  $\xi'(\mathcal{V}(1))/\xi(\mathcal{V}(1))$ at $x = 0$ and replaces $x^2 + x + 1$ with $x(x+1)$.
+* Section 2, Lemma 2.4, lines 158-163 (`arXiv:2503.02243v1`): the finite-$n$ bound
+  $\tilde{\mathcal{B}}_n((s-x)^2; x) \le \mathcal{M} x(x+1)/n$ fails at $x = 0$ because the
+  $O(n^{-2})$ constant term can be strictly positive; repaired pointwise in $x$ with
+  $x^2 + x + 1$ on $[0, \infty)$ and eventually with a $(B, M)$-uniform constant times
+  $x(x+1)/n$ for $x > 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_02243
 
@@ -623,12 +627,12 @@ structure IsConvergentBoasBuck (B : BoasBuckSetup) (l₁ l₂ : ℝ → ℝ) : P
 structure HasCentralMomentLimits (B : BoasBuckSetup) (l₁ l₂ : ℝ → ℝ) (M : ℝ) : Prop where
   toIsConvergent : IsConvergentBoasBuck B l₁ l₂
   M_pos : 0 < M
-  l₂_nonneg : ∀ x : ℝ, 0 ≤ x → 0 ≤ l₂ x
   l₂_le_M : ∀ x : ℝ, 0 ≤ x → l₂ x ≤ M
   U_second_deriv_nonneg : 0 ≤ 2 + iteratedDeriv 2 B.U 1
 
 /-- Asymptotic coefficient `η_1(x) = l₂(x) x^2 + (2 + U''(1)) x` of `n * tilde{B}_n((s-x)^2; x)`
 from Lemma 2.4. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def eta1 (B : BoasBuckSetup) (l₂ : ℝ → ℝ) (x : ℝ) : ℝ :=
   l₂ x * x ^ 2 + (2 + iteratedDeriv 2 B.U 1) * x
 
@@ -784,6 +788,22 @@ lemma eventually_boasBuckDurrmeyerOp_central_two_le (B : BoasBuckSetup) {l₁ l�
   filter_upwards [hev, eventually_ge_atTop 1] with n hn h1
   have hn0 : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr h1
   exact (le_div_iff₀ hn0).mpr (by linarith)
+
+/-- Pointwise eventual upper bound on `(0, ∞)` with a `(B, M)`-uniform constant: for `x > 0`,
+eventually in `n` (with threshold depending on `x`),
+`tilde{B}_n((s - x)^2; x) <= (max M (2 + U''(1)) + 1) * x * (x + 1) / n`. -/
+lemma eventually_boasBuckDurrmeyerOp_central_two_le_mul_one_add (B : BoasBuckSetup)
+    {l₁ l₂ : ℝ → ℝ} {M : ℝ} (h : HasCentralMomentLimits B l₁ l₂ M) {x : ℝ} (hx : 0 < x) :
+    ∀ᶠ n : ℕ in atTop,
+      boasBuckDurrmeyerOp B n (fun s : ℝ ↦ (s - x) ^ 2) x ≤
+        (max M (2 + iteratedDeriv 2 B.U 1) + 1) * x * (x + 1) / (n : ℝ) := by
+  have hε : 0 < x * (x + 1) := by positivity
+  filter_upwards [eventually_boasBuckDurrmeyerOp_central_two_le B h.toIsConvergent hx.le hε]
+    with n hn
+  have h1 := mul_one_add_le_eta1 B h hx.le
+  have hsum : eta1 B l₂ x + x * (x + 1) ≤
+      (max M (2 + iteratedDeriv 2 B.U 1) + 1) * x * (x + 1) := by linarith
+  exact hn.trans (div_le_div_of_nonneg_right hsum (Nat.cast_nonneg n))
 
 /-- Repaired Lemma 2.4 pointwise quadratic bound: for each `x ≥ 0`, there exists `C > 0` such
 that for all `n ≥ 2`, `tilde{B}_n((s - x)^2; x) <= C * (x^2 + x + 1) / n` (replacing `x(x+1)`

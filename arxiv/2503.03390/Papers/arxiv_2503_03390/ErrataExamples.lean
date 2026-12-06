@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Compiling Counterexamples to Lemma, Corollary, and Example Discrepancies
 
 This module provides compiling, genuine-carrier counterexamples under standard Lean axioms to
-source discrepancies in Lemma `\ref{L-final}`, Corollary `\ref{C-final}`, and Examples 1, 4, 5
+source discrepancies in Lemma 1, Corollary 2, and Examples 1, 4, 5
 recorded in `README.md#formalization-notes` for `arXiv:2503.03390`.
 -/
 
@@ -44,19 +44,19 @@ private lemma mem_spaceCurveLocus_pair {f g : MvPolynomial (Fin 3) ℂ} {x : Fin
     rcases Ideal.mem_span_pair.mp hp with ⟨a, b, rfl⟩
     simp [hf, hg]
 
-/-! ### Part 2: Counterexamples to Lemma `\ref{L-final}` -/
+/-! ### Part 2: Counterexamples to Lemma 1 -/
 
 /-- When `H₂ = 1` (`d₂ = 0`, `H₁ = x₁`), `H₂.totalDegree = 0` (so `(k + j₀) / deg(H₂) - k` divides
 by zero), and the paper's formula `(n + k) * d₂ - j₀ = 0` strictly underestimates the true
 degree `1 = (n + k) * (d₂ + 1) - j₀` of `triangularPoly`. -/
 theorem errata_L_final_deg_H2_zero :
-    let H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0
+    (let H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0
     let H₂ : MvPolynomial (Fin 3) ℂ := 1
     let b : ℕ → ℂ := fun j ↦ if j = 0 then 2 else 0
     H₂.totalDegree = 0 ∧
       (0 + 1) * H₂.totalDegree - 0 = 0 ∧
       (triangularPoly H₁ H₂ 1 0 0 (fun _ ↦ 0) b).natDegree = 1 ∧
-      (triangularPoly H₁ H₂ 1 0 0 (fun _ ↦ 0) b).coeff 1 = 1 := by
+      (triangularPoly H₁ H₂ 1 0 0 (fun _ ↦ 0) b).coeff 1 = 1) := by
   dsimp only
   have hpoly : triangularPoly (MvPolynomial.X 0) 1 1 0 0 (fun _ ↦ 0)
       (fun j ↦ if j = 0 then 2 else 0) = Polynomial.X := by
@@ -72,14 +72,14 @@ theorem errata_L_final_deg_H2_zero :
 paper's claimed degree `μ_paper = (n + k) * deg(H₂) - j₀ = 1` disagrees with the actual degree
 `3 = (n + k) * (d₂ + 1) - j₀` of `triangularPoly`. -/
 theorem errata_L_final_mu_formula_pos_deg :
-    let H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0 * MvPolynomial.X 2
+    (let H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0 * MvPolynomial.X 2
     let H₂ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 2
     let b : ℕ → ℂ := fun j ↦ if j = 0 then 2 else 0
     H₂.totalDegree = 1 ∧
       rhoLead H₂ 1 1 (fun _ ↦ 0) = 1 ∧
       (1 + 1) * H₂.totalDegree - 1 = 1 ∧
       (triangularPoly H₁ H₂ 1 1 0 (fun _ ↦ 0) b).natDegree = 3 ∧
-      (triangularPoly H₁ H₂ 1 1 0 (fun _ ↦ 0) b).coeff 3 = 1 := by
+      (triangularPoly H₁ H₂ 1 1 0 (fun _ ↦ 0) b).coeff 3 = 1) := by
   dsimp only
   have hpoly : triangularPoly (MvPolynomial.X 0 * MvPolynomial.X 2) (MvPolynomial.X 2) 1 1 0
       (fun _ ↦ 0) (fun j ↦ if j = 0 then 2 else 0) = Polynomial.X ^ 3 := by
@@ -93,18 +93,18 @@ theorem errata_L_final_mu_formula_pos_deg :
   exact ⟨rfl, by simp [rhoLead_def, h2Series_def], by norm_num,
     Polynomial.natDegree_X_pow 3, by simp⟩
 
-/-- In Lemma `\ref{L-final}`, `ρ_j` (and hence `Λ_j` at fixed `b_j = 0` and fixed `a`) genuinely
+/-- In Lemma 1, `ρ_j` (and hence `Λ_j` at fixed `b_j = 0` and fixed `a`) genuinely
 depends on `b₀, ..., b_{j-1}`, contradicting the statement's omission of `b`-arguments in
 `ρ_j(a₀, ..., a_{r+j})`. -/
 theorem errata_L_final_rho_depends_on_b :
-    let H₁ : MvPolynomial (Fin 3) ℂ := (MvPolynomial.X 1) ^ 2
+    (let H₁ : MvPolynomial (Fin 3) ℂ := (MvPolynomial.X 1) ^ 2
     let H₂ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 1
     let a : ℕ → ℂ := fun s ↦ if s ≤ 1 then 1 else 0
     let b₁ : ℕ → ℂ := fun _ ↦ 0
     let b₂ : ℕ → ℂ := fun i ↦ if i = 0 then 1 else 0
     b₁ 1 = b₂ 1 ∧
       rhoRhs H₁ H₂ 1 0 a b₁ 1 = 2 ∧ rhoRhs H₁ H₂ 1 0 a b₂ 1 = 1 ∧
-      lambdaCoeff H₁ H₂ 1 1 1 0 0 a b₁ 1 = -2 ∧ lambdaCoeff H₁ H₂ 1 1 1 0 0 a b₂ 1 = -1 := by
+      lambdaCoeff H₁ H₂ 1 1 1 0 0 a b₁ 1 = -2 ∧ lambdaCoeff H₁ H₂ 1 1 1 0 0 a b₂ 1 = -1) := by
   dsimp only
   set H₁ : MvPolynomial (Fin 3) ℂ := (MvPolynomial.X 1) ^ 2
   set H₂ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 1
@@ -135,17 +135,17 @@ theorem errata_L_final_rho_depends_on_b :
   rw [hrho1] at hl1; rw [hrho2] at hl2
   exact ⟨by simp, hrho1, hrho2, by simpa [b₁] using hl1, by simpa [b₂] using hl2⟩
 
-/-- Sharpness of `j₀ ≤ n` in Lemma `\ref{L-final}`: for `d₂ = 2`, `H₂ = x₁ x₄`, `H₁ = x₂ x₁²`,
+/-- Sharpness of `j₀ ≤ n` in Lemma 1: for `d₂ = 2`, `H₂ = x₁ x₄`, `H₁ = x₂ x₁²`,
 `k = 2`, `j₀ = 2`, and `n = 1 < j₀`, even though `(n + k) * d₂ - j₀ = 4 ≥ k`, truncating `a` at
 `n + k = 3` drops `a₄ = 1` and breaks the `j = 2` triangular equation. -/
 theorem errata_L_final_n_lt_j0_truncation :
-    let H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 1 * (MvPolynomial.X 0) ^ 2
+    (let H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 1 * (MvPolynomial.X 0) ^ 2
     let H₂ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0 * MvPolynomial.X 2
     let a : ℕ → ℂ := fun s ↦ if s = 4 then 1 else 0
     let b : ℕ → ℂ := fun _ ↦ 0
     (1 + 2) * 2 - 2 ≥ 2 ∧ rhoLead H₂ 2 2 a = 1 ∧
       lambdaCoeff H₁ H₂ 2 2 1 0 2 a b 2 = 0 ∧
-      b 2 * rhoLead H₂ 2 2 a - rhoRhs H₁ H₂ 2 2 a b 2 = -1 := by
+      b 2 * rhoLead H₂ 2 2 a - rhoRhs H₁ H₂ 2 2 a b 2 = -1) := by
   dsimp only
   set H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 1 * (MvPolynomial.X 0) ^ 2
   set H₂ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0 * MvPolynomial.X 2
@@ -165,17 +165,17 @@ theorem errata_L_final_n_lt_j0_truncation :
   have hrhs : rhoRhs H₁ H₂ 2 2 a b 2 = 1 := by simp [rhoRhs_def, h1Series_def, H₁, a, b]
   exact ⟨by norm_num, by simp [rhoLead_def, h2Series_def, H₂], hlam, by rw [hrhs]; simp⟩
 
-/-! ### Part 3: Counterexamples to Corollary `\ref{C-final}` Indexing Typos -/
+/-! ### Part 3: Counterexamples to Corollary 2 Indexing Typos -/
 
-/-- Witness for the Corollary `\ref{C-final}` indexing typo (L932): for `k = 1, m = 1`, the
+/-- Witness for the Corollary 2 indexing typo (L932): for `k = 1, m = 1`, the
 coefficient of `t^{μ - m - k}` is `Λ_{m+k} = Λ₂ = 2`, distinct from `Λ_k = Λ₁ = 1`. -/
 theorem errata_C_final_lambda_index :
-    let H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0
+    (let H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0
     let H₂ : MvPolynomial (Fin 3) ℂ := 1
     let b : ℕ → ℂ := fun i ↦ if i = 1 then 1 else if i = 2 then 2 else 0
     lambdaCoeff H₁ H₂ 0 1 1 1 0 (fun _ ↦ 0) b 1 = 1 ∧
       lambdaCoeff H₁ H₂ 0 1 1 1 0 (fun _ ↦ 0) b (1 + 1) = 2 ∧
-      (triangularPoly H₁ H₂ 1 1 1 (fun _ ↦ 0) b).coeff ((1 + 1) * 1 - 0 - 1 - 1) = 2 := by
+      (triangularPoly H₁ H₂ 1 1 1 (fun _ ↦ 0) b).coeff ((1 + 1) * 1 - 0 - 1 - 1) = 2) := by
   dsimp only
   have hpoly : triangularPoly (MvPolynomial.X 0) 1 1 1 1 (fun _ ↦ 0)
       (fun i ↦ if i = 1 then 1 else if i = 2 then 2 else 0) =
@@ -186,15 +186,15 @@ theorem errata_C_final_lambda_index :
     norm_num [Polynomial.C_ofNat]; ring
   simp only [lambdaCoeff_def, hpoly]; norm_num [Polynomial.coeff_X]
 
-/-- Witness for the Corollary `\ref{C-final}` missing ellipsis (L931): for `k = 1, m = 3`, the
+/-- Witness for the Corollary 2 missing ellipsis (L931): for `k = 1, m = 3`, the
 literal printed polynomial `b₀ t⁴ + b₁ t³ + b₂ t² + b₄` omits `b₃ t` and disagrees with
 `truncPolyX3 1 3 b` at `b = ![0, 0, 0, 1, 0]`. -/
 theorem errata_C_final_missing_term :
-    let b : ℕ → ℂ := fun i ↦ if i = 3 then 1 else 0
+    (let b : ℕ → ℂ := fun i ↦ if i = 3 then 1 else 0
     let printed : Polynomial ℂ :=
       Polynomial.C (b 0) * Polynomial.X ^ 4 + Polynomial.C (b 1) * Polynomial.X ^ 3 +
         Polynomial.C (b 2) * Polynomial.X ^ 2 + Polynomial.C (b 4)
-    printed.coeff 1 = 0 ∧ (truncPolyX3 1 3 b).coeff 1 = 1 ∧ printed ≠ truncPolyX3 1 3 b := by
+    printed.coeff 1 = 0 ∧ (truncPolyX3 1 3 b).coeff 1 = 1 ∧ printed ≠ truncPolyX3 1 3 b) := by
   dsimp only
   have htr : (truncPolyX3 1 3 (fun i ↦ if i = 3 then (1 : ℂ) else 0)).coeff 1 = 1 := by
     rw [truncPolyX3_def]; simp [Polynomial.coeff_X]
@@ -202,7 +202,7 @@ theorem errata_C_final_missing_term :
   have hc := congrArg (fun p : Polynomial ℂ ↦ p.coeff 1) heq
   simp only [htr] at hc; norm_num at hc
 
-/-! ### Part 4: Example 1 (`\label{E-infbranches}`) Truncation Discrepancy at `z⁻⁴` -/
+/-! ### Part 4: Example 1 Truncation Discrepancy at `z⁻⁴` -/
 
 /-- Adding a `w⁶` (`z⁻⁵`) term `c₆ w⁶` to `φ₂` shifts the `w⁶` coefficient of `φ₂ - φ₂²` (which
 is the `z⁻⁴` coefficient of `r₃ = z r₂ - r₂²`) by `(1 - 2 φ₂(0)) * c₆`. -/
@@ -224,6 +224,7 @@ theorem errata_ex1_lift_shift (φ₂ : PowerSeries ℂ) (c₆ : ℂ) :
   ring
 
 /-- Formal power-series version of `ex1HomogAtInf`, matching `ex1HomogAtInf_def` on polynomials. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1HomogAtInfPS (φ : PowerSeries ℂ) : PowerSeries ℂ :=
   -(φ - φ ^ 2) ^ 2 + PowerSeries.X * (φ - φ ^ 2) +
     (2 * PowerSeries.X ^ 2 - PowerSeries.X ^ 3) * φ + 2 * PowerSeries.X ^ 4
@@ -380,7 +381,7 @@ theorem errata_ex1_branch4_discrepancy (φ : PowerSeries ℂ)
     rw [coeff_sub_sq_ps_six, h0, h1, h2, h3, h4, h5, h6]; norm_num
   exact ⟨h6, hlift, by rw [hlift]; norm_num⟩
 
-/-! ### Part 5: Example 4 (`\label{E-method-ant-b-new}`) Discrepancies -/
+/-! ### Part 5: Example 4 Discrepancies -/
 
 /-- Example 4, Branch 1: the paper's `(b₀, b₁) = (0, 0)` does not annihilate `Λ₀ = b₀ + 1`,
 `Λ₁ = b₁ + 1` (both equal `1 ≠ 0`), while the unique solution is `(-1, -1)`. -/
@@ -411,28 +412,33 @@ theorem errata_ex4_branch2_discrepancy :
   refine ⟨by norm_num, by rw [hc_sol.2.2.2.1]; norm_num, by rw [hc_sol.2.2.2.1]; norm_num,
     by norm_num, by rw [hc_zero.2.2.2.2]; norm_num, by rw [hc_zero.2.2.2.2]; norm_num⟩
 
-/-! ### Part 6: Example 5 (`\label{E-conjugate}`) `4 x_31` Typo Analysis -/
+/-! ### Part 6: Example 5 `4 x_31` Typo Analysis -/
 
 /-- Intended `f₁` of Example 5 (`4 x₃`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ce5F1WithX3 : MvPolynomial (Fin 3) ℂ :=
   2 * (MvPolynomial.X 0) ^ 3 + MvPolynomial.X 0 * (MvPolynomial.X 2) ^ 2 +
     (MvPolynomial.X 2) ^ 3 + 4 * MvPolynomial.X 2
 
 /-- Alternative reading `4 x₁` of the typo `4 x_31` in Example 5. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce5F1WithX1 : MvPolynomial (Fin 3) ℂ :=
   2 * (MvPolynomial.X 0) ^ 3 + MvPolynomial.X 0 * (MvPolynomial.X 2) ^ 2 +
     (MvPolynomial.X 2) ^ 3 + 4 * MvPolynomial.X 0
 
 /-- Alternative reading `4 x₃ x₁` of the typo `4 x_31` in Example 5. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce5F1WithX3X1 : MvPolynomial (Fin 3) ℂ :=
   2 * (MvPolynomial.X 0) ^ 3 + MvPolynomial.X 0 * (MvPolynomial.X 2) ^ 2 +
     (MvPolynomial.X 2) ^ 3 + 4 * MvPolynomial.X 2 * MvPolynomial.X 0
 
 /-- Second defining polynomial `-x₁² - x₃² + x₂` of Example 5. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce5F2 : MvPolynomial (Fin 3) ℂ :=
   -(MvPolynomial.X 0) ^ 2 - (MvPolynomial.X 2) ^ 2 + MvPolynomial.X 1
 
 /-- Projected plane polynomial `f^p` of Example 5. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce5Fp : MvPolynomial (Fin 2) ℂ :=
   -2 * (MvPolynomial.X 0) ^ 6 + (MvPolynomial.X 0) ^ 4 * MvPolynomial.X 1 +
     8 * (MvPolynomial.X 0) ^ 4 - 4 * (MvPolynomial.X 0) ^ 2 * (MvPolynomial.X 1) ^ 2 -
@@ -440,10 +446,12 @@ noncomputable def ce5Fp : MvPolynomial (Fin 2) ℂ :=
     16 * (MvPolynomial.X 0) ^ 2 + 8 * (MvPolynomial.X 1) ^ 2 + 16 * MvPolynomial.X 1
 
 /-- Lift numerator `h₁ = -(x₁³ + x₁ x₂)` of Example 5. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce5H1 : MvPolynomial (Fin 2) ℂ :=
   -((MvPolynomial.X 0) ^ 3 + MvPolynomial.X 0 * MvPolynomial.X 1)
 
 /-- Lift denominator `h₂ = -x₁² + x₂ + 4` of Example 5. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce5H2 : MvPolynomial (Fin 2) ℂ :=
   -(MvPolynomial.X 0) ^ 2 + MvPolynomial.X 1 + 4
 

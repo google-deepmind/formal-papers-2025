@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jagna Wiśniewska, "Two-boost problem for the
-   Newtonian potential at the infinity" ("The two-boost problem and the boundedness of Reeb
-   chords"), arXiv:2512.13373, https://arxiv.org/abs/2512.13373. Original paper copyright (c) 2026
-   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Jagna Wiśniewska, "Two-boost problem for
+   the Newtonian potential at the infinity", arXiv:2512.13373v2,
+   https://arxiv.org/abs/2512.13373. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2512_13373.CutoffPerturbation
@@ -15,7 +15,7 @@ public import Papers.arxiv_2512_13373.CutoffPerturbation
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
 /-!
-# Poisson Brackets of `H₁` and Empty-Set Criterion (`arXiv:2512.13373`, Section 2.2)
+# Poisson Brackets of `H₁` and Empty-Set Criterion (`arXiv:2512.13373v2`, Section 2.2)
 
 This module computes the Hamiltonian brackets `{H₁, r}`, `{H₁, {H₁, r}}`, and `{H₁, p_θ}` on
 `H₁⁻¹(c) ∩ T*(ℝ² \ B(R₁))` (`defXH1`) and proves that no point in

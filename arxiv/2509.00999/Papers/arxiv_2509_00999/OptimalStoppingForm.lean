@@ -10,12 +10,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_00999.VerificationAndMain
+public import Papers.arxiv_2509_00999.Defs
+
+import Papers.arxiv_2509_00999.VerificationAndMain
+import Papers.arxiv_2509_00999.ScaleHJB
+import Papers.arxiv_2509_00999.FluctuationIdentities
+import PaperLib.Probability.BrownianMotion.LevyCiesielski
 
 /-!
 # Optimal Stopping Region Form and Threshold Optimality (`arXiv:2509.00999v1`)
 
-Formalizes Proposition 1 (`\label{thm1}`, Eq. (11) `\label{11}`) and its supporting monotonicity
+Formalizes Proposition 1 (Eq. (11)) and its supporting monotonicity
 and increment estimates (Eqs. (14)–(16), Section 2.1 of `arXiv:2509.00999v1`) under standard Lean
 axioms: `drawdownTime_anti_x`, `valueFunction_sub_le_exp_sub`, `mem_stoppingRegion_of_le`,
 `thresholdStoppingTime_optimalBoundaryFn_eq_hittingAfter_stoppingRegion`,
@@ -92,11 +97,15 @@ private lemma integrable_and_integral_stopped_expPriceMartingale_le_one
       ∫ ω, stoppedValueReal (expPriceMartingale 0 r σ B) ρ ω ∂P ≤ 1 := by
   have := (hB.hasLaw_eval 0).isProbabilityMeasure
   let M : ℝ≥0 → Ω → ℝ := expPriceMartingale 0 r σ B
-  have hM_cont : ∀ ω, Continuous (M · ω) := fun ω ↦ Real.continuous_exp.comp
-    ((continuous_const.mul NNReal.continuous_coe).add (continuous_logPrice 0 r σ (hcont ω)))
+  have hM_cont : ∀ ω, Continuous (M · ω) := fun ω ↦ by
+    dsimp only [M]; simp_rw [expPriceMartingale_apply]
+    exact Real.continuous_exp.comp
+      ((continuous_const.mul NNReal.continuous_coe).add (continuous_logPrice 0 r σ (hcont ω)))
   have hstop_nn : ∀ ω, 0 ≤ stoppedValueReal M ρ ω := fun ω ↦ by
     rw [stoppedValueReal_def]
-    cases ρ ω with | top => exact le_rfl | coe u => exact (Real.exp_pos _).le
+    cases ρ ω with
+    | top => exact le_rfl
+    | coe u => dsimp only [M]; rw [expPriceMartingale_apply]; exact (Real.exp_pos _).le
   have hM0 : ∫ ω, M 0 ω ∂P = 1 := by
     rw [integral_congr_ae (g := fun _ ↦ (1 : ℝ)) (hB.eval_zero_ae_eq_zero.mono fun ω hB0 ↦ by
       simp [M, expPriceMartingale_apply, logPrice_apply, hB0]),
@@ -104,8 +113,14 @@ private lemma integrable_and_integral_stopped_expPriceMartingale_le_one
   let ρn : ℕ → Ω → WithTop ℝ≥0 := fun n ω ↦ min (ρ ω) ((n : ℝ≥0) : WithTop ℝ≥0)
   let ℱc : Filtration ℝ≥0 mΩ := ⟨fun _ ↦ mΩ, fun _ _ _ ↦ le_rfl, fun _ ↦ le_rfl⟩
   have hM_prog : IsStronglyProgressive ℱc M := StronglyAdapted.isStronglyProgressive_of_continuous
-    (fun t ↦ (Real.continuous_exp.measurable.comp (measurable_const.add
-      ((adapted_logPrice 0 r σ hB.adapted t).mono (ℱ.le t) le_rfl))).stronglyMeasurable) hM_cont
+    (fun t ↦ by
+      dsimp only [M]
+      rw [show expPriceMartingale 0 r σ B t =
+          fun ω ↦ Real.exp (-r * (t : ℝ) + logPrice 0 r σ B t ω) from
+        funext (expPriceMartingale_apply 0 r σ B t)]
+      exact (Real.continuous_exp.measurable.comp (measurable_const.add
+        ((adapted_logPrice 0 r σ hB.adapted t).mono (ℱ.le t) le_rfl))).stronglyMeasurable)
+    hM_cont
   have hρ_st : IsStoppingTime ℱc ρ := fun t ↦ ℱ.le t _ (hρ t)
   have hmeas_n : ∀ n, Measurable (stoppedValue M (ρn n)) := fun n ↦
     let hst := hρ_st.min (isStoppingTime_const ℱc n)
@@ -125,8 +140,10 @@ private lemma integrable_and_integral_stopped_expPriceMartingale_le_one
         exact hω t ht
     obtain ⟨hint_n, hexp_n⟩ := integral_stoppedValue_min_eq_of_dominated
       (martingale_expPriceMartingale hB 0 r σ) hM_cont hρ (n : ℝ≥0) hZ_int hdom
-    rw [← ofReal_integral_eq_lintegral_ofReal hint_n
-      (Eventually.of_forall fun _ ↦ (Real.exp_pos _).le), hexp_n, hM0, ENNReal.ofReal_one]
+    rw [← ofReal_integral_eq_lintegral_ofReal hint_n (Eventually.of_forall (fun ω ↦ by
+      dsimp only [stoppedValue, Pi.zero_apply]; rw [expPriceMartingale_apply]
+      exact (Real.exp_pos _).le)),
+      hexp_n, hM0, ENNReal.ofReal_one]
   have hpt_liminf : ∀ ω, ENNReal.ofReal (stoppedValueReal M ρ ω) ≤
       liminf (fun n : ℕ ↦ ENNReal.ofReal (stoppedValue M (ρn n) ω)) atTop := fun ω ↦ by
     cases hval : ρ ω with
@@ -184,7 +201,8 @@ theorem valueFunction_sub_le_exp_sub {Ω : Type*} {mΩ : MeasurableSpace Ω}
       rw [stoppedValueReal_coe _ ρ hval, stoppedValueReal_coe _ ρ hval,
         stoppedValueReal_coe _ (fun ω' ↦ min (ρ ω') (drawdownTime x xbar r σ c B ω'))
           ((hρ_min ω).trans hval)]
-      dsimp only [discountedPutPayoff_apply, assetPrice_apply, expPriceMartingale_apply]
+      rw [discountedPutPayoff_apply, discountedPutPayoff_apply, assetPrice_apply, assetPrice_apply,
+        expPriceMartingale_apply]
       rw [logPrice_eq_add_driftWiener y, logPrice_eq_add_driftWiener x,
         logPrice_eq_add_driftWiener 0, zero_add]
       set W := driftWiener r σ B u ω
@@ -236,8 +254,10 @@ theorem thresholdStoppingTime_optimalBoundaryFn_eq_hittingAfter_stoppingRegion
       hittingAfter (fun t ω ↦ (logPrice x r σ B t ω, runningMaxLogPrice x xbar r σ B t ω))
         (stoppingRegion ℱ B P r σ K c) 0 := by
   ext ω; rw [thresholdStoppingTime_def]; refine hittingAfter_congr fun t ↦ ?_
-  have hmemD : (logPrice x r σ B t ω, runningMaxLogPrice x xbar r σ B t ω) ∈ continuationDomain :=
-    le_max_of_le_right (le_processRunningMax_of_mem_Icc
+  have hmemD : (logPrice x r σ B t ω, runningMaxLogPrice x xbar r σ B t ω) ∈
+      continuationDomain := by
+    rw [mem_continuationDomain, runningMaxLogPrice_apply]
+    exact le_max_of_le_right (le_processRunningMax_of_mem_Icc
       (continuous_logPrice x r σ (hcont ω)) ⟨(zero_le : (0 : ℝ≥0) ≤ t), le_rfl⟩)
   have hiff := Set.ext_iff.mp (stoppingRegion_inter_continuationDomain hB hcont hr hσ hK hc)
     (logPrice x r σ B t ω, runningMaxLogPrice x xbar r σ B t ω)
@@ -262,8 +282,9 @@ theorem thresholdStoppingTime_optimalBoundaryFn_le_drawdownTime {Ω : Type*}
   rw [thresholdStoppingTime_def, drawdownTime_eq_hittingAfter_sub x xbar r σ c hcont]
   refine hittingAfter_le_of_imp fun t ht ↦ ?_
   simp only [mem_Ici, mem_Iic, sub_nonpos] at ht ⊢
-  have hle_M : logPrice x r σ B t ω ≤ runningMaxLogPrice x xbar r σ B t ω :=
-    le_max_of_le_right (le_processRunningMax_of_mem_Icc
+  have hle_M : logPrice x r σ B t ω ≤ runningMaxLogPrice x xbar r σ B t ω := by
+    rw [runningMaxLogPrice_apply]
+    exact le_max_of_le_right (le_processRunningMax_of_mem_Icc
       (continuous_logPrice x r σ (hcont ω)) ⟨(zero_le : (0 : ℝ≥0) ≤ t), le_rfl⟩)
   exact (le_optimalBoundaryFn_iff hle_M).mpr (Or.inr (Or.inl ht))
 
@@ -291,13 +312,19 @@ private lemma min_thresholdStoppingTime_drawdownTime_eq {Ω : Type*} (r σ K c x
   let τStar := optimalStoppingTime x r σ (optimalBarrier r σ K c) B ω
   let τD := drawdownTime x xbar r σ c B ω
   let τU := upperHitTime (driftWiener r σ B) x (Real.log K + c) ω
-  have hle_M : ∀ t : ℝ≥0, logPrice x r σ B t ω ≤ runningMaxLogPrice x xbar r σ B t ω := fun t ↦
-    le_max_of_le_right (le_processRunningMax_of_mem_Icc
+  have hle_M : ∀ t : ℝ≥0, logPrice x r σ B t ω ≤ runningMaxLogPrice x xbar r σ B t ω :=
+      fun t ↦ by
+    rw [runningMaxLogPrice_apply]
+    exact le_max_of_le_right (le_processRunningMax_of_mem_Icc
       (continuous_logPrice x r σ hcont) ⟨zero_le, le_rfl⟩)
-  have hth_star : τ_th ≤ τStar := hittingAfter_le_of_imp fun t ht ↦ by
+  have hth_star : τ_th ≤ τStar := by
+    dsimp only [τ_th, τStar]; rw [thresholdStoppingTime_def, optimalStoppingTime_def]
+    refine hittingAfter_le_of_imp fun t ht ↦ ?_
     simp only [mem_Iic, sub_nonpos] at ht ⊢
     exact (le_optimalBoundaryFn_iff (hle_M t)).mpr (Or.inl ht)
-  have hth_U : τ_th ≤ τU := hittingAfter_le_of_imp fun t ht ↦ by
+  have hth_U : τ_th ≤ τU := by
+    dsimp only [τ_th, τU]; rw [thresholdStoppingTime_def, upperHitTime_def]
+    refine hittingAfter_le_of_imp fun t ht ↦ ?_
     simp only [mem_Ici, mem_Iic, sub_nonpos] at ht ⊢
     have hXt : Real.log K + c ≤ logPrice x r σ B t ω := by
       rw [logPrice_eq_add_driftWiener]; linarith
@@ -310,11 +337,14 @@ private lemma min_thresholdStoppingTime_drawdownTime_eq {Ω : Type*} (r σ K c x
           min (min τStar τD) τU ≤ (t : WithTop ℝ≥0) := fun t ht ↦ by
         simp only [mem_Iic, sub_nonpos] at ht
         rcases (le_optimalBoundaryFn_iff (hle_M t)).mp ht with h1 | h2 | h3
-        · exact min_le_of_left_le (min_le_of_left_le (hittingAfter_le_of_mem zero_le h1))
-        · refine min_le_of_left_le (min_le_of_right_le (hittingAfter_le_of_mem zero_le ?_))
+        · dsimp only [τStar]; rw [optimalStoppingTime_def]
+          exact min_le_of_left_le (min_le_of_left_le (hittingAfter_le_of_mem zero_le h1))
+        · dsimp only [τD]; rw [drawdownTime_def]
+          refine min_le_of_left_le (min_le_of_right_le (hittingAfter_le_of_mem zero_le ?_))
           simp only [mem_Ici, runningMaxAssetPrice_eq_exp_runningMaxLogPrice x xbar r σ hcont t,
             assetPrice_apply, ← Real.exp_sub, Real.exp_le_exp]; exact h2
-        · refine min_le_of_right_le ?_
+        · dsimp only [τU]; rw [upperHitTime_def]
+          refine min_le_of_right_le ?_
           rw [runningMaxLogPrice_apply, le_max_iff] at h3
           obtain ⟨s, hs, hs_eq⟩ := exists_mem_Icc_eq_processRunningMax
             (continuous_logPrice x r σ hcont) t
@@ -342,7 +372,7 @@ private lemma stoppedPutPayoff_eq_zero_of_ge_log {Ω : Type*} (r σ K c x xbar :
   | top => exact stoppedValueReal_top _ (fun ω' ↦ min (τ ω') (drawdownTime x xbar r σ c B ω')) hσ₁
   | coe u =>
     rw [stoppedValueReal_coe _ (fun ω' ↦ min (τ ω') (drawdownTime x xbar r σ c B ω')) hσ₁]
-    dsimp only [discountedPutPayoff_apply, assetPrice_apply]
+    rw [discountedPutPayoff_apply, assetPrice_apply]
     have h1 := le_logPrice_of_le_drawdownTime x xbar r σ c hcont hB0 hxx hxc
       (hσ₁ ▸ min_le_right _ _)
     have hKu : K ≤ Real.exp (logPrice x r σ B u ω) := by
@@ -371,10 +401,12 @@ theorem stoppedPutPayoff_thresholdStoppingTime_eq_optimalStoppingTime_ae
     rw [stoppedPutPayoff_def, stoppedValueReal_coe _ (fun ω' ↦ min (τ ω') (τD ω')) h0]
     simp [discountedPutPayoff_apply, assetPrice_apply, logPrice_apply, hB0]
   by_cases hstop : x ≤ optimalBoundaryFn r σ K c xbar
-  · have hth0 : τ_th ω = 0 := le_antisymm (hittingAfter_le_of_mem le_rfl (by
-      simp only [mem_Iic, sub_nonpos, logPrice_apply, runningMaxLogPrice_apply, hB0,
-        NNReal.coe_zero, mul_zero, add_zero, processRunningMax_zero, max_eq_left hxx]
-      exact hstop)) bot_le
+  · have hth0 : τ_th ω = 0 := by
+      dsimp only [τ_th]; rw [thresholdStoppingTime_def]
+      exact le_antisymm (hittingAfter_le_of_mem le_rfl (by
+        simp only [mem_Iic, sub_nonpos, logPrice_apply, runningMaxLogPrice_apply, hB0,
+          NNReal.coe_zero, mul_zero, add_zero, processRunningMax_zero, max_eq_left hxx]
+        exact hstop)) bot_le
     rw [hpay0 τ_th (by rw [hth0]; exact min_eq_left bot_le)]
     by_cases h0 : x ≤ optimalBarrier r σ K c ∨ x ≤ xbar - c
     · refine (hpay0 τStar (h0.elim (fun hxa ↦ ?_) (fun hxc ↦ ?_))).symm
@@ -391,7 +423,7 @@ theorem stoppedPutPayoff_thresholdStoppingTime_eq_optimalStoppingTime_ae
       have hKx : K ≤ Real.exp x := by rw [← Real.exp_log hK, Real.exp_le_exp]; linarith
       rw [max_eq_right (sub_nonpos.mpr hKx)]
       exact (stoppedPutPayoff_eq_zero_of_ge_log r σ K c x xbar (hcont ω) hB0 hK hxx h0.2.le
-        fun u _ ↦ hxbar_ge.trans (le_max_left _ _)).symm
+        fun u _ ↦ by rw [runningMaxLogPrice_apply]; exact hxbar_ge.trans (le_max_left _ _)).symm
   · push Not at hstop
     have hxk_xc : xbar < Real.log K + c ∧ xbar - c < x := by
       rw [optimalBoundaryFn_def] at hstop; split_ifs at hstop with hxk
@@ -412,8 +444,9 @@ theorem stoppedPutPayoff_thresholdStoppingTime_eq_optimalStoppingTime_ae
         have hXu : logPrice x r σ B u ω = Real.log K + c := by
           rw [logPrice_eq_add_driftWiener, hspec]
         have hM_ge : ∀ s : ℝ≥0, u ≤ s →
-            Real.log K + c ≤ runningMaxLogPrice x xbar r σ B s ω := fun s hus ↦
-          le_max_of_le_right (hXu ▸ le_processRunningMax_of_mem_Icc
+            Real.log K + c ≤ runningMaxLogPrice x xbar r σ B s ω := fun s hus ↦ by
+          rw [runningMaxLogPrice_apply]
+          exact le_max_of_le_right (hXu ▸ le_processRunningMax_of_mem_Icc
             (continuous_logPrice x r σ (hcont ω)) ⟨zero_le, hus⟩)
         rw [stoppedPutPayoff_eq_zero_of_ge_log r σ K c x xbar (hcont ω) hB0 hK hxx hxk_xc.2.le
             (fun s hs ↦ hM_ge s (WithTop.coe_le_coe.mp ((heq.trans hU).symm.trans hs).le)),

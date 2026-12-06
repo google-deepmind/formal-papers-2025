@@ -36,10 +36,10 @@ proved completely under standard Lean axioms:
   `hessianMatrix_evalSignomial_one_of_one_mem_posSingSet`, `hessianMatrix_evalSignomial_add`,
   `hessianMatrix_evalSignomial_finset_sum`,
   `dotProduct_mulVec_hessianMatrix_one_extendedCircuitComponent`.
-- **Lemma 4.4(i) (`\label{lemma:hessian:nonseparable}`, unique positive singular zero)**:
+- **Lemma 4.4(i) (unique positive singular zero)**:
   `ncard_posSingSet_eq_one_of_isNonseparable`, `ncard_posSingSet_eq_one_of_mem_signedDiscriminant`,
   `ncard_posSingSet_laurent_eq_one_of_isNonseparable`.
-- **Lemma 4.4(ii) (`\label{lemma:hessian:nonseparable}`, positive definite Hessian)**:
+- **Lemma 4.4(ii) (positive definite Hessian)**:
   `hessianMatrix_posDef_of_isNonseparable_mem_one`,
   `hessianMatrix_posDef_of_isNonseparable_mem_posSingSet`,
   `det_hessianMatrix_pos_of_isNonseparable_mem_posSingSet`,
@@ -53,7 +53,7 @@ proved completely under standard Lean axioms:
 Source: E. Feliu, J. Ferrer, M. L. Telek, *Copositivity, discriminants and nonseparable signed
 supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{lemma:hessian:nonseparable}` (`main.tex:2046-2065`): Lemma 4.4(i)–(ii).
+- Lemma 4.4(i)–(ii) (`main.tex:2046-2065`).
 
 ## Formalization notes
 
@@ -345,7 +345,7 @@ end SignomialHessian
 section Lemma44
 
 /-- **Lemma 4.4(i) (unique positive singular zero for signomials)**
-(`\label{lemma:hessian:nonseparable}`, `main.tex:2046-2050`): if $(\mathcal{A}_+, \mathcal{A}_-)$
+(`main.tex:2046-2050`): if $(\mathcal{A}_+, \mathcal{A}_-)$
 is full dimensional and nonseparable with $\mathcal{A}_- \subseteq
 \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$,
 and $f \in \mathcal{S}(\mathcal{A}_+, \mathcal{A}_-)$ has $\mathrm{Sing}_{>0}(f) \neq \varnothing$,
@@ -370,8 +370,8 @@ theorem ncard_posSingSet_eq_one_of_isNonseparable {n : ℕ} [DecidableEq (Fin n 
     by rw [heq, Set.ncard_singleton],
     ⟨x_star, hx_star, fun y hy ↦ hsub hy hx_star⟩⟩
 
-/-- **Lemma 4.4(i) (signed discriminant form)** (`\label{lemma:hessian:nonseparable}`,
-`main.tex:2046-2050`): if $f = \mathrm{signomialOfNonsigned}\,c$ lies in the signed discriminant
+/-- **Lemma 4.4(i) (signed discriminant form)** (`main.tex:2046-2050`): if
+$f = \mathrm{signomialOfNonsigned}\,c$ lies in the signed discriminant
 $\nabla_{>0}(\mathcal{A}_+, \mathcal{A}_-)$, then $\mathrm{Sing}_{>0}(f)$ is finite and has
 cardinality $1$, proved under standard Lean axioms. -/
 theorem ncard_posSingSet_eq_one_of_mem_signedDiscriminant {n : ℕ} [DecidableEq (Fin n → ℝ)]
@@ -387,8 +387,8 @@ theorem ncard_posSingSet_eq_one_of_mem_signedDiscriminant {n : ℕ} [DecidableEq
       (hasSignedSupport_signomialOfNonsigned (isNonseparable_iff.mp hns).1 hc_orth)
   exact ncard_posSingSet_eq_one_of_isNonseparable hfull hns hrelint hf hnon
 
-/-- **Lemma 4.4(i) (Laurent polynomial form)** (`\label{lemma:hessian:nonseparable}`,
-`main.tex:2046-2050`), proved under standard Lean axioms. -/
+/-- **Lemma 4.4(i) (Laurent polynomial form)** (`main.tex:2046-2050`),
+proved under standard Lean axioms. -/
 theorem ncard_posSingSet_laurent_eq_one_of_isNonseparable {n : ℕ} [DecidableEq (Fin n → ℝ)]
     (p : LaurentPoly n ℝ)
     (hfull : IsFullDim (posSupport (laurentToSignomial p) ∪ negSupport (laurentToSignomial p)))
@@ -416,7 +416,7 @@ private lemma affineSpan_supportHull_eq_top {n : ℕ} {Apos : Finset (Fin n → 
           Module.finrank_fin_fun])
 
 /-- **Lemma 4.4(ii) (rescaled positive definiteness at $\mathbbm{1}$)**
-(`\label{lemma:hessian:nonseparable}`, `main.tex:2046-2065`): if $(\mathcal{A}_+, \mathcal{A}_-)$
+(`main.tex:2046-2065`): if $(\mathcal{A}_+, \mathcal{A}_-)$
 is full dimensional and nonseparable with
 $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$ and
 $f \in \mathcal{S}(\mathcal{A}_+, \mathcal{A}_-)$ has $\mathbbm{1} \in \mathrm{Sing}_{>0}(f)$, then
@@ -605,7 +605,7 @@ theorem hessianMatrix_posDef_of_isNonseparable_mem_one {n : ℕ} [DecidableEq (F
   ext i; exact sq_eq_zero_iff.mp (hv_sq0 i)
 
 /-- **Lemma 4.4(ii) (positive definite Hessian for signomials)**
-(`\label{lemma:hessian:nonseparable}`, `main.tex:2046-2065`): if $(\mathcal{A}_+, \mathcal{A}_-)$
+(`main.tex:2046-2065`): if $(\mathcal{A}_+, \mathcal{A}_-)$
 is full dimensional and nonseparable with
 $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$ and
 $f \in \mathcal{S}(\mathcal{A}_+, \mathcal{A}_-)$ has $x_* \in \mathrm{Sing}_{>0}(f)$, then
@@ -642,7 +642,7 @@ theorem hessianMatrix_posDef_of_isNonseparable_mem_posSingSet {n : ℕ} [Decidab
   exact (Matrix.IsUnit.posDef_star_left_conjugate_iff hunit).mp hg_pd'
 
 /-- **Lemma 4.4(ii) (positive Hessian determinant for signomials)**
-(`\label{lemma:hessian:nonseparable}`, `main.tex:2046-2052`): if $(\mathcal{A}_+, \mathcal{A}_-)$
+(`main.tex:2046-2052`): if $(\mathcal{A}_+, \mathcal{A}_-)$
 is full dimensional and nonseparable with
 $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$ and
 $f \in \mathcal{S}(\mathcal{A}_+, \mathcal{A}_-)$ has $x_* \in \mathrm{Sing}_{>0}(f)$, then
@@ -657,7 +657,7 @@ theorem det_hessianMatrix_pos_of_isNonseparable_mem_posSingSet {n : ℕ} [Decida
   (hessianMatrix_posDef_of_isNonseparable_mem_posSingSet hfull hns hrelint hf hx).det_pos
 
 /-- **Lemma 4.4(ii) (positive definite Hessian for Laurent polynomials)**
-(`\label{lemma:hessian:nonseparable}`, `main.tex:2046-2052`), proved under standard Lean axioms. -/
+(`main.tex:2046-2052`), proved under standard Lean axioms. -/
 theorem hessianMatrix_laurent_posDef_of_isNonseparable_mem_posSingSet {n : ℕ}
     [DecidableEq (Fin n → ℝ)] (p : LaurentPoly n ℝ)
     (hfull : IsFullDim (posSupport (laurentToSignomial p) ∪ negSupport (laurentToSignomial p)))
@@ -675,7 +675,7 @@ theorem hessianMatrix_laurent_posDef_of_isNonseparable_mem_posSingSet {n : ℕ}
   exact hessianMatrix_posDef_of_isNonseparable_mem_posSingSet hfull hns hrelint hp_supp hx
 
 /-- **Lemma 4.4(ii) (positive Hessian determinant for Laurent polynomials)**
-(`\label{lemma:hessian:nonseparable}`, `main.tex:2046-2052`): if $p$ has full-dimensional
+(`main.tex:2046-2052`): if $p$ has full-dimensional
 nonseparable signed support $(\mathcal{A}_+, \mathcal{A}_-)$ with
 $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$ and
 $x_* \in \mathrm{Sing}_{>0}(p)$, then $\det(\mathrm{Hess}(p)(x_*)) > 0$, under standard axioms. -/

@@ -35,8 +35,8 @@ namespace Papers.lipics_icalp_2025_22
 open Finset MvPolynomial
 open Cslib Cslib.BitString Cslib.Circuits Cslib.Circuits.Arithmetic Cslib.Logic.PL.Algebraic
 
-/-- Concrete finite-field extension `GF(4) ⊂ GF(16)` (`p = 2, k = 2`) jointly inhabiting the
-standing hypotheses of Theorems 3, 4, and 5 (`p = 2`, `k = 2`, `n = 2`, `p^k = 4 ≥ 2^(2*1)`). -/
+/-- Concrete finite-field extension `GF(16) ⊂ GF(256)` (`p = 2, k = 4`) jointly inhabiting the
+standing hypotheses of Theorems 3, 4, and 5 (`p = 2`, `k = 4`, `n = 2`, `p^k = 16 ≥ 2^(2*2)`). -/
 theorem witness_finiteField_extension_char2 :
     ∃ (F F' : Type) (_ : Field F) (_ : Field F') (_ : Fintype F) (_ : Fintype F')
       (_ : Algebra F F') (β : F'),

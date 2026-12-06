@@ -50,7 +50,7 @@ execution status, atomic and composite events, and events with undetermined inte
   `def:eventStar.atomic`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09471
 
@@ -74,9 +74,9 @@ lemma rank_def (s : EventStatus) :
     s.rank = match s with | .unstarted => 0 | .running => 1 | .finished => 2 := by
   cases s <;> rfl
 
-@[simp] lemma rank_unstarted : EventStatus.unstarted.rank = 0 := rfl
-@[simp] lemma rank_running : EventStatus.running.rank = 1 := rfl
-@[simp] lemma rank_finished : EventStatus.finished.rank = 2 := rfl
+@[simp] lemma rank_unstarted : EventStatus.unstarted.rank = 0 := by rfl
+@[simp] lemma rank_running : EventStatus.running.rank = 1 := by rfl
+@[simp] lemma rank_finished : EventStatus.finished.rank = 2 := by rfl
 
 /-- Injectivity of `EventStatus.rank`. -/
 lemma rank_injective : Function.Injective rank := by
@@ -250,13 +250,13 @@ theorem endTimestamp_eq_of_isEnd {t : ℝ} (ht : IsEndTimestamp e.status t) :
 noncomputable def intervalTuple : ℝ × ℝ := (e.startTimestamp, e.endTimestamp)
 
 /-- Definitional unfolding of `Event.intervalTuple`. -/
-lemma intervalTuple_def : e.intervalTuple = (e.startTimestamp, e.endTimestamp) := rfl
+lemma intervalTuple_def : e.intervalTuple = (e.startTimestamp, e.endTimestamp) := by rfl
 
 /-- The half-open execution interval `[ts, te)` of `e`. -/
 noncomputable def intervalSet : Set ℝ := Set.Ico e.startTimestamp e.endTimestamp
 
 /-- Definitional unfolding of `Event.intervalSet`. -/
-lemma intervalSet_def : e.intervalSet = Set.Ico e.startTimestamp e.endTimestamp := rfl
+lemma intervalSet_def : e.intervalSet = Set.Ico e.startTimestamp e.endTimestamp := by rfl
 
 /-- The starting timestamp of `e` is strictly less than its ending timestamp. -/
 theorem startTimestamp_lt_endTimestamp : e.startTimestamp < e.endTimestamp :=
@@ -289,7 +289,7 @@ noncomputable def piecewiseStatus (ts te t : ℝ) : EventStatus :=
 /-- Definitional unfolding of `piecewiseStatus`. -/
 lemma piecewiseStatus_def (ts te t : ℝ) :
     piecewiseStatus ts te t =
-      if t < ts then .unstarted else if t < te then .running else .finished := rfl
+      if t < ts then .unstarted else if t < te then .running else .finished := by rfl
 
 /-- Every event's status timeline coincides with `piecewiseStatus` at its start and end
 timestamps. -/
@@ -328,7 +328,7 @@ noncomputable def ofBounds {α : Type*} (payload : α) (ts te : ℝ) (hst : ts <
       simp [piecewiseStatus_def, h1, ht.2]⟩
 
 @[simp] lemma ofBounds_payload {α : Type*} (payload : α) (ts te : ℝ) (hst : ts < te) :
-    (ofBounds payload ts te hst).payload = payload := rfl
+    (ofBounds payload ts te hst).payload = payload := by rfl
 
 @[simp] lemma ofBounds_startTimestamp {α : Type*} (payload : α) (ts te : ℝ) (hst : ts < te) :
     (ofBounds payload ts te hst).startTimestamp = ts := by
@@ -396,22 +396,22 @@ lemma univ_nonempty {α : Type*} {n : ℕ} (ce : CompEvent α n) :
 variable {α : Type*} {n : ℕ} (ce : CompEvent α n)
 
 /-- Minimum starting timestamp of all sub-events of a composite event. -/
-noncomputable def compStartTimestamp : ℝ :=
+@[expose] noncomputable def compStartTimestamp : ℝ :=
   Finset.univ.inf' ce.univ_nonempty (fun i ↦ (ce.subEvents i).startTimestamp)
 
 /-- Definitional unfolding of `CompEvent.compStartTimestamp`. -/
 lemma compStartTimestamp_def :
     ce.compStartTimestamp =
-      Finset.univ.inf' ce.univ_nonempty (fun i ↦ (ce.subEvents i).startTimestamp) := rfl
+      Finset.univ.inf' ce.univ_nonempty (fun i ↦ (ce.subEvents i).startTimestamp) := by rfl
 
 /-- Maximum ending timestamp of all sub-events of a composite event. -/
-noncomputable def compEndTimestamp : ℝ :=
+@[expose] noncomputable def compEndTimestamp : ℝ :=
   Finset.univ.sup' ce.univ_nonempty (fun i ↦ (ce.subEvents i).endTimestamp)
 
 /-- Definitional unfolding of `CompEvent.compEndTimestamp`. -/
 lemma compEndTimestamp_def :
     ce.compEndTimestamp =
-      Finset.univ.sup' ce.univ_nonempty (fun i ↦ (ce.subEvents i).endTimestamp) := rfl
+      Finset.univ.sup' ce.univ_nonempty (fun i ↦ (ce.subEvents i).endTimestamp) := by rfl
 
 /-- The composite starting timestamp is strictly less than the composite ending timestamp. -/
 theorem compStartTimestamp_lt_compEndTimestamp :
@@ -467,7 +467,7 @@ def EventStar.IsAtomic {α : Type*} (e : EventStar α) : Prop :=
 
 /-- Definitional unfolding of `EventStar.IsAtomic`. -/
 @[simp] lemma EventStar.isAtomic_iff {α : Type*} (e : EventStar α) :
-    e.IsAtomic ↔ e.kind = .atomic := Iff.rfl
+    e.IsAtomic ↔ e.kind = .atomic := by rfl
 
 /-- Predicate identifying a composite `Event*`. -/
 def EventStar.IsComposite {α : Type*} (e : EventStar α) : Prop :=
@@ -475,7 +475,7 @@ def EventStar.IsComposite {α : Type*} (e : EventStar α) : Prop :=
 
 /-- Definitional unfolding of `EventStar.IsComposite`. -/
 @[simp] lemma EventStar.isComposite_iff {α : Type*} (e : EventStar α) :
-    e.IsComposite ↔ e.kind = .composite := Iff.rfl
+    e.IsComposite ↔ e.kind = .composite := by rfl
 
 /-- Extract the underlying `EventStar` of an event equipped with an `EventKind`. -/
 def Event.toEventStar {α : Type*} (e : Event α) (k : EventKind) : EventStar α :=
@@ -483,7 +483,7 @@ def Event.toEventStar {α : Type*} (e : Event α) (k : EventKind) : EventStar α
 
 /-- Definitional unfolding of `Event.toEventStar`. -/
 lemma Event.toEventStar_def {α : Type*} (e : Event α) (k : EventKind) :
-    e.toEventStar k = ⟨e.payload, k⟩ := rfl
+    e.toEventStar k = ⟨e.payload, k⟩ := by rfl
 
 /-- Assign a fixed interval `(ts, te)` (`ts < te`) to an `EventStar` to obtain a concrete `Event`
 with its `EventKind`. -/

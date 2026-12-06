@@ -93,7 +93,7 @@ iteration step of Algorithm 1 from Sections 2.2, 3.3, and 3.5 of Brosch–Schwid
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set Filter Topology
 open scoped InnerProductSpace Matrix.Norms.Frobenius Gradient
@@ -107,7 +107,7 @@ section ColumnOps
 variable {k n : ℕ}
 
 /-- Extract column `i` of $V \in \mathbb{R}^{k \times n}$ in `EuclideanSpace ℝ (Fin k)`. -/
-def col (V : Matrix (Fin k) (Fin n) ℝ) (i : Fin n) : EuclideanSpace ℝ (Fin k) :=
+@[expose] def col (V : Matrix (Fin k) (Fin n) ℝ) (i : Fin n) : EuclideanSpace ℝ (Fin k) :=
   WithLp.toLp 2 fun q ↦ V q i
 
 /-- Definitional formula for `col`. -/
@@ -137,7 +137,7 @@ theorem continuous_col (i : Fin n) : Continuous (fun V : Matrix (Fin k) (Fin n) 
 
 /-- Replace column `i` of $V \in \mathbb{R}^{k \times n}$ by $v \in \mathbb{R}^k$, yielding
 $\overline{V}(v_i) = (v_1 \mid \cdots \mid v \mid \cdots \mid v_n)$. -/
-def replaceCol (V : Matrix (Fin k) (Fin n) ℝ) (i : Fin n) (v : EuclideanSpace ℝ (Fin k)) :
+@[expose] def replaceCol (V : Matrix (Fin k) (Fin n) ℝ) (i : Fin n) (v : EuclideanSpace ℝ (Fin k)) :
     Matrix (Fin k) (Fin n) ℝ :=
   Matrix.of fun q j ↦ if j = i then v.ofLp q else V q j
 /-- Definitional formula for `replaceCol`. -/
@@ -178,7 +178,7 @@ theorem toMatrix_bmFactor_diag (V : Matrix (Fin k) (Fin n) ℝ) (i : Fin n) :
 
 /-- Single-column zero-matrix insertion embedding
 $h \mapsto (0 \mid \cdots \mid h \mid \cdots \mid 0) \in \mathbb{R}^{k \times n}$. -/
-def insertCol (i : Fin n) (h : EuclideanSpace ℝ (Fin k)) : Matrix (Fin k) (Fin n) ℝ :=
+@[expose] def insertCol (i : Fin n) (h : EuclideanSpace ℝ (Fin k)) : Matrix (Fin k) (Fin n) ℝ :=
   Matrix.of fun q j ↦ if j = i then h.ofLp q else 0
 /-- Definitional formula for `insertCol`. -/
 lemma insertCol_def (i : Fin n) (h : EuclideanSpace ℝ (Fin k)) :
@@ -226,7 +226,7 @@ section MixingMethod
 variable {k n : ℕ}
 
 /-- Columnwise unit-norm feasibility $\lVert v_i \rVert_2 = 1$ for all $i \in [n]$. -/
-def HasUnitCols (V : Matrix (Fin k) (Fin n) ℝ) : Prop := ∀ i : Fin n, ‖col V i‖ = 1
+@[expose] def HasUnitCols (V : Matrix (Fin k) (Fin n) ℝ) : Prop := ∀ i : Fin n, ‖col V i‖ = 1
 /-- Definitional formula for `HasUnitCols`. -/
 lemma hasUnitCols_def (V : Matrix (Fin k) (Fin n) ℝ) :
     HasUnitCols V = (∀ i : Fin n, ‖col V i‖ = 1) := rfl
@@ -235,7 +235,7 @@ lemma hasUnitCols_def (V : Matrix (Fin k) (Fin n) ℝ) :
     HasUnitCols V ↔ ∀ i : Fin n, ‖col V i‖ = 1 := Iff.rfl
 
 /-- Primal feasibility for unit-diagonal SDPs: $X \in \mathcal{S}_+^n$ and $X_{ii} = 1$. -/
-def IsUnitDiagSdpFeasible (X : Matrix.SymmFrobenius (Fin n)) : Prop :=
+@[expose] def IsUnitDiagSdpFeasible (X : Matrix.SymmFrobenius (Fin n)) : Prop :=
   X ∈ ProperCone.psdCone (Fin n) ∧ ∀ i : Fin n, X.toMatrix i i = 1
 /-- Definitional formula for `IsUnitDiagSdpFeasible`. -/
 lemma isUnitDiagSdpFeasible_def (X : Matrix.SymmFrobenius (Fin n)) : IsUnitDiagSdpFeasible X =
@@ -275,7 +275,7 @@ theorem inner_bmFactor_eq_sum (C : Matrix.SymmFrobenius (Fin n)) (V : Matrix (Fi
     rw [toMatrix_bmFactor_eq_inner_col]
 
 /-- Mixing-method column objective gradient $g = \sum_{j \neq i} C_{ij} v_j \in \mathbb{R}^k$. -/
-def mixingGrad (C : Matrix.SymmFrobenius (Fin n)) (V : Matrix (Fin k) (Fin n) ℝ)
+@[expose] def mixingGrad (C : Matrix.SymmFrobenius (Fin n)) (V : Matrix (Fin k) (Fin n) ℝ)
     (i : Fin n) : EuclideanSpace ℝ (Fin k) :=
   ∑ j ∈ Finset.univ.erase i, C.toMatrix i j • col V j
 /-- Definitional formula for `mixingGrad`. -/
@@ -289,6 +289,7 @@ theorem mixingGrad_replaceCol_self (C : Matrix.SymmFrobenius (Fin n))
   exact Finset.sum_congr rfl fun j hj ↦ by rw [col_replaceCol_ne V (Finset.ne_of_mem_erase hj)]
 
 /-- Off-`i` constant part $\sum_{r \neq i, s \neq i} C_{rs} \langle v_r, v_s \rangle$. -/
+@[expose]
 noncomputable def mixingConst (C : Matrix.SymmFrobenius (Fin n)) (V : Matrix (Fin k) (Fin n) ℝ)
     (i : Fin n) : ℝ :=
   ∑ r ∈ Finset.univ.erase i, ∑ s ∈ Finset.univ.erase i, C.toMatrix r s * ⟪col V r, col V s⟫_ℝ
@@ -378,7 +379,7 @@ theorem inner_bmFactor_replaceCol_lt_iff_of_unit (C : Matrix.SymmFrobenius (Fin 
   exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
 
 /-- Closed-form Mixing Method column update $v_i^* = \lVert g \rVert_2^{-1} g$. -/
-noncomputable def mixingColUpdate (C : Matrix.SymmFrobenius (Fin n))
+@[expose] noncomputable def mixingColUpdate (C : Matrix.SymmFrobenius (Fin n))
     (V : Matrix (Fin k) (Fin n) ℝ) (i : Fin n) : EuclideanSpace ℝ (Fin k) :=
   ‖mixingGrad C V i‖⁻¹ • mixingGrad C V i
 
@@ -470,7 +471,7 @@ variable {k n mₐ m_b : ℕ}
 
 /-- Restricted single-column Augmented Lagrangian subproblem objective
 $v \mapsto \mathcal{L}(\overline{V}(v), y^a, y^b; \mu)$. -/
-noncomputable def augLagCol (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
+@[expose] noncomputable def augLagCol (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
     (i : Fin n) (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b))
     (μ : ℝ) (v : EuclideanSpace ℝ (Fin k)) : ℝ :=
   augLag P (replaceCol V i v) yₐ y_b μ
@@ -495,7 +496,7 @@ theorem augLagCol_col (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
 
 /-- Explicit partial gradient $\nabla_{v_i} \mathcal{L}(\overline{V}(v), y^a, y^b; \mu) \in
 \mathbb{R}^k$ of the column subproblem. -/
-noncomputable def augLagColGrad (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
+@[expose] noncomputable def augLagColGrad (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
     (i : Fin n) (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b))
     (μ : ℝ) (v : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℝ (Fin k) :=
   WithLp.toLp 2 ((2 : ℝ) • (replaceCol V i v *ᵥ ((fun s : Fin n ↦ P.C.toMatrix s i) -
@@ -711,6 +712,7 @@ theorem augLagColGrad_eq_zero_of_isKktTriple (P : MixedSdp n mₐ m_b)
 $\lVert \nabla_{v_i} \mathcal{L}(\overline{V}(v), y^a, y^b; \mu) \rVert_\infty <
 \min\{\varepsilon,\, \delta \lVert \nabla_{v_i} \mathcal{L}(\overline{V}(v^{\mathrm{start}}),
 y^a, y^b; \mu) \rVert_\infty\}$. -/
+@[expose]
 noncomputable def meetsSubproblemStop (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ)
     (i : Fin n) (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b))
     (μ ε δ : ℝ) (vStart v : EuclideanSpace ℝ (Fin k)) : Prop :=
@@ -810,7 +812,7 @@ variable {k n mₐ m_b : ℕ}
 
 /-- Column-stacked equality constraint matrix
 $\hat{A}_i = ((A_1)_{(i)} \mid \cdots \mid (A_{m_a})_{(i)}) \in \mathbb{R}^{n \times m_a}$. -/
-def eqColMat (P : MixedSdp n mₐ m_b) (i : Fin n) : Matrix (Fin n) (Fin mₐ) ℝ :=
+@[expose] def eqColMat (P : MixedSdp n mₐ m_b) (i : Fin n) : Matrix (Fin n) (Fin mₐ) ℝ :=
   Matrix.of fun r j ↦ (P.A j).toMatrix r i
 /-- Definitional formula for `eqColMat`. -/
 lemma eqColMat_def (P : MixedSdp n mₐ m_b) (i : Fin n) :
@@ -821,7 +823,7 @@ lemma eqColMat_def (P : MixedSdp n mₐ m_b) (i : Fin n) :
 
 /-- Column-stacked inequality constraint matrix
 $\hat{B}_i = ((B_1)_{(i)} \mid \cdots \mid (B_{m_b})_{(i)}) \in \mathbb{R}^{n \times m_b}$. -/
-def ineqColMat (P : MixedSdp n mₐ m_b) (i : Fin n) : Matrix (Fin n) (Fin m_b) ℝ :=
+@[expose] def ineqColMat (P : MixedSdp n mₐ m_b) (i : Fin n) : Matrix (Fin n) (Fin m_b) ℝ :=
   Matrix.of fun r j ↦ (P.B j).toMatrix r i
 /-- Definitional formula for `ineqColMat`. -/
 lemma ineqColMat_def (P : MixedSdp n mₐ m_b) (i : Fin n) :
@@ -831,7 +833,7 @@ lemma ineqColMat_def (P : MixedSdp n mₐ m_b) (i : Fin n) :
     (j : Fin m_b) : ineqColMat P i r j = (P.B j).toMatrix r i := rfl
 
 /-- Vector of $i$-th diagonal entries $((A_j)_{(ii)})_{j=1}^{m_a}$. -/
-def diagA (P : MixedSdp n mₐ m_b) (i : Fin n) : Fin mₐ → ℝ := fun j ↦ (P.A j).toMatrix i i
+@[expose] def diagA (P : MixedSdp n mₐ m_b) (i : Fin n) : Fin mₐ → ℝ := fun j ↦ (P.A j).toMatrix i i
 /-- Definitional formula for `diagA`. -/
 lemma diagA_def (P : MixedSdp n mₐ m_b) (i : Fin n) :
     diagA P i = fun j ↦ (P.A j).toMatrix i i := rfl
@@ -840,6 +842,7 @@ lemma diagA_def (P : MixedSdp n mₐ m_b) (i : Fin n) :
     diagA P i j = (P.A j).toMatrix i i := rfl
 
 /-- Vector of $i$-th diagonal entries $((B_j)_{(ii)})_{j=1}^{m_b}$. -/
+@[expose]
 def diagB (P : MixedSdp n mₐ m_b) (i : Fin n) : Fin m_b → ℝ := fun j ↦ (P.B j).toMatrix i i
 /-- Definitional formula for `diagB`. -/
 lemma diagB_def (P : MixedSdp n mₐ m_b) (i : Fin n) :
@@ -1090,19 +1093,20 @@ structure AugMixingState (k n mₐ m_b : ℕ) where
   /-- Current equality dual multipliers $y^a \in \mathbb{R}^{m_a}$. -/
   yₐ : EuclideanSpace ℝ (Fin mₐ)
   /-- Current inequality dual multipliers $y^b \in \mathbb{R}^{m_b}$. -/
-  y_b : EuclideanSpace ℝ (Fin m_b)
+  yb : EuclideanSpace ℝ (Fin m_b)
   /-- Current penalty parameter $\mu$. -/
   μ : ℝ
 
 /-- Algorithm 1 initialization from $V_0 \in \mathbb{R}^{k \times n}$:
 $y^a = 0$, $y^b = 0$, and $\mu = \sqrt{n}$. -/
+@[expose]
 noncomputable def augMixingInit (V₀ : Matrix (Fin k) (Fin n) ℝ) : AugMixingState k n mₐ m_b where
-  V := V₀; yₐ := 0; y_b := 0; μ := Real.sqrt (n : ℝ)
+  V := V₀; yₐ := 0; yb := 0; μ := Real.sqrt (n : ℝ)
 
 /-- Definitional formula for `augMixingInit`. -/
 lemma augMixingInit_def (V₀ : Matrix (Fin k) (Fin n) ℝ) :
     (augMixingInit V₀ : AugMixingState k n mₐ m_b) =
-      { V := V₀, yₐ := 0, y_b := 0, μ := Real.sqrt (n : ℝ) } := rfl
+      { V := V₀, yₐ := 0, yb := 0, μ := Real.sqrt (n : ℝ) } := rfl
 /-- Initial primal matrix of `augMixingInit`. -/
 @[simp, grind =] lemma augMixingInit_V (V₀ : Matrix (Fin k) (Fin n) ℝ) :
     (augMixingInit V₀ : AugMixingState k n mₐ m_b).V = V₀ := rfl
@@ -1111,13 +1115,13 @@ lemma augMixingInit_def (V₀ : Matrix (Fin k) (Fin n) ℝ) :
     (augMixingInit V₀ : AugMixingState k n mₐ m_b).yₐ = 0 := rfl
 /-- Initial inequality multiplier of `augMixingInit`. -/
 @[simp, grind =] lemma augMixingInit_y_b (V₀ : Matrix (Fin k) (Fin n) ℝ) :
-    (augMixingInit V₀ : AugMixingState k n mₐ m_b).y_b = 0 := rfl
+    (augMixingInit V₀ : AugMixingState k n mₐ m_b).yb = 0 := rfl
 /-- Initial penalty parameter of `augMixingInit`. -/
 @[simp, grind =] lemma augMixingInit_μ (V₀ : Matrix (Fin k) (Fin n) ℝ) :
     (augMixingInit V₀ : AugMixingState k n mₐ m_b).μ = Real.sqrt (n : ℝ) := rfl
-/-- Algorithm 1 initialization maintains dual nonnegativity `0 ≤ y_b.ofLp j`. -/
+/-- Algorithm 1 initialization maintains dual nonnegativity `0 ≤ yb.ofLp j`. -/
 theorem augMixingInit_y_b_nonneg (V₀ : Matrix (Fin k) (Fin n) ℝ) (j : Fin m_b) :
-    0 ≤ (augMixingInit V₀ : AugMixingState k n mₐ m_b).y_b.ofLp j := by simp
+    0 ≤ (augMixingInit V₀ : AugMixingState k n mₐ m_b).yb.ofLp j := by simp
 /-- Algorithm 1 initialization has strictly positive penalty parameter `0 < μ` when `1 ≤ n`. -/
 theorem augMixingInit_mu_pos (V₀ : Matrix (Fin k) (Fin n) ℝ) (hn : 1 ≤ n) :
     0 < (augMixingInit V₀ : AugMixingState k n mₐ m_b).μ := by
@@ -1125,7 +1129,7 @@ theorem augMixingInit_mu_pos (V₀ : Matrix (Fin k) (Fin n) ℝ) (hn : 1 ≤ n) 
 
 /-- Validity condition for a single column subproblem update at column `i`: either
 `meetsSubproblemStop` holds starting from `col V i`, or `v` is an exact stationary point. -/
-def IsColUpdateValid (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ) (i : Fin n)
+@[expose] def IsColUpdateValid (P : MixedSdp n mₐ m_b) (V : Matrix (Fin k) (Fin n) ℝ) (i : Fin n)
     (yₐ : EuclideanSpace ℝ (Fin mₐ)) (y_b : EuclideanSpace ℝ (Fin m_b))
     (μ ε δ : ℝ) (v : EuclideanSpace ℝ (Fin k)) : Prop :=
   meetsSubproblemStop P V i yₐ y_b μ ε δ (col V i) v ∨ augLagColGrad P V i yₐ y_b μ v = 0
@@ -1170,20 +1174,20 @@ theorem isSweepUpdate_refl_of_augLagGrad_eq_zero (P : MixedSdp n mₐ m_b)
 /-- One outer iteration update of Algorithm 1 given updated factor `Vnew`: updates dual multipliers
 via `dualEqUpdate`/`dualIneqUpdate` and then updates penalty `μ` via `penaltyRatio` and
 `params.penaltyStep`. -/
-noncomputable def augMixingOuterStep (P : MixedSdp n mₐ m_b) (params : AugMixingParams)
+@[expose] noncomputable def augMixingOuterStep (P : MixedSdp n mₐ m_b) (params : AugMixingParams)
     (s : AugMixingState k n mₐ m_b) (Vnew : Matrix (Fin k) (Fin n) ℝ) :
     AugMixingState k n mₐ m_b :=
   let yₐ' := dualEqUpdate P s.yₐ params.p s.μ Vnew
-  let y_b' := dualIneqUpdate P s.y_b params.p s.μ Vnew
-  { V := Vnew, yₐ := yₐ', y_b := y_b',
+  let y_b' := dualIneqUpdate P s.yb params.p s.μ Vnew
+  { V := Vnew, yₐ := yₐ', yb := y_b',
     μ := params.penaltyStep s.μ (penaltyRatio P s.V Vnew y_b' s.μ) }
 
 /-- Definitional formula for `augMixingOuterStep`. -/
 lemma augMixingOuterStep_def (P : MixedSdp n mₐ m_b) (params : AugMixingParams)
     (s : AugMixingState k n mₐ m_b) (Vnew : Matrix (Fin k) (Fin n) ℝ) :
     augMixingOuterStep P params s Vnew = let yₐ' := dualEqUpdate P s.yₐ params.p s.μ Vnew
-      let y_b' := dualIneqUpdate P s.y_b params.p s.μ Vnew
-      { V := Vnew, yₐ := yₐ', y_b := y_b',
+      let y_b' := dualIneqUpdate P s.yb params.p s.μ Vnew
+      { V := Vnew, yₐ := yₐ', yb := y_b',
         μ := params.penaltyStep s.μ (penaltyRatio P s.V Vnew y_b' s.μ) } := rfl
 /-- Updated primal matrix of `augMixingOuterStep`. -/
 @[simp, grind =] lemma augMixingOuterStep_V (P : MixedSdp n mₐ m_b) (params : AugMixingParams)
@@ -1196,40 +1200,40 @@ lemma augMixingOuterStep_def (P : MixedSdp n mₐ m_b) (params : AugMixingParams
 /-- Updated inequality multiplier of `augMixingOuterStep`. -/
 @[simp, grind =] lemma augMixingOuterStep_y_b (P : MixedSdp n mₐ m_b) (params : AugMixingParams)
     (s : AugMixingState k n mₐ m_b) (Vnew : Matrix (Fin k) (Fin n) ℝ) :
-    (augMixingOuterStep P params s Vnew).y_b = dualIneqUpdate P s.y_b params.p s.μ Vnew := rfl
+    (augMixingOuterStep P params s Vnew).yb = dualIneqUpdate P s.yb params.p s.μ Vnew := rfl
 /-- Updated penalty parameter of `augMixingOuterStep`. -/
 @[simp, grind =] lemma augMixingOuterStep_μ (P : MixedSdp n mₐ m_b) (params : AugMixingParams)
     (s : AugMixingState k n mₐ m_b) (Vnew : Matrix (Fin k) (Fin n) ℝ) :
     (augMixingOuterStep P params s Vnew).μ = params.penaltyStep s.μ
-      (penaltyRatio P s.V Vnew (dualIneqUpdate P s.y_b params.p s.μ Vnew) s.μ) := rfl
+      (penaltyRatio P s.V Vnew (dualIneqUpdate P s.yb params.p s.μ Vnew) s.μ) := rfl
 
 /-- Full outer iteration step predicate for Algorithm 1 along `order : List (Fin n)`:
 `sNext.V` is reached by a valid column sweep from `s.V`, and dual/penalty variables update via
 `augMixingOuterStep`. -/
-def IsAugMixingOuterStep (P : MixedSdp n mₐ m_b) (params : AugMixingParams)
+@[expose] def IsAugMixingOuterStep (P : MixedSdp n mₐ m_b) (params : AugMixingParams)
     (order : List (Fin n)) (s sNext : AugMixingState k n mₐ m_b) : Prop :=
-  IsSweepUpdate P s.yₐ s.y_b s.μ params.epsilon params.delta order s.V sNext.V ∧
+  IsSweepUpdate P s.yₐ s.yb s.μ params.epsilon params.delta order s.V sNext.V ∧
     sNext = augMixingOuterStep P params s sNext.V
 
 /-- Definitional formula for `IsAugMixingOuterStep`. -/
 lemma isAugMixingOuterStep_def (P : MixedSdp n mₐ m_b) (params : AugMixingParams)
     (order : List (Fin n)) (s sNext : AugMixingState k n mₐ m_b) :
     IsAugMixingOuterStep P params order s sNext =
-      (IsSweepUpdate P s.yₐ s.y_b s.μ params.epsilon params.delta order s.V sNext.V ∧
+      (IsSweepUpdate P s.yₐ s.yb s.μ params.epsilon params.delta order s.V sNext.V ∧
         sNext = augMixingOuterStep P params s sNext.V) := rfl
 /-- Characterization of `IsAugMixingOuterStep`. -/
 @[simp, grind =] lemma isAugMixingOuterStep_iff (P : MixedSdp n mₐ m_b)
     (params : AugMixingParams) (order : List (Fin n)) (s sNext : AugMixingState k n mₐ m_b) :
     IsAugMixingOuterStep P params order s sNext ↔
-      IsSweepUpdate P s.yₐ s.y_b s.μ params.epsilon params.delta order s.V sNext.V ∧
+      IsSweepUpdate P s.yₐ s.yb s.μ params.epsilon params.delta order s.V sNext.V ∧
         sNext = augMixingOuterStep P params s sNext.V := Iff.rfl
 
-/-- Dual nonnegativity `∀ j, 0 ≤ y_b.ofLp j` is unconditionally preserved by
+/-- Dual nonnegativity `∀ j, 0 ≤ yb.ofLp j` is unconditionally preserved by
 `augMixingOuterStep`. -/
 theorem augMixingOuterStep_y_b_nonneg (P : MixedSdp n mₐ m_b) (params : AugMixingParams)
     (s : AugMixingState k n mₐ m_b) (Vnew : Matrix (Fin k) (Fin n) ℝ) (j : Fin m_b) :
-    0 ≤ (augMixingOuterStep P params s Vnew).y_b.ofLp j :=
-  dualIneqUpdate_nonneg P s.y_b params.p s.μ Vnew j
+    0 ≤ (augMixingOuterStep P params s Vnew).yb.ofLp j :=
+  dualIneqUpdate_nonneg P s.yb params.p s.μ Vnew j
 
 /-- Strict positivity `0 < μ` is preserved by `augMixingOuterStep` whenever
 `params.IsWellFormed` and `0 < s.μ`. -/
@@ -1248,39 +1252,39 @@ private lemma isWellFormed_tol_pos {params : AugMixingParams} (hp : params.IsWel
   rw [AugMixingParams.isWellFormed_iff] at hp; exact hp.1
 
 /-- **KKT fixed-point consistency of Algorithm 1**: if `params.IsWellFormed`, `0 < s.μ`, and
-`(bmFactor s.V, s.yₐ, s.y_b)` is a KKT triple of `P`, then:
+`(bmFactor s.V, s.yₐ, s.yb)` is a KKT triple of `P`, then:
 1. the full and column gradients vanish (`augLagGrad = 0` and `augLagColGrad = 0`),
 2. keeping `V` unchanged is a valid sweep for any column order `order` (including `cyclicOrder n`),
-3. `sNext := augMixingOuterStep P params s s.V` preserves `(V, yₐ, y_b)` exactly, satisfies
+3. `sNext := augMixingOuterStep P params s s.V` preserves `(V, yₐ, yb)` exactly, satisfies
    `0 < sNext.μ`, remains a KKT triple, and satisfies both `meetsStoppingTol` and
    `triggersZCheck`. -/
 theorem augMixingOuterStep_kkt_consistency (P : MixedSdp n mₐ m_b) {params : AugMixingParams}
     (hp : params.IsWellFormed) {s : AugMixingState k n mₐ m_b} (hμ : 0 < s.μ)
-    (hkkt : P.IsKktTriple (bmFactor s.V) s.yₐ s.y_b) (order : List (Fin n)) :
+    (hkkt : P.IsKktTriple (bmFactor s.V) s.yₐ s.yb) (order : List (Fin n)) :
     let sNext := augMixingOuterStep P params s s.V
-    augLagGrad P s.V s.yₐ s.y_b s.μ = 0 ∧
-      (∀ i : Fin n, augLagColGrad P s.V i s.yₐ s.y_b s.μ (col s.V i) = 0) ∧
+    augLagGrad P s.V s.yₐ s.yb s.μ = 0 ∧
+      (∀ i : Fin n, augLagColGrad P s.V i s.yₐ s.yb s.μ (col s.V i) = 0) ∧
       IsAugMixingOuterStep P params order s sNext ∧
-      sNext.V = s.V ∧ sNext.yₐ = s.yₐ ∧ sNext.y_b = s.y_b ∧ 0 < sNext.μ ∧
-      P.IsKktTriple (bmFactor sNext.V) sNext.yₐ sNext.y_b ∧
-      P.meetsStoppingTol (bmFactor sNext.V) (P.dualSlackProj sNext.yₐ sNext.y_b)
-        sNext.yₐ sNext.y_b params.tol ∧
-      P.triggersZCheck (bmFactor sNext.V) sNext.yₐ sNext.y_b params.tol := by
+      sNext.V = s.V ∧ sNext.yₐ = s.yₐ ∧ sNext.yb = s.yb ∧ 0 < sNext.μ ∧
+      P.IsKktTriple (bmFactor sNext.V) sNext.yₐ sNext.yb ∧
+      P.meetsStoppingTol (bmFactor sNext.V) (P.dualSlackProj sNext.yₐ sNext.yb)
+        sNext.yₐ sNext.yb params.tol ∧
+      P.triggersZCheck (bmFactor sNext.V) sNext.yₐ sNext.yb params.tol := by
   dsimp only
   set sNext := augMixingOuterStep P params s s.V
   have hgrad0 := (augLagGrad_eq_zero_of_isKktTriple P hμ hkkt).2
   have hcol0 := augLagColGrad_eq_zero_of_isKktTriple P hμ hkkt
-  have hdual := ((P.isKktTriple_iff (bmFactor s.V) s.yₐ s.y_b).mp hkkt).2.1
-  have hcs := ((P.isKktTriple_iff (bmFactor s.V) s.yₐ s.y_b).mp hkkt).2.2.1
+  have hdual := ((P.isKktTriple_iff (bmFactor s.V) s.yₐ s.yb).mp hkkt).2.1
+  have hcs := ((P.isKktTriple_iff (bmFactor s.V) s.yₐ s.yb).mp hkkt).2.2.1
   have hfix := (dualUpdate_fixed_iff_isKktTriple P (isWellFormed_p_pos hp) hμ s.V
     hdual hcs).mpr hkkt
-  have hsweep : IsSweepUpdate P s.yₐ s.y_b s.μ params.epsilon params.delta order s.V sNext.V := by
+  have hsweep : IsSweepUpdate P s.yₐ s.yb s.μ params.epsilon params.delta order s.V sNext.V := by
     rw [show sNext.V = s.V from rfl]
-    exact isSweepUpdate_refl_of_augLagGrad_eq_zero P s.V s.yₐ s.y_b s.μ
+    exact isSweepUpdate_refl_of_augLagGrad_eq_zero P s.V s.yₐ s.yb s.μ
       params.epsilon params.delta hgrad0 order
   have hyₐ : sNext.yₐ = s.yₐ := by rw [augMixingOuterStep_yₐ]; exact hfix.1
-  have hy_b : sNext.y_b = s.y_b := by rw [augMixingOuterStep_y_b]; exact hfix.2
-  have hkkt_next : P.IsKktTriple (bmFactor sNext.V) sNext.yₐ sNext.y_b := by
+  have hy_b : sNext.yb = s.yb := by rw [augMixingOuterStep_y_b]; exact hfix.2
+  have hkkt_next : P.IsKktTriple (bmFactor sNext.V) sNext.yₐ sNext.yb := by
     rw [show sNext.V = s.V from rfl, hyₐ, hy_b]; exact hkkt
   have hstop := P.meetsStoppingTol_of_isKktTriple hkkt_next (isWellFormed_tol_pos hp)
   exact ⟨hgrad0, hcol0, ⟨hsweep, rfl⟩, rfl, hyₐ, hy_b,
@@ -1332,7 +1336,7 @@ theorem columnUpdates_fin2_witness :
     let yₐ : EuclideanSpace ℝ (Fin 1) := 0
     let y_b : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 ![1, 0]
     let cfg := AugMixingParams.default 2
-    let s0 : AugMixingState 2 2 1 2 := { V := V, yₐ := yₐ, y_b := y_b, μ := 1 }
+    let s0 : AugMixingState 2 2 1 2 := { V := V, yₐ := yₐ, yb := y_b, μ := 1 }
     let s1 := augMixingOuterStep P cfg s0 (replaceCol V 0 vNew)
     HasUnitCols V₀ ∧ HasUnitCols (replaceCol V₀ 0 vStar) ∧
       vStar = WithLp.toLp 2 ![0, 1] ∧
@@ -1360,7 +1364,7 @@ theorem columnUpdates_fin2_witness :
       augLagCol P V 0 yₐ y_b 1 vNew = 14 ∧
       augLagCol P V 0 yₐ y_b 1 vNew < augLagCol P V 0 yₐ y_b 1 vStart ∧
       meetsSubproblemStop P V 0 yₐ y_b 1 cfg.epsilon cfg.delta vStart vNew ∧
-      (∀ j : Fin 2, 0 ≤ s1.y_b.ofLp j) ∧ 0 < s1.μ := by
+      (∀ j : Fin 2, 0 ≤ s1.yb.ofLp j) ∧ 0 < s1.μ := by
   intro CmixMat Cmix V₀ vStar Cmat Amat B0mat B1mat C A0 B0 B1 P V vStart vNew yₐ y_b cfg s0 s1
   have hV₀_unit : HasUnitCols V₀ := fun i ↦ by
     rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, ← real_inner_self_eq_norm_sq,
@@ -1471,5 +1475,10 @@ theorem columnUpdates_fin2_witness :
     augMixingOuterStep_mu_pos P (AugMixingParams.isWellFormed_default 2 (by decide)) one_pos _⟩
 
 end Fin2Witness
+
+attribute [nolint defsWithUnderscore] col replaceCol insertCol HasUnitCols IsUnitDiagSdpFeasible
+  mixingGrad mixingConst mixingColUpdate augLagCol augLagColGrad meetsSubproblemStop eqColMat
+  ineqColMat diagA diagB AugMixingState.V AugMixingState.yₐ AugMixingState.yb AugMixingState.μ
+  augMixingInit IsColUpdateValid augMixingOuterStep IsAugMixingOuterStep
 
 end Papers.arxiv_2507_20386

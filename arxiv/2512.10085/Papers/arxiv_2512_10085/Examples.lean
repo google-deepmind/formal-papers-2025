@@ -43,36 +43,36 @@ clustering* (`arXiv:2512.10085v1`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2512.10085».perturbedMarkovMatrix`,
-  `Papers.«arxiv-2512.10085».perturbedMarkovStationary`
-- `Papers.«arxiv-2512.10085».perturbedMarkovMatrix_nonneg`,
-  `Papers.«arxiv-2512.10085».perturbedMarkovMatrix_row_sum`
-- `Papers.«arxiv-2512.10085».perturbedMarkovStationary_nonneg`,
-  `Papers.«arxiv-2512.10085».perturbedMarkovStationary_sum_one`,
-  `Papers.«arxiv-2512.10085».perturbedMarkovStationary_invariant`
-- `Papers.«arxiv-2512.10085».perturbedMarkov_kac_formula`,
-  `Papers.«arxiv-2512.10085».perturbedMarkov_oneStep_cov`,
-  `Papers.«arxiv-2512.10085».perturbedMarkov_mixing_eq`
-- `Papers.«arxiv-2512.10085».geom_residual_mean`, `Papers.«arxiv-2512.10085».geom_residual_mgf`,
-  `Papers.«arxiv-2512.10085».geom_kappaOne_eq`,
-  `Papers.«arxiv-2512.10085».perturbedMarkov_applicability`
-- `Papers.«arxiv-2512.10085».completeGraphWalk_params`
-- `Papers.«arxiv-2512.10085».stretchingMarkovMatrix`,
-  `Papers.«arxiv-2512.10085».stretchingMarkovStationary`
-- `Papers.«arxiv-2512.10085».stretchingMarkovMatrix_nonneg`,
-  `Papers.«arxiv-2512.10085».stretchingMarkovMatrix_row_sum`
-- `Papers.«arxiv-2512.10085».stretchingMarkovStationary_nonneg`,
-  `Papers.«arxiv-2512.10085».stretchingMarkovStationary_sum_one`,
-  `Papers.«arxiv-2512.10085».stretchingMarkovStationary_invariant`
-- `Papers.«arxiv-2512.10085».stretchingMarkov_kac_formula`,
-  `Papers.«arxiv-2512.10085».stretchingMarkov_cluster_params`
-- `Papers.«arxiv-2512.10085».quadratic_roots_spec`, `Papers.«arxiv-2512.10085».vandermonde_two_sol`,
-  `Papers.«arxiv-2512.10085».vandermonde_two_paper_formula_sum_zero`
-- `Papers.«arxiv-2512.10085».smithPaperMGF`, `Papers.«arxiv-2512.10085».smith_block_mean`,
-  `Papers.«arxiv-2512.10085».smithPaperMGF_eq_sum`,
-  `Papers.«arxiv-2512.10085».smith_paper_residual_mean`,
-  `Papers.«arxiv-2512.10085».smith_kappaOne_eq`,
-  `Papers.«arxiv-2512.10085».smith_stationary_sizeBiased_residual_mean`
+- `Papers.arxiv_2512_10085.perturbedMarkovMatrix`,
+  `Papers.arxiv_2512_10085.perturbedMarkovStationary`
+- `Papers.arxiv_2512_10085.perturbedMarkovMatrix_nonneg`,
+  `Papers.arxiv_2512_10085.perturbedMarkovMatrix_row_sum`
+- `Papers.arxiv_2512_10085.perturbedMarkovStationary_nonneg`,
+  `Papers.arxiv_2512_10085.perturbedMarkovStationary_sum_one`,
+  `Papers.arxiv_2512_10085.perturbedMarkovStationary_invariant`
+- `Papers.arxiv_2512_10085.perturbedMarkov_kac_formula`,
+  `Papers.arxiv_2512_10085.perturbedMarkov_oneStep_cov`,
+  `Papers.arxiv_2512_10085.perturbedMarkov_mixing_eq`
+- `Papers.arxiv_2512_10085.geom_residual_mean`, `Papers.arxiv_2512_10085.geom_residual_mgf`,
+  `Papers.arxiv_2512_10085.geom_kappaOne_eq`,
+  `Papers.arxiv_2512_10085.perturbedMarkov_applicability`
+- `Papers.arxiv_2512_10085.completeGraphWalk_params`
+- `Papers.arxiv_2512_10085.stretchingMarkovMatrix`,
+  `Papers.arxiv_2512_10085.stretchingMarkovStationary`
+- `Papers.arxiv_2512_10085.stretchingMarkovMatrix_nonneg`,
+  `Papers.arxiv_2512_10085.stretchingMarkovMatrix_row_sum`
+- `Papers.arxiv_2512_10085.stretchingMarkovStationary_nonneg`,
+  `Papers.arxiv_2512_10085.stretchingMarkovStationary_sum_one`,
+  `Papers.arxiv_2512_10085.stretchingMarkovStationary_invariant`
+- `Papers.arxiv_2512_10085.stretchingMarkov_kac_formula`,
+  `Papers.arxiv_2512_10085.stretchingMarkov_cluster_params`
+- `Papers.arxiv_2512_10085.quadratic_roots_spec`, `Papers.arxiv_2512_10085.vandermonde_two_sol`,
+  `Papers.arxiv_2512_10085.vandermonde_two_paper_formula_sum_zero`
+- `Papers.arxiv_2512_10085.smithPaperMGF`, `Papers.arxiv_2512_10085.smith_block_mean`,
+  `Papers.arxiv_2512_10085.smithPaperMGF_eq_sum`,
+  `Papers.arxiv_2512_10085.smith_paper_residual_mean`,
+  `Papers.arxiv_2512_10085.smith_kappaOne_eq`,
+  `Papers.arxiv_2512_10085.smith_stationary_sizeBiased_residual_mean`
 
 ## Source correspondence
 
@@ -86,7 +86,7 @@ namespace Papers.arxiv_2512_10085
 
 open scoped BigOperators Matrix
 
-@[expose] public section
+public section
 
 /-! ### Example (a): Perturbed Markov chain -/
 
@@ -94,6 +94,7 @@ open scoped BigOperators Matrix
 and self-transition probability `ρ` at the distinguished state `Fin.last (ℓ + 1)`.
 For `i ≠ Fin.last (ℓ + 1)`, row `i` equals `q`. For `i = Fin.last (ℓ + 1)`, the diagonal entry
 is `ρ` and each off-diagonal entry `j ≠ i` is `q j * (1 - ρ) / (1 - q (Fin.last (ℓ + 1)))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def perturbedMarkovMatrix {ℓ : ℕ} (q : Fin (ℓ + 2) → ℝ) (ρ : ℝ) :
     Matrix (Fin (ℓ + 2)) (Fin (ℓ + 2)) ℝ :=
   Matrix.of fun i j ↦
@@ -130,6 +131,7 @@ lemma perturbedMarkovMatrix_apply_last_ne {ℓ : ℕ} (q : Fin (ℓ + 2) → ℝ
 /-- Stationary distribution of the perturbed Markov chain `perturbedMarkovMatrix q ρ`.
 It assigns mass `q_last / (1 - ρ + q_last)` to `Fin.last (ℓ + 1)` and
 `q i * (1 - ρ) / ((1 - q_last) * (1 - ρ + q_last))` to every `i ≠ Fin.last (ℓ + 1)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def perturbedMarkovStationary {ℓ : ℕ} (q : Fin (ℓ + 2) → ℝ) (ρ : ℝ) :
     Fin (ℓ + 2) → ℝ := fun i ↦
   let ql := q (Fin.last (ℓ + 1))
@@ -456,7 +458,9 @@ theorem completeGraphWalk_params (ℓ : ℕ) (ε : ℝ) :
 distribution `q : Fin (ℓ + 2) → ℝ` and split self/satellite transition weights `ρ₀`, `ρ₁`
 (`ρ = ρ₀ + ρ₁`). State `Fin.castSucc (Fin.last (ℓ + 1))` represents state `ℓ`, and
 `Fin.last (ℓ + 2)` represents the extra state `ℓ + 1` linked deterministically back to state `ℓ`. -/
-noncomputable def stretchingMarkovMatrix {ℓ : ℕ} (q : Fin (ℓ + 2) → ℝ) (ρ₀ ρ₁ : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def stretchingMarkovMatrix {ℓ : ℕ} (q : Fin (ℓ + 2) → ℝ)
+    (ρ₀ ρ₁ : ℝ) :
     Matrix (Fin (ℓ + 3)) (Fin (ℓ + 3)) ℝ :=
   Matrix.of fun i j ↦
     let stateL : Fin (ℓ + 3) := Fin.castSucc (Fin.last (ℓ + 1))
@@ -538,7 +542,9 @@ Writing `ρ = ρ₀ + ρ₁` and `D = 1 - ρ + q_l + ρ₁ * q_l`:
 - state `ℓ` has weight `q_l / D`;
 - state `ℓ + 1` (the extra state) has weight `ρ₁ * q_l / D`;
 - each state `i' < ℓ` has weight `q i' * (1 - ρ) / ((1 - q_l) * D)`. -/
-noncomputable def stretchingMarkovStationary {ℓ : ℕ} (q : Fin (ℓ + 2) → ℝ) (ρ₀ ρ₁ : ℝ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def stretchingMarkovStationary {ℓ : ℕ} (q : Fin (ℓ + 2) → ℝ)
+    (ρ₀ ρ₁ : ℝ) :
     Fin (ℓ + 3) → ℝ :=
   let ql := q (Fin.last (ℓ + 1))
   let ρ := ρ₀ + ρ₁
@@ -851,6 +857,7 @@ theorem vandermonde_two_paper_formula_sum_zero {z₀ z₁ x₁ : ℝ} (hneq : z�
 /-- The residual cluster moment generating function written in Example (d) for the generalized
 Smith model with symbol `b`:
 `((b - 1) / b) + (exp (λ * (b + 1)) - 1) / (exp λ - 1) * (1 / (b * (b + 1)))`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def smithPaperMGF (b : ℕ) (lam : ℝ) : ℝ :=
   ((b - 1 : ℝ) / (b : ℝ)) +
     (Real.exp (lam * (b + 1 : ℝ)) - 1) / (Real.exp lam - 1) * (1 / ((b : ℝ) * (b + 1 : ℝ)))

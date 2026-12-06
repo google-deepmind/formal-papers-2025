@@ -16,19 +16,19 @@ public import Papers.arxiv_2511_20491.SubRiemannianExp
 /-!
 # Sub-Riemannian Limit of Exponential Map, Cut Locus, and Spheres (`ε → 0⁺`)
 
-Formalization of Subsections 10.1–10.3 (Propositions 4–7, `\label{prop:Expe}`–`\label{par0}`,
+Formalization of Subsections 10.1–10.3 (Propositions 4–7, eqs. (18)–(21),
 lines 422–558) of Yu. Sachkov, *"Family of Riemannian problems on the Heisenberg group"*
 (`arXiv:2511.20491v1`):
 
 - Both formulations of Proposition 4 (`tendsto_expEpsCircle_riemannianAngle` and
   `tendsto_expEpsCircle_sub_expZeroCircle`) and genuine-carrier counterexample
   `tendsto_expEps_pi_div_four_eq_zero_and_ne_expZero` to a fixed-`ε` reading of the right-hand side
-  of `\label{prop:Expe}` (built on the exact coordinate comparisons and uniform `O(ε²)` error bound
+  of Proposition 4 (built on the exact coordinate comparisons and uniform `O(ε²)` error bound
   exported by `SubRiemannianExp`).
-- Cut-set family `cutSetFamily` (`\label{conjeps}`, `\label{conj0}`), antitonicity
+- Cut-set family `cutSetFamily` (eqs. (18), (19)), antitonicity
   `cutSetFamily_anti`, strict nesting `cutSetFamily_ssubset`, and pointwise indicator convergence
   `tendsto_indicator_cutSetFamily` (Proposition 5).
-- Parameterized spheres `sphereParamEps` and `sphereParamZero` (`\label{pare}`, `\label{par0}`),
+- Parameterized spheres `sphereParamEps` and `sphereParamZero` (eqs. (20), (21)),
   compactness `isCompact_sphereParamZero`, pointwise and uniform parameter convergence
   (Proposition 6), Kuratowski set limits as `ε → 0⁺` (`kuratowskiLiminfAtZero`,
   `kuratowskiLimsupAtZero`), Kuratowski lower semicontinuity (Proposition 7), `z`-axis rotational
@@ -56,11 +56,11 @@ lines 422–558) of Yu. Sachkov, *"Family of Riemannian problems on the Heisenbe
 ## Source correspondence
 
 - `riem_heis.tex`, Subsections 10.1–10.3
-  (`\label{prop:Expe}`–`\label{par0}`, lines 422–558).
+  (Proposition 4 and eqs. (18)–(21), lines 422–558).
 
 ## Formalization notes
 
-- Subsection 10.1, `\label{prop:Expe}` (line 426): in
+- Subsection 10.1, Proposition 4 (line 426): in
   `lim_{ε → 0} Exp_ε(θ, φ, t) = Exp_0(c, ψ, t)|_{c = sin θ / ε, ψ = φ}`, `c = sin θ / ε` depends
   on `ε`. For fixed `θ ∈ (-π/2, π/2)`, `Exp_ε(θ, φ, t) - Exp_0(sin θ / ε, φ, t) → 0`
   (`tendsto_expEpsCircle_sub_expZeroCircle`), whereas for fixed `(c, ψ)` under `θ = arcsin(ε c)`,
@@ -143,7 +143,7 @@ private lemma tendsto_expZero_subRiemannianFreq_of_sin_ne_zero {θ : ℝ}
     linarith
   exact hx.prodMk_nhds (hy.prodMk_nhds hz)
 
-/-- **Proposition 4 (fixed-frequency `(c, ψ, t)` formulation)** (`\label{prop:Expe}` as used in
+/-- **Proposition 4 (fixed-frequency `(c, ψ, t)` formulation)** (Proposition 4 as used in
 Proposition 7): for fixed `(c, ψ, t) ∈ ℝ³`, `expEps ε (riemannianAngle ε c) ψ t → expZero c ψ t`
 as `ε → 0⁺`. -/
 theorem tendsto_expEps_riemannianAngle (c ψ t : ℝ) :
@@ -195,7 +195,7 @@ theorem tendsto_expEps_riemannianAngle (c ψ t : ℝ) :
     linarith
   exact hx.prodMk_nhds (hy.prodMk_nhds hz)
 
-/-- **Proposition 4 (`AddCircle` fixed-frequency formulation)** (`\label{prop:Expe}`):
+/-- **Proposition 4 (`AddCircle` fixed-frequency formulation)** (lines 422–428):
 for fixed `c ∈ ℝ`, `ψ ∈ ℝ/(2πℤ)`, and `t ∈ ℝ`,
 `expEpsCircle ε (riemannianAngle ε c) ψ t → expZeroCircle c ψ t` as `ε → 0⁺`. -/
 theorem tendsto_expEpsCircle_riemannianAngle (c : ℝ) (ψ : AddCircle (2 * Real.pi)) (t : ℝ) :
@@ -204,7 +204,7 @@ theorem tendsto_expEpsCircle_riemannianAngle (c : ℝ) (ψ : AddCircle (2 * Real
   induction ψ using QuotientAddGroup.induction_on with
   | H x => simpa using tendsto_expEps_riemannianAngle c x t
 
-/-- **Proposition 4 (fixed-angle difference formulation)** (`\label{prop:Expe}`, lines 422–447):
+/-- **Proposition 4 (fixed-angle difference formulation)** (lines 422–447):
 for fixed `θ ∈ (-π/2, π/2)`, `φ ∈ ℝ`, and `t ∈ ℝ`,
 `expEps ε θ φ t - expZero (subRiemannianFreq ε θ) φ t → 0` as `ε → 0⁺`. -/
 theorem tendsto_expEps_sub_expZero {θ : ℝ} (hθ : θ ∈ Ioo (-(Real.pi / 2)) (Real.pi / 2))
@@ -254,7 +254,7 @@ theorem tendsto_expEps_sub_expZero {θ : ℝ} (hθ : θ ∈ Ioo (-(Real.pi / 2))
       linarith [mul_le_of_le_one_right hε.le (Real.abs_sin_le_one (t * Real.sin θ / ε))]
     exact hx.prodMk_nhds (hy.prodMk_nhds hz)
 
-/-- **Proposition 4 (`AddCircle` fixed-angle difference formulation)** (`\label{prop:Expe}`):
+/-- **Proposition 4 (`AddCircle` fixed-angle difference formulation)** (lines 422–428):
 for fixed `θ ∈ (-π/2, π/2)`, `φ ∈ ℝ/(2πℤ)`, and `t ∈ ℝ`,
 `expEpsCircle ε θ φ t - expZeroCircle (subRiemannianFreq ε θ) φ t → 0` as `ε → 0⁺`. -/
 theorem tendsto_expEpsCircle_sub_expZeroCircle {θ : ℝ}
@@ -264,7 +264,7 @@ theorem tendsto_expEpsCircle_sub_expZeroCircle {θ : ℝ}
   induction φ using QuotientAddGroup.induction_on with
   | H x => simpa using tendsto_expEps_sub_expZero hθ x t
 
-/-- Counterexample to reading the right-hand side of `\label{prop:Expe}` at a fixed `ε > 0`:
+/-- Counterexample to reading the right-hand side of Proposition 4 (line 426) at a fixed `ε > 0`:
 at `θ = π/4 ∈ (-π/2, π/2)`, `φ = 0`, `t = π`, `expEps ε (π/4) 0 π → 0` as `ε → 0⁺`, whereas at
 `ε₀ = 1 / √2`, `expZero (subRiemannianFreq (1 / √2) (π/4)) 0 π = (0, 2, π/2) ≠ 0`. -/
 theorem tendsto_expEps_pi_div_four_eq_zero_and_ne_expZero :
@@ -297,8 +297,9 @@ end ExponentialConvergence
 
 section CutSetConvergence
 
-/-- Family of first caustics / cut loci `Cut_ε` for `ε ≥ 0` (`\label{conjeps}`, `\label{conj0}`):
+/-- Family of first caustics / cut loci `Cut_ε` for `ε ≥ 0` (eqs. (18), (19)):
 `{(0, 0, z) | z ≠ 0}` at `ε = 0` and `{(0, 0, z) | |z| ≥ 2π ε²}` for `ε ≠ 0`. -/
+@[nolint defsWithUnderscore]
 def cutSetFamily (ε : ℝ) : Set (ℝ × ℝ × ℝ) :=
   if ε = 0 then {q | q.1 = 0 ∧ q.2.1 = 0 ∧ q.2.2 ≠ 0}
   else {q | q.1 = 0 ∧ q.2.1 = 0 ∧ 2 * Real.pi * ε ^ 2 ≤ |q.2.2|}
@@ -388,7 +389,8 @@ end CutSetConvergence
 
 section SphereConvergenceAndKuratowski
 
-/-- Parameterized Riemannian sphere `S_ε(r)` (`\label{pare}`, line 487 of `riem_heis.tex`). -/
+/-- Parameterized Riemannian sphere `S_ε(r)` (eq. (20), line 487 of `riem_heis.tex`). -/
+@[nolint defsWithUnderscore]
 def sphereParamEps (ε r : ℝ) : Set (ℝ × ℝ × ℝ) :=
   {q | ∃ θ ∈ Icc (-(Real.pi / 2)) (Real.pi / 2), ∃ φ : AddCircle (2 * Real.pi),
     r * |Real.sin θ| ≤ 2 * Real.pi * ε ∧ expEpsCircle ε θ φ r = q}
@@ -404,6 +406,7 @@ lemma sphereParamEps_def (ε r : ℝ) :
         r * |Real.sin θ| ≤ 2 * Real.pi * ε ∧ expEpsCircle ε θ φ r = q := by rfl
 
 /-- Parameterized sub-Riemannian sphere `S_0(r)` (line 491 of `riem_heis.tex`). -/
+@[nolint defsWithUnderscore]
 def sphereParamZero (r : ℝ) : Set (ℝ × ℝ × ℝ) :=
   {q | ∃ c : ℝ, ∃ ψ : AddCircle (2 * Real.pi),
     r * |c| ≤ 2 * Real.pi ∧ expZeroCircle c ψ r = q}
@@ -428,7 +431,7 @@ theorem sphereParamEps_nonempty {ε : ℝ} (hε : 0 ≤ ε) (r : ℝ) :
 theorem sphereParamZero_nonempty (r : ℝ) : (sphereParamZero r).Nonempty :=
   ⟨expZeroCircle 0 0 r, 0, 0, by simp [Real.pi_pos.le], rfl⟩
 
-/-- Change-of-variables identity `\label{par0}` (line 495 of `riem_heis.tex`): when `0 < r`,
+/-- Change-of-variables identity (eq. (21), line 495 of `riem_heis.tex`): when `0 < r`,
 `0 < ε`, and `2π ε ≤ r`, `sphereParamZero r` is parameterized over the same `(θ, φ)` domain as
 `sphereParamEps ε r` via `c = subRiemannianFreq ε θ`. -/
 theorem sphereParamZero_eq_changeOfVars {r ε : ℝ} (hr : 0 < r) (hε : 0 < ε)
@@ -525,7 +528,7 @@ theorem tendsto_sphereParam_pointwise {r c : ℝ} (hrc : r * |c| ≤ 2 * Real.pi
   exact expEpsCircle_riemannianAngle_mem_sphereParamEps hε_pos.le hrc hec ψ
 
 /-- **Proposition 6 (uniform parameter convergence)** (lines 498–506 of `riem_heis.tex`):
-for `r > 0`, the parameterization `\label{pare}` of `S_ε(r)` converges uniformly to `\label{par0}`
+for `r > 0`, the parameterization (eq. (20)) of `S_ε(r)` converges uniformly to eq. (21)
 of `S_0(r)` over `{(θ, φ) | θ ∈ [-π/2, π/2], r * |sin θ| ≤ 2π ε}` as `ε → 0⁺`. -/
 theorem tendsto_sphereParam_uniform {r : ℝ} (hr : 0 < r) :
     ∀ δ > 0, ∀ᶠ ε in 𝓝[>] 0, ∀ θ ∈ Icc (-(Real.pi / 2)) (Real.pi / 2),
@@ -550,6 +553,7 @@ variable {X : Type*} [MetricSpace X]
 
 /-- Kuratowski lower limit `liminf_{ε → 0⁺} A_ε` (line 511 of `riem_heis.tex`), guarded with
 eventual nonemptiness so that `Metric.infDist q ∅ = 0` cannot introduce spurious points. -/
+@[nolint defsWithUnderscore]
 def kuratowskiLiminfAtZero (A : ℝ → Set X) : Set X :=
   {q | (∀ᶠ ε in 𝓝[>] 0, (A ε).Nonempty) ∧
     Tendsto (fun ε ↦ Metric.infDist q (A ε)) (𝓝[>] 0) (𝓝 0)}
@@ -581,6 +585,7 @@ theorem mem_kuratowskiLiminfAtZero_iff_forall_pos {A : ℝ → Set X} {q : X} :
     exact (Metric.infDist_le_dist_of_mem hp).trans_lt hdist
 
 /-- Kuratowski upper limit `limsup_{ε → 0⁺} A_ε` (line 515 of `riem_heis.tex`). -/
+@[nolint defsWithUnderscore]
 def kuratowskiLimsupAtZero (A : ℝ → Set X) : Set X :=
   {q | ∀ δ > 0, ∃ᶠ ε in 𝓝[>] 0, ∃ p ∈ A ε, dist q p < δ}
 
@@ -628,6 +633,7 @@ theorem mem_kuratowskiLimsupAtZero_iff_liminf_infDist {A : ℝ → Set X}
 
 /-- Kuratowski lower semicontinuity of a set family `A_ε` at `ε = 0⁺`: `A_0 ⊆ liminf_{ε → 0⁺} A_ε`.
 -/
+@[nolint defsWithUnderscore]
 def IsKuratowskiLowerSemicontinuousAtZero (A : ℝ → Set X) : Prop :=
   A 0 ⊆ kuratowskiLiminfAtZero A
 
@@ -636,6 +642,7 @@ lemma isKuratowskiLowerSemicontinuousAtZero_def (A : ℝ → Set X) :
 
 /-- Kuratowski upper semicontinuity of a set family `A_ε` at `ε = 0⁺`: `limsup_{ε → 0⁺} A_ε ⊆ A_0`.
 -/
+@[nolint defsWithUnderscore]
 def IsKuratowskiUpperSemicontinuousAtZero (A : ℝ → Set X) : Prop :=
   kuratowskiLimsupAtZero A ⊆ A 0
 
@@ -643,6 +650,7 @@ lemma isKuratowskiUpperSemicontinuousAtZero_def (A : ℝ → Set X) :
     IsKuratowskiUpperSemicontinuousAtZero A ↔ kuratowskiLimsupAtZero A ⊆ A 0 := by rfl
 
 /-- Kuratowski continuity of a set family `A_ε` at `ε = 0⁺` (line 517 of `riem_heis.tex`). -/
+@[nolint defsWithUnderscore]
 def IsKuratowskiContinuousAtZero (A : ℝ → Set X) : Prop :=
   IsKuratowskiLowerSemicontinuousAtZero A ∧ IsKuratowskiUpperSemicontinuousAtZero A
 
@@ -661,6 +669,7 @@ theorem IsKuratowskiContinuousAtZero.liminf_eq_and_limsup_eq {A : ℝ → Set X}
 end KuratowskiGeneral
 
 /-- Unified family of parameterized spheres `S_ε(r)` (`ε ≥ 0`) at radius `r`. -/
+@[nolint defsWithUnderscore]
 def sphereFamilyParam (r ε : ℝ) : Set (ℝ × ℝ × ℝ) :=
   if ε = 0 then sphereParamZero r else sphereParamEps ε r
 

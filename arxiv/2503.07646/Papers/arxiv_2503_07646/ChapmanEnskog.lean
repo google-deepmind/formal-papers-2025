@@ -77,23 +77,23 @@ splitting, third-moment dissipation bias, and independence of $\pi^* \ge 0$ from
 
 ## Formalization Notes
 
-1. Section III.A, Eq. `\eqref{eq:condition1_SWE}` prints $\frac{\delta x}{\delta t} \le
-   u - \varsigma_\rho \le 0$ without a minus sign, which is empty for $\delta x, \delta t > 0$
-   (`not_pos_div_le_and_le_zero`, `not_printed_condition1_SWE_shallowWater`); rescaling
-   Eq. `\eqref{eq:condition1}` gives $-\frac{\delta x}{\delta t} \le u - \varsigma_\rho \le 0$
+1. Section III.A, Eq. (26) prints $\frac{\delta x}{\delta t} \le u - \varsigma_\rho \le 0$
+   without a minus sign, which is empty for $\delta x, \delta t > 0$
+   (`not_pos_div_le_and_le_zero`, `not_printed_condition1_SWE_shallowWater`); rescaling Eq. (25)
+   gives $-\frac{\delta x}{\delta t} \le u - \varsigma_\rho \le 0$
    (`IsDimHydroModeBounded`, `isDimHydroModeBounded_iff_isHydroModeBounded`).
-2. Appendix A, Eq. (A14) writes trace coefficient $-1$ (from 2D Eq. `\eqref{eq:NS_shear}`) next to
-   $D$-dimensional Eq. `\eqref{eq:bulk_visc_app}`, whereas Appendix B, Eq. (B3) uses $-2 / D$
+2. Appendix A, Eq. (A14) writes trace coefficient $-1$ (from 2D Eq. (34)) next to
+   $D$-dimensional Eq. (A16), whereas Appendix B, Eq. (B3) uses $-2 / D$
    (`targetViscousStress_dim2_eq`, `targetViscousStress_ne_targetViscousStress2D`,
    `chapmanEnskog_neqStress_eq_add_deviationStress`).
-3. Appendix B, Eq. `\eqref{eq:fourieru}` and Eq. (B8) correspond to the conjugate phase
+3. Appendix B, Eq. (B6) and Eq. (B8) correspond to the conjugate phase
    $\exp[\mathrm{i}(\omega t - \bm{k}\cdot\bm{r})]$ relative to Eq. (B4)
-   (`hasDerivAt_planeWaveStandard_vs_conjugate`), and Eqs. `\eqref{eq:normal_mode_NS}` and
-   (B10)--(B11) omit the $+ O(k^3)$ acoustic remainder
+   (`hasDerivAt_planeWaveStandard_vs_conjugate`), and Eqs. (36) and (B10)--(B11) omit the
+   $+ O(k^3)$ acoustic remainder
    (`aeval_nsAcousticFreqApprox2D_charpoly_ne_zero`, `nsAcousticFreqExact2D_sub_approx_isBigO`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_07646
 
@@ -101,11 +101,11 @@ namespace Papers.arxiv_2503_07646
 
 /-- Forward one-dimensional Euler acoustic propagation speed $c^+ = u + \varsigma_\rho$. -/
 def hydroModePlus (u ςρ : ℝ) : ℝ := u + ςρ
-theorem hydroModePlus_def (u ςρ : ℝ) : hydroModePlus u ςρ = u + ςρ := rfl
+theorem hydroModePlus_def (u ςρ : ℝ) : hydroModePlus u ςρ = u + ςρ := by rfl
 
 /-- Backward one-dimensional Euler acoustic propagation speed $c^- = u - \varsigma_\rho$. -/
 def hydroModeMinus (u ςρ : ℝ) : ℝ := u - ςρ
-theorem hydroModeMinus_def (u ςρ : ℝ) : hydroModeMinus u ςρ = u - ςρ := rfl
+theorem hydroModeMinus_def (u ςρ : ℝ) : hydroModeMinus u ςρ = u - ςρ := by rfl
 
 /-- For $\varsigma_\rho \ge 0$, the backward acoustic speed does not exceed the forward speed. -/
 theorem hydroModeMinus_le_hydroModePlus {u ςρ : ℝ} (h : 0 ≤ ςρ) :
@@ -137,14 +137,14 @@ $\mathcal{A} = \frac{1}{2\varsigma^2}\left(3\varsigma^2 - (c^+)^2 - (c^-)^2 - c^
 noncomputable def viscosityFactor1D (ς cPlus cMinus : ℝ) : ℝ :=
   (1 / (2 * ς ^ 2)) * (3 * ς ^ 2 - cPlus ^ 2 - cMinus ^ 2 - cPlus * cMinus)
 theorem viscosityFactor1D_def (ς cPlus cMinus : ℝ) : viscosityFactor1D ς cPlus cMinus =
-    (1 / (2 * ς ^ 2)) * (3 * ς ^ 2 - cPlus ^ 2 - cMinus ^ 2 - cPlus * cMinus) := rfl
+    (1 / (2 * ς ^ 2)) * (3 * ς ^ 2 - cPlus ^ 2 - cMinus ^ 2 - cPlus * cMinus) := by rfl
 
 /-- One-dimensional LBGK compressibility error coefficient
 $\mathcal{B} = \frac{3\varsigma^2}{2}(c^+ + c^-) - \frac{1}{2}\left((c^+)^3 + (c^-)^3\right)$. -/
 noncomputable def compressibilityError1D (ς cPlus cMinus : ℝ) : ℝ :=
   (3 * ς ^ 2 / 2) * (cPlus + cMinus) - (1 / 2) * (cPlus ^ 3 + cMinus ^ 3)
 theorem compressibilityError1D_def (ς cPlus cMinus : ℝ) : compressibilityError1D ς cPlus cMinus =
-    (3 * ς ^ 2 / 2) * (cPlus + cMinus) - (1 / 2) * (cPlus ^ 3 + cMinus ^ 3) := rfl
+    (3 * ς ^ 2 / 2) * (cPlus + cMinus) - (1 / 2) * (cPlus ^ 3 + cMinus ^ 3) := by rfl
 
 /-- Algebraic evaluation $2 \mathcal{A} \rho \varsigma^2 = \rho (3\varsigma^2 - \varsigma_\rho^2 -
 3 u^2)$ at $c^\pm = u \pm \varsigma_\rho$ for $\varsigma \neq 0$. -/
@@ -165,14 +165,14 @@ $\mathcal{R}^+ = \frac{c^+ (3\varsigma^2 - (c^+)^2)}{\varsigma^2 (c^+ - c^-)}$. 
 noncomputable def attenuationRatePlus (ς cPlus cMinus : ℝ) : ℝ :=
   cPlus * (3 * ς ^ 2 - cPlus ^ 2) / (ς ^ 2 * (cPlus - cMinus))
 theorem attenuationRatePlus_def (ς cPlus cMinus : ℝ) : attenuationRatePlus ς cPlus cMinus =
-    cPlus * (3 * ς ^ 2 - cPlus ^ 2) / (ς ^ 2 * (cPlus - cMinus)) := rfl
+    cPlus * (3 * ς ^ 2 - cPlus ^ 2) / (ς ^ 2 * (cPlus - cMinus)) := by rfl
 
 /-- Backward one-dimensional acoustic attenuation rate
 $\mathcal{R}^- = -\frac{c^- (3\varsigma^2 - (c^-)^2)}{\varsigma^2 (c^+ - c^-)}$. -/
 noncomputable def attenuationRateMinus (ς cPlus cMinus : ℝ) : ℝ :=
   -(cMinus * (3 * ς ^ 2 - cMinus ^ 2) / (ς ^ 2 * (cPlus - cMinus)))
 theorem attenuationRateMinus_def (ς cPlus cMinus : ℝ) : attenuationRateMinus ς cPlus cMinus =
-    -(cMinus * (3 * ς ^ 2 - cMinus ^ 2) / (ς ^ 2 * (cPlus - cMinus))) := rfl
+    -(cMinus * (3 * ς ^ 2 - cMinus ^ 2) / (ς ^ 2 * (cPlus - cMinus))) := by rfl
 
 /-- Decomposition of $\mathcal{R}^+$ in terms of $\mathcal{A}$ and $\mathcal{B}$ at
 $c^\pm = u \pm \varsigma_\rho$ for $\varsigma \neq 0$ and $\varsigma_\rho \neq 0$. -/
@@ -199,8 +199,8 @@ $-1 \le c^- \le 0$. -/
 def IsHydroModeBounded (cPlus cMinus : ℝ) : Prop :=
   0 ≤ cPlus ∧ cPlus ≤ 1 ∧ -1 ≤ cMinus ∧ cMinus ≤ 0
 theorem isHydroModeBounded_def (cPlus cMinus : ℝ) :
-    IsHydroModeBounded cPlus cMinus = (0 ≤ cPlus ∧ cPlus ≤ 1 ∧ -1 ≤ cMinus ∧ cMinus ≤ 0) := rfl
-@[simp] theorem isHydroModeBounded_iff (cPlus cMinus : ℝ) :
+    IsHydroModeBounded cPlus cMinus = (0 ≤ cPlus ∧ cPlus ≤ 1 ∧ -1 ≤ cMinus ∧ cMinus ≤ 0) := by rfl
+theorem isHydroModeBounded_iff (cPlus cMinus : ℝ) :
     IsHydroModeBounded cPlus cMinus ↔ 0 ≤ cPlus ∧ cPlus ≤ 1 ∧ -1 ≤ cMinus ∧ cMinus ≤ 0 := Iff.rfl
 
 /-- For ordered eigen-modes $c^- < c^+$ on $\mathrm{D}1\mathrm{Q}3$ ($\varsigma = 1 / \sqrt{3}$),
@@ -229,8 +229,8 @@ $-\frac{\delta x}{\delta t} \le u - \varsigma_\rho \le 0$. -/
 def IsDimHydroModeBounded (δx δt u ςρ : ℝ) : Prop :=
   0 ≤ u + ςρ ∧ u + ςρ ≤ δx / δt ∧ -(δx / δt) ≤ u - ςρ ∧ u - ςρ ≤ 0
 theorem isDimHydroModeBounded_def (δx δt u ςρ : ℝ) : IsDimHydroModeBounded δx δt u ςρ =
-    (0 ≤ u + ςρ ∧ u + ςρ ≤ δx / δt ∧ -(δx / δt) ≤ u - ςρ ∧ u - ςρ ≤ 0) := rfl
-@[simp] theorem isDimHydroModeBounded_iff (δx δt u ςρ : ℝ) : IsDimHydroModeBounded δx δt u ςρ ↔
+    (0 ≤ u + ςρ ∧ u + ςρ ≤ δx / δt ∧ -(δx / δt) ≤ u - ςρ ∧ u - ςρ ≤ 0) := by rfl
+theorem isDimHydroModeBounded_iff (δx δt u ςρ : ℝ) : IsDimHydroModeBounded δx δt u ςρ ↔
     0 ≤ u + ςρ ∧ u + ςρ ≤ δx / δt ∧ -(δx / δt) ≤ u - ςρ ∧ u - ςρ ≤ 0 := Iff.rfl
 
 /-- For $\delta x > 0$ and $\delta t > 0$, dimensional eigen-mode boundedness is equivalent to
@@ -377,28 +377,147 @@ def characteristicRay {D : ℕ} (f : (Fin D → ℝ) → ℝ → VelDD D → ℝ
   f (fun α ↦ r α + velCoord i α * s) (t + s) i
 theorem characteristicRay_def {D : ℕ} (f : (Fin D → ℝ) → ℝ → VelDD D → ℝ)
     (r : Fin D → ℝ) (t : ℝ) (i : VelDD D) (s : ℝ) :
-    characteristicRay f r t i s = f (fun α ↦ r α + velCoord i α * s) (t + s) i := rfl
+    characteristicRay f r t i s = f (fun α ↦ r α + velCoord i α * s) (t + s) i := by rfl
 @[simp] theorem characteristicRay_zero {D : ℕ} (f : (Fin D → ℝ) → ℝ → VelDD D → ℝ)
     (r : Fin D → ℝ) (t : ℝ) (i : VelDD D) :
     characteristicRay f r t i 0 = f r t i := by simp [characteristicRay_def]
 
 /-- Characteristic Taylor expansion of the discrete LBGK equation under acoustic scaling
-($\delta r = \delta t$): $2\beta(f_i^{\mathrm{eq}} - f_i) - \delta t\,\mathcal{D}_t f_i -
+($\delta r = \delta t$) for a $\delta t$-indexed family of population fields $f_{\delta t}$ with
+uniformly bounded third characteristic derivative along $[0, \delta t]$:
+$2\beta(f_i^{\mathrm{eq}} - f_i) - \delta t\,\mathcal{D}_t f_i -
 \frac{\delta t^2}{2}\mathcal{D}_t^2 f_i = O(\delta t^3)$ as $\delta t \to 0$. -/
 theorem characteristicRay_lbgk_taylor_isBigO {D : ℕ} {β : ℝ} {piStar : ℝ → ℝ}
-    {f : (Fin D → ℝ) → ℝ → VelDD D → ℝ} {r : Fin D → ℝ} {t : ℝ} {i : VelDD D}
-    (hlbgk : ∀ᶠ δt in nhds 0, SatisfiesLBGK β δt δt piStar f)
-    (hreg : ContDiff ℝ 3 (characteristicRay f r t i)) :
+    {f : ℝ → (Fin D → ℝ) → ℝ → VelDD D → ℝ} {r : Fin D → ℝ} {t : ℝ} {i : VelDD D}
+    (hlbgk : ∀ᶠ δt in nhds 0, SatisfiesLBGK β δt δt piStar (f δt))
+    (hreg : ∀ᶠ δt in nhds 0, ContDiff ℝ 3 (characteristicRay (f δt) r t i))
+    (hbound : ∃ C : ℝ, ∀ᶠ δt in nhds 0, ∀ s ∈ Set.uIcc 0 δt,
+      |iteratedDeriv 3 (characteristicRay (f δt) r t i) s| ≤ C) :
     (fun δt : ℝ ↦
-      2 * β * (equilibriumPop (piStar (macroDensity (f r t))) (macroDensity (f r t))
-          (macroVelocity (f r t)) i - f r t i) -
-        δt * deriv (characteristicRay f r t i) 0 -
-        (δt ^ 2 / 2) * deriv (deriv (characteristicRay f r t i)) 0) =O[nhds 0]
+      2 * β * (equilibriumPop (piStar (macroDensity (f δt r t))) (macroDensity (f δt r t))
+          (macroVelocity (f δt r t)) i - f δt r t i) -
+        δt * deriv (characteristicRay (f δt) r t i) 0 -
+        (δt ^ 2 / 2) * deriv (deriv (characteristicRay (f δt) r t i)) 0) =O[nhds 0]
       (fun δt : ℝ ↦ δt ^ 3) := by
-  refine (taylor_secondOrder_isBigO hreg).congr' (hlbgk.mono fun δt hδt ↦ ?_)
-    Filter.EventuallyEq.rfl
-  rw [satisfiesLBGK_iff] at hδt; dsimp only
-  rw [characteristicRay_zero, characteristicRay_def, hδt r t i]
+  obtain ⟨C, hC⟩ := hbound
+  rw [Asymptotics.isBigO_iff]
+  refine ⟨|C| / 6, ?_⟩
+  filter_upwards [hlbgk, hreg, hC] with δt hδt hcd hbd
+  rw [satisfiesLBGK_iff] at hδt
+  have hlbgk_pt : characteristicRay (f δt) r t i δt - characteristicRay (f δt) r t i 0 =
+      2 * β * (equilibriumPop (piStar (macroDensity (f δt r t))) (macroDensity (f δt r t))
+        (macroVelocity (f δt r t)) i - f δt r t i) := by
+    rw [characteristicRay_def, characteristicRay_zero, hδt r t i]
+  by_cases h0 : δt = 0
+  · subst h0
+    have hzero : 2 * β * (equilibriumPop (piStar (macroDensity (f 0 r t)))
+        (macroDensity (f 0 r t)) (macroVelocity (f 0 r t)) i - f 0 r t i) = 0 := by
+      simpa using hlbgk_pt.symm
+    simp [hzero]
+  · set φ : ℝ → ℝ := characteristicRay (f δt) r t i
+    obtain ⟨s, hs_mem, hs_rem⟩ := taylor_mean_remainder_lagrange_iteratedDeriv (n := 2)
+      (Ne.symm h0) hcd.contDiffOn
+    have hu : UniqueDiffOn ℝ (Set.uIcc 0 δt) := uniqueDiffOn_uIcc (Ne.symm h0)
+    have hmem0 : (0 : ℝ) ∈ Set.uIcc 0 δt := Set.left_mem_uIcc
+    have hid1 : iteratedDerivWithin 1 φ (Set.uIcc 0 δt) 0 = deriv φ 0 := by
+      rw [iteratedDerivWithin_eq_iteratedDeriv hu (hcd.contDiffAt.of_le (by norm_num)) hmem0,
+        iteratedDeriv_one]
+    have hid2 : iteratedDerivWithin 2 φ (Set.uIcc 0 δt) 0 = deriv (deriv φ) 0 := by
+      rw [iteratedDerivWithin_eq_iteratedDeriv hu (hcd.contDiffAt.of_le (by norm_num)) hmem0,
+        iteratedDeriv_eq_iterate, Function.iterate_succ, Function.iterate_succ,
+        Function.iterate_zero, Function.comp_apply, Function.comp_apply, id_eq]
+    have htay : taylorWithinEval φ 2 (Set.uIcc 0 δt) 0 δt =
+        φ 0 + δt * deriv φ 0 + (δt ^ 2 / 2) * deriv (deriv φ) 0 := by
+      simp only [taylorWithinEval_succ, taylor_within_zero_eval, hid1, hid2,
+        Nat.factorial, Nat.cast_one, sub_zero, smul_eq_mul]
+      ring
+    have hres : 2 * β * (equilibriumPop (piStar (macroDensity (f δt r t)))
+        (macroDensity (f δt r t)) (macroVelocity (f δt r t)) i - f δt r t i) -
+        δt * deriv φ 0 - (δt ^ 2 / 2) * deriv (deriv φ) 0 =
+        iteratedDeriv 3 φ s * δt ^ 3 / 6 := by
+      have hsub : φ δt - taylorWithinEval φ 2 (Set.uIcc 0 δt) 0 δt =
+          2 * β * (equilibriumPop (piStar (macroDensity (f δt r t)))
+            (macroDensity (f δt r t)) (macroVelocity (f δt r t)) i - f δt r t i) -
+          δt * deriv φ 0 - (δt ^ 2 / 2) * deriv (deriv φ) 0 := by
+        rw [htay, ← hlbgk_pt]; ring
+      rw [← hsub, hs_rem]; norm_num [Nat.factorial]
+    rw [hres, Real.norm_eq_abs, Real.norm_eq_abs, abs_div, abs_mul,
+      abs_of_pos (by norm_num : (0 : ℝ) < 6)]
+    have hs_le : |iteratedDeriv 3 φ s| ≤ |C| :=
+      (hbd s (Set.uIoo_subset_uIcc_self hs_mem)).trans (le_abs_self C)
+    calc |iteratedDeriv 3 φ s| * |δt ^ 3| / 6
+        ≤ |C| * |δt ^ 3| / 6 := by gcongr
+      _ = |C| / 6 * |δt ^ 3| := by ring
+
+/-- Non-vacuity witness for `characteristicRay_lbgk_taylor_isBigO`: an exact 2D Couette shear
+solution at $\beta = 1 / 2$ and $\pi^*(\rho) = \frac{1}{2}\rho$ whose characteristic ray has
+nonzero first and second derivatives and nonzero non-equilibrium residual for $0 < \delta t < 1$. -/
+theorem characteristicRay_lbgk_taylor_couette_witness :
+    let f : ℝ → (Fin 2 → ℝ) → ℝ → VelDD 2 → ℝ := fun δt r _t i ↦
+      equilibriumPop (shallowWaterPiStar 1 1) 1 ![r 1 - velCoord i 1 * δt, 0] i
+    let r0 : Fin 2 → ℝ := 0
+    let i0 : VelDD 2 := fun _ ↦ Vel1D.pos
+    (∀ δt : ℝ, SatisfiesLBGK (1 / 2) δt δt (shallowWaterPiStar 1) (f δt)) ∧
+    (∀ δt : ℝ, ContDiff ℝ 3 (characteristicRay (f δt) r0 0 i0)) ∧
+    (∀ δt s : ℝ, |iteratedDeriv 3 (characteristicRay (f δt) r0 0 i0) s| ≤ 0) ∧
+    (∀ δt : ℝ, 0 < δt → δt < 1 →
+      2 * (1 / 2) * (equilibriumPop (shallowWaterPiStar 1 (macroDensity (f δt r0 0)))
+          (macroDensity (f δt r0 0)) (macroVelocity (f δt r0 0)) i0 - f δt r0 0 i0) ≠ 0) ∧
+    deriv (characteristicRay (f 0) r0 0 i0) 0 ≠ 0 ∧
+    (∀ δt : ℝ, deriv (deriv (characteristicRay (f δt) r0 0 i0)) 0 ≠ 0) := by
+  dsimp only
+  let f : ℝ → (Fin 2 → ℝ) → ℝ → VelDD 2 → ℝ := fun δt r _t i ↦
+    equilibriumPop (shallowWaterPiStar 1 1) 1 ![r 1 - velCoord i 1 * δt, 0] i
+  have hsum2 : ∀ (g : VelDD 2 → ℝ), (∑ i : VelDD 2, g i) =
+      ∑ σ0 : Vel1D, ∑ σ1 : Vel1D, g ![σ0, σ1] := fun g ↦ by
+    have huniv : (Finset.univ : Finset (VelDD 2)) =
+        Finset.image (fun p : Vel1D × Vel1D ↦ ![p.1, p.2]) Finset.univ := by decide
+    rw [huniv, Finset.sum_image (fun p _ q _ h ↦ Prod.ext (congr_fun h 0) (congr_fun h 1)),
+      Fintype.sum_prod_type]
+  have hmoms : ∀ δt r t, macroDensity (f δt r t) = 1 ∧
+      macroMomentum (f δt r t) 0 = r 1 ∧ macroMomentum (f δt r t) 1 = 0 := fun δt r t ↦ by
+    simp only [macroDensity_def, macroMomentum_def, hsum2, sum_vel1D, f, equilibriumPop_def,
+      Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one, Fin.isValue, velCoord_apply,
+      vel1DVal_neg, vel1DVal_zero, vel1DVal_pos, psiTriplet_neg, psiTriplet_zero, psiTriplet_pos,
+      eqDiagPressure_def, shallowWaterPiStar_def]
+    exact ⟨by ring, by ring, by ring⟩
+  have hvel : ∀ δt r t, macroVelocity (f δt r t) = ![r 1, 0] := fun δt r t ↦ by
+    ext γ; fin_cases γ
+    · simp [macroVelocity_def, (hmoms δt r t).2.1, (hmoms δt r t).1]
+    · simp [macroVelocity_def, (hmoms δt r t).2.2, (hmoms δt r t).1]
+  have hray : ∀ δt, characteristicRay (f δt) 0 0 (fun _ ↦ Vel1D.pos) =
+      fun s ↦ (1 / 8 : ℝ) * s ^ 2 + ((1 - 2 * δt) / 8) * s + (δt ^ 2 - δt + 1 / 2) / 8 := by
+    intro δt; ext s
+    simp only [characteristicRay_def, f, equilibriumPop_def, Fin.prod_univ_two, Fin.isValue,
+      Pi.zero_apply, zero_add, velCoord_apply, vel1DVal_pos, one_mul, Matrix.cons_val_zero,
+      Matrix.cons_val_one, psiTriplet_pos, eqDiagPressure_def, shallowWaterPiStar_def]
+    ring
+  have hd1 : ∀ δt, deriv (characteristicRay (f δt) 0 0 (fun _ ↦ Vel1D.pos)) =
+      fun s : ℝ ↦ (1 / 4 : ℝ) * s + (1 - 2 * δt) / 8 := fun δt ↦ by
+    rw [hray δt]; ext x
+    exact ((((hasDerivAt_pow 2 x).const_mul (1 / 8 : ℝ)).add
+      ((hasDerivAt_id x).const_mul ((1 - 2 * δt) / 8))).add_const
+      ((δt ^ 2 - δt + 1 / 2) / 8)).congr_deriv (by ring) |>.deriv
+  have hd2 : ∀ δt, deriv (deriv (characteristicRay (f δt) 0 0 (fun _ ↦ Vel1D.pos))) =
+      fun _ : ℝ ↦ (1 / 4 : ℝ) := fun δt ↦ by
+    rw [hd1 δt]; ext x
+    exact (((hasDerivAt_id x).const_mul (1 / 4 : ℝ)).add_const _).congr_deriv (by ring) |>.deriv
+  refine ⟨fun δt ↦ ?_, fun δt ↦ ?_, fun δt s ↦ ?_, fun δt h0 h1 ↦ ?_, ?_, fun δt ↦ ?_⟩
+  · rw [satisfiesLBGK_iff]; intro r t i
+    rw [(hmoms δt r t).1, hvel δt r t]; dsimp only [f]
+    simp only [Fin.isValue, add_sub_cancel_right]; ring
+  · rw [hray δt]; fun_prop
+  · rw [iteratedDeriv_eq_iterate, Function.iterate_succ, Function.iterate_succ,
+      Function.iterate_succ, Function.iterate_zero, Function.comp_apply, Function.comp_apply,
+      Function.comp_apply, id_eq, hd2 δt, deriv_const']
+    simp
+  · rw [(hmoms δt 0 0).1, hvel δt 0 0]
+    simp only [equilibriumPop_def, Fin.prod_univ_two, Fin.isValue, Pi.zero_apply, zero_sub,
+      velCoord_apply, vel1DVal_pos, one_mul, Matrix.cons_val_zero, Matrix.cons_val_one,
+      psiTriplet_pos, eqDiagPressure_def, shallowWaterPiStar_def]
+    nlinarith
+  · rw [hd1 0]; norm_num
+  · rw [hd2 δt]; norm_num
 
 /-- Order-$\varepsilon$ Chapman--Enskog continuity balance from $\sum_i f_i^{(1)} = 0$. -/
 theorem chapmanEnskog_order1_continuity {D : ℕ} {β : ℝ}
@@ -446,7 +565,7 @@ in spatial dimension $D$. -/
 noncomputable def bulkViscosity (D : ℕ) (ν piStarVal dPdrho : ℝ) : ℝ :=
   ν * ((2 + (D : ℝ)) / (D : ℝ) - dPdrho / piStarVal)
 theorem bulkViscosity_def (D : ℕ) (ν piStarVal dPdrho : ℝ) : bulkViscosity D ν piStarVal dPdrho =
-    ν * ((2 + (D : ℝ)) / (D : ℝ) - dPdrho / piStarVal) := rfl
+    ν * ((2 + (D : ℝ)) / (D : ℝ) - dPdrho / piStarVal) := by rfl
 
 /-- Logarithmic derivative identity
 $\frac{\partial_\rho \ln(\rho\pi^*(\rho))}{\partial_\rho \ln \rho} =
@@ -471,11 +590,11 @@ noncomputable def targetViscousStress {D : ℕ} (ρ ν η : ℝ) (du : Matrix (F
 theorem targetViscousStress_def {D : ℕ} (ρ ν η : ℝ) (du : Matrix (Fin D) (Fin D) ℝ) :
     targetViscousStress ρ ν η du = Matrix.of fun α γ ↦
       -ρ * ν * (du α γ + du γ α - (2 / (D : ℝ)) * (∑ θ, du θ θ) * (if α = γ then 1 else 0)) -
-        ρ * η * (∑ θ, du θ θ) * (if α = γ then 1 else 0) := rfl
+        ρ * η * (∑ θ, du θ θ) * (if α = γ then 1 else 0) := by rfl
 @[simp] theorem targetViscousStress_apply {D : ℕ} (ρ ν η : ℝ) (du : Matrix (Fin D) (Fin D) ℝ)
     (α γ : Fin D) : targetViscousStress ρ ν η du α γ =
       -ρ * ν * (du α γ + du γ α - (2 / (D : ℝ)) * (∑ θ, du θ θ) * (if α = γ then 1 else 0)) -
-        ρ * η * (∑ θ, du θ θ) * (if α = γ then 1 else 0) := rfl
+        ρ * η * (∑ θ, du θ θ) * (if α = γ then 1 else 0) := by rfl
 
 /-- Two-dimensional-form viscous stress tensor with unit trace coefficient $-1$ in place of
 $-2 / D$. -/
@@ -486,11 +605,11 @@ noncomputable def targetViscousStress2D {D : ℕ} (ρ ν η : ℝ) (du : Matrix 
 theorem targetViscousStress2D_def {D : ℕ} (ρ ν η : ℝ) (du : Matrix (Fin D) (Fin D) ℝ) :
     targetViscousStress2D ρ ν η du = Matrix.of fun α γ ↦
       -ρ * ν * (du α γ + du γ α - (∑ θ, du θ θ) * (if α = γ then 1 else 0)) -
-        ρ * η * (∑ θ, du θ θ) * (if α = γ then 1 else 0) := rfl
+        ρ * η * (∑ θ, du θ θ) * (if α = γ then 1 else 0) := by rfl
 @[simp] theorem targetViscousStress2D_apply {D : ℕ} (ρ ν η : ℝ) (du : Matrix (Fin D) (Fin D) ℝ)
     (α γ : Fin D) : targetViscousStress2D ρ ν η du α γ =
       -ρ * ν * (du α γ + du γ α - (∑ θ, du θ θ) * (if α = γ then 1 else 0)) -
-        ρ * η * (∑ θ, du θ θ) * (if α = γ then 1 else 0) := rfl
+        ρ * η * (∑ θ, du θ θ) * (if α = γ then 1 else 0) := by rfl
 
 /-- In dimension $D = 2$, `targetViscousStress` equals `targetViscousStress2D` identically. -/
 theorem targetViscousStress_dim2_eq (ρ ν η : ℝ) (du : Matrix (Fin 2) (Fin 2) ℝ) :
@@ -517,13 +636,13 @@ $\mathcal{A}'_{\alpha\alpha} = -\frac{3 u_\alpha^2 + 3(\pi^* - \varsigma^2)}{\va
 noncomputable def errorDiagA (ς piStarVal uα : ℝ) : ℝ :=
   -(3 * uα ^ 2 + 3 * (piStarVal - ς ^ 2)) / ς ^ 2
 theorem errorDiagA_def (ς piStarVal uα : ℝ) :
-    errorDiagA ς piStarVal uα = -(3 * uα ^ 2 + 3 * (piStarVal - ς ^ 2)) / ς ^ 2 := rfl
+    errorDiagA ς piStarVal uα = -(3 * uα ^ 2 + 3 * (piStarVal - ς ^ 2)) / ς ^ 2 := by rfl
 
 /-- Diagonal density-gradient error factor
 $\mathcal{B}_{\alpha\alpha} = -u_\alpha^3 - 3 u_\alpha (\varsigma_\rho^2 - \varsigma^2)$. -/
 noncomputable def errorDiagB (ς dPdrho uα : ℝ) : ℝ := -uα ^ 3 - 3 * uα * (dPdrho - ς ^ 2)
 theorem errorDiagB_def (ς dPdrho uα : ℝ) :
-    errorDiagB ς dPdrho uα = -uα ^ 3 - 3 * uα * (dPdrho - ς ^ 2) := rfl
+    errorDiagB ς dPdrho uα = -uα ^ 3 - 3 * uα * (dPdrho - ς ^ 2) := by rfl
 
 /-- Diagonal lattice-deviation stress tensor $\bm{T}'$ with off-diagonal entries $0$ and diagonal
 entries $-\frac{1 - \beta}{2\beta}\left(\rho\varsigma^2 \mathcal{A}'_{\alpha\alpha}
@@ -537,20 +656,20 @@ theorem deviationStress_def {D : ℕ} (β ς ρ piStarVal dPdrho : ℝ)
     deviationStress β ς ρ piStarVal dPdrho u drho du = Matrix.of fun α γ ↦
       if α = γ then -((1 - β) / (2 * β)) *
         (ρ * ς ^ 2 * errorDiagA ς piStarVal (u α) * du α α + errorDiagB ς dPdrho (u α) * drho α)
-      else 0 := rfl
+      else 0 := by rfl
 @[simp] theorem deviationStress_apply {D : ℕ} (β ς ρ piStarVal dPdrho : ℝ)
     (u drho : Fin D → ℝ) (du : Matrix (Fin D) (Fin D) ℝ) (α γ : Fin D) :
     deviationStress β ς ρ piStarVal dPdrho u drho du α γ =
       if α = γ then -((1 - β) / (2 * β)) *
         (ρ * ς ^ 2 * errorDiagA ς piStarVal (u α) * du α α + errorDiagB ς dPdrho (u α) * drho α)
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Partial derivative $\partial_\theta g(\bm{r}) = \left.\frac{\mathrm{d}}{\mathrm{d}s}
 g(\bm{r} + s \bm{e}_\theta)\right|_{s = 0}$ of a scalar field along coordinate $\theta$. -/
 noncomputable def coordPartial {D : ℕ} (g : (Fin D → ℝ) → ℝ) (r : Fin D → ℝ) (θ : Fin D) : ℝ :=
   deriv (fun s : ℝ ↦ g (Function.update r θ (r θ + s))) 0
 theorem coordPartial_def {D : ℕ} (g : (Fin D → ℝ) → ℝ) (r : Fin D → ℝ) (θ : Fin D) :
-    coordPartial g r θ = deriv (fun s : ℝ ↦ g (Function.update r θ (r θ + s))) 0 := rfl
+    coordPartial g r θ = deriv (fun s : ℝ ↦ g (Function.update r θ (r θ + s))) 0 := by rfl
 
 /-- Order-$\varepsilon$ thermodynamic pressure transport equation: under order-$\varepsilon$
 continuity, $P(\rho) = \rho\pi^*(\rho)$ satisfies
@@ -812,7 +931,7 @@ noncomputable def planeWaveStandard {D : ℕ} (k : Fin D → ℝ) (ω : ℂ) (r 
   Complex.exp (Complex.I * ((∑ α, (k α * r α : ℂ)) - ω * (t : ℂ)))
 theorem planeWaveStandard_def {D : ℕ} (k : Fin D → ℝ) (ω : ℂ) (r : Fin D → ℝ) (t : ℝ) :
     planeWaveStandard k ω r t = Complex.exp (Complex.I * ((∑ α, (k α * r α : ℂ)) - ω * (t : ℂ))) :=
-  rfl
+  by rfl
 
 /-- Conjugate-phase monochromatic plane wave $\exp[\mathrm{i}(\omega t - \bm{k}\cdot\bm{r})]$,
 under which $\partial_t \mapsto +\mathrm{i}\omega$ and $\partial_\alpha \mapsto
@@ -821,7 +940,7 @@ noncomputable def planeWaveConjugate {D : ℕ} (k : Fin D → ℝ) (ω : ℂ) (r
   Complex.exp (Complex.I * (ω * (t : ℂ) - ∑ α, (k α * r α : ℂ)))
 theorem planeWaveConjugate_def {D : ℕ} (k : Fin D → ℝ) (ω : ℂ) (r : Fin D → ℝ) (t : ℝ) :
     planeWaveConjugate k ω r t = Complex.exp (Complex.I * (ω * (t : ℂ) - ∑ α, (k α * r α : ℂ))) :=
-  rfl
+  by rfl
 
 /-- Time derivatives of the two plane-wave conventions: `planeWaveStandard` gives
 $\partial_t \psi = -\mathrm{i}\omega \psi$, while `planeWaveConjugate` gives
@@ -859,14 +978,15 @@ theorem nsFourierMatrix2D_def (ρ csSq ν η ux uy kx ky : ℝ) :
            Complex.I * Complex.ofReal (η * kx * ky);
          Complex.ofReal ((csSq / ρ) * ky), Complex.I * Complex.ofReal (η * kx * ky),
            Complex.ofReal (kx * ux + ky * uy) +
-             Complex.I * Complex.ofReal (ν * (kx ^ 2 + ky ^ 2) + η * ky ^ 2)] := rfl
+             Complex.I * Complex.ofReal (ν * (kx ^ 2 + ky ^ 2) + η * ky ^ 2)] := by rfl
 
 /-- Target two-dimensional Navier--Stokes shear-mode frequency
 $\omega_{\mathrm{shear}} = \bm{k}\cdot\bm{u} + \mathrm{i}\nu k^2$. -/
 def nsShearFreq2D (ν ux uy kx ky : ℝ) : ℂ :=
   Complex.ofReal (kx * ux + ky * uy) + Complex.I * Complex.ofReal (ν * (kx ^ 2 + ky ^ 2))
 theorem nsShearFreq2D_def (ν ux uy kx ky : ℝ) : nsShearFreq2D ν ux uy kx ky =
-    Complex.ofReal (kx * ux + ky * uy) + Complex.I * Complex.ofReal (ν * (kx ^ 2 + ky ^ 2)) := rfl
+    Complex.ofReal (kx * ux + ky * uy) + Complex.I * Complex.ofReal (ν * (kx ^ 2 + ky ^ 2)) :=
+  by rfl
 
 /-- Exact factorization of the characteristic polynomial of `nsFourierMatrix2D` into its shear
 factor and its acoustic quadratic factor for $\rho \neq 0$. -/
@@ -907,7 +1027,7 @@ theorem nsAcousticFreqExact2D_def (sgn ςρ ν η ux uy kx ky : ℝ) :
       Complex.ofReal (kx * ux + ky * uy) + Complex.ofReal sgn *
         (if 0 ≤ disc then Complex.ofReal (Real.sqrt disc)
          else Complex.I * Complex.ofReal (Real.sqrt (-disc))) +
-        Complex.I * Complex.ofReal (((ν + η) / 2) * kSq) := rfl
+        Complex.I * Complex.ofReal (((ν + η) / 2) * kSq) := by rfl
 
 private theorem ite_realSqrt_sq (disc : ℝ) :
     (if 0 ≤ disc then Complex.ofReal (Real.sqrt disc)
@@ -948,7 +1068,7 @@ noncomputable def nsAcousticFreqApprox2D (sgn ςρ ν η ux uy kx ky : ℝ) : �
 theorem nsAcousticFreqApprox2D_def (sgn ςρ ν η ux uy kx ky : ℝ) :
     nsAcousticFreqApprox2D sgn ςρ ν η ux uy kx ky =
       Complex.ofReal (kx * ux + ky * uy + sgn * Real.sqrt (kx ^ 2 + ky ^ 2) * ςρ) +
-        Complex.I * Complex.ofReal (((ν + η) / 2) * (kx ^ 2 + ky ^ 2)) := rfl
+        Complex.I * Complex.ofReal (((ν + η) / 2) * (kx ^ 2 + ky ^ 2)) := by rfl
 
 /-- Along any unit direction $(n_x, n_y)$ ($n_x^2 + n_y^2 = 1$) for $\varsigma_\rho > 0$,
 `nsAcousticFreqExact2D` agrees with `nsAcousticFreqApprox2D` up to $O(k^3)$ as $k \to 0$. -/
@@ -1024,7 +1144,7 @@ theorem ceFourierMatrix1D_def (β ς ρ u ςρ k : ℝ) : ceFourierMatrix1D β �
        Complex.ofReal ((ςρ ^ 2 / ρ) * k) + Complex.I * Complex.ofReal (((1 - β) / (2 * β)) *
          (compressibilityError1D ς (hydroModePlus u ςρ) (hydroModeMinus u ςρ) / ρ) * k ^ 2),
        Complex.ofReal (u * k) + Complex.I * Complex.ofReal (((1 - β) / (2 * β)) * 2 *
-         viscosityFactor1D ς (hydroModePlus u ςρ) (hydroModeMinus u ςρ) * ς ^ 2 * k ^ 2)] := rfl
+         viscosityFactor1D ς (hydroModePlus u ςρ) (hydroModeMinus u ςρ) * ς ^ 2 * k ^ 2)] := by rfl
 
 /-- Characteristic polynomial evaluation of `ceFourierMatrix1D` for $\rho \neq 0$. -/
 theorem aeval_charpoly_ceFourierMatrix1D {ρ : ℝ} (hρ : ρ ≠ 0) (β ς u ςρ k : ℝ) (ω : ℂ) :
@@ -1055,7 +1175,7 @@ theorem complexPrincipalSqrt_def (w : ℂ) : complexPrincipalSqrt w =
     if 0 ≤ w.re then let s := Real.sqrt ((r + w.re) / 2)
       Complex.ofReal s + Complex.I * Complex.ofReal (w.im / (2 * s))
     else let t := Real.sqrt ((r - w.re) / 2)
-      Complex.ofReal (w.im / (2 * t)) + Complex.I * Complex.ofReal t := rfl
+      Complex.ofReal (w.im / (2 * t)) + Complex.I * Complex.ofReal t := by rfl
 
 /-- Exact squaring identity $(\mathrm{complexPrincipalSqrt}\,w)^2 = w$ on $\mathbb{C}$. -/
 theorem complexPrincipalSqrt_sq (w : ℂ) : (complexPrincipalSqrt w) ^ 2 = w := by
@@ -1111,7 +1231,7 @@ theorem ceAcousticFreqExact1D_def (sgn β ς u ςρ k : ℝ) : ceAcousticFreqExa
     Complex.ofReal (u * k) + Complex.I * Complex.ofReal (τ' * A * ς ^ 2 * k ^ 2) +
       Complex.ofReal (sgn * k) * complexPrincipalSqrt
         (Complex.ofReal (ςρ ^ 2 - (τ' * A * ς ^ 2) ^ 2 * k ^ 2) +
-          Complex.I * Complex.ofReal (τ' * B * k)) := rfl
+          Complex.I * Complex.ofReal (τ' * B * k)) := by rfl
 
 /-- For `sgn ^ 2 = 1` and $\rho \neq 0$, `ceAcousticFreqExact1D` is an exact root of the
 characteristic polynomial of `ceFourierMatrix1D` for every wavenumber $k \in \mathbb{R}$. -/
@@ -1147,7 +1267,7 @@ theorem ceAcousticFreqApprox1D_def (isPlus : Bool) (β ς u ςρ k : ℝ) :
       Complex.ofReal ((if isPlus then cPlus else cMinus) * k) +
         Complex.I * Complex.ofReal (ς ^ 2 * ((1 - β) / (2 * β)) *
           (if isPlus then attenuationRatePlus ς cPlus cMinus
-           else attenuationRateMinus ς cPlus cMinus) * k ^ 2) := rfl
+           else attenuationRateMinus ς cPlus cMinus) * k ^ 2) := by rfl
 
 /-- For $\varsigma \neq 0$ and $\varsigma_\rho > 0$, the exact eigenvalues of `ceFourierMatrix1D`
 satisfy $\omega^\pm(k) = c^\pm k + \mathrm{i}\varsigma^2 \frac{1 - \beta}{2\beta}\mathcal{R}^\pm
@@ -1245,7 +1365,7 @@ theorem ceFourierMatrix2D_def (β ς ρ piStarVal csSq ux uy kx ky : ℝ) :
            Complex.I * Complex.ofReal (τ' * (errorDiagB ς csSq ux / ρ) * kx ^ 2),
              Complex.I * Complex.ofReal (τ' * ς ^ 2 * errorDiagA ς piStarVal ux * kx ^ 2), 0;
            Complex.I * Complex.ofReal (τ' * (errorDiagB ς csSq uy / ρ) * ky ^ 2), 0,
-             Complex.I * Complex.ofReal (τ' * ς ^ 2 * errorDiagA ς piStarVal uy * ky ^ 2)] := rfl
+             Complex.I * Complex.ofReal (τ' * ς ^ 2 * errorDiagA ς piStarVal uy * ky ^ 2)] := by rfl
 
 /-- For an $x$-aligned wave-vector $(k_x, 0)$, `(ceFourierMatrix2D ...).charpoly` splits into
 $\omega_{\mathrm{shear}}$ and `(ceFourierMatrix1D ...).charpoly`. -/
@@ -1346,7 +1466,8 @@ theorem vdw_hyperbolic_and_piStar_neg :
   have hd : deriv (thermoPressure (vanDerWaalsPiStar 1 (3 / 16) 1 (3 / 4))) 1 = 1 := by
     rw [deriv_thermoPressure_vanDerWaals hbρ]; norm_num
   exact ⟨by norm_num,
-    ⟨(hasDerivAt_thermoPressure_vanDerWaals hbρ).differentiableAt, by rw [hd]; norm_num⟩,
+    (isHyperbolicEOSAt_iff _ _).mpr
+      ⟨(hasDerivAt_thermoPressure_vanDerWaals hbρ).differentiableAt, by rw [hd]; norm_num⟩,
     by rw [hd]; norm_num, by rw [vanDerWaalsPiStar_def]; norm_num⟩
 
 /-- Converse van der Waals physical state ($R = 1$, $T = 3 / 4$, $a = 1$, $b = 1 / 3$, $\rho = 1$,
@@ -1358,6 +1479,6 @@ theorem vdw_piStar_pos_and_not_hyperbolic :
   have hd : deriv (thermoPressure (vanDerWaalsPiStar 1 (3 / 4) 1 (1 / 3))) 1 = -5 / 16 := by
     rw [deriv_thermoPressure_vanDerWaals (by norm_num)]; norm_num
   exact ⟨by norm_num, by rw [vanDerWaalsPiStar_def]; norm_num,
-    not_and_of_not_right _ (by rw [hd]; norm_num)⟩
+    fun h ↦ by linarith [((isHyperbolicEOSAt_iff _ _).mp h).2]⟩
 
 end Papers.arxiv_2503_07646

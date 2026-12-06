@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyang Guo, Klas Markström, "Density
-   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218,
+   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218v1,
    https://arxiv.org/abs/2503.05218, DOI: https://doi.org/10.1002/jgt.70079. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,10 +21,10 @@ import Mathlib.Tactic.Ring
 /-!
 # Weighted Tripartite Triangles (Bondy--Shen--Thomassé--Thomassen 2006)
 
-This module formalizes `Theorem \ref{induction-base}` (`arxiv.tex:78-80`) and its golden-ratio
+This module formalizes `Theorem 1.2` (`arxiv.tex:78-80`) and its golden-ratio
 bipartite density corollary (`arxiv.tex:82`) from Bondy, Shen, Thomassé, and Thomassen (2006),
 as quoted in Mingyang Guo and Klas Markström, *Density conditions for $k$ vertex-disjoint
-triangles in tripartite graphs*.
+triangles in tripartite graphs* (`arXiv:2503.05218v1`, DOI `10.1002/jgt.70079`).
 
 ## Main results
 
@@ -1156,7 +1156,7 @@ private lemma weightedEdgeDensity_eq_matDens_two {V : Type*} (G : SimpleGraph V)
   simp only [decide_eq_true_eq]
 
 /-- Bondy--Shen--Thomassé--Thomassen (2006) weighted tripartite triangle theorem
-(`Theorem \ref{induction-base}`, `arxiv.tex:78-80`): every weighted tripartite graph `(G, w)`
+(`Theorem 1.2`, `arxiv.tex:78-80`): every weighted tripartite graph `(G, w)`
 whose weighted bipartite edge densities form a cyclic triple contains a triangle. -/
 theorem weighted_exists_triangle_of_isWeightedCyclic
     {V : Type*} [Fintype V] [DecidableEq V]

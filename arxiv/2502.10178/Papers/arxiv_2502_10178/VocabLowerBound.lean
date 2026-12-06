@@ -26,7 +26,7 @@ import TauCeti.Probability.Distributions.Gamma.PDF
 # General-Vocabulary Order-`k` Recurrent Hidden-Memory Lower Bound
 
 Formalizes the finite-alphabet (`Fin S`, `2 ≤ S`) and general `Dir(β · 1)` (`β > 0`) extension
-of `\label{thm:lower-bound}` (`appendix.tex:496` Remark) from *From Markov to Laplace: How Mamba
+of Theorem 2 (`thm:lower-bound`, `appendix.tex:496` Remark) from *From Markov to Laplace: How Mamba
 In-Context Learns Markov Chains* (`arXiv:2502.10178v2`), together with disproofs of the literal
 almost-sure pointwise and time-invariant high-probability hypotheses for finite-state recurrent
 predictors over `Fin S`.

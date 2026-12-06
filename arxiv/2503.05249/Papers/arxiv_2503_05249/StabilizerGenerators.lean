@@ -46,6 +46,7 @@ open Finset QuantumInformation
 section GeneratorConstruction
 
 /-- Binary `(X, Z)` symplectic vector of an element of `pauliQubitGroup n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pauliSympVec {n : ℕ} (u : pauliQubitGroup n) :
     (Fin n → ZMod 2) × (Fin n → ZMod 2) :=
   let p := (equivPauliQubitGroup n).symm u
@@ -137,6 +138,7 @@ theorem pauliSympVec_eq_zero_iff {n : ℕ} (u : pauliQubitGroup n) :
     rw [hx, hz]; ext <;> simp
 
 /-- Ordered product of a commuting family of involutive Pauli generators masked by `f`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pauliGenProd {n m : ℕ} (g : Fin m → pauliQubitGroup n)
     (f : Fin m → ZMod 2) : pauliQubitGroup n :=
   (List.finRange m).foldr (fun i acc ↦ if f i = 1 then g i * acc else acc) 1
@@ -303,6 +305,7 @@ private lemma eq_pauliGenProd_of_mem_closure {n m : ℕ} (g : Fin m → pauliQub
 
 /-- Construct a `PauliStabilizerCode n` from `m` pairwise commuting involutive generators
 whose binary symplectic vectors are `ZMod 2`-linearly independent. -/
+@[nolint defsWithUnderscore]
 noncomputable def PauliStabilizerCode.ofGenerators {n m : ℕ}
     (g : Fin m → pauliQubitGroup n)
     (hsq : ∀ i, g i * g i = 1)

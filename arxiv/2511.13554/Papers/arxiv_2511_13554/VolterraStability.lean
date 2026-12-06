@@ -10,9 +10,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2511_13554.DeterministicLemmas
 public import Papers.arxiv_2511_13554.SchemeBase
+public import Mathlib.Topology.EMetricSpace.BoundedVariation
 
+import Papers.arxiv_2511_13554.DeterministicLemmas
 import Mathlib.Analysis.BoundedVariation
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
@@ -21,9 +22,9 @@ import Mathlib.MeasureTheory.VectorMeasure.BoundedVariation
 import Mathlib.Topology.EMetricSpace.VariationOnFromTo
 
 /-!
-# Deterministic Measure-Kernel Volterra Stability (`lemma:stability_equation`)
+# Deterministic Measure-Kernel Volterra Stability (Lemma 5.10)
 
-This module proves Lemma `\label{lemma:stability_equation}` (`main.tex` L1328–1378) from
+This module proves Lemma 5.10 (`main.tex` L1328–1378) from
 Abi Jaber, Attal, and Sotnikov (`arXiv:2511.13554`) under standard Lean axioms: if càdlàg
 functions `f_k` on `[0, T]` converge in `L¹([0, T])` to a right-continuous bounded-variation
 function `f`, and if `F_k(t) = ∫_{[0, t]} f_k(t - s) K^{n_k}(ds)` converges in `L¹([0, T])`
@@ -38,7 +39,7 @@ to a continuous function `F` on `[0, T]`, then `F(t) = ∫_0^t K(t - s) f(s) ds`
 
 ## Source correspondence
 
-* Lemma `\label{lemma:stability_equation}` (`main.tex` L1328–1378):
+* Lemma 5.10 (`main.tex` L1328–1378):
   `discreteVolterraConv`, `volterra_stability_subseq`, `volterra_stability_equation`.
 
 ## Formalization notes
@@ -57,7 +58,8 @@ namespace Papers.arxiv_2511_13554
 
 /-! ### 1. Discrete Volterra Convolution and Helper Lemmas -/
 
-/-- Discrete measure convolution `∫_{[0, t]} f(t - s) K^n(ds)` from `\label{lemma:Volterra}`. -/
+/-- Discrete measure convolution `∫_{[0, t]} f(t - s) K^n(ds)` from Lemma 5.3. -/
+@[nolint defsWithUnderscore]
 def discreteVolterraConv (K : ℝ → ℝ) (T : ℝ) (n : ℕ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   ∫ s in Icc 0 t, f (t - s) ∂(discreteKernelMeasure K T n)
 
@@ -634,8 +636,10 @@ private lemma boundedVariationOn_ext_Icc {T : ℝ} (hT : 0 ≤ T) {f : ℝ → �
       rw [← hy, ← hz, hs0, hu0]
     change eVariationOn f₀ (Iic 0) ≠ ⊤
     simp [h0]
-  have h_m : BoundedVariationOn f₀ (Icc 0 T) :=
-    hf_bv.congr fun s hs ↦ by simp [f₀, hs.1.not_gt, hs.2]
+  have h_m : BoundedVariationOn f₀ (Icc 0 T) := by
+    rw [BoundedVariationOn, eVariationOn.eq_of_eqOn (f := f₀) (f' := f)
+      fun s hs ↦ by simp [f₀, hs.1.not_gt, hs.2]]
+    exact hf_bv
   have h_r : BoundedVariationOn f₀ (Ici T) := by
     have h0 : eVariationOn f₀ (Ici T) = 0 :=
         eVariationOn.constant_on fun y ⟨s, hs, hy⟩ z ⟨u, hu, hz⟩ ↦ by
@@ -1047,7 +1051,7 @@ private lemma setIntegral_discreteKernelMeasure_bv_sub_tendsto {K : ℝ → ℝ}
   simp_rw [h_sub_k, h_sub_lim]
   exact (h_stieltjes_tendsto Sv).sub (h_stieltjes_tendsto Sg)
 
-/-! ### 3. Deterministic Volterra Stability (`lemma:stability_equation`) -/
+/-! ### 3. Deterministic Volterra Stability (Lemma 5.10) -/
 
 private lemma integrableOn_discreteVolterraConv_Ioc {T : ℝ} (hT : 0 < T) {K : ℝ → ℝ}
     (hK_nonneg : ∀ s ∈ Icc 0 T, 0 ≤ K s) (hK_int : IntegrableOn K (Icc 0 T))
@@ -1107,7 +1111,7 @@ private lemma integrableOn_discreteVolterraConv_Ioc {T : ℝ} (hT : 0 < T) {K : 
   have hCg_nn : 0 ≤ Cg := (abs_nonneg (g 0)).trans (hg_bdd 0 ⟨le_rfl, hT.le⟩)
   exact mul_le_mul_of_nonneg_left hsum_le hCg_nn
 
-/-- Subsequential version of Lemma `\label{lemma:stability_equation}` (`main.tex` L1328–1378):
+/-- Subsequential version of Lemma 5.10 (`main.tex` L1328–1378):
 if càdlàg `f_k` converge in `L¹([0, T])` to right-continuous bounded-variation `f`, and
 `F_k(t) = ∫_{[0, t]} f_k(t - s) K^{n_k}(ds)` converges in `L¹([0, T])` to continuous `F` on
 `[0, T]` with `n_k → ∞`, then `F(t) = ∫_0^t K(t - s) f(s) ds` for every `t ∈ [0, T]`. -/
@@ -1459,7 +1463,7 @@ theorem volterra_stability_subseq {T : ℝ} (hT : 0 < T) {K : ℝ → ℝ}
     linarith
   exact sub_eq_zero.mp (h_eq_on t ⟨ht0, htT⟩)
 
-/-- Lemma `\label{lemma:stability_equation}` (`main.tex` L1328–1378) indexed by `n ≥ 1`. -/
+/-- Lemma 5.10 (`main.tex` L1328–1378) indexed by `n ≥ 1`. -/
 theorem volterra_stability_equation {T : ℝ} (hT : 0 < T) {K : ℝ → ℝ}
     (hK_nonneg : ∀ s ∈ Icc 0 T, 0 ≤ K s) (hK_int : IntegrableOn K (Icc 0 T))
     {f_seq : ℕ → ℝ → ℝ}

@@ -30,7 +30,7 @@ uniqueness of the extended monomial representation (Theorem 2.5, `thm:he`) in
   uniqueness of the extended monomial form when $f$ is canalizing with a unique canalized output.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_26556
 

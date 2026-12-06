@@ -42,8 +42,7 @@ inside `namespace Papers.arxiv_2502_04518` and are built on canonical `Mathlib` 
 | --- | --- | --- |
 | `Papers.arxiv_2502_04518.Defs` | §§1–4 | Discrete-time state-space systems (Eqs. (1), (6)), activation functions (Def. 2.1), Elman & Jordan RNNs (Eqs. (2)–(3), Def. 2.10), feedforward classes & compact/Ky Fan metrics (Defs. 2.2–2.7), ELSTM & JLSTM architectures (Eqs. (8)–(9)), and MSE/NMSE metrics (Eqs. (10)–(12)) |
 | `Papers.arxiv_2502_04518.FeedforwardApprox` | §2 | Equivalence of `SingleHiddenClass` / `SingleHiddenVecClass` with `NeuralNetwork.ANN`, identification of `rhoMu` with `MeasureTheory.kyFanEDist`, and full proofs of Theorem 2.8 (`theorem_ffnn`) and Corollary 2.9 (`corollary_ffnn`) |
-| `Papers.arxiv_2502_04518.JordanApprox` | §§2–3 | Single-step JRN approximation, finite-horizon stability, Theorem 2.11 (`theorem_jrn_universal_approx_compact`, `theorem_jrn_universal_approx_dynamical_system`, `theorem_jrn_universal_approx_fixed_trajectory`), counterexample to uniform measurable approximation, non-vacuity witness, exact JRN embedding into JLSTM (`JordanRNParam.rollout_toJordanLSTM`), and Section 3 JLSTM universal approximation (`theorem_jlstm_universal_approx_compact`, `theorem_jlstm_zero_init_universal_approx_compact`) |
-| `Papers.arxiv_2502_04518` | All | Top-level export module re-exporting all three submodules |
+| `Papers.arxiv_2502_04518.JordanApprox` | §§2–3 | Single-step JRN approximation, finite-horizon stability, Theorem 2.11 (`theorem_jrn_universal_approx_compact`, `theorem_jrn_universal_approx_dynamical_system`, `theorem_jrn_universal_approx_fixed_trajectory`), counterexample to uniform measurable approximation, non-vacuity witness, exact JRN embedding into JLSTM (`JordanRNParam.rollout_toJordanLSTM_eq_toJordanRN`, `JordanRNParam.rollout_toJordanLSTM`), and Section 3 JLSTM universal approximation (`theorem_jlstm_universal_approx_compact`, `theorem_jlstm_zero_init_universal_approx_compact`, `theorem_jlstm_zero_init_unit_universal_approx_compact`, `theorem_jlstm_zero_init_continuous_universal_approx_compact`) |
 
 ## Paper-to-Lean Correspondence
 
@@ -60,11 +59,11 @@ inside `namespace Papers.arxiv_2502_04518` and are built on canonical `Mathlib` 
 | Definition 2.7 (`ρ_μ`, `ρ_μ^n`) | `main.tex:160–167` | `rhoMu`, `rhoMuVec`, `rhoMu_eq_zero_of_isMuEquiv`, `rhoMu_eq_zero_iff_isMuEquiv` |
 | Theorem 2.8 (FFNN UAT) | `main.tex:169–172` | `theorem_ffnn` (plus general `[a, b]` versions `theorem_ffnn_compact_general`, `theorem_ffnn_measure_general`) |
 | Corollary 2.9 (Vector FFNN UAT) | `main.tex:174–177` | `corollary_ffnn` (plus general `[a, b]` versions `corollary_ffnn_compact_general`, `corollary_ffnn_measure_general`) |
-| Definition 2.10 (`JRN^{m,n}(σ)`) | `main.tex:183–187` | `JordanRNParam`, `JRNClass`, `JordanRNParam.toANN`, `JordanRNParam.realize_toANN` |
+| Definition 2.10 (`JRN^{m,n}(σ)`) | `main.tex:183–187` | `JordanRNParam`, `JRNClass`, `JordanRNParam.toANN`, `JordanRNParam.realize_toANN`, `JordanRNParam.toJordanRN_rollout` |
 | Theorem 2.11 (JRN State Estimator UAT) | `main.tex:189–223` | `theorem_jrn_universal_approx_compact`, `theorem_jrn_universal_approx_dynamical_system`, `theorem_jrn_universal_approx_fixed_trajectory`, `counterexample_discontinuous_measurable_estimator_not_uniformly_approximable`, `exists_standing_hypotheses_witness` |
 | Eq. (8) (ELSTM) | `main.tex:239–250` | `ElmanLSTM`, `ElmanLSTM.step_sigmoid_eq_lstmCell` |
 | Eq. (9) (JLSTM) | `main.tex:254–265` | `JordanLSTM` |
-| Section 3 JLSTM UAT claim | `main.tex:275` | `JordanRNParam.toJordanLSTM`, `JordanRNParam.rollout_toJordanLSTM`, `theorem_jlstm_universal_approx_compact`, `theorem_jlstm_zero_init_universal_approx_compact` |
+| Section 3 JLSTM UAT claim | `main.tex:275` | `exists_jlstm_gate_points`, `JordanRNParam.toJordanLSTM`, `JordanRNParam.rollout_toJordanLSTM_eq_toJordanRN`, `JordanRNParam.rollout_toJordanLSTM`, `theorem_jlstm_universal_approx_compact`, `theorem_jlstm_zero_init_universal_approx_compact`, `theorem_jlstm_zero_init_unit_universal_approx_compact`, `theorem_jlstm_zero_init_continuous_universal_approx_compact` |
 | Eqs. (10)–(12) (MSE, NMSE) | `main.tex:288–309` | `mseLoss`, `avgErrorAt`, `nmse`, `mseLoss_nonneg`, `avgErrorAt_nonneg`, `nmse_nonneg`, `nmse_eq_avg_avgErrorAt` |
 
 ## Shared Mathematical Infrastructure
@@ -114,10 +113,25 @@ short-term memory networks*, `arXiv:2502.04518` (2025-02-06).
      `Papers.arxiv_2502_04518.theorem_jrn_universal_approx_fixed_trajectory`.
   3. All downstream Section 3 JLSTM universal approximation results follow from the repaired
      uniform theorem and are proved in
-     `Papers.arxiv_2502_04518.theorem_jlstm_universal_approx_compact` and
-     `Papers.arxiv_2502_04518.theorem_jlstm_zero_init_universal_approx_compact`.
+     `Papers.arxiv_2502_04518.theorem_jlstm_universal_approx_compact` (for arbitrary
+     non-degenerate activation functions `IsActivationFunction a b σ` with `a < b`) and
+     `Papers.arxiv_2502_04518.theorem_jlstm_zero_init_universal_approx_compact` (with zero
+     initial cell state `c₀ = 0`, specialized to all unit activations and all continuous
+     zero-crossing activations in
+     `Papers.arxiv_2502_04518.theorem_jlstm_zero_init_unit_universal_approx_compact` and
+     `Papers.arxiv_2502_04518.theorem_jlstm_zero_init_continuous_universal_approx_compact`).
 
-*Note*: Minor notational typos in `main.tex` (such as $\theta$ vs. $b$ for the hidden bias in
-Definition 2.10, `main.tex:185–186`, and requiring $a < b$ for non-degeneracy of an activation
-function $\sigma : \mathbb{R} \to [a, b]$ in Definition 2.1) do not affect the mathematical
-content and are handled silently in the formalization.
+### 2. Measurement-Index Alignment & Minor Manuscript Typos
+
+- Equations (2), (3), (8), and (9) (`main.tex:97–110, 241–262`) feed $y^{(t+1)}$ at step $t+1$
+  (updating $\hat{x}^{(t)}$ to $\hat{x}^{(t+1)}$), matching `ElmanRN.rolloutHidden`,
+  `JordanRN.rollout`, and `JordanLSTM.rolloutPair`; Definition 2.10 and Theorem 2.11
+  (`main.tex:185, 191, 206, 221`) index the measurement at step $t+1$ as $y^{(t)}$, matching
+  `JordanRNParam.rollout` and `estimatorRollout`. Both conventions are related by a 1-step
+  shift (`JordanRNParam.toJordanRN_rollout`, `JordanRNParam.rollout_toJordanLSTM_eq_toJordanRN`,
+  and `JordanRNParam.rollout_toJordanLSTM`).
+- Minor notational typos in `main.tex` (such as $\theta$ vs. $b$ for the hidden bias in
+  Definition 2.10, `main.tex:185–186`, and requiring $a < b$ in the universal approximation
+  theorems for non-degeneracy of an activation function $\sigma : \mathbb{R} \to [a, b]$ from
+  Definition 2.1) do not affect the mathematical content and are handled cleanly in the
+  formalization.

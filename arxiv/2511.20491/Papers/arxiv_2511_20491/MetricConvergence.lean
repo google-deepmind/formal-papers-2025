@@ -26,10 +26,10 @@ and the parameterized limit results onto `HeisenbergSpace ε hε`, `Heisenberg.c
 - Unified distance family `riemannianDistFamily`, Carnot–Carathéodory sphere `ccSphereSet`,
   pointwise convergence `d_ε → Heisenberg.ccDist` (`tendsto_riemannianDistFamily_zero`,
   `tendsto_riemannianDistFamily`), sub-Riemannian sphere parameterization
-  `ccSphereSet_eq_sphereParamZero` (`\label{par0}`), and vertical distance `ccDist_zero_vertical`.
+  `ccSphereSet_eq_sphereParamZero` (eq. (21)), and vertical distance `ccDist_zero_vertical`.
 - Global controllability `exists_isSubRiemannianAdmissible_ccDist` and time-optimality
   characterization `isSubRiemannianTimeOptimal_iff_ccDist_eq` for problem `P_0`, plus the exact
-  cut-set dichotomy for `cutSetFamily 0` (`\label{conj0}`): `S¹`-families of optimal extremals with
+  cut-set dichotomy for `cutSetFamily 0` (eq. (19)): `S¹`-families of optimal extremals with
   distinct midpoints (`expZeroCircle_vertical_cutSet`, `isSubRiemannianTimeOptimal_vertical_cutSet`,
   `injective_midpoint_expZeroCircle_vertical_cutSet`, `expZeroCircle_vertical_midpoint_zero_ne_pi`)
   versus unique parameters off `cutSetFamily 0`
@@ -85,6 +85,7 @@ section MetricConvergenceAndSpheres
 
 /-- Unified left-invariant distance family on `ℝ³`: Riemannian distance `d_ε` on
 `HeisenbergSpace ε hε` for `ε > 0`, and `Heisenberg.ccDist` for `ε ≤ 0`. -/
+@[nolint defsWithUnderscore]
 def riemannianDistFamily (ε : ℝ) (p q : ℝ × ℝ × ℝ) : ℝ :=
   if hε : 0 < ε then dist (toHeisenberg ε hε p) (toHeisenberg ε hε q) else Heisenberg.ccDist p q
 
@@ -133,6 +134,7 @@ theorem riemannianDistFamily_anti {ε₁ ε₂ : ℝ} (hε₁ : 0 ≤ ε₁) (h�
 
 /-- Sub-Riemannian Carnot–Carathéodory sphere `{q ∈ ℝ³ | Heisenberg.ccDist 0 q = r}` centered at
 the origin `0`. -/
+@[nolint defsWithUnderscore]
 def ccSphereSet (r : ℝ) : Set (ℝ × ℝ × ℝ) := {q | Heisenberg.ccDist 0 q = r}
 
 theorem ccSphereSet_def (r : ℝ) : ccSphereSet r = {q | Heisenberg.ccDist 0 q = r} := by rfl
@@ -328,6 +330,7 @@ end MetricConvergenceAndSpheres
 section SubRiemannianOptimalityAndCutSet
 
 /-- Unit-circle horizontal control `u(t) = (cos(ψ + c t), sin(ψ + c t))` steering `expZero c ψ`. -/
+@[nolint defsWithUnderscore]
 def expZeroControl (c ψ t : ℝ) : ℝ × ℝ := (Real.cos (ψ + c * t), Real.sin (ψ + c * t))
 
 theorem expZeroControl_def (c ψ t : ℝ) :
@@ -347,6 +350,7 @@ theorem periodic_expZeroControl (c t : ℝ) :
     Real.cos_add_two_pi, Real.sin_add_two_pi]
 
 /-- Unit-circle horizontal control steering `expZeroCircle c ψ` for `ψ ∈ ℝ/(2πℤ)`. -/
+@[nolint defsWithUnderscore]
 def expZeroControlCircle (c : ℝ) (ψ : AddCircle (2 * Real.pi)) (t : ℝ) : ℝ × ℝ :=
   (periodic_expZeroControl c t).lift ψ
 
@@ -375,9 +379,8 @@ theorem exists_isSubRiemannianAdmissible_ccDist (q₁ : ℝ × ℝ × ℝ) :
     ∃ q u, IsSubRiemannianAdmissible q u q₁ (Heisenberg.ccDist 0 q₁) := by
   rcases eq_or_ne q₁ 0 with rfl | hq₁
   · rw [Heisenberg.ccDist_self]
-    refine ⟨fun _ ↦ 0, fun _ ↦ 0, isSubRiemannianAdmissible_def _ _ _ _ |>.mpr
-      ⟨le_rfl, contDiffOn_const, rfl, rfl, fun _ _ ↦ by simp, fun t ht ↦ ?_⟩⟩
-    obtain rfl : t = 0 := le_antisymm ht.2 ht.1; simp
+    refine ⟨fun _ ↦ 0, fun _ ↦ 0, isSubRiemannianAdmissible_of_contDiff le_rfl contDiff_const
+      rfl rfl MeasureTheory.aestronglyMeasurable_const (fun _ _ ↦ by simp) fun _ _ ↦ by simp⟩
   · set r := Heisenberg.ccDist 0 q₁
     have hr_pos : 0 < r := lt_of_le_of_ne (Heisenberg.ccDist_nonneg 0 q₁)
       fun h0 ↦ hq₁ (Heisenberg.ccDist_eq_zero.mp h0.symm).symm
@@ -675,6 +678,7 @@ section CanonicalCutLocusAndMetricSpheres
 
 /-- Coordinate cut-locus family from `0`: `ofHeisenberg ε hε '' TauCeti.Manifold.cutLocus ... 0`
 for `ε > 0`, and `cutSetFamily 0` for `ε ≤ 0`. -/
+@[nolint defsWithUnderscore]
 def cutLocusCoordFamily (ε : ℝ) : Set (ℝ × ℝ × ℝ) :=
   if hε : 0 < ε then
     ofHeisenberg ε hε ''
@@ -729,6 +733,7 @@ theorem tendsto_indicator_cutLocusCoordFamily (q : ℝ × ℝ × ℝ) :
 
 /-- Unified family of true metric spheres centered at `0`: `riemannianSphereSet ε hε r` for
 `ε > 0` and `ccSphereSet r` for `ε ≤ 0`. -/
+@[nolint defsWithUnderscore]
 def metricSphereFamily (r ε : ℝ) : Set (ℝ × ℝ × ℝ) :=
   if hε : 0 < ε then riemannianSphereSet ε hε r else ccSphereSet r
 

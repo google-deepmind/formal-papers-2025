@@ -22,7 +22,7 @@ import TauCeti.Probability.Process.StoppingApproximation
 /-!
 # Meyer's Random Time-Change Theorem for Counting Processes with Stochastic Intensity
 
-This file proves the continuous-time random time-change theorem (`\label{thm:time_change}`,
+This file proves the continuous-time random time-change theorem (Theorem 4.1,
 Meyer 1971) on `[0, ∞)` (`random_time_change_of_isStochasticIntensity`) in Lean with standard
 axioms: `timeChangeCount H Λ` is adapted to `timeChangeFiltration`, has `P`-a.e. monotone
 right-continuous unit-jump paths, has independent `Poisson(u₂ - u₁)` increments, and has
@@ -38,7 +38,7 @@ stochastic intensity `1`. (The finite-horizon `[0, T]` extension lives in
 
 ## Source correspondence
 
-* Appendix / Theorem `\label{thm:time_change}`: time-changed unit-rate Poisson theorem on
+* Appendix / Theorem 4.1: time-changed unit-rate Poisson theorem on
   `[0, ∞)`.
 
 ## Formalization notes
@@ -65,6 +65,7 @@ private lemma coe_untopA_eq {ι : Type*} [Nonempty ι] {x : WithTop ι} (hx : x 
 section TimeChangePoisson
 
 /-- Time-changed filtration `𝒢_u = ℱ_{τ(u)}` on `ℝ`. -/
+@[nolint defsWithUnderscore]
 def timeChangeFiltration {Ω : Type*} {m : MeasurableSpace Ω} (ℱ : Filtration ℝ m)
     (hℱ_rc : ℱ.IsRightContinuous) (A : ℝ → Ω → ℝ) (hA_adap : Adapted ℱ A)
     (hA_cont : ∀ ω, ContinuousOn (fun t ↦ A t ω) (Ici 0)) : Filtration ℝ m where
@@ -77,6 +78,7 @@ def timeChangeFiltration {Ω : Type*} {m : MeasurableSpace Ω} (ℱ : Filtration
 
 /-- Time-changed counting process `Ñ_u = H(τ(u))` on `[0, ∞)`, equal to `0` for `u < 0`
 or `τ(u) = ∞`. -/
+@[nolint defsWithUnderscore]
 def timeChangeCount {Ω : Type*} (H : ℝ → Ω → ℕ) (A : ℝ → Ω → ℝ) (u : ℝ) (ω : Ω) : ℕ :=
   if 0 ≤ u ∧ timeChangeTau A u.toNNReal ω ≠ ⊤ then
     H ((timeChangeTau A u.toNNReal ω).untopA : ℝ) ω
@@ -782,7 +784,7 @@ private lemma martingale_timeChangeCount_sub {Ω : Type*} {m : MeasurableSpace �
         (condExp_congr_ae (hzero_ae 0 le_rfl)).trans <|
         (EventuallyEq.of_eq condExp_zero).trans (hzero_ae u₁ hu1.le).symm
 
-/-- **Meyer's Random Time-Change Theorem on `[0, ∞)`** (`\label{thm:time_change}`):
+/-- **Meyer's Random Time-Change Theorem on `[0, ∞)`** (Theorem 4.1):
 if `H` is an `ℱ`-adapted counting process with right-continuous nondecreasing unit-jump paths
 and `(ℱ, P)`-stochastic intensity `r` whose cumulative intensity `Λ_t = ∫_0^t r_s ds` diverges to
 `+∞` `P`-a.s., then the time-changed process `Ñ_u = H(τ(u))` has independent

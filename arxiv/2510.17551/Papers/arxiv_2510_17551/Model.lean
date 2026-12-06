@@ -59,7 +59,7 @@ Section 3 of Benjamin Marsh, *The Algorithmic Geometry of Decompression Schedule
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology
@@ -153,30 +153,30 @@ namespace DecompressionModel
 variable {G : Type*} (m : DecompressionModel G)
 
 /-- Ambient hydrostatic pressure `P_a(z) = P_surf + γ * z`. -/
-def ambientPressure (z : ℝ) : ℝ := m.pSurf + m.gamma * z
+@[expose] def ambientPressure (z : ℝ) : ℝ := m.pSurf + m.gamma * z
 /-- Total inert gas fraction `F_I(g) = F_{N_2}(g) + F_{He}(g)`. -/
-def inertFrac (g : G) : ℝ := m.fN2 g + m.fHe g
+@[expose] def inertFrac (g : G) : ℝ := m.fN2 g + m.fHe g
 /-- Inspired inert gas partial pressure `P_∞(g, z) = F_I(g) * (P_a(z) - w)`. -/
-def inspiredInert (g : G) (z : ℝ) : ℝ := m.inertFrac g * (m.ambientPressure z - m.w)
+@[expose] def inspiredInert (g : G) (z : ℝ) : ℝ := m.inertFrac g * (m.ambientPressure z - m.w)
 /-- Alveolar oxygen partial pressure `ppO_2(g, z) = F_{O_2}(g) * (P_a(z) - w)`. -/
-def ppO2 (g : G) (z : ℝ) : ℝ := m.fO2 g * (m.ambientPressure z - m.w)
+@[expose] def ppO2 (g : G) (z : ℝ) : ℝ := m.fO2 g * (m.ambientPressure z - m.w)
 /-- Narcotic fraction `F_nar(g) = F_{N_2}(g) + η * F_{O_2}(g)`. -/
-def narFrac (g : G) : ℝ := m.fN2 g + m.eta * m.fO2 g
+@[expose] def narFrac (g : G) : ℝ := m.fN2 g + m.eta * m.fO2 g
 /-- Equivalent narcotic depth `END(g, z)`. -/
-noncomputable def endDepth (g : G) (z : ℝ) : ℝ :=
+@[expose] noncomputable def endDepth (g : G) (z : ℝ) : ℝ :=
   (m.narFrac g / (79 / 100 : ℝ) * (m.ambientPressure z - m.w) + m.w - m.pSurf) / m.gamma
 /-- Feasibility of gas `g` at depth `z` under the `ppO_2` and `END` constraints. -/
-def IsFeasibleGas (z : ℝ) (g : G) : Prop :=
+@[expose] def IsFeasibleGas (z : ℝ) (g : G) : Prop :=
   m.pMin ≤ m.ppO2 g z ∧ m.ppO2 g z ≤ m.pMax ∧ m.endDepth g z ≤ m.endMax
 /-- Compartment rate constant `k_i = log 2 / τ_i`. -/
-noncomputable def rateConst (i : Fin m.n) : ℝ := Real.log 2 / m.tau i
+@[expose] noncomputable def rateConst (i : Fin m.n) : ℝ := Real.log 2 / m.tau i
 /-- Affine tissue ceiling `M_i(z) = a_i + b_i * P_a(z)`. -/
-def ceiling (i : Fin m.n) (z : ℝ) : ℝ := m.a i + m.b i * m.ambientPressure z
+@[expose] def ceiling (i : Fin m.n) (z : ℝ) : ℝ := m.a i + m.b i * m.ambientPressure z
 /-- Normalized oversaturation `S_i(z, p) = max 0 ((p - M_i(z)) / M_i(z))`. -/
-noncomputable def normOversat (i : Fin m.n) (z p : ℝ) : ℝ :=
+@[expose] noncomputable def normOversat (i : Fin m.n) (z p : ℝ) : ℝ :=
   max 0 ((p - m.ceiling i z) / m.ceiling i z)
 /-- Total instantaneous oversaturation penalty `∑ i, φ_i(S_i(z, P_i))`. -/
-noncomputable def runningPenalty (z : ℝ) (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
+@[expose] noncomputable def runningPenalty (z : ℝ) (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
   ∑ i : Fin m.n, m.phi i (m.normOversat i z (P i))
 
 theorem nonempty_of_model (m : DecompressionModel G) : Nonempty G :=
@@ -252,7 +252,7 @@ end DecompressionModel
 /-! ## Tissue Carathéodory ODE and Variation of Constants -/
 
 /-- Variation-of-constants solution `P(t)` for rate `k`, initial tension `p0`, and input `q`. -/
-noncomputable def tissueCoord (k p0 : ℝ) (q : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def tissueCoord (k p0 : ℝ) (q : ℝ → ℝ) (t : ℝ) : ℝ :=
   Real.exp (-k * t) * p0 + k * ∫ s in (0 : ℝ)..t, Real.exp (-k * (t - s)) * q s
 @[simp] theorem tissueCoord_zero (k p0 : ℝ) (q : ℝ → ℝ) : tissueCoord k p0 q 0 = p0 := by
   simp [tissueCoord]
@@ -365,7 +365,7 @@ theorem tissueCoord_const (k p0 q0 t : ℝ) :
 namespace DecompressionModel
 variable {G : Type*} (m : DecompressionModel G)
 /-- Vector-valued tissue trajectory `P(t) ∈ ℝ^n` driven by inspired inert pressure `q`. -/
-noncomputable def tissuePath (q : ℝ → ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin m.n) :=
+@[expose] noncomputable def tissuePath (q : ℝ → ℝ) (t : ℝ) : EuclideanSpace ℝ (Fin m.n) :=
   WithLp.toLp 2 (fun i => tissueCoord (m.rateConst i) (m.pInit i) q t)
 @[simp, grind =] theorem tissuePath_apply (q : ℝ → ℝ) (t : ℝ) (i : Fin m.n) :
     m.tissuePath q t i = tissueCoord (m.rateConst i) (m.pInit i) q t := rfl
@@ -395,16 +395,17 @@ theorem tissuePath_absolutelyContinuousOnInterval {q : ℝ → ℝ} {T : ℝ}
 /-! ## Post-Surface Observation Tail Functional -/
 
 /-- Single-compartment post-surface relaxation `P_i^{surf}(s; P_i)` under surface gas `gSurf`. -/
-noncomputable def surfaceTailCoord (gSurf : G) (i : Fin m.n) (s p : ℝ) : ℝ :=
+@[expose] noncomputable def surfaceTailCoord (gSurf : G) (i : Fin m.n) (s p : ℝ) : ℝ :=
   m.inspiredInert gSurf 0 + (p - m.inspiredInert gSurf 0) * Real.exp (-m.rateConst i * s)
 /-- Post-surface tissue state vector `P^{surf}(s; P)` under surface gas `gSurf`. -/
-noncomputable def surfaceTailState (gSurf : G) (s : ℝ) (P : EuclideanSpace ℝ (Fin m.n)) :
+@[expose] noncomputable def surfaceTailState (gSurf : G) (s : ℝ) (P : EuclideanSpace ℝ (Fin m.n)) :
     EuclideanSpace ℝ (Fin m.n) := WithLp.toLp 2 (fun i => m.surfaceTailCoord gSurf i s (P i))
 @[simp, grind =] theorem surfaceTailState_apply (gSurf : G) (s : ℝ)
     (P : EuclideanSpace ℝ (Fin m.n)) (i : Fin m.n) :
     m.surfaceTailState gSurf s P i = m.surfaceTailCoord gSurf i s (P i) := rfl
 /-- Fixed-horizon post-surface tail risk functional `Ψ_{H_surf}(P)`. -/
-noncomputable def surfaceTailPsi (gSurf : G) (hSurf : ℝ) (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
+@[expose] noncomputable def surfaceTailPsi (gSurf : G) (hSurf : ℝ)
+    (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
   ∑ i : Fin m.n, ∫ s in (0 : ℝ)..hSurf, m.phi i (m.normOversat i 0 (m.surfaceTailState gSurf s P i))
 private lemma continuous_surfaceTailIntegrand (gSurf : G) (i : Fin m.n) (p : ℝ) :
     Continuous (fun s => m.phi i (m.normOversat i 0 (m.surfaceTailCoord gSurf i s p))) :=
@@ -504,19 +505,20 @@ variable {G : Type*} {m : DecompressionModel G}
 section
 variable [MeasurableSpace G]
 /-- Inspired inert gas partial pressure along pure profile `p` at time `t`. -/
-def PureProfile.drivingInput (p : PureProfile m) (t : ℝ) : ℝ := m.inspiredInert (p.g t) (p.z t)
+@[expose] def PureProfile.drivingInput (p : PureProfile m) (t : ℝ) : ℝ :=
+  m.inspiredInert (p.g t) (p.z t)
 /-- Tissue inert gas pressure vector along pure profile `p` at time `t`. -/
-noncomputable def PureProfile.tissueState (p : PureProfile m) (t : ℝ) :
+@[expose] noncomputable def PureProfile.tissueState (p : PureProfile m) (t : ℝ) :
     EuclideanSpace ℝ (Fin m.n) := m.tissuePath p.drivingInput t
 /-- Total accumulated and terminal risk `R(p)` of a pure profile `p`. -/
-noncomputable def PureProfile.totalRisk (p : PureProfile m) : ℝ :=
+@[expose] noncomputable def PureProfile.totalRisk (p : PureProfile m) : ℝ :=
   (∫ t in (0 : ℝ)..p.horizon, m.runningPenalty (p.z t) (p.tissueState t)) +
     m.psi (p.tissueState p.horizon)
 /-- Scalarized cost `J_λ(p) = T(p) + λ R(p)` of a pure profile `p`. -/
-noncomputable def PureProfile.scalarCost (p : PureProfile m) (lam : ℝ) : ℝ :=
+@[expose] noncomputable def PureProfile.scalarCost (p : PureProfile m) (lam : ℝ) : ℝ :=
   p.horizon + lam * p.totalRisk
 /-- Embedding of a monotone pure profile into bidirectional profiles. -/
-def PureProfile.toBidirectional (p : PureProfile m) : BidirectionalProfile m :=
+@[expose] def PureProfile.toBidirectional (p : PureProfile m) : BidirectionalProfile m :=
   ⟨⟨p.horizon, p.hhorizon, p.z, p.hz_ac, p.hz_range, p.hz_start, p.hz_end, p.hz_first_hit,
     p.hz_rate.mono fun _ ht => ⟨ht.1, ht.2.1, ht.2.2.trans m.hzDotMax.le⟩, p.hz_exit⟩,
     p.g, p.hg_meas, p.hg_feas⟩
@@ -527,40 +529,40 @@ def PureProfile.toBidirectional (p : PureProfile m) : BidirectionalProfile m :=
 @[simp] theorem PureProfile.toBidirectional_g (p : PureProfile m) :
     p.toBidirectional.g = p.g := rfl
 /-- Optimality of a pure profile for `(P_λ)`. -/
-def IsScalarOptimal (lam : ℝ) (p : PureProfile m) : Prop :=
+@[expose] def IsScalarOptimal (lam : ℝ) (p : PureProfile m) : Prop :=
   ∀ q : PureProfile m, p.scalarCost lam ≤ q.scalarCost lam
 /-- Optimality of a pure profile for `(P_cap)`. -/
-def IsCappedOptimal (rho : ℝ) (p : PureProfile m) : Prop :=
+@[expose] def IsCappedOptimal (rho : ℝ) (p : PureProfile m) : Prop :=
   p.totalRisk ≤ rho ∧ ∀ q : PureProfile m, q.totalRisk ≤ rho → p.horizon ≤ q.horizon
 end
 
 section
 variable [Fintype G]
 /-- Relaxed inspired inert gas partial pressure along relaxed profile `p` at time `t`. -/
-def RelaxedProfile.drivingInput (p : RelaxedProfile m) (t : ℝ) : ℝ :=
+@[expose] def RelaxedProfile.drivingInput (p : RelaxedProfile m) (t : ℝ) : ℝ :=
   ∑ g : G, p.alpha t g * m.inspiredInert g (p.z t)
 /-- Tissue inert gas pressure vector along relaxed profile `p` at time `t`. -/
-noncomputable def RelaxedProfile.tissueState (p : RelaxedProfile m) (t : ℝ) :
+@[expose] noncomputable def RelaxedProfile.tissueState (p : RelaxedProfile m) (t : ℝ) :
     EuclideanSpace ℝ (Fin m.n) := m.tissuePath p.drivingInput t
 /-- Total accumulated and terminal risk `R(p)` of a relaxed profile `p`. -/
-noncomputable def RelaxedProfile.totalRisk (p : RelaxedProfile m) : ℝ :=
+@[expose] noncomputable def RelaxedProfile.totalRisk (p : RelaxedProfile m) : ℝ :=
   (∫ t in (0 : ℝ)..p.horizon, m.runningPenalty (p.z t) (p.tissueState t)) +
     m.psi (p.tissueState p.horizon)
 /-- Scalarized cost `J_λ(p) = T(p) + λ R(p)` of a relaxed profile `p`. -/
-noncomputable def RelaxedProfile.scalarCost (p : RelaxedProfile m) (lam : ℝ) : ℝ :=
+@[expose] noncomputable def RelaxedProfile.scalarCost (p : RelaxedProfile m) (lam : ℝ) : ℝ :=
   p.horizon + lam * p.totalRisk
 /-- Optimality of a relaxed profile for `(P_λ)`. -/
-def IsRelaxedScalarOptimal (lam : ℝ) (p : RelaxedProfile m) : Prop :=
+@[expose] def IsRelaxedScalarOptimal (lam : ℝ) (p : RelaxedProfile m) : Prop :=
   ∀ q : RelaxedProfile m, p.scalarCost lam ≤ q.scalarCost lam
 /-- Optimality of a relaxed profile for `(P_cap)`. -/
-def IsRelaxedCappedOptimal (rho : ℝ) (p : RelaxedProfile m) : Prop :=
+@[expose] def IsRelaxedCappedOptimal (rho : ℝ) (p : RelaxedProfile m) : Prop :=
   p.totalRisk ≤ rho ∧ ∀ q : RelaxedProfile m, q.totalRisk ≤ rho → p.horizon ≤ q.horizon
 end
 
 section
 variable [MeasurableSpace G] [Fintype G] [DecidableEq G] [MeasurableSingletonClass G]
 /-- Embedding of a pure profile into relaxed profiles as a Dirac mixture. -/
-noncomputable def PureProfile.toRelaxed (p : PureProfile m) : RelaxedProfile m where
+@[expose] noncomputable def PureProfile.toRelaxed (p : PureProfile m) : RelaxedProfile m where
   toDepthTrajectory := p.toDepthTrajectory
   alpha := fun t g => if p.g t = g then 1 else 0
   halpha_meas := fun g => Measurable.ite (p.hg_meas (measurableSet_singleton g))
@@ -584,11 +586,11 @@ theorem PureProfile.toRelaxed_z (p : PureProfile m) :
   by rw [RelaxedProfile.tissueState, PureProfile.tissueState, funext p.toRelaxed_drivingInput]
 @[simp] theorem PureProfile.toRelaxed_totalRisk (p : PureProfile m) :
     p.toRelaxed.totalRisk = p.totalRisk := by
-  simp only [RelaxedProfile.totalRisk, PureProfile.totalRisk, PureProfile.toRelaxed_tissueState]
+  simp only [RelaxedProfile.totalRisk, PureProfile.totalRisk, p.toRelaxed_tissueState]
   rfl
 @[simp] theorem PureProfile.toRelaxed_scalarCost (p : PureProfile m) (lam : ℝ) :
     p.toRelaxed.scalarCost lam = p.scalarCost lam := by
-  simp only [RelaxedProfile.scalarCost, PureProfile.scalarCost, PureProfile.toRelaxed_totalRisk]
+  simp only [RelaxedProfile.scalarCost, PureProfile.scalarCost, p.toRelaxed_totalRisk]
   rfl
 end
 

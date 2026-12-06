@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jihun Kim, Yuchen Fang, Javad Lavaei, "On
    the Sharp Input-Output Analysis of Nonlinear Systems under Adversarial Attacks",
-   arXiv:2505.11688v1, https://arxiv.org/abs/2505.11688. Original paper copyright (c) 2026 the
+   arXiv:2505.11688v3, https://arxiv.org/abs/2505.11688. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,27 +19,29 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 This module proves the main high-probability Frobenius estimation error bound for the `ℓ₂`-norm
 estimator under nonlinear contractive dynamics, persistently exciting Lipschitz bases, sub-Gaussian
 inputs and conditional disturbances, and bounded adversarial attack probabilities
-(`arXiv:2505.11688v1`):
-- **Main theorem (`Theorem \ref{main}`, `Theorem \ref{main2}`)**:
+(`arXiv:2505.11688v3`):
+- **Main theorem (`Theorem 3.1`, `Theorem D.10`)**:
   `exists_measurableSet_isL2Estimator_error_le`, `prob_isL2Estimator_error_le`,
   `prob_isL2Estimator_selector_error_le`, `exists_prob_isL2Estimator_error_le`,
-  `exists_prob_isL2Estimator_error_le_of_half`, and `prob_isL2Estimator_error_le_directional`.
+  `exists_prob_isL2Estimator_error_le_of_half`, `exists_prob_isL2Estimator_error_le_unshifted`,
+  `prob_isL2Estimator_error_le_directional`, and `exists_prob_isL2Estimator_error_le_directional`.
 
 ## Main declarations
 
 - `exists_measurableSet_isL2Estimator_error_le`, `prob_isL2Estimator_error_le`,
   `prob_isL2Estimator_selector_error_le`, `exists_prob_isL2Estimator_error_le`,
-  `exists_prob_isL2Estimator_error_le_of_half`, `prob_isL2Estimator_error_le_directional`.
+  `exists_prob_isL2Estimator_error_le_of_half`, `exists_prob_isL2Estimator_error_le_unshifted`,
+  `prob_isL2Estimator_error_le_directional`, `exists_prob_isL2Estimator_error_le_directional`.
 
 ## Source correspondence
 
-In `iclr2026_conference.tex` (`arXiv:2505.11688v1`):
-- `Theorem \ref{main}`, `\eqref{finaltime4}`, `\eqref{upperbound1}`, `Theorem \ref{main2}`,
-  `\eqref{finaltime2}`, `\eqref{78}`, `\eqref{79}`, `\eqref{80}`, `\eqref{almost}`,
-  `\eqref{alalmost}`:
+In `example_paper.tex` (`arXiv:2505.11688v3`):
+- `Theorem 3.1`, `Theorem D.10`, `Eq. (68)`, `Eq. (70)`, `Eq. (71)`, `Eq. (72)`, `Eq. (73)`,
+  `Eq. (74)`:
   `exists_measurableSet_isL2Estimator_error_le`, `prob_isL2Estimator_error_le`,
   `prob_isL2Estimator_selector_error_le`, `exists_prob_isL2Estimator_error_le`,
-  `exists_prob_isL2Estimator_error_le_of_half`, `prob_isL2Estimator_error_le_directional`.
+  `exists_prob_isL2Estimator_error_le_of_half`, `exists_prob_isL2Estimator_error_le_unshifted`,
+  `prob_isL2Estimator_error_le_directional`, `exists_prob_isL2Estimator_error_le_directional`.
 
 ## Formalization notes
 
@@ -124,7 +126,15 @@ private lemma log_twelve_div_le_of_uniform_threshold {τ M r : ℕ} (hτ : 1 ≤
           (by norm_num)
     _ ≤ T_r := htime
 
-/-- Measurable-event witness for `Theorem \ref{main}` / `Theorem \ref{main2}`: combining the
+private lemma nonempty_of_isProbabilityMeasure {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] : Nonempty Ω := by
+  by_contra h
+  have h0 : (Set.univ : Set Ω) = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun ω _ ↦ h ⟨ω⟩
+  have h1 := measure_univ (μ := μ)
+  rw [h0, measure_empty] at h1
+  exact zero_ne_one h1
+
+/-- Measurable-event witness for `Theorem 3.1` / `Theorem D.10`: combining the
 uniform Frobenius-sphere signed-margin event (`exists_measurableSet_signedMarginSum_ge_uniform`)
 with the horizon past-state residual event (`exists_measurableSet_sum_norm_pastStateResidual_le`)
 at failure budget `δ / 2` each yields a measurable set `S` with `1 - δ ≤ μ.real S` on which
@@ -157,12 +167,7 @@ theorem exists_measurableSet_isL2Estimator_error_le {Ω : Type*} [MeasurableSpac
             288 * epsBar / lam) *
             ((conditionRatio M τ Lφ σu lam) ^ 3 / (2 * (1 - p) ^ τ - 1))} := by
   have := hInputs.isProbabilityMeasure
-  have ⟨ω₀⟩ : Nonempty Ω := by
-    by_contra h
-    have h0 : (Set.univ : Set Ω) = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun ω _ ↦ h ⟨ω⟩
-    have h1 := measure_univ (μ := μ)
-    rw [h0, measure_empty] at h1
-    exact zero_ne_one h1
+  obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure μ
   have heps_nn : 0 ≤ epsBar := (norm_nonneg _).trans (heps τ (Finset.mem_Ico.mpr ⟨le_rfl, hT⟩) ω₀)
   have hC := hM.C_pos; have hL := hM.L_pos; have hρ := hM.ρ_pos; have h1ρ := hM.one_sub_ρ_pos
   have hlam := hBasis.lam_pos; have hLφ := hBasis.Lφ_pos
@@ -247,7 +252,7 @@ theorem exists_measurableSet_isL2Estimator_error_le {Ω : Type*} [MeasurableSpac
       field_simp [hq_pos.ne', hlam.ne', hT_pos.ne', hν_pos.ne', h1ρ.ne']
       ring
 
-/-- High-probability Frobenius estimation error bound (`Theorem \ref{main}`, `Theorem \ref{main2}`)
+/-- High-probability Frobenius estimation error bound (`Theorem 3.1`, `Theorem D.10`)
 for any minimizer `G_hat` of `l2EstimatorObj` with probability at least `1 - δ`. -/
 theorem prob_isL2Estimator_error_le {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {n m d r M τ T : ℕ} {U : Set (EuclideanSpace ℝ (Fin m))}
@@ -314,7 +319,7 @@ theorem prob_isL2Estimator_selector_error_le {Ω : Type*} [MeasurableSpace Ω] {
     hInputs hDist hAtt GStar heps hδ htime
   exact hprob.trans (measureReal_mono (fun ω hω ↦ hsub hω (G_hat ω) (hG ω)) (measure_ne_top μ _))
 
-/-- Asymptotic `O(...)` / `Ω(...)` formulation of `Theorem \ref{main}` / `Theorem \ref{main2}` for
+/-- Asymptotic `O(...)` / `Ω(...)` formulation of `Theorem 3.1` / `Theorem D.10` for
 `δ ∈ Set.Ioc 0 1` at fixed contraction constant `C > 0`. -/
 theorem exists_prob_isL2Estimator_error_le {C : ℝ} (hC : 0 < C) :
     ∃ C_time > 0, ∃ K_est > 0,
@@ -350,12 +355,7 @@ theorem exists_prob_isL2Estimator_error_le {C : ℝ} (hC : 0 < C) :
   intro Ω _ μ n m d r M τ T U f g L ρ φ x₀ u w Lφ lam σu σw p epsBar δ
     hM hT hB hI hD hA GStar heps hδ ht
   have := hI.isProbabilityMeasure
-  have ⟨ω₀⟩ : Nonempty Ω := by
-    by_contra h
-    have h0 : (Set.univ : Set Ω) = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun ω _ ↦ h ⟨ω⟩
-    have h1 := measure_univ (μ := μ)
-    rw [h0, measure_empty] at h1
-    exact zero_ne_one h1
+  obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure μ
   have heps_nn : 0 ≤ epsBar := (norm_nonneg _).trans (heps τ (Finset.mem_Ico.mpr ⟨le_rfl, hT⟩) ω₀)
   refine (prob_isL2Estimator_error_le f g hM hT hB hI hD hA GStar heps hδ ht).trans
     (measureReal_mono (fun ω hω G_hat hG ↦ ?_) (measure_ne_top μ _))
@@ -384,7 +384,7 @@ theorem exists_prob_isL2Estimator_error_le {C : ℝ} (hC : 0 < C) :
     exact mul_le_mul_of_nonneg_right hK2 h_t2_nn
   exact add_le_add hterm1 hterm2
 
-/-- Exact unshifted `\eqref{finaltime4}` / `\eqref{upperbound1}` formulation of `Theorem \ref{main}`
+/-- Exact unshifted `log (1 / δ)` formulation of `Theorem 3.1`
 for `δ ∈ Set.Ioc 0 (1 / 2)` whenever `2 ≤ τ * ν / (2 * (1 - p) ^ τ - 1)`. -/
 theorem exists_prob_isL2Estimator_error_le_of_half {C : ℝ} (hC : 0 < C) :
     ∃ C_time > 0, ∃ K_est > 0,
@@ -468,7 +468,125 @@ theorem exists_prob_isL2Estimator_error_le_of_half {C : ℝ} (hC : 0 < C) :
     exact hmul'.trans ht
   exact hmain f g hM hT hB hI hD hA GStar heps ⟨hδ.1, by linarith only [hδ.2]⟩ htime_shift
 
-/-- Directional sub-Gaussian specialization of `Theorem \ref{main}` under
+/-- Full `(0, 1]` unshifted `log (1 / δ)` formulation of `Theorem 3.1` for all `δ ∈ Set.Ioc 0 1`
+whenever `2 ≤ τ * ν / (2 * (1 - p) ^ τ - 1)`. -/
+theorem exists_prob_isL2Estimator_error_le_unshifted {C : ℝ} (hC : 0 < C) :
+    ∃ C_time > 0, ∃ K_est > 0,
+      ∀ {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {n m d r M τ T : ℕ}
+        {U : Set (EuclideanSpace ℝ (Fin m))}
+        (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) →
+          EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin n))
+        (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin r))
+        {L ρ : ℝ} {φ : Fin M → PiLp 2 (fun _ : Fin (τ + 1) ↦ EuclideanSpace ℝ (Fin m)) → ℝ}
+        {x₀ : Ω → EuclideanSpace ℝ (Fin n)} {u : ℕ → Ω → EuclideanSpace ℝ (Fin m)}
+        {w : ℕ → Ω → EuclideanSpace ℝ (Fin d)} {Lφ lam σu σw p epsBar δ : ℝ},
+        IsContractiveIOModel U f g C L ρ → τ < T → IsExcitingBasis μ U φ u T Lφ lam →
+        HasNormSubgaussianInputs μ U u T σu → HasNormSubgaussianDisturbances μ x₀ u w T σw →
+        HasBoundedAttackProb μ x₀ u w τ T p →
+        ∀ (GStar : Matrix (Fin r) (Fin M) ℝ),
+        (∀ t ∈ Finset.Ico τ T, ∀ ω, ‖approxError f g φ GStar (fun s ↦ u s ω) t‖ ≤ epsBar) →
+        δ ∈ Set.Ioc 0 1 →
+        2 ≤ (τ : ℝ) * conditionRatio M τ Lφ σu lam / (2 * (1 - p) ^ τ - 1) →
+        C_time * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+          (2 * (1 - p) ^ τ - 1) ^ 2 *
+            ((r * M : ℝ) * Real.log ((τ : ℝ) * conditionRatio M τ Lφ σu lam /
+              (2 * (1 - p) ^ τ - 1)) + Real.log (1 / δ))) ≤ (T : ℝ) →
+        1 - δ ≤ μ.real {ω | ∀ G_hat : Matrix (Fin r) (Fin M) ℝ,
+          IsL2Estimator
+            (fun s ↦ disturbedOutput f g (x₀ ω) (fun k ↦ u k ω) (fun k ↦ w k ω) s)
+            (fun s ↦ basisMap φ (inputWindow (fun k ↦ u k ω) τ s)) τ T G_hat →
+          ‖GStar - G_hat‖ ≤ K_est *
+            ((ρ ^ τ * L / lam * ((σu + σw) / (1 - ρ)) + epsBar / lam) *
+              ((conditionRatio M τ Lφ σu lam) ^ 3 / (2 * (1 - p) ^ τ - 1)))} := by
+  obtain ⟨C_time, hC_time, K_est, hK_pos, hmain⟩ := exists_prob_isL2Estimator_error_le hC
+  refine ⟨5 * C_time, by linarith, K_est, hK_pos, ?_⟩
+  intro Ω _ μ n m d r M τ T U f g L ρ φ x₀ u w Lφ lam σu σw p epsBar δ
+    hM hT hB hI hD hA GStar heps hδ hbase ht
+  by_cases hrM : r = 0 ∨ M = 0
+  · have := hI.isProbabilityMeasure
+    obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure μ
+    have heps_nn : 0 ≤ epsBar :=
+      (norm_nonneg _).trans (heps τ (Finset.mem_Ico.mpr ⟨le_rfl, hT⟩) ω₀)
+    have hL := hM.L_pos; have hρ0 := hM.ρ_pos; have h1ρ : 0 < 1 - ρ := sub_pos.mpr hM.ρ_lt_one
+    have hLφ := hB.Lφ_pos; have hlam := hB.lam_pos
+    have hσu := hI.σu_pos; have hσw := hD.σw_pos
+    have hq_pos := hA.two_mul_one_sub_pow_sub_one_bounds.1
+    have hν_nn : 0 ≤ conditionRatio M τ Lφ σu lam := by rw [conditionRatio_def]; positivity
+    have hRHS_nn : 0 ≤ K_est *
+        ((ρ ^ τ * L / lam * ((σu + σw) / (1 - ρ)) + epsBar / lam) *
+          ((conditionRatio M τ Lφ σu lam) ^ 3 / (2 * (1 - p) ^ τ - 1))) := by positivity
+    have huniv : {ω : Ω | ∀ G_hat : Matrix (Fin r) (Fin M) ℝ,
+        IsL2Estimator
+          (fun s ↦ disturbedOutput f g (x₀ ω) (fun k ↦ u k ω) (fun k ↦ w k ω) s)
+          (fun s ↦ basisMap φ (inputWindow (fun k ↦ u k ω) τ s)) τ T G_hat →
+        ‖GStar - G_hat‖ ≤ K_est *
+          ((ρ ^ τ * L / lam * ((σu + σw) / (1 - ρ)) + epsBar / lam) *
+            ((conditionRatio M τ Lφ σu lam) ^ 3 / (2 * (1 - p) ^ τ - 1)))} = Set.univ := by
+      ext ω; simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
+      intro G_hat _
+      have hGeq : GStar = G_hat := by
+        rcases hrM with rfl | rfl <;> ext i j
+        · exact Fin.elim0 i
+        · exact Fin.elim0 j
+      simpa [hGeq] using hRHS_nn
+    rw [huniv, probReal_univ]; linarith [hδ.1]
+  · have hr1 : 1 ≤ r := Nat.pos_of_ne_zero (fun h ↦ hrM (Or.inl h))
+    have hM1 : 1 ≤ M := Nat.pos_of_ne_zero (fun h ↦ hrM (Or.inr h))
+    have hrM1 : (1 : ℝ) ≤ (r * M : ℝ) := by exact_mod_cast Nat.mul_pos hr1 hM1
+    let A : ℝ := (τ : ℝ) * conditionRatio M τ Lφ σu lam / (2 * (1 - p) ^ τ - 1)
+    have hlogA_nn : 0 ≤ Real.log A := Real.log_nonneg (by linarith only [hbase])
+    have hlog2_le_logA : Real.log 2 ≤ Real.log A := Real.log_le_log two_pos hbase
+    have hlogA : Real.log (4 * A) ≤ 3 * Real.log A := by
+      have hA2 : 4 ≤ A ^ 2 := by nlinarith only [hbase]
+      have h4le : 4 * A ≤ A ^ 3 := by nlinarith only [hbase, hA2]
+      simpa only [Real.log_pow, Nat.cast_ofNat] using
+        Real.log_le_log (by linarith only [hbase]) h4le
+    have hlogδ_nn : 0 ≤ Real.log (1 / δ) := Real.log_nonneg ((one_le_div hδ.1).mpr hδ.2)
+    have hlogδ : Real.log (4 / δ) ≤ 2 * (r * M : ℝ) * Real.log A + Real.log (1 / δ) := by
+      rw [show (4 : ℝ) / δ = 2 ^ 2 * (1 / δ) by ring,
+        Real.log_mul (by norm_num) (div_ne_zero one_ne_zero hδ.1.ne'),
+        Real.log_pow, Nat.cast_ofNat]
+      have h1 : Real.log 2 ≤ (r * M : ℝ) * Real.log A :=
+        hlog2_le_logA.trans (le_mul_of_one_le_left hlogA_nn hrM1)
+      linarith only [h1]
+    have hcomb : (r * M : ℝ) * Real.log (4 * A) + Real.log (4 / δ) ≤
+        5 * ((r * M : ℝ) * Real.log A + Real.log (1 / δ)) := by
+      have h1 := mul_le_mul_of_nonneg_left hlogA (by positivity : (0 : ℝ) ≤ (r * M : ℝ))
+      linarith only [h1, hlogδ, hlogδ_nn]
+    have hLφ := hB.Lφ_pos; have hσu := hI.σu_pos; have hlam := hB.lam_pos
+    have hν_nn : 0 ≤ conditionRatio M τ Lφ σu lam := by rw [conditionRatio_def]; positivity
+    have hfac_nn : 0 ≤ C_time * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+        (2 * (1 - p) ^ τ - 1) ^ 2) :=
+      mul_nonneg hC_time.le (div_nonneg (mul_nonneg (Nat.cast_nonneg τ)
+        (pow_nonneg hν_nn 8)) (sq_nonneg (2 * (1 - p) ^ τ - 1)))
+    have hmul := mul_le_mul_of_nonneg_left hcomb hfac_nn
+    have htime_shift : C_time * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+        (2 * (1 - p) ^ τ - 1) ^ 2 *
+          ((r * M : ℝ) * Real.log (4 * (τ : ℝ) * conditionRatio M τ Lφ σu lam /
+            (2 * (1 - p) ^ τ - 1)) + Real.log (4 / δ))) ≤ (T : ℝ) := by
+      have hmul' : C_time * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+          (2 * (1 - p) ^ τ - 1) ^ 2 *
+            ((r * M : ℝ) * Real.log (4 * (τ : ℝ) * conditionRatio M τ Lφ σu lam /
+              (2 * (1 - p) ^ τ - 1)) + Real.log (4 / δ))) ≤
+          (5 * C_time) * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+            (2 * (1 - p) ^ τ - 1) ^ 2 * ((r * M : ℝ) * Real.log A + Real.log (1 / δ))) := by
+        rw [show 4 * (τ : ℝ) * conditionRatio M τ Lφ σu lam / (2 * (1 - p) ^ τ - 1) = 4 * A by
+          dsimp [A]; ring]
+        calc C_time * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+              (2 * (1 - p) ^ τ - 1) ^ 2 * ((r * M : ℝ) * Real.log (4 * A) + Real.log (4 / δ)))
+            = C_time * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+                (2 * (1 - p) ^ τ - 1) ^ 2) *
+                ((r * M : ℝ) * Real.log (4 * A) + Real.log (4 / δ)) := by ring
+          _ ≤ C_time * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+                (2 * (1 - p) ^ τ - 1) ^ 2) *
+                (5 * ((r * M : ℝ) * Real.log A + Real.log (1 / δ))) := hmul
+          _ = (5 * C_time) * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+                (2 * (1 - p) ^ τ - 1) ^ 2 * ((r * M : ℝ) * Real.log A + Real.log (1 / δ))) := by
+              ring
+      exact hmul'.trans ht
+    exact hmain f g hM hT hB hI hD hA GStar heps hδ htime_shift
+
+/-- Directional sub-Gaussian specialization of `Theorem 3.1` under
 `HasDirSubgaussianInputs` and `HasDirSubgaussianDisturbances` in dimensions `1 ≤ n`, `1 ≤ m`,
 `1 ≤ d`, replacing `σu` by `√m * σu`, `ν` by `√m * ν`, and `σw` by `max (√n) (√d) * σw`. -/
 theorem prob_isL2Estimator_error_le_directional {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -506,6 +624,74 @@ theorem prob_isL2Estimator_error_le_directional {Ω : Type*} [MeasurableSpace Ω
     (hInputs.to_hasNormSubgaussianInputs hm) (hDist.to_hasNormSubgaussianDisturbances hn hd)
     hAtt GStar heps hδ (by simpa only [hν_eq] using htime)
   simpa only [hν_eq] using hres
+
+/-- Asymptotic `O(...)` / `Ω(...)` directional sub-Gaussian formulation of `Theorem 3.1` for
+`δ ∈ Set.Ioc 0 1` at fixed contraction constant `C > 0`. -/
+theorem exists_prob_isL2Estimator_error_le_directional {C : ℝ} (hC : 0 < C) :
+    ∃ C_time > 0, ∃ K_est > 0,
+      ∀ {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {n m d r M τ T : ℕ}
+        {U : Set (EuclideanSpace ℝ (Fin m))}
+        (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) →
+          EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin n))
+        (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin r))
+        {L ρ : ℝ} {φ : Fin M → PiLp 2 (fun _ : Fin (τ + 1) ↦ EuclideanSpace ℝ (Fin m)) → ℝ}
+        {x₀ : Ω → EuclideanSpace ℝ (Fin n)} {u : ℕ → Ω → EuclideanSpace ℝ (Fin m)}
+        {w : ℕ → Ω → EuclideanSpace ℝ (Fin d)} {Lφ lam σu σw p epsBar δ : ℝ},
+        1 ≤ n → 1 ≤ m → 1 ≤ d →
+        IsContractiveIOModel U f g C L ρ → τ < T → IsExcitingBasis μ U φ u T Lφ lam →
+        HasDirSubgaussianInputs μ U u T σu → HasDirSubgaussianDisturbances μ x₀ u w T σw →
+        HasBoundedAttackProb μ x₀ u w τ T p →
+        ∀ (GStar : Matrix (Fin r) (Fin M) ℝ),
+        (∀ t ∈ Finset.Ico τ T, ∀ ω, ‖approxError f g φ GStar (fun s ↦ u s ω) t‖ ≤ epsBar) →
+        δ ∈ Set.Ioc 0 1 →
+        C_time * ((τ : ℝ) * (Real.sqrt m * conditionRatio M τ Lφ σu lam) ^ 8 /
+          (2 * (1 - p) ^ τ - 1) ^ 2 *
+            ((r * M : ℝ) * Real.log (4 * (τ : ℝ) * (Real.sqrt m * conditionRatio M τ Lφ σu lam) /
+              (2 * (1 - p) ^ τ - 1)) + Real.log (4 / δ))) ≤ (T : ℝ) →
+        1 - δ ≤ μ.real {ω | ∀ G_hat : Matrix (Fin r) (Fin M) ℝ,
+          IsL2Estimator
+            (fun s ↦ disturbedOutput f g (x₀ ω) (fun k ↦ u k ω) (fun k ↦ w k ω) s)
+            (fun s ↦ basisMap φ (inputWindow (fun k ↦ u k ω) τ s)) τ T G_hat →
+          ‖GStar - G_hat‖ ≤ K_est *
+            ((ρ ^ τ * L / lam *
+                ((Real.sqrt m * σu + max (Real.sqrt n) (Real.sqrt d) * σw) / (1 - ρ)) +
+              epsBar / lam) *
+              ((Real.sqrt m * conditionRatio M τ Lφ σu lam) ^ 3 / (2 * (1 - p) ^ τ - 1)))} := by
+  refine ⟨27518828544, by norm_num, max 288 (73440 * C * max 1 C),
+    lt_of_lt_of_le (by positivity) (le_max_right _ _), ?_⟩
+  intro Ω _ μ n m d r M τ T U f g L ρ φ x₀ u w Lφ lam σu σw p epsBar δ
+    hn hm hd hM hT hB hI hD hA GStar heps hδ ht
+  have := hI.isProbabilityMeasure
+  obtain ⟨ω₀⟩ := nonempty_of_isProbabilityMeasure μ
+  have heps_nn : 0 ≤ epsBar := (norm_nonneg _).trans (heps τ (Finset.mem_Ico.mpr ⟨le_rfl, hT⟩) ω₀)
+  have hL := hM.L_pos; have hρ0 := hM.ρ_pos; have h1ρ : 0 < 1 - ρ := sub_pos.mpr hM.ρ_lt_one
+  have hLφ := hB.Lφ_pos; have hlam := hB.lam_pos
+  have hσu := hI.σu_pos; have hσw := hD.σw_pos
+  have hq_pos := hA.two_mul_one_sub_pow_sub_one_bounds.1
+  have hν_nn : 0 ≤ Real.sqrt m * conditionRatio M τ Lφ σu lam := by
+    rw [conditionRatio_def]; positivity
+  have hfac_nn : 0 ≤ (Real.sqrt m * conditionRatio M τ Lφ σu lam) ^ 3 /
+      (2 * (1 - p) ^ τ - 1) := div_nonneg (pow_nonneg hν_nn 3) hq_pos.le
+  refine (prob_isL2Estimator_error_le_directional hn hm hd f g hM hT hB hI hD hA GStar heps hδ
+    ht).trans (measureReal_mono (fun ω hω G_hat hG ↦ (hω G_hat hG).trans ?_) (measure_ne_top μ _))
+  rw [← mul_assoc]
+  refine mul_le_mul_of_nonneg_right ?_ hfac_nn
+  have hc1 : 73440 * C * max 1 C ≤ max 288 (73440 * C * max 1 C) := le_max_right _ _
+  have hc2 : (288 : ℝ) ≤ max 288 (73440 * C * max 1 C) := le_max_left _ _
+  have hterm1 : 0 ≤ L * ρ ^ τ / lam *
+      ((Real.sqrt m * σu + max (Real.sqrt n) (Real.sqrt d) * σw) / (1 - ρ)) := by positivity
+  have hterm2 : 0 ≤ epsBar / lam := by positivity
+  rw [mul_add,
+    show 73440 * C * max 1 C * L * ρ ^ τ / lam *
+        ((Real.sqrt m * σu + max (Real.sqrt n) (Real.sqrt d) * σw) / (1 - ρ)) =
+        (73440 * C * max 1 C) * (L * ρ ^ τ / lam *
+          ((Real.sqrt m * σu + max (Real.sqrt n) (Real.sqrt d) * σw) / (1 - ρ))) by ring,
+    show ρ ^ τ * L / lam *
+        ((Real.sqrt m * σu + max (Real.sqrt n) (Real.sqrt d) * σw) / (1 - ρ)) =
+        L * ρ ^ τ / lam *
+          ((Real.sqrt m * σu + max (Real.sqrt n) (Real.sqrt d) * σw) / (1 - ρ)) by ring,
+    show 288 * epsBar / lam = (288 : ℝ) * (epsBar / lam) by ring]
+  exact add_le_add (mul_le_mul_of_nonneg_right hc1 hterm1) (mul_le_mul_of_nonneg_right hc2 hterm2)
 
 end MainEstimationBound
 

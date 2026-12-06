@@ -86,6 +86,7 @@ noncomputable section
 
 /-- Construct a real symmetric $2 \times 2$ matrix with diagonal entries `a11`, `a22` and
 off-diagonal entry `a12`. -/
+@[nolint defsWithUnderscore]
 def symm2x2 (a11 a22 a12 : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
@@ -135,6 +136,7 @@ theorem symm2x2_trace (a11 a22 a12 : ℝ) :
 
 /-- The bilinear strain-curvature duality form
 $E_{11}\chi_{22} - 2E_{12}\chi_{12} + E_{22}\chi_{11}$ on $2 \times 2$ real matrices. -/
+@[nolint defsWithUnderscore]
 def strainCurvatureForm (E χ : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
   E 0 0 * χ 1 1 - 2 * E 0 1 * χ 0 1 + E 1 1 * χ 0 0
 
@@ -184,6 +186,7 @@ theorem strainCurvatureForm_symm (E χ : Matrix (Fin 2) (Fin 2) ℝ) :
 /-! ### Orthogonal invariance and explicit $SO(2)$ principal-axis rotation -/
 
 /-- Counterclockwise planar rotation matrix in $SO(2)$ by angle `θ`. -/
+@[nolint defsWithUnderscore]
 def rotMat (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦
     match i, j with
@@ -325,6 +328,7 @@ theorem exists_rotMat_diag {E : Matrix (Fin 2) (Fin 2) ℝ} (hE : E.IsSymm) :
 /-! ### Poisson's ratios and generalized duality in principal strain axes -/
 
 /-- In-plane Poisson's ratio $\nu_{\mathrm{in}} = -E_{22} / E_{11}$. -/
+@[nolint defsWithUnderscore]
 def inPlanePoissonRatio (E11 E22 : ℝ) : ℝ :=
   -(E22 / E11)
 
@@ -333,6 +337,7 @@ theorem inPlanePoissonRatio_def (E11 E22 : ℝ) :
   rfl
 
 /-- Out-of-plane Poisson's ratio $\nu_{\mathrm{out}} = -\chi_{22} / \chi_{11}$. -/
+@[nolint defsWithUnderscore]
 def outOfPlanePoissonRatio (χ11 χ22 : ℝ) : ℝ :=
   -(χ22 / χ11)
 

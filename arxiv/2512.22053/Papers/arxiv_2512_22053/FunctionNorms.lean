@@ -81,6 +81,7 @@ section IntervalNorms
 variable {E : Type*} [NormedAddCommGroup E]
 
 /-- Interval supremum norm $\|q\|_{a,b} = \sup_{t \in [a,b]} \|q(t)\|$ on a closed interval. -/
+@[nolint defsWithUnderscore]
 noncomputable def supNormOn (a b : ℝ) (q : ℝ → E) : ℝ :=
   sSup ((fun t ↦ ‖q t‖) '' Set.Icc a b)
 
@@ -89,6 +90,7 @@ theorem supNormOn_def (a b : ℝ) (q : ℝ → E) :
     supNormOn a b q = sSup ((fun t ↦ ‖q t‖) '' Set.Icc a b) := by rfl
 
 /-- Interval $L^1$ norm $\|q\|_{i,a,b} = \int_a^b \|q(t)\|\,dt$ on `[a, b]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def l1NormOn (a b : ℝ) (q : ℝ → E) : ℝ :=
   ∫ t in a..b, ‖q t‖
 

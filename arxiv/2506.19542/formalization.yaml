@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "Papers.arxiv-2506.19542"
+  description: "Lean 4 formalization of \"From Worst-Case Hardness of $\\mathsf{NP}$ to Quantum Cryptography via Quantum Indistinguishability Obfuscation\" (arxiv:2506.19542)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "From Worst-Case Hardness of $\\mathsf{NP}$ to Quantum Cryptography via Quantum Indistinguishability Obfuscation"
+    authors:
+      - "Tomoyuki Morimae"
+      - "Yuki Shirakawa"
+      - "Takashi Yamakawa"
+    id: "arxiv:2506.19542"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.19542"
+    source_category: "arxiv"
+    arxiv: "2506.19542"
+    submitted_date: "2025-06-24"
+    updated_date: "2026-07-07"
+    doi: "10.4230/LIPIcs.ICALP.2026.143"
+    venue: "53rd International Colloquium on Automata, Languages, and Programming (ICALP 2026)"
+
+classification:
+  arxiv:
+    - "quant-ph"
+    - "cs.CC"
+    - "cs.CR"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover/cslib"
+    relationship: "builds-on"
+  - id: "https://github.com/cslib-community/cslib-frontier"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

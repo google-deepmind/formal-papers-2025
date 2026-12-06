@@ -83,7 +83,8 @@ section ProductMonotone
 variable {H₁ H₂ : Type*}
 
 /-- Coordinatewise $L^2$-product of two set-valued operators on `WithLp 2 (H₁ × H₂)`. -/
-@[expose] def opProd (A₁ : H₁ → Set H₁) (A₂ : H₂ → Set H₂) (p : WithLp 2 (H₁ × H₂)) :
+@[nolint defsWithUnderscore, expose]
+def opProd (A₁ : H₁ → Set H₁) (A₂ : H₂ → Set H₂) (p : WithLp 2 (H₁ × H₂)) :
     Set (WithLp 2 (H₁ × H₂)) :=
   {w | w.ofLp.1 ∈ A₁ p.ofLp.1 ∧ w.ofLp.2 ∈ A₂ p.ofLp.2}
 
@@ -210,10 +211,11 @@ end IdentityMetricAndCocoercivity
 
 section ConstrainedOptimizationModel
 
-/-- General Lagrangian saddle-point operator (`\label{ABCxu}`, `momentum.tex:1316`)
+/-- General Lagrangian saddle-point operator (Eq. (65), `momentum.tex:1316`)
 $B(x, u) = \bigl(\sum_{i=1}^q u_i \nabla g_i(x), (-g_1(x), \dots, -g_q(x))\bigr)$ on
 $\mathcal{H} \times \mathbb{R}^q$. -/
-@[expose] def generalSaddleOp {H : Type*} [AddCommMonoid H] [Module ℝ H] {q : ℕ}
+@[nolint defsWithUnderscore, expose]
+def generalSaddleOp {H : Type*} [AddCommMonoid H] [Module ℝ H] {q : ℕ}
     (g : Fin q → H → ℝ) (gradG : Fin q → H → H)
     (p : WithLp 2 (H × EuclideanSpace ℝ (Fin q))) :
     WithLp 2 (H × EuclideanSpace ℝ (Fin q)) :=
@@ -297,11 +299,13 @@ theorem generalSaddleOp_isSetMonotone_on_nonneg {H : Type*}
   exact add_nonneg (mul_nonneg (hu₁ i) h1) (mul_nonneg (hu₂ i) h2)
 
 /-- The unit box $[0, 1]^N \subset \mathbb{R}^N$. -/
-@[expose] noncomputable def unitBox (N : ℕ) : Set (EuclideanSpace ℝ (Fin N)) :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def unitBox (N : ℕ) : Set (EuclideanSpace ℝ (Fin N)) :=
   {x | ∀ i, 0 ≤ x i ∧ x i ≤ 1}
 
 /-- The nonnegative orthant $\mathbb{R}_+^q \subset \mathbb{R}^q$. -/
-@[expose] noncomputable def nonnegOrthant (q : ℕ) : Set (EuclideanSpace ℝ (Fin q)) :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def nonnegOrthant (q : ℕ) : Set (EuclideanSpace ℝ (Fin q)) :=
   {u | ∀ j, 0 ≤ u j}
 
 /-- Nonemptiness of the unit box $[0, 1]^N$. -/
@@ -345,7 +349,8 @@ theorem convex_nonnegOrthant (q : ℕ) : Convex ℝ (nonnegOrthant q) := by
 
 /-- Product normal-cone operator $A(x, u) = N_{[0, 1]^N}(x) \times N_{\mathbb{R}_+^q}(u)$ from
 Section 4.1 (`momentum.tex:1322`). -/
-@[expose] noncomputable def boxNonnegNormalOp (N q : ℕ)
+@[nolint defsWithUnderscore, expose]
+noncomputable def boxNonnegNormalOp (N q : ℕ)
     (p : WithLp 2 (EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin q))) :
     Set (WithLp 2 (EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin q))) :=
   opProd
@@ -369,7 +374,8 @@ theorem isMaximalMonotone_boxNonnegNormalOp (N q : ℕ) :
 
 /-- Continuous linear map realizing the skew-symmetric saddle operator
 $(x, u) \mapsto (D^* u, -D x)$. -/
-@[expose] noncomputable def skewLinearSaddleCLM {N q : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def skewLinearSaddleCLM {N q : ℕ}
     (D : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin q)) :
     WithLp 2 (EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin q)) →L[ℝ]
       WithLp 2 (EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin q)) :=
@@ -379,7 +385,8 @@ $(x, u) \mapsto (D^* u, -D x)$. -/
       (-(D.comp (WithLp.fstL 2 ℝ (EuclideanSpace ℝ (Fin N)) (EuclideanSpace ℝ (Fin q))))))
 
 /-- Skew-symmetric linear saddle operator $B(x, u) = (D^* u, -D x)$ (`momentum.tex:1323`). -/
-@[expose] noncomputable def skewLinearSaddleOp {N q : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def skewLinearSaddleOp {N q : ℕ}
     (D : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin q))
     (p : WithLp 2 (EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin q))) :
     WithLp 2 (EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin q)) :=
@@ -459,7 +466,8 @@ theorem isMetricLipschitz_skewLinearSaddleOp {N q : ℕ}
   exact norm_skewLinearSaddleOp_le D (p₁ - p₂)
 
 /-- Least-squares gradient operator $C(x, u) = (G^*(G x - b), 0)$ (`momentum.tex:1324`). -/
-@[expose] noncomputable def leastSquaresGradOp {N q m : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def leastSquaresGradOp {N q m : ℕ}
     (G : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin m))
     (b : EuclideanSpace ℝ (Fin m))
     (p : WithLp 2 (EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin q))) :
@@ -551,8 +559,9 @@ theorem isMetricCocoercive_leastSquaresGradOp_of_ne_zero {N q m : ℕ}
   exact (inv_mul_le_iff₀ hβ).mpr (leastSquaresGradOp_cocoercive_sq G b p₁ p₂)
 
 /-- Half-scaled skew-symmetric saddle operator $B_1(x, u) = B_2(x, u) = (\frac{1}{2} D^* u,
--\frac{1}{2} D x)$ from the four-operator decomposition (`\label{B1B2}`, `momentum.tex:1333`). -/
-@[expose] noncomputable def halfSkewLinearSaddleOp {N q : ℕ}
+-\frac{1}{2} D x)$ from the four-operator decomposition (Eq. (66), `momentum.tex:1333`). -/
+@[nolint defsWithUnderscore, expose]
+noncomputable def halfSkewLinearSaddleOp {N q : ℕ}
     (D : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin q))
     (p : WithLp 2 (EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin q))) :
     WithLp 2 (EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin q)) :=
@@ -571,7 +580,7 @@ theorem halfSkewLinearSaddleOp_apply {N q : ℕ}
     (p : WithLp 2 (EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin q))) :
     halfSkewLinearSaddleOp D p = (1 / 2 : ℝ) • skewLinearSaddleOp D p := rfl
 
-/-- Additive splitting $B = B_1 + B_2$ (`\label{B1B2}`, `momentum.tex:1329`). -/
+/-- Additive splitting $B = B_1 + B_2$ (Eq. (66), `momentum.tex:1329`). -/
 theorem skewLinearSaddleOp_eq_half_add_half {N q : ℕ}
     (D : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin q))
     (p : WithLp 2 (EuclideanSpace ℝ (Fin N) × EuclideanSpace ℝ (Fin q))) :
@@ -631,7 +640,7 @@ theorem zeroSet_boxLeastSquares_split_eq {N q m : ℕ}
     exact ⟨a, ha, by rw [← heq]; abel⟩
 
 /-- Standing three-operator assumptions (`ThreeOperatorAssumption`) for the unsplit
-box-constrained least-squares problem (`\label{ABCxu}`, `momentum.tex:1322`). -/
+box-constrained least-squares problem (Eq. (65), `momentum.tex:1322`). -/
 theorem threeOperatorAssumption_boxLeastSquares {N q m : ℕ}
     (D : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin q))
     (G : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin m))
@@ -649,7 +658,7 @@ theorem threeOperatorAssumption_boxLeastSquares {N q m : ℕ}
   nonempty_zer := hzer
 
 /-- Standing three-operator assumptions (`ThreeOperatorAssumption`) for the four-operator split
-$(A + B_1) + B_2 + C$ (`\label{B1B2}`, `momentum.tex:1330`). -/
+$(A + B_1) + B_2 + C$ (Eq. (66), `momentum.tex:1330`). -/
 theorem threeOperatorAssumption_boxLeastSquares_split {N q m : ℕ}
     (D : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin q))
     (G : EuclideanSpace ℝ (Fin N) →L[ℝ] EuclideanSpace ℝ (Fin m))
@@ -673,8 +682,9 @@ section PortfolioOptimizationModel
 
 /-- The probability simplex
 $C_2 = \{x \in \mathbb{R}^n \mid \sum_{i=1}^n x_i = 1,\ 0 \le x_i \le 1\}$
-for the portfolio optimization problem (`\label{portfolio-problem}`, `momentum.tex:1412`). -/
-@[expose] noncomputable def portfolioSimplex (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
+for the portfolio optimization problem (Eq. (67), `momentum.tex:1412`). -/
+@[nolint defsWithUnderscore, expose]
+noncomputable def portfolioSimplex (n : ℕ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | (∑ i, x i = 1) ∧ ∀ i, 0 ≤ x i ∧ x i ≤ 1}
 
 /-- Definitional unfolding of `portfolioSimplex`. -/
@@ -732,7 +742,8 @@ theorem convex_portfolioSimplex (n : ℕ) : Convex ℝ (portfolioSimplex n) := b
 
 /-- Product normal-cone operator $A(x, u) = N_{C_2}(x) \times N_{\mathbb{R}_+^4}(u)$ for the
 portfolio optimization problem (`momentum.tex:1424`). -/
-@[expose] noncomputable def portfolioNormalOp (n : ℕ)
+@[nolint defsWithUnderscore, expose]
+noncomputable def portfolioNormalOp (n : ℕ)
     (p : WithLp 2 (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin 4))) :
     Set (WithLp 2 (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin 4))) :=
   opProd (VariationalAnalysis.convexNormalCone (portfolioSimplex n))
@@ -755,7 +766,8 @@ theorem isMaximalMonotone_portfolioNormalOp {n : ℕ} (hn : 0 < n) :
 
 /-- Affine saddle operator $B(x, u) = (D^* u, -D x - b)$ for the portfolio problem
 (`momentum.tex:1425`). -/
-@[expose] noncomputable def portfolioSaddleOp {n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def portfolioSaddleOp {n : ℕ}
     (D : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin 4))
     (b : EuclideanSpace ℝ (Fin 4))
     (p : WithLp 2 (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin 4))) :
@@ -808,7 +820,8 @@ theorem isMetricLipschitz_portfolioSaddleOp {n : ℕ}
   exact isMetricLipschitz_skewLinearSaddleOp D p₁ p₂
 
 /-- Quadratic risk gradient operator $C(x, u) = (H x, 0)$ (`momentum.tex:1426`). -/
-@[expose] noncomputable def portfolioQuadGradOp {n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def portfolioQuadGradOp {n : ℕ}
     (Hmat : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin n))
     (p : WithLp 2 (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin 4))) :
     WithLp 2 (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin 4)) :=
@@ -916,7 +929,8 @@ theorem isMetricCocoercive_portfolioQuadGradOp_of_ne_zero {n : ℕ}
 
 /-- Second half-split operator $B_2(x, u) = (\frac{1}{2} D^* u, -\frac{1}{2} D x - b)$ for the
 portfolio problem (`momentum.tex:1429`). -/
-@[expose] noncomputable def portfolioSaddleHalfShiftOp {n : ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def portfolioSaddleHalfShiftOp {n : ℕ}
     (D : EuclideanSpace ℝ (Fin n) →L[ℝ] EuclideanSpace ℝ (Fin 4))
     (b : EuclideanSpace ℝ (Fin 4))
     (p : WithLp 2 (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin 4))) :

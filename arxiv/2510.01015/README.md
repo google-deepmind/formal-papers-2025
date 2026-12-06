@@ -23,8 +23,8 @@ strictly inside `namespace Papers.arxiv_2510_01015`.
   https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of
   CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2510_01015.lean` and
-  `Papers/arxiv_2510_01015/*.lean`), companion `README.md`, and `formalization.yaml` are an
+- **Modifications / Adaptation Notice**: These Lean 4 modules
+  (`Papers/arxiv_2510_01015/*.lean`), companion `README.md`, and `formalization.yaml` are an
   AI-generated mathematical formalization adapted from the source preprint, including explicit
   statement refinements documented under `## Formalization Notes` below. No endorsement by or
   affiliation with the original authors or copyright holders is implied.
@@ -101,11 +101,15 @@ strictly inside `namespace Papers.arxiv_2510_01015`.
 
 Two statement refinements identified while formalizing
 `ICML_camera_ready_for_arxiv.tex` (`arXiv:2510.01015v3`) are
-recorded below with compiling counterexamples in `Papers/arxiv_2510_01015/Errata.lean` and repaired
-statements together with all downstream proofs. Standard tacit hypotheses (such as `2 ≤ n` when
-dividing by `n² - 1` in the zero-sum Gaussian covariance matrix, `0 < σ` in Theorem 3.1 so noisy
-split masses are positive, `0 ≤ σ` for standard deviations, and equal clean total mass in
-Section 3.1) are made explicit quietly in the Lean signatures.
+documented below with compiling counterexamples in
+`Papers/arxiv_2510_01015/Errata.lean` and repaired statements together with all downstream
+proofs. Standard tacit domain hypotheses used in the source proofs—namely `2 ≤ n` (required to
+divide by `n² - 1` in Assumption 3.2, `ICML_camera_ready_for_arxiv.tex:306`; sharpness verified
+in `Papers.arxiv_2510_01015.not_ae_sum_eq_zero_torusGrid_one`), `0 < σ` in Theorem 3.1 (so noisy
+split masses are strictly positive; sharpness verified in
+`Papers.arxiv_2510_01015.rescaling_small_signal_sharpness`), `0 ≤ σ` for standard deviations,
+and equal clean total mass `∑ μ = ∑ ν` in Theorem 3.1 (explicitly used at
+`ICML_camera_ready_for_arxiv.tex:815-819`)—are stated explicitly in the Lean signatures.
 
 ### 1. Domain-Diameter Scaling in the Dyadic Partition Condition (Proposition 2.1)
 
@@ -236,4 +240,3 @@ All declarations in the modules below live strictly inside `namespace Papers.arx
 | Appendix B Greedy dyadic subcoupling bound & Proposition B.1 | `Papers/arxiv_2510_01015/UnbalancedKRProp.lean` | `krUnbalancedDist_rpow_le_multiscale`, `prop_kr_rpow`, `prop_kr_one`, `prop_kr_eta_zero` |
 | Appendix B Theorem B.2, lower bound & witness | `Papers/arxiv_2510_01015/UnbalancedKR.lean` | `measurable_signedKrUnbalancedDist_noise`, `integrable_signedKrUnbalancedDist_noise`, `thm_kr_between_measure_and_noisy_counterpart_p1`, `thm_kr_between_measure_and_noisy_counterpart_p2_sq`, `thm_kr_between_measure_and_noisy_counterpart_p2`, `krUnbalancedDist_ge_min_inv_n_mul_posPart_rpow`, `unbalancedKR_torusGrid_four_witness` |
 | Statement-refinement counterexamples | `Papers/arxiv_2510_01015/Errata.lean` | `erratum_prop_multiscale_unscaled_diam`, `erratum_prop_kr_missing_rpow`, `erratum_thm_kr_p2_missing_rpow` |
-| Paper umbrella export | `Papers/arxiv_2510_01015.lean` | Re-exports all fourteen modules above |

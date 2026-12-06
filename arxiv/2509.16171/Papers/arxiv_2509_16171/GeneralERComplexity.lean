@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Sorci, "Analyzing and improving a
-   classical Betti number estimation algorithm", arXiv:2509.16171,
+   classical Betti number estimation algorithm", arXiv:2509.16171v1,
    https://arxiv.org/abs/2509.16171. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # General Erdős–Rényi Sample Complexity of `CBNE-Var` (Theorem 15)
 
-Continuation of Section 5.2 of `arXiv:2509.16171` (`main.tex:670-688`):
+Continuation of Section 5.2 of `arXiv:2509.16171v1` (`main.tex:670-688`):
 
 - `two_rpow_four_thirds_gt_five_halves`, `cbneVar_clique_not_O_two_point_five_pow`:
   Refutation showing `5 / 2 < 2^{4/3}` so Algorithm 2's Stage-1 simplex count for clique
@@ -43,7 +43,7 @@ open MeasureTheory ProbabilityTheory Finset Filter Asymptotics
 /-- Exact numerical inequality showing `(5 / 2) < 2^{4 / 3}` (`(5 / 2)^3 = 125 / 8 < 16 =
 (2^{4/3})^3`), which invalidates the literal `O((1/(η ε^2)) 2.5^ℓ)` sample-complexity claim in
 Theorem 15 (`main.tex:671`) for Algorithm 2 (`C = 2`, whose Stage-1 sample count scales as
-`2^{4ℓ/3}`). See `Papers/arxiv_2509_16171/README.md` (`## Formalization Notes`). -/
+`2^{4ℓ/3}`). See `README.md` (`## Formalization Notes`). -/
 theorem two_rpow_four_thirds_gt_five_halves :
     (5 / 2 : ℝ) < (2 : ℝ) ^ ((4 : ℝ) / 3) := by
   have h1 : ((5 / 2 : ℝ) ^ (3 : ℕ)) < ((2 : ℝ) ^ ((4 : ℝ) / 3)) ^ (3 : ℕ) := by
@@ -58,7 +58,7 @@ theorem two_rpow_four_thirds_gt_five_halves :
 /-- Refutation of the literal `O((1/(η ε^2)) 2.5^ℓ)` sample-complexity claim in Theorem 15
 (`main.tex:671`): even Algorithm 2's Stage-1 simplex sample count `N_s` for clique complexes
 (`C = 2`, Theorem 9) grows as `2^{4ℓ/3}` and is therefore NOT `O_ℓ((1/(η ε^2)) (5/2)^ℓ)` for any
-`ε, η > 0`. See `Papers/arxiv_2509_16171/README.md` (`## Formalization Notes`). -/
+`ε, η > 0`. See `README.md` (`## Formalization Notes`). -/
 theorem cbneVar_clique_not_O_two_point_five_pow {ε η : ℝ} (hε : 0 < ε) (hη : 0 < η) :
     ¬ (fun ℓ : ℕ ↦ (cbneVarSimplexSamples 2 ε η ℓ : ℝ)) =O[atTop]
         (fun ℓ : ℕ ↦ (η * ε ^ 2)⁻¹ * (5 / 2 : ℝ) ^ ℓ) := by

@@ -50,8 +50,7 @@ family for $c < 0$.
 
 ## Source correspondence
 
-* `main_arxiv.tex`, Section 4 (`\label{particularcases}`, lines
-  444–494): Subsection 4.1 (`\label{lPfafKdV}`, lines 451–490).
+* `main_arxiv.tex`, Section 4 (lines 444–494): Subsection 4.1 (Eq. (17)–(18), lines 451–490).
 
 ## Formalization Notes
 
@@ -739,5 +738,8 @@ theorem kdvSecSqPDE_isGKdVSolOn {c : ℝ} (hc : c < 0) (C1 : ℝ) :
       {q : ℝ × ℝ | Real.cos ((Real.sqrt (-c) / 2) * (-q.1 + c * q.2 + C1)) ≠ 0} := by
     ext q; simp only [J, Set.mem_ofPred_eq]; ring_nf
   rwa [hdom] at h
+
+attribute [nolint defsWithUnderscore] realArctanh kdvA kdvH1 kdvH2 kdvH3Arctan kdvH3Arctanh
+  kdvSechSqODE kdvSechSqPDE kdvH3ArctanNeg kdvSecSqODE kdvSecSqPDE
 
 end Papers.arxiv_2507_07112

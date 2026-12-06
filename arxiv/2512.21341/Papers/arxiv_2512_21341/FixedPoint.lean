@@ -22,7 +22,7 @@ import Mathlib.Tactic
 
 This module formalizes the main fixed-point theorem of Abdelhamid Moussaoui, *Novel Perturbed
 b-Metric and Perturbed Extended b-Metric Spaces with Banach-Type Fixed Point Theorem*
-(`arXiv:2512.21341`), its specialization to extended $b$-metric spaces, a joint non-vacuity
+(`arXiv:2512.21341v2`), its specialization to extended $b$-metric spaces, a joint non-vacuity
 witness on a non-constant-control perturbed extended $b$-metric space, and a concrete
 counterexample demonstrating the necessity of the perturbed continuity hypothesis:
 
@@ -43,10 +43,10 @@ counterexample demonstrating the necessity of the perturbed continuity hypothesi
 
 ## Main declarations
 
-- `Papers.«arxiv-2512.21341».perturbed_extended_bMetric_banach_fixedPoint`
-- `Papers.«arxiv-2512.21341».extended_bMetric_banach_fixedPoint`
-- `Papers.«arxiv-2512.21341».nonempty_perturbed_extended_bMetric_contraction_example`
-- `Papers.«arxiv-2512.21341».exists_counterexample_without_perturbedContinuous`
+- `Papers.arxiv_2512_21341.perturbed_extended_bMetric_banach_fixedPoint`
+- `Papers.arxiv_2512_21341.extended_bMetric_banach_fixedPoint`
+- `Papers.arxiv_2512_21341.nonempty_perturbed_extended_bMetric_contraction_example`
+- `Papers.arxiv_2512_21341.exists_counterexample_without_perturbedContinuous`
 
 ## Source correspondence
 
@@ -58,7 +58,7 @@ counterexample demonstrating the necessity of the perturbed continuity hypothesi
       `extended_bMetric_banach_fixedPoint`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 

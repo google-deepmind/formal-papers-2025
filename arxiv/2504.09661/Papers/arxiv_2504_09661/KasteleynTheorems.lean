@@ -39,7 +39,7 @@ formalized in `Papers/arxiv-2504.09661/KasteleynLattice.lean`.
   `kasteleyn_theorem_A_prime`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -67,15 +67,15 @@ def matchingWeight {n : ℕ} {R : Type*} [CommRing R]
 theorem matchingWeight_def {n : ℕ} {R : Type*} [CommRing R]
     (A : Matrix (Fin (2 * n)) (Fin (2 * n)) R) (M : PerfectMatching (Fin (2 * n))) :
     matchingWeight A M =
-      ∏ u ∈ Finset.univ.filter (fun u : Fin (2 * n) ↦ u < M.val u), A u (M.val u) := rfl
+      ∏ u ∈ Finset.univ.filter (fun u : Fin (2 * n) ↦ u < M.val u), A u (M.val u) := by rfl
 /-- The Hafnian of a `2n × 2n` matrix `A`, summing `matchingWeight A M` over perfect matchings. -/
 def hafnian {n : ℕ} {R : Type*} [CommRing R] (A : Matrix (Fin (2 * n)) (Fin (2 * n)) R) : R :=
   ∑ M : PerfectMatching (Fin (2 * n)), matchingWeight A M
 /-- Definitional formula for `hafnian`. -/
 theorem hafnian_def {n : ℕ} {R : Type*} [CommRing R] (A : Matrix (Fin (2 * n)) (Fin (2 * n)) R) :
-    hafnian A = ∑ M : PerfectMatching (Fin (2 * n)), matchingWeight A M := rfl
+    hafnian A = ∑ M : PerfectMatching (Fin (2 * n)), matchingWeight A M := by rfl
 /-- Canonical bijection `Fin n × Fin 2 ≃ Fin (2 * n)` grouping consecutive pairs `(2j, 2j + 1)`. -/
-def pairEquiv (n : ℕ) : Fin n × Fin 2 ≃ Fin (2 * n) where
+@[expose] def pairEquiv (n : ℕ) : Fin n × Fin 2 ≃ Fin (2 * n) where
   toFun p := ⟨2 * p.1.val + p.2.val, by omega⟩
   invFun k := (⟨k.val / 2, by omega⟩, ⟨k.val % 2, by omega⟩)
   left_inv p := Prod.ext (Fin.ext (by dsimp; omega)) (Fin.ext (by dsimp; omega))
@@ -194,7 +194,7 @@ noncomputable def canonicalPermEquiv (n : ℕ) :
 /-- Forward map of `canonicalPermEquiv`. -/
 @[simp] theorem canonicalPermEquiv_apply {n : ℕ}
     (σ : {σ : Perm (Fin (2 * n)) // IsCanonicalPerm σ}) :
-    canonicalPermEquiv n σ = permToMatching σ.val := rfl
+    canonicalPermEquiv n σ = permToMatching σ.val := by rfl
 private def pairSymCore {n : ℕ} (τ : Perm (Fin n)) (b : Fin n → Bool) : Perm (Fin n × Fin 2) where
   toFun p := (τ p.1, if b (τ p.1) then swap (0 : Fin 2) 1 p.2 else p.2)
   invFun p := (τ.symm p.1, if b p.1 then swap (0 : Fin 2) 1 p.2 else p.2)
@@ -338,7 +338,7 @@ noncomputable def matchingSign {n : ℕ} (M : PerfectMatching (Fin (2 * n))) : �
   Perm.sign ((canonicalPermEquiv n).symm M).val
 /-- Definitional formula for `matchingSign`. -/
 theorem matchingSign_def {n : ℕ} (M : PerfectMatching (Fin (2 * n))) :
-    matchingSign M = Perm.sign ((canonicalPermEquiv n).symm M).val := rfl
+    matchingSign M = Perm.sign ((canonicalPermEquiv n).symm M).val := by rfl
 /-- **Invariance of signed pairing products under arbitrary matching representations**: for any
 alternating matrix `A` and any permutation `σ` representing `M = permToMatching σ`,
 `sign(σ) * ∏ j, A (σ (2j)) (σ (2j + 1)) = matchingSign M * matchingWeight A M`. -/
@@ -542,7 +542,7 @@ def matchingCrossings {n : ℕ} (M : PerfectMatching (Fin (2 * n))) : ℕ :=
 theorem matchingCrossings_def {n : ℕ} (M : PerfectMatching (Fin (2 * n))) :
     matchingCrossings M =
       ((Finset.univ ×ˢ Finset.univ).filter fun p : Fin (2 * n) × Fin (2 * n) ↦
-        p.1 < p.2 ∧ p.2 < M.val p.1 ∧ M.val p.1 < M.val p.2).card := rfl
+        p.1 < p.2 ∧ p.2 < M.val p.1 ∧ M.val p.1 < M.val p.2).card := by rfl
 /-- **Crossing-parity characterization of the matching sign**:
 `matchingSign M = (-1) ^ matchingCrossings M`. -/
 theorem matchingSign_eq_neg_one_pow_crossings {n : ℕ} (M : PerfectMatching (Fin (2 * n))) :
@@ -630,7 +630,7 @@ theorem pfaffian_two_example :
 /-! ### 2. Transition Graphs, Transition Cycles, Theorem A, and Theorem A' -/
 
 /-- A transition cycle of length `2k` (`k ≥ 2`) between perfect matchings `M₁` and `M₂`. -/
-def IsTransitionCycle {n k : ℕ} (M₁ M₂ : PerfectMatching (Fin (2 * n)))
+@[expose] def IsTransitionCycle {n k : ℕ} (M₁ M₂ : PerfectMatching (Fin (2 * n)))
     (v : Fin (2 * k) → Fin (2 * n)) : Prop :=
   2 ≤ k ∧ Function.Injective v ∧
     (∀ j : Fin k, M₁.val (v ⟨2 * j.val, by omega⟩) = v ⟨2 * j.val + 1, by omega⟩) ∧
@@ -648,7 +648,7 @@ def cycleOrientationParity {α : Type*} {L : ℕ} (S : α → α → ℤ) (v : F
   ∏ i : Fin L, S (v i) (v (finNext i))
 /-- Definitional formula for `cycleOrientationParity`. -/
 theorem cycleOrientationParity_def {α : Type*} {L : ℕ} (S : α → α → ℤ) (v : Fin L → α) :
-    cycleOrientationParity S v = ∏ i : Fin L, S (v i) (v (finNext i)) := rfl
+    cycleOrientationParity S v = ∏ i : Fin L, S (v i) (v (finNext i)) := by rfl
 /-- When `S` takes values in `{-1, 1}` along `v`, `cycleOrientationParity` counts backward edges. -/
 theorem cycleOrientationParity_eq_neg_one_pow {α : Type*} {L : ℕ} (S : α → α → ℤ)
     (v : Fin L → α) (hunit : ∀ i : Fin L, S (v i) (v (finNext i)) = 1 ∨
@@ -665,7 +665,7 @@ noncomputable def termSign {n : ℕ} (S : Matrix (Fin (2 * n)) (Fin (2 * n)) ℤ
 /-- Definitional formula for `termSign`. -/
 theorem termSign_def {n : ℕ} (S : Matrix (Fin (2 * n)) (Fin (2 * n)) ℤ)
     (M : PerfectMatching (Fin (2 * n))) :
-    termSign S M = (matchingSign M : ℤ) * matchingWeight S M := rfl
+    termSign S M = (matchingSign M : ℤ) * matchingWeight S M := by rfl
 /-- Factorization of `matchingWeight` on an entrywise sign-weighted matrix `S ⊙ W`. -/
 theorem matchingWeight_sign_mul {n : ℕ} {R : Type*} [CommRing R]
     (S : Matrix (Fin (2 * n)) (Fin (2 * n)) ℤ) (W : Matrix (Fin (2 * n)) (Fin (2 * n)) R)

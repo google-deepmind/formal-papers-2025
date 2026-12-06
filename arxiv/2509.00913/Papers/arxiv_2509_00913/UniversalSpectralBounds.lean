@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Disha Shetty, Supriyo Dutta, Palak Chawla,
-   Akshaya Jayashankar, Jordi Riu, Jan Nogue, K. Sugisaki, V. S. Prasannaa, "Do quantum linear
+   Akshaya Jayashankar, Jordi Riu, Jan Nogué, K. Sugisaki, V. S. Prasannaa, "Do quantum linear
    solvers offer advantage for networks-based system of linear equations?", arXiv:2509.00913
    (v1), https://arxiv.org/abs/2509.00913. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
@@ -21,33 +21,33 @@ import Mathlib.Algebra.Order.Chebyshev
 # Universal Lipschitz Rayleigh Bounds, Walk-Diameter Bounds, and Table III Advantage Helpers
 
 This module establishes universal Rayleigh bounds for algebraic connectivity `a(G)` together with
-asymptotic condition-number/sparsity criteria used across the Table III (`\label{tab:yaya2}`)
-classifications from Shetty et al., *"Do quantum linear solvers offer advantage for networks-based
-system of linear equations?"* (`arXiv:2509.00913v1`), under standard Lean axioms.
+asymptotic condition-number/sparsity criteria used across the Table III classifications from Shetty
+et al., *"Do quantum linear solvers offer advantage for networks-based system of linear equations?"*
+(`arXiv:2509.00913v1`), under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2509.00913».algebraicConnectivity_le_of_lipschitz`:
+* `Papers.arxiv_2509_00913.algebraicConnectivity_le_of_lipschitz`:
   universal 1-Lipschitz Rayleigh upper bound on algebraic connectivity across vertex cuts.
-* `Papers.«arxiv-2509.00913».algebraicConnectivity_ge_of_bounded_walk`:
+* `Papers.arxiv_2509_00913.algebraicConnectivity_ge_of_bounded_walk`:
   universal walk-diameter Rayleigh lower bound `2 / (|V| * D) ≤ G.algebraicConnectivity`.
-* `Papers.«arxiv-2509.00913».finiteConditionNumber_ge_quad_of_lipschitz`:
+* `Papers.arxiv_2509_00913.finiteConditionNumber_ge_quad_of_lipschitz`:
   $\Omega(N^2)$ condition-number lower bound from bounded degree and a linear-width 1-Lipschitz
   potential.
-* `Papers.«arxiv-2509.00913».no_advantage_of_bounded_sparsity_and_quad_kappa`,
-  `Papers.«arxiv-2509.00913».nil_exp_exp_of_subquad_bounded_kappa`:
+* `Papers.arxiv_2509_00913.no_advantage_of_bounded_sparsity_and_quad_kappa`,
+  `Papers.arxiv_2509_00913.nil_exp_exp_of_subquad_bounded_kappa`:
   Table III `Nil, Nil, Nil` and `Nil, Exp, Exp` asymptotic criteria.
 
 ## Source correspondence
 
-* Section II.C (`main.tex:299`) and Table III (`\label{tab:yaya2}`).
+* Section II.C (`main.tex:299`) and Table III.
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open Filter SimpleGraph

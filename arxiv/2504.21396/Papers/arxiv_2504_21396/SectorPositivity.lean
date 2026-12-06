@@ -14,6 +14,7 @@ module
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Papers.arxiv_2504_21396.Basic
 
 import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Unital
@@ -46,7 +47,7 @@ Scalar and continuous-functional-calculus positivity estimates in the closed sec
 ## Source correspondence
 
 - `arXiv_preprint-2.tex` (`arXiv:2504.21396v1`):
-  - Section 3 (`\label{prop:square-root-exist}`, citing Kato V.3.35 at line 319).
+  - Section 3, Proposition 3.3 (citing Kato V.3.35 at line 319).
 
 ## Formalization Notes
 
@@ -131,6 +132,7 @@ section ScalarCayleyKernel
 
 /-- The scalar Cayley kernel `(s + 1)⁻¹ (1 + ζ) (1 - ((1 - s)/(1 + s)) ζ)⁻¹` on
 `(0, ∞) × S¹`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cayleyKernel (s : ℝ) (ζ : ℂ) : ℂ :=
   ((s + 1 : ℝ) : ℂ)⁻¹ * (1 + ζ) * (1 - ((((1 - s) / (1 + s) : ℝ) : ℂ) * ζ))⁻¹
 

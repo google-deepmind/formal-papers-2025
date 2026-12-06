@@ -26,27 +26,27 @@ inclusions* (`arXiv:2511.14050v1`):
 
 1. **Algorithm 3.3**: `IsORFBSSeq` and existence/uniqueness of iterates
    `exists_isORFBSSeq` via the warped resolvent $(M_k + A)^{-1}$.
-2. **Lyapunov function and descent (`\eqref{Sk}`, Lemma 3.3 / `\label{lemma4}`)**: `orfbsS`,
+2. **Lyapunov function and descent (Eq. (45), Lemma 3.3)**: `orfbsS`,
    `orfbsNu`, `orfbsS_succ_add_inner_le`, and `orfbsS_succ_le`.
-3. **Weak convergence (Theorem 3.5 / `\label{theorem4}`, repaired)**: `orfbs_tendsto_toWeakSpace`
+3. **Weak convergence (Theorem 3.5, repaired)**: `orfbs_tendsto_toWeakSpace`
    under the consistent step-size condition $1 - (1 + \varepsilon_6)\gamma^2\mu^2 > 0$ and
    $\nu_k \ge \varepsilon > 0$, proved via Minty's trick on $B$ and weighted Opial uniqueness on
    $a_k = x_k + \gamma S^{-1} B x_{k-1}$.
 4. **Specializations (Remark 3.3)**: classical ORFBS (`orfbs_classical_tendsto_toWeakSpace`) and
-   the four-operator splitting scheme `\eqref{new-ORFBS}`
-   (`orfbs_fourOperator_tendsto_toWeakSpace`).
-5. **Linear convergence (Theorem 3.6 / `\label{linear3}`, repaired)**:
+   the four-operator splitting scheme Eq. (57)
+   (`fourOpORFBS_tendsto_toWeakSpace`).
+5. **Linear convergence (Theorem 3.6, repaired)**:
    `orfbs_rlinear_of_stronglyMonotone_A` under strong monotonicity of $A$.
 
 ## Source correspondence
 
 - `momentum.tex:911-931` (Algorithm 3.3): `IsORFBSSeq`, `exists_isORFBSSeq`.
-- `momentum.tex:933-938` (`\eqref{Sk}`): `orfbsS`.
-- `momentum.tex:941-1057` (Lemma 3.3, `\eqref{lem4}`):
+- `momentum.tex:933-938` (Eq. (45)): `orfbsS`.
+- `momentum.tex:941-1057` (Lemma 3.3, Eq. (46)):
   `orfbsS_succ_add_inner_le`, `orfbsS_succ_le`.
 - `momentum.tex:1059-1148` (Theorem 3.5): `orfbs_tendsto_toWeakSpace`.
 - `momentum.tex:1150-1180` (Remark 3.3): `orfbs_classical_tendsto_toWeakSpace`,
-  `orfbs_fourOperator_tendsto_toWeakSpace`.
+  `fourOpORFBS_tendsto_toWeakSpace`.
 - `momentum.tex:1186-1293` (Theorem 3.6):
   `orfbs_rlinear_of_stronglyMonotone_A`.
 
@@ -77,7 +77,8 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteS
 /-- **Algorithm 3.3**: sequence characterization of the nonlinear outer
 reflected forward-backward splitting (ORFBS) algorithm with momentum and constant step size
 $\gamma > 0$, using `seqPrev xPrev₀ x k` for $x_{k-1}$ ($x_{-1} = x_{\mathrm{prev},0}$). -/
-@[expose] def IsORFBSSeq {S : H →L[ℝ] H} {lMin lMax : ℝ}
+@[nolint defsWithUnderscore, expose]
+def IsORFBSSeq {S : H →L[ℝ] H} {lMin lMax : ℝ}
     (hS : IsMetricOperator S lMin lMax) (A : H → Set H) (B C : H → H)
     (M : ℕ → H → H) (γ : ℝ) (xPrev₀ : H) (x y u : ℕ → H) : Prop :=
   ∀ k : ℕ,
@@ -176,8 +177,9 @@ section LyapunovAndLemma33
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- **Lyapunov function $S_k(x)$ (`\eqref{Sk}`)**: energy functional for Algorithm 3.3. -/
-@[expose] noncomputable def orfbsS {S : H →L[ℝ] H} {lMin lMax : ℝ}
+/-- **Lyapunov function $S_k(x)$ (Eq. (45))**: energy functional for Algorithm 3.3. -/
+@[nolint defsWithUnderscore, expose]
+noncomputable def orfbsS {S : H →L[ℝ] H} {lMin lMax : ℝ}
     (hS : IsMetricOperator S lMin lMax) (B : H → H)
     (μ γ ε₅ ε₆ α : ℝ) (L : ℕ → ℝ) (xPrev₀ : H)
     (x y u : ℕ → H) (k : ℕ) (xStar : H) : ℝ :=
@@ -216,9 +218,10 @@ theorem orfbsS_apply {S : H →L[ℝ] H} {lMin lMax : ℝ}
         ((α + γ * μ * (ε₅ * μ + 1)) / (1 - (1 + ε₆) * γ ^ 2 * μ ^ 2)) *
           metricNorm S (x k - seqPrev xPrev₀ x k) ^ 2 := rfl
 
-/-- Step-size descent coefficient $\nu_k$ appearing in Lemma 3.3 (`\eqref{lem4}`), Theorem 3.5,
+/-- Step-size descent coefficient $\nu_k$ appearing in Lemma 3.3 (Eq. (46)), Theorem 3.5,
 and Theorem 3.6. -/
-@[expose] noncomputable def orfbsNu (μ β γ ε₅ ε₆ α : ℝ) (L : ℕ → ℝ) (k : ℕ) : ℝ :=
+@[nolint defsWithUnderscore, expose]
+noncomputable def orfbsNu (μ β γ ε₅ ε₆ α : ℝ) (L : ℕ → ℝ) (k : ℕ) : ℝ :=
   1 - L (k - 1) - L k - γ * L k ^ 2 * μ - γ * β / 2 - γ / ε₅ -
     ((α + γ * μ * (ε₅ * μ + 1)) * (1 + ε₆⁻¹)) / (1 - (1 + ε₆) * γ ^ 2 * μ ^ 2)
 
@@ -656,7 +659,7 @@ theorem orfbs_step_strong_core {S : H →L[ℝ] H} {lMin lMax : ℝ}
           L (k - 1) * metricNorm S (y (k - 1) - x (k - 1)) ^ 2 +
           A' * metricNorm S (x k - x (k - 1)) ^ 2 := by rw [hA'_alg]
 
-/-- **Lemma 3.3 (`\label{lemma4}`, strengthened descent)**: retains both the monotone inner
+/-- **Lemma 3.3 (`momentum.tex:941-1057`, strengthened descent)**: retains both the monotone inner
 product $2\gamma\langle B x_k - B x^*, x_k - x^* \rangle \ge 0$ and $\alpha \|x_k - x_{k-1}\|_S^2$
 needed for Minty's trick and step-difference summability in Theorem 3.5. -/
 theorem orfbsS_succ_add_inner_le {S : H →L[ℝ] H} {lMin lMax : ℝ}
@@ -680,7 +683,7 @@ theorem orfbsS_succ_add_inner_le {S : H →L[ℝ] H} {lMin lMax : ℝ}
   have h := orfbs_step_strong_core hThree hM hA0 hε₅ hε₆ hα hdenom hseq hxStar hk
   linarith
 
-/-- **Lemma 3.3 (`\label{lemma4}`, `\eqref{lem4}`)**: Lyapunov descent inequality
+/-- **Lemma 3.3 (Eq. (46), `momentum.tex:941-948`)**: Lyapunov descent inequality
 $S_{k+1}(x^*) \le S_k(x^*) - \nu_k \|y_k - x_k\|_S^2$ for all $k \ge 1$. -/
 theorem orfbsS_succ_le {S : H →L[ℝ] H} {lMin lMax : ℝ}
     {hS : IsMetricOperator S lMin lMax} {A : H → Set H} {B C : H → H} {μ β : ℝ}

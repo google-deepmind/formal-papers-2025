@@ -32,13 +32,13 @@ of `arXiv:2508.03942` under standard Lean axioms (`propext`, `Classical.choice`,
 
 1. **Implicit slow manifold & reduced switching differential**: under `g(x, y_c(x), 0) = 0` near
    `x₀` with differentiable `y_c`, proves `D y_c(x₀) = -[g_y^0]^{-1} g_x^0` and
-   `D (x ↦ h(x, y_c(x), 0))(x₀) = h_{rd,x}^0` (Eq. `\eqref{eq:hred}`, `main.tex:270, 405`).
+   `D (x ↦ h(x, y_c(x), 0))(x₀) = h_{rd,x}^0` (Eq. (23), `main.tex:270, 405`).
 2. **Uniform `C^2` Taylor and Lipschitz bounds (`Eqs. (15)–(19)`)**: extracts a closed ball
    `closedBall (x₀, y_c(x₀), 0) r₀ ⊆ U` on which `g` and `h` satisfy quadratic Taylor remainder
    bounds `‖φ(p₀ + q) - φ(p₀) - Dφ(p₀) q‖ ≤ M ‖q‖^2`, and `f_±` satisfy uniform Lipschitz bounds
    `‖f_±(p₀ + q) - f_±(p₀)‖ ≤ L_f ‖q‖`.
 3. **Full-system non-sliding Filippov trajectory (`NonSlidingFullTraj`)**: models trajectories
-   `(x(s), y(s))` of the full slow-fast system `\eqref{eq:s1}` on `[0, T]` with measurable branch
+   `(x(s), y(s))` of the full slow-fast system Eq. (4) on `[0, T]` with measurable branch
    selector `branch : ℝ → Bool` matching `h > 0` / `h < 0` and avoiding repelling sliding.
 
 ## Main declarations
@@ -50,14 +50,12 @@ of `arXiv:2508.03942` under standard Lean axioms (`propext`, `Classical.choice`,
 * `Papers.arxiv_2508_03942.SlowFastFilippovSystem.exists_taylor_lipschitz_bounds`: uniform ball
   membership, quadratic Taylor bounds for `g` and `h`, and Lipschitz bounds for `f_±`.
 * `Papers.arxiv_2508_03942.NonSlidingFullTraj`: non-sliding trajectory of the full system
-  `\eqref{eq:s1}` in slow time `s ∈ [0, T]`.
+  Eq. (4) in slow time `s ∈ [0, T]`.
 
 ## Source correspondence
 
 - Compiled source `main.tex` (`arXiv:2508.03942`), Section 2
-  (`\label{sec:spfs}`, lines 196–291, Eq. `\eqref{eq:s1}`, `\eqref{ass:fast:equilibrium}`,
-  `\eqref{reduced:sliding:cond}`) and Section 3 (`\label{sec:reslom}`, lines 351–452, Eqs.
-  `\eqref{eq:slexp}`–`\eqref{eq:fstlo:eps}`).
+  (`main.tex:196–291`, Eqs. (4), (5), and (8)) and Section 3 (`main.tex:351–452`, Eqs. (21)–(26)).
 -/
 
 public section
@@ -66,9 +64,9 @@ open Filter Set Topology Metric
 
 namespace Papers.arxiv_2508_03942
 
-/-! ### 1. Full-system non-sliding Filippov trajectory (`Eq. \eqref{eq:s1}`) -/
+/-! ### 1. Full-system non-sliding Filippov trajectory (Eq. (4)) -/
 
-/-- A non-sliding Filippov trajectory `(x(s), y(s))` of the full slow-fast ODE `\eqref{eq:s1}`
+/-- A non-sliding Filippov trajectory `(x(s), y(s))` of the full slow-fast ODE Eq. (4)
 in slow time `s ∈ [0, T]` for `ε > 0`, with measurable branch selector `branch : ℝ → Bool`
 (`true` when `h > 0`, `false` when `h < 0`), integral slow equation
 `x(t) = x(0) + ∫ s in 0..t, f_{branch(s)}(x(s), y(s), ε)`, and fast ODE
@@ -310,7 +308,7 @@ private lemma exists_lipschitz_bound_of_contDiffOn {X Y : Type*}
 
 /-- Existence of a radius `r₀ > 0` with `closedBall (x₀, y_c(x₀), 0) r₀ ⊆ U`, uniform `C^2`
 quadratic Taylor remainder bounds for `g` and `h`, and uniform Lipschitz bounds for `f_+` and
-`f_-` (`Eqs. \eqref{eq:slexp}`, `\eqref{eq:fstexp}`, `main.tex:389–403`). -/
+`f_-` (Eqs. (19), (21), `main.tex:389–403`). -/
 theorem exists_taylor_lipschitz_bounds (S : SlowFastFilippovSystem E F) :
     ∃ r₀ M L_f : ℝ, 0 < r₀ ∧ 0 ≤ M ∧ 0 ≤ L_f ∧
       closedBall (S.x₀, S.yc S.x₀, (0 : ℝ)) r₀ ⊆ S.U ∧

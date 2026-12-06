@@ -14,13 +14,13 @@ module
 public import CslibFrontier.Algorithms.Lean.Scheduling.IdenticalMachines
 public import Mathlib.Data.Finset.Basic
 public import Papers.arxiv_2510_14147.CoverTree
-public import Papers.arxiv_2510_14147.Defs
 public import Papers.arxiv_2510_14147.Landmarking
 public import Papers.arxiv_2510_14147.Systolic
 public import Papers.arxiv_2510_14147.VertexSplit
 
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.NormNum
+import Papers.arxiv_2510_14147.Defs
 
 /-!
 # Unconditional Non-Degenerate Joint-Hypothesis Witnesses

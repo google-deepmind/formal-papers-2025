@@ -35,7 +35,7 @@ Formalization of Section II-A from `arXiv:2505.02985v1` under standard Lean axio
 
 ## Source correspondence (`nonconvex-cdc25.tex`)
 
-- `\label{def:fisher-info}`, `\label{eq:FisherInfo}`: `logLikelihood`, `vecOuterProd`,
+- Definition 1, Eq. (1): `logLikelihood`, `vecOuterProd`,
   `isHermitian_vecOuterProd`, `dotProduct_vecOuterProd_mulVec`, `posSemidef_vecOuterProd`,
   `trace_vecOuterProd`, `fisherInfoMatrix`, `isHermitian_fisherInfoMatrix`,
   `trace_fisherInfoMatrix`, `trace_fisherInfoMatrix_nonneg`, `dotProduct_fisherInfoMatrix_mulVec`,
@@ -43,12 +43,12 @@ Formalization of Section II-A from `arXiv:2505.02985v1` under standard Lean axio
   `coordPartialDeriv`, `logLikelihoodScore`, `logLikelihoodHessian`, `logLikelihoodScore_eq_div`,
   `neg_logLikelihoodHessian_mul_eq`, `fisherInfo_eq_neg_hessian_integral`,
   `fisherInfoMatrix_withDensity_eq_neg_hessian`.
-- `\label{def:empirical-fisher}`, `\label{eq:EmpiricalFisher}`: `empiricalFisherMatrix`,
+- Definition 2, Eq. (2): `empiricalFisherMatrix`,
   `isHermitian_empiricalFisherMatrix`, `posSemidef_empiricalFisherMatrix`,
   `trace_empiricalFisherMatrix`, `integral_empiricalFisherMatrix_eq_fisherInfoMatrix`,
   `tendsto_empiricalFisherMatrix_ae_fisherInfoMatrix`,
   `tendsto_empiricalFisherMatrix_ae_fisherInfoMatrix_matrix`.
-- `\label{def:normalized-Fisher}`, `\label{eq:NormalizedF}`: `normalizedFisherMatrix`,
+- Definition 3, Eq. (3): `normalizedFisherMatrix`,
   `normalizedFisherMatrix_of_pos`, `normalizedFisherMatrix_of_nonpos`,
   `integral_trace_normalizedFisherMatrix_eq_dim`, `posSemidef_normalizedFisherMatrix`.
 
@@ -74,6 +74,7 @@ variable {Θ Ω : Type*}
 
 /-- Log-likelihood $\ell_\vartheta(\omega) = \log p_\vartheta(\omega)$ of a statistical model
 density $p : \Theta \to \Omega \to \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def logLikelihood (p : Θ → Ω → ℝ) (ϑ : Θ) (ω : Ω) : ℝ :=
   Real.log (p ϑ ω)
 
@@ -84,6 +85,7 @@ theorem logLikelihood_def (p : Θ → Ω → ℝ) (ϑ : Θ) (ω : Ω) :
 /-- Rank-one outer product $v \otimes v \in \mathrm{Matrix}\ (\mathrm{Fin}\ d)\ (\mathrm{Fin}\ d)\
 \mathbb{R}$ of a gradient vector $v : \mathrm{Fin}\ d \to \mathbb{R}$, with
 $(v \otimes v)_{i, k} = v_i v_k$. -/
+@[nolint defsWithUnderscore]
 def vecOuterProd {d : ℕ} (v : Fin d → ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   Matrix.vecMulVec v v
 
@@ -134,6 +136,7 @@ variable {Ω : Type*}
 /-- Coordinate partial derivative
 $\partial_i f(\vartheta) = \frac{d}{dt}\big|_{t = \vartheta_i} f(\vartheta[i \mapsto t])$
 along coordinate $i \in \mathrm{Fin}\ d$ on parameter space $\mathrm{Fin}\ d \to \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def coordPartialDeriv {d : ℕ} (i : Fin d) (f : (Fin d → ℝ) → ℝ) (ϑ : Fin d → ℝ) : ℝ :=
   deriv (fun t ↦ f (Function.update ϑ i t)) (ϑ i)
 
@@ -143,6 +146,7 @@ theorem coordPartialDeriv_def {d : ℕ} (i : Fin d) (f : (Fin d → ℝ) → ℝ
 
 /-- Score vector $\nabla_\vartheta \ell_\vartheta(\omega)$ of the log-likelihood
 $\ell_\vartheta(\omega) = \log p_\vartheta(\omega)$. -/
+@[nolint defsWithUnderscore]
 def logLikelihoodScore {d : ℕ} (p : (Fin d → ℝ) → Ω → ℝ) (ϑ : Fin d → ℝ) (ω : Ω)
     (i : Fin d) : ℝ :=
   coordPartialDeriv i (fun θ ↦ logLikelihood p θ ω) ϑ
@@ -154,6 +158,7 @@ theorem logLikelihoodScore_def {d : ℕ} (p : (Fin d → ℝ) → Ω → ℝ) (�
 
 /-- Hessian matrix entry $\partial_i \partial_k \ell_\vartheta(\omega)$ of the log-likelihood
 $\ell_\vartheta(\omega) = \log p_\vartheta(\omega)$. -/
+@[nolint defsWithUnderscore]
 def logLikelihoodHessian {d : ℕ} (p : (Fin d → ℝ) → Ω → ℝ) (ϑ : Fin d → ℝ) (ω : Ω)
     (i k : Fin d) : ℝ :=
   coordPartialDeriv i (fun θ ↦ logLikelihoodScore p θ ω k) ϑ
@@ -273,6 +278,7 @@ private lemma integral_finset_sum_real {ι : Type*} (s : Finset ι) {f : ι → 
 /-- Population Fisher Information Matrix
 $F(\vartheta) = \mathbb{E}_{\omega \sim \mu}[(\nabla_\vartheta \ell_\vartheta(\omega)) \otimes
 (\nabla_\vartheta \ell_\vartheta(\omega))]$. -/
+@[nolint defsWithUnderscore]
 def fisherInfoMatrix {d : ℕ} (μ : Measure Ω) (score : Ω → Fin d → ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   Matrix.of fun i k ↦ ∫ ω, score ω i * score ω k ∂μ
@@ -452,6 +458,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 /-- Empirical Fisher Information Matrix
 $F_N(\vartheta) = \frac{1}{N} \sum_{n=1}^N (\nabla_\vartheta \ell_\vartheta(X_n, Y_n)) \otimes
 (\nabla_\vartheta \ell_\vartheta(X_n, Y_n))$. -/
+@[nolint defsWithUnderscore]
 def empiricalFisherMatrix {d : ℕ} (N : ℕ) (sampleScore : Fin N → Fin d → ℝ) :
     Matrix (Fin d) (Fin d) ℝ :=
   ((N : ℝ)⁻¹) • ∑ n : Fin N, vecOuterProd (sampleScore n)
@@ -584,6 +591,7 @@ variable {Θ : Type*} [MeasurableSpace Θ]
 /-- Normalized Fisher Information Matrix $\widehat{F}(\vartheta)$ rescaling $F(\vartheta)$ so that
 $\mathbb{E}_\vartheta[\mathrm{Tr}\,\widehat{F}(\vartheta)] = d$ whenever
 $\mathbb{E}_\vartheta[\mathrm{Tr}\,F(\vartheta)] > 0$, and $0$ otherwise. -/
+@[nolint defsWithUnderscore]
 def normalizedFisherMatrix {d : ℕ} (ν : Measure Θ)
     (F : Θ → Matrix (Fin d) (Fin d) ℝ) (ϑ : Θ) : Matrix (Fin d) (Fin d) ℝ :=
   let expectedTrace := ∫ θ, (F θ).trace ∂ν

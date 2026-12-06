@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Nilsson, Anton Åkerman, Pontus Giselsson,
-   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v1),
+   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v2),
    https://arxiv.org/abs/2511.19637. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,8 +21,8 @@ import Mathlib.Tactic.Abel
 
 Formalization under standard Lean axioms of the preliminaries, problem setting, fixed-point
 characterization, unconditional convergence region definitions, and open conjecture from Sections 2,
-3, and 8 of Max Nilsson, Anton Åkerman, and Pontus Giselsson,
-"Extending Douglas-Rachford Splitting for Convex Optimization" (`arXiv:2511.19637v1`).
+3, and 7 of Max Nilsson, Anton Åkerman, and Pontus Giselsson,
+"Extending Douglas-Rachford Splitting for Convex Optimization" (`arXiv:2511.19637v2`).
 
 ## Main declarations
 
@@ -49,31 +49,31 @@ characterization, unconditional convergence region definitions, and open conject
 
 Anchored to `sections/`:
 - `2_Preliminaries.tex`:
-  - `\label{eq::max_mono_set}`: `maximalMonotoneSet`, `closedProperConvexSet`,
+  - Eq. (6): `maximalMonotoneSet`, `closedProperConvexSet`,
     `subdifferentialOpSet`, `subdifferentialOpSet_subset_maximalMonotoneSet`, `argminSet`.
-  - `\label{def::D_h}`: `subgradientBregman`, `coe_subgradientBregman`.
-  - `\label{lem::Bregman_three_point}`: `subgradientBregman_three_point`.
-  - `\label{lem::Bregman_two_point}`: `subgradientBregman_two_point`.
-  - `\label{lem::Dh_nonnegative}`: `subgradientBregman_nonneg`.
+  - Definition 2.1: `subgradientBregman`, `coe_subgradientBregman`.
+  - Lemma 2.1: `subgradientBregman_three_point`.
+  - Lemma 2.2: `subgradientBregman_two_point`.
+  - Lemma 2.3: `subgradientBregman_nonneg`.
 - `3_Problem_setting.tex`:
-  - `\label{alg::main}`: `edrX1`, `edrX2`, `edrStep`, `edrZSeq`, `edrX1Seq`, `edrX2Seq`,
+  - Algorithm 1: `edrX1`, `edrX2`, `edrStep`, `edrZSeq`, `edrX1Seq`, `edrX2Seq`,
     `edrTripleSeq`, `edrPiLpSeq`.
-  - `\label{def::fix}`: `extendedDRFix`.
-  - `\label{prp::fix_point_prp}`: `mem_zeroSet_opAdd_iff_exists_mem_extendedDRFix`.
-  - `\label{def::unconditional}` and definitions of `S(\mathcal{C})` and `S^{(i)}`:
+  - Definition 3.1: `extendedDRFix`.
+  - Proposition 3.1: `mem_zeroSet_opAdd_iff_exists_mem_extendedDRFix`.
+  - Definition 3.2 and definitions of $S(\mathcal{C})$ and $S^{(i)}$:
     `TendstoWeakTriple`, `ConvergesUnconditionally`, `uncondConvRegion`,
     `paramRegionS1`, `paramRegionS2`, `ryuMonotoneRegion`,
     `mem_paramRegionS1_union_paramRegionS2_iff`,
     `paramRegionS1_inter_paramRegionS2_eq_ryuMonotoneRegion`.
-- `8_Conclusions.tex`:
-  - `\label{conj}`: `ReversedMixedUnconditionalConvergenceConjecture`.
+- `7_Conclusions.tex`:
+  - Conjecture 7.1: `ReversedMixedUnconditionalConvergenceConjecture`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped InnerProductSpace NNReal
@@ -121,7 +121,7 @@ theorem resolvent_subdifferential_eq_proximalOp_of_inGamma0 {H : Type*}
     hf.isProperPotential hf.convex_epigraph hf.lowerSemicontinuous hα z
 
 /-- The set $\mathcal{A}$ of all maximally monotone operators on $H$. -/
-def maximalMonotoneSet (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] :
+@[expose] def maximalMonotoneSet (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] :
     Set (H → Set H) := {A | MonotoneOperator.IsMaximalMonotone A}
 /-- Definitional unfolding of `maximalMonotoneSet`. -/
 theorem maximalMonotoneSet_def (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] :
@@ -134,7 +134,7 @@ theorem mem_maximalMonotoneSet_iff {H : Type*} [NormedAddCommGroup H] [InnerProd
 
 /-- The set $\mathcal{F}$ of all closed, proper, and convex functions $f : H \to \mathbb{R} \cup
 \{+\infty\}$, i.e. $\Gamma_0(H)$. -/
-def closedProperConvexSet (H : Type*) [TopologicalSpace H] [AddCommMonoid H] [SMul ℝ H] :
+@[expose] def closedProperConvexSet (H : Type*) [TopologicalSpace H] [AddCommMonoid H] [SMul ℝ H] :
     Set (H → EReal) := {f | VariationalAnalysis.InGamma0 f}
 /-- Definitional unfolding of `closedProperConvexSet`. -/
 theorem closedProperConvexSet_def (H : Type*) [TopologicalSpace H] [AddCommMonoid H] [SMul ℝ H] :
@@ -147,7 +147,7 @@ theorem mem_closedProperConvexSet_iff {H : Type*} [TopologicalSpace H] [AddCommM
 
 /-- The set $\partial\mathcal{F}$ of subdifferential operators of closed proper convex functions
 on $H$. -/
-def subdifferentialOpSet (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] :
+@[expose] def subdifferentialOpSet (H : Type*) [NormedAddCommGroup H] [InnerProductSpace ℝ H] :
     Set (H → Set H) :=
   {A | ∃ f ∈ closedProperConvexSet H, A = TauCeti.subdifferential (innerₗ H) f}
 /-- Definitional unfolding of `subdifferentialOpSet`. -/
@@ -171,7 +171,7 @@ theorem subdifferentialOpSet_subset_maximalMonotoneSet (H : Type*) [NormedAddCom
 
 /-- The set of global minimizers $\mathrm{Argmin}_{x \in H} f(x) = \{x \mid f(x) =
 \inf_{z \in H} f(z)\}$. -/
-def argminSet {H : Type*} (f : H → EReal) : Set H := {x | f x = ⨅ z, f z}
+@[expose] def argminSet {H : Type*} (f : H → EReal) : Set H := {x | f x = ⨅ z, f z}
 /-- Definitional unfolding of `argminSet`. -/
 theorem argminSet_def {H : Type*} (f : H → EReal) : argminSet f = {x | f x = ⨅ z, f z} := rfl
 /-- Membership characterization for `argminSet`. -/
@@ -204,7 +204,7 @@ section BregmanDistance
 
 /-- The effective domain $\{x \mid f(x) \ne +\infty\}$ of an extended-real function
 $f : H \to \mathbb{R} \cup \{+\infty\}$. -/
-def funEffectiveDomain {H : Type*} (f : H → EReal) : Set H := {x | f x ≠ ⊤}
+@[expose] def funEffectiveDomain {H : Type*} (f : H → EReal) : Set H := {x | f x ≠ ⊤}
 /-- Definitional unfolding of `funEffectiveDomain`. -/
 theorem funEffectiveDomain_def {H : Type*} (f : H → EReal) :
     funEffectiveDomain f = {x | f x ≠ ⊤} := rfl
@@ -215,6 +215,7 @@ theorem mem_funEffectiveDomain_iff {H : Type*} {f : H → EReal} {x : H} :
 
 /-- The Bregman-type distance $D_f(x, y, u) := f(x) - f(y) - \langle u, x - y \rangle$ for
 $x, y, u \in H$. Intended for $x, y \in \mathrm{dom}\, f$ with $f > -\infty$. -/
+@[expose]
 noncomputable def subgradientBregman {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (f : H → EReal) (x y u : H) : ℝ :=
   (f x).toReal - (f y).toReal - ⟪u, x - y⟫_ℝ
@@ -326,7 +327,7 @@ end BregmanDistance
 section ExtendedDRAlgorithm
 
 /-- First resolvent step $x_1(z) = J_{\alpha A}(z)$ of the extended Douglas–Rachford method. -/
-noncomputable def edrX1 {H : Type*} [AddCommMonoid H] [Module ℝ H]
+@[expose] noncomputable def edrX1 {H : Type*} [AddCommMonoid H] [Module ℝ H]
     (A : H → Set H) (α : ℝ) (z : H) : H :=
   MonotoneOperator.resolvent A α z
 /-- Definitional unfolding of `edrX1`. -/
@@ -336,7 +337,7 @@ theorem edrX1_def {H : Type*} [AddCommMonoid H] [Module ℝ H]
 
 /-- Second resolvent step $x_2(z) = J_{\beta B}\!\left(\left(1 + \frac{\beta}{\alpha}\right)
 J_{\alpha A}(z) - \frac{\beta}{\alpha} z\right)$ of the extended Douglas–Rachford method. -/
-noncomputable def edrX2 {H : Type*} [AddCommGroup H] [Module ℝ H]
+@[expose] noncomputable def edrX2 {H : Type*} [AddCommGroup H] [Module ℝ H]
     (A B : H → Set H) (α β : ℝ) (z : H) : H :=
   MonotoneOperator.resolvent B β ((1 + β / α) • edrX1 A α z - (β / α) • z)
 /-- Definitional unfolding of `edrX2`. -/
@@ -347,7 +348,7 @@ theorem edrX2_def {H : Type*} [AddCommGroup H] [Module ℝ H]
 
 /-- One-step state update $z^+ = z + \theta(x_2(z) - x_1(z))$ of the extended Douglas–Rachford
 method. -/
-noncomputable def edrStep {H : Type*} [AddCommGroup H] [Module ℝ H]
+@[expose] noncomputable def edrStep {H : Type*} [AddCommGroup H] [Module ℝ H]
     (A B : H → Set H) (α β θ : ℝ) (z : H) : H :=
   z + θ • (edrX2 A B α β z - edrX1 A α z)
 /-- Definitional unfolding of `edrStep`. -/
@@ -357,7 +358,7 @@ theorem edrStep_def {H : Type*} [AddCommGroup H] [Module ℝ H]
 
 /-- State sequence $(z^k)_{k \in \mathbb{N}}$ generated by the extended Douglas–Rachford method
 from initial point $z^0$. -/
-noncomputable def edrZSeq {H : Type*} [AddCommGroup H] [Module ℝ H]
+@[expose] noncomputable def edrZSeq {H : Type*} [AddCommGroup H] [Module ℝ H]
     (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (k : ℕ) : H :=
   (edrStep A B α β θ)^[k] z₀
 /-- Definitional unfolding of `edrZSeq`. -/
@@ -374,7 +375,7 @@ theorem edrZSeq_def {H : Type*} [AddCommGroup H] [Module ℝ H]
   Function.iterate_succ_apply' (edrStep A B α β θ) k z₀
 
 /-- First shadow sequence $(x_1^k)_{k \in \mathbb{N}}$ of the extended Douglas–Rachford method. -/
-noncomputable def edrX1Seq {H : Type*} [AddCommGroup H] [Module ℝ H]
+@[expose] noncomputable def edrX1Seq {H : Type*} [AddCommGroup H] [Module ℝ H]
     (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (k : ℕ) : H :=
   edrX1 A α (edrZSeq A B z₀ α β θ k)
 /-- Definitional unfolding of `edrX1Seq`. -/
@@ -388,7 +389,7 @@ theorem edrX1Seq_apply {H : Type*} [AddCommGroup H] [Module ℝ H]
 
 /-- Second shadow sequence $(x_2^k)_{k \in \mathbb{N}}$ of the extended Douglas–Rachford method.
 -/
-noncomputable def edrX2Seq {H : Type*} [AddCommGroup H] [Module ℝ H]
+@[expose] noncomputable def edrX2Seq {H : Type*} [AddCommGroup H] [Module ℝ H]
     (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (k : ℕ) : H :=
   edrX2 A B α β (edrZSeq A B z₀ α β θ k)
 /-- Definitional unfolding of `edrX2Seq`. -/
@@ -411,7 +412,7 @@ theorem edrZSeq_succ_eq {H : Type*} [AddCommGroup H] [Module ℝ H]
 
 /-- Triple sequence $\bigl((x_1^k, x_2^k, z^k)\bigr)_{k \in \mathbb{N}}$ in $H \times H \times H$
 generated by the extended Douglas–Rachford method. -/
-noncomputable def edrTripleSeq {H : Type*} [AddCommGroup H] [Module ℝ H]
+@[expose] noncomputable def edrTripleSeq {H : Type*} [AddCommGroup H] [Module ℝ H]
     (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (k : ℕ) : H × H × H :=
   (edrX1Seq A B z₀ α β θ k, edrX2Seq A B z₀ α β θ k, edrZSeq A B z₀ α β θ k)
 /-- Definitional unfolding of `edrTripleSeq`. -/
@@ -422,7 +423,7 @@ theorem edrTripleSeq_def {H : Type*} [AddCommGroup H] [Module ℝ H]
 
 /-- Embedding of a triple `(x₁, x₂, z) : H × H × H` into the $\ell^2$ Hilbert product
 `PiLp 2 (fun _ : Fin 3 ↦ H)`. -/
-def tripleToPiLp {H : Type*} (x₁ x₂ z : H) : PiLp 2 (fun _ : Fin 3 ↦ H) :=
+@[expose] def tripleToPiLp {H : Type*} (x₁ x₂ z : H) : PiLp 2 (fun _ : Fin 3 ↦ H) :=
   WithLp.toLp 2 ![x₁, x₂, z]
 /-- Definitional unfolding of `tripleToPiLp`. -/
 theorem tripleToPiLp_def {H : Type*} (x₁ x₂ z : H) :
@@ -435,7 +436,7 @@ theorem tripleToPiLp_def {H : Type*} (x₁ x₂ z : H) :
 @[simp] theorem tripleToPiLp_two {H : Type*} (x₁ x₂ z : H) : tripleToPiLp x₁ x₂ z 2 = z := rfl
 
 /-- Realization of `edrTripleSeq` in the Hilbert product space `PiLp 2 (fun _ : Fin 3 ↦ H)`. -/
-noncomputable def edrPiLpSeq {H : Type*} [AddCommGroup H] [Module ℝ H]
+@[expose] noncomputable def edrPiLpSeq {H : Type*} [AddCommGroup H] [Module ℝ H]
     (A B : H → Set H) (z₀ : H) (α β θ : ℝ) (k : ℕ) : PiLp 2 (fun _ : Fin 3 ↦ H) :=
   tripleToPiLp (edrX1Seq A B z₀ α β θ k) (edrX2Seq A B z₀ α β θ k) (edrZSeq A B z₀ α β θ k)
 /-- Definitional unfolding of `edrPiLpSeq`. -/
@@ -449,7 +450,7 @@ theorem edrPiLpSeq_def {H : Type*} [AddCommGroup H] [Module ℝ H]
 method in $H^3$: triples $(x^\star, x^\star, z^\star)$ with $x^\star = J_{\alpha A}(z^\star) =
 J_{\beta B}\!\left(\left(1 + \frac{\beta}{\alpha}\right) x^\star -
 \frac{\beta}{\alpha} z^\star\right)$. -/
-def extendedDRFix {H : Type*} [AddCommGroup H] [Module ℝ H]
+@[expose] def extendedDRFix {H : Type*} [AddCommGroup H] [Module ℝ H]
     (A B : H → Set H) (α β : ℝ) : Set (H × H × H) :=
   {p | ∃ xStar zStar : H, p = (xStar, xStar, zStar) ∧
     xStar = MonotoneOperator.resolvent A α zStar ∧
@@ -563,7 +564,7 @@ section UnconditionalConvergenceAndRegions
 
 /-- Weak convergence of a sequence of triples `v : ℕ → H × H × H` to `vStar : H × H × H` in
 the $\ell^2$ product Hilbert space $H^3$. -/
-def TendstoWeakTriple {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+@[expose] def TendstoWeakTriple {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (v : ℕ → H × H × H) (vStar : H × H × H) : Prop :=
   Tendsto
     (fun k ↦ toWeakSpace ℝ (PiLp 2 (fun _ : Fin 3 ↦ H))
@@ -603,7 +604,7 @@ $(\alpha, \beta, \theta) \in \mathbb{R}_{++}^2 \times (\mathbb{R} \setminus \{0\
 every $z^0 \in H$ and every $(A, B) \in \mathcal{C}$ with $\mathrm{zer}(A + B) \neq \varnothing$,
 the sequence $((x_1^k, x_2^k, z^k))_{k \in \mathbb{N}}$ converges weakly in $H^3$ to some
 fixed point $(x^\star, x^\star, z^\star) \in \mathrm{Fix}(A, B, \alpha, \beta)$. -/
-def ConvergesUnconditionally {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+@[expose] def ConvergesUnconditionally {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (C : Set ((H → Set H) × (H → Set H))) (α β θ : ℝ) : Prop :=
   0 < α ∧ 0 < β ∧ θ ≠ 0 ∧
     ∀ z₀ : H, ∀ A B : H → Set H, (A, B) ∈ C →
@@ -651,7 +652,7 @@ theorem convergesUnconditionally_iff_piLp {H : Type*} [NormedAddCommGroup H]
 
 /-- The unconditional convergence parameter region $S(\mathcal{C}) \subseteq \mathbb{R}^3$
 for an operator-pair class $\mathcal{C}$. -/
-def uncondConvRegion {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
+@[expose] def uncondConvRegion {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
     (C : Set ((H → Set H) × (H → Set H))) : Set (ℝ × ℝ × ℝ) :=
   {p | ConvergesUnconditionally C p.1 p.2.1 p.2.2}
 /-- Definitional unfolding of `uncondConvRegion`. -/
@@ -673,7 +674,7 @@ theorem uncondConvRegion_anti {H : Type*} [NormedAddCommGroup H] [InnerProductSp
 
 /-- Parameter region $S^{(1)} = \{(\alpha, \beta, \theta) \in \mathbb{R}_{++}^3 \mid
 \alpha/\beta \in (0, 1],\, \theta \in (0, 2\alpha/\beta)\}$. -/
-def paramRegionS1 : Set (ℝ × ℝ × ℝ) :=
+@[expose] def paramRegionS1 : Set (ℝ × ℝ × ℝ) :=
   {p | 0 < p.1 ∧ 0 < p.2.1 ∧ 0 < p.2.2 ∧ p.1 / p.2.1 ≤ 1 ∧ p.2.2 < 2 * (p.1 / p.2.1)}
 /-- Definitional unfolding of `paramRegionS1`. -/
 theorem paramRegionS1_def :
@@ -687,7 +688,7 @@ theorem mem_paramRegionS1_iff {p : ℝ × ℝ × ℝ} :
 
 /-- Parameter region $S^{(2)} = \{(\alpha, \beta, \theta) \in \mathbb{R}_{++}^3 \mid
 \alpha/\beta \in [1, \infty),\, \theta \in (0, 2)\}$. -/
-def paramRegionS2 : Set (ℝ × ℝ × ℝ) :=
+@[expose] def paramRegionS2 : Set (ℝ × ℝ × ℝ) :=
   {p | 0 < p.1 ∧ 0 < p.2.1 ∧ 0 < p.2.2 ∧ 1 ≤ p.1 / p.2.1 ∧ p.2.2 < 2}
 /-- Definitional unfolding of `paramRegionS2`. -/
 theorem paramRegionS2_def :
@@ -700,7 +701,7 @@ theorem mem_paramRegionS2_iff {p : ℝ × ℝ × ℝ} :
       0 < p.1 ∧ 0 < p.2.1 ∧ 0 < p.2.2 ∧ 1 ≤ p.1 / p.2.1 ∧ p.2.2 < 2 := Iff.rfl
 
 /-- The Douglas–Rachford monotone-inclusion region $\mathbb{R}_{++}\{(1, 1)\} \times (0, 2)$. -/
-def ryuMonotoneRegion : Set (ℝ × ℝ × ℝ) :=
+@[expose] def ryuMonotoneRegion : Set (ℝ × ℝ × ℝ) :=
   {p | 0 < p.1 ∧ p.1 = p.2.1 ∧ p.2.2 ∈ Set.Ioo 0 2}
 /-- Definitional unfolding of `ryuMonotoneRegion`. -/
 theorem ryuMonotoneRegion_def :
@@ -759,7 +760,7 @@ converges unconditionally on the exact same parameter region $S^{(1)} \cup S^{(2
 $\partial\mathcal{F} \times \partial\mathcal{F}$, i.e.,
 $S(\mathcal{A} \times \partial\mathcal{F}) = S(\partial\mathcal{F} \times \partial\mathcal{F}) =
 S^{(1)} \cup S^{(2)}$. -/
-def ReversedMixedUnconditionalConvergenceConjecture (H : Type*) [NormedAddCommGroup H]
+@[expose] def ReversedMixedUnconditionalConvergenceConjecture (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] : Prop :=
   CompleteSpace H → Nontrivial H →
     uncondConvRegion (maximalMonotoneSet H ×ˢ subdifferentialOpSet H) =

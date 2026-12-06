@@ -62,11 +62,13 @@ open Cslib.Logic.PL.Algebraic
 
 /-- Length `d` or `d + 1` ensuring the greedy word over `{⌊k / √2⌋, -k}` ends with nonpositive
 total sum `∑ wᵢ ≤ 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def balancedLength (k d : ℕ) : ℕ :=
   if greedyPrefix ⌊(k : ℝ) / √2⌋ k d ≤ 0 then d else d + 1
 
 /-- The balanced greedy word of length `balancedLength k d` over `{⌊k / √2⌋, -k}`. -/
-@[expose] noncomputable def balancedWord (k d : ℕ) : Fin (balancedLength k d) → ℤ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def balancedWord (k d : ℕ) : Fin (balancedLength k d) → ℤ :=
   sqrtTwoWord k (balancedLength k d)
 
 theorem balancedWord_apply (k d : ℕ) (i : Fin (balancedLength k d)) :
@@ -257,11 +259,13 @@ theorem card_overlapping_neg_le_two {k d : ℕ} (hk : 2 ≤ k) (i : Fin (balance
 /-! ### Degree-4 Subset-Sum Instance and Embedding of `ks_{w, α}` -/
 
 /-- Index type for strictly increasing 4-tuples `i < j < k < l` in `Fin n`. -/
+@[nolint defsWithUnderscore]
 abbrev QuadIdx (n : ℕ) : Type :=
   {q : Fin n × Fin n × Fin n × Fin n // q.1 < q.2.1 ∧ q.2.1 < q.2.2.1 ∧ q.2.2.1 < q.2.2.2}
 
 /-- Variable index for `z_{i,j,k,l}` in the degree-4 instance on `Fintype.card (QuadIdx n) + n`
 variables. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadZVar (n : ℕ) (q : QuadIdx n) :
     Fin (Fintype.card (QuadIdx n) + n) :=
   ⟨(Fintype.equivFin (QuadIdx n) q).1, by
@@ -269,12 +273,14 @@ noncomputable def quadZVar (n : ℕ) (q : QuadIdx n) :
 
 /-- Variable index for `x_i` in the degree-4 instance on `Fintype.card (QuadIdx n) + n`
 variables. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadXVar (n : ℕ) (i : Fin n) :
     Fin (Fintype.card (QuadIdx n) + n) :=
   ⟨Fintype.card (QuadIdx n) + i.1, by omega⟩
 
 /-- The weighted degree-4 subset-sum hard polynomial (`paper.md:160, 515`):
 `∑_{i < j < k < l} α_{i,j,k,l} z_{i,j,k,l} x_i x_j x_k x_l - β`. -/
+@[nolint defsWithUnderscore]
 noncomputable def quadHardPoly {F F' : Type*} [CommRing F] [CommRing F'] [Algebra F F'] {n : ℕ}
     (α : QuadIdx n → F) (β : F') : MvPolynomial (Fin (Fintype.card (QuadIdx n) + n)) F' :=
   (∑ q : QuadIdx n, MvPolynomial.C (algebraMap F F' (α q)) *
@@ -282,6 +288,7 @@ noncomputable def quadHardPoly {F F' : Type*} [CommRing F] [CommRing F'] [Algebr
     X (quadXVar n q.1.2.2.1) * X (quadXVar n q.1.2.2.2)) - MvPolynomial.C β
 
 /-- The unit-coefficient degree-4 hard polynomial for characteristic `0` (`paper.md:378`). -/
+@[nolint defsWithUnderscore]
 noncomputable def quadHardPolyUnit {F : Type*} [CommRing F] {n : ℕ} (β : F) :
     MvPolynomial (Fin (Fintype.card (QuadIdx n) + n)) F :=
   quadHardPoly (F := F) (F' := F) (fun _ => 1) β
@@ -1219,8 +1226,8 @@ private theorem eventually_rpow_dominates_log (Δ : ℕ) (hΔ : 1 ≤ Δ) (C₀ 
 /-! ### Theorem 20 (Characteristic 0), Theorem 24 (Positive Characteristic), and Theorem 6 (IPS) -/
 
 /-- **Theorem 20 (Constant-depth functional lower bound in char `0`, `paper.md:375-385`)**:
-for any characteristic-`0` field `F`, `β ∈ F` avoiding `{0, 1, …, n^4 + n}` (so `quadHardPolyUnit β`
-has no Boolean root), and any `Δ ≥ 1`:
+for any characteristic-`0` field `F`, `β ∈ F` avoiding `{0, 1, …, n}` (so the embedded knapsack
+polynomial has no Boolean root), and any `Δ ≥ 1`:
 1. **(Explicit non-asymptotic, covering `Δ ≤ O(log log log n)`)**: whenever `300 ≤ Nat.log 2 n` and
    `80 * Δ * (log₂(d' + 1) + 2) + 40 ≤ d' ^ (1 / (4^Δ - 1))`
    (with `d' = balancedLength (11 * (log₂ n / 30)) (log₂ n / 30)`),

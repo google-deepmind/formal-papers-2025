@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Gwee, Mihail Zervos, "A
-   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835,
-   https://arxiv.org/abs/2509.09835, DOI: https://doi.org/10.1137/24m166557x. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Risk-Sensitive Ergodic Singular Stochastic Control Problem", arXiv:2509.09835v1,
+   https://arxiv.org/abs/2509.09835v1, DOI: https://doi.org/10.1137/24m166557x. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -42,12 +42,11 @@ import TauCeti.Probability.Process.Predictable.Basic
 /-!
 # Itô–Tanaka Cost Identity and Reflected-Control Performance (Section 3, Lemma 2)
 
-Lean 4 formalization of the general Itô–Tanaka total-cost identity (`\label{Ito-lem1}`, eq. (31)),
+Lean 4 formalization of the general Itô–Tanaka total-cost identity (eq. (36)),
 the piecewise-$C^2$ Sturm–Liouville value function on $[\alpha, \beta]$, the canonical two-barrier
-reflected control $\xi^{\alpha, \beta} \in \mathcal{A}$, and Lemma 2 (`\label{lem:J-lam}`,
-eq. (29) `\label{SL-lambda-J}`) from Section 3 of Gwee and Zervos,
-*A Risk-Sensitive Ergodic Singular Stochastic Control Problem* (`arXiv:2509.09835`),
-under standard Lean axioms.
+reflected control $\xi^{\alpha, \beta} \in \mathcal{A}$, and Lemma 2 (eq. (32)) from Section 3
+of Gwee and Zervos, *A Risk-Sensitive Ergodic Singular Stochastic Control Problem*
+(`arXiv:2509.09835v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -68,15 +67,14 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `GweeZervos.tex` (`arXiv:2509.09835`), Section 3:
-  - Eqs.,: `reflectedControl`, `reflectedState`,
-    `ae_setIntegral_cagladContPos_reflectedControl`,
-    `ae_setIntegral_cagladContNeg_reflectedControl`, `isAdmissibleControl_reflectedControl`.
-  - Eq. (31): `itoTanaka_totalCost_indist`,
+- `GweeZervos.tex` (`arXiv:2509.09835v1`), Section 3:
+  - Eqs. (33)–(34): `reflectedControl`, `reflectedState`,
+    `ae_cagladContPos_support_reflectedState`,
+    `ae_cagladContNeg_support_reflectedState`, `isAdmissibleControl_reflectedControl`.
+  - Eq. (36): `itoTanaka_totalCost_indist`,
     `itoTanaka_totalCost_contDiff_lt_indist`.
-  - Eq.: `totalCost_reflectedControl_eq_indist`.
-  - Lemma 2 (`\label{lem:J-lam}`, eq. (29) `\label{SL-lambda-J}`):
-    `performanceIndex_reflectedControl_eq`.
+  - Eq. (37): `totalCost_reflectedControl_eq_indist`.
+  - Lemma 2 (eq. (32)): `performanceIndex_reflectedControl_eq`.
 
 ## Formalization Notes
 
@@ -97,6 +95,7 @@ section PiecewiseValue
 /-- Derivative $w'(x)$ of the piecewise-$C^2$ value function associated with $(\alpha, \beta)$:
 $-k_+(x)$ for $x \le \alpha$, `slValueDeriv` on $(\alpha, \beta)$, and $k_-(x)$ for $x \ge \beta$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def slPiecewiseValueDeriv (b σ h kPos kNeg : ℝ → ℝ) (α β θ x : ℝ) : ℝ :=
   if x ≤ α then -kPos x
   else if x < β then slValueDeriv b σ h kPos kNeg α β θ x
@@ -145,6 +144,7 @@ theorem slPiecewiseValueDeriv_eq_slValueDeriv_of_mem_Icc {b σ h kPos kNeg : ℝ
 
 /-- Piecewise-$C^2$ Sturm–Liouville value function $w(x) = \int_0^x w'(y)\,\mathrm{d}y$
 normalized by $w(0) = 0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def slPiecewiseValue (b σ h kPos kNeg : ℝ → ℝ) (α β θ x : ℝ) : ℝ :=
   ∫ y in (0 : ℝ)..x, slPiecewiseValueDeriv b σ h kPos kNeg α β θ y
 
@@ -345,7 +345,7 @@ theorem slPiecewiseValue_riccati_of_mem_Ioo {b σ h kPos kNeg : ℝ → ℝ} {α
 
 end PiecewiseValue
 
-/-! ### 2. General Itô–Tanaka Cost Identities (`\label{Ito-lem1}`, Eq. (31)) -/
+/-! ### 2. General Itô–Tanaka Cost Identities (Eq. (36)) -/
 
 section ItoTanakaCost
 
@@ -397,7 +397,7 @@ private lemma tsum_ite_le_eq_lt_add {f : ℝ≥0 → ℝ} (T : ℝ≥0)
     · simp [not_le.mpr hgt, not_lt.mpr hgt.le, hgt.ne']
   rw [hpt, hlt.tsum_add hT, tsum_ite_eq]
 
-/-- General piecewise-$C^2$ Itô–Tanaka total-cost identity (eq. (31)): for any
+/-- General piecewise-$C^2$ Itô–Tanaka total-cost identity (eq. (36)): for any
 controlled state `X = Y + ξ` and any $C^1$ function `w` that is $C^2$ off a finite set `S` with
 locally bounded second derivative off `S`, the sum of `totalCost` and `w(X_{T+})` decomposes into
 $\lambda T + w(x) - \frac{1}{2}\theta \langle M \rangle_T + M_T$ plus the five variational
@@ -762,13 +762,15 @@ private lemma reflectedRaw_isSol
     h1.contDiff_drift h1.contDiff_diff x).choose_spec.choose_spec.choose_spec.choose_spec.1
 
 /-- Canonical two-barrier reflected control $\xi^{\alpha, \beta}$ associated with $(\alpha, \beta)$
-and initial state `x` (`\label{X-xi-ab1}`–`\label{X-xi-ab2}`). -/
+and initial state `x` (eqs. (33)–(34)). -/
+@[nolint defsWithUnderscore]
 noncomputable def reflectedControl
     (hW : IsFilteredPreBrownianReal ℱ W P) (hcW : ∀ᵐ ω ∂P, Continuous fun t ↦ W t ω)
     {b σ : ℝ → ℝ} (h1 : Assumption1 b σ) {α β : ℝ} (hab : α < β) (x : ℝ) : ℝ≥0 → Ω → ℝ :=
   cagladTwoBarrierControl (reflectedRaw_isSol hW hcW h1 hab x)
 
 /-- Canonical continuous Itô driver $Y^{\alpha, \beta}$ associated with `reflectedControl`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reflectedDriver
     (hW : IsFilteredPreBrownianReal ℱ W P) (hcW : ∀ᵐ ω ∂P, Continuous fun t ↦ W t ω)
     {b σ : ℝ → ℝ} (h1 : Assumption1 b σ) {α β : ℝ} (hab : α < β) (x : ℝ) : ℝ≥0 → Ω → ℝ :=
@@ -776,6 +778,7 @@ noncomputable def reflectedDriver
 
 /-- Canonical reflected state process $X^{\alpha, \beta} = Y^{\alpha, \beta} + \xi^{\alpha, \beta}$.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def reflectedState
     (hW : IsFilteredPreBrownianReal ℱ W P) (hcW : ∀ᵐ ω ∂P, Continuous fun t ↦ W t ω)
     {b σ : ℝ → ℝ} (h1 : Assumption1 b σ) {α β : ℝ} (hab : α < β) (x : ℝ) : ℝ≥0 → Ω → ℝ :=
@@ -998,7 +1001,7 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} 
 
 /-- Exact Itô–Tanaka cancellation identity for the reflected control
 $\xi^{\alpha, \beta}$ and the piecewise-$C^2$ Sturm–Liouville value function $w$: all five
-variational error terms in eq. (31) vanish $P$-almost surely for every $T > 0$. -/
+variational error terms in eq. (36) vanish $P$-almost surely for every $T > 0$. -/
 theorem totalCost_reflectedControl_eq_indist
     (hW : IsFilteredPreBrownianReal ℱ W P) (hcW : ∀ᵐ ω ∂P, Continuous fun t ↦ W t ω)
     (hnull : ∀ s : Set Ω, MeasurableSet s → P s = 0 → MeasurableSet[ℱ 0] s)
@@ -1176,7 +1179,7 @@ theorem totalCost_reflectedControl_eq_indist
   rw [hright_eq, hterm1, hterm2, hterm3, hterm4, hterm5] at hT_eq
   linarith
 
-/-- **Lemma 2 (`\label{lem:J-lam}`, eq. (29) `\label{SL-lambda-J}`)**: under Assumptions 1 and 2,
+/-- **Lemma 2 (eq. (32))**: under Assumptions 1 and 2,
 for any $\alpha < \beta$, $\theta > 0$, and $x \in \mathbb{R}$, the risk-sensitive ergodic
 performance index of the canonical two-barrier reflected control $\xi^{\alpha, \beta} \in
 \mathcal{A}$ equals the principal Robin Sturm–Liouville eigenvalue $\uplambda(\alpha, \beta,

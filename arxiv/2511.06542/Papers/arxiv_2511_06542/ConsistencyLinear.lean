@@ -40,12 +40,12 @@ consistency for pairwise vector fused LASSO (PVF-LASSO) in linear regression.
 
 Formalizes Section 2.4 of `arXiv:2511.06542`
 (`Collapsing_Categories_for_Regression_with_Mixed_Predictors.tex`):
-- `\label{theorem:category collapsing: linear case}`: `deterministic_pvf_recovery`,
+- Theorem 2.7 (Section 2.4): `deterministic_pvf_recovery`,
   `tendsto_prob_norm_adjoint_blockDesignOp_gt_zero`,
   `theorem_category_collapsing_linear_case`, `theorem_category_collapsing_linear_case_iid`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Set Topology
 open scoped BigOperators InnerProductSpace Matrix.Norms.Frobenius NNReal Pointwise
@@ -222,11 +222,12 @@ theorem kkt_mem_smul_sameGroupSubdiffSum_of_irrep {m s p : ℕ} {n : Fin m → �
       gramOp X (A (γHat - γ₀)) - s_ε := by
     rw [hY, hβ₀, map_add, sub_add_eq_sub_sub, map_sub, map_sub, gramOp_def]
     simp only [LinearMap.comp_apply]; abel
+  have hM_app : ∀ v, A.adjoint (gramOp X (A v)) = M v := fun v ↦ by
+    dsimp only [M, A]; rw [reducedGramOp_def]; rfl
   have hM_diff : (2 : ℝ) • M (γHat - γ₀) = (2 : ℝ) • A.adjoint s_ε - l • A.adjoint vHat := by
     have h1 : A.adjoint (2 • (gramOp X (A γHat) - (blockDesignOp X).adjoint Y) + l • vHat) = 0 := by
       simpa [A, vHat, γHat] using hnorm_eq
-    rw [hY_rew, map_add, map_nsmul, map_smul, map_sub] at h1
-    change 2 • (M (γHat - γ₀) - A.adjoint s_ε) + l • A.adjoint vHat = 0 at h1
+    rw [hY_rew, map_add, map_nsmul, map_smul, map_sub, hM_app] at h1
     simp only [← Nat.cast_smul_eq_nsmul ℝ, Nat.cast_ofNat, smul_sub] at h1
     exact eq_of_sub_eq_zero (by rw [← h1]; abel)
   have hγ_diff : (2 : ℝ) • (γHat - γ₀) =
@@ -236,12 +237,10 @@ theorem kkt_mem_smul_sameGroupSubdiffSum_of_irrep {m s p : ℕ} {n : Fin m → �
   let z_noise := (2 / l) • (gramOp X (A (M_inv (A.adjoint s_ε))) - s_ε)
   let z_diff := gramOp X (A (M_inv (A.adjoint (vHat - v₀)))) - (vHat - v₀)
   have hker_noise : A.adjoint z_noise = 0 := by
-    dsimp only [z_noise]; rw [map_smul, map_sub]
-    change (2 / l) • (M (M_inv (A.adjoint s_ε)) - A.adjoint s_ε) = 0
+    dsimp only [z_noise]; rw [map_smul, map_sub, hM_app]
     rw [apply_linMapInv_apply hM_bij, sub_self, smul_zero]
   have hker_diff : A.adjoint z_diff = 0 := by
-    dsimp only [z_diff]; rw [map_sub]
-    change M (M_inv (A.adjoint (vHat - v₀))) - A.adjoint (vHat - v₀) = 0
+    dsimp only [z_diff]; rw [map_sub, hM_app]
     rw [apply_linMapInv_apply hM_bij, sub_self]
   have hsum_mem : -(irrepVector X sizes γ₀) + (-z_diff) + z_noise ∈ sameGroupSubdiffSum sizes :=
     add₃_mem_sameGroupSubdiffSum (by linarith) (by linarith) (by linarith) (by linarith)
@@ -483,7 +482,7 @@ section AsymptoticConsistency
 
 /-- Total sample size `∑ u, n u` across all `m` categories. -/
 def totalSampleSize {m : ℕ} (n : Fin m → ℕ) : ℕ := ∑ u : Fin m, n u
-theorem totalSampleSize_def {m : ℕ} (n : Fin m → ℕ) : totalSampleSize n = ∑ u : Fin m, n u := rfl
+theorem totalSampleSize_def {m : ℕ} (n : Fin m → ℕ) : totalSampleSize n = ∑ u : Fin m, n u := by rfl
 
 private lemma memLp_finsetSum_local {Ω ι : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (s : Finset ι) (f : ι → Ω → ℝ) (hf : ∀ i ∈ s, MemLp (f i) 2 P) :
@@ -548,7 +547,7 @@ private lemma opNorm_blockDesignOp_le_sqrt_sum_frobenius {m p : ℕ} {n : Fin m 
       WithLp.ofLp_toLp, Real.norm_eq_abs, sq_abs]
     exact Finset.sum_mul_sq_le_sq_mul_sq Finset.univ (X u i) (fun j ↦ β u j)
   calc ∑ u : Fin m, ‖(blockDesignOp X β) u‖ ^ 2
-      = ∑ u : Fin m, ‖(X u).toEuclideanLin (β u)‖ ^ 2 := rfl
+      = ∑ u : Fin m, ‖(X u).toEuclideanLin (β u)‖ ^ 2 := by simp only [blockDesignOp_apply]
     _ ≤ ∑ u : Fin m, ‖X u‖ ^ 2 * ‖β u‖ ^ 2 := Finset.sum_le_sum fun u _ ↦ hu_le u
     _ ≤ ∑ u : Fin m, ‖X u‖ ^ 2 * ‖β‖ ^ 2 := Finset.sum_le_sum fun u _ ↦ mul_le_mul_of_nonneg_left
           (pow_le_pow_left₀ (norm_nonneg _) (PiLp.norm_apply_le (p := 2) β u) 2) (sq_nonneg _)
@@ -677,7 +676,7 @@ theorem tendsto_prob_norm_adjoint_blockDesignOp_gt_zero {Ω : Type*} [Measurable
           (zero_lt_one.trans_le hN) N
     _ = C * σ ^ 2 * ((b N)⁻¹) ^ 2 := by rw [div_eq_mul_inv, inv_pow]
 
-/-- **Theorem 2.1 (Category Collapsing Consistency in Linear Regression)**: under asymptotic
+/-- **Theorem 2.7 (Category Collapsing Consistency in Linear Regression)**: under asymptotic
 design conditioning, the strict interior irrepresentable condition, an $O_P(\sqrt{n})$ score bound,
 and tuning rates `√n / λ → 0` and `λ / n → 0`, the unweighted PVF-LASSO estimator recovers the
 exact true category partition with probability tending to `1`. -/
@@ -939,8 +938,10 @@ theorem linearRecovery_benchmark_witness : let sizes : Fin 2 → ℕ := fun u �
       pvfLinearEst X Y l = collapseOp sizes (reducedPvfEst sizes X Y l) ∧
       ∀ i j : Fin 3, i < j → (pvfLinearEst X Y l i = pvfLinearEst X Y l j ↔ β₀ i = β₀ j) := by
   intro sizes X γ₀ β₀ Y l
-  have hpart : IsContiguousPartition (m := 3) 1 sizes :=
-    ⟨fun u ↦ by fin_cases u <;> decide, by decide, by decide, fun u ↦ by fin_cases u <;> decide⟩
+  have hpart : IsContiguousPartition (m := 3) 1 sizes := by
+    rw [isContiguousPartition_def]
+    exact ⟨fun u ↦ by fin_cases u <;> decide, by decide, by decide,
+      fun u ↦ by fin_cases u <;> decide⟩
   have hX : ∀ u : Fin 3, Function.Injective (X u).mulVec := fun u v₁ v₂ hv ↦ by
     ext j; fin_cases j; simpa [X, Matrix.mulVec, dotProduct] using congrFun hv 0
   have hγ₀ : Pairwise (fun k r : Fin 2 ↦ γ₀ k ≠ γ₀ r) := by

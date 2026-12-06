@@ -22,9 +22,8 @@ import Mathlib.Tactic.NormNum
 /-!
 # Arc Selection Restriction Heuristic (Algorithm 2)
 
-Formalizes Section 4.3 (`\label{sec:Algorithms:Heuristic}`, Algorithm 2
-`\label{alg:arc_selection}`, `main_revision_arxiv.tex:646-678`) of Legault, Cabral, and Sun
-(`arXiv:2508.05863v3`) under standard Lean axioms:
+Formalizes Section 4.3 (Algorithm 2, `main_revision_arxiv.tex:646-678`) of Legault, Cabral,
+and Sun (`arXiv:2508.05863v3`) under standard Lean axioms:
 
 - **Depot schedule arc masks**: `DepotArcMask`, lattice order and join (`PartialOrder`,
   `SemilatticeSup`, `Top`), `OperationalVars.RespectsMask`, and active-arc extraction `arcsOfVars`.
@@ -166,7 +165,7 @@ lemma OperationalVars.respectsMask_def {R B I J K : Type*} {cap : B → ℕ} {T 
     y.RespectsMask mask =
       ((∀ r b s t, (s, t) ∉ mask.wAllowed r b → y.w r b s t = 0) ∧
        (∀ r b s t, (s, t) ∉ mask.vAllowed r b → y.v r b s t = 0) ∧
-       (∀ r b i k s t, (s, t) ∉ mask.zAllowed r b i k → y.z r b i k s t = 0)) := (rfl)
+       (∀ r b i k s t, (s, t) ∉ mask.zAllowed r b i k → y.z r b i k s t = 0)) := by rfl
 
 lemma OperationalVars.respectsMask_iff {R B I J K : Type*} {cap : B → ℕ} {T : ℕ} {α : Type*}
     [Zero α] (y : OperationalVars R B I J K cap T α)
@@ -174,7 +173,7 @@ lemma OperationalVars.respectsMask_iff {R B I J K : Type*} {cap : B → ℕ} {T 
     y.RespectsMask mask ↔
       (∀ r b s t, (s, t) ∉ mask.wAllowed r b → y.w r b s t = 0) ∧
       (∀ r b s t, (s, t) ∉ mask.vAllowed r b → y.v r b s t = 0) ∧
-      (∀ r b i k s t, (s, t) ∉ mask.zAllowed r b i k → y.z r b i k s t = 0) := Iff.rfl
+      (∀ r b i k s t, (s, t) ∉ mask.zAllowed r b i k → y.z r b i k s t = 0) := by rfl
 
 lemma OperationalVars.respectsMask_top {R B I J K : Type*} {cap : B → ℕ} {T : ℕ} {α : Type*}
     [Zero α] (y : OperationalVars R B I J K cap T α) :
@@ -200,16 +199,16 @@ def arcsOfVars {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
 
 lemma arcsOfVars_wAllowed {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
     (y : OperationalVars R B I J K cap T ℝ) (r : R) (b : B) (s : Fin (cap b)) (t : ZMod T) :
-    (s, t) ∈ (arcsOfVars y).wAllowed r b ↔ 0 < y.w r b s t := Iff.rfl
+    (s, t) ∈ (arcsOfVars y).wAllowed r b ↔ 0 < y.w r b s t := by rfl
 
 lemma arcsOfVars_vAllowed {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
     (y : OperationalVars R B I J K cap T ℝ) (r : R) (b : B) (s : Fin (cap b + 1)) (t : ZMod T) :
-    (s, t) ∈ (arcsOfVars y).vAllowed r b ↔ 0 < y.v r b s t := Iff.rfl
+    (s, t) ∈ (arcsOfVars y).vAllowed r b ↔ 0 < y.v r b s t := by rfl
 
 lemma arcsOfVars_zAllowed {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
     (y : OperationalVars R B I J K cap T ℝ) (r : R) (b : B) (i : I) (k : K)
     (s : Fin (cap b)) (t : ZMod T) :
-    (s, t) ∈ (arcsOfVars y).zAllowed r b i k ↔ 0 < y.z r b i k s t := Iff.rfl
+    (s, t) ∈ (arcsOfVars y).zAllowed r b i k ↔ 0 < y.z r b i k s t := by rfl
 
 lemma respectsMask_arcsOfVars {R B I J K : Type*} {cap : B → ℕ} {T : ℕ}
     {y : OperationalVars R B I J K cap T ℝ}
@@ -244,7 +243,7 @@ lemma isLP2OperationalFeasible_def (p : Fin inst.numPeriods) (xp : StrategicStat
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ) :
     inst.IsLP2OperationalFeasible p xp y =
       (inst.IsOperationalLPFeasible p xp y ∧
-        ∀ r b i k (s : Fin (inst.batteryCap b)) t, s.1 ≠ 0 → y.z r b i k s t = 0) := (rfl)
+        ∀ r b i k (s : Fin (inst.batteryCap b)) t, s.1 ≠ 0 → y.z r b i k s t = 0) := by rfl
 
 lemma isLP2OperationalFeasible_iff {p : Fin inst.numPeriods} {xp : StrategicState R B I J K}
     {y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℝ} :
@@ -268,7 +267,7 @@ lemma isSingleTypeMinFleetFeasible_def (p : Fin inst.numPeriods) (r : R) (b : B)
     (m ηBarB ηTilde ηHat : ℕ)
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℕ) :
     inst.IsSingleTypeMinFleetFeasible p r b m ηBarB ηTilde ηHat y =
-      inst.IsMinFleetFeasible p r m (fun b' ↦ if b' = b then ηBarB else 0) ηTilde ηHat y := (rfl)
+      inst.IsMinFleetFeasible p r m (fun b' ↦ if b' = b then ηBarB else 0) ηTilde ηHat y := by rfl
 
 /-- Single-type minimum depot BEB fleet size `\bar{\eta}^{LB}_{prb}(m)` (`alg:arc_selection`,
 `main_revision_arxiv.tex:666`). -/
@@ -278,7 +277,7 @@ noncomputable def singleTypeMinFleetLB (p : Fin inst.numPeriods) (r : R) (b : B)
 lemma singleTypeMinFleetLB_def (p : Fin inst.numPeriods) (r : R) (b : B) (m : ℕ) :
     inst.singleTypeMinFleetLB p r b m =
       sInf {k : ℕ | ∃ ηTilde ηHat y, inst.IsSingleTypeMinFleetFeasible p r b m k ηTilde ηHat y} :=
-  (rfl)
+  by rfl
 
 lemma minDepotFleetLB_le_singleTypeMinFleetLB {p : Fin inst.numPeriods} {r : R} {b : B} {m : ℕ}
     (hfeas : ∃ k ηTilde ηHat y, inst.IsSingleTypeMinFleetFeasible p r b m k ηTilde ηHat y) :
@@ -305,7 +304,7 @@ lemma isSingleRouteArcGenFeasible_def (p : Fin inst.numPeriods) (r : R) (b : B) 
     (ηTilde ηHat : ℕ) (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℕ) :
     inst.IsSingleRouteArcGenFeasible p r b m ηTilde ηHat y =
       inst.IsSingleTypeMinFleetFeasible p r b m (inst.singleTypeMinFleetLB p r b m) ηTilde ηHat y :=
-  (rfl)
+  by rfl
 
 /-- Union mask `\mathcal{E}^{SR}_p` collected across single-route subproblems `(r, b, m)` for
 `m < inst.peakRouteDemand p r` (`alg:arc_selection`, `main_revision_arxiv.tex:668-672`). -/
@@ -336,7 +335,7 @@ lemma isRestrictedOperationalFeasible_def (p : Fin inst.numPeriods) (xp : Strate
     (mask : DepotArcMask R B I K inst.batteryCap inst.numIntervals)
     (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℕ) :
     inst.IsRestrictedOperationalFeasible p xp mask y =
-      (inst.IsOperationalFeasible p xp y ∧ y.RespectsMask mask) := (rfl)
+      (inst.IsOperationalFeasible p xp y ∧ y.RespectsMask mask) := by rfl
 
 lemma isRestrictedOperationalFeasible_iff {p : Fin inst.numPeriods} {xp : StrategicState R B I J K}
     {mask : DepotArcMask R B I K inst.batteryCap inst.numIntervals}
@@ -369,7 +368,7 @@ lemma restrictedOperationalValue_def (p : Fin inst.numPeriods) (xp : StrategicSt
     (mask : DepotArcMask R B I K inst.batteryCap inst.numIntervals) :
     inst.restrictedOperationalValue p xp mask =
       sInf ((fun y ↦ (inst.operationalCost p y.toReal : EReal)) ''
-        {y | inst.IsRestrictedOperationalFeasible p xp mask y}) := (rfl)
+        {y | inst.IsRestrictedOperationalFeasible p xp mask y}) := by rfl
 
 lemma restrictedOperationalValue_nonneg (p : Fin inst.numPeriods) (xp : StrategicState R B I J K)
     (mask : DepotArcMask R B I K inst.batteryCap inst.numIntervals) :
@@ -418,7 +417,7 @@ lemma restrictedTotalCost_def
       ∑ p : Fin inst.numPeriods, ((inst.discountFactor ^ (p.1 + 1) : ℝ) : EReal) *
         ((inst.periodInvestCost x p : EReal) +
           ((inst.maintCost p (x p).toRealVec : EReal) +
-            inst.restrictedOperationalValue p (x p) (masks p))) := (rfl)
+            inst.restrictedOperationalValue p (x p) (masks p))) := by rfl
 
 lemma restrictedTotalCost_mono_mask
     {m₁ m₂ : Fin inst.numPeriods → DepotArcMask R B I K inst.batteryCap inst.numIntervals}
@@ -446,7 +445,7 @@ noncomputable def restrictedOptimalValue
 lemma restrictedOptimalValue_def
     (masks : Fin inst.numPeriods → DepotArcMask R B I K inst.batteryCap inst.numIntervals) :
     inst.restrictedOptimalValue masks =
-      sInf (inst.restrictedTotalCost masks '' {x | inst.IsStrategicFeasible x}) := (rfl)
+      sInf (inst.restrictedTotalCost masks '' {x | inst.IsStrategicFeasible x}) := by rfl
 
 /-- Increasing allowed arc sets cannot raise the restricted BFEP optimal value (`alg:arc_selection`
 phases 2–4). -/
@@ -542,12 +541,13 @@ infeasible (`⊤`), whereas expanding to the active-arc mask `mFull = arcsOfVars
 LP2-feasible) strictly reduces the restricted optimal value to the exact BFEP optimum `2` and
 preserves the warm-start `(xPlan, y0)` into Phase 4 (`⊤`). -/
 theorem exists_arcSelection_strict_improvement_witness :
-    ∃ (inst : BFEPInstance Unit Unit Unit Unit Unit)
+    ∃ (inst : BFEPInstance (Fin 1) (Fin 1) (Fin 1) (Fin 1) (Fin 1))
       (hP : 0 < inst.numPeriods)
       (mEmpty mFull : Fin inst.numPeriods →
-        DepotArcMask Unit Unit Unit Unit inst.batteryCap inst.numIntervals)
-      (xPlan : StrategicPlan Unit Unit Unit Unit Unit inst.numPeriods)
-      (y0 : OperationalVars Unit Unit Unit Unit Unit inst.batteryCap inst.numIntervals ℕ),
+        DepotArcMask (Fin 1) (Fin 1) (Fin 1) (Fin 1) inst.batteryCap inst.numIntervals)
+      (xPlan : StrategicPlan (Fin 1) (Fin 1) (Fin 1) (Fin 1) (Fin 1) inst.numPeriods)
+      (y0 : OperationalVars (Fin 1) (Fin 1) (Fin 1) (Fin 1) (Fin 1) inst.batteryCap
+        inst.numIntervals ℕ),
       mEmpty ≤ mFull ∧
       inst.IsStrategicFeasible xPlan ∧
       inst.IsLP2OperationalFeasible ⟨0, hP⟩ (xPlan ⟨0, hP⟩) y0.toReal ∧
@@ -556,13 +556,13 @@ theorem exists_arcSelection_strict_improvement_witness :
       inst.restrictedOptimalValue mFull = (2 : EReal) ∧
       inst.restrictedOptimalValue mEmpty = ⊤ ∧
       inst.restrictedOptimalValue mFull < inst.restrictedOptimalValue mEmpty := by
-  let x0 : StrategicState Unit Unit Unit Unit Unit :=
+  let x0 : StrategicState (Fin 1) (Fin 1) (Fin 1) (Fin 1) (Fin 1) :=
     { depotCharger := fun _ _ ↦ 1
       termCharger := fun _ ↦ 0
       depotBeb := fun _ _ ↦ 1
       onRouteBeb := fun _ ↦ 0
       convBus := fun _ ↦ 0 }
-  let inst : BFEPInstance Unit Unit Unit Unit Unit :=
+  let inst : BFEPInstance (Fin 1) (Fin 1) (Fin 1) (Fin 1) (Fin 1) :=
     { numPeriods := 1
       numIntervals := 2
       numIntervals_pos := by decide
@@ -596,21 +596,22 @@ theorem exists_arcSelection_strict_improvement_witness :
       onRouteCost_nonneg := fun _ _ _ _ ↦ by norm_num
       convCost := fun _ _ _ ↦ 1
       convCost_nonneg := fun _ _ _ ↦ by norm_num }
-  let y0 : OperationalVars Unit Unit Unit Unit Unit inst.batteryCap inst.numIntervals ℕ :=
+  let y0 : OperationalVars (Fin 1) (Fin 1) (Fin 1) (Fin 1) (Fin 1) inst.batteryCap
+      inst.numIntervals ℕ :=
     { w := fun _ _ _ t ↦ if t = 0 then 1 else 0
       v := fun _ _ _ _ ↦ 0
       z := fun _ _ _ _ _ t ↦ if t = 1 then 1 else 0
       wTilde := fun _ _ _ ↦ 0
       wHat := fun _ _ ↦ 0 }
-  let xPlan : StrategicPlan Unit Unit Unit Unit Unit inst.numPeriods := fun _ ↦ x0
+  let xPlan : StrategicPlan (Fin 1) (Fin 1) (Fin 1) (Fin 1) (Fin 1) inst.numPeriods := fun _ ↦ x0
   let mEmpty : Fin inst.numPeriods →
-      DepotArcMask Unit Unit Unit Unit inst.batteryCap inst.numIntervals :=
+      DepotArcMask (Fin 1) (Fin 1) (Fin 1) (Fin 1) inst.batteryCap inst.numIntervals :=
     fun _ ↦
       { wAllowed := fun _ _ ↦ ∅
         vAllowed := fun _ _ ↦ ∅
         zAllowed := fun _ _ _ _ ↦ ∅ }
   let mFull : Fin inst.numPeriods →
-      DepotArcMask Unit Unit Unit Unit inst.batteryCap inst.numIntervals :=
+      DepotArcMask (Fin 1) (Fin 1) (Fin 1) (Fin 1) inst.batteryCap inst.numIntervals :=
     fun _ ↦ arcsOfVars y0.toReal
   have hP : 0 < inst.numPeriods := by decide
   have hle : mEmpty ≤ mFull :=
@@ -640,11 +641,11 @@ theorem exists_arcSelection_strict_improvement_witness :
       fun _ _ _ s hs1 hs2 ↦ by simp [inst] at hs2; omega,
       fun _ _ t ↦ ?_, fun _ _ ↦ ?_, fun _ _ ↦ ?_, fun _ _ ↦ ?_, fun _ _ _ _ ↦ by simp [y0]⟩
     · rcases ht_cases t with ⟨rfl, _⟩ | ⟨rfl, _⟩
-      · simp only [y0, x0, inst, Finset.univ_unique, PUnit.default_eq_unit, Fin.default_eq_zero,
+      · simp only [y0, x0, inst, Finset.univ_unique, Fin.default_eq_zero,
           Fin.isValue, Finset.sum_singleton, Finset.range_one, Nat.cast_zero, sub_zero,
           hz2_ne, ↓reduceIte]
         norm_num
-      · simp only [y0, x0, inst, Finset.univ_unique, PUnit.default_eq_unit, Fin.default_eq_zero,
+      · simp only [y0, x0, inst, Finset.univ_unique, Fin.default_eq_zero,
           Fin.isValue, Finset.sum_singleton, Finset.range_one, Nat.cast_zero, sub_zero,
           ↓reduceIte]
         norm_num
@@ -657,7 +658,7 @@ theorem exists_arcSelection_strict_improvement_witness :
       · simp [y0, inst, hz2_ne, hz2_ne.symm]
       · simp [y0, inst]
     · simp only [y0, x0, inst, Finset.univ_unique, Fin.default_eq_zero, Fin.isValue,
-        Finset.sum_singleton, PUnit.default_eq_unit, Finset.range_one, Nat.cast_zero,
+        Finset.sum_singleton, Finset.range_one, Nat.cast_zero,
         neg_zero, hz2_ne, ↓reduceIte, Finset.sum_const_zero]
       norm_num
     · simp [y0, x0, inst]
@@ -694,7 +695,7 @@ theorem exists_arcSelection_strict_improvement_witness :
       simp [y0]
     rw [hsumw, hsumv, hsumz, hsumh]
     norm_num
-  have hdisc1 : inst.discountFactor = 1 := rfl
+  have hdisc1 : inst.discountFactor = 1 := by rfl
   have hlb : ∀ x, inst.IsStrategicFeasible x → (2 : EReal) ≤ inst.bfepTotalCost x := by
     intro x hxs
     rw [BFEPInstance.bfepTotalCost_def]
@@ -710,49 +711,49 @@ theorem exists_arcSelection_strict_improvement_witness :
     rintro _ ⟨y, hy, rfl⟩
     change ((2 : ℝ) : EReal) ≤ (inst.operationalCost 0 y.toReal : EReal)
     rw [EReal.coe_le_coe_iff]
-    have hconv0 : (x 0).convBus () = 0 := by
+    have hconv0 : (x 0).convBus 0 = 0 := by
       have hret := hxs.convBus_sum_le_retireCap 0
-      simp only [Finset.univ_unique, Finset.sum_singleton, inst] at hret
+      simp only [Finset.univ_unique, Finset.sum_singleton, Fin.default_eq_zero, inst] at hret
       exact Nat.eq_zero_of_le_zero hret
     have hc := (BFEPInstance.isOperationalConstraints_def inst 0 (x 0) y.toReal) ▸
       ((inst.isOperationalFeasible_iff).mp hy)
-    have hwHat0 : y.toReal.wHat () 0 = 0 := by
-      have h1 := hc.2.2.2.2.2.2.2.2.1 () 0
+    have hwHat0 : y.toReal.wHat 0 0 = 0 := by
+      have h1 := hc.2.2.2.2.2.2.2.2.1 0 0
       rw [hconv0, Nat.cast_zero] at h1
       rw [OperationalVars.toReal_wHat] at h1 ⊢
       exact le_antisymm h1 (Nat.cast_nonneg _)
-    have hw0 : 1 ≤ y.toReal.w () () 0 0 := by
-      have hd := hc.2.2.1 () 0
+    have hw0 : 1 ≤ y.toReal.w 0 0 0 0 := by
+      have hd := hc.2.2.1 0 0
       simp only [Finset.univ_unique, Finset.sum_singleton, Fin.default_eq_zero,
         Finset.sum_empty, add_zero, inst] at hd
-      rw [show (default : Unit) = () from rfl, hwHat0, add_zero] at hd
+      rw [hwHat0, add_zero] at hd
       rw [ite_true, Nat.cast_one] at hd
       exact hd
     have hz_bal :
-        (y.toReal.z () () () () 0 0 + y.toReal.v () () 0 0) +
-          (y.toReal.z () () () () 0 1 + y.toReal.v () () 0 1) =
-        (y.toReal.w () () 0 1 + y.toReal.v () () 0 1) +
-          (y.toReal.w () () 0 0 + y.toReal.v () () 0 0) := by
-      have h0 := hc.2.2.2.2.2.1 () () 0
-      have h1 := hc.2.2.2.2.2.1 () () 1
-      simp only [Finset.univ_unique, Finset.sum_singleton, inst] at h0 h1
+        (y.toReal.z 0 0 0 0 0 0 + y.toReal.v 0 0 0 0) +
+          (y.toReal.z 0 0 0 0 0 1 + y.toReal.v 0 0 0 1) =
+        (y.toReal.w 0 0 0 1 + y.toReal.v 0 0 0 1) +
+          (y.toReal.w 0 0 0 0 + y.toReal.v 0 0 0 0) := by
+      have h0 := hc.2.2.2.2.2.1 0 0 0
+      have h1 := hc.2.2.2.2.2.1 0 0 1
+      simp only [Finset.univ_unique, Finset.sum_singleton, Fin.default_eq_zero, inst] at h0 h1
       rw [hz2_0] at h0
       rw [hz2_1] at h1
-      change y.toReal.z () () () () 0 0 + y.toReal.v () () 0 0 =
-        y.toReal.w () () 0 1 + y.toReal.v () () 0 1 at h0
-      change y.toReal.z () () () () 0 1 + y.toReal.v () () 0 1 =
-        y.toReal.w () () 0 0 + y.toReal.v () () 0 0 at h1
+      change y.toReal.z 0 0 0 0 0 0 + y.toReal.v 0 0 0 0 =
+        y.toReal.w 0 0 0 1 + y.toReal.v 0 0 0 1 at h0
+      change y.toReal.z 0 0 0 0 0 1 + y.toReal.v 0 0 0 1 =
+        y.toReal.w 0 0 0 0 + y.toReal.v 0 0 0 0 at h1
       linarith
-    have hw1_nonneg : 0 ≤ y.toReal.w () () 0 1 := by
+    have hw1_nonneg : 0 ≤ y.toReal.w 0 0 0 1 := by
       rw [OperationalVars.toReal_w]; exact Nat.cast_nonneg _
     have hcost_ge : 2 ≤ inst.operationalCost 0 y.toReal := by
       rw [BFEPInstance.operationalCost_apply]
       simp only [Fintype.sum_unique, Finset.sum_empty, add_zero, inst]
       have hw_sum : ∑ t : ZMod 2, (1 : ℝ) * y.toReal.w default default default t =
-          y.toReal.w () () 0 0 + y.toReal.w () () 0 1 := by
+          y.toReal.w 0 0 0 0 + y.toReal.w 0 0 0 1 := by
         rw [hZ2, Finset.sum_pair hz2_ne]; simp [one_mul]
       have hz_sum : ∑ t : ZMod 2, (1 : ℝ) * y.toReal.z default default default default default t =
-          y.toReal.z () () () () 0 0 + y.toReal.z () () () () 0 1 := by
+          y.toReal.z 0 0 0 0 0 0 + y.toReal.z 0 0 0 0 0 1 := by
         rw [hZ2, Finset.sum_pair hz2_ne]; simp [one_mul]
       have hv_sum : ∑ s : Fin 2, ∑ t : ZMod 2, (0 : ℝ) * y.toReal.v default default s t = 0 := by
         simp
@@ -808,24 +809,23 @@ theorem exists_arcSelection_strict_improvement_witness :
     have hno : ¬ ∃ y, inst.IsRestrictedOperationalFeasible ⟨0, hP⟩ (x ⟨0, hP⟩) (mEmpty ⟨0, hP⟩) y :=
       by
         rintro ⟨y, hy, hrespEmpty⟩
-        have hwz : y.w () () 0 0 = 0 := hrespEmpty.1 () () 0 0 (fun h ↦ h)
-        have hconv0 : (x ⟨0, hP⟩).convBus () = 0 := by
+        have hwz : y.w 0 0 0 0 = 0 := hrespEmpty.1 0 0 0 0 (fun h ↦ h)
+        have hconv0 : (x ⟨0, hP⟩).convBus 0 = 0 := by
           have hret := hxs.convBus_sum_le_retireCap ⟨0, hP⟩
-          simp only [Finset.univ_unique, Finset.sum_singleton, inst] at hret
+          simp only [Finset.univ_unique, Finset.sum_singleton, Fin.default_eq_zero, inst] at hret
           exact Nat.eq_zero_of_le_zero hret
         have hc := (BFEPInstance.isOperationalConstraints_def inst ⟨0, hP⟩ (x ⟨0, hP⟩) y.toReal) ▸
           ((inst.isOperationalFeasible_iff).mp hy)
-        have hwHat0 : y.toReal.wHat () 0 = 0 := by
-          have h1 := hc.2.2.2.2.2.2.2.2.1 () 0
+        have hwHat0 : y.toReal.wHat 0 0 = 0 := by
+          have h1 := hc.2.2.2.2.2.2.2.2.1 0 0
           rw [hconv0, Nat.cast_zero] at h1
           rw [OperationalVars.toReal_wHat] at h1 ⊢
           exact le_antisymm h1 (Nat.cast_nonneg _)
-        have hd := hc.2.2.1 () 0
+        have hd := hc.2.2.1 0 0
         simp only [Finset.univ_unique, Finset.sum_singleton, Fin.default_eq_zero,
           Finset.sum_empty, add_zero, inst] at hd
-        have hw0_pos : 1 ≤ y.w () () 0 0 := by
-          rw [show (default : Unit) = () from rfl, hwHat0, add_zero, OperationalVars.toReal_w,
-            ite_true, Nat.cast_one] at hd
+        have hw0_pos : 1 ≤ y.w 0 0 0 0 := by
+          rw [hwHat0, add_zero, OperationalVars.toReal_w, ite_true, Nat.cast_one] at hd
           exact_mod_cast hd
         omega
     have hrov : inst.restrictedOperationalValue ⟨0, hP⟩ (x ⟨0, hP⟩) (mEmpty ⟨0, hP⟩) = ⊤ := by

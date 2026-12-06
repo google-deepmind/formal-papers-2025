@@ -46,7 +46,7 @@ quadrant transport (`quadrantImagePt`). Theorem 5 and Proposition 1 follow in
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_17406
 
@@ -78,8 +78,8 @@ private lemma eq_lineThrough_of_mem_left (hL : IsIncidenceGeometry L) {o a b : P
     (hoa : o ≠ a) (hob : o ≠ b) (hb : b ∈ lTh o a) : lTh o b = lTh o a :=
   (eq_lineThrough_of_mem hL hob (lMem hL hoa) (lLeft o a) hb).symm
 
-/-- A **system of axes** (`Eucl.tex` Section 8): two perpendicular ordered lines sharing an origin
-and having congruent unit segments from the origin. -/
+/-- A **system of axes** (`Eucl.tex` Section 8): two perpendicular ordered lines sharing an
+origin. -/
 structure AxisSystem (L : Set (Set P)) (B : P → P → P → Prop)
     (cong : P → P → P → P → Prop) where
   /-- The first coordinate axis. -/
@@ -90,13 +90,11 @@ structure AxisSystem (L : Set (Set P)) (B : P → P → P → Prop)
   perp : ArePerpLines L B cong xAxis.l yAxis.l
   /-- Common origin of both axes. -/
   origin_eq : xAxis.origin.1 = yAxis.origin.1
-  /-- Congruence of the unit segments along both axes. -/
-  unit_cong : cong xAxis.origin.1 xAxis.unitPt.1 yAxis.origin.1 yAxis.unitPt.1
 
 namespace AxisSystem
 
 /-- The common origin point of an `AxisSystem`. -/
-def origin (ax : AxisSystem L B cong) : P := ax.xAxis.origin.1
+@[expose] def origin (ax : AxisSystem L B cong) : P := ax.xAxis.origin.1
 
 @[simp] lemma origin_def (ax : AxisSystem L B cong) : ax.origin = ax.xAxis.origin.1 := rfl
 
@@ -161,7 +159,7 @@ lemma perpFoot_of_mem (hF : EuclidFoundation L B cong) (hDrop : HasDropPerpendic
     {l : Set P} (hl : l ∈ L) {p : P} (hp : p ∈ l) :
     perpFoot hF hDrop hl p = ⟨p, hp⟩ := by
   classical
-  exact dite_eq_left hp
+  exact (dite_eq_left hp : perpFoot hF hDrop hl p = ⟨p, hp⟩)
 
 lemma perpFoot_spec_of_notMem (hF : EuclidFoundation L B cong)
     (hDrop : HasDropPerpendicular L B cong) {l : Set P} (hl : l ∈ L) {p : P} (hp : p ∉ l) :
@@ -337,7 +335,7 @@ lemma orderedLineCoord_orderedLineEquiv (hF : EuclidFoundation L B cong)
 
 /-- **Rectilinear coordinates** in $T \times T$ of a point `p : P` relative to an `AxisSystem`
 `ax` and a reference ordered line `ol₀` (`Eucl.tex` Section 8). -/
-noncomputable def rectilinearCoords (hF : EuclidFoundation L B cong)
+@[expose] noncomputable def rectilinearCoords (hF : EuclidFoundation L B cong)
     (hDrop : HasDropPerpendicular L B cong) (ol₀ : OrderedLine L B)
     (ax : AxisSystem L B cong) (p : P) :
     LineTranslation hF.incidence hF.betweenness hF.congruence hF.midpoints ol₀ ×
@@ -373,7 +371,7 @@ theorem rectilinearCoords_injective (hF : EuclidFoundation L B cong)
     by_cases hqx : q ∈ ax.xAxis.l
     · exact (hcase ax hx.symm hy.symm hqx).symm
     let axSwap : AxisSystem L B cong :=
-      ⟨ax.yAxis, ax.xAxis, ax.perp.symm, ax.origin_eq.symm, hF.congruence.symm ax.unit_cong⟩
+      ⟨ax.yAxis, ax.xAxis, ax.perp.symm, ax.origin_eq.symm⟩
     by_cases hpy : p ∈ ax.yAxis.l
     · exact hcase axSwap hy hx hpy
     by_cases hqy : q ∈ ax.yAxis.l
@@ -824,7 +822,7 @@ theorem preserves_angleCong (hF : EuclidFoundation L B cong) (φ : RigidMotion c
     hC.trans (ψ.cong_apply a₂ c₂) (hC.trans hac (hC.symm (ψ.cong_apply a₁ c₁)))⟩
 
 /-- Image of an ordered line under a rigid motion. -/
-def mapOrderedLine (hF : EuclidFoundation L B cong) (φ : RigidMotion cong)
+@[expose] def mapOrderedLine (hF : EuclidFoundation L B cong) (φ : RigidMotion cong)
     (ol : OrderedLine L B) : OrderedLine L B where
   l := φ '' ol.l
   mem_lines := φ.image_line_mem hF ol.mem_lines
@@ -875,9 +873,6 @@ def mapAxisSystem (hF : EuclidFoundation L B cong) (φ : RigidMotion cong)
   yAxis := φ.mapOrderedLine hF ax.yAxis
   perp := (φ.preserves_arePerpLines hF ax.xAxis.l ax.yAxis.l).mp ax.perp
   origin_eq := congrArg φ ax.origin_eq
-  unit_cong :=
-    hF.congruence.trans (φ.cong_apply _ _)
-      (hF.congruence.trans ax.unit_cong (hF.congruence.symm (φ.cong_apply _ _)))
 
 /-- A rigid motion preserves perpendicular feet. -/
 theorem preserves_perpFoot (hF : EuclidFoundation L B cong)
@@ -898,17 +893,15 @@ end RigidMotion
 
 /-- Predicate asserting that `f : P → P` maps the system of axes `ax` to `ax'` via the canonical
 coordinate-preserving bijections `orderedLineEquiv` (`Eucl.tex` Section 8, lines 595--601). -/
-def IsAxisSystemMap (hL : IsIncidenceGeometry L) (hB : BetweennessAxioms L B)
+@[expose] def IsAxisSystemMap (hL : IsIncidenceGeometry L) (hB : BetweennessAxioms L B)
     (hC : SegmentCongruenceAxioms L B cong) (ax ax' : AxisSystem L B cong) (f : P → P) : Prop :=
-  cong ax.xAxis.origin.1 ax.xAxis.unitPt.1 ax'.xAxis.origin.1 ax'.xAxis.unitPt.1 ∧
-    (∀ x : ax.xAxis.l, f x.1 = (orderedLineEquiv hL hB hC ax.xAxis ax'.xAxis x).1) ∧
+  (∀ x : ax.xAxis.l, f x.1 = (orderedLineEquiv hL hB hC ax.xAxis ax'.xAxis x).1) ∧
     (∀ y : ax.yAxis.l, f y.1 = (orderedLineEquiv hL hB hC ax.yAxis ax'.yAxis y).1)
 
 lemma RigidMotion.isAxisSystemMap_mapAxisSystem (hF : EuclidFoundation L B cong)
     (φ : RigidMotion cong) (ax : AxisSystem L B cong) :
     IsAxisSystemMap hF.incidence hF.betweenness hF.congruence ax (φ.mapAxisSystem hF ax) φ :=
-  ⟨hF.congruence.symm (φ.cong_apply ax.xAxis.origin.1 ax.xAxis.unitPt.1),
-   fun x ↦ congrArg Subtype.val (φ.mapOrderedLine_apply_eq_orderedLineEquiv hF ax.xAxis x),
+  ⟨fun x ↦ congrArg Subtype.val (φ.mapOrderedLine_apply_eq_orderedLineEquiv hF ax.xAxis x),
    fun y ↦ congrArg Subtype.val (φ.mapOrderedLine_apply_eq_orderedLineEquiv hF ax.yAxis y)⟩
 
 end RigidMotionsAndPreservation

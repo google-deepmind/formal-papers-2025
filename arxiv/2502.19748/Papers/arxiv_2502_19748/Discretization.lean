@@ -19,11 +19,10 @@ import Mathlib.Topology.ContinuousOn
 /-!
 # Forward-Euler Age-Time Discretization, Piecewise-Linear Embedding, and Uniform Ball Retention
 
-Section 3.2 (`\label{sec:discretization}`, `\eqref{eq:Xnum}`–`\eqref{eq:Y2num_init}`) and
-Appendix A.4 (`\label{lemma:mintime}`, `\eqref{eq:Xk+1}`–`\eqref{eq:Uk+1}`) of Luis Suarez,
-Maria K. Cameron, William F. Fagan, and Doron Levy, *A predator-prey model with age-structured
-role reversal* (`arXiv:2502.19748v2`), formalized under standard Lean axioms: mesh trapezoidal
-sums, the Forward-Euler scheme, the compiled Section 3.2 lagged recurrence counterexample
+Section 3.2 (Eqs. (3.3)–(3.11)) and Appendix A.4 (Lemma A.4) of Luis Suarez, Maria K. Cameron,
+William F. Fagan, and Doron Levy, *A predator-prey model with age-structured role reversal*
+(`arXiv:2502.19748v2`), formalized under standard Lean axioms: mesh trapezoidal sums, the
+Forward-Euler scheme, the compiled Section 3.2 lagged recurrence counterexample
 `compiled_discreteY_lag_counterexample`, piecewise-linear `PreyPredatorSpace` embeddings, and
 uniform ball-retention theorems `lemma_mintime` and `lemma_mintime_nonneg_init`.
 -/
@@ -38,6 +37,7 @@ open scoped Topology
 /-! ## Section 3.2: Composite Trapezoidal Sums -/
 
 /-- Composite trapezoidal sum with step `h` across nodal indices `[a_idx, b_idx]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteTrap (h : ℝ) (a_idx b_idx : ℕ) (U : ℕ → ℝ) : ℝ :=
   if a_idx < b_idx then h * ((U a_idx + U b_idx) / 2 + ∑ k ∈ Finset.Ico (a_idx + 1) b_idx, U k)
   else 0
@@ -140,6 +140,7 @@ theorem discreteTrap_add_adjacent (h : ℝ) {a_idx m b_idx : ℕ} (ham : a_idx �
     discreteTrap h a_idx m U + discreteTrap h m b_idx U = discreteTrap h a_idx b_idx U := by
   simpa only [discreteTrap_eq_sum_Ico] using Finset.sum_Ico_consecutive _ ham hmb
 /-- Discrete trapezoidal approximation `Y₁` of juvenile predators on `[0, N₁]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteY1 (h : ℝ) (N₁ : ℕ) (U : ℕ → ℝ) : ℝ := discreteTrap h 0 N₁ U
 /-- Function-level unfolding of `discreteY1`. -/
 theorem discreteY1_def : discreteY1 = fun h N₁ U ↦ discreteTrap h 0 N₁ U := by rfl
@@ -147,6 +148,7 @@ theorem discreteY1_def : discreteY1 = fun h N₁ U ↦ discreteTrap h 0 N₁ U :
 @[simp] theorem discreteY1_apply (h : ℝ) (N₁ : ℕ) (U : ℕ → ℝ) :
     discreteY1 h N₁ U = discreteTrap h 0 N₁ U := by rfl
 /-- Discrete trapezoidal approximation `Y₂` of adult predators on `[N₁, N₂]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteY2 (h : ℝ) (N₁ N₂ : ℕ) (U : ℕ → ℝ) : ℝ := discreteTrap h N₁ N₂ U
 /-- Function-level unfolding of `discreteY2`. -/
 theorem discreteY2_def : discreteY2 = fun h N₁ N₂ U ↦ discreteTrap h N₁ N₂ U := by rfl
@@ -154,6 +156,7 @@ theorem discreteY2_def : discreteY2 = fun h N₁ N₂ U ↦ discreteTrap h N₁ 
 @[simp] theorem discreteY2_apply (h : ℝ) (N₁ N₂ : ℕ) (U : ℕ → ℝ) :
     discreteY2 h N₁ N₂ U = discreteTrap h N₁ N₂ U := by rfl
 /-- Discrete trapezoidal renewal boundary sum approximating newborn predators at age zero. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteBirth (k ζ ν τ_star : ℝ) (B_tilde : ℝ → ℝ) (h : ℝ) (N₂ : ℕ)
     (X : ℝ) (U : ℕ → ℝ) : ℝ :=
   discreteTrap h 0 N₂ (fun j ↦ birthRate k ζ ν τ_star B_tilde X ((j : ℝ) * h) * U j)
@@ -166,6 +169,7 @@ theorem discreteBirth_def (k ζ ν τ_star : ℝ) (B_tilde : ℝ → ℝ) :
     (X : ℝ) (U : ℕ → ℝ) : discreteBirth k ζ ν τ_star B_tilde h N₂ X U =
       discreteTrap h 0 N₂ (fun j ↦ birthRate k ζ ν τ_star B_tilde X ((j : ℝ) * h) * U j) := by rfl
 /-- Composite trapezoidal `L¹` seminorm of a nodal age profile `U` on `[0, N₂]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteAbsNorm (h : ℝ) (N₂ : ℕ) (U : ℕ → ℝ) : ℝ :=
   discreteTrap h 0 N₂ (fun j ↦ |U j|)
 /-- Function-level unfolding of `discreteAbsNorm`. -/
@@ -182,6 +186,7 @@ theorem discreteAbsNorm_eq_discreteTrap_of_nonneg (h : ℝ) {N₂ : ℕ} {U : �
     (hU : ∀ j ≤ N₂, 0 ≤ U j) : discreteAbsNorm h N₂ U = discreteTrap h 0 N₂ U :=
   discreteTrap_congr h fun j hj ↦ abs_of_nonneg (hU j (Finset.mem_Icc.mp hj).2)
 /-- Combined discrete product norm `|X| + discreteAbsNorm h N₂ U`. -/
+@[nolint defsWithUnderscore]
 noncomputable def discreteTotalNorm (h : ℝ) (N₂ : ℕ) (X : ℝ) (U : ℕ → ℝ) : ℝ :=
   |X| + discreteAbsNorm h N₂ U
 /-- Function-level unfolding of `discreteTotalNorm`. -/
@@ -191,9 +196,10 @@ theorem discreteTotalNorm_def :
 @[simp] theorem discreteTotalNorm_apply (h : ℝ) (N₂ : ℕ) (X : ℝ) (U : ℕ → ℝ) :
     discreteTotalNorm h N₂ X U = |X| + discreteAbsNorm h N₂ U := by rfl
 
-/-! ## Section 3.2: Forward-Euler Scheme (`\eqref{eq:Xnum}`–`\eqref{eq:Unum_init}`) -/
+/-! ## Section 3.2: Forward-Euler Scheme (Eqs. (3.3)–(3.11)) -/
 
 /-- One Forward-Euler step for the prey population `X`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerPreyStep (r a s b h : ℝ) (N₁ N₂ : ℕ) (X : ℝ) (U : ℕ → ℝ) : ℝ :=
   X * (1 + h * (r - a * X + s * discreteY1 h N₁ U - b * discreteY2 h N₁ N₂ U))
 /-- Function-level unfolding of `eulerPreyStep`. -/
@@ -207,6 +213,7 @@ theorem eulerPreyStep_def (r a s b : ℝ) : eulerPreyStep r a s b = fun h N₁ N
 section PredatorStep
 variable (k g ζ μ_M ρ ν τ_star : ℝ) (B_tilde μ_B : ℝ → ℝ)
 /-- One Forward-Euler characteristic step with trapezoidal renewal for the predator profile. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerPredatorStep (h : ℝ) (N₂ : ℕ) (X : ℝ) (U : ℕ → ℝ) : ℕ → ℝ
   | 0 => discreteBirth k ζ ν τ_star B_tilde h N₂ X U
   | j + 1 =>
@@ -234,6 +241,7 @@ theorem eulerPredatorStep_succ_of_le (h : ℝ) {N₂ j : ℕ} (hj : j + 1 ≤ N�
 end PredatorStep
 
 /-- Initial nodal predator profile sampled on `[0, N₂]` with step `h`. -/
+@[nolint defsWithUnderscore]
 def eulerInitPredator (h : ℝ) (N₂ : ℕ) (u₀ : ℝ → ℝ) (j : ℕ) : ℝ :=
   if j ≤ N₂ then u₀ ((j : ℝ) * h) else 0
 /-- Function-level unfolding of `eulerInitPredator`. -/
@@ -251,6 +259,7 @@ section Trajectory
 variable (r a s b k g ζ μ_M ρ ν τ_star : ℝ) (B_tilde μ_B : ℝ → ℝ) (h : ℝ) (N₁ N₂ : ℕ)
   (x₀ : ℝ) (u₀ : ℝ → ℝ)
 /-- Full Forward-Euler discrete trajectory `n ↦ (X[n], U[n, ·])`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerTrajectory : ℕ → ℝ × (ℕ → ℝ)
   | 0 => (x₀, eulerInitPredator h N₂ u₀)
   | n + 1 =>
@@ -271,12 +280,14 @@ noncomputable def eulerTrajectory : ℕ → ℝ × (ℕ → ℝ)
          (eulerTrajectory r a s b k g ζ μ_M ρ ν τ_star B_tilde μ_B h N₁ N₂ x₀ u₀ n).1
          (eulerTrajectory r a s b k g ζ μ_M ρ ν τ_star B_tilde μ_B h N₁ N₂ x₀ u₀ n).2) := by rfl
 /-- Prey coordinate `X[n]` of the Forward-Euler trajectory. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerPrey (n : ℕ) : ℝ :=
   (eulerTrajectory r a s b k g ζ μ_M ρ ν τ_star B_tilde μ_B h N₁ N₂ x₀ u₀ n).1
 /-- Function-level unfolding of `eulerPrey`. -/
 theorem eulerPrey_def : eulerPrey r a s b k g ζ μ_M ρ ν τ_star B_tilde μ_B h N₁ N₂ x₀ u₀ = fun n ↦
     (eulerTrajectory r a s b k g ζ μ_M ρ ν τ_star B_tilde μ_B h N₁ N₂ x₀ u₀ n).1 := by rfl
 /-- Predator nodal profile `U[n, ·]` of the Forward-Euler trajectory. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerPredator (n : ℕ) : ℕ → ℝ :=
   (eulerTrajectory r a s b k g ζ μ_M ρ ν τ_star B_tilde μ_B h N₁ N₂ x₀ u₀ n).2
 /-- Function-level unfolding of `eulerPredator`. -/
@@ -307,6 +318,7 @@ end Trajectory
 /-! ## Piecewise-Linear Age Interpolant and `PreyPredatorSpace` Embedding -/
 
 /-- Continuous piecewise-linear age interpolant on `[0, N₂ * h]` supported on `[0, N₂ * h]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def piecewiseLinearAge (h : ℝ) (N₂ : ℕ) (U : ℕ → ℝ) (τ : ℝ) : ℝ :=
   if 0 < h ∧ 0 < N₂ ∧ τ ∈ Icc 0 ((N₂ : ℝ) * h) then
     let j := min (N₂ - 1) ⌊τ / h⌋₊; let θ := (τ - (j : ℝ) * h) / h
@@ -450,6 +462,7 @@ theorem integral_piecewiseLinearAge_adult {h : ℝ} {N₁ N₂ : ℕ} (U : ℕ �
     integral_piecewiseLinearAge_Icc U hh hN le_rfl, discreteY2_apply]
 
 /-- Embedding of a discrete state `(X, U)` into `PreyPredatorSpace (N₂ * h)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerStateLp (h : ℝ) (N₂ : ℕ) (X : ℝ) (U : ℕ → ℝ) :
     PreyPredatorSpace ((N₂ : ℝ) * h) :=
   WithLp.toLp 1 (X, (memLp_piecewiseLinearAge h N₂ U).toLp (piecewiseLinearAge h N₂ U))
@@ -477,6 +490,7 @@ section TrajectoryLp
 variable (r a s b k g ζ μ_M ρ ν τ_star : ℝ) (B_tilde μ_B : ℝ → ℝ) (h : ℝ) (N₁ N₂ : ℕ)
   (x₀ : ℝ) (u₀ : ℝ → ℝ)
 /-- Embedding of the `n`-th Forward-Euler iterate into `PreyPredatorSpace (N₂ * h)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerTrajectoryLp (n : ℕ) : PreyPredatorSpace ((N₂ : ℝ) * h) :=
   eulerStateLp h N₂ (eulerPrey r a s b k g ζ μ_M ρ ν τ_star B_tilde μ_B h N₁ N₂ x₀ u₀ n)
     (eulerPredator r a s b k g ζ μ_M ρ ν τ_star B_tilde μ_B h N₁ N₂ x₀ u₀ n)
@@ -534,8 +548,7 @@ theorem norm_eulerStateLp_eq_of_nonneg {h : ℝ} (hh : 0 < h) {N₂ : ℕ} (X : 
   rw [norm_preyPredatorSpace_eq, eulerStateLp_fst, discreteTotalNorm_apply,
     norm_eulerStateLp_snd_eq_of_nonneg hh X hU]
 
-/-! ## Appendix A.4: Uniform Minimal Ball-Retention Time
-(`\label{lemma:mintime}`, `\eqref{eq:Xk+1}`, `\eqref{eq:Uk+1}`) -/
+/-! ## Appendix A.4: Uniform Minimal Ball-Retention Time (Lemma A.4) -/
 
 private noncomputable def birthRateBound (k ζ B₀ R : ℝ) : ℝ :=
   |k| * max R 0 + max B₀ 0 * (1 + Real.exp (|ζ| * max R 0))
@@ -547,6 +560,7 @@ private lemma exp_neg_mul_le {c X R' : ℝ} (hX : |X| ≤ R') :
     (by rw [abs_mul, abs_neg]; exact mul_le_mul_of_nonneg_left hX (abs_nonneg c)))
 
 /-- Explicit positive mesh-independent one-step growth constant for `discreteTotalNorm`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mintimeGrowthConst (r a s b k g ζ μ_M ρ B₀ M_B R u₀_zero : ℝ) : ℝ :=
   let R' := max R 0
   let B_max := |k| * R' + max B₀ 0 * (1 + Real.exp (|ζ| * R'))
@@ -794,8 +808,7 @@ theorem lemma_mintime_nonneg_init (hR : R₀ < R)
   exact hball hh hN₁ hN hτ_max (hinit_eq ▸ hinit0) n hn
 end Mintime
 
-/-! ## Compiled Section 3.2 Lagged Recurrence Counterexample
-(`\eqref{eq:Y1num}`–`\eqref{eq:Y2num_init}`) -/
+/-! ## Compiled Section 3.2 Lagged Recurrence Counterexample (Eqs. (3.5)–(3.11)) -/
 
 section CompiledLiteralTrajectory
 
@@ -804,6 +817,7 @@ variable (r a s b k g ζ μ_M ρ ν τ_star : ℝ) (B_tilde μ_B : ℝ → ℝ) 
 
 /-- Literal compiled lagged Forward-Euler recurrence for `(X[n], U[n, ·], Y₁[n], Y₂[n])` in
 which `Y₁[n + 1]` and `Y₂[n + 1]` integrate `U[n, ·]` rather than `U[n + 1, ·]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def compiledLiteralEulerTrajectory : ℕ → ℝ × (ℕ → ℝ) × ℝ × ℝ
   | 0 =>
       (x₀, eulerInitPredator h N₂ u₀,
@@ -867,6 +881,7 @@ theorem compiledLiteralEulerTrajectory_def :
             n).2.1) := by rfl
 
 /-- Prey coordinate `X[n]` of the literal compiled lagged Forward-Euler trajectory. -/
+@[nolint defsWithUnderscore]
 noncomputable def compiledLiteralEulerPrey (n : ℕ) : ℝ :=
   (compiledLiteralEulerTrajectory r a s b k g ζ μ_M ρ ν τ_star B_tilde μ_B h N₁ N₂ x₀ u₀ n).1
 

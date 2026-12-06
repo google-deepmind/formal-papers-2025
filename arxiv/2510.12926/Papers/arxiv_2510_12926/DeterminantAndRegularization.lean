@@ -11,11 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-public import Papers.arxiv_2510_12926.Defs
 import PaperLib.LinearAlgebra.Matrix.Adjugate
+import Papers.arxiv_2510_12926.Defs
 import TauCeti.LinearAlgebra.ExteriorAlgebra.Contraction
 
 /-!
@@ -1058,5 +1059,11 @@ theorem tendsto_omega_regularized_sum {M D : ℕ} (hM : 0 < M) (hD : 0 < D) (hDM
       simp_rw [Finset.sum_insert ha]
       exact (hterm a).add ih
   exact hsum (Finset.range (M + 1))
+
+attribute [nolint defsWithUnderscore]
+  nonEuclideanWedgedJacobian nonEuclideanWedgedColEquiv nonEuclideanWedgedSquareMatrix
+  nonEuclideanInscribedJacobian nonEuclideanInscribedRowEquiv nonEuclideanInscribedColEquiv
+  nonEuclideanInscribedSquareMatrix gramMatrixOfCols inscribedBorderedMatrix
+  grassmannBar grassmannVar berezinIntegral berezinExpQuad
 
 end Papers.arxiv_2510_12926

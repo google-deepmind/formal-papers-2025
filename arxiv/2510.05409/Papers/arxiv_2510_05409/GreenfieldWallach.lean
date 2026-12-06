@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo L. Dattori da Silva, André Pedroso
-   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409,
+   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409v1,
    https://arxiv.org/abs/2510.05409. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,13 +10,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.RepresentationTheory.Continuous.CompactLieCartan
+public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import Papers.arxiv_2510_05409.DirectionalPoincare
 public import TauCeti.Geometry.Lie.Adjoint.Derivation
-public import TauCeti.Geometry.Lie.Adjoint.Exponential.Formula
-public import TauCeti.Geometry.Lie.Exponential.Generation
+public import TauCeti.Geometry.Lie.Exponential.CommutativeGroup.Classification
+public import TauCeti.Geometry.Manifold.IsManifold.Pi
 public import TauCeti.RepresentationTheory.Compact.UnitaryModel
 
+import PaperLib.RepresentationTheory.Continuous.CompactLieCartan
+import TauCeti.Geometry.Lie.Adjoint.Exponential.Formula
+import TauCeti.Geometry.Lie.AutomaticSmoothness
+import TauCeti.Geometry.Lie.Exponential.Generation
+import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 
@@ -24,7 +29,7 @@ import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 # Infinitesimal Symbols of Left-Invariant Vector Fields and Greenfield--Wallach Torus Rigidity
 
 This module connects the Fourier-multiplier symbol calculus of Section 3.1
-(`Papers.«arxiv-2510.05409».DirectionalPoincare`) to genuine real left-invariant vector fields
+(`Papers.arxiv_2510_05409.DirectionalPoincare`) to genuine real left-invariant vector fields
 `Y : LeftInvariantDerivation 𝓘(ℝ, E) G` on a compact connected Hausdorff smooth Lie group `G`,
 and proves Greenfield--Wallach torus rigidity (`greenfield_wallach_torus_rigidity`), the sufficiency
 direction of Proposition 3.1 (`directional_poincare_meanZero_mpr`), and Corollary 3.2
@@ -51,33 +56,33 @@ direction of Proposition 3.1 (`directional_poincare_meanZero_mpr`), and Corollar
    `directional_poincare_meanZero_iff`, `coro_poincare_implies_torus`)**:
    Combining `greenfield_wallach_torus_rigidity` with `directional_poincare_meanZero_mp` and
    `directional_poincare_meanZero_of_dim_eq_one` establishes the full equivalence of Proposition 3.1
-   (`\label{prop_necessary}`) and the torus rigidity corollary
-   (`\label{coro_poincare_implies_torus}`) unconditionally.
+   (`main.tex:279`) and the torus rigidity corollary
+   (Corollary 3.2, `main.tex:331`) unconditionally.
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.05409».infinitesimalRep`
-* `Papers.«arxiv-2510.05409».lieVectorFieldSymbol`,
-  `Papers.«arxiv-2510.05409».lieVectorFieldSymbol_skew_hermitian`,
-  `Papers.«arxiv-2510.05409».lieVectorFieldSymbol_trivial`,
-  `Papers.«arxiv-2510.05409».lieRealVectorFieldSymbol`
-* `Papers.«arxiv-2510.05409».greenfield_wallach_torus_rigidity`
-* `Papers.«arxiv-2510.05409».directional_poincare_meanZero_mpr`,
-  `Papers.«arxiv-2510.05409».directional_poincare_meanZero_iff`,
-  `Papers.«arxiv-2510.05409».coro_poincare_implies_torus`
+* `Papers.arxiv_2510_05409.infinitesimalRep`
+* `Papers.arxiv_2510_05409.lieVectorFieldSymbol`,
+  `Papers.arxiv_2510_05409.lieVectorFieldSymbol_skew_hermitian`,
+  `Papers.arxiv_2510_05409.lieVectorFieldSymbol_trivial`,
+  `Papers.arxiv_2510_05409.lieRealVectorFieldSymbol`
+* `Papers.arxiv_2510_05409.greenfield_wallach_torus_rigidity`
+* `Papers.arxiv_2510_05409.directional_poincare_meanZero_mpr`,
+  `Papers.arxiv_2510_05409.directional_poincare_meanZero_iff`,
+  `Papers.arxiv_2510_05409.coro_poincare_implies_torus`
 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2 (`\label{sect_pre}`): matrix symbol `\sigma_Y(\xi) = d\xi(Y)` of a real
+  * Section 2: matrix symbol `\sigma_Y(\xi) = d\xi(Y)` of a real
     left-invariant vector field `Y` (`lieVectorFieldSymbol`, `lieVectorFieldSymbol_skew_hermitian`).
-  * Proposition (`\label{prop_necessary}`): `directional_poincare_meanZero_mpr`,
+  * Proposition 3.1: `directional_poincare_meanZero_mpr`,
     `directional_poincare_meanZero_iff`.
-  * Corollary (`\label{coro_poincare_implies_torus}`): `greenfield_wallach_torus_rigidity`,
+  * Corollary 3.2: `greenfield_wallach_torus_rigidity`,
     `coro_poincare_implies_torus`.
 -/
 
-@[expose] public section
+public section
 
 open Manifold MeasureTheory Matrix TauCeti
 open scoped ContDiff InnerProductSpace BigOperators
@@ -274,6 +279,66 @@ theorem toEuclideanLin_lieVectorFieldSymbol {ι : Type*} (models : ι → TauCet
     exact mul_comm _ _
   rw [hrhs]
   simp [Matrix.toEuclideanLin, Matrix.mulVec, dotProduct]
+
+private theorem infinitesimalRep_eq_mfderiv [CompactSpace G]
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
+    (π : ContRepresentation ℂ G V) (hπ : Continuous π)
+    (Z : LeftInvariantDerivation 𝓘(ℝ, E) G) :
+    infinitesimalRep π Z =
+      mfderiv 𝓘(ℝ, E) 𝓘(ℝ, V →L[ℂ] V) π 1
+        (leftInvariantDerivationEquivGroupLieAlgebra (I := 𝓘(ℝ, E)) (G := G)
+          BoundarylessManifold.isInteriorPoint Z) := by
+  let v := leftInvariantDerivationEquivGroupLieAlgebra (I := 𝓘(ℝ, E)) (G := G)
+    BoundarylessManifold.isInteriorPoint Z
+  have h1 := (π.mdifferentiableAt_one hπ).hasMFDerivAt.hasDerivAt_comp_mulInvariantExp_smul_zero v
+  have hfun : (fun t : ℝ => π (mulInvariantExp (I := 𝓘(ℝ, E)) (G := G) (t • v))) =
+      fun t : ℝ => π (lieExp (I := 𝓘(ℝ, E)) (t • Z)) := by
+    funext t
+    rw [lieExp_eq_mulInvariantExp, map_smul]
+  rw [hfun] at h1
+  exact (hasDerivAt_comp_lieExp_smul π hπ Z).unique h1
+
+/-- `infinitesimalRep` is additive in the left-invariant vector field. -/
+theorem infinitesimalRep_add [CompactSpace G]
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
+    (π : ContRepresentation ℂ G V) (hπ : Continuous π)
+    (X Y : LeftInvariantDerivation 𝓘(ℝ, E) G) :
+    infinitesimalRep π (X + Y) = infinitesimalRep π X + infinitesimalRep π Y := by
+  rw [infinitesimalRep_eq_mfderiv π hπ (X + Y), infinitesimalRep_eq_mfderiv π hπ X,
+    infinitesimalRep_eq_mfderiv π hπ Y, map_add, map_add]
+  ext v; rfl
+
+/-- `infinitesimalRep` is `ℝ`-homogeneous in the left-invariant vector field. -/
+theorem infinitesimalRep_smul [CompactSpace G]
+    {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [FiniteDimensional ℂ V]
+    (π : ContRepresentation ℂ G V) (hπ : Continuous π)
+    (c : ℝ) (X : LeftInvariantDerivation 𝓘(ℝ, E) G) :
+    infinitesimalRep π (c • X) = c • infinitesimalRep π X := by
+  rw [infinitesimalRep_eq_mfderiv π hπ (c • X), infinitesimalRep_eq_mfderiv π hπ X, map_smul,
+    map_smul]
+  ext v; rfl
+
+/-- `lieVectorFieldSymbol` is additive in the left-invariant vector field. -/
+theorem lieVectorFieldSymbol_add [CompactSpace G]
+    {ι : Type*} (models : ι → TauCeti.IrrepModel ℂ G)
+    (X Y : LeftInvariantDerivation 𝓘(ℝ, E) G) (i : ι) :
+    lieVectorFieldSymbol models (X + Y) i =
+      lieVectorFieldSymbol models X i + lieVectorFieldSymbol models Y i := by
+  ext r c
+  rw [Matrix.add_apply, lieVectorFieldSymbol_apply, lieVectorFieldSymbol_apply,
+    lieVectorFieldSymbol_apply, infinitesimalRep_add (models i).rep (models i).continuous_rep X Y,
+    FunLike.coe_add, Pi.add_apply, PiLp.add_apply]
+
+/-- `lieVectorFieldSymbol` is `ℝ`-homogeneous in the left-invariant vector field. -/
+theorem lieVectorFieldSymbol_smul [CompactSpace G]
+    {ι : Type*} (models : ι → TauCeti.IrrepModel ℂ G)
+    (c : ℝ) (X : LeftInvariantDerivation 𝓘(ℝ, E) G) (i : ι) :
+    lieVectorFieldSymbol models (c • X) i =
+      (c : ℂ) • lieVectorFieldSymbol models X i := by
+  ext r c'
+  rw [Matrix.smul_apply, lieVectorFieldSymbol_apply, lieVectorFieldSymbol_apply,
+    infinitesimalRep_smul (models i).rep (models i).continuous_rep c X,
+    FunLike.coe_smul, Pi.smul_apply, PiLp.smul_apply, Complex.coe_smul]
 
 /-- The matrix symbol `\sigma_Y(\xi)` of a real left-invariant vector field `Y` is skew-Hermitian
 on every unitary irreducible model: `\sigma_Y(\xi)^* = -\sigma_Y(\xi)`. -/
@@ -574,8 +639,8 @@ private noncomputable def adComplexLinear (g : G) :
         z.re • TauCeti.Lie.Ad (I := 𝓘(ℝ, E)) g x.im + z.im • TauCeti.Lie.Ad (I := 𝓘(ℝ, E)) g x.re
       simp [map_add, map_smul])
 
-/-- **Greenfield--Wallach torus rigidity** (`\label{prop_necessary}`,
-`\label{coro_poincare_implies_torus}`):
+/-- **Greenfield--Wallach torus rigidity** (Proposition 3.1,
+Corollary 3.2):
 if a real left-invariant vector field `Y` on a compact connected Hausdorff smooth Lie group `G`
 satisfies `\lambda_{\min}[\sigma_Y(\xi)] \ge C \langle \xi \rangle^{-(\delta - 1)}` for all
 non-trivial `[\xi] \ne [\mathbf{1}_G]`, then `G` is a torus (`IsMulCommutative G` and every
@@ -940,7 +1005,7 @@ theorem greenfield_wallach_torus_rigidity
       exact hk_ne huSub_mem_inv
     exact hv_ne (hker_triv i hi_ne v hdv)
 
-/-- **Proposition 3.1 (`\label{prop_necessary}`), unconditional sufficiency direction**:
+/-- **Proposition 3.1, unconditional sufficiency direction**:
 For any real left-invariant vector field `Y` on a compact connected Hausdorff smooth Lie group `G`
 and `\delta \ge 1`, `\lambda_{\min}[\sigma_Y(\xi)] \ge C \langle \xi \rangle^{-(\delta - 1)}` for
 all non-trivial `[\xi] \ne [\mathbf{1}_G]` implies the directional Poincaré inequality on all
@@ -970,7 +1035,7 @@ theorem directional_poincare_meanZero_mpr
   exact (directional_poincare_meanZero_of_dim_eq_one hdim hν hMin hGap
     Ysym.toFourierMultiplierSymbol Ysym.symbol_trivial hδ).mpr ⟨C, hC, hsv⟩
 
-/-- **Proposition 3.1 (`\label{prop_necessary}`), unconditional full equivalence**:
+/-- **Proposition 3.1, unconditional full equivalence**:
 For any real left-invariant vector field `Y` on a compact connected Hausdorff smooth Lie group `G`
 and `\delta \ge 1`, the directional Poincaré inequality holds on all mean-value-zero
 `u \in H^1(G)` if and only if there exists `C > 0` such that
@@ -998,11 +1063,24 @@ theorem directional_poincare_meanZero_iff
   ⟨directional_poincare_meanZero_mp hν hδ,
     directional_poincare_meanZero_mpr hSkel hν hTriv hMin hGap Y hOrder hδ⟩
 
-/-- **Corollary 3.2 (`\label{coro_poincare_implies_torus}`), unconditional**:
+private theorem piCircleLieGroup (n : ℕ) :
+    LieGroup (ModelWithCorners.pi fun _ : Fin n => 𝓡 1) ∞ (Fin n → Circle) where
+  contMDiff_mul := by
+    rw [contMDiff_pi_iff]
+    intro i
+    exact ((contMDiff_apply (Ii := fun _ : Fin n => 𝓡 1) (i := i)).comp contMDiff_fst).mul
+      ((contMDiff_apply (Ii := fun _ : Fin n => 𝓡 1) (i := i)).comp contMDiff_snd)
+  contMDiff_inv := by
+    rw [contMDiff_pi_iff]
+    intro i
+    exact (contMDiff_apply (Ii := fun _ : Fin n => 𝓡 1) (i := i)).inv
+
+/-- **Corollary 3.2, unconditional**:
 If a real left-invariant vector field `Y` on a compact connected Hausdorff smooth Lie group `G`
 satisfies the directional Poincaré inequality on all mean-value-zero `u \in H^1(G)`, then `G` is a
-torus (`IsMulCommutative G` and every irreducible unitary representation of `G` is
-one-dimensional). -/
+torus: `G` is commutative, every irreducible unitary representation of `G` is one-dimensional,
+and `G` is isomorphic as a smooth Lie group to `\mathbb{T}^{\dim G}`
+(`Fin (Module.finrank ℝ E) → Circle`). -/
 theorem coro_poincare_implies_torus
     [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [PreconnectedSpace G]
     {ι : Type*} {models : ι → TauCeti.IrrepModel ℂ G}
@@ -1014,9 +1092,22 @@ theorem coro_poincare_implies_torus
       gradientNorm ν u ^ (δ - 1) *
           sobolevNorm ν 0 (multiplierApply (lieVectorFieldSymbol models Y) u) ≥
         c * sobolevNorm ν 0 u ^ δ) :
-    IsMulCommutative G ∧ ∀ i : ι, (models i).dim = 1 := by
+    IsMulCommutative G ∧ (∀ i : ι, (models i).dim = 1) ∧
+      ∃ e : G ≃ₜ* (Fin (Module.finrank ℝ E) → Circle),
+        ContMDiff 𝓘(ℝ, E)
+          (ModelWithCorners.pi fun _ : Fin (Module.finrank ℝ E) => 𝓡 1) ∞ e ∧
+        ContMDiff (ModelWithCorners.pi fun _ : Fin (Module.finrank ℝ E) => 𝓡 1)
+          𝓘(ℝ, E) ∞ e.symm := by
   obtain ⟨C, hC, hsv⟩ := directional_poincare_meanZero_mp hν hδ hP
-  exact greenfield_wallach_torus_rigidity hSkel hTriv Y hν hC hsv
+  obtain ⟨hcomm, hdim⟩ := greenfield_wallach_torus_rigidity hSkel hTriv Y hν hC hsv
+  refine ⟨hcomm, hdim, ?_⟩
+  have : IsMulCommutative G := hcomm
+  have : LieGroup (ModelWithCorners.pi fun _ : Fin (Module.finrank ℝ E) => 𝓡 1) ∞
+      (Fin (Module.finrank ℝ E) → Circle) := piCircleLieGroup (Module.finrank ℝ E)
+  obtain ⟨e⟩ := TauCeti.nonempty_continuousMulEquiv_pi_circle (I := 𝓘(ℝ, E)) (G := G)
+  exact ⟨e,
+    TauCeti.Lie.contMDiff_of_continuous_monoidHom e e.continuous,
+    TauCeti.Lie.contMDiff_of_continuous_monoidHom e.symm e.symm.continuous⟩
 
 end GreenfieldWallach
 

@@ -61,16 +61,17 @@ e-variables, e-processes, compound e-variables, and asymptotic e-variables (`arX
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2512.16759`):
+From `main.tex` (`arXiv:2512.16759v2`):
 
-- Section 1 (`main.tex:75`): Markov tail calibration for `[0, ∞]`-valued e-variables.
-- Section 2 (`main.tex:103-112`): sufficient statistics, sufficient `σ`-fields, generalized
+- Section 1 (`main.tex:69`): Markov tail calibration for `[0, ∞]`-valued e-variables.
+- Section 2.1 (`main.tex:78-87`): sufficient statistics, sufficient `σ`-fields, generalized
   (conditional) expectations, concave utility extensions, and e-variables.
-- Section 2.1 (`main.tex:199, 234`): effective null `P_eff` and ratio conventions `0/0 = 0`,
+- Section 2.3 (`main.tex:136, 161`): effective null `P_eff` and ratio conventions `0/0 = 0`,
   `∞/∞ = 1`.
-- Section 2.2 (`main.tex:278-281`): e-processes and sufficient filtrations.
-- Section 2.3 (`main.tex:335-366`): compound e-variables and (uniform) asymptotic e-variables.
-- Section 3 (`main.tex:375-381`): GRO and GROW e-variables.
+- Appendix A.4 (`main.tex:298-308`): e-processes and sufficient filtrations.
+- Appendix A.2--A.3 (`main.tex:263-295`): compound e-variables and (uniform) asymptotic
+  e-variables.
+- Section 3.1 (`main.tex:182`): GRO and GROW e-variables.
 
 ## Formalization Notes
 
@@ -89,10 +90,12 @@ namespace Papers.arxiv_2512_16759
 section ExtendedExpectation
 
 /-- Positive part `max(0, y)` of an extended real number `y : EReal`, valued in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def erealPosPart (y : EReal) : ℝ≥0∞ :=
   y.toENNReal
 
 /-- Negative part `max(0, -y)` of an extended real number `y : EReal`, valued in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def erealNegPart (y : EReal) : ℝ≥0∞ :=
   (-y).toENNReal
 
@@ -137,6 +140,7 @@ lemma measurable_erealNegPart : Measurable erealNegPart := by
 
 /-- An extended-real random variable `Y : Ω → EReal` has a *well-defined expectation* under `P`
 when at least one of `E_P[Y⁺]` or `E_P[Y⁻]` is finite. -/
+@[nolint defsWithUnderscore]
 def HasWellDefinedExpectation {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (Y : Ω → EReal) : Prop :=
   (∫⁻ ω, erealPosPart (Y ω) ∂P) < ⊤ ∨ (∫⁻ ω, erealNegPart (Y ω) ∂P) < ⊤
@@ -182,6 +186,7 @@ lemma hasWellDefinedExpectation_of_bddBelow {Ω : Type*} [MeasurableSpace Ω] {P
 
 /-- Generalized expectation `E_P[Y] = E_P[Y⁺] - E_P[Y⁻]` in `EReal` of an extended-real random
 variable `Y : Ω → EReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def erealExpectation {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (Y : Ω → EReal) : EReal :=
   ((∫⁻ ω, erealPosPart (Y ω) ∂P : ℝ≥0∞) : EReal) -
@@ -194,11 +199,13 @@ lemma erealExpectation_def {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (Y
   unfold erealExpectation; rfl
 
 /-- Truncated conditional expectation `E_P[min(X, n) | m]` in `ℝ≥0∞` at level `n : ℕ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonnegCondExpTrunc {Ω : Type*} (m : MeasurableSpace Ω)
     {mΩ : MeasurableSpace Ω} (P : Measure[mΩ] Ω) (X : Ω → ℝ≥0∞) (n : ℕ) (ω : Ω) : ℝ≥0∞ :=
   ENNReal.ofReal ((P[fun ω' ↦ (min (X ω') (n : ℝ≥0∞)).toReal | m]) ω)
 
 /-- Cumulative monotone approximation `sup_{k ≤ n} E_P[min(X, k) | m]` in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonnegCondExpStep {Ω : Type*} (m : MeasurableSpace Ω)
     {mΩ : MeasurableSpace Ω} (P : Measure[mΩ] Ω) (X : Ω → ℝ≥0∞) (n : ℕ) (ω : Ω) : ℝ≥0∞ :=
   ⨆ k ≤ n, nonnegCondExpTrunc m P X k ω
@@ -206,6 +213,7 @@ noncomputable def nonnegCondExpStep {Ω : Type*} (m : MeasurableSpace Ω)
 /-- Generalized conditional expectation `E_P[X | m]` of a `[0, ∞]`-valued random variable
 `X : Ω → ℝ≥0∞` given a `σ`-field `m`, constructed as the monotone supremum of truncated
 conditional expectations `E_P[min(X, n) | m]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nonnegCondExp {Ω : Type*} (m : MeasurableSpace Ω)
     {mΩ : MeasurableSpace Ω} (P : Measure[mΩ] Ω) (X : Ω → ℝ≥0∞) (ω : Ω) : ℝ≥0∞ :=
   ⨆ n : ℕ, nonnegCondExpStep m P X n ω
@@ -228,6 +236,7 @@ lemma nonnegCondExp_def {Ω : Type*} (m : MeasurableSpace Ω)
 
 /-- Generalized conditional expectation `E_P[Y | m] = E_P[Y⁺ | m] - E_P[Y⁻ | m]` in `EReal` of
 an extended-real random variable `Y : Ω → EReal`. -/
+@[nolint defsWithUnderscore]
 noncomputable def erealCondExp {Ω : Type*} (m : MeasurableSpace Ω)
     {mΩ : MeasurableSpace Ω} (P : Measure[mΩ] Ω) (Y : Ω → EReal) (ω : Ω) : EReal :=
   (nonnegCondExp m P (fun ω' ↦ erealPosPart (Y ω')) ω : EReal) -
@@ -248,6 +257,7 @@ section UtilityAndRatio
 
 /-- Continuous extension of a utility function `f : ℝ → ℝ` (assumed concave on `(0, ∞)`) to
 `[0, ∞] → [-∞, ∞]`, setting `f(0) = lim_{x ↓ 0} f(x)` and `f(∞) = lim_{x → ∞} f(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def extendConcaveUtility (f : ℝ → ℝ) (x : ℝ≥0∞) : EReal :=
   if x = 0 then
     liminf (fun t : ℝ ↦ (f t : EReal)) (𝓝[>] 0)
@@ -284,6 +294,7 @@ lemma extendConcaveUtility_ofReal {f : ℝ → ℝ} {r : ℝ} (hr : 0 < r) :
   simp [h0, htop, ENNReal.toReal_ofReal hr.le]
 
 /-- Extended logarithm `log : [0, ∞] → [-∞, ∞]` with `log 0 = -∞` and `log ∞ = +∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def extendLogUtility (x : ℝ≥0∞) : EReal :=
   if x = 0 then ⊥ else if x = ⊤ then ⊤ else (Real.log x.toReal : EReal)
 
@@ -312,6 +323,7 @@ lemma extendLogUtility_ofReal {r : ℝ} (hr : 0 < r) :
 
 /-- Extended-real ratio `a / b` on `[0, ∞]` following the conventions `0 / 0 = 0` and
 `∞ / ∞ = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eRatio (a b : ℝ≥0∞) : ℝ≥0∞ :=
   if a = ⊤ ∧ b = ⊤ then 1 else a / b
 
@@ -341,6 +353,7 @@ section EStatistics
 
 /-- An `[0, ∞]`-valued *e-variable* under a measure `P` is a measurable function `E : Ω → ℝ≥0∞`
 with `∫⁻ ω, E ω ∂P ≤ 1`. -/
+@[nolint defsWithUnderscore]
 def IsExtendedEVariable {Ω : Type*} [MeasurableSpace Ω] (E : Ω → ℝ≥0∞) (P : Measure Ω) : Prop :=
   Measurable E ∧ ∫⁻ ω, E ω ∂P ≤ 1
 
@@ -361,7 +374,7 @@ lemma IsExtendedEVariable.lintegral_le_one {Ω : Type*} [MeasurableSpace Ω] {E 
   (isExtendedEVariable_iff.mp h).2
 
 /-- Markov tail calibration `P {ω | 1 / α ≤ E ω} ≤ ENNReal.ofReal α` for `[0, ∞]`-valued
-e-variables (`main.tex:75`). -/
+e-variables (`main.tex:69`). -/
 theorem IsExtendedEVariable.measure_one_div_le {Ω : Type*} [MeasurableSpace Ω]
     {E : Ω → ℝ≥0∞} {P : Measure Ω} (hE : IsExtendedEVariable E P) {α : ℝ} (hα : 0 < α) :
     P {ω | ENNReal.ofReal (1 / α) ≤ E ω} ≤ ENNReal.ofReal α := by
@@ -386,6 +399,7 @@ lemma isExtendedEVariable_ofReal_of_isEVariable {Ω : Type*} [MeasurableSpace Ω
   exact (ENNReal.ofReal_le_ofReal hE.integral_le_one).trans (by simp)
 
 /-- An `[0, ∞]`-valued e-variable for a composite null hypothesis `Θ₀` under `{P_θ}_{θ ∈ Θ}`. -/
+@[nolint defsWithUnderscore]
 def IsNullEVariable {Θ Ω : Type*} [MeasurableSpace Ω] (P : Θ → Measure Ω) (Θ₀ : Set Θ)
     (E : Ω → ℝ≥0∞) : Prop :=
   ∀ θ ∈ Θ₀, IsExtendedEVariable E (P θ)
@@ -407,6 +421,7 @@ lemma IsNullEVariable.isExtendedEVariable {Θ Ω : Type*} [MeasurableSpace Ω]
 
 /-- The *effective null hypothesis* `P_eff`: all measures `Q` on `(Ω, F)` under which every
 null e-variable `E` for `Θ₀` satisfies `E_Q[E] ≤ 1`. -/
+@[nolint defsWithUnderscore]
 def effectiveNull {Θ Ω : Type*} [MeasurableSpace Ω] (P : Θ → Measure Ω) (Θ₀ : Set Θ) :
     Set (Measure Ω) :=
   {Q : Measure Ω | ∀ E : Ω → ℝ≥0∞, IsNullEVariable P Θ₀ E → ∫⁻ ω, E ω ∂Q ≤ 1}
@@ -425,6 +440,7 @@ lemma measure_mem_effectiveNull {Θ Ω : Type*} [MeasurableSpace Ω] (P : Θ →
 /-- A sub-`σ`-field `m ≤ mΩ` is *sufficient* for `{P_θ}_{θ ∈ A}` if for every measurable
 `X : Ω → ℝ≥0∞`, there exists an `m`-measurable universal conditional expectation `g` that agrees
 `P_θ`-almost surely with `E_θ[X | m]` for every `θ ∈ A`. -/
+@[nolint defsWithUnderscore]
 def IsSufficientSigmaField {Θ Ω : Type*} {mΩ : MeasurableSpace Ω} (P : Θ → Measure[mΩ] Ω)
     (A : Set Θ) (m : MeasurableSpace Ω) : Prop :=
   m ≤ mΩ ∧ ∀ (X : Ω → ℝ≥0∞), Measurable[mΩ] X →
@@ -454,6 +470,7 @@ lemma IsSufficientSigmaField.le {Θ Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- Canonical universal conditional expectation `E_A[X | m]` associated with a sufficient
 `σ`-field `m` for `A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def universalCondExp {Θ Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Θ → Measure[mΩ] Ω} {A : Set Θ} {m : MeasurableSpace Ω}
     (hS : IsSufficientSigmaField P A m) (X : Ω → ℝ≥0∞) (hX : Measurable[mΩ] X) : Ω → ℝ≥0∞ :=
@@ -476,6 +493,7 @@ lemma universalCondExp_ae_eq {Θ Ω : Type*} {mΩ : MeasurableSpace Ω}
 
 /-- A measurable map `S : Ω → 𝒮` is a *sufficient statistic* for `{P_θ}_{θ ∈ A}` if its
 generated `σ`-field `MeasurableSpace.comap S ‹MeasurableSpace 𝒮›` is sufficient for `A`. -/
+@[nolint defsWithUnderscore]
 def IsSufficientStatistic {Θ Ω 𝒮 : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace 𝒮]
     (P : Θ → Measure[mΩ] Ω) (A : Set Θ) (S : Ω → 𝒮) : Prop :=
   Measurable[mΩ] S ∧ IsSufficientSigmaField P A (MeasurableSpace.comap S ‹MeasurableSpace 𝒮›)
@@ -507,7 +525,8 @@ lemma IsSufficientStatistic.sufficientSigmaField {Θ Ω 𝒮 : Type*} {mΩ : Mea
 
 /-- A sub-filtration `(𝒮_t)_{t ≥ 0}` of `(ℱ_t)_{t ≥ 0}` is a *sufficient filtration* for
 `{P_θ}_{θ ∈ A}` if `𝒮_t ≤ ℱ_t` and `𝒮_t` is sufficient for `A` in the `ℱ_t`-experiment at every
-time `t : ℕ` (`main.tex:280`). -/
+time `t : ℕ` (`main.tex:303`). -/
+@[nolint defsWithUnderscore]
 def IsSufficientFiltration {Θ Ω : Type*} {mΩ : MeasurableSpace Ω}
     (P : Θ → Measure[mΩ] Ω) (A : Set Θ) (ℱ 𝒮 : Filtration ℕ mΩ) : Prop :=
   ∀ t : ℕ, 𝒮 t ≤ ℱ t ∧
@@ -540,6 +559,7 @@ lemma IsSufficientFiltration.sufficientSigmaField {Θ Ω : Type*} {mΩ : Measura
 
 /-- Stopped value `E_τ` of a `[0, ∞]`-valued process `E : ℕ → Ω → ℝ≥0∞` at a stopping time
 `τ : Ω → WithTop ℕ`, taking value `0` on `{τ = ⊤}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stoppedExtendedValue {Ω : Type*} (E : ℕ → Ω → ℝ≥0∞)
     (τ : Ω → WithTop ℕ) (ω : Ω) : ℝ≥0∞ :=
   if h : τ ω = ⊤ then 0 else E ((τ ω).untop h) ω
@@ -572,6 +592,7 @@ lemma stoppedExtendedValue_coe {Ω : Type*} (E : ℕ → Ω → ℝ≥0∞) (τ 
 /-- An `[0, ∞]`-valued *e-process* under `P` with respect to a filtration `ℱ` is an
 `ℱ`-adapted sequence `(E_t)_{t ≥ 0}` of `[0, ∞]`-valued random variables such that `E_τ` is an
 e-variable under `P` at every `ℱ`-stopping time `τ`. -/
+@[nolint defsWithUnderscore]
 def IsExtendedEProcess {Ω : Type*} [MeasurableSpace Ω]
     (E : ℕ → Ω → ℝ≥0∞) (ℱ : Filtration ℕ ‹MeasurableSpace Ω›) (P : Measure Ω) : Prop :=
   (∀ t : ℕ, Measurable[ℱ t] (E t)) ∧
@@ -605,6 +626,7 @@ lemma IsExtendedEProcess.isExtendedEVariable {Ω : Type*} [MeasurableSpace Ω]
   (isExtendedEProcess_iff.mp hE).2 τ hτ
 
 /-- An `[0, ∞]`-valued e-process for a composite null `Θ₀` with respect to `ℱ`. -/
+@[nolint defsWithUnderscore]
 def IsNullEProcess {Θ Ω : Type*} [MeasurableSpace Ω]
     (P : Θ → Measure Ω) (Θ₀ : Set Θ) (E : ℕ → Ω → ℝ≥0∞)
     (ℱ : Filtration ℕ ‹MeasurableSpace Ω›) : Prop :=
@@ -630,6 +652,7 @@ lemma IsNullEProcess.isExtendedEProcess {Θ Ω : Type*} [MeasurableSpace Ω]
 
 /-- A *compound e-variable* `(E_1, ..., E_K)` for null hypotheses `Θ₀^1, ..., Θ₀^K` satisfies
 `∑_{k : θ ∈ Θ₀^k} E_θ[E_k] ≤ K` for every `θ ∈ ⋃_k Θ₀^k`. -/
+@[nolint defsWithUnderscore]
 def IsCompoundEVariable {Θ Ω : Type*} [MeasurableSpace Ω] {K : ℕ}
     (P : Θ → Measure Ω) (Θ₀ : Fin K → Set Θ) (E : Fin K → Ω → ℝ≥0∞) : Prop :=
   (∀ k : Fin K, Measurable (E k)) ∧
@@ -669,6 +692,7 @@ lemma IsCompoundEVariable.sum_lintegral_le {Θ Ω : Type*} [MeasurableSpace Ω] 
 
 /-- An *asymptotic e-variable* `(E_n)_{n ≥ 0}` for `Θ₀` satisfies
 `limsup_{n → ∞} E_θ[E_n] ≤ 1` for every `θ ∈ Θ₀`. -/
+@[nolint defsWithUnderscore]
 def IsAsymptoticEVariable {Θ Ω : Type*} [MeasurableSpace Ω]
     (P : Θ → Measure Ω) (Θ₀ : Set Θ) (E : ℕ → Ω → ℝ≥0∞) : Prop :=
   (∀ n : ℕ, Measurable (E n)) ∧
@@ -701,6 +725,7 @@ lemma IsAsymptoticEVariable.limsup_le_one {Θ Ω : Type*} [MeasurableSpace Ω]
 
 /-- A *uniform asymptotic e-variable* `(E_n)_{n ≥ 0}` for `Θ₀` satisfies
 `limsup_{n → ∞} sup_{θ ∈ Θ₀} E_θ[E_n] ≤ 1`. -/
+@[nolint defsWithUnderscore]
 def IsUniformAsymptoticEVariable {Θ Ω : Type*} [MeasurableSpace Ω]
     (P : Θ → Measure Ω) (Θ₀ : Set Θ) (E : ℕ → Ω → ℝ≥0∞) : Prop :=
   (∀ n : ℕ, Measurable (E n)) ∧
@@ -733,6 +758,7 @@ lemma IsUniformAsymptoticEVariable.limsup_iSup_le_one {Θ Ω : Type*} [Measurabl
 
 /-- A *growth-rate optimal (GRO)* e-variable `E*` for `Θ₀` against a point alternative `θ₁`
 maximizes `E_{θ₁}[log E]` over all null e-variables `E` for `Θ₀`. -/
+@[nolint defsWithUnderscore]
 def IsGROEVariable {Θ Ω : Type*} [MeasurableSpace Ω]
     (P : Θ → Measure Ω) (Θ₀ : Set Θ) (θ₁ : Θ) (Estar : Ω → ℝ≥0∞) : Prop :=
   IsNullEVariable P Θ₀ Estar ∧
@@ -760,6 +786,7 @@ lemma isGROEVariable_iff {Θ Ω : Type*} [MeasurableSpace Ω]
 
 /-- A *growth-rate optimal in worst case (GROW)* e-variable `E*` for `Θ₀` against a composite
 alternative `Θ₁` maximizes `inf_{θ₁ ∈ Θ₁} E_{θ₁}[log E]` over all null e-variables `E`. -/
+@[nolint defsWithUnderscore]
 def IsGROWEVariable {Θ Ω : Type*} [MeasurableSpace Ω]
     (P : Θ → Measure Ω) (Θ₀ Θ₁ : Set Θ) (Estar : Ω → ℝ≥0∞) : Prop :=
   IsNullEVariable P Θ₀ Estar ∧

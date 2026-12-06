@@ -1479,4 +1479,12 @@ theorem exists_path_of_canonical_schedule {P : Finset (Job Bool)} {kHat : ℕ}
     rw [Path.addWeight_comp, htotal_eq]
     linarith
 
+attribute [nolint defsWithUnderscore]
+  whiteEntryWalk
+  blackEntryWalk
+  whiteCardWalk
+  blackCardWalk
+  whiteExitWalk
+  blackExitWalk
+
 end Papers.arxiv_2507_20611

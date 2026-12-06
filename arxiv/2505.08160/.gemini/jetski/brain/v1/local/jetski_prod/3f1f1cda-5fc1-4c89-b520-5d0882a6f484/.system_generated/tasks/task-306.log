@@ -1,0 +1,9 @@
+Build completed successfully (8802 jobs).
+duplicate-declarations: checked 5 local modules and 6811 dependency modules; no duplicate declarations.
+axioms: audited 709 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","LehmerSequence.biluHanrotVoutier_ge_five"]
+[«arxiv-2505-08160»/Papers_arxiv_2505_08160:default] Axiom audit: 5319 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.NumberTheory.LehmerSequence.BiluHanrotVoutier.0.LehmerSequence.biluHanrotVoutier_ge_five.megatheoremAx, propext]
+-- Linting passed for «arxiv-2505-08160»/Papers_arxiv_2505_08160:default.
+Stamped status.axioms: ['propext', 'Classical.choice', 'Quot.sound', 'LehmerSequence.biluHanrotVoutier_ge_five']
+OK   /work/paper/formalization.yaml
+eligible for public

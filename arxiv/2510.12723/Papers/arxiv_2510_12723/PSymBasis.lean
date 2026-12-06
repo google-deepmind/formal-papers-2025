@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Sec 1.3 (222-251): `basisP`, `algEquivMvPolynomialP`.
 Sec 3.2 (575-580): `omegaPSym`, `omegaPSym_evalType_P`, `omegaPSym_rowEmbed`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_12723
 

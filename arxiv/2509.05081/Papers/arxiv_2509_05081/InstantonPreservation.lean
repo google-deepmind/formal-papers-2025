@@ -20,14 +20,19 @@ import TauCeti.Analysis.Calculus.ParametricFDeriv
 /-!
 # Non-Deformation of Instantons under Analytic Stress-Tensor Deformations
 
-Formalizes Section 4 (`\label{s:instpres1}`, lines 1491–1860 of
+Formalizes Section 4 (lines 1491–1860 of
 `current_draft.tex`, `arXiv:2509.05081v1`):
-first-order field-theory carriers, first-order and all-orders Taylor/Picard preservation
-(`lCoeff`, `lTrunc`, `allOrders_preservation`), and a 2D non-vacuity witness.
+first-order field-theory carriers `L(g, u, p)`, deformation densities `f(g, T)` with explicit
+background metric dependence (capturing contractions such as $g^{\mu\rho} g^{\nu\sigma} T_{\mu\nu}
+T_{\rho\sigma}$ in $\partial_g f$), first-order and all-orders Taylor/Picard preservation
+(`lCoeff`, `lTrunc`, `allOrders_preservation`), and a 2D non-vacuity witness using the
+metric-dependent $T\overline{T}$ operator.
 
 ## Formalization Notes
 
-None.
+First-order field-theory Lagrangians $L(g, u, p)$ are closed under the Hilbert stress-tensor flow
+$\partial_\gamma \mathcal{L} = f(g, T[\mathcal{L}])$, covering the sigma-model and gauge-theory
+applications in Section 4.
 -/
 
 public section
@@ -53,7 +58,7 @@ private lemma fderiv_const_mul_apply {E : Type*} [NormedAddCommGroup E] [NormedS
 section FirstOrderTheory
 variable {d : ℕ} {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
 /-- Hilbert stress-energy tensor $T_{\mu\nu}[L](g, u, p) = -2 \frac{\partial L}{\partial g^{\mu\nu}}
-+ (g^{-1})_{\mu\nu} L(g, u, p)$ (Eq. (4.10) / line 1591). -/
++ (g^{-1})_{\mu\nu} L(g, u, p)$ (Eq. (4.9) / line 1591). -/
 def hilbertStressTensor (L : Matrix (Fin d) (Fin d) ℝ → V → ((Fin d → ℝ) →L[ℝ] V) → ℝ)
     (gInv : Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ) (g : Matrix (Fin d) (Fin d) ℝ)
     (u : V) (p : (Fin d → ℝ) →L[ℝ] V) : Matrix (Fin d) (Fin d) ℝ := Matrix.of fun μ ν ↦
@@ -176,11 +181,33 @@ private lemma diffAt_jet {L : Lag d V} {n : ℕ∞ω} {g : Mat d} {u : V} {p : (
       (differentiableAt_id.prodMk (differentiableAt_const p)))),
     (hD.comp (f := fun p' ↦ (g, u, p')) p ((differentiableAt_const g).prodMk
       ((differentiableAt_const u).prodMk differentiableAt_id)))⟩
-private lemma fderiv_comp_zero {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {g : E → Mat d} {f : Mat d → ℝ} {x : E} (hg : DifferentiableAt ℝ g x) (hf : DifferentiableAt
-    ℝ f (g x)) (hg0 : g x = 0) (hdf0 : fderiv ℝ f 0 = 0) : fderiv ℝ (fun y ↦ f (g y)) x = 0 := by
-  ext w; exact (congrArg (· w) (hf.hasFDerivAt.comp x hg.hasFDerivAt).fderiv).trans
-    (congrArg (· (fderiv ℝ g x w)) (hg0 ▸ hdf0))
+private lemma fderiv_comp_zero {E F' : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F'] [NormedSpace ℝ F'] {g : E → F'} {f : F' → ℝ} {a : E} {b₀ : F'}
+    (hg : DifferentiableAt ℝ g a) (hf : DifferentiableAt ℝ f (g a)) (hg0 : g a = b₀)
+    (hdf0 : fderiv ℝ f b₀ = 0) : fderiv ℝ (fun y ↦ f (g y)) a = 0 := by
+  ext w; exact (congrArg (· w) (hf.hasFDerivAt.comp a hg.hasFDerivAt).fderiv).trans
+    (congrArg (· (fderiv ℝ g a w)) (hg0 ▸ hdf0))
+private lemma fderiv_uncurry_eq_zero {f : Mat d → Mat d → ℝ} {η : Mat d}
+    (hf : DifferentiableAt ℝ (Function.uncurry f) (η, 0))
+    (hf0 : ∀ᶠ g in 𝓝 η, f g 0 = 0) (hdf0 : fderiv ℝ (f η) 0 = 0) :
+    fderiv ℝ (Function.uncurry f) (η, 0) = 0 := by
+  refine ContinuousLinearMap.ext fun ⟨dg, dT⟩ ↦ ?_
+  have h1 : fderiv ℝ (Function.uncurry f) (η, 0) (dg, 0) = 0 := by
+    have hg0 : HasFDerivAt (fun g : Mat d ↦ (g, (0 : Mat d)))
+        ((ContinuousLinearMap.id ℝ (Mat d)).prod 0) η :=
+      (hasFDerivAt_id η).prodMk (hasFDerivAt_const (0 : Mat d) η)
+    have hc := (hf.hasFDerivAt.comp η hg0).fderiv
+    have heq : fderiv ℝ (fun g : Mat d ↦ f g 0) η = 0 := by
+      rw [Filter.EventuallyEq.fderiv_eq hf0]; simp
+    exact congrArg (· dg) (hc.symm.trans heq)
+  have h2 : fderiv ℝ (Function.uncurry f) (η, 0) (0, dT) = 0 := by
+    have hT0 : HasFDerivAt (fun T : Mat d ↦ (η, T))
+        ((0 : Mat d →L[ℝ] Mat d).prod (ContinuousLinearMap.id ℝ (Mat d))) 0 :=
+      (hasFDerivAt_const η (0 : Mat d)).prodMk (hasFDerivAt_id 0)
+    have hc := (hf.hasFDerivAt.comp 0 hT0).fderiv
+    exact congrArg (· dT) (hc.symm.trans hdf0)
+  rw [show (dg, dT) = (dg, (0 : Mat d)) + ((0 : Mat d), dT) from by ext <;> simp,
+    map_add, h1, h2, add_zero, zero_apply]
 private lemma contDiffAt_hilbertStressTensor_param {P : Type*} [NormedAddCommGroup P]
     [NormedSpace ℝ P] {L : P → Lag d V} {gInv : Mat d → Mat d} {m n : ℕ∞ω} {p₀ : P} {q₀ : Jet d V}
     (hmn : m + 1 ≤ n) (hL : ContDiffAt ℝ n (fun z : P × Jet d V ↦ L z.1 z.2.1 z.2.2.1 z.2.2.2)
@@ -216,21 +243,26 @@ end RegularityHelpers
 section FirstOrderPreservation
 variable {d : ℕ} {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
   {L₀ : Matrix (Fin d) (Fin d) ℝ → V → ((Fin d → ℝ) →L[ℝ] V) → ℝ}
-  {gInv : Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ} {f : Matrix (Fin d) (Fin d) ℝ → ℝ}
+  {gInv : Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ}
+  {f : Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ → ℝ}
   {η : Matrix (Fin d) (Fin d) ℝ} {φ : (Fin d → ℝ) → V} {x : Fin d → ℝ}
-/-- On-shell vanishing of the deformation density $f(T_0(\eta, \varphi(x), D\varphi(x))) = 0$. -/
-theorem compStress_eq_zero_at (hf0 : f 0 = 0)
+/-- On-shell vanishing of the deformation density
+$f(\eta, T_0(\eta, \varphi(x), D\varphi(x))) = 0$. -/
+theorem compStress_eq_zero_at (hf0 : f η 0 = 0)
     (hT : hilbertStressTensor L₀ gInv η (φ x) (fderiv ℝ φ x) = 0) :
-    f (hilbertStressTensor L₀ gInv η (φ x) (fderiv ℝ φ x)) = 0 := by rw [hT, hf0]
-private lemma compStress_euler_bundle (hf : ContDiffAt ℝ 2 f 0) (hdf0 : fderiv ℝ f 0 = 0)
+    f η (hilbertStressTensor L₀ gInv η (φ x) (fderiv ℝ φ x)) = 0 := by rw [hT, hf0]
+private lemma compStress_euler_bundle (hf : ContDiffAt ℝ 2 (Function.uncurry f) (η, 0))
+    (hdf0 : fderiv ℝ (f η) 0 = 0)
     (hL₀ : ContDiffAt ℝ 2 (uncurryLag L₀) (η, φ x, fderiv ℝ φ x)) (hφ : ContDiffAt ℝ 2 φ x)
     (hT : ∀ᶠ y in 𝓝 x, hilbertStressTensor L₀ gInv η (φ y) (fderiv ℝ φ y) = 0) :
-    DifferentiableAt ℝ (fun u ↦ f (hilbertStressTensor L₀ gInv η u (fderiv ℝ φ x))) (φ x) ∧
-      fderiv ℝ (fun u ↦ f (hilbertStressTensor L₀ gInv η u (fderiv ℝ φ x))) (φ x) = 0 ∧
-      (∀ᶠ y in 𝓝 x, DifferentiableAt ℝ (fun p ↦ f (hilbertStressTensor L₀ gInv η (φ y) p))
-        (fderiv ℝ φ y) ∧ fderiv ℝ (fun p ↦ f (hilbertStressTensor L₀ gInv η (φ y) p))
+    DifferentiableAt ℝ (fun u ↦ f η (hilbertStressTensor L₀ gInv η u (fderiv ℝ φ x))) (φ x) ∧
+      fderiv ℝ (fun u ↦ f η (hilbertStressTensor L₀ gInv η u (fderiv ℝ φ x))) (φ x) = 0 ∧
+      (∀ᶠ y in 𝓝 x, DifferentiableAt ℝ (fun p ↦ f η (hilbertStressTensor L₀ gInv η (φ y) p))
+        (fderiv ℝ φ y) ∧ fderiv ℝ (fun p ↦ f η (hilbertStressTensor L₀ gInv η (φ y) p))
         (fderiv ℝ φ y) = 0) := by
-  have hT0 := hT.self_of_nhds; have hfdiff := diffAt_matrix one_le_two hf
+  have hT0 := hT.self_of_nhds
+  have hfη : ContDiffAt ℝ 2 (f η) 0 := hf.comp 0 (contDiffAt_const.prodMk contDiffAt_id)
+  have hfdiff := diffAt_matrix one_le_two hfη
   have hTc := (contDiffAt_hilbertStressTensor_param (L := fun (_ : ℝ) ↦ L₀) (gInv := fun _ ↦
     gInv η) (m := 1) (n := 2) (p₀ := (0 : ℝ)) (q₀ := (η, φ x, fderiv ℝ φ x)) le_rfl
     (hL₀.comp ((0 : ℝ), (η, φ x, fderiv ℝ φ x)) contDiffAt_snd) contDiffAt_const).comp
@@ -242,56 +274,70 @@ private lemma compStress_euler_bundle (hf : ContDiffAt ℝ 2 f 0) (hdf0 : fderiv
       let hTp := (hyC.comp (fderiv ℝ φ y) (contDiffAt_const.prodMk (contDiffAt_const.prodMk
         contDiffAt_id))).differentiableAt one_ne_zero
       ⟨(hyT ▸ hfdiff).comp _ hTp, fderiv_comp_zero hTp (hyT ▸ hfdiff) hyT hdf0⟩⟩
-/-- Vanishing of the Euler–Lagrange operator of $f \circ T_0$ when $f(0)=0$, $Df(0)=0$, and
-$T_0(\eta, \varphi(y), D\varphi(y)) = 0$ for `y` near `x` (Eq. (4.6)–(4.9)). -/
-theorem eulerLagrangeAt_compStress_eq_zero (hf : ContDiffAt ℝ 2 f 0) (hdf0 : fderiv ℝ f 0 = 0)
+/-- Vanishing of the Euler–Lagrange operator of $f(g, T_0)$ when $f(\eta, 0)=0$,
+$\partial_T f(\eta, 0)=0$, and $T_0(\eta, \varphi(y), D\varphi(y)) = 0$ for `y` near `x`
+(Eqs. (4.6)–(4.8) / lines 1539–1581). -/
+theorem eulerLagrangeAt_compStress_eq_zero (hf : ContDiffAt ℝ 2 (Function.uncurry f) (η, 0))
+    (hdf0 : fderiv ℝ (f η) 0 = 0)
     (hL₀ : ContDiffAt ℝ 2 (fun q : Matrix (Fin d) (Fin d) ℝ × V × ((Fin d → ℝ) →L[ℝ] V) ↦
       L₀ q.1 q.2.1 q.2.2) (η, φ x, fderiv ℝ φ x)) (hφ : ContDiffAt ℝ 2 φ x)
     (hT : ∀ᶠ y in 𝓝 x, hilbertStressTensor L₀ gInv η (φ y) (fderiv ℝ φ y) = 0) (v : V) :
-    eulerLagrangeAt (fun g u p ↦ f (hilbertStressTensor L₀ gInv g u p)) η φ x v = 0 := by
+    eulerLagrangeAt (fun g u p ↦ f g (hilbertStressTensor L₀ gInv g u p)) η φ x v = 0 := by
   obtain ⟨_, hu0, hp⟩ := compStress_euler_bundle hf hdf0 hL₀ hφ hT
   rw [eulerLagrangeAt_def, hu0, zero_apply, zero_sub, neg_eq_zero]
   exact Finset.sum_eq_zero fun μ _ ↦ by
-    have hev : (fun y ↦ fderiv ℝ (fun p ↦ f (hilbertStressTensor L₀ gInv η (φ y) p)) (fderiv ℝ φ
+    have hev : (fun y ↦ fderiv ℝ (fun p ↦ f η (hilbertStressTensor L₀ gInv η (φ y) p)) (fderiv ℝ φ
       y) ((ContinuousLinearMap.proj μ).smulRight v)) =ᶠ[𝓝 x] fun _ ↦ (0 : ℝ) :=
       hp.mono fun _ h ↦ by simp [h.2]
     rw [hev.fderiv_eq]; simp
-/-- Vanishing of the Hilbert stress-energy tensor of $f \circ T_0$ when $f(0)=0$, $Df(0)=0$, and
-$T_0(\eta, u, p) = 0$ (Eq. (4.14)–(4.15) / lines 1625–1636). -/
-theorem hilbertStressTensor_compStress_eq_zero (hf : ContDiffAt ℝ 2 f 0) (hf0 : f 0 = 0)
-    (hdf0 : fderiv ℝ f 0 = 0) {u : V} {p : (Fin d → ℝ) →L[ℝ] V}
+/-- Vanishing of the Hilbert stress-energy tensor of $f(g, T_0)$ when $f(g, 0) = 0$ near $\eta$,
+$\partial_T f(\eta, 0) = 0$, and $T_0(\eta, u, p) = 0$ (Eqs. (4.14)–(4.15) / lines 1615–1636),
+accounting for both $\partial_g f$ metric contractions and $\partial_g T_0$. -/
+theorem hilbertStressTensor_compStress_eq_zero
+    (hf : ContDiffAt ℝ 2 (Function.uncurry f) (η, 0)) (hf0 : ∀ᶠ g in 𝓝 η, f g 0 = 0)
+    (hdf0 : fderiv ℝ (f η) 0 = 0) {u : V} {p : (Fin d → ℝ) →L[ℝ] V}
     (hL₀ : ContDiffAt ℝ 2 (fun q : Matrix (Fin d) (Fin d) ℝ × V × ((Fin d → ℝ) →L[ℝ] V) ↦
       L₀ q.1 q.2.1 q.2.2) (η, u, p))
     (hgInv : DifferentiableAt ℝ gInv η) (hT : hilbertStressTensor L₀ gInv η u p = 0) :
-    hilbertStressTensor (fun g u' p' ↦ f (hilbertStressTensor L₀ gInv g u' p')) gInv η u p = 0 := by
-  ext μ ν; rw [hilbertStressTensor_apply, hT, hf0, mul_zero, add_zero, show fderiv ℝ (fun M ↦
-    f (hilbertStressTensor L₀ gInv M u p)) η = 0 from fderiv_comp_zero
-    (diffAt_hilbertStressTensor_metric hL₀ hgInv) (hT ▸ diffAt_matrix one_le_two hf) hT hdf0]; simp
-/-- First-order preservation under $\mathcal{L}^{(\gamma)} = \mathcal{L}_0 + \gamma f(T_0)$
-(Section 4, Eqs. (1531)–(1636)). -/
-theorem firstOrder_preservation (hf : ContDiffAt ℝ 2 f 0) (hf0 : f 0 = 0)
-    (hdf0 : fderiv ℝ f 0 = 0) (hL₀ : ContDiffAt ℝ 2
+    hilbertStressTensor (fun g u' p' ↦ f g (hilbertStressTensor L₀ gInv g u' p'))
+      gInv η u p = 0 := by
+  ext μ ν
+  have hfdiff : DifferentiableAt ℝ (Function.uncurry f) (η, 0) := hf.differentiableAt (by norm_num)
+  have hfd0 : fderiv ℝ (Function.uncurry f) (η, 0) = 0 := fderiv_uncurry_eq_zero hfdiff hf0 hdf0
+  have hg_diff : DifferentiableAt ℝ (fun M ↦ (M, hilbertStressTensor L₀ gInv M u p)) η :=
+    differentiableAt_id.prodMk (diffAt_hilbertStressTensor_metric hL₀ hgInv)
+  have hfdM : fderiv ℝ (fun M ↦ f M (hilbertStressTensor L₀ gInv M u p)) η = 0 :=
+    fderiv_comp_zero hg_diff (by rw [hT]; exact hfdiff) (by simp [hT]) hfd0
+  rw [hilbertStressTensor_apply, hT, hf0.self_of_nhds, mul_zero, add_zero, hfdM]; simp
+/-- First-order preservation under $\mathcal{L}^{(\gamma)} = \mathcal{L}_0 + \gamma f(g, T_0)$
+(Section 4, lines 1531–1636). -/
+theorem firstOrder_preservation (hf : ContDiffAt ℝ 2 (Function.uncurry f) (η, 0))
+    (hf0 : ∀ᶠ g in 𝓝 η, f g 0 = 0) (hdf0 : fderiv ℝ (f η) 0 = 0) (hL₀ : ContDiffAt ℝ 2
       (fun q : Matrix (Fin d) (Fin d) ℝ × V × ((Fin d → ℝ) →L[ℝ] V) ↦ L₀ q.1 q.2.1 q.2.2)
       (η, φ x, fderiv ℝ φ x)) (hgInv : DifferentiableAt ℝ gInv η) (hφ : ContDiffAt ℝ 2 φ x)
     (hT : ∀ᶠ y in 𝓝 x, hilbertStressTensor L₀ gInv η (φ y) (fderiv ℝ φ y) = 0)
     (v : V) (hEOM : eulerLagrangeAt L₀ η φ x v = 0) (γ : ℝ) :
     let L₁ : Matrix (Fin d) (Fin d) ℝ → V → ((Fin d → ℝ) →L[ℝ] V) → ℝ :=
-      fun g u p ↦ L₀ g u p + γ * f (hilbertStressTensor L₀ gInv g u p)
+      fun g u p ↦ L₀ g u p + γ * f g (hilbertStressTensor L₀ gInv g u p)
     L₁ η (φ x) (fderiv ℝ φ x) = L₀ η (φ x) (fderiv ℝ φ x) ∧
       eulerLagrangeAt L₁ η φ x v = 0 ∧ hilbertStressTensor L₁ gInv η (φ x) (fderiv ℝ φ x) = 0 := by
   intro L₁; have hT0 := hT.self_of_nhds
   obtain ⟨hu_c, _, hp_c⟩ := compStress_euler_bundle hf hdf0 hL₀ hφ hT
-  have hev (μ : Fin d) : (fun y ↦ fderiv ℝ (fun p ↦ γ * f (hilbertStressTensor L₀ gInv η (φ y) p))
+  have hev (μ : Fin d) : (fun y ↦ fderiv ℝ (fun p ↦ γ * f η (hilbertStressTensor L₀ gInv η (φ y) p))
       (fderiv ℝ φ y) ((ContinuousLinearMap.proj μ).smulRight v)) =ᶠ[𝓝 x] fun _ ↦ (0 : ℝ) :=
     hp_c.mono fun _ hy ↦ by simp [fderiv_const_mul_apply, hy.2]
-  have hadd := eulerLagrangeAt_add (L₂ := fun g u p ↦ γ * f (hilbertStressTensor L₀ gInv g u p))
+  have hadd := eulerLagrangeAt_add (L₂ := fun g u p ↦ γ * f g (hilbertStressTensor L₀ gInv g u p))
     (diffAt_jet one_le_two hL₀).2.1 ((differentiableAt_const _).mul hu_c) (((jet_continuousAt η
     hφ).eventually (hL₀.eventually (by norm_num))).mono fun _ h ↦ (diffAt_jet one_le_two h).2.2)
     (hp_c.mono fun _ hy ↦ (differentiableAt_const γ).mul hy.1) (fun μ ↦ momentum_diffAt v μ hL₀ hφ)
     fun μ ↦ (hev μ).differentiableAt_iff.mpr (differentiableAt_const 0)
-  have hM₁ := (differentiableAt_const γ).mul ((hT0 ▸ diffAt_matrix one_le_two hf).comp η
-    (diffAt_hilbertStressTensor_metric hL₀ hgInv))
-  dsimp only [L₁]; refine ⟨by simp [hT0, hf0], by rw [hadd, eulerLagrangeAt_smul,
+  have hg_diff : DifferentiableAt ℝ (fun M ↦ (M, hilbertStressTensor L₀ gInv M (φ x)
+      (fderiv ℝ φ x))) η := differentiableAt_id.prodMk (diffAt_hilbertStressTensor_metric hL₀ hgInv)
+  have hfdiff : DifferentiableAt ℝ (Function.uncurry f) (η, 0) := hf.differentiableAt (by norm_num)
+  have hfdiff' : DifferentiableAt ℝ (Function.uncurry f)
+      (η, hilbertStressTensor L₀ gInv η (φ x) (fderiv ℝ φ x)) := by rw [hT0]; exact hfdiff
+  have hM₁ := (differentiableAt_const γ).mul (hfdiff'.comp η hg_diff)
+  dsimp only [L₁]; refine ⟨by simp [hT0, hf0.self_of_nhds], by rw [hadd, eulerLagrangeAt_smul,
     eulerLagrangeAt_compStress_eq_zero hf hdf0 hL₀ hφ hT v, hEOM, mul_zero, add_zero], by rw
     [hilbertStressTensor_add gInv (diffAt_jet one_le_two hL₀).1 hM₁, hilbertStressTensor_smul,
     hilbertStressTensor_compStress_eq_zero hf hf0 hdf0 hL₀ hgInv hT0, hT0, smul_zero, add_zero]⟩
@@ -300,31 +346,33 @@ end FirstOrderPreservation
 section AllOrdersPreservation
 variable {d : ℕ} {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
   {L₀ : Matrix (Fin d) (Fin d) ℝ → V → ((Fin d → ℝ) →L[ℝ] V) → ℝ} {η : Matrix (Fin d) (Fin d) ℝ}
-  {gInv : Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ} {f : Matrix (Fin d) (Fin d) ℝ → ℝ}
+  {gInv : Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ}
+  {f : Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ → ℝ}
   {φ : (Fin d → ℝ) → V} {x : Fin d → ℝ}
-private def taylorPair (L₀ : Lag d V) (f : Mat d → ℝ) (gInv : Mat d → Mat d) :
+private def taylorPair (L₀ : Lag d V) (f : Mat d → Mat d → ℝ) (gInv : Mat d → Mat d) :
     ℕ → Lag d V × (ℝ → Lag d V)
   | 0 => (L₀, fun _ ↦ L₀)
   | k + 1 => let prev := (taylorPair L₀ f gInv k).2
     let c g u p := ((k + 1 : ℝ)⁻¹ * (Nat.factorial k : ℝ)⁻¹) *
-      iteratedDeriv k (fun s ↦ f (hilbertStressTensor (prev s) gInv g u p)) 0
+      iteratedDeriv k (fun s ↦ f g (hilbertStressTensor (prev s) gInv g u p)) 0
     (c, fun γ g u p ↦ prev γ g u p + γ ^ (k + 1) * c g u p)
-/-- $k$-th Taylor coefficient $\mathcal{L}_k$ of the perturbative flow (Eqs. (1659)–(1688)). -/
+/-- $k$-th Taylor coefficient $\mathcal{L}_k$ of the perturbative flow (lines 1659–1688). -/
 def lCoeff (L₀ : Matrix (Fin d) (Fin d) ℝ → V → ((Fin d → ℝ) →L[ℝ] V) → ℝ)
-    (f : Matrix (Fin d) (Fin d) ℝ → ℝ) (gInv : Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ)
+    (f : Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ → ℝ)
+    (gInv : Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ)
     (k : ℕ) : Matrix (Fin d) (Fin d) ℝ → V → ((Fin d → ℝ) →L[ℝ] V) → ℝ :=
   (taylorPair L₀ f gInv k).1
 /-- $k$-th truncated Lagrangian $\mathcal{L}^k(\gamma) = \sum_{i=0}^k \gamma^i \mathcal{L}_i$
-(Eqs. (1665)–(1674)). -/
+(lines 1665–1674). -/
 def lTrunc (L₀ : Matrix (Fin d) (Fin d) ℝ → V → ((Fin d → ℝ) →L[ℝ] V) → ℝ)
-    (f : Matrix (Fin d) (Fin d) ℝ → ℝ)
+    (f : Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ → ℝ)
     (gInv : Matrix (Fin d) (Fin d) ℝ → Matrix (Fin d) (Fin d) ℝ) (k : ℕ) (γ : ℝ) :
     Matrix (Fin d) (Fin d) ℝ → V → ((Fin d → ℝ) →L[ℝ] V) → ℝ := (taylorPair L₀ f gInv k).2 γ
 @[simp] theorem lCoeff_zero : lCoeff L₀ f gInv 0 = L₀ := by rfl
 @[simp] theorem lTrunc_zero (γ : ℝ) : lTrunc L₀ f gInv 0 γ = L₀ := by rfl
 theorem lCoeff_succ (k : ℕ) (g : Matrix (Fin d) (Fin d) ℝ) (u : V) (p : (Fin d → ℝ) →L[ℝ] V) :
     lCoeff L₀ f gInv (k + 1) g u p = ((k + 1 : ℝ)⁻¹ * (Nat.factorial k : ℝ)⁻¹) *
-      iteratedDeriv k (fun s ↦ f (hilbertStressTensor (lTrunc L₀ f gInv k s) gInv g u p)) 0 := by
+      iteratedDeriv k (fun s ↦ f g (hilbertStressTensor (lTrunc L₀ f gInv k s) gInv g u p)) 0 := by
   rfl
 theorem lTrunc_succ (k : ℕ) (γ : ℝ) (g : Matrix (Fin d) (Fin d) ℝ) (u : V)
     (p : (Fin d → ℝ) →L[ℝ] V) : lTrunc L₀ f gInv (k + 1) γ g u p =
@@ -391,7 +439,8 @@ private lemma zero_deriv_jet_props {L : Lag d V} (hC : ContDiffAt ℝ ω (uncurr
   refine ⟨hM hC hZ.self_of_nhds.2, hu, hm, by simp [eulerLagrangeAt_def, hu, hm], (hZ.and
     hevC).mono fun y ⟨⟨hy0, hyfd⟩, hyC⟩ ↦ ?_⟩
   ext μ ν; rw [hilbertStressTensor_apply, hy0, mul_zero, add_zero, hM hyC hyfd]; simp
-private lemma lCoeff_induction (hf : ContDiffAt ℝ ω f 0) (hf0 : f 0 = 0) (hdf0 : fderiv ℝ f 0 = 0)
+private lemma lCoeff_induction (hf : ContDiffAt ℝ ω (Function.uncurry f) (η, 0))
+    (hf0 : ∀ᶠ g in 𝓝 η, f g 0 = 0) (hdf0 : fderiv ℝ (f η) 0 = 0)
     (hL₀ : ContDiffAt ℝ ω (uncurryLag L₀) (η, φ x, fderiv ℝ φ x)) (hgInv : ContDiffAt ℝ ω gInv η)
     (hφ : ContDiffAt ℝ 2 φ x) (hT : ∀ᶠ y in 𝓝 x, hilbertStressTensor L₀ gInv η (φ y)
     (fderiv ℝ φ y) = 0) (k : ℕ) : (∀ i ≤ k, ContDiffAt ℝ ω (uncurryLag (lCoeff L₀ f gInv i))
@@ -402,19 +451,24 @@ private lemma lCoeff_induction (hf : ContDiffAt ℝ ω f 0) (hf0 : f 0 = 0) (hdf
     (obtain rfl : i = 0 := Nat.le_zero.mp hi; simpa using ‹_›) | succ k ih =>
   obtain ⟨hC, hTi, hZ⟩ := ih; let q₀ : Jet d V := (η, φ x, fderiv ℝ φ x)
   let T_k : ℝ × Jet d V → Mat d := fun z ↦
-    hilbertStressTensor (lTrunc L₀ f gInv k z.1) gInv z.2.1 z.2.2.1 z.2.2.2; let F z := f (T_k z)
+    hilbertStressTensor (lTrunc L₀ f gInv k z.1) gInv z.2.1 z.2.2.1 z.2.2.2
+  let GT : ℝ × Jet d V → Mat d × Mat d := fun z ↦ (z.2.1, T_k z)
+  let F : ℝ × Jet d V → ℝ := fun z ↦ Function.uncurry f (GT z)
   have hLtr : ContDiffAt ℝ ω (fun z : ℝ × Jet d V ↦ lTrunc L₀ f gInv k z.1 z.2.1 z.2.2.1
       z.2.2.2) (0, q₀) := by simp_rw [lTrunc_eq_sum]; exact .sum fun i hi ↦
     (contDiffAt_fst.pow i).mul ((hC i (Finset.mem_range_succ_iff.mp hi)).comp (0, q₀)
       contDiffAt_snd)
   have hTk := contDiffAt_hilbertStressTensor_param (by simp) hLtr hgInv
-  have hF : ContDiffAt ℝ ω F (0, q₀) := (by simpa [T_k, lTrunc_at_zero, hT.self_of_nhds, q₀]
-    using hf : ContDiffAt ℝ ω f _).comp (0, q₀) hTk
+  have hGT : ContDiffAt ℝ ω GT (0, q₀) := (contDiffAt_fst.comp _ contDiffAt_snd).prodMk hTk
+  have hF : ContDiffAt ℝ ω F (0, q₀) := (by simpa [GT, T_k, lTrunc_at_zero, hT.self_of_nhds, q₀]
+    using hf : ContDiffAt ℝ ω (Function.uncurry f) _).comp (0, q₀) hGT
   have hC_succ : ContDiffAt ℝ ω (uncurryLag (lCoeff L₀ f gInv (k + 1))) q₀ := contDiffAt_const.mul
     ((iteratedDeriv_contDiffAt_and_fderiv_comm F 0 q₀ hF k).1.comp q₀ (contDiffAt_const.prodMk
       contDiffAt_id))
-  have hprod := (hF.eventually (by simp)).and (hTk.eventually (by simp))
+  have hprod := (hF.eventually (by simp)).and (hGT.eventually (by simp))
   rw [nhds_prod_eq] at hprod; obtain ⟨pS, hpS, pQ, hpQ, hSQ⟩ := Filter.eventually_prod_iff.mp hprod
+  have hfdiff : DifferentiableAt ℝ (Function.uncurry f) (η, 0) := hf.differentiableAt (by simp)
+  have hfd0 : fderiv ℝ (Function.uncurry f) (η, 0) = 0 := fderiv_uncurry_eq_zero hfdiff hf0 hdf0
   have hZ_succ : ∀ᶠ y in 𝓝 x, lCoeff L₀ f gInv (k + 1) η (φ y) (fderiv ℝ φ y) = 0 ∧
       fderiv ℝ (uncurryLag (lCoeff L₀ f gInv (k + 1))) (η, φ y, fderiv ℝ φ y) = 0 := by
     let jC {p : Jet d V → Prop} (h : ∀ᶠ q in 𝓝 q₀, p q) := (jet_continuousAt η hφ).eventually h
@@ -426,13 +480,15 @@ private lemma lCoeff_induction (hf : ContDiffAt ℝ ω f 0) (hf0 : f 0 = 0) (hdf
         s ^ i * lCoeff L₀ f gInv i g u p from by ext; apply lTrunc_eq_sum, hilbertStressTensor_sum
         _ _ gInv fun i hi ↦ (differentiableAt_const _).mul (diffAt_jet (by simp) (hyTC i hi).2).1]
       exact Finset.sum_eq_zero fun i hi ↦ by rw [hilbertStressTensor_smul, (hyTC i hi).1, smul_zero]
+    have hGT_all (s : ℝ) : GT (s, qy) = (η, 0) := by simp [GT, qy, hyT_all s]
     have hfd_s (w : Jet d V) : (fun s ↦ fderiv ℝ (fun q : Jet d V ↦ F (s, q)) qy w) =ᶠ[𝓝 0]
         fun _ ↦ (0 : ℝ) := hpS.mono fun s hs ↦ congrArg (· w) (fderiv_comp_zero (g := fun q :
-      Jet d V ↦ T_k (s, q)) (by convert ((hSQ hs hyQ).2.comp qy (contDiffAt_const.prodMk
-      contDiffAt_id)).differentiableAt (by simp); all_goals rfl)
-      (hyT_all s ▸ diffAt_matrix (by simp) hf) (hyT_all s) hdf0)
-    have h0s : (fun s ↦ f (hilbertStressTensor (lTrunc L₀ f gInv k s) gInv η (φ y)
-        (fderiv ℝ φ y))) = fun _ ↦ 0 := funext fun s ↦ by simpa [T_k, qy, hyT_all s] using hf0
+      Jet d V ↦ GT (s, q)) (((hSQ hs hyQ).2.comp qy (contDiffAt_const.prodMk
+      contDiffAt_id)).differentiableAt (by simp))
+      (hGT_all s ▸ hfdiff) (hGT_all s) hfd0)
+    have h0s : (fun s ↦ f η (hilbertStressTensor (lTrunc L₀ f gInv k s) gInv η (φ y)
+        (fderiv ℝ φ y))) = fun _ ↦ 0 :=
+      funext fun s ↦ by simpa [T_k, qy, hyT_all s] using hf0.self_of_nhds
     refine ⟨by rw [lCoeff_succ, h0s]; simp, ContinuousLinearMap.ext fun w ↦ by
       change fderiv ℝ (fun z : Jet d V ↦ ((k + 1 : ℝ)⁻¹ * (Nat.factorial k : ℝ)⁻¹) *
         iteratedDeriv k (fun s ↦ F (s, z)) 0) qy w = (0 : Jet d V →L[ℝ] ℝ) w
@@ -442,8 +498,9 @@ private lemma lCoeff_induction (hf : ContDiffAt ℝ ω f 0) (hf0 : f 0 = 0) (hdf
   refine ⟨fun i hi ↦ ?_, fun i hi ↦ ?_, fun i hi1 hi ↦ ?_⟩ <;> rcases Nat.le_succ_iff.mp hi with
     hik | rfl; exacts [hC i hik, hC_succ, hTi i hik, hT_succ, hZ i hi1 hik, hZ_succ]
 /-- Every higher Taylor coefficient $\mathcal{L}_{k+1}$ ($k \ge 0$) vanishes on-shell near `x` and
-has vanishing Euler–Lagrange operator and Hilbert stress tensor (Eqs. (1714)–(1846)). -/
-theorem lCoeff_preservation (hf : ContDiffAt ℝ ω f 0) (hf0 : f 0 = 0) (hdf0 : fderiv ℝ f 0 = 0)
+has vanishing Euler–Lagrange operator and Hilbert stress tensor (lines 1714–1846). -/
+theorem lCoeff_preservation (hf : ContDiffAt ℝ ω (Function.uncurry f) (η, 0))
+    (hf0 : ∀ᶠ g in 𝓝 η, f g 0 = 0) (hdf0 : fderiv ℝ (f η) 0 = 0)
     (hL₀ : ContDiffAt ℝ ω (fun q : Matrix (Fin d) (Fin d) ℝ × V × ((Fin d → ℝ) →L[ℝ] V) ↦
       L₀ q.1 q.2.1 q.2.2) (η, φ x, fderiv ℝ φ x)) (hgInv : ContDiffAt ℝ ω gInv η)
     (hφ : ContDiffAt ℝ 2 φ x) (hT : ∀ᶠ y in 𝓝 x, hilbertStressTensor L₀ gInv η (φ y)
@@ -456,8 +513,9 @@ theorem lCoeff_preservation (hf : ContDiffAt ℝ ω f 0) (hf0 : f 0 = 0) (hdf0 :
     (zero_deriv_jet_props (gInv := gInv) (hC (k + 1) le_rfl) hφ hZk v).2.2.2⟩
 /-- All-orders truncated preservation: for every `k : ℕ` and `γ : ℝ`, $\mathcal{L}^k(\gamma)$
 preserves the on-shell Lagrangian value, Euler–Lagrange equation, stress tensor, and first jet
-derivatives (Eqs. (1841)–(1847)). -/
-theorem lTrunc_preservation (hf : ContDiffAt ℝ ω f 0) (hf0 : f 0 = 0) (hdf0 : fderiv ℝ f 0 = 0)
+derivatives (lines 1841–1847). -/
+theorem lTrunc_preservation (hf : ContDiffAt ℝ ω (Function.uncurry f) (η, 0))
+    (hf0 : ∀ᶠ g in 𝓝 η, f g 0 = 0) (hdf0 : fderiv ℝ (f η) 0 = 0)
     (hL₀ : ContDiffAt ℝ ω (fun q : Matrix (Fin d) (Fin d) ℝ × V × ((Fin d → ℝ) →L[ℝ] V) ↦
       L₀ q.1 q.2.1 q.2.2) (η, φ x, fderiv ℝ φ x)) (hgInv : ContDiffAt ℝ ω gInv η)
     (hφ : ContDiffAt ℝ 2 φ x) (hT : ∀ᶠ y in 𝓝 x, hilbertStressTensor L₀ gInv η (φ y)
@@ -512,8 +570,9 @@ theorem lTrunc_preservation (hf : ContDiffAt ℝ ω f 0) (hf0 : f 0 = 0) (hdf0 :
       (fderiv ℝ φ y) e := (hpP.and hpC).mono fun _ ⟨h1, h2⟩ ↦ congrArg (· e) (fderiv_fun_add h1 h2)
   rw [hev.fderiv_eq, fderiv_fun_add (hmP μ) (hmC μ), hCm μ, add_zero, hp μ]
 /-- Full non-deformation theorem along the convergent flow limit $\mathcal{L}^{(\gamma)} =
-\lim_{k\to\infty} \mathcal{L}^k(\gamma)$ (Section 4, Eqs. (1848)–(1856)). -/
-theorem allOrders_preservation (hf : ContDiffAt ℝ ω f 0) (hf0 : f 0 = 0) (hdf0 : fderiv ℝ f 0 = 0)
+\lim_{k\to\infty} \mathcal{L}^k(\gamma)$ (Section 4, lines 1848–1856). -/
+theorem allOrders_preservation (hf : ContDiffAt ℝ ω (Function.uncurry f) (η, 0))
+    (hf0 : ∀ᶠ g in 𝓝 η, f g 0 = 0) (hdf0 : fderiv ℝ (f η) 0 = 0)
     (hL₀ : ContDiffAt ℝ ω (fun q : Matrix (Fin d) (Fin d) ℝ × V × ((Fin d → ℝ) →L[ℝ] V) ↦
       L₀ q.1 q.2.1 q.2.2) (η, φ x, fderiv ℝ φ x)) (hgInv : ContDiffAt ℝ ω gInv η)
     (hφ : ContDiffAt ℝ 2 φ x) (hT : ∀ᶠ y in 𝓝 x, hilbertStressTensor L₀ gInv η (φ y)
@@ -552,15 +611,31 @@ private def toLpCLM : (Fin 2 → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
 @[simp] private lemma toLpCLM_apply (x : Fin 2 → ℝ) : toLpCLM x = WithLp.toLp 2 x := rfl
 private lemma toLpCLM_inner (μ ν : Fin 2) : ⟪toLpCLM (Pi.single μ 1), toLpCLM (Pi.single ν 1)⟫ =
     if μ = ν then 1 else 0 := by fin_cases μ <;> fin_cases ν <;> simp [PiLp.inner_apply]
-/-- 2D $T\overline{T}$ deformation function $f(T) = \mathrm{tr}(T^2) - (\mathrm{tr}\, T)^2$. -/
-def ttbarOp (T : Matrix (Fin 2) (Fin 2) ℝ) : ℝ := (T * T).trace - T.trace ^ 2
+/-- Metric-dependent 2D $T\overline{T}$ deformation density
+$f(g, T) = g^{\mu\rho} g^{\nu\sigma} T_{\mu\nu} T_{\rho\sigma} - (g^{\mu\nu} T_{\mu\nu})^2$
+(Eqs. (4.4) and (4.12)–(4.13)). -/
+def ttbarOp (g T : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
+  ∑ μ : Fin 2, ∑ ν : Fin 2, ∑ ρ : Fin 2, ∑ σ : Fin 2,
+    g μ ρ * g ν σ * T μ ν * T ρ σ - (∑ μ : Fin 2, ∑ ν : Fin 2, g μ ν * T μ ν) ^ 2
+/-- Unfolding lemma for `ttbarOp`. -/
+theorem ttbarOp_def (g T : Matrix (Fin 2) (Fin 2) ℝ) : ttbarOp g T =
+    ∑ μ : Fin 2, ∑ ν : Fin 2, ∑ ρ : Fin 2, ∑ σ : Fin 2,
+      g μ ρ * g ν σ * T μ ν * T ρ σ - (∑ μ : Fin 2, ∑ ν : Fin 2, g μ ν * T μ ν) ^ 2 := by
+  rfl
 /-- Concrete 2D kinetic Lagrangian $L_0(g, u, p) = \frac{1}{2} \sum_{\mu,\nu} g_{\mu\nu}
 \langle p_\mu, p_\nu \rangle$. -/
 def kineticLagTwo (g : Matrix (Fin 2) (Fin 2) ℝ) (_ : EuclideanSpace ℝ (Fin 2))
     (p : (Fin 2 → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 2 : ℝ) * ∑ μ : Fin 2, ∑ ν : Fin 2, g μ ν * ⟪p (Pi.single μ 1), p (Pi.single ν 1)⟫
+/-- Unfolding lemma for `kineticLagTwo`. -/
+theorem kineticLagTwo_def (g : Matrix (Fin 2) (Fin 2) ℝ) (u : EuclideanSpace ℝ (Fin 2))
+    (p : (Fin 2 → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin 2)) : kineticLagTwo g u p =
+    (1 / 2 : ℝ) * ∑ μ : Fin 2, ∑ ν : Fin 2, g μ ν * ⟪p (Pi.single μ 1), p (Pi.single ν 1)⟫ := by
+  rfl
 /-- Non-constant conformal harmonic configuration $\varphi^*(x) = \mathrm{toLp}_2(x)$ in $d = 2$. -/
 def conformalConfig (x : Fin 2 → ℝ) : EuclideanSpace ℝ (Fin 2) := WithLp.toLp 2 x
+/-- Unfolding lemma for `conformalConfig`. -/
+theorem conformalConfig_def (x : Fin 2 → ℝ) : conformalConfig x = WithLp.toLp 2 x := by rfl
 /-- Concrete non-vacuity witness for `firstOrder_preservation`, `lTrunc_preservation`, and
 `allOrders_preservation` on a non-constant 2D solution with $L_0(\varphi^*) = 1 \ne 0$ and
 off-shell $\gamma$-nontriviality. -/
@@ -578,18 +653,33 @@ theorem nonVacuity_witness (x : Fin 2 → ℝ) (v : EuclideanSpace ℝ (Fin 2)) 
   intro LFlow; have hphi_fd : ∀ y, fderiv ℝ conformalConfig y = toLpCLM := fun _ ↦ toLpCLM.fderiv
   have hphi_ne : fderiv ℝ conformalConfig x ≠ 0 :=
     fun h ↦ by simpa [hphi_fd] using congrArg (fun T ↦ (T (Pi.single 0 1)).ofLp 0) h
-  let e := entryCLM (d := 2); have hf0 : ttbarOp 0 = 0 := by simp [ttbarOp]
-  have htt_eq : ttbarOp = fun T ↦ 2 * (e 0 1 T * e 1 0 T - e 0 0 T * e 1 1 T) := by
-    ext T; simp [e, ttbarOp, Matrix.trace, Matrix.mul_apply, Fin.sum_univ_two]; ring
-  have hf_cd : ContDiffAt ℝ ω ttbarOp 0 := htt_eq ▸ (contDiff_const.mul (((e 0 1).contDiff.mul
-    (e 1 0).contDiff).sub ((e 0 0).contDiff.mul (e 1 1).contDiff))).contDiffAt
-  have hdf0 : fderiv ℝ ttbarOp 0 = 0 := by
+  let e := entryCLM (d := 2)
+  have hf0 : ∀ᶠ g in 𝓝 (1 : Mat 2), ttbarOp g 0 = 0 := Eventually.of_forall fun g ↦ by
+    simp [ttbarOp]
+  have htt_eq : Function.uncurry ttbarOp = fun q : Mat 2 × Mat 2 ↦
+      ∑ μ : Fin 2, ∑ ν : Fin 2, ∑ ρ : Fin 2, ∑ σ : Fin 2,
+        ((e μ ρ q.1 * e ν σ q.1) * e μ ν q.2) * e ρ σ q.2 -
+      (∑ μ : Fin 2, ∑ ν : Fin 2, e μ ν q.1 * e μ ν q.2) ^ 2 := rfl
+  have hf_cd : ContDiffAt ℝ ω (Function.uncurry ttbarOp) (1, 0) := by
     rw [htt_eq]
-    exact (((((e 0 1).hasFDerivAt (x := 0)).mul ((e 1 0).hasFDerivAt (x := 0))).sub
-      (((e 0 0).hasFDerivAt (x := 0)).mul ((e 1 1).hasFDerivAt (x := 0)))).const_mul
-      2).fderiv.trans (by
-        simp only [map_zero]
-        erw [zero_smul, zero_smul, zero_smul, zero_smul, add_zero, sub_zero, smul_zero]; rfl)
+    refine (ContDiff.sub (.sum fun μ _ ↦ .sum fun ν _ ↦ .sum fun ρ _ ↦ .sum fun σ _ ↦ ?_)
+      ((ContDiff.sum fun μ _ ↦ ContDiff.sum fun ν _ ↦
+        ((e μ ν).contDiff.comp contDiff_fst).mul ((e μ ν).contDiff.comp contDiff_snd)).pow
+        2)).contDiffAt
+    exact ((((e μ ρ).contDiff.comp contDiff_fst).mul ((e ν σ).contDiff.comp contDiff_fst)).mul
+      ((e μ ν).contDiff.comp contDiff_snd)).mul ((e ρ σ).contDiff.comp contDiff_snd)
+  have htt_one : ttbarOp 1 = fun T ↦
+      e 0 1 T * e 0 1 T + e 1 0 T * e 1 0 T - 2 * (e 0 0 T * e 1 1 T) := by
+    ext T; simp [e, ttbarOp, Fin.sum_univ_two]; ring
+  have hdf0 : fderiv ℝ (ttbarOp 1) 0 = 0 := by
+    rw [htt_one]
+    exact (((((e 0 1).hasFDerivAt (x := 0)).mul ((e 0 1).hasFDerivAt (x := 0))).add
+      (((e 1 0).hasFDerivAt (x := 0)).mul ((e 1 0).hasFDerivAt (x := 0)))).sub
+      ((((e 0 0).hasFDerivAt (x := 0)).mul ((e 1 1).hasFDerivAt (x := 0))).const_mul
+        2)).fderiv.trans (by
+      simp only [map_zero]
+      erw [zero_smul, zero_smul, zero_smul, zero_smul]; simp only [add_zero, smul_zero, sub_zero]
+      rfl)
   have hL_cd : ContDiffAt ℝ ω (uncurryLag kineticLagTwo) (1, conformalConfig x,
       fderiv ℝ conformalConfig x) := (contDiff_const.mul (.sum fun μ _ ↦ .sum fun ν _ ↦
     ((e μ ν).contDiff.comp contDiff_fst).mul (contDiff_inner.comp (((contDiff_snd.comp
@@ -616,12 +706,25 @@ theorem nonVacuity_witness (x : Fin 2 → ℝ) (v : EuclideanSpace ℝ (Fin 2)) 
   have h_offshell : γ ≠ 0 → LFlow γ 1 0 p₀ ≠ kineticLagTwo 1 0 p₀ := fun hγ hEq ↦ by
     have hdiff := sub_eq_zero.mpr hEq; dsimp only [LFlow] at hdiff
     rw [lTrunc_succ, lTrunc_zero, lCoeff_succ, iteratedDeriv_zero, lTrunc_zero, pow_one,
-      add_sub_cancel_left, htt_eq] at hdiff
+      add_sub_cancel_left, htt_one] at hdiff
     simp only [e, entryCLM_apply, hilbertStressTensor_apply, hL_fd, inv_one] at hdiff
     simp [kineticLagTwo, p₀, Fin.sum_univ_two] at hdiff; norm_num at hdiff; exact hγ (by linarith)
-  have h1 := lTrunc_preservation hf_cd hf0 hdf0 hL_cd hgInv_cd ((toLpCLM.contDiff (n :=
-    ω)).contDiffAt.of_le (by simp)) (Eventually.of_forall hT_all) v hEOM 1 γ
-  exact ⟨hphi_ne, hL1_star, h_offshell, h1.1.trans hL1_star, h1.2.1, h1.2.2.1⟩
+  have hphi_cd : ContDiffAt ℝ 2 conformalConfig x :=
+    (toLpCLM.contDiff (n := ω)).contDiffAt.of_le (by simp)
+  have hpres (k : ℕ) := lTrunc_preservation hf_cd hf0 hdf0 hL_cd hgInv_cd hphi_cd
+    (Eventually.of_forall hT_all) v hEOM k γ
+  have hAll := allOrders_preservation hf_cd hf0 hdf0 hL_cd hgInv_cd hphi_cd
+    (Eventually.of_forall hT_all) v hEOM LFlow γ
+    (tendsto_const_nhds.congr fun k ↦ ((hpres k).1.trans (hpres 1).1.symm).symm)
+    (fun μ ν ↦ tendsto_const_nhds.congr fun k ↦
+      (congrArg (· (Matrix.single μ ν 1))
+        ((hpres k).2.2.2.1.trans (hpres 1).2.2.2.1.symm)).symm)
+    (tendsto_const_nhds.congr fun k ↦
+      (congrArg (· v) ((hpres k).2.2.2.2.1.trans (hpres 1).2.2.2.2.1.symm)).symm)
+    fun μ ↦ tendsto_const_nhds.congr fun k ↦
+      (congrArg (· (Pi.single μ 1))
+        (((hpres k).2.2.2.2.2 μ).trans ((hpres 1).2.2.2.2.2 μ).symm)).symm
+  exact ⟨hphi_ne, hL1_star, h_offshell, hAll.1.trans hL1_star, hAll.2.1, hAll.2.2⟩
 end NonVacuityWitness
 
 end

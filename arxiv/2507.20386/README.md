@@ -13,20 +13,17 @@ counterexamples, and combinatorial SDP relaxations from:
 Notes comparing `main.tex` (`arXiv:2507.20386`, DOI
 `10.1080/10556788.2026.2683647`) against the Lean 4 formalization under `Papers.arxiv_2507_20386`.
 
-### Note
+### 1. Constant term in the displayed augmented Lagrangian evaluation (`main.tex:584`)
 
-#### 1. Constant term in the displayed augmented Lagrangian evaluation (`main.tex:584`)
-
-- **Source location**: Section 4.5 (`sec:fail`, `eq:counter_example_multi_block`, `main.tex`
-  lines 583–584).
+- **Source location**: Section 4.5, Eq. (18) (`main.tex:583–584`).
 - **Printed formula**: For the two-block $1\times 1$ SDP (`counterExampleMultiSdp`) with
   $v_1 = 0$ and $y = (2, -2)^\top$, `main.tex` line 584 prints:
   $$\mathcal{L}(0, v_2, y; \mu) = 1 + \frac{\mu}{2}(2 - v_2^2)^2 + \frac{\mu}{2}(1 - v_2^2)^2.$$
 - **Actual value**: Substituting $v_1 = 0$ and $y = (2, -2)^\top$ into the defining equation on
-  line 577 gives
+  `main.tex:577` gives
   $$\mathcal{L}(0, v_2, (2, -2)^\top; \mu) = 2(2 - v_2^2) - 2(1 - v_2^2) + \frac{\mu}{2}(2 - v_2^2)^2 + \frac{\mu}{2}(1 - v_2^2)^2 = 2 + \frac{\mu}{2}(2 - v_2^2)^2 + \frac{\mu}{2}(1 - v_2^2)^2.$$
   Notice that at $v_2 = \sqrt{1.5}$, this equals $2 + \frac{\mu}{2}(0.5)^2 + \frac{\mu}{2}(0.5)^2$,
-  matching the evaluation in line 582 at $v_1 = 0$. The qualitative conclusions of Section 4.5
+  matching the evaluation in `main.tex:582` at $v_1 = 0$. The qualitative conclusions of Section 4.5
   (global minimality in $v_2$ at $\sqrt{3/2}$, strict local maximality in $v_1$ at $0$, and
   $(+1, -1)^\top$ dual drift) are unaffected.
 - **Lean verification** (`Papers/arxiv_2507_20386/StallingCounterexample.lean`):
@@ -37,11 +34,9 @@ Notes comparing `main.tex` (`arXiv:2507.20386`, DOI
   - `counterExample_line584_discrepancy` proves that the LHS differs from
     `1 + (μ / 2) * (2 - v₂ ^ 2) ^ 2 + (μ / 2) * (1 - v₂ ^ 2) ^ 2` for every `v₂, μ : ℝ`.
 
-### Formalization Notes
+### 2. Independent $\ell_2$ RHS normalization in mixed equality/inequality scaling (`main.tex:450-467`)
 
-#### 2. Independent $\ell_2$ RHS normalization in mixed equality/inequality scaling (`main.tex:450-467`)
-
-- **Source location**: Section 4.1 (`sec:scaling`, `main.tex` lines 450–467).
+- **Source location**: Section 4.1 (`main.tex:450–467`).
 - **Observation**: The scaling rules normalize each matrix by its Frobenius norm and then normalize
   $\bar{a}$ and $\bar{b}$ separately to unit $\ell_2$-norm ($\tilde{a} = \bar{a}/\|\bar{a}\|_2$,
   $\tilde{b} = \bar{b}/\|\bar{b}\|_2$). When both equality and inequality constraints are present
@@ -66,7 +61,7 @@ Notes comparing `main.tex` (`arXiv:2507.20386`, DOI
 - **Source**: https://arxiv.org/abs/2507.20386 (`arXiv:2507.20386`); DOI: https://doi.org/10.1080/10556788.2026.2683647; Published (math.OC, DOI 10.1080/10556788.2026.2683647)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -78,22 +73,23 @@ Notes comparing `main.tex` (`arXiv:2507.20386`, DOI
 - **Mathematical scope**: The formalization covers every mathematical model, equivalence,
   analytical identity, dual/penalty update rule, scaling invariance theorem, KKT stopping
   criterion, multi-block reduction, Section 4.5 counterexample, and Section 5 combinatorial and
-  random SDP formulation/soundness result in `main.tex`
-  (`arXiv:2507.20386`).
-- **Non-formalized empirical and software material**: As noted by the authors (`sec:fail`), the
-  Augmented Mixing Method does not admit general global convergence guarantees (illustrated by the
-  stalling and slow-convergence counterexamples formalized in Section 4.5). Empirical solver
-  benchmarks, runtime/accuracy tables, performance profile plots (`sec:computational_experiments`,
+  random SDP formulation/soundness result in `main.tex` (`arXiv:2507.20386`). In Section 5.5
+  (`main.tex:969`), `edgeExpansion_sdp_soundness` assumes `3 ≤ n`, matching the explicit source
+  hypothesis $|V| = n \ge 3$.
+- **Non-formalized empirical and software material**: As noted by the authors (Section 4.5,
+  `main.tex:563`), the Augmented Mixing Method does not admit general global convergence guarantees
+  (illustrated by the stalling and slow-convergence counterexamples formalized in Section 4.5).
+  Empirical solver benchmarks, runtime/accuracy tables, performance profile plots (Section 5,
   Tables 2–9, Figures 1–6), and Julia software/floating-point implementation details
-  (`sec:warmstart`, `sec:arbitrary_precision`, `sec:parameters` prose beyond `AugMixingParams`)
-  are computational/software experiments rather than mathematical theorems and are not formalized.
+  (Sections 4.6–4.7 beyond `AugMixingParams`, and Section 5.7) are computational/software
+  experiments rather than mathematical theorems and are not formalized.
 - **Discrepancies**: See `## Formalization Notes` for a printed-constant discrepancy in
-  `main.tex` line 584 (`counterExample_line584_discrepancy`) and a note on Section 4.1 RHS
+  `main.tex:584` (`counterExample_line584_discrepancy`) and a note on Section 4.1 RHS
   normalization (`scaleSdp_ratio_shift_counterexample`).
 
 ## Module Overview & Source Correspondence
 
-Root umbrella: [`Papers/arxiv_2507_20386.lean`](Papers/arxiv_2507_20386/) exports all nine modules
+All nine standalone modules reside under [`Papers/arxiv_2507_20386/`](Papers/arxiv_2507_20386/)
 inside `namespace Papers.arxiv_2507_20386`:
 
 1. [`MixedSDP.lean`](Papers/arxiv_2507_20386/MixedSDP.lean) — **Sections 1, 2.1, 3.1**: mixed linear SDPs `(SDP)` and
@@ -117,7 +113,7 @@ inside `namespace Papers.arxiv_2507_20386`:
    unit-sphere column update (`mixingColUpdate`), single-column subproblems (`augLagCol`,
    `augLagColGrad`, `meetsSubproblemStop`), incremental rank-2 constraint evaluations (`eqColMat`,
    `ineqColMat`, `eqOp_bmFactor_replaceCol_incr`), and Algorithm 1 outer step (`augMixingOuterStep`).
-6. [`StallingCounterexample.lean`](Papers/arxiv_2507_20386/StallingCounterexample.lean) — **Section 4.5 (`eq:counter_example_multi_block`, `main.tex:565-589`)**:
+6. [`StallingCounterexample.lean`](Papers/arxiv_2507_20386/StallingCounterexample.lean) — **Section 4.5 (Eq. (18), `main.tex:565-589`)**:
    two-block $1\times 1$ SDP (`counterExampleMultiSdp`, `counterExampleMixedSdp`), Slater/KKT
    uniqueness, strict local maximum at $v_1 = 0$, global minimum at $v_2 = \sqrt{3/2}$,
    `counterExample_line584_discrepancy`, and unbounded $(+1, -1)^\top$ dual drift under arbitrary
@@ -132,14 +128,15 @@ inside `namespace Papers.arxiv_2507_20386`:
 9. [`CombinatorialSDPs.lean`](Papers/arxiv_2507_20386/CombinatorialSDPs.lean) — **Section 5**: Max-Cut QUBO and
    triangle-strengthened SDP (`maxCutSize_le_metSdpOptVal`), Lovász $\vartheta$ and Schrijver
    $\vartheta'$ (`indepNum_le_thetaPrimeSdpOptVal_le_lovaszTheta`), SRFLP Anjos et al. relaxation
-   (`srflpSdpOptVal_le_facObj`), edge expansion SDP/DNN relaxations (`edgeExpansion_sdp_soundness`),
-   and random SDP one-block and multi-block Slater feasibility (`randSdp_multiBlock_strong_duality`).
+   (`srflpSdpOptVal_le_facObj`), edge expansion SDP/DNN relaxations (`edgeExpansion_sdp_soundness`,
+   with $|V| = n \ge 3$ per Section 5.5, `main.tex:969`), and random SDP one-block and multi-block
+   Slater feasibility (`randSdp_multiBlock_strong_duality`).
 
 ## Verification
 
 ```bash
 lake build
 lake exe runLinter --no-build
-lake exe module-system 'Papers.arxiv_2507_20386'
-lake exe axioms --module 'Papers.arxiv_2507_20386'
+lake exe module-system Papers
+lake exe axioms --module Papers.arxiv_2507_20386.CombinatorialSDPs
 ```

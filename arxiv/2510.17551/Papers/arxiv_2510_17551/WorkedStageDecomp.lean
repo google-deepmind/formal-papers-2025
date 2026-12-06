@@ -49,7 +49,7 @@ order-8 rational exponential Taylor enclosures supporting `WorkedPrefixCerts.lea
 
 ## Source correspondence
 
-* `main.tex`: Section 7, lines 1711–1828 (`sec:worked-example`).
+* `main.tex`: Section 8, lines 1711–1828 (`sec:worked-example`).
 
 ## Formalization notes
 
@@ -178,14 +178,14 @@ private lemma wf_tissueCoord_split {k p0 a u : ℝ} (ha : 0 ≤ a) (hu : 0 ≤ u
     Real.exp (-k * u) * hcancel
 
 private lemma wf_runningPenalty_eq (z : ℝ) (P : EuclideanSpace ℝ (Fin 3)) :
-    workedZeroModel.runningPenalty z P = ∑ i : Fin 3, (wfC_Q i : ℝ) *
-      (max 0 ((P i - ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + z / 10))) /
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + z / 10)))) ^ 2 := by
+    workedZeroModel.runningPenalty z P = ∑ i : Fin 3, (wfCQ i : ℝ) *
+      (max 0 ((P i - ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + z / 10))) /
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + z / 10)))) ^ 2 := by
   rw [wf_runningPenalty_val]
   refine Finset.sum_congr rfl fun i _ => ?_
   have hz : (1 : ℝ) + 1 / 10 * z = 1 + z / 10 := by ring
   rw [wf_phi_val, wf_normOversat_val, wf_ceiling_val, hz, wf_a_val, wf_b_val]
-  fin_cases i <;> norm_num [wfC_Q_def, wfA_Q_def, wfB_Q_def]
+  fin_cases i <;> norm_num [wfCQ_def, wfAQ_def, wfBQ_def]
 
 /-- Exact stop depths `(18, 15, 12, 9, 6, 3)` of `workedZeroStops`. -/
 theorem wf_zStop_eq (j : Fin 6) :
@@ -282,7 +282,7 @@ theorem wf_quadCert_mk (i : Fin 3) (p_m p_e q0 β M0 μ a b e0 de0 y0 dy0 c_exp 
     (D_round S_poly Q_poly P_prim : List ℚ) (I_mid I_err dD_ub dS_ub : ℚ)
     (h1 : 0 ≤ a ∧ a ≤ b ∧ 0 ≤ μ ∧ 0 < M0 - μ * b ∧
       (wfK0 i + wfDk i) * ((b - a) / 2) ≤ 1 / 2 ∧ 0 ≤ p_e ∧ 0 ≤ de0 ∧ 0 ≤ dy0)
-    (hQ : wfScale (wfC_Q i) (wfMul S_poly S_poly) = Q_poly)
+    (hQ : wfScale (wfCQ i) (wfMul S_poly S_poly) = Q_poly)
     (hP : wfPrimAux 1 Q_poly = P_prim)
     (hdD : |β| * dy0 +
       2 * (p_e + |p_m - q0| * de0 + |(p_m - q0) * e0 - c_exp|) +
@@ -297,7 +297,7 @@ theorem wf_quadCert_mk (i : Fin 3) (p_m p_e q0 β M0 μ a b e0 de0 y0 dy0 c_exp 
       ((b - a) / 2)) / (M0 - μ * b) ≤ dS_ub)
     (hI : |((b - a) / 2) * wfEvalQ P_prim ((b - a) / 2) -
         (-((b - a) / 2)) * wfEvalQ P_prim (-((b - a) / 2)) - I_mid| +
-      2 * ((b - a) / 2) * wfC_Q i * dS_ub *
+      2 * ((b - a) / 2) * wfCQ i * dS_ub *
         (2 * wfAbsEval S_poly ((b - a) / 2) + dS_ub) ≤ I_err) :
     wfQuadCert i p_m p_e q0 β M0 μ a b e0 de0 y0 dy0 c_exp c_one D_round S_poly I_mid I_err := by
   rw [wfQuadCert_def]
@@ -307,7 +307,7 @@ theorem wf_quadCert_mk (i : Fin 3) (p_m p_e q0 β M0 μ a b e0 de0 y0 dy0 c_exp 
   have hm_pos : 0 < M0 - μ * b := h1.2.2.2.1
   have hk0_nn : 0 ≤ wfK0 i := by fin_cases i <;> norm_num [wfK0_def]
   have hdk_nn : 0 ≤ wfDk i := by fin_cases i <;> norm_num [wfDk_def]
-  have hc_nn : 0 ≤ wfC_Q i := by fin_cases i <;> norm_num [wfC_Q_def]
+  have hc_nn : 0 ≤ wfCQ i := by fin_cases i <;> norm_num [wfCQ_def]
   have he_nn : 0 ≤ wfErrExp (wfK0 i) (wfDk i) ((b - a) / 2) 7 := by
     rw [wfErrExp_def]; positivity
   have hy_nn : 0 ≤ wfErrOneSub (wfK0 i) (wfDk i) ((b - a) / 2) 7 := by
@@ -335,9 +335,9 @@ theorem wf_quadCert_mk (i : Fin 3) (p_m p_e q0 β M0 μ a b e0 de0 y0 dy0 c_exp 
   have hprod : dS * (2 * wfAbsEval S_poly ((b - a) / 2) + dS) ≤
       dS_ub * (2 * wfAbsEval S_poly ((b - a) / 2) + dS_ub) :=
     mul_le_mul hdS_le (by linarith) (by linarith) (hdS_nn.trans hdS_le)
-  have hterm : 2 * ((b - a) / 2) * wfC_Q i * dS * (2 * wfAbsEval S_poly ((b - a) / 2) + dS) ≤
-      2 * ((b - a) / 2) * wfC_Q i * dS_ub * (2 * wfAbsEval S_poly ((b - a) / 2) + dS_ub) := by
-    rw [mul_assoc (2 * ((b - a) / 2) * wfC_Q i), mul_assoc (2 * ((b - a) / 2) * wfC_Q i)]
+  have hterm : 2 * ((b - a) / 2) * wfCQ i * dS * (2 * wfAbsEval S_poly ((b - a) / 2) + dS) ≤
+      2 * ((b - a) / 2) * wfCQ i * dS_ub * (2 * wfAbsEval S_poly ((b - a) / 2) + dS_ub) := by
+    rw [mul_assoc (2 * ((b - a) / 2) * wfCQ i), mul_assoc (2 * ((b - a) / 2) * wfCQ i)]
     exact mul_le_mul_of_nonneg_left hprod (by positivity)
   rw [hQ, wfIntSymm_def, hP]
   linarith
@@ -351,7 +351,7 @@ theorem wf_trans_allpos_fast {p : ℝ} {p_m p_e q0 β M0 μ L t0 e0 de0 y0 dy0 :
     (hm : M0 ≤ p_m - p_e ∧ wfMonoCert i p_m p_e q0 β μ L)
     (h1 : 0 ≤ (0 : ℚ) ∧ (0 : ℚ) ≤ L ∧ 0 ≤ μ ∧ 0 < M0 - μ * L ∧
       (wfK0 i + wfDk i) * ((L - 0) / 2) ≤ 1 / 2 ∧ 0 ≤ p_e ∧ 0 ≤ de0 ∧ 0 ≤ dy0)
-    (hQ : wfScale (wfC_Q i) (wfMul S_poly S_poly) = Q_poly)
+    (hQ : wfScale (wfCQ i) (wfMul S_poly S_poly) = Q_poly)
     (hP : wfPrimAux 1 Q_poly = P_prim)
     (hdD : |β| * dy0 +
       2 * (p_e + |p_m - q0| * de0 + |(p_m - q0) * e0 - c_exp|) +
@@ -366,9 +366,9 @@ theorem wf_trans_allpos_fast {p : ℝ} {p_m p_e q0 β M0 μ L t0 e0 de0 y0 dy0 :
       ((L - 0) / 2)) / (M0 - μ * L) ≤ dS_ub ∧
       |((L - 0) / 2) * wfEvalQ P_prim ((L - 0) / 2) -
         (-((L - 0) / 2)) * wfEvalQ P_prim (-((L - 0) / 2)) - I_mid| +
-      2 * ((L - 0) / 2) * wfC_Q i * dS_ub *
+      2 * ((L - 0) / 2) * wfCQ i * dS_ub *
         (2 * wfAbsEval S_poly ((L - 0) / 2) + dS_ub) ≤ I_err) :
-    |wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) -
+    |wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) -
       (I_mid : ℝ)| ≤ (I_err : ℝ) :=
   wf_trans_allpos i hp (ht0.symm ▸ hey) c_exp c_one D_round S_poly
     ⟨hm.1, hm.2, wf_quadCert_mk i p_m p_e q0 β M0 μ 0 L e0 de0 y0 dy0 c_exp c_one
@@ -387,11 +387,11 @@ theorem wf_trans_cross_fast {p : ℝ}
     (hm : 0 ≤ r_lo ∧ r_lo ≤ r_hi ∧ r_hi ≤ L ∧
       vlo + elo ≤ M0 - μ * r_lo ∧ M0 - μ * r_hi ≤ vhi - ehi ∧
       wfMonoCert i p_m p_e q0 β μ L ∧
-      I_err_act + wfC_Q i * (r_hi - r_lo) *
+      I_err_act + wfCQ i * (r_hi - r_lo) *
         (((vhi + ehi) - (M0 - μ * r_hi)) / (M0 - μ * r_hi)) ^ 2 ≤ I_err)
     (h1 : 0 ≤ r_hi ∧ r_hi ≤ L ∧ 0 ≤ μ ∧ 0 < M0 - μ * L ∧
       (wfK0 i + wfDk i) * ((L - r_hi) / 2) ≤ 1 / 2 ∧ 0 ≤ p_e ∧ 0 ≤ de0 ∧ 0 ≤ dy0)
-    (hQ : wfScale (wfC_Q i) (wfMul S_poly S_poly) = Q_poly)
+    (hQ : wfScale (wfCQ i) (wfMul S_poly S_poly) = Q_poly)
     (hP : wfPrimAux 1 Q_poly = P_prim)
     (hdD : |β| * dy0 +
       2 * (p_e + |p_m - q0| * de0 + |(p_m - q0) * e0 - c_exp|) +
@@ -406,9 +406,9 @@ theorem wf_trans_cross_fast {p : ℝ}
       ((L - r_hi) / 2)) / (M0 - μ * L) ≤ dS_ub ∧
       |((L - r_hi) / 2) * wfEvalQ P_prim ((L - r_hi) / 2) -
         (-((L - r_hi) / 2)) * wfEvalQ P_prim (-((L - r_hi) / 2)) - I_mid| +
-      2 * ((L - r_hi) / 2) * wfC_Q i * dS_ub *
+      2 * ((L - r_hi) / 2) * wfCQ i * dS_ub *
         (2 * wfAbsEval S_poly ((L - r_hi) / 2) + dS_ub) ≤ I_err_act) :
-    |wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) -
+    |wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) -
       (I_mid : ℝ)| ≤ (I_err : ℝ) :=
   wf_trans_cross i hp hlo hhi (ht0.symm ▸ hey) c_exp c_one D_round S_poly I_err_act
     ⟨hm.1, hm.2.1, hm.2.2.1, hm.2.2.2.1, hm.2.2.2.2.1, hm.2.2.2.2.2.1, hm.2.2.2.2.2.2,
@@ -425,7 +425,7 @@ theorem wf_hold_allpos_fast {p : ℝ} {p_m p_e q0 M0 L p_end e_end t0 e0 de0 y0 
     (hm : q0 ≤ p_m - p_e ∧ M0 ≤ p_end - e_end)
     (h1 : 0 ≤ (0 : ℚ) ∧ (0 : ℚ) ≤ L ∧ 0 ≤ (0 : ℚ) ∧ 0 < M0 - 0 * L ∧
       (wfK0 i + wfDk i) * ((L - 0) / 2) ≤ 1 / 2 ∧ 0 ≤ p_e ∧ 0 ≤ de0 ∧ 0 ≤ dy0)
-    (hQ : wfScale (wfC_Q i) (wfMul S_poly S_poly) = Q_poly)
+    (hQ : wfScale (wfCQ i) (wfMul S_poly S_poly) = Q_poly)
     (hP : wfPrimAux 1 Q_poly = P_prim)
     (hdD : |(0 : ℚ)| * dy0 +
       2 * (p_e + |p_m - q0| * de0 + |(p_m - q0) * e0 - c_exp|) +
@@ -440,9 +440,9 @@ theorem wf_hold_allpos_fast {p : ℝ} {p_m p_e q0 M0 L p_end e_end t0 e0 de0 y0 
       ((L - 0) / 2)) / (M0 - 0 * L) ≤ dS_ub ∧
       |((L - 0) / 2) * wfEvalQ P_prim ((L - 0) / 2) -
         (-((L - 0) / 2)) * wfEvalQ P_prim (-((L - 0) / 2)) - I_mid| +
-      2 * ((L - 0) / 2) * wfC_Q i * dS_ub *
+      2 * ((L - 0) / 2) * wfCQ i * dS_ub *
         (2 * wfAbsEval S_poly ((L - 0) / 2) + dS_ub) ≤ I_err) :
-    |wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) -
+    |wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) -
       (I_mid : ℝ)| ≤ (I_err : ℝ) :=
   wf_hold_allpos i hp hend (ht0.symm ▸ hey) c_exp D_round S_poly
     ⟨hm.1, hm.2, wf_quadCert_mk i p_m p_e q0 0 M0 0 0 L e0 de0 y0 dy0 c_exp 0
@@ -460,10 +460,10 @@ theorem wf_hold_cross_fast {p : ℝ}
     (ht0 : (0 + r_lo) / 2 = t0)
     (hm : q0 ≤ p_m - p_e ∧ 0 ≤ r_lo ∧ r_lo ≤ r_hi ∧ r_hi ≤ L ∧
       M0 ≤ vlo - elo ∧ vhi + ehi ≤ M0 ∧
-      I_err_act + wfC_Q i * (r_hi - r_lo) * (((vlo + elo) - M0) / M0) ^ 2 ≤ I_err)
+      I_err_act + wfCQ i * (r_hi - r_lo) * (((vlo + elo) - M0) / M0) ^ 2 ≤ I_err)
     (h1 : 0 ≤ (0 : ℚ) ∧ (0 : ℚ) ≤ r_lo ∧ 0 ≤ (0 : ℚ) ∧ 0 < M0 - 0 * r_lo ∧
       (wfK0 i + wfDk i) * ((r_lo - 0) / 2) ≤ 1 / 2 ∧ 0 ≤ p_e ∧ 0 ≤ de0 ∧ 0 ≤ dy0)
-    (hQ : wfScale (wfC_Q i) (wfMul S_poly S_poly) = Q_poly)
+    (hQ : wfScale (wfCQ i) (wfMul S_poly S_poly) = Q_poly)
     (hP : wfPrimAux 1 Q_poly = P_prim)
     (hdD : |(0 : ℚ)| * dy0 +
       2 * (p_e + |p_m - q0| * de0 + |(p_m - q0) * e0 - c_exp|) +
@@ -479,9 +479,9 @@ theorem wf_hold_cross_fast {p : ℝ}
       ((r_lo - 0) / 2)) / (M0 - 0 * r_lo) ≤ dS_ub ∧
       |((r_lo - 0) / 2) * wfEvalQ P_prim ((r_lo - 0) / 2) -
         (-((r_lo - 0) / 2)) * wfEvalQ P_prim (-((r_lo - 0) / 2)) - I_mid| +
-      2 * ((r_lo - 0) / 2) * wfC_Q i * dS_ub *
+      2 * ((r_lo - 0) / 2) * wfCQ i * dS_ub *
         (2 * wfAbsEval S_poly ((r_lo - 0) / 2) + dS_ub) ≤ I_err_act) :
-    |wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) -
+    |wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) -
       (I_mid : ℝ)| ≤ (I_err : ℝ) :=
   wf_hold_cross i hp hlo hhi (ht0.symm ▸ hey) c_exp D_round S_poly I_err_act
     ⟨hm.1, hm.2.1, hm.2.2.1, hm.2.2.2.1, hm.2.2.2.2.1, hm.2.2.2.2.2.1, hm.2.2.2.2.2.2,
@@ -493,21 +493,21 @@ theorem wf_holdRisk_eq (j : Fin 6) (d : ℝ) (P : EuclideanSpace ℝ (Fin 3))
     (qs zj : ℚ) (hqs : workedZeroStops.holdInspired j = (qs : ℝ))
     (hzj : workedZeroStops.zStop j = (zj : ℝ)) :
     workedZeroStops.holdRisk j d P = ∑ i : Fin 3,
-      wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) (qs : ℝ) 0
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zj : ℝ) / 10)) 0 d := by
+      wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) (qs : ℝ) 0
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zj : ℝ) / 10)) 0 d := by
   rw [FixedStopSequence.holdRisk_def, hzj]
-  have hc_term : ∀ i : Fin 3, Continuous fun s => (wfC_Q i : ℝ) *
+  have hc_term : ∀ i : Fin 3, Continuous fun s => (wfCQ i : ℝ) *
       (max 0 ((wfAffFlow (wfK i) (P i) (qs : ℝ) 0 s -
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zj : ℝ) / 10))) /
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zj : ℝ) / 10)))) ^ 2 := fun i => by
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zj : ℝ) / 10))) /
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zj : ℝ) / 10)))) ^ 2 := fun i => by
     have hAf : Continuous fun s => wfAffFlow (wfK i) (P i) (qs : ℝ) 0 s := by
       simp_rw [wfAffFlow_def]; fun_prop
     exact continuous_const.mul
       (((continuous_const.max ((hAf.sub continuous_const).div_const _))).pow 2)
   have hcongr : ∀ s, workedZeroModel.runningPenalty (zj : ℝ) (workedZeroStops.holdFlow j s P) =
-      ∑ i : Fin 3, (wfC_Q i : ℝ) * (max 0 ((wfAffFlow (wfK i) (P i) (qs : ℝ) 0 s -
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zj : ℝ) / 10))) /
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zj : ℝ) / 10)))) ^ 2 := fun s => by
+      ∑ i : Fin 3, (wfCQ i : ℝ) * (max 0 ((wfAffFlow (wfK i) (P i) (qs : ℝ) 0 s -
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zj : ℝ) / 10))) /
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zj : ℝ) / 10)))) ^ 2 := fun s => by
     rw [wf_runningPenalty_eq]
     exact Finset.sum_congr rfl fun i _ => by rw [wf_holdFlow_eq_affFlow j s P i qs hqs]
   simp_rw [hcongr]
@@ -523,11 +523,11 @@ theorem wf_hold3_mk {P : EuclideanSpace ℝ (Fin 3)} (j : Fin 6) {d qs zj : ℚ}
     (hs0 : |workedZeroStops.holdFlow j (d : ℝ) P 0 - (pn0 : ℝ)| ≤ (en0 : ℝ))
     (hs1 : |workedZeroStops.holdFlow j (d : ℝ) P 1 - (pn1 : ℝ)| ≤ (en1 : ℝ))
     (hs2 : |workedZeroStops.holdFlow j (d : ℝ) P 2 - (pn2 : ℝ)| ≤ (en2 : ℝ))
-    (hr0 : |wfPieceRisk (wfC_Q 0 : ℝ) (wfK 0) (P 0) (qs : ℝ) 0 (M0_0 : ℝ) 0 (d : ℝ) -
+    (hr0 : |wfPieceRisk (wfCQ 0 : ℝ) (wfK 0) (P 0) (qs : ℝ) 0 (M0_0 : ℝ) 0 (d : ℝ) -
       (r0 : ℝ)| ≤ (e0 : ℝ))
-    (hr1 : |wfPieceRisk (wfC_Q 1 : ℝ) (wfK 1) (P 1) (qs : ℝ) 0 (M0_1 : ℝ) 0 (d : ℝ) -
+    (hr1 : |wfPieceRisk (wfCQ 1 : ℝ) (wfK 1) (P 1) (qs : ℝ) 0 (M0_1 : ℝ) 0 (d : ℝ) -
       (r1 : ℝ)| ≤ (e1 : ℝ))
-    (hr2 : |wfPieceRisk (wfC_Q 2 : ℝ) (wfK 2) (P 2) (qs : ℝ) 0 (M0_2 : ℝ) 0 (d : ℝ) -
+    (hr2 : |wfPieceRisk (wfCQ 2 : ℝ) (wfK 2) (P 2) (qs : ℝ) 0 (M0_2 : ℝ) 0 (d : ℝ) -
       (r2 : ℝ)| ≤ (e2 : ℝ))
     (h : M0_0 = 95 / 100 + 6 / 10 * (1 + zj / 10) ∧
       M0_1 = 8 / 10 + 55 / 100 * (1 + zj / 10) ∧
@@ -536,12 +536,12 @@ theorem wf_hold3_mk {P : EuclideanSpace ℝ (Fin 3)} (j : Fin 6) {d qs zj : ℚ}
     wfBox (workedZeroStops.holdFlow j (d : ℝ) P) ![pn0, pn1, pn2] ![en0, en1, en2] ∧
     |workedZeroStops.holdRisk j (d : ℝ) P - (rTot : ℝ)| ≤ (eTot : ℝ) := by
   refine ⟨fun i => by fin_cases i <;> [exact hs0; exact hs1; exact hs2], ?_⟩
-  have hm0 : (wfA_Q 0 : ℝ) + (wfB_Q 0 : ℝ) * (1 + (zj : ℝ) / 10) = (M0_0 : ℝ) := by
-    rw [h.1]; norm_num [wfA_Q_def, wfB_Q_def]
-  have hm1 : (wfA_Q 1 : ℝ) + (wfB_Q 1 : ℝ) * (1 + (zj : ℝ) / 10) = (M0_1 : ℝ) := by
-    rw [h.2.1]; norm_num [wfA_Q_def, wfB_Q_def]
-  have hm2 : (wfA_Q 2 : ℝ) + (wfB_Q 2 : ℝ) * (1 + (zj : ℝ) / 10) = (M0_2 : ℝ) := by
-    rw [h.2.2.1]; norm_num [wfA_Q_def, wfB_Q_def]
+  have hm0 : (wfAQ 0 : ℝ) + (wfBQ 0 : ℝ) * (1 + (zj : ℝ) / 10) = (M0_0 : ℝ) := by
+    rw [h.1]; norm_num [wfAQ_def, wfBQ_def]
+  have hm1 : (wfAQ 1 : ℝ) + (wfBQ 1 : ℝ) * (1 + (zj : ℝ) / 10) = (M0_1 : ℝ) := by
+    rw [h.2.1]; norm_num [wfAQ_def, wfBQ_def]
+  have hm2 : (wfAQ 2 : ℝ) + (wfBQ 2 : ℝ) * (1 + (zj : ℝ) / 10) = (M0_2 : ℝ) := by
+    rw [h.2.2.1]; norm_num [wfAQ_def, wfBQ_def]
   rw [wf_holdRisk_eq j (d : ℝ) P qs zj hqs hzj, Fin.sum_univ_three, hm0, hm1, hm2]
   exact wf_sum3_err hr0 hr1 hr2 h.2.2.2
 
@@ -558,21 +558,21 @@ theorem wf_add_err {a b : ℝ} {ma ea mb eb mc ec : ℚ}
 
 private lemma wf_pieceRisk_cont (i : Fin 3) (p0 q0 β zTop L : ℝ)
     (hzBot : 0 ≤ zTop - 9 * L) :
-    ContinuousOn (fun s => (wfC_Q i : ℝ) *
+    ContinuousOn (fun s => (wfCQ i : ℝ) *
       (max 0 ((wfAffFlow (wfK i) p0 q0 β s -
-        (((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + zTop / 10)) - 9 / 10 * (wfB_Q i : ℝ) * s)) /
-        (((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + zTop / 10)) - 9 / 10 * (wfB_Q i : ℝ) * s))) ^ 2)
+        (((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + zTop / 10)) - 9 / 10 * (wfBQ i : ℝ) * s)) /
+        (((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + zTop / 10)) - 9 / 10 * (wfBQ i : ℝ) * s))) ^ 2)
       (Set.Icc 0 L) := by
   have hAf : Continuous fun s => wfAffFlow (wfK i) p0 q0 β s := by
     simp_rw [wfAffFlow_def]; fun_prop
   have hMc : Continuous fun s =>
-      ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + zTop / 10)) -
-        9 / 10 * (wfB_Q i : ℝ) * s := by fun_prop
+      ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + zTop / 10)) -
+        9 / 10 * (wfBQ i : ℝ) * s := by fun_prop
   refine continuousOn_const.mul ((continuous_const.max continuous_id).comp_continuousOn
     ((hAf.continuousOn.sub hMc.continuousOn).div hMc.continuousOn fun s hs => ?_) |>.pow 2)
-  have hpos : 0 < ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + zTop / 10)) -
-      9 / 10 * (wfB_Q i : ℝ) * s := by
-    have hs2 := hs.2; fin_cases i <;> (norm_num [wfA_Q_def, wfB_Q_def]; nlinarith)
+  have hpos : 0 < ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + zTop / 10)) -
+      9 / 10 * (wfBQ i : ℝ) * s := by
+    have hs2 := hs.2; fin_cases i <;> (norm_num [wfAQ_def, wfBQ_def]; nlinarith)
   exact hpos.ne'
 
 private lemma wf_transit_single (r : Fin 7) (P : EuclideanSpace ℝ (Fin 3)) (zTop fI : ℚ)
@@ -587,9 +587,9 @@ private lemma wf_transit_single (r : Fin 7) (P : EuclideanSpace ℝ (Fin 3)) (zT
     workedZeroStops.transitExit r P =
       (WithLp.toLp 2 fun i => wfAffFlow (wfK i) (P i) (qs : ℝ) (β : ℝ) ((1 / 3 : ℚ) : ℝ)) ∧
     workedZeroStops.transitRisk r P = ∑ i : Fin 3,
-      wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) (qs : ℝ) (β : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zTop : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((1 / 3 : ℚ) : ℝ) := by
+      wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) (qs : ℝ) (β : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zTop : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((1 / 3 : ℚ) : ℝ) := by
   intro qs β
   have hin : ∀ u ∈ Set.Ioo (0 : ℝ) (1 / 3),
       workedZeroStops.transitInput r u = (qs : ℝ) + (β : ℝ) * u := fun u hu => by
@@ -610,12 +610,12 @@ private lemma wf_transit_single (r : Fin 7) (P : EuclideanSpace ℝ (Fin 3)) (zT
   have hcongr : ∫ s in (0 : ℝ)..(1 / 3),
       workedZeroModel.runningPenalty (workedZeroStops.transitDepth r s)
         (workedZeroStops.transitFlow r s P) =
-      ∫ s in (0 : ℝ)..(1 / 3), ∑ i : Fin 3, (wfC_Q i : ℝ) *
+      ∫ s in (0 : ℝ)..(1 / 3), ∑ i : Fin 3, (wfCQ i : ℝ) *
         (max 0 ((wfAffFlow (wfK i) (P i) (qs : ℝ) (β : ℝ) s -
-          (((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zTop : ℝ) / 10)) -
-            9 / 10 * (wfB_Q i : ℝ) * s)) /
-          (((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zTop : ℝ) / 10)) -
-            9 / 10 * (wfB_Q i : ℝ) * s))) ^ 2 := by
+          (((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zTop : ℝ) / 10)) -
+            9 / 10 * (wfBQ i : ℝ) * s)) /
+          (((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zTop : ℝ) / 10)) -
+            9 / 10 * (wfBQ i : ℝ) * s))) ^ 2 := by
     refine intervalIntegral.integral_congr fun s hs => ?_
     rw [Set.uIcc_of_le (by norm_num : (0 : ℝ) ≤ 1 / 3)] at hs
     rw [wf_runningPenalty_eq, FixedStopSequence.transitDepth_def, htop, wf_zDotMax_val]
@@ -657,12 +657,12 @@ private lemma wf_transit_switch (r : Fin 7) (P : EuclideanSpace ℝ (Fin 3))
       (WithLp.toLp 2 fun i =>
         wfAffFlow (wfK i) (Psw i) (qsb : ℝ) (βb : ℝ) ((dur - sSw : ℚ) : ℝ)) ∧
     workedZeroStops.transitRisk r P =
-      (∑ i : Fin 3, wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) (qsa : ℝ) (βa : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zTop : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) (sSw : ℝ)) +
-      (∑ i : Fin 3, wfPieceRisk (wfC_Q i : ℝ) (wfK i) (Psw i) (qsb : ℝ) (βb : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zSw : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((dur - sSw : ℚ) : ℝ)) := by
+      (∑ i : Fin 3, wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) (qsa : ℝ) (βa : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zTop : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) (sSw : ℝ)) +
+      (∑ i : Fin 3, wfPieceRisk (wfCQ i : ℝ) (wfK i) (Psw i) (qsb : ℝ) (βb : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zSw : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((dur - sSw : ℚ) : ℝ)) := by
   intro qsa βa qsb βb Psw
   have hsSw_r : (0 : ℝ) ≤ sSw := Rat.cast_nonneg.mpr hsSw
   have hrem_r : (0 : ℝ) ≤ ((dur - sSw : ℚ) : ℝ) :=
@@ -725,12 +725,12 @@ private lemma wf_transit_switch (r : Fin 7) (P : EuclideanSpace ℝ (Fin 3))
   · have hc1 : ∫ s in (0 : ℝ)..(sSw : ℝ),
         workedZeroModel.runningPenalty (workedZeroStops.transitDepth r s)
           (workedZeroStops.transitFlow r s P) =
-        ∫ s in (0 : ℝ)..(sSw : ℝ), ∑ i : Fin 3, (wfC_Q i : ℝ) *
+        ∫ s in (0 : ℝ)..(sSw : ℝ), ∑ i : Fin 3, (wfCQ i : ℝ) *
           (max 0 ((wfAffFlow (wfK i) (P i) (qsa : ℝ) (βa : ℝ) s -
-            (((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zTop : ℝ) / 10)) -
-              9 / 10 * (wfB_Q i : ℝ) * s)) /
-            (((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zTop : ℝ) / 10)) -
-              9 / 10 * (wfB_Q i : ℝ) * s))) ^ 2 := by
+            (((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zTop : ℝ) / 10)) -
+              9 / 10 * (wfBQ i : ℝ) * s)) /
+            (((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zTop : ℝ) / 10)) -
+              9 / 10 * (wfBQ i : ℝ) * s))) ^ 2 := by
       refine intervalIntegral.integral_congr fun s hs => ?_
       rw [Set.uIcc_of_le hsSw_r] at hs
       rw [wf_runningPenalty_eq, FixedStopSequence.transitDepth_def, htop, wf_zDotMax_val]
@@ -751,12 +751,12 @@ private lemma wf_transit_switch (r : Fin 7) (P : EuclideanSpace ℝ (Fin 3))
     have hc2 : ∫ u in (0 : ℝ)..((dur - sSw : ℚ) : ℝ),
         workedZeroModel.runningPenalty (workedZeroStops.transitDepth r (u + (sSw : ℝ)))
           (workedZeroStops.transitFlow r (u + (sSw : ℝ)) P) =
-        ∫ u in (0 : ℝ)..((dur - sSw : ℚ) : ℝ), ∑ i : Fin 3, (wfC_Q i : ℝ) *
+        ∫ u in (0 : ℝ)..((dur - sSw : ℚ) : ℝ), ∑ i : Fin 3, (wfCQ i : ℝ) *
           (max 0 ((wfAffFlow (wfK i) (Psw i) (qsb : ℝ) (βb : ℝ) u -
-            (((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zSw : ℝ) / 10)) -
-              9 / 10 * (wfB_Q i : ℝ) * u)) /
-            (((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zSw : ℝ) / 10)) -
-              9 / 10 * (wfB_Q i : ℝ) * u))) ^ 2 := by
+            (((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zSw : ℝ) / 10)) -
+              9 / 10 * (wfBQ i : ℝ) * u)) /
+            (((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zSw : ℝ) / 10)) -
+              9 / 10 * (wfBQ i : ℝ) * u))) ^ 2 := by
       refine intervalIntegral.integral_congr fun u hu => ?_
       rw [Set.uIcc_of_le hrem_r] at hu
       rw [add_comm u (sSw : ℝ), wf_runningPenalty_eq, FixedStopSequence.transitDepth_def,
@@ -784,12 +784,12 @@ theorem wf_transit0_decomp (P : EuclideanSpace ℝ (Fin 3)) :
       (WithLp.toLp 2 fun i =>
         wfAffFlow (wfK i) (Psw i) (qsb : ℝ) (βb : ℝ) ((4627 / 9000 : ℚ) : ℝ)) ∧
     workedZeroStops.transitRisk 0 P =
-      (∑ i : Fin 3, wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) (qsa : ℝ) (βa : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + ((30 : ℚ) : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((7373 / 9000 : ℚ) : ℝ)) +
-      (∑ i : Fin 3, wfPieceRisk (wfC_Q i : ℝ) (wfK i) (Psw i) (qsb : ℝ) (βb : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + ((22627 / 1000 : ℚ) : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((4627 / 9000 : ℚ) : ℝ)) := by
+      (∑ i : Fin 3, wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) (qsa : ℝ) (βa : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + ((30 : ℚ) : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((7373 / 9000 : ℚ) : ℝ)) +
+      (∑ i : Fin 3, wfPieceRisk (wfCQ i : ℝ) (wfK i) (Psw i) (qsb : ℝ) (βb : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + ((22627 / 1000 : ℚ) : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((4627 / 9000 : ℚ) : ℝ)) := by
   have h := wf_transit_switch 0 P 30 (22627 / 1000) (4 / 3) (7373 / 9000) (79 / 100) (1 / 2)
     (by rw [wf_arcTop_eq]; norm_num) (by rw [wf_transitDur_eq]; norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -825,9 +825,9 @@ theorem wf_transit_ean50_decomp (r : Fin 7) (P : EuclideanSpace ℝ (Fin 3)) (zT
     workedZeroStops.transitExit r P =
       (WithLp.toLp 2 fun i => wfAffFlow (wfK i) (P i) (qs : ℝ) (β : ℝ) ((1 / 3 : ℚ) : ℝ)) ∧
     workedZeroStops.transitRisk r P = ∑ i : Fin 3,
-      wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) (qs : ℝ) (β : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zTop : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((1 / 3 : ℚ) : ℝ) := by
+      wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) (qs : ℝ) (β : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zTop : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((1 / 3 : ℚ) : ℝ) := by
   exact wf_transit_single r P zTop (1 / 2) htop hdur (by linarith) fun s hs => by
     rw [workedZeroStops_def, workedFixedStops_gTrans, workedEnvGas_def, ← workedZeroStops_def]
     have hd : workedZeroStops.transitDepth r s = (zTop : ℝ) - 9 * s := by
@@ -852,12 +852,12 @@ theorem wf_transit4_decomp (P : EuclideanSpace ℝ (Fin 3)) :
       (WithLp.toLp 2 fun i =>
         wfAffFlow (wfK i) (Psw i) ((0 : ℚ) : ℝ) ((0 : ℚ) : ℝ) ((209 / 3000 : ℚ) : ℝ)) ∧
     workedZeroStops.transitRisk 4 P =
-      (∑ i : Fin 3, wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) (qsa : ℝ) (βa : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + ((9 : ℚ) : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((791 / 3000 : ℚ) : ℝ)) +
-      (∑ i : Fin 3, wfPieceRisk (wfC_Q i : ℝ) (wfK i) (Psw i) ((0 : ℚ) : ℝ) ((0 : ℚ) : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + ((6627 / 1000 : ℚ) : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((209 / 3000 : ℚ) : ℝ)) := by
+      (∑ i : Fin 3, wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) (qsa : ℝ) (βa : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + ((9 : ℚ) : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((791 / 3000 : ℚ) : ℝ)) +
+      (∑ i : Fin 3, wfPieceRisk (wfCQ i : ℝ) (wfK i) (Psw i) ((0 : ℚ) : ℝ) ((0 : ℚ) : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + ((6627 / 1000 : ℚ) : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((209 / 3000 : ℚ) : ℝ)) := by
   have h := wf_transit_switch 4 P 9 (6627 / 1000) (1 / 3) (791 / 3000) (1 / 2) 0
     (by rw [wf_arcTop_eq]; norm_num) (by rw [wf_transitDur_eq]; norm_num)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num)
@@ -896,9 +896,9 @@ theorem wf_transit_ox_decomp (r : Fin 7) (P : EuclideanSpace ℝ (Fin 3)) (zTop 
       (WithLp.toLp 2 fun i =>
         wfAffFlow (wfK i) (P i) ((0 : ℚ) : ℝ) ((0 : ℚ) : ℝ) ((1 / 3 : ℚ) : ℝ)) ∧
     workedZeroStops.transitRisk r P = ∑ i : Fin 3,
-      wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) ((0 : ℚ) : ℝ) ((0 : ℚ) : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zTop : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((1 / 3 : ℚ) : ℝ) := by
+      wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) ((0 : ℚ) : ℝ) ((0 : ℚ) : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zTop : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((1 / 3 : ℚ) : ℝ) := by
   have h := wf_transit_single r P zTop 0 htop hdur hz_lo fun s hs => by
     rw [workedZeroStops_def, workedFixedStops_gTrans, workedEnvGas_def, ← workedZeroStops_def]
     have hd : workedZeroStops.transitDepth r s = (zTop : ℝ) - 9 * s := by

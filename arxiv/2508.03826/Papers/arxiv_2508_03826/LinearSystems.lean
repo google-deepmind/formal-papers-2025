@@ -107,7 +107,7 @@ theorem LinearCRA.stepMatrix_nonneg [Fintype A] [DecidableEq Q] (M : LinearCRA A
   unfold LinearCRA.stepMatrix
   refine Finset.sum_nonneg fun a _ ↦ ?_
   split_ifs
-  · exact hupd p.1 a r.2 p.2
+  · exact (hupd p.1 a r.2 p.2 : 0 ≤ M.updMat p.1 a r.2 p.2)
   · exact le_rfl
 
 /-- Non-negativity of all powers `M.stepMatrix ^ n` for a non-negative linear CRA. -/

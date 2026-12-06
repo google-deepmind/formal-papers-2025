@@ -19,7 +19,7 @@ public import Papers.arxiv_2507_08397.IrreducibleRepresentations
 
 This module formalizes Section 3.3.4 (`Paper-AMC2025-nbvan-v6.tex`, lines 871–921) of
 Bich Van Nguyen and Nguyen Cao Manh Thang, *"Representation Theory of $UT_3(\mathbb{F}_3)$ and its
-Applications to Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397`).
+Applications to Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397v1`).
 
 Using the character formulas of `ut3OneDimRep` and `ut3ThreeDimRep` / `ut3InducedRep`, we verify
 via the Hermitian character pairing that $\rho_1$ and $\rho_2$ are irreducible and pairwise
@@ -51,7 +51,7 @@ $11 \times 11$ character table `ut3CharacterTable` matching Table 1, and identif
 
 ## Source correspondence
 
-* **§3.3.4, Character Table and Proposition 3.9 (`lines 871–921`)**:
+* **§3.3.4, Table 1 and Proposition 3.10 (`lines 871–921`)**:
   `hermitianCharPairing_ut3InducedRep_self`, `isIrreducible_ut3InducedRep_of_ne_zero`,
   `isIrreducible_ut3InducedRep_one`, `isIrreducible_ut3InducedRep_two`,
   `isEmpty_equiv_ut3InducedRep_one_two`, `ut3IrrepDim`, `ut3Irrep`, `instIsIrreducibleUt3Irrep`,
@@ -64,7 +64,7 @@ $11 \times 11$ character table `ut3CharacterTable` matching Table 1, and identif
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_08397
 
@@ -173,6 +173,7 @@ theorem isEmpty_equiv_ut3InducedRep_one_two :
 
 /-- Dimensions `(1, 1, 1, 1, 1, 1, 1, 1, 1, 3, 3)` of the $11$ irreducible complex representations
 of $\mathrm{UT}_3(\mathbb{F}_3)$. -/
+@[nolint defsWithUnderscore]
 def ut3IrrepDim : Fin 11 → ℕ := fun j ↦ if j.val < 9 then 1 else 3
 
 /-- Defining formula for `ut3IrrepDim`. -/
@@ -186,6 +187,7 @@ theorem ut3IrrepDim_of_nine_le {j : Fin 11} (hj : 9 ≤ j.val) : ut3IrrepDim j =
   ite_eq_right (Nat.not_lt.mpr hj)
 
 /-- Canonical bijection between `ZMod 3` and `Fin 3` via `ZMod.val`. -/
+@[nolint defsWithUnderscore]
 def zmod3EquivFin3 : ZMod 3 ≃ Fin 3 where
   toFun n := ⟨n.val, n.val_lt⟩
   invFun i := (i.val : ZMod 3)
@@ -194,6 +196,7 @@ def zmod3EquivFin3 : ZMod 3 ≃ Fin 3 where
 
 /-- Transport a representation `ρ : Representation k G V` across a `k`-linear equivalence
 `e : V ≃ₗ[k] W`. -/
+@[nolint defsWithUnderscore]
 def transportRep {k G V W : Type*} [Semiring k] [Monoid G]
     [AddCommMonoid V] [Module k V] [AddCommMonoid W] [Module k W]
     (ρ : Representation k G V) (e : V ≃ₗ[k] W) : Representation k G W where
@@ -202,6 +205,7 @@ def transportRep {k G V W : Type*} [Semiring k] [Monoid G]
   map_mul' g h := LinearMap.ext fun w ↦ by simp
 
 /-- Equivariant equivalence `ρ.Equiv (transportRep ρ e)` induced by `e : V ≃ₗ[k] W`. -/
+@[nolint defsWithUnderscore]
 def transportRepEquiv {k G V W : Type*} [Semiring k] [Monoid G]
     [AddCommMonoid V] [Module k V] [AddCommMonoid W] [Module k W]
     (ρ : Representation k G V) (e : V ≃ₗ[k] W) : ρ.Equiv (transportRep ρ e) :=
@@ -211,6 +215,7 @@ def transportRepEquiv {k G V W : Type*} [Semiring k] [Monoid G]
 $\mathrm{UT}_3(\mathbb{F}_3)$ on `Fin (ut3IrrepDim j) → ℂ`: indices `0..8` carry
 $\rho_{\lfloor j/3 \rfloor, j \bmod 3}$ on `Fin 1 → ℂ`, index `9` carries $\rho_1$ on `Fin 3 → ℂ`,
 and index `10` carries $\rho_2$ on `Fin 3 → ℂ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3Irrep (j : Fin 11) :
     Representation ℂ (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3))
       (Fin (ut3IrrepDim j) → ℂ) :=
@@ -225,6 +230,7 @@ noncomputable def ut3Irrep (j : Fin 11) :
 
 /-- For `j.val < 9`, `ut3Irrep j` is equivariantly isomorphic to
 `ut3OneDimRep (j.val / 3) (j.val % 3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3OneDimEquivIrrep {j : Fin 11} (hj : j.val < 9) :
     (ut3OneDimRep ((j.val / 3 : ℕ) : ZMod 3) ((j.val % 3 : ℕ) : ZMod 3)).Equiv (ut3Irrep j) :=
   let e := (LinearEquiv.funUnique (Fin 1) ℂ ℂ).symm.trans
@@ -265,6 +271,7 @@ theorem ut3Irrep_apply_of_lt_nine {j : Fin 11} (hj : j.val < 9)
 
 /-- For `9 ≤ j.val`, `ut3Irrep j` is equivariantly isomorphic to
 `ut3ThreeDimRep ((j.val - 8 : ℕ) : ZMod 3)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3ThreeDimEquivIrrep {j : Fin 11} (hj : 9 ≤ j.val) :
     (ut3ThreeDimRep ((j.val - 8 : ℕ) : ZMod 3)).Equiv (ut3Irrep j) :=
   let e := (LinearEquiv.funCongrLeft ℂ ℂ zmod3EquivFin3.symm).trans
@@ -302,10 +309,12 @@ theorem ut3Irrep_apply_of_nine_le {j : Fin 11} (hj : 9 ≤ j.val)
   exact he.symm
 
 /-- `ut3Irrep 9` is equivariantly isomorphic to `ut3ThreeDimRep 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3ThreeDimOneEquivIrrepNine : (ut3ThreeDimRep 1).Equiv (ut3Irrep 9) :=
   ut3ThreeDimEquivIrrep (j := 9) (by decide)
 
 /-- `ut3Irrep 10` is equivariantly isomorphic to `ut3ThreeDimRep 2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3ThreeDimTwoEquivIrrepTen : (ut3ThreeDimRep 2).Equiv (ut3Irrep 10) :=
   ut3ThreeDimEquivIrrep (j := 10) (by decide)
 
@@ -367,6 +376,7 @@ theorem pairwise_isEmpty_equiv_ut3Irrep :
           (ut3ThreeDimOneEquivIrrepNine.trans (e.symm.trans ut3ThreeDimTwoEquivIrrepTen.symm))
 
 /-- Scoped `Invertible` instance for `(Nat.card (UT_3(𝔽_3)) : ℂ) = 27`. -/
+@[nolint defsWithUnderscore]
 noncomputable scoped instance instInvertibleCardUt3Complex :
     Invertible (Nat.card (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)) : ℂ) :=
   invertibleOfNonzero (by
@@ -393,6 +403,7 @@ theorem existsUnique_ut3Irrep_equiv {V : Type*} [AddCommGroup V] [Module ℂ V]
 
 /-- The $11 \times 11$ character table of $\mathrm{UT}_3(\mathbb{F}_3)$, where row `i` corresponds
 to the conjugacy-class representative `ut3ClassRep i` ($C_{i+1}$) and column `j` to `ut3Irrep j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3CharacterTable : Matrix (Fin 11) (Fin 11) ℂ :=
   fun i j ↦ (ut3Irrep j).character (ut3ClassRep i)
 

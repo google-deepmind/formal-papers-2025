@@ -27,16 +27,16 @@ remains in the unstable mode and resets to `0` upon stabilization.
 
 ## Main declarations
 
-* **Binary source Markov chain**: `Papers.«arxiv-2501.13226».sourceModeTransProb`,
-  `Papers.«arxiv-2501.13226».sourceModePMF`, `Papers.«arxiv-2501.13226».sourceModeKernel`.
-* **Sensor actions and stage cost**: `Papers.«arxiv-2501.13226».stabilizationEff`,
-  `Papers.«arxiv-2501.13226».actionEnergy`, `Papers.«arxiv-2501.13226».aosiStageCost`.
-* **AoSI transition dynamics**: `Papers.«arxiv-2501.13226».baseInstabilityProb`,
-  `Papers.«arxiv-2501.13226».aosiIncrementProb`, `Papers.«arxiv-2501.13226».aosiResetProb`,
-  `Papers.«arxiv-2501.13226».aosiTransProb`, `Papers.«arxiv-2501.13226».aosiStepPMF`,
-  `Papers.«arxiv-2501.13226».aosiActionKernel`, `Papers.«arxiv-2501.13226».aosiPolicyKernel`.
-* **Multi-threshold policies**: `Papers.«arxiv-2501.13226».multiThresholdPolicy`,
-  `Papers.«arxiv-2501.13226».enatMultiThresholdPolicy`.
+* **Binary source Markov chain**: `Papers.arxiv_2501_13226.sourceModeTransProb`,
+  `Papers.arxiv_2501_13226.sourceModePMF`, `Papers.arxiv_2501_13226.sourceModeKernel`.
+* **Sensor actions and stage cost**: `Papers.arxiv_2501_13226.stabilizationEff`,
+  `Papers.arxiv_2501_13226.actionEnergy`, `Papers.arxiv_2501_13226.aosiStageCost`.
+* **AoSI transition dynamics**: `Papers.arxiv_2501_13226.baseInstabilityProb`,
+  `Papers.arxiv_2501_13226.aosiIncrementProb`, `Papers.arxiv_2501_13226.aosiResetProb`,
+  `Papers.arxiv_2501_13226.aosiTransProb`, `Papers.arxiv_2501_13226.aosiStepPMF`,
+  `Papers.arxiv_2501_13226.aosiActionKernel`, `Papers.arxiv_2501_13226.aosiPolicyKernel`.
+* **Multi-threshold policies**: `Papers.arxiv_2501_13226.multiThresholdPolicy`,
+  `Papers.arxiv_2501_13226.enatMultiThresholdPolicy`.
 
 ## Source correspondence
 
@@ -63,6 +63,7 @@ open scoped ENNReal
 
 /-- One-step transition probability of the binary source Markov chain between stable mode `0`
 and unstable mode `1`, with self-transition probabilities `r₀` at `0` and `r₁` at `1`. -/
+@[nolint defsWithUnderscore]
 def sourceModeTransProb (r₀ r₁ : ℝ) (x y : Fin 2) : ℝ :=
   if x = 0 then (if y = 0 then r₀ else 1 - r₀) else (if y = 0 then 1 - r₁ else r₁)
 
@@ -102,6 +103,7 @@ section SourceChain
 variable (r₀ r₁ : ℝ) (hr₀ : 0 ≤ r₀) (hr₀₁ : r₀ ≤ 1) (hr₁ : 0 ≤ r₁) (hr₁₁ : r₁ ≤ 1)
 
 /-- One-step transition `PMF (Fin 2)` of the binary source Markov chain from mode `x`. -/
+@[nolint defsWithUnderscore]
 def sourceModePMF (x : Fin 2) : PMF (Fin 2) :=
   PMF.ofFintype (fun y ↦ ENNReal.ofReal (sourceModeTransProb r₀ r₁ x y)) (by
     rw [← ENNReal.ofReal_sum_of_nonneg
@@ -109,6 +111,7 @@ def sourceModePMF (x : Fin 2) : PMF (Fin 2) :=
       sum_sourceModeTransProb, ENNReal.ofReal_one])
 
 /-- Markov kernel of the binary source Markov chain for `r₀, r₁ ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 def sourceModeKernel : Kernel (Fin 2) (Fin 2) :=
   Kernel.ofPMF (sourceModePMF r₀ r₁ hr₀ hr₀₁ hr₁ hr₁₁)
 
@@ -147,6 +150,7 @@ end SourceChainLemmas
 /-- Effective stabilization probability induced by decoding probability `ρ`, compressed-message
 stabilization probability `p`, uncompressed-message stabilization probability `q`, and action
 `δ : Fin 3` (`0` idle, `1` compressed, `2` uncompressed). -/
+@[nolint defsWithUnderscore]
 def stabilizationEff (ρ p q : ℝ) (δ : Fin 3) : ℝ :=
   if δ = 0 then 0 else if δ = 1 then ρ * p else ρ * q
 
@@ -198,6 +202,7 @@ theorem monotone_stabilizationEff {ρ p q : ℝ} (hρ : 0 ≤ ρ) (hp : 0 ≤ p)
 
 /-- Transmission energy cost of sensor action `δ : Fin 3`: `0` when idle, `lam₁` for compressed
 transmissions, and `lam₂` for uncompressed transmissions. -/
+@[nolint defsWithUnderscore]
 def actionEnergy (lam₁ lam₂ : ℝ) (δ : Fin 3) : ℝ :=
   if δ = 0 then 0 else if δ = 1 then lam₁ else lam₂
 
@@ -233,6 +238,7 @@ theorem actionEnergy_le_max {lam₁ lam₂ : ℝ} (hlam₁ : 0 ≤ lam₁) (hlam
     actionEnergy lam₁ lam₂ δ ≤ max lam₁ lam₂ := by fin_cases δ <;> simp [hlam₁, hlam₂]
 
 /-- Instantaneous stage cost `s + actionEnergy lam₁ lam₂ δ` at AoSI state `s` and action `δ`. -/
+@[nolint defsWithUnderscore]
 def aosiStageCost (lam₁ lam₂ : ℝ) (s : ℕ) (δ : Fin 3) : ℝ :=
   (s : ℝ) + actionEnergy lam₁ lam₂ δ
 
@@ -281,6 +287,7 @@ theorem monotone_aosiStageCost_snd (lam₁ : ℝ) (s : ℕ) (δ : Fin 3) :
 
 /-- Uncontrolled probability that the source is in the unstable mode at the next step given
 current AoSI `s`: `1 - r₀` when `s = 0` (stable) and `r₁` when `s > 0` (unstable). -/
+@[nolint defsWithUnderscore]
 def baseInstabilityProb (r₀ r₁ : ℝ) (s : ℕ) : ℝ := if s = 0 then 1 - r₀ else r₁
 
 theorem baseInstabilityProb_def (r₀ r₁ : ℝ) (s : ℕ) :
@@ -329,6 +336,7 @@ theorem monotone_baseInstabilityProb {r₀ r₁ : ℝ} (hsum : 1 ≤ r₀ + r₁
   | succ k₁ => simp [Nat.lt_of_lt_of_le (Nat.zero_lt_succ k₁) hs]
 
 /-- Probability that AoSI increments from `s` to `s + 1` under sensor action `δ : Fin 3`. -/
+@[nolint defsWithUnderscore]
 def aosiIncrementProb (r₀ r₁ ρ p q : ℝ) (s : ℕ) (δ : Fin 3) : ℝ :=
   if δ = 0 then baseInstabilityProb r₀ r₁ s
   else if δ = 1 then
@@ -412,6 +420,7 @@ theorem aosiIncrementProb_le {r₀ r₁ ρ p q : ℝ} (hr₀₁ : r₀ ≤ 1) (h
     (baseInstabilityProb_le hsum s)
 
 /-- Probability that AoSI resets to `0` from state `s` under action `δ : Fin 3`. -/
+@[nolint defsWithUnderscore]
 def aosiResetProb (r₀ r₁ ρ p q : ℝ) (s : ℕ) (δ : Fin 3) : ℝ :=
   1 - aosiIncrementProb r₀ r₁ ρ p q s δ
 
@@ -447,6 +456,7 @@ theorem le_aosiResetProb {r₀ r₁ ρ p q : ℝ} (hr₀₁ : r₀ ≤ 1) (hr₁
   sub_le_sub_left (aosiIncrementProb_le hr₀₁ hr₁ hsum hρ₀ hp₀ hq₀ s δ) 1
 
 /-- Controlled one-step AoSI transition probability from state `s` to `s'` under action `δ`. -/
+@[nolint defsWithUnderscore]
 def aosiTransProb (r₀ r₁ ρ p q : ℝ) (s : ℕ) (δ : Fin 3) (s' : ℕ) : ℝ :=
   if s' = s + 1 then aosiIncrementProb r₀ r₁ ρ p q s δ
   else if s' = 0 then aosiResetProb r₀ r₁ ρ p q s δ
@@ -536,6 +546,7 @@ variable (r₀ r₁ ρ p q : ℝ) (hr₀ : 0 ≤ r₀) (hr₀₁ : r₀ ≤ 1) (
 
 /-- One-step AoSI transition `PMF ℕ` from state `s` under action `δ : Fin 3` for
 `r₀, r₁, ρ, p, q ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 def aosiStepPMF (s : ℕ) (δ : Fin 3) : PMF ℕ :=
   PMF.ofFinset (fun s' ↦ ENNReal.ofReal (aosiTransProb r₀ r₁ ρ p q s δ s')) {0, s + 1}
     (by
@@ -549,6 +560,7 @@ def aosiStepPMF (s : ℕ) (δ : Fin 3) : PMF ℕ :=
       rw [aosiTransProb_of_ne r₀ r₁ ρ p q δ hs'.2 hs'.1, ENNReal.ofReal_zero])
 
 /-- Controlled AoSI Markov transition kernel indexed by a fixed action `δ : Fin 3`. -/
+@[nolint defsWithUnderscore]
 def aosiActionKernel (δ : Fin 3) : Kernel ℕ ℕ :=
   Kernel.ofPMF (fun s ↦ aosiStepPMF r₀ r₁ ρ p q hr₀ hr₀₁ hr₁ hr₁₁ hρ₀ hρ₁ hp₀ hp₁ hq₀ hq₁ s δ)
 
@@ -558,6 +570,7 @@ instance instIsMarkovKernelAosiActionKernel (δ : Fin 3) :
   inferInstanceAs (IsMarkovKernel (Kernel.ofPMF _))
 
 /-- AoSI Markov transition kernel induced by a stationary deterministic policy `σ : ℕ → Fin 3`. -/
+@[nolint defsWithUnderscore]
 def aosiPolicyKernel (σ : ℕ → Fin 3) : Kernel ℕ ℕ :=
   Kernel.ofPMF
     (fun s ↦ aosiStepPMF r₀ r₁ ρ p q hr₀ hr₀₁ hr₁ hr₁₁ hρ₀ hρ₁ hp₀ hp₁ hq₀ hq₁ s (σ s))
@@ -674,6 +687,7 @@ end AosiKernelLemmas
 
 /-- Stationary multi-threshold policy with finite thresholds `n₁ ≤ n₂`: chooses `0` for `s < n₁`,
 `1` for `n₁ ≤ s < n₂`, and `2` for `n₂ ≤ s`. -/
+@[nolint defsWithUnderscore]
 def multiThresholdPolicy (n₁ n₂ : ℕ) (s : ℕ) : Fin 3 :=
   if s < n₁ then 0 else if s < n₂ then 1 else 2
 
@@ -709,6 +723,7 @@ theorem monotone_multiThresholdPolicy {n₁ n₂ : ℕ} (hn : n₁ ≤ n₂) :
 
 /-- Extended-natural-valued multi-threshold policy with thresholds `n₁, n₂ : ENat`, allowing `⊤`
 so threshold regimes in which actions `1` or `2` are never taken are represented uniformly. -/
+@[nolint defsWithUnderscore]
 def enatMultiThresholdPolicy (n₁ n₂ : ENat) (s : ℕ) : Fin 3 :=
   if (s : ENat) < n₁ then 0 else if (s : ENat) < n₂ then 1 else 2
 

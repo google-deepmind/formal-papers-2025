@@ -53,6 +53,7 @@ open scoped Polynomial
 
 /-- The sparse linear hard instance `f(x) = ∑ᵢ αᵢ xᵢ - β` over an extension `F ⊆ F'`
 (`paper.md:134`). -/
+@[nolint defsWithUnderscore]
 noncomputable def linearHardPoly {F F' : Type*} [Field F] [Field F'] [Algebra F F'] {n : ℕ}
     (α : Fin n → F) (β : F') : MvPolynomial (Fin n) F' :=
   (∑ i : Fin n, MvPolynomial.C (algebraMap F F' (α i)) * X i) - MvPolynomial.C β
@@ -204,6 +205,7 @@ theorem theorem_3_sparse_ips_lower_bound {F F' : Type*} [Field F] [Field F'] [Fi
 
 /-- The inner-product hard instance `f(x, y) = ∑ᵢ αᵢ xᵢ yᵢ - β` on `2n` variables
 (`paper.md:141`). -/
+@[nolint defsWithUnderscore]
 noncomputable def innerProdHardPoly {F F' : Type*} [Field F] [Field F'] [Algebra F F'] {n : ℕ}
     (α : Fin n → F) (β : F') : MvPolynomial (Fin (n + n)) F' :=
   (∑ i : Fin n, MvPolynomial.C (algebraMap F F' (α i)) *
@@ -229,6 +231,7 @@ theorem hasNoBoolSolution_innerProdHardPoly {F F' : Type*} [Field F] [Field F'] 
   exact hasNoBoolSolution_sub_of_notMem_range _ hβ
 
 /-- The `2^n × 2^n` Boolean-cube evaluation matrix of a polynomial `g(x, y)` on `Fin (n + n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def evalMatrixBool {F : Type*} [CommRing F] {n : ℕ}
     (g : MvPolynomial (Fin (n + n)) F) : Matrix (Fin n → Bool) (Fin n → Bool) F :=
   Matrix.of fun a b => MvPolynomial.eval (Fin.append (bitPoint a) (bitPoint b)) g
@@ -686,16 +689,20 @@ theorem theorem_4_fixed_order_roabp_ips_lower_bound {F F' : Type*} [Field F] [Fi
 /-! ### Theorem 5 (Parts 1–2): Any-Order ROABP Lower Bounds and Matching Rank Lemma -/
 
 /-- Index type for unordered pairs `{i, j}` with `i < j` in `Fin n` (`paper.md:148`). -/
+@[nolint defsWithUnderscore]
 abbrev PairIdx (n : ℕ) : Type := { p : Fin n × Fin n // p.1 < p.2 }
 
 /-- Total number of variables (`z_{i,j}` and `x_i`) in the Theorem 5 hard instance. -/
+@[nolint defsWithUnderscore]
 abbrev matchingVarCount (n : ℕ) : ℕ := Fintype.card (PairIdx n) + n
 
 /-- Canonical equivalence `PairIdx n ≃ Fin (Fintype.card (PairIdx n))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairIdxEquiv (n : ℕ) : PairIdx n ≃ Fin (Fintype.card (PairIdx n)) :=
   Fintype.equivFin (PairIdx n)
 
 /-- Embedding of a `z_{i,j}` variable into `Fin (matchingVarCount n)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pairZVar {n : ℕ} (p : PairIdx n) : Fin (matchingVarCount n) :=
   Fin.castAdd n (pairIdxEquiv n p)
 
@@ -703,7 +710,8 @@ theorem pairZVar_val {n : ℕ} (p : PairIdx n) :
     (pairZVar p).1 = (pairIdxEquiv n p).1 := by rfl
 
 /-- Embedding of an `x_i` variable into `Fin (matchingVarCount n)`. -/
-@[expose] def pairXVar {n : ℕ} (i : Fin n) : Fin (matchingVarCount n) :=
+@[expose, nolint defsWithUnderscore]
+def pairXVar {n : ℕ} (i : Fin n) : Fin (matchingVarCount n) :=
   Fin.natAdd (Fintype.card (PairIdx n)) i
 
 theorem pairXVar_val {n : ℕ} (i : Fin n) :
@@ -725,12 +733,14 @@ theorem pairZVar_ne_pairXVar {n : ℕ} (p : PairIdx n) (i : Fin n) :
   omega
 
 /-- The canonical `PairIdx n` formed by two distinct vertices `u ≠ v` in `Fin n`. -/
-@[expose] def pairOfNe {n : ℕ} (u v : Fin n) (hne : u ≠ v) : PairIdx n :=
+@[expose, nolint defsWithUnderscore]
+def pairOfNe {n : ℕ} (u v : Fin n) (hne : u ≠ v) : PairIdx n :=
   if h : u < v then ⟨(u, v), h⟩
   else ⟨(v, u), lt_of_le_of_ne (not_lt.1 h) hne.symm⟩
 
 /-- The Theorem 5 hard polynomial `f(x, z) = ∑_{i < j} α_{i,j} z_{i,j} xᵢ xⱼ - β`
 (`paper.md:148`). -/
+@[nolint defsWithUnderscore]
 noncomputable def matchingHardPoly {F F' : Type*} [Field F] [Field F'] [Algebra F F'] {n : ℕ}
     (α : PairIdx n → F) (β : F') : MvPolynomial (Fin (matchingVarCount n)) F' :=
   (∑ p : PairIdx n, MvPolynomial.C (algebraMap F F' (α p)) *
@@ -757,7 +767,8 @@ theorem hasNoBoolSolution_matchingHardPoly {F F' : Type*} [Field F] [Field F'] [
 
 /-- Given disjoint `m`-element subsets `Y, W ⊆ Fin n`, the canonical order-preserving matching
 `r ↦ pairOfNe (y_r) (w_r)` produces `m` pairwise distinct pairs in `PairIdx n`. -/
-@[expose] def canonicalMatching {n m : ℕ} (Y W : Finset (Fin n)) (hY : Y.card = m) (hW : W.card = m)
+@[expose, nolint defsWithUnderscore]
+def canonicalMatching {n m : ℕ} (Y W : Finset (Fin n)) (hY : Y.card = m) (hW : W.card = m)
     (hdisj : Disjoint Y W) (r : Fin m) : PairIdx n :=
   pairOfNe (Y.orderEmbOfFin hY r) (W.orderEmbOfFin hW r) fun hEq =>
     Finset.disjoint_left.1 hdisj (Finset.orderEmbOfFin_mem Y hY r)
@@ -793,6 +804,7 @@ theorem canonicalMatching_injective {n m : ℕ} (Y W : Finset (Fin n)) (hY : Y.c
 
 /-- The canonical matching restriction of `matchingHardPoly α β` for disjoint `m`-subsets `Y, W`
 yields `innerProdHardPoly (α ∘ canonicalMatching Y W …) β`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matchingRestrictSubst {n m : ℕ} (R : Type*) [CommSemiring R]
     (Y W : Finset (Fin n)) (hY : Y.card = m) (hW : W.card = m) (hdisj : Disjoint Y W) :
     Fin (matchingVarCount n) → MvPolynomial (Fin (m + m)) R := fun v =>

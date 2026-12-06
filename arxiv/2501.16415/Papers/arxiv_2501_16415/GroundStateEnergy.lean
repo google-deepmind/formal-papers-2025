@@ -29,10 +29,11 @@ import Mathlib.Topology.UniformSpace.HeineCantor
 Formalizes the analytic ground-state energy $E_0(J, N)$ (Eq. (6) of Tang–Kattel–Pixley–Andrei,
 `arXiv:2501.16415v1`) across all coupling regimes $J > 0$ ($0 < J < 1$, $J = 1$,
 $1 < J < \sqrt{2}$, $J = \sqrt{2}$, and $J > \sqrt{2}$), evaluates the exact continuum phase-shift
-integrals in every regime, establishes the uniform Riemann-sum shift lemma, and proves full
-thermodynamic convergence
-`discreteGroundStateEnergy J M - analyticGroundStateEnergy J (2 * M) → 0`
-as $M \to \infty$ for every $J > 0$.
+integrals in every regime, establishes the uniform Riemann-sum shift lemma for arbitrary bulk
+chain length $N$, and proves full thermodynamic convergence
+`discreteGroundStateEnergyN J N - analyticGroundStateEnergy J N → 0` (and the even-$N$
+specialization `discreteGroundStateEnergy J M - analyticGroundStateEnergy J (2 * M) → 0`)
+as $N, M \to \infty$ for every $J > 0$.
 
 All definitions and theorems use only standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -883,6 +884,609 @@ theorem tendsto_discreteGroundStateEnergy {J : ℝ} (hJ0 : 0 < J) :
   · exact tendsto_discreteGroundStateEnergy_subcritical hJ0 hlt
   · exact tendsto_discreteGroundStateEnergy_critical
   · exact tendsto_discreteGroundStateEnergy_supercritical hgt
+
+/-! ### 4. Arbitrary-$N$ Bulk Sums, Shift Lemma, and Ground-State Energy Convergence -/
+
+private lemma tendsto_even_odd {f : ℕ → ℝ} {a : ℝ}
+    (heven : Filter.Tendsto (fun M : ℕ ↦ f (2 * M)) Filter.atTop (nhds a))
+    (hodd : Filter.Tendsto (fun M : ℕ ↦ f (2 * M + 1)) Filter.atTop (nhds a)) :
+    Filter.Tendsto f Filter.atTop (nhds a) := by
+  rw [Metric.tendsto_atTop] at heven hodd ⊢
+  intro ε hε
+  obtain ⟨M₁, hM₁⟩ := heven ε hε; obtain ⟨M₂, hM₂⟩ := hodd ε hε
+  refine ⟨2 * max M₁ M₂ + 1, fun N hN ↦ ?_⟩
+  rcases Nat.even_or_odd' N with ⟨k, rfl | rfl⟩
+  · exact hM₁ k (by have := le_max_left M₁ M₂; omega)
+  · exact hM₂ k (by have := le_max_right M₁ M₂; omega)
+
+private lemma tendsto_one_div_sin_sub_one_div {u : ℕ → ℝ} (hu_pos : ∀ n, 0 < u n)
+    (hu_le : ∀ᶠ n in Filter.atTop, u n ≤ Real.pi / 3)
+    (hu_lim : Filter.Tendsto u Filter.atTop (nhds 0)) :
+    Filter.Tendsto (fun n ↦ 1 / Real.sin (u n) - 1 / u n) Filter.atTop (nhds 0) := by
+  refine squeeze_zero_norm' (a := fun n ↦ 2 * u n) ?_ (by simpa using hu_lim.const_mul (2 : ℝ))
+  filter_upwards [hu_le] with n hn
+  have hsin_pos : 0 < Real.sin (u n) := Real.sin_pos_of_pos_of_lt_pi (hu_pos n)
+    (lt_of_le_of_lt hn (by linarith [Real.pi_pos]))
+  have hcos_ge : (1 / 2 : ℝ) ≤ Real.cos (u n) := by
+    rw [← Real.cos_pi_div_three]
+    exact Real.cos_le_cos_of_nonneg_of_le_pi (hu_pos n).le (by linarith [Real.pi_pos]) hn
+  have hcos_pos : 0 < Real.cos (u n) := by linarith
+  have htan_ge : u n ≤ Real.tan (u n) :=
+    (Real.lt_tan (hu_pos n) (lt_of_le_of_lt hn (by linarith [Real.pi_pos]))).le
+  rw [Real.tan_eq_sin_div_cos, le_div_iff₀ hcos_pos] at htan_ge
+  rw [Real.norm_of_nonneg (sub_nonneg.mpr (one_div_le_one_div_of_le hsin_pos
+    (Real.sin_lt (hu_pos n)).le)),
+    show 1 / Real.sin (u n) - 1 / u n = (u n - Real.sin (u n)) / (Real.sin (u n) * u n) by
+      field_simp [hsin_pos.ne', (hu_pos n).ne'], div_le_iff₀ (mul_pos hsin_pos (hu_pos n))]
+  have h1 : 1 - Real.cos (u n) ≤ Real.sin (u n) ^ 2 := by nlinarith [Real.sin_sq_add_cos_sq (u n)]
+  calc u n - Real.sin (u n)
+    _ ≤ u n * (1 - Real.cos (u n)) := by
+        linarith [show u n * (1 - Real.cos (u n)) = u n - u n * Real.cos (u n) by ring]
+    _ ≤ u n * Real.sin (u n) ^ 2 := mul_le_mul_of_nonneg_left h1 (hu_pos n).le
+    _ ≤ u n * (Real.sin (u n) * u n) := by
+        rw [show u n * Real.sin (u n) ^ 2 = (u n * Real.sin (u n)) * Real.sin (u n) by ring,
+          show u n * (Real.sin (u n) * u n) = (u n * Real.sin (u n)) * u n by ring]
+        exact mul_le_mul_of_nonneg_left (Real.sin_lt (hu_pos n)).le
+          (mul_nonneg (hu_pos n).le hsin_pos.le)
+    _ ≤ 2 * u n * (Real.sin (u n) * u n) := by
+        linarith [mul_nonneg (hu_pos n).le (mul_nonneg hsin_pos.le (hu_pos n).le)]
+
+private lemma tendsto_one_sub_cos_div_sin {u : ℕ → ℝ} (hu_pos : ∀ n, 0 < u n)
+    (hu_le : ∀ n, u n ≤ Real.pi / 2)
+    (hu_lim : Filter.Tendsto u Filter.atTop (nhds 0)) :
+    Filter.Tendsto (fun n ↦ (1 - Real.cos (u n)) / Real.sin (u n)) Filter.atTop (nhds 0) := by
+  refine squeeze_zero (fun n ↦ div_nonneg (sub_nonneg.mpr (Real.cos_le_one _)) ?_)
+    (fun n ↦ ?_) hu_lim
+  · exact (Real.sin_pos_of_pos_of_lt_pi (hu_pos n)
+      (lt_of_le_of_lt (hu_le n) (by linarith [Real.pi_pos]))).le
+  · have hsin : 0 < Real.sin (u n) := Real.sin_pos_of_pos_of_lt_pi (hu_pos n)
+      (lt_of_le_of_lt (hu_le n) (by linarith [Real.pi_pos]))
+    have hcos : 0 ≤ Real.cos (u n) := Real.cos_nonneg_of_mem_Icc
+      ⟨by linarith [Real.pi_pos, hu_pos n], hu_le n⟩
+    have hsq : (1 - Real.cos (u n)) * (1 + Real.cos (u n)) = Real.sin (u n) ^ 2 := by
+      nlinarith [Real.sin_sq_add_cos_sq (u n)]
+    rw [div_le_iff₀ hsin]
+    calc 1 - Real.cos (u n)
+      _ ≤ (1 - Real.cos (u n)) * (1 + Real.cos (u n)) :=
+          le_mul_of_one_le_right (sub_nonneg.mpr (Real.cos_le_one _)) (by linarith)
+      _ = Real.sin (u n) * Real.sin (u n) := by rw [hsq, sq]
+      _ ≤ u n * Real.sin (u n) := mul_le_mul_of_nonneg_right (Real.sin_lt (hu_pos n)).le hsin.le
+
+/-- Exact odd-length bulk cosine sum $\sum_{j=1}^M \cos(\pi j / (2M + 2))$. -/
+theorem bulkSum_cos_eq_odd (M : ℕ) :
+    ∑ j ∈ Finset.Icc 1 M, Real.cos (Real.pi * (j : ℝ) / (2 * (M : ℝ) + 2)) =
+      (1 / 2) * (Real.cos (Real.pi / (2 * (2 * (M : ℝ) + 2))) /
+        Real.sin (Real.pi / (2 * (2 * (M : ℝ) + 2))) - 1) := by
+  let θ : ℝ := Real.pi / (2 * (M : ℝ) + 2)
+  have htele : ∀ m : ℕ, (2 * Real.sin (θ / 2)) *
+        (∑ j ∈ Finset.Icc 1 m, Real.cos (Real.pi * (j : ℝ) / (2 * (M : ℝ) + 2))) =
+        Real.sin (((m : ℝ) + 1 / 2) * θ) - Real.sin (θ / 2) := by
+    intro m; induction m with
+    | zero => simp [div_eq_inv_mul]
+    | succ k ih =>
+      rw [Finset.sum_Icc_succ_top (Nat.succ_pos k), mul_add, ih,
+        show Real.pi * ((k + 1 : ℕ) : ℝ) / (2 * (M : ℝ) + 2) = ((k : ℝ) + 1) * θ by
+          dsimp only [θ]; push_cast; ring,
+        show 2 * Real.sin (θ / 2) * Real.cos (((k : ℝ) + 1) * θ) =
+          Real.sin (((k + 1 : ℕ) : ℝ) * θ + θ / 2) - Real.sin (((k : ℝ) + 1 / 2) * θ) by
+          rw [show ((k + 1 : ℕ) : ℝ) * θ + θ / 2 = ((k : ℝ) + 1) * θ + θ / 2 by push_cast; ring,
+            show ((k : ℝ) + 1 / 2) * θ = ((k : ℝ) + 1) * θ - θ / 2 by ring,
+            Real.sin_add, Real.sin_sub]; ring,
+        show (((k + 1 : ℕ) : ℝ) + 1 / 2) * θ = ((k + 1 : ℕ) : ℝ) * θ + θ / 2 by ring]
+      linarith
+  have hM := htele M; have hden : 2 * (M : ℝ) + 2 ≠ 0 := by positivity
+  rw [show ((M : ℝ) + 1 / 2) * θ = Real.pi / 2 - θ / 2 by dsimp only [θ]; field_simp [hden]; ring,
+    Real.sin_pi_div_two_sub] at hM
+  have hu_pos : 0 < θ / 2 := by dsimp only [θ]; positivity [Real.pi_pos]
+  have hu_lt : θ / 2 < Real.pi := by
+    dsimp only [θ]; rw [div_div, div_lt_iff₀ (by positivity)]; nlinarith [Real.pi_pos]
+  have hsin_ne : Real.sin (θ / 2) ≠ 0 := (Real.sin_pos_of_pos_of_lt_pi hu_pos hu_lt).ne'
+  have hθ2 : θ / 2 = Real.pi / (2 * (2 * (M : ℝ) + 2)) := by
+    dsimp only [θ]; rw [div_div, mul_comm (2 * (M : ℝ) + 2) 2]
+  rw [hθ2] at hM hsin_ne
+  rw [show (1 / 2 : ℝ) * (Real.cos (Real.pi / (2 * (2 * (M : ℝ) + 2))) /
+      Real.sin (Real.pi / (2 * (2 * (M : ℝ) + 2))) - 1) =
+    (Real.cos (Real.pi / (2 * (2 * (M : ℝ) + 2))) - Real.sin (Real.pi / (2 * (2 * (M : ℝ) + 2)))) /
+      (2 * Real.sin (Real.pi / (2 * (2 * (M : ℝ) + 2)))) by rw [div_sub_one hsin_ne]; ring]
+  exact eq_div_of_mul_eq (mul_ne_zero two_ne_zero hsin_ne) (by rw [mul_comm]; exact hM)
+
+/-- Arbitrary-$N$ ground-state bulk energy asymptotic (Eq. (6)):
+$-4 \sum_{j=1}^{\lfloor N/2 \rfloor} \cos(\pi j / (N + 1)) + 4(N + 1)/\pi - 2 \to 0$
+as $N \to \infty$. -/
+theorem bulkSum_cos_asymptotic_nat :
+    Filter.Tendsto
+      (fun N : ℕ ↦ -4 * (∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j)) +
+        (4 * (((N : ℝ) + 1) / Real.pi) - 2))
+      Filter.atTop (nhds 0) := by
+  refine tendsto_even_odd ?_ ?_
+  · refine bulkSum_cos_asymptotic.congr fun M ↦ ?_
+    simp_rw [uncoupledMomentum_def, show (2 * M) / 2 = M by omega]
+    push_cast; ring
+  · let u : ℕ → ℝ := fun M ↦ Real.pi / (2 * (2 * (M : ℝ) + 2))
+    have hu_pos : ∀ M, 0 < u M := fun M ↦ by dsimp only [u]; positivity [Real.pi_pos]
+    have hu_le3 : ∀ᶠ M in Filter.atTop, u M ≤ Real.pi / 3 :=
+      Filter.Eventually.of_forall fun M ↦ by
+        dsimp only [u]; rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+        have hM : (0 : ℝ) ≤ M := Nat.cast_nonneg M; nlinarith [Real.pi_pos]
+    have hu_le2 : ∀ M, u M ≤ Real.pi / 2 := fun M ↦ by
+      dsimp only [u]; rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+      have hM : (0 : ℝ) ≤ M := Nat.cast_nonneg M; nlinarith [Real.pi_pos]
+    have hu_lim : Filter.Tendsto u Filter.atTop (nhds 0) := by
+      simpa [u] using (tendsto_const_nhds (x := Real.pi)).div_atTop
+        (((tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num : (0 : ℝ) < 2)).atTop_add
+          tendsto_const_nhds).const_mul_atTop (by norm_num : (0 : ℝ) < 2))
+    have hlim := ((tendsto_one_div_sin_sub_one_div hu_pos hu_le3 hu_lim).const_mul (-2 : ℝ)).add
+      ((tendsto_one_sub_cos_div_sin hu_pos hu_le2 hu_lim).const_mul (2 : ℝ))
+    simp only [mul_zero, zero_add] at hlim
+    refine hlim.congr fun M ↦ ?_
+    simp_rw [uncoupledMomentum_def, show (2 * M + 1) / 2 = M by omega]
+    have hsum : ∑ j ∈ Finset.Icc 1 M, Real.cos (Real.pi * (j : ℝ) / (2 * (M : ℝ) + 1 + 1)) =
+        (1 / 2) * (Real.cos (u M) / Real.sin (u M) - 1) := by
+      simpa only [u, add_assoc, show (1 : ℝ) + 1 = 2 by norm_num] using bulkSum_cos_eq_odd M
+    have hsin_ne : Real.sin (u M) ≠ 0 := (Real.sin_pos_of_pos_of_lt_pi (hu_pos M)
+      (lt_of_le_of_lt (hu_le2 M) (by linarith [Real.pi_pos]))).ne'
+    push_cast; rw [hsum]; dsimp only [u] at hsin_ne ⊢; field_simp [Real.pi_ne_zero, hsin_ne]; ring
+
+/-- Exact odd-length critical cosine sum at $J = \sqrt{2}$:
+$\sum_{j=1}^{M+1} \cos(\pi (j - 1/2) / (2M + 2)) =
+\frac{1}{2 \sin(\pi / (2(2M + 2)))}$. -/
+theorem criticalSum_cos_eq_odd (M : ℕ) :
+    ∑ j ∈ Finset.Icc 1 (M + 1), Real.cos (criticalMomentum (2 * M + 1) j) =
+      1 / (2 * Real.sin (Real.pi / (2 * (2 * (M : ℝ) + 2)))) := by
+  let θ : ℝ := Real.pi / (2 * (M : ℝ) + 2)
+  have htele : ∀ m : ℕ, (2 * Real.sin (θ / 2)) *
+        (∑ j ∈ Finset.Icc 1 m, Real.cos (criticalMomentum (2 * M + 1) j)) =
+        Real.sin ((m : ℝ) * θ) := by
+    intro m; induction m with
+    | zero => simp
+    | succ k ih =>
+      rw [Finset.sum_Icc_succ_top (Nat.succ_pos k), mul_add, ih, criticalMomentum_def]
+      have harg : Real.pi * (((k + 1 : ℕ) : ℝ) - 1 / 2) / (((2 * M + 1 : ℕ) : ℝ) + 1) =
+          ((k : ℝ) + 1 / 2) * θ := by dsimp only [θ]; push_cast; ring
+      have htrig : 2 * Real.sin (θ / 2) * Real.cos (((k : ℝ) + 1 / 2) * θ) =
+          Real.sin (((k + 1 : ℕ) : ℝ) * θ) - Real.sin ((k : ℝ) * θ) := by
+        rw [show ((k + 1 : ℕ) : ℝ) * θ = ((k : ℝ) + 1 / 2) * θ + θ / 2 by push_cast; ring,
+          show (k : ℝ) * θ = ((k : ℝ) + 1 / 2) * θ - θ / 2 by ring,
+          Real.sin_add, Real.sin_sub]; ring
+      rw [harg, htrig]; ring
+  have hM := htele (M + 1); have hden : 2 * (M : ℝ) + 2 ≠ 0 := by positivity
+  rw [show ((M + 1 : ℕ) : ℝ) * θ = Real.pi / 2 by
+      dsimp only [θ]; push_cast; field_simp [hden],
+    Real.sin_pi_div_two] at hM
+  have hu_pos : 0 < θ / 2 := by dsimp only [θ]; positivity [Real.pi_pos]
+  have hu_lt : θ / 2 < Real.pi := by
+    dsimp only [θ]; rw [div_div, div_lt_iff₀ (by positivity)]; nlinarith [Real.pi_pos]
+  have hsin_ne : Real.sin (θ / 2) ≠ 0 := (Real.sin_pos_of_pos_of_lt_pi hu_pos hu_lt).ne'
+  have hθ2 : θ / 2 = Real.pi / (2 * (2 * (M : ℝ) + 2)) := by
+    dsimp only [θ]; rw [div_div, mul_comm (2 * (M : ℝ) + 2) 2]
+  rw [hθ2] at hM hsin_ne
+  exact eq_div_of_mul_eq (mul_ne_zero two_ne_zero hsin_ne) (by rw [mul_comm]; exact hM)
+
+/-- Arbitrary-$N$ Riemann-sum convergence on `uncoupledMomentum N j` for any $g$ continuous on
+$[0, \pi/2]$ and cutoff $m(N) \in [N/2 - 1, (N + 1)/2]$. -/
+theorem tendsto_riemannSum_uncoupledMomentum_nat {g : ℝ → ℝ}
+    (hg : ContinuousOn g (Set.Icc 0 (Real.pi / 2))) {m : ℕ → ℕ}
+    (hm_ge : ∀ᶠ N in Filter.atTop, N / 2 - 1 ≤ m N)
+    (hm_le : ∀ᶠ N in Filter.atTop, m N ≤ (N + 1) / 2) :
+    Filter.Tendsto
+      (fun N : ℕ ↦ (1 / ((N : ℝ) + 1)) * ∑ j ∈ Finset.Icc 1 (m N), g (uncoupledMomentum N j))
+      Filter.atTop (nhds ((1 / Real.pi) * ∫ k in (0 : ℝ)..(Real.pi / 2), g k)) := by
+  let h : ℕ → ℝ := fun N ↦ Real.pi / ((N : ℝ) + 1)
+  have hh_pos : ∀ N : ℕ, 0 < h N := fun N ↦ div_pos Real.pi_pos (by positivity)
+  have hh_tendsto : Filter.Tendsto h Filter.atTop (nhds 0) :=
+    (tendsto_const_nhds (x := Real.pi)).div_atTop
+      (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+  have hpi_riemann : Filter.Tendsto
+      (fun N : ℕ ↦ h N * ∑ j ∈ Finset.Icc 1 (m N), g (uncoupledMomentum N j))
+      Filter.atTop (nhds (∫ k in (0 : ℝ)..(Real.pi / 2), g k)) := by
+    obtain ⟨x₀, _, hx₀⟩ := isCompact_Icc.exists_isMaxOn
+      (Set.nonempty_Icc.mpr (by positivity [Real.pi_pos])) (continuous_abs.comp_continuousOn hg)
+    let B : ℝ := max |g x₀| 1
+    have hB_pos : 0 < B := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+    have hB_bound : ∀ x ∈ Set.Icc 0 (Real.pi / 2), |g x| ≤ B := fun x hx ↦
+      (hx₀ hx).trans (le_max_left _ _)
+    have huc := Metric.uniformContinuousOn_iff.mp
+      (isCompact_Icc.uniformContinuousOn_of_continuous hg)
+    rw [Metric.tendsto_atTop]; intro ε hε
+    obtain ⟨δ, hδ_pos, hδ⟩ := huc (ε / (2 * Real.pi)) (div_pos hε (by positivity [Real.pi_pos]))
+    have h_ev : ∀ᶠ N : ℕ in Filter.atTop,
+        h N < δ ∧ 2 * B * h N < ε / 2 ∧ N / 2 - 1 ≤ m N ∧ m N ≤ (N + 1) / 2 :=
+      (hh_tendsto.eventually (gt_mem_nhds hδ_pos)).and
+        (((hh_tendsto.const_mul (2 * B)).eventually
+          (gt_mem_nhds (by linarith : 2 * B * 0 < ε / 2))).and (hm_ge.and hm_le))
+    obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.mp h_ev
+    refine ⟨N₀, fun N hN ↦ ?_⟩
+    obtain ⟨hhδ, hhB, hm1, hm2⟩ := hN₀ N hN
+    let b : ℝ := (m N : ℝ) * h N
+    have hN_le : (((N + 1) / 2 : ℕ) : ℝ) * h N ≤ Real.pi / 2 := by
+      dsimp only [h]; rw [mul_div_assoc', div_le_div_iff₀ (by positivity) (by norm_num)]
+      have h2 : (2 : ℝ) * ((N + 1) / 2 : ℕ) ≤ (N : ℝ) + 1 := by
+        exact_mod_cast Nat.mul_div_le (N + 1) 2
+      nlinarith [Real.pi_pos]
+    have hpt : ∀ r ≤ (N + 1) / 2, (r : ℝ) * h N ∈ Set.Icc 0 (Real.pi / 2) := fun r hr ↦
+      ⟨mul_nonneg (Nat.cast_nonneg _) (hh_pos N).le,
+        (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hr) (hh_pos N).le).trans hN_le⟩
+    have hb_mem := hpt (m N) hm2
+    have hsub_b : Real.pi / 2 - b ≤ 2 * h N := by
+      have hm_diff : ((N : ℝ) + 1) / 2 - (m N : ℝ) ≤ 2 := by
+        have h1 : (N + 1 : ℕ) ≤ 2 * (N / 2 - 1) + 4 := by omega
+        have h2 : (N / 2 - 1 : ℕ) ≤ m N := hm1
+        have h1R : ((N : ℝ) + 1) ≤ 2 * ((m N : ℝ) + 2) := by
+          have : (N + 1 : ℕ) ≤ 2 * m N + 4 := by omega
+          exact_mod_cast this
+        linarith
+      have hpi_eq : Real.pi / 2 = (((N : ℝ) + 1) / 2) * h N := by
+        dsimp only [h]; field_simp [(by positivity : (N : ℝ) + 1 ≠ 0)]
+      rw [hpi_eq, show (((N : ℝ) + 1) / 2) * h N - b = (((N : ℝ) + 1) / 2 - m N) * h N by
+        dsimp only [b]; ring]
+      exact mul_le_mul_of_nonneg_right hm_diff (hh_pos N).le
+    have hint_sub : ∀ {x y : ℝ}, x ∈ Set.Icc 0 (Real.pi / 2) → y ∈ Set.Icc 0 (Real.pi / 2) →
+        IntervalIntegrable g MeasureTheory.volume x y := fun hx hy ↦
+      (hg.mono (Set.uIcc_subset_Icc hx hy)).intervalIntegrable
+    have hsplit : ∫ k in (0 : ℝ)..(Real.pi / 2), g k =
+        (∫ k in (0 : ℝ)..b, g k) + ∫ k in b..(Real.pi / 2), g k :=
+      (intervalIntegral.integral_add_adjacent_intervals
+        (hint_sub ⟨le_rfl, by positivity [Real.pi_pos]⟩ hb_mem)
+        (hint_sub hb_mem ⟨by positivity [Real.pi_pos], le_rfl⟩)).symm
+    have hsum_int : ∫ k in (0 : ℝ)..b, g k =
+        ∑ k ∈ Finset.range (m N), ∫ x in ((k : ℝ) * h N)..(((k + 1 : ℕ) : ℝ) * h N), g x := by
+      have h' := intervalIntegral.sum_integral_adjacent_intervals (μ := MeasureTheory.volume)
+        (f := g) (a := fun k : ℕ ↦ (k : ℝ) * h N) (n := m N) fun k hk ↦
+        hint_sub (hpt k (by omega)) (hpt (k + 1) (by omega))
+      simpa [b] using h'.symm
+    have hum : ∀ j : ℕ, uncoupledMomentum N j = (j : ℝ) * h N := fun j ↦ by
+      rw [uncoupledMomentum_def]; dsimp only [h]; ring
+    have hsum_pts : h N * ∑ j ∈ Finset.Icc 1 (m N), g (uncoupledMomentum N j) =
+        ∑ k ∈ Finset.range (m N),
+          ∫ _x in ((k : ℝ) * h N)..(((k + 1 : ℕ) : ℝ) * h N), g (((k + 1 : ℕ) : ℝ) * h N) := by
+      rw [sum_Icc_one_eq_sum_range, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun k _ ↦ ?_
+      rw [intervalIntegral.integral_const, hum (k + 1), smul_eq_mul]; push_cast; ring
+    have hmain_err : |h N * ∑ j ∈ Finset.Icc 1 (m N), g (uncoupledMomentum N j) -
+        ∫ k in (0 : ℝ)..b, g k| ≤ ε / 4 := by
+      rw [hsum_pts, hsum_int, ← Finset.sum_sub_distrib]
+      have hterm : ∀ k ∈ Finset.range (m N),
+          |(∫ _x in ((k : ℝ) * h N)..(((k + 1 : ℕ) : ℝ) * h N), g (((k + 1 : ℕ) : ℝ) * h N)) -
+            (∫ x in ((k : ℝ) * h N)..(((k + 1 : ℕ) : ℝ) * h N), g x)| ≤
+            (ε / (2 * Real.pi)) * h N := fun k hk ↦ by
+        have hk_mem := Finset.mem_range.mp hk
+        rw [← intervalIntegral.integral_sub intervalIntegrable_const
+          (hint_sub (hpt k (by omega)) (hpt (k + 1) (by omega)))]
+        have hlen : |(((k + 1 : ℕ) : ℝ) * h N) - (k : ℝ) * h N| = h N := by
+          push_cast; rw [show ((k : ℝ) + 1) * h N - (k : ℝ) * h N = h N by ring,
+            abs_of_pos (hh_pos N)]
+        rw [← Real.norm_eq_abs]
+        refine (intervalIntegral.norm_integral_le_of_norm_le_const fun x hx ↦ ?_).trans_eq
+          (by rw [hlen])
+        rw [Set.uIoc_of_le (mul_le_mul_of_nonneg_right (Nat.cast_le.mpr (by omega : k ≤ k + 1))
+          (hh_pos N).le)] at hx
+        have hx_mem : x ∈ Set.Icc 0 (Real.pi / 2) :=
+          ⟨le_trans (hpt k (by omega)).1 hx.1.le, hx.2.trans (hpt (k + 1) (by omega)).2⟩
+        have hdist : dist (((k + 1 : ℕ) : ℝ) * h N) x < δ := by
+          rw [Real.dist_eq, abs_of_nonneg (by linarith [hx.2])]
+          have : (((k + 1 : ℕ) : ℝ) * h N) - (k : ℝ) * h N = h N := by push_cast; ring
+          linarith [hx.1]
+        exact (hδ _ (hpt (k + 1) (by omega)) _ hx_mem hdist).le
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum hterm).trans ?_)
+      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+        show (m N : ℝ) * (ε / (2 * Real.pi) * h N) = ε / (2 * Real.pi) * b by dsimp only [b]; ring]
+      calc ε / (2 * Real.pi) * b ≤ ε / (2 * Real.pi) * (Real.pi / 2) :=
+          mul_le_mul_of_nonneg_left hb_mem.2 (by positivity [Real.pi_pos])
+        _ = ε / 4 := by field_simp [Real.pi_ne_zero]; ring
+    have htail_err : |∫ k in b..(Real.pi / 2), g k| < ε / 2 := by
+      rw [← Real.norm_eq_abs]
+      refine (intervalIntegral.norm_integral_le_of_norm_le_const (C := B) fun x hx ↦ ?_).trans_lt
+        ?_
+      · rw [Set.uIoc_of_le hb_mem.2] at hx; rw [Real.norm_eq_abs]
+        exact hB_bound x ⟨hb_mem.1.trans hx.1.le, hx.2⟩
+      · rw [abs_of_nonneg (sub_nonneg.mpr hb_mem.2)]
+        exact (mul_le_mul_of_nonneg_left hsub_b hB_pos.le).trans_lt (by linarith)
+    rw [Real.dist_eq, hsplit,
+      show h N * ∑ j ∈ Finset.Icc 1 (m N), g (uncoupledMomentum N j) -
+          ((∫ k in (0 : ℝ)..b, g k) + ∫ k in b..(Real.pi / 2), g k) =
+        (h N * ∑ j ∈ Finset.Icc 1 (m N), g (uncoupledMomentum N j) -
+          ∫ k in (0 : ℝ)..b, g k) - ∫ k in b..(Real.pi / 2), g k by ring]
+    linarith [abs_sub (h N * ∑ j ∈ Finset.Icc 1 (m N), g (uncoupledMomentum N j) -
+      ∫ k in (0 : ℝ)..b, g k) (∫ k in b..(Real.pi / 2), g k)]
+  refine (hpi_riemann.const_mul (1 / Real.pi)).congr fun N ↦ ?_
+  dsimp only [h]; field_simp [Real.pi_ne_zero, (by positivity : (N : ℝ) + 1 ≠ 0)]
+
+/-- Arbitrary-$N$ Riemann-sum shift lemma: for $J \ne 0$, $J^2 \ne 2$, any cutoff
+$m(N) \in [N/2 - 1, (N + 1)/2]$, and quantized momenta $k_{j,2}(N) \in (0, \pi/2)$ solving
+$(N + 1) k_{j,2} + \delta_J(k_{j,2}) = \pi j$, the cosine-shift sum converges to
+$\frac{1}{\pi} \int_0^{\pi/2} 2 \cos(k)\, \delta_J'(k)\, dk$. -/
+theorem tendsto_sum_two_mul_cos_sub_nat {J : ℝ} (hJ0 : J ≠ 0) (hJ2 : J ^ 2 ≠ 2) {m : ℕ → ℕ}
+    (hm_ge : ∀ᶠ N in Filter.atTop, N / 2 - 1 ≤ m N)
+    (hm_le : ∀ᶠ N in Filter.atTop, m N ≤ (N + 1) / 2) {k₂ : ℕ → ℕ → ℝ}
+    (hk_mem : ∀ᶠ N in Filter.atTop, ∀ j ∈ Finset.Icc 1 (m N), k₂ N j ∈ Set.Ioo 0 (Real.pi / 2))
+    (hk_eq : ∀ᶠ N in Filter.atTop, ∀ j ∈ Finset.Icc 1 (m N),
+      (((N : ℝ) + 1) * k₂ N j + phaseShift J (k₂ N j) = Real.pi * (j : ℝ))) :
+    Filter.Tendsto
+      (fun N : ℕ ↦ ∑ j ∈ Finset.Icc 1 (m N),
+        (2 * Real.cos (k₂ N j) - 2 * Real.cos (uncoupledMomentum N j)))
+      Filter.atTop
+      (nhds ((1 / Real.pi) * ∫ k in (0 : ℝ)..(Real.pi / 2),
+        (2 * Real.cos k) * phaseShiftDeriv J k)) := by
+  let g : ℝ → ℝ := fun k ↦ 2 * Real.sin k * phaseShift J k
+  have hg_cont : ContinuousOn g (Set.Icc 0 (Real.pi / 2)) :=
+    (Continuous.continuousOn (by fun_prop)).mul (continuousOn_phaseShift hJ2)
+  have hriemann := tendsto_riemannSum_uncoupledMomentum_nat hg_cont hm_ge hm_le
+  rw [integral_two_mul_sin_mul_phaseShift_eq hJ0 hJ2] at hriemann
+  have hten (c : ℝ) : Filter.Tendsto (fun N : ℕ ↦ c / ((N : ℝ) + 1)) Filter.atTop (nhds 0) :=
+    (tendsto_const_nhds (x := c)).div_atTop
+      (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+  have hdiff_zero : Filter.Tendsto
+      (fun N : ℕ ↦ (∑ j ∈ Finset.Icc 1 (m N),
+          (2 * Real.cos (k₂ N j) - 2 * Real.cos (uncoupledMomentum N j))) -
+        (1 / ((N : ℝ) + 1)) * ∑ j ∈ Finset.Icc 1 (m N), g (uncoupledMomentum N j))
+      Filter.atTop (nhds 0) := by
+    have hps_uc := Metric.uniformContinuousOn_iff.mp
+      (isCompact_Icc.uniformContinuousOn_of_continuous (continuousOn_phaseShift hJ2))
+    rw [Metric.tendsto_atTop]; intro ε hε
+    obtain ⟨δ, hδ_pos, hδ⟩ := hps_uc (ε / 4) (by linarith)
+    have h_ev : ∀ᶠ N : ℕ in Filter.atTop,
+        (Real.pi / 2) / ((N : ℝ) + 1) < δ ∧
+        (Real.pi ^ 2 / 2) / ((N : ℝ) + 1) < ε / 2 ∧
+        m N ≤ (N + 1) / 2 ∧
+        (∀ j ∈ Finset.Icc 1 (m N), k₂ N j ∈ Set.Ioo 0 (Real.pi / 2)) ∧
+        (∀ j ∈ Finset.Icc 1 (m N),
+          ((N : ℝ) + 1) * k₂ N j + phaseShift J (k₂ N j) = Real.pi * (j : ℝ)) :=
+      ((hten (Real.pi / 2)).eventually (gt_mem_nhds hδ_pos)).and
+        (((hten (Real.pi ^ 2 / 2)).eventually
+          (gt_mem_nhds (half_pos hε))).and (hm_le.and (hk_mem.and hk_eq)))
+    obtain ⟨N₀, hN₀⟩ := Filter.eventually_atTop.mp h_ev
+    refine ⟨N₀, fun N hN ↦ ?_⟩
+    obtain ⟨hstep_lt, hquad_lt, hmN, hk_m, hk_e⟩ := hN₀ N hN
+    have hden_pos : (0 : ℝ) < (N : ℝ) + 1 := by positivity
+    rw [Real.dist_eq, sub_zero, Finset.mul_sum, ← Finset.sum_sub_distrib]
+    let errN : ℝ :=
+      2 * ((Real.pi / 2) / ((N : ℝ) + 1)) ^ 2 + (2 / ((N : ℝ) + 1)) * (ε / 4)
+    have hterm_err : ∀ j ∈ Finset.Icc 1 (m N),
+        |(2 * Real.cos (k₂ N j) - 2 * Real.cos (uncoupledMomentum N j)) -
+          (1 / ((N : ℝ) + 1)) * g (uncoupledMomentum N j)| ≤ errN := fun j hj ↦ by
+      let k₁ := uncoupledMomentum N j; let k := k₂ N j
+      have hj_pos : 1 ≤ j := (Finset.mem_Icc.mp hj).1
+      have hj_le : j ≤ m N := (Finset.mem_Icc.mp hj).2
+      have hk1_mem : k₁ ∈ Set.Icc 0 (Real.pi / 2) := by
+        refine ⟨(uncoupledMomentum_pos hj_pos).le, ?_⟩
+        dsimp only [k₁]; rw [uncoupledMomentum_def, div_le_div_iff₀ hden_pos (by norm_num)]
+        have h2j : (2 : ℝ) * (j : ℝ) ≤ (N : ℝ) + 1 := by exact_mod_cast (by omega : 2 * j ≤ N + 1)
+        nlinarith [Real.pi_pos]
+      have hk2_mem : k ∈ Set.Icc 0 (Real.pi / 2) := ⟨(hk_m j hj).1.le, (hk_m j hj).2.le⟩
+      have hdiff_k : k - k₁ = -(phaseShift J k) / ((N : ℝ) + 1) := by
+        dsimp only [k₁]; rw [uncoupledMomentum_def]
+        have := hk_e j hj; field_simp [hden_pos.ne']; linarith
+      have hstep_le : |k - k₁| ≤ (Real.pi / 2) / ((N : ℝ) + 1) := by
+        rw [hdiff_k, abs_div, abs_neg, abs_of_pos hden_pos]
+        exact div_le_div_of_nonneg_right (abs_phaseShift_le_pi_div_two J (hk_m j hj)) hden_pos.le
+      have hmvt : |(2 * Real.cos k - 2 * Real.cos k₁) - (-2 * Real.sin k₁) * (k - k₁)| ≤
+          2 * ((Real.pi / 2) / ((N : ℝ) + 1)) ^ 2 :=
+        (abs_two_mul_cos_sub_linear_le k₁ k).trans
+          (mul_le_mul_of_nonneg_left (sq_le_sq' (by linarith [abs_nonneg (k - k₁)]) hstep_le)
+            (by norm_num))
+      have hps_err : |phaseShift J k - phaseShift J k₁| ≤ ε / 4 :=
+        (hδ k hk2_mem k₁ hk1_mem (lt_of_le_of_lt hstep_le hstep_lt)).le
+      have hsplit_eq : (2 * Real.cos k - 2 * Real.cos k₁) - (1 / ((N : ℝ) + 1)) * g k₁ =
+          ((2 * Real.cos k - 2 * Real.cos k₁) - (-2 * Real.sin k₁) * (k - k₁)) +
+            (2 * Real.sin k₁ / ((N : ℝ) + 1)) * (phaseShift J k - phaseShift J k₁) := by
+        dsimp only [g]; rw [hdiff_k]; field_simp [hden_pos.ne']; ring
+      rw [show (2 * Real.cos (k₂ N j) - 2 * Real.cos (uncoupledMomentum N j)) -
+          1 / ((N : ℝ) + 1) * g (uncoupledMomentum N j) =
+          (2 * Real.cos k - 2 * Real.cos k₁) - (1 / ((N : ℝ) + 1)) * g k₁ from rfl, hsplit_eq]
+      refine (abs_add_le _ _).trans (add_le_add hmvt ?_)
+      rw [abs_mul, abs_div, abs_mul, abs_of_pos (by norm_num), abs_of_pos hden_pos]
+      have hsin1 : |Real.sin k₁| ≤ 1 := Real.abs_sin_le_one k₁
+      exact (mul_le_mul (div_le_div_of_nonneg_right (by linarith) hden_pos.le)
+        hps_err (abs_nonneg _) (by positivity)).trans_eq rfl
+    have hcard : ((Finset.Icc 1 (m N)).card : ℝ) ≤ ((N + 1) / 2 : ℕ) := by
+      have : (Finset.Icc 1 (m N)).card ≤ (N + 1) / 2 := by simp only [Nat.card_Icc]; omega
+      exact_mod_cast this
+    have hN_div : (((N + 1) / 2 : ℕ) : ℝ) / ((N : ℝ) + 1) ≤ 1 / 2 := by
+      rw [div_le_div_iff₀ hden_pos (by norm_num)]
+      have : (2 : ℝ) * ((N + 1) / 2 : ℕ) ≤ (N : ℝ) + 1 := by
+        exact_mod_cast Nat.mul_div_le (N + 1) 2
+      linarith
+    refine (Finset.abs_sum_le_sum_abs _ _).trans_lt ?_
+    calc ∑ j ∈ Finset.Icc 1 (m N),
+          |(2 * Real.cos (k₂ N j) - 2 * Real.cos (uncoupledMomentum N j)) -
+            1 / ((N : ℝ) + 1) * g (uncoupledMomentum N j)|
+      _ ≤ ∑ _j ∈ Finset.Icc 1 (m N), errN := Finset.sum_le_sum hterm_err
+      _ = ((Finset.Icc 1 (m N)).card : ℝ) * errN := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (((N + 1) / 2 : ℕ) : ℝ) * errN := mul_le_mul_of_nonneg_right hcard (by positivity)
+      _ = ((((N + 1) / 2 : ℕ) : ℝ) / ((N : ℝ) + 1)) *
+            ((Real.pi ^ 2 / 2) / ((N : ℝ) + 1) + ε / 2) := by dsimp only [errN]; ring
+      _ ≤ (1 / 2) * (ε / 2 + ε / 2) := by gcongr
+      _ < ε := by linarith
+  simpa using hdiff_zero.add hriemann
+
+/-- Arbitrary-$N$ ground-state energy convergence in the subcritical Kondo regime
+$0 < J < \sqrt{2}$. -/
+theorem tendsto_discreteGroundStateEnergy_subcritical_nat {J : ℝ} (hJ0 : 0 < J)
+    (hJ2 : J < Real.sqrt 2) :
+    Filter.Tendsto
+      (fun N : ℕ ↦ discreteGroundStateEnergyN J N - analyticGroundStateEnergy J N)
+      Filter.atTop (nhds 0) := by
+  have hJsq : J ^ 2 ≠ 2 := (sq_lt_two_of_lt_sqrt' hJ0.le hJ2).ne
+  have hnot_gt : ¬ Real.sqrt 2 < J := not_lt.mpr hJ2.le
+  have hshift := tendsto_sum_two_mul_cos_sub_nat hJ0.ne' hJsq (m := fun N ↦ (N + 1) / 2)
+    (Filter.Eventually.of_forall fun _ ↦ by omega)
+    (Filter.Eventually.of_forall fun _ ↦ le_rfl)
+    (k₂ := fun N j ↦ quantizedMomentum J N j)
+    (Filter.Eventually.of_forall fun N j hj ↦ (quantizedMomentum_spec hJ0 hJ2 (N := N)
+      (Finset.mem_Icc.mp hj).1 (by have := (Finset.mem_Icc.mp hj).2; omega)).1)
+    (Filter.Eventually.of_forall fun N j hj ↦ (quantizedMomentum_spec hJ0 hJ2 (N := N)
+      (Finset.mem_Icc.mp hj).1 (by have := (Finset.mem_Icc.mp hj).2; omega)).2)
+  have heq : groundStateImpurityEnergy J = -((1 / Real.pi) *
+      ∫ k in (0 : ℝ)..(Real.pi / 2), (2 * Real.cos k) * phaseShiftDeriv J k) := by
+    simpa [hnot_gt] using groundStateImpurityEnergy_eq_integral_or_boundMode hJ0 hJ2.ne
+  have hlim : Filter.Tendsto
+      (fun N : ℕ ↦ -(∑ j ∈ Finset.Icc 1 ((N + 1) / 2),
+        (2 * Real.cos (quantizedMomentum J N j) - 2 * Real.cos (uncoupledMomentum N j))) -
+        groundStateImpurityEnergy J)
+      Filter.atTop (nhds 0) := by
+    have hadd := hshift.neg.add_const
+      ((1 / Real.pi) * ∫ k in (0 : ℝ)..(Real.pi / 2), (2 * Real.cos k) * phaseShiftDeriv J k)
+    rw [neg_add_cancel] at hadd; simp_rw [heq, sub_neg_eq_add]; exact hadd
+  have hsum := bulkSum_cos_asymptotic_nat.add hlim
+  rw [add_zero] at hsum
+  refine hsum.congr fun N ↦ ?_
+  have hcos_eq : ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (uncoupledMomentum N j) =
+      ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) := by
+    rcases Nat.even_or_odd' N with ⟨k, rfl | rfl⟩
+    · rw [show (2 * k + 1) / 2 = (2 * k) / 2 by omega]
+    · rw [show (2 * k + 1 + 1) / 2 = (2 * k + 1) / 2 + 1 by omega,
+        Finset.sum_Icc_succ_top (by omega), uncoupledMomentum_def,
+        show Real.pi * (((2 * k + 1) / 2 + 1 : ℕ) : ℝ) / (((2 * k + 1 : ℕ) : ℝ) + 1) =
+          Real.pi / 2 by
+          rw [show (2 * k + 1) / 2 + 1 = k + 1 by omega]
+          push_cast; field_simp [(by positivity : (2 * (k : ℝ) + 2) ≠ 0)]; ring,
+        Real.cos_pi_div_two, add_zero]
+  rw [discreteGroundStateEnergyN_def, ite_eq_left_iff.mpr fun h ↦ absurd ⟨hJ0, hJ2⟩ h,
+    analyticGroundStateEnergy_def, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
+    hcos_eq]
+  ring
+
+/-- Arbitrary-$N$ ground-state energy convergence at the critical point $J = \sqrt{2}$. -/
+theorem tendsto_discreteGroundStateEnergy_critical_nat :
+    Filter.Tendsto
+      (fun N : ℕ ↦
+        discreteGroundStateEnergyN (Real.sqrt 2) N - analyticGroundStateEnergy (Real.sqrt 2) N)
+      Filter.atTop (nhds 0) := by
+  refine tendsto_even_odd (tendsto_discreteGroundStateEnergy_critical.congr fun M ↦
+    by rw [discreteGroundStateEnergyN_two_mul]) ?_
+  let u : ℕ → ℝ := fun M ↦ Real.pi / (2 * (2 * (M : ℝ) + 2))
+  have hu_pos : ∀ M, 0 < u M := fun M ↦ by dsimp only [u]; positivity [Real.pi_pos]
+  have hu_le3 : ∀ᶠ M in Filter.atTop, u M ≤ Real.pi / 3 :=
+    Filter.Eventually.of_forall fun M ↦ by
+      dsimp only [u]; rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+      have hM : (0 : ℝ) ≤ M := Nat.cast_nonneg M; nlinarith [Real.pi_pos]
+  have hu_le2 : ∀ M, u M ≤ Real.pi / 2 := fun M ↦ by
+    dsimp only [u]; rw [div_le_div_iff₀ (by positivity) (by norm_num)]
+    have hM : (0 : ℝ) ≤ M := Nat.cast_nonneg M; nlinarith [Real.pi_pos]
+  have hu_lim : Filter.Tendsto u Filter.atTop (nhds 0) := by
+    simpa [u] using (tendsto_const_nhds (x := Real.pi)).div_atTop
+      (((tendsto_natCast_atTop_atTop.const_mul_atTop (by norm_num : (0 : ℝ) < 2)).atTop_add
+        tendsto_const_nhds).const_mul_atTop (by norm_num : (0 : ℝ) < 2))
+  have hlim := ((tendsto_one_div_sin_sub_one_div hu_pos hu_le3 hu_lim).const_mul (-2 : ℝ)).add
+    (tendsto_one_sub_cos_div_sin hu_pos hu_le2 hu_lim)
+  rw [mul_zero, add_zero] at hlim
+  refine hlim.congr fun M ↦ ?_
+  have hbulk : ∑ j ∈ Finset.Icc 1 ((2 * M + 1) / 2), Real.cos (uncoupledMomentum (2 * M + 1) j) =
+      (1 / 2) * (Real.cos (u M) / Real.sin (u M) - 1) := by
+    rw [show (2 * M + 1) / 2 = M by omega]; simp_rw [uncoupledMomentum_def]
+    convert bulkSum_cos_eq_odd M using 2; push_cast; ring_nf
+  have hcrit : ∑ j ∈ Finset.Icc 1 ((2 * M + 1 + 1) / 2),
+      Real.cos (criticalMomentum (2 * M + 1) j) = 1 / (2 * Real.sin (u M)) := by
+    rw [show (2 * M + 1 + 1) / 2 = M + 1 by omega]
+    exact criticalSum_cos_eq_odd M
+  have hsin_ne : Real.sin (u M) ≠ 0 := (Real.sin_pos_of_pos_of_lt_pi (hu_pos M)
+    (lt_of_le_of_lt (hu_le2 M) (by linarith [Real.pi_pos]))).ne'
+  rw [discreteGroundStateEnergyN_def, ite_eq_right_iff.mpr fun h ↦ absurd h.2 (lt_irrefl _),
+    ite_eq_left_iff.mpr fun h ↦ absurd rfl h, analyticGroundStateEnergy_def,
+    groundStateImpurityEnergy_at_sqrt_two, hbulk, hcrit]
+  dsimp only [u] at hsin_ne ⊢; push_cast; field_simp [Real.pi_ne_zero, hsin_ne]; ring
+
+/-- Arbitrary-$N$ ground-state energy convergence in the supercritical bound-mode regime
+$J > \sqrt{2}$. -/
+theorem tendsto_discreteGroundStateEnergy_supercritical_nat {J : ℝ} (hJ : Real.sqrt 2 < J) :
+    Filter.Tendsto
+      (fun N : ℕ ↦ discreteGroundStateEnergyN J N - analyticGroundStateEnergy J N)
+      Filter.atTop (nhds 0) := by
+  have hJ0 : 0 < J := lt_trans (Real.sqrt_pos.mpr (by norm_num)) hJ
+  have hJ1 : 1 < J := by have : 1 < Real.sqrt 2 := Real.lt_sqrt_of_sq_lt (by norm_num); linarith
+  have hJsq : 2 < J ^ 2 := two_lt_sq_of_sqrt_lt hJ
+  obtain ⟨N₀, hN₀⟩ := exists_nat_gt (2 / (J ^ 2 - 2))
+  have hthresh : ∀ᶠ N : ℕ in Filter.atTop, 1 ≤ N ∧ 2 + 2 / (N : ℝ) < J ^ 2 := by
+    refine Filter.eventually_atTop.mpr ⟨max N₀ 1, fun (N : ℕ) hN ↦ ?_⟩
+    have hN1 : 1 ≤ N := (le_max_right N₀ 1).trans hN
+    have hNpos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN1
+    have hlt : 2 / (J ^ 2 - 2) < (N : ℝ) :=
+      lt_of_lt_of_le hN₀ (Nat.cast_le.mpr ((le_max_left N₀ 1).trans hN))
+    rw [div_lt_iff₀ (sub_pos.mpr hJsq)] at hlt
+    refine ⟨hN1, ?_⟩; rw [← lt_sub_iff_add_lt', div_lt_iff₀ hNpos]; linarith
+  have hshift := tendsto_sum_two_mul_cos_sub_nat hJ0.ne' hJsq.ne' (m := fun N ↦ (N + 1) / 2 - 1)
+    (Filter.Eventually.of_forall fun _ ↦ by omega)
+    (Filter.Eventually.of_forall fun _ ↦ Nat.sub_le _ _)
+    (k₂ := fun N j ↦ quantizedMomentumSupercritical J N j)
+    (hthresh.mono fun N hN j hj ↦ (quantizedMomentumSupercritical_spec hN.1 hN.2
+      (Finset.mem_Icc.mp hj).1 (by have := (Finset.mem_Icc.mp hj).2; omega)).1)
+    (hthresh.mono fun N hN j hj ↦ (quantizedMomentumSupercritical_spec hN.1 hN.2
+      (Finset.mem_Icc.mp hj).1 (by have := (Finset.mem_Icc.mp hj).2; omega)).2)
+  have htail : Filter.Tendsto
+      (fun N : ℕ ↦ if Even N then 2 * Real.cos (uncoupledMomentum N (N / 2)) else 0)
+      Filter.atTop (nhds 0) := by
+    refine squeeze_zero_norm (a := fun N : ℕ ↦ Real.pi / ((N : ℝ) + 1)) (fun N ↦ ?_) ?_
+    · split_ifs with hEv
+      · rcases hEv with ⟨M, rfl⟩
+        rw [show M + M = 2 * M by ring, show (2 * M) / 2 = M by omega, Real.norm_eq_abs,
+          abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2), uncoupledMomentum_def]
+        have harg : Real.pi * (M : ℝ) / ((2 * M : ℕ) + 1 : ℝ) =
+            Real.pi / 2 - Real.pi / (2 * ((2 * M : ℕ) + 1 : ℝ)) := by
+          push_cast; field_simp [(by positivity : 2 * (M : ℝ) + 1 ≠ 0)]; ring
+        rw [harg, Real.cos_pi_div_two_sub,
+          abs_of_nonneg (Real.sin_nonneg_of_mem_Icc ⟨by positivity [Real.pi_pos],
+            div_le_self Real.pi_pos.le (by
+              have hM : (0 : ℝ) ≤ M := Nat.cast_nonneg M; push_cast; linarith)⟩)]
+        refine (mul_le_mul_of_nonneg_left (Real.sin_le (by positivity [Real.pi_pos]))
+          (by norm_num)).trans_eq ?_
+        push_cast; field_simp [(by positivity : 2 * (M : ℝ) + 1 ≠ 0)]
+      · rw [norm_zero]; positivity [Real.pi_pos]
+    · exact (tendsto_const_nhds (x := Real.pi)).div_atTop
+        (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+  have hbound : Filter.Tendsto (fun N : ℕ ↦ 2 * Real.cosh (boundModeDecay J N))
+      Filter.atTop (nhds (J ^ 2 / Real.sqrt (J ^ 2 - 1))) :=
+    tendsto_two_mul_cosh_boundModeDecay hJ
+  have hrest : Filter.Tendsto
+      (fun N : ℕ ↦ -(∑ j ∈ Finset.Icc 1 ((N + 1) / 2 - 1),
+          (2 * Real.cos (quantizedMomentumSupercritical J N j) -
+            2 * Real.cos (uncoupledMomentum N j))) +
+        (if Even N then 2 * Real.cos (uncoupledMomentum N (N / 2)) else 0) -
+        2 * Real.cosh (boundModeDecay J N) - groundStateImpurityEnergy J)
+      Filter.atTop (nhds 0) := by
+    have hlim : -((1 / Real.pi) *
+          ∫ k in (0 : ℝ)..(Real.pi / 2), (2 * Real.cos k) * phaseShiftDeriv J k) + 0 -
+          J ^ 2 / Real.sqrt (J ^ 2 - 1) - groundStateImpurityEnergy J = 0 := by
+      rw [integral_two_mul_cos_mul_phaseShiftDeriv_gt_sqrt_two hJ,
+        groundStateImpurityEnergy_of_one_lt hJ1]; ring
+    exact (((hshift.neg.add htail).sub hbound).sub_const _).trans_eq (congrArg nhds hlim)
+  have hsum := bulkSum_cos_asymptotic_nat.add hrest
+  rw [add_zero] at hsum
+  refine hsum.congr' ?_
+  filter_upwards [hthresh] with N hN
+  have hsplit : ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) =
+      (∑ j ∈ Finset.Icc 1 ((N + 1) / 2 - 1), Real.cos (uncoupledMomentum N j)) +
+        if Even N then Real.cos (uncoupledMomentum N (N / 2)) else 0 := by
+    rcases Nat.even_or_odd' N with ⟨k, rfl | rfl⟩
+    · have h2k : Even (2 * k) := ⟨k, by ring⟩
+      have h1 : (2 * k) / 2 = k := by omega
+      have h2 : (2 * k + 1) / 2 - 1 = k - 1 := by omega
+      have hk1 : 1 ≤ k := by have := hN.1; omega
+      rw [ite_eq_left_iff.mpr (fun h ↦ absurd h2k h), h1, h2, show Finset.Icc 1 k =
+        insert k (Finset.Icc 1 (k - 1)) by ext x; simp; omega, Finset.sum_insert
+        (by simp; omega), add_comm]
+    · have hno : ¬ Even (2 * k + 1) := by intro ⟨m, hm⟩; omega
+      rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hno), add_zero, show (2 * k + 1) / 2 = k by omega,
+        show (2 * k + 1 + 1) / 2 - 1 = k by omega]
+  have hnot1 : ¬(0 < J ∧ J < Real.sqrt 2) := fun h ↦ by linarith [h.2]
+  have hsup : 1 ≤ N ∧ 0 < J ∧ 2 + 2 / (N : ℝ) < J ^ 2 := ⟨hN.1, hJ0, hN.2⟩
+  rw [discreteGroundStateEnergyN_def, ite_eq_right_iff.mpr (fun h ↦ absurd h hnot1),
+    ite_eq_right_iff.mpr (fun h ↦ absurd h hJ.ne'), ite_eq_left_iff.mpr (fun h ↦ absurd hsup h),
+    analyticGroundStateEnergy_def]
+  simp only [Finset.sum_sub_distrib, ← Finset.mul_sum, hsplit]
+  split_ifs <;> ring
+
+/-- Complete arbitrary-$N$, all-regime ground-state energy thermodynamic-limit convergence
+(Eq. (6)): for every $J > 0$,
+`discreteGroundStateEnergyN J N - analyticGroundStateEnergy J N → 0` as $N \to \infty$ (without
+restricting $N$ to even integers). -/
+theorem tendsto_discreteGroundStateEnergyN {J : ℝ} (hJ0 : 0 < J) :
+    Filter.Tendsto
+      (fun N : ℕ ↦ discreteGroundStateEnergyN J N - analyticGroundStateEnergy J N)
+      Filter.atTop (nhds 0) := by
+  rcases lt_trichotomy J (Real.sqrt 2) with hlt | rfl | hgt
+  · exact tendsto_discreteGroundStateEnergy_subcritical_nat hJ0 hlt
+  · exact tendsto_discreteGroundStateEnergy_critical_nat
+  · exact tendsto_discreteGroundStateEnergy_supercritical_nat hgt
 
 end
 

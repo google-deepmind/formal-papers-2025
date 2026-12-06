@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harmender Gahlawat, "Pushing Cops and
-   Robber on Graphs of Maximum Degree 4", arXiv:2505.21450v1, https://arxiv.org/abs/2505.21450v1.
+   Robber on Graphs of Maximum Degree 4", arXiv:2505.21450v2, https://arxiv.org/abs/2505.21450v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Combinatorics.SimpleGraph.Metric
 
 This module formalizes the vertex-pushing operation on directed and oriented graphs together with
 the strong-push, weak-push, and classical Cops and Robber pursuit games studied in Harmender
-Gahlawat, *Pushing Cops and Robber on Graphs of Maximum Degree 4* (`arXiv:2505.21450`), proved in
+Gahlawat, *Pushing Cops and Robber on Graphs of Maximum Degree 4* (`arXiv:2505.21450v2`), proved in
 standard Lean axioms on top of `PaperLib.Combinatorics.Digraph`:
 
 1. **Closed out-neighborhoods and vertex predicates**:
@@ -79,8 +79,8 @@ standard Lean axioms on top of `PaperLib.Combinatorics.Digraph`:
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{S:intro}` (lines 178–215): game rules for classical, weak-push, and strong-push Cops
-    and Robber (`CopAction`, `StrongPushCapturesFrom`, `WeakPushCapturesFrom`,
+  - Section 1 (Introduction, lines 178–215): game rules for classical, weak-push, and strong-push
+    Cops and Robber (`CopAction`, `StrongPushCapturesFrom`, `WeakPushCapturesFrom`,
     `ClassicalCapturesFrom`, `classicalCapturesFrom_iff_copCapturesFrom`), closed neighborhoods and
     dominating vertices (`closedOutNeighborhood`, `IsDominating`), cop numbers and the inequality
     $\mathsf{c_{sp}}(\overrightarrow{G}) \le \mathsf{c_{wp}}(\overrightarrow{G}) \le
@@ -88,22 +88,22 @@ standard Lean axioms on top of `PaperLib.Combinatorics.Digraph`:
     `weakPushCopNumber_le_copNumber`), and failure of 1-cop strong-push winning on disconnected
     underlying graphs (`not_isStrongPushCopWin_one_of_not_preconnected`,
     `one_lt_strongPushCopNumber_of_not_preconnected`).
-  - `\label{S:prelim}` (lines 305–318): orientations, vertex push and underlying-graph invariance
-    (`pushVertex`, `pushList`, `pushSet`, `IsPushReachable`, `isOrientationOf_pushVertex_iff`),
-    sources in vertex subsets (`IsSourceIn`), and trapped robber positions (`IsTrapped`,
-    `isTrapped_iff_isSink`, `isTrapped_iff_outDegree_eq_zero`).
-  - `\label{P:trap}` (Proposition 2.1, lines 314–316): `oneCopWeakCaptures_of_isTrapped` and
+  - Section 2 (Preliminaries, lines 305–318): orientations, vertex push and underlying-graph
+    invariance (`pushVertex`, `pushList`, `pushSet`, `IsPushReachable`,
+    `isOrientationOf_pushVertex_iff`), sources in vertex subsets (`IsSourceIn`), and trapped robber
+    positions (`IsTrapped`, `isTrapped_iff_isSink`, `isTrapped_iff_outDegree_eq_zero`).
+  - Proposition 2.1 (lines 314–316): `oneCopWeakCaptures_of_isTrapped` and
     `oneCopStrongCaptures_of_isTrapped`.
-  - `\label{L:trivial}` (Lemma 4.1, lines 354–359):
+  - Lemma 4.1 (lines 354–359):
     `exists_strongLegal_isTrapped_of_outDegree_le_one` and
     `oneCopStrongCaptures_of_outDegree_le_one`.
-  - `\label{R:trivial}` (Remark 4.2, lines 362–364):
+  - Remark 4.2 (lines 362–364):
     `oneCopStrongCaptures_robberStep_of_outNeighborSet_eq_singleton`,
     `oneCopStrongCaptures_of_push_outNeighbor_pair`, and
     `oneCopStrongCaptures_of_push_self_inNeighbor_singleton`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_21450
 
@@ -113,7 +113,8 @@ section NeighborhoodsAndPredicates
 variable {V : Type*} {D : Digraph V}
 
 /-- The closed out-neighborhood $N^+[v] = N^+(v) \cup \{v\}$ of a vertex `v` in a digraph `D`. -/
-def closedOutNeighborhood (D : Digraph V) (v : V) : Set V := insert v (D.outNeighborSet v)
+@[expose, nolint defsWithUnderscore] def closedOutNeighborhood (D : Digraph V) (v : V) : Set V :=
+  insert v (D.outNeighborSet v)
 lemma closedOutNeighborhood_def (D : Digraph V) (v : V) :
     closedOutNeighborhood D v = insert v (D.outNeighborSet v) := rfl
 @[simp, grind =] theorem mem_closedOutNeighborhood_iff {v w : V} :
@@ -124,7 +125,8 @@ theorem mem_closedOutNeighborhood_of_adj {v w : V} (h : D.Adj v w) :
     w ∈ closedOutNeighborhood D v := .inr h
 
 /-- A vertex `v` is dominating in `D` if its closed out-neighborhood covers `Set.univ`. -/
-def IsDominating (D : Digraph V) (v : V) : Prop := closedOutNeighborhood D v = Set.univ
+@[expose, nolint defsWithUnderscore] def IsDominating (D : Digraph V) (v : V) : Prop :=
+  closedOutNeighborhood D v = Set.univ
 lemma isDominating_def (D : Digraph V) (v : V) :
     IsDominating D v = (closedOutNeighborhood D v = Set.univ) := rfl
 @[simp, grind =] theorem isDominating_iff {v : V} :
@@ -134,7 +136,8 @@ theorem isDominating_iff_forall {v : V} :
   simp [Set.eq_univ_iff_forall]
 
 /-- A vertex `v` is a source in `S` if `S` is contained in `closedOutNeighborhood D v`. -/
-def IsSourceIn (D : Digraph V) (v : V) (S : Set V) : Prop := S ⊆ closedOutNeighborhood D v
+@[expose, nolint defsWithUnderscore] def IsSourceIn (D : Digraph V) (v : V) (S : Set V) : Prop :=
+  S ⊆ closedOutNeighborhood D v
 lemma isSourceIn_def (D : Digraph V) (v : V) (S : Set V) :
     IsSourceIn D v S = (S ⊆ closedOutNeighborhood D v) := rfl
 @[simp, grind =] theorem isSourceIn_iff {v : V} {S : Set V} :
@@ -144,6 +147,7 @@ theorem isSourceIn_iff_forall {v : V} {S : Set V} :
   simp [Set.subset_def]
 
 /-- The robber is trapped at `v` in `D` when `v` has empty out-neighborhood. -/
+@[expose, nolint defsWithUnderscore]
 def IsTrapped (D : Digraph V) (v : V) : Prop := D.outNeighborSet v = ∅
 lemma isTrapped_def (D : Digraph V) (v : V) : IsTrapped D v = (D.outNeighborSet v = ∅) := rfl
 @[simp, grind =] theorem isTrapped_iff {v : V} : IsTrapped D v ↔ D.outNeighborSet v = ∅ := .rfl
@@ -166,7 +170,7 @@ private lemma xor_iff_or {P Q : Prop} : Xor P Q ↔ (P ∧ ¬ Q) ∨ (Q ∧ ¬ P
 
 /-- Pushing a vertex `v` in a digraph `D` reverses the orientation of every non-loop arc incident
 to `v` and leaves all other arcs unchanged. -/
-def pushVertex (D : Digraph V) (v : V) : Digraph V where
+@[expose, nolint defsWithUnderscore] def pushVertex (D : Digraph V) (v : V) : Digraph V where
   Adj x y := (Xor (x = v) (y = v) ∧ D.Adj y x) ∨ (¬ Xor (x = v) (y = v) ∧ D.Adj x y)
 
 lemma pushVertex_def (D : Digraph V) (v : V) :
@@ -379,6 +383,7 @@ theorem IsOrientationOf.outDegree_pushVertex_of_not_adj [Fintype V] {G : SimpleG
     (fun h ↦ hnadj (hD.adj_of_adj h)) (fun h ↦ hnadj (hD.adj_of_adj h).symm)
 
 /-- Sequentially pushing a list of vertices `L` in `D` from left to right. -/
+@[expose, nolint defsWithUnderscore]
 def pushList (D : Digraph V) (L : List V) : Digraph V := L.foldl pushVertex D
 lemma pushList_def (D : Digraph V) (L : List V) : pushList D L = L.foldl pushVertex D := rfl
 @[simp] theorem pushList_nil (D : Digraph V) : pushList D [] = D := rfl
@@ -418,7 +423,7 @@ theorem induce_pushList_of_disjoint {L : List V} {S : Set V} (h : ∀ x ∈ L, x
 
 /-- Simultaneously pushing a vertex subset `S ⊆ V`, reversing every arc crossing the cut
 `(S, Sᶜ)` and preserving every arc internal to `S` or `Sᶜ`. -/
-def pushSet (D : Digraph V) (S : Set V) : Digraph V where
+@[expose, nolint defsWithUnderscore] def pushSet (D : Digraph V) (S : Set V) : Digraph V where
   Adj x y := (Xor (x ∈ S) (y ∈ S) ∧ D.Adj y x) ∨ (¬ Xor (x ∈ S) (y ∈ S) ∧ D.Adj x y)
 
 lemma pushSet_def (D : Digraph V) (S : Set V) :
@@ -497,6 +502,7 @@ private lemma isOriented_pushSet_of_isOriented {S : Set V} (hD : D.IsOriented) :
 
 /-- `IsPushReachable D D'` holds when `D'` can be obtained from `D` by pushing a finite sequence
 of vertices. -/
+@[expose, nolint defsWithUnderscore]
 def IsPushReachable (D D' : Digraph V) : Prop := ∃ L : List V, pushList D L = D'
 lemma isPushReachable_def (D D' : Digraph V) :
     IsPushReachable D D' = ∃ L : List V, pushList D L = D' := rfl
@@ -531,7 +537,7 @@ inductive CopAction (V : Type*)
   | push (vertex : V)
 
 /-- Position of a cop initially at `c` after executing a `CopAction`. -/
-def CopAction.nextPos (c : V) : CopAction V → V
+@[expose, nolint defsWithUnderscore] def CopAction.nextPos (c : V) : CopAction V → V
   | .move u => u
   | .push _ => c
 
@@ -539,6 +545,7 @@ def CopAction.nextPos (c : V) : CopAction V → V
 @[simp, grind =] theorem CopAction.nextPos_push (c w : V) : (CopAction.push w).nextPos c = c := rfl
 
 /-- Strong-push legality for a cop at `c` in `D`: move to `N⁺[c]` or push any vertex of `D`. -/
+@[expose, nolint defsWithUnderscore]
 def CopAction.IsStrongLegal (D : Digraph V) (c : V) : CopAction V → Prop
   | .move u => u = c ∨ D.Adj c u
   | .push _ => True
@@ -549,6 +556,7 @@ def CopAction.IsStrongLegal (D : Digraph V) (c : V) : CopAction V → Prop
     (CopAction.push w).IsStrongLegal D c := trivial
 
 /-- Weak-push legality for a cop at `c` in `D`: move to `N⁺[c]` or push the current vertex `c`. -/
+@[expose, nolint defsWithUnderscore]
 def CopAction.IsWeakLegal (D : Digraph V) (c : V) : CopAction V → Prop
   | .move u => u = c ∨ D.Adj c u
   | .push w => w = c
@@ -560,6 +568,7 @@ def CopAction.IsWeakLegal (D : Digraph V) (c : V) : CopAction V → Prop
 
 /-- Classical (push-free) legality for a cop at `c` in `D`: move to `N⁺[c]`; pushes are forbidden.
 -/
+@[expose, nolint defsWithUnderscore]
 def CopAction.IsClassicalLegal (D : Digraph V) (c : V) : CopAction V → Prop
   | .move u => u = c ∨ D.Adj c u
   | .push _ => False
@@ -578,6 +587,7 @@ theorem CopAction.IsWeakLegal.toStrong {D : Digraph V} {c : V} {a : CopAction V}
   cases a with | move u => exact h | push _ => trivial
 
 /-- Digraph transformation caused by a single cop action. -/
+@[expose, nolint defsWithUnderscore]
 def applyOneCopAction (D : Digraph V) : CopAction V → Digraph V
   | .move _ => D
   | .push w => pushVertex D w
@@ -593,6 +603,7 @@ def applyOneCopAction (D : Digraph V) : CopAction V → Digraph V
     (applyOneCopAction D a).IsOrientationOf G ↔ D.IsOrientationOf G := by cases a <;> simp
 
 /-- Joint digraph update from simultaneous actions `acts : Fin k → CopAction V` of `k` cops. -/
+@[expose, nolint defsWithUnderscore]
 def applyCopActions {k : ℕ} (D : Digraph V) (acts : Fin k → CopAction V) : Digraph V :=
   (List.finRange k).foldl (fun acc i ↦ applyOneCopAction acc (acts i)) D
 
@@ -626,6 +637,7 @@ private lemma applyCopActions_of_forall_move {k : ℕ} (D : Digraph V)
     obtain ⟨u, hu⟩ := h i; simp only [List.foldl_cons, hu, applyOneCopAction_move]; exact ih D
 
 /-- Joint cop positions after executing `acts : Fin k → CopAction V` from `c : Fin k → V`. -/
+@[expose, nolint defsWithUnderscore]
 def nextCopPos {k : ℕ} (c : Fin k → V) (acts : Fin k → CopAction V) : Fin k → V :=
   fun i ↦ (acts i).nextPos (c i)
 lemma nextCopPos_def {k : ℕ} (c : Fin k → V) (acts : Fin k → CopAction V) :
@@ -744,7 +756,7 @@ theorem not_strongPushCapturesFrom_of_invariant {k : ℕ}
 
 /-- `k` cops with strong push ability win on `D` if there is an initial placement `c₀` from which
 they capture every initial robber position `r₀`. -/
-def IsStrongPushCopWin (D : Digraph V) (k : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsStrongPushCopWin (D : Digraph V) (k : ℕ) : Prop :=
   ∃ c₀ : Fin k → V, ∀ r₀ : V, StrongPushCapturesFrom D c₀ r₀
 lemma isStrongPushCopWin_def (D : Digraph V) (k : ℕ) :
     IsStrongPushCopWin D k = ∃ c₀ : Fin k → V, ∀ r₀ : V, StrongPushCapturesFrom D c₀ r₀ := rfl
@@ -753,7 +765,7 @@ lemma isStrongPushCopWin_def (D : Digraph V) (k : ℕ) :
 
 /-- `k` cops with weak push ability win on `D` if there is an initial placement `c₀` from which
 they capture every initial robber position `r₀`. -/
-def IsWeakPushCopWin (D : Digraph V) (k : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsWeakPushCopWin (D : Digraph V) (k : ℕ) : Prop :=
   ∃ c₀ : Fin k → V, ∀ r₀ : V, WeakPushCapturesFrom D c₀ r₀
 lemma isWeakPushCopWin_def (D : Digraph V) (k : ℕ) :
     IsWeakPushCopWin D k = ∃ c₀ : Fin k → V, ∀ r₀ : V, WeakPushCapturesFrom D c₀ r₀ := rfl
@@ -773,20 +785,21 @@ theorem IsWeakPushCopWin.of_isCopWin {D : Digraph V} {k : ℕ} (h : D.IsCopWin 1
   exact ⟨c₀, fun r₀ ↦ (hc₀ r₀).toWeak⟩
 
 /-- The strong-push cop number $\mathsf{c_{sp}}(\overrightarrow{G})$ of a finite digraph `D`. -/
-@[nolint unusedArguments]
+@[expose, nolint unusedArguments defsWithUnderscore]
 noncomputable def strongPushCopNumber [Finite V] (D : Digraph V) : ℕ :=
   sInf {k : ℕ | IsStrongPushCopWin D k}
 lemma strongPushCopNumber_def [Finite V] (D : Digraph V) :
     strongPushCopNumber D = sInf {k : ℕ | IsStrongPushCopWin D k} := rfl
 
 /-- The weak-push cop number $\mathsf{c_{wp}}(\overrightarrow{G})$ of a finite digraph `D`. -/
-@[nolint unusedArguments]
+@[expose, nolint unusedArguments defsWithUnderscore]
 noncomputable def weakPushCopNumber [Finite V] (D : Digraph V) : ℕ :=
   sInf {k : ℕ | IsWeakPushCopWin D k}
 lemma weakPushCopNumber_def [Finite V] (D : Digraph V) :
     weakPushCopNumber D = sInf {k : ℕ | IsWeakPushCopWin D k} := rfl
 
 /-- The classical oriented cop number $c(\overrightarrow{G})$ of a finite digraph `D`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def copNumber [Finite V] (D : Digraph V) : ℕ := D.fastCopNumber 1
 lemma copNumber_def [Finite V] (D : Digraph V) : copNumber D = D.fastCopNumber 1 := rfl
 

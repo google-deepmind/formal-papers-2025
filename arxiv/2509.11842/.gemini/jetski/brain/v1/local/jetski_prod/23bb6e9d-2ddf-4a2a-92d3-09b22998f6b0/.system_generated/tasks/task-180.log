@@ -1,0 +1,8 @@
+Build completed successfully (8868 jobs).
+duplicate-declarations: checked 4 local modules and 6142 dependency modules; no duplicate declarations.
+axioms: audited 161 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]
+[Papers.arxiv_2509_11842.TrigonometricSolution, Papers.arxiv_2509_11842.DecorationDefs, Papers.arxiv_2509_11842.HyperbolicSolution, Papers.arxiv_2509_11842.RationalSolution] Axiom audit: 161 declarations checked; axioms used: [Quot.sound, Classical.choice, propext]
+-- Linting passed for Papers.arxiv_2509_11842.TrigonometricSolution, Papers.arxiv_2509_11842.DecorationDefs, Papers.arxiv_2509_11842.HyperbolicSolution, Papers.arxiv_2509_11842.RationalSolution.
+OK   /work/paper/formalization.yaml
+eligible for public

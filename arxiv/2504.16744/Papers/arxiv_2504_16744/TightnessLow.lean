@@ -583,6 +583,7 @@ theorem approx_ratio_tight_inv_alpha {K : Type*} [Field K] [LinearOrder K]
       G.IsBasicLPOptimal α (x, f) ∧
       (∀ e ∈ G.lowEdges α x, 0 < f e e) ∧
       G.IsMMCFSOptimal hα0.le H ∧
+      0 < H.card ∧
       ((G.roundedEdges x).card : K) = (1 / α) * (H.card : K) := by
   classical
   let α : K := (1 : K) / (q : K)
@@ -855,7 +856,7 @@ theorem approx_ratio_tight_inv_alpha {K : Type*} [Field K] [LinearOrder K]
   have hratio : ((G.roundedEdges x).card : K) = (1 / α) * (H.card : K) := by
     rw [hround_card, hH_card]; dsimp only [α]; push_cast; field_simp [hq_pos.ne']
   exact ⟨hα0, hα1, Fin (q + 1), inferInstance, inferInstance, G, inferInstance, x, f, H,
-    hsimp, hproj_basic, hfull_basic, hdir_low, hH_opt, hratio⟩
+    hsimp, hproj_basic, hfull_basic, hdir_low, hH_opt, by omega, hratio⟩
 
 /-! ### Remark 2 (`main.tex:1500-1510`): Integrality Gap `1 / α` on Trees / Full-MED DAGs -/
 

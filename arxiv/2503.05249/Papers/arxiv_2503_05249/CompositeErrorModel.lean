@@ -56,6 +56,7 @@ open scoped InnerProductSpace Matrix
 section ConstantExcitation
 
 /-- Number of excited qubits (`true` / $|1\rangle$ entries) in an $n$-bit string `x`. -/
+@[nolint defsWithUnderscore]
 def numExcited {n : ℕ} (x : Fin n → Bool) : ℕ := (Finset.univ.filter fun i ↦ x i).card
 
 theorem numExcited_def {n : ℕ} (x : Fin n → Bool) :
@@ -87,6 +88,7 @@ theorem numExcited_bitFlip_true {n : ℕ} {x : Fin n → Bool} {m : Fin n} (hm :
   rwa [bitFlip_bitFlip] at h
 
 /-- Constant-excitation (CE) subspace of `QubitSpace n` spanned by kets with `numExcited x = w`. -/
+@[nolint defsWithUnderscore]
 def ceSubspace (n w : ℕ) : Submodule ℂ (QubitSpace n) where
   carrier := {ψ | ∀ x, ψ.ofLp x ≠ 0 → numExcited x = w}
   zero_mem' x hx := by simp at hx
@@ -108,6 +110,7 @@ theorem ket_mem_ceSubspace_iff {n w : ℕ} (x : Fin n → Bool) :
   · exact absurd (by simp [hyx] : (ket x).ofLp y = 0) hy
 
 /-- A density matrix supported exclusively on computational basis states of excitation `w`. -/
+@[nolint defsWithUnderscore]
 def IsCEDensityMatrix (n w : ℕ) (ρ : CStarMatrix (Fin n → Bool) (Fin n → Bool) ℂ) : Prop :=
   CStarMatrix.IsDensityMatrix ρ ∧ ∀ x y, ρ x y ≠ 0 → numExcited x = w ∧ numExcited y = w
 
@@ -141,6 +144,7 @@ section CollectiveCoherent
 
 /-- Eigenvalue of the intrinsic Hamiltonian $H_0 = \sum_{j=0}^{n-1} (\hbar/2) Z_j$ on basis
 state `|x⟩`, parameterized by `halfHbar = \hbar/2`. -/
+@[nolint defsWithUnderscore]
 def intrinsicEnergy (n : ℕ) (halfHbar : ℝ) (x : Fin n → Bool) : ℝ :=
   ∑ j : Fin n, halfHbar * bitSpin (x j)
 
@@ -167,6 +171,7 @@ theorem intrinsicEnergy_half_filling {n w : ℕ} (hn : n = 2 * w) (halfHbar : �
   rw [intrinsicEnergy_eq_of_numExcited halfHbar hx, hn]; push_cast; ring
 
 /-- The intrinsic multi-qubit Hamiltonian $H_0 = \sum_{j=0}^{n-1} (\hbar/2) Z_j$. -/
+@[nolint defsWithUnderscore]
 def intrinsicHamiltonian (n : ℕ) (halfHbar : ℝ) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
   ∑ j : Fin n, (halfHbar : ℂ) • pauliZOp j
 
@@ -174,6 +179,7 @@ theorem intrinsicHamiltonian_def (n : ℕ) (halfHbar : ℝ) :
     intrinsicHamiltonian n halfHbar = ∑ j : Fin n, (halfHbar : ℂ) • pauliZOp j := by rfl
 
 /-- Intrinsic Hamiltonian normalized with $\hbar / 2 = 1$. -/
+@[nolint defsWithUnderscore]
 def intrinsicHamiltonianUnit (n : ℕ) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
   intrinsicHamiltonian n 1
 
@@ -199,6 +205,7 @@ theorem intrinsicHamiltonian_eq_zero_of_mem_ceSubspace {n w : ℕ} (hn : n = 2 *
   · simp [intrinsicEnergy_half_filling hn halfHbar (hψ x h0)]
 
 /-- Matrix representation of the intrinsic Hamiltonian in the computational basis. -/
+@[nolint defsWithUnderscore]
 noncomputable def intrinsicHamiltonianMat (n : ℕ) (halfHbar : ℝ) :
     Matrix (Fin n → Bool) (Fin n → Bool) ℂ :=
   Matrix.diagonal fun x ↦ (intrinsicEnergy n halfHbar x : ℂ)
@@ -216,6 +223,7 @@ theorem toEuclideanLin_intrinsicHamiltonianMat (n : ℕ) (halfHbar : ℝ) :
   rw [intrinsicHamiltonianMat_def, Matrix.mulVec_diagonal, diagBasisOp_apply]
 
 /-- Unitary evolution matrix $\exp(-\mathrm{i}\Delta t H_0)$ of the CC error channel. -/
+@[nolint defsWithUnderscore]
 noncomputable def ccUnitaryMat (n : ℕ) (halfHbar dt : ℝ) :
     Matrix (Fin n → Bool) (Fin n → Bool) ℂ :=
   NormedSpace.exp ((-Complex.I * (dt : ℂ)) • intrinsicHamiltonianMat n halfHbar)
@@ -272,6 +280,7 @@ theorem ccUnitaryMat_mul_conjTranspose_self (n : ℕ) (halfHbar dt : ℝ) :
 
 /-- The collective coherent (CC) quantum channel $\mathcal{E}_{\mathrm{CC}}(\rho) =
 e^{-\mathrm{i}H_0 \Delta t}\rho e^{\mathrm{i}H_0 \Delta t}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ccChannel (n : ℕ) (halfHbar dt : ℝ) :
     QuantumChannel (Fin n → Bool) (Fin n → Bool) :=
   QuantumChannel.ofSchrodingerKraus
@@ -338,6 +347,7 @@ section DepolarizingAndComposite
 
 /-- Single-qubit depolarizing Kraus scalar coefficients
 `(\sqrt{1 - p}, \sqrt{p / 3}, \sqrt{p / 3}, \sqrt{p / 3})`. -/
+@[nolint defsWithUnderscore]
 noncomputable def depolarizingKrausCoeff (p : ℝ) : Fin 4 → ℂ :=
   fun q ↦ if q = 0 then (Real.sqrt (1 - p) : ℂ) else (Real.sqrt (p / 3) : ℂ)
 
@@ -352,6 +362,7 @@ theorem depolarizingKrausCoeff_ne_zero (p : ℝ) {q : Fin 4} (hq : q ≠ 0) :
     depolarizingKrausCoeff p q = (Real.sqrt (p / 3) : ℂ) := by simp [depolarizingKrausCoeff_def, hq]
 
 /-- Symplectic `(x, z)`-bit pair for single-qubit Pauli index `q : Fin 4` (`I, X, Y, Z`). -/
+@[nolint defsWithUnderscore]
 def singlePauliIdx (q : Fin 4) : Bool × Bool :=
   match q with | 0 => (false, false) | 1 => (true, false) | 2 => (true, true) | 3 => (false, true)
 
@@ -364,6 +375,7 @@ theorem singlePauliIdx_def (q : Fin 4) : singlePauliIdx q = match q with
 @[simp] theorem singlePauliIdx_three : singlePauliIdx 3 = (false, true) := by rfl
 
 /-- Tensor-product $N$-qubit depolarizing Kraus operator $\bigotimes_{k=0}^{n-1} K_{j_k}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def depolarizingKrausMat (n : ℕ) (p : ℝ) (j : Fin n → Fin 4) :
     CStarMatrix (Fin n → Bool) (Fin n → Bool) ℂ :=
   CStarMatrix.ofMatrix ((∏ k : Fin n, depolarizingKrausCoeff p (j k)) •
@@ -376,6 +388,7 @@ theorem depolarizingKrausMat_def (n : ℕ) (p : ℝ) (j : Fin n → Fin 4) :
   rfl
 
 /-- Number of nonzero entries in the multi-index `j : Fin n → Fin 4` (Pauli error weight). -/
+@[nolint defsWithUnderscore]
 def krausWeight {n : ℕ} (j : Fin n → Fin 4) : ℕ := (Finset.univ.filter fun k ↦ j k ≠ 0).card
 
 theorem krausWeight_def {n : ℕ} (j : Fin n → Fin 4) :
@@ -444,6 +457,7 @@ theorem sum_depolarizingKrausMat_conjTranspose_mul (n : ℕ) (p : ℝ) (hp0 : 0 
 
 /-- The $N$-qubit depolarizing quantum channel $\mathcal{E}_{\mathrm{P}}$ with error probability
 `p ∈ [0, 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def depolarizingChannel (n : ℕ) (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     QuantumChannel (Fin n → Bool) (Fin n → Bool) :=
   QuantumChannel.ofSchrodingerKraus (depolarizingKrausMat n p)
@@ -488,6 +502,7 @@ theorem depolarizingKrausMat_mul_conjTranspose (n : ℕ) (p : ℝ) (hp0 : 0 ≤ 
 
 /-- Composite error channel $\mathcal{E}_{\mathrm{CC}} \circ \mathcal{E}_{\mathrm{P}}$
 combining $N$-qubit depolarizing noise followed by collective coherent evolution. -/
+@[nolint defsWithUnderscore]
 noncomputable def compositeErrorChannel (n : ℕ) (halfHbar dt p : ℝ) (hp0 : 0 ≤ p)
     (hp1 : p ≤ 1) : QuantumChannel (Fin n → Bool) (Fin n → Bool) :=
   (ccChannel n halfHbar dt).comp (depolarizingChannel n p hp0 hp1)

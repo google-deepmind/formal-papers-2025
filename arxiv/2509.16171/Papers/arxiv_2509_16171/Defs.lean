@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Sorci, "Analyzing and improving a
-   classical Betti number estimation algorithm", arXiv:2509.16171,
+   classical Betti number estimation algorithm", arXiv:2509.16171v1,
    https://arxiv.org/abs/2509.16171. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,10 +29,10 @@ import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 /-!
-# Core Definitions for Classical Betti Number Estimation (`arXiv:2509.16171`)
+# Core Definitions for Classical Betti Number Estimation (`arXiv:2509.16171v1`)
 
 Core mathematical definitions from Sections 2–3 of Julien Sorci,
-*Analyzing and improving a classical Betti number estimation algorithm* (`arXiv:2509.16171`):
+*Analyzing and improving a classical Betti number estimation algorithm* (`arXiv:2509.16171v1`):
 
 - `IsEpsEtaEstimate`: `(\epsilon, \eta)`-estimate of a real target (`main.tex:121-127`).
 - `cliqueComplex`: clique complex of a finite simple graph (`main.tex:110`).
@@ -56,6 +56,7 @@ open MeasureTheory ProbabilityTheory Finset
 
 /-- A real random variable `X` on `(Ω, μ)` is an `(ε, η)`-estimate of `m` if
 `Pr[|X - m| > ε] < η` (`main.tex:121-127`). -/
+@[nolint defsWithUnderscore]
 def IsEpsEtaEstimate {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     (X : Ω → ℝ) (m ε η : ℝ) : Prop :=
   μ.real {ω | ε < |X ω - m|} < η
@@ -68,6 +69,7 @@ theorem isEpsEtaEstimate_iff {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
 
 /-- The clique complex of a simple graph `G`: its faces are the nonempty finite cliques of `G`
 (`main.tex:110`). -/
+@[nolint defsWithUnderscore]
 def cliqueComplex {V : Type*} (G : SimpleGraph V) : AbstractSimplicialComplex V where
   faces := {s : Finset V | s.Nonempty ∧ G.IsClique (s : Set V)}
   isRelLowerSet_faces := fun _ hs ↦
@@ -99,6 +101,8 @@ structure KSimplex {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : �
   /-- Cardinality condition `|val| = k + 1`. -/
   card_eq : val.card = k + 1
 
+attribute [nolint defsWithUnderscore] KSimplex.val
+
 namespace KSimplex
 
 variable {n k : ℕ} {Γ : PreAbstractSimplicialComplex (Fin n)}
@@ -108,10 +112,12 @@ theorem nonempty (σ : KSimplex Γ k) : σ.val.Nonempty :=
   Finset.card_pos.mp (by rw [σ.card_eq]; omega)
 
 /-- Decidable equality on `KSimplex`, inherited from `Finset (Fin n)`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableEq : DecidableEq (KSimplex Γ k) :=
   fun σ τ ↦ decidable_of_iff (σ.val = τ.val) ⟨KSimplex.ext, congrArg KSimplex.val⟩
 
 /-- Discrete measurable space on `KSimplex`. -/
+@[nolint defsWithUnderscore]
 instance instMeasurableSpace : MeasurableSpace (KSimplex Γ k) := ⊤
 
 /-- Every singleton in `KSimplex` is measurable. -/
@@ -119,6 +125,7 @@ instance instMeasurableSingletonClass : MeasurableSingletonClass (KSimplex Γ k)
   ⟨fun _ ↦ trivial⟩
 
 /-- The finite set `S_k` of all `k`-simplices of `Γ` (`main.tex:112`). -/
+@[nolint defsWithUnderscore]
 noncomputable def finset (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) :
     Finset (Finset (Fin n)) := by
   classical
@@ -132,6 +139,7 @@ theorem mem_finset {σ : Finset (Fin n)} :
   simp [KSimplex.finset]
 
 /-- Equivalence between `KSimplex Γ k` and the subtype `↥(KSimplex.finset Γ k)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def equivFinset (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) :
     KSimplex Γ k ≃ {σ : Finset (Fin n) // σ ∈ KSimplex.finset Γ k} where
   toFun σ := ⟨σ.val, mem_finset.mpr ⟨σ.mem_faces, σ.card_eq⟩⟩
@@ -140,6 +148,7 @@ noncomputable def equivFinset (Γ : PreAbstractSimplicialComplex (Fin n)) (k : �
   right_inv _ := rfl
 
 /-- `KSimplex Γ k` is a finite type. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instFintype : Fintype (KSimplex Γ k) :=
   Fintype.ofEquiv _ (equivFinset Γ k).symm
 
@@ -181,12 +190,14 @@ theorem nonempty_iff_finset_nonempty :
 end KSimplex
 
 /-- The finite set `S_k` of `k`-simplices of `Γ` (`main.tex:112`). -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev kSimplices {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) :
     Finset (Finset (Fin n)) :=
   KSimplex.finset Γ k
 
 /-- The up-degree `d_{\mathrm{up}}(\sigma)` of a simplex `σ`: the number of faces of `Γ` of size
 `|σ| + 1` containing `σ` (`main.tex:112`). -/
+@[nolint defsWithUnderscore]
 noncomputable def upDegree {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
     (σ : Finset (Fin n)) : ℕ := by
   classical
@@ -303,6 +314,7 @@ theorem upDegree_add_succ_le {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin
   omega
 
 /-- The maximum up-degree `d_{\mathrm{up}}` over all `k`-simplices of `Γ` (`main.tex:276`). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxUpDegree {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) : ℕ :=
   (kSimplices Γ k).sup (upDegree Γ)
 
@@ -332,6 +344,7 @@ theorem maxUpDegree_add_succ_le {n k : ℕ} (Γ : PreAbstractSimplicialComplex (
 
 /-- A simplicial complex `Γ` has dimension `k` if it contains at least one `k`-simplex and no
 face of cardinality greater than `k + 1` (`main.tex:372`). -/
+@[nolint defsWithUnderscore]
 def HasComplexDim {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) : Prop :=
   (kSimplices Γ k).Nonempty ∧ ∀ σ ∈ Γ, σ.card ≤ k + 1
 
@@ -375,6 +388,7 @@ theorem HasComplexDim.maxUpDegree_eq_zero {n k : ℕ} {Γ : PreAbstractSimplicia
 
 /-- Boundary orientation sign `(-1)^{j+1}` for deleting vertex `v` at `0`-based sorted position `j`
 from simplex `σ` (`main.tex:114`). -/
+@[nolint defsWithUnderscore]
 def faceSign {n : ℕ} (σ : Finset (Fin n)) (v : Fin n) : ℝ :=
   (-1 : ℝ) ^ ((σ.filter (· < v)).card + 1)
 
@@ -400,6 +414,7 @@ theorem abs_faceSign {n : ℕ} (σ : Finset (Fin n)) (v : Fin n) :
 
 /-- The matrix of the `k`-th boundary map `\partial_k : \mathbb{C} S_k \to \mathbb{C} S_{k-1}`
 in the standard basis (`main.tex:112-115`), set to `0` for `k = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundaryMatrix {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) :
     Matrix (KSimplex Γ (k - 1)) (KSimplex Γ k) ℝ :=
   Matrix.of fun ρ σ ↦
@@ -433,6 +448,7 @@ theorem boundaryMatrix_apply {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin
 
 /-- The `(k + 1)`-th boundary matrix typed directly as
 `Matrix (KSimplex Γ k) (KSimplex Γ (k + 1)) ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def boundaryMatrixSucc {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) :
     Matrix (KSimplex Γ k) (KSimplex Γ (k + 1)) ℝ :=
   boundaryMatrix Γ (k + 1)
@@ -459,6 +475,7 @@ theorem boundaryMatrixSucc_apply_eq_zero {n k : ℕ} {Γ : PreAbstractSimplicial
 
 /-- The complex `k`-th boundary linear map `\partial_k : \mathbb{C} S_k \to \mathbb{C} S_{k-1}`
 (`main.tex:112-115`). -/
+@[nolint defsWithUnderscore]
 noncomputable def boundaryMapC {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) :
     (KSimplex Γ k → ℂ) →ₗ[ℂ] (KSimplex Γ (k - 1) → ℂ) :=
   Matrix.toLin' ((boundaryMatrix Γ k).map Complex.ofReal)
@@ -466,8 +483,7 @@ noncomputable def boundaryMapC {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin
 /-- Evaluation of `boundaryMapC Γ k` as matrix-vector multiplication. -/
 theorem boundaryMapC_apply {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
     (x : KSimplex Γ k → ℂ) :
-    boundaryMapC Γ k x = ((boundaryMatrix Γ k).map Complex.ofReal).mulVec x := by
-  rfl
+    boundaryMapC Γ k x = ((boundaryMatrix Γ k).map Complex.ofReal).mulVec x := by rfl
 
 /-- `boundaryMapC Γ k` equals `Matrix.toLin' ((boundaryMatrix Γ k).map Complex.ofReal)`. -/
 theorem boundaryMapC_eq_toLin' {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) :
@@ -484,6 +500,7 @@ theorem boundaryMapC_succ_eq_toLin' {n k : ℕ} (Γ : PreAbstractSimplicialCompl
 /-- The `k`-th combinatorial Laplacian matrix
 `\Delta_k = \partial_k^\top \partial_k + \partial_{k+1} \partial_{k+1}^\top`
 (`main.tex:128-132`). -/
+@[nolint defsWithUnderscore]
 noncomputable def laplacianMatrix {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) :
     Matrix (KSimplex Γ k) (KSimplex Γ k) ℝ :=
   (boundaryMatrix Γ k).transpose * boundaryMatrix Γ k +
@@ -498,6 +515,7 @@ theorem laplacianMatrix_eq {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n
 
 /-- The complex `k`-th combinatorial Laplacian linear operator `\mathcal{L}_k` on
 `\mathbb{C} S_k` (`main.tex:128-132`). -/
+@[nolint defsWithUnderscore]
 noncomputable def combLaplacianC {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) :
     (KSimplex Γ k → ℂ) →ₗ[ℂ] (KSimplex Γ k → ℂ) :=
   Matrix.toLin' ((laplacianMatrix Γ k).map Complex.ofReal)
@@ -505,11 +523,11 @@ noncomputable def combLaplacianC {n : ℕ} (Γ : PreAbstractSimplicialComplex (F
 /-- Evaluation of `combLaplacianC Γ k` as matrix-vector multiplication. -/
 theorem combLaplacianC_apply {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
     (x : KSimplex Γ k → ℂ) :
-    combLaplacianC Γ k x = ((laplacianMatrix Γ k).map Complex.ofReal).mulVec x := by
-  rfl
+    combLaplacianC Γ k x = ((laplacianMatrix Γ k).map Complex.ofReal).mulVec x := by rfl
 
 /-- The `k`-th Betti number
 `\beta_k = \dim_{\mathbb{C}}(\ker \partial_k / \mathrm{Im} \partial_{k+1})` (`main.tex:117-119`). -/
+@[nolint defsWithUnderscore]
 noncomputable def bettiNumber {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) : ℕ :=
   Module.finrank ℂ
     (LinearMap.ker (boundaryMapC Γ k) ⧸
@@ -526,6 +544,7 @@ theorem bettiNumber_eq {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) :
   rfl
 
 /-- The normalized `k`-th Betti number `\beta_k / |S_k|` (`main.tex:120`). -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizedBettiNumber {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
     (k : ℕ) : ℝ :=
   (bettiNumber Γ k : ℝ) / (Fintype.card (KSimplex Γ k) : ℝ)
@@ -533,6 +552,7 @@ noncomputable def normalizedBettiNumber {n : ℕ} (Γ : PreAbstractSimplicialCom
 /-- The `k`-simplex graph `G(S_k)` of `Γ`: two `k`-simplices are adjacent iff they intersect in
 a `(k-1)`-simplex (`|\sigma \cap \tau| = k`) and are not contained in a common `(k+1)`-simplex
 (`\sigma \cup \tau \notin \Gamma`) (`main.tex:224-226`). -/
+@[nolint defsWithUnderscore]
 def simplexGraph {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) :
     SimpleGraph (KSimplex Γ k) where
   Adj σ τ := (σ.val ∩ τ.val).card = k ∧ (σ.val ∪ τ.val) ∉ Γ
@@ -551,6 +571,7 @@ theorem simplexGraph_adj_iff {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin
   Iff.rfl
 
 /-- Degree `\deg(\sigma)` of a `k`-simplex `σ` in the simplex graph `G(S_k)` (`main.tex:227`). -/
+@[nolint defsWithUnderscore]
 noncomputable def simplexDeg {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ)
     (σ : KSimplex Γ k) : ℕ := by
   classical
@@ -571,11 +592,13 @@ theorem simplexDeg_eq_card_filter {n k : ℕ} (Γ : PreAbstractSimplicialComplex
   simp [SimpleGraph.mem_neighborSet]
 
 /-- Minimum degree `\delta(S_k)` of the simplex graph `G(S_k)` (`main.tex:232`). -/
+@[nolint defsWithUnderscore]
 noncomputable def minSimplexDeg {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) : ℕ := by
   classical
   exact (simplexGraph Γ k).minDegree
 
 /-- Maximum degree `\Delta(S_k)` of the simplex graph `G(S_k)` (`main.tex:232`). -/
+@[nolint defsWithUnderscore]
 noncomputable def maxSimplexDeg {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) : ℕ := by
   classical
   exact (simplexGraph Γ k).maxDegree
@@ -620,6 +643,7 @@ theorem upDegree_eq_zero_iff {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n
   simp only [Finset.mem_univ, true_implies, not_and]
 
 /-- The shifted Laplacian matrix `H = I - \frac{1}{n}\Delta_k` (`main.tex:147`). -/
+@[nolint defsWithUnderscore]
 noncomputable def matrixH {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) :
     Matrix (KSimplex Γ k) (KSimplex Γ k) ℝ :=
   1 - ((n : ℝ)⁻¹) • laplacianMatrix Γ k
@@ -637,6 +661,7 @@ theorem matrixH_apply {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
 
 /-- The `\ell_1`-norm `\|H \ket{\sigma}\|_1 = \sum_\tau |H_{\tau\sigma}|` of column `σ` of `H`
 (`main.tex:149`). -/
+@[nolint defsWithUnderscore]
 noncomputable def colOneNormH {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ)
     (σ : KSimplex Γ k) : ℝ :=
   ∑ τ : KSimplex Γ k, |matrixH Γ k τ σ|
@@ -654,6 +679,7 @@ theorem colOneNormH_nonneg {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n
   Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
 
 /-- Sign `(-1)^{s(\sigma, \tau)} \in \{-1, 1\}` of `H_{\tau\sigma}` (`main.tex:151`). -/
+@[nolint defsWithUnderscore]
 noncomputable def entrySign {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ)
     (σ τ : KSimplex Γ k) : ℝ :=
   if matrixH Γ k τ σ < 0 then -1 else 1
@@ -687,6 +713,7 @@ theorem abs_entrySign {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
 /-- Transition matrix `P_{\sigma\tau} = |H_{\tau\sigma}| / \|H\ket{\sigma}\|_1` of the Markov
 chain (`main.tex:161-164`), defaulting to a self-loop `1_{\tau = \sigma}`
 in the degenerate case `\|H\ket{\sigma}\|_1 = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def transitionMatrix {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) :
     Matrix (KSimplex Γ k) (KSimplex Γ k) ℝ :=
   Matrix.of fun σ τ ↦
@@ -753,6 +780,7 @@ theorem colOneNormH_mul_transitionMatrix {n k : ℕ} (Γ : PreAbstractSimplicial
 
 /-- The Markov chain `P` on `KSimplex Γ k` as a `Cslib.Probability.MarkovChain`
 (`main.tex:160-164`). -/
+@[nolint defsWithUnderscore]
 noncomputable def simplexMarkovChain {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k : ℕ) :
     Cslib.Probability.MarkovChain (KSimplex Γ k) where
   step σ := PMF.ofFintype (fun τ ↦ ENNReal.ofReal (transitionMatrix Γ k σ τ)) <| by
@@ -768,6 +796,7 @@ theorem simplexMarkovChain_apply {n k : ℕ} (Γ : PreAbstractSimplicialComplex 
 /-- Path density
 `p(\overline{\sigma}) = \frac{1}{|S_k|} \prod_{i=0}^{\ell-1} P_{\sigma_i \sigma_{i+1}}`
 on length-`\ell` paths of `k`-simplices (`main.tex:155-159`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pathWeight {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k ℓ : ℕ)
     (ω : Fin (ℓ + 1) → KSimplex Γ k) : ℝ :=
   (Fintype.card (KSimplex Γ k) : ℝ)⁻¹ *
@@ -863,6 +892,7 @@ theorem sum_pathWeight {n k ℓ : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n
   exact inv_mul_cancel₀ hpos.ne'
 
 /-- Path probability mass function on `Fin (ℓ + 1) → KSimplex Γ k` (`main.tex:155-159`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pathPMF {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k ℓ : ℕ)
     [Nonempty (KSimplex Γ k)] : PMF (Fin (ℓ + 1) → KSimplex Γ k) :=
   PMF.ofFintype (fun ω ↦ ENNReal.ofReal (pathWeight Γ k ℓ ω)) <| by
@@ -877,6 +907,7 @@ theorem pathPMF_apply {n k ℓ : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)
   simp [pathPMF]
 
 /-- Path probability measure `p` on `Fin (ℓ + 1) → KSimplex Γ k` (`main.tex:155-159`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pathMeasure {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k ℓ : ℕ)
     [Nonempty (KSimplex Γ k)] : Measure (Fin (ℓ + 1) → KSimplex Γ k) :=
   (pathPMF Γ k ℓ).toMeasure
@@ -899,6 +930,7 @@ theorem integral_pathMeasure {n k ℓ : ℕ} (Γ : PreAbstractSimplicialComplex 
 /-- The Monte Carlo path estimator `f_k(\overline{\sigma})` (`main.tex:152-154`):
 `f_k(\overline{\sigma}) =
   \braket{\sigma_\ell | \sigma_0} \prod_{i=0}^{\ell-1} (-1)^{s_i} \|H\ket{\sigma_i}\|_1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pathEstimator {n : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n)) (k ℓ : ℕ)
     (ω : Fin (ℓ + 1) → KSimplex Γ k) : ℝ :=
   (if ω (Fin.last ℓ) = ω 0 then (1 : ℝ) else 0) *

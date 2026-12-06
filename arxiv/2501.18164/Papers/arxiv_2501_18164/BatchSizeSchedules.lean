@@ -33,52 +33,61 @@ with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean ax
 1. **Block-indicator ceiling identity and batch-size schedules**:
    * `div_eq_of_mem_Ico` and `mul_ceil_div_eq_of_mem_Ico`
      ($m \lceil \frac{t}{(m+1)K} \rceil = m$ on $[mK, (m+1)K)$).
-   * `constBS`, `expGrowthBS`, `expGrowthBSNat`, `expGrowthBSCeil` (`\label{eq:exp_g_bs}`), and
-     `polyGrowthBS`, `polyGrowthBSNat`, `polyGrowthBSCeil` (`\label{eq:pol_g_bs}`).
+   * `constBS`, `expGrowthBS`, `expGrowthBSNat`, `expGrowthBSCeil` (eq. (5)), and
+     `polyGrowthBS`, `polyGrowthBSNat`, `polyGrowthBSCeil` (eq. (6)).
 2. **Real-axis properties of `riemannZeta` on $(1, \infty)$**:
    * Series representation `re_riemannZeta_eq_tsum`
      ($\mathrm{Re}\,\zeta(c) = \sum_{m=0}^\infty \frac{1}{(m+1)^c}$ for $c > 1$), lower bound
      `one_le_re_riemannZeta`, positivity `re_riemannZeta_pos`, antitone monotonicity
      `re_riemannZeta_anti`, and asymptotic limit `tendsto_re_riemannZeta_atTop`
-     ($\lim_{c \to \infty} \mathrm{Re}\,\zeta(c) = 1$, Appendix D.3 line 863).
-3. **Reciprocal batch-size sum bounds (`\label{eq:esti_exp_bs}`, `\label{eq:esti_pol_bs}`)**:
+     ($\lim_{c \to \infty} \mathrm{Re}\,\zeta(c) = 1$, Appendix D.3 `main.tex:863`).
+3. **Reciprocal batch-size sum bounds (Appendix D.3, eqs. (9)–(10))**:
    * `sum_range_inv_expGrowthBS_le_finite` and `sum_range_inv_expGrowthBS_le`.
    * `sum_range_inv_polyGrowthBS_le` (for all $a > 0, b_0 > 0, c > 1$) and
      `sum_range_inv_polyGrowthBS_le_natFloor` (for $1 \leq \min(a, b_0), c > 1$).
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.18164».mul_ceil_div_eq_of_mem_Ico`,
-  `Papers.«arxiv-2501.18164».expGrowthBS_eq_zpow_mul_ceil_of_mem_Ico`,
-  `Papers.«arxiv-2501.18164».polyGrowthBS_eq_mul_ceil_rpow_of_mem_Ico`
-* `Papers.«arxiv-2501.18164».constBS`,
-  `Papers.«arxiv-2501.18164».expGrowthBS`,
-  `Papers.«arxiv-2501.18164».expGrowthBSNat`,
-  `Papers.«arxiv-2501.18164».expGrowthBSCeil`,
-  `Papers.«arxiv-2501.18164».polyGrowthBS`,
-  `Papers.«arxiv-2501.18164».polyGrowthBSNat`,
-  `Papers.«arxiv-2501.18164».polyGrowthBSCeil`
-* `Papers.«arxiv-2501.18164».re_riemannZeta_eq_tsum`,
-  `Papers.«arxiv-2501.18164».one_le_re_riemannZeta`,
-  `Papers.«arxiv-2501.18164».re_riemannZeta_pos`,
-  `Papers.«arxiv-2501.18164».re_riemannZeta_anti`,
-  `Papers.«arxiv-2501.18164».tendsto_re_riemannZeta_atTop`
-* `Papers.«arxiv-2501.18164».sum_range_inv_expGrowthBS_le_finite`,
-  `Papers.«arxiv-2501.18164».sum_range_inv_expGrowthBS_le`,
-  `Papers.«arxiv-2501.18164».sum_range_inv_polyGrowthBS_le`,
-  `Papers.«arxiv-2501.18164».sum_range_inv_polyGrowthBS_le_natFloor`
+* `Papers.arxiv_2501_18164.mul_ceil_div_eq_of_mem_Ico`,
+  `Papers.arxiv_2501_18164.expGrowthBS_eq_zpow_mul_ceil_of_mem_Ico`,
+  `Papers.arxiv_2501_18164.polyGrowthBS_eq_mul_ceil_rpow_of_mem_Ico`
+* `Papers.arxiv_2501_18164.constBS`,
+  `Papers.arxiv_2501_18164.expGrowthBS`,
+  `Papers.arxiv_2501_18164.expGrowthBSNat`,
+  `Papers.arxiv_2501_18164.expGrowthBSCeil`,
+  `Papers.arxiv_2501_18164.polyGrowthBS`,
+  `Papers.arxiv_2501_18164.polyGrowthBSNat`,
+  `Papers.arxiv_2501_18164.polyGrowthBSCeil`
+* `Papers.arxiv_2501_18164.re_riemannZeta_eq_tsum`,
+  `Papers.arxiv_2501_18164.one_le_re_riemannZeta`,
+  `Papers.arxiv_2501_18164.re_riemannZeta_pos`,
+  `Papers.arxiv_2501_18164.re_riemannZeta_anti`,
+  `Papers.arxiv_2501_18164.tendsto_re_riemannZeta_atTop`
+* `Papers.arxiv_2501_18164.sum_range_inv_expGrowthBS_le_finite`,
+  `Papers.arxiv_2501_18164.sum_range_inv_expGrowthBS_le`,
+  `Papers.arxiv_2501_18164.sum_range_inv_polyGrowthBS_le`,
+  `Papers.arxiv_2501_18164.sum_range_inv_polyGrowthBS_le_natFloor`
 
 ## Source correspondence
 
-* Section 3.2 (`\label{i_d}`), equations (5)–(6) (`\label{eq:exp_g_bs}`, `\label{eq:pol_g_bs}`):
+* Section 3.2 (`main.tex:199–206`), equations (5)–(6):
   `mul_ceil_div_eq_of_mem_Ico`, `expGrowthBS_eq_zpow_mul_ceil_of_mem_Ico`,
   `polyGrowthBS_eq_mul_ceil_rpow_of_mem_Ico`, `expGrowthBS`, `expGrowthBSNat`, `polyGrowthBS`,
   `polyGrowthBSNat`.
-* Appendix A.1 (`\label{subapdix:SFO}`, lines 440–447) and Appendix D.3 (`\label{prf:i_d}`,
-  equations (9)–(10) `\label{eq:esti_exp_bs}`, `\label{eq:esti_pol_bs}`, and line 863):
+* Appendix A.1 (`main.tex:440–447`) and Appendix D.3 (`main.tex:779`, equations (9)–(10) at
+  `main.tex:785, 848`, and `main.tex:863`):
   `sum_range_inv_expGrowthBS_le_finite`, `sum_range_inv_expGrowthBS_le`,
   `sum_range_inv_polyGrowthBS_le`, `sum_range_inv_polyGrowthBS_le_natFloor`,
   `re_riemannZeta_anti`, `tendsto_re_riemannZeta_atTop`.
+
+## Formalization notes
+
+* In Appendix D.3 (`arXiv:2501.18164v1`, `main.tex:848`), the bound replacing $(\min(a, b_0))^c$
+  by $(\min(a, b_0))^{\lfloor c \rfloor}$ holds when $1 \leq \min(a, b_0)$
+  (`sum_range_inv_polyGrowthBS_le_natFloor`) and fails when $0 < \min(a, b_0) < 1$ and
+  $c \notin \mathbb{Z}$ (disproved in `appendixD3_floor_exponent_counterexample` in
+  `DecayConvergence.lean`), whereas `sum_range_inv_polyGrowthBS_le` holds unconditionally for all
+  $a > 0, b_0 > 0, c > 1$.
 -/
 
 public section

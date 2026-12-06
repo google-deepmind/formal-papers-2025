@@ -12,7 +12,8 @@ module
 -/
 
 public import Mathlib.Analysis.Convex.Function
-public import Papers.arxiv_2507_00301.EnergyConservation
+public import Papers.arxiv_2507_00301.Defs
+import Papers.arxiv_2507_00301.EnergyConservation
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -37,25 +38,25 @@ Frobenius-norm Operator Inference optimization theory, and numerical evaluation 
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.00301».hasDerivAt_hopInfHamiltonian_zero`
-- `Papers.«arxiv-2507.00301».convex_setOf_isSymm`
-- `Papers.«arxiv-2507.00301».convexOn_spLiftOpInfObjective`
-- `Papers.«arxiv-2507.00301».exists_isSymm_minimizer_spLiftOpInf`
-- `Papers.«arxiv-2507.00301».exists_isSymm_minimizer_hopInfQ`
-- `Papers.«arxiv-2507.00301».exists_isSymm_minimizer_hopInfP`
-- `Papers.«arxiv-2507.00301».existsUnique_isSymm_minimizer_spLiftOpInf`
-- `Papers.«arxiv-2507.00301».eq_of_isSymm_minimizer_spLiftOpInf_of_exact`
-- `Papers.«arxiv-2507.00301».frobenius_norm_sq_sub_projectSnapshots`
-- `Papers.«arxiv-2507.00301».relativeStateError_projectSnapshots_le_one`
+- `Papers.arxiv_2507_00301.hasDerivAt_hopInfHamiltonian_zero`
+- `Papers.arxiv_2507_00301.convex_setOf_isSymm`
+- `Papers.arxiv_2507_00301.convexOn_spLiftOpInfObjective`
+- `Papers.arxiv_2507_00301.exists_isSymm_minimizer_spLiftOpInf`
+- `Papers.arxiv_2507_00301.exists_isSymm_minimizer_hopInfQ`
+- `Papers.arxiv_2507_00301.exists_isSymm_minimizer_hopInfP`
+- `Papers.arxiv_2507_00301.existsUnique_isSymm_minimizer_spLiftOpInf`
+- `Papers.arxiv_2507_00301.eq_of_isSymm_minimizer_spLiftOpInf_of_exact`
+- `Papers.arxiv_2507_00301.frobenius_norm_sq_sub_projectSnapshots`
+- `Papers.arxiv_2507_00301.relativeStateError_projectSnapshots_le_one`
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2507.00301v2`):
-  - `sec:splifting_opinf`, Eq. (25) (lines 542–545): constrained symmetric Operator Inference
+  - `sec:splifting_opinf`, Eq. (26) (lines 596–599): constrained symmetric Operator Inference
     minimization for `Dhat`.
-  - `sec:comp`, `eq:lopinf_rom`, Eq. (30) (lines 591–606): Hamiltonian Operator Inference ROM and
-    decoupled symmetric least-squares problems.
-  - `sec:numerical`, `eq:err_state`, `eq:eff`, `eq:err_fom` (lines 661–676): relative state error,
+  - `sec:comp`, `eq:lopinf_rom`, Eq. (30)–(31) (lines 645–659): Hamiltonian Operator Inference ROM
+    and decoupled symmetric least-squares problems.
+  - `sec:numerical`, `eq:err_state`, `eq:eff`, `eq:err_fom` (lines 715–729): relative state error,
     ROM efficacy, and FOM energy error metrics.
 
 -/

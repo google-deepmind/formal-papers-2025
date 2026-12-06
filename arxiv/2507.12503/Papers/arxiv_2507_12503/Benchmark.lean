@@ -19,7 +19,7 @@ public import Papers.arxiv_2507_12503.AnalyticZeta
 /-!
 # Appendix A Digraph Benchmark, Algorithm 1 (`CNBT-SC`), DSBM Parameters, and Non-Vacuity
 
-Concrete formalization of Appendix A (`\label{appendix:notations}`, Figure 1, Table 1),
+Concrete formalization of Appendix A (Figure 1, Table 1),
 Algorithm 1, Section 4.2 DSBM/DCSBM circular orientation and
 expected-degree parameters, and a joint intended-domain non-vacuity theorem verifying Lemma 1,
 Lemma 2, Corollary 1, the Section 3.1 trace identity, Corollary 2, the weighted Ihara zeta Euler
@@ -59,8 +59,7 @@ axioms.
 
 - Keishi Sando and Hideitsu Hino, *Complex non-backtracking matrix for directed graphs*,
   `arXiv:2507.12503v1`, `main.tex`
-  (`\label{algorithm:cnbt_sc}`, Section 4.2,
-  lines 597–673 and 900–1021).
+  (Section 4.1–4.2, Algorithm 1, lines 597–673; and Appendix A, lines 900–1021).
 
 ## Formalization Notes
 

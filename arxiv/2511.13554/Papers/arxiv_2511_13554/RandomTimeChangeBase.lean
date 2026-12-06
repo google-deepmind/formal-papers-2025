@@ -20,7 +20,7 @@ import TauCeti.Probability.Process.StoppingApproximation
 /-!
 # Right-Continuous Generalized Inverse, Bounded Optional Sampling, and Flat-Spot Constancy
 
-Foundation module for Meyer's random time-change theorem (`\label{thm:time_change}`):
+Foundation module for Meyer's random time-change theorem (Theorem 4.1):
 1. `timeChangeTau`: right-continuous generalized inverse `τ(u) = inf {t ≥ 0 : A(t) > u}` in
    `WithTop ℝ≥0`, proved to be a stopping time under right-continuity of `ℱ`, with `A(τ(u)) = u`
    and right-continuity `τ(v) ↓ τ(u)`.
@@ -31,7 +31,7 @@ Foundation module for Meyer's random time-change theorem (`\label{thm:time_chang
 
 ## Source correspondence
 
-* Appendix / Theorem `\label{thm:time_change}`: preliminary generalized-inverse, optional
+* Appendix / Theorem 4.1: preliminary generalized-inverse, optional
   sampling, and filtration-extension infrastructure.
 
 ## Formalization notes
@@ -58,7 +58,8 @@ private lemma coe_untopA_eq {ι : Type*} [Nonempty ι] {x : WithTop ι} (hx : x 
 section TimeChangeTau
 
 /-- Right-continuous generalized inverse `τ(u) = inf {t ≥ 0 : A(t) > u}` in `WithTop ℝ≥0`. -/
-@[expose] def timeChangeTau {Ω : Type*} (A : ℝ → Ω → ℝ) (u : ℝ≥0) (ω : Ω) : WithTop ℝ≥0 :=
+@[expose, nolint defsWithUnderscore]
+def timeChangeTau {Ω : Type*} (A : ℝ → Ω → ℝ) (u : ℝ≥0) (ω : Ω) : WithTop ℝ≥0 :=
   ⨅ (t : ℝ≥0) (_ : (u : ℝ) < A (t : ℝ) ω), (t : WithTop ℝ≥0)
 
 theorem timeChangeTau_def {Ω : Type*} (A : ℝ → Ω → ℝ) (u : ℝ≥0) (ω : Ω) :
@@ -86,7 +87,8 @@ theorem timeChangeTau_eq_top_iff {Ω : Type*} (A : ℝ → Ω → ℝ) (u : ℝ�
   exact ⟨fun h t ↦ h t (WithTop.coe_lt_top t), fun h t _ ↦ h t⟩
 
 /-- Restriction of an `ℝ`-indexed filtration `ℱ` to nonnegative times `ℝ≥0`. -/
-@[expose] def restrictNN {Ω : Type*} {m : MeasurableSpace Ω} (ℱ : Filtration ℝ m) :
+@[expose, nolint defsWithUnderscore]
+def restrictNN {Ω : Type*} {m : MeasurableSpace Ω} (ℱ : Filtration ℝ m) :
     Filtration ℝ≥0 m where
   seq t := ℱ (t : ℝ)
   mono' _ _ hst := ℱ.mono hst

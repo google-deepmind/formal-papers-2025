@@ -81,6 +81,7 @@ open scoped ENNReal MatrixOrder NNReal RealInnerProductSpace Topology
 /-! ### 1. Squared 2-Wasserstein divergence and mean-field Gaussian formula -/
 
 /-- Squared quadratic Wasserstein divergence `W₂(μ, ν)²` on a pseudo-extended-metric space. -/
+@[nolint defsWithUnderscore]
 def w2SqDiv {X : Type*} [MeasurableSpace X] [PseudoEMetricSpace X] (μ ν : Measure X) : ℝ≥0∞ :=
   TauCeti.wassersteinEDist 2 μ ν ^ (2 : ℝ)
 
@@ -637,6 +638,7 @@ theorem isDBarycenter_w2BaryGaussian_prob_iff {κ : Type*} [Fintype κ] {w : κ 
 /-! ### 3. Personalization bijection, constant-speed geodesic, and deterministic limit -/
 
 /-- Closed-form Wasserstein-2 personalized posterior interpolating global and local posteriors. -/
+@[nolint defsWithUnderscore]
 def w2PersonalizeGaussian (lam : ℝ) (μ_g μ_k : EuclideanSpace ℝ ι) (σ_g σ_k : ι → ℝ) :
     Measure (EuclideanSpace ℝ ι) :=
   w2BaryGaussian ![globalWeight lam, localWeight lam] ![μ_g, μ_k] ![σ_g, σ_k]

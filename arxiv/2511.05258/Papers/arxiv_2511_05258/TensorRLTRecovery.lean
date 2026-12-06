@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liding Xu, Ye-Chao Liu, Sebastian Pokutta,
-   "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258 (v1),
+   "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258,
    https://arxiv.org/abs/2511.05258v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2511_05258.TensorRLT
 /-!
 # Tensor RLT Steps 2–4 and Worked 4-Term Example
 
-Continuation of Section 4.1.4 (`\label{sec.rel4}`, `L1161–1186`) of *Convex semidefinite tensor
+Continuation of Section 4.1.4 (`L1161–1186`) of *Convex semidefinite tensor
 optimization and quantum entanglement* (`arXiv:2511.05258v2`) under standard Lean axioms:
 - **Steps 2–4 of Tensor RLT (`L1161–1170`)**: `FactorAtom.expand`, `expandFactorAtoms`,
   `evalExpandedRLT`, `evalLinearizedRLT`, `evalFactorAtoms_eq_evalExpandedRLT`,
@@ -1255,5 +1255,10 @@ theorem rltExample_nonvacuity :
     rltExample_valid_equality ![2, 2, 2] threeQubitMixed hsat⟩
 
 end RLTExample
+
+attribute [nolint defsWithUnderscore]
+  FactorAtom.expand expandFactorAtoms expandTermIdxEquiv evalExpandedRLT baseTraceSet
+  baseTransposeSet baseUntracedEquiv evalLinearizedRLT rltExampleOutEquiv rltExDrop2Equiv
+  rltExTwoEquiv rltExampleTerm1 rltExampleTerm2 rltExampleTerm3 rltExampleTerm4
 
 end Papers.arxiv_2511_05258

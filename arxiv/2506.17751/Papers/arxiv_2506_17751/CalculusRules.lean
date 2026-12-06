@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dmytro Seliutin, "On differentiation with
-   respect to filters", arXiv:2506.17751, https://arxiv.org/abs/2506.17751. Original paper
+   respect to filters", arXiv:2506.17751v1, https://arxiv.org/abs/2506.17751. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,9 +18,9 @@ import Mathlib.Tactic.Ring
 # Filter Differentiation: Calculus Rules (Linearity, Product, and Quotient)
 
 Formalizes Section 4 of Dmytro Seliutin, *"On differentiation with respect to filters"*
-(`arXiv:2506.17751`): linearity and homogeneity of the filter derivative, the Leibniz product rule
-under `FilterContinuousAt`, its asymmetry remark (only one factor needs `F`-continuity), and the
-quotient rule under `FilterContinuousAt g x₀ F` and `g x₀ ≠ 0` (together with the corrected
+(`arXiv:2506.17751v1`): linearity and homogeneity of the filter derivative, the Leibniz product
+rule under `FilterContinuousAt`, its asymmetry remark (only one factor needs `F`-continuity), and
+the quotient rule under `FilterContinuousAt g x₀ F` and `g x₀ ≠ 0` (together with the corrected
 numerator `f'(x₀) g(x₀) - g'(x₀) f(x₀)`).
 
 ## Main declarations
@@ -51,7 +51,7 @@ numerator `f'(x₀) g(x₀) - g'(x₀) f(x₀)`).
   * Section 4, Theorem 4.3 (quotient rule): `HasFilterDerivAt.div`, `filterDeriv_div`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 

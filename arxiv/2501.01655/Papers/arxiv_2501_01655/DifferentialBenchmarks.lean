@@ -17,18 +17,18 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Discrete Differential Operator Benchmarks and Concrete LSE Test Problems
 
 This module formalizes the discrete differential operator benchmark matrices $D_1$ and $D_2$ and
-concrete synthetic test-problem instantiations from Section 5 (`\label{sec5}`, `\label{tab1}`,
+concrete synthetic test-problem instantiations from Section 5 (Table 5.1,
 lines 856–876, 890–891) of Haibo Li, *"Krylov iterative methods for linear least squares problems
 with linear equality constraints"* (`arXiv:2501.01655v1`), under standard Lean axioms:
 
 1. **First-order discrete differential operator matrix $D_1$
-   (`Papers.«arxiv-2501.01655».firstOrderDiffMatrix`)**: bidiagonal matrix
+   (`Papers.arxiv_2501_01655.firstOrderDiffMatrix`)**: bidiagonal matrix
    $D_1 \in \mathbb{R}^{n \times (n + 1)}$ with entries $1$ on $(i, i)$ and $-1$ on $(i, i + 1)$,
    coordinate forward-difference action $(D_1 x)_i = x_i - x_{i + 1}$, one-dimensional all-ones
    kernel $\ker(D_1) = \mathbb{R} \cdot \mathbf{1}$, full row rank $\mathrm{rank}(D_1) = n$, and
    surjectivity onto $\mathbb{R}^n$.
 2. **Second-order discrete differential operator matrix $D_2$
-   (`Papers.«arxiv-2501.01655».secondOrderDiffMatrix`)**: tridiagonal matrix
+   (`Papers.arxiv_2501_01655.secondOrderDiffMatrix`)**: tridiagonal matrix
    $D_2 \in \mathbb{R}^{n \times (n + 2)}$ with stencil $(-1, 2, -1)$ on columns
    $(i, i + 1, i + 2)$, exact factorization $D_2 = -D_1^{(n)} D_1^{(n + 1)}$, two-dimensional
    affine-linear kernel $\{j \mapsto \alpha + \beta j\}$, membership of the uniform-grid ramp
@@ -42,55 +42,55 @@ with linear equality constraints"* (`arXiv:2501.01655v1`), under standard Lean a
 
 ## Main declarations
 
-- `Papers.«arxiv-2501.01655».firstOrderDiffMatrix`,
-  `Papers.«arxiv-2501.01655».mulVec_firstOrderDiffMatrix_apply`,
-  `Papers.«arxiv-2501.01655».toEuclideanLin_firstOrderDiffMatrix_apply`,
-  `Papers.«arxiv-2501.01655».mulVec_firstOrderDiffMatrix_ones`,
-  `Papers.«arxiv-2501.01655».toEuclideanLin_firstOrderDiffMatrix_ones`,
-  `Papers.«arxiv-2501.01655».ker_toEuclideanLin_firstOrderDiffMatrix`,
-  `Papers.«arxiv-2501.01655».rank_firstOrderDiffMatrix`,
-  `Papers.«arxiv-2501.01655».range_toEuclideanLin_firstOrderDiffMatrix`.
-- `Papers.«arxiv-2501.01655».secondOrderDiffMatrix`,
-  `Papers.«arxiv-2501.01655».mulVec_secondOrderDiffMatrix_apply`,
-  `Papers.«arxiv-2501.01655».toEuclideanLin_secondOrderDiffMatrix_apply`,
-  `Papers.«arxiv-2501.01655».secondOrderDiffMatrix_eq_neg_mul_firstOrderDiffMatrix`,
-  `Papers.«arxiv-2501.01655».mem_ker_toEuclideanLin_secondOrderDiffMatrix_iff`,
-  `Papers.«arxiv-2501.01655».ker_toEuclideanLin_secondOrderDiffMatrix`,
-  `Papers.«arxiv-2501.01655».uniformGrid_mem_ker_secondOrderDiffMatrix`,
-  `Papers.«arxiv-2501.01655».rank_secondOrderDiffMatrix`,
-  `Papers.«arxiv-2501.01655».range_toEuclideanLin_secondOrderDiffMatrix`.
-- `Papers.«arxiv-2501.01655».exists_firstOrderDiffMatrix_two_testProblem`,
-  `Papers.«arxiv-2501.01655».exists_firstOrderDiffMatrix_two_rect_testProblem`.
+- `Papers.arxiv_2501_01655.firstOrderDiffMatrix`,
+  `Papers.arxiv_2501_01655.mulVec_firstOrderDiffMatrix_apply`,
+  `Papers.arxiv_2501_01655.toEuclideanLin_firstOrderDiffMatrix_apply`,
+  `Papers.arxiv_2501_01655.mulVec_firstOrderDiffMatrix_ones`,
+  `Papers.arxiv_2501_01655.toEuclideanLin_firstOrderDiffMatrix_ones`,
+  `Papers.arxiv_2501_01655.ker_toEuclideanLin_firstOrderDiffMatrix`,
+  `Papers.arxiv_2501_01655.rank_firstOrderDiffMatrix`,
+  `Papers.arxiv_2501_01655.range_toEuclideanLin_firstOrderDiffMatrix`.
+- `Papers.arxiv_2501_01655.secondOrderDiffMatrix`,
+  `Papers.arxiv_2501_01655.mulVec_secondOrderDiffMatrix_apply`,
+  `Papers.arxiv_2501_01655.toEuclideanLin_secondOrderDiffMatrix_apply`,
+  `Papers.arxiv_2501_01655.secondOrderDiffMatrix_eq_neg_mul_firstOrderDiffMatrix`,
+  `Papers.arxiv_2501_01655.mem_ker_toEuclideanLin_secondOrderDiffMatrix_iff`,
+  `Papers.arxiv_2501_01655.ker_toEuclideanLin_secondOrderDiffMatrix`,
+  `Papers.arxiv_2501_01655.uniformGrid_mem_ker_secondOrderDiffMatrix`,
+  `Papers.arxiv_2501_01655.rank_secondOrderDiffMatrix`,
+  `Papers.arxiv_2501_01655.range_toEuclideanLin_secondOrderDiffMatrix`.
+- `Papers.arxiv_2501_01655.exists_firstOrderDiffMatrix_two_testProblem`,
+  `Papers.arxiv_2501_01655.exists_firstOrderDiffMatrix_two_rect_testProblem`.
 
 ## Source correspondence
 
 - `manuscript.tex` (`arXiv:2501.01655v1`), Section 5
-  (`\label{sec5}`, `\label{tab1}`, lines 856–876, 890–891):
+  (Table 5.1, lines 856–876, 890–891):
   - First-order discrete differential operator $D_1$ and Example 1 setup (lines 856–866, 890):
-    `Papers.«arxiv-2501.01655».firstOrderDiffMatrix`,
-    `Papers.«arxiv-2501.01655».firstOrderDiffMatrix_def`,
-    `Papers.«arxiv-2501.01655».firstOrderDiffMatrix_apply`,
-    `Papers.«arxiv-2501.01655».mulVec_firstOrderDiffMatrix_apply`,
-    `Papers.«arxiv-2501.01655».toEuclideanLin_firstOrderDiffMatrix_apply`,
-    `Papers.«arxiv-2501.01655».mulVec_firstOrderDiffMatrix_ones`,
-    `Papers.«arxiv-2501.01655».toEuclideanLin_firstOrderDiffMatrix_ones`,
-    `Papers.«arxiv-2501.01655».ker_toEuclideanLin_firstOrderDiffMatrix`,
-    `Papers.«arxiv-2501.01655».rank_firstOrderDiffMatrix`,
-    `Papers.«arxiv-2501.01655».range_toEuclideanLin_firstOrderDiffMatrix`,
-    `Papers.«arxiv-2501.01655».exists_firstOrderDiffMatrix_two_testProblem`,
-    `Papers.«arxiv-2501.01655».exists_firstOrderDiffMatrix_two_rect_testProblem`.
+    `Papers.arxiv_2501_01655.firstOrderDiffMatrix`,
+    `Papers.arxiv_2501_01655.firstOrderDiffMatrix_def`,
+    `Papers.arxiv_2501_01655.firstOrderDiffMatrix_apply`,
+    `Papers.arxiv_2501_01655.mulVec_firstOrderDiffMatrix_apply`,
+    `Papers.arxiv_2501_01655.toEuclideanLin_firstOrderDiffMatrix_apply`,
+    `Papers.arxiv_2501_01655.mulVec_firstOrderDiffMatrix_ones`,
+    `Papers.arxiv_2501_01655.toEuclideanLin_firstOrderDiffMatrix_ones`,
+    `Papers.arxiv_2501_01655.ker_toEuclideanLin_firstOrderDiffMatrix`,
+    `Papers.arxiv_2501_01655.rank_firstOrderDiffMatrix`,
+    `Papers.arxiv_2501_01655.range_toEuclideanLin_firstOrderDiffMatrix`,
+    `Papers.arxiv_2501_01655.exists_firstOrderDiffMatrix_two_testProblem`,
+    `Papers.arxiv_2501_01655.exists_firstOrderDiffMatrix_two_rect_testProblem`.
   - Second-order discrete differential operator $D_2$ and Example 2 uniform-grid ramp
-    (lines 867–876, 891): `Papers.«arxiv-2501.01655».secondOrderDiffMatrix`,
-    `Papers.«arxiv-2501.01655».secondOrderDiffMatrix_def`,
-    `Papers.«arxiv-2501.01655».secondOrderDiffMatrix_apply`,
-    `Papers.«arxiv-2501.01655».mulVec_secondOrderDiffMatrix_apply`,
-    `Papers.«arxiv-2501.01655».toEuclideanLin_secondOrderDiffMatrix_apply`,
-    `Papers.«arxiv-2501.01655».secondOrderDiffMatrix_eq_neg_mul_firstOrderDiffMatrix`,
-    `Papers.«arxiv-2501.01655».mem_ker_toEuclideanLin_secondOrderDiffMatrix_iff`,
-    `Papers.«arxiv-2501.01655».ker_toEuclideanLin_secondOrderDiffMatrix`,
-    `Papers.«arxiv-2501.01655».uniformGrid_mem_ker_secondOrderDiffMatrix`,
-    `Papers.«arxiv-2501.01655».rank_secondOrderDiffMatrix`,
-    `Papers.«arxiv-2501.01655».range_toEuclideanLin_secondOrderDiffMatrix`.
+    (lines 867–876, 891): `Papers.arxiv_2501_01655.secondOrderDiffMatrix`,
+    `Papers.arxiv_2501_01655.secondOrderDiffMatrix_def`,
+    `Papers.arxiv_2501_01655.secondOrderDiffMatrix_apply`,
+    `Papers.arxiv_2501_01655.mulVec_secondOrderDiffMatrix_apply`,
+    `Papers.arxiv_2501_01655.toEuclideanLin_secondOrderDiffMatrix_apply`,
+    `Papers.arxiv_2501_01655.secondOrderDiffMatrix_eq_neg_mul_firstOrderDiffMatrix`,
+    `Papers.arxiv_2501_01655.mem_ker_toEuclideanLin_secondOrderDiffMatrix_iff`,
+    `Papers.arxiv_2501_01655.ker_toEuclideanLin_secondOrderDiffMatrix`,
+    `Papers.arxiv_2501_01655.uniformGrid_mem_ker_secondOrderDiffMatrix`,
+    `Papers.arxiv_2501_01655.rank_secondOrderDiffMatrix`,
+    `Papers.arxiv_2501_01655.range_toEuclideanLin_secondOrderDiffMatrix`.
 -/
 
 public section

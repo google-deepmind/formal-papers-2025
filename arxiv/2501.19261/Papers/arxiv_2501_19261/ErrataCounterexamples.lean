@@ -39,7 +39,7 @@ with all standing paper hypotheses intact:
    `erratum_goldenStateProduct_eq13_eq14_zero` prove failure of the strict Rényi-2 inequality
    for $n \in \{0, 1, 2, 3, 4\}$ and failure of the linear stabilizer entropy bound for
    $n \in \{1, 2, 3, 4\}$ (with equality $0 = 0$ at $n = 0$).
-3. **Section 4, Eq. (31) (`\label{mlambda_asymptotic}`, line 544)**: `printedApprox31` and
+3. **Section 4, Eq. (31) (line 544)**: `printedApprox31` and
    `erratum_approx31_discrepancy` show the missing $+\frac{864}{2^{5m}} \sum_i \lambda_i^4$ term
    yields an $O(2^{-5m})$ discrepancy beating $C / d^3$ for arbitrarily large $C$.
 4. **Section 4, Eq. (32) (line 551)**: `printedApprox32` and `erratum_approx32_discrepancy` show
@@ -48,11 +48,11 @@ with all standing paper hypotheses intact:
 5. **Section 4.1, Eq. (36) (line 640)**: `erratum_bhatiaDavis_eq36_discrepancy` witnesses on
    $1 + 1$ qubits that $\bar{M}^2 - \bar{M} < 0 \le \mathrm{Var}$, refuting
    $\mathrm{Var} \le \bar{M}^2 - \bar{M}$.
-6. **Section 5, Eqs. (40) & (42) (`\label{eq:PE2_marginal}`, lines 688 & 699)**: `printedPE2`,
+6. **Section 5, Eqs. (40) & (42) (lines 688 & 699)**: `printedPE2`,
    `printedPE2_eq_marginalELinPDFTwo_at_two_four`, and `erratum_printedPE2_discrepancy_at_eight`
    show agreement at $d_B \in \{2, 4\}$ and exact $1/4$ integral defect at $d_B = 8$ for both unit
    normalization and Eq. (42) Haar-mean recovery.
-7. **Section 6, Eq. (47) (`\label{eq:M_e_f}`, line 737)**: `erratum_antiFlatness_eq47_discrepancy`
+7. **Section 6, Eq. (47) (line 737)**: `erratum_antiFlatness_eq47_discrepancy`
    witnesses $\mu \neq 1$ and failure of the Eq. (47) identity with omitted $\mu$ at
    $n_A = n_B = 2$.
 8. **Section 6, Eq. (48) (line 744)**: `erratum_schmidtDelta_asymptotic_discrepancy` proves
@@ -75,12 +75,12 @@ with all standing paper hypotheses intact:
 
 - `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`):
   - Section 3, Eqs. (13)–(14) (lines 339–344).
-  - Section 4, Eqs. (31)–(32) (`\label{mlambda_asymptotic}`, lines 544 & 551).
+  - Section 4, Eqs. (31)–(32) (lines 544 & 551).
   - Section 4.1, Eq. (36) (line 640).
-  - Section 5, Eqs. (40) & (42) (`\label{eq:PE2_marginal}`, lines 688 & 699).
-  - Section 6, Eqs. (47)–(48) (`\label{eq:M_e_f}`, lines 737 & 744).
+  - Section 5, Eqs. (40) & (42) (lines 688 & 699).
+  - Section 6, Eqs. (47)–(48) (lines 737 & 744).
   - Appendix D (lines 1432 & 1620), Appendix E (line 1754), Appendix F (line 1771),
-    Appendix H Table 4 (`\label{melperm}`, lines 1839, 1848) and lines 1871, 1879.
+    Appendix H Table 4 (lines 1839, 1848) and lines 1871, 1879.
 -/
 
 public section
@@ -93,7 +93,8 @@ namespace Papers.arxiv_2501_19261
 /-! ### Part 1: Printed Source Expressions for Verified Discrepancies -/
 
 /-- The equal-dimension asymptotic approximation printed in Section 4, Eq. (31)
-(`\label{mlambda_asymptotic}`, line 544), omitting $+\frac{864}{x^5} \sum_i \lambda_i^4$. -/
+(line 544), omitting $+\frac{864}{x^5} \sum_i \lambda_i^4$. -/
+@[nolint defsWithUnderscore]
 noncomputable def printedApprox31 (x e s3 s4 : ℝ) : ℝ :=
   1 - (12 * e ^ 2 - 24 * e + 16) / x ^ 2 - 48 * (e - 1) / x ^ 3 -
     36 * (3 * e ^ 2 - 6 * e + 4) / (x ^ 2) ^ 2 - 864 * (e - 1) / x ^ 5 -
@@ -118,6 +119,7 @@ lemma printedApprox31_apply (x e s3 s4 : ℝ) :
 
 /-- The asymmetric-dimension asymptotic expansion printed in Section 4, Eq. (32) (line 551),
 with $d = d_A d_B$. -/
+@[nolint defsWithUnderscore]
 noncomputable def printedApprox32 (dA dB e s3 s4 : ℝ) : ℝ :=
   1 - (12 * e ^ 2 - 24 * e + 16) / (dA * dB) - 24 * (e - 1) / (dA * dB * dA) -
     12 * (3 * e ^ 2 - 6 * e + 4) / (dA * dB * dA ^ 2) -
@@ -141,7 +143,8 @@ lemma printedApprox32_apply (dA dB e s3 s4 : ℝ) :
   rfl
 
 /-- The marginal entanglement density formula printed in Section 5, Eq. (40)
-(`\label{eq:PE2_marginal}`, line 688), with prefactor $d_B^2$ in place of $2^{d_B}$. -/
+(line 688), with prefactor $d_B^2$ in place of $2^{d_B}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def printedPE2 (dB e : ℝ) : ℝ :=
   dB ^ 2 * e ^ (dB - 2) * Real.sqrt (1 - 2 * e) * Real.Gamma (dB + 1 / 2) /
     (Real.sqrt Real.pi * Real.Gamma (dB - 1))
@@ -163,6 +166,7 @@ lemma printedPE2_apply (dB e : ℝ) :
 
 /-- The centered Gaussian PDF formula printed in Appendix F (line 1771) for $\sigma_n = 1/n$,
 with denominator $\sqrt{2 \pi \sigma_n}$ in place of $\sqrt{2 \pi}\,\sigma_n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def printedGaussianF (n x : ℝ) : ℝ :=
   Real.exp (-x ^ 2 / (2 * (1 / n) ^ 2)) / Real.sqrt (2 * Real.pi * (1 / n))
 
@@ -276,7 +280,7 @@ private lemma linearEntanglementEntropy_basisWeight {nA nB : ℕ}
   rw [linearEntanglementEntropy_schmidtRefState ι (basisWeight_nonneg nA),
     sum_basisWeight_pow nA 2 (by omega), sub_self]
 
-/-- Disproof of the Section 4, Eq. (31) (`\label{mlambda_asymptotic}`, line 544) remainder claim:
+/-- Disproof of the Section 4, Eq. (31) (line 544) remainder claim:
 for every constant $C \in \mathbb{R}$, there exist $m \ge 2$ ($d = 2^{2m}$) and a valid Schmidt
 spectrum whose true deviation from `printedApprox31` strictly exceeds $C / d^3$. -/
 theorem erratum_approx31_discrepancy :
@@ -454,7 +458,7 @@ theorem printedPE2_eq_marginalELinPDFTwo_at_two_four :
   rw [h2, h4]
   exact ⟨rfl, rfl⟩
 
-/-- Disproof of Section 5, Eq. (40) (`\label{eq:PE2_marginal}`, line 688) and Eq. (42) (line 699)
+/-- Disproof of Section 5, Eq. (40) (line 688) and Eq. (42) (line 699)
 at $d_B = 8$ ($3$ qubits on subsystem $B$): `printedPE2 8` integrates to $1/4 \neq 1$ and the
 Eq. (42) integral evaluates to $(1 - 4 / (2 \cdot 8 + 3)) / 4 \neq 1 - 4 / (2 \cdot 8 + 3)$. -/
 theorem erratum_printedPE2_discrepancy_at_eight :
@@ -496,7 +500,7 @@ theorem erratum_printedPE2_discrepancy_at_eight :
 
 /-! ### Part 7: Section 6, Eqs. (47)–(48) Anti-Flatness and $\delta$-Order Discrepancies -/
 
-/-- Disproof of the second equality in Section 6, Eq. (47) (`\label{eq:M_e_f}`, line 737), which
+/-- Disproof of the second equality in Section 6, Eq. (47) (line 737), which
 drops the coefficient $\mu$: at $n_A = n_B = 2$ ($d_A = d_B = 4$) and on a separable pure state,
 $\mu = 192 / 49 \neq 1$ and $\bar{M} \neq \delta \mathcal{F}_A + G(e) + \sum_i \lambda_i^4$. -/
 theorem erratum_antiFlatness_eq47_discrepancy :
@@ -685,7 +689,7 @@ theorem erratum_printedGaussianF_discrepancy_at_two :
 
 /-! ### Part 10: Appendix H Table 4 & Line 1871 / 1879 Discrepancies -/
 
-/-- Explicit counterexamples for Appendix H Table 4 (`\label{melperm}`, lines 1839 & 1848):
+/-- Explicit counterexamples for Appendix H Table 4 (lines 1839 & 1848):
 row `(34)` evaluates to $1 \neq 0$ on $|0001\rangle\langle 0010|$, and row `(1243)` evaluates to
 $\mathrm{Tr}(T_{(1243)} Q) = 2 \neq 1$ at $n = 1$ ($d = 2$). -/
 theorem erratum_appH_table4_discrepancy :

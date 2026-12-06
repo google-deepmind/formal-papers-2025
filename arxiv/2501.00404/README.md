@@ -8,7 +8,7 @@ Formalization notes for Coralia Cartis, Raphael Hauser, Yang Liu, Karl Welzel, a
 
 ### 1. Sign in the Interpolation Constraint for $f(\mathbf{x}_k + \mathbf{s}_k) < t_k(\mathbf{s}_k)$
 
-- **Compiled location**: `ARp.tex`, Section 3.1 (line 511, the $f(\mathbf{x}_k + \mathbf{s}_k) < t_k(\mathbf{s}_k)$ polynomial constraint).
+- **Compiled location**: `ARp.tex`, Section 3.1 (line 511, Eq. (17), the $f(\mathbf{x}_k + \mathbf{s}_k) < t_k(\mathbf{s}_k)$ polynomial constraint).
 - **Printed statement**: In the extremely successful regime $f(\mathbf{x}_k + \mathbf{s}_k) < t_k(\mathbf{s}_k)$, the polynomial reformulation of the decrease condition
   $$m_{\rightarrow,\sigma}(\alpha) - t_{\rightarrow}(\alpha) \le \beta\bigl(m_k(\mathbf{s}_k) - t_k(\mathbf{s}_k)\bigr)$$
   is printed as
@@ -18,7 +18,7 @@ Formalization notes for Coralia Cartis, Raphael Hauser, Yang Liu, Karl Welzel, a
   Because $t'_{\rightarrow}(\alpha) \le 0$ on the feasible set (line 502) and $m_k(\mathbf{s}_k) - t_k(\mathbf{s}_k) = \frac{\sigma_k}{p+1}\|\mathbf{s}_k\|^{p+1} > 0$ whenever $\sigma_k > 0$ and $\mathbf{s}_k \neq \mathbf{0}$, the printed plus-sign inequality is automatically satisfied for every feasible $\alpha > 0$ and imposes no upper bound on $\sigma$.
 - **Lean witness & repair** ([`InterpolationUpdate.lean`](Papers/arxiv_2501_00404/InterpolationUpdate.lean)):
   - `interp_fltt_printed_sign_trivial` and `interp_fltt_sign_discrepancy_example` prove that the printed inequality holds vacuously on all feasible $\alpha$ even when the true constraint fails (for example, $t_{\rightarrow}(\alpha) = -\alpha$, $p = 2$, $\Delta = m_k(\mathbf{s}_k) - t_k(\mathbf{s}_k) = 1$, $\beta = 1/100$, $\alpha = 1$).
-  - `interp_successful_fltt_constraint_iff` and `interpUpdateStep` formalize the derived minus-sign inequality.
+  - `interp_successful_fltt_constraint_iff`, `interpSuccFeasible`, `interpUpdateStep`, and `interpPlusStep` formalize the derived minus-sign inequality.
 
 ### 2. Boundary Case $\sigma = 0$ with Singular Positive Semidefinite Hessian in Theorem 4.6
 
@@ -70,14 +70,13 @@ Formalization notes for Coralia Cartis, Raphael Hauser, Yang Liu, Karl Welzel, a
 
 | File | Summary of Formalized Contents | Source Correspondence |
 |:--- |:--- |:--- |
-| [`Papers/arxiv-2501.00404.lean`](Papers/arxiv_2501_00404/) | Root export module for `Papers.arxiv_2501_00404` | — |
 | [`Models.lean`](Papers/arxiv_2501_00404/Models.lean) | $p$-th order Taylor model, $(p+1)$-st order regularized model, exact gradients, termination criteria (`TC.a`, `TC.r`, `TC.g`), Taylor $\sigma_0$ Lipschitz bound, overestimate/decrease remarks, and Example 4.1 | `ARp.tex` (Section 1 Taylor/regularized models, `TC.a`/`TC.r`, Section 2 $\sigma_0$ bound, Example 4.1, Remarks); `appendix.tex` (`TC.g`) |
-| [`InterpolationUpdate.lean`](Papers/arxiv_2501_00404/InterpolationUpdate.lean) | Ray Taylor and degree-$(p+1)$ interpolating polynomials, $(\alpha, \sigma)$ optimization equivalence, derivative monotonicity, relaxed directional pre-rejection, and Simple, Interp, Interp$^+$, and BGMS update steps | `ARp.tex` (Simple, Interpolation, and Pre-rejection procedures; ray Taylor model; BGMS update) |
+| [`InterpolationUpdate.lean`](Papers/arxiv_2501_00404/InterpolationUpdate.lean) | Ray Taylor and degree-$(p+1)$ interpolating polynomials, $(\alpha, \sigma)$ optimization equivalence, derivative monotonicity, relaxed directional pre-rejection, and Simple, Interp, Interp$^+$, and BGMS update steps | `ARp.tex` (Simple, Interpolation, and Pre-rejection procedures; Remark 4.11 `Interp^+`; ray Taylor model; BGMS update) |
 | [`PersistentMinimizers.lean`](Papers/arxiv_2501_00404/PersistentMinimizers.lean) | Regularized minimizers, Zorn maximal minimizer curves, persistent/transient classification, and local characterization of persistent curves (Theorem 4.5) | `ARp.tex` (Defs. 4.2–4.4, Theorem 4.5); `appendix.tex` (Appendix B.1) |
 | [`CubicSubproblem.lean`](Papers/arxiv_2501_00404/CubicSubproblem.lean) | Exact spectral characterization of cubic-regularized quadratic global minimizers and secular curve Moore–Penrose pseudoinverse limit (CGT Theorems 8.2.8 & 8.2.3) | `appendix.tex` (Appendix B.2) |
 | [`PersistentMinimizersAR2.lean`](Papers/arxiv_2501_00404/PersistentMinimizersAR2.lean) | AR1 unique globally persistent curve, AR2 descent property, and AR2 global minimizer persistence for $\sigma > 0$ and $\sigma = 0$ (Theorem 4.6 + singular counterexample) | `ARp.tex` (Theorem 4.6, AR1/AR2 persistence); `appendix.tex` (Appendix B.2) |
 | [`OneDimPersistent.lean`](Papers/arxiv_2501_00404/OneDimPersistent.lean) | Univariate second-order critical polynomial, first/second-order optimality conditions, and interval characterization of persistent minimizers for $t'(0) < 0$ (Theorem 4.7) | `ARp.tex` (Theorem 4.7) |
-| [`OneDimExamples.lean`](Papers/arxiv_2501_00404/OneDimExamples.lean) | Bounded $0$-persistent criterion (Corollary 4.8), reflection reduction for $t'(0) > 0$, and explicit fourth-degree polynomial discontinuity witness | `ARp.tex` (Corollary 4.8, Remarks, Figure 4); `appendix.tex` (Appendix B.3) |
+| [`OneDimExamples.lean`](Papers/arxiv_2501_00404/OneDimExamples.lean) | Bounded $0$-persistent criterion (Corollary 4.8), reflection reduction for $t'(0) > 0$, and explicit fourth-degree polynomial discontinuity witness | `ARp.tex` (Corollary 4.8, Remarks, Figures 6–7); `appendix.tex` (Appendix B.3) |
 | [`TestFunctions.lean`](Papers/arxiv_2501_00404/TestFunctions.lean) | Regularized third-order polynomial, multidimensional Rosenbrock, logistic nonlinear least-squares, and 1D $C^3$ Hermite step building blocks | `appendix.tex` (Appendices A.1–A.4) |
 | [`SlalomHairpin.lean`](Papers/arxiv_2501_00404/SlalomHairpin.lean) | Two-dimensional piecewise $C^3$ hairpin turn and periodic slalom test functions, plus the $y = 0$ branch-shift discrepancy witness | `ARp.tex` (Example 1.1); `appendix.tex` (Appendix A.4, hairpin and slalom functions) |
 

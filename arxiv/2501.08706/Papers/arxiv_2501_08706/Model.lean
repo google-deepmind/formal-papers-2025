@@ -65,7 +65,7 @@ Bayón--Fortuny Ayuso--García-Nieto--Grau--Ruiz, *"Optimal Control of Counter-T
   0.01`, `\theta = 0.1`) all equalities fail (`calibration_ratio_discrepancy_baseCase`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -107,7 +107,7 @@ namespace CounterTerrorParams
 
 /-- Standing mathematical admissibility conditions on `CounterTerrorParams` from Section 2 and
 Section 3.2: `τ, ρ ≥ 0`, `0 ≤ α ≤ 1`, `θ ≤ 1`, and strictly positive `k, μ, β, γ, c, r`. -/
-def Admissible (p : CounterTerrorParams) : Prop :=
+@[expose] def Admissible (p : CounterTerrorParams) : Prop :=
   0 ≤ p.τ ∧ 0 ≤ p.ρ ∧ 0 < p.k ∧ 0 ≤ p.α ∧ p.α ≤ 1 ∧ 0 < p.μ ∧ 0 < p.β ∧ p.θ ≤ 1 ∧
     0 < p.γ ∧ 0 < p.c ∧ 0 < p.r
 
@@ -124,7 +124,7 @@ lemma admissible_iff (p : CounterTerrorParams) :
 
 /-- Strict standing conditions from Sections 2 and 5.1, adding `0 < ρ`, `α < 1`, `0 ≤ θ`, and
 `β < γ` (fire more powerful than water at unit stock). -/
-def StrictAdmissible (p : CounterTerrorParams) : Prop :=
+@[expose] def StrictAdmissible (p : CounterTerrorParams) : Prop :=
   p.Admissible ∧ 0 < p.ρ ∧ p.α < 1 ∧ 0 ≤ p.θ ∧ p.β < p.γ
 
 lemma strictAdmissible_def (p : CounterTerrorParams) :
@@ -143,7 +143,7 @@ lemma StrictAdmissible.admissible {p : CounterTerrorParams} (hp : p.StrictAdmiss
 end CounterTerrorParams
 
 /-- Base-case parameter tuple from Table 1 (Section 5.1). -/
-noncomputable def baseCase : CounterTerrorParams where
+@[expose] noncomputable def baseCase : CounterTerrorParams where
   τ := 1 / 100000
   ρ := 1
   k := 1 / 20
@@ -165,7 +165,7 @@ theorem baseCase_strictAdmissible : baseCase.StrictAdmissible := by
 
 /-- Parametric family from Section 5.4 Table 2, varying fire efficiency `γ` and water efficiency
 `β` while fixing all remaining parameters to `baseCase`. -/
-noncomputable def table2Params (γ β : ℝ) : CounterTerrorParams :=
+@[expose] noncomputable def table2Params (γ β : ℝ) : CounterTerrorParams :=
   { baseCase with γ := γ, β := β }
 
 lemma table2Params_def (γ β : ℝ) :
@@ -191,7 +191,7 @@ theorem table2Params_strictAdmissible {γ β : ℝ} (hβ : 0 < β) (hβγ : β <
 /-! ### Controls, inflows, outflows, dynamics, costs, and Hamiltonians -/
 
 /-- Admissible control constraint set `controlSet = [0, ∞) × [0, ∞)` for `(u, v)`. -/
-def controlSet : Set (ℝ × ℝ) := Ici (0 : ℝ) ×ˢ Ici (0 : ℝ)
+@[expose] def controlSet : Set (ℝ × ℝ) := Ici (0 : ℝ) ×ˢ Ici (0 : ℝ)
 
 lemma controlSet_def : controlSet = Ici (0 : ℝ) ×ˢ Ici (0 : ℝ) :=
   rfl
@@ -209,7 +209,7 @@ lemma isClosed_controlSet : IsClosed controlSet :=
   isClosed_Ici.prod isClosed_Ici
 
 /-- State- and fire-dependent recruitment inflow `I(v, x) = (1 + ρ v) k x^α`. -/
-noncomputable def inflow (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
+@[expose] noncomputable def inflow (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
   (1 + p.ρ * v) * p.k * x ^ p.α
 
 lemma inflow_def (p : CounterTerrorParams) :
@@ -222,7 +222,7 @@ lemma inflow_apply (p : CounterTerrorParams) (v x : ℝ) :
   rfl
 
 /-- Natural non-control outflow `O₁(x) = μ x`. -/
-def naturalOutflow (p : CounterTerrorParams) (x : ℝ) : ℝ :=
+@[expose] def naturalOutflow (p : CounterTerrorParams) (x : ℝ) : ℝ :=
   p.μ * x
 
 lemma naturalOutflow_def (p : CounterTerrorParams) :
@@ -235,7 +235,7 @@ lemma naturalOutflow_apply (p : CounterTerrorParams) (x : ℝ) :
   rfl
 
 /-- Water-tactics outflow `O₂(u, x) = β ln(1 + u) x^θ`. -/
-noncomputable def waterOutflow (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
+@[expose] noncomputable def waterOutflow (p : CounterTerrorParams) (u x : ℝ) : ℝ :=
   p.β * Real.log (1 + u) * x ^ p.θ
 
 lemma waterOutflow_def (p : CounterTerrorParams) :
@@ -248,7 +248,7 @@ lemma waterOutflow_apply (p : CounterTerrorParams) (u x : ℝ) :
   rfl
 
 /-- Fire-tactics outflow `O₃(v, x) = γ ln(1 + v) x`. -/
-noncomputable def fireOutflow (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
+@[expose] noncomputable def fireOutflow (p : CounterTerrorParams) (v x : ℝ) : ℝ :=
   p.γ * Real.log (1 + v) * x
 
 lemma fireOutflow_def (p : CounterTerrorParams) :
@@ -262,7 +262,7 @@ lemma fireOutflow_apply (p : CounterTerrorParams) (v x : ℝ) :
 
 /-- Right-hand side of the terrorist stock ODE:
 `flow p x u v = τ + (1 + ρ v) k x^α - μ x - β ln(1 + u) x^θ - γ ln(1 + v) x`. -/
-noncomputable def flow (p : CounterTerrorParams) (x u v : ℝ) : ℝ :=
+@[expose] noncomputable def flow (p : CounterTerrorParams) (x u v : ℝ) : ℝ :=
   p.τ + inflow p v x - naturalOutflow p x - waterOutflow p u x - fireOutflow p v x
 
 lemma flow_def (p : CounterTerrorParams) :
@@ -280,11 +280,11 @@ lemma flow_apply (p : CounterTerrorParams) (x u v : ℝ) :
 /-- At `v = 0`, `flow p x u 0` reduces cleanly to the one-control (water-only) dynamics. -/
 lemma flow_zero_right (p : CounterTerrorParams) (x u : ℝ) :
     flow p x u 0 = p.τ + p.k * x ^ p.α - p.μ * x - p.β * Real.log (1 + u) * x ^ p.θ := by
-  simp [flow]
+  simp only [flow_apply p, mul_zero, add_zero, one_mul, Real.log_one, zero_mul, sub_zero]
 
 /-- Time-autonomous vector-control dynamics adapter `ℝ → ℝ → (ℝ × ℝ) → ℝ` matching
 `Dynamics.IsPiecewiseAdmissibleProcess`. -/
-noncomputable def vecFlow (p : CounterTerrorParams) (_ : ℝ) (x : ℝ) (uv : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def vecFlow (p : CounterTerrorParams) (_ : ℝ) (x : ℝ) (uv : ℝ × ℝ) : ℝ :=
   flow p x uv.1 uv.2
 
 lemma vecFlow_def (p : CounterTerrorParams) :
@@ -297,7 +297,7 @@ lemma vecFlow_apply (p : CounterTerrorParams) (t x : ℝ) (uv : ℝ × ℝ) :
   rfl
 
 /-- Current-value linear running cost `c x + u² + v²` (Section 2, Eq. `(OCP)`). -/
-def linearCurrentCost (p : CounterTerrorParams) (x u v : ℝ) : ℝ :=
+@[expose] def linearCurrentCost (p : CounterTerrorParams) (x u v : ℝ) : ℝ :=
   p.c * x + u ^ 2 + v ^ 2
 
 lemma linearCurrentCost_def (p : CounterTerrorParams) :
@@ -310,7 +310,7 @@ lemma linearCurrentCost_apply (p : CounterTerrorParams) (x u v : ℝ) :
   rfl
 
 /-- Discounted linear running cost `(c x + u² + v²) e^{-rt}` for `vecFlow p`. -/
-noncomputable def linearCost (p : CounterTerrorParams) (t x : ℝ) (uv : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def linearCost (p : CounterTerrorParams) (t x : ℝ) (uv : ℝ × ℝ) : ℝ :=
   linearCurrentCost p x uv.1 uv.2 * Real.exp (-p.r * t)
 
 lemma linearCost_def (p : CounterTerrorParams) :
@@ -324,7 +324,7 @@ lemma linearCost_apply (p : CounterTerrorParams) (t x : ℝ) (uv : ℝ × ℝ) :
 
 /-- Pontryagin control Hamiltonian for the linear-cost problem:
 `linearHamiltonian p t x u v λ = (c x + u² + v²) e^{-rt} + λ * flow p x u v`. -/
-noncomputable def linearHamiltonian (p : CounterTerrorParams) (t x u v lam : ℝ) : ℝ :=
+@[expose] noncomputable def linearHamiltonian (p : CounterTerrorParams) (t x u v lam : ℝ) : ℝ :=
   linearCost p t x (u, v) + lam * flow p x u v
 
 lemma linearHamiltonian_def (p : CounterTerrorParams) :
@@ -345,7 +345,7 @@ lemma pontryaginHamiltonian_linearCost_eq (p : CounterTerrorParams) (t x lam : �
     linearCost_apply]
 
 /-- Current-value strictly convex (quadratic) running cost `c x² + u² + v²` (Section 6.2). -/
-def quadCurrentCost (p : CounterTerrorParams) (x u v : ℝ) : ℝ :=
+@[expose] def quadCurrentCost (p : CounterTerrorParams) (x u v : ℝ) : ℝ :=
   p.c * x ^ 2 + u ^ 2 + v ^ 2
 
 lemma quadCurrentCost_def (p : CounterTerrorParams) :
@@ -358,7 +358,7 @@ lemma quadCurrentCost_apply (p : CounterTerrorParams) (x u v : ℝ) :
   rfl
 
 /-- Discounted quadratic running cost `(c x² + u² + v²) e^{-rt}` (Section 6.2). -/
-noncomputable def quadCost (p : CounterTerrorParams) (t x : ℝ) (uv : ℝ × ℝ) : ℝ :=
+@[expose] noncomputable def quadCost (p : CounterTerrorParams) (t x : ℝ) (uv : ℝ × ℝ) : ℝ :=
   quadCurrentCost p x uv.1 uv.2 * Real.exp (-p.r * t)
 
 lemma quadCost_def (p : CounterTerrorParams) :
@@ -371,7 +371,7 @@ lemma quadCost_apply (p : CounterTerrorParams) (t x : ℝ) (uv : ℝ × ℝ) :
   rfl
 
 /-- Pontryagin control Hamiltonian for the Section 6.2 quadratic-cost problem. -/
-noncomputable def quadHamiltonian (p : CounterTerrorParams) (t x u v lam : ℝ) : ℝ :=
+@[expose] noncomputable def quadHamiltonian (p : CounterTerrorParams) (t x u v lam : ℝ) : ℝ :=
   quadCost p t x (u, v) + lam * flow p x u v
 
 lemma quadHamiltonian_def (p : CounterTerrorParams) :
@@ -394,7 +394,7 @@ lemma pontryaginHamiltonian_quadCost_eq (p : CounterTerrorParams) (t x lam : ℝ
 /-! ### Exact partial derivatives of the dynamics, costs, and Hamiltonians -/
 
 /-- Closed-form partial derivative `∂f/∂x` of `flow p x u v` for `x > 0`. -/
-noncomputable def flowDerivX (p : CounterTerrorParams) (x u v : ℝ) : ℝ :=
+@[expose] noncomputable def flowDerivX (p : CounterTerrorParams) (x u v : ℝ) : ℝ :=
   (1 + p.ρ * v) * p.k * p.α * x ^ (p.α - 1) - p.μ -
     p.β * Real.log (1 + u) * p.θ * x ^ (p.θ - 1) - p.γ * Real.log (1 + v)
 
@@ -412,7 +412,7 @@ lemma flowDerivX_apply (p : CounterTerrorParams) (x u v : ℝ) :
   rfl
 
 /-- Closed-form second state partial derivative `∂²f/∂x²` of `flow p x u v` for `x > 0`. -/
-noncomputable def flowDerivXX (p : CounterTerrorParams) (x u v : ℝ) : ℝ :=
+@[expose] noncomputable def flowDerivXX (p : CounterTerrorParams) (x u v : ℝ) : ℝ :=
   (1 + p.ρ * v) * p.k * p.α * (p.α - 1) * x ^ (p.α - 2) -
     p.β * Real.log (1 + u) * p.θ * (p.θ - 1) * x ^ (p.θ - 2)
 
@@ -662,7 +662,7 @@ theorem tendsto_quadCost_integral_of_bdd (p : CounterTerrorParams) (hr : 0 < p.r
 /-- Exact closed-form solution of the uncontrolled Bernoulli dynamics `ẋ = k x^α - μ x`
 with initial value `x₀ > 0` (`0 ≤ α < 1`, `μ > 0`):
 `x(t) = (k/μ + (x₀^(1 - α) - k/μ) e^{-μ(1 - α)t})^(1 / (1 - α))`. -/
-noncomputable def uncontrolledSol (p : CounterTerrorParams) (x₀ t : ℝ) : ℝ :=
+@[expose] noncomputable def uncontrolledSol (p : CounterTerrorParams) (x₀ t : ℝ) : ℝ :=
   (p.k / p.μ + (x₀ ^ (1 - p.α) - p.k / p.μ) * Real.exp (-p.μ * (1 - p.α) * t)) ^
     (1 / (1 - p.α))
 
@@ -831,5 +831,14 @@ theorem calibration_ratio_discrepancy_baseCase :
     rw [heq]
     simpa only [Real.rpow_one] using hlt10
   exact ⟨hratio, h10_ne1, hne_1sub, by linarith⟩
+
+attribute [nolint defsWithUnderscore]
+  CounterTerrorParams.τ CounterTerrorParams.ρ CounterTerrorParams.k CounterTerrorParams.α
+  CounterTerrorParams.μ CounterTerrorParams.β CounterTerrorParams.θ CounterTerrorParams.γ
+  CounterTerrorParams.c CounterTerrorParams.r CounterTerrorParams.Admissible
+  CounterTerrorParams.StrictAdmissible baseCase instInhabitedCounterTerrorParams table2Params
+  controlSet inflow naturalOutflow waterOutflow fireOutflow flow vecFlow linearCurrentCost
+  linearCost linearHamiltonian quadCurrentCost quadCost quadHamiltonian flowDerivX flowDerivXX
+  uncontrolledSol
 
 end Papers.arxiv_2501_08706

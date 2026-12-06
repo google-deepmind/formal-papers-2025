@@ -64,7 +64,7 @@ planar antenna arrays under standard Lean axioms.
   `5, 2, 8, 6, 4, 3, 9, 1, 7` and within each component (Fig. 7).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_04710
 
@@ -99,6 +99,7 @@ abbrev comp9 : Fin 9 := 8
 
 /-- Bijection between the nine array components `Fin 9` and their `(col, row)` positions in the
 $3 \times 3$ template grid `Fin 3 × Fin 3`. -/
+@[expose]
 def templateGridEquiv : Fin 9 ≃ Fin 3 × Fin 3 where
   toFun c := (⟨c.val / 3, by omega⟩, ⟨c.val % 3, by omega⟩)
   invFun p := ⟨3 * p.1.val + p.2.val, by omega⟩
@@ -155,6 +156,7 @@ theorem templateGridEquiv_comp9 : templateGridEquiv comp9 = (2, 2) := rfl
 
 /-- Permutation `Fin 9 ≃ Fin 9` encoding the array component indexing sequence
 `[5, 2, 8, 6, 4, 3, 9, 1, 7]` in 0-based indices `![4, 1, 7, 5, 3, 2, 8, 0, 6]`. -/
+@[expose]
 def componentOrder : Fin 9 ≃ Fin 9 where
   toFun := ![4, 1, 7, 5, 3, 2, 8, 0, 6]
   invFun := ![7, 1, 5, 4, 0, 3, 8, 2, 6]
@@ -235,6 +237,7 @@ theorem componentOrder_symm_comp7 : componentOrder.symm comp7 = 8 := rfl
 
 /-- Total number of parts $P_N = N_x N_y + 2 N_x + 2 N_y + 4$ in an $N_x \times N_y$
 nine-component array. -/
+@[expose]
 def totalParts (Nx Ny : ℕ) : ℕ :=
   Nx * Ny + 2 * Nx + 2 * Ny + 4
 
@@ -270,6 +273,7 @@ private lemma elem_index_lt_mul {Nx Ny : ℕ} (r : Fin Ny) (c : Fin Nx) :
 
 /-- Explicit bijection between `ArrayPartBlock Nx Ny` and linear part indices
 `Fin (totalParts Nx Ny)`. -/
+@[expose]
 def partIndexEquiv (Nx Ny : ℕ) : ArrayPartBlock Nx Ny ≃ Fin (totalParts Nx Ny) where
   toFun
     | .elem r c => ⟨r.val * Nx + c.val, by
@@ -459,6 +463,7 @@ theorem partIndexEquiv_bottomRight {Nx Ny : ℕ} :
 /-! ### Grid Coordinates, Component Assignment, and Row/Column/Component Matrix -/
 
 /-- Column coordinate in `Fin (Nx + 2)` of a structured array part. -/
+@[expose]
 def partCol {Nx Ny : ℕ} : ArrayPartBlock Nx Ny → Fin (Nx + 2)
   | .elem _ c => ⟨c.val + 1, by omega⟩
   | .left _ => 0
@@ -471,6 +476,7 @@ def partCol {Nx Ny : ℕ} : ArrayPartBlock Nx Ny → Fin (Nx + 2)
   | .bottomRight => ⟨Nx + 1, by omega⟩
 
 /-- Row coordinate in `Fin (Ny + 2)` of a structured array part. -/
+@[expose]
 def partRow {Nx Ny : ℕ} : ArrayPartBlock Nx Ny → Fin (Ny + 2)
   | .elem r _ => ⟨r.val + 1, by omega⟩
   | .left r => ⟨r.val + 1, by omega⟩
@@ -483,6 +489,7 @@ def partRow {Nx Ny : ℕ} : ArrayPartBlock Nx Ny → Fin (Ny + 2)
   | .bottomRight => 0
 
 /-- Array component index in `Fin 9` of a structured array part. -/
+@[expose]
 def partComp {Nx Ny : ℕ} : ArrayPartBlock Nx Ny → Fin 9
   | .elem _ _ => comp5
   | .left _ => comp2
@@ -660,6 +667,7 @@ theorem partComp_def {Nx Ny : ℕ} :
 
 /-- Bijection between `ArrayPartBlock Nx Ny` and `(col, row)` coordinates in
 `Fin (Nx + 2) × Fin (Ny + 2)`. -/
+@[expose]
 def partGridEquiv (Nx Ny : ℕ) : ArrayPartBlock Nx Ny ≃ Fin (Nx + 2) × Fin (Ny + 2) where
   toFun p := (partCol p, partRow p)
   invFun rc :=
@@ -706,6 +714,7 @@ theorem partComp_templateGrid {Nx Ny : ℕ} (p : ArrayPartBlock Nx Ny) :
 /-- The $3 \times P_N$ integer matrix $M$ storing 1-based row, column, and component indices for
 each part `j : Fin (totalParts Nx Ny)`: row `0` holds $\mathrm{row}_j$, row `1` holds
 $\mathrm{col}_j$, and row `2` holds $\mathrm{comp}_j$. -/
+@[expose]
 def rowColCompMatrix (Nx Ny : ℕ) : Matrix (Fin 3) (Fin (totalParts Nx Ny)) ℤ :=
   Matrix.of fun i j =>
     let p := (partIndexEquiv Nx Ny).symm j
@@ -894,6 +903,7 @@ theorem partIndexEquiv_lt_iff {Nx Ny : ℕ} (p q : ArrayPartBlock Nx Ny) :
 
 /-- Three-dimensional spatial offset vector `((partCol p : ℝ) * dx, (partRow p : ℝ) * dy, 0)`
 of a structured array part. -/
+@[expose]
 noncomputable def partOffset (dx dy : ℝ) {Nx Ny : ℕ} (p : ArrayPartBlock Nx Ny) :
     EuclideanSpace ℝ (Fin 3) :=
   !₂[((partCol p : ℕ) : ℝ) * dx, ((partRow p : ℕ) : ℝ) * dy, 0]
@@ -919,6 +929,7 @@ theorem partOffset_two (dx dy : ℝ) {Nx Ny : ℕ} (p : ArrayPartBlock Nx Ny) :
 
 /-- The $3 \times P_N$ real spatial offset matrix $R_{\mathrm{offset}}$ whose `j`-th column is
 `partOffset dx dy ((partIndexEquiv Nx Ny).symm j)`. -/
+@[expose]
 noncomputable def offsetMatrix (dx dy : ℝ) (Nx Ny : ℕ) :
     Matrix (Fin 3) (Fin (totalParts Nx Ny)) ℝ :=
   Matrix.of fun i j => partOffset dx dy ((partIndexEquiv Nx Ny).symm j) i
@@ -1019,6 +1030,7 @@ end SharedSide
 
 /-- The $9 \times 6$ Boolean activity table of $\mathcal{T}^{\mathrm{Shared}}$, recording which
 boundary/corner shared-triangle subsets are present on each of the nine array components. -/
+@[expose]
 def sharedSideActive : Fin 9 → SharedSide → Bool :=
   ![ ![false, true, true, false, false, false],
      ![false, true, true, true, true, false],
@@ -1063,13 +1075,11 @@ theorem sharedSideActive_bottom_iff (c : Fin 9) :
     sharedSideActive c SharedSide.bottom = true ↔ (templateGridEquiv c).2.val ≠ 0 := by
   fin_cases c <;> decide
 
-@[simp]
 theorem sharedSideActive_southCorner_iff (c : Fin 9) :
     sharedSideActive c SharedSide.southCorner = true ↔
       (templateGridEquiv c).1.val ≠ 2 ∧ (templateGridEquiv c).2.val ≠ 0 := by
   fin_cases c <;> decide
 
-@[simp]
 theorem sharedSideActive_northCorner_iff (c : Fin 9) :
     sharedSideActive c SharedSide.northCorner = true ↔
       (templateGridEquiv c).1.val ≠ 0 ∧ (templateGridEquiv c).2.val ≠ 2 := by
@@ -1094,12 +1104,12 @@ theorem partComp_sharedSideActive_bottom {Nx Ny : ℕ} (p : ArrayPartBlock Nx Ny
 theorem partComp_sharedSideActive_southCorner {Nx Ny : ℕ} (p : ArrayPartBlock Nx Ny) :
     sharedSideActive (partComp p) SharedSide.southCorner = true ↔
       (partCol p).val ≠ Nx + 1 ∧ (partRow p).val ≠ 0 := by
-  cases p <;> simp <;> omega
+  cases p <;> simp [sharedSideActive_southCorner_iff] <;> omega
 
 theorem partComp_sharedSideActive_northCorner {Nx Ny : ℕ} (p : ArrayPartBlock Nx Ny) :
     sharedSideActive (partComp p) SharedSide.northCorner = true ↔
       (partCol p).val ≠ 0 ∧ (partRow p).val ≠ Ny + 1 := by
-  cases p <;> simp <;> omega
+  cases p <;> simp [sharedSideActive_northCorner_iff] <;> omega
 
 /-- The three relative grid adjacency scenarios between two parts `p` and `q` that can share
 triangles: horizontal (`(Δcol, Δrow) = (1, 0)`), vertical (`(0, -1)`), and north-west diagonal
@@ -1113,6 +1123,7 @@ inductive AdjacentScenario : Type
 namespace AdjacentScenario
 
 /-- Integer `(Δcol, Δrow)` displacement from part `p` to part `q` for each scenario. -/
+@[expose]
 def gridOffset : AdjacentScenario → ℤ × ℤ
   | .horizontal => (1, 0)
   | .vertical => (0, -1)
@@ -1127,6 +1138,7 @@ theorem gridOffset_def :
 
 /-- Pair `(sideP, sideQ)` of shared-triangle side selectors in $\mathcal{T}^{\mathrm{Shared}}$
 for parts `p` and `q` in each scenario. -/
+@[expose]
 def sharedSides : AdjacentScenario → SharedSide × SharedSide
   | .horizontal => (SharedSide.right, SharedSide.left)
   | .vertical => (SharedSide.bottom, SharedSide.top)
@@ -1140,6 +1152,7 @@ theorem sharedSides_def :
   rfl
 
 /-- Predicate asserting that parts `p` and `q` realize adjacency scenario `s`. -/
+@[expose]
 def Matches {Nx Ny : ℕ} (s : AdjacentScenario) (p q : ArrayPartBlock Nx Ny) : Prop :=
   ((partCol q : ℕ) : ℤ) - ((partCol p : ℕ) : ℤ) = s.gridOffset.1 ∧
     ((partRow q : ℕ) : ℤ) - ((partRow p : ℕ) : ℤ) = s.gridOffset.2
@@ -1150,21 +1163,18 @@ theorem matches_def {Nx Ny : ℕ} (s : AdjacentScenario) (p q : ArrayPartBlock N
         ((partRow q : ℕ) : ℤ) - ((partRow p : ℕ) : ℤ) = s.gridOffset.2 :=
   Iff.rfl
 
-@[simp]
 theorem matches_horizontal_iff {Nx Ny : ℕ} (p q : ArrayPartBlock Nx Ny) :
     AdjacentScenario.horizontal.Matches p q ↔
       ((partCol q : ℕ) : ℤ) = ((partCol p : ℕ) : ℤ) + 1 ∧ partRow q = partRow p := by
   simp only [Matches, gridOffset, Fin.ext_iff]
   omega
 
-@[simp]
 theorem matches_vertical_iff {Nx Ny : ℕ} (p q : ArrayPartBlock Nx Ny) :
     AdjacentScenario.vertical.Matches p q ↔
       partCol q = partCol p ∧ ((partRow q : ℕ) : ℤ) + 1 = ((partRow p : ℕ) : ℤ) := by
   simp only [Matches, gridOffset, Fin.ext_iff]
   omega
 
-@[simp]
 theorem matches_nwDiagonal_iff {Nx Ny : ℕ} (p q : ArrayPartBlock Nx Ny) :
     AdjacentScenario.nwDiagonal.Matches p q ↔
       ((partCol q : ℕ) : ℤ) = ((partCol p : ℕ) : ℤ) + 1 ∧
@@ -1282,6 +1292,7 @@ theorem periodicBorder_match_vertical (dx dy : ℝ) {Nx Ny : ℕ}
 /-! ### Benchmark Verification on a $4 \times 6$ Array -/
 
 /-- One-based part index in `{1, ..., P_N}` of a structured array part. -/
+@[expose]
 def partIndex1 {Nx Ny : ℕ} (p : ArrayPartBlock Nx Ny) : ℕ :=
   (partIndexEquiv Nx Ny p).val + 1
 

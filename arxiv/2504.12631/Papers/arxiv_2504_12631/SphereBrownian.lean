@@ -38,8 +38,8 @@ convergence instantiation under standard Lean axioms.
   observable `f(x) = (1/2) x_{n+1}^2`.
 * `isFilteredIndepPreBrownian_multiWienerCoord`, `greatCircleDiff`, `greatCirclePath`,
   `isManifoldSDESolution_greatCircle`, `greatCircle_ito_formula`,
-  `greatCircle_strongOrder_expEMPath_le`: curved-sphere (`S^{n+1}`) non-vacuity witness on
-  canonical Wiener space.
+  `greatCircle_strongOrder_expEMPath_le`, `greatCircle_strongOrder_expEMPathAlg1_le`:
+  curved-sphere (`S^{n+1}`) non-vacuity witness on canonical Wiener space.
 
 ## Source correspondence
 
@@ -765,6 +765,26 @@ theorem greatCircle_strongOrder_expEMPath_le (n : ℕ) {T : ℝ≥0} {M : ℕ} (
       Real.sqrt (expEMConvConst (n + 1) 1 1 2 2 1 1 1 T ε) *
         (gridStep T M : ℝ) ^ ((1 - ε) / 2) := by
   refine strongOrder_expEMPath_sub_sol_le_of_one (contDiff_sphereConstraint (n + 1))
+    (hasGradLowerBound_sphereConstraint (n + 1)) (hasHigherDerivBounds_sphereConstraint (n + 1))
+    (isTangentCoeff_greatCircle n) (fun _ _ j ↦ (differentiable_greatCircleDiff n j) _)
+    (hasCoeffLipschitz_greatCircle n) (hasCoeffBound_greatCircle n)
+    (isFilteredIndepPreBrownian_multiWienerCoord (Fin 1))
+    (fun j ↦ .of_forall (continuous_multiWienerCoord j)) hT hε hM
+    (isManifoldSDESolution_greatCircle n)
+    fun _ ↦ by rw [mem_zeroLocus_sphereConstraint_iff]; simp [EuclideanSpace.single]
+
+/-- Joint-hypothesis curved-sphere witness for **Theorem 2** (`thm:cov-rate`) using Algorithm 1's
+literal right-endpoint interpolation `expEMPathAlg1`. -/
+theorem greatCircle_strongOrder_expEMPathAlg1_le (n : ℕ) {T : ℝ≥0} {M : ℕ} (hT : 0 < T)
+    {ε : ℝ} (hε : 0 < ε) (hM : 0 < M) :
+    (∫ ω₀, (sSup ((fun t : ℝ≥0 ↦
+      ‖expEMPathAlg1 (sphereConstraint (n + 1)) (sphereDrift (n + 1)) (greatCircleDiff n)
+          (multiWienerCoord (κ := Fin 1)) T M (fun _ ↦ EuclideanSpace.single 0 1) t ω₀ -
+        greatCirclePath n t ω₀‖) '' Set.Icc 0 T)) ^ 2 ∂(multiWienerMeasure (Fin 1))) ^
+      (1 / 2 : ℝ) ≤
+      Real.sqrt (expEMAlg1ConvConst (n + 1) 1 1 2 2 1 1 1 T ε) *
+        (gridStep T M : ℝ) ^ ((1 - ε) / 2) := by
+  refine strongOrder_expEMPathAlg1_sub_sol_le_of_one (contDiff_sphereConstraint (n + 1))
     (hasGradLowerBound_sphereConstraint (n + 1)) (hasHigherDerivBounds_sphereConstraint (n + 1))
     (isTangentCoeff_greatCircle n) (fun _ _ j ↦ (differentiable_greatCircleDiff n j) _)
     (hasCoeffLipschitz_greatCircle n) (hasCoeffBound_greatCircle n)

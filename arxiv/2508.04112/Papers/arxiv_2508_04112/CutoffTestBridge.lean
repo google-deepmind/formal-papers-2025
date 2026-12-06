@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,12 +27,12 @@ import TauCeti.Analysis.Sobolev.WeakDeriv.Classical
 # Cutoff Approximation Bridges, Hybrid Relative Energy, and Scalar Flux Bounds
 
 Bridges `PeriodicSpacetimeCutoff` with `RelativeEnergySmoothTest` and `RelativeEnergyMaster` for
-Giesselmann and Ranocha (`arXiv:2508.04112`), providing `scalarEntropyFlux`, `burgersFlux`,
+Giesselmann and Ranocha (`arXiv:2508.04112v2`), providing `scalarEntropyFlux`, `burgersFlux`,
 weak-derivative test-field bridges, componentwise-hybrid Dafermos relative-energy Grönwall bounds,
 and time-cutoff periodic spatial integration by parts and scalar flux Taylor estimates.
-Source: `\label{Sec:mst}`, `\label{thm:convergence_mixed}`, `\label{rem:convergence_mixed}`,
-`\label{sec:spatial}`, `\label{thm:convergence_kawahara}`,
-`\label{thm:convergence_kuramoto_sivashinsky}`.
+Source: Section 2, Theorem 2.1, Remark 2.2,
+Section 3, Theorem 3.3,
+Theorem 3.7.
 -/
 
 public section

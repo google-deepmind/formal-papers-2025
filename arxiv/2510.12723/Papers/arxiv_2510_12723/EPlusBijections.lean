@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2510_12723.EPlusRecursions
 # Direct Bijective Proofs for `E`- and `H`-Expansions of `E^+` (`ssec:U-E`, `ssec:U-H`)
 
 Formalizes Sections 4.3 and 4.4 (`psymTM_draft7.tex`, lines 967–1042) of `arXiv:2510.12723v1`
-inside `namespace Papers.«arxiv-2510.12723»` under standard Lean axioms:
+inside `namespace Papers.arxiv_2510_12723` under standard Lean axioms:
 
 - Section 4.3 (`ssec:U-E`): `typeEPSBTInv` ($\sigma^{E^+}_E$), `typeEPSBTInvFixedEquiv` to `SBT d`,
   and `EPlusGen_eq_sum_typeE_EGen_involution`.
@@ -408,23 +408,23 @@ private def typeE_movePair {d : ℕ} (s : TypeEPSBTState d) (hfix : strictStackO
     (hV : ∀ hne : s.2.2.toWBT.bars ≠ [], B < s.2.2.toWBT.bars.head hne) : TypeEPSBTState d :=
   have h2B : 2 * B.lenNat ≤ d - 2 * s.1.1 := wbt_len_twice_le_of_count (fixedWbt s.2.1 hfix) hB
   let k' : {k : ℕ // 2 * k ≤ d} := ⟨s.1.1 + B.lenNat, by have := s.1.2; omega⟩
-  have hnd : (wbt_insert B s.2.2.toWBT).bars.Nodup := by
+  have hnd : (wbtInsert B s.2.2.toWBT).bars.Nodup := by
     by_cases hne : s.2.2.toWBT.bars = []
     · rw [wbt_insert_bars, hne, insertSortedWeak_nil]; exact List.nodup_singleton B
     · exact wbt_insert_head_lt_nodup s.2.2.toWBT hne ((WBT.isStrict_iff_nodup _).mp s.2.2.strict)
         (hV hne)
   ⟨k', ((strictStackOrSlashFixedEquiv (d - 2 * k'.1)).symm
-    ((wbt_erase_pair B (fixedWbt s.2.1 hfix) hB).cast (by dsimp [k']; omega))).1,
-    ⟨wbt_insert B s.2.2.toWBT, (WBT.isStrict_iff_nodup _).mpr hnd⟩⟩
+    ((wbtErasePair B (fixedWbt s.2.1 hfix) hB).cast (by dsimp [k']; omega))).1,
+    ⟨wbtInsert B s.2.2.toWBT, (WBT.isStrict_iff_nodup _).mpr hnd⟩⟩
 private def typeE_moveHead {d : ℕ} (s : TypeEPSBTState d) (hfix : strictStackOrSlash s.2.1 = s.2.1)
     (hV : s.2.2.toWBT.bars ≠ []) : TypeEPSBTState d :=
   let C := s.2.2.toWBT.bars.head hV
   have hClen : C.lenNat ≤ s.1.1 := wbt_erase_head_nodup_len s.2.2.toWBT hV
   have hs1 := s.1.2; let k' : {k : ℕ // 2 * k ≤ d} := ⟨s.1.1 - C.lenNat, by omega⟩
   ⟨k', ((strictStackOrSlashFixedEquiv (d - 2 * k'.1)).symm
-    ((wbt_insert_twice C (fixedWbt s.2.1 hfix)).cast
+    ((wbtInsertTwice C (fixedWbt s.2.1 hfix)).cast
       (by dsimp [k']; have := Bar.lenNat_apply C; omega))).1,
-    ⟨wbt_erase_head_nodup s.2.2.toWBT hV, (WBT.isStrict_iff_nodup _).mpr
+    ⟨wbtEraseHeadNodup s.2.2.toWBT hV, (WBT.isStrict_iff_nodup _).mpr
       (wbt_erase_head_nodup_flag s.2.2.toWBT hV ((WBT.isStrict_iff_nodup _).mp s.2.2.strict))⟩⟩
 private def typeEStateInv {d : ℕ} (s : TypeEPSBTState d) : TypeEPSBTState d :=
   if hfix : strictStackOrSlash s.2.1 = s.2.1 then

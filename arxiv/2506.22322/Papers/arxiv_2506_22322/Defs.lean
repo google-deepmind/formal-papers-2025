@@ -27,38 +27,43 @@ Extended Non-Local Star Graphs"* (`arXiv:2506.22322v1`, `Top_Star.tex`, Sections
   `0 ∈ ℝ²` with `m ≥ 2` radial edges of lengths `l_j > 0`, outer vertices `v_j`, angles
   `θ_j ∈ (0, π]`, and outer cyclic edge lengths `l̄_j = T.extEdgeLen j = ‖v_{j+1} - v_j‖`.
 * `EdgePotentials`: non-local potentials `q_j ∈ L²(0, l_j)`.
-* `fourierSineTransform`, `fourierSineCoeff`: Fourier-sine transform and coefficients `\eqref{2.1}`.
+* `fourierSineTransform`, `fourierSineCoeff`: Fourier-sine transform and coefficients (Eq. (2.1)).
 * `starEdgeSol`, `starEdgeSolPaper`, `starEdgeSolDeriv`, `starEdgeSolDerivZero`, `extEdgeSol`:
-  special edge solutions and derivatives (`\eqref{2.2}`–`\eqref{555}`).
-* `charFunc`, `charFuncAligned`, `charFuncKirchhoff`: characteristic functions (`\eqref{Phi}`).
-* `EdgeProfile`, `IsExtendedStarSystemSol`: extended Sturm–Liouville system `\eqref{1.5}`.
+  special edge solutions and derivatives (Eqs. (2.3)–(2.9)).
+* `charFunc`, `charFuncAligned`, `charFuncKirchhoff`: characteristic functions (Eq. (2.13)).
+* `EdgeProfile`, `IsExtendedStarSystemSol`: extended Sturm–Liouville system (Eq. (1.5)).
 -/
 
 namespace Papers.arxiv_2506_22322
 
-@[expose] public section
+public section
 
 open scoped ComplexConjugate
 
 /-- Cyclic successor index `(j + 1) mod m` on `Fin m` when `2 ≤ m`. -/
+@[nolint defsWithUnderscore]
 abbrev nextIdx {m : ℕ} (hm : 2 ≤ m) (j : Fin m) : Fin m :=
   MetricGraph.extendedStarNextIdx hm j
 
 /-- Cyclic predecessor index `(j + m - 1) mod m` on `Fin m` when `2 ≤ m`. -/
+@[nolint defsWithUnderscore]
 abbrev prevIdx {m : ℕ} (hm : 2 ≤ m) (j : Fin m) : Fin m :=
   MetricGraph.extendedStarPrevIdx hm j
 
 /-- Geometric configuration of a planar star graph `T` centered at `0 ∈ ℝ²` with `m ≥ 2` radial
 edges `e_j` of lengths `l_j > 0`, outer endpoints `v_j ∈ ℝ²`, and consecutive angles
 `θ_j ∈ (0, π]`. -/
+@[nolint defsWithUnderscore]
 abbrev StarGraphConfig (m : ℕ) :=
   EuclideanGeometry.StarGraphConfig m (EuclideanSpace ℝ (Fin 2))
 
 /-- Canonical metric graph realization of a planar `StarGraphConfig`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev starMetricGraph {m : ℕ} (T : StarGraphConfig m) :=
   T.toMetricGraph
 
 /-- Canonical embedded Euclidean segment graph realization of a planar `StarGraphConfig`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev starSegmentGraph {m : ℕ} (T : StarGraphConfig m) :=
   T.toSegmentGraph
 
@@ -72,25 +77,30 @@ structure EdgePotentials {m : ℕ} (T : StarGraphConfig m) where
   memLp_pot : ∀ j, MeasureTheory.MemLp (pot j) 2
     (MeasureTheory.volume.restrict (Set.Ioc 0 (T.edgeLen j)))
 
+attribute [nolint defsWithUnderscore] EdgePotentials.pot
+
 /-- Fourier-sine transform `\mathcal{F}(f)(z) = (2/L) ∫_0^L f(x) sin((zπ/L)(L - x)) dx` on
 `(0, L)`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev fourierSineTransform (L : ℝ) (f : ℝ → ℂ) (z : ℂ) : ℂ :=
   MeasureTheory.fourierSineTransform L f z
 
 /-- `n`-th Fourier-sine coefficient `q_{j,n} = (2/L) ∫_0^L f(x) sin((nπ/L)(L - x)) dx` on
 `(0, L)`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev fourierSineCoeff (L : ℝ) (f : ℝ → ℂ) (n : ℕ) : ℂ :=
   MeasureTheory.fourierSineCoeff L f n
 
 /-- Product `∏_{k ≠ j} sin(z l_k)` over all radial edges other than `j`. -/
-noncomputable def otherSinProd {m : ℕ} (T : StarGraphConfig m) (j : Fin m) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def otherSinProd {m : ℕ} (T : StarGraphConfig m)
+    (j : Fin m) (z : ℂ) : ℂ :=
   ∏ k ∈ Finset.univ.erase j, Complex.sin (z * T.edgeLen k)
 
 /-- Special solution `φ_j(x; z)` on the radial edge `e_j` using the spectral-parameter denominator
 `(zπ / l_j)^2 - (nπ / l_j)^2` so that `-φ_j''(x; z) + q_j(x) φ_j(0; z) = (zπ / l_j)^2 φ_j(x; z)`
 holds when the prefactor vanishes. -/
-noncomputable def starEdgeSol {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
-    (j : Fin m) (x : ℝ) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def starEdgeSol {m : ℕ} (T : StarGraphConfig m)
+    (Q : EdgePotentials T) (j : Fin m) (x : ℝ) (z : ℂ) : ℂ :=
   let lj : ℂ := T.edgeLen j
   let lamZ : ℂ := (z * Real.pi / lj) ^ 2
   (Complex.sin (z * Real.pi * (1 - (x : ℂ) / lj)) +
@@ -102,10 +112,10 @@ noncomputable def starEdgeSol {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotenti
           Complex.sin ((n1 * Real.pi / lj) * (lj - x))) / (lamZ - lamN)) *
     otherSinProd T j z
 
-/-- Verbatim formula for `φ_j(x; z)` written in `\eqref{2.2}` with unscaled denominator
+/-- Verbatim formula for `φ_j(x; z)` written in Eq. (2.3) with unscaled denominator
 `z^2 - (nπ / l_j)^2`. -/
-noncomputable def starEdgeSolPaper {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
-    (j : Fin m) (x : ℝ) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def starEdgeSolPaper {m : ℕ}
+    (T : StarGraphConfig m) (Q : EdgePotentials T) (j : Fin m) (x : ℝ) (z : ℂ) : ℂ :=
   let lj : ℂ := T.edgeLen j
   (Complex.sin (z * Real.pi * (1 - (x : ℂ) / lj)) +
     Complex.sin (z * lj) *
@@ -117,8 +127,8 @@ noncomputable def starEdgeSolPaper {m : ℕ} (T : StarGraphConfig m) (Q : EdgePo
     otherSinProd T j z
 
 /-- Spatial derivative `φ_j'(x; z)` of `starEdgeSol` along the radial edge `e_j`. -/
-noncomputable def starEdgeSolDeriv {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
-    (j : Fin m) (x : ℝ) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def starEdgeSolDeriv {m : ℕ}
+    (T : StarGraphConfig m) (Q : EdgePotentials T) (j : Fin m) (x : ℝ) (z : ℂ) : ℂ :=
   let lj : ℂ := T.edgeLen j
   let lamZ : ℂ := (z * Real.pi / lj) ^ 2
   (-(z * Real.pi / lj) * Complex.cos (z * Real.pi * (1 - (x : ℂ) / lj)) -
@@ -132,8 +142,8 @@ noncomputable def starEdgeSolDeriv {m : ℕ} (T : StarGraphConfig m) (Q : EdgePo
     otherSinProd T j z
 
 /-- Central-vertex derivative `φ_j'(0; z)` of `starEdgeSol` at `x = 0`. -/
-noncomputable def starEdgeSolDerivZero {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
-    (j : Fin m) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def starEdgeSolDerivZero {m : ℕ}
+    (T : StarGraphConfig m) (Q : EdgePotentials T) (j : Fin m) (z : ℂ) : ℂ :=
   let lj : ℂ := T.edgeLen j
   let lamZ : ℂ := (z * Real.pi / lj) ^ 2
   (-(z * Real.pi / lj) * Complex.cos (z * Real.pi) -
@@ -147,11 +157,13 @@ noncomputable def starEdgeSolDerivZero {m : ℕ} (T : StarGraphConfig m) (Q : Ed
 
 /-- Special solution `φ_j^{ext}(x; z) = sin(zπ(1 - x / l̄_j)) ∏_{k ≠ j} sin(z l_k)` on the
 extended outer edge `ē_j` of length `l̄_j`. -/
-noncomputable def extEdgeSol {m : ℕ} (T : StarGraphConfig m) (j : Fin m) (x : ℝ) (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def extEdgeSol {m : ℕ} (T : StarGraphConfig m)
+    (j : Fin m) (x : ℝ) (z : ℂ) : ℂ :=
   Complex.sin (z * Real.pi * (1 - (x : ℂ) / T.extEdgeLen j)) * otherSinProd T j z
 
-/-- Characteristic function `Φ(z)` of `\eqref{Phi}` on the extended non-local star graph `T̄`. -/
-noncomputable def charFunc {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T) (z : ℂ) : ℂ :=
+/-- Characteristic function `Φ(z)` of Eq. (2.13) on the extended non-local star graph `T̄`. -/
+@[expose, nolint defsWithUnderscore] noncomputable def charFunc {m : ℕ} (T : StarGraphConfig m)
+    (Q : EdgePotentials T) (z : ℂ) : ℂ :=
   (∑ j : Fin m,
     let lj : ℂ := T.edgeLen j
     ((∫ x in (0 : ℝ)..T.edgeLen j,
@@ -185,9 +197,9 @@ noncomputable def charFunc {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials
       otherSinProd T j z)
 
 /-- Characteristic function `Φ_{aligned}(z)` using edge-frequency sine kernel `sin(z (l_j - x))`
-in the first Fourier pairing so its residue at `z = nπ / l_j` matches `\eqref{3.16}`. -/
-noncomputable def charFuncAligned {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
-    (z : ℂ) : ℂ :=
+in the first Fourier pairing so its residue at `z = nπ / l_j` matches Eq. (3.14). -/
+@[expose, nolint defsWithUnderscore] noncomputable def charFuncAligned {m : ℕ}
+    (T : StarGraphConfig m) (Q : EdgePotentials T) (z : ℂ) : ℂ :=
   (∑ j : Fin m,
     let lj : ℂ := T.edgeLen j
     ((∫ x in (0 : ℝ)..T.edgeLen j,
@@ -221,10 +233,10 @@ noncomputable def charFuncAligned {m : ℕ} (T : StarGraphConfig m) (Q : EdgePot
       otherSinProd T j z)
 
 /-- Exact non-local Kirchhoff boundary functional `-𝒦(z)` obtained by substituting `starEdgeSol`
-and `extEdgeSol` into the boundary condition of `\eqref{1.5}` (with spectral denominators, exact
+and `extEdgeSol` into the boundary condition of Eq. (1.5) (with spectral denominators, exact
 `l_j / 2` inner-product factors, and cyclic outer-edge reindexing). -/
-noncomputable def charFuncKirchhoff {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T)
-    (z : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def charFuncKirchhoff {m : ℕ}
+    (T : StarGraphConfig m) (Q : EdgePotentials T) (z : ℂ) : ℂ :=
   (∑ j : Fin m,
     let lj : ℂ := T.edgeLen j
     let lamZ : ℂ := (z * Real.pi / lj) ^ 2
@@ -269,11 +281,13 @@ structure EdgeProfile (m : ℕ) where
   /-- Second spatial derivatives `ψ_j''(x)` along edge `j`. -/
   secondDeriv : Fin m → ℝ → ℂ
 
-/-- Classical solution predicate for the extended non-local Sturm–Liouville system `\eqref{1.5}`
+attribute [nolint defsWithUnderscore] EdgeProfile.val EdgeProfile.deriv EdgeProfile.secondDeriv
+
+/-- Classical solution predicate for the extended non-local Sturm–Liouville system Eq. (1.5)
 at spectral parameter `z ∈ ℂ` on `T̄`, given radial edge profiles `radial` on `(0, l_j)` and
 extended outer edge profiles `outer` on `(0, l̄_j)`. -/
-def IsExtendedStarSystemSol {m : ℕ} (T : StarGraphConfig m) (Q : EdgePotentials T) (z : ℂ)
-    (radial outer : EdgeProfile m) : Prop :=
+@[expose, nolint defsWithUnderscore] def IsExtendedStarSystemSol {m : ℕ} (T : StarGraphConfig m)
+    (Q : EdgePotentials T) (z : ℂ) (radial outer : EdgeProfile m) : Prop :=
   (∀ j, ∀ x ∈ Set.Ioo 0 (T.edgeLen j),
     HasDerivAt (radial.val j) (radial.deriv j x) x ∧
     HasDerivAt (radial.deriv j) (radial.secondDeriv j x) x ∧

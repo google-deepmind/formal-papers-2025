@@ -45,20 +45,20 @@ combinations of rectangular rook sums `∇_{D,α}`, `∇_{α,D}`, and subset roo
 * `rooksn.tex`:
   - Section 1.3 (`lines 1168–1199`): `dFiltration`, `dFiltration_mono`, `dFiltration_neg_eq_bot`,
     `dFiltration_zero_eq_span`, `deltaDCk`.
-  - Proposition `\label{prop.Fk.1}` (`lines 1203–1211`):
+  - Proposition `prop.Fk.1` (`lines 1203–1211`):
     `nabla_sub_deltaDCk_mul_mem_dFiltration`.
-  - Definition `\label{def.NabDalpha}` (`lines 1336–1352`):
+  - Definition `def.NabDalpha` (`lines 1336–1352`):
     `nablaDAlpha`, `deltaDAlpha`.
-  - Proposition `\label{prop.Fk.2}` (`lines 1354–1364`):
+  - Proposition `prop.Fk.2` (`lines 1354–1364`):
     `nablaDAlpha_sub_deltaDAlpha_mul_mem_dFiltration`.
-  - Proposition `\label{prop.Fk.3}` (`lines 1375–1385`):
+  - Proposition `prop.Fk.3` (`lines 1375–1385`):
     `prod_Icc_nablaDAlpha_sub_deltaDAlpha_mul_eq_zero`,
     `prod_range_nablaDAlpha_sub_deltaDAlpha_mul_eq_zero`.
-  - Theorem `\label{thm.NablaDal.triangular}` (`lines 1409–1420`):
+  - Theorem `thm.NablaDal.triangular` (`lines 1409–1420`):
     `prod_nablaDAlpha_sub_deltaDAlpha_mul_nablaDAlpha`.
-  - Theorem `\label{thm.NablaDal.triangular2}` (`lines 1445–1461`):
+  - Theorem `thm.NablaDal.triangular2` (`lines 1445–1461`):
     `nablaAlphaD`, `antipode_nablaDAlpha`, `prod_nablaAlphaD_sub_deltaDAlpha_mul_nablaAlphaD`.
-  - Corollary `\label{cor.Nablatil.triangular}` (`lines 1472–1486`):
+  - Corollary `cor.Nablatil.triangular` (`lines 1472–1486`):
     `tildeDeltaDBk`, `prod_tildeNabla_sub_tildeDeltaDBk_mul_tildeNabla`.
 
 ## Formalization Notes
@@ -66,7 +66,7 @@ combinations of rectangular rook sums `∇_{D,α}`, `∇_{α,D}`, and subset roo
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_22386
 
@@ -75,6 +75,7 @@ open scoped BigOperators Function MonoidAlgebra
 section DFiltrationDef
 
 /-- The $D$-filtration subspace `ℱ_m = span_k { ∇̃_{D,C} | |C| ≤ m }` of `k[S_n]`. -/
+@[expose]
 noncomputable def dFiltration (k : Type*) [CommRing k] {n : ℕ} (D : Finset (Fin n))
     (m : ℤ) : Submodule k (MonoidAlgebra k (Equiv.Perm (Fin n))) :=
   Submodule.span k { x | ∃ C : Finset (Fin n), (C.card : ℤ) ≤ m ∧ x = tildeNabla k D C }
@@ -151,6 +152,7 @@ section FiltrationAction
 
 /-- The integer scalar `δ_{D,C,m} = ∑_{B ⊆ D, |B| = m} ω_{B,C} (-1)^{m - |B ∩ C|} C(m, |B ∩ C|)`.
 -/
+@[expose]
 def deltaDCk {n : ℕ} (D C : Finset (Fin n)) (m : ℕ) : ℤ :=
   ∑ B ∈ D.powersetCard m,
     (omegaBC B C : ℤ) * (Int.negOnePow ((m : ℤ) - (B ∩ C).card) : ℤ) *
@@ -242,6 +244,7 @@ end FiltrationAction
 section WeightedSums
 
 /-- Weighted sum `∇_{D,α} = ∑_{|C| = |D|} α_C ∇_{D,C}` in `k[S_n]`. -/
+@[expose]
 noncomputable def nablaDAlpha (k : Type*) [CommRing k] {n : ℕ} (D : Finset (Fin n))
     (α : Finset (Fin n) → k) : MonoidAlgebra k (Equiv.Perm (Fin n)) :=
   ∑ C ∈ Finset.univ.powersetCard D.card, α C • nabla k D C
@@ -252,6 +255,7 @@ theorem nablaDAlpha_def (k : Type*) [CommRing k] {n : ℕ} (D : Finset (Fin n))
   rfl
 
 /-- Reflected weighted sum `∇_{α,D} = ∑_{|C| = |D|} α_C ∇_{C,D}` in `k[S_n]`. -/
+@[expose]
 noncomputable def nablaAlphaD (k : Type*) [CommRing k] {n : ℕ} (D : Finset (Fin n))
     (α : Finset (Fin n) → k) : MonoidAlgebra k (Equiv.Perm (Fin n)) :=
   ∑ C ∈ Finset.univ.powersetCard D.card, α C • nabla k C D
@@ -262,6 +266,7 @@ theorem nablaAlphaD_def (k : Type*) [CommRing k] {n : ℕ} (D : Finset (Fin n))
   rfl
 
 /-- Weighted eigenvalue scalar `δ_{D,α,m} = ∑_{|C| = |D|} α_C δ_{D,C,m}` in `k`. -/
+@[expose]
 def deltaDAlpha (k : Type*) [CommRing k] {n : ℕ} (D : Finset (Fin n))
     (α : Finset (Fin n) → k) (m : ℕ) : k :=
   ∑ C ∈ Finset.univ.powersetCard D.card, α C * ((deltaDCk D C m : ℤ) : k)
@@ -521,6 +526,7 @@ theorem prod_nablaAlphaD_sub_deltaDAlpha_mul_nablaAlphaD {k : Type*} [CommRing k
   rwa [hcomm_left.eq] at h
 
 /-- The integer scalar `δ̃_{D,B,m} = ∑_{C ⊆ B, |C| = |D|} δ_{D,C,m}`. -/
+@[expose]
 def tildeDeltaDBk {n : ℕ} (D B : Finset (Fin n)) (m : ℕ) : ℤ :=
   ∑ C ∈ B.powersetCard D.card, deltaDCk D C m
 
@@ -584,6 +590,7 @@ section AvoidanceRookSums
 
 /-- The avoidance rook sum `κ_{A,B} = ∇̃_{[n] \ B, A} = ∑_{w ∈ S_n, w(A) ∩ B = ∅} w` in `k[S_n]`
 (`rooksn.tex` Section 1.5, lines 1530–1534). -/
+@[expose]
 noncomputable def kappa (k : Type*) [Semiring k] {n : ℕ} (A B : Finset (Fin n)) :
     MonoidAlgebra k (Equiv.Perm (Fin n)) :=
   tildeNabla k Bᶜ A

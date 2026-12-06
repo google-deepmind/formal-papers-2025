@@ -49,6 +49,7 @@ section EncodingCircuit813
 
 /-- Single-qubit linear gate `U` acting on wire `q : Fin n` of `QubitSpace n` in the
 `{|0⟩ = false, |1⟩ = true}` basis. -/
+@[nolint defsWithUnderscore]
 def singleQubitGate {n : ℕ} (q : Fin n) (U : Matrix Bool Bool ℂ) :
     QubitSpace n →ₗ[ℂ] QubitSpace n where
   toFun ψ := WithLp.toLp 2 fun x ↦
@@ -65,6 +66,7 @@ theorem singleQubitGate_apply {n : ℕ} (q : Fin n) (U : Matrix Bool Bool ℂ)
         U (x q) true * ψ.ofLp (Function.update x q true) := by rfl
 
 /-- Phase gate `S = diag(1, i)`. -/
+@[nolint defsWithUnderscore]
 def matS : Matrix Bool Bool ℂ :=
   Matrix.of fun a b ↦ match a, b with
     | false, false => (1 : ℂ)
@@ -72,10 +74,12 @@ def matS : Matrix Bool Bool ℂ :=
     | _, _         => (0 : ℂ)
 
 /-- Hadamard gate `H = (√2)⁻¹ [[1, 1], [1, -1]]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matH : Matrix Bool Bool ℂ :=
   ((Real.sqrt 2 : ℂ)⁻¹) • Matrix.of fun a b : Bool ↦ if a && b then (-1 : ℂ) else (1 : ℂ)
 
 /-- Adjoint `T`-gate `T† = diag(1, exp(-i π / 4))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def matTDag : Matrix Bool Bool ℂ :=
   Matrix.of fun a b ↦ match a, b with
     | false, false => (1 : ℂ)
@@ -83,6 +87,7 @@ noncomputable def matTDag : Matrix Bool Bool ℂ :=
     | _, _         => (0 : ℂ)
 
 /-- Composite Fig. 1 rotation gate `S H T†`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shtDagMat : Matrix Bool Bool ℂ := matS * matH * matTDag
 
 theorem matS_def : matS = Matrix.of fun a b ↦ match a, b with
@@ -123,6 +128,7 @@ private lemma shtDagMat_eq_yKetAmp (a b : Bool) :
 
 /-- Initial 8-qubit input state of Fig. 1 (`fig:enc[[8,1,3]]`):
 `|+⟩ ⊗ S X (α|0⟩ + β|1⟩) ⊗ |0⟩^{⊗ 2} ⊗ |1⟩^{⊗ 4}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def initCircuit813 (α β : ℂ) : QubitSpace 8 :=
   WithLp.toLp 2 fun x : Fin 8 → Bool ↦
     if !x 2 && !x 3 && x 4 && x 5 && x 6 && x 7 then
@@ -137,6 +143,7 @@ theorem initCircuit813_apply (α β : ℂ) (x : Fin 8 → Bool) :
       else 0 := by rfl
 
 /-- Full Figure 1 encoding circuit `fig:enc[[8,1,3]]` mapped onto `QubitSpace 8`. -/
+@[nolint defsWithUnderscore]
 noncomputable def encodingCircuit813 (α β : ℂ) : QubitSpace 8 :=
   let ψ0 := initCircuit813 α β
   let ψ1 := cnotOp 0 3 ψ0

@@ -67,12 +67,15 @@ open scoped InnerProductSpace ContDiff ENNReal Interval
 /-! ### Configuration Space, Cotangent Phase Space, and Polar Coordinates -/
 
 /-- The two-dimensional configuration space `Q = ℝ²`. -/
+@[nolint defsWithUnderscore]
 abbrev Plane := EuclideanSpace ℝ (Fin 2)
 
 /-- The continuous-dual cotangent bundle `T*ℝ² ≅ ℝ² × (ℝ²)*`. -/
+@[nolint defsWithUnderscore]
 abbrev PhaseSpace := Plane × StrongDual ℝ Plane
 
 /-- Construct a vector in `Plane` from its two Cartesian coordinates `(x, y)`. -/
+@[nolint defsWithUnderscore]
 def mkPlane (x y : ℝ) : Plane :=
   x • EuclideanSpace.single (0 : Fin 2) 1 + y • EuclideanSpace.single (1 : Fin 2) 1
 
@@ -104,6 +107,7 @@ theorem norm_mkPlane_one_zero : ‖mkPlane 1 0‖ = 1 := by
   simp
 
 /-- The radial derivative `∂_r V(q) = dV(q)(q / ‖q‖)` for `q ≠ 0` (totalized to `0` at `q = 0`). -/
+@[nolint defsWithUnderscore]
 def radialDeriv (V : Plane → ℝ) (q : Plane) : ℝ :=
   fderiv ℝ V q (‖q‖⁻¹ • q)
 
@@ -118,6 +122,7 @@ theorem radialDeriv_eq_inv_norm_mul (V : Plane → ℝ) (q : Plane) :
   rw [radialDeriv_def, map_smul, smul_eq_mul]
 
 /-- The angular derivative `∂_θ V(q) = dV(q)(-q₂, q₁)` on `ℝ²`. -/
+@[nolint defsWithUnderscore]
 def angDeriv (V : Plane → ℝ) (q : Plane) : ℝ :=
   fderiv ℝ V q (RabinowitzFloer.planarRotVec q)
 
@@ -127,6 +132,7 @@ theorem angDeriv_def (V : Plane → ℝ) (q : Plane) :
   rw [angDeriv]
 
 /-- Polar coordinate map `(r, θ) ↦ (r cos θ, r sin θ)` on `ℝ²`. -/
+@[nolint defsWithUnderscore]
 def polarPt (r θ : ℝ) : Plane :=
   mkPlane (r * Real.cos θ) (r * Real.sin θ)
 
@@ -155,6 +161,7 @@ theorem norm_polarPt {r : ℝ} (hr : 0 ≤ r) (θ : ℝ) : ‖polarPt r θ‖ = 
     _ = r ^ 2 := by rw [Real.cos_sq_add_sin_sq, mul_one]
 
 /-- Polar phase-space coordinates `(r, θ, p_r, p_θ) ↦ (q, p)` for `r > 0`. -/
+@[nolint defsWithUnderscore]
 def polarPhasePt (r θ pr pθ : ℝ) : PhaseSpace :=
   (polarPt r θ, InnerProductSpace.toDual ℝ Plane
     (mkPlane (pr * Real.cos θ + (pθ / r) * Real.sin θ)
@@ -252,6 +259,7 @@ theorem angDeriv_polarPt {V : Plane → ℝ} {r θ : ℝ}
 
 /-- Admissibility of a smooth non-negative potential `V ∈ C^∞(ℝ²)` with Newtonian decay
 `V(q) ≤ a / ‖q‖` and virial condition `∂_r V(q) + (2 / ‖q‖) V(q) ≥ 0` for `‖q‖ > R₁` (`DefV`). -/
+@[nolint defsWithUnderscore]
 def IsAdmissiblePotential (V : Plane → ℝ) (R₁ a : ℝ) : Prop :=
   ContDiff ℝ ∞ V ∧ (∀ q : Plane, 0 ≤ V q) ∧ 0 < a ∧
     ∀ q : Plane, R₁ < ‖q‖ → V q ≤ a / ‖q‖ ∧ 0 ≤ radialDeriv V q + 2 / ‖q‖ * V q
@@ -264,6 +272,7 @@ theorem isAdmissiblePotential_iff (V : Plane → ℝ) (R₁ a : ℝ) :
   rw [IsAdmissiblePotential]
 
 /-- The perturbed Hamiltonian `H(q, p) = H₀(q, p) - V(q)` (`DefH`). -/
+@[nolint defsWithUnderscore]
 def totalHam (V : Plane → ℝ) (x : PhaseSpace) : ℝ :=
   RabinowitzFloer.planarCoriolisHam x - V x.1
 
@@ -281,6 +290,7 @@ theorem contDiff_totalHam {V : Plane → ℝ} (hV : ContDiff ℝ ∞ V) :
   exact (RabinowitzFloer.contDiff_planarCoriolisHam.of_le le_top).sub (hV.comp contDiff_fst)
 
 /-- High-energy threshold `c > max { (32 a²)^{1/3}, √(4 a (3 R₁ + 2 (2 a)^{1/3})) }` (`CondC`). -/
+@[nolint defsWithUnderscore]
 def HighEnergyCond (a R₁ c : ℝ) : Prop :=
   max ((32 * a ^ 2) ^ ((1 : ℝ) / 3))
     (Real.sqrt (4 * a * (3 * R₁ + 2 * (2 * a) ^ ((1 : ℝ) / 3)))) < c
@@ -299,6 +309,7 @@ theorem highEnergyCond_pos {a R₁ c : ℝ} (ha : 0 < a) (hc : HighEnergyCond a 
   exact lt_of_lt_of_le h1 (le_max_left _ _) |>.trans hc
 
 /-- The cotangent bundle `T*B(R) = {(q, p) ∈ T*ℝ² | ‖q‖ ≤ R}` over the closed ball `B(R)`. -/
+@[nolint defsWithUnderscore]
 def cotangentBall (R : ℝ) : Set PhaseSpace :=
   {x | x.1 ∈ Metric.closedBall (0 : Plane) R}
 

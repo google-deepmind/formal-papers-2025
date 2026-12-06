@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2501.11451"
+  description: "Lean 4 formalization of \"A Novel Interpretation of the Radon Transform's Ray- and Pixel-Driven Discretizations under Balanced Resolutions\" (arXiv:2501.11451)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A Novel Interpretation of the Radon Transform's Ray- and Pixel-Driven Discretizations under Balanced Resolutions"
+    authors:
+      - "Richard Huber"
+    id: "https://arxiv.org/abs/2501.11451"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2501.11451"
+    source_category: "arxiv"
+    arxiv: "2501.11451"
+    arxiv_version: "v1"
+    submitted_date: "2025-01-20"
+    updated_date: "2025-10-17"
+    doi: "10.1007/978-3-031-92366-1_11"
+    venue: "arXiv math.NA (2025)"
+
+classification:
+  arxiv:
+    - "math.NA"
+    - "cs.NA"
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+  notes: "AI-authored Lean 4 formalization verified by the Lean 4 kernel and automated lint and axiom-hygiene checks."
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified by the Lean 4 kernel under standard Lean axioms and allowlisted megatheorems."

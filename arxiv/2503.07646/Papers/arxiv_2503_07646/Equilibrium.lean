@@ -78,18 +78,14 @@ isothermal ideal gas).
 
 ## Source correspondence
 
-* Section II, Eq. `\eqref{eq:LBGK}` and Eq. (2): `Vel1D`, `VelDD`,
+* Section II, Eqs. (1) and (2): `Vel1D`, `VelDD`,
   `macroDensity`, `macroMomentum`, `macroVelocity`, `lbgkCollision`, `SatisfiesLBGK`.
-* Section II, Eqs. (3)--(5), `\eqref{eq:generic_isothermal_EDF}`,
-  `\eqref{eq:Peq_gen}`: `psiTriplet`, `eqDiagPressure`, `equilibriumPop1D`, `equilibriumPop`, and
-  their exact moments `macroDensity_equilibriumPop`, `macroMomentum_equilibriumPop`,
+* Section II, Eqs. (3)--(7): `psiTriplet`, `eqDiagPressure`, `equilibriumPop1D`, `equilibriumPop`,
+  and their exact moments `macroDensity_equilibriumPop`, `macroMomentum_equilibriumPop`,
   `secondMoment_equilibriumPop`, `thirdMoment_equilibriumPop`.
-* Section II, Eqs. `\eqref{eq:viscosity}`, `\eqref{eq:cs_lattice}`, and
-  Eq. (10): `kinematicViscosity`, `latticeSoundSpeed`, `IsNonIdealAt`.
-* Section II, Eqs. `\eqref{eq:swe}`, `\eqref{eq:vdw}`, Fig. 1, Section III.A Eqs.
-  `\eqref{eq:sound}`, `\eqref{eq:sound_existence}`,
-  `\eqref{eq:swe_drho}`, `\eqref{eq:vdw_drho}`, Fig. 4, and Section IV.D
-  Eq. `\eqref{eq:ideal_eos}`: `thermoPressure`, `IsHyperbolicEOSAt`, `eosSoundSpeed`,
+* Section II, Eqs. (8), (9), and (10): `kinematicViscosity`, `latticeSoundSpeed`, `IsNonIdealAt`.
+* Section II, Eqs. (11), (12), Fig. 1, Section III.A Eqs. (16), (17), (27), (28), Fig. 4, and
+  Section IV.D Eq. (51): `thermoPressure`, `IsHyperbolicEOSAt`, `eosSoundSpeed`,
   `shallowWaterPiStar`, `vanDerWaalsPiStar`, `vdwCritDensity`, `vdwCritTemp`, `vdwCritPressure`,
   `not_isHyperbolicEOSAt_vdw_of_lt_critTemp`, `not_isHyperbolicEOSAt_vdw_at_pole`,
   `eosSoundSpeed_vdw_fig4_bounds`, `idealGasPiStar`.
@@ -99,7 +95,7 @@ isothermal ideal gas).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_07646
 
@@ -139,11 +135,11 @@ def vel1DVal : Vel1D → ℝ
   | .pos => 1
 
 theorem vel1DVal_def (σ : Vel1D) :
-    vel1DVal σ = match σ with | .neg => -1 | .zero => 0 | .pos => 1 := rfl
+    vel1DVal σ = match σ with | .neg => -1 | .zero => 0 | .pos => 1 := by rfl
 
-@[simp] theorem vel1DVal_neg : vel1DVal .neg = -1 := rfl
-@[simp] theorem vel1DVal_zero : vel1DVal .zero = 0 := rfl
-@[simp] theorem vel1DVal_pos : vel1DVal .pos = 1 := rfl
+@[simp] theorem vel1DVal_neg : vel1DVal .neg = -1 := by rfl
+@[simp] theorem vel1DVal_zero : vel1DVal .zero = 0 := by rfl
+@[simp] theorem vel1DVal_pos : vel1DVal .pos = 1 := by rfl
 
 /-- Cubic lattice constraint $c_\sigma^3 = c_\sigma$ on the $\mathrm{D}1\mathrm{Q}3$ velocity
 stencil. -/
@@ -170,10 +166,10 @@ theorem card_velDD (D : ℕ) : Fintype.card (VelDD D) = 3 ^ D := by simp
 $i \in \mathrm{D}D\mathrm{Q}3^D$. -/
 def velCoord {D : ℕ} (i : VelDD D) (α : Fin D) : ℝ := vel1DVal (i α)
 
-theorem velCoord_def {D : ℕ} (i : VelDD D) (α : Fin D) : velCoord i α = vel1DVal (i α) := rfl
+theorem velCoord_def {D : ℕ} (i : VelDD D) (α : Fin D) : velCoord i α = vel1DVal (i α) := by rfl
 
 @[simp]
-theorem velCoord_apply {D : ℕ} (i : VelDD D) (α : Fin D) : velCoord i α = vel1DVal (i α) := rfl
+theorem velCoord_apply {D : ℕ} (i : VelDD D) (α : Fin D) : velCoord i α = vel1DVal (i α) := by rfl
 
 /-- Coordinatewise cubic lattice identity $c_{i\alpha}^3 = c_{i\alpha}$ on
 $\mathrm{D}D\mathrm{Q}3^D$. -/
@@ -186,7 +182,7 @@ theorem velCoord_pow_three {D : ℕ} (i : VelDD D) (α : Fin D) :
 $\mathrm{D}D\mathrm{Q}3^D$. -/
 def macroDensity {D : ℕ} (f : VelDD D → ℝ) : ℝ := ∑ i : VelDD D, f i
 
-theorem macroDensity_def {D : ℕ} (f : VelDD D → ℝ) : macroDensity f = ∑ i : VelDD D, f i := rfl
+theorem macroDensity_def {D : ℕ} (f : VelDD D → ℝ) : macroDensity f = ∑ i : VelDD D, f i := by rfl
 
 @[simp]
 theorem macroDensity_zero {D : ℕ} : macroDensity (0 : VelDD D → ℝ) = 0 := by
@@ -208,7 +204,7 @@ def macroMomentum {D : ℕ} (f : VelDD D → ℝ) (α : Fin D) : ℝ :=
   ∑ i : VelDD D, velCoord i α * f i
 
 theorem macroMomentum_def {D : ℕ} (f : VelDD D → ℝ) (α : Fin D) :
-    macroMomentum f α = ∑ i : VelDD D, velCoord i α * f i := rfl
+    macroMomentum f α = ∑ i : VelDD D, velCoord i α * f i := by rfl
 
 @[simp]
 theorem macroMomentum_zero {D : ℕ} (α : Fin D) :
@@ -234,7 +230,7 @@ noncomputable def macroVelocity {D : ℕ} (f : VelDD D → ℝ) (α : Fin D) : �
   macroMomentum f α / macroDensity f
 
 theorem macroVelocity_def {D : ℕ} (f : VelDD D → ℝ) (α : Fin D) :
-    macroVelocity f α = macroMomentum f α / macroDensity f := rfl
+    macroVelocity f α = macroMomentum f α / macroDensity f := by rfl
 
 /-- For nonvanishing macroscopic density, multiplying density by macroscopic velocity recovers
 macroscopic momentum. -/
@@ -246,7 +242,7 @@ theorem macroDensity_mul_macroVelocity {D : ℕ} {f : VelDD D → ℝ}
 /-- Zeroth moment $\rho = \sum_\sigma f_\sigma$ on the one-dimensional stencil `Vel1D`. -/
 def macroDensity1D (f : Vel1D → ℝ) : ℝ := ∑ σ : Vel1D, f σ
 
-theorem macroDensity1D_def (f : Vel1D → ℝ) : macroDensity1D f = ∑ σ : Vel1D, f σ := rfl
+theorem macroDensity1D_def (f : Vel1D → ℝ) : macroDensity1D f = ∑ σ : Vel1D, f σ := by rfl
 
 /-- Explicit three-term expansion $\rho = f_{-1} + f_0 + f_1$ on `Vel1D`. -/
 theorem macroDensity1D_eq (f : Vel1D → ℝ) :
@@ -269,7 +265,7 @@ theorem macroDensity1D_smul (c : ℝ) (f : Vel1D → ℝ) :
 def macroMomentum1D (f : Vel1D → ℝ) : ℝ := ∑ σ : Vel1D, vel1DVal σ * f σ
 
 theorem macroMomentum1D_def (f : Vel1D → ℝ) :
-    macroMomentum1D f = ∑ σ : Vel1D, vel1DVal σ * f σ := rfl
+    macroMomentum1D f = ∑ σ : Vel1D, vel1DVal σ * f σ := by rfl
 
 /-- Explicit expansion $\rho u = -f_{-1} + f_1$ of the one-dimensional momentum on `Vel1D`. -/
 theorem macroMomentum1D_eq (f : Vel1D → ℝ) :
@@ -298,7 +294,7 @@ noncomputable def macroVelocity1D (f : Vel1D → ℝ) : ℝ :=
   macroMomentum1D f / macroDensity1D f
 
 theorem macroVelocity1D_def (f : Vel1D → ℝ) :
-    macroVelocity1D f = macroMomentum1D f / macroDensity1D f := rfl
+    macroVelocity1D f = macroMomentum1D f / macroDensity1D f := by rfl
 
 /-- For nonvanishing one-dimensional density, multiplying density by flow velocity recovers
 momentum. -/
@@ -321,11 +317,11 @@ theorem psiTriplet_def (σ : Vel1D) (u P : ℝ) :
       match σ with
       | .neg => (1 / 2) * (-u + P)
       | .zero => 1 - P
-      | .pos => (1 / 2) * (u + P) := rfl
+      | .pos => (1 / 2) * (u + P) := by rfl
 
-@[simp] theorem psiTriplet_neg (u P : ℝ) : psiTriplet .neg u P = (1 / 2) * (-u + P) := rfl
-@[simp] theorem psiTriplet_zero (u P : ℝ) : psiTriplet .zero u P = 1 - P := rfl
-@[simp] theorem psiTriplet_pos (u P : ℝ) : psiTriplet .pos u P = (1 / 2) * (u + P) := rfl
+@[simp] theorem psiTriplet_neg (u P : ℝ) : psiTriplet .neg u P = (1 / 2) * (-u + P) := by rfl
+@[simp] theorem psiTriplet_zero (u P : ℝ) : psiTriplet .zero u P = 1 - P := by rfl
+@[simp] theorem psiTriplet_pos (u P : ℝ) : psiTriplet .pos u P = (1 / 2) * (u + P) := by rfl
 
 /-- Zeroth moment normalization $\sum_\sigma \Psi_\sigma(u, \mathcal{P}) = 1$. -/
 @[simp]
@@ -381,7 +377,7 @@ theorem psiTriplet_pos_iff (u P : ℝ) :
 $\mathcal{P}_{\alpha\alpha}^{\mathrm{eq}} = \pi^* + u_\alpha^2$. -/
 def eqDiagPressure (piStar uα : ℝ) : ℝ := piStar + uα ^ 2
 
-theorem eqDiagPressure_def (piStar uα : ℝ) : eqDiagPressure piStar uα = piStar + uα ^ 2 := rfl
+theorem eqDiagPressure_def (piStar uα : ℝ) : eqDiagPressure piStar uα = piStar + uα ^ 2 := by rfl
 
 @[simp]
 theorem eqDiagPressure_zero (piStar : ℝ) : eqDiagPressure piStar 0 = piStar := by
@@ -393,7 +389,7 @@ noncomputable def equilibriumPop1D (piStar ρ u : ℝ) (σ : Vel1D) : ℝ :=
   ρ * psiTriplet σ u (eqDiagPressure piStar u)
 
 theorem equilibriumPop1D_def (piStar ρ u : ℝ) (σ : Vel1D) :
-    equilibriumPop1D piStar ρ u σ = ρ * psiTriplet σ u (eqDiagPressure piStar u) := rfl
+    equilibriumPop1D piStar ρ u σ = ρ * psiTriplet σ u (eqDiagPressure piStar u) := by rfl
 
 @[simp]
 theorem macroDensity1D_equilibriumPop1D (piStar ρ u : ℝ) :
@@ -449,13 +445,13 @@ noncomputable def equilibriumPop {D : ℕ} (piStar ρ : ℝ) (u : Fin D → ℝ)
 
 theorem equilibriumPop_def {D : ℕ} (piStar ρ : ℝ) (u : Fin D → ℝ) (i : VelDD D) :
     equilibriumPop piStar ρ u i =
-      ρ * ∏ α : Fin D, psiTriplet (i α) (u α) (eqDiagPressure piStar (u α)) := rfl
+      ρ * ∏ α : Fin D, psiTriplet (i α) (u α) (eqDiagPressure piStar (u α)) := by rfl
 
 /-- Dimensionless lattice speed of sound $\varsigma = 1 / \sqrt{3}$ of the
 $\mathrm{D}D\mathrm{Q}3^D$ stencil in lattice units. -/
 noncomputable def latticeSoundSpeed : ℝ := 1 / Real.sqrt 3
 
-theorem latticeSoundSpeed_def : latticeSoundSpeed = 1 / Real.sqrt 3 := rfl
+theorem latticeSoundSpeed_def : latticeSoundSpeed = 1 / Real.sqrt 3 := by rfl
 
 /-- The lattice speed of sound $\varsigma = 1 / \sqrt{3}$ is strictly positive. -/
 theorem latticeSoundSpeed_pos : 0 < latticeSoundSpeed := by
@@ -483,7 +479,7 @@ theorem maxwellThirdMoment_def {D : ℕ} (piStar ρ : ℝ) (u : Fin D → ℝ) (
       ρ * u α * u γ * u θ +
         ρ * piStar *
           ((if γ = θ then u α else 0) + (if α = θ then u γ else 0) +
-            (if α = γ then u θ else 0)) := rfl
+            (if α = γ then u θ else 0)) := by rfl
 
 private theorem sum_prod_mul_equilibriumPop {D : ℕ} (piStar ρ : ℝ) (u : Fin D → ℝ)
     (w : Fin D → Vel1D → ℝ) :
@@ -753,7 +749,7 @@ theorem lbgkCollision_def {D : ℕ} (β : ℝ) (piStar : ℝ → ℝ) (f : VelDD
         f i +
           2 * β *
             (equilibriumPop (piStar (macroDensity f)) (macroDensity f) (macroVelocity f) i - f i) :=
-  rfl
+  by rfl
 
 @[simp]
 theorem lbgkCollision_apply {D : ℕ} (β : ℝ) (piStar : ℝ → ℝ) (f : VelDD D → ℝ) (i : VelDD D) :
@@ -761,7 +757,7 @@ theorem lbgkCollision_apply {D : ℕ} (β : ℝ) (piStar : ℝ → ℝ) (f : Vel
       f i +
         2 * β *
           (equilibriumPop (piStar (macroDensity f)) (macroDensity f) (macroVelocity f) i - f i) :=
-  rfl
+  by rfl
 
 /-- The LBGK collision operator conserves macroscopic density for every population vector $f$. -/
 theorem macroDensity_lbgkCollision {D : ℕ} (β : ℝ) (piStar : ℝ → ℝ) (f : VelDD D → ℝ) :
@@ -822,9 +818,8 @@ theorem satisfiesLBGK_def {D : ℕ} (β δr δt : ℝ) (piStar : ℝ → ℝ)
           2 * β *
             (equilibriumPop (piStar (macroDensity (f r t))) (macroDensity (f r t))
                 (macroVelocity (f r t)) i -
-              f r t i) := rfl
+              f r t i) := by rfl
 
-@[simp]
 theorem satisfiesLBGK_iff {D : ℕ} (β δr δt : ℝ) (piStar : ℝ → ℝ)
     (f : (Fin D → ℝ) → ℝ → VelDD D → ℝ) :
     SatisfiesLBGK β δr δt piStar f ↔
@@ -849,7 +844,7 @@ noncomputable def kinematicViscosity (piStar δt β : ℝ) : ℝ :=
   piStar * δt * (1 / (2 * β) - 1 / 2)
 
 theorem kinematicViscosity_def (piStar δt β : ℝ) :
-    kinematicViscosity piStar δt β = piStar * δt * (1 / (2 * β) - 1 / 2) := rfl
+    kinematicViscosity piStar δt β = piStar * δt * (1 / (2 * β) - 1 / 2) := by rfl
 
 /-- For $\beta \neq 0$, the kinematic viscosity equals $\pi^* \delta t \frac{1 - \beta}{2\beta}$. -/
 theorem kinematicViscosity_eq_div (piStar δt : ℝ) {β : ℝ} (hβ : β ≠ 0) :
@@ -890,11 +885,11 @@ $\pi^*(\rho)$. -/
 def thermoPressure (piStar : ℝ → ℝ) (ρ : ℝ) : ℝ := ρ * piStar ρ
 
 theorem thermoPressure_def (piStar : ℝ → ℝ) (ρ : ℝ) :
-    thermoPressure piStar ρ = ρ * piStar ρ := rfl
+    thermoPressure piStar ρ = ρ * piStar ρ := by rfl
 
 @[simp]
 theorem thermoPressure_apply (piStar : ℝ → ℝ) (ρ : ℝ) :
-    thermoPressure piStar ρ = ρ * piStar ρ := rfl
+    thermoPressure piStar ρ = ρ * piStar ρ := by rfl
 
 /-- Product-rule derivative
 $\partial_\rho (\rho \pi^*(\rho)) = \pi^*(\rho) + \rho \pi^{*\prime}(\rho)$ for a reduced pressure
@@ -918,7 +913,7 @@ $\partial_\rho \pi^*(\rho) \neq 0$. -/
 def IsNonIdealAt (piStar : ℝ → ℝ) (ρ : ℝ) : Prop := deriv piStar ρ ≠ 0
 
 theorem isNonIdealAt_def (piStar : ℝ → ℝ) (ρ : ℝ) :
-    IsNonIdealAt piStar ρ = (deriv piStar ρ ≠ 0) := rfl
+    IsNonIdealAt piStar ρ = (deriv piStar ρ ≠ 0) := by rfl
 
 @[simp]
 theorem isNonIdealAt_iff (piStar : ℝ → ℝ) (ρ : ℝ) :
@@ -932,9 +927,8 @@ def IsHyperbolicEOSAt (piStar : ℝ → ℝ) (ρ : ℝ) : Prop :=
 
 theorem isHyperbolicEOSAt_def (piStar : ℝ → ℝ) (ρ : ℝ) :
     IsHyperbolicEOSAt piStar ρ =
-      (DifferentiableAt ℝ (thermoPressure piStar) ρ ∧ 0 ≤ deriv (thermoPressure piStar) ρ) := rfl
+      (DifferentiableAt ℝ (thermoPressure piStar) ρ ∧ 0 ≤ deriv (thermoPressure piStar) ρ) := by rfl
 
-@[simp]
 theorem isHyperbolicEOSAt_iff (piStar : ℝ → ℝ) (ρ : ℝ) :
     IsHyperbolicEOSAt piStar ρ ↔
       DifferentiableAt ℝ (thermoPressure piStar) ρ ∧ 0 ≤ deriv (thermoPressure piStar) ρ := Iff.rfl
@@ -945,7 +939,7 @@ noncomputable def eosSoundSpeed (piStar : ℝ → ℝ) (ρ : ℝ) : ℝ :=
   Real.sqrt (deriv (thermoPressure piStar) ρ)
 
 theorem eosSoundSpeed_def (piStar : ℝ → ℝ) (ρ : ℝ) :
-    eosSoundSpeed piStar ρ = Real.sqrt (deriv (thermoPressure piStar) ρ) := rfl
+    eosSoundSpeed piStar ρ = Real.sqrt (deriv (thermoPressure piStar) ρ) := by rfl
 
 /-- The thermodynamic speed of sound $\varsigma_\rho$ is nonnegative. -/
 theorem eosSoundSpeed_nonneg (piStar : ℝ → ℝ) (ρ : ℝ) :
@@ -962,7 +956,7 @@ theorem eosSoundSpeed_sq {piStar : ℝ → ℝ} {ρ : ℝ} (h : IsHyperbolicEOSA
 $g$ and water column height $\rho$. -/
 noncomputable def shallowWaterPiStar (g ρ : ℝ) : ℝ := (g / 2) * ρ
 
-theorem shallowWaterPiStar_def (g ρ : ℝ) : shallowWaterPiStar g ρ = (g / 2) * ρ := rfl
+theorem shallowWaterPiStar_def (g ρ : ℝ) : shallowWaterPiStar g ρ = (g / 2) * ρ := by rfl
 
 /-- The shallow water reduced pressure $\pi^*(\rho) = \frac{g}{2}\rho$ has derivative $g / 2$
 everywhere. -/
@@ -1015,7 +1009,7 @@ noncomputable def vanDerWaalsPiStar (R T a b ρ : ℝ) : ℝ :=
   R * T / (1 - b * ρ) - a * ρ
 
 theorem vanDerWaalsPiStar_def (R T a b ρ : ℝ) :
-    vanDerWaalsPiStar R T a b ρ = R * T / (1 - b * ρ) - a * ρ := rfl
+    vanDerWaalsPiStar R T a b ρ = R * T / (1 - b * ρ) - a * ρ := by rfl
 
 /-- Derivative of the van der Waals reduced pressure $\pi^*(\rho)$ away from the excluded-volume
 pole $1 - b\rho = 0$. -/
@@ -1124,17 +1118,17 @@ theorem deriv_deriv_thermoPressure_vanDerWaals {R T a b ρ : ℝ} (hbρ : 1 - b 
 /-- Critical density $\rho_c = \frac{1}{3 b}$ of the van der Waals equation of state. -/
 noncomputable def vdwCritDensity (b : ℝ) : ℝ := 1 / (3 * b)
 
-theorem vdwCritDensity_def (b : ℝ) : vdwCritDensity b = 1 / (3 * b) := rfl
+theorem vdwCritDensity_def (b : ℝ) : vdwCritDensity b = 1 / (3 * b) := by rfl
 
 /-- Critical temperature $T_c = \frac{8 a}{27 R b}$ of the van der Waals equation of state. -/
 noncomputable def vdwCritTemp (R a b : ℝ) : ℝ := 8 * a / (27 * R * b)
 
-theorem vdwCritTemp_def (R a b : ℝ) : vdwCritTemp R a b = 8 * a / (27 * R * b) := rfl
+theorem vdwCritTemp_def (R a b : ℝ) : vdwCritTemp R a b = 8 * a / (27 * R * b) := by rfl
 
 /-- Critical pressure $P_c = \frac{a}{27 b^2}$ of the van der Waals equation of state. -/
 noncomputable def vdwCritPressure (a b : ℝ) : ℝ := a / (27 * b ^ 2)
 
-theorem vdwCritPressure_def (a b : ℝ) : vdwCritPressure a b = a / (27 * b ^ 2) := rfl
+theorem vdwCritPressure_def (a b : ℝ) : vdwCritPressure a b = a / (27 * b ^ 2) := by rfl
 
 /-- For $R, a, b > 0$, the van der Waals critical temperature $T_c$ is strictly positive. -/
 theorem vdwCritTemp_pos {R a b : ℝ} (hR : 0 < R) (ha : 0 < a) (hb : 0 < b) :
@@ -1280,7 +1274,7 @@ theorem eosSoundSpeed_vdw_fig4_bounds :
 $\rho$. -/
 def idealGasPiStar (R T _ρ : ℝ) : ℝ := R * T
 
-theorem idealGasPiStar_def (R T ρ : ℝ) : idealGasPiStar R T ρ = R * T := rfl
+theorem idealGasPiStar_def (R T ρ : ℝ) : idealGasPiStar R T ρ = R * T := by rfl
 
 /-- Derivative $\partial_\rho (\rho \pi^*) = R T$ for the isothermal ideal gas equation of state. -/
 theorem deriv_thermoPressure_idealGas (R T ρ : ℝ) :

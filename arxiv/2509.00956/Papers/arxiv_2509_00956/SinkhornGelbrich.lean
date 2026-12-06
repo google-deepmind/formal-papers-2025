@@ -73,15 +73,15 @@ Lean axioms.
 
 ## Source correspondence
 
-* `\eqref{eq:sinkhorn}` and `\label{remark:equivalence}`: `sinkhornCost`,
+* Eq. (1) and Remark 1: `sinkhornCost`,
   `sinkhornDiscrepancy`, `klDiv_coupling_prod_eq_add`, `sinkhornCost_ref_change`,
   `sinkhornDiscrepancy_ref_change`.
-* `\label{def:entropy_reg_gelbrich}` and `\eqref{eq:entropy_reg_gelbrich}`: `gelbrichD`,
+* Definition 3 and Eq. (2): `gelbrichD`,
   `entropyRegGelbrich`, `entropyRegGelbrich_zero`, `entropyRegGelbrich_nonneg`.
-* `\label{proposition:tightness}`: `gelbrichX`, `optimalSinkhornCoupling`,
+* Proposition 1: `gelbrichX`, `optimalSinkhornCoupling`,
   `isCoupling_optimalSinkhornCoupling`, `sinkhornCost_optimalSinkhornCoupling`,
   `sinkhornDiscrepancy_gaussian_eq`.
-* `\label{proposition:Gelbrich}`: `gelbrich_quadratic_pointwise`,
+* Proposition 3: `gelbrich_quadratic_pointwise`,
   `sinkhornCost_eq_mul_klDiv_add_entropyRegGelbrich`,
   `entropyRegGelbrich_le_sinkhornDiscrepancy`.
 -/
@@ -1424,7 +1424,7 @@ theorem sinkhornDiscrepancy_gaussian_eq
 
 end OptimalGaussianCoupling
 
+attribute [nolint defsWithUnderscore] sinkhornCost sinkhornDiscrepancy gelbrichD entropyRegGelbrich
+  gelbrichX optimalSinkhornCoupling
+
 end Papers.arxiv_2509_00956
-
-
-

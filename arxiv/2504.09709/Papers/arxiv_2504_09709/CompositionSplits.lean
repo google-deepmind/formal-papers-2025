@@ -278,6 +278,7 @@ section MergeAdjAndCutPoint
 
 /-- Merge parts at indices `m` and `m + 1` of a composition `α` by adding them together.
 Returns `α` unchanged if `m + 1 ≥ α.length`. -/
+@[nolint defsWithUnderscore]
 def mergeAdj : List ℕ+ → ℕ → List ℕ+
   | a :: b :: t, 0 => (a + b) :: t
   | a :: t, m + 1 => a :: mergeAdj t m
@@ -398,6 +399,7 @@ private theorem mem_iff_exists_compWeight_take_bounds {n : ℕ} (I : Finset (Fin
 
 /-- The element of `Fin (n - 1)` separating parts `m` and `m + 1` in
 `DualEquivalence.descentSetToComp n K`. -/
+@[nolint defsWithUnderscore]
 def cutPoint {n : ℕ} (K : Finset (Fin (n - 1))) (m : ℕ)
     (hm : m + 1 < (DualEquivalence.descentSetToComp n K).length) : Fin (n - 1) :=
   ⟨NSym.compWeight ((DualEquivalence.descentSetToComp n K).take (m + 1)) - 1, by

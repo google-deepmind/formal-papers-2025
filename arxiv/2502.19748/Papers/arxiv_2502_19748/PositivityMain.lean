@@ -23,15 +23,16 @@ import Mathlib.Topology.Order.LeftRight
 /-!
 # Positivity, Main Theorem, Regularity Along Characteristics, and Table 2 Witness
 
-This module formalizes Section 3.3 (Theorem 1 `\label{thm1}`: `thm1` and `thm1_strict_pos_trapezoid`
-prove numerical convergence under `Continuous B_tilde` and `Continuous μ_B` alone via
+This module formalizes Section 3.3 (Theorem 1: `thm1` and `thm1_strict_pos_trapezoid` prove
+numerical convergence under `ContinuousOn B_tilde (Ici 0)` and `ContinuousOn μ_B (Ici 0)` via
 `ContinuousConvergence` with guaranteed non-vacuous commensurable horizons, while
 `thm1_oh_convergence_repair` and `thm1_strict_pos_trapezoid_oh_repair` recover the `O(h)` error
-rate and dyadic discrepancy bound under `IsPiecewiseSmoothOn B_tilde` and `IsPiecewiseSmoothOn μ_B`,
-plus the remark on `C¹` smoothness along characteristics and jump propagation), Appendices A.7–A.8
-(`\label{lemma:Xpos}` and trapezoidal strict positivity of the predator age density), explicit
-counterexamples to unqualified positivity and the non-degenerate positive-prey/positive-birth
-Section 5 DDE discrepancy witness `exists_characteristicSolution_compiledDdeMaturationFlux_ne`,
+rate and dyadic discrepancy bound under `IsPiecewiseSmoothOn B_tilde` and
+`IsPiecewiseSmoothOn μ_B`, plus the remark on `C¹` smoothness along characteristics and jump
+propagation), Appendices A.7–A.8 (Lemma A.7 and trapezoidal strict positivity of the predator age
+density), explicit counterexamples to unqualified positivity and the non-degenerate
+positive-prey/positive-birth Section 5 DDE discrepancy witness
+`exists_characteristicSolution_compiledDdeMaturationFlux_ne`,
 and a joint intended-domain witness for Table 2 of Luis Suarez, Maria K. Cameron, William F.
 Fagan, and Doron Levy, *A predator-prey model with age-structured role reversal*
 (`arXiv:2502.19748v2`), using standard Lean axioms.
@@ -517,8 +518,9 @@ theorem thm1 {r a s b k g ζ μ_M ρ ν τ_star x₀ T τ_0max : ℝ} {B_tilde �
     (hT : 0 ≤ T) (hτ_star : 0 < τ_star) (hζ : 0 < ζ) (hx₀ : 0 < x₀) (hτ0 : 0 ≤ τ_0max)
     (hu₀_smooth : IsPiecewiseSmoothOn u₀ 0 τ_0max) (hu₀_supp : ∀ τ, τ_0max < τ → u₀ τ = 0)
     (hu₀_nn : ∀ τ ∈ Icc 0 τ_0max, 0 ≤ u₀ τ) (hk : 0 ≤ k)
-    (hB_cont : Continuous B_tilde) (hB_pos : ∀ τ : ℝ, 0 ≤ τ → 0 < B_tilde τ)
-    (hB_bdd : ∃ B₀ : ℝ, ∀ τ : ℝ, 0 ≤ τ → |B_tilde τ| ≤ B₀) (hμB_cont : Continuous μ_B) :
+    (hB_cont : ContinuousOn B_tilde (Ici 0)) (hB_pos : ∀ τ : ℝ, 0 ≤ τ → 0 < B_tilde τ)
+    (hB_bdd : ∃ B₀ : ℝ, ∀ τ : ℝ, 0 ≤ τ → |B_tilde τ| ≤ B₀)
+    (hμB_cont : ContinuousOn μ_B (Ici 0)) :
     0 < ν → 0 < ρ → 0 < r → 0 < a → 0 < s → 0 < b → 0 < μ_M → 0 ≤ g →
     (∀ τ : ℝ, 0 ≤ τ → 0 < μ_B τ) →
     ∃ T_star ∈ Icc 0 T, (0 < T → 0 < T_star) ∧ ∃ (x : ℝ → ℝ) (u : ℝ → ℝ → ℝ),
@@ -561,8 +563,7 @@ theorem thm1 {r a s b k g ζ μ_M ρ ν τ_star x₀ T τ_0max : ℝ} {B_tilde �
   intro _ _ _ _ _ _ _ _ _
   obtain ⟨x, u, hTex_Icc, hTex_pos, hsol_ex, _, _, _, _⟩ := lemma_existence_of_continuousOn
     r a s b k g ζ μ_M ρ ν τ_star x₀ T (|x₀| + (∫ τ in Ici 0, |u₀ τ|) + 1) τ_0max B_tilde μ_B u₀
-    hT hτ_star.le hτ0 hu₀_smooth hu₀_supp hμB_cont.continuousOn hB_cont.continuousOn
-    hB_bdd (by linarith)
+    hT hτ_star.le hτ0 hu₀_smooth hu₀_supp hμB_cont hB_cont hB_bdd (by linarith)
   obtain ⟨T_star, hTstar_le, hTstar_nn, hTstar_pos, hcomm⟩ :
       ∃ T_star : ℝ, T_star ≤ cylinderExitTime T (|x₀| + (∫ τ in Ici 0, |u₀ τ|) + 1) x u ∧
         0 ≤ T_star ∧ (0 < T → 0 < T_star) ∧
@@ -577,19 +578,21 @@ theorem thm1 {r a s b k g ζ μ_M ρ ν τ_star x₀ T τ_0max : ℝ} {B_tilde �
         exists_rat_commensurable_horizon (hTex_pos hT_pos) hτ_star hτ0
       exact ⟨T_star, hIoc.2, hIoc.1.le, fun _ ↦ hIoc.1, fun _ ↦ hcomm⟩
   have hsol := isCharacteristicSolution_mono_time hsol_ex hTstar_le
+  have hB_meas : AEStronglyMeasurable B_tilde (volume.restrict (Ici 0)) :=
+    hB_cont.aestronglyMeasurable measurableSet_Ici
   have hx_pos := lemma_x_pos hsol hTstar_nn hτ_star.le hτ0 hu₀_smooth hu₀_supp
-    hμB_cont.continuousOn hB_cont.measurable.aestronglyMeasurable hB_bdd hx₀
+    hμB_cont hB_meas hB_bdd hx₀
   exact ⟨T_star, ⟨hTstar_nn, hTstar_le.trans hTex_Icc.2⟩, hTstar_pos, x, u, hsol,
     fun _ _ hsol₂ ↦ lemma_unique hsol hsol₂ hTstar_nn hτ_star.le hτ0 hu₀_supp hB_cont hμB_cont
-      hB_bdd, hx_pos, lemma_u_nonneg hsol hTstar_nn hτ0 hu₀_supp hμB_cont.continuousOn
-      hB_cont.measurable.aestronglyMeasurable hB_bdd hk hζ.le (fun τ hτ ↦ (hB_pos τ hτ).le)
+      hB_bdd, hx_pos, lemma_u_nonneg hsol hTstar_nn hτ0 hu₀_supp hμB_cont
+      hB_meas hB_bdd hk hζ.le (fun τ hτ ↦ (hB_pos τ hτ).le)
       hu₀_nn fun t ht ↦ (hx_pos t ht).le, fun _ ht _ hτ ↦
-      predator_eq_zero_of_gt_maxAge hsol hμB_cont.continuousOn hτ0 hu₀_supp ht hτ,
+      predator_eq_zero_of_gt_maxAge hsol hμB_cont hτ0 hu₀_supp ht hτ,
     fun hTs_pos ↦ ⟨hcomm hTs_pos, eulerTrajectory_continuous_convergence hTs_pos hτ_star.le hτ0
-      hu₀_smooth hu₀_supp hB_cont.continuousOn hB_bdd hμB_cont.continuousOn hsol,
+      hu₀_smooth hu₀_supp hB_cont hB_bdd hμB_cont hsol,
       fun {h N₁ N₂} hh hN₂ hN1τ hN2τ {n} hn ↦ tendsto_dyadic_eulerTrajectory_of_continuous
-        hTs_pos hτ_star.le hτ0 hu₀_smooth hu₀_supp hB_cont.continuousOn hB_bdd
-        hμB_cont.continuousOn hsol hh hN₂ hN1τ hN2τ hn⟩⟩
+        hTs_pos hτ_star.le hτ0 hu₀_smooth hu₀_supp hB_cont hB_bdd
+        hμB_cont hsol hh hN₂ hN1τ hN2τ hn⟩⟩
 
 /-- Sharp trapezoidal positivity repair of Theorem 1: assuming `0 < τ_0max` and `u₀ > 0` on
 `[0, τ_0max)`, `u t τ > 0` on `{(t, τ) | t ∈ [0, T_star], τ ∈ [0, maxAge τ_0max t)}`, vanishes
@@ -600,8 +603,9 @@ theorem thm1_strict_pos_trapezoid {r a s b k g ζ μ_M ρ ν τ_star x₀ T τ_0
     (hT : 0 ≤ T) (hτ_star : 0 < τ_star) (hζ : 0 < ζ) (hx₀ : 0 < x₀) (hτ0_pos : 0 < τ_0max)
     (hu₀_smooth : IsPiecewiseSmoothOn u₀ 0 τ_0max) (hu₀_supp : ∀ τ, τ_0max < τ → u₀ τ = 0)
     (hu₀_nn : ∀ τ ∈ Icc 0 τ_0max, 0 ≤ u₀ τ) (hu₀_pos : ∀ τ ∈ Ico 0 τ_0max, 0 < u₀ τ) (hk : 0 ≤ k)
-    (hB_cont : Continuous B_tilde) (hB_pos : ∀ τ : ℝ, 0 ≤ τ → 0 < B_tilde τ)
-    (hB_bdd : ∃ B₀ : ℝ, ∀ τ : ℝ, 0 ≤ τ → |B_tilde τ| ≤ B₀) (hμB_cont : Continuous μ_B) :
+    (hB_cont : ContinuousOn B_tilde (Ici 0)) (hB_pos : ∀ τ : ℝ, 0 ≤ τ → 0 < B_tilde τ)
+    (hB_bdd : ∃ B₀ : ℝ, ∀ τ : ℝ, 0 ≤ τ → |B_tilde τ| ≤ B₀)
+    (hμB_cont : ContinuousOn μ_B (Ici 0)) :
     0 < ν → 0 < ρ → 0 < r → 0 < a → 0 < s → 0 < b → 0 < μ_M → 0 ≤ g →
     (∀ τ : ℝ, 0 ≤ τ → 0 < μ_B τ) →
     ∃ T_star ∈ Icc 0 T, (0 < T → 0 < T_star) ∧ ∃ (x : ℝ → ℝ) (u : ℝ → ℝ → ℝ),
@@ -649,10 +653,10 @@ theorem thm1_strict_pos_trapezoid {r a s b k g ζ μ_M ρ ν τ_star x₀ T τ_0
     thm1 hT hτ_star hζ hx₀ hτ0_pos.le hu₀_smooth hu₀_supp hu₀_nn hk hB_cont hB_pos hB_bdd hμB_cont
       hν hρ hr ha hs hb hμM hg hμB_pos
   exact ⟨T_star, hTs_Icc, hTs_pos, x, u, hsol, huniq, hx_pos, hu_nn, lemma_u_pos_trapezoid hsol
-    hTs_Icc.1 hτ_star.le hτ0_pos hu₀_smooth hu₀_supp hμB_cont.continuousOn
-    hB_cont.measurable.aestronglyMeasurable hB_bdd hu₀_pos hx_pos hk hζ.le (fun τ hτ ↦
+    hTs_Icc.1 hτ_star.le hτ0_pos hu₀_smooth hu₀_supp hμB_cont
+    (hB_cont.aestronglyMeasurable measurableSet_Ici) hB_bdd hu₀_pos hx_pos hk hζ.le (fun τ hτ ↦
       (hB_pos τ hτ).le) (Or.inr ⟨hζ, hB_pos⟩), fun hu₀_ge _ ht _ hτ ↦
-    predator_eq_zero_of_ge_maxAge hsol hμB_cont.continuousOn hτ0_pos.le hu₀_ge ht hτ, hsupp,
+    predator_eq_zero_of_ge_maxAge hsol hμB_cont hτ0_pos.le hu₀_ge ht hτ, hsupp,
     hconv⟩
 
 /-- Sharp `O(h)` convergence repair of Theorem 1: adding `IsPiecewiseSmoothOn B_tilde 0 (maxAge
@@ -664,8 +668,9 @@ theorem thm1_oh_convergence_repair {r a s b k g ζ μ_M ρ ν τ_star x₀ T τ_
     (hT : 0 ≤ T) (hτ_star : 0 < τ_star) (hζ : 0 < ζ) (hx₀ : 0 < x₀) (hτ0 : 0 ≤ τ_0max)
     (hu₀_smooth : IsPiecewiseSmoothOn u₀ 0 τ_0max) (hu₀_supp : ∀ τ, τ_0max < τ → u₀ τ = 0)
     (hu₀_nn : ∀ τ ∈ Icc 0 τ_0max, 0 ≤ u₀ τ) (hk : 0 ≤ k)
-    (hB_cont : Continuous B_tilde) (hB_pos : ∀ τ : ℝ, 0 ≤ τ → 0 < B_tilde τ)
-    (hB_bdd : ∃ B₀ : ℝ, ∀ τ : ℝ, 0 ≤ τ → |B_tilde τ| ≤ B₀) (hμB_cont : Continuous μ_B) :
+    (hB_cont : ContinuousOn B_tilde (Ici 0)) (hB_pos : ∀ τ : ℝ, 0 ≤ τ → 0 < B_tilde τ)
+    (hB_bdd : ∃ B₀ : ℝ, ∀ τ : ℝ, 0 ≤ τ → |B_tilde τ| ≤ B₀)
+    (hμB_cont : ContinuousOn μ_B (Ici 0)) :
     0 < ν → 0 < ρ → 0 < r → 0 < a → 0 < s → 0 < b → 0 < μ_M → 0 ≤ g →
     (∀ τ : ℝ, 0 ≤ τ → 0 < μ_B τ) →
     IsPiecewiseSmoothOn B_tilde 0 (maxAge τ_0max T) →
@@ -725,11 +730,11 @@ theorem thm1_oh_convergence_repair {r a s b k g ζ μ_M ρ ν τ_star x₀ T τ_
   have hμB_sm' := isPiecewiseSmoothOn_mono_right hmax_nn hmax_le hμB_sm
   exact ⟨(hconv hT_pos).1,
     eulerTrajectory_convergence_rate hT_pos hτ_star.le hτ0 hu₀_smooth hu₀_supp hB_sm'
-      hμB_cont.continuousOn hμB_sm' hsol,
+      hμB_cont hμB_sm' hsol,
     eulerTrajectory_dyadic_cauchy hT_pos hτ_star.le hτ0 hu₀_smooth hu₀_supp hB_sm'
-      hμB_cont.continuousOn hμB_sm' hsol,
+      hμB_cont hμB_sm' hsol,
     fun {h N₁ N₂} hh hN₂ hN1τ hN2τ {n} hn ↦ tendsto_dyadic_eulerTrajectory hT_pos hτ_star.le hτ0
-      hu₀_smooth hu₀_supp hB_sm' hμB_cont.continuousOn hμB_sm' hsol hh hN₂ hN1τ hN2τ hn⟩
+      hu₀_smooth hu₀_supp hB_sm' hμB_cont hμB_sm' hsol hh hN₂ hN1τ hN2τ hn⟩
 
 /-- Sharp trapezoidal positivity and `O(h)` convergence repair of Theorem 1: combines
 trapezoidal strict positivity (`0 < u t τ` for `τ < maxAge τ_0max t`) with the uniform `O(h)`
@@ -740,8 +745,9 @@ theorem thm1_strict_pos_trapezoid_oh_repair {r a s b k g ζ μ_M ρ ν τ_star x
     (hT : 0 ≤ T) (hτ_star : 0 < τ_star) (hζ : 0 < ζ) (hx₀ : 0 < x₀) (hτ0_pos : 0 < τ_0max)
     (hu₀_smooth : IsPiecewiseSmoothOn u₀ 0 τ_0max) (hu₀_supp : ∀ τ, τ_0max < τ → u₀ τ = 0)
     (hu₀_nn : ∀ τ ∈ Icc 0 τ_0max, 0 ≤ u₀ τ) (hu₀_pos : ∀ τ ∈ Ico 0 τ_0max, 0 < u₀ τ) (hk : 0 ≤ k)
-    (hB_cont : Continuous B_tilde) (hB_pos : ∀ τ : ℝ, 0 ≤ τ → 0 < B_tilde τ)
-    (hB_bdd : ∃ B₀ : ℝ, ∀ τ : ℝ, 0 ≤ τ → |B_tilde τ| ≤ B₀) (hμB_cont : Continuous μ_B) :
+    (hB_cont : ContinuousOn B_tilde (Ici 0)) (hB_pos : ∀ τ : ℝ, 0 ≤ τ → 0 < B_tilde τ)
+    (hB_bdd : ∃ B₀ : ℝ, ∀ τ : ℝ, 0 ≤ τ → |B_tilde τ| ≤ B₀)
+    (hμB_cont : ContinuousOn μ_B (Ici 0)) :
     0 < ν → 0 < ρ → 0 < r → 0 < a → 0 < s → 0 < b → 0 < μ_M → 0 ≤ g →
     (∀ τ : ℝ, 0 ≤ τ → 0 < μ_B τ) →
     IsPiecewiseSmoothOn B_tilde 0 (maxAge τ_0max T) →
@@ -797,10 +803,10 @@ theorem thm1_strict_pos_trapezoid_oh_repair {r a s b k g ζ μ_M ρ ν τ_star x
     thm1_oh_convergence_repair hT hτ_star hζ hx₀ hτ0_pos.le hu₀_smooth hu₀_supp hu₀_nn hk hB_cont
       hB_pos hB_bdd hμB_cont hν hρ hr ha hs hb hμM hg hμB_pos hB_sm hμB_sm
   exact ⟨T_star, hTs_Icc, hTs_pos, x, u, hsol, huniq, hx_pos, hu_nn, lemma_u_pos_trapezoid hsol
-    hTs_Icc.1 hτ_star.le hτ0_pos hu₀_smooth hu₀_supp hμB_cont.continuousOn
-    hB_cont.measurable.aestronglyMeasurable hB_bdd hu₀_pos hx_pos hk hζ.le (fun τ hτ ↦
+    hTs_Icc.1 hτ_star.le hτ0_pos hu₀_smooth hu₀_supp hμB_cont
+    (hB_cont.aestronglyMeasurable measurableSet_Ici) hB_bdd hu₀_pos hx_pos hk hζ.le (fun τ hτ ↦
       (hB_pos τ hτ).le) (Or.inr ⟨hζ, hB_pos⟩), fun hu₀_ge _ ht _ hτ ↦
-    predator_eq_zero_of_ge_maxAge hsol hμB_cont.continuousOn hτ0_pos.le hu₀_ge ht hτ, hsupp,
+    predator_eq_zero_of_ge_maxAge hsol hμB_cont hτ0_pos.le hu₀_ge ht hτ, hsupp,
     hconv⟩
 
 /-- Genuine-carrier counterexample to unqualified strict positivity in Theorem 1: with `u₀ ≡ 0`,
@@ -841,8 +847,8 @@ theorem thm1_counterexample_zero_u0 :
     fun _ _ ↦ zero_lt_one, ⟨1, fun _ _ ↦ by norm_num⟩, continuous_const, fun _ _ ↦ zero_lt_one⟩,
     hsol, fun _ hTs _ _ hsol' t ht τ hτ ↦ ((lemma_unique (τ_0max := 1)
     (isCharacteristicSolution_mono_time hsol hTs.2) hsol' hTs.1 zero_le_one zero_le_one
-    (fun _ _ ↦ rfl) continuous_const continuous_const ⟨1, fun _ _ ↦ by norm_num⟩).2.2 t ht τ
-    hτ).symm⟩
+    (fun _ _ ↦ rfl) continuous_const.continuousOn continuous_const.continuousOn
+    ⟨1, fun _ _ ↦ by norm_num⟩).2.2 t ht τ hτ).symm⟩
 
 /-- Genuine-carrier counterexample showing strict positivity fails outside the trapezoid
 `τ < maxAge τ_0max t` for `u₀ τ = if τ < 1 then (1 - τ)^2 else 0`. -/
@@ -868,9 +874,10 @@ theorem thm1_counterexample_outside_trapezoid :
     fun _ h ↦ by dsimp [u₀]; rw [ite_eq_left h.2]; exact sq_pos_of_pos (sub_pos.mpr h.2)
   obtain ⟨T_star, hTs_Icc, hTs_pos, x, u, hsol, _, _, _, hu_trap, _, _, _⟩ :=
     thm1_strict_pos_trapezoid zero_le_one zero_lt_one zero_lt_one zero_lt_one zero_lt_one hu₀_sm
-      (fun _ h ↦ hu₀_ge _ h.le) hu₀_nn hu₀_pos zero_le_one continuous_const (fun _ _ ↦ zero_lt_one)
-      ⟨1, fun _ _ ↦ by norm_num⟩ continuous_const zero_lt_one zero_lt_one zero_lt_one zero_lt_one
-      zero_lt_one zero_lt_one zero_lt_one zero_le_one fun _ _ ↦ zero_lt_one
+      (fun _ h ↦ hu₀_ge _ h.le) hu₀_nn hu₀_pos zero_le_one continuous_const.continuousOn
+      (fun _ _ ↦ zero_lt_one) ⟨1, fun _ _ ↦ by norm_num⟩ continuous_const.continuousOn
+      zero_lt_one zero_lt_one zero_lt_one zero_lt_one zero_lt_one zero_lt_one zero_lt_one
+      zero_le_one fun _ _ ↦ zero_lt_one
   exact ⟨hu₀_sm, fun _ h ↦ hu₀_ge _ h.le, hu₀_nn, hu₀_pos, hu₀_ge, ⟨T_star,
     ⟨hTs_pos zero_lt_one, hTs_Icc.2⟩, x, u, hsol, hu_trap⟩, fun hμB _ hsol' _ ht _ hτ ↦
     predator_eq_zero_of_ge_maxAge hsol' hμB zero_le_one hu₀_ge ht hτ⟩

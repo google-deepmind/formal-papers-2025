@@ -42,7 +42,7 @@ supports*, `arXiv:2512.07373v3` (`main.tex`).
 - Remark 3.8: scaling,
   affine-equivalence, embedding, and projection invariance.
 - Lemma 3.9, Lemma 3.10,
-  Prop. 3.11 (`\label{prop:simplexNP:pos:sing:SONC}`, Eq. (3.7)):
+  Proposition 3.11 (Eq. (3.7), `main.tex:1693-1713`):
   `isCopositive_of_isCircuitSignomial_posSingSet_nonempty`, `vertexBarycentricCoord`,
   `one_mem_posSingSet_iff_barycentric_sum`, `extendedCircuitComponent`,
   `exists_circuit_sum_of_isExtendedCircuit_posSingSet_nonempty`,

@@ -57,7 +57,7 @@ Section 5 compiled-source discrepancies (lines 3075–3078, 3286/3361–3364, 34
 3533/3538–3539, and 3686–3701) are documented in `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -72,7 +72,7 @@ def finNeg {L : ℕ} (s : Fin L) : Fin L :=
 
 /-- Coordinate value of `finNeg`. -/
 @[simp, grind =]
-theorem finNeg_val {L : ℕ} (s : Fin L) : (finNeg s).val = (L - s.val) % L :=
+theorem finNeg_val {L : ℕ} (s : Fin L) : (finNeg s).val = (L - s.val) % L := by
   rfl
 
 /-- `finNeg` is an involution on `Fin L`. -/
@@ -92,7 +92,7 @@ noncomputable def fourierPhase (L : ℕ) (k : ℤ) : ℂ :=
 
 /-- Definitional formula for `fourierPhase`. -/
 theorem fourierPhase_def (L : ℕ) (k : ℤ) :
-    fourierPhase L k = Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / (L : ℂ)) :=
+    fourierPhase L k = Complex.exp (2 * Real.pi * Complex.I * (k : ℂ) / (L : ℂ)) := by
   rfl
 
 /-- Multiplicativity of `fourierPhase`: $\omega_L(k_1 + k_2) = \omega_L(k_1)\omega_L(k_2)$. -/
@@ -572,7 +572,7 @@ theorem samuelMomentumAction_def (h_s h_ms v_t v_mt a₁ a₂ a₃ a₄ : ℂ) :
         a₂ • (grassmannGen 3 * grassmannGen 5) +
         a₄ • (grassmannGen 2 * grassmannGen 4) +
         a₂ • (grassmannGen 7 * grassmannGen 1) +
-        a₄ • (grassmannGen 6 * grassmannGen 0) :=
+        a₄ • (grassmannGen 6 * grassmannGen 0) := by
   rfl
 
 /-- Exact $4 \times 4$ bipartite bilinear matrix obtained from `samuelMomentumAction` by the
@@ -746,7 +746,7 @@ noncomputable def fermionicDet (z_h z_v p_x p_y : ℝ) : ℝ :=
 theorem fermionicDet_def (z_h z_v p_x p_y : ℝ) :
     fermionicDet z_h z_v p_x p_y =
       (1 + z_h ^ 2) * (1 + z_v ^ 2) + 2 * (1 - z_v ^ 2) * z_h * Real.cos p_x +
-        2 * (1 - z_h ^ 2) * z_v * Real.cos p_y :=
+        2 * (1 - z_h ^ 2) * z_v * Real.cos p_y := by
   rfl
 
 /-- Shifting both momenta by $\pi$ converts `fermionicDet` identically into
@@ -857,7 +857,7 @@ theorem fermionicReducedFreeEnergy_def (z_h z_v : ℝ) (M N : ℕ) :
         ∑ s ∈ Finset.range M, ∑ t ∈ Finset.range N,
           Real.log (fermionicDet z_h z_v
             (-Real.pi + (s : ℝ) * (2 * Real.pi / M))
-            (-Real.pi + (t : ℝ) * (2 * Real.pi / N))) :=
+            (-Real.pi + (t : ℝ) * (2 * Real.pi / N))) := by
   rfl
 
 private lemma fermionicDet_tanh_pos {K₁ K₂ : ℝ}

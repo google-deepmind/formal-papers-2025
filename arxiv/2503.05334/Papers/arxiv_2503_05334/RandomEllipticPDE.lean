@@ -41,7 +41,7 @@ normal random variables.
 
 * `pdeCoeffCoord`, `pdeCoeff`, `pdeIntegrationConst`, `pdeSolution`:
   diffusion coefficient `a^s(x, y)`, normalization constant `c(y)`, and closed-form solution
-  `u^s(x, y)` (`\eqref{us}`).
+  `u^s(x, y)` (`Eq. (4.5)`).
 * `pdeSolution_zero`, `pdeSolution_one`, `hasDerivAt_pdeSolution`, `contDiff_pdeSolution_space`,
   `hasDerivAt_pdeCoeff_mul_deriv_pdeSolution`, `pdeSolution_ode`, `eq_pdeSolution_of_ode`:
   verification of the Dirichlet boundary conditions, smoothness, differential equation, and
@@ -60,7 +60,7 @@ normal random variables.
 
 ## Source correspondence
 
-Corresponds to Section 4.3 (`lines 667–730`, `\eqref{us}` and `\eqref{weightf}`) of
+Corresponds to Section 4.3 (`lines 667–730`, `Eq. (4.5)` and `Eq. (4.6)`) of
 `median_main.tex`.
 -/
 
@@ -78,7 +78,8 @@ namespace Papers.arxiv_2503_05334
 section PdeDefinition
 
 /-- Coordinate decay coefficient `b_j = (j + 1)^(-2)` (0-based indexing). -/
-@[expose] def pdeCoeffCoord (j : ℕ) : ℝ := ((j : ℝ) + 1) ^ (-2 : ℤ)
+@[expose, nolint defsWithUnderscore]
+def pdeCoeffCoord (j : ℕ) : ℝ := ((j : ℝ) + 1) ^ (-2 : ℤ)
 
 /-- Definitional equation for `pdeCoeffCoord`. -/
 lemma pdeCoeffCoord_def (j : ℕ) : pdeCoeffCoord j = ((j : ℝ) + 1) ^ (-2 : ℤ) := rfl
@@ -105,7 +106,8 @@ lemma pdeCoeffCoord_le_one_of_pos {j : ℕ} (hj : 1 ≤ j) :
 
 /-- Log-normal random diffusion coefficient
 `a^s(x, y) = exp (∑_{j=0}^{s-1} (j + 1)^{-2} sin(2 (j + 1) π x) y_j)`. -/
-@[expose] def pdeCoeff (s : ℕ) (x : ℝ) (y : Fin s → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def pdeCoeff (s : ℕ) (x : ℝ) (y : Fin s → ℝ) : ℝ :=
   Real.exp (∑ j : Fin s, pdeCoeffCoord j.1 * Real.sin (2 * ((j : ℝ) + 1) * Real.pi * x) * y j)
 
 /-- Definitional equation for `pdeCoeff`. -/
@@ -146,7 +148,8 @@ lemma continuous_pdeCoeff_space (s : ℕ) (y : Fin s → ℝ) :
   fun_prop
 
 /-- Integration constant `c(y) = (∫_0^1 x / a^s(x, y) dx) / (∫_0^1 1 / a^s(x, y) dx)`. -/
-@[expose] def pdeIntegrationConst (s : ℕ) (y : Fin s → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def pdeIntegrationConst (s : ℕ) (y : Fin s → ℝ) : ℝ :=
   (∫ x in (0 : ℝ)..1, x / pdeCoeff s x y) / (∫ x in (0 : ℝ)..1, (pdeCoeff s x y)⁻¹)
 
 /-- Definitional equation for `pdeIntegrationConst`. -/
@@ -188,8 +191,9 @@ lemma pdeIntegrationConst_zero (s : ℕ) : pdeIntegrationConst s 0 = 1 / 2 := by
   simp_rw [pdeCoeff_zero_y, div_one, inv_one, integral_id, intervalIntegral.integral_const]
   norm_num
 
-/-- Closed-form solution `u^s(x, y) = ∫_0^x (c(y) - t) / a^s(t, y) dt` (`\eqref{us}`). -/
-@[expose] def pdeSolution (s : ℕ) (x : ℝ) (y : Fin s → ℝ) : ℝ :=
+/-- Closed-form solution `u^s(x, y) = ∫_0^x (c(y) - t) / a^s(t, y) dt` (`Eq. (4.5)`). -/
+@[expose, nolint defsWithUnderscore]
+def pdeSolution (s : ℕ) (x : ℝ) (y : Fin s → ℝ) : ℝ :=
   ∫ t in (0 : ℝ)..x, (pdeIntegrationConst s y - t) / pdeCoeff s t y
 
 /-- Definitional equation for `pdeSolution`. -/
@@ -917,13 +921,15 @@ end ExponentialBounds
 section GrahamParameters
 
 /-- Moment exponent `λ = 0.55` (`11 / 20`) from Section 4.3 / Graham et al. (2015). -/
-@[expose] def pdeLambda : ℝ := 11 / 20
+@[expose, nolint defsWithUnderscore]
+def pdeLambda : ℝ := 11 / 20
 
 /-- Definitional equation for `pdeLambda`. -/
 lemma pdeLambda_def : pdeLambda = 11 / 20 := rfl
 
 /-- Fourier decay parameter `η = (2λ - 1) / (4λ) = 1 / 22`. -/
-@[expose] def pdeEta : ℝ := (2 * pdeLambda - 1) / (4 * pdeLambda)
+@[expose, nolint defsWithUnderscore]
+def pdeEta : ℝ := (2 * pdeLambda - 1) / (4 * pdeLambda)
 
 /-- Definitional equation for `pdeEta`. -/
 lemma pdeEta_def : pdeEta = (2 * pdeLambda - 1) / (4 * pdeLambda) := rfl
@@ -936,7 +942,8 @@ lemma pdeEta_mem_Ioo : pdeEta ∈ Ioo (0 : ℝ) (1 / 2) := by
   rw [pdeEta_eq]; exact ⟨by norm_num, by norm_num⟩
 
 /-- Exponential decay rates `α_j` (`j = 0` uses `b₁ = 1`, `j ≥ 1` uses `b₂ = 1/4`). -/
-@[expose] def pdeAlpha (j : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def pdeAlpha (j : ℕ) : ℝ :=
   if j = 0 then (pdeCoeffCoord 0 + √((pdeCoeffCoord 0) ^ 2 + 1 - (2 * pdeLambda)⁻¹)) / 2
   else (pdeCoeffCoord 1 + √((pdeCoeffCoord 1) ^ 2 + 1 - (2 * pdeLambda)⁻¹)) / 2
 
@@ -975,8 +982,9 @@ theorem pdeCoeffCoord_lt_pdeAlpha (j : ℕ) : pdeCoeffCoord j < pdeAlpha j := by
 lemma pdeAlpha_pos (j : ℕ) : 0 < pdeAlpha j :=
   (pdeCoeffCoord_pos j).trans (pdeCoeffCoord_lt_pdeAlpha j)
 
-/-- Exponential coordinate weight function `ψ_j(t) = exp (-α_j |t|)` (`\eqref{weightf}`). -/
-@[expose] def pdeWeight (s : ℕ) (j : Fin s) (t : ℝ) : ℝ :=
+/-- Exponential coordinate weight function `ψ_j(t) = exp (-α_j |t|)` (`Eq. (4.6)`). -/
+@[expose, nolint defsWithUnderscore]
+def pdeWeight (s : ℕ) (j : Fin s) (t : ℝ) : ℝ :=
   expWeight 1 (pdeAlpha j.1) t
 
 /-- Definitional equation for `pdeWeight`. -/
@@ -989,7 +997,7 @@ lemma pdeWeight_apply (s : ℕ) (j : Fin s) (t : ℝ) :
     pdeWeight s j t = Real.exp (-pdeAlpha j.1 * |t|) := by
   rw [pdeWeight_def, expWeight_apply, one_mul]
 
-/-- Squared coordinate weight `(ψ_j(t))^2 = exp (-2 α_j |t|)` matching `\eqref{weightf}`. -/
+/-- Squared coordinate weight `(ψ_j(t))^2 = exp (-2 α_j |t|)` matching `Eq. (4.6)`. -/
 lemma pdeWeight_sq_eq (s : ℕ) (j : Fin s) (t : ℝ) :
     (pdeWeight s j t) ^ 2 = Real.exp (-2 * pdeAlpha j.1 * |t|) := by
   rw [pdeWeight_apply, ← Real.exp_nat_mul]; congr 1; push_cast; ring
@@ -1012,7 +1020,8 @@ theorem thetaFourierCoeff_pdeWeight_le {s : ℕ} (j : Fin s) {h : ℤ} (hh : h �
     zero_lt_one (pdeAlpha_pos j.1).le pdeEta_mem_Ioo.1 pdeEta_mem_Ioo.2 hh
 
 /-- Parameter `ρ_j(λ) = 2 (C_j)^λ ζ(λ + 1/2)` from Section 4.3 / Graham et al. (2015). -/
-@[expose] def pdeRho (j : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def pdeRho (j : ℕ) : ℝ :=
   2 * (gaussianExpFourierConst 1 (pdeAlpha j) pdeEta) ^ pdeLambda *
     (riemannZeta (pdeLambda + 1 / 2)).re
 
@@ -1058,7 +1067,8 @@ lemma pdeRho_pos (j : ℕ) : 0 < pdeRho j := by
     hzeta_pos
 
 /-- Effective coordinate factor `b̃_j^2 = b_j^2 / (2 exp(b_j^2 / 2) Φ(b_j))`. -/
-@[expose] def pdeBTildeSq (j : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def pdeBTildeSq (j : ℕ) : ℝ :=
   (pdeCoeffCoord j) ^ 2 / (2 * Real.exp ((pdeCoeffCoord j) ^ 2 / 2) *
     cdf (gaussianReal 0 1) (pdeCoeffCoord j))
 
@@ -1075,7 +1085,8 @@ lemma pdeBTildeSq_pos (j : ℕ) : 0 < pdeBTildeSq j := by
     (TauCeti.Probability.cdf_gaussianReal_pos 0 one_ne_zero (pdeCoeffCoord j)))
 
 /-- Graham et al. (2015) POD weight parameters `γ_u` for Section 4.3. -/
-@[expose] def pdeGamma (s : ℕ) (u : Finset (Fin s)) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def pdeGamma (s : ℕ) (u : Finset (Fin s)) : ℝ :=
   ((u.card.factorial : ℝ) ^ 2 / (Real.log 2) ^ (2 * u.card) *
     ∏ j ∈ u, pdeBTildeSq j.1 / ((pdeAlpha j.1 - pdeCoeffCoord j.1) * pdeRho j.1)) ^
     (1 / (1 + pdeLambda))
@@ -1125,7 +1136,8 @@ end GrahamParameters
 section MedianQMCConvergence
 
 /-- Explicit worst-case error threshold `ε(δ, λ)` instantiated for the Section 4.3 PDE weights. -/
-@[expose] def pdeCor1Eps (s N : ℕ) (δ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def pdeCor1Eps (s N : ℕ) (δ : ℝ) : ℝ :=
   ((δ * (N.totient : ℝ))⁻¹ * ∑ u ∈ (Finset.univ : Finset (Finset (Fin s))).erase ∅,
     (pdeGamma s u) ^ pdeLambda * ∏ j ∈ u, pdeRho j.1) ^ (1 / (2 * pdeLambda))
 

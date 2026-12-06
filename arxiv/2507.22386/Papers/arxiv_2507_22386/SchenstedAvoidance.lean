@@ -42,14 +42,14 @@ algebra* (`arXiv:2507.22386`).
 ## Source correspondence
 
 * `rooksn.tex`:
-  - Section 2.9.3 (`lines 6180–6229`): `\label{thm.num-avoid2}` (`card_avInc_inter_avDec`).
+  - Section 2.9.3 (`lines 6180–6229`): `thm.num-avoid2` (`card_avInc_inter_avDec`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_22386
 
@@ -160,6 +160,7 @@ theorem knuthRel_reverse {α : Type*} [LinearOrder α] {u v : List α} (h : Knut
   | trans _ _ _ _ _ ih₁ ih₂ => exact knuthRel_trans ih₁ ih₂
 
 /-- Row reading word of a row-listed tableau (rows read bottom to top, left to right). -/
+@[expose]
 def rowWordRows {α : Type*} (T : List (List α)) : List α := T.reverse.flatten
 
 /-- Defining equation for `rowWordRows`. -/
@@ -843,6 +844,7 @@ end KnuthEquivalence
 section TableauTranspose
 
 /-- Transpose a list of tableau rows by reading its columns from left to right. -/
+@[expose]
 def transposeRows {α : Type*} (T : List (List α)) : List (List α) :=
   List.ofFn fun j : Fin (T.headD []).length ↦ T.filterMap fun r ↦ r[j.1]?
 

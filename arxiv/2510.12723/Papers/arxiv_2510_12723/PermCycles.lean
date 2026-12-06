@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.FieldSimp
 /-!
 # Choice Sequences, Canonical Cycle Form, and the Harmonic Mean Lemma
 
-Formalizes Sections 3.4, 3.5, and 4.5 of `arXiv:2510.12723`: `ChoiceSeq`, `choiceSelect`,
+Formalizes Sections 3.4, 3.5, and 4.5 of `arXiv:2510.12723v1`: `ChoiceSeq`, `choiceSelect`,
 `choiceAct`, `choiceActEquiv`, `cycleOfChoiceSeq`, `canonCycleLists`, `IsCanonCycleLists`,
 `cycComp`, `CanonCycleList`, `KAlpha`, `lem:z-harmonic` (`compProdZ` vs `TauCeti.zPart`),
 `PermOnSet`, `cycCompOnSet`, `KAlphaSet`, and cycle helpers (`cycIndex`, `cycleBarSeq`,
@@ -34,7 +34,7 @@ Sec 3.4 (663-695, 709-733): `canonCycleLists`, `cycComp`, `KAlpha`, `lem:z-harmo
 Secs 3.5 & 4.5 (1044-1067): `PermOnSet`, `KAlphaSet`, `cycIndex`, `cycleBarSeq`. No errata.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_12723
 
@@ -294,7 +294,7 @@ end PermListHelpers
 section CanonicalCycles
 variable {ι : Type*} [LinearOrder ι]
 /-- Predicate holding when `m : ι` is the minimum element of its `π`-cycle. -/
-def orbitMinPred (π : Equiv.Perm ι) (m : ι) : Prop := ∀ y : ι, π.SameCycle m y → m ≤ y
+@[expose] def orbitMinPred (π : Equiv.Perm ι) (m : ι) : Prop := ∀ y : ι, π.SameCycle m y → m ≤ y
 /-- Every element belongs to the cycle of a unique orbit minimum. -/
 theorem exists_orbitMinPred [Finite ι] (π : Equiv.Perm ι) (x : ι) :
     ∃ m : ι, orbitMinPred π m ∧ π.SameCycle m x := by
@@ -335,6 +335,7 @@ theorem mem_orbitList_iff (y : ι) : y ∈ orbitList π x ↔ π.SameCycle x y :
 end
 /-- Canonical cycle decomposition of `π : Equiv.Perm ι`: cycles ordered by decreasing minimum
 element, each starting at its minimum element (including fixed points as length-`1` cycles). -/
+@[expose]
 def canonCycleLists (π : Equiv.Perm ι) : List (List ι) :=
   ((univ.filter (orbitMinPred π)).sort (· ≥ ·)).map (orbitList π)
 /-- Predicate characterizing canonical cycle lists covering `ι`. -/
@@ -430,7 +431,7 @@ private theorem sum_length_canonCycleLists {ι : Type*} [Fintype ι] [LinearOrde
   rw [← List.length_flatten, ← List.toFinset_card_of_nodup h.flatten_nodup]
   congr 1; exact eq_univ_iff_forall.mpr fun x ↦ List.mem_toFinset.mpr (h.mem_flatten x)
 /-- Cycle-length composition `cycC(π)` of `π : Equiv.Perm (Fin n)`. -/
-def cycComp {n : ℕ} (π : Equiv.Perm (Fin n)) : Composition n where
+@[expose] def cycComp {n : ℕ} (π : Equiv.Perm (Fin n)) : Composition n where
   blocks := (canonCycleLists π).map List.length
   blocks_pos := by intro _ hd; rcases List.mem_map.mp hd with ⟨cyc, hc, rfl⟩
                    exact List.length_pos_iff.mpr ((canonCycleLists_isCanon π).nonempty cyc hc)
@@ -506,7 +507,7 @@ theorem compProdZ_append_singleton {m d : ℕ} (α : Composition (m + d)) (α₀
     α₀.blocks_sum, prod_congr rfl fun i hi ↦ by
       rw [List.take_append_of_le_length (mem_range.mp hi)]]
 /-- Cast a `Composition m` along an equality `m = n`. -/
-def compCast {m n : ℕ} (h : m = n) (α : Composition m) : Composition n where
+@[expose] def compCast {m n : ℕ} (h : m = n) (α : Composition m) : Composition n where
   blocks := α.blocks; blocks_pos := α.blocks_pos; blocks_sum := h ▸ α.blocks_sum
 @[simp] theorem compCast_blocks {m n : ℕ} (h : m = n) (α : Composition m) :
     (compCast h α).blocks = α.blocks := rfl
@@ -766,7 +767,7 @@ theorem canonCycleLists_permCongr {ι₁ ι₂ : Type*} [Fintype ι₁] [Fintype
       funext (formPerm_map _), ← List.map_map, ← permCongr_prod, formPerm_prod_canonCycleLists],
     canonCycleLists_formPerm_prod hcan]
 /-- Cycle composition `cycC(π)` for `π : PermOnSet S`. -/
-def cycCompOnSet {S : Finset ℕ} (π : PermOnSet S) : Composition S.card where
+@[expose] def cycCompOnSet {S : Finset ℕ} (π : PermOnSet S) : Composition S.card where
   blocks := (canonCycleLists π).map List.length
   blocks_pos := by intro _ hd; rcases List.mem_map.mp hd with ⟨c, hc, rfl⟩
                    exact List.length_pos_iff.mpr ((canonCycleLists_isCanon π).nonempty c hc)
@@ -798,12 +799,13 @@ theorem card_KAlphaSet_mul_compProdZ (S : Finset ℕ) (α : Composition S.card) 
     Fintype.card (KAlphaSet S α) * compProdZ α = S.card ! :=
   card_KAlphaSet S α ▸ card_KAlpha_mul_compProdZ α
 /-- Natural-number cycle list of `π : PermOnSet S`. -/
+@[expose]
 def canonCycleListsNat {S : Finset ℕ} (π : PermOnSet S) : List (List ℕ) :=
   (canonCycleLists π).map (List.map Subtype.val)
 /-- Optional cyc-index (first entry of a bar-sequence `s`). -/
 def cycIndex? {ι : Type*} (s : List ι) : Option ι := s.head?
 /-- Cyc-index of a bar-sequence of natural numbers (returns `0` on `[]`). -/
-def cycIndex (s : List ℕ) : ℕ := s.headD 0
+@[expose] def cycIndex (s : List ℕ) : ℕ := s.headD 0
 @[simp] theorem cycIndex_cons (a : ℕ) (s : List ℕ) : cycIndex (a :: s) = a := rfl
 /-- Extract the `j`-th bar-sequence `s_B(C)` of length `d` from cycle `cyc` (0-indexed). -/
 def cycleBarSeq {ι : Type*} (d j : ℕ) (cyc : List ι) : List ι := (cyc.drop (j * d)).take d
@@ -819,6 +821,7 @@ theorem cycleBars_flatten {ι : Type*} {d : ℕ} (hd : 0 < d) (xs : List ι) :
   | case1 => rfl | case2 _ _ h => exact absurd h hd.ne'
   | case3 a l _ ih => simp [ih, List.take_append_drop]
 /-- Cyclically shift `l` right by `k` positions so index `0` moves to index `k % l.length`. -/
+@[expose]
 def rotateRight {ι : Type*} (l : List ι) (k : ℕ) : List ι := l.rotate (l.length - k % l.length)
 theorem rotateRight_length {ι : Type*} (l : List ι) (k : ℕ) :
     (rotateRight l k).length = l.length := by simp [rotateRight]
@@ -828,6 +831,7 @@ theorem rotateRight_getElem {ι : Type*} (l : List ι) (hle : 0 < l.length) (k :
     (rotateRight l k)[k % l.length]'(by rw [rotateRight_length]; exact Nat.mod_lt _ hle) =
       l[0]'hle := by simp [rotateRight, Nat.add_sub_cancel' (Nat.mod_lt k hle).le]
 /-- Cyclically rotate a nonempty list so its minimum element appears first. -/
+@[expose]
 def rotateToMin {ι : Type*} [LinearOrder ι] : List ι → List ι
   | [] => []
   | a :: l => (a :: l).rotate ((a :: l).idxOf (l.foldl min a))

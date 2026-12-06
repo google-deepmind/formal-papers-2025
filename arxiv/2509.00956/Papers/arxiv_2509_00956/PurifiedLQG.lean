@@ -77,17 +77,17 @@ under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex`:
-  - Section 3 (`\eqref{eq:model}`): `LtvPlant`, `olState`, `olOutput`, `CausalPolicyFn`,
+  - Section 3 (Eq. (4)): `LtvPlant`, `olState`, `olOutput`, `CausalPolicyFn`,
     `IsCausalPolicy`, `clState`, `clOutput`, `clInput`.
-  - Section 4.1 (`\label{sec:purified-output}`, `\eqref{eq:noise-free}`): `noiseFreeState`,
+  - Section 4.1 (Eq. (6)): `noiseFreeState`,
     `noiseFreeOutput`, `pureNoiseState`, `purifiedOutput`, `toPurifiedPolicy`,
     `ofPurifiedPolicy`, and causal bijection theorems.
-  - Appendix (`\label{appendix}`): `stateTransition`, `stackedG`, `stackedH`, `stackedC`,
+  - Appendix: `stateTransition`, `stackedG`, `stackedH`, `stackedC`,
     `stackedD`, `stackedQ`, `stackedR`, `trajCost_eq_stacked`, `causalLinSubmodule`,
     `strictUpperSubmodule`, `strictUpperSubmodule_eq_orthogonal`, and feedback inversion.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00956
 
@@ -113,7 +113,7 @@ structure LtvPlant (T d m p : ℕ) where
 
 /-- Open-loop state trajectory `x_0, ..., x_T` of `plant` driven by control `u`, initial
 state `x₀`, and process noise `w`. -/
-def olState (plant : LtvPlant T d m p) (u : Fin T → EuclideanSpace ℝ (Fin m))
+@[expose] def olState (plant : LtvPlant T d m p) (u : Fin T → EuclideanSpace ℝ (Fin m))
     (x₀ : EuclideanSpace ℝ (Fin d)) (w : Fin T → EuclideanSpace ℝ (Fin d)) :
     Fin (T + 1) → EuclideanSpace ℝ (Fin d) :=
   Fin.induction x₀ fun t xt ↦
@@ -127,12 +127,14 @@ def olState (plant : LtvPlant T d m p) (u : Fin T → EuclideanSpace ℝ (Fin m)
     (x₀ : EuclideanSpace ℝ (Fin d)) (w : Fin T → EuclideanSpace ℝ (Fin d)) (t : Fin T) :
     olState plant u x₀ w t.succ =
       (plant.A t).toEuclideanLin (olState plant u x₀ w t.castSucc) +
-        (plant.B t).toEuclideanLin (u t) + w t :=
-  Fin.induction_succ (motive := fun _ ↦ EuclideanSpace ℝ (Fin d)) _ _ t
+        (plant.B t).toEuclideanLin (u t) + w t := by
+  dsimp only [olState]
+  exact Fin.induction_succ (motive := fun _ ↦ EuclideanSpace ℝ (Fin d)) x₀
+    (fun s xs ↦ (plant.A s).toEuclideanLin xs + (plant.B s).toEuclideanLin (u s) + w s) t
 
 /-- Open-loop output trajectory `y_0, ..., y_{T-1}` of `plant` driven by `u`, `x₀`, `w`, and
 measurement noise `v`. -/
-def olOutput (plant : LtvPlant T d m p) (u : Fin T → EuclideanSpace ℝ (Fin m))
+@[expose] def olOutput (plant : LtvPlant T d m p) (u : Fin T → EuclideanSpace ℝ (Fin m))
     (x₀ : EuclideanSpace ℝ (Fin d)) (w : Fin T → EuclideanSpace ℝ (Fin d))
     (v : Fin T → EuclideanSpace ℝ (Fin p)) (t : Fin T) : EuclideanSpace ℝ (Fin p) :=
   (plant.C t).toEuclideanLin (olState plant u x₀ w t.castSucc) + v t
@@ -144,7 +146,7 @@ def olOutput (plant : LtvPlant T d m p) (u : Fin T → EuclideanSpace ℝ (Fin m
       (plant.C t).toEuclideanLin (olState plant u x₀ w t.castSucc) + v t := rfl
 
 /-- Noise-free state trajectory `\hat{x}_0, ..., \hat{x}_T` initialized at `0` under `u`. -/
-def noiseFreeState (plant : LtvPlant T d m p) (u : Fin T → EuclideanSpace ℝ (Fin m)) :
+@[expose] def noiseFreeState (plant : LtvPlant T d m p) (u : Fin T → EuclideanSpace ℝ (Fin m)) :
     Fin (T + 1) → EuclideanSpace ℝ (Fin d) :=
   Fin.induction 0 fun t xhat ↦ (plant.A t).toEuclideanLin xhat + (plant.B t).toEuclideanLin (u t)
 
@@ -155,11 +157,13 @@ def noiseFreeState (plant : LtvPlant T d m p) (u : Fin T → EuclideanSpace ℝ 
     (u : Fin T → EuclideanSpace ℝ (Fin m)) (t : Fin T) :
     noiseFreeState plant u t.succ =
       (plant.A t).toEuclideanLin (noiseFreeState plant u t.castSucc) +
-        (plant.B t).toEuclideanLin (u t) :=
-  Fin.induction_succ (motive := fun _ ↦ EuclideanSpace ℝ (Fin d)) _ _ t
+        (plant.B t).toEuclideanLin (u t) := by
+  dsimp only [noiseFreeState]
+  exact Fin.induction_succ (motive := fun _ ↦ EuclideanSpace ℝ (Fin d)) 0
+    (fun s xs ↦ (plant.A s).toEuclideanLin xs + (plant.B s).toEuclideanLin (u s)) t
 
 /-- Noise-free output trajectory `\hat{y}_t = C_t \hat{x}_t` under control sequence `u`. -/
-def noiseFreeOutput (plant : LtvPlant T d m p) (u : Fin T → EuclideanSpace ℝ (Fin m))
+@[expose] def noiseFreeOutput (plant : LtvPlant T d m p) (u : Fin T → EuclideanSpace ℝ (Fin m))
     (t : Fin T) : EuclideanSpace ℝ (Fin p) :=
   (plant.C t).toEuclideanLin (noiseFreeState plant u t.castSucc)
 
@@ -170,7 +174,7 @@ def noiseFreeOutput (plant : LtvPlant T d m p) (u : Fin T → EuclideanSpace ℝ
 
 /-- Pure-noise (zero-input) state trajectory `x_t^{\mathrm{noise}}` initialized at `x₀` and driven
 by process noise `w`. -/
-def pureNoiseState (plant : LtvPlant T d m p) (x₀ : EuclideanSpace ℝ (Fin d))
+@[expose] def pureNoiseState (plant : LtvPlant T d m p) (x₀ : EuclideanSpace ℝ (Fin d))
     (w : Fin T → EuclideanSpace ℝ (Fin d)) : Fin (T + 1) → EuclideanSpace ℝ (Fin d) :=
   Fin.induction x₀ fun t xnoise ↦ (plant.A t).toEuclideanLin xnoise + w t
 
@@ -180,12 +184,14 @@ def pureNoiseState (plant : LtvPlant T d m p) (x₀ : EuclideanSpace ℝ (Fin d)
 @[simp] theorem pureNoiseState_succ (plant : LtvPlant T d m p) (x₀ : EuclideanSpace ℝ (Fin d))
     (w : Fin T → EuclideanSpace ℝ (Fin d)) (t : Fin T) :
     pureNoiseState plant x₀ w t.succ =
-      (plant.A t).toEuclideanLin (pureNoiseState plant x₀ w t.castSucc) + w t :=
-  Fin.induction_succ (motive := fun _ ↦ EuclideanSpace ℝ (Fin d)) _ _ t
+      (plant.A t).toEuclideanLin (pureNoiseState plant x₀ w t.castSucc) + w t := by
+  dsimp only [pureNoiseState]
+  exact Fin.induction_succ (motive := fun _ ↦ EuclideanSpace ℝ (Fin d)) x₀
+    (fun s xs ↦ (plant.A s).toEuclideanLin xs + w s) t
 
 /-- Purified output trajectory `\eta_t = C_t x_t^{\mathrm{noise}} + v_t`, independent of control
 inputs. -/
-def purifiedOutput (plant : LtvPlant T d m p) (x₀ : EuclideanSpace ℝ (Fin d))
+@[expose] def purifiedOutput (plant : LtvPlant T d m p) (x₀ : EuclideanSpace ℝ (Fin d))
     (w : Fin T → EuclideanSpace ℝ (Fin d)) (v : Fin T → EuclideanSpace ℝ (Fin p))
     (t : Fin T) : EuclideanSpace ℝ (Fin p) :=
   (plant.C t).toEuclideanLin (pureNoiseState plant x₀ w t.castSucc) + v t
@@ -202,9 +208,10 @@ theorem olState_eq_noiseFreeState_add_pureNoiseState (plant : LtvPlant T d m p)
     (w : Fin T → EuclideanSpace ℝ (Fin d)) (t : Fin (T + 1)) :
     olState plant u x₀ w t = noiseFreeState plant u t + pureNoiseState plant x₀ w t := by
   induction t using Fin.induction with
-  | zero => simp
+  | zero => simp only [olState_zero, noiseFreeState_zero, pureNoiseState_zero, zero_add]
   | succ t ih =>
-    simp only [olState_succ, noiseFreeState_succ, pureNoiseState_succ, ih, map_add]
+    simp only [olState_succ plant, noiseFreeState_succ plant, pureNoiseState_succ plant,
+      ih, map_add]
     abel
 
 /-- Linear superposition for the output trajectory: `y_t - \hat{y}_t = \eta_t`. -/
@@ -214,8 +221,8 @@ theorem olOutput_sub_noiseFreeOutput_eq_purified (plant : LtvPlant T d m p)
     (t : Fin T) :
     olOutput plant u x₀ w v t - noiseFreeOutput plant u t =
       purifiedOutput plant x₀ w v t := by
-  simp only [olOutput_apply, noiseFreeOutput_apply, purifiedOutput_apply,
-    olState_eq_noiseFreeState_add_pureNoiseState, map_add]
+  simp only [olOutput_apply plant, noiseFreeOutput_apply plant, purifiedOutput_apply plant,
+    olState_eq_noiseFreeState_add_pureNoiseState plant, map_add]
   abel
 
 end StateSpacePlant
@@ -226,11 +233,11 @@ variable {T d m p : ℕ}
 
 /-- A causal feedback policy maps each prefix of observations `(y_0, ..., y_t)` to a control input
 `u_t`. -/
-abbrev CausalPolicyFn (T p m : ℕ) :=
+@[nolint defsWithUnderscore] abbrev CausalPolicyFn (T p m : ℕ) :=
   ∀ t : Fin T, (Fin (t.1 + 1) → EuclideanSpace ℝ (Fin p)) → EuclideanSpace ℝ (Fin m)
 
 /-- A causal feedback policy is admissible when each stage map `\pi_t` is Borel measurable. -/
-def IsCausalPolicy (π : CausalPolicyFn T p m) : Prop := ∀ t : Fin T, Measurable (π t)
+@[expose] def IsCausalPolicy (π : CausalPolicyFn T p m) : Prop := ∀ t : Fin T, Measurable (π t)
 
 theorem isCausalPolicy_iff (π : CausalPolicyFn T p m) :
     IsCausalPolicy π ↔ ∀ t : Fin T, Measurable (π t) := Iff.rfl
@@ -255,20 +262,20 @@ decreasing_by
   · exact Nat.lt_succ_self n
 
 /-- Closed-loop state trajectory `x_0, ..., x_T` under causal policy `π` and `(x₀, w, v)`. -/
-def clState (plant : LtvPlant T d m p) (π : CausalPolicyFn T p m)
+@[expose] def clState (plant : LtvPlant T d m p) (π : CausalPolicyFn T p m)
     (x₀ : EuclideanSpace ℝ (Fin d)) (w : Fin T → EuclideanSpace ℝ (Fin d))
     (v : Fin T → EuclideanSpace ℝ (Fin p)) (t : Fin (T + 1)) : EuclideanSpace ℝ (Fin d) :=
   clStateNat plant π x₀ w v t.1
 
 /-- Closed-loop output trajectory `y_0, ..., y_{T-1}` under causal policy `π` and `(x₀, w, v)`. -/
-def clOutput (plant : LtvPlant T d m p) (π : CausalPolicyFn T p m)
+@[expose] def clOutput (plant : LtvPlant T d m p) (π : CausalPolicyFn T p m)
     (x₀ : EuclideanSpace ℝ (Fin d)) (w : Fin T → EuclideanSpace ℝ (Fin d))
     (v : Fin T → EuclideanSpace ℝ (Fin p)) (t : Fin T) : EuclideanSpace ℝ (Fin p) :=
   (plant.C t).toEuclideanLin (clState plant π x₀ w v t.castSucc) + v t
 
 /-- Closed-loop control input sequence `u_0, ..., u_{T-1}` generated by causal policy `π` on
 `(x₀, w, v)`. -/
-def clInput (plant : LtvPlant T d m p) (π : CausalPolicyFn T p m)
+@[expose] def clInput (plant : LtvPlant T d m p) (π : CausalPolicyFn T p m)
     (x₀ : EuclideanSpace ℝ (Fin d)) (w : Fin T → EuclideanSpace ℝ (Fin d))
     (v : Fin T → EuclideanSpace ℝ (Fin p)) (t : Fin T) : EuclideanSpace ℝ (Fin m) :=
   π t fun s ↦ clOutput plant π x₀ w v ⟨s.1, lt_of_le_of_lt (Nat.lt_succ_iff.mp s.isLt) t.isLt⟩
@@ -276,7 +283,8 @@ def clInput (plant : LtvPlant T d m p) (π : CausalPolicyFn T p m)
 @[simp] theorem clState_zero (plant : LtvPlant T d m p) (π : CausalPolicyFn T p m)
     (x₀ : EuclideanSpace ℝ (Fin d)) (w : Fin T → EuclideanSpace ℝ (Fin d))
     (v : Fin T → EuclideanSpace ℝ (Fin p)) : clState plant π x₀ w v 0 = x₀ := by
-  rw [clState, Fin.val_zero, clStateNat]
+  change clStateNat plant π x₀ w v 0 = x₀
+  rw [clStateNat]
 
 @[simp] theorem clOutput_apply (plant : LtvPlant T d m p) (π : CausalPolicyFn T p m)
     (x₀ : EuclideanSpace ℝ (Fin d)) (w : Fin T → EuclideanSpace ℝ (Fin d))
@@ -297,7 +305,8 @@ theorem clInput_apply (plant : LtvPlant T d m p) (π : CausalPolicyFn T p m)
     clState plant π x₀ w v t.succ =
       (plant.A t).toEuclideanLin (clState plant π x₀ w v t.castSucc) +
         (plant.B t).toEuclideanLin (clInput plant π x₀ w v t) + w t := by
-  rw [clState, Fin.val_succ, clStateNat]
+  change clStateNat plant π x₀ w v (t.1 + 1) = _
+  rw [clStateNat]
   split_ifs with hn
   · rfl
   · exact absurd t.isLt hn
@@ -308,14 +317,16 @@ theorem clState_eq_olState (plant : LtvPlant T d m p) (π : CausalPolicyFn T p m
     (v : Fin T → EuclideanSpace ℝ (Fin p)) :
     clState plant π x₀ w v = olState plant (clInput plant π x₀ w v) x₀ w := by
   funext t
-  induction t using Fin.induction with | zero => simp | succ t ih => simp [ih]
+  induction t using Fin.induction with
+  | zero => simp only [clState_zero plant, olState_zero]
+  | succ t ih => simp only [clState_succ plant, olState_succ plant, ih]
 
 /-- Closed-loop outputs equal open-loop outputs driven by `clInput`. -/
 theorem clOutput_eq_olOutput (plant : LtvPlant T d m p) (π : CausalPolicyFn T p m)
     (x₀ : EuclideanSpace ℝ (Fin d)) (w : Fin T → EuclideanSpace ℝ (Fin d))
     (v : Fin T → EuclideanSpace ℝ (Fin p)) :
     clOutput plant π x₀ w v = olOutput plant (clInput plant π x₀ w v) x₀ w v := by
-  funext t; simp [clState_eq_olState]
+  funext t; simp only [clOutput_apply, olOutput_apply, clState_eq_olState plant]
 
 /-- Subtracting the noise-free output from the closed-loop output recovers the purified output. -/
 theorem clOutput_sub_noiseFreeOutput_eq_purified (plant : LtvPlant T d m p)
@@ -323,7 +334,7 @@ theorem clOutput_sub_noiseFreeOutput_eq_purified (plant : LtvPlant T d m p)
     (w : Fin T → EuclideanSpace ℝ (Fin d)) (v : Fin T → EuclideanSpace ℝ (Fin p)) (t : Fin T) :
     clOutput plant π x₀ w v t - noiseFreeOutput plant (clInput plant π x₀ w v) t =
       purifiedOutput plant x₀ w v t := by
-  rw [clOutput_eq_olOutput, olOutput_sub_noiseFreeOutput_eq_purified]
+  rw [clOutput_eq_olOutput plant, olOutput_sub_noiseFreeOutput_eq_purified plant]
 
 private lemma measurable_toEuclideanLin {a b : ℕ} (M : Matrix (Fin a) (Fin b) ℝ) :
     Measurable M.toEuclideanLin :=
@@ -761,8 +772,8 @@ private lemma purifiedOutput_zero_zero (plant : LtvPlant T d m p)
 /-- `toPurifiedPolicy` is a left inverse to `ofPurifiedPolicy`. -/
 @[simp] theorem toPurifiedPolicy_ofPurifiedPolicy (plant : LtvPlant T d m p)
     (π' : CausalPolicyFn T p m) : toPurifiedPolicy plant (ofPurifiedPolicy plant π') = π' := by
-  funext t ηHist; rw [toPurifiedPolicy, clInput_ofPurifiedPolicy_eq]
-  congr 1; funext s; rw [purifiedOutput_zero_zero, extendPrefix_apply_le]
+  funext t ηHist; rw [toPurifiedPolicy, clInput_ofPurifiedPolicy_eq plant]
+  congr 1; funext s; rw [purifiedOutput_zero_zero plant, extendPrefix_apply_le]
 
 private lemma noiseFreeStateOfPurifiedNat_toPurified (plant : LtvPlant T d m p)
     (π : CausalPolicyFn T p m) (y : Fin T → EuclideanSpace ℝ (Fin p)) :
@@ -833,7 +844,7 @@ theorem stateTransition_succ_right (A : Fin T → Matrix (Fin d) (Fin d) ℝ) {s
   simp [stateTransition, hst, t.isLt]
 
 /-- Stacked process-noise-to-state matrix `G` of size `(T + 1) d \times (T + 1) d`. -/
-def stackedG (plant : LtvPlant T d m p) :
+@[expose] def stackedG (plant : LtvPlant T d m p) :
     Matrix (Fin (T + 1) × Fin d) (Fin (T + 1) × Fin d) ℝ :=
   Matrix.of fun (t, i) (s, j) ↦
     if s.1 ≤ t.1 then stateTransition plant.A s.1 t.1 i j else 0
@@ -843,7 +854,7 @@ def stackedG (plant : LtvPlant T d m p) :
       if s.1 ≤ t.1 then stateTransition plant.A s.1 t.1 i j else 0 := rfl
 
 /-- Stacked input-to-state matrix `H` of size `(T + 1) d \times T m`. -/
-def stackedH (plant : LtvPlant T d m p) :
+@[expose] def stackedH (plant : LtvPlant T d m p) :
     Matrix (Fin (T + 1) × Fin d) (Fin T × Fin m) ℝ :=
   Matrix.of fun (t, i) (s, j) ↦
     if s.1 < t.1 then (stateTransition plant.A (s.1 + 1) t.1 * plant.B s) i j else 0
@@ -854,7 +865,7 @@ def stackedH (plant : LtvPlant T d m p) :
       if s.1 < t.1 then (stateTransition plant.A (s.1 + 1) t.1 * plant.B s) i j else 0 := rfl
 
 /-- Stacked state-to-output matrix `C` of size `T p \times (T + 1) d`. -/
-def stackedC (plant : LtvPlant T d m p) :
+@[expose] def stackedC (plant : LtvPlant T d m p) :
     Matrix (Fin T × Fin p) (Fin (T + 1) × Fin d) ℝ :=
   Matrix.of fun (t, i) (s, j) ↦ if s = t.castSucc then plant.C t i j else 0
 
@@ -863,7 +874,7 @@ def stackedC (plant : LtvPlant T d m p) :
     stackedC plant (t, i) (s, j) = if s = t.castSucc then plant.C t i j else 0 := rfl
 
 /-- Stacked exogenous-noise-to-purified-output matrix `D = C G` of size `T p \times (T + 1) d`. -/
-def stackedD (plant : LtvPlant T d m p) :
+@[expose] def stackedD (plant : LtvPlant T d m p) :
     Matrix (Fin T × Fin p) (Fin (T + 1) × Fin d) ℝ :=
   stackedC plant * stackedG plant
 
@@ -871,7 +882,7 @@ theorem stackedD_def (plant : LtvPlant T d m p) :
     stackedD plant = stackedC plant * stackedG plant := rfl
 
 /-- Stacked block-diagonal state cost matrix `Q = \mathrm{blkdiag}(Q_0, ..., Q_T)`. -/
-def stackedQ (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) :
+@[expose] def stackedQ (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) :
     Matrix (Fin (T + 1) × Fin d) (Fin (T + 1) × Fin d) ℝ :=
   Matrix.of fun (t, i) (s, j) ↦ if t = s then Q t i j else 0
 
@@ -880,7 +891,7 @@ def stackedQ (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) :
     stackedQ Q (t, i) (s, j) = if t = s then Q t i j else 0 := rfl
 
 /-- Stacked block-diagonal input cost matrix `R = \mathrm{blkdiag}(R_0, ..., R_{T-1})`. -/
-def stackedR (R : Fin T → Matrix (Fin m) (Fin m) ℝ) :
+@[expose] def stackedR (R : Fin T → Matrix (Fin m) (Fin m) ℝ) :
     Matrix (Fin T × Fin m) (Fin T × Fin m) ℝ :=
   Matrix.of fun (t, i) (s, j) ↦ if t = s then R t i j else 0
 
@@ -890,7 +901,7 @@ def stackedR (R : Fin T → Matrix (Fin m) (Fin m) ℝ) :
 
 /-- Linear equivalence stacking a sequence of `K` vectors in `\mathbb{R}^n` into
 `\mathbb{R}^{K \times n}`. -/
-def stackBlock (K n : ℕ) :
+@[expose, nolint defsWithUnderscore] def stackBlock (K n : ℕ) :
     (Fin K → EuclideanSpace ℝ (Fin n)) ≃ₗ[ℝ] EuclideanSpace ℝ (Fin K × Fin n) where
   toFun x := WithLp.toLp 2 fun (t, i) ↦ x t i
   invFun z t := WithLp.toLp 2 fun i ↦ z (t, i)
@@ -906,7 +917,7 @@ def stackBlock (K n : ℕ) :
     (t : Fin K) (i : Fin n) : (stackBlock K n).symm z t i = z (t, i) := rfl
 
 /-- Linear isometry equivalence stacking `PiLp 2` block vectors into `EuclideanSpace`. -/
-def stackLpIso (K n : ℕ) :
+@[nolint defsWithUnderscore] def stackLpIso (K n : ℕ) :
     PiLp 2 (fun _ : Fin K ↦ EuclideanSpace ℝ (Fin n)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin K × Fin n) where
   toLinearEquiv := (WithLp.linearEquiv 2 ℝ (Fin K → EuclideanSpace ℝ (Fin n))).trans
     (stackBlock K n)
@@ -941,7 +952,7 @@ abbrev stackOutput {T p : ℕ} :
   stackBlock T p
 
 /-- Stacking map for exogenous state disturbances `w = (x_0, w_0, ..., w_{T-1})`. -/
-def stackNoiseW {T d : ℕ} (x₀ : EuclideanSpace ℝ (Fin d))
+@[expose] def stackNoiseW {T d : ℕ} (x₀ : EuclideanSpace ℝ (Fin d))
     (w : Fin T → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin (T + 1) × Fin d) :=
   stackState (Fin.cases x₀ w)
 
@@ -1096,8 +1107,9 @@ theorem stackOutput_olOutput_eq_purified (plant : LtvPlant T d m p)
     stackOutput (olOutput plant u x₀ w v) =
       (stackedC plant * stackedH plant).toEuclideanLin (stackInput u) +
         stackOutput (purifiedOutput plant x₀ w v) := by
-  rw [stackOutput_olOutput_eq, stackState_olState_eq, map_add, stackOutput_purified_eq,
-    stackedD_def, Matrix.toLpLin_mul_same, Matrix.toLpLin_mul_same]
+  rw [stackOutput_olOutput_eq plant, stackState_olState_eq plant, map_add,
+    stackOutput_purified_eq plant, stackedD_def plant,
+    Matrix.toLpLin_mul_same, Matrix.toLpLin_mul_same]
   simp only [LinearMap.comp_apply]; abel
 
 private lemma dotProduct_blockDiag {K n : ℕ}
@@ -1181,7 +1193,7 @@ variable {T d m p : ℕ}
 
 /-- Submodule `\mathcal{U}^{\mathrm{lin}}` of causal (lower block-triangular) feedback matrices
 `U` of size `T m \times T p`, where `U_{(t,i),(s,j)} = 0` for `t < s`. -/
-def causalLinSubmodule (T m p : ℕ) :
+@[nolint defsWithUnderscore] def causalLinSubmodule (T m p : ℕ) :
     Submodule ℝ (Matrix (Fin T × Fin m) (Fin T × Fin p) ℝ) where
   carrier := {U | ∀ t s : Fin T, t < s → ∀ i j, U (t, i) (s, j) = 0}
   add_mem' hU hV t s hts i j := by rw [Matrix.add_apply, hU t s hts i j, hV t s hts i j, add_zero]
@@ -1194,7 +1206,7 @@ def causalLinSubmodule (T m p : ℕ) :
 
 /-- Submodule `\mathcal{M}` of strictly upper block-triangular multiplier matrices `\Gamma`
 of size `T m \times T p`, where `\Gamma_{(t,i),(s,j)} = 0` for `s \le t`. -/
-def strictUpperSubmodule (T m p : ℕ) :
+@[nolint defsWithUnderscore] def strictUpperSubmodule (T m p : ℕ) :
     Submodule ℝ (Matrix (Fin T × Fin m) (Fin T × Fin p) ℝ) where
   carrier := {Γ | ∀ t s : Fin T, s ≤ t → ∀ i j, Γ (t, i) (s, j) = 0}
   add_mem' hΓ hΔ t s hst i j := by rw [Matrix.add_apply, hΓ t s hst i j, hΔ t s hst i j, add_zero]
@@ -1250,7 +1262,7 @@ private lemma mul_mem_causalLinSubmodule {k : ℕ}
   · rw [hB r s (lt_of_le_of_lt hrt hts) l j, mul_zero]
 
 /-- Strictly lower block-triangular matrices on `Fin T × Fin n`, vanishing whenever `t \le s`. -/
-def IsStrictLowerBlockTriangular (T n : ℕ)
+@[nolint defsWithUnderscore] def IsStrictLowerBlockTriangular (T n : ℕ)
     (N : Matrix (Fin T × Fin n) (Fin T × Fin n) ℝ) : Prop :=
   ∀ t s : Fin T, t ≤ s → ∀ i j, N (t, i) (s, j) = 0
 
@@ -1341,7 +1353,7 @@ theorem inv_one_add_mul_stackedC_mul_stackedH_mem_causalLinSubmodule
 
 /-- Measurement-feedback gain `(I + U C H)⁻¹ U` corresponding to a purified-output feedback
 gain `U`. -/
-def toOutputLinGain (plant : LtvPlant T d m p)
+@[expose] def toOutputLinGain (plant : LtvPlant T d m p)
     (U : Matrix (Fin T × Fin m) (Fin T × Fin p) ℝ) : Matrix (Fin T × Fin m) (Fin T × Fin p) ℝ :=
   (1 + U * stackedC plant * stackedH plant)⁻¹ * U
 
@@ -1477,4 +1489,10 @@ theorem clInput_linearCausalPolicy_eq (plant : LtvPlant T d m p)
 
 end CausalSubspaceAndInversion
 end
+attribute [nolint defsWithUnderscore] LtvPlant.A LtvPlant.B LtvPlant.C olState olOutput
+  noiseFreeState noiseFreeOutput pureNoiseState purifiedOutput IsCausalPolicy clStateNat
+  clState clOutput clInput extendPrefix toPurifiedPolicy noiseFreeStateOfPurifiedNat
+  purifiedOfOutput inputOfPurified ofPurifiedPolicy stateTransition stackedG stackedH stackedC
+  stackedD stackedQ stackedR stackState stackInput stackOutput stackNoiseW stackNoiseV
+  toOutputLinGain linearCausalPolicy
 end Papers.arxiv_2509_00956

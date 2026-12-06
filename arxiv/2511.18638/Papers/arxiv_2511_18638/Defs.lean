@@ -43,18 +43,18 @@ Nwakpa, Izuchukwu, and Okeke (`arXiv:2511.18638`).
 ## Source correspondence
 
 - `Dynamical_system_for_MVIP.tex` (`arXiv:2511.18638`):
-  - Eq. `\eqref{MVI1}` and `\eqref{1.2}`: `mviSolutionSet`, `mviSolutionSet_charIndicator_eq_vip`,
+  - Eq. `(1.1)` and `(1.2)`: `mviSolutionSet`, `mviSolutionSet_charIndicator_eq_vip`,
     `mviSolutionSet_zero_eq_argmin`.
-  - Definition `\ref{defn expo}`, Eq. `\eqref{expo}`, `\eqref{GES}`: `IsEquilibriumPoint`,
+  - Definition 2.3, Eq. `(2.2)`, `(2.3)`: `IsEquilibriumPoint`,
     `IsAutonomousFlowSol`, `IsStableEquilibrium`, `IsAsymptoticallyStableEquilibrium`,
     `IsExponentiallyStableEquilibrium`, `IsGloballyExponentiallyStable`.
   - Definitions 2.4–2.5 and Remark 2.6: `IsLipschitzOnSet`, `IsMonotoneOnSet`,
     `IsStronglyMonotoneOnSet`, `IsPseudomonotoneOnSet`, `IsHPseudomonotoneOnSet`,
     `IsHStronglyPseudomonotoneOnSet`, `le_of_isStronglyMonotoneOnSet_of_isLipschitzOnSet`,
     `isHPseudomonotoneOnSet_charIndicator_iff`.
-  - Assumptions `\ref{ASS1}`: `HasGeneralMonotonicityOn`, `IsSeqWeaklyContinuousOn`,
+  - Assumptions 3.1: `HasGeneralMonotonicityOn`, `IsSeqWeaklyContinuousOn`,
     `HasMVILyapunovAssumptions`, `HasMVIConvergenceAssumptions`.
-  - Eq. `\eqref{DS MVI}`, Remark 3.3, and Remark 3.8: `fbfAuxMap`, `fbfVectorField`,
+  - Eq. `(3.2)`, Remark 3.3, and Remark 3.8: `fbfAuxMap`, `fbfVectorField`,
     `IsStrongGlobalFBFSol`, `tsengFBFStep`, `tsengFBFIterate`.
 
 ## Formalization Notes
@@ -62,13 +62,13 @@ Nwakpa, Izuchukwu, and Okeke (`arXiv:2511.18638`).
 - In Remark 2.6(1), the inequality $\alpha \le \beta$ for an $\alpha$-strongly monotone and
   $\beta$-Lipschitz operator on $\mathcal{C}$ requires $\mathcal{C}$ to contain at least two
   distinct points (`C.Nontrivial`), as it is vacuous on empty or singleton sets.
-- In Definition `\ref{defn expo}`, the equilibrium condition $\mathcal{T}(\bar{c}) = 0$ for
+- In Definition 2.3, the equilibrium condition $\mathcal{T}(\bar{c}) = 0$ for
   $\dot{\omega}(t) = \beta \mathcal{T}(\omega(t))$ corresponds to nonzero scaling $\beta \ne 0$;
   stability predicates are stated for general autonomous vector fields `F : H → H` and
   specialized to `fun x ↦ β • T x`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal InnerProductSpace
@@ -85,6 +85,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 problem: points $\bar{x} \in \mathcal{C}$ in the effective domain of $h$ such that
 $\langle \mathcal{T}\bar{x}, u - \bar{x} \rangle + h(u) - h(\bar{x}) \ge 0$ for all
 $u \in \mathcal{C}$. -/
+@[expose, nolint defsWithUnderscore]
 def mviSolutionSet (T : H → H) (h : H → EReal) (C : Set H) : Set H :=
   {x ∈ C | h x ≠ ⊥ ∧ h x ≠ ⊤ ∧
     ∀ u ∈ C, h u ≠ ⊥ → h u ≠ ⊤ → 0 ≤ ⟪T x, u - x⟫_ℝ + ((h u).toReal - (h x).toReal)}
@@ -147,6 +148,7 @@ variable {H : Type*} [NormedAddCommGroup H]
 
 /-- $\mathcal{T} : \mathcal{H} \to \mathcal{H}$ is $\beta$-Lipschitz continuous on $\mathcal{C}$
 with constant $\beta > 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsLipschitzOnSet (C : Set H) (β : ℝ) (T : H → H) : Prop :=
   0 < β ∧ ∀ u ∈ C, ∀ v ∈ C, ‖T u - T v‖ ≤ β * ‖u - v‖
 
@@ -177,6 +179,7 @@ section MonotonicityDefs
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- $\mathcal{T} : \mathcal{H} \to \mathcal{H}$ is monotone on $\mathcal{C}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsMonotoneOnSet (C : Set H) (T : H → H) : Prop :=
   ∀ u ∈ C, ∀ v ∈ C, 0 ≤ ⟪T u - T v, u - v⟫_ℝ
 
@@ -193,6 +196,7 @@ theorem isMonotoneOnSet_iff {C : Set H} {T : H → H} :
 
 /-- $\mathcal{T} : \mathcal{H} \to \mathcal{H}$ is $\alpha$-strongly monotone on $\mathcal{C}$
 with constant $\alpha > 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsStronglyMonotoneOnSet (C : Set H) (α : ℝ) (T : H → H) : Prop :=
   0 < α ∧ ∀ u ∈ C, ∀ v ∈ C, α * ‖u - v‖ ^ 2 ≤ ⟪T u - T v, u - v⟫_ℝ
 
@@ -210,6 +214,7 @@ theorem isStronglyMonotoneOnSet_iff {C : Set H} {α : ℝ} {T : H → H} :
   Iff.rfl
 
 /-- $\mathcal{T} : \mathcal{H} \to \mathcal{H}$ is pseudomonotone on $\mathcal{C}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPseudomonotoneOnSet (C : Set H) (T : H → H) : Prop :=
   ∀ u ∈ C, ∀ v ∈ C, 0 ≤ ⟪T u, v - u⟫_ℝ → 0 ≤ ⟪T v, v - u⟫_ℝ
 
@@ -225,6 +230,7 @@ theorem isPseudomonotoneOnSet_iff {C : Set H} {T : H → H} :
   Iff.rfl
 
 /-- $\mathcal{T} : \mathcal{H} \to \mathcal{H}$ is $h$-pseudomonotone on $\mathcal{C}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsHPseudomonotoneOnSet (C : Set H) (h : H → EReal) (T : H → H) : Prop :=
   ∀ u ∈ C, ∀ v ∈ C, h u ≠ ⊥ → h u ≠ ⊤ → h v ≠ ⊥ → h v ≠ ⊤ →
     0 ≤ ⟪T u, v - u⟫_ℝ + ((h v).toReal - (h u).toReal) →
@@ -249,6 +255,7 @@ theorem isHPseudomonotoneOnSet_iff {C : Set H} {h : H → EReal} {T : H → H} :
 
 /-- $\mathcal{T} : \mathcal{H} \to \mathcal{H}$ is $h$-strongly pseudomonotone on $\mathcal{C}$
 with modulus $\mu > 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsHStronglyPseudomonotoneOnSet (C : Set H) (h : H → EReal) (μ : ℝ) (T : H → H) : Prop :=
   0 < μ ∧ ∀ u ∈ C, ∀ v ∈ C, h u ≠ ⊥ → h u ≠ ⊤ → h v ≠ ⊥ → h v ≠ ⊤ →
     0 ≤ ⟪T u, v - u⟫_ℝ + ((h v).toReal - (h u).toReal) →
@@ -332,6 +339,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- The general monotonicity condition `(C_4)` on $\mathcal{C}$: for all $v \in \mathcal{C}$ and
 $u \in S^{MVI(\mathcal{T}; h; \mathcal{C})}$,
 $\langle \mathcal{T}v, v - u \rangle + h(v) - h(u) \ge 0$. -/
+@[expose, nolint defsWithUnderscore]
 def HasGeneralMonotonicityOn (C : Set H) (h : H → EReal) (T : H → H) : Prop :=
   ∀ v ∈ C, ∀ u ∈ mviSolutionSet T h C, h v ≠ ⊥ → h v ≠ ⊤ → h u ≠ ⊥ → h u ≠ ⊤ →
     0 ≤ ⟪T v, v - u⟫_ℝ + ((h v).toReal - (h u).toReal)
@@ -359,6 +367,7 @@ theorem IsHPseudomonotoneOnSet.hasGeneralMonotonicityOn {C : Set H} {h : H → E
   exact hp u hu.1 v hv hub hut hvb hvt (hu.2.2.2 v hv hvb hvt)
 
 /-- Sequential weak continuity `(C_5)` of $\mathcal{T}$ on $\mathcal{C}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsSeqWeaklyContinuousOn (C : Set H) (T : H → H) : Prop :=
   ∀ (x : ℕ → H) (xBar : H),
     (∀ n, x n ∈ C) →
@@ -386,6 +395,7 @@ theorem isSeqWeaklyContinuousOn_iff {C : Set H} {T : H → H} :
 
 /-- Conditions `(C_1)`–`(C_4)` (with general monotonicity on $\mathcal{C}$) used in the Lyapunov
 monotonicity and $L^2$-integrability lemmas. -/
+@[expose, nolint defsWithUnderscore]
 def HasMVILyapunovAssumptions (C : Set H) (h : H → EReal) (T : H → H) (β : ℝ) : Prop :=
   C.Nonempty ∧ IsClosed C ∧ Convex ℝ C ∧
   (mviSolutionSet T h C).Nonempty ∧
@@ -399,6 +409,7 @@ def HasMVILyapunovAssumptions (C : Set H) (h : H → EReal) (T : H → H) (β : 
 
 /-- Full standing Assumptions 3.1 (`ASS1`): `(C_1)`–`(C_5)`, including monotonicity of $\mathcal{T}$
 and sequential weak continuity of $\mathcal{T}$ on $\mathcal{C}$. -/
+@[expose, nolint defsWithUnderscore]
 def HasMVIConvergenceAssumptions (C : Set H) (h : H → EReal) (T : H → H) (β : ℝ) : Prop :=
   HasMVILyapunovAssumptions C h T β ∧
   IsMonotoneOnSet Set.univ T ∧
@@ -419,6 +430,7 @@ variable {H : Type*} [Zero H]
 
 /-- Definition 2.3(I): $\bar{c} \in \mathcal{H}$ is an equilibrium point of the operator
 $\mathcal{T}$ if $\mathcal{T}(\bar{c}) = 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsEquilibriumPoint (T : H → H) (cBar : H) : Prop :=
   T cBar = 0
 
@@ -436,6 +448,7 @@ variable {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
 
 /-- A global classical trajectory $\omega : \mathbb{R} \to \mathcal{H}$ solving
 $\dot{\omega}(t) = F(\omega(t))$ for all $t \ge 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsAutonomousFlowSol (F : H → H) (ω : ℝ → H) : Prop :=
   ∀ t : ℝ, 0 ≤ t → HasDerivAt ω (F (ω t)) t
 
@@ -447,6 +460,7 @@ theorem isAutonomousFlowSol_iff {F : H → H} {ω : ℝ → H} :
 
 /-- Definition 2.3(II): Lyapunov stability of an equilibrium point $\bar{c}$ for the autonomous
 system $\dot{\omega}(t) = F(\omega(t))$. -/
+@[expose, nolint defsWithUnderscore]
 def IsStableEquilibrium (F : H → H) (cBar : H) : Prop :=
   IsEquilibriumPoint F cBar ∧
     ∀ ξ : ℝ, 0 < ξ → ∃ δ : ℝ, 0 < δ ∧
@@ -454,6 +468,7 @@ def IsStableEquilibrium (F : H → H) (cBar : H) : Prop :=
         ∀ t : ℝ, 0 < t → ω t ∈ Metric.ball cBar ξ
 
 /-- Definition 2.3(III): Asymptotic stability of an equilibrium point $\bar{c}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsAsymptoticallyStableEquilibrium (F : H → H) (cBar : H) : Prop :=
   IsStableEquilibrium F cBar ∧
     ∃ δ : ℝ, 0 < δ ∧
@@ -461,6 +476,7 @@ def IsAsymptoticallyStableEquilibrium (F : H → H) (cBar : H) : Prop :=
         Tendsto ω atTop (𝓝 cBar)
 
 /-- Definition 2.3(IVa): Local exponential stability of an equilibrium point $\bar{c}$. -/
+@[expose, nolint defsWithUnderscore]
 def IsExponentiallyStableEquilibrium (F : H → H) (cBar : H) : Prop :=
   IsEquilibriumPoint F cBar ∧
     ∃ δ k α : ℝ, 0 < δ ∧ 0 < k ∧ 0 < α ∧
@@ -470,6 +486,7 @@ def IsExponentiallyStableEquilibrium (F : H → H) (cBar : H) : Prop :=
 /-- Definition 2.3(IVb): Global exponential stability (GES) of an equilibrium point $\bar{c}$:
 there exist $k > 0$ and $\alpha > 0$ such that every solution $\omega$ satisfies
 $\|\omega(t) - \bar{c}\| \le k \|\omega(0) - \bar{c}\| e^{-\alpha t}$ for all $t \ge 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsGloballyExponentiallyStable (F : H → H) (cBar : H) : Prop :=
   IsEquilibriumPoint F cBar ∧
     ∃ k α : ℝ, 0 < k ∧ 0 < α ∧
@@ -506,7 +523,8 @@ section FBFSystem
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- The auxiliary forward-backward point
-$y(x) = \mathrm{prox}_{\lambda h}(x - \lambda \mathcal{T}x)$ from Eq. `\eqref{DS MVI}`. -/
+$y(x) = \mathrm{prox}_{\lambda h}(x - \lambda \mathcal{T}x)$ from Eq. `(3.2)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fbfAuxMap (h : H → EReal) (T : H → H) (lam : ℝ≥0) (x : H) : H :=
   VariationalAnalysis.proximalOp h lam (x - (lam : ℝ) • T x)
 
@@ -516,7 +534,8 @@ theorem fbfAuxMap_def (h : H → EReal) (T : H → H) (lam : ℝ≥0) (x : H) :
   rfl
 
 /-- The forward-backward-forward vector field
-$V(x) = y(x) - x + \lambda(\mathcal{T}(x) - \mathcal{T}(y(x)))$ governing Eq. `\eqref{DS MVI}`. -/
+$V(x) = y(x) - x + \lambda(\mathcal{T}(x) - \mathcal{T}(y(x)))$ governing Eq. `(3.2)`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def fbfVectorField (h : H → EReal) (T : H → H) (lam : ℝ≥0) (x : H) : H :=
   fbfAuxMap h T lam x - x + (lam : ℝ) • (T x - T (fbfAuxMap h T lam x))
 
@@ -527,8 +546,9 @@ theorem fbfVectorField_def (h : H → EReal) (T : H → H) (lam : ℝ≥0) (x : 
   rfl
 
 /-- Remark 3.3: A trajectory $x : \mathbb{R} \to \mathcal{H}$ is a strong global solution of
-Eq. `\eqref{DS MVI}` with initial value $x_0$ if $x$ is locally absolutely continuous on $[0, \rho]$
+Eq. `(3.2)` with initial value $x_0$ if $x$ is locally absolutely continuous on $[0, \rho]$
 for every $\rho > 0$, satisfies $\dot{x}(t) = V(x(t))$ a.e. on $[0, \infty)$, and $x(0) = x_0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsStrongGlobalFBFSol (h : H → EReal) (T : H → H) (lam : ℝ≥0) (x₀ : H) (x : ℝ → H) : Prop :=
   (∀ ρ : ℝ, 0 < ρ → AbsolutelyContinuousOnInterval x 0 ρ) ∧
   (∀ᵐ t ∂volume.restrict (Set.Ici 0), HasDerivAt x (fbfVectorField h T lam (x t)) t) ∧
@@ -551,9 +571,10 @@ theorem isStrongGlobalFBFSol_iff {h : H → EReal} {T : H → H} {lam : ℝ≥0}
       x 0 = x₀ :=
   Iff.rfl
 
-/-- Remark 3.8: Explicit forward Euler discretization of Eq. `\eqref{DS MVI}` with relaxation
+/-- Remark 3.8: Explicit forward Euler discretization of Eq. `(3.2)` with relaxation
 parameter $\hbar_n > 0$:
 $x_{n+1} = (1 - \hbar_n) x_n + \hbar_n [y_n + \lambda (\mathcal{T}x_n - \mathcal{T}y_n)]$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def tsengFBFStep (h : H → EReal) (T : H → H) (lam : ℝ≥0) (hbar : ℝ) (x : H) : H :=
   (1 - hbar) • x + hbar • (fbfAuxMap h T lam x + (lam : ℝ) • (T x - T (fbfAuxMap h T lam x)))
 
@@ -574,6 +595,7 @@ theorem tsengFBFStep_one (h : H → EReal) (T : H → H) (lam : ℝ≥0) (x : H)
 
 /-- Sequence generated by Tseng's relaxed forward-backward-forward algorithm with step schedule
 $\hbar : \mathbb{N} \to \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def tsengFBFIterate (h : H → EReal) (T : H → H) (lam : ℝ≥0) (hbar : ℕ → ℝ)
     (x₀ : H) : ℕ → H
   | 0 => x₀

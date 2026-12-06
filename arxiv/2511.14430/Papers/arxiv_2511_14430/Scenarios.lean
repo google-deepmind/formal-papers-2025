@@ -55,24 +55,24 @@ phase-indexed Abstract Scene Graphs under standard Lean axioms.
 
 ## Source correspondence
 
-- `sections/nhtsa_scenarios.tex` (`\label{sec:nhtsa}`): `citySpeedLimitKmh`, `automotiveOM`,
+- `sections/nhtsa_scenarios.tex` (Section 3): `citySpeedLimitKmh`, `automotiveOM`,
   `automotiveInterp`.
-- `sections/nhtsa_scenarios.tex` (`\label{fig:p2asg}`): `P1Node`, `p1Phase1ASG`, `p1Phase2ASG`,
+- `sections/nhtsa_scenarios.tex` (Section 3, Figure 2(a)): `P1Node`, `p1Phase1ASG`, `p1Phase2ASG`,
   `p1Phase3ASG`, `p1Trajectory`, `p1_trajectory_satisfies_all_phases`.
-- `sections/nhtsa_scenarios.tex` (`\label{fig:obsasg}`) and `sections/appendix.tex`
-  (`\label{fig:objectmodel}`, `\label{tab:my-table}`, `\label{fig:sfig1}`, `\label{fig:sfig2}`,
-  `\label{fig:fig}`): `AutoClass`, `AutoAttr`, `AutoRel`, `P2Node`, `p2Phase1ASG`, `p2Phase2ASG`,
-  `p2Phase3ASG`, `p2Phase4ASG`, `p2Phase5ASG`, `p2Maneuver`, `p2_maneuver_satisfies_all_phases`.
+- `sections/nhtsa_scenarios.tex` (Section 3, Figure 2(b)) and `sections/appendix.tex`
+  (Appendix, Figure 4, Table 1, Figures 5(a)–(b)): `AutoClass`, `AutoAttr`, `AutoRel`,
+  `P2Node`, `p2Phase1ASG`, `p2Phase2ASG`, `p2Phase3ASG`, `p2Phase4ASG`, `p2Phase5ASG`,
+  `p2Maneuver`, `p2_maneuver_satisfies_all_phases`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_14430
 
 /-! ### 1. Euclidean $\mathbb{R}^2$ Geometry and Urban Infrastructure Regions -/
 
 /-- Standing urban two-lane road speed limit of $30\;\mathrm{km}/\mathrm{h}$. -/
-def citySpeedLimitKmh : ℝ := 30
+@[expose] def citySpeedLimitKmh : ℝ := 30
 
 lemma citySpeedLimitKmh_def : citySpeedLimitKmh = 30 := rfl
 
@@ -116,7 +116,7 @@ private lemma le_dist_of_sq {c x₁ y₁ x₂ y₂ : ℝ} (hc : 0 ≤ c)
 
 /-- Closed rectangular footprint $[x_{\min}, x_{\max}] \times [y_{\min}, y_{\max}]$ in
 `EuclideanSpace ℝ (Fin 2)`, modeling bounded roadside bays such as parallel parking spots. -/
-def rectRegion (xMin xMax yMin yMax : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def rectRegion (xMin xMax yMin yMax : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   { p | xMin ≤ p 0 ∧ p 0 ≤ xMax ∧ yMin ≤ p 1 ∧ p 1 ≤ yMax }
 
 lemma rectRegion_def (xMin xMax yMin yMax : ℝ) :
@@ -135,7 +135,7 @@ private lemma mem_rectRegion_of_bounds {xMin xMax yMin yMax x y : ℝ}
 
 /-- Horizontal strip footprint $\mathbb{R} \times [y_{\min}, y_{\max}]$ in
 `EuclideanSpace ℝ (Fin 2)`, modeling straight traffic lanes and multi-lane road corridors. -/
-def horizontalStripRegion (yMin yMax : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def horizontalStripRegion (yMin yMax : ℝ) : Set (EuclideanSpace ℝ (Fin 2)) :=
   { p | yMin ≤ p 1 ∧ p 1 ≤ yMax }
 
 lemma horizontalStripRegion_def (yMin yMax : ℝ) :
@@ -212,7 +212,7 @@ instance instFintypeAutoClass : Fintype AutoClass where
   complete c := by cases c <;> simp
 
 /-- Classification of automotive object classes into participants and environment entities. -/
-def autoRole : AutoClass → EntityRole
+@[expose] def autoRole : AutoClass → EntityRole
   | .vehicle | .staticObj => .participant
   | .lane | .parkingSpot | .road => .environment
 
@@ -257,7 +257,7 @@ instance instFintypeAutoAttr : ∀ c, Fintype (AutoAttr c)
   | .road => { elems := {.roadRegion}, complete := fun a ↦ by cases a; simp }
 
 /-- Basic value sort of each typed attribute in `AutoAttr`. -/
-@[reducible] def autoAttrType : ∀ {c : AutoClass}, AutoAttr c → AutoBasic
+@[expose, reducible] def autoAttrType : ∀ {c : AutoClass}, AutoAttr c → AutoBasic
   | _, .vehPos | _, .obsPos => .position
   | _, .vehVel | _, .obsVel => .velocity
   | _, .vehAcc => .acceleration
@@ -277,7 +277,7 @@ instance instFintypeAutoRel : Fintype AutoRel where
   complete r := by cases r <;> simp
 
 /-- Compatibility relation specifying allowed directed edge endpoints for each `AutoRel`. -/
-def autoAllowedRel : AutoRel → AutoClass → AutoClass → Prop
+@[expose] def autoAllowedRel : AutoRel → AutoClass → AutoClass → Prop
   | .isIn, c₁, c₂ => (c₁ = .vehicle ∨ c₁ = .staticObj) ∧ (c₂ = .lane ∨ c₂ = .parkingSpot)
   | .nextTo, c₁, c₂ => c₁ = .parkingSpot ∧ c₂ = .lane
   | .isPartOf, c₁, c₂ => c₁ = .lane ∧ c₂ = .road
@@ -336,19 +336,19 @@ inductive AutoPredSym : (n : ℕ) → (Fin n → AutoClass ⊕ AutoBasic) → Ty
   /-- Lane subset of road. -/ | laneSubRoad : AutoPredSym 2 ![Sum.inl .lane, Sum.inl .road]
 
 /-- Multi-sorted first-order language of the automotive Object Model. -/
-@[reducible] def automotiveLang : FirstOrder.MSLanguage (AutoClass ⊕ AutoBasic) :=
+@[expose, reducible] def automotiveLang : FirstOrder.MSLanguage (AutoClass ⊕ AutoBasic) :=
   ⟨AutoFuncSym, AutoPredSym⟩
 
 /-- Multi-sorted automotive `ObjectModel` formalizing vehicles, static obstacles, lanes, parking
 spots, and roads together with typed spatial relationships and first-order signature. -/
-@[reducible] def automotiveOM : ObjectModel where
+@[expose, reducible] def automotiveOM : ObjectModel where
   ObjClass := AutoClass
   BasicType := AutoBasic
   Attr := AutoAttr
   attrType := autoAttrType
   lang := automotiveLang
   RelType := AutoRel
-  allowedRel := autoAllowedRel
+  allowedRels := { p | autoAllowedRel p.1 p.2.1 p.2.2 }
   role := autoRole
 
 /-- In `automotiveOM`, `AutoRel.inFrontOf` is allowed precisely between two traffic participants. -/
@@ -360,7 +360,7 @@ theorem automotiveOM_allowedRel_inFrontOf_iff (c₁ c₂ : AutoClass) :
 /-- Euclidean semantic value domains for `AutoBasic`: `EuclideanSpace ℝ (Fin 2)` for planar
 positions, `ℝ` for velocities, accelerations, and distances, and `Set (EuclideanSpace ℝ (Fin 2))`
 for 2D spatial regions. -/
-@[reducible] def autoValDom : AutoBasic → Type
+@[expose, reducible] def autoValDom : AutoBasic → Type
   | .position => EuclideanSpace ℝ (Fin 2)
   | .velocity | .acceleration | .distance => ℝ
   | .region => Set (EuclideanSpace ℝ (Fin 2))
@@ -379,7 +379,7 @@ abbrev AutoRec (c : AutoClass) : Type := automotiveOM.AttributeRecord autoValDom
 /-- Tarski multi-sorted `MSStructure` interpreting `automotiveLang` over `autoValDom` and typed
 attribute records, evaluating pairwise participant distances via `Metric.dist` on
 `EuclideanSpace ℝ (Fin 2)`. -/
-@[instance_reducible] noncomputable def automotiveMSStruct :
+@[expose, instance_reducible] noncomputable def automotiveMSStruct :
     automotiveOM.lang.MSStructure
       (Sum.elim (automotiveOM.AttributeRecord autoValDom) autoValDom) where
   funMap {_ _ _} sym x :=
@@ -433,30 +433,30 @@ attribute records, evaluating pairwise participant distances via `Metric.dist` o
                             l .laneRegion ⊆ r .roadRegion }
 
 /-- Canonical semantic interpretation of `automotiveOM` over `EuclideanSpace ℝ (Fin 2)`. -/
-@[reducible] noncomputable def automotiveInterp : automotiveOM.Interpretation :=
+@[expose, reducible] noncomputable def automotiveInterp : automotiveOM.Interpretation :=
   ObjectModel.Interpretation.ofAttributeRecords automotiveOM autoValDom automotiveMSStruct
 
 /-- Builds a typed `vehicle` attribute record from 2D position, velocity, and acceleration. -/
-def mkVehicleRecord (pos : EuclideanSpace ℝ (Fin 2)) (vel acc : ℝ) :
+@[expose] def mkVehicleRecord (pos : EuclideanSpace ℝ (Fin 2)) (vel acc : ℝ) :
     automotiveInterp.ObjDom .vehicle
   | .vehPos => pos | .vehVel => vel | .vehAcc => acc
 
 /-- Builds a typed `staticObj` attribute record from 2D position and velocity. -/
-def mkStaticObjRecord (pos : EuclideanSpace ℝ (Fin 2)) (vel : ℝ) :
+@[expose] def mkStaticObjRecord (pos : EuclideanSpace ℝ (Fin 2)) (vel : ℝ) :
     automotiveInterp.ObjDom .staticObj
   | .obsPos => pos | .obsVel => vel
 
 /-- Builds a typed `lane` attribute record from its 2D planar region. -/
-def mkLaneRecord (reg : Set (EuclideanSpace ℝ (Fin 2))) : automotiveInterp.ObjDom .lane
+@[expose] def mkLaneRecord (reg : Set (EuclideanSpace ℝ (Fin 2))) : automotiveInterp.ObjDom .lane
   | .laneRegion => reg
 
 /-- Builds a typed `parkingSpot` attribute record from its 2D planar region. -/
-def mkParkingSpotRecord (reg : Set (EuclideanSpace ℝ (Fin 2))) :
+@[expose] def mkParkingSpotRecord (reg : Set (EuclideanSpace ℝ (Fin 2))) :
     automotiveInterp.ObjDom .parkingSpot
   | .spotRegion => reg
 
 /-- Builds a typed `road` attribute record from its 2D planar region. -/
-def mkRoadRecord (reg : Set (EuclideanSpace ℝ (Fin 2))) : automotiveInterp.ObjDom .road
+@[expose] def mkRoadRecord (reg : Set (EuclideanSpace ℝ (Fin 2))) : automotiveInterp.ObjDom .road
   | .roadRegion => reg
 
 @[simp, grind =] lemma mkVehicleRecord_pos (pos : EuclideanSpace ℝ (Fin 2)) (vel acc : ℝ) :
@@ -552,7 +552,7 @@ instance instFintypeP1Node : Fintype P1Node where
   complete u := by cases u <;> simp
 
 /-- Object class assignment for `P1Node`. -/
-@[reducible] def p1NodeType : P1Node → AutoClass
+@[expose, reducible] def p1NodeType : P1Node → AutoClass
   | .ego | .behindVeh => .vehicle | .drivingLane => .lane | .parkingBay => .parkingSpot
 
 /-- Directed edges of parking-exit phase 1 (`ego` in `parkingBay`, `parkingBay` next to
@@ -565,14 +565,14 @@ inductive P1Phase1Edge : P1Node → P1Node → Type
   deriving DecidableEq
 
 /-- Directed heterogeneous graph for parking-exit phase 1 (standing still in parking bay). -/
-@[reducible] def p1Phase1Graph : DirectedHeteroGraph automotiveOM :=
+@[expose, reducible] def p1Phase1Graph : DirectedHeteroGraph automotiveOM :=
   mkAutoGraph P1Phase1Edge p1NodeType
     (fun | .egoInBay | .behindInLane => .isIn | .bayNextToLane => .nextTo)
     (fun e ↦ by cases e <;> simp [autoAllowedRel, p1NodeType])
 
 /-- Abstract Scene Graph for parking-exit phase 1: `ego` stands still ($v_{\mathrm{ego}} = 0$) with
 planar position inside `parkingBay`. -/
-@[reducible] def p1Phase1ASG : AbstractSceneGraph automotiveOM where
+@[expose, reducible] def p1Phase1ASG : AbstractSceneGraph automotiveOM where
   graph := p1Phase1Graph
   preds :=
     { p1Phase1Graph.unaryAttrEqFormula .ego AutoFuncSym.getVehVel AutoFuncSym.zeroVel,
@@ -589,7 +589,7 @@ inductive P1ActiveEdge : P1Node → P1Node → Type
   deriving DecidableEq
 
 /-- Directed heterogeneous graph for parking-exit phase 2 (turning into driving lane). -/
-@[reducible] def p1Phase2Graph : DirectedHeteroGraph automotiveOM :=
+@[expose, reducible] def p1Phase2Graph : DirectedHeteroGraph automotiveOM :=
   mkAutoGraph P1ActiveEdge p1NodeType
     (fun | .bayNextToLane => .nextTo | .egoInLane | .behindInLane => .isIn
          | .egoInFrontBehind => .inFrontOf)
@@ -599,7 +599,7 @@ inductive P1ActiveEdge : P1Node → P1Node → Type
 speed limit ($0 < v_{\mathrm{ego}} \le 30$), approaching traffic obeys $0 \le v_{\mathrm{behind}}
 \le 30$, and Euclidean distance satisfies $\mathrm{dist}(\mathrm{ego}, \mathrm{behindVeh}) \ge
 15\;\mathrm{m}$. -/
-@[reducible] def p1Phase2ASG : AbstractSceneGraph automotiveOM where
+@[expose, reducible] def p1Phase2ASG : AbstractSceneGraph automotiveOM where
   graph := p1Phase2Graph
   preds :=
     { p1Phase2Graph.unaryAttrRelFormula .ego AutoFuncSym.getVehVel AutoPredSym.drivingAheadVel,
@@ -609,12 +609,12 @@ speed limit ($0 < v_{\mathrm{ego}} \le 30$), approaching traffic obeys $0 \le v_
         AutoFuncSym.distVehVeh AutoFuncSym.dist15 AutoPredSym.distGe }
 
 /-- Directed heterogeneous graph for parking-exit phase 3 (driving ahead on lane). -/
-@[reducible] def p1Phase3Graph : DirectedHeteroGraph automotiveOM := p1Phase2Graph
+@[expose, reducible] def p1Phase3Graph : DirectedHeteroGraph automotiveOM := p1Phase2Graph
 
 /-- Abstract Scene Graph for parking-exit phase 3: `ego` has joined `drivingLane` completely
 ($\mathrm{pos}(\mathrm{ego}) \in \mathrm{region}(\mathrm{drivingLane})$) and drives ahead within
 the city speed limit ($0 < v_{\mathrm{ego}} \le 30$). -/
-@[reducible] def p1Phase3ASG : AbstractSceneGraph automotiveOM where
+@[expose, reducible] def p1Phase3ASG : AbstractSceneGraph automotiveOM where
   graph := p1Phase3Graph
   preds :=
     { p1Phase3Graph.binaryObjFormula .ego .drivingLane AutoPredSym.vehInLane,
@@ -660,38 +660,39 @@ instance instSubsingletonP1Phase3GraphIso :
   instSubsingletonP1Phase2GraphIso
 
 /-- Concrete 2D parallel parking bay footprint $[0, 6] \times [-3, 0] \subseteq \mathbb{R}^2$. -/
-def p1ParkingBayRegion : Set (EuclideanSpace ℝ (Fin 2)) := rectRegion 0 6 (-3) 0
+@[expose] def p1ParkingBayRegion : Set (EuclideanSpace ℝ (Fin 2)) := rectRegion 0 6 (-3) 0
 
 /-- Concrete 2D urban driving lane footprint $\mathbb{R} \times [0, 3.5] \subseteq \mathbb{R}^2$. -/
-def p1DrivingLaneRegion : Set (EuclideanSpace ℝ (Fin 2)) := horizontalStripRegion 0 3.5
+@[expose] def p1DrivingLaneRegion : Set (EuclideanSpace ℝ (Fin 2)) := horizontalStripRegion 0 3.5
 
 /-- Euclidean $\mathbb{R}^2$ snapshot for parking-exit phase 1 (`ego` parked at $(3, -1.5)$,
 $v = 0$, `behindVeh` at $(-20, 1.75)$, $v = 20$). -/
-noncomputable def p1Step1Attrs : ∀ u : P1Node, automotiveInterp.ObjDom (p1NodeType u)
+@[expose] noncomputable def p1Step1Attrs : ∀ u : P1Node, automotiveInterp.ObjDom (p1NodeType u)
   | .ego => mkVehicleRecord !₂[3, -1.5] 0 0 | .behindVeh => mkVehicleRecord !₂[-20, 1.75] 20 0
   | .drivingLane => mkLaneRecord p1DrivingLaneRegion
   | .parkingBay => mkParkingSpotRecord p1ParkingBayRegion
 
 /-- Euclidean $\mathbb{R}^2$ snapshot for parking-exit phase 2 (`ego` exiting at $(5, 0.5)$,
 $v = 12$, `behindVeh` at $(-12, 1.75)$, $v = 20$, separation $\sqrt{17^2 + 1.25^2} > 15$). -/
-noncomputable def p1Step2Attrs : ∀ u : P1Node, automotiveInterp.ObjDom (p1NodeType u)
+@[expose] noncomputable def p1Step2Attrs : ∀ u : P1Node, automotiveInterp.ObjDom (p1NodeType u)
   | .ego => mkVehicleRecord !₂[5, 0.5] 12 1.5 | .behindVeh => mkVehicleRecord !₂[-12, 1.75] 20 0
   | .drivingLane => mkLaneRecord p1DrivingLaneRegion
   | .parkingBay => mkParkingSpotRecord p1ParkingBayRegion
 
 /-- Euclidean $\mathbb{R}^2$ snapshot for parking-exit phase 3 (`ego` centered on `drivingLane` at
 $(12, 1.75)$, $v = 25$, `behindVeh` at $(-5, 1.75)$, $v = 22$). -/
-noncomputable def p1Step3Attrs : ∀ u : P1Node, automotiveInterp.ObjDom (p1NodeType u)
+@[expose] noncomputable def p1Step3Attrs : ∀ u : P1Node, automotiveInterp.ObjDom (p1NodeType u)
   | .ego => mkVehicleRecord !₂[12, 1.75] 25 0.5 | .behindVeh => mkVehicleRecord !₂[-5, 1.75] 22 0
   | .drivingLane => mkLaneRecord p1DrivingLaneRegion
   | .parkingBay => mkParkingSpotRecord p1ParkingBayRegion
 
 /-- Three-step Euclidean $\mathbb{R}^2$ trajectory realizing the full parking-exit maneuver. -/
+@[expose]
 noncomputable def p1Trajectory : Fin 3 → ∀ u : P1Node, automotiveInterp.ObjDom (p1NodeType u)
   | 0 => p1Step1Attrs | 1 => p1Step2Attrs | 2 => p1Step3Attrs
 
 /-- Complete `ConcreteTrafficScene` induced by each step of `p1Trajectory`. -/
-noncomputable def p1Scene (k : Fin 3) : ConcreteTrafficScene automotiveInterp :=
+@[expose] noncomputable def p1Scene (k : Fin 3) : ConcreteTrafficScene automotiveInterp :=
   ConcreteTrafficScene.ofTotal automotiveInterp P1Node p1NodeType (p1Trajectory k)
 
 /-- Every concrete traffic scene along `p1Trajectory` is attribute-complete. -/
@@ -795,7 +796,7 @@ theorem not_satisfies_p1Phase2_of_speed_gt_limit
   linarith [hv.2]
 
 /-- Unsafe parking-exit configuration with Euclidean gap $\sqrt{10^2 + 1.25^2} < 15\;\mathrm{m}$. -/
-noncomputable def p1UnsafeGapAttrs : ∀ u : P1Node, automotiveInterp.ObjDom (p1NodeType u)
+@[expose] noncomputable def p1UnsafeGapAttrs : ∀ u : P1Node, automotiveInterp.ObjDom (p1NodeType u)
   | .ego => mkVehicleRecord !₂[5, 0.5] 12 1.5 | .behindVeh => mkVehicleRecord !₂[-5, 1.75] 20 0
   | .drivingLane => mkLaneRecord p1DrivingLaneRegion
   | .parkingBay => mkParkingSpotRecord p1ParkingBayRegion
@@ -808,6 +809,7 @@ theorem not_satisfies_p1Phase2_unsafeGap :
   rw [euclideanPlane_dist_lt_iff (by norm_num)]; norm_num
 
 /-- Unsafe parking-exit configuration exceeding $30\;\mathrm{km}/\mathrm{h}$ ($v = 35$). -/
+@[expose]
 noncomputable def p1UnsafeSpeedAttrs : ∀ u : P1Node, automotiveInterp.ObjDom (p1NodeType u)
   | .ego => mkVehicleRecord !₂[5, 0.5] 35 2.0 | .behindVeh => mkVehicleRecord !₂[-12, 1.75] 20 0
   | .drivingLane => mkLaneRecord p1DrivingLaneRegion
@@ -839,7 +841,7 @@ instance instFintypeP2Node : Fintype P2Node where
   complete u := by cases u <;> simp
 
 /-- Object class assignment for `P2Node`. -/
-@[reducible] def p2NodeType : P2Node → AutoClass
+@[expose, reducible] def p2NodeType : P2Node → AutoClass
   | .ego | .oncoming => .vehicle | .obstacle => .staticObj
   | .origLane | .oppLane => .lane | .road => .road
 
@@ -854,7 +856,7 @@ inductive P2Phase1Edge : P2Node → P2Node → Type
   deriving DecidableEq
 
 /-- Directed heterogeneous graph for obstacle-avoidance phase 1 (approaching obstacle). -/
-@[reducible] def p2Phase1Graph : DirectedHeteroGraph automotiveOM :=
+@[expose, reducible] def p2Phase1Graph : DirectedHeteroGraph automotiveOM :=
   mkAutoGraph P2Phase1Edge p2NodeType
     (fun | .origPartRoad | .oppPartRoad => .isPartOf
          | .egoInOrig | .obsInOrig | .oncInOpp => .isIn | .obsInFrontEgo => .inFrontOf)
@@ -865,7 +867,7 @@ inductive P2Phase1Edge : P2Node → P2Node → Type
 traffic on `oppLane` satisfies $-30 \le v_{\mathrm{onc}} < 0$, Euclidean separation satisfies
 $\mathrm{dist}(\mathrm{ego}, \mathrm{obstacle}) \ge 5\;\mathrm{m}$, and all footprints satisfy
 2D geometric containment. -/
-@[reducible] def p2Phase1ASG : AbstractSceneGraph automotiveOM where
+@[expose, reducible] def p2Phase1ASG : AbstractSceneGraph automotiveOM where
   graph := p2Phase1Graph
   preds :=
     { p2Phase1Graph.unaryAttrEqFormula .obstacle AutoFuncSym.getObsVel AutoFuncSym.zeroVel,
@@ -892,7 +894,7 @@ inductive P2Phase2Edge : P2Node → P2Node → Type
   deriving DecidableEq
 
 /-- Directed heterogeneous graph for obstacle-avoidance phase 2 (lane-change into `oppLane`). -/
-@[reducible] def p2Phase2Graph : DirectedHeteroGraph automotiveOM :=
+@[expose, reducible] def p2Phase2Graph : DirectedHeteroGraph automotiveOM :=
   mkAutoGraph P2Phase2Edge p2NodeType
     (fun | .origPartRoad | .oppPartRoad => .isPartOf
          | .egoInOrig | .egoInOpp | .obsInOrig | .oncInOpp => .isIn
@@ -902,7 +904,7 @@ inductive P2Phase2Edge : P2Node → P2Node → Type
 /-- Abstract Scene Graph for obstacle-avoidance phase 2 (lane-change): `ego` transitions into
 `oppLane` maintaining $\mathrm{dist}(\mathrm{ego}, \mathrm{oncoming}) \ge 30\;\mathrm{m}$ and
 $\mathrm{dist}(\mathrm{ego}, \mathrm{obstacle}) \ge 5\;\mathrm{m}$. -/
-@[reducible] def p2Phase2ASG : AbstractSceneGraph automotiveOM where
+@[expose, reducible] def p2Phase2ASG : AbstractSceneGraph automotiveOM where
   graph := p2Phase2Graph
   preds :=
     { p2Phase2Graph.unaryAttrEqFormula .obstacle AutoFuncSym.getObsVel AutoFuncSym.zeroVel,
@@ -924,7 +926,7 @@ inductive P2Phase3Edge : P2Node → P2Node → Type
   deriving DecidableEq
 
 /-- Directed heterogeneous graph for obstacle-avoidance phase 3 (pass-by on `oppLane`). -/
-@[reducible] def p2Phase3Graph : DirectedHeteroGraph automotiveOM :=
+@[expose, reducible] def p2Phase3Graph : DirectedHeteroGraph automotiveOM :=
   mkAutoGraph P2Phase3Edge p2NodeType
     (fun | .origPartRoad | .oppPartRoad => .isPartOf
          | .egoInOpp | .obsInOrig | .oncInOpp => .isIn | .oncInFrontEgo => .inFrontOf)
@@ -934,7 +936,7 @@ inductive P2Phase3Edge : P2Node → P2Node → Type
 ($\mathrm{pos}(\mathrm{ego}) \in \mathrm{region}(\mathrm{oppLane})$), maintaining Euclidean
 distances $\mathrm{dist}(\mathrm{ego}, \mathrm{oncoming}) \ge 30\;\mathrm{m}$ and lateral clearance
 $\mathrm{dist}(\mathrm{ego}, \mathrm{obstacle}) \ge 2\;\mathrm{m}$. -/
-@[reducible] def p2Phase3ASG : AbstractSceneGraph automotiveOM where
+@[expose, reducible] def p2Phase3ASG : AbstractSceneGraph automotiveOM where
   graph := p2Phase3Graph
   preds :=
     { p2Phase3Graph.unaryAttrEqFormula .obstacle AutoFuncSym.getObsVel AutoFuncSym.zeroVel,
@@ -960,7 +962,7 @@ inductive P2Phase4Edge : P2Node → P2Node → Type
   deriving DecidableEq
 
 /-- Directed heterogeneous graph for obstacle-avoidance phase 4 (lane-return to `origLane`). -/
-@[reducible] def p2Phase4Graph : DirectedHeteroGraph automotiveOM :=
+@[expose, reducible] def p2Phase4Graph : DirectedHeteroGraph automotiveOM :=
   mkAutoGraph P2Phase4Edge p2NodeType
     (fun | .origPartRoad | .oppPartRoad => .isPartOf
          | .egoInOpp | .egoInOrig | .obsInOrig | .oncInOpp => .isIn
@@ -971,7 +973,7 @@ inductive P2Phase4Edge : P2Node → P2Node → Type
 by at least $5\;\mathrm{m}$ ($\mathrm{dist}(\mathrm{ego}, \mathrm{obstacle}) \ge 5\;\mathrm{m}$)
 and returns toward `origLane` while maintaining $\mathrm{dist}(\mathrm{ego}, \mathrm{oncoming}) \ge
 20\;\mathrm{m}$. -/
-@[reducible] def p2Phase4ASG : AbstractSceneGraph automotiveOM where
+@[expose, reducible] def p2Phase4ASG : AbstractSceneGraph automotiveOM where
   graph := p2Phase4Graph
   preds :=
     { p2Phase4Graph.unaryAttrEqFormula .obstacle AutoFuncSym.getObsVel AutoFuncSym.zeroVel,
@@ -993,7 +995,7 @@ inductive P2Phase5Edge : P2Node → P2Node → Type
   deriving DecidableEq
 
 /-- Directed heterogeneous graph for obstacle-avoidance phase 5 (continuing ahead on `origLane`). -/
-@[reducible] def p2Phase5Graph : DirectedHeteroGraph automotiveOM :=
+@[expose, reducible] def p2Phase5Graph : DirectedHeteroGraph automotiveOM :=
   mkAutoGraph P2Phase5Edge p2NodeType
     (fun | .origPartRoad | .oppPartRoad => .isPartOf
          | .egoInOrig | .obsInOrig | .oncInOpp => .isIn | .egoInFrontObs => .inFrontOf)
@@ -1002,7 +1004,7 @@ inductive P2Phase5Edge : P2Node → P2Node → Type
 /-- Abstract Scene Graph for obstacle-avoidance phase 5 (move ahead): `ego` is completely back on
 `origLane` ($\mathrm{pos}(\mathrm{ego}) \in \mathrm{region}(\mathrm{origLane})$) and drives ahead
 with $0 < v_{\mathrm{ego}} \le 30$ past the static `obstacle` ($v_{\mathrm{obs}} = 0$). -/
-@[reducible] def p2Phase5ASG : AbstractSceneGraph automotiveOM where
+@[expose, reducible] def p2Phase5ASG : AbstractSceneGraph automotiveOM where
   graph := p2Phase5Graph
   preds :=
     { p2Phase5Graph.unaryAttrEqFormula .obstacle AutoFuncSym.getObsVel AutoFuncSym.zeroVel,
@@ -1084,13 +1086,13 @@ instance instSubsingletonP2Phase5GraphIso :
 /-! ### 7. Joint Five-Phase Euclidean $\mathbb{R}^2$ Maneuver Non-Vacuity -/
 
 /-- Original driving lane footprint $\mathbb{R} \times [0, 3.5] \subseteq \mathbb{R}^2$. -/
-def p2OrigLaneRegion : Set (EuclideanSpace ℝ (Fin 2)) := horizontalStripRegion 0 3.5
+@[expose] def p2OrigLaneRegion : Set (EuclideanSpace ℝ (Fin 2)) := horizontalStripRegion 0 3.5
 
 /-- Opposite oncoming lane footprint $\mathbb{R} \times [3.5, 7] \subseteq \mathbb{R}^2$. -/
-def p2OppLaneRegion : Set (EuclideanSpace ℝ (Fin 2)) := horizontalStripRegion 3.5 7
+@[expose] def p2OppLaneRegion : Set (EuclideanSpace ℝ (Fin 2)) := horizontalStripRegion 3.5 7
 
 /-- Two-lane city road footprint $\mathbb{R} \times [0, 7] \subseteq \mathbb{R}^2$. -/
-def p2RoadRegion : Set (EuclideanSpace ℝ (Fin 2)) := horizontalStripRegion 0 7
+@[expose] def p2RoadRegion : Set (EuclideanSpace ℝ (Fin 2)) := horizontalStripRegion 0 7
 
 /-- The union of `p2OrigLaneRegion` and `p2OppLaneRegion` equals `p2RoadRegion`. -/
 theorem p2OrigLane_union_oppLane_eq_road :
@@ -1106,42 +1108,43 @@ theorem p2OrigLane_union_oppLane_eq_road :
 /-- Parameterized Euclidean $\mathbb{R}^2$ valuation on `P2Node` for given `ego` and `oncoming`
 positions, static `obstacle` at $(50, 1.75)$ ($v = 0$), `ego` speed $25\;\mathrm{km}/\mathrm{h}$,
 and `oncoming` velocity $-25\;\mathrm{km}/\mathrm{h}$. -/
-noncomputable def mkP2Snapshot (egoPos oncPos : EuclideanSpace ℝ (Fin 2)) :
+@[expose] noncomputable def mkP2Snapshot (egoPos oncPos : EuclideanSpace ℝ (Fin 2)) :
     ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u)
   | .ego => mkVehicleRecord egoPos 25 0 | .obstacle => mkStaticObjRecord !₂[50, 1.75] 0
   | .oncoming => mkVehicleRecord oncPos (-25) 0 | .origLane => mkLaneRecord p2OrigLaneRegion
   | .oppLane => mkLaneRecord p2OppLaneRegion | .road => mkRoadRecord p2RoadRegion
 
 /-- Phase 1 snapshot: `ego` at $(40, 1.75)$, `oncoming` at $(98, 5.25)$. -/
-noncomputable def p2Step1Attrs : ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
+@[expose] noncomputable def p2Step1Attrs : ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
   mkP2Snapshot !₂[40, 1.75] !₂[98, 5.25]
 
 /-- Phase 2 snapshot: `ego` crossing lane boundary at $(44, 3.5)$, `oncoming` at $(92, 5.25)$. -/
-noncomputable def p2Step2Attrs : ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
+@[expose] noncomputable def p2Step2Attrs : ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
   mkP2Snapshot !₂[44, 3.5] !₂[92, 5.25]
 
 /-- Phase 3 snapshot: `ego` passing obstacle on `oppLane` at $(50, 5.25)$, `oncoming` at
 $(86, 5.25)$. -/
-noncomputable def p2Step3Attrs : ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
+@[expose] noncomputable def p2Step3Attrs : ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
   mkP2Snapshot !₂[50, 5.25] !₂[86, 5.25]
 
 /-- Phase 4 snapshot: `ego` returning across lane boundary at $(56, 3.5)$, `oncoming` at
 $(80, 5.25)$. -/
-noncomputable def p2Step4Attrs : ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
+@[expose] noncomputable def p2Step4Attrs : ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
   mkP2Snapshot !₂[56, 3.5] !₂[80, 5.25]
 
 /-- Phase 5 snapshot: `ego` back on `origLane` at $(62, 1.75)$, `oncoming` at $(74, 5.25)$. -/
-noncomputable def p2Step5Attrs : ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
+@[expose] noncomputable def p2Step5Attrs : ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
   mkP2Snapshot !₂[62, 1.75] !₂[74, 5.25]
 
 /-- Five-snapshot concrete Euclidean $\mathbb{R}^2$ maneuver realizing all five phases of the
 obstacle-in-lane avoidance specification. -/
+@[expose]
 noncomputable def p2Maneuver : Fin 5 → ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u)
   | 0 => p2Step1Attrs | 1 => p2Step2Attrs | 2 => p2Step3Attrs
   | 3 => p2Step4Attrs | 4 => p2Step5Attrs
 
 /-- Complete `ConcreteTrafficScene` induced by each snapshot of `p2Maneuver`. -/
-noncomputable def p2Scene (k : Fin 5) : ConcreteTrafficScene automotiveInterp :=
+@[expose] noncomputable def p2Scene (k : Fin 5) : ConcreteTrafficScene automotiveInterp :=
   ConcreteTrafficScene.ofTotal automotiveInterp P2Node p2NodeType (p2Maneuver k)
 
 /-- Every concrete traffic scene along `p2Maneuver` is attribute-complete. -/
@@ -1305,7 +1308,7 @@ theorem not_satisfies_p2Phase3_of_moving_obstacle
     (h _ (Or.inl rfl)))
 
 /-- Unsafe phase-2 configuration (`oncoming` at $(70, 5.25)$, distance $< 30\;\mathrm{m}$). -/
-noncomputable def p2UnsafePhase2OncomingAttrs :
+@[expose] noncomputable def p2UnsafePhase2OncomingAttrs :
     ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
   mkP2Snapshot !₂[44, 3.5] !₂[70, 5.25]
 
@@ -1317,7 +1320,7 @@ theorem not_satisfies_p2Phase2_unsafeOncoming :
   rw [euclideanPlane_dist_lt_iff (by norm_num)]; norm_num
 
 /-- Unsafe phase-3 configuration (`oncoming` at $(75, 5.25)$, distance $25 < 30$). -/
-noncomputable def p2UnsafePhase3OncomingAttrs :
+@[expose] noncomputable def p2UnsafePhase3OncomingAttrs :
     ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
   mkP2Snapshot !₂[50, 5.25] !₂[75, 5.25]
 
@@ -1329,7 +1332,7 @@ theorem not_satisfies_p2Phase3_unsafeOncoming :
   rw [euclideanPlane_dist_of_same_y]; norm_num
 
 /-- Unsafe phase-3 lateral configuration (`ego` at $(50, 3.6)$, gap $1.85 < 2\;\mathrm{m}$). -/
-noncomputable def p2UnsafePhase3LateralAttrs :
+@[expose] noncomputable def p2UnsafePhase3LateralAttrs :
     ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
   mkP2Snapshot !₂[50, 3.6] !₂[86, 5.25]
 
@@ -1341,7 +1344,7 @@ theorem not_satisfies_p2Phase3_unsafeLateral :
   rw [euclideanPlane_dist_of_same_x]; norm_num
 
 /-- Unsafe phase-4 configuration (`oncoming` at $(70, 5.25)$, distance $< 20\;\mathrm{m}$). -/
-noncomputable def p2UnsafePhase4OncomingAttrs :
+@[expose] noncomputable def p2UnsafePhase4OncomingAttrs :
     ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u) :=
   mkP2Snapshot !₂[56, 3.5] !₂[70, 5.25]
 
@@ -1353,6 +1356,7 @@ theorem not_satisfies_p2Phase4_unsafeOncoming :
   rw [euclideanPlane_dist_lt_iff (by norm_num)]; norm_num
 
 /-- Concrete non-static obstacle configuration ($v_{\mathrm{obs}} = 2 \neq 0$). -/
+@[expose]
 noncomputable def p2MovingObstacleAttrs : ∀ u : P2Node, automotiveInterp.ObjDom (p2NodeType u)
   | .ego => mkVehicleRecord !₂[50, 5.25] 25 0 | .obstacle => mkStaticObjRecord !₂[50, 1.75] 2
   | .oncoming => mkVehicleRecord !₂[86, 5.25] (-25) 0 | .origLane => mkLaneRecord p2OrigLaneRegion

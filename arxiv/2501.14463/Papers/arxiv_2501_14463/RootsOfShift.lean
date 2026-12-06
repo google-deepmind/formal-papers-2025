@@ -26,11 +26,11 @@ import TauCeti.LinearAlgebra.Matrix.Charpoly.Roots
 /-!
 # Roots of the Shift and Distinguishing Full-Shift Automorphism Groups
 
-This module formalizes Section 5.2 (`\label{thm:roots_of_shift_ingroups}`,
-and `\label{lem:algebraicroots}`, lines 1377–1438) of Barbieri, Carrasco-Vargas, and Rivera-Burgos,
-*"The automorphism group of a strongly irreducible subshift on a group"* (`arXiv:2501.14463v1`),
-under standard Lean axioms (proving Lind's root-of-shift lemma directly via periodic-point trace
-identities on the interleaved SFT transition matrix over `ℂ`, with zero external axioms).
+This module formalizes Section 5.1 (Theorem B / Theorem 5.4 and Lemma 5.6, lines 1377–1438)
+of Barbieri, Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a strongly irreducible
+subshift on a group"* (`arXiv:2501.14463v1`), under standard Lean axioms (proving Lind's
+root-of-shift lemma directly via periodic-point trace identities on the interleaved SFT transition
+matrix over `ℂ`, with zero external axioms).
 
 ## Main declarations
 
@@ -70,6 +70,7 @@ theorem mem_center_quotient_of_mem_center {G A : Type*} [Group G] [TopologicalSp
 
 /-- Set `\mathcal{R}(X)` (`main.tex:1383`) of positive integers `k ≥ 1` such that every central
 shift `τ_g` (`g ∈ Z(G)`) admits a `k`-th root in `AutSubshift X`. -/
+@[nolint defsWithUnderscore]
 def rootIndexSet {A G : Type*} [TopologicalSpace A] [Group G] (X : MulSubshift A G) : Set ℕ :=
   {k : ℕ | 1 ≤ k ∧ ∀ g : Subgroup.center G,
     ∃ φ : AutSubshift X,
@@ -1057,16 +1058,16 @@ theorem lem_algebraic_roots {G A : Type*} [Group G]
   · rintro ⟨m, hcard⟩
     exact lem_roots hk hcard
 
-/-- **Main Theorem B**: if `G` is an infinite group
-admitting a homomorphism `ψ : G →* Multiplicative ℤ` such that `ψ(Z(G)) = ℤ`, then for every
-integer `n ≥ 2` and positive integers `k, ℓ ≥ 1`,
-`Aut({1, ..., n^k}^G) ≃* Aut({1, ..., n^ℓ}^G)` if and only if `k = ℓ`. -/
-theorem thm_roots_of_shift_in_groups {G : Type*} [Group G] [Infinite G]
+/-- **Main Theorem B**: if `G` is a group admitting a homomorphism `ψ : G →* Multiplicative ℤ`
+such that `ψ(Z(G)) = ℤ` (which implies `Infinite G`), then for every integer `n ≥ 2` and positive
+integers `k, ℓ ≥ 1`, `Aut({1, ..., n^k}^G) ≃* Aut({1, ..., n^ℓ}^G)` if and only if `k = ℓ`. -/
+theorem thm_roots_of_shift_in_groups {G : Type*} [Group G]
     (ψ : G →* Multiplicative ℤ) (hψ : ∀ m : Multiplicative ℤ, ∃ g ∈ Subgroup.center G, ψ g = m)
     {n k ℓ : ℕ} (hn : 2 ≤ n) (hk : 1 ≤ k) (hℓ : 1 ≤ ℓ) :
     Nonempty (AutSubshift (⊤ : MulSubshift (Fin (n ^ k)) G) ≃*
         AutSubshift (⊤ : MulSubshift (Fin (n ^ ℓ)) G)) ↔ k = ℓ := by
   refine ⟨fun ⟨eAut⟩ ↦ ?_, fun heq ↦ by subst heq; exact ⟨MulEquiv.refl _⟩⟩
+  have _ : Infinite G := Infinite.of_surjective ψ fun m ↦ let ⟨g, _, hg⟩ := hψ m; ⟨g, hg⟩
   have hnk_ge2 : 2 ≤ n ^ k := le_trans hn (Nat.le_self_pow (by omega) n)
   have hnℓ_ge2 : 2 ≤ n ^ ℓ := le_trans hn (Nat.le_self_pow (by omega) n)
   have _ : Nontrivial (Fin (n ^ k)) := Fin.nontrivial_iff_two_le.mpr hnk_ge2

@@ -842,22 +842,48 @@ theorem capNash_isLocalDifferentialGameNash {K₀ T a b : ℝ} (hK₀ : 0 < K₀
 `(capNashP, capNashQ)` on `[0, T]`. -/
 theorem capNash_differential_game_nash_pmp {K₀ T a b : ℝ} (hK₀ : 0 < K₀) (ha : 0 < a)
     (hab : a < b) (hb1 : b < 1) (hb2 : 1 / 2 < b) (hT : 1 / (1 - b) < T) :
-    ∃ p₁ p₂ : ℝ → ℝ, EqOn p₁ (capNashP T a b) (Icc 0 T) ∧ EqOn p₂ (capNashQ T a b) (Icc 0 T) := by
+    let G := capGameProblem K₀ T a b
+    let KStar := capNashK K₀ T a b
+    let uStar := capNashU T a b
+    let vStar := capNashV T b
+    ∃ (p₁ p₂ : ℝ → ℝ) (F : Finset ℝ), (F : Set ℝ) ⊆ Icc 0 T ∧
+      TauCeti.IsPiecewiseC1On p₁ 0 T ∧ TauCeti.IsPiecewiseC1On p₂ 0 T ∧
+      p₁ T = 0 ∧ p₂ T = 0 ∧
+      (∀ t ∈ Icc 0 T,
+        pwDeriv p₁ T t = -gradient (fun y ↦ standardPontryagin
+          (fun s x u₁ ↦ G.φ s x u₁ (vStar s)) (fun s x u₁ ↦ G.f₁ s x u₁ (vStar s))
+          t y (uStar t) (p₁ t)) (KStar t) ∧
+        pwDeriv p₂ T t = -gradient (fun y ↦ standardPontryagin
+          (fun s x u₂ ↦ G.φ s x (uStar s) u₂) (fun s x u₂ ↦ G.f₂ s x (uStar s) u₂)
+          t y (vStar t) (p₂ t)) (KStar t)) ∧
+      (∀ t ∈ Icc 0 T \ (F : Set ℝ),
+        (∀ v₁ ∈ G.U₁, standardPontryagin (fun s x u₁ ↦ G.φ s x u₁ (vStar s))
+          (fun s x u₁ ↦ G.f₁ s x u₁ (vStar s)) t (KStar t) v₁ (p₁ t) ≤
+          standardPontryagin (fun s x u₁ ↦ G.φ s x u₁ (vStar s))
+            (fun s x u₁ ↦ G.f₁ s x u₁ (vStar s)) t (KStar t) (uStar t) (p₁ t)) ∧
+        (∀ v₂ ∈ G.U₂, standardPontryagin (fun s x u₂ ↦ G.φ s x (uStar s) u₂)
+          (fun s x u₂ ↦ G.f₂ s x (uStar s) u₂) t (KStar t) v₂ (p₂ t) ≤
+          standardPontryagin (fun s x u₂ ↦ G.φ s x (uStar s) u₂)
+            (fun s x u₂ ↦ G.f₂ s x (uStar s) u₂) t (KStar t) (vStar t) (p₂ t))) ∧
+      EqOn p₁ (capNashP T a b) (Icc 0 T) ∧ EqOn p₂ (capNashQ T a b) (Icc 0 T) := by
+  intro G KStar uStar vStar
   have hτ := capNashTau_mem_Ioo hb1 hT
-  obtain ⟨p₁, p₂, _, _, hp₁_pc1, hp₂_pc1, hp₁T, hp₂T, hpw, _, _⟩ :=
+  obtain ⟨p₁, p₂, F, hF_sub, hp₁_pc1, hp₂_pc1, hp₁T, hp₂T, hpw, hmax, _⟩ :=
     differential_game_nash_pmp (capNash_isLocalDifferentialGameNash hK₀ ha hab hb1 hb2 hT)
       (capGame_isGameLipRegular (hτ.1.trans hτ.2).le)
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, huniq⟩ :=
     capNash_pmp_and_adjoints hK₀ ha hab hb1 hb2 hT
   obtain ⟨Fp₁, _, hFp₁⟩ := exists_finset_pwDeriv_eq_deriv hp₁_pc1 (hτ.1.trans hτ.2).le
   obtain ⟨Fp₂, _, hFp₂⟩ := exists_finset_pwDeriv_eq_deriv hp₂_pc1 (hτ.1.trans hτ.2).le
-  refine ⟨p₁, p₂, huniq p₁ p₂ hp₁_pc1 hp₂_pc1 hp₁T hp₂T ⟨Fp₁ ∪ Fp₂, fun t ht ↦ ?_⟩⟩
-  have h1 := hFp₁ t ⟨ht.1, fun h ↦ ht.2 (Finset.mem_coe.mpr (Finset.mem_union_left _ h))⟩
-  have h2 := hFp₂ t ⟨ht.1, fun h ↦ ht.2 (Finset.mem_coe.mpr (Finset.mem_union_right _ h))⟩
-  exact ⟨by simpa [DifferentialGameProblem.player1Problem_def] using
-      h1.1.hasDerivAt.congr_deriv (h1.2.symm.trans (hpw t (Ioo_subset_Icc_self ht.1)).1),
-    by simpa [DifferentialGameProblem.player2Problem_def] using
-      h2.1.hasDerivAt.congr_deriv (h2.2.symm.trans (hpw t (Ioo_subset_Icc_self ht.1)).2)⟩
+  have heq : EqOn p₁ (capNashP T a b) (Icc 0 T) ∧ EqOn p₂ (capNashQ T a b) (Icc 0 T) := by
+    refine huniq p₁ p₂ hp₁_pc1 hp₂_pc1 hp₁T hp₂T ⟨Fp₁ ∪ Fp₂, fun t ht ↦ ?_⟩
+    have h1 := hFp₁ t ⟨ht.1, fun h ↦ ht.2 (Finset.mem_coe.mpr (Finset.mem_union_left _ h))⟩
+    have h2 := hFp₂ t ⟨ht.1, fun h ↦ ht.2 (Finset.mem_coe.mpr (Finset.mem_union_right _ h))⟩
+    exact ⟨by simpa [DifferentialGameProblem.player1Problem_def] using
+        h1.1.hasDerivAt.congr_deriv (h1.2.symm.trans (hpw t (Ioo_subset_Icc_self ht.1)).1),
+      by simpa [DifferentialGameProblem.player2Problem_def] using
+        h2.1.hasDerivAt.congr_deriv (h2.2.symm.trans (hpw t (Ioo_subset_Icc_self ht.1)).2)⟩
+  exact ⟨p₁, p₂, F, hF_sub, hp₁_pc1, hp₂_pc1, hp₁T, hp₂T, hpw, hmax, heq⟩
 
 /-- Explicit Nash payoffs `J_W`, `J_C` (`KapSpiel12`) and total payoff `J_W + J_C`
 (`KapSpiel14`). -/

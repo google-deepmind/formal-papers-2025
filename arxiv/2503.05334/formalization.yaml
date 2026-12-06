@@ -3,13 +3,13 @@ version: "v0.4"
 
 project:
   name: "arxiv-2503.05334"
-  description: "Lean 4 formalization of \"A median QMC method for unbounded integrands over $$\\mathbb {R}^{s}$$ in weighted unanchored Sobolev spaces\" (arXiv:2503.05334)."
+  description: "Lean 4 formalization of \"A median QMC method for unbounded integrands over $\\mathbb{R}^{s}$ in weighted unanchored Sobolev spaces\" (arXiv:2503.05334)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
 
 sources:
-  - title: "A median QMC method for unbounded integrands over $$\\mathbb {R}^{s}$$ in weighted unanchored Sobolev spaces"
+  - title: "A median QMC method for unbounded integrands over $\\mathbb{R}^{s}$ in weighted unanchored Sobolev spaces"
     authors:
       - "Ziyang Ye"
       - "Josef Dick"
@@ -45,9 +45,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

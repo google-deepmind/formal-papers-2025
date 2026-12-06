@@ -62,6 +62,8 @@ structure PauliStabilizerCode (n : ℕ) where
   /-- `-I` is not in the stabilizer group. -/
   negOne_notMem : ⟨pauliNegOne n, pauliNegOne_mem_pauliQubitGroup n⟩ ∉ stabilizer
 
+attribute [nolint defsWithUnderscore] PauliStabilizerCode.stabilizer
+
 namespace PauliStabilizerCode
 
 variable {n : ℕ}
@@ -160,13 +162,15 @@ theorem commute_of_mem (C : PauliStabilizerCode n) {g h : pauliQubitGroup n}
   exact Subtype.ext (by simpa [hg_eq, hh_eq] using hcomm_u.eq)
 
 /-- Centralizer of `C.stabilizer` inside `pauliQubitGroup n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normalizer (C : PauliStabilizerCode n) : Subgroup (pauliQubitGroup n) :=
   Subgroup.centralizer (C.stabilizer : Set (pauliQubitGroup n))
 
 @[simp]
 theorem mem_normalizer_iff (C : PauliStabilizerCode n) (u : pauliQubitGroup n) :
-    u ∈ C.normalizer ↔ ∀ g ∈ C.stabilizer, g * u = u * g :=
-  Subgroup.mem_centralizer_iff
+    u ∈ C.normalizer ↔ ∀ g ∈ C.stabilizer, g * u = u * g := by
+  change u ∈ Subgroup.centralizer (C.stabilizer : Set (pauliQubitGroup n)) ↔ _
+  exact Subgroup.mem_centralizer_iff
 
 /-- For a Pauli stabilizer subgroup with `-I ∉ S`, the group-theoretic normalizer
 `Subgroup.normalizer (C.stabilizer : Set _)` equals the centralizer `C.normalizer`. -/
@@ -222,6 +226,7 @@ theorem subgroup_normalizer_eq_normalizer (C : PauliStabilizerCode n) :
       rwa [hinv] at hmem
 
 /-- The scalar phase subgroup `⟨iI⟩ ≤ pauliQubitGroup n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def scalarPhaseSubgroup (n : ℕ) : Subgroup (pauliQubitGroup n) :=
   Subgroup.closure {⟨pauliNUnitary 1 (fun _ ↦ false) (fun _ ↦ false),
     pauliNUnitary_mem_pauliQubitGroup 1 _ _⟩}
@@ -282,6 +287,7 @@ theorem mem_scalarPhaseSubgroup_iff (n : ℕ) (u : pauliQubitGroup n) :
     exact hpow k
 
 /-- The enlarged subgroup `⟨iI⟩ ⊔ S ≤ pauliQubitGroup n` of stabilizers up to scalar phases. -/
+@[nolint defsWithUnderscore]
 noncomputable def phaseStabilizer (C : PauliStabilizerCode n) : Subgroup (pauliQubitGroup n) :=
   scalarPhaseSubgroup n ⊔ C.stabilizer
 
@@ -357,6 +363,7 @@ theorem mem_phaseStabilizer_iff (C : PauliStabilizerCode n) (u : pauliQubitGroup
 
 /-- The stabilizer codespace `C.codespace ≤ QubitSpace n`: common `+1`-eigenspace of all
 operators in `C.stabilizer`. -/
+@[nolint defsWithUnderscore]
 def codespace (C : PauliStabilizerCode n) : Submodule ℂ (QubitSpace n) where
   carrier := { ψ : QubitSpace n | ∀ g ∈ C.stabilizer,
     Matrix.toEuclideanLin
@@ -371,8 +378,9 @@ theorem mem_codespace_iff (C : PauliStabilizerCode n) (ψ : QubitSpace n) :
     ψ ∈ C.codespace ↔ ∀ g ∈ C.stabilizer,
       Matrix.toEuclideanLin
         ((g : Matrix.unitaryGroup (Fin n → Bool) ℂ) : Matrix (Fin n → Bool) (Fin n → Bool) ℂ) ψ =
-        ψ :=
-  Iff.rfl
+        ψ := by
+  change ψ ∈ C.codespace.carrier ↔ _
+  exact Iff.rfl
 
 /-- If `C.stabilizer = Subgroup.closure gens`, then `ψ ∈ C.codespace` iff `ψ` is stabilized
 by every generator in `gens`. -/
@@ -400,11 +408,13 @@ theorem mem_codespace_closure_iff {gens : Set (pauliQubitGroup n)}
 
 /-- Extended code distance `D ∈ ℕ∞`: minimum Pauli weight of an element in
 `C.normalizer \ C.phaseStabilizer`. -/
+@[nolint defsWithUnderscore]
 noncomputable def codeDistanceENat (C : PauliStabilizerCode n) : ℕ∞ :=
   ⨅ E ∈ { u : pauliQubitGroup n | u ∈ C.normalizer ∧ u ∉ C.phaseStabilizer },
     (pauliElementWeight E : ℕ∞)
 
 /-- Natural-number code distance `D : ℕ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def codeDistance (C : PauliStabilizerCode n) : ℕ :=
   sInf { w : ℕ | ∃ E : pauliQubitGroup n,
     E ∈ C.normalizer ∧ E ∉ C.phaseStabilizer ∧ pauliElementWeight E = w }
@@ -413,7 +423,9 @@ noncomputable def codeDistance (C : PauliStabilizerCode n) : ℕ :=
 theorem le_codeDistanceENat_iff (C : PauliStabilizerCode n) (d : ℕ∞) :
     d ≤ C.codeDistanceENat ↔ ∀ E : pauliQubitGroup n,
       E ∈ C.normalizer → E ∉ C.phaseStabilizer → d ≤ (pauliElementWeight E : ℕ∞) := by
-  simp only [codeDistanceENat, le_iInf_iff, Set.mem_ofPred_eq, and_imp]
+  change d ≤ ⨅ E ∈ { u : pauliQubitGroup n | u ∈ C.normalizer ∧ u ∉ C.phaseStabilizer },
+    (pauliElementWeight E : ℕ∞) ↔ _
+  simp only [le_iInf_iff, Set.mem_ofPred_eq, and_imp]
 
 /-- Upper-bound witness for `C.codeDistanceENat`. -/
 theorem codeDistanceENat_le_of_mem (C : PauliStabilizerCode n) {E : pauliQubitGroup n}
@@ -461,6 +473,7 @@ theorem codeDistance_eq_of_codeDistanceENat_eq (C : PauliStabilizerCode n) {d : 
 
 /-- Stabilizer syndrome of a Pauli operator `e` relative to a family of generators
 `g : Fin m → _`: `j`-th entry is `0` iff `e` commutes with `g j`, and `1` iff they anticommute. -/
+@[nolint defsWithUnderscore]
 noncomputable def pauliSyndrome {n m : ℕ} (g : Fin m → pauliQubitGroup n)
     (e : pauliQubitGroup n) : Fin m → ZMod 2 :=
   fun j ↦
@@ -514,6 +527,7 @@ theorem pauliSyndrome_eq_zero_iff {n m : ℕ} (g : Fin m → pauliQubitGroup n)
     exact congrArg Subtype.val hc.eq
 
 /-- The finite subset of `pauliQubitGroup n` consisting of all elements of `C.stabilizer`. -/
+@[nolint defsWithUnderscore]
 noncomputable def stabFinset (C : PauliStabilizerCode n) : Finset (pauliQubitGroup n) := by
   classical
   exact ((Finset.univ : Finset (ZMod 4 × (Fin n → Bool) × (Fin n → Bool))).filter
@@ -541,6 +555,7 @@ theorem stabFinset_card_eq_natCard (C : PauliStabilizerCode n) :
 
 /-- Orthogonal projector onto `C.codespace` given by averaging over `C.stabilizer`:
 `P = |S|⁻¹ ∑_{g ∈ S} U_g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def codespaceProjector (C : PauliStabilizerCode n) :
     QubitSpace n →ₗ[ℂ] QubitSpace n :=
   ((C.stabFinset.card : ℂ)⁻¹) • ∑ g ∈ C.stabFinset,
@@ -552,6 +567,9 @@ theorem codespaceProjector_def (C : PauliStabilizerCode n) :
     C.codespaceProjector = ((C.stabFinset.card : ℂ)⁻¹) • ∑ g ∈ C.stabFinset,
       Matrix.toEuclideanLin ((g.1 : Matrix.unitaryGroup (Fin n → Bool) ℂ) :
         Matrix (Fin n → Bool) (Fin n → Bool) ℂ) := by
+  change ((C.stabFinset.card : ℂ)⁻¹) • ∑ g ∈ C.stabFinset,
+    Matrix.toEuclideanLin ((g.1 : Matrix.unitaryGroup (Fin n → Bool) ℂ) :
+      Matrix (Fin n → Bool) (Fin n → Bool) ℂ) = _
   rfl
 
 private lemma stabFinset_card_pos (C : PauliStabilizerCode n) : 0 < C.stabFinset.card :=
@@ -720,6 +738,7 @@ theorem codespace_ne_bot (C : PauliStabilizerCode n) : C.codespace ≠ ⊥ := by
 Pauli pairs for `C : PauliStabilizerCode n`: each operator lies in
 `C.normalizer \ C.phaseStabilizer`, each squares to `1`, distinct pairs commute, and
 `X̄ a`, `Z̄ a` anticommute. -/
+@[nolint defsWithUnderscore]
 def IsLogicalPauliBasis (C : PauliStabilizerCode n) {K : ℕ}
     (logX logZ : Fin K → pauliQubitGroup n) : Prop :=
   (∀ a, logX a ∈ C.normalizer ∧ logX a ∉ C.phaseStabilizer) ∧
@@ -752,8 +771,9 @@ theorem isLogicalPauliBasis_iff (C : PauliStabilizerCode n) {K : ℕ}
         -(((logZ a : Matrix.unitaryGroup (Fin n → Bool) ℂ) :
           Matrix (Fin n → Bool) (Fin n → Bool) ℂ) *
           ((logX a : Matrix.unitaryGroup (Fin n → Bool) ℂ) :
-            Matrix (Fin n → Bool) (Fin n → Bool) ℂ))) :=
-  Iff.rfl
+            Matrix (Fin n → Bool) (Fin n → Bool) ℂ))) := by
+  change ((∀ a, logX a ∈ C.normalizer ∧ logX a ∉ C.phaseStabilizer) ∧ _) ↔ _
+  exact Iff.rfl
 
 end PauliStabilizerCode
 

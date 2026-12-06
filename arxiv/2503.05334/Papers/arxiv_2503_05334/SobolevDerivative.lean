@@ -64,7 +64,7 @@ integration-by-parts ANOVA reproducing formula `anova_reproducing`.
   weights*, J. Complexity 30 (2014).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,15 +76,16 @@ namespace Papers.arxiv_2503_05334
 /-! ### Part 1: Explicit Mixed-Partial-Derivative Sobolev Norm Definitions -/
 
 /-- Coordinate indicator multi-index `1_u : Fin s → ℕ` taking value `1` on `u` and `0` outside. -/
+@[nolint defsWithUnderscore]
 def mixedSubsetIndicator {s : ℕ} (u : Finset (Fin s)) : Fin s → ℕ :=
   fun j ↦ if j ∈ u then 1 else 0
 
 lemma mixedSubsetIndicator_def {s : ℕ} (u : Finset (Fin s)) :
-    mixedSubsetIndicator u = fun j ↦ if j ∈ u then 1 else 0 := rfl
+    mixedSubsetIndicator u = fun j ↦ if j ∈ u then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma mixedSubsetIndicator_apply {s : ℕ} (u : Finset (Fin s)) (j : Fin s) :
-    mixedSubsetIndicator u j = if j ∈ u then 1 else 0 := rfl
+    mixedSubsetIndicator u j = if j ∈ u then 1 else 0 := by rfl
 
 @[simp, grind =]
 lemma mixedSubsetIndicator_empty (s : ℕ) :
@@ -93,13 +94,14 @@ lemma mixedSubsetIndicator_empty (s : ℕ) :
   simp
 
 /-- Merge `yu : u → ℝ` and `yc : {j : Fin s // j ∉ u} → ℝ` into a point of `Fin s → ℝ`. -/
+@[nolint defsWithUnderscore]
 def mergeSubsetCoords {s : ℕ} (u : Finset (Fin s))
     (yu : u → ℝ) (yc : {j : Fin s // j ∉ u} → ℝ) : Fin s → ℝ :=
   fun j ↦ if hj : j ∈ u then yu ⟨j, hj⟩ else yc ⟨j, hj⟩
 
 lemma mergeSubsetCoords_def {s : ℕ} (u : Finset (Fin s))
     (yu : u → ℝ) (yc : {j : Fin s // j ∉ u} → ℝ) :
-    mergeSubsetCoords u yu yc = fun j ↦ if hj : j ∈ u then yu ⟨j, hj⟩ else yc ⟨j, hj⟩ := rfl
+    mergeSubsetCoords u yu yc = fun j ↦ if hj : j ∈ u then yu ⟨j, hj⟩ else yc ⟨j, hj⟩ := by rfl
 
 @[simp, grind =]
 lemma mergeSubsetCoords_mem {s : ℕ} {u : Finset (Fin s)}
@@ -117,10 +119,11 @@ private lemma mergeSubsetCoords_eq_symm {s : ℕ} (u : Finset (Fin s))
     (yu : u → ℝ) (yc : {j : Fin s // j ∉ u} → ℝ) :
     mergeSubsetCoords u yu yc =
       (MeasurableEquiv.piEquivPiSubtypeProd (fun _ : Fin s ↦ ℝ) (fun j ↦ j ∈ u)).symm
-        (yu, yc) := rfl
+        (yu, yc) := by rfl
 
 /-- The `φ`-averaged mixed partial derivative
 `∫_{ℝ^{s - |u|}} (∂^{|u|} f / ∂ y_u)(y_u, y_{-u}) ∏_{j ∉ u} φ(y_j) dy_{-u}`. -/
+@[nolint defsWithUnderscore]
 def sobolevMixedMean {s : ℕ} (φ : ℝ → ℝ) (u : Finset (Fin s))
     (f : (Fin s → ℝ) → ℝ) (yu : u → ℝ) : ℝ :=
   ∫ yc : {j : Fin s // j ∉ u} → ℝ,
@@ -132,9 +135,10 @@ lemma sobolevMixedMean_def {s : ℕ} (φ : ℝ → ℝ) (u : Finset (Fin s))
     sobolevMixedMean φ u f yu =
       ∫ yc : {j : Fin s // j ∉ u} → ℝ,
         QMC.mixedPartialDeriv (mixedSubsetIndicator u) f (mergeSubsetCoords u yu yc)
-        ∂(Measure.pi fun _ ↦ densityMeasure φ) := rfl
+        ∂(Measure.pi fun _ ↦ densityMeasure φ) := by rfl
 
 /-- The explicit mixed-partial-derivative squared unanchored Sobolev norm `‖f‖_F^2` over `ℝ^s`. -/
+@[nolint defsWithUnderscore]
 def sobolevDerivNormSq {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ)
     (γ : Finset (Fin s) → ℝ) (f : (Fin s → ℝ) → ℝ) : ℝ :=
   ∑ u : Finset (Fin s), (γ u)⁻¹ *
@@ -144,7 +148,7 @@ lemma sobolevDerivNormSq_def {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ �
     (γ : Finset (Fin s) → ℝ) (f : (Fin s → ℝ) → ℝ) :
     sobolevDerivNormSq φ ψ γ f =
       ∑ u : Finset (Fin s), (γ u)⁻¹ *
-        ∫ yu : u → ℝ, (sobolevMixedMean φ u f yu) ^ 2 * ∏ j : u, (ψ j.1 (yu j)) ^ 2 := rfl
+        ∫ yu : u → ℝ, (sobolevMixedMean φ u f yu) ^ 2 * ∏ j : u, (ψ j.1 (yu j)) ^ 2 := by rfl
 
 lemma sobolevDerivNormSq_nonneg {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ)
     (γ : Finset (Fin s) → ℝ) [IsPositiveWeights γ] (f : (Fin s → ℝ) → ℝ) :
@@ -665,6 +669,7 @@ theorem integral_kernelFeature_mul_deriv_eq_of_integrable {φ g g' : ℝ → ℝ
 /-- Recursive mixed `C^1` smoothness on `ℝ^s`: every subset mixed partial derivative
 `QMC.mixedPartialDeriv (mixedSubsetIndicator u) f` is continuous, coordinate-`0` differentiation
 commutes with inner mixed partials, and every coordinate-`0` slice is recursively smooth. -/
+@[expose, nolint defsWithUnderscore]
 def IsMixedSmoothReal : ∀ {s : ℕ}, ((Fin s → ℝ) → ℝ) → Prop
   | 0, _ => True
   | s + 1, f =>
@@ -678,6 +683,7 @@ def IsMixedSmoothReal : ∀ {s : ℕ}, ((Fin s → ℝ) → ℝ) → Prop
 
 /-- Integrability and local derivative-domination hypotheses for the `s`-dimensional ANOVA
 reproducing formula with respect to `densityMeasure φ`. -/
+@[expose, nolint defsWithUnderscore]
 def IsAnovaIntegrable (φ : ℝ → ℝ) : ∀ {s : ℕ}, ((Fin s → ℝ) → ℝ) → Prop
   | 0, _ => True
   | s + 1, f =>

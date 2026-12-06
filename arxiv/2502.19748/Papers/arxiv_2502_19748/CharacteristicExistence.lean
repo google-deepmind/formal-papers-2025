@@ -39,6 +39,7 @@ open intervalIntegral (continuous_parametric_intervalIntegral_of_continuous
 /-! ## Characteristic Predator Reconstruction and Time-Continuity API -/
 
 /-- Characteristic reconstruction of predator density `u(t, τ)` from `x`, `u₀`, and `b`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reconstructPredator (g μ_M ρ ν τ_star : ℝ) (μ_B u₀ x b : ℝ → ℝ)
     (t τ : ℝ) : ℝ :=
   if t ≤ 0 then u₀ τ else if τ < t then b (t - τ) * Real.exp
@@ -560,6 +561,7 @@ theorem continuousOn_birthIntegral_reconstructPredator (k g ζ μ_M ρ ν τ_sta
 /-! ## Cylinder Exit Set and Exit Time -/
 
 /-- Set of times `t ∈ [0, T]` at which `|x t| + ∫_[0, ∞) |u t τ|` reaches or exceeds `R`. -/
+@[nolint defsWithUnderscore]
 def cylinderExitSet (T R : ℝ) (x : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : Set ℝ :=
   {t ∈ Icc 0 T | R ≤ |x t| + ∫ τ in Ici 0, |u t τ|}
 /-- Function-level unfolding of `cylinderExitSet`. -/
@@ -569,6 +571,7 @@ theorem cylinderExitSet_def (T R : ℝ) :
 @[simp] theorem mem_cylinderExitSet (T R : ℝ) (x : ℝ → ℝ) (u : ℝ → ℝ → ℝ) (t : ℝ) :
     t ∈ cylinderExitSet T R x u ↔ t ∈ Icc 0 T ∧ R ≤ |x t| + ∫ τ in Ici 0, |u t τ| := by rfl
 /-- First exit time in `[0, T]` from `|x t| + ∫_[0, ∞) |u t τ| < R`, returning `T` if empty. -/
+@[nolint defsWithUnderscore]
 noncomputable def cylinderExitTime (T R : ℝ) (x : ℝ → ℝ) (u : ℝ → ℝ → ℝ) : ℝ :=
   @ite _ (cylinderExitSet T R x u).Nonempty (Classical.propDecidable _)
     (sInf (cylinderExitSet T R x u)) T

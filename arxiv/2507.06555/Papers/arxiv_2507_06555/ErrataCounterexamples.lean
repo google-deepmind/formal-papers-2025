@@ -14,6 +14,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Geometry.Manifold.Instances.Sphere
 public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
 public import Papers.arxiv_2507_06555.ContinuumLandau
+public import Papers.arxiv_2507_06555.DualityWeb
 public import Papers.arxiv_2507_06555.GaugeTheory
 public import Papers.arxiv_2507_06555.HubbardStratonovich
 public import Papers.arxiv_2507_06555.LatticeComplex
@@ -32,6 +33,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import TauCeti.Geometry.Manifold.DifferentialForm.ExtDeriv
 import TauCeti.Geometry.Manifold.DifferentialForm.Regularity
+import TauCeti.Geometry.Manifold.SmoothSingular.Stokes
 import TauCeti.Geometry.Sphere.Connected
 
 /-!
@@ -53,15 +55,25 @@ and `PhasesAndDefects.lean`:
 - `isNonBranching_figureEight_false`: explicit `(D = 2, L = 4, p = 1)` example of two plaquettes
   meeting at a vertex, illustrating the Figure 2 (`lattice.pdf`) self-avoiding vs.
   self-intersecting distinction.
+- `two_cubes_vertex_touching_not_selfAvoiding`: explicit `(D = 3, L = 4, p = 2)` counterexample
+  showing two vertex-touching cubes satisfy codimension-1 degree `≤ 2` everywhere yet fail
+  lower-dimensional `q = 0` link connectivity (`¬ IsNonBranching C`, `¬ IsSelfAvoidingSurface C`).
+- `discreteAreaDeriv_perm_nonlinear_counterexample` and
+  `transversePlaquettePair_nonlinear_counterexample`: finite-`a = 1` counterexamples showing
+  exact permutation antisymmetry and opposite-side cancellation require additivity (`a → 0`
+  asymptotically for nonlinear functionals).
+- `wilsonConeFactorPaperSign_gaugeTransform` and `wilsonConeFactor_paper_sign_witness`: proof
+  and explicit smooth-chain witness on `ℝ` showing the paper's `exp(+I * ∫_M A)` sign in
+  Section 5.2 fails gauge invariance with factor `exp(2 * I * ∫_{∂M} Λ)`.
 - `bf_kinetic_paper_sign_negative` and `bf_kinetic_paper_sign_negative_sphere`: proof that the
-  paper's `(-1)^(D - p)` kinetic sign in Section 4.2, Eq. (84) (lines 1384–1387) is strictly
-  negative whenever `Odd (D - p)` and `dB ≠ 0`, together with a concrete `S^2` witness.
+  paper's `(-1)^(D - p)` kinetic sign in Section 4.2, compiled Eq. (94) (`arXiv_ver1.tex:1384-1387`)
+  is strictly negative whenever `Odd (D - p)` and `dB ≠ 0`, together with a concrete `S^2` witness.
 - `znDefectODE_paper_scaling_counterexample` and `znDefectODE_paper_scaling_no_factor`: proof
   that the Section 4.3 `N^{1/p} y → y` scaling claim (line 1731) fails at `p = 1, N = 2`.
 - `monopoleGas_paper_factor_two_witness`: explicit finite-measure witness for the factor-`2`
-  mismatch in Section 4.4, Eq. (112) (lines 1843–1846).
-- `coulombPairKernel_eq`: exact 3D Coulomb pair prefactor `β / (4πr)` vs Appendix C Eq. (153)'s
-  `πβ / (4r)` (lines 2593–2605).
+  mismatch in Section 4.4, compiled Eq. (135) (`arXiv_ver1.tex:1843-1846`).
+- `coulombPairKernel_eq`: exact 3D Coulomb pair prefactor `β / (4πr)` vs Appendix C compiled
+  Eq. (205)'s `πβ / (4r)` (`arXiv_ver1.tex:2593-2605`).
 -/
 
 public section
@@ -257,7 +269,7 @@ private lemma isNonBranching_two_of_model {L : ℕ} [NeZero L]
       (({(vx, vy, (0 : Fin 2)), (vx - 1, vy, 0), (vx, vy, 1), (vx, vy - 1, 1)} :
         Finset (ZMod L × ZMod L × Fin 2)).filter fun t ↦ m t.1 t.2.1 t.2.2 ≠ 0).card ≤ 2) :
     IsNonBranching C := by
-  rw [isNonBranching_succ_iff]
+  rw [isNonBranching_one_iff]
   intro e
   have hepos : e.dirs = ∅ := Finset.card_eq_zero.mp e.card_eq
   let vx : ZMod L := e.pos 0
@@ -593,7 +605,7 @@ theorem isNonBranching_figureEight_false :
     generalize c.pos 0 = x; generalize c.pos 1 = y
     generalize (if (0 : Fin 2) ∈ c.dirs then (0 : Fin 2) else 1) = μ
     fin_cases x <;> fin_cases y <;> fin_cases μ <;> decide
-  · rw [isNonBranching_succ_iff]; push Not
+  · rw [isNonBranching_one_iff]; push Not
     let e : HypercubicCell 2 4 0 := ⟨![1, 1], ∅, by decide⟩
     refine ⟨e, ?_⟩
     let S₄ : Finset (HypercubicCell 2 4 1) :=
@@ -625,8 +637,8 @@ section Eq84Counterexample
 
 attribute [local instance] TauCeti.finrank_euclideanSpace_fin_succ_fact
 
-/-- Section 4.2, Eq. (84) (`arXiv_ver1.tex:1384-1387`) kinetic-sign counterexample: whenever
-`Odd (D - p)`, `0 < N`, `0 < lam2`, and `dB ≠ 0`, the paper's `(-1)^(D - p)` kinetic factor
+/-- Section 4.2, compiled Eq. (94) (`arXiv_ver1.tex:1384-1387`) kinetic-sign counterexample:
+whenever `Odd (D - p)`, `0 < N`, `0 < lam2`, and `dB ≠ 0`, the paper's `(-1)^(D - p)` kinetic factor
 produces a strictly negative value, opposite in sign to the exact positive Villain/BF
 elimination `+(N^2 / (8π^2 λ₂)) ∫ dB ∧ ⋆ dB` of `bf_kinetic_elim_pos`. -/
 theorem bf_kinetic_paper_sign_negative {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -788,29 +800,31 @@ end Sec43Counterexample
 
 section Eq112AndAppCCounterexamples
 
-/-- Concrete `Unit` witness for the factor-`2` discrepancy in Section 4.4, Eq. (112)
-(`arXiv_ver1.tex:1843-1846`): the exact monopole-gas sum equals `exp 1`, whereas the paper's
-formula evaluates to `exp 2 ≠ exp 1`. -/
+/-- Concrete `[0, 1] ⊆ ℝ` Lebesgue-measure witness for the factor-`2` discrepancy in
+Section 4.4, compiled Eq. (134) (`arXiv_ver1.tex:1843-1846`): the exact monopole-gas sum
+equals `exp 1`, whereas the paper's formula evaluates to `exp 2 ≠ exp 1`. -/
 theorem monopoleGas_paper_factor_two_witness :
     HasSum (fun N : ℕ ↦ ((1 / 2 : ℂ) ^ N / N.factorial) *
         (∑ q ∈ ({-1, 1} : Finset ℤ),
-          ∫ _ : Unit, Complex.exp (Complex.I * (q : ℂ) * ((0 : ℝ) : ℂ)) ∂Measure.count) ^ N)
+          ∫ _ : ℝ, Complex.exp (Complex.I * (q : ℂ) * ((0 : ℝ) : ℂ))
+            ∂(volume.restrict (Set.Icc (0 : ℝ) 1))) ^ N)
       (Complex.exp 1) ∧
       Complex.exp 1 ≠ Complex.exp (2 : ℂ) := by
-  have hres := monopoleGas_fugacity_resummation (Measure.count : Measure Unit) 1
-    (φ := fun _ ↦ 0) (by fun_prop)
-  have hint : (∫ _ : Unit, Real.cos 0 ∂(Measure.count : Measure Unit)) = 1 := by
-    simp
+  let μ : Measure ℝ := volume.restrict (Set.Icc (0 : ℝ) 1)
+  have hfin : IsFiniteMeasure μ := ⟨by simp [μ]⟩
+  have hres := monopoleGas_fugacity_resummation μ 1 (φ := fun _ ↦ 0) (by fun_prop)
+  have hint : (∫ _ : ℝ, Real.cos 0 ∂μ) = 1 := by
+    simp [μ, Measure.real_def]
   rw [hint, Complex.ofReal_one, mul_one] at hres
-  have hm := monopoleGas_paper_factor_two_mismatch (Measure.count : Measure Unit)
-    one_ne_zero (φ := fun _ ↦ 0) (by simp)
+  have hm := monopoleGas_paper_factor_two_mismatch μ one_ne_zero (φ := fun _ ↦ 0)
+    (by rw [hint]; exact one_ne_zero)
   simp only [hint, Complex.ofReal_one, mul_one] at hm
   exact ⟨hres, hm⟩
 
-/-- Exact 3D Coulomb pair coefficient from Appendix C, Eq. (153) (`arXiv_ver1.tex:2593-2605`):
-doubling the distinct-pair sum `(i < j)` against the 3D Green's function `1 / (4πr)` and
-exponent prefactor `β / 2` gives `β / (4πr)`, distinct from `πβ / (4r)` whenever `β ≠ 0` and
-`r ≠ 0`. -/
+/-- Exact 3D Coulomb pair coefficient from Appendix C, compiled Eq. (205)
+(`arXiv_ver1.tex:2593-2605`): doubling the distinct-pair sum `(i < j)` against the 3D Green's
+function `1 / (4πr)` and exponent prefactor `β / 2` gives `β / (4πr)`, distinct from `πβ / (4r)`
+whenever `β ≠ 0` and `r ≠ 0`. -/
 theorem coulombPairKernel_eq {β r : ℝ} (hβ : β ≠ 0) (hr : r ≠ 0) :
     (β / 2) * (2 * (1 / (4 * Real.pi * r))) = β / (4 * Real.pi * r) ∧
       β / (4 * Real.pi * r) ≠ Real.pi * β / (4 * r) := by
@@ -824,5 +838,488 @@ theorem coulombPairKernel_eq {β r : ℝ} (hβ : β ≠ 0) (hr : r ≠ 0) :
   nlinarith
 
 end Eq112AndAppCCounterexamples
+
+section LowerDimBranchingCounterexample
+
+private def twoCubesCell0 : HypercubicCell 3 4 3 := ⟨![0, 0, 0], Finset.univ, by decide⟩
+private def twoCubesCell1 : HypercubicCell 3 4 3 := ⟨![1, 1, 1], Finset.univ, by decide⟩
+
+private lemma twoCubesCell0_pos (μ : Fin 3) : twoCubesCell0.pos μ = 0 := by
+  fin_cases μ <;> rfl
+
+private lemma twoCubesCell1_pos (μ : Fin 3) : twoCubesCell1.pos μ = 1 := by
+  fin_cases μ <;> rfl
+
+private lemma twoCubes_ha₀ {a : HypercubicCell 3 4 2} (ha : plaquette twoCubesCell0 a ≠ 0) :
+    (∀ μ : Fin 3, a.pos μ = 0 ∨ a.pos μ = 1) ∧ ∃ μ : Fin 3, a.pos μ = 0 := by
+  rcases (inc_ne_zero_iff (by decide : 2 ≤ 4) twoCubesCell0 a).mp
+      (by simpa [plaquette_apply] using ha) with ⟨α, _, _, hapos⟩
+  refine ⟨fun μ ↦ ?_, ?_⟩
+  · rcases hapos with h | h
+    · left; exact (congrFun h μ).trans (twoCubesCell0_pos μ)
+    · by_cases hμ : μ = α
+      · right; rw [congrFun h μ, Pi.add_apply, twoCubesCell0_pos μ, hμ, unitVec_self]; decide
+      · left; rw [congrFun h μ, Pi.add_apply, twoCubesCell0_pos μ, unitVec_ne 3 4 hμ]; decide
+  · let μ₀ : Fin 3 := ⟨(α.1 + 1) % 3, Nat.mod_lt _ (by decide)⟩
+    have hne : μ₀ ≠ α := fun heq ↦ by have hv : (α.1 + 1) % 3 = α.1 := congrArg Fin.val heq; omega
+    refine ⟨μ₀, ?_⟩
+    rcases hapos with h | h
+    · exact (congrFun h μ₀).trans (twoCubesCell0_pos μ₀)
+    · rw [congrFun h μ₀, Pi.add_apply, twoCubesCell0_pos μ₀, unitVec_ne 3 4 hne]; decide
+
+private lemma twoCubes_hb₁ {b : HypercubicCell 3 4 2} (hb : plaquette twoCubesCell1 b ≠ 0) :
+    ∀ μ : Fin 3, b.pos μ = 1 ∨ b.pos μ = 2 := by
+  rcases (inc_ne_zero_iff (by decide : 2 ≤ 4) twoCubesCell1 b).mp
+      (by simpa [plaquette_apply] using hb) with ⟨β, _, _, hbpos⟩
+  intro μ
+  rcases hbpos with h | h
+  · left; exact (congrFun h μ).trans (twoCubesCell1_pos μ)
+  · by_cases hμ : μ = β
+    · right; rw [congrFun h μ, Pi.add_apply, twoCubesCell1_pos μ, hμ, unitVec_self]; decide
+    · left; rw [congrFun h μ, Pi.add_apply, twoCubesCell1_pos μ, unitVec_ne 3 4 hμ]; decide
+
+private lemma twoCubes_he₀ {a : HypercubicCell 3 4 2} {e : HypercubicCell 3 4 1}
+    (ha : plaquette twoCubesCell0 a ≠ 0) (hae : inc a e ≠ 0) : ∃ μ : Fin 3, e.pos μ = 0 := by
+  rcases (inc_ne_zero_iff (by decide : 2 ≤ 4) twoCubesCell0 a).mp
+      (by simpa [plaquette_apply] using ha) with ⟨α, _, _, hapos⟩
+  rcases (inc_ne_zero_iff (by decide : 2 ≤ 4) a e).mp hae with ⟨γ, _, _, hepos⟩
+  have hex : ∃ μ : Fin 3, μ ∉ ({α, γ} : Finset (Fin 3)) := by
+    by_contra h
+    push Not at h
+    have hcard : (Finset.univ : Finset (Fin 3)).card ≤ ({α, γ} : Finset (Fin 3)).card :=
+      Finset.card_le_card fun x _ ↦ h x
+    have hle : ({α, γ} : Finset (Fin 3)).card ≤ 2 := Finset.card_le_two
+    simp at hcard
+    omega
+  obtain ⟨μ, hμ⟩ := hex
+  have hμα : μ ≠ α := fun heq ↦ hμ (by simp [heq])
+  have hμγ : μ ≠ γ := fun heq ↦ hμ (by simp [heq])
+  refine ⟨μ, ?_⟩
+  have haμ : a.pos μ = 0 := by
+    rcases hapos with h | h
+    · exact (congrFun h μ).trans (twoCubesCell0_pos μ)
+    · rw [congrFun h μ, Pi.add_apply, twoCubesCell0_pos μ, unitVec_ne 3 4 hμα]; decide
+  rcases hepos with h | h
+  · rw [h, haμ]
+  · rw [h]; simp [haμ, unitVec_ne 3 4 hμγ]
+
+private lemma twoCubes_he₁ {b : HypercubicCell 3 4 2} {e : HypercubicCell 3 4 1}
+    (hb : plaquette twoCubesCell1 b ≠ 0) (hbe : inc b e ≠ 0) : ∀ μ : Fin 3, e.pos μ ≠ 0 := by
+  rcases (inc_ne_zero_iff (by decide : 2 ≤ 4) twoCubesCell1 b).mp
+      (by simpa [plaquette_apply] using hb) with ⟨β, _, hbdirs, hbpos⟩
+  rcases (inc_ne_zero_iff (by decide : 2 ≤ 4) b e).mp hbe with ⟨γ, hγb, _, hepos⟩
+  have hγβ : γ ≠ β := by rw [hbdirs] at hγb; exact (Finset.mem_erase.mp hγb).1
+  intro μ
+  have hne12 : ∀ z : ZMod 4, z = 1 ∨ z = 2 → z ≠ 0 := by decide
+  rcases hbpos with hbp | hbp
+  · have hbμ : b.pos μ = 1 := (congrFun hbp μ).trans (twoCubesCell1_pos μ)
+    rcases hepos with hep | hep
+    · exact hne12 _ (Or.inl (by rw [hep, hbμ]))
+    · by_cases hμγ : μ = γ
+      · exact hne12 _ (Or.inr
+          (by rw [congrFun hep μ, Pi.add_apply, hbμ, hμγ, unitVec_self]; decide))
+      · exact hne12 _ (Or.inl
+          (by rw [congrFun hep μ, Pi.add_apply, hbμ, unitVec_ne 3 4 hμγ]; decide))
+  · by_cases hμβ : μ = β
+    · have hμγ : μ ≠ γ := hμβ ▸ hγβ.symm
+      have hbμ : b.pos μ = 2 := by
+        rw [congrFun hbp μ, Pi.add_apply, twoCubesCell1_pos μ, hμβ, unitVec_self]; decide
+      rcases hepos with hep | hep
+      · exact hne12 _ (Or.inr (by rw [hep, hbμ]))
+      · exact hne12 _ (Or.inr
+          (by rw [congrFun hep μ, Pi.add_apply, hbμ, unitVec_ne 3 4 hμγ]; decide))
+    · have hbμ : b.pos μ = 1 := by
+        rw [congrFun hbp μ, Pi.add_apply, twoCubesCell1_pos μ, unitVec_ne 3 4 hμβ]; decide
+      rcases hepos with hep | hep
+      · exact hne12 _ (Or.inl (by rw [hep, hbμ]))
+      · by_cases hμγ : μ = γ
+        · exact hne12 _ (Or.inr
+            (by rw [congrFun hep μ, Pi.add_apply, hbμ, hμγ, unitVec_self]; decide))
+        · exact hne12 _ (Or.inl
+            (by rw [congrFun hep μ, Pi.add_apply, hbμ, unitVec_ne 3 4 hμγ]; decide))
+
+private lemma twoCubes_disj {a : HypercubicCell 3 4 2} (ha : plaquette twoCubesCell0 a ≠ 0) :
+    plaquette twoCubesCell1 a = 0 := by
+  by_contra hb
+  obtain ⟨μ, hμ⟩ := (twoCubes_ha₀ ha).2
+  rcases twoCubes_hb₁ hb μ with h | h <;> rw [hμ] at h <;> revert h <;> decide
+
+private def twoCubesChain : HypercubicCell 3 4 2 → ℤ :=
+  plaquette twoCubesCell0 + plaquette twoCubesCell1
+
+private def twoCubesF0 : HypercubicCell 3 4 2 := ⟨![0, 0, 1], {0, 1}, by decide⟩
+
+private lemma twoCubesF0_c0 : plaquette twoCubesCell0 twoCubesF0 ≠ 0 := by
+  rw [plaquette_apply, inc_ne_zero_iff (by decide : 2 ≤ 4)]
+  refine ⟨2, Finset.mem_univ 2, by decide, Or.inr (funext fun i ↦ ?_)⟩
+  fin_cases i
+  · change (0 : ZMod 4) = twoCubesCell0.pos 0 + unitVec 3 4 2 0
+    rw [twoCubesCell0_pos 0, unitVec_ne 3 4 (by decide)]; decide
+  · change (0 : ZMod 4) = twoCubesCell0.pos 1 + unitVec 3 4 2 1
+    rw [twoCubesCell0_pos 1, unitVec_ne 3 4 (by decide)]; decide
+  · change (1 : ZMod 4) = twoCubesCell0.pos 2 + unitVec 3 4 2 2
+    rw [twoCubesCell0_pos 2, unitVec_self]; decide
+
+private lemma codim1_filter_card_le_of_imp {D L p : ℕ} [NeZero L]
+    (C C₁ : HypercubicCell D L (p + 1) → ℤ) (e : HypercubicCell D L p)
+    (h1 : ∀ c, C c ≠ 0 → inc c e ≠ 0 → C₁ c ≠ 0)
+    (hb : (Finset.univ.filter fun c : HypercubicCell D L (p + 1) ↦
+      C₁ c ≠ 0 ∧ inc c e ≠ 0).card ≤ 2) :
+    (Finset.univ.filter fun c : HypercubicCell D L (p + 1) ↦ C c ≠ 0 ∧ inc c e ≠ 0).card ≤ 2 := by
+  refine le_trans (Finset.card_le_card fun c hc ↦ ?_) hb
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc ⊢
+  exact ⟨h1 c hc.1 hc.2, hc.2⟩
+
+private lemma twoCubes_codim1 (e : HypercubicCell 3 4 1) :
+    (Finset.univ.filter fun c : HypercubicCell 3 4 2 ↦
+      twoCubesChain c ≠ 0 ∧ inc c e ≠ 0).card ≤ 2 := by
+  by_cases he : ∃ μ : Fin 3, e.pos μ = 0
+  · obtain ⟨μ, hμ⟩ := he
+    have hsa₀ := (isSelfAvoidingSurface_plaquette (by decide) twoCubesCell0).nonBranching
+    refine codim1_filter_card_le_of_imp twoCubesChain (plaquette twoCubesCell0) e
+      (fun c hc hce ↦ by
+        by_contra hc0
+        have hc1 : plaquette twoCubesCell1 c ≠ 0 := fun h1 ↦
+          hc (by dsimp [twoCubesChain]; rw [hc0, h1, add_zero])
+        exact twoCubes_he₁ hc1 hce μ hμ)
+      (((isNonBranching_succ_iff (plaquette twoCubesCell0)).mp hsa₀).1 e)
+  · have hsa₁ := (isSelfAvoidingSurface_plaquette (by decide) twoCubesCell1).nonBranching
+    refine codim1_filter_card_le_of_imp twoCubesChain (plaquette twoCubesCell1) e
+      (fun c hc hce ↦ by
+        by_contra hc1
+        have hc0 : plaquette twoCubesCell0 c ≠ 0 := fun h0 ↦
+          hc (by dsimp [twoCubesChain]; rw [h0, hc1, zero_add])
+        exact he (twoCubes_he₀ hc0 hce))
+      (((isNonBranching_succ_iff (plaquette twoCubesCell1)).mp hsa₁).1 e)
+
+private lemma twoCubes_not_nonBranching : ¬ IsNonBranching twoCubesChain := by
+  intro hC
+  let v : HypercubicCell 3 4 0 := ⟨![1, 1, 1], ∅, by decide⟩
+  let f₁ : HypercubicCell 3 4 2 := ⟨![1, 1, 1], {0, 1}, by decide⟩
+  have hf₁_c1 : plaquette twoCubesCell1 f₁ ≠ 0 := by
+    rw [plaquette_apply, inc_ne_zero_iff (by decide : 2 ≤ 4)]
+    exact ⟨2, Finset.mem_univ 2, by decide, Or.inl rfl⟩
+  have hf₁_c0 : plaquette twoCubesCell0 f₁ = 0 := by
+    by_contra h0
+    obtain ⟨μ, hμ⟩ := (twoCubes_ha₀ h0).2
+    change (![1, 1, 1] : Fin 3 → ZMod 4) μ = 0 at hμ
+    fin_cases μ <;> revert hμ <;> decide
+  have hf₀_C : twoCubesChain twoCubesF0 ≠ 0 := by
+    dsimp [twoCubesChain]; rw [twoCubes_disj twoCubesF0_c0, add_zero]
+    exact twoCubesF0_c0
+  have hf₁_C : twoCubesChain f₁ ≠ 0 := by
+    dsimp [twoCubesChain]; rw [hf₁_c0, zero_add]; exact hf₁_c1
+  have hvf₀ : IsCellFace v twoCubesF0 := by
+    rw [isCellFace_iff_pos_dirs (by decide : 2 ≤ 4) (by decide : 0 ≤ 2)]
+    refine ⟨by simp [v], fun _ hμ ↦ by simp [v] at hμ, fun μ hμ ↦ ?_, fun μ hμ ↦ ?_⟩
+    · have hμ2 : μ = 2 := by fin_cases μ <;> simp_all [twoCubesF0]
+      subst hμ2; decide
+    · right; fin_cases μ <;> simp_all [v, twoCubesF0]
+  have hvf₁ : IsCellFace v f₁ := by
+    rw [isCellFace_iff_pos_dirs (by decide : 2 ≤ 4) (by decide : 0 ≤ 2)]
+    exact ⟨by simp [v], fun _ hμ ↦ by simp [v] at hμ, fun μ _ ↦ rfl, fun μ _ ↦ Or.inl rfl⟩
+  have hconn := ((isNonBranching_succ_iff twoCubesChain).mp hC).2 0 (by decide) v twoCubesF0 f₁
+    hf₀_C hf₁_C hvf₀ hvf₁
+  have hpres : ∀ {x y : HypercubicCell 3 4 2},
+      Relation.ReflTransGen (LinkAdj twoCubesChain v) x y →
+      plaquette twoCubesCell0 x ≠ 0 → plaquette twoCubesCell0 y ≠ 0 := by
+    intro x y hxy hx
+    induction hxy with
+    | refl => exact hx
+    | @tail z w _ hzw ih =>
+        have hz0 : plaquette twoCubesCell0 z ≠ 0 := ih
+        rw [linkAdj_iff] at hzw
+        rcases hzw with ⟨_, hCw, _, _, e, _, hze, hwe⟩
+        by_contra hw0
+        have hw1 : plaquette twoCubesCell1 w ≠ 0 := fun h1 ↦
+          hCw (by dsimp [twoCubesChain]; rw [hw0, h1, zero_add])
+        obtain ⟨μ, hμ⟩ := twoCubes_he₀ hz0 hze
+        exact twoCubes_he₁ hw1 hwe μ hμ
+  exact (hpres hconn twoCubesF0_c0) hf₁_c0
+
+/-- Two vertex-touching cubes in `D = 3, L = 4, p = 2` at `(0,0,0)` and `(1,1,1)`:
+`C` is nonzero, closed, unit-valued `{-1, 0, 1}`, and satisfies the codimension-1 (`1`-cell)
+degree bound `≤ 2` everywhere, yet fails `IsNonBranching` (and `IsSelfAvoidingSurface`) at the
+shared `0`-cell `(1, 1, 1)` where the two cubes' `2`-faces are disconnected in `LinkAdj`. -/
+theorem two_cubes_vertex_touching_not_selfAvoiding :
+    let c₀ : HypercubicCell 3 4 3 := ⟨![0, 0, 0], Finset.univ, by decide⟩
+    let c₁ : HypercubicCell 3 4 3 := ⟨![1, 1, 1], Finset.univ, by decide⟩
+    let C : HypercubicCell 3 4 2 → ℤ := plaquette c₀ + plaquette c₁
+    C ≠ 0 ∧ IsClosedChain C ∧ (∀ c, C c = -1 ∨ C c = 0 ∨ C c = 1) ∧
+      (∀ e : HypercubicCell 3 4 1,
+        (Finset.univ.filter fun c : HypercubicCell 3 4 2 ↦ C c ≠ 0 ∧ inc c e ≠ 0).card ≤ 2) ∧
+      ¬ IsNonBranching C ∧ ¬ IsSelfAvoidingSurface C := by
+  change twoCubesChain ≠ 0 ∧ IsClosedChain twoCubesChain ∧
+      (∀ c, twoCubesChain c = -1 ∨ twoCubesChain c = 0 ∨ twoCubesChain c = 1) ∧
+      (∀ e : HypercubicCell 3 4 1,
+        (Finset.univ.filter fun c : HypercubicCell 3 4 2 ↦
+          twoCubesChain c ≠ 0 ∧ inc c e ≠ 0).card ≤ 2) ∧
+      ¬ IsNonBranching twoCubesChain ∧ ¬ IsSelfAvoidingSurface twoCubesChain
+  have hC_ne : twoCubesChain ≠ 0 := fun hz ↦ twoCubesF0_c0 <| by
+    have h0 := congrFun hz twoCubesF0
+    dsimp only [twoCubesChain] at h0
+    rw [Pi.add_apply, twoCubes_disj twoCubesF0_c0, add_zero] at h0
+    exact h0
+  have hclosed : IsClosedChain twoCubesChain :=
+    isClosedChain_add (isClosedChain_plaquette twoCubesCell0)
+      (isClosedChain_plaquette twoCubesCell1)
+  have hunit : ∀ c, twoCubesChain c = -1 ∨ twoCubesChain c = 0 ∨ twoCubesChain c = 1 := fun c ↦ by
+    dsimp only [twoCubesChain]
+    by_cases hc0 : plaquette twoCubesCell0 c = 0
+    · rw [Pi.add_apply, hc0, zero_add]
+      exact (isSelfAvoidingSurface_plaquette (by decide) twoCubesCell1).unit c
+    · rw [Pi.add_apply, twoCubes_disj hc0, add_zero]
+      exact (isSelfAvoidingSurface_plaquette (by decide) twoCubesCell0).unit c
+  exact ⟨hC_ne, hclosed, hunit, twoCubes_codim1, twoCubes_not_nonBranching,
+    fun h ↦ twoCubes_not_nonBranching h.nonBranching⟩
+
+end LowerDimBranchingCounterexample
+
+section NonlinearAreaDerivCounterexample
+
+/-- Finite-`a = 1` counterexample showing `discreteAreaDeriv_perm_linear` requires additivity
+(or the asymptotic limit `a → 0` of `discreteAreaDeriv_perm_nonlinear_tendsto`): for quadratic
+`ψ C' = (C' ⟨![0, 0], {0}, _⟩ : ℂ) ^ 2` on `D = 2, L = 3, p = 1`, swapping directions leaves
+`discreteAreaDeriv` equal to `+1` rather than `-1`. -/
+theorem discreteAreaDeriv_perm_nonlinear_counterexample :
+    let e₀ : HypercubicCell 2 3 1 := ⟨![0, 0], {0}, Finset.card_singleton 0⟩
+    let ψ : (HypercubicCell 2 3 1 → ℤ) → ℂ := fun C' ↦ (C' e₀ : ℂ) ^ 2
+    let x : Fin 2 → ZMod 3 := ![0, 0]
+    let μ : Fin 2 → Fin 2 := id
+    let σ : Equiv.Perm (Fin 2) := Equiv.swap 0 1
+    discreteAreaDeriv 1 ψ 0 x (μ ∘ σ) (Function.injective_id.comp σ.injective) ≠
+      (((Equiv.Perm.sign σ : ℤˣ) : ℤ) : ℂ) *
+        discreteAreaDeriv 1 ψ 0 x μ Function.injective_id := by
+  intro e₀ ψ x μ σ
+  have he₀ : e₀ = link2 3 0 0 0 := rfl
+  let P := orderedPlaquette (L := 3) x μ Function.injective_id
+  have hcell : P.1 = plaqCell2 3 0 0 := by
+    dsimp only [P]
+    rw [orderedPlaquette_def]
+    refine HypercubicCell.ext rfl ?_
+    dsimp only [plaqCell2]
+    ext k
+    fin_cases k <;> simp [μ]
+  have hsq_gen : ∀ (q : HypercubicCell 2 3 2) (b : Bool), q = plaqCell2 3 0 0 →
+      (OrientedPlaquette.toChain (q, b) e₀ : ℂ) ^ 2 = 1 := by
+    rintro q b rfl
+    suffices hz : (OrientedPlaquette.toChain (plaqCell2 3 0 0, b) e₀ : ℤ) ^ 2 = 1 by
+      exact_mod_cast hz
+    cases b
+    · rw [OrientedPlaquette.toChain_false, he₀, plaquette_2_eval]; decide
+    · rw [OrientedPlaquette.toChain_true, Pi.neg_apply, he₀, plaquette_2_eval]; decide
+  have hsq : (P.toChain e₀ : ℂ) ^ 2 = 1 := hsq_gen P.1 P.2 hcell
+  have hsgn : Equiv.Perm.sign σ = -1 := by decide
+  have hperm : orderedPlaquette (L := 3) x (μ ∘ σ) (Function.injective_id.comp σ.injective) =
+      P.rev := by
+    rw [orderedPlaquette_perm x μ Function.injective_id σ, hsgn]
+    simp [P]
+  have hl : discreteAreaDeriv 1 ψ 0 x (μ ∘ σ) (Function.injective_id.comp σ.injective) = 1 := by
+    rw [discreteAreaDeriv_def, hperm, OrientedPlaquette.toChain_rev, zero_add]
+    simp only [ψ, Pi.neg_apply, Int.cast_neg, neg_sq, Pi.zero_apply, Int.cast_zero, ne_eq,
+      OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero, Complex.ofReal_one, one_pow,
+      div_one]
+    exact hsq
+  have hr : discreteAreaDeriv 1 ψ 0 x μ Function.injective_id = 1 := by
+    rw [discreteAreaDeriv_def, zero_add]
+    simp only [ψ, P] at hsq ⊢
+    simp only [Pi.zero_apply, Int.cast_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
+      zero_pow, sub_zero, Complex.ofReal_one, one_pow, div_one]
+    exact hsq
+  rw [hl, hr, hsgn]
+  norm_num
+
+/-- Finite-`a = 1` counterexample showing `transversePlaquettePair_linear_cancel` requires
+additivity (or the `a → 0` scaling limit of
+`transversePlaquettePair_nonlinear_firstOrder_tendsto`): for quadratic `ψ C' = (Φ C' : ℂ) ^ 2`
+on `D = 2, L = 4, p = 1`, local translation invariance holds
+(`ψ (plaquette c₁⁺) = ψ (plaquette c₁⁻)`) yet the finite-difference pair sum equals `2 ≠ 0`. -/
+theorem transversePlaquettePair_nonlinear_counterexample :
+    ∃ (C : SelfAvoidingSurface 2 4 1) (c₀ : HypercubicCell 2 4 1) (μ : Fin 2)
+      (hμ : μ ∉ c₀.dirs) (ψ : (HypercubicCell 2 4 1 → ℤ) → ℂ),
+      C.1 c₀ ≠ 0 ∧
+      SharesLink C.1 (transversePairPos C c₀ μ hμ) ∧
+      SharesLink C.1 (transversePairNeg C c₀ μ hμ) ∧
+      IsSelfAvoidingSurface (C.1 + (transversePairPos C c₀ μ hμ).toChain) ∧
+      IsSelfAvoidingSurface (C.1 + (transversePairNeg C c₀ μ hμ).toChain) ∧
+      ψ (plaquette (transverseCofacePos c₀ μ hμ)) =
+        ψ (plaquette (transverseCofaceNeg c₀ μ hμ)) ∧
+      ψ (plaquette (transverseCofacePos c₀ μ hμ)) ≠ 0 ∧
+      (plaquetteTrans (transversePairPos C c₀ μ hμ) (fun C' ↦ ψ C'.1) C - ψ C.1) +
+        (plaquetteTrans (transversePairNeg C c₀ μ hμ) (fun C' ↦ ψ C'.1) C - ψ C.1) ≠ 0 := by
+  let C₂raw : HypercubicCell 2 4 1 → ℤ :=
+    plaquette (plaqCell2 4 0 0) + plaquette (plaqCell2 4 1 0)
+  let m₂ (x y : ZMod 4) (μ : Fin 2) : ℤ := plaqModel2 4 0 0 x y μ + plaqModel2 4 1 0 x y μ
+  have hm₂ (x y : ZMod 4) (μ : Fin 2) : C₂raw (link2 4 x y μ) = m₂ x y μ := by
+    dsimp only [C₂raw, m₂]; rw [Pi.add_apply, plaquette_2_eq_model, plaquette_2_eq_model]
+  have hC₂ : IsSelfAvoidingSurface C₂raw := by
+    rw [isSelfAvoidingSurface_iff]
+    refine ⟨fun h0 ↦ by have hv := congrFun h0 (link2 4 0 0 0); rw [hm₂] at hv; revert hv; decide,
+      isClosedChain_add (isClosedChain_plaquette _) (isClosedChain_plaquette _), fun c ↦ ?_,
+      isNonBranching_two_of_model C₂raw m₂ hm₂ (by decide)⟩
+    rw [link2_eta c, hm₂]
+    exact (by decide : ∀ x y μ, m₂ x y μ = -1 ∨ m₂ x y μ = 0 ∨ m₂ x y μ = 1) _ _ _
+  let C : SelfAvoidingSurface 2 4 1 := ⟨C₂raw, hC₂⟩
+  let c₀ : HypercubicCell 2 4 1 := link2 4 2 0 1
+  have hμ : (0 : Fin 2) ∉ c₀.dirs := by dsimp only [c₀, link2]; decide
+  have hc₀ : C.1 c₀ ≠ 0 := by change C₂raw (link2 4 2 0 1) ≠ 0; rw [hm₂]; decide
+  have hc₁p : transverseCofacePos c₀ 0 hμ = plaqCell2 4 2 0 := by
+    rw [transverseCofacePos_def]
+    refine HypercubicCell.ext rfl ?_
+    dsimp only [c₀, link2, plaqCell2]
+    ext k; fin_cases k <;> simp
+  have hc₁n : transverseCofaceNeg c₀ 0 hμ = plaqCell2 4 1 0 := by
+    rw [transverseCofaceNeg_def]
+    refine HypercubicCell.ext (funext fun i ↦ ?_) ?_
+    · fin_cases i
+      · change (2 : ZMod 4) - unitVec 2 4 0 0 = 1; rw [unitVec_self]; decide
+      · change (0 : ZMod 4) - unitVec 2 4 0 1 = 0
+        rw [unitVec_ne 2 4 (show (1 : Fin 2) ≠ 0 by decide)]; decide
+    · dsimp only [c₀, link2, plaqCell2]
+      ext k; fin_cases k <;> simp
+  have hb : decide (C.1 c₀ = inc (transverseCofacePos c₀ 0 hμ) c₀) = false := by
+    rw [hc₁p, decide_eq_false_iff_not, ← plaquette_apply]
+    change C₂raw (link2 4 2 0 1) ≠ plaquette (plaqCell2 4 2 0) (link2 4 2 0 1)
+    rw [hm₂, plaquette_2_eq_model]; decide
+  have hp_chain : (transversePairPos C c₀ 0 hμ).toChain = plaquette (plaqCell2 4 2 0) := by
+    rw [transversePairPos_def, hb, hc₁p, OrientedPlaquette.toChain_false]
+  have hn_chain : (transversePairNeg C c₀ 0 hμ).toChain = -plaquette (plaqCell2 4 1 0) := by
+    rw [transversePairNeg_def, hb, Bool.not_false, hc₁n, OrientedPlaquette.toChain_true]
+  let C₃raw : HypercubicCell 2 4 1 → ℤ :=
+    plaquette (plaqCell2 4 0 0) + plaquette (plaqCell2 4 1 0) + plaquette (plaqCell2 4 2 0)
+  let m₃ (x y : ZMod 4) (μ : Fin 2) : ℤ :=
+    plaqModel2 4 0 0 x y μ + plaqModel2 4 1 0 x y μ + plaqModel2 4 2 0 x y μ
+  have hm₃ (x y : ZMod 4) (μ : Fin 2) : C₃raw (link2 4 x y μ) = m₃ x y μ := by
+    dsimp only [C₃raw, m₃]
+    rw [Pi.add_apply, Pi.add_apply, plaquette_2_eq_model, plaquette_2_eq_model,
+      plaquette_2_eq_model]
+  have h1 : IsSelfAvoidingSurface (C.1 + (transversePairPos C c₀ 0 hμ).toChain) := by
+    rw [hp_chain]
+    change IsSelfAvoidingSurface C₃raw
+    rw [isSelfAvoidingSurface_iff]
+    refine ⟨fun h0 ↦ by have hv := congrFun h0 (link2 4 0 0 0); rw [hm₃] at hv; revert hv; decide,
+      isClosedChain_add (isClosedChain_add (isClosedChain_plaquette _) (isClosedChain_plaquette _))
+        (isClosedChain_plaquette _),
+      fun c ↦ ?_, isNonBranching_two_of_model C₃raw m₃ hm₃ (by decide)⟩
+    rw [link2_eta c, hm₃]
+    exact (by decide : ∀ x y μ, m₃ x y μ = -1 ∨ m₃ x y μ = 0 ∨ m₃ x y μ = 1) _ _ _
+  have h2 : IsSelfAvoidingSurface (C.1 + (transversePairNeg C c₀ 0 hμ).toChain) := by
+    rw [hn_chain]
+    have heq : C.1 + -plaquette (plaqCell2 4 1 0) = plaquette (plaqCell2 4 0 0) := by
+      change C₂raw + -plaquette (plaqCell2 4 1 0) = plaquette (plaqCell2 4 0 0)
+      dsimp only [C₂raw]; abel
+    rw [heq]
+    exact isSelfAvoidingSurface_plaquette (by decide) (plaqCell2 4 0 0)
+  let Φ : (HypercubicCell 2 4 1 → ℤ) →+ ℤ :=
+    { toFun := fun f ↦ ∑ x : ZMod 4, f (link2 4 x 0 0)
+      map_zero' := by simp
+      map_add' := fun f g ↦ by simp [Finset.sum_add_distrib] }
+  let ψ_nl : (HypercubicCell 2 4 1 → ℤ) → ℂ := fun f ↦ (Φ f : ℂ) ^ 2
+  have hΦa (a : ZMod 4) : Φ (plaquette (plaqCell2 4 a 0)) = -1 := by
+    change (∑ x : ZMod 4, plaquette (plaqCell2 4 a 0) (link2 4 x 0 0) : ℤ) = -1
+    simp_rw [plaquette_2_eq_model]
+    have h01 : (0 : ZMod 4) ≠ 1 := by decide
+    rw [Finset.sum_eq_single a (fun x _ hne ↦ by simp [plaqModel2, hne, h01])
+      (fun h ↦ absurd (Finset.mem_univ a) h)]
+    simp [plaqModel2, h01]
+  have hΦp : Φ (transversePairPos C c₀ 0 hμ).toChain = -1 := by rw [hp_chain, hΦa 2]
+  have hΦn : Φ (transversePairNeg C c₀ 0 hμ).toChain = 1 := by
+    rw [hn_chain, map_neg, hΦa 1]; norm_num
+  have hsh1 : SharesLink C.1 (transversePairPos C c₀ 0 hμ) :=
+    (sharesLink_iff _ _).mpr ⟨c₀, hc₀, by
+      rw [hp_chain, plaquette_2_eq_model]; decide⟩
+  have hsh2 : SharesLink C.1 (transversePairNeg C c₀ 0 hμ) :=
+    (sharesLink_iff _ _).mpr ⟨c₀, hc₀, by
+      rw [hn_chain, Pi.neg_apply, plaquette_2_eq_model]; decide⟩
+  have hψ_eq : ψ_nl (plaquette (transverseCofacePos c₀ 0 hμ)) =
+      ψ_nl (plaquette (transverseCofaceNeg c₀ 0 hμ)) := by
+    dsimp only [ψ_nl]; rw [hc₁p, hc₁n, hΦa 2, hΦa 1]
+  have hψ_nz : ψ_nl (plaquette (transverseCofacePos c₀ 0 hμ)) ≠ 0 := by
+    dsimp only [ψ_nl]; rw [hc₁p, hΦa 2]; norm_num
+  have hne_zero :
+      (plaquetteTrans (transversePairPos C c₀ 0 hμ) (fun C' ↦ ψ_nl C'.1) C - ψ_nl C.1) +
+        (plaquetteTrans (transversePairNeg C c₀ 0 hμ) (fun C' ↦ ψ_nl C'.1) C - ψ_nl C.1) ≠ 0 := by
+    rw [plaquetteTrans_apply, dite_eq_left h1, plaquetteTrans_apply, dite_eq_left h2]
+    dsimp only [ψ_nl]
+    change (↑(Φ (C₂raw + (transversePairPos C c₀ 0 hμ).toChain)) : ℂ) ^ 2 -
+        (↑(Φ C₂raw) : ℂ) ^ 2 +
+      ((↑(Φ (C₂raw + (transversePairNeg C c₀ 0 hμ).toChain)) : ℂ) ^ 2 -
+        (↑(Φ C₂raw) : ℂ) ^ 2) ≠ 0
+    dsimp only [C₂raw]
+    simp only [map_add, hΦa, hΦp, hΦn]
+    norm_num
+  exact ⟨C, c₀, 0, hμ, ψ_nl, hc₀, hsh1, hsh2, h1, h2, hψ_eq, hψ_nz, hne_zero⟩
+
+end NonlinearAreaDerivCounterexample
+
+section WilsonConeSignCounterexample
+
+/-- Paper-sign Wilson-cone composite `exp(+I * ∫_M A) * Ψ[∂M]` (Section 5.2, compiled Eq. (170),
+`arXiv_ver1.tex:2197, 2201`). -/
+@[nolint defsWithUnderscore]
+def wilsonConeFactorPaperSign {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type} [TopologicalSpace M]
+    [ChartedSpace H M] [IsManifold I ∞ M] {q : ℕ} (A : SmoothForm I M ℝ (q + 1))
+    (Mchain : SmoothChain I M (q + 1)) (Ψ : SmoothChain I M q → ℂ) : ℂ :=
+  Complex.exp (Complex.I * (chainPairing A Mchain : ℂ)) * Ψ (chainBdry I M q Mchain)
+
+/-- Under the gauge transformation `Ψ[C] ↦ exp(+I ∫_C Λ) Ψ[C]` and `A ↦ A + dΛ`, the paper's
+`+I` sign fails gauge invariance by an uncancelled phase `exp(2 * I * ∫_{∂M} Λ)`. -/
+theorem wilsonConeFactorPaperSign_gaugeTransform {E H : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H} {M : Type}
+    [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M] {q : ℕ}
+    (A : SmoothForm I M ℝ (q + 1)) (Λ : SmoothForm I M ℝ q) (Mchain : SmoothChain I M (q + 1))
+    (Ψ : SmoothChain I M q → ℂ) :
+    wilsonConeFactorPaperSign (A + mextDerivₗ I q Λ) Mchain
+        (fun C' ↦ Complex.exp (Complex.I * (chainPairing Λ C' : ℂ)) * Ψ C') =
+      Complex.exp (2 * Complex.I * (chainPairing Λ (chainBdry I M q Mchain) : ℂ)) *
+        wilsonConeFactorPaperSign A Mchain Ψ := by
+  rw [wilsonConeFactorPaperSign, wilsonConeFactorPaperSign, chainPairing_add_form,
+    ← chainPairing_chainBdry Λ Mchain]
+  push_cast
+  rw [mul_add, Complex.exp_add,
+    show 2 * Complex.I * (chainPairing Λ (chainBdry I M q Mchain) : ℂ) =
+      Complex.I * ↑(chainPairing Λ (chainBdry I M q Mchain)) +
+        Complex.I * ↑(chainPairing Λ (chainBdry I M q Mchain)) by ring,
+    Complex.exp_add]
+  ring
+
+/-- Concrete witness on `M = ℝ` (`q = 0`) showing `wilsonConeFactorPaperSign` fails gauge
+invariance (`-1 ≠ 1`) while the repaired `wilsonConeFactor` is gauge-invariant (`1 = 1`). -/
+theorem wilsonConeFactor_paper_sign_witness :
+    let fm : C^∞⟮𝓘(ℝ, ℝ), ℝ; 𝓘(ℝ, ℝ), ℝ⟯ := ContMDiffMap.id
+    let Λ : SmoothForm 𝓘(ℝ, ℝ) ℝ ℝ 0 := SmoothForm.ofFunction fm
+    let γ : ℝ → ℝ := fun t ↦ (Real.pi / 2) * t
+    have hγ : ContMDiff 𝓘(ℝ, ℝ) 𝓘(ℝ, ℝ) ∞ γ :=
+      (contDiff_const.mul contDiff_id).contMDiff
+    let σ : SmoothSimplex 𝓘(ℝ, ℝ) ℝ 1 := SmoothSimplex.ofCurve hγ
+    let Mchain : SmoothChain 𝓘(ℝ, ℝ) ℝ 1 :=
+      ((smoothSingularSubcomplex 𝓘(ℝ, ℝ) ℝ : SSet).ιChainComplex (R := ModuleCat.of ℝ ℝ) σ).hom 1
+    let Ψ : SmoothChain 𝓘(ℝ, ℝ) ℝ 0 → ℂ := fun _ ↦ 1
+    wilsonConeFactor (0 + mextDerivₗ 𝓘(ℝ, ℝ) 0 Λ) Mchain
+        (fun C' ↦ Complex.exp (Complex.I * (chainPairing Λ C' : ℂ)) * Ψ C') =
+      wilsonConeFactor 0 Mchain Ψ ∧
+    wilsonConeFactorPaperSign (0 + mextDerivₗ 𝓘(ℝ, ℝ) 0 Λ) Mchain
+        (fun C' ↦ Complex.exp (Complex.I * (chainPairing Λ C' : ℂ)) * Ψ C') ≠
+      wilsonConeFactorPaperSign 0 Mchain Ψ := by
+  intro fm Λ γ hγ σ Mchain Ψ
+  refine ⟨wilsonConeFactor_gaugeTransform 0 Λ Mchain Ψ, ?_⟩
+  rw [wilsonConeFactorPaperSign_gaugeTransform]
+  have hbdry : chainPairing Λ (chainBdry 𝓘(ℝ, ℝ) ℝ 0 Mchain) = Real.pi / 2 := by
+    rw [chainPairing_chainBdry, chainPairing_def, mextDerivₗ_apply,
+      SmoothForm.coe_ofFunction]
+    change (integrationCochain (mextDeriv (RoughForm.ofFunction 𝓘(ℝ, ℝ) id))).hom
+      (((smoothSingularSubcomplex 𝓘(ℝ, ℝ) ℝ : SSet).ιChainComplex
+        (R := ModuleCat.of ℝ ℝ) σ).hom 1) = Real.pi / 2
+    rw [integrationCochain_ιChainComplex, one_smul,
+      SmoothSimplex.integral_mextDeriv_ofFunction σ (contMDiff_id (I := 𝓘(ℝ, ℝ)))]
+    simp [σ, γ]
+  have h0 : wilsonConeFactorPaperSign (0 : SmoothForm 𝓘(ℝ, ℝ) ℝ ℝ 1) Mchain Ψ = 1 := by
+    simp [wilsonConeFactorPaperSign, Ψ, chainPairing_def]
+  rw [hbdry, h0, mul_one, show (2 : ℂ) * Complex.I * ((Real.pi / 2 : ℝ) : ℂ) =
+      (Real.pi : ℂ) * Complex.I by push_cast; ring, Complex.exp_pi_mul_I]
+  norm_num
+
+end WilsonConeSignCounterexample
 
 end Papers.arxiv_2507_06555

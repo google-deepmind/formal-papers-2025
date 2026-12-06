@@ -43,13 +43,14 @@ Corresponds to `alt2026-sample.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_03478
 
 /-! ### Prefix maxima and weighted squared-gradient sums -/
 
 /-- Running maximum magnitude `max_{0 ≤ s ≤ k} |v_s|`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def prefixMaxAbs (v : ℕ → ℝ) (k : ℕ) : ℝ :=
   (Finset.range (k + 1)).sup' (nonempty_range_succ k) (fun s ↦ |v s|)
 
@@ -97,6 +98,7 @@ theorem sum_prefixMaxAbs_sub_le (v : ℕ → ℝ) (T : ℕ) :
       linarith
 
 /-- Running weighted squared sum `Q_k = ∑_{s=0}^k (p^s v_s)²`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def prefixWeightedSqSum (p : ℝ) (v : ℕ → ℝ) (k : ℕ) : ℝ :=
   ∑ s ∈ Finset.range (k + 1), (p ^ s * v s) ^ 2
 

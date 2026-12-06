@@ -54,7 +54,7 @@ linking permutation-invariant and general `n`-ary operations to the orbit space.
   `cor:uniquenessOperationSetOrbit`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09471
 
@@ -70,7 +70,7 @@ def ImplementsOIE1 {α : Type*} {A : Type v} (o : OIE ℝ A) (e : Event α) : Pr
 /-- Definitional unfolding of `ImplementsOIE1`. -/
 lemma implementsOIE1_def {α : Type*} {A : Type v} (o : OIE ℝ A) (e : Event α) :
     ImplementsOIE1 o e ↔ o ≠ OIE.oieVoid ∧ (e.startTimestamp, e.endTimestamp) ∈ o.intervals :=
-  Iff.rfl
+  by rfl
 
 /-- Characterization of `ImplementsOIE1` via `IsStartTimestamp` and `IsEndTimestamp`
 witnesses selected from `o.intervals`. -/
@@ -223,11 +223,11 @@ def detailEndTs {T : Type u} {n : ℕ} (π : IdxTuple n) (l : List (T × T))
 
 lemma detailEndTs_def {T : Type u} {n : ℕ} (π : IdxTuple n) (l : List (T × T))
     (h : l.length = n) :
-    detailEndTs π l h = fun j : Fin n ↦ (l[(π.symm j).1]'(h ▸ (π.symm j).2)).2 := rfl
+    detailEndTs π l h = fun j : Fin n ↦ (l[(π.symm j).1]'(h ▸ (π.symm j).2)).2 := by rfl
 
 @[simp] lemma detailEndTs_apply {T : Type u} {n : ℕ} (π : IdxTuple n) (l : List (T × T))
     (h : l.length = n) (j : Fin n) :
-    detailEndTs π l h j = (l[(π.symm j).1]'(h ▸ (π.symm j).2)).2 := rfl
+    detailEndTs π l h j = (l[(π.symm j).1]'(h ▸ (π.symm j).2)).2 := by rfl
 
 lemma detailEndTs_comp_perm {T : Type u} {n : ℕ} (π : IdxTuple n) (l : List (T × T))
     (h : l.length = n) (k : Fin n) :
@@ -581,7 +581,7 @@ end OperationNumberBounds
 section FitRulesAndOrbitUniqueness
 
 /-- Permutation invariance of an `n`-ary operation `op` (`thm:implementAndProps.fit.add`). -/
-def IsPermInvariantOp {Ω : Type*} {R : Type*} {n : ℕ} (op : (Fin n → Ω) → R) : Prop :=
+@[expose] def IsPermInvariantOp {Ω : Type*} {R : Type*} {n : ℕ} (op : (Fin n → Ω) → R) : Prop :=
   ∀ (σ : Equiv.Perm (Fin n)) (x : Fin n → Ω), op (x ∘ σ) = op x
 
 lemma isPermInvariantOp_def {Ω : Type*} {R : Type*} {n : ℕ} (op : (Fin n → Ω) → R) :

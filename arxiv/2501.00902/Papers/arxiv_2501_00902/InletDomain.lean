@@ -14,6 +14,7 @@ public import PaperLib.Analysis.Complex.RationalMinimax.BranchPoint
 public import PaperLib.Analysis.Complex.RationalMinimax.ConformalRate
 
 import TauCeti.Analysis.Complex.PlaneSeparation.Inside
+import TauCeti.Analysis.Contour.Primitive
 import TauCeti.Topology.JordanCurve.Interval
 
 /-!
@@ -21,10 +22,11 @@ import TauCeti.Topology.JordanCurve.Interval
 
 This module formalizes the conformal domain monotonicity and translation invariance properties of
 normalized exterior conformal mappings, combines the rectangular inlet bottleneck with branch-point
-and Heron/Padé square-root minimax bounds, and constructs an explicit nonconvex U-shaped Jordan
-domain `Papers.arxiv_2501_00902.inletPolygonDomain` witnessing the polynomial vs. rational
+and Heron/Padé square-root minimax bounds, and constructs an explicit nonconvex U-shaped polygonal
+Jordan domain `Papers.arxiv_2501_00902.inletPolygonDomain` witnessing the polynomial vs. rational
 approximation dichotomy for $f(z) = \sqrt{-z}$ (Figure 6 of Lloyd N. Trefethen,
-*Rational Approximation*, arXiv:2501.00902).
+*Rational Approximation*, arXiv:2501.00902). See `Papers.arxiv_2501_00902.SmoothInletDomain` for
+an explicit $C^\infty$-smooth U-shaped Jordan domain witness `inletSmoothDomain`.
 
 ## Main declarations
 
@@ -34,8 +36,10 @@ approximation dichotomy for $f(z) = \sqrt{-z}$ (Figure 6 of Lloyd N. Trefethen,
   `Papers.arxiv_2501_00902.exteriorConformalMap_image_add`: translation invariance of Jordan
   domains and their exterior conformal mappings.
 * `Papers.arxiv_2501_00902.ratBestError_sub_cpow_half_le`,
-  `Papers.arxiv_2501_00902.inlet_sqrt_bottleneck`: general inlet polynomial rate obstruction and
-  geometric Padé rational upper bound for square-root branch points inside an inlet.
+  `Papers.arxiv_2501_00902.polyBestError_le_of_sqrt_branch`,
+  `Papers.arxiv_2501_00902.inlet_sqrt_bottleneck`: general inlet polynomial rate (upper bound
+  and obstruction) and geometric Padé rational upper bound for square-root branch points inside an
+  inlet.
 * `Papers.arxiv_2501_00902.inletPolygonDomain`,
   `Papers.arxiv_2501_00902.inletPolygonDomain_def`,
   `Papers.arxiv_2501_00902.mem_inletPolygonDomain_iff`,
@@ -48,7 +52,7 @@ approximation dichotomy for $f(z) = \sqrt{-z}$ (Figure 6 of Lloyd N. Trefethen,
   `Papers.arxiv_2501_00902.closure_inletPolygonDomain_subset_neg_slitPlane`,
   `Papers.arxiv_2501_00902.ball_subset_inletPolygonDomain`,
   `Papers.arxiv_2501_00902.inletPolygonDomain_subset_closedBall`: explicit nonconvex U-shaped
-  Jordan domain and its topological, geometric, and slit-plane properties.
+  polygonal Jordan domain and its topological, geometric, and slit-plane properties.
 * `Papers.arxiv_2501_00902.fig6_inlet_sqrt_neg_witness`,
   `Papers.arxiv_2501_00902.fig6_inlet_rate_tendsto_one`: witness for $f(z) = (-z)^{1/2}$ on
   `closure (inletPolygonDomain L w)` and proof that the polynomial convergence threshold tends to
@@ -69,7 +73,7 @@ approximation dichotomy for $f(z) = \sqrt{-z}$ (Figure 6 of Lloyd N. Trefethen,
 None.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Complex Filter Metric Polynomial Set Topology
 open scoped Interval Real
@@ -276,14 +280,242 @@ theorem ratBestError_sub_cpow_half_le {K : Set ℂ} (hK : IsCompact K) (z₀ : �
   exact csInf_le ⟨0, fun _ ⟨_, _, _, _, _, _, he⟩ ↦ he ▸ supNormOn_nonneg K _⟩
     ⟨p₁, q₁, hp₁, hq₁, hq₁0, hq₁K, rfl⟩
 
+private lemma eqOn_or_eqOn_neg_of_sq_eq {D : Set ℂ} (hD : TauCeti.IsJordanDomain D)
+    {f g : ℂ → ℂ} (hf : ContinuousOn f (closure D)) (hg : ContinuousOn g (closure D))
+    (hg_ne : ∀ z ∈ closure D, g z ≠ 0) (hsq : ∀ z ∈ D, f z ^ 2 = g z ^ 2) :
+    EqOn f g (closure D) ∨ EqOn f (fun z ↦ -g z) (closure D) := by
+  have hsq_cl : ∀ z ∈ closure D, f z ^ 2 = g z ^ 2 := by
+    intro z hz
+    have hlim : Tendsto (fun w ↦ f w ^ 2 - g w ^ 2) (nhdsWithin z D) (𝓝 (f z ^ 2 - g z ^ 2)) :=
+      ((hf.pow 2).sub (hg.pow 2) z hz).tendsto.mono_left (nhdsWithin_mono z subset_closure)
+    have hzero : Tendsto (fun w ↦ f w ^ 2 - g w ^ 2) (nhdsWithin z D) (𝓝 0) :=
+      tendsto_const_nhds.congr'
+        (eventually_nhdsWithin_of_forall fun w hw ↦ (sub_eq_zero.mpr (hsq w hw)).symm)
+    have : (nhdsWithin z D).NeBot := mem_closure_iff_nhdsWithin_neBot.mp hz
+    exact sub_eq_zero.mp (tendsto_nhds_unique hlim hzero)
+  let h : ℂ → ℂ := fun z ↦ f z / g z
+  have hh_cont : ContinuousOn h (closure D) := hf.div hg hg_ne
+  have hh_sq : ∀ z ∈ closure D, h z = 1 ∨ h z = -1 := fun z hz ↦ by
+    have h1 : h z ^ 2 = 1 := by
+      dsimp only [h]
+      rw [div_pow, hsq_cl z hz, div_self (pow_ne_zero 2 (hg_ne z hz))]
+    exact sq_eq_one_iff.mp h1
+  have hconn : IsPreconnected (h '' closure D) :=
+    (hD.isConnected.closure.image h hh_cont).isPreconnected
+  have hcover : h '' closure D ⊆ ball (1 : ℂ) 1 ∪ ball (-1 : ℂ) 1 := by
+    rintro _ ⟨z, hz, rfl⟩
+    rcases hh_sq z hz with h1 | h1 <;> [left; right] <;> simp [h1]
+  have hdisj : Disjoint (ball (1 : ℂ) 1) (ball (-1 : ℂ) 1) := by
+    rw [Set.disjoint_iff]
+    rintro w ⟨h1, h2⟩
+    rw [mem_ball, dist_eq_norm] at h1 h2
+    have htri : ‖(1 : ℂ) - (-1)‖ ≤ ‖w - 1‖ + ‖w - (-1)‖ := by
+      calc ‖(1 : ℂ) - (-1)‖ = ‖(1 - w) + (w - (-1))‖ := by ring_nf
+        _ ≤ ‖1 - w‖ + ‖w - (-1)‖ := norm_add_le _ _
+        _ = ‖w - 1‖ + ‖w - (-1)‖ := by rw [norm_sub_rev]
+    rw [show (1 : ℂ) - (-1) = 2 by ring, norm_ofNat] at htri
+    linarith
+  rcases hconn.subset_or_subset isOpen_ball isOpen_ball hdisj hcover with hpos | hneg
+  · left
+    intro z hz
+    have h1 : h z ∈ ball (1 : ℂ) 1 := hpos ⟨z, hz, rfl⟩
+    rcases hh_sq z hz with hval | hval
+    · exact (div_eq_one_iff_eq (hg_ne z hz)).mp hval
+    · exfalso
+      rw [hval, mem_ball, dist_eq_norm, show (-1 : ℂ) - 1 = -2 by ring, norm_neg, norm_ofNat] at h1
+      norm_num at h1
+  · right
+    intro z hz
+    have h1 : h z ∈ ball (-1 : ℂ) 1 := hneg ⟨z, hz, rfl⟩
+    rcases hh_sq z hz with hval | hval
+    · exfalso
+      rw [hval, mem_ball, dist_eq_norm, show (1 : ℂ) - (-1) = 2 by ring, norm_ofNat] at h1
+      norm_num at h1
+    · exact (div_eq_iff (hg_ne z hz)).mp hval |>.trans (neg_one_mul _)
+
+private lemma polyBestError_eq_of_eqOn {K : Set ℂ} {n : ℕ} {f g : ℂ → ℂ} (hfg : EqOn f g K) :
+    polyBestError K n f = polyBestError K n g := by
+  simp only [polyBestError_def]
+  congr 1
+  ext x
+  constructor <;> rintro ⟨p, hp, rfl⟩ <;> refine ⟨p, hp, ?_⟩
+  · exact supNormOn_congr fun z hz ↦ by rw [hfg hz]
+  · exact supNormOn_congr fun z hz ↦ by rw [hfg hz]
+
+private lemma ratBestError_eq_of_eqOn {K : Set ℂ} {n : ℕ} {f g : ℂ → ℂ} (hfg : EqOn f g K) :
+    ratBestError K n f = ratBestError K n g := by
+  simp only [ratBestError_def]
+  congr 1
+  ext x
+  constructor <;> rintro ⟨p, q, hp, hq, hq0, hqK, rfl⟩ <;> refine ⟨p, q, hp, hq, hq0, hqK, ?_⟩
+  · exact supNormOn_congr fun z hz ↦ by rw [hfg hz]
+  · exact supNormOn_congr fun z hz ↦ by rw [hfg hz]
+
+private lemma filledHull_jordanLevelDomain {D : Set ℂ} (hD : TauCeti.IsJordanDomain D)
+    {r : ℝ} (hr : 1 < r) :
+    TauCeti.filledHull (jordanLevelDomain D r) = jordanLevelDomain D r := by
+  let U := jordanLevelDomain D r
+  have hr0 : 0 < r := zero_lt_one.trans hr
+  have hcompl_eq : Uᶜ = exteriorConformalInv D '' (ball (0 : ℂ) r)ᶜ := by
+    ext z
+    simp only [U, mem_compl_iff, mem_jordanLevelDomain_iff, not_or, not_and, not_lt, mem_image]
+    constructor
+    · rintro ⟨hzD, hz_norm⟩
+      refine ⟨exteriorConformalMap D z, ?_, ?_⟩
+      · simpa [mem_compl_iff, mem_ball_zero_iff, not_lt] using hz_norm hzD
+      · exact exteriorConformalInv_leftInvOn hD hzD
+    · rintro ⟨w, hw, rfl⟩
+      have hw1 : w ∈ (ball (0 : ℂ) 1)ᶜ := by
+        simp only [mem_compl_iff, mem_ball_zero_iff, not_lt] at hw ⊢
+        linarith
+      have hzD : exteriorConformalInv D w ∈ Dᶜ :=
+        (exteriorConformalInv_bijOn_compl_ball hD).mapsTo hw1
+      refine ⟨hzD, fun _ ↦ ?_⟩
+      rw [exteriorConformalInv_rightInvOn hD hw1]
+      simpa [mem_compl_iff, mem_ball_zero_iff, not_lt] using hw
+  have hpre : IsPreconnected Uᶜ := by
+    rw [hcompl_eq]
+    have hconn_out : IsConnected ((closedBall (0 : ℂ) r)ᶜ : Set ℂ) := by
+      rw [← TauCeti.jordanOutside_sphere 0 hr0.le]
+      exact (TauCeti.isJordanCurve_sphere 0 hr0).isConnected_jordanOutside
+    have hcl : closure ((closedBall (0 : ℂ) r)ᶜ : Set ℂ) = (ball (0 : ℂ) r)ᶜ := by
+      refine subset_antisymm (isOpen_ball.isClosed_compl.closure_subset_iff.mpr
+        (compl_subset_compl.mpr ball_subset_closedBall)) fun w hw ↦ ?_
+      simp only [mem_compl_iff, mem_ball_zero_iff, not_lt] at hw
+      rcases lt_or_eq_of_le hw with hlt | heq
+      · exact subset_closure (by simpa [mem_compl_iff, mem_closedBall_zero_iff] using hlt)
+      · have hw0 : w ≠ 0 := norm_pos_iff.mp (by linarith)
+        rw [Metric.mem_closure_iff]
+        intro ε hε
+        let t : ℝ := 1 + ε / (2 * r)
+        refine ⟨(t : ℂ) * w, ?_, ?_⟩
+        · have ht1 : 1 < t := by dsimp [t]; linarith [div_pos hε (by positivity : 0 < 2 * r)]
+          simpa [mem_compl_iff, mem_closedBall_zero_iff, norm_mul, Complex.norm_real,
+            Real.norm_of_nonneg (zero_le_one.trans ht1.le), ← heq] using
+            lt_mul_of_one_lt_left hr0 ht1
+        · rw [dist_eq_norm, show w - (t : ℂ) * w = ((1 - t : ℝ) : ℂ) * w by push_cast; ring,
+            norm_mul, Complex.norm_real, Real.norm_eq_abs, ← heq]
+          have h1t : |1 - t| = ε / (2 * r) := by
+            dsimp [t]
+            rw [show (1 : ℝ) - (1 + ε / (2 * r)) = -(ε / (2 * r)) by ring, abs_neg,
+              abs_of_pos (by positivity)]
+          rw [h1t]
+          calc ε / (2 * r) * r = ε / 2 := by field_simp [hr0.ne']
+            _ < ε := by linarith
+    have hsub1 : ((ball (0 : ℂ) r)ᶜ : Set ℂ) ⊆ (ball (0 : ℂ) 1)ᶜ := fun w hw ↦ by
+      simp only [mem_compl_iff, mem_ball_zero_iff, not_lt] at hw ⊢
+      linarith
+    exact (hcl ▸ hconn_out.closure).isPreconnected.image _
+      ((exteriorConformalInv_continuousOn hD).mono hsub1)
+  have hunbdd : ¬ Bornology.IsBounded Uᶜ := by
+    intro hb
+    obtain ⟨M, hM⟩ := isBounded_iff_forall_norm_le.mp hb
+    obtain ⟨c, hc, hlim⟩ := exteriorConformalMap_tendsto_div_id hD
+    obtain ⟨R₀, hR₀⟩ := isBounded_iff_forall_norm_le.mp hD.isBounded
+    have hev1 : ∀ᶠ z in cobounded ℂ, c / 2 ≤ ‖exteriorConformalMap D z / z‖ := by
+      have hball_nhds : Metric.ball (c : ℂ) (c / 2) ∈ 𝓝 (c : ℂ) :=
+        Metric.ball_mem_nhds _ (by positivity)
+      filter_upwards [hlim.eventually hball_nhds] with z hz
+      have h1 := norm_sub_norm_le (c : ℂ) (exteriorConformalMap D z / z)
+      have h2 : ‖(c : ℂ) - exteriorConformalMap D z / z‖ < c / 2 := by
+        rw [norm_sub_rev]
+        simpa [dist_eq_norm] using hz
+      have h3 : ‖(c : ℂ)‖ = c := by simp [hc.le]
+      linarith
+    let R_big : ℝ := max (max (R₀ + 1) (M + 1)) (2 * r / c + 1)
+    have hR_big_pos : 0 < R_big := lt_of_lt_of_le (by positivity) (le_max_right _ _)
+    obtain ⟨z, hz_cob, hz_norm⟩ :=
+      (hev1.and ((tendsto_norm_cobounded_atTop (E := ℂ)).eventually_gt_atTop R_big)).exists
+    have hzD : z ∈ Dᶜ := fun hz ↦ by
+      have := hR₀ z hz
+      have : R₀ + 1 ≤ R_big := le_trans (le_max_left _ _) (le_max_left _ _)
+      linarith
+    have hzr : r ≤ ‖exteriorConformalMap D z‖ := by
+      have hz_pos : 0 < ‖z‖ := hR_big_pos.trans hz_norm
+      have h2r : 2 * r / c < ‖z‖ := lt_of_le_of_lt
+        (le_trans (by linarith) (le_max_right _ _)) hz_norm
+      have hmul := mul_le_mul_of_nonneg_right hz_cob hz_pos.le
+      rw [norm_div, div_mul_cancel₀ _ hz_pos.ne'] at hmul
+      have : r < c / 2 * ‖z‖ := by
+        calc r = c / 2 * (2 * r / c) := by field_simp [hc.ne']
+          _ < c / 2 * ‖z‖ := by gcongr
+      linarith
+    have hzU : z ∈ Uᶜ := fun h ↦ by
+      rcases h with h1 | ⟨_, h2⟩
+      · exact hzD h1
+      · linarith
+    have hzM := hM z hzU
+    have : M + 1 ≤ R_big := le_trans (le_max_right _ _) (le_max_left _ _)
+    linarith
+  exact TauCeti.filledHull_eq_self hpre hunbdd
+
+/-- **Conformal polynomial upper bound for square-root branches**: if `D` is a Jordan domain,
+`z₀ ∈ (closure D)ᶜ`, and `f` is continuous on `closure D` satisfying `f z ^ 2 = -(z - z₀)` on `D`,
+then `f` extends holomorphically to every level domain `jordanLevelDomain D r` with
+`1 < r < ‖exteriorConformalMap D z₀‖`, yielding exponential polynomial convergence `O(r^(-n))`
+for every `1 < r < ‖exteriorConformalMap D z₀‖`. -/
+theorem polyBestError_le_of_sqrt_branch {D : Set ℂ} (hD : TauCeti.IsJordanDomain D)
+    {z₀ : ℂ} (hz₀ : z₀ ∈ (closure D)ᶜ) {f : ℂ → ℂ} (hf_cont : ContinuousOn f (closure D))
+    (hsq : ∀ z ∈ D, f z ^ 2 = -(z - z₀)) :
+    ∀ r : ℝ, 1 < r → r < ‖exteriorConformalMap D z₀‖ →
+      ∃ M > (0 : ℝ), ∀ n : ℕ, polyBestError (closure D) n f ≤ M * r ^ (-(n : ℤ)) := by
+  intro r hr hrz₀
+  let r' : ℝ := (r + ‖exteriorConformalMap D z₀‖) / 2
+  have hr'_gt : r < r' := by dsimp [r']; linarith
+  have hr'_gt1 : 1 < r' := hr.trans hr'_gt
+  have hr'_lt : r' < ‖exteriorConformalMap D z₀‖ := by dsimp [r']; linarith
+  let U : Set ℂ := jordanLevelDomain D r'
+  have hUo : IsOpen U := isOpen_jordanLevelDomain hD r'
+  have hU_hull : TauCeti.filledHull U ⊆ U := (filledHull_jordanLevelDomain hD hr'_gt1).subset
+  have hz₀_not_U : z₀ ∉ U := by
+    rintro (h1 | ⟨_, h2⟩)
+    · exact hz₀ (subset_closure h1)
+    · linarith
+  have hg_diff : DifferentiableOn ℂ (fun z ↦ -(z - z₀)) U :=
+    ((differentiable_id.sub_const z₀).neg).differentiableOn
+  have hg_ne0 : (0 : ℂ) ∉ (fun z ↦ -(z - z₀)) '' U := by
+    rintro ⟨z, hz, heq⟩
+    have hz_eq : z = z₀ := by linear_combination -heq
+    exact hz₀_not_U (hz_eq ▸ hz)
+  obtain ⟨G, hG_diff, hG_sq⟩ :=
+    TauCeti.Contour.exists_differentiableOn_pow_eq_of_filledHull_subset hUo hU_hull hg_diff hg_ne0
+      (n := 2) two_ne_zero
+  have hcl_sub : closure D ⊆ U := closure_subset_jordanLevelDomain hD hr'_gt1
+  have hG_cont : ContinuousOn G (closure D) := hG_diff.continuousOn.mono hcl_sub
+  have hG_ne : ∀ z ∈ closure D, G z ≠ 0 := fun z hz h0 ↦ by
+    have hsq0 := hG_sq (hcl_sub hz)
+    dsimp only at hsq0
+    rw [h0, zero_pow two_ne_zero] at hsq0
+    have hz_eq : z = z₀ := by linear_combination -hsq0.symm
+    exact hz₀ (hz_eq ▸ hz)
+  have hsq' : ∀ z ∈ D, f z ^ 2 = G z ^ 2 := fun z hz ↦ by
+    rw [hsq z hz]
+    exact (hG_sq (hcl_sub (subset_closure hz))).symm
+  rcases eqOn_or_eqOn_neg_of_sq_eq hD hf_cont hG_cont hG_ne hsq' with hpos | hneg
+  · have hG_an : AnalyticOnNhd ℂ G U := hG_diff.analyticOnNhd hUo
+    obtain ⟨M, hM, hrate⟩ :=
+      polyBestError_le_geometric_of_jordanLevel hD hr'_gt1 hG_an r hr hr'_gt
+    refine ⟨M, hM, fun n ↦ ?_⟩
+    rw [polyBestError_eq_of_eqOn hpos]
+    exact hrate n
+  · have hG_an : AnalyticOnNhd ℂ (fun z ↦ -G z) U := (hG_diff.neg).analyticOnNhd hUo
+    obtain ⟨M, hM, hrate⟩ :=
+      polyBestError_le_geometric_of_jordanLevel hD hr'_gt1 hG_an r hr hr'_gt
+    refine ⟨M, hM, fun n ↦ ?_⟩
+    rw [polyBestError_eq_of_eqOn hneg]
+    exact hrate n
+
 /-- **General inlet bottleneck for square-root singularities**: for any planar Jordan domain `D`
 enclosing an inlet `(0, L) × (-w, w) ⊆ (closure D)ᶜ` with walls `{0} × [-w, w] ⊆ frontier D` and
 `[0, L] × {-w, w} ⊆ frontier D`, any branch point `z₀ ∈ (0, L) × (-w, w)`, and any continuous
 function `f` on `closure D` satisfying `f z ^ 2 = -(z - z₀)` on `D`:
-1. No polynomial convergence rate `O(R^(-n))` can have
+1. `1 < ‖exteriorConformalMap D z₀‖ ≤ R_inlet`.
+2. Polynomial approximants converge exponentially at rate `O(r^(-n))` for every
+   `1 < r < ‖exteriorConformalMap D z₀‖`.
+3. No polynomial convergence rate `O(R^(-n))` can have
    `R > exp (√2 * M_L * cosh(π z₀.re/(4w)) * cos(π z₀.im/(4w)) / cosh(π L/(4w)))`.
-2. When additionally `∀ z ∈ closure D, -(z - z₀) ∈ slitPlane`, type-`(n, n)` rational approximants
-   achieve geometric convergence `O(q ^ (2 * n))` with `q < 1`. -/
+4. When additionally `∀ z ∈ closure D, -(z - z₀) ∈ slitPlane`, type-`(n, n)` rational approximants
+   to `f` itself achieve geometric convergence `O(q ^ (2 * n))` with `q < 1`. -/
 theorem inlet_sqrt_bottleneck {D : Set ℂ} (hD : TauCeti.IsJordanDomain D)
     {L w : ℝ} (hL : 0 < L) (hw : 0 < w)
     (hR_sub : { z : ℂ | z.re ∈ Ioo 0 L ∧ z.im ∈ Ioo (-w) w } ⊆ (closure D)ᶜ)
@@ -297,18 +529,46 @@ theorem inlet_sqrt_bottleneck {D : Set ℂ} (hD : TauCeti.IsJordanDomain D)
     let R_inlet := Real.exp (Real.sqrt 2 * M_L *
       (Real.cosh (Real.pi * z₀.re / (4 * w)) * Real.cos (Real.pi * z₀.im / (4 * w))) /
       Real.cosh (Real.pi * L / (4 * w)))
+    (1 < ‖exteriorConformalMap D z₀‖ ∧ ‖exteriorConformalMap D z₀‖ ≤ R_inlet) ∧
+    (∀ r : ℝ, 1 < r → r < ‖exteriorConformalMap D z₀‖ →
+      ∃ M > (0 : ℝ), ∀ n : ℕ, polyBestError (closure D) n f ≤ M * r ^ (-(n : ℤ))) ∧
     (∀ R : ℝ, R_inlet < R → ¬ ∃ M > (0 : ℝ), ∀ n : ℕ,
       polyBestError (closure D) n f ≤ M * R ^ (-(n : ℤ))) ∧
     ((∀ z ∈ closure D, -(z - z₀) ∈ slitPlane) →
       let q := supNormOn (closure D)
         (fun z ↦ (1 - (-(z - z₀)) ^ (1 / 2 : ℂ)) / (1 + (-(z - z₀)) ^ (1 / 2 : ℂ)))
       q < 1 ∧ ∃ C₀ > (0 : ℝ), ∀ n : ℕ,
-        ratBestError (closure D) n (fun z ↦ (-(z - z₀)) ^ (1 / 2 : ℂ)) ≤ C₀ * q ^ (2 * n)) := by
-  refine ⟨fun R hR ↦ ?_,
-    fun hK_slit ↦ ratBestError_sub_cpow_half_le hD.isCompact_closure z₀ hK_slit⟩
+        ratBestError (closure D) n f ≤ C₀ * q ^ (2 * n)) := by
+  have hz₀_cl : z₀ ∈ (closure D)ᶜ := hR_sub hz₀
+  have h1_lt : 1 < ‖exteriorConformalMap D z₀‖ := one_lt_norm_exteriorConformalMap hD hz₀_cl
   have h_inlet := norm_exteriorConformalMap_inlet_le hD hL hw hR_sub hwall_left hwall_horiz z₀ hz₀
-  exact not_polyBestError_decay_faster_than_sqrt_branch hD (hR_sub hz₀) hf_cont hsq R
-    (lt_of_le_of_lt h_inlet hR)
+  refine ⟨⟨h1_lt, h_inlet⟩, polyBestError_le_of_sqrt_branch hD hz₀_cl hf_cont hsq,
+    fun R hR ↦ not_polyBestError_decay_faster_than_sqrt_branch hD hz₀_cl hf_cont hsq R
+      (lt_of_le_of_lt h_inlet hR),
+    fun hK_slit ↦ ?_⟩
+  obtain ⟨hq, C₀, hC₀, hrate⟩ := ratBestError_sub_cpow_half_le hD.isCompact_closure z₀ hK_slit
+  refine ⟨hq, C₀, hC₀, fun n ↦ ?_⟩
+  let g : ℂ → ℂ := fun z ↦ (-(z - z₀)) ^ (1 / 2 : ℂ)
+  have hg_cont : ContinuousOn g (closure D) :=
+    ((continuous_id.sub continuous_const).neg.continuousOn).cpow_const fun z hz ↦ hK_slit z hz
+  have hg_ne : ∀ z ∈ closure D, g z ≠ 0 := fun z hz ↦ by
+    have hne : -(z - z₀) ≠ 0 := Complex.slitPlane_ne_zero (hK_slit z hz)
+    dsimp only [g]
+    exact Complex.cpow_ne_zero_iff.mpr (Or.inl hne)
+  have hsq' : ∀ z ∈ D, f z ^ 2 = g z ^ 2 := fun z hz ↦ by
+    have hhalf : (1 / 2 : ℂ) = (2⁻¹ : ℂ) := one_div 2
+    rw [hsq z hz]
+    dsimp only [g]
+    rw [hhalf, cpow_ofNat_inv_pow]
+  have hrat_eq : ratBestError (closure D) n f = ratBestError (closure D) n g := by
+    rcases eqOn_or_eqOn_neg_of_sq_eq hD hf_cont hg_cont hg_ne hsq' with hpos | hneg
+    · exact ratBestError_eq_of_eqOn hpos
+    · rw [ratBestError_eq_of_eqOn hneg]
+      have hsmul : (fun z ↦ -g z) = (-1 : ℂ) • g := by ext z; simp
+      rw [hsmul, ratBestError_smul]
+      simp
+  rw [hrat_eq]
+  exact hrate n
 
 end GeneralInletBottleneck
 
@@ -318,18 +578,18 @@ section InletPolygonDomain
 
 /-- Concrete U-shaped nonconvex polygonal Jordan domain with inlet of length `L` and half-width
 `w`: `(-2, L - 1) × (-2w, 2w) \ ([-1, ∞) × [-w, w])`. -/
-def inletPolygonDomain (L w : ℝ) : Set ℂ :=
+@[expose, nolint defsWithUnderscore] def inletPolygonDomain (L w : ℝ) : Set ℂ :=
   {z : ℂ | z.re ∈ Ioo (-2) (L - 1) ∧ z.im ∈ Ioo (-2 * w) (2 * w) ∧
     ¬ (z.re ∈ Ici (-1) ∧ z.im ∈ Icc (-w) w)}
 
-/-- Definitional formula for `Complex.inletPolygonDomain`. -/
+/-- Definitional formula for `inletPolygonDomain`. -/
 theorem inletPolygonDomain_def (L w : ℝ) :
     inletPolygonDomain L w =
       {z : ℂ | z.re ∈ Ioo (-2) (L - 1) ∧ z.im ∈ Ioo (-2 * w) (2 * w) ∧
         ¬ (z.re ∈ Ici (-1) ∧ z.im ∈ Icc (-w) w)} :=
   rfl
 
-/-- Membership characterization for `Complex.inletPolygonDomain`. -/
+/-- Membership characterization for `inletPolygonDomain`. -/
 @[simp, grind =]
 theorem mem_inletPolygonDomain_iff {L w : ℝ} {z : ℂ} :
     z ∈ inletPolygonDomain L w ↔
@@ -337,7 +597,7 @@ theorem mem_inletPolygonDomain_iff {L w : ℝ} {z : ℂ} :
         ¬ (z.re ∈ Ici (-1) ∧ z.im ∈ Icc (-w) w) :=
   Iff.rfl
 
-/-- `Complex.inletPolygonDomain L w` is open for all `L, w : ℝ`. -/
+/-- `inletPolygonDomain L w` is open for all `L, w : ℝ`. -/
 theorem isOpen_inletPolygonDomain (L w : ℝ) : IsOpen (inletPolygonDomain L w) := by
   have heq : inletPolygonDomain L w =
       (Complex.re ⁻¹' Ioo (-2) (L - 1)) ∩ (Complex.im ⁻¹' Ioo (-2 * w) (2 * w)) ∩
@@ -351,7 +611,7 @@ theorem isOpen_inletPolygonDomain (L w : ℝ) : IsOpen (inletPolygonDomain L w) 
     ((isClosed_Ici.preimage Complex.continuous_re).inter
       (isClosed_Icc.preimage Complex.continuous_im)).isOpen_compl
 
-/-- `Complex.inletPolygonDomain L w` is bounded for all `L, w : ℝ`. -/
+/-- `inletPolygonDomain L w` is bounded for all `L, w : ℝ`. -/
 theorem isBounded_inletPolygonDomain (L w : ℝ) :
     Bornology.IsBounded (inletPolygonDomain L w) := by
   refine isBounded_iff_forall_norm_le.mpr ⟨max 2 |L - 1| + 2 * |w|, fun z hz ↦ ?_⟩
@@ -781,7 +1041,7 @@ theorem isJordanCurve_frontier_inletPolygonDomain {L w : ℝ} (hL : 1 < L) (hw :
     ((inletCurve_zero L w).trans (inletCurve_eight L w).symm)
     (injOn_inletCurve hL hw)
 
-/-- For `1 < L` and `0 < w`, `Complex.inletPolygonDomain L w` is a planar Jordan domain. -/
+/-- For `1 < L` and `0 < w`, `inletPolygonDomain L w` is a planar Jordan domain. -/
 theorem isJordanDomain_inletPolygonDomain {L w : ℝ} (hL : 1 < L) (hw : 0 < w) :
     TauCeti.IsJordanDomain (inletPolygonDomain L w) :=
   have hJC := isJordanCurve_frontier_inletPolygonDomain hL hw
@@ -790,7 +1050,7 @@ theorem isJordanDomain_inletPolygonDomain {L w : ℝ} (hL : 1 < L) (hw : 0 < w) 
       (isBounded_inletPolygonDomain L w),
     isBounded_inletPolygonDomain L w, hJC⟩
 
-/-- `Complex.inletPolygonDomain L w` is nonconvex for `1 < L` and `0 < w`. -/
+/-- `inletPolygonDomain L w` is nonconvex for `1 < L` and `0 < w`. -/
 theorem not_convex_inletPolygonDomain {L w : ℝ} (hL : 1 < L) (hw : 0 < w) :
     ¬ Convex ℝ (inletPolygonDomain L w) := by
   intro hconv
@@ -990,7 +1250,9 @@ private lemma supNormOn_inlet_mouth_le {L w : ℝ} (hL : 1 < L) (hw : 0 < w) :
 /-- On the closure of the nonconvex U-shaped Jordan domain `inletPolygonDomain L w` (`1 < L`,
 `0 < w`), for `f(z) = (-z) ^ (1 / 2 : ℂ)`:
 (a) type-`(n, n)` rational approximants achieve geometric convergence `O(q ^ (2 * n))` with `q < 1`;
-(b) polynomial convergence at rate `O(R^(-n))` is strictly obstructed for every
+(b) polynomial approximants converge exponentially at rate `O(r^(-n))` for every
+    `1 < r < ‖exteriorConformalMap (inletPolygonDomain L w) 0‖`, and convergence at rate
+    `O(R^(-n))` is strictly obstructed for every
     `R > ‖exteriorConformalMap (inletPolygonDomain L w) 0‖ > 1`;
 (c) `‖exteriorConformalMap (inletPolygonDomain L w) 0‖` satisfies the explicit exponential inlet
     bound obtained by translating by `+1` and bounding the inlet mouth via
@@ -1002,9 +1264,12 @@ theorem fig6_inlet_sqrt_neg_witness {L w : ℝ} (hL : 1 < L) (hw : 0 < w) :
     (q < 1 ∧ ∃ C₀ > (0 : ℝ), ∀ n : ℕ,
       ratBestError (closure D) n (fun z ↦ (-z) ^ (1 / 2 : ℂ)) ≤ C₀ * q ^ (2 * n)) ∧
     (1 < ‖exteriorConformalMap D 0‖ ∧
-      ∀ R : ℝ, ‖exteriorConformalMap D 0‖ < R →
+      (∀ r : ℝ, 1 < r → r < ‖exteriorConformalMap D 0‖ →
+        ∃ M > (0 : ℝ), ∀ n : ℕ,
+          polyBestError (closure D) n (fun z ↦ (-z) ^ (1 / 2 : ℂ)) ≤ M * r ^ (-(n : ℤ))) ∧
+      (∀ R : ℝ, ‖exteriorConformalMap D 0‖ < R →
         ¬ ∃ M > (0 : ℝ), ∀ n : ℕ,
-          polyBestError (closure D) n (fun z ↦ (-z) ^ (1 / 2 : ℂ)) ≤ M * R ^ (-(n : ℤ))) ∧
+          polyBestError (closure D) n (fun z ↦ (-z) ^ (1 / 2 : ℂ)) ≤ M * R ^ (-(n : ℤ)))) ∧
     ‖exteriorConformalMap D 0‖ ≤
       Real.exp (Real.sqrt 2 *
         Real.log (2 * (L + 2 * w + 1) / min (1 / 2) (2 * w) + 1) *
@@ -1025,7 +1290,8 @@ theorem fig6_inlet_sqrt_neg_witness {L w : ℝ} (hL : 1 < L) (hw : 0 < w) :
     have hhalf : (1 / 2 : ℂ) = (2⁻¹ : ℂ) := one_div 2
     rw [hhalf, cpow_ofNat_inv_pow, sub_zero]
   refine ⟨ratBestError_neg_cpow_half_le hD.isCompact_closure hK_slit,
-    ⟨h1_lt, not_polyBestError_decay_faster_than_sqrt_branch hD h0_compl_cl hf_cont hsq⟩, ?_⟩
+    ⟨h1_lt, polyBestError_le_of_sqrt_branch hD h0_compl_cl hf_cont hsq,
+      not_polyBestError_decay_faster_than_sqrt_branch hD h0_compl_cl hf_cont hsq⟩, ?_⟩
   let D₁ : Set ℂ := (· + (1 : ℂ)) '' D
   have hD₁ : TauCeti.IsJordanDomain D₁ := isJordanDomain_image_add hD 1
   obtain ⟨hR_sub, hwall_left, hwall_horiz⟩ := inletPolygonDomain_add_one_inlet_walls hL hw

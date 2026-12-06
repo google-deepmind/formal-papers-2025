@@ -118,19 +118,23 @@ theorem theorem_21_forbes_setMultilinear_projection_circuit {K : Type*} [Field K
 /-! ### Positive and Negative Word Indexing Sets and Balanced Words -/
 
 /-- Starting offset of the `i`-th positive indexing interval `A_w^(i)`. -/
-@[expose] def posOffset {d : ℕ} (w : Fin d → ℤ) (i : Fin d) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def posOffset {d : ℕ} (w : Fin d → ℤ) (i : Fin d) : ℕ :=
   ∑ i' ∈ (wordPos w).filter (· < i), (w i').natAbs
 
 /-- The `i`-th positive indexing set `A_w^(i) = [offset, offset + |w_i|)` (`paper.md:421`). -/
-@[expose] def posIndexSet {d : ℕ} (w : Fin d → ℤ) (i : Fin d) : Finset ℕ :=
+@[expose, nolint defsWithUnderscore]
+def posIndexSet {d : ℕ} (w : Fin d → ℤ) (i : Fin d) : Finset ℕ :=
   Finset.Ico (posOffset w i) (posOffset w i + (w i).natAbs)
 
 /-- Starting offset of the `j`-th negative indexing interval `B_w^(j)`. -/
-@[expose] def negOffset {d : ℕ} (w : Fin d → ℤ) (j : Fin d) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def negOffset {d : ℕ} (w : Fin d → ℤ) (j : Fin d) : ℕ :=
   ∑ j' ∈ (wordNeg w).filter (· < j), (w j').natAbs
 
 /-- The `j`-th negative indexing set `B_w^(j) = [offset, offset + |w_j|)` (`paper.md:425`). -/
-@[expose] def negIndexSet {d : ℕ} (w : Fin d → ℤ) (j : Fin d) : Finset ℕ :=
+@[expose, nolint defsWithUnderscore]
+def negIndexSet {d : ℕ} (w : Fin d → ℤ) (j : Fin d) : Finset ℕ :=
   Finset.Ico (negOffset w j) (negOffset w j + (w j).natAbs)
 
 theorem posIndexSet_eq_Ico {d : ℕ} (w : Fin d → ℤ) (i : Fin d) :
@@ -253,7 +257,8 @@ structure IsBalancedWord {d : ℕ} (w : Fin d → ℤ) : Prop where
   sum_nonpos : ∑ i : Fin d, w i ≤ 0
 
 /-- The set `U_T = {i ∈ P_w : A_w^(i) ⊆ ⋃_{j ∈ T} B_w^(j)}` (`paper.md:472`). -/
-@[expose] def coveredPos {d : ℕ} (w : Fin d → ℤ) (T : Finset (Fin d)) : Finset (Fin d) :=
+@[expose, nolint defsWithUnderscore]
+def coveredPos {d : ℕ} (w : Fin d → ℤ) (T : Finset (Fin d)) : Finset (Fin d) :=
   (wordPos w).filter fun i => posIndexSet w i ⊆ T.biUnion (negIndexSet w)
 
 /-- Witness showing that Conditions 1 and 2 of `paper.md:428-429` alone do not guarantee
@@ -350,11 +355,13 @@ theorem card_coveredPos_lt_of_ssubset {d : ℕ} {w : Fin d → ℤ} (hw : IsBala
 
 /-- Bitwise consistency of `σ : Fin (2 ^ |w_i|)` and `τ : Fin (2 ^ |w_j|)` on
 `A_w^(i) ∩ B_w^(j)`. -/
+@[nolint defsWithUnderscore]
 def consistentBits {d : ℕ} (w : Fin d → ℤ) (i j : Fin d)
     (σ : Fin (2 ^ (w i).natAbs)) (τ : Fin (2 ^ (w j).natAbs)) : Prop :=
   ∀ t ∈ posIndexSet w i ∩ negIndexSet w j,
     Nat.testBit σ.1 (t - posOffset w i) = Nat.testBit τ.1 (t - negOffset w j)
 
+@[nolint defsWithUnderscore]
 instance instDecidableConsistentBits {d : ℕ} (w : Fin d → ℤ) (i j : Fin d)
     (σ : Fin (2 ^ (w i).natAbs)) (τ : Fin (2 ^ (w j).natAbs)) :
     Decidable (consistentBits w i j σ τ) :=
@@ -362,6 +369,7 @@ instance instDecidableConsistentBits {d : ℕ} (w : Fin d → ℤ) (i j : Fin d)
     Nat.testBit σ.1 (t - posOffset w i) = Nat.testBit τ.1 (t - negOffset w j)))
 
 /-- Binary reconstruction from `L` bits `b : ℕ → Bool` as a natural number `< 2 ^ L`. -/
+@[nolint defsWithUnderscore]
 def bitsToNat (L : ℕ) (b : ℕ → Bool) : ℕ :=
   ∑ r ∈ Finset.range L, if b r then 2 ^ r else 0
 
@@ -415,14 +423,16 @@ theorem eq_of_testBit_eq_lt {L a b : ℕ} (ha : a < 2 ^ L) (hb : b < 2 ^ L)
 
 /-- The factor `f_σ^(i)` of `ks_w` (`paper.md:434`): product over negative blocks `j` overlapping
 `A_w^(i)` of the sum of `y_τ^(j)` over all `τ` consistent with `σ` on `A_w^(i) ∩ B_w^(j)`. -/
-@[expose] noncomputable def knapsackFactor {d : ℕ} {R : Type*} [CommSemiring R] (w : Fin d → ℤ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def knapsackFactor {d : ℕ} {R : Type*} [CommSemiring R] (w : Fin d → ℤ)
     (i : Fin d) (σ : Fin (2 ^ (w i).natAbs)) : MvPolynomial (WordVar w) R :=
   ∏ j ∈ (wordNeg w).filter (fun j => (posIndexSet w i ∩ negIndexSet w j).Nonempty),
     ∑ τ : Fin (2 ^ (w j).natAbs) with consistentBits w i j σ τ, X ⟨j, τ⟩
 
 /-- Weighted knapsack polynomial `ks_{w, α}` (`paper.md:450`):
 `ks_{w, α} = (∑_{i ∈ P_w} α_i ∑_σ x_σ^(i) f_σ^(i)) - β`. -/
-@[expose] noncomputable def knapsackPolyWeighted {d : ℕ} {R : Type*} [CommRing R] (w : Fin d → ℤ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def knapsackPolyWeighted {d : ℕ} {R : Type*} [CommRing R] (w : Fin d → ℤ)
     (α : Fin d → R) (β : R) : MvPolynomial (WordVar w) R :=
   (∑ i ∈ wordPos w, MvPolynomial.C (α i) *
     ∑ σ : Fin (2 ^ (w i).natAbs), X ⟨i, σ⟩ * knapsackFactor w i σ) - MvPolynomial.C β
@@ -448,13 +458,15 @@ theorem knapsackPolyWeighted_map {d : ℕ} {F F' : Type*} [CommRing F] [CommRing
   simp only [knapsackPolyWeighted, knapsackFactor, map_sum, map_mul, map_prod, map_C, map_X]
 
 /-- Unweighted knapsack polynomial `ks_w` (`paper.md:442`, `α ≡ 1`). -/
-@[expose] noncomputable def knapsackPoly {d : ℕ} {R : Type*} [CommRing R] (w : Fin d → ℤ) (β : R) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def knapsackPoly {d : ℕ} {R : Type*} [CommRing R] (w : Fin d → ℤ) (β : R) :
     MvPolynomial (WordVar w) R :=
   knapsackPolyWeighted w (fun _ => 1) β
 
 /-- Given `T ⊆ N_w`, a negative-block choice `m : BlockChoice Sigma.fst T`, and `i ∈ U_T`, the
 unique positive-block string `σ*(m, i) : Fin (2 ^ |w_i|)` consistent with `m` on every
 overlapping `j ∈ T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def consistentPosIndex {d : ℕ} (w : Fin d → ℤ) {T : Finset (Fin d)}
     (m : BlockChoice (Sigma.fst : WordVar w → Fin d) T) (i : Fin d) :
     Fin (2 ^ (w i).natAbs) := by
@@ -511,6 +523,7 @@ theorem consistentPosIndex_iff {d : ℕ} {w : Fin d → ℤ} {T : Finset (Fin d)
 /-- The restriction map `τ_{m_T}` (`paper.md:464`): keeps positive-block variables unchanged, sets
 the chosen negative-block variables `m j` (`j ∈ T`) to `1`, and sets all other negative-block
 variables to `0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tauSubst {d : ℕ} {R : Type*} [CommSemiring R] (w : Fin d → ℤ)
     (T : Finset (Fin d)) (m : BlockChoice (Sigma.fst : WordVar w → Fin d) T) :
     WordVar w → MvPolynomial (WordVar w) R := fun v =>
@@ -663,6 +676,7 @@ theorem aeval_tauSubst_knapsackPolyWeighted {d : ℕ} {R : Type*} [CommRing R] {
 
 /-- The multilinear polynomial `f_{α, T, m_T}` agreeing with `1 / τ_{m_T}(ks_{w, α})` on `{0, 1}`
 (`paper.md:488`). -/
+@[nolint defsWithUnderscore]
 noncomputable def restrictedKnapsackInv {d : ℕ} {F F' : Type*} [Field F] [Field F'] [Algebra F F']
     (w : Fin d → ℤ) (T : Finset (Fin d)) (m : BlockChoice (Sigma.fst : WordVar w → Fin d) T)
     (α : Fin d → F) (β : F') : MvPolynomial (WordVar w) F' :=

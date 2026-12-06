@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2510_26556.Enumeration
+import Papers.arxiv_2510_26556.DepthRecurrence
 
 /-!
 # Small-$n$ Stratifications and Prevalence Bias Comparisons (Section 3)
@@ -20,16 +21,17 @@ bias comparisons from Section 3 of Claus Kadelka,
 *"On the number of non-degenerate canalizing Boolean functions"* (`arXiv:2510.26556v1`):
 
 - **Remark 3.2**: Exact values of $C(n, k)$ for $0 \le k \le n \le 3$.
-- **Example 3.5**: Exact values of $N(n, m, k)$ for $n \in \{1, 2, 3\}$.
-- **Remark 3.6**: $N(n, n, n - 1) = 0$ for all $n \ge 1$ and $1 \le r \le n - 1$ for every
+- **Example 3.6**: Exact values of $N(n, m, k)$ for $n \in \{1, 2, 3\}$.
+- **Remark 3.7**: $N(n, n, n - 1) = 0$ for all $n \ge 1$ and $1 \le r \le n - 1$ for every
   nested canalizing function on $n \ge 2$ inputs.
-- **Remark 3.7**: $N(n, n, n) = C(n, n)$,
+- **Remark 3.8**: $N(n, n, n) = C(n, n)$,
   $\Delta_{\text{canalizing}}(1) = \Delta_{\text{NCF}}(1) = -1$,
-  $P_{\text{NCF}}(n) > \tilde{P}_{\text{NCF}}(n)$ for all $n \ge 1$, and sign reversal of the
-  canalizing prevalence bias between $n \in \{1, 2\}$ and $n = 3$.
+  $P_{\text{NCF}}(n) > \tilde{P}_{\text{NCF}}(n)$ for all $n \ge 1$ (with equality at $n = 0$),
+  and sign reversal of the canalizing prevalence bias between $n \in \{1, 2\}$ and
+  $n \in \{3, 4, 5\}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_26556
 
@@ -439,7 +441,7 @@ private lemma numDepthBooleanFuns_eq_sumTree (n k : ℕ) :
 
 end ComputableDepth
 
-/-! ### Remark 3.2 & Example 3.5: Exact Values of $C(n, k)$ and $N(n, m, k)$ for $n \le 3$ -/
+/-! ### Remark 3.2 & Example 3.6: Exact Values of $C(n, k)$ and $N(n, m, k)$ for $n \le 3$ -/
 
 section SmallNValues
 
@@ -459,7 +461,7 @@ theorem numDepthBooleanFuns_small :
     · rw [numDepthBooleanFuns_eq_sumTree]
       decide
 
-/-- **Example 3.5 ($n = 1$)**: $N(1, 0, 0) = 2$, $N(1, 1, 1) = 2$, and $N(1, 1, 0) = 0$. -/
+/-- **Example 3.6 ($n = 1$)**: $N(1, 0, 0) = 2$, $N(1, 1, 1) = 2$, and $N(1, 1, 0) = 0$. -/
 theorem numEssentialDepthBooleanFuns_n1 :
     numEssentialDepthBooleanFuns 1 0 0 = 2 ∧
     numEssentialDepthBooleanFuns 1 1 1 = 2 ∧
@@ -476,7 +478,7 @@ theorem numEssentialDepthBooleanFuns_n1 :
       numDepthBooleanFuns_small.2.1]
   exact ⟨h100, h111, h110⟩
 
-/-- **Example 3.5 ($n = 2$)**:
+/-- **Example 3.6 ($n = 2$)**:
 $N(2, 0, 0) = 2$, $N(2, 1, 0) = 0$, $N(2, 1, 1) = 4$,
 $N(2, 2, 0) = 2$, $N(2, 2, 1) = 0$, and $N(2, 2, 2) = 8$. -/
 theorem numEssentialDepthBooleanFuns_n2 :
@@ -514,7 +516,7 @@ theorem numEssentialDepthBooleanFuns_n2 :
     norm_num
   exact ⟨h200, h210, h211, h220, h221, h222⟩
 
-/-- **Example 3.5 ($n = 3$)**:
+/-- **Example 3.6 ($n = 3$)**:
 $N(3, 3, 0) = 130$, $N(3, 3, 1) = 24$, $N(3, 3, 2) = 0$, and $N(3, 3, 3) = 64$. -/
 theorem numEssentialDepthBooleanFuns_n3 :
     numEssentialDepthBooleanFuns 3 3 0 = 130 ∧
@@ -570,11 +572,283 @@ theorem numEssentialDepthBooleanFuns_n3 :
 
 end SmallNValues
 
-/-! ### Remark 3.6 & Remark 3.7: Depth $n - 1$ Vanishing, Layer Bounds, and Prevalence Bias -/
 
-section Remarks36And37
+/-! ### Exact Values for $n \in \{4, 5\}$ -/
 
-/-- **Remark 3.6 (part 1)**: For every $n \ge 1$, $N(n, n, n - 1) = 0$; no non-degenerate
+section LargeNValues
+
+/-- Exact values of $C(4, k)$ for $k \in \{0, 1, 2, 3, 4\}$. -/
+theorem numDepthBooleanFuns_n4 :
+    numDepthBooleanFuns 4 1 = 2184 ∧
+    numDepthBooleanFuns 4 2 = 336 ∧
+    numDepthBooleanFuns 4 3 = 256 ∧
+    numDepthBooleanFuns 4 4 = 736 ∧
+    numDepthBooleanFuns 4 0 = 62024 := by
+  have hIcc1 : Finset.Icc 1 1 = ({1} : Finset ℕ) := by decide
+  have hIcc2 : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
+  have hIcc3 : Finset.Icc 1 3 = ({1, 2, 3} : Finset ℕ) := by decide
+  have hIcc4 : Finset.Icc 1 4 = ({1, 2, 3, 4} : Finset ℕ) := by decide
+  have hC41 : numDepthBooleanFuns 4 1 = 2184 := by
+    rw [numDepthBooleanFuns_rec_of_pos (by decide) (by decide), hIcc1, Finset.sum_singleton]
+    simp [numDepthBooleanFuns_small.2.2.2.2.2.2.1]
+  have hC42 : numDepthBooleanFuns 4 2 = 336 := by
+    rw [numDepthBooleanFuns_rec_of_pos (by decide) (by decide), hIcc2, Finset.sum_pair (by decide)]
+    have hch41 : Nat.choose 4 1 = 4 := by decide
+    have hch42 : Nat.choose 4 2 = 6 := by decide
+    simp [hch41, hch42, numDepthBooleanFuns_small.2.2.2.2.2.2.2.1,
+      numDepthBooleanFuns_small.2.2.2.1]
+  have hC43 : numDepthBooleanFuns 4 3 = 256 := by
+    rw [numDepthBooleanFuns_rec_of_pos (by decide) (by decide), hIcc3,
+      Finset.sum_insert (by decide), Finset.sum_pair (by decide)]
+    have hch41 : Nat.choose 4 1 = 4 := by decide
+    have hch42 : Nat.choose 4 2 = 6 := by decide
+    simp [hch41, hch42, numDepthBooleanFuns_small.2.2.2.2.2.2.2.2.1,
+      numDepthBooleanFuns_small.2.2.2.2.1, numDepthBooleanFuns_small.2.1]
+  have hC44 : numDepthBooleanFuns 4 4 = 736 := by
+    rw [numDepthBooleanFuns_rec_of_pos (by decide) (by decide), hIcc4,
+      Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_pair (by decide)]
+    have hch41 : Nat.choose 4 1 = 4 := by decide
+    have hch42 : Nat.choose 4 2 = 6 := by decide
+    simp [hch41, hch42, numDepthBooleanFuns_small.2.2.2.2.2.2.2.2.2,
+      numDepthBooleanFuns_small.2.2.2.2.2.1, numDepthBooleanFuns_small.2.2.1,
+      numDepthBooleanFuns_small.1]
+  have hC40 : numDepthBooleanFuns 4 0 = 62024 := by
+    rw [numDepthBooleanFuns_zero_eq_sub, hIcc4, Finset.sum_insert (by decide),
+      Finset.sum_insert (by decide), Finset.sum_pair (by decide), hC41, hC42, hC43, hC44]
+    norm_num
+  exact ⟨hC41, hC42, hC43, hC44, hC40⟩
+
+/-- Exact values of $C(5, k)$ for $k \in \{1, 2, 3, 4, 5\}$. -/
+theorem numDepthBooleanFuns_n5 :
+    numDepthBooleanFuns 5 1 = 1240450 ∧
+    numDepthBooleanFuns 5 2 = 32720 ∧
+    numDepthBooleanFuns 5 3 = 4800 ∧
+    numDepthBooleanFuns 5 4 = 3680 ∧
+    numDepthBooleanFuns 5 5 = 10624 := by
+  have hIcc1 : Finset.Icc 1 1 = ({1} : Finset ℕ) := by decide
+  have hIcc2 : Finset.Icc 1 2 = ({1, 2} : Finset ℕ) := by decide
+  have hIcc3 : Finset.Icc 1 3 = ({1, 2, 3} : Finset ℕ) := by decide
+  have hIcc4 : Finset.Icc 1 4 = ({1, 2, 3, 4} : Finset ℕ) := by decide
+  have hIcc5 : Finset.Icc 1 5 = ({1, 2, 3, 4, 5} : Finset ℕ) := by decide
+  have hC51 : numDepthBooleanFuns 5 1 = 1240450 := by
+    rw [numDepthBooleanFuns_rec_of_pos (by decide) (by decide), hIcc1, Finset.sum_singleton]
+    simp [numDepthBooleanFuns_n4.2.2.2.2]
+  have hC52 : numDepthBooleanFuns 5 2 = 32720 := by
+    rw [numDepthBooleanFuns_rec_of_pos (by decide) (by decide), hIcc2, Finset.sum_pair (by decide)]
+    have hch51 : Nat.choose 5 1 = 5 := by decide
+    have hch52 : Nat.choose 5 2 = 10 := by decide
+    simp [hch51, hch52, numDepthBooleanFuns_n4.1, numDepthBooleanFuns_small.2.2.2.2.2.2.1]
+  have hC53 : numDepthBooleanFuns 5 3 = 4800 := by
+    rw [numDepthBooleanFuns_rec_of_pos (by decide) (by decide), hIcc3,
+      Finset.sum_insert (by decide), Finset.sum_pair (by decide)]
+    have hch51 : Nat.choose 5 1 = 5 := by decide
+    have hch52 : Nat.choose 5 2 = 10 := by decide
+    have hch53 : Nat.choose 5 3 = 10 := by decide
+    simp [hch51, hch52, hch53, numDepthBooleanFuns_n4.2.1,
+      numDepthBooleanFuns_small.2.2.2.2.2.2.2.1, numDepthBooleanFuns_small.2.2.2.1]
+  have hC54 : numDepthBooleanFuns 5 4 = 3680 := by
+    rw [numDepthBooleanFuns_rec_of_pos (by decide) (by decide), hIcc4,
+      Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_pair (by decide)]
+    have hch51 : Nat.choose 5 1 = 5 := by decide
+    have hch52 : Nat.choose 5 2 = 10 := by decide
+    have hch53 : Nat.choose 5 3 = 10 := by decide
+    simp [hch51, hch52, hch53, numDepthBooleanFuns_n4.2.2.1,
+      numDepthBooleanFuns_small.2.2.2.2.2.2.2.2.1, numDepthBooleanFuns_small.2.2.2.2.1,
+      numDepthBooleanFuns_small.2.1]
+  have hC55 : numDepthBooleanFuns 5 5 = 10624 := by
+    rw [numDepthBooleanFuns_rec_of_pos (by decide) (by decide), hIcc5,
+      Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_insert (by decide), Finset.sum_pair (by decide)]
+    have hch51 : Nat.choose 5 1 = 5 := by decide
+    have hch52 : Nat.choose 5 2 = 10 := by decide
+    have hch53 : Nat.choose 5 3 = 10 := by decide
+    simp [hch51, hch52, hch53, numDepthBooleanFuns_n4.2.2.2.1,
+      numDepthBooleanFuns_small.2.2.2.2.2.2.2.2.2, numDepthBooleanFuns_small.2.2.2.2.2.1,
+      numDepthBooleanFuns_small.2.2.1, numDepthBooleanFuns_small.1]
+  exact ⟨hC51, hC52, hC53, hC54, hC55⟩
+
+/-- Exact values of $N(4, 4, k)$ for $k \in \{1, 2, 3, 4\}$. -/
+theorem numEssentialDepthBooleanFuns_n4 :
+    numEssentialDepthBooleanFuns 4 4 1 = 2080 ∧
+    numEssentialDepthBooleanFuns 4 4 2 = 288 ∧
+    numEssentialDepthBooleanFuns 4 4 3 = 0 ∧
+    numEssentialDepthBooleanFuns 4 4 4 = 736 := by
+  have h401 : numEssentialDepthBooleanFuns 4 0 1 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h411 : numEssentialDepthBooleanFuns 4 1 1 = 8 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n1.2.1]
+    norm_num
+  have h421 : numEssentialDepthBooleanFuns 4 2 1 = 0 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n2.2.2.2.2.1]
+    norm_num
+  have h431 : numEssentialDepthBooleanFuns 4 3 1 = 96 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n3.2.1]
+    norm_num
+  have h441 : numEssentialDepthBooleanFuns 4 4 1 = 2080 := by
+    rw [numEssentialDepthBooleanFuns_self_eq_sub, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_succ, Finset.sum_range_one, h401, h411, h421, h431, numDepthBooleanFuns_n4.1]
+    norm_num
+  have h402 : numEssentialDepthBooleanFuns 4 0 2 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h412 : numEssentialDepthBooleanFuns 4 1 2 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h422 : numEssentialDepthBooleanFuns 4 2 2 = 48 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n2.2.2.2.2.2]
+    have hch42 : Nat.choose 4 2 = 6 := by decide
+    rw [hch42]
+  have h432 : numEssentialDepthBooleanFuns 4 3 2 = 0 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n3.2.2.1]
+    norm_num
+  have h442 : numEssentialDepthBooleanFuns 4 4 2 = 288 := by
+    rw [numEssentialDepthBooleanFuns_self_eq_sub, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_succ, Finset.sum_range_one, h402, h412, h422, h432,
+      numDepthBooleanFuns_n4.2.1]
+    norm_num
+  have h403 : numEssentialDepthBooleanFuns 4 0 3 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h413 : numEssentialDepthBooleanFuns 4 1 3 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h423 : numEssentialDepthBooleanFuns 4 2 3 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h433 : numEssentialDepthBooleanFuns 4 3 3 = 256 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n3.2.2.2]
+    norm_num
+  have h443 : numEssentialDepthBooleanFuns 4 4 3 = 0 := by
+    rw [numEssentialDepthBooleanFuns_self_eq_sub, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_succ, Finset.sum_range_one, h403, h413, h423, h433,
+      numDepthBooleanFuns_n4.2.2.1]
+    norm_num
+  have h404 : numEssentialDepthBooleanFuns 4 0 4 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h414 : numEssentialDepthBooleanFuns 4 1 4 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h424 : numEssentialDepthBooleanFuns 4 2 4 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h434 : numEssentialDepthBooleanFuns 4 3 4 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h444 : numEssentialDepthBooleanFuns 4 4 4 = 736 := by
+    rw [numEssentialDepthBooleanFuns_self_eq_sub, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_succ, Finset.sum_range_one, h404, h414, h424, h434,
+      numDepthBooleanFuns_n4.2.2.2.1]
+    norm_num
+  exact ⟨h441, h442, h443, h444⟩
+
+/-- Exact value of $N(5, 5) = 4294642034$. -/
+theorem numEssentialBooleanFuns_self_five :
+    numEssentialBooleanFuns 5 5 = 4294642034 := by
+  rw [numEssentialBooleanFuns_self_eq_sub, numBooleanFuns_eq_two_pow_two_pow,
+    Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ,
+    Finset.sum_range_one, numEssentialBooleanFuns_zero,
+    numEssentialBooleanFuns_eq_choose_mul 5 1, numEssentialBooleanFuns_self_one,
+    numEssentialBooleanFuns_eq_choose_mul 5 2, numEssentialBooleanFuns_self_two,
+    numEssentialBooleanFuns_eq_choose_mul 5 3, numEssentialBooleanFuns_self_three,
+    numEssentialBooleanFuns_eq_choose_mul 5 4, numEssentialBooleanFuns_self_four]
+  have hc52 : Nat.choose 5 2 = 10 := by decide
+  have hc53 : Nat.choose 5 3 = 10 := by decide
+  rw [hc52, hc53]
+  norm_num
+
+/-- Exact values of $N(5, 5, k)$ for $k \in \{1, 2, 3, 4, 5\}$. -/
+theorem numEssentialDepthBooleanFuns_n5 :
+    numEssentialDepthBooleanFuns 5 5 1 = 1229800 ∧
+    numEssentialDepthBooleanFuns 5 5 2 = 31200 ∧
+    numEssentialDepthBooleanFuns 5 5 3 = 4160 ∧
+    numEssentialDepthBooleanFuns 5 5 4 = 0 ∧
+    numEssentialDepthBooleanFuns 5 5 5 = 10624 := by
+  have hc52 : Nat.choose 5 2 = 10 := by decide
+  have hc53 : Nat.choose 5 3 = 10 := by decide
+  have h501 : numEssentialDepthBooleanFuns 5 0 1 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h511 : numEssentialDepthBooleanFuns 5 1 1 = 10 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n1.2.1]
+    norm_num
+  have h521 : numEssentialDepthBooleanFuns 5 2 1 = 0 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n2.2.2.2.2.1]
+    norm_num
+  have h531 : numEssentialDepthBooleanFuns 5 3 1 = 240 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n3.2.1, hc53]
+  have h541 : numEssentialDepthBooleanFuns 5 4 1 = 10400 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n4.1]
+    norm_num
+  have h551 : numEssentialDepthBooleanFuns 5 5 1 = 1229800 := by
+    rw [numEssentialDepthBooleanFuns_self_eq_sub, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one,
+      h501, h511, h521, h531, h541, numDepthBooleanFuns_n5.1]
+    norm_num
+  have h502 : numEssentialDepthBooleanFuns 5 0 2 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h512 : numEssentialDepthBooleanFuns 5 1 2 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h522 : numEssentialDepthBooleanFuns 5 2 2 = 80 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n2.2.2.2.2.2,
+      hc52]
+  have h532 : numEssentialDepthBooleanFuns 5 3 2 = 0 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n3.2.2.1]
+    norm_num
+  have h542 : numEssentialDepthBooleanFuns 5 4 2 = 1440 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n4.2.1]
+    norm_num
+  have h552 : numEssentialDepthBooleanFuns 5 5 2 = 31200 := by
+    rw [numEssentialDepthBooleanFuns_self_eq_sub, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one,
+      h502, h512, h522, h532, h542, numDepthBooleanFuns_n5.2.1]
+    norm_num
+  have h503 : numEssentialDepthBooleanFuns 5 0 3 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h513 : numEssentialDepthBooleanFuns 5 1 3 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h523 : numEssentialDepthBooleanFuns 5 2 3 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h533 : numEssentialDepthBooleanFuns 5 3 3 = 640 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n3.2.2.2, hc53]
+  have h543 : numEssentialDepthBooleanFuns 5 4 3 = 0 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n4.2.2.1]
+    norm_num
+  have h553 : numEssentialDepthBooleanFuns 5 5 3 = 4160 := by
+    rw [numEssentialDepthBooleanFuns_self_eq_sub, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one,
+      h503, h513, h523, h533, h543, numDepthBooleanFuns_n5.2.2.1]
+    norm_num
+  have h504 : numEssentialDepthBooleanFuns 5 0 4 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h514 : numEssentialDepthBooleanFuns 5 1 4 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h524 : numEssentialDepthBooleanFuns 5 2 4 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h534 : numEssentialDepthBooleanFuns 5 3 4 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h544 : numEssentialDepthBooleanFuns 5 4 4 = 3680 := by
+    rw [numEssentialDepthBooleanFuns_eq_choose_mul, numEssentialDepthBooleanFuns_n4.2.2.2]
+    norm_num
+  have h554 : numEssentialDepthBooleanFuns 5 5 4 = 0 := by
+    rw [numEssentialDepthBooleanFuns_self_eq_sub, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one,
+      h504, h514, h524, h534, h544, numDepthBooleanFuns_n5.2.2.2.1]
+    norm_num
+  have h505 : numEssentialDepthBooleanFuns 5 0 5 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h515 : numEssentialDepthBooleanFuns 5 1 5 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h525 : numEssentialDepthBooleanFuns 5 2 5 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h535 : numEssentialDepthBooleanFuns 5 3 5 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h545 : numEssentialDepthBooleanFuns 5 4 5 = 0 :=
+    numEssentialDepthBooleanFuns_eq_zero_of_lt (by omega)
+  have h555 : numEssentialDepthBooleanFuns 5 5 5 = 10624 := by
+    rw [numEssentialDepthBooleanFuns_self_eq_sub, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_one,
+      h505, h515, h525, h535, h545, numDepthBooleanFuns_n5.2.2.2.2]
+    norm_num
+  exact ⟨h551, h552, h553, h554, h555⟩
+
+end LargeNValues
+
+/-! ### Remark 3.7 & Remark 3.8: Depth $n - 1$ Vanishing, Layer Bounds, and Prevalence Bias -/
+
+section Remarks37And38
+
+/-- **Remark 3.7 (part 1)**: For every $n \ge 1$, $N(n, n, n - 1) = 0$; no non-degenerate
 $n$-input Boolean function has canalizing depth $n - 1$. -/
 theorem numEssentialDepthBooleanFuns_self_sub_one_eq_zero {n : ℕ} (hn : 1 ≤ n) :
     numEssentialDepthBooleanFuns n n (n - 1) = 0 := by
@@ -589,7 +863,14 @@ theorem numEssentialDepthBooleanFuns_self_sub_one_eq_zero {n : ℕ} (hn : 1 ≤ 
   rw [Fintype.card_fin] at hne
   exact hne hk
 
-/-- **Remark 3.6 (part 2)**: Every nested canalizing function on $n \ge 2$ inputs has
+/-- **Remark 3.7 (boundary at $n = 0$)**: The hypothesis `1 ≤ n` in
+`numEssentialDepthBooleanFuns_self_sub_one_eq_zero` is sharp, since in natural-number subtraction
+$0 - 1 = 0$ and $N(0, 0, 0) = 2 \ne 0$. -/
+theorem numEssentialDepthBooleanFuns_zero_sub_one :
+    numEssentialDepthBooleanFuns 0 0 (0 - 1) = 2 :=
+  numEssentialDepthBooleanFuns_zero_zero 0
+
+/-- **Remark 3.7 (part 2)**: Every nested canalizing function on $n \ge 2$ inputs has
 $r \in \{1, 2, \dots, n - 1\}$ canalizing layers (since the last layer contains at least two
 variables). -/
 theorem numCanalizingLayers_bounds_of_nested {n : ℕ} (hn : 2 ≤ n)
@@ -603,7 +884,45 @@ theorem numCanalizingLayers_bounds_of_nested {n : ℕ} (hn : 2 ≤ n)
   rw [numCanalizingLayers_def]
   simpa using h
 
-/-- **Remark 3.7**: $N(n, n, n) = C(n, n)$ for every $n \ge 0$, because every nested canalizing
+/-- **Remark 3.7 (boundaries at $n = 0$ and $n = 1$)**: The hypothesis `2 ≤ n` in
+`numCanalizingLayers_bounds_of_nested` is sharp: for $n = 0$, constant functions are nested
+canalizing with $r = 0$ layers, and for $n = 1$, $f(x_1) = x_1$ is nested canalizing with
+$r = 1 > 1 - 1$ layers. -/
+theorem numCanalizingLayers_nested_n0_n1 :
+    (IsNestedCanalizing (fun _ : Fin 0 → Bool ↦ false) ∧
+      numCanalizingLayers (fun _ : Fin 0 → Bool ↦ false) = 0) ∧
+    (IsNestedCanalizing (fun x : Fin 1 → Bool ↦ x 0) ∧
+      numCanalizingLayers (fun x : Fin 1 → Bool ↦ x 0) = 1) := by
+  have h0_nc : ¬ BooleanFunction.IsCanalizing (fun _ : Fin 0 → Bool ↦ false) :=
+    BooleanFunction.not_isCanalizing_const false
+  have h0_dep : canalizingDepth (fun _ : Fin 0 → Bool ↦ false) = 0 :=
+    (BooleanFunction.canalizingDepth_eq_zero_iff _).mpr h0_nc
+  have h0_lay : numCanalizingLayers (fun _ : Fin 0 → Bool ↦ false) = 0 :=
+    (BooleanFunction.numCanalizingLayers_eq_zero_iff _).mpr h0_nc
+  let f1 : (Fin 1 → Bool) → Bool := fun x ↦ x 0
+  have h1_can : IsCanalizingVar f1 0 true true :=
+    ⟨fun _ h ↦ h, ⟨fun _ ↦ false, by decide, by decide⟩⟩
+  have h1_res : restrictVar (0 : Fin 1) (!true) f1 = fun _ ↦ false := by
+    funext y
+    rw [restrictVar_apply]
+    simp [f1]
+  have h1_dep : canalizingDepth f1 = 1 := by
+    rw [canalizingDepth_def, BooleanFunction.canalizingDepth_eq_succ_of_isCanalizingVar h1_can,
+      h1_res, (BooleanFunction.canalizingDepth_eq_zero_iff _).mpr
+        (BooleanFunction.not_isCanalizing_const false)]
+  have h1_lay : numCanalizingLayers f1 = 1 := by
+    have : IsEmpty { j // j ∉ canalizingLayerSet f1 } :=
+      ⟨fun ⟨j, hj⟩ ↦ hj (by
+        rw [Fin.eq_zero j]
+        exact mem_canalizingLayerSet_iff.mpr ⟨true, true, h1_can⟩)⟩
+    have hpeel_nc : ¬ BooleanFunction.IsCanalizing (peelFirstLayer f1) :=
+      not_isCanalizing_of_isEmpty _
+    rw [numCanalizingLayers_def,
+      BooleanFunction.numCanalizingLayers_of_isCanalizing ⟨0, true, true, h1_can⟩,
+      (BooleanFunction.numCanalizingLayers_eq_zero_iff _).mpr hpeel_nc]
+  exact ⟨⟨h0_dep, h0_lay⟩, ⟨h1_dep, h1_lay⟩⟩
+
+/-- **Remark 3.8**: $N(n, n, n) = C(n, n)$ for every $n \ge 0$, because every nested canalizing
 function is automatically non-degenerate. -/
 theorem numEssentialDepthBooleanFuns_self_self_eq_numDepthBooleanFuns (n : ℕ) :
     numEssentialDepthBooleanFuns n n n = numDepthBooleanFuns n n := by
@@ -616,13 +935,13 @@ theorem numEssentialDepthBooleanFuns_self_self_eq_numDepthBooleanFuns (n : ℕ) 
   have hle2 : numEssentialVars f ≤ n := by simpa using numEssentialVars_le f
   omega
 
-/-- **Remark 3.7**: $P_{\text{NCF}}(n) = C(n, n) / N(n, n)$ for every $n \ge 0$. -/
+/-- **Remark 3.8**: $P_{\text{NCF}}(n) = C(n, n) / N(n, n)$ for every $n \ge 0$. -/
 theorem prevalenceNCF_eq_numDepthBooleanFuns_div (n : ℕ) :
     prevalenceNCF n =
       (numDepthBooleanFuns n n : ℝ) / (numEssentialBooleanFuns n n : ℝ) := by
   rw [prevalenceNCF_def, numEssentialDepthBooleanFuns_self_self_eq_numDepthBooleanFuns]
 
-/-- **Remark 3.7**: For any $n \ge 1$, the prevalence of nested canalizing functions is strictly
+/-- **Remark 3.8**: For any $n \ge 1$, the prevalence of nested canalizing functions is strictly
 higher among non-degenerate functions than among all Boolean functions:
 $\tilde{P}_{\text{NCF}}(n) < P_{\text{NCF}}(n)$. -/
 theorem naivePrevalenceNCF_lt_prevalenceNCF {n : ℕ} (hn : 1 ≤ n) :
@@ -696,7 +1015,27 @@ theorem naivePrevalenceNCF_lt_prevalenceNCF {n : ℕ} (hn : 1 ≤ n) :
     omega
   exact div_lt_div_of_pos_left hpos_Cnn hpos_Nnn hlt_N
 
-/-- **Remark 3.7 ($n = 1$)**: $\Delta_{\text{canalizing}}(1) = \Delta_{\text{NCF}}(1) = -1$. -/
+/-- **Remark 3.8 (boundary at $n = 0$)**: At $n = 0$, $N(0, 0) = N(0) = 2$ and
+$\tilde{P}_{\text{NCF}}(0) = P_{\text{NCF}}(0) = 1$, showing `1 ≤ n` is sharp for strict `<`. -/
+theorem naivePrevalenceNCF_zero_eq_prevalenceNCF_zero :
+    naivePrevalenceNCF 0 = 1 ∧ prevalenceNCF 0 = 1 := by
+  rw [naivePrevalenceNCF_def, prevalenceNCF_eq_numDepthBooleanFuns_div,
+    numDepthBooleanFuns_small.1, numBooleanFuns_eq_two_pow_two_pow,
+    numEssentialBooleanFuns_self_zero]
+  norm_num
+
+/-- **Remark 3.8 (all $n \ge 0$)**: For every $n \ge 0$, $\tilde{P}_{\text{NCF}}(n) \le
+P_{\text{NCF}}(n)$. -/
+theorem naivePrevalenceNCF_le_prevalenceNCF (n : ℕ) :
+    naivePrevalenceNCF n ≤ prevalenceNCF n := by
+  cases n with
+  | zero =>
+    rw [naivePrevalenceNCF_zero_eq_prevalenceNCF_zero.1,
+      naivePrevalenceNCF_zero_eq_prevalenceNCF_zero.2]
+  | succ m =>
+    exact le_of_lt (naivePrevalenceNCF_lt_prevalenceNCF (Nat.succ_pos m))
+
+/-- **Remark 3.8 ($n = 1$)**: $\Delta_{\text{canalizing}}(1) = \Delta_{\text{NCF}}(1) = -1$. -/
 theorem log2FoldChange_n1 :
     log2FoldChangeCanalizing 1 = -1 ∧ log2FoldChangeNCF 1 = -1 := by
   have hp_can : prevalenceCanalizing 1 = 1 := by
@@ -719,15 +1058,17 @@ theorem log2FoldChange_n1 :
   rw [hdiv, Real.logb_rpow (by norm_num) (by norm_num)]
   exact ⟨rfl, rfl⟩
 
-/-- **Remark 3.7 (Sign reversal of canalizing prevalence bias)**:
+/-- **Remark 3.8 (Sign reversal of canalizing prevalence bias)**:
 For $n \in \{1, 2\}$, canalizing functions are more frequent among non-degenerate functions
-($\tilde{P}_{\text{canalizing}}(n) < P_{\text{canalizing}}(n)$), whereas for $n = 3$
-(as for $n \in \{3, 4, 5\}$), canalizing functions are less frequent among non-degenerate
-functions ($P_{\text{canalizing}}(3) < \tilde{P}_{\text{canalizing}}(3)$). -/
+($\tilde{P}_{\text{canalizing}}(n) < P_{\text{canalizing}}(n)$), whereas for $n \in \{3, 4, 5\}$,
+canalizing functions are less frequent among non-degenerate functions
+($P_{\text{canalizing}}(n) < \tilde{P}_{\text{canalizing}}(n)$). -/
 theorem canalizingPrevalence_bias_reversal :
     naivePrevalenceCanalizing 1 < prevalenceCanalizing 1 ∧
     naivePrevalenceCanalizing 2 < prevalenceCanalizing 2 ∧
-    prevalenceCanalizing 3 < naivePrevalenceCanalizing 3 := by
+    prevalenceCanalizing 3 < naivePrevalenceCanalizing 3 ∧
+    prevalenceCanalizing 4 < naivePrevalenceCanalizing 4 ∧
+    prevalenceCanalizing 5 < naivePrevalenceCanalizing 5 := by
   have h1 : naivePrevalenceCanalizing 1 < prevalenceCanalizing 1 := by
     rw [naivePrevalenceCanalizing_def, prevalenceCanalizing_def,
       Finset.Icc_self, Finset.sum_singleton, Finset.sum_singleton,
@@ -757,8 +1098,36 @@ theorem canalizingPrevalence_bias_reversal :
       numEssentialDepthBooleanFuns_n3.2.2.2,
       numEssentialBooleanFuns_self_three]
     norm_num
-  exact ⟨h1, h2, h3⟩
+  have h4 : prevalenceCanalizing 4 < naivePrevalenceCanalizing 4 := by
+    rw [naivePrevalenceCanalizing_def, prevalenceCanalizing_def]
+    have hIcc4 : Finset.Icc 1 4 = {1, 2, 3, 4} := by decide
+    rw [hIcc4, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_pair (by decide), Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_pair (by decide),
+      numDepthBooleanFuns_n4.1, numDepthBooleanFuns_n4.2.1,
+      numDepthBooleanFuns_n4.2.2.1, numDepthBooleanFuns_n4.2.2.2.1,
+      numBooleanFuns_eq_two_pow_two_pow,
+      numEssentialDepthBooleanFuns_n4.1, numEssentialDepthBooleanFuns_n4.2.1,
+      numEssentialDepthBooleanFuns_n4.2.2.1, numEssentialDepthBooleanFuns_n4.2.2.2,
+      numEssentialBooleanFuns_self_four]
+    norm_num
+  have h5 : prevalenceCanalizing 5 < naivePrevalenceCanalizing 5 := by
+    rw [naivePrevalenceCanalizing_def, prevalenceCanalizing_def]
+    have hIcc5 : Finset.Icc 1 5 = {1, 2, 3, 4, 5} := by decide
+    rw [hIcc5, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_insert (by decide), Finset.sum_pair (by decide),
+      Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_insert (by decide), Finset.sum_pair (by decide),
+      numDepthBooleanFuns_n5.1, numDepthBooleanFuns_n5.2.1, numDepthBooleanFuns_n5.2.2.1,
+      numDepthBooleanFuns_n5.2.2.2.1, numDepthBooleanFuns_n5.2.2.2.2,
+      numBooleanFuns_eq_two_pow_two_pow,
+      numEssentialDepthBooleanFuns_n5.1, numEssentialDepthBooleanFuns_n5.2.1,
+      numEssentialDepthBooleanFuns_n5.2.2.1, numEssentialDepthBooleanFuns_n5.2.2.2.1,
+      numEssentialDepthBooleanFuns_n5.2.2.2.2,
+      numEssentialBooleanFuns_self_five]
+    norm_num
+  exact ⟨h1, h2, h3, h4, h5⟩
 
-end Remarks36And37
+end Remarks37And38
 
 end Papers.arxiv_2510_26556

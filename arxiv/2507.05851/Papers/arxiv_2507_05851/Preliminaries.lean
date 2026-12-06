@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Gol'dshtein, Yaroslav Kopylov,
    Roman Panenko, "Some Poincaré--Sobolev inequalities for differential forms",
-   arXiv:2507.05851, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
+   arXiv:2507.05851v1, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -33,17 +33,16 @@ import TauCeti.Topology.ContinuousMap.Ascoli
 /-!
 # Preliminaries and Compactness of the Iwaniec–Lutoborski Operator
 
-This module formalizes Section 1 (`\label{prel}`) of Gol'dshtein, Kopylov, and Panenko,
-*Some Poincaré--Sobolev inequalities for differential forms*, `arXiv:2507.05851`
-(`GKP2025.tex`, lines 111–407):
+This module formalizes Section 1 (`GKP2025.tex`, L111–407) of Gol'dshtein, Kopylov, and Panenko,
+*Some Poincaré--Sobolev inequalities for differential forms*, `arXiv:2507.05851v1`:
 
 1. **Sobolev spaces of `L^p` differential forms**: paper-level interfaces on the canonical
    `FormSobolev` carriers for `\Omega^k_p`, `\Omega^k_{p,p}`, `Z^k_p`, and `B^k_p` on both open
    Euclidean domains and oriented Riemannian manifolds, including `B^k_p ≤ Z^k_p ≤ \Omega^k_{p,p}`.
-2. **Iwaniec–Lutoborski homotopy operator `T` and compactness (`\label{comp-op}`)**: the vector
-   kernel `\zeta` (`\eqref{zeta}`), its finite-cutoff reduction to `Ioc 0 (diam D)`, the
-   coordinate kernels `K^i_k` (`\eqref{k_i}`), the operator kernel `ilOpKernel` with its
-   `‖x - z‖^{1 - n}` weakly singular bound, the bounded linear operator
+2. **Iwaniec–Lutoborski homotopy operator `T` and compactness (Theorem 1.1, `GKP2025.tex:170`)**:
+   the vector kernel `\zeta` (Eq. (1), `GKP2025.tex:159`), its finite-cutoff reduction to
+   `Ioc 0 (diam D)`, the coordinate kernels `K^i_k` (Eq. (2), `GKP2025.tex:196`), the operator
+   kernel `ilOpKernel` with its `‖x - z‖^{1 - n}` weakly singular bound, the bounded linear operator
    `ilOperatorLp : FormLp E D (k + 1) p →L[ℝ] FormLp E D k q` (and its `k ≥ 1` counterpart
    `ilOperatorLpOfPos : FormLp E D k p →L[ℝ] FormLp E D (k - 1) q`) for `1 ≤ p, q ≤ ∞` with
    `p⁻¹ < q⁻¹ + n⁻¹`, and its compactness via radial cutoff approximation, Arzelà–Ascoli, and
@@ -54,29 +53,29 @@ This module formalizes Section 1 (`\label{prel}`) of Gol'dshtein, Kopylov, and P
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.05851».OmegaLp`, `Papers.«arxiv-2507.05851».OmegaWpp`,
-  `Papers.«arxiv-2507.05851».ClosedForms`, `Papers.«arxiv-2507.05851».ExactForms`,
-  `Papers.«arxiv-2507.05851».exactForms_le_closedForms`
-* `Papers.«arxiv-2507.05851».ManifoldOmegaLp`, `Papers.«arxiv-2507.05851».ManifoldOmegaWpp`,
-  `Papers.«arxiv-2507.05851».manifoldWppNorm`, `Papers.«arxiv-2507.05851».ManifoldClosedForms`,
-  `Papers.«arxiv-2507.05851».ManifoldExactForms`,
-  `Papers.«arxiv-2507.05851».manifoldExactForms_le_manifoldClosedForms`
-* `Papers.«arxiv-2507.05851».ilZeta`, `Papers.«arxiv-2507.05851».ilZeta_eq_integral_Ioc`,
-  `Papers.«arxiv-2507.05851».norm_ilZeta_le`, `Papers.«arxiv-2507.05851».ilKernelCoord`,
-  `Papers.«arxiv-2507.05851».ilOpKernel`, `Papers.«arxiv-2507.05851».ilOperatorLp`,
-  `Papers.«arxiv-2507.05851».isCompactOperator_ilOperatorLp`,
-  `Papers.«arxiv-2507.05851».ilOperatorLpOfPos`,
-  `Papers.«arxiv-2507.05851».isCompactOperator_ilOperatorLpOfPos`
-* `Papers.«arxiv-2507.05851».integral_ball_norm_rpow_one_sub`,
-  `Papers.«arxiv-2507.05851».tendsto_sphereArea_div_stirling`,
-  `Papers.«arxiv-2507.05851».sphereArea_isEquivalent_stirling`,
-  `Papers.«arxiv-2507.05851».sphereArea_isLittleO_superexp`
+* `Papers.arxiv_2507_05851.OmegaLp`, `Papers.arxiv_2507_05851.OmegaWpp`,
+  `Papers.arxiv_2507_05851.ClosedForms`, `Papers.arxiv_2507_05851.ExactForms`,
+  `Papers.arxiv_2507_05851.exactForms_le_closedForms`
+* `Papers.arxiv_2507_05851.ManifoldOmegaLp`, `Papers.arxiv_2507_05851.ManifoldOmegaWpp`,
+  `Papers.arxiv_2507_05851.manifoldWppNorm`, `Papers.arxiv_2507_05851.ManifoldClosedForms`,
+  `Papers.arxiv_2507_05851.ManifoldExactForms`,
+  `Papers.arxiv_2507_05851.manifoldExactForms_le_manifoldClosedForms`
+* `Papers.arxiv_2507_05851.ilZeta`, `Papers.arxiv_2507_05851.ilZeta_eq_integral_Ioc`,
+  `Papers.arxiv_2507_05851.norm_ilZeta_le`, `Papers.arxiv_2507_05851.ilKernelCoord`,
+  `Papers.arxiv_2507_05851.ilOpKernel`, `Papers.arxiv_2507_05851.ilOperatorLp`,
+  `Papers.arxiv_2507_05851.isCompactOperator_ilOperatorLp`,
+  `Papers.arxiv_2507_05851.ilOperatorLpOfPos`,
+  `Papers.arxiv_2507_05851.isCompactOperator_ilOperatorLpOfPos`
+* `Papers.arxiv_2507_05851.integral_ball_norm_rpow_one_sub`,
+  `Papers.arxiv_2507_05851.tendsto_sphereArea_div_stirling`,
+  `Papers.arxiv_2507_05851.sphereArea_isEquivalent_stirling`,
+  `Papers.arxiv_2507_05851.sphereArea_isLittleO_superexp`
 
 ## Source correspondence
 
-* `GKP2025.tex`, Section 1 (`\label{prel}`, L111–407):
-  Definitions 1–2 (L115–144), `\eqref{zeta}` (L159–162), `\eqref{k_i}` (L196),
-  `\label{comp-op}` (L170–214), radial kernel integral (L225–231), Stirling asymptotics
+* `GKP2025.tex`, Section 1 (L111–407):
+  Definitions 1–2 (L115–144), Eq. (1) (L159–162), Eq. (2) (L195–197),
+  Theorem 1.1 (L170–214), radial kernel integral (L225–231), Stirling asymptotics
   (L232–241).
 -/
 
@@ -99,12 +98,14 @@ variable (E : Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- The Banach space `\Omega^k_p(\Omega)` of `p`-integrable differential `k`-forms on an open
 Euclidean domain `\Omega \subseteq E`. -/
+@[nolint defsWithUnderscore]
 abbrev OmegaLp (Ω : Opens E) (k : ℕ) (p : ℝ≥0∞) : Type _ :=
   FormLp E (Ω : Set E) k p
 
 /-- The Sobolev subspace `\Omega^k_{p,p}(\Omega) \subseteq \Omega^k_p(\Omega)` of `L^p`
 differential `k`-forms whose distributional exterior derivative lies in `L^p`. -/
-@[expose] def OmegaWpp {n : ℕ} (o : Orientation ℝ E (Fin n)) (Ω : Opens E) (k : ℕ) (p : ℝ≥0∞) :
+@[expose, nolint defsWithUnderscore]
+def OmegaWpp {n : ℕ} (o : Orientation ℝ E (Fin n)) (Ω : Opens E) (k : ℕ) (p : ℝ≥0∞) :
     Submodule ℝ (OmegaLp E Ω k p) where
   carrier := {ω : OmegaLp E Ω k p | FormLp.HasDistExtDeriv o Ω ω}
   zero_mem' := FormLp.hasDistExtDeriv_zero o Ω k p
@@ -112,11 +113,13 @@ differential `k`-forms whose distributional exterior derivative lies in `L^p`. -
   smul_mem' c _ h := FormLp.hasDistExtDeriv_smul c h
 
 /-- The submodule `Z^k_p(\Omega)` of distributionally closed `L^p` differential `k`-forms. -/
+@[nolint defsWithUnderscore]
 abbrev ClosedForms {n : ℕ} (o : Orientation ℝ E (Fin n)) (Ω : Opens E) (k : ℕ)
     (p : ℝ≥0∞) : Submodule ℝ (OmegaLp E Ω k p) :=
   ClosedFormLp E o Ω k p
 
 /-- The submodule `B^k_p(\Omega)` of distributionally exact `L^p` differential `k`-forms. -/
+@[nolint defsWithUnderscore]
 abbrev ExactForms {n : ℕ} (o : Orientation ℝ E (Fin n)) (Ω : Opens E) (k : ℕ)
     (p : ℝ≥0∞) : Submodule ℝ (OmegaLp E Ω k p) :=
   ExactFormLp E o Ω k p
@@ -164,12 +167,14 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 
 /-- The Banach space `\Omega^k_p(M)` of `p`-integrable differential `k`-forms on an oriented
 Riemannian manifold `(M, g)`. -/
+@[nolint defsWithUnderscore]
 abbrev ManifoldOmegaLp (k : ℕ) (p : ℝ≥0∞) : Type _ :=
   ManifoldFormLp I M k p
 
 /-- The Sobolev subspace `\Omega^k_{p,p}(M) \subseteq \Omega^k_p(M)` of `L^p` differential
 `k`-forms on `(M, g, o)` whose distributional exterior derivative lies in `L^p`. -/
-@[expose] def ManifoldOmegaWpp {n : ℕ} (o : Manifold.Orientation I M (Fin n)) (k : ℕ)
+@[expose, nolint defsWithUnderscore]
+def ManifoldOmegaWpp {n : ℕ} (o : Manifold.Orientation I M (Fin n)) (k : ℕ)
     (p : ℝ≥0∞) : Submodule ℝ (ManifoldOmegaLp I M k p) where
   carrier := {ω : ManifoldOmegaLp I M k p | ManifoldFormLp.HasDistExtDeriv o ω}
   zero_mem' :=
@@ -185,16 +190,19 @@ abbrev ManifoldOmegaLp (k : ℕ) (p : ℝ≥0∞) : Type _ :=
       (manifoldFormLp_toRoughForm_smul c ω) (manifoldFormLp_toRoughForm_smul c η)⟩
 
 /-- The Sobolev graph norm `‖ω‖_{L^p} + ‖dω‖_{L^p}` on `ManifoldOmegaLp I M k p`. -/
+@[nolint defsWithUnderscore]
 abbrev manifoldWppNorm {n : ℕ} (o : Manifold.Orientation I M (Fin n)) {k : ℕ} {p : ℝ≥0∞}
     (ω : ManifoldOmegaLp I M k p) : ℝ :=
   ManifoldFormWppNorm o ω
 
 /-- The submodule `Z^k_p(M)` of distributionally closed `L^p` differential `k`-forms on `M`. -/
+@[nolint defsWithUnderscore]
 abbrev ManifoldClosedForms {n : ℕ} (o : Manifold.Orientation I M (Fin n)) (k : ℕ)
     (p : ℝ≥0∞) : Submodule ℝ (ManifoldOmegaLp I M k p) :=
   ManifoldClosedFormLp I M o k p
 
 /-- The submodule `B^k_p(M)` of distributionally exact `L^p` differential `k`-forms on `M`. -/
+@[nolint defsWithUnderscore]
 abbrev ManifoldExactForms {n : ℕ} (o : Manifold.Orientation I M (Fin n)) (k : ℕ)
     (p : ℝ≥0∞) : Submodule ℝ (ManifoldOmegaLp I M k p) :=
   ManifoldExactFormLp I M o k p
@@ -241,7 +249,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The vector kernel `\zeta_k(z, h)` of the Iwaniec–Lutoborski homotopy operator on `k`-forms,
 taking value `0` on the singular locus `h = 0`. -/
-@[expose] def ilZeta (k : ℕ) (φ : E → ℝ) (z h : E) : E := by
+@[expose, nolint defsWithUnderscore]
+def ilZeta (k : ℕ) (φ : E → ℝ) (z h : E) : E := by
   classical
   exact if h = 0 then 0
     else ∑ ν ∈ Finset.Icc k (Module.finrank ℝ E),
@@ -264,7 +273,8 @@ theorem ilZeta_of_ne_zero (k : ℕ) (φ : E → ℝ) (z : E) {h : E} (hh : h ≠
 
 /-- The `i`-th coordinate kernel `K^i_k(z, h) = ⟪b_i, \zeta_k(z, h)⟫` relative to an orthonormal
 basis `b` of `E`. -/
-@[expose] def ilKernelCoord (b : OrthonormalBasis (Fin (Module.finrank ℝ E)) ℝ E)
+@[expose, nolint defsWithUnderscore]
+def ilKernelCoord (b : OrthonormalBasis (Fin (Module.finrank ℝ E)) ℝ E)
     (k : ℕ) (φ : E → ℝ) (i : Fin (Module.finrank ℝ E)) (z h : E) : ℝ :=
   ⟪b i, ilZeta k φ z h⟫_ℝ
 
@@ -340,7 +350,8 @@ private lemma norm_interiorContractCLM_le (k : ℕ) (u : E) :
 
 /-- The pointwise operator kernel `x, z ↦ ι_{\zeta_{k+1}(z, x - z)}` of the Iwaniec–Lutoborski
 operator mapping `(k + 1)`-forms to `k`-forms. -/
-@[expose] def ilOpKernel (k : ℕ) (φ : E → ℝ) (x z : E) :
+@[expose, nolint defsWithUnderscore]
+def ilOpKernel (k : ℕ) (φ : E → ℝ) (x z : E) :
     ⋀[ℝ]^(k + 1) E →L[ℝ] ⋀[ℝ]^k E :=
   (interiorContract (ilZeta (k + 1) φ z (x - z)) k).toContinuousLinearMap
 
@@ -1250,6 +1261,7 @@ private lemma ilOperatorLp_exists {k : ℕ} {φ : E → ℝ} {D : Opens E} {p q 
 
 /-- The Iwaniec–Lutoborski homotopy operator `T : \Omega^{k+1}_p(D) →L[ℝ] \Omega^k_q(D)` on a
 bounded open domain `D ⊆ E` for `1 ≤ p, q ≤ ∞` satisfying `1/p - 1/q < 1/n`. -/
+@[nolint defsWithUnderscore]
 def ilOperatorLp {k : ℕ} {φ : E → ℝ} {D : Opens E} {p q : ℝ≥0∞}
     [Fact (1 ≤ p)] [Fact (1 ≤ q)] (hDb : Bornology.IsBounded (D : Set E))
     (hφ_cont : Continuous φ) (hφ_supp : tsupport φ ⊆ (D : Set E))
@@ -1286,7 +1298,8 @@ theorem isCompactOperator_ilOperatorLp {k : ℕ} {φ : E → ℝ} {D : Opens E} 
 
 /-- The Iwaniec–Lutoborski homotopy operator `T : \Omega^k_p(D) →L[ℝ] \Omega^{k-1}_q(D)` indexed
 by `1 ≤ k`. -/
-@[expose] def ilOperatorLpOfPos {k : ℕ} (hk : 1 ≤ k) {φ : E → ℝ} {D : Opens E} {p q : ℝ≥0∞}
+@[expose, nolint defsWithUnderscore]
+def ilOperatorLpOfPos {k : ℕ} (hk : 1 ≤ k) {φ : E → ℝ} {D : Opens E} {p q : ℝ≥0∞}
     [Fact (1 ≤ p)] [Fact (1 ≤ q)] (hDb : Bornology.IsBounded (D : Set E))
     (hφ_cont : Continuous φ) (hφ_supp : tsupport φ ⊆ (D : Set E))
     (hpq : p⁻¹ < q⁻¹ + (Module.finrank ℝ E : ℝ≥0∞)⁻¹) :

@@ -14,17 +14,17 @@ public import Papers.arxiv_2510_01015.UnbalancedKRDefs
 public import Papers.arxiv_2510_01015.DyadicPartition
 
 /-!
-# Greedy Dyadic Subcoupling Bound and Proposition 7.1
+# Greedy Dyadic Subcoupling Bound and Proposition B.1
 
-Proves the greedy multiscale dyadic subcoupling bound and Proposition 7.1
-for unbalanced Kantorovich–Rubinstein discrepancies in Appendix Section 7 of Lager, Mordant, and
+Proves the greedy multiscale dyadic subcoupling bound and Proposition B.1
+for unbalanced Kantorovich–Rubinstein discrepancies in Appendix B of Lager, Mordant, and
 Moscovich (`arXiv:2510.01015v3`, `ICML_camera_ready_for_arxiv.tex`) under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2510_01015.krUnbalancedDist_rpow_le_multiscale`: greedy multiscale dyadic
   subcoupling bound for `krUnbalancedDist p C μ ν ^ p`.
-- `Papers.arxiv_2510_01015.prop_kr_rpow`, `prop_kr_one`, `prop_kr_eta_zero`: Proposition 7.1.
+- `Papers.arxiv_2510_01015.prop_kr_rpow`, `prop_kr_one`, `prop_kr_eta_zero`: Proposition B.1.
 -/
 
 public section
@@ -36,7 +36,7 @@ namespace Papers.arxiv_2510_01015
 open Function MeasureTheory Set
 open scoped ENNReal NNReal
 
-/-! ### 2. Greedy dyadic subcoupling bound and Proposition 7.1 -/
+/-! ### 2. Greedy dyadic subcoupling bound and Proposition B.1 -/
 
 section GreedyMultiscale
 
@@ -638,8 +638,9 @@ private lemma cutoff_C_rpow_le {η : ℕ} {D C p : ℝ} (hD : 0 < D) (hC : 0 < C
           Real.rpow_add zero_lt_two, Real.rpow_add zero_lt_two, Real.rpow_one]
         ring
 
-/-- Proposition 7.1 (`\label{prop: KR}`, `p`-th power form for all `1 ≤ p` and `1 ≤ η`):
-unbalanced Kantorovich–Rubinstein multiscale dyadic bound on `TorusGrid (2 ^ η)`. -/
+/-- Proposition B.1 (`ICML_camera_ready_for_arxiv.tex:1416-1437`, `p`-th power form for all
+`1 ≤ p` and `1 ≤ η`): unbalanced Kantorovich–Rubinstein multiscale dyadic bound on
+`TorusGrid (2 ^ η)`. -/
 theorem prop_kr_rpow {η : ℕ} (hη : 1 ≤ η) {p C : ℝ} (hp : 1 ≤ p) (hC : 0 < C)
     (μ ν : Measure (TorusGrid (2 ^ η))) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     let D := Metric.diam (Set.univ : Set (TorusGrid (2 ^ η)))
@@ -729,7 +730,7 @@ theorem prop_kr_rpow {η : ℕ} (hη : 1 ≤ η) {p C : ℝ} (hp : 1 ≤ p) (hC 
       _ ≤ _ := le_add_of_nonneg_left
           (mul_nonneg (div_nonneg (Real.rpow_nonneg hC.le p) (by norm_num)) (abs_nonneg _))
 
-/-- Proposition 7.1 specialized to `p = 1` on `TorusGrid (2 ^ η)`. -/
+/-- Proposition B.1 specialized to `p = 1` on `TorusGrid (2 ^ η)`. -/
 theorem prop_kr_one {η : ℕ} (hη : 1 ≤ η) {C : ℝ} (hC : 0 < C)
     (μ ν : Measure (TorusGrid (2 ^ η))) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     let D := Metric.diam (Set.univ : Set (TorusGrid (2 ^ η)))
@@ -744,7 +745,7 @@ theorem prop_kr_one {η : ℕ} (hη : 1 ≤ η) {C : ℝ} (hC : 0 < C)
   have h4 : (2 : ℝ) ^ ((3 : ℝ) - 1) = 4 := by norm_num
   simpa only [Real.rpow_one, mul_one, one_mul, h4] using h
 
-/-- Base case `η = 0` (`1 × 1` pixel grid `TorusGrid 1`) of Proposition 7.1. -/
+/-- Base case `η = 0` (`1 × 1` pixel grid `TorusGrid 1`) of Proposition B.1. -/
 theorem prop_kr_eta_zero {p C : ℝ} (hp : 0 < p) (hC : 0 ≤ C)
     (μ ν : Measure (TorusGrid 1)) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     krUnbalancedDist p C μ ν ^ p ≤ C ^ p / 2 * |(μ Set.univ).toReal - (ν Set.univ).toReal| := by

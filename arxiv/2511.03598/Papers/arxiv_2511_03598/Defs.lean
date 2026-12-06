@@ -41,7 +41,7 @@ axioms.
 
 ## Formalization Notes
 
-- Equation `\eqref{eq:unfold_1}` (`main.tex:123`) writes `\mathcal{H}(\mathcal{X}_{k+1:d})`
+- Equation (2.3) (`main.tex:122-124`) writes `\mathcal{H}(\mathcal{X}_{k+1:d})`
   instead of `\mathcal{H}(\mathcal{X}_{k+2:d})` in the fourth factor;
   `exists_ttUnfold_ne_unrepaired_four_factors` exhibits a rank-1 counterexample and
   `ttUnfold_eval_eq_four_factors` proves the repaired identity.
@@ -57,19 +57,23 @@ open scoped Kronecker Matrix.Norms.Frobenius InnerProductSpace
 section CoreUnfoldings
 variable {rL m rR : ℕ} {R : Type*} (G : Fin rL → Fin m → Fin rR → R)
 /-- Vertical unfolding of a 3-way core `G`, stacking lateral slices vertically over `Fin m`. -/
+@[nolint defsWithUnderscore]
 def vertUnfold : Matrix (Fin m × Fin rL) (Fin rR) R := of fun p β ↦ G p.2 p.1 β
 theorem vertUnfold_def : vertUnfold G = of fun p β ↦ G p.2 p.1 β := by rfl
 @[simp, grind =] theorem vertUnfold_apply (p β) : vertUnfold G p β = G p.2 p.1 β := by rfl
 /-- Horizontal unfolding of a 3-way core `G`, indexed on columns by `Fin rR × Fin m`. -/
+@[nolint defsWithUnderscore]
 def horizUnfold : Matrix (Fin rL) (Fin rR × Fin m) R := of fun α p ↦ G α p.2 p.1
 theorem horizUnfold_def : horizUnfold G = of fun α p ↦ G α p.2 p.1 := by rfl
 @[simp, grind =] theorem horizUnfold_apply (α p) : horizUnfold G α p = G α p.2 p.1 := by rfl
 /-- Linear equivalence identifying 3-way cores with their vertical unfoldings. -/
+@[nolint defsWithUnderscore]
 def vertUnfoldEquiv (rL m rR : ℕ) (R : Type*) [Semiring R] :
     (Fin rL → Fin m → Fin rR → R) ≃ₗ[R] Matrix (Fin m × Fin rL) (Fin rR) R where
   toFun := vertUnfold; invFun M α i β := M (i, α) β
   map_add' _ _ := rfl; map_smul' _ _ := rfl; left_inv _ := rfl; right_inv _ := rfl
 /-- Linear equivalence identifying 3-way cores with their horizontal unfoldings. -/
+@[nolint defsWithUnderscore]
 def horizUnfoldEquiv (rL m rR : ℕ) (R : Type*) [Semiring R] :
     (Fin rL → Fin m → Fin rR → R) ≃ₗ[R] Matrix (Fin rL) (Fin rR × Fin m) R where
   toFun := horizUnfold; invFun M α i β := M α (β, i)
@@ -98,6 +102,7 @@ theorem vertUnfold_mul_horizUnfold_apply {r₀ n₁ r₁ n₂ r₂ : ℕ}
     (vertUnfold G₁ * horizUnfold G₂) (i₁, α) (γ, i₂) = ∑ β, G₁ α i₁ β * G₂ β i₂ γ := by
   simp [Matrix.mul_apply]
 /-- Right-orthonormality predicate `horizUnfold G * (horizUnfold G)ᵀ = 1` on a 3-way core. -/
+@[nolint defsWithUnderscore]
 def IsRightOrthonormalHoriz : Prop := horizUnfold G * (horizUnfold G)ᵀ = 1
 theorem isRightOrthonormalHoriz_def :
     IsRightOrthonormalHoriz G ↔ horizUnfold G * (horizUnfold G)ᵀ = 1 := by rfl
@@ -111,15 +116,18 @@ end CoreUnfoldings
 section TTOrthogonality
 variable {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ} {R : Type*} (T : TTDecomposition d n r R)
 /-- Vertical unfolding of core `k < d` of `T` with explicit bond indices `k` and `k + 1`. -/
+@[nolint defsWithUnderscore]
 abbrev coreVertUnfold (k : ℕ) (hk : k < d) :
     Matrix (Fin (n ⟨k, hk⟩) × Fin (r ⟨k, by omega⟩)) (Fin (r ⟨k + 1, by omega⟩)) R :=
   vertUnfold (T.cores ⟨k, hk⟩)
 /-- Horizontal unfolding of core `k < d` of `T` with explicit bond indices `k` and `k + 1`. -/
+@[nolint defsWithUnderscore]
 abbrev coreHorizUnfold (k : ℕ) (hk : k < d) :
     Matrix (Fin (r ⟨k, by omega⟩)) (Fin (r ⟨k + 1, by omega⟩) × Fin (n ⟨k, hk⟩)) R :=
   horizUnfold (T.cores ⟨k, hk⟩)
 variable [Semiring R]
 /-- Left-orthogonality of a TT decomposition: interior cores have orthonormal columns. -/
+@[nolint defsWithUnderscore]
 def IsLeftOrthogonalTT : Prop :=
   ∀ k : Fin d, k.1 + 1 < d → (vertUnfold (T.cores k)).IsOrthonormalCols
 theorem isLeftOrthogonalTT_def : IsLeftOrthogonalTT T ↔
@@ -128,6 +136,7 @@ theorem isLeftOrthogonalTT_def : IsLeftOrthogonalTT T ↔
     IsLeftOrthogonalTT T ↔
       ∀ k : Fin d, k.1 + 1 < d → (vertUnfold (T.cores k)).IsOrthonormalCols := by rfl
 /-- Right-orthogonality of a TT decomposition: trailing cores have orthonormal rows. -/
+@[nolint defsWithUnderscore]
 def IsRightOrthogonalTT : Prop := ∀ k : Fin d, 0 < k.1 → IsRightOrthonormalHoriz (T.cores k)
 theorem isRightOrthogonalTT_def :
     IsRightOrthogonalTT T ↔ ∀ k : Fin d, 0 < k.1 → IsRightOrthonormalHoriz (T.cores k) := by rfl
@@ -149,6 +158,7 @@ private lemma isOrthonormalCols_of_equiv {α α' β β' S : Type*} [Fintype α] 
   simpa [Matrix.mul_apply, Matrix.one_apply, e₂.injective.eq_iff] using
     congr_fun (congr_fun (isOrthonormalCols_iff.mp (hM.submatrix_left e₁)) (e₂ i)) (e₂ j)
 /-- Row-index splitting `TTPrefixIdx n (k + 1) hk ≃ Fin (n ⟨k, hk⟩) × TTPrefixIdx n k _`. -/
+@[nolint defsWithUnderscore]
 def prefixIdxSuccEquiv (n : Fin d → ℕ) (k : ℕ) (hk : k + 1 ≤ d) :
     TTPrefixIdx n (k + 1) hk ≃ Fin (n ⟨k, hk⟩) × TTPrefixIdx n k (Nat.le_of_succ_le hk) where
   toFun I := (I (Fin.last k), fun i : Fin k ↦ I i.castSucc)
@@ -163,6 +173,7 @@ def prefixIdxSuccEquiv (n : Fin d → ℕ) (k : ℕ) (hk : k + 1 ≤ d) :
     (p) : (prefixIdxSuccEquiv n k hk).symm p =
       Fin.snoc (α := fun i : Fin (k + 1) ↦ Fin (n (Fin.castLE hk i))) p.2 p.1 := by rfl
 /-- Column-index splitting `TTSuffixIdx n k ≃ TTSuffixIdx n (k + 1) × Fin (n ⟨k, hk⟩)`. -/
+@[nolint defsWithUnderscore]
 def suffixIdxConsEquiv (n : Fin d → ℕ) (k : ℕ) (hk : k < d) :
     TTSuffixIdx n k ≃ TTSuffixIdx n (k + 1) × Fin (n ⟨k, hk⟩) where
   toFun I₂ := (fun j ↦ Fin.cast (congr_arg n (Fin.ext (by dsimp; omega))) (I₂ ⟨j.1 + 1, by omega⟩),
@@ -187,6 +198,7 @@ def suffixIdxConsEquiv (n : Fin d → ℕ) (k : ℕ) (hk : k < d) :
 section PrefixUnfold
 variable [Semiring R] [NeZero (r 0)] (T : TTDecomposition d n r R)
 /-- Vertical unfolding of the product of the first `k` cores of `T`. -/
+@[nolint defsWithUnderscore]
 def prefixVertUnfold :
     (k : ℕ) → (hk : k ≤ d) → Matrix (TTPrefixIdx n k hk) (Fin (r ⟨k, by omega⟩)) R
   | 0, _ =>
@@ -227,6 +239,7 @@ end PrefixUnfold
 section SuffixUnfold
 variable [Semiring R] (T : TTDecomposition d n r R)
 /-- Horizontal unfolding of the product of the last `d - k` cores of `T`. -/
+@[nolint defsWithUnderscore]
 def suffixHorizUnfold (k : ℕ) (hk : k ≤ d) : Matrix (Fin (r ⟨k, by omega⟩)) (TTSuffixIdx n k) R :=
   if hlt : k < d then (coreHorizUnfold T k hlt * (suffixHorizUnfold (k + 1) hlt ⊗ₖ
       (1 : Matrix (Fin (n ⟨k, hlt⟩)) _ R))).submatrix id (suffixIdxConsEquiv n k hlt)
@@ -265,6 +278,7 @@ theorem suffixHorizUnfold_eq_suffixMat [NeZero (r (Fin.last d))] (k : ℕ) (hk :
       T.suffixMat k hk ((ttSplitEquiv n k hk).symm (I₁, I₂)) α ⟨0, NeZero.pos (r (Fin.last d))⟩ :=
   by simpa using suffixHorizUnfold_snd_ttSplitEquiv T k hk ((ttSplitEquiv n k hk).symm (I₁, I₂)) α
 /-- Alias for the recursive multi-core horizontal Kronecker expansion `suffixHorizUnfold`. -/
+@[nolint defsWithUnderscore]
 abbrev suffixCoreExpansion (j : ℕ) (hj : j ≤ d) :
     Matrix (Fin (r ⟨j, by omega⟩)) (TTSuffixIdx n j) R := suffixHorizUnfold T j hj
 end SuffixUnfold
@@ -387,6 +401,7 @@ end MultiCoreUnfoldings
 
 section ThinQR
 /-- Column space `LinearMap.range M.mulVecLin` of a matrix `M`. -/
+@[nolint defsWithUnderscore]
 def colRange {m n R : Type*} [Fintype n] [CommSemiring R] (M : Matrix m n R) :
     Submodule R (m → R) := LinearMap.range M.mulVecLin
 theorem colRange_def {m n R : Type*} [Fintype n] [CommSemiring R] (M : Matrix m n R) :
@@ -485,8 +500,10 @@ variable {m : Type*} [Fintype m] {ℓ : ℕ}
 section ThinQRAPI
 variable (S : Matrix m (Fin ℓ) ℝ) (hℓ : ℓ ≤ Fintype.card m)
 /-- Orthonormal factor `Q : Matrix m (Fin ℓ) ℝ` of the thin QR decomposition of `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def thinQRQ : Matrix m (Fin ℓ) ℝ := (exists_thinQR S hℓ).choose
 /-- Upper-triangular factor `R = Qᵀ * S` of the thin QR decomposition. -/
+@[nolint defsWithUnderscore]
 noncomputable def thinQRR : Matrix (Fin ℓ) (Fin ℓ) ℝ := (thinQRQ S hℓ)ᵀ * S
 theorem thinQRR_def : thinQRR S hℓ = (thinQRQ S hℓ)ᵀ * S := by rfl
 @[simp, grind =] theorem thinQRR_apply (i j) : thinQRR S hℓ i j = ((thinQRQ S hℓ)ᵀ * S) i j := by
@@ -509,11 +526,13 @@ end ThinQRAPI
 section EconQR
 variable (S : Matrix m (Fin ℓ) ℝ)
 /-- Economy QR orthonormal factor `Q : Matrix m (Fin (min (card m) ℓ)) ℝ` with no column cap. -/
+@[nolint defsWithUnderscore]
 noncomputable def econQRQ : Matrix m (Fin (min (Fintype.card m) ℓ)) ℝ :=
   thinQRQ (S.submatrix id (Fin.castLE (Nat.min_le_right _ _))) (Nat.min_le_left _ _)
 theorem econQRQ_def : econQRQ S =
     thinQRQ (S.submatrix id (Fin.castLE (Nat.min_le_right _ _))) (Nat.min_le_left _ _) := by rfl
 /-- Economy QR upper-trapezoidal factor `R = (econQRQ S)ᵀ * S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def econQRR : Matrix (Fin (min (Fintype.card m) ℓ)) (Fin ℓ) ℝ := (econQRQ S)ᵀ * S
 theorem econQRR_def : econQRR S = (econQRQ S)ᵀ * S := by rfl
 @[simp, grind =] theorem econQRR_apply (i j) : econQRR S i j = ((econQRQ S)ᵀ * S) i j := by rfl
@@ -538,6 +557,7 @@ variable {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
 section BondRank
 variable (r : Fin (d + 1) → ℕ) (m : ℕ) (hm : m + 1 < d) (ρ : ℕ)
 /-- Updated bond-rank profile replacing interior bond `m + 1` (`m + 1 < d`) with `ρ`. -/
+@[nolint defsWithUnderscore]
 def updateBondRank : Fin (d + 1) → ℕ := Function.update r ⟨m + 1, Nat.lt_succ_of_lt hm⟩ ρ
 theorem updateBondRank_def :
     updateBondRank r m hm ρ = Function.update r ⟨m + 1, Nat.lt_succ_of_lt hm⟩ ρ := by rfl
@@ -554,6 +574,7 @@ end BondRank
 section UpdateCorePair
 variable (T : TTDecomposition d n r ℝ) (m : ℕ) (hm : m + 1 < d) (ρ : ℕ)
 /-- Update adjacent TT cores `(m, m + 1)` via unfoldings `V` and `H` across bond rank `ρ`. -/
+@[nolint defsWithUnderscore]
 def updateCorePair (V : Matrix (Fin (n ⟨m, by omega⟩) × Fin (r ⟨m, by omega⟩)) (Fin ρ) ℝ)
     (H : Matrix (Fin ρ) (Fin (r ⟨m + 2, by omega⟩) × Fin (n ⟨m + 1, hm⟩)) ℝ) :
     TTDecomposition d n (updateBondRank r m hm ρ) ℝ where

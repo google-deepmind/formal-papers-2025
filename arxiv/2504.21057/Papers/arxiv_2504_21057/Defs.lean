@@ -56,15 +56,18 @@ Sections 1–2 of Ajebbar, Elqorachi, and Jafar (`arXiv:2504.21057v1`).
 ## Source correspondence
 
 - Section 2 (`Notation and terminology`),
-  `integral_kannappan-sine.tex`
-  (Eqs. `\ref{7}`, `\ref{elqorachi}`, `\ref{6}`, `\ref{elqorachi2}`, `\ref{44}`, `\ref{111}`).
+  `integral_kannappan-sine.tex:58-120`
+  (Eqs. 1.1, 1.2, 1.7, 1.8, 1.12, 2.1).
 
 ## Formalization Notes
 
-None.
+- The discrete measure `\mu = \sum_{i \in I} \alpha_i \delta_{z_i}`
+  (`integral_kannappan-sine.tex:98`) is modeled as finitely supported (`μ : S →₀ ℂ`). See
+  `Papers/arxiv_2504_21057/WitnessesAndCounterexamples.lean` for formal counterexamples showing why
+  unbounded/infinite discrete measures fail unconditional integrability and continuity.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_21057
 
@@ -74,6 +77,7 @@ variable {S T : Type*}
 
 /-- The discrete complex integral `\int_S h(t) \, d\mu(t)` with respect to a finitely supported
 complex measure `\mu = \sum_{i \in I} \alpha_i \delta_{z_i}` represented as `μ : S →₀ ℂ`. -/
+@[expose, nolint defsWithUnderscore]
 def discreteIntegral (μ : S →₀ ℂ) (h : S → ℂ) : ℂ :=
   μ.sum fun t c ↦ c * h t
 
@@ -158,6 +162,7 @@ variable {S : Type*} [Semigroup S]
 
 /-- A function `\chi : S \to \mathbb{C}` is multiplicative if `\chi(xy) = \chi(x)\chi(y)` for all
 `x, y \in S`. -/
+@[expose, nolint defsWithUnderscore]
 def IsMultiplicative (χ : S → ℂ) : Prop :=
   ∀ x y : S, χ (x * y) = χ x * χ y
 
@@ -172,6 +177,7 @@ theorem IsMultiplicative.comp_mulEquiv {χ : S → ℂ} (hχ : IsMultiplicative 
 
 /-- An exponential on a semigroup `S` is a non-zero multiplicative function
 `\chi : S \to \mathbb{C}`. -/
+@[expose, nolint defsWithUnderscore]
 def IsExponential (χ : S → ℂ) : Prop :=
   IsMultiplicative χ ∧ χ ≠ 0
 
@@ -193,6 +199,7 @@ theorem IsExponential.comp_mulEquiv {χ : S → ℂ} (hχ : IsExponential χ) (�
 
 /-- The special sine addition law `\phi_\chi(xy) = \phi_\chi(x)\chi(y) + \chi(x)\phi_\chi(y)`
 associated to an exponential `\chi : S \to \mathbb{C}` (Eq. `2.1`). -/
+@[expose, nolint defsWithUnderscore]
 def IsSpecialSineAdd (χ φ : S → ℂ) : Prop :=
   ∀ x y : S, φ (x * y) = φ x * χ y + χ x * φ y
 
@@ -208,6 +215,7 @@ theorem IsSpecialSineAdd.smul {χ φ : S → ℂ} (hφ : IsSpecialSineAdd χ φ)
 
 /-- The sine subtraction law `F(x\sigma(y)) = F(x)G(y) - F(y)G(x)` on a semigroup `S` with
 automorphism `\sigma` (Eq. `1.1`). -/
+@[expose, nolint defsWithUnderscore]
 def IsSineSub (σ : S ≃* S) (F G : S → ℂ) : Prop :=
   ∀ x y : S, F (x * σ y) = F x * G y - F y * G x
 
@@ -217,6 +225,7 @@ theorem isSineSub_def (σ : S ≃* S) (F G : S → ℂ) :
 
 /-- The sine addition law `F(x\sigma(y)) = F(x)G(y) + F(y)G(x)` on a semigroup `S` with
 automorphism `\sigma` (Eq. `1.2`). -/
+@[expose, nolint defsWithUnderscore]
 def IsSineAdd (σ : S ≃* S) (F G : S → ℂ) : Prop :=
   ∀ x y : S, F (x * σ y) = F x * G y + F y * G x
 
@@ -226,6 +235,7 @@ theorem isSineAdd_def (σ : S ≃* S) (F G : S → ℂ) :
 
 /-- The integral Kannappan–Sine subtraction law
 `\int_S f(x\sigma(y)t) \, d\mu(t) = f(x)g(y) - f(y)g(x)` (Eq. `1.7`). -/
+@[expose, nolint defsWithUnderscore]
 def IsIntegralKannappanSineSub (σ : S ≃* S) (μ : S →₀ ℂ) (f g : S → ℂ) : Prop :=
   ∀ x y : S, discreteIntegral μ (fun t ↦ f (x * σ y * t)) = f x * g y - f y * g x
 
@@ -236,6 +246,7 @@ theorem isIntegralKannappanSineSub_def (σ : S ≃* S) (μ : S →₀ ℂ) (f g 
 
 /-- The integral Kannappan–Sine addition law
 `\int_S f(x\sigma(y)t) \, d\mu(t) = f(x)g(y) + f(y)g(x)` (Eq. `1.8`). -/
+@[expose, nolint defsWithUnderscore]
 def IsIntegralKannappanSineAdd (σ : S ≃* S) (μ : S →₀ ℂ) (f g : S → ℂ) : Prop :=
   ∀ x y : S, discreteIntegral μ (fun t ↦ f (x * σ y * t)) = f x * g y + f y * g x
 
@@ -247,6 +258,7 @@ theorem isIntegralKannappanSineAdd_def (σ : S ≃* S) (μ : S →₀ ℂ) (f g 
 /-- The special integral Kannappan–Sine addition law
 `\int_S \Phi_\chi(x\sigma(y)t) \, d\mu(t) =
 (\Phi_\chi(x)\chi(y) + \Phi_\chi(y)\chi(x))\int_S \chi(t) \, d\mu(t)` (Eq. `1.12`). -/
+@[expose, nolint defsWithUnderscore]
 def IsSpecialIntegralKannappanSineAdd (σ : S ≃* S) (μ : S →₀ ℂ) (χ Φ : S → ℂ) : Prop :=
   ∀ x y : S,
     discreteIntegral μ (fun t ↦ Φ (x * σ y * t)) =

@@ -1,0 +1,34 @@
+✔ [9722/9752] Built Papers.arxiv_2504_19052.KPellIdentities (29s)
+✔ [9724/9752] Built Papers.arxiv_2504_19052.SmoothFibonacci (6.3s)
+✔ [9726/9752] Built Papers.arxiv_2504_19052.FiniteSearch (8.5s)
+ℹ [9728/9752] Built Papers.arxiv_2504_19052.Section3Bounds (19s)
+info: Papers/arxiv_2504_19052/Section3Bounds.lean:1034:42: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: Papers/arxiv_2504_19052/Section3Bounds.lean:1129:50: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: Papers/arxiv_2504_19052/Section3Bounds.lean:1191:80: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+✔ [9730/9752] Built Papers.arxiv_2504_19052.Section4Bounds (23s)
+✔ [9732/9752] Built Papers.arxiv_2504_19052.SmallKReductionBase (4.2s)
+✔ [9734/9752] Built Papers.arxiv_2504_19052.LargeKReduction (4.3s)
+✔ [9736/9752] Built Papers.arxiv_2504_19052.SmallKReductionPart1 (8.2s)
+✔ [9738/9752] Built Papers.arxiv_2504_19052.SmallKReductionPart5 (8.9s)
+✔ [9740/9752] Built Papers.arxiv_2504_19052.SmallKReductionPart6 (8.8s)
+✔ [9742/9752] Built Papers.arxiv_2504_19052.SmallKReductionPart7 (9.2s)
+✔ [9744/9752] Built Papers.arxiv_2504_19052.SmallKReductionPart4 (9.9s)
+✔ [9746/9752] Built Papers.arxiv_2504_19052.SmallKReductionPart2 (11s)
+✔ [9748/9752] Built Papers.arxiv_2504_19052.SmallKReductionPart3 (11s)
+✔ [9750/9752] Built Papers.arxiv_2504_19052.MainResults (3.1s)
+Build completed successfully (9752 jobs).

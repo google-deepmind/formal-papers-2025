@@ -36,14 +36,14 @@ the multiplication formula for rectangular rook sums `∇_{D,C} * ∇_{B,A}` in 
 ## Source correspondence
 
 * `rooksn.tex`:
-  - Definition `\label{def.omegaBC}` (`lines 597–606`): `omegaBC`, `omegaBC_pos`.
-  - Lemma `\label{lem.Nabla.prod0.a}` (`lines 644–660`): `productFibers`,
+  - Definition `def.omegaBC` (`lines 597–606`): `omegaBC`, `omegaBC_pos`.
+  - Lemma `lem.Nabla.prod0.a` (`lines 644–660`): `productFibers`,
     `card_productFibers_eq_zero`, `card_productFibers_eq_omegaBC`.
-  - Lemma `\label{lem.Nabla.prod0.bn}` (`lines 808–818`):
+  - Lemma `lem.Nabla.prod0.bn` (`lines 808–818`):
     `sum_range_negOnePow_choose_mul_choose`.
-  - Lemma `\label{lem.Nabla.prod0.b}` (`lines 907–919`):
+  - Lemma `lem.Nabla.prod0.b` (`lines 907–919`):
     `sum_powerset_negOnePow_card_choose`.
-  - Theorem `\label{thm.Nabla.prod0}` (`lines 608–638`):
+  - Theorem `thm.Nabla.prod0` (`lines 608–638`):
     - part (a): `nabla_mul_nabla_eq`;
     - part (b): `nabla_mul_nabla_eq_sum_nabla`;
     - part (c): `nabla_mul_nabla_eq_sum_tildeNabla`.
@@ -53,7 +53,7 @@ the multiplication formula for rectangular rook sums `∇_{D,C} * ∇_{B,A}` in 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_22386
 
@@ -63,6 +63,7 @@ section OmegaBC
 
 /-- The positive integer structure constant
 `ω_{B,C} = |B ∩ C|! · |B \ C|! · |C \ B|! · |[n] \ (B ∪ C)|!`. -/
+@[expose]
 def omegaBC {n : ℕ} (B C : Finset (Fin n)) : ℕ :=
   Nat.factorial (B ∩ C).card * Nat.factorial (B \ C).card *
     Nat.factorial (C \ B).card * Nat.factorial (B ∪ C)ᶜ.card

@@ -20,7 +20,7 @@ import TauCeti.Probability.Distributions.Dirichlet.Marginal
 /-!
 # Extensions and Corollaries of the Recurrent Hidden-Memory Lower Bound
 
-Formalizes additional corollaries and formulations of `\label{thm:lower-bound}`
+Formalizes additional corollaries and formulations of Theorem 2 (`thm:lower-bound`,
 (`theory.tex:84-103`, `eq:41`) from *From Markov to Laplace: How Mamba In-Context Learns Markov
 Chains* (`arXiv:2502.10178v2`):
 

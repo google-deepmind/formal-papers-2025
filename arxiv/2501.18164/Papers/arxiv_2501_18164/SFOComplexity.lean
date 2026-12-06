@@ -22,10 +22,10 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 /-!
 # SFO Complexity, Critical Batch Size, and Hyperparameter Trade-Offs (`arXiv:2501.18164v1`)
 
-Formalization of Section 4.3 (Theorem 9 `\label{thm:reduce_sfo}` and Remark 10), Appendix A.1
-(`\label{apdix:SFO}`, `\label{subapdix:SFO}`), and Appendix B (`\label{apdix:hypra_tra_deri}`) of
-Kanata Oowada and Hideaki Iiduka, *Faster Convergence of Riemannian Stochastic Gradient Descent
-with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean axioms:
+Formalization of Section 4.3 (Theorem 7, `main.tex:332` and Remark 1, `main.tex:335`), Appendix A.1
+(`main.tex:378–480`), and Appendix B (`main.tex:494–503`) of Kanata Oowada and Hideaki Iiduka,
+*Faster Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size*,
+`arXiv:2501.18164v1`, proved under standard Lean axioms:
 
 1. **Constant and increasing batch-size SFO complexity calculus (Section 4.3 & Appendix A.1)**:
    * Constant batch size complexity `sfoConst`, target horizon `iterConstEps`, resulting complexity
@@ -38,7 +38,7 @@ with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean ax
      reciprocal sum bound `sum_div_expBatchSize_le`, fixed-$M$ dynamic-$K$ step count
      `stepPerPhaseEps` (`eq_stepPerPhaseEps_iff`), complexity `sfoIncrExpEps`, and continuous
      $O(\epsilon^{-4})$ vs. $O(\epsilon^{-2})$ comparison (`sfoComplexity_const_vs_incr`).
-2. **End-to-end discrete RSGD trajectory SFO complexity (Theorem 9 & Remark 10)**:
+2. **End-to-end discrete RSGD trajectory SFO complexity (Theorem 7 & Remark 1)**:
    * Discrete cumulative oracle-count bridges `totalSFO_constBS`, `cast_totalSFO_constBS`, and
      `cast_totalSFO_expGrowthBSNat` connecting `totalSFO` to `sfoConst` and `sfoIncr`.
    * End-to-end $O(\epsilon^{-4})$ constant-batch-size trajectory complexity
@@ -57,43 +57,45 @@ with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean ax
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.18164».sfoConst`, `Papers.«arxiv-2501.18164».iterConstEps`,
-  `Papers.«arxiv-2501.18164».sfoConstEps`, `Papers.«arxiv-2501.18164».criticalBatchSize`,
-  `Papers.«arxiv-2501.18164».sfoConstEps_criticalBatchSize_le`,
-  `Papers.«arxiv-2501.18164».sfoConstEps_criticalBatchSize`
-* `Papers.«arxiv-2501.18164».sfoIncr`, `Papers.«arxiv-2501.18164».sfoIncrDynEps`,
-  `Papers.«arxiv-2501.18164».stepPerPhaseEps`, `Papers.«arxiv-2501.18164».sfoIncrExpEps`,
-  `Papers.«arxiv-2501.18164».sfoIncrExpEps_le_inv_sq`,
-  `Papers.«arxiv-2501.18164».sfoComplexity_const_vs_incr`,
-  `Papers.«arxiv-2501.18164».stepPerPhaseEps_neg_of_lt`,
-  `Papers.«arxiv-2501.18164».sfoIncrExpEps_neg_of_lt`,
-  `Papers.«arxiv-2501.18164».incr_bound_gt_eps_sq_of_lt`,
-  `Papers.«arxiv-2501.18164».sfoIncrExpEps_gt_inv_pow_four`
-* `Papers.«arxiv-2501.18164».totalSFO_constBS`, `Papers.«arxiv-2501.18164».cast_totalSFO_constBS`,
-  `Papers.«arxiv-2501.18164».cast_totalSFO_expGrowthBSNat`,
-  `Papers.«arxiv-2501.18164».rsgd_constBS_totalSFO_le_inv_fourth`,
-  `Papers.«arxiv-2501.18164».rsgd_constBS_constLR_sfo_complexity`,
-  `Papers.«arxiv-2501.18164».rsgd_constBS_cosineAnnealingLR_sfo_complexity`,
-  `Papers.«arxiv-2501.18164».rsgd_constBS_polyDecayLR_sfo_complexity`,
-  `Papers.«arxiv-2501.18164».rsgd_expGrowthBSNat_totalSFO_le_add_one`,
-  `Papers.«arxiv-2501.18164».rsgd_expGrowthBSNat_totalSFO_le_inv_sq`,
-  `Papers.«arxiv-2501.18164».rsgd_expGrowthBSNat_constLR_sfo_complexity`,
-  `Papers.«arxiv-2501.18164».rsgd_expGrowthBSNat_cosineAnnealingLR_sfo_complexity`,
-  `Papers.«arxiv-2501.18164».rsgd_expGrowthBSNat_polyDecayLR_sfo_complexity`,
-  `Papers.«arxiv-2501.18164».le_minExpectedGradNormSq_quadRealComp`,
-  `Papers.«arxiv-2501.18164».rsgd_expGrowthBSNat_constLR_fixedM_eps_counterexample`,
-  `Papers.«arxiv-2501.18164».rsgd_expGrowthBSNat_constLR_sfoIncrExpEps_omega_inv_pow_four`
-* `Papers.«arxiv-2501.18164».gammaGradFactor`, `Papers.«arxiv-2501.18164».b0GradFactor`,
-  `Papers.«arxiv-2501.18164».b0SfoFactor`, `Papers.«arxiv-2501.18164».mGradFactor`,
-  `Papers.«arxiv-2501.18164».mSfoFactor`,
-  `Papers.«arxiv-2501.18164».monotoneOn_mSfoFactor_Ici_inv_log`,
-  `Papers.«arxiv-2501.18164».monotoneOn_mSfoFactor_Ici`
+* `Papers.arxiv_2501_18164.sfoConst`, `Papers.arxiv_2501_18164.iterConstEps`,
+  `Papers.arxiv_2501_18164.sfoConstEps`, `Papers.arxiv_2501_18164.criticalBatchSize`,
+  `Papers.arxiv_2501_18164.sfoConstEps_criticalBatchSize_le`,
+  `Papers.arxiv_2501_18164.sfoConstEps_criticalBatchSize`
+* `Papers.arxiv_2501_18164.sfoIncr`, `Papers.arxiv_2501_18164.sfoIncrDynEps`,
+  `Papers.arxiv_2501_18164.stepPerPhaseEps`, `Papers.arxiv_2501_18164.sfoIncrExpEps`,
+  `Papers.arxiv_2501_18164.sfoIncrExpEps_le_inv_sq`,
+  `Papers.arxiv_2501_18164.sfoComplexity_const_vs_incr`,
+  `Papers.arxiv_2501_18164.stepPerPhaseEps_neg_of_lt`,
+  `Papers.arxiv_2501_18164.sfoIncrExpEps_neg_of_lt`,
+  `Papers.arxiv_2501_18164.incr_bound_gt_eps_sq_of_lt`,
+  `Papers.arxiv_2501_18164.sfoIncrExpEps_gt_inv_pow_four`,
+  `Papers.arxiv_2501_18164.sfoIncrExpEps_gt_inv_pow_four_of_one_lt`
+* `Papers.arxiv_2501_18164.totalSFO_constBS`, `Papers.arxiv_2501_18164.cast_totalSFO_constBS`,
+  `Papers.arxiv_2501_18164.cast_totalSFO_expGrowthBSNat`,
+  `Papers.arxiv_2501_18164.rsgd_constBS_totalSFO_le_inv_fourth`,
+  `Papers.arxiv_2501_18164.rsgd_constBS_constLR_sfo_complexity`,
+  `Papers.arxiv_2501_18164.rsgd_constBS_cosineAnnealingLR_sfo_complexity`,
+  `Papers.arxiv_2501_18164.rsgd_constBS_polyDecayLR_sfo_complexity`,
+  `Papers.arxiv_2501_18164.rsgd_expGrowthBSNat_totalSFO_le_add_one`,
+  `Papers.arxiv_2501_18164.rsgd_expGrowthBSNat_totalSFO_le_inv_sq`,
+  `Papers.arxiv_2501_18164.rsgd_expGrowthBSNat_constLR_sfo_complexity`,
+  `Papers.arxiv_2501_18164.rsgd_expGrowthBSNat_cosineAnnealingLR_sfo_complexity`,
+  `Papers.arxiv_2501_18164.rsgd_expGrowthBSNat_polyDecayLR_sfo_complexity`,
+  `Papers.arxiv_2501_18164.le_minExpectedGradNormSq_quadRealComp`,
+  `Papers.arxiv_2501_18164.rsgd_expGrowthBSNat_constLR_fixedM_eps_counterexample`,
+  `Papers.arxiv_2501_18164.rsgd_expGrowthBSNat_constLR_sfoIncrExpEps_omega_inv_pow_four`
+* `Papers.arxiv_2501_18164.gammaGradFactor`, `Papers.arxiv_2501_18164.b0GradFactor`,
+  `Papers.arxiv_2501_18164.b0SfoFactor`, `Papers.arxiv_2501_18164.mGradFactor`,
+  `Papers.arxiv_2501_18164.mSfoFactor`,
+  `Papers.arxiv_2501_18164.monotoneOn_mSfoFactor_Ici_inv_log`,
+  `Papers.arxiv_2501_18164.monotoneOn_mSfoFactor_Ici`
 
 ## Source correspondence
 
-* Section 4.3, Theorem 9 (`\label{thm:reduce_sfo}`) and Remark 10 (lines 332–337):
+* Section 4.3, Theorem 7 (`main.tex:332`) and Remark 1 (`main.tex:335–337`):
   `sfoComplexity_const_vs_incr`, `stepPerPhaseEps_neg_of_lt`, `sfoIncrExpEps_neg_of_lt`,
   `incr_bound_gt_eps_sq_of_lt`, `sfoIncrExpEps_gt_inv_pow_four`,
+  `sfoIncrExpEps_gt_inv_pow_four_of_one_lt`,
   `rsgd_expGrowthBSNat_constLR_fixedM_eps_counterexample`,
   `rsgd_expGrowthBSNat_constLR_sfoIncrExpEps_omega_inv_pow_four`,
   `rsgd_constBS_totalSFO_le_inv_fourth`, `rsgd_constBS_constLR_sfo_complexity`,
@@ -102,11 +104,11 @@ with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean ax
   `rsgd_expGrowthBSNat_constLR_sfo_complexity`,
   `rsgd_expGrowthBSNat_cosineAnnealingLR_sfo_complexity`,
   `rsgd_expGrowthBSNat_polyDecayLR_sfo_complexity`.
-* Appendix A.1 (`\label{apdix:SFO}`, `\label{subapdix:SFO}`, lines 379–480):
+* Appendix A.1 (`main.tex:378–480`):
   `sfoConst`, `iterConstEps`, `sfoConstEps`, `hasDerivAt_sfoConstEps`, `criticalBatchSize`,
   `sfoConstEps_criticalBatchSize_le`, `sfoIncr`, `sfoIncr_eq`, `sfoIncrDynEps`,
   `stepPerPhaseEps`, `sfoIncrExpEps`, `sfoIncrExpEps_le_inv_sq`.
-* Appendix B (`\label{apdix:hypra_tra_deri}`, lines 494–503):
+* Appendix B (`main.tex:494–503`):
   `gammaGradFactor`, `strictAntiOn_gammaGradFactor`, `strictMonoOn_gammaPow`, `b0GradFactor`,
   `b0SfoFactor`, `antitoneOn_b0SfoFactor_Ioc`, `monotoneOn_b0SfoFactor_Ici`,
   `strictMonoOn_b0SfoFactor_Ici_two`, `mGradFactor`, `mSfoFactor`,
@@ -114,12 +116,11 @@ with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean ax
 
 ## Formalization notes
 
-* In Section 4.3 (`\label{thm:reduce_sfo}`, lines 332–334) and Appendix A.1
-  (`\label{subapdix:SFO}`, lines 471–478), the unconditional `O(ε⁻²)` increasing-BS SFO
-  complexity claim fails as `ε → 0⁺`: (i) on the concrete RSGD instance
+* In Section 4.3 (`main.tex:332–334`) and Appendix A.1 (`main.tex:471–478`), the unconditional
+  `O(ε⁻²)` increasing-BS SFO complexity claim fails as `ε → 0⁺`: (i) on the concrete RSGD instance
   `(realAddRetraction, quadRealObj, quadRealComp σ, PMF.uniformFintype (Fin 2))` with `L_r = 1`
   and `constLR η_max` (`0 < η_max < 2`), for fixed `M ≥ 1` and `b₀ > 0`, both `stepPerPhaseEps`
-  and `sfoIncrExpEps` become strictly negative whenever `M * ε² < Q₃ * σ² * b₀⁻¹`, the Theorem 6
+  and `sfoIncrExpEps` become strictly negative whenever `M * ε² < Q₃ * σ² * b₀⁻¹`, the Theorem 4
   upper bound stays above `ε²`, and **every** `K > 0` fails to achieve
   `minExpectedGradNormSq < ε²` once `ε² < epsBound`
   (`rsgd_expGrowthBSNat_constLR_fixedM_eps_counterexample`, alongside algebraic lemmas
@@ -128,8 +129,10 @@ with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean ax
   `Q₃ * σ² * b₀⁻¹ < M * ε²`, on the same grounded RSGD witness for every `γ ≥ 2` we have
   `((3 / 4) * Q₁ * Q₃ * σ²) / ε⁴ < sfoIncrExpEps Q₁ Q₃ σ b₀ γ M ε`
   (`rsgd_expGrowthBSNat_constLR_sfoIncrExpEps_omega_inv_pow_four`,
-  `sfoIncrExpEps_gt_inv_pow_four`), so Appendix A.1's formula is universally `Ω(ε⁻⁴)`. The
-  `O(ε⁻²)` upper bounds (`sfoIncrExpEps_le_inv_sq`, `sfoComplexity_const_vs_incr`,
+  `sfoIncrExpEps_gt_inv_pow_four`), and for every real `γ > 1` we have
+  `(min 1 ((γ - 1) / 4) * Q₁ * Q₃ * σ²) / ε⁴ < sfoIncrExpEps Q₁ Q₃ σ b₀ γ M ε`
+  (`sfoIncrExpEps_gt_inv_pow_four_of_one_lt`), so Appendix A.1's formula is universally `Ω(ε⁻⁴)`.
+  The `O(ε⁻²)` upper bounds (`sfoIncrExpEps_le_inv_sq`, `sfoComplexity_const_vs_incr`,
   `rsgd_expGrowthBSNat_*_sfo_complexity`) hold in the non-asymptotic regime
   `2 * Q₃ * σ² * b₀⁻¹ ≤ M * ε²`. See `README.md#formalization-notes`.
 -/
@@ -440,8 +443,8 @@ theorem sfoComplexity_const_vs_incr {Q₁ Q₂ Q₃ σ b₀ γ ε : ℝ} {M : �
   ⟨by rw [sfoConstEps_criticalBatchSize Q₁ hQ₂.ne' hσ.ne', mul_one_div],
     sfoIncrExpEps_le_inv_sq hQ₁ hb₀ hγ hM hε hMε⟩
 
-/-- **Asymptotic pole / negativity disproof for `stepPerPhaseEps` (Theorem 9 / Appendix A.1,
-lines 471–478)**: for any fixed `M : ℕ`, `b₀ > 0`, `Q₁ > 0`, whenever
+/-- **Asymptotic pole / negativity disproof for `stepPerPhaseEps` (Theorem 7 / Appendix A.1,
+`main.tex:471–478`)**: for any fixed `M : ℕ`, `b₀ > 0`, `Q₁ > 0`, whenever
 `(M : ℝ) * ε ^ 2 < Q₃ * σ ^ 2 * b₀⁻¹` (which holds for all sufficiently small `ε > 0` when
 `Q₃ * σ ^ 2 > 0`), the Appendix A.1 step-count formula `stepPerPhaseEps Q₁ Q₃ σ b₀ M ε` is
 strictly negative. -/
@@ -451,8 +454,8 @@ theorem stepPerPhaseEps_neg_of_lt {Q₁ Q₃ σ b₀ ε : ℝ} {M : ℕ}
   rw [stepPerPhaseEps_def]
   exact div_neg_of_pos_of_neg hQ₁ (sub_neg.mpr hMε)
 
-/-- **Asymptotic negativity disproof for `sfoIncrExpEps` (Theorem 9 / Appendix A.1, lines
-475–478)**: for fixed `M ≥ 1`, `b₀ > 0`, `γ > 1`, `Q₁ > 0`, whenever
+/-- **Asymptotic negativity disproof for `sfoIncrExpEps` (Theorem 7 / Appendix A.1,
+`main.tex:475–478`)**: for fixed `M ≥ 1`, `b₀ > 0`, `γ > 1`, `Q₁ > 0`, whenever
 `(M : ℝ) * ε ^ 2 < Q₃ * σ ^ 2 * b₀⁻¹`, Appendix A.1's `sfoIncrExpEps Q₁ Q₃ σ b₀ γ M ε` is
 strictly negative. -/
 theorem sfoIncrExpEps_neg_of_lt {Q₁ Q₃ σ b₀ γ ε : ℝ} {M : ℕ}
@@ -465,10 +468,10 @@ theorem sfoIncrExpEps_neg_of_lt {Q₁ Q₃ σ b₀ γ ε : ℝ} {M : ℕ}
     div_pos (mul_pos hb₀ (sub_pos.mpr hγM)) (sub_pos.mpr hγ)
   exact mul_neg_of_pos_of_neg hpref (stepPerPhaseEps_neg_of_lt hQ₁ hMε)
 
-/-- **Impossibility of driving the Theorem 6 upper bound below `ε ^ 2` for fixed `(M, b₀)` as
-`ε → 0⁺` (Theorem 9 / Appendix A.1, lines 455–472)**: whenever
+/-- **Impossibility of driving the Theorem 4 upper bound below `ε ^ 2` for fixed `(M, b₀)` as
+`ε → 0⁺` (Theorem 7 / Appendix A.1, `main.tex:455–472`)**: whenever
 `(M : ℝ) * ε ^ 2 < Q₃ * σ ^ 2 * b₀⁻¹` (`0 ≤ Q₁`, `0 < M`), for every `K > 0` the fixed-`M`
-Theorem 6 bound `(Q₁ + K * Q₃ * σ ^ 2 * b₀⁻¹) / ((M : ℝ) * K)` stays strictly above `ε ^ 2`. -/
+Theorem 4 bound `(Q₁ + K * Q₃ * σ ^ 2 * b₀⁻¹) / ((M : ℝ) * K)` stays strictly above `ε ^ 2`. -/
 theorem incr_bound_gt_eps_sq_of_lt {Q₁ Q₃ σ b₀ K ε : ℝ} {M : ℕ}
     (hQ₁ : 0 ≤ Q₁) (hM : 0 < M) (hK : 0 < K)
     (hMε : (M : ℝ) * ε ^ 2 < Q₃ * σ ^ 2 * b₀⁻¹) :
@@ -497,9 +500,9 @@ private lemma three_mul_sq_add_four_le_four_mul_two_pow :
         have hpow : 4 * 2 ^ (n + 1) = 2 * (4 * 2 ^ n) := by ring
         linarith
 
-/-- **Universal `Ω(ε⁻⁴)` lower bound on Appendix A.1's `sfoIncrExpEps` (Theorem 9 / Appendix A.1,
-lines 475–478)**: even if `M ≥ 1` and `b₀ > 0` vary freely with `ε > 0` subject to the positivity
-condition `Q₃ * σ ^ 2 * b₀⁻¹ < M * ε ^ 2`, for every `γ ≥ 2` we have
+/-- **Universal `Ω(ε⁻⁴)` lower bound on Appendix A.1's `sfoIncrExpEps` (Theorem 7 / Appendix A.1,
+`main.tex:475–478`)**: even if `M ≥ 1` and `b₀ > 0` vary freely with `ε > 0` subject to the
+positivity condition `Q₃ * σ ^ 2 * b₀⁻¹ < M * ε ^ 2`, for every `γ ≥ 2` we have
 `((3 / 4 : ℝ) * Q₁ * Q₃ * σ ^ 2) / ε ^ 4 < sfoIncrExpEps Q₁ Q₃ σ b₀ γ M ε`. Hence Appendix A.1's
 formula is never `O(ε⁻²)` as `ε → 0⁺`, and `sfoIncrExpEps_le_inv_sq` holds strictly in the
 non-asymptotic regime `2 * Q₃ * σ ^ 2 * b₀⁻¹ ≤ M * ε ^ 2`. -/
@@ -563,7 +566,100 @@ theorem sfoIncrExpEps_gt_inv_pow_four {Q₁ Q₃ σ b₀ γ ε : ℝ} {M : ℕ}
     (3 / 4 : ℝ) * ((Q₁ * Q₃ * σ ^ 2) / ε ^ 4) by ring]
   exact mul_le_mul_of_nonneg_right hratio (by positivity)
 
-/-! ### 3. End-to-End Discrete RSGD Trajectory SFO Complexity (Theorem 9 & Remark 10) -/
+/-- **Universal `Ω(ε⁻⁴)` lower bound on Appendix A.1's `sfoIncrExpEps` for any real `1 < γ`
+(Theorem 7 / Appendix A.1, `main.tex:332–334, 475–478`)**: even if `M ≥ 1` and `b₀ > 0` vary
+freely with `ε > 0` subject to `Q₃ * σ ^ 2 * b₀⁻¹ < M * ε ^ 2`, for every `1 < γ` we have
+`(min 1 ((γ - 1) / 4) * Q₁ * Q₃ * σ ^ 2) / ε ^ 4 < sfoIncrExpEps Q₁ Q₃ σ b₀ γ M ε`. -/
+theorem sfoIncrExpEps_gt_inv_pow_four_of_one_lt {Q₁ Q₃ σ b₀ γ ε : ℝ} {M : ℕ}
+    (hQ₁ : 0 < Q₁) (hQ₃ : 0 < Q₃) (hσ : 0 < σ) (hb₀ : 0 < b₀)
+    (hγ : 1 < γ) (hM : 1 ≤ M) (hε : 0 < ε)
+    (hpos : Q₃ * σ ^ 2 * b₀⁻¹ < (M : ℝ) * ε ^ 2) :
+    (min 1 ((γ - 1) / 4) * Q₁ * Q₃ * σ ^ 2) / ε ^ 4 <
+      sfoIncrExpEps Q₁ Q₃ σ b₀ γ M ε := by
+  rw [sfoIncrExpEps_def, stepPerPhaseEps_def]
+  have hM_pos : (0 : ℝ) < (M : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero (by omega))
+  have hε2_pos : 0 < ε ^ 2 := sq_pos_of_pos hε
+  have hγ1 : 0 < γ - 1 := sub_pos.mpr hγ
+  have hD_pos : 0 < (M : ℝ) * ε ^ 2 - Q₃ * σ ^ 2 * b₀⁻¹ := sub_pos.mpr hpos
+  have hD_lt : (M : ℝ) * ε ^ 2 - Q₃ * σ ^ 2 * b₀⁻¹ < (M : ℝ) * ε ^ 2 := by
+    have : 0 < Q₃ * σ ^ 2 * b₀⁻¹ := by positivity
+    linarith
+  have hb₀_gt : Q₃ * σ ^ 2 / ((M : ℝ) * ε ^ 2) < b₀ := by
+    rw [div_lt_iff₀ (mul_pos hM_pos hε2_pos)]
+    have hmul := mul_lt_mul_of_pos_right hpos hb₀
+    rw [mul_assoc, inv_mul_cancel₀ hb₀.ne', mul_one] at hmul
+    linarith
+  have hK_gt : Q₁ / ((M : ℝ) * ε ^ 2) < Q₁ / ((M : ℝ) * ε ^ 2 - Q₃ * σ ^ 2 * b₀⁻¹) :=
+    div_lt_div_of_pos_left hQ₁ hD_pos hD_lt
+  have hbern : ∀ i : ℕ, 1 + (i : ℝ) * (γ - 1) ≤ γ ^ i := by
+    intro i
+    induction i with
+    | zero => simp
+    | succ k ih =>
+      rw [Nat.cast_succ, pow_succ]
+      nlinarith [mul_nonneg hγ1.le (Nat.cast_nonneg (α := ℝ) k)]
+  have hgeom_sum : (γ ^ M - 1) / (γ - 1) = ∑ i ∈ Finset.range M, γ ^ i := by
+    rw [geom_sum_eq hγ.ne']
+  have hgeom_pos : 0 < (γ ^ M - 1) / (γ - 1) :=
+    div_pos (sub_pos.mpr (one_lt_pow₀ hγ (by omega))) hγ1
+  have hratio : min 1 ((γ - 1) / 4) ≤ (γ ^ M - 1) / ((γ - 1) * (M : ℝ) ^ 2) := by
+    rcases eq_or_lt_of_le hM with rfl | hM2
+    · have h1 : (γ ^ 1 - 1) / ((γ - 1) * ((1 : ℕ) : ℝ) ^ 2) = 1 := by
+        field_simp [hγ1.ne']; simp
+      rw [h1]
+      exact min_le_left _ _
+    · refine (min_le_right _ _).trans ?_
+      rw [le_div_iff₀ (mul_pos hγ1 (sq_pos_of_pos hM_pos))]
+      have hid : ∀ n : ℕ, 2 * ∑ i ∈ Finset.range n, (i : ℝ) = (n : ℝ) * ((n : ℝ) - 1) := by
+        intro n
+        induction n with
+        | zero => simp
+        | succ k ih =>
+          rw [Finset.sum_range_succ, mul_add, ih, Nat.cast_succ]
+          ring
+      have hM_ge2 : (2 : ℝ) ≤ (M : ℝ) := by exact_mod_cast hM2
+      have hsum_id_ge : (M : ℝ) ^ 2 / 4 ≤ ∑ i ∈ Finset.range M, (i : ℝ) := by
+        have h1 : (M : ℝ) ^ 2 / 2 ≤ (M : ℝ) * ((M : ℝ) - 1) := by nlinarith
+        linarith [hid M]
+      have hsum_ge :
+          (γ - 1) / 4 * (M : ℝ) ^ 2 ≤ ∑ i ∈ Finset.range M, γ ^ i := by
+        have hlin : ∑ i ∈ Finset.range M, (1 + (i : ℝ) * (γ - 1)) =
+            (M : ℝ) + (γ - 1) * ∑ i ∈ Finset.range M, (i : ℝ) := by
+          rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one,
+            ← Finset.sum_mul, mul_comm]
+        have hterm :
+            ∑ i ∈ Finset.range M, (1 + (i : ℝ) * (γ - 1)) ≤ ∑ i ∈ Finset.range M, γ ^ i :=
+          Finset.sum_le_sum fun i _ ↦ hbern i
+        rw [hlin] at hterm
+        have hmul := mul_le_mul_of_nonneg_left hsum_id_ge hγ1.le
+        linarith
+      have h1 : (γ - 1) / 4 * (M : ℝ) ^ 2 ≤ (γ ^ M - 1) / (γ - 1) := by
+        rw [hgeom_sum]
+        exact hsum_ge
+      have hmul := mul_le_mul_of_nonneg_right h1 hγ1.le
+      rw [div_mul_cancel₀ _ hγ1.ne'] at hmul
+      nlinarith
+  have hpref_gt :
+      (Q₃ * σ ^ 2 / ((M : ℝ) * ε ^ 2)) * ((γ ^ M - 1) / (γ - 1)) <
+        b₀ * (γ ^ M - 1) / (γ - 1) := by
+    rw [mul_div_assoc b₀]
+    exact mul_lt_mul_of_pos_right hb₀_gt hgeom_pos
+  have hprod_gt :
+      ((Q₃ * σ ^ 2 / ((M : ℝ) * ε ^ 2)) * ((γ ^ M - 1) / (γ - 1))) *
+          (Q₁ / ((M : ℝ) * ε ^ 2)) <
+        (b₀ * (γ ^ M - 1) / (γ - 1)) * (Q₁ / ((M : ℝ) * ε ^ 2 - Q₃ * σ ^ 2 * b₀⁻¹)) :=
+    mul_lt_mul'' hpref_gt hK_gt (by positivity) (by positivity)
+  refine lt_of_le_of_lt ?_ hprod_gt
+  have heq :
+      ((Q₃ * σ ^ 2 / ((M : ℝ) * ε ^ 2)) * ((γ ^ M - 1) / (γ - 1))) *
+          (Q₁ / ((M : ℝ) * ε ^ 2)) =
+        ((γ ^ M - 1) / ((γ - 1) * (M : ℝ) ^ 2)) * ((Q₁ * Q₃ * σ ^ 2) / ε ^ 4) := by
+    field_simp [hγ1.ne', hM_pos.ne', hε.ne']
+  rw [heq, show (min 1 ((γ - 1) / 4) * Q₁ * Q₃ * σ ^ 2) / ε ^ 4 =
+    min 1 ((γ - 1) / 4) * ((Q₁ * Q₃ * σ ^ 2) / ε ^ 4) by ring]
+  exact mul_le_mul_of_nonneg_right hratio (by positivity)
+
+/-! ### 3. End-to-End Discrete RSGD Trajectory SFO Complexity (Theorem 7 & Remark 1) -/
 
 section DiscreteTrajectorySFO
 
@@ -936,7 +1032,7 @@ theorem rsgd_expGrowthBSNat_polyDecayLR_sfo_complexity
 
 end DiscreteTrajectorySFO
 
-section Theorem9RSGDDisproofs
+section Theorem7RSGDDisproofs
 
 /-- Trajectory lower bound on the 1D quadratic RSGD model `(realAddRetraction, quadRealObj,
 quadRealComp σ)`: for any `T > 0`, learning rate `η` bounded below by `0 ≤ η_lo ≤ η t` on
@@ -975,17 +1071,17 @@ theorem le_minExpectedGradNormSq_quadRealComp {σ : ℝ} (x₀ : ℝ) {η_lo : �
         (div_nonneg (sq_nonneg σ) (Nat.cast_nonneg B_max)) (sq_nonneg _)
     exact le_trans (min_le_right _ _) (by linarith)
 
-/-- **Concrete RSGD Disproof of Fixed-`(M, b₀)` Asymptotic Reachability in Theorem 9 &
+/-- **Concrete RSGD Disproof of Fixed-`(M, b₀)` Asymptotic Reachability in Theorem 7 &
 Appendix A.1 (`main.tex:332–334, 458–478`)**: on `(ℝ, 𝓘(ℝ, ℝ))` with `R = realAddRetraction`,
 `f = quadRealObj`, `f_comp = quadRealComp σ`, `P = PMF.uniformFintype (Fin 2)`, `L_r = 1`,
 `f_star = 0`, `x₀ = 1`, and constant learning rate `constLR η_max` (`0 < η_max < 2`), for any
 fixed `0 < b₀`, `2 ≤ γ`, and `0 < M`:
 1. All standing RSGD hypotheses hold (`IsRetraction`, `IsRetractionSmooth`,
-   `IsBoundedVarianceEstimator`, `∀ x, 0 ≤ f x`, and positive Theorem 6 constants `Q₁ > 0`,
+   `IsBoundedVarianceEstimator`, `∀ x, 0 ≤ f x`, and positive Theorem 4 constants `Q₁ > 0`,
    `Q₃ > 0`);
 2. The non-empty small-`ε` threshold `epsBound` is strictly positive, and for every `0 < ε` with
    `ε ^ 2 < epsBound`, both `stepPerPhaseEps` and `sfoIncrExpEps` are strictly negative, the
-   Theorem 6 upper bound exceeds `ε ^ 2` for every `K > 0`, and **every** `K > 0` fails to
+   Theorem 4 upper bound exceeds `ε ^ 2` for every `K > 0`, and **every** `K > 0` fails to
    achieve `‖G_{M * K}‖² < ε²` (`ε ^ 2 < minExpectedGradNormSq`). -/
 theorem rsgd_expGrowthBSNat_constLR_fixedM_eps_counterexample
     {σ η_max : ℝ} {b₀ γ M : ℕ}
@@ -1071,7 +1167,7 @@ theorem rsgd_expGrowthBSNat_constLR_fixedM_eps_counterexample
 `f_comp = quadRealComp σ`, `P = PMF.uniformFintype (Fin 2)`, `L_r = 1`, `f_star = 0`, `x₀ = 1`,
 and `constLR η_max` (`0 < η_max < 2`):
 1. All standing RSGD hypotheses hold with `0 < Q₁` and `0 < Q₃Base` (and every `(b₀, γ, M, K)` with
-   `0 < b₀`, `2 ≤ γ`, `0 < M`, `0 < K` satisfies the exact Theorem 6 bound with `Q₃`);
+   `0 < b₀`, `2 ≤ γ`, `0 < M`, `0 < K` satisfies the exact Theorem 4 bound with `Q₃`);
 2. Whenever `(b₀, γ, M, ε)` (`0 < b₀`, `2 ≤ γ`, `1 ≤ M`, `0 < ε`) satisfies Appendix A.1's
    positivity condition `Q₃ * σ ^ 2 * (b₀ : ℝ)⁻¹ < (M : ℝ) * ε ^ 2` (which is inhabited for
    every `γ ≥ 2`, `M ≥ 1`, `ε > 0` by taking `b₀` sufficiently large), Appendix A.1's
@@ -1164,7 +1260,7 @@ theorem rsgd_expGrowthBSNat_constLR_sfoIncrExpEps_omega_inv_pow_four
         exact mul_lt_mul_of_pos_right (mul_lt_mul_of_pos_left hQ₃_lt hfac) (sq_pos_of_pos hσ)
       exact ⟨hbase_lt, sfoIncrExpEps_gt_inv_pow_four hQ₁ hQ₃ hσ hb₀_pos hγ_real hM hε hpos⟩
 
-end Theorem9RSGDDisproofs
+end Theorem7RSGDDisproofs
 
 /-! ### 4. Hyperparameter Trade-Off Analysis (Section 4.3 & Appendix B) -/
 

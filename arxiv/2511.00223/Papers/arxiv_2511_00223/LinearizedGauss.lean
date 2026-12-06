@@ -40,7 +40,7 @@ deflections `dx(x, y) = (u(x, y), v(x, y), w(x, y))`.
 ## Source correspondence
 
 Anchored to `main.tex` (`arXiv:2511.00223v1`, Section 2,
-equation `\label{eq:deltaK}` at lines 152–175):
+unnumbered linearized Gauss curvature equation at lines 152–175):
 - `Papers.arxiv_2511_00223.darbouxRot`, `Papers.arxiv_2511_00223.darbouxRot_eq_neg`,
   `Papers.arxiv_2511_00223.partialX_darbouxRot`,
   `Papers.arxiv_2511_00223.partialY_darbouxRot`.
@@ -155,6 +155,7 @@ private lemma partialY_vy_eq {f : ℝ² → ℝ} {dx : ℝ² → ℝ³} (hf : Co
 
 /-- Darboux rotation scalar `P(p) = u_y(p) + f_x(p) w_y(p)` associated with a surface `f` and
 displacement field `dx = (u, v, w)`. -/
+@[nolint defsWithUnderscore]
 def darbouxRot (f : ℝ² → ℝ) (dx : ℝ² → ℝ³) (p : ℝ²) : ℝ :=
   partialY (dispU dx) p + partialX f p * partialY (dispW dx) p
 
@@ -239,6 +240,7 @@ theorem partialY_darbouxRot {f : ℝ² → ℝ} {dx : ℝ² → ℝ³}
 
 /-- Hessian cofactor pairing
 `f_{yy} w_{xx} - 2 f_{xy} w_{xy} + f_{xx} w_{yy}` of two planar functions `f, w : ℝ² → ℝ`. -/
+@[nolint defsWithUnderscore]
 def hessianCofactorPairing (f w : ℝ² → ℝ) (p : ℝ²) : ℝ :=
   partialYY f p * partialXX w p - 2 * partialXY f p * partialXY w p +
     partialXX f p * partialYY w p

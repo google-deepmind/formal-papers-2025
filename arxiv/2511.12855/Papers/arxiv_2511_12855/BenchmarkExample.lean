@@ -78,6 +78,7 @@ namespace Papers.arxiv_2511_12855
 
 /-- The $5 \times 7$ integer matrix $A_{5 \times 7}$ from Section 2 (`compact.tex`, lines 403–407).
 -/
+@[nolint defsWithUnderscore]
 def benchmarkMatrixA : Matrix (Fin 5) (Fin 7) ℝ :=
   !![1, 2, 3, 4, 5, 6, 7;
      7, 6, 5, 4, 3, 2, 1;
@@ -85,8 +86,17 @@ def benchmarkMatrixA : Matrix (Fin 5) (Fin 7) ℝ :=
      1, 7, 1, 7, 1, 7, 1;
      7, 1, 7, 1, 7, 1, 7]
 
+/-- Definitional unfolding of `benchmarkMatrixA`. -/
+theorem benchmarkMatrixA_def : benchmarkMatrixA =
+    !![1, 2, 3, 4, 5, 6, 7;
+       7, 6, 5, 4, 3, 2, 1;
+       1, 2, 3, 4, 3, 2, 1;
+       1, 7, 1, 7, 1, 7, 1;
+       7, 1, 7, 1, 7, 1, 7] := by rfl
+
 /-- The row permutation $(0, 1, 2, 3, 4) \mapsto (1, 3, 2, 0, 4)$ from Section 2
 (`compact.tex`, line 425). -/
+@[nolint defsWithUnderscore]
 def benchmarkPerm : Equiv.Perm (Fin 5) where
   toFun
     | 0 => 1
@@ -103,8 +113,19 @@ def benchmarkPerm : Equiv.Perm (Fin 5) where
   left_inv i := by fin_cases i <;> rfl
   right_inv i := by fin_cases i <;> rfl
 
+/-- Evaluation of `benchmarkPerm`. -/
+theorem benchmarkPerm_apply (i : Fin 5) :
+    benchmarkPerm i = match i with | 0 => 1 | 1 => 3 | 2 => 2 | 3 => 0 | 4 => 4 := by
+  fin_cases i <;> rfl
+
+/-- Evaluation of `benchmarkPerm.symm`. -/
+theorem benchmarkPerm_symm_apply (i : Fin 5) :
+    benchmarkPerm.symm i = match i with | 0 => 3 | 1 => 0 | 2 => 2 | 3 => 1 | 4 => 4 := by
+  fin_cases i <;> rfl
+
 /-- Exact rational $5 \times 4$ lower-trapezoidal factor $L$ of `benchmarkMatrixA`
 (`compact.tex`, lines 411–415). -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkL : Matrix (Fin 5) (Fin 4) ℝ :=
   !![7, 0,      0,       0;
      1, 43 / 7, 0,       0;
@@ -112,16 +133,33 @@ noncomputable def benchmarkL : Matrix (Fin 5) (Fin 4) ℝ :=
      1, 8 / 7,  96 / 43, 2;
      7, -5,     96 / 43, 2]
 
+/-- Definitional unfolding of `benchmarkL`. -/
+theorem benchmarkL_def : benchmarkL =
+    !![7, 0,      0,       0;
+       1, 43 / 7, 0,       0;
+       1, 8 / 7,  96 / 43, 0;
+       1, 8 / 7,  96 / 43, 2;
+       7, -5,     96 / 43, 2] := by rfl
+
 /-- Exact rational $4 \times 7$ row-echelon factor $U$ of `benchmarkMatrixA`
 (`compact.tex`, lines 420–423). -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkU : Matrix (Fin 4) (Fin 7) ℝ :=
   !![1, 6 / 7, 5 / 7,  4 / 7,   3 / 7,   2 / 7,   1 / 7;
      0, 1,     2 / 43, 45 / 43, 4 / 43,  47 / 43, 6 / 43;
      0, 0,     1,      1,       53 / 48, 5 / 24,  5 / 16;
      0, 0,     0,      0,       1,       2,       3]
 
+/-- Definitional unfolding of `benchmarkU`. -/
+theorem benchmarkU_def : benchmarkU =
+    !![1, 6 / 7, 5 / 7,  4 / 7,   3 / 7,   2 / 7,   1 / 7;
+       0, 1,     2 / 43, 45 / 43, 4 / 43,  47 / 43, 6 / 43;
+       0, 0,     1,      1,       53 / 48, 5 / 24,  5 / 16;
+       0, 0,     0,      0,       1,       2,       3] := by rfl
+
 /-- Exact rational $7 \times 5$ Moore–Penrose pseudoinverse $A^+$ of `benchmarkMatrixA`
 (`compact.tex`, lines 428–434). -/
+@[nolint defsWithUnderscore]
 noncomputable def benchmarkPinv : Matrix (Fin 7) (Fin 5) ℝ :=
   !![-107 / 4480,  373 / 4480, -3 / 20,  11 / 640,  27 / 640;
      -3 / 280,     17 / 280,   -1 / 10,  7 / 120,  -1 / 120;
@@ -130,6 +168,16 @@ noncomputable def benchmarkPinv : Matrix (Fin 7) (Fin 5) ℝ :=
       17 / 4480,  -143 / 4480,  3 / 20, -83 / 1920, 29 / 1920;
       17 / 280,   -3 / 280,    -1 / 10,  7 / 120,  -1 / 120;
       373 / 4480, -107 / 4480, -3 / 20,  11 / 640,  27 / 640]
+
+/-- Definitional unfolding of `benchmarkPinv`. -/
+theorem benchmarkPinv_def : benchmarkPinv =
+    !![-107 / 4480,  373 / 4480, -3 / 20,  11 / 640,  27 / 640;
+       -3 / 280,     17 / 280,   -1 / 10,  7 / 120,  -1 / 120;
+       -143 / 4480,  17 / 4480,   3 / 20, -83 / 1920, 29 / 1920;
+       -3 / 160,    -3 / 160,     1 / 5,  -1 / 480,  -17 / 480;
+        17 / 4480,  -143 / 4480,  3 / 20, -83 / 1920, 29 / 1920;
+        17 / 280,   -3 / 280,    -1 / 10,  7 / 120,  -1 / 120;
+        373 / 4480, -107 / 4480, -3 / 20,  11 / 640,  27 / 640] := by rfl
 
 /-- Exact matrix factorization `benchmarkPerm.permMatrix ℝ * benchmarkMatrixA =
 benchmarkL * benchmarkU`. -/
@@ -276,10 +324,17 @@ theorem benchmark_compactSelfPinvMul_self :
 /-! ### 2. Non-Real Rank-Deficient Complex Witness -/
 
 /-- A $3 \times 4$ non-real rank-2 complex matrix witness (`row 2 = row 0 + row 1`). -/
+@[nolint defsWithUnderscore]
 noncomputable def complexBenchmarkMatrix : Matrix (Fin 3) (Fin 4) ℂ :=
   !![1, Complex.I, 0,         1 + Complex.I;
      0, 1,         Complex.I, 1 - Complex.I;
      1, 1 + Complex.I, Complex.I, 2]
+
+/-- Definitional unfolding of `complexBenchmarkMatrix`. -/
+theorem complexBenchmarkMatrix_def : complexBenchmarkMatrix =
+    !![1, Complex.I, 0,         1 + Complex.I;
+       0, 1,         Complex.I, 1 - Complex.I;
+       1, 1 + Complex.I, Complex.I, 2] := by rfl
 
 /-- Joint non-vacuity theorem over `ℂ`: `complexBenchmarkMatrix` is nonzero, has genuinely
 non-real entries, is rank-deficient (`rank < 3`), and satisfies all three compact in-place

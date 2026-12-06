@@ -27,9 +27,9 @@ import TauCeti.Probability.Distributions.Multinomial.Marginal
 
 Formalizes Remark 3.4 (`CinqueOrsingher_InteractingPointProcesses_03.tex`, lines 722–769)
 and constructs a concrete particle-process witness for the homogeneous death-migration process:
-- **Remark 3.4 (Pure migration)**: `(3.32)`–`(3.35)` (`pureMigB₁_eq_one_sub`,
+- **Remark 3.4 (Pure migration)**: `(3.32)`–`(3.38)` (`pureMigB₁_eq_one_sub`,
   `pureMigB₂_eq_one_sub`), binomial convolution decomposition, stationary binomial limit,
-  marginal Kolmogorov forward ODE `(3.34)`, and marginal PGF PDE `(3.35)`;
+  marginal Kolmogorov forward ODE `(3.37)`, and marginal PGF PDE `(3.38)`;
 - **Non-vacuity witness**: explicit product-measure coupling of independent particles with
   right-continuous nonincreasing total population
   (`exists_isBirthDeathMigrationProcess_deathMigration`).
@@ -38,9 +38,9 @@ and constructs a concrete particle-process witness for the homogeneous death-mig
 
 - Equation `(3.32)` (line 725, `arXiv:2510.12531v1`): prints $\bar{B}_2(t) = 1 - \bar{A}_1(t)$
   instead of $\bar{B}_1(t) = 1 - \bar{A}_1(t)$ (`pureMigB₁_eq_one_sub`).
-- Equation `(3.34)` (line 759, `arXiv:2510.12531v1`): prints $+\eta_2(n_1 + n_2 - k) p_{k-1}(t)$
+- Equation `(3.37)` (line 759, `arXiv:2510.12531v1`): prints $+\eta_2(n_1 + n_2 - k) p_{k-1}(t)$
   instead of $+\eta_2(n_1 + n_2 - (k - 1)) p_{k-1}(t)$ (`hasDerivWithinAt_pureMig_fst_prob`).
-- Equation `(3.35)` (line 766, `arXiv:2510.12531v1`): prints $-\eta_2(n_1 + n_2)(u - 1)\bar G$ and
+- Equation `(3.38)` (line 766, `arXiv:2510.12531v1`): prints $-\eta_2(n_1 + n_2)(u - 1)\bar G$ and
   $+u(\eta_1 + \eta_2)$; the true coefficients are $+\eta_2(n_1 + n_2)(u - 1)\bar G$ and
   $+u(\eta_1 - \eta_2)$ (`hasDerivWithinAt_pureMig_fst_pgf`).
 -/
@@ -54,7 +54,7 @@ open scoped ENNReal NNReal ProbabilityTheory Topology
 
 namespace Papers.arxiv_2510_12531
 
-/-! ### 1. Remark 3.4: Pure Migration Process `(3.32)`–`(3.35)` -/
+/-! ### 1. Remark 3.4: Pure Migration Process `(3.32)`–`(3.38)` -/
 
 section Remark3_4
 
@@ -388,7 +388,7 @@ theorem IsBirthDeathMigrationProcess.tendsto_pureMig_fst_prob
   simp only [binomial_singleton, ENNReal.toReal_mul, coe_pureMigProb₁, coe_pureMigProb₂]
   rw [ENNReal.toReal_ofReal (by positivity), ENNReal.toReal_ofReal (by positivity)]
 
-/-- **Pure-migration marginal ODE `(3.34)`** (repairing line 759's $n_1 + n_2 - (k - 1)$): for
+/-- **Pure-migration marginal ODE `(3.37)`** (repairing line 759's $n_1 + n_2 - (k - 1)$): for
 $0 \le k \le n_1 + n_2$ and $t \ge 0$,
 $\frac{d}{dt} p_k(t) = -(\eta_1 k + \eta_2(n_1 + n_2 - k)) p_k(t) + \eta_1(k + 1) p_{k+1}(t) +
 \mathbf{1}_{k \ge 1}\,\eta_2(n_1 + n_2 - (k - 1)) p_{k-1}(t)$. -/
@@ -438,7 +438,7 @@ theorem IsBirthDeathMigrationProcess.hasDerivWithinAt_pureMig_fst_prob
     · rw [show n₁ + n₂ - k + 1 = n₁ + n₂ - (k - 1) by omega, hpeq ht (k - 1) (by omega)]
   rw [hterm1, hterm2]
 
-/-- **Pure-migration marginal PGF PDE `(3.35)`** (repairing both signs on line 766): for all
+/-- **Pure-migration marginal PGF PDE `(3.38)`** (repairing both signs on line 766): for all
 $t \ge 0$ and $u \in \mathbb{R}$,
 $\frac{\partial \bar G}{\partial t} = \eta_2(n_1 + n_2)(u - 1)\bar G -
 (\eta_2 u^2 + u(\eta_1 - \eta_2) - \eta_1)\frac{\partial \bar G}{\partial u}$. -/

@@ -21,7 +21,7 @@ public import Papers.arxiv_2507_08397.NestedSubrepresentations
 
 This module formalizes Section 4.1 (`Paper-AMC2025-nbvan-v6.tex`, lines 923–967) of
 Bich Van Nguyen and Nguyen Cao Manh Thang, *"Representation Theory of $UT_3(\mathbb{F}_3)$ and its
-Applications to Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397`).
+Applications to Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397v1`).
 
 Section 4.1 structures a $\mathrm{UT}_3(\mathbb{F}_3)$-equivariant G-CNN directly on the $11$
 irreducible representations `ut3Irrep`: block-Kronecker filters
@@ -80,7 +80,7 @@ $\mathrm{UT}_3(\mathbb{F}_3)$.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_08397
 
@@ -93,6 +93,7 @@ section IrrepWiseGCNN
 /-- Block-Kronecker equivariant filter on `directSumPow ut3Irrep C_in →ₗ[ℂ] directSumPow ut3Irrep
 C_out` determined by irrep-wise channel matrices `A j g : Matrix (Fin (C_out j)) (Fin (C_in j)) ℂ`,
 corresponding to $\Psi_{j j}(g) = A^{(j)}(g) \otimes I_{d_j}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3IrrepFilter {C_in C_out : Fin 11 → ℕ}
     (A : ∀ j : Fin 11, TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3) →
       Matrix (Fin (C_out j)) (Fin (C_in j)) ℂ)
@@ -164,6 +165,7 @@ theorem toMatrix_ut3IrrepFilter_diag {C_in C_out : Fin 11 → ℕ}
 
 /-- Irrep-wise $\mathrm{UT}_3(\mathbb{F}_3)$ group convolution layer:
 `[f_j^{(ℓ+1)}](x)_r = ∑_{y ∈ G} ∑_l A_j(x⁻¹ y)_{r l} f_j^{(ℓ)}(y)_l`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3IrrepWiseConv {C_in C_out : Fin 11 → ℕ}
     (f : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3) →
       ∀ j : Fin 11, Fin (C_in j) → Fin (ut3IrrepDim j) → ℂ)
@@ -311,6 +313,7 @@ section UnitarityAndNormNonlinearity
 
 /-- Realization of `ut3Irrep j` on the complex Hilbert space
 `EuclideanSpace ℂ (Fin (ut3IrrepDim j))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3IrrepEuclidean (j : Fin 11) :
     Representation ℂ (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3))
       (EuclideanSpace ℂ (Fin (ut3IrrepDim j))) where
@@ -376,6 +379,7 @@ theorem norm_ut3IrrepEuclidean (j : Fin 11)
 
 /-- Zero-guarded norm nonlinearity $\sigma_\phi(v) = (\phi(\|v\|) / \|v\|) \cdot v$ (vanishing at
 $v = 0$) on `EuclideanSpace ℂ (Fin d)` for a scalar activation function `φ : ℝ → ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normNonlinearity {d : ℕ} (φ : ℝ → ℝ)
     (v : EuclideanSpace ℂ (Fin d)) : EuclideanSpace ℂ (Fin d) :=
   if v = 0 then 0 else ((φ ‖v‖ / ‖v‖ : ℝ) : ℂ) • v
@@ -415,6 +419,7 @@ theorem normNonlinearity_ut3IrrepEuclidean (j : Fin 11) (φ : ℝ → ℝ)
 
 /-- Pointwise norm nonlinearity applied to a steerable feature map
 `f : UT_3(𝔽_3) → EuclideanSpace ℂ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def normNonlinearityFeatureMap {d : ℕ} (φ : ℝ → ℝ)
     (f : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3) → EuclideanSpace ℂ (Fin d))
     (x : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)) : EuclideanSpace ℂ (Fin d) :=
@@ -494,6 +499,16 @@ theorem ut3MixedRep_kronecker_filter_partition_and_nested_chain :
           Fin (m' i) × Fin (TauCeti.characterDegree ℂ i)) ≃
             Fin (Module.finrank ℂ (∀ j : Fin 11, Fin (m j) → Fin (ut3IrrepDim j) → ℂ)))
         (Q : GL (Fin (Module.finrank ℂ (∀ j : Fin 11, Fin (m j) → Fin (ut3IrrepDim j) → ℂ))) ℂ),
+        Nonempty (ρ.Equiv (directSumPow (TauCeti.irreducibleRepresentation ℂ) m')) ∧
+        (∀ u : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3),
+          (((Q⁻¹ : Matrix _ _ ℂ) *
+            LinearMap.toMatrix (Module.finBasis ℂ _) (Module.finBasis ℂ _) (ρ u) *
+            (Q : Matrix _ _ ℂ)).submatrix eV eV) =
+          Matrix.blockDiagonal' fun i ↦
+            Matrix.kroneckerMap (· * ·) (1 : Matrix (Fin (m' i)) (Fin (m' i)) ℂ)
+              (LinearMap.toMatrix (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ i)))
+                (Pi.basisFun ℂ (Fin (TauCeti.characterDegree ℂ i)))
+                (TauCeti.irreducibleRepresentation ℂ i u))) ∧
         ∀ ψ, IsEquivariantFilter ρ ρ ψ →
           ∃! A : ∀ i : Fin (Nat.card (ConjClasses
             (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)))),
@@ -509,8 +524,15 @@ theorem ut3MixedRep_kronecker_filter_partition_and_nested_chain :
                     (Fin (TauCeti.characterDegree ℂ i)) ℂ)) ∧
       (∃ (V_chain W_chain : Fin 4 → Subrepresentation ρ)
         (Ψ : IntertwiningMap (steerableFeatureRep ρ) (steerableFeatureRep ρ)),
+        Ψ ≠ 0 ∧
+        (∃ (ψ_conv : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3) →
+          (∀ j : Fin 11, Fin (m j) → Fin (ut3IrrepDim j) → ℂ) →ₗ[ℂ]
+            (∀ j : Fin 11, Fin (m j) → Fin (ut3IrrepDim j) → ℂ))
+          (hψ_conv : IsEquivariantFilter ρ ρ ψ_conv),
+          Ψ = steerableConvIntertwiner hψ_conv) ∧
         StrictMono V_chain ∧ StrictMono W_chain ∧
         V_chain 0 = ⊥ ∧ V_chain 3 = ⊤ ∧ W_chain 0 = ⊥ ∧ W_chain 3 = ⊤ ∧
+        (∀ i : Fin 3, W_chain i.castSucc = convImageSubrep Ψ (V_chain i.castSucc)) ∧
         ∀ i : Fin 4,
           (featureSubrep (V_chain i)).toSubmodule.map Ψ.toLinearMap ≤
             (featureSubrep (W_chain i)).toSubmodule) := by
@@ -529,7 +551,7 @@ theorem ut3MixedRep_kronecker_filter_partition_and_nested_chain :
           (∀ j : Fin 11, Fin (m j) → Fin (ut3IrrepDim j) → ℂ)) = 675 := by
     rw [finrank_unconstrainedFilterSpace_ut3]
     simp [m, Fin.sum_univ_succ, ut3IrrepDim_def]
-  obtain ⟨m', eV, Q, _, hpart⟩ :=
+  obtain ⟨m', eV, Q, _, hρ_eq, hρ_diag, hpart⟩ :=
     exists_invertible_matrix_self_kronecker_filter_partition ρ (Module.finBasis ℂ _)
   let S : Fin 4 → Finset (Fin 11) := ![∅, {0}, {0, 3}, {0, 3, 9}]
   let V_chain : Fin 4 → Subrepresentation ρ := fun i ↦ ut3SupportSubrep (S i)
@@ -552,7 +574,8 @@ theorem ut3MixedRep_kronecker_filter_partition_and_nested_chain :
     exact Fin.elim0 (hzero ▸ r)
   have hS_mono : Monotone S := by
     intro a b hab
-    fin_cases a <;> fin_cases b <;> simp_all [S]
+    fin_cases a <;> fin_cases b <;>
+      first | exact absurd hab (by decide) | simp [S]
   have hVmono : Monotone V_chain := fun a b hab v hv j hj ↦ hv j (fun hmem ↦ hj (hS_mono hab hmem))
   have hV_ne : ∀ {j : Fin 11} {a b : Fin 4}, j ∈ S b → j ∉ S a → m j = 1 →
       V_chain a ≠ V_chain b := by
@@ -596,6 +619,16 @@ theorem ut3MixedRep_kronecker_filter_partition_and_nested_chain :
       simp [A_id, hne]
     · intro hx
       exact absurd (Finset.mem_univ x) hx
+  have hΨ_ne : Ψ ≠ 0 := by
+    intro h0
+    let f₀ : TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3) →
+        ∀ j : Fin 11, Fin (m j) → Fin (ut3IrrepDim j) → ℂ := fun _ _ _ _ ↦ 1
+    have hf0 := congrFun (LinearMap.congr_fun (congrArg IntertwiningMap.toLinearMap h0) f₀) 1
+    rw [show Ψ.toLinearMap f₀ = f₀ from hΨ_eq f₀] at hf0
+    have hm0 : (0 : ℕ) < m 0 := by simp [m]
+    have hd0 : (0 : ℕ) < ut3IrrepDim 0 := by rw [ut3IrrepDim_of_lt_nine (by decide)]; decide
+    have h10 := congrFun (congrFun (congrFun hf0 0) ⟨0, hm0⟩) ⟨0, hd0⟩
+    simp [f₀] at h10
   have hconv_id : ∀ U : Subrepresentation ρ, convImageSubrep Ψ U = U := fun U ↦ by
     apply le_antisymm
     · rw [convImageSubrep_le_iff]
@@ -605,7 +638,7 @@ theorem ut3MixedRep_kronecker_filter_partition_and_nested_chain :
       rw [← Subrepresentation.mem_toSubmodule, convImageSubrep_def]
       refine Submodule.subset_span ?_
       rw [rawEvalSet_def]
-      refine ⟨fun _ ↦ v, fun _ ↦ hv, 1, ?_⟩
+      refine ⟨fun _ ↦ v, mem_featureSubrep_iff.mpr fun _ ↦ hv, 1, ?_⟩
       exact congrFun (hΨ_eq (fun _ ↦ v)) 1
   obtain ⟨W_chain, hW0, hW3, _, hW_eq, hW_map⟩ :=
     exists_nested_subrepresentation_chain (by decide : 1 ≤ 3) V_chain hV0 hVmono Ψ
@@ -616,8 +649,10 @@ theorem ut3MixedRep_kronecker_filter_partition_and_nested_chain :
       exact hV3.symm
     · rw [hW_eq i', hconv_id]
   have hWstrict : StrictMono W_chain := hW_eq_V ▸ hVstrict
-  exact ⟨hdim, heq, hunc, ⟨m', eV, Q, hpart⟩,
-    ⟨V_chain, W_chain, Ψ, hVstrict, hWstrict, hV0, hV3, hW0, hW3, hW_map⟩⟩
+  exact ⟨hdim, heq, hunc, ⟨m', eV, Q, hρ_eq, hρ_diag, hpart⟩,
+    ⟨V_chain, W_chain, Ψ, hΨ_ne,
+      ⟨ut3IrrepFilter A_id, isEquivariantFilter_ut3IrrepFilter A_id, rfl⟩,
+      hVstrict, hWstrict, hV0, hV3, hW0, hW3, hW_eq, hW_map⟩⟩
 
 end IntendedDomainWitness
 

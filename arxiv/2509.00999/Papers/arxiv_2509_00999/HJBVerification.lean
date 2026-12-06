@@ -13,10 +13,12 @@ module
 public import Papers.arxiv_2509_00999.SmoothPasteMoll
 public import TauCeti.MeasureTheory.Measure.NNReal
 
+import Papers.arxiv_2509_00999.ScaleHJB
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Probability.Independence.Integration
 import Mathlib.Probability.Process.Adapted
+import Mathlib.Tactic.Linter.Style
 import TauCeti.Analysis.Calculus.Taylor.Basic
 import TauCeti.Probability.BrownianMotion.Filtered
 import TauCeti.Probability.BrownianMotion.Integral.Elementary
@@ -25,7 +27,7 @@ import TauCeti.Probability.BrownianMotion.Integral.Elementary
 # HJB Verification Supporting Lemmas via Smooth-Paste Mollification (`arXiv:2509.00999v1`)
 
 Supporting analytical and stochastic-calculus lemmas for the HJB verification upper bound
-(`Lemma \ref{HJB}`, lines 340–380 of `mainrevisionarxiv.tex`),
+(Lemma 1, lines 340–380 of `mainrevisionarxiv.tex`),
 supporting `HJBVerificationStep.lean`, `HJBVerificationBound.lean`, and `hjb_verification_bound`
 in `VerificationAndMain.lean`:
 * Exact agreement of `smoothPasteGlobal` with `candidateValue` on the active domain
@@ -48,12 +50,12 @@ in `VerificationAndMain.lean`:
 ## Source correspondence
 
 * `mainrevisionarxiv.tex` (`arXiv:2509.00999v1`):
-  * Supporting lemmas for Section 2.2, `Lemma \ref{HJB}` (lines 340–380), used in
+  * Supporting lemmas for Section 2.2, Lemma 1 (lines 340–380), used in
     `HJBVerificationStep.lean`, `HJBVerificationBound.lean`, and `hjb_verification_bound` in
     `VerificationAndMain.lean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -220,9 +222,11 @@ lemma integral_Ioc_indicator_logPrice_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
       ((ae_restrict_mem measurableSet_Ioc).mono fun s _ ↦ ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (integral_nonneg fun ω ↦ indicator_nonneg
       (fun _ _ ↦ zero_le_one) _)]
-    have hfs_meas : Measurable (f s) := (measurable_const.indicator measurableSet_Ioo).comp
-      ((((hB.adapted s).mono (ℱ.le s) le_rfl).const_mul σ).const_add (x +
-        (r - σ ^ 2 / 2) * (s : ℝ)))
+    have hfs_meas : Measurable (f s) := by
+      simp_rw [f, funext (logPrice_apply x r σ B s)]
+      exact (measurable_const.indicator measurableSet_Ioo).comp
+        ((((hB.adapted s).mono (ℱ.le s) le_rfl).const_mul σ).const_add (x +
+          (r - σ ^ 2 / 2) * (s : ℝ)))
     have hfs_int : Integrable (f s) P :=
       (integrable_const (1 : ℝ)).mono' hfs_meas.aestronglyMeasurable (.of_forall fun ω ↦ by
         rw [Real.norm_eq_abs]; dsimp only [f]; simp only [Set.indicator_apply]
@@ -779,7 +783,7 @@ private lemma integral_step_rem_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
           ((hXt_m.sub hXs_m).pow_const 2)))))
   have hR_le_dom : ∀ ω, |R_term ω| ≤ domR ω := fun ω ↦ by
     have hδX : X t ω - X s ω = μ_d * Δ + σ * (B t ω - B s ω) := by
-      dsimp only [X, μ_d, Δ, logPrice_apply]; ring
+      dsimp only [X, μ_d, Δ]; rw [logPrice_apply, logPrice_apply]; ring
     have hsq : (X t ω - X s ω) ^ 2 ≤ 2 * (μ_d ^ 2 * Δ ^ 2 + σ ^ 2 * (B t ω - B s ω) ^ 2) := by
       rw [hδX]; nlinarith [sq_nonneg (μ_d * Δ - σ * (B t ω - B s ω))]
     have hfour : (X t ω - X s ω) ^ 4 ≤ 8 * (μ_d ^ 4 * Δ ^ 4 + σ ^ 4 * (B t ω - B s ω) ^ 4) := by
@@ -915,7 +919,7 @@ private lemma integral_step_diff_le {Ω : Type*} {mΩ : MeasurableSpace Ω}
         η ω * (Et * (φ (X t ω) - taylorWithinEval φ 2 univ (X s ω) (X t ω))) := by
     ext ω
     have hδX : X t ω - X s ω = μ_d * Δ + σ * (B t ω - B s ω) := by
-      dsimp only [X, μ_d, Δ, logPrice_apply]; ring
+      dsimp only [X, μ_d, Δ]; rw [logPrice_apply, logPrice_apply]; ring
     dsimp only [g, μ_eval, M_t, Q_t, D_err]
     rw [TauCeti.taylorWithinEval_univ_two, hδX, bsGenerator_def]; ring
   have h12 : Integrable (fun ω ↦ M_t ω + Q_t ω) P := hM_int.add hQ_int
@@ -1158,7 +1162,7 @@ lemma integral_mul_stopped_exp_neg_mul_comp_sub {Ω : Type*} {mΩ : MeasurableSp
 
 /-- Compactly supported $C^2$ cutoff function equal to $1$ on $[a_0, b_0]$ and $0$ outside
 $[a_0 - 4, b_0 + 4]$. -/
-def smoothCutoff (a₀ b₀ y : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def smoothCutoff (a₀ b₀ y : ℝ) : ℝ :=
   blendStep (y - a₀ + 2) * blendStep (b₀ - y + 2)
 
 lemma smoothCutoff_properties (a₀ b₀ : ℝ) :
@@ -1258,7 +1262,7 @@ lemma exists_bdd_cutoff_mul (r σ a₀ b₀ : ℝ) {φ : ℝ → ℝ} (hφ : Con
     exact ⟨hψ_at, by rw [bsGenerator_def, bsGenerator_def, hψ_at, hd1, hd2]⟩
 
 /-- Coefficient of $e^y$ in the Case-2 continuation formula `valueCase2 r σ K c y m`. -/
-def v2ExpCoeff (r σ K c m : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def v2ExpCoeff (r σ K c m : ℝ) : ℝ :=
   ((K - Real.exp (m - c)) * Real.exp (scaleGamma r σ * m) -
     valueComp8 r σ K c m * Real.exp (scaleGamma r σ * (m - c))) /
     (Real.exp (m - c + scaleGamma r σ * m) - Real.exp (m + scaleGamma r σ * (m - c)))
@@ -1268,10 +1272,12 @@ lemma v2ExpCoeff_def (r σ K c m : ℝ) :
     v2ExpCoeff r σ K c m =
       ((K - Real.exp (m - c)) * Real.exp (scaleGamma r σ * m) -
         valueComp8 r σ K c m * Real.exp (scaleGamma r σ * (m - c))) /
-        (Real.exp (m - c + scaleGamma r σ * m) - Real.exp (m + scaleGamma r σ * (m - c))) := rfl
+        (Real.exp (m - c + scaleGamma r σ * m) -
+          Real.exp (m + scaleGamma r σ * (m - c))) := by
+  rfl
 
 /-- Coefficient of $e^{\gamma y}$ in the Case-2 continuation formula `valueCase2 r σ K c y m`. -/
-def v2GammaCoeff (r σ K c m : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def v2GammaCoeff (r σ K c m : ℝ) : ℝ :=
   (valueComp8 r σ K c m * Real.exp (m - c) - (K - Real.exp (m - c)) * Real.exp m) /
     (Real.exp (m - c + scaleGamma r σ * m) - Real.exp (m + scaleGamma r σ * (m - c)))
 
@@ -1279,7 +1285,9 @@ def v2GammaCoeff (r σ K c m : ℝ) : ℝ :=
 lemma v2GammaCoeff_def (r σ K c m : ℝ) :
     v2GammaCoeff r σ K c m =
       (valueComp8 r σ K c m * Real.exp (m - c) - (K - Real.exp (m - c)) * Real.exp m) /
-        (Real.exp (m - c + scaleGamma r σ * m) - Real.exp (m + scaleGamma r σ * (m - c))) := rfl
+        (Real.exp (m - c + scaleGamma r σ * m) -
+          Real.exp (m + scaleGamma r σ * (m - c))) := by
+  rfl
 
 lemma valueCase2_eq_v2Coeffs {r σ K c : ℝ}
     (hr : 0 < r) (hσ : 0 < σ) (hc : 0 < c) (y m : ℝ) :
@@ -1327,9 +1335,12 @@ lemma continuous_smoothPasteMoll {r σ K c ε : ℝ}
   let hL : ℝ → ℝ := smoothPasteLeft K
   let hR : ℝ → ℝ := smoothPasteRight r σ K c
   let gε : ℝ → ℝ := fun u ↦ hL u + blendStep ((u - a) / ε) * (hR u - hL u)
-  have hhL : Continuous hL := continuous_const.sub Real.continuous_exp
+  have hhL : Continuous hL := by
+    simp_rw [hL, funext (smoothPasteLeft_def K)]
+    exact continuous_const.sub Real.continuous_exp
   have hhR : Continuous hR := by
     have hs : Continuous (fun u : ℝ ↦ u - a) := continuous_id.sub continuous_const
+    simp_rw [hR, funext (smoothPasteRight_def r σ K c), scaleZ_def, scaleW_def]
     exact (continuous_const.mul (((Real.continuous_exp.comp (continuous_const.mul hs)).sub
       (continuous_const.mul (Real.continuous_exp.comp hs))).div_const _)).sub
       (continuous_const.mul (continuous_const.mul ((Real.continuous_exp.comp hs).sub
@@ -1352,7 +1363,8 @@ lemma continuous_smoothPasteMoll {r σ K c ε : ℝ}
     rcases hp'.eq_or_lt with heq | hlt
     · rw [smoothPasteMoll_def]; dsimp only; split_ifs with h
       · have hadd : valueCase2 r σ K c p.1 p.2 = hR p.1 := by
-          rw [← heq, valueCase2_at_add hr hσ hc]
+          dsimp only [hR]
+          rw [← heq, valueCase2_at_add hr hσ hc, smoothPasteRight_def]
           exact valueCase1_eq_linear_comb hr hσ hK hc (by linarith : a + c ≠ a)
         dsimp only [Pi.add_apply, Pi.sub_apply, Function.comp_apply]
         rw [hadd]; dsimp only [gε, hL, hR, a]; ring
@@ -1366,8 +1378,7 @@ lemma continuous_smoothPasteMoll {r σ K c ε : ℝ}
     (isClosed_le continuous_const continuous_snd)
 
 /-- Uniform $N$-step dyadic-style partition grid point $T k / N \in \mathbb{R}_{\ge 0}$. -/
-def gridTime (T : ℝ≥0) (N k : ℕ) : ℝ≥0 :=
-  T * (k : ℝ≥0) / (N : ℝ≥0)
+@[nolint defsWithUnderscore] def gridTime (T : ℝ≥0) (N k : ℕ) : ℝ≥0 := T * (k : ℝ≥0) / (N : ℝ≥0)
 
 lemma gridTime_zero (T : ℝ≥0) (N : ℕ) : gridTime T N 0 = 0 := by simp [gridTime]
 
@@ -1389,8 +1400,12 @@ lemma gridTime_sub_coe (T : ℝ≥0) {N : ℕ} (hN : 0 < N) (k : ℕ) :
 
 /-- Modulus of continuity $\sup \{|f(s) - f(t)| : 0 \le s, t \le T,\ |s - t| \le \delta\}$
 of a path $f : \mathbb{R}_{\ge 0} \to \mathbb{R}$ on $[0, T]$. -/
-def pathModulus (f : ℝ≥0 → ℝ) (T : ℝ≥0) (δ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def pathModulus (f : ℝ≥0 → ℝ) (T : ℝ≥0) (δ : ℝ) : ℝ :=
   sSup {d : ℝ | ∃ s t : ℝ≥0, s ≤ T ∧ t ≤ T ∧ |(s : ℝ) - (t : ℝ)| ≤ δ ∧ d = |f s - f t|}
+
+lemma pathModulus_def (f : ℝ≥0 → ℝ) (T : ℝ≥0) (δ : ℝ) : pathModulus f T δ =
+    sSup {d : ℝ | ∃ s t : ℝ≥0, s ≤ T ∧ t ≤ T ∧ |(s : ℝ) - (t : ℝ)| ≤ δ ∧ d = |f s - f t|} := by
+  rfl
 
 lemma bddAbove_pathModulus_set (f : ℝ≥0 → ℝ) (hf : Continuous f) (T : ℝ≥0) (δ : ℝ) :
     BddAbove {d : ℝ | ∃ s t : ℝ≥0, s ≤ T ∧ t ≤ T ∧ |(s : ℝ) - (t : ℝ)| ≤ δ ∧ d = |f s - f t|} := by

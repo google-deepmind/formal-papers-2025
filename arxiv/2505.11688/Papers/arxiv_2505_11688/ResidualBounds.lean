@@ -12,6 +12,9 @@ module
 public import Papers.arxiv_2505_11688.Assumptions
 public import Papers.arxiv_2505_11688.Estimator
 
+import PaperLib.Probability.Moments.OrliczCondExp
+import Papers.arxiv_2505_11688.SubGaussian
+
 /-!
 # Uniform Perturbation Lipschitz Bounds and State-Norm Horizon Concentration
 
@@ -51,15 +54,16 @@ state and past-state residual concentration bounds for Jihun Kim, Yuchen Fang, a
 ## Source correspondence
 
 In `example_paper.tex` (`arXiv:2505.11688v3`):
-- `\eqref{leftright}`, `\eqref{ssdiff}` (Appendix D): `sum_norm_basisMap_inputWindow_le`.
-- `Lemma \ref{difff}`, `\eqref{48}` (Appendix D): `prob_sum_norm_inputs_le_of_prob`,
+- `Eq. (47)` and sum-norm difference bound in `Lemma D.6` (Appendix D):
+  `sum_norm_basisMap_inputWindow_le`.
+- `Lemma D.6`, `Eq. (55)` (Appendix D): `prob_sum_norm_inputs_le_of_prob`,
   `prob_sum_norm_inputs_le`, `prob_signedMarginSum_sub_ge_uniform`,
   `prob_signedMarginSum_sub_ge_uniform_bigO`.
-- `Lemma \ref{normmax}`, `\eqref{termxwu}`, `\eqref{sst}`, `\eqref{sst2}` (Appendix D):
+- `Lemma D.9` and its rollout/expectation bounds (Appendix D):
   `prob_sum_norm_disturbedRollout_le`, `prob_sum_norm_disturbedRollout_le_of_one_le`,
   `prob_sum_norm_disturbedRollout_le_bigO`, `prob_sum_norm_disturbedRollout_le_of_half`,
   `prob_sum_norm_disturbedRollout_le_bigO_of_half`, `prob_sum_norm_disturbedRollout_le_directional`.
-- `\eqref{alalmost}` (Appendix D, proof of `Theorem \ref{main2}`):
+- `Eq. (74)` (Appendix D, proof of `Theorem D.10`):
   `sum_norm_pastStateResidual_le`, `prob_sum_norm_pastStateResidual_le`.
 -/
 

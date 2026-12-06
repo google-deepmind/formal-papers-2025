@@ -100,6 +100,7 @@ section ForwardKLMixture
 variable {X Y κ : Type*} [MeasurableSpace X] [MeasurableSpace Y] [Fintype κ]
 
 /-- Reversed-argument Kullback–Leibler divergence `fklDiv q p = klDiv p q`. -/
+@[nolint defsWithUnderscore]
 def fklDiv (q p : Measure X) : ℝ≥0∞ :=
   klDiv p q
 
@@ -270,6 +271,7 @@ section LogOpinionPool
 
 /-- Weighted unnormalized geometric density `∏ k, f k θ ^ w k` of positive densities `f k` under
 simplex weights `w`. -/
+@[nolint defsWithUnderscore]
 def logOpinionDensity {Θ κ : Type*} [Fintype κ] (w : κ → ℝ) (f : κ → Θ → ℝ) (θ : Θ) : ℝ :=
   ∏ k, (f k θ) ^ (w k)
 
@@ -286,6 +288,7 @@ theorem logOpinionDensity_def {Θ κ : Type*} [Fintype κ] (w : κ → ℝ) (f :
 
 /-- Normalized log-opinion pool (Product of Experts) measure proportional to `∏ k, (f k θ) ^ w k`
 with respect to a reference measure `ν`. -/
+@[nolint defsWithUnderscore]
 def logOpinionPool {Θ κ : Type*} [MeasurableSpace Θ] [Fintype κ] (ν : Measure Θ) (w : κ → ℝ)
     (f : κ → Θ → ℝ) : Measure Θ :=
   (∫⁻ θ, ENNReal.ofReal (logOpinionDensity w f θ) ∂ν)⁻¹ •
@@ -695,6 +698,7 @@ theorem isDBarycenter_logOpinionPool_prob_iff {Θ κ : Type*} [MeasurableSpace �
 
 /-- Exponential-family density `h θ * Real.exp (⟪η, T θ⟫ - A η)` in natural parameter `η`,
 sufficient statistic `T θ`, base carrier `h θ`, and log-partition `A η`. -/
+@[nolint defsWithUnderscore]
 def expFamilyDensity {Θ E : Type*} [Inner ℝ E] (h : Θ → ℝ) (T : Θ → E) (A : E → ℝ) (η : E)
     (θ : Θ) : ℝ :=
   h θ * Real.exp (⟪η, T θ⟫ - A η)
@@ -830,6 +834,7 @@ private lemma posDef_finset_sum_smul [Finite ι] {w : κ → ℝ} (hw : IsSimple
     ⟨k₀, Finset.mem_univ k₀, mul_pos hk₀ (by simpa using (hA k₀).dotProduct_mulVec_pos hx)⟩
 
 /-- Mean `∑ k, w k • μ k` of the Gaussian approximation to the forward-KL barycenter. -/
+@[nolint defsWithUnderscore]
 def fklApproxMean (w : κ → ℝ) (μ : κ → EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   ∑ k, w k • μ k
 
@@ -849,6 +854,7 @@ theorem fklApproxMean_eq_eaaMean (w : κ → ℝ) (μ : κ → EuclideanSpace �
 
 /-- Covariance matrix `∑ k, w k • (S k + vecMulVec (μ k - μ_FKL) (μ k - μ_FKL))` of the
 moment-matching Gaussian approximation to the forward-KL barycenter. -/
+@[nolint defsWithUnderscore]
 def fklApproxCov (w : κ → ℝ) (μ : κ → EuclideanSpace ℝ ι) (S : κ → Matrix ι ι ℝ) :
     Matrix ι ι ℝ :=
   ∑ k, w k • (S k + Matrix.vecMulVec (μ k - fklApproxMean w μ) (μ k - fklApproxMean w μ))

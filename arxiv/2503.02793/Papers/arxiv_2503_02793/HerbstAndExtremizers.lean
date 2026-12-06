@@ -31,7 +31,7 @@ This module proves:
    $\mathrm{t}_{\mathrm{LS}} = 2\mathrm{t}_{\mathrm{rel}} = 4\mathrm{t}_{\mathrm{MLS}}$.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix NNReal Topology
 open Filter Finset ProbabilityTheory
@@ -608,7 +608,7 @@ theorem osc_le_sqrt_two_mul_invLogSobolevConst {T : Matrix X X ℝ} (hT : IsStoc
     _ = (2 / Real.sqrt 2) * invLogSobolevConst T π := by ring
     _ = Real.sqrt 2 * invLogSobolevConst T π := by rw [htwo]
 
-/-- **Lemma 1** (`\label{lem: bound diameter}`): For any irreducible reversible Markov chain,
+/-- **Lemma 1** (Section 2.1): For any irreducible reversible Markov chain,
 $\mathrm{diam}_T \le \sqrt{2}\,\mathrm{t}_{\mathrm{LS}}(T, \pi)$. -/
 theorem graphDiam_le_sqrt_two_mul_invLogSobolevConst {T : Matrix X X ℝ} (hT : IsStochasticMatrix T)
     (hIrr : T.IsIrreducible) {π : X → ℝ} (hπ : IsProbDist π) (hrev : IsReversibleMeasure T π) :
@@ -621,7 +621,7 @@ theorem graphDiam_le_sqrt_two_mul_invLogSobolevConst {T : Matrix X X ℝ} (hT : 
   rw [graphDist_self, Nat.cast_zero, sub_zero, hxy] at hosc
   exact hosc
 
-/-- **Lemma 2 (first part)** (`\label{lm:extremizers}`, eq. `\eqref{local}`): If
+/-- **Lemma 2 (first part)** (Section 2.1, eq. (14)): If
 $f : X \to (0, \infty)$ achieves equality in the log-Sobolev inequality, then
 $g := \sqrt{f / \mathbf{E}_\pi[f]}$ satisfies
 $\mathrm{t}_{\mathrm{LS}} \mathcal{L} g + 2 g \log g = 0$. -/
@@ -768,7 +768,7 @@ theorem lsi_extremizer_euler_lagrange {T : Matrix X X ℝ} (hT : IsStochasticMat
   · exact absurd hπ0 (prob_pos hT hIrr hπ hrev x₀).ne'
   · exact sq_eq_zero_iff.mp hh0
 
-/-- **Lemma 2 (second part)** (`\label{lm:extremizers}`): If no non-constant positive function
+/-- **Lemma 2 (second part)** (Section 2.1): If no non-constant positive function
 achieves equality in the log-Sobolev inequality, then
 $\mathrm{t}_{\mathrm{LS}}(T, \pi) = 2\mathrm{t}_{\mathrm{rel}}(T, \pi) =
 4\mathrm{t}_{\mathrm{MLS}}(T, \pi)$. -/

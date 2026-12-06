@@ -21,6 +21,7 @@ import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Core Definitions for Structure-Preserving Lift & Learn
@@ -46,29 +47,29 @@ reduction structures formalized from `arXiv:2507.00301v2`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.00301».vecKronecker`
-- `Papers.«arxiv-2507.00301».khatriRao`
-- `Papers.«arxiv-2507.00301».quadCrossOp`
-- `Papers.«arxiv-2507.00301».IsColumnOrthonormal`
-- `Papers.«arxiv-2507.00301».liftedBlockBasis`
-- `Papers.«arxiv-2507.00301».conservativeFOMEnergy`
-- `Papers.«arxiv-2507.00301».liftedFOMEnergy`
-- `Papers.«arxiv-2507.00301».perturbedLiftedEnergy`
-- `Papers.«arxiv-2507.00301».spLiftOpInfObjective`
+- `Papers.arxiv_2507_00301.vecKronecker`
+- `Papers.arxiv_2507_00301.khatriRao`
+- `Papers.arxiv_2507_00301.quadCrossOp`
+- `Papers.arxiv_2507_00301.IsColumnOrthonormal`
+- `Papers.arxiv_2507_00301.liftedBlockBasis`
+- `Papers.arxiv_2507_00301.conservativeFOMEnergy`
+- `Papers.arxiv_2507_00301.liftedFOMEnergy`
+- `Papers.arxiv_2507_00301.perturbedLiftedEnergy`
+- `Papers.arxiv_2507_00301.spLiftOpInfObjective`
 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2507.00301v2`):
-  - `eq:lifted_FOM`, `eq:std_lifting` (lines 349–373): standard Lift & Learn framework.
-  - `eq:cons_fom` (lines 454–460): space-discretized nonlinear conservative FOM and energy.
-  - `sec:splifting` (lines 461–478): energy-quadratization auxiliary maps and coefficients.
-  - `eq:gen_lift_fom`, `eq: lift_energy`, `eq:basis` (lines 483–516): lifted quadratic FOM,
+  - `eq:lifted_FOM`, `eq:std_lifting` (lines 362–376): standard Lift & Learn framework.
+  - `eq:cons_fom` (lines 496–503): space-discretized nonlinear conservative FOM and energy.
+  - `sec:splifting` (lines 504–521): energy-quadratization auxiliary maps and coefficients.
+  - `eq:gen_lift_fom`, `eq: lift_energy`, `eq:basis` (lines 526–567): lifted quadratic FOM,
     quadratic lifted energy, block-diagonal basis, and projected snapshot matrices.
-  - `eq:learned_lift_rom_odot`, `eq:learned_lift_rom`, `eq:pertrubed_energy` (lines 520–578):
+  - `eq:learned_lift_rom_odot`, `eq:learned_lift_rom`, `eq:pertrubed_energy` (lines 572–632):
     structure-preserving Lift & Learn ROM, symmetric Operator Inference objective, and perturbed
     lifted energy.
-  - `eq:lopinf_rom` (lines 593–604): Hamiltonian Operator Inference ROM and decoupled objectives.
-  - `eq:err_state`, `eq:eff`, `eq:err_fom` (lines 661–676): relative state error, ROM efficacy,
+  - `eq:lopinf_rom` (lines 648–658): Hamiltonian Operator Inference ROM and decoupled objectives.
+  - `eq:err_state`, `eq:eff`, `eq:err_fom` (lines 716–729): relative state error, ROM efficacy,
     and FOM energy error metrics.
 
 -/
@@ -84,6 +85,7 @@ public section
 
 /-- The Kronecker product `u ⊗ v` of two real vectors indexed by `α` and `β`, represented on the
 product index type `α × β`. -/
+@[nolint defsWithUnderscore]
 def vecKronecker {α β : Type*} (u : α → ℝ) (v : β → ℝ) : α × β → ℝ :=
   fun p ↦ u p.1 * v p.2
 
@@ -97,6 +99,7 @@ theorem vecKronecker_apply {α β : Type*} (u : α → ℝ) (v : β → ℝ) (p 
 /-- Column-wise Kronecker (Khatri–Rao) product of two snapshot matrices `A` and `B` sharing the
 snapshot index `κ`, whose `s`-th column is the vector Kronecker product of column `s` of `A` and
 column `s` of `B`. -/
+@[nolint defsWithUnderscore]
 def khatriRao {α β κ : Type*} (A : Matrix α κ ℝ) (B : Matrix β κ ℝ) : Matrix (α × β) κ ℝ :=
   Matrix.of fun p s ↦ A p.1 s * B p.2 s
 
@@ -119,6 +122,7 @@ theorem mul_khatriRao_apply {α β γ κ : Type*} [Fintype α] [Fintype β]
 /-- Analytical reduced quadratic operator `H ∈ ℝ^{γ × (α × β)}` representing the Galerkin-projected
 Hadamard product `(a, b) ↦ Uᵀ *ᵥ ((V *ᵥ a) * (W *ᵥ b))` in Kronecker coordinates `vecKronecker a b`
 without requiring spatial-derivative discretization operators. -/
+@[nolint defsWithUnderscore]
 def quadCrossOp {ι α β γ : Type*} [Fintype ι]
     (U : Matrix ι γ ℝ) (V : Matrix ι α ℝ) (W : Matrix ι β ℝ) : Matrix γ (α × β) ℝ :=
   Matrix.of fun c p ↦ ∑ l : ι, U l c * (V l p.1 * W l p.2)
@@ -161,6 +165,7 @@ theorem dotProduct_entrywiseMul_rotate {ι : Type*} [Fintype ι] (u v w : ι →
 /-- A tall basis matrix `V : Matrix ι ρ ℝ` has orthonormal columns when `Vᵀ * V = 1`, as satisfied
 by proper orthogonal decomposition (POD) and cotangent-lift proper symplectic decomposition (PSD)
 basis matrices. -/
+@[nolint defsWithUnderscore]
 def IsColumnOrthonormal {ι ρ : Type*} [Fintype ι] [DecidableEq ρ] (V : Matrix ι ρ ℝ) : Prop :=
   Vᵀ * V = 1
 
@@ -186,11 +191,18 @@ theorem IsColumnOrthonormal.dotProduct_mulVec {ι ρ : Type*} [Fintype ι] [Fint
 /-- Block selection of the basis family `(Φ, Φ, V_0, ..., V_{m+1})` indexed by `Fin (m + 4)`,
 assigning the shared symplectic block `Φ` to `(q, p)` (indices `0, 1`) and individual POD bases
 `V j` to the `k = m + 2` lifted auxiliary variables. -/
+@[nolint defsWithUnderscore]
 def liftedBasisBlock {ι ρ : Type*} {m : ℕ}
     (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ) (b : Fin (m + 4)) : Matrix ι ρ ℝ :=
   if h0 : b.1 = 0 then Φ
   else if h1 : b.1 = 1 then Φ
   else V ⟨b.1 - 2, by omega⟩
+
+theorem liftedBasisBlock_def {ι ρ : Type*} {m : ℕ}
+    (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ) (b : Fin (m + 4)) :
+    liftedBasisBlock Φ V b =
+      if b.1 = 0 then Φ else if b.1 = 1 then Φ else V ⟨b.1 - 2, by omega⟩ := by
+  rfl
 
 @[simp]
 theorem liftedBasisBlock_zero {ι ρ : Type*} {m : ℕ}
@@ -212,6 +224,7 @@ theorem liftedBasisBlock_aux {ι ρ : Type*} {m : ℕ}
 
 /-- Block-diagonal basis matrix `blkdiag(Φ, Φ, V_1, ..., V_k)` preserving the coupling structure
 between `(q, p)` and the `k = m + 2` lifted variables. -/
+@[nolint defsWithUnderscore]
 def liftedBlockBasis {ι ρ : Type*} {m : ℕ}
     (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ) :
     Matrix (ι × Fin (m + 4)) (ρ × Fin (m + 4)) ℝ :=
@@ -242,6 +255,7 @@ theorem IsColumnOrthonormal.liftedBlockBasis {ι ρ : Type*} {m : ℕ}
 
 /-- Orthogonal Galerkin projection `Vᵀ * S` of a high-dimensional snapshot matrix `S` onto the
 reduced subspace spanned by `V`. -/
+@[nolint defsWithUnderscore]
 def projectSnapshots {ι ρ κ : Type*} [Fintype ι]
     (V : Matrix ι ρ ℝ) (S : Matrix ι κ ℝ) : Matrix ρ κ ℝ :=
   Vᵀ * S
@@ -260,6 +274,7 @@ theorem projectSnapshots_apply {ι ρ κ : Type*} [Fintype ι]
 /-- Nodewise lifting transformation mapping a `d_s`-component spatial field `y` and auxiliary map
 `τ : (Fin d_s → ℝ) → (Fin d_w → ℝ)` to the augmented `(d_s + d_w)`-component lifted state
 `[yᵀ, wᵀ]ᵀ`. -/
+@[nolint defsWithUnderscore]
 def stdLiftState {ι : Type*} {d_s d_w : ℕ}
     (τ : (Fin d_s → ℝ) → (Fin d_w → ℝ)) (y : Fin d_s → ι → ℝ) :
     Fin (d_s + d_w) → ι → ℝ :=
@@ -283,6 +298,7 @@ theorem stdLiftState_right {ι : Type*} {d_s d_w : ℕ}
 
 /-- Quadratic vector field `A *ᵥ ybar + B *ᵥ (ybar ⊗ ybar)` governing both the space-discretized
 lifted FOM and the postulated standard Lift & Learn ROM. -/
+@[nolint defsWithUnderscore]
 def quadraticLiftRHS {ν : Type*} [Fintype ν]
     (A : Matrix ν ν ℝ) (B : Matrix ν (ν × ν) ℝ) (ybar : ν → ℝ) : ν → ℝ :=
   A *ᵥ ybar + B *ᵥ vecKronecker ybar ybar
@@ -298,6 +314,7 @@ theorem quadraticLiftRHS_apply {ν : Type*} [Fintype ν]
 
 /-- Frobenius-norm Operator Inference least-squares residual
 `‖Yhatdot - A_r * Yhat - B_r * (Yhat ⊗ Yhat)‖_F` minimized in standard Lift & Learn. -/
+@[nolint defsWithUnderscore]
 noncomputable def stdLiftOpInfObjective {ρ κ : Type*} [Fintype ρ] [Fintype κ]
     (Yhatdot Yhat : Matrix ρ κ ℝ) (A_r : Matrix ρ ρ ℝ) (B_r : Matrix ρ (ρ × ρ) ℝ) : ℝ :=
   ‖Yhatdot - A_r * Yhat - B_r * khatriRao Yhat Yhat‖
@@ -312,6 +329,7 @@ theorem stdLiftOpInfObjective_def {ρ κ : Type*} [Fintype ρ] [Fintype κ]
 /-- Space-discretized nonlinear FOM energy
 `E(q, p) = (1/2) pᵀ p - (1/2) qᵀ D q + ∑ i, g(q_i)` associated with a symmetric discrete Laplacian
 `D` and scalar potential density `g`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conservativeFOMEnergy {ι : Type*} [Fintype ι]
     (D : Matrix ι ι ℝ) (g : ℝ → ℝ) (q p : ι → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (p ⬝ᵥ p) - (1 / 2 : ℝ) * (q ⬝ᵥ (D *ᵥ q)) + ∑ i : ι, g (q i)
@@ -323,6 +341,7 @@ theorem conservativeFOMEnergy_def {ι : Type*} [Fintype ι]
 
 /-- Trajectory predicate for the space-discretized nonlinear conservative FOM
 `q̇ = p`, `ṗ = D q - f_non(q)` on a time domain `s`. -/
+@[nolint defsWithUnderscore]
 def IsConservativeFOMTrajectoryOn {ι : Type*} [Fintype ι]
     (D : Matrix ι ι ℝ) (f_non : ℝ → ℝ) (q p : ℝ → ι → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s, HasDerivAt q (p t) t ∧ HasDerivAt p (D *ᵥ q t - fun i ↦ f_non (q t i)) t
@@ -334,54 +353,68 @@ theorem isConservativeFOMTrajectoryOn_iff {ι : Type*} [Fintype ι]
       ∀ t ∈ s, HasDerivAt q (p t) t ∧ HasDerivAt p (D *ᵥ q t - fun i ↦ f_non (q t i)) t := by
   rfl
 
-/-- First energy-quadratization lifting map `τ₁(q) = √(g(q))`. -/
-noncomputable def energyQuadW1 (g : ℝ → ℝ) (x : ℝ) : ℝ :=
-  Real.sqrt (g x)
+/-- First energy-quadratization lifting map `τ₁(q) = κ * √(g(q))` satisfying `w₁² = κ² g(q)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def energyQuadW1 (κ : ℝ) (g : ℝ → ℝ) (x : ℝ) : ℝ :=
+  κ * Real.sqrt (g x)
 
-theorem energyQuadW1_def (g : ℝ → ℝ) (x : ℝ) :
-    energyQuadW1 g x = Real.sqrt (g x) := by rfl
+theorem energyQuadW1_def (κ : ℝ) (g : ℝ → ℝ) (x : ℝ) :
+    energyQuadW1 κ g x = κ * Real.sqrt (g x) := by rfl
 
 @[simp]
-theorem energyQuadW1_sq {g : ℝ → ℝ} {x : ℝ} (hg : 0 ≤ g x) :
-    energyQuadW1 g x ^ 2 = g x :=
-  Real.sq_sqrt hg
+theorem energyQuadW1_sq (κ : ℝ) {g : ℝ → ℝ} {x : ℝ} (hg : 0 ≤ g x) :
+    energyQuadW1 κ g x ^ 2 = κ ^ 2 * g x := by
+  rw [energyQuadW1_def, mul_pow, Real.sq_sqrt hg]
 
-/-- Second energy-quadratization lifting map `τ₂(q) = f_non(q) / √(g(q))`. -/
-noncomputable def energyQuadW2 (g f_non : ℝ → ℝ) (x : ℝ) : ℝ :=
-  f_non x / Real.sqrt (g x)
+theorem inv_sq_mul_energyQuadW1_sq {κ : ℝ} (hκ : κ ≠ 0) {g : ℝ → ℝ} {x : ℝ} (hg : 0 ≤ g x) :
+    (1 / κ ^ 2) * energyQuadW1 κ g x ^ 2 = g x := by
+  rw [energyQuadW1_sq κ hg, one_div, inv_mul_cancel_left₀ (pow_ne_zero 2 hκ)]
 
-theorem energyQuadW2_def (g f_non : ℝ → ℝ) (x : ℝ) :
-    energyQuadW2 g f_non x = f_non x / Real.sqrt (g x) := by rfl
+/-- Second energy-quadratization lifting map `τ₂(q) = f_non(q) / (κ_bar * τ₁(q))`. -/
+@[nolint defsWithUnderscore]
+noncomputable def energyQuadW2 (κ κ_bar : ℝ) (g f_non : ℝ → ℝ) (x : ℝ) : ℝ :=
+  f_non x / (κ_bar * energyQuadW1 κ g x)
 
-/-- On the strictly positive potential locus `0 < g(q)`, the product `w₁ w₂` recovers the exact
-nonlinear force `f_non(q)`. -/
+theorem energyQuadW2_def (κ κ_bar : ℝ) (g f_non : ℝ → ℝ) (x : ℝ) :
+    energyQuadW2 κ κ_bar g f_non x = f_non x / (κ_bar * energyQuadW1 κ g x) := by rfl
+
+/-- On the strictly positive potential locus `0 < g(q)` with nonzero parameters `κ, κ_bar`, the
+scaled product `κ_bar * w₁ * w₂` recovers the exact nonlinear force `f_non(q)`. -/
 @[simp]
-theorem energyQuadW1_mul_W2 {g f_non : ℝ → ℝ} {x : ℝ} (hg : 0 < g x) :
-    energyQuadW1 g x * energyQuadW2 g f_non x = f_non x := by
-  have hne : Real.sqrt (g x) ≠ 0 := Real.sqrt_ne_zero'.mpr hg
-  simp [energyQuadW1, energyQuadW2, mul_div_cancel₀ _ hne]
+theorem energyQuadW1_mul_W2 {κ κ_bar : ℝ} (hκ : κ ≠ 0) (hκ_bar : κ_bar ≠ 0)
+    {g f_non : ℝ → ℝ} {x : ℝ} (hg : 0 < g x) :
+    κ_bar * (energyQuadW1 κ g x * energyQuadW2 κ κ_bar g f_non x) = f_non x := by
+  have hsqrt : Real.sqrt (g x) ≠ 0 := Real.sqrt_ne_zero'.mpr hg
+  have hw1 : energyQuadW1 κ g x ≠ 0 := mul_ne_zero hκ hsqrt
+  rw [energyQuadW2_def]
+  field_simp [hκ_bar, hw1]
 
-/-- Chain-rule evolution of the first energy-quadratizing variable `w₁(t) = √(g(q(t)))`: when
-`g'(q(t)) = f_non(q(t))`, `0 < g(q(t))`, and `q'(t) = p(t)`, `w₁` satisfies the universal quadratic
-law `ẇ₁ = (1/2) w₂ p` independent of the specific nonlinearity `g`. -/
-theorem hasDerivAt_energyQuadW1 {g f_non q p : ℝ → ℝ} {t : ℝ}
-    (hg_pos : 0 < g (q t))
+/-- Chain-rule evolution of the first energy-quadratizing variable `w₁(t) = κ √(g(q(t)))`: when
+`g'(q(t)) = f_non(q(t))`, `0 < g(q(t))`, `κ_bar ≠ 0`, and `q'(t) = p(t)`, `w₁` satisfies the
+universal quadratic law `ẇ₁ = (κ² κ_bar / 2) w₂ p` independent of the specific nonlinearity `g`.
+-/
+theorem hasDerivAt_energyQuadW1 {κ κ_bar : ℝ} {g f_non q p : ℝ → ℝ} {t : ℝ}
+    (hκ_bar : κ_bar ≠ 0) (hg_pos : 0 < g (q t))
     (hg_deriv : HasDerivAt g (f_non (q t)) (q t))
     (hq : HasDerivAt q (p t) t) :
-    HasDerivAt (fun τ ↦ energyQuadW1 g (q τ))
-      ((1 / 2 : ℝ) * energyQuadW2 g f_non (q t) * p t) t := by
+    HasDerivAt (fun τ ↦ energyQuadW1 κ g (q τ))
+      ((κ ^ 2 * κ_bar / 2) * energyQuadW2 κ κ_bar g f_non (q t) * p t) t := by
   have hcomp : HasDerivAt (fun τ ↦ g (q τ)) (f_non (q t) * p t) t := hg_deriv.comp t hq
-  have hsqrt := hcomp.sqrt hg_pos.ne'
-  change HasDerivAt (fun τ ↦ energyQuadW1 g (q τ)) _ t at hsqrt
-  have hrhs : (f_non (q t) * p t) / (2 * Real.sqrt (g (q t))) =
-      (1 / 2 : ℝ) * energyQuadW2 g f_non (q t) * p t := by
-    rw [energyQuadW2]
-    ring
+  have hsqrt := (hcomp.sqrt hg_pos.ne').const_mul κ
+  change HasDerivAt (fun τ ↦ energyQuadW1 κ g (q τ)) _ t at hsqrt
+  have hsqrt_ne : Real.sqrt (g (q t)) ≠ 0 := Real.sqrt_ne_zero'.mpr hg_pos
+  have hrhs : κ * (f_non (q t) * p t / (2 * Real.sqrt (g (q t)))) =
+      (κ ^ 2 * κ_bar / 2) * energyQuadW2 κ κ_bar g f_non (q t) * p t := by
+    rw [energyQuadW2_def, energyQuadW1_def]
+    by_cases hκ : κ = 0
+    · simp [hκ]
+    · field_simp [hκ, hκ_bar, hsqrt_ne]
   rwa [hrhs] at hsqrt
 
 /-- Non-degeneracy condition on the constant lifting coefficients `α_j, α_{j,1}, ..., α_{j,k}` for
 `j = 2, ..., k` (`k = m + 2`), requiring that for each `j` the coefficient set is not identically
 zero. -/
+@[nolint defsWithUnderscore]
 def NonDegenerateLiftCoeffs {m : ℕ}
     (α_q : Fin (m + 1) → ℝ) (α_w : Fin (m + 1) → Fin (m + 2) → ℝ) : Prop :=
   ∀ j : Fin (m + 1), α_q j ≠ 0 ∨ ∃ i : Fin (m + 2), α_w j i ≠ 0
@@ -392,69 +425,78 @@ theorem nonDegenerateLiftCoeffs_iff {m : ℕ}
     NonDegenerateLiftCoeffs α_q α_w ↔
       ∀ j : Fin (m + 1), α_q j ≠ 0 ∨ ∃ i : Fin (m + 2), α_w j i ≠ 0 := by rfl
 
-/-- Quadratic lifted FOM energy `E_lift(q, p, w_1, ..., w_k) = (1/2) pᵀ p - (1/2) qᵀ D q + w_1ᵀ w_1`
-for a lifted system with `k = m + 2` auxiliary variables. -/
+/-- Quadratic lifted FOM energy
+`E_lift(q, p, w_1, ..., w_k) = (1/2) pᵀ p - (1/2) qᵀ D q + (1 / κ²) w_1ᵀ w_1`
+for a lifted system with `k = m + 2` auxiliary variables and lifting scalar `κ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def liftedFOMEnergy {ι : Type*} {m : ℕ} [Fintype ι]
-    (D : Matrix ι ι ℝ) (q p : ι → ℝ) (w : Fin (m + 2) → ι → ℝ) : ℝ :=
-  (1 / 2 : ℝ) * (p ⬝ᵥ p) - (1 / 2 : ℝ) * (q ⬝ᵥ (D *ᵥ q)) + (w 0 ⬝ᵥ w 0)
+    (κ : ℝ) (D : Matrix ι ι ℝ) (q p : ι → ℝ) (w : Fin (m + 2) → ι → ℝ) : ℝ :=
+  (1 / 2 : ℝ) * (p ⬝ᵥ p) - (1 / 2 : ℝ) * (q ⬝ᵥ (D *ᵥ q)) + (1 / κ ^ 2) * (w 0 ⬝ᵥ w 0)
 
 theorem liftedFOMEnergy_def {ι : Type*} {m : ℕ} [Fintype ι]
-    (D : Matrix ι ι ℝ) (q p : ι → ℝ) (w : Fin (m + 2) → ι → ℝ) :
-    liftedFOMEnergy D q p w =
-      (1 / 2 : ℝ) * (p ⬝ᵥ p) - (1 / 2 : ℝ) * (q ⬝ᵥ (D *ᵥ q)) + (w 0 ⬝ᵥ w 0) := by rfl
+    (κ : ℝ) (D : Matrix ι ι ℝ) (q p : ι → ℝ) (w : Fin (m + 2) → ι → ℝ) :
+    liftedFOMEnergy κ D q p w =
+      (1 / 2 : ℝ) * (p ⬝ᵥ p) - (1 / 2 : ℝ) * (q ⬝ᵥ (D *ᵥ q)) + (1 / κ ^ 2) * (w 0 ⬝ᵥ w 0) := by
+  rfl
 
 /-- Trajectory predicate for the general `k = m + 2`-auxiliary-variable quadratic lifted FOM:
-`q̇ = p`, `ṗ = D q - w_1 ⊙ w_2`, `ẇ_1 = (1/2) w_2 ⊙ p`, and
+`q̇ = p`, `ṗ = D q - κ_bar (w_1 ⊙ w_2)`, `ẇ_1 = (κ² κ_bar / 2) (w_2 ⊙ p)`, and
 `ẇ_j = (α_j q + ∑ i, α_{j,i} w_i) ⊙ p` for `j = 2, ..., k` (indexed as `j.succ` for
 `j : Fin (m + 1)`). -/
+@[nolint defsWithUnderscore]
 def IsLiftedFOMTrajectoryOn {ι : Type*} {m : ℕ} [Fintype ι]
-    (D : Matrix ι ι ℝ) (α_q : Fin (m + 1) → ℝ) (α_w : Fin (m + 1) → Fin (m + 2) → ℝ)
+    (κ κ_bar : ℝ) (D : Matrix ι ι ℝ) (α_q : Fin (m + 1) → ℝ)
+    (α_w : Fin (m + 1) → Fin (m + 2) → ℝ)
     (q p : ℝ → ι → ℝ) (w : Fin (m + 2) → ℝ → ι → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s,
     HasDerivAt q (p t) t ∧
-    HasDerivAt p (D *ᵥ q t - w 0 t * w 1 t) t ∧
-    HasDerivAt (w 0) ((1 / 2 : ℝ) • (w 1 t * p t)) t ∧
+    HasDerivAt p (D *ᵥ q t - κ_bar • (w 0 t * w 1 t)) t ∧
+    HasDerivAt (w 0) ((κ ^ 2 * κ_bar / 2) • (w 1 t * p t)) t ∧
     ∀ j : Fin (m + 1),
       HasDerivAt (w j.succ)
         ((α_q j • q t + ∑ i : Fin (m + 2), α_w j i • w i t) * p t) t
 
 @[simp]
 theorem isLiftedFOMTrajectoryOn_iff {ι : Type*} {m : ℕ} [Fintype ι]
-    (D : Matrix ι ι ℝ) (α_q : Fin (m + 1) → ℝ) (α_w : Fin (m + 1) → Fin (m + 2) → ℝ)
+    (κ κ_bar : ℝ) (D : Matrix ι ι ℝ) (α_q : Fin (m + 1) → ℝ)
+    (α_w : Fin (m + 1) → Fin (m + 2) → ℝ)
     (q p : ℝ → ι → ℝ) (w : Fin (m + 2) → ℝ → ι → ℝ) (s : Set ℝ) :
-    IsLiftedFOMTrajectoryOn D α_q α_w q p w s ↔
+    IsLiftedFOMTrajectoryOn κ κ_bar D α_q α_w q p w s ↔
       ∀ t ∈ s,
         HasDerivAt q (p t) t ∧
-        HasDerivAt p (D *ᵥ q t - w 0 t * w 1 t) t ∧
-        HasDerivAt (w 0) ((1 / 2 : ℝ) • (w 1 t * p t)) t ∧
+        HasDerivAt p (D *ᵥ q t - κ_bar • (w 0 t * w 1 t)) t ∧
+        HasDerivAt (w 0) ((κ ^ 2 * κ_bar / 2) • (w 1 t * p t)) t ∧
         ∀ j : Fin (m + 1),
           HasDerivAt (w j.succ)
             ((α_q j • q t + ∑ i : Fin (m + 2), α_w j i • w i t) * p t) t := by rfl
 
 /-! ### Structure-Preserving Lift & Learn ROM & Perturbed Lifted Energy -/
 
-/-- Analytical quadratic reduced operator `Ĥ_p = -quadCrossOp Φ V_1 V_2` in the momentum equation
-of the structure-preserving Lift & Learn ROM. -/
+/-- Analytical quadratic reduced operator `Ĥ_p = (-κ_bar) • quadCrossOp Φ V_1 V_2` in the
+momentum equation of the structure-preserving Lift & Learn ROM. -/
+@[nolint defsWithUnderscore]
 def spLiftHp {ι ρ : Type*} [Fintype ι]
-    (Φ V₁ V₂ : Matrix ι ρ ℝ) : Matrix ρ (ρ × ρ) ℝ :=
-  -quadCrossOp Φ V₁ V₂
+    (κ_bar : ℝ) (Φ V₁ V₂ : Matrix ι ρ ℝ) : Matrix ρ (ρ × ρ) ℝ :=
+  (-κ_bar) • quadCrossOp Φ V₁ V₂
 
 theorem spLiftHp_def {ι ρ : Type*} [Fintype ι]
-    (Φ V₁ V₂ : Matrix ι ρ ℝ) :
-    spLiftHp Φ V₁ V₂ = -quadCrossOp Φ V₁ V₂ := by rfl
+    (κ_bar : ℝ) (Φ V₁ V₂ : Matrix ι ρ ℝ) :
+    spLiftHp κ_bar Φ V₁ V₂ = (-κ_bar) • quadCrossOp Φ V₁ V₂ := by rfl
 
-/-- Analytical quadratic reduced operator `Ĥ_{w_1} = (1/2) quadCrossOp V_1 V_2 Φ` in the first
-auxiliary equation of the structure-preserving Lift & Learn ROM. -/
+/-- Analytical quadratic reduced operator `Ĥ_{w_1} = (κ² κ_bar / 2) • quadCrossOp V_1 V_2 Φ` in
+the first auxiliary equation of the structure-preserving Lift & Learn ROM. -/
+@[nolint defsWithUnderscore]
 noncomputable def spLiftHw1 {ι ρ : Type*} [Fintype ι]
-    (Φ V₁ V₂ : Matrix ι ρ ℝ) : Matrix ρ (ρ × ρ) ℝ :=
-  (1 / 2 : ℝ) • quadCrossOp V₁ V₂ Φ
+    (κ κ_bar : ℝ) (Φ V₁ V₂ : Matrix ι ρ ℝ) : Matrix ρ (ρ × ρ) ℝ :=
+  (κ ^ 2 * κ_bar / 2) • quadCrossOp V₁ V₂ Φ
 
 theorem spLiftHw1_def {ι ρ : Type*} [Fintype ι]
-    (Φ V₁ V₂ : Matrix ι ρ ℝ) :
-    spLiftHw1 Φ V₁ V₂ = (1 / 2 : ℝ) • quadCrossOp V₁ V₂ Φ := by rfl
+    (κ κ_bar : ℝ) (Φ V₁ V₂ : Matrix ι ρ ℝ) :
+    spLiftHw1 κ κ_bar Φ V₁ V₂ = (κ ^ 2 * κ_bar / 2) • quadCrossOp V₁ V₂ Φ := by rfl
 
 /-- Analytical quadratic reduced operator `Ĥ_{w_j} = α_j quadCrossOp V_j Φ Φ` coupling `qhat ⊗ phat`
 in the `(j + 2)`-th auxiliary equation. -/
+@[nolint defsWithUnderscore]
 def spLiftHwq {ι ρ : Type*} [Fintype ι]
     (α_j : ℝ) (Φ V_j : Matrix ι ρ ℝ) : Matrix ρ (ρ × ρ) ℝ :=
   α_j • quadCrossOp V_j Φ Φ
@@ -465,6 +507,7 @@ theorem spLiftHwq_def {ι ρ : Type*} [Fintype ι]
 
 /-- Analytical quadratic reduced operator `Ĥ_{w_{j,i}} = α_{j,i} quadCrossOp V_j V_i Φ` coupling
 `what_i ⊗ phat` in the `(j + 2)`-th auxiliary equation. -/
+@[nolint defsWithUnderscore]
 def spLiftHww {ι ρ : Type*} [Fintype ι]
     (α_ji : ℝ) (Φ V_j V_i : Matrix ι ρ ℝ) : Matrix ρ (ρ × ρ) ℝ :=
   α_ji • quadCrossOp V_j V_i Φ
@@ -475,17 +518,18 @@ theorem spLiftHww_def {ι ρ : Type*} [Fintype ι]
 
 /-- Trajectory predicate for the structure-preserving Lift & Learn ROM in projected Hadamard
 product form. -/
+@[nolint defsWithUnderscore]
 def IsSpLiftROMHadamardTrajectoryOn {ι ρ : Type*} {m : ℕ} [Fintype ι] [Fintype ρ]
-    (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
+    (κ κ_bar : ℝ) (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
     (α_q : Fin (m + 1) → ℝ) (α_w : Fin (m + 1) → Fin (m + 2) → ℝ)
     (Dhat : Matrix ρ ρ ℝ)
     (qhat phat : ℝ → ρ → ℝ) (what : Fin (m + 2) → ℝ → ρ → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s,
     HasDerivAt qhat (phat t) t ∧
     HasDerivAt phat
-      (Dhat *ᵥ qhat t - Φᵀ *ᵥ ((V 0 *ᵥ what 0 t) * (V 1 *ᵥ what 1 t))) t ∧
+      (Dhat *ᵥ qhat t - κ_bar • (Φᵀ *ᵥ ((V 0 *ᵥ what 0 t) * (V 1 *ᵥ what 1 t)))) t ∧
     HasDerivAt (what 0)
-      ((1 / 2 : ℝ) • (V 0)ᵀ *ᵥ ((V 1 *ᵥ what 1 t) * (Φ *ᵥ phat t))) t ∧
+      ((κ ^ 2 * κ_bar / 2) • ((V 0)ᵀ *ᵥ ((V 1 *ᵥ what 1 t) * (Φ *ᵥ phat t)))) t ∧
     ∀ j : Fin (m + 1),
       HasDerivAt (what j.succ)
         ((V j.succ)ᵀ *ᵥ
@@ -494,17 +538,17 @@ def IsSpLiftROMHadamardTrajectoryOn {ι ρ : Type*} {m : ℕ} [Fintype ι] [Fint
 
 @[simp]
 theorem isSpLiftROMHadamardTrajectoryOn_iff {ι ρ : Type*} {m : ℕ} [Fintype ι] [Fintype ρ]
-    (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
+    (κ κ_bar : ℝ) (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
     (α_q : Fin (m + 1) → ℝ) (α_w : Fin (m + 1) → Fin (m + 2) → ℝ)
     (Dhat : Matrix ρ ρ ℝ)
     (qhat phat : ℝ → ρ → ℝ) (what : Fin (m + 2) → ℝ → ρ → ℝ) (s : Set ℝ) :
-    IsSpLiftROMHadamardTrajectoryOn Φ V α_q α_w Dhat qhat phat what s ↔
+    IsSpLiftROMHadamardTrajectoryOn κ κ_bar Φ V α_q α_w Dhat qhat phat what s ↔
       ∀ t ∈ s,
         HasDerivAt qhat (phat t) t ∧
         HasDerivAt phat
-          (Dhat *ᵥ qhat t - Φᵀ *ᵥ ((V 0 *ᵥ what 0 t) * (V 1 *ᵥ what 1 t))) t ∧
+          (Dhat *ᵥ qhat t - κ_bar • (Φᵀ *ᵥ ((V 0 *ᵥ what 0 t) * (V 1 *ᵥ what 1 t)))) t ∧
         HasDerivAt (what 0)
-          ((1 / 2 : ℝ) • (V 0)ᵀ *ᵥ ((V 1 *ᵥ what 1 t) * (Φ *ᵥ phat t))) t ∧
+          ((κ ^ 2 * κ_bar / 2) • ((V 0)ᵀ *ᵥ ((V 1 *ᵥ what 1 t) * (Φ *ᵥ phat t)))) t ∧
         ∀ j : Fin (m + 1),
           HasDerivAt (what j.succ)
             ((V j.succ)ᵀ *ᵥ
@@ -513,17 +557,19 @@ theorem isSpLiftROMHadamardTrajectoryOn_iff {ι ρ : Type*} {m : ℕ} [Fintype �
 
 /-- Trajectory predicate for the structure-preserving Lift & Learn ROM in analytical Kronecker
 operator form. -/
+@[nolint defsWithUnderscore]
 def IsSpLiftROMKroneckerTrajectoryOn {ι ρ : Type*} {m : ℕ} [Fintype ι] [Fintype ρ]
-    (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
+    (κ κ_bar : ℝ) (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
     (α_q : Fin (m + 1) → ℝ) (α_w : Fin (m + 1) → Fin (m + 2) → ℝ)
     (Dhat : Matrix ρ ρ ℝ)
     (qhat phat : ℝ → ρ → ℝ) (what : Fin (m + 2) → ℝ → ρ → ℝ) (s : Set ℝ) : Prop :=
   ∀ t ∈ s,
     HasDerivAt qhat (phat t) t ∧
     HasDerivAt phat
-      (Dhat *ᵥ qhat t + spLiftHp Φ (V 0) (V 1) *ᵥ vecKronecker (what 0 t) (what 1 t)) t ∧
+      (Dhat *ᵥ qhat t +
+        spLiftHp κ_bar Φ (V 0) (V 1) *ᵥ vecKronecker (what 0 t) (what 1 t)) t ∧
     HasDerivAt (what 0)
-      (spLiftHw1 Φ (V 0) (V 1) *ᵥ vecKronecker (what 1 t) (phat t)) t ∧
+      (spLiftHw1 κ κ_bar Φ (V 0) (V 1) *ᵥ vecKronecker (what 1 t) (phat t)) t ∧
     ∀ j : Fin (m + 1),
       HasDerivAt (what j.succ)
         (spLiftHwq (α_q j) Φ (V j.succ) *ᵥ vecKronecker (qhat t) (phat t) +
@@ -532,25 +578,27 @@ def IsSpLiftROMKroneckerTrajectoryOn {ι ρ : Type*} {m : ℕ} [Fintype ι] [Fin
 
 @[simp]
 theorem isSpLiftROMKroneckerTrajectoryOn_iff {ι ρ : Type*} {m : ℕ} [Fintype ι] [Fintype ρ]
-    (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
+    (κ κ_bar : ℝ) (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
     (α_q : Fin (m + 1) → ℝ) (α_w : Fin (m + 1) → Fin (m + 2) → ℝ)
     (Dhat : Matrix ρ ρ ℝ)
     (qhat phat : ℝ → ρ → ℝ) (what : Fin (m + 2) → ℝ → ρ → ℝ) (s : Set ℝ) :
-    IsSpLiftROMKroneckerTrajectoryOn Φ V α_q α_w Dhat qhat phat what s ↔
+    IsSpLiftROMKroneckerTrajectoryOn κ κ_bar Φ V α_q α_w Dhat qhat phat what s ↔
       ∀ t ∈ s,
         HasDerivAt qhat (phat t) t ∧
         HasDerivAt phat
-          (Dhat *ᵥ qhat t + spLiftHp Φ (V 0) (V 1) *ᵥ vecKronecker (what 0 t) (what 1 t)) t ∧
+          (Dhat *ᵥ qhat t +
+            spLiftHp κ_bar Φ (V 0) (V 1) *ᵥ vecKronecker (what 0 t) (what 1 t)) t ∧
         HasDerivAt (what 0)
-          (spLiftHw1 Φ (V 0) (V 1) *ᵥ vecKronecker (what 1 t) (phat t)) t ∧
+          (spLiftHw1 κ κ_bar Φ (V 0) (V 1) *ᵥ vecKronecker (what 1 t) (phat t)) t ∧
         ∀ j : Fin (m + 1),
           HasDerivAt (what j.succ)
             (spLiftHwq (α_q j) Φ (V j.succ) *ᵥ vecKronecker (qhat t) (phat t) +
               ∑ i : Fin (m + 2),
-                spLiftHww (α_w j i) Φ (V j.succ) (V i) *ᵥ vecKronecker (what i t) (phat t)) t := by
-  rfl
+                spLiftHww (α_w j i) Φ (V j.succ) (V i) *ᵥ
+                  vecKronecker (what i t) (phat t)) t := by rfl
 
 /-- Intrusively projected linear reduced operator `D̃ := Φᵀ D Φ`. -/
+@[nolint defsWithUnderscore]
 def intrusiveLinearOp {ι ρ : Type*} [Fintype ι]
     (Φ : Matrix ι ρ ℝ) (D : Matrix ι ι ℝ) : Matrix ρ ρ ℝ :=
   Φᵀ * D * Φ
@@ -561,19 +609,21 @@ theorem intrusiveLinearOp_def {ι ρ : Type*} [Fintype ι]
 
 /-- Intrusive lifted ROM energy `Ẽ_lift(qhat, phat, what) := E_lift(Φ qhat, Φ phat, V_1 what_1, …)`
 evaluated on the lifted state approximation. -/
+@[nolint defsWithUnderscore]
 noncomputable def intrusiveLiftedEnergy {ι ρ : Type*} {m : ℕ} [Fintype ι] [Fintype ρ]
-    (D : Matrix ι ι ℝ) (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
+    (κ : ℝ) (D : Matrix ι ι ℝ) (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
     (qhat phat : ρ → ℝ) (what : Fin (m + 2) → ρ → ℝ) : ℝ :=
-  liftedFOMEnergy D (Φ *ᵥ qhat) (Φ *ᵥ phat) (fun i ↦ V i *ᵥ what i)
+  liftedFOMEnergy κ D (Φ *ᵥ qhat) (Φ *ᵥ phat) (fun i ↦ V i *ᵥ what i)
 
 theorem intrusiveLiftedEnergy_def {ι ρ : Type*} {m : ℕ} [Fintype ι] [Fintype ρ]
-    (D : Matrix ι ι ℝ) (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
+    (κ : ℝ) (D : Matrix ι ι ℝ) (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
     (qhat phat : ρ → ℝ) (what : Fin (m + 2) → ρ → ℝ) :
-    intrusiveLiftedEnergy D Φ V qhat phat what =
-      liftedFOMEnergy D (Φ *ᵥ qhat) (Φ *ᵥ phat) (fun i ↦ V i *ᵥ what i) := by rfl
+    intrusiveLiftedEnergy κ D Φ V qhat phat what =
+      liftedFOMEnergy κ D (Φ *ᵥ qhat) (Φ *ᵥ phat) (fun i ↦ V i *ᵥ what i) := by rfl
 
 /-- Quadratic energy perturbation `ΔE_lift(qhat) := (1/2) qhatᵀ (Φᵀ D Φ - Dhat) qhat` separating the
 intrusively projected lifted energy from the learned ROM energy. -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaLiftedEnergy {ι ρ : Type*} [Fintype ι] [Fintype ρ]
     (D : Matrix ι ι ℝ) (Φ : Matrix ι ρ ℝ) (Dhat : Matrix ρ ρ ℝ) (qhat : ρ → ℝ) : ℝ :=
   (1 / 2 : ℝ) * (qhat ⬝ᵥ ((intrusiveLinearOp Φ D - Dhat) *ᵥ qhat))
@@ -585,31 +635,36 @@ theorem deltaLiftedEnergy_def {ι ρ : Type*} [Fintype ι] [Fintype ρ]
 
 /-- Perturbed lifted FOM energy `Ê_lift := E_lift(Φ qhat, Φ phat, V_1 what_1, …) + ΔE_lift(qhat)`
 conserved by the structure-preserving Lift & Learn ROM. -/
+@[nolint defsWithUnderscore]
 noncomputable def perturbedLiftedEnergy {ι ρ : Type*} {m : ℕ} [Fintype ι] [Fintype ρ]
-    (D : Matrix ι ι ℝ) (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
+    (κ : ℝ) (D : Matrix ι ι ℝ) (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
     (Dhat : Matrix ρ ρ ℝ) (qhat phat : ρ → ℝ) (what : Fin (m + 2) → ρ → ℝ) : ℝ :=
-  intrusiveLiftedEnergy D Φ V qhat phat what + deltaLiftedEnergy D Φ Dhat qhat
+  intrusiveLiftedEnergy κ D Φ V qhat phat what + deltaLiftedEnergy D Φ Dhat qhat
 
 theorem perturbedLiftedEnergy_def {ι ρ : Type*} {m : ℕ} [Fintype ι] [Fintype ρ]
-    (D : Matrix ι ι ℝ) (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
+    (κ : ℝ) (D : Matrix ι ι ℝ) (Φ : Matrix ι ρ ℝ) (V : Fin (m + 2) → Matrix ι ρ ℝ)
     (Dhat : Matrix ρ ρ ℝ) (qhat phat : ρ → ℝ) (what : Fin (m + 2) → ρ → ℝ) :
-    perturbedLiftedEnergy D Φ V Dhat qhat phat what =
-      intrusiveLiftedEnergy D Φ V qhat phat what + deltaLiftedEnergy D Φ Dhat qhat := by rfl
+    perturbedLiftedEnergy κ D Φ V Dhat qhat phat what =
+      intrusiveLiftedEnergy κ D Φ V qhat phat what + deltaLiftedEnergy D Φ Dhat qhat := by rfl
 
-/-- Intrinsic quadratic energy `(1/2) phatᵀ phat - (1/2) qhatᵀ Dhat qhat + what_1ᵀ what_1` of the
-learned structure-preserving Lift & Learn ROM. -/
+/-- Intrinsic quadratic energy
+`(1/2) phatᵀ phat - (1/2) qhatᵀ Dhat qhat + (1 / κ²) what_1ᵀ what_1` of the learned
+structure-preserving Lift & Learn ROM. -/
+@[nolint defsWithUnderscore]
 noncomputable def romIntrinsicEnergy {ρ : Type*} {m : ℕ} [Fintype ρ]
-    (Dhat : Matrix ρ ρ ℝ) (qhat phat : ρ → ℝ) (what : Fin (m + 2) → ρ → ℝ) : ℝ :=
-  (1 / 2 : ℝ) * (phat ⬝ᵥ phat) - (1 / 2 : ℝ) * (qhat ⬝ᵥ (Dhat *ᵥ qhat)) + (what 0 ⬝ᵥ what 0)
+    (κ : ℝ) (Dhat : Matrix ρ ρ ℝ) (qhat phat : ρ → ℝ) (what : Fin (m + 2) → ρ → ℝ) : ℝ :=
+  (1 / 2 : ℝ) * (phat ⬝ᵥ phat) - (1 / 2 : ℝ) * (qhat ⬝ᵥ (Dhat *ᵥ qhat)) +
+    (1 / κ ^ 2) * (what 0 ⬝ᵥ what 0)
 
 theorem romIntrinsicEnergy_def {ρ : Type*} {m : ℕ} [Fintype ρ]
-    (Dhat : Matrix ρ ρ ℝ) (qhat phat : ρ → ℝ) (what : Fin (m + 2) → ρ → ℝ) :
-    romIntrinsicEnergy Dhat qhat phat what =
+    (κ : ℝ) (Dhat : Matrix ρ ρ ℝ) (qhat phat : ρ → ℝ) (what : Fin (m + 2) → ρ → ℝ) :
+    romIntrinsicEnergy κ Dhat qhat phat what =
       (1 / 2 : ℝ) * (phat ⬝ᵥ phat) - (1 / 2 : ℝ) * (qhat ⬝ᵥ (Dhat *ᵥ qhat)) +
-        (what 0 ⬝ᵥ what 0) := by rfl
+        (1 / κ ^ 2) * (what 0 ⬝ᵥ what 0) := by rfl
 
 /-- Frobenius-norm objective `‖Phatdot - Ĥ_p (What_1 ⊗ What_2) - Dhat Qhat‖_F` of the symmetric
 constrained Operator Inference optimization problem. -/
+@[nolint defsWithUnderscore]
 noncomputable def spLiftOpInfObjective {ρ κ : Type*} [Fintype ρ] [Fintype κ]
     (Phatdot : Matrix ρ κ ℝ) (Hp : Matrix ρ (ρ × ρ) ℝ)
     (What₁ What₂ Qhat : Matrix ρ κ ℝ) (Dhat : Matrix ρ ρ ℝ) : ℝ :=
@@ -625,6 +680,7 @@ theorem spLiftOpInfObjective_def {ρ κ : Type*} [Fintype ρ] [Fintype κ]
 
 /-- Trajectory predicate for the Hamiltonian Operator Inference (HOpInf) ROM
 `q̂̇ = Dhat_q p̂`, `p̂̇ = Dhat_p q̂ + Φᵀ f_non(Φ q̂)`. -/
+@[nolint defsWithUnderscore]
 def IsHOpInfROMTrajectoryOn {ι ρ : Type*} [Fintype ι] [Fintype ρ]
     (Φ : Matrix ι ρ ℝ) (f_non : (ι → ℝ) → (ι → ℝ))
     (Dhat_q Dhat_p : Matrix ρ ρ ℝ) (qhat phat : ℝ → ρ → ℝ) (s : Set ℝ) : Prop :=
@@ -643,6 +699,7 @@ theorem isHOpInfROMTrajectoryOn_iff {ι ρ : Type*} [Fintype ι] [Fintype ρ]
 
 /-- Decoupled Frobenius-norm least-squares objective `‖Qhatdot - Dhat_q Phat‖_F` for inferring the
 symmetric reduced operator `Dhat_q` in HOpInf. -/
+@[nolint defsWithUnderscore]
 noncomputable def hopInfQObjective {ρ κ : Type*} [Fintype ρ] [Fintype κ]
     (Qhatdot Phat : Matrix ρ κ ℝ) (Dhat_q : Matrix ρ ρ ℝ) : ℝ :=
   ‖Qhatdot - Dhat_q * Phat‖
@@ -653,6 +710,7 @@ theorem hopInfQObjective_def {ρ κ : Type*} [Fintype ρ] [Fintype κ]
 
 /-- Decoupled Frobenius-norm least-squares objective `‖Phatdot - Fhat_non(Qhat) - Dhat_p Qhat‖_F`
 for inferring the symmetric reduced operator `Dhat_p` in HOpInf. -/
+@[nolint defsWithUnderscore]
 noncomputable def hopInfPObjective {ρ κ : Type*} [Fintype ρ] [Fintype κ]
     (Phatdot Fhat_non Qhat : Matrix ρ κ ℝ) (Dhat_p : Matrix ρ ρ ℝ) : ℝ :=
   ‖Phatdot - Fhat_non - Dhat_p * Qhat‖
@@ -662,6 +720,7 @@ theorem hopInfPObjective_def {ρ κ : Type*} [Fintype ρ] [Fintype κ]
     hopInfPObjective Phatdot Fhat_non Qhat Dhat_p = ‖Phatdot - Fhat_non - Dhat_p * Qhat‖ := by rfl
 
 /-- Relative state approximation error `‖Q - Φ Qhat‖_F^2 / ‖Q‖_F^2` over a snapshot ensemble. -/
+@[nolint defsWithUnderscore]
 noncomputable def relativeStateError {ι ρ κ : Type*} [Fintype ι] [Fintype ρ] [Fintype κ]
     (Q : Matrix ι κ ℝ) (Φ : Matrix ι ρ ℝ) (Qhat : Matrix ρ κ ℝ) : ℝ :=
   ‖Q - Φ * Qhat‖ ^ 2 / ‖Q‖ ^ 2
@@ -671,6 +730,7 @@ theorem relativeStateError_def {ι ρ κ : Type*} [Fintype ι] [Fintype ρ] [Fin
     relativeStateError Q Φ Qhat = ‖Q - Φ * Qhat‖ ^ 2 / ‖Q‖ ^ 2 := by rfl
 
 /-- ROM cost-accuracy efficacy metric `1 / (relErr * wallClockTime)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def romEfficacy (relErr wallClockTime : ℝ) : ℝ :=
   1 / (relErr * wallClockTime)
 
@@ -679,6 +739,7 @@ theorem romEfficacy_def (relErr wallClockTime : ℝ) :
 
 /-- Instantaneous FOM energy error `|E(Φ qhat(t), Φ phat(t)) - E(Φ qhat(0), Φ phat(0))|`
 evaluating the nonlinear FOM energy on reconstructed ROM trajectories. -/
+@[nolint defsWithUnderscore]
 def fomEnergyError {ι ρ : Type*} [Fintype ρ]
     (E : (ι → ℝ) → (ι → ℝ) → ℝ) (Φ : Matrix ι ρ ℝ)
     (qhat phat : ℝ → ρ → ℝ) (t : ℝ) : ℝ :=

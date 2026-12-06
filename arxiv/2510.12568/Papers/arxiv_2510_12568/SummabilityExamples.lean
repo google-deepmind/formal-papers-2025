@@ -40,18 +40,19 @@ through power series convergence"* (`arXiv:2510.12568`), under standard Lean axi
 
 ## Source correspondence
 
-* Section 4, Example `\label{example2}`: `bddNonBorelAbelSeq`,
+* Section 4, Example 2 (`main.tex:782-911`): `bddNonBorelAbelSeq`,
   `exists_bdd_nonneg_abel_to_one_not_borel`, `tendsto_example2_bddNonBorelAbelSeq`.
-* Section 4, Example `\label{exmp3}`, equations `(23)`, `(14)`, `(15)`, `(16)`, `(18)`:
+* Section 4, Example 3 (`main.tex:919-1081`), Eqs. (4.20)–(4.24) (`main.tex:924-1068`):
   `example3Op`, `example3Op_not_tendsto_zero`, `tendsto_abel_sq_mul_zero`,
   `tendsto_example3_abelBorel`.
 
 ## Formalization Notes
 
-* In Example 3, equation `(18)` repeats the upper bound `(4 - θ_m^2) / (4 e θ_m) → 3 / (4 e) ≠ 0`;
-  here `tendsto_example3_abelBorel` uses the sharp vanishing bound `(1 - θ_m^2) / (2 e θ_m) → 0`
-  from `SzaszOperators.lean`. Also, equation `(23)` omits explicit square indices `k^2` in its
-  first display of `(ℱ_{B, R}^s φ_1)(ξ)` before subtracting the square terms.
+* In Example 3, Eq. (4.24) (`main.tex:1042-1068`) repeats the upper bound
+  `(4 - θ_m^2) / (4 e θ_m) → 3 / (4 e) ≠ 0`; here `tendsto_example3_abelBorel` uses the sharp
+  vanishing bound `(1 - θ_m^2) / (2 e θ_m) → 0` from `SzaszOperators.lean`. Also, intermediate
+  displays in Example 3 (`main.tex:979`, `1037`, `1039`) write `R_m` and `m` instead of
+  `S_{k^2+1}` and `k^2+1` in the subtracted square-index sums.
 -/
 
 public section
@@ -66,7 +67,7 @@ namespace Papers.arxiv_2510_12568
 
 /-- Concrete `[1, 2]`-valued sequence equal to `2` on disjoint blocks `[4^k - 2·2^k, 4^k + 2·2^k]`
 for `k ≥ 2` and `1` elsewhere. -/
-@[expose] noncomputable def bddNonBorelAbelSeq (m : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def bddNonBorelAbelSeq (m : ℕ) : ℝ :=
   if ∃ k < m + 1, 2 ≤ k ∧ 4 ^ k - 2 * 2 ^ k ≤ m ∧ m ≤ 4 ^ k + 2 * 2 ^ k
   then 2 else 1
 
@@ -929,7 +930,7 @@ theorem exists_bdd_nonneg_abel_to_one_not_borel :
     abelMethod_isConvergentTo_bddNonBorelAbelSeq, not_borelMethod_isConvergentTo_bddNonBorelAbelSeq⟩
 
 /-- Complete Example 2 demonstration using `bddNonBorelAbelSeq`: `example2Op bddNonBorelAbelSeq`
-satisfies `\eqref{1}`, fails both classical Boyanov–Veselinov convergence and Borel convergence at
+satisfies Eq. (4.1), fails both classical Boyanov–Veselinov convergence and Borel convergence at
 `φ_0`, yet converges uniformly in the Abel–Borel sense for every `φ ∈ C_*[0, ∞)`. -/
 theorem tendsto_example2_bddNonBorelAbelSeq :
     (¬ Tendsto (fun m : ℕ ↦
@@ -957,13 +958,14 @@ theorem tendsto_example2_bddNonBorelAbelSeq :
   · exact example2Op_not_borel_zero bddNonBorelAbelSeq_nonneg
       (not_borelMethod_isConvergentTo_bddNonBorelAbelSeq 1)
   · exact tendsto_example2_abelBorel bddNonBorelAbelSeq bddNonBorelAbelSeq_nonneg
-      bddNonBorelAbelSeq_le_two abelMethod_isConvergentTo_bddNonBorelAbelSeq
+      (uniformPowerSeriesBound_example2Op bddNonBorelAbelSeq bddNonBorelAbelSeq_nonneg
+        bddNonBorelAbelSeq_le_two) abelMethod_isConvergentTo_bddNonBorelAbelSeq
 
 /-! ### 2. Example 3: Square-Index Zeroed Szász–Mirakjan Operators -/
 
-/-- The square-index zeroed Szász–Mirakjan operator sequence (`\eqref{23}`):
+/-- The square-index zeroed Szász–Mirakjan operator sequence (Eq. (4.20), `main.tex:924-931`):
 `R_m = 0` when `m` is a perfect square (including `0 = 0^2`), and `R_m = S_{m+1}` otherwise. -/
-@[expose] def example3Op (m : ℕ) : CConv →ₚ[ℝ] BConv :=
+@[expose, nolint defsWithUnderscore] def example3Op (m : ℕ) : CConv →ₚ[ℝ] BConv :=
   if IsSquare m then 0 else cConvToBConv.comp (szaszOp m.succPNat)
 
 /-- Pointwise evaluation of `example3Op`. -/
@@ -991,12 +993,13 @@ theorem norm_example3Op_expTestFun_zero_le (m : ℕ) :
   · simp
   · simp [norm_one]
 
-/-- `example3Op` satisfies `UniformPowerSeriesBound borelMethod example3Op 1` (`\eqref{1}`). -/
+/-- `example3Op` satisfies `UniformPowerSeriesBound borelMethod example3Op 1` (Eq. (4.1),
+`main.tex:489-492`). -/
 theorem uniformPowerSeriesBound_example3Op :
     UniformPowerSeriesBound borelMethod example3Op 1 := by
-  have hsum : ∀ y : ℝ, 0 < y →
+  have hsum : ∀ y : ℝ, 0 < y → ENNReal.ofReal y < borelMethod.radius →
       Summable (fun m : ℕ ↦ ‖example3Op m (expTestFun 0)‖ * borelMethod.coeff m * y ^ m) := by
-    intro y hy
+    intro y hy _
     refine Summable.of_nonneg_of_le
       (fun m ↦ mul_nonneg (mul_nonneg (norm_nonneg _) (borelMethod.coeff_nonneg m))
         (pow_nonneg hy.le m))
@@ -1007,12 +1010,12 @@ theorem uniformPowerSeriesBound_example3Op :
     simpa only [mul_assoc, one_mul] using
       mul_le_mul_of_nonneg_right (norm_example3Op_expTestFun_zero_le m) hcoeff
   rw [uniformPowerSeriesBound_def]
-  refine ⟨hsum, fun y hy ↦ ?_⟩
+  refine ⟨hsum, fun y hy hyR ↦ ?_⟩
   have htsum_le :
       (∑' m : ℕ, ‖example3Op m (expTestFun 0)‖ * borelMethod.coeff m * y ^ m) ≤
         borelMethod.eval y := by
     rw [PowerSeriesMethod.eval_def]
-    refine (hsum y hy).tsum_le_tsum (fun m ↦ ?_)
+    refine (hsum y hy hyR).tsum_le_tsum (fun m ↦ ?_)
       (borelMethod.summable_on hy.le (borelMethod_radius ▸ ENNReal.ofReal_lt_top))
     have hcoeff : 0 ≤ borelMethod.coeff m * y ^ m :=
       mul_nonneg (borelMethod.coeff_nonneg m) (pow_nonneg hy.le m)
@@ -1043,8 +1046,8 @@ theorem example3Op_not_tendsto_zero :
   rw [hsq] at hsub
   exact one_ne_zero (tendsto_nhds_unique tendsto_const_nhds hsub)
 
-/-- Vanishing of the square-index generating series `(1 - y) * ∑' k, y ^ (k^2) → 0` (`\eqref{15}`)
-as `y → 1⁻`. -/
+/-- Vanishing of the square-index generating series `(1 - y) * ∑' k, y ^ (k^2) → 0` (Eq. (4.22),
+`main.tex:945-949`) as `y → 1⁻`. -/
 theorem tendsto_abel_sq_mul_zero :
     Tendsto (fun y : ℝ ↦ (1 - y) * ∑' k : ℕ, y ^ (k ^ 2)) (𝓝[<] 1) (𝓝 0) := by
   rw [Metric.tendsto_nhdsWithin_nhds]

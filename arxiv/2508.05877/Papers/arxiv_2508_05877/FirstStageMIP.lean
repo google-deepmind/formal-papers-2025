@@ -45,19 +45,16 @@ the classical integer L-shaped optimality cut.
 
 ## Source correspondence
 - `main_v2.tex`:
-  - Section 2.4: first-stage edge-flow MIP formulation
-    `\eqref{utilizedVeh}`--`\eqref{z_val}` and first-stage objective `\eqref{objective}`.
-  - Section 3.1: classical optimality cut
-    `\eqref{classic_opt_cut}` and its restriction to a fixed fleet size `|M| = 1`.
-  - Section 3.2: path-flow evaluation for
-    subpaths and non-subpaths of a partition.
-  - Section 5.1 (`\label{sec:E-cuts:def_and_validity}` / `\eqref{DL:e-cut}`): edge-set subpath
-    partitioning lemma.
-  - Section 6.2: single-route concatenation inequality.
+  - Section 2.4: first-stage edge-flow MIP formulation and first-stage objective.
+  - Section 3.1: classical optimality cut Eq. (3.1) and its restriction to a fixed fleet size
+    `|M| = 1`.
+  - Section 3.2: path-flow evaluation for subpaths and non-subpaths of a partition.
+  - Section 5.1 (Eq. (5.1)): edge-set subpath partitioning lemma.
+  - Section 7.1 / Section 8.4: single-route concatenation inequality.
 - **Formalization notes**: None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_05877
 
@@ -69,7 +66,7 @@ variable {ι : Type*}
 
 /-- Feasibility predicate for a first-stage VRPSD edge-flow solution `(x, z)` with expected
 demands `μ`, load factor `f`, vehicle capacity `Q`, and permitted fleet sizes `M`. -/
-def IsFirstStageFeasible [Fintype ι] (μ : ι → ℝ) (f Q : ℝ) (M : Finset ℕ)
+@[expose] def IsFirstStageFeasible [Fintype ι] (μ : ι → ℝ) (f Q : ℝ) (M : Finset ℕ)
     (x : Sym2 (Option ι) → ℝ) (z : ℕ → ℝ) : Prop :=
   (∑ e ∈ depotIncidentEdges ι, x e = 2 * ∑ m ∈ M, (m : ℝ) * z m) ∧
   (∀ i : ι, ∑ e ∈ incidentEdges (some i), x e = 2) ∧ (∀ S : Finset ι,
@@ -92,7 +89,8 @@ lemma isFirstStageFeasible_def [Fintype ι] (μ : ι → ℝ) (f Q : ℝ) (M : F
 
 /-- First-stage travel cost of an edge flow `x` under metric cost `c`:
 $\sum_{e \in \delta(0) \cup E(N)} c_e x_e$. -/
-noncomputable def firstStageCost [Fintype ι] (c : MetricCost ι) (x : Sym2 (Option ι) → ℝ) : ℝ :=
+@[expose] noncomputable def firstStageCost [Fintype ι] (c : MetricCost ι)
+    (x : Sym2 (Option ι) → ℝ) : ℝ :=
   let _ : DecidableEq ι := Classical.decEq ι
   ∑ e ∈ depotIncidentEdges ι ∪ edgeSetOf (Finset.univ : Finset ι), c.cost e * x e
 
@@ -102,7 +100,7 @@ lemma firstStageCost_def [Fintype ι] (c : MetricCost ι) (x : Sym2 (Option ι) 
 
 /-- Undirected edge flow induced by visiting customer sequence `p : List ι` from and back to the
 depot (`2` on `s(none, some i)` for `[i]`, `1` on depot ends and `pathEdges p` otherwise). -/
-noncomputable def routeEdgeFlow (p : List ι) (e : Sym2 (Option ι)) : ℝ :=
+@[expose] noncomputable def routeEdgeFlow (p : List ι) (e : Sym2 (Option ι)) : ℝ :=
   let _ : DecidableEq ι := Classical.decEq ι
   match p with
   | [] => 0
@@ -223,7 +221,7 @@ private lemma routeEdgeFlow_eq_zero_of_notMem {p : List ι} {e : Sym2 (Option ι
         rcases hinc with rfl | rfl <;> exact hi ‹_›]
 
 /-- Total edge flow induced by a finite collection of routes `π : Finset (List ι)`. -/
-noncomputable def partitionEdgeFlow (π : Finset (List ι)) (e : Sym2 (Option ι)) : ℝ :=
+@[expose] noncomputable def partitionEdgeFlow (π : Finset (List ι)) (e : Sym2 (Option ι)) : ℝ :=
   ∑ p ∈ π, routeEdgeFlow p e
 
 lemma partitionEdgeFlow_def (π : Finset (List ι)) (e : Sym2 (Option ι)) :
@@ -236,7 +234,7 @@ private lemma partitionEdgeFlow_nonneg (π : Finset (List ι)) (e : Sym2 (Option
     0 ≤ partitionEdgeFlow π e := Finset.sum_nonneg fun p _ ↦ routeEdgeFlow_nonneg p e
 
 /-- Binary fleet-size indicator `z_k` selecting fleet size `m`: `1` if `k = m`, `0` otherwise. -/
-def partitionFleetIndicator (m k : ℕ) : ℝ := if k = m then 1 else 0
+@[expose] def partitionFleetIndicator (m k : ℕ) : ℝ := if k = m then 1 else 0
 
 lemma partitionFleetIndicator_def (m k : ℕ) :
     partitionFleetIndicator m k = if k = m then 1 else 0 := rfl
@@ -1400,7 +1398,7 @@ variable {ι : Type*}
 integer incumbent `xν` with recourse value `Qx` and global lower bound `L`:
 $L + (\mathcal{Q}(x^\nu) - L) \left(\sum_{e \in E(N),\, x^\nu_e = 1} x_e -
 \sum_{e \in E(N)} x^\nu_e + 1\right)$. -/
-noncomputable def classicalOptimalityCut [Fintype ι] (L Qx : ℝ)
+@[expose] noncomputable def classicalOptimalityCut [Fintype ι] (L Qx : ℝ)
     (xν x : Sym2 (Option ι) → ℝ) : ℝ :=
   let _ : DecidableEq ι := Classical.decEq ι
   L + (Qx - L) *
@@ -1492,4 +1490,8 @@ theorem classicalOptimalityCut_le_of_ne_fixedFleet [Fintype ι]
     (show (∑ e ∈ E₁, x e) - (∑ e ∈ edgeSetOf (Finset.univ : Finset ι), xν e) + 1 ≤ 0 by linarith)]
 
 end ClassicalCut
+
+attribute [nolint defsWithUnderscore] IsFirstStageFeasible firstStageCost routeEdgeFlow
+  partitionEdgeFlow partitionFleetIndicator classicalOptimalityCut
+
 end Papers.arxiv_2508_05877

@@ -54,10 +54,9 @@ in Theorem 3.14:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2501.16949v1`, Subsection 3.3
-`\label{Sec.IV}`):
+From `main.tex` (`arXiv:2501.16949v1`, Subsection 3.3):
 
-- Theorem 3.14 (`\label{Th3.12}`, ll. 663–666): `errata_th312_proper_subspace_counterexample`.
+- Theorem 3.14 (ll. 663–666): `errata_th312_proper_subspace_counterexample`.
 - Example 3.15 (unlabelled, ll. 930–959): `ex313Op`, `isSelfAdjoint_ex313Op`,
   `ex313_isStablyRecoverableFinite`, `ex313PairOneRecCLM_norm_sq_le`,
   `ex313PairOneRecCLM_recovers`, `ex313PairTwoRecCLM_recovers`, `ex313PairThreeRecCLM_recovers`.
@@ -67,8 +66,7 @@ From `main.tex` (`arXiv:2501.16949v1`, Subsection 3.3
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for Theorem 3.14 (`\label{Th3.12}`, `w ∈ W` vs
-unconstrained `w ∈ H`).
+See `README.md#formalization-notes` for Theorem 3.14 (`w ∈ W` vs unconstrained `w ∈ H`).
 -/
 
 public noncomputable section
@@ -84,17 +82,19 @@ namespace Papers.arxiv_2501_16949
 section Theorem312Erratum
 
 /-- Proper closed one-dimensional subspace `W = ℂ ∙ e₀` of `ℓ²(Λ)` spanned by `e₀`. -/
+@[nolint defsWithUnderscore]
 def th312ErrataSubmodule (N r : ℕ) : Submodule ℂ (lp (fun _ : NonuniformIdx N r ↦ ℂ) 2) :=
   ℂ ∙ lp.single 2 (evenPt N r 0) (1 : ℂ)
 
 /-- Completeness of the one-dimensional subspace `th312ErrataSubmodule N r`. -/
-instance instCompleteSpaceTh312ErrataSubmodule (N r : ℕ) :
+scoped instance instCompleteSpaceTh312ErrataSubmodule (N r : ℕ) :
     CompleteSpace ↥(th312ErrataSubmodule N r) :=
   have : FiniteDimensional ℂ ↥(th312ErrataSubmodule N r) :=
     FiniteDimensional.span_of_finite ℂ (Set.finite_singleton _)
   FiniteDimensional.completeSpace ℂ _
 
 /-- Measurement sequence `{g_j}` supported only at `j = evenPt N r 0`, with `g₀ = e₀`. -/
+@[nolint defsWithUnderscore]
 def th312ErrataSample (N r : ℕ) (j : NonuniformIdx N r) :
     lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 := by
   classical exact if j = evenPt N r 0 then lp.single 2 (evenPt N r 0) (1 : ℂ) else 0
@@ -176,7 +176,7 @@ section Example313
 
 /-- Diagonal eigenvalue sequence on `NonuniformIdx N r` equal to `2^{-|k|}` at `evenPt N r k` and
 `0` on `2ℤ + r/N`. -/
-@[expose] def ex313Eig (N r : ℕ) (j : NonuniformIdx N r) : ℂ :=
+@[expose, nolint defsWithUnderscore] def ex313Eig (N r : ℕ) (j : NonuniformIdx N r) : ℂ :=
   let _ := Classical.propDecidable
   if hk : ∃ k : ℤ, evenPt N r k = j then
     if 0 ≤ Classical.choose hk then
@@ -233,6 +233,7 @@ private lemma norm_ex313Eig_le_one (N r : ℕ) (j : NonuniformIdx N r) : ‖ex31
   · simp
 
 /-- Bounded diagonal operator on `ℓ²(Λ)` with eigenvalue sequence `ex313Eig N r`. -/
+@[nolint defsWithUnderscore]
 def ex313Op (N r : ℕ) :
     lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 →L[ℂ] lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 :=
   diagL2Op (ex313Eig N r) zero_le_one (norm_ex313Eig_le_one N r)
@@ -269,15 +270,18 @@ private lemma analysisCLM_stdBasis_eq_self {ι : Type*} [DecidableEq ι]
   ext j; simp [IsBesselFamily.analysisCLM_apply, lp.inner_single_left]
 
 /-- Two-point non-uniform sampling window `{0, r/N}` (`{evenPt N r 0, shiftedPt N r 0}`). -/
+@[nolint defsWithUnderscore]
 def ex313PairOne (N r : ℕ) : Finset (NonuniformIdx N r) := by
   classical exact {evenPt N r 0, shiftedPt N r 0}
 
 /-- Two-point non-uniform sampling window `{r/N, 2}` (`{shiftedPt N r 0, evenPt N r 1}`). -/
+@[nolint defsWithUnderscore]
 def ex313PairTwo (N r : ℕ) : Finset (NonuniformIdx N r) := by
   classical exact {shiftedPt N r 0, evenPt N r 1}
 
 /-- Two-point non-uniform sampling window `{-2 + r/N, -4}`
 (`{shiftedPt N r (-1), evenPt N r (-2)}`). -/
+@[nolint defsWithUnderscore]
 def ex313PairThree (N r : ℕ) : Finset (NonuniformIdx N r) := by
   classical exact {shiftedPt N r (-1), evenPt N r (-2)}
 
@@ -337,6 +341,7 @@ private lemma ex313TwoPtRecCLM_recovers_step {N r : ℕ} {S : Finset (Nonuniform
 
 /-- Explicit two-row reconstruction operator `T ↦ T_{r/N} - ex313Op(T_0)` on
 `ex313PairOne N r`. -/
+@[nolint defsWithUnderscore]
 def ex313PairOneRecCLM (N r : ℕ) :
     FiniteRowSpace (NonuniformIdx N r) (ex313PairOne N r) →L[ℂ]
       lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 :=
@@ -345,6 +350,7 @@ def ex313PairOneRecCLM (N r : ℕ) :
 
 /-- Explicit two-row reconstruction operator `T ↦ T_2 - ex313Op(T_{r/N})` on
 `ex313PairTwo N r`. -/
+@[nolint defsWithUnderscore]
 def ex313PairTwoRecCLM (N r : ℕ) :
     FiniteRowSpace (NonuniformIdx N r) (ex313PairTwo N r) →L[ℂ]
       lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 :=
@@ -353,6 +359,7 @@ def ex313PairTwoRecCLM (N r : ℕ) :
 
 /-- Explicit two-row reconstruction operator `T ↦ T_{-4} - ex313Op(T_{-2 + r/N})` on
 `ex313PairThree N r`. -/
+@[nolint defsWithUnderscore]
 def ex313PairThreeRecCLM (N r : ℕ) :
     FiniteRowSpace (NonuniformIdx N r) (ex313PairThree N r) →L[ℂ]
       lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 :=
@@ -543,6 +550,7 @@ private lemma ex315SourceCoord_memℓp {N r : ℕ} (h : IsNonuniformParam N r) :
 
 /-- Nonvanishing geometric-decay source vector in `ℓ²(Λ)` with coordinates `(1/2)^m`,
 `(1/3)^{m+1}`, `-(1/2)^{m+1}`, and `-(1/3)^{m+1}` along the positive and negative rays. -/
+@[nolint defsWithUnderscore]
 def ex315SourceVec {N r : ℕ} (h : IsNonuniformParam N r) :
     lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 :=
   ⟨ex315SourceCoord N r, ex315SourceCoord_memℓp h⟩
@@ -567,12 +575,13 @@ theorem ex315SourceVec_ne_zero {N r : ℕ} (h : IsNonuniformParam N r) : ex315So
   exact one_ne_zero h0
 
 /-- One-dimensional closed subspace `ℂ ∙ ex315SourceVec h` of `ℓ²(Λ)`. -/
+@[nolint defsWithUnderscore]
 def ex315Submodule {N r : ℕ} (h : IsNonuniformParam N r) :
     Submodule ℂ (lp (fun _ : NonuniformIdx N r ↦ ℂ) 2) :=
   ℂ ∙ ex315SourceVec h
 
 /-- Completeness of the one-dimensional subspace `ex315Submodule h`. -/
-instance instCompleteSpaceEx315Submodule {N r : ℕ} (h : IsNonuniformParam N r) :
+scoped instance instCompleteSpaceEx315Submodule {N r : ℕ} (h : IsNonuniformParam N r) :
     CompleteSpace ↥(ex315Submodule h) :=
   have : FiniteDimensional ℂ ↥(ex315Submodule h) :=
     FiniteDimensional.span_of_finite ℂ (Set.finite_singleton _)
@@ -580,6 +589,7 @@ instance instCompleteSpaceEx315Submodule {N r : ℕ} (h : IsNonuniformParam N r)
 
 /-- Pairwise distinct eigenvalues in `(0, 1/2]` equal to `(2n + 2)⁻¹` along `posRay N r n` and
 `(2n + 3)⁻¹` along `negRay N r n`. -/
+@[nolint defsWithUnderscore]
 def ex315Eig (N r : ℕ) (l : NonuniformIdx N r) : ℂ := by
   classical
   exact if hpos : ∃ n : ℕ, posRay N r n = l then
@@ -636,6 +646,7 @@ private lemma norm_ex315Eig_le_half (N r : ℕ) (l : NonuniformIdx N r) :
   · norm_num
 
 /-- Bounded diagonal operator on `ℓ²(Λ)` with eigenvalues `ex315Eig N r` (`‖A‖ ≤ 1 / 2`). -/
+@[nolint defsWithUnderscore]
 def ex315Op (N r : ℕ) :
     lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 →L[ℂ] lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 :=
   diagL2Op (ex315Eig N r) (by norm_num) (norm_ex315Eig_le_half N r)
@@ -659,6 +670,7 @@ theorem one_notin_spectrum_ex315Op (N r : ℕ) : (1 : ℂ) ∉ spectrum ℂ (ex3
 
 /-- Rank-one measurement family supported at `evenPt N r 0` with value
 `(1 - ex315Op N r) (ex315SourceVec h)`, and `0` elsewhere. -/
+@[nolint defsWithUnderscore]
 def ex315Sample {N r : ℕ} (h : IsNonuniformParam N r) (j : NonuniformIdx N r) :
     lp (fun _ : NonuniformIdx N r ↦ ℂ) 2 :=
   let _ := Classical.decEq (NonuniformIdx N r)

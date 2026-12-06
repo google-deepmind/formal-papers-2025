@@ -3,23 +3,11 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi, Marcus
    Hutter, Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic Information Theory
-   Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
+   Approach", arXiv:2507.04780v2, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi,
-Marcus Hutter, and Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic
-Information Theory Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780.
-Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties
-(see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Computability.AlgorithmicRandomness.Schnorr
@@ -32,10 +20,10 @@ import PaperLib.Computability.KolmogorovComplexity.UpperBound
 /-!
 # Random Reals, Infinite Kolmogorov Complexity, and Dynamical Preservation
 
-Formalization of the Section IV.4 limitation concerning typical random real starting values from
+Formalization of the Section IV.E limitation concerning typical random real starting values from
 Kamal Dingle, Boumediene Hamzi, Marcus Hutter, and Houman Owhadi, *Retrodicting Chaotic Systems: An
-Algorithmic Information Theory Approach*, `arXiv:2507.04780`
-(`main_PhysD_revision.tex`, Section IV.4, line 384).
+Algorithmic Information Theory Approach*, `arXiv:2507.04780v2`
+(`main_PhysD_revision.tex`, Section IV.E, line 439).
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -80,8 +68,8 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780`):
-* Section IV.4 (line 384): almost all real numbers are algorithmically random with diverging
+Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780v2`):
+* Section IV.E (line 439): almost all real numbers are algorithmically random with diverging
   prefix-free Kolmogorov complexity along their binary digit expansions; for typical real starting
   values $x$, both $x$, forward iterates $f^k(x)$, and all preimage candidates remain random with
   infinite complexity, in sharp contrast to rational and finite-decimal starting points
@@ -93,7 +81,7 @@ Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_04780
 
@@ -106,17 +94,17 @@ section BinaryExpansion
 
 /-- Binary digit sequence of a real number `x : ℝ` extracted via iterates of the Bernoulli
 doubling map `Dynamics.betaMap 2`: the `n`-th bit is `true` iff `1 / 2 ≤ ((betaMap 2)^[n]) x`. -/
-noncomputable def realBinarySeq (x : ℝ) (n : ℕ) : Bool :=
+@[nolint defsWithUnderscore] noncomputable def realBinarySeq (x : ℝ) (n : ℕ) : Bool :=
   decide ((1 / 2 : ℝ) ≤ ((betaMap 2)^[n]) x)
 
 /-- Definitional unfolding of `realBinarySeq`. -/
 theorem realBinarySeq_def (x : ℝ) :
-    realBinarySeq x = fun n : ℕ ↦ decide ((1 / 2 : ℝ) ≤ ((betaMap 2)^[n]) x) := rfl
+    realBinarySeq x = fun n : ℕ ↦ decide ((1 / 2 : ℝ) ≤ ((betaMap 2)^[n]) x) := by rfl
 
 /-- Pointwise evaluation formula for `realBinarySeq`. -/
 @[simp, grind =]
 theorem realBinarySeq_apply (x : ℝ) (n : ℕ) :
-    realBinarySeq x n = decide ((1 / 2 : ℝ) ≤ ((betaMap 2)^[n]) x) := rfl
+    realBinarySeq x n = decide ((1 / 2 : ℝ) ≤ ((betaMap 2)^[n]) x) := by rfl
 
 /-- Applying the Bernoulli doubling map `Dynamics.betaMap 2` shifts `realBinarySeq` left by one
 coordinate everywhere on `ℝ`. -/
@@ -143,7 +131,7 @@ theorem realBinarySeq_add_intCast (x : ℝ) (m : ℤ) (n : ℕ) :
 
 /-- MSB-first dyadic cell index of a binary word `b : List Bool`, interpreting `b` in `[0, 2^|b|)`.
 -/
-def dyadicBitIndex : List Bool → ℕ
+@[nolint defsWithUnderscore] def dyadicBitIndex : List Bool → ℕ
   | [] => 0
   | false :: t => dyadicBitIndex t
   | true :: t => 2 ^ t.length + dyadicBitIndex t
@@ -162,17 +150,17 @@ theorem dyadicBitIndex_def :
 
 /-- The dyadic index of the empty word is `0`. -/
 @[simp, grind =]
-theorem dyadicBitIndex_nil : dyadicBitIndex [] = 0 := rfl
+theorem dyadicBitIndex_nil : dyadicBitIndex [] = 0 := by rfl
 
 /-- Prepending `false` leaves the MSB-first dyadic index unchanged. -/
 @[simp, grind =]
 theorem dyadicBitIndex_false_cons (t : List Bool) :
-    dyadicBitIndex (false :: t) = dyadicBitIndex t := rfl
+    dyadicBitIndex (false :: t) = dyadicBitIndex t := by rfl
 
 /-- Prepending `true` adds `2 ^ t.length` to the MSB-first dyadic index. -/
 @[simp, grind =]
 theorem dyadicBitIndex_true_cons (t : List Bool) :
-    dyadicBitIndex (true :: t) = 2 ^ t.length + dyadicBitIndex t := rfl
+    dyadicBitIndex (true :: t) = 2 ^ t.length + dyadicBitIndex t := by rfl
 
 /-- For every binary word `b`, `dyadicBitIndex b < 2 ^ b.length`. -/
 theorem dyadicBitIndex_lt_two_pow (b : List Bool) : dyadicBitIndex b < 2 ^ b.length := by
@@ -354,7 +342,7 @@ theorem volume_restrict_Ico_preimage_realBinarySeq_wordCylinder (b : List Bool) 
     (PiNat.measurableSet_wordCylinder b).preimage measurable_realBinarySeq
   rw [Measure.restrict_apply hmeas, inter_comm]
   have heq : Ico (0 : ℝ) 1 ∩ (realBinarySeq ⁻¹' PiNat.wordCylinder b) =
-      {x ∈ Ico (0 : ℝ) 1 | realBinarySeq x ∈ PiNat.wordCylinder b} := rfl
+      {x ∈ Ico (0 : ℝ) 1 | realBinarySeq x ∈ PiNat.wordCylinder b} := by rfl
   rw [heq, setOf_Ico_realBinarySeq_mem_wordCylinder_eq b, Real.volume_Ico,
     fairCoinMeasure_wordCylinder]
   have hpow_pos : (0 : ℝ) < (2 : ℝ) ^ b.length := by positivity
@@ -581,17 +569,17 @@ section RationalAndDecimalContrast
 
 /-- Rational Bernoulli doubling map on `ℚ`: `q ↦ 2 * q` for `q < 1 / 2` and `q ↦ 2 * q - 1`
 otherwise. -/
-def betaTwoRat (q : ℚ) : ℚ :=
+@[nolint defsWithUnderscore] def betaTwoRat (q : ℚ) : ℚ :=
   if q < 1 / 2 then 2 * q else 2 * q - 1
 
 /-- Definitional unfolding of `betaTwoRat`. -/
 theorem betaTwoRat_def (q : ℚ) :
-    betaTwoRat q = if q < 1 / 2 then 2 * q else 2 * q - 1 := rfl
+    betaTwoRat q = if q < 1 / 2 then 2 * q else 2 * q - 1 := by rfl
 
 /-- Pointwise evaluation formula for `betaTwoRat`. -/
 @[simp, grind =]
 theorem betaTwoRat_apply (q : ℚ) :
-    betaTwoRat q = if q < 1 / 2 then 2 * q else 2 * q - 1 := rfl
+    betaTwoRat q = if q < 1 / 2 then 2 * q else 2 * q - 1 := by rfl
 
 /-- `betaTwoRat` maps `Ico (0 : ℚ) 1` into `Ico (0 : ℚ) 1`. -/
 theorem betaTwoRat_mem_Ico {q : ℚ} (hq : q ∈ Ico (0 : ℚ) 1) :
@@ -1044,6 +1032,10 @@ theorem ae_isMartinLofRandom_all_preimages_fullLogisticMap :
             fun y : ℝ ↦ ((k.val : ℝ) + 1 - y) / (2 : ℝ) ^ n := by
           ext y; rw [tentPreimage_apply, ite_eq_right_iff.mpr fun h ↦ (hk h).elim]
         rw [haff]; fun_prop
+    have hcomp : (fun x : ℝ ↦ logisticFourPreimage n x k) =
+        ulamVonNeumannMap ∘ (fun y ↦ tentPreimage n y k) ∘ ulamInvMap :=
+      funext fun x ↦ logisticFourPreimage_apply n x k
+    rw [hcomp]
     exact (continuous_ulamVonNeumannMap.comp (hcont_tent.comp hcont_inv)).measurable
   have hB_arc : ∀ n : ℕ, arcsineMeasure (B n) = 0 := fun n ↦ by
     rw [arcsineMeasure_def, Measure.map_apply continuous_ulamVonNeumannMap.measurable (hB_meas n),

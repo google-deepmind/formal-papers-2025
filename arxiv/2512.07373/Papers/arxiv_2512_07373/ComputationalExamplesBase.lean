@@ -21,9 +21,9 @@ import TauCeti.Analysis.Convex.Intrinsic
 /-!
 # AGE/SAGE Signomials and Benchmark Circuit Setup (Base)
 
-Formalization of the AGE/SAGE definition Eq. (4.5) (`\label{eq:def:SAGE}`, `main.tex:2187-2190`)
-and the support, geometry, circuit-number, and parameter setup for Example 4.8
-(`\label{example:package:1}`, `main.tex:2170-2196`) from Feliu, Ferrer, and Telek
+Formalization of the AGE/SAGE definition Eq. (4.5) (`main.tex:2187-2190`) and the support,
+geometry, circuit-number, and parameter setup for Example 4.8 (`main.tex:2170-2196`) from
+Feliu, Ferrer, and Telek
 (`arXiv:2512.07373v3`, `main.tex`), proved completely under
 standard Lean axioms.
 
@@ -44,10 +44,10 @@ standard Lean axioms.
 Source: E. Feliu, J. Ferrer, Máté L. Telek, *Copositivity, discriminants and nonseparable signed
 supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{eq:def:SAGE}` (`main.tex:2187-2190`): `IsAGESignomial`,
+- Eq. (4.5) (`main.tex:2187-2190`): `IsAGESignomial`,
   `isAGESignomial_iff_eq_sage_form`, `IsSAGE`, `sageCone`, `soncCone_subset_sageCone`,
   `sageCone_subset_copositiveCone`, `IsSAGELaurent`.
-- `\label{example:package:1}` (`main.tex:2170-2196`): `isCircuit_pkgSupports`,
+- Example 4.8 (`main.tex:2170-2196`): `isCircuit_pkgSupports`,
   `isNonseparable_pkgSupports`, `circuitNumber_pkgVertices`, `pkgTStar_bounds`.
 
 ## Formalization notes
@@ -68,7 +68,7 @@ section SAGE
 
 /-- A signomial $f \in \mathcal{S}_n$ is an **AGE signomial** (Arithmetic-Geometric-mean
 Exponential) if it is copositive and has at most one negative term, i.e., a nonnegative signomial
-of the form Eq. (4.5) (`\label{eq:def:SAGE}`, `main.tex:2187-2190`), formalized under standard Lean
+of the form Eq. (4.5) (`main.tex:2187-2190`), formalized under standard Lean
 axioms. -/
 def IsAGESignomial {n : ℕ} (f : RealSignomial n) : Prop :=
   IsCopositive f ∧ (negSupport f).card ≤ 1
@@ -179,7 +179,7 @@ theorem IsCircuitSignomial.isAGESignomial {n : ℕ} [DecidableEq (Fin n → ℝ)
   · simp [hneg_eq]
 
 /-- A signomial $f \in \mathcal{S}_n$ **is SAGE** (Sum of Arithmetic-Geometric-mean Exponentials)
-if it is a nonempty finite sum of AGE signomials (`\label{eq:def:SAGE}`, `main.tex:2187-2190`),
+if it is a nonempty finite sum of AGE signomials (Eq. (4.5), `main.tex:2187-2190`),
 formalized under standard Lean axioms. -/
 def IsSAGE {n : ℕ} (f : RealSignomial n) : Prop :=
   ∃ (r : ℕ), 0 < r ∧ ∃ q : Fin r → RealSignomial n,

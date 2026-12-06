@@ -48,7 +48,7 @@ None in this shared lattice foundation module; section-specific discrepancies ar
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -85,7 +85,7 @@ def chainOpenCoupling (n : ℕ) (J : ℝ) : Matrix (Fin n) (Fin n) ℝ :=
 /-- Definitional entry formula for `chainOpenCoupling`. -/
 @[simp, grind =]
 theorem chainOpenCoupling_apply (n : ℕ) (J : ℝ) (i j : Fin n) :
-    chainOpenCoupling n J i j = if i.val + 1 = j.val ∨ j.val + 1 = i.val then J else 0 :=
+    chainOpenCoupling n J i j = if i.val + 1 = j.val ∨ j.val + 1 = i.val then J else 0 := by
   rfl
 
 /-- Symmetry of the open 1D chain coupling matrix. -/
@@ -150,12 +150,12 @@ theorem isingHamiltonian_chainOpenCoupling (n : ℕ) (J h : ℝ) (σ : Fin (n + 
   · intro habs; exact absurd (Finset.mem_univ _) habs
 
 /-- The periodic next-index map $i \mapsto (i + 1) \bmod N$ on `Fin N`. -/
-def finNext {N : ℕ} (i : Fin N) : Fin N :=
+@[expose] def finNext {N : ℕ} (i : Fin N) : Fin N :=
   ⟨(i.val + 1) % N, Nat.mod_lt _ (Nat.pos_of_ne_zero (by rintro rfl; exact Fin.elim0 i))⟩
 
 /-- Coordinate value of `finNext`. -/
 @[simp, grind =]
-theorem finNext_val {N : ℕ} (i : Fin N) : (finNext i).val = (i.val + 1) % N :=
+theorem finNext_val {N : ℕ} (i : Fin N) : (finNext i).val = (i.val + 1) % N := by
   rfl
 
 /-- `finNext` is a bijection on `Fin N`. -/
@@ -182,7 +182,7 @@ def chainClosedCoupling (N : ℕ) (J : ℝ) : Matrix (Fin N) (Fin N) ℝ :=
 /-- Definitional entry formula for `chainClosedCoupling`. -/
 @[simp, grind =]
 theorem chainClosedCoupling_apply (N : ℕ) (J : ℝ) (i j : Fin N) :
-    chainClosedCoupling N J i j = if finNext i = j ∨ finNext j = i then J else 0 :=
+    chainClosedCoupling N J i j = if finNext i = j ∨ finNext j = i then J else 0 := by
   rfl
 
 /-- The exact periodic energy $E(\sigma) = -J \sum_{i=0}^{N-1} \sigma_i \sigma_{i+1 \bmod N} -
@@ -195,7 +195,7 @@ def chainClosedEnergy (N : ℕ) (J h : ℝ) (σ : Fin N → Bool) : ℝ :=
 theorem chainClosedEnergy_def (N : ℕ) (J h : ℝ) (σ : Fin N → Bool) :
     chainClosedEnergy N J h σ =
       -J * ∑ i : Fin N, isingSpin (σ i) * isingSpin (σ (finNext i)) -
-        h * ∑ i : Fin N, isingSpin (σ i) :=
+        h * ∑ i : Fin N, isingSpin (σ i) := by
   rfl
 
 /-- The exact partition function $Z_N = \sum_{\sigma} \exp(-\beta E(\sigma))$ of a closed 1D Ising
@@ -206,7 +206,7 @@ noncomputable def chainClosedPartition (N : ℕ) (β J h : ℝ) : ℝ :=
 /-- Definitional formula for `chainClosedPartition`. -/
 theorem chainClosedPartition_def (N : ℕ) (β J h : ℝ) :
     chainClosedPartition N β J h =
-      ∑ σ : Fin N → Bool, Real.exp (-β * chainClosedEnergy N J h σ) :=
+      ∑ σ : Fin N → Bool, Real.exp (-β * chainClosedEnergy N J h σ) := by
   rfl
 
 /-- For $N \ge 3$, `chainClosedEnergy` coincides identically with
@@ -291,7 +291,7 @@ def torusEnergy (m n : ℕ) (J₁ J₂ : ℝ) (σ : Fin m × Fin n → Bool) : �
 theorem torusEnergy_def (m n : ℕ) (J₁ J₂ : ℝ) (σ : Fin m × Fin n → Bool) :
     torusEnergy m n J₁ J₂ σ =
       -J₁ * ∑ p : Fin m × Fin n, isingSpin (σ p) * isingSpin (σ (p.1, finNext p.2)) -
-        J₂ * ∑ p : Fin m × Fin n, isingSpin (σ p) * isingSpin (σ (finNext p.1, p.2)) :=
+        J₂ * ∑ p : Fin m × Fin n, isingSpin (σ p) * isingSpin (σ (finNext p.1, p.2)) := by
   rfl
 
 /-- The 2D toroidal Ising partition function $Z_{m,n}(K_1, K_2)$ with dimensionless couplings
@@ -306,7 +306,7 @@ theorem torusPartition_def (m n : ℕ) (K₁ K₂ : ℝ) :
     torusPartition m n K₁ K₂ =
       ∑ σ : Fin m × Fin n → Bool,
         Real.exp (K₁ * ∑ p : Fin m × Fin n, isingSpin (σ p) * isingSpin (σ (p.1, finNext p.2)) +
-          K₂ * ∑ p : Fin m × Fin n, isingSpin (σ p) * isingSpin (σ (finNext p.1, p.2))) :=
+          K₂ * ∑ p : Fin m × Fin n, isingSpin (σ p) * isingSpin (σ (finNext p.1, p.2))) := by
   rfl
 
 /-- The symmetric coupling matrix of the 2D toroidal square lattice on `Fin m × Fin n`. -/
@@ -321,7 +321,7 @@ def torusCoupling (m n : ℕ) (J₁ J₂ : ℝ) :
 theorem torusCoupling_apply (m n : ℕ) (J₁ J₂ : ℝ) (p q : Fin m × Fin n) :
     torusCoupling m n J₁ J₂ p q =
       (if p.1 = q.1 ∧ (finNext p.2 = q.2 ∨ finNext q.2 = p.2) then J₁ else 0) +
-      (if p.2 = q.2 ∧ (finNext p.1 = q.1 ∨ finNext q.1 = p.1) then J₂ else 0) :=
+      (if p.2 = q.2 ∧ (finNext p.1 = q.1 ∨ finNext q.1 = p.1) then J₂ else 0) := by
   rfl
 
 /-- For $m \ge 3$ and $n \ge 3$, `torusPartition m n (β * J₁) (β * J₂)` equals the canonical
@@ -421,7 +421,7 @@ theorem torusPartition_eq_isingPartition {m n : ℕ} (hm : 3 ≤ m) (hn : 3 ≤ 
 abbrev TorusEdge (m n : ℕ) : Type := (Fin m × Fin n) ⊕ (Fin m × Fin n)
 
 /-- The number of incident bonds in an edge subset `E` at vertex `v` on the `m × n` torus. -/
-def torusVertexDeg {m n : ℕ} (E : Finset (TorusEdge m n)) (v : Fin m × Fin n) : ℕ :=
+@[expose] def torusVertexDeg {m n : ℕ} (E : Finset (TorusEdge m n)) (v : Fin m × Fin n) : ℕ :=
   (if Sum.inl v ∈ E then 1 else 0) +
   (if ∃ c : Fin n, finNext c = v.2 ∧ Sum.inl (v.1, c) ∈ E then 1 else 0) +
   (if Sum.inr v ∈ E then 1 else 0) +
@@ -429,7 +429,7 @@ def torusVertexDeg {m n : ℕ} (E : Finset (TorusEdge m n)) (v : Fin m × Fin n)
 
 /-- Predicate stating that every vertex of the `m × n` torus has even degree in `E` (a closed
 Eulerian polygon configuration). -/
-def IsClosedPolygon {m n : ℕ} (E : Finset (TorusEdge m n)) : Prop :=
+@[expose] def IsClosedPolygon {m n : ℕ} (E : Finset (TorusEdge m n)) : Prop :=
   ∀ v : Fin m × Fin n, Even (torusVertexDeg E v)
 
 /-- Decidability of the closed-polygon predicate on finite torus edge subsets. -/
@@ -439,11 +439,11 @@ instance instDecidableIsClosedPolygon {m n : ℕ} (E : Finset (TorusEdge m n)) :
   infer_instance
 
 /-- Number of horizontal bonds in a torus edge subset `E`. -/
-def horizBondCount {m n : ℕ} (E : Finset (TorusEdge m n)) : ℕ :=
+@[expose] def horizBondCount {m n : ℕ} (E : Finset (TorusEdge m n)) : ℕ :=
   (E.filter fun e ↦ e.isLeft = true).card
 
 /-- Number of vertical bonds in a torus edge subset `E`. -/
-def vertBondCount {m n : ℕ} (E : Finset (TorusEdge m n)) : ℕ :=
+@[expose] def vertBondCount {m n : ℕ} (E : Finset (TorusEdge m n)) : ℕ :=
   (E.filter fun e ↦ e.isRight = true).card
 
 private lemma sum_prod_isingSpin_pow {V : Type*} [Fintype V] [DecidableEq V] (d : V → ℕ) :

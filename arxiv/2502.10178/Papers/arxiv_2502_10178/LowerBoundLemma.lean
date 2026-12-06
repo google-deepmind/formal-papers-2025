@@ -23,7 +23,7 @@ import TauCeti.Probability.Distributions.Dirichlet.Marginal
 
 Formalizes Lemma 1, counterexamples and sharp repairs for bucket probabilities
 and bucket-shift bounds (`appendix.tex:454-460, 476`), and the disproof of the literal almost-sure
-hypothesis in `\label{thm:lower-bound}` (`theory.tex:91`) from *From Markov to Laplace: How Mamba
+hypothesis in Theorem 2 (`theory.tex:91`) from *From Markov to Laplace: How Mamba
 In-Context Learns Markov Chains* (`arXiv:2502.10178v2`).
 
 ## Main declarations
@@ -42,8 +42,8 @@ In-Context Learns Markov Chains* (`arXiv:2502.10178v2`).
 ## Source correspondence
 
 From `arXiv:2502.10178`:
-- `theory.tex:84-103` (`\label{thm:lower-bound}`, time-varying remark).
-- `appendix.tex:439-474` (`\label{lemma:1}`, bucket discretization and rounding-shift argument).
+- `theory.tex:84-103` (Theorem 2, time-varying remark).
+- `appendix.tex:439-474` (Lemma 1, bucket discretization and rounding-shift argument).
 
 ## Formalization notes
 
@@ -251,7 +251,7 @@ private lemma shannonEntropyRVReal_roundBucketFin_ge {k : ℕ} {ε : ℝ}
         rw [← heqv, hcomp]
         exact h13.trans (shannonEntropyRVReal_coord_roundBucketFin hε0 (e.symm r))
 
-/-- **Lemma 1** (`\label{lemma:1}`, `appendix.tex:441-474`): any measurable predictor `f` within
+/-- **Lemma 1** (`appendix.tex:441-474`): any measurable predictor `f` within
 bucket radius `r` of `roundBucket ε (P · 0)` has Shannon entropy at least
 `2^k ((1 - 3ε) log(1/ε) - log(2r + 1))` under `dirichletKernelPrior k 1`. -/
 theorem lemma1_shannon_entropy_bucket_lower_bound {k : ℕ} {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε ≤ 1)

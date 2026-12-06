@@ -55,7 +55,7 @@ sector transfer matrices $\mathcal{V}^\pm$ in Subsection 7.3 (`chapter:6`, lines
   to eqs. 5494–5513, 5522, and 5527.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -79,7 +79,7 @@ noncomputable def kastZ (n k : ℕ) : ℂ :=
 
 /-- Definitional formula for `kastZ`. -/
 theorem kastZ_def (n k : ℕ) :
-    kastZ n k = Complex.exp (I * (Real.pi : ℂ) * (k : ℂ) / (n : ℂ)) := rfl
+    kastZ n k = Complex.exp (I * (Real.pi : ℂ) * (k : ℂ) / (n : ℂ)) := by rfl
 
 /-- Sector root condition $z_k^n = (-1)^k$ (odd $k \implies -1$, even $k \implies 1$, L5348). -/
 theorem kastZ_pow_n {n : ℕ} (hn : 1 ≤ n) (k : ℕ) :
@@ -125,7 +125,7 @@ noncomputable def kastMk (aDual b w : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
 theorem kastMk_def (aDual b w : ℝ) :
     kastMk aDual b w =
       kastBlockA aDual b + Complex.exp ((w : ℂ) * I) • kastBlockB aDual b +
-        Complex.exp (-((w : ℂ) * I)) • (kastBlockB aDual b)ᴴ := rfl
+        Complex.exp (-((w : ℂ) * I)) • (kastBlockB aDual b)ᴴ := by rfl
 
 /-- Diagonal entry $d(w) = \cosh 2\bar a \cosh 2b - \cos w \sinh 2\bar a \sinh 2b$ (eq. 5358). -/
 noncomputable def kastMkDiag (aDual b w : ℝ) : ℝ :=
@@ -136,7 +136,7 @@ noncomputable def kastMkDiag (aDual b w : ℝ) : ℝ :=
 theorem kastMkDiag_def (aDual b w : ℝ) :
     kastMkDiag aDual b w =
       Real.cosh (2 * aDual) * Real.cosh (2 * b) -
-        Real.cos w * Real.sinh (2 * aDual) * Real.sinh (2 * b) := rfl
+        Real.cos w * Real.sinh (2 * aDual) * Real.sinh (2 * b) := by rfl
 
 /-- Upper off-diagonal entry
 $o(w) = -\sin w \sinh 2b + i(\sinh 2\bar a \cosh 2b - \cos w \cosh 2\bar a \sinh 2b)$ (eq. 5362). -/
@@ -150,7 +150,7 @@ theorem kastMkOffDiag_def (aDual b w : ℝ) :
     kastMkOffDiag aDual b w =
       ((-Real.sin w * Real.sinh (2 * b) : ℝ) : ℂ) +
         I * ((Real.sinh (2 * aDual) * Real.cosh (2 * b) -
-          Real.cos w * Real.cosh (2 * aDual) * Real.sinh (2 * b) : ℝ) : ℂ) := rfl
+          Real.cos w * Real.cosh (2 * aDual) * Real.sinh (2 * b) : ℝ) : ℂ) := by rfl
 
 /-- Equality of `kastMkDiag` with Kaufman's `kaufmanMkDiag`. -/
 theorem kastMkDiag_eq_kaufmanMkDiag (aDual b w : ℝ) :
@@ -261,11 +261,11 @@ noncomputable def kastGamma (n : ℕ) (aDual b : ℝ) (k : ℕ) : ℝ :=
 theorem kastGamma_def (n : ℕ) (aDual b : ℝ) (k : ℕ) :
     kastGamma n aDual b k =
       if k = 0 then 2 * (aDual - b)
-      else kaufmanGammaAngle aDual b ((k : ℝ) * Real.pi / (n : ℝ)) := rfl
+      else kaufmanGammaAngle aDual b ((k : ℝ) * Real.pi / (n : ℝ)) := by rfl
 
 /-- Zero-mode signed dispersion $\gamma_0 = 2(\bar a - b)$ (L5388). -/
 @[simp]
-theorem kastGamma_zero (n : ℕ) (aDual b : ℝ) : kastGamma n aDual b 0 = 2 * (aDual - b) := rfl
+theorem kastGamma_zero (n : ℕ) (aDual b : ℝ) : kastGamma n aDual b 0 = 2 * (aDual - b) := by rfl
 
 /-- Hyperbolic cosine identity $\cosh \gamma_k = d(\pi k / n)$ for all $k$ (including $k = 0$). -/
 theorem cosh_kastGamma (n : ℕ) (aDual b : ℝ) (k : ℕ) :
@@ -315,7 +315,7 @@ noncomputable def kastGammaCont (n : ℕ) (aDual b x : ℝ) : ℝ :=
 
 /-- Definitional formula for `kastGammaCont`. -/
 theorem kastGammaCont_def (n : ℕ) (aDual b x : ℝ) :
-    kastGammaCont n aDual b x = kaufmanGammaAngle aDual b (Real.pi * x / (n : ℝ)) := rfl
+    kastGammaCont n aDual b x = kaufmanGammaAngle aDual b (Real.pi * x / (n : ℝ)) := by rfl
 
 private lemma one_lt_kastMkDiag_of_sin_pos {aDual b w : ℝ} (hb : 0 < b)
     (hsin : 0 < Real.sin w) : 1 < kastMkDiag aDual b w := by
@@ -470,7 +470,7 @@ theorem kastDelta_def (n : ℕ) (aDual b : ℝ) (k : ℕ) :
       else if k < n then
         (-I * kastMkOffDiag aDual b ((k : ℝ) * Real.pi / (n : ℝ))).arg
       else
-        -(-I * kastMkOffDiag aDual b (((2 * n - k : ℕ) : ℝ) * Real.pi / (n : ℝ))).arg := rfl
+        -(-I * kastMkOffDiag aDual b (((2 * n - k : ℕ) : ℝ) * Real.pi / (n : ℝ))).arg := by rfl
 
 /-- Zero-mode phase $\delta_0 = 0$ (eq. 5432). -/
 @[simp]
@@ -665,7 +665,7 @@ noncomputable def kastUkUpVec (δ : ℝ) : Fin 2 → ℂ :=
 theorem kastUkUpVec_def (δ : ℝ) :
     kastUkUpVec δ =
       ![((Real.sqrt 2)⁻¹ : ℝ) * Complex.exp (((δ / 2 : ℝ) : ℂ) * I),
-        ((Real.sqrt 2)⁻¹ : ℝ) * (-I) * Complex.exp (-(((δ / 2 : ℝ) : ℂ) * I))] := rfl
+        ((Real.sqrt 2)⁻¹ : ℝ) * (-I) * Complex.exp (-(((δ / 2 : ℝ) : ℂ) * I))] := by rfl
 
 /-- Lower $2$-component eigenvector $u^\downarrow(\delta) = \frac{1}{\sqrt{2}}
 \begin{pmatrix} -i e^{i\delta/2} \\ e^{-i\delta/2} \end{pmatrix}$ (eq. 5436). -/
@@ -677,7 +677,7 @@ noncomputable def kastUkDownVec (δ : ℝ) : Fin 2 → ℂ :=
 theorem kastUkDownVec_def (δ : ℝ) :
     kastUkDownVec δ =
       ![((Real.sqrt 2)⁻¹ : ℝ) * (-I) * Complex.exp (((δ / 2 : ℝ) : ℂ) * I),
-        ((Real.sqrt 2)⁻¹ : ℝ) * Complex.exp (-(((δ / 2 : ℝ) : ℂ) * I))] := rfl
+        ((Real.sqrt 2)⁻¹ : ℝ) * Complex.exp (-(((δ / 2 : ℝ) : ℂ) * I))] := by rfl
 
 /-- Orthonormality of the $2$-component eigenvectors $u^\uparrow(\delta), u^\downarrow(\delta)$
 (L5333, L5439). -/
@@ -810,7 +810,7 @@ noncomputable def kastPhiVec (n k : ℕ) (u : Fin 2 → ℂ) : Fin (2 * n) → �
 theorem kastPhiVec_apply (n k : ℕ) (u : Fin 2 → ℂ) (i : Fin (2 * n)) :
     kastPhiVec n k u i =
       (((Real.sqrt (n : ℝ))⁻¹ : ℝ) : ℂ) * kastZ n k ^ (i.val / 2 + 1) *
-        u ⟨i.val % 2, Nat.mod_lt _ two_pos⟩ := rfl
+        u ⟨i.val % 2, Nat.mod_lt _ two_pos⟩ := by rfl
 
 private lemma fin_two_n_block_div_mod {n : ℕ} (r : Fin n) (p : Fin 2) :
     (2 * r.val + p.val) / 2 = r.val ∧ (2 * r.val + p.val) % 2 = p.val := by
@@ -1119,7 +1119,7 @@ def kastModeIdx {n : ℕ} (s : Bool) (ν : Fin n) : ℕ :=
 
 /-- Definitional formula for `kastModeIdx`. -/
 theorem kastModeIdx_def {n : ℕ} (s : Bool) (ν : Fin n) :
-    kastModeIdx s ν = if s then 2 * ν.val + 1 else 2 * ν.val := rfl
+    kastModeIdx s ν = if s then 2 * ν.val + 1 else 2 * ν.val := by rfl
 
 /-- Complement mode index $(2n - l_\nu^\pm) \bmod 2n$ pairing the second column of $D_{k,l}$. -/
 def kastModeComp (n : ℕ) (s : Bool) (ν : Fin n) : ℕ :=
@@ -1171,7 +1171,7 @@ theorem kastBlockD_def (n : ℕ) (r : Fin n) (l : ℕ) (δ : ℝ) :
            -I * Complex.exp (I * ((((r.val + 1 : ℕ) : ℂ) * (l : ℂ) * (Real.pi : ℂ) / (n : ℂ)) -
              ((δ / 2 : ℝ) : ℂ))),
            Complex.exp (I * (-(((r.val + 1 : ℕ) : ℂ) * (l : ℂ) * (Real.pi : ℂ) / (n : ℂ)) +
-             ((δ / 2 : ℝ) : ℂ)))] := rfl
+             ((δ / 2 : ℝ) : ℂ)))] := by rfl
 
 /-- Column representation $D_{kl} = (z_l^k u_l^\uparrow, z_{2n-l}^k u_{2n-l}^\downarrow)$
 (eq. 5527). -/
@@ -1251,7 +1251,7 @@ noncomputable def kastRParam (n : ℕ) (s : Bool) (δ : ℕ → ℝ) :
 
 /-- Definitional formula for `kastRParam`. -/
 theorem kastRParam_def (n : ℕ) (s : Bool) (δ : ℕ → ℝ) :
-    kastRParam n s δ = (kastRInvParam n s δ)ᴴ := rfl
+    kastRParam n s δ = (kastRInvParam n s δ)ᴴ := by rfl
 
 private lemma kastRInvParam_col {n : ℕ} (hn : 1 ≤ n) (s : Bool) (δ : ℕ → ℝ) (ν : Fin n) :
     (fun i : Fin (2 * n) ↦ kastRInvParam n s δ i ⟨2 * ν.val, by omega⟩) =

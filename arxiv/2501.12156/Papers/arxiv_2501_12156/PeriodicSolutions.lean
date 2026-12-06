@@ -66,7 +66,7 @@ equilibrium point or a periodic trajectory.
 
 ## Source correspondence
 
-* Section V (`\label{sec:cycles}`, equation `\label{eq:Z}`, lines 874–893):
+* Section V (Periodic Solutions, Eq. (12), lines 874–893):
   `Papers.arxiv_2501_12156.IsPeriodicTraj`,
   `Papers.arxiv_2501_12156.shiftedTraj_isPeriodicTraj_iff`,
   `Papers.arxiv_2501_12156.LiftedState`, `Papers.arxiv_2501_12156.liftedC`,
@@ -74,22 +74,22 @@ equilibrium point or a periodic trajectory.
   `Papers.arxiv_2501_12156.isLiftedPeriodicSolution_liftedConst_iff`,
   `Papers.arxiv_2501_12156.isPeriodicTraj_iff_isLiftedPeriodicSolution`,
   `Papers.arxiv_2501_12156.lifted_sub_eq_liftedB_sub`.
-* Section V (`\label{sec:cycles}`, Theorem 7 `\label{th6}`, lines 898–920):
+* Section V (Theorem 7, lines 898–920):
   `Papers.arxiv_2501_12156.theorem7_no_period_two`,
   `Papers.arxiv_2501_12156.isPeriodicTraj_two_iff_isEquilibriumX`.
-* Section V (`\label{sec:cycles}`, Example 2 `\label{ex.controesempio}`, lines 961–1002):
+* Section V (Example 2, lines 961–1002):
   `Papers.arxiv_2501_12156.ex2C_isCrossHoldingMatrix`,
   `Papers.arxiv_2501_12156.ex2_driftVec_eq`,
   `Papers.arxiv_2501_12156.ex2_all_eight_equilibria`,
   `Papers.arxiv_2501_12156.ex2_cycle_step`,
   `Papers.arxiv_2501_12156.ex2_traj_periodic_eight`.
-* Section V (`\label{sec:cycles}`, Definitions 1–2, lines 1011–1019):
+* Section V (Definitions 1–2, lines 1011–1019):
   `Papers.arxiv_2501_12156.IsNonCriticalVec`, `Papers.arxiv_2501_12156.IsNonCriticalTraj`,
   `Papers.arxiv_2501_12156.AreSeparatedVecs`, `Papers.arxiv_2501_12156.AreSeparatedTrajs`,
   `Papers.arxiv_2501_12156.areSeparatedVecs_iff_exists_diff_sign`,
   `Papers.arxiv_2501_12156.not_areSeparatedVecs_of_l1Norm_sub_lt`,
   `Papers.arxiv_2501_12156.nonSeparated_diff_evolves_linearly`.
-* Section V (`\label{sec:cycles}`, Theorem 8 [unlabelled theorem], lines 1021–1080):
+* Section V (Theorem 8 [unlabelled theorem], lines 1021–1080):
   `Papers.arxiv_2501_12156.theorem8_nonCritical_converges_to_equilibrium_or_periodic`.
 
 ## Formalization Notes
@@ -1125,5 +1125,11 @@ theorem theorem8_nonCritical_converges_to_equilibrium_or_periodic {n : ℕ}
   exact ⟨xBar, T, hT_pos, hxBar_per, t₀,
     fun s ↦ by rw [hy_traj s]; exact hy_phi s,
     hdiff_s, htendsto_shift, htendsto_unshifted⟩
+
+attribute [nolint defsWithUnderscore]
+  IsPeriodicTraj LiftedState cyclicPred cyclicSucc liftedC liftedB liftedConst
+  IsLiftedPeriodicSolution ex2C ex2UbarV ex2D ex2p ex2β ex2r ex2Alpha ex2Gamma ex2Delta ex2EqPos
+  ex2EqNeg ex2EqA1 ex2EqA2 ex2EqB1 ex2EqB2 ex2EqC1 ex2EqC2 ex2a ex2b ex2c ex2d ex2CycleVec
+  IsNonCriticalVec IsNonCriticalTraj AreSeparatedVecs AreSeparatedTrajs
 
 end Papers.arxiv_2501_12156

@@ -62,7 +62,7 @@ All results are proved under standard Lean axioms.
   `boasBuckDurrmeyerOp_mul_sq_le` and `boasBuckDurrmeyerOp_rpow_le_aux`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_02243
 
@@ -155,7 +155,7 @@ theorem beta_prime_moment_two {n : ℕ} (hn : 2 ≤ n) (j : ℕ) :
 `f` is `AEStronglyMeasurable` on `(0, ∞)` and bounded by `M * (1 + s ^ σ)` for some `0 ≤ σ < n + 1`
 and `M > 0`. This strictly extends `MemPolyGrowth σ` (for `0 < σ < n + 1`) to piecewise-continuous
 and indicator functions needed in modulus-of-smoothness and bounded-variation estimates. -/
-def DurrmeyerAdmissible (n : ℕ) (f : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def DurrmeyerAdmissible (n : ℕ) (f : ℝ → ℝ) : Prop :=
   AEStronglyMeasurable f (Measure.restrict volume (Ioi 0)) ∧
     ∃ σ : ℝ, 0 ≤ σ ∧ σ < (n : ℝ) + 1 ∧ ∃ M > 0, ∀ s : ℝ, 0 < s → |f s| ≤ M * (1 + s ^ σ)
 

@@ -33,7 +33,7 @@ $S_8$ Pauli-pair sum `sum_trace_permOp_mul_pauliQ_pair`.
 ## Source correspondence
 
 - `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`):
-  - Appendix D (`\label{var_calc}`, lines 1432–1620): cycle-trace formula, 22 $S_8$ partial sums,
+  - Appendix D (lines 1432–1620): cycle-trace formula, 22 $S_8$ partial sums,
     and total $S_8$ sum.
 
 ## Formalization Notes
@@ -844,6 +844,7 @@ private lemma powersetCard4_eq_fin8Subsets4 :
 /-- All 22 $S_8$ conjugacy-class partial sums of $(P^{\otimes 4} \otimes P'^{\otimes 4})$:
 $\sum_{\sigma \in \mathcal{C}_\lambda} \sum_{P, P' \in \mathbb{P}_n}
 \mathrm{Tr}(T_\sigma (P^{\otimes 4} \otimes P'^{\otimes 4}))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def s8ClassPauliSum (l : List ℕ) (n : ℕ) : ℂ :=
   ∑ σ ∈ Finset.univ.filter (fun τ : Equiv.Perm (Fin 8) ↦ τ.partition.parts = ↑l),
     ∑ P : PauliLabel n, ∑ P' : PauliLabel n,
@@ -1032,7 +1033,7 @@ private lemma s8_row (j : Fin 22) (n : ℕ) :
       ((s8ClassSpecs[j.1]).2.2.map fun kd ↦ (kd.2 : ℂ) * ((2 : ℂ) ^ n) ^ kd.1).sum :=
   s8ClassPauliSum_of_spec (List.getElem_mem _) (s8ClassSpecs_table_mem j) n
 
-/-- All 22 Appendix D (`\label{var_calc}`, lines 1443–1614) $S_8$ conjugacy-class partial sums
+/-- All 22 Appendix D (lines 1443–1614) $S_8$ conjugacy-class partial sums
 for $\sum_{\sigma \in \mathcal{C}_\lambda} \sum_{P, P' \in \mathbb{P}_n}
 \mathrm{Tr}(T_\sigma (P^{\otimes 4} \otimes P'^{\otimes 4}))$. -/
 theorem s8ClassPauliSum_table (n : ℕ) :

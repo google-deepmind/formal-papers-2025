@@ -67,6 +67,7 @@ open scoped Kronecker Matrix.Norms.Frobenius InnerProductSpace
 section BlockSizesAndKRP
 
 /-- Maximum interior TT bond rank `max_{1 ≤ j ≤ d - 1} r_j` of a rank profile `r`. -/
+@[nolint defsWithUnderscore]
 def maxCoreRank (d : ℕ) (r : Fin (d + 1) → ℕ) : ℕ :=
   (Finset.univ.filter fun j : Fin (d + 1) ↦ 0 < j.1 ∧ j.1 < d).sup r
 
@@ -82,6 +83,7 @@ theorem le_maxCoreRank {d : ℕ} (r : Fin (d + 1) → ℕ) {j : Fin (d + 1)} (hj
   simp [maxCoreRank, Finset.sup_le_iff]
 
 /-- Maximum possible rank `min (n_k * rL) rR` of the `k`-th core unfolding `V(Y_k)`. -/
+@[nolint defsWithUnderscore]
 def coreMaxPossibleRank (n_k rL rR : ℕ) : ℕ := min (n_k * rL) rR
 
 theorem coreMaxPossibleRank_def (n_k rL rR : ℕ) :
@@ -98,6 +100,7 @@ theorem one_le_coreMaxPossibleRank {n_k rL rR : ℕ} (hn : 1 ≤ n_k) (hrL : 1 �
   le_min (Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))) hrR
 
 /-- Initial sketching block size `⌈f_init * rBar⌉₊` at mode `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def initBlockSize (f_init : ℝ) (rBar : ℕ) : ℕ := ⌈f_init * (rBar : ℝ)⌉₊
 
 theorem initBlockSize_def (f_init : ℝ) (rBar : ℕ) :
@@ -114,6 +117,7 @@ theorem initBlockSize_le {f_init : ℝ} (hf : f_init ≤ 1) (rBar : ℕ) :
   Nat.ceil_le.mpr (mul_le_of_le_one_left (Nat.cast_nonneg rBar) hf)
 
 /-- Incremental sketching block size `⌈f_inc * rBar⌉₊` at mode `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def incBlockSize (f_inc : ℝ) (rBar : ℕ) : ℕ := ⌈f_inc * (rBar : ℝ)⌉₊
 
 theorem incBlockSize_def (f_inc : ℝ) (rBar : ℕ) :
@@ -130,6 +134,7 @@ theorem incBlockSize_le {f_inc : ℝ} (hf : f_inc ≤ 1) (rBar : ℕ) :
   Nat.ceil_le.mpr (mul_le_of_le_one_left (Nat.cast_nonneg rBar) hf)
 
 /-- Contiguous column slice `M(:, start : start + len)` of a `Fin w`-column matrix. -/
+@[nolint defsWithUnderscore]
 def sliceCols {α R : Type*} {w : ℕ} (M : Matrix α (Fin w) R) (start len : ℕ)
     (h : start + len ≤ w) : Matrix α (Fin len) R :=
   M.submatrix id fun j : Fin len ↦ ⟨start + j.1, by omega⟩
@@ -143,6 +148,7 @@ theorem sliceCols_def {α R : Type*} {w : ℕ} (M : Matrix α (Fin w) R) (start 
     sliceCols M start len h i j = M i ⟨start + j.1, by omega⟩ := by rfl
 
 /-- KRP suffix partial contraction `W_s = H(X_{s:d}) (Ω_d ⊙ ⋯ ⊙ Ω_s)` for `s ≤ d`. -/
+@[nolint defsWithUnderscore]
 def krpSuffixContraction {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
     (T : TTDecomposition d n r ℝ) (s : ℕ) (hs : s ≤ d) {ℓ : ℕ}
     (Ω : ∀ t : Fin (d - s), Matrix (Fin (n ⟨s + t.1, by omega⟩)) (Fin ℓ) ℝ) :
@@ -172,7 +178,7 @@ private lemma fin_dep_mat_apply {ι β R : Type*} {m : ι → ℕ} (F : ∀ t, M
     F t₁ x c = F t₂ y c := by
   subst ht; rw [Fin.ext hxy]
 
-/-- Right-to-left KRP recurrence `W_s = H(X_s) [W_{s+1} ⊙ Ω_s]` (`\eqref{eq:partial_seq2}`). -/
+/-- Right-to-left KRP recurrence `W_s = H(X_s) [W_{s+1} ⊙ Ω_s]` (Equation (3.3), `main.tex:210`). -/
 theorem krpSuffixContraction_step {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
     (T : TTDecomposition d n r ℝ) (s : ℕ) (hs : s < d) {ℓ : ℕ}
     (Ω : ∀ t : Fin (d - s), Matrix (Fin (n ⟨s + t.1, by omega⟩)) (Fin ℓ) ℝ) :
@@ -260,6 +266,7 @@ theorem exists_resdSketching_unrepaired_width_lt :
   omega
 
 /-- Repaired column width `max colW (colQ + b)` after optional KRP partial contraction expansion. -/
+@[nolint defsWithUnderscore]
 abbrev resdSketchWidth (colW colQ b : ℕ) : ℕ := max colW (colQ + b)
 
 theorem resdSketchWidth_def (colW colQ b : ℕ) :
@@ -267,6 +274,7 @@ theorem resdSketchWidth_def (colW colQ b : ℕ) :
 
 /-- Expand KRP partial contractions `{W_j}_{j=k+1}^d` by `(colQ + b) - colW` fresh KRP columns
 whenever `colW < colQ + b` (Algorithm 5, Lines 5–11). -/
+@[nolint defsWithUnderscore]
 def expandKRPContractions {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
     (T : TTDecomposition d n r ℝ) (k : ℕ) (hk : k + 1 < d) {colW colQ b : ℕ}
     (W : ∀ t : Fin (d - (k + 1)), Matrix (Fin (r ⟨k + 1 + t.1, by omega⟩)) (Fin colW) ℝ)
@@ -303,6 +311,7 @@ theorem expandKRPContractions_def {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1)
 /-- **Algorithm 5 (`generateResidualSketch`)**: expand partial
 contractions when `colW < colQ + b`, slice columns `colQ .. colQ + b - 1` of `W_{k+1}`, and
 orthogonalize `S - Q * (Qᵀ * S)` against `Q`. -/
+@[nolint defsWithUnderscore]
 def generateResidualSketch {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ} {m : Type*}
     [Fintype m] (T : TTDecomposition d n r ℝ) (k : ℕ) (hk : k + 1 < d)
     (Z : Matrix m (Fin (r ⟨k + 1, by omega⟩)) ℝ) {colQ colW : ℕ}
@@ -342,6 +351,7 @@ theorem generateResidualSketch_snd_def {d : ℕ} {n : Fin d → ℕ} {r : Fin (d
       expandKRPContractions T k hk W Ω_new := by rfl
 
 /-- Combined factor matrices `[Ω_old | Ω_new]` matching `expandKRPContractions`. -/
+@[nolint defsWithUnderscore]
 def expandKRPFactors {d : ℕ} {n : Fin d → ℕ} (k : ℕ) (hk : k + 1 < d) {colW colQ b : ℕ}
     (Ω_old : ∀ t : Fin (d - (k + 1)), Matrix (Fin (n ⟨k + 1 + t.1, by omega⟩)) (Fin colW) ℝ)
     (Ω_new : ∀ t : Fin (d - (k + 1)),
@@ -607,9 +617,10 @@ private lemma orth_proj_sub_eq_zero {m : Type*} [Fintype m] {colQ b : ℕ}
     Qᵀ * (Q1 - Q * (Qᵀ * Q1)) = 0 := by
   rw [Matrix.mul_sub, ← Matrix.mul_assoc, isOrthonormalCols_iff.mp hQ, Matrix.one_mul, sub_self]
 
-/-- **Double-QR re-orthogonalized block (`\label{line:adap_reOrtho}`, `main.tex:349-354`)**:
+/-- **Double-QR re-orthogonalized block (Algorithm 6, Line 29, `main.tex:349-354`)**:
 first computes `Q_new1 = thinQRQ S`, projects `P = Q_new1 - Q * (Qᵀ * Q_new1)`, and extracts an
 orthonormal QR factor of `P` inside `(colRange Q)ᗮ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def reorthogonalizeBlock {m : Type*} [Fintype m] {colQ b : ℕ}
     (Q : Matrix m (Fin colQ) ℝ) (S : Matrix m (Fin b) ℝ) (hdim : colQ + b ≤ Fintype.card m) :
     Matrix m (Fin b) ℝ := by
@@ -649,6 +660,7 @@ theorem reorthogonalizeBlock_mul_transpose_mul_proj {m : Type*} [Fintype m] {col
   · exact thinQRQ_mul_transpose_mul_self _ _
 
 /-- Basis expansion `[Q | reorthogonalizeBlock Q S hdim]` in Algorithm 6, Line 30. -/
+@[nolint defsWithUnderscore]
 noncomputable def expandOrthonormalBasis {m : Type*} [Fintype m] {colQ b : ℕ}
     (Q : Matrix m (Fin colQ) ℝ) (S : Matrix m (Fin b) ℝ) (hdim : colQ + b ≤ Fintype.card m) :
     Matrix m (Fin (colQ + b)) ℝ :=
@@ -713,6 +725,7 @@ theorem colRange_le_expandOrthonormalBasis {m : Type*} [Fintype m] {colQ b : ℕ
     (hQn_le (mem_colRange_iff.mpr ⟨_, rfl⟩))
 
 /-- Vertical block concatenation `[A ; B] : Matrix (Fin (r₁ + r₂)) n R` of two matrices. -/
+@[nolint defsWithUnderscore]
 def appendRows {r₁ r₂ : ℕ} {n R : Type*} (A : Matrix (Fin r₁) n R) (B : Matrix (Fin r₂) n R) :
     Matrix (Fin (r₁ + r₂)) n R :=
   of fun i j ↦ Fin.addCases (fun i₁ ↦ A i₁ j) (fun i₂ ↦ B i₂ j) i

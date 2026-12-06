@@ -10,7 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2502_17215.Cumulative
+public import Papers.arxiv_2502_17215.SurvivalExample41
 
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import TauCeti.Analysis.SpecialFunctions.Beta.Basic
@@ -29,8 +29,10 @@ inaccuracy measures based on copulas: properties and application* (arXiv:2502.17
    (`cubeRenyiIntegral_scri_pos_of_survivalFun_rpow`), and unconditional sign properties
    `scre_nonneg_of_one_lt`, `scre_pos_of_one_lt`, `scre_neg_of_lt_one`, `scre_nonpos_of_lt_one`.
 2. **Example 4.1 (FGM and AMH survival copulas with exponential marginals, `eq4.4*`, `eq4.5*`)**:
-   explicit bivariate evaluations `scri_fgm_amh_exp_eq` (under `-1 < (γ - 1) * lam_i`),
-   `scri_fgm_amh_exp_eq_of_one_le` (unconditional for `1 ≤ γ`), and `sci_fgm_amh_exp_eq`.
+   exact integrability characterization `integrable_scri_fgm_amh_exp_iff` via
+   `scriFgmAmhIntegrableCond`, non-integrability witness `example4_1_not_integrable`, and
+   explicit bivariate evaluations `scri_fgm_amh_exp_eq`, `scri_fgm_amh_exp_eq_of_one_le`
+   (unconditional for `1 ≤ γ`), `scri_fgm_amh_exp_eq_of_neg_one_lt_alpha`, and `sci_fgm_amh_exp_eq`.
 3. **Proposition 4.1 (Fréchet–Hoeffding bounds under survival copula independence and PRHR
    survival marginals)**: exact evaluation `prop4_1_varphi_paper` vs `prop3_1_lowerIntegral`,
    the counterexample `prop4_1_counterexample`, and the sharp repaired bounds
@@ -41,49 +43,60 @@ inaccuracy measures based on copulas: properties and application* (arXiv:2502.17
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.17215».scri`, `Papers.«arxiv-2502.17215».scre`,
-  `Papers.«arxiv-2502.17215».sci`, `Papers.«arxiv-2502.17215».scri_eq_of_map_eval_eq`,
-  `Papers.«arxiv-2502.17215».scri_self_eq_scre`,
-  `Papers.«arxiv-2502.17215».integrable_scri_of_one_lt`,
-  `Papers.«arxiv-2502.17215».pos_of_survivalFun_eq_rpow`,
-  `Papers.«arxiv-2502.17215».cubeRenyiIntegral_scri_pos_of_survivalFun_rpow`,
-  `Papers.«arxiv-2502.17215».cubeRenyiIntegral_scri_pos_of_map_eval_eq`,
-  `Papers.«arxiv-2502.17215».scre_nonneg_of_one_lt`,
-  `Papers.«arxiv-2502.17215».scre_pos_of_one_lt`,
-  `Papers.«arxiv-2502.17215».scre_neg_of_lt_one`,
-  `Papers.«arxiv-2502.17215».scre_nonpos_of_lt_one`.
-* `Papers.«arxiv-2502.17215».survival_amhCopula_apply`,
-  `Papers.«arxiv-2502.17215».scri_fgm_amh_exp_eq`,
-  `Papers.«arxiv-2502.17215».scri_fgm_amh_exp_eq_of_one_le`,
-  `Papers.«arxiv-2502.17215».sci_fgm_amh_exp_eq`.
-* `Papers.«arxiv-2502.17215».prop4_1_phi_paper`,
-  `Papers.«arxiv-2502.17215».prop4_1_varphi_paper`,
-  `Papers.«arxiv-2502.17215».prop4_1_counterexample`,
-  `Papers.«arxiv-2502.17215».prop4_1_repaired_of_one_lt`,
-  `Papers.«arxiv-2502.17215».prop4_1_repaired_of_lt_one`.
-* `Papers.«arxiv-2502.17215».prop4_2_scri_eq_ccri`,
-  `Papers.«arxiv-2502.17215».isRadiallySymmetricLaw_center_eq_of_box_support`,
-  `Papers.«arxiv-2502.17215».prop4_2_of_common_box_support`.
+* `Papers.arxiv_2502_17215.scri`, `Papers.arxiv_2502_17215.scre`,
+  `Papers.arxiv_2502_17215.sci`, `Papers.arxiv_2502_17215.scri_eq_of_map_eval_eq`,
+  `Papers.arxiv_2502_17215.scri_self_eq_scre`,
+  `Papers.arxiv_2502_17215.integrable_scri_of_one_lt`,
+  `Papers.arxiv_2502_17215.pos_of_survivalFun_eq_rpow`,
+  `Papers.arxiv_2502_17215.cubeRenyiIntegral_scri_pos_of_survivalFun_rpow`,
+  `Papers.arxiv_2502_17215.cubeRenyiIntegral_scri_pos_of_map_eval_eq`,
+  `Papers.arxiv_2502_17215.scre_nonneg_of_one_lt`,
+  `Papers.arxiv_2502_17215.scre_pos_of_one_lt`,
+  `Papers.arxiv_2502_17215.scre_neg_of_lt_one`,
+  `Papers.arxiv_2502_17215.scre_nonpos_of_lt_one`.
+* `Papers.arxiv_2502_17215.survival_amhCopula_apply`,
+  `Papers.arxiv_2502_17215.scriFgmAmhIntegrableCond`,
+  `Papers.arxiv_2502_17215.integrable_scri_fgm_amh_exp_iff`,
+  `Papers.arxiv_2502_17215.example4_1_not_integrable`,
+  `Papers.arxiv_2502_17215.scri_fgm_amh_exp_eq`,
+  `Papers.arxiv_2502_17215.scri_fgm_amh_exp_eq_of_one_le`,
+  `Papers.arxiv_2502_17215.scri_fgm_amh_exp_eq_of_neg_one_lt_alpha`,
+  `Papers.arxiv_2502_17215.sci_fgm_amh_exp_eq`.
+* `Papers.arxiv_2502_17215.prop4_1_phi_paper`,
+  `Papers.arxiv_2502_17215.prop4_1_varphi_paper`,
+  `Papers.arxiv_2502_17215.prop4_1_counterexample`,
+  `Papers.arxiv_2502_17215.prop4_1_repaired_of_one_lt`,
+  `Papers.arxiv_2502_17215.prop4_1_repaired_of_lt_one`.
+* `Papers.arxiv_2502_17215.prop4_2_scri_eq_ccri`,
+  `Papers.arxiv_2502_17215.isRadiallySymmetricLaw_center_eq_of_box_support`,
+  `Papers.arxiv_2502_17215.prop4_2_of_common_box_support`.
 
 ## Source correspondence
 
 * Section 4 (`eq4.1`–`eq4.3`, `eq1.26`): `scri`, `scre`, `sci`, `scri_eq_of_map_eval_eq`,
   `scri_self_eq_scre`, `scre_nonneg_of_one_lt`, `scre_pos_of_one_lt`, `scre_neg_of_lt_one`,
   `scre_nonpos_of_lt_one`.
-* Example 4.1 (`eq4.4*`, `eq4.5*`): `survival_amhCopula_apply`, `scri_fgm_amh_exp_eq`,
-  `scri_fgm_amh_exp_eq_of_one_le`, `sci_fgm_amh_exp_eq`.
+* Example 4.1 (`eq4.4*`, `eq4.5*`): `survival_amhCopula_apply`, `scriFgmAmhIntegrableCond`,
+  `integrable_scri_fgm_amh_exp_iff`, `example4_1_not_integrable`, `scri_fgm_amh_exp_eq`,
+  `scri_fgm_amh_exp_eq_of_one_le`, `scri_fgm_amh_exp_eq_of_neg_one_lt_alpha`, `sci_fgm_amh_exp_eq`.
 * Proposition 4.1: `prop4_1_counterexample`, `prop4_1_repaired_of_one_lt`,
   `prop4_1_repaired_of_lt_one`.
 * Proposition 4.2: `prop4_2_scri_eq_ccri`, `prop4_2_of_common_box_support`.
 
 ## Formalization notes
 
+* **Example 4.1 (`eq4.4*`)**: for `γ ≥ 1`, the double integral converges unconditionally; for
+  `0 < γ < 1`, convergence holds iff `scriFgmAmhIntegrableCond γ θ α lam₁ lam₂` holds
+  (`-2 < (γ - 1) * lam₁` and `-2 < (γ - 1) * lam₂`, together with the joint origin condition when
+  `α = -1`). Outside this boundary (e.g. `γ = 1/2, α = 0, lam₁ = 4`), the integral diverges
+  (`example4_1_not_integrable`).
 * **Proposition 4.1**: the compiled source swaps `ϕ(γ, α, β)` (which equals the upper-bound
   integral over `min(u, v)`) and `φ(γ, α, β)` (the lower-bound integral over `max(u + v - 1, 0)`),
   replaces `(γ - 1)β + 3` by `(γ - 1)β + 2` in the first Beta term
-  `-B((γ - 1)α + 1, (γ - 1)β + 2) / ((γ - 1)β + 2)` of `φ`, and omits `(γ - 1)α > -1` and
-  `(γ - 1)β > -1` for `0 < γ < 1`. Witnessed in `prop4_1_counterexample` and repaired in
-  `prop4_1_repaired_of_one_lt` and `prop4_1_repaired_of_lt_one`.
+  `-B((γ - 1)α + 1, (γ - 1)β + 2) / ((γ - 1)β + 2)` of `φ`, and omits the Beta-domain
+  conditions `(γ - 1)α > -1` and `(γ - 1)β > -1` for the closed-form expressions when `γ < 1`.
+  Witnessed in `prop4_1_counterexample` and repaired in `prop4_1_repaired_of_one_lt` and
+  `prop4_1_repaired_of_lt_one`.
 -/
 
 public section
@@ -99,6 +112,7 @@ namespace Papers.arxiv_2502_17215
 
 /-- Multivariate survival copula Rényi inaccuracy (`SCRI`) between `d`-dimensional
 probability measures `μ` and `ν`. -/
+@[nolint defsWithUnderscore]
 def scri {d : ℕ} (γ : ℝ) (μ ν : Measure (Fin d → ℝ)) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] [∀ i : Fin d, NullSingletonClass (μ.map (fun x ↦ x i))]
     [∀ i : Fin d, NullSingletonClass (ν.map (fun x ↦ x i))] : ℝ :=
@@ -116,6 +130,7 @@ theorem scri_def {d : ℕ} (γ : ℝ) (μ ν : Measure (Fin d → ℝ)) [IsProba
           (genInvSurvival (survivalFun (μ.map fun y ↦ y i)) (u i)))) := (rfl)
 
 /-- Multivariate survival copula Rényi entropy (`SCRE`). -/
+@[nolint defsWithUnderscore]
 def scre {d : ℕ} (γ : ℝ) (μ : Measure (Fin d → ℝ)) [IsProbabilityMeasure μ]
     [∀ i : Fin d, NullSingletonClass (μ.map (fun x ↦ x i))] : ℝ :=
   cubeRenyiInaccuracy γ (survivalSklarCopula μ) (survivalSklarCopula μ)
@@ -125,6 +140,7 @@ theorem scre_def {d : ℕ} (γ : ℝ) (μ : Measure (Fin d → ℝ)) [IsProbabil
     scre γ μ = cubeRenyiInaccuracy γ (survivalSklarCopula μ) (survivalSklarCopula μ) := (rfl)
 
 /-- Multivariate survival copula Kerridge inaccuracy (`SCI`). -/
+@[nolint defsWithUnderscore]
 def sci {d : ℕ} (μ ν : Measure (Fin d → ℝ)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     [∀ i : Fin d, NullSingletonClass (μ.map (fun x ↦ x i))]
     [∀ i : Fin d, NullSingletonClass (ν.map (fun x ↦ x i))] : ℝ :=
@@ -397,133 +413,12 @@ theorem scre_nonpos_of_lt_one {d : ℕ} [NeZero d] {γ : ℝ} (hγ0 : 0 < γ) (h
 
 /-! ### 2. Example 4.1: FGM and Ali–Mikhail–Haq Survival Copulas -/
 
-/-- Exact survival copula formula for `amhCopula`:
-`Ĉ^{AMH}_α(u, v) = u v [1 - α(u + v - 1)] / (1 - α u v)`, valid on `(0, 1]^2` (and away from
-`α = 1, u = v = 1`). -/
-theorem survival_amhCopula_apply {α : ℝ} (hα : α ∈ Set.Icc (-1 : ℝ) 1)
-    {u : Fin 2 → unitInterval} (hden : 1 - α * (u 0 : ℝ) * u 1 ≠ 0) :
-    (amhCopula α hα).survival u =
-      ((u 0 : ℝ) * u 1 * (1 - α * ((u 0 : ℝ) + u 1 - 1))) / (1 - α * (u 0 : ℝ) * u 1) := by
-  have hu_eq : u = ![u 0, u 1] := by ext i; fin_cases i <;> rfl
-  rw [hu_eq, ← MultivariateCopula.equivBivariate_apply, MultivariateCopula.equivBivariate_survival,
-    Copula.survival_apply, MultivariateCopula.equivBivariate_apply, amhCopula_apply α hα]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, unitInterval.coe_symm_eq, sub_sub_cancel]
-  have hden' : 1 - (u 0 : ℝ) * (u 1 : ℝ) * α ≠ 0 := fun h ↦ hden (by linear_combination h)
-  field_simp [hden, hden']
-  ring
-
-private lemma sq_mul_sq_le_survival_amhCopula {α : ℝ} (hα : α ∈ Set.Icc (-1 : ℝ) 1)
-    (a b : unitInterval) :
-    (a : ℝ) ^ 2 * (b : ℝ) ^ 2 ≤ (amhCopula α hα).survival ![a, b] := by
-  by_cases hab1 : a = 1 ∧ b = 1
-  · rcases hab1 with ⟨rfl, rfl⟩
-    rw [show ![(1 : unitInterval), 1] = (1 : Fin 2 → unitInterval) by ext i; fin_cases i <;> rfl,
-      MultivariateCopula.map_one]
-    norm_num
-  · have hab_lt1 : (a : ℝ) * b < 1 := by
-      rcases eq_or_lt_of_le a.2.2 with ha1 | ha_lt
-      · rcases eq_or_lt_of_le b.2.2 with hb1 | hb_lt
-        · exact absurd ⟨Subtype.ext ha1, Subtype.ext hb1⟩ hab1
-        · nlinarith [a.2.1, b.2.1]
-      · nlinarith [a.2.1, b.2.1, b.2.2]
-    have hd_pos : 0 < 1 - α * (a : ℝ) * b := by
-      have hle : α * ((a : ℝ) * b) ≤ 1 * ((a : ℝ) * b) :=
-        mul_le_mul_of_nonneg_right hα.2 (mul_nonneg a.2.1 b.2.1)
-      linarith
-    rw [survival_amhCopula_apply hα hd_pos.ne']
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, le_div_iff₀ hd_pos]
-    have ha2b : (a : ℝ) ^ 2 * b ≤ 1 := by
-      have ha2 : (a : ℝ) ^ 2 ≤ 1 := by nlinarith [a.2.1, a.2.2]
-      nlinarith [b.2.1, b.2.2]
-    have hid : (1 - α * ((a : ℝ) + b - 1)) - (a : ℝ) * b * (1 - α * a * b) =
-        ((1 - α) / 2) * ((a : ℝ) * (1 - b) + (b : ℝ) * (1 - (a : ℝ) ^ 2 * b)) +
-          ((1 + α) / 2) * ((1 - (a : ℝ)) * (1 - b) + (1 - (a : ℝ) * b) ^ 2) := by ring
-    have hdiff_nn : 0 ≤ (1 - α * ((a : ℝ) + b - 1)) - (a : ℝ) * b * (1 - α * a * b) := by
-      rw [hid]
-      have h1 : 0 ≤ (a : ℝ) * (1 - b) + (b : ℝ) * (1 - (a : ℝ) ^ 2 * b) :=
-        add_nonneg (mul_nonneg a.2.1 (sub_nonneg.mpr b.2.2))
-          (mul_nonneg b.2.1 (sub_nonneg.mpr ha2b))
-      have h2 : 0 ≤ (1 - (a : ℝ)) * (1 - b) + (1 - (a : ℝ) * b) ^ 2 :=
-        add_nonneg (mul_nonneg (sub_nonneg.mpr a.2.2) (sub_nonneg.mpr b.2.2)) (sq_nonneg _)
-      exact add_nonneg (mul_nonneg (by linarith [hα.2]) h1) (mul_nonneg (by linarith [hα.1]) h2)
-    have hmul := mul_le_mul_of_nonneg_left (sub_nonneg.mp hdiff_nn) (mul_nonneg a.2.1 b.2.1)
-    linarith [show (a : ℝ) * b * ((a : ℝ) * b * (1 - α * a * b)) =
-      (a : ℝ) ^ 2 * (b : ℝ) ^ 2 * (1 - α * a * b) by ring]
-
-private lemma surv_fgm_amh_exp_pointwise_bounds {θ α lam₁ lam₂ u v : ℝ}
-    (hθ : θ ∈ Set.Icc (-1 : ℝ) 1) (hα : α ∈ Set.Icc (-1 : ℝ) 1)
-    (hlam₁ : 0 < lam₁) (hlam₂ : 0 < lam₂)
-    (hu : u ∈ Set.Ioo (0 : ℝ) 1) (hv : v ∈ Set.Ioo (0 : ℝ) 1) :
-    let F : ℝ := u * v * (1 + θ * (1 - u) * (1 - v))
-    let S : ℝ := (u ^ lam₁ * v ^ lam₂ * (1 - α * (u ^ lam₁ + v ^ lam₂ - 1))) /
-      (1 - α * u ^ lam₁ * v ^ lam₂)
-    0 ≤ F ∧ F ≤ 2 * (u * v) ∧ u ^ (2 * lam₁) * v ^ (2 * lam₂) ≤ S ∧ S ≤ 1 := by
-  intro F S
-  have hw_nn : 0 ≤ (1 - u) * (1 - v) :=
-    mul_nonneg (sub_nonneg.mpr hu.2.le) (sub_nonneg.mpr hv.2.le)
-  have hw_le1 : (1 - u) * (1 - v) ≤ 1 := by nlinarith [hu.1, hu.2, hv.1, hv.2]
-  have hθw_ge : -((1 - u) * (1 - v)) ≤ θ * (1 - u) * (1 - v) := by
-    have h := mul_le_mul_of_nonneg_right hθ.1 hw_nn; linarith
-  have hθw_le : θ * (1 - u) * (1 - v) ≤ (1 - u) * (1 - v) := by
-    have h := mul_le_mul_of_nonneg_right hθ.2 hw_nn; linarith
-  have hF0 : 0 ≤ F := mul_nonneg (mul_nonneg hu.1.le hv.1.le) (by linarith)
-  have hF2 : F ≤ 2 * (u * v) :=
-    (mul_le_mul_of_nonneg_left (by linarith : 1 + θ * (1 - u) * (1 - v) ≤ 2)
-      (mul_nonneg hu.1.le hv.1.le)).trans_eq (mul_comm _ _)
-  have ha_nn : 0 ≤ u ^ lam₁ := Real.rpow_nonneg hu.1.le _
-  have hb_nn : 0 ≤ v ^ lam₂ := Real.rpow_nonneg hv.1.le _
-  have ha_lt1 : u ^ lam₁ < 1 := Real.rpow_lt_one hu.1.le hu.2 hlam₁
-  have hb_lt1 : v ^ lam₂ < 1 := Real.rpow_lt_one hv.1.le hv.2 hlam₂
-  let a : unitInterval := ⟨u ^ lam₁, ha_nn, ha_lt1.le⟩
-  let b : unitInterval := ⟨v ^ lam₂, hb_nn, hb_lt1.le⟩
-  have hab_lt1 : u ^ lam₁ * v ^ lam₂ < 1 := by nlinarith
-  have hden : 1 - α * u ^ lam₁ * v ^ lam₂ ≠ 0 := by
-    have hle : α * (u ^ lam₁ * v ^ lam₂) ≤ 1 * (u ^ lam₁ * v ^ lam₂) :=
-      mul_le_mul_of_nonneg_right hα.2 (mul_nonneg ha_nn hb_nn)
-    linarith
-  have hS_eq : S = (amhCopula α hα).survival ![a, b] := by
-    rw [survival_amhCopula_apply hα hden]
-    simp only [a, b, Matrix.cons_val_zero, Matrix.cons_val_one, S]
-  have hS_le1 : S ≤ 1 := hS_eq ▸ (amhCopula α hα).survival.le_one ![a, b]
-  have hS_ge : u ^ (2 * lam₁) * v ^ (2 * lam₂) ≤ S := by
-    rw [hS_eq]
-    have hsq := sq_mul_sq_le_survival_amhCopula hα a b
-    have ha2 : (a : ℝ) ^ 2 = u ^ (2 * lam₁) := by
-      simp only [a, ← Real.rpow_two, ← Real.rpow_mul hu.1.le]
-      congr 1; ring
-    have hb2 : (b : ℝ) ^ 2 = v ^ (2 * lam₂) := by
-      simp only [b, ← Real.rpow_two, ← Real.rpow_mul hv.1.le]
-      congr 1; ring
-    rwa [ha2, hb2] at hsq
-  exact ⟨hF0, hF2, hS_ge, hS_le1⟩
-
-private lemma integrable_cube_rpow_mul_rpow {r s : ℝ} (hr : -1 < r) (hs : -1 < s) :
-    Integrable (fun u : Fin 2 → unitInterval ↦ (u 0 : ℝ) ^ r * (u 1 : ℝ) ^ s) volume := by
-  have h0 : Integrable (fun p : unitInterval ↦ (p : ℝ) ^ r) volume := by
-    rw [integrable_unitInterval_iff_integrableOn_Ioc (f := fun t : ℝ ↦ t ^ r),
-      ← intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one]
-    exact intervalIntegral.intervalIntegrable_rpow' hr
-  have h1 : Integrable (fun p : unitInterval ↦ (p : ℝ) ^ s) volume := by
-    rw [integrable_unitInterval_iff_integrableOn_Ioc (f := fun t : ℝ ↦ t ^ s),
-      ← intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one]
-    exact intervalIntegral.intervalIntegrable_rpow' hs
-  have hmp := (volume_preserving_finTwoArrow unitInterval).symm
-  have hprod : Integrable (fun p : unitInterval × unitInterval ↦
-      (p.1 : ℝ) ^ r * (p.2 : ℝ) ^ s) volume := h0.mul_prod h1
-  have heq : (fun p : unitInterval × unitInterval ↦ (p.1 : ℝ) ^ r * (p.2 : ℝ) ^ s) =
-      (fun u : Fin 2 → unitInterval ↦ (u 0 : ℝ) ^ r * (u 1 : ℝ) ^ s) ∘
-        ⇑(MeasurableEquiv.finTwoArrow (α := unitInterval)).symm := by
-    ext p; simp [MeasurableEquiv.finTwoArrow]
-  rw [heq] at hprod
-  exact (hmp.integrable_comp_emb
-    (MeasurableEquiv.finTwoArrow (α := unitInterval)).symm.measurableEmbedding).mp hprod
-
 /-- Explicit double-integral evaluation of `SCRI_γ(X, Y)` for an FGM copula `θ ∈ [-1, 1]` with
 `Exp(1)` marginals and an AMH copula `α ∈ [-1, 1]` with `Exp(λ₁), Exp(λ₂)` marginals
-(`λ₁, λ₂ > 0`) under `-1 < (γ - 1) * lam₁` and `-1 < (γ - 1) * lam₂`. -/
+(`λ₁, λ₂ > 0`) under the exact integrability condition `scriFgmAmhIntegrableCond`. -/
 theorem scri_fgm_amh_exp_eq {γ θ α lam₁ lam₂ : ℝ} (hθ : θ ∈ Set.Icc (-1 : ℝ) 1)
     (hα : α ∈ Set.Icc (-1 : ℝ) 1) (hlam₁ : 0 < lam₁) (hlam₂ : 0 < lam₂)
-    (hγ₁ : -1 < (γ - 1) * lam₁) (hγ₂ : -1 < (γ - 1) * lam₂)
+    (hcond : scriFgmAmhIntegrableCond γ θ α lam₁ lam₂)
     (μ ν : Measure (Fin 2 → ℝ)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     [∀ i : Fin 2, NullSingletonClass (μ.map (fun x ↦ x i))]
     [∀ i : Fin 2, NullSingletonClass (ν.map (fun x ↦ x i))]
@@ -570,71 +465,8 @@ theorem scri_fgm_amh_exp_eq {γ θ α lam₁ lam₂ : ℝ} (hθ : θ ∈ Set.Icc
       linarith
     rw [MultivariateCopula.fgm_apply, survival_amhCopula_apply hα (by rwa [hq₀, hq₁]), hq₀, hq₁]
     simp only [Fin.prod_univ_two, g]; ring_nf
-  have hS_meas : Measurable (fun p : Fin 2 → unitInterval ↦
-      (amhCopula α hα).survival (fun i ↦ survivalUnit (ν.map fun y ↦ y i)
-        (genInvSurvival (survivalFun (μ.map fun y ↦ y i)) (p i)))) :=
-    hSν ▸ measurable_survivalSklar_genInv μ ν
-  have hΦ_meas : AEStronglyMeasurable (fun p : Fin 2 → unitInterval ↦
-      MultivariateCopula.fgm θ hθ p *
-        (amhCopula α hα).survival (fun i ↦ survivalUnit (ν.map fun y ↦ y i)
-          (genInvSurvival (survivalFun (μ.map fun y ↦ y i)) (p i))) ^ (γ - 1)) volume :=
-    ((MultivariateCopula.fgm θ hθ).continuous.measurable.mul
-      (hS_meas.pow_const _)).aestronglyMeasurable
-  have hint_g : Integrable (fun p : Fin 2 → unitInterval ↦ g (p 0) (p 1)) volume := by
-    rcases le_or_gt 1 γ with hγ1 | hγ1
-    · refine Integrable.of_bound (hΦ_meas.congr hcongr) 2 ?_
-      filter_upwards [ae_mem_Ioo_pi_unitInterval (d := 2)] with p hp
-      obtain ⟨hF0, hF2, hS_ge, hS_le1⟩ :=
-        surv_fgm_amh_exp_pointwise_bounds hθ hα hlam₁ hlam₂ (hp 0) (hp 1)
-      have hlow_pos : 0 < (p 0 : ℝ) ^ (2 * lam₁) * (p 1 : ℝ) ^ (2 * lam₂) :=
-        mul_pos (Real.rpow_pos_of_pos (hp 0).1 _) (Real.rpow_pos_of_pos (hp 1).1 _)
-      have hS_pos : 0 < (((p 0 : ℝ) ^ lam₁ * (p 1 : ℝ) ^ lam₂ *
-          (1 - α * ((p 0 : ℝ) ^ lam₁ + (p 1 : ℝ) ^ lam₂ - 1))) /
-          (1 - α * (p 0 : ℝ) ^ lam₁ * (p 1 : ℝ) ^ lam₂)) := hlow_pos.trans_le hS_ge
-      rw [Real.norm_of_nonneg (mul_nonneg hF0 (Real.rpow_nonneg hS_pos.le _))]
-      have hrp : (((p 0 : ℝ) ^ lam₁ * (p 1 : ℝ) ^ lam₂ *
-          (1 - α * ((p 0 : ℝ) ^ lam₁ + (p 1 : ℝ) ^ lam₂ - 1))) /
-          (1 - α * (p 0 : ℝ) ^ lam₁ * (p 1 : ℝ) ^ lam₂)) ^ (γ - 1) ≤ 1 :=
-        Real.rpow_le_one hS_pos.le hS_le1 (sub_nonneg.mpr hγ1)
-      have huv_le1 : (p 0 : ℝ) * p 1 ≤ 1 := by
-        nlinarith [(hp 0).1, (hp 0).2, (hp 1).1, (hp 1).2]
-      exact (mul_le_of_le_one_right hF0 hrp).trans (hF2.trans (by linarith))
-    · let r₁ : ℝ := 1 + 2 * (γ - 1) * lam₁
-      let r₂ : ℝ := 1 + 2 * (γ - 1) * lam₂
-      have hr₁ : -1 < r₁ := by dsimp only [r₁]; linarith
-      have hr₂ : -1 < r₂ := by dsimp only [r₂]; linarith
-      refine ((integrable_cube_rpow_mul_rpow hr₁ hr₂).const_mul 2).mono'
-        (hΦ_meas.congr hcongr) ?_
-      filter_upwards [ae_mem_Ioo_pi_unitInterval (d := 2)] with p hp
-      obtain ⟨hF0, hF2, hS_ge, _⟩ :=
-        surv_fgm_amh_exp_pointwise_bounds hθ hα hlam₁ hlam₂ (hp 0) (hp 1)
-      have hu0 := (hp 0).1; have hv0 := (hp 1).1
-      have hlow_pos : 0 < (p 0 : ℝ) ^ (2 * lam₁) * (p 1 : ℝ) ^ (2 * lam₂) :=
-        mul_pos (Real.rpow_pos_of_pos hu0 _) (Real.rpow_pos_of_pos hv0 _)
-      have hS_pos : 0 < (((p 0 : ℝ) ^ lam₁ * (p 1 : ℝ) ^ lam₂ *
-          (1 - α * ((p 0 : ℝ) ^ lam₁ + (p 1 : ℝ) ^ lam₂ - 1))) /
-          (1 - α * (p 0 : ℝ) ^ lam₁ * (p 1 : ℝ) ^ lam₂)) := hlow_pos.trans_le hS_ge
-      rw [Real.norm_of_nonneg (mul_nonneg hF0 (Real.rpow_nonneg hS_pos.le _))]
-      have hrp : (((p 0 : ℝ) ^ lam₁ * (p 1 : ℝ) ^ lam₂ *
-          (1 - α * ((p 0 : ℝ) ^ lam₁ + (p 1 : ℝ) ^ lam₂ - 1))) /
-          (1 - α * (p 0 : ℝ) ^ lam₁ * (p 1 : ℝ) ^ lam₂)) ^ (γ - 1) ≤
-          (p 0 : ℝ) ^ (2 * lam₁ * (γ - 1)) * (p 1 : ℝ) ^ (2 * lam₂ * (γ - 1)) := by
-        refine (Real.rpow_le_rpow_of_nonpos hlow_pos hS_ge
-          (sub_nonpos.mpr hγ1.le)).trans_eq ?_
-        rw [Real.mul_rpow (Real.rpow_nonneg hu0.le _) (Real.rpow_nonneg hv0.le _),
-          ← Real.rpow_mul hu0.le, ← Real.rpow_mul hv0.le]
-      calc g (p 0) (p 1)
-          ≤ (2 * ((p 0 : ℝ) * p 1)) *
-              ((p 0 : ℝ) ^ (2 * lam₁ * (γ - 1)) * (p 1 : ℝ) ^ (2 * lam₂ * (γ - 1))) :=
-            mul_le_mul hF2 hrp (Real.rpow_nonneg hS_pos.le _) (by positivity)
-        _ = 2 * (((p 0 : ℝ) ^ (1 : ℝ) * (p 0 : ℝ) ^ (2 * lam₁ * (γ - 1))) *
-              ((p 1 : ℝ) ^ (1 : ℝ) * (p 1 : ℝ) ^ (2 * lam₂ * (γ - 1)))) := by
-            rw [Real.rpow_one, Real.rpow_one]; ring
-        _ = 2 * ((p 0 : ℝ) ^ r₁ * (p 1 : ℝ) ^ r₂) := by
-            rw [← Real.rpow_add hu0, ← Real.rpow_add hv0]
-            have he₁ : 1 + 2 * lam₁ * (γ - 1) = r₁ := by dsimp only [r₁]; ring
-            have he₂ : 1 + 2 * lam₂ * (γ - 1) = r₂ := by dsimp only [r₂]; ring
-            rw [he₁, he₂]
+  have hint_g : Integrable (fun p : Fin 2 → unitInterval ↦ g (p 0) (p 1)) volume :=
+    (integrable_scri_fgm_amh_exp_iff hθ hα hlam₁ hlam₂).mpr hcond
   rw [integral_congr_ae hcongr, integral_cube_two hint_g]
 
 /-- Unconditional double-integral evaluation of `SCRI_γ(X, Y)` for `1 ≤ γ` under the FGM–AMH
@@ -653,7 +485,29 @@ theorem scri_fgm_amh_exp_eq_of_one_le {γ θ α lam₁ lam₂ : ℝ} (hγ : 1 �
       (u * v * (1 + θ * (1 - u) * (1 - v))) *
         ((u ^ lam₁ * v ^ lam₂ * (1 - α * (u ^ lam₁ + v ^ lam₂ - 1))) /
           (1 - α * u ^ lam₁ * v ^ lam₂)) ^ (γ - 1)) :=
-  scri_fgm_amh_exp_eq hθ hα hlam₁ hlam₂ (by nlinarith) (by nlinarith) μ ν hCμ hCν hF₀ hF₁ hG₀ hG₁
+  scri_fgm_amh_exp_eq hθ hα hlam₁ hlam₂ (scriFgmAmhIntegrableCond_of_one_le hγ)
+    μ ν hCμ hCν hF₀ hF₁ hG₀ hG₁
+
+/-- Sharp double-integral evaluation of `SCRI_γ(X, Y)` for `-1 < α ≤ 1` under `-2 < (γ - 1) * lam₁`
+and `-2 < (γ - 1) * lam₂`. -/
+theorem scri_fgm_amh_exp_eq_of_neg_one_lt_alpha {γ θ α lam₁ lam₂ : ℝ}
+    (hθ : θ ∈ Set.Icc (-1 : ℝ) 1) (hα : α ∈ Set.Ioc (-1 : ℝ) 1)
+    (hlam₁ : 0 < lam₁) (hlam₂ : 0 < lam₂)
+    (hγ₁ : -2 < (γ - 1) * lam₁) (hγ₂ : -2 < (γ - 1) * lam₂)
+    (μ ν : Measure (Fin 2 → ℝ)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    [∀ i : Fin 2, NullSingletonClass (μ.map (fun x ↦ x i))]
+    [∀ i : Fin 2, NullSingletonClass (ν.map (fun x ↦ x i))]
+    (hCμ : multivariateSklarCopula μ = MultivariateCopula.fgm θ hθ)
+    (hCν : multivariateSklarCopula ν = amhCopula α ⟨hα.1.le, hα.2⟩)
+    (hF₀ : μ.map (fun x ↦ x 0) = expMeasure 1) (hF₁ : μ.map (fun x ↦ x 1) = expMeasure 1)
+    (hG₀ : ν.map (fun x ↦ x 0) = expMeasure lam₁) (hG₁ : ν.map (fun x ↦ x 1) = expMeasure lam₂) :
+    scri γ μ ν = renyiFactor γ * Real.log (∫ u in (0 : ℝ)..1, ∫ v in (0 : ℝ)..1,
+      (u * v * (1 + θ * (1 - u) * (1 - v))) *
+        ((u ^ lam₁ * v ^ lam₂ * (1 - α * (u ^ lam₁ + v ^ lam₂ - 1))) /
+          (1 - α * u ^ lam₁ * v ^ lam₂)) ^ (γ - 1)) :=
+  scri_fgm_amh_exp_eq hθ ⟨hα.1.le, hα.2⟩ hlam₁ hlam₂
+    (scriFgmAmhIntegrableCond_of_neg_one_lt_alpha hα.1 hγ₁ hγ₂) μ ν hCμ hCν hF₀ hF₁ hG₀ hG₁
+
 
 /-- Explicit double-integral evaluation of `SCI(X, Y)` under the FGM–AMH exponential setup. -/
 theorem sci_fgm_amh_exp_eq {θ α lam₁ lam₂ : ℝ} (hθ : θ ∈ Set.Icc (-1 : ℝ) 1)
@@ -766,14 +620,14 @@ theorem sci_fgm_amh_exp_eq {θ α lam₁ lam₂ : ℝ} (hθ : θ ∈ Set.Icc (-1
 /-! ### 3. Proposition 4.1: Fréchet–Hoeffding Bounds for SCRI and Counterexample -/
 
 /-- Rational upper-bound Fréchet–Hoeffding integral expression `ϕ(γ, α, β)`. -/
-def prop4_1_phi_paper (γ α β : ℝ) : ℝ := prop3_1_xi γ α β
+@[nolint defsWithUnderscore] def prop4_1_phi_paper (γ α β : ℝ) : ℝ := prop3_1_xi γ α β
 
 theorem prop4_1_phi_paper_def (γ α β : ℝ) :
     prop4_1_phi_paper γ α β = prop3_1_xi γ α β := (rfl)
 
 /-- Un-repaired `φ(γ, α, β)` Beta-function combination (with `(γ - 1)β + 2` in place of
 `(γ - 1)β + 3` in the first Beta term). -/
-def prop4_1_varphi_paper (γ α β : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def prop4_1_varphi_paper (γ α β : ℝ) : ℝ :=
   let r := (γ - 1) * α
   let s := (γ - 1) * β
   (r * s + r + s) / ((r + 1) * (s + 1) * (r + 2) * (s + 2)) -
@@ -1038,8 +892,9 @@ theorem prop4_1_repaired_of_one_lt {γ α β : ℝ} (hγ : 1 < γ) (hα : 0 < α
     hW_eq ▸ cubeRenyiInaccuracy_le_of_left_le_of_one_lt hγ hint_W hint_C hpos_W
       (ae_of_all _ fun _ ↦ (survivalSklarCopula ν).nonneg _) (ae_of_all _ hle_W)⟩
 
-/-- Sharp Fréchet–Hoeffding bounds on `SCRI_γ(X, Y)` for `γ < 1` under `(γ - 1) α > -1` and
-`(γ - 1) β > -1` when `Y₁, Y₂` are independent with `Ḡ₁ = F̄₁^α` and `Ḡ₂ = F̄₂^β`. -/
+/-- Sharp Fréchet–Hoeffding bounds on `SCRI_γ(X, Y)` for `γ < 1` under the closed-form
+Beta-domain conditions `-1 < (γ - 1) * α` and `-1 < (γ - 1) * β` when `Y₁, Y₂` are independent
+with `Ḡ₁ = F̄₁^α` and `Ḡ₂ = F̄₂^β`. -/
 theorem prop4_1_repaired_of_lt_one {γ α β : ℝ} (hγ1 : γ < 1)
     (hr : -1 < (γ - 1) * α) (hs : -1 < (γ - 1) * β)
     (μ ν : Measure (Fin 2 → ℝ)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
@@ -1060,7 +915,7 @@ theorem prop4_1_repaired_of_lt_one {γ α β : ℝ} (hγ1 : γ < 1)
 
 /-- `Beta(1, 2)` probability measure on `[0, 1]` obtained by reflecting `beta21Measure` via
 `t ↦ 1 - t`, with survival function `(1 - t)^2` on `[0, 1]`. -/
-def beta12Measure : Measure ℝ := beta21Measure.map (fun t : ℝ ↦ 1 - t)
+@[nolint defsWithUnderscore] def beta12Measure : Measure ℝ := beta21Measure.map (fun t : ℝ ↦ 1 - t)
 
 theorem beta12Measure_isProbability : IsProbabilityMeasure beta12Measure := by
   have _ : IsProbabilityMeasure beta21Measure := beta21Measure_isProbability

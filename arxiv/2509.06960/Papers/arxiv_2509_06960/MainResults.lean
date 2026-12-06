@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Babu G. V. R., Alemayehu Negash, Sandhya M.
    L., Meaza Bogale, "Common Fixed Points via Rational φ-Contractive Conditions in Orbitally
-   Complete Metric Spaces", arXiv:2509.06960, https://arxiv.org/abs/2509.06960. Original paper
+   Complete Metric Spaces", arXiv:2509.06960v1, https://arxiv.org/abs/2509.06960. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,21 +47,24 @@ spaces, together with the motivating theorems of Jaggi and Phaneendra–Swatmara
   selfmaps $\{S_j\}_{j \in \mathbb{N}}$ and $A$.
 - `phaneendra_swatmaram_thm_1_5`, `jaggi_thm_1_1`: the motivating common fixed point theorems of
   Phaneendra–Swatmaram and Jaggi.
+- `IsRationalPhiContractiveProd.cauchySeq_orbit`, `singleNumerator_not_commonFixedPt`,
+  `note_3_8_counterexample`: product-form orbit Cauchy lemma (with coincidence) and counterexamples
+  for missing numerator/coincidence clauses.
 
 ## Source correspondence
 
-- Source: `Orbitally_complete_metric_spaces.tex` (`arXiv:2509.06960`)
+- Source: `Orbitally_complete_metric_spaces.tex` (`arXiv:2509.06960v1`)
 - Section 1 (`INTRODUCTION`):
-  - `\label{thm:1.1}` (`\label{eq:1.1.1}`): `jaggi_thm_1_1`
-  - `\label{thm:1.5}` (`\label{eq:1.5.1}`): `phaneendra_swatmaram_thm_1_5`
+  - Theorem 1.1, Eq. (1.1): `jaggi_thm_1_1`
+  - Theorem 1.2, Eq. (1.2): `phaneendra_swatmaram_thm_1_5`
 - Section 3 (`MAIN RESULTS`):
-  - `\label{lem:2.1}`: `IsRationalPhiContractive.cauchySeq_orbit`
-  - `\label{thm:2.2}`: `IsRationalPhiContractive.existsUnique_commonFixedPt_of_compatible`
-  - `\label{thm:2.3}`: `IsRationalPhiContractive.existsUnique_commonFixedPt_of_compatibleTypeA`
-  - `\label{rem:2.4}`: `IsRationalPhiContractive.tendsto_orbit_commonFixedPt_of_compatible`,
+  - Lemma 3.1: `IsRationalPhiContractive.cauchySeq_orbit`
+  - Theorem 3.2: `IsRationalPhiContractive.existsUnique_commonFixedPt_of_compatible`
+  - Theorem 3.3: `IsRationalPhiContractive.existsUnique_commonFixedPt_of_compatibleTypeA`
+  - Remark 3.4: `IsRationalPhiContractive.tendsto_orbit_commonFixedPt_of_compatible`,
     `IsRationalPhiContractive.tendsto_orbit_commonFixedPt_of_compatibleTypeA`
-  - `\label{cor:2.5}`: `IsRationalPhiContractive₂.existsUnique_commonFixedPt`
-  - `\label{cor:2.6}`: `IsRationalPhiContractive.existsUnique_commonFixedPt_seq`
+  - Corollary 3.5: `IsRationalPhiContractive₂.existsUnique_commonFixedPt`
+  - Corollary 3.6: `IsRationalPhiContractive.existsUnique_commonFixedPt_seq`
 -/
 
 namespace Papers.arxiv_2509_06960
@@ -475,6 +478,148 @@ theorem IsRationalPhiContractive.cauchySeq_orbit {φ : ℝ → ℝ} {S T A : X �
   · push Not at hcoinc
     exact cauchySeq_of_even_subseq (cauchySeq_orbit_odd_subseq h hx hcoinc)
       (orbit_step_dist_tendsto h hx hcoinc)
+
+/-- Product-form variant of `cauchySeq_orbit` (Note 4.9): along any $(S, T, A)$-orbit of a triple
+satisfying the product-form rational $\varphi$-contractive inequality together with the
+zero-distance coincidence condition $d(Ax, Ay) = 0 \implies d(Sx, Ty) = 0$, the image sequence
+$\{A x_{n+1}\}$ is Cauchy for every $\varphi \in \Phi$. -/
+theorem IsRationalPhiContractiveProd.cauchySeq_orbit {φ : ℝ → ℝ} {S T A : X → X}
+    (h : IsRationalPhiContractiveProd φ S T A)
+    (hzero : ∀ x y : X, dist (A x) (A y) = 0 → dist (S x) (T y) = 0)
+    {x₀ : X} {x : ℕ → X} (hx : IsSTAOrbit S T A x₀ x) :
+    CauchySeq (fun n ↦ A (x (n + 1))) := by
+  have hφ : IsControlFunction φ := (isRationalPhiContractiveProd_iff.mp h).1
+  have hprod := (isRationalPhiContractiveProd_iff.mp h).2
+  by_cases hcoinc : ∃ k : ℕ, A (x (k + 1)) = A (x (k + 2))
+  · obtain ⟨k, hk⟩ := hcoinc
+    have hev : ∀ᶠ n in atTop, A (x (n + 1)) = A (x (k + 1)) :=
+      eventually_atTop.mpr ⟨k, orbit_eventually_const_of_apply_eq hx
+        (fun hpq ↦ dist_eq_zero.mp (hzero _ _ (dist_eq_zero.mpr hpq))) hk⟩
+    exact (tendsto_const_nhds.congr' (hev.mono fun _ h' ↦ h'.symm)).cauchySeq
+  · push Not at hcoinc
+    let d : ℕ → ℝ := fun n ↦ dist (A (x (n + 1))) (A (x (n + 2)))
+    have hd_pos : ∀ n : ℕ, 0 < d n := fun n ↦ dist_pos.mpr (hcoinc n)
+    have hstep_sq : ∀ n : ℕ, d (n + 1) * d n ≤ φ (d n ^ 2) := by
+      intro n
+      obtain ⟨k, hk | hk⟩ := Nat.even_or_odd' n
+      · subst hk
+        have h2 : A (x (2 * k + 2)) = T (x (2 * k + 1)) := hx.apply_two_mul_add_two k
+        have h3 : A (x (2 * k + 3)) = S (x (2 * k + 2)) := by
+          simpa [Nat.mul_add, Nat.add_assoc] using hx.apply_two_mul_add_one (k + 1)
+        have hle := hprod (x (2 * k + 2)) (x (2 * k + 1))
+        rw [← h3, ← h2, dist_comm (A (x (2 * k + 3))) (A (x (2 * k + 2))),
+          dist_comm (A (x (2 * k + 2))) (A (x (2 * k + 1))), dist_self, zero_mul,
+          max_eq_left (mul_nonneg dist_nonneg dist_nonneg)] at hle
+        change d (2 * k + 1) * d (2 * k) ≤ φ (max (d (2 * k) ^ 2) (d (2 * k + 1) * d (2 * k)))
+          at hle
+        rcases le_or_gt (d (2 * k + 1) * d (2 * k)) (d (2 * k) ^ 2) with h1 | h1
+        · rwa [max_eq_left h1] at hle
+        · rw [max_eq_right (le_of_lt h1)] at hle
+          exact absurd hle (not_le_of_gt (hφ.apply_lt_self (mul_pos (hd_pos _) (hd_pos _))))
+      · subst hk
+        have h3 : A (x (2 * k + 3)) = S (x (2 * k + 2)) := by
+          simpa [Nat.mul_add, Nat.add_assoc] using hx.apply_two_mul_add_one (k + 1)
+        have h4 : A (x (2 * k + 4)) = T (x (2 * k + 3)) := by
+          simpa [Nat.mul_add, Nat.add_assoc] using hx.apply_two_mul_add_two (k + 1)
+        have hle := hprod (x (2 * k + 2)) (x (2 * k + 3))
+        rw [← h3, ← h4, dist_self, mul_zero,
+          max_eq_left (mul_nonneg dist_nonneg dist_nonneg)] at hle
+        have hle' : d (2 * k + 2) * d (2 * k + 1) ≤
+            φ (max (d (2 * k + 1) ^ 2) (d (2 * k + 1) * d (2 * k + 2))) := by
+          simpa [d, Nat.add_assoc] using hle
+        rw [mul_comm (d (2 * k + 1)) (d (2 * k + 2))] at hle'
+        rcases le_or_gt (d (2 * k + 2) * d (2 * k + 1)) (d (2 * k + 1) ^ 2) with h1 | h1
+        · rw [max_eq_left h1] at hle'
+          simpa [Nat.add_assoc] using hle'
+        · rw [max_eq_right (le_of_lt h1)] at hle'
+          exact absurd hle' (not_le_of_gt (hφ.apply_lt_self (mul_pos (hd_pos _) (hd_pos _))))
+    have hanti : Antitone d := antitone_nat_of_succ_le fun n ↦ by
+      have hsq : d (n + 1) * d n < d n * d n := by
+        calc d (n + 1) * d n ≤ φ (d n ^ 2) := hstep_sq n
+          _ < d n ^ 2 := hφ.apply_lt_self (sq_pos_of_pos (hd_pos n))
+          _ = d n * d n := sq (d n)
+      exact le_of_lt ((mul_lt_mul_iff_left₀ (hd_pos n)).mp hsq)
+    have hbdd : BddBelow (range d) := ⟨0, by rintro _ ⟨k, rfl⟩; exact le_of_lt (hd_pos k)⟩
+    have htend_inf : Tendsto d atTop (nhds (⨅ n, d n)) := tendsto_atTop_ciInf hanti hbdd
+    set L : ℝ := ⨅ n, d n
+    have hL0 : 0 ≤ L := le_ciInf fun n ↦ le_of_lt (hd_pos n)
+    have hstep : Tendsto d atTop (nhds 0) := by
+      suffices hL : L = 0 by simpa [hL] using htend_inf
+      by_contra hLne
+      have hLpos : 0 < L := lt_of_le_of_ne hL0 (Ne.symm hLne)
+      have hsq_lim : Tendsto (fun n ↦ d n ^ 2) atTop (nhds (L ^ 2)) := htend_inf.pow 2
+      have hφ_lim : Tendsto (fun n ↦ φ (d n ^ 2)) atTop (nhds (φ (L ^ 2))) :=
+        (hφ.continuousOn (L ^ 2) (sq_nonneg L)).tendsto.comp
+          (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hsq_lim
+            (Eventually.of_forall fun _ ↦ sq_nonneg _))
+      have hL_le : ∀ n : ℕ, L ^ 2 ≤ φ (d n ^ 2) := fun n ↦ by
+        rw [sq]
+        exact le_trans (mul_le_mul (ciInf_le hbdd (n + 1)) (ciInf_le hbdd n) hL0
+          (le_of_lt (hd_pos (n + 1)))) (hstep_sq n)
+      have hcontra : L ^ 2 ≤ φ (L ^ 2) :=
+        le_of_tendsto_of_tendsto tendsto_const_nhds hφ_lim (Eventually.of_forall hL_le)
+      linarith [hφ.apply_lt_self (sq_pos_of_pos hLpos)]
+    refine cauchySeq_of_even_subseq ?_ hstep
+    by_contra hnot
+    obtain ⟨ε, n, m, hε, _, _, h2m_top, h2n1_top, _, hlim2, hlim3, hlim4⟩ :=
+      exists_bad_odd_subseq_indices hstep hnot
+    let y : ℕ → X := fun k ↦ A (x (2 * k + 1))
+    have hstep_sub : ∀ f : ℕ → ℕ, Tendsto f atTop atTop →
+        Tendsto (fun k ↦ d (f k)) atTop (nhds 0) := fun f hf ↦ hstep.comp hf
+    have hlim2' : Tendsto (fun k ↦ dist (A (x (2 * n k + 2))) (y (m k))) atTop (nhds ε) := by
+      simpa [dist_comm] using hlim2
+    have hlim3' : Tendsto (fun k ↦ dist (A (x (2 * n k + 2))) (A (x (2 * m k + 2))))
+        atTop (nhds ε) := by
+      simpa [dist_comm] using hlim3
+    have hlim_diag : Tendsto (fun k ↦ dist (A (x (2 * n k + 3))) (A (x (2 * m k + 2))))
+        atTop (nhds ε) := by
+      have hdiff : Tendsto (fun k ↦ dist (A (x (2 * n k + 3))) (A (x (2 * m k + 2))) -
+          dist (y (m k)) (A (x (2 * n k + 3)))) atTop (nhds 0) :=
+        tendsto_iff_dist_tendsto_zero.mpr <| squeeze_zero (fun _ ↦ dist_nonneg)
+          (fun k ↦ by
+            rw [Real.dist_eq, sub_zero, dist_comm (A (x (2 * n k + 3))) (A (x (2 * m k + 2)))]
+            exact (abs_dist_sub_le (A (x (2 * m k + 2))) (y (m k)) (A (x (2 * n k + 3)))).trans_eq
+              (dist_comm _ _))
+          (hstep_sub _ h2m_top)
+      simpa [y] using hdiff.add hlim4
+    have hS_step : ∀ k : ℕ, S (x (2 * n k + 2)) = A (x (2 * n k + 3)) := fun k ↦ by
+      simpa [Nat.mul_add, Nat.add_assoc] using (hx.apply_two_mul_add_one (n k + 1)).symm
+    have hT_step : ∀ k : ℕ, T (x (2 * m k + 1)) = A (x (2 * m k + 2)) := fun k ↦
+      (hx.apply_two_mul_add_two (m k)).symm
+    have hlhs : Tendsto (fun k ↦ dist (S (x (2 * n k + 2))) (T (x (2 * m k + 1))) *
+        dist (A (x (2 * n k + 2))) (y (m k))) atTop (nhds (ε ^ 2)) := by
+      simp_rw [hS_step, hT_step]
+      rw [sq]
+      exact hlim_diag.mul hlim2'
+    have hM_lim : Tendsto (fun k ↦
+        max (dist (A (x (2 * n k + 2))) (y (m k)) ^ 2)
+          (max (dist (A (x (2 * n k + 2))) (S (x (2 * n k + 2))) *
+                  dist (y (m k)) (T (x (2 * m k + 1))))
+               (dist (A (x (2 * n k + 2))) (T (x (2 * m k + 1))) *
+                  dist (y (m k)) (S (x (2 * n k + 2)))))) atTop (nhds (ε ^ 2)) := by
+      simp_rw [hS_step, hT_step]
+      have ht1 : Tendsto (fun k ↦ dist (A (x (2 * n k + 2))) (y (m k)) ^ 2)
+          atTop (nhds (ε ^ 2)) := hlim2'.pow 2
+      have ht2 : Tendsto (fun k ↦ dist (A (x (2 * n k + 2))) (A (x (2 * n k + 3))) *
+          dist (y (m k)) (A (x (2 * m k + 2)))) atTop (nhds 0) := by
+        simpa [d] using (hstep_sub _ h2n1_top).mul (hstep_sub _ h2m_top)
+      have ht3 : Tendsto (fun k ↦ dist (A (x (2 * n k + 2))) (A (x (2 * m k + 2))) *
+          dist (y (m k)) (A (x (2 * n k + 3)))) atTop (nhds (ε ^ 2)) := by
+        rw [sq]
+        exact hlim3'.mul hlim4
+      simpa [max_eq_right (sq_nonneg ε), max_self] using ht1.max (ht2.max ht3)
+    have hφM : Tendsto (fun k ↦ φ (max (dist (A (x (2 * n k + 2))) (y (m k)) ^ 2)
+        (max (dist (A (x (2 * n k + 2))) (S (x (2 * n k + 2))) *
+                dist (y (m k)) (T (x (2 * m k + 1))))
+             (dist (A (x (2 * n k + 2))) (T (x (2 * m k + 1))) *
+                dist (y (m k)) (S (x (2 * n k + 2))))))) atTop (nhds (φ (ε ^ 2))) :=
+      (hφ.continuousOn (ε ^ 2) (sq_nonneg ε)).tendsto.comp
+        (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ hM_lim
+          (Eventually.of_forall fun _ ↦ le_max_of_le_left (sq_nonneg _)))
+    have hle : ε ^ 2 ≤ φ (ε ^ 2) :=
+      le_of_tendsto_of_tendsto hlhs hφM
+        (Eventually.of_forall fun k ↦ hprod (x (2 * n k + 2)) (x (2 * m k + 1)))
+    linarith [hφ.apply_lt_self (sq_pos_of_pos hε)]
 
 private lemma unique_commonFixedPt {φ : ℝ → ℝ} {S T A : X → X}
     (h : IsRationalPhiContractive φ S T A) {u v : X}
@@ -1180,57 +1325,104 @@ end BackgroundTheorems
 section SourceErrataCounterexamples
 
 /-- Counterexample showing that the literal single-numerator formula printed in
-`\label{eq:1.13.1}` (omitting the second distance factor in the rational terms) does not
-guarantee a common fixed point even for continuous commuting selfmaps on a compact metric space:
-on $X = \{0, 1/10\} \subset \mathbb{R}$ with $A = \mathrm{id}$, $S(x) = 0$, $T(x) = 1/10$, and
-$\varphi(t) = \frac{1}{2} t$, the single-numerator inequality holds for all $x \ne y$ while
+Eq. (2.3) (omitting the second distance factor in the rational terms) does not
+guarantee a common fixed point even when the coincidence clause
+$d(Ax, Ay) = 0 \implies d(Sx, Ty) = 0$
+of Definition 2.11 holds and the maps are continuous and commuting on a compact metric space:
+on $X = \{0, 1/10\} \subset \mathbb{R}$ with $A = \mathrm{id}$, $S = T$ swapping $0$ and $1/10$,
+and $\varphi(t) = \frac{1}{2} t$, both clauses of the literal single-numerator condition hold while
 $S, T, A$ have no common fixed point. -/
 theorem singleNumerator_not_commonFixedPt :
     let X := ({(0 : ℝ), 1 / 10} : Set ℝ)
     let A : X → X := id
-    let S : X → X := fun _ ↦ ⟨0, Or.inl rfl⟩
-    let T : X → X := fun _ ↦ ⟨1 / 10, Or.inr rfl⟩
+    let S : X → X := fun x ↦ if x.1 = 0 then ⟨1 / 10, Or.inr rfl⟩ else ⟨0, Or.inl rfl⟩
+    let T : X → X := S
     let φ : ℝ → ℝ := fun t ↦ (1 / 2) * t
     IsControlFunction φ ∧
-      (∀ x y : X, A x ≠ A y →
-        dist (S x) (T y) ≤ φ (max (dist (A x) (A y))
+      (∀ x y : X,
+        (A x ≠ A y → dist (S x) (T y) ≤ φ (max (dist (A x) (A y))
           (max (dist (A x) (S x) / dist (A x) (A y))
                (dist (A x) (T y) / dist (A x) (A y))))) ∧
+        (dist (A x) (A y) = 0 → dist (S x) (T y) = 0)) ∧
       ¬ ∃ u : X, S u = u ∧ T u = u ∧ A u = u := by
   intro X A S T φ
-  refine ⟨isControlFunction_const_mul (by norm_num) (by norm_num), fun x y hxy ↦ ?_, ?_⟩
-  · have hne : dist (A x) (A y) ≠ 0 := dist_ne_zero.mpr hxy
-    have h1 : (1 : ℝ) ≤ dist (A x) (S x) / dist (A x) (A y) ∨
-        (1 : ℝ) ≤ dist (A x) (T y) / dist (A x) (A y) := by
+  refine ⟨isControlFunction_const_mul (by norm_num) (by norm_num), fun x y ↦ ⟨fun hxy ↦ ?_, ?_⟩, ?_⟩
+  · have hdist1 : dist (A x) (A y) = 1 / 10 := by
       rcases x with ⟨xval, hx⟩; rcases y with ⟨yval, hy⟩
       rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
       · exact False.elim (hxy rfl)
-      · right
-        have hdist : dist (A ⟨0, Or.inl rfl⟩) (A ⟨1 / 10, Or.inr rfl⟩) = 1 / 10 := by
-          simp [A, Subtype.dist_eq, Real.dist_eq]
-        have hnum : dist (A ⟨0, Or.inl rfl⟩) (T ⟨1 / 10, Or.inr rfl⟩) = 1 / 10 := by
-          simp [A, T, Subtype.dist_eq, Real.dist_eq]
-        rw [hdist, hnum, div_self (by norm_num)]
-      · left
-        have hdist : dist (A ⟨1 / 10, Or.inr rfl⟩) (A ⟨0, Or.inl rfl⟩) = 1 / 10 := by
-          simp [A, Subtype.dist_eq, Real.dist_eq]
-        have hnumS : dist (A ⟨1 / 10, Or.inr rfl⟩) (S ⟨1 / 10, Or.inr rfl⟩) = 1 / 10 := by
-          simp [A, S, Subtype.dist_eq, Real.dist_eq]
-        rw [hdist, hnumS, div_self (by norm_num)]
+      · simp [A, Subtype.dist_eq, Real.dist_eq]
+      · simp [A, Subtype.dist_eq, Real.dist_eq]
       · exact False.elim (hxy rfl)
+    have hnumS : dist (A x) (S x) = 1 / 10 := by
+      rcases x with ⟨xval, hx⟩
+      rcases hx with rfl | rfl <;> simp [A, S, Subtype.dist_eq, Real.dist_eq]
+    have hS1 : (1 : ℝ) ≤ dist (A x) (S x) / dist (A x) (A y) := by
+      rw [hnumS, hdist1, div_self (by norm_num)]
     have hlhs : dist (S x) (T y) = 1 / 10 := by
-      simp [S, T, Subtype.dist_eq, Real.dist_eq]
+      rcases x with ⟨xval, hx⟩; rcases y with ⟨yval, hy⟩
+      rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
+      · exact False.elim (hxy rfl)
+      · simp [S, T, Subtype.dist_eq, Real.dist_eq]
+      · simp [S, T, Subtype.dist_eq, Real.dist_eq]
+      · exact False.elim (hxy rfl)
     have hmax : (1 : ℝ) ≤ max (dist (A x) (A y))
         (max (dist (A x) (S x) / dist (A x) (A y))
-             (dist (A x) (T y) / dist (A x) (A y))) := by
-      rcases h1 with hS1 | hT1
-      · exact le_max_of_le_right (le_max_of_le_left hS1)
-      · exact le_max_of_le_right (le_max_of_le_right hT1)
+             (dist (A x) (T y) / dist (A x) (A y))) :=
+      le_max_of_le_right (le_max_of_le_left hS1)
     change dist (S x) (T y) ≤ (1 / 2) * _
     linarith
-  · rintro ⟨u, hSu, hTu, _⟩
-    have h0 : (0 : ℝ) = 1 / 10 := congrArg Subtype.val (hSu.trans hTu.symm)
-    norm_num at h0
+  · intro hd
+    have heq : x = y := dist_eq_zero.mp hd
+    subst heq
+    exact dist_self _
+  · rintro ⟨⟨u, hu⟩, hSu, _, _⟩
+    have hval := congrArg Subtype.val hSu
+    rcases hu with rfl | rfl <;> norm_num [S] at hval
+
+/-- Counterexample showing that dropping the coincidence clause $d(Ax, Ay) = 0 \implies
+d(Sx, Ty) = 0$ in Note 4.9 allows non-Cauchy $(S, T, A)$-orbits even
+under the product inequality Eq. (4.2) with $\varphi(t) = \frac{1}{2} t$. -/
+theorem note_3_8_counterexample :
+    let X := ({(0 : ℝ), 1, 2} : Set ℝ)
+    let A : X → X := fun x ↦
+      if x.1 = 2 then ⟨1, Or.inr (Or.inl rfl)⟩ else ⟨0, Or.inl rfl⟩
+    let S : X → X := fun x ↦
+      if x.1 = 2 then ⟨0, Or.inl rfl⟩ else ⟨1, Or.inr (Or.inl rfl)⟩
+    let T : X → X := fun x ↦
+      if x.1 = 2 then ⟨1, Or.inr (Or.inl rfl)⟩ else ⟨0, Or.inl rfl⟩
+    let φ : ℝ → ℝ := fun t ↦ (1 / 2) * t
+    let x : ℕ → X := fun n ↦
+      if n % 4 = 0 ∨ n % 4 = 3 then ⟨2, Or.inr (Or.inr rfl)⟩
+      else if n % 4 = 1 then ⟨0, Or.inl rfl⟩ else ⟨1, Or.inr (Or.inl rfl)⟩
+    IsRationalPhiContractiveProd φ S T A ∧
+      IsSTAOrbit S T A ⟨2, Or.inr (Or.inr rfl)⟩ x ∧ ¬ CauchySeq (fun n ↦ A (x (n + 1))) := by
+  intro X A S T φ x
+  rw [isRationalPhiContractiveProd_iff, isSTAOrbit_iff]
+  refine ⟨⟨isControlFunction_const_mul (by norm_num) (by norm_num), fun p q ↦ ?_⟩,
+    ⟨by simp [x], fun n ↦ ?_⟩, fun hcauchy ↦ ?_⟩
+  · have hzero : dist (S p) (T q) * dist (A p) (A q) = 0 := by
+      rcases p with ⟨pv, hp⟩; rcases q with ⟨qv, hq⟩
+      rcases hp with rfl | rfl | rfl <;> rcases hq with rfl | rfl | rfl <;>
+        simp [A, S, T, Subtype.dist_eq, Real.dist_eq]
+    rw [hzero]
+    exact (isControlFunction_const_mul (by norm_num) (by norm_num)).apply_nonneg
+      (le_max_of_le_left (sq_nonneg _))
+  · rcases (show n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 by omega) with h | h | h | h
+    · have he : Even n := ⟨n / 2, by omega⟩
+      simp [x, A, S, he, h, show (n + 1) % 4 = 1 by omega]
+    · have ho : ¬ Even n := Nat.not_even_iff_odd.mpr ⟨n / 2, by omega⟩
+      simp [x, A, T, ho, h, show (n + 1) % 4 = 2 by omega]
+    · have he : Even n := ⟨n / 2, by omega⟩
+      simp [x, A, S, he, h, show (n + 1) % 4 = 3 by omega]
+    · have ho : ¬ Even n := Nat.not_even_iff_odd.mpr ⟨n / 2, by omega⟩
+      simp [x, A, T, ho, h, show (n + 1) % 4 = 0 by omega]
+  · obtain ⟨N, hN⟩ := Metric.cauchySeq_iff.mp hcauchy 1 zero_lt_one
+    have h4N : dist (A (x (4 * N + 1))) (A (x (4 * N + 3))) < 1 := hN (4 * N) (by omega)
+      (4 * N + 2) (by omega)
+    have h0 : (4 * N + 1) % 4 = 1 := by omega
+    have h2 : (4 * N + 3) % 4 = 3 := by omega
+    simp [x, A, h0, h2, Subtype.dist_eq, Real.dist_eq] at h4N
 
 end SourceErrataCounterexamples
 

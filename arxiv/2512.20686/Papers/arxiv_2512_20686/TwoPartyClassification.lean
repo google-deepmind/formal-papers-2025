@@ -1442,4 +1442,8 @@ theorem ncard_twoParty_seqApport_general {p₁ p₂ : ℕ} (hp₂ : 0 < p₂) (h
       Nat.mul_div_right _ hd_pos]
   rw [himg_eq, ncard_twoParty_seqApport hp₂_div hp_div hcop, hsub_div]
 
+-- Suppress false-positive `defsWithUnderscore` triggered by the `arxiv_2512_20686` namespace.
+attribute [nolint defsWithUnderscore]
+  twoPartyEllBlock backwardsJumpList backwardsLPrime backwardsEll
+
 end Papers.arxiv_2512_20686

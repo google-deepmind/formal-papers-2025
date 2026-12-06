@@ -58,7 +58,7 @@ the diagonal rescaling and species permutation symmetries from Section 6.
   the impossibility of obligate mutualism for `n = 2` and `n = 3` (Example 2.5).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00165
 
@@ -87,7 +87,7 @@ noncomputable def steadyState (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) �
   B⁻¹.mulVec a
 
 /-- Feasibility (strict positivity of all species abundances): `x_i > 0` for all `i`. -/
-def IsFeasible (x : Fin n → ℝ) : Prop :=
+@[expose] def IsFeasible (x : Fin n → ℝ) : Prop :=
   ∀ i : Fin n, 0 < x i
 
 /-- When `B` is nonsingular, `x_* = B⁻¹ a` is an equilibrium of the Lotka–Volterra system. -/
@@ -157,7 +157,7 @@ def adjSteadyState (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) : Fin n 
   B.adjugate.mulVec a
 
 theorem adjSteadyState_def (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) :
-    adjSteadyState a B = B.adjugate.mulVec a := rfl
+    adjSteadyState a B = B.adjugate.mulVec a := by rfl
 
 /-- The adjugate-normalized Jacobian `J̃_{a,B} = -diag(adj(B) a) B`. -/
 def adjJacobian (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n) (Fin n) ℝ :=
@@ -256,7 +256,18 @@ structure EcologySignPattern (n : ℕ) where
   a : Fin n → ℤˣ
   /-- Signs of the interaction matrix entries `b_{ij}`. -/
   B : Matrix (Fin n) (Fin n) ℤˣ
-  deriving DecidableEq
+
+/-- Exposed decidable equality helper for `EcologySignPattern n`. -/
+@[expose] def decEqEcologySignPattern {n : ℕ} (σ₁ σ₂ : EcologySignPattern n) :
+    Decidable (σ₁ = σ₂) :=
+  if ha : σ₁.a = σ₂.a then
+    if hB : σ₁.B = σ₂.B then
+      isTrue (by cases σ₁; cases σ₂; cases ha; cases hB; rfl)
+    else isFalse (by intro h; cases h; exact hB rfl)
+  else isFalse (by intro h; cases h; exact ha rfl)
+
+instance instDecidableEqEcologySignPattern (n : ℕ) : DecidableEq (EcologySignPattern n) :=
+  decEqEcologySignPattern
 
 /-- Finite enumeration instance for `EcologySignPattern n` (cardinality `2^(n + n^2)`). -/
 instance instFintypeEcologySignPattern (n : ℕ) : Fintype (EcologySignPattern n) :=
@@ -267,7 +278,7 @@ instance instFintypeEcologySignPattern (n : ℕ) : Fintype (EcologySignPattern n
       right_inv := fun _ ↦ rfl }
 
 /-- Coercion of a strict sign `s : ℤˣ` to `SignType` (`1 ↦ pos`, `-1 ↦ neg`). -/
-def unitToSignType (s : ℤˣ) : SignType :=
+@[expose] def unitToSignType (s : ℤˣ) : SignType :=
   SignType.sign (s : ℤ)
 
 @[simp]
@@ -288,7 +299,7 @@ theorem sign_eq_unitToSignType_iff (s : ℤˣ) (r : ℝ) :
   · simp [sign_eq_neg_one_iff]
 
 /-- Predicate asserting that parameters `(a, B)` realize the strict sign pattern `σ`. -/
-def HasSignPattern {n : ℕ} (σ : EcologySignPattern n) (a : Fin n → ℝ)
+@[expose] def HasSignPattern {n : ℕ} (σ : EcologySignPattern n) (a : Fin n → ℝ)
     (B : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   (∀ i : Fin n, SignType.sign (a i) = unitToSignType (σ.a i)) ∧
     (∀ i j : Fin n, SignType.sign (B i j) = unitToSignType (σ.B i j))
@@ -429,12 +440,12 @@ def paramHomeomorph (n : ℕ) :
 @[simp]
 theorem paramHomeomorph_apply_inl {n : ℕ} (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
     (i : Fin n) :
-    paramHomeomorph n (a, B) (Sum.inl i) = a i := rfl
+    paramHomeomorph n (a, B) (Sum.inl i) = a i := by rfl
 
 @[simp]
 theorem paramHomeomorph_apply_inr {n : ℕ} (a : Fin n → ℝ) (B : Matrix (Fin n) (Fin n) ℝ)
     (i j : Fin n) :
-    paramHomeomorph n (a, B) (Sum.inr (i, j)) = B i j := rfl
+    paramHomeomorph n (a, B) (Sum.inr (i, j)) = B i j := by rfl
 
 private lemma continuous_mvPolynomial_eval {σ : Type*} (f : MvPolynomial σ ℝ) :
     Continuous (fun x : σ → ℝ ↦ MvPolynomial.eval x f) := by
@@ -452,14 +463,14 @@ noncomputable def aPoly (n : ℕ) : Fin n → MvPolynomial (ParamIdx n) ℝ :=
   fun i ↦ MvPolynomial.X (Sum.inl i)
 
 theorem aPoly_apply (n : ℕ) (i : Fin n) :
-    aPoly n i = MvPolynomial.X (Sum.inl i) := rfl
+    aPoly n i = MvPolynomial.X (Sum.inl i) := by rfl
 
 /-- Universal interaction matrix `B_{ij}` over `MvPolynomial (ParamIdx n) ℝ`. -/
 noncomputable def BPoly (n : ℕ) : Matrix (Fin n) (Fin n) (MvPolynomial (ParamIdx n) ℝ) :=
   Matrix.of fun i j ↦ MvPolynomial.X (Sum.inr (i, j))
 
 theorem BPoly_apply (n : ℕ) (i j : Fin n) :
-    BPoly n i j = MvPolynomial.X (Sum.inr (i, j)) := rfl
+    BPoly n i j = MvPolynomial.X (Sum.inr (i, j)) := by rfl
 
 /-- Universal adjugate steady-state polynomial `(adj(B) a)_i`. -/
 noncomputable def adjSteadyPoly (n : ℕ) : Fin n → MvPolynomial (ParamIdx n) ℝ :=
@@ -676,7 +687,8 @@ theorem exists_diag_one_of_mem_feasibleStableStratum {σ : EcologySignPattern n}
       hmem
 
 /-- Relabeling species by a permutation `π : Equiv.Perm (Fin n)` acts on sign patterns. -/
-def permSignPattern (π : Equiv.Perm (Fin n)) (σ : EcologySignPattern n) : EcologySignPattern n where
+@[expose] def permSignPattern (π : Equiv.Perm (Fin n)) (σ : EcologySignPattern n) :
+    EcologySignPattern n where
   a i := σ.a (π i)
   B i j := σ.B (π i) (π j)
 
@@ -756,7 +768,7 @@ theorem feasibleStable_fin_two_iff (a : Fin 2 → ℝ) (B : Matrix (Fin 2) (Fin 
     exact ⟨⟨h0, h1⟩, by linarith, mul_pos (mul_pos h0 h1) hd⟩
 
 /-- The `n = 2` obligate mutualism sign pattern: `a_i < 0`, `b_{ii} > 0`, `b_{ij} < 0` (`i ≠ j`). -/
-def obligateMutualism2 : EcologySignPattern 2 where
+@[expose] def obligateMutualism2 : EcologySignPattern 2 where
   a _ := -1
   B i j := if i = j then 1 else -1
 
@@ -778,7 +790,7 @@ theorem obligateMutualism2_impossible : IsImpossibleEcology obligateMutualism2 :
   linarith
 
 /-- The `n = 3` obligate mutualism sign pattern: `a_i < 0`, `b_{ii} > 0`, `b_{ij} < 0` (`i ≠ j`). -/
-def obligateMutualism3 : EcologySignPattern 3 where
+@[expose] def obligateMutualism3 : EcologySignPattern 3 where
   a _ := -1
   B i j := if i = j then 1 else -1
 

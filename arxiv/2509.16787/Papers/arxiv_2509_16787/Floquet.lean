@@ -67,6 +67,7 @@ namespace Papers.arxiv_2509_16787
 /-! ### Phase Factor and $q \times q$ Floquet & Momentum Matrices -/
 
 /-- The Floquet quasi-momentum phase $e^{2\pi i \theta}$. -/
+@[nolint defsWithUnderscore]
 def floquetPhase (θ : ℝ) : ℂ :=
   Complex.exp (2 * Real.pi * (θ : ℂ) * Complex.I)
 
@@ -98,6 +99,7 @@ lemma hasDerivAt_floquetPhase (θ : ℝ) :
 
 /-- The $q \times q$ Hermitian Floquet matrix $\mathfrak{J}_q(\theta)$ with quasi-periodic
 boundary condition $e^{2\pi i \theta}$ (valid for all $q \ge 1$). -/
+@[nolint defsWithUnderscore]
 def floquetMatrix (q : ℕ) (a b : LInftyReal) (θ : ℝ) : Matrix (Fin q) (Fin q) ℂ :=
   Matrix.of fun i j ↦
     (if i = j then (b (i.1 : ℤ) : ℂ) else 0) +
@@ -152,7 +154,8 @@ lemma floquetMatrix_sub (q : ℕ) (a₁ b₁ a₂ b₂ : LInftyReal) (θ : ℝ) 
   simp only [Matrix.sub_apply, floquetMatrix_apply, lp.coeFn_sub, Pi.sub_apply, Complex.ofReal_sub]
   split_ifs <;> ring
 
-/-- The $q \times q$ Hermitian momentum matrix $A_q(\theta)$ in `\label{eq:Aqn_theta}`. -/
+/-- The $q \times q$ Hermitian momentum matrix $A_q(\theta)$ in Eq. (118) (Appendix B, line 953). -/
+@[nolint defsWithUnderscore]
 def momentumMatrix (q : ℕ) (a : LInftyReal) (θ : ℝ) : Matrix (Fin q) (Fin q) ℂ :=
   Matrix.of fun i j ↦
     (if (i.1 + 1) % q = j.1 then
@@ -320,6 +323,7 @@ theorem norm_momentumMatrix_le (q : ℕ) (a : LInftyReal) (θ : ℝ) :
   linarith [norm_add_le (cyclicShiftWeighted q w) (cyclicShiftWeighted q w)ᴴ]
 
 /-- Frobenius / Hilbert–Schmidt norm squared of any $q \times q$ complex matrix. -/
+@[nolint defsWithUnderscore]
 def frobeniusNormSq {q : ℕ} (M : Matrix (Fin q) (Fin q) ℂ) : ℝ :=
   ∑ i : Fin q, ∑ j : Fin q, ‖M i j‖ ^ 2
 
@@ -412,6 +416,7 @@ lemma memℓp_mul_of_lInfty (c : LInftyReal) (ψ : L2Z) :
 
 /-- Bounded diagonal multiplication operator on $\ell^2(\mathbb{Z}; \mathbb{C})$ by a real
 $\ell^\infty(\mathbb{Z})$ sequence. -/
+@[nolint defsWithUnderscore]
 def diagMulL2 (c : LInftyReal) : L2Z →L[ℂ] L2Z :=
   LinearMap.mkContinuous
     { toFun := fun ψ ↦ ⟨fun n ↦ (c n : ℂ) * ψ n, memℓp_mul_of_lInfty c ψ⟩
@@ -467,6 +472,7 @@ private lemma adjoint_diagMulL2 (c : LInftyReal) :
 
 /-- The bounded momentum operator $A = i[\mathfrak{J}_{a,b}, X]$ acting on
 $\ell^2(\mathbb{Z}; \mathbb{C})$ by $(A\psi)_n = i a_n \psi_{n+1} - i a_{n-1} \psi_{n-1}$. -/
+@[nolint defsWithUnderscore]
 def momentumOperator (a : LInftyReal) : L2Z →L[ℂ] L2Z :=
   Complex.I •
     (diagMulL2 a ∘L JacobiOperator.bilateralShift.toLinearIsometry.toContinuousLinearMap -

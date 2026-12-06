@@ -17,8 +17,8 @@ public import Papers.arxiv_2504_14730.ObjectiveFormula
 /-!
 # Finite-Dimensional Convex Optimization Reformulation and Scale Invariance
 
-This module formalizes Theorem 3.6 (`\label{thm:rdp-obj}`, `main.tex:513-537`) and Remark 3.7
-(`\label{eq:modified-var}`, `main.tex:667-677`) of Gilani et al. (`arXiv:2504.14730v1`), reducing
+This module formalizes Theorem 3.6 (`thm:rdp-obj`, `main.tex:513-537`) and Remark 3.7
+(`eq:modified-var`, Eq. (26), `main.tex:667-677`) of Gilani et al. (`arXiv:2504.14730v1`), reducing
 continuous and discrete minimax Rényi DP noise optimization over symmetric families to identical
 finite-dimensional convex programs in $\mathbf{p} \in \mathbb{R}^{N+1}$, and proving $\sigma / s$
 scale invariance under quadratic cost at $\Delta = s / m$.
@@ -40,7 +40,7 @@ scale invariance under quadratic cost at $\Delta = s / m$.
   `iInf_gMax_contFeasibleWeights_eq_formula`, `iInf_rdpMax_contFeasibleWeights_eq`,
   `iInf_rdpMax_contFeasibleWeights_eq_formula`, `iInf_gMax_discFeasibleWeights_eq`,
   `iInf_gMax_discFeasibleWeights_eq_formula`, `iInf_rdpMax_discFeasibleWeights_eq`,
-  `iInf_rdpMax_discFeasibleWeights_eq_formula`.
+  `iInf_rdpMax_discFeasibleWeights_eq_formula`, `iInf_formula_ne_counterexample`.
 - Scale invariance & witness: `variance_continuousNoiseMeasure_div_sq`,
   `isContFeasibleWeights_sq_div_iff`, `contFeasibleWeights_sq_eq_of_div_eq`,
   `iInf_gMax_contFeasibleWeights_sq_eq_of_div_eq`,
@@ -52,22 +52,23 @@ scale invariance under quadratic cost at $\Delta = s / m$.
 - Shift reduction (`main.tex:513-536, 1084-1090`): `gMax_continuousNoiseMeasure_eq_discrete`,
   `rdpMax_continuousNoiseMeasure_eq_discrete`, `gMax_continuousNoiseMeasure_eq_iSup`,
   `gMax_discreteNoiseMeasure_eq_iSup`.
-- Convexity & Theorem 3.6 (`\label{thm:rdp-obj}`, `main.tex:513-530, 868`):
+- Convexity & Theorem 3.6 (`thm:rdp-obj`, `main.tex:513-530, 868`):
   `convex_contFeasibleWeights`, `convex_discFeasibleWeights`, `convexOn_sup_gObjUnrestricted`,
   `convexOn_sup_gObjFormula`, `iInf_rdpMax_contFeasibleWeights_eq`,
-  `iInf_rdpMax_discFeasibleWeights_eq`.
-- Remark 3.7 (`\label{eq:modified-var}`, `main.tex:667-677`):
+  `iInf_rdpMax_discFeasibleWeights_eq`, `iInf_formula_ne_counterexample`.
+- Remark 3.7 (`eq:modified-var`, Eq. (26), `main.tex:667-677`):
   `variance_continuousNoiseMeasure_div_sq`, `contFeasibleWeights_sq_eq_of_div_eq`,
   `iInf_rdpMax_contFeasibleWeights_sq_eq_of_div_eq`,
   `iInf_rdpMax_contFeasibleWeights_sq_scale_invariant`.
 
 ## Formalization notes
 
-Theorem 3.6 (`main.tex:513-530`) states the inner objective via `\eqref{eq:obj-func}`
-(`gObjFormula`) for arbitrary $M = s / \Delta \ge 1$. As proved in `ObjectiveFormula`, `gObjFormula`
+Theorem 3.6 (`main.tex:513-530`) states the inner objective via Eq. (24) (`eq:obj-func`,
+`gObjFormula`) for arbitrary $M = s / \Delta \ge 1$. As proved in `ObjectiveFormula`, `gObjFormula`
 agrees with `gObjUnrestricted` when $M \le 2N + 1$ (and overlaps when $M > 2N + 1$); all theorems
 here hold for all $M \ge 1$ via `gObjUnrestricted` and specialize to `gObjFormula` for
-$M \le 2N + 1$.
+$M \le 2N + 1$. Moreover, `iInf_formula_ne_counterexample` shows that all four minimax `⨅`
+reformulations via `gObjFormula` strictly fail without `M ≤ 2 * N + 1`.
 -/
 
 public section
@@ -327,6 +328,7 @@ variable {N M : ℕ} {r Δ α C : ℝ} {p : Fin (N + 1) → ℝ}
 
 /-- Finite-dimensional feasibility predicate for the continuous symmetric piecewise-constant noise
 family: nonnegative normalized weights satisfying $\mathbb{E}[c(Z)] \le C$. -/
+@[nolint defsWithUnderscore]
 def IsContFeasibleWeights (N : ℕ) (r Δ : ℝ) (c : ℝ → ℝ) (C : ℝ) (p : Fin (N + 1) → ℝ) : Prop :=
   (∀ j, 0 ≤ p j) ∧ IsNormalizedWeights N r p ∧
     IsFeasibleNoise c C (continuousNoiseMeasure N r Δ p)
@@ -344,6 +346,7 @@ lemma isContFeasibleWeights_iff {c : ℝ → ℝ} :
 
 /-- Finite-dimensional feasibility predicate for the discrete symmetric noise family: nonnegative
 normalized weights satisfying $\mathbb{E}[c(Z)] \le C$. -/
+@[nolint defsWithUnderscore]
 def IsDiscFeasibleWeights (N : ℕ) (r : ℝ) (c : ℤ → ℝ) (C : ℝ) (p : Fin (N + 1) → ℝ) : Prop :=
   (∀ j, 0 ≤ p j) ∧ IsNormalizedWeights N r p ∧ IsFeasibleNoise c C (discreteNoiseMeasure N r p)
 
@@ -603,6 +606,285 @@ theorem iInf_rdpMax_discFeasibleWeights_eq_formula (hN : 0 < N) (hr0 : 0 < r) (h
         ((Finset.Icc 1 M).sup' (Finset.nonempty_Icc.mpr hM) (gObjFormula N r α p)) / (α - 1)) :=
   (iInf_rdpMax_discFeasibleWeights_eq hN hr0 hr1 hα c C hM).trans <| iInf_congr fun _ ↦
     iInf_congr fun hp ↦ by rw [sup'_gObjUnrestricted_eq_formula hr0 α hp.2 hM hMN]
+
+private lemma sum_Icc4_int (a : ℤ) (f : ℤ → ℝ) :
+    (∑ j ∈ Finset.Icc a (a + 3), f j) = f a + f (a + 1) + f (a + 2) + f (a + 3) := by
+  have h1 : Finset.Icc a (a + 3) = insert (a + 3) (Finset.Icc a (a + 2)) := by
+    ext j; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+  have h2 : Finset.Icc a (a + 2) = insert (a + 2) (Finset.Icc a (a + 1)) := by
+    ext j; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+  have h3 : Finset.Icc a (a + 1) = insert (a + 1) (Finset.Icc a a) := by
+    ext j; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
+  rw [h1, Finset.sum_insert (by simp), h2, Finset.sum_insert (by simp),
+    h3, Finset.sum_insert (by simp), Finset.Icc_self, Finset.sum_singleton]
+  ring
+
+private lemma gObjFormula_N1_four_ge {p : Fin 2 → ℝ} (hp0 : 0 < p 0) (hp1 : 0 < p 1)
+    (hp_norm : IsNormalizedWeights 1 (1 / 2) p) (hle : p 1 ≤ 1 / 24) :
+    134 + 2697 / 3072 ≤ gObjFormula 1 (1 / 2) 2 p 4 := by
+  have hnorm : p 0 = 1 - 4 * p 1 := by
+    rw [isNormalizedWeights_iff] at hp_norm
+    simp only [Fin.sum_univ_one, Fin.val_zero, ↓reduceIte] at hp_norm
+    change p 0 + 2 * 0 + 2 * p 1 / (1 - 1 / 2) = 1 at hp_norm
+    norm_num at hp_norm
+    linarith
+  have h12 : (1 - (2 : ℝ)) = (-1 : ℝ) := by norm_num
+  have hrpow_m1 : ∀ x : ℝ, 0 < x → x ^ (-1 : ℝ) = x⁻¹ := fun x hx ↦ by
+    rw [show (-1 : ℝ) = ((-1 : ℤ) : ℝ) by norm_num, Real.rpow_intCast]; simp
+  have hval : gObjFormula 1 (1 / 2) 2 p 4 =
+      8 / p 1 - 64 + (21129 / 128) * p 1 + p 1 ^ 2 / (64 * p 0) := by
+    rw [gObjFormula_def]
+    simp only [Nat.cast_one, Nat.cast_ofNat]
+    rw [show Finset.Icc (-1 : ℤ) (1 - 4) = ∅ by decide, Finset.sum_empty,
+      show Finset.Icc ((1 : ℤ) - 4 + 1) 1 = Finset.Icc (-2) (-2 + 3) by decide,
+      sum_Icc4_int (-2),
+      show Finset.Icc (-(4 : ℤ) - 1) (-1 - 1) = Finset.Icc (-5) (-5 + 3) by decide,
+      sum_Icc4_int (-5)]
+    simp only [Int.reduceAdd, Int.reduceNeg, pcWeight_def]
+    norm_num [h12]
+    rw [hrpow_m1 _ (by positivity), hrpow_m1 _ hp1, hrpow_m1 _ hp0,
+      show p 0 ^ 2 = (1 - 4 * p 1) ^ 2 by rw [hnorm]]
+    field_simp [hp1.ne', hp0.ne']
+    ring
+  rw [hval]
+  have hsq_nonneg : 0 ≤ p 1 ^ 2 / (64 * p 0) := div_nonneg (sq_nonneg _) (by positivity)
+  have hdiff : (8 / p 1 - 64 + (21129 / 128) * p 1) - (134 + 2697 / 3072) =
+      ((1 - 24 * p 1) * (24576 - 21129 * p 1)) / (3072 * p 1) := by
+    field_simp [hp1.ne']; ring
+  have hnum1 : 0 ≤ 1 - 24 * p 1 := by linarith
+  have hnum2 : 0 ≤ 24576 - 21129 * p 1 := by linarith
+  have hge : 134 + 2697 / 3072 ≤ 8 / p 1 - 64 + (21129 / 128) * p 1 :=
+    sub_nonneg.mp (hdiff ▸ div_nonneg (mul_nonneg hnum1 hnum2) (by positivity))
+  linarith
+
+private lemma gObjUnrestricted_N1_witness_le {t : ℕ} (ht : t ∈ Finset.Icc 1 4) :
+    gObjUnrestricted 1 (1 / 2) 2 (![5 / 6, 1 / 24]) t ≤ 134 + 26331 / 30720 := by
+  have hexp : ∀ n : ℕ,
+      gObjUnrestricted 1 (1 / 2) 2 (![5 / 6, 1 / 24]) n =
+        (![5 / 6, 1 / 24] ⟨1, Nat.lt_succ_self 1⟩ * (1 / 2) / (1 - 1 / 2)) *
+          ((1 / 2 : ℝ) ^ ((1 - 2) * (n : ℝ)) + (1 / 2 : ℝ) ^ (2 * (n : ℝ))) +
+        ∑ k ∈ Finset.range (n + 3),
+          pcWeight 1 (1 / 2) (![5 / 6, 1 / 24]) ((n : ℤ) + (-(n : ℤ) - 1 + (k : ℤ))) ^ (2 : ℝ) *
+            pcWeight 1 (1 / 2) (![5 / 6, 1 / 24]) (-(n : ℤ) - 1 + (k : ℤ)) ^ (1 - (2 : ℝ)) := by
+    intro n; rw [gObjUnrestricted_def]; congr 1
+    have hIcc : Finset.Icc (-(n : ℤ) - ((1 : ℕ) : ℤ)) ((1 : ℕ) : ℤ) =
+        Finset.Icc (-(n : ℤ) - 1) (-(n : ℤ) - 1 + ((n + 3 : ℕ) : ℤ) - 1) := by
+      congr 1; omega
+    rw [hIcc]
+    have hsum : ∀ (a : ℤ) (m : ℕ) (f : ℤ → ℝ),
+        (∑ j ∈ Finset.Icc a (a + (m : ℤ) - 1), f j) = ∑ k ∈ Finset.range m, f (a + (k : ℤ)) := by
+      intro a m f
+      refine Finset.sum_bij (fun j _ ↦ (j - a).toNat) ?_ ?_ ?_ ?_
+      · intro j hj
+        rw [Finset.mem_Icc] at hj; rw [Finset.mem_range]; omega
+      · intro j₁ hj₁ j₂ hj₂ heq
+        rw [Finset.mem_Icc] at hj₁ hj₂; omega
+      · intro k hk
+        rw [Finset.mem_range] at hk
+        refine ⟨a + (k : ℤ), Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by omega⟩
+      · intro j hj
+        rw [Finset.mem_Icc] at hj
+        rw [show a + (((j - a).toNat : ℕ) : ℤ) = j by omega]
+    exact hsum _ _ _
+  have hmem : t = 1 ∨ t = 2 ∨ t = 3 ∨ t = 4 := by rw [Finset.mem_Icc] at ht; omega
+  rcases hmem with rfl | rfl | rfl | rfl <;>
+    { rw [hexp]; simp only [Finset.sum_range_succ, Finset.sum_range_zero, pcWeight_def]; norm_num }
+
+/-- **Sharpness counterexample for the outer minimax reformulation ($M > 2N + 1$)**: at $N = 1$,
+$r = 1/2$, $\Delta = 1$, $\alpha = 2$, and shift bound $M = 4 > 2N + 1 = 3$, all four
+`gObjFormula`-based minimax infima over quadratic-cost feasible weights strictly exceed the true
+continuous and discrete minimax objectives (witnessed at $C = 1$ discrete and $C = 13/12$
+continuous). -/
+theorem iInf_formula_ne_counterexample :
+    let p_w : Fin 2 → ℝ := ![5 / 6, 1 / 24]
+    let c_cont : ℝ → ℝ := fun z ↦ z ^ 2
+    let c_disc : ℤ → ℝ := fun i ↦ (i : ℝ) ^ 2
+    have hM : 1 ≤ (4 : ℕ) := by decide
+    2 * 1 + 1 < 4 ∧
+    (⨅ (p) (_ : IsContFeasibleWeights 1 (1 / 2) 1 c_cont (13 / 12) p),
+        gMax 2 (contShiftSet ((4 : ℕ) * (1 : ℝ))) (continuousNoiseMeasure 1 (1 / 2) 1 p)) <
+      (⨅ (p) (_ : IsContFeasibleWeights 1 (1 / 2) 1 c_cont (13 / 12) p ∧ ∀ j, 0 < p j),
+        ENNReal.ofReal ((Finset.Icc 1 4).sup' (Finset.nonempty_Icc.mpr hM)
+          (gObjFormula 1 (1 / 2) 2 p))) ∧
+    (⨅ (p) (_ : IsContFeasibleWeights 1 (1 / 2) 1 c_cont (13 / 12) p),
+        rdpMax 2 (contShiftSet ((4 : ℕ) * (1 : ℝ))) (continuousNoiseMeasure 1 (1 / 2) 1 p)) <
+      (⨅ (p) (_ : IsContFeasibleWeights 1 (1 / 2) 1 c_cont (13 / 12) p ∧ ∀ j, 0 < p j),
+        ENNReal.ofReal (Real.log ((Finset.Icc 1 4).sup' (Finset.nonempty_Icc.mpr hM)
+          (gObjFormula 1 (1 / 2) 2 p)) / (2 - 1))) ∧
+    (⨅ (p) (_ : IsDiscFeasibleWeights 1 (1 / 2) c_disc 1 p),
+        gMax 2 (discShiftSet (4 : ℤ)) (discreteNoiseMeasure 1 (1 / 2) p)) <
+      (⨅ (p) (_ : IsDiscFeasibleWeights 1 (1 / 2) c_disc 1 p ∧ ∀ j, 0 < p j),
+        ENNReal.ofReal ((Finset.Icc 1 4).sup' (Finset.nonempty_Icc.mpr hM)
+          (gObjFormula 1 (1 / 2) 2 p))) ∧
+    (⨅ (p) (_ : IsDiscFeasibleWeights 1 (1 / 2) c_disc 1 p),
+        rdpMax 2 (discShiftSet (4 : ℤ)) (discreteNoiseMeasure 1 (1 / 2) p)) <
+      (⨅ (p) (_ : IsDiscFeasibleWeights 1 (1 / 2) c_disc 1 p ∧ ∀ j, 0 < p j),
+        ENNReal.ofReal (Real.log ((Finset.Icc 1 4).sup' (Finset.nonempty_Icc.mpr hM)
+          (gObjFormula 1 (1 / 2) 2 p)) / (2 - 1))) ∧
+    (∀ j, 0 < p_w j) ∧ IsNormalizedWeights 1 (1 / 2) p_w := by
+  dsimp only
+  let p_w : Fin 2 → ℝ := ![5 / 6, 1 / 24]
+  let c_cont : ℝ → ℝ := fun z ↦ z ^ 2
+  let c_disc : ℤ → ℝ := fun i ↦ (i : ℝ) ^ 2
+  have hM : 1 ≤ (4 : ℕ) := by decide
+  have hne : (Finset.Icc 1 4).Nonempty := Finset.nonempty_Icc.mpr hM
+  have hp_pos : ∀ j : Fin 2, 0 < p_w j := fun j ↦ by fin_cases j <;> norm_num [p_w]
+  have hp_nn : ∀ j : Fin 2, 0 ≤ p_w j := fun j ↦ (hp_pos j).le
+  have hp_norm : IsNormalizedWeights 1 (1 / 2) p_w := by
+    rw [isNormalizedWeights_iff]; simp [p_w]; norm_num
+  have htail : tailSqMoment 1 (1 / 2) = 12 := by rw [tailSqMoment_def]; norm_num
+  have hp_cont : IsContFeasibleWeights 1 (1 / 2) 1 c_cont (13 / 12) p_w := by
+    rw [isContFeasibleWeights_iff, isFeasibleNoise_iff]
+    refine ⟨hp_nn, hp_norm, isProbabilityMeasure_continuousNoiseMeasure Nat.one_pos (by norm_num)
+      (by norm_num) zero_lt_one hp_nn hp_norm,
+      integrable_pow_continuousNoiseMeasure Nat.one_pos (by norm_num) (by norm_num)
+        zero_lt_one hp_nn 2, ?_⟩
+    have hvar : variance (id : ℝ → ℝ) (continuousNoiseMeasure 1 (1 / 2) 1 p_w) =
+        ∫ z : ℝ, c_cont z ∂continuousNoiseMeasure 1 (1 / 2) 1 p_w :=
+      variance_of_integral_eq_zero aemeasurable_id
+        (integral_id_continuousNoiseMeasure Nat.one_pos (by norm_num) (by norm_num)
+          zero_lt_one hp_nn)
+    rw [← hvar, variance_continuousNoiseMeasure Nat.one_pos (by norm_num) (by norm_num)
+      zero_lt_one hp_nn hp_norm, htail]
+    simp [p_w]; norm_num
+  have hp_disc : IsDiscFeasibleWeights 1 (1 / 2) c_disc 1 p_w := by
+    rw [isDiscFeasibleWeights_iff, isFeasibleNoise_iff]
+    refine ⟨hp_nn, hp_norm, isProbabilityMeasure_discreteNoiseMeasure Nat.one_pos (by norm_num)
+      (by norm_num) hp_nn hp_norm,
+      integrable_pow_discreteNoiseMeasure Nat.one_pos (by norm_num) (by norm_num) hp_nn 2, ?_⟩
+    have hvar : variance (Int.cast : ℤ → ℝ) (discreteNoiseMeasure 1 (1 / 2) p_w) =
+        ∫ i : ℤ, c_disc i ∂discreteNoiseMeasure 1 (1 / 2) p_w :=
+      variance_of_integral_eq_zero (measurable_from_top (f := (Int.cast : ℤ → ℝ))).aemeasurable
+        (integral_id_discreteNoiseMeasure Nat.one_pos (by norm_num) (by norm_num) hp_nn)
+    rw [← hvar, variance_discreteNoiseMeasure Nat.one_pos (by norm_num) (by norm_num) hp_nn, htail]
+    simp [p_w]; norm_num
+  have hsup_w : (Finset.Icc 1 4).sup' hne (gObjUnrestricted 1 (1 / 2) 2 p_w) ≤
+      134 + 26331 / 30720 :=
+    Finset.sup'_le hne _ fun _ ht ↦ gObjUnrestricted_N1_witness_le ht
+  have hsup_w_pos : 0 < (Finset.Icc 1 4).sup' hne (gObjUnrestricted 1 (1 / 2) 2 p_w) :=
+    lt_of_lt_of_le (gObjUnrestricted_pos (by norm_num) (by norm_num) 2 hp_pos 1)
+      (Finset.le_sup' (gObjUnrestricted 1 (1 / 2) 2 p_w) (by decide))
+  have hdisc_le_124 : ∀ p : Fin 2 → ℝ,
+      IsDiscFeasibleWeights 1 (1 / 2) c_disc 1 p → p 1 ≤ 1 / 24 := by
+    intro p hp
+    obtain ⟨hp_nn', _, _, _, hcost⟩ := isDiscFeasibleWeights_iff.mp hp
+    have hvar : variance (Int.cast : ℤ → ℝ) (discreteNoiseMeasure 1 (1 / 2) p) =
+        ∫ i : ℤ, (i : ℝ) ^ 2 ∂discreteNoiseMeasure 1 (1 / 2) p :=
+      variance_of_integral_eq_zero (measurable_from_top (f := (Int.cast : ℤ → ℝ))).aemeasurable
+        (integral_id_discreteNoiseMeasure Nat.one_pos (by norm_num) (by norm_num) hp_nn')
+    rw [← hvar, variance_discreteNoiseMeasure Nat.one_pos (by norm_num) (by norm_num) hp_nn',
+      htail] at hcost
+    simp only [Fin.sum_univ_one, Fin.val_zero, ↓reduceIte] at hcost
+    change 2 * 0 + 2 * p 1 * 12 ≤ 1 at hcost
+    linarith
+  have hcont_le_124 : ∀ p : Fin 2 → ℝ,
+      IsContFeasibleWeights 1 (1 / 2) 1 c_cont (13 / 12) p → p 1 ≤ 1 / 24 := by
+    intro p hp
+    obtain ⟨hp_nn', hp_norm', _, _, hcost⟩ := isContFeasibleWeights_iff.mp hp
+    have hvar : variance (id : ℝ → ℝ) (continuousNoiseMeasure 1 (1 / 2) 1 p) =
+        ∫ z : ℝ, z ^ 2 ∂continuousNoiseMeasure 1 (1 / 2) 1 p :=
+      variance_of_integral_eq_zero aemeasurable_id
+        (integral_id_continuousNoiseMeasure Nat.one_pos (by norm_num) (by norm_num)
+          zero_lt_one hp_nn')
+    rw [← hvar, variance_continuousNoiseMeasure Nat.one_pos (by norm_num) (by norm_num)
+      zero_lt_one hp_nn' hp_norm', htail] at hcost
+    simp only [Fin.sum_univ_one, Fin.val_zero, ↓reduceIte] at hcost
+    change 1 ^ 2 / 12 + 2 * 1 ^ 2 * 0 + 2 * p 1 * 1 ^ 2 * 12 ≤ 13 / 12 at hcost
+    linarith
+  have hgap : (134 + 26331 / 30720 : ℝ) < 134 + 2697 / 3072 := by norm_num
+  have hlog_gap : Real.log (134 + 26331 / 30720) / (2 - 1) <
+      Real.log (134 + 2697 / 3072) / (2 - 1) := by
+    have h1 := Real.log_lt_log (by norm_num) hgap; linarith
+  have hlog_pos : 0 < Real.log (134 + 2697 / 3072) / (2 - 1) := by
+    have h1 := Real.log_pos (by norm_num : (1 : ℝ) < 134 + 2697 / 3072); linarith
+  have hg_cont_lb : ENNReal.ofReal (134 + 2697 / 3072) ≤
+      ⨅ (p) (_ : IsContFeasibleWeights 1 (1 / 2) 1 c_cont (13 / 12) p ∧ ∀ j, 0 < p j),
+        ENNReal.ofReal ((Finset.Icc 1 4).sup' hne (gObjFormula 1 (1 / 2) 2 p)) := by
+    refine le_iInf₂ fun p hp ↦ ENNReal.ofReal_le_ofReal ?_
+    have hle := hcont_le_124 p hp.1
+    have hnorm := (isContFeasibleWeights_iff.mp hp.1).2.1
+    exact (gObjFormula_N1_four_ge (hp.2 0) (hp.2 1) hnorm hle).trans
+      (Finset.le_sup' (gObjFormula 1 (1 / 2) 2 p) (by decide : 4 ∈ Finset.Icc 1 4))
+  have hrdp_cont_lb : ENNReal.ofReal (Real.log (134 + 2697 / 3072) / (2 - 1)) ≤
+      ⨅ (p) (_ : IsContFeasibleWeights 1 (1 / 2) 1 c_cont (13 / 12) p ∧ ∀ j, 0 < p j),
+        ENNReal.ofReal (Real.log ((Finset.Icc 1 4).sup' hne (gObjFormula 1 (1 / 2) 2 p)) /
+          (2 - 1)) := by
+    refine le_iInf₂ fun p hp ↦ ENNReal.ofReal_le_ofReal ?_
+    have hle := hcont_le_124 p hp.1
+    have hnorm := (isContFeasibleWeights_iff.mp hp.1).2.1
+    have hf := gObjFormula_N1_four_ge (hp.2 0) (hp.2 1) hnorm hle
+    have hsup := hf.trans
+      (Finset.le_sup' (gObjFormula 1 (1 / 2) 2 p) (by decide : 4 ∈ Finset.Icc 1 4))
+    have hlog := Real.log_le_log (by norm_num) hsup
+    linarith
+  have hg_disc_lb : ENNReal.ofReal (134 + 2697 / 3072) ≤
+      ⨅ (p) (_ : IsDiscFeasibleWeights 1 (1 / 2) c_disc 1 p ∧ ∀ j, 0 < p j),
+        ENNReal.ofReal ((Finset.Icc 1 4).sup' hne (gObjFormula 1 (1 / 2) 2 p)) := by
+    refine le_iInf₂ fun p hp ↦ ENNReal.ofReal_le_ofReal ?_
+    have hle := hdisc_le_124 p hp.1
+    have hnorm := (isDiscFeasibleWeights_iff.mp hp.1).2.1
+    exact (gObjFormula_N1_four_ge (hp.2 0) (hp.2 1) hnorm hle).trans
+      (Finset.le_sup' (gObjFormula 1 (1 / 2) 2 p) (by decide : 4 ∈ Finset.Icc 1 4))
+  have hrdp_disc_lb : ENNReal.ofReal (Real.log (134 + 2697 / 3072) / (2 - 1)) ≤
+      ⨅ (p) (_ : IsDiscFeasibleWeights 1 (1 / 2) c_disc 1 p ∧ ∀ j, 0 < p j),
+        ENNReal.ofReal (Real.log ((Finset.Icc 1 4).sup' hne (gObjFormula 1 (1 / 2) 2 p)) /
+          (2 - 1)) := by
+    refine le_iInf₂ fun p hp ↦ ENNReal.ofReal_le_ofReal ?_
+    have hle := hdisc_le_124 p hp.1
+    have hnorm := (isDiscFeasibleWeights_iff.mp hp.1).2.1
+    have hf := gObjFormula_N1_four_ge (hp.2 0) (hp.2 1) hnorm hle
+    have hsup := hf.trans
+      (Finset.le_sup' (gObjFormula 1 (1 / 2) 2 p) (by decide : 4 ∈ Finset.Icc 1 4))
+    have hlog := Real.log_le_log (by norm_num) hsup
+    linarith
+  have hg_cont_ub :
+      (⨅ (p) (_ : IsContFeasibleWeights 1 (1 / 2) 1 c_cont (13 / 12) p),
+          gMax 2 (contShiftSet ((4 : ℕ) * (1 : ℝ))) (continuousNoiseMeasure 1 (1 / 2) 1 p)) ≤
+        ENNReal.ofReal (134 + 26331 / 30720) := by
+    refine (iInf₂_le p_w hp_cont).trans ?_
+    rw [gMax_continuousNoiseMeasure_eq_discrete (by norm_num) (by norm_num) zero_lt_one
+        one_lt_two hp_pos 4,
+      gMax_discreteNoiseMeasure_eq_ofReal_sup' Nat.one_pos (by norm_num) (by norm_num) one_lt_two
+        hp_pos hp_norm hM]
+    exact ENNReal.ofReal_le_ofReal hsup_w
+  have hrdp_cont_ub :
+      (⨅ (p) (_ : IsContFeasibleWeights 1 (1 / 2) 1 c_cont (13 / 12) p),
+          rdpMax 2 (contShiftSet ((4 : ℕ) * (1 : ℝ))) (continuousNoiseMeasure 1 (1 / 2) 1 p)) ≤
+        ENNReal.ofReal (Real.log (134 + 26331 / 30720) / (2 - 1)) := by
+    refine (iInf₂_le p_w hp_cont).trans ?_
+    rw [rdpMax_continuousNoiseMeasure_eq_ofReal Nat.one_pos (by norm_num) (by norm_num)
+      zero_lt_one one_lt_two hp_pos hp_norm hM]
+    exact ENNReal.ofReal_le_ofReal (by
+      have hlog := Real.log_le_log hsup_w_pos hsup_w; linarith)
+  have hg_disc_ub :
+      (⨅ (p) (_ : IsDiscFeasibleWeights 1 (1 / 2) c_disc 1 p),
+          gMax 2 (discShiftSet (4 : ℤ)) (discreteNoiseMeasure 1 (1 / 2) p)) ≤
+        ENNReal.ofReal (134 + 26331 / 30720) := by
+    refine (iInf₂_le p_w hp_disc).trans ?_
+    rw [show (4 : ℤ) = ((4 : ℕ) : ℤ) by rfl,
+      gMax_discreteNoiseMeasure_eq_ofReal_sup' Nat.one_pos (by norm_num) (by norm_num) one_lt_two
+        hp_pos hp_norm hM]
+    exact ENNReal.ofReal_le_ofReal hsup_w
+  have hrdp_disc_ub :
+      (⨅ (p) (_ : IsDiscFeasibleWeights 1 (1 / 2) c_disc 1 p),
+          rdpMax 2 (discShiftSet (4 : ℤ)) (discreteNoiseMeasure 1 (1 / 2) p)) ≤
+        ENNReal.ofReal (Real.log (134 + 26331 / 30720) / (2 - 1)) := by
+    refine (iInf₂_le p_w hp_disc).trans ?_
+    rw [show (4 : ℤ) = ((4 : ℕ) : ℤ) by rfl,
+      rdpMax_discreteNoiseMeasure_eq_ofReal Nat.one_pos (by norm_num) (by norm_num) one_lt_two
+        hp_pos hp_norm hM]
+    exact ENNReal.ofReal_le_ofReal (by
+      have hlog := Real.log_le_log hsup_w_pos hsup_w; linarith)
+  refine ⟨by omega,
+    hg_cont_ub.trans_lt (((ENNReal.ofReal_lt_ofReal_iff (by norm_num)).mpr hgap).trans_le
+      hg_cont_lb),
+    hrdp_cont_ub.trans_lt (((ENNReal.ofReal_lt_ofReal_iff hlog_pos).mpr hlog_gap).trans_le
+      hrdp_cont_lb),
+    hg_disc_ub.trans_lt (((ENNReal.ofReal_lt_ofReal_iff (by norm_num)).mpr hgap).trans_le
+      hg_disc_lb),
+    hrdp_disc_ub.trans_lt (((ENNReal.ofReal_lt_ofReal_iff hlog_pos).mpr hlog_gap).trans_le
+      hrdp_disc_lb),
+    hp_pos, hp_norm⟩
 
 end MinimaxReformulation
 

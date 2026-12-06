@@ -24,20 +24,30 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Function.JacobianOneDim
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 /-!
 # Probability Distributions from Barron's Power Transform (`arXiv:2502.10647v1`)
 
-Formalizes Section 4 (`sec:prob`, L196-220) and the `x_max` tail cutoff (Section 8, L445) of
+Formalizes Section 4 (`sec:prob`, L196-219) and the `x_max` tail cutoff (Section 9, L445) of
 Jonathan T. Barron's *A Power Transform*: non-integrability (`λ < -1`), integrability and unit
 normalization (`λ ≥ -1`), open/compact support (`λ > 1`), closed forms (`λ ∈ {+∞, 0, -1/2, -1}`),
-the `c → 0⁺` Laplace limit, Student's t comparison, and the JAX `x_max` identity.
+the `c → 0⁺` Dirac-delta collapse of `P(·, -1/2, c)` and Laplace limit of `smoothLaplacePDFReal`,
+Student's t comparison, and the JAX `x_max` identity.
 
 ## Formalization notes
 
-None in this module.
+* `not_tendsto_powerProbDensity_neg_half_eq_laplacePDFReal` refutes the literal reading of
+  `main.tex:209` for the single-parameter density `P(x, -1/2, c)`: as `c → 0⁺`, `P(0, -1/2, c) → +∞`
+  (`tendsto_powerProbDensity_neg_half_zero`), `P(x, -1/2, c) → 0` for `x ≠ 0`
+  (`tendsto_powerProbDensity_neg_half_ne_zero`), and `P(·, -1/2, c)` converges weakly to a Dirac
+  delta at `0` (`tendsto_integral_powerProbDensity_neg_half_mul`). Separating the Laplace scale
+  `b > 0` from the smoothing parameter `c > 0` by normalizing `exp (-(c * ρ(x, -1/2, c)) / b)`
+  gives the true normalized PDF `smoothLaplacePDFReal`, which integrates to `1`, specializes to
+  `P(x, -1/2, c)` at `b = c`, and converges to `laplacePDFReal 0 b x` as `c → 0⁺`
+  (`tendsto_smoothLaplace_eq_laplacePDFReal`).
 -/
 
 public section
@@ -232,6 +242,7 @@ private lemma measurable_powerUnnormDensity (lam : EReal) (c : ℝ) :
 /-! ### 2. Support Radius and Integrability -/
 
 /-- Support radius of the normalized power-transform distribution for `λ > 1`. -/
+@[nolint defsWithUnderscore]
 def probSupportRadius (lam : EReal) (c : ℝ) : ℝ :=
   if lam = ⊤ then |c| * √2 else |c| * √(2 * lam.toReal / (lam.toReal - 1))
 
@@ -526,19 +537,293 @@ theorem tendsto_mul_powerLoss_neg_half (x : ℝ) :
   (tendsto_smoothLaplace_exponent x).congr' (by
     filter_upwards [self_mem_nhdsWithin] with c hc; exact (mul_powerLoss_neg_half hc x).symm)
 
-/-- Smooth Laplace density limit: `(2 b)⁻¹ exp (-√(x² + c²) / b) → (2 b)⁻¹ exp (-|x| / b)`. -/
-theorem tendsto_smoothLaplace_density (b x : ℝ) :
-    Tendsto (fun c : ℝ ↦ (2 * b)⁻¹ * Real.exp (-√(x ^ 2 + c ^ 2) / b))
-      (𝓝[>] 0) (𝓝 ((2 * b)⁻¹ * Real.exp (-|x| / b))) := by
-  simpa [Real.sqrt_sq_eq_abs] using ((by fun_prop : Continuous fun c : ℝ ↦
-    (2 * b)⁻¹ * Real.exp (-√(x ^ 2 + c ^ 2) / b)).tendsto 0).mono_left nhdsWithin_le_nhds
+/-- At `x = 0`, the single-parameter Smooth Laplace density `P(0, -1/2, c)` blows up to `+∞`
+as `c → 0⁺`. -/
+theorem tendsto_powerProbDensity_neg_half_zero :
+    Tendsto (fun c : ℝ ↦ powerProbDensity 0 ((-1 / 2 : ℝ) : EReal) c) (𝓝[>] 0) atTop := by
+  have hconst : 0 < (2 * Real.besselK 1 1)⁻¹ * Real.exp (-1) :=
+    mul_pos (inv_pos.mpr (mul_pos two_pos (Real.besselK_pos 1 zero_lt_one))) (Real.exp_pos (-1))
+  refine (Tendsto.const_mul_atTop hconst tendsto_inv_nhdsGT_zero).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with c hc
+  rw [powerProbDensity_neg_half hc, zero_div, zero_pow two_ne_zero, add_zero, Real.sqrt_one]
+  ring
 
-/-- For `b > 0`, smooth Laplace converges to `TauCeti.Probability.laplacePDFReal 0 b x`. -/
+/-- For `x ≠ 0`, `P(x, -1/2, c) → 0` as `c → 0⁺`. -/
+theorem tendsto_powerProbDensity_neg_half_ne_zero {x : ℝ} (hx : x ≠ 0) :
+    Tendsto (fun c : ℝ ↦ powerProbDensity x ((-1 / 2 : ℝ) : EReal) c) (𝓝[>] 0) (𝓝 0) := by
+  have hxpos : 0 < |x| := abs_pos.mpr hx
+  have htop : Tendsto (fun c : ℝ ↦ |x| * c⁻¹) (𝓝[>] 0) atTop :=
+    Tendsto.const_mul_atTop hxpos tendsto_inv_nhdsGT_zero
+  have hlim : Tendsto (fun t : ℝ ↦ t ^ (1 : ℝ) * Real.exp (-(1 : ℝ) * t)) atTop (𝓝 0) :=
+    tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 1 1 one_pos
+  have hprod : Tendsto (fun c : ℝ ↦ (2 * Real.besselK 1 1 * |x|)⁻¹ *
+      ((|x| * c⁻¹) * Real.exp (-(|x| * c⁻¹)))) (𝓝[>] 0) (𝓝 0) := by
+    simpa [Real.rpow_one, neg_one_mul, mul_zero] using
+      (hlim.comp htop).const_mul (2 * Real.besselK 1 1 * |x|)⁻¹
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hprod ?_ ?_
+  · filter_upwards [self_mem_nhdsWithin] with c hc
+    exact powerProbDensity_nonneg x _ hc.le
+  · filter_upwards [self_mem_nhdsWithin] with c hc
+    rw [powerProbDensity_neg_half hc]
+    have hsqrt : |x| * c⁻¹ ≤ √(1 + (x / c) ^ 2) := by
+      rw [← Real.sqrt_sq (mul_nonneg (abs_nonneg x) (inv_nonneg.mpr hc.le))]
+      refine Real.sqrt_le_sqrt ?_
+      rw [mul_pow, sq_abs, div_eq_mul_inv, mul_pow]
+      linarith
+    have hexp : Real.exp (-√(1 + (x / c) ^ 2)) ≤ Real.exp (-(|x| * c⁻¹)) :=
+      Real.exp_le_exp.mpr (neg_le_neg hsqrt)
+    have hbK : 0 < 2 * Real.besselK 1 1 := mul_pos two_pos (Real.besselK_pos 1 zero_lt_one)
+    have hnonneg : 0 ≤ (2 * c * Real.besselK 1 1)⁻¹ :=
+      inv_nonneg.mpr (mul_pos (mul_pos two_pos hc) (Real.besselK_pos 1 zero_lt_one)).le
+    calc
+      (2 * c * Real.besselK 1 1)⁻¹ * Real.exp (-√(1 + (x / c) ^ 2))
+        ≤ (2 * c * Real.besselK 1 1)⁻¹ * Real.exp (-(|x| * c⁻¹)) :=
+          mul_le_mul_of_nonneg_left hexp hnonneg
+      _ = (2 * Real.besselK 1 1 * |x|)⁻¹ * ((|x| * c⁻¹) * Real.exp (-(|x| * c⁻¹))) := by
+          field_simp [hc.ne', hbK.ne', hxpos.ne']
+
+/-- Counterexample (`main.tex:209`): the single-parameter Smooth Laplace density `P(x, -1/2, c)`
+does not converge to any Laplace density `laplacePDFReal 0 b` as `c → 0⁺`. -/
+theorem not_tendsto_powerProbDensity_neg_half_eq_laplacePDFReal :
+    ¬ ∃ b : ℝ, 0 < b ∧ ∀ x : ℝ,
+      Tendsto (fun c : ℝ ↦ powerProbDensity x ((-1 / 2 : ℝ) : EReal) c)
+        (𝓝[>] 0) (𝓝 (TauCeti.Probability.laplacePDFReal 0 b x)) := by
+  rintro ⟨b, _, h⟩
+  have h1 := tendsto_powerProbDensity_neg_half_zero.eventually_gt_atTop
+    (TauCeti.Probability.laplacePDFReal 0 b 0 + 1)
+  have h2 := (h 0).eventually (gt_mem_nhds (lt_add_one (TauCeti.Probability.laplacePDFReal 0 b 0)))
+  obtain ⟨c, hc1, hc2⟩ := (h1.and h2).exists
+  linarith
+
+/-- As `c → 0⁺`, `P(·, -1/2, c)` collapses weakly to a Dirac point mass at `0`: for every
+bounded continuous function `φ`, `∫ x, P(x, -1/2, c) * φ x → φ 0`. -/
+theorem tendsto_integral_powerProbDensity_neg_half_mul {φ : ℝ → ℝ} (hφ : Continuous φ)
+    (hbd : ∃ M : ℝ, ∀ x : ℝ, |φ x| ≤ M) :
+    Tendsto (fun c : ℝ ↦ ∫ x : ℝ, powerProbDensity x ((-1 / 2 : ℝ) : EReal) c * φ x)
+      (𝓝[>] 0) (𝓝 (φ 0)) := by
+  obtain ⟨M, hM⟩ := hbd
+  have hle : (-1 : EReal) ≤ ((-1 / 2 : ℝ) : EReal) := by
+    rw [neg_one_coe, EReal.coe_le_coe_iff]; norm_num
+  have hint1 : Integrable (fun u : ℝ ↦ powerProbDensity u ((-1 / 2 : ℝ) : EReal) 1) :=
+    integrable_powerProbDensity hle 1
+  have hdom : Integrable (fun u : ℝ ↦ M * powerProbDensity u ((-1 / 2 : ℝ) : EReal) 1) :=
+    hint1.const_mul M
+  have hlim : Tendsto (fun c : ℝ ↦ ∫ u : ℝ,
+      powerProbDensity u ((-1 / 2 : ℝ) : EReal) 1 * φ (c * u))
+      (𝓝[>] 0) (𝓝 (∫ u : ℝ, powerProbDensity u ((-1 / 2 : ℝ) : EReal) 1 * φ 0)) := by
+    refine tendsto_integral_filter_of_dominated_convergence
+      (fun u : ℝ ↦ M * powerProbDensity u ((-1 / 2 : ℝ) : EReal) 1)
+      (Eventually.of_forall fun c ↦ hint1.aestronglyMeasurable.mul
+        (hφ.comp (continuous_const.mul continuous_id)).aestronglyMeasurable)
+      (Eventually.of_forall fun c ↦ Eventually.of_forall fun u ↦ ?_) hdom
+      (Eventually.of_forall fun u ↦ ?_)
+    · rw [Real.norm_eq_abs, abs_mul,
+        abs_of_nonneg (powerProbDensity_nonneg u _ zero_le_one), mul_comm M]
+      exact mul_le_mul_of_nonneg_left (hM (c * u)) (powerProbDensity_nonneg u _ zero_le_one)
+    · have hcu : Tendsto (fun c : ℝ ↦ c * u) (𝓝[>] 0) (𝓝 0) := by
+        simpa [zero_mul] using
+          ((continuous_id.tendsto (0 : ℝ)).mul_const u).mono_left nhdsWithin_le_nhds
+      exact tendsto_const_nhds.mul ((hφ.tendsto 0).comp hcu)
+  have hval : ∫ u : ℝ, powerProbDensity u ((-1 / 2 : ℝ) : EReal) 1 * φ 0 = φ 0 := by
+    rw [integral_mul_const, integral_powerProbDensity_eq_one hle zero_lt_one, one_mul]
+  rw [hval] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with c hc
+  have hfun : (fun x : ℝ ↦ powerProbDensity x ((-1 / 2 : ℝ) : EReal) c * φ x) =
+      fun x : ℝ ↦ c⁻¹ * (powerProbDensity (x / c) ((-1 / 2 : ℝ) : EReal) 1 * φ (c * (x / c))) := by
+    ext x
+    rw [mul_div_cancel₀ x hc.ne', powerProbDensity_neg_half hc,
+      powerProbDensity_neg_half zero_lt_one, div_one, mul_one]
+    ring
+  rw [hfun, integral_const_mul,
+    Measure.integral_comp_div
+      (fun u : ℝ ↦ powerProbDensity u ((-1 / 2 : ℝ) : EReal) 1 * φ (c * u)) c,
+    smul_eq_mul, abs_of_pos hc, ← mul_assoc, inv_mul_cancel₀ hc.ne', one_mul]
+
+/-- Normalized two-parameter Smooth Laplace probability density with Laplace scale `b` and
+smoothing parameter `c`, obtained by normalizing `exp (-(c * ρ(x, -1/2, c)) / b)`
+(Section 4, L206–209). -/
+@[nolint defsWithUnderscore]
+def smoothLaplacePDFReal (x b c : ℝ) : ℝ :=
+  (∫ u : ℝ, Real.exp (-(c * powerLoss u ((-1 / 2 : ℝ) : EReal) c) / b))⁻¹ *
+    Real.exp (-(c * powerLoss x ((-1 / 2 : ℝ) : EReal) c) / b)
+
+/-- Definitional unfolding of `smoothLaplacePDFReal`. -/
+theorem smoothLaplacePDFReal_def (x b c : ℝ) :
+    smoothLaplacePDFReal x b c =
+      (∫ u : ℝ, Real.exp (-(c * powerLoss u ((-1 / 2 : ℝ) : EReal) c) / b))⁻¹ *
+        Real.exp (-(c * powerLoss x ((-1 / 2 : ℝ) : EReal) c) / b) := by
+  rfl
+
+/-- Nonnegativity of `smoothLaplacePDFReal`. -/
+theorem smoothLaplacePDFReal_nonneg (x b c : ℝ) : 0 ≤ smoothLaplacePDFReal x b c :=
+  mul_nonneg (inv_nonneg.mpr (integral_nonneg fun _ ↦ (Real.exp_pos _).le)) (Real.exp_pos _).le
+
+/-- Evenness of `smoothLaplacePDFReal` in `x`. -/
+theorem smoothLaplacePDFReal_even (x b c : ℝ) :
+    smoothLaplacePDFReal (-x) b c = smoothLaplacePDFReal x b c := by
+  simp only [smoothLaplacePDFReal_def, neg_div, powerLoss_apply, neg_sq]
+
+/-- Normalizing integral `∫ x, exp (-√(x² + c²) / b) = 2 * c * K₁(c / b)` for `b, c > 0`. -/
+theorem integral_exp_neg_sqrt_sq_add_sq_div {b c : ℝ} (_hb : 0 < b) (hc : 0 < c) :
+    ∫ x : ℝ, Real.exp (-√(x ^ 2 + c ^ 2) / b) = 2 * c * Real.besselK 1 (c / b) := by
+  have hbij : Function.Bijective (fun t : ℝ ↦ c * Real.sinh t) :=
+    ⟨fun x y h ↦ Real.sinh_injective (mul_left_cancel₀ hc.ne' h), fun y ↦
+      let ⟨t, ht⟩ := Real.sinh_surjective (y / c)
+      ⟨t, by dsimp; rw [ht, mul_div_cancel₀ y hc.ne']⟩⟩
+  rw [← setIntegral_univ, ← image_univ.trans hbij.surjective.range_eq,
+    integral_image_eq_integral_abs_deriv_smul MeasurableSet.univ (fun t _ ↦
+      ((Real.hasDerivAt_sinh t).const_mul c).hasDerivWithinAt) hbij.injective.injOn,
+    setIntegral_univ]
+  have hintegrand : (fun t : ℝ ↦ |c * Real.cosh t| •
+      Real.exp (-√((c * Real.sinh t) ^ 2 + c ^ 2) / b)) =
+      fun t : ℝ ↦ c * (Real.exp (-(c / b) * Real.cosh |t|) * Real.cosh (1 * |t|)) := by
+    ext t
+    have hch : (c * Real.sinh t) ^ 2 + c ^ 2 = (c * Real.cosh t) ^ 2 := by
+      have := Real.cosh_sq_sub_sinh_sq t; nlinarith
+    rw [smul_eq_mul, abs_of_pos (mul_pos hc (Real.cosh_pos t)), hch,
+      Real.sqrt_sq (mul_pos hc (Real.cosh_pos t)).le, one_mul, Real.cosh_abs]
+    ring_nf
+  rw [hintegrand, integral_const_mul,
+    integral_comp_abs (f := fun t : ℝ ↦ Real.exp (-(c / b) * Real.cosh t) * Real.cosh (1 * t)),
+    ← Real.besselK_def]
+  ring
+
+/-- Normalizing integral of `exp (-(c * ρ(x, -1/2, c)) / b)` for `b, c > 0`. -/
+theorem integral_exp_neg_mul_powerLoss_neg_half {b c : ℝ} (hb : 0 < b) (hc : 0 < c) :
+    ∫ x : ℝ, Real.exp (-(c * powerLoss x ((-1 / 2 : ℝ) : EReal) c) / b) =
+      2 * c * Real.exp (c / b) * Real.besselK 1 (c / b) := by
+  have hfun : (fun x : ℝ ↦ Real.exp (-(c * powerLoss x ((-1 / 2 : ℝ) : EReal) c) / b)) =
+      fun x : ℝ ↦ Real.exp (c / b) * Real.exp (-√(x ^ 2 + c ^ 2) / b) := by
+    ext x
+    rw [mul_powerLoss_neg_half hc, neg_sub, sub_div, ← Real.exp_add]
+    congr 1; ring
+  rw [hfun, integral_const_mul, integral_exp_neg_sqrt_sq_add_sq_div hb hc]
+  ring
+
+/-- Closed-form Bessel representation of `smoothLaplacePDFReal` for `b, c > 0`. -/
+theorem smoothLaplacePDFReal_eq_besselK {b c : ℝ} (hb : 0 < b) (hc : 0 < c) (x : ℝ) :
+    smoothLaplacePDFReal x b c =
+      (2 * c * Real.besselK 1 (c / b))⁻¹ * Real.exp (-√(x ^ 2 + c ^ 2) / b) := by
+  rw [smoothLaplacePDFReal_def, integral_exp_neg_mul_powerLoss_neg_half hb hc,
+    mul_powerLoss_neg_half hc, neg_sub, sub_div, show c / b - √(x ^ 2 + c ^ 2) / b =
+      c / b + (-√(x ^ 2 + c ^ 2) / b) by ring, Real.exp_add]
+  have hbK : Real.besselK 1 (c / b) ≠ 0 := (Real.besselK_pos 1 (div_pos hc hb)).ne'
+  field_simp [hc.ne', hbK, (Real.exp_pos (c / b)).ne']
+
+/-- Specialization `b = c` recovers the single-parameter Smooth Laplace PDF `P(x, -1/2, c)`. -/
+theorem smoothLaplacePDFReal_diag {c : ℝ} (hc : 0 < c) (x : ℝ) :
+    smoothLaplacePDFReal x c c = powerProbDensity x ((-1 / 2 : ℝ) : EReal) c := by
+  rw [smoothLaplacePDFReal_eq_besselK hc hc, powerProbDensity_neg_half hc, div_self hc.ne',
+    neg_div, show √(x ^ 2 + c ^ 2) / c = √(1 + (x / c) ^ 2) by
+      rw [← Real.sqrt_sq hc.le, ← Real.sqrt_div (by positivity), Real.sqrt_sq hc.le]
+      congr 1; field_simp [hc.ne']; ring]
+
+private lemma integrable_exp_neg_abs_div {b : ℝ} (hb : 0 < b) :
+    Integrable (fun x : ℝ ↦ Real.exp (-|x| / b)) := by
+  have hlap : Integrable (fun x : ℝ ↦ (2 * b) * TauCeti.Probability.laplacePDFReal 0 b x) :=
+    (TauCeti.Probability.integrable_laplacePDFReal (μ := 0) (b := b)).const_mul (2 * b)
+  refine hlap.congr (Eventually.of_forall fun x ↦ ?_)
+  dsimp only
+  rw [TauCeti.Probability.laplacePDFReal_of_pos hb, sub_zero,
+    ← mul_assoc, mul_inv_cancel₀ (mul_pos two_pos hb).ne', one_mul]
+
+/-- Integrability of `smoothLaplacePDFReal · b c` for `b, c > 0`. -/
+theorem integrable_smoothLaplacePDFReal {b c : ℝ} (hb : 0 < b) (hc : 0 < c) :
+    Integrable (fun x : ℝ ↦ smoothLaplacePDFReal x b c) := by
+  simp_rw [smoothLaplacePDFReal_eq_besselK hb hc]
+  refine Integrable.const_mul
+    ((integrable_exp_neg_abs_div hb).mono' ?_ (Eventually.of_forall fun x ↦ ?_)) _
+  · exact (by fun_prop :
+      Continuous fun x : ℝ ↦ Real.exp (-√(x ^ 2 + c ^ 2) / b)).aestronglyMeasurable
+  · rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    refine Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (neg_le_neg ?_) hb.le)
+    rw [← Real.sqrt_sq_eq_abs]
+    exact Real.sqrt_le_sqrt (by linarith [sq_nonneg c])
+
+/-- Unit normalization: `∫ x, smoothLaplacePDFReal x b c = 1` for `b, c > 0`. -/
+theorem integral_smoothLaplacePDFReal_eq_one {b c : ℝ} (hb : 0 < b) (hc : 0 < c) :
+    ∫ x : ℝ, smoothLaplacePDFReal x b c = 1 := by
+  simp_rw [smoothLaplacePDFReal_def]
+  rw [integral_const_mul, integral_exp_neg_mul_powerLoss_neg_half hb hc]
+  have hpos : 0 < 2 * c * Real.exp (c / b) * Real.besselK 1 (c / b) :=
+    mul_pos (mul_pos (mul_pos two_pos hc) (Real.exp_pos _)) (Real.besselK_pos 1 (div_pos hc hb))
+  exact inv_mul_cancel₀ hpos.ne'
+
+private lemma integral_exp_neg_abs_div {b : ℝ} (hb : 0 < b) :
+    ∫ u : ℝ, Real.exp (-|u| / b) = 2 * b := by
+  have ht : Tendsto (fun u : ℝ ↦ -b * Real.exp (-b⁻¹ * u)) atTop (𝓝 0) := by
+    have h0 : Tendsto (fun u : ℝ ↦ Real.exp (-b⁻¹ * u)) atTop (𝓝 0) :=
+      Real.tendsto_exp_atBot.comp (Tendsto.const_mul_atTop_of_neg (neg_lt_zero.mpr (inv_pos.mpr hb))
+        tendsto_id)
+    simpa using h0.const_mul (-b)
+  have hint : IntegrableOn (fun u : ℝ ↦ Real.exp (-b⁻¹ * u)) (Ioi 0) := by
+    refine (integrable_exp_neg_abs_div hb).integrableOn.congr_fun (fun u hu ↦ ?_) measurableSet_Ioi
+    dsimp only; rw [abs_of_pos hu]; ring_nf
+  have hIoi : ∫ u in Ioi (0 : ℝ), Real.exp (-b⁻¹ * u) = b := by
+    have h := integral_Ioi_of_hasDerivAt_of_tendsto'
+      (f := fun u : ℝ ↦ -b * Real.exp (-b⁻¹ * u)) (f' := fun u : ℝ ↦ Real.exp (-b⁻¹ * u))
+      (fun u _ ↦ (((hasDerivAt_id u).const_mul (-b⁻¹)).exp.const_mul (-b)).congr_deriv (by
+        simp only [id_eq]; field_simp [hb.ne']))
+      hint ht
+    simpa using h
+  have hfun : (fun u : ℝ ↦ Real.exp (-|u| / b)) = fun u : ℝ ↦ Real.exp (-b⁻¹ * |u|) := by
+    ext u; congr 1; ring
+  rw [hfun, integral_comp_abs (f := fun u : ℝ ↦ Real.exp (-b⁻¹ * u)), hIoi]
+
+/-- Partition-integral limit as `c → 0⁺`: `∫ u, exp (-(c * ρ(u, -1/2, c)) / b) → 2 * b`. -/
+theorem tendsto_integral_exp_neg_smoothLaplace_exponent {b : ℝ} (hb : 0 < b) :
+    Tendsto (fun c : ℝ ↦ ∫ u : ℝ, Real.exp (-(c * powerLoss u ((-1 / 2 : ℝ) : EReal) c) / b))
+      (𝓝[>] 0) (𝓝 (2 * b)) := by
+  have hdom : Integrable (fun u : ℝ ↦ Real.exp (1 / b) * Real.exp (-|u| / b)) :=
+    (integrable_exp_neg_abs_div hb).const_mul (Real.exp (1 / b))
+  have hlim : Tendsto (fun c : ℝ ↦ ∫ u : ℝ, Real.exp (-(√(u ^ 2 + c ^ 2) - c) / b))
+      (𝓝[>] 0) (𝓝 (∫ u : ℝ, Real.exp (-|u| / b))) := by
+    refine tendsto_integral_filter_of_dominated_convergence
+      (fun u : ℝ ↦ Real.exp (1 / b) * Real.exp (-|u| / b))
+      (Eventually.of_forall fun c ↦
+        (by fun_prop : Continuous fun u : ℝ ↦
+          Real.exp (-(√(u ^ 2 + c ^ 2) - c) / b)).aestronglyMeasurable)
+      ?_ hdom (Eventually.of_forall fun u ↦ ?_)
+    · filter_upwards [Ioo_mem_nhdsGT zero_lt_one] with c hc
+      filter_upwards with u
+      rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _), ← Real.exp_add]
+      refine Real.exp_le_exp.mpr ?_
+      have hu : |u| ≤ √(u ^ 2 + c ^ 2) := by
+        rw [← Real.sqrt_sq_eq_abs]
+        exact Real.sqrt_le_sqrt (by linarith [sq_nonneg c])
+      have hnum : -(√(u ^ 2 + c ^ 2) - c) ≤ 1 - |u| := by linarith [hc.2]
+      calc
+        -(√(u ^ 2 + c ^ 2) - c) / b ≤ (1 - |u|) / b := div_le_div_of_nonneg_right hnum hb.le
+        _ = 1 / b + -|u| / b := by ring
+    · exact (Real.continuous_exp.tendsto _).comp
+        ((tendsto_smoothLaplace_exponent u).neg.div_const b)
+  rw [integral_exp_neg_abs_div hb] at hlim
+  refine hlim.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with c hc
+  congr 1; ext u; rw [mul_powerLoss_neg_half hc u]
+
+/-- Smooth Laplace density limit: for `b > 0`, `smoothLaplacePDFReal x b c → (2 b)⁻¹ exp (-|x| / b)`
+as `c → 0⁺`. -/
+theorem tendsto_smoothLaplace_density {b : ℝ} (hb : 0 < b) (x : ℝ) :
+    Tendsto (fun c : ℝ ↦ smoothLaplacePDFReal x b c)
+      (𝓝[>] 0) (𝓝 ((2 * b)⁻¹ * Real.exp (-|x| / b))) := by
+  have hinv : Tendsto (fun c : ℝ ↦
+      (∫ u : ℝ, Real.exp (-(c * powerLoss u ((-1 / 2 : ℝ) : EReal) c) / b))⁻¹)
+      (𝓝[>] 0) (𝓝 ((2 * b)⁻¹)) :=
+    (tendsto_integral_exp_neg_smoothLaplace_exponent hb).inv₀ (mul_pos two_pos hb).ne'
+  have hexp : Tendsto (fun c : ℝ ↦ Real.exp (-(c * powerLoss x ((-1 / 2 : ℝ) : EReal) c) / b))
+      (𝓝[>] 0) (𝓝 (Real.exp (-|x| / b))) :=
+    (Real.continuous_exp.tendsto _).comp ((tendsto_mul_powerLoss_neg_half x).neg.div_const b)
+  exact hinv.mul hexp
+
+/-- For `b > 0`, the normalized two-parameter Smooth Laplace PDF `smoothLaplacePDFReal x b c`
+converges to `TauCeti.Probability.laplacePDFReal 0 b x` as `c → 0⁺`. -/
 theorem tendsto_smoothLaplace_eq_laplacePDFReal {b : ℝ} (hb : 0 < b) (x : ℝ) :
-    Tendsto (fun c : ℝ ↦ (2 * b)⁻¹ * Real.exp (-√(x ^ 2 + c ^ 2) / b))
+    Tendsto (fun c : ℝ ↦ smoothLaplacePDFReal x b c)
       (𝓝[>] 0) (𝓝 (TauCeti.Probability.laplacePDFReal 0 b x)) := by
   rw [TauCeti.Probability.laplacePDFReal_of_pos hb, sub_zero]
-  exact tendsto_smoothLaplace_density b x
+  exact tendsto_smoothLaplace_density hb x
 
 /-- Partition function for the Cauchy case `λ = -1`: `Z(-1) = π √2`. -/
 theorem powerNormConst_neg_one : powerNormConst (-1 : EReal) = π * √2 := by

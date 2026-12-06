@@ -11,6 +11,7 @@ module
 -/
 
 public import Mathlib.NumberTheory.Harmonic.Defs
+public import Papers.arxiv_2510_12531.Basic
 public import Papers.arxiv_2510_12531.DeathMigration
 public import TauCeti.Probability.Distributions.Multinomial.Basic
 
@@ -24,7 +25,7 @@ import Papers.arxiv_2510_12531.Appendix
 
 Formalizes Remarks 3.2–3.3 (`CinqueOrsingher_InteractingPointProcesses_03.tex`, lines 668–719):
 - **Remark 3.2 (Extinction and first-passage times)**: `(3.26)`–`(3.28)`, $t \to 0^+$ and
-  $t \to \infty$ extinction limits, expected extinction time `(3.17)` and survival integral,
+  $t \to \infty$ extinction limits, expected extinction time `(3.27)` and survival integral,
   independent-maximum law, and total-population first-passage PGF `(3.29)`;
 - **Remark 3.3 (Symmetric, balanced, and non-homogeneous reductions)**: `(3.30)`–`(3.31)` and the
   non-homogeneous multinomial decomposition.
@@ -82,7 +83,7 @@ theorem IsBirthDeathMigrationProcess.prob_extinction_deathMigration
   rw [bdmPGF_def, hind, integral_indicator_const 1 hmS, smul_eq_mul, mul_one] at hG
   simpa using hG
 
-/-- Hyperbolic-function form `(3.27)` of the extinction probability when $R > 0$. -/
+/-- Hyperbolic-function form `(3.26)` of the extinction probability when $R > 0$. -/
 theorem IsBirthDeathMigrationProcess.prob_extinction_deathMigration_cosh_sinh
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {N₁ N₂ : ℝ → Ω → ℕ} {n₁ n₂ : ℕ}
     {mu₁ mu₂ eta₁ eta₂ : ℝ}
@@ -332,7 +333,7 @@ private lemma dmA₂_add_dmB₂_eq_exp_of_eq (mu : ℝ) {eta₁ eta₂ : ℝ} (h
   have hsw := dmA₂_and_dmB₂_eq_swap (mu₁ := mu) (mu₂ := mu) he₁ he₂ t
   rw [hsw.1, hsw.2, add_comm]; exact dmA₁_add_dmB₁_eq_exp_of_eq mu he₂ he₁ t
 
-/-- **Equal-death extinction probability `(3.28)`**: when $\mu_1 = \mu_2 = \mu \ge 0$,
+/-- **Equal-death extinction probability `(3.26)`**: when $\mu_1 = \mu_2 = \mu \ge 0$,
 $P\{N_1(t) = 0, N_2(t) = 0\} = (1 - e^{-\mu t})^{n_1 + n_2}$ for all $t \ge 0$. -/
 theorem IsBirthDeathMigrationProcess.prob_extinction_deathMigration_eq_deaths
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {N₁ N₂ : ℝ → Ω → ℕ} {n₁ n₂ : ℕ}
@@ -344,7 +345,7 @@ theorem IsBirthDeathMigrationProcess.prob_extinction_deathMigration_eq_deaths
   rw [hP.prob_extinction_deathMigration hm hm he₁ he₂ ht, sub_sub, sub_sub,
     dmA₁_add_dmB₁_eq_exp_of_eq mu he₁ he₂ t, dmA₂_add_dmB₂_eq_exp_of_eq mu he₁ he₂ t, pow_add]
 
-/-- **Expected extinction time `(3.17)`**: when $\mu_1 = \mu_2 = \mu > 0$ and $n_1 + n_2 \ge 1$,
+/-- **Expected extinction time `(3.27)`**: when $\mu_1 = \mu_2 = \mu > 0$ and $n_1 + n_2 \ge 1$,
 $\int_0^\infty t \frac{d}{dt} P\{N_1(t) = 0, N_2(t) = 0\}\,dt = \frac{H_{n_1 + n_2}}{\mu}$. -/
 theorem IsBirthDeathMigrationProcess.integral_extinctionTime_deathMigration
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {N₁ N₂ : ℝ → Ω → ℕ} {n₁ n₂ : ℕ}

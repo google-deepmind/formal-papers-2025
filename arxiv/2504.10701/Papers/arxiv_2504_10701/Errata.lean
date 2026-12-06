@@ -21,11 +21,11 @@ all standing assumptions of Blom, Hokamp, Jimenez, and Laubacher, *Properties of
 kernel Hilbert spaces of a group action* (`arXiv:2504.10701`), documenting the three statements
 logged in `README.md#formalization-notes`:
 
-1. **Lemma 3.13 (`\label{lemclass}`, `main.tex:379-386`)**: for `G = Equiv.Perm (Fin 3)` acting
+1. **Lemma 3.13 (`main.tex:379-386`)**: for `G = Equiv.Perm (Fin 3)` acting
    on `X = Fin 3` with `H = ⊤ : Submodule ℂ C(Fin 3, ℂ)`, `ℰ(0) = {1, (1 2)}` is nontrivial
    (`|ℰ(0)| = 2 > 1`), yet `[0] = {0}` has cardinality `1` (`¬ [0].Nontrivial`), refuting
    `|ℰ(x)| > 1 → |[x]| > 1` when the action is not free.
-2. **Theorem 4.8 (`\label{tfaecon}`, `main.tex:581-595`)**: for `G = DihedralGroup 4` acting on
+2. **Theorem 4.8 (`main.tex:581-595`)**: for `G = DihedralGroup 4` acting on
    `X = DihedralGroup 4` and the 4-dimensional subspace `dihedral4ReflectionSubspace` of
    functions invariant under right multiplication by `sr 0`, at `x = 1` and `y = r 1`, we have
    `ℰ(1) = {1, sr 0} ≠ {1, sr 2} = ℰ(r 1)`, so `(ℰ(1) = ℰ(r 1) → 1 ~ r 1)` holds vacuously,
@@ -48,9 +48,9 @@ logged in `README.md#formalization-notes`:
 
 `main.tex` (`arXiv:2504.10701`):
 - Section 2 Theorem 2.3 (`main.tex:153-155`): `cauchy_schwarz_eq_zero_vector_counterexample`.
-- Section 3 Lemma 3.13 (`\label{lemclass}`, `main.tex:379-386`):
+- Section 3 Lemma 3.13 (`main.tex:379-386`):
   `lemclass_converse_counterexample`.
-- Section 4 Theorem 4.8 (`\label{tfaecon}`, `main.tex:581-595`):
+- Section 4 Theorem 4.8 (`main.tex:581-595`):
   `tfaecon_unquantified_counterexample`.
 -/
 
@@ -60,6 +60,8 @@ open scoped InnerProductSpace
 open MeasureTheory
 
 namespace Papers.arxiv_2504_10701
+
+open PaperLib.Analysis.ReproducingKernel
 
 section CauchySchwarzCounterexample
 
@@ -76,14 +78,18 @@ end CauchySchwarzCounterexample
 section LemclassCounterexample
 
 /-- Discrete topology on `Equiv.Perm (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 local instance instTopPerm3Err : TopologicalSpace (Equiv.Perm (Fin 3)) := ⊥
 local instance instDiscPerm3Err : DiscreteTopology (Equiv.Perm (Fin 3)) := ⟨rfl⟩
 /-- Discrete measurable space on `Equiv.Perm (Fin 3)`. -/
+@[nolint defsWithUnderscore]
 local instance instMeasPerm3Err : MeasurableSpace (Equiv.Perm (Fin 3)) := ⊤
 /-- Discrete topology on `Fin 3`. -/
+@[nolint defsWithUnderscore]
 local instance instTopFin3Err : TopologicalSpace (Fin 3) := ⊥
 local instance instDiscFin3Err : DiscreteTopology (Fin 3) := ⟨rfl⟩
 /-- Discrete measurable space on `Fin 3`. -/
+@[nolint defsWithUnderscore]
 local instance instMeasFin3Err : MeasurableSpace (Fin 3) := ⊤
 local instance instBorelFin3Err : BorelSpace (Fin 3) :=
   ⟨le_antisymm (fun s _ ↦ MeasurableSpace.measurableSet_generateFrom (isOpen_discrete s)) le_top⟩
@@ -114,7 +120,7 @@ private noncomputable def perm3ToHSpaceErr :
     (⊤ : Submodule ℂ C(Fin 3, ℂ)) →ₗ[ℂ]
       HSpace (Equiv.Perm (Fin 3)) (Fin 3) (⊤ : Submodule ℂ C(Fin 3, ℂ)) where
   toFun f := ⟨ContinuousMap.toLp 2 (groupMeasure (Equiv.Perm (Fin 3)) (Fin 3)) ℂ f.1,
-    (ContinuousMap.mem_l2Submodule_iff _).mpr ⟨f.1, f.2, rfl⟩⟩
+    (mem_l2Submodule_iff _).mpr ⟨f.1, f.2, rfl⟩⟩
   map_add' _ _ := Subtype.ext (by simp)
   map_smul' _ _ := Subtype.ext (by simp)
 
@@ -122,7 +128,7 @@ local instance instFiniteDimensionalHSpaceFin3Err :
     FiniteDimensional ℂ (HSpace (Equiv.Perm (Fin 3)) (Fin 3) (⊤ : Submodule ℂ C(Fin 3, ℂ))) := by
   refine Module.Finite.of_surjective perm3ToHSpaceErr ?_
   rintro ⟨u, hu⟩
-  obtain ⟨f, hf, rfl⟩ := (ContinuousMap.mem_l2Submodule_iff _).mp hu
+  obtain ⟨f, hf, rfl⟩ := (mem_l2Submodule_iff _).mp hu
   exact ⟨⟨f, hf⟩, rfl⟩
 
 local instance instIsClosedHSpaceFin3Err :
@@ -130,11 +136,11 @@ local instance instIsClosedHSpaceFin3Err :
       Set (Lp ℂ 2 (groupMeasure (Equiv.Perm (Fin 3)) (Fin 3)))) :=
   Submodule.isClosed_of_finiteDimensional _
 
-/-- Counterexample to the converse of Lemma 3.13 (`\label{lemclass}`, `main.tex:379-386`):
+/-- Counterexample to the converse of Lemma 3.13 (`main.tex:379-386`):
 for `S₃` acting on `Fin 3` with `H = ⊤`, `ℰ(0)` is nontrivial (`|ℰ(0)| = 2 > 1`), while
 `[0] = {0}` is trivial (`¬ [0].Nontrivial`). -/
 theorem lemclass_converse_counterexample
-    (hTop : ContinuousMap.IsActionInvariant (Equiv.Perm (Fin 3))
+    (hTop : IsActionInvariant (Equiv.Perm (Fin 3))
       (⊤ : Submodule ℂ C(Fin 3, ℂ))) :
     Nontrivial (relationStabilizer (Equiv.Perm (Fin 3)) (Fin 3)
       (⊤ : Submodule ℂ C(Fin 3, ℂ)) hTop 0) ∧
@@ -156,9 +162,11 @@ end LemclassCounterexample
 section TfaeconCounterexample
 
 /-- Discrete topology on `DihedralGroup 4`. -/
+@[nolint defsWithUnderscore]
 local instance instTopDihedral4 : TopologicalSpace (DihedralGroup 4) := ⊥
 local instance instDiscDihedral4 : DiscreteTopology (DihedralGroup 4) := ⟨rfl⟩
 /-- Discrete measurable space on `DihedralGroup 4`. -/
+@[nolint defsWithUnderscore]
 local instance instMeasDihedral4 : MeasurableSpace (DihedralGroup 4) := ⊤
 local instance instBorelDihedral4 : BorelSpace (DihedralGroup 4) :=
   ⟨le_antisymm (fun s _ ↦ MeasurableSpace.measurableSet_generateFrom (isOpen_discrete s)) le_top⟩
@@ -177,6 +185,7 @@ local instance instFiniteDimensionalCDihedral4 :
 
 /-- The 4-dimensional subspace of `C(DihedralGroup 4, ℂ)` consisting of functions invariant
 under right multiplication by the reflection `DihedralGroup.sr 0`. -/
+@[nolint defsWithUnderscore]
 def dihedral4ReflectionSubspace : Submodule ℂ C(DihedralGroup 4, ℂ) where
   carrier := {f : C(DihedralGroup 4, ℂ) | ∀ g : DihedralGroup 4, f (g * DihedralGroup.sr 0) = f g}
   zero_mem' g := by simp
@@ -205,7 +214,7 @@ private noncomputable def dihedral4ToHSpace :
     dihedral4ReflectionSubspace →ₗ[ℂ]
       HSpace (DihedralGroup 4) (DihedralGroup 4) dihedral4ReflectionSubspace where
   toFun f := ⟨ContinuousMap.toLp 2 (groupMeasure (DihedralGroup 4) (DihedralGroup 4)) ℂ f.1,
-    (ContinuousMap.mem_l2Submodule_iff _).mpr ⟨f.1, f.2, rfl⟩⟩
+    (mem_l2Submodule_iff _).mpr ⟨f.1, f.2, rfl⟩⟩
   map_add' _ _ := Subtype.ext (by simp)
   map_smul' _ _ := Subtype.ext (by simp)
 
@@ -214,7 +223,7 @@ local instance instFiniteDimensionalHSpaceDihedral4 :
       (HSpace (DihedralGroup 4) (DihedralGroup 4) dihedral4ReflectionSubspace) := by
   refine Module.Finite.of_surjective dihedral4ToHSpace ?_
   rintro ⟨u, hu⟩
-  obtain ⟨f, hf, rfl⟩ := (ContinuousMap.mem_l2Submodule_iff _).mp hu
+  obtain ⟨f, hf, rfl⟩ := (mem_l2Submodule_iff _).mp hu
   exact ⟨⟨f, hf⟩, rfl⟩
 
 local instance instIsClosedHSpaceDihedral4 :
@@ -225,10 +234,10 @@ local instance instIsClosedHSpaceDihedral4 :
 /-- `dihedral4ReflectionSubspace` is invariant under the left regular action of
 `DihedralGroup 4`. -/
 theorem dihedral4ReflectionSubspace_isActionInvariant :
-    ContinuousMap.IsActionInvariant (DihedralGroup 4) dihedral4ReflectionSubspace := by
-  rw [ContinuousMap.isActionInvariant_iff]
+    IsActionInvariant (DihedralGroup 4) dihedral4ReflectionSubspace := by
+  rw [isActionInvariant_iff]
   intro γ f hf g
-  simp only [ContinuousMap.smulComp_apply, smul_eq_mul]
+  simp only [smulComp_apply, smul_eq_mul]
   rw [← mul_assoc]
   exact hf (γ * g)
 
@@ -262,11 +271,11 @@ theorem kernelRel_dihedral4ReflectionSubspace_iff (u v : DihedralGroup 4) :
           · right; rfl
           · left; rw [mul_assoc, hs, mul_one]
       simp only [φ, ContinuousMap.coe_mk, hiff]
-    let w := ContinuousMap.toL2Equiv
+    let w := toL2Equiv
       (groupMeasure (DihedralGroup 4) (DihedralGroup 4))
       dihedral4ReflectionSubspace ⟨φ, hφ⟩
     have hw_apply : ∀ g : DihedralGroup 4, (w : DihedralGroup 4 → ℂ) g = φ g := fun g ↦
-      ContinuousMap.coe_toL2Equiv_apply
+      coe_toL2Equiv_apply
         (groupMeasure (DihedralGroup 4) (DihedralGroup 4))
         dihedral4ReflectionSubspace ⟨φ, hφ⟩ g
     have h0 : rkhsInner (DihedralGroup 4) (DihedralGroup 4) w
@@ -285,14 +294,14 @@ theorem kernelRel_dihedral4ReflectionSubspace_iff (u v : DihedralGroup 4) :
       rw [one_smul]
       apply unique_kernelAt (DihedralGroup 4) (DihedralGroup 4) dihedral4ReflectionSubspace u
       intro w
-      rw [reproducing_kernelAt, ContinuousMap.coe_l2Submodule_apply,
-        ContinuousMap.coe_l2Submodule_apply]
-      exact ((ContinuousMap.toL2Equiv
+      rw [reproducing_kernelAt, coe_l2Submodule_apply,
+        coe_l2Submodule_apply]
+      exact ((toL2Equiv
         (groupMeasure (DihedralGroup 4) (DihedralGroup 4))
         dihedral4ReflectionSubspace).symm w).2 u
 
-/-- Counterexample to the unquantified statement `(a) → (c)` of Theorem 4.8 (`\label{tfaecon}`,
-`main.tex:581-595`): for `DihedralGroup 4` and `dihedral4ReflectionSubspace`, at `x = 1` and
+/-- Counterexample to the unquantified statement `(a) → (c)` of Theorem 4.8
+(`main.tex:581-595`): for `DihedralGroup 4` and `dihedral4ReflectionSubspace`, at `x = 1` and
 `y = r 1`, `(ℰ(1) = ℰ(r 1) → 1 ~ r 1)` holds vacuously while `N_G(ℰ(1)) ≠ ℰ(1)`. -/
 theorem tfaecon_unquantified_counterexample :
     (relationStabilizer (DihedralGroup 4) (DihedralGroup 4)

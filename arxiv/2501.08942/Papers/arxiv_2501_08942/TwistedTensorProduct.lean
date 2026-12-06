@@ -12,7 +12,7 @@ module
 public import Mathlib.Algebra.Field.Rat
 public import Mathlib.Algebra.MonoidAlgebra.Grading
 public import Papers.arxiv_2501_08942.GradedTwists
-public import TauCeti.LinearAlgebra.TensorProduct.Decomposition
+import TauCeti.LinearAlgebra.TensorProduct.Decomposition
 
 open scoped GradedAlgebra
 
@@ -53,15 +53,18 @@ factorizable specialization.
 
 ## Source correspondence (`arXiv:2501.08942v1`)
 
-* `\label{subsect:twisted_tensor_product}` — `tensorGrading`, `isInternal_tensorGrading`,
-  `GradedAlgebraFactorization`, `classicalTensorFactorization`.
-* `\label{lem:twisted_tensor_product}` — `TwistedTensorProduct`, `existsUnique_twistedTensorMul`,
-  `twistedTensorMul_not_unique_without_factorization`, `TwistedTensorProduct.tmul_mul_tmul`,
-  `TwistedTensorProduct.includeRight_mul_includeLeft`, `twistedTensorProductOneGradedAlgEquiv`.
-* Section 3.3 Remark & Definition (`B ⊗_α C`) — `TwistedTensorProduct`,
-  `TwistedTensorProduct.gradedAlgebraFactorization`, `yamazakiMap_pairingRightCocycle`.
-* Section 3.3 Proposition & Remark — `cocycleTwistProdGradedAlgEquiv`,
-  `cocycleTwistTensorGradedAlgEquiv`, `cocycleTwistTensorGradedAlgEquivOfCohomology`,
+* Section 3.3 & Definition 3.6 (`Segre_maps_via_twists.tex:630–649`) — `tensorGrading`,
+  `isInternal_tensorGrading`, `GradedAlgebraFactorization`, `classicalTensorFactorization`.
+* Lemma 3.7 (`Segre_maps_via_twists.tex:653–660`) — `TwistedTensorProduct`,
+  `existsUnique_twistedTensorMul`, `twistedTensorMul_not_unique_without_factorization`,
+  `TwistedTensorProduct.tmul_mul_tmul`, `TwistedTensorProduct.includeRight_mul_includeLeft`,
+  `twistedTensorProductOneGradedAlgEquiv`.
+* Section 3.3 Remark & Definition 3.8 (`B ⊗_α C`, `Segre_maps_via_twists.tex:675–686`) —
+  `TwistedTensorProduct`, `TwistedTensorProduct.gradedAlgebraFactorization`,
+  `yamazakiMap_pairingRightCocycle`.
+* Section 3.3 Proposition 3.9 & Remark (`Segre_maps_via_twists.tex:692–714`) —
+  `cocycleTwistProdGradedAlgEquiv`, `cocycleTwistTensorGradedAlgEquiv`,
+  `cocycleTwistTensorGradedAlgEquivOfCohomology`,
   `nonempty_gradedAlgEquiv_tensorGrading_of_isCohomologous_cocycleProd`,
   `exists_gradedAlgEquiv_tensorGrading_of_isFactorizable`.
 
@@ -77,7 +80,7 @@ factorizable specialization.
   proved in `existsUnique_twistedTensorMul`.
 -/
 
-@[expose] public section
+public section
 
 open DirectSum TensorProduct
 
@@ -93,8 +96,9 @@ variable {F B C S T : Type*} [CommSemiring F] [Semiring B] [Semiring C]
   [Algebra F B] [Algebra F C]
 
 /-- The `(S × T)`-grading on `B ⊗[F] C` with `(s, t)`-component `ℬ s ⊗ 𝒞 t` via `Submodule.map₂`. -/
-def tensorGrading (ℬ : Additive S → Submodule F B) (𝒞 : Additive T → Submodule F C)
-    (p : Additive (S × T)) : Submodule F (B ⊗[F] C) :=
+@[expose]
+def tensorGrading (ℬ : Additive S → Submodule F B)
+    (𝒞 : Additive T → Submodule F C) (p : Additive (S × T)) : Submodule F (B ⊗[F] C) :=
   Submodule.map₂ (TensorProduct.mk F B C)
     (ℬ (Additive.ofMul p.toMul.1)) (𝒞 (Additive.ofMul p.toMul.2))
 
@@ -226,6 +230,7 @@ namespace GradedAlgebraFactorization
 variable {𝒳 : ι → Submodule F X} {𝒴 : ι → Submodule F Y} [GradedAlgebra 𝒳] [GradedAlgebra 𝒴]
 
 /-- The restricted multiplication `F`-linear map `leftSubalg ⊗[F] rightSubalg →ₗ[F] X`. -/
+@[expose]
 def mulLinearMap (fact : GradedAlgebraFactorization 𝒳) :
     fact.leftSubalg ⊗[F] fact.rightSubalg →ₗ[F] X :=
   TensorProduct.lift ((LinearMap.mul F X).compl₂ fact.rightSubalg.val.toLinearMap ∘ₗ
@@ -237,6 +242,7 @@ def mulLinearMap (fact : GradedAlgebraFactorization 𝒳) :
     fact.mulLinearMap (u ⊗ₜ[F] v) = (u : X) * (v : X) := rfl
 
 /-- The `F`-linear isomorphism `leftSubalg ⊗[F] rightSubalg ≃ₗ[F] X` induced by multiplication. -/
+@[expose]
 noncomputable def mulLinearEquiv (fact : GradedAlgebraFactorization 𝒳) :
     fact.leftSubalg ⊗[F] fact.rightSubalg ≃ₗ[F] X :=
   LinearEquiv.ofBijective fact.mulLinearMap fact.mul_bijective
@@ -247,6 +253,7 @@ noncomputable def mulLinearEquiv (fact : GradedAlgebraFactorization 𝒳) :
     fact.mulLinearEquiv (u ⊗ₜ[F] v) = (u : X) * (v : X) := rfl
 
 /-- Push a graded algebra factorization forward along a graded `F`-algebra equivalence. -/
+@[expose]
 def map (fact : GradedAlgebraFactorization 𝒳) (e : 𝒳 ≃ₐᵍ[F] 𝒴) :
     GradedAlgebraFactorization 𝒴 where
   leftSubalg := fact.leftSubalg.map e.toAlgEquiv.toAlgHom
@@ -310,11 +317,15 @@ variable {F B C S T : Type*} [CommSemiring F] [Semiring B] [Semiring C]
   (α : BimultPairing S T Fˣ)
 
 /-- Canonical `F`-linear isomorphism `TwistedTensorProduct ℬ 𝒞 α ≃ₗ[F] B ⊗[F] C`. -/
+@[expose]
 def toTensorLinearEquiv : TwistedTensorProduct ℬ 𝒞 α ≃ₗ[F] B ⊗[F] C :=
   (CocycleTwist.twistLinearEquiv (tensorGrading ℬ 𝒞) (pairingRightCocycle α)).symm
 /-- Pure tensor constructor `b ⊗_α c` in `TwistedTensorProduct ℬ 𝒞 α`. -/
-def tmul (b : B) (c : C) : TwistedTensorProduct ℬ 𝒞 α := CocycleTwist.ofUntwisted (b ⊗ₜ[F] c)
+@[expose]
+def tmul (b : B) (c : C) : TwistedTensorProduct ℬ 𝒞 α :=
+  CocycleTwist.ofUntwisted (b ⊗ₜ[F] c)
 /-- The `F`-bilinear pure tensor map `B →ₗ[F] C →ₗ[F] TwistedTensorProduct ℬ 𝒞 α`. -/
+@[expose]
 def tmulBil : B →ₗ[F] C →ₗ[F] TwistedTensorProduct ℬ 𝒞 α :=
   LinearMap.compr₂ (TensorProduct.mk F B C)
     (CocycleTwist.twistLinearEquiv (tensorGrading ℬ 𝒞) (pairingRightCocycle α)).toLinearMap
@@ -392,6 +403,7 @@ theorem tmul_mul_tmul {s : S} {t : T} (b : B) {b' : B} {c : C} (c' : C)
     pairingRightCocycle_apply, Algebra.TensorProduct.tmul_mul_tmul]
 
 /-- Canonical `F`-algebra homomorphism `B →ₐ[F] TwistedTensorProduct ℬ 𝒞 α` (`b ↦ b ⊗_α 1`). -/
+@[expose]
 noncomputable def includeLeft : B →ₐ[F] TwistedTensorProduct ℬ 𝒞 α where
   toFun b := tmul ℬ 𝒞 α b 1
   map_one' := rfl; map_zero' := by exact zero_tmul ℬ 𝒞 α 1
@@ -416,6 +428,7 @@ theorem isGradeCompatible_includeLeft :
   exact tmul_mem_grade ℬ 𝒞 α hb h1
 
 /-- Canonical `F`-algebra homomorphism `C →ₐ[F] TwistedTensorProduct ℬ 𝒞 α` (`c ↦ 1 ⊗_α c`). -/
+@[expose]
 noncomputable def includeRight : C →ₐ[F] TwistedTensorProduct ℬ 𝒞 α where
   toFun c := tmul ℬ 𝒞 α 1 c
   map_one' := rfl; map_zero' := by exact tmul_zero ℬ 𝒞 α 1
@@ -456,7 +469,7 @@ theorem includeRight_mul_includeLeft {s : S} {t : T} {b : B} {c : C}
   rw [includeRight_apply, includeLeft_apply, tmul_mul_tmul ℬ 𝒞 α 1 1 hb hc, one_mul, mul_one]
 
 /-- Canonical graded algebra factorization of `TwistedTensorProduct ℬ 𝒞 α`. -/
-noncomputable def gradedAlgebraFactorization :
+@[expose] noncomputable def gradedAlgebraFactorization :
     GradedAlgebraFactorization (grade ℬ 𝒞 α) where
   leftSubalg := (includeLeft ℬ 𝒞 α).range
   rightSubalg := (includeRight ℬ 𝒞 α).range
@@ -506,6 +519,7 @@ variable {F B C S T : Type*} [CommSemiring F] [Semiring B] [Semiring C]
   [GradedAlgebra ℬ] [GradedAlgebra 𝒞]
 
 /-- When `α = 1`, `TwistedTensorProduct ℬ 𝒞 1` is canonically isomorphic to `tensorGrading ℬ 𝒞`. -/
+@[expose]
 noncomputable def twistedTensorProductOneGradedAlgEquiv :
     TwistedTensorProduct.grade ℬ 𝒞 (1 : BimultPairing S T Fˣ) ≃ₐᵍ[F] tensorGrading ℬ 𝒞 :=
   cocycleTwistOneGradedAlgEquiv (tensorGrading ℬ 𝒞)
@@ -518,7 +532,7 @@ noncomputable def twistedTensorProductOneGradedAlgEquiv :
     GradedAlgEquiv.symm (twistedTensorProductOneGradedAlgEquiv ℬ 𝒞) (b ⊗ₜ[F] c) =
       TwistedTensorProduct.tmul ℬ 𝒞 1 b c := rfl
 /-- Canonical graded algebra factorization of `(B ⊗[F] C, tensorGrading ℬ 𝒞)`. -/
-noncomputable def classicalTensorFactorization :
+@[expose] noncomputable def classicalTensorFactorization :
     GradedAlgebraFactorization (tensorGrading ℬ 𝒞) :=
   (TwistedTensorProduct.gradedAlgebraFactorization ℬ 𝒞 1).map
     (twistedTensorProductOneGradedAlgEquiv ℬ 𝒞)
@@ -598,7 +612,7 @@ end TwistedTensorProductSection
 section CounterexampleWithoutFactorization
 
 /-- Canonical additive monoid homomorphism `ℕ →+ Additive (Multiplicative ℕ)`. -/
-def natToAddMulNat : ℕ →+ Additive (Multiplicative ℕ) :=
+@[expose] def natToAddMulNat : ℕ →+ Additive (Multiplicative ℕ) :=
   { toFun := fun n ↦ Additive.ofMul (Multiplicative.ofAdd n),
     map_zero' := rfl, map_add' := fun _ _ ↦ rfl }
 
@@ -707,6 +721,7 @@ variable {F B C S T : Type*} [CommSemiring F] [Semiring B] [Semiring C]
 
 /-- Twisting `B ⊗[F] C` by `cocycleProd ν ξ` is canonically isomorphic as an `(S × T)`-graded
 `F`-algebra to the classical tensor product `B_ν ⊗[F] C_ξ`. -/
+@[expose]
 noncomputable def cocycleTwistProdGradedAlgEquiv
     (ν : MonoidTwoCocycle S Fˣ) (ξ : MonoidTwoCocycle T Fˣ) :
     CocycleTwist.grade (tensorGrading ℬ 𝒞) (cocycleProd ν ξ) ≃ₐᵍ[F]
@@ -763,6 +778,7 @@ noncomputable def cocycleTwistProdGradedAlgEquiv
 
 /-- Yamazaki decomposition of `(B ⊗[F] C)_μ`: if `yamazakiMap μ = (ν, ξ, α⁻¹)`, then
 `(B ⊗[F] C)_μ` is isomorphic as an `(S × T)`-graded `F`-algebra to `B_ν ⊗_α C_ξ`. -/
+@[expose]
 noncomputable def cocycleTwistTensorGradedAlgEquiv
     (μ : MonoidTwoCocycle (S × T) Fˣ) (ν : MonoidTwoCocycle S Fˣ)
     (ξ : MonoidTwoCocycle T Fˣ) (α : BimultPairing S T Fˣ) (hY : yamazakiMap μ = (ν, ξ, α⁻¹)) :
@@ -800,6 +816,7 @@ theorem cocycleTwistTensorGradedAlgEquiv_ofUntwisted_tmul
 
 /-- Cohomology-level Yamazaki decomposition: if `yamazakiCohomologyEquiv [μ] = ([ν], [ξ], α⁻¹)`,
 then `(B ⊗[F] C)_μ` is isomorphic as an `(S × T)`-graded `F`-algebra to `B_ν ⊗_α C_ξ`. -/
+@[expose]
 noncomputable def cocycleTwistTensorGradedAlgEquivOfCohomology
     (μ : MonoidTwoCocycle (S × T) Fˣ) (ν : MonoidTwoCocycle S Fˣ) (ξ : MonoidTwoCocycle T Fˣ)
     (α : BimultPairing S T Fˣ)

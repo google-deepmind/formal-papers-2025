@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Katherine J. Pearce, Anna Yesypenko, James
    Levitt, Per-Gunnar Martinsson, "Randomized Block Low-Rank Matrix Compression by Tagging",
-   arXiv:2501.05528, https://arxiv.org/abs/2501.05528, DOI: https://doi.org/10.1137/25m175857x.
+   arXiv:2501.05528v2, https://arxiv.org/abs/2501.05528v2, DOI: https://doi.org/10.1137/25m175857x.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,8 +19,8 @@ import Mathlib.Tactic.FinCases
 # Randomized Range-Finding and Uniform BLR Matrix Decomposition
 
 Formalization of the randomized range-finding projection and the strongly admissible uniform
-Block Low-Rank (BLR) shared-basis decomposition from `arXiv:2501.05528` (*"Randomized Block Low-Rank
-Matrix Compression by Tagging"* by Katherine J. Pearce, Anna Yesypenko, James Levitt, and
+Block Low-Rank (BLR) shared-basis decomposition from `arXiv:2501.05528v2` (*"Randomized Block
+Low-Rank Matrix Compression by Tagging"* by Katherine J. Pearce, Anna Yesypenko, James Levitt, and
 Per-Gunnar Martinsson):
 
 1. **Randomized range-finding (`rangefinderBasis`, `rangefinder_proj_mul`,
@@ -64,22 +64,21 @@ Per-Gunnar Martinsson):
 
 ## Source correspondence
 
-- `sec_bg.tex`, Section `\label{sec:preliminaries_randomized}`:
+- `sec_bg.tex`, Section 2.4:
   - Sketch-based orthonormal range-finder `Q = \col(B * G, k)`:
     `rangefinderBasis`, `rangefinderBasis_isUnitaryCols`, `rangefinder_proj_mul`,
     `rangefinder_exact_recovery`.
-- `sec_bg.tex`, Section `\label{sec:blr_main}` and Figure `\label{fig:unifbasis}`:
-  - Shared row and column far-field stacks `\label{eq:uniformBLRbases}`:
+- `sec_bg.tex`, Section 2.5 and Figure 3:
+  - Shared row and column far-field stacks Eq. (2.3):
     `farFieldRowBlocks`, `farFieldColBlocks`, `colBasis_farFieldRowBlocks_proj_mul`,
     `colBasis_farFieldColBlocks_proj_mul`.
-  - Factorized far-field blocks `\label{eq:uniformBLRblock}`:
+  - Factorized far-field blocks Eq. (2.2):
     `farField_block_factorization_left`, `farField_block_factorization_right`,
     `farField_block_factorization`.
-  - Global uniform BLR decomposition `\label{eq:uniformBLRfull}` and discrepancy matrix
-    `\label{eq:discrepancymatrix}`:
+  - Global uniform BLR decomposition Eq. (2.5) and discrepancy matrix Eq. (2.9):
     `blockSubmatrix_compressed_coupling`, `uniformBLR_reconstruction_eq`,
     `uniformBLRCompress`, `exists_uniformBLR_of_farField_rank_le`.
-  - Figure `\label{fig:unifbasis}` (`b = 8`, 1-indexed block `3` / 0-indexed block `2`):
+  - Figure 3 (`b = 8`, 1-indexed block `3` / 0-indexed block `2`):
     `unifbasis_block_two_farField_list`.
 
 ## Formalization Notes
@@ -87,7 +86,7 @@ Per-Gunnar Martinsson):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix ComplexOrder
 
@@ -101,6 +100,7 @@ variable {m n l : ℕ} {𝕜 : Type*} [RCLike 𝕜]
 
 /-- Orthonormal range-finding basis `col(B * G, k)` computed from the random sketch `Y = B * G`
 of an `m × n` matrix `B` with an `n × l` test matrix `G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rangefinderBasis (B : Matrix (Fin m) (Fin n) 𝕜)
     (G : Matrix (Fin n) (Fin l) 𝕜) (k : ℕ) (hkm : k ≤ m) :
     Matrix (Fin m) (Fin k) 𝕜 :=
@@ -109,7 +109,7 @@ noncomputable def rangefinderBasis (B : Matrix (Fin m) (Fin n) 𝕜)
 /-- Definitional formula for `rangefinderBasis`. -/
 theorem rangefinderBasis_def (B : Matrix (Fin m) (Fin n) 𝕜)
     (G : Matrix (Fin n) (Fin l) 𝕜) (k : ℕ) (hkm : k ≤ m) :
-    rangefinderBasis B G k hkm = colBasis (B * G) k hkm := rfl
+    rangefinderBasis B G k hkm = colBasis (B * G) k hkm := by rfl
 
 /-- The columns of `rangefinderBasis B G k hkm` are orthonormal (`Qᴴ * Q = 1`). -/
 theorem rangefinderBasis_isUnitaryCols (B : Matrix (Fin m) (Fin n) 𝕜)
@@ -171,6 +171,7 @@ private lemma rank_submatrix_equivFin_symm {m : ℕ} {α 𝕜 : Type*} [Fintype 
 
 /-- Horizontal concatenation `A(I_i, I_{j ∈ ℱ_i})` of all far-field subblocks `blockSubmatrix A i j`
 (`j ∈ farField G i`) in block-row `i`, of size `m × (|ℱ_i| * m)`. -/
+@[nolint defsWithUnderscore]
 def farFieldRowBlocks {b m : ℕ} {𝕜 : Type*}
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) (i : Fin b) :
@@ -182,7 +183,7 @@ theorem farFieldRowBlocks_def {b m : ℕ} {𝕜 : Type*}
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) (i : Fin b) :
     farFieldRowBlocks G A i =
-      Matrix.of fun r (j, c) ↦ blockSubmatrix A i j.1 r c := rfl
+      Matrix.of fun r (j, c) ↦ blockSubmatrix A i j.1 r c := by rfl
 
 /-- Entrywise evaluation of `farFieldRowBlocks`. -/
 @[simp, grind =]
@@ -190,11 +191,12 @@ theorem farFieldRowBlocks_apply {b m : ℕ} {𝕜 : Type*}
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) (i : Fin b)
     (r : Fin m) (j : ↥(farField G i)) (c : Fin m) :
-    farFieldRowBlocks G A i r (j, c) = blockSubmatrix A i j.1 r c := rfl
+    farFieldRowBlocks G A i r (j, c) = blockSubmatrix A i j.1 r c := by rfl
 
 /-- Horizontal concatenation `A^*(I_{i ∈ ℱ_j}, I_j)` of the conjugate transposes
 `(blockSubmatrix A i j)ᴴ` across all far-field row indices `i ∈ farField G j` in block-column
 `j`, of size `m × (|ℱ_j| * m)`. -/
+@[nolint defsWithUnderscore]
 def farFieldColBlocks {b m : ℕ} {𝕜 : Type*} [Star 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) (j : Fin b) :
@@ -206,7 +208,7 @@ theorem farFieldColBlocks_def {b m : ℕ} {𝕜 : Type*} [Star 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) (j : Fin b) :
     farFieldColBlocks G A j =
-      Matrix.of fun r (i, c) ↦ (blockSubmatrix A i.1 j)ᴴ r c := rfl
+      Matrix.of fun r (i, c) ↦ (blockSubmatrix A i.1 j)ᴴ r c := by rfl
 
 /-- Entrywise evaluation of `farFieldColBlocks`. -/
 @[simp, grind =]
@@ -214,7 +216,7 @@ theorem farFieldColBlocks_apply {b m : ℕ} {𝕜 : Type*} [Star 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) (j : Fin b)
     (r : Fin m) (i : ↥(farField G j)) (c : Fin m) :
-    farFieldColBlocks G A j r (i, c) = (blockSubmatrix A i.1 j)ᴴ r c := rfl
+    farFieldColBlocks G A j r (i, c) = (blockSubmatrix A i.1 j)ᴴ r c := by rfl
 
 /-- When `A` is Hermitian (`Aᴴ = A`), `farFieldColBlocks G A j` coincides entrywise with
 `farFieldRowBlocks G A j`. -/
@@ -364,6 +366,7 @@ theorem uniformBLR_reconstruction_eq {b m k : ℕ} {𝕜 : Type*} [CommRing 𝕜
 /-- Constructive uniform BLR factorization of `A` with respect to neighbor graph `G` and target
 block-rank `k ≤ m`, extracting shared orthonormal bases `U_i = col(A(I_i, I_{ℱ_i}), k)` and
 `V_j = col(A^*(I_{ℱ_j}, I_j), k)` via `colBasis`. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformBLRCompress {b m k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) (hkm : k ≤ m) :
@@ -384,21 +387,21 @@ theorem uniformBLRCompress_def {b m k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
       let V : Fin b → Matrix (Fin m) (Fin k) 𝕜 := fun j ↦
         colBasis ((farFieldColBlocks G A j).submatrix id (Fintype.equivFin _).symm) k hkm
       UniformBLRFactors.mk U V
-        ((blockDiagMat U)ᴴ * A * blockDiagMat V) (discrepancyMatrix G A U V) := rfl
+        ((blockDiagMat U)ᴴ * A * blockDiagMat V) (discrepancyMatrix G A U V) := by rfl
 
 @[simp, grind =]
 theorem uniformBLRCompress_U {b m k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) (hkm : k ≤ m) (i : Fin b) :
     (uniformBLRCompress G A hkm).U i =
-      colBasis ((farFieldRowBlocks G A i).submatrix id (Fintype.equivFin _).symm) k hkm := rfl
+      colBasis ((farFieldRowBlocks G A i).submatrix id (Fintype.equivFin _).symm) k hkm := by rfl
 
 @[simp, grind =]
 theorem uniformBLRCompress_V {b m k : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (A : Matrix (Fin b × Fin m) (Fin b × Fin m) 𝕜) (hkm : k ≤ m) (j : Fin b) :
     (uniformBLRCompress G A hkm).V j =
-      colBasis ((farFieldColBlocks G A j).submatrix id (Fintype.equivFin _).symm) k hkm := rfl
+      colBasis ((farFieldColBlocks G A j).submatrix id (Fintype.equivFin _).symm) k hkm := by rfl
 
 /-- If every cluster basis `U i` has unitary columns, then `blockDiagMat U` has unitary
 columns (`(blockDiagMat U)ᴴ * blockDiagMat U = 1`). -/

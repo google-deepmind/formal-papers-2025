@@ -129,7 +129,7 @@ separation statement of Appendix III is quietly read in finite-dimensional real 
 spaces).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_07134
 
@@ -191,7 +191,8 @@ variable {I : Set ℝ} {E : Type*} [NormedAddCommGroup E]
 def const (I : Set ℝ) (c : E) : BoundedFun I E := ⟨fun _ ↦ c, ⟨‖c‖, fun _ ↦ le_rfl⟩⟩
 
 @[simp]
-theorem const_apply (c : E) (t : ↥I) : const I c t = c := rfl
+theorem const_apply (c : E) (t : ↥I) : const I c t = c := by
+  dsimp [const]
 
 instance instZero : Zero (BoundedFun I E) := ⟨⟨0, ⟨0, fun _ ↦ by simp⟩⟩⟩
 
@@ -399,8 +400,8 @@ noncomputable def BoundedContinuousFunction.toBoundedFun :
 
 @[simp]
 theorem BoundedContinuousFunction.toBoundedFun_apply (f : ↥I →ᵇ E) (t : ↥I) :
-    BoundedContinuousFunction.toBoundedFun f t = f t :=
-  rfl
+    BoundedContinuousFunction.toBoundedFun f t = f t := by
+  dsimp [BoundedContinuousFunction.toBoundedFun]
 
 /-- The image of `C_b(I, E)` under the isometric embedding into `B(I, E)` is closed. -/
 theorem isClosed_range_toBoundedFun :
@@ -452,11 +453,13 @@ noncomputable def continuousMapToBCF (a b : ℝ) :
 
 @[simp]
 theorem continuousMapToBCF_apply (a b : ℝ) (f : C(Icc a b, E)) (t : Icc a b) :
-    continuousMapToBCF a b f t = f t := rfl
+    continuousMapToBCF a b f t = f t := by
+  dsimp [continuousMapToBCF]
 
 @[simp]
 theorem continuousMapToBCF_symm_apply (a b : ℝ) (f : Icc a b →ᵇ E) (t : Icc a b) :
-    (continuousMapToBCF a b).symm f t = f t := rfl
+    (continuousMapToBCF a b).symm f t = f t := by
+  dsimp [continuousMapToBCF]
 
 /-- Linear isometric embedding of `C([a, b], E)` into `B([a, b], E)`. -/
 noncomputable def continuousMapToBoundedFun (a b : ℝ) :
@@ -602,7 +605,7 @@ theorem norm_le_iff {f : LimitContinuousFun E} {C : ℝ} (hC : 0 ≤ C) :
 
 @[simp]
 theorem limAtInf_zero : (0 : LimitContinuousFun E).limAtInf = 0 :=
-  limAtInf_eq_of_tendsto tendsto_const_nhds
+  limAtInf_eq_of_tendsto (f := (0 : LimitContinuousFun E)) tendsto_const_nhds
 
 @[simp]
 theorem limAtInf_add (f g : LimitContinuousFun E) :
@@ -678,11 +681,13 @@ noncomputable def halfLineCompactEquiv : Ici (0 : ℝ) ≃ₜ Ico (0 : ℝ) 1 wh
 
 @[simp]
 theorem halfLineCompactEquiv_apply (t : Ici (0 : ℝ)) :
-    (halfLineCompactEquiv t : ℝ) = t.1 / (1 + t.1) := rfl
+    (halfLineCompactEquiv t : ℝ) = t.1 / (1 + t.1) := by
+  dsimp [halfLineCompactEquiv]
 
 @[simp]
 theorem halfLineCompactEquiv_symm_apply (s : Ico (0 : ℝ) 1) :
-    (halfLineCompactEquiv.symm s : ℝ) = s.1 / (1 - s.1) := rfl
+    (halfLineCompactEquiv.symm s : ℝ) = s.1 / (1 - s.1) := by
+  dsimp [halfLineCompactEquiv]
 
 /-- The compactification `t ↦ t / (1 + t)` converges to `1` in `[0, 1]` as `t → +∞`. -/
 theorem tendsto_halfLineCompact_atTop :
@@ -841,19 +846,24 @@ theorem limitContinuousFunEquivC_symm_apply {E : Type*} [NormedAddCommGroup E]
     limitContinuousFunEquivC.symm g t = g ⟨t.1 / (1 + t.1), by
       have ht : 0 ≤ t.1 := mem_Ici.1 t.2
       have hden : 0 < 1 + t.1 := by linarith
-      exact ⟨div_nonneg ht hden.le, ((div_lt_one hden).2 (by linarith)).le⟩⟩ := rfl
+      exact ⟨div_nonneg ht hden.le, ((div_lt_one hden).2 (by linarith)).le⟩⟩ := by
+  dsimp [limitContinuousFunEquivC]; rfl
 
 @[simp]
 theorem limitContinuousFunEquivC_apply_of_lt_one {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (f : LimitContinuousFun E) (u : Icc (0 : ℝ) 1) (hu : u.1 < 1) :
     limitContinuousFunEquivC f u = f (halfLineCompactEquiv.symm ⟨u.1, (mem_Icc.1 u.2).1, hu⟩) := by
-  dsimp [limitContinuousFunEquivC]; exact dite_eq_left hu
+  change (if hu' : u.1 < 1 then
+      f (halfLineCompactEquiv.symm ⟨u.1, (mem_Icc.1 u.2).1, hu'⟩) else f.limAtInf) = _
+  exact dite_eq_left hu
 
 @[simp]
 theorem limitContinuousFunEquivC_apply_one {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] (f : LimitContinuousFun E) :
-    limitContinuousFunEquivC f ⟨1, zero_le_one, le_rfl⟩ = f.limAtInf := by
-  dsimp [limitContinuousFunEquivC]; exact dite_eq_right (lt_irrefl (1 : ℝ))
+    limitContinuousFunEquivC f 1 = f.limAtInf := by
+  change (if hu' : (1 : ℝ) < 1 then
+      f (halfLineCompactEquiv.symm ⟨1, zero_le_one, hu'⟩) else f.limAtInf) = f.limAtInf
+  exact dite_eq_right (lt_irrefl (1 : ℝ))
 
 /-- `C_lim([0, ∞), E)` is a complete space whenever `E` is complete. -/
 noncomputable instance LimitContinuousFun.instCompleteSpace {E : Type*} [NormedAddCommGroup E]

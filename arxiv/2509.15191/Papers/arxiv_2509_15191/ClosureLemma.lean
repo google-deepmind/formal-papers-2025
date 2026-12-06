@@ -924,8 +924,8 @@ private theorem clLift_injOn {k N : ℕ} {X : Set ↥TSet} {F : ↥TSet → ↥T
 
 /-! ### Closure Extension Lemma and `IsLTIsoOn` child reflection -/
 
-/-- Closure Extension Lemma (`cantor_robinson.tex`, Lemma `\label{SectionQNthClureLemma}`,
-lines 2121–2520) under backward `bPair`-child reflection (automatically satisfied by every
+/-- Closure Extension Lemma (Lemma 13, `cantor_robinson.tex`, lines 2121–2520) under backward
+`bPair`-child reflection (automatically satisfied by every
 $L_{\mathbb{T}}$-isomorphism $\mathcal{W}_{k+N}(X) \cong \mathcal{W}_{k+N}(Y)$ with $F[X] = Y$).
 When $N \ge 1$, the constructed extension $L$ is a `Good`, injective map on
 $\mathsf{Cl}_N(\mathcal{W}_k(X, \mathsf{d}^0_0))$ that agrees with $F$ on $\mathcal{W}_k(X)$,
@@ -1103,8 +1103,8 @@ theorem nthClosure_of_isLTIsoOn {k N : ℕ} (hN : 1 ≤ N) {X Y : Set ↥TSet} {
 
 /-! ### Counterexample to the unguarded Closure Extension Lemma -/
 
-/-- Counterexample showing that the literal hypothesis of Lemma `\label{SectionQNthClureLemma}`
-(`cantor_robinson.tex`, lines 2121–2128) — requiring only a `Good` $L_{\mathbb{T}}^-$-embedding
+/-- Counterexample showing that the literal hypothesis of Lemma 13 (`cantor_robinson.tex`,
+lines 2121–2128) — requiring only a `Good` $L_{\mathbb{T}}^-$-embedding
 (even a `Good` $L_{\mathbb{T}}$-embedding) on $\mathcal{W}_{k+N}(X)$ without surjectivity onto
 $\mathcal{W}_{k+N}(F[X])$ or backward child reflection — does not guarantee any injective
 $L_{\mathbb{T}}^-$-homomorphism extension to $\mathsf{Cl}_N(\mathcal{W}_k(X, \mathsf{d}^0_0))$

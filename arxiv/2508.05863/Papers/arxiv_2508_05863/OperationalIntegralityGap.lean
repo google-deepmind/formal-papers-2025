@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Operational LP vs. IP Fleet-Sizing Integrality Gap
 
-Formalizes Proposition 4 from the Appendix of
+Formalizes Proposition 7.1 from Appendix Sec. 1 of
 Legault, Cabral, and Sun (`arXiv:2508.05863v3`) under standard Lean axioms.
 
 ## Main definitions
@@ -44,7 +44,7 @@ Legault, Cabral, and Sun (`arXiv:2508.05863v3`) under standard Lean axioms.
 
 ## Source correspondence
 
-- `main_revision_arxiv.tex:943-952` (`\label{prop:lp_vs_ip}`, Proposition 4):
+- `main_revision_arxiv.tex:943-952` (Proposition 7.1):
   `prop_lp_vs_ip`, `lpVsIp_lp_fleet_ge_two`, `lpVsIp_ip_infeasible_of_le_two`,
   `lpVsIpInt_feasible`.
 -/
@@ -59,7 +59,7 @@ open scoped BFEPInstance
 /-! ### Instance and Strategic States -/
 
 /-- Single-period, three-interval BFEP instance with depot BEB battery capacity `2`, uniform
-unit demand, and charging duration `2` for Proposition 4. -/
+unit demand, and charging duration `2` for Proposition 7.1. -/
 @[expose] def lpVsIpInst : BFEPInstance Unit Unit Unit Unit Unit where
   numPeriods := 1
   numIntervals := 3
@@ -413,7 +413,7 @@ theorem lpVsIpInt_feasible :
   · simp [lpVsIpInst, lpVsIpState]
   · simp [lpVsIpInt, lpVsIpState]
 
-/-! ### Proposition 4: Operational LP-vs-IP Integrality Gap -/
+/-! ### Proposition 7.1: Operational LP-vs-IP Integrality Gap -/
 
 /-- The operational subproblem can be integer-infeasible while its LP relaxation is feasible for the
 same strategically feasible solution; in particular, the minimum feasible fleet size can be `50%`

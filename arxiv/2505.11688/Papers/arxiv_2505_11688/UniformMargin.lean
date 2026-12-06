@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jihun Kim, Yuchen Fang, Javad Lavaei, "On
    the Sharp Input-Output Analysis of Nonlinear Systems under Adversarial Attacks",
-   arXiv:2505.11688v1, https://arxiv.org/abs/2505.11688. Original paper copyright (c) 2026 the
+   arXiv:2505.11688v3, https://arxiv.org/abs/2505.11688. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2505_11688.ResidualBounds
 This module establishes the uniform high-probability signed margin lower bound across the unit
 Frobenius sphere `frobeniusSphere r M`, the exact recovery corollary under zero past-state and
 approximation residuals, the directional sub-Gaussian specialization, and a uniform attack-rate
-counterexample for `arXiv:2505.11688v1`:
+counterexample for `arXiv:2505.11688v3`:
 - **Measurable-event uniform signed margin bound**:
   `exists_measurableSet_signedMarginSum_ge_uniform` and `prob_signedMarginSum_ge_uniform`,
   covering `frobeniusSphere r M` at resolution `ε = q / (69408 * √τ * ν ^ 4)`, union-bounding
@@ -27,8 +27,7 @@ counterexample for `arXiv:2505.11688v1`:
   `forall_frobeniusSphere_signedMarginSum_ge_of_isCover`.
 - **Asymptotic and unshifted `log (1 / δ)` forms**:
   `exists_prob_signedMarginSum_ge_uniform` and `exists_prob_signedMarginSum_ge_uniform_of_half`,
-  providing `Ω(T)` recovery-time thresholds matching `\eqref{finaltimebound}` and
-  `\eqref{finallower}`.
+  providing `Ω(T)` recovery-time thresholds matching `Eq. (56)` and `Eq. (57)`.
 - **Directional input corollary and exact recovery**:
   `prob_signedMarginSum_ge_uniform_directional` and `prob_isL2Estimator_unique_of_zero_residuals`.
 - **Uniform attack-probability counterexample**:
@@ -38,24 +37,26 @@ counterexample for `arXiv:2505.11688v1`:
 
 - `exists_measurableSet_signedMarginSum_ge_uniform`, `prob_signedMarginSum_ge_uniform`,
   `exists_prob_signedMarginSum_ge_uniform`, `exists_prob_signedMarginSum_ge_uniform_of_half`,
+  `exists_prob_signedMarginSum_ge_uniform_unshifted`,
   `prob_signedMarginSum_ge_uniform_directional`, `prob_isL2Estimator_unique_of_zero_residuals`,
   `exists_neg_signedMarginSum_forall_without_attackProb`.
 
 ## Source correspondence
 
-In `iclr2026_conference.tex` (`arXiv:2505.11688v1`):
-- `Theorem \ref{b9}`, `\eqref{finaltimebound}`, `\eqref{finallower}`, `\eqref{moves}`, `\eqref{56}`,
-  `\eqref{57}` (Appendix D): `exists_measurableSet_signedMarginSum_ge_uniform`,
-  `prob_signedMarginSum_ge_uniform`, `exists_prob_signedMarginSum_ge_uniform`,
-  `exists_prob_signedMarginSum_ge_uniform_of_half`, `prob_signedMarginSum_ge_uniform_directional`.
-- `Theorem \ref{suffaux}`, `Theorem \ref{sufff}`, and Appendix D remark after `Theorem \ref{b9}`:
+In `example_paper.tex` (`arXiv:2505.11688v3`):
+- `Theorem D.8`, `Eq. (56)`, `Eq. (57)`, `Eq. (60)`, and covering/margin steps in Appendix D:
+  `exists_measurableSet_signedMarginSum_ge_uniform`, `prob_signedMarginSum_ge_uniform`,
+  `exists_prob_signedMarginSum_ge_uniform`, `exists_prob_signedMarginSum_ge_uniform_of_half`,
+  `exists_prob_signedMarginSum_ge_uniform_unshifted`,
+  `prob_signedMarginSum_ge_uniform_directional`.
+- `Theorem 3.3`, `Theorem D.1`, and Appendix D remark after `Theorem D.8`:
   `prob_isL2Estimator_unique_of_zero_residuals`.
 
 ## Formalization notes
 
-- Omitted hypothesis in `Theorem \ref{b9}` (lines 1041–1051): `Assumption \ref{attackprob}`
+- Omitted hypothesis in `Theorem D.8` (lines 1157–1167): `Assumption 2.8`
   (`HasBoundedAttackProb`) is omitted from the theorem statement even though `p` appears in
-  `\eqref{finaltimebound}` and `\eqref{finallower}`;
+  `Eq. (56)` and `Eq. (57)`;
   `exists_neg_signedMarginSum_forall_without_attackProb` shows that without `HasBoundedAttackProb`
   the uniform positive-margin event is empty (`μ.real = 0`).
 -/
@@ -426,7 +427,7 @@ theorem exists_prob_signedMarginSum_ge_uniform :
   simpa only [show ∀ a b : ℝ, (1 / 144 : ℝ) * (a / b) = a / (144 * b) from fun _ _ ↦ by ring] using
     prob_signedMarginSum_ge_uniform f g ρ h0 hT hB hI hA hδ ht
 
-/-- Unshifted `\eqref{finaltimebound}` / `\eqref{finallower}` formulation of `Theorem \ref{b9}`
+/-- Unshifted `Eq. (56)` / `Eq. (57)` formulation of `Theorem D.8`
 for `δ ∈ Set.Ioc 0 (1 / 2)` whenever `2 ≤ τ * ν / (2 * (1 - p) ^ τ - 1)`. -/
 theorem exists_prob_signedMarginSum_ge_uniform_of_half :
     ∃ C_time > 0, ∃ c_margin > 0,
@@ -492,6 +493,99 @@ theorem exists_prob_signedMarginSum_ge_uniform_of_half :
     prob_signedMarginSum_ge_uniform f g ρ h0 hT hB hI hA ⟨hδ.1, by linarith only [hδ.2]⟩
       htime_shift
 
+/-- Full `(0, 1]` unshifted `Eq. (56)` / `Eq. (57)` formulation of `Theorem D.8` for all
+`δ ∈ Set.Ioc 0 1` whenever `2 ≤ τ * ν / (2 * (1 - p) ^ τ - 1)`. -/
+theorem exists_prob_signedMarginSum_ge_uniform_unshifted :
+    ∃ C_time > 0, ∃ c_margin > 0,
+      ∀ {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {n m d r M τ T : ℕ}
+        {U : Set (EuclideanSpace ℝ (Fin m))}
+        (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) →
+          EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin n))
+        (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin r))
+        (ρ : ℝ) {φ : Fin M → PiLp 2 (fun _ : Fin (τ + 1) ↦ EuclideanSpace ℝ (Fin m)) → ℝ}
+        {x₀ : Ω → EuclideanSpace ℝ (Fin n)} {u : ℕ → Ω → EuclideanSpace ℝ (Fin m)}
+        {w : ℕ → Ω → EuclideanSpace ℝ (Fin d)} {Lφ lam σu p δ : ℝ},
+        0 ∈ U → τ < T → IsExcitingBasis μ U φ u T Lφ lam →
+        HasNormSubgaussianInputs μ U u T σu → HasBoundedAttackProb μ x₀ u w τ T p →
+        δ ∈ Set.Ioc 0 1 →
+        2 ≤ (τ : ℝ) * conditionRatio M τ Lφ σu lam / (2 * (1 - p) ^ τ - 1) →
+        C_time * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+          (2 * (1 - p) ^ τ - 1) ^ 2 *
+            ((r * M : ℝ) * Real.log ((τ : ℝ) * conditionRatio M τ Lφ σu lam /
+              (2 * (1 - p) ^ τ - 1)) + Real.log (1 / δ))) ≤ (T : ℝ) →
+        1 - δ ≤ μ.real {ω | ∀ Z ∈ frobeniusSphere r M,
+          c_margin * ((2 * (1 - p) ^ τ - 1) * lam * (T : ℝ) /
+              (conditionRatio M τ Lφ σu lam) ^ 3) ≤
+            signedMarginSum
+              (fun s ↦ disturbanceResidual f g ρ (x₀ ω) (fun k ↦ u k ω) (fun k ↦ w k ω) τ s)
+              (fun s ↦ basisMap φ (inputWindow (fun k ↦ u k ω) τ s)) τ T Z} := by
+  refine ⟨110075314176, by norm_num, 1 / 144, by norm_num, ?_⟩
+  intro Ω _ μ n m d r M τ T U f g ρ φ x₀ u w Lφ lam σu p δ h0 hT hB hI hA hδ hbase ht
+  by_cases hrM : r = 0 ∨ M = 0
+  · have := hI.isProbabilityMeasure
+    have hsphere : frobeniusSphere r M = ∅ := by
+      ext Z; simp only [Set.mem_empty_iff_false, iff_false]
+      intro hZ
+      have hnorm := mem_frobeniusSphere_iff.mp hZ
+      have hZ0 : Z = 0 := by
+        rcases hrM with rfl | rfl <;> ext i j
+        · exact Fin.elim0 i
+        · exact Fin.elim0 j
+      rw [hZ0, norm_zero] at hnorm; norm_num at hnorm
+    have huniv : {ω : Ω | ∀ Z ∈ frobeniusSphere r M,
+        (1 / 144 : ℝ) * ((2 * (1 - p) ^ τ - 1) * lam * (T : ℝ) /
+            (conditionRatio M τ Lφ σu lam) ^ 3) ≤
+          signedMarginSum
+            (fun s ↦ disturbanceResidual f g ρ (x₀ ω) (fun k ↦ u k ω) (fun k ↦ w k ω) τ s)
+            (fun s ↦ basisMap φ (inputWindow (fun k ↦ u k ω) τ s)) τ T Z} = Set.univ := by
+      ext ω; simp [hsphere]
+    rw [huniv, probReal_univ]; linarith [hδ.1]
+  · have hr1 : 1 ≤ r := Nat.pos_of_ne_zero (fun h ↦ hrM (Or.inl h))
+    have hM1 : 1 ≤ M := Nat.pos_of_ne_zero (fun h ↦ hrM (Or.inr h))
+    have hrM1 : (1 : ℝ) ≤ (r * M : ℝ) := by
+      exact_mod_cast Nat.mul_pos hr1 hM1
+    let A : ℝ := (τ : ℝ) * conditionRatio M τ Lφ σu lam / (2 * (1 - p) ^ τ - 1)
+    have hlogA_nn : 0 ≤ Real.log A := Real.log_nonneg (by linarith only [hbase])
+    have hlog2_le_logA : Real.log 2 ≤ Real.log A := Real.log_le_log two_pos hbase
+    have hlogA : Real.log (4 * A) ≤ 3 * Real.log A := by
+      have hA2 : 4 ≤ A ^ 2 := by nlinarith only [hbase]
+      have h4le : 4 * A ≤ A ^ 3 := by nlinarith only [hbase, hA2]
+      simpa only [Real.log_pow, Nat.cast_ofNat] using
+        Real.log_le_log (by linarith only [hbase]) h4le
+    have hlogδ_nn : 0 ≤ Real.log (1 / δ) :=
+      Real.log_nonneg ((one_le_div hδ.1).mpr hδ.2)
+    have hlogδ : Real.log (2 / δ) ≤ (r * M : ℝ) * Real.log A + Real.log (1 / δ) := by
+      rw [show (2 : ℝ) / δ = 2 * (1 / δ) by ring,
+        Real.log_mul two_ne_zero (div_ne_zero one_ne_zero hδ.1.ne')]
+      have h1 : Real.log 2 ≤ (r * M : ℝ) * Real.log A :=
+        hlog2_le_logA.trans (le_mul_of_one_le_left hlogA_nn hrM1)
+      linarith only [h1]
+    have hcomb : (r * M : ℝ) * Real.log (4 * A) + Real.log (2 / δ) ≤
+        4 * ((r * M : ℝ) * Real.log A + Real.log (1 / δ)) := by
+      have h1 := mul_le_mul_of_nonneg_left hlogA (by positivity : (0 : ℝ) ≤ (r * M : ℝ))
+      linarith only [h1, hlogδ, hlogδ_nn]
+    have hLφ := hB.Lφ_pos; have hσu := hI.σu_pos; have hlam := hB.lam_pos
+    have hν_nn : 0 ≤ conditionRatio M τ Lφ σu lam := by rw [conditionRatio_def]; positivity
+    have hfac_nn : 0 ≤ 27518828544 * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+        (2 * (1 - p) ^ τ - 1) ^ 2) := by positivity
+    have hmul := mul_le_mul_of_nonneg_left hcomb hfac_nn
+    have htime_shift : 27518828544 * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+        (2 * (1 - p) ^ τ - 1) ^ 2 *
+          ((r * M : ℝ) * Real.log (4 * (τ : ℝ) * conditionRatio M τ Lφ σu lam /
+            (2 * (1 - p) ^ τ - 1)) + Real.log (2 / δ))) ≤ (T : ℝ) := by
+      have hmul' : 27518828544 * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+          (2 * (1 - p) ^ τ - 1) ^ 2 *
+            ((r * M : ℝ) * Real.log (4 * (τ : ℝ) * conditionRatio M τ Lφ σu lam /
+              (2 * (1 - p) ^ τ - 1)) + Real.log (2 / δ))) ≤
+          110075314176 * ((τ : ℝ) * (conditionRatio M τ Lφ σu lam) ^ 8 /
+            (2 * (1 - p) ^ τ - 1) ^ 2 * ((r * M : ℝ) * Real.log A + Real.log (1 / δ))) := by
+        rw [show 4 * (τ : ℝ) * conditionRatio M τ Lφ σu lam / (2 * (1 - p) ^ τ - 1) = 4 * A by
+          dsimp [A]; ring]
+        linarith only [hmul]
+      exact hmul'.trans ht
+    simpa only [show ∀ a b : ℝ, (1 / 144 : ℝ) * (a / b) = a / (144 * b) from fun _ _ ↦ by ring]
+      using prob_signedMarginSum_ge_uniform f g ρ h0 hT hB hI hA hδ htime_shift
+
 /-- Directional sub-Gaussian specialization of `prob_signedMarginSum_ge_uniform` under
 `HasDirSubgaussianInputs` in dimension `1 ≤ m`, replacing `σu` by `√m * σu` and `ν` by `√m * ν`. -/
 theorem prob_signedMarginSum_ge_uniform_directional {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -528,7 +622,7 @@ end UniformMarginConcentration
 
 section ExactRecoveryAndCounterexample
 
-/-- Exact recovery corollary of `Theorem \ref{b9}` (`Theorem \ref{suffaux}`/`\ref{sufff}`): when
+/-- Exact recovery corollary of `Theorem D.8` (`Theorem 3.3` / `Theorem D.1`): when
 both `pastStateResidual` and `approxError` vanish along `Finset.Ico τ T`, `GStar` is the unique
 global minimizer of `l2EstimatorObj` with probability at least `1 - δ`. -/
 theorem prob_isL2Estimator_unique_of_zero_residuals {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
@@ -578,7 +672,7 @@ theorem prob_isL2Estimator_unique_of_zero_residuals {Ω : Type*} [MeasurableSpac
     have hlam := hBasis.lam_pos; positivity
   exact hγ_pos.trans_le (hsub hω Z hZ)
 
-/-- Uniform counterexample when `HasBoundedAttackProb` is omitted from `Theorem \ref{b9}`: for
+/-- Uniform counterexample when `HasBoundedAttackProb` is omitted from `Theorem D.8`: for
 `T ≥ 2`, there is a contractive linear model, exciting basis (`τ = 1`), i.i.d. Rademacher `u`, and
 adversarial `w = 1` satisfying all other assumptions (`p = 0 < 1 / 2`), yet for every `γ ≥ 0` the
 uniform positive-margin event `{ω | ∀ Z ∈ frobeniusSphere 1 1, γ ≤ signedMarginSum ... Z}` is empty

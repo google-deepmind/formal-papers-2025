@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shengyu Li, Zhigang Wang, "Combinatorial
-   Calabi flow for ideal circle pattern", arXiv:2501.01678, https://arxiv.org/abs/2501.01678,
+   Calabi flow for ideal circle pattern", arXiv:2501.01678v1, https://arxiv.org/abs/2501.01678,
    DOI: https://doi.org/10.1007/s12220-025-01993-7. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 # Preliminaries on Ideal Circle Patterns and Discrete Curvature Variations
 
 This module formalizes Section 1 and the surface-level results of Section 2 of Shengyu Li and
-Zhigang Wang, *Combinatorial Calabi flow for ideal circle pattern* (`arXiv:2501.01678`):
+Zhigang Wang, *Combinatorial Calabi flow for ideal circle pattern* (`arXiv:2501.01678v1`):
 
 1. **Thurston's construction, curvature map `Th`, and attainable curvatures** (Section 1.1–1.2):
    - Positive radius domain `RadiusDom V` ($\mathbb{R}_+^V$), hyperbolic and Euclidean ideal edge
@@ -40,63 +40,63 @@ Zhigang Wang, *Combinatorial Calabi flow for ideal circle pattern* (`arXiv:2501.
    - Metric-surface ideal circle patterns `IsIdealCirclePattern` and cosine bounds under `(C1)`.
 4. **Curvature asymptotics, Jacobian definiteness, and Glickenstein--Thomas estimate** (Section 2):
    - Surface curvature lower bound as $r_i \to +\infty$ (`exists_radius_hyperIdealCurvature_gt`,
-     Lemma 3 `\label{23}`), symmetry, definiteness, and kernel of $L^H(u)$ and $L^E(u)$
+     Lemma 3), symmetry, definiteness, and kernel of $L^H(u)$ and $L^E(u)$
      (`hyperIdealJacobian_posDef`, `euclidIdealJacobian_quadForm_pos_on_hyperplane`,
-     `euclidIdealJacobian_mulVec_eq_zero_iff`, Lemma 4 `\label{L-2-1-2}`), smoothness and entry
+     `euclidIdealJacobian_mulVec_eq_zero_iff`, Lemma 4), smoothness and entry
      signs (`hyperIdealCurvatureU_deriv_offDiag_neg`, `hyperIdealCurvatureU_deriv_diag_pos`), and
      the Glickenstein--Thomas boundary slope estimate (`exists_radius_glickensteinThomas_bound`,
-     Lemma 5 `\label{L-2-3}`).
+     Lemma 5).
 
 Two-circle configurations and single-triangle angle derivatives (Lemmas 1–3, Figure 2) are
-formalized in `Papers/arxiv-2501.01678/TwoCircleTriangles.lean`.
+formalized in `Papers/arxiv_2501_01678/TwoCircleTriangles.lean`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.01678».RadiusDom`, `Papers.«arxiv-2501.01678».euclidHyperplane`,
-  `Papers.«arxiv-2501.01678».hyperIdealEdgeLen`, `Papers.«arxiv-2501.01678».euclidIdealEdgeLen`,
-  `Papers.«arxiv-2501.01678».hyperIdealCurvature`,
-  `Papers.«arxiv-2501.01678».euclidIdealCurvature`,
-  `Papers.«arxiv-2501.01678».hyperIdealCurvatureU`,
-  `Papers.«arxiv-2501.01678».euclidIdealCurvatureU`,
-  `Papers.«arxiv-2501.01678».hyperIdealJacobian`, `Papers.«arxiv-2501.01678».euclidIdealJacobian`,
-  `Papers.«arxiv-2501.01678».IsHyperAttainable`, `Papers.«arxiv-2501.01678».IsEuclidAttainable`,
-  `Papers.«arxiv-2501.01678».IsIdealCirclePattern`,
-  `Papers.«arxiv-2501.01678».ProducesHyperIdealMetric`,
-  `Papers.«arxiv-2501.01678».ProducesEuclidIdealMetric`.
-* `Papers.«arxiv-2501.01678».hasDerivAt_hyperUOfRadius`,
-  `Papers.«arxiv-2501.01678».hasDerivAt_hyperRadiusOfU`,
-  `Papers.«arxiv-2501.01678».hasDerivAt_euclidUOfRadius`,
-  `Papers.«arxiv-2501.01678».hasDerivAt_euclidRadiusOfU`.
-* `Papers.«arxiv-2501.01678».producesHyperIdealMetric_iff`,
-  `Papers.«arxiv-2501.01678».producesEuclidIdealMetric_iff`,
-  `Papers.«arxiv-2501.01678».exists_radius_hyperIdealCurvature_gt`,
-  `Papers.«arxiv-2501.01678».hyperIdealJacobian_isSymm`,
-  `Papers.«arxiv-2501.01678».hyperIdealJacobian_posDef`,
-  `Papers.«arxiv-2501.01678».euclidIdealJacobian_isSymm`,
-  `Papers.«arxiv-2501.01678».euclidIdealJacobian_mulVec_one`,
-  `Papers.«arxiv-2501.01678».euclidIdealJacobian_mulVec_eq_zero_iff`,
-  `Papers.«arxiv-2501.01678».euclidIdealJacobian_quadForm_pos_on_hyperplane`,
-  `Papers.«arxiv-2501.01678».hyperIdealCurvatureU_deriv_offDiag_neg`,
-  `Papers.«arxiv-2501.01678».hyperIdealCurvatureU_deriv_diag_pos`,
-  `Papers.«arxiv-2501.01678».exists_radius_glickensteinThomas_bound`.
+* `Papers.arxiv_2501_01678.RadiusDom`, `Papers.arxiv_2501_01678.euclidHyperplane`,
+  `Papers.arxiv_2501_01678.hyperIdealEdgeLen`, `Papers.arxiv_2501_01678.euclidIdealEdgeLen`,
+  `Papers.arxiv_2501_01678.hyperIdealCurvature`,
+  `Papers.arxiv_2501_01678.euclidIdealCurvature`,
+  `Papers.arxiv_2501_01678.hyperIdealCurvatureU`,
+  `Papers.arxiv_2501_01678.euclidIdealCurvatureU`,
+  `Papers.arxiv_2501_01678.hyperIdealJacobian`, `Papers.arxiv_2501_01678.euclidIdealJacobian`,
+  `Papers.arxiv_2501_01678.IsHyperAttainable`, `Papers.arxiv_2501_01678.IsEuclidAttainable`,
+  `Papers.arxiv_2501_01678.IsIdealCirclePattern`,
+  `Papers.arxiv_2501_01678.ProducesHyperIdealMetric`,
+  `Papers.arxiv_2501_01678.ProducesEuclidIdealMetric`.
+* `Papers.arxiv_2501_01678.hasDerivAt_hyperUOfRadius`,
+  `Papers.arxiv_2501_01678.hasDerivAt_hyperRadiusOfU`,
+  `Papers.arxiv_2501_01678.hasDerivAt_euclidUOfRadius`,
+  `Papers.arxiv_2501_01678.hasDerivAt_euclidRadiusOfU`.
+* `Papers.arxiv_2501_01678.producesHyperIdealMetric_iff`,
+  `Papers.arxiv_2501_01678.producesEuclidIdealMetric_iff`,
+  `Papers.arxiv_2501_01678.exists_radius_hyperIdealCurvature_gt`,
+  `Papers.arxiv_2501_01678.hyperIdealJacobian_isSymm`,
+  `Papers.arxiv_2501_01678.hyperIdealJacobian_posDef`,
+  `Papers.arxiv_2501_01678.euclidIdealJacobian_isSymm`,
+  `Papers.arxiv_2501_01678.euclidIdealJacobian_mulVec_one`,
+  `Papers.arxiv_2501_01678.euclidIdealJacobian_mulVec_eq_zero_iff`,
+  `Papers.arxiv_2501_01678.euclidIdealJacobian_quadForm_pos_on_hyperplane`,
+  `Papers.arxiv_2501_01678.hyperIdealCurvatureU_deriv_offDiag_neg`,
+  `Papers.arxiv_2501_01678.hyperIdealCurvatureU_deriv_diag_pos`,
+  `Papers.arxiv_2501_01678.exists_radius_glickensteinThomas_bound`.
 
 ## Source correspondence
 
-Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678`):
+Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678v1`):
 * Section 1.1 (`Definition 1`, Figure 1, `(C1)`): `IsIdealCirclePattern`,
   `idealAngleCond_cosine_bounds`, `idealAngleCond_isStructCond`.
-* Section 1.1–1.2 (`\label{E-1-1}`, `\label{E-1-2}`, `\label{12}`): `RadiusDom`,
+* Section 1.1–1.2 (Eq. (1.1), Eq. (1.2), Eq. (1.3)): `RadiusDom`,
   `hyperIdealEdgeLen`, `euclidIdealEdgeLen`, `hyperIdealCurvature`, `euclidIdealCurvature`,
   `hyperIdealCurvatureU`, `euclidIdealCurvatureU`, `IsHyperAttainable`, `IsEuclidAttainable`,
   `ProducesHyperIdealMetric`, `ProducesEuclidIdealMetric`, `producesHyperIdealMetric_iff`,
   `producesEuclidIdealMetric_iff`.
-* Section 2, Lemma 3 (`\label{23}`, surface curvature bound `\label{E-3-5}`):
+* Section 2, Lemma 3 (surface curvature bound Eq. (3.2)):
   `exists_radius_hyperIdealCurvature_gt`.
-* Section 2, Lemma 4 (`\label{L-2-1-2}`, `\cite[Lemmas 2.1 and 3.1]{GHZ2}`):
+* Section 2, Lemma 4 (`[GHZ2, Lemmas 2.1 and 3.1]`):
   `hyperIdealJacobian_isSymm`, `hyperIdealJacobian_posDef`, `euclidIdealJacobian_isSymm`,
   `euclidIdealJacobian_mulVec_one`, `euclidIdealJacobian_mulVec_eq_zero_iff`,
   `euclidIdealJacobian_quadForm_pos_on_hyperplane`.
-* Section 2, Lemma 5 (`\label{L-2-3}`): `exists_radius_glickensteinThomas_bound`.
+* Section 2, Lemma 5: `exists_radius_glickensteinThomas_bound`.
 -/
 
 public section
@@ -113,6 +113,7 @@ section Setup
 variable {V : Type*}
 
 /-- Positive radius cone $\mathbb{R}_+^V = \{r : V \to \mathbb{R} \mid \forall i,\, r_i > 0\}$. -/
+@[nolint defsWithUnderscore]
 def RadiusDom (V : Type*) : Set (V → ℝ) := {r | ∀ i : V, 0 < r i}
 
 lemma radiusDom_def (V : Type*) : RadiusDom V = {r | ∀ i : V, 0 < r i} := by rfl
@@ -127,6 +128,7 @@ lemma isOpen_radiusDom (V : Type*) [Finite V] : IsOpen (RadiusDom V) := by
   exact isOpen_iInter_of_finite fun i ↦ isOpen_lt continuous_const (continuous_apply i)
 
 /-- Constant-sum hyperplane $\Upsilon_d = \{u : V \to \mathbb{R} \mid \sum_{i \in V} u_i = d\}$. -/
+@[nolint defsWithUnderscore]
 def euclidHyperplane (V : Type*) [Fintype V] (d : ℝ) : Set (V → ℝ) :=
   {u | ∑ i : V, u i = d}
 
@@ -139,6 +141,7 @@ lemma mem_euclidHyperplane_iff [Fintype V] {d : ℝ} {u : V → ℝ} :
 
 /-- Hyperbolic Thurston edge length
 $l_{ij} = \mathrm{arcosh}(\cosh r_i \cosh r_j + \sinh r_i \sinh r_j \cos \Theta(e))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperIdealEdgeLen (Θ : Sym2 V → ℝ) (r : V → ℝ) (e : Sym2 V) : ℝ :=
   Sym2.lift ⟨fun i j ↦ Real.arcosh
     (Real.cosh (r i) * Real.cosh (r j) + Real.sinh (r i) * Real.sinh (r j) * Real.cos (Θ s(i, j))),
@@ -153,6 +156,7 @@ lemma hyperIdealEdgeLen_mk (Θ : Sym2 V → ℝ) (r : V → ℝ) (i j : V) :
 
 /-- Euclidean Thurston edge length
 $l_{ij} = \sqrt{r_i^2 + r_j^2 + 2 r_i r_j \cos \Theta(e)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclidIdealEdgeLen (Θ : Sym2 V → ℝ) (r : V → ℝ) (e : Sym2 V) : ℝ :=
   Sym2.lift ⟨fun i j ↦ Real.sqrt
     (r i ^ 2 + r j ^ 2 + 2 * r i * r j * Real.cos (Θ s(i, j))),
@@ -167,6 +171,7 @@ lemma euclidIdealEdgeLen_mk (Θ : Sym2 V → ℝ) (r : V → ℝ) (i j : V) :
 variable [Fintype V] [DecidableEq V]
 
 /-- Hyperbolic curvature map $Th_H(u)$ in logarithmic coordinates $u \in \mathbb{R}_-^V$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperIdealCurvatureU (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (u : V → ℝ) : V → ℝ :=
   hyperSurfaceCurvature T (fun _ ↦ 1) (fun e ↦ Real.cos (Θ e)) u
@@ -181,6 +186,7 @@ lemma hyperIdealCurvatureU_apply (T : TriangulatedSurface V) (Θ : Sym2 V → �
       hyperSurfaceCurvature T (fun _ ↦ 1) (fun e ↦ Real.cos (Θ e)) u i := by rfl
 
 /-- Euclidean curvature map $Th_E(u)$ in logarithmic coordinates $u \in \mathbb{R}^V$. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclidIdealCurvatureU (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (u : V → ℝ) : V → ℝ :=
   euclidSurfaceCurvature T (fun _ ↦ 1) (fun e ↦ Real.cos (Θ e)) u
@@ -195,6 +201,7 @@ lemma euclidIdealCurvatureU_apply (T : TriangulatedSurface V) (Θ : Sym2 V → �
       euclidSurfaceCurvature T (fun _ ↦ 1) (fun e ↦ Real.cos (Θ e)) u i := by rfl
 
 /-- Hyperbolic curvature map $Th_H(r)$ in radius coordinates $r \in \mathbb{R}_+^V$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperIdealCurvature (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (r : V → ℝ) : V → ℝ :=
   hyperIdealCurvatureU T Θ (hyperSurfaceUOfRadius r)
@@ -209,6 +216,7 @@ lemma hyperIdealCurvature_apply (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ
   rfl
 
 /-- Euclidean curvature map $Th_E(r)$ in radius coordinates $r \in \mathbb{R}_+^V$. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclidIdealCurvature (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (r : V → ℝ) : V → ℝ :=
   euclidIdealCurvatureU T Θ (euclidSurfaceUOfRadius r)
@@ -223,6 +231,7 @@ lemma euclidIdealCurvature_apply (T : TriangulatedSurface V) (Θ : Sym2 V → �
         (euclidSurfaceUOfRadius r) i := by rfl
 
 /-- Hyperbolic Jacobian matrix $L^H(u) = (\partial K_i^H / \partial u_j)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def hyperIdealJacobian (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (u : V → ℝ) : Matrix V V ℝ :=
   hyperSurfaceJacobian T (fun _ ↦ 1) (fun e ↦ Real.cos (Θ e)) u
@@ -237,6 +246,7 @@ lemma hyperIdealJacobian_apply (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
       hyperSurfaceJacobian T (fun _ ↦ 1) (fun e ↦ Real.cos (Θ e)) u i j := by rfl
 
 /-- Euclidean Jacobian matrix $L^E(u) = (\partial K_i^E / \partial u_j)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclidIdealJacobian (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (u : V → ℝ) : Matrix V V ℝ :=
   euclidSurfaceJacobian T (fun _ ↦ 1) (fun e ↦ Real.cos (Θ e)) u
@@ -255,6 +265,7 @@ lemma euclidIdealJacobian_apply (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ
 $k_i < 2\pi$ for all $i \in V$ and
 $\sum_{v_i \in A} k_i > 2\pi |A| - 2 \sum_{e \in E,\, \partial e \cap A \neq \emptyset} \Theta(e)$
 for every nonempty subset $A \subseteq V$. -/
+@[nolint defsWithUnderscore]
 def IsHyperAttainable (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ) (k : V → ℝ) : Prop :=
   (∀ i : V, k i < 2 * Real.pi) ∧
     ∀ A : Finset V, A.Nonempty →
@@ -280,6 +291,7 @@ lemma isHyperAttainable_iff {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ} {k
 $k_i < 2\pi$ for all $i \in V$ and
 $\sum_{v_i \in A} k_i \ge 2\pi |A| - 2 \sum_{e \in E,\, \partial e \cap A \neq \emptyset} \Theta(e)$
 for every nonempty subset $A \subseteq V$, with equality if and only if $A = V$. -/
+@[nolint defsWithUnderscore]
 def IsEuclidAttainable (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ) (k : V → ℝ) : Prop :=
   (∀ i : V, k i < 2 * Real.pi) ∧
     ∀ A : Finset V, A.Nonempty →
@@ -411,6 +423,7 @@ centers `center : V → S` and positive radii `r : V → ℝ` is **ideal** if:
    components (interstices) of $S \setminus \bigcup_{v \in V} \mathbb{D}_v$; and
 2. every interstice `e f` consists of a single point lying on the boundary circle of every vertex
    of `f`. -/
+@[nolint defsWithUnderscore]
 def IsIdealCirclePattern {V S : Type*} [Fintype V] [DecidableEq V] [PseudoMetricSpace S]
     (T : TriangulatedSurface V) (center : V → S) (r : V → ℝ) : Prop :=
   Function.Injective center ∧
@@ -467,6 +480,7 @@ lemma idealAngleCond_isStructCond {T : TriangulatedSurface V} {Θ : Sym2 V → �
 exterior intersection angles `Θ` and discrete curvatures `k` via Thurston's construction if `r`
 lies in `RadiusDom V`, every face of `T` carries a strictly non-degenerate hyperbolic geodesic
 triangle with edge lengths given by `hyperIdealEdgeLen Θ r`, and `hyperIdealCurvature T Θ r = k`. -/
+@[nolint defsWithUnderscore]
 def ProducesHyperIdealMetric (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ) (k r : V → ℝ) : Prop :=
   r ∈ RadiusDom V ∧
     (∀ f (hf : f ∈ T.faces),
@@ -497,6 +511,7 @@ exterior intersection angles `Θ` and discrete curvatures `k` via Thurston's con
 lies in `RadiusDom V`, every face of `T` carries a strictly non-degenerate Euclidean geodesic
 triangle with edge lengths given by `euclidIdealEdgeLen Θ r`, and
 `euclidIdealCurvature T Θ r = k`. -/
+@[nolint defsWithUnderscore]
 def ProducesEuclidIdealMetric (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ) (k r : V → ℝ) : Prop :=
   r ∈ RadiusDom V ∧
     (∀ f (hf : f ∈ T.faces),

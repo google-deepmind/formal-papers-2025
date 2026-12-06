@@ -24,7 +24,7 @@ Formalization of the shooting argument on $(0, 1)$ in Section 4.2 (Lemmas 4.7–
 dichotomy Theorem 1.2 (`teo.simultaneo`) of `arXiv:2512.13291`:
 
 * `Papers.arxiv_2512_13291.AdmissibleShootingData`: admissible base initial data $(u_0, v_0)$
-  for the shooting family $(\delta u_0, (1 - \delta) v_0)$, $\delta \in (0, 1)$ (equation (4.6)).
+  for the shooting family $(\delta u_0, (1 - \delta) v_0)$, $\delta \in (0, 1)$ (equation (4.3)).
 * `Papers.arxiv_2512_13291.shootingQuenchingTime`, `Papers.arxiv_2512_13291.shootingSolU`,
   `Papers.arxiv_2512_13291.shootingSolV`: finite quenching time $T_\delta$ and classical
   solution $(u_\delta, v_\delta)$ along the shooting ray.
@@ -60,7 +60,7 @@ open scoped Topology
 /-- Admissible base initial data $(u_0, v_0) \in C(\overline{\Omega}, \mathbb{R})^2$ for the
 shooting family $(\delta u_0, (1 - \delta) v_0)$, $\delta \in (0, 1)$, satisfying
 $\|u_0\|_\infty \le \min\{1, (\mu / 2)^{1/q}\}$ and
-$\|v_0\|_\infty \le \min\{1, (\lambda / 2)^{1/p}\}$ (equation (4.6)). -/
+$\|v_0\|_\infty \le \min\{1, (\lambda / 2)^{1/p}\}$ (equation (4.3)). -/
 def AdmissibleShootingData {N : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsNonlocalDomain Ω) (lam mu p q : ℝ) (u₀ v₀ : C(closure Ω, ℝ)) : Prop :=
   let : CompactSpace (closure Ω) := hΩ.compactSpace_closure

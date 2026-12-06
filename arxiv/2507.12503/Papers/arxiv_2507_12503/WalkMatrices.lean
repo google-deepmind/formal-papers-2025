@@ -41,7 +41,7 @@ identities under standard Lean axioms.
 
 - Keishi Sando and Hideitsu Hino, *Complex non-backtracking matrix for directed graphs*,
   `arXiv:2507.12503v1`, `main.tex`
-  (`\label{section:preliminaries}`, lines 245–257 and 279–283).
+  (Section 2.1, lines 245–257 and 279–283).
 
 ## Formalization Notes
 

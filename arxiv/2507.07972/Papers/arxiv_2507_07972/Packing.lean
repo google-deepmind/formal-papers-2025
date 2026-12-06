@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Karthik Garimella, Austin Ebel, Brandon
    Reagen, "EinHops: Einsum Notation for Expressive Homomorphic Operations on RNS-CKKS Tensors",
-   arXiv:2507.07972, https://arxiv.org/abs/2507.07972. Original paper copyright (c) 2025 the
+   arXiv:2507.07972v1, https://arxiv.org/abs/2507.07972. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,21 +18,23 @@ import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.List.Basic
 import Mathlib.Data.List.Infix
 import Mathlib.Data.Nat.Log
+import Mathlib.Tactic.Linter.Style
 import Mathlib.Tactic.Ring
 
 /-!
 # EinHops Row-Major Slot Packing and End-to-End FHE Correctness
-(Section 4 of `arXiv:2507.07972`)
+(Section 4 of `arXiv:2507.07972v1`)
 
 This module formalizes the complete slot-level FHE implementation of EinHops
 (`main.tex`, Section 4, lines 414–496, and Section 6.1, line 590):
 
 - Row-major linear indexing (`flatIdx`), constructive unflattening (`unflatVal`), strides
   (`axisStride`), and slot packing/unpacking (`packTensor`, `unpackTensor`) into `S = 2^logS`
-  CKKS slots.
+  CKKS slots, supporting general einsums including repeated axis labels.
 - Outer dimension expansion is a `nop` on packed slot vectors (`outerExpand_eq_nop`,
-  `main.tex:435–437`), whereas arbitrary / inner dimension expansion is realized via a BSGS
-  slot-alignment matrix (`bsgs_expand_eq_pack_expandPlace`, `main.tex:428–433`).
+  `main.tex:435–437`), whereas arbitrary / inner dimension expansion (including diagonal extraction
+  for repeated intra-operand labels such as `"ii->"`) is realized via a BSGS slot-alignment matrix
+  (`bsgs_expand_eq_pack_expandPlace`, `main.tex:428–433`).
 - Multi-axis logarithmic rotate-and-sum broadcasting (`broadcastSlotsAxes`, `main.tex:439–451`),
   proving exact equivalence to `broadcastTensor` with zero leakage outside active slots and
   exact rotation count `∑_{a ∈ missing} log₂(D_a)`.
@@ -44,7 +46,7 @@ This module formalizes the complete slot-level FHE implementation of EinHops
 - End-to-end EinHops pipeline `einHopsEval` and its main correctness theorems
   (`einHopsEval_correct`, `einHopsEval_unpack_logical`), multiplicative depth bounds
   (`einHopsMultDepth_le`, matching level 3 for binary ops and level 4 for 3-ary chained matmul /
-  bilinear transforms in `main.tex:590`), and logarithmic broadcast/reduction rotation counts.
+  bilinear transforms in `main.tex:590`), and logarithmic broadcast/rotation counts.
 
 All theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -187,163 +189,170 @@ public theorem axisStride_append_cons {α : Type*} [DecidableEq α] (dim : α �
       simp only [List.cons_append, axisStride, hne, ↓reduceIte]
       exact ih hnot'
 
-/-- Row-major linear index of a multi-index `x : AxisVal dim axes` (`main.tex:429, 436`). -/
-public def flatIdx {α : Type*} [DecidableEq α] (dim : α → ℕ) :
-    (axes : List α) → AxisVal dim axes → ℕ
+/-- Row-major linear index of a positional multi-index `x : PosVal dim axes`
+(`main.tex:429, 436`). Works for arbitrary axis lists including repeated labels. -/
+public def flatIdx {α : Type*} (dim : α → ℕ) :
+    (axes : List α) → PosVal dim axes → ℕ
   | [], _ => 0
-  | a :: rest, x =>
-      (x ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩).val * shapeProd dim rest +
-        flatIdx dim rest (restrictVal (fun _ h ↦ List.mem_cons_of_mem a h) x)
+  | _ :: rest, x =>
+      (x 0).val * shapeProd dim rest + flatIdx dim rest (fun i ↦ x i.succ)
 
 @[simp]
-public theorem flatIdx_nil {α : Type*} [DecidableEq α] (dim : α → ℕ) (x : AxisVal dim []) :
+public theorem flatIdx_nil {α : Type*} (dim : α → ℕ) (x : PosVal dim []) :
     flatIdx dim [] x = 0 := by
   rfl
 
-public theorem flatIdx_cons {α : Type*} [DecidableEq α] (dim : α → ℕ) (a : α) (rest : List α)
-    (x : AxisVal dim (a :: rest)) :
+public theorem flatIdx_cons {α : Type*} (dim : α → ℕ) (a : α) (rest : List α)
+    (x : PosVal dim (a :: rest)) :
     flatIdx dim (a :: rest) x =
-      (x ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩).val * shapeProd dim rest +
-        flatIdx dim rest (restrictVal (fun _ h ↦ List.mem_cons_of_mem a h) x) := by
+      (x 0).val * shapeProd dim rest + flatIdx dim rest (fun i ↦ x i.succ) := by
   rfl
 
 /-- `flatIdx` always lies strictly below `shapeProd dim axes`. -/
-public theorem flatIdx_lt {α : Type*} [DecidableEq α] {dim : α → ℕ}
-    {axes : List α} (hpos : ∀ a ∈ axes, 0 < dim a) (x : AxisVal dim axes) :
+public theorem flatIdx_lt {α : Type*} {dim : α → ℕ}
+    {axes : List α} (hpos : ∀ a ∈ axes, 0 < dim a) (x : PosVal dim axes) :
     flatIdx dim axes x < shapeProd dim axes := by
   induction axes with
   | nil => simp only [flatIdx, shapeProd_nil, Nat.zero_lt_one]
   | cons a rest ih =>
       simp only [flatIdx, shapeProd_cons]
       set s := shapeProd dim rest
-      have hx : (x ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩).val < dim a :=
-        (x ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩).isLt
-      have htail : flatIdx dim rest (restrictVal (fun _ h ↦ List.mem_cons_of_mem a h) x) < s :=
+      have hx : (x 0).val < dim a := (x 0).isLt
+      have htail : flatIdx dim rest (fun i ↦ x i.succ) < s :=
         ih (fun b hb ↦ hpos b (List.mem_cons_of_mem a hb)) _
-      have hle : (x ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩).val + 1 ≤ dim a := hx
-      calc (x ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩).val * s +
-            flatIdx dim rest (restrictVal (fun _ h ↦ List.mem_cons_of_mem a h) x)
-          < (x ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩).val * s + s :=
-            Nat.add_lt_add_left htail _
-        _ = ((x ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩).val + 1) * s := by ring
+      have hle : (x 0).val + 1 ≤ dim a := hx
+      calc (x 0).val * s + flatIdx dim rest (fun i ↦ x i.succ)
+          < (x 0).val * s + s := Nat.add_lt_add_left htail _
+        _ = ((x 0).val + 1) * s := by ring
         _ ≤ dim a * s := Nat.mul_le_mul_right s hle
 
 /-- Row-major flattening of a concatenated axis list `l₁ ++ l₂` decomposes as
 `flatIdx l₁ x₁ * shapeProd l₂ + flatIdx l₂ x₂`. -/
-public theorem flatIdx_append {α : Type*} [DecidableEq α] (dim : α → ℕ)
-    {l₁ l₂ : List α} (hd : l₁.Disjoint l₂) (x₁ : AxisVal dim l₁) (x₂ : AxisVal dim l₂) :
-    flatIdx dim (l₁ ++ l₂) (joinVal x₁ x₂) =
+public theorem flatIdx_append {α : Type*} (dim : α → ℕ)
+    {l₁ l₂ : List α} (x₁ : PosVal dim l₁) (x₂ : PosVal dim l₂) :
+    flatIdx dim (l₁ ++ l₂) (joinPos x₁ x₂) =
       flatIdx dim l₁ x₁ * shapeProd dim l₂ + flatIdx dim l₂ x₂ := by
   induction l₁ with
   | nil =>
       simp only [List.nil_append, flatIdx, zero_mul, zero_add]
       congr 1
-      ext a
-      rw [joinVal_apply_right x₁ x₂ a List.not_mem_nil]
-      rfl
+      ext i
+      exact (congr_arg (fun t ↦ (joinPos x₁ x₂ t).val)
+        (Fin.ext (Nat.zero_add i.val).symm)).trans (joinPos_right x₁ x₂ i)
   | cons a rest ih =>
-      have hd_rest : rest.Disjoint l₂ := fun b hb ↦ hd (List.mem_cons_of_mem a hb)
       simp only [List.cons_append, flatIdx, shapeProd_append]
-      have hhead : (joinVal x₁ x₂ ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩).val =
-          (x₁ ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩).val := by
-        rw [joinVal_apply_left x₁ x₂ _ List.mem_cons_self]
+      have hhead : (joinPos x₁ x₂ (0 : Fin (a :: (rest ++ l₂)).length)).val = (x₁ 0).val :=
+        joinPos_left x₁ x₂ 0
       rw [hhead]
-      have htail :
-          restrictVal (fun _ h ↦ List.mem_cons_of_mem a h) (joinVal x₁ x₂) =
-            joinVal (restrictVal (fun _ h ↦ List.mem_cons_of_mem a h) x₁) x₂ := by
-        ext b
-        rw [restrictVal_apply]
-        by_cases hbr : b.1 ∈ rest
-        · have hbc : b.1 ∈ a :: rest := List.mem_cons_of_mem a hbr
-          rw [joinVal_apply_left _ _ _ hbc, joinVal_apply_left _ _ _ hbr, restrictVal_apply]
-        · have hb2 : b.1 ∈ l₂ :=
-            (List.mem_append.mp (List.mem_toFinset.mp b.2)).resolve_left hbr
-          have hnbc : b.1 ∉ a :: rest := fun hc ↦ hd hc hb2
-          rw [joinVal_apply_right _ _ _ hnbc, joinVal_apply_right _ _ _ hbr]
-      rw [htail, ih hd_rest]
+      have htail : (fun i : Fin (rest ++ l₂).length ↦ joinPos x₁ x₂ i.succ) =
+          joinPos (fun i : Fin rest.length ↦ x₁ i.succ) x₂ := by
+        ext i
+        by_cases hi : i.val < rest.length
+        · have h1 := joinPos_left x₁ x₂ ⟨i.val + 1, Nat.succ_lt_succ hi⟩
+          have h2 := joinPos_left (fun k : Fin rest.length ↦ x₁ k.succ) x₂ ⟨i.val, hi⟩
+          exact h1.trans h2.symm
+        · have hge : rest.length ≤ i.val := Nat.le_of_not_lt hi
+          let j : Fin l₂.length := ⟨i.val - rest.length,
+            Nat.sub_lt_left_of_lt_add hge (List.length_append ▸ i.isLt)⟩
+          have hj1 : i.succ.val = (a :: rest).length + j.val := by
+            simp only [Fin.val_succ, List.length_cons, j]
+            omega
+          have hj2 : i.val = rest.length + j.val := by simp only [j]; omega
+          have h1 : (joinPos x₁ x₂ i.succ).val = (x₂ j).val := by
+            have hidx : i.succ =
+                ⟨(a :: rest).length + j.val, by
+                  have hjlt := j.isLt
+                  simp only [List.length_cons, List.length_append]
+                  omega⟩ :=
+              Fin.ext hj1
+            rw [hidx]
+            exact joinPos_right x₁ x₂ j
+          have h2 : (joinPos (fun k : Fin rest.length ↦ x₁ k.succ) x₂ i).val = (x₂ j).val := by
+            have hidx : i =
+                ⟨rest.length + j.val, by
+                  have hjlt := j.isLt
+                  simp only [List.length_append]
+                  omega⟩ :=
+              Fin.ext hj2
+            rw [hidx]
+            exact joinPos_right (fun k : Fin rest.length ↦ x₁ k.succ) x₂ j
+          exact h1.trans h2.symm
+      rw [htail, ih (fun i ↦ x₁ i.succ)]
       ring
 
-/-- Constructive row-major unflattening of a linear slot index `idx` into `AxisVal dim axes`. -/
-public def unflatVal {α : Type*} [DecidableEq α] (dim : α → ℕ) :
-    (axes : List α) → (∀ a ∈ axes, 0 < dim a) → ℕ → AxisVal dim axes
-  | [], _, _ => fun a ↦ absurd (List.mem_toFinset.mp a.2) List.not_mem_nil
-  | a :: rest, hpos, idx => fun b ↦
+/-- Constructive row-major unflattening of a linear slot index `idx` into `PosVal dim axes`. -/
+public def unflatVal {α : Type*} (dim : α → ℕ) :
+    (axes : List α) → (∀ a ∈ axes, 0 < dim a) → ℕ → PosVal dim axes
+  | [], _, _ => fun i ↦ Fin.elim0 i
+  | a :: rest, hpos, idx =>
       let s := shapeProd dim rest
-      if hba : b.1 = a then
-        have ha : 0 < dim a := hpos a List.mem_cons_self
-        have hb : 0 < dim b.1 := by rw [hba]; exact ha
-        ⟨(idx / s) % dim b.1, Nat.mod_lt _ hb⟩
-      else
-        have hmem : b.1 ∈ rest :=
-          (List.mem_cons.mp (List.mem_toFinset.mp b.2)).resolve_left hba
-        unflatVal dim rest (fun c hc ↦ hpos c (List.mem_cons_of_mem a hc)) (idx % s)
-          ⟨b.1, List.mem_toFinset.mpr hmem⟩
+      fun i ↦
+        if h : i.val = 0 then
+          Fin.cast (by simp [h]) ⟨(idx / s) % dim a, Nat.mod_lt _ (hpos a List.mem_cons_self)⟩
+        else
+          have hlt : i.val - 1 < rest.length :=
+            Nat.sub_lt_left_of_lt_add (Nat.pos_of_ne_zero h)
+              (by simpa only [List.length_cons, Nat.add_comm] using i.isLt)
+          Fin.cast (by
+            have hm : i.val = (i.val - 1) + 1 :=
+              (Nat.sub_add_cancel (Nat.pos_of_ne_zero h)).symm
+            have h1 : (a :: rest)[i.val] = rest[i.val - 1]'hlt := by
+              calc (a :: rest)[i.val]
+                  = (a :: rest)[(i.val - 1) + 1]'(by rw [← hm]; exact i.isLt) := by
+                      congr 1
+                _ = rest[i.val - 1]'hlt := List.getElem_cons_succ _ _ _ _
+            simp [h1])
+            (unflatVal dim rest (fun c hc ↦ hpos c (List.mem_cons_of_mem a hc)) (idx % s)
+              ⟨i.val - 1, hlt⟩)
 
 /-- Head coordinate of `unflatVal` on `a :: rest`. -/
-public theorem unflatVal_cons_head {α : Type*} [DecidableEq α] (dim : α → ℕ) (a : α)
+public theorem unflatVal_cons_head {α : Type*} (dim : α → ℕ) (a : α)
     (rest : List α) (hpos : ∀ c ∈ a :: rest, 0 < dim c) (idx : ℕ) :
-    (unflatVal dim (a :: rest) hpos idx
-      ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩).val =
-      (idx / shapeProd dim rest) % dim a := by
-  simp only [unflatVal, ↓reduceDIte]
+    (unflatVal dim (a :: rest) hpos idx 0).val = (idx / shapeProd dim rest) % dim a := by
+  simp only [unflatVal, Fin.val_zero, ↓reduceDIte, Fin.val_cast]
 
-/-- Tail coordinate of `unflatVal` on `a :: rest` for `b ≠ a`. -/
-public theorem unflatVal_cons_tail {α : Type*} [DecidableEq α] (dim : α → ℕ) (a : α)
-    (rest : List α) (hpos : ∀ c ∈ a :: rest, 0 < dim c) (idx : ℕ)
-    (b : (a :: rest).toFinset) (hba : b.1 ≠ a) :
-    (unflatVal dim (a :: rest) hpos idx b).val =
+/-- Tail coordinate of `unflatVal` on `a :: rest`. -/
+public theorem unflatVal_cons_tail {α : Type*} (dim : α → ℕ) (a : α)
+    (rest : List α) (hpos : ∀ c ∈ a :: rest, 0 < dim c) (idx : ℕ) (j : Fin rest.length) :
+    (unflatVal dim (a :: rest) hpos idx j.succ).val =
       (unflatVal dim rest (fun c hc ↦ hpos c (List.mem_cons_of_mem a hc))
-        (idx % shapeProd dim rest)
-        ⟨b.1, List.mem_toFinset.mpr
-          ((List.mem_cons.mp (List.mem_toFinset.mp b.2)).resolve_left hba)⟩).val := by
-  simp only [unflatVal, hba, ↓reduceDIte]
+        (idx % shapeProd dim rest) j).val := by
+  simp only [unflatVal, Fin.val_succ, Nat.succ_ne_zero, ↓reduceDIte, Fin.val_cast]
+  congr 2
 
-/-- `unflatVal` is a left inverse to `flatIdx` on `Nodup` axis lists. -/
-public theorem unflatVal_flatIdx {α : Type*} [DecidableEq α] {dim : α → ℕ}
-    {axes : List α} (hnd : axes.Nodup) (hpos : ∀ a ∈ axes, 0 < dim a) (x : AxisVal dim axes) :
+/-- `unflatVal` is a left inverse to `flatIdx` on every axis list (including repeated labels). -/
+public theorem unflatVal_flatIdx {α : Type*} {dim : α → ℕ}
+    {axes : List α} (hpos : ∀ a ∈ axes, 0 < dim a) (x : PosVal dim axes) :
     unflatVal dim axes hpos (flatIdx dim axes x) = x := by
   induction axes with
   | nil =>
-      ext a
-      exact absurd (List.mem_toFinset.mp a.2) List.not_mem_nil
+      ext i
+      exact Fin.elim0 i
   | cons a rest ih =>
-      rw [List.nodup_cons] at hnd
       have hpos_rest : ∀ c ∈ rest, 0 < dim c := fun c hc ↦ hpos c (List.mem_cons_of_mem a hc)
       set s := shapeProd dim rest
       have hspos : 0 < s := shapeProd_pos hpos_rest
-      set xtail := restrictVal (fun _ h ↦ List.mem_cons_of_mem a h) x
+      set xtail : PosVal dim rest := fun j ↦ x j.succ
       have htail_lt : flatIdx dim rest xtail < s := flatIdx_lt hpos_rest xtail
-      ext b
-      simp only [unflatVal, flatIdx]
-      split_ifs with hba
-      · rcases b with ⟨bval, hbmem⟩
-        dsimp only at hba ⊢
-        subst hba
-        have hdiv :
-            ((x ⟨bval, List.mem_toFinset.mpr List.mem_cons_self⟩).val * s +
-              flatIdx dim rest xtail) / s =
-            (x ⟨bval, List.mem_toFinset.mpr List.mem_cons_self⟩).val := by
+      ext i
+      refine Fin.cases ?_ ?_ i
+      · rw [unflatVal_cons_head, flatIdx_cons]
+        have hdiv : ((x 0).val * s + flatIdx dim rest xtail) / s = (x 0).val := by
           rw [Nat.add_comm, Nat.mul_comm, Nat.add_mul_div_left _ _ hspos,
             Nat.div_eq_of_lt htail_lt, Nat.zero_add]
-        rw [hdiv, Nat.mod_eq_of_lt (x ⟨bval, List.mem_toFinset.mpr List.mem_cons_self⟩).isLt]
-      · have hmod :
-            ((x ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩).val * s +
-              flatIdx dim rest xtail) % s =
-            flatIdx dim rest xtail := by
+        rw [hdiv]
+        exact Nat.mod_eq_of_lt (x 0).isLt
+      · intro j
+        rw [unflatVal_cons_tail, flatIdx_cons]
+        have hmod : ((x 0).val * s + flatIdx dim rest xtail) % s = flatIdx dim rest xtail := by
           rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt htail_lt]
-        have hmem : b.1 ∈ rest :=
-          (List.mem_cons.mp (List.mem_toFinset.mp b.2)).resolve_left hba
         rw [hmod]
-        have hih := congr_arg (fun f ↦ (f ⟨b.1, List.mem_toFinset.mpr hmem⟩).val)
-          (ih hnd.2 hpos_rest xtail)
-        dsimp only [xtail] at hih
-        rw [restrictVal_apply] at hih
-        exact hih
+        exact congr_arg (fun f : PosVal dim rest ↦ (f j).val) (ih hpos_rest xtail)
 
 /-- `unflatVal` is a right inverse to `flatIdx` for every linear index
-`idx < shapeProd dim axes`. -/
-public theorem flatIdx_unflatVal {α : Type*} [DecidableEq α] {dim : α → ℕ}
-    {axes : List α} (hnd : axes.Nodup) (hpos : ∀ a ∈ axes, 0 < dim a)
+`idx < shapeProd dim axes` (on arbitrary axis lists including repeated labels). -/
+public theorem flatIdx_unflatVal {α : Type*} {dim : α → ℕ}
+    {axes : List α} (hpos : ∀ a ∈ axes, 0 < dim a)
     {idx : ℕ} (hidx : idx < shapeProd dim axes) :
     flatIdx dim axes (unflatVal dim axes hpos idx) = idx := by
   induction axes generalizing idx with
@@ -352,150 +361,143 @@ public theorem flatIdx_unflatVal {α : Type*} [DecidableEq α] {dim : α → ℕ
       simp only [flatIdx]
       omega
   | cons a rest ih =>
-      rw [List.nodup_cons] at hnd
       have hpos_rest : ∀ c ∈ rest, 0 < dim c := fun c hc ↦ hpos c (List.mem_cons_of_mem a hc)
       set s := shapeProd dim rest
       have hspos : 0 < s := shapeProd_pos hpos_rest
       rw [shapeProd_cons] at hidx
-      simp only [flatIdx]
-      have hhead : (unflatVal dim (a :: rest) hpos idx
-          ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩).val = idx / s := by
-        simp only [unflatVal, ↓reduceDIte]
-        have hdiv_lt : idx / s < dim a := by
-          rw [Nat.div_lt_iff_lt_mul hspos]
-          exact hidx
-        exact Nat.mod_eq_of_lt hdiv_lt
-      have htail :
-          restrictVal (fun _ h ↦ List.mem_cons_of_mem a h) (unflatVal dim (a :: rest) hpos idx) =
-            unflatVal dim rest hpos_rest (idx % s) := by
-        ext b
-        have hbmem : b.1 ∈ rest := List.mem_toFinset.mp b.2
-        have hne : b.1 ≠ a := fun h ↦ hnd.1 (h ▸ hbmem)
-        rw [restrictVal_apply]
-        simp only [unflatVal, hne, ↓reduceDIte]
-        rfl
-      rw [hhead, htail, ih hnd.2 hpos_rest (Nat.mod_lt idx hspos)]
-      rw [Nat.mul_comm (idx / s) s]
+      rw [flatIdx_cons, unflatVal_cons_head]
+      have hdiv_lt : idx / s < dim a := (Nat.div_lt_iff_lt_mul hspos).mpr hidx
+      rw [Nat.mod_eq_of_lt hdiv_lt]
+      have htail : (fun j : Fin rest.length ↦ unflatVal dim (a :: rest) hpos idx j.succ) =
+          unflatVal dim rest hpos_rest (idx % s) := by
+        ext j
+        exact unflatVal_cons_tail dim a rest hpos idx j
+      rw [htail, ih hpos_rest (Nat.mod_lt idx hspos), Nat.mul_comm (idx / s) s]
       exact Nat.div_add_mod idx s
 
-/-- Zeroing out the single coordinate along axis `a` in a multi-index `x`. -/
+/-- Zeroing out the single coordinate along axis `a` in a positional multi-index `x`. -/
 public def zeroAxis {α : Type*} [DecidableEq α] {dim : α → ℕ} {axes : List α}
-    (a : α) (ha : 0 < dim a) (x : AxisVal dim axes) : AxisVal dim axes :=
-  fun b ↦ if h : b.1 = a then ⟨0, h ▸ ha⟩ else x b
+    (a : α) (ha : 0 < dim a) (x : PosVal dim axes) : PosVal dim axes :=
+  fun i ↦ if h : axes[i] = a then ⟨0, h ▸ ha⟩ else x i
 
 /-- Zeroing out all coordinates in a list `L` of axes. -/
 public def zeroAxes {α : Type*} [DecidableEq α] {dim : α → ℕ} {axes : List α}
-    (L : List α) (hpos : ∀ a ∈ L, 0 < dim a) (x : AxisVal dim axes) : AxisVal dim axes :=
-  fun b ↦ if h : b.1 ∈ L then ⟨0, hpos b.1 h⟩ else x b
+    (L : List α) (hpos : ∀ a ∈ L, 0 < dim a) (x : PosVal dim axes) : PosVal dim axes :=
+  fun i ↦ if h : axes[i] ∈ L then ⟨0, hpos axes[i] h⟩ else x i
 
-/-- Extracting the coordinate `(x a).val` from the row-major linear index `flatIdx dim axes x`
-via integer division by `axisStride` and modulo `dim a`. -/
+/-- Extracting coordinate `(x i).val` from `flatIdx dim axes x` on duplicate-free `axes`
+via integer division by `axisStride` and modulo `dim axes[i]`. -/
 public theorem flatIdx_div_axisStride_mod {α : Type*} [DecidableEq α] {dim : α → ℕ}
     {axes : List α} (hnd : axes.Nodup) (hpos : ∀ b ∈ axes, 0 < dim b)
-    (a : axes.toFinset) (x : AxisVal dim axes) :
-    (flatIdx dim axes x / axisStride dim axes a.1) % dim a.1 = (x a).val := by
+    (i : Fin axes.length) (x : PosVal dim axes) :
+    (flatIdx dim axes x / axisStride dim axes axes[i]) % dim axes[i] = (x i).val := by
   induction axes with
-  | nil => exact absurd (List.mem_toFinset.mp a.2) List.not_mem_nil
+  | nil => exact Fin.elim0 i
   | cons b rest ih =>
       rw [List.nodup_cons] at hnd
       have hpos_rest : ∀ c ∈ rest, 0 < dim c := fun c hc ↦ hpos c (List.mem_cons_of_mem b hc)
-      simp only [flatIdx, axisStride]
-      set xtail := restrictVal (fun _ h ↦ List.mem_cons_of_mem b h) x
-      split_ifs with hba
-      · rcases a with ⟨aval, hamem⟩
-        dsimp only at hba ⊢
-        subst hba
+      refine Fin.cases ?_ ?_ i
+      · simp only [Fin.getElem_fin, Fin.val_zero, List.getElem_cons_zero, flatIdx_cons,
+          axisStride_cons, ↓reduceIte]
         have hspos : 0 < shapeProd dim rest := shapeProd_pos hpos_rest
-        have hlt : flatIdx dim rest xtail < shapeProd dim rest := flatIdx_lt hpos_rest xtail
+        have hlt : flatIdx dim rest (fun j ↦ x j.succ) < shapeProd dim rest :=
+          flatIdx_lt hpos_rest _
         rw [Nat.add_comm, Nat.mul_comm, Nat.add_mul_div_left _ _ hspos,
-          Nat.div_eq_of_lt hlt, Nat.zero_add, Nat.mod_eq_of_lt (x _).isLt]
-      · have hamem : a.1 ∈ rest :=
-          (List.mem_cons.mp (List.mem_toFinset.mp a.2)).resolve_left (Ne.symm hba)
-        have hst_pos : 0 < axisStride dim rest a.1 := axisStride_pos hpos_rest a.1
+          Nat.div_eq_of_lt hlt, Nat.zero_add]
+        exact Nat.mod_eq_of_lt (x 0).isLt
+      · intro j
+        have hne : b ≠ rest[j] := fun h ↦ hnd.1 (h ▸ List.getElem_mem j.isLt)
+        have hst : axisStride dim (b :: rest) rest[j.val] = axisStride dim rest rest[j.val] := by
+          rw [axisStride_cons, ite_eq_right_iff]
+          intro h
+          exact absurd h hne
+        simp only [Fin.getElem_fin, Fin.val_succ, List.getElem_cons_succ, flatIdx_cons]
+        rw [hst]
+        have hamem : rest[j] ∈ rest := List.getElem_mem j.isLt
+        have hst_pos : 0 < axisStride dim rest rest[j.val] :=
+          axisStride_pos hpos_rest rest[j.val]
         obtain ⟨k, hk⟩ := dim_mul_axisStride_dvd_shapeProd dim hamem
-        have hmul :
-            (x ⟨b, List.mem_toFinset.mpr List.mem_cons_self⟩).val * shapeProd dim rest =
-              ((x ⟨b, List.mem_toFinset.mpr List.mem_cons_self⟩).val * k * dim a.1) *
-                axisStride dim rest a.1 := by
-          rw [hk]
-          ring
-        rw [hmul, Nat.add_comm, Nat.add_mul_div_right _ _ hst_pos, Nat.add_mul_mod_self_right]
-        have hih := ih hnd.2 hpos_rest ⟨a.1, List.mem_toFinset.mpr hamem⟩ xtail
-        dsimp only [xtail] at hih
-        rw [restrictVal_apply] at hih
-        exact hih
+        have hmul : (x 0).val * shapeProd dim rest =
+            ((x 0).val * k * dim rest[j.val]) * axisStride dim rest rest[j.val] := by
+          simp only [Fin.getElem_fin] at hk
+          rw [hk]; ring
+        rw [hmul, Nat.add_comm]
+        rw [Nat.add_mul_div_right _ _ hst_pos, Nat.add_mul_mod_self_right]
+        exact ih hnd.2 hpos_rest j (fun t ↦ x t.succ)
 
-/-- Zeroing coordinate `a` decreases `flatIdx` by exactly `(x a).val * axisStride dim axes a`. -/
+/-- Zeroing coordinate `axes[i]` on duplicate-free `axes` decreases `flatIdx` by exactly
+`(x i).val * axisStride dim axes axes[i]`. -/
 public theorem flatIdx_zeroAxis {α : Type*} [DecidableEq α] {dim : α → ℕ}
     {axes : List α} (hnd : axes.Nodup) (hpos : ∀ b ∈ axes, 0 < dim b)
-    (a : axes.toFinset) (x : AxisVal dim axes) :
-    flatIdx dim axes (zeroAxis a.1 (hpos a.1 (List.mem_toFinset.mp a.2)) x) =
-      flatIdx dim axes x - (x a).val * axisStride dim axes a.1 := by
+    (i : Fin axes.length) (x : PosVal dim axes) :
+    flatIdx dim axes (zeroAxis axes[i] (hpos axes[i] (List.getElem_mem i.isLt)) x) =
+      flatIdx dim axes x - (x i).val * axisStride dim axes axes[i] := by
   induction axes with
-  | nil => exact absurd (List.mem_toFinset.mp a.2) List.not_mem_nil
+  | nil => exact Fin.elim0 i
   | cons b rest ih =>
       rw [List.nodup_cons] at hnd
       have hpos_rest : ∀ c ∈ rest, 0 < dim c := fun c hc ↦ hpos c (List.mem_cons_of_mem b hc)
-      simp only [flatIdx, axisStride]
-      split_ifs with hba
-      · rcases a with ⟨aval, hamem⟩
-        dsimp only at hba ⊢
-        subst hba
-        have hhead : (zeroAxis b (hpos b List.mem_cons_self) x
-            ⟨b, List.mem_toFinset.mpr List.mem_cons_self⟩).val = 0 := by
+      refine Fin.cases ?_ ?_ i
+      · have hhead : (zeroAxis (b :: rest)[(0 : Fin (b :: rest).length)]
+            (hpos b List.mem_cons_self) x 0).val = 0 := by
           simp only [zeroAxis, ↓reduceDIte]
-        have htail :
-            restrictVal (fun _ h ↦ List.mem_cons_of_mem b h)
-                (zeroAxis b (hpos b List.mem_cons_self) x) =
-              restrictVal (fun _ h ↦ List.mem_cons_of_mem b h) x := by
-          ext c
-          have hne : c.1 ≠ b := fun h ↦ hnd.1 (h ▸ List.mem_toFinset.mp c.2)
-          rw [restrictVal_apply, restrictVal_apply]
-          simp only [zeroAxis, hne, ↓reduceDIte]
-        rw [hhead, zero_mul, zero_add, htail, Nat.add_sub_cancel_left]
-      · have hamem : a.1 ∈ rest :=
-          (List.mem_cons.mp (List.mem_toFinset.mp a.2)).resolve_left (Ne.symm hba)
-        have hhead : (zeroAxis a.1 (hpos a.1 (List.mem_toFinset.mp a.2)) x
-            ⟨b, List.mem_toFinset.mpr List.mem_cons_self⟩).val =
-            (x ⟨b, List.mem_toFinset.mpr List.mem_cons_self⟩).val := by
-          simp only [zeroAxis, hba, ↓reduceDIte]
-        have htail :
-            restrictVal (fun _ h ↦ List.mem_cons_of_mem b h)
-                (zeroAxis a.1 (hpos a.1 (List.mem_toFinset.mp a.2)) x) =
-              zeroAxis a.1 (hpos_rest a.1 hamem)
-                (restrictVal (fun _ h ↦ List.mem_cons_of_mem b h) x) := by
-          ext c
-          rw [restrictVal_apply]
+        have htail : (fun j : Fin rest.length ↦
+            zeroAxis (b :: rest)[(0 : Fin (b :: rest).length)]
+              (hpos b List.mem_cons_self) x j.succ) =
+            fun j : Fin rest.length ↦ x j.succ := by
+          ext j
+          have hne : (b :: rest)[j.succ] ≠ (b :: rest)[(0 : Fin (b :: rest).length)] :=
+            fun h ↦ hnd.1 ((show rest[j] = b from h) ▸ List.getElem_mem j.isLt)
           simp only [zeroAxis]
-          split_ifs
+          split_ifs with hc
+          · exact absurd hc hne
           · rfl
-          · rw [restrictVal_apply]
-        rw [hhead, htail, ih hnd.2 hpos_rest ⟨a.1, List.mem_toFinset.mpr hamem⟩
-          (restrictVal (fun _ h ↦ List.mem_cons_of_mem b h) x)]
-        have hxa : (restrictVal (fun _ h ↦ List.mem_cons_of_mem b h) x
-            ⟨a.1, List.mem_toFinset.mpr hamem⟩).val = (x a).val := by
-          rw [restrictVal_apply]
-        have hle : (x a).val * axisStride dim rest a.1 ≤
-            flatIdx dim rest (restrictVal (fun _ h ↦ List.mem_cons_of_mem b h) x) := by
-          have hcoord := flatIdx_div_axisStride_mod hnd.2 hpos_rest
-            ⟨a.1, List.mem_toFinset.mpr hamem⟩
-            (restrictVal (fun _ h ↦ List.mem_cons_of_mem b h) x)
-          rw [hxa] at hcoord
+        have hst : axisStride dim (b :: rest) (b :: rest)[(0 : Fin (b :: rest).length)] =
+            shapeProd dim rest := by
+          simp only [Fin.getElem_fin, Fin.val_zero, List.getElem_cons_zero, axisStride_cons,
+            ↓reduceIte]
+        rw [flatIdx_cons, flatIdx_cons, hst, hhead, zero_mul, zero_add, htail,
+          Nat.add_sub_cancel_left]
+      · intro j
+        have hne : b ≠ rest[j] := fun h ↦ hnd.1 (h ▸ List.getElem_mem j.isLt)
+        have hne' : (b :: rest)[(0 : Fin (b :: rest).length)] ≠
+            (b :: rest)[j.succ] := hne
+        have hhead : (zeroAxis (b :: rest)[j.succ]
+            (hpos _ (List.getElem_mem j.succ.isLt)) x 0).val = (x 0).val := by
+          simp only [zeroAxis]
+          split_ifs with hc
+          · exact absurd hc hne'
+          · rfl
+        have htail : (fun t : Fin rest.length ↦
+            zeroAxis (b :: rest)[j.succ] (hpos _ (List.getElem_mem j.succ.isLt)) x t.succ) =
+            zeroAxis rest[j] (hpos_rest rest[j] (List.getElem_mem j.isLt))
+              (fun t ↦ x t.succ) := by
+          ext t
+          rfl
+        have hst : axisStride dim (b :: rest) (b :: rest)[j.succ] =
+            axisStride dim rest rest[j] := by
+          change axisStride dim (b :: rest) rest[j] = axisStride dim rest rest[j]
+          rw [axisStride_cons, ite_eq_right_iff]
+          intro h
+          exact absurd h hne
+        rw [flatIdx_cons, flatIdx_cons, hst, hhead, htail,
+          ih hnd.2 hpos_rest j (fun t ↦ x t.succ)]
+        have hle : (x j.succ).val * axisStride dim rest rest[j] ≤
+            flatIdx dim rest (fun t ↦ x t.succ) := by
+          have hcoord := flatIdx_div_axisStride_mod hnd.2 hpos_rest j (fun t ↦ x t.succ)
           rw [← hcoord]
-          calc ((flatIdx dim rest _ / axisStride dim rest a.1) % dim a.1) *
-                axisStride dim rest a.1
-              ≤ (flatIdx dim rest _ / axisStride dim rest a.1) * axisStride dim rest a.1 :=
-                Nat.mul_le_mul_right _ (Nat.mod_le _ _)
-            _ ≤ flatIdx dim rest _ := Nat.div_mul_le_self _ _
-        rw [hxa]
-        dsimp only
+          calc ((flatIdx dim rest (fun t ↦ x t.succ) / axisStride dim rest rest[j]) %
+                dim rest[j]) * axisStride dim rest rest[j]
+              ≤ (flatIdx dim rest (fun t ↦ x t.succ) / axisStride dim rest rest[j]) *
+                  axisStride dim rest rest[j] := Nat.mul_le_mul_right _ (Nat.mod_le _ _)
+            _ ≤ flatIdx dim rest (fun t ↦ x t.succ) := Nat.div_mul_le_self _ _
         omega
 
 /-! ### Row-Major Slot Packing and Unpacking (`main.tex:225, 418, 484`) -/
 
 /-- Pack a tensor `T : Tensor dim axes R` in row-major order into the first `shapeProd dim axes`
 slots of an `S`-slot vector, zeroing all unused slots `≥ shapeProd dim axes`. -/
-public def packTensor {α R : Type*} [DecidableEq α] [Zero R] {dim : α → ℕ}
+public def packTensor {α R : Type*} [Zero R] {dim : α → ℕ}
     {axes : List α} (hpos : ∀ a ∈ axes, 0 < dim a) {S : ℕ}
     (T : Tensor dim axes R) : Fin S → R :=
   fun i ↦
@@ -504,22 +506,22 @@ public def packTensor {α R : Type*} [DecidableEq α] [Zero R] {dim : α → ℕ
     else 0
 
 /-- Unpack a tensor `Tensor dim axes R` from an `S`-slot vector by reading slot `flatIdx x`. -/
-public def unpackTensor {α R : Type*} [DecidableEq α] {dim : α → ℕ}
+public def unpackTensor {α R : Type*} {dim : α → ℕ}
     {axes : List α} (hpos : ∀ a ∈ axes, 0 < dim a) {S : ℕ}
     (hfit : shapeProd dim axes ≤ S) (v : Fin S → R) : Tensor dim axes R :=
   fun x ↦ v ⟨flatIdx dim axes x, lt_of_lt_of_le (flatIdx_lt hpos x) hfit⟩
 
-/-- Reading `packTensor T` at slot `flatIdx x` recovers `T x`. -/
-public theorem packTensor_flatIdx {α R : Type*} [DecidableEq α] [Zero R] {dim : α → ℕ}
-    {axes : List α} (hnd : axes.Nodup) (hpos : ∀ a ∈ axes, 0 < dim a)
-    {S : ℕ} (hfit : shapeProd dim axes ≤ S) (T : Tensor dim axes R) (x : AxisVal dim axes) :
+/-- Reading `packTensor T` at slot `flatIdx x` recovers `T x` (for arbitrary axis lists). -/
+public theorem packTensor_flatIdx {α R : Type*} [Zero R] {dim : α → ℕ}
+    {axes : List α} (hpos : ∀ a ∈ axes, 0 < dim a)
+    {S : ℕ} (hfit : shapeProd dim axes ≤ S) (T : Tensor dim axes R) (x : PosVal dim axes) :
     packTensor (S := S) hpos T ⟨flatIdx dim axes x, lt_of_lt_of_le (flatIdx_lt hpos x) hfit⟩ =
       T x := by
   unfold packTensor
-  simp only [flatIdx_lt hpos x, ↓reduceIte, unflatVal_flatIdx hnd hpos x]
+  simp only [flatIdx_lt hpos x, ↓reduceIte, unflatVal_flatIdx hpos x]
 
 /-- `packTensor` vanishes on all unused slots `≥ shapeProd dim axes`. -/
-public theorem packTensor_eq_zero_of_ge {α R : Type*} [DecidableEq α] [Zero R] {dim : α → ℕ}
+public theorem packTensor_eq_zero_of_ge {α R : Type*} [Zero R] {dim : α → ℕ}
     {axes : List α} (hpos : ∀ a ∈ axes, 0 < dim a) {S : ℕ}
     (T : Tensor dim axes R) {i : Fin S} (hge : shapeProd dim axes ≤ i.val) :
     packTensor hpos T i = 0 := by
@@ -527,16 +529,16 @@ public theorem packTensor_eq_zero_of_ge {α R : Type*} [DecidableEq α] [Zero R]
   simp only [not_lt.mpr hge, ↓reduceIte]
 
 /-- Unpacking a packed tensor recovers the original tensor identically. -/
-public theorem unpackTensor_packTensor {α R : Type*} [DecidableEq α] [Zero R] {dim : α → ℕ}
-    {axes : List α} (hnd : axes.Nodup) (hpos : ∀ a ∈ axes, 0 < dim a)
+public theorem unpackTensor_packTensor {α R : Type*} [Zero R] {dim : α → ℕ}
+    {axes : List α} (hpos : ∀ a ∈ axes, 0 < dim a)
     {S : ℕ} (hfit : shapeProd dim axes ≤ S) (T : Tensor dim axes R) :
     unpackTensor hpos hfit (packTensor (S := S) hpos T) = T := by
   ext x
-  exact packTensor_flatIdx hnd hpos hfit T x
+  exact packTensor_flatIdx hpos hfit T x
 
 /-- Pointwise `k`-ary product of packed tensors equals packing their Hadamard product (for `k ≥ 1`,
 so unused zero slots stay `0`). -/
-public theorem prod_packTensor {α R : Type*} [DecidableEq α] [CommSemiring R] {dim : α → ℕ}
+public theorem prod_packTensor {α R : Type*} [CommSemiring R] {dim : α → ℕ}
     {axes : List α} (hpos : ∀ a ∈ axes, 0 < dim a) {S k : ℕ} (hk : 1 ≤ k)
     (Ts : Fin k → Tensor dim axes R) :
     (fun i : Fin S ↦ ∏ r : Fin k, packTensor hpos (Ts r) i) =
@@ -550,28 +552,44 @@ public theorem prod_packTensor {α R : Type*} [DecidableEq α] [CommSemiring R] 
 
 /-! ### Step 1a: Outer Expansion = NOP vs. BSGS Alignment (`main.tex:423–438`) -/
 
-private theorem flatIdx_eq_zero_of_all_zero {α : Type*} [DecidableEq α] (dim : α → ℕ) :
-    ∀ (axes : List α) (y : AxisVal dim axes),
-      (∀ a : axes.toFinset, (y a).val = 0) → flatIdx dim axes y = 0
+private theorem flatIdx_eq_zero_of_all_zero {α : Type*} (dim : α → ℕ) :
+    ∀ (axes : List α) (y : PosVal dim axes),
+      (∀ i : Fin axes.length, (y i).val = 0) → flatIdx dim axes y = 0
   | [], _, _ => rfl
-  | a :: rest, y, hall => by
-      simp only [flatIdx]
-      rw [hall ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩, zero_mul, zero_add]
-      exact flatIdx_eq_zero_of_all_zero dim rest
-        (restrictVal (fun _ h ↦ List.mem_cons_of_mem a h) y)
-        (fun b ↦ by
-          rw [restrictVal_apply]
-          exact hall _)
+  | _ :: rest, y, hall => by
+      rw [flatIdx_cons, hall 0, zero_mul, zero_add]
+      exact flatIdx_eq_zero_of_all_zero dim rest (fun j ↦ y j.succ) (fun j ↦ hall j.succ)
 
-/-- Tensor-level expansion placing `T` (shape `axes₁`) into the zero-slice of all missing axes
-in `axes₂ ⊇ axes₁` (`main.tex:429, 436`). -/
+/-- Tensor-level expansion placing `T` (shape `axes₁`) into the label-consistent zero-slice of
+all missing axes in `axes₂ ⊇ axes₁` (`main.tex:429, 436`). When `axes₁` has repeated labels
+(e.g. `"ii->"`), this extracts the diagonal into `axes₂`; when `axes₂` has repeated labels (e.g.
+`"i->ii"`), inconsistent off-diagonal coordinates are set to `0`. -/
 public def expandPlace {α R : Type*} [DecidableEq α] [Zero R] {dim : α → ℕ}
     {axes₁ axes₂ : List α} (hsub : ∀ a ∈ axes₁, a ∈ axes₂)
     (T : Tensor dim axes₁ R) : Tensor dim axes₂ R :=
   fun x ↦
-    if ∀ a : axes₂.toFinset, a.1 ∉ axes₁ → (x a).val = 0 then
-      T (restrictVal hsub x)
+    if PosVal.Consistent x ∧ ∀ j : Fin axes₂.length, axes₂[j] ∉ axes₁ → (x j).val = 0 then
+      T (restrictPos hsub x)
     else 0
+
+/-- When `axes₁ ⊆ axes₂` and every label of `axes₂` lies in `axes₁`, `expandPlace` coincides
+with `diagPlace`. -/
+public theorem expandPlace_eq_diagPlace {α R : Type*} [DecidableEq α] [Zero R] {dim : α → ℕ}
+    {axes₁ axes₂ : List α} (hsub : ∀ a ∈ axes₁, a ∈ axes₂) (hcov : ∀ a ∈ axes₂, a ∈ axes₁)
+    (T : Tensor dim axes₁ R) :
+    expandPlace hsub T = diagPlace hsub T := by
+  ext y
+  unfold expandPlace
+  rw [diagPlace_apply]
+  by_cases hy : PosVal.Consistent y
+  · have hvac : ∀ j : Fin axes₂.length, axes₂[j] ∉ axes₁ → (y j).val = 0 := fun j hnj ↦
+      absurd (hcov _ (List.getElem_mem j.isLt)) hnj
+    rw [ite_eq_left_of_eq_true _ _ (eq_true ⟨hy, hvac⟩),
+      ite_eq_left_of_eq_true _ _ (eq_true hy)]
+  · have hn : ¬ (PosVal.Consistent y ∧ ∀ j : Fin axes₂.length, axes₂[j] ∉ axes₁ → (y j).val = 0) :=
+      fun h ↦ hy h.1
+    rw [ite_eq_right_of_eq_false _ _ (eq_false hn),
+      ite_eq_right_of_eq_false _ _ (eq_false hy)]
 
 /-- Outer dimension expansion is a `nop` in FHE (`main.tex:435–437`): prepending outer dimensions
 `outerAxes` before `axes₁` leaves the packed slot vector completely unchanged (0 rotations, 0
@@ -587,7 +605,6 @@ public theorem outerExpand_eq_nop {α R : Type*} [DecidableEq α] [Zero R] {dim 
   have hposO : ∀ a ∈ outerAxes, 0 < dim a := fun a ha ↦ hpos a (List.mem_append_left axes₁ ha)
   have hd : outerAxes.Disjoint axes₁ :=
     fun _ ha hb ↦ (List.nodup_append.mp hnd).2.2 _ ha _ hb rfl
-  have hnd₁ : axes₁.Nodup := (List.nodup_append.mp hnd).2.1
   ext i
   unfold packTensor expandPlace
   by_cases hi₁ : i.val < shapeProd dim axes₁
@@ -598,89 +615,97 @@ public theorem outerExpand_eq_nop {α R : Type*} [DecidableEq α] [Zero R] {dim 
         _ ≤ shapeProd dim outerAxes * shapeProd dim axes₁ :=
           Nat.mul_le_mul_right _ (shapeProd_pos hposO)
     simp only [hi₁, hi₂, ↓reduceIte]
-    let zO : AxisVal dim outerAxes := fun a ↦ ⟨0, hposO a.1 (List.mem_toFinset.mp a.2)⟩
-    let x₁ : AxisVal dim axes₁ := unflatVal dim axes₁ hpos₁ i.val
+    let zO : PosVal dim outerAxes := fun k ↦ ⟨0, hposO _ (List.getElem_mem k.isLt)⟩
+    let x₁ : PosVal dim axes₁ := unflatVal dim axes₁ hpos₁ i.val
     have hzO_flat : flatIdx dim outerAxes zO = 0 :=
       flatIdx_eq_zero_of_all_zero dim outerAxes zO (fun _ ↦ rfl)
-    have hunflat : unflatVal dim (outerAxes ++ axes₁) hpos i.val = joinVal zO x₁ := by
-      have hflat : flatIdx dim (outerAxes ++ axes₁) (joinVal zO x₁) = i.val := by
-        rw [flatIdx_append dim hd zO x₁, hzO_flat, zero_mul, zero_add,
-          flatIdx_unflatVal hnd₁ hpos₁ hi₁]
-      rw [← hflat, unflatVal_flatIdx hnd hpos]
+    have hunflat : unflatVal dim (outerAxes ++ axes₁) hpos i.val = joinPos zO x₁ := by
+      have hflat : flatIdx dim (outerAxes ++ axes₁) (joinPos zO x₁) = i.val := by
+        rw [flatIdx_append dim zO x₁, hzO_flat, zero_mul, zero_add, flatIdx_unflatVal hpos₁ hi₁]
+      rw [← hflat, unflatVal_flatIdx hpos]
     rw [hunflat]
-    have hall : ∀ a : (outerAxes ++ axes₁).toFinset, a.1 ∉ axes₁ → (joinVal zO x₁ a).val = 0 := by
-      intro a hna₁
-      have haO : a.1 ∈ outerAxes :=
-        (List.mem_append.mp (List.mem_toFinset.mp a.2)).resolve_right hna₁
-      rw [joinVal_apply_left zO x₁ a haO]
-    split_ifs
-    rw [restrictVal_joinVal_right hd]
+    have hcons : PosVal.Consistent (joinPos zO x₁) := PosVal.consistent_of_nodup hnd _
+    have hall : ∀ j : Fin (outerAxes ++ axes₁).length,
+        (outerAxes ++ axes₁)[j] ∉ axes₁ → (joinPos zO x₁ j).val = 0 := by
+      intro j hna₁
+      have hj_lt : j.val < outerAxes.length := by
+        by_contra hge
+        have hle : outerAxes.length ≤ j.val := Nat.le_of_not_lt hge
+        have hmem : (outerAxes ++ axes₁)[j] ∈ axes₁ := by
+          change (outerAxes ++ axes₁)[j.val] ∈ axes₁
+          rw [List.getElem_append_right hle]
+          exact List.getElem_mem
+            (Nat.sub_lt_left_of_lt_add hle (List.length_append ▸ j.isLt))
+        exact hna₁ hmem
+      exact joinPos_left zO x₁ ⟨j.val, hj_lt⟩
+    rw [ite_eq_left_of_eq_true _ _ (eq_true ⟨hcons, hall⟩)]
+    congr 1
+    ext k
+    exact restrictPos_joinPos_right hnd (fun _ h ↦ List.mem_append_right outerAxes h) zO x₁ k k rfl
   · simp only [hi₁, ↓reduceIte]
     by_cases hi₂ : i.val < shapeProd dim (outerAxes ++ axes₁)
     · simp only [hi₂, ↓reduceIte]
-      have hnot : ¬ ∀ a : (outerAxes ++ axes₁).toFinset, a.1 ∉ axes₁ →
-          (unflatVal dim (outerAxes ++ axes₁) hpos i.val a).val = 0 := by
-        intro hall
+      have hnot : ¬ (PosVal.Consistent (unflatVal dim (outerAxes ++ axes₁) hpos i.val) ∧
+          ∀ j : Fin (outerAxes ++ axes₁).length,
+            (outerAxes ++ axes₁)[j] ∉ axes₁ →
+            (unflatVal dim (outerAxes ++ axes₁) hpos i.val j).val = 0) := by
+        rintro ⟨_, hall⟩
         set x := unflatVal dim (outerAxes ++ axes₁) hpos i.val
-        have hxO : flatIdx dim outerAxes
-            (restrictVal (fun _ h ↦ List.mem_append_left axes₁ h) x) = 0 := by
+        have hxO : flatIdx dim outerAxes (splitPosLeft x) = 0 := by
           apply flatIdx_eq_zero_of_all_zero
-          intro a
-          have haO : a.1 ∈ outerAxes := List.mem_toFinset.mp a.2
-          rw [restrictVal_apply]
-          exact hall ⟨a.1, List.mem_toFinset.mpr (List.mem_append_left axes₁ haO)⟩
-            (fun ha₁ ↦ hd haO ha₁)
-        have hflat : i.val = flatIdx dim axes₁
-            (restrictVal (fun _ h ↦ List.mem_append_right outerAxes h) x) := by
-          calc i.val = flatIdx dim (outerAxes ++ axes₁) x :=
-                (flatIdx_unflatVal hnd hpos hi₂).symm
-            _ = flatIdx dim (outerAxes ++ axes₁)
-                  (joinVal (restrictVal (fun _ h ↦ List.mem_append_left axes₁ h) x)
-                    (restrictVal (fun _ h ↦ List.mem_append_right outerAxes h) x)) := by
-                  rw [joinVal_restrictVal]
-            _ = flatIdx dim outerAxes
-                  (restrictVal (fun _ h ↦ List.mem_append_left axes₁ h) x) *
-                  shapeProd dim axes₁ +
-                flatIdx dim axes₁
-                  (restrictVal (fun _ h ↦ List.mem_append_right outerAxes h) x) :=
-                  flatIdx_append dim hd _ _
-            _ = flatIdx dim axes₁
-                  (restrictVal (fun _ h ↦ List.mem_append_right outerAxes h) x) := by
-                  rw [hxO, zero_mul, zero_add]
+          intro k
+          have hkmem : (outerAxes ++ axes₁)[(⟨k.val, by rw [List.length_append]; omega⟩ :
+              Fin (outerAxes ++ axes₁).length)] = outerAxes[k] := by
+            change (outerAxes ++ axes₁)[k.val] = outerAxes[k.val]
+            exact List.getElem_append_left k.isLt
+          have hna : (outerAxes ++ axes₁)[(⟨k.val, by rw [List.length_append]; omega⟩ :
+              Fin (outerAxes ++ axes₁).length)] ∉ axes₁ := by
+            rw [hkmem]
+            exact fun ha₁ ↦ hd (List.getElem_mem k.isLt) ha₁
+          rw [splitPosLeft_apply]
+          exact hall ⟨k.val, by rw [List.length_append]; omega⟩ hna
+        have hflat : i.val = flatIdx dim axes₁ (splitPosRight x) := by
+          calc i.val = flatIdx dim (outerAxes ++ axes₁) x := (flatIdx_unflatVal hpos hi₂).symm
+            _ = flatIdx dim (outerAxes ++ axes₁) (joinPos (splitPosLeft x) (splitPosRight x)) := by
+                  rw [joinPos_splitPos]
+            _ = flatIdx dim outerAxes (splitPosLeft x) * shapeProd dim axes₁ +
+                  flatIdx dim axes₁ (splitPosRight x) := flatIdx_append dim _ _
+            _ = flatIdx dim axes₁ (splitPosRight x) := by rw [hxO, zero_mul, zero_add]
         exact hi₁ (hflat ▸ flatIdx_lt hpos₁ _)
-      simp only [hnot, ↓reduceIte]
+      rw [ite_eq_right_of_eq_false _ _ (eq_false hnot)]
     · simp only [hi₂, ↓reduceIte]
 
 /-- Source-slot lookup map for aligning operand `axes₁` into broadcast shape `axes₂`
-(`main.tex:429, 432, 487`). -/
+(`main.tex:429, 432, 487`). Handles arbitrary axis lists including repeated intra-operand or
+repeated output labels. -/
 public def expandAlignSrc {α : Type*} [DecidableEq α] {dim : α → ℕ}
     {axes₁ axes₂ : List α} (hsub : ∀ a ∈ axes₁, a ∈ axes₂)
     (hpos₁ : ∀ a ∈ axes₁, 0 < dim a) (hpos₂ : ∀ a ∈ axes₂, 0 < dim a)
     {S : ℕ} (hfit₁ : shapeProd dim axes₁ ≤ S) (i : Fin S) : Option (Fin S) :=
   if i.val < shapeProd dim axes₂ then
     let x := unflatVal dim axes₂ hpos₂ i.val
-    if ∀ a : axes₂.toFinset, a.1 ∉ axes₁ → (x a).val = 0 then
-      some ⟨flatIdx dim axes₁ (restrictVal hsub x),
+    if PosVal.Consistent x ∧ ∀ j : Fin axes₂.length, axes₂[j] ∉ axes₁ → (x j).val = 0 then
+      some ⟨flatIdx dim axes₁ (restrictPos hsub x),
         lt_of_lt_of_le (flatIdx_lt hpos₁ _) hfit₁⟩
     else none
   else none
 
 /-- Evaluation formula for `expandAlignSrc` on an active slot `i < shapeProd dim axes₂` whose
-multi-index `x = unflatVal dim axes₂ hpos₂ i.val` vanishes on all missing axes. -/
+multi-index `x = unflatVal dim axes₂ hpos₂ i.val` is consistent and vanishes on missing axes. -/
 public theorem expandAlignSrc_eq_some_of_zero {α : Type*} [DecidableEq α] {dim : α → ℕ}
     {axes₁ axes₂ : List α} (hsub : ∀ a ∈ axes₁, a ∈ axes₂)
     (hpos₁ : ∀ a ∈ axes₁, 0 < dim a) (hpos₂ : ∀ a ∈ axes₂, 0 < dim a)
     {S : ℕ} (hfit₁ : shapeProd dim axes₁ ≤ S) (i : Fin S)
     (hi : i.val < shapeProd dim axes₂)
-    (hzero : ∀ a : axes₂.toFinset, a.1 ∉ axes₁ →
-      (unflatVal dim axes₂ hpos₂ i.val a).val = 0) :
+    (hcons : PosVal.Consistent (unflatVal dim axes₂ hpos₂ i.val))
+    (hzero : ∀ j : Fin axes₂.length, axes₂[j] ∉ axes₁ →
+      (unflatVal dim axes₂ hpos₂ i.val j).val = 0) :
     expandAlignSrc hsub hpos₁ hpos₂ hfit₁ i =
-      some ⟨flatIdx dim axes₁ (restrictVal hsub (unflatVal dim axes₂ hpos₂ i.val)),
+      some ⟨flatIdx dim axes₁ (restrictPos hsub (unflatVal dim axes₂ hpos₂ i.val)),
         lt_of_lt_of_le (flatIdx_lt hpos₁ _) hfit₁⟩ := by
   unfold expandAlignSrc
   simp only [hi, ↓reduceIte]
-  split_ifs
-  rfl
+  exact ite_eq_left_of_eq_true _ _ (eq_true ⟨hcons, hzero⟩)
 
 /-- Evaluation formula for `expandAlignSrc` on a placeholder slot where some missing axis has a
 nonzero coordinate. -/
@@ -688,21 +713,41 @@ public theorem expandAlignSrc_eq_none_of_nonzero {α : Type*} [DecidableEq α] {
     {axes₁ axes₂ : List α} (hsub : ∀ a ∈ axes₁, a ∈ axes₂)
     (hpos₁ : ∀ a ∈ axes₁, 0 < dim a) (hpos₂ : ∀ a ∈ axes₂, 0 < dim a)
     {S : ℕ} (hfit₁ : shapeProd dim axes₁ ≤ S) (i : Fin S)
-    (a : axes₂.toFinset) (hna : a.1 ∉ axes₁)
-    (hnz : (unflatVal dim axes₂ hpos₂ i.val a).val ≠ 0) :
+    (j : Fin axes₂.length) (hna : axes₂[j] ∉ axes₁)
+    (hnz : (unflatVal dim axes₂ hpos₂ i.val j).val ≠ 0) :
     expandAlignSrc hsub hpos₁ hpos₂ hfit₁ i = none := by
   unfold expandAlignSrc
   by_cases hi : i.val < shapeProd dim axes₂
   · simp only [hi, ↓reduceIte]
-    split_ifs with hall
-    · exact absurd (hall a hna) hnz
-    · rfl
+    have hnot : ¬ (PosVal.Consistent (unflatVal dim axes₂ hpos₂ i.val) ∧
+        ∀ t : Fin axes₂.length, axes₂[t] ∉ axes₁ →
+          (unflatVal dim axes₂ hpos₂ i.val t).val = 0) :=
+      fun h ↦ hnz (h.2 j hna)
+    exact ite_eq_right_of_eq_false _ _ (eq_false hnot)
+  · simp only [hi, ↓reduceIte]
+
+/-- Evaluation formula for `expandAlignSrc` on an inconsistent diagonal placeholder slot. -/
+public theorem expandAlignSrc_eq_none_of_inconsistent {α : Type*} [DecidableEq α] {dim : α → ℕ}
+    {axes₁ axes₂ : List α} (hsub : ∀ a ∈ axes₁, a ∈ axes₂)
+    (hpos₁ : ∀ a ∈ axes₁, 0 < dim a) (hpos₂ : ∀ a ∈ axes₂, 0 < dim a)
+    {S : ℕ} (hfit₁ : shapeProd dim axes₁ ≤ S) (i : Fin S)
+    (hnc : ¬ PosVal.Consistent (unflatVal dim axes₂ hpos₂ i.val)) :
+    expandAlignSrc hsub hpos₁ hpos₂ hfit₁ i = none := by
+  unfold expandAlignSrc
+  by_cases hi : i.val < shapeProd dim axes₂
+  · simp only [hi, ↓reduceIte]
+    have hnot : ¬ (PosVal.Consistent (unflatVal dim axes₂ hpos₂ i.val) ∧
+        ∀ t : Fin axes₂.length, axes₂[t] ∉ axes₁ →
+          (unflatVal dim axes₂ hpos₂ i.val t).val = 0) :=
+      fun h ↦ hnc h.1
+    exact ite_eq_right_of_eq_false _ _ (eq_false hnot)
   · simp only [hi, ↓reduceIte]
 
 /-- BSGS slot-alignment computes `packTensor (expandPlace T)` identically for every `S ≤ n₁ * n₂`
-(`main.tex:428–433, 487`). -/
+and arbitrary axis lists (including repeated intra-operand or output labels,
+`main.tex:428–433, 487`). -/
 public theorem bsgs_expand_eq_pack_expandPlace {α R : Type*} [DecidableEq α] [CommSemiring R]
-    {dim : α → ℕ} {axes₁ axes₂ : List α} (hnd₁ : axes₁.Nodup)
+    {dim : α → ℕ} {axes₁ axes₂ : List α}
     (hsub : ∀ a ∈ axes₁, a ∈ axes₂) (hpos₁ : ∀ a ∈ axes₁, 0 < dim a)
     (hpos₂ : ∀ a ∈ axes₂, 0 < dim a) {S : ℕ} [NeZero S]
     (hfit₁ : shapeProd dim axes₁ ≤ S) {n₁ n₂ : ℕ} (hbsgs : S ≤ n₁ * n₂)
@@ -715,11 +760,17 @@ public theorem bsgs_expand_eq_pack_expandPlace {α R : Type*} [DecidableEq α] [
   unfold expandAlignSrc packTensor expandPlace
   by_cases hi : i.val < shapeProd dim axes₂
   · simp only [hi, ↓reduceIte]
-    split_ifs with hall
-    · simp only [Option.elim_some]
-      have hlt := flatIdx_lt hpos₁ (restrictVal hsub (unflatVal dim axes₂ hpos₂ i.val))
-      simp only [hlt, ↓reduceIte, unflatVal_flatIdx hnd₁ hpos₁]
-    · rfl
+    by_cases hcond : PosVal.Consistent (unflatVal dim axes₂ hpos₂ i.val) ∧
+        ∀ j : Fin axes₂.length, axes₂[j] ∉ axes₁ →
+          (unflatVal dim axes₂ hpos₂ i.val j).val = 0
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true hcond),
+        ite_eq_left_of_eq_true _ _ (eq_true hcond)]
+      simp only [Option.elim_some]
+      have hlt := flatIdx_lt hpos₁ (restrictPos hsub (unflatVal dim axes₂ hpos₂ i.val))
+      simp only [hlt, ↓reduceIte, unflatVal_flatIdx hpos₁]
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false hcond),
+        ite_eq_right_of_eq_false _ _ (eq_false hcond)]
+      rfl
   · simp only [hi, ↓reduceIte, Option.elim_none]
 
 /-- Adaptive EinHops operand alignment: executes a `nop` when `axes₁` is a suffix of `axes₂`
@@ -733,10 +784,21 @@ public def alignOperandSlots {α R : Type*} [DecidableEq α] [CommSemiring R] {d
   if axes₁ <:+ axes₂ then v
   else bsgsMatVec (slotAlignMatrix (expandAlignSrc hsub hpos₁ hpos₂ hfit₁)) n₁ n₂ v
 
+/-- Expansion of `alignOperandSlots`. -/
+public theorem alignOperandSlots_eq {α R : Type*} [DecidableEq α] [CommSemiring R]
+    {dim : α → ℕ} {axes₁ axes₂ : List α} (hsub : ∀ a ∈ axes₁, a ∈ axes₂)
+    (hpos₁ : ∀ a ∈ axes₁, 0 < dim a) (hpos₂ : ∀ a ∈ axes₂, 0 < dim a)
+    {S : ℕ} [NeZero S] (hfit₁ : shapeProd dim axes₁ ≤ S) (n₁ n₂ : ℕ)
+    (v : Fin S → R) :
+    alignOperandSlots hsub hpos₁ hpos₂ hfit₁ n₁ n₂ v =
+      if axes₁ <:+ axes₂ then v
+      else bsgsMatVec (slotAlignMatrix (expandAlignSrc hsub hpos₁ hpos₂ hfit₁)) n₁ n₂ v := by
+  rfl
+
 /-- Both branches of `alignOperandSlots` (outer-expansion NOP and BSGS alignment) produce
 `packTensor (expandPlace T)`. -/
 public theorem alignOperandSlots_eq_pack_expandPlace {α R : Type*} [DecidableEq α]
-    [CommSemiring R] {dim : α → ℕ} {axes₁ axes₂ : List α} (hnd₁ : axes₁.Nodup)
+    [CommSemiring R] {dim : α → ℕ} {axes₁ axes₂ : List α}
     (hnd₂ : axes₂.Nodup) (hsub : ∀ a ∈ axes₁, a ∈ axes₂) (hpos₁ : ∀ a ∈ axes₁, 0 < dim a)
     (hpos₂ : ∀ a ∈ axes₂, 0 < dim a) {S : ℕ} [NeZero S]
     (hfit₁ : shapeProd dim axes₁ ≤ S) {n₁ n₂ : ℕ} (hbsgs : S ≤ n₁ * n₂)
@@ -747,7 +809,7 @@ public theorem alignOperandSlots_eq_pack_expandPlace {α R : Type*} [DecidableEq
   split_ifs with hsuf
   · rcases hsuf with ⟨outer, rfl⟩
     exact (outerExpand_eq_nop hnd₂ hpos₂ T).symm
-  · exact bsgs_expand_eq_pack_expandPlace hnd₁ hsub hpos₁ hpos₂ hfit₁ hbsgs T
+  · exact bsgs_expand_eq_pack_expandPlace hsub hpos₁ hpos₂ hfit₁ hbsgs T
 
 /-! ### Step 1b: Multi-Axis Logarithmic Rotate-and-Sum Broadcasting (`main.tex:439–451`) -/
 
@@ -760,6 +822,18 @@ public def broadcastSlotsAxes {α R : Type*} [DecidableEq α] [Add R]
       broadcastSlotsAxes exp axes rest
         (rotSumDown (axisStride (fun b ↦ 2 ^ exp b) axes a) (exp a) v)
 
+/-- Base case of `broadcastSlotsAxes`. -/
+public theorem broadcastSlotsAxes_nil {α R : Type*} [DecidableEq α] [Add R]
+    (exp : α → ℕ) (axes : List α) {S : ℕ} [NeZero S] (v : Fin S → R) :
+    broadcastSlotsAxes exp axes ([] : List α) v = v := by rfl
+
+/-- Step equation for `broadcastSlotsAxes`. -/
+public theorem broadcastSlotsAxes_cons {α R : Type*} [DecidableEq α] [Add R]
+    (exp : α → ℕ) (axes : List α) {S : ℕ} [NeZero S] (a : α) (rest : List α)
+    (v : Fin S → R) :
+    broadcastSlotsAxes exp axes (a :: rest) v = broadcastSlotsAxes exp axes rest
+      (rotSumDown (axisStride (fun b ↦ 2 ^ exp b) axes a) (exp a) v) := by rfl
+
 /-- Exact number of homomorphic rotations performed by `broadcastSlotsAxes` (`main.tex:450`). -/
 public def broadcastRotCount {α : Type*} (exp : α → ℕ) (toBroadcast : List α) : ℕ :=
   (toBroadcast.map exp).sum
@@ -769,20 +843,21 @@ copies the `x a = 0` slice across all `2 ^ exp a` coordinates of axis `a` with z
 public theorem rotSumDown_packTensor_zeroSlice {α R : Type*} [DecidableEq α] [AddCommMonoid R]
     (exp : α → ℕ) {axes : List α} (hnd : axes.Nodup) {logS : ℕ}
     (hfit : shapeProd (fun b ↦ 2 ^ exp b) axes ≤ 2 ^ logS)
-    (a : axes.toFinset)
+    (ia : Fin axes.length)
     {T : Tensor (fun b ↦ 2 ^ exp b) axes R}
-    (hslice : ∀ x : AxisVal (fun b ↦ 2 ^ exp b) axes, (x a).val ≠ 0 → T x = 0) :
-    rotSumDown (S := 2 ^ logS) (axisStride (fun b ↦ 2 ^ exp b) axes a.1) (exp a.1)
+    (hslice : ∀ x : PosVal (fun b ↦ 2 ^ exp b) axes, (x ia).val ≠ 0 → T x = 0) :
+    rotSumDown (S := 2 ^ logS) (axisStride (fun b ↦ 2 ^ exp b) axes axes[ia]) (exp axes[ia])
         (packTensor (fun b _ ↦ Nat.two_pow_pos (exp b)) T) =
       packTensor (fun b _ ↦ Nat.two_pow_pos (exp b))
-        (fun x ↦ T (zeroAxis a.1 (Nat.two_pow_pos (exp a.1)) x)) := by
+        (fun x ↦ T (zeroAxis axes[ia] (Nat.two_pow_pos (exp axes[ia])) x)) := by
   let padDim := fun b ↦ 2 ^ exp b
+  let a := axes[ia]
   have hpos : ∀ b ∈ axes, 0 < padDim b := fun b _ ↦ Nat.two_pow_pos (exp b)
-  have hst_pos : 0 < axisStride padDim axes a.1 := axisStride_pos hpos a.1
-  have ha_mem : a.1 ∈ axes := List.mem_toFinset.mp a.2
-  have hdvdT : 2 ^ exp a.1 * axisStride padDim axes a.1 ∣ shapeProd padDim axes :=
+  have hst_pos : 0 < axisStride padDim axes a := axisStride_pos hpos a
+  have ha_mem : a ∈ axes := List.getElem_mem ia.isLt
+  have hdvdT : 2 ^ exp a * axisStride padDim axes a ∣ shapeProd padDim axes :=
     dim_mul_axisStride_dvd_shapeProd padDim ha_mem
-  have hdvdS : 2 ^ exp a.1 * axisStride padDim axes a.1 ∣ 2 ^ logS := by
+  have hdvdS : 2 ^ exp a * axisStride padDim axes a ∣ 2 ^ logS := by
     have hpow_tot : shapeProd padDim axes = 2 ^ (axes.map exp).sum := shapeProd_pow2 exp axes
     have hle_exp : (axes.map exp).sum ≤ logS := by
       rw [hpow_tot] at hfit
@@ -798,33 +873,33 @@ public theorem rotSumDown_packTensor_zeroSlice {α R : Type*} [DecidableEq α] [
       unfold packTensor
       simp only [hj, ↓reduceIte]
       apply hslice
-      have hEq : (unflatVal padDim axes hpos j.val a).val =
-          (j.val / axisStride padDim axes a.1) % 2 ^ exp a.1 := by
-        have := flatIdx_div_axisStride_mod hnd hpos a (unflatVal padDim axes hpos j.val)
-        rw [flatIdx_unflatVal hnd hpos hj] at this
+      have hEq : (unflatVal padDim axes hpos j.val ia).val =
+          (j.val / axisStride padDim axes a) % 2 ^ exp a := by
+        have := flatIdx_div_axisStride_mod hnd hpos ia (unflatVal padDim axes hpos j.val)
+        rw [flatIdx_unflatVal hpos hj] at this
         exact this.symm
       rw [hEq]
       exact hcoord)]
   by_cases hi : i.val < shapeProd padDim axes
   · simp only [hi, ↓reduceIte]
     set x := unflatVal padDim axes hpos i.val
-    have hcoord : (i.val / axisStride padDim axes a.1) % 2 ^ exp a.1 = (x a).val := by
-      have := flatIdx_div_axisStride_mod hnd hpos a x
-      rw [flatIdx_unflatVal hnd hpos hi] at this
+    have hcoord : (i.val / axisStride padDim axes a) % 2 ^ exp a = (x ia).val := by
+      have := flatIdx_div_axisStride_mod hnd hpos ia x
+      rw [flatIdx_unflatVal hpos hi] at this
       exact this
     have hflat_zero :
-        flatIdx padDim axes (zeroAxis a.1 (Nat.two_pow_pos (exp a.1)) x) =
-          i.val - ((i.val / axisStride padDim axes a.1) % 2 ^ exp a.1) *
-            axisStride padDim axes a.1 := by
-      rw [flatIdx_zeroAxis hnd hpos a x, flatIdx_unflatVal hnd hpos hi, hcoord]
-    have hlt_zero : i.val - ((i.val / axisStride padDim axes a.1) % 2 ^ exp a.1) *
-        axisStride padDim axes a.1 < shapeProd padDim axes := by
+        flatIdx padDim axes (zeroAxis a (Nat.two_pow_pos (exp a)) x) =
+          i.val - ((i.val / axisStride padDim axes a) % 2 ^ exp a) *
+            axisStride padDim axes a := by
+      rw [flatIdx_zeroAxis hnd hpos ia x, flatIdx_unflatVal hpos hi, hcoord]
+    have hlt_zero : i.val - ((i.val / axisStride padDim axes a) % 2 ^ exp a) *
+        axisStride padDim axes a < shapeProd padDim axes := by
       rw [← hflat_zero]
       exact flatIdx_lt hpos _
     dsimp only [padDim] at hi hlt_zero ⊢
     unfold packTensor
     simp only [hi, hlt_zero, ↓reduceIte]
-    rw [← hflat_zero, unflatVal_flatIdx hnd hpos]
+    rw [← hflat_zero, unflatVal_flatIdx hpos]
   · simp only [hi, ↓reduceIte]
     exact (packTensor_eq_zero_of_ge hpos _ (not_lt.mp hi)).symm
 
@@ -835,8 +910,8 @@ public theorem broadcastSlotsAxes_packTensor {α R : Type*} [DecidableEq α] [Ad
     (hfit : shapeProd (fun b ↦ 2 ^ exp b) axes ≤ 2 ^ logS) :
     ∀ (L : List α) (_hndL : L.Nodup) (_hsubL : ∀ a ∈ L, a ∈ axes)
       (T : Tensor (fun b ↦ 2 ^ exp b) axes R)
-      (_hzero : ∀ x : AxisVal (fun b ↦ 2 ^ exp b) axes,
-        (∃ a : axes.toFinset, a.1 ∈ L ∧ (x a).val ≠ 0) → T x = 0),
+      (_hzero : ∀ x : PosVal (fun b ↦ 2 ^ exp b) axes,
+        (∃ i : Fin axes.length, axes[i] ∈ L ∧ (x i).val ≠ 0) → T x = 0),
       broadcastSlotsAxes (S := 2 ^ logS) exp axes L
           (packTensor (fun b _ ↦ Nat.two_pow_pos (exp b)) T) =
         packTensor (fun b _ ↦ Nat.two_pow_pos (exp b))
@@ -848,34 +923,36 @@ public theorem broadcastSlotsAxes_packTensor {α R : Type*} [DecidableEq α] [Ad
       rw [List.nodup_cons] at hndL
       have ha_mem : a ∈ axes := hsubL a List.mem_cons_self
       have hsub_rest : ∀ b ∈ rest, b ∈ axes := fun b hb ↦ hsubL b (List.mem_cons_of_mem a hb)
+      let ia := findAxisPos axes a ha_mem
+      have hia : axes[ia] = a := getElem_findAxisPos axes a ha_mem
       simp only [broadcastSlotsAxes]
-      have hstep := rotSumDown_packTensor_zeroSlice exp hnd hfit
-        ⟨a, List.mem_toFinset.mpr ha_mem⟩ (T := T)
-        (fun x hx ↦ hzero x ⟨⟨a, List.mem_toFinset.mpr ha_mem⟩, List.mem_cons_self, hx⟩)
+      have hstep := rotSumDown_packTensor_zeroSlice exp hnd hfit ia (T := T)
+        (fun x hx ↦ hzero x ⟨ia, hia ▸ List.mem_cons_self, hx⟩)
+      rw [hia] at hstep
       rw [hstep]
-      have hzero' : ∀ x : AxisVal (fun b ↦ 2 ^ exp b) axes,
-          (∃ b : axes.toFinset, b.1 ∈ rest ∧ (x b).val ≠ 0) →
+      have hzero' : ∀ x : PosVal (fun b ↦ 2 ^ exp b) axes,
+          (∃ i : Fin axes.length, axes[i] ∈ rest ∧ (x i).val ≠ 0) →
             T (zeroAxis a (Nat.two_pow_pos (exp a)) x) = 0 := by
-        rintro x ⟨b, hb_rest, hxb⟩
+        rintro x ⟨j, hj_rest, hxj⟩
         apply hzero
-        refine ⟨b, List.mem_cons_of_mem a hb_rest, ?_⟩
-        have hba : b.1 ≠ a := fun h ↦ hndL.1 (h ▸ hb_rest)
-        simp only [zeroAxis, hba, ↓reduceDIte]
-        exact hxb
+        refine ⟨j, List.mem_cons_of_mem a hj_rest, ?_⟩
+        have hja : axes[j] ≠ a := fun h ↦ hndL.1 (h ▸ hj_rest)
+        simp only [zeroAxis, hja, ↓reduceDIte]
+        exact hxj
       rw [broadcastSlotsAxes_packTensor exp hnd hfit rest hndL.2 hsub_rest _ hzero']
       congr 1
       ext x
       congr 1
-      ext b
+      ext j
       simp only [zeroAxis, zeroAxes]
-      by_cases hba : b.1 = a
-      · simp only [hba, List.mem_cons_self, ↓reduceDIte]
-      · by_cases hbr : b.1 ∈ rest
-        · have hmem : b.1 ∈ a :: rest := List.mem_cons_of_mem a hbr
-          simp only [hba, hbr, hmem, ↓reduceDIte]
-        · have hnmem : b.1 ∉ a :: rest := fun h ↦
-            (List.mem_cons.mp h).elim hba hbr
-          simp only [hba, hbr, hnmem, ↓reduceDIte]
+      by_cases hja : axes[j] = a
+      · simp only [hja, List.mem_cons_self, ↓reduceDIte]
+      · by_cases hjr : axes[j] ∈ rest
+        · have hmem : axes[j] ∈ a :: rest := List.mem_cons_of_mem a hjr
+          simp only [hja, hjr, hmem, ↓reduceDIte]
+        · have hnmem : axes[j] ∉ a :: rest := fun h ↦
+            (List.mem_cons.mp h).elim hja hjr
+          simp only [hja, hjr, hnmem, ↓reduceDIte]
 
 /-- Broadcasting an aligned operand along `missingAxes spec r` yields the exact packed
 `broadcastTensor` (`main.tex:439–451, 487`). -/
@@ -893,31 +970,46 @@ public theorem broadcastSlots_expandPlace_eq_pack_broadcastTensor {α R : Type*}
     (fun a ha ↦ ((mem_missingAxes_iff spec r a).mp ha).1)
     (expandPlace (opAxes_subset_broadcast spec r) T)
     (by
-      rintro x ⟨a, ha_miss, hxa⟩
-      have hna : a.1 ∉ spec.opAxes r := ((mem_missingAxes_iff spec r a.1).mp ha_miss).2
+      rintro x ⟨j, hj_miss, hxj⟩
+      have hna : (broadcastAxes spec)[j] ∉ spec.opAxes r :=
+        ((mem_missingAxes_iff spec r _).mp hj_miss).2
       unfold expandPlace
-      have hnot : ¬ ∀ b : (broadcastAxes spec).toFinset, b.1 ∉ spec.opAxes r → (x b).val = 0 :=
-        fun hall ↦ hxa (hall a hna)
-      simp only [hnot, ↓reduceIte])]
+      have hnot : ¬ (PosVal.Consistent x ∧ ∀ t : Fin (broadcastAxes spec).length,
+          (broadcastAxes spec)[t] ∉ spec.opAxes r → (x t).val = 0) :=
+        fun h ↦ hxj (h.2 j hna)
+      rw [ite_eq_right_of_eq_false _ _ (eq_false hnot)])]
   congr 1
   ext x
   unfold expandPlace
   rw [broadcastTensor_apply]
-  have hall : ∀ b : (broadcastAxes spec).toFinset, b.1 ∉ spec.opAxes r →
-      (zeroAxes (missingAxes spec r) (fun c _ ↦ Nat.two_pow_pos (exp c)) x b).val = 0 := by
-    intro b hnb
-    have hb_miss : b.1 ∈ missingAxes spec r :=
-      (mem_missingAxes_iff spec r b.1).mpr ⟨List.mem_toFinset.mp b.2, hnb⟩
-    simp only [zeroAxes, hb_miss, ↓reduceDIte]
-  split_ifs with hcond
-  · congr 1
-    ext b
-    have hb_op : b.1 ∈ spec.opAxes r := List.mem_toFinset.mp b.2
-    have hb_nmiss : b.1 ∉ missingAxes spec r := fun h ↦
-      ((mem_missingAxes_iff spec r b.1).mp h).2 hb_op
-    rw [restrictVal_apply, restrictVal_apply]
-    simp only [zeroAxes, hb_nmiss, ↓reduceDIte]
-  · exact absurd hall hcond
+  have hcons : PosVal.Consistent
+      (zeroAxes (missingAxes spec r) (fun c _ ↦ Nat.two_pow_pos (exp c)) x) :=
+    PosVal.consistent_of_nodup (broadcastAxes_nodup spec) _
+  have hall : ∀ j : Fin (broadcastAxes spec).length,
+      (broadcastAxes spec)[j] ∉ spec.opAxes r →
+      (zeroAxes (missingAxes spec r) (fun c _ ↦ Nat.two_pow_pos (exp c)) x j).val = 0 := by
+    intro j hnj
+    have hj_miss : (broadcastAxes spec)[j] ∈ missingAxes spec r :=
+      (mem_missingAxes_iff spec r _).mpr ⟨List.getElem_mem j.isLt, hnj⟩
+    simp only [zeroAxes, hj_miss, ↓reduceDIte]
+  rw [ite_eq_left_of_eq_true _ _ (eq_true ⟨hcons, hall⟩)]
+  congr 1
+  ext i
+  let j := findAxisPos (broadcastAxes spec) (spec.opAxes r)[i]
+    (opAxes_subset_broadcast spec r _ (List.getElem_mem i.isLt))
+  have hj_op : (broadcastAxes spec)[j] = (spec.opAxes r)[i] := getElem_findAxisPos _ _ _
+  have h1 := restrictPos_apply_of_nodup (broadcastAxes_nodup spec) (opAxes_subset_broadcast spec r)
+    (zeroAxes (missingAxes spec r) (fun c _ ↦ Nat.two_pow_pos (exp c)) x) i j hj_op
+  have h2 := restrictPos_apply_of_nodup (broadcastAxes_nodup spec) (opAxes_subset_broadcast spec r)
+    x i j hj_op
+  have hj_nmiss : (broadcastAxes spec)[j] ∉ missingAxes spec r := by
+    rw [hj_op]
+    intro h
+    exact ((mem_missingAxes_iff spec r _).mp h).2 (List.getElem_mem i.isLt)
+  have hz : (zeroAxes (missingAxes spec r) (fun c _ ↦ Nat.two_pow_pos (exp c)) x j).val =
+      (x j).val := by
+    simp only [zeroAxes, hj_nmiss, ↓reduceDIte]
+  exact h1.trans (hz.trans h2.symm)
 
 /-- Broadcast rotation count equals `log₂` of the total broadcast expansion factor
 (`main.tex:450`). -/
@@ -936,6 +1028,21 @@ public def reduceSlotsAxes {α R : Type*} [DecidableEq α] [Add R]
   | c :: rest, v =>
       rotSumUp (axisStride (fun b ↦ 2 ^ exp b) axes c) (exp c)
         (reduceSlotsAxes exp axes rest v)
+
+/-- Base case of `reduceSlotsAxes`. -/
+public theorem reduceSlotsAxes_nil {α R : Type*} [DecidableEq α] [Add R]
+    (exp : α → ℕ) (axes : List α) {S : ℕ} [NeZero S] (v : Fin S → R) :
+    reduceSlotsAxes exp axes ([] : List α) v = v := by
+  rfl
+
+/-- Step equation for `reduceSlotsAxes`. -/
+public theorem reduceSlotsAxes_cons {α R : Type*} [DecidableEq α] [Add R]
+    (exp : α → ℕ) (axes : List α) {S : ℕ} [NeZero S] (c : α) (rest : List α)
+    (v : Fin S → R) :
+    reduceSlotsAxes exp axes (c :: rest) v =
+      rotSumUp (axisStride (fun b ↦ 2 ^ exp b) axes c) (exp c)
+        (reduceSlotsAxes exp axes rest v) := by
+  rfl
 
 /-- Exact number of homomorphic rotations performed by `reduceSlotsAxes` (`main.tex:457, 495`). -/
 public def reduceRotCount {α : Type*} (exp : α → ℕ) (C : List α) : ℕ :=
@@ -1011,8 +1118,6 @@ public theorem mask_reduceSlots_eq_pack_reduceTensor {α R : Type*} [DecidableEq
   have hpos : ∀ b ∈ C ++ O, 0 < padDim b := fun b _ ↦ Nat.two_pow_pos (exp b)
   have hposC : ∀ b ∈ C, 0 < padDim b := fun b _ ↦ Nat.two_pow_pos (exp b)
   have hposO : ∀ b ∈ O, 0 < padDim b := fun b _ ↦ Nat.two_pow_pos (exp b)
-  have hndC : C.Nodup := (List.nodup_append.mp hnd).1
-  have hd : C.Disjoint O := fun _ ha hb ↦ (List.nodup_append.mp hnd).2.2 _ ha _ hb rfl
   rw [reduceSlotsAxes_eq_rotSumUp exp C O hnd]
   have hfit_pow : 2 ^ (C.map exp).sum * shapeProd padDim O ≤ S := by
     rw [← shapeProd_pow2 exp C, ← shapeProd_append]
@@ -1036,24 +1141,23 @@ public theorem mask_reduceSlots_eq_pack_reduceTensor {α R : Type*} [DecidableEq
       have hval : flatIdx padDim C c₁ = flatIdx padDim C c₂ := by
         simpa only [Fin.mk.injEq] using heq
       have := congr_arg (unflatVal padDim C hposC) hval
-      rwa [unflatVal_flatIdx hndC hposC, unflatVal_flatIdx hndC hposC] at this
+      rwa [unflatVal_flatIdx hposC, unflatVal_flatIdx hposC] at this
     · intro k _
       have hk : k.val < shapeProd padDim C := hpowC ▸ k.isLt
       exact ⟨unflatVal padDim C hposC k.val, Finset.mem_univ _,
-        Fin.ext (flatIdx_unflatVal hndC hposC hk)⟩
+        Fin.ext (flatIdx_unflatVal hposC hk)⟩
     · intro c _
       have hflat_join :
-          flatIdx padDim (C ++ O) (joinVal c (unflatVal padDim O hposO i.val)) =
+          flatIdx padDim (C ++ O) (joinPos c (unflatVal padDim O hposO i.val)) =
             flatIdx padDim C c * shapeProd padDim O + i.val := by
-        rw [flatIdx_append padDim hd,
-          flatIdx_unflatVal (List.nodup_append.mp hnd).2.1 hposO hi]
+        rw [flatIdx_append padDim, flatIdx_unflatVal hposO hi]
       have hlt_tot : flatIdx padDim C c * shapeProd padDim O + i.val <
           shapeProd padDim (C ++ O) := by
         rw [← hflat_join]
         exact flatIdx_lt hpos _
       dsimp only [padDim] at hlt_tot ⊢
       simp only [hlt_tot, ↓reduceIte]
-      rw [← hflat_join, unflatVal_flatIdx hnd hpos]
+      rw [← hflat_join, unflatVal_flatIdx hpos]
   · dsimp only [padDim] at hi ⊢
     simp only [hi, ↓reduceIte, zero_mul]
     exact (packTensor_eq_zero_of_ge hposO _ (not_lt.mp hi)).symm
@@ -1112,44 +1216,100 @@ public theorem innerReduction2D_strided {R : Type*} [AddCommMonoid R] {e₁ e₂
 
 /-! ### End-to-End EinHops Pipeline, Correctness, and Resource Bounds (`main.tex:481–496, 590`) -/
 
+/-- For any `EinsumSpec`, `shapeProd (2 ^ exp) spec.outAxes.dedup ≤ shapeProd (2 ^ exp)
+(broadcastAxes spec)`. -/
+public theorem shapeProd_outAxes_dedup_le_broadcast {α : Type*} [DecidableEq α] {k : ℕ}
+    (spec : EinsumSpec α k) (exp : α → ℕ) :
+    shapeProd (fun a ↦ 2 ^ exp a) spec.outAxes.dedup ≤
+      shapeProd (fun a ↦ 2 ^ exp a) (broadcastAxes spec) :=
+  shapeProd_le_of_subset (List.nodup_dedup spec.outAxes) (fun a _ ↦ Nat.two_pow_pos (exp a))
+    (fun _ ha ↦ by rw [broadcastAxes_eq spec]; exact List.mem_append_right _ ha)
+
 /-- The complete EinHops FHE slot-space evaluation pipeline (`main.tex:476, 481–496`):
 1. Align each packed operand into `broadcastAxes` (NOP for outer-only suffixes, BSGS otherwise).
 2. Broadcast each aligned operand across `missingAxes` via `rotSumDown`.
 3. Multiply all `k` broadcasted slot vectors via balanced `treeMul`.
 4. Reduce over outer `contractAxes` via `rotSumUp`.
-5. Multiply by the binary prefix mask `outputMask` whenever contractions occurred. -/
+5. Multiply by the binary prefix mask `outputMask` whenever contractions occurred.
+6. When `spec.outAxes` has repeated labels (e.g. `"i->ii"`), align the deduplicated output into
+   `spec.outAxes` via BSGS (a zero-cost identity when `spec.outAxes.Nodup`). -/
 public def einHopsEval {α R : Type*} [DecidableEq α] [CommSemiring R] {k : ℕ}
     (spec : EinsumSpec α k) (exp : α → ℕ) (logS n₁ n₂ : ℕ)
     (hfit : shapeProd (fun a ↦ 2 ^ exp a) (broadcastAxes spec) ≤ 2 ^ logS)
+    (hfit_ops : ∀ r, shapeProd (fun a ↦ 2 ^ exp a) (spec.opAxes r) ≤ 2 ^ logS)
     (inputs : Fin k → (Fin (2 ^ logS) → R)) : Fin (2 ^ logS) → R :=
   let padDim := fun a ↦ 2 ^ exp a
   let hpos : ∀ a, 0 < padDim a := fun a ↦ Nat.two_pow_pos (exp a)
   let aligned : Fin k → (Fin (2 ^ logS) → R) := fun r ↦
     alignOperandSlots (opAxes_subset_broadcast spec r)
-      (fun a _ ↦ hpos a) (fun a _ ↦ hpos a)
-      (le_trans (shapeProd_le_of_subset (spec.opAxes_nodup r)
-        (fun a _ ↦ hpos a) (opAxes_subset_broadcast spec r)) hfit)
-      n₁ n₂ (inputs r)
+      (fun a _ ↦ hpos a) (fun a _ ↦ hpos a) (hfit_ops r) n₁ n₂ (inputs r)
   let broadcasted : Fin k → (Fin (2 ^ logS) → R) := fun r ↦
     broadcastSlotsAxes exp (broadcastAxes spec) (missingAxes spec r) (aligned r)
   let prodVec : Fin (2 ^ logS) → R := treeMul (List.ofFn broadcasted)
   let reduced : Fin (2 ^ logS) → R :=
     reduceSlotsAxes exp (broadcastAxes spec) (contractAxes spec) prodVec
-  if (contractAxes spec).isEmpty then reduced
-  else outputMask (shapeProd padDim spec.outAxes) * reduced
+  let dedupOut : Fin (2 ^ logS) → R :=
+    if (contractAxes spec).isEmpty then reduced
+    else outputMask (shapeProd padDim spec.outAxes.dedup) * reduced
+  if spec.outAxes.Nodup then dedupOut
+  else
+    bsgsMatVec (slotAlignMatrix (expandAlignSrc (fun _ h ↦ List.mem_dedup.mp h)
+      (fun a _ ↦ hpos a) (fun a _ ↦ hpos a)
+      (le_trans (shapeProd_outAxes_dedup_le_broadcast spec exp) hfit))) n₁ n₂ dedupOut
+
+/-- Expansion of `einHopsEval`. -/
+public theorem einHopsEval_eq {α R : Type*} [DecidableEq α] [CommSemiring R] {k : ℕ}
+    (spec : EinsumSpec α k) (exp : α → ℕ) (logS n₁ n₂ : ℕ)
+    (hfit : shapeProd (fun a ↦ 2 ^ exp a) (broadcastAxes spec) ≤ 2 ^ logS)
+    (hfit_ops : ∀ r, shapeProd (fun a ↦ 2 ^ exp a) (spec.opAxes r) ≤ 2 ^ logS)
+    (inputs : Fin k → (Fin (2 ^ logS) → R)) :
+    einHopsEval spec exp logS n₁ n₂ hfit hfit_ops inputs =
+      let padDim := fun a ↦ 2 ^ exp a
+      let hpos : ∀ a, 0 < padDim a := fun a ↦ Nat.two_pow_pos (exp a)
+      let aligned : Fin k → (Fin (2 ^ logS) → R) := fun r ↦ alignOperandSlots
+        (opAxes_subset_broadcast spec r) (fun a _ ↦ hpos a) (fun a _ ↦ hpos a)
+        (hfit_ops r) n₁ n₂ (inputs r)
+      let broadcasted : Fin k → (Fin (2 ^ logS) → R) := fun r ↦
+        broadcastSlotsAxes exp (broadcastAxes spec) (missingAxes spec r) (aligned r)
+      let reduced := reduceSlotsAxes exp (broadcastAxes spec) (contractAxes spec)
+        (treeMul (List.ofFn broadcasted))
+      let dedupOut := if (contractAxes spec).isEmpty then reduced
+        else outputMask (shapeProd padDim spec.outAxes.dedup) * reduced
+      if spec.outAxes.Nodup then dedupOut
+      else bsgsMatVec (slotAlignMatrix (expandAlignSrc (fun _ h ↦ List.mem_dedup.mp h)
+        (fun a _ ↦ hpos a) (fun a _ ↦ hpos a)
+        (le_trans (shapeProd_outAxes_dedup_le_broadcast spec exp) hfit))) n₁ n₂ dedupOut := by rfl
+
+private theorem packTensor_eq_of_eq_list {α R : Type*} [Zero R] {dim : α → ℕ}
+    {l₁ l₂ : List α} (hl : l₁ = l₂) (hpos₁ : ∀ a ∈ l₁, 0 < dim a)
+    (hpos₂ : ∀ a ∈ l₂, 0 < dim a) {S : ℕ} (T₁ : Tensor dim l₁ R) (T₂ : Tensor dim l₂ R)
+    (hT : ∀ (x₁ : PosVal dim l₁) (x₂ : PosVal dim l₂),
+      (∀ (i : Fin l₁.length) (j : Fin l₂.length), i.val = j.val → (x₁ i).val = (x₂ j).val) →
+      T₁ x₁ = T₂ x₂) : packTensor (S := S) hpos₁ T₁ = packTensor (S := S) hpos₂ T₂ := by
+  subst hl; ext k; unfold packTensor; split_ifs
+  · exact hT _ _ fun i j hij ↦ by have : i = j := Fin.ext hij; subst this; rfl
+  · rfl
+
+private theorem restrictPos_nodup_eq {α : Type*} [DecidableEq α] {dim : α → ℕ}
+    {l₁ l₂ : List α} (hl : l₁ = l₂) (hnd : l₂.Nodup) (hsub : ∀ a ∈ l₁, a ∈ l₂)
+    (x : PosVal dim l₂) (i : Fin l₁.length) (j : Fin l₂.length) (hij : i.val = j.val) :
+    (restrictPos hsub x i).val = (x j).val := by
+  subst hl
+  exact restrictPos_apply_of_nodup hnd hsub x i j (by have h : i = j := Fin.ext hij; subst h; rfl)
 
 /-- **End-to-End EinHops Correctness Theorem** (`main.tex:115, 196, 418–496`):
 executing the EinHops FHE slot-space pipeline (BSGS/NOP alignment → `rotSumDown` broadcast →
-`treeMul` SIMD multiplication → `rotSumUp` outer reduction → final binary mask) on zero-padded,
-row-major packed operands produces the exact row-major packed encoding of the zero-padded
-mathematical einsum result `evalEinsum spec dim ops`. -/
+`treeMul` SIMD multiplication → `rotSumUp` outer reduction → final binary mask → optional
+output diagonal alignment) on zero-padded, row-major packed operands produces the exact row-major
+packed encoding of the zero-padded mathematical einsum result `evalEinsum spec dim ops`. -/
 public theorem einHopsEval_correct {α R : Type*} [DecidableEq α] [CommSemiring R] {k : ℕ}
     (hk : 1 ≤ k) (spec : EinsumSpec α k) {dim : α → ℕ} (exp : α → ℕ)
     (hpad : ∀ a, dim a ≤ 2 ^ exp a) {logS n₁ n₂ : ℕ}
     (hfit : shapeProd (fun a ↦ 2 ^ exp a) (broadcastAxes spec) ≤ 2 ^ logS)
+    (hfit_ops : ∀ r, shapeProd (fun a ↦ 2 ^ exp a) (spec.opAxes r) ≤ 2 ^ logS)
     (hbsgs : 2 ^ logS ≤ n₁ * n₂)
     (ops : (r : Fin k) → Tensor dim (spec.opAxes r) R) :
-    einHopsEval spec exp logS n₁ n₂ hfit
+    einHopsEval spec exp logS n₁ n₂ hfit hfit_ops
         (fun r ↦ packTensor (fun a _ ↦ Nat.two_pow_pos (exp a)) (zeroPadTensor (ops r))) =
       packTensor (fun a _ ↦ Nat.two_pow_pos (exp a)) (zeroPadTensor (evalEinsum spec dim ops)) := by
   let padDim := fun a ↦ 2 ^ exp a
@@ -1159,15 +1319,14 @@ public theorem einHopsEval_correct {α R : Type*} [DecidableEq α] [CommSemiring
   have hbcast : ∀ r : Fin k,
       broadcastSlotsAxes (S := 2 ^ logS) exp (broadcastAxes spec) (missingAxes spec r)
         (alignOperandSlots (opAxes_subset_broadcast spec r)
-          (fun a _ ↦ hpos a) (fun a _ ↦ hpos a)
-          (le_trans (shapeProd_le_of_subset (spec.opAxes_nodup r)
-            (fun a _ ↦ hpos a) (opAxes_subset_broadcast spec r)) hfit)
-          n₁ n₂ (packTensor (fun a _ ↦ hpos a) (zeroPadTensor (ops r)))) =
+          (fun a _ ↦ hpos a) (fun a _ ↦ hpos a) (hfit_ops r) n₁ n₂
+          (packTensor (fun a _ ↦ hpos a) (zeroPadTensor (ops r)))) =
         packTensor (fun a _ ↦ hpos a)
           (broadcastTensor (opAxes_subset_broadcast spec r) (zeroPadTensor (ops r))) := by
     intro r
-    rw [alignOperandSlots_eq_pack_expandPlace (spec.opAxes_nodup r) (broadcastAxes_nodup spec)
-      (opAxes_subset_broadcast spec r) (fun a _ ↦ hpos a) (fun a _ ↦ hpos a) _ hbsgs]
+    rw [alignOperandSlots_eq_pack_expandPlace (broadcastAxes_nodup spec)
+      (opAxes_subset_broadcast spec r) (fun a _ ↦ hpos a) (fun a _ ↦ hpos a)
+      (hfit_ops r) hbsgs]
     exact broadcastSlots_expandPlace_eq_pack_broadcastTensor spec exp hfit r
       (zeroPadTensor (ops r))
   simp_rw [hbcast]
@@ -1182,36 +1341,63 @@ public theorem einHopsEval_correct {α R : Type*} [DecidableEq α] [CommSemiring
     rw [treeMul_ofFn]
     exact congr_fun (prod_packTensor (fun a _ ↦ hpos a) hk _) i
   rw [hprod]
-  rw [← evalEinsum_zeroPad spec hpad ops, ← einsum_eq_three_step_decomp spec padDim]
-  by_cases hempty : (contractAxes spec).isEmpty
-  · simp only [hempty, ↓reduceIte]
-    have hnil : contractAxes spec = [] := List.isEmpty_iff.mp hempty
-    set P := hadamardProd (fun r : Fin k ↦
-      broadcastTensor (opAxes_subset_broadcast spec r) (zeroPadTensor (ops r)))
-    have hmask :
-        outputMask (S := 2 ^ logS) (shapeProd padDim spec.outAxes) *
-            reduceSlotsAxes (S := 2 ^ logS) exp (broadcastAxes spec) (contractAxes spec)
-              (packTensor (S := 2 ^ logS) (fun a _ ↦ hpos a) P) =
+  set P := hadamardProd (fun r : Fin k ↦
+    broadcastTensor (opAxes_subset_broadcast spec r) (zeroPadTensor (ops r)))
+  have hdedup :
+      (if (contractAxes spec).isEmpty then
           reduceSlotsAxes (S := 2 ^ logS) exp (broadcastAxes spec) (contractAxes spec)
-            (packTensor (S := 2 ^ logS) (fun a _ ↦ hpos a) P) := by
-      have hshape : shapeProd padDim (broadcastAxes spec) = shapeProd padDim spec.outAxes := by
-        rw [broadcastAxes_eq, hnil, List.nil_append]
-      have hred : reduceSlotsAxes (S := 2 ^ logS) exp (broadcastAxes spec) (contractAxes spec)
-          (packTensor (S := 2 ^ logS) (fun a _ ↦ hpos a) P) =
-          packTensor (S := 2 ^ logS) (fun a _ ↦ hpos a) P := by
-        rw [hnil]
-        rfl
-      rw [hred]
-      ext i
-      simp only [Pi.mul_apply, outputMask]
-      by_cases hi : i.val < shapeProd padDim spec.outAxes
-      · simp only [hi, ↓reduceIte, one_mul]
-      · simp only [hi, ↓reduceIte, zero_mul]
-        exact (packTensor_eq_zero_of_ge (fun a _ ↦ hpos a) P (hshape.symm ▸ not_lt.mp hi)).symm
-    rw [← hmask]
-    exact mask_reduceSlots_eq_pack_reduceTensor exp (broadcastAxes_nodup spec) hfit P
-  · rw [ite_eq_right_iff.mpr (fun h ↦ absurd h hempty)]
-    exact mask_reduceSlots_eq_pack_reduceTensor exp (broadcastAxes_nodup spec) hfit _
+            (packTensor (S := 2 ^ logS) (fun a _ ↦ hpos a) P)
+        else
+          outputMask (shapeProd padDim spec.outAxes.dedup) *
+            reduceSlotsAxes (S := 2 ^ logS) exp (broadcastAxes spec) (contractAxes spec)
+              (packTensor (S := 2 ^ logS) (fun a _ ↦ hpos a) P)) =
+        packTensor (S := 2 ^ logS) (fun a _ ↦ hpos a)
+          (reduceTensor (C := contractAxes spec) (O := spec.outAxes.dedup) P) := by
+    by_cases hempty : (contractAxes spec).isEmpty
+    · simp only [hempty, ↓reduceIte]
+      have hnil : contractAxes spec = [] := List.isEmpty_iff.mp hempty
+      have hmask :
+          outputMask (S := 2 ^ logS) (shapeProd padDim spec.outAxes.dedup) *
+              reduceSlotsAxes (S := 2 ^ logS) exp (broadcastAxes spec) (contractAxes spec)
+                (packTensor (S := 2 ^ logS) (fun a _ ↦ hpos a) P) =
+            reduceSlotsAxes (S := 2 ^ logS) exp (broadcastAxes spec) (contractAxes spec)
+              (packTensor (S := 2 ^ logS) (fun a _ ↦ hpos a) P) := by
+        have hshape : shapeProd padDim (broadcastAxes spec) =
+            shapeProd padDim spec.outAxes.dedup := by
+          rw [broadcastAxes_eq, hnil, List.nil_append]
+        have hred : reduceSlotsAxes (S := 2 ^ logS) exp (broadcastAxes spec) (contractAxes spec)
+            (packTensor (S := 2 ^ logS) (fun a _ ↦ hpos a) P) =
+            packTensor (S := 2 ^ logS) (fun a _ ↦ hpos a) P := by
+          rw [hnil]
+          rfl
+        rw [hred]
+        ext i
+        simp only [Pi.mul_apply, outputMask]
+        by_cases hi : i.val < shapeProd padDim spec.outAxes.dedup
+        · simp only [hi, ↓reduceIte, one_mul]
+        · simp only [hi, ↓reduceIte, zero_mul]
+          exact (packTensor_eq_zero_of_ge (fun a _ ↦ hpos a) P
+            (hshape.symm ▸ not_lt.mp hi)).symm
+      rw [← hmask]
+      exact mask_reduceSlots_eq_pack_reduceTensor exp (broadcastAxes_nodup spec) hfit P
+    · simp only [hempty]
+      exact mask_reduceSlots_eq_pack_reduceTensor exp (broadcastAxes_nodup spec) hfit P
+  rw [hdedup, ← evalEinsum_zeroPad spec hpad ops, ← einsum_eq_three_step_decomp spec padDim]
+  split_ifs with hndO
+  · refine packTensor_eq_of_eq_list hndO.dedup (fun a _ ↦ hpos a) (fun a _ ↦ hpos a) _ _ ?_
+    intro x₁ x₂ hxeq
+    rw [diagPlace_apply, ite_eq_left_of_eq_true _ _ (eq_true (PosVal.consistent_of_nodup hndO x₂))]
+    congr 1
+    ext i
+    let j : Fin spec.outAxes.length :=
+      ⟨i.val, Nat.lt_of_lt_of_eq i.isLt (congrArg List.length hndO.dedup)⟩
+    have h1 := restrictPos_nodup_eq hndO.dedup hndO (fun _ h ↦ List.mem_dedup.mp h) x₂ i j rfl
+    exact (hxeq i j rfl).trans h1.symm
+  · rw [bsgs_expand_eq_pack_expandPlace (fun _ h ↦ List.mem_dedup.mp h)
+      (fun a _ ↦ hpos a) (fun a _ ↦ hpos a) _ hbsgs]
+    congr 1
+    exact expandPlace_eq_diagPlace (fun _ h ↦ List.mem_dedup.mp h)
+      (fun _ h ↦ List.mem_dedup.mpr h) _
 
 /-- Unpacking the output of `einHopsEval` on any logical output multi-index `y` recovers the
 exact mathematical einsum value `evalEinsum spec dim ops y` (`main.tex:185, 495`). -/
@@ -1219,66 +1405,78 @@ public theorem einHopsEval_unpack_logical {α R : Type*} [DecidableEq α] [CommS
     (hk : 1 ≤ k) (spec : EinsumSpec α k) {dim : α → ℕ} (exp : α → ℕ)
     (hpad : ∀ a, dim a ≤ 2 ^ exp a) {logS n₁ n₂ : ℕ}
     (hfit : shapeProd (fun a ↦ 2 ^ exp a) (broadcastAxes spec) ≤ 2 ^ logS)
+    (hfit_ops : ∀ r, shapeProd (fun a ↦ 2 ^ exp a) (spec.opAxes r) ≤ 2 ^ logS)
+    (hfit_out : shapeProd (fun a ↦ 2 ^ exp a) spec.outAxes ≤ 2 ^ logS)
     (hbsgs : 2 ^ logS ≤ n₁ * n₂)
     (ops : (r : Fin k) → Tensor dim (spec.opAxes r) R)
-    (y : AxisVal dim spec.outAxes) :
-    unpackTensor (fun a _ ↦ Nat.two_pow_pos (exp a))
-        (le_trans (shapeProd_le_of_subset spec.outAxes_nodup
-          (fun a _ ↦ Nat.two_pow_pos (exp a))
-          (fun _ h ↦ List.mem_append_right _ h)) hfit)
-        (einHopsEval spec exp logS n₁ n₂ hfit
+    (y : PosVal dim spec.outAxes) :
+    unpackTensor (fun a _ ↦ Nat.two_pow_pos (exp a)) hfit_out
+        (einHopsEval spec exp logS n₁ n₂ hfit hfit_ops
           (fun r ↦ packTensor (fun a _ ↦ Nat.two_pow_pos (exp a)) (zeroPadTensor (ops r))))
-        (embedVal hpad y) =
+        (embedPos hpad y) =
       evalEinsum spec dim ops y := by
-  rw [einHopsEval_correct hk spec exp hpad hfit hbsgs ops,
-    unpackTensor_packTensor spec.outAxes_nodup, zeroPadTensor_embedVal hpad]
+  rw [einHopsEval_correct hk spec exp hpad hfit hfit_ops hbsgs ops,
+    unpackTensor_packTensor, zeroPadTensor_embedPos hpad]
 
 /-- Multiplicative level budget of the EinHops pipeline (`main.tex:453, 590`):
 at most 1 level if any operand requires BSGS alignment, plus `treeMulDepth k` levels for the
-`k`-operand balanced SIMD product tree, plus 1 level for the final binary mask when contracting. -/
+`k`-operand balanced SIMD product tree, plus 1 level for the final binary mask when contracting,
+plus 1 alignment level only if `spec.outAxes` has repeated labels (`¬ spec.outAxes.Nodup`). -/
 public def einHopsMultDepth {α : Type*} [DecidableEq α] {k : ℕ} (spec : EinsumSpec α k) : ℕ :=
   (if ∃ r : Fin k, ¬ (spec.opAxes r) <:+ broadcastAxes spec then 1 else 0) +
     treeMulDepth k +
-    (if (contractAxes spec).isEmpty then 0 else 1)
+    (if (contractAxes spec).isEmpty then 0 else 1) +
+    (if spec.outAxes.Nodup then 0 else 1)
 
 /-- Formula for `einHopsMultDepth`. -/
 public theorem einHopsMultDepth_eq {α : Type*} [DecidableEq α] {k : ℕ} (spec : EinsumSpec α k) :
     einHopsMultDepth spec =
       (if ∃ r : Fin k, ¬ (spec.opAxes r) <:+ broadcastAxes spec then 1 else 0) +
         treeMulDepth k +
-        (if (contractAxes spec).isEmpty then 0 else 1) := by
-  rfl
+        (if (contractAxes spec).isEmpty then 0 else 1) +
+        (if spec.outAxes.Nodup then 0 else 1) := by rfl
 
-/-- General multiplicative level bound: at most `⌈log₂ k⌉ + 2` levels (`main.tex:453, 590`). -/
+/-- General multiplicative level bound when `spec.outAxes.Nodup`: at most `⌈log₂ k⌉ + 2` levels
+(`main.tex:453, 590`). -/
 public theorem einHopsMultDepth_le {α : Type*} [DecidableEq α] {k : ℕ} (hk : 1 ≤ k)
-    (spec : EinsumSpec α k) :
+    (spec : EinsumSpec α k) (hndO : spec.outAxes.Nodup) :
     einHopsMultDepth spec ≤ Nat.clog 2 k + 2 := by
-  unfold einHopsMultDepth
-  rw [treeMulDepth_eq_clog hk]
+  rw [einHopsMultDepth_eq spec, treeMulDepth_eq_clog hk,
+    ite_eq_left_of_eq_true _ _ (eq_true hndO)]
   split_ifs <;> omega
 
-/-- Every binary (`k = 2`) einsum operation executes within at most `3` multiplicative levels
-(`main.tex:590`). -/
-public theorem einHopsMultDepth_binary {α : Type*} [DecidableEq α] (spec : EinsumSpec α 2) :
+/-- General multiplicative level bound allowing repeated output labels (`¬ spec.outAxes.Nodup`):
+at most `⌈log₂ k⌉ + 3` levels. -/
+public theorem einHopsMultDepth_le_general {α : Type*} [DecidableEq α] {k : ℕ} (hk : 1 ≤ k)
+    (spec : EinsumSpec α k) :
+    einHopsMultDepth spec ≤ Nat.clog 2 k + 3 := by
+  rw [einHopsMultDepth_eq spec, treeMulDepth_eq_clog hk]
+  split_ifs <;> omega
+
+/-- Every binary (`k = 2`) einsum operation with distinct output axes executes within at most `3`
+multiplicative levels (`main.tex:590`). -/
+public theorem einHopsMultDepth_binary {α : Type*} [DecidableEq α] (spec : EinsumSpec α 2)
+    (hndO : spec.outAxes.Nodup) :
     einHopsMultDepth spec ≤ 3 := by
-  have h := einHopsMultDepth_le (by decide : 1 ≤ 2) spec
+  have h := einHopsMultDepth_le (by decide : 1 ≤ 2) spec hndO
   have hclog : Nat.clog 2 2 = 1 := by decide
   omega
 
-/-- Every ternary (`k = 3`) einsum operation (such as chained matrix multiplication
-`"ij,jk,kl->il"` or bilinear transform `"ik,jkl,il->ij"`) executes within at most `4`
-multiplicative levels (`main.tex:590`). -/
-public theorem einHopsMultDepth_ternary {α : Type*} [DecidableEq α] (spec : EinsumSpec α 3) :
+/-- Every ternary (`k = 3`) einsum operation with distinct output axes (such as chained matrix
+multiplication `"ij,jk,kl->il"` or bilinear transform `"ik,jkl,il->ij"`) executes within at
+most `4` multiplicative levels (`main.tex:590`). -/
+public theorem einHopsMultDepth_ternary {α : Type*} [DecidableEq α] (spec : EinsumSpec α 3)
+    (hndO : spec.outAxes.Nodup) :
     einHopsMultDepth spec ≤ 4 := by
-  have h := einHopsMultDepth_le (by decide : 1 ≤ 3) spec
+  have h := einHopsMultDepth_le (by decide : 1 ≤ 3) spec hndO
   have hclog : Nat.clog 2 3 = 2 := by decide
   omega
 
 /-- Pure element-wise / suffix-aligned operations with no contraction (such as `k`-way Hadamard
-products `"ij,ij,ij->ij"`) require zero alignment and zero masking levels, consuming only
-`Nat.clog 2 k` levels (`main.tex:590`). -/
+products `"ij,ij,ij->ij"`) and distinct output axes require zero alignment and zero masking
+levels, consuming only `Nat.clog 2 k` levels (`main.tex:590`). -/
 public theorem einHopsMultDepth_of_aligned_no_contract {α : Type*} [DecidableEq α] {k : ℕ}
-    (hk : 1 ≤ k) (spec : EinsumSpec α k)
+    (hk : 1 ≤ k) (spec : EinsumSpec α k) (hndO : spec.outAxes.Nodup)
     (haligned : ∀ r : Fin k, spec.opAxes r <:+ broadcastAxes spec)
     (hnocontract : contractAxes spec = []) :
     einHopsMultDepth spec = Nat.clog 2 k := by
@@ -1287,6 +1485,12 @@ public theorem einHopsMultDepth_of_aligned_no_contract {α : Type*} [DecidableEq
     push Not
     exact haligned
   have hempty : (contractAxes spec).isEmpty = true := List.isEmpty_iff.mpr hnocontract
+  rw [ite_eq_left_of_eq_true _ _ (eq_true hndO)]
   simp only [hnoex, hempty, ↓reduceIte, treeMulDepth_eq_clog hk, zero_add, add_zero]
+
+attribute [nolint defsWithUnderscore]
+  shapeProd axisStride flatIdx unflatVal zeroAxis zeroAxes packTensor unpackTensor expandPlace
+  expandAlignSrc alignOperandSlots broadcastSlotsAxes broadcastRotCount reduceSlotsAxes
+  reduceRotCount outputMask einHopsEval einHopsMultDepth
 
 end Papers.arxiv_2507_07972

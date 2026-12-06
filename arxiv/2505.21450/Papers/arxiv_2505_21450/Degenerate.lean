@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harmender Gahlawat, "Pushing Cops and
-   Robber on Graphs of Maximum Degree 4", arXiv:2505.21450v1, https://arxiv.org/abs/2505.21450v1.
+   Robber on Graphs of Maximum Degree 4", arXiv:2505.21450v2, https://arxiv.org/abs/2505.21450v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -9,7 +9,10 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.Grid.GridGraph
 public import PaperLib.Combinatorics.SimpleGraph.Degeneracy
+public import PaperLib.Combinatorics.SimpleGraph.Outerplanar.Degeneracy
+public import PaperLib.Combinatorics.StructuralDecomposition.EulerFormula
 public import Papers.arxiv_2505_21450.PushGame
 
 import Mathlib.Combinatorics.SimpleGraph.Metric
@@ -19,8 +22,8 @@ import Mathlib.Combinatorics.SimpleGraph.Metric
 
 This module formalizes the vertex-deletion reduction across vertices of total degree at most $3$
 and the strong-push cop-win theorem for orientations of finite connected $3$-degenerate graphs in
-Harmender Gahlawat, *Pushing Cops and Robber on Graphs of Maximum Degree 4* (`arXiv:2505.21450`),
-proved under standard Lean axioms on top of `Papers.«arxiv-2505.21450».PushGame` and
+Harmender Gahlawat, *Pushing Cops and Robber on Graphs of Maximum Degree 4* (`arXiv:2505.21450v2`),
+proved under standard Lean axioms on top of `Papers.arxiv_2505_21450.PushGame` and
 `PaperLib.Combinatorics.SimpleGraph.Degeneracy`:
 
 1. **Component-subdigraph strategy lifting across a degree-at-most-three vertex**:
@@ -48,15 +51,19 @@ proved under standard Lean axioms on top of `Papers.«arxiv-2505.21450».PushGam
    $\mathsf{c_{sp}}(\overrightarrow{G}) = 1$
    (`isStrongPushCopWin_one_of_outDegree_add_inDegree_le_three`,
    `strongPushCopNumber_eq_one_of_outDegree_add_inDegree_le_three`).
-4. **Orientations of 3-degenerate, subcubic, and non-regular maximum-degree-four graphs**:
+4. **Orientations of 3-degenerate, subcubic, outerplanar, triangle-free planar, 3D grid, and
+   non-regular $\Delta \le 4$ graphs**:
    Strong induction on $|V(G)|$ via `SimpleGraph.IsSubgraphDegenerate.induce` establishes
    $\mathsf{c_{sp}}(\overrightarrow{G}) = 1$ for every orientation of a finite connected
-   $3$-degenerate (or $d$-degenerate with $d \le 3$, or subcubic) simple graph
-   (`isStrongPushCopWin_one_of_isSubgraphDegenerate_three`,
+   $3$-degenerate (or $d$-degenerate with $d \le 3$, subcubic, outerplanar, triangle-free planar, or
+   $3$-dimensional grid) simple graph (`isStrongPushCopWin_one_of_isSubgraphDegenerate_three`,
    `strongPushCopNumber_eq_one_of_isSubgraphDegenerate_three`,
    `isStrongPushCopWin_one_of_isDegenerate_three`,
    `strongPushCopNumber_eq_one_of_isDegenerate_three`,
-   `strongPushCopNumber_eq_one_of_maxDegree_le_three`), together with the bridge reduction showing
+   `strongPushCopNumber_eq_one_of_maxDegree_le_three`,
+   `strongPushCopNumber_eq_one_of_isOuterplanar`,
+   `strongPushCopNumber_eq_one_of_isTopologicallyPlanar_of_cliqueFree`,
+   `strongPushCopNumber_eq_one_of_gridGraph_three`), together with the bridge reduction showing
    that every finite connected graph of maximum degree at most $4$ that is not $4$-regular is
    $3$-subgraph-degenerate
    (`isSubgraphDegenerate_three_of_maxDegree_le_four_of_not_isRegularOfDegree`).
@@ -80,7 +87,9 @@ proved under standard Lean axioms on top of `Papers.«arxiv-2505.21450».PushGam
   `Papers.«arxiv-2505.21450».strongPushCopNumber_eq_one_of_isSubgraphDegenerate_three`,
   `Papers.«arxiv-2505.21450».isStrongPushCopWin_one_of_isDegenerate_three`,
   `Papers.«arxiv-2505.21450».strongPushCopNumber_eq_one_of_isDegenerate_three`,
-  `Papers.«arxiv-2505.21450».strongPushCopNumber_eq_one_of_maxDegree_le_three`
+  `Papers.«arxiv-2505.21450».strongPushCopNumber_eq_one_of_maxDegree_le_three`,
+  `Papers.«arxiv-2505.21450».strongPushCopNumber_eq_one_of_isOuterplanar`,
+  `Papers.«arxiv-2505.21450».strongPushCopNumber_eq_one_of_gridGraph_three`
 - Bridge to maximum degree $4$ (`Papers.«arxiv-2505.21450»`):
   `isSubgraphDegenerate_three_of_maxDegree_le_four_of_not_isRegularOfDegree`,
   `isDegenerate_three_of_maxDegree_le_four_of_not_isRegularOfDegree`,
@@ -92,27 +101,29 @@ proved under standard Lean axioms on top of `Papers.«arxiv-2505.21450».PushGam
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{S:intro}` (lines 224–225): subcubic orientations have strong-push cop number $1$
+  - Section 1 (Introduction, lines 224–225): subcubic orientations have strong-push cop number $1$
     (`isStrongPushCopWin_one_of_maxDegree_le_three`,
     `strongPushCopNumber_eq_one_of_maxDegree_le_three`).
-  - `\label{P:degenerate}` (Proposition 1.2, lines 230–232, citing Das et al.):
+  - Proposition 1.2 (lines 230–232, citing Das et al.):
     `oneCopStrongCaptures_of_induce_degree_le_three`,
     `isStrongPushCopWin_one_of_degree_le_three_of_components`,
     `isStrongPushCopWin_one_of_outDegree_add_inDegree_le_three`, and
     `strongPushCopNumber_eq_one_of_outDegree_add_inDegree_le_three`.
-  - `\label{T:3-degenrate}` (Corollary 1.3, lines 235–244):
+  - Corollary 1.3 (lines 235–244):
     `isStrongPushCopWin_one_of_isSubgraphDegenerate_three`,
     `strongPushCopNumber_eq_one_of_isSubgraphDegenerate_three`,
     `isStrongPushCopWin_one_of_isDegenerate_three`,
-    `strongPushCopNumber_eq_one_of_isDegenerate_three`, and
-    `strongPushCopNumber_eq_one_of_isDegenerate_of_le_three`.
-  - `\label{S:maxdeg}` (Section 4, lines 270–274, 349, 633–638): reduction of connected
-    non-$4$-regular graphs of maximum degree at most $4$ to $3$-degenerate graphs
+    `strongPushCopNumber_eq_one_of_isDegenerate_three`,
+    `strongPushCopNumber_eq_one_of_isDegenerate_of_le_three`,
+    `strongPushCopNumber_eq_one_of_isOuterplanar`, and
+    `strongPushCopNumber_eq_one_of_gridGraph_three`.
+  - Section 4 (lines 270–274, 349, 633–638): reduction of connected non-$4$-regular graphs of
+    maximum degree at most $4$ to $3$-degenerate graphs
     (`isSubgraphDegenerate_three_of_maxDegree_le_four_of_not_isRegularOfDegree`,
     `strongPushCopNumber_eq_one_of_maxDegree_le_four_of_not_isRegularOfDegree`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -541,7 +552,7 @@ theorem isStrongPushCopWin_one_of_outDegree_add_inDegree_le_three_of_components 
 
 end ComponentDeletion
 
-/-! ### 3. Degree-At-Most-Three Vertex Deletion (`\label{P:degenerate}`) -/
+/-! ### 3. Degree-At-Most-Three Vertex Deletion (Proposition 1.2) -/
 
 section SingleVertexDeletion
 variable {V : Type*}
@@ -702,6 +713,185 @@ theorem strongPushCopNumber_eq_one_of_maxDegree_le_three [Fintype V] {G : Simple
   strongPushCopNumber_eq_one_of_isSubgraphDegenerate_three hconn hD
     ((G.isSubgraphDegenerate_maxDegree).mono hmax)
 
+/-- Every outerplanar simple graph is `2`-subgraph-degenerate. -/
+theorem isSubgraphDegenerate_two_of_isOuterplanar {G : SimpleGraph V} (hO : G.IsOuterplanar) :
+    G.IsSubgraphDegenerate 2 := by
+  rw [SimpleGraph.isSubgraphDegenerate_iff]
+  intro S hfin hSne
+  classical
+  have : Fintype S := hfin.fintype
+  have : Nonempty S := hSne.to_subtype
+  obtain ⟨⟨v, hvS⟩, hvdeg⟩ := (hO.induce S).exists_degree_le_two
+  refine ⟨v, hvS, ?_⟩
+  have hsub : {u ∈ S | G.Adj v u} =
+      Subtype.val '' ((G.induce S).neighborSet ⟨v, hvS⟩) := by
+    ext u
+    simp [SimpleGraph.mem_neighborSet, and_comm]
+  rw [hsub, Set.ncard_image_of_injective _ Subtype.coe_injective,
+    SimpleGraph.ncard_neighborSet]
+  exact hvdeg
+
+/-- Every orientation of a finite connected outerplanar simple graph is 1-cop strong-push
+winning. -/
+theorem isStrongPushCopWin_one_of_isOuterplanar [Finite V] {G : SimpleGraph V}
+    (hconn : G.Connected) {D : Digraph V} (hD : D.IsOrientationOf G)
+    (hO : G.IsOuterplanar) : IsStrongPushCopWin D 1 :=
+  isStrongPushCopWin_one_of_isSubgraphDegenerate_three hconn hD
+    ((isSubgraphDegenerate_two_of_isOuterplanar hO).mono (by decide))
+
+/-- Every orientation of a finite connected outerplanar simple graph has strong-push cop number
+`1`. -/
+theorem strongPushCopNumber_eq_one_of_isOuterplanar [Finite V] {G : SimpleGraph V}
+    (hconn : G.Connected) {D : Digraph V} (hD : D.IsOrientationOf G)
+    (hO : G.IsOuterplanar) : strongPushCopNumber D = 1 :=
+  strongPushCopNumber_eq_one_of_isSubgraphDegenerate_three hconn hD
+    ((isSubgraphDegenerate_two_of_isOuterplanar hO).mono (by decide))
+
+/-- Every triangle-free topologically planar simple graph is `3`-subgraph-degenerate (by Euler's
+edge bound `|E| + 4 ≤ 2 |V|`). -/
+theorem isSubgraphDegenerate_three_of_isTopologicallyPlanar_of_cliqueFree
+    {G : SimpleGraph V} (hP : G.IsTopologicallyPlanar) (hK3 : G.CliqueFree 3) :
+    G.IsSubgraphDegenerate 3 := by
+  rw [SimpleGraph.isSubgraphDegenerate_iff]
+  intro S hSfin hSne
+  classical
+  have : Fintype S := hSfin.fintype
+  by_cases h3 : Nat.card S < 3
+  · obtain ⟨x, hxS⟩ := hSne
+    refine ⟨x, hxS, ?_⟩
+    have hlt : (G.induce S).degree ⟨x, hxS⟩ < Fintype.card S :=
+      (G.induce S).degree_lt_card_verts ⟨x, hxS⟩
+    have hcard : Fintype.card S = Nat.card S := Nat.card_eq_fintype_card.symm
+    have hsub : {u ∈ S | G.Adj x u} = Subtype.val '' ((G.induce S).neighborSet ⟨x, hxS⟩) := by
+      ext u
+      simp [SimpleGraph.mem_neighborSet, and_comm]
+    rw [hsub, Set.ncard_image_of_injective _ Subtype.coe_injective, SimpleGraph.ncard_neighborSet]
+    omega
+  · have hP_S : (G.induce S).IsTopologicallyPlanar := hP.induce S
+    have hK3_S : (G.induce S).CliqueFree 3 := by
+      intro t ht
+      refine hK3 (t.map ⟨Subtype.val, Subtype.coe_injective⟩) ?_
+      refine ⟨fun a ha b hb hab ↦ ?_, by simpa using ht.card_eq⟩
+      rcases Finset.mem_map.mp (Finset.mem_coe.mp ha) with ⟨a', ha', rfl⟩
+      rcases Finset.mem_map.mp (Finset.mem_coe.mp hb) with ⟨b', hb', rfl⟩
+      exact ht.1 ha' hb' (fun h ↦ hab (congrArg Subtype.val h))
+    have heuler := hP_S.euler_edge_bounds.2 (by omega) hK3_S
+    have hsum : ∑ v : S, (G.induce S).degree v = 2 * (G.induce S).edgeFinset.card :=
+      (G.induce S).sum_degrees_eq_twice_card_edges
+    have hedge : (G.induce S).edgeSet.ncard = (G.induce S).edgeFinset.card := by
+      rw [← Set.ncard_coe_finset (G.induce S).edgeFinset, SimpleGraph.coe_edgeFinset]
+    have hV : Nat.card S = Fintype.card S := Nat.card_eq_fintype_card
+    have hex : ∃ v : S, (G.induce S).degree v ≤ 3 := by
+      by_contra hall
+      push Not at hall
+      have hge : 4 * Fintype.card S ≤ ∑ v : S, (G.induce S).degree v := by
+        calc
+          4 * Fintype.card S = ∑ _v : S, 4 := by simp [mul_comm]
+          _ ≤ ∑ v : S, (G.induce S).degree v := Finset.sum_le_sum fun v _ ↦ hall v
+      omega
+    obtain ⟨⟨v, hvS⟩, hvdeg⟩ := hex
+    refine ⟨v, hvS, ?_⟩
+    have hsub : {u ∈ S | G.Adj v u} = Subtype.val '' ((G.induce S).neighborSet ⟨v, hvS⟩) := by
+      ext u
+      simp [SimpleGraph.mem_neighborSet, and_comm]
+    rw [hsub, Set.ncard_image_of_injective _ Subtype.coe_injective, SimpleGraph.ncard_neighborSet]
+    exact hvdeg
+
+/-- Every finite triangle-free topologically planar simple graph is `3`-degenerate. -/
+theorem isDegenerate_three_of_isTopologicallyPlanar_of_cliqueFree [Finite V]
+    {G : SimpleGraph V} (hP : G.IsTopologicallyPlanar) (hK3 : G.CliqueFree 3) :
+    G.IsDegenerate 3 :=
+  (isSubgraphDegenerate_three_of_isTopologicallyPlanar_of_cliqueFree hP hK3).isDegenerate
+
+/-- Every orientation of a finite connected triangle-free topologically planar simple graph is
+1-cop strong-push winning. -/
+theorem isStrongPushCopWin_one_of_isTopologicallyPlanar_of_cliqueFree [Finite V]
+    {G : SimpleGraph V} (hconn : G.Connected) {D : Digraph V} (hD : D.IsOrientationOf G)
+    (hP : G.IsTopologicallyPlanar) (hK3 : G.CliqueFree 3) : IsStrongPushCopWin D 1 :=
+  isStrongPushCopWin_one_of_isSubgraphDegenerate_three hconn hD
+    (isSubgraphDegenerate_three_of_isTopologicallyPlanar_of_cliqueFree hP hK3)
+
+/-- Every orientation of a finite connected triangle-free topologically planar simple graph has
+strong-push cop number `1`. -/
+theorem strongPushCopNumber_eq_one_of_isTopologicallyPlanar_of_cliqueFree [Finite V]
+    {G : SimpleGraph V} (hconn : G.Connected) {D : Digraph V} (hD : D.IsOrientationOf G)
+    (hP : G.IsTopologicallyPlanar) (hK3 : G.CliqueFree 3) : strongPushCopNumber D = 1 :=
+  strongPushCopNumber_eq_one_of_isSubgraphDegenerate_three hconn hD
+    (isSubgraphDegenerate_three_of_isTopologicallyPlanar_of_cliqueFree hP hK3)
+
+/-- Every finite $3$-dimensional grid graph `Combinatorics.Grid.gridGraph α` (`α : Fin 3 → ℕ`)
+is `3`-subgraph-degenerate. -/
+theorem isSubgraphDegenerate_three_gridGraph (α : Fin 3 → ℕ) :
+    (Combinatorics.Grid.gridGraph α).IsSubgraphDegenerate 3 := by
+  rw [SimpleGraph.isSubgraphDegenerate_iff]
+  intro S _ hSne
+  classical
+  have hTne : S.toFinset.Nonempty := by
+    obtain ⟨x, hx⟩ := hSne
+    exact ⟨x, Set.mem_toFinset.mpr hx⟩
+  obtain ⟨x, hxT, hmin⟩ :=
+    Finset.exists_min_image S.toFinset (fun z ↦ ∑ i : Fin 3, (z i : ℕ)) hTne
+  have hxS : x ∈ S := Set.mem_toFinset.mp hxT
+  let g : Fin 3 → (∀ j : Fin 3, Fin (α j + 1)) := fun i j ↦
+    if j = i then ⟨min ((x j : ℕ) + 1) (α j), Nat.lt_succ_of_le (min_le_right _ _)⟩ else x j
+  have hsub : {y ∈ S | (Combinatorics.Grid.gridGraph α).Adj x y} ⊆ Set.range g := by
+    intro y ⟨hyS, hadj⟩
+    obtain ⟨i, hadj_i, heq⟩ := Combinatorics.Grid.gridGraph_adj.mp hadj
+    rw [SimpleGraph.pathGraph_adj] at hadj_i
+    have hsum_le : ∑ j : Fin 3, (x j : ℕ) ≤ ∑ j : Fin 3, (y j : ℕ) :=
+      hmin y (Set.mem_toFinset.mpr hyS)
+    have hx_split : ∑ j : Fin 3, (x j : ℕ) =
+        (x i : ℕ) + ∑ j ∈ Finset.univ.erase i, (x j : ℕ) :=
+      (Finset.add_sum_erase Finset.univ (fun j ↦ (x j : ℕ)) (Finset.mem_univ i)).symm
+    have hy_split : ∑ j : Fin 3, (y j : ℕ) =
+        (y i : ℕ) + ∑ j ∈ Finset.univ.erase i, (y j : ℕ) :=
+      (Finset.add_sum_erase Finset.univ (fun j ↦ (y j : ℕ)) (Finset.mem_univ i)).symm
+    have hsum_erase : ∑ j ∈ Finset.univ.erase i, (x j : ℕ) =
+        ∑ j ∈ Finset.univ.erase i, (y j : ℕ) :=
+      Finset.sum_congr rfl fun j hj ↦ congrArg Fin.val (heq j (Finset.ne_of_mem_erase hj))
+    rw [hx_split, hy_split, hsum_erase] at hsum_le
+    have hsucc : (x i : ℕ) + 1 = (y i : ℕ) := by omega
+    refine ⟨i, funext fun j ↦ ?_⟩
+    dsimp [g]
+    split_ifs with hj
+    · rw [hj]
+      apply Fin.ext
+      have hy_le : (y i : ℕ) ≤ α i := Nat.lt_succ_iff.mp (y i).isLt
+      change min ((x i : ℕ) + 1) (α i) = (y i : ℕ)
+      rw [hsucc, min_eq_left hy_le]
+    · exact heq j hj
+  refine ⟨x, hxS, ?_⟩
+  calc
+    {y ∈ S | (Combinatorics.Grid.gridGraph α).Adj x y}.ncard
+        ≤ (Set.range g).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
+    _ = (g '' Set.univ).ncard := by rw [Set.image_univ]
+    _ ≤ (Set.univ : Set (Fin 3)).ncard := Set.ncard_image_le (Set.toFinite _)
+    _ = 3 := by simp
+
+/-- Every finite $3$-dimensional grid graph `Combinatorics.Grid.gridGraph α` (`α : Fin 3 → ℕ`)
+is `3`-degenerate. -/
+theorem isDegenerate_three_gridGraph (α : Fin 3 → ℕ) :
+    (Combinatorics.Grid.gridGraph α).IsDegenerate 3 :=
+  (isSubgraphDegenerate_three_gridGraph α).isDegenerate
+
+/-- Every orientation of a finite $3$-dimensional grid graph `Combinatorics.Grid.gridGraph α`
+(`α : Fin 3 → ℕ`) is 1-cop strong-push winning. -/
+theorem isStrongPushCopWin_one_of_gridGraph_three (α : Fin 3 → ℕ)
+    {D : Digraph (∀ i : Fin 3, Fin (α i + 1))}
+    (hD : D.IsOrientationOf (Combinatorics.Grid.gridGraph α)) :
+    IsStrongPushCopWin D 1 :=
+  isStrongPushCopWin_one_of_isSubgraphDegenerate_three
+    (Combinatorics.Grid.connected_gridGraph α) hD (isSubgraphDegenerate_three_gridGraph α)
+
+/-- Every orientation of a finite $3$-dimensional grid graph `Combinatorics.Grid.gridGraph α`
+(`α : Fin 3 → ℕ`) has strong-push cop number `1`. -/
+theorem strongPushCopNumber_eq_one_of_gridGraph_three (α : Fin 3 → ℕ)
+    {D : Digraph (∀ i : Fin 3, Fin (α i + 1))}
+    (hD : D.IsOrientationOf (Combinatorics.Grid.gridGraph α)) :
+    strongPushCopNumber D = 1 :=
+  strongPushCopNumber_eq_one_of_isSubgraphDegenerate_three
+    (Combinatorics.Grid.connected_gridGraph α) hD (isSubgraphDegenerate_three_gridGraph α)
+
 /-- Every finite connected simple graph of maximum degree at most `4` that is not `4`-regular is
 `3`-subgraph-degenerate: `Set.univ` has a vertex of degree at most `3` by non-regularity, and any
 nonempty proper subset `S ≠ Set.univ` has a vertex `x ∈ S` adjacent to some `y ∉ S`, leaving at
@@ -780,7 +970,7 @@ section NonVacuityWitness
 /-- The `6`-vertex wheel graph $W_5$ on `Fin 6` (central hub `0` of degree `5` joined to all five
 rim vertices `1, 2, 3, 4, 5` and outer `5`-cycle `1 - 2 - 3 - 4 - 5 - 1` of rim vertices of degree
 `3`). -/
-def wheelFiveGraph : SimpleGraph (Fin 6) where
+@[expose, nolint defsWithUnderscore] def wheelFiveGraph : SimpleGraph (Fin 6) where
   Adj u v :=
     (u = 0 ∧ v ≠ 0) ∨ (v = 0 ∧ u ≠ 0) ∨
       (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) ∨
@@ -814,6 +1004,7 @@ theorem wheelFiveGraph_def :
         (u = 4 ∧ v = 5) ∨ (u = 5 ∧ v = 4) ∨
         (u = 5 ∧ v = 1) ∨ (u = 1 ∧ v = 5) := .rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelWheelFiveGraphAdj : DecidableRel wheelFiveGraph.Adj := fun u v ↦
   inferInstanceAs <| Decidable <|
     (u = 0 ∧ v ≠ 0) ∨ (v = 0 ∧ u ≠ 0) ∨

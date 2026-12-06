@@ -47,7 +47,7 @@ Section 3.3 of Benjamin Marsh, *The Algorithmic Geometry of Decompression Schedu
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology
@@ -192,7 +192,8 @@ noncomputable def feasibilityPartition [Fintype G] : FeasibilityPartition G m :=
         (hnot_raw _ (by simp [e2])) (hnot_raw _ (by simp [e3])) }
 
 /-- Deterministic tie-broken minimum-inert gas selector `z ↦ g_{sel}(z)` (`thm:gas-envelope`). -/
-noncomputable def envelopeSelector (m : DecompressionModel G) [Fintype G] (z : ℝ) : G := by
+@[expose] noncomputable def envelopeSelector (m : DecompressionModel G) [Fintype G]
+    (z : ℝ) : G := by
   classical
   exact Finset.univ.toList.foldr (fun g acc => if m.IsMinInertGas z g then g else acc)
     (m.nonempty_of_model).some
@@ -560,10 +561,11 @@ noncomputable def evalPrefix (grid : DiscreteStopGrid G m)
 noncomputable def totalTime (τ : Fin grid.numStops → ℝ) : ℝ :=
   (∑ j : Fin grid.numStops, τ j) + ∑ j : Fin grid.numStops, grid.transitTime j
 /-- Total accumulated and terminal risk `R(τ, g)` along `grid`. -/
-noncomputable def totalRisk (τ : Fin grid.numStops → ℝ) (gStop : Fin grid.numStops → G) : ℝ :=
+@[expose] noncomputable def totalRisk (τ : Fin grid.numStops → ℝ)
+    (gStop : Fin grid.numStops → G) : ℝ :=
   let res := grid.evalPrefix τ gStop grid.numStops le_rfl; res.2 + m.psi res.1
 /-- Scalarized objective `J_λ(τ, g) = T(τ) + λ R(τ, g)` along `grid`. -/
-noncomputable def scalarCost (lam : ℝ) (τ : Fin grid.numStops → ℝ)
+@[expose] noncomputable def scalarCost (lam : ℝ) (τ : Fin grid.numStops → ℝ)
     (gStop : Fin grid.numStops → G) : ℝ :=
   grid.totalTime τ + lam * grid.totalRisk τ gStop
 

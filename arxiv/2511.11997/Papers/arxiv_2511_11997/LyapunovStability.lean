@@ -39,7 +39,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Lyapunov Stability, Ellipsoidal ROA Certificates, and Modal Decay
 
-Formalizes Section 4.E (`\label{theo}`, `\label{eq:lmi}`--`\label{eq:lmi4}`, `\label{eq:dV1}`) of
+Formalizes Section 4.E (Theorem 1, LMIs (1)–(4), and Lyapunov dissipation) of
 Biazetto, Fiacchini, Prieur, and de Andrade (`arXiv:2511.11997v1`) under standard Lean axioms:
 sharp polyhedral ellipsoid inclusion, global truncated feedback flows and ROA invariance, and
 infinite-dimensional reaction–diffusion modal $\ell^2$ stability under both bounded spillover and
@@ -47,33 +47,33 @@ unbounded Dirichlet boundary actuation.
 
 ## Main declarations & source correspondence (`main.tex`)
 
-- `\label{eq:lmi2}`, `\label{eq:lmi3}`, `\label{eq:lmi4}` (lines 964--968, 1122):
+- LMIs (2)–(4) (lines 964--968, 1122):
   `counterexample_literal_lmi2_strict`, `counterexample_literal_lmi3_infeasible`,
   `ellipsoidSet_subset_symmetricPolytope_iff`,
   `ellipsoidSet_subset_of_literalStateConstraintLMI_of_one_le`,
   `counterexample_literal_lmi4_ellipsoid_inclusion`, `counterexample_literal_lmi4_row_index_n0`,
   `counterexample_line1122_literal_sign`, `tau_lt_one_of_coreLyapunovMatrix_negDef`.
-- `\label{theo}`, `\label{eq:dV1}` (lines 958--1098): `IsolatedController.tanhNormalizedBlock`,
-  `closedLoopField`, `closedLoopSol`, `hasDerivAt_closedLoopSol`, `eq_closedLoopSol_of_hasDerivAt`,
-  `roaSet`, `trunc_lyapunov_roa_certificate`, and
-  `FeedforwardController.trunc_lyapunov_roa_certificate`.
-- `\label{eq:modes}`, `\label{theo}` (lines 958--1126): `IsModalClosedLoopSol`,
+- Theorem 1 and Lyapunov dissipation (lines 958--1098): `IsolatedController.tanhNormalizedBlock`,
+  `IsolatedController.shiftedTanhNormalizedBlock`, `closedLoopField`, `closedLoopSol`,
+  `hasDerivAt_closedLoopSol`, `eq_closedLoopSol_of_hasDerivAt`, `roaSet`,
+  `trunc_lyapunov_roa_certificate`, and `FeedforwardController.trunc_lyapunov_roa_certificate`.
+- Modal ODEs and Theorem 1 (lines 958--1126): `IsModalClosedLoopSol`,
   `exists_isModalClosedLoopSol`, `theorem_lyapunov_stability_bounded_spillover`,
   `theorem_lyapunov_stability_dirichlet_resolvent`, and `FeedforwardController` specializations.
 
 ## Formalization notes
 
-- `\label{eq:lmi2}` (line 964): sums over $n > n_0 + 1$ with strict inequality $< 0$;
+- LMI (2) (line 964): sums over $n > n_0 + 1$ with strict inequality $< 0$;
   `counterexample_literal_lmi2_strict` exhibits $n_0 = 1, q_c = 15, \delta = 5, \alpha = 1/6$
   satisfying $-\lambda_k + q_c < -\delta$ for all $k \ge n_0$ while omitting mode $n_0$.
-- `\label{eq:lmi3}` (line 965): $\alpha\gamma\|\mathcal{R}_\beta\|^2 \tilde{R}_\nu^T\tilde{R}_\nu$
+- LMI (3) (line 965): $\alpha\gamma\|\mathcal{R}_\beta\|^2 \tilde{R}_\nu^T\tilde{R}_\nu$
   is positive semidefinite and cannot be negative definite
   (`counterexample_literal_lmi3_infeasible`);
   in the proof (line 1122), `+ α γ ‖R_β‖² R̃_νᵀ R̃_ν < -Q_3` has the opposite sign
   (`counterexample_line1122_literal_sign`) and spillover
   $\alpha\gamma\|\mathcal{R}_\beta\|^2 u_\phi^2$ is absorbed by $Q_3$
   (`theorem_lyapunov_stability_bounded_spillover`).
-- `\label{eq:lmi4}` (lines 966, 968): writes $s_i$ instead of $s_i^2$ in entry $(1, 1)$ (refuted for
+- LMI (4) (lines 966, 968): writes $s_i$ instead of $s_i^2$ in entry $(1, 1)$ (refuted for
   $0 < s_i < 1$ by `counterexample_literal_lmi4_ellipsoid_inclusion`, recovered for $s_i \ge 1$ by
   `ellipsoidSet_subset_of_literalStateConstraintLMI_of_one_le`) and restricts $i = 1, \dots, n_0$
   instead of $n_z$ (`counterexample_literal_lmi4_row_index_n0`).
@@ -98,6 +98,24 @@ noncomputable abbrev IsolatedController.tanhNormalizedBlock {n₀ nᵤ nφ : ℕ
     (tanhSectorLowerVec (ic.preActLower zMin zMax) (ic.preActUpper zMin zMax))
     (tanhSectorUpperVec nφ)
 
+/-- Equilibrium-shifted normalized loop-transformed block $\tilde{N}$ of an `IsolatedController` for
+$\tanh$ with arbitrary biases on `hypercubeSet zMin zMax`, agreeing with `tanhNormalizedBlock`
+when `ic.Nub = 0`, `ic.Nvb = 0`, and `ic.φ 0 = 0`. -/
+noncomputable abbrev IsolatedController.shiftedTanhNormalizedBlock {n₀ nᵤ nφ : ℕ}
+    (ic : IsolatedController n₀ nᵤ nφ) (htri : IsStrictLowerTriangular ic.Nvw)
+    (zMin zMax : Fin n₀ → ℝ) : NormalizedControllerBlock n₀ nᵤ nφ :=
+  loopTransformMap ic.linearBlock
+    (shiftedTanhSectorLowerVec (ic.preAct htri 0) (ic.preActLower zMin zMax)
+      (ic.preActUpper zMin zMax))
+    (tanhSectorUpperVec nφ)
+
+@[simp] theorem IsolatedController.shiftedTanhNormalizedBlock_zero {n₀ nᵤ nφ : ℕ}
+    (ic : IsolatedController n₀ nᵤ nφ) (htri : IsStrictLowerTriangular ic.Nvw)
+    (hvb : ic.Nvb = 0) (hφ0 : ic.φ 0 = 0) (zMin zMax : Fin n₀ → ℝ) :
+    ic.shiftedTanhNormalizedBlock htri zMin zMax = ic.tanhNormalizedBlock zMin zMax := by
+  simp [IsolatedController.shiftedTanhNormalizedBlock, IsolatedController.tanhNormalizedBlock,
+    ic.preAct_zero_eq_zero_of_nvb_zero htri hvb hφ0]
+
 /-- The literal matrix inequality $\alpha\gamma R_\beta^2 \tilde{R}_\nu^T \tilde{R}_\nu \prec 0$ is
 infeasible whenever $n_0 > 0$, $\alpha > 0$, $\gamma > 0$, and $R_\beta^2 \ge 0$. -/
 theorem counterexample_literal_lmi3_infeasible {n₀ nᵤ nφ : ℕ} (hn₀ : 0 < n₀)
@@ -118,7 +136,7 @@ theorem counterexample_literal_lmi3_infeasible {n₀ nᵤ nφ : ℕ} (hn₀ : 0 
   have hcoef_nn : 0 ≤ α * γ * RβSq := mul_nonneg (mul_pos hα hγ).le hR
   linarith [hpos, hquad, mul_nonneg hcoef_nn hgram_nn]
 
-/-- Genuine-carrier counterexample for the literal statement of `\label{eq:lmi2}` (`n₀ = 1`,
+/-- Genuine-carrier counterexample for the literal statement of LMI (2) (`n₀ = 1`,
 $q_c = 15$, $\delta = 5$, $\alpha = 1 / 6$, $\gamma = 1$, canonical
 $\lambda_n = (n + 1/2)^2 \pi^2$): every mode $k \ge n_0$ satisfies the standing stability
 assumption $-\lambda_k + q_c < -\delta$ (`main.tex` line 959) and every mode $n > n_0$ satisfies
@@ -336,7 +354,7 @@ theorem counterexample_literal_lmi4_ellipsoid_inclusion :
 
 /-- Genuine-carrier counterexample ($n_0 = 1$, $n_z = 2$, $P = I_1$, $S = [1; 3]^T$,
 $s = [2, 2]^T$) refuting the literal row range $i = 1, \dots, n_0$ (`main.tex` line 968) on
-`\label{eq:lmi4}`: row $0 < n_0$ satisfies both `literalStateConstraintLMI` and
+LMI (4): row $0 < n_0$ satisfies both `literalStateConstraintLMI` and
 `stateConstraintLMI`, $P \succ 0$, and `-coreLyapunovMatrix` is positive definite, yet row
 $1 \ge n_0$ fails `stateConstraintLMI` and $Z_0 = [1] \in \mathcal{E}(P) \setminus \mathcal{Z}$. -/
 theorem counterexample_literal_lmi4_row_index_n0 :
@@ -599,33 +617,40 @@ theorem roaSet_def {n_z n₀ nᵤ nφ : ℕ}
       Z₀ ∈ symmetricPolytope S s ∧
         Filter.Tendsto (closedLoopSol A B ic htri Z₀) Filter.atTop (nhds 0) := by rfl
 
-private lemma hasDerivAt_quadForm {n₀ : ℕ} (P : Matrix (Fin n₀) (Fin n₀) ℝ)
-    {Z : ℝ → Fin n₀ → ℝ} {w : Fin n₀ → ℝ} {t : ℝ} (hZ : HasDerivAt Z w t) :
-    HasDerivAt (fun r ↦ dotProduct (Z r) (P *ᵥ Z r))
-      (dotProduct w (P *ᵥ Z t) + dotProduct (Z t) (P *ᵥ w)) t := by
-  have hZi : ∀ i : Fin n₀, HasDerivAt (fun r ↦ Z r i) (w i) t := hasDerivAt_pi.mp hZ
-  have hPZ : ∀ i : Fin n₀, HasDerivAt (fun r ↦ (P *ᵥ Z r) i) ((P *ᵥ w) i) t := fun i ↦ by
+private lemma hasDerivWithinAt_quadForm {n₀ : ℕ} (P : Matrix (Fin n₀) (Fin n₀) ℝ)
+    {Z : ℝ → Fin n₀ → ℝ} {w : Fin n₀ → ℝ} {s : Set ℝ} {t : ℝ}
+    (hZ : HasDerivWithinAt Z w s t) :
+    HasDerivWithinAt (fun r ↦ dotProduct (Z r) (P *ᵥ Z r))
+      (dotProduct w (P *ᵥ Z t) + dotProduct (Z t) (P *ᵥ w)) s t := by
+  have hZi : ∀ i : Fin n₀, HasDerivWithinAt (fun r ↦ Z r i) (w i) s t :=
+    hasDerivWithinAt_pi.mp hZ
+  have hPZ : ∀ i : Fin n₀, HasDerivWithinAt (fun r ↦ (P *ᵥ Z r) i) ((P *ᵥ w) i) s t := fun i ↦ by
     simpa only [Matrix.mulVec, dotProduct] using
-      HasDerivAt.fun_sum fun j _ ↦ (hZi j).const_mul (P i j)
-  have hsum : HasDerivAt (fun r ↦ ∑ i : Fin n₀, Z r i * (P *ᵥ Z r) i)
-      (∑ i : Fin n₀, (w i * (P *ᵥ Z t) i + Z t i * (P *ᵥ w) i)) t :=
-    HasDerivAt.fun_sum fun i _ ↦ (hZi i).mul (hPZ i)
+      HasDerivWithinAt.fun_sum fun j _ ↦ (hZi j).const_mul (P i j)
+  have hsum : HasDerivWithinAt (fun r ↦ ∑ i : Fin n₀, Z r i * (P *ᵥ Z r) i)
+      (∑ i : Fin n₀, (w i * (P *ᵥ Z t) i + Z t i * (P *ᵥ w) i)) s t :=
+    HasDerivWithinAt.fun_sum fun i _ ↦ (hZi i).mul (hPZ i)
   simpa only [dotProduct, Finset.sum_add_distrib] using hsum
 
-private lemma le_exp_neg_mul_of_hasDerivAt_le {f f' : ℝ → ℝ} {c : ℝ}
-    (hf : ∀ t ≥ 0, HasDerivAt f (f' t) t ∧ f' t + c * f t ≤ 0) {t : ℝ} (ht : 0 ≤ t) :
+private lemma le_exp_neg_mul_of_hasDerivWithinAt_le {f f' : ℝ → ℝ} {c : ℝ}
+    (hf : ∀ t ≥ 0, HasDerivWithinAt f (f' t) (Ici 0) t ∧ f' t + c * f t ≤ 0) {t : ℝ}
+    (ht : 0 ≤ t) :
     f t ≤ Real.exp (-(c * t)) * f 0 := by
   let g : ℝ → ℝ := fun r ↦ Real.exp (c * r) * f r
-  have hg : ∀ r ≥ 0, HasDerivAt g (Real.exp (c * r) * (f' r + c * f r)) r := fun r hr ↦ by
-    have hexp : HasDerivAt (fun q ↦ Real.exp (c * q)) (Real.exp (c * r) * c) r := by
-      simpa only [mul_one] using ((hasDerivAt_id' r).const_mul c).exp
+  have hg : ∀ r ≥ 0, HasDerivWithinAt g (Real.exp (c * r) * (f' r + c * f r)) (Ici 0) r :=
+    fun r hr ↦ by
+    have hexp : HasDerivWithinAt (fun q ↦ Real.exp (c * q)) (Real.exp (c * r) * c) (Ici 0) r := by
+      simpa only [mul_one] using (((hasDerivAt_id' r).const_mul c).exp).hasDerivWithinAt
     exact (hexp.mul (hf r hr).1).congr_deriv (by ring)
   have hanti := antitoneOn_of_deriv_nonpos (convex_Ici 0)
-    (fun r hr ↦ (hg r hr).continuousAt.continuousWithinAt)
-    (fun r hr ↦ (hg r (interior_subset hr)).differentiableAt.differentiableWithinAt)
+    (fun r hr ↦ (hg r hr).continuousWithinAt)
     (fun r hr ↦ by
-      rw [(hg r (interior_subset hr)).deriv]
-      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_nonneg _) (hf r (interior_subset hr)).2)
+      rw [interior_Ici] at hr
+      exact ((hg r hr.le).hasDerivAt (Ici_mem_nhds hr)).differentiableAt.differentiableWithinAt)
+    (fun r hr ↦ by
+      rw [interior_Ici] at hr
+      rw [((hg r hr.le).hasDerivAt (Ici_mem_nhds hr)).deriv]
+      exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_nonneg _) (hf r hr.le).2)
     (le_rfl : (0 : ℝ) ∈ Ici 0) ht ht
   dsimp only [g] at hanti
   rw [mul_zero, Real.exp_zero, one_mul] at hanti
@@ -675,29 +700,33 @@ private lemma tendsto_const_mul_exp_neg_atTop (C : ℝ) {r : ℝ} (hr : 0 < r) :
 private lemma pointwise_lyapunov_dissipation {n_z n₀ nᵤ nφ : ℕ}
     (A : Matrix (Fin n₀) (Fin n₀) ℝ) (B : Matrix (Fin n₀) (Fin nᵤ) ℝ)
     (ic : IsolatedController n₀ nᵤ nφ) (htri : IsStrictLowerTriangular ic.Nvw)
-    (hφ : ic.φ = Real.tanh) (hub : ic.Nub = 0) (hvb : ic.Nvb = 0)
+    (hφ : ic.φ = Real.tanh)
     (S : Matrix (Fin n_z) (Fin n₀) ℝ) (s : Fin n_z → ℝ)
     (zMin zMax : Fin n₀ → ℝ) (hBox : symmetricPolytope S s ⊆ hypercubeSet zMin zMax)
+    (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax) (heq0 : ic.eval htri 0 = 0)
     (P : Matrix (Fin n₀) (Fin n₀) ℝ) {lam : Fin nφ → ℝ} (hlam : ∀ i, 0 ≤ lam i) (δ τ : ℝ)
-    (hlmi1 : (-coreLyapunovMatrix A B P lam δ τ (ic.tanhNormalizedBlock zMin zMax)).PosDef)
+    (hlmi1 : (-coreLyapunovMatrix A B P lam δ τ
+      (ic.shiftedTanhNormalizedBlock htri zMin zMax)).PosDef)
     {Z : Fin n₀ → ℝ} (hZ_poly : Z ∈ symmetricPolytope S s) :
-    let mφ := tanhSectorLowerVec (ic.preActLower zMin zMax) (ic.preActUpper zMin zMax)
+    let νStar := ic.preAct htri 0
+    let mφ := shiftedTanhSectorLowerVec νStar (ic.preActLower zMin zMax) (ic.preActUpper zMin zMax)
     let rφ := tanhSectorUpperVec nφ
-    let tildeN := ic.tanhNormalizedBlock zMin zMax
-    let x := normalizedVecAct ic.φ mφ rφ (ic.preAct htri Z)
+    let tildeN := ic.shiftedTanhNormalizedBlock htri zMin zMax
+    let x := shiftedNormalizedVecAct ic.φ νStar mφ rφ (ic.preAct htri Z)
     ic.eval htri Z = tildeN.tildeNuz *ᵥ Z + tildeN.tildeNux *ᵥ x ∧
       (dotProduct (closedLoopField A B ic htri Z) (P *ᵥ Z) +
         dotProduct Z (P *ᵥ closedLoopField A B ic htri Z)) +
         2 * δ * dotProduct Z (P *ᵥ Z) +
         dotProduct (Sum.elim Z x) (lyapunovQ3 P lam τ *ᵥ Sum.elim Z x) ≤ 0 := by
   dsimp only
-  set mφ := tanhSectorLowerVec (ic.preActLower zMin zMax) (ic.preActUpper zMin zMax)
+  set νStar := ic.preAct htri 0
+  set mφ := shiftedTanhSectorLowerVec νStar (ic.preActLower zMin zMax) (ic.preActUpper zMin zMax)
   set rφ := tanhSectorUpperVec nφ
-  set tildeN := ic.tanhNormalizedBlock zMin zMax
-  set ν := ic.preAct htri Z
-  set x := normalizedVecAct ic.φ mφ rφ ν
-  obtain ⟨hu, hν, -, hQ2_all⟩ := ic.loopTransform_eval_and_sector htri hφ hub hvb (hBox hZ_poly)
-  have hQ2 : 0 ≤ dotProduct (Sum.elim ν x) (normalizedSectorMatrix lam *ᵥ Sum.elim ν x) :=
+  set tildeN := ic.shiftedTanhNormalizedBlock htri zMin zMax
+  set Δν := ic.preAct htri Z - νStar
+  set x := shiftedNormalizedVecAct ic.φ νStar mφ rφ (ic.preAct htri Z)
+  obtain ⟨hu, hΔν, -, hQ2_all⟩ := ic.loopTransform_eval_and_sector htri hφ h0 heq0 (hBox hZ_poly)
+  have hQ2 : 0 ≤ dotProduct (Sum.elim Δν x) (normalizedSectorMatrix lam *ᵥ Sum.elim Δν x) :=
     hQ2_all lam hlam
   have hcore_le :
       dotProduct (Sum.elim Z x) (coreLyapunovMatrix A B P lam δ τ tildeN *ᵥ Sum.elim Z x) ≤ 0 := by
@@ -705,28 +734,32 @@ private lemma pointwise_lyapunov_dissipation {n_z n₀ nᵤ nφ : ℕ}
     rw [star_trivial, Matrix.neg_mulVec, dotProduct_neg] at hnn; linarith
   have hquad := coreLyapunovMatrix_quadForm_eq A B P lam δ τ tildeN Z x
   dsimp only at hquad
-  rw [← hu, ← hν, ← lyapunovQ3_quadForm_eq P lam τ Z x,
+  rw [← hu, ← hΔν, ← lyapunovQ3_quadForm_eq P lam τ Z x,
     lyapunovQ1Star_quadForm_eq, lyapunovQ1_quadForm_eq] at hquad
   exact ⟨hu, by rw [closedLoopField_apply]; linarith [hcore_le, hquad, hQ2]⟩
 
-/-- **Truncated Lyapunov exponential stability and ROA inclusion certificate**: if
-`coreLyapunovMatrix` is strictly negative definite and `stateConstraintLMI` is positive
-semidefinite, then $\mathcal{E}(P) \subseteq \mathcal{Z}$ is forward-invariant,
-$Z(t)^T P Z(t)$ decays at rate $2\delta + \tau$, $\|Z(t)\|$ and $\|u_\phi(Z(t))\|$ decay at rate
-$\delta$, and $\mathcal{E}(P) \subseteq \mathcal{R}$. -/
+/-- **Truncated Lyapunov exponential stability and ROA inclusion certificate**: for any `tanh`
+controller with arbitrary biases satisfying `ic.eval htri 0 = 0` and
+`0 ∈ hypercubeSet zMin zMax`, if `coreLyapunovMatrix` (with `shiftedTanhNormalizedBlock`) is
+strictly negative definite and `stateConstraintLMI` is positive semidefinite, then
+$\mathcal{E}(P) \subseteq \mathcal{Z}$ is forward-invariant, $Z(t)^T P Z(t)$ decays at rate
+$2\delta + \tau$, $\|Z(t)\|$ and $\|u_\phi(Z(t))\|$ decay at rate $\delta$, and
+$\mathcal{E}(P) \subseteq \mathcal{R}$. -/
 theorem trunc_lyapunov_roa_certificate {n_z n₀ nᵤ nφ : ℕ}
     (A : Matrix (Fin n₀) (Fin n₀) ℝ) (B : Matrix (Fin n₀) (Fin nᵤ) ℝ)
     (ic : IsolatedController n₀ nᵤ nφ) (htri : IsStrictLowerTriangular ic.Nvw)
-    (hφ : ic.φ = Real.tanh) (hub : ic.Nub = 0) (hvb : ic.Nvb = 0)
+    (hφ : ic.φ = Real.tanh)
     (S : Matrix (Fin n_z) (Fin n₀) ℝ) {s : Fin n_z → ℝ} (hs : ∀ i, 0 ≤ s i)
     (zMin zMax : Fin n₀ → ℝ) (hBox : symmetricPolytope S s ⊆ hypercubeSet zMin zMax)
+    (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax) (heq0 : ic.eval htri 0 = 0)
     {P : Matrix (Fin n₀) (Fin n₀) ℝ} (hP : P.PosDef)
     {lam : Fin nφ → ℝ} (hlam : ∀ i, 0 ≤ lam i) {δ τ : ℝ} (hδ : 0 < δ) (hτ : 0 < τ)
-    (hlmi1 : (-coreLyapunovMatrix A B P lam δ τ (ic.tanhNormalizedBlock zMin zMax)).PosDef)
+    (hlmi1 :
+      (-coreLyapunovMatrix A B P lam δ τ (ic.shiftedTanhNormalizedBlock htri zMin zMax)).PosDef)
     (hlmi4 : ∀ i : Fin n_z, (stateConstraintLMI P S s i).PosSemidef) :
     ellipsoidSet P ⊆ symmetricPolytope S s ∧
       (∀ Z : ℝ → Fin n₀ → ℝ, Z 0 ∈ ellipsoidSet P →
-        (∀ t ≥ 0, HasDerivAt Z (closedLoopField A B ic htri (Z t)) t) →
+        (∀ t ≥ 0, HasDerivWithinAt Z (closedLoopField A B ic htri (Z t)) (Ici 0) t) →
         (∀ t ≥ 0, Z t ∈ ellipsoidSet P ∧ Z t ∈ symmetricPolytope S s) ∧
         (∀ t ≥ 0, dotProduct (Z t) (P *ᵥ Z t) ≤
           Real.exp (-(2 * δ + τ) * t) * dotProduct (Z 0) (P *ᵥ Z 0)) ∧
@@ -737,7 +770,7 @@ theorem trunc_lyapunov_roa_certificate {n_z n₀ nᵤ nφ : ℕ}
   have hEllSub : ellipsoidSet P ⊆ symmetricPolytope S s :=
     (ellipsoidSet_subset_symmetricPolytope_iff hP S hs).mpr hlmi4
   have htraj : ∀ Z : ℝ → Fin n₀ → ℝ, Z 0 ∈ ellipsoidSet P →
-      (∀ t ≥ 0, HasDerivAt Z (closedLoopField A B ic htri (Z t)) t) →
+      (∀ t ≥ 0, HasDerivWithinAt Z (closedLoopField A B ic htri (Z t)) (Ici 0) t) →
       (∀ t ≥ 0, Z t ∈ ellipsoidSet P ∧ Z t ∈ symmetricPolytope S s) ∧
       (∀ t ≥ 0, dotProduct (Z t) (P *ᵥ Z t) ≤
         Real.exp (-(2 * δ + τ) * t) * dotProduct (Z 0) (P *ᵥ Z 0)) ∧
@@ -748,16 +781,17 @@ theorem trunc_lyapunov_roa_certificate {n_z n₀ nᵤ nφ : ℕ}
     let V₁ : ℝ → ℝ := fun t ↦ dotProduct (Z t) (P *ᵥ Z t)
     let V₁' : ℝ → ℝ := fun t ↦ dotProduct (closedLoopField A B ic htri (Z t)) (P *ᵥ Z t) +
       dotProduct (Z t) (P *ᵥ closedLoopField A B ic htri (Z t))
-    have hVderiv : ∀ t ≥ 0, HasDerivAt V₁ (V₁' t) t :=
-      fun t ht ↦ hasDerivAt_quadForm P (hZderiv t ht)
+    have hVderiv : ∀ t ≥ 0, HasDerivWithinAt V₁ (V₁' t) (Ici 0) t :=
+      fun t ht ↦ hasDerivWithinAt_quadForm P (hZderiv t ht)
     have hdiss : ∀ t ≥ 0, Z t ∈ symmetricPolytope S s → V₁' t + (2 * δ + τ) * V₁ t ≤ 0 :=
       fun t _ hZpoly ↦ by
-        obtain ⟨-, hineq⟩ := pointwise_lyapunov_dissipation A B ic htri hφ hub hvb S s zMin zMax
-          hBox P hlam δ τ hlmi1 hZpoly
+        obtain ⟨-, hineq⟩ := pointwise_lyapunov_dissipation A B ic htri hφ S s zMin zMax
+          hBox h0 heq0 P hlam δ τ hlmi1 hZpoly
         rw [lyapunovQ3_quadForm_eq] at hineq
         have hlam_sum : 0 ≤ τ * ∑ i : Fin nφ, lam i *
-            (normalizedVecAct ic.φ
-              (tanhSectorLowerVec (ic.preActLower zMin zMax) (ic.preActUpper zMin zMax))
+            (shiftedNormalizedVecAct ic.φ (ic.preAct htri 0)
+              (shiftedTanhSectorLowerVec (ic.preAct htri 0)
+                (ic.preActLower zMin zMax) (ic.preActUpper zMin zMax))
               (tanhSectorUpperVec nφ) (ic.preAct htri (Z t)) i) ^ 2 :=
           mul_nonneg hτ.le (Finset.sum_nonneg fun i _ ↦ mul_nonneg (hlam i) (sq_nonneg _))
         dsimp only [V₁, V₁']; linarith
@@ -768,21 +802,24 @@ theorem trunc_lyapunov_roa_certificate {n_z n₀ nᵤ nφ : ℕ}
       have hBad_bdd : BddBelow Bad := ⟨0, fun t ht ↦ ht.1⟩
       set tStar : ℝ := sInf Bad
       have htStar_nn : 0 ≤ tStar := le_csInf hBad_ne fun t ht ↦ ht.1
-      have htStar_cont : ContinuousAt V₁ tStar := (hVderiv tStar htStar_nn).continuousAt
+      have htStar_cont : ContinuousWithinAt V₁ (Ici 0) tStar :=
+        (hVderiv tStar htStar_nn).continuousWithinAt
       have hge1 : 1 ≤ V₁ tStar := by
         by_contra hlt1; push Not at hlt1
-        obtain ⟨r, hr_pos, hr_lt⟩ := Metric.continuousAt_iff.mp htStar_cont (1 - V₁ tStar)
+        obtain ⟨r, hr_pos, hr_lt⟩ := Metric.continuousWithinAt_iff.mp htStar_cont (1 - V₁ tStar)
           (sub_pos.mpr hlt1)
         obtain ⟨q, hq_bad, hq_dist⟩ :=
           Metric.mem_closure_iff.mp (csInf_mem_closure hBad_ne hBad_bdd) r hr_pos
         rw [dist_comm] at hq_dist
-        have habs := hr_lt hq_dist; rw [Real.dist_eq] at habs
+        have habs := hr_lt hq_bad.1 hq_dist; rw [Real.dist_eq] at habs
         linarith [hq_bad.2, (abs_lt.mp habs).2]
       have hle1 : V₁ tStar ≤ 1 := by
         rcases eq_or_lt_of_le htStar_nn with ht0 | ht_pos
         · rw [← ht0]; exact mem_ellipsoidSet_iff.mp hZ0
         · by_contra hgt1; push Not at hgt1
-          obtain ⟨r, hr_pos, hr_gt⟩ := Metric.continuousAt_iff.mp htStar_cont (V₁ tStar - 1)
+          have htStar_cat : ContinuousAt V₁ tStar :=
+            (hVderiv tStar htStar_nn).continuousWithinAt.continuousAt (Ici_mem_nhds ht_pos)
+          obtain ⟨r, hr_pos, hr_gt⟩ := Metric.continuousAt_iff.mp htStar_cat (V₁ tStar - 1)
             (sub_pos.mpr hgt1)
           let q : ℝ := max (tStar / 2) (tStar - r / 2)
           have hq_nn : 0 ≤ q := le_trans (by linarith) (le_max_left _ _)
@@ -797,16 +834,16 @@ theorem trunc_lyapunov_roa_certificate {n_z n₀ nᵤ nφ : ℕ}
         have hd := hdiss tStar htStar_nn (hEllSub (mem_ellipsoidSet_iff.mpr hle1))
         rw [hVeq1] at hd; linarith [show 0 < 2 * δ + τ by positivity]
       obtain ⟨η, hη_pos, hη⟩ := Metric.mem_nhdsWithin_iff.mp
-        ((hasDerivAt_iff_tendsto_slope.mp (hVderiv tStar htStar_nn)).eventually
+        ((hasDerivWithinAt_iff_tendsto_slope.mp (hVderiv tStar htStar_nn)).eventually
           (Iio_mem_nhds hd_neg))
       have hlb : ∀ q ∈ Bad, tStar + η ≤ q := by
         intro q hq_bad; by_contra hlt_eta; push Not at hlt_eta
         rcases lt_trichotomy q tStar with hqlt | rfl | hqgt
         · exact notMem_of_lt_csInf hqlt hBad_bdd hq_bad
         · linarith [hq_bad.2, hVeq1]
-        · have hq_ball : q ∈ Metric.ball tStar η \ {tStar} :=
+        · have hq_ball : q ∈ Metric.ball tStar η ∩ (Ici 0 \ {tStar}) :=
             ⟨Metric.mem_ball.mpr (by rw [Real.dist_eq, abs_of_pos (sub_pos.mpr hqgt)]; linarith),
-              ne_of_gt hqgt⟩
+              ⟨hq_bad.1, ne_of_gt hqgt⟩⟩
           have hsl : slope V₁ tStar q < 0 := hη hq_ball
           rw [slope_def_field, hVeq1] at hsl
           have hmul := mul_lt_mul_of_pos_right hsl (sub_pos.mpr hqgt)
@@ -816,12 +853,11 @@ theorem trunc_lyapunov_roa_certificate {n_z n₀ nᵤ nφ : ℕ}
     have hmem_both : ∀ t ≥ 0, Z t ∈ ellipsoidSet P ∧ Z t ∈ symmetricPolytope S s := fun t ht ↦
       ⟨mem_ellipsoidSet_iff.mpr (hinv t ht), hEllSub (mem_ellipsoidSet_iff.mpr (hinv t ht))⟩
     have hVdecay : ∀ t ≥ 0, V₁ t ≤ Real.exp (-(2 * δ + τ) * t) * V₁ 0 := fun t ht ↦ by
-      simpa only [neg_mul] using le_exp_neg_mul_of_hasDerivAt_le
+      simpa only [neg_mul] using le_exp_neg_mul_of_hasDerivWithinAt_le
         (fun r hr ↦ ⟨hVderiv r hr, hdiss r hr (hmem_both r hr).2⟩) ht
     obtain ⟨CP, hCP_pos, hCP⟩ := exists_norm_sq_le_quadForm hP
     have hLipφ : LipschitzWith 1 ic.φ := hφ ▸ lipschitzWith_one_tanh
     obtain ⟨Ku, hKu⟩ := ic.exists_lipschitzWith_eval htri hLipφ
-    have hu0 : ic.eval htri 0 = 0 := (ic.zero_equilibrium htri hub hvb (by simp [hφ])).1
     have hV0_nn : 0 ≤ V₁ 0 := by
       simpa only [star_trivial] using hP.posSemidef.dotProduct_mulVec_nonneg (Z 0)
     let C0 : ℝ := Real.sqrt (CP * V₁ 0)
@@ -844,7 +880,7 @@ theorem trunc_lyapunov_roa_certificate {n_z n₀ nᵤ nφ : ℕ}
           (mul_le_mul_of_nonneg_right (le_max_left 1 (Ku : ℝ)) (Real.sqrt_nonneg _))
           (Real.exp_nonneg _))
       have hu_lip : ‖ic.eval htri (Z t)‖ ≤ (Ku : ℝ) * ‖Z t‖ := by
-        simpa only [dist_zero_right, hu0] using hKu.dist_le_mul (Z t) 0
+        simpa only [dist_zero_right, heq0] using hKu.dist_le_mul (Z t) 0
       have h2 : ‖ic.eval htri (Z t)‖ ≤ C * Real.exp (-δ * t) :=
         hu_lip.trans ((mul_le_mul_of_nonneg_left hZt Ku.coe_nonneg).trans (by
           dsimp only [C]; rw [← mul_assoc]
@@ -861,26 +897,30 @@ theorem trunc_lyapunov_roa_certificate {n_z n₀ nᵤ nφ : ℕ}
   refine ⟨hEllSub, htraj, fun Z₀ hZ₀ ↦ ?_⟩
   rw [mem_roaSet_iff]
   have hsol := htraj (closedLoopSol A B ic htri Z₀) (by simpa only [closedLoopSol_zero] using hZ₀)
-    (fun t _ ↦ hasDerivAt_closedLoopSol A B ic htri (hφ ▸ lipschitzWith_one_tanh) Z₀ t)
+    (fun t _ ↦
+      (hasDerivAt_closedLoopSol A B ic htri (hφ ▸ lipschitzWith_one_tanh) Z₀ t).hasDerivWithinAt)
   exact ⟨hEllSub hZ₀, hsol.2.2.1⟩
 
-/-- Feedforward neural network specialization of `trunc_lyapunov_roa_certificate`. -/
+/-- Feedforward neural network specialization of `trunc_lyapunov_roa_certificate` for arbitrary
+biases satisfying `nn.eval 0 = 0`. -/
 theorem FeedforwardController.trunc_lyapunov_roa_certificate {n_z n₀ nᵤ ℓ : ℕ}
     (nn : FeedforwardController n₀ nᵤ ℓ) (hφ : nn.φ = Real.tanh)
-    (hb : ∀ i, nn.b i = 0) (hbOut : nn.bOut = 0)
     (A : Matrix (Fin n₀) (Fin n₀) ℝ) (B : Matrix (Fin n₀) (Fin nᵤ) ℝ)
     (S : Matrix (Fin n_z) (Fin n₀) ℝ) {s : Fin n_z → ℝ} (hs : ∀ i, 0 ≤ s i)
     (zMin zMax : Fin n₀ → ℝ) (hBox : symmetricPolytope S s ⊆ hypercubeSet zMin zMax)
+    (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax) (heq0 : nn.eval 0 = 0)
     {P : Matrix (Fin n₀) (Fin n₀) ℝ} (hP : P.PosDef)
     {lam : Fin nn.totalNeurons → ℝ} (hlam : ∀ i, 0 ≤ lam i) {δ τ : ℝ} (hδ : 0 < δ) (hτ : 0 < τ)
-    (hlmi1 :
-      (-coreLyapunovMatrix A B P lam δ τ (nn.toIsolated.tanhNormalizedBlock zMin zMax)).PosDef)
+    (hlmi1 : (-coreLyapunovMatrix A B P lam δ τ
+      (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+        zMin zMax)).PosDef)
     (hlmi4 : ∀ i : Fin n_z, (stateConstraintLMI P S s i).PosSemidef) :
     ellipsoidSet P ⊆ symmetricPolytope S s ∧
       ellipsoidSet P ⊆ roaSet A B nn.toIsolated nn.isStrictLowerTriangular_toIsolated S s := by
-  obtain ⟨hub, hvb⟩ := nn.toIsolated_zero_biases hb hbOut
+  have heq0' : nn.toIsolated.eval nn.isStrictLowerTriangular_toIsolated 0 = 0 := by
+    rw [nn.toIsolated_eval_eq]; exact heq0
   have hcert := Papers.arxiv_2511_11997.trunc_lyapunov_roa_certificate A B nn.toIsolated
-    nn.isStrictLowerTriangular_toIsolated (nn.toIsolated_φ.trans hφ) hub hvb S hs zMin zMax hBox
+    nn.isStrictLowerTriangular_toIsolated (nn.toIsolated_φ.trans hφ) S hs zMin zMax hBox h0 heq0'
     hP hlam hδ hτ hlmi1 hlmi4
   exact ⟨hcert.1, hcert.2.2⟩
 
@@ -894,7 +934,7 @@ def IsModalClosedLoopSol {nφ : ℕ} (n₀ : ℕ) (lamSys β : ℕ → ℝ) (qc 
     (z : ℕ → ℝ → ℝ) : Prop :=
   ∀ t ≥ 0,
     let u := ic.eval htri (fun i : Fin n₀ ↦ z i.val t) 0
-    ∀ n : ℕ, HasDerivAt (z n) ((-lamSys n + qc) * z n t + β n * u) t
+    ∀ n : ℕ, HasDerivWithinAt (z n) ((-lamSys n + qc) * z n t + β n * u) (Ici 0) t
 
 theorem isModalClosedLoopSol_def {nφ : ℕ} (n₀ : ℕ) (lamSys β : ℕ → ℝ) (qc : ℝ)
     (ic : IsolatedController n₀ 1 nφ) (htri : IsStrictLowerTriangular ic.Nvw)
@@ -902,27 +942,39 @@ theorem isModalClosedLoopSol_def {nφ : ℕ} (n₀ : ℕ) (lamSys β : ℕ → �
     IsModalClosedLoopSol n₀ lamSys β qc ic htri z =
       ∀ t ≥ 0,
         let u := ic.eval htri (fun i : Fin n₀ ↦ z i.val t) 0
-        ∀ n : ℕ, HasDerivAt (z n) ((-lamSys n + qc) * z n t + β n * u) t := by rfl
+        ∀ n : ℕ, HasDerivWithinAt (z n) ((-lamSys n + qc) * z n t + β n * u) (Ici 0) t := by rfl
 
 @[simp, grind =] theorem isModalClosedLoopSol_iff {nφ : ℕ} {n₀ : ℕ} {lamSys β : ℕ → ℝ} {qc : ℝ}
     {ic : IsolatedController n₀ 1 nφ} {htri : IsStrictLowerTriangular ic.Nvw} {z : ℕ → ℝ → ℝ} :
     IsModalClosedLoopSol n₀ lamSys β qc ic htri z ↔
       ∀ t ≥ 0,
         let u := ic.eval htri (fun i : Fin n₀ ↦ z i.val t) 0
-        ∀ n : ℕ, HasDerivAt (z n) ((-lamSys n + qc) * z n t + β n * u) t := by rfl
+        ∀ n : ℕ, HasDerivWithinAt (z n) ((-lamSys n + qc) * z n t + β n * u) (Ici 0) t := by rfl
 
-/-- The first $n_0$ coordinates of any `IsModalClosedLoopSol` satisfy the truncated feedback ODE. -/
-theorem IsModalClosedLoopSol.hasDerivAt_truncVec {nφ n₀ : ℕ} {lamSys β : ℕ → ℝ} {qc : ℝ}
+/-- The first $n_0$ coordinates of any `IsModalClosedLoopSol` satisfy the truncated feedback ODE
+on $[0, \infty)$. -/
+theorem IsModalClosedLoopSol.hasDerivWithinAt_truncVec {nφ n₀ : ℕ} {lamSys β : ℕ → ℝ} {qc : ℝ}
     {ic : IsolatedController n₀ 1 nφ} {htri : IsStrictLowerTriangular ic.Nvw}
     {z : ℕ → ℝ → ℝ} (hz : IsModalClosedLoopSol n₀ lamSys β qc ic htri z) {t : ℝ} (ht : 0 ≤ t) :
-    HasDerivAt (fun r (i : Fin n₀) ↦ z i.val r)
+    HasDerivWithinAt (fun r (i : Fin n₀) ↦ z i.val r)
       (closedLoopField (truncStateMatrix n₀ lamSys qc) (truncInputMatrix n₀ β) ic htri
-        (fun i : Fin n₀ ↦ z i.val t)) t := by
-  have htrunc := hasDerivAt_truncModalVec (n₀ := n₀) (lam := lamSys) (β := β) (qc := qc) (z := z)
-    (u := fun r ↦ ic.eval htri (fun i : Fin n₀ ↦ z i.val r) 0) (t := t) fun i ↦ hz t ht i.val
+        (fun i : Fin n₀ ↦ z i.val t)) (Ici 0) t := by
+  have htrunc := hasDerivWithinAt_truncModalVec (n₀ := n₀) (lam := lamSys) (β := β) (qc := qc)
+    (z := z) (u := fun r ↦ ic.eval htri (fun i : Fin n₀ ↦ z i.val r) 0) (s := Ici 0) (t := t)
+    fun i ↦ hz t ht i.val
   have hu_eq : (fun _ : Fin 1 ↦ ic.eval htri (fun i : Fin n₀ ↦ z i.val t) 0) =
       ic.eval htri (fun i : Fin n₀ ↦ z i.val t) := funext fun j ↦ by fin_cases j; rfl
   rwa [hu_eq, ← closedLoopField_apply] at htrunc
+
+/-- For $t > 0$, the first $n_0$ coordinates of any `IsModalClosedLoopSol` satisfy the two-sided
+truncated feedback ODE. -/
+theorem IsModalClosedLoopSol.hasDerivAt_truncVec {nφ n₀ : ℕ} {lamSys β : ℕ → ℝ} {qc : ℝ}
+    {ic : IsolatedController n₀ 1 nφ} {htri : IsStrictLowerTriangular ic.Nvw}
+    {z : ℕ → ℝ → ℝ} (hz : IsModalClosedLoopSol n₀ lamSys β qc ic htri z) {t : ℝ} (ht : 0 < t) :
+    HasDerivAt (fun r (i : Fin n₀) ↦ z i.val r)
+      (closedLoopField (truncStateMatrix n₀ lamSys qc) (truncInputMatrix n₀ β) ic htri
+        (fun i : Fin n₀ ↦ z i.val t)) t :=
+  (hz.hasDerivWithinAt_truncVec ht.le).hasDerivAt (Ici_mem_nhds ht)
 
 /-- Global existence of a modal closed-loop solution $z : \mathbb{N} \to \mathbb{R} \to \mathbb{R}$
 from any initial modal sequence $z_0 : \mathbb{N} \to \mathbb{R}$ when $\varphi$ is Lipschitz. -/
@@ -949,12 +1001,13 @@ theorem exists_isModalClosedLoopSol {nφ : ℕ} (n₀ : ℕ) (lamSys β : ℕ �
   · dsimp only [z]; split_ifs with hn
     · simp [Zsol, Z₀]
     · exact ODE.nonautFlowGlobal_init _ 0 (z₀ n)
-  · rw [hz_head t]; change HasDerivAt (z n) ((-lamSys n + qc) * z n t + β n * usol t) t
+  · rw [hz_head t]
+    change HasDerivWithinAt (z n) ((-lamSys n + qc) * z n t + β n * usol t) (Ici 0) t
     by_cases hn : n < n₀
     · have hzn : z n = fun r ↦ Zsol r ⟨n, hn⟩ := funext fun r ↦ by simp [z, hn]
       rw [hzn]
-      refine ((hasDerivAt_pi.mp (hasDerivAt_closedLoopSol A B ic htri hφ Z₀ t))
-        ⟨n, hn⟩).congr_deriv ?_
+      refine (((hasDerivAt_pi.mp (hasDerivAt_closedLoopSol A B ic htri hφ Z₀ t))
+        ⟨n, hn⟩).congr_deriv ?_).hasDerivWithinAt
       rw [closedLoopField_apply, Pi.add_apply]
       have hA : (A *ᵥ Zsol t) ⟨n, hn⟩ = (-lamSys n + qc) * Zsol t ⟨n, hn⟩ := by
         rw [show A = truncStateMatrix n₀ lamSys qc from rfl, truncStateMatrix_def,
@@ -976,31 +1029,35 @@ theorem exists_isModalClosedLoopSol {nφ : ℕ} (n₀ : ℕ) (lamSys β : ℕ �
         have hsub : ((-lamSys n + qc) * x + β n * usol r) -
             ((-lamSys n + qc) * y + β n * usol r) = (-lamSys n + qc) * (x - y) := by ring
         rw [hsub, norm_mul, Real.norm_eq_abs]
-      exact ODE.hasDerivAt_nonautFlowGlobal
-        (F := fun r y ↦ (-lamSys n + qc) * y + β n * usol r) hFn_cont hFn_lip 0 (z₀ n) t
+      exact (ODE.hasDerivAt_nonautFlowGlobal
+        (F := fun r y ↦ (-lamSys n + qc) * y + β n * usol r) hFn_cont hFn_lip 0 (z₀ n)
+        t).hasDerivWithinAt
 
-/-- **Bounded-spillover composite Lyapunov stability theorem**: when `coreLyapunovMatrix` is
-negative definite, $2(-\lambda_{k+n_0} + q_c + \delta) + 1/\alpha \le 0$ for all $k$, and $Q_3$
-dominates $\alpha\gamma (\sum \beta_{k+n_0}^2) \tilde{R}_u^T \tilde{R}_u$, both finite-cutoff and
+/-- **Bounded-spillover composite Lyapunov stability theorem**: for any `tanh` controller with
+arbitrary biases satisfying `ic.eval htri 0 = 0` and `0 ∈ hypercubeSet zMin zMax`, when
+`coreLyapunovMatrix` (with `shiftedTanhNormalizedBlock`) is negative definite,
+$2(-\lambda_{k+n_0} + q_c + \delta) + 1/\alpha \le 0$ for all $k$, and $Q_3$ dominates
+$\alpha\gamma (\sum \beta_{k+n_0}^2) \tilde{R}_u^T \tilde{R}_u$, both finite-cutoff and
 infinite-mode composite Lyapunov functionals decay as $e^{-2\delta t}$, and
 $\sum_{n=0}^\infty z_n(t)^2 \to 0$. -/
 theorem theorem_lyapunov_stability_bounded_spillover {n_z n₀ nφ : ℕ}
     (lamSys β : ℕ → ℝ) (qc : ℝ)
     (ic : IsolatedController n₀ 1 nφ) (htri : IsStrictLowerTriangular ic.Nvw)
-    (hφ : ic.φ = Real.tanh) (hub : ic.Nub = 0) (hvb : ic.Nvb = 0)
+    (hφ : ic.φ = Real.tanh)
     (S : Matrix (Fin n_z) (Fin n₀) ℝ) {s : Fin n_z → ℝ} (hs : ∀ i, 0 ≤ s i)
     (zMin zMax : Fin n₀ → ℝ) (hBox : symmetricPolytope S s ⊆ hypercubeSet zMin zMax)
+    (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax) (heq0 : ic.eval htri 0 = 0)
     {P : Matrix (Fin n₀) (Fin n₀) ℝ} (hP : P.PosDef)
     {lam : Fin nφ → ℝ} (hlam : ∀ i, 0 ≤ lam i)
     {δ τ α γ : ℝ} (hδ : 0 < δ) (hτ : 0 < τ) (hα : 0 < α) (hγ : 0 < γ)
     (hβ_sum : Summable (fun k : ℕ ↦ (β (k + n₀)) ^ 2))
     (hlmi1 : (-coreLyapunovMatrix (truncStateMatrix n₀ lamSys qc) (truncInputMatrix n₀ β)
-      P lam δ τ (ic.tanhNormalizedBlock zMin zMax)).PosDef)
+      P lam δ τ (ic.shiftedTanhNormalizedBlock htri zMin zMax)).PosDef)
     (hlmi2 : ∀ k : ℕ, 2 * (-lamSys (k + n₀) + qc + δ) + 1 / α ≤ 0)
     (hlmi3 : (lyapunovQ3 P lam τ -
       (α * γ * (∑' k : ℕ, (β (k + n₀)) ^ 2)) •
-        ((tildeRu (ic.tanhNormalizedBlock zMin zMax))ᵀ *
-         tildeRu (ic.tanhNormalizedBlock zMin zMax))).PosSemidef)
+        ((tildeRu (ic.shiftedTanhNormalizedBlock htri zMin zMax))ᵀ *
+         tildeRu (ic.shiftedTanhNormalizedBlock htri zMin zMax))).PosSemidef)
     (hlmi4 : ∀ i : Fin n_z, (stateConstraintLMI P S s i).PosSemidef) :
     let A := truncStateMatrix n₀ lamSys qc; let B := truncInputMatrix n₀ β
     ellipsoidSet P ⊆ roaSet A B ic htri S s ∧
@@ -1010,8 +1067,8 @@ theorem theorem_lyapunov_stability_bounded_spillover {n_z n₀ nφ : ℕ}
         let Z : ℝ → Fin n₀ → ℝ := fun t i ↦ z i.val t
         (∀ t ≥ 0, Z t ∈ ellipsoidSet P ∧ Z t ∈ symmetricPolytope S s) ∧
         (∀ (N : ℕ) (t : ℝ), 0 ≤ t →
-          ∃ d : ℝ, HasDerivAt (fun r ↦ dotProduct (Z r) (P *ᵥ Z r) +
-              γ * ∑ k ∈ Finset.range N, (z (k + n₀) r) ^ 2) d t ∧
+          ∃ d : ℝ, HasDerivWithinAt (fun r ↦ dotProduct (Z r) (P *ᵥ Z r) +
+              γ * ∑ k ∈ Finset.range N, (z (k + n₀) r) ^ 2) d (Ici 0) t ∧
             d + 2 * δ * (dotProduct (Z t) (P *ᵥ Z t) +
               γ * ∑ k ∈ Finset.range N, (z (k + n₀) t) ^ 2) ≤ 0) ∧
         (∀ (N : ℕ) (t : ℝ), 0 ≤ t →
@@ -1026,37 +1083,39 @@ theorem theorem_lyapunov_stability_bounded_spillover {n_z n₀ nφ : ℕ}
         Filter.Tendsto (fun t ↦ ∑' n : ℕ, (z n t) ^ 2) Filter.atTop (nhds 0) := by
   dsimp only
   set A := truncStateMatrix n₀ lamSys qc; set B := truncInputMatrix n₀ β
-  set mφ := tanhSectorLowerVec (ic.preActLower zMin zMax) (ic.preActUpper zMin zMax)
+  set νStar := ic.preAct htri 0
+  set mφ := shiftedTanhSectorLowerVec νStar (ic.preActLower zMin zMax) (ic.preActUpper zMin zMax)
   set rφ := tanhSectorUpperVec nφ
   set RβSq : ℝ := ∑' k : ℕ, (β (k + n₀)) ^ 2
-  have htrunc := trunc_lyapunov_roa_certificate A B ic htri hφ hub hvb S hs zMin zMax hBox
+  have htrunc := trunc_lyapunov_roa_certificate A B ic htri hφ S hs zMin zMax hBox h0 heq0
     hP hlam hδ hτ hlmi1 hlmi4
   refine ⟨htrunc.2.2, fun z hz_sol hz0_ell hz0_sum ↦ ?_⟩
   let Z : ℝ → Fin n₀ → ℝ := fun t i ↦ z i.val t
   obtain ⟨hZ_mem, hV1_decay, -, -⟩ :=
-    htrunc.2.1 Z hz0_ell fun t ht ↦ hz_sol.hasDerivAt_truncVec ht
+    htrunc.2.1 Z hz0_ell fun t ht ↦ hz_sol.hasDerivWithinAt_truncVec ht
   have hVN_deriv : ∀ (N : ℕ) (t : ℝ), 0 ≤ t →
       let u0 := ic.eval htri (Z t) 0
       let d := (dotProduct (closedLoopField A B ic htri (Z t)) (P *ᵥ Z t) +
         dotProduct (Z t) (P *ᵥ closedLoopField A B ic htri (Z t))) +
         γ * ∑ k ∈ Finset.range N,
           2 * z (k + n₀) t * ((-lamSys (k + n₀) + qc) * z (k + n₀) t + β (k + n₀) * u0)
-      HasDerivAt (fun r ↦ dotProduct (Z r) (P *ᵥ Z r) +
-        γ * ∑ k ∈ Finset.range N, (z (k + n₀) r) ^ 2) d t ∧
+      HasDerivWithinAt (fun r ↦ dotProduct (Z r) (P *ᵥ Z r) +
+        γ * ∑ k ∈ Finset.range N, (z (k + n₀) r) ^ 2) d (Ici 0) t ∧
       d + 2 * δ * (dotProduct (Z t) (P *ᵥ Z t) +
         γ * ∑ k ∈ Finset.range N, (z (k + n₀) t) ^ 2) ≤ 0 := by
     intro N t ht; dsimp only
     let u0 := ic.eval htri (Z t) 0
-    have hd1 := hasDerivAt_quadForm P (hz_sol.hasDerivAt_truncVec ht)
-    have hd_tail : HasDerivAt (fun r ↦ ∑ k ∈ Finset.range N, (z (k + n₀) r) ^ 2)
+    have hd1 := hasDerivWithinAt_quadForm P (hz_sol.hasDerivWithinAt_truncVec ht)
+    have hd_tail : HasDerivWithinAt (fun r ↦ ∑ k ∈ Finset.range N, (z (k + n₀) r) ^ 2)
         (∑ k ∈ Finset.range N,
-          2 * z (k + n₀) t * ((-lamSys (k + n₀) + qc) * z (k + n₀) t + β (k + n₀) * u0)) t :=
-      HasDerivAt.fun_sum fun k _ ↦ by
-        exact ((hz_sol t ht (k + n₀)).pow 2).congr_deriv (by dsimp only [u0, Z]; ring)
+          2 * z (k + n₀) t * ((-lamSys (k + n₀) + qc) * z (k + n₀) t + β (k + n₀) * u0))
+        (Ici 0) t :=
+      HasDerivWithinAt.fun_sum fun k _ ↦
+        ((hz_sol t ht (k + n₀)).pow 2).congr_deriv (by dsimp only [u0, Z]; ring)
     refine ⟨hd1.add (hd_tail.const_mul γ), ?_⟩
-    obtain ⟨hu, hdiss1⟩ := pointwise_lyapunov_dissipation A B ic htri hφ hub hvb S s zMin zMax
-      hBox P hlam δ τ hlmi1 (hZ_mem t ht).2
-    let x := normalizedVecAct ic.φ mφ rφ (ic.preAct htri (Z t))
+    obtain ⟨hu, hdiss1⟩ := pointwise_lyapunov_dissipation A B ic htri hφ S s zMin zMax
+      hBox h0 heq0 P hlam δ τ hlmi1 (hZ_mem t ht).2
+    let x := shiftedNormalizedVecAct ic.φ νStar mφ rφ (ic.preAct htri (Z t))
     have hq3_spill : α * γ * RβSq * u0 ^ 2 ≤
         dotProduct (Sum.elim (Z t) x) (lyapunovQ3 P lam τ *ᵥ Sum.elim (Z t) x) := by
       have hpsd := hlmi3.dotProduct_mulVec_nonneg (Sum.elim (Z t) x)
@@ -1099,7 +1158,8 @@ theorem theorem_lyapunov_stability_bounded_spillover {n_z n₀ nφ : ℕ}
         Real.exp (-2 * δ * t) *
           (dotProduct (Z 0) (P *ᵥ Z 0) + γ * ∑ k ∈ Finset.range N, (z (k + n₀) 0) ^ 2) :=
     fun N t ht ↦ by
-      have h := le_exp_neg_mul_of_hasDerivAt_le (c := 2 * δ) (fun r hr ↦ hVN_deriv N r hr) ht
+      have h := le_exp_neg_mul_of_hasDerivWithinAt_le
+        (c := 2 * δ) (fun r hr ↦ hVN_deriv N r hr) ht
       simpa only [show -(2 * δ * t) = -2 * δ * t by ring] using h
   have hz0_tail : Summable (fun k : ℕ ↦ (z (k + n₀) 0) ^ 2) :=
     (summable_nat_add_iff n₀).mpr hz0_sum
@@ -1166,16 +1226,17 @@ theorem theorem_lyapunov_stability_bounded_spillover {n_z n₀ nφ : ℕ}
   exact ⟨hZ_mem, fun N t ht ↦ ⟨_, hVN_deriv N t ht⟩, hVN_decay,
     fun t ht ↦ (hsum_and_V t ht).1, fun t ht ↦ (hsum_and_V t ht).2, htend_l2⟩
 
-private lemma abs_modal_tail_le_of_hasDerivAt {zn u : ℝ → ℝ} {μ δ βn M : ℝ}
+private lemma abs_modal_tail_le_of_hasDerivWithinAt {zn u : ℝ → ℝ} {μ δ βn M : ℝ}
     (hμδ : 0 < μ - δ) (hM : 0 ≤ M)
-    (hzn : ∀ r ≥ 0, HasDerivAt zn (-μ * zn r + βn * u r) r)
+    (hzn : ∀ r ≥ 0, HasDerivWithinAt zn (-μ * zn r + βn * u r) (Ici 0) r)
     (hu : ∀ r ≥ 0, |u r| ≤ M * Real.exp (-δ * r)) {t : ℝ} (ht : 0 ≤ t) :
     |zn t| ≤ (|zn 0| + |βn| * M / (μ - δ)) * Real.exp (-δ * t) := by
   let w : ℝ → ℝ := fun r ↦ Real.exp (μ * r) * zn r
   let H : ℝ → ℝ := fun r ↦ (|βn| * M / (μ - δ)) * (Real.exp ((μ - δ) * r) - 1)
-  have hw_deriv : ∀ r ≥ 0, HasDerivAt w (Real.exp (μ * r) * (βn * u r)) r := fun r hr ↦ by
-    have hexp : HasDerivAt (fun q ↦ Real.exp (μ * q)) (Real.exp (μ * r) * μ) r := by
-      simpa only [mul_one] using ((hasDerivAt_id' r).const_mul μ).exp
+  have hw_deriv : ∀ r ≥ 0, HasDerivWithinAt w (Real.exp (μ * r) * (βn * u r)) (Ici 0) r :=
+    fun r hr ↦ by
+    have hexp : HasDerivWithinAt (fun q ↦ Real.exp (μ * q)) (Real.exp (μ * r) * μ) (Ici 0) r := by
+      simpa only [mul_one] using (((hasDerivAt_id' r).const_mul μ).exp).hasDerivWithinAt
     exact (hexp.mul (hzn r hr)).congr_deriv (by ring)
   have hH_deriv : ∀ r : ℝ, HasDerivAt H ((|βn| * M) * Real.exp ((μ - δ) * r)) r := fun r ↦ by
     have hexp : HasDerivAt (fun q ↦ Real.exp ((μ - δ) * q) - 1)
@@ -1193,20 +1254,26 @@ private lemma abs_modal_tail_le_of_hasDerivAt {zn u : ℝ → ℝ} {μ δ βn M 
       _ = (|βn| * M) * Real.exp ((μ - δ) * r) := by rw [← Real.exp_add]; congr 2; ring
   have hupper : w t - H t ≤ w 0 - H 0 := by
     refine antitoneOn_of_deriv_nonpos (convex_Ici 0)
-      (fun r hr ↦ ((hw_deriv r hr).sub (hH_deriv r)).continuousAt.continuousWithinAt)
-      (fun r hr ↦ ((hw_deriv r (interior_subset hr)).sub
-        (hH_deriv r)).differentiableAt.differentiableWithinAt)
+      (fun r hr ↦ ((hw_deriv r hr).sub (hH_deriv r).hasDerivWithinAt).continuousWithinAt)
+      (fun r hr ↦ by
+        rw [interior_Ici] at hr
+        exact (((hw_deriv r hr.le).hasDerivAt (Ici_mem_nhds hr)).sub
+          (hH_deriv r)).differentiableAt.differentiableWithinAt)
       (fun r hr ↦ ?_) (le_rfl : (0 : ℝ) ∈ Ici 0) ht ht
-    rw [((hw_deriv r (interior_subset hr)).sub (hH_deriv r)).deriv]
-    linarith [le_abs_self (Real.exp (μ * r) * (βn * u r)), hdom r (interior_subset hr)]
+    rw [interior_Ici] at hr
+    rw [(((hw_deriv r hr.le).hasDerivAt (Ici_mem_nhds hr)).sub (hH_deriv r)).deriv]
+    linarith [le_abs_self (Real.exp (μ * r) * (βn * u r)), hdom r hr.le]
   have hlower : -w t - H t ≤ -w 0 - H 0 := by
     refine antitoneOn_of_deriv_nonpos (convex_Ici 0)
-      (fun r hr ↦ (((hw_deriv r hr).neg).sub (hH_deriv r)).continuousAt.continuousWithinAt)
-      (fun r hr ↦ (((hw_deriv r (interior_subset hr)).neg).sub
-        (hH_deriv r)).differentiableAt.differentiableWithinAt)
+      (fun r hr ↦ (((hw_deriv r hr).neg).sub (hH_deriv r).hasDerivWithinAt).continuousWithinAt)
+      (fun r hr ↦ by
+        rw [interior_Ici] at hr
+        exact ((((hw_deriv r hr.le).hasDerivAt (Ici_mem_nhds hr)).neg).sub
+          (hH_deriv r)).differentiableAt.differentiableWithinAt)
       (fun r hr ↦ ?_) (le_rfl : (0 : ℝ) ∈ Ici 0) ht ht
-    rw [(((hw_deriv r (interior_subset hr)).neg).sub (hH_deriv r)).deriv]
-    linarith [neg_le_abs (Real.exp (μ * r) * (βn * u r)), hdom r (interior_subset hr)]
+    rw [interior_Ici] at hr
+    rw [((((hw_deriv r hr.le).hasDerivAt (Ici_mem_nhds hr)).neg).sub (hH_deriv r)).deriv]
+    linarith [neg_le_abs (Real.exp (μ * r) * (βn * u r)), hdom r hr.le]
   have hH0 : H 0 = 0 := by simp [H]
   have hw0 : w 0 = zn 0 := by simp [w]
   rw [hH0, hw0, sub_zero] at hupper hlower
@@ -1231,21 +1298,24 @@ private lemma abs_modal_tail_le_of_hasDerivAt {zn u : ℝ → ℝ} {μ δ βn M 
           rw [← Real.exp_add]; congr 2; ring
   rwa [hlhs, hrhs] at hmul
 
-/-- **Dirichlet resolvent-weighted modal stability theorem**: when `coreLyapunovMatrix` is negative
-definite, `stateConstraintLMI` is positive semidefinite, $-\lambda_k + q_c < -\delta$ for
-$k \ge n_0$, and $\sum_{k=0}^\infty (\beta_{k+n_0} / (\lambda_{k+n_0} - q_c - \delta))^2 < \infty$,
+/-- **Dirichlet resolvent-weighted modal stability theorem**: for any `tanh` controller with
+arbitrary biases satisfying `ic.eval htri 0 = 0` and `0 ∈ hypercubeSet zMin zMax`, when
+`coreLyapunovMatrix` (with `shiftedTanhNormalizedBlock`) is negative definite, `stateConstraintLMI`
+is positive semidefinite, $-\lambda_k + q_c < -\delta$ for $k \ge n_0$, and
+$\sum_{k=0}^\infty (\beta_{k+n_0} / (\lambda_{k+n_0} - q_c - \delta))^2 < \infty$,
 $\mathcal{E}(P) \subseteq \mathcal{R}$ and every modal closed-loop solution starting in
 $\mathcal{E}(P) \cap \ell^2$ satisfies $\sum_{n=0}^\infty z_n(t)^2 \le C e^{-2\delta t}$. -/
 theorem theorem_lyapunov_stability_dirichlet_resolvent {n_z n₀ nφ : ℕ}
     (lamSys β : ℕ → ℝ) (qc : ℝ)
     (ic : IsolatedController n₀ 1 nφ) (htri : IsStrictLowerTriangular ic.Nvw)
-    (hφ : ic.φ = Real.tanh) (hub : ic.Nub = 0) (hvb : ic.Nvb = 0)
+    (hφ : ic.φ = Real.tanh)
     (S : Matrix (Fin n_z) (Fin n₀) ℝ) {s : Fin n_z → ℝ} (hs : ∀ i, 0 ≤ s i)
     (zMin zMax : Fin n₀ → ℝ) (hBox : symmetricPolytope S s ⊆ hypercubeSet zMin zMax)
+    (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax) (heq0 : ic.eval htri 0 = 0)
     {P : Matrix (Fin n₀) (Fin n₀) ℝ} (hP : P.PosDef)
     {lam : Fin nφ → ℝ} (hlam : ∀ i, 0 ≤ lam i) {δ τ : ℝ} (hδ : 0 < δ) (hτ : 0 < τ)
     (hlmi1 : (-coreLyapunovMatrix (truncStateMatrix n₀ lamSys qc) (truncInputMatrix n₀ β)
-      P lam δ τ (ic.tanhNormalizedBlock zMin zMax)).PosDef)
+      P lam δ τ (ic.shiftedTanhNormalizedBlock htri zMin zMax)).PosDef)
     (hlmi4 : ∀ i : Fin n_z, (stateConstraintLMI P S s i).PosSemidef)
     (hstab : ∀ k ≥ n₀, -lamSys k + qc < -δ)
     (hres_sum : Summable (fun k : ℕ ↦ (β (k + n₀) / (lamSys (k + n₀) - qc - δ)) ^ 2)) :
@@ -1261,16 +1331,16 @@ theorem theorem_lyapunov_stability_dirichlet_resolvent {n_z n₀ nφ : ℕ}
         Filter.Tendsto (fun t ↦ ∑' n : ℕ, (z n t) ^ 2) Filter.atTop (nhds 0) := by
   dsimp only
   set A := truncStateMatrix n₀ lamSys qc; set B := truncInputMatrix n₀ β
-  have htrunc := trunc_lyapunov_roa_certificate A B ic htri hφ hub hvb S hs zMin zMax hBox
+  have htrunc := trunc_lyapunov_roa_certificate A B ic htri hφ S hs zMin zMax hBox h0 heq0
     hP hlam hδ hτ hlmi1 hlmi4
   refine ⟨htrunc.2.2, fun z hz_sol hz0_ell hz0_sum ↦ ?_⟩
   let Z : ℝ → Fin n₀ → ℝ := fun t i ↦ z i.val t
   obtain ⟨hZ_mem, -, -, ⟨M, hM_nn, hM_bound⟩⟩ :=
-    htrunc.2.1 Z hz0_ell fun t ht ↦ hz_sol.hasDerivAt_truncVec ht
+    htrunc.2.1 Z hz0_ell fun t ht ↦ hz_sol.hasDerivWithinAt_truncVec ht
   have hu_bound : ∀ r ≥ 0, |ic.eval htri (Z r) 0| ≤ M * Real.exp (-δ * r) := fun r hr ↦ by
-    have h0 : |ic.eval htri (Z r) 0| ≤ ‖ic.eval htri (Z r)‖ := by
+    have h0' : |ic.eval htri (Z r) 0| ≤ ‖ic.eval htri (Z r)‖ := by
       simpa only [Real.norm_eq_abs] using norm_le_pi_norm (ic.eval htri (Z r)) 0
-    exact h0.trans (hM_bound r hr).2
+    exact h0'.trans (hM_bound r hr).2
   have hz0_tail : Summable (fun k : ℕ ↦ (z (k + n₀) 0) ^ 2) :=
     (summable_nat_add_iff n₀).mpr hz0_sum
   have htail_sq : ∀ (k : ℕ) (t : ℝ), 0 ≤ t → (z (k + n₀) t) ^ 2 ≤
@@ -1278,8 +1348,8 @@ theorem theorem_lyapunov_stability_dirichlet_resolvent {n_z n₀ nφ : ℕ}
         Real.exp (-2 * δ * t) := by
     intro k t ht; set n := k + n₀
     have hμδ : 0 < (lamSys n - qc) - δ := by linarith [hstab n (Nat.le_add_left n₀ k)]
-    have habs := abs_modal_tail_le_of_hasDerivAt (μ := lamSys n - qc) (βn := β n) hμδ hM_nn
-      (fun r hr ↦ (hz_sol r hr n).congr_deriv (by dsimp only [Z]; ring)) hu_bound ht
+    have habs := abs_modal_tail_le_of_hasDerivWithinAt (μ := lamSys n - qc) (βn := β n)
+      hμδ hM_nn (fun r hr ↦ (hz_sol r hr n).congr_deriv (by dsimp only [Z]; ring)) hu_bound ht
     have hsq_both : |z n t| ^ 2 ≤
         ((|z n 0| + |β n| * M / ((lamSys n - qc) - δ)) * Real.exp (-δ * t)) ^ 2 :=
       pow_le_pow_left₀ (abs_nonneg _) habs 2
@@ -1328,22 +1398,27 @@ theorem theorem_lyapunov_stability_dirichlet_resolvent {n_z n₀ nφ : ℕ}
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht; exact hl2_decay t ht
   exact ⟨hZ_mem, hsum_all, ⟨C, hC_nn, hl2_decay⟩, htend⟩
 
-/-- Feedforward neural network specialization of `theorem_lyapunov_stability_bounded_spillover`. -/
+/-- Feedforward neural network specialization of `theorem_lyapunov_stability_bounded_spillover`
+for arbitrary biases satisfying `nn.eval 0 = 0`. -/
 theorem FeedforwardController.theorem_lyapunov_stability_bounded_spillover {n_z n₀ ℓ : ℕ}
     (nn : FeedforwardController n₀ 1 ℓ) (hφ : nn.φ = Real.tanh)
-    (hb : ∀ i, nn.b i = 0) (hbOut : nn.bOut = 0) (lamSys β : ℕ → ℝ) (qc : ℝ)
+    (lamSys β : ℕ → ℝ) (qc : ℝ)
     (S : Matrix (Fin n_z) (Fin n₀) ℝ) {s : Fin n_z → ℝ} (hs : ∀ i, 0 ≤ s i)
     (zMin zMax : Fin n₀ → ℝ) (hBox : symmetricPolytope S s ⊆ hypercubeSet zMin zMax)
+    (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax) (heq0 : nn.eval 0 = 0)
     {P : Matrix (Fin n₀) (Fin n₀) ℝ} (hP : P.PosDef)
     {lam : Fin nn.totalNeurons → ℝ} (hlam : ∀ i, 0 ≤ lam i)
     {δ τ α γ : ℝ} (hδ : 0 < δ) (hτ : 0 < τ) (hα : 0 < α) (hγ : 0 < γ)
     (hβ_sum : Summable (fun k : ℕ ↦ (β (k + n₀)) ^ 2))
     (hlmi1 : (-coreLyapunovMatrix (truncStateMatrix n₀ lamSys qc) (truncInputMatrix n₀ β)
-      P lam δ τ (nn.toIsolated.tanhNormalizedBlock zMin zMax)).PosDef)
+      P lam δ τ (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+        zMin zMax)).PosDef)
     (hlmi2 : ∀ k : ℕ, 2 * (-lamSys (k + n₀) + qc + δ) + 1 / α ≤ 0)
     (hlmi3 : (lyapunovQ3 P lam τ - (α * γ * (∑' k : ℕ, (β (k + n₀)) ^ 2)) •
-      ((tildeRu (nn.toIsolated.tanhNormalizedBlock zMin zMax))ᵀ *
-        tildeRu (nn.toIsolated.tanhNormalizedBlock zMin zMax))).PosSemidef)
+      ((tildeRu (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+        zMin zMax))ᵀ *
+        tildeRu (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+          zMin zMax))).PosSemidef)
     (hlmi4 : ∀ i : Fin n_z, (stateConstraintLMI P S s i).PosSemidef) :
     ellipsoidSet P ⊆ roaSet (truncStateMatrix n₀ lamSys qc) (truncInputMatrix n₀ β)
       nn.toIsolated nn.isStrictLowerTriangular_toIsolated S s ∧
@@ -1356,24 +1431,27 @@ theorem FeedforwardController.theorem_lyapunov_stability_bounded_spillover {n_z 
             (dotProduct (fun i : Fin n₀ ↦ z i.val 0) (P *ᵥ fun i : Fin n₀ ↦ z i.val 0) +
               γ * (∑' k : ℕ, (z (k + n₀) 0) ^ 2))) ∧
         Filter.Tendsto (fun t ↦ ∑' n : ℕ, (z n t) ^ 2) Filter.atTop (nhds 0) := by
-  obtain ⟨hub, hvb⟩ := nn.toIsolated_zero_biases hb hbOut
+  have heq0' : nn.toIsolated.eval nn.isStrictLowerTriangular_toIsolated 0 = 0 := by
+    rw [nn.toIsolated_eval_eq]; exact heq0
   have hmain := Papers.arxiv_2511_11997.theorem_lyapunov_stability_bounded_spillover
     lamSys β qc nn.toIsolated nn.isStrictLowerTriangular_toIsolated (nn.toIsolated_φ.trans hφ)
-    hub hvb S hs zMin zMax hBox hP hlam hδ hτ hα hγ hβ_sum hlmi1 hlmi2 hlmi3 hlmi4
+    S hs zMin zMax hBox h0 heq0' hP hlam hδ hτ hα hγ hβ_sum hlmi1 hlmi2 hlmi3 hlmi4
   exact ⟨hmain.1, fun z hz hz0 hsum ↦
     ⟨(hmain.2 z hz hz0 hsum).2.2.2.2.1, (hmain.2 z hz hz0 hsum).2.2.2.2.2⟩⟩
 
-/-- Feedforward neural network specialization of
-`theorem_lyapunov_stability_dirichlet_resolvent`. -/
+/-- Feedforward neural network specialization of `theorem_lyapunov_stability_dirichlet_resolvent`
+for arbitrary biases satisfying `nn.eval 0 = 0`. -/
 theorem FeedforwardController.theorem_lyapunov_stability_dirichlet_resolvent {n_z n₀ ℓ : ℕ}
     (nn : FeedforwardController n₀ 1 ℓ) (hφ : nn.φ = Real.tanh)
-    (hb : ∀ i, nn.b i = 0) (hbOut : nn.bOut = 0) (lamSys β : ℕ → ℝ) (qc : ℝ)
+    (lamSys β : ℕ → ℝ) (qc : ℝ)
     (S : Matrix (Fin n_z) (Fin n₀) ℝ) {s : Fin n_z → ℝ} (hs : ∀ i, 0 ≤ s i)
     (zMin zMax : Fin n₀ → ℝ) (hBox : symmetricPolytope S s ⊆ hypercubeSet zMin zMax)
+    (h0 : (0 : Fin n₀ → ℝ) ∈ hypercubeSet zMin zMax) (heq0 : nn.eval 0 = 0)
     {P : Matrix (Fin n₀) (Fin n₀) ℝ} (hP : P.PosDef)
     {lam : Fin nn.totalNeurons → ℝ} (hlam : ∀ i, 0 ≤ lam i) {δ τ : ℝ} (hδ : 0 < δ) (hτ : 0 < τ)
     (hlmi1 : (-coreLyapunovMatrix (truncStateMatrix n₀ lamSys qc) (truncInputMatrix n₀ β)
-      P lam δ τ (nn.toIsolated.tanhNormalizedBlock zMin zMax)).PosDef)
+      P lam δ τ (nn.toIsolated.shiftedTanhNormalizedBlock nn.isStrictLowerTriangular_toIsolated
+        zMin zMax)).PosDef)
     (hlmi4 : ∀ i : Fin n_z, (stateConstraintLMI P S s i).PosSemidef)
     (hstab : ∀ k ≥ n₀, -lamSys k + qc < -δ)
     (hres_sum : Summable (fun k : ℕ ↦ (β (k + n₀) / (lamSys (k + n₀) - qc - δ)) ^ 2)) :
@@ -1387,9 +1465,10 @@ theorem FeedforwardController.theorem_lyapunov_stability_dirichlet_resolvent {n_
         (∀ t ≥ 0, Summable (fun n : ℕ ↦ (z n t) ^ 2)) ∧
         (∃ C : ℝ, 0 ≤ C ∧ ∀ t ≥ 0, (∑' n : ℕ, (z n t) ^ 2) ≤ C * Real.exp (-2 * δ * t)) ∧
         Filter.Tendsto (fun t ↦ ∑' n : ℕ, (z n t) ^ 2) Filter.atTop (nhds 0) := by
-  obtain ⟨hub, hvb⟩ := nn.toIsolated_zero_biases hb hbOut
+  have heq0' : nn.toIsolated.eval nn.isStrictLowerTriangular_toIsolated 0 = 0 := by
+    rw [nn.toIsolated_eval_eq]; exact heq0
   exact Papers.arxiv_2511_11997.theorem_lyapunov_stability_dirichlet_resolvent
     lamSys β qc nn.toIsolated nn.isStrictLowerTriangular_toIsolated (nn.toIsolated_φ.trans hφ)
-    hub hvb S hs zMin zMax hBox hP hlam hδ hτ hlmi1 hlmi4 hstab hres_sum
+    S hs zMin zMax hBox h0 heq0' hP hlam hδ hτ hlmi1 hlmi4 hstab hres_sum
 
 end Papers.arxiv_2511_11997

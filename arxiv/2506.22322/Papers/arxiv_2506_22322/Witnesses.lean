@@ -30,13 +30,13 @@ This module constructs concrete planar star-graph witnesses for `arXiv:2506.2232
 3. `eigenStarGraph`, `eigenPotentials`, `nontrivialExtendedStarSystemSol_witness`, and
    `nontrivialSpecialSol_witness`: an explicit `2`-edge planar star graph with nonzero potential
    `q_0(x) = sin(2x)` and a nontrivial classical solution `(radial, outer)` to the extended
-   non-local Sturm–Liouville system `\eqref{1.5}` at `z = 1`, together with direct instantiation
+   non-local Sturm–Liouville system Eq. (1.5) at `z = 1`, together with direct instantiation
    of `isExtendedStarSystemSol_of_specialSol` and `lemma_3_1_starEdgeSol_satisfies_ode`.
 -/
 
 namespace Papers.arxiv_2506_22322
 
-@[expose] public section
+public section
 
 open scoped ComplexConjugate
 open MeasureTheory Set
@@ -44,7 +44,7 @@ open MeasureTheory Set
 /-! ### Helper Constructors for Planar Vectors in `EuclideanSpace ℝ (Fin 2)` -/
 
 /-- Planar vector `(x, y)` in `EuclideanSpace ℝ (Fin 2)`. -/
-noncomputable def vec2 (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose, nolint defsWithUnderscore] noncomputable def vec2 (x y : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   (WithLp.equiv 2 (Fin 2 → ℝ)).symm ![x, y]
 
 /-- Euclidean norm of `vec2 x y`. -/
@@ -71,7 +71,7 @@ lemma vec2_inner (x₁ y₁ x₂ y₂ : ℝ) :
 
 /-- Explicit `3`-edge planar star graph in `ℝ²` with radial lengths `(1, π + 1, 2π + 1)` and
 outer vertices `(1, 0)`, `(0, π + 1)`, `(-(2π + 1), 0)`. -/
-noncomputable def sampleStarGraph : StarGraphConfig 3 where
+@[expose, nolint defsWithUnderscore] noncomputable def sampleStarGraph : StarGraphConfig 3 where
   two_le_edges := by norm_num
   edgeLen := ![1, Real.pi + 1, 2 * Real.pi + 1]
   edgeLen_pos j := by
@@ -191,7 +191,8 @@ theorem sampleStarGraph_irrational_div_pi (j : Fin 3) :
     simpa [add_comm] using irrational_pi.inv.add_ratCast 2
 
 /-- Nonzero constant complex potential `q_j(x) = 1 / 10` on every edge of `sampleStarGraph`. -/
-noncomputable def samplePotentials : EdgePotentials sampleStarGraph where
+@[expose, nolint defsWithUnderscore] noncomputable def samplePotentials :
+    EdgePotentials sampleStarGraph where
   pot _ _ := (1 / 10 : ℂ)
   memLp_pot j := by
     have hfin :
@@ -211,7 +212,7 @@ private lemma sampleStarGraph_const_L2_small (c : ℂ) (hc : ‖c‖ ^ 2 = (1 / 
   nlinarith
 
 /-- `samplePotentials` is nonzero and satisfies the `L²`-smallness hypothesis
-`∫_0^{l_j} ‖q_j(x)‖^2 dx < π^2 / (8 l_j)` of Theorem 3.3 on every edge of `sampleStarGraph`. -/
+`∫_0^{l_j} ‖q_j(x)‖^2 dx < π^2 / (8 l_j)` of Theorem 3.4 on every edge of `sampleStarGraph`. -/
 theorem samplePotentials_L2_small (j : Fin 3) :
     samplePotentials.pot j 0 ≠ 0 ∧
       ∫ x in (0 : ℝ)..sampleStarGraph.edgeLen j, ‖samplePotentials.pot j x‖ ^ 2 <
@@ -220,7 +221,8 @@ theorem samplePotentials_L2_small (j : Fin 3) :
     sampleStarGraph_const_L2_small (1 / 10 : ℂ) (by norm_num) j⟩
 
 /-- Nonzero constant complex potential `q_j(x) = -1 / 10` on every edge of `sampleStarGraph`. -/
-noncomputable def samplePotentialsNeg : EdgePotentials sampleStarGraph where
+@[expose, nolint defsWithUnderscore] noncomputable def samplePotentialsNeg :
+    EdgePotentials sampleStarGraph where
   pot _ _ := -(1 / 10 : ℂ)
   memLp_pot j := by
     have hfin :
@@ -285,7 +287,7 @@ theorem joint_nonvacuity_full_witness :
     joint_nonvacuity_witness.2.2.2.2.2.1, joint_nonvacuity_witness.2.2.2.2.2.2,
     sampleStarGraph.isConnected_toMetricGraph, sampleStarGraph.bettiNumber_toMetricGraph⟩
 
-/-! ### Non-Trivial Classical Solution Witness for the Extended System `\eqref{1.5}` -/
+/-! ### Non-Trivial Classical Solution Witness for the Extended System Eq. (1.5) -/
 
 private lemma prevIdx_fin2_0 :
     prevIdx (by norm_num : 2 ≤ 2) ⟨0, by omega⟩ = ⟨1, by omega⟩ := by
@@ -296,7 +298,7 @@ private lemma prevIdx_fin2_1 :
 
 /-- Right-angled `2`-edge planar star graph with radial lengths `(π, 1)` and outer vertices
 `(π, 0)` and `(0, 1)`. -/
-noncomputable def eigenStarGraph : StarGraphConfig 2 where
+@[expose, nolint defsWithUnderscore] noncomputable def eigenStarGraph : StarGraphConfig 2 where
   two_le_edges := by norm_num
   edgeLen := ![Real.pi, 1]
   edgeLen_pos j := by
@@ -325,7 +327,8 @@ noncomputable def eigenStarGraph : StarGraphConfig 2 where
 
 /-- Nonzero potential `q_0(x) = sin(2x)` on edge `0` and `q_1(x) = 0` on edge `1` of
 `eigenStarGraph`. -/
-noncomputable def eigenPotentials : EdgePotentials eigenStarGraph where
+@[expose, nolint defsWithUnderscore] noncomputable def eigenPotentials :
+    EdgePotentials eigenStarGraph where
   pot j x := if j = 0 then ((Real.sin (2 * x) : ℝ) : ℂ) else 0
   memLp_pot j := by
     by_cases hj : j = 0
@@ -363,7 +366,7 @@ private lemma integral_sin_mul_sin_two_mul_zero :
   simp [F]
 
 /-- Non-trivial classical solution witness `(radial, outer)` for the extended non-local
-Sturm–Liouville system `\eqref{1.5}` at `z = 1` on `eigenStarGraph` with nonzero potential
+Sturm–Liouville system Eq. (1.5) at `z = 1` on `eigenStarGraph` with nonzero potential
 `eigenPotentials`. -/
 theorem nontrivialExtendedStarSystemSol_witness :
     ∃ radial outer : EdgeProfile 2,

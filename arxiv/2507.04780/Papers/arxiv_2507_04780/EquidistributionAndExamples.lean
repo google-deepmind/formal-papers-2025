@@ -3,23 +3,11 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi, Marcus
    Hutter, Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic Information Theory
-   Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
+   Approach", arXiv:2507.04780v2, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi,
-Marcus Hutter, and Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic
-Information Theory Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780.
-Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties
-(see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Dynamics.Complex.MandelbrotSet
@@ -32,7 +20,7 @@ Formalization of the complex quadratic (Julia/Mandelbrot) map preimages, invaria
 backward preimage equidistribution laws, and concrete worked examples (logistic $x_0 = 0.35, n = 3$
 and Appendix A tent $x_0 = 0.68, n = 7$) from Section III, Section V.A, and Appendix A of
 Kamal Dingle, Boumediene Hamzi, Marcus Hutter, and Houman Owhadi, *Retrodicting Chaotic Systems:
-An Algorithmic Information Theory Approach*, `arXiv:2507.04780`
+An Algorithmic Information Theory Approach*, `arXiv:2507.04780v2`
 (`main_PhysD_revision.tex`).
 
 ## Main declarations
@@ -68,15 +56,15 @@ An Algorithmic Information Theory Approach*, `arXiv:2507.04780`
 
 ## Source correspondence
 
-Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780`):
-* Section III.A (lines 244–268), Eq. (8): complex quadratic map $f(z) = z^2 + c$, inverse branches
+Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780v2`):
+* Section III.A (lines 287–293), Eq. (8): complex quadratic map $f(z) = z^2 + c$, inverse branches
   $\pm\sqrt{z - c}$, $2^n$ preimages off the postcritical set, Beta$(1/2, 1/2)$ arcsine law for
   logistic $\mu = 4$, and uniform $[0, 1]$ backward equidistribution for tent and Bernoulli maps.
-* Section III.A (lines 270–275) & Section V.A (line 462): logistic $x_0 = 0.35$, $n = 3$
+* Section III.A (lines 296–301) & Section V.A (lines 511–528): logistic $x_0 = 0.35$, $n = 3$
   forward orbit, $8$-element preimage set, and rational-vs-irrational dichotomy (`0.35` and `0.65`
   rational, the remaining $6$ irrational).
-* Appendix A (`app:example_tent`, lines 746–803): tent $x_0 = 0.68$, $n = 7$ forward iterate
-  $0.96$, $128$-element preimage set, $6$-digit terminating-decimal rationality of every candidate,
+* Appendix A (lines 1317–1373): tent $x_0 = 0.68$, $n = 7$ forward iterate $0.96$,
+  $128$-element preimage set, $6$-digit terminating-decimal rationality of every candidate,
   and exact $8$-element characterization of the $2$-decimal-place candidates (`0.07, 0.18, 0.32,
   0.43, 0.57, 0.68, 0.82, 0.93`).
 
@@ -85,7 +73,7 @@ Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_04780
 
@@ -98,28 +86,28 @@ open scoped Topology
 section ComplexQuadraticPreimages
 
 /-- Principal square-root inverse branch $(w - c)^{1/2}$ of `Complex.quadraticMap c`. -/
-noncomputable def quadraticInvPlus (c w : ℂ) : ℂ :=
+@[nolint defsWithUnderscore] noncomputable def quadraticInvPlus (c w : ℂ) : ℂ :=
   (w - c) ^ (2⁻¹ : ℂ)
 
 /-- Definitional unfolding of `quadraticInvPlus`. -/
 theorem quadraticInvPlus_def (c : ℂ) :
-    quadraticInvPlus c = fun w ↦ (w - c) ^ (2⁻¹ : ℂ) := rfl
+    quadraticInvPlus c = fun w ↦ (w - c) ^ (2⁻¹ : ℂ) := by rfl
 
 @[simp, grind =]
 theorem quadraticInvPlus_apply (c w : ℂ) :
-    quadraticInvPlus c w = (w - c) ^ (2⁻¹ : ℂ) := rfl
+    quadraticInvPlus c w = (w - c) ^ (2⁻¹ : ℂ) := by rfl
 
 /-- Opposite square-root inverse branch $-(w - c)^{1/2}$ of `Complex.quadraticMap c`. -/
-noncomputable def quadraticInvMinus (c w : ℂ) : ℂ :=
+@[nolint defsWithUnderscore] noncomputable def quadraticInvMinus (c w : ℂ) : ℂ :=
   -((w - c) ^ (2⁻¹ : ℂ))
 
 /-- Definitional unfolding of `quadraticInvMinus`. -/
 theorem quadraticInvMinus_def (c : ℂ) :
-    quadraticInvMinus c = fun w ↦ -((w - c) ^ (2⁻¹ : ℂ)) := rfl
+    quadraticInvMinus c = fun w ↦ -((w - c) ^ (2⁻¹ : ℂ)) := by rfl
 
 @[simp, grind =]
 theorem quadraticInvMinus_apply (c w : ℂ) :
-    quadraticInvMinus c w = -((w - c) ^ (2⁻¹ : ℂ)) := rfl
+    quadraticInvMinus c w = -((w - c) ^ (2⁻¹ : ℂ)) := by rfl
 
 private lemma quadraticInvPlus_sq (c w : ℂ) :
     quadraticInvPlus c w ^ 2 = w - c := by

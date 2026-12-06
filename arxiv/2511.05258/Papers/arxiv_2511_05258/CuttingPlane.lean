@@ -38,7 +38,7 @@ Section 3.2, `L747–776`):
 ## Source correspondence
 
 Corresponds to `paperv2.tex` (`arXiv:2511.05258`, Section 3.2):
-- `\label{algo.dual}` (`L747–776`): `IsCPTerminationOptimal`, `IsCPCutProgress`, `cpLowerBound`.
+- Algorithm 2 (`L747–776`): `IsCPTerminationOptimal`, `IsCPCutProgress`, `cpLowerBound`.
 -/
 
 public section
@@ -368,5 +368,8 @@ theorem witness_isCPCutProgress :
   · rw [h0, inner_zero_left] at hinner; norm_num at hinner
 
 end CuttingPlane
+
+attribute [nolint defsWithUnderscore]
+  IsCPTerminationOptimal IsCPCutProgress cpLowerBound
 
 end Papers.arxiv_2511_05258

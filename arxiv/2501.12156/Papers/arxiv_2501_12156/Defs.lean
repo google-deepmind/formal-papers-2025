@@ -81,27 +81,27 @@ and negative equilibria.
   `Papers.arxiv_2501_12156.signDiag`, `Papers.arxiv_2501_12156.closedOrthant`,
   `Papers.arxiv_2501_12156.openOrthant`, `Papers.arxiv_2501_12156.switchOrthant`,
   `Matrix.IsMetzler`.
-* Section II (`\label{sec:problem}`, equations `\label{eq:model}` and `\label{eq:modelx}`,
-  lines 541–559): `Papers.arxiv_2501_12156.IsCrossHoldingMatrix`,
+* Section II (Problem Formulation, Eqs. (1) and (2), lines 541–559):
+  `Papers.arxiv_2501_12156.IsCrossHoldingMatrix`,
   `Papers.arxiv_2501_12156.failureMatrix`, `Papers.arxiv_2501_12156.equityStep`,
   `Papers.arxiv_2501_12156.equityTraj`, `Papers.arxiv_2501_12156.driftVec`,
   `Papers.arxiv_2501_12156.shiftedStep`, `Papers.arxiv_2501_12156.shiftedTraj`,
   `Papers.arxiv_2501_12156.equityTraj_sub_ubarV`, `Papers.arxiv_2501_12156.shiftedTraj_mono`.
-* Section III (`\label{sec:preliminary}`, Lemma 1 `\label{lem1}`, equation `\label{eq.2}`,
-  lines 567–572): `Papers.arxiv_2501_12156.equityTraj_nonneg_of_sub_beta_nonneg`,
+* Section III (Preliminary Results, Lemma 1, Eq. (3), lines 567–572):
+  `Papers.arxiv_2501_12156.equityTraj_nonneg_of_sub_beta_nonneg`,
   `Papers.arxiv_2501_12156.lemma1_positivity_iff`,
   `Papers.arxiv_2501_12156.lemma1_positivity_uniform_iff`,
   `Papers.arxiv_2501_12156.erratum_lemma1_counterexample`.
-* Section III (`\label{sec:preliminary}`, equations `\label{eq.3}`–`\label{eq.4}`,
-  lines 574–590): `Papers.arxiv_2501_12156.phiVec_two_zero`,
+* Section III (Preliminary Results, Eqs. (4)–(5), lines 574–590):
+  `Papers.arxiv_2501_12156.phiVec_two_zero`,
   `Papers.arxiv_2501_12156.phiVec_two_one`, `Papers.arxiv_2501_12156.phiVec_two_two`,
   `Papers.arxiv_2501_12156.phiVec_two_three`, `Papers.arxiv_2501_12156.orthantEquilibriumV`,
   `Papers.arxiv_2501_12156.orthantEquilibriumX`,
   `Papers.arxiv_2501_12156.shiftedStep_sub_orthantEquilibriumX`,
   `Papers.arxiv_2501_12156.shiftedTraj_sub_orthantEquilibriumX_of_forall_mem`.
-* Section III (`\label{sec:preliminary}`, Lemma 2 `\label{lem2}`, lines 595–597):
+* Section III (Preliminary Results, Lemma 2, lines 595–597):
   `Papers.arxiv_2501_12156.lemma2_locally_asymptotically_stable`.
-* Section III (`\label{sec:preliminary}`, Lemma 3 `\label{lem3}`, lines 613–632):
+* Section III (Preliminary Results, Lemma 3, lines 613–632):
   `Papers.arxiv_2501_12156.lemma3_unique_in_orthant`,
   `Papers.arxiv_2501_12156.lemma3_item1_exists_nonneg_equilibrium_iff`,
   `Papers.arxiv_2501_12156.lemma3_item2_unique_nonneg_equilibrium`,
@@ -110,6 +110,13 @@ and negative equilibria.
 
 ## Formalization Notes
 
+* In Section II (problem formulation), $C$ is assumed nonnegative and nonsingular with
+  $C_{ii} = 0$ and $\mathbb{1}_n^\top C < \mathbb{1}_n^\top$. Because invertibility of $I_n - C$
+  and all results in Sections III–VI depend only on $C_{ij} \ge 0$, $C_{ii} = 0$, and
+  $\mathbb{1}_n^\top C < \mathbb{1}_n^\top$, `IsCrossHoldingMatrix` omits the unused condition
+  $C.\mathrm{det} \ne 0$ (strictly strengthening the theorems), while all explicit witnesses
+  (`erratum_lemma1_counterexample`, `erratum_theorem3_boundary_counterexample`, and
+  `nonvacuity_financial_network_witness`) explicitly verify $C.\mathrm{det} \ne 0$.
 * In Section III (positivity characterization for $V(t) \ge 0$), the necessity direction
   ($V(t) \ge 0$ for all $t \ge 0$ and $V(0) \ge 0$ implies $Dp - \beta \ge 0$) requires that the
   initial state $V(0) = 0$ trigger the failure indicator
@@ -1360,5 +1367,11 @@ theorem lemma3_item4_unique_neg_equilibrium {n : ℕ} {C : Matrix (Fin n) (Fin n
   have hx_mem : x ∈ switchOrthant n (2 ^ n - 1) := by
     rwa [mem_switchOrthant_iff, phiVec_two_pow_sub_one, phi_eq_oneVec_iff]
   rw [(isEquilibriumX_iff_eq_orthantEquilibriumX hC r β hx_mem).mp hx, horth]
+
+attribute [nolint defsWithUnderscore]
+  zeroVec oneVec phi phiVec signDiag closedOrthant openOrthant switchOrthant
+  IsCrossHoldingMatrix failureMatrix equityStep equityTraj driftVec shiftedStep shiftedTraj
+  l1Norm colSum contractionRate IsEquilibriumV IsEquilibriumX orthantEquilibriumV
+  orthantEquilibriumX
 
 end Papers.arxiv_2501_12156

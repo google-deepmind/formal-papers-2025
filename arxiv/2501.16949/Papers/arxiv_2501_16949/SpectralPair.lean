@@ -47,7 +47,7 @@ open Filter Set Topology
 namespace Papers.arxiv_2501_16949
 
 /-- The Gabardo–Nashed dual set `Ω_N = [0, 1/2) ∪ [N/2, (N + 1)/2) ⊆ ℝ`. -/
-@[expose] def gabardoNashedSet (N : ℕ) : Set ℝ :=
+@[expose, nolint defsWithUnderscore] def gabardoNashedSet (N : ℕ) : Set ℝ :=
   Set.Ico (0 : ℝ) (1 / 2) ∪ Set.Ico ((N : ℝ) / 2) (((N : ℝ) + 1) / 2)
 
 /-- Definitional equation for `gabardoNashedSet`. -/

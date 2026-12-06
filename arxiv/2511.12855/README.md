@@ -19,13 +19,8 @@ Adapted from Marc Stromberg, *Compact Schemes for $A^+B$, $A^+AB$ and $AA^+B$* (
   $$|\mathcal{R}_{\rho_i, k}|(|\mathcal{R}_{\rho_k, \ell}| + |\mathcal{I}_{\rho_k, \ell}|) \quad \text{and} \quad |\mathcal{I}_{\rho_i, k}|(|\mathcal{R}_{\rho_k, \ell}| + |\mathcal{I}_{\rho_k, \ell}|).$$
 - **Note**: In Algorithm A.1 (`(A3)`), the $k$-th elimination term multiplies $A_{\rho_i, \gamma_k}$ by $A_{\rho_k, \ell}$, where $\gamma_k$ is the $k$-th pivot column rather than $k$. When $\gamma_k \ne k$, the entry $A_{\rho_i, k}$ is an already-eliminated non-pivot column entry (zero in exact arithmetic), so a sum indexed by $k$ can certify nonzeroness when the computed floating-point entry actually vanished in exact arithmetic.
 - **Formalized counterexample & repair**:
-  - `Papers.arxiv_2511_12855.exists_verbatim_complex_fine_counterexample` (`MachineArithmetic.lean`) constructs an explicit $2 \times 2$ complex matrix with $\gamma_0 = 1 \ne 0$ for which the unpermuted sum vanishes while the true elimination error is nonzero.
-  - `Papers.arxiv_2511_12855.complex_fine_method_ne_zero` (`MachineArithmetic.lean`) uses the pivot-column indices $\gamma_k$ (`|\mathcal{R}_{\rho_i, \gamma_k}|` and `|\mathcal{I}_{\rho_i, \gamma_k}|`) and proves exact nonzeroness of the complex Schur-complement entry.
-
-### 3. Conservative Multiplier in Appendix A Complex Fine and Coarse Tests (`(A21)` and `(A23)`, `compact.tex` lines 558 & 563–564)
-
-- **Source statement**: In `arXiv:2511.12855v2`, the complex fine test `(A21)` uses $\phi(2r+1)$ (`compact.tex`, line 558) and the complex coarse test `(A23)` uses $\phi(2\kappa+1)$ (`compact.tex`, lines 563–564), reflecting the $2r+1$ real scalar products in the real and imaginary parts of `(A3)`.
-- **Formalization**: `Papers.arxiv_2511_12855.complex_fine_method_ne_zero`, `complex_coarse_method_implies_fine`, and `complex_coarse_method_ne_zero` (`MachineArithmetic.lean`) prove the slightly more conservative bounds with $\phi(2(r+1))$ and $\phi(2(\kappa+1))$ (valid whenever $2(\kappa+1)u < 1$, since $\phi(2r+1) \le \phi(2(r+1))$ and $\phi(2\kappa+1) \le \phi(2(\kappa+1))$ by monotonicity of $\phi$).
+  - `Papers.arxiv_2511_12855.exists_verbatim_complex_fine_counterexample` (`MachineArithmetic.lean`) constructs an explicit $2 \times 3$ complex matrix reachable via Algorithm A.1 (`luRunSteps`) at outer column $\ell = 2$ with $r = 1 \le i = 1$ and $\gamma_0 = 1 < \ell$ for which the unpermuted sum vanishes while the true elimination error bound is nonzero, causing the verbatim test to accept even though the exact Schur-complement entry is zero.
+  - `Papers.arxiv_2511_12855.complex_fine_method_ne_zero` (`MachineArithmetic.lean`) uses the pivot-column indices $\gamma_k$ (`|\mathcal{R}_{\rho_i, \gamma_k}|` and `|\mathcal{I}_{\rho_i, \gamma_k}|`) and proves exact nonzeroness of the complex Schur-complement entry with the exact $\phi(2r+1)$ multiplier (and `complex_coarse_method_implies_fine` / `complex_coarse_method_ne_zero` use the exact $\phi(2\kappa+1)$ multiplier).
 
 ## Source & Attribution
 
@@ -41,11 +36,10 @@ Adapted from Marc Stromberg, *Compact Schemes for $A^+B$, $A^+AB$ and $AA^+B$* (
 
 This formalization covers all definitions, algorithms, lemmas, theorems, examples, and proofs in Marc Stromberg, *Compact Schemes for $A^+B$, $A^+AB$ and $AA^+B$* (`arXiv:2511.12855v2`, `compact.tex`) over an arbitrary scalar field `{𝕜 : Type*} [RCLike 𝕜]` (covering both $\mathbb{R}$ and $\mathbb{C}$) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
-Two localized mathematical issues in the source preprint over $\mathbb{C}$ (complex conjugation order in Section 1.1 Step 2 `(1.3)` and unpermuted column index $k$ vs. $\gamma_k$ in Appendix A `(A21)`), together with the conservative $\phi(2(r+1))$ / $\phi(2(\kappa+1))$ multiplier used in `(A21)` and `(A23)`, are documented with explicit counterexamples and proved repairs in `## Formalization Notes`.
+Two localized mathematical issues in the source preprint over $\mathbb{C}$ (complex conjugation order in Section 1.1 Step 2 `(1.3)` and unpermuted column index $k$ vs. $\gamma_k$ in Appendix A `(A21)`) are documented with explicit counterexamples and proved repairs in `## Formalization Notes`.
 
 ## Module Map
 
-- [`Papers/arxiv-2511.12855.lean`](Papers/arxiv_2511_12855/) — Root export module importing all eight submodules.
 - [`HermitianSolver.lean`](Papers/arxiv_2511_12855/HermitianSolver.lean) — In-place Hermitian $\mathcal{L}\mathcal{D}\mathcal{L}^*$ factorization and forward/diagonal/back substitution (`Algorithm HFS`, lower-triangular and upper-triangular variants, uniqueness/correctness `(L D L*)⁻¹`, and a complex non-vacuity witness).
 - [`LUFactorization.lean`](Papers/arxiv_2511_12855/LUFactorization.lean) — Sequential state machine (`LUState`, `luInitState`, `luStep`, `luRunSteps`, `luFactor`), canonical $\ell_\infty$ and $\ell_2$ row norms, single-assignment theorem, lower-trapezoidal and row-echelon factor extraction (`luLower`, `luUpper`), and single-step $(PA) = (LU)$ equations.
 - [`LURankDecomposition.lean`](Papers/arxiv_2511_12855/LURankDecomposition.lean) — Appendix A Lemmas A.1 and A.2 (`luFirstPivotCol`, `lu_step_properties`, `lu_partial_mul_eq`), Theorem 1.1 ($PA = LU$ rank decomposition with `rank(L) = rank(U) = rank(A)`), and MacDuffee's Moore–Penrose pseudoinverse and orthogonal-projector identities ($A^+$, $A^+A$, $AA^+$, and right-unit invariance).
@@ -68,4 +62,4 @@ Two localized mathematical issues in the source preprint over $\mathbb{C}$ (comp
 | Appendix A, Algorithm A.1 | `LUState`, `luInitState`, `luStep`, `luRunSteps`, `luFactor`, `luRunSteps_single_assignment` |
 | Appendix A, Lemma A.1 | `luFirstPivotCol`, `luFirstPivotCol_spec`, `lu_step_properties` |
 | Appendix A, Lemma A.2 | `lu_partial_mul_eq` |
-| Appendix A, Machine Arithmetic `(A16)`–`(A23)` | `simplePivotAccepted`, `jeannerod_rump_binade_dot_bound`, `dot_ne_zero_of_fl_gt`, `real_fine_method_ne_zero`, `complex_fine_method_ne_zero`, `exists_verbatim_complex_fine_counterexample`, `real_coarse_method_implies_fine`, `complex_coarse_method_implies_fine` |
+| Appendix A, Machine Arithmetic `(A16)`–`(A23)` | `simplePivotAccepted`, `jeannerod_rump_binade_dot_bound`, `dot_ne_zero_of_fl_gt`, `real_fine_method_ne_zero`, `complex_fine_method_ne_zero`, `exists_verbatim_complex_fine_counterexample`, `real_coarse_method_implies_fine`, `real_coarse_method_ne_zero`, `complex_coarse_method_implies_fine`, `complex_coarse_method_ne_zero` |

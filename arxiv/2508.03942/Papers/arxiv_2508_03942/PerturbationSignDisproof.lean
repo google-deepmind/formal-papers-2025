@@ -24,11 +24,11 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Order.ProjIcc
 
 /-!
-# Full-System Realization of Truncated Systems & Sign Erratum Disproof for Theorem 1
+# Full-System Realization of Truncated Systems & Sign Erratum Disproof for Theorem 2.1
 
 Realizes any `LinearizedSlowFast E F` as a genuine `C^2` `SlowFastFilippovSystem E F`, lifts any
 truncated `NonSlidingTruncatedTraj` to a full-system `NonSlidingFullTraj` at any `ε > 0`, and
-disproves the printed `+ [g_y^0]^{-1} g_x^0 f_{rd,s}^0` sign in Theorem `\ref{thm:main:approx}`
+disproves the printed `+ [g_y^0]^{-1} g_x^0 f_{rd,s}^0` sign in Theorem 2.1
 (`main.tex:313, 342`) under all global Section 2 standing assumptions (Assumptions 1–3, `U = univ`,
 `g(x, y_c(x), 0) = 0`, `C^2` slow manifold, uniform Hurwitz stability and exponential decay, global
 reduced attracting sliding, and `h_{rd,x}^0 ≠ 0`) even after repairing the quantifier order.
@@ -39,19 +39,19 @@ reduced attracting sliding, and `h_{rd,x}^0 ≠ 0`) even after repairing the qua
   linearized slow-fast data as a `SlowFastFilippovSystem E F`.
 * `Papers.arxiv_2508_03942.LinearizedSlowFast.NonSlidingTruncatedTraj.toFullTraj`: exact lifting
   of any truncated piecewise trajectory to a `NonSlidingFullTraj` of `L.toSlowFastSystem`.
-* `Papers.arxiv_2508_03942.thm_main_approx_printed_sign_false`: disproof of Theorem 1 with the
+* `Papers.arxiv_2508_03942.thm_main_approx_printed_sign_false`: disproof of Theorem 2.1 with the
   printed `+ [g_y^0]^{-1} g_x^0 f_{rd,s}(x_0)` drift term (`main.tex:313, 342`) under all global
   Section 2 assumptions.
 
 ## Source correspondence
 
 - Compiled source `main.tex` (`arXiv:2508.03942`), Section 2
-  (`\label{sec:spfs}`, lines 299–345, Eq. `\eqref{main:eq:approx}` and display at line 342) and
-  Section 7 (`\label{sec:examples}`, Example 1, lines 1167–1176).
+  (`main.tex:299–345`, Eq. (11) and display at line 342) and
+  Section 7 (Example 1, `main.tex:1167–1176`).
 
 ## Formalization notes
 
-- In `main.tex:313` (Eq. `\eqref{main:eq:approx}`) and `main.tex:342`, the fast-variable slow drift
+- In `main.tex:313` (Eq. (11)) and `main.tex:342`, the fast-variable slow drift
   coefficient is printed as `+[g_y^0]^{-1} g_x^0 f_{rd,s}(x_0)` instead of
   `-[g_y^0]^{-1} g_x^0 f_{rd,s}(x_0)` (using `y_c(x) ≈ y_c(x₀) - [g_y^0]^{-1} g_x^0 (x - x₀)`).
   For Example 1 (`example1Linearized`), `[g_y^0]^{-1} g_x^0 f_{rd,s}^0 = -3/20 ≠ 0`, so the
@@ -537,7 +537,7 @@ noncomputable def NonSlidingTruncatedTraj.toFullTraj {L : LinearizedSlowFast E F
         · exact False.elim ((not_lt_of_ge (hzero_sw_le hsk0)) hsw_pos)
         · rfl
       | succ k' =>
-        have hsw0 := (traj.segment k').2.2.1
+        have hsw0 := (traj.segment k').2.2
         rw [← hleft, hsw0] at hsw_pos
         exact False.elim (lt_irrefl 0 hsw_pos)
     · have hseg := (traj.segment k).2.1 (s / ε) ⟨hlt, hk.2⟩
@@ -566,7 +566,7 @@ noncomputable def NonSlidingTruncatedTraj.toFullTraj {L : LinearizedSlowFast E F
         · rfl
         · exact False.elim ((not_lt_of_ge (hzero_sw_ge hsk0)) hsw_neg)
       | succ k' =>
-        have hsw0 := (traj.segment k').2.2.1
+        have hsw0 := (traj.segment k').2.2
         rw [← hleft, hsw0] at hsw_neg
         exact False.elim (lt_irrefl 0 hsw_neg)
     · have hseg := (traj.segment k).2.1 (s / ε) ⟨hlt, hk.2⟩
@@ -805,9 +805,9 @@ noncomputable def NonSlidingTruncatedTraj.toFullTraj {L : LinearizedSlowFast E F
 
 end LinearizedSlowFast
 
-/-! ### 3. Disproof of Printed `+` Sign in Theorem 1 (`main.tex:313, 342`) -/
+/-! ### 3. Disproof of Printed `+` Sign in Theorem 2.1 (`main.tex:313, 342`) -/
 
-/-- Disproof of Theorem `\ref{thm:main:approx}` with the printed `+` sign
+/-- Disproof of Theorem 2.1 with the printed `+` sign
 `+ [g_y^0]^{-1} g_x^0 f_{rd,s}(x_0)` (`main.tex:313, 342`) under all global Section 2 standing
 assumptions (Assumptions 1–3, `U = univ`, `g(x, y_c(x), 0) = 0`, `C^2` slow manifold, uniform
 Hurwitz stability and exponential decay, global reduced attracting sliding, and `h_{rd,x}^0 ≠ 0`)

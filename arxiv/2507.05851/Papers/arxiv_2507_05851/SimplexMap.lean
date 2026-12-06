@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Gol'dshtein, Yaroslav Kopylov,
    Roman Panenko, "Some Poincaré--Sobolev inequalities for differential forms",
-   arXiv:2507.05851, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
+   arXiv:2507.05851v1, https://arxiv.org/abs/2507.05851. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -38,7 +38,7 @@ maps are `n ^ 2`-Lipschitz under standard Lean axioms, and proves compiling coun
 to two intermediate derivative and inverse-Lipschitz claims.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_05851
 
@@ -85,12 +85,12 @@ theorem sum_vertices_eq_zero (S : RegularSimplex n R) : ∑ i, S.v i = 0 := by
   exact inner_self_eq_zero.mp hsq
 
 /-- The inradius `r = R / n` of a centered regular `n`-simplex of circumradius `R`. -/
-noncomputable def inradius (_S : RegularSimplex n R) : ℝ := R / (n : ℝ)
+@[nolint defsWithUnderscore] noncomputable def inradius (_S : RegularSimplex n R) : ℝ := R / (n : ℝ)
 /-- Positivity of the inradius. -/
 theorem inradius_pos (S : RegularSimplex n R) : 0 < S.inradius := div_pos S.hR S.n_pos
 /-- Unit outward normal `u_i = -v_i / R` to the facet opposite vertex `v_i`. -/
-noncomputable def facetNormal (S : RegularSimplex n R) (i : Fin (n + 1)) :
-    EuclideanSpace ℝ (Fin n) := -(R⁻¹ • S.v i)
+@[nolint defsWithUnderscore] noncomputable def facetNormal (S : RegularSimplex n R)
+    (i : Fin (n + 1)) : EuclideanSpace ℝ (Fin n) := -(R⁻¹ • S.v i)
 /-- Every facet outward normal has unit norm. -/
 @[simp] theorem norm_facetNormal (S : RegularSimplex n R) (i : Fin (n + 1)) :
     ‖S.facetNormal i‖ = 1 := by
@@ -254,7 +254,7 @@ theorem continuous_maxFacetDot (S : RegularSimplex n R) : Continuous S.maxFacetD
     fun _ _ ↦ continuous_id.inner continuous_const
 
 /-- The open regular `n`-simplex `{x | ∀ i, ⟪x, u_i⟫ < inradius}`. -/
-noncomputable def openSet (S : RegularSimplex n R) :
+@[nolint defsWithUnderscore] noncomputable def openSet (S : RegularSimplex n R) :
     TopologicalSpace.Opens (EuclideanSpace ℝ (Fin n)) where
   carrier := {x | ∀ i, ⟪x, S.facetNormal i⟫_ℝ < S.inradius}
   is_open' := by
@@ -266,12 +266,12 @@ noncomputable def openSet (S : RegularSimplex n R) :
 /-- Membership characterization of `S.openSet`. -/
 @[simp]
 theorem mem_openSet_iff (S : RegularSimplex n R) (x : EuclideanSpace ℝ (Fin n)) :
-    x ∈ S.openSet ↔ ∀ i, ⟪x, S.facetNormal i⟫_ℝ < S.inradius := Iff.rfl
+    x ∈ S.openSet ↔ ∀ i, ⟪x, S.facetNormal i⟫_ℝ < S.inradius := by rfl
 
 /-- Membership characterization of `S.openSet` via `maxFacetDot`. -/
 theorem mem_openSet_iff_maxFacetDot_lt (S : RegularSimplex n R) (x : EuclideanSpace ℝ (Fin n)) :
     x ∈ (S.openSet : Set (EuclideanSpace ℝ (Fin n))) ↔ S.maxFacetDot x < S.inradius := by
-  rw [SetLike.mem_coe, mem_openSet_iff, maxFacetDot, Finset.sup'_lt_iff]; simp
+  rw [SetLike.mem_coe, S.mem_openSet_iff, maxFacetDot, Finset.sup'_lt_iff]; simp
 
 /-- The open regular simplex is open. -/
 theorem isOpen_openSet (S : RegularSimplex n R) :
@@ -374,22 +374,20 @@ namespace RegularSimplex
 variable {n : ℕ} {R : ℝ}
 
 /-- Radial slope coefficient `m(μ) = 3 μ (n μ - 1) / (r (3 - μ))`. -/
-noncomputable def radialSlope (S : RegularSimplex n R) (μ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def radialSlope (S : RegularSimplex n R) (μ : ℝ) : ℝ :=
   3 * μ * ((n : ℝ) * μ - 1) / (S.inradius * (3 - μ))
 
 /-- Nonnegativity of `radialSlope S μ` for `μ ∈ [1 / n, 1]`. -/
 theorem radialSlope_nonneg (S : RegularSimplex n R) {μ : ℝ}
     (hμ1 : (n : ℝ)⁻¹ ≤ μ) (hμ2 : μ ≤ 1) : 0 ≤ S.radialSlope μ := by
   have hμ_pos : 0 < μ := lt_of_lt_of_le (inv_pos.mpr S.n_pos) hμ1
-  have hnμ : 1 ≤ (n : ℝ) * μ := by
-    calc (1 : ℝ) = (n : ℝ) * (n : ℝ)⁻¹ := (mul_inv_cancel₀ (ne_of_gt S.n_pos)).symm
-    _ ≤ (n : ℝ) * μ := mul_le_mul_of_nonneg_left hμ1 S.n_pos.le
+  have hnμ : 1 ≤ (n : ℝ) * μ := (inv_le_iff_one_le_mul₀' S.n_pos).mp hμ1
   exact div_nonneg (mul_nonneg (mul_nonneg (by norm_num) hμ_pos.le) (by linarith))
     (mul_nonneg S.inradius_pos.le (by linarith))
 
 /-- Cosine ratio `μ(x) = maxFacetDot S x / ‖x‖`. -/
-noncomputable def angularCos (S : RegularSimplex n R) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
-  S.maxFacetDot x / ‖x‖
+@[nolint defsWithUnderscore] noncomputable def angularCos (S : RegularSimplex n R)
+    (x : EuclideanSpace ℝ (Fin n)) : ℝ := S.maxFacetDot x / ‖x‖
 
 /-- Bounds `1 / n ≤ angularCos S x ≤ 1` for every nonzero `x`. -/
 theorem angularCos_bounds (S : RegularSimplex n R) {x : EuclideanSpace ℝ (Fin n)} (hx : x ≠ 0) :
@@ -424,7 +422,7 @@ theorem simplexLambda_pos (S : RegularSimplex n R) (x : EuclideanSpace ℝ (Fin 
     0 < S.simplexLambda x := lt_of_lt_of_le zero_lt_one (S.one_le_simplexLambda x)
 
 /-- Rationalized inverse radial scaling factor for `ballToSimplexMap`. -/
-noncomputable def ballToSimplexFactor (S : RegularSimplex n R)
+@[nolint defsWithUnderscore] noncomputable def ballToSimplexFactor (S : RegularSimplex n R)
     (y : EuclideanSpace ℝ (Fin n)) : ℝ :=
   if ‖y‖ ≤ S.inradius / 3 then 1
   else
@@ -435,9 +433,9 @@ noncomputable def ballToSimplexFactor (S : RegularSimplex n R)
 /-- Lower bound `2 ≤ √(b^2 + 4 a ρ) + b` for `ρ ≥ r / 3` and `a ≥ 0`. -/
 private theorem two_le_inv_denom {r a ρ : ℝ} (hr : 0 < r) (ha : 0 ≤ a) (hρ : r / 3 ≤ ρ) :
     2 ≤ Real.sqrt ((1 - r / 3 * a) ^ 2 + 4 * a * ρ) + (1 - r / 3 * a) := by
-  have h2 : 1 + r / 3 * a ≤ Real.sqrt ((1 - r / 3 * a) ^ 2 + 4 * a * ρ) :=
-    calc 1 + r / 3 * a = Real.sqrt ((1 + r / 3 * a) ^ 2) := (Real.sqrt_sq (by nlinarith)).symm
-      _ ≤ Real.sqrt ((1 - r / 3 * a) ^ 2 + 4 * a * ρ) := Real.sqrt_le_sqrt (by nlinarith)
+  have h2 : 1 + r / 3 * a ≤ Real.sqrt ((1 - r / 3 * a) ^ 2 + 4 * a * ρ) := by
+    rw [← Real.sqrt_sq (by nlinarith : 0 ≤ 1 + r / 3 * a)]
+    exact Real.sqrt_le_sqrt (by nlinarith)
   linarith
 
 /-- Positivity of `ballToSimplexFactor S y`. -/
@@ -450,33 +448,36 @@ theorem ballToSimplexFactor_pos (S : RegularSimplex n R) (y : EuclideanSpace ℝ
     exact div_pos two_pos
       (by linarith [two_le_inv_denom S.inradius_pos (S.radialSlope_nonneg hμ1 hμ2) h.le])
 
-theorem inradius_def (S : RegularSimplex n R) : S.inradius = R / (n : ℝ) := rfl
+theorem inradius_def (S : RegularSimplex n R) : S.inradius = R / (n : ℝ) := by rfl
 theorem facetNormal_def (S : RegularSimplex n R) (i : Fin (n + 1)) :
-    S.facetNormal i = -(R⁻¹ • S.v i) := rfl
+    S.facetNormal i = -(R⁻¹ • S.v i) := by rfl
 theorem maxFacetDot_def (S : RegularSimplex n R) (x : EuclideanSpace ℝ (Fin n)) :
-    S.maxFacetDot x = Finset.univ.sup' Finset.univ_nonempty (fun i ↦ ⟪x, S.facetNormal i⟫_ℝ) := rfl
+    S.maxFacetDot x = Finset.univ.sup' Finset.univ_nonempty
+      (fun i ↦ ⟪x, S.facetNormal i⟫_ℝ) := by rfl
 theorem radialSlope_def (S : RegularSimplex n R) (μ : ℝ) :
-    S.radialSlope μ = 3 * μ * ((n : ℝ) * μ - 1) / (S.inradius * (3 - μ)) := rfl
+    S.radialSlope μ = 3 * μ * ((n : ℝ) * μ - 1) / (S.inradius * (3 - μ)) := by rfl
 theorem angularCos_def (S : RegularSimplex n R) (x : EuclideanSpace ℝ (Fin n)) :
-    S.angularCos x = S.maxFacetDot x / ‖x‖ := rfl
+    S.angularCos x = S.maxFacetDot x / ‖x‖ := by rfl
 theorem simplexLambda_def (S : RegularSimplex n R) (x : EuclideanSpace ℝ (Fin n)) :
     S.simplexLambda x = if ‖x‖ ≤ S.inradius / 3 then 1
-      else 1 + S.radialSlope (S.angularCos x) * (‖x‖ - S.inradius / 3) := rfl
+      else 1 + S.radialSlope (S.angularCos x) * (‖x‖ - S.inradius / 3) := by rfl
 theorem ballToSimplexFactor_def (S : RegularSimplex n R) (y : EuclideanSpace ℝ (Fin n)) :
     S.ballToSimplexFactor y = if ‖y‖ ≤ S.inradius / 3 then 1
       else let a := S.radialSlope (S.angularCos y); let b := 1 - S.inradius / 3 * a
-        2 / (Real.sqrt (b ^ 2 + 4 * a * ‖y‖) + b) := rfl
+        2 / (Real.sqrt (b ^ 2 + 4 * a * ‖y‖) + b) := by rfl
 end RegularSimplex
 /-- The radial-angular homeomorphism `φ : Δ_R → B(0, R)` defined by `x ↦ λ(x) • x`. -/
 noncomputable def simplexToBallMap {n : ℕ} {R : ℝ} (S : RegularSimplex n R)
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) := S.simplexLambda x • x
 theorem simplexToBallMap_apply {n : ℕ} {R : ℝ} (S : RegularSimplex n R)
-    (x : EuclideanSpace ℝ (Fin n)) : simplexToBallMap S x = S.simplexLambda x • x := rfl
+    (x : EuclideanSpace ℝ (Fin n)) : simplexToBallMap S x = S.simplexLambda x • x := by rfl
 /-- Explicit closed-form inverse `φ⁻¹ : B(0, R) → Δ_R` of `simplexToBallMap`. -/
 noncomputable def ballToSimplexMap {n : ℕ} {R : ℝ} (S : RegularSimplex n R)
     (y : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) := S.ballToSimplexFactor y • y
 theorem ballToSimplexMap_apply {n : ℕ} {R : ℝ} (S : RegularSimplex n R)
-    (y : EuclideanSpace ℝ (Fin n)) : ballToSimplexMap S y = S.ballToSimplexFactor y • y := rfl
+    (y : EuclideanSpace ℝ (Fin n)) : ballToSimplexMap S y = S.ballToSimplexFactor y • y := by rfl
+attribute [nolint defsWithUnderscore] RegularSimplex.v RegularSimplex.maxFacetDot
+  standardRegularSimplex RegularSimplex.simplexLambda simplexToBallMap ballToSimplexMap
 
 /-- Key boundary identity: at `t = r / μ`, `(1 + m(μ) (r / μ - r / 3)) (r / μ) = R`. -/
 private theorem radialSlope_boundary {n : ℕ} {R : ℝ} (S : RegularSimplex n R) {μ : ℝ}

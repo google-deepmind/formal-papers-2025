@@ -24,7 +24,7 @@ All citations below refer to the compiled LaTeX source `arxiv.tex` of `arXiv:250
   - `erratum2_dualCode_two_vs_three`: proves `∀ r : ℕ, 2 ^ (r + 1) = 8 ↔ r = 2`, proves `Module.finrank ℂ (dualCode 2 _).codespace = 2` (`K = 1`) with `dualCodeRate 2 = 1 / 8`, and proves `dualCode 3 _` has `2 ^ (3 + 1) = 16`, `finrank = 16` (`K = 4`), `codeDistance = 3`, and `dualCodeRate 3 = 1 / 4`.
 - **Formalized statement**: Set $r = 2$ for the `[[8, 1, 3]]` code (`code813 := dualCode 2`, matching Eqs. (8)–(10) and Table II).
 
-### 3. Quadratic Coefficient and Threshold Estimate in Eqs. (11)–(13) (Section III.A, lines 382–395)
+### 3. Quadratic Coefficient and Threshold Estimate in Eqs. (11)–(13) (Section III.A, lines 382–399)
 
 - **Source location**: `arXiv:2503.05249v1`, Section III.A, Eqs. (11)–(13) (`arxiv.tex`, lines 382–395).
 - **Note**: Eqs. (11)–(13) write the weight-$\le 2$ binomial tail sum as
@@ -79,4 +79,3 @@ Three statement discrepancies in `arXiv:2503.05249v1` (with compiling Lean count
 | Sec. III.A, Fig. 1 | `SmallestCode813Circuit.lean` | Gate operators and exact circuit correctness `encodingCircuit813_eq_encodedLogicalState` |
 | Sec. III.A, Table II | `SmallestCode813Syndrome.lean` | Table II 24 syndromes, `Z`-coset degeneracy, recovery `code813_weight_le_one_recovery`, orthogonality |
 | Table I; Sec. III.A, Eqs. (11)–(13) | `FidelityThreshold.lean` | Code rates, Table I comparisons, `r = 2` vs `r = 3`, Eqs. (11)–(13) counterexamples, sharp weight-`≤ 1` bounds |
-| All | `../arxiv-2503.05249.lean` | Root public module re-exporting all submodules |

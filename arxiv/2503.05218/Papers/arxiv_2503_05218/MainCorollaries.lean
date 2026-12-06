@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyang Guo, Klas Markström, "Density
-   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218,
+   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218v1,
    https://arxiv.org/abs/2503.05218, DOI: https://doi.org/10.1002/jgt.70079. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,15 +26,15 @@ import Mathlib.Tactic.Ring
 /-!
 # Section 1 Corollaries, Asymptotic Limit, and Hypergraph Comparison
 
-This module formalizes `Corollary \ref{cor}`, the asymptotic limit $\tau_k(n) \to \tau_c$,
+This module formalizes `Corollary 1.4`, the asymptotic limit $\tau_k(n) \to \tau_c$,
 the triangle hypergraph matching comparison, and Figure 1 convexity separation from Section 1
 of Mingyang Guo and Klas Markström, *Density conditions for $k$ vertex-disjoint triangles in
-tripartite graphs* (`arXiv:2503.05218`, DOI `10.1002/jgt.70079`), strictly under standard Lean
+tripartite graphs* (`arXiv:2503.05218v1`, DOI `10.1002/jgt.70079`), strictly under standard Lean
 axioms.
 
 ## Main declarations
 
-- `exists_disjointTriangles_of_tauKN_lt_bipartiteDensity`: `Corollary \ref{cor}`
+- `exists_disjointTriangles_of_tauKN_lt_bipartiteDensity`: `Corollary 1.4`
   (`arxiv.tex:135-137`).
 - `tauKN_eq_tauC_div`, `continuous_tauC`, `tendsto_tauKN_of_tendsto_div`, `tauC_zero`, `tauC_one`:
   asymptotic limit $\tau_k(n) \to \tau_c$ (`arxiv.tex:139`).
@@ -52,7 +52,7 @@ open Finset
 
 section CorollaryLimitAndHypergraphComparison
 
-/-- **Corollary** (`Corollary \ref{cor}`, `arxiv.tex:135-137`): if `2 ≤ k`, `5 * k + 2 ≤ n`, and
+/-- **Corollary** (`Corollary 1.4`, `arxiv.tex:135-137`): if `2 ≤ k`, `5 * k + 2 ≤ n`, and
 `tauKN k n < bipartiteDensity G A B C`, then `G` contains `k` vertex-disjoint triangles. -/
 theorem exists_disjointTriangles_of_tauKN_lt_bipartiteDensity
     {V : Type*} [Fintype V] [DecidableEq V]

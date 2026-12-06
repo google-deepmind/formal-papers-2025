@@ -48,10 +48,11 @@ Reaction–Diffusion PDEs* (`arXiv:2511.11997v1`), proved in Lean under standard
     $\Phi_n(x) = \sqrt{2}\cos((n + \tfrac{1}{2})\pi x)$, quadratic lifting profile
     $b(x) = -x^2$, nonzero modal gains $\beta_n = (-1)^n \sqrt{2}(n + \tfrac{1}{2})\pi$, and
     exact identity $\beta_n^2 = 2\lambda_n$.
-  - `Papers.«arxiv-2511.11997».inSystemDomain_canonicalEigenfun`,
-    `Papers.«arxiv-2511.11997».sturmLiouvilleOp_one_canonicalEigenfun`,
-    `Papers.«arxiv-2511.11997».integral_canonicalEigenfun_mul`: domain membership, eigenvalue
-    equation $-(1 \cdot \Phi_n')' = \lambda_n \Phi_n$, and $L^2(0, 1)$ orthonormality.
+  - `Papers.«arxiv-2511.11997».canonicalEigenfunH2`,
+    `Papers.«arxiv-2511.11997».inSystemDomain_canonicalEigenfun`,
+    `Papers.«arxiv-2511.11997».sturmLiouvilleOpH2_one_canonicalEigenfun`,
+    `Papers.«arxiv-2511.11997».integral_canonicalEigenfun_mul`: $H^2(0, 1)$ domain membership,
+    eigenvalue equation $-(1 \cdot \Phi_n')' = \lambda_n \Phi_n$, and $L^2(0, 1)$ orthonormality.
 - **Complete Hilbert basis, spectral expansion, and Parseval identity**:
   - `Papers.«arxiv-2511.11997».canonicalEigenfunLp`,
     `Papers.«arxiv-2511.11997».canonicalHilbertBasis`,
@@ -65,8 +66,8 @@ Reaction–Diffusion PDEs* (`arXiv:2511.11997v1`), proved in Lean under standard
   - `Papers.«arxiv-2511.11997».sturmLiouvilleOpOneLp`,
     `Papers.«arxiv-2511.11997».hasSum_sturmLiouvilleOp_one_eigenbasis`,
     `Papers.«arxiv-2511.11997».hasSum_sq_sturmLiouvilleOp_one_eigenbasis`: spectral operator
-    action $\mathcal{A}f = \sum_{n=0}^\infty \lambda_n \langle \Phi_n, f\rangle \Phi_n$ and
-    operator Parseval identity for $f \in D(\mathcal{A})$ ($p \equiv 1$).
+    action $\mathcal{A}u = \sum_{n=0}^\infty \lambda_n \langle \Phi_n, u\rangle \Phi_n$ and
+    operator Parseval identity for $u \in D_{H^2}(\mathcal{A})$ ($p \equiv 1$).
 - **Boundary effectiveness, resolvent summability, and benchmark mode margins**:
   - `Papers.«arxiv-2511.11997».modalControlCoeff_canonical_eq`: explicit identity matching
     `modalControlCoeff` with `canonicalBeta`.
@@ -88,7 +89,8 @@ Reaction–Diffusion PDEs* (`arXiv:2511.11997v1`), proved in Lean under standard
   `hasSum_sq_sturmLiouvilleOp_one_eigenbasis`.
 - Section 5 (`main.tex` lines 1350–1505): `canonicalEigenval`, `canonicalEigenval_strictMono`,
   `canonicalEigenval_pos`, `canonicalEigenfun`, `canonicalLiftB`, `canonicalBeta`,
-  `canonicalBeta_ne_zero`, `canonicalBeta_sq`, `inSystemDomain_canonicalEigenfun`,
+  `canonicalBeta_ne_zero`, `canonicalBeta_sq`, `canonicalEigenfunH2`,
+  `inSystemDomain_canonicalEigenfun`, `sturmLiouvilleOpH2_one_canonicalEigenfun`,
   `sturmLiouvilleOp_one_canonicalEigenfun`, `integral_canonicalEigenfun_mul`,
   `canonicalEigenfunLp`, `orthonormal_canonicalEigenfunLp`,
   `orthogonal_span_canonicalEigenfunLp_eq_bot`, `coeFn_canonicalHilbertBasis`,
@@ -192,18 +194,46 @@ private lemma deriv_canonicalEigenfun (n : ℕ) (x : ℝ) :
         Real.sin (((n : ℝ) + 1 / 2) * Real.pi * x) :=
   (hasDerivAt_canonicalEigenfun n x).deriv
 
-/-- Each canonical eigenfunction $\Phi_n(x) = \sqrt{2}\cos((n + \tfrac{1}{2})\pi x)$ belongs to
-the Neumann–Dirichlet system domain $D(\mathcal{A})$. -/
-theorem inSystemDomain_canonicalEigenfun (n : ℕ) : InSystemDomain (canonicalEigenfun n) := by
-  rw [inSystemDomain_iff]
-  refine ⟨?_, ?_, ?_⟩
-  · rw [canonicalEigenfun_def]
-    exact contDiff_const.mul (Real.contDiff_cos.comp (contDiff_const.mul contDiff_id))
-  · rw [deriv_canonicalEigenfun]; simp
-  · rw [canonicalEigenfun_apply,
-      show ((n : ℝ) + 1 / 2) * Real.pi * 1 = (n : ℝ) * Real.pi + Real.pi / 2 by ring,
-      Real.cos_add_pi_div_two, Real.sin_nat_mul_pi]
-    simp
+/-- Regularity of each canonical eigenfunction $\Phi_n \in C^2(\mathbb{R})$. -/
+theorem contDiff_canonicalEigenfun (n : ℕ) : ContDiff ℝ 2 (canonicalEigenfun n) := by
+  rw [canonicalEigenfun_def]
+  exact contDiff_const.mul (Real.contDiff_cos.comp (contDiff_const.mul contDiff_id))
+
+/-- Each canonical eigenfunction $\Phi_n(x) = \sqrt{2}\cos((n + \tfrac{1}{2})\pi x)$ satisfies
+$\Phi_n'(0) = 0$ and $\Phi_n(1) = 0$. -/
+theorem deriv_canonicalEigenfun_zero (n : ℕ) : deriv (canonicalEigenfun n) 0 = 0 := by
+  rw [deriv_canonicalEigenfun]; simp
+
+theorem canonicalEigenfun_one (n : ℕ) : canonicalEigenfun n 1 = 0 := by
+  rw [canonicalEigenfun_apply,
+    show ((n : ℝ) + 1 / 2) * Real.pi * 1 = (n : ℝ) * Real.pi + Real.pi / 2 by ring,
+    Real.cos_add_pi_div_two, Real.sin_nat_mul_pi]
+  simp
+
+/-- Sobolev $H^2(0, 1)$ representative of the $n$-th canonical eigenfunction $\Phi_n$. -/
+noncomputable def canonicalEigenfunH2 (n : ℕ) : IntervalH2 :=
+  h2OfContDiffOn (contDiff_canonicalEigenfun n).contDiffOn
+
+theorem h2ValRep_canonicalEigenfunH2 (n : ℕ) (x : Icc (0 : ℝ) 1) :
+    h2ValRep (canonicalEigenfunH2 n) x = canonicalEigenfun n x.1 :=
+  h2ValRep_h2OfContDiffOn (contDiff_canonicalEigenfun n).contDiffOn x
+
+theorem h2Deriv1_canonicalEigenfunH2 (n : ℕ) :
+    h2Deriv1 (canonicalEigenfunH2 n) = deriv (canonicalEigenfun n) 1 := by
+  rw [canonicalEigenfunH2, h2Deriv1_h2OfContDiffOn]
+  exact (hasDerivAt_canonicalEigenfun n 1).hasDerivWithinAt.derivWithin
+    (uniqueDiffOn_Icc zero_lt_one 1 (right_mem_Icc.2 zero_le_one)) |>.trans
+    (hasDerivAt_canonicalEigenfun n 1).deriv.symm
+
+/-- Each canonical eigenfunction $\Phi_n$ belongs to the Sobolev $H^2(0, 1)$ Neumann–Dirichlet
+system domain $D_{H^2}(\mathcal{A})$. -/
+theorem inSystemDomain_canonicalEigenfun (n : ℕ) :
+    InSystemDomain (canonicalEigenfunH2 n) := by
+  refine inSystemDomain_h2OfContDiffOn (contDiff_canonicalEigenfun n).contDiffOn ?_
+    (canonicalEigenfun_one n)
+  exact ((hasDerivAt_canonicalEigenfun n 0).hasDerivWithinAt.derivWithin
+    (uniqueDiffOn_Icc zero_lt_one 0 (left_mem_Icc.2 zero_le_one))).trans
+    (by simp)
 
 /-- Each canonical eigenfunction satisfies the Sturm–Liouville eigenvalue equation
 $-(1 \cdot \Phi_n')'(x) = \lambda_n \Phi_n(x)$ for all $x \in \mathbb{R}$. -/
@@ -220,6 +250,26 @@ theorem sturmLiouvilleOp_one_canonicalEigenfun (n : ℕ) (x : ℝ) :
     ((Real.hasDerivAt_sin (ω * x)).comp x hlin).const_mul (-Real.sqrt 2 * ω)
   rw [sturmLiouvilleOp_apply, hfun, hsin.deriv, canonicalEigenval_def, canonicalEigenfun_apply]
   simp only [ω]; ring
+
+/-- Sobolev $H^2(0, 1)$ eigenvalue equation $\mathcal{A}\Phi_n = \lambda_n \Phi_n$ for $p \equiv 1$.
+-/
+theorem sturmLiouvilleOpH2_one_canonicalEigenfun (n : ℕ) :
+    sturmLiouvilleOpH2 (p := fun _ ↦ (1 : ℝ)) contDiff_const (canonicalEigenfunH2 n) =
+      canonicalEigenval n • h2ValLp (canonicalEigenfunH2 n) := by
+  rw [canonicalEigenfunH2, sturmLiouvilleOpH2_h2OfContDiff contDiff_const
+    (contDiff_canonicalEigenfun n), h2ValLp_h2OfContDiffOn]
+  apply MeasureTheory.Lp.ext
+  have h1 := (memLp_sturmLiouvilleOp_contDiff (p := fun _ ↦ (1 : ℝ)) contDiff_const
+    (contDiff_canonicalEigenfun n)).coeFn_toLp
+  have h2 := (memLp_unitIntervalMeasure_of_continuousOn
+    (contDiff_canonicalEigenfun n).continuous.continuousOn).coeFn_toLp
+  have hsm := Lp.coeFn_smul (canonicalEigenval n)
+    ((memLp_unitIntervalMeasure_of_continuousOn
+      (contDiff_canonicalEigenfun n).continuous.continuousOn).toLp (canonicalEigenfun n))
+  refine h1.trans (Filter.EventuallyEq.trans ?_ (hsm.symm))
+  refine Filter.EventuallyEq.trans ?_ (h2.const_smul (canonicalEigenval n)).symm
+  filter_upwards with x
+  exact sturmLiouvilleOp_one_canonicalEigenfun n x
 
 /-- Orthonormality of the canonical eigenfunctions on $[0, 1]$:
 $\int_0^1 \Phi_n(x) \Phi_m(x)\,dx = \delta_{nm}$. -/
@@ -243,7 +293,7 @@ theorem integral_canonicalEigenfun_mul (n m : ℕ) :
       have hsq : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
       linear_combination -Real.cos (ω * x) ^ 2 * hsq
     have hcont : Continuous (canonicalEigenfun n) :=
-      (inSystemDomain_iff.mp (inSystemDomain_canonicalEigenfun n)).1.continuous
+      (contDiff_canonicalEigenfun n).continuous
     have hint : IntervalIntegrable
         (fun x ↦ canonicalEigenfun n x * canonicalEigenfun n x) volume 0 1 :=
       (hcont.mul hcont).intervalIntegrable 0 1
@@ -253,12 +303,22 @@ theorem integral_canonicalEigenfun_mul (n m : ℕ) :
         simp only [ω, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]; ring
       rw [h2ω, Real.sin_nat_mul_pi]
     simp [F, hsin1]
-  · exact sturmLiouvilleOp_eigenfun_orthogonal contDiff_const
+  · have horth := sturmLiouvilleOpH2_eigenfun_orthogonal (p := fun _ ↦ (1 : ℝ)) contDiff_const
       (inSystemDomain_iff_inSturmLiouvilleDomain.mp (inSystemDomain_canonicalEigenfun n))
       (inSystemDomain_iff_inSturmLiouvilleDomain.mp (inSystemDomain_canonicalEigenfun m))
-      (fun x _ ↦ sturmLiouvilleOp_one_canonicalEigenfun n x)
-      (fun x _ ↦ sturmLiouvilleOp_one_canonicalEigenfun m x)
+      (sturmLiouvilleOpH2_one_canonicalEigenfun n)
+      (sturmLiouvilleOpH2_one_canonicalEigenfun m)
       (canonicalEigenval_strictMono.injective.ne hnm)
+    have hvn : h2ValLp (canonicalEigenfunH2 n) =
+        (memLp_unitIntervalMeasure_of_continuousOn
+          (contDiff_canonicalEigenfun n).continuous.continuousOn).toLp (canonicalEigenfun n) :=
+      h2ValLp_h2OfContDiffOn (contDiff_canonicalEigenfun n).contDiffOn
+    have hvm : h2ValLp (canonicalEigenfunH2 m) =
+        (memLp_unitIntervalMeasure_of_continuousOn
+          (contDiff_canonicalEigenfun m).continuous.continuousOn).toLp (canonicalEigenfun m) :=
+      h2ValLp_h2OfContDiffOn (contDiff_canonicalEigenfun m).contDiffOn
+    rw [hvn, hvm, inner_toLp_unitIntervalMeasure] at horth
+    exact horth
 
 /-! ### Complete Hilbert basis, spectral expansion, and Parseval identity -/
 
@@ -372,12 +432,19 @@ private lemma ae_eq_zero_of_forall_integral_canonicalEigenfun_eq_zero {g : ℝ �
 
 /-- The $n$-th canonical eigenfunction viewed as an element of $L^2(0, 1)$. -/
 noncomputable def canonicalEigenfunLp (n : ℕ) : L2UnitInterval :=
-  (inSystemDomain_canonicalEigenfun n).memLp_unitInterval.toLp (canonicalEigenfun n)
+  (memLp_unitIntervalMeasure_of_continuousOn
+    (contDiff_canonicalEigenfun n).continuous.continuousOn).toLp (canonicalEigenfun n)
 
 theorem canonicalEigenfunLp_def (n : ℕ) :
     canonicalEigenfunLp n =
-      (inSystemDomain_canonicalEigenfun n).memLp_unitInterval.toLp
+      (memLp_unitIntervalMeasure_of_continuousOn
+        (contDiff_canonicalEigenfun n).continuous.continuousOn).toLp
         (canonicalEigenfun n) := by rfl
+
+theorem h2ValLp_canonicalEigenfunH2 (n : ℕ) :
+    h2ValLp (canonicalEigenfunH2 n) = canonicalEigenfunLp n := by
+  rw [canonicalEigenfunLp_def]
+  exact h2ValLp_h2OfContDiffOn (contDiff_canonicalEigenfun n).contDiffOn
 
 /-- The canonical eigenfunctions form an orthonormal family in $L^2(0, 1)$. -/
 theorem orthonormal_canonicalEigenfunLp : Orthonormal ℝ canonicalEigenfunLp := by
@@ -421,7 +488,8 @@ theorem canonicalHilbertBasis_apply (n : ℕ) :
 theorem coeFn_canonicalHilbertBasis (n : ℕ) :
     (canonicalHilbertBasis n : ℝ → ℝ) =ᵐ[unitIntervalMeasure] canonicalEigenfun n := by
   rw [canonicalHilbertBasis_apply, canonicalEigenfunLp_def]
-  exact (inSystemDomain_canonicalEigenfun n).memLp_unitInterval.coeFn_toLp
+  exact (memLp_unitIntervalMeasure_of_continuousOn
+    (contDiff_canonicalEigenfun n).continuous.continuousOn).coeFn_toLp
 
 /-- Spectral expansion in $L^2(0, 1)$ with respect to the canonical Sturm–Liouville basis: every
 $f \in L^2(0, 1)$ equals the norm-convergent series
@@ -475,83 +543,61 @@ theorem hasSum_sq_inner_canonicalHilbertBasis (f : L2UnitInterval) :
   rw [hterm, ← real_inner_self_eq_norm_sq]
   exact h
 
-/-- Square-integrability of $\mathcal{A}f = -f''$ ($p \equiv 1$) on $[0, 1]$ for
-$f \in D(\mathcal{A})$. -/
-theorem memLp_sturmLiouvilleOp_one {f : ℝ → ℝ} (hf : InSystemDomain f) :
-    MemLp (sturmLiouvilleOp (fun _ ↦ 1) f) 2 unitIntervalMeasure := by
-  have hcont : Continuous (sturmLiouvilleOp (fun _ ↦ 1) f) := by
-    rw [sturmLiouvilleOp_def]
-    exact ((contDiff_const (c := (1 : ℝ))).mul
-      (inSystemDomain_iff.mp hf).1.deriv').continuous_deriv_one.neg
-  rw [unitIntervalMeasure_def, memLp_two_iff_integrable_sq hcont.aestronglyMeasurable]
-  exact (hcont.pow 2).integrableOn_Icc
+/-- Square-integrability of $\mathcal{A}u = -u''$ ($p \equiv 1$) on $[0, 1]$ for
+$u \in D_{H^2}(\mathcal{A})$. -/
+theorem memLp_sturmLiouvilleOp_one {u : IntervalH2} (_hu : InSystemDomain u) :
+    MemLp (sturmLiouvilleOpH2Fun (fun _ ↦ 1) u) 2 unitIntervalMeasure :=
+  memLp_sturmLiouvilleOpH2Fun contDiff_const u
 
-/-- $L^2(0, 1)$ representative of $\mathcal{A}f = -f''$ for any $f \in D(\mathcal{A})$
-($p \equiv 1$). -/
-noncomputable def sturmLiouvilleOpOneLp {f : ℝ → ℝ} (hf : InSystemDomain f) : L2UnitInterval :=
-  (memLp_sturmLiouvilleOp_one hf).toLp (sturmLiouvilleOp (fun _ ↦ 1) f)
+/-- $L^2(0, 1)$ representative of $\mathcal{A}u = -u''$ for $u \in H^2(0, 1)$ ($p \equiv 1$). -/
+noncomputable def sturmLiouvilleOpOneLp (u : IntervalH2) : L2UnitInterval :=
+  sturmLiouvilleOpH2 (p := fun _ ↦ (1 : ℝ)) contDiff_const u
 
-theorem sturmLiouvilleOpOneLp_def {f : ℝ → ℝ} (hf : InSystemDomain f) :
-    sturmLiouvilleOpOneLp hf =
-      (memLp_sturmLiouvilleOp_one hf).toLp (sturmLiouvilleOp (fun _ ↦ 1) f) := by rfl
+theorem sturmLiouvilleOpOneLp_def (u : IntervalH2) :
+    sturmLiouvilleOpOneLp u = sturmLiouvilleOpH2 (p := fun _ ↦ (1 : ℝ)) contDiff_const u := by rfl
 
-private lemma inner_sturmLiouvilleOpOneLp {f : ℝ → ℝ} (hf : InSystemDomain f) (n : ℕ) :
-    @inner ℝ L2UnitInterval _ (canonicalHilbertBasis n) (sturmLiouvilleOpOneLp hf) =
+private lemma inner_sturmLiouvilleOpOneLp {u : IntervalH2} (hu : InSystemDomain u) (n : ℕ) :
+    @inner ℝ L2UnitInterval _ (canonicalHilbertBasis n) (sturmLiouvilleOpOneLp u) =
       canonicalEigenval n *
-        @inner ℝ L2UnitInterval _ (canonicalHilbertBasis n) (hf.memLp_unitInterval.toLp f) := by
-  rw [canonicalHilbertBasis_apply, canonicalEigenfunLp_def, sturmLiouvilleOpOneLp_def,
-    inner_toLp_unitIntervalMeasure, inner_toLp_unitIntervalMeasure]
-  have hsym := sturmLiouvilleOp_integral_symm (p := fun _ ↦ (1 : ℝ))
-    (contDiff_const (c := (1 : ℝ)))
+        @inner ℝ L2UnitInterval _ (canonicalHilbertBasis n) (h2ValLp u) := by
+  rw [canonicalHilbertBasis_apply, ← h2ValLp_canonicalEigenfunH2 n, sturmLiouvilleOpOneLp_def]
+  have hsym := sturmLiouvilleOpH2_inner_symm (p := fun _ ↦ (1 : ℝ)) contDiff_const
     (inSystemDomain_iff_inSturmLiouvilleDomain.mp (inSystemDomain_canonicalEigenfun n))
-    (inSystemDomain_iff_inSturmLiouvilleDomain.mp hf)
-  have hsym_comm : (∫ x in (0 : ℝ)..1,
-        canonicalEigenfun n x * sturmLiouvilleOp (fun _ ↦ 1) f x) =
-      ∫ x in (0 : ℝ)..1, sturmLiouvilleOp (fun _ ↦ 1) (canonicalEigenfun n) x * f x := by
-    have hcongr : (∫ x in (0 : ℝ)..1,
-          f x * sturmLiouvilleOp (fun _ ↦ 1) (canonicalEigenfun n) x) =
-        ∫ x in (0 : ℝ)..1, sturmLiouvilleOp (fun _ ↦ 1) (canonicalEigenfun n) x * f x :=
-      intervalIntegral.integral_congr fun x _ ↦ by ring
-    have hcongr2 : (∫ x in (0 : ℝ)..1,
-          canonicalEigenfun n x * sturmLiouvilleOp (fun _ ↦ 1) f x) =
-        ∫ x in (0 : ℝ)..1, sturmLiouvilleOp (fun _ ↦ 1) f x * canonicalEigenfun n x :=
-      intervalIntegral.integral_congr fun x _ ↦ by ring
-    linarith [hsym]
-  rw [hsym_comm, ← intervalIntegral.integral_const_mul]
-  exact intervalIntegral.integral_congr fun x _ ↦ by
-    rw [sturmLiouvilleOp_one_canonicalEigenfun n x]; ring
+    (inSystemDomain_iff_inSturmLiouvilleDomain.mp hu)
+  rw [← hsym, sturmLiouvilleOpH2_one_canonicalEigenfun n, inner_smul_left]
+  simp
 
-/-- Spectral action identity for $p \equiv 1$: for every $f \in D(\mathcal{A})$,
-$\mathcal{A}f = \sum_{n=0}^\infty \lambda_n \langle \Phi_n, f\rangle_{L^2(0,1)} \Phi_n$ in
+/-- Spectral action identity for $p \equiv 1$: for every $u \in D_{H^2}(\mathcal{A})$,
+$\mathcal{A}u = \sum_{n=0}^\infty \lambda_n \langle \Phi_n, u\rangle_{L^2(0,1)} \Phi_n$ in
 $L^2(0, 1)$. -/
-theorem hasSum_sturmLiouvilleOp_one_eigenbasis {f : ℝ → ℝ} (hf : InSystemDomain f) :
+theorem hasSum_sturmLiouvilleOp_one_eigenbasis {u : IntervalH2} (hu : InSystemDomain u) :
     HasSum
       (fun n : ℕ ↦
         (canonicalEigenval n *
-          @inner ℝ L2UnitInterval _ (canonicalHilbertBasis n) (hf.memLp_unitInterval.toLp f)) •
+          @inner ℝ L2UnitInterval _ (canonicalHilbertBasis n) (h2ValLp u)) •
           canonicalHilbertBasis n)
-      (sturmLiouvilleOpOneLp hf) := by
-  have hsum := hasSum_canonicalHilbertBasis (sturmLiouvilleOpOneLp hf)
-  simpa only [inner_sturmLiouvilleOpOneLp hf] using hsum
+      (sturmLiouvilleOpOneLp u) := by
+  have hsum := hasSum_canonicalHilbertBasis (sturmLiouvilleOpOneLp u)
+  simpa only [inner_sturmLiouvilleOpOneLp hu] using hsum
 
-/-- Parseval identity for the operator norm $\|\mathcal{A}f\|_{L^2(0,1)}^2 =
-\sum_{n=0}^\infty (\lambda_n \langle f, \Phi_n\rangle)^2$ when $f \in D(\mathcal{A})$ and
+/-- Parseval identity for the operator norm $\|\mathcal{A}u\|_{L^2(0,1)}^2 =
+\sum_{n=0}^\infty (\lambda_n \langle u, \Phi_n\rangle)^2$ when $u \in D_{H^2}(\mathcal{A})$ and
 $p \equiv 1$. -/
-theorem hasSum_sq_sturmLiouvilleOp_one_eigenbasis {f : ℝ → ℝ} (hf : InSystemDomain f) :
+theorem hasSum_sq_sturmLiouvilleOp_one_eigenbasis {u : IntervalH2} (hu : InSystemDomain u) :
     HasSum
       (fun n : ℕ ↦
         (canonicalEigenval n *
-          @inner ℝ L2UnitInterval _ (hf.memLp_unitInterval.toLp f) (canonicalHilbertBasis n)) ^ 2)
-      (‖sturmLiouvilleOpOneLp hf‖ ^ 2) := by
+          @inner ℝ L2UnitInterval _ (h2ValLp u) (canonicalHilbertBasis n)) ^ 2)
+      (‖sturmLiouvilleOpOneLp u‖ ^ 2) := by
   have hcoord : ∀ n : ℕ,
-      @inner ℝ L2UnitInterval _ (sturmLiouvilleOpOneLp hf) (canonicalHilbertBasis n) =
+      @inner ℝ L2UnitInterval _ (sturmLiouvilleOpOneLp u) (canonicalHilbertBasis n) =
         canonicalEigenval n *
-          @inner ℝ L2UnitInterval _ (hf.memLp_unitInterval.toLp f) (canonicalHilbertBasis n) := by
+          @inner ℝ L2UnitInterval _ (h2ValLp u) (canonicalHilbertBasis n) := by
     intro n
-    rw [real_inner_comm (canonicalHilbertBasis n) (sturmLiouvilleOpOneLp hf),
-      real_inner_comm (canonicalHilbertBasis n) (hf.memLp_unitInterval.toLp f),
-      inner_sturmLiouvilleOpOneLp hf]
-  simpa only [hcoord] using hasSum_sq_inner_canonicalHilbertBasis (sturmLiouvilleOpOneLp hf)
+    rw [real_inner_comm (canonicalHilbertBasis n) (sturmLiouvilleOpOneLp u),
+      real_inner_comm (canonicalHilbertBasis n) (h2ValLp u),
+      inner_sturmLiouvilleOpOneLp hu]
+  simpa only [hcoord] using hasSum_sq_inner_canonicalHilbertBasis (sturmLiouvilleOpOneLp u)
 
 /-! ### Boundary effectiveness, tail summability, and benchmark stability margins -/
 
@@ -565,12 +611,31 @@ theorem modalControlCoeff_canonical_eq (qc : ℝ) (n : ℕ) :
       canonicalBeta n := by
   have hb_cd : ContDiff ℝ 2 canonicalLiftB := by
     rw [canonicalLiftB_def]; exact (contDiff_id.pow 2).neg
-  have hb0 : deriv canonicalLiftB 0 = 0 := by
-    rw [canonicalLiftB_def]
-    exact (((hasDerivAt_pow 2 (0 : ℝ)).neg).congr_deriv (by norm_num)).deriv
-  rw [modalControlCoeff_eq_boundary contDiff_const hb_cd hb0 (by simp)
-    (inSystemDomain_canonicalEigenfun n) (fun x _ ↦ sturmLiouvilleOp_one_canonicalEigenfun n x),
-    deriv_canonicalEigenfun, canonicalBeta_def]
+  have hb0 : derivWithin canonicalLiftB (Icc 0 1) 0 = 0 := by
+    have hd : HasDerivAt canonicalLiftB 0 0 := by
+      rw [canonicalLiftB_def]
+      exact ((hasDerivAt_pow 2 (0 : ℝ)).neg).congr_deriv (by norm_num)
+    exact hd.hasDerivWithinAt.derivWithin
+      (uniqueDiffOn_Icc zero_lt_one 0 (left_mem_Icc.2 zero_le_one))
+  have heq := modalControlCoeff_eq_boundary (qc := qc) contDiff_const hb_cd.contDiffOn hb0 (by simp)
+    (inSystemDomain_canonicalEigenfun n) (sturmLiouvilleOpH2_one_canonicalEigenfun n)
+  have hcongr1 :
+      (∫ x in (0 : ℝ)..1, canonicalLiftB x *
+        h2ValRep (canonicalEigenfunH2 n) (projIcc 0 1 zero_le_one x)) =
+      ∫ x in (0 : ℝ)..1, canonicalLiftB x * canonicalEigenfun n x := by
+    refine intervalIntegral.integral_congr fun x hx ↦ ?_
+    rw [uIcc_of_le zero_le_one] at hx
+    rw [h2ValRep_canonicalEigenfunH2 n, congrArg Subtype.val (projIcc_of_mem zero_le_one hx)]
+  have hcongr2 :
+      (∫ x in (0 : ℝ)..1, liftingForcing (fun _ ↦ 1) qc canonicalLiftB x *
+        h2ValRep (canonicalEigenfunH2 n) (projIcc 0 1 zero_le_one x)) =
+      ∫ x in (0 : ℝ)..1,
+        liftingForcing (fun _ ↦ 1) qc canonicalLiftB x * canonicalEigenfun n x := by
+    refine intervalIntegral.integral_congr fun x hx ↦ ?_
+    rw [uIcc_of_le zero_le_one] at hx
+    rw [h2ValRep_canonicalEigenfunH2 n, congrArg Subtype.val (projIcc_of_mem zero_le_one hx)]
+  rw [hcongr1, hcongr2, h2Deriv1_canonicalEigenfunH2, deriv_canonicalEigenfun] at heq
+  rw [heq, canonicalBeta_def]
   have harg : ((n : ℝ) + 1 / 2) * Real.pi * 1 = (n : ℝ) * Real.pi + Real.pi / 2 := by ring
   rw [harg, Real.sin_add_pi_div_two, Real.cos_nat_mul_pi]
   ring

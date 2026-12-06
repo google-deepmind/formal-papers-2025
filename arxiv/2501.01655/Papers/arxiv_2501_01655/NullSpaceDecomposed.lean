@@ -14,7 +14,7 @@ public import Papers.arxiv_2501_01655.GeneralizedLSE
 /-!
 # Null-Space Restricted Least Squares and Second Decomposed-Form Solution
 
-This module formalizes the second half of Section 3 (`\label{sec3}`, lines 380–514) of Haibo Li,
+This module formalizes the second half of Section 3 (`manuscript.tex` lines 380–514) of Haibo Li,
 *"Krylov iterative methods for linear least squares problems with linear equality constraints"*
 (`arXiv:2501.01655v1`), under standard Lean axioms, developing the operator-type null-space
 least-squares characterization of $x_2^\dagger$, the null-space restricted pseudoinverse
@@ -22,13 +22,13 @@ $A_{\mathcal{N}(C)}^\dagger$, the dual pseudoinverse identities, and the second 
 minimum 2-norm LSE solution:
 
 1. **Null-space restricted least squares and operator formulation
-   (`Papers.«arxiv-2501.01655».IsNullSpaceLSSol`, `Papers.«arxiv-2501.01655».nullSpaceOp`)**:
+   (`Papers.arxiv_2501_01655.IsNullSpaceLSSol`, `Papers.arxiv_2501_01655.nullSpaceOp`)**:
    variational formulation $\min_{x \in \ker(C)} \|A x - b\|_2$, specialization of
-   `Papers.«arxiv-2501.01655».IsStrictLSESol` at $d = 0$, the restricted Hilbert-space operator
+   `Papers.arxiv_2501_01655.IsStrictLSESol` at $d = 0$, the restricted Hilbert-space operator
    $\mathcal{A} : \ker(C) \to \mathbb{R}^m$ and its adjoint
    $\mathcal{A}^* u = \mathcal{P}_{\ker(C)} A^{\mathsf{T}} u$, and the projected normal-equation
    plus joint-kernel orthogonality optimality criterion.
-2. **Characterization of $x_2^\dagger$ and `Papers.«arxiv-2501.01655».nullSpaceRestrictedPinv`**:
+2. **Characterization of $x_2^\dagger$ and `Papers.arxiv_2501_01655.nullSpaceRestrictedPinv`**:
    proof that $x_2^\dagger = (\mathcal{P}_{\mathcal{R}(G)} - C_A^\dagger C) A^\dagger b$ is the
    unique minimum 2-norm solution of $\min_{x \in \ker(C)} \|A x - b\|_2$, and canonical matrix
    realization $A_{\mathcal{N}(C)}^\dagger = (A \mathcal{P}_{\mathcal{N}(C)})^\dagger$ of
@@ -44,84 +44,83 @@ minimum 2-norm LSE solution:
 
 ## Main declarations
 
-- `Papers.«arxiv-2501.01655».IsNullSpaceLSSol`, `Papers.«arxiv-2501.01655».nullSpaceOp`,
-  `Papers.«arxiv-2501.01655».coe_adjoint_nullSpaceOp`,
-  `Papers.«arxiv-2501.01655».coe_adjoint_nullSpaceOp_eq_nullSpaceProj`,
-  `Papers.«arxiv-2501.01655».isNullSpaceLSSol_and_forall_norm_le_iff_starProjection`,
-  `Papers.«arxiv-2501.01655».isNullSpaceLSSol_and_forall_norm_le_iff_nullSpaceProj`.
-- `Papers.«arxiv-2501.01655».lseSecondComp_mem_ker`,
-  `Papers.«arxiv-2501.01655».isNullSpaceLSSol_lseSecondComp`,
-  `Papers.«arxiv-2501.01655».eq_lseSecondComp_iff_isNullSpaceLSSol_and_forall_norm_le`.
-- `Papers.«arxiv-2501.01655».nullSpaceRestrictedPinv`,
-  `Papers.«arxiv-2501.01655».toEuclideanLin_nullSpaceRestrictedPinv_eq_moorePenroseInverse`,
-  `Papers.«arxiv-2501.01655».toEuclideanLin_nullSpaceRestrictedPinv_eq_lseSecondComp`,
-  `Papers.«arxiv-2501.01655».eq_nullSpaceRestrictedPinv_iff_isNullSpaceLSSol_and_forall_norm_le`.
-- `Papers.«arxiv-2501.01655».one_sub_nullSpaceRestrictedPinv_mul_pinv`,
-  `Papers.«arxiv-2501.01655».rangeProj_jointGram_sub_weightedPinv_mul_pinv`,
-  `Papers.«arxiv-2501.01655».prop_two_pseudoinverse_identities`,
-  `Papers.«arxiv-2501.01655».exists_prop_2pi_printed_rangeProj_counterexample`.
-- `Papers.«arxiv-2501.01655».weightedPinv_add_nullSpaceRestrictedPinv_eq`,
-  `Papers.«arxiv-2501.01655».lseMinNormSol_eq_pinv_add_nullSpaceRestrictedPinv`,
-  `Papers.«arxiv-2501.01655».eq_pinv_add_nullSpaceRestrictedPinv_iff_isLSESol_and_forall_norm_le`,
-  `Papers.«arxiv-2501.01655».exists_consistent_decomposed_isLSESol_fin_three`.
+- `Papers.arxiv_2501_01655.IsNullSpaceLSSol`, `Papers.arxiv_2501_01655.nullSpaceOp`,
+  `Papers.arxiv_2501_01655.coe_adjoint_nullSpaceOp`,
+  `Papers.arxiv_2501_01655.coe_adjoint_nullSpaceOp_eq_nullSpaceProj`,
+  `Papers.arxiv_2501_01655.isNullSpaceLSSol_and_forall_norm_le_iff_starProjection`,
+  `Papers.arxiv_2501_01655.isNullSpaceLSSol_and_forall_norm_le_iff_nullSpaceProj`.
+- `Papers.arxiv_2501_01655.lseSecondComp_mem_ker`,
+  `Papers.arxiv_2501_01655.isNullSpaceLSSol_lseSecondComp`,
+  `Papers.arxiv_2501_01655.eq_lseSecondComp_iff_isNullSpaceLSSol_and_forall_norm_le`.
+- `Papers.arxiv_2501_01655.nullSpaceRestrictedPinv`,
+  `Papers.arxiv_2501_01655.toEuclideanLin_nullSpaceRestrictedPinv_eq_moorePenroseInverse`,
+  `Papers.arxiv_2501_01655.toEuclideanLin_nullSpaceRestrictedPinv_eq_lseSecondComp`,
+  `Papers.arxiv_2501_01655.eq_nullSpaceRestrictedPinv_iff_isNullSpaceLSSol_and_forall_norm_le`.
+- `Papers.arxiv_2501_01655.one_sub_nullSpaceRestrictedPinv_mul_pinv`,
+  `Papers.arxiv_2501_01655.rangeProj_jointGram_sub_weightedPinv_mul_pinv`,
+  `Papers.arxiv_2501_01655.prop_two_pseudoinverse_identities`,
+  `Papers.arxiv_2501_01655.exists_prop_2pi_printed_rangeProj_counterexample`.
+- `Papers.arxiv_2501_01655.weightedPinv_add_nullSpaceRestrictedPinv_eq`,
+  `Papers.arxiv_2501_01655.lseMinNormSol_eq_pinv_add_nullSpaceRestrictedPinv`,
+  `Papers.arxiv_2501_01655.eq_pinv_add_nullSpaceRestrictedPinv_iff_isLSESol_and_forall_norm_le`,
+  `Papers.arxiv_2501_01655.exists_consistent_decomposed_isLSESol_fin_three`.
 
 ## Source correspondence
 
-- `manuscript.tex` (`arXiv:2501.01655v1`), Section 3
-  (`\label{sec3}`, lines 380–514):
-  - Theorem 3.3 and Lemma 3.1 (`\label{thm:x2}`, `\label{NS_LS}`, `\label{lem:NSLS}`,
-    `\label{op_A}`, lines 381–448): `Papers.«arxiv-2501.01655».IsNullSpaceLSSol`,
-    `Papers.«arxiv-2501.01655».isNullSpaceLSSol_def`,
-    `Papers.«arxiv-2501.01655».isNullSpaceLSSol_iff`,
-    `Papers.«arxiv-2501.01655».isNullSpaceLSSol_iff_isStrictLSESol_zero`,
-    `Papers.«arxiv-2501.01655».nullSpaceOp`, `Papers.«arxiv-2501.01655».nullSpaceOp_def`,
-    `Papers.«arxiv-2501.01655».nullSpaceOp_apply`,
-    `Papers.«arxiv-2501.01655».coe_adjoint_nullSpaceOp`,
-    `Papers.«arxiv-2501.01655».coe_adjoint_nullSpaceOp_eq_nullSpaceProj`,
-    `Papers.«arxiv-2501.01655».isNullSpaceLSSol_and_forall_norm_le_iff_starProjection`,
-    `Papers.«arxiv-2501.01655».isNullSpaceLSSol_and_forall_norm_le_iff_nullSpaceProj`,
-    `Papers.«arxiv-2501.01655».lseSecondComp_mem_ker`,
-    `Papers.«arxiv-2501.01655».isNullSpaceLSSol_lseSecondComp`,
-    `Papers.«arxiv-2501.01655».eq_lseSecondComp_iff_isNullSpaceLSSol_and_forall_norm_le`,
-    `Papers.«arxiv-2501.01655».nullSpaceRestrictedPinv`,
-    `Papers.«arxiv-2501.01655».nullSpaceRestrictedPinv_def`,
-    `Papers.«arxiv-2501.01655».nullSpaceRestrictedPinv_zero_left`,
-    `Papers.«arxiv-2501.01655».nullSpaceRestrictedPinv_zero_right`,
-    `Papers.«arxiv-2501.01655».mul_nullSpaceRestrictedPinv_eq_zero`,
-    `Papers.«arxiv-2501.01655».nullSpaceProj_mul_nullSpaceRestrictedPinv`,
-    `Papers.«arxiv-2501.01655».toEuclideanLin_nullSpaceRestrictedPinv_eq_moorePenroseInverse`,
-    `Papers.«arxiv-2501.01655».toEuclideanLin_nullSpaceRestrictedPinv_eq_lseSecondComp`,
-    `Papers.«arxiv-2501.01655».eq_nullSpaceRestrictedPinv_iff_isNullSpaceLSSol_and_forall_norm_le`.
-  - Proposition 3.1 (`\label{prop:2pi}`, lines 451–478):
-    `Papers.«arxiv-2501.01655».one_sub_nullSpaceRestrictedPinv_mul_pinv`,
-    `Papers.«arxiv-2501.01655».rangeProj_jointGram_sub_weightedPinv_mul_pinv`,
-    `Papers.«arxiv-2501.01655».prop_two_pseudoinverse_identities`,
-    `Papers.«arxiv-2501.01655».exists_prop_2pi_printed_rangeProj_counterexample`.
-  - Corollary 3.1 and two computational approaches (`\label{cor:lse}`, `\label{decomp2}`,
-    lines 482–511): `Papers.«arxiv-2501.01655».weightedPinv_add_nullSpaceRestrictedPinv_eq`,
-    `Papers.«arxiv-2501.01655».lseMinNormSol_eq_pinv_add_nullSpaceRestrictedPinv`,
-    `Papers.«arxiv-2501.01655».eq_pinv_add_nullSpaceRestrictedPinv_iff_isLSESol_and_forall_norm_le`,
-    `Papers.«arxiv-2501.01655».exists_consistent_decomposed_isLSESol_fin_three`.
+- `manuscript.tex` (`arXiv:2501.01655v1`), Section 3 (lines 380–514):
+  - Theorem 3.3, Eq. (3.11), Lemma 3.1, and Eq. (3.12) (lines 381–448):
+    `Papers.arxiv_2501_01655.IsNullSpaceLSSol`,
+    `Papers.arxiv_2501_01655.isNullSpaceLSSol_def`,
+    `Papers.arxiv_2501_01655.isNullSpaceLSSol_iff`,
+    `Papers.arxiv_2501_01655.isNullSpaceLSSol_iff_isStrictLSESol_zero`,
+    `Papers.arxiv_2501_01655.nullSpaceOp`, `Papers.arxiv_2501_01655.nullSpaceOp_def`,
+    `Papers.arxiv_2501_01655.nullSpaceOp_apply`,
+    `Papers.arxiv_2501_01655.coe_adjoint_nullSpaceOp`,
+    `Papers.arxiv_2501_01655.coe_adjoint_nullSpaceOp_eq_nullSpaceProj`,
+    `Papers.arxiv_2501_01655.isNullSpaceLSSol_and_forall_norm_le_iff_starProjection`,
+    `Papers.arxiv_2501_01655.isNullSpaceLSSol_and_forall_norm_le_iff_nullSpaceProj`,
+    `Papers.arxiv_2501_01655.lseSecondComp_mem_ker`,
+    `Papers.arxiv_2501_01655.isNullSpaceLSSol_lseSecondComp`,
+    `Papers.arxiv_2501_01655.eq_lseSecondComp_iff_isNullSpaceLSSol_and_forall_norm_le`,
+    `Papers.arxiv_2501_01655.nullSpaceRestrictedPinv`,
+    `Papers.arxiv_2501_01655.nullSpaceRestrictedPinv_def`,
+    `Papers.arxiv_2501_01655.nullSpaceRestrictedPinv_zero_left`,
+    `Papers.arxiv_2501_01655.nullSpaceRestrictedPinv_zero_right`,
+    `Papers.arxiv_2501_01655.mul_nullSpaceRestrictedPinv_eq_zero`,
+    `Papers.arxiv_2501_01655.nullSpaceProj_mul_nullSpaceRestrictedPinv`,
+    `Papers.arxiv_2501_01655.toEuclideanLin_nullSpaceRestrictedPinv_eq_moorePenroseInverse`,
+    `Papers.arxiv_2501_01655.toEuclideanLin_nullSpaceRestrictedPinv_eq_lseSecondComp`,
+    `Papers.arxiv_2501_01655.eq_nullSpaceRestrictedPinv_iff_isNullSpaceLSSol_and_forall_norm_le`.
+  - Proposition 3.1 (lines 451–478):
+    `Papers.arxiv_2501_01655.one_sub_nullSpaceRestrictedPinv_mul_pinv`,
+    `Papers.arxiv_2501_01655.rangeProj_jointGram_sub_weightedPinv_mul_pinv`,
+    `Papers.arxiv_2501_01655.prop_two_pseudoinverse_identities`,
+    `Papers.arxiv_2501_01655.exists_prop_2pi_printed_rangeProj_counterexample`.
+  - Corollary 3.1, Eq. (3.14), and two computational approaches (lines 482–511):
+    `Papers.arxiv_2501_01655.weightedPinv_add_nullSpaceRestrictedPinv_eq`,
+    `Papers.arxiv_2501_01655.lseMinNormSol_eq_pinv_add_nullSpaceRestrictedPinv`,
+    `Papers.arxiv_2501_01655.eq_pinv_add_nullSpaceRestrictedPinv_iff_isLSESol_and_forall_norm_le`,
+    `Papers.arxiv_2501_01655.exists_consistent_decomposed_isLSESol_fin_three`.
 
 ## Formalization notes
 
 - **Section 3 notation slips (`manuscript.tex` lines 414, 476)**: line 414 labels the proof of
-  Theorem 3.3 (`\label{thm:x2}`) as `Proof of Lemma 3.1`, and line 476 writes a stray factor $y$
+  Theorem 3.3 as `Proof of Lemma 3.1`, and line 476 writes a stray factor $y$
   after $\bar{x}^\dagger$ (corrected on line 477).
-- **Section 3, Proposition 3.1 (`\label{prop:2pi}`, `arXiv:2501.01655v1`, `manuscript.tex`
-  line 456)**: the second displayed identity is printed as
+- **Section 3, Proposition 3.1 (`arXiv:2501.01655v1`, `manuscript.tex` line 456)**:
+  the second displayed identity is printed as
   $(\mathcal{P}_{\mathcal{R}(C)} - C_A^\dagger C) A^\dagger = A_{\mathcal{N}(C)}^\dagger$ in place
   of $(\mathcal{P}_{\mathcal{R}(G)} - C_A^\dagger C) A^\dagger = A_{\mathcal{N}(C)}^\dagger$ with
-  $G = A^{\mathsf{T}} A + C^{\mathsf{T}} C$ (matching `\label{thm:x2}` on line 382, cited on
-  line 461). For rectangular $C \in \mathbb{R}^{p \times n}$ with $p \neq n$,
+  $G = A^{\mathsf{T}} A + C^{\mathsf{T}} C$ (matching Theorem 3.3 on line 382, cited on line 461).
+  For rectangular $C \in \mathbb{R}^{p \times n}$ with $p \neq n$,
   $\mathcal{P}_{\mathcal{R}(C)} \in \mathbb{R}^{p \times p}$ and
   $C_A^\dagger C \in \mathbb{R}^{n \times n}$ have distinct dimensions; even when $p = n = 2$,
-  `Papers.«arxiv-2501.01655».exists_prop_2pi_printed_rangeProj_counterexample` exhibits $A = I_2$
+  `Papers.arxiv_2501_01655.exists_prop_2pi_printed_rangeProj_counterexample` exhibits $A = I_2$
   and $C = \mathrm{diag}(1, 0)$ with $G = \mathrm{diag}(2, 1)$ positive definite and
   $\ker(C) \neq \{0\}$ for which both $(\mathcal{P}_{\mathcal{R}(C)} - C_A^\dagger C) A^\dagger$
   and $(\mathcal{P}_{\mathcal{R}(C^{\mathsf{T}})} - C_A^\dagger C) A^\dagger$ vanish while
   $A_{\mathcal{N}(C)}^\dagger = \mathrm{diag}(0, 1) \neq 0$. The repaired identity is proved in
-  `Papers.«arxiv-2501.01655».rangeProj_jointGram_sub_weightedPinv_mul_pinv`.
+  `Papers.arxiv_2501_01655.rangeProj_jointGram_sub_weightedPinv_mul_pinv`.
 -/
 
 public section

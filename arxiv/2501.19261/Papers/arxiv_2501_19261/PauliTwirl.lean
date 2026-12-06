@@ -168,6 +168,7 @@ theorem trace_permOp_conj_mul_piKronecker_of_commute {m : Type*} [Fintype m] [De
   rw [trace_permOp_conj_mul_piKronecker]; simp_rw [hA]
 
 /-- Construct a partition of `k` from a list of positive integers summing to `k`. -/
+@[nolint defsWithUnderscore]
 def partitionOfList (k : ℕ) (l : List ℕ) (hpos : ∀ i ∈ l, 0 < i) (hsum : l.sum = k) :
     k.Partition where
   parts := ↑l
@@ -365,6 +366,7 @@ private lemma sum_perm_nsmul_eq_sum_table_of_valid {M : Type*} [AddCommMonoid M]
 
 /-- The 5 conjugacy classes of $S_4$ from Appendix B Table 1, paired as
 `(partition parts, class size)`. -/
+@[nolint defsWithUnderscore]
 def s4ClassTable : List (List ℕ × ℕ) :=
   [([1, 1, 1, 1], 1), ([2, 1, 1], 6), ([2, 2], 3), ([3, 1], 8), ([4], 6)]
 
@@ -385,7 +387,7 @@ theorem nat_card_s4 {l : List ℕ} {c : ℕ} (h : (l, c) ∈ s4ClassTable) :
     Nat.card {σ : Equiv.Perm (Fin 4) // σ.partition.parts = ↑l} = c :=
   nat_card_of_validClassTable s4ClassTable_valid h
 
-/-- All 5 conjugacy class sizes of $S_4$ (Appendix B Table 1 `\label{tab:S_4}`), summing to $24$. -/
+/-- All 5 conjugacy class sizes of $S_4$ (Appendix B Table 1), summing to $24$. -/
 theorem s4_class_sizes :
     Nat.card {σ : Equiv.Perm (Fin 4) // σ.partition.parts = ↑[1, 1, 1, 1]} = 1 ∧
     Nat.card {σ : Equiv.Perm (Fin 4) // σ.partition.parts = ↑[2, 1, 1]} = 6 ∧
@@ -412,6 +414,7 @@ theorem sum_perm_fin4_nsmul_eq_table {M : Type*} [AddCommMonoid M] (g : Multiset
 
 /-- The 11 conjugacy classes of $S_6$ from Appendix B Table 2, paired as
 `(partition parts, class size)`. -/
+@[nolint defsWithUnderscore]
 def s6ClassTable : List (List ℕ × ℕ) :=
   [([1, 1, 1, 1, 1, 1], 1), ([2, 1, 1, 1, 1], 15), ([3, 1, 1, 1], 40), ([4, 1, 1], 90),
    ([2, 2, 1, 1], 45), ([5, 1], 144), ([3, 2, 1], 120), ([2, 2, 2], 15), ([4, 2], 90),
@@ -436,7 +439,7 @@ theorem nat_card_s6 {l : List ℕ} {c : ℕ} (h : (l, c) ∈ s6ClassTable) :
     Nat.card {σ : Equiv.Perm (Fin 6) // σ.partition.parts = ↑l} = c :=
   nat_card_of_validClassTable s6ClassTable_valid h
 
-/-- All 11 conjugacy class sizes of $S_6$ (Appendix B Table 2 `\label{tab:S_6}`), summing to
+/-- All 11 conjugacy class sizes of $S_6$ (Appendix B Table 2), summing to
 $720$. -/
 theorem s6_class_sizes :
     Nat.card {σ : Equiv.Perm (Fin 6) // σ.partition.parts = ↑[1, 1, 1, 1, 1, 1]} = 1 ∧
@@ -472,6 +475,7 @@ theorem sum_perm_fin6_nsmul_eq_table {M : Type*} [AddCommMonoid M] (g : Multiset
 
 /-- The 22 conjugacy classes of $S_8$ from Appendix B Table 3, paired as
 `(partition parts, class size)`. -/
+@[nolint defsWithUnderscore]
 def s8ClassTable : List (List ℕ × ℕ) :=
   [([1, 1, 1, 1, 1, 1, 1, 1], 1), ([2, 1, 1, 1, 1, 1, 1], 28), ([3, 1, 1, 1, 1, 1], 112),
    ([4, 1, 1, 1, 1], 420), ([2, 2, 1, 1, 1, 1], 210), ([5, 1, 1, 1], 1344),
@@ -502,7 +506,7 @@ theorem nat_card_s8 {l : List ℕ} {c : ℕ} (h : (l, c) ∈ s8ClassTable) :
     Nat.card {σ : Equiv.Perm (Fin 8) // σ.partition.parts = ↑l} = c :=
   nat_card_of_validClassTable s8ClassTable_valid h
 
-/-- All 22 conjugacy class sizes of $S_8$ (Appendix B Table 3 `\label{tab:S_8}`), summing to
+/-- All 22 conjugacy class sizes of $S_8$ (Appendix B Table 3), summing to
 $40320$. -/
 theorem s8_class_sizes :
     Nat.card {σ : Equiv.Perm (Fin 8) // σ.partition.parts = ↑[1, 1, 1, 1, 1, 1, 1, 1]} = 1 ∧
@@ -959,7 +963,7 @@ private lemma pauliQ_cycle22 (n : ℕ) (a b c d : Fin 4)
     trace_permOp_mul_pauliQ_tag, hq a b c d hnd]
 
 /-- All 24 basis ket-bra trace evaluations $\mathrm{Tr}(T_\sigma |ijkl\rangle\langle i'j'k'l'|)$
-for $\sigma \in S_4$, matching Appendix H Table 4 (`\label{melperm}`, with row `(34)` corrected
+for $\sigma \in S_4$, matching Appendix H Table 4 (with row `(34)` corrected
 to $\delta_{ii'}\delta_{jj'}\delta_{kl'}\delta_{lk'}$). -/
 theorem table4_basisKetBra_traces {m : Type*} [Fintype m] [DecidableEq m]
     (i j k l i' j' k' l' : m) :
@@ -1004,7 +1008,7 @@ theorem table4_basisKetBra_traces {m : Type*} [Fintype m] [DecidableEq m]
     simp [Equiv.swap_apply_def]
 
 /-- All 24 Pauli-$Q$ permutation traces $\mathrm{Tr}(T_\sigma Q)$ for $\sigma \in S_4$, matching
-Appendix H Table 4 (`\label{melperm}`, with row `(1243)` corrected to $2^n$). -/
+Appendix H Table 4 (with row `(1243)` corrected to $2^n$). -/
 theorem table4_pauliQ_traces (n : ℕ) :
     let d : ℂ := (2 : ℂ) ^ n
     (permOp (QubitIdx n) (1 : Equiv.Perm (Fin 4)) * pauliQ n).trace = d ^ 2 ∧
@@ -1192,6 +1196,7 @@ theorem haarIntegral_linearStabilizerEntropy_pureState (n : ℕ)
 /-- Exact $S_4$ permutation coefficients for the 4-copy unitary Haar twirl of $Q$ at dimension $d$:
 $\frac{-d}{d^2(d^2 - 9)}$ on odd permutations, $\frac{3}{d^2(d^2 - 9)}$ on 3-cycles, and
 $\frac{d^2 - 6}{d^2(d^2 - 9)}$ on $1$ and double transpositions. -/
+@[nolint defsWithUnderscore]
 noncomputable def pauliQTwirlCoeff (d : ℂ) (π : Equiv.Perm (Fin 4)) : ℂ :=
   if Equiv.Perm.sign π = -1 then -d / (d ^ 2 * (d ^ 2 - 9))
   else if orderOf π = 3 then 3 / (d ^ 2 * (d ^ 2 - 9))

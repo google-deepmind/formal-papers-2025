@@ -21,7 +21,7 @@ public import Papers.arxiv_2508_00708.CalkinSymbol
 /-!
 # Arveson's Exact Sequence and Continuous Symbols on $H_d^2$
 
-This module formalizes Theorem 2.3 (`\label{eq4}`), Remark 1 (polynomial-plus-compact density),
+This module formalizes Theorem 2.3 (Eq. (4)), Remark 1 (polynomial-plus-compact density),
 and Definition 2.4 of Arya Gayathri Memana, *Szegő-Type Limit Theorem in the Drury-Arveson
 Space* (`arXiv:2508.00708`), citing W. Arveson (`\cite{MR1668582}`).
 
@@ -29,7 +29,7 @@ Space* (`arXiv:2508.00708`), citing W. Arveson (`\cite{MR1668582}`).
 
 * `Papers.arxiv_2508_00708.arvesonSymbolHom`: surjective unital $*$-homomorphism
   $\pi : \mathcal{T}_d \to C(\partial\mathbb{B}_d, \mathbb{C})$ sending $S_i \mapsto z_i$ with
-  kernel $\mathcal{K}(H_d^2) \cap \mathcal{T}_d$ (Theorem 2.3, `\label{eq4}`).
+  kernel $\mathcal{K}(H_d^2) \cap \mathcal{T}_d$ (Theorem 2.3, Eq. (4)).
 * `Papers.arxiv_2508_00708.arvesonSymbolHom_surjective`, `ker_arvesonSymbolHom`: exactness of
   Arveson's short exact sequence $0 \to \mathcal{K}(H_d^2) \to \mathcal{T}_d \xrightarrow{\pi}
   C(\partial\mathbb{B}_d) \to 0$.
@@ -43,7 +43,7 @@ Space* (`arXiv:2508.00708`), citing W. Arveson (`\cite{MR1668582}`).
 ## Source correspondence
 
 * `main.tex` (`arXiv:2508.00708`):
-  * Section 2, Theorem 2.3 (`\label{eq4}`, citing Arveson `\cite{MR1668582}`):
+  * Section 2, Theorem 2.3 (Eq. (4), citing Arveson `\cite{MR1668582}`):
     `arvesonSymbolHom`, `arvesonSymbolHom_surjective`, `ker_arvesonSymbolHom`.
   * Section 2, Remark 1 (density): `dense_span_shiftStar_mul_shift_add_compact`.
   * Section 2, Definition 2.4: `continuousSymbol`, `continuousSymbol_daShift`,
@@ -77,9 +77,10 @@ theorem calkinStarAlgHom_mem_calkinToeplitzSubalgebra {d : ℕ}
     (StarAlgebra.adjoin_le_iff (S := P)).mpr hgen
   exact StarSubalgebra.topologicalClosure_minimal hadj_le hP_closed hT
 
-/-- **Theorem 2.3 (`\label{eq4}`, Arveson `\cite{MR1668582}`)**: The unital $C^*$-algebra
+/-- **Theorem 2.3 (Eq. (4), Arveson `\cite{MR1668582}`)**: The unital $C^*$-algebra
 homomorphism $\pi : \mathcal{T}_d \to C(\partial\mathbb{B}_d, \mathbb{C})$ sending $S_i \mapsto z_i$
 with kernel $\mathcal{K}(H_d^2) \cap \mathcal{T}_d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def arvesonSymbolHom (d : ℕ) [NeZero d] :
     toeplitzCStarAlgebra d →⋆ₐ[ℂ] C(ComplexBallBoundary d, ℂ) :=
   (calkinToeplitzStarAlgEquiv d).toStarAlgHom.comp
@@ -261,7 +262,7 @@ theorem arvesonSymbolHom_surjective (d : ℕ) [NeZero d] :
       calkinStarAlgHom_mem_calkinToeplitzSubalgebra T.property⟩ = f
   rw [hsub, StarAlgEquiv.apply_symm_apply]
 
-/-- Exactness at $\mathcal{T}_d$ (Theorem 2.3, `\label{eq4}`):
+/-- Exactness at $\mathcal{T}_d$ (Theorem 2.3, Eq. (4)):
 $\ker(\pi) = \{T \in \mathcal{T}_d : T \in \mathcal{K}(H_d^2)\}$. -/
 theorem ker_arvesonSymbolHom (d : ℕ) [NeZero d] (T : toeplitzCStarAlgebra d) :
     arvesonSymbolHom d T = 0 ↔
@@ -400,6 +401,7 @@ theorem dense_span_shiftStar_mul_shift_add_compact (d : ℕ) :
 
 /-- **Definition 2.4**: The continuous symbol $\pi(T) \in C(\partial\mathbb{B}_d, \mathbb{C})$ of
 a Toeplitz-like operator $T \in \mathcal{T}_d$ ($d \ge 1$). -/
+@[nolint defsWithUnderscore]
 noncomputable def continuousSymbol {d : ℕ} [NeZero d]
     (T : DruryArvesonSpace d →L[ℂ] DruryArvesonSpace d)
     (hT : T ∈ toeplitzCStarAlgebra d) : C(ComplexBallBoundary d, ℂ) :=

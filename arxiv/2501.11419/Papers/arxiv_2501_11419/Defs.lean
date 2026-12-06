@@ -658,14 +658,12 @@ def tdnArrivalTime [Add W] (T : TimeDependentNetwork V W) {t : V} :
 
 @[simp]
 theorem tdnArrivalTime_nil [Add W] (T : TimeDependentNetwork V W) (t : V) (x : WithTop W) :
-    tdnArrivalTime T (ArrowWalk.nil t : ArrowWalk T.graph.AdjHom t t) x = x := by
-  rfl
+    tdnArrivalTime T (ArrowWalk.nil t : ArrowWalk T.graph.AdjHom t t) x = x := by rfl
 
 @[simp]
 theorem tdnArrivalTime_cons [Add W] (T : TimeDependentNetwork V W)
     {t u v : V} (q : ArrowWalk T.graph.AdjHom t u) (e : T.graph.AdjHom u v) (x : WithTop W) :
-    tdnArrivalTime T (q.cons e) x = extArcStep T.travelTime u v (tdnArrivalTime T q x) := by
-  rfl
+    tdnArrivalTime T (q.cons e) x = extArcStep T.travelTime u v (tdnArrivalTime T q x) := by rfl
 
 @[simp]
 theorem tdnArrivalTime_top [Add W] (T : TimeDependentNetwork V W)
@@ -1012,5 +1010,13 @@ theorem example_fig3_dijkstra_eg :
     norm_num
   · simp [p₂, lnRequiredAmount_cons, lnRequiredAmount_nil, LNNetwork.linearFee, N]
     norm_num
+
+attribute [nolint defsWithUnderscore] adjHomReverse walkReverse walkCast walkReverseEquiv
+  withBarrier IsConsistentFee IsConsistentExtFee extArcStep transposeFee transposeBalance
+  lnRequiredAmount lnWalkFeasible lnExtAmount forwardAmount forwardFeasible lnWalkFee forwardFee
+  IsLowestFeeLNPath IsLowestFeeTransposePath TimeDependentNetwork.graph
+  TimeDependentNetwork.travelTime tdnArrivalTime IsMinTimeTDNPath transposeTDN LNNetwork.graph
+  LNNetwork.balance LNNetwork.baseFee LNNetwork.feeRate LNNetwork.linearFee LNNetwork.barrierFee
+  LNNetwork.transpose LNNetwork.toTransposeTDN LNNetwork.zeroSourceFees
 
 end Papers.arxiv_2501_11419

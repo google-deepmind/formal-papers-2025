@@ -14,6 +14,7 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.List.Perm.Basic
+public import Mathlib.Data.Set.Card
 public import Mathlib.Data.Set.Defs
 public import Mathlib.Data.Set.Image
 public import Mathlib.LinearAlgebra.Matrix.Permutation
@@ -49,7 +50,7 @@ the void `OIE` instance `oieVoid`, and the interval-set extraction for finite `O
 - `sections/3oie/3_3oieVoid.tex` (arXiv:2504.09471v8): `def:pdie.void`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09471
 
@@ -68,32 +69,32 @@ namespace OIE
 variable {T : Type u} {A : Type v}
 
 /-- First element `C`: tuple of component `OIE` instances. -/
-def components : OIE T A → List (OIE T A)
+@[expose] def components : OIE T A → List (OIE T A)
   | mk c _ _ _ => c
 
 /-- Second element `F`: set of feasible interval-tuple combinations of the components. -/
-def details : OIE T A → Set (List (T × T))
+@[expose] def details : OIE T A → Set (List (T × T))
   | mk _ f _ _ => f
 
 /-- Third element `I`: set of overall execution interval 2-tuples. -/
-def intervals : OIE T A → Set (T × T)
+@[expose] def intervals : OIE T A → Set (T × T)
   | mk _ _ i _ => i
 
 /-- Fourth element `A`: set of underlying atomic `Event*` labels. -/
-def atoms : OIE T A → Set A
+@[expose] def atoms : OIE T A → Set A
   | mk _ _ _ a => a
 
 @[simp] lemma components_mk (c : List (OIE T A)) (f : Set (List (T × T)))
-    (i : Set (T × T)) (a : Set A) : (mk c f i a).components = c := rfl
+    (i : Set (T × T)) (a : Set A) : (mk c f i a).components = c := by rfl
 
 @[simp] lemma details_mk (c : List (OIE T A)) (f : Set (List (T × T)))
-    (i : Set (T × T)) (a : Set A) : (mk c f i a).details = f := rfl
+    (i : Set (T × T)) (a : Set A) : (mk c f i a).details = f := by rfl
 
 @[simp] lemma intervals_mk (c : List (OIE T A)) (f : Set (List (T × T)))
-    (i : Set (T × T)) (a : Set A) : (mk c f i a).intervals = i := rfl
+    (i : Set (T × T)) (a : Set A) : (mk c f i a).intervals = i := by rfl
 
 @[simp] lemma atoms_mk (c : List (OIE T A)) (f : Set (List (T × T)))
-    (i : Set (T × T)) (a : Set A) : (mk c f i a).atoms = a := rfl
+    (i : Set (T × T)) (a : Set A) : (mk c f i a).atoms = a := by rfl
 
 /-- Componentwise equality characterization for `OIE` instances. -/
 @[ext]
@@ -109,15 +110,15 @@ theorem ext {o₁ o₂ : OIE T A}
   rfl
 
 /-- The unique void `OIE` instance `([], ∅, ∅, ∅)`. -/
-def oieVoid : OIE T A := mk [] ∅ ∅ ∅
+@[expose] def oieVoid : OIE T A := mk [] ∅ ∅ ∅
 
 /-- Definitional unfolding of `OIE.oieVoid`. -/
-lemma oieVoid_def : (oieVoid : OIE T A) = mk [] ∅ ∅ ∅ := rfl
+lemma oieVoid_def : (oieVoid : OIE T A) = mk [] ∅ ∅ ∅ := by rfl
 
-@[simp] lemma oieVoid_components : (oieVoid : OIE T A).components = [] := rfl
-@[simp] lemma oieVoid_details : (oieVoid : OIE T A).details = ∅ := rfl
-@[simp] lemma oieVoid_intervals : (oieVoid : OIE T A).intervals = ∅ := rfl
-@[simp] lemma oieVoid_atoms : (oieVoid : OIE T A).atoms = ∅ := rfl
+@[simp] lemma oieVoid_components : (oieVoid : OIE T A).components = [] := by rfl
+@[simp] lemma oieVoid_details : (oieVoid : OIE T A).details = ∅ := by rfl
+@[simp] lemma oieVoid_intervals : (oieVoid : OIE T A).intervals = ∅ := by rfl
+@[simp] lemma oieVoid_atoms : (oieVoid : OIE T A).atoms = ∅ := by rfl
 
 /-- Predicate identifying the void `OIE` instance. -/
 def IsVoid (o : OIE T A) : Prop :=
@@ -149,10 +150,10 @@ def listMaxSecond : (l : List (T × T)) → l ≠ [] → T
   | p :: q :: rest, _ => max p.2 (listMaxSecond (q :: rest) (List.cons_ne_nil _ _))
 
 @[simp] lemma listMinFirst_singleton (p : T × T) :
-    listMinFirst [p] (List.cons_ne_nil p []) = p.1 := rfl
+    listMinFirst [p] (List.cons_ne_nil p []) = p.1 := by rfl
 
 @[simp] lemma listMaxSecond_singleton (p : T × T) :
-    listMaxSecond [p] (List.cons_ne_nil p []) = p.2 := rfl
+    listMaxSecond [p] (List.cons_ne_nil p []) = p.2 := by rfl
 
 /-- `listMinFirst l hl` is at most the first coordinate of every element of `l`. -/
 theorem listMinFirst_le_of_mem :
@@ -227,12 +228,12 @@ theorem listMaxSecond_eq_of_mem_iff {l₁ l₂ : List (T × T)} (h₁ : l₁ ≠
   exact le_antisymm hle₁ hle₂
 
 /-- The bound 2-tuple `(L, R)` of a finite nonempty tuple of 2-tuples. -/
-def bound2tuple (l : List (T × T)) (hl : l ≠ []) : T × T :=
+@[expose] def bound2tuple (l : List (T × T)) (hl : l ≠ []) : T × T :=
   (listMinFirst l hl, listMaxSecond l hl)
 
 /-- Definitional unfolding of `bound2tuple`. -/
 lemma bound2tuple_def (l : List (T × T)) (hl : l ≠ []) :
-    bound2tuple l hl = (listMinFirst l hl, listMaxSecond l hl) := rfl
+    bound2tuple l hl = (listMinFirst l hl, listMaxSecond l hl) := by rfl
 
 @[simp] lemma bound2tuple_singleton (p : T × T) :
     bound2tuple [p] (List.cons_ne_nil p []) = p := by
@@ -307,13 +308,13 @@ variable {T : Type u} {A : Type v} [LinearOrder T]
 
 /-- Consistency condition linking an `OIE`'s second component `details` (`F`) and third component
 `intervals` (`I`): `I` is the set of `bound2tuple` values of elements in `F`. -/
-def HasIntervalConsistency (o : OIE T A) : Prop :=
+@[expose] def HasIntervalConsistency (o : OIE T A) : Prop :=
   o.intervals = { p | ∃ l ∈ o.details, ∃ hl : l ≠ [], bound2tuple l hl = p }
 
 /-- Definitional unfolding of `HasIntervalConsistency`. -/
 lemma hasIntervalConsistency_def (o : OIE T A) :
     HasIntervalConsistency o ↔
-      o.intervals = { p | ∃ l ∈ o.details, ∃ hl : l ≠ [], bound2tuple l hl = p } := Iff.rfl
+      o.intervals = { p | ∃ l ∈ o.details, ∃ hl : l ≠ [], bound2tuple l hl = p } := by rfl
 
 /-- If `o` has consistent intervals and `o.details = ∅`, then `o.intervals = ∅`. -/
 theorem intervals_eq_empty_of_details_eq_empty {o : OIE T A}
@@ -331,7 +332,7 @@ theorem intervals_eq_image_bound2tuple {o : OIE T A}
 
 /-- Well-formedness of an `OIE`: interval consistency, strictness `ts < te`, and matching tuple
 lengths across `details` and `components`. -/
-def IsWellFormedOIE (o : OIE T A) : Prop :=
+@[expose] def IsWellFormedOIE (o : OIE T A) : Prop :=
   HasIntervalConsistency o ∧
     (∀ l ∈ o.details, l ≠ [] ∧ ∀ p ∈ l, p.1 < p.2) ∧
     (o.components = [] → ∀ l ∈ o.details, l.length = 1) ∧
@@ -360,39 +361,52 @@ section ClassificationAndSets
 
 variable {T : Type u} {A : Type v}
 
-/-- Predicate for an atomic `OIE` instance (`AtomOIE`). -/
-def IsAtomOIE (o : OIE T A) : Prop :=
-  o.components = [] ∧ ∀ l ∈ o.details, l.length = 1
+/-- Predicate for an atomic `OIE` instance (`AtomOIE`), matching `prop:oie.atomOie`:
+`dim(C) = 0`, every tuple in `F` has length `1`, and `|A| = 1`. -/
+@[expose] def IsAtomOIE (o : OIE T A) : Prop :=
+  o.components = [] ∧ (∀ l ∈ o.details, l.length = 1) ∧ o.atoms.encard = 1
 
 /-- Definitional unfolding of `IsAtomOIE`. -/
-@[simp] lemma isAtomOIE_iff (o : OIE T A) :
-    IsAtomOIE o ↔ o.components = [] ∧ ∀ l ∈ o.details, l.length = 1 := Iff.rfl
+lemma isAtomOIE_iff (o : OIE T A) :
+    IsAtomOIE o ↔ o.components = [] ∧ (∀ l ∈ o.details, l.length = 1) ∧ o.atoms.encard = 1 :=
+  by rfl
 
 /-- Property of `AtomOIE`: `C` has length `0` and every element of `F` has length `1`. -/
 theorem isAtomOIE_lengths {o : OIE T A} (ha : IsAtomOIE o) :
     o.components.length = 0 ∧ ∀ l ∈ o.details, l.length = 1 :=
-  ⟨List.length_eq_zero_iff.mpr ha.1, ha.2⟩
+  ⟨List.length_eq_zero_iff.mpr ha.1, ha.2.1⟩
 
-/-- Predicate for a composite `OIE` instance (`CombOIE`). -/
-def IsCombOIE (o : OIE T A) : Prop :=
-  0 < o.components.length ∧ ∀ l ∈ o.details, 1 < l.length ∧ l.length = o.components.length
+/-- `OIE.oieVoid` is not an atomic `OIE` since its atom set is empty (`encard = 0 ≠ 1`). -/
+theorem not_isAtomOIE_oieVoid : ¬ IsAtomOIE (OIE.oieVoid : OIE T A) := by
+  intro h
+  have h1 : (∅ : Set A).encard = 1 := h.2.2
+  simp at h1
+
+/-- Predicate for a composite `OIE` instance (`CombOIE`), matching `prop:oie.combOie`:
+`0 < dim(C)`, every tuple in `F` has length `> 1` equal to `dim(C)`, and `|A| ≥ dim(C)`. -/
+@[expose] def IsCombOIE (o : OIE T A) : Prop :=
+  0 < o.components.length ∧
+    (∀ l ∈ o.details, 1 < l.length ∧ l.length = o.components.length) ∧
+    (o.components.length : ℕ∞) ≤ o.atoms.encard
 
 /-- Definitional unfolding of `IsCombOIE`. -/
-@[simp] lemma isCombOIE_iff (o : OIE T A) :
+lemma isCombOIE_iff (o : OIE T A) :
     IsCombOIE o ↔
-      0 < o.components.length ∧ ∀ l ∈ o.details, 1 < l.length ∧ l.length = o.components.length :=
-  Iff.rfl
+      0 < o.components.length ∧
+        (∀ l ∈ o.details, 1 < l.length ∧ l.length = o.components.length) ∧
+        (o.components.length : ℕ∞) ≤ o.atoms.encard :=
+  by rfl
 
 /-- Extract the indexed family of interval sets `I` from an `n`-tuple of `OIE` instances. -/
-def intervalSets {n : ℕ} (oies : Fin n → OIE T A) : Fin n → Set (T × T) :=
+@[expose] def intervalSets {n : ℕ} (oies : Fin n → OIE T A) : Fin n → Set (T × T) :=
   fun i ↦ (oies i).intervals
 
 /-- Definitional unfolding of `intervalSets`. -/
 lemma intervalSets_def {n : ℕ} (oies : Fin n → OIE T A) :
-    intervalSets oies = fun i ↦ (oies i).intervals := rfl
+    intervalSets oies = fun i ↦ (oies i).intervals := by rfl
 
 @[simp] lemma intervalSets_apply {n : ℕ} (oies : Fin n → OIE T A) (i : Fin n) :
-    intervalSets oies i = (oies i).intervals := rfl
+    intervalSets oies i = (oies i).intervals := by rfl
 
 /-- Set of `I`-components of an arbitrary set of `OIE` instances (`∅` when the set is `∅`). -/
 def intervalSetsImage (S : Set (OIE T A)) : Set (Set (T × T)) :=
@@ -407,23 +421,23 @@ end ClassificationAndSets
 section ThreeDoctorsExample
 
 /-- Atomic `OIE` for doctor A (`{ (0, 1), (21, 22) }`). -/
-def oieDrA : OIE ℝ String :=
+@[expose] def oieDrA : OIE ℝ String :=
   OIE.mk [] {[(0, 1)], [(21, 22)]} {(0, 1), (21, 22)} {"Dr_A"}
 
 /-- Atomic `OIE` for doctor B (`{ (0, 1), (13, 14), (20, 22) }`). -/
-def oieDrB : OIE ℝ String :=
+@[expose] def oieDrB : OIE ℝ String :=
   OIE.mk [] {[(0, 1)], [(13, 14)], [(20, 22)]} {(0, 1), (13, 14), (20, 22)} {"Dr_B"}
 
 /-- Atomic `OIE` for doctor C (`{ (0, 1), (19, 22) }`). -/
-def oieDrC : OIE ℝ String :=
+@[expose] def oieDrC : OIE ℝ String :=
   OIE.mk [] {[(0, 1)], [(19, 22)]} {(0, 1), (19, 22)} {"Dr_C"}
 
 /-- Restricted atomic `OIE` for doctor A (`{ (21, 22) }`). -/
-def oieDrATheta : OIE ℝ String :=
+@[expose] def oieDrATheta : OIE ℝ String :=
   OIE.mk [] {[(21, 22)]} {(21, 22)} {"Dr_A"}
 
 /-- Composite `OIE` combining doctor B and doctor A. -/
-def oieDrBAndDrA : OIE ℝ String :=
+@[expose] def oieDrBAndDrA : OIE ℝ String :=
   OIE.mk [oieDrB, oieDrA]
     {[(0, 1), (0, 1)], [(0, 1), (21, 22)], [(13, 14), (0, 1)],
      [(13, 14), (21, 22)], [(20, 22), (0, 1)], [(20, 22), (21, 22)]}
@@ -431,7 +445,7 @@ def oieDrBAndDrA : OIE ℝ String :=
     {"Dr_B", "Dr_A"}
 
 /-- Composite `OIE` combining doctor A and doctor B. -/
-def oieDrAAndDrB : OIE ℝ String :=
+@[expose] def oieDrAAndDrB : OIE ℝ String :=
   OIE.mk [oieDrA, oieDrB]
     {[(0, 1), (0, 1)], [(0, 1), (13, 14)], [(0, 1), (20, 22)],
      [(21, 22), (0, 1)], [(21, 22), (13, 14)], [(21, 22), (20, 22)]}
@@ -442,7 +456,16 @@ private lemma bound2tuple_pair (a b : ℝ × ℝ) :
     bound2tuple [a, b] (List.cons_ne_nil a [b]) = (min a.1 b.1, max a.2 b.2) := rfl
 
 lemma oieDrA_isAtom : IsAtomOIE oieDrA := by
-  simp [oieDrA]
+  refine ⟨rfl, ?_, Set.encard_singleton _⟩
+  rintro l (rfl | rfl) <;> rfl
+
+lemma oieDrB_isAtom : IsAtomOIE oieDrB := by
+  refine ⟨rfl, ?_, Set.encard_singleton _⟩
+  rintro l (rfl | rfl | rfl) <;> rfl
+
+lemma oieDrC_isAtom : IsAtomOIE oieDrC := by
+  refine ⟨rfl, ?_, Set.encard_singleton _⟩
+  rintro l (rfl | rfl) <;> rfl
 
 lemma oieDrA_consistent : HasIntervalConsistency oieDrA := by
   ext p
@@ -458,9 +481,10 @@ lemma oieDrA_consistent : HasIntervalConsistency oieDrA := by
 
 lemma oieDrBAndDrA_isComb : IsCombOIE oieDrBAndDrA := by
   simp only [IsCombOIE, oieDrBAndDrA, OIE.components_mk, List.length_cons, List.length_nil,
-    OIE.details_mk, Set.mem_insert_iff, Set.mem_singleton_iff]
-  refine ⟨by norm_num, ?_⟩
-  rintro l (rfl | rfl | rfl | rfl | rfl | rfl) <;> norm_num
+    OIE.details_mk, OIE.atoms_mk, Set.mem_insert_iff, Set.mem_singleton_iff]
+  refine ⟨by norm_num, ?_, ?_⟩
+  · rintro l (rfl | rfl | rfl | rfl | rfl | rfl) <;> norm_num
+  · rw [Set.encard_pair (by decide : ("Dr_B" : String) ≠ "Dr_A")]; norm_num
 
 lemma oieDrBAndDrA_consistent : HasIntervalConsistency oieDrBAndDrA := by
   ext p

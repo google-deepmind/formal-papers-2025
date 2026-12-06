@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -40,13 +40,13 @@ and Horvitz--Thompson kernel variance transfer (`Supp_VarEst_incompl.tex`, lines
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Main_GenUStat.tex`, `Parts/Supp_VarEst_JKD.tex`,
+From `arXiv:2509.12356` (`Parts/Main_GenUStat.tex`, `Parts/Supp_VarEst_JKD.tex`,
 `Parts/Supp_VarEst_incompl.tex`):
 
-- `\label{eq:Var_decomp}`: `variance_completeGenUStat_eq_decomp`,
+- Eq. (2.13): `variance_completeGenUStat_eq_decomp`,
   `zetaFullVar_eq_sum_hoeffdingProjVar`.
-- `\label{eq:var_terms1}`: `zetaOverlapCov_one_eq_hoeffdingProjVar`.
-- `\label{rem:delete_d_overlap}`, `Supp_VarEst_JKD.tex` (130--156):
+- Eq. (2.8): `zetaOverlapCov_one_eq_hoeffdingProjVar`.
+- Remark 7, `Supp_VarEst_JKD.tex` (130--156):
   `integral_hoeffdingProjDelDiff_sq`, `integral_hoeffdingTopDelDiff_sq`.
 - `Supp_VarEst_incompl.tex` (186--250): `htKernel` and Horvitz--Thompson variance transfer.
 

@@ -39,10 +39,11 @@ import Mathlib.Tactic.Ring
 /-!
 # Worked Three-Compartment Bounce Instance and Zero-Inert Consolidation
 
-Section 7 (`sec:worked-example`, `tab:worked-compartments`, `tab:worked-solutions`,
-`fig:worked-instance`(a)–(b)) of Benjamin Marsh, *The Algorithmic Geometry of Decompression
-Schedules* (`arXiv:2510.17551`), under standard Lean axioms. The companion realized nonconvex
-Pareto frontier witness (`fig:worked-instance`(c)) is proved in `WorkedInstanceFrontier.lean`.
+Section 8 (`sec:worked-example`, `tab:worked-compartments`, gas-envelope thresholds underlying
+`fig:worked-instance`(a), and zero-inert consolidation underlying `fig:worked-instance`(b)) of
+Benjamin Marsh, *The Algorithmic Geometry of Decompression Schedules* (`arXiv:2510.17551`), under
+standard Lean axioms. The companion realized nonconvex frontier witness (`fig:worked-instance`(c))
+is proved in `WorkedInstanceFrontier.lean`.
 
 ## Main declarations
 
@@ -51,7 +52,7 @@ Pareto frontier witness (`fig:worked-instance`(c)) is proved in `WorkedInstanceF
   `tab:worked-compartments`).
 * `workedEnvGas`, `worked_gasEnvelope`, `worked_envelopeSelector_eq`: exact piecewise
   minimum-inert gas envelope across `(22.627, 30]`, `(6.627, 22.627]`, and `[0, 6.627]`
-  (`fig:worked-instance`(a)).
+  (the gas-switching profile underlying `fig:worked-instance`(a)).
 * `worked_qMax_eq`, `worked_pBar_eq`, `worked_noStopTransitHorizon_eq`,
   `workedQMaxPaper`, `worked_qMaxPaper_bounds`, `workedBfPaper`, `worked_noStopBf_bounds`,
   `workedNoStopLr`, `workedNoStopLr_bounds`, `workedNoStopLr_valid`, `workedNoStopLrBox`,
@@ -61,16 +62,21 @@ Pareto frontier witness (`fig:worked-instance`(c)) is proved in `WorkedInstanceF
   certificate (`thm:no-stop`).
 * `workedFixedStops`, `workedScheduleTime`, `worked_oxygen_3m_dominated`:
   six-stop schedule at `(18, 15, 12, 9, 6, 3)` m and zero-inert 3 m hold consolidation
-  (`thm:zero-inert`, `fig:worked-instance`(b)).
+  (`thm:zero-inert`, qualitative consolidation mechanism for `fig:worked-instance`(b)).
 
 ## Source correspondence
 
-* `main.tex`: Section 7, lines 1711–1918 (`sec:worked-example`,
-  `tab:worked-compartments`, `tab:worked-solutions`, `fig:worked-instance`).
+* `main.tex`: Section 8, lines 1711–1918 (`sec:worked-example`,
+  `tab:worked-compartments`).
 
 ## Formalization notes
 
-None in this module.
+The external numerical optimizer outputs in `tab:worked-solutions` (`main.tex:1778–1812`,
+`H_surf = 0` and `H_surf = 30` continuous dwell vectors, solution diagnostics, and centered
+differences) and the plotted optimized profile coordinates in `fig:worked-instance`(a)–(b)
+(`main.tex:1833–1879`) are not certified in Lean; this module formalizes the analytical model
+parameters, initial tissue tensions, exact gas-switching envelope, no-stop threshold constants, and
+zero-inert 3 m hold consolidation theorem.
 -/
 
 public section
@@ -1093,7 +1099,9 @@ m, `oxygen` on `(6, 3)` m, and the exact minimum-inert envelope `workedEnvGas` o
 noncomputable def workedFixedStops (hSurf : ℝ) (hhSurf : 0 ≤ hSurf) :
     FixedStopSequence (workedModel hSurf hhSurf) 6 where
   zStop := workedStopDepths
-  hzStop_nonneg j := by fin_cases j <;> norm_num [workedStopDepths]
+  hzStop_ge_exit j := by
+    rw [(workedModel_fields hSurf hhSurf).2.2.2.2.2.2.2.2.2.2.1]
+    fin_cases j <;> norm_num [workedStopDepths]
   hzStop_le_start j := by fin_cases j <;> norm_num [workedStopDepths]
   hzStop_anti a b hab := by
     fin_cases a <;> fin_cases b <;>

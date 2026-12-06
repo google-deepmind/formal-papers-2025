@@ -58,14 +58,14 @@ Event"* (`arXiv:2509.00999v1`).
 ## Source correspondence
 
 * `mainrevisionarxiv.tex` (`arXiv:2509.00999v1`):
-  * Equations (6)–(8): `scaleGamma_neg`, `scaleConst_pos`, `optimalBarrier_lt_log`.
-  * Equations (12), (20)–(25): `laplace_scaleW`, `scaleZ_eq_one_add_integral`,
+  * Equations (6)–(8), (10): `scaleGamma_neg`, `scaleConst_pos`, `optimalBarrier_lt_log`.
+  * Equations (27)–(28), (35), (37), (46): `laplace_scaleW`, `scaleZ_eq_one_add_integral`,
     `bsGenerator_scaleW_sub`, `bsGenerator_scaleZ_sub`, `scaleLambda_gt_one`, `scaleDelta_pos`,
     `scaleLambda_mul_scaleDelta_div`.
-  * Equations (13)–(18), (26)–(34): `valueCase1_eq_linear_comb`, `valueCase1_at_optimalBarrier`,
+  * Equations (30)–(34), (38)–(48): `valueCase1_eq_linear_comb`, `valueCase1_at_optimalBarrier`,
     `hasDerivAt_valueCase1_at_optimalBarrier`, `hasDerivAt_valueCase1_xbar`,
     `bsGenerator_valueCase1_sub`, `payoff_lt_valueCase1`.
-  * Equations (35)–(44): `valueCase2_at_sub`, `valueCase2_at_add`,
+  * Equations (50)–(58): `valueCase2_at_sub`, `valueCase2_at_add`,
     `hasDerivAt_valueCase2_xbar_diag`, `hasDerivAt_valueCase2_xbar_at_add`,
     `bsGenerator_valueCase2_sub`, `payoff_lt_valueCase2`, `contDiff_two_valueCase2`,
     `continuousOn_candidateValue`, `candidateValue_eq_payoff_iff`.
@@ -73,7 +73,7 @@ Event"* (`arXiv:2509.00999v1`).
     `benchmark_log_100_lt_optimalBarrier_add`, `benchmark_optimalBarrier_lt_log_95`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -182,22 +182,23 @@ lemma scaleZ_ge_one {r σ : ℝ} (hr : 0 < r) (hσ : 0 < σ) {y : ℝ} (hy : 0 �
   · exact (scaleZ_gt_one hr hσ hpos).le
 
 private lemma continuous_scaleW (r σ : ℝ) : Continuous (scaleW r σ) := by
-  change Continuous fun y ↦ scaleConst r σ * (Real.exp y - Real.exp (scaleGamma r σ * y))
+  simp_rw [funext (scaleW_def r σ)]
   exact continuous_const.mul
     (Real.continuous_exp.sub (Real.continuous_exp.comp (continuous_const.mul continuous_id)))
 
 private lemma continuous_scaleZ (r σ : ℝ) : Continuous (scaleZ r σ) := by
-  change Continuous fun y ↦
-    (Real.exp (scaleGamma r σ * y) - scaleGamma r σ * Real.exp y) / (1 - scaleGamma r σ)
+  simp_rw [funext (scaleZ_def r σ)]
   exact ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).sub
     (continuous_const.mul Real.continuous_exp)).div_const _
 
 /-- Pointwise derivative of $W^{(r)}$ at any $y \in \mathbb{R}$. -/
 lemma hasDerivAt_scaleW (r σ y : ℝ) : HasDerivAt (scaleW r σ) (scaleWDeriv r σ y) y := by
   have h1 := ((hasDerivAt_id y).const_mul (scaleGamma r σ)).exp
+  have hfn : (fun u ↦ scaleConst r σ * (Real.exp u - Real.exp (scaleGamma r σ * u))) =
+      scaleW r σ := funext fun u ↦ (scaleW_def r σ u).symm
   have hd : HasDerivAt (scaleW r σ)
       (scaleConst r σ * (Real.exp y - Real.exp (scaleGamma r σ * y) * (scaleGamma r σ * 1))) y :=
-    ((Real.hasDerivAt_exp y).sub h1).const_mul (scaleConst r σ)
+    hfn ▸ ((Real.hasDerivAt_exp y).sub h1).const_mul (scaleConst r σ)
   have hval : scaleConst r σ *
       (Real.exp y - Real.exp (scaleGamma r σ * y) * (scaleGamma r σ * 1)) =
       scaleWDeriv r σ y := by rw [scaleWDeriv_def]; ring
@@ -207,10 +208,13 @@ lemma hasDerivAt_scaleW (r σ y : ℝ) : HasDerivAt (scaleW r σ) (scaleWDeriv r
 lemma hasDerivAt_scaleWDeriv (r σ y : ℝ) :
     HasDerivAt (scaleWDeriv r σ) (scaleWSecondDeriv r σ y) y := by
   have h1 := (((hasDerivAt_id y).const_mul (scaleGamma r σ)).exp).const_mul (scaleGamma r σ)
+  have hfn : (fun u ↦ scaleConst r σ *
+      (Real.exp u - scaleGamma r σ * Real.exp (scaleGamma r σ * u))) =
+      scaleWDeriv r σ := funext fun u ↦ (scaleWDeriv_def r σ u).symm
   have hd : HasDerivAt (scaleWDeriv r σ)
       (scaleConst r σ *
         (Real.exp y - scaleGamma r σ * (Real.exp (scaleGamma r σ * y) * (scaleGamma r σ * 1)))) y :=
-    ((Real.hasDerivAt_exp y).sub h1).const_mul (scaleConst r σ)
+    hfn ▸ ((Real.hasDerivAt_exp y).sub h1).const_mul (scaleConst r σ)
   have hval : scaleConst r σ *
       (Real.exp y - scaleGamma r σ * (Real.exp (scaleGamma r σ * y) * (scaleGamma r σ * 1))) =
       scaleWSecondDeriv r σ y := by rw [scaleWSecondDeriv_def]; ring
@@ -221,9 +225,11 @@ lemma hasDerivAt_scaleZ {r σ : ℝ} (hr : 0 < r) (hσ : 0 < σ) (y : ℝ) :
     HasDerivAt (scaleZ r σ) (r * scaleW r σ y) y := by
   have h1 := ((hasDerivAt_id y).const_mul (scaleGamma r σ)).exp
   have h2 := (Real.hasDerivAt_exp y).const_mul (scaleGamma r σ)
+  have hfn : (fun u ↦ (Real.exp (scaleGamma r σ * u) - scaleGamma r σ * Real.exp u) /
+      (1 - scaleGamma r σ)) = scaleZ r σ := funext fun u ↦ (scaleZ_def r σ u).symm
   have hd : HasDerivAt (scaleZ r σ)
       ((Real.exp (scaleGamma r σ * y) * (scaleGamma r σ * 1) - scaleGamma r σ * Real.exp y) /
-        (1 - scaleGamma r σ)) y := (h1.sub h2).div_const (1 - scaleGamma r σ)
+        (1 - scaleGamma r σ)) y := hfn ▸ (h1.sub h2).div_const (1 - scaleGamma r σ)
   have hval : (Real.exp (scaleGamma r σ * y) * (scaleGamma r σ * 1) -
       scaleGamma r σ * Real.exp y) / (1 - scaleGamma r σ) = r * scaleW r σ y := by
     have hσ2 : 0 < σ ^ 2 := sq_pos_of_pos hσ
@@ -745,7 +751,7 @@ private lemma bsGenerator_linear_comb_shift {r σ : ℝ} (hr : 0 < r) (hσ : 0 <
   have hdW : deriv (scaleW r σ) = scaleWDeriv r σ := funext (deriv_scaleW_eq r σ)
   rw [bsGenerator_def, hdZ, hdZ2] at hgenZ; dsimp only at hgenZ
   rw [bsGenerator_def, hdW, deriv_scaleWDeriv_eq] at hgenW
-  change (r - σ ^ 2 / 2) * deriv f x + (σ ^ 2 / 2) * deriv (deriv f) x - r * f x = 0
+  rw [bsGenerator_def]
   rw [hd1, hd2]; dsimp only [f, f₁, f₂]
   linear_combination A * hgenZ + B * hgenW
 
@@ -807,8 +813,9 @@ private lemma hasDerivAt_valueComp8 (r σ K c m : ℝ) :
   have hd : HasDerivAt (valueComp8 r σ K c)
       ((0 - Real.exp m) +
         K * (Real.exp (scaleLambda r σ c * (m - Real.log K - c)) * (scaleLambda r σ c * 1)) *
-          (Real.exp c - scaleDelta r σ c)) m :=
-    h1.add (((harg.exp).const_mul K).mul_const (Real.exp c - scaleDelta r σ c))
+          (Real.exp c - scaleDelta r σ c)) m := by
+    simp_rw [funext (valueComp8_def r σ K c)]
+    exact h1.add (((harg.exp).const_mul K).mul_const (Real.exp c - scaleDelta r σ c))
   have hval : (0 - Real.exp m) +
       K * (Real.exp (scaleLambda r σ c * (m - Real.log K - c)) * (scaleLambda r σ c * 1)) *
         (Real.exp c - scaleDelta r σ c) =
@@ -828,8 +835,7 @@ lemma valueComp8_pos {r σ K c xbar : ℝ}
   have hanti : StrictAntiOn (valueComp8 r σ K c) (Iic (Real.log K + c)) := by
     refine strictAntiOn_of_deriv_neg (convex_Iic _) ?_ fun m hm ↦ ?_
     · refine Continuous.continuousOn ?_
-      change Continuous fun u ↦ del * K - Real.exp u +
-        K * Real.exp (lam * (u - Real.log K - c)) * (Real.exp c - del)
+      simp_rw [funext (valueComp8_def r σ K c)]
       exact (continuous_const.sub Real.continuous_exp).add
         ((continuous_const.mul (Real.continuous_exp.comp
           (continuous_const.mul ((continuous_id.sub continuous_const).sub continuous_const)))).mul
@@ -958,18 +964,16 @@ private lemma hasDerivAt_valueCase2_xbar {r σ : ℝ} (hr : 0 < r) (hσ : 0 < σ
   have hW_m := hasDerivAt_scaleW_comp r σ hm_sub
   have hK_m : HasDerivAt (fun u ↦ K - Real.exp (u - c)) (0 - Real.exp (m - c) * 1) m :=
     (hasDerivAt_const m K).sub ((hasDerivAt_id m).sub_const c).exp
-  have h6 : HasDerivAt (fun u ↦ valueComp6 r σ K c x u) _ m :=
-    hK_m.mul (hZ_m.sub (hW_m.const_mul (scaleZ r σ c / scaleW r σ c)))
-  have h7 : HasDerivAt (fun u ↦ valueComp7 r σ c x u) _ m := hW_m.div_const (scaleW r σ c)
-  have htot : HasDerivAt (fun u ↦ valueCase2 r σ K c x u) _ m :=
-    h6.add (h7.mul (hasDerivAt_valueComp8 r σ K c m))
+  have h6 := hK_m.mul (hZ_m.sub (hW_m.const_mul (scaleZ r σ c / scaleW r σ c)))
+  have h7 := hW_m.div_const (scaleW r σ c)
+  have htot := h6.add (h7.mul (hasDerivAt_valueComp8 r σ K c m))
   have hval : ((0 - Real.exp (m - c) * 1) *
           (scaleZ r σ (x + c - m) - (scaleZ r σ c / scaleW r σ c) * scaleW r σ (x + c - m)) +
         (K - Real.exp (m - c)) *
           (r * scaleW r σ (x + c - m) * (0 - 1) -
             (scaleZ r σ c / scaleW r σ c) * (scaleWDeriv r σ (x + c - m) * (0 - 1)))) +
        ((scaleWDeriv r σ (x + c - m) * (0 - 1) / scaleW r σ c) * valueComp8 r σ K c m +
-        valueComp7 r σ c x m *
+        (scaleW r σ (x + c - m) / scaleW r σ c) *
           (-Real.exp m +
             K * (scaleLambda r σ c * (Real.exp c - scaleDelta r σ c)) *
               Real.exp (scaleLambda r σ c * (m - Real.log K - c)))) =
@@ -982,7 +986,8 @@ private lemma hasDerivAt_valueCase2_xbar {r σ : ℝ} (hr : 0 < r) (hσ : 0 < σ
           (scaleW r σ (x + c - m) / scaleW r σ c) *
             (-Real.exp m +
               K * Real.exp c * Real.exp (scaleLambda r σ c * (m - Real.log K - c)))) := by
-    rw [valueComp7_def, hld_prod]; ring
+    rw [hld_prod]; ring
+  simp_rw [valueCase2_def, valueComp6_def, valueComp7_def]
   exact hval ▸ htot
 
 /-- Normal-reflection condition $\frac{\partial V}{\partial \overline{x}}(x, \overline{x}) = 0$
@@ -1206,18 +1211,22 @@ lemma contDiff_two_valueCase2 (r σ K c : ℝ) :
   have h1 : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ p.1 + c - p.2) :=
     (contDiff_fst.add contDiff_const).sub contDiff_snd
   have h2 : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ p.2 - c) := contDiff_snd.sub contDiff_const
-  have hW : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ scaleW r σ (p.1 + c - p.2)) :=
-    contDiff_const.mul (h1.exp.sub (contDiff_const.mul h1).exp)
-  have hZ : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ scaleZ r σ (p.1 + c - p.2)) :=
-    ((contDiff_const.mul h1).exp.sub (contDiff_const.mul h1.exp)).div_const _
-  have h6 : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ valueComp6 r σ K c p.1 p.2) :=
-    (contDiff_const.sub h2.exp).mul (hZ.sub (contDiff_const.mul hW))
-  have h7 : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ valueComp7 r σ c p.1 p.2) := hW.div_const _
+  have hW : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ scaleW r σ (p.1 + c - p.2)) := by
+    simp_rw [scaleW_def]; exact contDiff_const.mul (h1.exp.sub (contDiff_const.mul h1).exp)
+  have hZ : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ scaleZ r σ (p.1 + c - p.2)) := by
+    simp_rw [scaleZ_def]
+    exact ((contDiff_const.mul h1).exp.sub (contDiff_const.mul h1.exp)).div_const _
+  have h6 : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ valueComp6 r σ K c p.1 p.2) := by
+    simp_rw [valueComp6_def]; exact (contDiff_const.sub h2.exp).mul (hZ.sub (contDiff_const.mul hW))
+  have h7 : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ valueComp7 r σ c p.1 p.2) := by
+    simp_rw [valueComp7_def]; exact hW.div_const _
   have harg : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ scaleLambda r σ c * (p.2 - Real.log K - c)) :=
     contDiff_const.mul ((contDiff_snd.sub contDiff_const).sub contDiff_const)
-  have h8 : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ valueComp8 r σ K c p.2) :=
-    (contDiff_const.sub contDiff_snd.exp).add ((contDiff_const.mul harg.exp).mul contDiff_const)
-  exact h6.add (h7.mul h8)
+  have h8 : ContDiff ℝ 2 (fun p : ℝ × ℝ ↦ valueComp8 r σ K c p.2) := by
+    simp_rw [valueComp8_def]
+    exact (contDiff_const.sub contDiff_snd.exp).add
+      ((contDiff_const.mul harg.exp).mul contDiff_const)
+  simp_rw [valueCase2_def]; exact h6.add (h7.mul h8)
 
 /-- Global continuity of the candidate value function $\hat{V}$ on $\mathcal{D}$. -/
 lemma continuousOn_candidateValue {r σ K c : ℝ}
@@ -1226,7 +1235,10 @@ lemma continuousOn_candidateValue {r σ K c : ℝ}
   let a : ℝ := optimalBarrier r σ K c
   let L : ℝ := Real.log K
   have haL : a < L := optimalBarrier_lt_log hr hσ hK hc
-  have hcontD : IsClosed continuationDomain := isClosed_le continuous_fst continuous_snd
+  have hcontD_eq : continuationDomain = {p : ℝ × ℝ | p.1 ≤ p.2} := by
+    ext p; exact mem_continuationDomain
+  have hcontD : IsClosed continuationDomain :=
+    hcontD_eq ▸ isClosed_le continuous_fst continuous_snd
   let payoff : ℝ × ℝ → ℝ := fun p ↦ max (K - Real.exp p.1) 0
   let lin1 : ℝ × ℝ → ℝ := fun p ↦
     (K - Real.exp a) * scaleZ r σ (p.1 - a) - (σ ^ 2 / 2) * Real.exp a * scaleW r σ (p.1 - a)
@@ -1482,7 +1494,5 @@ lemma benchmark_optimalBarrier_lt_log_95 :
   calc 100 * ((155155 : ℝ) / 279936) ^ ((31031 : ℝ) / 124781)
       < 100 * (19 / 20) := mul_lt_mul_of_pos_left (hrpow1.trans hrpow2) (by norm_num)
     _ = 95 := by norm_num
-
 end Benchmark
-
 end Papers.arxiv_2509_00999

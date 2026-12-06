@@ -166,13 +166,15 @@ theorem pairwiseDisjoint_vars_of_isMultilinear_prod {σ F' ι : Type*} [Field F'
   exact disjoint_vars_of_isMultilinear_mul (hnz i hi) (hnz j hj) hml_ij
 
 /-- Projection of `Φ.polynomial.vars` onto the first `2 * m` `x`-variables (`χ`-independent). -/
-@[expose] noncomputable def xSupport {F' : Type*} [CommSemiring F'] {n : ℕ}
+@[expose, nolint defsWithUnderscore]
+noncomputable def xSupport {F' : Type*} [CommSemiring F'] {n : ℕ}
     (Φ : SPFormula F' (Fintype.card (PairIdx n) + n)) : Finset (Fin (2 * (n / 2))) := by
   classical
   exact Finset.univ.filter fun j : Fin (2 * (n / 2)) =>
     @pairXVar n ⟨j.1, by omega⟩ ∈ Φ.polynomial.vars
 
 /-- Prune any subformula computing the identically zero polynomial to `SPFormula.const 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pruneZero {F' : Type*} [CommSemiring F'] {N : ℕ} :
     SPFormula F' N → SPFormula F' N
   | .input i => .input i
@@ -271,6 +273,7 @@ section
 variable {F' : Type*} [Field F'] {n : ℕ}
 
 /-- The polynomial computed by a `BinML` tree. -/
+@[nolint defsWithUnderscore]
 noncomputable def poly : BinML F' n → MvPolynomial (Fin (Fintype.card (PairIdx n) + n)) F'
   | .zero => 0
   | .leaf p _ _ _ => p
@@ -278,6 +281,7 @@ noncomputable def poly : BinML F' n → MvPolynomial (Fin (Fintype.card (PairIdx
   | .mul T₁ T₂ => T₁.poly * T₂.poly
 
 /-- Nonzero leaf count (`zero` contributes `0`, every `leaf` contributes `1`). -/
+@[nolint defsWithUnderscore]
 def leafCount : BinML F' n → ℕ
   | .zero => 0
   | .leaf _ _ _ _ => 1
@@ -285,6 +289,7 @@ def leafCount : BinML F' n → ℕ
   | .mul T₁ T₂ => T₁.leafCount + T₂.leafCount
 
 /-- Syntactic `x`-variable support (independent of `χ`!). -/
+@[nolint defsWithUnderscore]
 def xSupp : BinML F' n → Finset (Fin (2 * (n / 2)))
   | .zero => ∅
   | .leaf _ U _ _ => U
@@ -293,6 +298,7 @@ def xSupp : BinML F' n → Finset (Fin (2 * (n / 2)))
 
 /-- A `BinML` tree is syntactically multilinear in the `2 * (n / 2)` `x`-variables if every `mul`
 node has disjoint `xSupp`s. -/
+@[nolint defsWithUnderscore]
 def IsDisjointMul : BinML F' n → Prop
   | .zero => True
   | .leaf _ _ _ _ => True
@@ -458,6 +464,8 @@ structure RazTerm (F' : Type*) [Field F'] (n k B : ℕ) (U : Finset (Fin (2 * (n
       (∀ j, @pairXVar n ⟨j.1, by omega⟩ ∈ PR.vars → j ∈ R) ∧
       poly = (∏ r : Fin k, P r) * PR)
 
+attribute [nolint defsWithUnderscore] RazTerm.poly
+
 /-- **Raz's log-product decomposition**: any `IsDisjointMul` tree `T` with `T.xSupp ⊆ U` and
 `2 * 3 ^ k * B ≤ U.card` (`1 ≤ B`) decomposes as a sum of `≤ T.leafCount` `RazTerm`s. -/
 theorem exists_raz_decomposition {F' : Type*} [Field F'] {n k B : ℕ} (hB : 1 ≤ B) :
@@ -602,7 +610,8 @@ theorem exists_raz_decomposition {F' : Type*} [Field F'] {n k B : ℕ} (hB : 1 �
             rw [hsum_lift Lv, ← hLv_sum, hpoly]
 
 /-- Substitute `0` for every `@pairXVar n ⟨j.1, _⟩` with `j ∉ U` inside an `SPFormula`. -/
-@[expose] noncomputable def restrictXFormula {F' : Type*} [CommRing F'] {n : ℕ}
+@[expose, nolint defsWithUnderscore]
+noncomputable def restrictXFormula {F' : Type*} [CommRing F'] {n : ℕ}
     (U : Finset (Fin (2 * (n / 2))))
     (Φ : SPFormula F' (Fintype.card (PairIdx n) + n)) :
     SPFormula F' (Fintype.card (PairIdx n) + n) := by

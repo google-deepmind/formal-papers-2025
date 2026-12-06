@@ -27,39 +27,39 @@ import TauCeti.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Sqrt
 /-!
 # Conic SDP Reformulation of the Finite-Dimensional Trace Lower Bound
 
-This module formalizes the inner dual linear matrix inequality (`\eqref{eq:inner_dual}`), the
+This module formalizes the inner dual linear matrix inequality (Eq. (16)), the
 repaired Schur-complement / log-determinant reformulation of the entropy-regularized Gelbrich
 divergence constraint, and the full conic semidefinite reformulation of the finite-dimensional
-trace lower bound (`\label{prop:SDP_reformulation}`) from Appendix Proposition 5 of
+trace lower bound (Proposition 5) from Appendix Proposition 5 of
 arXiv:2509.00956v1, under standard Lean axioms.
 
 ## Main definitions
 
 * `Papers.«arxiv-2509.00956».innerDualFeasible` and
   `Papers.«arxiv-2509.00956».innerDualObjective`: feasible set and objective of the inner dual
-  semidefinite program (`\eqref{eq:inner_dual}`).
+  semidefinite program (Eq. (16)).
 * `Papers.«arxiv-2509.00956».ConicProgramFeasible` and
   `Papers.«arxiv-2509.00956».conicProgramValue`: feasible predicate and optimal value of the
-  repaired conic SDP reformulation (`\label{prop:SDP_reformulation}`).
+  repaired conic SDP reformulation (Proposition 5).
 
 ## Main statements
 
 * `Papers.«arxiv-2509.00956».inner_dual_weak_duality`,
   `Papers.«arxiv-2509.00956».inner_dual_strong_duality`, and
   `Papers.«arxiv-2509.00956».isGreatest_innerDualObjective`: weak duality, strong duality, and
-  explicit dual attainment for `\eqref{eq:inner_dual}`.
+  explicit dual attainment for Eq. (16).
 * `Papers.«arxiv-2509.00956».entropyRegGelbrich_le_iff_lmi`: exact LMI equivalence for the
   entropy-regularized Gelbrich ball constraint `G_ε(S₁, M) ≤ ρ` (`0 < ε`).
 * `Papers.«arxiv-2509.00956».conicProgramFeasible_iff` and
   `Papers.«arxiv-2509.00956».traceLowerValue_eq_conicProgramValue`: exact equivalence between
   the finite-dimensional maximin trace program and the conic SDP
-  (`\label{prop:SDP_reformulation}`).
+  (Proposition 5).
 
 ## Source correspondence
 
-* Appendix (`\eqref{eq:inner_dual}`): `innerDualFeasible`, `innerDualObjective`,
+* Appendix (Eq. (16)): `innerDualFeasible`, `innerDualObjective`,
   `inner_dual_weak_duality`, `inner_dual_strong_duality`, `isGreatest_innerDualObjective`.
-* Appendix (`\label{prop:SDP_reformulation}`): `entropyRegGelbrich_le_iff_lmi`,
+* Appendix (Proposition 5): `entropyRegGelbrich_le_iff_lmi`,
   `ConicProgramFeasible`, `conicProgramFeasible_iff`, `conicProgramValue`,
   `traceLowerValue_eq_conicProgramValue`.
 -/
@@ -77,7 +77,7 @@ section InnerDualLMI
 
 variable {T d m p : ℕ}
 
-/-- Feasible set of `(Γ, F)` in the inner dual semidefinite program `\eqref{eq:inner_dual}` at
+/-- Feasible set of `(Γ, F)` in the inner dual semidefinite program (Eq. (16)) at
 noise covariances `(Wmat, Vmat)`. -/
 def innerDualFeasible (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ)
@@ -106,7 +106,7 @@ theorem innerDualFeasible_def (plant : LtvPlant T d m p)
           ((stackedH plant)ᵀ * stackedQ Q * stackedG plant * Wmat * (stackedD plant)ᵀ +
             (1 / 2 : ℝ) • x.1)ᵀ
           (stackedD plant * Wmat * (stackedD plant)ᵀ + Vmat)).PosSemidef } := by
-  rw [innerDualFeasible]
+  let _ := plant; rw [innerDualFeasible]
 
 /-- Membership characterization for `innerDualFeasible`. -/
 @[simp]
@@ -124,10 +124,10 @@ theorem mem_innerDualFeasible (plant : LtvPlant T d m p)
           ((stackedH plant)ᵀ * stackedQ Q * stackedG plant * Wmat * (stackedD plant)ᵀ +
             (1 / 2 : ℝ) • Γ)ᵀ
           (stackedD plant * Wmat * (stackedD plant)ᵀ + Vmat)).PosSemidef := by
-  rw [innerDualFeasible_def]; rfl
+  rw [innerDualFeasible_def (plant := plant)]; rfl
 
 /-- Objective function `\mathrm{Tr}(G^\top Q G W) - \mathrm{Tr}(M^{-1} F)` of the inner dual
-semidefinite program `\eqref{eq:inner_dual}`. -/
+semidefinite program (Eq. (16)). -/
 def innerDualObjective (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (Wmat : Matrix (Fin (T + 1) × Fin d) (Fin (T + 1) × Fin d) ℝ)
@@ -143,7 +143,7 @@ theorem innerDualObjective_def (plant : LtvPlant T d m p)
     innerDualObjective plant Q R Wmat F =
       ((stackedG plant)ᵀ * stackedQ Q * stackedG plant * Wmat).trace -
         ((traceMatrixM plant Q R)⁻¹ * F).trace := by
-  rw [innerDualObjective]
+  let _ := plant; rw [innerDualObjective]
 
 private lemma trace_quad_expansion (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
@@ -316,7 +316,7 @@ private lemma traceObjective_eq_innerDual_completion (plant : LtvPlant T d m p)
     trace_quad_expansion plant Q R hQ hW.isHermitian U Vmat, hXB, hcross1]
   linarith [hcomp, hquadUΓ]
 
-/-- Weak duality for the inner dual LMI `\eqref{eq:inner_dual}`: every dual-feasible `(Γ, F)`
+/-- Weak duality for the inner dual LMI (Eq. (16)): every dual-feasible `(Γ, F)`
 lower-bounds `traceObjective plant Q R U q Wmat Vmat` for every causal `U` and offset `q`. -/
 theorem inner_dual_weak_duality (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
@@ -417,7 +417,7 @@ theorem isGreatest_innerDualObjective (plant : LtvPlant T d m p)
   exact ⟨Γ, F, hfeas, hlub, hobj_eq.trans (hglb.csInf_eq ⟨_, Uopt, hUopt, 0, rfl⟩).symm⟩
 
 /-- Strong duality between the inner LQG minimization and the inner dual LMI
-`\eqref{eq:inner_dual}` at positive-definite noise covariances `(Wmat, Vmat)`. -/
+(Eq. (16)) at positive-definite noise covariances `(Wmat, Vmat)`. -/
 theorem inner_dual_strong_duality (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (hQ : ∀ t, (Q t).PosSemidef) (hR : ∀ t, (R t).PosDef)
@@ -676,8 +676,8 @@ open scoped ContinuousFunctionalCalculus
 
 variable {T d m p : ℕ}
 
-/-- Feasible predicate for the repaired conic SDP reformulation (`\label{prop:SDP_reformulation}`)
-of the finite-dimensional trace lower bound `\eqref{eq:trace_lowerbound}`. -/
+/-- Feasible predicate for the repaired conic SDP reformulation (Proposition 5)
+of the finite-dimensional trace lower bound (Eq. (10)). -/
 def ConicProgramFeasible (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ)
     (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
@@ -899,7 +899,7 @@ theorem conicProgramFeasible_iff (plant : LtvPlant T d m p)
         fun t ↦ (hEv_ex t).choose_spec.2.2.2,
         hblock⟩
 
-/-- Optimal value of the repaired conic SDP reformulation (`\label{prop:SDP_reformulation}`). -/
+/-- Optimal value of the repaired conic SDP reformulation (Proposition 5). -/
 def conicProgramValue (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
@@ -933,7 +933,7 @@ theorem conicProgramValue_def (plant : LtvPlant T d m p)
           ConicProgramFeasible plant Q Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv
             Γ F X₀ W V Ex₀ Ew Ev ∧
           val = innerDualObjective plant Q R (stackedCovW X₀ W) F } := by
-  rw [conicProgramValue]
+  let _ := plant; rw [conicProgramValue]
 
 private lemma sSup_eq_of_subset_of_cofinal {S₁ S₂ : Set ℝ}
     (hsub : S₁ ⊆ S₂) (hcof : ∀ x ∈ S₂, ∃ y ∈ S₁, x ≤ y) :
@@ -958,7 +958,7 @@ private lemma sSup_eq_of_subset_of_cofinal {S₁ S₂ : Set ℝ}
         exact hxy.trans (hM hy)
       rw [Real.sSup_of_not_bddAbove hbdd₁, Real.sSup_of_not_bddAbove hbdd₂]
 
-/-- Appendix Proposition 5 (`\label{prop:SDP_reformulation}`): for `0 < ε` and positive-definite
+/-- Appendix Proposition 5: for `0 < ε` and positive-definite
 reference and nominal covariances and control weights, the finite-dimensional trace lower bound
 `traceLowerValue` equals the optimal value `conicProgramValue` of the repaired conic SDP. -/
 theorem traceLowerValue_eq_conicProgramValue (plant : LtvPlant T d m p)
@@ -999,5 +999,8 @@ theorem traceLowerValue_eq_conicProgramValue (plant : LtvPlant T d m p)
 end Prop5ConicReformulation
 
 end
+
+attribute [nolint defsWithUnderscore] innerDualFeasible innerDualObjective ConicProgramFeasible
+  conicProgramValue
 
 end Papers.arxiv_2509_00956

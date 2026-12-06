@@ -11,13 +11,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.KineticTransport.KernelInterpolation
 public import PaperLib.Analysis.KineticTransport.RelativisticVelocity
 public import PaperLib.Analysis.KineticTransport.VlasovPoisson
 public import PaperLib.Analysis.ODE.NonautonomousFlow
 public import PaperLib.Analysis.ParabolicCauchyRegularity.JapaneseBracketHolder
 public import Mathlib.Analysis.InnerProductSpace.Calculus
 
+import PaperLib.Analysis.KineticTransport.KernelInterpolation
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
@@ -56,7 +56,7 @@ Specification file `relativistic_Vlasov_equation.tex`:
 eqs. `(1.1)`--`(1.6)`, `(1.8)`, `(2.11)`, and `(3.1)`--`(3.6)`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,7 +76,7 @@ variable (α C_w : ℝ) (w : EuclideanSpace ℝ (Fin 3) → ℝ)
 /-- Short-range interaction potential $w : \mathbb{R}^3 \to \mathbb{R}$ with $1 < \alpha < 2$ and
 $C_w > 0$: $w \in C^1(\mathbb{R}^3 \setminus \{0\})$ with $|w(x)| \le C_w \|x\|^{-\alpha}$ and
 $\|\nabla w(x)\| \le C_w \|x\|^{-(\alpha+1)}$ for $x \ne 0$. -/
-def ShortRangePotential : Prop :=
+@[expose, nolint defsWithUnderscore] def ShortRangePotential : Prop :=
   1 < α ∧ α < 2 ∧ 0 < C_w ∧ ContDiffOn ℝ 1 w {0}ᶜ ∧ ∀ x : EuclideanSpace ℝ (Fin 3), x ≠ 0 →
     |w x| ≤ C_w * ‖x‖ ^ (-α) ∧ ‖gradient w x‖ ≤ C_w * ‖x‖ ^ (-(α + 1))
 
@@ -86,7 +86,7 @@ lemma ShortRangePotential_def : ShortRangePotential α C_w w = (1 < α ∧ α < 
 
 /-- Short-range singular vector kernel $K : \mathbb{R}^3 \to \mathbb{R}^3$ with $1 < \alpha < 2$
 and $C_w > 0$: $K$ is measurable and $\|K(x)\| \le C_w \|x\|^{-(\alpha+1)}$ for $x \ne 0$. -/
-def ShortRangeKernel : Prop :=
+@[expose, nolint defsWithUnderscore] def ShortRangeKernel : Prop :=
   1 < α ∧ α < 2 ∧ 0 < C_w ∧ Measurable K ∧
     ∀ x : EuclideanSpace ℝ (Fin 3), x ≠ 0 → ‖K x‖ ≤ C_w * ‖x‖ ^ (-(α + 1))
 
@@ -97,12 +97,12 @@ end PotentialDefs
 variable {α C_w : ℝ} {w : EuclideanSpace ℝ (Fin 3) → ℝ}
   {K : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
 
-@[simp, grind =] lemma ShortRangePotential_iff :
+@[grind =] lemma ShortRangePotential_iff :
     ShortRangePotential α C_w w ↔ 1 < α ∧ α < 2 ∧ 0 < C_w ∧ ContDiffOn ℝ 1 w {0}ᶜ ∧
       ∀ x : EuclideanSpace ℝ (Fin 3), x ≠ 0 →
         |w x| ≤ C_w * ‖x‖ ^ (-α) ∧ ‖gradient w x‖ ≤ C_w * ‖x‖ ^ (-(α + 1)) := Iff.rfl
 
-@[simp, grind =] lemma ShortRangeKernel_iff :
+@[grind =] lemma ShortRangeKernel_iff :
     ShortRangeKernel α C_w K ↔ 1 < α ∧ α < 2 ∧ 0 < C_w ∧ Measurable K ∧
       ∀ x : EuclideanSpace ℝ (Fin 3), x ≠ 0 → ‖K x‖ ≤ C_w * ‖x‖ ^ (-(α + 1)) := Iff.rfl
 
@@ -159,7 +159,7 @@ variable (h : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ)
   (f : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ)
 
 /-- Macroscopic spatial density $\rho_h(x) = \int_{\mathbb{R}^3} h(x, p)\,dp$. -/
-def momentumAverage (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
+@[expose, nolint defsWithUnderscore] def momentumAverage (x : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ∫ p : EuclideanSpace ℝ (Fin 3), h x p
 
 lemma momentumAverage_def : momentumAverage h = fun x ↦ ∫ p : EuclideanSpace ℝ (Fin 3), h x p := rfl
@@ -181,6 +181,7 @@ end
 
 /-- Self-consistent interaction force field
 $E(t, x) = \beta \int_{\mathbb{R}^3} \rho_{f(t)}(y) \nabla w(x - y)\,dy$. -/
+@[expose, nolint defsWithUnderscore]
 def selfForceField (t : ℝ) (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   β • ∫ y : EuclideanSpace ℝ (Fin 3), momentumAverage (f t) y • gradient w (x - y)
 
@@ -238,7 +239,7 @@ variable (α η₀ : ℝ) (E : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanS
 \mathbb{R}^3 \to \mathbb{R}^3$: continuity of $E$ and $\nabla_x E$, spatial $C^1$ regularity, and
 $\sup_{t \ge 0} \bigl((1 + t)^{\alpha+1} \|E(t)\|_{L^\infty_x} +
 (1 + t)^{\alpha+2} \|\nabla_x E(t)\|_{L^\infty_x}\bigr) \le \eta_0$. -/
-def IsDecayingForceField : Prop :=
+@[expose, nolint defsWithUnderscore] def IsDecayingForceField : Prop :=
   Continuous (Function.uncurry E) ∧ (∀ t : ℝ, ContDiff ℝ 1 (E t)) ∧
     Continuous (fun q : ℝ × EuclideanSpace ℝ (Fin 3) ↦ fderiv ℝ (E q.1) q.2) ∧
     ∀ t : ℝ, 0 ≤ t → ∀ x y : EuclideanSpace ℝ (Fin 3),
@@ -254,7 +255,7 @@ lemma IsDecayingForceField_def : IsDecayingForceField α η₀ E =
 $f^0 : \mathbb{R}^3 \times \mathbb{R}^3 \to \mathbb{R}$: $f^0 \in C^1$, $f^0 \ge 0$, and
 $\langle x \rangle^s \langle p \rangle^8 |f^0(x, p)| +
 \langle x \rangle^s \langle p \rangle^9 \|D_{(x, p)} f^0(x, p)\| \le \eta$. -/
-def IsSmallInitialData : Prop :=
+@[expose, nolint defsWithUnderscore] def IsSmallInitialData : Prop :=
   ContDiff ℝ 1 (Function.uncurry f₀) ∧ (∀ x p : EuclideanSpace ℝ (Fin 3), 0 ≤ f₀ x p) ∧
     ∀ x p : EuclideanSpace ℝ (Fin 3),
       TauCeti.PDE.japaneseBracket x ^ s * TauCeti.PDE.japaneseBracket p ^ 8 * |f₀ x p| +
@@ -272,7 +273,7 @@ end HypDefs
 section DecayingFieldAPI
 variable {α η₀ : ℝ} {E : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
 
-@[simp, grind =] lemma IsDecayingForceField_iff :
+@[grind =] lemma IsDecayingForceField_iff :
     IsDecayingForceField α η₀ E ↔ Continuous (Function.uncurry E) ∧
       (∀ t : ℝ, ContDiff ℝ 1 (E t)) ∧
       Continuous (fun q : ℝ × EuclideanSpace ℝ (Fin 3) ↦ fderiv ℝ (E q.1) q.2) ∧
@@ -315,7 +316,7 @@ end DecayingFieldAPI
 section SmallDataAPI
 variable {s η : ℝ} {f₀ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ}
 
-@[simp, grind =] lemma IsSmallInitialData_iff :
+@[grind =] lemma IsSmallInitialData_iff :
     IsSmallInitialData s η f₀ ↔ ContDiff ℝ 1 (Function.uncurry f₀) ∧
       (∀ x p : EuclideanSpace ℝ (Fin 3), 0 ≤ f₀ x p) ∧ ∀ x p : EuclideanSpace ℝ (Fin 3),
         TauCeti.PDE.japaneseBracket x ^ s * TauCeti.PDE.japaneseBracket p ^ 8 * |f₀ x p| +
@@ -366,7 +367,7 @@ variable (c : WithTop ℝ) (β : ℝ) (w : EuclideanSpace ℝ (Fin 3) → ℝ)
 \mathbb{R}^3 \to [0, \infty)$ to the relativistic ($1 \le c < \infty$) or non-relativistic
 ($c = \infty$) Vlasov equation with initial data $f^0$, coupling $\beta$, potential $w$, and
 compact-time bounded $C^1_b$ self-consistent force field. -/
-def IsClassicalVlasovSol : Prop :=
+@[expose, nolint defsWithUnderscore] def IsClassicalVlasovSol : Prop :=
   (∀ x p, f 0 x p = f₀ x p) ∧
   (∀ t : ℝ, 0 ≤ t → ∀ x p : EuclideanSpace ℝ (Fin 3), 0 ≤ f t x p) ∧
   ContDiffOn ℝ 1 (fun q : ℝ × EuclideanSpace ℝ (Fin 3) ×
@@ -402,7 +403,7 @@ lemma IsClassicalVlasovSol_def : IsClassicalVlasovSol c β w f₀ f = ((∀ x p,
         fderiv ℝ (fun u ↦ f t x u) p (selfForceField β w f t x) = 0) := rfl
 end VlasovDef
 
-@[simp, grind =] lemma IsClassicalVlasovSol_iff
+@[grind =] lemma IsClassicalVlasovSol_iff
     {c : WithTop ℝ} {β : ℝ} {w : EuclideanSpace ℝ (Fin 3) → ℝ}
     {f₀ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ}
     {f : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ} :
@@ -528,6 +529,7 @@ variable (c : WithTop ℝ) (E : ℝ → EuclideanSpace ℝ (Fin 3) → Euclidean
 
 /-- Nonautonomous characteristic ODE vector field on $\mathbb{R}^3 \times \mathbb{R}^3$:
 $(s, (x, p)) \mapsto \bigl(v_c(p), E(\max(s, 0), x)\bigr)$. -/
+@[expose, nolint defsWithUnderscore]
 def charVecField (s : ℝ) (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
   (KineticTransport.relativisticVelocity c z.2, E (max s 0) z.1)
@@ -540,15 +542,17 @@ lemma charVecField_def : charVecField c E =
 
 /-- Global phase-space characteristic flow $\Xi_c(s, t, x, p)$ evaluated at time $s$ with
 initial condition $\Xi_c(t, t, x, p) = (x, p)$. -/
-def charFlow (s t : ℝ) (x p : EuclideanSpace ℝ (Fin 3)) :
+@[expose, nolint defsWithUnderscore] def charFlow (s t : ℝ) (x p : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
   ODE.nonautFlowGlobal (charVecField c E) t (x, p) s
 
 /-- Spatial component $\mathcal{X}_c(s, t, x, p)$ of the global characteristic flow. -/
+@[expose, nolint defsWithUnderscore]
 def charX (s t : ℝ) (x p : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   (charFlow c E s t x p).1
 
 /-- Momentum component $\mathcal{P}_c(s, t, x, p)$ of the global characteristic flow. -/
+@[expose, nolint defsWithUnderscore]
 def charP (s t : ℝ) (x p : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   (charFlow c E s t x p).2
 
@@ -644,12 +648,14 @@ variable (c : WithTop ℝ)
 
 /-- Forward relativistic free flow $\Phi_c^{\mathrm{free}}(t)(x, p) = (x + t v_c(p), p)$,
 defined via `MeasureTheory.kineticFlow`. -/
+@[expose, nolint defsWithUnderscore]
 def freeFlow (t : ℝ) (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
   MeasureTheory.kineticFlow (KineticTransport.relativisticVelocity c) t z
 
 /-- Backward relativistic free flow $\Phi_c^{\mathrm{free}}(t)^{-1}(x, p) =
 (x - t v_c(p), p)$, defined via `MeasureTheory.kineticFlow` at time `-t`. -/
+@[expose, nolint defsWithUnderscore]
 def freeFlowInv (t : ℝ) (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
   MeasureTheory.kineticFlow (KineticTransport.relativisticVelocity c) (-t) z
@@ -701,12 +707,14 @@ variable (E : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3))
 
 /-- Finite-time classical wave operator
 $\mathcal{W}_c(t) = \Phi_c^{\mathrm{free}}(t)^{-1} \circ \Phi_c(t)$. -/
+@[expose, nolint defsWithUnderscore]
 def finiteWaveOp (t : ℝ) (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
   freeFlowInv c t (charFlow c E t 0 z.1 z.2)
 
 /-- Inverse finite-time classical wave operator
 $\mathcal{W}_c(t)^{-1} = \Phi_c(t)^{-1} \circ \Phi_c^{\mathrm{free}}(t)$. -/
+@[expose, nolint defsWithUnderscore]
 def finiteWaveOpInv (t : ℝ) (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
   charFlow c E 0 t (freeFlow c t z).1 (freeFlow c t z).2
@@ -727,6 +735,7 @@ end FiniteWaveOpAPI
 
 /-- Limiting classical wave operator $\mathcal{W}_c^+(x, p) = (\mathcal{X}_c^+(x, p),
 \mathcal{P}_c^+(x, p))$ defined via improper Bochner integrals on $(0, \infty)$. -/
+@[expose, nolint defsWithUnderscore]
 def limitingWaveOp (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
   (z.1 - ∫ τ in Set.Ioi (0 : ℝ), τ • KineticTransport.relativisticJacobian c
@@ -734,11 +743,13 @@ def limitingWaveOp (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)
    z.2 + ∫ τ in Set.Ioi (0 : ℝ), E τ (charX c E τ 0 z.1 z.2))
 
 /-- Inverse limiting classical wave operator $(\mathcal{W}_c^+)^{-1}$ via `Function.invFun`. -/
+@[expose, nolint defsWithUnderscore]
 def limitingWaveOpInv : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) →
     EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3) :=
   Function.invFun (limitingWaveOp c E)
 
 /-- Asymptotic scattering state $f_c^+(x, p) = f^0\bigl((\mathcal{W}_c^+)^{-1}(x, p)\bigr)$. -/
+@[expose, nolint defsWithUnderscore]
 def scatteringProfile (f₀ : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ)
     (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) : ℝ :=
   f₀ (limitingWaveOpInv c E z).1 (limitingWaveOpInv c E z).2

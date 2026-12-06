@@ -26,14 +26,16 @@ Romance (`arXiv:2503.19927v1`), proved under standard Lean axioms:
    and conversely every `pageRankVec P α v` (`v ∈ stdSimplexInterior V`) is realized as a
    stationary distribution via `M = Matrix.vecMulVec (fun _ ↦ 1) v`
    (`mpr_stationary_of_pageRankVec`).
-2. **Localization equivalence** (first corollary to `\label{thm:matrixPR}`): for every node `i`,
-   the matrix-personalization localization set `mprLocalization P α i` coincides with
-   `prLocalization P α i` (`mprLocalization_eq_prLocalization`).
-3. **Complete and ranking control equivalence** (second corollary to `\label{thm:matrixPR}`):
-   complete control (`mpr_completeControl_iff`), total-preorder ranking control via
-   `IsPreorder`, `Std.Total`, and `RepresentsTotalPreorder` (`mpr_preorder_rankingControl_iff`),
-   and strict-order ranking control (`mpr_strictOrder_rankingControl_iff`) under matrix
-   personalization coincide with the corresponding standard PageRank notions.
+2. **Localization equivalence** (Corollary 1, `content_PRcontrol.tex:757-759`, following
+   Theorem 14): for every node `i`, the matrix-personalization localization set
+   `mprLocalization P α i` coincides with `prLocalization P α i`
+   (`mprLocalization_eq_prLocalization`).
+3. **Complete and ranking control equivalence** (Corollary 2, `content_PRcontrol.tex:762-764`,
+   following Theorem 14): complete control (`mpr_completeControl_iff`), total-preorder ranking
+   control via `IsPreorder`, `Std.Total`, and `RepresentsTotalPreorder`
+   (`mpr_preorder_rankingControl_iff`), and strict-order ranking control
+   (`mpr_strictOrder_rankingControl_iff`) under matrix personalization coincide with the
+   corresponding standard PageRank notions.
 
 ## Main declarations
 
@@ -50,18 +52,27 @@ Romance (`arXiv:2503.19927v1`), proved under standard Lean axioms:
 ## Source correspondence
 
 - `content_PRcontrol.tex` (`arXiv:2503.19927v1`), Section 4.3.2:
-  - Theorem `\label{thm:matrixPR}` and its rank-one converse remark:
+  - Theorem 14 (`content_PRcontrol.tex:729-734`) and its rank-one converse remark
+    (`content_PRcontrol.tex:753`):
     `existsUnique_stationary_mprGoogleMatrix`, `mpr_stationary_eq_pageRankVec`,
     `mpr_stationary_of_pageRankVec`.
-  - First corollary (localization equivalence `\mathcal{MPR}(i) = \mathcal{PR}(i)`):
+  - Corollary 1 (`content_PRcontrol.tex:757-759`, localization equivalence
+    `MPR(i) = PR(i)`):
     `mprLocalization`, `mem_mprLocalization_iff`, `mprLocalization_eq_prLocalization`.
-  - Second corollary (complete and ranking control equivalence):
+  - Corollary 2 (`content_PRcontrol.tex:762-764`, complete and ranking control equivalence):
     `mpr_completeControl_iff`, `mpr_preorder_rankingControl_iff`,
     `mpr_strictOrder_rankingControl_iff`.
 
 ## Formalization Notes
 
-- None.
+- `mpr_stationary_eq_pageRankVec` holds for any row-stochastic matrix `M` and `π ∈ stdSimplexSet V`.
+- `existsUnique_stationary_mprGoogleMatrix`, `mprLocalization`, `mpr_completeControl_iff`,
+  `mpr_preorder_rankingControl_iff`, and `mpr_strictOrder_rankingControl_iff` require entrywise
+  strict positivity `∀ r c, 0 < M r c` (parallel to `v ∈ stdSimplexInterior V` in standard
+  PageRank), ensuring stationary uniqueness without assuming irreducibility of `P` and keeping
+  `mprLocalization P α i` equal to the open interval `prLocalization P α i` (whereas rank-one
+  boundary matrices `M = 1 ⊗ e_iᵀ` would attain the closed upper endpoint `X i i`). See
+  `README.md#formalization-notes`.
 -/
 
 namespace Papers.arxiv_2503_19927
@@ -91,8 +102,9 @@ private lemma vecMul_mem_stdSimplexInterior {π : V → ℝ} (hπ : π ∈ stdSi
     exact hπ_sum
 
 /-- Existence and uniqueness of a positive unit-sum stationary distribution for the
-matrix-personalization Google matrix `mprGoogleMatrix P α M` (`\eqref{eq:PMPageRank}`) when `P`
-and `M` are row-stochastic, `M` is entrywise strictly positive, and `α ∈ (0, 1)`. -/
+matrix-personalization Google matrix `mprGoogleMatrix P α M` (Eq. (6),
+`content_PRcontrol.tex:150`) when `P` and `M` are row-stochastic, `M` is entrywise strictly
+positive, and `α ∈ (0, 1)`. -/
 theorem existsUnique_stationary_mprGoogleMatrix [Nonempty V] {P M : Matrix V V ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ V) (hM : M ∈ Matrix.rowStochastic ℝ V)
     (hM_pos : ∀ r c, 0 < M r c) {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
@@ -121,11 +133,11 @@ theorem existsUnique_stationary_mprGoogleMatrix [Nonempty V] {P M : Matrix V V �
     have hmem'' := mem_stdSimplexInterior_iff.mp hmem'
     huniq π' ⟨hmem''.1, hmem''.2, hstat'⟩⟩
 
-/-- **Matrix personalization PageRank equivalence** (`\label{thm:matrixPR}`, forward direction):
-any stationary distribution `π ∈ stdSimplexSet V` of `mprGoogleMatrix P α M` (for row-stochastic
-`P, M` and `α ∈ (0, 1)`) equals the standard PageRank vector `pageRankVec P α (π ᵥ* M)` with
-effective personalization vector `v := π ᵥ* M ∈ stdSimplexSet V` (and `v ∈ stdSimplexInterior V`
-when `M` is entrywise positive). -/
+/-- **Matrix personalization PageRank equivalence** (Theorem 14, `content_PRcontrol.tex:729-734`,
+forward direction): any stationary distribution `π ∈ stdSimplexSet V` of `mprGoogleMatrix P α M`
+(for row-stochastic `P, M` and `α ∈ (0, 1)`) equals the standard PageRank vector
+`pageRankVec P α (π ᵥ* M)` with effective personalization vector `v := π ᵥ* M ∈ stdSimplexSet V`
+(and `v ∈ stdSimplexInterior V` when `M` is entrywise positive). -/
 theorem mpr_stationary_eq_pageRankVec {P M : Matrix V V ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ V) (hM : M ∈ Matrix.rowStochastic ℝ V)
     {α : ℝ} (hα : α ∈ Set.Ioo 0 1) {π : V → ℝ} (hπ : π ∈ stdSimplexSet V)
@@ -160,10 +172,10 @@ theorem mpr_stationary_eq_pageRankVec {P M : Matrix V V ℝ}
   exact ⟨hv_simplex, hgoogle,
     pageRankVec_eq_of_vecMul_googleMatrix hP hα.1.le hα.2 hπ_sum hgoogle⟩
 
-/-- **Matrix personalization PageRank equivalence** (`\label{thm:matrixPR}`, converse direction):
-for any `v ∈ stdSimplexInterior V`, the rank-one matrix `M := Matrix.vecMulVec (fun _ ↦ 1) v` is
-row-stochastic with strictly positive entries and realizes `pageRankVec P α v` as a stationary
-vector of `mprGoogleMatrix P α M`. -/
+/-- **Matrix personalization PageRank equivalence** (Theorem 14 converse,
+`content_PRcontrol.tex:753`): for any `v ∈ stdSimplexInterior V`, the rank-one matrix
+`M := Matrix.vecMulVec (fun _ ↦ 1) v` is row-stochastic with strictly positive entries and
+realizes `pageRankVec P α v` as a stationary vector of `mprGoogleMatrix P α M`. -/
 theorem mpr_stationary_of_pageRankVec {P : Matrix V V ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ V) {α : ℝ} (hα : α ∈ Set.Ioo 0 1)
     {v : V → ℝ} (hv : v ∈ stdSimplexInterior V) :
@@ -203,7 +215,7 @@ def mprLocalization (P : Matrix V V ℝ) (α : ℝ) (i : V) : Set ℝ :=
         ∃ π ∈ stdSimplexInterior V, π ᵥ* mprGoogleMatrix P α M = π ∧ π i = x :=
   Iff.rfl
 
-/-- **Localization equivalence for MPR** (localization corollary to `\label{thm:matrixPR}`):
+/-- **Localization equivalence for MPR** (Corollary 1, `content_PRcontrol.tex:757-759`):
 for row-stochastic `P`, `α ∈ (0, 1)`, and `i : V`, the localization set of node `i` under
 matrix personalization PageRank coincides with `prLocalization P α i`. -/
 theorem mprLocalization_eq_prLocalization {P : Matrix V V ℝ}
@@ -221,9 +233,9 @@ theorem mprLocalization_eq_prLocalization {P : Matrix V V ℝ}
     exact ⟨Matrix.vecMulVec (fun _ ↦ (1 : ℝ)) v, hM, hM_pos, pageRankVec P α v,
       pageRankVec_mem_stdSimplexInterior hP hα.1.le hα.2 hv, hstat, rfl⟩
 
-/-- **Complete control equivalence for MPR** (complete-control corollary to
-`\label{thm:matrixPR}`): a target vector `π₀ ∈ stdSimplexInterior V` is a stationary distribution
-of `mprGoogleMatrix P α M` for some positive row-stochastic matrix `M` if and only if
+/-- **Complete control equivalence for MPR** (Corollary 2, `content_PRcontrol.tex:762-764`):
+a target vector `π₀ ∈ stdSimplexInterior V` is a stationary distribution of
+`mprGoogleMatrix P α M` for some positive row-stochastic matrix `M` if and only if
 `π₀ = pageRankVec P α v` for some `v ∈ stdSimplexInterior V` (equivalently,
 `∀ j : V, α * (π₀ ᵥ* P) j < π₀ j`). -/
 theorem mpr_completeControl_iff {P : Matrix V V ℝ}
@@ -241,10 +253,10 @@ theorem mpr_completeControl_iff {P : Matrix V V ℝ}
     obtain ⟨hM, hM_pos, hstat⟩ := mpr_stationary_of_pageRankVec hP hα hv
     exact ⟨Matrix.vecMulVec (fun _ ↦ (1 : ℝ)) v, hM, hM_pos, hstat⟩
 
-/-- **Total-preorder ranking control equivalence for MPR** (ranking-control corollary to
-`\label{thm:matrixPR}`): full total-preorder ranking control holds under matrix personalization
-PageRank if and only if it holds under standard PageRank (and, on nonempty `V`, if and only if
-`∀ j : V, α * ∑ i : V, P i j < 1`). -/
+/-- **Total-preorder ranking control equivalence for MPR** (Corollary 2,
+`content_PRcontrol.tex:762-764`): full total-preorder ranking control holds under matrix
+personalization PageRank if and only if it holds under standard PageRank (and, on nonempty `V`, if
+and only if `∀ j : V, α * ∑ i : V, P i j < 1`). -/
 theorem mpr_preorder_rankingControl_iff {P : Matrix V V ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ V) {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :
     (∀ r : V → V → Prop, IsPreorder V r → Std.Total r →
@@ -266,8 +278,8 @@ theorem mpr_preorder_rankingControl_iff {P : Matrix V V ℝ}
     exact ⟨M, hM, hM_pos, pageRankVec P α v,
       pageRankVec_mem_stdSimplexInterior hP hα.1.le hα.2 hv, hstat, hreal⟩
 
-/-- **Strict-order ranking control equivalence for MPR** (ranking-control corollary to
-`\label{thm:matrixPR}`): full strict linear-order ranking control holds under matrix
+/-- **Strict-order ranking control equivalence for MPR** (Corollary 2,
+`content_PRcontrol.tex:762-764`): full strict linear-order ranking control holds under matrix
 personalization PageRank if and only if it holds under standard PageRank. -/
 theorem mpr_strictOrder_rankingControl_iff {P : Matrix V V ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ V) {α : ℝ} (hα : α ∈ Set.Ioo 0 1) :

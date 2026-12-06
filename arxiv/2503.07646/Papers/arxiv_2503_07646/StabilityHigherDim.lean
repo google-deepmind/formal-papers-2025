@@ -75,18 +75,16 @@ we establish three spectral reductions:
 
 ## Source correspondence
 
-* Section III.B, unification of `\eqref{eq:condition1}`,
-  `\eqref{eq:attenuation_rates_1D}`, and `\eqref{eq:cond_1}`--`\eqref{eq:cond_3}`: Sections 1 and
-  3 below.
-* Section IV.B, Eq. (48), Section IV.D, Eqs. `\eqref{eq:connection_1}`,
-  `\eqref{eq:connection_2}`, `\eqref{eq:umax}`, Figs. 11--13, and Section V: Sections 2--5 below.
+* Section III.B, unification of Eqs. (25), (24), and (29)--(31): Sections 1 and 3 below.
+* Section IV.B, Eq. (48), Section IV.D, Eqs. (49), (50), (52), Figs. 11--13, and Section V:
+  Sections 2--5 below.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_07646
 
@@ -127,29 +125,31 @@ $f_i^{\mathrm{eq}}(\rho, \bm{j}) = f_i^{\mathrm{eq}}(\pi^*(\rho), \rho, \bm{j} /
 noncomputable def ddq3dConsEquilibrium {D : ℕ} (piStar : ℝ → ℝ) (ρ : ℝ) (j : Fin D → ℝ)
     (i : VelDD D) : ℝ := equilibriumPop (piStar ρ) ρ (fun α ↦ j α / ρ) i
 theorem ddq3dConsEquilibrium_def {D : ℕ} (piStar : ℝ → ℝ) (ρ : ℝ) (j : Fin D → ℝ) (i : VelDD D) :
-    ddq3dConsEquilibrium piStar ρ j i = equilibriumPop (piStar ρ) ρ (fun α ↦ j α / ρ) i := rfl
+    ddq3dConsEquilibrium piStar ρ j i = equilibriumPop (piStar ρ) ρ (fun α ↦ j α / ρ) i := by rfl
 @[simp] theorem ddq3dConsEquilibrium_apply {D : ℕ} (piStar : ℝ → ℝ) (ρ : ℝ) (j : Fin D → ℝ)
     (i : VelDD D) :
-    ddq3dConsEquilibrium piStar ρ j i = equilibriumPop (piStar ρ) ρ (fun α ↦ j α / ρ) i := rfl
+    ddq3dConsEquilibrium piStar ρ j i = equilibriumPop (piStar ρ) ρ (fun α ↦ j α / ρ) i := by rfl
 
 /-- Velocity partial derivative $\partial_v \Psi_\sigma(v, \pi^* + v^2)$ at fixed $\pi^*$. -/
 noncomputable def psiTripletDerivVel (σ : Vel1D) (v : ℝ) : ℝ :=
   match σ with | .neg => (-1 + 2 * v) / 2 | .zero => -2 * v | .pos => (1 + 2 * v) / 2
 theorem psiTripletDerivVel_def (σ : Vel1D) (v : ℝ) :
     psiTripletDerivVel σ v =
-      match σ with | .neg => (-1 + 2 * v) / 2 | .zero => -2 * v | .pos => (1 + 2 * v) / 2 := rfl
-@[simp] theorem psiTripletDerivVel_neg (v : ℝ) : psiTripletDerivVel .neg v = (-1 + 2 * v) / 2 := rfl
-@[simp] theorem psiTripletDerivVel_zero (v : ℝ) : psiTripletDerivVel .zero v = -2 * v := rfl
-@[simp] theorem psiTripletDerivVel_pos (v : ℝ) : psiTripletDerivVel .pos v = (1 + 2 * v) / 2 := rfl
+      match σ with | .neg => (-1 + 2 * v) / 2 | .zero => -2 * v | .pos => (1 + 2 * v) / 2 := by rfl
+@[simp] theorem psiTripletDerivVel_neg (v : ℝ) : psiTripletDerivVel .neg v = (-1 + 2 * v) / 2 :=
+  by rfl
+@[simp] theorem psiTripletDerivVel_zero (v : ℝ) : psiTripletDerivVel .zero v = -2 * v := by rfl
+@[simp] theorem psiTripletDerivVel_pos (v : ℝ) : psiTripletDerivVel .pos v = (1 + 2 * v) / 2 :=
+  by rfl
 
 /-- Pressure partial derivative $\partial_{\pi^*} \Psi_\sigma(v, \pi^* + v^2)$ at fixed $v$. -/
 noncomputable def psiTripletDerivPi (σ : Vel1D) : ℝ :=
   match σ with | .neg => 1 / 2 | .zero => -1 | .pos => 1 / 2
 theorem psiTripletDerivPi_def (σ : Vel1D) :
-    psiTripletDerivPi σ = match σ with | .neg => 1 / 2 | .zero => -1 | .pos => 1 / 2 := rfl
-@[simp] theorem psiTripletDerivPi_neg : psiTripletDerivPi .neg = 1 / 2 := rfl
-@[simp] theorem psiTripletDerivPi_zero : psiTripletDerivPi .zero = -1 := rfl
-@[simp] theorem psiTripletDerivPi_pos : psiTripletDerivPi .pos = 1 / 2 := rfl
+    psiTripletDerivPi σ = match σ with | .neg => 1 / 2 | .zero => -1 | .pos => 1 / 2 := by rfl
+@[simp] theorem psiTripletDerivPi_neg : psiTripletDerivPi .neg = 1 / 2 := by rfl
+@[simp] theorem psiTripletDerivPi_zero : psiTripletDerivPi .zero = -1 := by rfl
+@[simp] theorem psiTripletDerivPi_pos : psiTripletDerivPi .pos = 1 / 2 := by rfl
 
 @[simp] private theorem sum_psiTripletDerivVel (v : ℝ) :
     (∑ σ : Vel1D, psiTripletDerivVel σ v) = 0 := by
@@ -175,7 +175,7 @@ theorem ddq3dEqJacobianMomCoeff_def {D : ℕ} (piStarVal : ℝ) (u : Fin D → �
     (i : VelDD D) (γ : Fin D) :
     ddq3dEqJacobianMomCoeff piStarVal u i γ =
       psiTripletDerivVel (i γ) (u γ) *
-        ∏ α ∈ Finset.univ.erase γ, psiTriplet (i α) (u α) (eqDiagPressure piStarVal (u α)) := rfl
+        ∏ α ∈ Finset.univ.erase γ, psiTriplet (i α) (u α) (eqDiagPressure piStarVal (u α)) := by rfl
 
 /-- Density-sensitivity coefficient $\partial_\rho f_i^{\mathrm{eq}}$ on
 $\mathrm{D}D\mathrm{Q}3^D$. -/
@@ -192,7 +192,7 @@ theorem ddq3dEqJacobianRhoCoeff_def {D : ℕ} (piStarVal dPdrho : ℝ) (u : Fin 
           (-u γ * psiTripletDerivVel (i γ) (u γ) +
               (dPdrho - piStarVal) * psiTripletDerivPi (i γ)) *
             ∏ α ∈ Finset.univ.erase γ, psiTriplet (i α) (u α) (eqDiagPressure piStarVal (u α)) :=
-  rfl
+  by rfl
 
 /-- Exact $3^D \times 3^D$ linearized equilibrium Jacobian matrix on `VelDD D → ℝ`. -/
 noncomputable def ddq3dEqJacobian {D : ℕ} (piStarVal dPdrho : ℝ) (u : Fin D → ℝ) :
@@ -203,12 +203,12 @@ noncomputable def ddq3dEqJacobian {D : ℕ} (piStarVal dPdrho : ℝ) (u : Fin D 
 theorem ddq3dEqJacobian_def {D : ℕ} (piStarVal dPdrho : ℝ) (u : Fin D → ℝ) :
     ddq3dEqJacobian piStarVal dPdrho u = Matrix.of fun i l ↦
       ddq3dEqJacobianRhoCoeff piStarVal dPdrho u i +
-        ∑ γ : Fin D, ddq3dEqJacobianMomCoeff piStarVal u i γ * velCoord l γ := rfl
+        ∑ γ : Fin D, ddq3dEqJacobianMomCoeff piStarVal u i γ * velCoord l γ := by rfl
 @[simp] theorem ddq3dEqJacobian_apply {D : ℕ} (piStarVal dPdrho : ℝ) (u : Fin D → ℝ)
     (i l : VelDD D) :
     ddq3dEqJacobian piStarVal dPdrho u i l =
       ddq3dEqJacobianRhoCoeff piStarVal dPdrho u i +
-        ∑ γ : Fin D, ddq3dEqJacobianMomCoeff piStarVal u i γ * velCoord l γ := rfl
+        ∑ γ : Fin D, ddq3dEqJacobianMomCoeff piStarVal u i γ * velCoord l γ := by rfl
 
 /-- Action of `ddq3dEqJacobian` on any perturbation $\delta f$ via its density and momentum
 moments. -/
@@ -318,7 +318,7 @@ theorem hasDerivAt_ddq3dConsEquilibrium {D : ℕ} {piStar : ℝ → ℝ} {ρ dPd
   simp_rw [hφ0, Finset.mul_sum]; congr 1
   · ring
   · rw [Finset.sum_mul, ← Finset.sum_add_distrib]; refine Finset.sum_congr rfl fun γ _ ↦ ?_
-    dsimp [φ', ddq3dEqJacobianMomCoeff_def, drho, dj]; field_simp; ring
+    dsimp [φ']; rw [ddq3dEqJacobianMomCoeff_def]; dsimp [drho, dj]; field_simp; ring
 
 /-- Linearized $3^D \times 3^D$ LBGK collision operator
 $C = (1 - 2\beta) I + 2\beta J^{\mathrm{eq}}(\pi^*, d_P, \bm{u})$ on $\mathrm{D}D\mathrm{Q}3^D$. -/
@@ -328,7 +328,7 @@ noncomputable def ddq3dCollisionMatrix {D : ℕ} (β piStarVal dPdrho : ℝ) (u 
 theorem ddq3dCollisionMatrix_def {D : ℕ} (β piStarVal dPdrho : ℝ) (u : Fin D → ℝ) :
     ddq3dCollisionMatrix β piStarVal dPdrho u =
       (1 - 2 * β) • (1 : Matrix (VelDD D) (VelDD D) ℝ) +
-        (2 * β) • ddq3dEqJacobian piStarVal dPdrho u := rfl
+        (2 * β) • ddq3dEqJacobian piStarVal dPdrho u := by rfl
 
 /-- Fourier streaming diagonal matrix
 $S(\bm{k}) = \mathrm{diag}\!\left(e^{-\mathrm{i} \sum_\alpha k_\alpha c_{i\alpha}}\right)$ on
@@ -338,7 +338,7 @@ noncomputable def ddq3dStreamingDiag {D : ℕ} (k : Fin D → ℝ) : Matrix (Vel
     Complex.exp (-Complex.I * ((∑ α : Fin D, k α * velCoord i α : ℝ) : ℂ))
 theorem ddq3dStreamingDiag_def {D : ℕ} (k : Fin D → ℝ) :
     ddq3dStreamingDiag k = Matrix.diagonal fun i : VelDD D ↦
-      Complex.exp (-Complex.I * ((∑ α : Fin D, k α * velCoord i α : ℝ) : ℂ)) := rfl
+      Complex.exp (-Complex.I * ((∑ α : Fin D, k α * velCoord i α : ℝ) : ℂ)) := by rfl
 
 /-- Discrete $3^D \times 3^D$ Fourier amplification matrix $G = S(\bm{k}) C$ on
 $\mathrm{D}D\mathrm{Q}3^D$. -/
@@ -348,7 +348,7 @@ noncomputable def ddq3dAmplificationMatrix {D : ℕ} (β piStarVal dPdrho : ℝ)
 theorem ddq3dAmplificationMatrix_def {D : ℕ} (β piStarVal dPdrho : ℝ) (u k : Fin D → ℝ) :
     ddq3dAmplificationMatrix β piStarVal dPdrho u k =
       ddq3dStreamingDiag k * (ddq3dCollisionMatrix β piStarVal dPdrho u).map (algebraMap ℝ ℂ) :=
-  rfl
+  by rfl
 
 /-- Discrete $9 \times 9$ Fourier amplification matrix on $\mathrm{D}2\mathrm{Q}9$. -/
 noncomputable abbrev d2q9AmplificationMatrix (β piStarVal dPdrho : ℝ) (u k : Fin 2 → ℝ) :
@@ -361,8 +361,8 @@ def IsDDQ3DDiscreteStableAt {D : ℕ} (β piStarVal dPdrho : ℝ) (u k : Fin D �
 theorem isDDQ3DDiscreteStableAt_def {D : ℕ} (β piStarVal dPdrho : ℝ) (u k : Fin D → ℝ) :
     IsDDQ3DDiscreteStableAt β piStarVal dPdrho u k =
       (∀ z : ℂ, Polynomial.aeval z (ddq3dAmplificationMatrix β piStarVal dPdrho u k).charpoly = 0 →
-        ‖z‖ ≤ 1) := rfl
-@[simp] theorem isDDQ3DDiscreteStableAt_iff {D : ℕ} (β piStarVal dPdrho : ℝ) (u k : Fin D → ℝ) :
+        ‖z‖ ≤ 1) := by rfl
+theorem isDDQ3DDiscreteStableAt_iff {D : ℕ} (β piStarVal dPdrho : ℝ) (u k : Fin D → ℝ) :
     IsDDQ3DDiscreteStableAt β piStarVal dPdrho u k ↔
       ∀ z : ℂ, Polynomial.aeval z (ddq3dAmplificationMatrix β piStarVal dPdrho u k).charpoly = 0 →
         ‖z‖ ≤ 1 := Iff.rfl
@@ -373,8 +373,8 @@ def IsDDQ3DDiscreteStable {D : ℕ} (β piStarVal dPdrho : ℝ) (u : Fin D → �
   ∀ k : Fin D → ℝ, IsDDQ3DDiscreteStableAt β piStarVal dPdrho u k
 theorem isDDQ3DDiscreteStable_def {D : ℕ} (β piStarVal dPdrho : ℝ) (u : Fin D → ℝ) :
     IsDDQ3DDiscreteStable β piStarVal dPdrho u =
-      ∀ k : Fin D → ℝ, IsDDQ3DDiscreteStableAt β piStarVal dPdrho u k := rfl
-@[simp] theorem isDDQ3DDiscreteStable_iff {D : ℕ} (β piStarVal dPdrho : ℝ) (u : Fin D → ℝ) :
+      ∀ k : Fin D → ℝ, IsDDQ3DDiscreteStableAt β piStarVal dPdrho u k := by rfl
+theorem isDDQ3DDiscreteStable_iff {D : ℕ} (β piStarVal dPdrho : ℝ) (u : Fin D → ℝ) :
     IsDDQ3DDiscreteStable β piStarVal dPdrho u ↔
       ∀ k : Fin D → ℝ, IsDDQ3DDiscreteStableAt β piStarVal dPdrho u k := Iff.rfl
 
@@ -424,9 +424,9 @@ private theorem aeval_charpoly_eq_zero_of_left_intertwine
 def ddq3dMarginalProj {D : ℕ} (α : Fin D) : Matrix Vel1D (VelDD D) ℂ :=
   Matrix.of fun σ i ↦ if i α = σ then 1 else 0
 theorem ddq3dMarginalProj_def {D : ℕ} (α : Fin D) :
-    ddq3dMarginalProj α = Matrix.of fun σ i ↦ if i α = σ then 1 else 0 := rfl
+    ddq3dMarginalProj α = Matrix.of fun σ i ↦ if i α = σ then 1 else 0 := by rfl
 @[simp] theorem ddq3dMarginalProj_apply {D : ℕ} (α : Fin D) (σ : Vel1D) (i : VelDD D) :
-    ddq3dMarginalProj α σ i = if i α = σ then 1 else 0 := rfl
+    ddq3dMarginalProj α σ i = if i α = σ then 1 else 0 := by rfl
 
 /-- Right-inverse coordinate section $R_\alpha : \mathbb{C}^{\mathrm{Vel1D}} \to
 \mathbb{C}^{\mathrm{VelDD}\,D}$ supported on transverse rest velocities. -/
@@ -434,10 +434,10 @@ def ddq3dMarginalSection {D : ℕ} (α : Fin D) : Matrix (VelDD D) Vel1D ℂ :=
   Matrix.of fun i τ ↦ if i = Function.update (fun _ : Fin D ↦ Vel1D.zero) α τ then 1 else 0
 theorem ddq3dMarginalSection_def {D : ℕ} (α : Fin D) :
     ddq3dMarginalSection α = Matrix.of fun i τ ↦
-      if i = Function.update (fun _ : Fin D ↦ Vel1D.zero) α τ then 1 else 0 := rfl
+      if i = Function.update (fun _ : Fin D ↦ Vel1D.zero) α τ then 1 else 0 := by rfl
 @[simp] theorem ddq3dMarginalSection_apply {D : ℕ} (α : Fin D) (i : VelDD D) (τ : Vel1D) :
     ddq3dMarginalSection α i τ =
-      if i = Function.update (fun _ : Fin D ↦ Vel1D.zero) α τ then 1 else 0 := rfl
+      if i = Function.update (fun _ : Fin D ↦ Vel1D.zero) α τ then 1 else 0 := by rfl
 
 /-- `ddq3dMarginalSection α` is a right inverse to `ddq3dMarginalProj α`. -/
 theorem ddq3dMarginalProj_mul_section {D : ℕ} (α : Fin D) :
@@ -638,8 +638,9 @@ theorem isDDQ3DDiscreteStable_dim1_iff {β piStarVal dPdrho ςρ : ℝ}
       _ = ddq3dAmplificationMatrix β piStarVal (ςρ ^ 2) (fun _ : Fin 1 ↦ u)
             (Pi.single 0 (k 0)) * ddq3dMarginalSection (0 : Fin 1) := by
           rw [ddq3dMarginalSection_mul_proj_dim1, Matrix.one_mul]
-  exact h (k 0) z (aeval_charpoly_eq_zero_of_left_intertwine
-    ddq3dMarginalSection_mul_proj_dim1 hRG hz)
+  have hk := (isD1Q3DiscreteStable_iff _ _ _).mp h (k 0)
+  rw [isD1Q3DiscreteStableAt_def] at hk
+  exact hk z (aeval_charpoly_eq_zero_of_left_intertwine ddq3dMarginalSection_mul_proj_dim1 hRG hz)
 
 /-- Specialization of the all-Knudsen $\mathrm{D}1\mathrm{Q}3$ stability equivalence to a hyperbolic
 equation of state $\pi^*(\rho)$ via the $\sqrt{\cdot}$-free conservative 1D amplification operator
@@ -671,7 +672,7 @@ theorem isD1Q3DiscreteStable_eos_iff_attenuationRates_nonneg {β : ℝ} {piStar 
             (hydroModeMinus u (eosSoundSpeed piStar ρ)) ∧
         0 ≤ attenuationRateMinus latticeSoundSpeed (hydroModePlus u (eosSoundSpeed piStar ρ))
             (hydroModeMinus u (eosSoundSpeed piStar ρ)) := by
-  have hhyp : IsHyperbolicEOSAt piStar ρ :=
+  have hhyp : IsHyperbolicEOSAt piStar ρ := (isHyperbolicEOSAt_iff _ _).mpr
     ⟨by by_contra hnd; exact hcs.ne' (deriv_zero_of_not_differentiableAt hnd), hcs.le⟩
   have hpos : 0 < eosSoundSpeed piStar ρ := by
     rw [eosSoundSpeed_def]; exact Real.sqrt_pos.mpr hcs
@@ -719,7 +720,7 @@ theorem vel_eq_zero_of_isDDQ3DDiscreteStable_of_one_le_soundSpeed {D : ℕ} {β 
 sound $\varsigma = 1 / \sqrt{3}$. -/
 noncomputable def uMaxLattice : ℝ := 1 - 1 / Real.sqrt 3
 
-theorem uMaxLattice_def : uMaxLattice = 1 - 1 / Real.sqrt 3 := rfl
+theorem uMaxLattice_def : uMaxLattice = 1 - 1 / Real.sqrt 3 := by rfl
 
 /-- Identity $u^{\mathrm{max}} = 1 - \varsigma$ relating `uMaxLattice` to `latticeSoundSpeed`. -/
 theorem uMaxLattice_eq_one_sub_latticeSoundSpeed : uMaxLattice = 1 - latticeSoundSpeed := by
@@ -752,18 +753,19 @@ noncomputable def ddq3dShearCollisionMatrix (β piStarVal uα : ℝ) : Matrix Ve
 theorem ddq3dShearCollisionMatrix_def (β piStarVal uα : ℝ) :
     ddq3dShearCollisionMatrix β piStarVal uα = Matrix.of fun σ τ ↦
       (1 - 2 * β) * (if σ = τ then 1 else 0) +
-        2 * β * psiTriplet σ uα (eqDiagPressure piStarVal uα) := rfl
+        2 * β * psiTriplet σ uα (eqDiagPressure piStarVal uα) := by rfl
 @[simp] theorem ddq3dShearCollisionMatrix_apply (β piStarVal uα : ℝ) (σ τ : Vel1D) :
     ddq3dShearCollisionMatrix β piStarVal uα σ τ =
       (1 - 2 * β) * (if σ = τ then 1 else 0) +
-        2 * β * psiTriplet σ uα (eqDiagPressure piStarVal uα) := rfl
+        2 * β * psiTriplet σ uα (eqDiagPressure piStarVal uα) := by rfl
 
 /-- Reduced $3 \times 3$ discrete transverse shear amplification matrix on `Vel1D`. -/
 noncomputable def ddq3dShearMatrix (β piStarVal uα kα : ℝ) : Matrix Vel1D Vel1D ℂ :=
   d1q3StreamingDiag kα * (ddq3dShearCollisionMatrix β piStarVal uα).map (algebraMap ℝ ℂ)
 theorem ddq3dShearMatrix_def (β piStarVal uα kα : ℝ) :
     ddq3dShearMatrix β piStarVal uα kα =
-      d1q3StreamingDiag kα * (ddq3dShearCollisionMatrix β piStarVal uα).map (algebraMap ℝ ℂ) := rfl
+      d1q3StreamingDiag kα * (ddq3dShearCollisionMatrix β piStarVal uα).map (algebraMap ℝ ℂ) :=
+  by rfl
 
 /-- Right-intertwining transverse shear lift $R_{\mathrm{shear}} : \mathbb{C}^{\mathrm{Vel1D}} \to
 \mathbb{C}^{\mathrm{VelDD}\,D}$ for distinct axes $\alpha \neq \gamma$. -/
@@ -777,7 +779,7 @@ theorem ddq3dShearLift_def {D : ℕ} (piStarVal : ℝ) (u : Fin D → ℝ) (α �
     ddq3dShearLift piStarVal u α γ = (Matrix.of fun (i : VelDD D) (τ : Vel1D) ↦
       if i α = τ then psiTripletDerivVel (i γ) (u γ) *
         ∏ θ ∈ (Finset.univ.erase α).erase γ, psiTriplet (i θ) (u θ) (eqDiagPressure piStarVal (u θ))
-      else 0).map (algebraMap ℝ ℂ) := rfl
+      else 0).map (algebraMap ℝ ℂ) := by rfl
 
 /-- Left-inverse transverse momentum projection $L_{\mathrm{shear}} :
 \mathbb{C}^{\mathrm{VelDD}\,D} \to \mathbb{C}^{\mathrm{Vel1D}}$. -/
@@ -786,7 +788,7 @@ noncomputable def ddq3dShearLeftInv {D : ℕ} (α γ : Fin D) : Matrix Vel1D (Ve
     if i α = σ then velCoord i γ else 0).map (algebraMap ℝ ℂ)
 theorem ddq3dShearLeftInv_def {D : ℕ} (α γ : Fin D) :
     ddq3dShearLeftInv α γ = (Matrix.of fun (σ : Vel1D) (i : VelDD D) ↦
-      if i α = σ then velCoord i γ else 0).map (algebraMap ℝ ℂ) := rfl
+      if i α = σ then velCoord i γ else 0).map (algebraMap ℝ ℂ) := by rfl
 
 private theorem sum_shearLift_weighted {D : ℕ} (piStarVal : ℝ) (u : Fin D → ℝ)
     {α γ : Fin D} (hαγ : α ≠ γ) (τ : Vel1D) (g : Fin D → Vel1D → ℝ) :
@@ -844,7 +846,7 @@ theorem ddq3dShearLeftInv_mul_lift {D : ℕ} (piStarVal : ℝ) (u : Fin D → �
     fun i ↦ by
       dsimp [g]; rw [Finset.prod_mul_distrib, Fintype.prod_eq_single α (fun θ hθ ↦ by simp [hθ]),
         Fintype.prod_eq_single γ (fun θ hθ ↦ by simp [hθ])]
-      simp only [↓reduceIte]; split_ifs <;> ring
+      simp only [↓reduceIte, velCoord_apply]; split_ifs <;> ring
   simp_rw [hlhs]; rw [sum_shearLift_weighted piStarVal u hαγ τ g]
   have hgrest : (∏ θ ∈ (Finset.univ.erase α).erase γ,
       ∑ ν : Vel1D, g θ ν * psiTriplet ν (u θ) (eqDiagPressure piStarVal (u θ))) = 1 := by
@@ -947,15 +949,32 @@ noncomputable def ddq3dShearCharpolyA2 (β piStarVal uα k : ℝ) : ℂ :=
   Complex.I * ((2 * β * uα * Real.sin k : ℝ) : ℂ) -
     (((1 - 2 * β) * (1 + 2 * Real.cos k) + 2 * β * (1 - P + P * Real.cos k) : ℝ) : ℂ)
 
+theorem ddq3dShearCharpolyA2_def (β piStarVal uα k : ℝ) :
+    ddq3dShearCharpolyA2 β piStarVal uα k =
+      let P := eqDiagPressure piStarVal uα
+      Complex.I * ((2 * β * uα * Real.sin k : ℝ) : ℂ) -
+        (((1 - 2 * β) * (1 + 2 * Real.cos k) + 2 * β * (1 - P + P * Real.cos k) : ℝ) : ℂ) :=
+  by rfl
+
 /-- Linear coefficient $a_1$ of `(ddq3dShearMatrix β piStarVal uα k).charpoly`. -/
 noncomputable def ddq3dShearCharpolyA1 (β piStarVal uα k : ℝ) : ℂ :=
   let P := eqDiagPressure piStarVal uα; let lam := 1 - 2 * β
   ((lam * (lam * (1 + 2 * Real.cos k) + 2 * β * (P + (2 - P) * Real.cos k)) : ℝ) : ℂ) -
     Complex.I * ((lam * 2 * β * uα * Real.sin k : ℝ) : ℂ)
 
+theorem ddq3dShearCharpolyA1_def (β piStarVal uα k : ℝ) :
+    ddq3dShearCharpolyA1 β piStarVal uα k =
+      let P := eqDiagPressure piStarVal uα; let lam := 1 - 2 * β
+      ((lam * (lam * (1 + 2 * Real.cos k) + 2 * β * (P + (2 - P) * Real.cos k)) : ℝ) : ℂ) -
+        Complex.I * ((lam * 2 * β * uα * Real.sin k : ℝ) : ℂ) :=
+  by rfl
+
 /-- Constant coefficient $a_0 = -(1 - 2\beta)^2$ of `(ddq3dShearMatrix β piStarVal uα k).charpoly`.
 -/
 noncomputable def ddq3dShearCharpolyA0 (β : ℝ) : ℂ := ((-(1 - 2 * β) ^ 2 : ℝ) : ℂ)
+
+theorem ddq3dShearCharpolyA0_def (β : ℝ) :
+    ddq3dShearCharpolyA0 β = ((-(1 - 2 * β) ^ 2 : ℝ) : ℂ) := by rfl
 
 /-- Explicit monic cubic expansion of `(ddq3dShearMatrix β piStarVal uα k).charpoly`. -/
 theorem ddq3dShearMatrix_charpoly (β piStarVal uα k : ℝ) :
@@ -1158,7 +1177,7 @@ theorem piStar_nonneg_of_isD2Q9DiscreteStable {β piStarVal dPdrho : ℝ} {u : F
 /-- Parity predicate on $\mathrm{D}2\mathrm{Q}9$ velocities identifying the five velocities where
 $(-1)^{c_{ix} + c_{iy}} = +1$. -/
 def isEvenVel2D (i : VelDD 2) : Bool := (i 0 == .zero) == (i 1 == .zero)
-theorem isEvenVel2D_def (i : VelDD 2) : isEvenVel2D i = ((i 0 == .zero) == (i 1 == .zero)) := rfl
+theorem isEvenVel2D_def (i : VelDD 2) : isEvenVel2D i = ((i 0 == .zero) == (i 1 == .zero)) := by rfl
 
 /-- Two-row parity sum matrix $P_{\mathrm{chk}} : \mathbb{C}^{\mathrm{VelDD}\,2} \to \mathbb{C}^2$
 summing even-parity velocities in row $0$ and odd-parity velocities in row $1$. -/
@@ -1169,7 +1188,7 @@ def d2q9CheckerboardProj : Matrix (Fin 2) (VelDD 2) ℂ :=
 theorem d2q9CheckerboardProj_def :
     d2q9CheckerboardProj = Matrix.of fun r i ↦ match r with
       | ⟨0, _⟩ => if isEvenVel2D i then 1 else 0
-      | ⟨1, _⟩ => if isEvenVel2D i then 0 else 1 := rfl
+      | ⟨1, _⟩ => if isEvenVel2D i then 0 else 1 := by rfl
 
 /-- Right-inverse section $R_{\mathrm{chk}} : \mathbb{C}^2 \to \mathbb{C}^{\mathrm{VelDD}\,2}$
 picking `(.zero, .zero)` for row $0$ and `(.pos, .zero)` for row $1$. -/
@@ -1181,7 +1200,7 @@ theorem d2q9CheckerboardSection_def :
     d2q9CheckerboardSection = Matrix.of fun i c ↦ match c with
       | ⟨0, _⟩ => if i = (fun _ : Fin 2 ↦ Vel1D.zero) then 1 else 0
       | ⟨1, _⟩ => if i = Function.update (fun _ : Fin 2 ↦ Vel1D.zero) 0 Vel1D.pos then 1 else 0 :=
-  rfl
+  by rfl
 
 /-- `d2q9CheckerboardSection` is a right inverse to `d2q9CheckerboardProj`. -/
 theorem d2q9CheckerboardProj_mul_section :
@@ -1196,7 +1215,7 @@ def d2q9CheckerboardParam (piStarVal dPdrho : ℝ) : ℝ :=
   2 * (1 - 2 * piStarVal) * dPdrho + 2 * piStarVal ^ 2
 theorem d2q9CheckerboardParam_def (piStarVal dPdrho : ℝ) :
     d2q9CheckerboardParam piStarVal dPdrho =
-      2 * (1 - 2 * piStarVal) * dPdrho + 2 * piStarVal ^ 2 := rfl
+      2 * (1 - 2 * piStarVal) * dPdrho + 2 * piStarVal ^ 2 := by rfl
 
 /-- Reduced $2 \times 2$ checkerboard amplification matrix at $\bm{k} = (\pi, \pi)$ and
 $\bm{u} = \bm{0}$ on $\mathrm{D}2\mathrm{Q}9$. -/
@@ -1205,7 +1224,7 @@ noncomputable def d2q9CheckerboardMatrix (β A : ℝ) : Matrix (Fin 2) (Fin 2) �
 theorem d2q9CheckerboardMatrix_def (β A : ℝ) :
     d2q9CheckerboardMatrix β A =
       !![(1 - 2 * β * A : ℂ), (2 * β * (1 - A) : ℂ);
-         (-2 * β * A : ℂ), (-1 + 2 * β * (1 - A) : ℂ)] := rfl
+         (-2 * β * A : ℂ), (-1 + 2 * β * (1 - A) : ℂ)] := by rfl
 
 private theorem sum_velDD2 {M : Type*} [AddCommMonoid M] (f : VelDD 2 → M) :
     (∑ i : VelDD 2, f i) = ∑ σ₀ : Vel1D, ∑ σ₁ : Vel1D,
@@ -1390,7 +1409,8 @@ theorem d2q9_vdw_fig12_not_sufficient :
     rw [eosSoundSpeed_def, hdP, ← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 0.74)]
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
   refine ⟨by norm_num, by norm_num, by rw [hpi]; norm_num,
-    ⟨(hasDerivAt_thermoPressure_vanDerWaals hbρ).differentiableAt, by rw [hdP]; norm_num⟩,
+    (isHyperbolicEOSAt_iff _ _).mpr
+      ⟨(hasDerivAt_thermoPressure_vanDerWaals hbρ).differentiableAt, by rw [hdP]; norm_num⟩,
     ⟨hcs_lo, hcs_hi⟩, ?_, ?_⟩
   · intro α; rw [isHydroModeBounded_hydroModes_iff_abs_le_min, Pi.zero_apply, abs_zero]
     exact le_min (by linarith) (by linarith)

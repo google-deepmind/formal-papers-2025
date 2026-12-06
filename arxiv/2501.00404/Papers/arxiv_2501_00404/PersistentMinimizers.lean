@@ -43,18 +43,16 @@ characterization of persistent minimizer curves.
 - `MinimizerCurve.IsCPersistent`, `MinimizerCurve.IsPersistent`,
   `MinimizerCurve.IsZeroPersistent`, `MinimizerCurve.IsTransient`, `MinimizerCurve.IsBounded`,
   `IsPersistentRegMinimizer`, `IsTransientRegMinimizer`: persistence and boundedness definitions
-  (`def:persistent_transient_minimizers`).
+  (Definition 4.4).
 - `persistent_minimizers_local`, `persistent_minimizers_local_of_taylorPoly`,
   `persistent_minimizers_local_gradient`: equivalence of persistence, convergence to `0`, and
-  zero infimal step norm (`thm:persistent_minimizers_local`).
+  zero infimal step norm (Theorem 4.5).
 
 ## Source correspondence
 
-- `ARp.tex`: Definition 4.2, Definition 4.3, Definition 4.4
-  (`\label{def:persistent_transient_minimizers}`),
-  Theorem 1 (`\label{thm:persistent_minimizers_local}`).
-- `appendix.tex`:
-  `\label{sec:thm_prf_persistent_minimizers_local}`.
+- `ARp.tex`: Definition 4.2, Definition 4.3, Definition 4.4 (Persistent/transient minimizers),
+  Theorem 4.5 (local characterization of persistent minimizer curves).
+- `appendix.tex`: Appendix B.1 (Proof of Theorem 4.5).
 -/
 
 public section
@@ -84,7 +82,7 @@ lemma isPosRegMinimizer_iff (t : E → ℝ) (p : ℕ) (s : E) :
 
 /-- A point `s` is a regularized minimizer of `t` at order `p` if it is a local minimizer of
 `regModel t p σ` for some `σ ≥ 0` (matching $I \subset \mathbb{R}_{\ge 0}$ in Definition 4.3
-and Theorem 2). -/
+and Theorem 4.6). -/
 def IsRegMinimizer (t : E → ℝ) (p : ℕ) (s : E) : Prop :=
   ∃ σ : ℝ, 0 ≤ σ ∧ IsLocalMin (regModel t p σ) s
 
@@ -395,7 +393,7 @@ section PersistenceDefs
 variable {E : Type*} [NormedAddCommGroup E]
 
 /-- A minimizer curve `γ` is `c`-persistent if `0 ≤ c` and `(c, ∞) ⊆ γ.domain`
-(`def:persistent_transient_minimizers`, item 1). -/
+(Definition 4.4, item 1). -/
 def MinimizerCurve.IsCPersistent {t : E → ℝ} {p : ℕ} (γ : MinimizerCurve t p) (c : ℝ) : Prop :=
   0 ≤ c ∧ Set.Ioi c ⊆ γ.domain
 
@@ -409,7 +407,7 @@ lemma MinimizerCurve.isCPersistent_iff {t : E → ℝ} {p : ℕ} (γ : Minimizer
   rw [MinimizerCurve.isCPersistent_def]
 
 /-- A minimizer curve `γ` is persistent if it is `c`-persistent for some `c ≥ 0`
-(`def:persistent_transient_minimizers`, item 2). -/
+(Definition 4.4, item 2). -/
 def MinimizerCurve.IsPersistent {t : E → ℝ} {p : ℕ} (γ : MinimizerCurve t p) : Prop :=
   ∃ c : ℝ, γ.IsCPersistent c
 
@@ -423,7 +421,7 @@ lemma MinimizerCurve.isPersistent_iff {t : E → ℝ} {p : ℕ} (γ : MinimizerC
   rw [MinimizerCurve.isPersistent_def]
 
 /-- A minimizer curve `γ` is globally (`0`-)persistent if it is `0`-persistent
-(`def:persistent_transient_minimizers`, item 3). -/
+(Definition 4.4, item 3). -/
 def MinimizerCurve.IsZeroPersistent {t : E → ℝ} {p : ℕ} (γ : MinimizerCurve t p) : Prop :=
   γ.IsCPersistent 0
 
@@ -441,7 +439,7 @@ lemma MinimizerCurve.IsZeroPersistent.isPersistent {t : E → ℝ} {p : ℕ}
   ⟨0, h⟩
 
 /-- A minimizer curve `γ` is transient if it is not persistent
-(`def:persistent_transient_minimizers`, item 4). -/
+(Definition 4.4, item 4). -/
 def MinimizerCurve.IsTransient {t : E → ℝ} {p : ℕ} (γ : MinimizerCurve t p) : Prop :=
   ¬ γ.IsPersistent
 
@@ -455,7 +453,7 @@ lemma MinimizerCurve.isTransient_iff {t : E → ℝ} {p : ℕ} (γ : MinimizerCu
   rw [MinimizerCurve.isTransient_def]
 
 /-- A minimizer curve `γ` is bounded if `sup_{σ ∈ γ.domain} ‖γ.curve σ‖ < ∞`
-(`def:persistent_transient_minimizers`, item 5). -/
+(Definition 4.4, item 5). -/
 def MinimizerCurve.IsBounded {t : E → ℝ} {p : ℕ} (γ : MinimizerCurve t p) : Prop :=
   BddAbove ((fun σ ↦ ‖γ.curve σ‖) '' γ.domain)
 
@@ -469,7 +467,7 @@ lemma MinimizerCurve.isBounded_iff {t : E → ℝ} {p : ℕ} (γ : MinimizerCurv
   rw [MinimizerCurve.isBounded_def]
 
 /-- A point `s` is a persistent regularized minimizer of `t` at order `p` if it lies on a
-maximal persistent minimizer curve of `t` (`def:persistent_transient_minimizers`). -/
+maximal persistent minimizer curve of `t` (Definition 4.4). -/
 def IsPersistentRegMinimizer (t : E → ℝ) (p : ℕ) (s : E) : Prop :=
   ∃ γ : MinimizerCurve t p, γ.IsMaximal ∧ γ.IsPersistent ∧ ∃ σ ∈ γ.domain, γ.curve σ = s
 
@@ -485,8 +483,7 @@ lemma isPersistentRegMinimizer_iff (t : E → ℝ) (p : ℕ) (s : E) :
       ∃ γ : MinimizerCurve t p, γ.IsMaximal ∧ γ.IsPersistent ∧ ∃ σ ∈ γ.domain, γ.curve σ = s := by
   rw [isPersistentRegMinimizer_def]
 
-/-- A regularized minimizer `s` is transient if it is not persistent
-(`def:persistent_transient_minimizers`). -/
+/-- A regularized minimizer `s` is transient if it is not persistent (Definition 4.4). -/
 def IsTransientRegMinimizer (t : E → ℝ) (p : ℕ) (s : E) : Prop :=
   IsRegMinimizer t p s ∧ ¬ IsPersistentRegMinimizer t p s
 
@@ -567,8 +564,7 @@ section PersistentMinimizersLocal
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- First-order stationarity identity `‖fderiv ℝ t s‖ = σ * ‖s‖ ^ p` for any local minimizer
-`s` of `regModel t p σ` (`eqn:persistent_minimizers_stationary`), without requiring
-`[CompleteSpace E]`. -/
+`s` of `regModel t p σ` (Eq. (41)), without requiring `[CompleteSpace E]`. -/
 theorem norm_fderiv_eq_of_isLocalMin_regModel {t : E → ℝ} {p : ℕ} (hp : 1 ≤ p)
     {σ : ℝ} (hσ : 0 ≤ σ) {s : E} {L : E →L[ℝ] ℝ}
     (ht : HasFDerivAt t L s) (hmin : IsLocalMin (regModel t p σ) s) :
@@ -651,7 +647,7 @@ private lemma continuousAt_fderiv_taylorExpansion_zero {f : E → ℝ} {p : ℕ}
       simpa using hpow.const_mul ‖iteratedFDeriv ℝ (j + 1) f x₀‖
     exact squeeze_zero (fun _ ↦ norm_nonneg _) hbound hlim
 
-/-- Local characterization of persistent minimizer curves (`thm:persistent_minimizers_local`,
+/-- Local characterization of persistent minimizer curves (Theorem 4.5,
 `ARp.tex:711-718`, `appendix.tex:163-197`) for any Taylor expansion `t = taylorExpansion f p x₀`
 with `1 ≤ p`, `ContDiffAt ℝ p f x₀`, and `fderiv ℝ t 0 ≠ 0`. Holds for any `MinimizerCurve t p`
 (and in particular any maximal one), over any real inner product space without requiring

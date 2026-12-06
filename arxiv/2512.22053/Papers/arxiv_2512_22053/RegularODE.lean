@@ -92,6 +92,7 @@ variable {n l : ℕ}
 
 /-- Regularity predicate for `f(t, x, p)` on `D ⊆ ℝ × ℝⁿ × ℝˡ`: `D` is open, `f` is jointly
 continuous on `D`, differentiable in `(x, p)` on `D`, and its `(x, p)`-derivative is continuous. -/
+@[nolint defsWithUnderscore]
 def IsRegularField : Prop :=
   IsOpen D ∧ ContinuousOn f D ∧ (∀ z ∈ D, DifferentiableAt ℝ (fun w ↦ f (z.1, w)) z.2) ∧
     ContinuousOn (fun z : ℝ × EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin l) ↦
@@ -114,6 +115,7 @@ theorem isRegularField_def : IsRegularField f D =
 
 /-- Solution predicate for $\dot{x}(t) = f(t, x(t), p(t))$ on $[0, T]$ with $x(0) = x_0$ and
 $(t, x(t), p(t)) \in D$ for all $t \in [0, T]$. -/
+@[nolint defsWithUnderscore]
 def IsCauchySolOn (x₀ : EuclideanSpace ℝ (Fin n)) (T : ℝ) (p : ℝ → EuclideanSpace ℝ (Fin l))
     (x : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
   x 0 = x₀ ∧ (∀ t ∈ Set.Icc 0 T, (t, x t, p t) ∈ D) ∧
@@ -136,6 +138,7 @@ theorem isCauchySolOn_def (x₀ : EuclideanSpace ℝ (Fin n)) (T : ℝ)
 
 /-- Canonical solution curve of `IsCauchySolOn f D x₀ T p`, selected via `Classical.choose` when
 a solution exists and defaulting to the constant curve `x₀` otherwise. -/
+@[nolint defsWithUnderscore]
 noncomputable def cauchySol (x₀ : EuclideanSpace ℝ (Fin n)) (T : ℝ)
     (p : ℝ → EuclideanSpace ℝ (Fin l)) : ℝ → EuclideanSpace ℝ (Fin n) :=
   @dite (ℝ → EuclideanSpace ℝ (Fin n)) (∃ x, IsCauchySolOn f D x₀ T p x)

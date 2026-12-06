@@ -62,6 +62,7 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 /-- The sliding-window maximum `Mₙ = max {u_{n - j} | 1 ≤ j ≤ S}` when `1 ≤ S`, defaulting to
 `renewalProb P X n` when `S = 0`. -/
+@[nolint defsWithUnderscore]
 def windowMax (P : Measure Ω) (X : ℕ → Ω → ℕ) (S n : ℕ) : ℝ :=
   if hS : 1 ≤ S then
     (Finset.Icc 1 S).sup' (Finset.nonempty_Icc.2 hS) fun j ↦ renewalProb P X (n - j)
@@ -76,6 +77,7 @@ theorem windowMax_def (P : Measure Ω) (X : ℕ → Ω → ℕ) (S n : ℕ) :
 
 /-- The sliding-window minimum `mₙ = min {u_{n - j} | 1 ≤ j ≤ S}` when `1 ≤ S`, defaulting to
 `renewalProb P X n` when `S = 0`. -/
+@[nolint defsWithUnderscore]
 def windowMin (P : Measure Ω) (X : ℕ → Ω → ℕ) (S n : ℕ) : ℝ :=
   if hS : 1 ≤ S then
     (Finset.Icc 1 S).inf' (Finset.nonempty_Icc.2 hS) fun j ↦ renewalProb P X (n - j)

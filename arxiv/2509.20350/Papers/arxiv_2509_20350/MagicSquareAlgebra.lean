@@ -44,7 +44,7 @@ open scoped BigOperators Kronecker ComplexOrder MatrixOrder
 section MagicSquareAlgebraicRigidity
 
 /-- **Row/column/Bob alignment, near-binarity, and noisy scaling** (`mgs-consist-row-col`,
-Lemma 4.3): if the consistency test passes with probability `≥ (1 + ρ) / 2 - ε_win` (`0 < ρ < 1`,
+Lemma IV.3): if the consistency test passes with probability `≥ (1 + ρ) / 2 - ε_win` (`0 < ρ < 1`,
 `0 ≤ ε_win`, `msTraceError alice bob ≤ ε_tr`), letting `ε = ε_win / ρ + ε_tr² / ρ²`, then for
 every cell `(i, j)`:
 * `‖P^{row}_{i,j} - Q_{i,j}ᵀ‖_2 ≤ 18 √ε`, `‖P^{col}_{i,j} - Q_{i,j}ᵀ‖_2 ≤ 18 √ε`,
@@ -278,7 +278,7 @@ theorem lem_mgs_consist_row_col {n : ℕ} {ρ ε_win ε_tr : ℝ} (hρ : 0 < ρ)
     linarith only [h, hrow, hcol]
   exact ⟨hrow, hcol, hrc⟩
 
-/-- **Same-row and same-column near-commutation** (`mag-commute-same-row`, Lemma 4.4):
+/-- **Same-row and same-column near-commutation** (`mag-commute-same-row`, Lemma IV.4):
 under the hypotheses of `lem_mgs_consist_row_col`,
 * `‖[msLineObs alice x pos₁, msLineObs alice x pos₂]‖_2 ≤ 1200 √ε` for all `x` and `pos₁, pos₂`;
 * `‖[msRowObs alice i j, msRowObs alice i j']‖_2 ≤ 1200 √ε`;
@@ -599,7 +599,7 @@ private theorem four_good_effects_product {ι : Type*} [Fintype ι] [DecidableEq
           exact add_le_add le_rfl (normFrob_add_le _ _)
     _ ≤ 750 * δ := by rw [normFrob_neg]; linarith
 
-/-- **Magic Square observable product constraints** (`mgs-obs-constraint`, Lemma 4.5):
+/-- **Magic Square observable product constraints** (`mgs-obs-constraint`, Lemma IV.5):
 if the full Magic Square game (parity + consistency) is won with probability `≥ (1 + ρ) / 2 - ε_win`
 (`0 < ρ < 1`, `0 ≤ ε_win`, `msTraceError alice bob ≤ ε_tr`), letting `ε = ε_win / ρ + ε_tr² / ρ²`:
 * For every line `x : MSLine`, `‖P_{x,0} P_{x,1} P_{x,2} - s_x · 1‖_2 ≤ 9036 √ε`;
@@ -1049,11 +1049,12 @@ private theorem triple_pair_prod_approx {ι : Type*} [Fintype ι] [DecidableEq �
     | exact (hswap 1 2 0 h12).trans (by linarith)
     | exact (hswap 0 2 1 h02).trans (by linarith)
 
-/-- **Magic Square off-line anti-commutation** (`claim-mgs-anti-commute`, Claim 4.6):
+/-- **Magic Square off-line anti-commutation** (`claim-mgs-anti-commute`, Lemma IV.6):
 for any near-optimal noisy Magic Square strategy (`(1 + ρ) / 2 - ε_win ≤ msWinProb`,
 `msTraceError alice bob ≤ ε_tr`, `0 < ρ < 1`, `0 ≤ ε_win`), any two cells `(i, j)` and `(i', j')`
-lying in different rows (`i ≠ i'`) and different columns (`j ≠ j'`) approximately anti-commute:
-`‖{P_{i,j}, P_{i',j'}}‖_2 ≤ 69876 √ε` where `ε = ε_win / ρ + ε_tr² / ρ²`. -/
+lying in different rows (`i ≠ i'`) and different columns (`j ≠ j'`) approximately anti-commute
+for both Alice and Bob: `‖{P_{i,j}, P_{i',j'}}‖_2 ≤ 69876 √ε` and
+`‖{Q_{i,j}, Q_{i',j'}}‖_2 ≤ 69948 √ε`, where `ε = ε_win / ρ + ε_tr² / ρ²`. -/
 theorem lem_mgs_anti_commute {n : ℕ} {ρ ε_win ε_tr : ℝ} (hρ : 0 < ρ) (hρ1 : ρ < 1)
     (hε_win : 0 ≤ ε_win)
     (alice : MSLine → POVM (Fin 3 → Bool) (Fin n → Fin 2 × Fin 2))
@@ -1063,13 +1064,15 @@ theorem lem_mgs_anti_commute {n : ℕ} {ρ ε_win ε_tr : ℝ} (hρ : 0 < ρ) (h
       msWinProb (bipartiteTensorPower n (depolarizedTwoEpr ρ)) alice bob)
     {i i' j j' : Fin 3} (hi : i ≠ i') (hj : j ≠ j') :
     let ε : ℝ := ε_win / ρ + ε_tr ^ 2 / ρ ^ 2
-    normFrob (matAnticomm (msRowObs alice i j) (msRowObs alice i' j')) ≤ 69876 * Real.sqrt ε := by
+    normFrob (matAnticomm (msRowObs alice i j) (msRowObs alice i' j')) ≤ 69876 * Real.sqrt ε ∧
+    normFrob (matAnticomm (bob (i, j)).observable (bob (i', j')).observable) ≤
+      69948 * Real.sqrt ε := by
   intro ε
   obtain ⟨_, _, _, hwin_le_cons⟩ := thm_mgs_winning_rate_upper_bound hρ hρ1 alice bob htr
   have hcons : (1 + ρ) / 2 - ε_win ≤
       msConsistencyPassProb (bipartiteTensorPower n (depolarizedTwoEpr ρ)) alice bob :=
     hwin.trans hwin_le_cons
-  obtain ⟨hε_nn, hline, _⟩ := lem_mgs_consist_row_col hρ hρ1 hε_win alice bob htr hcons
+  obtain ⟨hε_nn, hline, hrc⟩ := lem_mgs_consist_row_col hρ hρ1 hε_win alice bob htr hcons
   obtain ⟨_, hrow_comm, hcol_comm⟩ := lem_mgs_commute_same_row_col hρ hρ1 hε_win alice bob htr hcons
   obtain ⟨_, hrow_prod, hcol_prod⟩ := lem_mgs_obs_constraint hρ hρ1 hε_win alice bob htr hwin
   set P := msRowObs alice
@@ -1191,8 +1194,38 @@ theorem lem_mgs_anti_commute {n : ℕ} {ρ ε_win ε_tr : ℝ} (hρ : 0 < ρ) (h
           ((sj' * sj'') • (P i' j'' * P i'' j) + sj • (P i' j'' * P i'' j)) := by
           rw [hzero, sub_zero]
       _ = _ := by abel
-  rw [hanti]
-  exact (normFrob_add_le _ _).trans (by linarith)
+  have hAlice : normFrob (matAnticomm (P i j) (P i' j')) ≤ 69876 * Real.sqrt ε := by
+    rw [hanti]
+    exact (normFrob_add_le _ _).trans (by linarith)
+  refine ⟨hAlice, ?_⟩
+  set Q₁ := (bob (i, j)).observable
+  set Q₂ := (bob (i', j')).observable
+  have hQ₁_obs : IsObservable Q₁ᵀ := (POVM.isObservable_observable (bob (i, j))).transpose
+  have hQ₂_obs : IsObservable Q₂ᵀ := (POVM.isObservable_observable (bob (i', j'))).transpose
+  have hQ₁_cl : normFrob (Q₁ᵀ - P i j) ≤ 18 * Real.sqrt ε := by
+    rw [normFrob_sub_comm]; exact (hrc i j).1
+  have hQ₂_cl : normFrob (Q₂ᵀ - P i' j') ≤ 18 * Real.sqrt ε := by
+    rw [normFrob_sub_comm]; exact (hrc i' j').1
+  have hanti_tr : (matAnticomm Q₁ Q₂)ᵀ = matAnticomm Q₁ᵀ Q₂ᵀ := by
+    rw [matAnticomm_eq, matAnticomm_eq, transpose_add, transpose_mul, transpose_mul, add_comm]
+  rw [← normFrob_transpose, hanti_tr]
+  have hm1 : normFrob (Q₁ᵀ * Q₂ᵀ - P i j * P i' j') ≤ 36 * Real.sqrt ε :=
+    (fact_approx_multiply hQ₁_obs (hP_obs i' j')).trans (by linarith)
+  have hm2 : normFrob (Q₂ᵀ * Q₁ᵀ - P i' j' * P i j) ≤ 36 * Real.sqrt ε :=
+    (fact_approx_multiply hQ₂_obs (hP_obs i j)).trans (by linarith)
+  have heq_B : matAnticomm Q₁ᵀ Q₂ᵀ = matAnticomm (P i j) (P i' j') +
+      ((Q₁ᵀ * Q₂ᵀ - P i j * P i' j') + (Q₂ᵀ * Q₁ᵀ - P i' j' * P i j)) := by
+    rw [matAnticomm_eq, matAnticomm_eq]; abel
+  rw [heq_B]
+  calc normFrob (matAnticomm (P i j) (P i' j') +
+        ((Q₁ᵀ * Q₂ᵀ - P i j * P i' j') + (Q₂ᵀ * Q₁ᵀ - P i' j' * P i j)))
+      ≤ normFrob (matAnticomm (P i j) (P i' j')) +
+        normFrob ((Q₁ᵀ * Q₂ᵀ - P i j * P i' j') + (Q₂ᵀ * Q₁ᵀ - P i' j' * P i j)) :=
+        normFrob_add_le _ _
+    _ ≤ normFrob (matAnticomm (P i j) (P i' j')) +
+        (normFrob (Q₁ᵀ * Q₂ᵀ - P i j * P i' j') + normFrob (Q₂ᵀ * Q₁ᵀ - P i' j' * P i j)) :=
+        add_le_add le_rfl (normFrob_add_le _ _)
+    _ ≤ 69948 * Real.sqrt ε := by linarith
 
 end MagicSquareAlgebraicRigidity
 

@@ -22,21 +22,21 @@ import Mathlib.Tactic.Ring
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
-# RSGD Convergence with Constant and Decaying Learning Rates (Cases (i)–(ii), Theorems 5–6)
+# RSGD Convergence with Constant and Decaying Learning Rates (Cases (i)–(ii), Theorems 3–4)
 
-Formalization of Section 3.1–3.2 (Theorems 5 and 6, `\label{thm:c_d}` and `\label{thm:i_d}`) and
-their detailed proofs in Appendix D.2–D.3 (`\label{prf:c_d}` and `\label{prf:i_d}`) of Kanata
-Oowada and Hideaki Iiduka, *Faster Convergence of Riemannian Stochastic Gradient Descent with
-Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean axioms:
+Formalization of Section 3.1–3.2 (Theorems 3 and 4, `main.tex:189, 207`) and their detailed
+proofs in Appendix D.2–D.3 (`main.tex:659, 779`) of Kanata Oowada and Hideaki Iiduka, *Faster
+Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size*,
+`arXiv:2501.18164v1`, proved under standard Lean axioms:
 
-1. **Case (i) — Theorem 5 (`\label{thm:c_d}`, Section 3.1 & Appendix D.2)**:
+1. **Case (i) — Theorem 3 (Section 3.1 `main.tex:189` & Appendix D.2 `main.tex:659`)**:
    Constant batch size $b_t = b > 0$ (`constBS b`) with:
    * Constant learning rate (`rsgd_constBS_constLR`): $O(T^{-1} + b^{-1})$.
    * Diminishing learning rate (`rsgd_constBS_diminishingLR`): $O(T^{-1/2} \log T)$.
    * Cosine annealing learning rate (`rsgd_constBS_cosineAnnealingLR`): $O(T^{-1} + b^{-1})$.
    * Polynomial decay learning rate (`rsgd_constBS_polyDecayLR` and
      `rsgd_constBS_polyDecayLR_refined`): $O(T^{-1} + b^{-1})$.
-2. **Case (ii) — Theorem 6 (`\label{thm:i_d}`, Section 3.2 & Appendix D.3)**:
+2. **Case (ii) — Theorem 4 (Section 3.2 `main.tex:207` & Appendix D.3 `main.tex:779`)**:
    Increasing batch size (`expGrowthBS` and `polyGrowthBS` with `(riemannZeta (c : ℂ)).re`) with:
    * Constant learning rate (`rsgd_expGrowthBS_constLR`, `rsgd_polyGrowthBS_constLR`,
      `rsgd_polyGrowthBS_constLR_natFloor`): $O(T^{-1})$.
@@ -48,49 +48,51 @@ Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean axioms:
      $O(T^{-1})$.
    * Polynomial decay learning rate (`rsgd_expGrowthBS_polyDecayLR`,
      `rsgd_polyGrowthBS_polyDecayLR`, `rsgd_polyGrowthBS_polyDecayLR_natFloor`): $O(T^{-1})$.
-3. **Quadratic 1D RSGD model and Appendix D.2 errata counterexamples**:
+3. **Quadratic 1D RSGD model and Appendix D.2–D.3 counterexamples**:
    * `quadRealObj`, `quadRealComp`, `realAddRetraction`, smoothness/variance lemmas, and exact
      recurrence `expectedGradNormSq_quadRealComp_succ`.
-   * `appendixD2_diminishingLR_missing_factor_two_counterexample` (line 697).
-   * `appendixD2_polyDecayLR_sq_sum_counterexample` (lines 767–768).
-   * `appendixD2_polyDecayLR_refined_bound_counterexample` (line 775).
+   * `appendixD2_diminishingLR_missing_factor_two_counterexample` (`main.tex:697`).
+   * `appendixD2_polyDecayLR_sq_sum_counterexample` (`main.tex:767–768`).
+   * `appendixD2_polyDecayLR_refined_bound_counterexample` (`main.tex:775`).
+   * `appendixD3_floor_exponent_counterexample` (`main.tex:848`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.18164».rsgd_constBS_constLR`,
-  `Papers.«arxiv-2501.18164».rsgd_constBS_diminishingLR`,
-  `Papers.«arxiv-2501.18164».rsgd_constBS_cosineAnnealingLR`,
-  `Papers.«arxiv-2501.18164».rsgd_constBS_polyDecayLR`,
-  `Papers.«arxiv-2501.18164».rsgd_constBS_polyDecayLR_refined`
-* `Papers.«arxiv-2501.18164».rsgd_expGrowthBS_constLR`,
-  `Papers.«arxiv-2501.18164».rsgd_expGrowthBS_diminishingLR`,
-  `Papers.«arxiv-2501.18164».rsgd_expGrowthBS_cosineAnnealingLR`,
-  `Papers.«arxiv-2501.18164».rsgd_expGrowthBS_polyDecayLR`
-* `Papers.«arxiv-2501.18164».rsgd_polyGrowthBS_constLR`,
-  `Papers.«arxiv-2501.18164».rsgd_polyGrowthBS_constLR_natFloor`,
-  `Papers.«arxiv-2501.18164».rsgd_polyGrowthBS_diminishingLR`,
-  `Papers.«arxiv-2501.18164».rsgd_polyGrowthBS_diminishingLR_natFloor`,
-  `Papers.«arxiv-2501.18164».rsgd_polyGrowthBS_cosineAnnealingLR`,
-  `Papers.«arxiv-2501.18164».rsgd_polyGrowthBS_cosineAnnealingLR_natFloor`,
-  `Papers.«arxiv-2501.18164».rsgd_polyGrowthBS_polyDecayLR`,
-  `Papers.«arxiv-2501.18164».rsgd_polyGrowthBS_polyDecayLR_natFloor`
-* `Papers.«arxiv-2501.18164».quadRealObj`,
-  `Papers.«arxiv-2501.18164».quadRealComp`,
-  `Papers.«arxiv-2501.18164».realAddRetraction`,
-  `Papers.«arxiv-2501.18164».isRetraction_realAddRetraction`,
-  `Papers.«arxiv-2501.18164».isRetractionSmooth_quadRealObj`,
-  `Papers.«arxiv-2501.18164».isBoundedVarianceEstimator_quadRealComp`,
-  `Papers.«arxiv-2501.18164».expectedGradNormSq_quadRealComp_succ`,
-  `Papers.«arxiv-2501.18164».appendixD2_diminishingLR_missing_factor_two_counterexample`,
-  `Papers.«arxiv-2501.18164».appendixD2_polyDecayLR_sq_sum_counterexample`,
-  `Papers.«arxiv-2501.18164».appendixD2_polyDecayLR_refined_bound_counterexample`
+* `Papers.arxiv_2501_18164.rsgd_constBS_constLR`,
+  `Papers.arxiv_2501_18164.rsgd_constBS_diminishingLR`,
+  `Papers.arxiv_2501_18164.rsgd_constBS_cosineAnnealingLR`,
+  `Papers.arxiv_2501_18164.rsgd_constBS_polyDecayLR`,
+  `Papers.arxiv_2501_18164.rsgd_constBS_polyDecayLR_refined`
+* `Papers.arxiv_2501_18164.rsgd_expGrowthBS_constLR`,
+  `Papers.arxiv_2501_18164.rsgd_expGrowthBS_diminishingLR`,
+  `Papers.arxiv_2501_18164.rsgd_expGrowthBS_cosineAnnealingLR`,
+  `Papers.arxiv_2501_18164.rsgd_expGrowthBS_polyDecayLR`
+* `Papers.arxiv_2501_18164.rsgd_polyGrowthBS_constLR`,
+  `Papers.arxiv_2501_18164.rsgd_polyGrowthBS_constLR_natFloor`,
+  `Papers.arxiv_2501_18164.rsgd_polyGrowthBS_diminishingLR`,
+  `Papers.arxiv_2501_18164.rsgd_polyGrowthBS_diminishingLR_natFloor`,
+  `Papers.arxiv_2501_18164.rsgd_polyGrowthBS_cosineAnnealingLR`,
+  `Papers.arxiv_2501_18164.rsgd_polyGrowthBS_cosineAnnealingLR_natFloor`,
+  `Papers.arxiv_2501_18164.rsgd_polyGrowthBS_polyDecayLR`,
+  `Papers.arxiv_2501_18164.rsgd_polyGrowthBS_polyDecayLR_natFloor`
+* `Papers.arxiv_2501_18164.quadRealObj`,
+  `Papers.arxiv_2501_18164.quadRealComp`,
+  `Papers.arxiv_2501_18164.realAddRetraction`,
+  `Papers.arxiv_2501_18164.isRetraction_realAddRetraction`,
+  `Papers.arxiv_2501_18164.isRetractionSmooth_quadRealObj`,
+  `Papers.arxiv_2501_18164.isBoundedVarianceEstimator_quadRealComp`,
+  `Papers.arxiv_2501_18164.expectedGradNormSq_quadRealComp_succ`,
+  `Papers.arxiv_2501_18164.appendixD2_diminishingLR_missing_factor_two_counterexample`,
+  `Papers.arxiv_2501_18164.appendixD2_polyDecayLR_sq_sum_counterexample`,
+  `Papers.arxiv_2501_18164.appendixD2_polyDecayLR_refined_bound_counterexample`,
+  `Papers.arxiv_2501_18164.appendixD3_floor_exponent_counterexample`
 
 ## Source correspondence
 
-* Section 3.1, Theorem 5 (`\label{thm:c_d}`) & Appendix D.2 (`\label{prf:c_d}`):
+* Section 3.1, Theorem 3 (`main.tex:189`) & Appendix D.2 (`main.tex:659`):
   `rsgd_constBS_constLR`, `rsgd_constBS_diminishingLR`, `rsgd_constBS_cosineAnnealingLR`,
   `rsgd_constBS_polyDecayLR`, `rsgd_constBS_polyDecayLR_refined`.
-* Section 3.2, Theorem 6 (`\label{thm:i_d}`) & Appendix D.3 (`\label{prf:i_d}`):
+* Section 3.2, Theorem 4 (`main.tex:207`) & Appendix D.3 (`main.tex:779`):
   `rsgd_expGrowthBS_constLR`, `rsgd_expGrowthBS_diminishingLR`,
   `rsgd_expGrowthBS_cosineAnnealingLR`, `rsgd_expGrowthBS_polyDecayLR`,
   `rsgd_polyGrowthBS_constLR`, `rsgd_polyGrowthBS_constLR_natFloor`,
@@ -100,16 +102,20 @@ Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean axioms:
 
 ## Formalization notes
 
-* In Appendix D.2 (`arXiv:2501.18164v1`, `\label{prf:c_d}`, line 697), the displayed diminishing-LR
+* In Appendix D.2 (`arXiv:2501.18164v1`, `main.tex:697`), the displayed diminishing-LR
   bound omits the factor `2` on `f(x_0) - f^\star`; this printed inequality is disproved under all
   standing assumptions in `appendixD2_diminishingLR_missing_factor_two_counterexample`, and the
   repaired bound with factor `2` is proved in `rsgd_constBS_diminishingLR`.
-* In Appendix D.2 (`arXiv:2501.18164v1`, `\label{prf:c_d}`, lines 767–775), the polynomial-decay
+* In Appendix D.2 (`arXiv:2501.18164v1`, `main.tex:767–775`), the polynomial-decay
   derivation writes `η_min * T` instead of `η_min^2 * T`
   (`appendixD2_polyDecayLR_sq_sum_counterexample`) and inserts a spurious factor
   `(η_max^2 - η_min^2)` in the second term of line 775
   (`appendixD2_polyDecayLR_refined_bound_counterexample`); the repaired bound is proved in
-  `rsgd_constBS_polyDecayLR_refined`. See `README.md#formalization-notes`.
+  `rsgd_constBS_polyDecayLR_refined`.
+* In Appendix D.3 (`arXiv:2501.18164v1`, `main.tex:848`), replacing `(min a b₀) ^ c` by
+  `(min a b₀) ^ ⌊c⌋₊` requires `1 ≤ min a b₀` and fails when `0 < min a b₀ < 1` and `c ∉ ℤ`
+  (`appendixD3_floor_exponent_counterexample`); both the unconditional exact-exponent `c` bounds
+  and the `1 ≤ min a b₀` floor-exponent bounds are proved. See `README.md#formalization-notes`.
 -/
 
 public section
@@ -293,7 +299,7 @@ private theorem rsgd_polyGrowthBS_natFloor_master {N : ℕ} {P : PMF (Fin N)}
 
 end MasterHelpers
 
-/-! ### 2. Case (i): Constant Batch Size; Constant or Decaying Learning Rate (Theorem 5) -/
+/-! ### 2. Case (i): Constant Batch Size; Constant or Decaying Learning Rate (Theorem 3) -/
 
 section CaseIConstantBS
 
@@ -455,7 +461,7 @@ theorem rsgd_constBS_polyDecayLR_refined {N : ℕ} {P : PMF (Fin N)}
 
 end CaseIConstantBS
 
-/-! ### 3. Case (ii): Increasing Batch Size; Constant or Decaying Learning Rate (Theorem 6) -/
+/-! ### 3. Case (ii): Increasing Batch Size; Constant or Decaying Learning Rate (Theorem 4) -/
 
 section CaseIIIncreasingBS
 
@@ -838,7 +844,7 @@ theorem rsgd_polyGrowthBS_polyDecayLR_natFloor {N : ℕ} {P : PMF (Fin N)}
 
 end CaseIIIncreasingBS
 
-/-! ### 4. Quadratic 1D RSGD Model & Compiling Counterexamples for Appendix D.2 Errata -/
+/-! ### 4. Quadratic 1D RSGD Model & Compiling Counterexamples for Appendix D.2–D.3 -/
 
 section AppendixD2Counterexamples
 
@@ -1193,5 +1199,104 @@ theorem appendixD2_polyDecayLR_refined_bound_counterexample :
   norm_num
 
 end AppendixD2Counterexamples
+
+/-- **Counterexample to omitting `1 ≤ min a b₀` in Appendix D.3 (`main.tex:848`)**:
+for `a = 1 / 10`, `b₀ = 1 / 10`, `c = 3 / 2`, `K = 1`, and `T = 1`, we have `0 < min a b₀ < 1`
+and `1 < c`, yet the printed floor-exponent RHS
+`K * Re(ζ(c)) / (min a b₀) ^ ⌊c⌋₊` is strictly smaller than `∑ t ∈ Finset.range T, (b_t)⁻¹`. -/
+theorem appendixD3_floor_exponent_counterexample :
+    let a : ℝ := 1 / 10
+    let b₀ : ℝ := 1 / 10
+    let c : ℝ := 3 / 2
+    let K : ℕ := 1
+    let T : ℕ := 1
+    0 < a ∧ 0 < b₀ ∧ 1 < c ∧ 0 < K ∧ 0 < T ∧ min a b₀ < 1 ∧
+      ((K : ℝ) * (riemannZeta (c : ℂ)).re) / (min a b₀) ^ (⌊c⌋₊) <
+        ∑ t ∈ Finset.range T, (polyGrowthBS a b₀ c K t)⁻¹ := by
+  dsimp only
+  refine ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, ?_⟩
+  have hc : (1 : ℝ) < 3 / 2 := by norm_num
+  have hfloor : ⌊(3 / 2 : ℝ)⌋₊ = 1 := by
+    rw [Nat.floor_eq_iff (by norm_num)]
+    norm_num
+  have hzeta_le : (riemannZeta (((3 / 2 : ℝ) : ℂ))).re ≤ 3 := by
+    rw [re_riemannZeta_eq_tsum hc, (summable_one_div_nat_add_one_rpow hc).tsum_eq_zero_add]
+    simp only [Nat.cast_zero, zero_add, Real.one_rpow, div_one]
+    have htail_sum :
+        Summable (fun k : ℕ ↦ (1 : ℝ) / (((k + 1 : ℕ) : ℝ) + 1) ^ (3 / 2 : ℝ)) :=
+      (summable_nat_add_iff 1).mpr (summable_one_div_nat_add_one_rpow hc)
+    have hpt : ∀ k : ℕ,
+        (1 : ℝ) / (((k + 1 : ℕ) : ℝ) + 1) ^ (3 / 2 : ℝ) ≤
+          2 * (1 / Real.sqrt ((k : ℝ) + 1) - 1 / Real.sqrt ((k : ℝ) + 2)) := by
+      intro k
+      have hk1 : (1 : ℝ) ≤ (k : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) k]
+      have hk2 : (0 : ℝ) < (k : ℝ) + 2 := by positivity
+      let s1 : ℝ := Real.sqrt ((k : ℝ) + 1)
+      let s2 : ℝ := Real.sqrt ((k : ℝ) + 2)
+      have hs1_ge : 1 ≤ s1 := Real.one_le_sqrt.mpr hk1
+      have hs1_pos : 0 < s1 := by linarith
+      have hs12 : s1 ^ 2 = (k : ℝ) + 1 := Real.sq_sqrt (by positivity)
+      have hs22 : s2 ^ 2 = (k : ℝ) + 2 := Real.sq_sqrt hk2.le
+      have hs1_lt_s2 : s1 < s2 := Real.sqrt_lt_sqrt (by positivity) (by linarith)
+      have hs2_pos : 0 < s2 := hs1_pos.trans hs1_lt_s2
+      have hrpow3 : (((k + 1 : ℕ) : ℝ) + 1) ^ (3 / 2 : ℝ) = s2 ^ 3 := by
+        have hbase : (((k + 1 : ℕ) : ℝ) + 1) = s2 ^ 2 := by push_cast; linarith [hs22]
+        rw [hbase, ← Real.rpow_natCast s2 2, ← Real.rpow_mul hs2_pos.le,
+          show ((2 : ℕ) : ℝ) * (3 / 2 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+      rw [hrpow3]
+      have hdiff : s2 ^ 2 - s1 ^ 2 = 1 := by linarith [hs12, hs22]
+      have hnum : s1 ≤ 2 * s2 ^ 2 * (s2 - s1) := by nlinarith
+      rw [one_div, one_div, one_div, inv_le_iff_one_le_mul₀ (pow_pos hs2_pos 3)]
+      have hident : 2 * (s1⁻¹ - s2⁻¹) * s2 ^ 3 = 2 * s2 ^ 2 * (s2 - s1) / s1 := by
+        field_simp [hs1_pos.ne', hs2_pos.ne']
+      rw [hident, le_div_iff₀ hs1_pos]
+      linarith
+    have hsum_range : ∀ N : ℕ,
+        ∑ k ∈ Finset.range N, (1 : ℝ) / (((k + 1 : ℕ) : ℝ) + 1) ^ (3 / 2 : ℝ) ≤ 2 := by
+      intro N
+      refine (Finset.sum_le_sum fun k _ ↦ hpt k).trans ?_
+      rw [← Finset.mul_sum]
+      have htele :
+          ∑ k ∈ Finset.range N,
+              (1 / Real.sqrt ((k : ℝ) + 1) - 1 / Real.sqrt ((k : ℝ) + 2)) =
+            1 / Real.sqrt ((0 : ℝ) + 1) - 1 / Real.sqrt ((N : ℝ) + 1) := by
+        simpa [Nat.cast_add, Nat.cast_one, add_assoc, one_add_one_eq_two] using
+          Finset.sum_range_sub' (fun n : ℕ ↦ 1 / Real.sqrt ((n : ℝ) + 1)) N
+      rw [htele]
+      have hsq1 : 1 / Real.sqrt ((0 : ℝ) + 1) = 1 := by norm_num
+      have hsqN : 0 ≤ 1 / Real.sqrt ((N : ℝ) + 1) := by positivity
+      linarith
+    have htsum_le :
+        (∑' k : ℕ, (1 : ℝ) / (((k + 1 : ℕ) : ℝ) + 1) ^ (3 / 2 : ℝ)) ≤ 2 :=
+      le_of_tendsto htail_sum.hasSum.tendsto_sum_nat (Filter.Eventually.of_forall hsum_range)
+    linarith
+  have hlhs_le :
+      (((1 : ℕ) : ℝ) * (riemannZeta (((3 / 2 : ℝ) : ℂ))).re) /
+          (min (1 / 10 : ℝ) (1 / 10)) ^ (⌊(3 / 2 : ℝ)⌋₊) ≤ 30 := by
+    rw [hfloor]
+    norm_num at *
+    linarith
+  have hrhs_gt :
+      (31 : ℝ) < ∑ t ∈ Finset.range 1, (polyGrowthBS (1 / 10) (1 / 10) (3 / 2) 1 t)⁻¹ := by
+    rw [Finset.sum_range_one, polyGrowthBS_apply]
+    simp only [Nat.zero_div, Nat.cast_zero, mul_zero, zero_add]
+    let s10 : ℝ := Real.sqrt 10
+    have hs10_pos : 0 < s10 := Real.sqrt_pos.mpr (by norm_num)
+    have hs10_sq : s10 ^ 2 = 10 := Real.sq_sqrt (by norm_num)
+    have hs10_gt : (31 / 10 : ℝ) < s10 := by
+      have hlt : ((31 / 10 : ℝ)) ^ 2 < s10 ^ 2 := by rw [hs10_sq]; norm_num
+      nlinarith
+    have hrhs_eq : ((1 / 10 : ℝ) ^ (3 / 2 : ℝ))⁻¹ = s10 ^ 3 := by
+      rw [← Real.rpow_neg (by norm_num),
+        show (1 / 10 : ℝ) = (s10 ^ 2)⁻¹ by rw [hs10_sq]; norm_num,
+        Real.inv_rpow (sq_nonneg s10), Real.rpow_neg (sq_nonneg s10), inv_inv,
+        ← Real.rpow_natCast s10 2, ← Real.rpow_mul hs10_pos.le,
+        show ((2 : ℕ) : ℝ) * (3 / 2 : ℝ) = ((3 : ℕ) : ℝ) by norm_num, Real.rpow_natCast]
+    rw [hrhs_eq]
+    have hcube : s10 ^ 3 = 10 * s10 := by
+      calc s10 ^ 3 = s10 ^ 2 * s10 := by ring
+      _ = 10 * s10 := by rw [hs10_sq]
+    linarith
+  linarith
 
 end Papers.arxiv_2501_18164

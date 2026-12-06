@@ -49,29 +49,33 @@ Section 4, under standard Lean axioms.
   `Papers.arxiv_2510_12568.example2Op_not_tendsto_zero`,
   `Papers.arxiv_2510_12568.example2Op_not_borel_zero`, and
   `Papers.arxiv_2510_12568.tendsto_example2_abelBorel`: Example 2, proving
-  Abel–Borel convergence of `α_m S_{m+1} φ` for bounded nonnegative Abel-to-1 sequences `α`.
+  Abel–Borel convergence of `α_m S_{m+1} φ` for nonnegative Abel-to-1 sequences `α` satisfying
+  Eq. (4.1).
 
 ## Source correspondence
 
-* Section 3, Example 1 (`main.tex`): `tendsto_borel_example1Op`.
-* Section 4, equations `(1)`, `(3)`, `(22)`, `(21)`, Proposition 2: `UniformPowerSeriesBound`,
-  `IntegralSummabilityMethod`, `powerSeriesAvgV`, `integralPowerSeriesOp`.
-* Section 4, Theorem `\label{theorem1}`, equations `(4)`, `(5)`:
+* Section 3, Example 1 (`main.tex:398-478`): `tendsto_borel_example1Op`.
+* Section 4, Eqs. (4.1)–(4.4) (`main.tex:489-520`) and Proposition 2 (`main.tex:526-539`):
+  `UniformPowerSeriesBound`, `IntegralSummabilityMethod`, `powerSeriesAvgV`,
+  `integralPowerSeriesOp`.
+* Section 4, Theorem 4 (`main.tex:664-687`), Eqs. (4.9)–(4.10):
   `tendsto_integral_powerSeries_korovkin`.
-* Section 4, Example `\label{example2}`, equations `(24)`, `(7e)`, `(7f)`, `(7g)`, `(7h)`:
+* Section 4, Example 2 (`main.tex:782-911`), Eqs. (4.14)–(4.18):
   `abelIntegralMethod`, `integralPowerSeriesOp_abel_borel_apply`, `example2Op`,
   `tendsto_example2_abelBorel`.
 
 ## Formalization Notes
 
-* In Example 2, the source writes `(1 - y) ∑_{m=0}^∞ y^m |α_m - 1| → 0`, which holds under strong
-  Abel convergence rather than ordinary Abel convergence (`α_m = 1 + (-1)^m` is a counterexample);
-  also the `[1, ∞)` condition in `\eqref{1}` requires `α` bounded. Here
+* In Example 2 (`main.tex:782-911`), the source writes `(1 - y) ∑_{m=0}^∞ y^m |α_m - 1| → 0`,
+  which holds under strong Abel convergence rather than ordinary Abel convergence
+  (`α_m = 1 + (-1)^m` is a counterexample); also positivity of `R_m = α_m S_{m+1}` requires
+  `α_m ≥ 0` and Proposition 2 / Theorem 4 require Eq. (4.1) (`UniformPowerSeriesBound`). Here
   `tendsto_example2_abelBorel` is proved directly from ordinary Abel convergence `α_m → 1 (A)`
-  using the regularity of the Abel method whenever `α` is bounded and nonnegative.
-* In Proposition 2 and Theorem `\label{theorem1}`, minor typographical `φ(y)`/`(y)` argument
-  misprints in `\eqref{3}` and the proof of `\label{theorem1}` are resolved by evaluating at `φ`
-  and `ξ`.
+  for any nonnegative sequence `α` satisfying Eq. (4.1) (and `uniformPowerSeriesBound_example2Op`
+  verifies Eq. (4.1) whenever `α` is bounded).
+* In Proposition 2 (`main.tex:526-539`) and Theorem 4 (`main.tex:664-687`), minor typographical
+  `φ(y)`/`(y)` argument misprints in Eq. (4.2) (`main.tex:497`) and the proof of Theorem 4
+  (`main.tex:730-762`) are resolved by evaluating at `φ` and `ξ`.
 -/
 
 public section
@@ -119,8 +123,11 @@ structure IntegralSummabilityMethod where
   tendsto_integral_Ioc_zero :
     ∀ Y : ℝ, 0 < Y → Tendsto (fun s : ℝ ↦ ∫ y in Set.Ioc 0 Y, kernel s y) atTop (𝓝 0)
 
+attribute [nolint defsWithUnderscore] IntegralSummabilityMethod.kernel
+
 /-- The kernel `K(s, y) = (1 / s) e^{-y / s}` for `s > 0` defining the Abel integral summability
 method. -/
+@[nolint defsWithUnderscore]
 def abelIntegralKernel (s y : ℝ) : ℝ :=
   if 0 < s then (1 / s) * Real.exp (-y / s) else 0
 
@@ -188,6 +195,7 @@ private lemma integral_abelIntegralKernel_Ioc {s Y : ℝ} (hs : 0 < s) (hY : 0 <
   ring
 
 /-- The Abel integral summability method `K(s, y) = (1 / s) e^{-y / s}` (`s > 0`). -/
+@[nolint defsWithUnderscore]
 def abelIntegralMethod : IntegralSummabilityMethod where
   kernel := abelIntegralKernel
   nonneg s y _ _ := by
@@ -230,39 +238,43 @@ theorem abelIntegralMethod_kernel_of_pos {s : ℝ} (hs : 0 < s) (y : ℝ) :
 
 /-! ### 3. Section 4 Averaged Operators `V_{P, R}^y` and `ℱ_{P, R}^s` -/
 
-/-- Uniform power series growth bound `\eqref{1}`:
-`M = sup_{y > 0} (p(y))⁻¹ ∑' m, ‖R_m φ_0‖ p_m y^m < ∞`
-for a non-polynomial Borel-type method (`P.radius = ⊤`) and operators `R_m : CConv →ₚ[ℝ] BConv`. -/
+/-- Uniform power series growth bound (Eq. (4.1), `main.tex:489-492`):
+`M = sup_{0 < y < R} (p(y))⁻¹ ∑' m, ‖R_m φ_0‖ p_m y^m < ∞`
+for a power series method `P` and operators `R_m : CConv →ₚ[ℝ] BConv`. -/
+@[nolint defsWithUnderscore]
 def UniformPowerSeriesBound (P : PowerSeriesMethod) (R : ℕ → CConv →ₚ[ℝ] BConv) (M : ℝ) : Prop :=
-  (∀ y : ℝ, 0 < y → Summable (fun m : ℕ ↦ ‖R m (expTestFun 0)‖ * P.coeff m * y ^ m)) ∧
-  ∀ y : ℝ, 0 < y →
+  (∀ y : ℝ, 0 < y → ENNReal.ofReal y < P.radius →
+    Summable (fun m : ℕ ↦ ‖R m (expTestFun 0)‖ * P.coeff m * y ^ m)) ∧
+  ∀ y : ℝ, 0 < y → ENNReal.ofReal y < P.radius →
     (P.eval y)⁻¹ * ∑' m : ℕ, ‖R m (expTestFun 0)‖ * P.coeff m * y ^ m ≤ M
 
 /-- Definitional characterization of `UniformPowerSeriesBound`. -/
 theorem uniformPowerSeriesBound_def (P : PowerSeriesMethod) (R : ℕ → CConv →ₚ[ℝ] BConv) (M : ℝ) :
     UniformPowerSeriesBound P R M ↔
-      (∀ y : ℝ, 0 < y → Summable (fun m : ℕ ↦ ‖R m (expTestFun 0)‖ * P.coeff m * y ^ m)) ∧
-      ∀ y : ℝ, 0 < y →
-        (P.eval y)⁻¹ * ∑' m : ℕ, ‖R m (expTestFun 0)‖ * P.coeff m * y ^ m ≤ M :=
-  Iff.rfl
+      (∀ y : ℝ, 0 < y → ENNReal.ofReal y < P.radius →
+        Summable (fun m : ℕ ↦ ‖R m (expTestFun 0)‖ * P.coeff m * y ^ m)) ∧
+      ∀ y : ℝ, 0 < y → ENNReal.ofReal y < P.radius →
+        (P.eval y)⁻¹ * ∑' m : ℕ, ‖R m (expTestFun 0)‖ * P.coeff m * y ^ m ≤ M := by rfl
 
 /-- Summability projection for `UniformPowerSeriesBound`. -/
 theorem UniformPowerSeriesBound.summable {P : PowerSeriesMethod} {R : ℕ → CConv →ₚ[ℝ] BConv}
-    {M : ℝ} (hM : UniformPowerSeriesBound P R M) {y : ℝ} (hy : 0 < y) :
+    {M : ℝ} (hM : UniformPowerSeriesBound P R M) {y : ℝ} (hy : 0 < y)
+    (hyR : ENNReal.ofReal y < P.radius) :
     Summable (fun m : ℕ ↦ ‖R m (expTestFun 0)‖ * P.coeff m * y ^ m) :=
-  hM.1 y hy
+  hM.1 y hy hyR
 
 /-- Uniform weighted bound projection for `UniformPowerSeriesBound`. -/
 theorem UniformPowerSeriesBound.le {P : PowerSeriesMethod} {R : ℕ → CConv →ₚ[ℝ] BConv}
-    {M : ℝ} (hM : UniformPowerSeriesBound P R M) {y : ℝ} (hy : 0 < y) :
+    {M : ℝ} (hM : UniformPowerSeriesBound P R M) {y : ℝ} (hy : 0 < y)
+    (hyR : ENNReal.ofReal y < P.radius) :
     (P.eval y)⁻¹ * ∑' m : ℕ, ‖R m (expTestFun 0)‖ * P.coeff m * y ^ m ≤ M :=
-  hM.2 y hy
+  hM.2 y hy hyR
 
 /-- Nonnegativity `0 ≤ M` under `UniformPowerSeriesBound P R M`. -/
 theorem uniformPowerSeriesBound_nonneg {P : PowerSeriesMethod} (hR : P.radius = ⊤)
     {R : ℕ → CConv →ₚ[ℝ] BConv} {M : ℝ} (hM : UniformPowerSeriesBound P R M) : 0 ≤ M := by
-  have h1 := hM.le zero_lt_one
   have hyR : ENNReal.ofReal 1 < P.radius := hR ▸ ENNReal.ofReal_lt_top
+  have h1 := hM.le zero_lt_one hyR
   have hpos : 0 ≤ (P.eval 1)⁻¹ * ∑' m : ℕ, ‖R m (expTestFun 0)‖ * P.coeff m * (1 : ℝ) ^ m :=
     mul_nonneg (inv_nonneg.2 (P.eval_pos zero_le_one hyR).le)
       (tsum_nonneg fun m ↦ mul_nonneg (mul_nonneg (norm_nonneg _) (P.coeff_nonneg m))
@@ -271,10 +283,12 @@ theorem uniformPowerSeriesBound_nonneg {P : PowerSeriesMethod} (hR : P.radius = 
 
 /-- The power-series averaged positive linear operator `V_{P, R}^y : CConv →ₚ[ℝ] BConv` for `y > 0`
 when `P.radius = ⊤` and `UniformPowerSeriesBound P R M`. -/
+@[nolint defsWithUnderscore]
 def powerSeriesAvgV (P : PowerSeriesMethod) (hR : P.radius = ⊤)
     (R : ℕ → CConv →ₚ[ℝ] BConv) {M : ℝ} (hM : UniformPowerSeriesBound P R M)
     (y : ℝ) (hy : 0 < y) : CConv →ₚ[ℝ] BConv :=
-  powerSeriesOpAvg P R y hy.le (hR ▸ ENNReal.ofReal_lt_top) (hM.summable hy)
+  powerSeriesOpAvg P R y hy.le (hR ▸ ENNReal.ofReal_lt_top)
+    (hM.summable hy (hR ▸ ENNReal.ofReal_lt_top))
 
 /-- Pointwise evaluation formula for `V_{P, R}^y`. -/
 @[simp, grind =]
@@ -283,15 +297,17 @@ theorem powerSeriesAvgV_apply (P : PowerSeriesMethod) (hR : P.radius = ⊤)
     (y : ℝ) (hy : 0 < y) (φ : CConv) (ξ : HalfLine) :
     (powerSeriesAvgV P hR R hM y hy φ).1 ξ =
       (P.eval y)⁻¹ * ∑' m : ℕ, (P.coeff m * y ^ m) * (R m φ).1 ξ :=
-  powerSeriesOpAvg_eval_apply P R y hy.le (hR ▸ ENNReal.ofReal_lt_top) (hM.summable hy) φ ξ
+  powerSeriesOpAvg_eval_apply P R y hy.le (hR ▸ ENNReal.ofReal_lt_top)
+    (hM.summable hy (hR ▸ ENNReal.ofReal_lt_top)) φ ξ
 
-/-- Uniform operator bound `‖V_{P, R}^y φ‖ ≤ M * ‖φ‖` (`\eqref{6b1}`). -/
+/-- Uniform operator bound `‖V_{P, R}^y φ‖ ≤ M * ‖φ‖` (Eq. (4.6), `main.tex:572-578`). -/
 theorem norm_powerSeriesAvgV_le (P : PowerSeriesMethod) (hR : P.radius = ⊤)
     (R : ℕ → CConv →ₚ[ℝ] BConv) {M : ℝ} (hM : UniformPowerSeriesBound P R M)
     (y : ℝ) (hy : 0 < y) (φ : CConv) :
     ‖powerSeriesAvgV P hR R hM y hy φ‖ ≤ M * ‖φ‖ := by
-  have h1 := norm_powerSeriesOpAvg_le P R y hy.le (hR ▸ ENNReal.ofReal_lt_top) (hM.1 y hy) φ
-  exact h1.trans (mul_le_mul_of_nonneg_right (hM.2 y hy) (norm_nonneg φ))
+  have hyR : ENNReal.ofReal y < P.radius := hR ▸ ENNReal.ofReal_lt_top
+  have h1 := norm_powerSeriesOpAvg_le P R y hy.le hyR (hM.1 y hy hyR) φ
+  exact h1.trans (mul_le_mul_of_nonneg_right (hM.2 y hy hyR) (norm_nonneg φ))
 
 /-- Pointwise uniform bound `|(V_{P, R}^y φ)(ξ)| ≤ M * ‖φ‖` for all `y > 0` and `ξ ≥ 0`. -/
 theorem abs_powerSeriesAvgV_apply_le (P : PowerSeriesMethod) (hR : P.radius = ⊤)
@@ -466,10 +482,11 @@ private lemma integralPowerSeriesOp_abs_le
           norm_kernel_mul_powerSeriesAvgV_apply_le K P hR R hM hs φ ξ hy
     _ = (M * ‖φ‖) * ∫ y in Set.Ioi (0 : ℝ), K.kernel s y := integral_const_mul _ _
 
-/-- **Proposition 2** (`\label{sec4}`, Eq. `\eqref{22}`): for a regular integral summability
-method `K`, non-polynomial Borel-type power series method `P`, operator sequence `R` satisfying
-`\eqref{1}`, and `s ≥ 0`, `ℱ_{P, R}^s` maps `C_*[0, ∞)` positively and linearly into
-`B_*[0, ∞)`. -/
+/-- **Proposition 2** (Section 4, `main.tex:526-539`, Eq. (4.3) `main.tex:510-514`): for a regular
+integral summability method `K`, non-polynomial Borel-type power series method `P`, operator
+sequence `R` satisfying Eq. (4.1), and `s ≥ 0`, `ℱ_{P, R}^s` maps `C_*[0, ∞)` positively and
+linearly into `B_*[0, ∞)`. -/
+@[nolint defsWithUnderscore]
 def integralPowerSeriesOp (K : IntegralSummabilityMethod) (P : PowerSeriesMethod)
     (hR : P.radius = ⊤) (R : ℕ → CConv →ₚ[ℝ] BConv) {M : ℝ} (hM : UniformPowerSeriesBound P R M)
     (s : ℝ) (hs : 0 ≤ s) : CConv →ₚ[ℝ] BConv where
@@ -542,7 +559,8 @@ theorem integralPowerSeriesOp_apply (K : IntegralSummabilityMethod) (P : PowerSe
         K.kernel s y * if hy : 0 < y then (powerSeriesAvgV P hR R hM y hy φ).1 ξ else 0 :=
   by rfl
 
-/-- Limit at infinity of `integralPowerSeriesOp K P hR R hM s hs φ` (Eq. `\eqref{101}`). -/
+/-- Limit at infinity of `integralPowerSeriesOp K P hR R hM s hs φ` (Eq. (4.8), `main.tex:590`).
+-/
 theorem integralPowerSeriesOp_bConvLim (K : IntegralSummabilityMethod) (P : PowerSeriesMethod)
     (hR : P.radius = ⊤) (R : ℕ → CConv →ₚ[ℝ] BConv) {M : ℝ} (hM : UniformPowerSeriesBound P R M)
     (s : ℝ) (hs : 0 ≤ s) (φ : CConv) :
@@ -565,11 +583,11 @@ theorem integralPowerSeriesOp_bConvLim (K : IntegralSummabilityMethod) (P : Powe
     simp only [hy_pos, ↓reduceDIte]
     exact tendsto_const_nhds.mul (tendsto_bConvLim_atTop (powerSeriesAvgV P hR R hM y hy_pos φ))
 
-/-! ### 4. Theorem `\label{theorem1}`: Integral Summability Exponential Korovkin Theorem -/
+/-! ### 4. Theorem 4 (`main.tex:664-687`): Integral Summability Exponential Korovkin Theorem -/
 
-/-- **Theorem `\label{theorem1}`**: for a nonnegative regular integral summability method `K`,
+/-- **Theorem 4** (`main.tex:664-687`): for a nonnegative regular integral summability method `K`,
 non-polynomial Borel-type power series method `P`, and positive linear operators
-`R_m : CConv →ₚ[ℝ] BConv` satisfying `\eqref{1}`, uniform convergence of `ℱ_{P, R}^s φ_ν` to `φ_ν`
+`R_m : CConv →ₚ[ℝ] BConv` satisfying Eq. (4.1), uniform convergence of `ℱ_{P, R}^s φ_ν` to `φ_ν`
 for `ν = 0, 1, 2` implies uniform convergence `‖ℱ_{P, R}^s φ - φ‖ → 0` as `s → ∞` for every
 `φ ∈ C_*[0, ∞)`. -/
 theorem tendsto_integral_powerSeries_korovkin (K : IntegralSummabilityMethod)
@@ -595,13 +613,16 @@ theorem tendsto_integral_powerSeries_korovkin' (K : IntegralSummabilityMethod)
     (htest : ∀ ν : ℕ, ν ≤ 2 →
       Tendsto (fun s : ℝ ↦ ‖F s (expTestFun ν) - expTestFunB ν‖) atTop (𝓝 0))
     (φ : CConv) :
-    Tendsto (fun s : ℝ ↦ ‖F s φ - cConvToBConv φ‖) atTop (𝓝 0) :=
-  tendsto_korovkin_exp_of_posLinearMap F atTop (fun ν hν ↦ by
-    refine (htest ν hν).congr' ?_
+    Tendsto (fun s : ℝ ↦ ‖F s φ - cConvToBConv φ‖) atTop (𝓝 0) := by
+  have hmain := tendsto_integral_powerSeries_korovkin K P hR R hM (fun ν hν ↦ ?_) φ
+  · refine hmain.congr' ?_
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with s hs
-    simp only [hF s hs]) φ
+    simp only [max_eq_right hs, hF s hs]
+  · refine (htest ν hν).congr' ?_
+    filter_upwards [eventually_ge_atTop (0 : ℝ)] with s hs
+    simp only [max_eq_right hs, hF s hs]
 
-/-! ### 5. Series Reduction for Abel–Borel Summability (`\eqref{24}` and `\eqref{7e}`) -/
+/-! ### 5. Series Reduction for Abel–Borel Summability (Eqs. (4.14)–(4.15)) -/
 
 private lemma integrableOn_rpow_mul_exp_neg_mul_Ioi {m : ℕ} {r : ℝ} (hr : 0 < r) :
     IntegrableOn (fun y : ℝ ↦ y ^ ((m : ℝ) + 1 - 1) * Real.exp (-(r * y)))
@@ -631,8 +652,9 @@ private lemma integrableOn_rpow_mul_exp_neg_mul_Ioi {m : ℕ} {r : ℝ} (hr : 0 
           (y ^ ((m : ℝ) + 1 - 1) * Real.exp (-(r * y))) := by ring
     _ = y ^ ((m : ℝ) + 1 - 1) * Real.exp (-(r * y)) := by rw [heq, one_mul]
 
-/-- Exact series identity `\eqref{24}` for `abelIntegralMethod` combined with `borelMethod`,
-evaluating `(ℱ_{B, R}^s φ)(ξ)` as `(s + 1)⁻¹ * ∑' m, (s / (s + 1))^m * (R_m φ)(ξ)`. -/
+/-- Exact series identity (Eq. (4.14), `main.tex:811-814`) for `abelIntegralMethod` combined with
+`borelMethod`, evaluating `(ℱ_{B, R}^s φ)(ξ)` as
+`(s + 1)⁻¹ * ∑' m, (s / (s + 1))^m * (R_m φ)(ξ)`. -/
 theorem integralPowerSeriesOp_abel_borel_apply (R : ℕ → CConv →ₚ[ℝ] BConv) {M : ℝ}
     (hM : UniformPowerSeriesBound borelMethod R M) {s : ℝ} (hs : 0 < s) (φ : CConv)
     (ξ : HalfLine) :
@@ -798,9 +820,10 @@ theorem integralPowerSeriesOp_abel_borel_apply (R : ℕ → CConv →ₚ[ℝ] BC
         (s + 1)⁻¹ * (s / (s + 1)) ^ m * ‖R m (expTestFun 0)‖) := by
       refine hM_summ M hM0 (fun m ↦ ‖R m (expTestFun 0)‖) (fun _ ↦ norm_nonneg _) ?_ ?_
       · intro y hy
-        simpa only [borelMethod_coeff] using hM.summable hy
+        simpa only [borelMethod_coeff] using
+          hM.summable hy (borelMethod_radius ▸ ENNReal.ofReal_lt_top)
       · intro y hy
-        have hb := hM.le hy
+        have hb := hM.le hy (borelMethod_radius ▸ ENNReal.ofReal_lt_top)
         simpa only [borelMethod_eval, ← Real.exp_neg, borelMethod_coeff] using hb
     have hsumm_abs : Summable (fun m : ℕ ↦
         (s + 1)⁻¹ * (s / (s + 1)) ^ m * |(R m φ).1 ξ|) := by
@@ -835,11 +858,12 @@ theorem integralPowerSeriesOp_abel_borel_apply (R : ℕ → CConv →ₚ[ℝ] BC
   have hs1_ne : s + 1 ≠ 0 := by positivity
   field_simp [hs.ne', hs1_ne, hfac_ne]
 
-/-! ### 6. Example 2: Bounded Abel-to-1 Sequences and Abel–Borel Convergence -/
+/-! ### 6. Example 2: Abel-to-1 Sequences and Abel–Borel Convergence -/
 
 /-- The positive linear operator sequence `R_m = α_m • (cConvToBConv ∘ S_{m+1})` from Example 2
 for any nonnegative sequence `α : ℕ → ℝ`. -/
-@[expose] def example2Op (α : ℕ → ℝ) (hα : ∀ m : ℕ, 0 ≤ α m) (m : ℕ) : CConv →ₚ[ℝ] BConv :=
+@[expose, nolint defsWithUnderscore]
+def example2Op (α : ℕ → ℝ) (hα : ∀ m : ℕ, 0 ≤ α m) (m : ℕ) : CConv →ₚ[ℝ] BConv :=
   nonnegSMulPLM (α m) (hα m) (cConvToBConv.comp (szaszOp m.succPNat))
 
 /-- Formula for `example2Op α hα m φ` as a scalar multiple in `BConv`. -/
@@ -865,13 +889,13 @@ theorem norm_example2Op_expTestFun_zero (α : ℕ → ℝ) (hα : ∀ m : ℕ, 0
     abs_of_nonneg (hα m)]
 
 /-- When `0 ≤ α m ≤ C`, `example2Op α hα` satisfies `UniformPowerSeriesBound borelMethod _ C`
-(`\eqref{1}`). -/
+(Eq. (4.1), `main.tex:489-492`). -/
 theorem uniformPowerSeriesBound_example2Op (α : ℕ → ℝ) (hα : ∀ m : ℕ, 0 ≤ α m) {C : ℝ}
     (hC : ∀ m : ℕ, α m ≤ C) :
     UniformPowerSeriesBound borelMethod (example2Op α hα) C := by
-  have hsum : ∀ y : ℝ, 0 < y →
+  have hsum : ∀ y : ℝ, 0 < y → ENNReal.ofReal y < borelMethod.radius →
       Summable (fun m : ℕ ↦ ‖example2Op α hα m (expTestFun 0)‖ * borelMethod.coeff m * y ^ m) := by
-    intro y hy
+    intro y hy _
     refine Summable.of_nonneg_of_le
       (fun m ↦ mul_nonneg (mul_nonneg (norm_nonneg _) (borelMethod.coeff_nonneg m))
         (pow_nonneg hy.le m))
@@ -884,14 +908,14 @@ theorem uniformPowerSeriesBound_example2Op (α : ℕ → ℝ) (hα : ∀ m : ℕ
       _ ≤ C * (borelMethod.coeff m * y ^ m) :=
           mul_le_mul_of_nonneg_right (hC m)
             (mul_nonneg (borelMethod.coeff_nonneg m) (pow_nonneg hy.le m))
-  refine ⟨hsum, fun y hy ↦ ?_⟩
+  refine ⟨hsum, fun y hy hyR ↦ ?_⟩
   have htsum_le :
       (∑' m : ℕ, ‖example2Op α hα m (expTestFun 0)‖ * borelMethod.coeff m * y ^ m) ≤
         C * borelMethod.eval y := by
     rw [PowerSeriesMethod.eval_def, ← tsum_mul_left]
     have hdom : Summable (fun m : ℕ ↦ C * (borelMethod.coeff m * y ^ m)) :=
       (borelMethod.summable_on hy.le (borelMethod_radius ▸ ENNReal.ofReal_lt_top)).mul_left C
-    refine (hsum y hy).tsum_le_tsum (fun m ↦ ?_) hdom
+    refine (hsum y hy hyR).tsum_le_tsum (fun m ↦ ?_) hdom
     rw [norm_example2Op_expTestFun_zero]
     calc
       α m * borelMethod.coeff m * y ^ m
@@ -999,17 +1023,94 @@ theorem example2Op_not_borel_zero {α : ℕ → ℝ} (hα : ∀ m : ℕ, 0 ≤ �
       exact mul_le_mul_of_nonneg_left (bConv_abs_apply_le_norm _ halfLineZero) (Real.exp_pos _).le
     simpa only [sub_add_cancel, zero_add] using hlim_eval.add (tendsto_const_nhds (x := (1 : ℝ)))
 
-private lemma tendsto_abel_example2_testFun (α : ℕ → ℝ) (hα : ∀ m : ℕ, 0 ≤ α m) {C : ℝ}
-    (hC : ∀ m : ℕ, α m ≤ C) (habel : abelMethod.IsConvergentTo α 1)
-    (ν : ℕ) (hν : ν ≤ 2) :
+private lemma tendsto_abel_example2_testFun (α : ℕ → ℝ) (hα : ∀ m : ℕ, 0 ≤ α m)
+    (habel : abelMethod.IsConvergentTo α 1) (ν : ℕ) (hν : ν ≤ 2) :
     Tendsto (fun y : ℝ ↦
         ‖(1 - y) • ∑' m : ℕ, y ^ m • (example2Op α hα m (expTestFun ν) - expTestFunB ν)‖)
       (𝓝[<] 1) (𝓝 0) := by
-  let b : ℕ → ℝ := fun m ↦ C * ‖szaszOp ⟨m + 1, Nat.succ_pos m⟩ (expTestFun ν) - expTestFun ν‖
-  have hb_lim : Tendsto b atTop (𝓝 0) := by
-    simpa only [b, mul_zero] using (tendsto_norm_szaszOp_expTestFun_sub ν hν).const_mul C
-  have hb_abel := (abelMethod_isConvergentTo_iff b 0).1 (abelMethod_isRegular b 0 hb_lim)
+  let e : ℕ → ℝ := fun m ↦ ‖szaszOp m.succPNat (expTestFun ν) - expTestFun ν‖
+  have he_lim : Tendsto e atTop (𝓝 0) := by
+    simpa only [e, show ∀ m : ℕ, m.succPNat = ⟨m + 1, Nat.succ_pos m⟩ from fun _ ↦ rfl] using
+      tendsto_norm_szaszOp_expTestFun_sub ν hν
+  have he_nonneg : ∀ m : ℕ, 0 ≤ e m := fun _ ↦ norm_nonneg _
+  have he_le_two : ∀ m : ℕ, e m ≤ 2 := fun m ↦ by
+    dsimp [e]
+    calc
+      ‖szaszOp m.succPNat (expTestFun ν) - expTestFun ν‖
+        ≤ ‖szaszOp m.succPNat (expTestFun ν)‖ + ‖expTestFun ν‖ := norm_sub_le _ _
+      _ ≤ ‖expTestFun ν‖ + ‖expTestFun ν‖ := add_le_add (szaszOp_norm_apply_le _ _) le_rfl
+      _ = 2 := by rw [norm_expTestFun]; norm_num
   have hα_abel := (abelMethod_isConvergentTo_iff α 1).1 habel
+  have hfirst_lim : Tendsto (fun y : ℝ ↦ (1 - y) * ∑' m : ℕ, α m * e m * y ^ m)
+      (𝓝[<] 1) (𝓝 0) := by
+    rw [Metric.tendsto_nhds]
+    intro ε hε
+    obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.1 he_lim) (ε / 4) (by linarith)
+    have heN : ∀ m : ℕ, N ≤ m → e m ≤ ε / 4 := fun m hm ↦ by
+      have hNm := hN m hm
+      rw [Real.dist_eq, sub_zero, abs_of_nonneg (he_nonneg m)] at hNm
+      exact hNm.le
+    let S : ℝ := ∑ m ∈ Finset.range N, α m * e m
+    have hfin_lim : Tendsto (fun y : ℝ ↦ (1 - y) * S) (𝓝[<] 1) (𝓝 0) := by
+      have h1 : Tendsto (fun y : ℝ ↦ (1 - y) * S) (𝓝[<] 1) (𝓝 ((1 - 1) * S)) :=
+        (((tendsto_const_nhds.sub tendsto_id).mul_const S).mono_left nhdsWithin_le_nhds)
+      simpa only [sub_self, zero_mul] using h1
+    have hfin_ev : ∀ᶠ y : ℝ in 𝓝[<] 1, (1 - y) * S < ε / 2 :=
+      hfin_lim.eventually (gt_mem_nhds (by linarith))
+    have hα_ev : ∀ᶠ y : ℝ in 𝓝[<] 1, (1 - y) * ∑' m : ℕ, α m * y ^ m < 2 :=
+      hα_abel.2.eventually (gt_mem_nhds one_lt_two)
+    filter_upwards [Ioo_mem_nhdsLT zero_lt_one, hfin_ev, hα_ev] with y ⟨hy0, hy1⟩ hfin hαy
+    have hsum_α := hα_abel.1 y hy0 hy1
+    have hsum_ae : Summable (fun m : ℕ ↦ α m * e m * y ^ m) := by
+      refine Summable.of_nonneg_of_le
+        (fun m ↦ mul_nonneg (mul_nonneg (hα m) (he_nonneg m)) (pow_nonneg hy0.le m))
+        (fun m ↦ ?_) (hsum_α.mul_left 2)
+      calc
+        α m * e m * y ^ m
+          = e m * (α m * y ^ m) := by ring
+        _ ≤ 2 * (α m * y ^ m) := mul_le_mul_of_nonneg_right (he_le_two m)
+            (mul_nonneg (hα m) (pow_nonneg hy0.le m))
+    have hsplit := hsum_ae.sum_add_tsum_nat_add N
+    have hhead_le : (∑ m ∈ Finset.range N, α m * e m * y ^ m) ≤ S := by
+      refine Finset.sum_le_sum fun m _ ↦ ?_
+      exact mul_le_of_le_one_right (mul_nonneg (hα m) (he_nonneg m)) (pow_le_one₀ hy0.le hy1.le)
+    have htail_le : (∑' j : ℕ, α (j + N) * e (j + N) * y ^ (j + N)) ≤
+        (ε / 4) * ∑' m : ℕ, α m * y ^ m := by
+      have hsum_shift : Summable (fun j : ℕ ↦ α (j + N) * e (j + N) * y ^ (j + N)) :=
+        (summable_nat_add_iff N).2 hsum_ae
+      have hsum_α_shift : Summable (fun j : ℕ ↦ (ε / 4) * (α (j + N) * y ^ (j + N))) :=
+        ((summable_nat_add_iff N).2 hsum_α).mul_left (ε / 4)
+      have h1 : (∑' j : ℕ, α (j + N) * e (j + N) * y ^ (j + N)) ≤
+          (ε / 4) * ∑' j : ℕ, α (j + N) * y ^ (j + N) := by
+        rw [← tsum_mul_left]
+        refine hsum_shift.tsum_le_tsum (fun j ↦ ?_) hsum_α_shift
+        calc
+          α (j + N) * e (j + N) * y ^ (j + N)
+            = e (j + N) * (α (j + N) * y ^ (j + N)) := by ring
+          _ ≤ (ε / 4) * (α (j + N) * y ^ (j + N)) :=
+              mul_le_mul_of_nonneg_right (heN (j + N) (Nat.le_add_left N j))
+                (mul_nonneg (hα (j + N)) (pow_nonneg hy0.le (j + N)))
+      have h2 : (∑' j : ℕ, α (j + N) * y ^ (j + N)) ≤ ∑' m : ℕ, α m * y ^ m := by
+        have hsp := hsum_α.sum_add_tsum_nat_add N
+        linarith [Finset.sum_nonneg (s := Finset.range N)
+          fun m _ ↦ mul_nonneg (hα m) (pow_nonneg hy0.le m)]
+      exact h1.trans (mul_le_mul_of_nonneg_left h2 (by linarith))
+    have htot_lt : (1 - y) * ∑' m : ℕ, α m * e m * y ^ m < ε := by
+      have hts : (∑' m : ℕ, α m * e m * y ^ m) ≤ S + (ε / 4) * ∑' m : ℕ, α m * y ^ m :=
+        hsplit.symm.trans_le (add_le_add hhead_le htail_le)
+      have hmul : (1 - y) * ∑' m : ℕ, α m * e m * y ^ m ≤
+          (1 - y) * S + (ε / 4) * ((1 - y) * ∑' m : ℕ, α m * y ^ m) := by
+        calc
+          (1 - y) * ∑' m : ℕ, α m * e m * y ^ m
+            ≤ (1 - y) * (S + (ε / 4) * ∑' m : ℕ, α m * y ^ m) :=
+                mul_le_mul_of_nonneg_left hts (sub_pos.2 hy1).le
+          _ = (1 - y) * S + (ε / 4) * ((1 - y) * ∑' m : ℕ, α m * y ^ m) := by ring
+      nlinarith
+    have hnn : 0 ≤ (1 - y) * ∑' m : ℕ, α m * e m * y ^ m :=
+      mul_nonneg (sub_pos.2 hy1).le (tsum_nonneg fun m ↦
+        mul_nonneg (mul_nonneg (hα m) (he_nonneg m)) (pow_nonneg hy0.le m))
+    rw [Real.dist_eq, sub_zero, abs_of_nonneg hnn]
+    exact htot_lt
   have hdiff_abel : Tendsto (fun y : ℝ ↦ |(1 - y) * ∑' m : ℕ, (α m - 1) * y ^ m|)
       (𝓝[<] 1) (𝓝 0) := by
     have hsub : abelMethod.IsConvergentTo (fun m ↦ α m - 1) 0 := by
@@ -1018,15 +1119,22 @@ private lemma tendsto_abel_example2_testFun (α : ℕ → ℝ) (hα : ∀ m : �
     have h1 := ((abelMethod_isConvergentTo_iff (fun m ↦ α m - 1) 0).1 hsub).2
     simpa only [abs_zero] using h1.abs
   have hupper : Tendsto (fun y : ℝ ↦
-      (1 - y) * ∑' m : ℕ, b m * y ^ m + |(1 - y) * ∑' m : ℕ, (α m - 1) * y ^ m|)
-      (𝓝[<] 1) (𝓝 (0 + 0)) := hb_abel.2.add hdiff_abel
+      (1 - y) * ∑' m : ℕ, α m * e m * y ^ m + |(1 - y) * ∑' m : ℕ, (α m - 1) * y ^ m|)
+      (𝓝[<] 1) (𝓝 (0 + 0)) := hfirst_lim.add hdiff_abel
   rw [add_zero] at hupper
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper ?_ ?_
   · exact Eventually.of_forall fun _ ↦ norm_nonneg _
   · filter_upwards [Ioo_mem_nhdsLT zero_lt_one] with y ⟨hy0, hy1⟩
     have hsum_α := hα_abel.1 y hy0 hy1
     have hsum_1 : Summable (fun m : ℕ ↦ y ^ m) := summable_geometric_of_lt_one hy0.le hy1
-    have hsum_b := hb_abel.1 y hy0 hy1
+    have hsum_ae : Summable (fun m : ℕ ↦ α m * e m * y ^ m) := by
+      refine Summable.of_nonneg_of_le
+        (fun m ↦ mul_nonneg (mul_nonneg (hα m) (he_nonneg m)) (pow_nonneg hy0.le m))
+        (fun m ↦ ?_) (hsum_α.mul_left 2)
+      calc
+        α m * e m * y ^ m = e m * (α m * y ^ m) := by ring
+        _ ≤ 2 * (α m * y ^ m) := mul_le_mul_of_nonneg_right (he_le_two m)
+            (mul_nonneg (hα m) (pow_nonneg hy0.le m))
     have hsum_diff : Summable (fun m : ℕ ↦ (α m - 1) * y ^ m) := by
       simpa only [sub_mul, one_mul] using hsum_α.sub hsum_1
     have hsum_op : Summable (fun m : ℕ ↦
@@ -1063,21 +1171,16 @@ private lemma tendsto_abel_example2_testFun (α : ℕ → ℝ) (hα : ∀ m : �
       ring
     have hs_first : Summable (fun m : ℕ ↦
         y ^ m * (α m * ((szaszOp m.succPNat (expTestFun ν)).1 ξ - (expTestFun ν).1 ξ))) := by
-      refine Summable.of_norm_bounded hsum_b fun m ↦ ?_
+      refine Summable.of_norm_bounded hsum_ae fun m ↦ ?_
       rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg hy0.le m), abs_mul,
         abs_of_nonneg (hα m)]
-      have hsz : |(szaszOp m.succPNat (expTestFun ν)).1 ξ - (expTestFun ν).1 ξ| ≤
-          ‖szaszOp m.succPNat (expTestFun ν) - expTestFun ν‖ :=
+      have hsz : |(szaszOp m.succPNat (expTestFun ν)).1 ξ - (expTestFun ν).1 ξ| ≤ e m :=
         cConv_abs_apply_le_norm (szaszOp m.succPNat (expTestFun ν) - expTestFun ν) ξ
       calc
         y ^ m * (α m * |(szaszOp m.succPNat (expTestFun ν)).1 ξ - (expTestFun ν).1 ξ|)
-          ≤ y ^ m * (C * ‖szaszOp m.succPNat (expTestFun ν) - expTestFun ν‖) :=
-              mul_le_mul_of_nonneg_left
-                (mul_le_mul (hC m) hsz (abs_nonneg _) ((hα m).trans (hC m))) (pow_nonneg hy0.le m)
-        _ = b m * y ^ m := by
-            dsimp [b]
-            rw [show m.succPNat = ⟨m + 1, Nat.succ_pos m⟩ from rfl]
-            ring
+          ≤ y ^ m * (α m * e m) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsz (hα m)) (pow_nonneg hy0.le m)
+        _ = α m * e m * y ^ m := by ring
     have hs_second : Summable (fun m : ℕ ↦ ((α m - 1) * y ^ m) * (expTestFun ν).1 ξ) :=
       hsum_diff.mul_right _
     have heval :
@@ -1092,25 +1195,20 @@ private lemma tendsto_abel_example2_testFun (α : ℕ → ℝ) (hα : ∀ m : �
     have hfirst_abs :
         |(1 - y) * ∑' m : ℕ,
             y ^ m * (α m * ((szaszOp m.succPNat (expTestFun ν)).1 ξ - (expTestFun ν).1 ξ))| ≤
-          (1 - y) * ∑' m : ℕ, b m * y ^ m := by
+          (1 - y) * ∑' m : ℕ, α m * e m * y ^ m := by
       rw [abs_mul, abs_of_nonneg (sub_pos.2 hy1).le]
       refine mul_le_mul_of_nonneg_left ?_ (sub_pos.2 hy1).le
       refine (norm_tsum_le_tsum_norm hs_first.norm).trans ?_
-      refine hs_first.norm.tsum_le_tsum (fun m ↦ ?_) hsum_b
+      refine hs_first.norm.tsum_le_tsum (fun m ↦ ?_) hsum_ae
       rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg hy0.le m), abs_mul,
         abs_of_nonneg (hα m)]
-      have hsz : |(szaszOp m.succPNat (expTestFun ν)).1 ξ - (expTestFun ν).1 ξ| ≤
-          ‖szaszOp m.succPNat (expTestFun ν) - expTestFun ν‖ :=
+      have hsz : |(szaszOp m.succPNat (expTestFun ν)).1 ξ - (expTestFun ν).1 ξ| ≤ e m :=
         cConv_abs_apply_le_norm (szaszOp m.succPNat (expTestFun ν) - expTestFun ν) ξ
       calc
         y ^ m * (α m * |(szaszOp m.succPNat (expTestFun ν)).1 ξ - (expTestFun ν).1 ξ|)
-          ≤ y ^ m * (C * ‖szaszOp m.succPNat (expTestFun ν) - expTestFun ν‖) :=
-              mul_le_mul_of_nonneg_left
-                (mul_le_mul (hC m) hsz (abs_nonneg _) ((hα m).trans (hC m))) (pow_nonneg hy0.le m)
-        _ = b m * y ^ m := by
-            dsimp [b]
-            rw [show m.succPNat = ⟨m + 1, Nat.succ_pos m⟩ from rfl]
-            ring
+          ≤ y ^ m * (α m * e m) :=
+              mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hsz (hα m)) (pow_nonneg hy0.le m)
+        _ = α m * e m * y ^ m := by ring
     have hsecond_abs :
         |((1 - y) * ∑' m : ℕ, (α m - 1) * y ^ m) * (expTestFun ν).1 ξ| ≤
           |(1 - y) * ∑' m : ℕ, (α m - 1) * y ^ m| := by
@@ -1129,20 +1227,21 @@ private lemma integralPowerSeriesOp_eq_of_eq (K : IntegralSummabilityMethod)
   ext φ ξ
   rw [integralPowerSeriesOp_apply, integralPowerSeriesOp_apply, heq]
 
-/-- Complete Abel–Borel Korovkin conclusion of **Example 2**: for any bounded
-nonnegative sequence `α` Abel-convergent to `1`, `(ℱ_{B, R}^s φ)` converges uniformly to `φ` on
-`[0, ∞)` as `s → ∞` for every `φ ∈ C_*[0, ∞)`. -/
-theorem tendsto_example2_abelBorel (α : ℕ → ℝ) (hα : ∀ m : ℕ, 0 ≤ α m) {C : ℝ}
-    (hC : ∀ m : ℕ, α m ≤ C) (habel : abelMethod.IsConvergentTo α 1) (φ : CConv) :
+/-- Complete Abel–Borel Korovkin conclusion of **Example 2** (`main.tex:782-911`): for any
+nonnegative sequence `α` satisfying Eq. (4.1) (`UniformPowerSeriesBound`) and Abel-convergent to
+`1`, `(ℱ_{B, R}^s φ)` converges uniformly to `φ` on `[0, ∞)` as `s → ∞` for every
+`φ ∈ C_*[0, ∞)`. -/
+theorem tendsto_example2_abelBorel (α : ℕ → ℝ) (hα : ∀ m : ℕ, 0 ≤ α m) {M : ℝ}
+    (hM : UniformPowerSeriesBound borelMethod (example2Op α hα) M)
+    (habel : abelMethod.IsConvergentTo α 1) (φ : CConv) :
     Tendsto (fun s : ℝ ↦
         ‖integralPowerSeriesOp abelIntegralMethod borelMethod borelMethod_radius (example2Op α hα)
-            (uniformPowerSeriesBound_example2Op α hα hC) (max 0 s) (le_max_left 0 s) φ -
+            hM (max 0 s) (le_max_left 0 s) φ -
           cConvToBConv φ‖)
       atTop (𝓝 0) := by
-  let hM := uniformPowerSeriesBound_example2Op α hα hC
   refine tendsto_integral_powerSeries_korovkin abelIntegralMethod borelMethod borelMethod_radius
     (example2Op α hα) hM (fun ν hν ↦ ?_) φ
-  have htest_y := tendsto_abel_example2_testFun α hα hC habel ν hν
+  have htest_y := tendsto_abel_example2_testFun α hα habel ν hν
   have hy_lim : Tendsto (fun s : ℝ ↦ s / (s + 1)) atTop (𝓝[<] 1) := by
     refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
     · have heq : (fun s : ℝ ↦ s / (s + 1)) =ᶠ[atTop] fun s : ℝ ↦ 1 - (s + 1)⁻¹ :=

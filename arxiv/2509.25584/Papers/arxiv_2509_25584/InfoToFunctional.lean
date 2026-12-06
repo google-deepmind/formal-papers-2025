@@ -13,10 +13,11 @@ module
 
 public import PaperLib.InformationTheory.Entropy.Differential
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Probability.Kernel.Composition.CompProd
 public import Papers.arxiv_2509_25584.LayerSkipping
-public import Papers.arxiv_2509_25584.MarkovKLAndPinsker
 
 import PaperLib.InformationTheory.KullbackLeibler.MutualInformation
+import Papers.arxiv_2509_25584.MarkovKLAndPinsker
 import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
 import Mathlib.InformationTheory.KullbackLeibler.KLFun
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
@@ -25,10 +26,11 @@ import TauCeti.InformationTheory.KullbackLeibler.ChainRule
 /-!
 # Informational-to-Functional Redundancy Bridge
 
-Formalization of the discrete and continuous (differential-entropy) forms of `\label{thm:1_to_5}`
-and domain-authentic non-vacuity witnesses on `VlmLayer` and coupled Markov chains from Hartman,
-Jayaraman, Choraria, Bhimaraju, and Varshney, "Skip-It? Theoretical Conditions for Layer Skipping
-in Vision-Language Models" (`arXiv:2509.25584v1`), proved under standard Lean axioms.
+Formalization of the discrete and continuous (differential-entropy) forms of Theorem 5
+(`example_paper.tex:239–242`, Appendix A.2 `789–815`) and domain-authentic non-vacuity witnesses
+on `VlmLayer` and coupled Markov chains from Hartman, Jayaraman, Choraria, Bhimaraju, and
+Varshney, "Skip-It? Theoretical Conditions for Layer Skipping in Vision-Language Models"
+(`arXiv:2509.25584v1`), proved under standard Lean axioms.
 
 ## Main declarations
 - `Papers.arxiv_2509_25584.functionalRedundant_le_two_mul_sq_mul_condMutualInfo_discrete`,
@@ -46,9 +48,10 @@ in Vision-Language Models" (`arXiv:2509.25584v1`), proved under standard Lean ax
   (`lam = 1 / 2 ≠ 1`) and coupled `Bool × Bool × Bool` Markov chain witness.
 
 ## Source correspondence
-- `\label{thm:1_to_5}` (`arXiv:2509.25584v1`, Section 3.3 and Appendix A.2): redundancy bounds and
-  `neg_log_le_neg_integral_density_mul_log`. Note Appendix A.2's final display omits parentheses
-  around `H(X_ℓ | X_{ℓ-1}) + C`; the theorem statements give `2 B² (H(X_ℓ | X_{ℓ-1}) + C)`.
+- Theorem 5 (`example_paper.tex:239–242`, Section 3.3 and Appendix A.2 `789–815`,
+  `arXiv:2509.25584v1`): redundancy bounds and `neg_log_le_neg_integral_density_mul_log`. Note
+  Appendix A.2's final display omits parentheses around `H(X_ℓ | X_{ℓ-1}) + C`; the theorem
+  statements give `2 B² (H(X_ℓ | X_{ℓ-1}) + C)`.
 -/
 
 public section
@@ -256,6 +259,7 @@ theorem functionalRedundant_of_isInformationalRedundant_discrete
 
 /-- Conditional differential entropy `h_ν(X | W) = ∫ ω, (relDiffEntropy ν (η (W ω))).toReal ∂P`
 of a conditional probability kernel `η : Kernel α 𝓧` along `W : Ω → α` relative to `ν`. -/
+@[nolint defsWithUnderscore]
 noncomputable def condRelDiffEntropy {Ω α 𝓧 : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
     [MeasurableSpace 𝓧] (ν : Measure 𝓧) (W : Ω → α) (η : Kernel α 𝓧) (P : Measure Ω) : ℝ :=
   ∫ ω, (relDiffEntropy ν (η (W ω))).toReal ∂P

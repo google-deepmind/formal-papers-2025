@@ -24,7 +24,7 @@ import TauCeti.Analysis.Normed.Module.Dual.Reflexive.WeakCompact
 # Adaptive Accelerated Gradient Method (AdaAGM): Convex Convergence Analysis
 
 Formalization of Section 4 of Zepeng Wang and Juan Peypouquet,
-*Adaptive Accelerated Gradient Method for Smooth Convex Optimization* (`arXiv:2512.20478`).
+*Adaptive Accelerated Gradient Method for Smooth Convex Optimization* (`arXiv:2512.20478v1`).
 
 ## Main declarations
 
@@ -32,37 +32,46 @@ Formalization of Section 4 of Zepeng Wang and Juan Peypouquet,
   `Papers.arxiv_2512_20478.convex_func_value_rate`,
   `Papers.arxiv_2512_20478.convex_func_value_rate_inv_sq`,
   `Papers.arxiv_2512_20478.isMinOn_of_weakClusterPt`: `O(1 / t_k^2) = O(1 / k^2)` function-value
-  convergence rate and optimality of weak cluster points (`\ref{Thm: func_values}`).
+  convergence rate and optimality of weak cluster points (Theorem 4.1, `main.tex:504-510`).
+* `Papers.arxiv_2512_20478.convexConstD_le_of_nonneg`,
+  `Papers.arxiv_2512_20478.not_convexConstD_le_of_neg`: upper bound on `D` under the sign
+  condition `(1 + β) * γ * s₀ * t₀ * L ≥ 1` (Remark 4, `main.tex:535-541`) and a counterexample
+  when `(1 + β) * γ * s₀ * t₀ * L < 1`.
 * `Papers.arxiv_2512_20478.convex_rate_case_one`,
   `Papers.arxiv_2512_20478.convex_rate_case_two`: explicit convergence rates for
-  `(γ, β, t₀) = (1/2, 1, 2)` (`\ref{Cor: rate_cvx_1}`) and `(γ, β, t₀) = (1, 1/3, 3)`
-  (`\ref{Cor: rate_cvx_2}`).
+  `(γ, β, t₀) = (1/2, 1, 2)` (Corollary 4.2, `main.tex:548-553`) and `(γ, β, t₀) = (1, 1/3, 3)`
+  (Corollary 4.3, `main.tex:558-562`).
 * `Papers.arxiv_2512_20478.adaAgmX_and_Y_isBounded`: boundedness of the iterate sequences
-  (`\ref{Lem: bounded_sequence}`).
+  (Lemma 4.4, `main.tex:587-590`).
 * `Papers.arxiv_2512_20478.tendsto_of_weighted_diff_tendsto`: real sequence convergence lemma
-  (`\ref{Lem: convergence_limit}`).
+  (Lemma 4.5, `main.tex:624-629`).
 * `Papers.arxiv_2512_20478.exists_isMinOn_tendsto_weakSpace`: weak convergence of both `(x_k)`
-  and `(y_k)` in a real Hilbert space to the same global minimizer of `f`.
+  and `(y_k)` in a real Hilbert space to the same global minimizer of `f` (Theorem 4.6,
+  `main.tex:634-636`).
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2512.20478`,
-Section `\label{Sec: convexity}`):
-* `\eqref{E: E_0_bound}`: `energySeq_zero_le`.
-* `\ref{Thm: func_values}`, `\ref{Rem: bound D}`: `convexConstD`, `convex_func_value_rate`,
-  `convex_func_value_rate_inv_sq`, `isMinOn_of_weakClusterPt`, `convexConstD_le_of_nonneg`.
-* `\ref{Cor: rate_cvx_1}`, `\ref{Cor: rate_cvx_2}`: `convex_rate_case_one`,
-  `convex_rate_case_two`.
-* `\ref{Lem: bounded_sequence}`: `adaAgmX_and_Y_isBounded`.
-* `\ref{Lem: convergence_limit}`: `tendsto_of_weighted_diff_tendsto`.
-* Weak iterate convergence theorem (`main.tex:634-636`): `exists_isMinOn_tendsto_weakSpace`.
+Anchored to `main.tex` (`arXiv:2512.20478v1`, Section 4):
+* Eq. (4.1) (`main.tex:517-528`): `energySeq_zero_le`.
+* Theorem 4.1 (`main.tex:504-510`), Remark 4 (`main.tex:535-541`): `convexConstD`,
+  `convex_func_value_rate`, `convex_func_value_rate_inv_sq`, `isMinOn_of_weakClusterPt`,
+  `convexConstD_le_of_nonneg`, `not_convexConstD_le_of_neg`.
+* Corollary 4.2 (`main.tex:548-553`), Corollary 4.3 (`main.tex:558-562`):
+  `convex_rate_case_one`, `convex_rate_case_two`.
+* Lemma 4.4 (`main.tex:587-590`): `adaAgmX_and_Y_isBounded`.
+* Lemma 4.5 (`main.tex:624-629`): `tendsto_of_weighted_diff_tendsto`.
+* Theorem 4.6 (`main.tex:634-636`): `exists_isMinOn_tendsto_weakSpace`.
 
 ## Formalization Notes
 
-None.
+* Remark 4 (`main.tex:535-541`) substitutes `‖∇f(x₀)‖^2 ≤ 2L(f(x₀) - f^*)` and
+  `‖∇f(x₀)‖^2 ≤ L^2 ‖x₀ - x^*‖^2` into `D`, which requires `(1 + β) * γ * s₀ * t₀ * L - 1 ≥ 0`.
+  `not_convexConstD_le_of_neg` witnesses that Remark 4 fails under Hypothesis 2.3 when
+  `(1 + β) * γ * s₀ * t₀ * L < 1`, and `convexConstD_le_of_nonneg` formalizes the bound with
+  the sharp hypothesis `0 ≤ (1 + β) * γ * s₀ * t₀ * L - 1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -77,7 +86,7 @@ section FunctionValues
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- Initial energy upper bound `\eqref{E: E_0_bound}` when `x₀ = y₀`:
+/-- Initial energy upper bound Eq. (4.1) (`main.tex:517-528`) when `x₀ = y₀`:
 `E_0(x^*) ≤ (1/2) ‖x₀ - x^*‖^2 + (1/2) γ s₀ t₀ ((1 + β) γ s₀ t₀ - 1/L) ‖g(x₀)‖^2 +
 γ t₀ (t₀ - 1) s₀ (f(x₀) - f(x^*))`. -/
 theorem energySeq_zero_le {L : ℝ} {f : H → ℝ} {g : H → H} (hL : 0 < L)
@@ -126,8 +135,8 @@ theorem energySeq_zero_le {L : ℝ} {f : H → ℝ} {g : H → H} (hL : 0 < L)
     ring
   linarith
 
-/-- Constant `D` in Theorem 4.1 (`\ref{Thm: func_values}`) and
-Theorem 5.1 (`\ref{Thm: func_value_SC}`). -/
+/-- Constant `D` in Theorem 4.1 (`main.tex:504-510`) and
+Theorem 5.3 (`main.tex:738-746`). -/
 def convexConstD (L t₀ ω δ β γ s₀ : ℝ) (f : H → ℝ) (g : H → H) (x₀ xStar : H) : ℝ :=
   (1 / kappaQ t₀ ω δ β γ) *
     ((1 / (2 * γ)) * ‖x₀ - xStar‖ ^ 2 +
@@ -141,7 +150,7 @@ theorem convexConstD_def (L t₀ ω δ β γ s₀ : ℝ) (f : H → ℝ) (g : H 
       (1 / kappaQ t₀ ω δ β γ) *
         ((1 / (2 * γ)) * ‖x₀ - xStar‖ ^ 2 +
           (s₀ * t₀ * ((1 + β) * γ * s₀ * t₀ * L - 1) / (2 * L)) * ‖g x₀‖ ^ 2 +
-          s₀ * t₀ * (t₀ - 1) * (f x₀ - f xStar)) := rfl
+          s₀ * t₀ * (t₀ - 1) * (f x₀ - f xStar)) := by rfl
 
 /-- Relation `E_0(x^*) ≤ γ * q * D` for `x₀ = y₀`. -/
 theorem energySeq_zero_le_mul_convexConstD {L : ℝ} {f : H → ℝ} {g : H → H} (hL : 0 < L)
@@ -165,7 +174,7 @@ theorem energySeq_zero_le_mul_convexConstD {L : ℝ} {f : H → ℝ} {g : H → 
     field_simp [hq_pos.ne', hγ.ne', hL.ne']
   linarith
 
-/-- **Theorem 4.1 (`\ref{Thm: func_values}`, rate bound):** under `AdaAgmParamHypothesis` with
+/-- **Theorem 4.1 (`main.tex:504-510`, rate bound):** under `AdaAgmParamHypothesis` with
 `ω = δ = 0` and `x₀ = y₀`, we have `f(x_k) - f(x^*) ≤ D * L / t_k^2` for all `k ≥ 0`. -/
 theorem convex_func_value_rate {L : ℝ} {f : H → ℝ} {g : H → H}
     (hf : ConvexOn ℝ univ f) (hsmooth : TauCeti.HasLipschitzGrad L f g)
@@ -174,6 +183,7 @@ theorem convex_func_value_rate {L : ℝ} {f : H → ℝ} {g : H → H}
     f (adaAgmX f g m t₀ 0 0 β γ x₀ y₀ s₀ k) - f xStar ≤
       convexConstD L t₀ 0 0 β γ s₀ f g x₀ xStar * L / tSeq m t₀ k ^ 2 := by
   have hhyp' := hhyp
+  rw [adaAgmParamHypothesis_iff] at hhyp
   rcases hhyp with ⟨hL, hm0, hm1, _, _, _, _, hβ, hγ0, hγ2, ht₀, hs₀, hB⟩
   have hsc0 : StrongConvexOn univ 0 f := strongConvexOn_zero.mpr hf
   have hq_pos : 0 < kappaQ t₀ 0 0 β γ :=
@@ -220,6 +230,7 @@ theorem convex_func_value_rate_inv_sq {L : ℝ} {f : H → ℝ} {g : H → H}
     f (adaAgmX f g m t₀ 0 0 β γ x₀ y₀ s₀ k) - f xStar ≤
       convexConstD L t₀ 0 0 β γ s₀ f g x₀ xStar * L / (m * (k : ℝ) / 2 + t₀) ^ 2 := by
   have hrate := convex_func_value_rate hf hsmooth hhyp hxy hmin k
+  rw [adaAgmParamHypothesis_iff] at hhyp
   rcases hhyp with ⟨hL, hm0, _, _, _, _, _, _, _, _, ht₀, _, _⟩
   have hlow : m * (k : ℝ) / 2 + t₀ ≤ tSeq m t₀ k :=
     tSeq_lower_bound hm0.le (zero_le_one.trans ht₀) k
@@ -237,7 +248,7 @@ theorem convex_func_value_rate_inv_sq {L : ℝ} {f : H → ℝ} {g : H → H}
     linarith
   exact hrate.trans (div_le_div_of_nonneg_left hnum_nonneg hlow_pos hsq_le)
 
-/-- **Remark 4.2 (`\ref{Rem: bound D}`):** upper bounds on `D` when
+/-- **Remark 4 (`main.tex:535-541`):** upper bounds on `D` when
 `(1 + β) * γ * s₀ * t₀ * L ≥ 1`. -/
 theorem convexConstD_le_of_nonneg {L : ℝ} {f : H → ℝ} {g : H → H} (hL : 0 < L)
     (hsmooth : TauCeti.HasLipschitzGrad L f g)
@@ -282,6 +293,126 @@ theorem convexConstD_le_of_nonneg {L : ℝ} {f : H → ℝ} {g : H → H} (hL : 
       field_simp [hγ.ne', hL.ne']
     linarith
 
+/-- **Counterexample to Remark 4 (`main.tex:535-541`) without `(1 + β) * γ * s₀ * t₀ * L ≥ 1`:**
+on `ℝ` with `f(x) = (max 0 (x - 1))^2 / 2` (`L = 1`), `m = 1 / 2`, `t₀ = 2`, `ω = 0`, `δ = 0`,
+`β = 1`, `γ = 1 / 2`, `s₀ = 1 / 4`, `x₀ = 1`, and `x^* = 0`, all standing hypotheses of
+Theorem 4.1 (`Hypothesis 2.3` with `ω = δ = 0`) hold, yet
+`(1 + β) * γ * s₀ * t₀ * L - 1 = -1 / 2 < 0` and `D = 4 > 7 / 2`, violating the second branch of
+Remark 4. -/
+theorem not_convexConstD_le_of_neg :
+    ∃ (f : ℝ → ℝ) (g : ℝ → ℝ) (x₀ xStar : ℝ),
+      ConvexOn ℝ univ f ∧
+      TauCeti.HasLipschitzGrad 1 f g ∧
+      AdaAgmParamHypothesis 1 (1 / 2) 2 0 0 1 (1 / 2) (1 / 4) ∧
+      IsMinOn f univ xStar ∧
+      ¬ (convexConstD 1 2 0 0 1 (1 / 2) (1 / 4) f g x₀ xStar ≤
+        min ((1 / kappaQ 2 0 0 1 (1 / 2)) *
+              ((1 / (2 * (1 / 2))) * ‖x₀ - xStar‖ ^ 2 +
+                (1 / 4) * 2 * (2 * ((1 + 1) * (1 / 2) * (1 / 4) * 1 + 1) - 2) *
+                  (f x₀ - f xStar)))
+            ((1 / kappaQ 2 0 0 1 (1 / 2)) *
+              ((1 / (2 * (1 / 2))) *
+                  (1 + (1 / 2) * (1 / 4) * 2 * 1 *
+                    ((1 + 1) * (1 / 2) * (1 / 4) * (2 : ℝ) * 1 - 1)) * ‖x₀ - xStar‖ ^ 2 +
+                (1 / 4) * 2 * (2 - 1) * (f x₀ - f xStar)))) := by
+  let f : ℝ → ℝ := fun x ↦ (max 0 (x - 1)) ^ 2 / 2
+  let g : ℝ → ℝ := fun x ↦ max 0 (x - 1)
+  have hf_conv : ConvexOn ℝ univ f := by
+    refine ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ ?_⟩
+    have h1 : 0 ≤ max (0 : ℝ) (a * x + b * y - 1) := le_max_left _ _
+    have h2 : max (0 : ℝ) (a * x + b * y - 1) ≤ a * max 0 (x - 1) + b * max 0 (y - 1) := by
+      refine max_le (by positivity) ?_
+      have hx : x - 1 ≤ max 0 (x - 1) := le_max_right _ _
+      have hy : y - 1 ≤ max 0 (y - 1) := le_max_right _ _
+      nlinarith
+    have hsq : max (0 : ℝ) (a * x + b * y - 1) ^ 2 ≤
+        (a * max 0 (x - 1) + b * max 0 (y - 1)) ^ 2 :=
+      pow_le_pow_left₀ h1 h2 2
+    have hid : (a + b) * (a * max (0 : ℝ) (x - 1) ^ 2 + b * max 0 (y - 1) ^ 2) -
+        (a * max 0 (x - 1) + b * max 0 (y - 1)) ^ 2 =
+        a * b * (max (0 : ℝ) (x - 1) - max 0 (y - 1)) ^ 2 := by ring
+    rw [hab, one_mul] at hid
+    have hnn : 0 ≤ a * b * (max (0 : ℝ) (x - 1) - max 0 (y - 1)) ^ 2 := by positivity
+    simp only [smul_eq_mul] at *
+    dsimp only [f]
+    linarith
+  have hsmooth : TauCeti.HasLipschitzGrad 1 f g := by
+    refine ⟨zero_le_one, fun x ↦ ?_, fun x y ↦ ?_⟩
+    · have hc : Continuous (fun y : ℝ ↦ (1 / 2 : ℝ) * ‖y - x‖) :=
+        continuous_const.mul (continuous_id.sub continuous_const).norm
+      have h0 : Tendsto (fun y : ℝ ↦ (1 / 2 : ℝ) * ‖y - x‖) (𝓝 x) (𝓝 0) := by
+        simpa using hc.tendsto x
+      refine hasFDerivAt_iff_tendsto.mpr
+        (squeeze_zero' (Eventually.of_forall fun _ ↦ by positivity) ?_ h0)
+      rcases lt_trichotomy x 1 with hx | rfl | hx
+      · filter_upwards [Iio_mem_nhds hx] with y hy
+        have hy1 : y < 1 := hy
+        have hfy : f y = 0 := by dsimp only [f]; rw [max_eq_left (by linarith)]; norm_num
+        have hfx : f x = 0 := by dsimp only [f]; rw [max_eq_left (by linarith)]; norm_num
+        have hgx : g x = 0 := by dsimp only [g]; exact max_eq_left (by linarith)
+        rw [hfy, hfx, hgx, map_zero, zero_apply, sub_zero, sub_zero, norm_zero, mul_zero]
+        positivity
+      · filter_upwards with y
+        have hf1 : f 1 = 0 := by dsimp only [f]; norm_num
+        have hg1 : g 1 = 0 := by dsimp only [g]; norm_num
+        rw [hf1, hg1, map_zero, zero_apply, sub_zero, sub_zero]
+        by_cases hy : y ≤ 1
+        · have hfy : f y = 0 := by dsimp only [f]; rw [max_eq_left (by linarith)]; norm_num
+          rw [hfy, norm_zero, mul_zero]
+          positivity
+        · have hy1 : 1 < y := lt_of_not_ge hy
+          have hfy : f y = (y - 1) ^ 2 / 2 := by dsimp only [f]; rw [max_eq_right (by linarith)]
+          have hnorm1 : ‖y - 1‖ = y - 1 := Real.norm_of_nonneg (sub_pos.mpr hy1).le
+          have hnorm2 : ‖(y - 1) ^ 2 / 2‖ = (y - 1) ^ 2 / 2 := Real.norm_of_nonneg (by positivity)
+          rw [hfy, hnorm1, hnorm2]
+          have hne : y - 1 ≠ 0 := (sub_pos.mpr hy1).ne'
+          field_simp [hne]
+          linarith
+      · filter_upwards [Ioi_mem_nhds hx] with y hy
+        have hy1 : 1 < y := hy
+        have hfy : f y = (y - 1) ^ 2 / 2 := by dsimp only [f]; rw [max_eq_right (by linarith)]
+        have hfx : f x = (x - 1) ^ 2 / 2 := by dsimp only [f]; rw [max_eq_right (by linarith)]
+        have hgx : g x = x - 1 := by dsimp only [g]; exact max_eq_right (by linarith)
+        have hid : f y - f x - (innerSL ℝ (g x)) (y - x) = (y - x) ^ 2 / 2 := by
+          rw [hfy, hfx, hgx, innerSL_apply_apply, Real.inner_apply]
+          ring
+        have hnorm1 : ‖y - x‖ = |y - x| := Real.norm_eq_abs _
+        have hnorm2 : ‖(y - x) ^ 2 / 2‖ = |y - x| ^ 2 / 2 := by
+          rw [Real.norm_of_nonneg (by positivity), ← sq_abs]
+        rw [hid, hnorm1, hnorm2]
+        by_cases hyx : y = x
+        · simp [hyx]
+        · have hne : |y - x| ≠ 0 := abs_ne_zero.mpr (sub_ne_zero.mpr hyx)
+          field_simp [hne]
+          linarith
+    · rw [one_mul, Real.norm_eq_abs, Real.norm_eq_abs]
+      dsimp only [g]
+      by_cases hx : x ≤ 1 <;> by_cases hy : y ≤ 1
+      · rw [max_eq_left (by linarith), max_eq_left (by linarith), sub_zero, abs_zero]
+        exact abs_nonneg _
+      · rw [max_eq_left (by linarith), max_eq_right (by linarith), zero_sub, abs_neg,
+          abs_of_nonneg (by linarith), abs_of_nonpos (by linarith)]
+        linarith
+      · rw [max_eq_right (by linarith), max_eq_left (by linarith), sub_zero,
+          abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]
+        linarith
+      · rw [max_eq_right (by linarith), max_eq_right (by linarith)]
+        simp [sub_sub_sub_cancel_right]
+  refine ⟨f, g, 1, 0, hf_conv, hsmooth, ?_, fun x _ ↦ ?_, ?_⟩
+  · rw [adaAgmParamHypothesis_iff]
+    refine ⟨zero_lt_one, by norm_num, by norm_num, le_rfl, zero_lt_one, le_rfl, zero_lt_one,
+      zero_lt_one, by norm_num, by norm_num, by norm_num, ?_, by rw [stepParamCond_iff]; norm_num⟩
+    rw [kappaQ_def]; norm_num
+  · have hf0 : f 0 = 0 := by dsimp only [f]; norm_num
+    change f 0 ≤ f x
+    rw [hf0]
+    exact div_nonneg (sq_nonneg _) two_pos.le
+  · have hf1 : f 1 = 0 := by dsimp only [f]; norm_num
+    have hf0 : f 0 = 0 := by dsimp only [f]; norm_num
+    have hg1 : g 1 = 0 := by dsimp only [g]; norm_num
+    rw [convexConstD_def, kappaQ_def, hf1, hf0, hg1]
+    norm_num
+
 /-- Function values `f(x_k) → f(x^*)` as `k → ∞` under `AdaAgmParamHypothesis`. -/
 theorem tendsto_f_adaAgmX {L : ℝ} {f : H → ℝ} {g : H → H}
     (hf : ConvexOn ℝ univ f) (hsmooth : TauCeti.HasLipschitzGrad L f g)
@@ -289,6 +420,7 @@ theorem tendsto_f_adaAgmX {L : ℝ} {f : H → ℝ} {g : H → H}
     (x₀ y₀ : H) {xStar : H} (hmin : IsMinOn f univ xStar) :
     Tendsto (fun k ↦ f (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k)) atTop (𝓝 (f xStar)) := by
   have hhyp' := hhyp
+  rw [adaAgmParamHypothesis_iff] at hhyp
   rcases hhyp with ⟨hL, hm0, hm1, hω0, hω1, hδ0, hδ1, hβ, hγ0, hγ2, ht₀, hs₀, hB⟩
   have hsc0 : StrongConvexOn univ 0 f := strongConvexOn_zero.mpr hf
   have hq_pos : 0 < kappaQ t₀ ω δ β γ :=
@@ -335,7 +467,7 @@ theorem tendsto_f_adaAgmX {L : ℝ} {f : H → ℝ} {g : H → H}
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hrhs
     (fun k ↦ hmin (mem_univ _)) hupper
 
-/-- **Theorem 4.1 (`\ref{Thm: func_values}`, weak cluster optimality):** every weak cluster point
+/-- **Theorem 4.1 (`main.tex:504-510`, weak cluster optimality):** every weak cluster point
 of `(x_k)` in `WeakSpace ℝ H` is a global minimizer of `f`. -/
 theorem isMinOn_of_weakClusterPt {L : ℝ} {f : H → ℝ} {g : H → H}
     (hf : ConvexOn ℝ univ f) (hsmooth : TauCeti.HasLipschitzGrad L f g)
@@ -367,7 +499,7 @@ theorem isMinOn_of_weakClusterPt {L : ℝ} {f : H → ℝ} {g : H → H}
   linarith
 
 /-! ### Concrete convex parameter specializations
-(`\ref{Cor: rate_cvx_1}`, `\ref{Cor: rate_cvx_2}`) -/
+(Corollary 4.2, `main.tex:548-553`; Corollary 4.3, `main.tex:558-562`) -/
 
 /-- Parameter specialization `(γ, β, t₀) = (1/2, 1, 2)` with `ω = δ = 0` gives `q = 1 / 4`. -/
 theorem kappaQ_cvx_case_one : kappaQ 2 0 0 1 (1 / 2) = 1 / 4 := by
@@ -377,7 +509,7 @@ theorem kappaQ_cvx_case_one : kappaQ 2 0 0 1 (1 / 2) = 1 / 4 := by
 theorem stepParamCond_cvx_case_one : StepParamCond 2 1 (1 / 2) := by
   rw [stepParamCond_iff]; norm_num
 
-/-- **Corollary 4.3 (`\ref{Cor: rate_cvx_1}`):** for `γ = 1/2`, `β = 1`, `t₀ = 2`, `ω = δ = 0`,
+/-- **Corollary 4.2 (`main.tex:548-553`):** for `γ = 1/2`, `β = 1`, `t₀ = 2`, `ω = δ = 0`,
 `m ∈ (0, 1)`, `s₀ ≥ 1 / (4 * L)`, and `x₀ = y₀`, we have `s_k ≥ 1 / (4 * L)` and
 `f(x_k) - f(x^*) ≤ 4 * D_1 * L / t_k^2`. -/
 theorem convex_rate_case_one {L : ℝ} {f : H → ℝ} {g : H → H} (hL : 0 < L)
@@ -417,7 +549,7 @@ theorem kappaQ_cvx_case_two : kappaQ 3 0 0 (1 / 3) 1 = 1 / 5 := by
 theorem stepParamCond_cvx_case_two : StepParamCond 3 (1 / 3) 1 := by
   rw [stepParamCond_iff]; norm_num
 
-/-- **Corollary 4.4 (`\ref{Cor: rate_cvx_2}`):** for `γ = 1`, `β = 1/3`, `t₀ = 3`, `ω = δ = 0`,
+/-- **Corollary 4.3 (`main.tex:558-562`):** for `γ = 1`, `β = 1/3`, `t₀ = 3`, `ω = δ = 0`,
 `m ∈ (0, 1)`, `s₀ ≥ 1 / (5 * L)`, and `x₀ = y₀`, we have `s_k ≥ 1 / (5 * L)` and
 `f(x_k) - f(x^*) ≤ 5 * D_2 * L / (2 * t_k^2)`. -/
 theorem convex_rate_case_two {L : ℝ} {f : H → ℝ} {g : H → H} (hL : 0 < L)
@@ -456,7 +588,7 @@ theorem convex_rate_case_two {L : ℝ} {f : H → ℝ} {g : H → H} (hL : 0 < L
 
 end FunctionValues
 
-/-! ### Boundedness of iterates (`\ref{Lem: bounded_sequence}`) and weak convergence -/
+/-! ### Boundedness of iterates (Lemma 4.4, `main.tex:587-590`) and weak convergence -/
 
 section IterateConvergence
 
@@ -471,7 +603,7 @@ def zSeq (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H
 theorem zSeq_def (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ) (k : ℕ) :
     zSeq f g m t₀ ω δ β γ x₀ y₀ s₀ k =
       tSeq m t₀ k • (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀ k - adaAgmY f g m t₀ ω δ β γ x₀ y₀ s₀ k) +
-        adaAgmY f g m t₀ ω δ β γ x₀ y₀ s₀ k := rfl
+        adaAgmY f g m t₀ ω δ β γ x₀ y₀ s₀ k := by rfl
 
 /-- Relation `z_{k+1} = \phi_k(x^*) + x^*`. -/
 theorem zSeq_succ_eq_phiSeq_add (f : H → ℝ) (g : H → H) (m t₀ ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ)
@@ -481,7 +613,8 @@ theorem zSeq_succ_eq_phiSeq_add (f : H → ℝ) (g : H → H) (m t₀ ω δ β �
   rw [zSeq_def, phiSeq_def]
   abel
 
-/-- Difference identity `\eqref{E: z_k_diff}`: `z_{k+1} - z_k = (γ * t_k) • (y_{k+1} - x_k)`. -/
+/-- Difference identity Eq. (4.2) (`main.tex:601-603`):
+`z_{k+1} - z_k = (γ * t_k) • (y_{k+1} - x_k)`. -/
 theorem zSeq_succ_sub (f : H → ℝ) (g : H → H) {m t₀ : ℝ} (hm : 0 ≤ m) (ht₀ : 1 ≤ t₀)
     (ω δ β γ : ℝ) (x₀ y₀ : H) (s₀ : ℝ) (k : ℕ) :
     zSeq f g m t₀ ω δ β γ x₀ y₀ s₀ (k + 1) - zSeq f g m t₀ ω δ β γ x₀ y₀ s₀ k =
@@ -491,7 +624,7 @@ theorem zSeq_succ_sub (f : H → ℝ) (g : H → H) {m t₀ : ℝ} (hm : 0 ≤ m
   rw [zSeq_def, zSeq_def, adaAgm_inertial_identity f g hm ht₀]
   abel
 
-/-- **Lemma 4.5 (`\ref{Lem: bounded_sequence}`):** under `AdaAgmParamHypothesis`, the sequences
+/-- **Lemma 4.4 (`main.tex:587-590`):** under `AdaAgmParamHypothesis`, the sequences
 `(x_k)_{k ≥ 0}` and `(y_k)_{k ≥ 0}` are bounded. -/
 theorem adaAgmX_and_Y_isBounded {L : ℝ} {f : H → ℝ} {g : H → H}
     (hf : ConvexOn ℝ univ f) (hsmooth : TauCeti.HasLipschitzGrad L f g)
@@ -500,6 +633,7 @@ theorem adaAgmX_and_Y_isBounded {L : ℝ} {f : H → ℝ} {g : H → H}
     IsBounded (range (adaAgmX f g m t₀ ω δ β γ x₀ y₀ s₀)) ∧
       IsBounded (range (adaAgmY f g m t₀ ω δ β γ x₀ y₀ s₀)) := by
   have hhyp' := hhyp
+  rw [adaAgmParamHypothesis_iff] at hhyp
   rcases hhyp with ⟨hL, hm0, hm1, hω0, hω1, hδ0, hδ1, hβ, hγ0, hγ2, ht₀, hs₀, hB⟩
   have hsc0 : StrongConvexOn univ 0 f := strongConvexOn_zero.mpr hf
   have hE0_nonneg : 0 ≤ energySeq f g m t₀ ω δ β γ x₀ y₀ s₀ xStar 0 :=
@@ -656,7 +790,7 @@ private lemma tendsto_prod_one_sub_zero {α : ℕ → ℝ} (hα0 : ∀ k, 0 ≤ 
         (Real.exp_nonneg _)
   rwa [← Real.exp_sum, Finset.sum_neg_distrib] at h1
 
-/-- **Lemma 4.6 (`\ref{Lem: convergence_limit}`):** if `ζ_k > 0`, `∑_{k=0}^∞ 1 / ζ_k = ∞`, and
+/-- **Lemma 4.5 (`main.tex:624-629`):** if `ζ_k > 0`, `∑_{k=0}^∞ 1 / ζ_k = ∞`, and
 `lim_{k → ∞} (u_{k+1} + ζ_k * (u_{k+1} - u_k)) = b`, then `lim_{k → ∞} u_k = b`. -/
 theorem tendsto_of_weighted_diff_tendsto {u ζ : ℕ → ℝ} {b : ℝ} (hζ : ∀ k, 0 < ζ k)
     (hdiv : ¬Summable (fun k ↦ 1 / ζ k))
@@ -772,6 +906,7 @@ theorem exists_isMinOn_tendsto_weakSpace [CompleteSpace H] {L : ℝ} {f : H → 
         atTop (𝓝 (toWeakSpace ℝ H xInf)) := by
   obtain ⟨xStar, hmin⟩ := hex
   have hhyp' := hhyp
+  rw [adaAgmParamHypothesis_iff] at hhyp
   rcases hhyp with ⟨hL, hm0, hm1, hω0, hω1, hδ0, hδ1, hβ, hγ0, hγ2, ht₀, hs₀, hB⟩
   have hsc0 : StrongConvexOn univ 0 f := strongConvexOn_zero.mpr hf
   -- Extract a uniform norm bound `R` so `x k ∈ closedBall 0 R`.

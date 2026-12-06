@@ -48,15 +48,11 @@ collapsing in regression with mixed predictors.
 
 Formalizes Sections 2, 3.1, and 4 of `arXiv:2511.06542`
 (`Collapsing_Categories_for_Regression_with_Mixed_Predictors.tex`):
-- `\label{eq:obj}`, `\label{eq:obj weighted}`,
-  `\label{eq:category collapsing consistency: original}`,
-  `\label{eq:matrix A}`, `\label{eq:matrix B}`, `\label{eq:X Y beta}`;
-- `\label{lemma:A hat gamma}`, `\label{proposition:kkt}`, `\label{lemma:subdifferential vecfuse}`,
-  `\label{lemma:remove sets vecfuse}`, `\label{lemma:orthogonal vecfuse}`,
-  `\label{lemma:remove vector vecfuse}`, `\label{lemma:balls}`.
+- Eqs. `(1)`, `(2)`, `(3)`, `(4)`, `(5)`, `(6)` (Section 2);
+- Lemma 2.1, Proposition 2.1, Lemmas 2.2–2.6 (Section 2).
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open scoped BigOperators InnerProductSpace NNReal Pointwise
@@ -154,18 +150,19 @@ abbrev BlockVec (m p : ℕ) := PiLp 2 (fun _ : Fin m ↦ EuclideanSpace ℝ (Fin
 abbrev RespVec {m : ℕ} (n : Fin m → ℕ) := PiLp 2 (fun u : Fin m ↦ EuclideanSpace ℝ (Fin (n u)))
 
 /-- Finset `{(i, j) | i < j}` of strictly ordered category pairs in `Fin m`. -/
-def orderedPairs (m : ℕ) : Finset (Fin m × Fin m) := Finset.univ.filter (fun q ↦ q.1 < q.2)
+@[expose] def orderedPairs (m : ℕ) : Finset (Fin m × Fin m) :=
+  Finset.univ.filter (fun q ↦ q.1 < q.2)
 theorem orderedPairs_def (m : ℕ) :
-    orderedPairs m = Finset.univ.filter (fun q : Fin m × Fin m ↦ q.1 < q.2) := rfl
+    orderedPairs m = Finset.univ.filter (fun q : Fin m × Fin m ↦ q.1 < q.2) := by rfl
 @[simp, grind =] theorem mem_orderedPairs {m : ℕ} {q : Fin m × Fin m} :
     q ∈ orderedPairs m ↔ q.1 < q.2 := by simp [orderedPairs_def]
 
 /-- Pairwise Euclidean norm penalty term `‖β_i - β_j‖` for categories `i` and `j`. -/
 noncomputable def pairNorm {m p : ℕ} (i j : Fin m) (β : BlockVec m p) : ℝ := ‖β i - β j‖
 theorem pairNorm_def {m p : ℕ} (i j : Fin m) (β : BlockVec m p) :
-    pairNorm i j β = ‖β i - β j‖ := rfl
+    pairNorm i j β = ‖β i - β j‖ := by rfl
 @[simp, grind =] theorem pairNorm_apply {m p : ℕ} (i j : Fin m) (β : BlockVec m p) :
-    pairNorm i j β = ‖β i - β j‖ := rfl
+    pairNorm i j β = ‖β i - β j‖ := by rfl
 theorem pairNorm_nonneg {m p : ℕ} (i j : Fin m) (β : BlockVec m p) :
     0 ≤ pairNorm i j β := norm_nonneg _
 
@@ -198,7 +195,7 @@ theorem lipschitzWith_pairNorm {m p : ℕ} (i j : Fin m) :
 noncomputable def pairPenalty {m p : ℕ} (lam : Fin m → Fin m → ℝ) (β : BlockVec m p) : ℝ :=
   ∑ q ∈ orderedPairs m, lam q.1 q.2 * pairNorm q.1 q.2 β
 theorem pairPenalty_def {m p : ℕ} (lam : Fin m → Fin m → ℝ) (β : BlockVec m p) :
-    pairPenalty lam β = ∑ q ∈ orderedPairs m, lam q.1 q.2 * pairNorm q.1 q.2 β := rfl
+    pairPenalty lam β = ∑ q ∈ orderedPairs m, lam q.1 q.2 * pairNorm q.1 q.2 β := by rfl
 theorem pairPenalty_nonneg {m p : ℕ} {lam : Fin m → Fin m → ℝ}
     (hlam : ∀ i j, i < j → 0 ≤ lam i j) (β : BlockVec m p) : 0 ≤ pairPenalty lam β :=
   Finset.sum_nonneg fun q hq ↦
@@ -272,7 +269,7 @@ noncomputable def blockDesignOp {m p : ℕ} {n : Fin m → ℕ}
   map_smul' _ _ := PiLp.ext fun _ ↦ by simp [map_smul]
 @[simp, grind =] theorem blockDesignOp_apply {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (β : BlockVec m p) (u : Fin m) :
-    blockDesignOp X β u = (X u).toEuclideanLin (β u) := rfl
+    blockDesignOp X β u = (X u).toEuclideanLin (β u) := by rfl
 @[simp, grind =] theorem adjoint_blockDesignOp_apply {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (y : RespVec n) (u : Fin m) :
     (blockDesignOp X).adjoint y u = (X u).transpose.toEuclideanLin (y u) := by
@@ -292,7 +289,7 @@ noncomputable def gramOp {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) : BlockVec m p →ₗ[ℝ] BlockVec m p :=
   (blockDesignOp X).adjoint ∘ₗ blockDesignOp X
 theorem gramOp_def {m p : ℕ} {n : Fin m → ℕ} (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) :
-    gramOp X = (blockDesignOp X).adjoint ∘ₗ blockDesignOp X := rfl
+    gramOp X = (blockDesignOp X).adjoint ∘ₗ blockDesignOp X := by rfl
 @[simp, grind =] theorem gramOp_apply {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (β : BlockVec m p) (u : Fin m) :
     gramOp X β u = ((X u).transpose * X u).toEuclideanLin (β u) := by
@@ -312,7 +309,7 @@ noncomputable def pvfSmoothLoss {m p : ℕ} {n : Fin m → ℕ}
     (β : BlockVec m p) : ℝ := ∑ u : Fin m, w u * ‖Y u - (X u).toEuclideanLin (β u)‖ ^ 2
 theorem pvfSmoothLoss_def {m p : ℕ} {n : Fin m → ℕ} (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ)
     (Y : RespVec n) (w : Fin m → ℝ) (β : BlockVec m p) :
-    pvfSmoothLoss X Y w β = ∑ u : Fin m, w u * ‖Y u - (X u).toEuclideanLin (β u)‖ ^ 2 := rfl
+    pvfSmoothLoss X Y w β = ∑ u : Fin m, w u * ‖Y u - (X u).toEuclideanLin (β u)‖ ^ 2 := by rfl
 theorem convexOn_pvfSmoothLoss {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (Y : RespVec n) {w : Fin m → ℝ}
     (hw : ∀ u, 0 ≤ w u) : ConvexOn ℝ Set.univ (pvfSmoothLoss X Y w) := by
@@ -407,7 +404,7 @@ noncomputable def pvfLinearObj {m p : ℕ} {n : Fin m → ℕ}
 theorem pvfLinearObj_def {m p : ℕ} {n : Fin m → ℕ} (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ)
     (Y : RespVec n) (w : Fin m → ℝ) (lam : Fin m → Fin m → ℝ) (β : BlockVec m p) :
     pvfLinearObj X Y w lam β =
-      (∑ u : Fin m, w u * ‖Y u - (X u).toEuclideanLin (β u)‖ ^ 2) + pairPenalty lam β := rfl
+      (∑ u : Fin m, w u * ‖Y u - (X u).toEuclideanLin (β u)‖ ^ 2) + pairPenalty lam β := by rfl
 
 /-- Unweighted PVF-LASSO linear regression objective with constant tuning parameter `l`. -/
 noncomputable def unweightedPvfObj {m p : ℕ} {n : Fin m → ℕ}
@@ -415,7 +412,7 @@ noncomputable def unweightedPvfObj {m p : ℕ} {n : Fin m → ℕ}
     (β : BlockVec m p) : ℝ := pvfLinearObj X Y (fun _ ↦ 1) (fun _ _ ↦ l) β
 theorem unweightedPvfObj_def {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (Y : RespVec n) (l : ℝ) (β : BlockVec m p) :
-    unweightedPvfObj X Y l β = pvfLinearObj X Y (fun _ ↦ 1) (fun _ _ ↦ l) β := rfl
+    unweightedPvfObj X Y l β = pvfLinearObj X Y (fun _ ↦ 1) (fun _ _ ↦ l) β := by rfl
 theorem unweightedPvfObj_eq_norm_sq_add {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (Y : RespVec n) (l : ℝ) (β : BlockVec m p) :
     unweightedPvfObj X Y l β = ‖Y - blockDesignOp X β‖ ^ 2 + pairPenalty (fun _ _ ↦ l) β := by
@@ -428,7 +425,7 @@ noncomputable def weightedPvfObj {m p : ℕ} {n : Fin m → ℕ}
     (β : BlockVec m p) : ℝ := pvfLinearObj X Y w (fun _ _ ↦ l) β
 theorem weightedPvfObj_def {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (Y : RespVec n) (w : Fin m → ℝ) (l : ℝ)
-    (β : BlockVec m p) : weightedPvfObj X Y w l β = pvfLinearObj X Y w (fun _ _ ↦ l) β := rfl
+    (β : BlockVec m p) : weightedPvfObj X Y w l β = pvfLinearObj X Y w (fun _ _ ↦ l) β := by rfl
 
 /-- General pairwise vector fused LASSO (GPVF-LASSO) objective `ρ(Y, X β) + pairPenalty lam β`. -/
 noncomputable def gpvfObj {m p : ℕ} {n : Fin m → ℕ} (ρ : RespVec n → RespVec n → ℝ)
@@ -437,7 +434,7 @@ noncomputable def gpvfObj {m p : ℕ} {n : Fin m → ℕ} (ρ : RespVec n → Re
   ρ Y (blockDesignOp X β) + pairPenalty lam β
 theorem gpvfObj_def {m p : ℕ} {n : Fin m → ℕ} (ρ : RespVec n → RespVec n → ℝ)
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (Y : RespVec n) (lam : Fin m → Fin m → ℝ)
-    (β : BlockVec m p) : gpvfObj ρ X Y lam β = ρ Y (blockDesignOp X β) + pairPenalty lam β := rfl
+    (β : BlockVec m p) : gpvfObj ρ X Y lam β = ρ Y (blockDesignOp X β) + pairPenalty lam β := by rfl
 theorem convexOn_pvfLinearObj {m p : ℕ} {n : Fin m → ℕ}
     (X : ∀ u : Fin m, Matrix (Fin (n u)) (Fin p) ℝ) (Y : RespVec n) {w : Fin m → ℝ}
     {lam : Fin m → Fin m → ℝ} (hw : ∀ u, 0 ≤ w u) (hlam : ∀ i j, i < j → 0 ≤ lam i j) :
@@ -475,7 +472,7 @@ def IsContiguousPartition {m s : ℕ} (s₀ : ℕ) (sizes : Fin s → ℕ) : Pro
 theorem isContiguousPartition_def {m s : ℕ} (s₀ : ℕ) (sizes : Fin s → ℕ) :
     IsContiguousPartition (m := m) s₀ sizes =
       ((∀ u, 0 < sizes u) ∧ (∑ u, sizes u = m) ∧ s₀ ≤ s ∧
-        ∀ u : Fin s, (u.val < s₀ → 2 ≤ sizes u) ∧ (s₀ ≤ u.val → sizes u = 1)) := rfl
+        ∀ u : Fin s, (u.val < s₀ → 2 ≤ sizes u) ∧ (s₀ ≤ u.val → sizes u = 1)) := by rfl
 theorem IsContiguousPartition.pos {m s s₀ : ℕ} {sizes : Fin s → ℕ}
     (h : IsContiguousPartition (m := m) s₀ sizes) (u : Fin s) : 0 < sizes u := h.1 u
 theorem IsContiguousPartition.sum_eq {m s s₀ : ℕ} {sizes : Fin s → ℕ}
@@ -494,10 +491,10 @@ theorem IsContiguousPartition.sum_sub_one {m s s₀ : ℕ} {sizes : Fin s → �
   have hsm := h.le_m; rw [h.sum_eq] at h1; omega
 
 /-- Starting index `∑_{v < u} sizes v` of group `u` in `{0, ..., m - 1}`. -/
-def groupStart {s : ℕ} (sizes : Fin s → ℕ) (u : Fin s) : ℕ :=
+@[expose] def groupStart {s : ℕ} (sizes : Fin s → ℕ) (u : Fin s) : ℕ :=
   ∑ v ∈ Finset.univ.filter (· < u), sizes v
 theorem groupStart_def {s : ℕ} (sizes : Fin s → ℕ) (u : Fin s) :
-    groupStart sizes u = ∑ v ∈ Finset.univ.filter (· < u), sizes v := rfl
+    groupStart sizes u = ∑ v ∈ Finset.univ.filter (· < u), sizes v := by rfl
 theorem groupStart_zero {s : ℕ} (hs : 0 < s) (sizes : Fin s → ℕ) :
     groupStart sizes ⟨0, hs⟩ = 0 := by simp [groupStart_def, Fin.lt_def]
 theorem groupStart_add_le_groupStart {s : ℕ} (sizes : Fin s → ℕ) {u v : Fin s} (huv : u < v) :
@@ -518,12 +515,12 @@ theorem groupStart_succ {s : ℕ} (sizes : Fin s → ℕ) {u : Fin s} (hu : u.va
         Fin.lt_def, Fin.ext_iff]; omega, Finset.sum_insert (by simp), add_comm]
 
 /-- Contiguous member set `V_u` of category indices belonging to group `u`. -/
-def groupMembers {m s : ℕ} (sizes : Fin s → ℕ) (u : Fin s) : Finset (Fin m) :=
+@[expose] def groupMembers {m s : ℕ} (sizes : Fin s → ℕ) (u : Fin s) : Finset (Fin m) :=
   Finset.univ.filter (fun i : Fin m ↦
     groupStart sizes u ≤ i.val ∧ i.val < groupStart sizes u + sizes u)
 theorem groupMembers_def {m s : ℕ} (sizes : Fin s → ℕ) (u : Fin s) :
     groupMembers (m := m) sizes u = Finset.univ.filter (fun i : Fin m ↦
-      groupStart sizes u ≤ i.val ∧ i.val < groupStart sizes u + sizes u) := rfl
+      groupStart sizes u ≤ i.val ∧ i.val < groupStart sizes u + sizes u) := by rfl
 @[simp, grind =] theorem mem_groupMembers {m s : ℕ} (sizes : Fin s → ℕ) (u : Fin s) (i : Fin m) :
     i ∈ groupMembers sizes u ↔
       groupStart sizes u ≤ i.val ∧ i.val < groupStart sizes u + sizes u := by
@@ -576,7 +573,7 @@ theorem existsUnique_mem_groupMembers {m s : ℕ} (sizes : Fin s → ℕ) (hsum 
 noncomputable def groupIdx {m s : ℕ} (sizes : Fin s → ℕ) (hsum : ∑ v, sizes v = m)
     (i : Fin m) : Fin s := Classical.choose (existsUnique_mem_groupMembers sizes hsum i)
 theorem groupIdx_def {m s : ℕ} (sizes : Fin s → ℕ) (hsum : ∑ v, sizes v = m) (i : Fin m) :
-    groupIdx sizes hsum i = Classical.choose (existsUnique_mem_groupMembers sizes hsum i) := rfl
+    groupIdx sizes hsum i = Classical.choose (existsUnique_mem_groupMembers sizes hsum i) := by rfl
 theorem mem_groupMembers_groupIdx {m s : ℕ} (sizes : Fin s → ℕ) (hsum : ∑ v, sizes v = m)
     (i : Fin m) : i ∈ groupMembers sizes (groupIdx sizes hsum i) :=
   (Classical.choose_spec (existsUnique_mem_groupMembers sizes hsum i)).1
@@ -591,20 +588,20 @@ theorem groupIdx_mk_groupStart {m s : ℕ} (sizes : Fin s → ℕ) (hsum : ∑ v
   rw [← mem_groupMembers_iff_groupIdx_eq, mem_groupMembers]; exact ⟨le_rfl, by simp [hu]⟩
 
 /-- Active (between-group) ordered pairs `C₀`. -/
-def activePairs {m s : ℕ} (sizes : Fin s → ℕ) : Finset (Fin m × Fin m) :=
+@[expose] def activePairs {m s : ℕ} (sizes : Fin s → ℕ) : Finset (Fin m × Fin m) :=
   (orderedPairs m).filter
     (fun q ↦ ¬ ∃ u : Fin s, q.1 ∈ groupMembers sizes u ∧ q.2 ∈ groupMembers sizes u)
 theorem activePairs_def {m s : ℕ} (sizes : Fin s → ℕ) :
     activePairs (m := m) sizes = (orderedPairs m).filter
-      (fun q ↦ ¬ ∃ u : Fin s, q.1 ∈ groupMembers sizes u ∧ q.2 ∈ groupMembers sizes u) := rfl
+      (fun q ↦ ¬ ∃ u : Fin s, q.1 ∈ groupMembers sizes u ∧ q.2 ∈ groupMembers sizes u) := by rfl
 
 /-- Inactive (within-group) ordered pairs `C₁`. -/
-def inactivePairs {m s : ℕ} (sizes : Fin s → ℕ) : Finset (Fin m × Fin m) :=
+@[expose] def inactivePairs {m s : ℕ} (sizes : Fin s → ℕ) : Finset (Fin m × Fin m) :=
   (orderedPairs m).filter
     (fun q ↦ ∃ u : Fin s, q.1 ∈ groupMembers sizes u ∧ q.2 ∈ groupMembers sizes u)
 theorem inactivePairs_def {m s : ℕ} (sizes : Fin s → ℕ) :
     inactivePairs (m := m) sizes = (orderedPairs m).filter
-      (fun q ↦ ∃ u : Fin s, q.1 ∈ groupMembers sizes u ∧ q.2 ∈ groupMembers sizes u) := rfl
+      (fun q ↦ ∃ u : Fin s, q.1 ∈ groupMembers sizes u ∧ q.2 ∈ groupMembers sizes u) := by rfl
 @[simp, grind =] theorem mem_activePairs {m s : ℕ} (sizes : Fin s → ℕ) {q : Fin m × Fin m} :
     q ∈ activePairs sizes ↔ q ∈ orderedPairs m ∧
       ¬ ∃ u : Fin s, q.1 ∈ groupMembers sizes u ∧ q.2 ∈ groupMembers sizes u := by
@@ -647,7 +644,7 @@ noncomputable def collapseOp {m s p : ℕ} (sizes : Fin s → ℕ) :
     simp only [PiLp.smul_apply, RingHom.id_apply, Finset.smul_sum]
     exact Finset.sum_congr rfl fun _ _ ↦ by split_ifs <;> simp
 theorem collapseOp_def {m s p : ℕ} (sizes : Fin s → ℕ) (γ : BlockVec s p) (i : Fin m) :
-    collapseOp sizes γ i = ∑ u : Fin s, if i ∈ groupMembers sizes u then γ u else 0 := rfl
+    collapseOp sizes γ i = ∑ u : Fin s, if i ∈ groupMembers sizes u then γ u else 0 := by rfl
 theorem collapseOp_apply {m s p : ℕ} (sizes : Fin s → ℕ) (hsum : ∑ v, sizes v = m)
     (γ : BlockVec s p) (i : Fin m) : collapseOp sizes γ i = γ (groupIdx sizes hsum i) := by
   rw [collapseOp_def, Finset.sum_eq_single (groupIdx sizes hsum i)]
@@ -776,7 +773,7 @@ theorem proposition_kkt {E : Type*} [SeminormedAddCommGroup E] [InnerProductSpac
 def activeSubdiffSet {m p : ℕ} (i j : Fin m) : Set (BlockVec m p) :=
   { blockEmbed i α - blockEmbed j α | (α : EuclideanSpace ℝ (Fin p)) (_ : ‖α‖ ≤ 1) }
 theorem activeSubdiffSet_def {m p : ℕ} (i j : Fin m) : activeSubdiffSet (m := m) (p := p) i j =
-    { blockEmbed i α - blockEmbed j α | (α : EuclideanSpace ℝ (Fin p)) (_ : ‖α‖ ≤ 1) } := rfl
+    { blockEmbed i α - blockEmbed j α | (α : EuclideanSpace ℝ (Fin p)) (_ : ‖α‖ ≤ 1) } := by rfl
 @[simp, grind =] theorem mem_activeSubdiffSet_iff {m p : ℕ} {i j : Fin m} {g : BlockVec m p} :
     g ∈ activeSubdiffSet i j ↔
       ∃ α : EuclideanSpace ℝ (Fin p), ‖α‖ ≤ 1 ∧ blockEmbed i α - blockEmbed j α = g := by
@@ -790,7 +787,7 @@ def sameGroupSubdiffSum {m s p : ℕ} (sizes : Fin s → ℕ) : Set (BlockVec m 
   ∑ q ∈ inactivePairs sizes, activeSubdiffSet q.1 q.2
 theorem sameGroupSubdiffSum_def {m s p : ℕ} (sizes : Fin s → ℕ) :
     sameGroupSubdiffSum (m := m) (p := p) sizes =
-      ∑ q ∈ inactivePairs sizes, activeSubdiffSet q.1 q.2 := rfl
+      ∑ q ∈ inactivePairs sizes, activeSubdiffSet q.1 q.2 := by rfl
 theorem zero_mem_sameGroupSubdiffSum {m s p : ℕ} (sizes : Fin s → ℕ) :
     (0 : BlockVec m p) ∈ sameGroupSubdiffSum sizes := by
   rw [sameGroupSubdiffSum_def, mem_finset_sum_set_iff]
@@ -818,7 +815,7 @@ noncomputable def betweenSubgrad₀ {m p : ℕ} (β₀ : BlockVec m p) : BlockVe
 theorem betweenSubgrad₀_def {m p : ℕ} (β₀ : BlockVec m p) :
     betweenSubgrad₀ β₀ = ∑ q ∈ (orderedPairs m).filter (fun q ↦ β₀ q.1 ≠ β₀ q.2),
       (blockEmbed q.1 (‖β₀ q.1 - β₀ q.2‖⁻¹ • (β₀ q.1 - β₀ q.2)) -
-        blockEmbed q.2 (‖β₀ q.1 - β₀ q.2‖⁻¹ • (β₀ q.1 - β₀ q.2))) := rfl
+        blockEmbed q.2 (‖β₀ q.1 - β₀ q.2‖⁻¹ • (β₀ q.1 - β₀ q.2))) := by rfl
 
 /-- Between-group subgradient `v(A γ)` over `activePairs sizes` at `collapseOp sizes γ`. -/
 noncomputable def betweenSubgrad {m s p : ℕ} (sizes : Fin s → ℕ) (γ : BlockVec s p) :
@@ -833,7 +830,7 @@ theorem betweenSubgrad_def {m s p : ℕ} (sizes : Fin s → ℕ) (γ : BlockVec 
       (blockEmbed q.1 (‖collapseOp sizes γ q.1 - collapseOp sizes γ q.2‖⁻¹ •
           (collapseOp sizes γ q.1 - collapseOp sizes γ q.2)) -
         blockEmbed q.2 (‖collapseOp sizes γ q.1 - collapseOp sizes γ q.2‖⁻¹ •
-          (collapseOp sizes γ q.1 - collapseOp sizes γ q.2))) := rfl
+          (collapseOp sizes γ q.1 - collapseOp sizes γ q.2))) := by rfl
 theorem betweenSubgrad_eq_betweenSubgrad₀ {m s p : ℕ} (sizes : Fin s → ℕ)
     (hsum : ∑ v, sizes v = m) {γ : BlockVec s p} (hγ : Pairwise (fun k l ↦ γ k ≠ γ l)) :
     betweenSubgrad (m := m) sizes γ = betweenSubgrad₀ (collapseOp (m := m) sizes γ) := by

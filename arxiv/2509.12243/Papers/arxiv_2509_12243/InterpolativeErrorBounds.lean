@@ -83,7 +83,7 @@ The repaired spectral and Frobenius bi-fidelity error bounds derived from these 
 
 ## Source correspondence
 
-- `sections/A-appendix.tex`, Appendix B (`app:linearop`, lines 86–90, Eq. (B.6)) and
+- `sections/A-appendix.tex`, Appendix B (lines 86–90, Eq. (B.6)) and
   P. G. Martinsson, V. Rokhlin, M. Tygert, "A randomized algorithm for the decomposition of
   matrices", *Appl. Comput. Harmon. Anal.* 30(1), 47–68 (2011), Lemma 3.2 (following M. Gu and
   S. C. Eisenstat, *SIAM J. Sci. Comput.* 17(4), 848–869, 1996):
@@ -127,6 +127,7 @@ section PerturbationOperators
 /-- Right-hand column-extraction matrix `P_J : Matrix n r ℝ` associated with `J : r → n`, with
 entry `(i, l)` equal to `1` when `i = J l` and `0` otherwise, so `A * colBasisMatrix J` extracts
 `skeletonMatrix A J`. -/
+@[nolint defsWithUnderscore]
 abbrev colBasisMatrix {n r : Type*} [DecidableEq n] (J : r → n) : Matrix n r ℝ :=
   Matrix.colBasisMatrix J
 
@@ -154,6 +155,7 @@ theorem idApprox_eq_mul_colBasisMatrix_mul {m n r : Type*} [Fintype n] [Decidabl
 
 /-- Right-hand interpolation residual multiplier `colBasisMatrix J * C - 1 : Matrix n n ℝ`, which
 maps any matrix `A` to its single-fidelity ID residual `idApprox A J C - A`. -/
+@[nolint defsWithUnderscore]
 abbrev idErrorFactor {n r : Type*} [Fintype r] [DecidableEq n] (J : r → n) (C : Matrix r n ℝ) :
     Matrix n n ℝ :=
   Matrix.idErrorFactor J C
@@ -382,7 +384,8 @@ section Counterexample
 
 /-- Explicit `3 × 3` symmetric full-rank counterexample matrix `H = I₃ + 1 1ᵀ` with diagonal
 entries `2` and off-diagonal entries `1`, singular values `(4, 1, 1)`, and rank `3`. -/
-@[expose] def counterexampleMatrixH : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose, nolint defsWithUnderscore]
+def counterexampleMatrixH : Matrix (Fin 3) (Fin 3) ℝ :=
   1 + Matrix.of fun _ _ ↦ (1 : ℝ)
 
 /-- Definitional formula for `counterexampleMatrixH`. -/
@@ -396,7 +399,8 @@ theorem counterexampleMatrixH_apply (i j : Fin 3) :
   simp [counterexampleMatrixH_def, Matrix.one_apply]
 
 /-- Optimal `1`-column basis selector `J₀ = fun _ ↦ 0` for `counterexampleMatrixH`. -/
-@[expose] def counterexampleOptBasis : Fin 1 → Fin 3 := fun _ ↦ 0
+@[expose, nolint defsWithUnderscore]
+def counterexampleOptBasis : Fin 1 → Fin 3 := fun _ ↦ 0
 
 /-- Definitional formula for `counterexampleOptBasis`. -/
 theorem counterexampleOptBasis_def : counterexampleOptBasis = fun _ ↦ 0 := rfl
@@ -407,6 +411,7 @@ theorem counterexampleOptBasis_apply (l : Fin 1) : counterexampleOptBasis l = 0 
 
 /-- Optimal `1 × 3` bounded interpolation matrix `[1, 5/6, 5/6]` minimizing the Frobenius residual
 for `counterexampleMatrixH` on basis column `0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def counterexampleOptCoeff : Matrix (Fin 1) (Fin 3) ℝ :=
   Matrix.of ![![(1 : ℝ), 5 / 6, 5 / 6]]
 

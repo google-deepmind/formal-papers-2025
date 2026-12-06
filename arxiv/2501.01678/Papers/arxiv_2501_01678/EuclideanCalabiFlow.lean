@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shengyu Li, Zhigang Wang, "Combinatorial
-   Calabi flow for ideal circle pattern", arXiv:2501.01678, https://arxiv.org/abs/2501.01678,
+   Calabi flow for ideal circle pattern", arXiv:2501.01678v1, https://arxiv.org/abs/2501.01678,
    DOI: https://doi.org/10.1007/s12220-025-01993-7. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -15,6 +15,7 @@ module
 
 public import Papers.arxiv_2501_01678.HyperbolicCalabiFlow
 
+import Papers.arxiv_2501_01678.BobenkoSpringborn
 import PaperLib.Analysis.Convex.SublevelCoercivity
 import Mathlib.Analysis.Calculus.ContDiff.RCLike
 import Mathlib.Analysis.Calculus.Deriv.Prod
@@ -24,24 +25,23 @@ import Mathlib.Analysis.Convex.Deriv
 /-!
 # Combinatorial Calabi Flow in Euclidean Background Geometry & Main Theorem 1 (Section 4)
 
-This module formalizes Section 4, the combined Main Theorem 1 (`\label{T-1-2}`), and concrete
+This module formalizes Section 4, the combined Main Theorem 1, and concrete
 non-stationary tetrahedron witnesses for Shengyu Li and Zhigang Wang, *Combinatorial Calabi flow
-for ideal circle pattern* (`arXiv:2501.01678`), under standard Lean axioms:
+for ideal circle pattern* (`arXiv:2501.01678v1`), under standard Lean axioms:
 
-1. **Euclidean Calabi flow in $u$- and $r$-coordinates (`\eqref{E-3-6}` & `\eqref{E-1-5}`)**:
+1. **Euclidean Calabi flow in $u$- and $r$-coordinates (Eq. (4.1) & Eq. (1.5))**:
    - `euclidCalabiFieldU`, `euclidCurvaturePartialR`, `euclidCalabiFieldR`, coordinate equivalence
      `isGlobalForwardODESol_euclidCalabiFieldR_iff`, and invariance of the constant-sum hyperplane
      $\Upsilon_d = \{u \in \mathbb{R}^V \mid \sum_{i \in V} u_i = d\}$
      (`sum_euclidCalabiFieldU_eq_zero`, `euclidCalabiFlowU_mem_hyperplane`).
-2. **Euclidean potential $\Psi^E$, Lyapunov function $\Lambda^E$, Lemma 8 (`\label{L-3-3}`), &
+2. **Euclidean potential $\Psi^E$, Lyapunov function $\Lambda^E$, Lemma 8, &
    scale-invariance sharpness**:
    - `euclidCalabiPsi`, `euclidCalabiLambda`, global convexity `convexOn_univ_euclidCalabiLambda`,
      compact hyperplane sublevels `isCompact_euclidCalabiLambda_sublevel`, Lemma 8 on $\Upsilon_d$
-     (`tendsto_euclidCalabiLambda_atTop_on_hyperplane`), and `#8` scale-invariance sharpness
+     (`tendsto_euclidCalabiLambda_atTop_on_hyperplane`), and scale-invariance sharpness
      `euclidCalabiLambda_add_const_eq_zero` showing $\Lambda^E(u^* + s\mathbf{1}) = 0$ along the
      unbounded scaling line in ambient $\mathbb{R}^V$.
-3. **Long-time existence & exponential convergence (Theorem 4, `\label{T-4-1}`, & Theorem 1,
-   `\label{T-1-2}`)**:
+3. **Long-time existence & exponential convergence (Theorem 4 & Theorem 1)**:
    - `euclidCalabiEnergy`, `euclidCalabiFlowU_global_exp_convergence`,
      `euclidCalabiFlowR_global_exp_convergence`, combined Theorem 1
      `combinatorial_calabi_flow_ideal_circle_pattern`, and concrete non-stationary flow witnesses
@@ -50,36 +50,36 @@ for ideal circle pattern* (`arXiv:2501.01678`), under standard Lean axioms:
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.01678».euclidCalabiFieldU`,
-  `Papers.«arxiv-2501.01678».euclidCurvaturePartialR`,
-  `Papers.«arxiv-2501.01678».euclidCalabiFieldR`,
-  `Papers.«arxiv-2501.01678».isGlobalForwardODESol_euclidCalabiFieldR_iff`,
-  `Papers.«arxiv-2501.01678».sum_euclidCalabiFieldU_eq_zero`,
-  `Papers.«arxiv-2501.01678».euclidCalabiFlowU_mem_hyperplane`
-* `Papers.«arxiv-2501.01678».euclidCalabiPsi`,
-  `Papers.«arxiv-2501.01678».euclidCalabiLambda`,
-  `Papers.«arxiv-2501.01678».isCompact_euclidCalabiLambda_sublevel`,
-  `Papers.«arxiv-2501.01678».tendsto_euclidCalabiLambda_atTop_on_hyperplane`,
-  `Papers.«arxiv-2501.01678».euclidCalabiLambda_add_const_eq_zero`
-* `Papers.«arxiv-2501.01678».euclidCalabiEnergy`,
-  `Papers.«arxiv-2501.01678».euclidCalabiFlowU_global_exp_convergence`,
-  `Papers.«arxiv-2501.01678».euclidCalabiFlowR_global_exp_convergence`,
-  `Papers.«arxiv-2501.01678».combinatorial_calabi_flow_ideal_circle_pattern`,
-  `Papers.«arxiv-2501.01678».tetrahedron_hyperCalabiFlow_witness`,
-  `Papers.«arxiv-2501.01678».tetrahedron_euclidCalabiFlow_witness`
+* `Papers.arxiv_2501_01678.euclidCalabiFieldU`,
+  `Papers.arxiv_2501_01678.euclidCurvaturePartialR`,
+  `Papers.arxiv_2501_01678.euclidCalabiFieldR`,
+  `Papers.arxiv_2501_01678.isGlobalForwardODESol_euclidCalabiFieldR_iff`,
+  `Papers.arxiv_2501_01678.sum_euclidCalabiFieldU_eq_zero`,
+  `Papers.arxiv_2501_01678.euclidCalabiFlowU_mem_hyperplane`
+* `Papers.arxiv_2501_01678.euclidCalabiPsi`,
+  `Papers.arxiv_2501_01678.euclidCalabiLambda`,
+  `Papers.arxiv_2501_01678.isCompact_euclidCalabiLambda_sublevel`,
+  `Papers.arxiv_2501_01678.tendsto_euclidCalabiLambda_atTop_on_hyperplane`,
+  `Papers.arxiv_2501_01678.euclidCalabiLambda_add_const_eq_zero`
+* `Papers.arxiv_2501_01678.euclidCalabiEnergy`,
+  `Papers.arxiv_2501_01678.euclidCalabiFlowU_global_exp_convergence`,
+  `Papers.arxiv_2501_01678.euclidCalabiFlowR_global_exp_convergence`,
+  `Papers.arxiv_2501_01678.combinatorial_calabi_flow_ideal_circle_pattern`,
+  `Papers.arxiv_2501_01678.tetrahedron_hyperCalabiFlow_witness`,
+  `Papers.arxiv_2501_01678.tetrahedron_euclidCalabiFlow_witness`
 
 ## Source correspondence
 
-Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678`):
-* Section 1.3, equations `\eqref{E-1-4}`, `\eqref{E-1-5}`, and Theorem 1 (`\label{T-1-2}`):
+Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678v1`):
+* Section 1.3, Eq. (1.4), Eq. (1.5), and Theorem 1:
   `euclidCalabiFieldR`, `euclidCalabiFlowR_global_exp_convergence`,
   `combinatorial_calabi_flow_ideal_circle_pattern`.
-* Section 4.1, flow `\eqref{E-3-6}`, hyperplane invariance, and Lemma 8 (`\label{L-3-3}`):
+* Section 4.1, flow Eq. (4.1), hyperplane invariance, and Lemma 8:
   `euclidCalabiFieldU`, `isGlobalForwardODESol_euclidCalabiFieldR_iff`,
   `sum_euclidCalabiFieldU_eq_zero`, `euclidCalabiFlowU_mem_hyperplane`, `euclidCalabiPsi`,
   `euclidCalabiLambda`, `tendsto_euclidCalabiLambda_atTop_on_hyperplane`,
   `euclidCalabiLambda_add_const_eq_zero`.
-* Section 4.2, Theorem 4 (`\label{T-4-1}`): `euclidCalabiEnergy`,
+* Section 4.2, Theorem 4: `euclidCalabiEnergy`,
   `euclidCalabiFlowU_global_exp_convergence`.
 -/
 
@@ -97,8 +97,9 @@ section EuclideanFlowSetup
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Euclidean combinatorial Calabi flow vector field in logarithmic coordinates $u \in \mathbb{R}^V$
-(`\eqref{E-3-6}`):
+(Eq. (4.1)):
 $v_i^E(u) = \sum_{j \in V} (k_j - K_j^E(u)) \frac{\partial K_j^E}{\partial u_i}(u)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclidCalabiFieldU (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (k u : V → ℝ) : V → ℝ :=
   fun i ↦ ∑ j : V, (k j - euclidIdealCurvatureU T Θ u j) * euclidIdealJacobian T Θ u j i
@@ -116,6 +117,7 @@ lemma euclidCalabiFieldU_apply (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
 
 /-- Partial derivative $\frac{\partial K_j^E}{\partial r_i}(r)$ of the Euclidean curvature map in
 positive radius coordinates. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclidCurvaturePartialR (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (r : V → ℝ) (j i : V) : ℝ :=
   deriv (fun x ↦ euclidIdealCurvature T Θ (Function.update r i x) j) (r i)
@@ -126,8 +128,9 @@ lemma euclidCurvaturePartialR_def (T : TriangulatedSurface V) (Θ : Sym2 V → �
       deriv (fun x ↦ euclidIdealCurvature T Θ (Function.update r i x) j) (r i) := by rfl
 
 /-- Euclidean combinatorial Calabi flow vector field in positive radius coordinates
-$r \in \mathbb{R}_+^V$ (`\eqref{E-1-5}`):
+$r \in \mathbb{R}_+^V$ (Eq. (1.5)):
 $\frac{dr_i}{dt} = \sum_{j \in V} (k_j - K_j^E(r)) \frac{\partial K_j^E}{\partial r_i}(r) r_i^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def euclidCalabiFieldR (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (k r : V → ℝ) : V → ℝ :=
   fun i ↦ ∑ j : V,
@@ -183,8 +186,8 @@ theorem euclidCurvaturePartialR_eq {T : TriangulatedSurface V} {Θ : Sym2 V → 
       euclidIdealJacobian T Θ (euclidSurfaceUOfRadius r) j i / r i :=
   (hasDerivAt_euclidIdealCurvature_coord hΘ hr j i).deriv
 
-/-- Relation between the $r$-coordinate flow field `\eqref{E-1-5}` and the $u$-coordinate flow field
-`\eqref{E-3-6}`: $v_i^{E,r}(r) = r_i\, v_i^{E,u}(\log r)$. -/
+/-- Relation between the $r$-coordinate flow field Eq. (1.5) and the $u$-coordinate flow field
+Eq. (4.1): $v_i^{E,r}(r) = r_i\, v_i^{E,u}(\log r)$. -/
 theorem euclidCalabiFieldR_eq_mul_radius {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
     (hΘ : IsIdealAngleCond T Θ) {k r : V → ℝ} (hr : r ∈ RadiusDom V) (i : V) :
     euclidCalabiFieldR T Θ k r i =
@@ -195,8 +198,8 @@ theorem euclidCalabiFieldR_eq_mul_radius {T : TriangulatedSurface V} {Θ : Sym2 
   rw [euclidCurvaturePartialR_eq hΘ hr j i, euclidIdealCurvature_def]
   field_simp [hri]
 
-/-- Pushforward of a global solution of the $r$-coordinate flow `\eqref{E-1-5}` to the
-$u$-coordinate flow `\eqref{E-3-6}`. -/
+/-- Pushforward of a global solution of the $r$-coordinate flow Eq. (1.5) to the
+$u$-coordinate flow Eq. (4.1). -/
 theorem euclidCalabiFieldU_sol_of_fieldR {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
     (hΘ : IsIdealAngleCond T Θ) {k r₀ : V → ℝ} {r : ℝ → V → ℝ}
     (hr_sol : IsGlobalForwardODESol (euclidCalabiFieldR T Θ k) (RadiusDom V) r₀ r) :
@@ -212,8 +215,8 @@ theorem euclidCalabiFieldU_sol_of_fieldR {T : TriangulatedSurface V} {Θ : Sym2 
   rw [euclidCalabiFieldR_eq_mul_radius hΘ (hmem t ht) i]
   field_simp [hri_pos.ne']
 
-/-- Pushforward of a global solution of the $u$-coordinate flow `\eqref{E-3-6}` to the
-$r$-coordinate flow `\eqref{E-1-5}`. -/
+/-- Pushforward of a global solution of the $u$-coordinate flow Eq. (4.1) to the
+$r$-coordinate flow Eq. (1.5). -/
 theorem euclidCalabiFieldR_sol_of_fieldU {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
     (hΘ : IsIdealAngleCond T Θ) {k u₀ : V → ℝ} {u : ℝ → V → ℝ}
     (hu_sol : IsGlobalForwardODESol (euclidCalabiFieldU T Θ k) Set.univ u₀ u) :
@@ -231,8 +234,8 @@ theorem euclidCalabiFieldR_sol_of_fieldU {T : TriangulatedSurface V} {Θ : Sym2 
     euclidSurfaceUOfRadius_euclidSurfaceRadiusOfU (u t), euclidSurfaceRadiusOfU_apply]
   ring
 
-/-- Exact trajectory equivalence between the Euclidean Calabi flow `\eqref{E-1-5}` in radius
-coordinates and `\eqref{E-3-6}` in logarithmic coordinates on $[0, \infty)$. -/
+/-- Exact trajectory equivalence between the Euclidean Calabi flow Eq. (1.5) in radius
+coordinates and Eq. (4.1) in logarithmic coordinates on $[0, \infty)$. -/
 theorem isGlobalForwardODESol_euclidCalabiFieldR_iff {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
     (hΘ : IsIdealAngleCond T Θ) {k r₀ : V → ℝ} (hr₀ : r₀ ∈ RadiusDom V) {r : ℝ → V → ℝ}
     (hr_dom : ∀ t ∈ Ici (0 : ℝ), r t ∈ RadiusDom V) :
@@ -292,7 +295,7 @@ private lemma local_sol_mem_euclidHyperplane {T : TriangulatedSurface V} {Θ : S
   simpa [sumCLM, sum_apply, hx.apply_zero] using heq
 
 /-- Invariance of $\Upsilon_{d_0} = \{u \in \mathbb{R}^V \mid \sum_{i \in V} u_i = \sum_i u_0(i)\}$
-along any global forward solution of `\eqref{E-3-6}` (Section 4.1). -/
+along any global forward solution of Eq. (4.1) (Section 4.1). -/
 theorem euclidCalabiFlowU_mem_hyperplane {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
     {k u₀ : V → ℝ} {u : ℝ → V → ℝ}
     (hu_sol : IsGlobalForwardODESol (euclidCalabiFieldU T Θ k) Set.univ u₀ u)
@@ -318,7 +321,7 @@ theorem locallyLipschitzOn_univ_euclidCalabiFieldU {T : TriangulatedSurface V} {
 
 end EuclideanFlowSetup
 
-/-! ### 2. Euclidean Potential, Lyapunov Function, Lemma 8 (`\label{L-3-3}`), and Sharpness -/
+/-! ### 2. Euclidean Potential, Lyapunov Function, Lemma 8, and Sharpness -/
 
 section EuclideanLyapunov
 
@@ -326,6 +329,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Euclidean Calabi potential $\Psi^E(u) = \int_{u_0}^u \sum_{i \in V} (K_i^E - k_i)\,du_i$
 (Section 4.1). -/
+@[nolint defsWithUnderscore]
 noncomputable def euclidCalabiPsi (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (k u₀ u : V → ℝ) : ℝ :=
   euclidCalabiPotential T (fun e ↦ Real.cos (Θ e)) k u₀ u
@@ -339,6 +343,7 @@ lemma euclidCalabiPsi_self (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ) (k 
   euclidCalabiPotential_self T (fun e ↦ Real.cos (Θ e)) k u₀
 
 /-- Euclidean Lyapunov function $\Lambda^E(u) = \Psi^E(u) - \Psi^E(u^*)$ (Section 4.1). -/
+@[nolint defsWithUnderscore]
 noncomputable def euclidCalabiLambda (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (k u₀ u_star u : V → ℝ) : ℝ :=
   euclidCalabiPsi T Θ k u₀ u - euclidCalabiPsi T Θ k u₀ u_star
@@ -480,8 +485,7 @@ theorem isCompact_euclidCalabiLambda_sublevel {T : TriangulatedSurface V} {Θ : 
     (hasFDerivAt_euclidCalabiLambda_zero hΘ u₀ hk_eq) (fun _ _ ↦ rfl) zero_lt_one
     ((strictConvexOn_euclidCalabiLambda_on_hyperplane hΘ k u₀ u_star d).subset hsub hconv_inter) C
 
-/-- Explicit norm-coercivity form of **Lemma 8** (`\label{L-3-3}`) on the constant-sum hyperplane
-$\Upsilon_d$. -/
+/-- Explicit norm-coercivity form of **Lemma 8** on the constant-sum hyperplane $\Upsilon_d$. -/
 theorem exists_norm_le_euclidCalabiLambda_on_hyperplane {T : TriangulatedSurface V}
     {Θ : Sym2 V → ℝ} (hΘ : IsIdealAngleCond T Θ) (u₀ : V → ℝ) {k u_star : V → ℝ} {d : ℝ}
     (hu_star : u_star ∈ euclidHyperplane V d) (hk_eq : euclidIdealCurvatureU T Θ u_star = k)
@@ -497,7 +501,7 @@ theorem exists_norm_le_euclidCalabiLambda_on_hyperplane {T : TriangulatedSurface
   rw [Metric.mem_closedBall, dist_zero_right] at hmem
   linarith [le_max_left R₀ 0]
 
-/-- **Lemma 8** (`\label{L-3-3}`): in Euclidean background geometry, restricted to the constant-sum
+/-- **Lemma 8**: in Euclidean background geometry, restricted to the constant-sum
 hyperplane $\Upsilon_d = \{u \in \mathbb{R}^V \mid \sum_{i \in V} u_i = d\}$,
 $\lim_{\|u\| \to +\infty,\, u \in \Upsilon_d} \Lambda^E(u) = +\infty$. -/
 theorem tendsto_euclidCalabiLambda_atTop_on_hyperplane {T : TriangulatedSurface V}
@@ -511,7 +515,7 @@ theorem tendsto_euclidCalabiLambda_atTop_on_hyperplane {T : TriangulatedSurface 
   exact Filter.mem_inf_of_inter (Filter.preimage_mem_comap (Filter.mem_atTop R))
     (Filter.mem_principal_self _) fun u ⟨huR, huH⟩ ↦ hR u huH huR
 
-/-- **`#8` Scale-Invariance Sharpness of Lemma 8 on Ambient $\mathbb{R}^V$**: without restricting
+/-- **Scale-Invariance Sharpness of Lemma 8 on Ambient $\mathbb{R}^V$**: without restricting
 to the constant-sum hyperplane $\Upsilon_d$, along the unbounded uniform scaling line
 $s \mapsto u^* + s\mathbf{1}$ we have $\Lambda^E(u^* + s\mathbf{1}) = 0$ for all $s \in \mathbb{R}$
 while $\|u^* + s\mathbf{1}\| \to +\infty$ as $s \to +\infty$. -/
@@ -556,6 +560,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Euclidean combinatorial Calabi energy $C^E(u) = \sum_{i \in V} (K_i^E(u) - k_i)^2$
 (Section 4.2). -/
+@[nolint defsWithUnderscore]
 noncomputable def euclidCalabiEnergy (T : TriangulatedSurface V) (Θ : Sym2 V → ℝ)
     (k u : V → ℝ) : ℝ :=
   ∑ i : V, (euclidIdealCurvatureU T Θ u i - k i) ^ 2
@@ -737,8 +742,8 @@ private lemma abs_exp_sub_le {B_up a b : ℝ} (ha : a ≤ B_up) (hb : b ≤ B_up
     exact hstep hba ha
 
 open scoped Matrix.Norms.Elementwise in
-/-- **Theorem 4** (`\label{T-4-1}`): if $\overline{K} = k$ is Euclidean attainable, then for every
-initial vector $u_0 \in \mathbb{R}^V$, the Euclidean Calabi flow `\eqref{E-3-6}` exists for all
+/-- **Theorem 4**: if $\overline{K} = k$ is Euclidean attainable, then for every
+initial vector $u_0 \in \mathbb{R}^V$, the Euclidean Calabi flow Eq. (4.1) exists for all
 $t \ge 0$, is unique, stays on the hyperplane $\Upsilon = \{u \mid \sum_i u_i = \sum_i u_0(i)\}$,
 and converges exponentially fast to the unique $u^* \in \Upsilon$ (and $r(t) = e^{u(t)}$ converges
 exponentially fast to $r^* = e^{u^*} \in \mathbb{R}_+^V$ producing a Euclidean ideal circle pattern
@@ -950,9 +955,9 @@ theorem euclidCalabiFlowU_global_exp_convergence {T : TriangulatedSurface V} {Θ
       _ = (L_r * (A / μ)) * Real.exp (-μ * t) := by ring
       _ ≤ C_exp * Real.exp (-μ * t) := mul_le_mul_of_nonneg_right hleC (Real.exp_pos _).le
 
-/-- **Theorem 1 (Euclidean Background Geometry)** (`\label{T-1-2}`, flow `\eqref{E-1-5}`): under
+/-- **Theorem 1 (Euclidean Background Geometry)** (flow Eq. (1.5)): under
 condition $\mathbf{(C1)}$, if $\overline{K} = k$ is Euclidean attainable, then for every initial
-radius vector $r_0 \in \mathbb{R}_+^V$, the Euclidean combinatorial Calabi flow `\eqref{E-1-5}` has
+radius vector $r_0 \in \mathbb{R}_+^V$, the Euclidean combinatorial Calabi flow Eq. (1.5) has
 a unique global forward solution $r : [0, \infty) \to \mathbb{R}_+^V$, which preserves
 $\sum_{i \in V} \log r_i(t) = \sum_{i \in V} \log r_0(i)$ and converges exponentially fast to the
 unique radius vector $r^* \in \mathbb{R}_+^V$ with $\sum_i \log r_i^* = \sum_i \log r_0(i)$
@@ -1008,13 +1013,13 @@ theorem euclidCalabiFlowR_global_exp_convergence {T : TriangulatedSurface V} {Θ
   · simpa only [r, euclidIdealCurvature_def, euclidSurfaceUOfRadius_euclidSurfaceRadiusOfU]
       using hK_dec t ht i
 
-/-- **Theorem 1 (Main Result)** (`\label{T-1-2}`): assume $\Theta$ satisfies condition
+/-- **Theorem 1 (Main Result)**: assume $\Theta$ satisfies condition
 $\mathbf{(C1)}$ (`IsIdealAngleCond T Θ`).
 1. If $\overline{K}$ is hyperbolic attainable, the hyperbolic combinatorial Calabi flow
-   `\eqref{E-1-4}` exists for all time and converges exponentially fast to a unique radius vector
+   Eq. (1.4) exists for all time and converges exponentially fast to a unique radius vector
    producing a hyperbolic ideal circle pattern metric with discrete curvatures $\overline{K}$.
 2. If $\overline{K}$ is Euclidean attainable, the Euclidean combinatorial Calabi flow
-   `\eqref{E-1-5}` exists for all time and converges exponentially fast to a radius vector
+   Eq. (1.5) exists for all time and converges exponentially fast to a radius vector
    producing a Euclidean ideal circle pattern metric with discrete curvatures $\overline{K}$. -/
 theorem combinatorial_calabi_flow_ideal_circle_pattern {T : TriangulatedSurface V}
     {Θ : Sym2 V → ℝ} (hΘ : IsIdealAngleCond T Θ) :

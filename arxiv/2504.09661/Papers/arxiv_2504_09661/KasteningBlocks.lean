@@ -45,7 +45,7 @@ of solutions" (`arXiv:2504.09661v1`):
   $\prod_{\nu=1}^{n-1} \exp(2b \mathcal{J}_{2\nu+1, 2\nu})$ (matching eq. 5295).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -63,7 +63,7 @@ noncomputable def fundJ (n : ℕ) (α β : Fin (2 * n)) : Matrix (Fin (2 * n)) (
 @[simp]
 theorem fundJ_apply (n : ℕ) (α β i j : Fin (2 * n)) :
     fundJ n α β i j =
-      -I * ((if α = i ∧ β = j then (1 : ℂ) else 0) - (if β = i ∧ α = j then 1 else 0)) :=
+      -I * ((if α = i ∧ β = j then (1 : ℂ) else 0) - (if β = i ∧ α = j then 1 else 0)) := by
   rfl
 
 /-- Antisymmetry $\mathcal{J}_{\alpha\beta} = -\mathcal{J}_{\beta\alpha}$ (L5226). -/
@@ -564,7 +564,7 @@ noncomputable def kastCalV (n : ℕ) (s : Bool) (aDual b : ℝ) :
 
 /-- Definitional formula for `kastCalV`. -/
 theorem kastCalV_def (n : ℕ) (s : Bool) (aDual b : ℝ) :
-    kastCalV n s aDual b = kastCalVaHalf n aDual * kastCalVb n s b * kastCalVaHalf n aDual := rfl
+    kastCalV n s aDual b = kastCalVaHalf n aDual * kastCalVb n s b * kastCalVaHalf n aDual := by rfl
 
 /-- Diagonal $2 \times 2$ block $A$ of $\mathcal{V}^\pm$ (eq. 5321). -/
 noncomputable def kastBlockA (aDual b : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -577,7 +577,7 @@ theorem kastBlockA_def (aDual b : ℝ) :
     kastBlockA aDual b =
       (Real.cosh (2 * b) : ℂ) •
         !![(Real.cosh (2 * aDual) : ℂ), I * (Real.sinh (2 * aDual) : ℂ);
-           -I * (Real.sinh (2 * aDual) : ℂ), (Real.cosh (2 * aDual) : ℂ)] := rfl
+           -I * (Real.sinh (2 * aDual) : ℂ), (Real.cosh (2 * aDual) : ℂ)] := by rfl
 
 /-- Off-diagonal $2 \times 2$ block $B$ of $\mathcal{V}^\pm$ (eq. 5324). -/
 noncomputable def kastBlockB (aDual b : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
@@ -590,7 +590,7 @@ theorem kastBlockB_def (aDual b : ℝ) :
     kastBlockB aDual b =
       (Real.sinh (2 * b) : ℂ) •
         !![-((1 / 2 : ℂ) * (Real.sinh (2 * aDual) : ℂ)), -I * (Real.sinh aDual : ℂ) ^ 2;
-           I * (Real.cosh aDual : ℂ) ^ 2, -((1 / 2 : ℂ) * (Real.sinh (2 * aDual) : ℂ))] := rfl
+           I * (Real.cosh aDual : ℂ) ^ 2, -((1 / 2 : ℂ) * (Real.sinh (2 * aDual) : ℂ))] := by rfl
 
 private lemma fundJExp_block_disjoint_prod {n : ℕ}
     (l : List (Fin (2 * n) × Fin (2 * n) × ℂ))

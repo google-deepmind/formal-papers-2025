@@ -33,9 +33,9 @@ piecewise-`tanh` non-contractivity disproof (`arXiv:2505.11688v3`).
 
 ## Source correspondence (`example_paper.tex`)
 
-- `\eqref{maxcons}` (Appendix `\ref{proofd}`): `hasAttackFreeRun`,
+- `Eq. (76)` (Appendix E): `hasAttackFreeRun`,
   `maxAttackFreeRun`, `prob_maxAttackFreeRun_lt_ge`, `prob_maxAttackFreeRun_lt_four_mul_ge`.
-- `\eqref{ytalter}`–`\eqref{twodiff}` (Appendix `\ref{proofd}`):
+- `Eq. (79)`–`Eq. (81b)` (Appendix E):
   `paperPiecewiseTanh`, `not_isContractiveIOModel_paperPiecewiseTanh`.
 -/
 

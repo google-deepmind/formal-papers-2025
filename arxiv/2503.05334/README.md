@@ -7,7 +7,7 @@ axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
-- **Title**: *A median QMC method for unbounded integrands over $$\mathbb {R}^{s}$$ in weighted unanchored Sobolev spaces*
+- **Title**: *A median QMC method for unbounded integrands over $\mathbb{R}^{s}$ in weighted unanchored Sobolev spaces*
 - **Author(s)**: Ziyang Ye, Josef Dick, Xiaoqun Wang
 - **Copyright**: Copyright © 2026 Ziyang Ye, Josef Dick, Xiaoqun Wang (retained under CC BY 4.0).
 - **Source**: https://arxiv.org/abs/2503.05334 (`arXiv:2503.05334v4`); DOI: https://doi.org/10.1007/s00211-026-01548-0; *Numerische Mathematik*
@@ -38,7 +38,6 @@ empirical numerical experiments rather than mathematical theorems.
 
 | Module | Contents |
 | :--- | :--- |
-| `Papers.arxiv_2503_05334` (`../arxiv-2503.05334.lean`) | Root module importing all components below |
 | `Papers.arxiv_2503_05334.SobolevSpace` | Probability density measures, inverse CDF transport `Eq. (1.2)`, stronger condition `Eq. (2.1)`, RKHS `WeightedSobolevSpace`, Gilbert–Kuo–Sloan $L^2$ embedding `Eq. (2.2)`, integral Riesz representer |
 | `Papers.arxiv_2503_05334.SobolevDerivative` | Explicit mixed-partial Sobolev norm `sobolevDerivNormSq`, boundary decay, 1D/multivariate IBP ANOVA reproducing identity (`anova_reproducing`) |
 | `Papers.arxiv_2503_05334.SobolevFeature` | Explicit $L^2$ direct-sum feature space `SobolevFeatureSpace`, isometric equivalence `sobolevFeatureEquiv`, smooth embedding `exists_weightedSobolevSpace_of_anova_reproducing` |
@@ -99,20 +98,22 @@ with constructive counterexamples proved under standard Lean axioms (`propext`, 
   $$\mathbb{P}\!\left[\left|Q(f) - I_{\bm{\phi}}(f)\right| \ge \frac{\varepsilon(\delta_2,\lambda)\lVert f\rVert_{\mathcal{F}}}{\sqrt{\delta_1}}\right] \le \delta_1 + \delta_2,$$
   and analogously for the median estimator $M_k(f)$ in `Theorem 3.5` with upper bound
   $2^{k-1}(\delta_1+\delta_2)^{(k+1)/2}$. When $f = 0$, the threshold vanishes so the event reduces
-  to $0 \ge 0$, which has probability $1$ regardless of $\delta_1, \delta_2$. Even when $f \neq 0$,
-  in dimension $s = 0$ every weighted unanchored Sobolev function is constant on a singleton domain,
-  so $\left|Q(f) - I_{\bm{\phi}}(f)\right| = 0$ and $\varepsilon(\delta_2,\lambda) = 0$, again
-  making the $\ge$-event hold with probability $1$.
-* **Formal counterexamples (`MedianConvergence.lean`, standard Lean axioms)**:
+  to $0 \ge 0$, which has probability $1$ regardless of $\delta_1, \delta_2$. (Additionally, in the
+  degenerate boundary case $s = 0$—outside the paper's standing $s \ge 1$ convention—every weighted
+  unanchored Sobolev function is constant on a singleton domain, so
+  $\left|Q(f) - I_{\bm{\phi}}(f)\right| = 0$ and $\varepsilon(\delta_2,\lambda) = 0$ even when
+  $f \neq 0$, which explains why the non-strict $\ge$ Lean statements carry an explicit $1 \le s$
+  guard.)
+* **Formal counterexamples and boundary witnesses (`MedianConvergence.lean`, standard Lean axioms)**:
   * `Papers.arxiv_2503_05334.erratum_thm2_ge_at_zero`: takes $s = 1$, $N = 2$, standard normal
     density, exponential weight $\psi_1(t) = e^{-|t|}$, $\gamma_u = 1$, $\delta_1 = \delta_2 = 1/4$,
     and $f = 0$, proving $\delta_1 + \delta_2 = 1/2 < 1 = \mathbb{P}[\lvert Q(f) - I_{\bm{\phi}}(f)\rvert \ge 0]$.
-  * `Papers.arxiv_2503_05334.erratum_thm2_ge_dim_zero`: takes $s = 0$, $N = 2$,
-    $\delta_1 = \delta_2 = 1/4$, and the nonzero kernel generator $f = K(\cdot, \mathrm{elim}_0) \neq 0$,
-    proving $\delta_1 + \delta_2 < 1 = \mathbb{P}[\lvert Q(f) - I_{\bm{\phi}}(f)\rvert \ge 0]$.
   * `Papers.arxiv_2503_05334.erratum_thm3_ge_at_zero`: takes $s = 1$, $N = 2$, $k = 3$,
     $\delta_1 = \delta_2 = 1/16$ (so $\delta_1 + \delta_2 = 1/8 < 1/4$), and $f = 0$, proving
     $2^{k-1}(\delta_1 + \delta_2)^{(k+1)/2} = 1/16 < 1 = \mathbb{P}[\lvert M_k(f) - I_{\bm{\phi}}(f)\rvert \ge 0]$.
+  * `Papers.arxiv_2503_05334.erratum_thm2_ge_dim_zero`: degenerate $s = 0$ boundary witness
+    ($N = 2$, $\delta_1 = \delta_2 = 1/4$, $f = K(\cdot, \mathrm{elim}_0) \neq 0$) showing why
+    $1 \le s$ is needed alongside $f \neq 0$ for the weak $\ge$ inequality.
 * **Repair**: Replacing $\ge$ by strict inequality $>$ holds for all $s \in \mathbb{N}$ and all
   $f \in \mathcal{F}$ (`Papers.arxiv_2503_05334.prob_abs_shiftedLatticeQMC_sub_gt_le`,
   `Papers.arxiv_2503_05334.prob_abs_medianQMC_sub_gt_le`). The non-strict $\ge$ versions also

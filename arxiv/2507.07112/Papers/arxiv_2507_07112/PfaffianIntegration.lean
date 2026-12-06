@@ -11,13 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2507_07112.CInfStructure
-
-import TauCeti.Analysis.Calculus.InverseFunctionTheorem
-import TauCeti.Geometry.Manifold.Distribution.FlatChart
-import TauCeti.Geometry.Manifold.Distribution.VectorBundle
-import TauCeti.Geometry.Manifold.LocalDiffeomorph.OpenSubset
-import TauCeti.Geometry.Manifold.MFDeriv.Opens
-import TauCeti.Geometry.Manifold.VectorField.LieBracket
+public import Papers.arxiv_2507_07112.PfaffianLocal
 
 /-!
 # Stepwise Pfaffian Integration for $\mathcal{C}^\infty$-Structures
@@ -36,39 +30,44 @@ $y_m = \phi(z, y, y_1, \ldots, y_{m-1})$ on an open set $U \subseteq J^{m-1}(\ma
 2. Applying the Frobenius flat-chart theorem
    (`TauCeti.IsInvolutiveDistribution.exists_flatChart_extend`) to the smooth involutive rank-$m$
    distribution $\mathcal{S}(\{Z, X_1, \ldots, X_{m-1}\})$ on $U$ produces a local first integral
-   $I_m$ with $dI_m \neq 0$ and $dI_m \wedge \omega_m = 0$.
+   $I_m$ with $dI_m \neq 0$ and $dI_m \wedge \omega_m = 0$, and pulling back along immersed level
+   sets inductively produces local first integrals $I_k$ and parametrizations $\iota_k$ for every
+   stage $k < m$.
 3. Restricting along a level set $\Sigma_{(C)} = \{I = C\}$ where $dI \neq 0$ and $dI \wedge \omega
    = 0$ annihilates the pullback $\iota^* \omega = 0$.
 4. Iterating across a nested reduction chain $\iota_m, \ldots, \iota_1$ annihilates all $m$
    Pfaffian $1$-forms under the composed parametrization $\iota_m \circ \cdots \circ \iota_1$.
-5. Consequently, $\iota_m \circ \cdots \circ \iota_1$ parametrizes integral curves of $Z$ (hence
-   explicit ODE solutions), and an implicit equation $I_1(z, y; C_2, \ldots, C_m) = C_1$ with
-   $\partial_y I_1 \neq 0$ defines an implicit general solution of the ODE.
+5. Consequently, $\iota_m \circ \cdots \circ \iota_1$ parametrizes integral curves of $Z$ (and
+   hence, upon local reparametrization by $z$, explicit ODE solutions), while an implicit equation
+   $I_1(z, y; C_2, \ldots, C_m) = C_1$ with $\partial_y I_1 \neq 0$ defines an implicit general
+   solution of the ODE.
 
 ## Main declarations
 
-* `Papers.arxiv_2507_07112.wedgeForm_one_one_eq_zero_iff` and
-  `Papers.arxiv_2507_07112.IsCInfStructureOn.wedgeForm_dFunc_last_eq_zero_iff`: kernel-inclusion
-  criterion for $1$-form wedge products and the first-order PDE system for
-  $dI_m \wedge \omega_m = 0$.
-* `Papers.arxiv_2507_07112.IsCInfStructureOn.exists_firstIntegral_last`: local Frobenius existence
-  of the first integral $I_m$ with $dI_m \neq 0$ and $dI_m \wedge \omega_m = 0$.
-* `Papers.arxiv_2507_07112.levelSet` and
-  `Papers.arxiv_2507_07112.pullbackForm_eq_zero_of_wedgeForm_dFunc_eq_zero`: level sets and
-  pullback annihilation from $dI \wedge \omega = 0$.
+* `Papers.arxiv_2507_07112.IsCInfStructureOn.wedgeForm_dFunc_last_eq_zero_iff`: kernel-inclusion
+  criterion and first-order PDE system for $dI_m \wedge \omega_m = 0$.
+* `Papers.arxiv_2507_07112.IsCInfStructureOn.exists_firstIntegral_last`,
+  `Papers.arxiv_2507_07112.IsCInfStructureOn.exists_firstIntegral_stage`, and
+  `Papers.arxiv_2507_07112.IsCInfStructureOn.exists_pfaffianReductionChain`: local Frobenius
+  existence of $I_m$, arbitrary reduction stages $I_k$ and $\iota_k$, and full inductive
+  `PfaffianReductionChain`s.
 * `Papers.arxiv_2507_07112.pfaffianComposeFrom`,
   `Papers.arxiv_2507_07112.PfaffianReductionChain`, and
   `Papers.arxiv_2507_07112.PfaffianReductionChain.pullbackForm_eq_zero`: stepwise Pfaffian
   reduction chains and annihilation of all $\omega_1, \ldots, \omega_m$ on $U_1$.
-* `Papers.arxiv_2507_07112.IsCInfStructureOn.isODESolutionOn_of_pfaffianIntegralCurve` and
+* `Papers.arxiv_2507_07112.IsCInfStructureOn.hasDerivWithinAt_of_pfaffianCurve`,
+  `Papers.arxiv_2507_07112.IsCInfStructureOn.isODESolutionOn_of_pfaffianIntegralCurve`,
+  `Papers.arxiv_2507_07112.IsCInfStructureOn.exists_isODESolutionOn_of_pfaffianCurve`,
+  `Papers.arxiv_2507_07112.PfaffianReductionChain.exists_isODESolutionOn`,
+  `Papers.arxiv_2507_07112.IsCInfStructureOn.exists_local_odeSolution_via_pfaffianChain`, and
   `Papers.arxiv_2507_07112.IsCInfStructureOn.isODESolutionOn_of_implicitFirstIntegrals`:
-  parametric and implicit general solution theorems for $m$-th order ODEs.
+  general parametric curve reparametrization, end-to-end Steps 2–7 ODE solution existence, and
+  implicit general solution theorems for $m$-th order ODEs.
 
 ## Source correspondence
 
-* `main_arxiv.tex`, Section 2 (`\label{cinfbasesmethod}`,
-  lines 253–288): Step 2 (line 253), Steps 3–4 (lines 255–262), Steps 5–6 (lines 263–281), and
-  Step 7 (lines 282–287).
+* `main_arxiv.tex`, Section 2 (lines 253–288): Step 2 (line 253), Steps 3–4 (lines 255–262),
+  Steps 5–6 (lines 263–281), and Step 7 (lines 282–287).
 
 ## Formalization Notes
 
@@ -84,47 +83,7 @@ open scoped Manifold ContDiff Topology
 
 namespace Papers.arxiv_2507_07112
 
-/-! ### 1. Wedge-zero criterion and first-order linear homogeneous PDE system (Step 2) -/
-
-/-- Evaluation of `dFunc f Set.univ` at `p` on a single tangent vector `v`. -/
-theorem dFunc_apply_univ {n : ℕ} (f : (Fin n → ℝ) → ℝ) (p v : Fin n → ℝ) :
-    dFunc f Set.univ p ![v] = fderiv ℝ f p v := by
-  rw [dFunc_apply, fderivWithin_univ]
-  rfl
-
-/-- **Wedge-zero criterion for $1$-forms**: if $\beta(p) \neq 0$, then
-$(\alpha \wedge \beta)(p) = 0$ if and only if $\ker \beta(p) \subseteq \ker \alpha(p)$. -/
-theorem wedgeForm_one_one_eq_zero_iff {n : ℕ} (α β : DiffForm n 1) (p : Fin n → ℝ)
-    (hβ : β p ≠ 0) :
-    wedgeForm α β p = 0 ↔ oneFormKer β p ≤ oneFormKer α p := by
-  have hex : ∃ v₀ : Fin n → ℝ, β p ![v₀] ≠ 0 := by
-    by_contra! hall
-    apply hβ; ext w
-    have hw : w = ![w 0] := by ext k; fin_cases k; rfl
-    rw [hw]; exact hall (w 0)
-  obtain ⟨v₀, hv₀⟩ := hex
-  refine ⟨fun h v hv ↦ ?_, fun hle ↦ ?_⟩
-  · rw [mem_oneFormKer_iff] at hv ⊢
-    let v' : Fin n → ℝ := v
-    have h0 : wedgeForm α β p ![v', v₀] = 0 := by simp [h]
-    rw [wedgeForm_apply_one_one, hv, mul_zero, sub_zero] at h0
-    exact (mul_eq_zero.mp h0).resolve_right hv₀
-  · ext u
-    have hu : u = ![u 0, u 1] := by ext k; fin_cases k <;> rfl
-    rw [hu]
-    change wedgeForm α β p ![u 0, u 1] = 0
-    rw [wedgeForm_apply_one_one]
-    set v : Fin n → ℝ := u 0
-    set w : Fin n → ℝ := u 1
-    let z : TangentSpace 𝓘(ℝ, Fin n → ℝ) p := β p ![w] • v - β p ![v] • w
-    have hz_mem : z ∈ oneFormKer β p := by
-      rw [mem_oneFormKer_iff, ← oneFormToCLM_apply]
-      simp only [map_sub, map_smul, smul_eq_mul, oneFormToCLM_apply]
-      ring
-    have hzα : α p ![z] = 0 := mem_oneFormKer_iff.mp (hle hz_mem)
-    rw [← oneFormToCLM_apply] at hzα
-    simp only [map_sub, map_smul, smul_eq_mul, oneFormToCLM_apply] at hzα
-    linarith
+/-! ### 1. First-order linear homogeneous PDE system for $I_m$ (Step 2) -/
 
 /-- **First-order PDE system from $dI_m \wedge \omega_m = 0$**: for a $\mathcal{C}^\infty$-structure
 $(X_1, \ldots, X_m)$ on an open set $U \subseteq J^{m-1}(\mathbb{R}, \mathbb{R})$ ($m = m' + 1$)
@@ -242,30 +201,6 @@ private theorem IsCInfStructureOn.involutive_prefix_pred {m' : ℕ}
   | succ k' =>
     exact hC.involutive_prefix ⟨k', by omega⟩
 
-/-- Existence of a nonzero linear functional vanishing on a proper subspace of a finite-dimensional
-real vector space. -/
-private theorem exists_linearMap_ne_zero_le_ker {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [FiniteDimensional ℝ E] (W : Submodule ℝ E)
-    (hW : Module.finrank ℝ W < Module.finrank ℝ E) :
-    ∃ ℓ : E →ₗ[ℝ] ℝ, ℓ ≠ 0 ∧ W ≤ LinearMap.ker ℓ := by
-  obtain ⟨T, hT⟩ := W.exists_isCompl
-  have hsum : Module.finrank ℝ W + Module.finrank ℝ T = Module.finrank ℝ E := by
-    rw [← Submodule.finrank_sup_add_finrank_inf_eq W T, hT.sup_eq_top, hT.inf_eq_bot,
-      finrank_top, finrank_bot, add_zero]
-  have hTpos : 0 < Module.finrank ℝ T := by omega
-  have : Nontrivial T := Module.finrank_pos_iff.mp hTpos
-  obtain ⟨t, ht⟩ := exists_ne (0 : T)
-  let b := Module.Free.chooseBasis ℝ T
-  have hne : b.repr t ≠ 0 := fun h ↦ ht (b.repr.injective (h.trans (map_zero b.repr).symm))
-  have hex : ∃ i, b.repr t i ≠ 0 := by
-    by_contra! hall; exact hne (Finsupp.ext hall)
-  obtain ⟨i, hi⟩ := hex
-  let ψ : T →ₗ[ℝ] ℝ := (Finsupp.lapply i).comp b.repr.toLinearMap
-  refine ⟨ψ.comp (T.projectionOnto W hT.symm), fun h0 ↦ hi ?_, fun w hw ↦ ?_⟩
-  · have h := DFunLike.congr_fun h0 (t : E)
-    simpa [ψ, Submodule.projectionOnto_apply_left] using h
-  · simp [LinearMap.mem_ker, Submodule.projectionOnto_apply_right hT.symm ⟨w, hw⟩]
-
 /-- **Local Frobenius existence of $I_m$ (Step 2)**: around any point $p_0 \in U$ of a
 $\mathcal{C}^\infty$-structure $(X_1, \ldots, X_m)$ on an open set $U$, there exist an open
 neighborhood $V \subseteq U$ of $p_0$ and a smooth first integral $I : J^{m-1}(\mathbb{R},
@@ -279,246 +214,17 @@ theorem IsCInfStructureOn.exists_firstIntegral_last {m' : ℕ}
       IsOpen V ∧ p₀ ∈ V ∧ V ⊆ U ∧ ContDiffOn ℝ ∞ I V ∧
         (∀ p ∈ V, fderiv ℝ I p ≠ 0) ∧
         ∀ p ∈ V, wedgeForm (dFunc I V) (cinfPfaffianForm φ X (Fin.last m')) p = 0 := by
-  classical
-  let E := JetSpace (m' + 1)
-  let U₀ : TopologicalSpace.Opens E := ⟨U, hU⟩
-  let x₀ : U₀ := ⟨p₀, hp₀⟩
-  have hneU₀ : Nonempty U₀ := ⟨x₀⟩
-  let Y : Fin (m' + 1) → E → E := cinfPrefix φ X ⟨m', by omega⟩
-  have hY_frame : TauCeti.IsDistributionFrameOn 𝓘(ℝ, E) ∞ (spanDist Y) Y U := by
-    rw [← isSmoothRankDistributionOn_def]
-    exact hC.smoothRank_prefix_pred
-  have hY_inv : TauCeti.IsInvolutiveDistributionOn 𝓘(ℝ, E) (spanDist Y) U :=
-    hC.involutive_prefix_pred hU
-  let e_chart : OpenPartialHomeomorph U₀ E := chartAt E x₀
-  have he_eq : e_chart = U₀.openPartialHomeomorphSubtypeCoe hneU₀ := by
-    change chartAt E x₀ = U₀.openPartialHomeomorphSubtypeCoe hneU₀
-    rw [TopologicalSpace.Opens.chartAt_eq, chartAt_self_eq]
-    exact OpenPartialHomeomorph.ext _ _ (fun _ ↦ rfl) (fun _ ↦ rfl) (by ext; simp)
-  let Ψ : PartialDiffeomorph 𝓘(ℝ, E) 𝓘(ℝ, E) U₀ E ω :=
-    e_chart.toPartialDiffeomorphOfMemMaximalAtlas (IsManifold.chart_mem_maximalAtlas x₀)
-  have hΨ_src : Ψ.source = Set.univ := by
-    rw [OpenPartialHomeomorph.toPartialDiffeomorphOfMemMaximalAtlas_source, he_eq,
-      U₀.openPartialHomeomorphSubtypeCoe_source]
-  have hΨ_tgt : Ψ.target = U := by
-    rw [OpenPartialHomeomorph.toPartialDiffeomorphOfMemMaximalAtlas_target, he_eq,
-      U₀.openPartialHomeomorphSubtypeCoe_target]
-    ext p
-    rfl
-  have hΨ_coe : (Ψ : U₀ → E) = Subtype.val := by
-    funext x
-    simp only [Ψ, OpenPartialHomeomorph.toPartialDiffeomorphOfMemMaximalAtlas_apply, he_eq]
-    rfl
-  have hΨ_symm_apply : ∀ (p : E) (hp : p ∈ U), (Ψ.symm : E → U₀) p = ⟨p, hp⟩ := fun p hp ↦ by
-    apply Subtype.ext
-    have hp_tgt : p ∈ Ψ.target := hΨ_tgt.symm ▸ hp
-    have hrt := Ψ.right_inv hp_tgt
-    rwa [hΨ_coe] at hrt
-  let D_U : Π x : U₀, Submodule ℝ (TangentSpace 𝓘(ℝ, E) x) :=
-    fun x ↦ (spanDist Y (Ψ x)).comap (mfderivWithin 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ Ψ.source x).toLinearMap
-  let Y_U : Fin (m' + 1) → Π x : U₀, TangentSpace 𝓘(ℝ, E) x :=
-    fun i ↦ mpullbackWithin 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ (Y i) Ψ.source
-  have hdom : Ψ.source ∩ Ψ ⁻¹' U = Set.univ := by
-    rw [hΨ_src, hΨ_coe]
-    ext x
-    exact ⟨fun _ ↦ trivial, fun _ ↦ ⟨trivial, x.2⟩⟩
-  have hY_U_frame : TauCeti.IsDistributionFrameOn 𝓘(ℝ, E) ∞ D_U Y_U Set.univ := by
-    rw [← hdom]
-    exact hY_frame.comap_mfderivWithin Ψ (by simp)
-  have hD_U : TauCeti.IsContMDiffDistribution 𝓘(ℝ, E) ∞ (m' + 1) D_U :=
-    TauCeti.IsContMDiffDistribution.of_mem_nhds fun x ↦ ⟨Set.univ, Filter.univ_mem, Y_U, hY_U_frame⟩
-  have hD_U_iff : ∀ (z : U₀) (v : TangentSpace 𝓘(ℝ, E) z),
-      v ∈ D_U z ↔ (TauCeti.Manifold.tangentSpaceOpenEquiv z v : TangentSpace 𝓘(ℝ, E) (z : E)) ∈
-        spanDist Y (z : E) := by
-    intro z v
-    simp only [D_U, Submodule.mem_comap, ContinuousLinearMap.coe_coe, hΨ_src, mfderivWithin_univ]
-    have h1 : (Ψ : U₀ → E) = Subtype.val := hΨ_coe
-    change (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (Ψ : U₀ → E) z v :
-        TangentSpace 𝓘(ℝ, E) ((Ψ : U₀ → E) z)) ∈ spanDist Y ((Ψ : U₀ → E) z) ↔ _
-    rw [h1, TauCeti.Manifold.mfderiv_subtype_val]
-    rfl
-  have hY_inv_src : TauCeti.IsInvolutiveDistributionOn 𝓘(ℝ, E) (spanDist Y) Ψ.symm.source := by
-    change TauCeti.IsInvolutiveDistributionOn 𝓘(ℝ, E) (spanDist Y) Ψ.target
-    rwa [hΨ_tgt]
-  have hinv_U : TauCeti.IsInvolutiveDistribution 𝓘(ℝ, E) D_U := by
-    have hinv_all := Ψ.symm.isInvolutiveDistributionOn hY_inv_src (by simp)
-      fun p hpU v ↦ by
-        have hpU' : p ∈ U := by
-          change p ∈ Ψ.target at hpU
-          rwa [hΨ_tgt] at hpU
-        rw [hΨ_symm_apply p hpU', hD_U_iff]
-        have hcomp : (Subtype.val : U₀ → E) ∘ Ψ.symm =ᶠ[𝓝 p] id := by
-          filter_upwards [hU.mem_nhds hpU'] with q hq
-          change ((Ψ.symm : E → U₀) q : E) = q
-          rw [hΨ_symm_apply q hq]
-        have hd := Filter.EventuallyEq.mfderiv_eq (I := 𝓘(ℝ, E)) (I' := 𝓘(ℝ, E)) hcomp
-        have hΨs_md : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ.symm p :=
-          (Ψ.symm.contMDiffOn.mdifferentiableOn (by simp)).mdifferentiableAt
-            (Ψ.symm.open_source.mem_nhds hpU)
-        have hchain := mfderiv_comp p (contMDiff_subtype_val.mdifferentiableAt one_ne_zero) hΨs_md
-        rw [hchain, TauCeti.Manifold.mfderiv_subtype_val, mfderiv_id] at hd
-        have hval := DFunLike.congr_fun hd v
-        simp only [ContinuousLinearMap.comp_apply, ContinuousLinearMap.id_apply] at hval
-        rw [Function.comp_apply, hΨ_symm_apply p hpU'] at hval
-        change (TauCeti.Manifold.tangentSpaceOpenEquiv (⟨p, hpU'⟩ : U₀)
-          (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Ψ.symm p v) : TangentSpace 𝓘(ℝ, E) p) = v at hval
-        exact iff_of_eq (congr_arg (· ∈ spanDist Y p) hval.symm)
-    have htgt : Ψ.symm.target = Set.univ := by
-      change Ψ.source = Set.univ
-      exact hΨ_src
-    rw [htgt, TauCeti.isInvolutiveDistributionOn_univ] at hinv_all
-    exact hinv_all
-  obtain ⟨Φ, W, hΦ_src, hx₀_src, hW_dim, hΦ_smooth, hΦ_flat, hΦ_inj⟩ :=
-    hinv_U.exists_flatChart_extend (m := (⊤ : ℕ∞)) (by simp) (n := (⊤ : ℕ∞ω)) (by simp) hD_U
-      (BoundarylessManifold.isInteriorPoint (I := 𝓘(ℝ, E)) (x := x₀))
-  obtain ⟨ℓ, hℓ_ne, hW_ker⟩ := exists_linearMap_ne_zero_le_ker W (by
-    rw [hW_dim, Module.finrank_fin_fun]; omega)
-  let V : Set E := Subtype.val '' Φ.source
-  let I : E → ℝ := fun p ↦ if hp : p ∈ U then ℓ (Φ ⟨p, hp⟩) else 0
-  have hV_open : IsOpen V := hU.isOpenMap_subtype_val Φ.source hΦ_src
-  have hp₀V : p₀ ∈ V := ⟨x₀, hx₀_src, rfl⟩
-  have hVU : V ⊆ U := Subtype.coe_image_subset U Φ.source
-  have hI_eq : ∀ z ∈ Φ.source, I (z : E) = ℓ.toContinuousLinearMap (Φ z) := fun z _ ↦ by
-    simp [I]
-  have hI_smooth : ContDiffOn ℝ ∞ I V := by
-    have hΨ_V : ContMDiffOn 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (Ψ.symm : E → U₀) V :=
-      (Ψ.symm.contMDiffOn.mono (by
-        change V ⊆ Ψ.target
-        rwa [hΨ_tgt])).of_le le_top
-    have hcomp : ContDiffOn ℝ ∞ (fun p : E ↦ ℓ.toContinuousLinearMap (Φ (Ψ.symm p))) V := by
-      refine contMDiffOn_iff_contDiffOn.mp ?_
-      refine ℓ.toContinuousLinearMap.contDiff.contMDiff.comp_contMDiffOn
-        (hΦ_smooth.comp hΨ_V ?_)
-      rintro p ⟨z, hz, rfl⟩
-      change (Ψ.symm : E → U₀) (z : E) ∈ Φ.source
-      rw [hΨ_symm_apply (z : E) z.2]
-      exact hz
-    refine hcomp.congr fun p hpV ↦ ?_
-    obtain ⟨z, hz, rfl⟩ := hpV
-    rw [hI_eq z hz, hΨ_symm_apply (z : E) z.2]
-  have hfderiv_eq : ∀ (z : U₀) (hz : z ∈ Φ.source) (v : E),
-      fderiv ℝ I (z : E) v = ℓ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ z v) := by
-    intro z hz v
-    have hev : I ∘ (Subtype.val : U₀ → E) =ᶠ[𝓝 z] ℓ.toContinuousLinearMap ∘ Φ := by
-      filter_upwards [hΦ_src.mem_nhds hz] with w hw
-      exact hI_eq w hw
-    have h1 := Filter.EventuallyEq.mfderiv_eq (I := 𝓘(ℝ, E)) (I' := 𝓘(ℝ)) hev
-    have hΦd : MDifferentiableAt 𝓘(ℝ, E) 𝓘(ℝ, E) Φ z :=
-      (hΦ_smooth.mdifferentiableOn (by simp)).mdifferentiableAt (hΦ_src.mem_nhds hz)
-    have hchain := mfderiv_comp z
-      ((ℓ.toContinuousLinearMap.contDiff (n := ∞)).contMDiff.mdifferentiableAt (by simp)) hΦd
-    let v' : TangentSpace 𝓘(ℝ, E) z := v
-    have hval := DFunLike.congr_fun h1 v'
-    rw [hchain] at hval
-    have hleft : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) (I ∘ (Subtype.val : U₀ → E)) z v' = fderiv ℝ I (z : E) v := by
-      rw [TauCeti.Manifold.mfderiv_comp_subtype_val_apply v']
-      let v'' : TangentSpace 𝓘(ℝ, E) (z : E) := v
-      change mfderiv 𝓘(ℝ, E) 𝓘(ℝ) I (z : E) v'' = fderiv ℝ I (z : E) v
-      rw [← mvfderiv_apply_eq_mfderiv_apply, mvfderiv_eq_fderiv]
-      rfl
-    have hright : mfderiv 𝓘(ℝ, E) 𝓘(ℝ) ℓ.toContinuousLinearMap (Φ z)
-        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ z v') = ℓ (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ z v') := by
-      rw [← mvfderiv_apply_eq_mfderiv_apply, mvfderiv_eq_fderiv, ℓ.toContinuousLinearMap.fderiv]
-      rfl
-    change mfderiv 𝓘(ℝ, E) 𝓘(ℝ) (I ∘ (Subtype.val : U₀ → E)) z v' =
-      mfderiv 𝓘(ℝ, E) 𝓘(ℝ) ℓ.toContinuousLinearMap (Φ z) (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ z v') at hval
-    rw [hleft, hright] at hval
-    exact hval
-  refine ⟨V, I, hV_open, hp₀V, hVU, hI_smooth, fun p hpV ↦ ?_, fun p hpV ↦ ?_⟩
-  · obtain ⟨z, hz, rfl⟩ := hpV
-    have hsurj : Function.Surjective (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ z).toLinearMap :=
-      LinearMap.injective_iff_surjective.mp (hΦ_inj z hz)
-    obtain ⟨w, hw⟩ : ∃ w : E, ℓ w ≠ 0 := by
-      by_contra! h0; exact hℓ_ne (LinearMap.ext h0)
-    obtain ⟨v, hv⟩ := hsurj w
-    intro h0
-    have hv0 : fderiv ℝ I (z : E) (v : E) = 0 :=
-      (DFunLike.congr_fun h0 (v : E)).trans (zero_apply (x := (v : E)))
-    have h1 : fderiv ℝ I (z : E) (v : E) = ℓ ((mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ z).toLinearMap v) :=
-      hfderiv_eq z hz (v : E)
-    rw [h1, hv] at hv0
-    exact hw hv0
-  · obtain ⟨z, hz, rfl⟩ := hpV
-    rw [(hC.mono hVU).wedgeForm_dFunc_last_eq_zero_iff hV_open
-      (hI_smooth.differentiableOn (by simp)) ⟨z, hz, rfl⟩]
-    have hmem_ker : ∀ u ∈ spanDist Y (z : E), fderiv ℝ I (z : E) u = 0 := by
-      intro u hu
-      rw [hfderiv_eq z hz u]
-      have hu' : (u : TangentSpace 𝓘(ℝ, E) z) ∈ D_U z :=
-        (hD_U_iff z u).mpr ((TauCeti.Manifold.tangentSpaceOpenEquiv_apply z u).symm ▸ hu)
-      have hmap : mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) Φ z u ∈ W := by
-        rw [← hΦ_flat z hz]
-        exact Submodule.mem_map_of_mem hu'
-      exact hW_ker hmap
-    refine ⟨hmem_ker _ ?_, fun j ↦ hmem_ker _ ?_⟩
-    · rw [← cinfPrefix_zero φ X ⟨m', by omega⟩]
-      exact apply_mem_spanDist Y 0 (z : E)
-    · rw [← cinfPrefix_succ φ X ⟨m', by omega⟩ j]
-      exact apply_mem_spanDist Y j.succ (z : E)
+  obtain ⟨V, I, hV_open, hp₀V, hVU, hI_smooth, hdI_ne, hY_ker⟩ :=
+    exists_firstIntegral_of_involutive_rank_lt hU hC.smoothRank_prefix_pred
+      (hC.involutive_prefix_pred hU) (Nat.lt_succ_self (m' + 1)) hp₀
+  refine ⟨V, I, hV_open, hp₀V, hVU, hI_smooth, hdI_ne, fun p hpV ↦ ?_⟩
+  rw [(hC.mono hVU).wedgeForm_dFunc_last_eq_zero_iff hV_open
+    (hI_smooth.differentiableOn (by simp)) hpV]
+  refine ⟨?_, fun j ↦ ?_⟩
+  · simpa [cinfPrefix_zero] using hY_ker p hpV 0
+  · simpa [cinfPrefix_succ] using hY_ker p hpV j.succ
 
-/-! ### 3. Level sets and pullback annihilation (Steps 3–4) -/
-
-/-- Level set $\Sigma_{(C)} = \{p \in \mathbb{R}^n \mid I(p) = C\}$ of a scalar function $I$. -/
-def levelSet {n : ℕ} (I : (Fin n → ℝ) → ℝ) (C : ℝ) : Set (Fin n → ℝ) :=
-  {p | I p = C}
-
-/-- Unfolding formula for `levelSet`. -/
-theorem levelSet_def {n : ℕ} (I : (Fin n → ℝ) → ℝ) (C : ℝ) :
-    levelSet I C = {p | I p = C} := by rfl
-
-/-- Membership in `levelSet I C` is equality `I p = C`. -/
-@[simp, grind =]
-theorem mem_levelSet_iff {n : ℕ} {I : (Fin n → ℝ) → ℝ} {C : ℝ} {p : Fin n → ℝ} :
-    p ∈ levelSet I C ↔ I p = C := by rfl
-
-/-- If $I \circ \iota$ is locally constant near $q$, then its Fréchet derivative at $q$ vanishes. -/
-theorem fderiv_comp_eq_zero_of_eventuallyEq_const {k n : ℕ} {I : (Fin n → ℝ) → ℝ}
-    {ι : (Fin k → ℝ) → (Fin n → ℝ)} {q : Fin k → ℝ} {C : ℝ}
-    (hconst : ∀ᶠ r in 𝓝 q, I (ι r) = C) :
-    fderiv ℝ (I ∘ ι) q = 0 :=
-  (Filter.EventuallyEq.fderiv_eq hconst).trans (fderiv_const_apply C)
-
-/-- **Pullback annihilation on level sets (Steps 3–4)**: if $dI(\iota(q)) \neq 0$,
-$(dI \wedge \eta)(\iota(q)) = 0$, and $D(I \circ \iota)(q) = 0$ (for instance when $\iota$ maps a
-neighborhood of $q$ into a level set $\{I = C\}$), then $(\iota^* \eta)(q) = 0$. -/
-theorem pullbackForm_eq_zero_of_wedgeForm_dFunc_eq_zero {k n : ℕ} {η : DiffForm n 1}
-    {I : (Fin n → ℝ) → ℝ} {ι : (Fin k → ℝ) → (Fin n → ℝ)} {q : Fin k → ℝ}
-    (hI : DifferentiableAt ℝ I (ι q)) (hι : DifferentiableAt ℝ ι q)
-    (hcomp0 : fderiv ℝ (I ∘ ι) q = 0) (hdI : fderiv ℝ I (ι q) ≠ 0)
-    (hwedge : wedgeForm (dFunc I Set.univ) η (ι q) = 0) :
-    pullbackForm ι η q = 0 := by
-  have hdI_form : dFunc I Set.univ (ι q) ≠ 0 := by
-    intro h0
-    apply hdI; ext v
-    have hv : dFunc I Set.univ (ι q) ![v] = 0 := by simp [h0]
-    rwa [dFunc_apply_univ] at hv
-  have hwedge_symm : wedgeForm η (dFunc I Set.univ) (ι q) = 0 := by
-    ext u
-    have hu : u = ![u 0, u 1] := by ext r; fin_cases r <;> rfl
-    have h0 : wedgeForm (dFunc I Set.univ) η (ι q) ![u 0, u 1] = 0 :=
-      congrFun (congrArg DFunLike.coe hwedge) ![u 0, u 1]
-    rw [hu]
-    change wedgeForm η (dFunc I Set.univ) (ι q) ![u 0, u 1] = 0
-    rw [wedgeForm_apply_one_one]
-    rw [wedgeForm_apply_one_one] at h0
-    linarith
-  have hker := (wedgeForm_one_one_eq_zero_iff η (dFunc I Set.univ) (ι q) hdI_form).mp hwedge_symm
-  ext u
-  change pullbackForm ι η q u = 0
-  rw [pullbackForm_apply]
-  have hu : (fun i : Fin 1 ↦ fderiv ℝ ι q (u i)) = ![fderiv ℝ ι q (u 0)] := by
-    ext r; fin_cases r; rfl
-  rw [hu]
-  let w0 : TangentSpace 𝓘(ℝ, Fin n → ℝ) (ι q) := fderiv ℝ ι q (u 0)
-  have hw0 : w0 ∈ oneFormKer (dFunc I Set.univ) (ι q) := by
-    rw [mem_oneFormKer_iff, dFunc_apply_univ]
-    have hchain := fderiv_comp q hI hι
-    have hval := DFunLike.congr_fun hchain (u 0)
-    rw [ContinuousLinearMap.comp_apply] at hval
-    rw [← hval, hcomp0, zero_apply]
-  exact mem_oneFormKer_iff.mp (hker hw0)
-
-/-! ### 4. Inductive stepwise Pfaffian reduction chain (Steps 5–6) -/
+/-! ### 3. Inductive stepwise Pfaffian reduction chain (Steps 3–6) -/
 
 /-- Auxiliary downward composition $\iota_m \circ \cdots \circ \iota_{r+1}$ for $r + d = m$. -/
 def pfaffianComposeFromAux {m : ℕ}
@@ -711,7 +417,7 @@ theorem PfaffianReductionChain.pullbackForm_composeFrom_eq_zero {m : ℕ} {φ : 
         have hconst : ∀ᶠ r' in 𝓝 q,
             chain.firstIntegral k (chain.param k r') = chain.levelConst k := by
           filter_upwards [(chain.isOpen_domain k.castSucc).mem_nhds hq] with r' hr'
-          exact chain.param_mem_levelSet k r' hr'
+          exact mem_levelSet_iff.mp (chain.param_mem_levelSet k r' hr')
         have hres := pullbackForm_eq_zero_of_wedgeForm_dFunc_eq_zero hI_diff hparam_diff
           (fderiv_comp_eq_zero_of_eventuallyEq_const hconst)
           (chain.fderiv_firstIntegral_ne_zero k (chain.param k q) (chain.mapsTo_param k hq))
@@ -736,28 +442,721 @@ theorem PfaffianReductionChain.pullbackForm_eq_zero {m : ℕ} {φ : JetSpace m �
     pullbackForm chain.fullParam (cinfPfaffianForm φ X i) q = 0 :=
   chain.pullbackForm_composeFrom_eq_zero 0 i (Nat.zero_le _) hq
 
-/-! ### 5. Parametric and implicit general solution theorems (Step 7) -/
+private lemma cinfPrefix_congr_idx {m : ℕ} (φ : JetSpace m → ℝ)
+    (X : Fin m → JetSpace m → JetSpace m) {i₁ i₂ : Fin (m + 1)} (hi : i₁ = i₂)
+    (hval : i₁.val + 1 = i₂.val + 1) (r : Fin (i₁.val + 1)) :
+    cinfPrefix φ X i₁ r = cinfPrefix φ X i₂ (Fin.cast hval r) := by
+  subst hi; rfl
 
-/-- Congruence of `IsODESolutionOn` along functions agreeing on an open domain `J`. -/
-theorem IsODESolutionOn.congr {m : ℕ} {φ : JetSpace m → ℝ} {U : Set (JetSpace m)}
-    {y₁ y₂ : ℝ → ℝ} {J : Set ℝ} (hJ : IsOpen J) (hsol : IsODESolutionOn φ U y₁ J)
-    (hy : Set.EqOn y₁ y₂ J) : IsODESolutionOn φ U y₂ J := by
-  have hev : ∀ z ∈ J, y₁ =ᶠ[𝓝 z] y₂ := fun z hz ↦ hy.eventuallyEq_of_mem (hJ.mem_nhds hz)
-  have hiter : ∀ (k : ℕ) {z : ℝ} (hz : z ∈ J),
-      iteratedDerivWithin k y₁ J z = iteratedDerivWithin k y₂ J z := by
-    intro k z hz
-    rw [iteratedDerivWithin, iteratedDerivWithin, iteratedFDerivWithin_of_isOpen k hJ hz,
-      iteratedFDerivWithin_of_isOpen k hJ hz]
-    exact (hev z hz).iteratedDeriv_eq k
-  have hprol : ∀ z ∈ J, jetProlong m y₁ J z = jetProlong m y₂ J z := by
-    intro z hz; ext j
-    rcases Fin.eq_zero_or_eq_succ j with rfl | ⟨k, rfl⟩
-    · simp
-    · simp [hiter k.val hz]
-  rw [isODESolutionOn_iff] at hsol ⊢
-  refine ⟨hsol.1.congr hy.symm, fun z hz ↦ ?_, fun z hz ↦ ?_⟩
-  · rw [← hprol z hz]; exact hsol.2.1 z hz
-  · rw [← hiter m hz, ← hprol z hz]; exact hsol.2.2 z hz
+private theorem IsCInfStructureOn.smoothRank_prefix_le {m : ℕ}
+    {φ : JetSpace m → ℝ} {X : Fin m → JetSpace m → JetSpace m} {U : Set (JetSpace m)}
+    (hC : IsCInfStructureOn φ X U) (k : Fin m) :
+    IsSmoothRankDistributionOn U (cinfPrefix φ X ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩) := by
+  rcases Nat.eq_zero_or_pos k.val with hk0 | hkpos
+  · have hfin1 : ∀ i : Fin (k.val + 1), i = 0 := fun i ↦ by
+      have hi : i.val = 0 := Nat.lt_one_iff.mp (by simpa [hk0] using i.isLt)
+      exact Fin.ext (by simp [hi])
+    rw [isSmoothRankDistributionOn_iff]
+    refine ⟨fun i ↦ ?_, fun p _ ↦ ?_⟩
+    · have hfun : cinfPrefix φ X ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩ i = odeVectorField φ := by
+        rw [hfin1 i, cinfPrefix_zero]
+      rw [hfun]
+      exact contDiffOn_odeVectorField hC.contDiffOn_rhs
+    · have h0 : (fun i : Fin (k.val + 1) ↦
+          cinfPrefix φ X ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩ i p) =
+          fun _ ↦ odeVectorField φ p := by
+        ext i j
+        rw [hfin1 i, cinfPrefix_zero]
+      rw [h0]
+      have : Unique (Fin (k.val + 1)) := ⟨⟨0⟩, hfin1⟩
+      rw [linearIndependent_unique_iff]
+      exact odeVectorField_ne_zero φ p
+  · have hr : k.val - 1 < m := by omega
+    let k' : Fin m := ⟨k.val - 1, hr⟩
+    have hidx : (⟨k.val, Nat.lt_succ_of_lt k.isLt⟩ : Fin (m + 1)) = k'.succ :=
+      Fin.ext (by simp [k']; omega)
+    have hval : k.val + 1 = k'.succ.val + 1 := by simp [k']; omega
+    have hframe := hC.smoothRank_prefix k'
+    rw [isSmoothRankDistributionOn_iff] at hframe ⊢
+    refine ⟨fun i ↦ ?_, fun p hp ↦ ?_⟩
+    · have hfun : cinfPrefix φ X ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩ i =
+          cinfPrefix φ X k'.succ (Fin.cast hval i) :=
+        cinfPrefix_congr_idx φ X hidx hval i
+      rw [hfun]
+      exact hframe.1 (Fin.cast hval i)
+    · have hli := hframe.2 p hp
+      have hcomp : (fun i : Fin (k.val + 1) ↦
+          cinfPrefix φ X ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩ i p) =
+          (fun i : Fin (k'.succ.val + 1) ↦ cinfPrefix φ X k'.succ i p) ∘ Fin.cast hval := by
+        ext i j; exact congrFun (congrFun (cinfPrefix_congr_idx φ X hidx hval i) p) j
+      rw [hcomp]
+      exact hli.comp (Fin.cast hval) (Fin.cast_injective hval)
+
+private theorem IsCInfStructureOn.involutive_prefix_le {m : ℕ}
+    {φ : JetSpace m → ℝ} {X : Fin m → JetSpace m → JetSpace m} {U : Set (JetSpace m)}
+    (hC : IsCInfStructureOn φ X U) (hU : IsOpen U) (k : Fin m) :
+    TauCeti.IsInvolutiveDistributionOn 𝓘(ℝ, JetSpace m)
+      (spanDist (cinfPrefix φ X ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩)) U := by
+  rcases Nat.eq_zero_or_pos k.val with hk0 | hkpos
+  · rw [isInvolutiveDistributionOn_iff_lieBracketWithin_mem hU (hC.smoothRank_prefix_le k)]
+    intro a b p _
+    have ha : a.val = 0 := Nat.lt_one_iff.mp (by simpa [hk0] using a.isLt)
+    have hb : b.val = 0 := Nat.lt_one_iff.mp (by simpa [hk0] using b.isLt)
+    have hab : a = b := Fin.ext (ha.trans hb.symm)
+    rw [hab, VectorField.lieBracketWithin_self, Pi.zero_apply]
+    exact Submodule.zero_mem _
+  · have hr : k.val - 1 < m := by omega
+    let k' : Fin m := ⟨k.val - 1, hr⟩
+    have hidx : (⟨k.val, Nat.lt_succ_of_lt k.isLt⟩ : Fin (m + 1)) = k'.succ :=
+      Fin.ext (by simp [k']; omega)
+    have hval : k.val + 1 = k'.succ.val + 1 := by simp [k']; omega
+    have hspan : spanDist (cinfPrefix φ X ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩) =
+        spanDist (cinfPrefix φ X k'.succ) := by
+      ext p v
+      simp only [spanDist_def]
+      have hrange : (Set.range fun i : Fin (k.val + 1) ↦
+            cinfPrefix φ X ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩ i p) =
+          Set.range fun i : Fin (k'.succ.val + 1) ↦ cinfPrefix φ X k'.succ i p := by
+        ext w; simp only [Set.mem_range]
+        constructor
+        · rintro ⟨i, rfl⟩
+          exact ⟨Fin.cast hval i, congrFun (cinfPrefix_congr_idx φ X hidx hval i).symm p⟩
+        · rintro ⟨i, rfl⟩
+          exact ⟨Fin.cast hval.symm i,
+            congrFun (cinfPrefix_congr_idx φ X hidx.symm hval.symm i).symm p⟩
+      rw [hrange]
+    rw [hspan]
+    exact hC.involutive_prefix k'
+
+/-- **Local Frobenius existence at arbitrary reduction stage $k$ (Steps 2, 5–6)**: given a
+$\mathcal{C}^\infty$-structure $(X_1, \ldots, X_m)$ on an open set $U \subseteq J^{m-1}(\mathbb{R},
+\mathbb{R})$, a stage $k : \mathrm{Fin}\, m$ (for $\omega_{k+1}$), and a $\mathcal{C}^\infty$
+immersion $\psi : W \to U$ from an open set $W \subseteq \mathbb{R}^{k+2}$ annihilating all higher
+Pfaffian forms $\psi^* \omega_i = 0$ ($k < i < m$), around any $q_0 \in W$ there exist an open
+neighborhood $V \subseteq W$ of $q_0$, a $\mathcal{C}^\infty$ first integral $I$ on $V$ with
+$dI \neq 0$ and $dI \wedge \psi^* \omega_{k+1} = 0$ on $V$, and a $\mathcal{C}^\infty$ level-set
+immersion $\iota : W_{\mathrm{next}} \to V$ on an open neighborhood $W_{\mathrm{next}} \subseteq
+\mathbb{R}^{k+1}$ of $0$ with $\iota(0) = q_0$ and $I(\iota(r)) = I(q_0)$. -/
+theorem IsCInfStructureOn.exists_firstIntegral_stage {m : ℕ}
+    {φ : JetSpace m → ℝ} {X : Fin m → JetSpace m → JetSpace m}
+    {U : Set (JetSpace m)} (hU : IsOpen U) (hC : IsCInfStructureOn φ X U)
+    (k : Fin m) {W : Set (Fin (k.val + 2) → ℝ)} (hW : IsOpen W)
+    {ψ : (Fin (k.val + 2) → ℝ) → JetSpace m} (hψ : ContDiffOn ℝ ∞ ψ W)
+    (hψU : Set.MapsTo ψ W U) (hψ_inj : ∀ q ∈ W, Function.Injective (fderiv ℝ ψ q))
+    (hψ_pull : ∀ i : Fin m, k.val < i.val → ∀ q ∈ W,
+      pullbackForm ψ (cinfPfaffianForm φ X i) q = 0)
+    {q₀ : Fin (k.val + 2) → ℝ} (hq₀ : q₀ ∈ W) :
+    ∃ (V : Set (Fin (k.val + 2) → ℝ)) (I : (Fin (k.val + 2) → ℝ) → ℝ)
+      (W_next : Set (Fin (k.val + 1) → ℝ))
+      (ι : (Fin (k.val + 1) → ℝ) → (Fin (k.val + 2) → ℝ)),
+      IsOpen V ∧ q₀ ∈ V ∧ V ⊆ W ∧ ContDiffOn ℝ ∞ I V ∧
+        (∀ q ∈ V, fderiv ℝ I q ≠ 0) ∧
+        (∀ q ∈ V, wedgeForm (dFunc I Set.univ)
+          (pullbackForm ψ (cinfPfaffianForm φ X k)) q = 0) ∧
+        IsOpen W_next ∧ (0 : Fin (k.val + 1) → ℝ) ∈ W_next ∧ ι 0 = q₀ ∧
+        ContDiffOn ℝ ∞ ι W_next ∧ Set.MapsTo ι W_next V ∧
+        (∀ r ∈ W_next, I (ι r) = I q₀) ∧
+        ∀ r ∈ W_next, Function.Injective (fderiv ℝ ι r) := by
+  classical
+  have : NeZero m := ⟨Nat.ne_zero_of_lt k.isLt⟩
+  have hψ_range : ∀ q ∈ W,
+      LinearMap.range (fderiv ℝ ψ q).toLinearMap = spanDist (cinfPrefix φ X k.succ) (ψ q) := by
+    intro q hq
+    let S₁ : Submodule ℝ (JetSpace m) := LinearMap.range (fderiv ℝ ψ q).toLinearMap
+    let S₂ : Submodule ℝ (JetSpace m) :=
+      Submodule.span ℝ (Set.range fun i ↦ cinfPrefix φ X k.succ i (ψ q))
+    have hS₂ : S₂ = spanDist (cinfPrefix φ X k.succ) (ψ q) := by
+      ext v; rw [spanDist_def]
+    have hle : S₁ ≤ S₂ := by
+      rintro _ ⟨v, rfl⟩
+      let w : TangentSpace 𝓘(ℝ, JetSpace m) (ψ q) := fderiv ℝ ψ q v
+      have hw : w ∈ spanDist (cinfPrefix φ X k.succ) (ψ q) := by
+        rw [hC.mem_spanDist_cinfPrefix_iff_forall_cinfPfaffianForm_eq_zero (hψU hq) k.succ]
+        intro i hi
+        have hki : k.val < i.val := hi
+        have h0 := hψ_pull i hki q hq
+        have hval := congrFun (congrArg DFunLike.coe h0) ![v]
+        simpa [pullbackForm_apply, w] using hval
+      rwa [hS₂]
+    have hfin1 : Module.finrank ℝ S₁ = k.val + 2 := by
+      rw [LinearMap.finrank_range_of_inj (hψ_inj q hq), Module.finrank_fin_fun]
+    have hfin2 : Module.finrank ℝ S₂ = k.val + 2 := by
+      have hli := (hC.smoothRank_prefix k).linearIndependent (hψU hq)
+      rw [finrank_span_eq_card (R := ℝ) hli, Fintype.card_fin]
+      simp
+    have heq : S₁ = S₂ := Submodule.eq_of_le_of_finrank_le hle (by rw [hfin1, hfin2])
+    exact heq.trans hS₂
+  let Y : Fin (k.val + 1) → JetSpace m → JetSpace m :=
+    cinfPrefix φ X ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩
+  have hY_mem : ∀ q ∈ W, ∀ j : Fin (k.val + 1),
+      Y j (ψ q) ∈ LinearMap.range (fderiv ℝ ψ q).toLinearMap := fun q hq j ↦ by
+    rw [hψ_range q hq]
+    exact spanDist_cinfPrefix_mono φ X (Fin.le_iff_val_le_val.mpr (by simp)) (ψ q)
+      (apply_mem_spanDist Y j (ψ q))
+  obtain ⟨V, I, Y_tilde, hV_open, hq₀V, hVW, hI_smooth, hdI_ne,
+      hYtilde_frame, hrel, hYtilde_ker⟩ :=
+    exists_pullback_firstIntegral_of_involutive_rank_lt hW hU hψ hψU hψ_inj
+      (hC.smoothRank_prefix_le k) (hC.involutive_prefix_le hU k) hY_mem (by simp) hq₀
+  have hwedge : ∀ q ∈ V,
+      wedgeForm (dFunc I Set.univ) (pullbackForm ψ (cinfPfaffianForm φ X k)) q = 0 := by
+    intro q hqV
+    let η := pullbackForm ψ (cinfPfaffianForm φ X k)
+    have hqW : q ∈ W := hVW hqV
+    have hqU : ψ q ∈ U := hψU hqW
+    have hXk_mem : X k (ψ q) ∈ LinearMap.range (fderiv ℝ ψ q).toLinearMap := by
+      rw [hψ_range q hqW]
+      have heq : X k = cinfPrefix φ X k.succ (Fin.last (k.val + 1)) := by
+        simpa using (cinfPrefix_succ φ X k.succ (Fin.last k.val)).symm
+      rw [heq]
+      exact apply_mem_spanDist (cinfPrefix φ X k.succ) _ (ψ q)
+    obtain ⟨v₀, hv₀⟩ := hXk_mem
+    have hv₀' : fderiv ℝ ψ q v₀ = X k (ψ q) := hv₀
+    have hη_ne : η q ≠ 0 := by
+      intro h0
+      apply hC.cinfPfaffianForm_apply_vecField_self_ne_zero k hqU
+      have hv : η q ![v₀] = 0 := by simp [h0]
+      rw [pullbackForm_apply] at hv
+      have hvec : (fun i : Fin 1 ↦ fderiv ℝ ψ q (![v₀] i)) = ![X k (ψ q)] := by
+        ext r s; fin_cases r; exact congrFun hv₀' s
+      rwa [hvec] at hv
+    rw [wedgeForm_one_one_eq_zero_iff (dFunc I Set.univ) η q hη_ne]
+    have hle : spanDist Y_tilde q ≤ oneFormKer η q := by
+      rw [spanDist_def]
+      refine Submodule.span_le.mpr ?_
+      rintro _ ⟨j, rfl⟩
+      let v : TangentSpace 𝓘(ℝ, Fin (k.val + 2) → ℝ) q := Y_tilde j q
+      change v ∈ oneFormKer η q
+      rw [mem_oneFormKer_iff]
+      let w : TangentSpace 𝓘(ℝ, JetSpace m) (ψ q) := fderiv ℝ ψ q (Y_tilde j q)
+      have hmemY : w ∈ spanDist (cinfPrefix φ X ⟨k.val, Nat.lt_succ_of_lt k.isLt⟩) (ψ q) := by
+        rw [show w = Y j (ψ q) from hrel q hqV j]
+        exact apply_mem_spanDist Y j (ψ q)
+      rw [hC.mem_spanDist_cinfPrefix_iff_forall_cinfPfaffianForm_eq_zero hqU] at hmemY
+      have h0 := hmemY k (le_refl _)
+      simpa [η, pullbackForm_apply, v, w] using h0
+    have hfin_ker : Module.finrank ℝ (oneFormKer η q) ≤ k.val + 1 := by
+      have hne_top : oneFormKer η q ≠ ⊤ := by
+        intro htop
+        apply hη_ne
+        ext u
+        have hu : (u 0 : TangentSpace 𝓘(ℝ, Fin (k.val + 2) → ℝ) q) ∈ oneFormKer η q := by
+          rw [htop]; trivial
+        have hu0 : η q ![u 0] = 0 := mem_oneFormKer_iff.mp hu
+        have heq : u = ![u 0] := by ext r; fin_cases r; rfl
+        rw [heq]; exact hu0
+      have hlt := Submodule.finrank_lt hne_top
+      have htriv : Module.finrank ℝ (TangentSpace 𝓘(ℝ, Fin (k.val + 2) → ℝ) q) = k.val + 2 :=
+        Module.finrank_fin_fun ℝ
+      omega
+    have heq_ker : spanDist Y_tilde q = oneFormKer η q :=
+      Submodule.eq_of_le_of_finrank_le hle
+        (by rw [finrank_spanDist_eq hYtilde_frame hqV]; exact hfin_ker)
+    rw [← heq_ker, spanDist_def]
+    refine Submodule.span_le.mpr ?_
+    rintro _ ⟨j, rfl⟩
+    let v : TangentSpace 𝓘(ℝ, Fin (k.val + 2) → ℝ) q := Y_tilde j q
+    change v ∈ oneFormKer (dFunc I Set.univ) q
+    rw [mem_oneFormKer_iff, dFunc_apply_univ]
+    exact hYtilde_ker q hqV j
+  obtain ⟨W_next, ι, hWnext_open, h0_mem, hι_zero, hι_smooth, hι_maps, hι_level, hι_inj⟩ :=
+    exists_levelSet_param_of_fderiv_ne_zero hV_open hI_smooth hq₀V (hdI_ne q₀ hq₀V)
+  exact ⟨V, I, W_next, ι, hV_open, hq₀V, hVW, hI_smooth, hdI_ne, hwedge,
+    hWnext_open, h0_mem, hι_zero, hι_smooth, hι_maps, hι_level, hι_inj⟩
+
+/-- Congruence of `pfaffianComposeFrom` when parameters agree for all stages `k ≥ j`. -/
+theorem pfaffianComposeFrom_congr {m : ℕ}
+    {param₁ param₂ : ∀ k : Fin m, (Fin (k.val + 1) → ℝ) → (Fin (k.val + 2) → ℝ)}
+    (j : Fin (m + 1)) (h : ∀ k : Fin m, j.val ≤ k.val → param₁ k = param₂ k) :
+    pfaffianComposeFrom param₁ j = pfaffianComposeFrom param₂ j := by
+  have hall : ∀ (d r : ℕ) (hdr : r + d = m),
+      (∀ k : Fin m, r ≤ k.val → param₁ k = param₂ k) →
+      pfaffianComposeFromAux param₁ d r hdr = pfaffianComposeFromAux param₂ d r hdr := by
+    intro d
+    induction d with
+    | zero => intro r hdr _; rfl
+    | succ d ih =>
+      intro r hdr hpar
+      have hk : param₁ ⟨r, by omega⟩ = param₂ ⟨r, by omega⟩ := hpar ⟨r, by omega⟩ le_rfl
+      have hih := ih (r + 1) (by omega) fun k hk' ↦ hpar k (by omega)
+      funext q
+      change pfaffianComposeFromAux param₁ d (r + 1) (by omega) (param₁ ⟨r, by omega⟩ q) =
+        pfaffianComposeFromAux param₂ d (r + 1) (by omega) (param₂ ⟨r, by omega⟩ q)
+      rw [hk, hih]
+  rw [pfaffianComposeFrom_def, pfaffianComposeFrom_def]
+  exact hall (m - j.val) j.val (Nat.add_sub_of_le (Nat.le_of_lt_succ j.isLt)) h
+
+private structure PartialPfaffianChain {m : ℕ} (φ : JetSpace m → ℝ)
+    (X : Fin m → JetSpace m → JetSpace m) (U : Set (JetSpace m)) (p₀ : JetSpace m)
+    (r : ℕ) (hr : r ≤ m) where
+  domain : ∀ j : Fin (m + 1), Set (Fin (j.val + 1) → ℝ)
+  isOpen_domain : ∀ j : Fin (m + 1), IsOpen (domain j)
+  domain_last_subset : domain (Fin.last m) ⊆ U
+  param : ∀ k : Fin m, (Fin (k.val + 1) → ℝ) → (Fin (k.val + 2) → ℝ)
+  contDiffOn_param : ∀ k : Fin m, r ≤ k.val → ContDiffOn ℝ ∞ (param k) (domain k.castSucc)
+  mapsTo_param : ∀ k : Fin m, r ≤ k.val →
+    Set.MapsTo (param k) (domain k.castSucc) (domain k.succ)
+  inj_param : ∀ k : Fin m, r ≤ k.val → ∀ q ∈ domain k.castSucc,
+    Function.Injective (fderiv ℝ (param k) q)
+  firstIntegral : ∀ k : Fin m, (Fin (k.val + 2) → ℝ) → ℝ
+  contDiffOn_firstIntegral : ∀ k : Fin m, r ≤ k.val →
+    ContDiffOn ℝ ∞ (firstIntegral k) (domain k.succ)
+  fderiv_firstIntegral_ne_zero : ∀ k : Fin m, r ≤ k.val →
+    ∀ p ∈ domain k.succ, fderiv ℝ (firstIntegral k) p ≠ 0
+  levelConst : Fin m → ℝ
+  param_mem_levelSet : ∀ k : Fin m, r ≤ k.val → ∀ q ∈ domain k.castSucc,
+    param k q ∈ levelSet (firstIntegral k) (levelConst k)
+  wedgeForm_firstIntegral_eq_zero : ∀ k : Fin m, r ≤ k.val → ∀ p ∈ domain k.succ,
+    wedgeForm (dFunc (firstIntegral k) Set.univ)
+      (pullbackForm (pfaffianComposeFrom param k.succ) (cinfPfaffianForm φ X k)) p = 0
+  q_bot : Fin (r + 1) → ℝ
+  q_bot_mem : q_bot ∈ domain ⟨r, Nat.lt_succ_of_le hr⟩
+  composeFrom_q_bot : pfaffianComposeFrom param ⟨r, Nat.lt_succ_of_le hr⟩ q_bot = p₀
+
+private theorem PartialPfaffianChain.mapsTo_composeFrom {m : ℕ} {φ : JetSpace m → ℝ}
+    {X : Fin m → JetSpace m → JetSpace m} {U : Set (JetSpace m)} {p₀ : JetSpace m}
+    {r : ℕ} {hr : r ≤ m} (P : PartialPfaffianChain φ X U p₀ r hr)
+    (j : Fin (m + 1)) (hrj : r ≤ j.val) :
+    Set.MapsTo (pfaffianComposeFrom P.param j) (P.domain j) (P.domain (Fin.last m)) := by
+  have hall : ∀ (d r' : ℕ) (hr' : r' < m + 1), m - r' = d → r ≤ r' →
+      Set.MapsTo (pfaffianComposeFrom P.param ⟨r', hr'⟩) (P.domain ⟨r', hr'⟩)
+        (P.domain (Fin.last m)) := by
+    intro d
+    induction d with
+    | zero =>
+      intro r' hr' hd _
+      have hrm : r' = m := by omega
+      subst hrm
+      have hfin : (⟨r', hr'⟩ : Fin (r' + 1)) = Fin.last r' := rfl
+      rw [hfin, pfaffianComposeFrom_last]
+      exact Set.mapsTo_id _
+    | succ d ih =>
+      intro r' hr' hd hrr'
+      let k : Fin m := ⟨r', by omega⟩
+      change Set.MapsTo (pfaffianComposeFrom P.param k.castSucc) (P.domain k.castSucc)
+        (P.domain (Fin.last m))
+      rw [pfaffianComposeFrom_castSucc]
+      exact (ih (r' + 1) (by omega) (by omega) (by omega)).comp (P.mapsTo_param k hrr')
+  exact hall (m - j.val) j.val j.isLt rfl hrj
+
+private theorem PartialPfaffianChain.contDiffOn_composeFrom {m : ℕ} {φ : JetSpace m → ℝ}
+    {X : Fin m → JetSpace m → JetSpace m} {U : Set (JetSpace m)} {p₀ : JetSpace m}
+    {r : ℕ} {hr : r ≤ m} (P : PartialPfaffianChain φ X U p₀ r hr)
+    (j : Fin (m + 1)) (hrj : r ≤ j.val) :
+    ContDiffOn ℝ ∞ (pfaffianComposeFrom P.param j) (P.domain j) := by
+  have hall : ∀ (d r' : ℕ) (hr' : r' < m + 1), m - r' = d → r ≤ r' →
+      ContDiffOn ℝ ∞ (pfaffianComposeFrom P.param ⟨r', hr'⟩) (P.domain ⟨r', hr'⟩) := by
+    intro d
+    induction d with
+    | zero =>
+      intro r' hr' hd _
+      have hrm : r' = m := by omega
+      subst hrm
+      have hfin : (⟨r', hr'⟩ : Fin (r' + 1)) = Fin.last r' := rfl
+      rw [hfin, pfaffianComposeFrom_last]
+      exact contDiffOn_id
+    | succ d ih =>
+      intro r' hr' hd hrr'
+      let k : Fin m := ⟨r', by omega⟩
+      change ContDiffOn ℝ ∞ (pfaffianComposeFrom P.param k.castSucc) (P.domain k.castSucc)
+      rw [pfaffianComposeFrom_castSucc]
+      exact (ih (r' + 1) (by omega) (by omega) (by omega)).comp
+        (P.contDiffOn_param k hrr') (P.mapsTo_param k hrr')
+  exact hall (m - j.val) j.val j.isLt rfl hrj
+
+private theorem PartialPfaffianChain.inj_composeFrom {m : ℕ} {φ : JetSpace m → ℝ}
+    {X : Fin m → JetSpace m → JetSpace m} {U : Set (JetSpace m)} {p₀ : JetSpace m}
+    {r : ℕ} {hr : r ≤ m} (P : PartialPfaffianChain φ X U p₀ r hr)
+    (j : Fin (m + 1)) (hrj : r ≤ j.val) :
+    ∀ q ∈ P.domain j, Function.Injective (fderiv ℝ (pfaffianComposeFrom P.param j) q) := by
+  have hall : ∀ (d r' : ℕ) (hr' : r' < m + 1), m - r' = d → r ≤ r' →
+      ∀ q ∈ P.domain ⟨r', hr'⟩,
+        Function.Injective (fderiv ℝ (pfaffianComposeFrom P.param ⟨r', hr'⟩) q) := by
+    intro d
+    induction d with
+    | zero =>
+      intro r' hr' hd _ q _
+      have hrm : r' = m := by omega
+      subst hrm
+      change Function.Injective (fderiv ℝ (pfaffianComposeFrom P.param (Fin.last r')) q)
+      rw [pfaffianComposeFrom_last, fderiv_id]
+      exact Function.injective_id
+    | succ d ih =>
+      intro r' hr' hd hrr' q hq
+      let k : Fin m := ⟨r', by omega⟩
+      change Function.Injective (fderiv ℝ (pfaffianComposeFrom P.param k.castSucc) q)
+      rw [pfaffianComposeFrom_castSucc]
+      have hparam_at : DifferentiableAt ℝ (P.param k) q :=
+        ((P.contDiffOn_param k hrr').differentiableOn (by simp)).differentiableAt
+          ((P.isOpen_domain k.castSucc).mem_nhds hq)
+      have hcomp_at : DifferentiableAt ℝ (pfaffianComposeFrom P.param k.succ) (P.param k q) :=
+        ((P.contDiffOn_composeFrom k.succ (by simp [k]; omega)).differentiableOn
+          (by simp)).differentiableAt ((P.isOpen_domain k.succ).mem_nhds (P.mapsTo_param k hrr' hq))
+      rw [fderiv_comp q hcomp_at hparam_at]
+      exact (ih (r' + 1) (by omega) (by omega) (by omega) (P.param k q)
+        (P.mapsTo_param k hrr' hq)).comp (P.inj_param k hrr' q hq)
+  exact hall (m - j.val) j.val j.isLt rfl hrj
+
+private theorem PartialPfaffianChain.pullbackForm_composeFrom_eq_zero {m : ℕ} {φ : JetSpace m → ℝ}
+    {X : Fin m → JetSpace m → JetSpace m} {U : Set (JetSpace m)} {p₀ : JetSpace m}
+    {r : ℕ} {hr : r ≤ m} (P : PartialPfaffianChain φ X U p₀ r hr)
+    (j : Fin (m + 1)) (hrj : r ≤ j.val) (i : Fin m) (hji : j.val ≤ i.val)
+    {q : Fin (j.val + 1) → ℝ} (hq : q ∈ P.domain j) :
+    pullbackForm (pfaffianComposeFrom P.param j) (cinfPfaffianForm φ X i) q = 0 := by
+  have hall : ∀ (d r' : ℕ) (hr' : r' < m + 1), m - r' = d → r ≤ r' → r' ≤ i.val →
+      ∀ {q : Fin (r' + 1) → ℝ}, q ∈ P.domain ⟨r', hr'⟩ →
+        pullbackForm (pfaffianComposeFrom P.param ⟨r', hr'⟩) (cinfPfaffianForm φ X i) q = 0 := by
+    intro d
+    induction d with
+    | zero => intro r' hr' hd _ hri _ _; omega
+    | succ d ih =>
+      intro r' hr' hd hrr' hri q hq
+      let k : Fin m := ⟨r', by omega⟩
+      change pullbackForm (pfaffianComposeFrom P.param k.castSucc)
+        (cinfPfaffianForm φ X i) q = 0
+      rw [pfaffianComposeFrom_castSucc]
+      have hparam_diff : DifferentiableAt ℝ (P.param k) q :=
+        ((P.contDiffOn_param k hrr').differentiableOn (by simp)).differentiableAt
+          ((P.isOpen_domain k.castSucc).mem_nhds hq)
+      have hcomp_diff : DifferentiableAt ℝ (pfaffianComposeFrom P.param k.succ) (P.param k q) :=
+        ((P.contDiffOn_composeFrom k.succ (by simp [k]; omega)).differentiableOn
+          (by simp)).differentiableAt ((P.isOpen_domain k.succ).mem_nhds (P.mapsTo_param k hrr' hq))
+      rw [pullbackForm_comp_at hparam_diff hcomp_diff]
+      rcases Nat.eq_or_lt_of_le hri with heq | hlt
+      · have hik : k = i := Fin.ext heq
+        have hI_diff : DifferentiableAt ℝ (P.firstIntegral k) (P.param k q) :=
+          ((P.contDiffOn_firstIntegral k hrr').differentiableOn (by simp)).differentiableAt
+            ((P.isOpen_domain k.succ).mem_nhds (P.mapsTo_param k hrr' hq))
+        have hconst : ∀ᶠ r'' in 𝓝 q,
+            P.firstIntegral k (P.param k r'') = P.levelConst k := by
+          filter_upwards [(P.isOpen_domain k.castSucc).mem_nhds hq] with r'' hr''
+          exact mem_levelSet_iff.mp (P.param_mem_levelSet k hrr' r'' hr'')
+        have hres := pullbackForm_eq_zero_of_wedgeForm_dFunc_eq_zero hI_diff hparam_diff
+          (fderiv_comp_eq_zero_of_eventuallyEq_const hconst)
+          (P.fderiv_firstIntegral_ne_zero k hrr' (P.param k q) (P.mapsTo_param k hrr' hq))
+          (P.wedgeForm_firstIntegral_eq_zero k hrr' (P.param k q) (P.mapsTo_param k hrr' hq))
+        rwa [← hik]
+      · have hih := ih (r' + 1) (by omega) (by omega) (by omega) (by omega)
+          (P.mapsTo_param k hrr' hq)
+        change pullbackForm (pfaffianComposeFrom P.param k.succ) (cinfPfaffianForm φ X i)
+          (P.param k q) = 0 at hih
+        ext v
+        change pullbackForm (P.param k)
+          (pullbackForm (pfaffianComposeFrom P.param k.succ) (cinfPfaffianForm φ X i)) q v = 0
+        rw [pullbackForm_apply, hih]
+        rfl
+  exact hall (m - j.val) j.val j.isLt rfl hrj hji hq
+
+/-- **Local existence of a full Pfaffian reduction chain (Steps 2–6)**: for any
+$\mathcal{C}^\infty$-structure $(X_1, \ldots, X_m)$ on an open set $U \subseteq J^{m-1}(\mathbb{R},
+\mathbb{R})$ and any $p_0 \in U$, there exist an open neighborhood $V \subseteq U$ of $p_0$, a
+`PfaffianReductionChain φ X V`, and a base parameter $q_0 \in U_1$ such that
+$(\iota_m \circ \cdots \circ \iota_1)(q_0) = p_0$ and $\iota_m \circ \cdots \circ \iota_1$ is
+an immersion on $U_1$. -/
+theorem IsCInfStructureOn.exists_pfaffianReductionChain {m : ℕ}
+    {φ : JetSpace m → ℝ} {X : Fin m → JetSpace m → JetSpace m}
+    {U : Set (JetSpace m)} (hU : IsOpen U) (hC : IsCInfStructureOn φ X U)
+    {p₀ : JetSpace m} (hp₀ : p₀ ∈ U) :
+    ∃ (V : Set (JetSpace m)) (chain : PfaffianReductionChain φ X V) (q₀ : Fin 1 → ℝ),
+      IsOpen V ∧ p₀ ∈ V ∧ V ⊆ U ∧ q₀ ∈ chain.domain 0 ∧ chain.fullParam q₀ = p₀ ∧
+        ∀ q ∈ chain.domain 0, Function.Injective (fderiv ℝ chain.fullParam q) := by
+  have hbuild : ∀ (d r : ℕ) (hr : r ≤ m), d + r = m →
+      Nonempty (PartialPfaffianChain φ X U p₀ r hr) := by
+    intro d
+    induction d with
+    | zero =>
+      intro r hr hdr
+      have hrm : r = m := by omega
+      subst hrm
+      let baseDom : ∀ j : Fin (r + 1), Set (Fin (j.val + 1) → ℝ) := fun j ↦
+        if hj : j = Fin.last r then
+          cast (congrArg (fun x : Fin (r + 1) ↦ Set (Fin (x.val + 1) → ℝ)) hj.symm) U
+        else Set.univ
+      exact ⟨{
+        domain := baseDom
+        isOpen_domain := fun j ↦ by
+          dsimp only [baseDom]
+          by_cases hj : j = Fin.last r
+          · subst hj; split_ifs <;> first | exact hU | exact isOpen_univ
+          · split_ifs; exact isOpen_univ
+        domain_last_subset := by
+          dsimp only [baseDom]
+          split_ifs with h
+          · exact Subset.rfl
+          · exact absurd rfl h
+        param := fun _ _ ↦ 0
+        contDiffOn_param := fun k hk ↦ by omega
+        mapsTo_param := fun k hk ↦ by omega
+        inj_param := fun k hk ↦ by omega
+        firstIntegral := fun _ _ ↦ 0
+        contDiffOn_firstIntegral := fun k hk ↦ by omega
+        fderiv_firstIntegral_ne_zero := fun k hk ↦ by omega
+        levelConst := fun _ ↦ 0
+        param_mem_levelSet := fun k hk ↦ by omega
+        wedgeForm_firstIntegral_eq_zero := fun k hk ↦ by omega
+        q_bot := p₀
+        q_bot_mem := by
+          change p₀ ∈ baseDom (Fin.last r)
+          dsimp only [baseDom]
+          split_ifs with h
+          · exact hp₀
+          · exact absurd rfl h
+        composeFrom_q_bot := by
+          change pfaffianComposeFrom (fun _ _ ↦ 0) (Fin.last r) p₀ = p₀
+          rw [pfaffianComposeFrom_last, id_eq] }⟩
+    | succ d ih =>
+      intro r hr hdr
+      obtain ⟨P⟩ := ih (r + 1) (by omega) (by omega)
+      have hr_lt : r < m := by omega
+      let k : Fin m := ⟨r, hr_lt⟩
+      have hq_bot_succ : P.q_bot ∈ P.domain k.succ := P.q_bot_mem
+      have hr_le_succ : r + 1 ≤ k.succ.val := by simp [k]
+      have hψU : Set.MapsTo (pfaffianComposeFrom P.param k.succ) (P.domain k.succ) U :=
+        (P.mapsTo_composeFrom k.succ hr_le_succ).mono_right P.domain_last_subset
+      obtain ⟨V, I, W_next, ι, hV_open, hq₀V, hVW, hI_smooth, hdI_ne, hwedge,
+          hWnext_open, h0_mem, hι_zero, hι_smooth, hι_maps, hι_level, hι_inj⟩ :=
+        hC.exists_firstIntegral_stage hU k (P.isOpen_domain k.succ)
+          (P.contDiffOn_composeFrom k.succ hr_le_succ) hψU
+          (P.inj_composeFrom k.succ hr_le_succ)
+          (fun i hi q hq ↦ P.pullbackForm_composeFrom_eq_zero k.succ hr_le_succ i hi hq)
+          hq_bot_succ
+      let domain' : ∀ j : Fin (m + 1), Set (Fin (j.val + 1) → ℝ) := fun j ↦
+        if hj0 : j = k.castSucc then hj0 ▸ W_next
+        else if hj1 : j = k.succ then hj1 ▸ V
+        else P.domain j
+      have hdom_castSucc : domain' k.castSucc = W_next := by
+        dsimp only [domain']; split_ifs <;> first | rfl | contradiction
+      have hdom_succ : domain' k.succ = V := by
+        dsimp only [domain']
+        have hne : k.succ ≠ k.castSucc := Fin.ne_of_gt Fin.castSucc_lt_succ
+        split_ifs <;> first | rfl | exact absurd ‹_› hne | contradiction
+      have hdom_gt : ∀ j : Fin (m + 1), r + 1 < j.val → domain' j = P.domain j := fun j hj ↦ by
+        dsimp only [domain']
+        have hne0 : j ≠ k.castSucc := Fin.ne_of_val_ne (by simp [k]; omega)
+        have hne1 : j ≠ k.succ := Fin.ne_of_val_ne (by simp [k]; omega)
+        simp [hne0, hne1]
+      have hdom_cast_sub : ∀ k' : Fin m, r + 1 ≤ k'.val →
+          domain' k'.castSucc ⊆ P.domain k'.castSucc := fun k' hk_prev ↦ by
+        rcases Nat.eq_or_lt_of_le hk_prev with heq1 | hlt1
+        · obtain ⟨hlt_r1, rfl⟩ : ∃ h : r + 1 < m, k' = ⟨r + 1, h⟩ :=
+            ⟨by omega, Fin.ext heq1.symm⟩
+          change domain' k.succ ⊆ P.domain k.succ
+          rw [hdom_succ]; exact hVW
+        · rw [hdom_gt k'.castSucc (by simp; omega)]
+      let param' : ∀ k' : Fin m, (Fin (k'.val + 1) → ℝ) → (Fin (k'.val + 2) → ℝ) := fun k' ↦
+        if hk : k' = k then hk ▸ ι else P.param k'
+      have hparam_k : param' k = ι := by
+        dsimp only [param']; split_ifs <;> first | rfl | contradiction
+      have hparam_gt : ∀ k' : Fin m, r < k'.val → param' k' = P.param k' := fun k' hk' ↦ by
+        dsimp only [param']
+        have hne : k' ≠ k := Fin.ne_of_val_ne (by simp [k]; omega)
+        split_ifs <;> first | exact absurd ‹_› hne | rfl
+      let firstIntegral' : ∀ k' : Fin m, (Fin (k'.val + 2) → ℝ) → ℝ := fun k' ↦
+        if hk : k' = k then hk ▸ I else P.firstIntegral k'
+      have hI_k : firstIntegral' k = I := by
+        dsimp only [firstIntegral']; split_ifs <;> first | rfl | contradiction
+      have hI_gt : ∀ k' : Fin m, r < k'.val → firstIntegral' k' = P.firstIntegral k' :=
+        fun k' hk' ↦ by
+          dsimp only [firstIntegral']
+          have hne : k' ≠ k := Fin.ne_of_val_ne (by simp [k]; omega)
+          split_ifs <;> first | exact absurd ‹_› hne | rfl
+      let levelConst' : Fin m → ℝ := fun k' ↦ if k' = k then I P.q_bot else P.levelConst k'
+      have hC_k : levelConst' k = I P.q_bot := by
+        dsimp only [levelConst']; split_ifs <;> first | rfl | contradiction
+      have hC_gt : ∀ k' : Fin m, r < k'.val → levelConst' k' = P.levelConst k' :=
+        fun k' hk' ↦ by
+          dsimp only [levelConst']
+          have hne : k' ≠ k := Fin.ne_of_val_ne (by simp [k]; omega)
+          split_ifs <;> first | exact absurd ‹_› hne | rfl
+      have hcomp_gt : ∀ j : Fin (m + 1), r + 1 ≤ j.val →
+          pfaffianComposeFrom param' j = pfaffianComposeFrom P.param j := fun j hj ↦
+        pfaffianComposeFrom_congr j fun k' hk' ↦ hparam_gt k' (by omega)
+      refine ⟨{
+        domain := domain'
+        isOpen_domain := fun j ↦ by
+          dsimp only [domain']
+          split_ifs with hj0 hj1
+          · subst hj0; exact hWnext_open
+          · subst hj1; exact hV_open
+          · exact P.isOpen_domain j
+        domain_last_subset := by
+          rcases Nat.eq_or_lt_of_le (show r + 1 ≤ m by omega) with heq | hlt
+          · have hlast : Fin.last m = k.succ := Fin.ext (by simp [k, heq])
+            intro p hp
+            have hp_cast : cast (by rw [hlast]) p ∈ domain' k.succ := by
+              cases hlast; exact hp
+            rw [hdom_succ] at hp_cast
+            have hp_P : cast (by rw [hlast]) p ∈ P.domain k.succ := hVW hp_cast
+            have hp_last : p ∈ P.domain (Fin.last m) := by
+              cases hlast; exact hp_P
+            exact P.domain_last_subset hp_last
+          · rw [hdom_gt (Fin.last m) (by simpa using hlt)]
+            exact P.domain_last_subset
+        param := param'
+        contDiffOn_param := fun k' hk' ↦ by
+          rcases Nat.eq_or_lt_of_le hk' with heq | hlt
+          · have hkk : k' = k := Fin.ext heq.symm
+            subst hkk; rw [hparam_k, hdom_castSucc]; exact hι_smooth
+          · have hk_gt : r < k'.val := by simpa [k] using hlt
+            rw [hparam_gt k' hk_gt]
+            exact (P.contDiffOn_param k' (by omega)).mono (hdom_cast_sub k' (by omega))
+        mapsTo_param := fun k' hk' ↦ by
+          rcases Nat.eq_or_lt_of_le hk' with heq | hlt
+          · have hkk : k' = k := Fin.ext heq.symm
+            subst hkk; rw [hparam_k, hdom_castSucc, hdom_succ]; exact hι_maps
+          · have hk_gt : r < k'.val := by simpa [k] using hlt
+            rw [hparam_gt k' hk_gt, hdom_gt k'.succ (by simp; omega)]
+            exact (P.mapsTo_param k' (by omega)).mono_left (hdom_cast_sub k' (by omega))
+        inj_param := fun k' hk' q hq ↦ by
+          rcases Nat.eq_or_lt_of_le hk' with heq | hlt
+          · have hkk : k' = k := Fin.ext heq.symm
+            subst hkk; rw [hdom_castSucc] at hq; rw [hparam_k]; exact hι_inj q hq
+          · have hk_gt : r < k'.val := by simpa [k] using hlt
+            rw [hparam_gt k' hk_gt]
+            exact P.inj_param k' (by omega) q (hdom_cast_sub k' (by omega) hq)
+        firstIntegral := firstIntegral'
+        contDiffOn_firstIntegral := fun k' hk' ↦ by
+          rcases Nat.eq_or_lt_of_le hk' with heq | hlt
+          · have hkk : k' = k := Fin.ext heq.symm
+            subst hkk; rw [hI_k, hdom_succ]; exact hI_smooth
+          · have hk_gt : r < k'.val := by simpa [k] using hlt
+            rw [hI_gt k' hk_gt, hdom_gt k'.succ (by simp; omega)]
+            exact P.contDiffOn_firstIntegral k' (by omega)
+        fderiv_firstIntegral_ne_zero := fun k' hk' p hp ↦ by
+          rcases Nat.eq_or_lt_of_le hk' with heq | hlt
+          · have hkk : k' = k := Fin.ext heq.symm
+            subst hkk; rw [hdom_succ] at hp; rw [hI_k]; exact hdI_ne p hp
+          · have hk_gt : r < k'.val := by simpa [k] using hlt
+            rw [hdom_gt k'.succ (by simp; omega)] at hp; rw [hI_gt k' hk_gt]
+            exact P.fderiv_firstIntegral_ne_zero k' (by omega) p hp
+        levelConst := levelConst'
+        param_mem_levelSet := fun k' hk' q hq ↦ by
+          rcases Nat.eq_or_lt_of_le hk' with heq | hlt
+          · have hkk : k' = k := Fin.ext heq.symm
+            subst hkk; rw [hdom_castSucc] at hq
+            rw [mem_levelSet_iff, hparam_k, hI_k, hC_k]; exact hι_level q hq
+          · have hk_gt : r < k'.val := by simpa [k] using hlt
+            rw [hparam_gt k' hk_gt, hI_gt k' hk_gt, hC_gt k' hk_gt]
+            exact P.param_mem_levelSet k' (by omega) q (hdom_cast_sub k' (by omega) hq)
+        wedgeForm_firstIntegral_eq_zero := fun k' hk' p hp ↦ by
+          rcases Nat.eq_or_lt_of_le hk' with heq | hlt
+          · have hkk : k' = k := Fin.ext heq.symm
+            subst hkk; rw [hdom_succ] at hp; rw [hI_k, hcomp_gt k.succ (by simp [k])]
+            exact hwedge p hp
+          · have hk_gt : r < k'.val := by simpa [k] using hlt
+            rw [hdom_gt k'.succ (by simp; omega)] at hp
+            rw [hI_gt k' hk_gt, hcomp_gt k'.succ (by simp; omega)]
+            exact P.wedgeForm_firstIntegral_eq_zero k' (by omega) p hp
+        q_bot := (0 : Fin (r + 1) → ℝ)
+        q_bot_mem := by
+          change (0 : Fin (r + 1) → ℝ) ∈ domain' k.castSucc
+          rw [hdom_castSucc]
+          exact h0_mem
+        composeFrom_q_bot := by
+          change pfaffianComposeFrom param' k.castSucc 0 = p₀
+          rw [pfaffianComposeFrom_castSucc, hparam_k, hcomp_gt k.succ (by simp [k])]
+          dsimp only [Function.comp_def]
+          rw [hι_zero]
+          exact P.composeFrom_q_bot }⟩
+  obtain ⟨P₀⟩ := hbuild m 0 (Nat.zero_le m) (add_zero m)
+  let V : Set (JetSpace m) := P₀.domain (Fin.last m)
+  let chain : PfaffianReductionChain φ X V :=
+    { domain := P₀.domain
+      isOpen_domain := P₀.isOpen_domain
+      domain_last := rfl
+      param := P₀.param
+      contDiffOn_param := fun k ↦ P₀.contDiffOn_param k (Nat.zero_le _)
+      mapsTo_param := fun k ↦ P₀.mapsTo_param k (Nat.zero_le _)
+      firstIntegral := P₀.firstIntegral
+      contDiffOn_firstIntegral := fun k ↦ P₀.contDiffOn_firstIntegral k (Nat.zero_le _)
+      fderiv_firstIntegral_ne_zero := fun k ↦ P₀.fderiv_firstIntegral_ne_zero k (Nat.zero_le _)
+      levelConst := P₀.levelConst
+      param_mem_levelSet := fun k ↦ P₀.param_mem_levelSet k (Nat.zero_le _)
+      wedgeForm_firstIntegral_eq_zero := fun k ↦
+        P₀.wedgeForm_firstIntegral_eq_zero k (Nat.zero_le _) }
+  have hq₀_mem : P₀.q_bot ∈ chain.domain 0 := P₀.q_bot_mem
+  have hp₀V : p₀ ∈ V := by
+    rw [← P₀.composeFrom_q_bot]
+    exact P₀.mapsTo_composeFrom 0 (Nat.zero_le _) hq₀_mem
+  exact ⟨V, chain, P₀.q_bot, P₀.isOpen_domain (Fin.last m), hp₀V, P₀.domain_last_subset,
+    hq₀_mem, P₀.composeFrom_q_bot, fun q hq ↦ P₀.inj_composeFrom 0 (Nat.zero_le _) q hq⟩
+
+/-! ### 4. Parametric and implicit general solution theorems (Step 7) -/
+
+/-- **Parametric curve tangent identity (Step 7, general parametrization)**: if a differentiable
+parametric curve $\gamma : S \to U$ on an open set $S \subseteq \mathbb{R}$ annihilates all $m$
+Pfaffian $1$-forms $\omega_1, \ldots, \omega_m$, then $\gamma'(s) = (\gamma_0)'(s) \cdot
+Z(\gamma(s))$ for every $s \in S$. Moreover, if $d\gamma(s)$ is injective, then
+$(\gamma_0)'(s) \neq 0$. -/
+theorem IsCInfStructureOn.hasDerivWithinAt_of_pfaffianCurve {m' : ℕ}
+    {φ : JetSpace (m' + 1) → ℝ} {X : Fin (m' + 1) → JetSpace (m' + 1) → JetSpace (m' + 1)}
+    {U : Set (JetSpace (m' + 1))} (hC : IsCInfStructureOn φ X U)
+    {γ : ℝ → JetSpace (m' + 1)} {S : Set ℝ} (hS : IsOpen S)
+    (hγ : DifferentiableOn ℝ γ S) (hγU : ∀ s ∈ S, γ s ∈ U)
+    (hpull : ∀ (i : Fin (m' + 1)) {s : ℝ}, s ∈ S →
+      pullbackForm (fun r : Fin 1 → ℝ ↦ γ (r 0)) (cinfPfaffianForm φ X i) ![s] = 0) :
+    (∀ s ∈ S, HasDerivWithinAt γ ((deriv (fun t ↦ γ t 0) s) • odeVectorField φ (γ s)) S s) ∧
+      (∀ s ∈ S, Function.Injective (fderiv ℝ (fun r : Fin 1 → ℝ ↦ γ (r 0)) ![s]) →
+        deriv (fun t ↦ γ t 0) s ≠ 0) := by
+  have hderiv_eq : ∀ s ∈ S, deriv γ s = deriv (fun t ↦ γ t 0) s • odeVectorField φ (γ s) := by
+    intro s hs
+    have hd_at : DifferentiableAt ℝ γ s := hγ.differentiableAt (hS.mem_nhds hs)
+    let g : (Fin 1 → ℝ) → JetSpace (m' + 1) := fun r ↦ γ (r 0)
+    let p₀ : (Fin 1 → ℝ) →L[ℝ] ℝ :=
+      ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0
+    have hfg : fderiv ℝ g ![s] ![1] = deriv γ s := by
+      have hcomp := (hd_at.hasFDerivAt.comp ![s] p₀.hasFDerivAt).fderiv
+      have hval := DFunLike.congr_fun hcomp ![1]
+      rw [Function.comp_def] at hval
+      simpa [g, p₀, ContinuousLinearMap.smulRight_apply] using hval
+    have hmem_inf : (deriv γ s : TangentSpace 𝓘(ℝ, JetSpace (m' + 1)) (γ s)) ∈
+        ⨅ i : Fin (m' + 1), oneFormKer (cinfPfaffianForm φ X i) (γ s) := by
+      rw [Submodule.mem_iInf]
+      intro i
+      rw [mem_oneFormKer_iff]
+      have h0 : pullbackForm g (cinfPfaffianForm φ X i) ![s] ![1] = 0 := by simp [g, hpull i hs]
+      rw [pullbackForm_apply] at h0
+      have hvec : (fun r : Fin 1 ↦ fderiv ℝ g ![s] (![1] r)) = ![deriv γ s] := by
+        ext r k; fin_cases r
+        have hr0 : (![1] (0 : Fin 1) : Fin 1 → ℝ) = ![1] := by
+          ext j; fin_cases j; rfl
+        change fderiv ℝ g ![s] (![1] (0 : Fin 1)) k = deriv γ s k
+        rw [hr0]
+        exact congrFun hfg k
+      rw [hvec] at h0
+      exact h0
+    have hmem_span : deriv γ s ∈
+        Submodule.span ℝ ({odeVectorField φ (γ s)} : Set (JetSpace (m' + 1))) := by
+      rw [hC.iInf_ker_cinfPfaffianForm_eq_span_odeVectorField (hγU s hs)] at hmem_inf
+      exact hmem_inf
+    rw [Submodule.mem_span_singleton] at hmem_span
+    obtain ⟨c, hc⟩ := hmem_span
+    have h0_eq : (deriv γ s) 0 = deriv (fun t ↦ γ t 0) s := by
+      have hcomp0 := ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (m' + 2) ↦ ℝ) 0
+        ).hasFDerivAt.comp s hd_at.hasFDerivAt).fderiv
+      have hval := DFunLike.congr_fun hcomp0 1
+      rw [Function.comp_def] at hval
+      simpa [ContinuousLinearMap.smulRight_apply] using hval.symm
+    have hc_eq : c = deriv (fun t ↦ γ t 0) s := by
+      have h := congrFun hc 0
+      simp only [Pi.smul_apply, odeVectorField_zero, smul_eq_mul, mul_one, h0_eq] at h
+      exact h
+    rw [hc_eq] at hc
+    exact hc.symm
+  refine ⟨fun s hs ↦ ?_, fun s hs hinj h0 ↦ ?_⟩
+  · rw [← hderiv_eq s hs]
+    exact (hγ.differentiableAt (hS.mem_nhds hs)).hasDerivAt.hasDerivWithinAt
+  · have hd_at : DifferentiableAt ℝ γ s := hγ.differentiableAt (hS.mem_nhds hs)
+    let p₀ : (Fin 1 → ℝ) →L[ℝ] ℝ :=
+      ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0
+    have hfg : fderiv ℝ (fun r : Fin 1 → ℝ ↦ γ (r 0)) ![s] ![1] = deriv γ s := by
+      have hcomp := (hd_at.hasFDerivAt.comp ![s] p₀.hasFDerivAt).fderiv
+      have hval := DFunLike.congr_fun hcomp ![1]
+      rw [Function.comp_def] at hval
+      simpa [p₀, ContinuousLinearMap.smulRight_apply] using hval
+    have hzero : fderiv ℝ (fun r : Fin 1 → ℝ ↦ γ (r 0)) ![s] ![1] = 0 := by
+      rw [hfg, hderiv_eq s hs, h0, zero_smul]
+    have h10 : (![1] : Fin 1 → ℝ) = 0 := hinj (hzero.trans (map_zero _).symm)
+    exact one_ne_zero (congrFun h10 0)
 
 /-- **Parametric general solution theorem (Step 7, part 1)**: if a differentiable curve
 $\gamma : J \to U$ with $\gamma(z)_0 = z$ annihilates all $m$ Pfaffian $1$-forms
@@ -774,58 +1173,195 @@ theorem IsCInfStructureOn.isODESolutionOn_of_pfaffianIntegralCurve {m' : ℕ}
     (∀ z ∈ J, HasDerivWithinAt γ (odeVectorField φ (γ z)) J z) ∧
       (∀ z ∈ J, jetProlong (m' + 1) (fun t ↦ γ t 1) J z = γ z) ∧
       IsODESolutionOn φ U (fun t ↦ γ t 1) J := by
-  have hγ' : ∀ z ∈ J, HasDerivWithinAt γ (odeVectorField φ (γ z)) J z := by
-    intro z hz
-    have hd_at : DifferentiableAt ℝ γ z := hγ.differentiableAt (hJ.mem_nhds hz)
-    let g : (Fin 1 → ℝ) → JetSpace (m' + 1) := fun r ↦ γ (r 0)
-    let p₀ : (Fin 1 → ℝ) →L[ℝ] ℝ :=
-      ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0
-    have hfg : fderiv ℝ g ![z] ![1] = deriv γ z := by
-      have hcomp := (hd_at.hasFDerivAt.comp ![z] p₀.hasFDerivAt).fderiv
-      have hval := DFunLike.congr_fun hcomp ![1]
-      rw [Function.comp_def] at hval
-      simpa [g, p₀, ContinuousLinearMap.smulRight_apply] using hval
-    have hmem_inf : (deriv γ z : TangentSpace 𝓘(ℝ, JetSpace (m' + 1)) (γ z)) ∈
-        ⨅ i : Fin (m' + 1), oneFormKer (cinfPfaffianForm φ X i) (γ z) := by
-      rw [Submodule.mem_iInf]
-      intro i
-      rw [mem_oneFormKer_iff]
-      have h0 : pullbackForm g (cinfPfaffianForm φ X i) ![z] ![1] = 0 := by simp [g, hpull i hz]
-      rw [pullbackForm_apply] at h0
-      have hvec : (fun r : Fin 1 ↦ fderiv ℝ g ![z] (![1] r)) = ![deriv γ z] := by
-        ext r k; fin_cases r
-        have hr0 : (![1] (0 : Fin 1) : Fin 1 → ℝ) = ![1] := by
-          ext j; fin_cases j; rfl
-        change fderiv ℝ g ![z] (![1] (0 : Fin 1)) k = deriv γ z k
-        rw [hr0]
-        exact congrFun hfg k
-      rw [hvec] at h0
-      exact h0
-    have hmem_span : deriv γ z ∈
-        Submodule.span ℝ ({odeVectorField φ (γ z)} : Set (JetSpace (m' + 1))) := by
-      rw [hC.iInf_ker_cinfPfaffianForm_eq_span_odeVectorField (hγU z hz)] at hmem_inf
-      exact hmem_inf
-    rw [Submodule.mem_span_singleton] at hmem_span
-    obtain ⟨c, hc⟩ := hmem_span
-    have h0_eq : (deriv γ z) 0 = 1 := by
-      have hev : (fun t ↦ γ t 0) =ᶠ[𝓝 z] id :=
-        Filter.eventuallyEq_of_mem (hJ.mem_nhds hz) hγ0
-      have hcomp0 := ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (m' + 2) ↦ ℝ) 0
-        ).hasFDerivAt.comp z hd_at.hasFDerivAt).fderiv
-      have hval := DFunLike.congr_fun hcomp0 1
-      rw [Function.comp_def] at hval
-      have hderiv0 : deriv (fun t ↦ γ t 0) z = 1 := by rw [hev.deriv_eq, deriv_id]
-      simpa [ContinuousLinearMap.smulRight_apply, hderiv0] using hval.symm
-    have hc1 : c = 1 := by
-      have h := congrFun hc 0
-      simp only [Pi.smul_apply, odeVectorField_zero, smul_eq_mul, mul_one, h0_eq] at h
-      exact h
-    rw [hc1, one_smul] at hc
-    rw [hc]
-    exact hd_at.hasDerivAt.hasDerivWithinAt
+  have hcurve := (hC.hasDerivWithinAt_of_pfaffianCurve hJ hγ hγU hpull).1
+  have hγ' : ∀ z ∈ J, HasDerivWithinAt γ (odeVectorField φ (γ z)) J z := fun z hz ↦ by
+    have hev : (fun t ↦ γ t 0) =ᶠ[𝓝 z] id := Filter.eventuallyEq_of_mem (hJ.mem_nhds hz) hγ0
+    have hderiv0 : deriv (fun t ↦ γ t 0) z = 1 := by rw [hev.deriv_eq, deriv_id]
+    simpa [hderiv0] using hcurve z hz
   obtain ⟨hprol, hsol⟩ := isODESolutionOn_of_integralCurve
     hC.contDiffOn_rhs.continuousOn hJ hγU hγ0 hγ'
   exact ⟨hγ', hprol, hsol⟩
+
+/-- **General parametric integral-curve reparametrization (Step 7, part 1b)**: if a differentiable
+parametric curve $\gamma : S \to U$ on an open set $S \subseteq \mathbb{R}$ annihilates all $m$
+Pfaffian $1$-forms $\omega_1, \ldots, \omega_m$ and has injective differential on $S$, then around
+any $s_0 \in S$ there exist an open neighborhood $J$ of $z_0 = \gamma(s_0)_0$ and a
+differentiable local reparametrization $\tau : J \to S$ with $\tau(z_0) = s_0$ and
+$\gamma(\tau(z))_0 = z$ such that $z \mapsto \gamma(\tau(z))$ is an integral curve of $Z$,
+equals $j^{m-1}(t \mapsto \gamma(\tau(t))_1)$, and $y(z) = \gamma(\tau(z))_1$ solves the ODE on
+$J$. -/
+theorem IsCInfStructureOn.exists_isODESolutionOn_of_pfaffianCurve {m' : ℕ}
+    {φ : JetSpace (m' + 1) → ℝ} {X : Fin (m' + 1) → JetSpace (m' + 1) → JetSpace (m' + 1)}
+    {U : Set (JetSpace (m' + 1))} (hC : IsCInfStructureOn φ X U)
+    {γ : ℝ → JetSpace (m' + 1)} {S : Set ℝ} (hS : IsOpen S)
+    (hγ : DifferentiableOn ℝ γ S) (hγU : ∀ s ∈ S, γ s ∈ U)
+    (hγ_inj : ∀ s ∈ S, Function.Injective (fderiv ℝ (fun r : Fin 1 → ℝ ↦ γ (r 0)) ![s]))
+    (hpull : ∀ (i : Fin (m' + 1)) {s : ℝ}, s ∈ S →
+      pullbackForm (fun r : Fin 1 → ℝ ↦ γ (r 0)) (cinfPfaffianForm φ X i) ![s] = 0)
+    {s₀ : ℝ} (hs₀ : s₀ ∈ S) :
+    ∃ (J : Set ℝ) (τ : ℝ → ℝ),
+      IsOpen J ∧ γ s₀ 0 ∈ J ∧ Set.MapsTo τ J S ∧ DifferentiableOn ℝ τ J ∧
+        τ (γ s₀ 0) = s₀ ∧ (∀ z ∈ J, γ (τ z) 0 = z) ∧
+        (∀ z ∈ J, HasDerivWithinAt (fun t ↦ γ (τ t)) (odeVectorField φ (γ (τ z))) J z) ∧
+        (∀ z ∈ J, jetProlong (m' + 1) (fun t ↦ γ (τ t) 1) J z = γ (τ z)) ∧
+        IsODESolutionOn φ U (fun t ↦ γ (τ t) 1) J := by
+  have hcurve := (hC.hasDerivWithinAt_of_pfaffianCurve hS hγ hγU hpull).2
+  have hdf : ∀ s ∈ S, deriv (fun t ↦ γ t 0) s ≠ 0 := fun s hs ↦ hcurve s hs (hγ_inj s hs)
+  have hf_diff : DifferentiableOn ℝ (fun t ↦ γ t 0) S := fun s hs ↦
+    ((ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin (m' + 2) ↦ ℝ) 0).differentiableAt.comp s
+      (hγ.differentiableAt (hS.mem_nhds hs))).differentiableWithinAt
+  obtain ⟨J, τ, hJ, hz₀J, hτ_maps, hτ_diff, hτ_s₀, hτ_right⟩ :=
+    exists_local_inverse_of_deriv_ne_zero hS hf_diff hs₀ hdf
+  let γ_tilde : ℝ → JetSpace (m' + 1) := fun z ↦ γ (τ z)
+  have hγ_tilde : DifferentiableOn ℝ γ_tilde J := hγ.comp hτ_diff hτ_maps
+  have hpull_tilde : ∀ (i : Fin (m' + 1)) {z : ℝ}, z ∈ J →
+      pullbackForm (fun r : Fin 1 → ℝ ↦ γ_tilde (r 0)) (cinfPfaffianForm φ X i) ![z] = 0 := by
+    intro i z hz
+    let g : (Fin 1 → ℝ) → JetSpace (m' + 1) := fun r ↦ γ (r 0)
+    let σ : (Fin 1 → ℝ) → (Fin 1 → ℝ) := fun r _ ↦ τ (r 0)
+    have hcomp : (fun r : Fin 1 → ℝ ↦ γ_tilde (r 0)) = g ∘ σ := by
+      ext r j; simp [γ_tilde, g, σ]
+    have hσ_at : DifferentiableAt ℝ σ ![z] :=
+      differentiableAt_pi.mpr fun _ ↦ (hτ_diff.differentiableAt (hJ.mem_nhds hz)).comp ![z]
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0).differentiableAt
+    have hg_at : DifferentiableAt ℝ g (σ ![z]) := by
+      have hτz : σ ![z] = ![τ z] := by ext r; fin_cases r; rfl
+      rw [hτz]
+      exact (hγ.differentiableAt (hS.mem_nhds (hτ_maps hz))).comp ![τ z]
+        (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 1 ↦ ℝ) 0).differentiableAt
+    rw [hcomp, pullbackForm_comp_at hσ_at hg_at]
+    have hσ0 : σ ![z] = ![τ z] := by ext r; fin_cases r; rfl
+    ext v
+    rw [pullbackForm_apply]
+    simp only [hσ0, g, hpull i (hτ_maps hz)]
+    rfl
+  obtain ⟨h1, h2, h3⟩ := hC.isODESolutionOn_of_pfaffianIntegralCurve
+    hJ hγ_tilde (fun z hz ↦ hγU _ (hτ_maps hz)) hτ_right hpull_tilde
+  exact ⟨J, τ, hJ, hz₀J, hτ_maps, hτ_diff, hτ_s₀, hτ_right, h1, h2, h3⟩
+
+/-- **Step 7 ODE solution along a `PfaffianReductionChain`**: given a `PfaffianReductionChain` on
+`U` and any base parameter $q_0 \in U_1$ where $d(\iota_m \circ \cdots \circ \iota_1)(q_0)$ is
+injective, there exist an open neighborhood $J$ of $(\iota_m \circ \cdots \circ \iota_1)(q_0)_0$
+and a differentiable local reparametrization $\tau : J \to \mathbb{R}$ with
+$![\tau z] \in U_1$ and $\tau((\iota_m \circ \cdots \circ \iota_1)(q_0)_0) = q_0 0$ such that
+$z \mapsto (\iota_m \circ \cdots \circ \iota_1)(![\tau z])$ parametrizes an integral curve of $Z$
+and $y(z) = (\iota_m \circ \cdots \circ \iota_1)(![\tau z])_1$ solves the $m$-th order ODE on $J$.
+-/
+theorem PfaffianReductionChain.exists_isODESolutionOn {m' : ℕ}
+    {φ : JetSpace (m' + 1) → ℝ} {X : Fin (m' + 1) → JetSpace (m' + 1) → JetSpace (m' + 1)}
+    {U : Set (JetSpace (m' + 1))} (chain : PfaffianReductionChain φ X U)
+    (hC : IsCInfStructureOn φ X U) {q₀ : Fin 1 → ℝ} (hq₀ : q₀ ∈ chain.domain 0)
+    (hq₀_inj : Function.Injective (fderiv ℝ chain.fullParam q₀)) :
+    ∃ (J : Set ℝ) (τ : ℝ → ℝ),
+      IsOpen J ∧ chain.fullParam q₀ 0 ∈ J ∧ (∀ z ∈ J, ![τ z] ∈ chain.domain 0) ∧
+        DifferentiableOn ℝ τ J ∧ τ (chain.fullParam q₀ 0) = q₀ 0 ∧
+        (∀ z ∈ J, chain.fullParam ![τ z] 0 = z) ∧
+        (∀ z ∈ J, HasDerivWithinAt (fun t ↦ chain.fullParam ![τ t])
+          (odeVectorField φ (chain.fullParam ![τ z])) J z) ∧
+        (∀ z ∈ J, jetProlong (m' + 1) (fun t ↦ chain.fullParam ![τ t] 1) J z =
+          chain.fullParam ![τ z]) ∧
+        IsODESolutionOn φ U (fun t ↦ chain.fullParam ![τ t] 1) J := by
+  have hcont_fd : ContinuousOn (fun q ↦ fderiv ℝ chain.fullParam q ![1]) (chain.domain 0) := by
+    have hfd := (chain.contDiffOn_composeFrom 0).fderivWithin
+      (chain.isOpen_domain 0).uniqueDiffOn (m := (⊤ : ℕ∞)) (by simp)
+    have hfd' : ContinuousOn (fun q ↦ fderiv ℝ chain.fullParam q) (chain.domain 0) :=
+      (hfd.continuousOn).congr fun q hq ↦ by
+        rw [chain.fullParam_def]
+        exact (fderivWithin_of_isOpen (chain.isOpen_domain 0) hq).symm
+    let eval1 : ((Fin 1 → ℝ) →L[ℝ] JetSpace (m' + 1)) →L[ℝ] JetSpace (m' + 1) :=
+      ContinuousLinearMap.apply ℝ (JetSpace (m' + 1)) (![1] : Fin 1 → ℝ)
+    exact eval1.continuous.comp_continuousOn hfd'
+  let W₀ : Set (Fin 1 → ℝ) :=
+    chain.domain 0 ∩ (fun q ↦ fderiv ℝ chain.fullParam q ![1]) ⁻¹' {v | v ≠ 0}
+  have hW₀_open : IsOpen W₀ := by
+    rw [isOpen_iff_mem_nhds]
+    intro q hq
+    have hcont : ContinuousAt (fun x ↦ fderiv ℝ chain.fullParam x ![1]) q :=
+      hcont_fd.continuousAt ((chain.isOpen_domain 0).mem_nhds hq.1)
+    exact Filter.inter_mem ((chain.isOpen_domain 0).mem_nhds hq.1)
+      (hcont.preimage_mem_nhds (isOpen_ne.mem_nhds hq.2))
+  have hq₀W₀ : q₀ ∈ W₀ := ⟨hq₀, fun h0 ↦ by
+    have h10 : (![1] : Fin 1 → ℝ) = 0 := hq₀_inj (h0.trans (map_zero _).symm)
+    exact one_ne_zero (congrFun h10 0)⟩
+  let toVec : ℝ → Fin 1 → ℝ := fun s ↦ ![s]
+  have htoVec_cont : Continuous toVec := continuous_pi fun i ↦ by fin_cases i; exact continuous_id
+  let S : Set ℝ := toVec ⁻¹' W₀
+  have hS_open : IsOpen S := hW₀_open.preimage htoVec_cont
+  have hs₀ : q₀ 0 ∈ S := by
+    change ![q₀ 0] ∈ W₀
+    have hq₀_eq : (![q₀ 0] : Fin 1 → ℝ) = q₀ := by ext i; fin_cases i; rfl
+    rwa [hq₀_eq]
+  let γ : ℝ → JetSpace (m' + 1) := fun s ↦ chain.fullParam ![s]
+  have hγ_diff : DifferentiableOn ℝ γ S := fun s hs ↦ by
+    have h1 : DifferentiableAt ℝ toVec s := differentiableAt_pi.mpr fun i ↦ by
+      fin_cases i; exact differentiableAt_id
+    have h2 : DifferentiableAt ℝ chain.fullParam ![s] :=
+      ((chain.contDiffOn_composeFrom 0).differentiableOn (by simp)).differentiableAt
+        ((chain.isOpen_domain 0).mem_nhds hs.1)
+    exact (h2.comp s h1).differentiableWithinAt
+  have hγ_inj : ∀ s ∈ S, Function.Injective (fderiv ℝ (fun r : Fin 1 → ℝ ↦ γ (r 0)) ![s]) := by
+    intro s hs u v huv
+    have hcomp : (fun r : Fin 1 → ℝ ↦ γ (r 0)) = chain.fullParam := by
+      ext r j
+      have hr : (![r 0] : Fin 1 → ℝ) = r := by ext i; fin_cases i; rfl
+      simp [γ, hr]
+    rw [hcomp] at huv
+    have hne : fderiv ℝ chain.fullParam ![s] ![1] ≠ 0 := hs.2
+    have hu : u = u 0 • ![1] := by ext i; fin_cases i; simp
+    have hv : v = v 0 • ![1] := by ext i; fin_cases i; simp
+    rw [hu, hv, map_smul, map_smul] at huv
+    have hsub : (u 0 - v 0) • fderiv ℝ chain.fullParam ![s] ![1] = 0 := by
+      rw [sub_smul, huv, sub_self]
+    have hc0 : u 0 - v 0 = 0 := (smul_eq_zero.mp hsub).resolve_right hne
+    ext i; fin_cases i; exact sub_eq_zero.mp hc0
+  have hpull : ∀ (i : Fin (m' + 1)) {s : ℝ}, s ∈ S →
+      pullbackForm (fun r : Fin 1 → ℝ ↦ γ (r 0)) (cinfPfaffianForm φ X i) ![s] = 0 := by
+    intro i s hs
+    have hcomp : (fun r : Fin 1 → ℝ ↦ γ (r 0)) = chain.fullParam := by
+      ext r j
+      have hr : (![r 0] : Fin 1 → ℝ) = r := by ext i; fin_cases i; rfl
+      simp [γ, hr]
+    rw [hcomp]
+    exact chain.pullbackForm_eq_zero i hs.1
+  obtain ⟨J, τ, hJ, hz₀J, hτ_maps, hτ_diff, hτ_s₀, hτ_right, h1, h2, h3⟩ :=
+    hC.exists_isODESolutionOn_of_pfaffianCurve hS_open hγ_diff
+      (fun s hs ↦ chain.mapsTo_composeFrom 0 hs.1) hγ_inj hpull hs₀
+  have hq₀_eq : (![q₀ 0] : Fin 1 → ℝ) = q₀ := by ext i; fin_cases i; rfl
+  have hz₀ : γ (q₀ 0) 0 = chain.fullParam q₀ 0 := by simp [γ, hq₀_eq]
+  rw [hz₀] at hz₀J hτ_s₀
+  exact ⟨J, τ, hJ, hz₀J, fun z hz ↦ (hτ_maps hz).1, hτ_diff, hτ_s₀, hτ_right, h1, h2, h3⟩
+
+/-- **Full local Steps 2–7 existence theorem**: given a $\mathcal{C}^\infty$-structure
+$(X_1, \ldots, X_m)$ on an open set $U \subseteq J^{m-1}(\mathbb{R}, \mathbb{R})$ and any
+point $p_0 \in U$, there exist an open neighborhood $V \subseteq U$ of $p_0$, a stepwise
+`PfaffianReductionChain φ X V`, a base parameter $q_0 \in U_1$ with
+$(\iota_m \circ \cdots \circ \iota_1)(q_0) = p_0$, an open neighborhood $J$ of $(p_0)_0$, and a
+differentiable local reparametrization $\tau : J \to \mathbb{R}$ such that
+$y(z) = (\iota_m \circ \cdots \circ \iota_1)(![\tau z])_1$ solves the $m$-th order ODE on $J$
+with $j^{m-1} y((p_0)_0) = p_0$. -/
+theorem IsCInfStructureOn.exists_local_odeSolution_via_pfaffianChain {m' : ℕ}
+    {φ : JetSpace (m' + 1) → ℝ} {X : Fin (m' + 1) → JetSpace (m' + 1) → JetSpace (m' + 1)}
+    {U : Set (JetSpace (m' + 1))} (hU : IsOpen U) (hC : IsCInfStructureOn φ X U)
+    {p₀ : JetSpace (m' + 1)} (hp₀ : p₀ ∈ U) :
+    ∃ (V : Set (JetSpace (m' + 1))) (chain : PfaffianReductionChain φ X V) (q₀ : Fin 1 → ℝ)
+      (J : Set ℝ) (τ : ℝ → ℝ),
+      IsOpen V ∧ p₀ ∈ V ∧ V ⊆ U ∧ q₀ ∈ chain.domain 0 ∧ chain.fullParam q₀ = p₀ ∧
+        IsOpen J ∧ p₀ 0 ∈ J ∧ (∀ z ∈ J, ![τ z] ∈ chain.domain 0) ∧
+        DifferentiableOn ℝ τ J ∧ τ (p₀ 0) = q₀ 0 ∧
+        (∀ z ∈ J, chain.fullParam ![τ z] 0 = z) ∧
+        (∀ z ∈ J, jetProlong (m' + 1) (fun t ↦ chain.fullParam ![τ t] 1) J z =
+          chain.fullParam ![τ z]) ∧
+        IsODESolutionOn φ U (fun t ↦ chain.fullParam ![τ t] 1) J := by
+  obtain ⟨V, chain, q₀, hV, hp₀V, hVU, hq₀_mem, hq₀_eq, hfull_inj⟩ :=
+    hC.exists_pfaffianReductionChain hU hp₀
+  have hCV : IsCInfStructureOn φ X V := hC.mono hVU
+  obtain ⟨J, τ, hJ, hz₀J, hτ_dom, hτ_diff, hτ_q₀, hτ_right, _, hprol, hsol⟩ :=
+    chain.exists_isODESolutionOn hCV hq₀_mem (hfull_inj q₀ hq₀_mem)
+  rw [hq₀_eq] at hz₀J hτ_q₀
+  rw [isODESolutionOn_iff] at hsol
+  exact ⟨V, chain, q₀, J, τ, hV, hp₀V, hVU, hq₀_mem, hq₀_eq, hJ, hz₀J, hτ_dom, hτ_diff,
+    hτ_q₀, hτ_right, hprol, isODESolutionOn_iff.mpr ⟨hsol.1, fun z hz ↦ hVU (hsol.2.1 z hz),
+      hsol.2.2⟩⟩
 
 /-- **Implicit general solution theorem (Step 7, part 2)**: if $y : J \to \mathbb{R}$ is
 $\mathcal{C}^{m'+1}$ on an open set $J$ with $j^{m'} y(J) \subseteq U$, annihilates the higher
@@ -910,5 +1446,9 @@ theorem IsCInfStructureOn.isODESolutionOn_of_implicitFirstIntegrals {m' : ℕ}
   obtain ⟨_, _, hsol⟩ := hC.isODESolutionOn_of_pfaffianIntegralCurve
     hJ hγ_diff hyU (fun z _ ↦ jetProlong_zero _ _ _ _) hpull_all
   exact hsol.congr hJ fun z _ ↦ jetProlong_one m' y J z
+
+attribute [nolint defsWithUnderscore] pfaffianComposeFromAux pfaffianComposeFrom
+  PfaffianReductionChain.domain PfaffianReductionChain.param PfaffianReductionChain.firstIntegral
+  PfaffianReductionChain.levelConst PfaffianReductionChain.fullParam
 
 end Papers.arxiv_2507_07112

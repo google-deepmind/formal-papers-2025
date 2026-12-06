@@ -391,6 +391,7 @@ theorem exists_hasNonUniformBoundedGrowth_not_hasLiteralNonUniformKalman_fin_one
     (one_le_exp (mul_nonneg zero_le_one (abs_nonneg _)))
 
 /-- Motivating 1D time-varying plant matrix $A(t) = [-t \sin t]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def motivatingA (t : ℝ) : Mat[Fin 1,Fin 1] := Matrix.of fun _ _ ↦ -t * Real.sin t
 
 /-- Definitional expansion of `motivatingA`. -/
@@ -643,6 +644,7 @@ end AdjointNU
 section DualCounterexample
 
 /-- One-dimensional continuous ramp output $C(t) = [\min(1, \max(0, t + 1))]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rampOutput (t : ℝ) : Mat[Fin 1,Fin 1] :=
   Matrix.of fun _ _ ↦ min 1 (max 0 (t + 1))
 
@@ -792,6 +794,7 @@ section BoundedDualRepair
 variable {n p m : Type*} [Fintype n] [DecidableEq n]
 
 /-- Uniform-horizon two-sided $|t|$-exponent non-uniform Loewner bounds on $W(t, t + \sigma)$. -/
+@[nolint defsWithUnderscore]
 def HasBoundedNUCCAbsBoundW [Fintype p] (A : ℝ → Mat[n,n]) (B : ℝ → Mat[n,p]) (d₀ : ℝ) : Prop :=
   ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R, IsPosOnNonneg f ∧ IsPosOnNonneg g ∧
     ∀ r, ∀ s ≥ d₀, LE[c,f,|r|,s,W[A,B,r,r + s],d,g]
@@ -810,6 +813,7 @@ theorem hasBoundedNUCCAbsBoundW_def [Fintype p] (A : ℝ → Mat[n,n]) (B : ℝ 
       ∀ r, ∀ s ≥ d₀, LE[c,f,|r|,s,W[A,B,r,r + s],d,g]) := by rfl
 
 /-- Uniform-horizon two-sided $|t|$-exponent non-uniform Loewner bounds on $K(t, t + \sigma)$. -/
+@[nolint defsWithUnderscore]
 def HasBoundedNUCCAbsBoundK [Fintype p] (A : ℝ → Mat[n,n]) (B : ℝ → Mat[n,p]) (d₀ : ℝ) : Prop :=
   ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R, IsPosOnNonneg f ∧ IsPosOnNonneg g ∧
     ∀ r, ∀ s ≥ d₀, LE[c,f,|r|,s,K[A,B,r,r + s],d,g]
@@ -828,6 +832,7 @@ theorem hasBoundedNUCCAbsBoundK_def [Fintype p] (A : ℝ → Mat[n,n]) (B : ℝ 
       ∀ r, ∀ s ≥ d₀, LE[c,f,|r|,s,K[A,B,r,r + s],d,g]) := by rfl
 
 /-- Uniform-horizon non-uniform complete observability on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsBoundedNUCO [Fintype m] (A : ℝ → Mat[n,n]) (C : ℝ → Mat[m,n]) : Prop :=
   ∃ d₀ > 0, HasBoundedNUCOBoundM A C d₀ ∧ HasBoundedNUCOBoundN A C d₀
 
@@ -843,6 +848,7 @@ theorem isBoundedNUCO_def [Fintype m] (A : ℝ → Mat[n,n]) (C : ℝ → Mat[m,
 
 /-- Uniform-horizon two-sided $|t|$-exponent non-uniform complete controllability on
 $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsBoundedNUCCAbs [Fintype p] (A : ℝ → Mat[n,n]) (B : ℝ → Mat[n,p]) : Prop :=
   ∃ d₀ > 0, HasBoundedNUCCAbsBoundW A B d₀ ∧ HasBoundedNUCCAbsBoundK A B d₀
 

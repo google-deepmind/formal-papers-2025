@@ -1,0 +1,85 @@
+✔ [7817/7889] Built TauCeti.Data.Nat.Factorial.NatCast (6.9s)
+✔ [7819/7937] Built TauCeti.Topology.Order.MonotoneConvergence (7.4s)
+✔ [8090/8183] Built TauCeti.Analysis.Calculus.IteratedDeriv.Within (8.9s)
+✔ [8096/8191] Built TauCeti.FieldTheory.IntermediateField.Adjoin.Embeddings (9.5s)
+✔ [8099/8191] Built TauCeti.NumberTheory.ArithmeticFunction.Independence (8.5s)
+✔ [8102/8195] Built TauCeti.NumberTheory.Transcendental.AlgebraicLogs (10s)
+✔ [8107/8201] Built TauCeti.NumberTheory.LcmUpto (9.9s)
+✔ [8233/8339] Built TauCeti.NumberTheory.Transcendental.Lindemann.HermiteIntegral (11s)
+✔ [8247/8353] Built TauCeti.RingTheory.IntegralClosure.IsIntegral.Basic (11s)
+✔ [8348/8461] Built PaperLib.NumberTheory.SiegelShidlovsky.DiffEq (11s)
+✔ [8396/8519] Built TauCeti.NumberTheory.Transcendental.Lindemann.ExpSum (12s)
+✔ [8423/8555] Built TauCeti.Data.Nat.ExactDivisor (7.5s)
+✔ [8481/8611] Built PaperLib.NumberTheory.LSeries.PrimeZeta.Basic (12s)
+✔ [8483/8611] Built TauCeti.Analysis.SpecialFunctions.Gamma.Real (11s)
+✔ [9098/9211] Built TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric (13s)
+✔ [9282/9449] Built TauCeti.Algebra.Polynomial.Derivative (8.4s)
+✔ [9284/9449] Built TauCeti.NumberTheory.ArithmeticDirichletSeries.Moebius (10s)
+✔ [9415/9575] Built TauCeti.Algebra.Ring.Idempotent.Basic (7.7s)
+✔ [9874/10019] Built TauCeti.NumberTheory.DirichletCharacter.Dyadic.Basic (7.2s)
+✔ [10122/10198] Built TauCeti.Algebra.BigOperators.Intervals (6.5s)
+✔ [10124/10198] Built TauCeti.Algebra.Ring.Idempotent.Units (3.3s)
+✔ [10126/10198] Built TauCeti.Analysis.CompletelyMonotone.Basic (10s)
+✔ [10128/10198] Built TauCeti.FieldTheory.Normal.Closure (10s)
+✔ [10130/10198] Built TauCeti.NumberTheory.Transcendental.Lindemann.AuxPoly (6.8s)
+✔ [10132/10198] Built TauCeti.Analysis.SpecialFunctions.Gamma.GaussSeries (10s)
+✔ [10134/10198] Built PaperLib.NumberTheory.ArithmeticFunction.UnitaryConvolution (10s)
+✔ [10136/10198] Built TauCeti.Data.ZMod.ExactDivisor (5.9s)
+✔ [10138/10198] Built Papers.arxiv_2510_24271.GaussZeta (8.4s)
+✔ [10140/10198] Built TauCeti.NumberTheory.LSeries.Convergence (7.5s)
+✔ [10142/10198] Built Papers.arxiv_2510_24271.EisensteinZeta (13s)
+✔ [10144/10198] Built PaperLib.NumberTheory.ArithmeticFunction.UnitaryDivisors (4.8s)
+✔ [10146/10198] Built PaperLib.Analysis.SpecialFunctions.Hypergeometric.Kummer (12s)
+✔ [10148/10198] Built TauCeti.NumberTheory.Transcendental.Lindemann.AuxValue (5.3s)
+✔ [10150/10198] Built PaperLib.NumberTheory.ArithmeticFunction.CompletelyMultiplicative (18s)
+✔ [10152/10198] Built TauCeti.NumberTheory.DirichletCharacter.PrimeToPart (2.9s)
+✔ [10154/10198] Built PaperLib.NumberTheory.LSeries.Dilate (4.9s)
+✔ [10156/10198] Built TauCeti.NumberTheory.Transcendental.Lindemann.Galois (4.2s)
+✖ [10158/10198] Building Papers.arxiv_2510_24271.GaussPrimeZeta (7.4s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2510_24271/GaussPrimeZeta.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2510_24271/GaussPrimeZeta.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2510_24271/GaussPrimeZeta.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2510_24271/GaussPrimeZeta.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2510_24271/GaussPrimeZeta.setup.json --json
+error: Papers/arxiv_2510_24271/GaussPrimeZeta.lean:642:12: Unknown constant `Real.summable_prime_rpow_neg_iff.mpr`
+error: Papers/arxiv_2510_24271/GaussPrimeZeta.lean:643:8: No goals to be solved
+✔ [10160/10198] Built PaperLib.Analysis.SpecialFunctions.Polygamma (10s)
+✔ [10162/10198] Built PaperLib.NumberTheory.DirichletCharacter.Decomposition (5.5s)
+✔ [10164/10198] Built PaperLib.NumberTheory.ArithmeticFunction.BellSeries (6.2s)
+✔ [10166/10198] Built TauCeti.NumberTheory.Transcendental.Lindemann.Theorem (3.4s)
+✔ [10168/10198] Built PaperLib.NumberTheory.ArithmeticFunction.MultiplicativeRing (7.3s)
+✔ [10170/10198] Built PaperLib.NumberTheory.DirichletCharacter.PrimitiveCount (4.1s)
+✔ [10172/10198] Built PaperLib.NumberTheory.ArithmeticFunction.JordanTotient (3.0s)
+✔ [10174/10198] Built PaperLib.NumberTheory.SiegelShidlovsky.Defs (7.5s)
+✔ [10176/10198] Built PaperLib.NumberTheory.LSeries.Classical (5.2s)
+✔ [10178/10198] Built PaperLib.NumberTheory.SiegelShidlovsky.ExponentialIntegral (6.3s)
+✔ [10180/10198] Built PaperLib.NumberTheory.ArithmeticFunction.BellSeriesIdentities (6.0s)
+✔ [10182/10198] Built PaperLib.Analysis.SpecialFunctions.ExpLogIntegral.Basic (6.1s)
+✔ [10184/10198] Built PaperLib.NumberTheory.LSeries.AnalyticIdentities (4.8s)
+✔ [10186/10198] Built PaperLib.Analysis.SpecialFunctions.ExpLogIntegral.Generalized (7.5s)
+✔ [10188/10198] Built PaperLib.Analysis.SpecialFunctions.ExpLogIntegral.Complex (3.7s)
+✔ [10190/10198] Built PaperLib.NumberTheory.LSeries.PrimeZeta.ExponentialIntegralContinuation (3.9s)
+✖ [10192/10198] Building Papers.arxiv_2510_24271.Natural (7.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2510_24271/Natural.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2510_24271/Natural.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2510_24271/Natural.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2510_24271/Natural.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2510_24271/Natural.setup.json --json
+error: Papers/arxiv_2510_24271/Natural.lean:397:13: Unknown constant `Real.summable_prime_rpow_neg_iff.mpr`
+error: Papers/arxiv_2510_24271/Natural.lean:399:4: No goals to be solved
+error: Papers/arxiv_2510_24271/Natural.lean:407:5: Unknown constant `Real.summable_prime_rpow_neg_iff.mpr`
+error: Papers/arxiv_2510_24271/Natural.lean:487:5: Unknown constant `Real.summable_prime_rpow_neg_iff.mpr`
+info: Papers/arxiv_2510_24271/Natural.lean:552:4: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: Papers/arxiv_2510_24271/Natural.lean:817:4: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+info: Papers/arxiv_2510_24271/Natural.lean:840:48: Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Some required targets logged failures:
+- Papers.arxiv_2510_24271.GaussPrimeZeta
+- Papers.arxiv_2510_24271.Natural
+error: build failed

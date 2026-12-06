@@ -35,9 +35,12 @@ discrete log-Sobolev inequality* (`arXiv:2503.02793`), proved under standard Lea
    $\mathrm{t}_{\mathrm{LS}}(T, \pi) \le \frac{33 \log d}{\kappa}$
    (`invLogSobolevConst_le_of_hasBakryEmeryCurvature`,
    `invLogSobolevConst_le_of_bakryEmeryCurvature`,
-   `invLogSobolevConst_le_of_bakryEmeryCurvature_max_two`), together with the bounded-sparsity
+   `invLogSobolevConst_le_of_bakryEmeryCurvature_max_two`,
+   `invLogSobolevConst_le_of_hasBakryEmeryCurvature_max_two`), together with the bounded-sparsity
    corollaries (`invLogSobolevConst_le_of_sparsityParam_le`,
-   `invLogSobolevConst_le_of_hasBakryEmeryCurvature_of_sparsityParam_le`).
+   `invLogSobolevConst_le_of_hasBakryEmeryCurvature_of_sparsityParam_le`,
+   `invLogSobolevConst_le_of_sparsityParam_le_of_two_le`,
+   `invLogSobolevConst_le_of_hasBakryEmeryCurvature_of_two_le`).
 5. **Additive reversibilization for non-reversible chains (Remark 3)**: construction and
    irreducibility/reversibility of
    $\widehat{T}(x, y) = \frac{\pi(x)T(x,y) + \pi(y)T(y,x)}{2\pi(x)}$,
@@ -52,35 +55,39 @@ discrete log-Sobolev inequality* (`arXiv:2503.02793`), proved under standard Lea
 
 ## Main declarations
 
-* `Papers.«arxiv-2503.02793».const_of_lsi_extremizer_of_isTwoStateSwap`.
-* `Papers.«arxiv-2503.02793».lipConst_log_le_of_lsi_extremizer` (Theorem 1).
-* `Papers.«arxiv-2503.02793».invLogSobolevConst_bounds`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_bounds_of_three_le_card`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_bounds_max_two` (Theorem 2).
-* `Papers.«arxiv-2503.02793».invLogSobolevConst_le_of_hasBakryEmeryCurvature`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_le_of_bakryEmeryCurvature`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_le_of_bakryEmeryCurvature_max_two` (Theorem 3).
-* `Papers.«arxiv-2503.02793».invLogSobolevConst_le_of_sparsityParam_le`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_le_of_hasBakryEmeryCurvature_of_sparsityParam_le`
+* `Papers.arxiv_2503_02793.const_of_lsi_extremizer_of_isTwoStateSwap`.
+* `Papers.arxiv_2503_02793.lipConst_log_le_of_lsi_extremizer` (Theorem 1).
+* `Papers.arxiv_2503_02793.invLogSobolevConst_bounds`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_bounds_of_three_le_card`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_bounds_max_two` (Theorem 2).
+* `Papers.arxiv_2503_02793.invLogSobolevConst_le_of_hasBakryEmeryCurvature`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_le_of_bakryEmeryCurvature`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_le_of_bakryEmeryCurvature_max_two`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_le_of_hasBakryEmeryCurvature_max_two` (Theorem 3).
+* `Papers.arxiv_2503_02793.invLogSobolevConst_le_of_sparsityParam_le`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_le_of_hasBakryEmeryCurvature_of_sparsityParam_le`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_le_of_sparsityParam_le_of_two_le`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_le_of_hasBakryEmeryCurvature_of_two_le`
   (Remark 1).
-* `Papers.«arxiv-2503.02793».additiveReversibilization`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_additiveReversibilization`,
-  `Papers.«arxiv-2503.02793».invModLogSobolevConst_additiveReversibilization_le`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_le_thirty_mul_of_nonreversible` (Remark 3).
-* `Papers.«arxiv-2503.02793».OllivierRicciLogSobolevConjecture`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_le_of_peresTetaliBound` (Conjecture 1).
+* `Papers.arxiv_2503_02793.additiveReversibilization`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_additiveReversibilization`,
+  `Papers.arxiv_2503_02793.genDirichletForm_le_two_mul_additiveReversibilization_log`,
+  `Papers.arxiv_2503_02793.invModLogSobolevConst_additiveReversibilization_le`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_le_thirty_mul_of_nonreversible`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_le_thirty_mul_of_nonreversible_max_two` (Remark 3).
+* `Papers.arxiv_2503_02793.OllivierRicciLogSobolevConjecture`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_le_of_peresTetaliBound` (Conjecture 1).
 
 ## Source correspondence
 
-* `main.tex`, Section 1 (lines 110–169): Theorem 1
-  (`\label{th: regularity of extremal}`), Theorem 2 (`\label{th:LSMLS}`), Theorem 3
-  (`\label{th:BE}`, `\label{approxBELSI}`), Remark 1 (Sparse chains), Remark 3 (Reversibility),
-  Conjecture 1 (`\label{conjecture}`), and the Peres–Tetali implication.
+* `main.tex`, Section 1 (lines 110–169): Theorem 1, Theorem 2, Theorem 3,
+  Remark 1 (Sparse chains), Remark 3 (Reversibility),
+  Conjecture 1, and the Peres–Tetali implication.
 * `main.tex`, Section 2.1 (lines 215–244), Section 2.2
   (lines 246–261), and Section 2.3 (lines 319–344): proofs of Theorems 1, 2, and 3.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix NNReal Topology
 open Filter Finset ProbabilityTheory
@@ -331,7 +338,7 @@ theorem const_of_lsi_extremizer_of_isTwoStateSwap {T : Matrix X X ℝ} (hT : IsS
   · rfl
   · exact hfab.symm
 
-/-- **Theorem 1** (`\label{th: regularity of extremal}`): If $f : X \to (0, \infty)$ achieves
+/-- **Theorem 1** (Section 1): If $f : X \to (0, \infty)$ achieves
 equality in the discrete log-Sobolev inequality, then
 $\mathrm{Lip}_T(\log f) \le 14 \log d$. -/
 theorem lipConst_log_le_of_lsi_extremizer {T : Matrix X X ℝ} (hT : IsStochasticMatrix T)
@@ -511,7 +518,7 @@ private lemma four_le_fifteen_mul_log_two : (4 : ℝ) ≤ 15 * Real.log 2 := by
   have hlog := Real.log_lt_log (Real.exp_pos 4) hexp
   rw [Real.log_exp, Real.log_pow] at hlog; push_cast at hlog; linarith
 
-/-- **Theorem 2** (`\label{th:LSMLS}`): For every finite irreducible reversible Markov chain with
+/-- **Theorem 2** (Section 1): For every finite irreducible reversible Markov chain with
 $d \ge 2$,
 $4\mathrm{t}_{\mathrm{MLS}}(T, \pi) \le \mathrm{t}_{\mathrm{LS}}(T, \pi) \le
 15\mathrm{t}_{\mathrm{MLS}}(T, \pi)\log d$. -/
@@ -633,7 +640,7 @@ private lemma one_le_three_halves_log_two : (1 : ℝ) ≤ (3 / 2 : ℝ) * Real.l
   have hlog := Real.log_lt_log (Real.exp_pos 2) hexp
   rw [Real.log_exp, Real.log_pow] at hlog; push_cast at hlog; linarith
 
-/-- **Theorem 3** (`\label{th:BE}`, `\label{approxBELSI}`): Whenever `HasBakryEmeryCurvature T κ`
+/-- **Theorem 3** (Section 1): Whenever `HasBakryEmeryCurvature T κ`
 holds with $\kappa > 0$ and $d \ge 2$,
 $\mathrm{t}_{\mathrm{LS}}(T, \pi) \le \frac{33 \log d}{\kappa}$. -/
 theorem invLogSobolevConst_le_of_hasBakryEmeryCurvature {T : Matrix X X ℝ}
@@ -694,7 +701,7 @@ theorem invLogSobolevConst_le_of_hasBakryEmeryCurvature {T : Matrix X X ℝ}
           mul_le_mul_of_nonneg_right (by linarith) (by positivity)
       _ = 33 * Real.log (sparsityParam T) / κ := by ring
 
-/-- **Theorem 3** (`\label{th:BE}`) stated directly in terms of `bakryEmeryCurvature T` on a
+/-- **Theorem 3** (Section 1) stated directly in terms of `bakryEmeryCurvature T` on a
 nontrivial state space. -/
 theorem invLogSobolevConst_le_of_bakryEmeryCurvature [Nontrivial X] {T : Matrix X X ℝ}
     (hT : IsStochasticMatrix T) (hIrr : T.IsIrreducible) {π : X → ℝ} (hπ : IsProbDist π)
@@ -735,6 +742,25 @@ theorem invLogSobolevConst_le_of_bakryEmeryCurvature_max_two [Nontrivial X] {T :
           mul_le_mul_of_nonneg_right (by linarith) (by positivity)
       _ = 33 * Real.log 2 / bakryEmeryCurvature T := by ring
 
+/-- Unconditional version of Theorem 3 (`HasBakryEmeryCurvature`) valid for all finite
+irreducible reversible chains via `max (sparsityParam T) 2`. -/
+theorem invLogSobolevConst_le_of_hasBakryEmeryCurvature_max_two {T : Matrix X X ℝ}
+    (hT : IsStochasticMatrix T) (hIrr : T.IsIrreducible) {π : X → ℝ} (hπ : IsProbDist π)
+    (hrev : IsReversibleMeasure T π) {κ : ℝ} (hBE : HasBakryEmeryCurvature T κ) (hκ : 0 < κ) :
+    invLogSobolevConst T π ≤ 33 * Real.log (max (sparsityParam T) 2) / κ := by
+  by_cases hnt : Nontrivial X
+  · have hle_κ : κ ≤ bakryEmeryCurvature T :=
+      (le_bakryEmeryCurvature_iff hT hIrr hπ hrev κ).mpr hBE
+    have hle := invLogSobolevConst_le_of_bakryEmeryCurvature_max_two hT hIrr hπ hrev
+      (lt_of_lt_of_le hκ hle_κ)
+    have hlog_nn : 0 ≤ Real.log (max (sparsityParam T) 2) :=
+      Real.log_nonneg (by linarith [le_max_right (sparsityParam T) 2])
+    exact hle.trans (div_le_div_of_nonneg_left (mul_nonneg (by norm_num) hlog_nn) hκ hle_κ)
+  · have : Subsingleton X := not_nontrivial_iff_subsingleton.mp hnt
+    rw [invLogSobolevConst_of_subsingleton hT hIrr hπ hrev]
+    exact div_nonneg (mul_nonneg (by norm_num)
+      (Real.log_nonneg (by linarith [le_max_right (sparsityParam T) 2]))) hκ.le
+
 /-- **Remark 1 (Sparse chains — LSI/MLSI)**: if $2 \le d \le D$, then
 $\mathrm{t}_{\mathrm{LS}}(T, \pi) \le 15 \mathrm{t}_{\mathrm{MLS}}(T, \pi) \log D$. -/
 theorem invLogSobolevConst_le_of_sparsityParam_le {T : Matrix X X ℝ} (hT : IsStochasticMatrix T)
@@ -763,6 +789,40 @@ theorem invLogSobolevConst_le_of_hasBakryEmeryCurvature_of_sparsityParam_le {T :
     _ ≤ 33 * Real.log D / κ :=
         div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hlog (by norm_num)) hκ.le
 
+/-- **Remark 1 (Sparse chains — unconditional LSI/MLSI for `2 ≤ D`)**: if $d \le D$ and
+$2 \le D$, then $\mathrm{t}_{\mathrm{LS}}(T, \pi) \le 15 \mathrm{t}_{\mathrm{MLS}}(T, \pi) \log D$.
+-/
+theorem invLogSobolevConst_le_of_sparsityParam_le_of_two_le {T : Matrix X X ℝ}
+    (hT : IsStochasticMatrix T) (hIrr : T.IsIrreducible) {π : X → ℝ} (hπ : IsProbDist π)
+    (hrev : IsReversibleMeasure T π) {D : ℝ} (hD2 : 2 ≤ D) (hD : sparsityParam T ≤ D) :
+    invLogSobolevConst T π ≤ 15 * invModLogSobolevConst T π * Real.log D := by
+  have hmax : max (sparsityParam T) 2 ≤ D := max_le hD hD2
+  have hlog : Real.log (max (sparsityParam T) 2) ≤ Real.log D :=
+    Real.log_le_log (lt_of_lt_of_le (by norm_num) (le_max_right _ _)) hmax
+  have hmls_nn := invModLogSobolevConst_nonneg hT hIrr hπ hrev
+  calc invLogSobolevConst T π
+      ≤ 15 * invModLogSobolevConst T π * Real.log (max (sparsityParam T) 2) :=
+        (invLogSobolevConst_bounds_max_two hT hIrr hπ hrev).2
+    _ ≤ 15 * invModLogSobolevConst T π * Real.log D :=
+        mul_le_mul_of_nonneg_left hlog (by positivity)
+
+/-- **Remark 1 (Sparse chains — unconditional curvature for `2 ≤ D`)**: if $d \le D$,
+$2 \le D$, and $\kappa > 0$, then $\mathrm{t}_{\mathrm{LS}}(T, \pi) \le \frac{33 \log D}{\kappa}$.
+-/
+theorem invLogSobolevConst_le_of_hasBakryEmeryCurvature_of_two_le
+    {T : Matrix X X ℝ} (hT : IsStochasticMatrix T) (hIrr : T.IsIrreducible) {π : X → ℝ}
+    (hπ : IsProbDist π) (hrev : IsReversibleMeasure T π) {κ D : ℝ}
+    (hBE : HasBakryEmeryCurvature T κ) (hκ : 0 < κ) (hD2 : 2 ≤ D) (hD : sparsityParam T ≤ D) :
+    invLogSobolevConst T π ≤ 33 * Real.log D / κ := by
+  have hmax : max (sparsityParam T) 2 ≤ D := max_le hD hD2
+  have hlog : Real.log (max (sparsityParam T) 2) ≤ Real.log D :=
+    Real.log_le_log (lt_of_lt_of_le (by norm_num) (le_max_right _ _)) hmax
+  calc invLogSobolevConst T π
+      ≤ 33 * Real.log (max (sparsityParam T) 2) / κ :=
+        invLogSobolevConst_le_of_hasBakryEmeryCurvature_max_two hT hIrr hπ hrev hBE hκ
+    _ ≤ 33 * Real.log D / κ :=
+        div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left hlog (by norm_num)) hκ.le
+
 end CurvatureBounds
 
 /-! ### 3. Additive reversibilization (Remark 3) and Conjecture 1 -/
@@ -772,6 +832,7 @@ section ReversibilizationAndConjecture
 /-- Additive reversibilization
 $\widehat{T}(x, y) := \frac{\pi(x)T(x, y) + \pi(y)T(y, x)}{2\pi(x)}$ of a transition matrix $T$
 with respect to a stationary distribution $\pi$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def additiveReversibilization {X : Type*} (T : Matrix X X ℝ) (π : X → ℝ) :
     Matrix X X ℝ :=
   Matrix.of fun x y ↦ (π x * T x y + π y * T y x) / (2 * π x)
@@ -918,72 +979,292 @@ theorem lipConst_additiveReversibilization_log_le_of_lsi_extremizer {T : Matrix 
     (isIrreducible_additiveReversibilization hT hIrr hπ hpos hstat)
     hπ (isReversibleMeasure_additiveReversibilization T hpos) hf hexthat
 
-/-- Factor-$2$ comparison $\mathcal{E}_T(f, \log f) \le 2 \mathcal{E}_{\widehat{T}}(f, \log f)$
-under additive reversibilization (**Remark 3**). -/
+/-- Exact invariance of the symmetrized bilinear form
+`dirichletForm (additiveReversibilization T π) π f g = dirichletForm T π f g`. -/
+theorem dirichletForm_additiveReversibilization (T : Matrix X X ℝ)
+    {π : X → ℝ} (hpos : ∀ x, 0 < π x) (f g : X → ℝ) :
+    dirichletForm (additiveReversibilization T π) π f g = dirichletForm T π f g := by
+  simp only [dirichletForm_apply, additiveReversibilization_apply]
+  have hrow (x : X) :
+      π x * ((1 / 2 : ℝ) * ∑ y : X,
+          ((π x * T x y + π y * T y x) / (2 * π x)) * (f y - f x) * (g y - g x)) =
+        (1 / 4 : ℝ) * (∑ y : X, π x * T x y * (f y - f x) * (g y - g x)) +
+          (1 / 4 : ℝ) * (∑ y : X, π y * T y x * (f y - f x) * (g y - g x)) := by
+    have hpt (y : X) :
+        π x * ((1 / 2 : ℝ) * (((π x * T x y + π y * T y x) / (2 * π x)) *
+            (f y - f x) * (g y - g x))) =
+          (1 / 4 : ℝ) * (π x * T x y * (f y - f x) * (g y - g x)) +
+            (1 / 4 : ℝ) * (π y * T y x * (f y - f x) * (g y - g x)) := by
+      have hpx : π x ≠ 0 := (hpos x).ne'; field_simp [hpx]; ring
+    calc π x * ((1 / 2 : ℝ) * ∑ y : X,
+            ((π x * T x y + π y * T y x) / (2 * π x)) * (f y - f x) * (g y - g x))
+        = ∑ y : X, π x * ((1 / 2 : ℝ) *
+            (((π x * T x y + π y * T y x) / (2 * π x)) * (f y - f x) * (g y - g x))) := by
+          rw [Finset.mul_sum, Finset.mul_sum]
+      _ = ∑ y : X, ((1 / 4 : ℝ) * (π x * T x y * (f y - f x) * (g y - g x)) +
+            (1 / 4 : ℝ) * (π y * T y x * (f y - f x) * (g y - g x))) :=
+          Finset.sum_congr rfl fun y _ ↦ hpt y
+      _ = (1 / 4 : ℝ) * (∑ y : X, π x * T x y * (f y - f x) * (g y - g x)) +
+            (1 / 4 : ℝ) * (∑ y : X, π y * T y x * (f y - f x) * (g y - g x)) := by
+          rw [Finset.sum_add_distrib, Finset.mul_sum, Finset.mul_sum]
+  simp_rw [hrow, Finset.sum_add_distrib]
+  have hswap : (∑ x : X, (1 / 4 : ℝ) * ∑ y : X, π y * T y x * (f y - f x) * (g y - g x)) =
+      ∑ x : X, (1 / 4 : ℝ) * ∑ y : X, π x * T x y * (f y - f x) * (g y - g x) := by
+    simp_rw [← Finset.mul_sum]
+    congr 1; rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun y _ ↦ Finset.sum_congr rfl fun x _ ↦ by ring
+  rw [hswap, ← Finset.sum_add_distrib]
+  refine Finset.sum_congr rfl fun x _ ↦ ?_
+  calc (1 / 4 : ℝ) * (∑ y : X, π x * T x y * (f y - f x) * (g y - g x)) +
+        (1 / 4 : ℝ) * (∑ y : X, π x * T x y * (f y - f x) * (g y - g x))
+      = ∑ y : X, (1 / 2 : ℝ) * (π x * T x y * (f y - f x) * (g y - g x)) := by
+        rw [Finset.mul_sum, ← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun _ _ ↦ by ring
+    _ = π x * ((1 / 2 : ℝ) * ∑ y : X, T x y * (f y - f x) * (g y - g x)) := by
+        rw [Finset.mul_sum, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun _ _ ↦ by ring
+
+/-- Factor-$2$ comparison for the symmetrized bilinear form `dirichletForm` (which in fact
+satisfies exact equality `dirichletForm_additiveReversibilization`); see
+`genDirichletForm_le_two_mul_additiveReversibilization_log` for the non-trivial Remark 3
+inequality on the non-reversible generator Dirichlet form $-\mathbf{E}_\pi[(\mathcal{L}_T f)
+\log f]$. -/
 theorem dirichletForm_le_two_mul_additiveReversibilization_log {T : Matrix X X ℝ}
     (hT : IsStochasticMatrix T) {π : X → ℝ} (hπ : IsProbDist π) (hpos : ∀ x, 0 < π x)
     {f : X → ℝ} (hf : ∀ x, 0 < f x) :
     dirichletForm T π f (fun x ↦ Real.log (f x)) ≤
       2 * dirichletForm (additiveReversibilization T π) π f (fun x ↦ Real.log (f x)) := by
-  simp only [dirichletForm_apply, additiveReversibilization_apply]
-  rw [Finset.mul_sum (s := Finset.univ)]
-  refine Finset.sum_le_sum fun x _ ↦ ?_
-  calc π x * ((1 / 2 : ℝ) * ∑ y : X, T x y * (f y - f x) * (Real.log (f y) - Real.log (f x)))
-      = ∑ y : X, π x * ((1 / 2 : ℝ) *
-          (T x y * (f y - f x) * (Real.log (f y) - Real.log (f x)))) := by
-        rw [Finset.mul_sum, Finset.mul_sum]
-    _ ≤ ∑ y : X, 2 * (π x * ((1 / 2 : ℝ) *
-          ((π x * T x y + π y * T y x) / (2 * π x) * (f y - f x) *
-            (Real.log (f y) - Real.log (f x))))) := by
-        refine Finset.sum_le_sum fun y _ ↦ ?_
-        have hmon : 0 ≤ (f y - f x) * (Real.log (f y) - Real.log (f x)) := by
-          rcases le_total (f x) (f y) with hxy | hyx
-          · exact mul_nonneg (sub_nonneg.mpr hxy) (sub_nonneg.mpr (Real.log_le_log (hf x) hxy))
-          · exact mul_nonneg_of_nonpos_of_nonpos (sub_nonpos.mpr hyx)
-              (sub_nonpos.mpr (Real.log_le_log (hf y) hyx))
-        have hden : 0 < 2 * π x := by linarith [hpos x]
-        have hcoeff : T x y ≤ 2 * ((π x * T x y + π y * T y x) / (2 * π x)) := by
-          rw [mul_div_assoc', le_div_iff₀ hden]
-          nlinarith [hpos x, hπ.nonneg y, hT.nonneg y x]
-        have hmul := mul_le_mul_of_nonneg_right hcoeff hmon
-        have hscaled := mul_le_mul_of_nonneg_left hmul
-          (mul_nonneg (hπ.nonneg x) (by norm_num : (0 : ℝ) ≤ 1 / 2))
-        linarith [show π x * (1 / 2 : ℝ) *
-            (T x y * ((f y - f x) * (Real.log (f y) - Real.log (f x)))) =
-            π x * ((1 / 2 : ℝ) * (T x y * (f y - f x) * (Real.log (f y) - Real.log (f x)))) by
-              ring,
-          show π x * (1 / 2 : ℝ) * ((2 * ((π x * T x y + π y * T y x) / (2 * π x))) *
-              ((f y - f x) * (Real.log (f y) - Real.log (f x)))) =
-            2 * (π x * ((1 / 2 : ℝ) * ((π x * T x y + π y * T y x) / (2 * π x) * (f y - f x) *
-              (Real.log (f y) - Real.log (f x))))) by ring]
-    _ = 2 * (π x * ((1 / 2 : ℝ) * ∑ y : X,
-          (π x * T x y + π y * T y x) / (2 * π x) * (f y - f x) *
-            (Real.log (f y) - Real.log (f x)))) := by
-        rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum]
+  have _ := hT
+  rw [dirichletForm_additiveReversibilization T hpos]
+  have hnn := dirichletForm_log_nonneg hT.nonneg hπ.nonneg hf
+  linarith
+
+private lemma stationary_sum_eq {T : Matrix X X ℝ} (hT : IsStochasticMatrix T)
+    {π : X → ℝ} (hstat : IsStationaryMeasure T π) (h : X → ℝ) :
+    ∑ x : X, ∑ y : X, π x * T x y * h y = ∑ x : X, ∑ y : X, π x * T x y * h x := by
+  calc ∑ x : X, ∑ y : X, π x * T x y * h y
+      = ∑ y : X, (∑ x : X, π x * T x y) * h y := by
+        rw [Finset.sum_comm]
+        exact Finset.sum_congr rfl fun y _ ↦ by rw [Finset.sum_mul]
+    _ = ∑ y : X, π y * h y := by
+        refine Finset.sum_congr rfl fun y _ ↦ ?_
+        have hst : ∑ x : X, π x * T x y = π y := by
+          simpa [Matrix.vecMul, dotProduct] using congrFun hstat y
+        rw [hst]
+    _ = ∑ x : X, (∑ y : X, T x y) * (π x * h x) := by
+        refine Finset.sum_congr rfl fun x _ ↦ by rw [hT.row_sum x, one_mul]
+    _ = ∑ x : X, ∑ y : X, π x * T x y * h x := by
+        refine Finset.sum_congr rfl fun x _ ↦ ?_
+        rw [Finset.sum_mul]
+        exact Finset.sum_congr rfl fun _ _ ↦ by ring
+
+/-- Invariance of the quadratic generator Dirichlet energy
+$\mathcal{E}^{\mathrm{gen}}_T(f, f) = \mathcal{E}_T(f)$ for any stationary chain (**Remark 3**).
+-/
+theorem genDirichletForm_self_eq_dirichletEnergy {T : Matrix X X ℝ} (hT : IsStochasticMatrix T)
+    {π : X → ℝ} (hstat : IsStationaryMeasure T π) (f : X → ℝ) :
+    genDirichletForm T π f f = dirichletEnergy T π f := by
+  have hgen : 2 * genDirichletForm T π f f =
+      ∑ x : X, ∑ y : X, π x * T x y * (2 * f x ^ 2 - 2 * f x * f y) := by
+    simp only [genDirichletForm_apply, generator_apply, Finset.sum_mul, Finset.mul_sum,
+      ← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+  have hdir : 2 * dirichletEnergy T π f =
+      ∑ x : X, ∑ y : X, π x * T x y * (f y ^ 2 - 2 * f x * f y + f x ^ 2) := by
+    simp only [dirichletEnergy_apply, expectation_apply, carreDuChamp_apply, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+  have hsq : ∑ x : X, ∑ y : X, π x * T x y * f y ^ 2 =
+      ∑ x : X, ∑ y : X, π x * T x y * f x ^ 2 :=
+    stationary_sum_eq hT hstat (fun x ↦ f x ^ 2)
+  have hdiff : 2 * dirichletEnergy T π f - 2 * genDirichletForm T π f f = 0 := by
+    rw [hdir, hgen]
+    have hsplit1 : (∑ x : X, ∑ y : X, π x * T x y * (f y ^ 2 - 2 * f x * f y + f x ^ 2)) =
+        (∑ x : X, ∑ y : X, π x * T x y * f y ^ 2) +
+          (∑ x : X, ∑ y : X, π x * T x y * (-2 * f x * f y + f x ^ 2)) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun _ _ ↦ ?_
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    have hsplit2 : (∑ x : X, ∑ y : X, π x * T x y * (2 * f x ^ 2 - 2 * f x * f y)) =
+        (∑ x : X, ∑ y : X, π x * T x y * f x ^ 2) +
+          (∑ x : X, ∑ y : X, π x * T x y * (-2 * f x * f y + f x ^ 2)) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun _ _ ↦ ?_
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    rw [hsplit1, hsplit2, hsq, sub_self]
+  linarith
+
+/-- Non-reversible lower bound
+$2\mathcal{E}_T(\sqrt{f}) \le \mathcal{E}^{\mathrm{gen}}_T(f, \log f)$
+for any stationary Markov chain and strictly positive $f$. -/
+theorem two_mul_dirichletEnergy_sqrt_le_genDirichletForm_log {T : Matrix X X ℝ}
+    (hT : IsStochasticMatrix T) {π : X → ℝ} (hπ_nn : ∀ x, 0 ≤ π x)
+    (hstat : IsStationaryMeasure T π) {f : X → ℝ} (hf : ∀ x, 0 < f x) :
+    2 * dirichletEnergy T π (fun x ↦ Real.sqrt (f x)) ≤
+      genDirichletForm T π f (fun x ↦ Real.log (f x)) := by
+  have hgen : genDirichletForm T π f (fun x ↦ Real.log (f x)) =
+      ∑ x : X, ∑ y : X, π x * T x y * ((f x - f y) * Real.log (f x)) := by
+    simp only [genDirichletForm_apply, generator_apply, Finset.sum_mul, Finset.mul_sum,
+      ← Finset.sum_neg_distrib]
+    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+  have hlin := stationary_sum_eq hT hstat f
+  have hflog := stationary_sum_eq hT hstat (fun x ↦ f x * Real.log (f x))
+  have hgen_gibbs : genDirichletForm T π f (fun x ↦ Real.log (f x)) =
+      ∑ x : X, ∑ y : X, π x * T x y *
+        (f y * (Real.log (f y) - Real.log (f x)) + f x - f y) := by
+    rw [hgen]
+    have hsplit : (∑ x : X, ∑ y : X, π x * T x y *
+          (f y * (Real.log (f y) - Real.log (f x)) + f x - f y)) =
+        (∑ x : X, ∑ y : X, π x * T x y * (f y * Real.log (f y))) -
+          (∑ x : X, ∑ y : X, π x * T x y * (f y * Real.log (f x))) +
+          ((∑ x : X, ∑ y : X, π x * T x y * f x) -
+            (∑ x : X, ∑ y : X, π x * T x y * f y)) := by
+      simp_rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+    rw [hsplit, hflog, hlin, sub_self, add_zero]
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun _ _ ↦ ?_
+    rw [← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  have hsqrt : 2 * dirichletEnergy T π (fun x ↦ Real.sqrt (f x)) =
+      ∑ x : X, ∑ y : X, π x * T x y * (Real.sqrt (f y) - Real.sqrt (f x)) ^ 2 := by
+    simp only [dirichletEnergy_apply, expectation_apply, carreDuChamp_apply, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+  rw [hsqrt, hgen_gibbs]
+  refine Finset.sum_le_sum fun x _ ↦ Finset.sum_le_sum fun y _ ↦ ?_
+  refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg (hπ_nn x) (hT.nonneg x y))
+  set u : ℝ := Real.sqrt (f x)
+  set v : ℝ := Real.sqrt (f y)
+  have hu : 0 < u := Real.sqrt_pos.mpr (hf x)
+  have hv : 0 < v := Real.sqrt_pos.mpr (hf y)
+  have husq : u ^ 2 = f x := Real.sq_sqrt (hf x).le
+  have hvsq : v ^ 2 = f y := Real.sq_sqrt (hf y).le
+  have hlog := Real.log_le_sub_one_of_pos (div_pos hu hv)
+  rw [Real.log_div hu.ne' hv.ne'] at hlog
+  have hmul : 2 * v ^ 2 * (Real.log u - Real.log v) ≤ 2 * v ^ 2 * (u / v - 1) :=
+    mul_le_mul_of_nonneg_left hlog (by positivity)
+  have hrhs : 2 * v ^ 2 * (u / v - 1) = 2 * u * v - 2 * v ^ 2 := by
+    field_simp [hv.ne']
+  have hlog_fx : Real.log (f x) = 2 * Real.log u := by
+    rw [← husq, Real.log_pow]; push_cast; ring
+  have hlog_fy : Real.log (f y) = 2 * Real.log v := by
+    rw [← hvsq, Real.log_pow]; push_cast; ring
+  rw [hlog_fx, hlog_fy, ← husq, ← hvsq]
+  linarith
+
+/-- Nonnegativity of the non-reversible entropy dissipation
+$\mathcal{E}^{\mathrm{gen}}_T(f, \log f) = -\mathbf{E}_\pi[(\mathcal{L}_T f)\log f] \ge 0$ for
+any stationary Markov chain and strictly positive $f$. -/
+theorem genDirichletForm_log_nonneg {T : Matrix X X ℝ} (hT : IsStochasticMatrix T)
+    {π : X → ℝ} (hπ_nn : ∀ x, 0 ≤ π x) (hstat : IsStationaryMeasure T π)
+    {f : X → ℝ} (hf : ∀ x, 0 < f x) :
+    0 ≤ genDirichletForm T π f (fun x ↦ Real.log (f x)) :=
+  (mul_nonneg zero_le_two (dirichletEnergy_nonneg hT.nonneg hπ_nn _)).trans
+    (two_mul_dirichletEnergy_sqrt_le_genDirichletForm_log hT hπ_nn hstat hf)
+
+/-- Factor-$2$ comparison for the genuine non-reversible generator Dirichlet form:
+$\mathcal{E}^{\mathrm{gen}}_T(f, \log f) \le
+2\,\mathcal{E}^{\mathrm{gen}}_{\widehat{T}}(f, \log f)$ (**Remark 3**). -/
+theorem genDirichletForm_le_two_mul_additiveReversibilization_log {T : Matrix X X ℝ}
+    (hT : IsStochasticMatrix T) {π : X → ℝ} (hπ : IsProbDist π) (hpos : ∀ x, 0 < π x)
+    (hstat : IsStationaryMeasure T π) {f : X → ℝ} (hf : ∀ x, 0 < f x) :
+    genDirichletForm T π f (fun x ↦ Real.log (f x)) ≤
+      2 * genDirichletForm (additiveReversibilization T π) π f (fun x ↦ Real.log (f x)) := by
+  have hrevhat := isReversibleMeasure_additiveReversibilization T hpos
+  rw [genDirichletForm_eq_dirichletForm_of_reversible hrevhat,
+    dirichletForm_additiveReversibilization T hpos]
+  have hadj_nn : 0 ≤ -expectation π (fun x ↦ f x * generator T (fun y ↦ Real.log (f y)) x) := by
+    have heq : -expectation π (fun x ↦ f x * generator T (fun y ↦ Real.log (f y)) x) =
+        ∑ x : X, ∑ y : X, π x * T x y *
+          (f x * (Real.log (f x) - Real.log (f y)) + f y - f x) := by
+      have hlin := stationary_sum_eq hT hstat f
+      have h1 : -expectation π (fun x ↦ f x * generator T (fun y ↦ Real.log (f y)) x) =
+          ∑ x : X, ∑ y : X, π x * T x y * (f x * (Real.log (f x) - Real.log (f y))) := by
+        simp only [expectation_apply, generator_apply, Finset.mul_sum, ← Finset.sum_neg_distrib]
+        exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+      rw [h1]
+      have hsplit : (∑ x : X, ∑ y : X, π x * T x y *
+            (f x * (Real.log (f x) - Real.log (f y)) + f y - f x)) =
+          (∑ x : X, ∑ y : X, π x * T x y * (f x * (Real.log (f x) - Real.log (f y)))) +
+            ((∑ x : X, ∑ y : X, π x * T x y * f y) -
+              (∑ x : X, ∑ y : X, π x * T x y * f x)) := by
+        simp_rw [← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+        exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+      rw [hsplit, hlin, sub_self, add_zero]
+    rw [heq]
+    refine Finset.sum_nonneg fun x _ ↦ Finset.sum_nonneg fun y _ ↦ ?_
+    refine mul_nonneg (mul_nonneg (hπ.nonneg x) (hT.nonneg x y)) ?_
+    have hlog := Real.log_le_sub_one_of_pos (div_pos (hf y) (hf x))
+    rw [Real.log_div (hf y).ne' (hf x).ne'] at hlog
+    have hmul := mul_le_mul_of_nonneg_left hlog (hf x).le
+    have hrhs : f x * (f y / f x - 1) = f y - f x := by field_simp [(hf x).ne']
+    linarith
+  have hsum : genDirichletForm T π f (fun x ↦ Real.log (f x)) +
+      (-expectation π (fun x ↦ f x * generator T (fun y ↦ Real.log (f y)) x)) =
+      2 * dirichletForm T π f (fun x ↦ Real.log (f x)) := by
+    have hgen : genDirichletForm T π f (fun x ↦ Real.log (f x)) =
+        ∑ x : X, ∑ y : X, π x * T x y * ((f x - f y) * Real.log (f x)) := by
+      simp only [genDirichletForm_apply, generator_apply, Finset.sum_mul, Finset.mul_sum,
+        ← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+    have hadj : -expectation π (fun x ↦ f x * generator T (fun y ↦ Real.log (f y)) x) =
+        ∑ x : X, ∑ y : X, π x * T x y * (f x * (Real.log (f x) - Real.log (f y))) := by
+      simp only [expectation_apply, generator_apply, Finset.mul_sum, ← Finset.sum_neg_distrib]
+      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+    have hdir : 2 * dirichletForm T π f (fun x ↦ Real.log (f x)) =
+        ∑ x : X, ∑ y : X, π x * T x y *
+          (f y * Real.log (f y) + f x * Real.log (f x) -
+            f y * Real.log (f x) - f x * Real.log (f y)) := by
+      simp only [dirichletForm_apply, Finset.mul_sum]
+      exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
+    have hflog := stationary_sum_eq hT hstat (fun x ↦ f x * Real.log (f x))
+    rw [hgen, hadj, hdir]
+    have hlhs : (∑ x : X, ∑ y : X, π x * T x y * ((f x - f y) * Real.log (f x))) +
+        (∑ x : X, ∑ y : X, π x * T x y * (f x * (Real.log (f x) - Real.log (f y)))) =
+        (∑ x : X, ∑ y : X, π x * T x y * (f x * Real.log (f x))) +
+          (∑ x : X, ∑ y : X, π x * T x y *
+            (f x * Real.log (f x) - f y * Real.log (f x) - f x * Real.log (f y))) := by
+      rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun _ _ ↦ ?_
+      rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    have hrhs : (∑ x : X, ∑ y : X, π x * T x y *
+          (f y * Real.log (f y) + f x * Real.log (f x) -
+            f y * Real.log (f x) - f x * Real.log (f y))) =
+        (∑ x : X, ∑ y : X, π x * T x y * (f y * Real.log (f y))) +
+          (∑ x : X, ∑ y : X, π x * T x y *
+            (f x * Real.log (f x) - f y * Real.log (f x) - f x * Real.log (f y))) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun _ _ ↦ ?_
+      rw [← Finset.sum_add_distrib]
+      exact Finset.sum_congr rfl fun _ _ ↦ by ring
+    rw [hlhs, hrhs, hflog]
+  linarith
 
 private lemma isLeast_invModLogSobolevConst_of_stationary {T : Matrix X X ℝ}
     (hT : IsStochasticMatrix T) (hIrr : T.IsIrreducible) {π : X → ℝ} (hπ : IsProbDist π)
     (hstat : IsStationaryMeasure T π) :
     IsLeast {c : ℝ | 0 ≤ c ∧ ∀ f : X → ℝ, (∀ x, 0 < f x) →
-      entropy π f ≤ c * dirichletForm T π f (fun x ↦ Real.log (f x))}
+      entropy π f ≤ c * genDirichletForm T π f (fun x ↦ Real.log (f x))}
       (invModLogSobolevConst T π) := by
   have hpos := prob_pos_of_stationary hT hIrr hπ hstat
   have hThat := isStochasticMatrix_additiveReversibilization hT hπ hpos hstat
   have hIrrhat := isIrreducible_additiveReversibilization hT hIrr hπ hpos hstat
   have hrevhat := isReversibleMeasure_additiveReversibilization T hpos
   let S : Set ℝ := {c : ℝ | 0 ≤ c ∧ ∀ f : X → ℝ, (∀ x, 0 < f x) →
-    entropy π f ≤ c * dirichletForm T π f (fun x ↦ Real.log (f x))}
+    entropy π f ≤ c * genDirichletForm T π f (fun x ↦ Real.log (f x))}
   have hne : S.Nonempty := by
-    refine ⟨invLogSobolevConst (additiveReversibilization T π) π / 4,
+    refine ⟨invLogSobolevConst (additiveReversibilization T π) π / 2,
       div_nonneg (invLogSobolevConst_nonneg hThat hIrrhat hπ hrevhat) (by norm_num), fun f hf ↦ ?_⟩
     have hlsi := entropy_le_invLogSobolevConst_mul hThat hIrrhat hπ hrevhat hf
     rw [dirichletEnergy_additiveReversibilization T hpos] at hlsi
-    have h4 := four_mul_dirichletEnergy_sqrt_le hT.nonneg hπ.nonneg hf
+    have h2 := two_mul_dirichletEnergy_sqrt_le_genDirichletForm_log hT hπ.nonneg hstat hf
     have ht_nn := invLogSobolevConst_nonneg hThat hIrrhat hπ hrevhat
     nlinarith
   have hclosed : IsClosed S := by
     have heq : S = Set.Ici 0 ∩ ⋂ (f : X → ℝ) (_ : ∀ x, 0 < f x),
-        {c : ℝ | entropy π f ≤ c * dirichletForm T π f (fun x ↦ Real.log (f x))} := by
+        {c : ℝ | entropy π f ≤ c * genDirichletForm T π f (fun x ↦ Real.log (f x))} := by
       ext c; simp [S]
     rw [heq]
     exact isClosed_Ici.inter (isClosed_iInter fun f ↦ isClosed_iInter fun _ ↦
@@ -992,7 +1273,9 @@ private lemma isLeast_invModLogSobolevConst_of_stationary {T : Matrix X X ℝ}
 
 /-- Factor-$2$ comparison
 $\mathrm{t}_{\mathrm{MLS}}(\widehat{T}, \pi) \le 2 \mathrm{t}_{\mathrm{MLS}}(T, \pi)$
-under additive reversibilization (**Remark 3**). -/
+under additive reversibilization (**Remark 3**), using the genuine non-reversible
+entropy-dissipation constant `invModLogSobolevConst T π` defined via
+`genDirichletForm T π f (Real.log ∘ f)`. -/
 theorem invModLogSobolevConst_additiveReversibilization_le {T : Matrix X X ℝ}
     (hT : IsStochasticMatrix T) (hIrr : T.IsIrreducible) {π : X → ℝ} (hπ : IsProbDist π)
     (hstat : IsStationaryMeasure T π) :
@@ -1000,19 +1283,21 @@ theorem invModLogSobolevConst_additiveReversibilization_le {T : Matrix X X ℝ}
   have hpos := prob_pos_of_stationary hT hIrr hπ hstat
   have hleast := isLeast_invModLogSobolevConst_of_stationary hT hIrr hπ hstat
   have hmls_nn := hleast.1.1
+  have hrevhat := isReversibleMeasure_additiveReversibilization T hpos
   refine (isLeast_invModLogSobolevConst
     (isStochasticMatrix_additiveReversibilization hT hπ hpos hstat)
     (isIrreducible_additiveReversibilization hT hIrr hπ hpos hstat)
-    hπ (isReversibleMeasure_additiveReversibilization T hpos)).2 ⟨by positivity, fun f hf ↦ ?_⟩
+    hπ hrevhat).2 ⟨by positivity, fun f hf ↦ ?_⟩
   calc entropy π f
-      ≤ invModLogSobolevConst T π * dirichletForm T π f (fun x ↦ Real.log (f x)) :=
+      ≤ invModLogSobolevConst T π * genDirichletForm T π f (fun x ↦ Real.log (f x)) :=
         hleast.1.2 f hf
     _ ≤ invModLogSobolevConst T π *
-          (2 * dirichletForm (additiveReversibilization T π) π f (fun x ↦ Real.log (f x))) :=
+          (2 * genDirichletForm (additiveReversibilization T π) π f (fun x ↦ Real.log (f x))) :=
         mul_le_mul_of_nonneg_left
-          (dirichletForm_le_two_mul_additiveReversibilization_log hT hπ hpos hf) hmls_nn
+          (genDirichletForm_le_two_mul_additiveReversibilization_log hT hπ hpos hstat hf) hmls_nn
     _ = (2 * invModLogSobolevConst T π) *
-          dirichletForm (additiveReversibilization T π) π f (fun x ↦ Real.log (f x)) := by ring
+          dirichletForm (additiveReversibilization T π) π f (fun x ↦ Real.log (f x)) := by
+        rw [genDirichletForm_eq_dirichletForm_of_reversible hrevhat]; ring
 
 /-- **Remark 3 (Theorem 2 for non-reversible chains)**: for any irreducible row-stochastic $T$
 with stationary distribution $\pi$ and $\widehat{d} \ge 2$,
@@ -1045,12 +1330,42 @@ theorem invLogSobolevConst_le_thirty_mul_of_nonreversible {T : Matrix X X ℝ}
     _ = 30 * invModLogSobolevConst T π *
           Real.log (sparsityParam (additiveReversibilization T π)) := by ring
 
+/-- Unconditional version of Remark 3 (Theorem 2 for non-reversible chains) valid for all
+irreducible row-stochastic chains via `max (sparsityParam (additiveReversibilization T π)) 2`. -/
+theorem invLogSobolevConst_le_thirty_mul_of_nonreversible_max_two {T : Matrix X X ℝ}
+    (hT : IsStochasticMatrix T) (hIrr : T.IsIrreducible) {π : X → ℝ} (hπ : IsProbDist π)
+    (hstat : IsStationaryMeasure T π) :
+    invLogSobolevConst T π ≤
+      30 * invModLogSobolevConst T π *
+        Real.log (max (sparsityParam (additiveReversibilization T π)) 2) := by
+  have hpos := prob_pos_of_stationary hT hIrr hπ hstat
+  have hlog_nn : 0 ≤ Real.log (max (sparsityParam (additiveReversibilization T π)) 2) :=
+    Real.log_nonneg (by linarith [le_max_right (sparsityParam (additiveReversibilization T π)) 2])
+  calc invLogSobolevConst T π
+      = invLogSobolevConst (additiveReversibilization T π) π :=
+        (invLogSobolevConst_additiveReversibilization T hpos).symm
+    _ ≤ 15 * invModLogSobolevConst (additiveReversibilization T π) π *
+          Real.log (max (sparsityParam (additiveReversibilization T π)) 2) :=
+        (invLogSobolevConst_bounds_max_two
+          (isStochasticMatrix_additiveReversibilization hT hπ hpos hstat)
+          (isIrreducible_additiveReversibilization hT hIrr hπ hpos hstat)
+          hπ (isReversibleMeasure_additiveReversibilization T hpos)).2
+    _ ≤ 15 * (2 * invModLogSobolevConst T π) *
+          Real.log (max (sparsityParam (additiveReversibilization T π)) 2) :=
+        mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left
+            (invModLogSobolevConst_additiveReversibilization_le hT hIrr hπ hstat) (by norm_num))
+          hlog_nn
+    _ = 30 * invModLogSobolevConst T π *
+          Real.log (max (sparsityParam (additiveReversibilization T π)) 2) := by ring
+
 /-! #### Conjecture 1 and Peres–Tetali implication -/
 
-/-- **Conjecture 1** (`\label{conjecture}`): There exists a universal constant $c < \infty$ such
+/-- **Conjecture 1** (Section 1, eq. (12)): There exists a universal constant $c < \infty$ such
 that for every finite irreducible reversible Markov chain with $d \ge 2$ and strictly positive
 Ollivier–Ricci curvature $\tilde{\kappa} > 0$,
 $\mathrm{t}_{\mathrm{LS}}(T, \pi) \le \frac{c \log d}{\tilde{\kappa}}$. -/
+@[expose, nolint defsWithUnderscore]
 def OllivierRicciLogSobolevConjecture : Prop :=
   ∃ c : ℝ, 0 < c ∧ ∀ (n : ℕ) (T : Matrix (Fin n) (Fin n) ℝ) (π : Fin n → ℝ),
     IsStochasticMatrix T → T.IsIrreducible → IsProbDist π → IsReversibleMeasure T π →

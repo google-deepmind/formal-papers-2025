@@ -62,7 +62,7 @@ functions into `WeightedSobolevSpace φ ψ γ`.
   weights*, J. Complexity 30 (2014).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -75,7 +75,7 @@ namespace Papers.arxiv_2503_05334
 
 /-- Explicit direct-sum `L^2` feature space `⊕_{u ⊆ Fin s} L^2(ℝ^{|u|}, volume)` representing the
 weighted unanchored Sobolev space. -/
-@[nolint unusedArguments]
+@[nolint unusedArguments defsWithUnderscore]
 abbrev SobolevFeatureSpace {s : ℕ} (_φ : ℝ → ℝ) (_ψ : Fin s → ℝ → ℝ)
     (_γ : Finset (Fin s) → ℝ) : Type :=
   PiLp 2 (fun u : Finset (Fin s) ↦ Lp ℝ 2 (Measure.pi fun _ : u ↦ (volume : Measure ℝ)))
@@ -126,6 +126,7 @@ lemma memLp_sobolevFeatureComponent {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s →
   exact hprod_mem.const_mul (√(γ u))
 
 /-- The `u`-th `L^2(ℝ^{|u|}, volume)` component of the reproducing feature vector at `y`. -/
+@[nolint defsWithUnderscore]
 def sobolevFeatureComponent {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ)
     (γ : Finset (Fin s) → ℝ) [IsProbDensity φ] [IsPositiveWeight ψ] [StrongerCondition φ ψ]
     (u : Finset (Fin s)) (y : Fin s → ℝ) :
@@ -143,6 +144,7 @@ lemma sobolevFeatureComponent_coeFn {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s →
 
 /-- The explicit feature vector in `SobolevFeatureSpace φ ψ γ` representing point evaluation
 at `y : Fin s → ℝ`. -/
+@[nolint defsWithUnderscore]
 def sobolevFeatureVector {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ)
     (γ : Finset (Fin s) → ℝ) [IsProbDensity φ] [IsPositiveWeight ψ] [StrongerCondition φ ψ]
     (y : Fin s → ℝ) : SobolevFeatureSpace φ ψ γ :=
@@ -152,13 +154,13 @@ lemma sobolevFeatureVector_def {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ 
     (γ : Finset (Fin s) → ℝ) [IsProbDensity φ] [IsPositiveWeight ψ] [StrongerCondition φ ψ]
     (y : Fin s → ℝ) :
     sobolevFeatureVector φ ψ γ y =
-      WithLp.toLp 2 (fun u ↦ sobolevFeatureComponent φ ψ γ u y) := rfl
+      WithLp.toLp 2 (fun u ↦ sobolevFeatureComponent φ ψ γ u y) := by rfl
 
 @[simp]
 lemma sobolevFeatureVector_apply {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ → ℝ)
     (γ : Finset (Fin s) → ℝ) [IsProbDensity φ] [IsPositiveWeight ψ] [StrongerCondition φ ψ]
     (y : Fin s → ℝ) (u : Finset (Fin s)) :
-    sobolevFeatureVector φ ψ γ y u = sobolevFeatureComponent φ ψ γ u y := rfl
+    sobolevFeatureVector φ ψ γ y u = sobolevFeatureComponent φ ψ γ u y := by rfl
 
 /-- Inner product of two explicit feature vectors equals the Nichols--Kuo reproducing kernel
 `sobolevKernel φ ψ γ x y`. -/
@@ -864,7 +866,7 @@ private def equivFeatureSpace {s : ℕ} (φ : ℝ → ℝ) (ψ : Fin s → ℝ �
 
 /-- Canonical isometric isomorphism between the weighted unanchored Sobolev space
 `WeightedSobolevSpace φ ψ γ` and the explicit `L^2` feature space `SobolevFeatureSpace φ ψ γ`. -/
-@[no_expose]
+@[nolint defsWithUnderscore]
 def sobolevFeatureEquiv {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin s → ℝ → ℝ}
     {γ : Finset (Fin s) → ℝ} [IsProbDensity φ] [IsPositiveWeight ψ]
     [IsPositiveWeights γ] [StrongerCondition φ ψ] :

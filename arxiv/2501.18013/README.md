@@ -1,9 +1,9 @@
-# Formalization of `arXiv:2501.18013` — *A comprehensive numerical investigation of a coupled mathematical model of neuronal excitability*
+# Formalization of `arXiv:2501.18013v1` — *A comprehensive numerical investigation of a coupled mathematical model of neuronal excitability*
 
 - **Paper**: Burcu Gürbüz, Aytül Gökçe, and Mahmut Modanlı, *A comprehensive numerical
   investigation of a coupled mathematical model of neuronal excitability*
-  ([arXiv:2501.18013](https://arxiv.org/abs/2501.18013), source `fhnbg.tex`)
-- **Root module**: `Papers/arxiv-2501.18013.lean` (`Papers.arxiv_2501_18013`)
+  ([arXiv:2501.18013v1](https://arxiv.org/abs/2501.18013), source `fhnbg.tex`)
+- **Modules**: `Papers/arxiv_2501_18013/*.lean` (`Papers.arxiv_2501_18013`)
 - **Axioms**: standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no
   `sorry` or custom axioms.
 - **Scope**: Scoped, `sorry`-free formalization of the main analytical and numerical formulations in
@@ -27,9 +27,9 @@
 
 The notes below record algebraic typos, omitted terms, and over-strong literal inequalities observed
 in the compiled LaTeX source of Burcu Gürbüz, Aytül Gökçe, and Mahmut Modanlı, *A comprehensive
-numerical investigation of a coupled mathematical model of neuronal excitability* (`arXiv:2501.18013`,
+numerical investigation of a coupled mathematical model of neuronal excitability* (`arXiv:2501.18013v1`,
 staged at `fhnbg.tex`), together with the corresponding
-machine-checked counterexamples and amended theorems in `Papers/arxiv-2501.18013/`.
+machine-checked counterexamples and amended theorems in `Papers/arxiv_2501_18013/`.
 
 ---
 
@@ -191,11 +191,11 @@ listed above as a formalization note.)*
 
 - **Title**: *A comprehensive numerical investigation of a coupled mathematical model of neuronal excitability*
 - **Author(s)**: Burcu Gürbüz, Aytül Gökçe, and Mahmut Modanlı
-- **Source**: [https://arxiv.org/abs/2501.18013](https://arxiv.org/abs/2501.18013) (`arXiv:2501.18013`, 2025-01-29)
+- **Source**: [https://arxiv.org/abs/2501.18013](https://arxiv.org/abs/2501.18013) (`arXiv:2501.18013v1`, 2025-01-29)
 - **Copyright**: Copyright © 2025 Burcu Gürbüz, Aytül Gökçe, and Mahmut Modanlı (retained by the original author(s) / copyright holder(s) under CC BY 4.0).
 - **Source Paper License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original preprint is provided under CC BY 4.0 subject to its disclaimer of warranties and limitation of liability (Section 5 of [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv-2501.18013.lean` and `Papers/arxiv-2501.18013/**/*.lean`) and accompanying `README.md` is a modified, adapted work generated autonomously by AI from the source preprint: informal definitions, equations, and theorems were translated into Lean 4 declarations with machine-checked proofs (and source statement discrepancies and repaired statements recorded in `## Formalization Notes`). Original paper source files are not redistributed here. Nothing in this formalization implies endorsement by, or affiliation with, the original authors or copyright holders.
+- **Modifications / Adaptation Notice**: The Lean 4 modules (`Papers/arxiv_2501_18013/*.lean`) and accompanying `README.md` is a modified, adapted work generated autonomously by AI from the source preprint: informal definitions, equations, and theorems were translated into Lean 4 declarations with machine-checked proofs (and source statement discrepancies and repaired statements recorded in `## Formalization Notes`). Original paper source files are not redistributed here. Nothing in this formalization implies endorsement by, or affiliation with, the original authors or copyright holders.
 
 ## Overview
 
@@ -218,10 +218,11 @@ listed above as a formalization note.)*
      outside (`fhnEquilibrium_stable_of_trace_neg`) and positive-real-part eigenvalues between the
      Hopf thresholds (`fhnEquilibrium_unstable_eigenvalues_of_trace_pos`).
    - Encloses both Hopf bifurcations (`HB₁` at `I ∈ (0.102, 0.103)`, `HB₂` at
-     `I ∈ (0.496, 0.497)`, imaginary frequency `ω ∈ (11.11, 11.12)`) and certifies the dynamics
-     at `I = 0.05` (stable focus), `I = 0.2` (unstable node), and `I = 0.6` (stable node) for
-     the benchmark parameters `a = 0.22`, `γ = 1.18`, `μ = 0.008` (`benchmarkA`, `benchmarkGamma`,
-     `benchmarkMu` with `*_def` lemmas).
+     `I ∈ (0.496, 0.497)`, imaginary frequency `ω ∈ (11.11, 11.12)`) and certifies the dynamics,
+     Jacobian trace/determinant signs, and characteristic eigenvalues at `I = 0.05` (stable focus),
+     `I = 0.2` (unstable node), and `I = 0.6` (stable node) for the benchmark parameters
+     `a = 0.22`, `γ = 1.18`, `μ = 0.008` (`benchmarkA`, `benchmarkGamma`, `benchmarkMu` with
+     `*_def` lemmas).
 3. **Taylor polynomial collocation and convergence (`TaylorCollocation.lean`)**:
    - Defines uniform collocation nodes `collocationNode`, truncated Taylor polynomials
      `taylorApproxPoly`, monomial row vectors `monomialRow`, the operational differentiation
@@ -236,7 +237,8 @@ listed above as a formalization note.)*
      `benchmark_taylorCollocation_N1_existsUnique`.
    - Proves the uniform `L_∞([d, e])` repaired convergence bound `taylorCollocation_error_bound`
      (identifying `exactTaylorPoly` with Mathlib's `taylorWithinEval` and applying Lagrange's
-     Taylor remainder theorem), connects it to the `N = 1` benchmark solution
+     Taylor remainder theorem), applies it to the `N = 1` benchmark collocation solution for any
+     `C^2` pair matching the FHN initial data and ODE derivative at `t = 0`
      (`benchmark_taylorCollocation_N1_error_bound`), and proves amended Corollaries 2–3
      (`taylorCollocation_exact_on_poly`, `isTaylorCollocationSolution_of_poly_fhnField`,
      `taylorCollocation_exactCoeff_eq_taylor`, `taylorCollocation_error_bound_of_exactCoeff`).
@@ -251,16 +253,16 @@ listed above as a formalization note.)*
 
 ## Paper-to-Lean Correspondence
 
-| Paper Item (`arXiv:2501.18013`, `fhnbg.tex`) | Primary Lean Module | Key Declarations |
+| Paper Item (`arXiv:2501.18013v1`, `fhnbg.tex`) | Primary Lean Module | Key Declarations |
 |:--- |:--- |:--- |
-| Sec. 2.1, Model Eq. (1), Eq. (3), Eq. (5) | `Papers/arxiv-2501.18013/Model.lean` | `fhnNonlin`, `fhnField`, `fhnJacobian`, `hasFDerivAt_fhnField`, `fhnField_eq_zero_iff` |
-| Sec. 2.1, `I = 0` equilibria & stability of `(0, 0)` (lines 242–258) | `Papers/arxiv-2501.18013/Model.lean` | `fhnSteady_zero_current_factor`, `fhnField_zero_current_eq_zero_iff`, `fhnField_zero_current_unique_eq_of_lt`, `isLocallyAsymptoticallyStable_fhnField_zero`, `fhnJacobian_zero_hurwitz_trichotomy` |
-| Sec. 2.1–2.2, General `I` equilibrium curve & Hopf locus (lines 256–298) | `Papers/arxiv-2501.18013/Bifurcation.lean` | `fhnSteadyCurrent`, `strictMono_fhnSteadyCurrent`, `existsUnique_fhnEquilibrium_of_mul_lt_three`, `fhnHopfCondition_iff`, `fhnHopf_purelyImaginary_eigenvalues`, `fhnEquilibrium_stable_of_trace_neg`, `fhnEquilibrium_unstable_eigenvalues_of_trace_pos` |
-| Sec. 2.1–2.2, Benchmark regimes (`a=0.22`, `γ=1.18`, `μ=0.008`, `I ∈ {0.05, 0.2, 0.6}`) | `Papers/arxiv-2501.18013/Bifurcation.lean` | `benchmark_existsUnique_equilibrium`, `benchmark_hopf_points`, `benchmark_I005_stableFocus`, `benchmark_I020_unstableNode`, `benchmark_I060_stableNode` |
-| Sec. 3.1, Eqs. (10)–(18) (operational matrices & collocation) | `Papers/arxiv-2501.18013/TaylorCollocation.lean` | `collocationNode`, `taylorApproxPoly`, `monomialRow`, `diffShiftMatrix`, `collocationMatrix`, `collocationMatrix_mulVec_eq`, `polyMulCoeff`, `fhnNonlin_taylorApproxPoly_eq_sum`, `IsTaylorCollocationSolution`, `isTaylorCollocationSolution_iff_fhnField`, `benchmark_taylorCollocation_N1_existsUnique` |
-| Sec. 3.2, Theorem 1 (Eq. (19)) & Corollaries 2–3 | `Papers/arxiv-2501.18013/TaylorCollocation.lean` | `exactTaylorPoly`, `taylorCollocation_error_bound`, `benchmark_taylorCollocation_N1_error_bound`, `taylorCollocation_exact_on_poly`, `isTaylorCollocationSolution_of_poly_fhnField`, `taylorCollocation_exactCoeff_eq_taylor`, `taylorCollocation_error_bound_of_exactCoeff` |
-| Sec. 4, Grid `W^τ`, norm Eq. (22), scheme Eq. (24) | `Papers/arxiv-2501.18013/DifferenceScheme.lean` | `gridPoint`, `discreteL2τNorm`, `discreteL2τNorm_eq_euclidean_smul`, `fhnSchemeV`, `fhnSchemeW`, `fhnScheme_step_v`, `fhnScheme_step_w` |
-| Sec. 4, Stability Theorem 4(i)–(ii), Eqs. (26)–(35) | `Papers/arxiv-2501.18013/DifferenceScheme.lean` | `fhnSchemeV_eq_sum`, `fhnSchemeV_stability_norm`, `fhnSchemeV_stability_L2tau`, `fhnSchemeW_eq_sum`, `fhnSchemeW_stability_norm`, `fhnSchemeW_stability_L2tau` |
+| Sec. 2.1, Model Eq. (1), Eq. (3), Eq. (5) | `Papers/arxiv_2501_18013/Model.lean` | `fhnNonlin`, `fhnField`, `fhnJacobian`, `hasFDerivAt_fhnField`, `fhnField_eq_zero_iff` |
+| Sec. 2.1, `I = 0` equilibria & stability of `(0, 0)` (lines 242–258) | `Papers/arxiv_2501_18013/Model.lean` | `fhnSteady_zero_current_factor`, `fhnField_zero_current_eq_zero_iff`, `fhnField_zero_current_unique_eq_of_lt`, `isLocallyAsymptoticallyStable_fhnField_zero`, `fhnJacobian_zero_hurwitz_trichotomy` |
+| Sec. 2.1–2.2, General `I` equilibrium curve & Hopf locus (lines 256–298) | `Papers/arxiv_2501_18013/Bifurcation.lean` | `fhnSteadyCurrent`, `strictMono_fhnSteadyCurrent`, `existsUnique_fhnEquilibrium_of_mul_lt_three`, `fhnHopfCondition_iff`, `fhnHopf_purelyImaginary_eigenvalues`, `fhnEquilibrium_stable_of_trace_neg`, `fhnEquilibrium_unstable_eigenvalues_of_trace_pos` |
+| Sec. 2.1–2.2, Benchmark regimes (`a=0.22`, `γ=1.18`, `μ=0.008`, `I ∈ {0.05, 0.2, 0.6}`) | `Papers/arxiv_2501_18013/Bifurcation.lean` | `benchmark_existsUnique_equilibrium`, `benchmark_hopf_points`, `benchmark_I005_stableFocus`, `benchmark_I020_unstableNode`, `benchmark_I060_stableNode` |
+| Sec. 3.1, Eqs. (10)–(18) (operational matrices & collocation) | `Papers/arxiv_2501_18013/TaylorCollocation.lean` | `collocationNode`, `taylorApproxPoly`, `monomialRow`, `diffShiftMatrix`, `collocationMatrix`, `collocationMatrix_mulVec_eq`, `polyMulCoeff`, `fhnNonlin_taylorApproxPoly_eq_sum`, `IsTaylorCollocationSolution`, `isTaylorCollocationSolution_iff_fhnField`, `benchmark_taylorCollocation_N1_existsUnique` |
+| Sec. 3.2, Theorem 1 (Eq. (19)) & Corollaries 2–3 | `Papers/arxiv_2501_18013/TaylorCollocation.lean` | `exactTaylorPoly`, `taylorCollocation_error_bound`, `benchmark_taylorCollocation_N1_error_bound`, `taylorCollocation_exact_on_poly`, `isTaylorCollocationSolution_of_poly_fhnField`, `taylorCollocation_exactCoeff_eq_taylor`, `taylorCollocation_error_bound_of_exactCoeff` |
+| Sec. 4, Grid `W^τ`, norm Eq. (22), scheme Eq. (24) | `Papers/arxiv_2501_18013/DifferenceScheme.lean` | `gridPoint`, `discreteL2τNorm`, `discreteL2τNorm_eq_euclidean_smul`, `fhnSchemeV`, `fhnSchemeW`, `fhnScheme_step_v`, `fhnScheme_step_w` |
+| Sec. 4, Stability Theorem 4(i)–(ii), Eqs. (26)–(35) | `Papers/arxiv_2501_18013/DifferenceScheme.lean` | `fhnSchemeV_eq_sum`, `fhnSchemeV_stability_norm`, `fhnSchemeV_stability_L2tau`, `fhnSchemeW_eq_sum`, `fhnSchemeW_stability_norm`, `fhnSchemeW_stability_L2tau` |
 
 ## Building
 

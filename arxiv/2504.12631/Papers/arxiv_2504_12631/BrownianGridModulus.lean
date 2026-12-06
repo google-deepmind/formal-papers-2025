@@ -47,7 +47,7 @@ analysis of the exponential Euler--Maruyama scheme): for a one-dimensional Brown
 
 ## Source correspondence
 
-* Section 5 (`Proof of Lemma~\ref{lem:2}`, term `Δ_f`) of Wang and Solo (arXiv:2504.12631v1),
+* Appendix C (Proof of Lemma 2, term `Δ_f`) of Wang and Solo (arXiv:2504.12631v1),
   formalizing the invoked Solo--Wang (2021) Lemma 1 under standard Lean axioms.
 
 ## Formalization Notes

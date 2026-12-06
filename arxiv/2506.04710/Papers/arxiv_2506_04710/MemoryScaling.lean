@@ -12,7 +12,6 @@ module
 -/
 
 public import Mathlib.Analysis.Asymptotics.Defs
-public import Mathlib.Data.Real.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Papers.arxiv_2506_04710.ArrayGeometry
 
@@ -62,7 +61,7 @@ connected arrays under standard Lean axioms.
   $MEM_A(N_x, N_y)$, $MEM_B(N_x, N_y)$, $MEM_C(N_x, N_y)$, and $MEM(N_x, N_y)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_04710
 
@@ -84,6 +83,7 @@ private lemma nat_sub_guards {Nx Ny : ℕ} (hNx : 1 ≤ Nx) (hNy : 1 ≤ Ny) :
 
 /-- Number of unique submatrices stored in the two-level symmetric block-Toeplitz matrix $A$ for
 an $N_x \times N_y$ array: $2 N_x N_y - N_x - N_y + 1$. -/
+@[expose]
 def submatrixCountA (Nx Ny : ℕ) : ℕ :=
   2 * Nx * Ny - Nx - Ny + 1
 
@@ -120,6 +120,7 @@ theorem submatrixCountA_eq_prod_add (Nx Ny : ℕ) (hNx : 1 ≤ Nx) (hNy : 1 ≤ 
 
 /-- Number of scalar matrix entries stored for block $A$ when component 5 has `e5` edge
 elements: `(2 * Nx * Ny - Nx - Ny + 1) * e5 ^ 2`. -/
+@[expose]
 def memA (Nx Ny e5 : ℕ) : ℕ :=
   submatrixCountA Nx Ny * e5 ^ 2
 
@@ -143,6 +144,7 @@ theorem memA_eq_prod_add (Nx Ny e5 : ℕ) (hNx : 1 ≤ Nx) (hNy : 1 ≤ Ny) :
   rw [memA_def, submatrixCountA_eq_prod_add Nx Ny hNx hNy]
 
 /-- Stored scalar entries in block $B_1$ (left margin component 2 vs. center component 5). -/
+@[expose]
 def memB1 (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   (2 * Ny - 1) * Nx * e comp5 * e comp2
 
@@ -151,6 +153,7 @@ theorem memB1_def (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in block $B_2$ (right margin component 8 vs. center component 5). -/
+@[expose]
 def memB2 (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   (2 * Ny - 1) * Nx * e comp5 * e comp8
 
@@ -159,6 +162,7 @@ theorem memB2_def (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in block $B_3$ (top margin component 6 vs. center component 5). -/
+@[expose]
 def memB3 (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Ny * (2 * Nx - 1) * e comp5 * e comp6
 
@@ -167,6 +171,7 @@ theorem memB3_def (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in block $B_4$ (bottom margin component 4 vs. center component 5). -/
+@[expose]
 def memB4 (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Ny * (2 * Nx - 1) * e comp5 * e comp4
 
@@ -175,6 +180,7 @@ theorem memB4_def (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in block $B_5$ (top-left corner component 3 vs. center component 5). -/
+@[expose]
 def memB5 (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * Ny * e comp5 * e comp3
 
@@ -183,6 +189,7 @@ theorem memB5_def (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in block $B_6$ (top-right corner component 9 vs. center component 5). -/
+@[expose]
 def memB6 (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * Ny * e comp5 * e comp9
 
@@ -191,6 +198,7 @@ theorem memB6_def (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in block $B_7$ (bottom-left corner component 1 vs. center component 5). -/
+@[expose]
 def memB7 (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * Ny * e comp5 * e comp1
 
@@ -200,6 +208,7 @@ theorem memB7_def (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
 
 /-- Stored scalar entries in block $B_8$ (bottom-right corner component 7 vs. center
 component 5). -/
+@[expose]
 def memB8 (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * Ny * e comp5 * e comp7
 
@@ -209,6 +218,7 @@ theorem memB8_def (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
 
 /-- Number of scalar matrix entries stored for the margin-to-element interaction block $B$
 given component edge counts `e : Fin 9 → ℕ`. -/
+@[expose]
 def memB (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   (2 * Nx * Ny - Nx) * e comp5 * (e comp2 + e comp8) +
     (2 * Nx * Ny - Ny) * e comp5 * (e comp6 + e comp4) +
@@ -254,12 +264,14 @@ theorem memB_eq_sum_blocks (Nx Ny : ℕ) (e : Fin 9 → ℕ) (hNx : 1 ≤ Nx) (h
   ring
 
 /-- Stored scalar entries in symmetric Toeplitz block $C_{11}$ (left margin self-interaction). -/
+@[expose]
 def memC11 (Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Ny * e comp2 ^ 2
 
 theorem memC11_def (Ny : ℕ) (e : Fin 9 → ℕ) : memC11 Ny e = Ny * e comp2 ^ 2 := rfl
 
 /-- Stored scalar entries in Toeplitz block $C_{21}$ (right margin vs. left margin). -/
+@[expose]
 def memC21 (Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   (2 * Ny - 1) * e comp8 * e comp2
 
@@ -268,12 +280,14 @@ theorem memC21_def (Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in symmetric Toeplitz block $C_{22}$ (right margin self-interaction). -/
+@[expose]
 def memC22 (Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Ny * e comp8 ^ 2
 
 theorem memC22_def (Ny : ℕ) (e : Fin 9 → ℕ) : memC22 Ny e = Ny * e comp8 ^ 2 := rfl
 
 /-- Stored scalar entries in full block $C_{31}$ (top margin vs. left margin). -/
+@[expose]
 def memC31 (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * Ny * e comp6 * e comp2
 
@@ -282,6 +296,7 @@ theorem memC31_def (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in full block $C_{32}$ (top margin vs. right margin). -/
+@[expose]
 def memC32 (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * Ny * e comp6 * e comp8
 
@@ -290,6 +305,7 @@ theorem memC32_def (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in full block $C_{41}$ (bottom margin vs. left margin). -/
+@[expose]
 def memC41 (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * Ny * e comp4 * e comp2
 
@@ -298,6 +314,7 @@ theorem memC41_def (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in full block $C_{42}$ (bottom margin vs. right margin). -/
+@[expose]
 def memC42 (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * Ny * e comp4 * e comp8
 
@@ -306,12 +323,14 @@ theorem memC42_def (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in symmetric Toeplitz block $C_{33}$ (top margin self-interaction). -/
+@[expose]
 def memC33 (Nx : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * e comp6 ^ 2
 
 theorem memC33_def (Nx : ℕ) (e : Fin 9 → ℕ) : memC33 Nx e = Nx * e comp6 ^ 2 := rfl
 
 /-- Stored scalar entries in Toeplitz block $C_{43}$ (bottom margin vs. top margin). -/
+@[expose]
 def memC43 (Nx : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   (2 * Nx - 1) * e comp4 * e comp6
 
@@ -320,12 +339,14 @@ theorem memC43_def (Nx : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in symmetric Toeplitz block $C_{44}$ (bottom margin self-interaction). -/
+@[expose]
 def memC44 (Nx : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * e comp4 ^ 2
 
 theorem memC44_def (Nx : ℕ) (e : Fin 9 → ℕ) : memC44 Nx e = Nx * e comp4 ^ 2 := rfl
 
 /-- Stored scalar entries in full block $C_{51}$ (four corners vs. left margin). -/
+@[expose]
 def memC51 (Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Ny * (e comp3 + e comp9 + e comp1 + e comp7) * e comp2
 
@@ -334,6 +355,7 @@ theorem memC51_def (Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in full block $C_{52}$ (four corners vs. right margin). -/
+@[expose]
 def memC52 (Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Ny * (e comp3 + e comp9 + e comp1 + e comp7) * e comp8
 
@@ -342,6 +364,7 @@ theorem memC52_def (Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in full block $C_{53}$ (four corners vs. top margin). -/
+@[expose]
 def memC53 (Nx : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * (e comp3 + e comp9 + e comp1 + e comp7) * e comp6
 
@@ -350,6 +373,7 @@ theorem memC53_def (Nx : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Stored scalar entries in full block $C_{54}$ (four corners vs. bottom margin). -/
+@[expose]
 def memC54 (Nx : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * (e comp3 + e comp9 + e comp1 + e comp7) * e comp4
 
@@ -359,6 +383,7 @@ theorem memC54_def (Nx : ℕ) (e : Fin 9 → ℕ) :
 
 /-- Stored scalar entries in the lower-triangular block part of $C_{55}$ (corner-to-corner
 interactions across components `3, 9, 1, 7`). -/
+@[expose]
 def memC55Lower (e : Fin 9 → ℕ) : ℕ :=
   e comp7 ^ 2 + e comp3 * (e comp3 + e comp9 + e comp1 + e comp7) +
     e comp9 * (e comp9 + e comp1 + e comp7) + e comp1 * (e comp1 + e comp7)
@@ -380,6 +405,7 @@ theorem memC55Lower_eq_sum (e : Fin 9 → ℕ) :
 
 /-- Number of scalar matrix entries stored for the margin-to-margin interaction block $C$
 given component edge counts `e : Fin 9 → ℕ`. -/
+@[expose]
 def memC (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * Ny * (e comp2 + e comp8) * (e comp4 + e comp6) +
     Ny * (e comp2 ^ 2 + e comp8 ^ 2) +
@@ -442,6 +468,7 @@ theorem memC_eq_sum_blocks (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
 
 /-- Total number of scalar entries allocated in the sparse nine-component impedance matrix
 representation: `memTotal Nx Ny e = memA Nx Ny (e comp5) + memB Nx Ny e + memC Nx Ny e`. -/
+@[expose]
 def memTotal (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   memA Nx Ny (e comp5) + memB Nx Ny e + memC Nx Ny e
 
@@ -475,6 +502,7 @@ theorem memTotal_int (Nx Ny : ℕ) (e : Fin 9 → ℕ) (hNx : 1 ≤ Nx) (hNy : 1
 /-- Symmetric edge count assignment mapping the center element (`comp5`) to `eE`, the four margin
 strips (`comp2, comp8, comp6, comp4`) to `em`, and the four margin corners
 (`comp3, comp9, comp1, comp7`) to `ec`. -/
+@[expose]
 def symmEdgeCounts (eE em ec : ℕ) : Fin 9 → ℕ :=
   ![ec, em, ec, em, eE, em, ec, em, ec]
 
@@ -622,6 +650,7 @@ instance instFintypeArrayPartBlock (Nx Ny : ℕ) : Fintype (ArrayPartBlock Nx Ny
 
 /-- Total number of edge elements across the eight margin components of an $N_x \times N_y$
 array. -/
+@[expose]
 def marginEdges (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Ny * (e comp2 + e comp8) + Nx * (e comp6 + e comp4) +
     (e comp3 + e comp9 + e comp1 + e comp7)
@@ -633,6 +662,7 @@ theorem marginEdges_def (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
   rfl
 
 /-- Total number of edge elements across all $P_N$ parts of an $N_x \times N_y$ array. -/
+@[expose]
 def totalArrayEdges (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Nx * Ny * e comp5 + Ny * (e comp2 + e comp8) + Nx * (e comp6 + e comp4) +
     (e comp3 + e comp9 + e comp1 + e comp7)
@@ -674,6 +704,7 @@ theorem totalArrayEdges_eq_sum (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
         rw [Equiv.symm_apply_apply]
 
 /-- Scalar entry count for the complete (Full) $Z^{\mathrm{part}}$ matrix representation. -/
+@[expose]
 def memFull (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   totalArrayEdges Nx Ny e ^ 2
 
@@ -692,6 +723,7 @@ theorem memFull_eq_sum_pairs (Nx Ny : ℕ) (e : Fin 9 → ℕ) :
 
 /-- Scalar entry count for the Semi-sparse matrix representation: first-level block-Toeplitz
 storage of $A$ together with complete matrices $B$ and $C$. -/
+@[expose]
 def memSemiSparse (Nx Ny : ℕ) (e : Fin 9 → ℕ) : ℕ :=
   Ny * (Nx * e comp5) ^ 2 +
     Nx * Ny * e comp5 *

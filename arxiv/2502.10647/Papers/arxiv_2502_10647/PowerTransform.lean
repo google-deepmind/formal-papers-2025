@@ -25,8 +25,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 Formalizes Section 1 of Barron (2025): equivalence with the root algebraic form (`eq:f_root`),
 the eight closed-form special parameter values (`λ ∈ {±3, ±2, ±3/2, ±1/2}`), positivity of the
 derivative, first and second derivatives on `MemDomain`, strict monotonicity and
-convexity/concavity, self-inverse domain/range bijections (Equation 10), and zero-point
-derivatives including the Case-1 disproof and sharp repair for the inverse second derivative.
+convexity/concavity, self-inverse domain/range bijections (Equation 7), and zero-point
+derivatives including the counterexample and sharp repair for the inverse second derivative.
 
 ## Source correspondence
 
@@ -316,6 +316,7 @@ theorem powerTransformDeriv_zero_left (lam : EReal) : powerTransformDeriv 0 lam 
 /-! ### 3. First and Second Derivatives, Sign at Zero, and Curvature -/
 
 /-- Sign of `λ ∈ [-∞, +∞]` in `{-1, 0, 1}`. -/
+@[nolint defsWithUnderscore]
 def erealSign (lam : EReal) : ℝ := if 0 < lam then 1 else if lam < 0 then -1 else 0
 
 /-- Definitional unfolding of `erealSign`. -/
@@ -347,6 +348,7 @@ theorem erealSign_coe (l : ℝ) : erealSign (l : EReal) = Real.sign l := by
       Real.sign_of_pos h]
 
 /-- Second derivative `∂²_x f(x, λ)` on `MemDomain`. -/
+@[nolint defsWithUnderscore]
 def powerTransformSecondDeriv (x : ℝ) (lam : EReal) : ℝ :=
   if lam = ⊤ then ((1 - x) ^ 2)⁻¹
   else if lam = ⊥ then -Real.exp (-x)
@@ -598,7 +600,7 @@ theorem concaveOn_powerTransform {lam : EReal} (hlam : lam ≤ (0 : EReal)) :
   · exact (concaveOn_id (convex_memDomain 0)).congr fun _ _ ↦ (powerTransform_zero_param _).symm
   · exact (strictConcaveOn_powerTransform hlt).concaveOn
 
-/-! ### 4. Self-Inverse Property and Domain/Range Bijections (Equation 10) -/
+/-! ### 4. Self-Inverse Property and Domain/Range Bijections (Equation 7) -/
 
 /-- `powerTransform x lam` belongs to `MemDomain · (-lam)` whenever `MemDomain x lam`. -/
 theorem memDomain_powerTransform_neg {x : ℝ} {lam : EReal} (hx : MemDomain x lam) :
@@ -680,18 +682,18 @@ theorem bijOn_powerTransform_memNonnegDom (lam : EReal) :
     fun y hy ↦ ⟨powerTransform y (-lam), by simpa using memNonnegDom_powerTransform_neg hy,
       by simpa using powerTransform_powerTransform_neg (memDomain_of_memNonnegDom hy)⟩⟩
 
-/-- Explicit Equation (10) range upper bound for `-1 ≤ λ`. -/
+/-- Explicit Equation (7) range upper bound for `-1 ≤ λ`. -/
 theorem nonnegUpperBound_neg_of_neg_one_le {lam : EReal} (hlam : (-1 : EReal) ≤ lam) :
     nonnegUpperBound (-lam) = ⊤ :=
   nonnegUpperBound_of_le_one (by simpa using EReal.neg_le_neg_iff.mpr hlam)
 
-/-- Explicit Equation (10) range upper bound for finite `l < -1`. -/
+/-- Explicit Equation (7) range upper bound for finite `l < -1`. -/
 theorem nonnegUpperBound_neg_coe_of_lt_neg_one {l : ℝ} (hl : l < -1) :
     nonnegUpperBound (-(l : EReal)) = ((l / (l + 1) : ℝ) : EReal) := by
   rw [← EReal.coe_neg, nonnegUpperBound_of_one_lt_coe (by linarith)]
   congr 1; field_simp [show -l - 1 ≠ 0 by linarith, show l + 1 ≠ 0 by linarith]; ring
 
-/-- Explicit Equation (10) range upper bound for `λ = -∞`. -/
+/-- Explicit Equation (7) range upper bound for `λ = -∞`. -/
 theorem nonnegUpperBound_neg_bot : nonnegUpperBound (-⊥) = (1 : EReal) := by
   rw [EReal.neg_bot, nonnegUpperBound_top]
 
@@ -714,7 +716,7 @@ theorem secondDeriv_powerTransform_zero (lam : EReal) :
     deriv (deriv (fun x ↦ powerTransform x lam)) 0 = erealSign lam := by
   rw [secondDeriv_powerTransform (memDomain_zero_left lam), powerTransformSecondDeriv_zero_left]
 
-/-- Case-1 disproof (L101): `(f⁻¹)''(0, λ) ≠ sign(λ)` in general (witness `λ = 1`). -/
+/-- Counterexample (L101): `(f⁻¹)''(0, λ) ≠ sign(λ)` in general (witness `λ = 1`). -/
 theorem not_secondDeriv_inverse_eq_sign :
     ∃ lam : EReal, deriv (deriv (fun x ↦ powerTransform x (-lam))) 0 ≠ erealSign lam := by
   refine ⟨(1 : EReal), ?_⟩

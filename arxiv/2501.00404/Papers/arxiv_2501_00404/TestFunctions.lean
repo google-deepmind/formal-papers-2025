@@ -12,11 +12,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_00404.Models
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
+import Papers.arxiv_2501_00404.Models
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -47,23 +47,19 @@ Formalizes the benchmark objective functions and piecewise $C^3$ test-function c
   objective.
 - `slalomHelperPoly`, `slalomH1`, `slalomH2`, `slalomH2_contDiff_three`,
   `slalomH2_saddle_at_half_int`, `slalomH3`, `slalomStep01`, `slalomStep01_contDiff_three`: 1D
-  Hermite building blocks (`\label{{eqn:slalom_helper_poly}}`) and $C^3$ step transition.
+  Hermite building blocks (Eq. (33)) and $C^3$ step transition.
 - Companion module `SlalomHairpin`: 2D `slalomH4`, `slalomStepFun`, `hairpinBarrier`,
-  `fHairpin`, `fSlalom`, `fSlalomCorrected`, and the `\label{{eqn:slalom_function}}`
-  discrepancy witness.
+  `fHairpin`, `fSlalom`, `fSlalomCorrected`, and the Eq. (40) discrepancy witness.
 
 ## Source correspondence
 
-- `appendix.tex`: `\label{sec:functions}`,
-  `\label{sec:reg_third_order}`, `\label{eqn:regularized_cubic}`,
-  `\label{sec:multidimensional_rosenbrock}`, `\label{eqn:rosenbrock}`,
-  `\label{sec:nonlinear_least_squares}`, `\label{eqn:NLS}`, `\label{sec:slalom_hairpin}`,
-  `\label{eqn:slalom_helper_poly}`, `\label{eqn:slalom_step_function}`,
-  `\label{eqn:hairpin_function}`, `\label{eqn:slalom_function}`.
+- `appendix.tex`: Appendix A (Test functions), Appendix A.1 (Eq. (30)),
+  Appendix A.2 (Eq. (31)), Appendix A.3 (Eq. (32)), Appendix A.4 (Eq. (33), Eq. (37),
+  Eq. (39), Eq. (40)).
 
 ## Formalization notes
 
-- In `\label{eqn:slalom_function}`, the printed $y \le 0$ branch writes
+- In Eq. (40) (`appendix.tex:150-152`), the printed $y \le 0$ branch writes
   $g(x + 1 - 2\lfloor (x + 1) / 2 \rfloor, y) + 2\lfloor (x + 1) / 2 \rfloor$, whose first
   argument ranges over $[0, 2)$ rather than $[-1, 1]$ (for instance $3 / 2 \notin [-1, 1]$ at
   $x = 1 / 2$) and evaluates to $1$ at $(x, y) = (0, 0)$ whereas the $y \ge 0$ branch evaluates

@@ -17,9 +17,9 @@ module
 
 public import Papers.arxiv_2512_22053.AsymptoticZeros
 public import Papers.arxiv_2512_22053.FunctionNorms
-public import Papers.arxiv_2512_22053.MatrixMininorm
 public import Papers.arxiv_2512_22053.MininormEndpointDeriv
 
+import Papers.arxiv_2512_22053.MatrixMininorm
 import TauCeti.Analysis.Matrix.EntrywiseOpNorm
 
 /-!

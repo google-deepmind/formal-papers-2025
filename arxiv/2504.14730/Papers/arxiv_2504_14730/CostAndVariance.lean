@@ -18,39 +18,39 @@ public import Papers.arxiv_2504_14730.DistributionFamilies
 /-!
 # Expected Cost and Closed-Form Variance for Symmetric Noise Families
 
-This module formalizes Proposition 3.5 (`\label{prop:cost-var}`) and its proof in Appendix B
-(`\label{proof:con-var}`) of Gilani et al. (`arXiv:2504.14730v1`), establishing the expected cost
+This module formalizes Proposition 3.5 (`prop:cost-var`) and its proof in Appendix B
+(`proof:con-var`) of Gilani et al. (`arXiv:2504.14730v1`), establishing the expected cost
 and closed-form quadratic variance formulas for both the continuous piecewise-constant PDF family
 (Definition 3.3) and the discrete symmetric PMF family (Definition 3.4).
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.14730».continuousBinAvg`, `continuousBinAvg_neg`, `continuousBinAvg_sq`:
+- `Papers.arxiv_2504_14730.continuousBinAvg`, `continuousBinAvg_neg`, `continuousBinAvg_sq`:
   bin-average cost $A_i = \frac{1}{\Delta} \int_{I_i} c(z)\,dz$ and its quadratic closed form
   $\Delta^2 (i^2 + \frac{1}{12})$.
-- `Papers.«arxiv-2504.14730».expectedCost_continuousNoiseMeasure`,
-  `Papers.«arxiv-2504.14730».expectedCost_discreteNoiseMeasure`:
+- `Papers.arxiv_2504_14730.expectedCost_continuousNoiseMeasure`,
+  `Papers.arxiv_2504_14730.expectedCost_discreteNoiseMeasure`:
   Proposition 3.5 expected cost $\mathbb{E}[c(Z)] = p_0 A_0 + 2 \sum_{i=1}^{N-1} p_i A_i +
   2 p_N \sum_{k=0}^\infty r^k A_{k+N}$ for continuous and discrete distributions.
-- `Papers.«arxiv-2504.14730».integrable_pow_continuousNoiseMeasure`,
-  `Papers.«arxiv-2504.14730».integrable_pow_discreteNoiseMeasure`,
-  `Papers.«arxiv-2504.14730».integral_id_continuousNoiseMeasure`,
-  `Papers.«arxiv-2504.14730».integral_id_discreteNoiseMeasure`:
+- `Papers.arxiv_2504_14730.integrable_pow_continuousNoiseMeasure`,
+  `Papers.arxiv_2504_14730.integrable_pow_discreteNoiseMeasure`,
+  `Papers.arxiv_2504_14730.integral_id_continuousNoiseMeasure`,
+  `Papers.arxiv_2504_14730.integral_id_discreteNoiseMeasure`:
   polynomial moment integrability and zero mean $\mathbb{E}[Z] = 0$.
-- `Papers.«arxiv-2504.14730».tailSqMoment`, `Papers.«arxiv-2504.14730».tsum_tail_sq`:
+- `Papers.arxiv_2504_14730.tailSqMoment`, `Papers.arxiv_2504_14730.tsum_tail_sq`:
   closed-form tail moment $\sum_{i=N}^\infty r^{i-N} i^2 =
   \frac{r^2 (N - 1)^2 + N^2 (1 - 2r) + r (2N + 1)}{(1 - r)^3}$.
-- `Papers.«arxiv-2504.14730».variance_continuousNoiseMeasure`,
-  `Papers.«arxiv-2504.14730».variance_discreteNoiseMeasure`:
-  Proposition 3.5 closed-form variance formulas (eq. `\eqref{eq:var-cont}`).
-- `Papers.«arxiv-2504.14730».exists_normalized_pos_variance_witness`:
+- `Papers.arxiv_2504_14730.variance_continuousNoiseMeasure`,
+  `Papers.arxiv_2504_14730.variance_discreteNoiseMeasure`:
+  Proposition 3.5 closed-form variance formulas (Eq. (22) `eq:var-cont`).
+- `Papers.arxiv_2504_14730.exists_normalized_pos_variance_witness`:
   intended-domain non-vacuity witness.
 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2504.14730v1`):
-- Proposition 3.5 (`\label{prop:cost-var}`, `main.tex:474-505`) & Appendix B
-  (`\label{proof:con-var}`, `main.tex:1010-1043`):
+- Proposition 3.5 (`prop:cost-var`, `main.tex:474-505`) & Appendix B
+  (`proof:con-var`, `main.tex:1010-1043`):
   `continuousBinAvg`, `continuousBinAvg_sq`, `expectedCost_continuousNoiseMeasure`,
   `expectedCost_discreteNoiseMeasure`, `integral_id_continuousNoiseMeasure`,
   `integral_id_discreteNoiseMeasure`, `tailSqMoment`, `tsum_tail_sq`,
@@ -67,7 +67,8 @@ namespace Papers.arxiv_2504_14730
 section CostAndVariance
 
 /-- Bin-average cost $A_i = \frac{1}{\Delta} \int_{I_i} c(z)\,dz$ over the open bin $I_i$. -/
-@[expose] noncomputable def continuousBinAvg (Δ : ℝ) (c : ℝ → ℝ) (i : ℤ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def continuousBinAvg (Δ : ℝ) (c : ℝ → ℝ) (i : ℤ) : ℝ :=
   (1 / Δ) * ∫ z in binInterval Δ i, c z ∂volume
 
 /-- Unfolding formula for `continuousBinAvg`. -/
@@ -340,7 +341,8 @@ theorem integral_id_discreteNoiseMeasure {N : ℕ} (hN : 0 < N) {r : ℝ}
 
 /-- Closed-form algebraic expression for the geometric tail second moment:
 $\frac{r^2 (N - 1)^2 + N^2 (1 - 2r) + r (2N + 1)}{(1 - r)^3}$. -/
-@[expose] noncomputable def tailSqMoment (N : ℕ) (r : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def tailSqMoment (N : ℕ) (r : ℝ) : ℝ :=
   (r ^ 2 * ((N : ℝ) - 1) ^ 2 + (N : ℝ) ^ 2 * (1 - 2 * r) + r * (2 * (N : ℝ) + 1)) /
     (1 - r) ^ 3
 

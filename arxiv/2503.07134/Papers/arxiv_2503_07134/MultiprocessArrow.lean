@@ -41,6 +41,13 @@ problems with free right end point* (`arXiv:2503.07134v1`) under standard Lean a
 
 * `2-4-Arrow.tex` (`PMPHamiltonMP` and `SatzHBMP`, lines 8–45):
   `multiprocess_arrow_subgradient_ineq`, `multiprocess_arrow_sufficient_condition`.
+
+## Formalization notes
+
+Because Lean's `sSup` on `ℝ` totalizes unbounded-above sets to `0`,
+`multiprocess_arrow_sufficient_condition` includes an explicit `BddAbove` hypothesis on the mode
+Pontryagin values over `P.U j` so `multiprocessHamiltonian` agrees with the finite real supremum
+assumed in `2-4-Arrow.tex`.
 -/
 
 public section

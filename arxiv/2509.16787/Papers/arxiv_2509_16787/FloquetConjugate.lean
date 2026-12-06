@@ -601,7 +601,7 @@ lemma measurable_opNorm_of_entry {q : ℕ} {M : ℝ → Matrix (Fin q) (Fin q) �
   exact hcont.measurable.comp hm_pi
 
 /-- Sharp fiberwise operator-norm $\ell^1(\mathbb{Z}) \to \ell^2(\mathbb{Z})$ bound
-(`\label{thm:Qn-intA}`, `[Fil2017, Lemma 2.2]`):
+(Theorem 4.1, `[Fil2017, Lemma 2.2]`):
 $\|(\mathcal{F}_q^{-1} (\int^\oplus_{[0,1)} M(\theta)\,d\theta) \mathcal{F}_q) \phi\|_{\ell^2}^2 \le
 \|\phi\|_{\ell^1}^2 \int_0^1 \|M(\theta)\|^2\,d\theta$. -/
 theorem floquetConjugate_opNorm_sq_le {q : ℕ} (hq : 0 < q) (M : ℝ → Matrix (Fin q) (Fin q) ℂ)

@@ -32,9 +32,9 @@ import TauCeti.Probability.Moments.Variance
 
 ## Source correspondence
 
-* `\label{eq:MARS}` (`L325` vs Appendix F `L1408`): `mvrBetaState`, `mvrLiteralState`,
+* Eq. (6) (`L325` vs Appendix F `L1408`): `mvrBetaState`, `mvrLiteralState`,
   `mvrUpdateState`.
-* `\label{thm:MVR_relaxed_smoothness}` (`L1372`): `mvr_update_convergence`,
+* Theorem 4 (`L1372`): `mvr_update_convergence`,
   `mvr_literal_convergence`.
 
 ## Formalization notes
@@ -60,9 +60,10 @@ variable {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Com
 /-- General-`β` state trajectory `(x_k, m_k)` of MARS using base-point gradient evaluation
 `m_{k+1} = (1 - α) • (m_k + (β / (1 - α)) • (∇f_{ξ_k}(x_{k+1}) - ∇f_{ξ_k}(x_k))) +
 α • ∇f_{ξ_k}(x_k)`. -/
-def mvrBetaState (f_ξ : Ξ → E → ℝ) (α β : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ) (x₀ m₀ : E) :
-    ℕ → Ω → E × E
-  | 0, _ => (x₀, m₀)
+@[nolint defsWithUnderscore]
+def mvrBetaState (f_ξ : Ξ → E → ℝ) (α β : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
+    (x₀ : E) (m₀ : Ω → E) : ℕ → Ω → E × E
+  | 0, ω => (x₀, m₀ ω)
   | k + 1, ω =>
     let st := mvrBetaState f_ξ α β lmo ξ x₀ m₀ k ω
     let x_next := st.1 + lmo st.2
@@ -72,9 +73,9 @@ def mvrBetaState (f_ξ : Ξ → E → ℝ) (α β : ℝ) (lmo : E → E) (ξ : �
 
 /-- Definitional unfolding of `mvrBetaState` as a primitive recursion. -/
 theorem mvrBetaState_def (f_ξ : Ξ → E → ℝ) (α β : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     mvrBetaState f_ξ α β lmo ξ x₀ m₀ k ω =
-      Nat.rec (fun _ ↦ (x₀, m₀)) (fun k ih ω ↦
+      Nat.rec (fun ω ↦ (x₀, m₀ ω)) (fun k ih ω ↦
         let st := ih ω
         let x_next := st.1 + lmo st.2
         (x_next, (1 - α) • (st.2 + (β / (1 - α)) •
@@ -87,13 +88,13 @@ theorem mvrBetaState_def (f_ξ : Ξ → E → ℝ) (α β : ℝ) (lmo : E → E)
 /-- Initial state of `mvrBetaState`. -/
 @[simp, grind =]
 theorem mvrBetaState_zero (f_ξ : Ξ → E → ℝ) (α β : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (ω : Ω) :
-    mvrBetaState f_ξ α β lmo ξ x₀ m₀ 0 ω = (x₀, m₀) := by rfl
+    (x₀ : E) (m₀ : Ω → E) (ω : Ω) :
+    mvrBetaState f_ξ α β lmo ξ x₀ m₀ 0 ω = (x₀, m₀ ω) := by rfl
 
 /-- One-step recursion of `mvrBetaState`. -/
 @[simp, grind =]
 theorem mvrBetaState_succ (f_ξ : Ξ → E → ℝ) (α β : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     mvrBetaState f_ξ α β lmo ξ x₀ m₀ (k + 1) ω =
       let st := mvrBetaState f_ξ α β lmo ξ x₀ m₀ k ω
       let x_next := st.1 + lmo st.2
@@ -103,9 +104,10 @@ theorem mvrBetaState_succ (f_ξ : Ξ → E → ℝ) (α β : ℝ) (lmo : E → E
 
 /-- Endpoint-gradient MVR state trajectory `(x_k, m_k)` with `β = 1 - α`:
 `m_{k+1} = (1 - α) • (m_k + (∇f_{ξ_k}(x_{k+1}) - ∇f_{ξ_k}(x_k))) + α • ∇f_{ξ_k}(x_{k+1})`. -/
-def mvrUpdateState (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ) (x₀ m₀ : E) :
-    ℕ → Ω → E × E
-  | 0, _ => (x₀, m₀)
+@[nolint defsWithUnderscore]
+def mvrUpdateState (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
+    (x₀ : E) (m₀ : Ω → E) : ℕ → Ω → E × E
+  | 0, ω => (x₀, m₀ ω)
   | k + 1, ω =>
     let st := mvrUpdateState f_ξ α lmo ξ x₀ m₀ k ω
     let x_next := st.1 + lmo st.2
@@ -114,9 +116,9 @@ def mvrUpdateState (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : �
 
 /-- Definitional unfolding of `mvrUpdateState` as a primitive recursion. -/
 theorem mvrUpdateState_def (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     mvrUpdateState f_ξ α lmo ξ x₀ m₀ k ω =
-      Nat.rec (fun _ ↦ (x₀, m₀)) (fun k ih ω ↦
+      Nat.rec (fun ω ↦ (x₀, m₀ ω)) (fun k ih ω ↦
         let st := ih ω
         let x_next := st.1 + lmo st.2
         (x_next, (1 - α) • (st.2 + (gradient (f_ξ (ξ k ω)) x_next -
@@ -129,13 +131,13 @@ theorem mvrUpdateState_def (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) 
 /-- Initial state of `mvrUpdateState`. -/
 @[simp, grind =]
 theorem mvrUpdateState_zero (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (ω : Ω) :
-    mvrUpdateState f_ξ α lmo ξ x₀ m₀ 0 ω = (x₀, m₀) := by rfl
+    (x₀ : E) (m₀ : Ω → E) (ω : Ω) :
+    mvrUpdateState f_ξ α lmo ξ x₀ m₀ 0 ω = (x₀, m₀ ω) := by rfl
 
 /-- One-step recursion of `mvrUpdateState`. -/
 @[simp, grind =]
 theorem mvrUpdateState_succ (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     mvrUpdateState f_ξ α lmo ξ x₀ m₀ (k + 1) ω =
       let st := mvrUpdateState f_ξ α lmo ξ x₀ m₀ k ω
       let x_next := st.1 + lmo st.2
@@ -144,9 +146,10 @@ theorem mvrUpdateState_succ (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E)
 
 /-- Base-point MVR state trajectory `(x_k, m_k)` with `β = 1 - α` (division-free):
 `m_{k+1} = (1 - α) • (m_k + (∇f_{ξ_k}(x_{k+1}) - ∇f_{ξ_k}(x_k))) + α • ∇f_{ξ_k}(x_k)`. -/
-def mvrLiteralState (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ) (x₀ m₀ : E) :
-    ℕ → Ω → E × E
-  | 0, _ => (x₀, m₀)
+@[nolint defsWithUnderscore]
+def mvrLiteralState (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
+    (x₀ : E) (m₀ : Ω → E) : ℕ → Ω → E × E
+  | 0, ω => (x₀, m₀ ω)
   | k + 1, ω =>
     let st := mvrLiteralState f_ξ α lmo ξ x₀ m₀ k ω
     let x_next := st.1 + lmo st.2
@@ -155,9 +158,9 @@ def mvrLiteralState (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : �
 
 /-- Definitional unfolding of `mvrLiteralState` as a primitive recursion. -/
 theorem mvrLiteralState_def (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     mvrLiteralState f_ξ α lmo ξ x₀ m₀ k ω =
-      Nat.rec (fun _ ↦ (x₀, m₀)) (fun k ih ω ↦
+      Nat.rec (fun ω ↦ (x₀, m₀ ω)) (fun k ih ω ↦
         let st := ih ω
         let x_next := st.1 + lmo st.2
         (x_next, (1 - α) • (st.2 + (gradient (f_ξ (ξ k ω)) x_next -
@@ -170,13 +173,13 @@ theorem mvrLiteralState_def (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E)
 /-- Initial state of `mvrLiteralState`. -/
 @[simp, grind =]
 theorem mvrLiteralState_zero (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (ω : Ω) :
-    mvrLiteralState f_ξ α lmo ξ x₀ m₀ 0 ω = (x₀, m₀) := by rfl
+    (x₀ : E) (m₀ : Ω → E) (ω : Ω) :
+    mvrLiteralState f_ξ α lmo ξ x₀ m₀ 0 ω = (x₀, m₀ ω) := by rfl
 
 /-- One-step recursion of `mvrLiteralState`. -/
 @[simp, grind =]
 theorem mvrLiteralState_succ (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     mvrLiteralState f_ξ α lmo ξ x₀ m₀ (k + 1) ω =
       let st := mvrLiteralState f_ξ α lmo ξ x₀ m₀ k ω
       let x_next := st.1 + lmo st.2
@@ -185,7 +188,7 @@ theorem mvrLiteralState_succ (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E
 
 /-- When `α ≠ 1`, `mvrBetaState` with `β = 1 - α` equals `mvrLiteralState`. -/
 theorem mvrBetaState_one_sub (f_ξ : Ξ → E → ℝ) {α : ℝ} (hα : α ≠ 1) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (x₀ m₀ : E) :
+    (ξ : ℕ → Ω → Ξ) (x₀ : E) (m₀ : Ω → E) :
     mvrBetaState f_ξ α (1 - α) lmo ξ x₀ m₀ = mvrLiteralState f_ξ α lmo ξ x₀ m₀ := by
   funext k ω
   have h1α : 1 - α ≠ 0 := sub_ne_zero.mpr hα.symm
@@ -194,74 +197,78 @@ theorem mvrBetaState_one_sub (f_ξ : Ξ → E → ℝ) {α : ℝ} (hα : α ≠ 
   | succ k ih => simp [mvrBetaState_succ, mvrLiteralState_succ, ih, div_self h1α]
 
 /-- Iterate sequence `x_k` generated by `mvrUpdateState`. -/
+@[nolint defsWithUnderscore]
 def mvrUpdateIterates (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) : E :=
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) : E :=
   (mvrUpdateState f_ξ α lmo ξ x₀ m₀ k ω).1
 
 /-- Definitional unfolding of `mvrUpdateIterates`. -/
 theorem mvrUpdateIterates_def (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) :
+    (x₀ : E) (m₀ : Ω → E) :
     mvrUpdateIterates f_ξ α lmo ξ x₀ m₀ =
       fun k ω ↦ (mvrUpdateState f_ξ α lmo ξ x₀ m₀ k ω).1 := by rfl
 
 /-- Pointwise evaluation of `mvrUpdateIterates`. -/
 @[simp, grind =]
 theorem mvrUpdateIterates_apply (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     mvrUpdateIterates f_ξ α lmo ξ x₀ m₀ k ω =
       (mvrUpdateState f_ξ α lmo ξ x₀ m₀ k ω).1 := by rfl
 
 /-- Momentum sequence `m_k` generated by `mvrUpdateState`. -/
+@[nolint defsWithUnderscore]
 def mvrUpdateMomentum (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) : E :=
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) : E :=
   (mvrUpdateState f_ξ α lmo ξ x₀ m₀ k ω).2
 
 /-- Definitional unfolding of `mvrUpdateMomentum`. -/
 theorem mvrUpdateMomentum_def (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) :
+    (x₀ : E) (m₀ : Ω → E) :
     mvrUpdateMomentum f_ξ α lmo ξ x₀ m₀ =
       fun k ω ↦ (mvrUpdateState f_ξ α lmo ξ x₀ m₀ k ω).2 := by rfl
 
 /-- Pointwise evaluation of `mvrUpdateMomentum`. -/
 @[simp, grind =]
 theorem mvrUpdateMomentum_apply (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     mvrUpdateMomentum f_ξ α lmo ξ x₀ m₀ k ω =
       (mvrUpdateState f_ξ α lmo ξ x₀ m₀ k ω).2 := by rfl
 
 /-- Iterate sequence `x_k` generated by `mvrLiteralState`. -/
+@[nolint defsWithUnderscore]
 def mvrLiteralIterates (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) : E :=
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) : E :=
   (mvrLiteralState f_ξ α lmo ξ x₀ m₀ k ω).1
 
 /-- Definitional unfolding of `mvrLiteralIterates`. -/
 theorem mvrLiteralIterates_def (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) :
+    (x₀ : E) (m₀ : Ω → E) :
     mvrLiteralIterates f_ξ α lmo ξ x₀ m₀ =
       fun k ω ↦ (mvrLiteralState f_ξ α lmo ξ x₀ m₀ k ω).1 := by rfl
 
 /-- Pointwise evaluation of `mvrLiteralIterates`. -/
 @[simp, grind =]
 theorem mvrLiteralIterates_apply (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     mvrLiteralIterates f_ξ α lmo ξ x₀ m₀ k ω =
       (mvrLiteralState f_ξ α lmo ξ x₀ m₀ k ω).1 := by rfl
 
 /-- Momentum sequence `m_k` generated by `mvrLiteralState`. -/
+@[nolint defsWithUnderscore]
 def mvrLiteralMomentum (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) : E :=
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) : E :=
   (mvrLiteralState f_ξ α lmo ξ x₀ m₀ k ω).2
 
 /-- Definitional unfolding of `mvrLiteralMomentum`. -/
 theorem mvrLiteralMomentum_def (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) :
+    (x₀ : E) (m₀ : Ω → E) :
     mvrLiteralMomentum f_ξ α lmo ξ x₀ m₀ =
       fun k ω ↦ (mvrLiteralState f_ξ α lmo ξ x₀ m₀ k ω).2 := by rfl
 
 /-- Pointwise evaluation of `mvrLiteralMomentum`. -/
 @[simp, grind =]
 theorem mvrLiteralMomentum_apply (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     mvrLiteralMomentum f_ξ α lmo ξ x₀ m₀ k ω =
       (mvrLiteralState f_ξ α lmo ξ x₀ m₀ k ω).2 := by rfl
 
@@ -269,7 +276,7 @@ theorem mvrLiteralMomentum_apply (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E �
 theorem isLmoStep_mvrUpdateIterates {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [MeasurableSpace E] {e : E ≃L[ℝ] F} {η : ℝ} {lmo : E → E}
     (hlmo : IsMeasurableLmo e η lmo) (f_ξ : Ξ → E → ℝ) (α : ℝ) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     IsLmoStep e η (mvrUpdateIterates f_ξ α lmo ξ x₀ m₀ k ω)
       (mvrUpdateMomentum f_ξ α lmo ξ x₀ m₀ k ω)
       (mvrUpdateIterates f_ξ α lmo ξ x₀ m₀ (k + 1) ω) := by
@@ -280,7 +287,7 @@ theorem isLmoStep_mvrUpdateIterates {F : Type*} [NormedAddCommGroup F] [NormedSp
 theorem isLmoStep_mvrLiteralIterates {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     [MeasurableSpace E] {e : E ≃L[ℝ] F} {η : ℝ} {lmo : E → E}
     (hlmo : IsMeasurableLmo e η lmo) (f_ξ : Ξ → E → ℝ) (α : ℝ) (ξ : ℕ → Ω → Ξ)
-    (x₀ m₀ : E) (k : ℕ) (ω : Ω) :
+    (x₀ : E) (m₀ : Ω → E) (k : ℕ) (ω : Ω) :
     IsLmoStep e η (mvrLiteralIterates f_ξ α lmo ξ x₀ m₀ k ω)
       (mvrLiteralMomentum f_ξ α lmo ξ x₀ m₀ k ω)
       (mvrLiteralIterates f_ξ α lmo ξ x₀ m₀ (k + 1) ω) := by
@@ -637,8 +644,8 @@ section Theorem4
 
 private def mvrGenState {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (useNext : Bool) (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E)
-    (ξ : ℕ → Ω → Ξ) (x₀ m₀ : E) : ℕ → Ω → E × E
-  | 0, _ => (x₀, m₀)
+    (ξ : ℕ → Ω → Ξ) (x₀ : E) (m₀ : Ω → E) : ℕ → Ω → E × E
+  | 0, ω => (x₀, m₀ ω)
   | k + 1, ω =>
     let st := mvrGenState useNext f_ξ α lmo ξ x₀ m₀ k ω
     let x_next := st.1 + lmo st.2
@@ -647,14 +654,16 @@ private def mvrGenState {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSp
       α • g_pick)
 
 private lemma mvrGenState_true {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ) (x₀ m₀ : E) :
+    [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ) (x₀ : E)
+    (m₀ : Ω → E) :
     mvrGenState true f_ξ α lmo ξ x₀ m₀ = mvrUpdateState f_ξ α lmo ξ x₀ m₀ := by
   funext k ω; induction k with
   | zero => rfl
   | succ k ih => simp [mvrGenState, mvrUpdateState_succ, ih]
 
 private lemma mvrGenState_false {Ω Ξ E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ) (x₀ m₀ : E) :
+    [CompleteSpace E] (f_ξ : Ξ → E → ℝ) (α : ℝ) (lmo : E → E) (ξ : ℕ → Ω → Ξ) (x₀ : E)
+    (m₀ : Ω → E) :
     mvrGenState false f_ξ α lmo ξ x₀ m₀ = mvrLiteralState f_ξ α lmo ξ x₀ m₀ := by
   funext k ω; induction k with
   | zero => rfl
@@ -828,14 +837,15 @@ private lemma mvr_generic_convergence
     (hms_lip : IsMeanSquaredRelaxedGradLipschitz e μD ℒ₀ ℒ₁ (fun ξ x ↦ gradient (f_ξ ξ) x))
     (hℒ₁ : 0 < ℒ₁) (hnc : IsNormComparison e ρ_low ρ_high θ_low θ_high)
     {ξ : ℕ → Ω → Ξ} (hξ : IsIndependentSampleSeq ℱ P μD ξ)
-    (lmo : E → E) (x₀ m₀ : E) (K : ℕ) :
+    (lmo : E → E) (x₀ : E) (m₀ : Ω → E) (hm₀_meas : Measurable[ℱ 0] m₀)
+    (hm₀_int : Integrable (fun ω ↦ ‖dualOfInner e (m₀ ω - gradient f x₀)‖) P) (K : ℕ) :
     let hat_eta : ℝ := (1 / 3 : ℝ) * min L₁⁻¹ ((11 * ℒ₁)⁻¹ * (ρ_high / ρ_low)⁻¹)
     let α : ℝ := 1 / ((K : ℝ) + 1) ^ ((2 : ℝ) / 3)
     let η : ℝ := hat_eta / ((K : ℝ) + 1) ^ ((2 : ℝ) / 3)
     IsMeasurableLmo e η lmo →
       minExpectedGradNorm P e f (fun k ω ↦ (mvrGenState useNext f_ξ α lmo ξ x₀ m₀ k ω).1) K ≤
-        mvrBound (f x₀) f_inf ‖dualOfInner e (m₀ - gradient f x₀)‖ L₀ L₁ ℒ₀ ℒ₁ σ_g ρ_low
-          ρ_high K := by
+        mvrBound (f x₀) f_inf (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) L₀ L₁ ℒ₀ ℒ₁ σ_g
+          ρ_low ρ_high K := by
   classical
   intro hat_eta α η hlmo
   have hρ_l := hnc.rho_low_pos; have hρ_h := hnc.rho_high_pos
@@ -855,6 +865,8 @@ private lemma mvr_generic_convergence
         (Finset.le_inf' Finset.nonempty_range_add_one _ fun _ _ ↦
           integral_nonneg fun _ ↦ norm_nonneg _)
     rw [hmin0]; dsimp only [mvrBound]; have hΔ : 0 ≤ f x₀ - f_inf := sub_nonneg.mpr (hbdd.le x₀)
+    have hg₀ : 0 ≤ ∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P :=
+      integral_nonneg fun _ ↦ norm_nonneg _
     positivity
   have hρ_le := hnc.rho_le
   obtain ⟨_, _, hα0, hα1, hη0, _, _, _, _, _, _, _, _⟩ :=
@@ -871,13 +883,13 @@ private lemma mvr_generic_convergence
     have hNc : ((ξ k) ⁻¹' N₀)ᶜ ∈ ae P := mem_ae_iff.mpr (by simpa using hP0)
     filter_upwards [hNc] with ω hω y
     exact not_not.mp fun hne ↦ hω (hN₀_sub fun hall ↦ hne (hall y))
-  let st : ℕ → Ω → E × E := Nat.rec (fun _ ↦ (x₀, m₀)) fun k ih ω ↦
+  let st : ℕ → Ω → E × E := Nat.rec (fun ω ↦ (x₀, m₀ ω)) fun k ih ω ↦
     let p := ih ω; let x_next := p.1 + lmo p.2
     let g_pick := if useNext then Φ_g (x_next, ξ k ω) else Φ_g (p.1, ξ k ω)
     (x_next, (1 - α) • (p.2 + (Φ_g (x_next, ξ k ω) - Φ_g (p.1, ξ k ω))) + α • g_pick)
   have hst_meas : ∀ k, Measurable[ℱ k] (st k) := fun k ↦ by
     induction k with
-    | zero => exact measurable_const
+    | zero => exact measurable_const.prodMk hm₀_meas
     | succ k ih =>
       have ih' := ih.mono (ℱ.mono (Nat.le_succ k)) le_rfl
       have hx := measurable_fst.comp ih'; have hm := measurable_snd.comp ih'
@@ -1001,13 +1013,13 @@ private lemma mvr_generic_convergence
     ∑ t ∈ Finset.range k, ((1 - α) ^ (k - 1 - t) * α) • D_det t ω
   let e_tilde : ℕ → Ω → E := fun k ω ↦ m_tilde k ω - gradient f (x_tilde k ω)
   let e_unroll : ℕ → Ω → E := fun k ω ↦
-    (1 - α) ^ k • (m₀ - gradient f x₀) + W_sum k ω + V_sum k ω + D_sum k ω
+    (1 - α) ^ k • (m₀ ω - gradient f x₀) + W_sum k ω + V_sum k ω + D_sum k ω
   have he_unroll : ∀ k, e_tilde k =ᵐ[P] e_unroll k := fun k ↦ by
     induction k with
     | zero =>
       exact .of_forall fun ω ↦ by
         simp [e_tilde, e_unroll, W_sum, V_sum, D_sum,
-          show x_tilde 0 ω = x₀ from rfl, show m_tilde 0 ω = m₀ from rfl]
+          show x_tilde 0 ω = x₀ from rfl, show m_tilde 0 ω = m₀ ω from rfl]
     | succ k ih =>
       filter_upwards [ih, hΦ_g_ξ k, hΦ_S_ae k, hΦ_V_ae k] with ω hω hgω hSω hVω
       have hS_eq : S_meas k ω = (Φ_g (x_next k ω, ξ k ω) - Φ_g (x_tilde k ω, ξ k ω)) -
@@ -1125,9 +1137,9 @@ private lemma mvr_generic_convergence
     refine (hD_dom_int k).mono' hm.aestronglyMeasurable (.of_forall fun ω ↦ ?_)
     rw [Real.norm_of_nonneg (norm_nonneg _)]; exact hD_sum_pt k ω
   have he_pt : ∀ k ω, ‖dualOfInner e (e_unroll k ω)‖ ≤
-      (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+      (1 - α) ^ k * ‖dualOfInner e (m₀ ω - gradient f x₀)‖ +
         ρ_high * ‖W_sum k ω‖ + ρ_high * ‖V_sum k ω‖ + ‖dualOfInner e (D_sum k ω)‖ := fun k ω ↦ by
-    rw [show e_unroll k ω = (1 - α) ^ k • (m₀ - gradient f x₀) +
+    rw [show e_unroll k ω = (1 - α) ^ k • (m₀ ω - gradient f x₀) +
         W_sum k ω + V_sum k ω + D_sum k ω from rfl,
       dualOfInner_add, dualOfInner_add, dualOfInner_add, dualOfInner_smul]
     exact (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans (add_le_add
@@ -1137,18 +1149,20 @@ private lemma mvr_generic_convergence
       (hnc.dual_le_rho_high_mul (V_sum k ω)))) le_rfl)
   have he_sm : ∀ k, StronglyMeasurable (fun ω ↦ ‖dualOfInner e (e_unroll k ω)‖) := fun k ↦
     ((NonsmoothOptimization.continuous_dualOfInner e).comp_stronglyMeasurable
-      (((stronglyMeasurable_const.add (Finset.stronglyMeasurable_fun_sum _ fun t _ ↦
+      ((((((hm₀_meas.mono (ℱ.le 0) le_rfl).sub
+        measurable_const).stronglyMeasurable.const_smul _).add
+        (Finset.stronglyMeasurable_fun_sum _ fun t _ ↦
         ((hS_mds.stronglyMeasurable_succ t).mono (ℱ.le (t + 1))).const_smul _)).add
         (Finset.stronglyMeasurable_fun_sum _ fun t _ ↦
           ((hV_mds.stronglyMeasurable_succ t).mono (ℱ.le (t + 1))).const_smul _)).add
         (Finset.stronglyMeasurable_fun_sum _ fun t _ ↦
           (hD_meas t).stronglyMeasurable.const_smul _))).norm
   have he_int : ∀ k, Integrable (fun ω ↦ ‖dualOfInner e (e_unroll k ω)‖) P := fun k ↦
-    ((((integrable_const _).add ((hS_int k).const_mul ρ_high)).add
+    ((((hm₀_int.const_mul ((1 - α) ^ k)).add ((hS_int k).const_mul ρ_high)).add
       ((hV_int k).const_mul ρ_high)).add (hD_dual_int k)).mono' (he_sm k).aestronglyMeasurable
       (.of_forall fun ω ↦ by rw [Real.norm_of_nonneg (norm_nonneg _)]; exact he_pt k ω)
   have herr_k_bound : ∀ k : ℕ, ∫ ω, ‖dualOfInner e (m k ω - gradient f (x k ω))‖ ∂P ≤
-      (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+      (1 - α) ^ k * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) +
       (5 / 4 : ℝ) * (ρ_high / ρ_low) * c_drift / Real.sqrt α + ρ_high * Real.sqrt α * σ_g +
       ((ρ_high / ρ_low) * b_coeff) * ∑ t ∈ Finset.range k, (1 - α) ^ (k - 1 - t) *
         ∫ ω, ‖dualOfInner e (gradient f (x t ω))‖ ∂P := fun k ↦ by
@@ -1157,23 +1171,23 @@ private lemma mvr_generic_convergence
       filter_upwards [hx_ae k, hm_ae k, he_unroll k] with ω hxω hmω heω
       rw [show m k ω - gradient f (x k ω) = e_tilde k ω by simp [e_tilde, x, m, hxω, hmω], heω]
     rw [integral_congr_ae hae_eq]
-    have hi1 := integrable_const (μ := P) ((1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖)
+    have hi1 := hm₀_int.const_mul ((1 - α) ^ k)
     have hi2 := (hS_int k).const_mul ρ_high; have hi3 := (hV_int k).const_mul ρ_high
     have hi4 := hD_dual_int k
-    have hi12 : Integrable (fun ω ↦ (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+    have hi12 : Integrable (fun ω ↦ (1 - α) ^ k * ‖dualOfInner e (m₀ ω - gradient f x₀)‖ +
         ρ_high * ‖W_sum k ω‖) P := hi1.add hi2
-    have hi123 : Integrable (fun ω ↦ (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+    have hi123 : Integrable (fun ω ↦ (1 - α) ^ k * ‖dualOfInner e (m₀ ω - gradient f x₀)‖ +
         ρ_high * ‖W_sum k ω‖ + ρ_high * ‖V_sum k ω‖) P := hi12.add hi3
-    have hi1234 : Integrable (fun ω ↦ (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+    have hi1234 : Integrable (fun ω ↦ (1 - α) ^ k * ‖dualOfInner e (m₀ ω - gradient f x₀)‖ +
         ρ_high * ‖W_sum k ω‖ + ρ_high * ‖V_sum k ω‖ + ‖dualOfInner e (D_sum k ω)‖) P :=
       hi123.add hi4
     have hmono : ∫ ω, ‖dualOfInner e (e_unroll k ω)‖ ∂P ≤
-        (1 - α) ^ k * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+        (1 - α) ^ k * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) +
           ρ_high * ∫ ω, ‖W_sum k ω‖ ∂P + ρ_high * ∫ ω, ‖V_sum k ω‖ ∂P +
           ∫ ω, ‖dualOfInner e (D_sum k ω)‖ ∂P := by
       refine (integral_mono (he_int k) hi1234 (he_pt k)).trans_eq ?_
       rw [integral_add hi123 hi4, integral_add hi12 hi3, integral_add hi1 hi2,
-        integral_const, probReal_univ, one_smul, integral_const_mul, integral_const_mul]
+        integral_const_mul, integral_const_mul, integral_const_mul]
     have hint_x : ∀ t, ∫ ω, ‖dualOfInner e (gradient f (x_tilde t ω))‖ ∂P =
         ∫ ω, ‖dualOfInner e (gradient f (x t ω))‖ ∂P := fun t ↦
       integral_congr_ae ((hx_ae t).mono fun ω hω ↦ by simp [x, hω])
@@ -1269,7 +1283,7 @@ private lemma mvr_generic_convergence
   rw [← Finset.mul_sum] at hdesc
   have herr_sum : ∑ k ∈ Finset.range (K + 1), η * ∫ ω, ‖dualOfInner e (m k ω -
         gradient f (x k ω))‖ ∂P ≤
-      (η / α) * ‖dualOfInner e (m₀ - gradient f x₀)‖ +
+      (η / α) * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) +
       ((K : ℝ) + 1) * η * ((5 / 4 : ℝ) * Real.sqrt 2 * (ρ_high / ρ_low) *
         (ℒ₀ + 2 * ℒ₁ * ρ_high * σ_g) * Real.exp (6 * ℒ₁ ^ 2 * η ^ 2) * (η / Real.sqrt α) +
         ρ_high * Real.sqrt α * σ_g) +
@@ -1282,12 +1296,12 @@ private lemma mvr_generic_convergence
     simp only [mul_add, Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
       Finset.card_range, nsmul_eq_mul, Nat.cast_add, Nat.cast_one] at hsum1
     have h1 : η * ∑ k ∈ Finset.range (K + 1), (1 - α) ^ k *
-        ‖dualOfInner e (m₀ - gradient f x₀)‖ ≤
-        (η / α) * ‖dualOfInner e (m₀ - gradient f x₀)‖ := by
+        (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) ≤
+        (η / α) * (∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) := by
       rw [← Finset.sum_mul]
       exact (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right
-        (sum_one_sub_pow_le hα0 hα1 (K + 1)) (norm_nonneg _)) hη0.le).trans_eq
-        (by rw [div_eq_mul_inv]; ring)
+        (sum_one_sub_pow_le hα0 hα1 (K + 1)) (integral_nonneg fun _ ↦ norm_nonneg _))
+        hη0.le).trans_eq (by rw [div_eq_mul_inv]; ring)
     have h2 : η * (c_grad * ∑ k ∈ Finset.range (K + 1), ∑ t ∈ Finset.range k,
         (1 - α) ^ (k - 1 - t) * ∫ ω, ‖dualOfInner e (gradient f (x t ω))‖ ∂P) ≤
         (η * (c_grad / α)) *
@@ -1307,32 +1321,26 @@ private lemma mvr_generic_convergence
 /-- `O((K + 1)^{-1/3})` expected dual-gradient-norm convergence for the endpoint-gradient MVR
 update (`mvrUpdateState`) under `(L₀, L₁)`-relaxed smoothness and mean-squared `(ℒ₀, ℒ₁)`-relaxed
 smoothness. -/
-theorem mvr_update_convergence
-    {Ω Ξ E F : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace Ξ]
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
-    {μD : Measure Ξ} [IsProbabilityMeasure μD]
-    {f : E → ℝ} {f_ξ : Ξ → E → ℝ} {e : E ≃L[ℝ] F}
+theorem mvr_update_convergence {Ω Ξ E F : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace Ξ]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [MeasurableSpace E]
+    [BorelSpace E] [SecondCountableTopology E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ} {μD : Measure Ξ}
+    [IsProbabilityMeasure μD] {f : E → ℝ} {f_ξ : Ξ → E → ℝ} {e : E ≃L[ℝ] F}
     {σ_g f_inf L₀ L₁ ℒ₀ ℒ₁ ρ_low ρ_high θ_low θ_high : ℝ}
-    (hgrad_var : IsUnbiasedBoundedVarGrad μD f f_ξ σ_g)
-    (hbdd : IsBoundedBelowBy f f_inf)
-    (hgrad_lip : IsRelaxedGradLipschitz e L₀ L₁ f)
-    (hL₁ : 0 < L₁)
+    (hgrad_var : IsUnbiasedBoundedVarGrad μD f f_ξ σ_g) (hbdd : IsBoundedBelowBy f f_inf)
+    (hgrad_lip : IsRelaxedGradLipschitz e L₀ L₁ f) (hL₁ : 0 < L₁)
     (hms_lip : IsMeanSquaredRelaxedGradLipschitz e μD ℒ₀ ℒ₁ (fun ξ x ↦ gradient (f_ξ ξ) x))
-    (hℒ₁ : 0 < ℒ₁)
-    (hnc : IsNormComparison e ρ_low ρ_high θ_low θ_high)
-    {ξ : ℕ → Ω → Ξ}
-    (hξ : IsIndependentSampleSeq ℱ P μD ξ)
-    (lmo : E → E) (x₀ m₀ : E) (K : ℕ) :
+    (hℒ₁ : 0 < ℒ₁) (hnc : IsNormComparison e ρ_low ρ_high θ_low θ_high)
+    {ξ : ℕ → Ω → Ξ} (hξ : IsIndependentSampleSeq ℱ P μD ξ)
+    (lmo : E → E) (x₀ : E) (m₀ : Ω → E) (hm₀_meas : Measurable[ℱ 0] m₀)
+    (hm₀_int : Integrable (fun ω ↦ ‖dualOfInner e (m₀ ω - gradient f x₀)‖) P) (K : ℕ) :
     let hat_eta : ℝ := (1 / 3 : ℝ) * min L₁⁻¹ ((11 * ℒ₁)⁻¹ * (ρ_high / ρ_low)⁻¹)
     let α : ℝ := 1 / ((K : ℝ) + 1) ^ ((2 : ℝ) / 3)
     let η : ℝ := hat_eta / ((K : ℝ) + 1) ^ ((2 : ℝ) / 3)
     IsMeasurableLmo e η lmo →
       minExpectedGradNorm P e f (mvrUpdateIterates f_ξ α lmo ξ x₀ m₀) K ≤
         2 * (f x₀ - f_inf) / (hat_eta * ((K : ℝ) + 1) ^ ((1 : ℝ) / 3)) +
-        4 * (‖dualOfInner e (m₀ - gradient f x₀)‖ + ρ_high * σ_g) /
+        4 * ((∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) + ρ_high * σ_g) /
           ((K : ℝ) + 1) ^ ((1 : ℝ) / 3) +
         hat_eta * L₀ * Real.exp (L₁ * hat_eta) / ((K : ℝ) + 1) ^ ((2 : ℝ) / 3) +
         8 * (ρ_high / ρ_low) * (ℒ₀ + 2 * ℒ₁ * ρ_high * σ_g) *
@@ -1343,37 +1351,31 @@ theorem mvr_update_convergence
     ext k ω; simp [mvrUpdateIterates_apply, mvrGenState_true]
   rw [heq]
   exact (mvr_generic_convergence true hgrad_var hbdd hgrad_lip hL₁ hms_lip hℒ₁ hnc hξ
-    lmo x₀ m₀ K hlmo).trans_eq rfl
+    lmo x₀ m₀ hm₀_meas hm₀_int K hlmo).trans_eq rfl
 
 /-- `O((K + 1)^{-1/3})` expected dual-gradient-norm convergence for the base-point MVR update
 (`mvrLiteralState`) under `(L₀, L₁)`-relaxed smoothness and mean-squared `(ℒ₀, ℒ₁)`-relaxed
 smoothness. -/
-theorem mvr_literal_convergence
-    {Ω Ξ E F : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace Ξ]
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]
-    [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
-    [NormedAddCommGroup F] [NormedSpace ℝ F]
-    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ}
-    {μD : Measure Ξ} [IsProbabilityMeasure μD]
-    {f : E → ℝ} {f_ξ : Ξ → E → ℝ} {e : E ≃L[ℝ] F}
+theorem mvr_literal_convergence {Ω Ξ E F : Type*} {mΩ : MeasurableSpace Ω} [MeasurableSpace Ξ]
+    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E] [MeasurableSpace E]
+    [BorelSpace E] [SecondCountableTopology E] [NormedAddCommGroup F] [NormedSpace ℝ F]
+    {P : Measure Ω} [IsProbabilityMeasure P] {ℱ : Filtration ℕ mΩ} {μD : Measure Ξ}
+    [IsProbabilityMeasure μD] {f : E → ℝ} {f_ξ : Ξ → E → ℝ} {e : E ≃L[ℝ] F}
     {σ_g f_inf L₀ L₁ ℒ₀ ℒ₁ ρ_low ρ_high θ_low θ_high : ℝ}
-    (hgrad_var : IsUnbiasedBoundedVarGrad μD f f_ξ σ_g)
-    (hbdd : IsBoundedBelowBy f f_inf)
-    (hgrad_lip : IsRelaxedGradLipschitz e L₀ L₁ f)
-    (hL₁ : 0 < L₁)
+    (hgrad_var : IsUnbiasedBoundedVarGrad μD f f_ξ σ_g) (hbdd : IsBoundedBelowBy f f_inf)
+    (hgrad_lip : IsRelaxedGradLipschitz e L₀ L₁ f) (hL₁ : 0 < L₁)
     (hms_lip : IsMeanSquaredRelaxedGradLipschitz e μD ℒ₀ ℒ₁ (fun ξ x ↦ gradient (f_ξ ξ) x))
-    (hℒ₁ : 0 < ℒ₁)
-    (hnc : IsNormComparison e ρ_low ρ_high θ_low θ_high)
-    {ξ : ℕ → Ω → Ξ}
-    (hξ : IsIndependentSampleSeq ℱ P μD ξ)
-    (lmo : E → E) (x₀ m₀ : E) (K : ℕ) :
+    (hℒ₁ : 0 < ℒ₁) (hnc : IsNormComparison e ρ_low ρ_high θ_low θ_high)
+    {ξ : ℕ → Ω → Ξ} (hξ : IsIndependentSampleSeq ℱ P μD ξ)
+    (lmo : E → E) (x₀ : E) (m₀ : Ω → E) (hm₀_meas : Measurable[ℱ 0] m₀)
+    (hm₀_int : Integrable (fun ω ↦ ‖dualOfInner e (m₀ ω - gradient f x₀)‖) P) (K : ℕ) :
     let hat_eta : ℝ := (1 / 3 : ℝ) * min L₁⁻¹ ((11 * ℒ₁)⁻¹ * (ρ_high / ρ_low)⁻¹)
     let α : ℝ := 1 / ((K : ℝ) + 1) ^ ((2 : ℝ) / 3)
     let η : ℝ := hat_eta / ((K : ℝ) + 1) ^ ((2 : ℝ) / 3)
     IsMeasurableLmo e η lmo →
       minExpectedGradNorm P e f (mvrLiteralIterates f_ξ α lmo ξ x₀ m₀) K ≤
         2 * (f x₀ - f_inf) / (hat_eta * ((K : ℝ) + 1) ^ ((1 : ℝ) / 3)) +
-        4 * (‖dualOfInner e (m₀ - gradient f x₀)‖ + ρ_high * σ_g) /
+        4 * ((∫ ω, ‖dualOfInner e (m₀ ω - gradient f x₀)‖ ∂P) + ρ_high * σ_g) /
           ((K : ℝ) + 1) ^ ((1 : ℝ) / 3) +
         hat_eta * L₀ * Real.exp (L₁ * hat_eta) / ((K : ℝ) + 1) ^ ((2 : ℝ) / 3) +
         8 * (ρ_high / ρ_low) * (ℒ₀ + 2 * ℒ₁ * ρ_high * σ_g) *
@@ -1384,7 +1386,7 @@ theorem mvr_literal_convergence
     ext k ω; simp [mvrLiteralIterates_apply, mvrGenState_false]
   rw [heq]
   exact (mvr_generic_convergence false hgrad_var hbdd hgrad_lip hL₁ hms_lip hℒ₁ hnc hξ
-    lmo x₀ m₀ K hlmo).trans_eq rfl
+    lmo x₀ m₀ hm₀_meas hm₀_int K hlmo).trans_eq rfl
 
 end Theorem4
 
@@ -1414,13 +1416,13 @@ theorem mvr_update_logisticWelsch_witness (x₀ m₀ : EuclideanSpace ℝ (Fin 2
       let lmoInf : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
         fun u ↦ WithLp.toLp 2 (fun i : Fin 2 ↦ -ηInf * Real.sign (u i))
       IsIndependentSampleSeq ℱ P fairBoolMeasure ξ ∧
-      (minExpectedGradNorm P e₂ f (mvrUpdateIterates f_ξ α lmo₂ ξ x₀ m₀) K ≤
+      (minExpectedGradNorm P e₂ f (mvrUpdateIterates f_ξ α lmo₂ ξ x₀ (fun _ ↦ m₀)) K ≤
         2 * (f x₀ - 0) / (hat_eta₂ * ((K : ℝ) + 1) ^ ((1 : ℝ) / 3)) +
         4 * (‖dualOfInner e₂ (m₀ - gradient f x₀)‖ + 1 * 1) / ((K : ℝ) + 1) ^ ((1 : ℝ) / 3) +
         hat_eta₂ * 5 * Real.exp (1 * hat_eta₂) / ((K : ℝ) + 1) ^ ((2 : ℝ) / 3) +
         8 * (1 / 1) * (5 + 2 * 1 * 1 * 1) * Real.exp (6 * 1 ^ 2 * hat_eta₂ ^ 2) *
           (hat_eta₂ / ((K : ℝ) + 1) ^ ((1 : ℝ) / 3))) ∧
-      (minExpectedGradNorm P eInf f (mvrUpdateIterates f_ξ α lmoInf ξ x₀ m₀) K ≤
+      (minExpectedGradNorm P eInf f (mvrUpdateIterates f_ξ α lmoInf ξ x₀ (fun _ ↦ m₀)) K ≤
         2 * (f x₀ - 0) / (hat_etaInf * ((K : ℝ) + 1) ^ ((1 : ℝ) / 3)) +
         4 * (‖dualOfInner eInf (m₀ - gradient f x₀)‖ + Real.sqrt 2 * 1) /
           ((K : ℝ) + 1) ^ ((1 : ℝ) / 3) +
@@ -1432,10 +1434,13 @@ theorem mvr_update_logisticWelsch_witness (x₀ m₀ : EuclideanSpace ℝ (Fin 2
     hgrad_lip₂, _, hms_lip₂, hgrad_lipInf, _, hms_lipInf⟩ := exists_logisticWelsch_witness
   obtain ⟨ℱ, P, hP, hξ⟩ := exists_independentSampleSeq fairBoolMeasure
   refine ⟨ℱ, P, hP, hξ, ?_, ?_⟩
-  · exact mvr_update_convergence hgrad_var hbdd hgrad_lip₂ one_pos hms_lip₂ one_pos hnc₂ hξ
-      _ x₀ m₀ K (isMeasurableLmo_l2 (by positivity))
-  · exact mvr_update_convergence hgrad_var hbdd hgrad_lipInf one_pos hms_lipInf one_pos hncInf hξ
-      _ x₀ m₀ K (isMeasurableLmo_linfty_fin2 (by positivity))
+  · simpa only [integral_const, probReal_univ, one_smul] using mvr_update_convergence
+      hgrad_var hbdd hgrad_lip₂ one_pos hms_lip₂ one_pos hnc₂ hξ
+      _ x₀ (fun _ ↦ m₀) measurable_const (integrable_const _) K (isMeasurableLmo_l2 (by positivity))
+  · simpa only [integral_const, probReal_univ, one_smul] using mvr_update_convergence
+      hgrad_var hbdd hgrad_lipInf one_pos hms_lipInf one_pos hncInf hξ
+      _ x₀ (fun _ ↦ m₀) measurable_const (integrable_const _) K
+      (isMeasurableLmo_linfty_fin2 (by positivity))
 
 /-- Concrete intended-domain witness instantiating `mvr_literal_convergence` on
 `Core.exists_logisticWelsch_witness` for both `ℓ₂` and `ℓ_∞` norms over the canonical i.i.d.
@@ -1459,13 +1464,13 @@ theorem mvr_literal_logisticWelsch_witness (x₀ m₀ : EuclideanSpace ℝ (Fin 
       let lmoInf : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
         fun u ↦ WithLp.toLp 2 (fun i : Fin 2 ↦ -ηInf * Real.sign (u i))
       IsIndependentSampleSeq ℱ P fairBoolMeasure ξ ∧
-      (minExpectedGradNorm P e₂ f (mvrLiteralIterates f_ξ α lmo₂ ξ x₀ m₀) K ≤
+      (minExpectedGradNorm P e₂ f (mvrLiteralIterates f_ξ α lmo₂ ξ x₀ (fun _ ↦ m₀)) K ≤
         2 * (f x₀ - 0) / (hat_eta₂ * ((K : ℝ) + 1) ^ ((1 : ℝ) / 3)) +
         4 * (‖dualOfInner e₂ (m₀ - gradient f x₀)‖ + 1 * 1) / ((K : ℝ) + 1) ^ ((1 : ℝ) / 3) +
         hat_eta₂ * 5 * Real.exp (1 * hat_eta₂) / ((K : ℝ) + 1) ^ ((2 : ℝ) / 3) +
         8 * (1 / 1) * (5 + 2 * 1 * 1 * 1) * Real.exp (6 * 1 ^ 2 * hat_eta₂ ^ 2) *
           (hat_eta₂ / ((K : ℝ) + 1) ^ ((1 : ℝ) / 3))) ∧
-      (minExpectedGradNorm P eInf f (mvrLiteralIterates f_ξ α lmoInf ξ x₀ m₀) K ≤
+      (minExpectedGradNorm P eInf f (mvrLiteralIterates f_ξ α lmoInf ξ x₀ (fun _ ↦ m₀)) K ≤
         2 * (f x₀ - 0) / (hat_etaInf * ((K : ℝ) + 1) ^ ((1 : ℝ) / 3)) +
         4 * (‖dualOfInner eInf (m₀ - gradient f x₀)‖ + Real.sqrt 2 * 1) /
           ((K : ℝ) + 1) ^ ((1 : ℝ) / 3) +
@@ -1477,10 +1482,13 @@ theorem mvr_literal_logisticWelsch_witness (x₀ m₀ : EuclideanSpace ℝ (Fin 
     hgrad_lip₂, _, hms_lip₂, hgrad_lipInf, _, hms_lipInf⟩ := exists_logisticWelsch_witness
   obtain ⟨ℱ, P, hP, hξ⟩ := exists_independentSampleSeq fairBoolMeasure
   refine ⟨ℱ, P, hP, hξ, ?_, ?_⟩
-  · exact mvr_literal_convergence hgrad_var hbdd hgrad_lip₂ one_pos hms_lip₂ one_pos hnc₂ hξ
-      _ x₀ m₀ K (isMeasurableLmo_l2 (by positivity))
-  · exact mvr_literal_convergence hgrad_var hbdd hgrad_lipInf one_pos hms_lipInf one_pos hncInf hξ
-      _ x₀ m₀ K (isMeasurableLmo_linfty_fin2 (by positivity))
+  · simpa only [integral_const, probReal_univ, one_smul] using mvr_literal_convergence
+      hgrad_var hbdd hgrad_lip₂ one_pos hms_lip₂ one_pos hnc₂ hξ
+      _ x₀ (fun _ ↦ m₀) measurable_const (integrable_const _) K (isMeasurableLmo_l2 (by positivity))
+  · simpa only [integral_const, probReal_univ, one_smul] using mvr_literal_convergence
+      hgrad_var hbdd hgrad_lipInf one_pos hms_lipInf one_pos hncInf hξ
+      _ x₀ (fun _ ↦ m₀) measurable_const (integrable_const _) K
+      (isMeasurableLmo_linfty_fin2 (by positivity))
 
 end Witnesses
 

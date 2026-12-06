@@ -54,7 +54,7 @@ quotient of proper angles with partial addition, subtraction, and supplements (`
 None.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2501_17406
 open BirkhoffGeometry
 section RigidityAndPerpendiculars
@@ -349,14 +349,14 @@ end RigidityAndPerpendiculars
 section AngleCongruenceAndTransport
 variable {P : Type*}
 /-- A triple `(a, b, c)` forms a **proper angle** `∠abc` when `a, b, c` are non-collinear. -/
-def IsProperAngle (L : Set (Set P)) (a b c : P) : Prop := ¬ AreCollinear L a b c
+@[expose] def IsProperAngle (L : Set (Set P)) (a b c : P) : Prop := ¬ AreCollinear L a b c
 lemma isProperAngle_def (L : Set (Set P)) (a b c : P) :
     IsProperAngle L a b c = (¬ AreCollinear L a b c) := rfl
 @[simp, grind =] lemma isProperAngle_iff {L : Set (Set P)} {a b c : P} :
     IsProperAngle L a b c ↔ ¬ AreCollinear L a b c := Iff.rfl
 /-- **Angle congruence** (`Eucl.tex` Section 7): two proper angles `∠abc` and `∠a'b'c'` are
 congruent if points on their open rays form congruent triangles. -/
-def AngleCong (L : Set (Set P)) (B : P → P → P → Prop) (cong : P → P → P → P → Prop)
+@[expose] def AngleCong (L : Set (Set P)) (B : P → P → P → Prop) (cong : P → P → P → P → Prop)
     (a b c a' b' c' : P) : Prop :=
   IsProperAngle L a b c ∧ IsProperAngle L a' b' c' ∧
     ∃ a₁ ∈ ray B b a \ {b}, ∃ c₁ ∈ ray B b c \ {b},
@@ -527,7 +527,7 @@ structure ProperAngle (L : Set (Set P)) where
   /-- Non-collinearity witness ensuring the angle is proper. -/
   proper : IsProperAngle L left vertex right
 /-- Representative-level strict order on `ProperAngle L`. -/
-def ProperAngleLt {L : Set (Set P)} (B : P → P → P → Prop) (cong : P → P → P → P → Prop)
+@[expose] def ProperAngleLt {L : Set (Set P)} (B : P → P → P → Prop) (cong : P → P → P → P → Prop)
     (α β : ProperAngle L) : Prop :=
   ∃ x ∈ angleInterior L B β.left β.vertex β.right,
     AngleCong L B cong α.left α.vertex α.right β.left β.vertex x
@@ -547,14 +547,14 @@ local notation "exRay" => SegmentCongruenceAxioms.existsUnique_ray
 local notation "tRay" => target_mem_openRay B
 local notation "notColRay" => not_areCollinear_of_mem_openRays
 /-- Setoid of angle congruence on `ProperAngle L`. -/
-def angleSetoid : Setoid (ProperAngle L) where
+@[expose] def angleSetoid : Setoid (ProperAngle L) where
   r α β := angCong α.left α.vertex α.right β.left β.vertex β.right
   iseqv := ⟨fun α ↦ AngleCong.refl hF α.proper, fun h ↦ h.symm hF, fun h₁ h₂ ↦ h₁.trans hF hDrop h₂⟩
 /-- Quotient type of congruence classes of proper angles. -/
 abbrev AngleClass (hF : EuclidFoundation L B cong) (hDrop : HasDropPerpendicular L B cong) :=
   Quotient (angleSetoid hF hDrop)
 /-- Construct an angle congruence class from a proper triple `(a, b, c)`. -/
-def AngleClass.mk' {a b c : P} (h : IsProperAngle L a b c) : AngleClass hF hDrop :=
+@[expose] def AngleClass.mk' {a b c : P} (h : IsProperAngle L a b c) : AngleClass hF hDrop :=
   Quotient.mk (angleSetoid hF hDrop) ⟨a, b, c, h⟩
 lemma AngleClass.sound {a b c a' b' c' : P} {h : IsProperAngle L a b c}
     {h' : propAng a' b' c'} (hcong : angCong a b c a' b' c') :
@@ -730,10 +730,10 @@ lemma properAngleLt_congr {α₁ β₁ α₂ β₂ : ProperAngle L}
   obtain ⟨x', hx'_int, hvx', _⟩ := exists_interior_copy hF hDrop hx_int hv
   exact ⟨x', hx'_int, ((hu.symm hF).trans hF hDrop hux).trans hF hDrop hvx'⟩
 /-- Strict order `A < B` on angle congruence classes (`Eucl.tex` Section 7). -/
-def AngleLt : AC → AC → Prop := Quotient.lift₂ (ProperAngleLt B cong)
+@[expose] def AngleLt : AC → AC → Prop := Quotient.lift₂ (ProperAngleLt B cong)
   fun _ _ _ _ h₁ h₂ ↦ propext (properAngleLt_congr hF hDrop h₁ h₂)
 /-- Non-strict order `A ≤ B` on angle congruence classes. -/
-def AngleLe (A C : AngleClass hF hDrop) : Prop := A = C ∨ AngleLt hF hDrop A C
+@[expose] def AngleLe (A C : AngleClass hF hDrop) : Prop := A = C ∨ AngleLt hF hDrop A C
 local notation "ALt" => AngleLt hF hDrop
 local notation "ALe" => AngleLe hF hDrop
 lemma angleLt_mk'_iff {a b c d e f : P} (h₁ : IsProperAngle L a b c) (h₂ : IsProperAngle L d e f) :
@@ -770,7 +770,7 @@ local notation "ltTrans" => AngleLt.trans hF hDrop
 local notation "ltIrrefl" => AngleLt.irrefl hF hDrop
 local notation "ltTri" => AngleLt.trichotomy hF hDrop
 /-- Ternary partial angle addition `IsAngleSum A B C` (`Eucl.tex` Section 7). -/
-def IsAngleSum (A C D : AC) : Prop :=
+@[expose] def IsAngleSum (A C D : AC) : Prop :=
   ∃ (a o c x : P) (hac : propAng a o c) (hx : x ∈ angInt a o c),
     mkA (propInt hF.incidence hac hx).1 = A ∧ mkA (propInt hF.incidence hac hx).2 = C ∧ mkA hac = D
 local notation "ASum" => IsAngleSum hF hDrop
@@ -898,7 +898,7 @@ theorem mk'_eq_rightAngleClass_iff {a b c : P} (hnc : IsProperAngle L a b c) :
   · exact Quotient.sound (rightAngle_angleCong hF hrt (Classical.choose_spec
       (Classical.choose_spec (Classical.choose_spec (exists_rightAngle hF)))))
 /-- `C` is the **supplement** of `A` (`Eucl.tex` Section 7). -/
-def IsSupplement (A C : AC) : Prop :=
+@[expose] def IsSupplement (A C : AC) : Prop :=
   ∃ (a o b c : P) (_ : B a o b) (_ : c ∉ lTh a b) (haoc : propAng a o c) (hcob : propAng c o b),
     AngleClass.mk' hF hDrop haoc = A ∧ AngleClass.mk' hF hDrop hcob = C
 theorem existsUnique_supplement (A : AC) : ∃! C : AC, IsSupplement hF hDrop A C := by

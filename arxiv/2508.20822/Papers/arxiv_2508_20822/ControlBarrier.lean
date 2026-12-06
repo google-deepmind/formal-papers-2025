@@ -26,20 +26,25 @@ import Mathlib.Analysis.Calculus.MeanValue
 Formalizes the first half of Section II.A of Gacsi, Cohen, and Molnar (`arXiv:2508.20822v1`):
 
 1. **Control-affine dynamics and CBF condition** (`controlAffineSystem`, `closedLoopField`,
-   `dotH`, `IsControlBarrierFunctionWith`, `IsControlBarrierFunction`):
-   Definition 1 (`eq:CBF_condition`) using `EReal`-valued `⨆` to avoid real-`iSup` totalization,
-   bridged directly to `Dynamics.IsExtendedClassK`, `Dynamics.safeSet`, `Dynamics.lieDeriv`, and
+   `dotH`, `extendedClassKInterval`, `IsExtendedClassKOn`, `IsControlBarrierFunctionWith`,
+   `IsControlBarrierFunctionWithOn`, `IsControlBarrierFunction`):
+   Definition 1 (`Eq. (4)`, Footnote 2) using `IsExtendedClassKOn` on an open
+   interval `(-b, a)` containing `0` (`a, b ∈ (0, ∞]`, including finite `Ioo (-b) a` and
+   `ℝ = (-∞, ∞)`) and `EReal`-valued `⨆` to avoid real-`iSup` totalization, bridged directly to
+   `Dynamics.IsExtendedClassK`, `Dynamics.safeSet`, `Dynamics.lieDeriv`, and
    `Dynamics.cbfCondition`.
 2. **Safety invariance and Lemma 1** (`isSafeOn_of_cbf`, `cbf_lemma_with`, `cbf_lemma`,
    `cbf_maximal_safe_trajectory`, `cbf_global_safe_trajectory_of_compact`):
-   Theorem 1 (`theo:CBF`) proved via local Bouligand tangent-cone viability and Dini comparison
-   on open neighborhoods of trajectories in `E_dom`, plus Lemma 1 (`lemma:cbf`).
+   Theorem 1 proved via local Bouligand tangent-cone viability and Dini comparison
+   on open neighborhoods of trajectories in `E_dom`, plus Lemma 1.
 
 ## Main declarations
 
 * `Papers.arxiv_2508_20822.controlAffineSystem`, `Papers.arxiv_2508_20822.closedLoopField`,
-  `Papers.arxiv_2508_20822.dotH`
+  `Papers.arxiv_2508_20822.dotH`, `Papers.arxiv_2508_20822.extendedClassKInterval`,
+  `Papers.arxiv_2508_20822.IsExtendedClassKOn`
 * `Papers.arxiv_2508_20822.IsControlBarrierFunctionWith`,
+  `Papers.arxiv_2508_20822.IsControlBarrierFunctionWithOn`,
   `Papers.arxiv_2508_20822.IsControlBarrierFunction`,
   `Papers.arxiv_2508_20822.IsSafeOn`
 * `Papers.arxiv_2508_20822.cbf_lemma_with`, `Papers.arxiv_2508_20822.cbf_lemma`,
@@ -50,16 +55,22 @@ Formalizes the first half of Section II.A of Gacsi, Cohen, and Molnar (`arXiv:25
 ## Source correspondence
 
 * `lcss_cdc_2025.tex` (`arXiv:2508.20822v1`, Section II.A):
-  - `\label{eq:system}`, `\label{eq:safeset}`:
+  - `Eq. (1)`–`Eq. (3)`:
     `controlAffineSystem`, `closedLoopField`, `Dynamics.safeSet`.
-  - `\label{eq:CBF_condition}`: `IsControlBarrierFunctionWith`, `IsControlBarrierFunction`.
-  - `\label{theo:CBF}`, `\label{eq:safety_condition}`: `isSafeOn_of_cbf`,
+  - Definition 1 (`Eq. (4)`), Footnote 2 (`line 208`): `extendedClassKInterval`,
+    `IsControlBarrierFunctionWith`, `IsControlBarrierFunctionWithOn`,
+    `IsControlBarrierFunction`.
+  - Theorem 1 (`Eq. (5)`): `isSafeOn_of_cbf`,
     `cbf_maximal_safe_trajectory`, `cbf_global_safe_trajectory_of_compact`.
-  - `\label{lemma:cbf}`, `\label{eq:Lgh=0}`: `cbf_lemma_with`, `cbf_lemma`.
+  - Lemma 1 (`Eq. (10)`): `cbf_lemma_with`, `cbf_lemma`.
 
 ## Formalization Notes
 
-None.
+Definition 1 Footnote 2 (`line 208`) defines extended class-$\mathcal{K}$ functions on an open
+interval `(-b, a)` containing `0` (`a, b > 0`). We formalize this via `extendedClassKInterval b a`
+with `b, a : EReal` (`0 < b, 0 < a`), capturing both finite open intervals `Ioo (-b) a` (`b, a : ℝ`)
+and extended intervals such as `ℝ = (-∞, ∞)` (`b = ⊤, a = ⊤`) needed when `h` is unbounded on
+`E_dom`.
 -/
 
 public section
@@ -76,7 +87,8 @@ section Definitions
 variable {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup U] [NormedSpace ℝ U]
 
-/-- Control-affine dynamics `f(x) + g(x) u` (`eq:system`). -/
+/-- Control-affine dynamics `f(x) + g(x) u` (`Eq. (1)`). -/
+@[nolint defsWithUnderscore]
 def controlAffineSystem (f : E → E) (g : E → U →L[ℝ] E) (x : E) (u : U) : E :=
   f x + g x u
 
@@ -87,7 +99,8 @@ theorem controlAffineSystem_def (f : E → E) (g : E → U →L[ℝ] E) :
 theorem controlAffineSystem_apply (f : E → E) (g : E → U →L[ℝ] E) (x : E) (u : U) :
     controlAffineSystem f g x u = f x + g x u := by rfl
 
-/-- Closed-loop vector field `f(x) + g(x) k(x)` under state feedback `k` (`eq:closedloop`). -/
+/-- Closed-loop vector field `f(x) + g(x) k(x)` under state feedback `k` (`Eq. (2)`). -/
+@[nolint defsWithUnderscore]
 def closedLoopField (f : E → E) (g : E → U →L[ℝ] E) (k : E → U) (x : E) : E :=
   f x + g x (k x)
 
@@ -99,6 +112,7 @@ theorem closedLoopField_apply (f : E → E) (g : E → U →L[ℝ] E) (k : E →
     closedLoopField f g k x = f x + g x (k x) := by rfl
 
 /-- Time derivative of `h` along `(f, g)` at `(x, u)`: `L_f h(x) + (Dh(x) ∘ g(x))(u)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dotH (f : E → E) (g : E → U →L[ℝ] E) (h : E → ℝ) (x : E) (u : U) : ℝ :=
   Dynamics.lieDeriv f h x + (fderiv ℝ h x).comp (g x) u
 
@@ -113,19 +127,116 @@ theorem dotH_eq_cbfCondition (f : E → E) (g : E → U →L[ℝ] E) (h : E → 
   simp only [mul_zero, sub_zero, map_add]
   rw [dotH_def, Dynamics.lieDeriv_def, ContinuousLinearMap.comp_apply]
 
-/-- `h` is a control barrier function for `(f, g)` witnessed by extended class-$\mathcal{K}$
-function `α` and open domain `E_dom ⊇ Dynamics.safeSet h` (`eq:CBF_condition`). -/
+/-- Open interval `(-b, a)` containing `0` for `a, b ∈ (0, ∞]` (`0 < b, 0 < a` in `EReal`),
+matching Definition 1 Footnote 2 (`lcss_cdc_2025.tex`, line 208). -/
+@[nolint defsWithUnderscore]
+def extendedClassKInterval (b a : EReal) : Set ℝ :=
+  {r : ℝ | -b < (r : EReal) ∧ (r : EReal) < a}
+
+theorem extendedClassKInterval_def (b a : EReal) :
+    extendedClassKInterval b a = {r : ℝ | -b < (r : EReal) ∧ (r : EReal) < a} := by rfl
+
+@[simp, grind =]
+theorem mem_extendedClassKInterval_iff {b a : EReal} {r : ℝ} :
+    r ∈ extendedClassKInterval b a ↔ -b < (r : EReal) ∧ (r : EReal) < a := by rfl
+
+theorem zero_mem_extendedClassKInterval {b a : EReal} (hb : 0 < b) (ha : 0 < a) :
+    (0 : ℝ) ∈ extendedClassKInterval b a :=
+  ⟨by simpa only [EReal.coe_zero, neg_zero] using EReal.neg_lt_neg_iff.mpr hb,
+    by simpa only [EReal.coe_zero] using ha⟩
+
+@[simp]
+theorem extendedClassKInterval_top : extendedClassKInterval ⊤ ⊤ = univ := by
+  ext r
+  simp [EReal.neg_top, EReal.bot_lt_coe, EReal.coe_lt_top]
+
+theorem extendedClassKInterval_coe {b a : ℝ} :
+    extendedClassKInterval (b : EReal) (a : EReal) = Ioo (-b) a := by
+  ext r
+  simp [mem_extendedClassKInterval_iff, ← EReal.coe_neg, EReal.coe_lt_coe_iff]
+
+theorem isOpen_extendedClassKInterval (b a : EReal) : IsOpen (extendedClassKInterval b a) := by
+  have h1 : IsOpen {r : ℝ | -b < (r : EReal)} :=
+    isOpen_Ioi.preimage continuous_coe_real_ereal
+  have h2 : IsOpen {r : ℝ | (r : EReal) < a} :=
+    isOpen_Iio.preimage continuous_coe_real_ereal
+  exact h1.inter h2
+
+theorem ordConnected_extendedClassKInterval (b a : EReal) :
+    OrdConnected (extendedClassKInterval b a) := by
+  refine ⟨fun x hx y hy z hz ↦ ⟨?_, ?_⟩⟩
+  · exact lt_of_lt_of_le hx.1 (EReal.coe_le_coe_iff.mpr hz.1)
+  · exact lt_of_le_of_lt (EReal.coe_le_coe_iff.mpr hz.2) hy.2
+
+/-- `α : ℝ → ℝ` is of extended class-$\mathcal{K}$ on a subset `I : Set ℝ` containing `0`
+(`α 0 = 0`, continuous and strictly increasing on `I`, Definition 1 Footnote 2). -/
+@[nolint defsWithUnderscore]
+def IsExtendedClassKOn (α : ℝ → ℝ) (I : Set ℝ) : Prop :=
+  (0 : ℝ) ∈ I ∧ ContinuousOn α I ∧ α 0 = 0 ∧ StrictMonoOn α I
+
+theorem isExtendedClassKOn_def (α : ℝ → ℝ) (I : Set ℝ) :
+    IsExtendedClassKOn α I = ((0 : ℝ) ∈ I ∧ ContinuousOn α I ∧ α 0 = 0 ∧ StrictMonoOn α I) := by
+  rfl
+
+@[simp, grind =]
+theorem isExtendedClassKOn_iff {α : ℝ → ℝ} {I : Set ℝ} :
+    IsExtendedClassKOn α I ↔ (0 : ℝ) ∈ I ∧ ContinuousOn α I ∧ α 0 = 0 ∧ StrictMonoOn α I := by
+  rfl
+
+namespace IsExtendedClassKOn
+
+theorem zero_mem {α : ℝ → ℝ} {I : Set ℝ} (h : IsExtendedClassKOn α I) : (0 : ℝ) ∈ I := h.1
+theorem continuousOn {α : ℝ → ℝ} {I : Set ℝ} (h : IsExtendedClassKOn α I) :
+    ContinuousOn α I := h.2.1
+theorem map_zero {α : ℝ → ℝ} {I : Set ℝ} (h : IsExtendedClassKOn α I) : α 0 = 0 := h.2.2.1
+theorem strictMonoOn {α : ℝ → ℝ} {I : Set ℝ} (h : IsExtendedClassKOn α I) :
+    StrictMonoOn α I := h.2.2.2
+
+theorem pos_of_pos {α : ℝ → ℝ} {I : Set ℝ} (h : IsExtendedClassKOn α I) {r : ℝ} (hr : r ∈ I)
+    (hr0 : 0 < r) : 0 < α r :=
+  h.map_zero ▸ h.strictMonoOn h.zero_mem hr hr0
+
+theorem neg_of_neg {α : ℝ → ℝ} {I : Set ℝ} (h : IsExtendedClassKOn α I) {r : ℝ} (hr : r ∈ I)
+    (hr0 : r < 0) : α r < 0 :=
+  h.map_zero ▸ h.strictMonoOn hr h.zero_mem hr0
+
+theorem nonneg_of_nonneg {α : ℝ → ℝ} {I : Set ℝ} (h : IsExtendedClassKOn α I) {r : ℝ} (hr : r ∈ I)
+    (hr0 : 0 ≤ r) : 0 ≤ α r :=
+  h.map_zero ▸ h.strictMonoOn.monotoneOn h.zero_mem hr hr0
+
+theorem nonpos_of_nonpos {α : ℝ → ℝ} {I : Set ℝ} (h : IsExtendedClassKOn α I) {r : ℝ} (hr : r ∈ I)
+    (hr0 : r ≤ 0) : α r ≤ 0 :=
+  h.map_zero ▸ h.strictMonoOn.monotoneOn hr h.zero_mem hr0
+
+end IsExtendedClassKOn
+
+/-- A continuous global extended class-$\mathcal{K}$ function satisfies
+`IsExtendedClassKOn` on `extendedClassKInterval ⊤ ⊤ = ℝ`. -/
+theorem isExtendedClassKOn_extendedClassKInterval_top {α : ℝ → ℝ}
+    (hα_cont : Continuous α) (hα_K : Dynamics.IsExtendedClassK α) :
+    IsExtendedClassKOn α (extendedClassKInterval ⊤ ⊤) := by
+  rw [extendedClassKInterval_top]
+  exact ⟨mem_univ 0, hα_cont.continuousOn, hα_K.map_zero, hα_K.strictMono.strictMonoOn univ⟩
+
+/-- `h` is a control barrier function for `(f, g)` witnessed by an extended class-$\mathcal{K}$
+function `α` on an open interval `(-b, a)` containing `0` (`a, b ∈ (0, ∞]`) and an open domain
+`E_dom ⊇ Dynamics.safeSet h` with `h '' E_dom ⊆ (-b, a)` (`Eq. (4)`, Footnote 2). -/
+@[nolint defsWithUnderscore]
 def IsControlBarrierFunctionWith (f : E → E) (g : E → U →L[ℝ] E) (h : E → ℝ)
     (α : ℝ → ℝ) (E_dom : Set E) : Prop :=
   IsOpen E_dom ∧ Dynamics.safeSet h ⊆ E_dom ∧
-    Continuous α ∧ Dynamics.IsExtendedClassK α ∧
+    (∃ b a : EReal, 0 < b ∧ 0 < a ∧
+      IsExtendedClassKOn α (extendedClassKInterval b a) ∧
+      ∀ x ∈ E_dom, h x ∈ extendedClassKInterval b a) ∧
     ∀ x ∈ E_dom, ((-α (h x) : ℝ) : EReal) < ⨆ u : U, (dotH f g h x u : EReal)
 
 theorem isControlBarrierFunctionWith_def (f : E → E) (g : E → U →L[ℝ] E) (h : E → ℝ)
     (α : ℝ → ℝ) (E_dom : Set E) :
     IsControlBarrierFunctionWith f g h α E_dom =
       (IsOpen E_dom ∧ Dynamics.safeSet h ⊆ E_dom ∧
-        Continuous α ∧ Dynamics.IsExtendedClassK α ∧
+        (∃ b a : EReal, 0 < b ∧ 0 < a ∧
+          IsExtendedClassKOn α (extendedClassKInterval b a) ∧
+          ∀ x ∈ E_dom, h x ∈ extendedClassKInterval b a) ∧
         ∀ x ∈ E_dom, ((-α (h x) : ℝ) : EReal) < ⨆ u : U, (dotH f g h x u : EReal)) := by rfl
 
 @[simp, grind =]
@@ -133,32 +244,44 @@ theorem isControlBarrierFunctionWith_iff (f : E → E) (g : E → U →L[ℝ] E)
     (α : ℝ → ℝ) (E_dom : Set E) :
     IsControlBarrierFunctionWith f g h α E_dom ↔
       IsOpen E_dom ∧ Dynamics.safeSet h ⊆ E_dom ∧
-        Continuous α ∧ Dynamics.IsExtendedClassK α ∧
+        (∃ b a : EReal, 0 < b ∧ 0 < a ∧
+          IsExtendedClassKOn α (extendedClassKInterval b a) ∧
+          ∀ x ∈ E_dom, h x ∈ extendedClassKInterval b a) ∧
         ∀ x ∈ E_dom, ((-α (h x) : ℝ) : EReal) < ⨆ u : U, (dotH f g h x u : EReal) := by rfl
 
 /-- `h` is a control barrier function for `(f, g)` on an open state-space domain `X_dom`,
-witnessed by extended class-$\mathcal{K}$ function `α` and open set `E_dom` satisfying
-`X_dom ∩ Dynamics.safeSet h ⊆ E_dom` (`eq:CBF_condition`). -/
+witnessed by an extended class-$\mathcal{K}$ function `α` on `(-b, a)` (`a, b ∈ (0, ∞]`) and
+open set `E_dom` satisfying `X_dom ∩ Dynamics.safeSet h ⊆ E_dom` and `h '' E_dom ⊆ (-b, a)`
+(`Eq. (4)`, Footnote 2). -/
+@[nolint defsWithUnderscore]
 def IsControlBarrierFunctionWithOn (f : E → E) (g : E → U →L[ℝ] E) (h : E → ℝ)
     (α : ℝ → ℝ) (X_dom E_dom : Set E) : Prop :=
   IsOpen X_dom ∧ IsOpen E_dom ∧ X_dom ∩ Dynamics.safeSet h ⊆ E_dom ∧
-    Continuous α ∧ Dynamics.IsExtendedClassK α ∧
+    (∃ b a : EReal, 0 < b ∧ 0 < a ∧
+      IsExtendedClassKOn α (extendedClassKInterval b a) ∧
+      ∀ x ∈ E_dom, h x ∈ extendedClassKInterval b a) ∧
     ∀ x ∈ E_dom, ((-α (h x) : ℝ) : EReal) < ⨆ u : U, (dotH f g h x u : EReal)
 
 theorem isControlBarrierFunctionWithOn_def (f : E → E) (g : E → U →L[ℝ] E) (h : E → ℝ)
     (α : ℝ → ℝ) (X_dom E_dom : Set E) :
     IsControlBarrierFunctionWithOn f g h α X_dom E_dom =
       (IsOpen X_dom ∧ IsOpen E_dom ∧ X_dom ∩ Dynamics.safeSet h ⊆ E_dom ∧
-        Continuous α ∧ Dynamics.IsExtendedClassK α ∧
-        ∀ x ∈ E_dom, ((-α (h x) : ℝ) : EReal) < ⨆ u : U, (dotH f g h x u : EReal)) := by rfl
+        (∃ b a : EReal, 0 < b ∧ 0 < a ∧
+          IsExtendedClassKOn α (extendedClassKInterval b a) ∧
+          ∀ x ∈ E_dom, h x ∈ extendedClassKInterval b a) ∧
+        ∀ x ∈ E_dom, ((-α (h x) : ℝ) : EReal) < ⨆ u : U, (dotH f g h x u : EReal)) := by
+  rfl
 
 @[simp, grind =]
 theorem isControlBarrierFunctionWithOn_iff (f : E → E) (g : E → U →L[ℝ] E) (h : E → ℝ)
     (α : ℝ → ℝ) (X_dom E_dom : Set E) :
     IsControlBarrierFunctionWithOn f g h α X_dom E_dom ↔
       IsOpen X_dom ∧ IsOpen E_dom ∧ X_dom ∩ Dynamics.safeSet h ⊆ E_dom ∧
-        Continuous α ∧ Dynamics.IsExtendedClassK α ∧
-        ∀ x ∈ E_dom, ((-α (h x) : ℝ) : EReal) < ⨆ u : U, (dotH f g h x u : EReal) := by rfl
+        (∃ b a : EReal, 0 < b ∧ 0 < a ∧
+          IsExtendedClassKOn α (extendedClassKInterval b a) ∧
+          ∀ x ∈ E_dom, h x ∈ extendedClassKInterval b a) ∧
+        ∀ x ∈ E_dom, ((-α (h x) : ℝ) : EReal) < ⨆ u : U, (dotH f g h x u : EReal) := by
+  rfl
 
 theorem IsControlBarrierFunctionWith.on {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ}
     {α : ℝ → ℝ} {E_dom : Set E} (hcbf : IsControlBarrierFunctionWith f g h α E_dom) :
@@ -172,6 +295,7 @@ theorem lt_iSup_dotH_iff_exists {f : E → E} {g : E → U →L[ℝ] E} {h : E �
   simp only [lt_iSup_iff, EReal.coe_lt_coe_iff]
 
 /-- `h` is a control barrier function for `(f, g)` on `Dynamics.safeSet h` (Definition 1). -/
+@[nolint defsWithUnderscore]
 def IsControlBarrierFunction (f : E → E) (g : E → U →L[ℝ] E) (h : E → ℝ) : Prop :=
   ∃ α E_dom, IsControlBarrierFunctionWith f g h α E_dom
 
@@ -184,7 +308,65 @@ theorem isControlBarrierFunction_iff (f : E → E) (g : E → U →L[ℝ] E) (h 
     IsControlBarrierFunction f g h ↔
       ∃ α E_dom, IsControlBarrierFunctionWith f g h α E_dom := by rfl
 
+/-- Construct `IsControlBarrierFunctionWith` from a global continuous extended class-$\mathcal{K}$
+function `α : ℝ → ℝ` (`b = a = ⊤`). -/
+theorem isControlBarrierFunctionWith_of_global {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ}
+    {α : ℝ → ℝ} {E_dom : Set E} (hE : IsOpen E_dom) (hSE : Dynamics.safeSet h ⊆ E_dom)
+    (hα_cont : Continuous α) (hα_K : Dynamics.IsExtendedClassK α)
+    (hcond : ∀ x ∈ E_dom, ((-α (h x) : ℝ) : EReal) < ⨆ u : U, (dotH f g h x u : EReal)) :
+    IsControlBarrierFunctionWith f g h α E_dom :=
+  ⟨hE, hSE,
+    ⟨⊤, ⊤, EReal.zero_lt_top, EReal.zero_lt_top,
+      isExtendedClassKOn_extendedClassKInterval_top hα_cont hα_K,
+      fun _ _ ↦ by rw [extendedClassKInterval_top]; trivial⟩,
+    hcond⟩
+
+/-- Construct `IsControlBarrierFunctionWith` from a local extended class-$\mathcal{K}$
+function `α : (-b, a) → ℝ` with finite bounds `0 < b, 0 < a` (`Ioo (-b) a`). -/
+theorem isControlBarrierFunctionWith_of_Ioo {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ}
+    {α : ℝ → ℝ} {b a : ℝ} {E_dom : Set E}
+    (hE : IsOpen E_dom) (hSE : Dynamics.safeSet h ⊆ E_dom)
+    (hb : 0 < b) (ha : 0 < a) (hα_K : IsExtendedClassKOn α (Ioo (-b) a))
+    (hmem : ∀ x ∈ E_dom, h x ∈ Ioo (-b) a)
+    (hcond : ∀ x ∈ E_dom, ((-α (h x) : ℝ) : EReal) < ⨆ u : U, (dotH f g h x u : EReal)) :
+    IsControlBarrierFunctionWith f g h α E_dom :=
+  ⟨hE, hSE,
+    ⟨(b : EReal), (a : EReal), EReal.coe_pos.mpr hb, EReal.coe_pos.mpr ha,
+      by rwa [extendedClassKInterval_coe],
+      fun x hx ↦ by rw [extendedClassKInterval_coe]; exact hmem x hx⟩,
+    hcond⟩
+
+/-- Construct `IsControlBarrierFunctionWithOn` from a global continuous extended
+class-$\mathcal{K}$ function `α : ℝ → ℝ` (`b = a = ⊤`). -/
+theorem isControlBarrierFunctionWithOn_of_global {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ}
+    {α : ℝ → ℝ} {X_dom E_dom : Set E} (hX : IsOpen X_dom) (hE : IsOpen E_dom)
+    (hXSE : X_dom ∩ Dynamics.safeSet h ⊆ E_dom)
+    (hα_cont : Continuous α) (hα_K : Dynamics.IsExtendedClassK α)
+    (hcond : ∀ x ∈ E_dom, ((-α (h x) : ℝ) : EReal) < ⨆ u : U, (dotH f g h x u : EReal)) :
+    IsControlBarrierFunctionWithOn f g h α X_dom E_dom :=
+  ⟨hX, hE, hXSE,
+    ⟨⊤, ⊤, EReal.zero_lt_top, EReal.zero_lt_top,
+      isExtendedClassKOn_extendedClassKInterval_top hα_cont hα_K,
+      fun _ _ ↦ by rw [extendedClassKInterval_top]; trivial⟩,
+    hcond⟩
+
+/-- Construct `IsControlBarrierFunctionWithOn` from a local extended class-$\mathcal{K}$
+function `α : (-b, a) → ℝ` with finite bounds `0 < b, 0 < a` (`Ioo (-b) a`). -/
+theorem isControlBarrierFunctionWithOn_of_Ioo {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ}
+    {α : ℝ → ℝ} {b a : ℝ} {X_dom E_dom : Set E}
+    (hX : IsOpen X_dom) (hE : IsOpen E_dom) (hXSE : X_dom ∩ Dynamics.safeSet h ⊆ E_dom)
+    (hb : 0 < b) (ha : 0 < a) (hα_K : IsExtendedClassKOn α (Ioo (-b) a))
+    (hmem : ∀ x ∈ E_dom, h x ∈ Ioo (-b) a)
+    (hcond : ∀ x ∈ E_dom, ((-α (h x) : ℝ) : EReal) < ⨆ u : U, (dotH f g h x u : EReal)) :
+    IsControlBarrierFunctionWithOn f g h α X_dom E_dom :=
+  ⟨hX, hE, hXSE,
+    ⟨(b : EReal), (a : EReal), EReal.coe_pos.mpr hb, EReal.coe_pos.mpr ha,
+      by rwa [extendedClassKInterval_coe],
+      fun x hx ↦ by rw [extendedClassKInterval_coe]; exact hmem x hx⟩,
+    hcond⟩
+
 /-- Forward invariance of `S` along all local forward ODE solutions of `v` in `dom`. -/
+@[nolint defsWithUnderscore]
 def IsSafeOn (v : E → E) (dom S : Set E) : Prop :=
   ∀ x₀ ∈ S, ∀ T ≥ 0, ∀ x : ℝ → E,
     ODE.IsLocalForwardODESol v dom x₀ T x → ∀ t ∈ Set.Icc 0 T, x t ∈ S
@@ -221,16 +403,18 @@ section LemmaAndSafety
 variable {E U : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [NormedAddCommGroup U] [NormedSpace ℝ U]
 
-/-- **Lemma 1 (`lemma:cbf`, fixed `α, E_dom`)**: `h` satisfies the CBF condition with `(α, E_dom)`
+/-- **Lemma 1 (fixed `α, E_dom`)**: `h` satisfies the CBF condition with `(α, E_dom)`
 iff `L_g h(x) = 0 → L_f h(x) > -α(h(x))` for all `x ∈ E_dom`. -/
 theorem cbf_lemma_with {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ} {α : ℝ → ℝ}
     {E_dom : Set E} :
     IsControlBarrierFunctionWith f g h α E_dom ↔
-      IsOpen E_dom ∧ Dynamics.safeSet h ⊆ E_dom ∧ Continuous α ∧
-        Dynamics.IsExtendedClassK α ∧
+      IsOpen E_dom ∧ Dynamics.safeSet h ⊆ E_dom ∧
+        (∃ b a : EReal, 0 < b ∧ 0 < a ∧
+          IsExtendedClassKOn α (extendedClassKInterval b a) ∧
+          ∀ x ∈ E_dom, h x ∈ extendedClassKInterval b a) ∧
         ∀ x ∈ E_dom, (fderiv ℝ h x).comp (g x) = 0 → -α (h x) < Dynamics.lieDeriv f h x := by
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
-    and_congr_right fun _ ↦ forall₂_congr fun x _ ↦ ?_
+    forall₂_congr fun x _ ↦ ?_
   rw [lt_iSup_dotH_iff_exists]
   constructor
   · rintro ⟨u, hu⟩ hcomp
@@ -247,13 +431,16 @@ theorem cbf_lemma_with {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ} {
       rw [dotH_def, map_smul, smul_eq_mul, div_mul_cancel₀ _ hw]
       linarith
 
-/-- **Lemma 1 (`lemma:cbf`)**: `h` is a CBF on `Dynamics.safeSet h` iff there exist extended
-class-$\mathcal{K}$ `α` and open `E_dom ⊇ Dynamics.safeSet h` such that
+/-- **Lemma 1**: `h` is a CBF on `Dynamics.safeSet h` iff there exist an open
+interval `(-b, a)` containing `0` (`a, b ∈ (0, ∞]`), extended class-$\mathcal{K}$ `α` on
+`(-b, a)`, and open `E_dom ⊇ Dynamics.safeSet h` with `h '' E_dom ⊆ (-b, a)` such that
 `L_g h(x) = 0 → L_f h(x) > -α(h(x))` for all `x ∈ E_dom`. -/
 theorem cbf_lemma {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ} :
     IsControlBarrierFunction f g h ↔
       ∃ α E_dom, IsOpen E_dom ∧ Dynamics.safeSet h ⊆ E_dom ∧
-        Continuous α ∧ Dynamics.IsExtendedClassK α ∧
+        (∃ b a : EReal, 0 < b ∧ 0 < a ∧
+          IsExtendedClassKOn α (extendedClassKInterval b a) ∧
+          ∀ x ∈ E_dom, h x ∈ extendedClassKInterval b a) ∧
         ∀ x ∈ E_dom, (fderiv ℝ h x).comp (g x) = 0 → -α (h x) < Dynamics.lieDeriv f h x := by
   simp only [isControlBarrierFunction_iff, cbf_lemma_with]
 
@@ -337,7 +524,7 @@ private lemma mem_tangentConeAt_safeSet_of_cbf
     (hsafe : ∀ x ∈ Dynamics.safeSet h, -α (h x) ≤ dotH f g h x (k x))
     {p : E} (hp : p ∈ Dynamics.safeSet h) :
     closedLoopField f g k p ∈ tangentConeAt ℝ≥0 (Dynamics.safeSet h) p := by
-  rcases hcbf with ⟨hE_open, hSE, _, hα, hcond⟩
+  rcases hcbf with ⟨hE_open, hSE, ⟨_, _, _, _, hα, _⟩, hcond⟩
   have hpE : p ∈ E_dom := hSE hp
   have hp_diff : DifferentiableAt ℝ h p :=
     (hh.contDiffAt (hE_open.mem_nhds hpE)).differentiableAt one_ne_zero
@@ -442,7 +629,7 @@ private lemma mem_tangentConeAt_inter_closedBall
       fun k ↦ ⟨hyS (k + N), ball_subset_closedBall (hN (k + N) (Nat.le_add_left N k))⟩,
       hlim.comp (tendsto_add_atTop_nat N)⟩
 
-/-- Local Nagumo viability for a locally Lipschitz closed-loop field of a CBF (`theo:CBF`). -/
+/-- Local Nagumo viability for a locally Lipschitz closed-loop field of a CBF (Theorem 1). -/
 theorem isSafeOn_of_cbf_locallyLipschitz [ProperSpace E]
     {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ} {α : ℝ → ℝ} {E_dom : Set E} {k : E → U}
     (hcbf : IsControlBarrierFunctionWith f g h α E_dom)
@@ -451,8 +638,8 @@ theorem isSafeOn_of_cbf_locallyLipschitz [ProperSpace E]
     (hsafe : ∀ x ∈ Dynamics.safeSet h, -α (h x) ≤ dotH f g h x (k x)) :
     IsSafeOn (closedLoopField f g k) E_dom (Dynamics.safeSet h) := by
   classical
-  rcases hcbf with ⟨hE_open, hSE, hα_cont, hα, hcond⟩
-  have hcbf' : IsControlBarrierFunctionWith f g h α E_dom := ⟨hE_open, hSE, hα_cont, hα, hcond⟩
+  rcases hcbf with ⟨hE_open, hSE, hI, hcond⟩
+  have hcbf' : IsControlBarrierFunctionWith f g h α E_dom := ⟨hE_open, hSE, hI, hcond⟩
   set v : E → E := closedLoopField f g k
   set S : Set E := Dynamics.safeSet h
   intro x₀ hx₀ T _ x hx
@@ -645,7 +832,7 @@ theorem isSafeOn_of_cbf_locallyLipschitz [ProperSpace E]
     · simpa only [add_sub_cancel] using hstay_S (τ - t₀) ⟨sub_nonneg.mpr hgt.le, by linarith [hτ.2]⟩
   linarith [le_csSup hAbdd ht₀δ_A]
 
-/-- **Theorem 1 (`theo:CBF`)**: if `h` is a CBF for `(f, g)` witnessed by `(α, E_dom)`, `h` is
+/-- **Theorem 1**: if `h` is a CBF for `(f, g)` witnessed by `(α, E_dom)`, `h` is
 `C^1` on `E_dom`, `f, g, k` are locally Lipschitz on `E_dom`, and `k` satisfies the safety
 condition `dotH f g h x (k x) ≥ -α(h(x))` on `Dynamics.safeSet h`, then the closed-loop system
 is safe w.r.t. `Dynamics.safeSet h` along all forward solutions in `E_dom`. -/
@@ -662,7 +849,7 @@ theorem isSafeOn_of_cbf [ProperSpace E]
     (locallyLipschitzOn_closedLoopField hcbf.1 hf hg hk) hsafe
 
 /-- Maximal-interval existence, uniqueness, and safety w.r.t. `Dynamics.safeSet h` for
-Theorem 1 (`theo:CBF`). -/
+Theorem 1. -/
 theorem cbf_maximal_safe_trajectory [ProperSpace E]
     {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ} {α : ℝ → ℝ} {E_dom : Set E} {k : E → U}
     (hcbf : IsControlBarrierFunctionWith f g h α E_dom)
@@ -690,7 +877,7 @@ theorem cbf_maximal_safe_trajectory [ProperSpace E]
   · exact Or.inr ⟨T_max, hT, x, hx, fun t ht ↦ hs.mem_of_isForwardODESolIco hx₀ hx ht, huniq⟩
 
 /-- Global `[0, ∞)` existence, uniqueness, and safety when `Dynamics.safeSet h` is compact
-(`theo:CBF`). -/
+(Theorem 1). -/
 theorem cbf_global_safe_trajectory_of_compact [ProperSpace E]
     {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ} {α : ℝ → ℝ} {E_dom : Set E} {k : E → U}
     (hcbf : IsControlBarrierFunctionWith f g h α E_dom)
@@ -711,17 +898,19 @@ theorem cbf_global_safe_trajectory_of_compact [ProperSpace E]
   exact ODE.existsUnique_globalForwardODESol_of_compact_trap hcbf.1 hv hK hcbf.2.1 hx₀
     (fun T hT x hx t ht ↦ hs x₀ hx₀ T hT x hx t ht)
 
-/-- **Lemma 1 on restricted state-space domain `X_dom` (`lemma:cbf`)**:
+/-- **Lemma 1 on restricted state-space domain `X_dom`**:
 `IsControlBarrierFunctionWithOn f g h α X_dom E_dom` iff `L_g h(x) = 0 → L_f h(x) > -α(h(x))`
 for all `x ∈ E_dom`. -/
 theorem cbf_lemma_with_on {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ} {α : ℝ → ℝ}
     {X_dom E_dom : Set E} :
     IsControlBarrierFunctionWithOn f g h α X_dom E_dom ↔
-      IsOpen X_dom ∧ IsOpen E_dom ∧ X_dom ∩ Dynamics.safeSet h ⊆ E_dom ∧ Continuous α ∧
-        Dynamics.IsExtendedClassK α ∧
+      IsOpen X_dom ∧ IsOpen E_dom ∧ X_dom ∩ Dynamics.safeSet h ⊆ E_dom ∧
+        (∃ b a : EReal, 0 < b ∧ 0 < a ∧
+          IsExtendedClassKOn α (extendedClassKInterval b a) ∧
+          ∀ x ∈ E_dom, h x ∈ extendedClassKInterval b a) ∧
         ∀ x ∈ E_dom, (fderiv ℝ h x).comp (g x) = 0 → -α (h x) < Dynamics.lieDeriv f h x := by
   refine and_congr_right fun _ ↦ and_congr_right fun _ ↦ and_congr_right fun _ ↦
-    and_congr_right fun _ ↦ and_congr_right fun _ ↦ forall₂_congr fun x _ ↦ ?_
+    and_congr_right fun _ ↦ forall₂_congr fun x _ ↦ ?_
   rw [lt_iSup_dotH_iff_exists]
   constructor
   · rintro ⟨u, hu⟩ hcomp
@@ -745,7 +934,7 @@ private lemma mem_tangentConeAt_safeSet_of_cbf_on
     (hsafe : ∀ x ∈ X_dom ∩ Dynamics.safeSet h, -α (h x) ≤ dotH f g h x (k x))
     {p : E} (hp : p ∈ X_dom ∩ Dynamics.safeSet h) :
     closedLoopField f g k p ∈ tangentConeAt ℝ≥0 (Dynamics.safeSet h) p := by
-  rcases hcbf with ⟨_, hE_open, hXSE, _, hα, hcond⟩
+  rcases hcbf with ⟨_, hE_open, hXSE, ⟨_, _, _, _, hα, _⟩, hcond⟩
   have hpE : p ∈ E_dom := hXSE hp
   have hp_diff : DifferentiableAt ℝ h p :=
     (hh.contDiffAt (hE_open.mem_nhds hpE)).differentiableAt one_ne_zero
@@ -833,7 +1022,7 @@ private lemma mem_tangentConeAt_safeSet_of_cbf_on
       (Eventually.of_forall hlim_seq)
 
 /-- Local Nagumo viability on `X_dom ∩ Dynamics.safeSet h` along closed-loop trajectories in
-`E_dom ∩ X_dom` (`theo:CBF`). -/
+`E_dom ∩ X_dom` (Theorem 1). -/
 theorem isSafeOn_of_cbf_locallyLipschitz_on [ProperSpace E]
     {f : E → E} {g : E → U →L[ℝ] E} {h : E → ℝ} {α : ℝ → ℝ} {X_dom E_dom : Set E} {k : E → U}
     (hcbf : IsControlBarrierFunctionWithOn f g h α X_dom E_dom)
@@ -842,9 +1031,9 @@ theorem isSafeOn_of_cbf_locallyLipschitz_on [ProperSpace E]
     (hsafe : ∀ x ∈ X_dom ∩ Dynamics.safeSet h, -α (h x) ≤ dotH f g h x (k x)) :
     IsSafeOn (closedLoopField f g k) (E_dom ∩ X_dom) (X_dom ∩ Dynamics.safeSet h) := by
   classical
-  rcases hcbf with ⟨hX_open, hE_open, hXSE, hα_cont, hα, hcond⟩
+  rcases hcbf with ⟨hX_open, hE_open, hXSE, hI, hcond⟩
   have hcbf' : IsControlBarrierFunctionWithOn f g h α X_dom E_dom :=
-    ⟨hX_open, hE_open, hXSE, hα_cont, hα, hcond⟩
+    ⟨hX_open, hE_open, hXSE, hI, hcond⟩
   set v : E → E := closedLoopField f g k
   set S : Set E := Dynamics.safeSet h
   intro x₀ hx₀ T _ x hx
@@ -1043,7 +1232,7 @@ theorem isSafeOn_of_cbf_locallyLipschitz_on [ProperSpace E]
     · simpa only [add_sub_cancel] using hstay_S (τ - t₀) ⟨sub_nonneg.mpr hgt.le, by linarith [hτ.2]⟩
   linarith [le_csSup hAbdd ht₀δ_A]
 
-/-- **Theorem 1 on restricted state-space domain `X_dom` (`theo:CBF`)**:
+/-- **Theorem 1 on restricted state-space domain `X_dom`**:
 if `h` is a CBF on open `X_dom` witnessed by `(α, E_dom)`, `h` is `C^1` on `E_dom`,
 `f, g, k` are locally Lipschitz on `E_dom`, and `k` satisfies `dotH f g h x (k x) ≥ -α(h(x))` on
 `X_dom ∩ Dynamics.safeSet h`, then `X_dom ∩ Dynamics.safeSet h` is safe along all forward

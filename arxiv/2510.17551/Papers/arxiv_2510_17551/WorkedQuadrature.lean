@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 # Certified Affine-Piece Quadrature for the Worked Bounce Schedule
 
 Analytical variation-of-constants and rational polynomial quadrature combinators supporting the
-9-digit realized frontier enclosure in `WorkedInstanceFrontier.lean` (Section 7,
+9-digit realized frontier enclosure in `WorkedInstanceFrontier.lean` (Section 8,
 `main.tex:1816–1828`) of Benjamin Marsh, *The Algorithmic Geometry of Decompression Schedules*
 (`arXiv:2510.17551`), under standard Lean axioms.
 
@@ -50,7 +50,7 @@ Analytical variation-of-constants and rational polynomial quadrature combinators
 
 ## Source correspondence
 
-* `main.tex`: Section 7, lines 1711–1828 (`sec:worked-example`).
+* `main.tex`: Section 8, lines 1711–1828 (`sec:worked-example`).
 
 ## Formalization notes
 
@@ -81,24 +81,32 @@ theorem workedZeroStops_def : workedZeroStops = workedFixedStops 0 le_rfl := by 
 theorem wfK_def (i : Fin 3) : wfK i = workedZeroModel.rateConst i := by rfl
 
 /-- Rational compartment penalty weights `(1, 2, 4)`. -/
-@[expose] def wfC_Q : Fin 3 → ℚ := ![1, 2, 4]
-/-- Definitional formula for `wfC_Q`. -/
-@[simp] theorem wfC_Q_def : wfC_Q = ![1, 2, 4] := by rfl
+@[expose] def wfCQ : Fin 3 → ℚ := ![1, 2, 4]
+/-- Definitional formula for `wfCQ`. -/
+@[simp] theorem wfCQ_def : wfCQ = ![1, 2, 4] := by rfl
+/-- Definitional formula for `wfCQ` (preserved legacy theorem name). -/
+theorem wfC_Q_def : wfCQ = ![1, 2, 4] := wfCQ_def
 
 /-- Rational compartment ceiling intercepts `(0.95, 0.80, 0.65)`. -/
-@[expose] def wfA_Q : Fin 3 → ℚ := ![95 / 100, 8 / 10, 65 / 100]
-/-- Definitional formula for `wfA_Q`. -/
-@[simp] theorem wfA_Q_def : wfA_Q = ![95 / 100, 8 / 10, 65 / 100] := by rfl
+@[expose] def wfAQ : Fin 3 → ℚ := ![95 / 100, 8 / 10, 65 / 100]
+/-- Definitional formula for `wfAQ`. -/
+@[simp] theorem wfAQ_def : wfAQ = ![95 / 100, 8 / 10, 65 / 100] := by rfl
+/-- Definitional formula for `wfAQ` (preserved legacy theorem name). -/
+theorem wfA_Q_def : wfAQ = ![95 / 100, 8 / 10, 65 / 100] := wfAQ_def
 
 /-- Rational compartment ceiling slopes `(0.60, 0.55, 0.50)`. -/
-@[expose] def wfB_Q : Fin 3 → ℚ := ![6 / 10, 55 / 100, 5 / 10]
-/-- Definitional formula for `wfB_Q`. -/
-@[simp] theorem wfB_Q_def : wfB_Q = ![6 / 10, 55 / 100, 5 / 10] := by rfl
+@[expose] def wfBQ : Fin 3 → ℚ := ![6 / 10, 55 / 100, 5 / 10]
+/-- Definitional formula for `wfBQ`. -/
+@[simp] theorem wfBQ_def : wfBQ = ![6 / 10, 55 / 100, 5 / 10] := by rfl
+/-- Definitional formula for `wfBQ` (preserved legacy theorem name). -/
+theorem wfB_Q_def : wfBQ = ![6 / 10, 55 / 100, 5 / 10] := wfBQ_def
 
 /-- Rational compartment half-times `(5, 20, 80)` min. -/
-@[expose] def wfTau_Q : Fin 3 → ℚ := ![5, 20, 80]
-/-- Definitional formula for `wfTau_Q`. -/
-@[simp] theorem wfTau_Q_def : wfTau_Q = ![5, 20, 80] := by rfl
+@[expose] def wfTauQ : Fin 3 → ℚ := ![5, 20, 80]
+/-- Definitional formula for `wfTauQ`. -/
+@[simp] theorem wfTauQ_def : wfTauQ = ![5, 20, 80] := by rfl
+/-- Definitional formula for `wfTauQ` (preserved legacy theorem name). -/
+theorem wfTau_Q_def : wfTauQ = ![5, 20, 80] := wfTauQ_def
 
 /-- 11-digit rational approximations to `wfK`. -/
 @[expose] def wfK0 : Fin 3 → ℚ :=
@@ -307,8 +315,8 @@ theorem wfPieceRisk_def (c k p0 q0 β M0 μ L : ℝ) :
     wfAbsEval (wfSub D_poly D_round) hw
   let m_c := M0 - μ * t0
   let dS := (dD + wfAbsEval (wfSub D_round (wfMul [m_c, -μ] S_poly)) hw) / (M0 - μ * b)
-  |wfIntSymm (wfScale (wfC_Q i) (wfMul S_poly S_poly)) hw - I_mid| +
-    2 * hw * wfC_Q i * dS * (2 * wfAbsEval S_poly hw + dS) ≤ I_err
+  |wfIntSymm (wfScale (wfCQ i) (wfMul S_poly S_poly)) hw - I_mid| +
+    2 * hw * wfCQ i * dS * (2 * wfAbsEval S_poly hw + dS) ≤ I_err
 
 /-- Definitional formula for `wfQuadCert`. -/
 @[simp] theorem wfQuadCert_def (i : Fin 3) (p_m p_e q0 β M0 μ a b e0 de0 y0 dy0 c_exp c_one : ℚ)
@@ -328,8 +336,8 @@ theorem wfPieceRisk_def (c k p0 q0 β M0 μ L : ℝ) :
         wfAbsEval (wfSub D_poly D_round) hw
       let m_c := M0 - μ * t0
       let dS := (dD + wfAbsEval (wfSub D_round (wfMul [m_c, -μ] S_poly)) hw) / (M0 - μ * b)
-      |wfIntSymm (wfScale (wfC_Q i) (wfMul S_poly S_poly)) hw - I_mid| +
-        2 * hw * wfC_Q i * dS * (2 * wfAbsEval S_poly hw + dS) ≤ I_err) := by rfl
+      |wfIntSymm (wfScale (wfCQ i) (wfMul S_poly S_poly)) hw - I_mid| +
+        2 * hw * wfCQ i * dS * (2 * wfAbsEval S_poly hw + dS) ≤ I_err) := by rfl
 
 /-! ## Rate, Initial-State, and Taylor Remainder Bounds -/
 
@@ -806,7 +814,7 @@ private lemma wf_quad_mk {p : ℝ} {p_m p_e q0 β M0 μ a b e0 de0 y0 dy0 c_exp 
       0 ≤ wfAffFlow (wfK i) p (q0 : ℝ) (β : ℝ) s - ((M0 : ℝ) - (μ : ℝ) * s))
     (D_round S_poly : List ℚ) {I_mid I_err : ℚ}
     (h : wfQuadCert i p_m p_e q0 β M0 μ a b e0 de0 y0 dy0 c_exp c_one D_round S_poly I_mid I_err) :
-    |(∫ s in (a : ℝ)..(b : ℝ), (wfC_Q i : ℝ) *
+    |(∫ s in (a : ℝ)..(b : ℝ), (wfCQ i : ℝ) *
         (max 0 ((wfAffFlow (wfK i) p (q0 : ℝ) (β : ℝ) s - ((M0 : ℝ) - (μ : ℝ) * s)) /
           ((M0 : ℝ) - (μ : ℝ) * s))) ^ 2) - (I_mid : ℝ)| ≤ (I_err : ℝ) := by
   obtain ⟨_, hab, hμ, hm_min, hkh, hquad⟩ := h
@@ -834,13 +842,13 @@ private lemma wf_quad_mk {p : ℝ} {p_m p_e q0 β M0 μ a b e0 de0 y0 dy0 c_exp 
     wfAbsEval (wfSub D_poly D_round) hw
   let m_c : ℚ := M0 - μ * t0
   let dS : ℚ := (dD + wfAbsEval (wfSub D_round (wfMul [m_c, -μ] S_poly)) hw) / (M0 - μ * b)
-  let Q_poly : List ℚ := wfScale (wfC_Q i) (wfMul S_poly S_poly)
-  have hc_nn : (0 : ℝ) ≤ wfC_Q i := by fin_cases i <;> norm_num [wfC_Q]
+  let Q_poly : List ℚ := wfScale (wfCQ i) (wfMul S_poly S_poly)
+  have hc_nn : (0 : ℝ) ≤ wfCQ i := by fin_cases i <;> norm_num [wfCQ]
   have hpt : ∀ s ∈ Set.Icc (a : ℝ) (b : ℝ),
-      |(wfC_Q i : ℝ) * (max 0 ((wfAffFlow (wfK i) p (q0 : ℝ) (β : ℝ) s -
+      |(wfCQ i : ℝ) * (max 0 ((wfAffFlow (wfK i) p (q0 : ℝ) (β : ℝ) s -
           ((M0 : ℝ) - (μ : ℝ) * s)) / ((M0 : ℝ) - (μ : ℝ) * s))) ^ 2 -
         wfEval Q_poly (s - (t0 : ℝ))| ≤
-      (wfC_Q i : ℝ) * (dS : ℝ) * (2 * (wfAbsEval S_poly hw : ℝ) + (dS : ℝ)) := by
+      (wfCQ i : ℝ) * (dS : ℝ) * (2 * (wfAbsEval S_poly hw : ℝ) + (dS : ℝ)) := by
     intro s hs
     let u : ℝ := s - (t0 : ℝ)
     have hs_eq : s = (t0 : ℝ) + u := by dsimp only [u]; ring
@@ -964,18 +972,18 @@ private lemma wf_quad_mk {p : ℝ} {p_m p_e q0 β M0 μ a b e0 de0 y0 dy0 c_exp 
     set St := (wfAffFlow (wfK i) p (q0 : ℝ) (β : ℝ) s - ((M0 : ℝ) - (μ : ℝ) * s)) /
       ((M0 : ℝ) - (μ : ℝ) * s)
     set Sq := wfEval S_poly u
-    have hQ_val : wfEval Q_poly u = (wfC_Q i : ℝ) * Sq ^ 2 := by
+    have hQ_val : wfEval Q_poly u = (wfCQ i : ℝ) * Sq ^ 2 := by
       simp only [Q_poly, wfEval_scale, wfEval_mul]; dsimp only [Sq]; ring
     rw [hQ_val, ← mul_sub, abs_mul, abs_of_nonneg hc_nn,
       show St ^ 2 - Sq ^ 2 = (St - Sq) * (2 * Sq + (St - Sq)) by ring, abs_mul]
     have hSq_abs : |Sq| ≤ (wfAbsEval S_poly hw : ℝ) := wfEval_abs_le S_poly hu_abs
     have hsum_abs : |2 * Sq + (St - Sq)| ≤ 2 * (wfAbsEval S_poly hw : ℝ) + (dS : ℝ) :=
       (abs_add_le _ _).trans (by rw [abs_mul, abs_of_pos zero_lt_two]; linarith)
-    calc (wfC_Q i : ℝ) * (|St - Sq| * |2 * Sq + (St - Sq)|)
-        ≤ (wfC_Q i : ℝ) * ((dS : ℝ) * (2 * (wfAbsEval S_poly hw : ℝ) + (dS : ℝ))) :=
+    calc (wfCQ i : ℝ) * (|St - Sq| * |2 * Sq + (St - Sq)|)
+        ≤ (wfCQ i : ℝ) * ((dS : ℝ) * (2 * (wfAbsEval S_poly hw : ℝ) + (dS : ℝ))) :=
           mul_le_mul_of_nonneg_left (mul_le_mul hS_diff hsum_abs (abs_nonneg _) hdS_nn) hc_nn
       _ = _ := by ring
-  have hcont_f : ContinuousOn (fun s => (wfC_Q i : ℝ) *
+  have hcont_f : ContinuousOn (fun s => (wfCQ i : ℝ) *
       (max 0 ((wfAffFlow (wfK i) p (q0 : ℝ) (β : ℝ) s - ((M0 : ℝ) - (μ : ℝ) * s)) /
         ((M0 : ℝ) - (μ : ℝ) * s))) ^ 2) (Set.Icc (a : ℝ) (b : ℝ)) := by
     have hAf : Continuous fun s => wfAffFlow (wfK i) p (q0 : ℝ) (β : ℝ) s := by
@@ -985,7 +993,7 @@ private lemma wf_quad_mk {p : ℝ} {p_m p_e q0 β M0 μ a b e0 de0 y0 dy0 c_exp 
       ((hAf.continuousOn.sub hMc.continuousOn).div hMc.continuousOn fun s hs => ?_) |>.pow 2)
     have : (M0 : ℝ) - (μ : ℝ) * (b : ℝ) ≤ (M0 : ℝ) - (μ : ℝ) * s := by nlinarith [hs.2]
     exact (hm_min_pos.trans_le this).ne'
-  have hint_f : IntervalIntegrable (fun s => (wfC_Q i : ℝ) *
+  have hint_f : IntervalIntegrable (fun s => (wfCQ i : ℝ) *
       (max 0 ((wfAffFlow (wfK i) p (q0 : ℝ) (β : ℝ) s - ((M0 : ℝ) - (μ : ℝ) * s)) /
         ((M0 : ℝ) - (μ : ℝ) * s))) ^ 2) volume (a : ℝ) (b : ℝ) :=
     (Set.uIcc_of_le hab_r ▸ hcont_f).intervalIntegrable
@@ -997,20 +1005,20 @@ private lemma wf_quad_mk {p : ℝ} {p_m p_e q0 β M0 μ a b e0 de0 y0 dy0 c_exp 
     have ha_eq : (a : ℝ) = (t0 : ℝ) - (hw : ℝ) := by dsimp only [t0, hw]; push_cast; ring
     have hb_eq : (b : ℝ) = (t0 : ℝ) + (hw : ℝ) := by dsimp only [t0, hw]; push_cast; ring
     rw [ha_eq, hb_eq]; exact integral_wfEval_symm Q_poly (t0 : ℝ) hw
-  have hint_diff : |(∫ s in (a : ℝ)..(b : ℝ), (wfC_Q i : ℝ) *
+  have hint_diff : |(∫ s in (a : ℝ)..(b : ℝ), (wfCQ i : ℝ) *
         (max 0 ((wfAffFlow (wfK i) p (q0 : ℝ) (β : ℝ) s - ((M0 : ℝ) - (μ : ℝ) * s)) /
           ((M0 : ℝ) - (μ : ℝ) * s))) ^ 2) - (wfIntSymm Q_poly hw : ℝ)| ≤
-      2 * (hw : ℝ) * (wfC_Q i : ℝ) * (dS : ℝ) * (2 * (wfAbsEval S_poly hw : ℝ) + (dS : ℝ)) := by
+      2 * (hw : ℝ) * (wfCQ i : ℝ) * (dS : ℝ) * (2 * (wfAbsEval S_poly hw : ℝ) + (dS : ℝ)) := by
     rw [← hsymm, ← intervalIntegral.integral_sub hint_f hint_Q, ← Real.norm_eq_abs]
     refine (intervalIntegral.norm_integral_le_of_norm_le_const
-      (C := (wfC_Q i : ℝ) * (dS : ℝ) * (2 * (wfAbsEval S_poly hw : ℝ) + (dS : ℝ)))
+      (C := (wfCQ i : ℝ) * (dS : ℝ) * (2 * (wfAbsEval S_poly hw : ℝ) + (dS : ℝ)))
       fun s hs => ?_).trans_eq ?_
     · rw [Set.uIoc_of_le hab_r] at hs; rw [Real.norm_eq_abs]
       exact hpt s ⟨hs.1.le, hs.2⟩
     · rw [abs_of_nonneg (sub_nonneg.mpr hab_r),
         show (b : ℝ) - (a : ℝ) = 2 * (hw : ℝ) by dsimp only [hw]; push_cast; ring]; ring
   change |wfIntSymm Q_poly hw - I_mid| +
-    2 * hw * wfC_Q i * dS * (2 * wfAbsEval S_poly hw + dS) ≤ I_err at hquad
+    2 * hw * wfCQ i * dS * (2 * wfAbsEval S_poly hw + dS) ≤ I_err at hquad
   have hfin := Rat.cast_le (K := ℝ).mpr hquad
   simp only [Rat.cast_add, Rat.cast_mul, Rat.cast_sub, Rat.cast_abs, Rat.cast_ofNat] at hfin
   exact (abs_sub_le _ (wfIntSymm Q_poly hw : ℝ) _).trans (by linarith)
@@ -1020,7 +1028,7 @@ theorem wf_trans_inact {p : ℝ} {p_m p_e q0 β M0 μ L p_next e_next : ℚ} (i 
     (hp : |p - (p_m : ℝ)| ≤ (p_e : ℝ))
     (hstep : |wfAffFlow (wfK i) p (q0 : ℝ) (β : ℝ) (L : ℝ) - (p_next : ℝ)| ≤ (e_next : ℝ))
     (h : wfMonoCert i p_m p_e q0 β μ L ∧ 0 ≤ μ ∧ 0 < M0 - μ * L ∧ p_next + e_next ≤ M0 - μ * L) :
-    |wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) -
+    |wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) -
       ((0 : ℚ) : ℝ)| ≤ ((0 : ℚ) : ℝ) := by
   have hmono := wf_affExcess_mono (M0 := M0) i hp h.1
   have hLr : (0 : ℝ) ≤ L := Rat.cast_nonneg.mpr h.1.1
@@ -1031,7 +1039,7 @@ theorem wf_trans_inact {p : ℝ} {p_m p_e q0 β M0 μ L p_next e_next : ℚ} (i 
       ((M0 : ℝ) - (μ : ℝ) * (L : ℝ)) ≤ 0 := by
     have h1 := Rat.cast_le (K := ℝ).mpr h.2.2.2; push_cast at h1
     linarith [(abs_le.mp hstep).2]
-  have hz : wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) = 0 := by
+  have hz : wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) = 0 := by
     dsimp only [wfPieceRisk]
     refine (intervalIntegral.integral_congr fun s hs => ?_).trans intervalIntegral.integral_zero
     rw [Set.uIcc_of_le hLr] at hs
@@ -1047,7 +1055,7 @@ theorem wf_trans_allpos {p : ℝ} {p_m p_e q0 β M0 μ L e0 de0 y0 dy0 : ℚ} (i
     (c_exp c_one : ℚ) (D_round S_poly : List ℚ) {I_mid I_err : ℚ}
     (h : M0 ≤ p_m - p_e ∧ wfMonoCert i p_m p_e q0 β μ L ∧
       wfQuadCert i p_m p_e q0 β M0 μ 0 L e0 de0 y0 dy0 c_exp c_one D_round S_poly I_mid I_err) :
-    |wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) -
+    |wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) -
       (I_mid : ℝ)| ≤ (I_err : ℝ) := by
   have hmono := wf_affExcess_mono (M0 := M0) i hp h.2.1
   have h0_nn : 0 ≤ wfAffFlow (wfK i) p (q0 : ℝ) (β : ℝ) 0 - ((M0 : ℝ) - (μ : ℝ) * 0) := by
@@ -1069,11 +1077,11 @@ theorem wf_trans_cross {p : ℝ} {p_m p_e q0 β M0 μ L r_lo vlo elo r_hi vhi eh
     (h : 0 ≤ r_lo ∧ r_lo ≤ r_hi ∧ r_hi ≤ L ∧
       vlo + elo ≤ M0 - μ * r_lo ∧ M0 - μ * r_hi ≤ vhi - ehi ∧
       wfMonoCert i p_m p_e q0 β μ L ∧
-      I_err_act + wfC_Q i * (r_hi - r_lo) *
+      I_err_act + wfCQ i * (r_hi - r_lo) *
         (((vhi + ehi) - (M0 - μ * r_hi)) / (M0 - μ * r_hi)) ^ 2 ≤ I_err ∧
       wfQuadCert i p_m p_e q0 β M0 μ r_hi L e0 de0 y0 dy0 c_exp c_one
         D_round S_poly I_mid I_err_act) :
-    |wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) -
+    |wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) -
       (I_mid : ℝ)| ≤ (I_err : ℝ) := by
   obtain ⟨hrlo0, hr_lh, hr_hL, h_vlo, h_vhi, hm_cert, h_tot, hq_cert⟩ := h
   have hmono := wf_affExcess_mono (M0 := M0) i hp hm_cert
@@ -1083,7 +1091,7 @@ theorem wf_trans_cross {p : ℝ} {p_m p_e q0 β M0 μ L r_lo vlo elo r_hi vhi eh
   have hμ_nn : (0 : ℝ) ≤ μ := Rat.cast_nonneg.mpr hq_cert.2.2.1
   have hmL_pos : 0 < (M0 : ℝ) - (μ : ℝ) * (L : ℝ) := by
     have h1 := Rat.cast_lt (K := ℝ).mpr hq_cert.2.2.2.1; push_cast at h1; exact h1
-  let f : ℝ → ℝ := fun s => (wfC_Q i : ℝ) *
+  let f : ℝ → ℝ := fun s => (wfCQ i : ℝ) *
     (max 0 ((wfAffFlow (wfK i) p (q0 : ℝ) (β : ℝ) s - ((M0 : ℝ) - (μ : ℝ) * s)) /
       ((M0 : ℝ) - (μ : ℝ) * s))) ^ 2
   have hf_cont : ContinuousOn f (Set.Icc 0 (L : ℝ)) := by
@@ -1097,7 +1105,7 @@ theorem wf_trans_cross {p : ℝ} {p_m p_e q0 β M0 μ L r_lo vlo elo r_hi vhi eh
   have hint : ∀ {x y : ℝ}, 0 ≤ x → x ≤ y → y ≤ (L : ℝ) → IntervalIntegrable f volume x y :=
     fun {x y} hx hxy hy => (Set.uIcc_of_le hxy ▸ hf_cont.mono (Set.Icc_subset_Icc hx hy))
       |>.intervalIntegrable
-  have hsplit : wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) =
+  have hsplit : wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) (β : ℝ) (M0 : ℝ) (μ : ℝ) (L : ℝ) =
       (∫ s in (0 : ℝ)..(r_lo : ℝ), f s) + (∫ s in (r_lo : ℝ)..(r_hi : ℝ), f s) +
       ∫ s in (r_hi : ℝ)..(L : ℝ), f s := by
     dsimp only [wfPieceRisk, f]
@@ -1124,15 +1132,15 @@ theorem wf_trans_cross {p : ℝ} {p_m p_e q0 β M0 μ L r_lo vlo elo r_hi vhi eh
       ⟨hrlo_r, hr_le.trans hrhi_L⟩ hs.2).trans hD_lo
     dsimp only [f]
     rw [max_eq_left (div_nonpos_of_nonpos_of_nonneg hle hMs.le), zero_pow two_ne_zero, mul_zero]
-  have hc_nn : (0 : ℝ) ≤ wfC_Q i := by fin_cases i <;> norm_num [wfC_Q]
+  have hc_nn : (0 : ℝ) ≤ wfCQ i := by fin_cases i <;> norm_num [wfCQ]
   have h2_nn : 0 ≤ ∫ s in (r_lo : ℝ)..(r_hi : ℝ), f s :=
     intervalIntegral.integral_nonneg hr_le fun s _ => mul_nonneg hc_nn (sq_nonneg _)
-  have h2_le : ∫ s in (r_lo : ℝ)..(r_hi : ℝ), f s ≤ (wfC_Q i : ℝ) * ((r_hi : ℝ) - (r_lo : ℝ)) *
+  have h2_le : ∫ s in (r_lo : ℝ)..(r_hi : ℝ), f s ≤ (wfCQ i : ℝ) * ((r_hi : ℝ) - (r_lo : ℝ)) *
       ((((vhi : ℝ) + (ehi : ℝ)) - ((M0 : ℝ) - (μ : ℝ) * (r_hi : ℝ))) /
         ((M0 : ℝ) - (μ : ℝ) * (r_hi : ℝ))) ^ 2 := by
     have hm_hi : 0 < (M0 : ℝ) - (μ : ℝ) * (r_hi : ℝ) := hmL_pos.trans_le (by nlinarith)
     refine (intervalIntegral.integral_mono_on hr_le (hint hrlo_r hr_le hrhi_L)
-      intervalIntegrable_const (g := fun _ => (wfC_Q i : ℝ) *
+      intervalIntegrable_const (g := fun _ => (wfCQ i : ℝ) *
         ((((vhi : ℝ) + (ehi : ℝ)) - ((M0 : ℝ) - (μ : ℝ) * (r_hi : ℝ))) /
           ((M0 : ℝ) - (μ : ℝ) * (r_hi : ℝ))) ^ 2) fun s hs => ?_).trans_eq ?_
     · have hMs_ge : (M0 : ℝ) - (μ : ℝ) * (r_hi : ℝ) ≤ (M0 : ℝ) - (μ : ℝ) * s := by
@@ -1161,7 +1169,7 @@ theorem wf_trans_cross {p : ℝ} {p_m p_e q0 β M0 μ L r_lo vlo elo r_hi vhi eh
 theorem wf_hold_inact {p : ℝ} {p_m p_e q0 M0 L : ℚ} (i : Fin 3)
     (hp : |p - (p_m : ℝ)| ≤ (p_e : ℝ))
     (h : 0 ≤ L ∧ 0 < M0 ∧ q0 ≤ M0 ∧ p_m + p_e ≤ M0) :
-    |wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) -
+    |wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) -
       ((0 : ℚ) : ℝ)| ≤ ((0 : ℚ) : ℝ) := by
   obtain ⟨hk_pos, _, _⟩ := wf_rate_spec i
   have hLr : (0 : ℝ) ≤ L := Rat.cast_nonneg.mpr h.1
@@ -1169,7 +1177,7 @@ theorem wf_hold_inact {p : ℝ} {p_m p_e q0 M0 L : ℚ} (i : Fin 3)
   have hq_le : (q0 : ℝ) ≤ M0 := Rat.cast_le.mpr h.2.2.1
   have hp_le : p ≤ M0 := by
     have h1 := Rat.cast_le (K := ℝ).mpr h.2.2.2; push_cast at h1; linarith [(abs_le.mp hp).2]
-  have hz : wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) = 0 := by
+  have hz : wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) = 0 := by
     dsimp only [wfPieceRisk, wfAffFlow]
     refine (intervalIntegral.integral_congr fun s hs => ?_).trans intervalIntegral.integral_zero
     rw [Set.uIcc_of_le hLr] at hs
@@ -1192,7 +1200,7 @@ theorem wf_hold_allpos {p : ℝ} {p_m p_e q0 M0 L p_end e_end e0 de0 y0 dy0 : �
     (c_exp : ℚ) (D_round S_poly : List ℚ) {I_mid I_err : ℚ}
     (h : q0 ≤ p_m - p_e ∧ M0 ≤ p_end - e_end ∧
       wfQuadCert i p_m p_e q0 0 M0 0 0 L e0 de0 y0 dy0 c_exp 0 D_round S_poly I_mid I_err) :
-    |wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) -
+    |wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) -
       (I_mid : ℝ)| ≤ (I_err : ℝ) := by
   obtain ⟨hk_pos, _, _⟩ := wf_rate_spec i
   have hp_ge_q : 0 ≤ p - (q0 : ℝ) := by
@@ -1218,10 +1226,10 @@ theorem wf_hold_cross {p : ℝ} {p_m p_e q0 M0 L r_lo vlo elo r_hi vhi ehi e0 de
     (c_exp : ℚ) (D_round S_poly : List ℚ) (I_err_act : ℚ) {I_mid I_err : ℚ}
     (h : q0 ≤ p_m - p_e ∧ 0 ≤ r_lo ∧ r_lo ≤ r_hi ∧ r_hi ≤ L ∧
       M0 ≤ vlo - elo ∧ vhi + ehi ≤ M0 ∧
-      I_err_act + wfC_Q i * (r_hi - r_lo) * (((vlo + elo) - M0) / M0) ^ 2 ≤ I_err ∧
+      I_err_act + wfCQ i * (r_hi - r_lo) * (((vlo + elo) - M0) / M0) ^ 2 ≤ I_err ∧
       wfQuadCert i p_m p_e q0 0 M0 0 0 r_lo e0 de0 y0 dy0 c_exp 0
         D_round S_poly I_mid I_err_act) :
-    |wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) -
+    |wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) -
       (I_mid : ℝ)| ≤ (I_err : ℝ) := by
   obtain ⟨hq_pm, hrlo0, hr_lh, hr_hL, h_vlo, h_vhi, h_tot, hq_cert⟩ := h
   obtain ⟨hk_pos, _, _⟩ := wf_rate_spec i
@@ -1235,14 +1243,14 @@ theorem wf_hold_cross {p : ℝ} {p_m p_e q0 M0 L r_lo vlo elo r_hi vhi ehi e0 de
   have hrhi_L : (r_hi : ℝ) ≤ L := Rat.cast_le.mpr hr_hL
   have hM_pos : 0 < (M0 : ℝ) := by
     have h1 := Rat.cast_lt (K := ℝ).mpr hq_cert.2.2.2.1; push_cast at h1; linarith
-  let f : ℝ → ℝ := fun s => (wfC_Q i : ℝ) *
+  let f : ℝ → ℝ := fun s => (wfCQ i : ℝ) *
     (max 0 ((wfAffFlow (wfK i) p (q0 : ℝ) 0 s - ((M0 : ℝ) - 0 * s)) / ((M0 : ℝ) - 0 * s))) ^ 2
   have hf_cont : Continuous f := by
-    have hf_eq : f = fun s => (wfC_Q i : ℝ) *
+    have hf_eq : f = fun s => (wfCQ i : ℝ) *
         (max 0 ((wfAffFlow (wfK i) p (q0 : ℝ) 0 s - (M0 : ℝ)) / (M0 : ℝ))) ^ 2 := by
       ext s; dsimp only [f]; simp
     rw [hf_eq]; dsimp only [wfAffFlow]; fun_prop
-  have hsplit : wfPieceRisk (wfC_Q i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) =
+  have hsplit : wfPieceRisk (wfCQ i : ℝ) (wfK i) p (q0 : ℝ) 0 (M0 : ℝ) 0 (L : ℝ) =
       (∫ s in (0 : ℝ)..(r_lo : ℝ), f s) + (∫ s in (r_lo : ℝ)..(r_hi : ℝ), f s) +
       ∫ s in (r_hi : ℝ)..(L : ℝ), f s := by
     dsimp only [wfPieceRisk, f]
@@ -1270,14 +1278,14 @@ theorem wf_hold_cross {p : ℝ} {p_m p_e q0 M0 L r_lo vlo elo r_hi vhi ehi e0 de
     have hle : wfAffFlow (wfK i) p (q0 : ℝ) 0 s - (M0 : ℝ) ≤ 0 := by
       linarith [hanti hs.1, hhi_le]
     rw [max_eq_left (div_nonpos_of_nonpos_of_nonneg hle hM_pos.le), zero_pow two_ne_zero, mul_zero]
-  have hc_nn : (0 : ℝ) ≤ wfC_Q i := by fin_cases i <;> norm_num [wfC_Q]
+  have hc_nn : (0 : ℝ) ≤ wfCQ i := by fin_cases i <;> norm_num [wfCQ]
   have h2_nn : 0 ≤ ∫ s in (r_lo : ℝ)..(r_hi : ℝ), f s :=
     intervalIntegral.integral_nonneg hr_le fun s _ => mul_nonneg hc_nn (sq_nonneg _)
   have h2_le : ∫ s in (r_lo : ℝ)..(r_hi : ℝ), f s ≤
-      (wfC_Q i : ℝ) * ((r_hi : ℝ) - (r_lo : ℝ)) *
+      (wfCQ i : ℝ) * ((r_hi : ℝ) - (r_lo : ℝ)) *
         (((vlo : ℝ) + (elo : ℝ) - (M0 : ℝ)) / (M0 : ℝ)) ^ 2 := by
     refine (intervalIntegral.integral_mono_on hr_le (hf_cont.intervalIntegrable _ _)
-      intervalIntegrable_const (g := fun _ => (wfC_Q i : ℝ) *
+      intervalIntegrable_const (g := fun _ => (wfCQ i : ℝ) *
         (((vlo : ℝ) + (elo : ℝ) - (M0 : ℝ)) / (M0 : ℝ)) ^ 2) fun s hs => ?_).trans_eq ?_
     · dsimp only [f]; simp only [zero_mul, sub_zero]
       have hdiv_le : max 0 ((wfAffFlow (wfK i) p (q0 : ℝ) 0 s - (M0 : ℝ)) / (M0 : ℝ)) ≤
@@ -1308,11 +1316,11 @@ theorem wf_aff3_mk {P : EuclideanSpace ℝ (Fin 3)} {qs β zs L : ℚ}
     (hs0 : |wfAffFlow (wfK 0) (P 0) (qs : ℝ) (β : ℝ) (L : ℝ) - (pn0 : ℝ)| ≤ (en0 : ℝ))
     (hs1 : |wfAffFlow (wfK 1) (P 1) (qs : ℝ) (β : ℝ) (L : ℝ) - (pn1 : ℝ)| ≤ (en1 : ℝ))
     (hs2 : |wfAffFlow (wfK 2) (P 2) (qs : ℝ) (β : ℝ) (L : ℝ) - (pn2 : ℝ)| ≤ (en2 : ℝ))
-    (hr0 : |wfPieceRisk (wfC_Q 0 : ℝ) (wfK 0) (P 0) (qs : ℝ) (β : ℝ) (M0_0 : ℝ)
+    (hr0 : |wfPieceRisk (wfCQ 0 : ℝ) (wfK 0) (P 0) (qs : ℝ) (β : ℝ) (M0_0 : ℝ)
       ((27 / 50 : ℚ) : ℝ) (L : ℝ) - (r0 : ℝ)| ≤ (e0 : ℝ))
-    (hr1 : |wfPieceRisk (wfC_Q 1 : ℝ) (wfK 1) (P 1) (qs : ℝ) (β : ℝ) (M0_1 : ℝ)
+    (hr1 : |wfPieceRisk (wfCQ 1 : ℝ) (wfK 1) (P 1) (qs : ℝ) (β : ℝ) (M0_1 : ℝ)
       ((99 / 200 : ℚ) : ℝ) (L : ℝ) - (r1 : ℝ)| ≤ (e1 : ℝ))
-    (hr2 : |wfPieceRisk (wfC_Q 2 : ℝ) (wfK 2) (P 2) (qs : ℝ) (β : ℝ) (M0_2 : ℝ)
+    (hr2 : |wfPieceRisk (wfCQ 2 : ℝ) (wfK 2) (P 2) (qs : ℝ) (β : ℝ) (M0_2 : ℝ)
       ((9 / 20 : ℚ) : ℝ) (L : ℝ) - (r2 : ℝ)| ≤ (e2 : ℝ))
     (h : M0_0 = 95 / 100 + 6 / 10 * (1 + zs / 10) ∧
       M0_1 = 8 / 10 + 55 / 100 * (1 + zs / 10) ∧
@@ -1320,19 +1328,19 @@ theorem wf_aff3_mk {P : EuclideanSpace ℝ (Fin 3)} {qs β zs L : ℚ}
       |(r0 + r1 + r2) - rTot| + e0 + e1 + e2 ≤ eTot) :
     wfBox (WithLp.toLp 2 fun i => wfAffFlow (wfK i) (P i) (qs : ℝ) (β : ℝ) (L : ℝ))
       ![pn0, pn1, pn2] ![en0, en1, en2] ∧
-    |(∑ i : Fin 3, wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) (qs : ℝ) (β : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + (zs : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) (L : ℝ)) - (rTot : ℝ)| ≤ (eTot : ℝ) := by
+    |(∑ i : Fin 3, wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) (qs : ℝ) (β : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + (zs : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) (L : ℝ)) - (rTot : ℝ)| ≤ (eTot : ℝ) := by
   refine ⟨fun i => by fin_cases i <;> [exact hs0; exact hs1; exact hs2], ?_⟩
-  have hm0 : (wfA_Q 0 : ℝ) + (wfB_Q 0 : ℝ) * (1 + (zs : ℝ) / 10) = (M0_0 : ℝ) ∧
-      9 / 10 * (wfB_Q 0 : ℝ) = ((27 / 50 : ℚ) : ℝ) := by
-    rw [h.1]; norm_num [wfA_Q, wfB_Q]
-  have hm1 : (wfA_Q 1 : ℝ) + (wfB_Q 1 : ℝ) * (1 + (zs : ℝ) / 10) = (M0_1 : ℝ) ∧
-      9 / 10 * (wfB_Q 1 : ℝ) = ((99 / 200 : ℚ) : ℝ) := by
-    rw [h.2.1]; norm_num [wfA_Q, wfB_Q]
-  have hm2 : (wfA_Q 2 : ℝ) + (wfB_Q 2 : ℝ) * (1 + (zs : ℝ) / 10) = (M0_2 : ℝ) ∧
-      9 / 10 * (wfB_Q 2 : ℝ) = ((9 / 20 : ℚ) : ℝ) := by
-    rw [h.2.2.1]; norm_num [wfA_Q, wfB_Q]
+  have hm0 : (wfAQ 0 : ℝ) + (wfBQ 0 : ℝ) * (1 + (zs : ℝ) / 10) = (M0_0 : ℝ) ∧
+      9 / 10 * (wfBQ 0 : ℝ) = ((27 / 50 : ℚ) : ℝ) := by
+    rw [h.1]; norm_num [wfAQ, wfBQ]
+  have hm1 : (wfAQ 1 : ℝ) + (wfBQ 1 : ℝ) * (1 + (zs : ℝ) / 10) = (M0_1 : ℝ) ∧
+      9 / 10 * (wfBQ 1 : ℝ) = ((99 / 200 : ℚ) : ℝ) := by
+    rw [h.2.1]; norm_num [wfAQ, wfBQ]
+  have hm2 : (wfAQ 2 : ℝ) + (wfBQ 2 : ℝ) * (1 + (zs : ℝ) / 10) = (M0_2 : ℝ) ∧
+      9 / 10 * (wfBQ 2 : ℝ) = ((9 / 20 : ℚ) : ℝ) := by
+    rw [h.2.2.1]; norm_num [wfAQ, wfBQ]
   rw [Fin.sum_univ_three, hm0.1, hm0.2, hm1.1, hm1.2, hm2.1, hm2.2]
   exact wf_sum3_err hr0 hr1 hr2 h.2.2.2
 

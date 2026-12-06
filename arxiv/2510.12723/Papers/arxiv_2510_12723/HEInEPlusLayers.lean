@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,8 +17,8 @@ public import Papers.arxiv_2510_12723.HEPStackSlash
 # Dyadic Polycomposition Layers and `H` in `E^+` (`prop:HinE+`, Section 5.1)
 
 Formalizes the dyadic layer decomposition `DyadicCompSBTs` / `dyadicCompEquiv` and Section 5.1
-(`prop:HinE+`, `psymTM_draft7.tex` lines 1403–1437) of `arXiv:2510.12723` inside
-`namespace Papers.«arxiv-2510.12723»` under standard Lean axioms.
+(`prop:HinE+`, `psymTM_draft7.tex` lines 1403–1437) of `arXiv:2510.12723v1` inside
+`namespace Papers.arxiv_2510_12723` under standard Lean axioms.
 -/
 
 public section
@@ -651,11 +651,11 @@ theorem dyadicCompEquiv_length (d : ℕ)
 
 theorem dyadicCompEquiv_symm_monom (d : ℕ) (C : DyadicCompSBTs d) :
     ((dyadicCompEquiv d).symm C).2.monom = C.monom := by
-  rw [← dyadicCompEquiv_monom, (dyadicCompEquiv d).apply_symm_apply]
+  rw [← dyadicCompEquiv_monom, (dyadicCompEquiv d).apply_symm_apply C]
 
 theorem dyadicCompEquiv_symm_length (d : ℕ) (C : DyadicCompSBTs d) :
     ((dyadicCompEquiv d).symm C).1.1.length = C.length := by
-  rw [← dyadicCompEquiv_length, (dyadicCompEquiv d).apply_symm_apply]
+  rw [← dyadicCompEquiv_length, (dyadicCompEquiv d).apply_symm_apply C]
 
 private theorem dyadicCompEquiv_isDyadicPrime_iff (d : ℕ)
     (p : Σ δ : {δ : PolyComp d // δ.IsDyadic}, PSBT δ.1) :

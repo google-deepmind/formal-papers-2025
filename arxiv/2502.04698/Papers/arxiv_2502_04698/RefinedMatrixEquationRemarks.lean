@@ -13,17 +13,16 @@ public import Papers.arxiv_2502_04698.RefinedMatrixEquation
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
-# Remarks 2.16–2.18, Section 2.2 Remark (2.33)–(2.35), and Section 2.1 Errata
+# Remarks 2.2–2.3, Section 2.2 Remark 2.5 `(2.33)`–`(2.35)`, and Section 2.1 Errata
 
 This module formalizes the remaining remarks of Section 2.1 and Section 2.2 of
 `arXiv:2502.04698v1` (`paper_2.tex`, lines 422–438 and 537–564)
 under standard Lean axioms, together with counterexamples for the three printed source
-discrepancies in
-Section 2.1:
+discrepancies in Section 2.1:
 
 ## Main declarations
 
-- **Remarks `2.16`–`2.17` (`paper_2.tex`, L422–430)**:
+- **Remark `2.2` (`(2.16)`–`(2.17)`, `paper_2.tex`, L422–430)**:
   - `repairedRemark216Bound`, `remark217Bound`, `thm21RelBound`: repaired relative bound `(2.16)`
     (with `spectralNorm A` in place of `frobNorm A` in the first numerator denominator), bound
     `(2.17)`, and the relative form of `(2.2)`.
@@ -34,12 +33,13 @@ Section 2.1:
     `frobNorm_deltaX_div_spectralNorm_le_remark217_of_sq`: square-matrix (`m = n`) specializations
     expressed directly in terms of `A.l2CondNumber` and `frobNorm ΔA / spectralNorm A`.
   - `repairedRemark216Bound_le_remark217Bound` and `remark217Bound_le_thm21RelBound`: hierarchy
-    showing `(2.17)` is stronger than `(2.16)` and `(2.16)` is stronger than `(2.2)`.
-- **Remark `2.18` (`paper_2.tex`, L432–438)**:
+    showing `(2.16)` is at least as sharp as `(2.17)` and `(2.17)` is at least as sharp as
+    `(2.2)`.
+- **Remark `2.3` (`(2.18)`, `paper_2.tex`, L432–438)**:
   - `remark218_first_order_const_comparison` and `remark218_first_order_bound_le_thm21`: comparison
     between the first-order Lv–Li–Liu bound `(2.18)` and the rigorous bound `(2.2)` with
     constant `Real.sqrt 6 + Real.sqrt 3`.
-- **Section 2.2 Remark `(2.33)`–`(2.35)` (`paper_2.tex`, L537–564)**:
+- **Section 2.2 Remark `2.5` (`(2.33)`–`(2.35)`, `paper_2.tex`, L537–564)**:
   - `qx_perturbed_deltaA_expansion`, `qx_perturbed_deltaQ_expanded_eq`,
     `vec_deltaQ_eq_remark235`: perturbed matrix equations `(2.33)`–`(2.34)` and vectorized
     equation `(2.35)` (with `I_m` for rectangular `m × n`).
@@ -47,29 +47,29 @@ Section 2.1:
     printed `qxGQPaper` (using `Xᵀ ⊗ I_m`) and the true linear `Q`-factor derivative `qxGQ`.
   - `frobNorm_deltaQ_le_of_spectralNorm_inv_mul_frobNorm_le` and
     `frobNorm_deltaQ_le_of_modified_perturbation`: rigorous `Q`-factor Frobenius perturbation
-    bounds derived from `(2.34)` and Theorem 2.2 under
+    bounds derived from `(2.34)` and Theorem 2.4 under
     `spectralNorm X⁻¹ * frobNorm ΔX ≤ 1 / Real.sqrt 2`.
 - **Source discrepancy counterexamples**:
-  - `erratum_thm21_square_assumption_counterexample`: on `Fin 4 × Fin 2` (`m > n`), `(2.4)` and
-    `‖ΔA A†‖_2 < 1` hold with `Qᵀ ΔA = 0` and `ΔA A† = 0`, yet
-    `1 / Real.sqrt 2 < frobNorm (ΔX * X⁻¹)`.
+  - `erratum_thm21_square_assumption_counterexample`: on `Fin 8 × Fin 4` (`m > n`), `(2.4)` and
+    `‖ΔA A†‖_2 = 19 / 20 < 1` hold with `Qᵀ ΔA = 0`, yet `1 / Real.sqrt 2 < frobNorm (ΔX * X⁻¹)`.
   - `erratum_remark216_frob_denom_counterexample`: on `Fin 4 × Fin 4` (`A = Q = X = 1`,
     `ΔA = (1 / 100) • 1`), dividing `frobNorm (Qᵀ * ΔA)` by `frobNorm A = 2` instead of
     `spectralNorm A = 1` in `(2.16)` underestimates `frobNorm ΔX / spectralNorm X`.
-  - `erratum_remark217_discriminant_counterexample`: on `Fin 4 × Fin 2` (`m > n`), `(2.4)` holds
-    while the discriminant under the square root in `(2.17)` is strictly negative.
+  - `erratum_remark217_discriminant_counterexample`: on `Fin 4 × Fin 2` (`m > n`), both
+    `‖ΔA A†‖_2 = 1 / 2 < 1` and `(2.4)` hold while the discriminant under the square root in
+    `(2.17)` is strictly negative (`-2 * Real.sqrt 2 < 0`).
 
 ## Source correspondence
 
-- `arXiv:2502.04698v1`, Section 2.1, Remark 2.16–2.17 (`paper_2.tex`, L422–430, Equations
+- `arXiv:2502.04698v1`, Section 2.1, Remark 2.2 (`paper_2.tex`, L422–430, Equations
   `(2.16)`–`(2.17)`): `repairedRemark216Bound`, `remark217Bound`, `thm21RelBound`,
   `frobNorm_deltaX_div_spectralNorm_le_remark216`, `frobNorm_deltaX_div_spectralNorm_le_remark217`,
   `frobNorm_deltaX_div_spectralNorm_le_remark216_of_sq`,
   `frobNorm_deltaX_div_spectralNorm_le_remark217_of_sq`, `repairedRemark216Bound_le_remark217Bound`,
   `remark217Bound_le_thm21RelBound`.
-- `arXiv:2502.04698v1`, Section 2.1, Remark 2.18 (`paper_2.tex`, L432–438, Equation `(2.18)`):
+- `arXiv:2502.04698v1`, Section 2.1, Remark 2.3 (`paper_2.tex`, L432–438, Equation `(2.18)`):
   `remark218_first_order_const_comparison`, `remark218_first_order_bound_le_thm21`.
-- `arXiv:2502.04698v1`, Section 2.2, Remark `(2.33)`–`(2.35)` (`paper_2.tex`, L537–564):
+- `arXiv:2502.04698v1`, Section 2.2, Remark 2.5 (`paper_2.tex`, L537–564, `(2.33)`–`(2.35)`):
   `qx_perturbed_deltaA_expansion`, `qx_perturbed_deltaQ_expanded_eq`, `vec_deltaQ_eq_remark235`,
   `qxGQPaper_sub_qxGQ`, `qxGQPaper_mulVec_vec_eq`,
   `frobNorm_deltaQ_le_of_spectralNorm_inv_mul_frobNorm_le`,
@@ -83,7 +83,7 @@ namespace Papers.arxiv_2502_04698
 open Matrix
 open scoped Kronecker
 
-/-! ### 1. Remarks `2.16`–`2.18`: Sharp relative bounds `(2.16)`–`(2.17)` and comparison -/
+/-! ### 1. Remarks 2.2–2.3: Sharp relative bounds `(2.16)`–`(2.17)` and `(2.18)` -/
 
 section Remarks216To218
 
@@ -138,7 +138,7 @@ private lemma spectralNorm_pos_of_isUnit {n : ℕ} (hn : 0 < n) {X : Matrix (Fin
     simp at hdet
   exact (spectralNorm_nonneg X).lt_of_ne' (fun h ↦ hne ((spectralNorm_eq_zero_iff).mp h))
 
-/-- Repaired right-hand side of **Equation `(2.16)`** in Remark `2.16` (`paper_2.tex`, L425),
+/-- Repaired right-hand side of **Equation `(2.16)`** in Remark `2.2` (`paper_2.tex`, L425),
 replacing the printed first denominator `‖A‖_F` with `‖A‖_2 = spectralNorm A`. -/
 noncomputable def repairedRemark216Bound {m n : ℕ} (A Q ΔA : Matrix (Fin m) (Fin n) ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
@@ -165,7 +165,7 @@ theorem repairedRemark216Bound_def {m n : ℕ} (A Q ΔA : Matrix (Fin m) (Fin n)
           2 * kappa2 A ^ 2 * (frobNorm ΔA / spectralNorm A) ^ 2)) := by
   rfl
 
-/-- Right-hand side of **Equation `(2.17)`** in Remark `2.17` (`paper_2.tex`, L426). -/
+/-- Right-hand side of **Equation `(2.17)`** in Remark `2.2` (`paper_2.tex`, L426). -/
 noncomputable def remark217Bound {m n : ℕ} (A ΔA : Matrix (Fin m) (Fin n) ℝ)
     (X : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
   (Real.sqrt 3 *
@@ -222,7 +222,7 @@ private lemma frobNorm_mul_inv_le_kappa2_mul_div {m n : ℕ} (hn : 0 < n)
         field_simp [hA_pos.ne']
     _ = kappa2 A * (frobNorm ΔA / spectralNorm A) := by rw [hkap]
 
-/-- **Repaired Equation `(2.16)`** in Remark `2.16` (`paper_2.tex`, L425): under
+/-- **Repaired Equation `(2.16)`** in Remark `2.2` (`paper_2.tex`, L425): under
 `kappa2 A * (frobNorm ΔA / spectralNorm A) ≤ Real.sqrt (3 / 2) - 1` and `0 < n`,
 `frobNorm ΔX / spectralNorm X ≤ repairedRemark216Bound A Q ΔA X`. -/
 theorem frobNorm_deltaX_div_spectralNorm_le_remark216 {m n : ℕ} (hn : 0 < n)
@@ -392,8 +392,9 @@ theorem frobNorm_deltaX_div_spectralNorm_le_remark216 {m n : ℕ} (hn : 0 < n)
   dsimp only [numTerm, disc, r]
   field_simp [hden_pos.ne', hsqrt2_pos.ne']
 
-/-- Comparison between **Equation `(2.16)`** and **Equation `(2.17)`** (`paper_2.tex`, L428):
-`(2.17)` is strictly at least as sharp as `(2.16)` (`repairedRemark216Bound ≤ remark217Bound`). -/
+/-- Comparison between **Equation `(2.16)`** and **Equation `(2.17)`** (`paper_2.tex`, L425–428):
+`(2.16)` is at least as sharp as `(2.17)` (`repairedRemark216Bound ≤ remark217Bound`, matching
+the display `(2.16) ≤ (2.17)` at `paper_2.tex`, L425–426 despite the reversed prose at L428). -/
 theorem repairedRemark216Bound_le_remark217Bound {m n : ℕ} (hn : 0 < n)
     {A Q ΔA : Matrix (Fin m) (Fin n) ℝ} {X : Matrix (Fin n) (Fin n) ℝ}
     (hQX : IsQXFactorization A Q X)
@@ -460,7 +461,7 @@ theorem repairedRemark216Bound_le_remark217Bound {m n : ℕ} (hn : 0 < n)
           Real.sqrt (1 + D.centroDiagSpread ^ 2) * (D.toMatrix⁻¹ * X).l2CondNumber) *
         (frobNorm ΔA / spectralNorm A) := by ring
 
-/-- **Equation `(2.17)`** in Remark `2.17` (`paper_2.tex`, L426): under
+/-- **Equation `(2.17)`** in Remark `2.2` (`paper_2.tex`, L426): under
 `kappa2 A * (frobNorm ΔA / spectralNorm A) ≤ Real.sqrt (3 / 2) - 1` and `0 < n`,
 `frobNorm ΔX / spectralNorm X ≤ remark217Bound A ΔA X`. -/
 theorem frobNorm_deltaX_div_spectralNorm_le_remark217 {m n : ℕ} (hn : 0 < n)
@@ -577,7 +578,7 @@ theorem frobNorm_deltaX_div_spectralNorm_le_remark217_of_sq {n : ℕ} (hn : 0 < 
   have h := frobNorm_deltaX_div_spectralNorm_le_remark217 hn hQX hΔA hQX' hcond'
   rwa [remark217Bound_def, hkap] at h
 
-/-- **Remark `2.18` (`paper_2.tex`, L432–438)**: comparison between the first-order constant `1` in
+/-- **Remark `2.3` (`paper_2.tex`, L432–438)**: comparison between the first-order constant `1` in
 `(2.18)` and the rigorous constant `Real.sqrt 6 + Real.sqrt 3` in `(2.2)`. -/
 theorem remark218_first_order_const_comparison :
     (1 : ℝ) ≤ Real.sqrt 6 + Real.sqrt 3 ∧ (1 : ℝ) < Real.sqrt 6 + Real.sqrt 3 := by
@@ -585,7 +586,7 @@ theorem remark218_first_order_const_comparison :
   have h6 : 0 ≤ Real.sqrt 6 := Real.sqrt_nonneg 6
   exact ⟨by linarith, by linarith⟩
 
-/-- **Remark `2.18` (`paper_2.tex`, L432–438)**: the first-order perturbation bound `(2.18)` is
+/-- **Remark `2.3` (`paper_2.tex`, L432–438)**: the first-order perturbation bound `(2.18)` is
 bounded above by the rigorous bound `(2.2)` up to the constant factor `Real.sqrt 6 + Real.sqrt 3`.
 -/
 theorem remark218_first_order_bound_le_thm21 {m n : ℕ} (Q ΔA : Matrix (Fin m) (Fin n) ℝ)
@@ -746,7 +747,7 @@ theorem frobNorm_deltaQ_le_of_spectralNorm_inv_mul_frobNorm_le {m n : ℕ}
   exact hdiv.trans_eq (by ring)
 
 /-- Combined `Q`-factor bound in Section 2.2 (`paper_2.tex`, L561) pairing
-`frobNorm_deltaQ_le_of_spectralNorm_inv_mul_frobNorm_le` with Theorem 2.2
+`frobNorm_deltaQ_le_of_spectralNorm_inv_mul_frobNorm_le` with Theorem 2.4
 (`existsUnique_qx_perturbation_modified`). -/
 theorem frobNorm_deltaQ_le_of_modified_perturbation {m n : ℕ}
     {A Q ΔA ΔQ : Matrix (Fin m) (Fin n) ℝ} {X ΔX : Matrix (Fin n) (Fin n) ℝ}
@@ -973,7 +974,7 @@ theorem erratum_thm21_square_assumption_counterexample :
     nlinarith
   exact ⟨hQX, hΔAC, hQX', hpert, h24, hgt⟩
 
-/-- **Source Erratum 2 (`paper_2.tex`, L425, printed Equation `(2.16)` in Remark 2.16)**:
+/-- **Source Erratum 2 (`paper_2.tex`, L425, printed Equation `(2.16)` in Remark 2.2)**:
 on `Fin 4 × Fin 4` with `A = Q = X = 1` and `ΔA = (1 / 100) • 1`, `ΔQ = 0`, `ΔX = (1 / 100) • 1`,
 dividing `‖Qᵀ ΔA‖_F` by `‖A‖_F = 2` instead of `‖A‖_2 = 1` produces a value strictly smaller than
 the true relative error `‖ΔX‖_F / ‖X‖_2 = 1 / 50`. -/
@@ -1082,20 +1083,22 @@ theorem erratum_remark216_frob_denom_counterexample :
     linarith
   exact ⟨hQX, hΔAC, hQX', hcond, hlt_bound⟩
 
-/-- **Source Erratum 3 (`paper_2.tex`, L426, Equation `(2.17)` in Remark 2.17 for `m > n`)**:
+/-- **Source Erratum 3 (`paper_2.tex`, L426, Equation `(2.17)` in Remark 2.2 for `m > n`)**:
 on `Fin 4 × Fin 2` (`m > n`), taking `Q = [e_0, e_3]`, `X = 1`, `A = Q * X`, and centrosymmetric
-`ΔA` supported in rows `{1, 2}` (`ΔA 1 0 = 1`, `ΔA 2 1 = 1`), printed condition `(2.4)` holds
-(`Qᵀ * ΔA * X⁻¹ = 0`), while the discriminant under the square root in `(2.17)` is strictly
-negative (`-3 - 4 * Real.sqrt 2 < 0`). -/
+`ΔA` supported in rows `{1, 2}` with entries `1 / 2` (`ΔA 1 0 = 1 / 2`, `ΔA 2 1 = 1 / 2`),
+both `‖ΔA A†‖_2 = 1 / 2 < 1` and printed condition `(2.4)` (`‖Qᵀ ΔA X⁻¹‖_F = 0 ≤ √(3/2) - 1`)
+hold, while the discriminant under the square root in `(2.17)` is strictly negative
+(`-2 * Real.sqrt 2 < 0`). -/
 theorem erratum_remark217_discriminant_counterexample :
     let Q : Matrix (Fin 4) (Fin 2) ℝ :=
       Matrix.of ![![(1 : ℝ), 0], ![0, 0], ![0, 0], ![0, 1]]
     let X : Matrix (Fin 2) (Fin 2) ℝ := 1
     let A : Matrix (Fin 4) (Fin 2) ℝ := Q * X
     let ΔA : Matrix (Fin 4) (Fin 2) ℝ :=
-      Matrix.of ![![(0 : ℝ), 0], ![1, 0], ![0, 1], ![0, 0]]
+      (1 / 2 : ℝ) • Matrix.of ![![(0 : ℝ), 0], ![1, 0], ![0, 1], ![0, 0]]
     IsQXFactorization A Q X ∧
       IsCentrosymmetric ΔA ∧
+      spectralNorm (ΔA * A.pinv) < 1 ∧
       frobNorm (Qᵀ * ΔA * X⁻¹) ≤ Real.sqrt (3 / 2) - 1 ∧
       1 - 4 * kappa2 A * (frobNorm ΔA / spectralNorm A) -
         2 * kappa2 A ^ 2 * (frobNorm ΔA / spectralNorm A) ^ 2 < 0 := by
@@ -1112,32 +1115,66 @@ theorem erratum_remark217_discriminant_counterexample :
        isXMatrix_one' 2, hasPosConeDiag_one' 2, rfl⟩
   have hΔAC : IsCentrosymmetric ΔA := by
     rw [isCentrosymmetric_iff_apply]; intro i j
-    fin_cases i <;> fin_cases j <;> norm_num [ΔA, Fin.rev]
+    fin_cases i <;> fin_cases j <;>
+      simp only [ΔA, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul, Fin.rev] <;> norm_num
+  have hX1 : X = 1 := rfl
+  have hΔAQ : ΔA * A.pinv =
+      Matrix.of fun i j : Fin 4 ↦
+        if (i.1 = 1 ∧ j.1 = 0) ∨ (i.1 = 2 ∧ j.1 = 3) then (1 / 2 : ℝ) else 0 := by
+    rw [hQX.pinv_eq, hX1, inv_one, Matrix.one_mul]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp only [ΔA, Q, Matrix.mul_apply, Matrix.transpose_apply, Matrix.smul_apply,
+        Matrix.of_apply, Fin.sum_univ_two, smul_eq_mul] <;> norm_num
+  have hpert : spectralNorm (ΔA * A.pinv) < 1 := by
+    rw [spectralNorm_eq_l2_opNorm]
+    refine (ContinuousLinearMap.opNorm_le_bound _ (by norm_num : (0 : ℝ) ≤ 1 / 2)
+      fun x ↦ ?_).trans_lt (by norm_num)
+    have hv : ∀ k : Fin 4,
+        ((ΔA * A.pinv) *ᵥ x.ofLp) k =
+          if k.1 = 1 then (1 / 2 : ℝ) * x.ofLp 0
+          else if k.1 = 2 then (1 / 2 : ℝ) * x.ofLp 3
+          else 0 := by
+      intro k
+      fin_cases k <;> simp [hΔAQ, Matrix.mulVec, dotProduct, Fin.sum_univ_four]
+    refine (sq_le_sq₀ (norm_nonneg _) (mul_nonneg (by norm_num) (norm_nonneg _))).mp ?_
+    rw [mul_pow, EuclideanSpace.norm_sq_eq, EuclideanSpace.norm_sq_eq]
+    simp only [Real.norm_eq_abs, sq_abs, Fin.sum_univ_four]
+    change ((ΔA * A.pinv) *ᵥ x.ofLp) 0 ^ 2 +
+        ((ΔA * A.pinv) *ᵥ x.ofLp) 1 ^ 2 +
+        ((ΔA * A.pinv) *ᵥ x.ofLp) 2 ^ 2 +
+        ((ΔA * A.pinv) *ᵥ x.ofLp) 3 ^ 2 ≤ _
+    rw [hv 0, hv 1, hv 2, hv 3]
+    norm_num
+    nlinarith [sq_nonneg (x.ofLp 1), sq_nonneg (x.ofLp 2)]
   have hQtΔA : Qᵀ * ΔA = 0 := by
     ext i j
-    fin_cases i <;> fin_cases j <;> norm_num [Q, ΔA, Matrix.mul_apply, Fin.sum_univ_four]
+    fin_cases i <;> fin_cases j <;>
+      simp only [Q, ΔA, Matrix.mul_apply, Matrix.transpose_apply, Matrix.smul_apply,
+        Matrix.of_apply, Matrix.zero_apply, Fin.sum_univ_four, smul_eq_mul] <;> norm_num
   have h24 : frobNorm (Qᵀ * ΔA * X⁻¹) ≤ Real.sqrt (3 / 2) - 1 := by
     rw [hQtΔA, Matrix.zero_mul, frobNorm_zero]
     exact zero_lt_sqrt_three_halves_sub_one'.le
   have hspec1 : spectralNorm (1 : Matrix (Fin 2) (Fin 2) ℝ) = 1 :=
     (isPerplecticCols_one' 2).spectralNorm_eq_one (by decide)
-  have hX1 : X = 1 := rfl
   have hspecA : spectralNorm A = 1 := by
     rw [hQX.spectralNorm_eq, hX1, hspec1]
   have hkapA : kappa2 A = 1 := by
     rw [hQX.kappa2_eq, hX1, l2CondNumber_def, ← spectralNorm_eq_l2_opNorm,
       ← spectralNorm_eq_l2_opNorm, inv_one, hspec1, mul_one]
-  have hfrobΔA : frobNorm ΔA = Real.sqrt 2 := by
-    refine (sq_eq_sq₀ (frobNorm_nonneg _) (Real.sqrt_nonneg _)).mp ?_
-    rw [frobNorm_sq_eq_sum, Real.sq_sqrt zero_le_two]
-    norm_num [ΔA, Fin.sum_univ_four, Fin.sum_univ_two]
+  have hfrobΔA : frobNorm ΔA = Real.sqrt 2 / 2 := by
+    refine (sq_eq_sq₀ (frobNorm_nonneg _) (by positivity)).mp ?_
+    rw [frobNorm_sq_eq_sum, div_pow, Real.sq_sqrt zero_le_two]
+    simp only [ΔA, Matrix.smul_apply, Matrix.of_apply, smul_eq_mul,
+      Fin.sum_univ_four, Fin.sum_univ_two]
+    norm_num
   have hsqrt2_pos : 0 < Real.sqrt 2 := Real.sqrt_pos.mpr zero_lt_two
   have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt zero_le_two
   have hdisc_neg : 1 - 4 * kappa2 A * (frobNorm ΔA / spectralNorm A) -
       2 * kappa2 A ^ 2 * (frobNorm ΔA / spectralNorm A) ^ 2 < 0 := by
     rw [hkapA, hspecA, hfrobΔA]
     nlinarith
-  exact ⟨hQX, hΔAC, h24, hdisc_neg⟩
+  exact ⟨hQX, hΔAC, hpert, h24, hdisc_neg⟩
 
 end SourceErrata
 

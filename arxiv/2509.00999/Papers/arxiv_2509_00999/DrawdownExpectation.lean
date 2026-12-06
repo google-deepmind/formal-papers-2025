@@ -10,15 +10,17 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_00999.FluctuationIdentities
+public import Papers.arxiv_2509_00999.Defs
 
+import Papers.arxiv_2509_00999.FluctuationIdentities
+import Papers.arxiv_2509_00999.ScaleHJB
 import Mathlib.Analysis.Calculus.MeanValue
 
 /-!
-# Drawdown-Capped Expectation Identities (`[eq. (38)]`, `[eq. (18)]`)
+# Drawdown-Capped Expectation Identities (Eq. (53), Eq. (38))
 
-Probabilistic evaluation of the drawdown-triggered expectations $V_8(\overline{x})$ (`[eq. (38)]`)
-and $V_5$ (`[eq. (18)]`) for Zbigniew Palmowski and Paweł Stępniak, *"Pricing American Options
+Probabilistic evaluation of the drawdown-triggered expectations $V_8(\overline{x})$ (Eq. (53))
+and $V_5$ (Eq. (38)) for Zbigniew Palmowski and Paweł Stępniak, *"Pricing American Options
 Time-Capped by a Drawdown Event"* (`arXiv:2509.00999v1`), proved via the separable scale-function
 martingale representation of `valueCase2` and uniform-grid normal-reflection telescoping along the
 running maximum $\overline{X}_t$.
@@ -30,11 +32,11 @@ running maximum $\overline{X}_t$.
 ## Source correspondence
 
 * `mainrevisionarxiv.tex` (`arXiv:2509.00999v1`):
-  * Equation (38) (lines 607–651): `expectation_valueComp8`.
-  * Equation (18) (lines 485–506): `expectation_valueComp5`.
+  * Equation (53) (lines 607–651): `expectation_valueComp8`.
+  * Equation (38) (lines 485–506): `expectation_valueComp5`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -475,7 +477,8 @@ theorem integral_stopped_exp_neg_mul_valueCase2_eq {Ω : Type*} {mΩ : Measurabl
     have ht_dd : (t : WithTop ℝ≥0) ≤ drawdownTime x xbar r σ c B ω :=
       (ht.trans (min_le_left _ _)).trans (hτ_le ω)
     have ht_U : (t : WithTop ℝ≥0) ≤ τU ω := ht.trans (min_le_right _ _)
-    have hM_ge_xbar : xbar ≤ M t ω := le_max_left _ _
+    have hM_ge_xbar : xbar ≤ M t ω := by
+      dsimp only [M]; rw [runningMaxLogPrice_apply]; exact le_max_left _ _
     have hX_ge_Mc : M t ω - c ≤ X t ω :=
       le_logPrice_of_le_drawdownTime x xbar r σ c (hcont ω) hB0 hxx hxc ht_dd
     have hX_le_b : X t ω ≤ b₀ := by
@@ -594,10 +597,12 @@ theorem integral_stopped_exp_neg_mul_valueCase2_eq {Ω : Type*} {mΩ : Measurabl
     let M2 := gammaExpPriceMartingale x r σ B
     have hM1 : Martingale M1 ℱ P := martingale_expPriceMartingale hB x r σ
     have hM2 : Martingale M2 ℱ P := martingale_gammaExpPriceMartingale hB x r hσ
-    have hM1_cont : ∀ ω, Continuous (M1 · ω) := fun ω ↦
-      Real.continuous_exp.comp ((continuous_const.mul NNReal.continuous_coe).add (hX_cont ω))
-    have hM2_cont : ∀ ω, Continuous (M2 · ω) := fun ω ↦
-      Real.continuous_exp.comp ((continuous_const.mul NNReal.continuous_coe).add
+    have hM1_cont : ∀ ω, Continuous (M1 · ω) := fun ω ↦ by
+      dsimp only [M1]; simp_rw [funext fun t ↦ expPriceMartingale_apply x r σ B t ω]
+      exact Real.continuous_exp.comp ((continuous_const.mul NNReal.continuous_coe).add (hX_cont ω))
+    have hM2_cont : ∀ ω, Continuous (M2 · ω) := fun ω ↦ by
+      dsimp only [M2]; simp_rw [funext fun t ↦ gammaExpPriceMartingale_apply x r σ B t ω]
+      exact Real.continuous_exp.comp ((continuous_const.mul NNReal.continuous_coe).add
         (continuous_const.mul (hX_cont ω)))
     obtain ⟨Z1, hZ1_int, hZ1_dom⟩ := exists_integrable_bound_exponentialMartingale hB hcont σ T
     obtain ⟨Z2, hZ2_int, hZ2_dom⟩ :=
@@ -958,13 +963,14 @@ theorem integral_stopped_exp_neg_mul_valueCase2_eq {Ω : Type*} {mΩ : Measurabl
           have hu0_lt_ustar : u0 < ustar := by
             by_contra hle_u
             push Not at hle_u
-            have hX_le : X ustar ω ≤ M u0 ω :=
-              (le_processRunningMax_of_mem_Icc (hX_cont ω) ⟨hustar.1, hle_u⟩).trans
+            have hX_le : X ustar ω ≤ M u0 ω := by
+              dsimp only [M]; rw [runningMaxLogPrice_apply]
+              exact (le_processRunningMax_of_mem_Icc (hX_cont ω) ⟨hustar.1, hle_u⟩).trans
                 (le_max_right _ _)
             have hM1_le : M u1 ω ≤ M u0 ω := by
               dsimp only [M]
-              rw [runningMaxLogPrice_apply, ← hustar_eq]
-              exact max_le (le_max_left _ _) hX_le
+              rw [runningMaxLogPrice_apply, runningMaxLogPrice_apply, ← hustar_eq]
+              exact max_le (le_max_left _ _) (by rw [← runningMaxLogPrice_apply]; exact hX_le)
             linarith
           have hm1_eq : M u1 ω = X ustar ω := by
             dsimp only [M]
@@ -976,7 +982,9 @@ theorem integral_stopped_exp_neg_mul_valueCase2_eq {Ω : Type*} {mΩ : Measurabl
               dsimp only [M]
               rw [runningMaxLogPrice_apply, ← hustar_eq]
               exact max_eq_left hlt_x.le
-            linarith [show xbar ≤ M u0 ω from le_max_left _ _]
+            have hxbar_le : xbar ≤ M u0 ω := by
+              dsimp only [M]; rw [runningMaxLogPrice_apply]; exact le_max_left _ _
+            linarith
           have htk_le_u0 : tk ≤ u0 := by
             by_contra hlt_tk
             push Not at hlt_tk
@@ -1012,8 +1020,9 @@ theorem integral_stopped_exp_neg_mul_valueCase2_eq {Ω : Type*} {mΩ : Measurabl
             rw [hm1_eq, ← hXstop_u1, ← hXstop_ustar]
             exact abs_sub_le_pathModulus (hXstop_cont ω) hu1_le_T (hustar.2.trans hu1_le_T) hdist1
           have hmod2 : M u1 ω - M u0 ω ≤ pathModulus (Xstop · ω) T ((T : ℝ) / (N : ℝ)) := by
-            have hXu0_le : X u0 ω ≤ M u0 ω :=
-              (le_processRunningMax_of_mem_Icc (hX_cont ω) ⟨zero_le, le_rfl⟩).trans
+            have hXu0_le : X u0 ω ≤ M u0 ω := by
+              dsimp only [M]; rw [runningMaxLogPrice_apply]
+              exact (le_processRunningMax_of_mem_Icc (hX_cont ω) ⟨zero_le, le_rfl⟩).trans
                 (le_max_right _ _)
             have h1 : M u1 ω - M u0 ω ≤ |Xstop ustar ω - Xstop u0 ω| := by
               rw [hm1_eq, hXstop_ustar, hXstop_u0]
@@ -1235,7 +1244,7 @@ theorem integral_stopped_exp_neg_mul_valueCase2_eq {Ω : Type*} {mΩ : Measurabl
     tendsto_const_nhds.congr fun m ↦ (hT_eq m).symm
   exact tendsto_nhds_unique hlim_m hconst_lim
 
-/-- Equation (38): drawdown-triggered expectation identity for $V_8(\overline{x})$ when
+/-- Equation (53): drawdown-triggered expectation identity for $V_8(\overline{x})$ when
 $\overline{x} \le \log K + c$. -/
 theorem expectation_valueComp8 {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
@@ -1259,8 +1268,9 @@ theorem expectation_valueComp8 {Ω : Type*} {mΩ : MeasurableSpace Ω}
   have hopt := integral_stopped_exp_neg_mul_valueCase2_eq hB hcont hr hσ hc
     (le_rfl : xbar ≤ xbar) (by linarith) hxbar hτD_st (fun _ ↦ le_rfl)
   let E := {ω | τD ω < τU ω}
-  have hB_meas : ∀ t, Measurable (driftWiener r σ B t) := fun t ↦
-    (((hB.adapted t).mono (ℱ.le t) le_rfl).const_mul σ).const_add ((r - σ ^ 2 / 2) * (t : ℝ))
+  have hB_meas : ∀ t, Measurable (driftWiener r σ B t) := fun t ↦ by
+    simp_rw [funext (driftWiener_apply r σ B t)]
+    exact (((hB.adapted t).mono (ℱ.le t) le_rfl).const_mul σ).const_add ((r - σ ^ 2 / 2) * (t : ℝ))
   have hτD_meas : Measurable τD :=
     measurable_drawdownTime xbar xbar r σ c (fun t ↦ (hB.adapted t).mono (ℱ.le t) le_rfl) hcont
   have hτU_meas : Measurable τU :=
@@ -1334,7 +1344,7 @@ theorem expectation_valueComp8 {Ω : Type*} {mΩ : MeasurableSpace Ω}
   rw [hv2_diag] at hopt
   exact hopt
 
-/-- Equation (18): drawdown-triggered expectation identity for $V_5$. -/
+/-- Equation (38): drawdown-triggered expectation identity for $V_5$. -/
 theorem expectation_valueComp5 {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {B : ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     (hB : IsFilteredPreBrownianReal ℱ B P) (hcont : ∀ ω, Continuous (B · ω))

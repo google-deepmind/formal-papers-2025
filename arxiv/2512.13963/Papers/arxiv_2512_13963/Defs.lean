@@ -16,6 +16,8 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import TauCeti.Analysis.Matrix.EuclideanLin
 
+import Mathlib.Tactic.Linter.Style
+
 /-!
 # Shared Definitions for `arXiv:2512.13963` (OMMI-POD for $S_n$ Radiation Transport)
 
@@ -32,6 +34,7 @@ open scoped Matrix InnerProductSpace
 /-! ### 1. Continuous & Discretized Neutron Transport (`eq:BTE`, Eq. (2), `eq:GMRES`) -/
 
 /-- Physical spatial domain $\mathbb{R}^3$. -/
+@[nolint defsWithUnderscore]
 abbrev SpaceVec := EuclideanSpace ℝ (Fin 3)
 
 /-- Continuous steady-state neutron transport cross sections and external source on
@@ -50,8 +53,12 @@ structure NeutronCrossSections where
   /-- Nonnegativity of the differential scattering cross section. -/
   sigmaS_nonneg : ∀ r E' E Ω' Ω, 0 ≤ sigmaS r E' E Ω' Ω
 
+attribute [nolint defsWithUnderscore]
+  NeutronCrossSections.sigmaT NeutronCrossSections.sigmaS NeutronCrossSections.source
+
 /-- Directional streaming derivative
 $\vec{\Omega} \cdot \vec{\nabla}\psi(\vec{r}, \vec{\Omega}, E)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def streamingTerm
     (ψ : SpaceVec → KineticTransport.UnitSphere 3 → ℝ → ℝ)
     (r : SpaceVec) (Ω : KineticTransport.UnitSphere 3) (E : ℝ) : ℝ :=
@@ -66,6 +73,7 @@ theorem streamingTerm_def
 /-- Scattering integral source term
 $\int_{S^2} d\vec{\Omega}' \int_0^\infty dE'\, \sigma_s(\vec{r}, E' \to E, \vec{\Omega}' \to
 \vec{\Omega}) \psi(\vec{r}, \vec{\Omega}', E')$. -/
+@[nolint defsWithUnderscore]
 noncomputable def scatteringTerm (M : NeutronCrossSections)
     (ψ : SpaceVec → KineticTransport.UnitSphere 3 → ℝ → ℝ)
     (r : SpaceVec) (Ω : KineticTransport.UnitSphere 3) (E : ℝ) : ℝ :=
@@ -79,10 +87,10 @@ theorem scatteringTerm_def (M : NeutronCrossSections)
     scatteringTerm M ψ r Ω E =
       ∫ Ω' : KineticTransport.UnitSphere 3,
         (∫ E' in Ioi (0 : ℝ), M.sigmaS r E' E Ω' Ω * ψ r Ω' E')
-          ∂(KineticTransport.sphereMeasure 3) := by
-  rw [scatteringTerm]
+          ∂(KineticTransport.sphereMeasure 3) := by rfl
 
 /-- Scalar flux $\phi(\vec{r}, E) = \int_{S^2} \psi(\vec{r}, \vec{\Omega}, E)\, d\vec{\Omega}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def scalarFlux (ψ : SpaceVec → KineticTransport.UnitSphere 3 → ℝ → ℝ)
     (r : SpaceVec) (E : ℝ) : ℝ :=
   KineticTransport.sphereZerothMoment (fun Ω ↦ ψ r Ω E)
@@ -93,7 +101,8 @@ theorem scalarFlux_def (ψ : SpaceVec → KineticTransport.UnitSphere 3 → ℝ 
       ∂(KineticTransport.sphereMeasure 3) := by
   rw [scalarFlux, KineticTransport.sphereZerothMoment_def]
 
-/-- Pointwise steady-state Boltzmann neutron transport equation (`\label{eq:BTE}`, Eq. (1)). -/
+/-- Pointwise steady-state Boltzmann neutron transport equation (`eq:BTE`, Eq. (1)). -/
+@[nolint defsWithUnderscore]
 def solvesBteAt (M : NeutronCrossSections)
     (ψ : SpaceVec → KineticTransport.UnitSphere 3 → ℝ → ℝ)
     (r : SpaceVec) (Ω : KineticTransport.UnitSphere 3) (E : ℝ) : Prop :=
@@ -114,8 +123,7 @@ theorem solvesBteAt_iff (M : NeutronCrossSections)
           (fun p : KineticTransport.UnitSphere 3 × ℝ ↦ M.sigmaS r p.2 E p.1 Ω * ψ r p.1 p.2)
           (Set.univ ×ˢ Ioi 0) ((KineticTransport.sphereMeasure 3).prod volume) ∧
         streamingTerm ψ r Ω E + M.sigmaT r E * ψ r Ω E =
-          scatteringTerm M ψ r Ω E + M.source r Ω E := by
-  rw [solvesBteAt]
+          scatteringTerm M ψ r Ω E + M.source r Ω E := by rfl
 
 /-- Discretized steady-state multigroup $S_N$ / DG system
 $L \psi = M S \phi + Q_e$, $\phi = D \psi$. -/
@@ -135,11 +143,17 @@ structure DiscreteTransportEqs (α μ : Type*) [Fintype α] [Fintype μ]
   /-- Invertibility of the discrete loss operator $\mathsf{L}$. -/
   lossOp_isUnit : IsUnit lossOp
 
+attribute [nolint defsWithUnderscore]
+  DiscreteTransportEqs.lossOp DiscreteTransportEqs.momentToDiscrete
+  DiscreteTransportEqs.scatterOp DiscreteTransportEqs.discreteToMoment
+  DiscreteTransportEqs.externalSource
+
 section DiscreteOps
 
 variable {α μ : Type*} [Fintype α] [Fintype μ] [DecidableEq α] [DecidableEq μ]
 
 /-- Solution predicate for the coupled discretized transport equations (Eq. (2)). -/
+@[nolint defsWithUnderscore]
 def DiscreteTransportEqs.SolvesDiscreteSystem (sys : DiscreteTransportEqs α μ)
     (ψ : EuclideanSpace ℝ α) (φ : EuclideanSpace ℝ μ) : Prop :=
   sys.lossOp.toEuclideanLin ψ =
@@ -154,42 +168,40 @@ theorem DiscreteTransportEqs.solvesDiscreteSystem_iff (sys : DiscreteTransportEq
       sys.lossOp.toEuclideanLin ψ =
           sys.momentToDiscrete.toEuclideanLin (sys.scatterOp.toEuclideanLin φ) +
             sys.externalSource ∧
-        φ = sys.discreteToMoment.toEuclideanLin ψ := by
-  rw [DiscreteTransportEqs.SolvesDiscreteSystem]
+        φ = sys.discreteToMoment.toEuclideanLin ψ := by rfl
 
 /-- Scattering-iteration operator $K = D L^{-1} M S$. -/
+@[nolint defsWithUnderscore]
 noncomputable def DiscreteTransportEqs.scatteringIterationOp
     (sys : DiscreteTransportEqs α μ) : Matrix μ μ ℝ :=
   sys.discreteToMoment * sys.lossOp⁻¹ * sys.momentToDiscrete * sys.scatterOp
 
 theorem DiscreteTransportEqs.scatteringIterationOp_def (sys : DiscreteTransportEqs α μ) :
     sys.scatteringIterationOp =
-      sys.discreteToMoment * sys.lossOp⁻¹ * sys.momentToDiscrete * sys.scatterOp := by
-  rw [DiscreteTransportEqs.scatteringIterationOp]
+      sys.discreteToMoment * sys.lossOp⁻¹ * sys.momentToDiscrete * sys.scatterOp := by rfl
 
-/-- Sweep-eliminated GMRES system matrix $A = I - D L^{-1} M S$ (`\label{eq:GMRES}`, Eq. (3)). -/
+/-- Sweep-eliminated GMRES system matrix $A = I - D L^{-1} M S$ (`eq:GMRES`, Eq. (3)). -/
+@[nolint defsWithUnderscore]
 noncomputable def DiscreteTransportEqs.eliminatedMatrix
     (sys : DiscreteTransportEqs α μ) : Matrix μ μ ℝ :=
   1 - sys.scatteringIterationOp
 
 theorem DiscreteTransportEqs.eliminatedMatrix_def (sys : DiscreteTransportEqs α μ) :
     sys.eliminatedMatrix =
-      1 - sys.discreteToMoment * sys.lossOp⁻¹ * sys.momentToDiscrete * sys.scatterOp := by
-  rw [DiscreteTransportEqs.eliminatedMatrix, DiscreteTransportEqs.scatteringIterationOp_def]
+      1 - sys.discreteToMoment * sys.lossOp⁻¹ * sys.momentToDiscrete * sys.scatterOp := by rfl
 
 theorem DiscreteTransportEqs.eliminatedMatrix_eq_one_sub (sys : DiscreteTransportEqs α μ) :
-    sys.eliminatedMatrix = 1 - sys.scatteringIterationOp := by
-  rw [DiscreteTransportEqs.eliminatedMatrix]
+    sys.eliminatedMatrix = 1 - sys.scatteringIterationOp := by rfl
 
 /-- Sweep-eliminated GMRES right-hand side vector $b = D L^{-1} Q_e$. -/
+@[nolint defsWithUnderscore]
 noncomputable def DiscreteTransportEqs.eliminatedRhs
     (sys : DiscreteTransportEqs α μ) : EuclideanSpace ℝ μ :=
   (sys.discreteToMoment * sys.lossOp⁻¹).toEuclideanLin sys.externalSource
 
 theorem DiscreteTransportEqs.eliminatedRhs_def (sys : DiscreteTransportEqs α μ) :
     sys.eliminatedRhs =
-      (sys.discreteToMoment * sys.lossOp⁻¹).toEuclideanLin sys.externalSource := by
-  rw [DiscreteTransportEqs.eliminatedRhs]
+      (sys.discreteToMoment * sys.lossOp⁻¹).toEuclideanLin sys.externalSource := by rfl
 
 end DiscreteOps
 
@@ -200,6 +212,7 @@ section ProjectionDefs
 variable {n r : ℕ}
 
 /-- Reduced projection matrix $W^T A U \in \mathbb{R}^{r \times r}$. -/
+@[nolint defsWithUnderscore]
 def projReducedMatrix (W : Matrix (Fin n) (Fin r) ℝ) (A : Matrix (Fin n) (Fin n) ℝ)
     (U : Matrix (Fin n) (Fin r) ℝ) : Matrix (Fin r) (Fin r) ℝ := Wᵀ * A * U
 
@@ -216,6 +229,7 @@ theorem projReducedMatrix_apply (W : Matrix (Fin n) (Fin r) ℝ) (A : Matrix (Fi
   rw [projReducedMatrix_def]
 
 /-- Reduced projection right-hand side $W^T b \in \mathbb{R}^r$. -/
+@[nolint defsWithUnderscore]
 noncomputable def projReducedRhs (W : Matrix (Fin n) (Fin r) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin r) := Wᵀ.toEuclideanLin b
 
@@ -225,6 +239,7 @@ theorem projReducedRhs_def (W : Matrix (Fin n) (Fin r) ℝ) (b : EuclideanSpace 
   rw [projReducedRhs]
 
 /-- Projection ROM equation $W^T A U c = W^T b$ (Eq. (4)). -/
+@[nolint defsWithUnderscore]
 def SolvesProjectionRom (W : Matrix (Fin n) (Fin r) ℝ) (A : Matrix (Fin n) (Fin n) ℝ)
     (U : Matrix (Fin n) (Fin r) ℝ) (b : EuclideanSpace ℝ (Fin n))
     (c : EuclideanSpace ℝ (Fin r)) : Prop :=
@@ -239,6 +254,7 @@ theorem solvesProjectionRom_iff (W : Matrix (Fin n) (Fin r) ℝ) (A : Matrix (Fi
   rw [SolvesProjectionRom, projReducedMatrix_def, projReducedRhs_def]
 
 /-- Galerkin reduced matrix $U^T A U$ ($W = U$). -/
+@[nolint defsWithUnderscore]
 def galerkinReducedMatrix (A : Matrix (Fin n) (Fin n) ℝ) (U : Matrix (Fin n) (Fin r) ℝ) :
     Matrix (Fin r) (Fin r) ℝ := projReducedMatrix U A U
 
@@ -248,6 +264,7 @@ theorem galerkinReducedMatrix_def (A : Matrix (Fin n) (Fin n) ℝ)
   rw [galerkinReducedMatrix, projReducedMatrix_def]
 
 /-- Petrov–Galerkin reduced matrix $A_r = (AU)^T A U$ ($W = A U$). -/
+@[nolint defsWithUnderscore]
 def pgReducedMatrix (A : Matrix (Fin n) (Fin n) ℝ) (U : Matrix (Fin n) (Fin r) ℝ) :
     Matrix (Fin r) (Fin r) ℝ := projReducedMatrix (A * U) A U
 
@@ -257,6 +274,7 @@ theorem pgReducedMatrix_def (A : Matrix (Fin n) (Fin n) ℝ) (U : Matrix (Fin n)
   rw [pgReducedMatrix, projReducedMatrix_def, Matrix.mul_assoc]
 
 /-- Petrov–Galerkin reduced right-hand side $b_r = (AU)^T b$ ($W = A U$). -/
+@[nolint defsWithUnderscore]
 noncomputable def pgReducedRhs (A : Matrix (Fin n) (Fin n) ℝ) (U : Matrix (Fin n) (Fin r) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin r) := projReducedRhs (A * U) b
 
@@ -277,5 +295,24 @@ structure ReducedLibrary (P Ns r : ℕ) where
   matrices : Fin (Ns + 1) → Matrix (Fin r) (Fin r) ℝ
   /-- Offline reduced right-hand side vectors $b_{r,0}, \dots, b_{r,N_s} \in \mathbb{R}^r$. -/
   rhss : Fin (Ns + 1) → EuclideanSpace ℝ (Fin r)
+
+attribute [nolint defsWithUnderscore]
+  ReducedLibrary.params ReducedLibrary.matrices ReducedLibrary.rhss
+
+/-- **SPD-preserving, nodally-exact matrix-manifold interpolation scheme** on $\mathrm{Sym}^+_r$:
+abstracts any matrix-manifold interpolation operator mapping weights $w \in \mathbb{R}^N$ and SPD
+sample matrices $(A_k)_{k<N}$ to an SPD matrix $\mathcal{I}(w, (A_k)) \in \mathrm{Sym}^+_r$ while
+reproducing $A_j$ at Kronecker cardinal weights $w = e_j$. -/
+structure SpdManifoldScheme (r : ℕ) where
+  /-- Matrix-manifold interpolant given weights `w` and sample SPD matrices `As`. -/
+  interp : {N : ℕ} → (Fin N → ℝ) → (Fin N → Matrix (Fin r) (Fin r) ℝ) → Matrix (Fin r) (Fin r) ℝ
+  /-- Preserves `Matrix.PosDef` for arbitrary real weights on SPD sample matrices. -/
+  posDef : ∀ {N : ℕ} (w : Fin N → ℝ) {As : Fin N → Matrix (Fin r) (Fin r) ℝ},
+    (∀ k, (As k).PosDef) → (interp w As).PosDef
+  /-- Reproduces sample matrix `As j` under cardinal weight `Pi.single j 1`. -/
+  apply_single : ∀ {N : ℕ} (As : Fin N → Matrix (Fin r) (Fin r) ℝ) (j : Fin N),
+    (As j).PosDef → interp (Pi.single j 1) As = As j
+
+attribute [nolint defsWithUnderscore] SpdManifoldScheme.interp
 
 end Papers.arxiv_2512_13963

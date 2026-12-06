@@ -47,7 +47,7 @@ This module formalizes Section 3, Proposition 3.1 of Ajebbar, Elqorachi, and Jaf
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_21057
 
@@ -57,6 +57,7 @@ variable {S : Type*} [Semigroup S]
 
 /-- The integral Kannappan multiplicative functional equation
 `\int_S f(x\sigma(y)t) \, d\mu(t) = f(x)f(y)` on a semigroup `S` (Eq. `3.1`). -/
+@[expose, nolint defsWithUnderscore]
 def IsIntegralKannappanMul (σ : S ≃* S) (μ : S →₀ ℂ) (f : S → ℂ) : Prop :=
   ∀ x y : S, discreteIntegral μ (fun t ↦ f (x * σ y * t)) = f x * f y
 

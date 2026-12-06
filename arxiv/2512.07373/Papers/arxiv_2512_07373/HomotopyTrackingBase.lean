@@ -40,11 +40,11 @@ Telek (`arXiv:2512.07373v3`,
 Source: E. Feliu, J. Ferrer, Máté L. Telek, *Copositivity, discriminants and nonseparable signed
 supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{eq:starting:system}` (`main.tex:2102-2124`): `startingCoeff`,
+- Eq. (4.2) (`main.tex:2102-2124`): `startingCoeff`,
   `startingCoeff_solves_eq_starting_system`.
-- `\label{eq:def:homotopy}` (`main.tex:2125-2127`): `homotopyCoeff`, `paramHomotopy`,
+- Eq. (4.3) (`main.tex:2125-2127`): `homotopyCoeff`, `paramHomotopy`,
   `laurentParamHomotopy`.
-- `\label{eq:homotopy:polynomial}` (`main.tex:2129-2131`): `paramHomotopySignomial`,
+- Eq. (4.4) (`main.tex:2129-2131`): `paramHomotopySignomial`,
   `laurentParamHomotopySignomial`.
 
 ## Formalization notes
@@ -211,7 +211,7 @@ theorem startingCoeff_nonneg {n : ℕ} [DecidableEq (Fin n → ℝ)]
   · exact zero_le_one
   · exact le_rfl
 
-/-- **Eq. (4.2) (`\label{eq:starting:system}`, `main.tex:2102-2124`)**: choosing
+/-- **Eq. (4.2)** (`main.tex:2102-2124`): choosing
 $\hat{c}_a = \lambda_a$ ($a \in \mathcal{A}_+$), $\hat{c}_{b_1} = 1$, and $\hat{c}_b = 0$
 ($b \neq b_1$) solves the homogeneous linear starting system and satisfies
 `critSystem Apos Aneg hat_c 1 = 0`, proved under standard Lean axioms. -/
@@ -314,7 +314,7 @@ theorem homotopyCoeff_mem_posCoeffOrthant {I : Type*} {c c_hat : I → ℝ}
     rw [homotopyCoeff_apply]
     linarith
 
-/-- Homotopy Viro signomial $f_{s,t}$ of **Eq. (4.4)** (`\label{eq:homotopy:polynomial}`,
+/-- Homotopy Viro signomial $f_{s,t}$ of **Eq. (4.4)** (
 `main.tex:2129-2131`). -/
 noncomputable def paramHomotopySignomial {n : ℕ} [DecidableEq (Fin n → ℝ)]
     (Apos Aneg : Finset (Fin n → ℝ)) (c c_hat h : ↑(Apos ∪ Aneg) → ℝ)
@@ -327,7 +327,7 @@ theorem paramHomotopySignomial_def {n : ℕ} [DecidableEq (Fin n → ℝ)]
       viroSignomial Apos Aneg (homotopyCoeff c c_hat s) h t := by rfl
 
 /-- Parameter homotopy $H(s, (t, x)) = F((s\,c + (1 - s)\,\hat{c}) \star t^h, x)$ of
-**Eq. (4.3)** (`\label{eq:def:homotopy}`, `main.tex:2125-2127`). -/
+**Eq. (4.3)** (`main.tex:2125-2127`). -/
 noncomputable def paramHomotopy {n : ℕ} [DecidableEq (Fin n → ℝ)]
     (Apos Aneg : Finset (Fin n → ℝ)) (c c_hat h : ↑(Apos ∪ Aneg) → ℝ)
     (s : ℝ) (tx : Fin (n + 1) → ℝ) : Fin (n + 1) → ℝ :=

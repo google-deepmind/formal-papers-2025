@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -41,12 +41,12 @@ Lean axioms.
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Supp_TDNN_HajekDominance.tex`) under standard Lean axioms:
+From `arXiv:2509.12356` (`Parts/Supp_TDNN_HajekDominance.tex`) under standard Lean axioms:
 
-- `\label{eq:embedded_second_moment_bound}`: `integral_embeddedDnnKernel_sq_le`.
-- `\label{eq:tdnn_full_kernel_strategy}`: `zetaFullVar_tdnnKernel_le`.
-- `\label{eq:embedded_first_projection_identity}`: `hoeffdingKernel_one_embeddedDnnKernel_eq`.
-- `\label{eq:tdnn_first_projection_linear_combination}`, `\label{eq:tdnn_first_projection_qb}`:
+- Eq. (8.13): `integral_embeddedDnnKernel_sq_le`.
+- Eq. (8.14): `zetaFullVar_tdnnKernel_le`.
+- Eq. (8.17): `hoeffdingKernel_one_embeddedDnnKernel_eq`.
+- Eq. (8.18), Eq. (8.22):
   `hoeffdingKernel_one_tdnnKernel_eq_linear`, `hoeffdingKernel_one_tdnnKernel_eq`.
 -/
 
@@ -176,7 +176,7 @@ theorem integral_embeddedDnnKernel_sq_le_bound (hM : IsNprModel φ f μ σSq P_X
     (x : EuclideanSpace ℝ (Fin k)) {s₁ s₂ : ℕ} (hs₁ : 1 ≤ s₁) (hs₁₂ : s₁ ≤ s₂) :
     ∫ D : Fin s₂ → EuclideanSpace ℝ (Fin k) × ℝ,
       embeddedDnnKernel s₁ s₂ x D ^ 2 ∂(Measure.pi fun _ ↦ P_XY) ≤
-      M_mu ^ 2 + hD.σSq_hi :=
+      M_mu ^ 2 + hD.σSqHi :=
   (integral_embeddedDnnKernel_sq_le hM x hs₁₂).trans
     (integral_dnnKernel_sq_le hM hD hM_nn hmu_bdd x hs₁)
 
@@ -189,7 +189,7 @@ theorem zetaFullVar_tdnnKernel_le_of_weights (hM : IsNprModel φ f μ σSq P_XY)
     {C₁ C₂ : ℝ} (hw₁ : |tdnnWeight1 (k := k) s₁ s₂| ≤ C₁)
     (hw₂ : |tdnnWeight2 (k := k) s₁ s₂| ≤ C₂) :
     zetaFullVar P_XY (Measure.dirac ()) s₂ (tdnnKernel (k := k) s₁ s₂ x) ≤
-      2 * (C₁ ^ 2 + C₂ ^ 2) * (M_mu ^ 2 + hD.σSq_hi) := by
+      2 * (C₁ ^ 2 + C₂ ^ 2) * (M_mu ^ 2 + hD.σSqHi) := by
   have := hM.prob_P_XY
   have hs₂ : 1 ≤ s₂ := hs₁.trans hs₁₂
   let π : Measure (Fin s₂ → EuclideanSpace ℝ (Fin k) × ℝ) := Measure.pi fun _ ↦ P_XY
@@ -247,7 +247,7 @@ theorem zetaFullVar_tdnnKernel_le_of_weights (hM : IsNprModel φ f μ σSq P_XY)
           gcongr
   have hemb_le := integral_embeddedDnnKernel_sq_le_bound hM hD hM_nn hmu_bdd x hs₁ hs₁₂
   have hdnn_le : ∫ D : Fin s₂ → EuclideanSpace ℝ (Fin k) × ℝ, dnnKernel x D () ^ 2 ∂π ≤
-      M_mu ^ 2 + hD.σSq_hi := by
+      M_mu ^ 2 + hD.σSqHi := by
     rw [← dnnKernelVar_def]
     exact integral_dnnKernel_sq_le hM hD hM_nn hmu_bdd x hs₂
   calc zetaFullVar P_XY (Measure.dirac ()) s₂ (tdnnKernel (k := k) s₁ s₂ x)
@@ -258,9 +258,9 @@ theorem zetaFullVar_tdnnKernel_le_of_weights (hM : IsNprModel φ f μ σSq P_XY)
     _ = 2 * C₁ ^ 2 * (∫ D, embeddedDnnKernel s₁ s₂ x D ^ 2 ∂π) +
           2 * C₂ ^ 2 * (∫ D, dnnKernel x D () ^ 2 ∂π) := by
         rw [integral_add hemb_int hdnn_int, integral_const_mul, integral_const_mul]
-    _ ≤ 2 * C₁ ^ 2 * (M_mu ^ 2 + hD.σSq_hi) + 2 * C₂ ^ 2 * (M_mu ^ 2 + hD.σSq_hi) := by
+    _ ≤ 2 * C₁ ^ 2 * (M_mu ^ 2 + hD.σSqHi) + 2 * C₂ ^ 2 * (M_mu ^ 2 + hD.σSqHi) := by
         gcongr
-    _ = 2 * (C₁ ^ 2 + C₂ ^ 2) * (M_mu ^ 2 + hD.σSq_hi) := by ring
+    _ = 2 * (C₁ ^ 2 + C₂ ^ 2) * (M_mu ^ 2 + hD.σSqHi) := by ring
 
 /-- Uniform $O(1)$ upper bound on the full-kernel variance $\zeta_{\mathfrak{S}}^{s_2}(x)$ of
 `tdnnKernel` under `IsKernelOrderRatio` (`eq:tdnn_full_kernel_strategy`). -/
@@ -272,10 +272,10 @@ theorem zetaFullVar_tdnnKernel_le (hM : IsNprModel φ f μ σSq P_XY)
   have := hM.prob_φ
   obtain ⟨M_mu, hM_nn, hmu_bdd⟩ := hD.abs_mu_le_bound
   obtain ⟨C₁, C₂, _, _, hW⟩ := hK.tdnnWeight_bounds hM.hk
-  have hσhi_pos : 0 < hD.σSq_hi := by
+  have hσhi_pos : 0 < hD.σSqHi := by
     obtain ⟨u, hu⟩ := hD.ae_mem_support.exists
     exact hD.hσSq_lo.trans_le ((hD.σSq_bounds u hu).1.trans (hD.σSq_bounds u hu).2)
-  refine ⟨2 * (C₁ ^ 2 + C₂ ^ 2) * (M_mu ^ 2 + hD.σSq_hi) + 1, by positivity, fun n ↦ ?_⟩
+  refine ⟨2 * (C₁ ^ 2 + C₂ ^ 2) * (M_mu ^ 2 + hD.σSqHi) + 1, by positivity, fun n ↦ ?_⟩
   have hle := zetaFullVar_tdnnKernel_le_of_weights hM hD hM_nn hmu_bdd x
     (hK.pos_s₁ n) (hK.lt_s₁₂ n).le (hW n).1 (hW n).2
   linarith

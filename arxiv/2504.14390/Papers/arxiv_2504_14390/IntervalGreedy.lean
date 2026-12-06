@@ -16,11 +16,11 @@ public import Papers.arxiv_2504_14390.Defs
 /-!
 # Greedy Multiset Defensive Domination on Interval Graphs (Section 3, Algorithm 1)
 
-Formalizes **Observation 2** (`\label{obs:proper}`), **Observation 3** (`\label{obs:span}`),
-**Lemma 3** (`\label{lem:block}`), and the correctness and minimum-cardinality optimality of
-**Algorithm 1** (`\label{alg:greedy}`) from Section 3 (`defensive_domination.tex:374–539`) of
-*A Note on the Complexity of Defensive Domination* (`arXiv:2504.14390`), proved under standard Lean
-axioms on `IsClosedIntervalRepr` and `IsDistinctEndpointRepr`.
+Formalizes **Observation 2**, **Observation 3**, **Lemma 3**, and the correctness and
+minimum-cardinality optimality of **Algorithm 1** from Section 3
+(`defensive_domination.tex:374–539`) of *A Note on the Complexity of Defensive Domination*
+(`arXiv:2504.14390`), proved under standard Lean axioms on `IsClosedIntervalRepr` and
+`IsDistinctEndpointRepr`.
 
 ## Main definitions
 
@@ -31,17 +31,15 @@ axioms on `IsClosedIntervalRepr` and `IsDistinctEndpointRepr`.
 * `verticesLeftOf`, `intervalBlock`, `IsBlockDefense`: left sets `V_x = {v : r(v) ≤ x}`, blocks
   `B_{x, i}`, and `k`-block defenses (`defensive_domination.tex:411–418`).
 * `bestDefender`, `greedyQueries`, `greedyStepList`, `greedyDefenseList`, `greedyDefense`:
-  **Algorithm 1** (`\label{alg:greedy}`, `defensive_domination.tex:483`).
+  **Algorithm 1** (`defensive_domination.tex:483`).
 
 ## Main results
 
 * `exists_isProperMultiset_counters`, `exists_isProperMultiset_isDefensiveDominatingMultiset`:
-  **Observation 2** (`\label{obs:proper}`, `defensive_domination.tex:387`).
+  **Observation 2** (`defensive_domination.tex:387`).
 * `multisetCount_closedNbr_lt_of_intervalSum_subset`,
-  `setCount_closedNbr_lt_of_intervalSum_subset`: **Observation 3** (`\label{obs:span}`,
-  `defensive_domination.tex:402`).
-* `IsBlockDefense.isDefensiveDominatingMultiset`: **Lemma 3** (`\label{lem:block}`,
-  `defensive_domination.tex:419`).
+  `setCount_closedNbr_lt_of_intervalSum_subset`: **Observation 3** (`defensive_domination.tex:402`).
+* `IsBlockDefense.isDefensiveDominatingMultiset`: **Lemma 3** (`defensive_domination.tex:419`).
 * `greedyDefense_isDefensiveDominatingMultiset`, `card_greedyDefense_le`: correctness and
   minimum-cardinality optimality of **Algorithm 1** (`defensive_domination.tex:494–539`).
 -/
@@ -93,7 +91,8 @@ theorem IsDistinctEndpointRepr.lt {V α : Type*} [LinearOrder α]
   lt_of_le_of_ne (h.toIsClosedIntervalRepr.le v) (h.left_ne_right v v)
 
 /-- The intersection graph of closed intervals `[l v, r v]` on `V`. -/
-@[expose] def closedIntervalGraph {V α : Type*} [LinearOrder α] (l r : V → α) :
+@[expose, nolint defsWithUnderscore]
+def closedIntervalGraph {V α : Type*} [LinearOrder α] (l r : V → α) :
     _root_.SimpleGraph V where
   Adj u v := u ≠ v ∧ l u ≤ r v ∧ l v ≤ r u
   symm := ⟨fun _ _ ⟨hne, h1, h2⟩ => ⟨hne.symm, h2, h1⟩⟩
@@ -116,7 +115,8 @@ theorem isClosedIntervalRepr_closedIntervalGraph {V α : Type*} [LinearOrder α]
 
 /-- A simple graph `G` is an **interval graph** if it admits a closed-interval representation
 `[l v, r v] ⊆ ℝ`. -/
-@[expose] def IsIntervalGraph {V : Type*} (G : _root_.SimpleGraph V) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsIntervalGraph {V : Type*} (G : _root_.SimpleGraph V) : Prop :=
   ∃ l r : V → ℝ, IsClosedIntervalRepr G l r
 
 theorem IsClosedIntervalRepr.isIntervalGraph_of_nat {V : Type*} {G : _root_.SimpleGraph V}
@@ -136,11 +136,13 @@ theorem IsClosedIntervalRepr.isIntervalGraph_of_nat {V : Type*} {G : _root_.Simp
           exact ⟨Nat.cast_le.mp (hlu.trans hrv), Nat.cast_le.mp (hlv.trans hru)⟩ }⟩
 
 /-- Canonical tie-breaking perturbation of left endpoints on `Fin n`. -/
-@[expose] def perturbEndpointLeft {n : ℕ} (l : Fin n → ℕ) (i : Fin n) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def perturbEndpointLeft {n : ℕ} (l : Fin n → ℕ) (i : Fin n) : ℕ :=
   (2 * n + 2) * l i + (n - 1 - i.1)
 
 /-- Canonical tie-breaking perturbation of right endpoints on `Fin n`. -/
-@[expose] def perturbEndpointRight {n : ℕ} (r : Fin n → ℕ) (i : Fin n) : ℕ :=
+@[expose, nolint defsWithUnderscore]
+def perturbEndpointRight {n : ℕ} (r : Fin n → ℕ) (i : Fin n) : ℕ :=
   (2 * n + 2) * r i + (n + 1 + i.1)
 
 private theorem perturbEndpoint_le_iff {n : ℕ} (a b : ℕ) (i j : Fin n) :
@@ -286,7 +288,7 @@ variable {V α : Type*} [LinearOrder α]
 
 /-- The union `sum(Y) = ⋃_{v ∈ Y} [l(v), r(v)]` of representing intervals
 (`defensive_domination.tex:397`). -/
-def intervalSum (l r : V → α) (Y : Finset V) : Set α :=
+@[nolint defsWithUnderscore] def intervalSum (l r : V → α) (Y : Finset V) : Set α :=
   ⋃ v ∈ Y, Set.Icc (l v) (r v)
 
 /-- Membership in `intervalSum l r Y`. -/
@@ -296,8 +298,7 @@ theorem mem_intervalSum_iff {l r : V → α} {Y : Finset V} {x : α} :
   simp only [intervalSum, Set.mem_iUnion, exists_prop]
 
 /-- The interval sum of `∅` is empty. -/
-@[simp]
-theorem intervalSum_empty (l r : V → α) : intervalSum l r ∅ = ∅ := by
+@[simp] theorem intervalSum_empty (l r : V → α) : intervalSum l r ∅ = ∅ := by
   simp [intervalSum]
 
 /-- Monotonicity of `intervalSum` with respect to subset inclusion. -/
@@ -308,12 +309,12 @@ theorem intervalSum_mono (l r : V → α) {Y₁ Y₂ : Finset V} (h : Y₁ ⊆ Y
 
 /-- The closed convex hull `span(Y) = [min_{v ∈ Y} l(v), max_{v ∈ Y} r(v)]` of a nonempty vertex
 finset `Y`, and `∅` when `Y = ∅` (`defensive_domination.tex:398`). -/
+@[nolint defsWithUnderscore]
 noncomputable def intervalSpan (l r : V → α) (Y : Finset V) : Set α := by
   classical exact if h : Y.Nonempty then Set.Icc (Y.inf' h l) (Y.sup' h r) else ∅
 
 /-- The interval span of `∅` is empty. -/
-@[simp]
-theorem intervalSpan_empty (l r : V → α) : intervalSpan l r ∅ = ∅ := by
+@[simp] theorem intervalSpan_empty (l r : V → α) : intervalSpan l r ∅ = ∅ := by
   simp [intervalSpan]
 
 /-- Explicit closed-interval formula for `intervalSpan` on a nonempty finset. -/
@@ -329,18 +330,17 @@ theorem intervalSum_subset_intervalSpan (l r : V → α) (Y : Finset V) :
   exact ⟨(Y.inf'_le l hv).trans hlv, hrv.trans (Y.le_sup' r hv)⟩
 
 /-- Globally inclusion-maximal representing interval `[l v, r v]` among `{[l u, r u] | u : V}`. -/
-def IsMaximalInterval (l r : V → α) (v : V) : Prop :=
+@[nolint defsWithUnderscore] def IsMaximalInterval (l r : V → α) (v : V) : Prop :=
   ∀ u : V, ¬ (Set.Icc (l v) (r v) ⊂ Set.Icc (l u) (r u))
 
 /-- A multiset `D` of vertices is **proper** under `(l, r)` if no interval representing a member of
 `D` is strictly contained in an interval representing another member of `D`
 (`defensive_domination.tex:384–386`). -/
-def IsProperMultiset (l r : V → α) (D : Multiset V) : Prop :=
+@[nolint defsWithUnderscore] def IsProperMultiset (l r : V → α) (D : Multiset V) : Prop :=
   ∀ u ∈ D, ∀ v ∈ D, ¬ (Set.Icc (l u) (r u) ⊂ Set.Icc (l v) (r v))
 
 /-- The empty multiset is proper. -/
-@[simp]
-theorem isProperMultiset_zero (l r : V → α) : IsProperMultiset l r 0 :=
+@[simp] theorem isProperMultiset_zero (l r : V → α) : IsProperMultiset l r 0 :=
   fun _ h => nomatch h
 
 /-- Sub-multisets of a proper multiset are proper. -/
@@ -354,7 +354,7 @@ theorem isProperMultiset_of_forall_isMaximalInterval {l r : V → α} {D : Multi
   fun u hu _ _ => hmax u hu _
 
 /-- A finite set `Y` of vertices is **proper** under `(l, r)` if `Y.val` is proper. -/
-def IsProperFinset (l r : V → α) (Y : Finset V) : Prop :=
+@[nolint defsWithUnderscore] def IsProperFinset (l r : V → α) (Y : Finset V) : Prop :=
   IsProperMultiset l r Y.val
 
 private theorem closedNbrSet_subset_of_Icc_subset {G : _root_.SimpleGraph V} {l r : V → α}
@@ -389,7 +389,7 @@ private theorem exists_isMaximalInterval_superset [Finite V] (l r : V → α) (u
       fun hwv => hssub.2 (Finset.mem_filter.mp hwv).2⟩
   exact Nat.not_lt.mpr (hvMax w hwS) (Finset.card_lt_card hsub_flt)
 
-/-- Strengthened **Observation 2** (`\label{obs:proper}`, `defensive_domination.tex:387`): every
+/-- Strengthened **Observation 2** (`defensive_domination.tex:387`): every
 multiset defense `D` on a finite interval graph can be replaced by a multiset defense `D'` of equal
 cardinality supported entirely on globally inclusion-maximal intervals that counters every attack
 countered by `D`. -/
@@ -409,7 +409,7 @@ theorem exists_isMaximalInterval_counters [Finite V] {G : _root_.SimpleGraph V} 
         (fun h => .inl h.symm) fun h => .inr h.symm)
   · rw [← Multiset.map_map]; exact Multiset.map_le_map hle
 
-/-- **Observation 2** (`\label{obs:proper}`, `defensive_domination.tex:387`): for every multiset
+/-- **Observation 2** (`defensive_domination.tex:387`): for every multiset
 defense `D` in a finite interval graph `G`, there exists a proper multiset defense `D'` of the same
 cardinality countering all attacks countered by `D`. -/
 theorem exists_isProperMultiset_counters [Finite V] {G : _root_.SimpleGraph V} {l r : V → α}
@@ -455,7 +455,7 @@ theorem closedNbrFinset_subset_of_intervalSum_subset [Fintype V]
   let ⟨x, hxd, hxsum⟩ := (mem_closedNbrFinset_iff_inter_intervalSum hlr A₂ d).mp hd
   (mem_closedNbrFinset_iff_inter_intervalSum hlr A₁ d).mpr ⟨x, hxd, hsum hxsum⟩
 
-/-- **Observation 3 (multiset variant)** (`\label{obs:span}`, `defensive_domination.tex:402`): if
+/-- **Observation 3 (multiset variant)** (`defensive_domination.tex:402`): if
 `count_D(N_G[A₁]) < |A₁| ≤ |A₂|` and `sum(A₂) ⊆ sum(A₁)`, then `count_D(N_G[A₂]) < |A₂|`. -/
 theorem multisetCount_closedNbr_lt_of_intervalSum_subset [Fintype V]
     {G : _root_.SimpleGraph V} {l r : V → α} (hlr : IsClosedIntervalRepr G l r) (D : Multiset V)
@@ -465,7 +465,7 @@ theorem multisetCount_closedNbr_lt_of_intervalSum_subset [Fintype V]
   ((multisetCount_mono_right D
     (closedNbrFinset_subset_of_intervalSum_subset hlr hsum)).trans_lt hlt).trans_le hcard
 
-/-- **Observation 3 (set variant)** (`\label{obs:span}`, `defensive_domination.tex:402`). -/
+/-- **Observation 3 (set variant)** (`defensive_domination.tex:402`). -/
 theorem setCount_closedNbr_lt_of_intervalSum_subset [Fintype V]
     {G : _root_.SimpleGraph V} {l r : V → α} (hlr : IsClosedIntervalRepr G l r) (D A₁ A₂ : Finset V)
     (hlt : setCount D (closedNbrFinset G A₁) < A₁.card)
@@ -476,7 +476,7 @@ theorem setCount_closedNbr_lt_of_intervalSum_subset [Fintype V]
 
 end ProperAndSpan
 
-/-! ### 2. Blocks and Lemma 3 (`\label{lem:block}`, `defensive_domination.tex:411–471`) -/
+/-! ### 2. Blocks and Lemma 3 (`defensive_domination.tex:411–471`) -/
 
 section BlocksAndLemma3
 variable {V α : Type*} [LinearOrder α]
@@ -514,7 +514,8 @@ theorem lt_left_iff_lt_right_of_isMaximalInterval {G : _root_.SimpleGraph V} {l 
 
 /-- The set `V_x = {v ∈ V : r(v) ≤ x}` of vertices whose intervals lie completely to the left of
 `x` (`defensive_domination.tex:411`). -/
-@[expose] noncomputable def verticesLeftOf [Fintype V] (r : V → α) (x : α) : Finset V := by
+@[expose, nolint defsWithUnderscore]
+noncomputable def verticesLeftOf [Fintype V] (r : V → α) (x : α) : Finset V := by
   classical exact Finset.univ.filter fun v => r v ≤ x
 
 /-- Membership in `verticesLeftOf r x`. -/
@@ -530,7 +531,8 @@ theorem verticesLeftOf_mono [Fintype V] (r : V → α) {x y : α} (hxy : x ≤ y
 
 /-- The **`i`-th block** `B_{x, i}` at `x`: the `i` vertices of `V_x` with the largest left
 endpoints `l(v)` (`defensive_domination.tex:412–414`). -/
-@[expose] noncomputable def intervalBlock [Fintype V] (l r : V → α) (x : α) (i : ℕ) :
+@[expose, nolint defsWithUnderscore]
+noncomputable def intervalBlock [Fintype V] (l r : V → α) (x : α) (i : ℕ) :
     Finset V := by
   classical exact (verticesLeftOf r x).filter fun v =>
     ((verticesLeftOf r x).filter fun u => l v < l u).card < i
@@ -634,6 +636,7 @@ theorem lt_inf'_intervalBlock_of_ne [Fintype V] {l r : V → α} (hl : Function.
 /-- A multiset `D` is a **`k`-block defense** of `G` under `(l, r)` if it counters every block
 `B_{r(v₀), i}` for every `v₀ : V` and `1 ≤ i ≤ min (|V_{r(v₀)}|, k)`
 (`defensive_domination.tex:416–418`). -/
+@[nolint defsWithUnderscore]
 def IsBlockDefense [Fintype V] (G : _root_.SimpleGraph V) (l r : V → α) (k : ℕ)
     (D : Multiset V) : Prop :=
   ∀ v₀ : V, ∀ i : ℕ, 1 ≤ i → i ≤ min (verticesLeftOf r (r v₀)).card k →
@@ -736,7 +739,7 @@ theorem card_le_multisetCount_of_forall_intervalBlock_le [Fintype V]
         ⟨fun z hz => ⟨h1.le.trans hz.1, hz.2.trans h2.le⟩,
           fun hsub => lt_irrefl (l d') (h1.trans_le (hsub ⟨le_rfl, (hlr.lt d').le⟩).1)⟩
 
-/-- **Lemma 3** (`\label{lem:block}`, `defensive_domination.tex:419`): every proper `k`-block
+/-- **Lemma 3** (`defensive_domination.tex:419`): every proper `k`-block
 defense counters every `k`-attack in an interval graph represented with distinct endpoints. -/
 theorem IsBlockDefense.isDefensiveDominatingMultiset [Fintype V] {G : _root_.SimpleGraph V}
     {l r : V → α} (hlr : IsDistinctEndpointRepr G l r) {k : ℕ} {D : Multiset V}
@@ -763,7 +766,8 @@ section GreedyAlgorithm
 variable {V α : Type*} [LinearOrder α]
 
 /-- Strictly monotone rank `|{w ∈ V : f(w) < f(u)}|` of `u : V` under `f`. -/
-@[expose] noncomputable def endpointRank [Fintype V] (f : V → α) (u : V) : ℕ := by
+@[expose, nolint defsWithUnderscore]
+noncomputable def endpointRank [Fintype V] (f : V → α) (u : V) : ℕ := by
   classical exact (Finset.univ.filter fun w => f w < f u).card
 
 /-- Every endpoint rank is strictly less than `Fintype.card V`. -/
@@ -795,6 +799,7 @@ theorem endpointRank_injective [Fintype V] {f : V → α} (hf : Function.Injecti
 
 /-- Equivalence `V ≃ Fin (Fintype.card V)` ordering `V` ascending by an injective map `f`
 (`defensive_domination.tex:486`). -/
+@[nolint defsWithUnderscore]
 noncomputable def sortedEquiv [Fintype V] {f : V → α} (hf : Function.Injective f) :
     V ≃ Fin (Fintype.card V) :=
   Equiv.ofBijective (fun u => ⟨endpointRank f u, endpointRank_lt_card f u⟩)
@@ -845,6 +850,7 @@ private theorem card_verticesLeftOf_sortedEquiv_symm [Fintype V] {r : V → α}
 
 /-- The unique defender `d : V` with `l d < r v` maximizing `r d` in a distinct-endpoint
 representation (`defensive_domination.tex:489`, line 6 of Algorithm 1). -/
+@[nolint defsWithUnderscore]
 noncomputable def bestDefender [Fintype V] {G : _root_.SimpleGraph V} (l r : V → α)
     (hlr : IsDistinctEndpointRepr G l r) (v : V) : V := by
   classical
@@ -887,7 +893,8 @@ theorem isMaximalInterval_bestDefender [Fintype V] {G : _root_.SimpleGraph V} {l
 
 /-- Ordered list of `(v_i, m)` block queries scanned by **Algorithm 1**
 (`defensive_domination.tex:486–488`). -/
-@[expose] noncomputable def greedyQueries [Fintype V] {G : _root_.SimpleGraph V} {l r : V → α}
+@[expose, nolint defsWithUnderscore]
+noncomputable def greedyQueries [Fintype V] {G : _root_.SimpleGraph V} {l r : V → α}
     (hlr : IsDistinctEndpointRepr G l r) (k : ℕ) : List (V × ℕ) :=
   (List.finRange (Fintype.card V)).flatMap fun idx =>
     let v := (sortedEquiv hlr.injective_right).symm idx
@@ -895,7 +902,8 @@ theorem isMaximalInterval_bestDefender [Fintype V] {G : _root_.SimpleGraph V} {l
 
 /-- Single greedy step updating the defender list `acc` on block query `q = (v, m)`
 (`defensive_domination.tex:489–491`, lines 6–8 of Algorithm 1). -/
-@[expose] noncomputable def greedyStepList [Fintype V] (G : _root_.SimpleGraph V) (l r : V → α)
+@[expose, nolint defsWithUnderscore]
+noncomputable def greedyStepList [Fintype V] (G : _root_.SimpleGraph V) (l r : V → α)
     (hlr : IsDistinctEndpointRepr G l r) (acc : List V) (q : V × ℕ) : List V := by
   classical
   let deficit := q.2 - multisetCount (↑acc : Multiset V)
@@ -903,13 +911,14 @@ theorem isMaximalInterval_bestDefender [Fintype V] {G : _root_.SimpleGraph V} {l
   exact acc ++ List.replicate deficit (bestDefender l r hlr q.1)
 
 /-- Ordered list of defenders produced by **Algorithm 1** (`defensive_domination.tex:483`). -/
-@[expose] noncomputable def greedyDefenseList [Fintype V] (G : _root_.SimpleGraph V) (l r : V → α)
+@[expose, nolint defsWithUnderscore]
+noncomputable def greedyDefenseList [Fintype V] (G : _root_.SimpleGraph V) (l r : V → α)
     (hlr : IsDistinctEndpointRepr G l r) (k : ℕ) : List V :=
   (greedyQueries hlr k).foldl (greedyStepList G l r hlr) []
 
-/-- Multiset defense returned by **Algorithm 1** (`\label{alg:greedy}`,
-`defensive_domination.tex:483`). -/
-@[expose] noncomputable def greedyDefense [Fintype V] (G : _root_.SimpleGraph V) (l r : V → α)
+/-- Multiset defense returned by **Algorithm 1** (`defensive_domination.tex:483`). -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def greedyDefense [Fintype V] (G : _root_.SimpleGraph V) (l r : V → α)
     (hlr : IsDistinctEndpointRepr G l r) (k : ℕ) : Multiset V :=
   ↑(greedyDefenseList G l r hlr k)
 
@@ -1484,7 +1493,6 @@ theorem greedyStepList_eq {V α : Type*} [Fintype V] [LinearOrder α] (G : _root
     (l r : V → α) (hlr : IsDistinctEndpointRepr G l r) (acc : List V) (q : V × ℕ) :
     greedyStepList G l r hlr acc q = acc ++ List.replicate
       (q.2 - multisetCount (↑acc : Multiset V) (closedNbrFinset G (intervalBlock l r (r q.1) q.2)))
-      (bestDefender l r hlr q.1) := by
-  classical rfl
+      (bestDefender l r hlr q.1) := rfl
 
 end Papers.arxiv_2504_14390

@@ -11,10 +11,9 @@ module
 -/
 
 public import PaperLib.Analysis.SeveralComplexVariables.BidiscWeightedBergman
+public import PaperLib.Analysis.SeveralComplexVariables.PolydiscRationalInner.Boundary
 public import Mathlib.Algebra.MvPolynomial.Basic
 public import Mathlib.Algebra.MvPolynomial.Degrees
-
-import PaperLib.Analysis.SeveralComplexVariables.HurwitzZeroFree
 
 /-!
 # Bivariate Polynomials and Rational Inner Functions on the Bidisc: Core Definitions
@@ -73,6 +72,7 @@ open Filter MeasureTheory Metric MvPolynomial Set Topology
 
 /-- Evaluates a bivariate complex polynomial `p : MvPolynomial (Fin 2) ℂ` at a pair
 `z = (z.1, z.2) : ℂ × ℂ`. -/
+@[nolint defsWithUnderscore]
 def evalPair (p : MvPolynomial (Fin 2) ℂ) (z : ℂ × ℂ) : ℂ :=
   MvPolynomial.eval ![z.1, z.2] p
 
@@ -173,6 +173,7 @@ theorem eq_of_evalPair_eq_on_open {U : Set (ℂ × ℂ)} (hU : IsOpen U) (hne : 
 
 /-- The bidegree $(\deg_{z_1} p, \deg_{z_2} p)$ of a bivariate polynomial
 `p : MvPolynomial (Fin 2) ℂ`. -/
+@[nolint defsWithUnderscore]
 def bidegree (p : MvPolynomial (Fin 2) ℂ) : ℕ × ℕ :=
   (p.degreeOf 0, p.degreeOf 1)
 
@@ -182,6 +183,7 @@ theorem bidegree_def (p : MvPolynomial (Fin 2) ℂ) :
 
 /-- The zero locus $\mathcal{Z}(p) = \{z \in \mathbb{C}^2 : p(z_1, z_2) = 0\}$ of a bivariate
 polynomial. -/
+@[nolint defsWithUnderscore]
 def zeroSet (p : MvPolynomial (Fin 2) ℂ) : Set (ℂ × ℂ) :=
   {z : ℂ × ℂ | evalPair p z = 0}
 
@@ -199,45 +201,76 @@ theorem isClosed_zeroSet (p : MvPolynomial (Fin 2) ℂ) : IsClosed (zeroSet p) :
 
 /-! ### Stability, Reflection Polynomials, and Rational Inner Functions -/
 
+private theorem mem_unitPolydisc_finTwo_iff {z : ℂ × ℂ} :
+    (![z.1, z.2] : Fin 2 → ℂ) ∈ unitPolydisc 2 ↔ z ∈ Complex.bidisc := by
+  simp [mem_unitPolydisc_iff, Fin.forall_fin_two, Complex.mem_bidisc_iff]
+
+private theorem mem_polytorus_finTwo_iff {ζ : ℂ × ℂ} :
+    (![ζ.1, ζ.2] : Fin 2 → ℂ) ∈ Complex.polytorus (Fin 2) ↔
+      ζ ∈ Complex.distinguishedBoundary := by
+  simp [Complex.mem_polytorus_iff, Fin.forall_fin_two, Complex.mem_distinguishedBoundary_iff]
+
 /-- A bivariate polynomial `p` is stable on the open unit bidisc $\mathbb{D}^2$ if it has no zeros
 in `Complex.bidisc`. -/
-def IsStableOnBidisc (p : MvPolynomial (Fin 2) ℂ) : Prop :=
-  ∀ z ∈ Complex.bidisc, evalPair p z ≠ 0
+@[nolint defsWithUnderscore]
+abbrev IsStableOnBidisc (p : MvPolynomial (Fin 2) ℂ) : Prop :=
+  MvPolynomial.IsStableOnPolydisc p
+
+/-- Bridge equivalence between `IsStableOnBidisc` and `MvPolynomial.IsStableOnPolydisc`. -/
+theorem isStableOnBidisc_iff_isStableOnPolydisc (p : MvPolynomial (Fin 2) ℂ) :
+    IsStableOnBidisc p ↔ MvPolynomial.IsStableOnPolydisc p :=
+  Iff.rfl
 
 /-- Definitional expansion of `IsStableOnBidisc`. -/
 theorem isStableOnBidisc_def (p : MvPolynomial (Fin 2) ℂ) :
-    IsStableOnBidisc p ↔ ∀ z ∈ Complex.bidisc, evalPair p z ≠ 0 :=
-  Iff.rfl
+    IsStableOnBidisc p ↔ ∀ z ∈ Complex.bidisc, evalPair p z ≠ 0 := by
+  constructor
+  · intro hp z hz
+    exact hp ![z.1, z.2] (mem_unitPolydisc_finTwo_iff.mpr hz)
+  · intro hp v hv
+    have hv_eq : (![v 0, v 1] : Fin 2 → ℂ) = v := by ext i; fin_cases i <;> rfl
+    rw [← hv_eq] at hv ⊢
+    exact hp (v 0, v 1) (mem_unitPolydisc_finTwo_iff.mp hv)
 
-@[simp, grind =]
+/-- Coordinate characterization of `IsStableOnBidisc` on `ℂ × ℂ`. -/
 theorem isStableOnBidisc_iff (p : MvPolynomial (Fin 2) ℂ) :
     IsStableOnBidisc p ↔
       ∀ z : ℂ × ℂ, ‖z.1‖ < 1 → ‖z.2‖ < 1 → evalPair p z ≠ 0 := by
-  simp [IsStableOnBidisc, Complex.mem_bidisc_iff]
+  rw [isStableOnBidisc_def]
+  simp [Complex.mem_bidisc_iff]
 
 /-- The reflection polynomial $R_{n, m}(p)(z_1, z_2) = \sum_{d} \overline{c_d} z_1^{n - d_0}
 z_2^{m - d_1}$ at prescribed bidegree $(n, m)$. -/
-def reflectPolyAt (n m : ℕ) (p : MvPolynomial (Fin 2) ℂ) : MvPolynomial (Fin 2) ℂ :=
-  ∑ d ∈ p.support,
-    MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm ![n - d 0, m - d 1])
-      ((starRingEnd ℂ) (p.coeff d))
+@[nolint defsWithUnderscore]
+abbrev reflectPolyAt (n m : ℕ) (p : MvPolynomial (Fin 2) ℂ) : MvPolynomial (Fin 2) ℂ :=
+  MvPolynomial.reflectWith ![n, m] p
 
 /-- Definitional expansion of `reflectPolyAt`. -/
 theorem reflectPolyAt_def (n m : ℕ) (p : MvPolynomial (Fin 2) ℂ) :
     reflectPolyAt n m p =
       ∑ d ∈ p.support,
         MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm ![n - d 0, m - d 1])
-          ((starRingEnd ℂ) (p.coeff d)) := by rfl
+          ((starRingEnd ℂ) (p.coeff d)) := by
+  rw [reflectPolyAt, MvPolynomial.reflectWith_def]
+  refine Finset.sum_congr rfl fun d _ ↦ ?_
+  congr 2
+  ext i
+  fin_cases i <;> rfl
 
 /-- The canonical reflection polynomial $\widetilde{p}(z_1, z_2) =
 z_1^n z_2^m \overline{p(1/\bar{z}_1, 1/\bar{z}_2)}$ at the bidegree $(n, m) =
 (\deg_{z_1} p, \deg_{z_2} p)$ of `p`. -/
-def reflectPoly (p : MvPolynomial (Fin 2) ℂ) : MvPolynomial (Fin 2) ℂ :=
-  reflectPolyAt (p.degreeOf 0) (p.degreeOf 1) p
+@[nolint defsWithUnderscore]
+abbrev reflectPoly (p : MvPolynomial (Fin 2) ℂ) : MvPolynomial (Fin 2) ℂ :=
+  MvPolynomial.reflection p
 
 /-- Definitional expansion of `reflectPoly`. -/
 theorem reflectPoly_def (p : MvPolynomial (Fin 2) ℂ) :
-    reflectPoly p = reflectPolyAt (p.degreeOf 0) (p.degreeOf 1) p := by rfl
+    reflectPoly p = reflectPolyAt (p.degreeOf 0) (p.degreeOf 1) p := by
+  rw [reflectPoly, MvPolynomial.reflection_def, reflectPolyAt]
+  congr 1
+  ext i
+  fin_cases i <;> rfl
 
 /-- Algebraic evaluation formula for `reflectPolyAt n m p` away from the coordinate axes when
 `p.degreeOf 0 ≤ n` and `p.degreeOf 1 ≤ m`. -/
@@ -247,30 +280,14 @@ theorem evalPair_reflectPolyAt_of_ne_zero {n m : ℕ} {p : MvPolynomial (Fin 2) 
     evalPair (reflectPolyAt n m p) z =
       z.1 ^ n * z.2 ^ m *
         (starRingEnd ℂ) (evalPair p (((starRingEnd ℂ) z.1)⁻¹, ((starRingEnd ℂ) z.2)⁻¹)) := by
-  rw [reflectPolyAt_def, evalPair_def, map_sum]
-  conv_rhs => rw [evalPair_def, MvPolynomial.eval_eq', map_sum, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun d hd ↦ ?_
-  have hd0 : d 0 ≤ n := MvPolynomial.degreeOf_le_iff.mp hn d hd
-  have hd1 : d 1 ≤ m := MvPolynomial.degreeOf_le_iff.mp hm d hd
-  rw [← evalPair_def, evalPair_monomial]
-  have hf0 : (Finsupp.equivFunOnFinite.symm ![n - d 0, m - d 1]) 0 = n - d 0 := by simp
-  have hf1 : (Finsupp.equivFunOnFinite.symm ![n - d 0, m - d 1]) 1 = m - d 1 := by simp
-  rw [hf0, hf1, Fin.prod_univ_two]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, map_mul, map_pow, map_inv₀,
-    RingHomCompTriple.comp_apply, RingHom.id_apply]
-  have hp1 : z.1 ^ n * (z.1⁻¹) ^ d 0 = z.1 ^ (n - d 0) := by
-    have hsplit : z.1 ^ n = z.1 ^ (n - d 0) * z.1 ^ d 0 := by
-      rw [← pow_add, Nat.sub_add_cancel hd0]
-    rw [hsplit, inv_pow, mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hz1), mul_one]
-  have hp2 : z.2 ^ m * (z.2⁻¹) ^ d 1 = z.2 ^ (m - d 1) := by
-    have hsplit : z.2 ^ m = z.2 ^ (m - d 1) * z.2 ^ d 1 := by
-      rw [← pow_add, Nat.sub_add_cancel hd1]
-    rw [hsplit, inv_pow, mul_assoc, mul_inv_cancel₀ (pow_ne_zero _ hz2), mul_one]
-  calc (starRingEnd ℂ) (p.coeff d) * z.1 ^ (n - d 0) * z.2 ^ (m - d 1)
-      = (starRingEnd ℂ) (p.coeff d) * (z.1 ^ n * (z.1⁻¹) ^ d 0) *
-          (z.2 ^ m * (z.2⁻¹) ^ d 1) := by rw [hp1, hp2]
-    _ = z.1 ^ n * z.2 ^ m *
-          ((starRingEnd ℂ) (p.coeff d) * ((z.1⁻¹) ^ d 0 * (z.2⁻¹) ^ d 1)) := by ring
+  have hN : ∀ i : Fin 2, p.degreeOf i ≤ ![n, m] i := Fin.forall_fin_two.mpr ⟨hn, hm⟩
+  have hz : ∀ i : Fin 2, (![z.1, z.2] : Fin 2 → ℂ) i ≠ 0 := Fin.forall_fin_two.mpr ⟨hz1, hz2⟩
+  have hev := MvPolynomial.eval_reflectWith hN hz
+  have harg : (fun i : Fin 2 ↦ (star (![z.1, z.2] i))⁻¹) =
+      ![((starRingEnd ℂ) z.1)⁻¹, ((starRingEnd ℂ) z.2)⁻¹] := by
+    ext i; fin_cases i <;> rfl
+  rw [harg] at hev
+  simpa [reflectPolyAt, evalPair_def, Fin.prod_univ_two] using hev
 
 /-- Algebraic evaluation formula $\widetilde{p}(z_1, z_2) =
 z_1^n z_2^m \overline{p(1/\bar{z}_1, 1/\bar{z}_2)}$ away from the coordinate axes. -/
@@ -278,8 +295,14 @@ theorem evalPair_reflectPoly_of_ne_zero (p : MvPolynomial (Fin 2) ℂ) {z : ℂ 
     (hz1 : z.1 ≠ 0) (hz2 : z.2 ≠ 0) :
     evalPair (reflectPoly p) z =
       z.1 ^ p.degreeOf 0 * z.2 ^ p.degreeOf 1 *
-        (starRingEnd ℂ) (evalPair p (((starRingEnd ℂ) z.1)⁻¹, ((starRingEnd ℂ) z.2)⁻¹)) :=
-  evalPair_reflectPolyAt_of_ne_zero le_rfl le_rfl hz1 hz2
+        (starRingEnd ℂ) (evalPair p (((starRingEnd ℂ) z.1)⁻¹, ((starRingEnd ℂ) z.2)⁻¹)) := by
+  have hz : ∀ i : Fin 2, (![z.1, z.2] : Fin 2 → ℂ) i ≠ 0 := Fin.forall_fin_two.mpr ⟨hz1, hz2⟩
+  have hev := MvPolynomial.eval_reflection_of_ne_zero p hz
+  have harg : (fun i : Fin 2 ↦ (star (![z.1, z.2] i))⁻¹) =
+      ![((starRingEnd ℂ) z.1)⁻¹, ((starRingEnd ℂ) z.2)⁻¹] := by
+    ext i; fin_cases i <;> rfl
+  rw [harg] at hev
+  simpa [reflectPoly, evalPair_def, Fin.prod_univ_two] using hev
 
 /-- On the distinguished boundary $\mathbb{T}^2$, $\widetilde{p}(\zeta_1, \zeta_2) =
 \zeta_1^n \zeta_2^m \overline{p(\zeta_1, \zeta_2)}$. -/
@@ -287,28 +310,18 @@ theorem evalPair_reflectPoly_of_mem_distinguishedBoundary (p : MvPolynomial (Fin
     {ζ : ℂ × ℂ} (hζ : ζ ∈ Complex.distinguishedBoundary) :
     evalPair (reflectPoly p) ζ =
       ζ.1 ^ p.degreeOf 0 * ζ.2 ^ p.degreeOf 1 * (starRingEnd ℂ) (evalPair p ζ) := by
-  rw [Complex.mem_distinguishedBoundary_iff] at hζ
-  have h1ne : ζ.1 ≠ 0 := norm_ne_zero_iff.mp (by rw [hζ.1]; exact one_ne_zero)
-  have h2ne : ζ.2 ≠ 0 := norm_ne_zero_iff.mp (by rw [hζ.2]; exact one_ne_zero)
-  have hinv1 : ((starRingEnd ℂ) ζ.1)⁻¹ = ζ.1 := by
-    have hmul : (starRingEnd ℂ) ζ.1 * ζ.1 = 1 := by
-      rw [mul_comm, Complex.mul_conj', hζ.1]; norm_num
-    exact inv_eq_of_mul_eq_one_right hmul
-  have hinv2 : ((starRingEnd ℂ) ζ.2)⁻¹ = ζ.2 := by
-    have hmul : (starRingEnd ℂ) ζ.2 * ζ.2 = 1 := by
-      rw [mul_comm, Complex.mul_conj', hζ.2]; norm_num
-    exact inv_eq_of_mul_eq_one_right hmul
-  rw [evalPair_reflectPoly_of_ne_zero p h1ne h2ne, hinv1, hinv2]
+  simpa [reflectPoly, evalPair_def, Fin.prod_univ_two] using
+    MvPolynomial.eval_reflection_polytorus p (mem_polytorus_finTwo_iff.mpr hζ)
 
 /-- On the distinguished boundary $\mathbb{T}^2$, $|\widetilde{p}(\zeta)| = |p(\zeta)|$. -/
 theorem norm_evalPair_reflectPoly_of_mem_distinguishedBoundary (p : MvPolynomial (Fin 2) ℂ)
     {ζ : ℂ × ℂ} (hζ : ζ ∈ Complex.distinguishedBoundary) :
     ‖evalPair (reflectPoly p) ζ‖ = ‖evalPair p ζ‖ := by
-  rw [evalPair_reflectPoly_of_mem_distinguishedBoundary p hζ]
-  rw [Complex.mem_distinguishedBoundary_iff] at hζ
-  simp [hζ.1, hζ.2]
+  simpa [reflectPoly, evalPair_def] using
+    MvPolynomial.norm_eval_reflection_polytorus p (mem_polytorus_finTwo_iff.mpr hζ)
 
 /-- The level polynomial $P_\zeta(z_1, z_2) = \widetilde{p}(z_1, z_2) - \zeta p(z_1, z_2)$. -/
+@[nolint defsWithUnderscore]
 def levelPoly (p : MvPolynomial (Fin 2) ℂ) (ζ : ℂ) : MvPolynomial (Fin 2) ℂ :=
   reflectPoly p - MvPolynomial.C ζ * p
 
@@ -323,24 +336,32 @@ theorem evalPair_levelPoly (p : MvPolynomial (Fin 2) ℂ) (ζ : ℂ) (z : ℂ ×
 
 /-- The rational inner function $\phi(z_1, z_2) = \widetilde{p}(z_1, z_2) / p(z_1, z_2)$ induced
 by `p`. -/
+@[nolint defsWithUnderscore]
 def rifFun (p : MvPolynomial (Fin 2) ℂ) (z : ℂ × ℂ) : ℂ :=
-  evalPair (reflectPoly p) z / evalPair p z
+  Complex.ratInner p 1 0 ![z.1, z.2]
 
 /-- Definitional expansion of `rifFun`. -/
 theorem rifFun_def (p : MvPolynomial (Fin 2) ℂ) (z : ℂ × ℂ) :
-    rifFun p z = evalPair (reflectPoly p) z / evalPair p z := by rfl
+    rifFun p z = evalPair (reflectPoly p) z / evalPair p z := by
+  simp [rifFun, Complex.ratInner, evalPair_def]
 
 /-- Rudin's general monomial-twisted rational inner function
 $z_1^N z_2^M \widetilde{p}(z_1, z_2) / p(z_1, z_2)$ on the bidisc. -/
+@[nolint defsWithUnderscore]
 def rudinRifFun (N M : ℕ) (p : MvPolynomial (Fin 2) ℂ) (z : ℂ × ℂ) : ℂ :=
-  z.1 ^ N * z.2 ^ M * rifFun p z
+  Complex.ratInner p 1 ![N, M] ![z.1, z.2]
 
 /-- Definitional expansion of `rudinRifFun`. -/
 theorem rudinRifFun_def (N M : ℕ) (p : MvPolynomial (Fin 2) ℂ) (z : ℂ × ℂ) :
-    rudinRifFun N M p z = z.1 ^ N * z.2 ^ M * rifFun p z := by rfl
+    rudinRifFun N M p z = z.1 ^ N * z.2 ^ M * rifFun p z := by
+  simp only [rudinRifFun, rifFun, Complex.ratInner_apply, Pi.zero_apply, pow_zero,
+    Finset.prod_const_one, one_mul, mul_one, Fin.prod_univ_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one]
+  ring
 
 /-- The holomorphic self-map symbol $\Phi = (\widetilde{p}_1 / p_1, \widetilde{p}_2 / p_2)$ on the
 bidisc induced by a pair of polynomials `(p₁, p₂)`. -/
+@[nolint defsWithUnderscore]
 def rifPair (p₁ p₂ : MvPolynomial (Fin 2) ℂ) (z : ℂ × ℂ) : ℂ × ℂ :=
   (rifFun p₁ z, rifFun p₂ z)
 
@@ -359,12 +380,14 @@ theorem rifPair_snd (p₁ p₂ : MvPolynomial (Fin 2) ℂ) (z : ℂ × ℂ) :
 /-! ### Concrete Knese and Twisted-Knese Symbols -/
 
 /-- The Knese polynomial $p_{\mathrm{Knese}}(z_1, z_2) = 2 - z_1 - z_2$. -/
-def knesePoly : MvPolynomial (Fin 2) ℂ :=
-  2 - MvPolynomial.X 0 - MvPolynomial.X 1
+@[nolint defsWithUnderscore]
+abbrev knesePoly : MvPolynomial (Fin 2) ℂ :=
+  Complex.bidiscExampleDenom
 
 /-- Definitional expansion of `knesePoly`. -/
 theorem knesePoly_def :
-    knesePoly = (2 : MvPolynomial (Fin 2) ℂ) - MvPolynomial.X 0 - MvPolynomial.X 1 := by rfl
+    knesePoly = (2 : MvPolynomial (Fin 2) ℂ) - MvPolynomial.X 0 - MvPolynomial.X 1 := by
+  simp [knesePoly, Complex.bidiscExampleDenom_def, map_ofNat]
 
 @[simp, grind =]
 theorem evalPair_knesePoly (z : ℂ × ℂ) :
@@ -373,13 +396,21 @@ theorem evalPair_knesePoly (z : ℂ × ℂ) :
 
 /-- The Knese rational inner function $\varphi(z_1, z_2) = \widetilde{p}_{\mathrm{Knese}}(z) /
 p_{\mathrm{Knese}}(z)$. -/
-def kneseRif : ℂ × ℂ → ℂ :=
-  rifFun knesePoly
+@[nolint defsWithUnderscore]
+def kneseRif (z : ℂ × ℂ) : ℂ :=
+  Complex.bidiscExampleFun ![z.1, z.2]
 
 /-- Definitional expansion of `kneseRif`. -/
-theorem kneseRif_def (z : ℂ × ℂ) : kneseRif z = rifFun knesePoly z := by rfl
+theorem kneseRif_def (z : ℂ × ℂ) : kneseRif z = rifFun knesePoly z := by
+  rw [kneseRif, Complex.bidiscExampleFun_def, rifFun_def]
+  have hrefl : evalPair (reflectPoly knesePoly) z = 2 * z.1 * z.2 - z.1 - z.2 := by
+    rw [knesePoly, reflectPoly, Complex.reflection_bidiscExampleDenom]
+    simp [evalPair_def]
+  rw [hrefl, evalPair_knesePoly]
+  rfl
 
 /-- The rotated Knese denominator $p_{A, B}(z_1, z_2) = 2 - A z_1 - B z_2$. -/
+@[nolint defsWithUnderscore]
 def twistedKnesePoly (A B : ℂ) : MvPolynomial (Fin 2) ℂ :=
   2 - MvPolynomial.C A * MvPolynomial.X 0 - MvPolynomial.C B * MvPolynomial.X 1
 
@@ -396,6 +427,7 @@ theorem evalPair_twistedKnesePoly (A B : ℂ) (z : ℂ × ℂ) :
 
 /-- The bidisc self-map symbol $\Phi_{A, B} = (\varphi, \widetilde{p}_{A, B} / p_{A, B})$ from
 Section 3. -/
+@[nolint defsWithUnderscore]
 def twistedKnesePair (A B : ℂ) : ℂ × ℂ → ℂ × ℂ :=
   rifPair knesePoly (twistedKnesePoly A B)
 

@@ -49,13 +49,11 @@ distribution on the unit sphere $\mathbb{S}^{n-1} \subset \mathbb{R}^n$.
 ## Source correspondence
 
 Compiled source `main.tex` (`arXiv:2503.09851v1`), Section 2:
-* Density `\eqref{vonmises}` (`main.tex:185-187`) via
+* Density Eq. (2) (`main.tex:185-187`) via
   `TauCeti.Probability.vonMisesFisherMeasure_eq_withDensity_besselI`.
-* `\label{thm_vonmises}`, `\eqref{expectation_vonmises}`, `\eqref{variance_vonmises}`
-  (`main.tex:232-238`).
-* `\label{bi_vonmises}`, `\eqref{bi_vonmises}` (`main.tex:329-339`).
-* Three-dimensional example `\eqref{bessel_formula2}`, `\eqref{bessel_formula3}`
-  (`main.tex:346-361`).
+* Theorem 2.1, Eqs. (9)–(10) (`main.tex:232-238`).
+* Lemma 2.2, Eq. (22) (`main.tex:329-339`).
+* Three-dimensional example Eqs. (23)–(24) (`main.tex:346-361`).
 
 ## Formalization Notes
 
@@ -337,6 +335,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 /-- The bimodal von Mises–Fisher distribution on the unit sphere with axis `u` and concentration
 `k`, defined as the symmetric two-component mixture
 `(1 / 2) • vonMisesFisherMeasure u k + (1 / 2) • vonMisesFisherMeasure (-u) k`. -/
+@[nolint defsWithUnderscore]
 def bimodalVonMisesFisherMeasure (u : sphere (0 : E) 1) (k : ℝ) : Measure (sphere (0 : E) 1) :=
   (1 / 2 : ℝ≥0∞) • TauCeti.Probability.vonMisesFisherMeasure u k +
     (1 / 2 : ℝ≥0∞) • TauCeti.Probability.vonMisesFisherMeasure (-u) k
@@ -439,24 +438,71 @@ theorem bimodalVonMisesFisherMeasure_eq_withDensity_toSphere
 end MeasureDefs
 
 /-- The expectation of the $n$-dimensional bimodal von Mises–Fisher distribution vanishes for all
-`1 ≤ n` and `0 < k`. -/
+`1 ≤ n` and `0 ≤ k`. -/
 theorem integral_coe_bimodalVonMisesFisherMeasure {n : ℕ} (hn : 1 ≤ n)
-    (u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) {k : ℝ} (hk : 0 < k) :
+    (u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) {k : ℝ} (hk : 0 ≤ k) :
     ∫ x : sphere (0 : EuclideanSpace ℝ (Fin n)) 1, (x : EuclideanSpace ℝ (Fin n))
         ∂bimodalVonMisesFisherMeasure u k = 0 := by
-  have hint (v : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :
-      Integrable ((↑) : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → EuclideanSpace ℝ (Fin n))
-        ((1 / 2 : ℝ≥0∞) • TauCeti.Probability.vonMisesFisherMeasure v k) := by
-    refine Integrable.smul_measure ?_ (by norm_num)
-    rw [TauCeti.Probability.vonMisesFisherMeasure_of_nonneg v hk.le]
-    exact (TauCeti.Probability.memLp_coe_vonMisesFisherNaturalMeasure _ 1).integrable le_rfl
-  rw [bimodalVonMisesFisherMeasure_def, integral_add_measure (hint u) (hint (-u)),
-    integral_smul_measure, integral_smul_measure, integral_coe_vmf hn u hk,
-    integral_coe_vmf hn (-u) hk]
-  have hneg : ((-u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) : EuclideanSpace ℝ (Fin n)) =
-      -(u : EuclideanSpace ℝ (Fin n)) := rfl
-  rw [hneg]
-  simp [smul_neg]
+  rcases hk.eq_or_lt with rfl | hk_pos
+  · let f : EuclideanSpace ℝ (Fin n) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin n) :=
+      LinearIsometryEquiv.neg ℝ
+    set g : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → sphere (0 : EuclideanSpace ℝ (Fin n)) 1 :=
+      Subtype.map f fun x hx ↦ by simpa using hx
+    have hg : Measurable g := f.continuous.measurable.subtype_map _
+    have hmeas_eq :
+        (TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin n))).map g =
+          TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin n)) :=
+      f.map_uniformSphereMeasure
+    have hunif : ∫ x : sphere (0 : EuclideanSpace ℝ (Fin n)) 1, (x : EuclideanSpace ℝ (Fin n))
+        ∂TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin n)) = 0 := by
+      have hint : Integrable ((↑) : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 →
+          EuclideanSpace ℝ (Fin n))
+          (TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin n))) :=
+        Continuous.integrable_of_hasCompactSupport continuous_subtype_val
+          (HasCompactSupport.of_compactSpace _)
+      have hint_map : Integrable ((↑) : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 →
+          EuclideanSpace ℝ (Fin n))
+          ((TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin n))).map g) := by
+        rwa [hmeas_eq]
+      have h1 := integral_map
+        (μ := TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin n)))
+        hg.aemeasurable hint_map.aestronglyMeasurable
+      rw [hmeas_eq] at h1
+      have hg_val (x : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :
+          (g x : EuclideanSpace ℝ (Fin n)) = -(x : EuclideanSpace ℝ (Fin n)) := rfl
+      simp_rw [hg_val, integral_neg] at h1
+      have h2 : (2 : ℝ) • ∫ x : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
+          (x : EuclideanSpace ℝ (Fin n))
+          ∂TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin n)) = 0 := by
+        rw [two_smul]
+        nth_rewrite 1 [h1]
+        exact neg_add_cancel _
+      exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
+    have hzero (v : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :
+        TauCeti.Probability.vonMisesFisherMeasure v 0 =
+          TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin n)) := by
+      rw [TauCeti.Probability.vonMisesFisherMeasure_of_nonneg v le_rfl, zero_smul]
+      exact TauCeti.Probability.vonMisesFisherNaturalMeasure_zero
+    have hint : Integrable ((↑) : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 →
+        EuclideanSpace ℝ (Fin n))
+        ((1 / 2 : ℝ≥0∞) • TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin n))) :=
+      (Continuous.integrable_of_hasCompactSupport continuous_subtype_val
+        (HasCompactSupport.of_compactSpace _)).smul_measure (by norm_num)
+    rw [bimodalVonMisesFisherMeasure_def, hzero u, hzero (-u),
+      integral_add_measure hint hint, integral_smul_measure, hunif, smul_zero, add_zero]
+  · have hint (v : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :
+        Integrable ((↑) : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → EuclideanSpace ℝ (Fin n))
+          ((1 / 2 : ℝ≥0∞) • TauCeti.Probability.vonMisesFisherMeasure v k) := by
+      refine Integrable.smul_measure ?_ (by norm_num)
+      rw [TauCeti.Probability.vonMisesFisherMeasure_of_nonneg v hk_pos.le]
+      exact (TauCeti.Probability.memLp_coe_vonMisesFisherNaturalMeasure _ 1).integrable le_rfl
+    rw [bimodalVonMisesFisherMeasure_def, integral_add_measure (hint u) (hint (-u)),
+      integral_smul_measure, integral_smul_measure, integral_coe_vmf hn u hk_pos,
+      integral_coe_vmf hn (-u) hk_pos]
+    have hneg : ((-u : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) : EuclideanSpace ℝ (Fin n)) =
+        -(u : EuclideanSpace ℝ (Fin n)) := rfl
+    rw [hneg]
+    simp [smul_neg]
 
 /-- The variance-covariance matrix of the $n$-dimensional bimodal von Mises–Fisher distribution
 (`1 ≤ n`, `0 < k`) is
@@ -474,7 +520,7 @@ theorem covMatrix_bimodalVonMisesFisherMeasure {n : ℕ} (hn : 1 ≤ n)
     isProbabilityMeasure_bimodalVonMisesFisherMeasure u hk.le
   have hmean0 : ∫ x : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
       (x : EuclideanSpace ℝ (Fin n)) ∂bimodalVonMisesFisherMeasure u k = 0 :=
-    integral_coe_bimodalVonMisesFisherMeasure hn u hk
+    integral_coe_bimodalVonMisesFisherMeasure hn u hk.le
   have hmean_coord (i : Fin n) :
       ∫ x : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
         (x : EuclideanSpace ℝ (Fin n)) i ∂bimodalVonMisesFisherMeasure u k = 0 := by

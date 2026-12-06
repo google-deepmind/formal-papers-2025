@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Parameter Monotonicity, Limits, and Numerical Stability (`arXiv:2502.10647v1`)
 
-Formalizes monotonicity in `λ` on `MemNonnegDom` (and the Case-1 negative-`x` disproof), the
+Formalizes monotonicity in `λ` on `MemNonnegDom` (and the negative-`x` counterexample), the
 clamping boundary blowups, all six parameter limits of Equation (2), and the Section 8
 `expm1`/`log1p` numerically stable equivalences (`eq:stablecases`).
 
@@ -424,7 +424,7 @@ theorem powerTransform_mono_param_of_nonneg {x : ℝ} {lam₁ lam₂ : EReal}
     · exact le_rfl
     · exact (powerTransform_strictMono_param_of_pos hx0 hlt hx).le
 
-/-- Case-1 disproof (L100): monotonicity in `λ` fails for negative `x` (witness `x = -2`,
+/-- Counterexample (L100): monotonicity in `λ` fails for negative `x` (witness `x = -2`,
 `λ₁ = 1`, `λ₂ = +∞`). -/
 theorem not_mono_param_of_neg :
     ∃ x < 0, ∃ lam₁ lam₂ : EReal, MemDomain x lam₁ ∧ MemDomain x lam₂ ∧

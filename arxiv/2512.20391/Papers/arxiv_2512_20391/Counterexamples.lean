@@ -18,9 +18,10 @@ public import Papers.arxiv_2512_20391.Algorithm
 # Truncated-Horizon Counterexamples in $\mathbb{R}^3$
 
 Sharp boundary counterexamples in $\mathbb{R}^3$ demonstrating why the collision-avoidance index
-range in `(\ref{Equ:FTOCP}h)` of `arXiv:2512.20391v1` must cover the full prediction horizon
-$1 \le i \le N$ (`IsFeasibleFTOCP`) rather than stopping at $1 \le i \le \hat{N}_{k+1}^{(m)} + 1$
-(`IsFeasibleTruncatedFTOCP`), proved under standard Lean axioms:
+range in Eq. (26h) (`MultiAgentMPC_vf.tex:584-585`) of `arXiv:2512.20391v1` must cover the full
+prediction horizon $1 \le i \le N$ (`IsFeasibleFTOCP`) rather than stopping at
+$1 \le i \le \hat{N}_{k+1}^{(m)} + 1$ (`IsFeasibleTruncatedFTOCP`), proved under standard Lean
+axioms:
 
 - `erratum1InitState`: a two-agent configuration in $\mathbb{R}^3$ satisfying all standing
   assumptions under the simulation parameters $\rho = 1$, $\Delta t = 1/5$, $\bar{v} = \bar{a} = 3$,
@@ -47,18 +48,18 @@ $1 \le i \le N$ (`IsFeasibleFTOCP`) rather than stopping at $1 \le i \le \hat{N}
 ## Source correspondence
 
 In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
-- `\label{Equ:FTOCP}`,
-  `\label{The:RecFeasibility}`:
+- Eq. (26h) (`MultiAgentMPC_vf.tex:584-585`), Lemma 11 (`MultiAgentMPC_vf.tex:673-675`), and
+  Theorem 12 (`MultiAgentMPC_vf.tex:694-696`):
   `erratum1InitState`, `erratum1Step0Input`, `erratum1Step1State`,
   `erratum1_truncatedFTOCP_ctg_collision_at_step5`, `erratum1_truncatedFTOCP_step1_infeasible`.
 
 ## Formalization Notes
 
-Documents the discrepancy in `(\ref{Equ:FTOCP}h)` of `arXiv:2512.20391v1`; see
-`README.md#formalization-notes`.
+Documents the discrepancy in Eq. (26h) (`MultiAgentMPC_vf.tex:584-585`) of `arXiv:2512.20391v1`;
+see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_20391
 
@@ -132,14 +133,16 @@ private lemma isMinOn_sum_norm_sub_sq {d N : ℕ} (a_ref : Fin N → EuclideanSp
 section Erratum1Counterexample
 
 /-- Velocity-bounded state set $\{\mathbf{s} \in \mathbb{R}^6 \mid \|\mathbf{v}\|_2 \le 3\}$. -/
+@[nolint defsWithUnderscore]
 def erratum1StateConstraintSet (_ : Fin 2) : Set (Fin 3 ⊕ Fin 3 → ℝ) :=
   cmcStateConstraintSet Set.univ 3
 
 theorem erratum1StateConstraintSet_def (m : Fin 2) :
-    erratum1StateConstraintSet m = cmcStateConstraintSet Set.univ 3 := rfl
+    erratum1StateConstraintSet m = cmcStateConstraintSet Set.univ 3 := by rfl
 
 /-- Initial two-agent states in $\mathbb{R}^6$: agent `0` starts at rest at `0`, while agent `1`
 starts at $(7/2)\,\mathbf{e}_0$ with velocity $-3\,\mathbf{e}_0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratum1InitState : Fin 2 → Fin 3 ⊕ Fin 3 → ℝ
   | 0 => cmcStateVec 0 0
   | 1 => cmcStateVec ((7 / 2 : ℝ) • EuclideanSpace.single 0 1)
@@ -148,12 +151,12 @@ noncomputable def erratum1InitState : Fin 2 → Fin 3 ⊕ Fin 3 → ℝ
 theorem erratum1InitState_def (m : Fin 2) : erratum1InitState m = match m with
     | 0 => cmcStateVec 0 0
     | 1 => cmcStateVec ((7 / 2 : ℝ) • EuclideanSpace.single 0 1)
-        ((-3 : ℝ) • EuclideanSpace.single 0 1) := rfl
+        ((-3 : ℝ) • EuclideanSpace.single 0 1) := by rfl
 
-@[simp, grind =] lemma erratum1InitState_zero : erratum1InitState 0 = cmcStateVec 0 0 := rfl
+@[simp, grind =] lemma erratum1InitState_zero : erratum1InitState 0 = cmcStateVec 0 0 := by rfl
 @[simp, grind =] lemma erratum1InitState_one : erratum1InitState 1 =
     cmcStateVec ((7 / 2 : ℝ) • EuclideanSpace.single 0 1)
-      ((-3 : ℝ) • EuclideanSpace.single 0 1) := rfl
+      ((-3 : ℝ) • EuclideanSpace.single 0 1) := by rfl
 
 /-- Both initial states in `erratum1InitState` satisfy `‖v‖ ≤ 3`. -/
 theorem erratum1InitState_mem_stateConstraintSet (m : Fin 2) :
@@ -227,6 +230,7 @@ theorem isSwarmCollisionFree_erratum1InitState :
   simpa only [contingencyPos_zero] using isSwarmCollisionFree_contingencyPos_erratum1InitState 0
 
 /-- Nominal step-`0` control sequences of horizon $N = 12$ for the two-agent counterexample. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratum1Step0Input : Fin 2 → Fin 12 → EuclideanSpace ℝ (Fin 3)
   | 0 => fun l ↦
     if l.1 = 0 then (3 : ℝ) • EuclideanSpace.single 0 1
@@ -240,18 +244,20 @@ theorem erratum1Step0Input_def (m : Fin 2) (l : Fin 12) : erratum1Step0Input m l
     | 1 => if l.1 < 5 then (3 : ℝ) • EuclideanSpace.single 0 1 else 0 := by fin_cases m <;> rfl
 
 /-- Strictly convex quadratic cost uniquely minimized at `erratum1Step0Input m`. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratum1Step0Cost (m : Fin 2) (a : Fin 12 → EuclideanSpace ℝ (Fin 3)) : ℝ :=
   ∑ i : Fin 12, ‖a i - erratum1Step0Input m i‖ ^ 2
 
 theorem erratum1Step0Cost_def (m : Fin 2) (a : Fin 12 → EuclideanSpace ℝ (Fin 3)) :
-    erratum1Step0Cost m a = ∑ i : Fin 12, ‖a i - erratum1Step0Input m i‖ ^ 2 := rfl
+    erratum1Step0Cost m a = ∑ i : Fin 12, ‖a i - erratum1Step0Input m i‖ ^ 2 := by rfl
 
 /-- Closed-loop state at step $k = 1$ resulting from `erratum1Step0Input`. -/
+@[nolint defsWithUnderscore]
 noncomputable def erratum1Step1State (m : Fin 2) : Fin 3 ⊕ Fin 3 → ℝ :=
   nominalPredState (1 / 5) (erratum1InitState m) (erratum1Step0Input m) 1
 
 theorem erratum1Step1State_def (m : Fin 2) : erratum1Step1State m =
-    nominalPredState (1 / 5) (erratum1InitState m) (erratum1Step0Input m) 1 := rfl
+    nominalPredState (1 / 5) (erratum1InitState m) (erratum1Step0Input m) 1 := by rfl
 
 private lemma erratum1Step1State_zero_eq :
     erratum1Step1State 0 = cmcStateVec ((3 / 50 : ℝ) • EuclideanSpace.single 0 1)
@@ -340,6 +346,7 @@ theorem not_exists_isFeasibleTruncatedFTOCP_erratum1InitState_one_five :
     ¬ ∃ a : Fin 12 → EuclideanSpace ℝ (Fin 3),
       IsFeasibleTruncatedFTOCP 1 3 (1 / 5) erratum1StateConstraintSet erratum1InitState 1 5 a := by
   rintro ⟨a, ha⟩; have hdt : (0 : ℝ) < 1 / 5 := by norm_num
+  rw [isFeasibleTruncatedFTOCP_iff] at ha
   have ha0_coord : (ftocpFirstInput a) 0 ≤ 3 :=
     (apply_zero_le_norm (ftocpFirstInput a)).trans (ftocpFirstInput_of_neZero a ▸ ha.1 0)
   have hmem := ha.2.2.2 6 (by omega) (by omega) 0 (by decide)
@@ -400,6 +407,7 @@ theorem erratum1_truncatedFTOCP_ctg_collision_at_step5 :
         (ftocpFirstInput (erratum1Step0Input 1)) 5)) := by
   have hfeas0 : IsFeasibleTruncatedFTOCP 1 3 (1 / 5) erratum1StateConstraintSet erratum1InitState
       0 1 (erratum1Step0Input 0) := by
+    rw [isFeasibleTruncatedFTOCP_iff]
     refine ⟨fun l ↦ ?_, fun i _ _ ↦ nominalPredState_erratum1_zero_mem i, fun i hi₁ hi₂ ↦ ?_,
       fun i hi₁ hi₂ j hj0 ↦ ?_⟩
     · rw [erratum1Step0Input_def]; split_ifs <;> simp [norm_smul_single_zero]
@@ -425,6 +433,7 @@ theorem erratum1_truncatedFTOCP_ctg_collision_at_step5 :
       show |(3 / 5 : ℝ)| / (3 * (1 / 5)) = ((1 : ℕ) : ℝ) by norm_num, Nat.ceil_natCast]
   have hfeas1 : IsFeasibleTruncatedFTOCP 1 3 (1 / 5) erratum1StateConstraintSet erratum1InitState
       1 4 (erratum1Step0Input 1) := by
+    rw [isFeasibleTruncatedFTOCP_iff]
     refine ⟨fun l ↦ ?_, fun i _ _ ↦ ?_, fun i hi₁ _ ↦ ?_, fun i hi₁ _ j hj1 ↦ ?_⟩
     · rw [erratum1Step0Input_def]; split_ifs <;> simp [norm_smul_single_zero]
     · rw [nominalPredState_erratum1_one_eq_contingencyStepTraj i]
@@ -439,7 +448,8 @@ theorem erratum1_truncatedFTOCP_ctg_collision_at_step5 :
           contingencyPos 3 (1 / 5) (erratum1InitState 1) (k + 1) := by
         rw [contingencyPos_def, contingencyTraj_def, contingencyHorizon_erratum1InitState_one]
       rw [hpos_eq, self_mem_bisectorHalfSpace_iff]
-      exact isSwarmCollisionFree_contingencyPos_erratum1InitState (k + 1) (by decide)
+      exact isSwarmCollisionFree_iff.mp
+        (isSwarmCollisionFree_contingencyPos_erratum1InitState (k + 1)) (by decide)
   have hvel1 : ‖WithLp.toLp 2 (doubleIntegratorVelProj 3 *ᵥ
       nominalPredState (1 / 5) (erratum1InitState 1) (erratum1Step0Input 1) 1)‖ ≤
       3 * (4 : ℝ) * (1 / 5) := by
@@ -477,6 +487,7 @@ theorem not_isFeasibleTruncatedFTOCP_erratum1Step1State_of_three_le {N_hat : ℕ
     ¬ IsFeasibleTruncatedFTOCP 1 3 (1 / 5) erratum1StateConstraintSet erratum1Step1State 1 N_hat
       a := by
   intro ha; have hdt : (0 : ℝ) < 1 / 5 := by norm_num
+  rw [isFeasibleTruncatedFTOCP_iff] at ha
   have ha0_coord : (ftocpFirstInput a) 0 ≤ 3 :=
     (apply_zero_le_norm (ftocpFirstInput a)).trans (ftocpFirstInput_of_neZero a ▸ ha.1 0)
   have hhor0 : contingencyHorizon 3 (1 / 5) (cmcVel (erratum1Step1State 0)) = 1 := by
@@ -533,7 +544,7 @@ theorem erratum1_truncatedFTOCP_step1_infeasible :
       Nat.ceil_natCast]
   have hcases := contingencyHorizon_step_cases (v_k := cmcVel (erratum1Step1State 1))
     (by norm_num : (0 : ℝ) < 3) (by norm_num : (0 : ℝ) < 1 / 5)
-    (ftocpFirstInput_of_neZero a ▸ hfeas.1 0)
+    (ftocpFirstInput_of_neZero a ▸ (isFeasibleTruncatedFTOCP_iff.mp hfeas).1 0)
   rw [← cmcVel_nominalPredState_one, ← isConfirmedHorizon_iff.mp hconf, hhor1] at hcases
   exact not_isFeasibleTruncatedFTOCP_erratum1Step1State_of_three_le (by omega) a hfeas
 

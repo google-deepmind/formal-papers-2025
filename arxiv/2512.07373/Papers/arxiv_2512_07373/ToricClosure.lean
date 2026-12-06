@@ -52,14 +52,14 @@ Source: Elisenda Feliu, Joan Ferrer, Máté L. Telek, *Copositivity, discriminan
 signed supports*, `arXiv:2512.07373v3` (`main.tex`, updated
 2026-07-07).
 
-- `\label{eq:toricproof}`: `toricMonomialMap`, `posToricCone`, `nonnegToricCone`, `probSimplex`,
+- Eq. (2.12): `toricMonomialMap`, `posToricCone`, `nonnegToricCone`, `probSimplex`,
   `isCompact_nonnegToricCone_inter_probSimplex`, `exists_face_of_mem_nonnegToricCone_ne_zero`.
 - Example 2.3: `nonClosedDiscSignomial`,
   `nonClosedDiscCoeff_mem_signedDiscriminant`, `tendsto_nonClosedDiscCoeff`,
   `nonClosedDiscLimitCoeff_notMem_signedDiscriminant`,
   `not_isClosed_preimage_signedDiscriminant_nonClosedDisc`,
   `restrictSignedCoeff_nonClosedDiscLimitCoeff_mem_signedDiscriminant`.
-- Proposition 2.4 (`\label{eq:DiscUnion}`, `main.tex:484-501`):
+- Proposition 2.4 (Eq. (2.10), `main.tex:484-501`):
   `faceSignedDiscriminantUnion`, `isClosed_preimage_faceSignedDiscriminantUnion`,
   `closure_signedDiscriminant_inter_posCoeffOrthant_subset`,
   `isCompact_posZeroSet_of_negSupport_subset_intrinsicInterior`,
@@ -1169,7 +1169,7 @@ theorem isCompact_preimage_posZeroSet_of_negSupport_subset_interior {n : ℕ}
     (hint.trans interior_subset_intrinsicInterior) hf
 
 /-- **Proposition 2.4(iii) (non-vanishing negative-support limit coefficient)**
-(`\label{prop:relatively:compact:set}`, `main.tex:496-498`): for disjoint finite sets
+(`main.tex:496-498`): for disjoint finite sets
 $\mathcal{A}_+, \mathcal{A}_- \subseteq \mathbb{R}^n$ with $\mathcal{A} = \mathcal{A}_+ \cup
 \mathcal{A}_- \neq \varnothing$, if $\gamma_k \in \mathbb{R}^{\mathcal{A}}_{>0}$ converges to
 $c \in \mathbb{R}^{\mathcal{A}}_{\ge 0}$ satisfying $c_a \neq 0$ for all

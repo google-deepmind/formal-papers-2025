@@ -1,4 +1,4 @@
-# Nonresonance for Problems Involving $(p,q)$-Laplacian Equations with Nonlinear Perturbations (`arXiv:2507.08229`)
+# Nonresonance for Problems Involving $(p,q)$-Laplacian Equations with Nonlinear Perturbations (`arXiv:2507.08229v1`)
 
 Machine-checked Lean 4 formalization of the paper by Emer Lopera, Nsoki Mavinga, and Diana
 Sanchez under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
@@ -8,11 +8,11 @@ Sanchez under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sou
 The notes below record mathematical discrepancies identified in the compiled preprint
 `Manuscript.tex` (`arXiv:2507.08229v1`, submitted 2025-07-11) during
 formalization in Lean 4, together with the corresponding statements and verified counterexamples in
-`Papers/arxiv-2507.08229/ErrataCounterexamples.lean`.
+`Papers/arxiv_2507_08229/ErrataCounterexamples.lean`.
 
-### 1. Constraint Cone $\mathcal{C}$ in the Definition of $\Lambda_q$, $\tilde{\Lambda}_q$, and $\lambda_q$ (`arXiv:2507.08229`)
+### 1. Constraint Cone $\mathcal{C}$ in the Definition of $\Lambda_q$, $\tilde{\Lambda}_q$, and $\lambda_q$ (`arXiv:2507.08229v1`)
 
-#### Source location (`arXiv:2507.08229`)
+#### Source location (`arXiv:2507.08229v1`)
 
 * `Manuscript.tex`, lines 148–171 (equations (5), (6), (7)):
   the paper defines the zero-mean-type sign-change cones
@@ -20,7 +20,7 @@ formalization in Lean 4, together with the corresponding statements and verified
   $$\mathcal{C}_\theta := \left\{ w \in W^{1,\theta}(\Omega) \;\middle|\; \int_\Omega m(x)|w|^{\theta-2}w + \int_{\partial\Omega} \rho(x)|w|^{\theta-2}w = 0 \right\},$$
   and defines $\Lambda_q$, $\tilde{\Lambda}_q$, and $\lambda_q$ as Rayleigh infima restricted to
   $\mathcal{C} \setminus \{0\}$ and $\mathcal{C}_q \setminus \{0\}$ respectively.
-* Affected downstream statements in `arXiv:2507.08229`:
+* Affected downstream statements in `arXiv:2507.08229v1`:
   1. **Lemma 9 (iii)** (`Manuscript.tex`, lines 449, 467–481): claims that
      problem `(2)` admits no eigenvalue in $(-\infty, \Lambda_q]$.
   2. **Theorem 1** (`Manuscript.tex`, lines 183–185, 760–763): claims that the
@@ -35,7 +35,7 @@ formalization in Lean 4, together with the corresponding statements and verified
      of a weak solution to `(1)` whenever $\lambda < \Pi_q$, $\mu < \Gamma_q$, and
      $\Pi_q \mu + \Gamma_q \lambda < \Pi_q \Gamma_q$.
 
-#### Mathematical discrepancy (`arXiv:2507.08229`)
+#### Mathematical discrepancy (`arXiv:2507.08229v1`)
 
 Under standing condition `(C1)`, $\int_\Omega c_1 > 0$ and $\int_\Omega c_2 > 0$, so the weighted
 energies $\|w\|_{c_1,p}^p$ and $\|w\|_{c_2,q}^q$ are equivalent to the full $W^{1,p}(\Omega)$ and
@@ -61,11 +61,11 @@ Note also that `[BLMG, Theorem 1]` (cited at `Manuscript.tex`, line 195 for Coro
 defines $\Gamma_q$ as the unconstrained infimum over
 $W \setminus \{w \in W : \int_{\partial\Omega} |w|^q = 0\}$.
 
-#### Verified counterexamples on `unitBallR2` (`arXiv:2507.08229`)
+#### Verified counterexamples on `unitBallR2` (`arXiv:2507.08229v1`)
 
 All counterexamples below are formalized and machine-checked on the 2-dimensional open unit ball
 $\Omega = B(0,1) \subset \mathbb{R}^2$ (`unitBallR2`, $N = 2$) in
-`Papers/arxiv-2507.08229/ErrataCounterexamples.lean`, satisfying all standing paper hypotheses
+`Papers/arxiv_2507_08229/ErrataCounterexamples.lean`, satisfying all standing paper hypotheses
 `(C1)`–`(C5)` and $p \neq q \in (1, \infty)$:
 
 1. **Neumann eigenvalue counterexample** (`neumann_Lambda_q_lt_Lambda_q_constr_unitBallR2` and
@@ -116,9 +116,9 @@ Lemma 9 (i)–(ii)) are proved in both forms, while Lemma 9
 3 are proved over the unconstrained principal Rayleigh infimum `Lambda_q`, where
 every step of the authors' variational proofs holds unconditionally.
 
-### 2. Connectedness of $\Omega$ and Dimension $N \ge 2$ (`arXiv:2507.08229`)
+### 2. Connectedness of $\Omega$ and Dimension $N \ge 2$ (`arXiv:2507.08229v1`)
 
-#### Source location (`arXiv:2507.08229`)
+#### Source location (`arXiv:2507.08229v1`)
 
 * `Manuscript.tex`, line 81 ($\Omega$ is a bounded domain in $\mathbb{R}^N$, $N \ge 2$, with
   smooth boundary $\partial\Omega$, generalized in Lean to `IsBoundedLipschitzDomain`) and line
@@ -141,15 +141,34 @@ Both standard PDE conventions are stated explicitly as `hN : 2 ≤ N`,
 `hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N)))`, and
 `hconn : IsPreconnected (Ω : Set (EuclideanSpace ℝ (Fin N)))`.
 
+### 3. Boundary Weight $\rho \in L^\infty(\partial\Omega)$ in Condition `(C2)` (`arXiv:2507.08229v1`)
+
+#### Source location (`arXiv:2507.08229v1`)
+
+* `Manuscript.tex`, line 110: condition `(C2)` states $m, \rho \in L^\infty(\Omega)$, $m \ge 0$
+  a.e. in $\Omega$, $\rho \ge 0$ a.e. on $\partial\Omega$, and $\int_\Omega m + \int_{\partial\Omega}
+  \rho > 0$.
+* `Manuscript.tex`, lines 270, 413, and 497: line 270 defines $\|\cdot\|_{\partial\Omega,\infty}$
+  on $L^\infty(\partial\Omega)$, line 413 explicitly invokes "$m \in L^\infty(\Omega)$ and
+  $\rho \in L^\infty(\partial\Omega)$" in the proof of Proposition 7, and line 497 estimates
+  $\int_{\partial\Omega} \rho(x)|w|^q \le \|\rho\|_\infty \|w\|_{\partial\Omega,q}^q$.
+
+#### Formalization resolution
+
+In `Papers/arxiv_2507_08229/Preliminaries.lean`, `CondC2` specifies
+`MemLp m ⊤ (volume.restrict Ω)` and `MemLp ρ ⊤ (euclideanSurfaceMeasure Ω)` ($\rho \in
+L^\infty(\partial\Omega)$), resolving the minor domain-notation slip on `Manuscript.tex:110`
+in agreement with `Manuscript.tex:270, 413, 497`.
+
 ## Source & Attribution
 
 - **Title**: *Nonresonance for problems involving $(p,q)$-Laplacian equations with nonlinear perturbations*
 - **Author(s)**: Emer Lopera, Nsoki Mavinga, Diana Sanchez
 - **Copyright**: Copyright © 2025 Emer Lopera, Nsoki Mavinga, Diana Sanchez (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.08229 (`arXiv:2507.08229`); arXiv math.AP (2025)
+- **Source**: https://arxiv.org/abs/2507.08229 (`arXiv:2507.08229v1`); arXiv math.AP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
@@ -166,46 +185,44 @@ Both standard PDE conventions are stated explicitly as `hN : 2 ≤ N`,
   `PaperLib.Analysis.Variational.DirectMethod`, and
   `PaperLib.Analysis.Variational.Ekeland`.
 * **Formalization notes & counterexamples**: Several downstream spectral and nonresonance results in
-  `arXiv:2507.08229` fail when $\Lambda_q$ is restricted to the sign-change cone
+  `arXiv:2507.08229v1` fail when $\Lambda_q$ is restricted to the sign-change cone
   $\mathcal{C} \setminus \{0\}$, and hold unconditionally over the unconstrained principal
   Rayleigh infimum $\Lambda_q$. Concrete verified counterexamples on `unitBallR2` are proved in
-  `Papers/arxiv-2507.08229/ErrataCounterexamples.lean` and documented in
+  `Papers/arxiv_2507_08229/ErrataCounterexamples.lean` and documented in
   `## Formalization Notes`.
 
 ## Module Structure
 
-* `Papers/arxiv-2507.08229.lean`: Root umbrella module importing and documenting the full
-  formalization.
-* `Papers/arxiv-2507.08229/Preliminaries.lean`: Hypotheses `(C1)`–`(C5)`, subcritical interior
+* `Papers/arxiv_2507_08229/Preliminaries.lean`: Hypotheses `(C1)`–`(C5)`, subcritical interior
   and boundary Sobolev exponents, inclusions `toW1p` / `toW1q`, and compact trace embeddings.
-* `Papers/arxiv-2507.08229/WeightedNorms.lean`: Weighted energies `weightedEnergy`, weighted norm
+* `Papers/arxiv_2507_08229/WeightedNorms.lean`: Weighted energies `weightedEnergy`, weighted norm
   equivalence (`[BLMG, Lemma 1]`), weak pairing `weakFormB`, `IsWeakSolution`, `IsEigenvalue`,
   and spectral weight `K_q`.
-* `Papers/arxiv-2507.08229/VariationalProps.lean`: Fréchet differentiability and $C^1$ regularity
+* `Papers/arxiv_2507_08229/VariationalProps.lean`: Fréchet differentiability and $C^1$ regularity
   of Dirichlet and weighted $L^p$ functionals (Propositions 4 and 5), cones
   `coneC` / `coneCTheta`, zero-weight sets `zeroWeightSet` / `zeroWeightSet_W`, and
   unconstrained/constrained Rayleigh infima (Proposition 6).
-* `Papers/arxiv-2507.08229/SpectralPositivity.lean`: Nonemptiness of
+* `Papers/arxiv_2507_08229/SpectralPositivity.lean`: Nonemptiness of
   $\mathcal{C} \setminus \eta$ and $\mathcal{C}_q \setminus \eta_q$, unit-sphere equality and
   positivity of $\lambda_q$ and $\lambda_q^{\mathrm{constr}}$ (Proposition 7), and
   positivity of eigenvalues and $K_q(u_\lambda)$ (Proposition 8).
-* `Papers/arxiv-2507.08229/RayleighFunctional.lean`: Lemma 9 (i)–(iii),
+* `Papers/arxiv_2507_08229/RayleighFunctional.lean`: Lemma 9 (i)–(iii),
   the Rayleigh functional `rayleighFunctional`, and its critical-point equivalence with eigenvalues.
-* `Papers/arxiv-2507.08229/SpectrumSubcritical.lean`: Coercivity (Lemma 10) and
+* `Papers/arxiv_2507_08229/SpectrumSubcritical.lean`: Coercivity (Lemma 10) and
   direct-method eigenvalue existence when $q < p$ (Lemma 11).
-* `Papers/arxiv-2507.08229/NehariManifold.lean`: Nehari manifold `nehariSet`, nonemptiness, and
+* `Papers/arxiv_2507_08229/NehariManifold.lean`: Nehari manifold `NehariSet`, nonemptiness, and
   norm boundedness of minimizing sequences when $p < q$ (Lemma 12 (i)–(ii)).
-* `Papers/arxiv-2507.08229/SpectrumSupercritical.lean`: Attainment of the Nehari infimum
+* `Papers/arxiv_2507_08229/SpectrumSupercritical.lean`: Attainment of the Nehari infimum
   (Lemma 12 (iii)–(iv)), Lagrange-multiplier eigenvalue existence when $p < q$
   (Lemma 13), and complete spectrum characterization (Theorem 1,
   Corollary 1).
-* `Papers/arxiv-2507.08229/NonlinearFunctional.lean`: Differentiability and $C^1$ regularity of the
+* `Papers/arxiv_2507_08229/NonlinearFunctional.lean`: Differentiability and $C^1$ regularity of the
   nonlinear energy functional `nonlinearFunctional` under `(C1)`–`(C5)`.
-* `Papers/arxiv-2507.08229/PalaisSmale.lean`: Bounded Palais–Smale compactness (Proposition 14)
+* `Papers/arxiv_2507_08229/PalaisSmale.lean`: Bounded Palais–Smale compactness (Proposition 14)
   and Ekeland critical-point existence under energy coercivity.
-* `Papers/arxiv-2507.08229/Nonresonance.lean`: Repaired nonresonance existence theorems
+* `Papers/arxiv_2507_08229/Nonresonance.lean`: Repaired nonresonance existence theorems
   (Theorem 2, Theorem 3) and joint non-vacuity witness on `unitBallR2`.
-* `Papers/arxiv-2507.08229/ErrataCounterexamples.lean`: Counterexamples on `unitBallR2` refuting
+* `Papers/arxiv_2507_08229/ErrataCounterexamples.lean`: Counterexamples on `unitBallR2` refuting
   the constrained-$\mathcal{C}$ statements of Lemma 9 (iii), Theorem 1,
   Corollary 1 (i)–(ii), Theorem 2, and Theorem 3.
 
@@ -223,13 +240,13 @@ Both standard PDE conventions are stated explicitly as `hN : 2 ≤ N`,
 | Proposition 7 (395–424) | `lambda_q_ennreal_eq_sInf_sphere`, `lambda_q_eq_sInf_sphere`, `lambda_q_constr_ennreal_eq_sInf_sphereC1Theta`, `lambda_q_constr_eq_sInf_sphereC1Theta`, `lambda_q_pos`, `lambda_q_constr_pos` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`, `(C2)` | Normalized unit-sphere infimum equalities $\lambda_q = \inf_{\mathcal{C}_{1,q} \setminus \eta} \Vert w\Vert_{c_2,q}^q$ and positivity $0 < \lambda_q, 0 < \lambda_q^{\mathrm{constr}}$ | `lambda_q`, `lambda_q_constr`, `sphereC1Theta`, `zeroWeightSet`, `exists_pos_mul_norm_rpow_le_weightedEnergy` | Explicit $N \ge 2$ and connectedness (`## Formalization Notes` §2); nonemptiness of $\mathcal{C}_{1,q} \setminus \eta$ proved | `FAITHFUL` |
 | Proposition 8 (426–435) | `eigenvalue_pos_and_K_q_W_pos`, `isEigenvalue_pos_and_K_q_W_pos` | Bounded preconnected Lipschitz domain $\Omega$, `(C1)`, `(C2)`, $1 < p, q < \infty$ | Every eigenvalue $\lambda$ satisfies $\lambda > 0$ and every corresponding eigenfunction $u_\lambda$ satisfies $K_q(u_\lambda) > 0$ | `IsEigenvalue`, `K_q_W`, `eigen_rhs_self_eq_K_q_W` | Universal over every eigenfunction $u_\lambda \ne 0$ | `FAITHFUL` |
 | Lemma 9 (i)–(ii) (444–448) | `lambda_q_le_Lambda_q`, `lambda_q_constr_le_Lambda_q_constr`, `tildeLambda_q_eq_Lambda_q`, `tildeLambda_q_constr_eq_Lambda_q_constr` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`, `(C2)`, $1 < p, q < \infty$ | $0 < \lambda_q \le \Lambda_q$ and $\tilde{\Lambda}_q = \Lambda_q$ (for both unconstrained and constrained infima) | `lambda_q`, `Lambda_q`, `tildeLambda_q`, `lambda_q_constr`, `Lambda_q_constr`, `tildeLambda_q_constr` | Scaling limit $t \to 0, \infty$ proved without $p=q$ restriction | `FAITHFUL` |
-| Lemma 9 (iii) (449, 467–481) | `not_isEigenvalue_of_le_Lambda_q`, `neumann_isEigenvalue_at_Lambda_q_constr_unitBallR2` | Bounded preconnected Lipschitz domain $\Omega$, `(C1)`, `(C2)`, $1 < p, q < \infty$, $\lambda \le \Lambda_q$ | No eigenvalue in $(-\infty, \Lambda_q]$ over unconstrained $\Lambda_q$; constrained-$\mathcal{C}$ statement refuted on `unitBallR2` | `Lambda_q`, `Lambda_q_constr`, `IsEigenvalue` | Repaired over unconstrained $\Lambda_q$ with counterexample in `ErrataCounterexamples.lean` | `SOURCE_ERRATA_REPAIRED (with counterexample in `## Formalization Notes`)` |
+| Lemma 9 (iii) (449, 467–481) | `not_isEigenvalue_of_le_Lambda_q`, `neumann_isEigenvalue_at_Lambda_q_constr_unitBallR2` | Bounded preconnected Lipschitz domain $\Omega$, `(C1)`, `(C2)`, $1 < p, q < \infty$, $\lambda \le \Lambda_q$ | No eigenvalue in $(-\infty, \Lambda_q]$ over unconstrained $\Lambda_q$; constrained-$\mathcal{C}$ statement refuted on `unitBallR2` | `Lambda_q`, `Lambda_q_constr`, `IsEigenvalue` | Repaired over unconstrained $\Lambda_q$ with counterexample in `ErrataCounterexamples.lean` | `REPAIRED` (with counterexample in `## Formalization Notes`) |
 | Lemma 10 (499–502) | `isNormCoercive_rayleighFunctional_of_lt` | Bounded preconnected Lipschitz domain $\Omega$, `(C1)`, `(C2)`, $1 < q < p < \infty$, $\lambda > 0$ | Norm coercivity of `rayleighFunctional` on $W$ | `rayleighFunctional`, `IsNormCoercive` | Exact exponent comparison $q < p$ via `w1pToW1pOfLe` | `FAITHFUL` |
 | Lemma 11 (523–525) | `tendsto_K_q_W_of_tendsto_toWeakSpace`, `isWeakSeqLowerSemicontinuous_rayleighFunctional`, `isEigenvalue_of_lt_of_gt_Lambda_q` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`, `(C2)`, $1 < q < p < \infty$, $\lambda > \Lambda_q$ | Weak sequential l.s.c. and direct-method minimizer giving an eigenvalue for $\lambda > \Lambda_q$ | `rayleighFunctional`, `IsWeakSeqLowerSemicontinuous`, `IsEigenvalue`, `Lambda_q` | Stated over unconstrained $\Lambda_q$ where $\lambda > \Lambda_q \implies \inf J_\lambda < 0$ holds | `FAITHFUL` |
-| Lemma 12 (586–600) | `nehariSet_nonempty_of_gt_Lambda_q`, `bddAbove_norm_of_minimizingSeq_nehariSet`, `nehariInf_pos`, `exists_isMinOn_nehariSet` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`, `(C2)`, $1 < p < q < \infty$, $\lambda > \Lambda_q$ | Nonemptiness of $\mathcal{N}_\lambda$, norm boundedness of minimizing sequences, $\eta_\lambda > 0$, and attainment on $\mathcal{N}_\lambda$ | `nehariSet`, `nehariConstraint`, `nehariInf`, `rayleighFunctional` | Exact Nehari-manifold rescaling and weak/strong compactness proof | `FAITHFUL` |
-| Lemma 13 (720–722) | `isEigenvalue_of_gt_of_gt_Lambda_q` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`, `(C2)`, $1 < p < q < \infty$, $\lambda > \Lambda_q$ | Lagrange multiplier $\mu = 0$ via $\langle g'_\lambda(u_*), u_* \rangle < 0$, yielding an eigenfunction | `nehariSet`, `nehariConstraintFDeriv`, `IsEigenvalue` | Uses Mathlib `IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt_1d` | `FAITHFUL` |
-| Theorem 1 (183–185) | `isEigenvalue_iff_gt_Lambda_q`, `neumann_isEigenvalue_at_Lambda_q_constr_unitBallR2` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`, `(C2)`, $1 < p, q < \infty$, $p \ne q$ | Spectrum equals $(\Lambda_q, \infty)$ over unconstrained $\Lambda_q$; constrained-$\mathcal{C}$ statement refuted on `unitBallR2` | `IsEigenvalue`, `Lambda_q`, `Lambda_q_constr` | Combines Lemma 9 (iii), Lemma 11, and Lemma 13 | `SOURCE_ERRATA_REPAIRED (with counterexample in `## Formalization Notes`)` |
-| Corollary 1 (187–193) | `isEigenvalue_steklov_iff_gt_Gamma_q`, `isEigenvalue_neumann_iff_gt_Pi_q`, `steklov_exists_isEigenvalue_at_Lambda_q_constr_unitBallR2`, `neumann_isEigenvalue_at_Lambda_q_constr_unitBallR2` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`, $1 < p, q < \infty$, $p \ne q$ | Steklov ($m \equiv 0, \rho \equiv 1$) and Neumann ($m \equiv 1, \rho \equiv 0$) spectra equal $(\Gamma_q, \infty)$ and $(\Pi_q, \infty)$ over unconstrained $\Lambda_q$; constrained-$\mathcal{C}$ versions refuted | `Lambda_q`, `Lambda_q_constr`, `IsEigenvalue` | Both (i) and (ii) proved unconstrained and refuted constrained on `unitBallR2` | `SOURCE_ERRATA_REPAIRED (with counterexample in `## Formalization Notes`)` |
+| Lemma 12 (586–600) | `nehariSet_nonempty_of_gt_Lambda_q`, `bddAbove_norm_of_minimizingSeq_nehariSet`, `nehariInf_pos`, `exists_isMinOn_nehariSet` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`, `(C2)`, $1 < p < q < \infty$, $\lambda > \Lambda_q$ | Nonemptiness of $\mathcal{N}_\lambda$, norm boundedness of minimizing sequences, $m_\lambda > 0$, and attainment on $\mathcal{N}_\lambda$ | `NehariSet`, `nehariConstraint`, `nehariInf`, `rayleighFunctional` | Exact Nehari-manifold rescaling and weak/strong compactness proof | `FAITHFUL` |
+| Lemma 13 (720–722) | `isEigenvalue_of_gt_of_gt_Lambda_q` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`, `(C2)`, $1 < p < q < \infty$, $\lambda > \Lambda_q$ | Lagrange multiplier $\mu = 0$ via $\langle g'_\lambda(u_*), u_* \rangle < 0$, yielding an eigenfunction | `NehariSet`, `nehariConstraintFDeriv`, `IsEigenvalue` | Uses Mathlib `IsLocalExtrOn.exists_multipliers_of_hasStrictFDerivAt_1d` | `FAITHFUL` |
+| Theorem 1 (183–185) | `isEigenvalue_iff_gt_Lambda_q`, `neumann_isEigenvalue_at_Lambda_q_constr_unitBallR2` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`, `(C2)`, $1 < p, q < \infty$, $p \ne q$ | Spectrum equals $(\Lambda_q, \infty)$ over unconstrained $\Lambda_q$; constrained-$\mathcal{C}$ statement refuted on `unitBallR2` | `IsEigenvalue`, `Lambda_q`, `Lambda_q_constr` | Combines Lemma 9 (iii), Lemma 11, and Lemma 13 | `REPAIRED` (with counterexample in `## Formalization Notes`) |
+| Corollary 1 (187–193) | `isEigenvalue_steklov_iff_gt_Gamma_q`, `isEigenvalue_neumann_iff_gt_Pi_q`, `steklov_exists_isEigenvalue_at_Lambda_q_constr_unitBallR2`, `neumann_isEigenvalue_at_Lambda_q_constr_unitBallR2` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`, $1 < p, q < \infty$, $p \ne q$ | Steklov ($m \equiv 0, \rho \equiv 1$) and Neumann ($m \equiv 1, \rho \equiv 0$) spectra equal $(\Gamma_q, \infty)$ and $(\Pi_q, \infty)$ over unconstrained $\Lambda_q$; constrained-$\mathcal{C}$ versions refuted | `Lambda_q`, `Lambda_q_constr`, `IsEigenvalue` | Both (i) and (ii) proved unconstrained and refuted constrained on `unitBallR2` | `REPAIRED` (with counterexample in `## Formalization Notes`) |
 | Proposition 14 (782–784) | `exists_subseq_tendsto_of_bddAbove_of_fderiv_tendsto` | $N \ge 2$, bounded Lipschitz domain $\Omega$, `(C1)`, `(C3)`–`(C5)`, $1 < p, q < \infty$, $(u_n)$ bounded in $W$ with $J'(u_n) \to 0$ | Strong convergent subsequence in $W$ | `nonlinearFunctional`, `TauCeti.PDE.tendsto_gradient_of_pLaplacePairing_sub_tendsto` | Full $(S_+)$-type $(p,q)$-Laplacian proof via compact subcritical traces | `FAITHFUL` |
-| Theorem 2 (200–208) | `exists_weakSolution_of_lt_Lambda_q`, `exists_nonresonance_weak_solution_witness_unitBallR2`, `not_exists_weakSolution_below_Lambda_q_constr_unitBallR2` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`–`(C5)`, $1 < p, q < \infty$, uniform asymptotic bounds with $\max\{\lambda,\mu\} < \Lambda_q$ | Existence of a weak solution in $W$; non-vacuity witness on `unitBallR2`; constrained-$\mathcal{C}$ version refuted on `unitBallR2` | `UniformAsymptoticRpowBound`, `nonlinearFunctional`, `IsWeakSolution`, `Lambda_q` | Repaired over unconstrained $\Lambda_q$; Ekeland + Proposition 14 minimization | `SOURCE_ERRATA_REPAIRED (with counterexample in `## Formalization Notes`)` |
-| Theorem 3 & Figure 1 (212–249) | `exists_weakSolution_of_below_steklov_neumann_line`, `exists_nonresonance_weak_solution_witness_unitBallR2`, `not_exists_weakSolution_below_constr_line_unitBallR2` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`–`(C5)`, $1 < p, q < \infty$, uniform asymptotic bounds in shaded region $R$ ($\lambda < \Pi_q$, $\mu < \Gamma_q$, $\Pi_q\mu + \Gamma_q\lambda < \Pi_q\Gamma_q$) | Existence of a weak solution in $W$; constrained-$\mathcal{C}$ version refuted on `unitBallR2` | `UniformAsymptoticRpowBound`, `nonlinearFunctional`, `IsWeakSolution`, `Lambda_q` | Repaired over unconstrained $\Pi_q, \Gamma_q$; Figure 1 region $R$ including negative quadrant verified | `SOURCE_ERRATA_REPAIRED (with counterexample in `## Formalization Notes`)` |
+| Theorem 2 (200–208) | `exists_weakSolution_of_lt_Lambda_q`, `exists_nonresonance_weak_solution_witness_unitBallR2`, `not_exists_weakSolution_below_Lambda_q_constr_unitBallR2` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`–`(C5)`, $1 < p, q < \infty$, uniform asymptotic bounds with $\max\{\lambda,\mu\} < \Lambda_q$ | Existence of a weak solution in $W$; non-vacuity witness on `unitBallR2`; constrained-$\mathcal{C}$ version refuted on `unitBallR2` | `UniformAsymptoticRpowBound`, `nonlinearFunctional`, `IsWeakSolution`, `Lambda_q` | Repaired over unconstrained $\Lambda_q$; Ekeland + Proposition 14 minimization | `REPAIRED` (with counterexample in `## Formalization Notes`) |
+| Theorem 3 & Figure 1 (212–249) | `exists_weakSolution_of_below_steklov_neumann_line`, `exists_nonresonance_weak_solution_witness_unitBallR2`, `not_exists_weakSolution_below_constr_line_unitBallR2` | $N \ge 2$, bounded preconnected Lipschitz domain $\Omega$, `(C1)`–`(C5)`, $1 < p, q < \infty$, uniform asymptotic bounds in shaded region $R$ ($\lambda < \Pi_q$, $\mu < \Gamma_q$, $\Pi_q\mu + \Gamma_q\lambda < \Pi_q\Gamma_q$) | Existence of a weak solution in $W$; constrained-$\mathcal{C}$ version refuted on `unitBallR2` | `UniformAsymptoticRpowBound`, `nonlinearFunctional`, `IsWeakSolution`, `Lambda_q` | Repaired over unconstrained $\Pi_q, \Gamma_q$; Figure 1 region $R$ including negative quadrant verified | `REPAIRED` (with counterexample in `## Formalization Notes`) |

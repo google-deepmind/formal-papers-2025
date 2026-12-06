@@ -16,6 +16,7 @@ public import PaperLib.Optimization.LinearProgramming.UnrestrictedDual
 public import Mathlib.Data.Matrix.ColumnRowPartitioned
 
 import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Graph Modeling and Classical Benders Decomposition (`arXiv:2508.01100`, Sections 2.1–2.2)
@@ -28,14 +29,14 @@ Algorithm 1 bound/convergence guarantees from Brahmbhatt, Cole, Zavala, and Avra
 ## Main declarations
 
 - `OptiGraph`, `OptiGraph.IsFeasible`, `OptiGraph.optVal`,
-  `OptiGraph.DependsOnlyOnEdgeNodes`: hypergraph-structured optimization problem (`eq:optigraph`).
+  `OptiGraph.DependsOnlyOnEdgeNodes`: hypergraph-structured optimization problem (Eq. (1)).
 - `StructuredBendersLP`, `StructuredBendersLP.toOptiGraph`,
-  `StructuredBendersLP.toOptiGraph_optVal_eq`: structured two-level LP (`eq:BD`) and its exact
+  `StructuredBendersLP.toOptiGraph_optVal_eq`: structured two-level LP (Eq. (2)) and its exact
   equivalence with a star-shaped `OptiGraph`.
 - `StructuredBendersLP.SubproblemFeasible`, `StructuredBendersLP.subproblemVal`,
   `StructuredBendersLP.subproblemVal_eq_infimalValue`,
   `StructuredBendersLP.monolithic_optVal_eq_recourse_optVal`: copy-variable subproblem
-  (`eq:BD_sub`), canonical `Optimization.infimalValue` bridge, and monolithic-to-recourse
+  (Eq. (4)), canonical `Optimization.infimalValue` bridge, and monolithic-to-recourse
   equivalence.
 - `PolyhedralSubproblem`, `PolyhedralSubproblem.IsDualFeasible`,
   `PolyhedralSubproblem.isBendersCut_classicalCut`,
@@ -44,17 +45,16 @@ Algorithm 1 bound/convergence guarantees from Brahmbhatt, Cole, Zavala, and Avra
   and global Benders cut validity (`Optimization.IsBendersCut`).
 - `MultiCutMasterFeasible`, `multiCutMasterLowerBound`, `singleCutMasterLowerBound`,
   `singleCutMasterLowerBound_le_multiCutMasterLowerBound`, `BendersIterate`,
-  `BendersIterate.lowerBound_mono_step`, `BendersIterate.ub_antitone_step`,
-  `BendersIterate.bounds_bracket`, `BendersIterate.eps_optimal_of_gap_le`: multi-cut vs.
-  single-cut dominance and Algorithm 1 (`alg: benders`) monotonicity and termination certificates
-  via `PaperLib.Optimization.Benders.Basic`.
+  `MultiCutBendersIterate`, `MultiCutBendersIterate.lowerBound_mono_step`,
+  `MultiCutBendersIterate.ub_antitone_step`, `MultiCutBendersIterate.bounds_bracket`,
+  `MultiCutBendersIterate.eps_optimal_of_gap_le`: multi-cut vs. single-cut dominance and
+  Algorithm 1 (`main.tex:221-241`) monotonicity and termination certificates via
+  `PaperLib.Optimization.Benders.Basic`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2508.01100`), Section 2.1
-  (`\eqref{eq:optigraph}`, Figure `\ref{fig:optigraph}`), Section 2.2 (`\eqref{eq:BD}`,
-  `\eqref{eq:BD_master}`, `\eqref{eq:BD_sub}`, Algorithm `\ref{alg: benders}`), and Figure
-  `\ref{fig:graph_representation}`.
+- `main.tex` (`arXiv:2508.01100`), Section 2.1 (Eq. (1a)–(1c), Figure 1), Section 2.2
+  (Eq. (2), Eq. (3), Eq. (4), Algorithm 1), and Figure 2.
 
 ## Formalization Notes
 
@@ -62,14 +62,16 @@ None for the mathematical statements formalized in this module (note the routine
 `\lambda^i_m` in `main.tex:217`, denoting `\lambda^i_w` as in `main.tex:214` and `main.tex:231`).
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 open scoped BigOperators
 
 namespace Papers.arxiv_2508_01100
 
-/-! ### 1. OptiGraph Abstraction (`eq:optigraph`, Section 2.1) -/
+open PaperLib
+
+/-! ### 1. OptiGraph Abstraction (Eq. (1), Section 2.1) -/
 
 section OptiGraphSection
 
@@ -92,7 +94,7 @@ variable {N E : Type*} {nVar : N → Type*}
 
 /-- Feasibility of a node-variable assignment `x` in an `OptiGraph`: all node constraints and
 edge linking constraints `0 ≤ g_e(x)` hold. -/
-def IsFeasible (G : OptiGraph N E nVar) (x : ∀ n : N, nVar n → ℝ) : Prop :=
+@[expose] def IsFeasible (G : OptiGraph N E nVar) (x : ∀ n : N, nVar n → ℝ) : Prop :=
   (∀ n : N, x n ∈ G.nodeSet n) ∧ ∀ e : E, 0 ≤ G.edgeCon e x
 
 lemma isFeasible_def (G : OptiGraph N E nVar) (x : ∀ n : N, nVar n → ℝ) :
@@ -103,13 +105,13 @@ theorem isFeasible_iff {G : OptiGraph N E nVar} {x : ∀ n : N, nVar n → ℝ} 
     G.IsFeasible x ↔ (∀ n : N, x n ∈ G.nodeSet n) ∧ ∀ e : E, 0 ≤ G.edgeCon e x := Iff.rfl
 
 theorem IsFeasible.node_mem {G : OptiGraph N E nVar} {x : ∀ n : N, nVar n → ℝ}
-    (hx : G.IsFeasible x) (n : N) : x n ∈ G.nodeSet n := hx.1 n
+    (hx : G.IsFeasible x) (n : N) : x n ∈ G.nodeSet n := hx.left n
 
 theorem IsFeasible.edge_nonneg {G : OptiGraph N E nVar} {x : ∀ n : N, nVar n → ℝ}
-    (hx : G.IsFeasible x) (e : E) : 0 ≤ G.edgeCon e x := hx.2 e
+    (hx : G.IsFeasible x) (e : E) : 0 ≤ G.edgeCon e x := hx.right e
 
 /-- The feasible set `{x | G.IsFeasible x}` of `G`. -/
-def feasibleSet (G : OptiGraph N E nVar) : Set (∀ n : N, nVar n → ℝ) :=
+@[expose] def feasibleSet (G : OptiGraph N E nVar) : Set (∀ n : N, nVar n → ℝ) :=
   {x | G.IsFeasible x}
 
 lemma feasibleSet_def (G : OptiGraph N E nVar) :
@@ -121,7 +123,7 @@ theorem mem_feasibleSet_iff {G : OptiGraph N E nVar} {x : ∀ n : N, nVar n → 
 
 /-- Hyperedge locality predicate: each linking constraint `G.edgeCon e` depends only on the
 decision variables of nodes `n ∈ G.edgeNodes e`. -/
-def DependsOnlyOnEdgeNodes (G : OptiGraph N E nVar) : Prop :=
+@[expose] def DependsOnlyOnEdgeNodes (G : OptiGraph N E nVar) : Prop :=
   ∀ e : E, ∀ x y : (∀ n : N, nVar n → ℝ),
     (∀ n ∈ G.edgeNodes e, x n = y n) → G.edgeCon e x = G.edgeCon e y
 
@@ -137,7 +139,7 @@ theorem dependsOnlyOnEdgeNodes_iff {G : OptiGraph N E nVar} :
         (∀ n ∈ G.edgeNodes e, x n = y n) → G.edgeCon e x = G.edgeCon e y := Iff.rfl
 
 /-- Optimal objective value `sInf (G.obj '' G.feasibleSet)` of `G`. -/
-noncomputable def optVal (G : OptiGraph N E nVar) : ℝ :=
+@[expose] noncomputable def optVal (G : OptiGraph N E nVar) : ℝ :=
   sInf (G.obj '' G.feasibleSet)
 
 lemma optVal_def (G : OptiGraph N E nVar) :
@@ -157,7 +159,7 @@ end OptiGraph
 
 end OptiGraphSection
 
-/-! ### 2. Structured Two-Level Benders LP and Star-Graph Reduction (`eq:BD`) -/
+/-! ### 2. Structured Two-Level Benders LP and Star-Graph Reduction (Eq. (2)) -/
 
 section StructuredBenders
 
@@ -165,7 +167,7 @@ universe u
 
 /-- Node variable dimension map for a two-level star graph with root `none` (`nm`) and leaves
 `some w` (`nw w`). -/
-def starNodeVar (nm : Type u) {W : Type*} (nw : W → Type u) : Option W → Type u
+@[expose] def starNodeVar (nm : Type u) {W : Type*} (nw : W → Type u) : Option W → Type u
   | none => nm
   | some w => nw w
 
@@ -179,7 +181,7 @@ theorem starNodeVar_some (nm : Type u) {W : Type*} (nw : W → Type u) (w : W) :
 
 /-- Node assignment builder on a two-level star graph from master vector `xm` and subproblem
 vectors `xw`. -/
-def starAssign {nm : Type u} {W : Type*} {nw : W → Type u}
+@[expose] def starAssign {nm : Type u} {W : Type*} {nw : W → Type u}
     (xm : nm → ℝ) (xw : ∀ w : W, nw w → ℝ) : ∀ n : Option W, starNodeVar nm nw n → ℝ
   | none => xm
   | some w => xw w
@@ -194,7 +196,7 @@ theorem starAssign_some {nm : Type u} {W : Type*} {nw : W → Type u}
     (xm : nm → ℝ) (xw : ∀ w : W, nw w → ℝ) (w : W) :
     starAssign xm xw (some w) = xw w := rfl
 
-/-- Structured block-separable linear program (`eq:BD`) with master variables `x_m ∈ 𝒳_m`,
+/-- Structured block-separable linear program (Eq. (2)) with master variables `x_m ∈ 𝒳_m`,
 subproblem variables `x_w ∈ 𝒳_w`, and linking constraints `C_w x_m + D_w x_w ≤ q_w` for `w ∈ W`.
 -/
 structure StructuredBendersLP (nm W : Type*) (nw mLink : W → Type*) where
@@ -217,8 +219,8 @@ namespace StructuredBendersLP
 
 variable {nm W : Type*} {nw mLink : W → Type*}
 
-/-- Monolithic feasibility of `(xm, xw)` for `StructuredBendersLP` (`eq:BD`). -/
-def IsFeasible [Fintype nm] [∀ w, Fintype (nw w)]
+/-- Monolithic feasibility of `(xm, xw)` for `StructuredBendersLP` (Eq. (2)). -/
+@[expose] def IsFeasible [Fintype nm] [∀ w, Fintype (nw w)]
     (P : StructuredBendersLP nm W nw mLink) (xm : nm → ℝ) (xw : ∀ w : W, nw w → ℝ) : Prop :=
   xm ∈ P.Xm ∧ (∀ w, xw w ∈ P.Xw w) ∧
     ∀ w i, (P.Cw w *ᵥ xm + P.Dw w *ᵥ xw w) i ≤ P.qw w i
@@ -235,7 +237,7 @@ theorem isFeasible_iff [Fintype nm] [∀ w, Fintype (nw w)]
       ∀ w i, (P.Cw w *ᵥ xm + P.Dw w *ᵥ xw w) i ≤ P.qw w i := Iff.rfl
 
 /-- Monolithic objective `c_mᵀ x_m + ∑ w, c_wᵀ x_w`. -/
-def obj [Fintype nm] [Fintype W] [∀ w, Fintype (nw w)]
+@[expose] def obj [Fintype nm] [Fintype W] [∀ w, Fintype (nw w)]
     (P : StructuredBendersLP nm W nw mLink) (xm : nm → ℝ) (xw : ∀ w : W, nw w → ℝ) : ℝ :=
   P.cm ⬝ᵥ xm + ∑ w : W, P.cw w ⬝ᵥ xw w
 
@@ -249,7 +251,7 @@ theorem obj_apply [Fintype nm] [Fintype W] [∀ w, Fintype (nw w)]
     P.obj xm xw = P.cm ⬝ᵥ xm + ∑ w : W, P.cw w ⬝ᵥ xw w := rfl
 
 /-- Monolithic optimal value `sInf` of `P.obj` over feasible `(xm, xw)`. -/
-noncomputable def optVal [Fintype nm] [Fintype W] [∀ w, Fintype (nw w)]
+@[expose] noncomputable def optVal [Fintype nm] [Fintype W] [∀ w, Fintype (nw w)]
     (P : StructuredBendersLP nm W nw mLink) : ℝ :=
   sInf {z : ℝ | ∃ xm xw, P.IsFeasible xm xw ∧ z = P.obj xm xw}
 
@@ -257,22 +259,22 @@ lemma optVal_def [Fintype nm] [Fintype W] [∀ w, Fintype (nw w)]
     (P : StructuredBendersLP nm W nw mLink) :
     P.optVal = sInf {z : ℝ | ∃ xm xw, P.IsFeasible xm xw ∧ z = P.obj xm xw} := rfl
 
-/-- Star-graph `OptiGraph` representation of `P` (Figure `\ref{fig:graph_representation}`):
+/-- Star-graph `OptiGraph` representation of `P` (Figure 2, `main.tex:488-493`):
 root node `none` holds master variables `x_m`, leaf nodes `some w` hold subproblem variables `x_w`,
 and edge `⟨w, i⟩` connects `{none, some w}` with `q_{w,i} - (C_w x_m + D_w x_w)_i ≥ 0`. -/
-def toOptiGraph {nm : Type u} {W : Type*} {nw : W → Type u} {mLink : W → Type*}
+@[expose] def toOptiGraph {nm : Type u} {W : Type*} {nw : W → Type u} {mLink : W → Type*}
     [Fintype nm] [Fintype W] [∀ w, Fintype (nw w)] [DecidableEq W]
     (P : StructuredBendersLP nm W nw mLink) :
     OptiGraph (Option W) (Σ w : W, mLink w) (starNodeVar nm nw) where
   nodeSet
     | none => P.Xm
     | some w => P.Xw w
-  edgeNodes e := {none, some e.1}
+  edgeNodes e := {none, some e.fst}
   obj x := P.obj (x none) (fun w ↦ x (some w))
-  edgeCon e x := P.qw e.1 e.2 - (P.Cw e.1 *ᵥ x none + P.Dw e.1 *ᵥ x (some e.1)) e.2
+  edgeCon e x := P.qw e.fst e.snd - (P.Cw e.fst *ᵥ x none + P.Dw e.fst *ᵥ x (some e.fst)) e.snd
 
 /-- Every edge constraint of `P.toOptiGraph` depends only on the two incident nodes `{none,
-some e.1}`. -/
+some e.fst}`. -/
 theorem toOptiGraph_dependsOnlyOnEdgeNodes {nm : Type u} {W : Type*} {nw : W → Type u}
     {mLink : W → Type*} [Fintype nm] [Fintype W] [∀ w, Fintype (nw w)] [DecidableEq W]
     (P : StructuredBendersLP nm W nw mLink) :
@@ -316,11 +318,11 @@ theorem toOptiGraph_optVal_eq {nm : Type u} {W : Type*} {nw : W → Type u} {mLi
     refine ⟨starAssign xm xw, (P.toOptiGraph_isFeasible_iff _).mpr ?_, rfl⟩
     simpa using hx
 
-/-! ### 3. Copy-Variable Subproblems and Monolithic-to-Recourse Equivalence (`eq:BD_sub`) -/
+/-! ### 3. Copy-Variable Subproblems and Monolithic-to-Recourse Equivalence (Eq. (4)) -/
 
 /-- Feasibility of `(xw, zw)` in the copy-variable subproblem `w` at fixed master decision
-`xmBar` (`eq:BD_sub`): `xw ∈ 𝒳_w`, `C_w z_w + D_w x_w ≤ q_w`, and `z_w = \bar{x}_m`. -/
-def SubproblemFeasible [Fintype nm] (P : StructuredBendersLP nm W nw mLink) (w : W)
+`xmBar` (Eq. (4)): `xw ∈ 𝒳_w`, `C_w z_w + D_w x_w ≤ q_w`, and `z_w = \bar{x}_m`. -/
+@[expose] def SubproblemFeasible [Fintype nm] (P : StructuredBendersLP nm W nw mLink) (w : W)
     [Fintype (nw w)] (xmBar : nm → ℝ) (xw : nw w → ℝ) (zw : nm → ℝ) : Prop :=
   xw ∈ P.Xw w ∧ (∀ i, (P.Cw w *ᵥ zw + P.Dw w *ᵥ xw) i ≤ P.qw w i) ∧ zw = xmBar
 
@@ -346,18 +348,18 @@ theorem exists_subproblemFeasible_zw_iff [Fintype nm] {P : StructuredBendersLP n
   · rintro ⟨hxw, hlink⟩
     exact ⟨xmBar, hxw, hlink, rfl⟩
 
-/-- Optimal value `\overline{φ}_w(\bar{x}_m)` of the copy-variable subproblem `w` (`eq:BD_sub`).
--/
+/-- Optimal value `\overline{φ}_w(\bar{x}_m)` of the copy-variable subproblem `w` (Eq. (4)). -/
+@[expose]
 noncomputable def subproblemVal [Fintype nm] (P : StructuredBendersLP nm W nw mLink) (w : W)
     [Fintype (nw w)] (xmBar : nm → ℝ) : ℝ :=
-  sInf ((fun p : (nw w → ℝ) × (nm → ℝ) ↦ P.cw w ⬝ᵥ p.1) ''
-    {p | P.SubproblemFeasible w xmBar p.1 p.2})
+  sInf ((fun p : (nw w → ℝ) × (nm → ℝ) ↦ P.cw w ⬝ᵥ p.fst) ''
+    {p | P.SubproblemFeasible w xmBar p.fst p.snd})
 
 lemma subproblemVal_def [Fintype nm] (P : StructuredBendersLP nm W nw mLink) (w : W)
     [Fintype (nw w)] (xmBar : nm → ℝ) :
     P.subproblemVal w xmBar =
-      sInf ((fun p : (nw w → ℝ) × (nm → ℝ) ↦ P.cw w ⬝ᵥ p.1) ''
-        {p | P.SubproblemFeasible w xmBar p.1 p.2}) := rfl
+      sInf ((fun p : (nw w → ℝ) × (nm → ℝ) ↦ P.cw w ⬝ᵥ p.fst) ''
+        {p | P.SubproblemFeasible w xmBar p.fst p.snd}) := rfl
 
 /-- Bridge from `StructuredBendersLP.subproblemVal` to `Optimization.infimalValue`
 (`PaperLib.Optimization.Benders.Basic`). -/
@@ -366,9 +368,9 @@ theorem subproblemVal_eq_infimalValue [Fintype nm] (P : StructuredBendersLP nm W
     P.subproblemVal w xmBar =
       Optimization.infimalValue
         {p : (nm → ℝ) × (nw w → ℝ) |
-          p.2 ∈ P.Xw w ∧ ∀ i, (P.Cw w *ᵥ p.1 + P.Dw w *ᵥ p.2) i ≤ P.qw w i}
-        (fun p ↦ P.cw w ⬝ᵥ p.2) xmBar := by
-  rw [subproblemVal_def, Optimization.infimalValue_def]
+          p.snd ∈ P.Xw w ∧ ∀ i, (P.Cw w *ᵥ p.fst + P.Dw w *ᵥ p.snd) i ≤ P.qw w i}
+        (fun p ↦ P.cw w ⬝ᵥ p.snd) xmBar := by
+  rw [subproblemVal_def, Optimization.infimalValue_apply]
   congr 1
   ext z
   constructor
@@ -379,18 +381,50 @@ theorem subproblemVal_eq_infimalValue [Fintype nm] (P : StructuredBendersLP nm W
 
 theorem subproblemVal_le [Fintype nm] {P : StructuredBendersLP nm W nw mLink} {w : W}
     [Fintype (nw w)] {xm : nm → ℝ} {xw : nw w → ℝ}
-    (hBdd : BddBelow ((fun p : (nw w → ℝ) × (nm → ℝ) ↦ P.cw w ⬝ᵥ p.1) ''
-      {p | P.SubproblemFeasible w xm p.1 p.2}))
+    (hBdd : BddBelow ((fun p : (nw w → ℝ) × (nm → ℝ) ↦ P.cw w ⬝ᵥ p.fst) ''
+      {p | P.SubproblemFeasible w xm p.fst p.snd}))
     (hxw : xw ∈ P.Xw w) (hlink : ∀ i, (P.Cw w *ᵥ xm + P.Dw w *ᵥ xw) i ≤ P.qw w i) :
     P.subproblemVal w xm ≤ P.cw w ⬝ᵥ xw :=
   csInf_le hBdd ⟨(xw, xm), ⟨hxw, hlink, rfl⟩, rfl⟩
 
 theorem le_subproblemVal [Fintype nm] {P : StructuredBendersLP nm W nw mLink} {w : W}
     [Fintype (nw w)] {xm : nm → ℝ} {m : ℝ}
-    (hNe : {p : (nw w → ℝ) × (nm → ℝ) | P.SubproblemFeasible w xm p.1 p.2}.Nonempty)
+    (hNe : {p : (nw w → ℝ) × (nm → ℝ) | P.SubproblemFeasible w xm p.fst p.snd}.Nonempty)
     (hLe : ∀ xw zw, P.SubproblemFeasible w xm xw zw → m ≤ P.cw w ⬝ᵥ xw) :
     m ≤ P.subproblemVal w xm :=
   le_csInf (hNe.image _) (by rintro _ ⟨⟨xw, zw⟩, hp, rfl⟩; exact hLe xw zw hp)
+
+open scoped Pointwise in
+private lemma sInf_eq_of_nonempty_iff_of_lowerBounds_eq {A B : Set ℝ}
+    (hNe : A.Nonempty ↔ B.Nonempty) (hLb : lowerBounds A = lowerBounds B) :
+    sInf A = sInf B := by
+  have hNegNe : (-A).Nonempty ↔ (-B).Nonempty := by
+    constructor
+    · rintro ⟨x, hx⟩
+      obtain ⟨y, hy⟩ := hNe.mp ⟨-x, hx⟩
+      exact ⟨-y, by simpa using hy⟩
+    · rintro ⟨x, hx⟩
+      obtain ⟨y, hy⟩ := hNe.mpr ⟨-x, hx⟩
+      exact ⟨-y, by simpa using hy⟩
+  have hUb : upperBounds (-A) = upperBounds (-B) := by
+    ext x
+    simp only [mem_upperBounds, Set.mem_neg]
+    have hx : -x ∈ lowerBounds A ↔ -x ∈ lowerBounds B := by rw [hLb]
+    simpa [mem_lowerBounds, neg_le] using hx
+  have hBdd : BddAbove (-A) ↔ BddAbove (-B) := by
+    simp [BddAbove, hUb]
+  rw [Real.sInf_def, Real.sInf_def]
+  congr 1
+  rw [Real.sSup_def, Real.sSup_def]
+  split_ifs with h1 h2 h3
+  · have h1LUB := Classical.choose_spec (Real.exists_isLUB h1.1 h1.2)
+    have h2LUB := Classical.choose_spec (Real.exists_isLUB h2.1 h2.2)
+    have h2LUB' : IsLUB (-A) (Classical.choose (Real.exists_isLUB h2.1 h2.2)) := by
+      simpa [IsLUB, IsLeast, hUb] using h2LUB
+    exact h1LUB.unique h2LUB'
+  · exact absurd ⟨hNegNe.mp h1.1, hBdd.mp h1.2⟩ h2
+  · exact absurd ⟨hNegNe.mpr h3.1, hBdd.mpr h3.2⟩ h1
+  · rfl
 
 /-- **Monolithic-to-recourse equivalence**: the monolithic infimal value of `P` equals the
 infimal value of `c_mᵀ x_m + ∑ w, P.subproblemVal w x_m` over master points `x_m ∈ P.Xm`
@@ -398,9 +432,9 @@ admitting feasible subproblem completions, when each subproblem is bounded below
 theorem monolithic_optVal_eq_recourse_optVal [Fintype nm] [Fintype W] [∀ w, Fintype (nw w)]
     (P : StructuredBendersLP nm W nw mLink)
     (hBdd : ∀ (xm : nm → ℝ) (w : W),
-      {p : (nw w → ℝ) × (nm → ℝ) | P.SubproblemFeasible w xm p.1 p.2}.Nonempty →
-      BddBelow ((fun p : (nw w → ℝ) × (nm → ℝ) ↦ P.cw w ⬝ᵥ p.1) ''
-        {p | P.SubproblemFeasible w xm p.1 p.2})) :
+      {p : (nw w → ℝ) × (nm → ℝ) | P.SubproblemFeasible w xm p.fst p.snd}.Nonempty →
+      BddBelow ((fun p : (nw w → ℝ) × (nm → ℝ) ↦ P.cw w ⬝ᵥ p.fst) ''
+        {p | P.SubproblemFeasible w xm p.fst p.snd})) :
     P.optVal =
       sInf ((fun xm ↦ P.cm ⬝ᵥ xm + ∑ w : W, P.subproblemVal w xm) ''
         {xm ∈ P.Xm | ∀ w : W, ∃ xw zw, P.SubproblemFeasible w xm xw zw}) := by
@@ -410,138 +444,81 @@ theorem monolithic_optVal_eq_recourse_optVal [Fintype nm] [Fintype W] [∀ w, Fi
   let Z : Set ℝ := {z : ℝ | ∃ xm xw, P.IsFeasible xm xw ∧ z = P.obj xm xw}
   rw [optVal_def]
   change sInf Z = sInf (f '' M)
-  by_cases hM : M.Nonempty
-  · have hZ : Z.Nonempty := by
-      rcases hM with ⟨xm, hxm, hsub⟩
+  have hNe : Z.Nonempty ↔ (f '' M).Nonempty := by
+    constructor
+    · rintro ⟨_, xm, xw, hFeas, rfl⟩
+      have hxM : xm ∈ M :=
+        ⟨hFeas.left, fun w ↦ ⟨xw w, xm, hFeas.right.left w, hFeas.right.right w, rfl⟩⟩
+      exact ⟨f xm, xm, hxM, rfl⟩
+    · rintro ⟨_, xm, ⟨hxm, hsub⟩, rfl⟩
       choose xw zw hsub_eq using hsub
-      refine ⟨P.obj xm xw, xm, xw, ⟨hxm, fun w ↦ (hsub_eq w).1, fun w i ↦ ?_⟩, rfl⟩
+      refine ⟨P.obj xm xw, xm, xw, ⟨hxm, fun w ↦ (hsub_eq w).left, fun w i ↦ ?_⟩, rfl⟩
       rcases hsub_eq w with ⟨_, hlink, hzw⟩
       simpa [hzw] using hlink i
-    have hZ_bdd : BddBelow Z ↔ BddBelow (f '' M) := by
-      constructor
-      · rintro ⟨L, hL⟩
-        refine ⟨L, ?_⟩
-        rintro _ ⟨xm, ⟨hxm, hsub⟩, rfl⟩
-        have hSubNe : ∀ w,
-            {p : (nw w → ℝ) × (nm → ℝ) | P.SubproblemFeasible w xm p.1 p.2}.Nonempty := by
-          intro w
-          rcases hsub w with ⟨xw, zw, hp⟩
-          exact ⟨(xw, zw), hp⟩
-        refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-        let δ : ℝ := ε / ((Fintype.card W : ℝ) + 1)
-        have hδ : 0 < δ := div_pos hε (by positivity)
-        have hPick : ∀ w : W, ∃ xw : nw w → ℝ,
-            (∃ zw, P.SubproblemFeasible w xm xw zw) ∧
-              P.cw w ⬝ᵥ xw < P.subproblemVal w xm + δ := by
-          intro w
-          obtain ⟨_, ⟨⟨xw, zw⟩, hp, rfl⟩, hlt⟩ := exists_lt_of_csInf_lt
-            ((hSubNe w).image (fun p : (nw w → ℝ) × (nm → ℝ) ↦ P.cw w ⬝ᵥ p.1))
-            (lt_add_of_pos_right _ hδ)
-          rw [← P.subproblemVal_def w xm] at hlt
-          exact ⟨xw, ⟨zw, hp⟩, hlt⟩
-        choose xw hxw_feas hxw_lt using hPick
-        have hFeas : P.IsFeasible xm xw := by
-          refine ⟨hxm, fun w ↦ (exists_subproblemFeasible_zw_iff.mp (hxw_feas w)).1, fun w i ↦ ?_⟩
-          exact (exists_subproblemFeasible_zw_iff.mp (hxw_feas w)).2 i
-        have hL_le : L ≤ P.obj xm xw := hL ⟨xm, xw, hFeas, rfl⟩
-        have hSum_lt : ∑ w : W, P.cw w ⬝ᵥ xw w ≤
-            ∑ w : W, (P.subproblemVal w xm + δ) :=
-          Finset.sum_le_sum fun w _ ↦ (hxw_lt w).le
-        have hCard_mul : (Fintype.card W : ℝ) * δ ≤ ε := by
-          dsimp [δ]
-          have hpos : (0 : ℝ) < (Fintype.card W : ℝ) + 1 := by positivity
-          rw [mul_div_assoc', div_le_iff₀ hpos]
-          nlinarith
-        have hObj_le : P.obj xm xw ≤ f xm + ε := by
-          rw [obj_apply]
-          dsimp [f]
-          calc P.cm ⬝ᵥ xm + ∑ w : W, P.cw w ⬝ᵥ xw w
-              ≤ P.cm ⬝ᵥ xm + ∑ w : W, (P.subproblemVal w xm + δ) := add_le_add_right hSum_lt _
-            _ = P.cm ⬝ᵥ xm + ((∑ w : W, P.subproblemVal w xm) +
-                  (Fintype.card W : ℝ) * δ) := by
-                rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-            _ ≤ f xm + ε := by dsimp [f]; linarith
-        linarith
-      · rintro ⟨L, hL⟩
-        refine ⟨L, ?_⟩
-        rintro _ ⟨xm, xw, hFeas, rfl⟩
-        have hxM : xm ∈ M := ⟨hFeas.1, fun w ↦ ⟨xw w, xm, hFeas.2.1 w, hFeas.2.2 w, rfl⟩⟩
-        have hSubNe : ∀ w,
-            {p : (nw w → ℝ) × (nm → ℝ) | P.SubproblemFeasible w xm p.1 p.2}.Nonempty :=
-          fun w ↦ ⟨(xw w, xm), hFeas.2.1 w, hFeas.2.2 w, rfl⟩
-        have hf_le : f xm ≤ P.obj xm xw := by
-          dsimp [f]
-          refine add_le_add_right (Finset.sum_le_sum fun w _ ↦ ?_) _
-          exact P.subproblemVal_le (hBdd xm w (hSubNe w)) (hFeas.2.1 w) (hFeas.2.2 w)
-        exact le_trans (hL ⟨xm, hxM, rfl⟩) hf_le
-    by_cases hB : BddBelow Z
-    · have hB' : BddBelow (f '' M) := hZ_bdd.mp hB
-      refine le_antisymm ?_ ?_
-      · refine le_csInf (hM.image f) ?_
-        rintro _ ⟨xm, ⟨hxm, hsub⟩, rfl⟩
-        have hSubNe : ∀ w,
-            {p : (nw w → ℝ) × (nm → ℝ) | P.SubproblemFeasible w xm p.1 p.2}.Nonempty := by
-          intro w
-          rcases hsub w with ⟨xw, zw, hp⟩
-          exact ⟨(xw, zw), hp⟩
-        refine le_of_forall_pos_le_add fun ε hε ↦ ?_
-        let δ : ℝ := ε / ((Fintype.card W : ℝ) + 1)
-        have hδ : 0 < δ := div_pos hε (by positivity)
-        have hPick : ∀ w : W, ∃ xw : nw w → ℝ,
-            (∃ zw, P.SubproblemFeasible w xm xw zw) ∧
-              P.cw w ⬝ᵥ xw < P.subproblemVal w xm + δ := by
-          intro w
-          obtain ⟨_, ⟨⟨xw, zw⟩, hp, rfl⟩, hlt⟩ := exists_lt_of_csInf_lt
-            ((hSubNe w).image (fun p : (nw w → ℝ) × (nm → ℝ) ↦ P.cw w ⬝ᵥ p.1))
-            (lt_add_of_pos_right _ hδ)
-          rw [← P.subproblemVal_def w xm] at hlt
-          exact ⟨xw, ⟨zw, hp⟩, hlt⟩
-        choose xw hxw_feas hxw_lt using hPick
-        have hFeas : P.IsFeasible xm xw := by
-          refine ⟨hxm, fun w ↦ (exists_subproblemFeasible_zw_iff.mp (hxw_feas w)).1, fun w i ↦ ?_⟩
-          exact (exists_subproblemFeasible_zw_iff.mp (hxw_feas w)).2 i
-        have hsInf_le : sInf Z ≤ P.obj xm xw := csInf_le hB ⟨xm, xw, hFeas, rfl⟩
-        have hSum_lt : ∑ w : W, P.cw w ⬝ᵥ xw w ≤
-            ∑ w : W, (P.subproblemVal w xm + δ) :=
-          Finset.sum_le_sum fun w _ ↦ (hxw_lt w).le
-        have hCard_mul : (Fintype.card W : ℝ) * δ ≤ ε := by
-          dsimp [δ]
-          have hpos : (0 : ℝ) < (Fintype.card W : ℝ) + 1 := by positivity
-          rw [mul_div_assoc', div_le_iff₀ hpos]
-          nlinarith
-        have hObj_le : P.obj xm xw ≤ f xm + ε := by
-          rw [obj_apply]
-          dsimp [f]
-          calc P.cm ⬝ᵥ xm + ∑ w : W, P.cw w ⬝ᵥ xw w
-              ≤ P.cm ⬝ᵥ xm + ∑ w : W, (P.subproblemVal w xm + δ) := add_le_add_right hSum_lt _
-            _ = P.cm ⬝ᵥ xm + ((∑ w : W, P.subproblemVal w xm) +
-                  (Fintype.card W : ℝ) * δ) := by
-                rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-            _ ≤ f xm + ε := by dsimp [f]; linarith
-        linarith
-      · refine le_csInf hZ ?_
-        rintro _ ⟨xm, xw, hFeas, rfl⟩
-        have hxM : xm ∈ M := ⟨hFeas.1, fun w ↦ ⟨xw w, xm, hFeas.2.1 w, hFeas.2.2 w, rfl⟩⟩
-        have hSubNe : ∀ w,
-            {p : (nw w → ℝ) × (nm → ℝ) | P.SubproblemFeasible w xm p.1 p.2}.Nonempty :=
-          fun w ↦ ⟨(xw w, xm), hFeas.2.1 w, hFeas.2.2 w, rfl⟩
-        have hf_le : f xm ≤ P.obj xm xw := by
-          dsimp [f]
-          refine add_le_add_right (Finset.sum_le_sum fun w _ ↦ ?_) _
-          exact P.subproblemVal_le (hBdd xm w (hSubNe w)) (hFeas.2.1 w) (hFeas.2.2 w)
-        exact le_trans (csInf_le hB' ⟨xm, hxM, rfl⟩) hf_le
-    · have hB' : ¬ BddBelow (f '' M) := fun h ↦ hB (hZ_bdd.mpr h)
-      rw [Real.sInf_of_not_bddBelow hB, Real.sInf_of_not_bddBelow hB']
-  · have hM_empty : M = ∅ := Set.not_nonempty_iff_eq_empty.mp hM
-    have hZ_empty : Z = ∅ := by
-      rw [Set.eq_empty_iff_forall_notMem]
-      rintro _ ⟨xm, xw, hFeas, rfl⟩
-      have hxM : xm ∈ M := ⟨hFeas.1, fun w ↦ ⟨xw w, xm, hFeas.2.1 w, hFeas.2.2 w, rfl⟩⟩
-      rw [hM_empty] at hxM
-      exact hxM
-    rw [hZ_empty, hM_empty, Set.image_empty]
+  have hLb : lowerBounds Z = lowerBounds (f '' M) := by
+    ext L
+    simp only [mem_lowerBounds]
+    constructor
+    · rintro hL _ ⟨xm, ⟨hxm, hsub⟩, rfl⟩
+      have hSubNe : ∀ w,
+          {p : (nw w → ℝ) × (nm → ℝ) | P.SubproblemFeasible w xm p.fst p.snd}.Nonempty := by
+        intro w
+        rcases hsub w with ⟨xw, zw, hp⟩
+        exact ⟨(xw, zw), hp⟩
+      refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+      let δ : ℝ := ε / ((Fintype.card W : ℝ) + 1)
+      have hδ : 0 < δ := div_pos hε (by positivity)
+      have hPick : ∀ w : W, ∃ xw : nw w → ℝ,
+          (∃ zw, P.SubproblemFeasible w xm xw zw) ∧
+            P.cw w ⬝ᵥ xw < P.subproblemVal w xm + δ := by
+        intro w
+        obtain ⟨_, ⟨⟨xw, zw⟩, hp, rfl⟩, hlt⟩ := exists_lt_of_csInf_lt
+          ((hSubNe w).image (fun p : (nw w → ℝ) × (nm → ℝ) ↦ P.cw w ⬝ᵥ p.fst))
+          (lt_add_of_pos_right _ hδ)
+        rw [← P.subproblemVal_def w xm] at hlt
+        exact ⟨xw, ⟨zw, hp⟩, hlt⟩
+      choose xw hxw_feas hxw_lt using hPick
+      have hFeas : P.IsFeasible xm xw := by
+        refine ⟨hxm, fun w ↦ (exists_subproblemFeasible_zw_iff.mp (hxw_feas w)).left,
+          fun w i ↦ ?_⟩
+        exact (exists_subproblemFeasible_zw_iff.mp (hxw_feas w)).right i
+      have hL_le : L ≤ P.obj xm xw := hL (P.obj xm xw) ⟨xm, xw, hFeas, rfl⟩
+      have hSum_lt : ∑ w : W, P.cw w ⬝ᵥ xw w ≤
+          ∑ w : W, (P.subproblemVal w xm + δ) :=
+        Finset.sum_le_sum fun w _ ↦ (hxw_lt w).le
+      have hCard_mul : (Fintype.card W : ℝ) * δ ≤ ε := by
+        dsimp [δ]
+        have hpos : (0 : ℝ) < (Fintype.card W : ℝ) + 1 := by positivity
+        rw [mul_div_assoc', div_le_iff₀ hpos]
+        nlinarith
+      have hObj_le : P.obj xm xw ≤ f xm + ε := by
+        rw [obj_apply]
+        dsimp [f]
+        calc P.cm ⬝ᵥ xm + ∑ w : W, P.cw w ⬝ᵥ xw w
+            ≤ P.cm ⬝ᵥ xm + ∑ w : W, (P.subproblemVal w xm + δ) := add_le_add_right hSum_lt _
+          _ = P.cm ⬝ᵥ xm + ((∑ w : W, P.subproblemVal w xm) +
+                (Fintype.card W : ℝ) * δ) := by
+              rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+          _ ≤ f xm + ε := by dsimp [f]; linarith
+      linarith
+    · rintro hL _ ⟨xm, xw, hFeas, rfl⟩
+      have hxM : xm ∈ M :=
+        ⟨hFeas.left, fun w ↦ ⟨xw w, xm, hFeas.right.left w, hFeas.right.right w, rfl⟩⟩
+      have hSubNe : ∀ w,
+          {p : (nw w → ℝ) × (nm → ℝ) | P.SubproblemFeasible w xm p.fst p.snd}.Nonempty :=
+        fun w ↦ ⟨(xw w, xm), hFeas.right.left w, hFeas.right.right w, rfl⟩
+      have hf_le : f xm ≤ P.obj xm xw := by
+        dsimp [f]
+        refine add_le_add_right (Finset.sum_le_sum fun w _ ↦ ?_) _
+        exact P.subproblemVal_le (hBdd xm w (hSubNe w))
+          (hFeas.right.left w) (hFeas.right.right w)
+      exact le_trans (hL (f xm) ⟨xm, hxM, rfl⟩) hf_le
+  exact sInf_eq_of_nonempty_iff_of_lowerBounds_eq hNe hLb
 
 end StructuredBendersLP
+
+example : Nonempty (StructuredBendersLP (Fin 1) (Fin 1) (fun _ ↦ Fin 1) (fun _ ↦ Fin 1)) :=
+  ⟨⟨0, Set.univ, fun _ ↦ 0, fun _ ↦ Set.univ, fun _ ↦ 0, fun _ ↦ 0, fun _ ↦ 0⟩⟩
 
 end StructuredBenders
 
@@ -549,7 +526,7 @@ end StructuredBenders
 
 section PolyhedralSubproblemSection
 
-/-- Polyhedral copy-variable Benders subproblem (`eq:BD_sub` with `𝒳_w = {x_w | A_w x_w ≤ b_w}`):
+/-- Polyhedral copy-variable Benders subproblem (Eq. (4) with `𝒳_w = {x_w | A_w x_w ≤ b_w}`):
 `min { c_wᵀ x_w | A_w x_w ≤ b_w, D_w x_w + C_w z_w ≤ q_w, z_w = \bar{x}_m }`. -/
 structure PolyhedralSubproblem (nm nw mAw mLink : Type*) where
   /-- Subproblem objective vector `c_w`. -/
@@ -570,7 +547,7 @@ namespace PolyhedralSubproblem
 variable {nm nw mAw mLink : Type*}
 
 /-- Primal feasibility of `(xw, zw)` at fixed master vector `xmBar`. -/
-def IsPrimalFeasible [Fintype nm] [Fintype nw]
+@[expose] def IsPrimalFeasible [Fintype nm] [Fintype nw]
     (S : PolyhedralSubproblem nm nw mAw mLink) (xmBar : nm → ℝ)
     (xw : nw → ℝ) (zw : nm → ℝ) : Prop :=
   (∀ r, (S.Aw *ᵥ xw) r ≤ S.bw r) ∧
@@ -592,21 +569,21 @@ theorem isPrimalFeasible_iff [Fintype nm] [Fintype nw]
         (∀ i, (S.Dw *ᵥ xw + S.Cw *ᵥ zw) i ≤ S.qw i) ∧ zw = xmBar := Iff.rfl
 
 /-- Subproblem optimal value function `\overline{φ}_w(x_m)`. -/
-noncomputable def valueFun [Fintype nm] [Fintype nw]
+@[expose] noncomputable def valueFun [Fintype nm] [Fintype nw]
     (S : PolyhedralSubproblem nm nw mAw mLink) (xm : nm → ℝ) : ℝ :=
-  sInf ((fun p : (nw → ℝ) × (nm → ℝ) ↦ S.cw ⬝ᵥ p.1) ''
-    {p | S.IsPrimalFeasible xm p.1 p.2})
+  sInf ((fun p : (nw → ℝ) × (nm → ℝ) ↦ S.cw ⬝ᵥ p.fst) ''
+    {p | S.IsPrimalFeasible xm p.fst p.snd})
 
 lemma valueFun_def [Fintype nm] [Fintype nw]
     (S : PolyhedralSubproblem nm nw mAw mLink) (xm : nm → ℝ) :
-    S.valueFun xm = sInf ((fun p : (nw → ℝ) × (nm → ℝ) ↦ S.cw ⬝ᵥ p.1) ''
-      {p | S.IsPrimalFeasible xm p.1 p.2}) := rfl
+    S.valueFun xm = sInf ((fun p : (nw → ℝ) × (nm → ℝ) ↦ S.cw ⬝ᵥ p.fst) ''
+      {p | S.IsPrimalFeasible xm p.fst p.snd}) := rfl
 
 /-- Dual feasibility for `PolyhedralSubproblem`: multipliers `muA ≥ 0`, `muC ≥ 0`, and linking
 sensitivity vector `lam` (corresponding to `z_w = \bar{x}_m` in the Benders cut
 `φ̄_w + lamᵀ (x_m - \bar{x}_m)`) satisfying `A_wᵀ *ᵥ muA + D_wᵀ *ᵥ muC + c_w = 0` and
 `C_wᵀ *ᵥ muC = lam`. -/
-def IsDualFeasible [Fintype mAw] [Fintype mLink]
+@[expose] def IsDualFeasible [Fintype mAw] [Fintype mLink]
     (S : PolyhedralSubproblem nm nw mAw mLink)
     (muA : mAw → ℝ) (muC : mLink → ℝ) (lam : nm → ℝ) : Prop :=
   (∀ r, 0 ≤ muA r) ∧ (∀ i, 0 ≤ muC i) ∧
@@ -633,7 +610,7 @@ private theorem dotProduct_transpose_mulVec {α β : Type*} [Fintype α] [Fintyp
   rw [Matrix.mulVec_transpose, ← Matrix.dotProduct_mulVec, dotProduct_comm]
 
 /-- Dual objective value `-(muA ⬝ᵥ b_w + muC ⬝ᵥ q_w - lam ⬝ᵥ x_m)` evaluated at `x_m`. -/
-def dualObj [Fintype nm] [Fintype mAw] [Fintype mLink]
+@[expose] def dualObj [Fintype nm] [Fintype mAw] [Fintype mLink]
     (S : PolyhedralSubproblem nm nw mAw mLink)
     (muA : mAw → ℝ) (muC : mLink → ℝ) (lam : nm → ℝ) (xm : nm → ℝ) : ℝ :=
   -(muA ⬝ᵥ S.bw + muC ⬝ᵥ S.qw - lam ⬝ᵥ xm)
@@ -762,15 +739,15 @@ end PolyhedralSubproblem
 
 end PolyhedralSubproblemSection
 
-/-! ### 5. Multi-Cut vs. Single-Cut Master and Algorithm 1 Convergence (`eq:BD_master`, Alg. 1) -/
+/-! ### 5. Multi-Cut vs. Single-Cut Master and Algorithm 1 Convergence (Eq. (3), Alg. 1) -/
 
 section MasterAndAlgorithm1
 
 variable {X ι : Type*}
 
-/-- Feasibility of `(x, αw)` in the multi-cut Benders master problem (`eq:BD_master`) with cut
+/-- Feasibility of `(x, αw)` in the multi-cut Benders master problem (Eq. (3)) with cut
 families `cuts w : ι → X → ℝ` for each subproblem `w : W`. -/
-def MultiCutMasterFeasible {W : Type*} (P : Set X) (cuts : W → ι → X → ℝ)
+@[expose] def MultiCutMasterFeasible {W : Type*} (P : Set X) (cuts : W → ι → X → ℝ)
     (x : X) (α : W → ℝ) : Prop :=
   x ∈ P ∧ ∀ w : W, ∀ ℓ : ι, cuts w ℓ x ≤ α w
 
@@ -784,7 +761,7 @@ theorem multiCutMasterFeasible_iff {W : Type*} {P : Set X} {cuts : W → ι → 
     MultiCutMasterFeasible P cuts x α ↔ x ∈ P ∧ ∀ w : W, ∀ ℓ : ι, cuts w ℓ x ≤ α w := Iff.rfl
 
 /-- Multi-cut master objective `c x + ∑ w, α w`. -/
-def multiCutMasterObj {W : Type*} [Fintype W] (c : X → ℝ) (x : X) (α : W → ℝ) : ℝ :=
+@[expose] def multiCutMasterObj {W : Type*} [Fintype W] (c : X → ℝ) (x : X) (α : W → ℝ) : ℝ :=
   c x + ∑ w : W, α w
 
 lemma multiCutMasterObj_def {W : Type*} [Fintype W] (c : X → ℝ) (x : X) (α : W → ℝ) :
@@ -794,8 +771,8 @@ lemma multiCutMasterObj_def {W : Type*} [Fintype W] (c : X → ℝ) (x : X) (α 
 theorem multiCutMasterObj_apply {W : Type*} [Fintype W] (c : X → ℝ) (x : X) (α : W → ℝ) :
     multiCutMasterObj c x α = c x + ∑ w : W, α w := rfl
 
-/-- Optimal value (lower bound) of the multi-cut Benders master problem (`eq:BD_master`). -/
-noncomputable def multiCutMasterLowerBound {W : Type*} [Fintype W]
+/-- Optimal value (lower bound) of the multi-cut Benders master problem (Eq. (3)). -/
+@[expose] noncomputable def multiCutMasterLowerBound {W : Type*} [Fintype W]
     (P : Set X) (c : X → ℝ) (cuts : W → ι → X → ℝ) : ℝ :=
   sInf {z : ℝ | ∃ x α, MultiCutMasterFeasible P cuts x α ∧ z = multiCutMasterObj c x α}
 
@@ -806,7 +783,7 @@ lemma multiCutMasterLowerBound_def {W : Type*} [Fintype W]
   rfl
 
 /-- Aggregated single-cut family `ℓ ↦ x ↦ ∑ w, cuts w ℓ x` (Section 2.2, line 219). -/
-def aggregatedCutFamily {W : Type*} [Fintype W] (cuts : W → ι → X → ℝ) : ι → X → ℝ :=
+@[expose] def aggregatedCutFamily {W : Type*} [Fintype W] (cuts : W → ι → X → ℝ) : ι → X → ℝ :=
   fun ℓ x ↦ ∑ w : W, cuts w ℓ x
 
 lemma aggregatedCutFamily_def {W : Type*} [Fintype W] (cuts : W → ι → X → ℝ) :
@@ -833,9 +810,9 @@ theorem MultiCutMasterFeasible.to_bendersMasterFeasible {W : Type*} [Fintype W]
     {P : Set X} {cuts : W → ι → X → ℝ} {x : X} {α : W → ℝ}
     (h : MultiCutMasterFeasible P cuts x α) :
     Optimization.BendersMasterFeasible P (aggregatedCutFamily cuts) x (∑ w : W, α w) := by
-  refine ⟨h.1, fun ℓ ↦ ?_⟩
+  refine ⟨h.left, fun ℓ ↦ ?_⟩
   rw [aggregatedCutFamily_apply]
-  exact Finset.sum_le_sum fun w _ ↦ h.2 w ℓ
+  exact Finset.sum_le_sum fun w _ ↦ h.right w ℓ
 
 /-- **Multi-cut vs. single-cut lower-bound dominance**: the multi-cut master relaxation produces
 a lower bound at least as tight as the aggregated single-cut master relaxation, while remaining a
@@ -868,9 +845,9 @@ theorem multiCutMasterLowerBound_le_sInf_true_obj {W : Type*} [Fintype W]
   rintro _ ⟨x, hx, rfl⟩
   exact csInf_le hBdd ⟨x, fun w ↦ v w x, ⟨hx, fun w ℓ ↦ hCuts w ℓ x hx⟩, rfl⟩
 
-/-- Abstract iterate for Classical Benders Decomposition (Algorithm `\ref{alg: benders}`):
-tracks the finite index `nCuts` of accumulated cuts, the cut functions `cuts`, and the current
-incumbent upper bound `ub`. -/
+/-- Abstract single-cut iterate for Classical Benders Decomposition (Algorithm 1,
+`main.tex:221-241`): tracks the finite index `nCuts` of accumulated cuts, the cut functions `cuts`,
+and the current incumbent upper bound `ub`. -/
 structure BendersIterate (X : Type*) where
   /-- Number of accumulated cuts. -/
   nCuts : ℕ
@@ -882,7 +859,7 @@ structure BendersIterate (X : Type*) where
 namespace BendersIterate
 
 /-- Lower bound `LB` associated with a `BendersIterate`. -/
-noncomputable def lowerBound (s : BendersIterate X) (P : Set X) (c : X → ℝ) : ℝ :=
+@[expose] noncomputable def lowerBound (s : BendersIterate X) (P : Set X) (c : X → ℝ) : ℝ :=
   Optimization.bendersMasterLowerBound P c s.cuts
 
 lemma lowerBound_def (s : BendersIterate X) (P : Set X) (c : X → ℝ) :
@@ -892,9 +869,9 @@ lemma lowerBound_def (s : BendersIterate X) (P : Set X) (c : X → ℝ) :
 theorem lowerBound_apply (s : BendersIterate X) (P : Set X) (c : X → ℝ) :
     s.lowerBound P c = Optimization.bendersMasterLowerBound P c s.cuts := rfl
 
-/-- One iteration of Algorithm `\ref{alg: benders}`: appends a newly generated cut `newCut` and
-updates the upper bound using `Optimization.bendersUpperBoundUpdate`. -/
-def step (s : BendersIterate X) (newCut : X → ℝ) (candObj : ℝ) : BendersIterate X where
+/-- One iteration of single-cut Algorithm 1 (`main.tex:221-241`): appends a newly generated cut
+`newCut` and updates the upper bound using `Optimization.bendersUpperBoundUpdate`. -/
+@[expose] def step (s : BendersIterate X) (newCut : X → ℝ) (candObj : ℝ) : BendersIterate X where
   nCuts := s.nCuts + 1
   cuts := Fin.snoc s.cuts newCut
   ub := Optimization.bendersUpperBoundUpdate s.ub candObj
@@ -917,8 +894,9 @@ theorem lowerBound_mono_step (s : BendersIterate X) (P : Set X) (c : X → ℝ)
 
 /-- Updating the incumbent upper bound `UB` in Algorithm 1 cannot increase `UB`. -/
 theorem ub_antitone_step (s : BendersIterate X) (newCut : X → ℝ) (candObj : ℝ) :
-    (s.step newCut candObj).ub ≤ s.ub :=
-  Optimization.bendersUpperBoundUpdate_le_left s.ub candObj
+    (s.step newCut candObj).ub ≤ s.ub := by
+  rw [s.step_ub, Optimization.bendersUpperBoundUpdate_apply]
+  exact min_le_left s.ub candObj
 
 /-- Validity of the Algorithm 1 bracket `LB ≤ z* ≤ UB` when `s.cuts` is a valid cut family and
 `z* ≤ s.ub`. -/
@@ -940,7 +918,7 @@ theorem eps_optimal_of_gap_le {P : Set X} {c v : X → ℝ} {ε : ℝ} (s : Bend
     (hUb : sInf ((fun x ↦ c x + v x) '' P) ≤ s.ub)
     (hGap : s.ub - s.lowerBound P c ≤ ε) :
     s.ub - sInf ((fun x ↦ c x + v x) '' P) ≤ ε := by
-  have hLb := (s.bounds_bracket hCuts hNe hBdd hUb).1
+  have hLb := (s.bounds_bracket hCuts hNe hBdd hUb).left
   linarith
 
 /-- Relative-gap `ε`-optimality termination via
@@ -956,10 +934,160 @@ theorem rel_eps_optimal {P : Set X} {c v : X → ℝ} {ε : ℝ} (s : BendersIte
       s.ub - sInf ((fun x ↦ c x + v x) '' P) ≤ ε * s.ub ∧
       0 ≤ s.ub - sInf ((fun x ↦ c x + v x) '' P) :=
   Optimization.eps_optimal_of_relativeOptimalityGap_le hPos
-    (s.bounds_bracket hCuts hNe hBdd hUb).1 hUb hGap
+    (s.bounds_bracket hCuts hNe hBdd hUb).left hUb hGap
 
 end BendersIterate
 
+/-- Abstract batch multi-cut iterate for Classical Benders Decomposition (Algorithm 1,
+`main.tex:221-241`): tracks the outer iteration count `nIters`, the per-subproblem cut families
+`cuts w : Fin nIters → X → ℝ` (`|W|` cuts added per iteration), and the incumbent upper bound
+`ub`. -/
+structure MultiCutBendersIterate (X W : Type*) where
+  /-- Number of completed outer Benders iterations. -/
+  nIters : ℕ
+  /-- Per-subproblem accumulated Benders optimality cuts. -/
+  cuts : W → Fin nIters → X → ℝ
+  /-- Current incumbent upper bound `UB`. -/
+  ub : ℝ
+
+namespace MultiCutBendersIterate
+
+/-- Multi-cut master lower bound `LB` associated with a `MultiCutBendersIterate` (Eq. (3),
+`main.tex:201-207`). -/
+@[expose] noncomputable def lowerBound {W : Type*} [Fintype W] (s : MultiCutBendersIterate X W)
+    (P : Set X) (c : X → ℝ) : ℝ :=
+  multiCutMasterLowerBound P c s.cuts
+
+lemma lowerBound_def {W : Type*} [Fintype W] (s : MultiCutBendersIterate X W)
+    (P : Set X) (c : X → ℝ) :
+    s.lowerBound P c = multiCutMasterLowerBound P c s.cuts := rfl
+
+@[simp, grind =]
+theorem lowerBound_apply {W : Type*} [Fintype W] (s : MultiCutBendersIterate X W)
+    (P : Set X) (c : X → ℝ) :
+    s.lowerBound P c = multiCutMasterLowerBound P c s.cuts := rfl
+
+/-- One batch multi-cut iteration of Algorithm 1 (`main.tex:227-238`): for every subproblem
+`w : W`, appends `newCuts w` to `s.cuts w`, and updates `UB` via
+`Optimization.bendersUpperBoundUpdate`. -/
+@[expose]
+def step {W : Type*} (s : MultiCutBendersIterate X W) (newCuts : W → X → ℝ) (candObj : ℝ) :
+    MultiCutBendersIterate X W where
+  nIters := s.nIters + 1
+  cuts := fun w ↦ Fin.snoc (s.cuts w) (newCuts w)
+  ub := Optimization.bendersUpperBoundUpdate s.ub candObj
+
+@[simp]
+theorem step_ub {W : Type*} (s : MultiCutBendersIterate X W) (newCuts : W → X → ℝ)
+    (candObj : ℝ) :
+    (s.step newCuts candObj).ub = Optimization.bendersUpperBoundUpdate s.ub candObj := rfl
+
+@[simp]
+theorem step_nIters {W : Type*} (s : MultiCutBendersIterate X W) (newCuts : W → X → ℝ)
+    (candObj : ℝ) :
+    (s.step newCuts candObj).nIters = s.nIters + 1 := rfl
+
+@[simp]
+theorem step_cuts {W : Type*} (s : MultiCutBendersIterate X W) (newCuts : W → X → ℝ)
+    (candObj : ℝ) (w : W) :
+    (s.step newCuts candObj).cuts w = Fin.snoc (s.cuts w) (newCuts w) := rfl
+
+/-- Adding a batch of `|W|` cuts in Algorithm 1 cannot decrease the multi-cut master lower bound
+`LB`. -/
+theorem lowerBound_mono_step {W : Type*} [Fintype W] (s : MultiCutBendersIterate X W)
+    (P : Set X) (c : X → ℝ) (newCuts : W → X → ℝ) (candObj : ℝ)
+    (hNe : ∃ x α, MultiCutMasterFeasible P (s.step newCuts candObj).cuts x α)
+    (hBdd : BddBelow {z : ℝ | ∃ x α, MultiCutMasterFeasible P s.cuts x α ∧
+      z = multiCutMasterObj c x α}) :
+    s.lowerBound P c ≤ (s.step newCuts candObj).lowerBound P c := by
+  rw [lowerBound_apply, lowerBound_apply, multiCutMasterLowerBound_def,
+    multiCutMasterLowerBound_def]
+  refine csInf_le_csInf hBdd ?_ ?_
+  · rcases hNe with ⟨x, α, hx⟩
+    exact ⟨multiCutMasterObj c x α, x, α, hx, rfl⟩
+  · rintro z ⟨x, α, hx, rfl⟩
+    refine ⟨x, α, ⟨hx.left, fun w ℓ ↦ ?_⟩, rfl⟩
+    have hCut := hx.right w (Fin.castSucc ℓ)
+    simpa [step, Fin.snoc_castSucc] using hCut
+
+/-- Updating the incumbent upper bound `UB` in multi-cut Algorithm 1 cannot increase `UB`. -/
+theorem ub_antitone_step {W : Type*} (s : MultiCutBendersIterate X W) (newCuts : W → X → ℝ)
+    (candObj : ℝ) :
+    (s.step newCuts candObj).ub ≤ s.ub := by
+  rw [s.step_ub, Optimization.bendersUpperBoundUpdate_apply]
+  exact min_le_left s.ub candObj
+
+/-- The multi-cut iterate lower bound dominates the aggregated single-cut master lower bound. -/
+theorem aggregatedLowerBound_le_lowerBound {W : Type*} [Fintype W]
+    (s : MultiCutBendersIterate X W) (P : Set X) (c : X → ℝ)
+    (hNe : ∃ x α, MultiCutMasterFeasible P s.cuts x α)
+    (hBdd : BddBelow {z : ℝ |
+      ∃ x α, Optimization.BendersMasterFeasible P (aggregatedCutFamily s.cuts) x α ∧
+        z = Optimization.bendersMasterObj c x α}) :
+    Optimization.bendersMasterLowerBound P c (aggregatedCutFamily s.cuts) ≤
+      s.lowerBound P c := by
+  rw [s.lowerBound_apply]
+  exact singleCutMasterLowerBound_le_multiCutMasterLowerBound hNe hBdd
+
+/-- Validity of the multi-cut Algorithm 1 bracket `LB ≤ z* ≤ UB` when `s.cuts w` is a valid
+cut family for each `w` and `z* ≤ s.ub`. -/
+theorem bounds_bracket {W : Type*} [Fintype W] {P : Set X} {c : X → ℝ} {v : W → X → ℝ}
+    (s : MultiCutBendersIterate X W)
+    (hCuts : ∀ w, Optimization.IsBendersCutFamily P (v w) (s.cuts w)) (hNe : P.Nonempty)
+    (hBdd : BddBelow {z : ℝ | ∃ x α, MultiCutMasterFeasible P s.cuts x α ∧
+      z = multiCutMasterObj c x α})
+    (hUb : sInf ((fun x ↦ c x + ∑ w : W, v w x) '' P) ≤ s.ub) :
+    s.lowerBound P c ≤ sInf ((fun x ↦ c x + ∑ w : W, v w x) '' P) ∧
+      sInf ((fun x ↦ c x + ∑ w : W, v w x) '' P) ≤ s.ub :=
+  ⟨multiCutMasterLowerBound_le_sInf_true_obj hCuts hNe hBdd, hUb⟩
+
+/-- When multi-cut Algorithm 1 reaches `s.ub - s.lowerBound P c ≤ ε`, the incumbent upper bound
+certifies `ε`-optimality of the true optimal value `z*`. -/
+theorem eps_optimal_of_gap_le {W : Type*} [Fintype W] {P : Set X} {c : X → ℝ} {v : W → X → ℝ}
+    {ε : ℝ} (s : MultiCutBendersIterate X W)
+    (hCuts : ∀ w, Optimization.IsBendersCutFamily P (v w) (s.cuts w)) (hNe : P.Nonempty)
+    (hBdd : BddBelow {z : ℝ | ∃ x α, MultiCutMasterFeasible P s.cuts x α ∧
+      z = multiCutMasterObj c x α})
+    (hUb : sInf ((fun x ↦ c x + ∑ w : W, v w x) '' P) ≤ s.ub)
+    (hGap : s.ub - s.lowerBound P c ≤ ε) :
+    s.ub - sInf ((fun x ↦ c x + ∑ w : W, v w x) '' P) ≤ ε := by
+  have hLb := (s.bounds_bracket hCuts hNe hBdd hUb).left
+  linarith
+
+/-- Relative-gap `ε`-optimality termination for multi-cut Algorithm 1 via
+`Optimization.eps_optimal_of_relativeOptimalityGap_le`. -/
+theorem rel_eps_optimal {W : Type*} [Fintype W] {P : Set X} {c : X → ℝ} {v : W → X → ℝ}
+    {ε : ℝ} (s : MultiCutBendersIterate X W)
+    (hCuts : ∀ w, Optimization.IsBendersCutFamily P (v w) (s.cuts w)) (hNe : P.Nonempty)
+    (hBdd : BddBelow {z : ℝ | ∃ x α, MultiCutMasterFeasible P s.cuts x α ∧
+      z = multiCutMasterObj c x α})
+    (hUb : sInf ((fun x ↦ c x + ∑ w : W, v w x) '' P) ≤ s.ub)
+    (hPos : 0 < s.ub)
+    (hGap : Optimization.relativeOptimalityGap s.ub (s.lowerBound P c) ≤ ε) :
+    (1 - ε) * s.ub ≤ sInf ((fun x ↦ c x + ∑ w : W, v w x) '' P) ∧
+      s.ub - sInf ((fun x ↦ c x + ∑ w : W, v w x) '' P) ≤ ε * s.ub ∧
+      0 ≤ s.ub - sInf ((fun x ↦ c x + ∑ w : W, v w x) '' P) :=
+  Optimization.eps_optimal_of_relativeOptimalityGap_le hPos
+    (s.bounds_bracket hCuts hNe hBdd hUb).left hUb hGap
+
+end MultiCutBendersIterate
+
 end MasterAndAlgorithm1
+
+attribute [nolint defsWithUnderscore]
+  OptiGraph.nodeSet OptiGraph.edgeNodes OptiGraph.obj OptiGraph.edgeCon OptiGraph.IsFeasible
+  OptiGraph.feasibleSet OptiGraph.DependsOnlyOnEdgeNodes OptiGraph.optVal starNodeVar starAssign
+  StructuredBendersLP.cm StructuredBendersLP.Xm StructuredBendersLP.cw StructuredBendersLP.Xw
+  StructuredBendersLP.Cw StructuredBendersLP.Dw StructuredBendersLP.qw
+  StructuredBendersLP.IsFeasible StructuredBendersLP.obj StructuredBendersLP.optVal
+  StructuredBendersLP.toOptiGraph StructuredBendersLP.SubproblemFeasible
+  StructuredBendersLP.subproblemVal PolyhedralSubproblem.cw PolyhedralSubproblem.Aw
+  PolyhedralSubproblem.bw PolyhedralSubproblem.Cw PolyhedralSubproblem.Dw
+  PolyhedralSubproblem.qw PolyhedralSubproblem.IsPrimalFeasible PolyhedralSubproblem.valueFun
+  PolyhedralSubproblem.IsDualFeasible PolyhedralSubproblem.dualObj MultiCutMasterFeasible
+  multiCutMasterObj multiCutMasterLowerBound aggregatedCutFamily BendersIterate.nCuts
+  BendersIterate.cuts BendersIterate.ub BendersIterate.lowerBound BendersIterate.step
+  MultiCutBendersIterate.nIters MultiCutBendersIterate.cuts MultiCutBendersIterate.ub
+  MultiCutBendersIterate.lowerBound MultiCutBendersIterate.step
 
 end Papers.arxiv_2508_01100

@@ -24,7 +24,7 @@ documented in `Papers/arxiv_2510_01015/README.md` (`## Formalization Notes`):
 
 1. **Unscaled cell-diameter condition in the dyadic multiscale bound (Proposition 2.1)**
    (`Papers.arxiv_2510_01015.erratum_prop_multiscale_unscaled_diam`, corresponding to
-   `\label{prop: Multiscale}` in `ICML_camera_ready_for_arxiv.tex:215-240`):
+   Proposition 2.1 in `ICML_camera_ready_for_arxiv.tex:215-240`):
    on the 2-point metric subspace `S = {0, 1 / 4} ⊂ ℝ` (`diam(S) = 1 / 4 < 1`) with `δ = 1 / 2`,
    `k* = 3`, and Dirac probability measures `μ = δ_0`, `ν = δ_{1 / 4}`, the nested partition
    `Q^1 = Q^2 = {S}`, `Q^3 = {{0}, {1 / 4}}` satisfies the literal unscaled condition
@@ -33,9 +33,8 @@ documented in `Papers/arxiv_2510_01015/README.md` (`## Formalization Notes`):
 2. **Missing `p`-th power on the left-hand side in unbalanced Kantorovich–Rubinstein bounds
    (Proposition B.1 & Theorem B.2 `p = 2` branch)**
    (`Papers.arxiv_2510_01015.erratum_prop_kr_missing_rpow` and
-   `Papers.arxiv_2510_01015.erratum_thm_kr_p2_missing_rpow`, corresponding to `\label{prop: KR}`
-   at `ICML_camera_ready_for_arxiv.tex:1416-1437` and
-   `\label{thm: KR between a measure and its noisy counterpart}` at
+   `Papers.arxiv_2510_01015.erratum_thm_kr_p2_missing_rpow`, corresponding to Proposition B.1
+   at `ICML_camera_ready_for_arxiv.tex:1416-1437` and Theorem B.2 at
    `ICML_camera_ready_for_arxiv.tex:1449-1460`):
    for `p = 2`, the right-hand sides scale linearly in total mass / noise amplitude `σ`, whereas
    `KR_{2, C}` scales like the square root of mass / `√σ`, so both printed inequalities fail
@@ -51,14 +50,13 @@ documented in `Papers/arxiv_2510_01015/README.md` (`## Formalization Notes`):
 ## Source correspondence
 
 - `ICML_camera_ready_for_arxiv.tex` (`arXiv:2510.01015v3`):
-  - Section 2 (`\label{prop: Multiscale}`, Proposition 2.1, L215–240):
+  - Section 2 (Proposition 2.1, L215–240):
     `erratum_prop_multiscale_unscaled_diam` (repaired statement:
     `Papers.arxiv_2510_01015.prop_multiscale` in
     `Papers/arxiv_2510_01015/WassersteinDecomp.lean`).
-  - Appendix B (`\label{prop: KR}`, Proposition B.1, L1416–1437;
-    `\label{thm: KR between a measure and its noisy counterpart}`, Theorem B.2, L1449–1460):
+  - Appendix B (Proposition B.1, L1416–1437; Theorem B.2, L1449–1460):
     `erratum_prop_kr_missing_rpow` and `erratum_thm_kr_p2_missing_rpow` (repaired statements:
-    `Papers.arxiv_2510_01015.prop_kr_rpow` in `Papers/arxiv_2510_01015/UnbalancedKRDefs.lean`,
+    `Papers.arxiv_2510_01015.prop_kr_rpow` in `Papers/arxiv_2510_01015/UnbalancedKRProp.lean`,
     and `Papers.arxiv_2510_01015.thm_kr_between_measure_and_noisy_counterpart_p2_sq` /
     `thm_kr_between_measure_and_noisy_counterpart_p2` in
     `Papers/arxiv_2510_01015/UnbalancedKR.lean`).
@@ -78,7 +76,7 @@ open scoped ENNReal NNReal
 section ErratumMultiscale
 
 /-- Counterexample to the unscaled cell-diameter condition `diam(Q) ≤ δ ^ k` in Proposition 2.1
-(`\label{prop: Multiscale}`, `ICML_camera_ready_for_arxiv.tex:215-240`) on domains of diameter
+(`ICML_camera_ready_for_arxiv.tex:215-240`) on domains of diameter
 strictly less than `1`: on the 2-point subspace `S = {0, 1 / 4} ⊂ ℝ` (`diam(S) = 1 / 4`) with
 `δ = 1 / 2`, `k* = 3`, and probability measures `μ = δ_0`, `ν = δ_{1 / 4}`, all partition axioms
 with unscaled `ediam(Q) ≤ (1 / 2) ^ k` hold, yet
@@ -114,7 +112,7 @@ end ErratumMultiscale
 section ErratumUnbalancedKR
 
 /-- Counterexample to the literal exponent-omitted inequality in Proposition B.1
-(`\label{prop: KR}`, `ICML_camera_ready_for_arxiv.tex:1416-1437`) for `p = 2`: on the `2 × 2`
+(`ICML_camera_ready_for_arxiv.tex:1416-1437`) for `p = 2`: on the `2 × 2`
 torus grid (`η = 1`) with `C = 1`, `μ = (1 / 100) • δ_{x₀}`, and `ν = 0`, the unbalanced
 Kantorovich–Rubinstein distance satisfies `KR_{2, 1}(μ, ν) = (1 / 200) ^ (1 / 2)`, whereas the
 printed right-hand side equals `9 / 200 < (1 / 200) ^ (1 / 2)`. -/
@@ -237,8 +235,7 @@ theorem erratum_prop_kr_missing_rpow :
   linarith
 
 /-- Counterexample to the literal exponent-omitted `p = 2` branch of Theorem B.2
-(`\label{thm: KR between a measure and its noisy counterpart}`,
-`ICML_camera_ready_for_arxiv.tex:1449-1460`): on `TorusGrid 2` (`η = 1`) with clean probability
+(`ICML_camera_ready_for_arxiv.tex:1449-1460`): on `TorusGrid 2` (`η = 1`) with clean probability
 image `μ = δ_{x₀}` and `C = 1 > 0`, there exists `σ > 0` such that under zero-sum Gaussian noise
 `ε ~ zeroSumGaussian (TorusGrid 2) σ`, the expected unbalanced distance
 `𝔼[KR_{2, 1}^±(μ + ε, μ)]` strictly exceeds the printed linear-in-`σ` right-hand side. -/

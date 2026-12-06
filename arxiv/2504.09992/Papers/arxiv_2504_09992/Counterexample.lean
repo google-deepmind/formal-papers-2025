@@ -24,7 +24,7 @@ same-box characteristic $[\omega]_{2,1}$ (`hardyKernelWeightChar 2 2 1 ω < ∞`
 ## Main declarations
 
 * `exists_isDiskWeight_shiftedChar_lt_top_and_hardyKernelWeightChar_eq_top` (in
-  `Papers.«arxiv-2504.09992»`): constructs $\omega$ with `IsDiskWeight ω` and
+  `Papers.arxiv_2504_09992`): constructs $\omega$ with `IsDiskWeight ω` and
   `IsDiskWeight (dualDiskWeight 2 ω)` such that for every integer shift $d \ge 3$ and threshold
   $\theta_0 \in (0, 1 / (2d)]$, the shifted-box supremum
   $\sup_{a, 0 < |I| \le \theta_0} |Q_{I + d|I|}|_\omega |Q_I|_{\omega^{-1}} / |Q_I|$ is finite,
@@ -37,7 +37,7 @@ same-box characteristic $[\omega]_{2,1}$ (`hardyKernelWeightChar 2 2 1 ω < ∞`
   `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09992
 
@@ -289,7 +289,7 @@ private lemma isDiskWeight_ceWeight : IsDiskWeight ceWeight := by
           (ceBoxLen_le_one k) (by positivity))).trans (ENNReal.ofReal_one ▸ le_self_add)
       · push Not at ht hb; rw [ceWeight_eq_one_of_notMem ht hb, ENNReal.ofReal_one]
         exact le_self_add
-  exact ⟨measurable_ceWeight, fun z _ ↦ ceWeight_pos z,
+  exact isDiskWeight_iff.mpr ⟨measurable_ceWeight, fun z _ ↦ ceWeight_pos z,
     ⟨measurable_ceWeight.aestronglyMeasurable, (hasFiniteIntegral_iff_ofReal
       (Filter.Eventually.of_forall fun z ↦ (ceWeight_pos z).le)).mpr
       ((lintegral_mono hdom).trans_lt (lintegral_ceIndicator_lt_top ceTopSet

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sheraz Ahmed Khan, Ramon Codina, Hauke
    Gravenkamp, "A variational multiscale approach to goal-oriented error estimation in finite
-   element analysis of convection-diffusion-reaction equation problems", arXiv:2505.02946,
+   element analysis of convection-diffusion-reaction equation problems", arXiv:2505.02946v1,
    https://arxiv.org/abs/2505.02946. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -45,47 +45,53 @@ Formalization of Section 4 of Khan, Codina, and Gravenkamp (`arXiv:2505.02946`):
 
 ## Main declarations
 
-* `Papers.«arxiv-2505.02946».primalSGSError`,
-  `Papers.«arxiv-2505.02946».cdrQoI_sub_eq_add_primalSGSError`,
-  `Papers.«arxiv-2505.02946».eta1Elem`, `Papers.«arxiv-2505.02946».eta1ElemLp`,
-  `Papers.«arxiv-2505.02946».eta1Global`, `Papers.«arxiv-2505.02946».eta1GlobalLp`,
-  `Papers.«arxiv-2505.02946».eta1GlobalLp_const_eq_inner_L2`.
-* `Papers.«arxiv-2505.02946».dualSGSError`,
-  `Papers.«arxiv-2505.02946».cdrQoI_sub_eq_cdrDualForm`,
-  `Papers.«arxiv-2505.02946».cdrQoI_sub_eq_cdrPrimalForm`,
-  `Papers.«arxiv-2505.02946».cdrQoI_sub_eq_cdrPrimalForm_sub_galerkin`,
-  `Papers.«arxiv-2505.02946».cdrQoI_sub_eq_weakResidual_add_pairing`,
-  `Papers.«arxiv-2505.02946».cdrQoI_sub_eq_osgsResidual_add_pairing`,
-  `Papers.«arxiv-2505.02946».cdrQoI_sub_eq_strongResidual_add_pairing`,
-  `Papers.«arxiv-2505.02946».eta2Elem`, `Papers.«arxiv-2505.02946».eta2ElemLp`,
-  `Papers.«arxiv-2505.02946».eta2Global`, `Papers.«arxiv-2505.02946».eta2GlobalLp`.
-* `Papers.«arxiv-2505.02946».eta2GlobalLp_const_eq_eta1GlobalLp`,
-  `Papers.«arxiv-2505.02946».eta2ElemLp_sub_eta1ElemLp`,
-  `Papers.«arxiv-2505.02946».eta2GlobalLp_sub_eta1GlobalLp`.
-* `Papers.«arxiv-2505.02946».osgsDualBilinearForm_const_eq_primal`,
-  `Papers.«arxiv-2505.02946».osgsDualLinearForm_sub_eq_osgsPrimalBilinearForm_sub`,
-  `Papers.«arxiv-2505.02946».verfurthB2Norm`, `Papers.«arxiv-2505.02946».verfurthB1Norm`,
-  `Papers.«arxiv-2505.02946».abs_cdrPrimalForm_le_verfurthB1Norm_mul_verfurthB2Norm`,
-  `Papers.«arxiv-2505.02946».abs_cdrQoI_sub_le_verfurthB1Norm_mul_verfurthB2Norm`.
+* `Papers.arxiv_2505_02946.primalSGSError`,
+  `Papers.arxiv_2505_02946.cdrQoI_sub_eq_add_primalSGSError`,
+  `Papers.arxiv_2505_02946.eta1Elem`, `Papers.arxiv_2505_02946.eta1ElemLp`,
+  `Papers.arxiv_2505_02946.eta1Global`, `Papers.arxiv_2505_02946.eta1GlobalLp`,
+  `Papers.arxiv_2505_02946.eta1GlobalLp_const_eq_inner_L2`.
+* `Papers.arxiv_2505_02946.dualSGSError`,
+  `Papers.arxiv_2505_02946.cdrQoI_sub_eq_cdrDualForm`,
+  `Papers.arxiv_2505_02946.cdrQoI_sub_eq_cdrPrimalForm`,
+  `Papers.arxiv_2505_02946.cdrQoI_sub_eq_cdrPrimalForm_sub_galerkin`,
+  `Papers.arxiv_2505_02946.cdrQoI_sub_eq_weakResidual_add_pairing`,
+  `Papers.arxiv_2505_02946.cdrQoI_sub_eq_osgsResidual_add_pairing`,
+  `Papers.arxiv_2505_02946.cdrQoI_sub_eq_strongResidual_add_pairing`,
+  `Papers.arxiv_2505_02946.cdrQoI_sub_eq_brokenStrongResidual_add_pairing`,
+  `Papers.arxiv_2505_02946.eta2Elem`, `Papers.arxiv_2505_02946.eta2ElemLp`,
+  `Papers.arxiv_2505_02946.eta2Global`, `Papers.arxiv_2505_02946.eta2GlobalLp`.
+* `Papers.arxiv_2505_02946.eta2GlobalLp_const_eq_eta1GlobalLp`,
+  `Papers.arxiv_2505_02946.eta2ElemLp_sub_eta1ElemLp`,
+  `Papers.arxiv_2505_02946.eta2GlobalLp_sub_eta1GlobalLp`.
+* `Papers.arxiv_2505_02946.osgsDualBilinearForm_const_eq_primal`,
+  `Papers.arxiv_2505_02946.osgsDualLinearForm_sub_eq_osgsPrimalBilinearForm_sub`,
+  `Papers.arxiv_2505_02946.osgsBrokenDualBilinearForm_const_eq_primal`,
+  `Papers.arxiv_2505_02946.osgsBrokenDualLinearForm_sub_eq_osgsBrokenPrimalBilinearForm_sub`,
+  `Papers.arxiv_2505_02946.verfurthB2Norm`, `Papers.arxiv_2505_02946.verfurthB1Norm`,
+  `Papers.arxiv_2505_02946.abs_cdrPrimalForm_le_verfurthB1Norm_mul_verfurthB2Norm`,
+  `Papers.arxiv_2505_02946.abs_cdrQoI_sub_le_verfurthB1Norm_mul_verfurthB2Norm`.
 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 4.1 (`\label{explicit-st}`, `\label{expli1}`, `\label{expli2}`): `primalSGSError`,
-    `eta1Elem`, `eta1Global`, `eta1ElemLp`, `eta1GlobalLp`.
-  * Section 4.2 (`\label{implicit-st}`): `cdrQoI_sub_eq_osgsResidual_add_pairing`, `eta2Elem`,
-    `eta2Global`, `eta2ElemLp`, `eta2GlobalLp`.
-  * Section 4.3 (`\label{prop-proj}`): `eta2GlobalLp_const_eq_eta1GlobalLp`,
+  * Section 4.1 (Eqs. (36), (40)–(41)): `primalSGSError`, `eta1Elem`, `eta1Global`,
+    `eta1ElemLp`, `eta1GlobalLp`.
+  * Section 4.2 (Eq. (39)): `cdrQoI_sub_eq_osgsResidual_add_pairing`,
+    `cdrQoI_sub_eq_brokenStrongResidual_add_pairing`, `eta2Elem`, `eta2Global`, `eta2ElemLp`,
+    `eta2GlobalLp`.
+  * Section 4.3 (Eq. (42)): `eta2GlobalLp_const_eq_eta1GlobalLp`,
     `eta2ElemLp_sub_eta1ElemLp`, `eta2GlobalLp_sub_eta1GlobalLp`.
-  * Section 4.4 (`\label{eq:rm1}`, `\label{qoi-global}`):
+  * Section 4.4 (lines 531–548):
     `osgsDualBilinearForm_const_eq_primal`,
-    `osgsDualLinearForm_sub_eq_osgsPrimalBilinearForm_sub`, `verfurthB2Norm`, `verfurthB1Norm`,
-    `abs_cdrPrimalForm_le_verfurthB1Norm_mul_verfurthB2Norm`,
+    `osgsDualLinearForm_sub_eq_osgsPrimalBilinearForm_sub`,
+    `osgsBrokenDualBilinearForm_const_eq_primal`,
+    `osgsBrokenDualLinearForm_sub_eq_osgsBrokenPrimalBilinearForm_sub`, `verfurthB2Norm`,
+    `verfurthB1Norm`, `abs_cdrPrimalForm_le_verfurthB1Norm_mul_verfurthB2Norm`,
     `abs_cdrQoI_sub_le_verfurthB1Norm_mul_verfurthB2Norm`.
 
 ## Formalization notes
 
-* Section 4.3 (`main.tex`, lines 502–512, Eq. (39)) & Section 4.4 (`main.tex`, lines 523–530)
+* Section 4.3 (`main.tex`, lines 502–512, Eq. (42)) & Section 4.4 (`main.tex`, lines 523–530)
   (`arXiv:2505.02946v1`): `P_h` is the unweighted `L^2(\Omega)` orthogonal projection onto `V_h`,
   so `\eta_2 = \eta_1` and `B^*_{\mathrm{stab}}(z_h, v_h) = B_{\mathrm{stab}}(v_h, z_h)` hold
   when `\tau` is uniform across elements (or `P^\perp` is `\tau`-weighted) and differ by an
@@ -96,7 +102,7 @@ Formalization of Section 4 of Khan, Codina, and Gravenkamp (`arXiv:2505.02946`):
   (`w \neq 0`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -115,12 +121,13 @@ variable {ι : Type*}
 
 /-- Pointwise unresolved primal subgrid-scale error
 `e'_{\mathrm{p}} = u - u_h - u'_h` (`u = u_h + u'_h + e'_{\mathrm{p}}`). -/
+@[nolint defsWithUnderscore]
 def primalSGSError (u u_h u'_h : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) : ℝ :=
   u x - u_h x - u'_h x
 
 /-- Definitional unfolding of `primalSGSError`. -/
 theorem primalSGSError_def (u u_h u'_h : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) :
-    primalSGSError u u_h u'_h x = u x - u_h x - u'_h x :=
+    primalSGSError u u_h u'_h x = u x - u_h x - u'_h x := by
   rfl
 
 /-- Exact two-level decomposition `u(x) - u_h(x) = u'_h(x) + e'_{\mathrm{p}}(x)`. -/
@@ -132,6 +139,7 @@ theorem sub_eq_add_primalSGSError (u u_h u'_h : EuclideanSpace ℝ ι → ℝ)
 
 /-- Element-wise explicit VMS goal-oriented error indicator
 `\eta_1^K = \langle q, \tau_K P^\perp(\mathcal{R} u_h) \rangle_K` for pointwise functions. -/
+@[nolint defsWithUnderscore]
 def eta1Elem (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (EuclideanSpace ℝ ι))
     (q : EuclideanSpace ℝ ι → ℝ) {ιK : Type*} (τ : ιK → ℝ)
     (orthRes : EuclideanSpace ℝ ι → ℝ) (kIdx : ιK) : ℝ :=
@@ -141,7 +149,7 @@ def eta1Elem (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (EuclideanSpace ℝ
 theorem eta1Elem_def (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (EuclideanSpace ℝ ι))
     (q : EuclideanSpace ℝ ι → ℝ) {ιK : Type*} (τ : ιK → ℝ)
     (orthRes : EuclideanSpace ℝ ι → ℝ) (kIdx : ιK) :
-    eta1Elem mu K q τ orthRes kIdx = elemInner mu K q (osgsSubscale τ orthRes kIdx) :=
+    eta1Elem mu K q τ orthRes kIdx = elemInner mu K q (osgsSubscale τ orthRes kIdx) := by
   rfl
 
 /-- Factoring `\tau_K` out of `eta1Elem`: `\eta_1^K = \tau_K \langle q, P^\perp r \rangle_K`. -/
@@ -149,11 +157,13 @@ theorem eta1Elem_eq_tau_mul (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (Euc
     (q : EuclideanSpace ℝ ι → ℝ) {ιK : Type*} (τ : ιK → ℝ)
     (orthRes : EuclideanSpace ℝ ι → ℝ) (kIdx : ιK) :
     eta1Elem mu K q τ orthRes kIdx = τ kIdx * elemInner mu K q orthRes := by
-  rw [eta1Elem_def]
+  rw [eta1Elem_def, show osgsSubscale τ orthRes kIdx = fun x ↦ τ kIdx * orthRes x from
+    funext (osgsSubscale_def τ orthRes kIdx)]
   exact elemInner_smul_right mu K (τ kIdx) q orthRes
 
 /-- Global explicit VMS goal-oriented error estimator `\eta_1 = \sum_K \eta_1^K` for pointwise
 functions. -/
+@[nolint defsWithUnderscore]
 def eta1Global (mu : Measure (EuclideanSpace ℝ ι)) {ιK : Type*} (mesh : Finset ιK)
     (cell : ιK → Set (EuclideanSpace ℝ ι)) (q : EuclideanSpace ℝ ι → ℝ) (τ : ιK → ℝ)
     (orthRes : EuclideanSpace ℝ ι → ℝ) : ℝ :=
@@ -163,7 +173,7 @@ def eta1Global (mu : Measure (EuclideanSpace ℝ ι)) {ιK : Type*} (mesh : Fins
 theorem eta1Global_def (mu : Measure (EuclideanSpace ℝ ι)) {ιK : Type*} (mesh : Finset ιK)
     (cell : ιK → Set (EuclideanSpace ℝ ι)) (q : EuclideanSpace ℝ ι → ℝ) (τ : ιK → ℝ)
     (orthRes : EuclideanSpace ℝ ι → ℝ) :
-    eta1Global mu mesh cell q τ orthRes = ∑ K ∈ mesh, eta1Elem mu (cell K) q τ orthRes K :=
+    eta1Global mu mesh cell q τ orthRes = ∑ K ∈ mesh, eta1Elem mu (cell K) q τ orthRes K := by
   rfl
 
 end PointwiseExplicit
@@ -182,6 +192,7 @@ theorem cdrQoI_sub_eq_add_primalSGSError [Fintype ι] [mu.IsAddHaarMeasure]
 
 /-- Element-wise explicit OSGS goal-oriented error indicator in `L^2(\Omega)`:
 `\eta_1^K = \tau_K \langle q, P^\perp r \rangle_K`. -/
+@[nolint defsWithUnderscore]
 def eta1ElemLp (mu : Measure (EuclideanSpace ℝ ι)) {Omega : Opens (EuclideanSpace ℝ ι)}
     (K : Set (EuclideanSpace ℝ ι)) {ιK : Type*} (τ : ιK → ℝ)
     (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
@@ -193,7 +204,7 @@ theorem eta1ElemLp_def (mu : Measure (EuclideanSpace ℝ ι)) {Omega : Opens (Eu
     (K : Set (EuclideanSpace ℝ ι)) {ιK : Type*} (τ : ιK → ℝ)
     (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
     (q r : Lp ℝ 2 (mu.restrict Omega)) (kIdx : ιK) :
-    eta1ElemLp mu K τ W_h q r kIdx = τ kIdx * elemInner mu K q (osgsOrthProj W_h r) :=
+    eta1ElemLp mu K τ W_h q r kIdx = τ kIdx * elemInner mu K q (osgsOrthProj W_h r) := by
   rfl
 
 /-- Agreement of `eta1ElemLp` with `eta1Elem` applied to `osgsOrthProj W_h r`. -/
@@ -206,6 +217,7 @@ theorem eta1ElemLp_eq_eta1Elem (mu : Measure (EuclideanSpace ℝ ι))
 
 /-- Global explicit OSGS goal-oriented error estimator in `L^2(\Omega)`:
 `\eta_1 = \sum_{K \in \mathrm{mesh}} \langle q, \tau_K P^\perp r \rangle_K`. -/
+@[nolint defsWithUnderscore]
 def eta1GlobalLp (mu : Measure (EuclideanSpace ℝ ι)) {Omega : Opens (EuclideanSpace ℝ ι)}
     {ιK : Type*} (mesh : Finset ιK) (cell : ιK → Set (EuclideanSpace ℝ ι)) (τ : ιK → ℝ)
     (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
@@ -218,7 +230,7 @@ theorem eta1GlobalLp_def (mu : Measure (EuclideanSpace ℝ ι))
     (cell : ιK → Set (EuclideanSpace ℝ ι)) (τ : ιK → ℝ)
     (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
     (q r : Lp ℝ 2 (mu.restrict Omega)) :
-    eta1GlobalLp mu mesh cell τ W_h q r = osgsStabPairing mu mesh cell τ W_h r q :=
+    eta1GlobalLp mu mesh cell τ W_h q r = osgsStabPairing mu mesh cell τ W_h r q := by
   rfl
 
 /-- Element-sum decomposition `\eta_1 = \sum_{K \in \mathrm{mesh}} \eta_1^K`. -/
@@ -297,13 +309,14 @@ private lemma cdrPrimalForm_sub_right (k : ℝ)
 omit [Fintype ι] [DecidableEq ι] [mu.IsAddHaarMeasure] in
 /-- Pointwise unresolved dual subgrid-scale error
 `e'_{\mathrm{d}} = z - z_h - z'_h` (`z = z_h + z'_h + e'_{\mathrm{d}}`). -/
+@[nolint defsWithUnderscore]
 def dualSGSError (z z_h z'_h : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) : ℝ :=
   z x - z_h x - z'_h x
 
 omit [Fintype ι] [DecidableEq ι] [mu.IsAddHaarMeasure] in
 /-- Definitional unfolding of `dualSGSError`. -/
 theorem dualSGSError_def (z z_h z'_h : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) :
-    dualSGSError z z_h z'_h x = z x - z_h x - z'_h x :=
+    dualSGSError z z_h z'_h x = z x - z_h x - z'_h x := by
   rfl
 
 omit [Fintype ι] [DecidableEq ι] [mu.IsAddHaarMeasure] in
@@ -322,7 +335,7 @@ theorem cdrQoI_sub_eq_cdrDualForm (k : ℝ)
     {q : Lp ℝ 2 (mu.restrict Omega)} {z : TauCeti.W1p0 mu Omega 2}
     (hz : IsWeakDualCDR k a s q z) (u u_h : TauCeti.W1p0 mu Omega 2) :
     cdrQoI q u - cdrQoI q u_h = cdrDualForm k a s z (u - u_h) := by
-  rw [cdrQoI_sub, hz (u - u_h)]
+  rw [cdrQoI_sub, (isWeakDualCDR_def k a s q z).mp hz (u - u_h)]
 
 /-- **Primal weak-form representation of goal error**: when `a` is essentially bounded and weakly
 divergence-free on `\Omega` and `z` solves the weak dual problem `B^*(z, ·) = Q`,
@@ -353,8 +366,9 @@ theorem cdrQoI_sub_eq_cdrPrimalForm_sub_galerkin
     cdrQoI q u - cdrQoI q u_h = cdrPrimalForm k a s (u - u_h) (z - z_h) := by
   rw [cdrQoI_sub_eq_cdrPrimalForm k s ha_meas ha_bound hdiv hz u u_h,
     cdrPrimalForm_sub_right k s ha_meas ha_bound (u - u_h) z z_h,
-    cdrPrimalForm_sub_left k s ha_meas ha_bound u u_h z_h, hu z_h, hu_h.2 z_h hz_h,
-    sub_self, sub_zero]
+    cdrPrimalForm_sub_left k s ha_meas ha_bound u u_h z_h,
+    (isWeakPrimalCDR_def k a s f u).mp hu z_h,
+    ((isGalerkinPrimalCDR_def V_h k a s f u_h).mp hu_h).2 z_h hz_h, sub_self, sub_zero]
 
 /-- **Distributional OSGS residual-adjoint goal-error representation**: for any weak primal
 solution `u`, weak dual solution `z`, stabilized OSGS primal solution `u_h \in V_h`, and
@@ -380,7 +394,8 @@ theorem cdrQoI_sub_eq_weakResidual_add_pairing
         osgsStabPairing mu mesh cell τ W_h (f - L_h u_h) (L_h_star z_h) := by
   have h1 : cdrQoI q u - cdrQoI q u_h = cdrForcing f z - cdrPrimalForm k a s u_h z := by
     rw [cdrQoI_sub_eq_cdrPrimalForm k (a := a) s ha_meas (beta := beta) ha_bound hdiv hz u u_h,
-      cdrPrimalForm_sub_left k (a := a) s ha_meas (beta := beta) ha_bound u u_h z, hu z]
+      cdrPrimalForm_sub_left k (a := a) s ha_meas (beta := beta) ha_bound u u_h z,
+      (isWeakPrimalCDR_def k a s f u).mp hu z]
   have h2 : cdrForcing f (z - z_h) = cdrForcing f z - cdrForcing f z_h :=
     map_sub (cdrForcing f) z z_h
   have h3 : cdrPrimalForm k a s u_h (z - z_h) =
@@ -388,8 +403,27 @@ theorem cdrQoI_sub_eq_weakResidual_add_pairing
     cdrPrimalForm_sub_right k (a := a) s ha_meas (beta := beta) ha_bound u_h z z_h
   have h4 : cdrPrimalForm k a s u_h z_h +
       osgsStabPairing mu mesh cell τ W_h (f - L_h u_h) (L_h_star z_h) = cdrForcing f z_h :=
-    hosgs.2 z_h hz_h
+    ((isOSGSPrimalSolution_def _ _ _ _ _ _ _ _ _ _ _ _).mp hosgs).2 z_h hz_h
   linarith
+
+omit [DecidableEq ι] in
+private lemma setIntegral_sub_mul_w1pValue (f g : Lp ℝ 2 (mu.restrict Omega))
+    (w : TauCeti.W1p0 mu Omega 2) :
+    (∫ x in Omega, f x * TauCeti.W1p.value (w : TauCeti.W1p mu Omega 2) x ∂mu) -
+        (∫ x in Omega, g x * TauCeti.W1p.value (w : TauCeti.W1p mu Omega 2) x ∂mu) =
+      ∫ x in Omega, (f - g : Lp ℝ 2 (mu.restrict Omega)) x *
+        TauCeti.W1p.value (w : TauCeti.W1p mu Omega 2) x ∂mu := by
+  have hw := Lp.memLp (TauCeti.W1p.value (w : TauCeti.W1p mu Omega 2))
+  have hf : IntegrableOn (fun x ↦ f x *
+      TauCeti.W1p.value (w : TauCeti.W1p mu Omega 2) x) Omega mu :=
+    (Lp.memLp f).integrable_mul hw
+  have hg : IntegrableOn (fun x ↦ g x *
+      TauCeti.W1p.value (w : TauCeti.W1p mu Omega 2) x) Omega mu :=
+    (Lp.memLp g).integrable_mul hw
+  rw [← integral_sub hf hg]
+  refine integral_congr_ae ?_
+  filter_upwards [Lp.coeFn_sub f g] with x hx
+  rw [hx, Pi.sub_apply, sub_mul]
 
 /-- **Exact OSGS residual-adjoint goal-error representation**: when `u` solves the weak primal
 problem `B(u, ·) = L`, `z` solves the weak dual problem `B^*(z, ·) = Q`, `u_h` solves the
@@ -425,24 +459,8 @@ theorem cdrQoI_sub_eq_osgsResidual_add_pairing
       ∫ x in Omega, (f - L_h u_h : Lp ℝ 2 (mu.restrict Omega)) x *
         TauCeti.W1p.value ((z - z_h : TauCeti.W1p0 mu Omega 2) : TauCeti.W1p mu Omega 2) x ∂mu := by
     rw [cdrForcing_eq_setIntegral f (z - z_h), hL_u_h (z - z_h)]
-    have hf_int : IntegrableOn (fun x ↦ f x *
-        TauCeti.W1p.value ((z - z_h : TauCeti.W1p0 mu Omega 2) :
-          TauCeti.W1p mu Omega 2) x) Omega mu :=
-      (Lp.memLp f).integrable_mul
-        (Lp.memLp (TauCeti.W1p.value ((z - z_h : TauCeti.W1p0 mu Omega 2) :
-          TauCeti.W1p mu Omega 2)))
-    have hL_int : IntegrableOn (fun x ↦ (L_h u_h) x *
-        TauCeti.W1p.value ((z - z_h : TauCeti.W1p0 mu Omega 2) :
-          TauCeti.W1p mu Omega 2) x) Omega mu :=
-      (Lp.memLp (L_h u_h)).integrable_mul
-        (Lp.memLp (TauCeti.W1p.value ((z - z_h : TauCeti.W1p0 mu Omega 2) :
-          TauCeti.W1p mu Omega 2)))
-    rw [← integral_sub hf_int hL_int]
-    refine integral_congr_ae ?_
-    filter_upwards [Lp.coeFn_sub f (L_h u_h)] with x hx
-    rw [hx, Pi.sub_apply, sub_mul]
-  exact hweak.trans
-    (congrArg (· + osgsStabPairing mu mesh cell τ W_h (f - L_h u_h) (L_h_star z_h)) hint_eq)
+    exact setIntegral_sub_mul_w1pValue f (L_h u_h) (z - z_h)
+  linarith
 
 /-- **Strong-representative OSGS residual-adjoint goal-error representation**: when `u_h` agrees
 a.e. on `\Omega` with a `C^2(\Omega)` function `w_u` (`\Delta w_u \in L^2(\Omega)`) whose strong
@@ -474,9 +492,60 @@ theorem cdrQoI_sub_eq_strongResidual_add_pairing
   refine cdrQoI_sub_eq_osgsResidual_add_pairing V_h k s ha_meas ha_bound hdiv mesh cell τ W_h
     L_h L_h_star (fun v ↦ ?_) hu hz hosgs hz_h
   rw [cdrPrimalForm_eq_setIntegral_cdrStrongOp k a s hw_u hu_ae hΔu ha_meas ha_bound v]
-  refine integral_congr_ae ?_
-  filter_upwards [hLu_ae] with x hx
-  rw [hx]
+  exact integral_congr_ae (hLu_ae.mono fun _ hx ↦ by dsimp only; rw [hx])
+
+/-- **Broken-`C^2` strong-residual OSGS goal-error representation**: for any globally `C^2(\Omega)`
+representative `w_u` (`\Delta w_u \in L^2(\Omega)`) of a broken OSGS primal solution `u_h \in V_h`
+and any broken-`C^2` dual test function `z_h \in V_h`,
+`Q(u) - Q(u_h) = \int_\Omega (f - \mathcal{L}_{\mathrm{br}} u_h)(z - z_h) d\mu +
+\sum_K \langle \tau_K P^\perp(f - \mathcal{L}_{\mathrm{br}} u_h),
+\mathcal{L}^*_{\mathrm{br}} z_h \rangle_K`. -/
+theorem cdrQoI_sub_eq_brokenStrongResidual_add_pairing
+    (V_h : Submodule ℝ (TauCeti.W1p0 mu Omega 2))
+    {ιK : Type*} {mesh : Finset ιK} {openCell : ιK → Opens (EuclideanSpace ℝ ι)}
+    (hpart : IsMeasurablePartition mu Omega mesh (fun K ↦ (openCell K : Set (EuclideanSpace ℝ ι))))
+    (hVc2 : V_h ≤ brokenC2Submodule mu Omega mesh openCell hpart.subset_domain)
+    (k : ℝ) {a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} (s : ℝ)
+    (ha_meas : AEStronglyMeasurable a (mu.restrict Omega))
+    {beta : ℝ} (ha_bound : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)), ‖a x‖ ≤ beta)
+    (hdiv : IsWeakDivFreeOn mu Omega a)
+    {f q : Lp ℝ 2 (mu.restrict Omega)} (τ : ιK → ℝ)
+    (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
+    {u u_h z z_h : TauCeti.W1p0 mu Omega 2} {w_u : EuclideanSpace ℝ ι → ℝ}
+    (hw_u : ContDiffOn ℝ 2 w_u Omega)
+    (hu_ae : TauCeti.W1p.value (u_h : TauCeti.W1p mu Omega 2) =ᵐ[mu.restrict Omega] w_u)
+    (hΔu : MemLp (Δ w_u) 2 (mu.restrict Omega))
+    (hu : IsWeakPrimalCDR k a s f u) (hz : IsWeakDualCDR k a s q z)
+    (hosgs : IsBrokenOSGSPrimalSolution hpart V_h hVc2 k s ha_meas ha_bound f τ W_h u_h)
+    (hu_mem : u_h ∈ V_h) (hz_h : z_h ∈ V_h) :
+    cdrQoI q u - cdrQoI q u_h =
+      (∫ x in Omega, (f - brokenCdrStrongOp hpart k s ha_meas ha_bound u_h (hVc2 hu_mem) :
+            Lp ℝ 2 (mu.restrict Omega)) x *
+          TauCeti.W1p.value ((z - z_h : TauCeti.W1p0 mu Omega 2) : TauCeti.W1p mu Omega 2) x ∂mu) +
+        osgsStabPairing mu mesh (fun K ↦ (openCell K : Set (EuclideanSpace ℝ ι))) τ W_h
+          (f - brokenCdrStrongOp hpart k s ha_meas ha_bound u_h (hVc2 hu_mem))
+          (brokenCdrAdjointOp hpart k s ha_meas ha_bound z_h (hVc2 hz_h)) := by
+  let L_br := brokenCdrStrongOp hpart k s ha_meas ha_bound u_h (hVc2 hu_mem)
+  have h1 : cdrQoI q u - cdrQoI q u_h = cdrForcing f z - cdrPrimalForm k a s u_h z := by
+    rw [cdrQoI_sub_eq_cdrPrimalForm k (a := a) s ha_meas (beta := beta) ha_bound hdiv hz u u_h,
+      cdrPrimalForm_sub_left k (a := a) s ha_meas (beta := beta) ha_bound u u_h z,
+      (isWeakPrimalCDR_def k a s f u).mp hu z]
+  have h2 := map_sub (cdrForcing f) z z_h
+  have h3 := cdrPrimalForm_sub_right k (a := a) s ha_meas (beta := beta) ha_bound u_h z z_h
+  have h4 := hosgs.2 z_h hz_h
+  have hLu_ae : (L_br : EuclideanSpace ℝ ι → ℝ) =ᵐ[mu.restrict Omega] cdrStrongOp k a s w_u :=
+    ae_restrict_of_isMeasurablePartition hpart fun K hK ↦
+      brokenCdrStrongOp_ae_eq_cell hpart k s ha_meas ha_bound u_h (hVc2 hu_mem) hK
+        (hw_u.mono (hpart.subset_domain K hK))
+        (hu_ae.filter_mono (ae_mono (Measure.restrict_mono (hpart.subset_domain K hK) le_rfl)))
+  have hL_u_h : cdrPrimalForm k a s u_h (z - z_h) =
+      ∫ x in Omega, L_br x * TauCeti.W1p.value ((z - z_h : TauCeti.W1p0 mu Omega 2) :
+        TauCeti.W1p mu Omega 2) x ∂mu := by
+    rw [cdrPrimalForm_eq_setIntegral_cdrStrongOp k a s hw_u hu_ae hΔu ha_meas ha_bound (z - z_h)]
+    exact integral_congr_ae (hLu_ae.mono fun _ hx ↦ by dsimp only; rw [hx])
+  have hint_eq := setIntegral_sub_mul_w1pValue f L_br (z - z_h)
+  rw [← cdrForcing_eq_setIntegral f (z - z_h), ← hL_u_h] at hint_eq
+  linarith
 
 end DualityRepresentations
 
@@ -487,6 +556,7 @@ variable {ι : Type*}
 /-- Element-wise implicit duality-based VMS goal-oriented error indicator
 `\eta_2^K = \langle \tau_K P^\perp(\mathcal{R}^* z_h), \mathcal{R} u_h \rangle_K +
 \langle \mathcal{L}_h^* z_h, \tau_K P^\perp(\mathcal{R} u_h) \rangle_K`. -/
+@[nolint defsWithUnderscore]
 def eta2Elem (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (EuclideanSpace ℝ ι))
     {ιK : Type*} (τ : ιK → ℝ)
     (dualOrthRes primalOrthRes dualOpZh primalResUh : EuclideanSpace ℝ ι → ℝ)
@@ -501,11 +571,12 @@ theorem eta2Elem_def (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (EuclideanS
     (kIdx : ιK) :
     eta2Elem mu K τ dualOrthRes primalOrthRes dualOpZh primalResUh kIdx =
       elemInner mu K (osgsSubscale τ dualOrthRes kIdx) primalResUh +
-        elemInner mu K dualOpZh (osgsSubscale τ primalOrthRes kIdx) :=
+        elemInner mu K dualOpZh (osgsSubscale τ primalOrthRes kIdx) := by
   rfl
 
 /-- Global implicit duality-based VMS goal-oriented error estimator
 `\eta_2 = \sum_K \eta_2^K` for pointwise functions. -/
+@[nolint defsWithUnderscore]
 def eta2Global (mu : Measure (EuclideanSpace ℝ ι)) {ιK : Type*} (mesh : Finset ιK)
     (cell : ιK → Set (EuclideanSpace ℝ ι)) (τ : ιK → ℝ)
     (dualOrthRes primalOrthRes dualOpZh primalResUh : EuclideanSpace ℝ ι → ℝ) : ℝ :=
@@ -516,12 +587,13 @@ theorem eta2Global_def (mu : Measure (EuclideanSpace ℝ ι)) {ιK : Type*} (mes
     (cell : ιK → Set (EuclideanSpace ℝ ι)) (τ : ιK → ℝ)
     (dualOrthRes primalOrthRes dualOpZh primalResUh : EuclideanSpace ℝ ι → ℝ) :
     eta2Global mu mesh cell τ dualOrthRes primalOrthRes dualOpZh primalResUh =
-      ∑ K ∈ mesh, eta2Elem mu (cell K) τ dualOrthRes primalOrthRes dualOpZh primalResUh K :=
+      ∑ K ∈ mesh, eta2Elem mu (cell K) τ dualOrthRes primalOrthRes dualOpZh primalResUh K := by
   rfl
 
 /-- Element-wise implicit duality-based OSGS goal-oriented error indicator in `L^2(\Omega)`:
 `\eta_2^K = \tau_K \langle P^\perp r^*, r \rangle_K +
 \tau_K \langle \mathcal{L}_h^* z_h, P^\perp r \rangle_K`. -/
+@[nolint defsWithUnderscore]
 def eta2ElemLp (mu : Measure (EuclideanSpace ℝ ι)) {Omega : Opens (EuclideanSpace ℝ ι)}
     (K : Set (EuclideanSpace ℝ ι)) {ιK : Type*} (τ : ιK → ℝ)
     (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
@@ -536,7 +608,7 @@ theorem eta2ElemLp_def (mu : Measure (EuclideanSpace ℝ ι)) {Omega : Opens (Eu
     (r_star r Lstar_zh : Lp ℝ 2 (mu.restrict Omega)) (kIdx : ιK) :
     eta2ElemLp mu K τ W_h r_star r Lstar_zh kIdx =
       τ kIdx * elemInner mu K (osgsOrthProj W_h r_star) r +
-        τ kIdx * elemInner mu K Lstar_zh (osgsOrthProj W_h r) :=
+        τ kIdx * elemInner mu K Lstar_zh (osgsOrthProj W_h r) := by
   rfl
 
 /-- Agreement of `eta2ElemLp` with `eta2Elem` applied to `osgsOrthProj W_h r_star` and
@@ -547,15 +619,18 @@ theorem eta2ElemLp_eq_eta2Elem (mu : Measure (EuclideanSpace ℝ ι))
     (r_star r Lstar_zh : Lp ℝ 2 (mu.restrict Omega)) (kIdx : ιK) :
     eta2ElemLp mu K τ W_h r_star r Lstar_zh kIdx =
       eta2Elem mu K τ (osgsOrthProj W_h r_star) (osgsOrthProj W_h r) Lstar_zh r kIdx := by
-  rw [eta2ElemLp_def, eta2Elem_def]
-  change τ kIdx * elemInner mu K (osgsOrthProj W_h r_star) r +
-      τ kIdx * elemInner mu K Lstar_zh (osgsOrthProj W_h r) =
-    elemInner mu K (fun x ↦ τ kIdx * (osgsOrthProj W_h r_star) x) r +
-      elemInner mu K Lstar_zh (fun x ↦ τ kIdx * (osgsOrthProj W_h r) x)
-  rw [elemInner_smul_left, elemInner_smul_right]
+  rw [eta2ElemLp_def, eta2Elem_def,
+    show osgsSubscale τ (osgsOrthProj W_h r_star) kIdx =
+      fun x ↦ τ kIdx * (osgsOrthProj W_h r_star) x from
+      funext (osgsSubscale_def τ (osgsOrthProj W_h r_star) kIdx),
+    show osgsSubscale τ (osgsOrthProj W_h r) kIdx =
+      fun x ↦ τ kIdx * (osgsOrthProj W_h r) x from
+      funext (osgsSubscale_def τ (osgsOrthProj W_h r) kIdx),
+    elemInner_smul_left mu K (τ kIdx) _ r, elemInner_smul_right mu K (τ kIdx) Lstar_zh _]
 
 /-- Global implicit duality-based OSGS goal-oriented error estimator in `L^2(\Omega)`:
 `\eta_2 = \sum_{K \in \mathrm{mesh}} \eta_2^K`. -/
+@[nolint defsWithUnderscore]
 def eta2GlobalLp (mu : Measure (EuclideanSpace ℝ ι)) {Omega : Opens (EuclideanSpace ℝ ι)}
     {ιK : Type*} (mesh : Finset ιK) (cell : ιK → Set (EuclideanSpace ℝ ι)) (τ : ιK → ℝ)
     (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
@@ -569,7 +644,7 @@ theorem eta2GlobalLp_def (mu : Measure (EuclideanSpace ℝ ι))
     (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
     (r_star r Lstar_zh : Lp ℝ 2 (mu.restrict Omega)) :
     eta2GlobalLp mu mesh cell τ W_h r_star r Lstar_zh =
-      ∑ K ∈ mesh, eta2ElemLp mu (cell K) τ W_h r_star r Lstar_zh K :=
+      ∑ K ∈ mesh, eta2ElemLp mu (cell K) τ W_h r_star r Lstar_zh K := by
   rfl
 
 /-- Decomposition of `\eta_2` into the sum of two OSGS stabilization pairings:
@@ -611,10 +686,9 @@ private lemma elemInner_sub_lp'
       (ae_mono (Measure.restrict_mono (hpart.subset_domain K hK) le_rfl))
     filter_upwards [hcoeK] with x hx
     rw [hx, Pi.sub_apply, sub_mul]
-  rw [elemInner_def, integral_congr_ae hae, integral_sub
+  rw [elemInner_def, elemInner_def, elemInner_def, integral_congr_ae hae, integral_sub
     (hpart.integrableOn_mul_of_mem_L2 u w hK)
     (hpart.integrableOn_mul_of_mem_L2 v w hK)]
-  rfl
 
 private lemma elemInner_orthProj_split
     {ιK : Type*} {mesh : Finset ιK}
@@ -627,8 +701,9 @@ private lemma elemInner_orthProj_split
   have hae : (fun x ↦ (osgsOrthProj W_h u) x * v x) =ᵐ[mu.restrict (cell K)]
       fun x ↦ (osgsOrthProj W_h u) x * (osgsOrthProj W_h v) x +
         (osgsOrthProj W_h u) x * (osgsProj W_h v) x := by
-    have h1 : (v : Lp ℝ 2 (mu.restrict Omega)) = osgsOrthProj W_h v + osgsProj W_h v :=
-      (sub_add_cancel v (osgsProj W_h v)).symm
+    have h1 : (v : Lp ℝ 2 (mu.restrict Omega)) = osgsOrthProj W_h v + osgsProj W_h v := by
+      rw [osgsOrthProj_apply]
+      exact (sub_add_cancel v (osgsProj W_h v)).symm
     have h2 : (v : Lp ℝ 2 (mu.restrict Omega)) =ᵐ[mu.restrict Omega]
         fun x ↦ (osgsOrthProj W_h v) x + (osgsProj W_h v) x := by
       have hadd := Lp.coeFn_add (osgsOrthProj W_h v) (osgsProj W_h v)
@@ -638,10 +713,9 @@ private lemma elemInner_orthProj_split
       (ae_mono (Measure.restrict_mono (hpart.subset_domain K hK) le_rfl))
     filter_upwards [hcoeK] with x hx
     rw [hx, mul_add]
-  rw [elemInner_def, integral_congr_ae hae, integral_add
+  rw [elemInner_def, elemInner_def, elemInner_def, integral_congr_ae hae, integral_add
     (hpart.integrableOn_mul_of_mem_L2 (osgsOrthProj W_h u) (osgsOrthProj W_h v) hK)
     (hpart.integrableOn_mul_of_mem_L2 (osgsOrthProj W_h u) (osgsProj W_h v) hK)]
-  rfl
 
 /-- **Global equivalence `\eta_2 = \eta_1` under uniform `\tau`**: when `r^* = q -
 \mathcal{L}_h^* z_h` and `\tau_K = \tau_0` is constant across all elements `K \in \mathrm{mesh}`
@@ -812,19 +886,140 @@ theorem osgsDualLinearForm_sub_eq_osgsPrimalBilinearForm_sub [DecidableEq ι]
         have s5 := osgsStabPairing_add_left hpart (fun _ ↦ τ₀) W_h (L_h_star w₁) (L_h_star w₂)
           (L_h (u - u_h))
         linarith
-      change cdrPrimalForm k a s (u - u_h) (w₁ + w₂) -
-          osgsStabPairing mu mesh cell (fun _ ↦ τ₀) W_h (L_h (u - u_h)) (L_h_star (w₁ + w₂)) =
-        (cdrPrimalForm k a s (u - u_h) w₁ -
-          osgsStabPairing mu mesh cell (fun _ ↦ τ₀) W_h (L_h (u - u_h)) (L_h_star w₁)) +
-        (cdrPrimalForm k a s (u - u_h) w₂ -
-          osgsStabPairing mu mesh cell (fun _ ↦ τ₀) W_h (L_h (u - u_h)) (L_h_star w₂))
+      simp only [osgsPrimalBilinearForm_def]
       linarith
     conv_lhs => rhs; rw [hz_eq]
     exact hBadd (z - z_h) z_h
   linarith
 
+/-- **Broken-`C^2` discrete stabilized adjoint identity under uniform `\tau`**: when `a` is
+essentially bounded and weakly divergence-free on `\Omega` and `\tau_K = \tau_0` is uniform
+across `mesh`, `B^*_{\mathrm{stab}}(z_h, v_h) = B_{\mathrm{stab}}(v_h, z_h)` for all
+broken-`C^2` functions `z_h, v_h \in H^1_0(\Omega)`. -/
+theorem osgsBrokenDualBilinearForm_const_eq_primal [DecidableEq ι] {ιK : Type*}
+    {mesh : Finset ιK} {openCell : ιK → Opens (EuclideanSpace ℝ ι)}
+    (hpart : IsMeasurablePartition mu Omega mesh (fun K ↦ (openCell K : Set (EuclideanSpace ℝ ι))))
+    (k : ℝ) {a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} (s : ℝ)
+    (ha_meas : AEStronglyMeasurable a (mu.restrict Omega))
+    {beta : ℝ} (ha_bound : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)), ‖a x‖ ≤ beta)
+    (hdiv : IsWeakDivFreeOn mu Omega a) (τ₀ : ℝ)
+    (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
+    (z_h v_h : TauCeti.W1p0 mu Omega 2)
+    (hz : IsBrokenC2On mu mesh openCell z_h) (hv : IsBrokenC2On mu mesh openCell v_h) :
+    osgsBrokenDualBilinearForm hpart k s ha_meas ha_bound (fun _ ↦ τ₀) W_h z_h v_h hz hv =
+      osgsBrokenPrimalBilinearForm hpart k s ha_meas ha_bound (fun _ ↦ τ₀) W_h
+        v_h z_h hv hz := by
+  rw [osgsBrokenDualBilinearForm_def, osgsBrokenPrimalBilinearForm_def,
+    cdrDualForm_eq_cdrPrimalForm k s ha_meas ha_bound hdiv z_h v_h,
+    osgsStabPairing_const_symm hpart τ₀ W_h
+      (brokenCdrAdjointOp hpart k s ha_meas ha_bound z_h hz)
+      (brokenCdrStrongOp hpart k s ha_meas ha_bound v_h hv)]
+
+/-- **Broken-`C^2` stabilized QoI error representation**: under uniform `\tau_K = \tau_0`,
+bounded weakly divergence-free convection `a`, consistent broken-`C^2` exact solutions `u`
+(`B(u, ·) = L`, `\mathcal{L}_{\mathrm{br}} u = f`) and `z` (`B^*(z, ·) = Q`,
+`\mathcal{L}^*_{\mathrm{br}} z = q`), and broken OSGS primal solution `u_h \in V_h`,
+`Q_{\mathrm{stab}}(u) - Q_{\mathrm{stab}}(u_h) = B_{\mathrm{stab}}(u - u_h, z - z_h)` for
+every `z_h \in V_h`. -/
+theorem osgsBrokenDualLinearForm_sub_eq_osgsBrokenPrimalBilinearForm_sub [DecidableEq ι]
+    (V_h : Submodule ℝ (TauCeti.W1p0 mu Omega 2))
+    {ιK : Type*} {mesh : Finset ιK} {openCell : ιK → Opens (EuclideanSpace ℝ ι)}
+    (hpart : IsMeasurablePartition mu Omega mesh (fun K ↦ (openCell K : Set (EuclideanSpace ℝ ι))))
+    (hVc2 : V_h ≤ brokenC2Submodule mu Omega mesh openCell hpart.subset_domain)
+    (k : ℝ) {a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} (s : ℝ)
+    (ha_meas : AEStronglyMeasurable a (mu.restrict Omega))
+    {beta : ℝ} (ha_bound : ∀ x ∈ (Omega : Set (EuclideanSpace ℝ ι)), ‖a x‖ ≤ beta)
+    (hdiv : IsWeakDivFreeOn mu Omega a)
+    {f q : Lp ℝ 2 (mu.restrict Omega)} (τ₀ : ℝ)
+    (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
+    {u u_h z z_h : TauCeti.W1p0 mu Omega 2}
+    (hu_c2 : IsBrokenC2On mu mesh openCell u) (hz_c2 : IsBrokenC2On mu mesh openCell z)
+    (hu : IsWeakPrimalCDR k a s f u)
+    (hu_strong : brokenCdrStrongOp hpart k s ha_meas ha_bound u hu_c2 = f)
+    (hz : IsWeakDualCDR k a s q z)
+    (hz_strong : brokenCdrAdjointOp hpart k s ha_meas ha_bound z hz_c2 = q)
+    (hosgs_u : IsBrokenOSGSPrimalSolution hpart V_h hVc2 k s ha_meas ha_bound f (fun _ ↦ τ₀)
+      W_h u_h)
+    (hu_mem : u_h ∈ V_h) (hz_h : z_h ∈ V_h) :
+    osgsBrokenDualLinearForm hpart k s ha_meas ha_bound q (fun _ ↦ τ₀) W_h u hu_c2 -
+        osgsBrokenDualLinearForm hpart k s ha_meas ha_bound q (fun _ ↦ τ₀) W_h u_h
+          (hVc2 hu_mem) =
+      osgsBrokenPrimalBilinearForm hpart k s ha_meas ha_bound (fun _ ↦ τ₀) W_h
+        (u - u_h) (z - z_h)
+        (isBrokenC2On_sub hpart.subset_domain hu_c2 (hVc2 hu_mem))
+        (isBrokenC2On_sub hpart.subset_domain hz_c2 (hVc2 hz_h)) := by
+  let hu_sub := isBrokenC2On_sub hpart.subset_domain hu_c2 (hVc2 hu_mem)
+  let hz_sub := isBrokenC2On_sub hpart.subset_domain hz_c2 (hVc2 hz_h)
+  have hQsub : osgsBrokenDualLinearForm hpart k s ha_meas ha_bound q (fun _ ↦ τ₀) W_h u hu_c2 -
+      osgsBrokenDualLinearForm hpart k s ha_meas ha_bound q (fun _ ↦ τ₀) W_h u_h
+        (hVc2 hu_mem) =
+      osgsBrokenDualLinearForm hpart k s ha_meas ha_bound q (fun _ ↦ τ₀) W_h (u - u_h) hu_sub := by
+    have hdef1 := osgsBrokenDualLinearForm_def hpart k s ha_meas ha_bound q (fun _ ↦ τ₀) W_h
+      u hu_c2
+    have hdef2 := osgsBrokenDualLinearForm_def hpart k s ha_meas ha_bound q (fun _ ↦ τ₀) W_h
+      u_h (hVc2 hu_mem)
+    have hdef3 := osgsBrokenDualLinearForm_def hpart k s ha_meas ha_bound q (fun _ ↦ τ₀) W_h
+      (u - u_h) hu_sub
+    have hQ := cdrQoI_sub q u u_h
+    have hL1 := congrArg (osgsStabPairing mu mesh (fun K ↦ (openCell K : Set (EuclideanSpace ℝ ι)))
+      (fun _ ↦ τ₀) W_h q) (brokenCdrStrongOp_sub hpart k s ha_meas ha_bound u u_h hu_c2
+      (hVc2 hu_mem))
+    have hL2 := osgsStabPairing_sub_right hpart (fun _ ↦ τ₀) W_h q
+      (brokenCdrStrongOp hpart k s ha_meas ha_bound u hu_c2)
+      (brokenCdrStrongOp hpart k s ha_meas ha_bound u_h (hVc2 hu_mem))
+    rw [hdef1, hdef2, hdef3]
+    linarith
+  have hdual_cons := osgsBrokenDualBilinearForm_eq_linear_of_exact hpart k s ha_meas ha_bound q
+    (fun _ ↦ τ₀) W_h hz_c2 hz hz_strong (u - u_h) hu_sub
+  have hadj := osgsBrokenDualBilinearForm_const_eq_primal hpart k s ha_meas ha_bound hdiv τ₀
+    W_h z (u - u_h) hz_c2 hu_sub
+  have horth := osgsBrokenPrimalBilinearForm_sub_eq_zero hpart V_h hVc2 k s ha_meas ha_bound f
+    (fun _ ↦ τ₀) W_h hu_c2 hu hu_strong hosgs_u hu_mem hz_h
+  have hBsplit : osgsBrokenPrimalBilinearForm hpart k s ha_meas ha_bound (fun _ ↦ τ₀) W_h
+        (u - u_h) z hu_sub hz_c2 =
+      osgsBrokenPrimalBilinearForm hpart k s ha_meas ha_bound (fun _ ↦ τ₀) W_h
+          (u - u_h) (z - z_h) hu_sub hz_sub +
+        osgsBrokenPrimalBilinearForm hpart k s ha_meas ha_bound (fun _ ↦ τ₀) W_h
+          (u - u_h) z_h hu_sub (hVc2 hz_h) := by
+    let Lu := brokenCdrStrongOp hpart k s ha_meas ha_bound (u - u_h) hu_sub
+    let Lz₁ := brokenCdrAdjointOp hpart k s ha_meas ha_bound (z - z_h) hz_sub
+    let Lz₂ := brokenCdrAdjointOp hpart k s ha_meas ha_bound z_h (hVc2 hz_h)
+    have h1 := cdrPrimalForm_add_right k (a := a) s ha_meas (beta := beta) ha_bound
+      (u - u_h) (z - z_h) z_h
+    rw [sub_add_cancel] at h1
+    have hLz : brokenCdrAdjointOp hpart k s ha_meas ha_bound z hz_c2 = Lz₁ + Lz₂ := by
+      have hre : brokenCdrAdjointOp hpart k s ha_meas ha_bound z hz_c2 =
+          brokenCdrAdjointOp hpart k s ha_meas ha_bound ((z - z_h) + z_h)
+            (isBrokenC2On_add hpart.subset_domain hz_sub (hVc2 hz_h)) := by
+        congr 1; exact (sub_add_cancel z z_h).symm
+      exact hre.trans (brokenCdrAdjointOp_add hpart k s ha_meas ha_bound (z - z_h) z_h
+        hz_sub (hVc2 hz_h))
+    have h2 : osgsStabPairing mu mesh (fun K ↦ (openCell K : Set (EuclideanSpace ℝ ι)))
+          (fun _ ↦ τ₀) W_h Lu (brokenCdrAdjointOp hpart k s ha_meas ha_bound z hz_c2) =
+        osgsStabPairing mu mesh (fun K ↦ (openCell K : Set (EuclideanSpace ℝ ι)))
+            (fun _ ↦ τ₀) W_h Lu Lz₁ +
+          osgsStabPairing mu mesh (fun K ↦ (openCell K : Set (EuclideanSpace ℝ ι)))
+            (fun _ ↦ τ₀) W_h Lu Lz₂ := by
+      rw [hLz, osgsStabPairing_const_symm hpart τ₀ W_h Lu (Lz₁ + Lz₂),
+        osgsStabPairing_const_symm hpart τ₀ W_h Lu Lz₁,
+        osgsStabPairing_const_symm hpart τ₀ W_h Lu Lz₂]
+      exact osgsStabPairing_add_left hpart (fun _ ↦ τ₀) W_h Lz₁ Lz₂ Lu
+    simp only [osgsBrokenPrimalBilinearForm_def]
+    change cdrPrimalForm k a s (u - u_h) z -
+        osgsStabPairing mu mesh (fun K ↦ (openCell K : Set (EuclideanSpace ℝ ι)))
+          (fun _ ↦ τ₀) W_h Lu (brokenCdrAdjointOp hpart k s ha_meas ha_bound z hz_c2) =
+      (cdrPrimalForm k a s (u - u_h) (z - z_h) -
+        osgsStabPairing mu mesh (fun K ↦ (openCell K : Set (EuclideanSpace ℝ ι)))
+          (fun _ ↦ τ₀) W_h Lu Lz₁) +
+      (cdrPrimalForm k a s (u - u_h) z_h -
+        osgsStabPairing mu mesh (fun K ↦ (openCell K : Set (EuclideanSpace ℝ ι)))
+          (fun _ ↦ τ₀) W_h Lu Lz₂)
+    linarith
+  linarith
+
 /-- Verfürth's symmetric energy norm on `H^1_0(\Omega)`:
 `\|v\|_{B_2} = \sqrt{k \|\nabla v\|_{L^2(\Omega)}^2 + s \|v\|_{L^2(\Omega)}^2}`. -/
+@[nolint defsWithUnderscore]
 def verfurthB2Norm (mu : Measure (EuclideanSpace ℝ ι)) [mu.IsAddHaarMeasure]
     (Omega : Opens (EuclideanSpace ℝ ι)) (k s : ℝ) (v : TauCeti.W1p0 mu Omega 2) : ℝ :=
   Real.sqrt (k * ‖TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2)‖ ^ 2 +
@@ -835,7 +1030,7 @@ theorem verfurthB2Norm_def (mu : Measure (EuclideanSpace ℝ ι)) [mu.IsAddHaarM
     (Omega : Opens (EuclideanSpace ℝ ι)) (k s : ℝ) (v : TauCeti.W1p0 mu Omega 2) :
     verfurthB2Norm mu Omega k s v =
       Real.sqrt (k * ‖TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2)‖ ^ 2 +
-        s * ‖TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2)‖ ^ 2) :=
+        s * ‖TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2)‖ ^ 2) := by
   rfl
 
 /-- Nonnegativity of `verfurthB2Norm`. -/
@@ -918,6 +1113,7 @@ theorem verfurthB2Norm_pos_of_ne_zero {k s P : ℝ} (hk : 0 < k) (hs : 0 ≤ s)
 /-- Set of dual convective Rayleigh quotients
 `\{\langle a \cdot \nabla v, w \rangle_\Omega / \|w\|_{B_2} : w \in H^1_0(\Omega) \setminus \{0\}\}`
 entering Verfürth's `\|v\|_{B_1}` norm. -/
+@[nolint defsWithUnderscore]
 def verfurthConvectiveQuotients (mu : Measure (EuclideanSpace ℝ ι)) [mu.IsAddHaarMeasure]
     (Omega : Opens (EuclideanSpace ℝ ι)) (k : ℝ)
     (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
@@ -935,12 +1131,13 @@ theorem verfurthConvectiveQuotients_def (mu : Measure (EuclideanSpace ℝ ι)) [
       {r : ℝ | ∃ w : TauCeti.W1p0 mu Omega 2, w ≠ 0 ∧
         r = (∫ x in Omega, ⟪a x, TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ *
           TauCeti.W1p.value (w : TauCeti.W1p mu Omega 2) x ∂mu) /
-            verfurthB2Norm mu Omega k s w} :=
+            verfurthB2Norm mu Omega k s w} := by
   rfl
 
 /-- Verfürth's dual-convection norm on `H^1_0(\Omega)`:
 `\|v\|_{B_1} = \|v\|_{B_2} + \sup_{w \in H^1_0(\Omega) \setminus \{0\}}
 \langle a \cdot \nabla v, w \rangle_\Omega / \|w\|_{B_2}`. -/
+@[nolint defsWithUnderscore]
 def verfurthB1Norm (mu : Measure (EuclideanSpace ℝ ι)) [mu.IsAddHaarMeasure]
     (Omega : Opens (EuclideanSpace ℝ ι)) (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (s : ℝ) (v : TauCeti.W1p0 mu Omega 2) : ℝ :=
@@ -951,7 +1148,7 @@ theorem verfurthB1Norm_def (mu : Measure (EuclideanSpace ℝ ι)) [mu.IsAddHaarM
     (Omega : Opens (EuclideanSpace ℝ ι)) (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι)
     (s : ℝ) (v : TauCeti.W1p0 mu Omega 2) :
     verfurthB1Norm mu Omega k a s v =
-      verfurthB2Norm mu Omega k s v + sSup (verfurthConvectiveQuotients mu Omega k a s v) :=
+      verfurthB2Norm mu Omega k s v + sSup (verfurthConvectiveQuotients mu Omega k a s v) := by
   rfl
 
 private lemma abs_setIntegral_inner_grad_mul_le {a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι}
@@ -1273,7 +1470,8 @@ theorem abs_cdrQoI_sub_le_verfurthB1Norm_mul_verfurthB2Norm [DecidableEq ι]
     (hz_h : IsGalerkinDualCDR V_h k a s q z_h) :
     |cdrQoI q u - cdrQoI q u_h| ≤
       verfurthB1Norm mu Omega k a s (u - u_h) * verfurthB2Norm mu Omega k s (z - z_h) := by
-  rw [cdrQoI_sub_eq_cdrPrimalForm_sub_galerkin V_h k s ha_meas ha_bound hdiv hu hz hu_h hz_h.1]
+  rw [cdrQoI_sub_eq_cdrPrimalForm_sub_galerkin V_h k s ha_meas ha_bound hdiv hu hz hu_h
+    ((isGalerkinDualCDR_def V_h k a s q z_h).mp hz_h).1]
   exact abs_cdrPrimalForm_le_verfurthB1Norm_mul_verfurthB2Norm hk hs hP ha_meas ha_bound
     hpoincare (u - u_h) (z - z_h)
 

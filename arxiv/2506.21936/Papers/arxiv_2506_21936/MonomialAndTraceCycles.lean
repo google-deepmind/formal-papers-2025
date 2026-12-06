@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Varsha Jarali, Prasanna Poojary, Vadiraja
    Bhatta G. R, "Some more constructions of $n-$cycle permutation polynomials",
-   arXiv:2506.21936, https://arxiv.org/abs/2506.21936. Original paper copyright (c) 2025 the
+   arXiv:2506.21936v1, https://arxiv.org/abs/2506.21936. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Mathlib.RingTheory.ZMod.UnitsCyclic
 This module formalizes the monomial $n$-cycle criteria, prime-power CRT enumeration, Kasami and
 Gold power-function characterizations, and trace-perturbed linearized $n$-cycle criteria from
 Section 3 of Varsha Jarali, Prasanna Poojary, and Vadiraja Bhatta G. R.,
-*Some more constructions of $n$-cycle permutation polynomials* (`arXiv:2506.21936`):
+*Some more constructions of $n$-cycle permutation polynomials* (`arXiv:2506.21936v1`):
 
 1. **Monomial $n$-cycle criterion (`monomial_isCyclePermPoly_iff`,
    `monomial_isCyclePermPoly_iff_pow`)**: for a finite field $F$, $d > 0$, and $n > 0$, the
@@ -55,39 +55,39 @@ Section 3 of Varsha Jarali, Prasanna Poojary, and Vadiraja Bhatta G. R.,
    `linearized_add_linearizedTrace_isCyclePermPoly_of_char_dvd`)**: characterization of $n$-cycle
    permutation polynomials of the form $L(X) + \gamma h(\mathrm{Tr}_{E/K}(X))$ and
    $L_1(X) + \gamma L_2(\mathrm{Tr}_{E/K}(X))$ over finite field extensions $E / K$ (using
-   `tracePoly` from `Papers.«arxiv-2506.21936».Preliminary`).
+   `tracePoly` from `Papers.arxiv_2506_21936.Preliminary`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.21936».monomial_isCyclePermPoly_iff`,
-  `Papers.«arxiv-2506.21936».monomial_isCyclePermPoly_iff_pow`: monomial $n$-cycle criterion.
-- `Papers.«arxiv-2506.21936».card_poly_root_zmod_eq_prod`: CRT root-count factorization modulo $m$.
-- `Papers.«arxiv-2506.21936».card_units_zmod_two_pow_sub_one_pow_eq_one`,
-  `Papers.«arxiv-2506.21936».fintypeCard_units_zmod_two_pow_sub_one_pow_eq_one`,
-  `Papers.«arxiv-2506.21936».card_monomial_isCyclePermPoly_eq`,
-  `Papers.«arxiv-2506.21936».card_monomial_isCyclePermPoly_prime_eq`,
-  `Papers.«arxiv-2506.21936».card_monomial_isCyclePermPoly_mersenne_eq`,
-  `Papers.«arxiv-2506.21936».card_monomial_isCyclePermPoly_mersenne_prime_eq`: repaired monomial
+- `Papers.arxiv_2506_21936.monomial_isCyclePermPoly_iff`,
+  `Papers.arxiv_2506_21936.monomial_isCyclePermPoly_iff_pow`: monomial $n$-cycle criterion.
+- `Papers.arxiv_2506_21936.card_poly_root_zmod_eq_prod`: CRT root-count factorization modulo $m$.
+- `Papers.arxiv_2506_21936.card_units_zmod_two_pow_sub_one_pow_eq_one`,
+  `Papers.arxiv_2506_21936.fintypeCard_units_zmod_two_pow_sub_one_pow_eq_one`,
+  `Papers.arxiv_2506_21936.card_monomial_isCyclePermPoly_eq`,
+  `Papers.arxiv_2506_21936.card_monomial_isCyclePermPoly_prime_eq`,
+  `Papers.arxiv_2506_21936.card_monomial_isCyclePermPoly_mersenne_eq`,
+  `Papers.arxiv_2506_21936.card_monomial_isCyclePermPoly_mersenne_prime_eq`: repaired monomial
   $n$-cycle enumeration and Mersenne prime specialization.
-- `Papers.«arxiv-2506.21936».kasami_isCyclePermPoly_iff`,
-  `Papers.«arxiv-2506.21936».kasami_congr_one_iff`,
-  `Papers.«arxiv-2506.21936».kasami_isCyclePermPoly_iff_dvd_of_coprime`,
-  `Papers.«arxiv-2506.21936».gold_isCyclePermPoly_iff`,
-  `Papers.«arxiv-2506.21936».gold_congr_one_iff`,
-  `Papers.«arxiv-2506.21936».gold_isCyclePermPoly_iff_eq_one_of_coprime`: Kasami and Gold power
+- `Papers.arxiv_2506_21936.kasami_isCyclePermPoly_iff`,
+  `Papers.arxiv_2506_21936.kasami_congr_one_iff`,
+  `Papers.arxiv_2506_21936.kasami_isCyclePermPoly_iff_dvd_of_coprime`,
+  `Papers.arxiv_2506_21936.gold_isCyclePermPoly_iff`,
+  `Papers.arxiv_2506_21936.gold_congr_one_iff`,
+  `Papers.arxiv_2506_21936.gold_isCyclePermPoly_iff_eq_one_of_coprime`: Kasami and Gold power
   function characterizations.
-- `Papers.«arxiv-2506.21936».linearized_add_trace_isCyclePermPoly_iff`,
-  `Papers.«arxiv-2506.21936».linearized_add_trace_isCyclePermPoly_iff_range`,
-  `Papers.«arxiv-2506.21936».linearized_add_linearizedTrace_isCyclePermPoly_iff`,
-  `Papers.«arxiv-2506.21936».linearized_add_linearizedTrace_isCyclePermPoly_iff_of_comm`,
-  `Papers.«arxiv-2506.21936».linearized_add_linearizedTrace_isCyclePermPoly_of_char_dvd`: trace-
+- `Papers.arxiv_2506_21936.linearized_add_trace_isCyclePermPoly_iff`,
+  `Papers.arxiv_2506_21936.linearized_add_trace_isCyclePermPoly_iff_range`,
+  `Papers.arxiv_2506_21936.linearized_add_linearizedTrace_isCyclePermPoly_iff`,
+  `Papers.arxiv_2506_21936.linearized_add_linearizedTrace_isCyclePermPoly_iff_of_comm`,
+  `Papers.arxiv_2506_21936.linearized_add_linearizedTrace_isCyclePermPoly_of_char_dvd`: trace-
   perturbed linearized $n$-cycle theorems.
 
 ## Source correspondence
 
-- `archive_format.tex` (`arXiv:2506.21936`, lines 223–308):
-  - Lemma `\ref{l1}`: `monomial_isCyclePermPoly_iff`, `monomial_isCyclePermPoly_iff_pow`.
-  - Lemma `\ref{l4}`: `card_poly_root_zmod_eq_prod`.
+- `archive_format.tex` (`arXiv:2506.21936v1`, lines 223–308):
+  - Lemma 3.1: `monomial_isCyclePermPoly_iff`, `monomial_isCyclePermPoly_iff_pow`.
+  - Lemma 3.2: `card_poly_root_zmod_eq_prod`.
   - Proposition 3.2: `card_units_zmod_two_pow_sub_one_pow_eq_one`,
     `fintypeCard_units_zmod_two_pow_sub_one_pow_eq_one`,
     `card_monomial_isCyclePermPoly_eq`, `card_monomial_isCyclePermPoly_prime_eq`.
@@ -97,16 +97,16 @@ Section 3 of Varsha Jarali, Prasanna Poojary, and Vadiraja Bhatta G. R.,
     `kasami_isCyclePermPoly_iff_dvd_of_coprime`.
   - Proposition 3.4 (Gold): `gold_isCyclePermPoly_iff`, `gold_congr_one_iff`,
     `gold_isCyclePermPoly_iff_eq_one_of_coprime`.
-  - Corollary `\ref{t3}` (Eqs. (27)–(29)): `linearized_add_trace_isCyclePermPoly_iff`,
+  - Corollary 3.1 (Eqs. (27)–(29)): `linearized_add_trace_isCyclePermPoly_iff`,
     `linearized_add_trace_isCyclePermPoly_iff_range`.
-  - Proposition `\ref{p1}` (Eq. (30)): `linearized_add_linearizedTrace_isCyclePermPoly_iff`,
+  - Proposition 3.5 (Eq. (30)): `linearized_add_linearizedTrace_isCyclePermPoly_iff`,
     `linearized_add_linearizedTrace_isCyclePermPoly_iff_of_comm`,
     `linearized_add_linearizedTrace_isCyclePermPoly_of_char_dvd`,
     `linearized_add_linearizedTrace_isCyclePermPoly_of_base_of_char_dvd`,
     `prop_p1_counterexample`, `prop_p1_literal_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Polynomial
 
@@ -949,11 +949,13 @@ theorem prop_3_2_counterexample_m2_n6 :
     ∃ (F : Type) (_ : Field F) (_ : Finite F)
       (_ : DecidablePred fun d : ℕ ↦ IsCyclePermPoly (X ^ d : F[X]) 6)
       (_ : DecidablePred fun p : ℕ ↦ 6 ∣ p - 1 ∨ (p = 6 ∧ 2 ≤ (2 ^ 2 - 1).factorization p)),
-      #{d ∈ Finset.Icc 1 (2 ^ 2 - 1) | IsCyclePermPoly (X ^ d : F[X]) 6} ≠
-        6 ^ #{p ∈ (2 ^ 2 - 1).primeFactors |
-          6 ∣ p - 1 ∨ (p = 6 ∧ 2 ≤ (2 ^ 2 - 1).factorization p)} := by
+      Nat.card F = 2 ^ 2 ∧
+        #{d ∈ Finset.Icc 1 (2 ^ 2 - 1) | IsCyclePermPoly (X ^ d : F[X]) 6} ≠
+          6 ^ #{p ∈ (2 ^ 2 - 1).primeFactors |
+            6 ∣ p - 1 ∨ (p = 6 ∧ 2 ≤ (2 ^ 2 - 1).factorization p)} := by
   classical
-  refine ⟨GaloisField 2 2, inferInstance, inferInstance, inferInstance, inferInstance, ?_⟩
+  refine ⟨GaloisField 2 2, inferInstance, inferInstance, inferInstance, inferInstance,
+    GaloisField.card 2 2 (by decide), ?_⟩
   rw [card_monomial_isCyclePermPoly_mersenne_eq (by decide) (by decide)
     (GaloisField.card 2 2 (by decide))]
   have hp3 : Nat.Prime (2 ^ 2 - 1) := by decide
@@ -969,11 +971,13 @@ theorem prop_3_2_counterexample_m3_n4 :
     ∃ (F : Type) (_ : Field F) (_ : Finite F)
       (_ : DecidablePred fun d : ℕ ↦ IsCyclePermPoly (X ^ d : F[X]) 4)
       (_ : DecidablePred fun p : ℕ ↦ 4 ∣ p - 1 ∨ (p = 4 ∧ 2 ≤ (2 ^ 3 - 1).factorization p)),
-      #{d ∈ Finset.Icc 1 (2 ^ 3 - 1) | IsCyclePermPoly (X ^ d : F[X]) 4} ≠
-        4 ^ #{p ∈ (2 ^ 3 - 1).primeFactors |
-          4 ∣ p - 1 ∨ (p = 4 ∧ 2 ≤ (2 ^ 3 - 1).factorization p)} := by
+      Nat.card F = 2 ^ 3 ∧
+        #{d ∈ Finset.Icc 1 (2 ^ 3 - 1) | IsCyclePermPoly (X ^ d : F[X]) 4} ≠
+          4 ^ #{p ∈ (2 ^ 3 - 1).primeFactors |
+            4 ∣ p - 1 ∨ (p = 4 ∧ 2 ≤ (2 ^ 3 - 1).factorization p)} := by
   classical
-  refine ⟨GaloisField 2 3, inferInstance, inferInstance, inferInstance, inferInstance, ?_⟩
+  refine ⟨GaloisField 2 3, inferInstance, inferInstance, inferInstance, inferInstance,
+    GaloisField.card 2 3 (by decide), ?_⟩
   rw [card_monomial_isCyclePermPoly_mersenne_eq (by decide) (by decide)
     (GaloisField.card 2 3 (by decide))]
   have hp7 : Nat.Prime (2 ^ 3 - 1) := by decide

@@ -13,6 +13,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Papers.arxiv_2507_12670.ECDSA
+public import Papers.arxiv_2507_12670.GenericIBS
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
@@ -25,13 +26,16 @@ Vanity Address Generation via Identity-Based Signatures* (`arXiv:2507.12670`, `m
 
 We formalize:
 1. The instantiation of certificate-based IBS with ECDSA with verification key recovery
-   (`main.tex:296-317`), including both the repaired `IBS.KeyDer`/`IBS.Sign` formulas and the
-   general failure theorems for the literal `main.tex:306, 311` formulas (concrete counterexamples
-   on `E(𝔽_5)` are proved in `Papers.arxiv_2507_12670.Witnesses`).
+   (`main.tex:296-317`), both deterministically with explicit nonces `(r, r')` and
+   probabilistically as an `IBSScheme` (`ecdsaIbsScheme`), together with the direct bridge to
+   `GenericIBS.certIBS` (`ecdsaPointCertIBS_ufIdCma_le_eufCma`), and the general failure theorems
+   for the literal `main.tex:306, 311` formulas (concrete counterexamples on `E(𝔽_5)` are proved
+   in `Papers.arxiv_2507_12670.Witnesses`).
 2. The paper's main negative result (`main.tex:319-334`): why ECDSA-based IBS cannot directly
    generate vanity addresses — key recovery forces `ID = d • G` (discrete-log extraction and
    bijection with classical ECDSA vanity search), and verification necessarily depends on
-   `addr_KGC` (`mpk`).
+   `addr_KGC` (`mpk`), plus concrete 640-bit vs. 256-bit byte-length domain separation
+   (`pairPointId64_ne_tx256`).
 3. The proposed identity-binding system (`main.tex:336-360`) and efficiency analysis
    (`main.tex:362-429`): arbitrary identity binding, verification factorization into transaction
    verification and transaction-independent certificate verification, security preservation over
@@ -44,27 +48,36 @@ We formalize:
 * `Papers.arxiv_2507_12670.ECDSAIBSSecretKey`, `ECDSAIBSSig`: user signing key `(cert, P, d)`
   and IBS signature `(σ, addr, cert)` (`main.tex:307, 312`).
 * `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaIbsSetup`, `ecdsaIbsKeyDer`, `ecdsaIbsSign`,
-  `ecdsaIbsVerify`: repaired ECDSA-based IBS algorithms (`main.tex:300-317`).
+  `ecdsaIbsVerify`, `ecdsaIbsScheme`: deterministic and probabilistic ECDSA-based IBS algorithms
+  (`main.tex:300-317`).
 * `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaIbsKeyDerLiteral`, `ecdsaIbsSignLiteral`:
   literal `main.tex:306, 311` formulas recorded for formalization-note counterexamples.
+* `Papers.arxiv_2507_12670.pairPointId64`: 80-byte (640-bit) concrete certificate message
+  encoding `P || ID` (`main.tex:427`).
 * `Papers.arxiv_2507_12670.ECDSAIBSParams.txVerify`, `certVerify`: decomposed transaction and
   certificate verification predicates corresponding to Listing 1 (`main.tex:376-408`).
 * `Papers.arxiv_2507_12670.uncachedBatchCost`, `cachedBatchCost`: verification cost models.
 
 ## Main results
 
-* `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaIbsVerify_sign`: correctness of the repaired
-  ECDSA-based IBS scheme.
+* `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaIbsVerify_sign`,
+  `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaIbsScheme_verify_of_nondegen`:
+  correctness of the repaired ECDSA-based IBS scheme.
+* `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaPointCertIBS_ufIdCma_le_eufCma`,
+  `Papers.arxiv_2507_12670.ecdsaPointCertIBS_ufIdCma_negligible`:
+  UF-ID-CMA → EUF-CMA reduction instantiated from `GenericIBS` for `ecdsaPointSigScheme`.
 * `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaIbsKeyDerLiteral_recovers_user_key`,
   `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaIbsSignLiteral_recovers_wrong_key`:
   general failure theorems for the literal `main.tex:306, 311` formulas.
 * `Papers.arxiv_2507_12670.ECDSAIBSParams.key_recovery_forces_dlog`,
   `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaRecover_forces_dlog`,
-  `Papers.arxiv_2507_12670.ECDSAIBSParams.vanity_key_recovery_equiv_classical`:
+  `Papers.arxiv_2507_12670.ECDSAIBSParams.vanityKeyRecoveryEquivClassical`:
   Obstruction 1 — key recovery requires `ID = d • G`, matching classical try-and-error search.
 * `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaIbsVerify_kgc_unique`,
   `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaIbsVerify_not_mpk_independent`:
   Obstruction 2 — verification cannot eliminate the KGC master address `addr_KGC`.
+* `Papers.arxiv_2507_12670.pairPointId64_ne_tx256`: unconditional 640-bit vs. 256-bit certificate
+  domain separation (`main.tex:321-322, 427`).
 * `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaIbsVerify_iff_tx_and_cert`,
   `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaVerify_of_ecdsaIbsVerify`,
   `Papers.arxiv_2507_12670.ECDSAIBSParams.ecdsaIbsVerify_batch_iff_once_cert`:
@@ -286,7 +299,6 @@ theorem ecdsaIbsVerify_sign {dKgc d r r' : ZMod q} {id : ID} {m : Msg}
       WeierstrassCurve.Affine.Point.some rx ry hR)
     (hR'_eq : params.toECDSAParams.smul r' params.basePoint =
       WeierstrassCurve.Affine.Point.some rx' ry' hR')
-    (hry : ry ≠ 0) (hry' : ry' ≠ 0) (hr : r ≠ 0) (hr' : r' ≠ 0)
     (hrxq : xToScalar (q := q) rx ≠ 0) (hrx'q : xToScalar (q := q) rx' ≠ 0)
     (hs : (params.hashMsg (params.pairPointId
       (params.toECDSAParams.smul d params.basePoint) id) + dKgc * xToScalar rx) / r ≠ 0)
@@ -298,10 +310,10 @@ theorem ecdsaIbsVerify_sign {dKgc d r r' : ZMod q} {id : ID} {m : Msg}
   let P := params.toECDSAParams.smul d params.basePoint
   obtain ⟨cert, hcert_sign, hcert_rec⟩ :=
     params.toECDSAParams.ecdsaRecover_sign (d := dKgc) (m := params.pairPointId P id)
-      hR_eq hry hr hrxq hs
+      hR_eq hrxq hs
   obtain ⟨σ, hσ_sign, hσ_rec⟩ :=
     params.toECDSAParams.ecdsaRecover_sign (d := d) (m := m)
-      hR'_eq hry' hr' hrx'q hs'
+      hR'_eq hrx'q hs'
   refine ⟨⟨cert, P, d⟩, ⟨σ, params.toECDSAParams.addrOf P, cert⟩, ?_, ?_, ?_⟩
   · simp [ecdsaIbsKeyDer, P, hcert_sign]
   · simp [ecdsaIbsSign, hσ_sign]
@@ -320,7 +332,6 @@ theorem ecdsaIbs_binds_arbitrary_id (id : ID) {dKgc d r r' : ZMod q} {m : Msg}
       WeierstrassCurve.Affine.Point.some rx ry hR)
     (hR'_eq : params.toECDSAParams.smul r' params.basePoint =
       WeierstrassCurve.Affine.Point.some rx' ry' hR')
-    (hry : ry ≠ 0) (hry' : ry' ≠ 0) (hr : r ≠ 0) (hr' : r' ≠ 0)
     (hrxq : xToScalar (q := q) rx ≠ 0) (hrx'q : xToScalar (q := q) rx' ≠ 0)
     (hs : (params.hashMsg (params.pairPointId
       (params.toECDSAParams.smul d params.basePoint) id) + dKgc * xToScalar rx) / r ≠ 0)
@@ -331,7 +342,7 @@ theorem ecdsaIbs_binds_arbitrary_id (id : ID) {dKgc d r r' : ZMod q} {m : Msg}
       ibssig.addr = (params.toECDSAParams.ecdsaKeyGen d).2.2 ∧
       params.ecdsaIbsVerify (params.ecdsaIbsSetup dKgc).2.2 id ibssig m = true := by
   obtain ⟨usk, ibssig, hkd, hsg, hver⟩ :=
-    params.ecdsaIbsVerify_sign hR_eq hR'_eq hry hry' hr hr' hrxq hrx'q hs hs'
+    params.ecdsaIbsVerify_sign hR_eq hR'_eq hrxq hrx'q hs hs'
   refine ⟨usk, ibssig, hkd, hsg, ?_, hver⟩
   simp only [ecdsaIbsKeyDer] at hkd
   cases hc : params.toECDSAParams.ecdsaSign dKgc
@@ -362,7 +373,6 @@ theorem ecdsaIbsKeyDerLiteral_recovers_user_key {dKgc d r r' : ZMod q} {id : ID}
       WeierstrassCurve.Affine.Point.some rx ry hR)
     (hR'_eq : params.toECDSAParams.smul r' params.basePoint =
       WeierstrassCurve.Affine.Point.some rx' ry' hR')
-    (hry : ry ≠ 0) (hry' : ry' ≠ 0) (hr : r ≠ 0) (hr' : r' ≠ 0)
     (hrxq : xToScalar (q := q) rx ≠ 0) (hrx'q : xToScalar (q := q) rx' ≠ 0)
     (hs_lit : (params.hashMsg (params.pairPointId
       (params.toECDSAParams.smul d params.basePoint) id) + d * xToScalar rx) / r ≠ 0)
@@ -378,10 +388,10 @@ theorem ecdsaIbsKeyDerLiteral_recovers_user_key {dKgc d r r' : ZMod q} {id : ID}
   let P := params.toECDSAParams.smul d params.basePoint
   obtain ⟨cert, hcert_sign, hcert_rec⟩ :=
     params.toECDSAParams.ecdsaRecover_sign (d := d) (m := params.pairPointId P id)
-      hR_eq hry hr hrxq hs_lit
+      hR_eq hrxq hs_lit
   obtain ⟨σ, hσ_sign, hσ_rec⟩ :=
     params.toECDSAParams.ecdsaRecover_sign (d := d) (m := m)
-      hR'_eq hry' hr' hrx'q hs'
+      hR'_eq hrx'q hs'
   refine ⟨⟨cert, P, d⟩, ⟨σ, params.toECDSAParams.addrOf P, cert⟩, ?_, ?_, hcert_rec, ?_⟩
   · simp [ecdsaIbsKeyDerLiteral, P, hcert_sign]
   · simp [ecdsaIbsSign, hσ_sign]
@@ -406,12 +416,13 @@ theorem ecdsaIbsSignLiteral_recovers_wrong_key {usk : ECDSAIBSSecretKey params}
     (hpub : usk.pubKey = params.toECDSAParams.smul usk.sk params.basePoint)
     (hR'_eq : params.toECDSAParams.smul r' params.basePoint =
       WeierstrassCurve.Affine.Point.some rx' ry' hR')
-    (hry' : ry' ≠ 0) (hr : r ≠ 0) (hrx'q : xToScalar (q := q) rx' ≠ 0)
+    (hr : r ≠ 0) (hrx'q : xToScalar (q := q) rx' ≠ 0)
     (hr_ne : r' ≠ r) (hnum : params.hashMsg m + usk.sk * xToScalar rx' ≠ 0) :
     ∃ ibssig P_wrong,
       params.ecdsaIbsSignLiteral usk m r r' = some ibssig ∧
       params.toECDSAParams.ecdsaRecover ibssig.sig (params.hashMsg m) = some P_wrong ∧
       P_wrong ≠ usk.pubKey := by
+  have hry' : ry' ≠ 0 := params.toECDSAParams.y_ne_zero_of_smul_eq_some hR'_eq
   let h := params.hashMsg m
   let rx'q : ZMod q := xToScalar rx'
   let s' := (h + usk.sk * rx'q) / r
@@ -505,7 +516,7 @@ theorem ecdsaRecover_forces_dlog {σ : ECDSASig p q} {m : Msg}
 for any vanity-address predicate `IsVanity : EthAddress → Prop`, finding a key-recoverable
 elliptic-curve identity `(ID, d)` with `ID = d • G` and `IsVanity (addrOf ID)` is in canonical
 bijection with classical ECDSA vanity key generation `{ d : ℤ_q // IsVanity (addrOf (d • G)) }`. -/
-def vanity_key_recovery_equiv_classical (IsVanity : EthAddress → Prop) :
+def vanityKeyRecoveryEquivClassical (IsVanity : EthAddress → Prop) :
     { pair : params.curve.toAffine.Point × ZMod q //
         pair.1 = params.toECDSAParams.smul pair.2 params.basePoint ∧
         IsVanity (params.toECDSAParams.addrOf pair.1) } ≃
@@ -557,15 +568,29 @@ theorem ecdsaIbsVerify_not_mpk_independent
   exact hne (params.ecdsaIbsVerify_kgc_unique hacc_alt hacc)
 
 /-- **KGC Certificate Domain Separation (`main.tex:321-322, 427`)**:
-if certificate messages `P || ID` are disjoint from transaction messages (e.g., 640-bit `P || ID`
-vs 256-bit RLP transaction `M`), no KGC certificate message can ever collide with a valid
-transaction, regardless of the user-chosen `ID`. -/
-theorem kgc_cert_msg_disjoint_of_domain_sep {isTxMsg : Msg → Prop}
-    (hsep : ∀ P id, ¬isTxMsg (params.pairPointId P id))
-    (P : params.curve.toAffine.Point) (id : ID) (tx : Msg) (htx : isTxMsg tx) :
-    params.pairPointId P id ≠ tx := by
-  intro heq
-  exact hsep P id (heq ▸ htx)
+when `pairPointId` prepends a non-empty encoding `encP P` of the user's public key `P` to the
+identity encoding `encId id`, `pairPointId P id` can never collide with `encId id` (even if a
+user chooses `ID` to encode a transaction `tx = encId id`), nor with any transaction `tx`
+shorter than `encP P` (such as 256-bit transactions vs 512-bit uncompressed points `P`). -/
+theorem kgc_cert_msg_disjoint_of_domain_sep {α : Type}
+    (params : ECDSAIBSParams p q (List α) ID)
+    (encP : params.curve.toAffine.Point → List α)
+    (hencP : ∀ P, encP P ≠ [])
+    (encId : ID → List α)
+    (hpair : ∀ P id, params.pairPointId P id = encP P ++ encId id)
+    (P : params.curve.toAffine.Point) (id : ID) :
+    params.pairPointId P id ≠ encId id ∧
+      ∀ tx : List α, tx.length < (encP P).length → params.pairPointId P id ≠ tx := by
+  refine ⟨?_, ?_⟩
+  · intro heq
+    have hlen := congrArg List.length (heq.symm.trans (hpair P id))
+    rw [List.length_append] at hlen
+    have hpos : 0 < (encP P).length := List.length_pos_of_ne_nil (hencP P)
+    omega
+  · intro tx hlt heq
+    have hlen := congrArg List.length (heq.symm.trans (hpair P id))
+    rw [List.length_append] at hlen
+    omega
 
 /-! ### Once-Only Certificate Caching & Transaction Independence (`main.tex:354, 366, 428`) -/
 
@@ -597,7 +622,192 @@ theorem ecdsaIbsVerify_batch_iff_once_cert (addrKgc addr : EthAddress)
     subst hP_eq
     exact ⟨P', hP', haddr, hcert⟩
 
+/-! ### Probabilistic `IBSScheme` and Connection to `GenericIBS.certIBS` (`main.tex:293, 296-317`)
+-/
+
+/-- Probabilistic `IBS.Setup`: sample `d_KGC ←$ ℤ_q` and output `(addr_KGC, d_KGC)`
+(`main.tex:301-302`). -/
+def ecdsaIbsSetupProb : Cslib.ProbComp (EthAddress × ZMod q) :=
+  params.toECDSAParams.ecdsaKeyGenProb
+
+/-- Probabilistic `IBS.KeyDer`: sample `d ←$ ℤ_q` and `r ←$ ℤ_q`, and compute
+`ecdsaIbsKeyDer dKgc id d r` (`main.tex:305-307`). -/
+def ecdsaIbsKeyDerProb (dKgc : ZMod q) (id : ID) :
+    Cslib.ProbComp (Option (ECDSAIBSSecretKey params)) := do
+  let d ← ECDSAParams.sampleScalar (q := q)
+  let r ← ECDSAParams.sampleScalar (q := q)
+  return params.ecdsaIbsKeyDer dKgc id d r
+
+/-- Probabilistic `IBS.Sign`: sample `r' ←$ ℤ_q` and compute `ecdsaIbsSign usk m r'`
+(`main.tex:310-312`). -/
+def ecdsaIbsSignProb (usk? : Option (ECDSAIBSSecretKey params)) (m : Msg) :
+    Cslib.ProbComp (Option (ECDSAIBSSig p q)) :=
+  match usk? with
+  | none => pure none
+  | some usk => (fun r' => params.ecdsaIbsSign usk m r') <$> ECDSAParams.sampleScalar (q := q)
+
+/-- Verification wrapper for `Option (ECDSAIBSSig p q)`. -/
+noncomputable def ecdsaIbsVerifyOpt (addrKgc : EthAddress) (id : ID)
+    (σ? : Option (ECDSAIBSSig p q)) (m : Msg) : Bool :=
+  match σ? with
+  | none => false
+  | some σ => params.ecdsaIbsVerify addrKgc id σ m
+
+/-- ECDSA-with-key-recovery IBS packaged as a probabilistic `IBSScheme` (`main.tex:300-317`). -/
+noncomputable def ecdsaIbsScheme :
+    IBSScheme EthAddress (ZMod q) ID (Option (ECDSAIBSSecretKey params)) Msg
+      (Option (ECDSAIBSSig p q)) where
+  setup := params.ecdsaIbsSetupProb
+  keyDer := params.ecdsaIbsKeyDerProb
+  sign := params.ecdsaIbsSignProb
+  verify := params.ecdsaIbsVerifyOpt
+
+/-- Semantic characterization of `ecdsaIbsScheme.setup`. -/
+@[simp] theorem ecdsaIbsScheme_setup :
+    params.ecdsaIbsScheme.setup = params.toECDSAParams.ecdsaKeyGenProb := by
+  simp [ecdsaIbsScheme, ecdsaIbsSetupProb]
+
+/-- Support and non-degenerate correctness of the probabilistic `ecdsaIbsScheme`: for any
+master keypair `(addrKgc, dKgc)` in `ecdsaIbsScheme.setup`, any identity `id`, any user key `d`,
+message `m`, and non-degenerate nonces `r, r'`, honest probabilistic derivation and signing
+reach a verifying signature in the support. -/
+theorem ecdsaIbsScheme_verify_of_nondegen {addrKgc : EthAddress} {dKgc : ZMod q}
+    (hsetup : (addrKgc, dKgc) ∈ (Cslib.ProbComp.eval params.ecdsaIbsScheme.setup).support)
+    (id : ID) {d r r' : ZMod q} {m : Msg} {rx ry rx' ry' : ZMod p}
+    {hR : params.curve.toAffine.Nonsingular rx ry}
+    {hR' : params.curve.toAffine.Nonsingular rx' ry'}
+    (hR_eq : params.toECDSAParams.smul r params.basePoint =
+      WeierstrassCurve.Affine.Point.some rx ry hR)
+    (hR'_eq : params.toECDSAParams.smul r' params.basePoint =
+      WeierstrassCurve.Affine.Point.some rx' ry' hR')
+    (hrxq : xToScalar (q := q) rx ≠ 0) (hrx'q : xToScalar (q := q) rx' ≠ 0)
+    (hs : (params.hashMsg (params.pairPointId
+      (params.toECDSAParams.smul d params.basePoint) id) + dKgc * xToScalar rx) / r ≠ 0)
+    (hs' : (params.hashMsg m + d * xToScalar rx') / r' ≠ 0) :
+    ∃ usk ibssig,
+      some usk ∈ (Cslib.ProbComp.eval (params.ecdsaIbsScheme.keyDer dKgc id)).support ∧
+      some ibssig ∈ (Cslib.ProbComp.eval (params.ecdsaIbsScheme.sign (some usk) m)).support ∧
+      params.ecdsaIbsScheme.verify addrKgc id (some ibssig) m = true := by
+  have hsetup' :
+      (addrKgc, dKgc) ∈ (Cslib.ProbComp.eval params.toECDSAParams.ecdsaKeyGenProb).support :=
+    hsetup
+  have haddr : addrKgc =
+      params.toECDSAParams.addrOf (params.toECDSAParams.smul dKgc params.basePoint) :=
+    (ECDSAParams.mem_support_ecdsaKeyGenProb_iff params.toECDSAParams addrKgc dKgc).mp hsetup'
+  obtain ⟨usk, ibssig, hkd, hsg, hver⟩ :=
+    params.ecdsaIbsVerify_sign hR_eq hR'_eq hrxq hrx'q hs hs'
+  refine ⟨usk, ibssig, ?_, ?_, ?_⟩
+  · simp only [ecdsaIbsScheme, ecdsaIbsKeyDerProb, Cslib.ProbComp.eval_bind,
+      Cslib.ProbComp.eval_pure, PMF.mem_support_bind_iff, PMF.mem_support_pure_iff]
+    exact ⟨d, ECDSAParams.mem_support_sampleScalar d, r,
+      ECDSAParams.mem_support_sampleScalar r, hkd.symm⟩
+  · simp only [ecdsaIbsScheme, ecdsaIbsSignProb, Cslib.ProbComp.eval_map,
+      PMF.mem_support_map_iff]
+    exact ⟨r', ECDSAParams.mem_support_sampleScalar r', hsg⟩
+  · simpa [ecdsaIbsScheme, ecdsaIbsVerifyOpt, ← haddr, ecdsaIbsSetup] using hver
+
+/-- **Equivalence with `GenericIBS.certIBS` Verification (`main.tex:289, 296-298, 315-316`)**:
+`ecdsaIbsVerify` accepts `(addrKgc, id, ibssig, m)` if and only if recovered points `(P, P_KGC)`
+hash to `(ibssig.addr, addrKgc)` and pass the generic `(certIBS ecdsaPointSigScheme pair).verify`
+predicate. -/
+theorem ecdsaIbsVerify_iff_certIBS (addrKgc : EthAddress) (id : ID)
+    (ibssig : ECDSAIBSSig p q) (m : Msg) :
+    params.ecdsaIbsVerify addrKgc id ibssig m = true ↔
+      ∃ P P_kgc,
+        addrKgc = params.toECDSAParams.addrOf P_kgc ∧
+        ibssig.addr = params.toECDSAParams.addrOf P ∧
+        (certIBS params.toECDSAParams.ecdsaPointSigScheme params.pairPointId).verify
+          P_kgc id ⟨some ibssig.sig, P, some ibssig.cert⟩ m = true := by
+  rw [params.ecdsaIbsVerify_eq_true_iff]
+  simp only [certIBS_verify_eq_true_iff, ECDSAParams.ecdsaPointSigScheme_verify_some]
+  constructor
+  · rintro ⟨P, P_kgc, hP, hK, haddrK, haddrP⟩
+    exact ⟨P, P_kgc, haddrK, haddrP, hK, hP⟩
+  · rintro ⟨P, P_kgc, haddrK, haddrP, hK, hP⟩
+    exact ⟨P, P_kgc, hP, hK, haddrK, haddrP⟩
+
+/-- **Concrete Security Reduction for ECDSA-Point Certificate IBS (`main.tex:293`)**:
+direct instantiation of `certIBS_ufIdCma_le_eufCma` to `ecdsaPointSigScheme` and
+`params.pairPointId`. -/
+theorem ecdsaPointCertIBS_ufIdCma_le_eufCma [DecidableEq ID] [DecidableEq Msg]
+    (hpair : Function.Injective (Function.uncurry params.pairPointId)) (Q' : ℕ)
+    (A : IBSAdversary params.curve.toAffine.Point ID
+      (CertIBSUserKey params.curve.toAffine.Point (ZMod q) (Option (ECDSASig p q)))
+      Msg (CertIBSSig params.curve.toAffine.Point (Option (ECDSASig p q))))
+    (hQ : ∀ mpk, (A mpk).IsQueryBounded (Q' + 1)) :
+    (ufIdCmaExperiment
+        (certIBS params.toECDSAParams.ecdsaPointSigScheme params.pairPointId) A).succProbability ≤
+      (params.toECDSAParams.ecdsaPointSigScheme.eufCmaExperiment
+        (type1Forger params.toECDSAParams.ecdsaPointSigScheme
+          params.pairPointId A)).succProbability +
+        ((Q' + 1 : ℕ) : NNReal) *
+          (params.toECDSAParams.ecdsaPointSigScheme.eufCmaExperiment
+            (type2Forger params.toECDSAParams.ecdsaPointSigScheme
+              params.pairPointId Q' A)).succProbability :=
+  certIBS_ufIdCma_le_eufCma
+    params.toECDSAParams.ecdsaPointSigScheme params.pairPointId hpair Q' A hQ
+
 end ECDSAIBSParams
+
+/-! ### Concrete 640-Bit vs. 256-Bit Certificate Domain Separation (`main.tex:321-322, 427`) -/
+
+/-- Concrete 80-byte (640-bit) certificate message encoding `P || ID` combining the 64-byte
+uncompressed curve point `P` and 16-byte (128-bit) identity `ID` (`main.tex:369, 427`). -/
+@[expose] def pairPointId64 {p : ℕ} {E : WeierstrassCurve (ZMod p)}
+    (P : E.toAffine.Point) (id : Cslib.Crypto.FixedBytes 16) : List (Fin 256) :=
+  encodePoint64 P ++ id.toList
+
+/-- `pairPointId64 P id` always has length 80 bytes (640 bits) (`main.tex:427`). -/
+@[simp] theorem length_pairPointId64 {p : ℕ} {E : WeierstrassCurve (ZMod p)}
+    (P : E.toAffine.Point) (id : Cslib.Crypto.FixedBytes 16) :
+    (pairPointId64 P id).length = 80 := by
+  change (encodePoint64 P ++ id.toList).length = 80
+  rw [List.length_append, length_encodePoint64, Cslib.Crypto.FixedBytes.length_toList]
+
+/-- **Unconditional Length-Based Domain Separation (`main.tex:321-322, 427`)**:
+no 80-byte (640-bit) KGC certificate payload `P || ID` can ever equal a 32-byte (256-bit)
+transaction payload `tx`. -/
+theorem pairPointId64_ne_tx256 {p : ℕ} {E : WeierstrassCurve (ZMod p)}
+    (P : E.toAffine.Point) (id : Cslib.Crypto.FixedBytes 16)
+    (tx : List (Fin 256)) (htx : tx.length = 32) :
+    pairPointId64 P id ≠ tx := by
+  intro heq
+  have hlen := congrArg List.length heq
+  rw [length_pairPointId64, htx] at hlen
+  omega
+
+/-- **Asymptotic EUF-CMA → UF-ID-CMA Security for ECDSA-Point Certificate IBS (`main.tex:293`)**:
+direct instantiation of `certIBS_ufIdCma_negligible` for a security-parameter-indexed family of
+`ECDSAIBSParams`. -/
+theorem ecdsaPointCertIBS_ufIdCma_negligible
+    {p q : ℕ → ℕ} [∀ n, Fact (p n).Prime] [∀ n, Fact (q n).Prime]
+    {Msg ID : ℕ → Type} [∀ n, DecidableEq (ID n)] [∀ n, DecidableEq (Msg n)]
+    (params : (n : ℕ) → ECDSAIBSParams (p n) (q n) (Msg n) (ID n))
+    (hpair : ∀ n, Function.Injective (Function.uncurry (params n).pairPointId))
+    (Q' : ℕ → ℕ)
+    (hQpoly : Cslib.PolynomiallyBounded (fun n => Q' n + 1))
+    (A : (n : ℕ) → IBSAdversary (params n).curve.toAffine.Point (ID n)
+      (CertIBSUserKey (params n).curve.toAffine.Point (ZMod (q n))
+        (Option (ECDSASig (p n) (q n))))
+      (Msg n)
+      (CertIBSSig (params n).curve.toAffine.Point (Option (ECDSASig (p n) (q n)))))
+    (hQ : ∀ n mpk, (A n mpk).IsQueryBounded (Q' n + 1))
+    (h1 : Cslib.Crypto.Negligible (fun n =>
+      ((params n).toECDSAParams.ecdsaPointSigScheme.eufCmaExperiment
+        (type1Forger (params n).toECDSAParams.ecdsaPointSigScheme
+          (params n).pairPointId (A n))).succProbability))
+    (h2 : Cslib.Crypto.Negligible (fun n =>
+      ((params n).toECDSAParams.ecdsaPointSigScheme.eufCmaExperiment
+        (type2Forger (params n).toECDSAParams.ecdsaPointSigScheme
+          (params n).pairPointId (Q' n) (A n))).succProbability)) :
+    Cslib.Crypto.Negligible (fun n =>
+      (ufIdCmaExperiment
+        (certIBS (params n).toECDSAParams.ecdsaPointSigScheme
+          (params n).pairPointId) (A n)).succProbability) :=
+  certIBS_ufIdCma_negligible
+    (fun n => (params n).toECDSAParams.ecdsaPointSigScheme)
+    (fun n => (params n).pairPointId)
+    hpair Q' hQpoly A hQ h1 h2
 
 /-! ### Section 5: Verification Cost Model, Caching Savings, and Table 1 (`main.tex:362-429`) -/
 

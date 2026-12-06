@@ -49,15 +49,14 @@ Ionescu–Tulcea realization `canonicalHawkesIviScheme` on `ℕ → ℝ × ℕ`.
 
 ## Source correspondence
 
-* Algorithm `\label{algo:ivi_hawkes}` (`\label{eq:kij}`, `\label{eq:alphai}`,
-  `\label{eq:hatNsample}`, `\label{eq:hatLambdasample}`): `gridPt`, `kernelWeight`, `g0Weight`,
+* Algorithm 1 (Equation (1.3), Equation (1.4),
+  Equation (1.5), Equation (1.6)): `gridPt`, `kernelWeight`, `g0Weight`,
   `igSchemeKernel`, `HawkesIviScheme`, `canonicalHawkesIviScheme`.
-* Equations `\label{eq:def_process_Lambda}`, `\label{eq:def_process_N}`,
-  `\label{eq:def_filtration}`: `HawkesIviScheme.schemeLambda`, `HawkesIviScheme.schemeCount`,
+* Equations (1.7), (1.8), and (3.1): `HawkesIviScheme.schemeLambda`, `HawkesIviScheme.schemeCount`,
   `rawSchemeFiltration`, `schemeFiltration`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -70,9 +69,9 @@ namespace Papers.arxiv_2511_13554
 
 /-- The `i`-th grid point `t_i^n = i * T / n` of the uniform partition of `[0, T]` into `n`
 subintervals. -/
-def gridPt (T : ℝ) (n i : ℕ) : ℝ := (i : ℝ) * T / (n : ℝ)
+@[nolint defsWithUnderscore] def gridPt (T : ℝ) (n i : ℕ) : ℝ := (i : ℝ) * T / (n : ℝ)
 
-lemma gridPt_def (T : ℝ) (n i : ℕ) : gridPt T n i = (i : ℝ) * T / (n : ℝ) := rfl
+lemma gridPt_def (T : ℝ) (n i : ℕ) : gridPt T n i = (i : ℝ) * T / (n : ℝ) := by unfold gridPt; rfl
 
 @[simp]
 lemma gridPt_zero (T : ℝ) (n : ℕ) : gridPt T n 0 = 0 := by simp [gridPt]
@@ -86,9 +85,7 @@ lemma gridPt_nonneg {T : ℝ} (hT : 0 ≤ T) (n i : ℕ) : 0 ≤ gridPt T n i :=
   unfold gridPt; positivity
 
 lemma gridPt_mono {T : ℝ} (hT : 0 ≤ T) (n : ℕ) : Monotone (gridPt T n) := by
-  intro i j hij
-  unfold gridPt
-  gcongr
+  intro i j hij; unfold gridPt; gcongr
 
 lemma gridPt_le_T {T : ℝ} (hT : 0 ≤ T) {n i : ℕ} (hn : 0 < n) (hi : i ≤ n) :
     gridPt T n i ≤ T := by
@@ -97,8 +94,7 @@ lemma gridPt_le_T {T : ℝ} (hT : 0 ≤ T) {n i : ℕ} (hn : 0 < n) (hi : i ≤ 
 
 lemma gridPt_sub_gridPt (T : ℝ) (n j i : ℕ) (hji : j ≤ i) :
     gridPt T n i - gridPt T n j = gridPt T n (i - j) := by
-  simp only [gridPt, Nat.cast_sub hji]
-  ring
+  simp only [gridPt, Nat.cast_sub hji]; ring
 
 lemma floor_mul_gridPt_div {T : ℝ} (hT : 0 < T) {n : ℕ} (hn : 0 < n) (i : ℕ) :
     ⌊(n : ℝ) * gridPt T n i / T⌋₊ = i := by
@@ -114,18 +110,20 @@ lemma gridPt_le_iff_le_floor {T : ℝ} (hT : 0 < T) {n : ℕ} (hn : 0 < n) {t : 
   ring_nf
 
 /-- The integrated kernel weight `k_j^n = ∫_{t_j^n}^{t_{j+1}^n} K(s) ds`. -/
-def kernelWeight (K : ℝ → ℝ) (T : ℝ) (n j : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] def kernelWeight (K : ℝ → ℝ) (T : ℝ) (n j : ℕ) : ℝ :=
   ∫ s in gridPt T n j..gridPt T n (j + 1), K s
 
 lemma kernelWeight_def (K : ℝ → ℝ) (T : ℝ) (n j : ℕ) :
-    kernelWeight K T n j = ∫ s in gridPt T n j..gridPt T n (j + 1), K s := rfl
+    kernelWeight K T n j = ∫ s in gridPt T n j..gridPt T n (j + 1), K s := by
+  unfold kernelWeight; rfl
 
 /-- The integrated exogenous weight `∫_{t_i^n}^{t_{i+1}^n} g₀(s) ds`. -/
-def g0Weight (g₀ : ℝ → ℝ) (T : ℝ) (n i : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] def g0Weight (g₀ : ℝ → ℝ) (T : ℝ) (n i : ℕ) : ℝ :=
   ∫ s in gridPt T n i..gridPt T n (i + 1), g₀ s
 
 lemma g0Weight_def (g₀ : ℝ → ℝ) (T : ℝ) (n i : ℕ) :
-    g0Weight g₀ T n i = ∫ s in gridPt T n i..gridPt T n (i + 1), g₀ s := rfl
+    g0Weight g₀ T n i = ∫ s in gridPt T n i..gridPt T n (i + 1), g₀ s := by
+  unfold g0Weight; rfl
 
 lemma kernelWeight_nonneg {K : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
     (hK_nonneg : ∀ s ∈ Icc 0 T, 0 ≤ K s) {n j : ℕ} (hn : 0 < n) (hj : j < n) :
@@ -160,13 +158,14 @@ lemma sum_g0Weight_eq_integral {g₀ : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
   sum_kernelWeight_eq_integral hT hg₀_int hn hk
 
 /-- The discrete measure-valued kernel `K^n = ∑_{i=0}^{n-1} k_i^n δ_{t_i^n}`. -/
-def discreteKernelMeasure (K : ℝ → ℝ) (T : ℝ) (n : ℕ) : Measure ℝ :=
+@[nolint defsWithUnderscore] def discreteKernelMeasure (K : ℝ → ℝ) (T : ℝ) (n : ℕ) : Measure ℝ :=
   ∑ i ∈ Finset.range n, ENNReal.ofReal (kernelWeight K T n i) • Measure.dirac (gridPt T n i)
 
 lemma discreteKernelMeasure_def (K : ℝ → ℝ) (T : ℝ) (n : ℕ) :
     discreteKernelMeasure K T n =
-      ∑ i ∈ Finset.range n, ENNReal.ofReal (kernelWeight K T n i) • Measure.dirac (gridPt T n i) :=
-  rfl
+      ∑ i ∈ Finset.range n,
+        ENNReal.ofReal (kernelWeight K T n i) • Measure.dirac (gridPt T n i) := by
+  unfold discreteKernelMeasure; rfl
 
 instance isFiniteMeasure_discreteKernelMeasure (K : ℝ → ℝ) (T : ℝ) (n : ℕ) :
     IsFiniteMeasure (discreteKernelMeasure K T n) := by
@@ -222,7 +221,7 @@ lemma setIntegral_Icc_discreteKernelMeasure {K : ℝ → ℝ} {T : ℝ} (hT : 0 
 
 /-- The Inverse Gaussian transition measure used in Algorithm 1: `IG(α / (1 - k₀), (α / k₀)^2)`
 when `0 < α` and `0 < k₀`, and the Dirac mass at `α / (1 - k₀)` otherwise. -/
-def igSchemeKernel (α k₀ : ℝ) : Measure ℝ :=
+@[nolint defsWithUnderscore] def igSchemeKernel (α k₀ : ℝ) : Measure ℝ :=
   if 0 < α ∧ 0 < k₀ then TauCeti.Probability.inverseGaussianMeasure (α / (1 - k₀)) ((α / k₀) ^ 2)
   else Measure.dirac (α / (1 - k₀))
 
@@ -230,7 +229,8 @@ lemma igSchemeKernel_def (α k₀ : ℝ) :
     igSchemeKernel α k₀ =
       if 0 < α ∧ 0 < k₀ then
         TauCeti.Probability.inverseGaussianMeasure (α / (1 - k₀)) ((α / k₀) ^ 2)
-      else Measure.dirac (α / (1 - k₀)) := rfl
+      else Measure.dirac (α / (1 - k₀)) := by
+  unfold igSchemeKernel; rfl
 
 lemma isProbabilityMeasure_igSchemeKernel {α k₀ : ℝ} (hk₀ : k₀ < 1) :
     IsProbabilityMeasure (igSchemeKernel α k₀) := by
@@ -371,7 +371,7 @@ private lemma condExp_sup_nullSigmaAlg_ae_eq {Ω : Type*} {m₁ m₀ : Measurabl
     rfl
 
 /-- Raw discrete-time filtration generated by `Nhat`: `ℱ̂_t^n = σ(Nhat i, i < ⌊n t / T⌋₊)`. -/
-def rawSchemeFiltration {Ω : Type*} [m : MeasurableSpace Ω]
+@[nolint defsWithUnderscore] def rawSchemeFiltration {Ω : Type*} [m : MeasurableSpace Ω]
     (Nhat : ℕ → Ω → ℕ) (hNhat : ∀ i, Measurable (Nhat i))
     (T : ℝ) (hT : 0 < T) (n : ℕ) : Filtration ℝ m where
   seq t := ⨆ i ∈ Finset.range ⌊(n : ℝ) * t / T⌋₊, MeasurableSpace.comap (Nhat i) inferInstance
@@ -386,7 +386,8 @@ lemma rawSchemeFiltration_apply {Ω : Type*} [m : MeasurableSpace Ω]
     (Nhat : ℕ → Ω → ℕ) (hNhat : ∀ i, Measurable (Nhat i))
     (T : ℝ) (hT : 0 < T) (n : ℕ) (t : ℝ) :
     rawSchemeFiltration Nhat hNhat T hT n t =
-      ⨆ i ∈ Finset.range ⌊(n : ℝ) * t / T⌋₊, MeasurableSpace.comap (Nhat i) inferInstance := rfl
+      ⨆ i ∈ Finset.range ⌊(n : ℝ) * t / T⌋₊, MeasurableSpace.comap (Nhat i) inferInstance := by
+  unfold rawSchemeFiltration; rfl
 
 lemma measurable_Nhat_rawSchemeFiltration {Ω : Type*} [m : MeasurableSpace Ω]
     (Nhat : ℕ → Ω → ℕ) (hNhat : ∀ i, Measurable (Nhat i))
@@ -399,7 +400,7 @@ lemma measurable_Nhat_rawSchemeFiltration {Ω : Type*} [m : MeasurableSpace Ω]
   exact (Measurable.of_comap_le le_rfl).mono hle le_rfl
 
 /-- Null-augmented discrete-time filtration `ℱ_t^n = σ(Nhat i, i < ⌊n t / T⌋₊) ⊔ 𝒩(P)`. -/
-@[no_expose]
+@[nolint defsWithUnderscore]
 def schemeFiltration {Ω : Type*} [m : MeasurableSpace Ω] (P : Measure Ω)
     (Nhat : ℕ → Ω → ℕ) (hNhat : ∀ i, Measurable (Nhat i))
     (T : ℝ) (hT : 0 < T) (n : ℕ) : Filtration ℝ m where
@@ -692,6 +693,7 @@ lemma condExp_comp_ae_eq_of_condLaw {Ω β : Type*} {m₁ m₀ : MeasurableSpace
 
 /-- Auxiliary formula for `α_i^n(ω)` in Algorithm 1:
 `∫_{t_i^n}^{t_{i+1}^n} g₀(s) ds + ∑_{j=0}^{i-1} k_{i-j}^n N̂_{j,j+1}^n`. -/
+@[nolint defsWithUnderscore]
 def schemeAlphaFun {Ω : Type*} (g₀ K : ℝ → ℝ) (T : ℝ) (n : ℕ) (Nhat : ℕ → Ω → ℕ)
     (i : ℕ) (ω : Ω) : ℝ :=
   g0Weight g₀ T n i + ∑ j ∈ Finset.range i, kernelWeight K T n (i - j) * (Nhat j ω : ℝ)
@@ -699,7 +701,8 @@ def schemeAlphaFun {Ω : Type*} (g₀ K : ℝ → ℝ) (T : ℝ) (n : ℕ) (Nhat
 lemma schemeAlphaFun_def {Ω : Type*} (g₀ K : ℝ → ℝ) (T : ℝ) (n : ℕ) (Nhat : ℕ → Ω → ℕ)
     (i : ℕ) (ω : Ω) :
     schemeAlphaFun g₀ K T n Nhat i ω =
-      g0Weight g₀ T n i + ∑ j ∈ Finset.range i, kernelWeight K T n (i - j) * (Nhat j ω : ℝ) := rfl
+      g0Weight g₀ T n i + ∑ j ∈ Finset.range i, kernelWeight K T n (i - j) * (Nhat j ω : ℝ) := by
+  unfold schemeAlphaFun; rfl
 
 lemma schemeAlphaFun_zero {Ω : Type*} (g₀ K : ℝ → ℝ) (T : ℝ) (n : ℕ) (Nhat : ℕ → Ω → ℕ)
     (ω : Ω) : schemeAlphaFun g₀ K T n Nhat 0 ω = g0Weight g₀ T n 0 := by
@@ -730,6 +733,7 @@ lemma stronglyMeasurable_schemeAlphaFun {Ω : Type*} [m : MeasurableSpace Ω]
   exact (measurable_const.mul ((@measurable_from_top ℕ ℝ _ _).comp hmN)).stronglyMeasurable
 
 /-- Auxiliary formula for `Λ̂_{i,i+1}^n(ω) = α_i^n(ω) + k_0^n N̂_{i,i+1}^n(ω)`. -/
+@[nolint defsWithUnderscore]
 def schemeLamHatFun {Ω : Type*} (g₀ K : ℝ → ℝ) (T : ℝ) (n : ℕ) (Nhat : ℕ → Ω → ℕ)
     (i : ℕ) (ω : Ω) : ℝ :=
   schemeAlphaFun g₀ K T n Nhat i ω + kernelWeight K T n 0 * (Nhat i ω : ℝ)
@@ -737,7 +741,8 @@ def schemeLamHatFun {Ω : Type*} (g₀ K : ℝ → ℝ) (T : ℝ) (n : ℕ) (Nha
 lemma schemeLamHatFun_def {Ω : Type*} (g₀ K : ℝ → ℝ) (T : ℝ) (n : ℕ) (Nhat : ℕ → Ω → ℕ)
     (i : ℕ) (ω : Ω) :
     schemeLamHatFun g₀ K T n Nhat i ω =
-      schemeAlphaFun g₀ K T n Nhat i ω + kernelWeight K T n 0 * (Nhat i ω : ℝ) := rfl
+      schemeAlphaFun g₀ K T n Nhat i ω + kernelWeight K T n 0 * (Nhat i ω : ℝ) := by
+  unfold schemeLamHatFun; rfl
 
 /-- Any probability space `(Ω, m, P)` supporting a realization `(ξ, Nhat)` of Algorithm 1
 (the Hawkes iVi scheme) for `0 < T`, nonnegative `g₀, K ∈ L¹([0, T])`, and `n ≥ 1` with
@@ -751,10 +756,10 @@ structure HawkesIviScheme {Ω : Type*} [m : MeasurableSpace Ω] (P : Measure Ω)
   hK_int : IntegrableOn K (Icc 0 T)
   hn : 1 ≤ n
   hk0 : kernelWeight K T n 0 < 1
-  /-- Inverse Gaussian step increments `ξ_i^n` (`\label{eq:hatNsample}` / Algorithm 1). -/
+  /-- Inverse Gaussian step increments `ξ_i^n` (Equation (1.5) / Algorithm 1). -/
   ξ : ℕ → Ω → ℝ
   measurable_ξ : ∀ i, Measurable (ξ i)
-  /-- Poisson jump counts `N̂_{i,i+1}^n` (`\label{eq:hatNsample}` / Algorithm 1). -/
+  /-- Poisson jump counts `N̂_{i,i+1}^n` (Equation (1.5) / Algorithm 1). -/
   Nhat : ℕ → Ω → ℕ
   measurable_Nhat : ∀ i, Measurable (Nhat i)
   condLaw_xi : ∀ i < n, ∀ A : Set ℝ, MeasurableSet A →
@@ -767,6 +772,8 @@ structure HawkesIviScheme {Ω : Type*} [m : MeasurableSpace Ω] (P : Measure Ω)
         MeasurableSpace.comap (ξ i) inferInstance] =ᵐ[P]
       fun ω ↦ (poissonMeasure (ξ i ω).toNNReal).real A
 
+attribute [nolint defsWithUnderscore] HawkesIviScheme.ξ HawkesIviScheme.Nhat
+
 namespace HawkesIviScheme
 
 section CoreDefs
@@ -775,12 +782,11 @@ variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMe
   {T : ℝ} {g₀ K : ℝ → ℝ} {n : ℕ} (S : HawkesIviScheme P T g₀ K n)
 
 /-- Raw filtration `(ℱ̂_t^n)` associated with the scheme `S`. -/
-def rawFiltration : Filtration ℝ m :=
+@[expose, nolint defsWithUnderscore] def rawFiltration : Filtration ℝ m :=
   rawSchemeFiltration S.Nhat S.measurable_Nhat T S.hT n
 
 /-- Null-completed filtration `(ℱ_t^n)` associated with the scheme `S`. -/
-@[no_expose]
-def filtration : Filtration ℝ m :=
+@[nolint defsWithUnderscore] def filtration : Filtration ℝ m :=
   schemeFiltration P S.Nhat S.measurable_Nhat T S.hT n
 
 lemma filtration_eq_gridPt (t : ℝ) :
@@ -798,18 +804,21 @@ lemma rawFiltration_le_filtration (t : ℝ) : S.rawFiltration t ≤ S.filtration
   rawSchemeFiltration_le_schemeFiltration P S.Nhat S.measurable_Nhat T S.hT n t
 
 /-- `α_i^n` for the scheme `S`. -/
-def alpha (i : ℕ) (ω : Ω) : ℝ := schemeAlphaFun g₀ K T n S.Nhat i ω
+@[expose, nolint defsWithUnderscore] def alpha (i : ℕ) (ω : Ω) : ℝ :=
+  schemeAlphaFun g₀ K T n S.Nhat i ω
 
 lemma alpha_def (i : ℕ) (ω : Ω) :
     S.alpha i ω =
-      g0Weight g₀ T n i + ∑ j ∈ Finset.range i, kernelWeight K T n (i - j) * (S.Nhat j ω : ℝ) :=
-  rfl
+      g0Weight g₀ T n i + ∑ j ∈ Finset.range i, kernelWeight K T n (i - j) * (S.Nhat j ω : ℝ) := by
+  unfold alpha schemeAlphaFun; rfl
 
 /-- `Λ̂_{i,i+1}^n = α_i^n + k_0^n N̂_{i,i+1}^n` for the scheme `S`. -/
-def lamHat (i : ℕ) (ω : Ω) : ℝ := schemeLamHatFun g₀ K T n S.Nhat i ω
+@[nolint defsWithUnderscore] def lamHat (i : ℕ) (ω : Ω) : ℝ :=
+  schemeLamHatFun g₀ K T n S.Nhat i ω
 
 lemma lamHat_def (i : ℕ) (ω : Ω) :
-    S.lamHat i ω = S.alpha i ω + kernelWeight K T n 0 * (S.Nhat i ω : ℝ) := rfl
+    S.lamHat i ω = S.alpha i ω + kernelWeight K T n 0 * (S.Nhat i ω : ℝ) := by
+  unfold lamHat schemeLamHatFun alpha; rfl
 
 lemma alpha_nonneg {i : ℕ} (hi : i < n) (ω : Ω) : 0 ≤ S.alpha i ω :=
   schemeAlphaFun_nonneg S.hT.le S.hg₀_nonneg S.hK_nonneg S.hn S.Nhat hi ω
@@ -834,32 +843,36 @@ lemma measurable_lamHat (i : ℕ) : Measurable (S.lamHat i) :=
   (S.measurable_alpha i).add (measurable_const.mul (measurable_from_top.comp (S.measurable_Nhat i)))
 
 /-- Piecewise constant integrated intensity process `Λ_t^n = ∑_{i=0}^{⌊nt/T⌋-1} Λ̂_{i,i+1}^n`. -/
-def schemeLambda (t : ℝ) (ω : Ω) : ℝ :=
+@[nolint defsWithUnderscore] def schemeLambda (t : ℝ) (ω : Ω) : ℝ :=
   ∑ i ∈ Finset.range ⌊(n : ℝ) * t / T⌋₊, S.lamHat i ω
 
 lemma schemeLambda_def (t : ℝ) (ω : Ω) :
-    S.schemeLambda t ω = ∑ i ∈ Finset.range ⌊(n : ℝ) * t / T⌋₊, S.lamHat i ω := rfl
+    S.schemeLambda t ω = ∑ i ∈ Finset.range ⌊(n : ℝ) * t / T⌋₊, S.lamHat i ω := by
+  unfold schemeLambda; rfl
 
 /-- Piecewise constant counting process `N_t^n = ∑_{i=0}^{⌊nt/T⌋-1} N̂_{i,i+1}^n`. -/
-def schemeCount (t : ℝ) (ω : Ω) : ℝ :=
+@[nolint defsWithUnderscore] def schemeCount (t : ℝ) (ω : Ω) : ℝ :=
   ∑ i ∈ Finset.range ⌊(n : ℝ) * t / T⌋₊, (S.Nhat i ω : ℝ)
 
 lemma schemeCount_def (t : ℝ) (ω : Ω) :
-    S.schemeCount t ω = ∑ i ∈ Finset.range ⌊(n : ℝ) * t / T⌋₊, (S.Nhat i ω : ℝ) := rfl
+    S.schemeCount t ω = ∑ i ∈ Finset.range ⌊(n : ℝ) * t / T⌋₊, (S.Nhat i ω : ℝ) := by
+  unfold schemeCount; rfl
 
 /-- Compensated counting process `Z_t^n = N_t^n - Λ_t^n`. -/
-def schemeZ (t : ℝ) (ω : Ω) : ℝ := S.schemeCount t ω - S.schemeLambda t ω
+@[nolint defsWithUnderscore] def schemeZ (t : ℝ) (ω : Ω) : ℝ :=
+  S.schemeCount t ω - S.schemeLambda t ω
 
 lemma schemeZ_def (t : ℝ) (ω : Ω) :
-    S.schemeZ t ω = S.schemeCount t ω - S.schemeLambda t ω := rfl
+    S.schemeZ t ω = S.schemeCount t ω - S.schemeLambda t ω := by unfold schemeZ; rfl
 
 /-- Quadratic variation process `[Z^n]_t = ∑_{i=0}^{⌊nt/T⌋-1} (N̂_{i,i+1}^n - Λ̂_{i,i+1}^n)^2`. -/
-def schemeQuadVar (t : ℝ) (ω : Ω) : ℝ :=
+@[nolint defsWithUnderscore] def schemeQuadVar (t : ℝ) (ω : Ω) : ℝ :=
   ∑ i ∈ Finset.range ⌊(n : ℝ) * t / T⌋₊, ((S.Nhat i ω : ℝ) - S.lamHat i ω) ^ 2
 
 lemma schemeQuadVar_def (t : ℝ) (ω : Ω) :
     S.schemeQuadVar t ω =
-      ∑ i ∈ Finset.range ⌊(n : ℝ) * t / T⌋₊, ((S.Nhat i ω : ℝ) - S.lamHat i ω) ^ 2 := rfl
+      ∑ i ∈ Finset.range ⌊(n : ℝ) * t / T⌋₊, ((S.Nhat i ω : ℝ) - S.lamHat i ω) ^ 2 := by
+  unfold schemeQuadVar; rfl
 
 @[simp]
 lemma schemeLambda_zero (ω : Ω) : S.schemeLambda 0 ω = 0 := by simp [schemeLambda_def]
@@ -892,29 +905,31 @@ lemma schemeQuadVar_gridPt (i : ℕ) (ω : Ω) :
   rw [schemeQuadVar_def, floor_mul_gridPt_div S.hT S.hn i]
 
 /-- Rescaled `SkorokhodD01` embedding `u ↦ Λ_{u T}^n(ω)` for `u ∈ [0, 1]`. -/
-def schemeLambdaD01 (ω : Ω) : SkorokhodD01 :=
+@[nolint defsWithUnderscore] def schemeLambdaD01 (ω : Ω) : SkorokhodD01 :=
   flatRightInterpD01 (fun k ↦ ∑ i ∈ Finset.range k, S.lamHat i ω) n
 
 lemma schemeLambdaD01_def (ω : Ω) :
     S.schemeLambdaD01 ω =
-      flatRightInterpD01 (fun k ↦ ∑ i ∈ Finset.range k, S.lamHat i ω) n := rfl
+      flatRightInterpD01 (fun k ↦ ∑ i ∈ Finset.range k, S.lamHat i ω) n := by
+  unfold schemeLambdaD01; rfl
 
 /-- Rescaled `SkorokhodD01` embedding `u ↦ N_{u T}^n(ω)` for `u ∈ [0, 1]`. -/
-def schemeCountD01 (ω : Ω) : SkorokhodD01 :=
+@[nolint defsWithUnderscore] def schemeCountD01 (ω : Ω) : SkorokhodD01 :=
   flatRightInterpD01 (fun k ↦ ∑ i ∈ Finset.range k, (S.Nhat i ω : ℝ)) n
 
 lemma schemeCountD01_def (ω : Ω) :
     S.schemeCountD01 ω =
-      flatRightInterpD01 (fun k ↦ ∑ i ∈ Finset.range k, (S.Nhat i ω : ℝ)) n := rfl
+      flatRightInterpD01 (fun k ↦ ∑ i ∈ Finset.range k, (S.Nhat i ω : ℝ)) n := by
+  unfold schemeCountD01; rfl
 
 /-- Rescaled `SkorokhodD01` embedding `u ↦ Z_{u T}^n(ω)` for `u ∈ [0, 1]`. -/
-def schemeZD01 (ω : Ω) : SkorokhodD01 :=
+@[nolint defsWithUnderscore] def schemeZD01 (ω : Ω) : SkorokhodD01 :=
   flatRightInterpD01 (fun k ↦ ∑ i ∈ Finset.range k, ((S.Nhat i ω : ℝ) - S.lamHat i ω)) n
 
 lemma schemeZD01_def (ω : Ω) :
     S.schemeZD01 ω =
-      flatRightInterpD01 (fun k ↦ ∑ i ∈ Finset.range k, ((S.Nhat i ω : ℝ) - S.lamHat i ω)) n :=
-  rfl
+      flatRightInterpD01 (fun k ↦ ∑ i ∈ Finset.range k, ((S.Nhat i ω : ℝ) - S.lamHat i ω)) n := by
+  unfold schemeZD01; rfl
 
 lemma schemeLambdaD01_apply (ω : Ω) (u : Set.Icc (0 : ℝ) 1) :
     S.schemeLambdaD01 ω u = S.schemeLambda ((u : ℝ) * T) ω := by
@@ -1021,8 +1036,7 @@ private lemma canonicalKappa_isMarkov {T : ℝ} {g₀ K : ℝ → ℝ} {n : ℕ}
   infer_instance
 
 /-- Canonical probability measure on `ℕ → ℝ × ℕ` realizing Algorithm 1 via Ionescu–Tulcea. -/
-@[no_expose]
-def canonicalSchemeMeasure (T : ℝ) (g₀ K : ℝ → ℝ) (n : ℕ)
+@[nolint defsWithUnderscore] def canonicalSchemeMeasure (T : ℝ) (g₀ K : ℝ → ℝ) (n : ℕ)
     (hk0 : kernelWeight K T n 0 < 1) : Measure (ℕ → ℝ × ℕ) :=
   have _ := canonicalKappa_isMarkov (T := T) (g₀ := g₀) (K := K) (n := n) hk0
   Kernel.trajMeasure (canonicalMu0 T g₀ K n) (canonicalKappa T g₀ K n)
@@ -1032,8 +1046,7 @@ instance isProbabilityMeasure_canonicalSchemeMeasure (T : ℝ) (g₀ K : ℝ →
     IsProbabilityMeasure (canonicalSchemeMeasure T g₀ K n hk0) := by
   have _ := canonicalMu0_isProb (T := T) (g₀ := g₀) (K := K) (n := n) hk0
   have _ := canonicalKappa_isMarkov (T := T) (g₀ := g₀) (K := K) (n := n) hk0
-  unfold canonicalSchemeMeasure
-  infer_instance
+  unfold canonicalSchemeMeasure; infer_instance
 
 private lemma canonicalSchemeMeasure_map_zero {T : ℝ} {g₀ K : ℝ → ℝ} {n : ℕ}
     (hk0 : kernelWeight K T n 0 < 1) :
@@ -1177,7 +1190,7 @@ private lemma condExp_pi_sup_comap_eq {Ω β γ : Type*} [m₀ : MeasurableSpace
 
 /-- Canonical `HawkesIviScheme` on `(ℕ → ℝ × ℕ, canonicalSchemeMeasure T g₀ K n hk0)` for any
 valid parameters `(T, g₀, K, n)` with `k_0^n < 1`. -/
-def canonicalHawkesIviScheme (T : ℝ) (g₀ K : ℝ → ℝ) (n : ℕ)
+@[nolint defsWithUnderscore] def canonicalHawkesIviScheme (T : ℝ) (g₀ K : ℝ → ℝ) (n : ℕ)
     (hT : 0 < T) (hg₀_nonneg : ∀ s ∈ Icc 0 T, 0 ≤ g₀ s) (hg₀_int : IntegrableOn g₀ (Icc 0 T))
     (hK_nonneg : ∀ s ∈ Icc 0 T, 0 ≤ K s) (hK_int : IntegrableOn K (Icc 0 T))
     (hn : 1 ≤ n) (hk0 : kernelWeight K T n 0 < 1) :

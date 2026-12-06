@@ -116,7 +116,7 @@ section OrderOneOneCurve
 
 /-- Weierstrass data `(f, g, h)` for $\mathcal{H}_{(1,1)}$:
 `f(w) = 2 (1 - w⁻⁴)`, `g(w) = w`, `h(w) = λ w`. -/
-@[expose] def henneberg11Data (lam w : ℂ) : ℂ × ℂ × ℂ :=
+@[expose, nolint defsWithUnderscore] def henneberg11Data (lam w : ℂ) : ℂ × ℂ × ℂ :=
   (2 * (1 - w ^ (-4 : ℤ)), w, lam * w)
 
 /-- Unfolding identity for `henneberg11Data`. -/
@@ -143,7 +143,7 @@ theorem henneberg11Data_eq_generalData (lam : ℂ) {w : ℂ} (hω : w ≠ 0) :
 
 /-- Complex immersion curve `X(ω)` in `ℂ⁴` for $\mathcal{H}_{(1,1)}$
 (`Henneberg_arXiv_corrected.tex`, lines 368–375). -/
-@[expose] def henneberg11Curve (lam w : ℂ) : Fin 4 → ℂ :=
+@[expose, nolint defsWithUnderscore] def henneberg11Curve (lam w : ℂ) : Fin 4 → ℂ :=
   ![w - (1 + lam ^ 2) / 3 * w ^ 3 + 1 / 3 * w ^ (-3 : ℤ) - (1 + lam ^ 2) * w ^ (-1 : ℤ),
     Complex.I * (w + (1 + lam ^ 2) / 3 * w ^ 3 + 1 / 3 * w ^ (-3 : ℤ) +
       (1 + lam ^ 2) * w ^ (-1 : ℤ)),
@@ -179,7 +179,7 @@ theorem henneberg11Curve_eq_generalCurve (lam w : ℂ) :
   · simp only [henneberg11Curve, Pi.zero_apply, Nat.cast_one]; rw [h2b, hm2]; norm_num; ring
 
 /-- The **order-(1,1) Henneberg-type minimal surface** $\mathcal{H}_{(1,1)}$ in `ℝ⁴`. -/
-@[expose] def henneberg11Surface (lam : ℂ) (p : ℝ²) : ℝ⁴ :=
+@[expose, nolint defsWithUnderscore] def henneberg11Surface (lam : ℂ) (p : ℝ²) : ℝ⁴ :=
   complexCurveRealPart (henneberg11Curve lam) p
 
 /-- Unfolding identity for `henneberg11Surface`. -/
@@ -238,7 +238,7 @@ section CaseOne
 
 /-- Real-coordinate parametrization `(x, y, z, w)(u, v)` of $\mathcal{H}_{(1,1)}$ in `ℝ⁴` for
 `λ = α + i β ∈ ℂ` (`Henneberg_arXiv_corrected.tex`, lines 386–410). -/
-@[expose] def henneberg11RealParam (al be u v : ℝ) : ℝ⁴ :=
+@[expose, nolint defsWithUnderscore] def henneberg11RealParam (al be u v : ℝ) : ℝ⁴ :=
   let r2 := u ^ 2 + v ^ 2
   let c1 := 1 + al ^ 2 - be ^ 2
   let c2 := 2 * al * be
@@ -333,7 +333,7 @@ private def proj4To3CLM : ℝ⁴ →L[ℝ] ℝ³ :=
 
 /-- Orthogonal coordinate projection `Y = (x₁, x₂, x₃)` of a parametrization `X : ℝ² → ℝ⁴`
 into `ℝ³` (`Henneberg_arXiv_corrected.tex`, line 419). -/
-@[expose] def coordProj3 (X : ℝ² → ℝ⁴) (p : ℝ²) : ℝ³ :=
+@[expose, nolint defsWithUnderscore] def coordProj3 (X : ℝ² → ℝ⁴) (p : ℝ²) : ℝ³ :=
   WithLp.toLp 2 ![X p 0, X p 1, X p 2]
 
 /-- Unfolding identity for `coordProj3`. -/
@@ -421,7 +421,7 @@ section CaseTwo
 
 /-- Explicit Case 2 (`λ ∈ ℝ`) polynomial realization of `Re(Φ)` for `f(ω) = 2 (1 - ω⁻⁴)`,
 `g = g₁ + i g₂`, and `h = λ (h₁ + i h₂)` (`Henneberg_arXiv_corrected.tex`, lines 439–454). -/
-@[expose] def hennebergCase2Xu (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ⁴ :=
+@[expose, nolint defsWithUnderscore] def hennebergCase2Xu (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ⁴ :=
   let r8 := (u ^ 2 + v ^ 2) ^ 4
   let r0 := g₁ ^ 2 - g₂ ^ 2 + lam ^ 2 * h₁ ^ 2 - lam ^ 2 * h₂ ^ 2
   let i0 := 2 * (g₁ * g₂ + lam ^ 2 * h₁ * h₂)
@@ -453,7 +453,7 @@ theorem hennebergCase2Xu_def (u v g₁ g₂ h₁ h₂ lam : ℝ) :
 
 /-- Explicit Case 2 (`λ ∈ ℝ`) polynomial realization of `-Im(Φ)` for `f(ω) = 2 (1 - ω⁻⁴)`,
 `g = g₁ + i g₂`, and `h = λ (h₁ + i h₂)` (`Henneberg_arXiv_corrected.tex`, lines 439–454). -/
-@[expose] def hennebergCase2Xv (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ⁴ :=
+@[expose, nolint defsWithUnderscore] def hennebergCase2Xv (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ⁴ :=
   let r8 := (u ^ 2 + v ^ 2) ^ 4
   let r0 := g₁ ^ 2 - g₂ ^ 2 + lam ^ 2 * h₁ ^ 2 - lam ^ 2 * h₂ ^ 2
   let i0 := 2 * (g₁ * g₂ + lam ^ 2 * h₁ * h₂)
@@ -545,11 +545,11 @@ theorem paramTangent2D_henneberg11Surface_real (lam : ℝ) {u v : ℝ} (huv : u 
     linarith
 
 /-- Orthogonal companion vector `ψ₁ = (-X_{u₂}, X_{u₁}, -X_{u₄}, X_{u₃})` in `ℝ⁴`. -/
-def psi1Vec (Xu : ℝ⁴) : ℝ⁴ :=
+@[nolint defsWithUnderscore] def psi1Vec (Xu : ℝ⁴) : ℝ⁴ :=
   WithLp.toLp 2 ![-Xu 1, Xu 0, -Xu 3, Xu 2]
 
 /-- Orthogonal companion vector `ψ₂ = (-X_{v₂}, X_{v₁}, -X_{v₄}, X_{v₃})` in `ℝ⁴`. -/
-def psi2Vec (Xv : ℝ⁴) : ℝ⁴ :=
+@[nolint defsWithUnderscore] def psi2Vec (Xv : ℝ⁴) : ℝ⁴ :=
   WithLp.toLp 2 ![-Xv 1, Xv 0, -Xv 3, Xv 2]
 
 /-- `ψ₁` is orthogonal to `X_u`. -/
@@ -563,28 +563,28 @@ theorem inner_psi2Vec_self (Xv : ℝ⁴) : ⟪Xv, psi2Vec Xv⟫ = 0 := by
   simp [psi2Vec, RCLike.inner_apply]; ring
 
 /-- Case 2 polynomial invariant `𝔄 = (u² + v²)⁴ - 2 (u² + v²)² + 16 u² v²`. -/
-def invA (u v : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def invA (u v : ℝ) : ℝ :=
   (u ^ 2 + v ^ 2) ^ 4 - 2 * (u ^ 2 + v ^ 2) ^ 2 + 16 * u ^ 2 * v ^ 2
 
 /-- Case 2 invariant `𝔅 = (-g₁ + λ h₂)² + (g₂ + λ h₁)²`. -/
-def invB (g₁ g₂ h₁ h₂ lam : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def invB (g₁ g₂ h₁ h₂ lam : ℝ) : ℝ :=
   (-g₁ + lam * h₂) ^ 2 + (g₂ + lam * h₁) ^ 2
 
 /-- Case 2 invariant `ℭ = (g₁ + λ h₂)² + (-g₂ + λ h₁)²`. -/
-def invC (g₁ g₂ h₁ h₂ lam : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def invC (g₁ g₂ h₁ h₂ lam : ℝ) : ℝ :=
   (g₁ + lam * h₂) ^ 2 + (-g₂ + lam * h₁) ^ 2
 
 /-- Case 2 radial invariant `𝔇 = (u² + v²)⁻⁴`. -/
-def invD (u v : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def invD (u v : ℝ) : ℝ :=
   ((u ^ 2 + v ^ 2) ^ 4)⁻¹
 
 /-- Case 2 conformal metric factor `p = (𝔄 + 1)(𝔅 + 1)(ℭ + 1)𝔇` realizing `E`
 (`Henneberg_arXiv_corrected.tex`, line 470). -/
-def metricFactorP (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def metricFactorP (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ :=
   (invA u v + 1) * (invB g₁ g₂ h₁ h₂ lam + 1) * (invC g₁ g₂ h₁ h₂ lam + 1) * invD u v
 
 /-- Case 2 skew inner-product invariant `q = (𝔄 + 1)(-𝔅 + 1)(ℭ + 1)𝔇`. -/
-def skewFactorQ (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def skewFactorQ (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ :=
   (invA u v + 1) * (-invB g₁ g₂ h₁ h₂ lam + 1) * (invC g₁ g₂ h₁ h₂ lam + 1) * invD u v
 
 /-- Exact polynomial factorization of all inner products among `X_u, X_v, ψ₁, ψ₂` in Case 2
@@ -675,15 +675,15 @@ theorem case2_inner_invariants {u v : ℝ} (huv : u ^ 2 + v ^ 2 ≠ 0) (g₁ g�
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩
 
 /-- Case 2 unit tangent vector `e₁ = p⁻¹ᐟ² X_u` (`Henneberg_arXiv_corrected.tex`, line 496). -/
-def tangentUnit1 (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ⁴ :=
+@[nolint defsWithUnderscore] def tangentUnit1 (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ⁴ :=
   (Real.sqrt (metricFactorP u v g₁ g₂ h₁ h₂ lam))⁻¹ • hennebergCase2Xu u v g₁ g₂ h₁ h₂ lam
 
 /-- Case 2 unit tangent vector `e₂ = p⁻¹ᐟ² X_v` (`Henneberg_arXiv_corrected.tex`, line 497). -/
-def tangentUnit2 (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ⁴ :=
+@[nolint defsWithUnderscore] def tangentUnit2 (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ⁴ :=
   (Real.sqrt (metricFactorP u v g₁ g₂ h₁ h₂ lam))⁻¹ • hennebergCase2Xv u v g₁ g₂ h₁ h₂ lam
 
 /-- Explicit Case 2 algebraic Gram--Schmidt first unit normal vector `n₁` in `ℝ⁴`. -/
-def normalVec1 (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ⁴ :=
+@[nolint defsWithUnderscore] def normalVec1 (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ⁴ :=
   let A := invA u v
   let B := invB g₁ g₂ h₁ h₂ lam
   let C := invC g₁ g₂ h₁ h₂ lam
@@ -693,7 +693,7 @@ def normalVec1 (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ⁴ :=
     psi1Vec (hennebergCase2Xu u v g₁ g₂ h₁ h₂ lam))
 
 /-- Explicit Case 2 algebraic Gram--Schmidt second unit normal vector `n₂` in `ℝ⁴`. -/
-def normalVec2 (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ⁴ :=
+@[nolint defsWithUnderscore] def normalVec2 (u v g₁ g₂ h₁ h₂ lam : ℝ) : ℝ⁴ :=
   let A := invA u v
   let B := invB g₁ g₂ h₁ h₂ lam
   let C := invC g₁ g₂ h₁ h₂ lam
@@ -893,7 +893,7 @@ theorem exists_case2_orthonormal_frame_witness (lam : ℝ) :
 
 /-- Real-`λ` coordinate parametrization of $\mathcal{H}_{(1,1)}$ (`Henneberg_arXiv_corrected.tex`,
 lines 532–542). -/
-@[expose] def henneberg11RealLamParam (lam u v : ℝ) : ℝ⁴ :=
+@[expose, nolint defsWithUnderscore] def henneberg11RealLamParam (lam u v : ℝ) : ℝ⁴ :=
   let r2 := u ^ 2 + v ^ 2
   WithLp.toLp 2
     ![u - (1 + lam ^ 2) / 3 * (u ^ 3 - 3 * u * v ^ 2) + (u ^ 3 - 3 * u * v ^ 2) / (3 * r2 ^ 3) -
@@ -925,7 +925,7 @@ theorem henneberg11Surface_ofReal_eq (lam u v : ℝ) :
 
 /-- Normal projection `P_N(a)` onto the normal plane of `X : ℝ² → ℝ⁴` at `p`
 (`Henneberg_arXiv_corrected.tex`, lines 504–507). -/
-def normalProj2D (X : ℝ² → ℝ⁴) (p : ℝ²) (a : ℝ⁴) : ℝ⁴ :=
+@[nolint defsWithUnderscore] def normalProj2D (X : ℝ² → ℝ⁴) (p : ℝ²) (a : ℝ⁴) : ℝ⁴ :=
   let Xu := paramTangent2D X p 0
   let Xv := paramTangent2D X p 1
   let E := ⟪Xu, Xu⟫
@@ -933,17 +933,17 @@ def normalProj2D (X : ℝ² → ℝ⁴) (p : ℝ²) (a : ℝ⁴) : ℝ⁴ :=
 
 /-- First Gram--Schmidt unit normal `n₁ = P_N(a) / |P_N(a)|`
 (`Henneberg_arXiv_corrected.tex`, line 512). -/
-def gsNormal1 (X : ℝ² → ℝ⁴) (p : ℝ²) (a : ℝ⁴) : ℝ⁴ :=
+@[nolint defsWithUnderscore] def gsNormal1 (X : ℝ² → ℝ⁴) (p : ℝ²) (a : ℝ⁴) : ℝ⁴ :=
   ‖normalProj2D X p a‖⁻¹ • normalProj2D X p a
 
 /-- Unnormalized second Gram--Schmidt normal `ñ₂ = P_N(b) - ⟨P_N(b), n₁⟩ n₁`
 (`Henneberg_arXiv_corrected.tex`, lines 517–518). -/
-def gsNormal2Tilde (X : ℝ² → ℝ⁴) (p : ℝ²) (a b : ℝ⁴) : ℝ⁴ :=
+@[nolint defsWithUnderscore] def gsNormal2Tilde (X : ℝ² → ℝ⁴) (p : ℝ²) (a b : ℝ⁴) : ℝ⁴ :=
   normalProj2D X p b - ⟪normalProj2D X p b, gsNormal1 X p a⟫ • gsNormal1 X p a
 
 /-- Second Gram--Schmidt unit normal `n₂ = ñ₂ / |ñ₂|`
 (`Henneberg_arXiv_corrected.tex`, lines 520–521). -/
-def gsNormal2 (X : ℝ² → ℝ⁴) (p : ℝ²) (a b : ℝ⁴) : ℝ⁴ :=
+@[nolint defsWithUnderscore] def gsNormal2 (X : ℝ² → ℝ⁴) (p : ℝ²) (a b : ℝ⁴) : ℝ⁴ :=
   ‖gsNormal2Tilde X p a b‖⁻¹ • gsNormal2Tilde X p a b
 
 private lemma inner_normalProj2D_tangent {X : ℝ² → ℝ⁴} {p : ℝ²}

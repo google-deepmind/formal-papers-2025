@@ -80,14 +80,17 @@ namespace Papers.arxiv_2511_18638
 section Example41
 
 /-- Constraint set $\mathcal{C} = [3, 5] \subset \mathbb{R}$ in Example 4.1. -/
+@[nolint defsWithUnderscore]
 def ex1Set : Set ℝ := Set.Icc 3 5
 
 /-- Extended-real potential $h(u) = u^2$ for $u \in [3, 5]$ and $+\infty$ otherwise in
 Example 4.1. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex1Potential (u : ℝ) : EReal :=
   by classical exact if u ∈ ex1Set then ((u ^ 2 : ℝ) : EReal) else ⊤
 
 /-- Operator $\mathcal{T}(u) = 4 - u$ on $\mathbb{R}$ in Example 4.1. -/
+@[nolint defsWithUnderscore]
 def ex1Op (u : ℝ) : ℝ := 4 - u
 
 @[simp]
@@ -246,12 +249,14 @@ section Example42
 
 /-- Constraint set $\mathcal{C} = \{x \in [-5, 5]^3 : x_1 + x_2 + x_3 = 0\} \subseteq \mathbb{R}^3$
 in Example 4.2. -/
+@[nolint defsWithUnderscore]
 def ex2Set : Set (EuclideanSpace ℝ (Fin 3)) :=
   {x | x 0 ∈ Set.Icc (-5) 5 ∧ x 1 ∈ Set.Icc (-5) 5 ∧ x 2 ∈ Set.Icc (-5) 5 ∧
     x 0 + x 1 + x 2 = 0}
 
 /-- Linear operator $x \mapsto M x$ on $\mathbb{R}^3$ in Example 4.2, where
 $M = \begin{bmatrix} 1 & 0 & -1 \\ 0 & 1.5 & 0 \\ -1 & 0 & 2 \end{bmatrix}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex2MatOp : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpace ℝ (Fin 3) where
   toFun x := WithLp.toLp 2 ![x 0 - x 2, (3 / 2 : ℝ) * x 1, -x 0 + 2 * x 2]
   map_add' x y := by
@@ -262,6 +267,7 @@ noncomputable def ex2MatOp : EuclideanSpace ℝ (Fin 3) →ₗ[ℝ] EuclideanSpa
     fin_cases i <;> simp <;> ring
 
 /-- Operator $\mathcal{T}(x) = (e^{-\|x\|^2} + 0.2) M x$ on $\mathbb{R}^3$ in Example 4.2. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex2Op (x : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   (Real.exp (-‖x‖ ^ 2) + 1 / 5) • ex2MatOp x
 
@@ -333,12 +339,12 @@ theorem ex2Op_isHStronglyPseudomonotone :
 
 /-- In Example 4.2, $\mathcal{T}$ is not monotone on $\mathbb{R}^3$ (witnessed at
 $x = (-1, 0, 0)^T$ and $y = (-2, 0, 0)^T$). -/
-theorem ex2Op_not_monotone : ¬ MonotoneOn ex2Op Set.univ := by
+theorem ex2Op_not_monotone : ¬ IsMonotoneOnSet Set.univ ex2Op := by
   intro hmono
   let x : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![-1, 0, 0]
   let y : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 ![-2, 0, 0]
-  have hyx : y ≤ x := fun i ↦ by fin_cases i <;> norm_num [x, y]
-  have hxy_le : ex2Op y 0 ≤ ex2Op x 0 := hmono trivial trivial hyx (0 : Fin 3)
+  have hinner_nonneg : 0 ≤ ⟪ex2Op x - ex2Op y, x - y⟫_ℝ :=
+    hmono x trivial y trivial
   have hx_norm : ‖x‖ ^ 2 = 1 := by
     rw [EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_three]
     norm_num [x]
@@ -355,7 +361,15 @@ theorem ex2Op_not_monotone : ¬ MonotoneOn ex2Op Set.univ := by
       Fin.succ_zero_eq_one, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
       Matrix.vecHead, Matrix.vecTail, Function.comp_apply, y, hy_norm]
     ring
-  rw [hy_val, hx_val] at hxy_le
+  have hinner_eq : ⟪ex2Op x - ex2Op y, x - y⟫_ℝ = ex2Op x 0 - ex2Op y 0 := by
+    rw [PiLp.inner_apply, Fin.sum_univ_three]
+    simp only [PiLp.sub_apply, RCLike.inner_apply, conj_trivial]
+    have hxy0 : x 0 - y 0 = 1 := by norm_num [x, y]
+    have hxy1 : x 1 - y 1 = 0 := by norm_num [x, y]
+    have hxy2 : x 2 - y 2 = 0 := by norm_num [x, y]
+    rw [hxy0, hxy1, hxy2]
+    ring
+  rw [hinner_eq, hx_val, hy_val] at hinner_nonneg
   have hexp1 : (8 / 27 : ℝ) ≤ Real.exp (-1) := by
     have h1 : (2 / 3 : ℝ) ≤ Real.exp (-1 / 3) := by
       have h := Real.add_one_le_exp (-1 / 3 : ℝ)
@@ -526,16 +540,19 @@ end Example42
 section Example43
 
 /-- Smooth logistic loss $\sum_{i=1}^n \log(1 + \exp(-a_i b_i^T x))$ in Example 4.3. -/
+@[nolint defsWithUnderscore]
 noncomputable def logisticLoss {n d : ℕ} (a : Fin n → ℝ) (b : Fin n → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∑ i, Real.log (1 + Real.exp (-a i * ⟪b i, x⟫_ℝ))
 
 /-- Nonsmooth $\ell_1$-regularization penalty $\eta \|x\|_1$ in Example 4.3. -/
+@[nolint defsWithUnderscore]
 def l1Reg {d : ℕ} (η : ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   η * ∑ j, |x j|
 
 /-- Composite objective function $\text{Loss}(x) = \text{LogisticLoss}(x) + \eta \|x\|_1$ in
 Example 4.3. -/
+@[nolint defsWithUnderscore]
 noncomputable def ex3Loss {n d : ℕ} (η : ℝ) (a : Fin n → ℝ) (b : Fin n → EuclideanSpace ℝ (Fin d))
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   logisticLoss a b x + l1Reg η x
@@ -623,6 +640,7 @@ section JointNonVacuityWitness
 /-- Strongly monotone $1$-Lipschitz operator $\mathcal{T}(u) = u - 2$ paired with
 $\mathcal{C} = [3, 5]$ and $h(u) = u^2 + \iota_{[3, 5]}(u)$ to witness joint non-vacuity of
 Assumptions 3.1, Theorem 3.6, and Theorem 3.7. -/
+@[nolint defsWithUnderscore]
 def jointWitnessOp (u : ℝ) : ℝ := u - 2
 
 theorem jointWitness_isHStronglyPseudomonotone :

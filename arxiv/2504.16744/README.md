@@ -2,8 +2,10 @@
 
 Lean 4 (`v4.36.0`) formalization of Markus Chimani and Max Ilsen,
 *"Traffic-Oblivious Multi-Commodity Flow Network Design"* (`arXiv:2504.16744`,
-DOI `10.4230/LIPIcs.ISAAC.2025.32`), verified under standard Lean axioms with zero `sorry`s and
-zero megatheorem axioms.
+DOI `10.4230/LIPIcs.ISAAC.2025.32`), verified with zero `sorry`s under standard Lean axioms
+(`propext`, `Classical.choice`, `Quot.sound`) plus `PaperLib`'s published Dinur–Steurer (2014)
+Set Cover gap reduction `megatheorem` (`dinurSteurer_threeSAT_to_setCover`, used solely for
+Observation 4's `o(log |E|)` hardness in `ComplexityLogHardness.lean`).
 
 All 18 compiled numbered statements of `main.tex` (Theorems 1–4,
 Observations 1–4, Corollaries 1–5, Lemmas 1–3, and Remarks 1–2) as well as the Figure 2
@@ -11,10 +13,10 @@ counterexample and parallel-bundle tightness example are formalized inside
 `namespace Papers.arxiv_2504_16744`. For Section 5 (`Lemma 1`, `Corollary 4`, `Theorem 4`),
 we formalize both sharp repairs alongside compiled counterexamples showing why literal
 `(x, f)`-space basic optimality alone is insufficient without projection to edge weights or
-positive direct flow on low edges; for `Observation 4`, we prove unconditional constant-factor
-NP-hardness (via `Cslib.Complexity.GapSetCover_npHard`) and the exact polynomial-time
-`o(log |E|) → o(log |U|)` approximation-preserving transfer from Set Cover (see
-[Formalization Notes](#formalization-notes)).
+positive direct flow on low edges; for `Observation 4`, we prove both the exact polynomial-time
+Set Cover reduction and the full unconditional `c₀ · log |E|` / `o(log |E|)` hardness on 3-layer
+DAGs (`gapExcessMMCFS_log_npHard`, `P_eq_NP_of_excessMMCFS_c_log`,
+`P_eq_NP_of_excessMMCFS_o_log`; see [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -38,7 +40,8 @@ NP-hardness (via `Cslib.Complexity.GapSetCover_npHard`) and the exact polynomial
 | `Papers.arxiv_2504_16744.LPApproxCounterexamples` | Counterexample to literal `(x, f)`-space Lemma 1 and Corollary 4 |
 | `Papers.arxiv_2504_16744.LPApproxApproxCex` | Counterexample family to literal `(x, f)`-space Theorem 4 for every `α ∈ (0, 1)` |
 | `Papers.arxiv_2504_16744.ComplexityReduction` | Corollary 3 and polynomial-time Set Cover → 3-layer DAG MMCFS reduction |
-| `Papers.arxiv_2504_16744.Complexity` | Theorem 3 (3-layer DAG MMCFS NP-hardness) and Observation 4 (excess inapproximability) |
+| `Papers.arxiv_2504_16744.Complexity` | Theorem 3 (3-layer DAG MMCFS NP-hardness) and Observation 4 (constant-factor and `o(log |U|)`-transfer excess inapproximability) |
+| `Papers.arxiv_2504_16744.ComplexityLogHardness` | Observation 4 unconditional `c₀ · log |E|` gap NP-hardness and `o(log |E|)` inapproximability via `PaperLib`'s Dinur–Steurer `megatheorem` |
 | `Papers.arxiv_2504_16744.TightnessLow` | Potential LP duality, Lemma 2 (`th:mcfs_approx_tightness_low`), Remark 2 (integrality gap) |
 | `Papers.arxiv_2504_16744.TightnessHighDefs` | Lemma 3 graph family `tightHighGraph`, integral upper bound, primal-dual optimality |
 | `Papers.arxiv_2504_16744.Tightness` | Lemma 3 (`th:mcfs_approx_tightness_high`) and Corollary 5 (`th:mcfs_approx_tightness`) |
@@ -56,13 +59,13 @@ NP-hardness (via `Cslib.Complexity.GapSetCover_npHard`) and the exact polynomial
 | Corollary 1 (`th:mcfs_trivial_approx`, L728–737) | `CapacitatedDigraph.trivial_approx_ratio`, `CapacitatedDigraph.exists_parallel_bundle_tight_ratio` | `Structural` |
 | Corollary 2 (`th:mcfs_unit_cap_approx`, L739–743) | `CapacitatedDigraph.unit_cap_approx_ratio` | `Structural` |
 | Corollary 3 (L755–769) | `CapacitatedDigraph.isMMCFSOptimal_iff_isMED_of_unit_cap`, `CapacitatedDigraph.med_iff_mmcfs_unit_cap_small_alpha` | `ComplexityReduction` |
-| Theorem 3 (L785–930) | `mmcfs_dag3_npHard` | `Complexity` |
-| Observation 4 (L941–946) | `approxPreservingReducible_setCover_excessMMCFS`, `polyTimeReducible_gapSetCoverFn_gapExcessMMCFSFn`, `gapExcessMMCFS_npHard`, `P_eq_NP_of_excessMMCFS_approx_const`, `exists_setCover_approx_of_excessMMCFS_o_log` | `Complexity` |
-| Remark 1 (L1007–1015) | `CapacitatedDigraph.uniform_lp_feasible`, `CapacitatedDigraph.uniform_lp_optimal` | `LPApproxTools` |
+| Theorem 3 (L785–853) | `mmcfs_dag3_npHard` | `Complexity` |
+| Observation 4 (L941–946) | `approxPreservingReducible_setCover_excessMMCFS`, `polyTimeReducible_gapSetCoverFn_gapExcessMMCFSFn`, `gapExcessMMCFS_npHard`, `P_eq_NP_of_excessMMCFS_approx_const`, `exists_setCover_approx_of_excessMMCFS_o_log`, `gapExcessMMCFS_log_npHard`, `P_eq_NP_of_excessMMCFS_c_log`, `P_eq_NP_of_excessMMCFS_o_log` | `Complexity`, `ComplexityLogHardness` |
+| Remark 1 (L1007–1022) | `CapacitatedDigraph.uniform_lp_feasible`, `CapacitatedDigraph.uniform_lp_optimal` | `LPApproxTools` |
 | Lemma 1 (`th:lp_relaxation_bound`, L1042–1133) | `CapacitatedDigraph.card_low_le_card_saturated_of_projected_basic`, `CapacitatedDigraph.card_low_le_card_saturated_of_direct_basic` (counterexample: `counterexample_lp_relaxation_bound_and_saturated_edges`) | `LPApprox`, `LPApproxCounterexamples` |
 | Corollary 4 (`th:saturated_edges`, L1138–1155) | `CapacitatedDigraph.exists_saturated_on_alt_path_of_projected_basic`, `CapacitatedDigraph.exists_saturated_on_alt_path_of_direct_basic` (counterexample: `counterexample_lp_relaxation_bound_and_saturated_edges`) | `LPApprox`, `LPApproxCounterexamples` |
 | Theorem 4 (`th:mcfs_approx`, L1172–1218) | `CapacitatedDigraph.lp_rounding_approx_of_projected_basic`, `CapacitatedDigraph.lp_rounding_approx_of_direct_basic` (counterexample: `counterexample_lp_rounding_approx`) | `LPApprox`, `LPApproxApproxCex` |
-| Lemma 2 (`th:mcfs_approx_tightness_low`, L1233–1330) | `approx_ratio_tight_inv_alpha` | `TightnessLow` |
+| Lemma 2 (`th:mcfs_approx_tightness_low`, L1233–1282) | `approx_ratio_tight_inv_alpha` | `TightnessLow` |
 | Lemma 3 (`th:mcfs_approx_tightness_high`, L1418–1490) | `approx_ratio_tight_two_family`, `tendsto_tight_two_ratio`, `approx_ratio_tight_two` | `Tightness` |
 | Corollary 5 (`th:mcfs_approx_tightness`, L1494–1498) | `approx_ratio_tight` | `Tightness` |
 | Remark 2 (L1500–1510) | `integrality_gap_med_eq_univ`, `integrality_gap_tree_example` | `TightnessLow` |
@@ -77,6 +80,10 @@ theory:
 - `Cslib.Complexity.NP`, `Cslib.Complexity.PolyTime`, `Cslib.Complexity.NPCompleteness`,
   `Cslib.Complexity.Inapproximability`: `PolyTime`, `ComputableInPolyTime`, `NPHard`,
   `ApproxPreservingReducible`, `SetCover`, `GapSetCover`, and `GapSetCover_npHard`.
+- `PaperLib.Computability.Complexity.RazSafra`, `CookLevin.Reduction`, and
+  `PolynomialTime.CslibBridge`: Cook–Levin 3-SAT completeness, multi-stack to multi-tape
+  polynomial-time bridges, and `PaperLib`'s published Dinur–Steurer (2014) Set Cover gap reduction
+  `megatheorem` (`dinurSteurer_threeSAT_to_setCover`).
 - `Mathlib.Analysis.Convex.Extreme`: `Set.extremePoints` for basic optimal solutions of LP (1).
 
 ## Formalization Notes
@@ -119,8 +126,9 @@ theory:
    - In the Theorem 3 Set Cover reduction (`main.tex:807-812`), each element `u ∈ U` creates two
      item commodities `v_u t` and `v'_u t` of demand `α * ε`, so routing all `2 * |U|` item
      commodities through the residual capacity `1 - α` of a set's two-path `{v_S z_S, z_S t}`
-     requires `2 * |U| * α * ε ≤ 1 - α` (stronger than the displayed factor `1 / α²` when
-     `α > 1/2`). Our formalization sets `scCapItem α n = (1 - α) / (2 * ((n : ℚ) + 1))`
+     requires `2 * |U| * α * ε ≤ 1 - α` (stronger than the displayed factor `1 / α²` for all
+     `α ∈ (0, 1)`, since `1 / (2 * α) < 1 / α²` whenever `0 < α < 2`). Our formalization sets
+     `scCapItem α n = (1 - α) / (2 * ((n : ℚ) + 1))`
      (in `ComplexityReduction.lean`, where `n = |U|`), which satisfies the required bound for
      all `α ∈ (0, 1)`.
    - In the Lemma 3 tightness family (`main.tex:1437-1439`), each edge `y_j z_j ∈ E_B` carries
@@ -129,7 +137,7 @@ theory:
      `B > k * ε / (1 - α)`. Our formalization sets `tightHighB α k = (k : K) + 2 / (2 * α - 1)`
      (in `TightnessHighDefs.lean`), which satisfies both required bounds for `α ∈ (1/2, 1)`.
 
-3. **Observation 4 inapproximability scope (`main.tex:941-946`; `arXiv:2504.16744`)**:
+3. **Observation 4 inapproximability (`main.tex:941-946`; `arXiv:2504.16744`)**:
    The Set Cover reduction in `ComplexityReduction.lean` and `Complexity.lean` preserves excess
    objective value exactly (`scToMMCFSInstance_optExcess_eq`: `optExcess = minSetCover`) on
    3-layer DAGs in polynomial time (`approxPreservingReducible_setCover_excessMMCFS`). From this
@@ -139,8 +147,9 @@ theory:
      `Cslib.Complexity.GapSetCover_npHard` under standard Lean axioms.
    - Exact polynomial-time transfer of any `o(log |E|)`-approximation algorithm for excess MMCFS
      on 3-layer DAGs into an `o(log |U|)`-approximation algorithm for Set Cover
-     (`exists_setCover_approx_of_excessMMCFS_o_log`).
-   Because the super-constant `o(log n)` PCP inapproximability theorem for Set Cover
-   (Dinur–Steurer 2014) is not yet available in upstream libraries and no megatheorem axioms are
-   introduced, the `o(log |E|)` hardness statement is formalized via this exact
-   approximation-preserving reduction.
+     (`exists_setCover_approx_of_excessMMCFS_o_log`) under standard Lean axioms.
+   - Full unconditional logarithmic gap NP-hardness (`gapExcessMMCFS_log_npHard`) and
+     `c₀ · log |E|` / `o(log |E|)` → `P = NP` inapproximability (`P_eq_NP_of_excessMMCFS_c_log`,
+     `P_eq_NP_of_excessMMCFS_o_log`) in `ComplexityLogHardness.lean`, by bridging
+     `PaperLib.Computability` (`CookLevin.Reduction` and `PaperLib`'s published Dinur–Steurer 2014
+     `megatheorem` `dinurSteurer_threeSAT_to_setCover`) to `Cslib.Complexity` (`Turing.MultiTapeTM`).

@@ -48,7 +48,7 @@ The development covers four interconnected components:
    in `LiteralUpdateStep.enact` would allow an actor to enact an unsourced action carrying an
    unstated foreign-authored message (`exists_literalUpdateStep_unstated_foreign_message`), and the
    pre-enactment sourcing and author-origination invariants established by `UpdateStep.enact` under
-   `payload(a) ⊆ v(a.actor)` (`enact_pre_sourced_of_accurate`,
+   `payload(a) ⊆ v(α)` (`enact_pre_sourced_of_accurate_view`, `enact_pre_sourced_of_accurate`,
    `reachable_stated_iff_mem_statedSet`).
 
 ## Main declarations
@@ -68,9 +68,10 @@ The development covers four interconnected components:
 * `Papers.arxiv_2502_00138.exists_literalUpdateStep_unstated_foreign_message`: counterexample on
   `initialSystem` exhibiting an unsourced foreign-message enactment under the reversed-inclusion
   counterpart `LiteralUpdateStep`.
-* `Papers.arxiv_2502_00138.enact_pre_sourced_of_accurate` and
+* `Papers.arxiv_2502_00138.enact_pre_sourced_of_accurate_view`,
+  `Papers.arxiv_2502_00138.enact_pre_sourced_of_accurate`, and
   `Papers.arxiv_2502_00138.reachable_stated_iff_mem_statedSet`: pre-enactment sourcing and
-  author-origination invariants under `UpdateStep.enact` (`payload(a) ⊆ v(a.actor)`).
+  author-origination invariants under `UpdateStep.enact` (`payload(a) ⊆ v(α)`).
 
 ## Source correspondence
 
@@ -82,28 +83,25 @@ The development covers four interconnected components:
   (Lemma 5.13, Definition 5.16, Theorems 5.20–5.21) of `arXiv:2502.00138v5`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_00138
 
 /-! ### Control Messages, Reflective Extraction, and Dynamic Configurations -/
 
 /-- Every action's payload contains its designated basis message. -/
-theorem Action.basis_mem_payload (a : Action) : a.basis ∈ a.payload := by
-  rw [Action.mem_payload_iff]
-  exact .inl rfl
+theorem Action.basis_mem_payload (a : Action) : a.basis ∈ a.payload :=
+  (Action.mem_payload_iff (a := a)).mpr (.inl rfl)
 
 /-- Every action's payload contains the synthetic actor-identifying message for its actor. -/
 theorem Action.actorMessage_mem_payload (a : Action) :
-    actorMessage a.actor ∈ a.payload := by
-  rw [Action.mem_payload_iff]
-  exact .inr (.inl rfl)
+    actorMessage a.actor ∈ a.payload :=
+  (Action.mem_payload_iff (a := a)).mpr (.inr (.inl rfl))
 
 /-- Every extra message carried by an action belongs to its complete payload. -/
 theorem Action.subset_extra_payload (a : Action) ⦃m : Message⦄ (hm : m ∈ a.extra) :
-    m ∈ a.payload := by
-  rw [Action.mem_payload_iff]
-  exact .inr (.inr hm)
+    m ∈ a.payload :=
+  (Action.mem_payload_iff (a := a)).mpr (.inr (.inr hm))
 
 /-- If message `m` belongs to `l` and safe rule `r` belongs to `m.contents`, then both `r` and its
 author-reflected counterpart `reflectAuthorSafe r m.author` belong to `extract l`. -/
@@ -128,7 +126,7 @@ theorem actor_factRule_mem_extract_payload (a : Action) :
 
 /-- Constructive decision procedure determining whether message `m` is agreed in configuration `c`
 by checking membership in the finite list `c.agreedList`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def decAgreed (c : Config) (m : Message) : Decision (c.Agreed m) :=
   decidable_of_iff (m ∈ c.agreedList) Config.agreed_iff.symm
 
@@ -157,7 +155,7 @@ theorem enacted_sourced (eval : Policy → List Fact) (c : Config) (a : Action)
 
 /-- Recognizes whether a ground Slick fact `q` has the syntactic form of a data-plane read or write
 access fact `α "reads" f` or `α "writes" f`, returning the unique induced effect `(α, q)` if so. -/
-def factEffect? : Fact → Option (Agent × Fact)
+@[expose] def factEffect? : Fact → Option (Agent × Fact)
   | .node [α, .leaf verb, f] =>
     if verb = "reads" ∨ verb = "writes" then
       some (α, .node [α, .leaf verb, f])
@@ -208,6 +206,7 @@ theorem factEffect?_eq_some_iff (q : Fact) (e : Agent × Fact) :
 /-- Computably enumerates the exact list of data-plane effects of any action `a` in
 `runtimeOntology eval` by filtering the finite truth list `eval (extract a.payload)` via
 `factEffect?`. -/
+@[expose]
 def runtimeEnumEffectsOf (eval : Policy → List Fact) : (runtimeOntology eval).EnumEffectsOf :=
   fun (a : Action) ↦
     ⟨(eval (extract a.payload)).filterMap factEffect?, fun (e : Agent × Fact) ↦ by
@@ -264,6 +263,7 @@ theorem runtimePermitted_iff_of_enacted (eval : Policy → List Fact) {c : Confi
 /-- Constructive decision operator determining whether an action `a` enacted in configuration `c`
 is permitted in `runtimeOntology eval`, combining `decValid` on `extract a.payload` with
 `decAgreed` on `a.basis` and automatic sourcing of enacted actions. -/
+@[expose]
 def runtimeDecPermitted (eval : Policy → List Fact) : (runtimeOntology eval).DecPermitted :=
   fun (c : Config) (a : Action) ha ↦
     match decValid eval (extract a.payload), decAgreed c a.basis with
@@ -310,7 +310,8 @@ theorem stated_of_reconfigure (c : Config) (r : Reconfiguration) {m : Message}
 /-- Elementary reconfigurations preserve all enacted actions of a configuration. -/
 theorem enacted_of_reconfigure (c : Config) (r : Reconfiguration) {a : Action}
     (ha : c.Enacted a) : (reconfigure c r).Enacted a := by
-  rw [Config.enacted_iff] at ha ⊢
+  rw [Config.enacted_iff (c := c)] at ha
+  rw [Config.enacted_iff]
   cases r with
   | state m₀ => rw [reconfigure_state]; exact ha
   | enact a₀ => rw [reconfigure_enact]; exact Set.mem_insert_of_mem a₀ ha
@@ -383,7 +384,7 @@ theorem Accurate.of_updateStep {s s' : System} (hAcc : Accurate s) (hStep : Upda
       · exact stated_of_reconfigure c (.state m₀) (hAcc β m hmOld)
     · rw [updateView_of_ne v (m₀ :: v α) hβα] at hm
       exact stated_of_reconfigure c (.state m₀) (hAcc β m hm)
-  | @enact c v a _ =>
+  | @enact c v a _ _ =>
     rw [accurate_iff] at hAcc ⊢
     intro β m hm
     exact stated_of_reconfigure c (.enact a) (hAcc β m hm)
@@ -416,10 +417,11 @@ theorem Accurate.of_updateStep {s s' : System} (hAcc : Accurate s) (hStep : Upda
 
 /-- Every runtime system reachable from `initialSystem` via an `UpdateChain` has accurate views. -/
 theorem reachable_implies_accurate (s : System) (hReach : UpdateChain initialSystem s) :
-    Accurate s := by
-  induction hReach with
-  | refl => exact accurate_initialSystem
-  | step _ hStep ih => exact ih.of_updateStep hStep
+    Accurate s :=
+  show Accurate s from by
+    induction hReach with
+    | refl => exact accurate_initialSystem
+    | step _ hStep ih => exact ih.of_updateStep hStep
 
 private theorem runtimeGrowing_refl (eval : Policy → List Fact) (c : Config) :
     (runtimeOntology eval).Growing c c :=
@@ -441,7 +443,7 @@ theorem growing_of_updateStep (eval : Policy → List Fact) {s s' : System}
     (runtimeOntology eval).Growing s.config s'.config := by
   cases hStep with
   | state _ _ => exact reconfigs_grow eval _ (.state _)
-  | enact _ => exact reconfigs_grow eval _ (.enact _)
+  | enact _ _ => exact reconfigs_grow eval _ (.enact _)
   | agree M => exact reconfigs_grow eval _ (.agree M)
   | gossip _ => exact runtimeGrowing_refl eval _
   | forget _ => exact runtimeGrowing_refl eval _
@@ -510,10 +512,11 @@ private theorem Accurate.of_literalUpdateStep {s s' : System} (hAcc : Accurate s
 /-- View accuracy still holds along `LiteralUpdateChain` from `initialSystem`, because the `enact`
 step leaves all agent views unchanged while growing `Stated`. -/
 theorem literal_reachable_implies_accurate (s : System)
-    (hReach : LiteralUpdateChain initialSystem s) : Accurate s := by
-  induction hReach with
-  | refl => exact accurate_initialSystem
-  | step _ hStep ih => exact ih.of_literalUpdateStep hStep
+    (hReach : LiteralUpdateChain initialSystem s) : Accurate s :=
+  show Accurate s from by
+    induction hReach with
+    | refl => exact accurate_initialSystem
+    | step _ hStep ih => exact ih.of_literalUpdateStep hStep
 
 private theorem growing_of_literalUpdateStep (eval : Policy → List Fact) {s s' : System}
     (hStep : LiteralUpdateStep s s') :
@@ -579,17 +582,25 @@ theorem exists_literalUpdateStep_unstated_foreign_message (eval : Policy → Lis
     rw [reconfigure_enact, initialConfig_statedSet]
     exact Set.notMem_empty m
 
-/-- In any accurate runtime system `⟨c, v⟩`, if every message in `a.payload` belongs to the actor's
-local view `v a.actor` (the `UpdateStep.enact` premise, pinning `α` to `a.actor` in Definition
-5.16), then `a` is already sourced in `c` prior to enactment. -/
-theorem enact_pre_sourced_of_accurate (eval : Policy → List Fact) {c : Config} {v : Views}
-    {a : Action} (hAcc : Accurate ⟨c, v⟩) (hView : ∀ m ∈ a.payload, m ∈ v a.actor) :
+/-- In any accurate runtime system `⟨c, v⟩`, if every message in `a.payload` belongs to some
+agent `α`'s local view `v α` (the `UpdateStep.enact` premise of Definition 5.16), then `a` is
+already sourced in `c` prior to enactment. -/
+theorem enact_pre_sourced_of_accurate_view (eval : Policy → List Fact) {c : Config} {v : Views}
+    {a : Action} {α : Agent} (hAcc : Accurate ⟨c, v⟩) (hView : ∀ m ∈ a.payload, m ∈ v α) :
     (runtimeOntology eval).Sourced c a := by
   rw [accurate_iff] at hAcc
   refine (Ontology.sourced_iff (O := runtimeOntology eval) (c := c) (a := a)).mpr ?_
   intro (m : Message) hm
   rw [runtimeOntology_payload] at hm
-  exact (mem_runtimeOntology_stated_iff eval c m).mpr (hAcc a.actor m (hView m hm))
+  exact (mem_runtimeOntology_stated_iff eval c m).mpr (hAcc α m (hView m hm))
+
+/-- In any accurate runtime system `⟨c, v⟩`, if every message in `a.payload` belongs to the actor's
+local view `v a.actor` (the `UpdateStep.enactActor` premise matching Section 5.5's prose), then
+`a` is already sourced in `c` prior to enactment. -/
+theorem enact_pre_sourced_of_accurate (eval : Policy → List Fact) {c : Config} {v : Views}
+    {a : Action} (hAcc : Accurate ⟨c, v⟩) (hView : ∀ m ∈ a.payload, m ∈ v a.actor) :
+    (runtimeOntology eval).Sourced c a :=
+  enact_pre_sourced_of_accurate_view eval hAcc hView
 
 private theorem payload_subset_statedSet_invariant {s : System}
     (hReach : UpdateChain initialSystem s) :
@@ -618,13 +629,13 @@ private theorem payload_subset_statedSet_invariant {s : System}
           · exact Set.mem_insert_of_mem m₀ (ihViews β m hmOld)
         · rw [updateView_of_ne v (m₀ :: v α) hβα] at hm
           exact Set.mem_insert_of_mem m₀ (ihViews β m hm)
-    | @enact c v a₀ hView =>
+    | @enact c v a₀ α hView =>
       dsimp only at ihEnacted ihViews ⊢
       refine ⟨fun a ha m hm ↦ ?_, fun β m hm ↦ ?_⟩
       · rw [Config.enacted_iff, reconfigure_enact] at ha
         rw [reconfigure_enact]
         rcases Set.mem_insert_iff.mp ha with rfl | haOld
-        · exact ihViews a.actor m (hView m hm)
+        · exact ihViews α m (hView m hm)
         · exact ihEnacted a (Config.enacted_iff.mpr haOld) m hm
       · rw [reconfigure_enact]
         exact ihViews β m hm

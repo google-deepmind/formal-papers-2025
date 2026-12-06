@@ -22,7 +22,7 @@ This module formalizes the group-theoretic structure of the $3 \times 3$ upper-u
 group $\mathrm{UT}_3(\mathbb{F}_3) = \text{`TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)`}$
 from Section 3.3.1 (together with the abelianization homomorphism theorem, abelianization
 isomorphism, normal subgroup $H$, and right-coset parameterization from Section 3.3.3) of
-Bich Van Nguyen and Nguyen Cao Manh Thang (`arXiv:2507.08397`, `Paper-AMC2025-nbvan-v6.tex`,
+Bich Van Nguyen and Nguyen Cao Manh Thang (`arXiv:2507.08397v1`, `Paper-AMC2025-nbvan-v6.tex`,
 lines 593–640 and 690–835).
 
 Over any ring `R`, elements are parameterized as
@@ -68,20 +68,20 @@ subgroup $H = \{g(0, b, c)\}$ with right-coset space $\mathrm{UT}_3(\mathbb{F}_3
 * Section 3.3.1 (parameterization $g(a, b, c)$ and order $27$, lines 593–602):
   `ut3Matrix`, `ut3`, `ut3EquivProd`, `heisenbergMulEquivUt3`, `card_ut3_zmod3`,
   `fintypeCard_ut3_zmod3`.
-* Section 3.3.1, Proposition 3.4 (nilpotency of class $2$, inverse, commutator, and center,
-  lines 604–629 and 796–798, eqs. `(3.10)`–`(3.11)`): `ut3_inv`, `commutatorElement_ut3`,
+* Section 3.3.1, Proposition 3.5 (nilpotency of class $2$, inverse, commutator, and center,
+  lines 604–629 and 796–798): `ut3_inv`, `commutatorElement_ut3`,
   `mem_center_ut3_zmod3_iff`, `ut3_mem_center_zmod3_iff`, `ut3CenterMulEquiv`,
   `card_center_ut3_zmod3`, `commutator_ut3_zmod3_eq_center`, `not_isMulCommutative_ut3_zmod3`,
   `lowerCentralSeries_ut3_zmod3_zero`, `lowerCentralSeries_ut3_zmod3_one`,
   `lowerCentralSeries_ut3_zmod3_two`, `isNilpotent_ut3_zmod3`, `nilpotencyClass_ut3_zmod3`.
-* Section 3.3.3(a), Definition 3.5 & Theorem 3.6 ($\mathrm{Hom}(G, \mathbb{C}^\times) \simeq
-  \mathrm{Hom}(G^{\mathrm{ab}}, \mathbb{C}^\times)$, lines 690–725,
-  eqs. `(3.12)`–`(3.14)`): `Abelianization`, `abelianizationHomCommGroupMulEquiv`,
+* Section 3.3.3(a), Definition 3.6 & Theorem 3.7 ($\mathrm{Hom}(G, \mathbb{C}^\times) \simeq
+  \mathrm{Hom}(G^{\mathrm{ab}}, \mathbb{C}^\times)$, lines 690–725):
+  `Group.Abelianization`, `abelianizationHomCommGroupMulEquiv`,
   `abelianizationHomComplexUnitsMulEquiv`.
-* Section 3.3.3(a), Proposition 3.7 ($G^{\mathrm{ab}} \simeq \mathbb{F}_3 \times \mathbb{F}_3$,
-  lines 727–763, eqs. `(3.15)`–`(3.16)`): `abelianizationUt3MulEquiv`,
+* Section 3.3.3(a), Proposition 3.8 ($G^{\mathrm{ab}} \simeq \mathbb{F}_3 \times \mathbb{F}_3$,
+  lines 727–763): `abelianizationUt3MulEquiv`,
   `abelianizationUt3MulEquiv_of`, `abelianizationUt3MulEquiv_symm_apply`.
-* Section 3.3.3(b), subgroup $H$ and Proposition 3.8 (right cosets of $H$, lines 803–835):
+* Section 3.3.3(b), subgroup $H$ and Proposition 3.9 (right cosets of $H$, lines 803–835):
   `ut3SubgroupH`, `ut3SubgroupHMulEquiv`, `card_ut3SubgroupH`, `index_ut3SubgroupH`,
   `rightRel_ut3SubgroupH_iff`, `ut3RightCosetEquiv`.
 
@@ -90,7 +90,7 @@ subgroup $H = \{g(0, b, c)\}$ with right-coset space $\mathrm{UT}_3(\mathbb{F}_3
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_08397
 
@@ -99,6 +99,7 @@ open scoped commutatorElement
 
 /-- Membership in `TauCeti.upperUnitriangularGroup m R` is decidable when `m` is finite and
 linearly ordered and `R` has decidable equality. -/
+@[nolint defsWithUnderscore]
 scoped instance instDecidablePredMemUpperUnitriangular {m R : Type*}
     [Fintype m] [LinearOrder m] [Ring R] [DecidableEq R] :
     DecidablePred (· ∈ TauCeti.upperUnitriangularGroup m R) := fun g ↦
@@ -118,6 +119,7 @@ variable {R : Type*} [Ring R]
 /-- The $3 \times 3$ upper-unitriangular matrix with $(0, 1)$-entry `a`, $(0, 2)$-entry `b`, and
 $(1, 2)$-entry `c`, corresponding to
 $\begin{pmatrix} 1 & a & b \\ 0 & 1 & c \\ 0 & 0 & 1 \end{pmatrix}$. -/
+@[nolint defsWithUnderscore]
 def ut3Matrix (a b c : R) : Matrix (Fin 3) (Fin 3) R :=
   1 + Matrix.single 0 1 a + Matrix.single 0 2 b + Matrix.single 1 2 c
 
@@ -166,6 +168,7 @@ theorem isUpperUnitriangular_ut3Matrix (a b c : R) : (ut3Matrix a b c).IsUpperUn
 
 /-- The element $g(a, b, c)$ of `TauCeti.upperUnitriangularGroup (Fin 3) R` with underlying matrix
 `ut3Matrix a b c`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3 (a b c : R) : TauCeti.upperUnitriangularGroup (Fin 3) R :=
   ⟨(isUpperUnitriangular_ut3Matrix a b c).toGL, toGL_mem_upperUnitriangularGroup _⟩
 
@@ -182,16 +185,19 @@ theorem coe_ut3 (a b c : R) :
 
 /-- The $(0, 1)$-entry coordinate $a$ of an element of
 `TauCeti.upperUnitriangularGroup (Fin 3) R`. -/
+@[nolint defsWithUnderscore]
 def ut3CoordA (g : TauCeti.upperUnitriangularGroup (Fin 3) R) : R :=
   ((g : GL (Fin 3) R) : Matrix (Fin 3) (Fin 3) R) 0 1
 
 /-- The top-right $(0, 2)$-entry coordinate $b$ of an element of
 `TauCeti.upperUnitriangularGroup (Fin 3) R`. -/
+@[nolint defsWithUnderscore]
 def ut3CoordB (g : TauCeti.upperUnitriangularGroup (Fin 3) R) : R :=
   ((g : GL (Fin 3) R) : Matrix (Fin 3) (Fin 3) R) 0 2
 
 /-- The $(1, 2)$-entry coordinate $c$ of an element of
 `TauCeti.upperUnitriangularGroup (Fin 3) R`. -/
+@[nolint defsWithUnderscore]
 def ut3CoordC (g : TauCeti.upperUnitriangularGroup (Fin 3) R) : R :=
   ((g : GL (Fin 3) R) : Matrix (Fin 3) (Fin 3) R) 1 2
 
@@ -298,6 +304,7 @@ theorem conj_ut3 (x y z a b c : R) :
 /-- Multiplicative isomorphism between `TauCeti.HeisenbergGroup R` and
 `TauCeti.upperUnitriangularGroup (Fin 3) R` matching the transposed off-diagonal coordinate order
 $\langle x, y, z \rangle \mapsto g(x, z, y)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def heisenbergMulEquivUt3 :
     TauCeti.HeisenbergGroup R ≃* TauCeti.upperUnitriangularGroup (Fin 3) R where
   toFun h := ut3 h.x h.z h.y
@@ -322,6 +329,7 @@ theorem heisenbergMulEquivUt3_symm_apply (g : TauCeti.upperUnitriangularGroup (F
 
 /-- Bijection between `TauCeti.upperUnitriangularGroup (Fin 3) R` and `R × R × R` via the strictly
 upper-triangular coordinates $(a, b, c)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3EquivProd :
     TauCeti.upperUnitriangularGroup (Fin 3) R ≃ R × R × R where
   toFun g := (ut3CoordA g, ut3CoordB g, ut3CoordC g)
@@ -379,6 +387,7 @@ theorem mem_center_ut3_zmod3_iff (g : TauCeti.upperUnitriangularGroup (Fin 3) (Z
 
 /-- Group isomorphism identifying the center $Z(\mathrm{UT}_3(\mathbb{F}_3))$ with the additive
 group $\mathbb{F}_3$ (written multiplicatively) via the top-right coordinate $b$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3CenterMulEquiv :
     Subgroup.center (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)) ≃*
       Multiplicative (ZMod 3) where
@@ -484,6 +493,7 @@ theorem nilpotencyClass_ut3_zmod3 :
 /-- Canonical group isomorphism $\mathrm{Hom}(G, A) \simeq \mathrm{Hom}(G^{\mathrm{ab}}, A)$ for
 any group `G` and commutative group `A`, sending $\varphi \mapsto \mathrm{lift}(\varphi)$ with
 inverse $\psi \mapsto \psi \circ \mathrm{of}$. -/
+@[nolint defsWithUnderscore]
 def abelianizationHomCommGroupMulEquiv (G A : Type*) [Group G] [CommGroup A] :
     (G →* A) ≃* (Group.Abelianization G →* A) where
   toEquiv := Group.Abelianization.lift
@@ -506,6 +516,7 @@ theorem abelianizationHomCommGroupMulEquiv_symm_apply {G A : Type*} [Group G] [C
 /-- Canonical group isomorphism $\mathrm{Hom}(G, \mathbb{C}^\times) \simeq
 \mathrm{Hom}(G^{\mathrm{ab}}, \mathbb{C}^\times)$ between complex multiplicative characters of `G`
 and homomorphisms on its abelianization. -/
+@[nolint defsWithUnderscore]
 noncomputable def abelianizationHomComplexUnitsMulEquiv (G : Type*) [Group G] :
     (G →* ℂˣ) ≃* (Group.Abelianization G →* ℂˣ) :=
   abelianizationHomCommGroupMulEquiv G ℂˣ
@@ -526,6 +537,7 @@ theorem abelianizationHomComplexUnitsMulEquiv_symm_apply {G : Type*} [Group G]
 /-- Group isomorphism identifying the abelianization of $\mathrm{UT}_3(\mathbb{F}_3)$ with the
 additive group $\mathbb{F}_3 \times \mathbb{F}_3$ (written multiplicatively) via
 $[g(a, b, c)] \mapsto (a, c)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def abelianizationUt3MulEquiv :
     Group.Abelianization (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)) ≃*
       Multiplicative (ZMod 3 × ZMod 3) :=
@@ -545,6 +557,7 @@ theorem abelianizationUt3MulEquiv_symm_apply (v : Multiplicative (ZMod 3 × ZMod
 
 /-- The subgroup $H = \{g(0, b, c) \mid b, c \in \mathbb{F}_3\} \le \mathrm{UT}_3(\mathbb{F}_3)$ of
 matrices with vanishing $(0, 1)$-coordinate. -/
+@[nolint defsWithUnderscore]
 def ut3SubgroupH : Subgroup (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)) where
   carrier := {g | ut3CoordA g = 0}
   one_mem' := ut3CoordA_one
@@ -577,6 +590,7 @@ scoped instance instNormalUt3SubgroupH : ut3SubgroupH.Normal where
 
 /-- Group isomorphism identifying the abelian subgroup $H = \{g(0, b, c)\}$ with the additive group
 $\mathbb{F}_3 \times \mathbb{F}_3$ (written multiplicatively) via $g(0, b, c) \mapsto (b, c)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3SubgroupHMulEquiv :
     ut3SubgroupH ≃* Multiplicative (ZMod 3 × ZMod 3) where
   toFun g := Multiplicative.ofAdd (ut3CoordB g.1, ut3CoordC g.1)
@@ -635,6 +649,7 @@ theorem rightRel_ut3SubgroupH_coord_iff
 /-- Bijection between the right cosets $H \backslash \mathrm{UT}_3(\mathbb{F}_3)$ and $\mathbb{F}_3$
 sending $H g(a, b, c) \mapsto a$, with inverse $n \mapsto H g(n, 0, 0)$ corresponding to the three
 right-coset representatives $g(0, 0, 0), g(1, 0, 0), g(2, 0, 0)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3RightCosetEquiv :
     Quotient (QuotientGroup.rightRel ut3SubgroupH) ≃ ZMod 3 where
   toFun := Quotient.lift ut3CoordA fun g g' h ↦ (rightRel_ut3SubgroupH_coord_iff g g').mp h

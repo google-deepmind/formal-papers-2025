@@ -13,6 +13,7 @@ module
 -/
 
 public import Papers.arxiv_2511_03598.AdaptiveRoundingAlg
+public import Papers.arxiv_2511_03598.FixedRankRounding
 import Mathlib.Algebra.BigOperators.Fin
 
 /-!
@@ -72,6 +73,7 @@ section FormalTTSumAndLinearity
 
 /-- Bond-rank profile of the formal block-diagonal sum of `s` TT decompositions with boundary
 ranks `1`: `1` at `k = 0, d` and `∑ i : Fin s, r i k` on interior bonds `1 ≤ k ≤ d - 1`. -/
+@[nolint defsWithUnderscore]
 def formalTTSumRank {s d : ℕ} (r : Fin s → Fin (d + 1) → ℕ) (k : Fin (d + 1)) : ℕ :=
   if k.1 = 0 ∨ k.1 = d then 1 else ∑ i : Fin s, r i k
 
@@ -98,6 +100,7 @@ instance instNeZeroFormalTTSumRankLast {s d : ℕ} (r : Fin s → Fin (d + 1) �
   ⟨by rw [formalTTSumRank_last]; exact Nat.one_ne_zero⟩
 
 /-- Modewise maximum bond rank `max_{1 ≤ i ≤ s} r_j^{(i)}` (`algo/Adaptive_ttsum.tex:23`). -/
+@[nolint defsWithUnderscore]
 def maxTTSummandBondRank {s d : ℕ} (r : Fin s → Fin (d + 1) → ℕ) (j : Fin (d + 1)) : ℕ :=
   Finset.univ.sup fun i : Fin s ↦ r i j
 
@@ -111,6 +114,7 @@ theorem le_maxTTSummandBondRank {s d : ℕ} (r : Fin s → Fin (d + 1) → ℕ) 
 
 /-- Global maximum interior bond rank `max_{1 ≤ i ≤ s} max_{1 ≤ j ≤ d - 1} r_j^{(i)}` across
 all summands (`algo/Adaptive_ttsum.tex:8`). -/
+@[nolint defsWithUnderscore]
 def maxTTSummandRank {s : ℕ} (d : ℕ) (r : Fin s → Fin (d + 1) → ℕ) : ℕ :=
   Finset.univ.sup fun i : Fin s ↦ maxCoreRank d (r i)
 
@@ -135,6 +139,7 @@ theorem maxTTSummandRank_le_formalTTSumRank {s d : ℕ} (r : Fin s → Fin (d + 
 
 /-- Formal block-diagonal sum of `s` TT decompositions `X i` with boundary ranks `r i 0 = 1` and
 `r i (Fin.last d) = 1` (`main.tex:395, 680`). -/
+@[nolint defsWithUnderscore]
 def formalTTSum {s d : ℕ} {n : Fin d → ℕ} {r : Fin s → Fin (d + 1) → ℕ}
     (X : ∀ i : Fin s, TTDecomposition d n (r i) ℝ)
     (hr0 : ∀ i, r i 0 = 1) (hrd : ∀ i, r i (Fin.last d) = 1) :
@@ -539,6 +544,7 @@ expands each summand's KRP partial contractions `{W_j^{(i)}}_{j=k+1}^d` by `(col
 fresh columns when `colW < colQ + b` (repaired from `b - colW`), stacks `W_{k+1}^{(i)}(:, colQ :
 colQ + b)` vertically via `finSigmaFinEquiv`, multiplies by `Z`, and orthogonalizes
 `S - Q * (Qᵀ * S)`. -/
+@[nolint defsWithUnderscore]
 def generateResidualSketchTTSum {s d : ℕ} {n : Fin d → ℕ} {r : Fin s → Fin (d + 1) → ℕ}
     {m : Type*} [Fintype m]
     (X : ∀ i : Fin s, TTDecomposition d n (r i) ℝ)
@@ -569,6 +575,7 @@ def generateResidualSketchTTSum {s d : ℕ} {n : Fin d → ℕ} {r : Fin s → F
 
 /-- Vertical block combination of summand KRP partial contractions `W^{(i)}_t` across `i : Fin s`.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def combineTTSumContractions {s d : ℕ} {r : Fin s → Fin (d + 1) → ℕ}
     {k : ℕ} (hk : k + 1 < d) {colW : ℕ}
     (W : ∀ i : Fin s, ∀ t : Fin (d - (k + 1)),
@@ -793,6 +800,7 @@ mode-`1` norm estimate `‖∑ i, V(X_1^{(i)}) * W_2^{(i)}‖_F / √(maxTTSumma
 executes generalized adaptive KRP rounding (`ttRoundingRandOrthKRPAdaptiveWith`) with modewise
 initial block sizes `b_init^{(k)} = max_i r_k^{(i)}` (using repaired contraction index `k + 1` and
 repaired expansion width `(colQ + b) - colW`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingRandOrthKRPAdaptiveSumProfile {s d : ℕ} {n : Fin d → ℕ}
     {r : Fin s → Fin (d + 1) → ℕ}
     (X : ∀ i : Fin s, TTDecomposition d n (r i) ℝ)
@@ -810,6 +818,7 @@ noncomputable def ttRoundingRandOrthKRPAdaptiveSumProfile {s d : ℕ} {n : Fin d
     Ω_stream
 
 /-- Output TT decomposition of Algorithm 11 (`TT-Rounding-RandOrth-KRP-Adaptive` for TT sums). -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingRandOrthKRPAdaptiveSum {s d : ℕ} {n : Fin d → ℕ}
     {r : Fin s → Fin (d + 1) → ℕ}
     (X : ∀ i : Fin s, TTDecomposition d n (r i) ℝ)
@@ -1052,6 +1061,7 @@ section ScalingAndWitness
 /-- Leading-order flop count of classical deterministic TT-rounding (Algorithm 1) applied directly
 to the formal sum of `s` rank-`r` TT tensors of order `d` and mode size `n`: cubic `O(s^3)`
 scaling in `s` (`main.tex:680`). -/
+@[nolint defsWithUnderscore]
 def ttSumClassicalFlops (d n r ℓ s : ℕ) : ℕ :=
   6 * d * n * (s * r) ^ 3 + 2 * d * n * (s * r) ^ 2 * ℓ
 
@@ -1061,6 +1071,7 @@ theorem ttSumClassicalFlops_def (d n r ℓ s : ℕ) :
 
 /-- Leading-order flop count of naive randomized TT-rounding applied directly to the formal sum of
 `s` rank-`r` TT tensors: quadratic `O(s^2)` scaling in `s` (`main.tex:680`). -/
+@[nolint defsWithUnderscore]
 def ttSumNaiveRandFlops (d n r ℓ s : ℕ) : ℕ :=
   2 * (d - 2) * n * (s * r) ^ 2 * ℓ + 2 * (d - 2) * n * ℓ * (s * r) ^ 2 +
     4 * (d - 2) * n * ℓ ^ 2 * (s * r) + 4 * (d - 1) * n * ℓ ^ 3 + 4 * n * ℓ * (s * r)
@@ -1074,15 +1085,30 @@ theorem ttSumNaiveRandFlops_def (d n r ℓ s : ℕ) :
 /-- Leading-order flop count of fused KRP TT-sum rounding (Algorithms 10–11) sketching each
 `r`-rank summand individually and accumulating sketches: linear `O(s)` scaling in `s`
 (`main.tex:682`). -/
+@[nolint defsWithUnderscore]
 def ttSumFusedKRPFlops (d n r ℓ s : ℕ) : ℕ :=
-  s * (2 * (d - 2) * n * r ^ 2 * ℓ + 2 * (d - 2) * n * ℓ * r ^ 2 + 4 * n * ℓ * r) +
+  s * (2 * (d - 2) * n * r ^ 2 * ℓ + 2 * (d - 2) * n * ℓ * r ^ 2 +
+      4 * (d - 2) * n * ℓ ^ 2 * r + 4 * n * ℓ * r) +
     4 * (d - 1) * n * ℓ ^ 3
 
 theorem ttSumFusedKRPFlops_def (d n r ℓ s : ℕ) :
     ttSumFusedKRPFlops d n r ℓ s =
-      s * (2 * (d - 2) * n * r ^ 2 * ℓ + 2 * (d - 2) * n * ℓ * r ^ 2 + 4 * n * ℓ * r) +
+      s * (2 * (d - 2) * n * r ^ 2 * ℓ + 2 * (d - 2) * n * ℓ * r ^ 2 +
+          4 * (d - 2) * n * ℓ ^ 2 * r + 4 * n * ℓ * r) +
         4 * (d - 1) * n * ℓ ^ 3 := by
   rfl
+
+/-- For a single summand (`s = 1`), `ttSumFusedKRPFlops` equals `fixRankFlops`. -/
+theorem ttSumFusedKRPFlops_one_eq_fixRankFlops (d n r ℓ : ℕ) :
+    ttSumFusedKRPFlops d n r ℓ 1 = fixRankFlops d n r ℓ := by
+  rw [ttSumFusedKRPFlops_def, fixRankFlops_eq]
+  ring
+
+/-- For a single summand (`s = 1`), `ttSumNaiveRandFlops` equals `fixRankFlops`. -/
+theorem ttSumNaiveRandFlops_one_eq_fixRankFlops (d n r ℓ : ℕ) :
+    ttSumNaiveRandFlops d n r ℓ 1 = fixRankFlops d n r ℓ := by
+  rw [ttSumNaiveRandFlops_def, fixRankFlops_eq]
+  ring
 
 private lemma ttSumNaiveRandFlops_le {d n r ℓ : ℕ} (hd : 2 ≤ d) (hr : 1 ≤ r) (hℓ : ℓ ≤ r) :
     ttSumNaiveRandFlops d n r ℓ 1 ≤ 12 * d * n * r ^ 2 * ℓ := by
@@ -1124,11 +1150,13 @@ private lemma ttSumNaiveRandFlops_le_sq {d n r ℓ s : ℕ} (hd : 2 ≤ d) (hs :
 theorem ttSumFusedKRPFlops_isBigO_linear {d n r ℓ : ℕ} :
     (fun s : ℕ ↦ (ttSumFusedKRPFlops d n r ℓ s : ℝ)) =O[atTop] (fun s : ℕ ↦ (s : ℝ)) := by
   refine IsBigO.of_bound
-    ((2 * (d - 2) * n * r ^ 2 * ℓ + 2 * (d - 2) * n * ℓ * r ^ 2 + 4 * n * ℓ * r +
+    ((2 * (d - 2) * n * r ^ 2 * ℓ + 2 * (d - 2) * n * ℓ * r ^ 2 +
+      4 * (d - 2) * n * ℓ ^ 2 * r + 4 * n * ℓ * r +
       4 * (d - 1) * n * ℓ ^ 3 : ℕ) : ℝ) (eventually_atTop.mpr ⟨1, fun s hs ↦ ?_⟩)
   rw [Real.norm_natCast, Real.norm_natCast]
   have hle : ttSumFusedKRPFlops d n r ℓ s ≤
-      (2 * (d - 2) * n * r ^ 2 * ℓ + 2 * (d - 2) * n * ℓ * r ^ 2 + 4 * n * ℓ * r +
+      (2 * (d - 2) * n * r ^ 2 * ℓ + 2 * (d - 2) * n * ℓ * r ^ 2 +
+        4 * (d - 2) * n * ℓ ^ 2 * r + 4 * n * ℓ * r +
         4 * (d - 1) * n * ℓ ^ 3) * s := by
     rw [ttSumFusedKRPFlops_def]
     have hconst : 4 * (d - 1) * n * ℓ ^ 3 ≤ 4 * (d - 1) * n * ℓ ^ 3 * s :=
@@ -1171,7 +1199,9 @@ theorem ttSumFlops_strict_separation {d n r ℓ : ℕ} (hd : 3 ≤ d) (hn : 1 �
     ∃ s₀ : ℕ, ∀ s ≥ s₀,
       ttSumFusedKRPFlops d n r ℓ s < ttSumNaiveRandFlops d n r ℓ s ∧
         ttSumNaiveRandFlops d n r ℓ s < ttSumClassicalFlops d n r ℓ s := by
-  let A : ℕ := 2 * (d - 2) * n * r ^ 2 * ℓ + 2 * (d - 2) * n * ℓ * r ^ 2 + 4 * n * ℓ * r
+  let A : ℕ :=
+    2 * (d - 2) * n * r ^ 2 * ℓ + 2 * (d - 2) * n * ℓ * r ^ 2 +
+      4 * (d - 2) * n * ℓ ^ 2 * r + 4 * n * ℓ * r
   let B : ℕ := 4 * (d - 1) * n * ℓ ^ 3
   have hlead : 4 * (d - 2) * n * r ^ 2 * ℓ ≥ 1 := by
     have hd2 : 1 ≤ d - 2 := by omega

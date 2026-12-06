@@ -287,7 +287,7 @@ lemma orProceedReal_def (c : MetricCost ι) (bF bP Q : ℝ) (law : ι → Measur
 @[simp] lemma orProceedReal_nil (c : MetricCost ι) (bF bP Q : ℝ) (law : ι → Measure ℝ)
     (v : ι) (q : ℝ) : orProceedReal c bF bP Q law v [] q =
       ∫ s : ℝ, failureCost c bF v * (failureTripsReal Q s q : ℝ) ∂(law v) := by
-  simp [orProceedReal_def]
+  rw [orProceedReal_def c]; simp
 
 lemma orCostToGoReal_cons (c : MetricCost ι) (bF bP Q : ℝ) (law : ι → Measure ℝ)
     (prev : Option ι) (v : ι) (rest : List ι) (q : ℝ) :
@@ -307,11 +307,11 @@ lemma orRecourseReal_def (c : MetricCost ι) (bF bP Q : ℝ) (law : ι → Measu
     orOrientedRecourseReal c bF bP Q law [] = 0 := rfl
 
 @[simp] lemma orRecourseReal_nil (c : MetricCost ι) (bF bP Q : ℝ) (law : ι → Measure ℝ) :
-    orRecourseReal c bF bP Q law [] = 0 := by simp [orRecourseReal_def]
+    orRecourseReal c bF bP Q law [] = 0 := by rw [orRecourseReal_def c]; simp
 
 lemma orRecourseReal_reverse (c : MetricCost ι) (bF bP Q : ℝ) (law : ι → Measure ℝ)
     (p : List ι) : orRecourseReal c bF bP Q law p.reverse = orRecourseReal c bF bP Q law p := by
-  rw [orRecourseReal_def, orRecourseReal_def, List.reverse_reverse, min_comm]
+  rw [orRecourseReal_def c, orRecourseReal_def c, List.reverse_reverse, min_comm]
 
 lemma orCostToGoReal_full (c : MetricCost ι) (bF : ℝ) {bP : ℝ} (hbP : 0 ≤ bP) (Q : ℝ)
     (law : ι → Measure ℝ) (prev : Option ι) (v : ι) (rest : List ι) :
@@ -1484,5 +1484,9 @@ theorem basicVRPSD_single_route_optimal {ι : Type*} (c : MetricCost ι) {bF : �
     (basicVRPSD_concat_le c hbF hQ hint) π hnodup hdisj
 
 end EuclideanAndConcat
+
+attribute [nolint defsWithUnderscore] failureTripsReal residualAfterReal orCostToGoReal
+  orProceedReal orOrientedRecourseReal orRecourseReal dtdCostToGoReal Euc2 eucPt
+  eucMetricCost routeLen
 
 end Papers.arxiv_2508_05877

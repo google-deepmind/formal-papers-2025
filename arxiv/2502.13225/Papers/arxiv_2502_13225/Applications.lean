@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2502_13225.ConditionalBounds
 public import Papers.arxiv_2502_13225.ConnectionModels
+public import Papers.arxiv_2502_13225.UnitBall3D
 public import Papers.arxiv_2502_13225.VariationalMaximization
 
 import PaperLib.Probability.StochasticGeometry.RandomConnectionDensity
@@ -32,19 +33,20 @@ statistical mechanics* (`arXiv:2502.13225v1`):
    probability $\tilde{g}(x)$ become independent of $f(x)$.
 2. **Three-dimensional unit-ball spatial network formulas (Section 5.1, Eq. (28))**:
    `unitBall3DExpectedEdgeProb`, `unitBall3DCondShannonEntropy`, and
-   `unitBall3DCondTsallisUpper`, together with exact reductions from the random connection model
-   (`rcmAvgEdgeProb_eq_unitBall3DExpectedEdgeProb`,
-   `rcmCondShannonEntropy_eq_unitBall3DCondShannonEntropy`,
-   `rcmCondTsallisEntropy_le_unitBall3DCondTsallisUpper`) and specialization of Theorem 7
-   to Rayleigh fading connections on the three-dimensional unit ball
-   (`unitBall3D_rayleigh_moment_diff_le_condShannon`,
-   `unitBall3D_rayleigh_condTsallis_le_edgeCount`).
+   `unitBall3DCondTsallisUpper`, together with both general density-law reductions and direct
+   unconditional instantiations on the normalized 3D Lebesgue unit-ball measure `unitBall3DMeasure`
+   via `map_dist_unitBall3DMeasure` (`rcmAvgEdgeProb_unitBall3DMeasure`,
+   `rcmCondShannonEntropy_unitBall3DMeasure`, `rcmCondTsallisEntropy_unitBall3DMeasure_le`,
+   `unitBall3DMeasure_rayleigh_moment_diff_le_condShannon`,
+   `unitBall3DMeasure_rayleigh_condTsallis_le_edgeCount`).
 3. **Discrete mean squared error criterion (Section 5.2)**:
    `discreteMSE` and its metric/nonnegativity identities (`discreteMSE_nonneg`,
    `discreteMSE_comm`, `discreteMSE_self`, `discreteMSE_eq_zero_iff`).
-4. **End-to-end non-vacuity realization**:
-   `spatialRayleighModel_joint_bounds` instantiates Theorem 3, Remark 4, and Theorem 7
-   jointly on a continuous spatial random connection model with Rayleigh fading connection function.
+4. **End-to-end non-vacuity realizations**:
+   `spatialRayleighModel_joint_bounds`, `unitBall3DMeasure_spatialRayleigh_joint_bounds`, and
+   `integral_binTsallisEntropy_unitBall3D_sublinear_negMul_le` instantiate the main bounds jointly
+   on continuous 1D and 3D unit-ball spatial networks and on sublinear `q < 1`, negative-multiplier,
+   endpoint-vanishing variational maximization.
 
 ## Main declarations
 
@@ -57,13 +59,20 @@ statistical mechanics* (`arXiv:2502.13225v1`):
   `Papers.arxiv_2502_13225.rcmCondShannonEntropy_eq_unitBall3DCondShannonEntropy`,
   `Papers.arxiv_2502_13225.rcmCondTsallisEntropy_le_unitBall3DCondTsallisUpper`,
   `Papers.arxiv_2502_13225.unitBall3D_rayleigh_moment_diff_le_condShannon`,
-  `Papers.arxiv_2502_13225.unitBall3D_rayleigh_condTsallis_le_edgeCount`.
+  `Papers.arxiv_2502_13225.unitBall3D_rayleigh_condTsallis_le_edgeCount`,
+  `Papers.arxiv_2502_13225.rcmAvgEdgeProb_unitBall3DMeasure`,
+  `Papers.arxiv_2502_13225.rcmCondShannonEntropy_unitBall3DMeasure`,
+  `Papers.arxiv_2502_13225.rcmCondTsallisEntropy_unitBall3DMeasure_le`,
+  `Papers.arxiv_2502_13225.unitBall3DMeasure_rayleigh_moment_diff_le_condShannon`,
+  `Papers.arxiv_2502_13225.unitBall3DMeasure_rayleigh_condTsallis_le_edgeCount`.
 - `Papers.arxiv_2502_13225.discreteMSE`,
   `Papers.arxiv_2502_13225.discreteMSE_nonneg`,
   `Papers.arxiv_2502_13225.discreteMSE_comm`,
   `Papers.arxiv_2502_13225.discreteMSE_self`,
   `Papers.arxiv_2502_13225.discreteMSE_eq_zero_iff`.
-- `Papers.arxiv_2502_13225.spatialRayleighModel_joint_bounds`.
+- `Papers.arxiv_2502_13225.spatialRayleighModel_joint_bounds`,
+  `Papers.arxiv_2502_13225.unitBall3DMeasure_spatialRayleigh_joint_bounds`,
+  `Papers.arxiv_2502_13225.integral_binTsallisEntropy_unitBall3D_sublinear_negMul_le`.
 
 ## Source correspondence
 
@@ -71,11 +80,8 @@ In `manu.tex`:
 - Section 4, Remark 6 (`manu.tex:292–293`): `lagrangePsi_of_proportional`,
   `maxTsallisConnectionProb_of_proportional`.
 - Section 5.1 (Eqs. (27)–(28)): `unitBall3DExpectedEdgeProb`, `unitBall3DCondShannonEntropy`,
-  `unitBall3DCondTsallisUpper`, `rcmAvgEdgeProb_eq_unitBall3DExpectedEdgeProb`,
-  `rcmCondShannonEntropy_eq_unitBall3DCondShannonEntropy`,
-  `rcmCondTsallisEntropy_le_unitBall3DCondTsallisUpper`,
-  `unitBall3D_rayleigh_moment_diff_le_condShannon`,
-  `unitBall3D_rayleigh_condTsallis_le_edgeCount`.
+  `unitBall3DCondTsallisUpper`, the `unitBall3DMeasure` specializations via
+  `map_dist_unitBall3DMeasure`, and the Rayleigh Theorem 7 bounds.
 - Section 5.2: `discreteMSE` and its basic properties.
 -/
 
@@ -128,7 +134,8 @@ section UnitBall3DModel
 
 /-- Expected pair connection probability $\bar{p} = \int_0^2 f(x) g(x)\,dx$ for points distributed
 in the three-dimensional unit ball with pair-distance density `unitBall3DPairDistDensity`. -/
-@[expose] noncomputable def unitBall3DExpectedEdgeProb (g : ℝ → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def unitBall3DExpectedEdgeProb (g : ℝ → ℝ) : ℝ :=
   ∫ r in (0 : ℝ)..2, unitBall3DPairDistDensity r * g r
 
 /-- Definitional unfolding of `unitBall3DExpectedEdgeProb`. -/
@@ -138,7 +145,8 @@ lemma unitBall3DExpectedEdgeProb_def (g : ℝ → ℝ) :
 
 /-- Conditional Shannon entropy $H^S(\mathcal{G} \mid \mathcal{X}) =
 c_n \int_0^2 f(x) H_2^S(g(x))\,dx$ for an $n$-vertex network in the three-dimensional unit ball. -/
-@[expose] noncomputable def unitBall3DCondShannonEntropy (n : ℕ) (g : ℝ → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def unitBall3DCondShannonEntropy (n : ℕ) (g : ℝ → ℝ) : ℝ :=
   edgeCount n * ∫ r in (0 : ℝ)..2, unitBall3DPairDistDensity r * binShannonEntropy (g r)
 
 /-- Definitional unfolding of `unitBall3DCondShannonEntropy`. -/
@@ -149,7 +157,8 @@ lemma unitBall3DCondShannonEntropy_def (n : ℕ) (g : ℝ → ℝ) :
 
 /-- Additive upper bound $c_n \int_0^2 f(x) H_2^T(g(x))\,dx$ on the conditional Tsallis entropy
 for an $n$-vertex network in the three-dimensional unit ball. -/
-@[expose] noncomputable def unitBall3DCondTsallisUpper (n : ℕ) (q : ℝ) (g : ℝ → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def unitBall3DCondTsallisUpper (n : ℕ) (q : ℝ) (g : ℝ → ℝ) : ℝ :=
   edgeCount n * ∫ r in (0 : ℝ)..2, unitBall3DPairDistDensity r * binTsallisEntropy q (g r)
 
 /-- Definitional unfolding of `unitBall3DCondTsallisUpper`. -/
@@ -275,6 +284,53 @@ theorem unitBall3D_rayleigh_condTsallis_le_edgeCount (V : Type*) [Fintype V]
   rcmCondTsallisEntropy_le_edgeCount V
     (measurable_rayleighConnectionUnit beta x0 eta hbeta0 hbeta1 hx0) hq
 
+/-- Expected edge probability for the normalized 3D Lebesgue unit-ball model `unitBall3DMeasure`,
+with the pair-distance density law derived directly from 3D Lebesgue volume via
+`map_dist_unitBall3DMeasure`. -/
+theorem rcmAvgEdgeProb_unitBall3DMeasure {g : ℝ → unitInterval} (hg : Measurable g) :
+    (rcmAvgEdgeProb unitBall3DMeasure g : ℝ) =
+      unitBall3DExpectedEdgeProb (fun r ↦ (g r : ℝ)) :=
+  rcmAvgEdgeProb_eq_unitBall3DExpectedEdgeProb hg map_dist_unitBall3DMeasure
+
+/-- Exact conditional Shannon entropy for the normalized 3D Lebesgue unit-ball model
+`unitBall3DMeasure`, derived directly from 3D Lebesgue volume. -/
+theorem rcmCondShannonEntropy_unitBall3DMeasure (V : Type*) [Fintype V]
+    {g : ℝ → unitInterval} (hg : Measurable g) :
+    rcmCondShannonEntropy V unitBall3DMeasure g =
+      unitBall3DCondShannonEntropy (Fintype.card V) (fun r ↦ (g r : ℝ)) :=
+  rcmCondShannonEntropy_eq_unitBall3DCondShannonEntropy V hg map_dist_unitBall3DMeasure
+
+/-- Conditional Tsallis entropy bound for the normalized 3D Lebesgue unit-ball model
+`unitBall3DMeasure`, derived directly from 3D Lebesgue volume. -/
+theorem rcmCondTsallisEntropy_unitBall3DMeasure_le (V : Type*) [Fintype V]
+    {g : ℝ → unitInterval} (hg : Measurable g) {q : ℝ} (hq : 1 ≤ q) :
+    rcmCondTsallisEntropy V unitBall3DMeasure g q ≤
+      unitBall3DCondTsallisUpper (Fintype.card V) q (fun r ↦ (g r : ℝ)) :=
+  rcmCondTsallisEntropy_le_unitBall3DCondTsallisUpper V hg map_dist_unitBall3DMeasure hq
+
+/-- **Rayleigh fading 3D unit-ball Shannon moment lower bound on `unitBall3DMeasure`**:
+direct instantiation on the 3D unit ball without an assumed `hmap` hypothesis. -/
+theorem unitBall3DMeasure_rayleigh_moment_diff_le_condShannon (V : Type*) [Fintype V]
+    {beta x0 eta : ℝ} (hbeta0 : 0 ≤ beta) (hbeta1 : beta ≤ 1) (hx0 : 0 < x0) (heta : 0 < eta) :
+    let g := rayleighConnectionUnit beta x0 eta hbeta0 hbeta1 hx0
+    (Fintype.card V : ℝ) * ((Fintype.card V : ℝ) - 1) *
+        (connectionMoment unitBall3DPairDistDensity (fun r ↦ (g r : ℝ)) 2 1 -
+          connectionMoment unitBall3DPairDistDensity (fun r ↦ (g r : ℝ)) 2 2) ≤
+      rcmCondShannonEntropy V unitBall3DMeasure g :=
+  unitBall3D_rayleigh_moment_diff_le_condShannon V hbeta0 hbeta1 hx0 heta
+    map_dist_unitBall3DMeasure
+
+/-- **Rayleigh fading 3D unit-ball Tsallis upper bound on `unitBall3DMeasure`**:
+for every $q \ge 1$ and valid Rayleigh parameters (`0 ≤ β ≤ 1`, `x₀ > 0`, `η`),
+$H^T(\mathcal{G} \mid \mathcal{X}) \le c_n$. -/
+theorem unitBall3DMeasure_rayleigh_condTsallis_le_edgeCount (V : Type*) [Fintype V]
+    {beta x0 : ℝ} (eta : ℝ) (hbeta0 : 0 ≤ beta) (hbeta1 : beta ≤ 1) (hx0 : 0 < x0)
+    {q : ℝ} (hq : 1 ≤ q) :
+    rcmCondTsallisEntropy V unitBall3DMeasure
+        (rayleighConnectionUnit beta x0 eta hbeta0 hbeta1 hx0) q ≤
+      edgeCount (Fintype.card V) :=
+  unitBall3D_rayleigh_condTsallis_le_edgeCount V eta hbeta0 hbeta1 hx0 hq
+
 end UnitBall3DModel
 
 /-! ### 3. Discrete mean squared error criterion (Section 5.2) -/
@@ -283,7 +339,8 @@ section DiscreteMSE
 
 /-- Discrete mean squared error $MSE(p_1, p_2) = \frac{1}{N} \sum_{i=1}^N (p_1(x_i) - p_2(x_i))^2$
 used in Section 5.2 to compare connection probability profiles across a finite sample grid. -/
-@[expose] noncomputable def discreteMSE {ι : Type*} [Fintype ι] (p1 p2 : ι → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def discreteMSE {ι : Type*} [Fintype ι] (p1 p2 : ι → ℝ) : ℝ :=
   (∑ i : ι, (p1 i - p2 i) ^ 2) / (Fintype.card ι : ℝ)
 
 /-- Definitional unfolding of `discreteMSE`. -/
@@ -395,6 +452,122 @@ theorem spatialRayleighModel_joint_bounds :
     simpa using rcmCondTsallisEntropy_le_edgeCount (Fin 3) (ν := ν) hg_meas
       (by norm_num : (1 : ℝ) ≤ 2)
   exact ⟨by simpa using h1, by simpa using h2, by simpa using h3, by simpa using h4, h5, h6⟩
+
+/-- **Joint 3D unit-ball Rayleigh witness**:
+for 3 vertices (`V = Fin 3`) placed independently and uniformly in the 3D closed unit ball under
+`unitBall3DMeasure` with Rayleigh connection probability $g(r) = \exp(-r^2)$ and $q = 2$,
+all bounds of Theorem 3, Remark 4, Section 5.1 Eq. (28), and Theorem 7 hold jointly with the
+distance-density law derived directly from 3D Lebesgue volume. -/
+theorem unitBall3DMeasure_spatialRayleigh_joint_bounds :
+    let g := rayleighConnectionUnit 1 1 2 zero_le_one le_rfl zero_lt_one
+    rcmCondTsallisEntropy (Fin 3) unitBall3DMeasure g 2 ≤
+        ensembleTsallisEntropy (Fin 3) 2 (rcmLaw (Fin 3) unitBall3DMeasure g) ∧
+      ensembleTsallisEntropy (Fin 3) 2 (rcmLaw (Fin 3) unitBall3DMeasure g) ≤
+        edgeCount 3 * binTsallisEntropy 2 (rcmAvgEdgeProb unitBall3DMeasure g : ℝ) ∧
+      rcmCondTsallisEntropy (Fin 3) unitBall3DMeasure g 2 ≤
+        unitBall3DCondTsallisUpper 3 2 (fun r ↦ (g r : ℝ)) ∧
+      rcmCondShannonEntropy (Fin 3) unitBall3DMeasure g =
+        unitBall3DCondShannonEntropy 3 (fun r ↦ (g r : ℝ)) ∧
+      (3 : ℝ) * ((3 : ℝ) - 1) *
+          (connectionMoment unitBall3DPairDistDensity (fun r ↦ (g r : ℝ)) 2 1 -
+            connectionMoment unitBall3DPairDistDensity (fun r ↦ (g r : ℝ)) 2 2) ≤
+        rcmCondShannonEntropy (Fin 3) unitBall3DMeasure g ∧
+      rcmCondTsallisEntropy (Fin 3) unitBall3DMeasure g 2 ≤ edgeCount 3 := by
+  intro g
+  have hg_meas : Measurable g :=
+    measurable_rayleighConnectionUnit 1 1 2 zero_le_one le_rfl zero_lt_one
+  obtain ⟨h1, h2⟩ := rcmCondTsallisEntropy_le_and_le_edgeCount (Fin 3) (ν := unitBall3DMeasure)
+    hg_meas (by norm_num : (1 : ℝ) ≤ 2)
+  have h3 : rcmCondTsallisEntropy (Fin 3) unitBall3DMeasure g 2 ≤
+      unitBall3DCondTsallisUpper 3 2 (fun r ↦ (g r : ℝ)) := by
+    simpa using rcmCondTsallisEntropy_unitBall3DMeasure_le (Fin 3) hg_meas
+      (by norm_num : (1 : ℝ) ≤ 2)
+  have h4 : rcmCondShannonEntropy (Fin 3) unitBall3DMeasure g =
+      unitBall3DCondShannonEntropy 3 (fun r ↦ (g r : ℝ)) := by
+    simpa using rcmCondShannonEntropy_unitBall3DMeasure (Fin 3) hg_meas
+  have h5 := unitBall3DMeasure_rayleigh_moment_diff_le_condShannon (Fin 3)
+    zero_le_one le_rfl zero_lt_one (by norm_num : (0 : ℝ) < 2)
+  have h6 : rcmCondTsallisEntropy (Fin 3) unitBall3DMeasure g 2 ≤ edgeCount 3 := by
+    simpa using unitBall3DMeasure_rayleigh_condTsallis_le_edgeCount (Fin 3) 2
+      zero_le_one le_rfl zero_lt_one (by norm_num : (1 : ℝ) ≤ 2)
+  exact ⟨by simpa using h1, by simpa using h2, h3, h4, by simpa using h5, h6⟩
+
+/-- **Sublinear (`q = 1 / 2 < 1`), negative-multiplier, endpoint-vanishing optimality witness**:
+demonstrates `integral_binTsallisEntropy_le_of_constraints` on the 3D unit-ball density
+`unitBall3DPairDistDensity` (which vanishes at both `x = 0` and `x = 2`) with `q = 1 / 2` and
+negative Lagrange multiplier `λ₀ = -1` (yielding constant optimizer `gTilde ≡ 9 / 13 > 1 / 2`). -/
+theorem integral_binTsallisEntropy_unitBall3D_sublinear_negMul_le
+    {g : ℝ → ℝ} (hg_range : ∀ x ∈ Set.Icc (0 : ℝ) 2, g x ∈ Set.Icc (0 : ℝ) 1)
+    (hg_constr : ∫ x in (0 : ℝ)..2, unitBall3DPairDistDensity x * g x ^ (1 / 2 : ℝ) =
+      (9 / 13 : ℝ) ^ (1 / 2 : ℝ))
+    (hint_g : IntervalIntegrable
+      (fun x ↦ unitBall3DPairDistDensity x * InformationTheory.binTsallisEntropy (1 / 2) (g x))
+      MeasureTheory.volume 0 2)
+    (hint_th_g : IntervalIntegrable (fun x ↦ unitBall3DPairDistDensity x * g x ^ (1 / 2 : ℝ))
+      MeasureTheory.volume 0 2) :
+    ∫ x in (0 : ℝ)..2,
+        unitBall3DPairDistDensity x * InformationTheory.binTsallisEntropy (1 / 2) (g x) ≤
+      ∫ x in (0 : ℝ)..2,
+        unitBall3DPairDistDensity x * InformationTheory.binTsallisEntropy (1 / 2) (9 / 13) := by
+  have hf_pos : ∀ᵐ x ∂(volume.restrict (Set.Icc (0 : ℝ) 2)),
+      0 < unitBall3DPairDistDensity x := by
+    have hne0 : ∀ᵐ x ∂volume, x ≠ (0 : ℝ) := by
+      rw [ae_iff]
+      simp [measure_singleton]
+    have hne2 : ∀ᵐ x ∂volume, x ≠ (2 : ℝ) := by
+      rw [ae_iff]
+      simp [measure_singleton]
+    filter_upwards [ae_restrict_mem measurableSet_Icc,
+      ae_mono Measure.restrict_le_self hne0,
+      ae_mono Measure.restrict_le_self hne2] with x hx hx0 hx2
+    have hx0' : 0 < x := lt_of_le_of_ne hx.1 hx0.symm
+    have hx2' : 0 < 2 - x := sub_pos.mpr (lt_of_le_of_ne hx.2 hx2)
+    rw [unitBall3DPairDistDensity_factor]
+    positivity
+  let lam : Fin 1 → ℝ := fun _ ↦ -1
+  let theta : Fin 1 → ℝ → ℝ := fun _ ↦ unitBall3DPairDistDensity
+  have hpsi_ae : ∀ᵐ x ∂(volume.restrict (Set.Icc (0 : ℝ) 2)),
+      lagrangePsi 1 unitBall3DPairDistDensity lam theta x = -1 := by
+    filter_upwards [hf_pos] with x hfx
+    rw [lagrangePsi_def]
+    simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, lam, theta]
+    field_simp [hfx.ne']
+  have hpos : ∀ᵐ x ∂(volume.restrict (Set.Icc (0 : ℝ) 2)),
+      0 < 1 - (1 - (1 / 2 : ℝ)) * lagrangePsi 1 unitBall3DPairDistDensity lam theta x := by
+    filter_upwards [hpsi_ae] with x hpsi
+    rw [hpsi]
+    norm_num
+  have hmax_val : maxTsallisConnectionProb (1 / 2 : ℝ) (-1) = 9 / 13 := by
+    rw [maxTsallisConnectionProb_of_ne_one (by norm_num : (1 / 2 : ℝ) ≠ 1) (-1)]
+    have hbase : 1 - (1 - (1 / 2 : ℝ)) * (-1 : ℝ) = 3 / 2 := by norm_num
+    have hexp : (1 : ℝ) / (1 / 2 - 1) = (-2 : ℝ) := by norm_num
+    rw [hbase, hexp, show (-2 : ℝ) = ((-2 : ℤ) : ℝ) by norm_num, Real.rpow_intCast]
+    norm_num
+  have hgTilde_eq : ∀ᵐ x ∂(volume.restrict (Set.Icc (0 : ℝ) 2)),
+      (fun _ : ℝ ↦ (9 / 13 : ℝ)) x =
+        maxTsallisConnectionProb (1 / 2) (lagrangePsi 1 unitBall3DPairDistDensity lam theta x) := by
+    filter_upwards [hpsi_ae] with x hpsi
+    rw [hpsi, hmax_val]
+  have hgTilde_constr : ∀ l : Fin 1,
+      ∫ x in (0 : ℝ)..2, theta l x * (9 / 13 : ℝ) ^ (1 / 2 : ℝ) = (9 / 13 : ℝ) ^ (1 / 2 : ℝ) := by
+    intro _
+    simp only [theta]
+    rw [intervalIntegral.integral_mul_const, integral_unitBall3DPairDistDensity, one_mul]
+  have hint_gTilde : IntervalIntegrable
+      (fun x ↦ unitBall3DPairDistDensity x *
+        InformationTheory.binTsallisEntropy (1 / 2) (9 / 13))
+      MeasureTheory.volume 0 2 :=
+    (continuous_unitBall3DPairDistDensity.mul continuous_const).intervalIntegrable 0 2
+  have hint_th_gTilde : ∀ l : Fin 1,
+      IntervalIntegrable (fun x ↦ theta l x * (9 / 13 : ℝ) ^ (1 / 2 : ℝ))
+        MeasureTheory.volume 0 2 := fun _ ↦
+    (continuous_unitBall3DPairDistDensity.mul continuous_const).intervalIntegrable 0 2
+  have hmain := integral_binTsallisEntropy_le_of_constraints
+    (by norm_num : (0 : ℝ) < 1 / 2) zero_lt_one (by norm_num : (0 : ℝ) ≤ 2) hf_pos lam theta
+    hpos (fun _ ↦ (9 / 13 : ℝ) ^ (1 / 2 : ℝ)) ((ae_restrict_mem measurableSet_Icc).mono hg_range)
+    hgTilde_eq (fun _ ↦ hg_constr) hgTilde_constr hint_g hint_gTilde (fun _ ↦ hint_th_g)
+    hint_th_gTilde
+  simpa only [one_mul] using hmain
 
 end NonVacuityWitness
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sheraz Ahmed Khan, Ramon Codina, Hauke
    Gravenkamp, "A variational multiscale approach to goal-oriented error estimation in finite
-   element analysis of convection-diffusion-reaction equation problems", arXiv:2505.02946,
+   element analysis of convection-diffusion-reaction equation problems", arXiv:2505.02946v1,
    https://arxiv.org/abs/2505.02946. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -47,48 +47,49 @@ Formalization of Section 2.3 and Section 2.4 of Khan, Codina, and Gravenkamp
 
 ## Main declarations
 
-* `Papers.«arxiv-2505.02946».IsDirectSumSubmodule`,
-  `Papers.«arxiv-2505.02946».IsVMSSplitSolution`,
-  `Papers.«arxiv-2505.02946».isVMSSplitSolution_iff_forall_eq`,
-  `Papers.«arxiv-2505.02946».isDirectSumSubmodule_orthogonal`.
-* `Papers.«arxiv-2505.02946».osgsTau`, `Papers.«arxiv-2505.02946».osgsTauLinear`,
-  `Papers.«arxiv-2505.02946».osgsTau_pos`, `Papers.«arxiv-2505.02946».osgsTauLinear_pos`.
-* `Papers.«arxiv-2505.02946».IsMeasurablePartition`, `Papers.«arxiv-2505.02946».elemInner`,
-  `Papers.«arxiv-2505.02946».brokenInner`,
-  `Papers.«arxiv-2505.02946».brokenInner_eq_setIntegral`,
-  `Papers.«arxiv-2505.02946».brokenInner_eq_inner_L2`.
-* `Papers.«arxiv-2505.02946».osgsProj`, `Papers.«arxiv-2505.02946».osgsOrthProj`,
-  `Papers.«arxiv-2505.02946».inner_osgsOrthProj_left`,
-  `Papers.«arxiv-2505.02946».brokenInner_osgsOrthProj`.
-* `Papers.«arxiv-2505.02946».cdrResidual`, `Papers.«arxiv-2505.02946».osgsSubscale`,
-  `Papers.«arxiv-2505.02946».osgsStabPairing`,
-  `Papers.«arxiv-2505.02946».osgsPrimalBilinearForm`,
-  `Papers.«arxiv-2505.02946».osgsPrimalLinearForm`,
-  `Papers.«arxiv-2505.02946».IsOSGSPrimalSolution`,
-  `Papers.«arxiv-2505.02946».isOSGSPrimalSolution_iff_bilinear_eq_linear`,
-  `Papers.«arxiv-2505.02946».osgsPrimalBilinearForm_sub_eq_zero`,
- * `Papers.«arxiv-2505.02946».cdrPrimalForm_neg_swap`,
-  `Papers.«arxiv-2505.02946».elemInner_cdrStrongOp_eq_cdrAdjointOp`.
-* `Papers.«arxiv-2505.02946».IsCoupledOSGSPrimalSystem`,
-  `Papers.«arxiv-2505.02946».isOSGSPrimalSolution_iff_coupled`,
-  `Papers.«arxiv-2505.02946».IsCoupledOSGSMatrixSystem`,
-  `Papers.«arxiv-2505.02946».isCoupledOSGSMatrixSystem_iff_condensed`,
-  `Papers.«arxiv-2505.02946».condensedMatrix_skew_eq_sub_dualPrimalSchur`.
+* `Papers.arxiv_2505_02946.IsDirectSumSubmodule`,
+  `Papers.arxiv_2505_02946.IsVMSSplitSolution`,
+  `Papers.arxiv_2505_02946.isVMSSplitSolution_iff_forall_eq`,
+  `Papers.arxiv_2505_02946.isDirectSumSubmodule_orthogonal`.
+* `Papers.arxiv_2505_02946.osgsTau`, `Papers.arxiv_2505_02946.osgsTauLinear`,
+  `Papers.arxiv_2505_02946.osgsTau_pos`, `Papers.arxiv_2505_02946.osgsTauLinear_pos`.
+* `Papers.arxiv_2505_02946.IsMeasurablePartition`, `Papers.arxiv_2505_02946.elemInner`,
+  `Papers.arxiv_2505_02946.brokenInner`,
+  `Papers.arxiv_2505_02946.brokenInner_eq_setIntegral`,
+  `Papers.arxiv_2505_02946.brokenInner_eq_inner_L2`.
+* `Papers.arxiv_2505_02946.osgsProj`, `Papers.arxiv_2505_02946.osgsOrthProj`,
+  `Papers.arxiv_2505_02946.inner_osgsOrthProj_left`,
+  `Papers.arxiv_2505_02946.brokenInner_osgsOrthProj`.
+* `Papers.arxiv_2505_02946.cdrResidual`, `Papers.arxiv_2505_02946.osgsSubscale`,
+  `Papers.arxiv_2505_02946.osgsStabPairing`,
+  `Papers.arxiv_2505_02946.osgsPrimalBilinearForm`,
+  `Papers.arxiv_2505_02946.osgsPrimalLinearForm`,
+  `Papers.arxiv_2505_02946.IsOSGSPrimalSolution`,
+  `Papers.arxiv_2505_02946.isOSGSPrimalSolution_iff_bilinear_eq_linear`,
+  `Papers.arxiv_2505_02946.osgsPrimalBilinearForm_sub_eq_zero`,
+  `Papers.arxiv_2505_02946.cdrPrimalForm_neg_swap`,
+  `Papers.arxiv_2505_02946.elemCDRForm`,
+  `Papers.arxiv_2505_02946.elemCDRForm_eq_elemInner_cdrAdjointOp`,
+  `Papers.arxiv_2505_02946.elemCDRForm_eq_elemInner_cdrStrongOp`,
+  `Papers.arxiv_2505_02946.elemInner_cdrStrongOp_eq_cdrAdjointOp`.
+* `Papers.arxiv_2505_02946.IsCoupledOSGSPrimalSystem`,
+  `Papers.arxiv_2505_02946.isOSGSPrimalSolution_iff_coupled`,
+  `Papers.arxiv_2505_02946.IsCoupledOSGSMatrixSystem`,
+  `Papers.arxiv_2505_02946.isCoupledOSGSMatrixSystem_iff_condensed`,
+  `Papers.arxiv_2505_02946.condensedMatrix_skew_eq_sub_dualPrimalSchur`.
 
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2.3 (`\label{subdecom}`, `\label{coarsescale}`, `\label{finescale}`,
-    `\label{coarsescale2}`, `\label{SGSappr}`, `\label{tauelem}`, `\label{eqnotstabform}`,
-    `\label{subgridOSGS}`, `\label{stabformprim}`, `\label{ferrorp}`): VMS splitting,
-    `osgsTau`, `osgsProj`, `osgsOrthProj`, `osgsSubscale`, `osgsPrimalBilinearForm`,
-    `osgsPrimalLinearForm`, `IsOSGSPrimalSolution`, `elemInner_cdrStrongOp_eq_cdrAdjointOp`.
-  * Section 2.4 (`\label{projcomp}`, `\label{disceq1}`, `\label{disceq2}`):
-    `IsCoupledOSGSPrimalSystem`, `IsCoupledOSGSMatrixSystem`,
+  * Section 2.3 (Eqs. (6), (8)–(10), (12)–(13), (15)–(19)): VMS splitting, `osgsTau`, `osgsProj`,
+    `osgsOrthProj`, `osgsSubscale`, `osgsPrimalBilinearForm`, `osgsPrimalLinearForm`,
+    `IsOSGSPrimalSolution`, `elemCDRForm_eq_elemInner_cdrAdjointOp`,
+    `elemCDRForm_eq_elemInner_cdrStrongOp`, `elemInner_cdrStrongOp_eq_cdrAdjointOp`.
+  * Section 2.4 (Eqs. (20)–(22)): `IsCoupledOSGSPrimalSystem`, `IsCoupledOSGSMatrixSystem`,
     `isCoupledOSGSMatrixSystem_iff_condensed`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -104,13 +105,12 @@ section VMSSplitting
 variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
 /-- Direct-sum decomposition predicate `V = V_h \oplus V'` for two linear subspaces of `V`. -/
-def IsDirectSumSubmodule (V_h V' : Submodule ℝ V) : Prop :=
+@[nolint defsWithUnderscore] def IsDirectSumSubmodule (V_h V' : Submodule ℝ V) : Prop :=
   V_h ⊓ V' = ⊥ ∧ V_h ⊔ V' = ⊤
 
 /-- Definitional unfolding of `IsDirectSumSubmodule`. -/
 theorem isDirectSumSubmodule_def (V_h V' : Submodule ℝ V) :
-    IsDirectSumSubmodule V_h V' ↔ V_h ⊓ V' = ⊥ ∧ V_h ⊔ V' = ⊤ :=
-  Iff.rfl
+    IsDirectSumSubmodule V_h V' ↔ V_h ⊓ V' = ⊥ ∧ V_h ⊔ V' = ⊤ := by rfl
 
 /-- Characterization of `IsDirectSumSubmodule` as Mathlib's `IsCompl V_h V'`. -/
 @[simp, grind =]
@@ -133,7 +133,7 @@ theorem existsUnique_add_of_isDirectSumSubmodule {V_h V' : Submodule ℝ V}
 /-- Coupled coarse-scale and fine-scale variational multiscale (VMS) system on `V = V_h \oplus V'`:
 find `(u_h, u') \in V_h \times V'` such that `B(u_h, v_h) + B(u', v_h) = L(v_h)` for all
 `v_h \in V_h` and `B(u_h, v') + B(u', v') = L(v')` for all `v' \in V'`. -/
-def IsVMSSplitSolution (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (L : V →ₗ[ℝ] ℝ)
+@[nolint defsWithUnderscore] def IsVMSSplitSolution (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (L : V →ₗ[ℝ] ℝ)
     (V_h V' : Submodule ℝ V) (u_h u' : V) : Prop :=
   u_h ∈ V_h ∧ u' ∈ V' ∧
     (∀ v_h ∈ V_h, B u_h v_h + B u' v_h = L v_h) ∧
@@ -145,8 +145,7 @@ theorem isVMSSplitSolution_def (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (L : V →�
     IsVMSSplitSolution B L V_h V' u_h u' ↔
       u_h ∈ V_h ∧ u' ∈ V' ∧
         (∀ v_h ∈ V_h, B u_h v_h + B u' v_h = L v_h) ∧
-        (∀ v' ∈ V', B u_h v' + B u' v' = L v') :=
-  Iff.rfl
+        (∀ v' ∈ V', B u_h v' + B u' v' = L v') := by rfl
 
 /-- **Exact equivalence of the coupled coarse/fine VMS system and the global variational problem**:
 when `V = V_h \oplus V'`, `(u_h, u')` solves the two-scale VMS equations if and only if
@@ -207,22 +206,20 @@ section StabilizationParameter
 /-- Algebraic subgrid-scale stabilization parameter
 `\tau = (c_1 k / h^2 + c_2 |a| / h + c_3 s)^{-1}` for diffusion `k`, characteristic velocity
 magnitude `|a|`, element diameter `h`, reaction `s`, and algorithmic constants `c_1, c_2, c_3`. -/
-def osgsTau (c₁ c₂ c₃ k aNorm h s : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def osgsTau (c₁ c₂ c₃ k aNorm h s : ℝ) : ℝ :=
   (c₁ * (k / h ^ 2) + c₂ * (aNorm / h) + c₃ * s)⁻¹
 
 /-- Definitional unfolding of `osgsTau`. -/
 theorem osgsTau_def (c₁ c₂ c₃ k aNorm h s : ℝ) :
-    osgsTau c₁ c₂ c₃ k aNorm h s = (c₁ * (k / h ^ 2) + c₂ * (aNorm / h) + c₃ * s)⁻¹ :=
-  rfl
+    osgsTau c₁ c₂ c₃ k aNorm h s = (c₁ * (k / h ^ 2) + c₂ * (aNorm / h) + c₃ * s)⁻¹ := by rfl
 
 /-- Standard linear-element stabilization parameter `osgsTau 4 2 1 k aNorm h s`. -/
-def osgsTauLinear (k aNorm h s : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def osgsTauLinear (k aNorm h s : ℝ) : ℝ :=
   osgsTau 4 2 1 k aNorm h s
 
 /-- Definitional unfolding of `osgsTauLinear`. -/
 theorem osgsTauLinear_def (k aNorm h s : ℝ) :
-    osgsTauLinear k aNorm h s = osgsTau 4 2 1 k aNorm h s :=
-  rfl
+    osgsTauLinear k aNorm h s = osgsTau 4 2 1 k aNorm h s := by rfl
 
 /-- Expanded reciprocal formula `(4 k / h^2 + 2 |a| / h + s)^{-1}` for `osgsTauLinear`. -/
 theorem osgsTauLinear_eq (k aNorm h s : ℝ) :
@@ -277,8 +274,7 @@ theorem osgsTau_le_h_div {c₁ c₂ c₃ k aNorm h s : ℝ} (hc₁ : 0 ≤ c₁)
 @[grind =]
 theorem osgsTau_norm_neg {E : Type*} [SeminormedAddCommGroup E] (c₁ c₂ c₃ k : ℝ) (v : E)
     (h s : ℝ) :
-    osgsTau c₁ c₂ c₃ k ‖-v‖ h s = osgsTau c₁ c₂ c₃ k ‖v‖ h s := by
-  rw [norm_neg]
+    osgsTau c₁ c₂ c₃ k ‖-v‖ h s = osgsTau c₁ c₂ c₃ k ‖v‖ h s := by rw [norm_neg]
 
 end StabilizationParameter
 
@@ -321,6 +317,7 @@ theorem IsMeasurablePartition.integrableOn_mul_of_mem_L2
 
 /-- Element-wise `L^2` pairing `\langle f, g \rangle_K = \int_K f(x) g(x) d\mu(x)` on a subdomain
 `K \subseteq \mathbb{R}^d`. -/
+@[nolint defsWithUnderscore]
 def elemInner (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (EuclideanSpace ℝ ι))
     (f g : EuclideanSpace ℝ ι → ℝ) : ℝ :=
   ∫ x in K, f x * g x ∂mu
@@ -328,8 +325,7 @@ def elemInner (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (EuclideanSpace �
 /-- Definitional unfolding of `elemInner`. -/
 theorem elemInner_def (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (EuclideanSpace ℝ ι))
     (f g : EuclideanSpace ℝ ι → ℝ) :
-    elemInner mu K f g = ∫ x in K, f x * g x ∂mu :=
-  rfl
+    elemInner mu K f g = ∫ x in K, f x * g x ∂mu := by rfl
 
 /-- Symmetry `elemInner mu K f g = elemInner mu K g f`. -/
 theorem elemInner_comm (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (EuclideanSpace ℝ ι))
@@ -342,15 +338,13 @@ theorem elemInner_comm (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (Euclidea
 @[simp, grind =]
 theorem elemInner_zero_left (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (EuclideanSpace ℝ ι))
     (g : EuclideanSpace ℝ ι → ℝ) :
-    elemInner mu K 0 g = 0 := by
-  simp [elemInner_def]
+    elemInner mu K 0 g = 0 := by simp [elemInner_def]
 
 /-- Zero right argument `elemInner mu K f 0 = 0`. -/
 @[simp, grind =]
 theorem elemInner_zero_right (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (EuclideanSpace ℝ ι))
     (f : EuclideanSpace ℝ ι → ℝ) :
-    elemInner mu K f 0 = 0 := by
-  simp [elemInner_def]
+    elemInner mu K f 0 = 0 := by simp [elemInner_def]
 
 /-- Scalar multiplication on the left of `elemInner`. -/
 theorem elemInner_smul_left (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (EuclideanSpace ℝ ι))
@@ -403,6 +397,7 @@ theorem elemInner_sub_right (mu : Measure (EuclideanSpace ℝ ι)) (K : Set (Euc
 
 /-- Broken mesh-wise inner product `\langle f, g \rangle_h = \sum_{K \in \mathrm{mesh}}
 \langle f, g \rangle_K`. -/
+@[nolint defsWithUnderscore]
 def brokenInner (mu : Measure (EuclideanSpace ℝ ι)) {ιK : Type*} (mesh : Finset ιK)
     (cell : ιK → Set (EuclideanSpace ℝ ι)) (f g : EuclideanSpace ℝ ι → ℝ) : ℝ :=
   ∑ K ∈ mesh, elemInner mu (cell K) f g
@@ -410,8 +405,7 @@ def brokenInner (mu : Measure (EuclideanSpace ℝ ι)) {ιK : Type*} (mesh : Fin
 /-- Definitional unfolding of `brokenInner`. -/
 theorem brokenInner_def (mu : Measure (EuclideanSpace ℝ ι)) {ιK : Type*} (mesh : Finset ιK)
     (cell : ιK → Set (EuclideanSpace ℝ ι)) (f g : EuclideanSpace ℝ ι → ℝ) :
-    brokenInner mu mesh cell f g = ∑ K ∈ mesh, elemInner mu (cell K) f g :=
-  rfl
+    brokenInner mu mesh cell f g = ∑ K ∈ mesh, elemInner mu (cell K) f g := by rfl
 
 /-- Symmetry `brokenInner mu mesh cell f g = brokenInner mu mesh cell g f`. -/
 theorem brokenInner_comm (mu : Measure (EuclideanSpace ℝ ι)) {ιK : Type*} (mesh : Finset ιK)
@@ -423,15 +417,13 @@ theorem brokenInner_comm (mu : Measure (EuclideanSpace ℝ ι)) {ιK : Type*} (m
 @[simp, grind =]
 theorem brokenInner_zero_left (mu : Measure (EuclideanSpace ℝ ι)) {ιK : Type*} (mesh : Finset ιK)
     (cell : ιK → Set (EuclideanSpace ℝ ι)) (g : EuclideanSpace ℝ ι → ℝ) :
-    brokenInner mu mesh cell 0 g = 0 := by
-  simp [brokenInner_def]
+    brokenInner mu mesh cell 0 g = 0 := by simp [brokenInner_def]
 
 /-- Zero right argument `brokenInner mu mesh cell f 0 = 0`. -/
 @[simp, grind =]
 theorem brokenInner_zero_right (mu : Measure (EuclideanSpace ℝ ι)) {ιK : Type*} (mesh : Finset ιK)
     (cell : ιK → Set (EuclideanSpace ℝ ι)) (f : EuclideanSpace ℝ ι → ℝ) :
-    brokenInner mu mesh cell f 0 = 0 := by
-  simp [brokenInner_def]
+    brokenInner mu mesh cell f 0 = 0 := by simp [brokenInner_def]
 
 /-- Scalar multiplication on the left of `brokenInner`. -/
 theorem brokenInner_smul_left (mu : Measure (EuclideanSpace ℝ ι)) {ιK : Type*} (mesh : Finset ιK)
@@ -551,32 +543,32 @@ variable {mu : Measure (EuclideanSpace ℝ ι)} {Omega : Opens (EuclideanSpace �
 
 /-- Orthogonal `L^2(\Omega)` projection `P_h : L^2(\Omega) \to L^2(\Omega)` onto a complete
 subspace `W_h \le L^2(\Omega)`. -/
+@[nolint defsWithUnderscore]
 def osgsProj (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h] :
     Lp ℝ 2 (mu.restrict Omega) →L[ℝ] Lp ℝ 2 (mu.restrict Omega) :=
   W_h.starProjection
 
 /-- Definitional unfolding of `osgsProj`. -/
 theorem osgsProj_def (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h] :
-    osgsProj W_h = W_h.starProjection :=
-  rfl
+    osgsProj W_h = W_h.starProjection := by rfl
 
 /-- Orthogonal subgrid-scale projection `P^\perp = I - P_h : L^2(\Omega) \to L^2(\Omega)` onto the
 orthogonal complement `W_h^\perp`. -/
+@[nolint defsWithUnderscore]
 def osgsOrthProj (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h] :
     Lp ℝ 2 (mu.restrict Omega) →L[ℝ] Lp ℝ 2 (mu.restrict Omega) :=
   ContinuousLinearMap.id ℝ (Lp ℝ 2 (mu.restrict Omega)) - osgsProj W_h
 
 /-- Definitional unfolding of `osgsOrthProj`. -/
 theorem osgsOrthProj_def (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h] :
-    osgsOrthProj W_h = ContinuousLinearMap.id ℝ (Lp ℝ 2 (mu.restrict Omega)) - osgsProj W_h :=
+    osgsOrthProj W_h = ContinuousLinearMap.id ℝ (Lp ℝ 2 (mu.restrict Omega)) - osgsProj W_h := by
   rfl
 
 /-- Pointwise evaluation `osgsOrthProj W_h f = f - osgsProj W_h f`. -/
 @[simp, grind =]
 theorem osgsOrthProj_apply (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
     (f : Lp ℝ 2 (mu.restrict Omega)) :
-    osgsOrthProj W_h f = f - osgsProj W_h f :=
-  rfl
+    osgsOrthProj W_h f = f - osgsProj W_h f := by rfl
 
 /-- Every value of `osgsProj W_h` lies in `W_h`. -/
 @[simp]
@@ -703,7 +695,7 @@ section ResidualDef
 variable {ι : Type*} [Fintype ι]
 
 /-- Pointwise strong primal CDR finite element residual `\mathcal{R} u = f - \mathcal{L} u`. -/
-def cdrResidual (f : EuclideanSpace ℝ ι → ℝ) (k : ℝ)
+@[nolint defsWithUnderscore] def cdrResidual (f : EuclideanSpace ℝ ι → ℝ) (k : ℝ)
     (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (u : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) : ℝ :=
   f x - cdrStrongOp k a s u x
@@ -712,8 +704,7 @@ def cdrResidual (f : EuclideanSpace ℝ ι → ℝ) (k : ℝ)
 theorem cdrResidual_def (f : EuclideanSpace ℝ ι → ℝ) (k : ℝ)
     (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (u : EuclideanSpace ℝ ι → ℝ) (x : EuclideanSpace ℝ ι) :
-    cdrResidual f k a s u x = f x - cdrStrongOp k a s u x :=
-  rfl
+    cdrResidual f k a s u x = f x - cdrStrongOp k a s u x := by rfl
 
 end ResidualDef
 
@@ -723,6 +714,7 @@ variable {ι : Type*}
 
 /-- Modeled element-wise orthogonal subgrid scale `u'_h|_K = \tau_K P^\perp(\mathcal{R} u_h)|_K`.
 -/
+@[nolint defsWithUnderscore]
 def osgsSubscale {ιK : Type*} (τ : ιK → ℝ) (orthRes : EuclideanSpace ℝ ι → ℝ)
     (K : ιK) (x : EuclideanSpace ℝ ι) : ℝ :=
   τ K * orthRes x
@@ -730,11 +722,11 @@ def osgsSubscale {ιK : Type*} (τ : ιK → ℝ) (orthRes : EuclideanSpace ℝ 
 /-- Definitional unfolding of `osgsSubscale`. -/
 theorem osgsSubscale_def {ιK : Type*} (τ : ιK → ℝ) (orthRes : EuclideanSpace ℝ ι → ℝ)
     (K : ιK) (x : EuclideanSpace ℝ ι) :
-    osgsSubscale τ orthRes K x = τ K * orthRes x :=
-  rfl
+    osgsSubscale τ orthRes K x = τ K * orthRes x := by rfl
 
 /-- Element-summed OSGS stabilization pairing
 `\sum_{K \in \mathrm{mesh}} \langle \tau_K P^\perp r, w \rangle_K`. -/
+@[nolint defsWithUnderscore]
 def osgsStabPairing (mu : Measure (EuclideanSpace ℝ ι)) {Omega : Opens (EuclideanSpace ℝ ι)}
     {ιK : Type*} (mesh : Finset ιK) (cell : ιK → Set (EuclideanSpace ℝ ι)) (τ : ιK → ℝ)
     (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
@@ -747,8 +739,7 @@ theorem osgsStabPairing_def (mu : Measure (EuclideanSpace ℝ ι)) {Omega : Open
     (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
     (r w : Lp ℝ 2 (mu.restrict Omega)) :
     osgsStabPairing mu mesh cell τ W_h r w =
-      ∑ K ∈ mesh, elemInner mu (cell K) (osgsSubscale τ (osgsOrthProj W_h r) K) w :=
-  rfl
+      ∑ K ∈ mesh, elemInner mu (cell K) (osgsSubscale τ (osgsOrthProj W_h r) K) w := by rfl
 
 /-- Factoring the element-wise stabilization constant `\tau_K` out of `osgsStabPairing`. -/
 theorem osgsStabPairing_eq_sum_tau_mul (mu : Measure (EuclideanSpace ℝ ι))
@@ -881,7 +872,7 @@ attribute [local instance] TauCeti.PDE.instSeminormedAddCommGroupW1p TauCeti.PDE
 /-- Stabilized primal OSGS linear functional
 `L_{\mathrm{stab}}(v_h) = L(v_h) - \sum_K \langle \tau_K P^\perp f, \mathcal{L}_h^* v_h
 \rangle_K`. -/
-def osgsPrimalLinearForm (f : Lp ℝ 2 (mu.restrict Omega))
+@[nolint defsWithUnderscore] def osgsPrimalLinearForm (f : Lp ℝ 2 (mu.restrict Omega))
     {ιK : Type*} (mesh : Finset ιK) (cell : ιK → Set (EuclideanSpace ℝ ι)) (τ : ιK → ℝ)
     (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
     (L_h_star : TauCeti.W1p0 mu Omega 2 →L[ℝ] Lp ℝ 2 (mu.restrict Omega))
@@ -895,8 +886,7 @@ theorem osgsPrimalLinearForm_def (f : Lp ℝ 2 (mu.restrict Omega))
     (L_h_star : TauCeti.W1p0 mu Omega 2 →L[ℝ] Lp ℝ 2 (mu.restrict Omega))
     (v_h : TauCeti.W1p0 mu Omega 2) :
     osgsPrimalLinearForm f mesh cell τ W_h L_h_star v_h =
-      cdrForcing f v_h - osgsStabPairing mu mesh cell τ W_h f (L_h_star v_h) :=
-  rfl
+      cdrForcing f v_h - osgsStabPairing mu mesh cell τ W_h f (L_h_star v_h) := by rfl
 
 end LinearFormSection
 
@@ -911,6 +901,7 @@ attribute [local instance] TauCeti.PDE.instSeminormedAddCommGroupW1p TauCeti.PDE
 /-- Stabilized primal OSGS bilinear form
 `B_{\mathrm{stab}}(u_h, v_h) = B(u_h, v_h) - \sum_K \langle \tau_K P^\perp(\mathcal{L}_h u_h),
 \mathcal{L}_h^* v_h \rangle_K`. -/
+@[nolint defsWithUnderscore]
 def osgsPrimalBilinearForm (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     {ιK : Type*} (mesh : Finset ιK) (cell : ιK → Set (EuclideanSpace ℝ ι)) (τ : ιK → ℝ)
     (W_h : Submodule ℝ (Lp ℝ 2 (mu.restrict Omega))) [CompleteSpace W_h]
@@ -927,13 +918,12 @@ theorem osgsPrimalBilinearForm_def (k : ℝ) (a : EuclideanSpace ℝ ι → Eucl
     (u_h v_h : TauCeti.W1p0 mu Omega 2) :
     osgsPrimalBilinearForm k a s mesh cell τ W_h L_h L_h_star u_h v_h =
       cdrPrimalForm k a s u_h v_h -
-        osgsStabPairing mu mesh cell τ W_h (L_h u_h) (L_h_star v_h) :=
-  rfl
+        osgsStabPairing mu mesh cell τ W_h (L_h u_h) (L_h_star v_h) := by rfl
 
 /-- Residual-stabilized discrete OSGS primal solution predicate: find `u_h \in V_h` such that
 `B(u_h, v_h) + \sum_K \langle \tau_K P^\perp(f - \mathcal{L}_h u_h), \mathcal{L}_h^* v_h
 \rangle_K = L(v_h)` for all `v_h \in V_h`. -/
-def IsOSGSPrimalSolution (V_h : Submodule ℝ (TauCeti.W1p0 mu Omega 2))
+@[nolint defsWithUnderscore] def IsOSGSPrimalSolution (V_h : Submodule ℝ (TauCeti.W1p0 mu Omega 2))
     (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (f : Lp ℝ 2 (mu.restrict Omega))
     {ιK : Type*} (mesh : Finset ιK) (cell : ιK → Set (EuclideanSpace ℝ ι)) (τ : ιK → ℝ)
@@ -957,8 +947,7 @@ theorem isOSGSPrimalSolution_def (V_h : Submodule ℝ (TauCeti.W1p0 mu Omega 2))
       u_h ∈ V_h ∧ ∀ v_h ∈ V_h,
         cdrPrimalForm k a s u_h v_h +
             osgsStabPairing mu mesh cell τ W_h (f - L_h u_h) (L_h_star v_h) =
-          cdrForcing f v_h :=
-  Iff.rfl
+          cdrForcing f v_h := by rfl
 
 /-- **Equivalence of residual-stabilized and `B_{\mathrm{stab}} = L_{\mathrm{stab}}` OSGS forms**:
 for any measurable partition of `\Omega`, `u_h` solves the residual-stabilized OSGS formulation if
@@ -1023,7 +1012,8 @@ theorem osgsPrimalBilinearForm_eq_linear_of_exact
     (hstrong : L_h u = f) (v : TauCeti.W1p0 mu Omega 2) :
     osgsPrimalBilinearForm k a s mesh cell τ W_h L_h L_h_star u v =
       osgsPrimalLinearForm f mesh cell τ W_h L_h_star v := by
-  rw [osgsPrimalBilinearForm_def, osgsPrimalLinearForm_def, hweak v, hstrong]
+  rw [osgsPrimalBilinearForm_def, osgsPrimalLinearForm_def,
+    (isWeakPrimalCDR_def k a s f u).mp hweak v, hstrong]
 
 /-- **Stabilized Galerkin orthogonality**: when `u` is a consistent exact solution (`B(u, ·) = L`
 and `L_h u = f`) and `u_h` solves the stabilized OSGS primal formulation,
@@ -1116,23 +1106,13 @@ theorem cdrPrimalForm_neg_swap (k : ℝ)
         TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x ∂mu =
       ∫ x in Omega, ⟪a x, TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x⟫_ℝ *
         TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu := by
-    have hneg : ∫ x in Omega, ⟪(-a) x, TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ *
-          TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x ∂mu =
-        -∫ x in Omega, TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x *
-          ⟪a x, TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ ∂mu := by
-      rw [← integral_neg]
-      refine integral_congr_ae (ae_of_all _ fun x ↦ ?_)
-      simp only [Pi.neg_apply, inner_neg_left]; ring
-    rw [hneg, hskew]
+    rw [hskew, ← integral_neg]
+    exact integral_congr_ae (ae_of_all _ fun x ↦ by simp only [Pi.neg_apply, inner_neg_left]; ring)
   have hreact_eq : ∫ x in Omega, s * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x *
         TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x ∂mu =
       ∫ x in Omega, s * TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x *
         TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu :=
     integral_congr_ae (ae_of_all _ fun x ↦ by ring)
-  have hL1 := integral_add hd1 hc1
-  have hL2 := integral_add (hd1.add hc1) hr1
-  have hR1 := integral_add hd2 hc2
-  have hR2 := integral_add (hd2.add hc2) hr2
   have hL : (∫ x in Omega,
       (k * ⟪TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x,
             TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x⟫_ℝ +
@@ -1146,7 +1126,7 @@ theorem cdrPrimalForm_neg_swap (k : ℝ)
           TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x ∂mu) +
       (∫ x in Omega, s * TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x *
           TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x ∂mu) :=
-    hL2.trans (congrArg (· + _) hL1)
+    (integral_add (hd1.add hc1) hr1).trans (congrArg (· + _) (integral_add hd1 hc1))
   have hR : (∫ x in Omega,
       (k * ⟪TauCeti.W1p.gradient (u : TauCeti.W1p mu Omega 2) x,
             TauCeti.W1p.gradient (v : TauCeti.W1p mu Omega 2) x⟫_ℝ +
@@ -1160,7 +1140,7 @@ theorem cdrPrimalForm_neg_swap (k : ℝ)
           TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) +
       (∫ x in Omega, s * TauCeti.W1p.value (u : TauCeti.W1p mu Omega 2) x *
           TauCeti.W1p.value (v : TauCeti.W1p mu Omega 2) x ∂mu) :=
-    hR2.trans (congrArg (· + _) hR1)
+    (integral_add (hd2.add hc2) hr2).trans (congrArg (· + _) (integral_add hd2 hc2))
   rw [cdrPrimalForm_eq_setIntegral, cdrPrimalForm_eq_setIntegral, hL, hR,
     hdiff_eq, hconv_eq, hreact_eq]
 
@@ -1174,6 +1154,56 @@ variable {ι : Type*} [Fintype ι]
 attribute [local instance 2000] TauCeti.W1p0.instNormedAddCommGroup
   TauCeti.W1p0.instInnerProductSpace
 attribute [local instance] TauCeti.PDE.instSeminormedAddCommGroupW1p TauCeti.PDE.instNormedSpaceW1p
+
+/-- Element-wise primal CDR bilinear form `B_K(u, v)` on `H^1(K)` (no boundary vanishing
+assumed on `u` or `v`). -/
+@[nolint defsWithUnderscore]
+def elemCDRForm [DecidableEq ι] (K : Opens (EuclideanSpace ℝ ι)) (k : ℝ)
+    (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
+    (u v : TauCeti.W1p mu K 2) : ℝ :=
+  cdrBilinearFormW1p (Omega := K) k a s u v
+
+/-- Definitional unfolding of `elemCDRForm`. -/
+theorem elemCDRForm_def [DecidableEq ι] (K : Opens (EuclideanSpace ℝ ι)) (k : ℝ)
+    (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
+    (u v : TauCeti.W1p mu K 2) :
+    elemCDRForm K k a s u v = cdrBilinearFormW1p (Omega := K) k a s u v := by rfl
+
+/-- **One-sided element-wise Green's identity (`main.tex`, line 207)**: for a subgrid scale
+`u' \in H^1_0(K)` vanishing on `\partial K` and an arbitrary coarse function `v_h \in H^1(K)`
+(not vanishing on `\partial K`) with `C^2(K)` representative `w_v` (`\Delta w_v \in L^2(K)`),
+`B_K(u', v_h) = \langle u', \mathcal{L}^* w_v \rangle_K`. -/
+theorem elemCDRForm_eq_elemInner_cdrAdjointOp [DecidableEq ι]
+    (K : Opens (EuclideanSpace ℝ ι)) (k : ℝ)
+    {a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι} (s : ℝ)
+    (ha_meas : AEStronglyMeasurable a (mu.restrict K))
+    {beta : ℝ} (ha_bound : ∀ x ∈ (K : Set (EuclideanSpace ℝ ι)), ‖a x‖ ≤ beta)
+    (hdiv : IsWeakDivFreeOn mu K a)
+    (u' : TauCeti.W1p0 mu K 2) {v_h : TauCeti.W1p mu K 2} {w_v : EuclideanSpace ℝ ι → ℝ}
+    (hw_v : ContDiffOn ℝ 2 w_v K) (hv_h : TauCeti.W1p.value v_h =ᵐ[mu.restrict K] w_v)
+    (hΔv : MemLp (Δ w_v) 2 (mu.restrict K)) :
+    elemCDRForm K k a s (u' : TauCeti.W1p mu K 2) v_h =
+      elemInner mu K (TauCeti.W1p.value (u' : TauCeti.W1p mu K 2)) (cdrAdjointOp k a s w_v) := by
+  rw [elemCDRForm_def, elemInner_def]
+  exact cdrBilinearFormW1p_w1p0_eq_setIntegral_cdrAdjointOp k s ha_meas ha_bound hdiv u'
+    hw_v hv_h hΔv
+
+/-- **One-sided element-wise Green's identity (`main.tex`, line 217)**: for a coarse function
+`u_h \in H^1(K)` (not vanishing on `\partial K`) with `C^2(K)` representative `w_u`
+(`\Delta w_u \in L^2(K)`) and a subgrid test function `v' \in H^1_0(K)` vanishing on
+`\partial K`, `B_K(u_h, v') = \langle \mathcal{L} w_u, v' \rangle_K`. -/
+theorem elemCDRForm_eq_elemInner_cdrStrongOp [DecidableEq ι]
+    (K : Opens (EuclideanSpace ℝ ι)) (k : ℝ)
+    (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
+    (ha_meas : AEStronglyMeasurable a (mu.restrict K))
+    {beta : ℝ} (ha_bound : ∀ x ∈ (K : Set (EuclideanSpace ℝ ι)), ‖a x‖ ≤ beta)
+    {u_h : TauCeti.W1p mu K 2} {w_u : EuclideanSpace ℝ ι → ℝ}
+    (hw_u : ContDiffOn ℝ 2 w_u K) (hu_h : TauCeti.W1p.value u_h =ᵐ[mu.restrict K] w_u)
+    (hΔu : MemLp (Δ w_u) 2 (mu.restrict K)) (v' : TauCeti.W1p0 mu K 2) :
+    elemCDRForm K k a s u_h (v' : TauCeti.W1p mu K 2) =
+      elemInner mu K (cdrStrongOp k a s w_u) (TauCeti.W1p.value (v' : TauCeti.W1p mu K 2)) := by
+  rw [elemCDRForm_def, elemInner_def]
+  exact cdrBilinearFormW1p_eq_setIntegral_cdrStrongOp k a s hw_u hu_h hΔu ha_meas ha_bound v'
 
 /-- **Element-wise integration by parts for subgrid functions vanishing on element boundaries**:
 for an open element `K`, divergence-free velocity `a` on `K`, and functions `u', v \in H^1_0(K)`
@@ -1195,27 +1225,17 @@ theorem elemInner_cdrStrongOp_eq_cdrAdjointOp
     elemInner mu K (cdrStrongOp k a s w_u) w_v =
       elemInner mu K w_u (cdrAdjointOp k a s w_v) := by
   classical
-  have ha_neg_meas : AEStronglyMeasurable (-a) (mu.restrict K) := ha_meas.neg
-  have ha_neg_bound : ∀ x ∈ (K : Set (EuclideanSpace ℝ ι)), ‖(-a) x‖ ≤ beta := fun x hx ↦ by
-    rw [Pi.neg_apply, norm_neg]; exact ha_bound x hx
-  have hgreen1 := cdrPrimalForm_eq_setIntegral_cdrStrongOp (mu := mu) (Omega := K) k a s
-    hw_u hu' hΔu ha_meas ha_bound v
-  have hgreen2 := cdrPrimalForm_eq_setIntegral_cdrStrongOp (mu := mu) (Omega := K) k (-a) s
-    hw_v hv hΔv ha_neg_meas ha_neg_bound u'
-  have hadj := cdrPrimalForm_neg_swap (mu := mu) (Omega := K) k s ha_meas ha_bound hdiv u' v
-  have h1 : elemInner mu K (cdrStrongOp k a s w_u) w_v =
-      cdrPrimalForm (mu := mu) (Omega := K) k a s u' v := by
-    rw [hgreen1, elemInner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [hv] with x hx
-    rw [hx]
-  have h2 : elemInner mu K w_u (cdrAdjointOp k a s w_v) =
-      cdrPrimalForm (mu := mu) (Omega := K) k (-a) s v u' := by
-    rw [hgreen2, elemInner_def]
-    refine integral_congr_ae ?_
-    filter_upwards [hu'] with x hx
-    rw [cdrAdjointOp_eq_cdrStrongOp_neg, hx, mul_comm]
-  rw [h1, h2, hadj]
+  have h1 := elemCDRForm_eq_elemInner_cdrStrongOp K k a s ha_meas ha_bound hw_u hu' hΔu v
+  have h2 := elemCDRForm_eq_elemInner_cdrAdjointOp K k s ha_meas ha_bound hdiv u' hw_v hv hΔv
+  have hL : elemInner mu K (cdrStrongOp k a s w_u) w_v =
+      elemCDRForm K k a s (u' : TauCeti.W1p mu K 2) (v : TauCeti.W1p mu K 2) := by
+    rw [h1, elemInner_def, elemInner_def]
+    exact integral_congr_ae (by filter_upwards [hv] with x hx; rw [hx])
+  have hR : elemInner mu K w_u (cdrAdjointOp k a s w_v) =
+      elemCDRForm K k a s (u' : TauCeti.W1p mu K 2) (v : TauCeti.W1p mu K 2) := by
+    rw [h2, elemInner_def, elemInner_def]
+    exact integral_congr_ae (by filter_upwards [hu'] with x hx; rw [hx])
+  exact hL.trans hR.symm
 
 end ElementwiseGreensIdentity
 
@@ -1298,6 +1318,7 @@ attribute [local instance] TauCeti.PDE.instSeminormedAddCommGroupW1p TauCeti.PDE
 /-- Coupled two-field implicit OSGS primal system for `(u_h, \xi_h) \in V_h \times W_h`, where
 `\xi_h = P_h(f - \mathcal{L}_h u_h)` is the `L^2` projection of the primal finite element
 residual onto `W_h`. -/
+@[nolint defsWithUnderscore]
 def IsCoupledOSGSPrimalSystem [DecidableEq ι] (V_h : Submodule ℝ (TauCeti.W1p0 mu Omega 2))
     (k : ℝ) (a : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι) (s : ℝ)
     (f : Lp ℝ 2 (mu.restrict Omega))
@@ -1333,8 +1354,7 @@ theorem isCoupledOSGSPrimalSystem_def [DecidableEq ι]
             cdrForcing f v_h - (∑ K ∈ mesh, τ K * elemInner mu (cell K) f (L_h_star v_h))) ∧
         (∀ ζ_h ∈ W_h,
           brokenInner mu mesh cell (L_h u_h) ζ_h + brokenInner mu mesh cell ξ_h ζ_h =
-            brokenInner mu mesh cell f ζ_h) :=
-  Iff.rfl
+            brokenInner mu mesh cell f ζ_h) := by rfl
 
 /-- **Equivalence of the single-field OSGS formulation and the coupled implicit projection system**:
 `u_h` solves `IsOSGSPrimalSolution` if and only if there exists (a unique) `\xi_h \in W_h` solving
@@ -1361,39 +1381,28 @@ theorem isOSGSPrimalSolution_iff_coupled [DecidableEq ι]
     refine and_congr_right fun _ ↦ forall₂_congr fun ζ_h _ ↦ ?_
     have hsub : brokenInner mu mesh cell (f - L_h u_h : Lp ℝ 2 (mu.restrict Omega)) ζ_h =
         brokenInner mu mesh cell f ζ_h - brokenInner mu mesh cell (L_h u_h) ζ_h := by
-      rw [brokenInner_def]
-      have hterm : ∀ K ∈ mesh,
-          elemInner mu (cell K) (f - L_h u_h : Lp ℝ 2 (mu.restrict Omega)) ζ_h =
-            elemInner mu (cell K) f ζ_h - elemInner mu (cell K) (L_h u_h) ζ_h :=
-        fun K hK ↦ elemInner_sub_lp hpart f (L_h u_h) ζ_h hK
-      rw [Finset.sum_congr rfl hterm, Finset.sum_sub_distrib, ← brokenInner_def,
-        ← brokenInner_def]
+      simp only [brokenInner_def, ← Finset.sum_sub_distrib]
+      exact Finset.sum_congr rfl fun K hK ↦ elemInner_sub_lp hpart f (L_h u_h) ζ_h hK
     rw [hsub]
-    constructor <;> intro h <;> linarith
+    exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
   have hstab_eq : ∀ v_h : TauCeti.W1p0 mu Omega 2,
       osgsStabPairing mu mesh cell τ W_h (f - L_h u_h) (L_h_star v_h) =
         (∑ K ∈ mesh, τ K * elemInner mu (cell K) f (L_h_star v_h)) -
         (∑ K ∈ mesh, τ K * elemInner mu (cell K) (L_h u_h) (L_h_star v_h)) -
         (∑ K ∈ mesh, τ K * elemInner mu (cell K) (osgsProj W_h (f - L_h u_h)) (L_h_star v_h)) := by
     intro v_h
+    rw [osgsStabPairing_eq_sum_tau_mul]
     calc
-      osgsStabPairing mu mesh cell τ W_h (f - L_h u_h) (L_h_star v_h)
+      (∑ K ∈ mesh, τ K * elemInner mu (cell K) (osgsOrthProj W_h (f - L_h u_h)) (L_h_star v_h))
           = ∑ K ∈ mesh,
-              τ K * elemInner mu (cell K) (osgsOrthProj W_h (f - L_h u_h)) (L_h_star v_h) :=
-            osgsStabPairing_eq_sum_tau_mul mu mesh cell τ W_h (f - L_h u_h) (L_h_star v_h)
-      _ = ∑ K ∈ mesh,
-            ((τ K * elemInner mu (cell K) f (L_h_star v_h) -
-              τ K * elemInner mu (cell K) (L_h u_h) (L_h_star v_h)) -
-              τ K * elemInner mu (cell K) (osgsProj W_h (f - L_h u_h)) (L_h_star v_h)) :=
+              ((τ K * elemInner mu (cell K) f (L_h_star v_h) -
+                τ K * elemInner mu (cell K) (L_h u_h) (L_h_star v_h)) -
+                τ K * elemInner mu (cell K) (osgsProj W_h (f - L_h u_h)) (L_h_star v_h)) :=
             Finset.sum_congr rfl fun K hK ↦ by
               have h1 := elemInner_osgsOrthProj_lp hpart W_h (f - L_h u_h) (L_h_star v_h) hK
               have h2 := elemInner_sub_lp hpart f (L_h u_h) (L_h_star v_h) hK
               linear_combination τ K * h1 + τ K * h2
-      _ = (∑ K ∈ mesh, τ K * elemInner mu (cell K) f (L_h_star v_h)) -
-            (∑ K ∈ mesh, τ K * elemInner mu (cell K) (L_h u_h) (L_h_star v_h)) -
-            (∑ K ∈ mesh,
-              τ K * elemInner mu (cell K) (osgsProj W_h (f - L_h u_h)) (L_h_star v_h)) := by
-            simp only [Finset.sum_sub_distrib]
+      _ = _ := by simp only [Finset.sum_sub_distrib]
   constructor
   · rintro ⟨hu_h, hvar⟩
     refine ⟨osgsProj W_h (f - L_h u_h), hu_h, (hproj_iff _).mpr rfl |>.1, fun v_h hv_h ↦ ?_,
@@ -1409,7 +1418,7 @@ section MatrixStaticCondensation
 
 /-- Block matrix system `[[K, -P_\tau], [D, M]] [u_n, \xi_n]^T = [F_\tau, F]^T` arising from the
 implicit OSGS projection discretization. -/
-def IsCoupledOSGSMatrixSystem {n m : Type*} [Fintype n] [Fintype m]
+@[nolint defsWithUnderscore] def IsCoupledOSGSMatrixSystem {n m : Type*} [Fintype n] [Fintype m]
     (K : Matrix n n ℝ) (P_τ : Matrix n m ℝ) (D : Matrix m n ℝ)
     (M : Matrix m m ℝ) (F_τ u_n : n → ℝ) (F ξ_n : m → ℝ) : Prop :=
   K *ᵥ u_n - P_τ *ᵥ ξ_n = F_τ ∧ D *ᵥ u_n + M *ᵥ ξ_n = F
@@ -1419,8 +1428,7 @@ theorem isCoupledOSGSMatrixSystem_def {n m : Type*} [Fintype n] [Fintype m]
     (K : Matrix n n ℝ) (P_τ : Matrix n m ℝ) (D : Matrix m n ℝ)
     (M : Matrix m m ℝ) (F_τ u_n : n → ℝ) (F ξ_n : m → ℝ) :
     IsCoupledOSGSMatrixSystem K P_τ D M F_τ u_n F ξ_n ↔
-      K *ᵥ u_n - P_τ *ᵥ ξ_n = F_τ ∧ D *ᵥ u_n + M *ᵥ ξ_n = F :=
-  Iff.rfl
+      K *ᵥ u_n - P_τ *ᵥ ξ_n = F_τ ∧ D *ᵥ u_n + M *ᵥ ξ_n = F := by rfl
 
 /-- **Static condensation of the implicit projection degrees of freedom**: whenever the mass
 matrix `M` has a unit determinant, `(u_n, \xi_n)` solves the coupled block OSGS system if and only
@@ -1437,29 +1445,21 @@ theorem isCoupledOSGSMatrixSystem_iff_condensed {n m : Type*} [Fintype n] [Finty
   constructor
   · rintro ⟨h1, h2⟩
     have hξ : ξ_n = M⁻¹ *ᵥ (F - D *ᵥ u_n) := by
-      have hMξ : M *ᵥ ξ_n = F - D *ᵥ u_n := eq_sub_of_add_eq' h2
-      calc
-        ξ_n = (M⁻¹ * M) *ᵥ ξ_n := by rw [Matrix.nonsing_inv_mul M hM, one_mulVec]
-        _ = M⁻¹ *ᵥ (M *ᵥ ξ_n) := (Matrix.mulVec_mulVec _ _ _).symm
-        _ = M⁻¹ *ᵥ (F - D *ᵥ u_n) := by rw [hMξ]
+      rw [← eq_sub_of_add_eq' h2, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul M hM, one_mulVec]
     refine ⟨?_, hξ⟩
     rw [Matrix.add_mulVec, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     have hPξ : P_τ *ᵥ (M⁻¹ *ᵥ (D *ᵥ u_n)) = P_τ *ᵥ (M⁻¹ *ᵥ F) - P_τ *ᵥ ξ_n := by
-      rw [hξ, Matrix.mulVec_sub, Matrix.mulVec_sub]
-      abel
-    rw [hPξ, Matrix.mulVec_mulVec]
-    have h1' : K *ᵥ u_n = F_τ + P_τ *ᵥ ξ_n := sub_eq_iff_eq_add.mp h1
-    rw [h1']
+      rw [hξ, Matrix.mulVec_sub, Matrix.mulVec_sub]; abel
+    rw [hPξ, Matrix.mulVec_mulVec, sub_eq_iff_eq_add.mp h1]
     abel
   · rintro ⟨hcond, rfl⟩
     refine ⟨?_, ?_⟩
     · rw [Matrix.add_mulVec, Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
         ← Matrix.mulVec_mulVec] at hcond
       rw [Matrix.mulVec_sub, Matrix.mulVec_sub]
-      have h1 : K *ᵥ u_n - (P_τ *ᵥ (M⁻¹ *ᵥ F) - P_τ *ᵥ (M⁻¹ *ᵥ (D *ᵥ u_n))) =
-          K *ᵥ u_n + P_τ *ᵥ (M⁻¹ *ᵥ (D *ᵥ u_n)) - P_τ *ᵥ (M⁻¹ *ᵥ F) := by
-        abel
-      rw [h1, hcond, add_sub_cancel_right]
+      calc K *ᵥ u_n - (P_τ *ᵥ (M⁻¹ *ᵥ F) - P_τ *ᵥ (M⁻¹ *ᵥ (D *ᵥ u_n)))
+          = K *ᵥ u_n + P_τ *ᵥ (M⁻¹ *ᵥ (D *ᵥ u_n)) - P_τ *ᵥ (M⁻¹ *ᵥ F) := by abel
+        _ = F_τ := by rw [hcond, add_sub_cancel_right]
     · rw [Matrix.mulVec_mulVec, Matrix.mul_nonsing_inv M hM, one_mulVec, add_sub_cancel]
 
 /-- When `P_\tau = B` and `D = -B^T`, the static condensation matrix `K + P_\tau M^{-1} D` equals

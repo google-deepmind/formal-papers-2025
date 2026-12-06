@@ -73,7 +73,7 @@ of solutions" (`arXiv:2504.09661v1`).
 See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -98,15 +98,16 @@ noncomputable def baxterC (K k : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `baxterA`. -/
 theorem baxterA_def (K k : ℝ) :
-    baxterA K k = ∫ x in (0 : ℝ)..(2 * K), 1 / √(1 + k ^ 2 * Real.sinh x ^ 2) := rfl
+    baxterA K k = ∫ x in (0 : ℝ)..(2 * K), 1 / √(1 + k ^ 2 * Real.sinh x ^ 2) := by rfl
 
 /-- Definitional unfolding of `baxterB`. -/
 theorem baxterB_def (K k : ℝ) :
-    baxterB K k = ∫ x in (0 : ℝ)..(2 * K), Real.tanh x ^ 2 / √(1 + k ^ 2 * Real.sinh x ^ 2) := rfl
+    baxterB K k = ∫ x in (0 : ℝ)..(2 * K), Real.tanh x ^ 2 / √(1 + k ^ 2 * Real.sinh x ^ 2) := by
+  rfl
 
 /-- Definitional unfolding of `baxterC`. -/
 theorem baxterC_def (K k : ℝ) :
-    baxterC K k = Real.tanh (2 * K) / √(1 + k ^ 2 * Real.sinh (2 * K) ^ 2) := rfl
+    baxterC K k = Real.tanh (2 * K) / √(1 + k ^ 2 * Real.sinh (2 * K) ^ 2) := by rfl
 
 private lemma one_add_sq_sinh_pos (k x : ℝ) : 0 < 1 + k ^ 2 * Real.sinh x ^ 2 := by positivity
 
@@ -593,10 +594,10 @@ noncomputable def baxterALow (k : ℝ) : ℝ := (2 / π) * legendreEc k
 noncomputable def baxterBLow (k : ℝ) : ℝ := (2 / π) * (1 - k ^ 2) * legendreK k
 
 /-- Definitional unfolding of `baxterALow`. -/
-theorem baxterALow_def (k : ℝ) : baxterALow k = (2 / π) * legendreEc k := rfl
+theorem baxterALow_def (k : ℝ) : baxterALow k = (2 / π) * legendreEc k := by rfl
 
 /-- Definitional unfolding of `baxterBLow`. -/
-theorem baxterBLow_def (k : ℝ) : baxterBLow k = (2 / π) * (1 - k ^ 2) * legendreK k := rfl
+theorem baxterBLow_def (k : ℝ) : baxterBLow k = (2 / π) * (1 - k ^ 2) * legendreK k := by rfl
 
 /-- First coupled ODE for the low-temperature branch:
 $k a'(k) = a(k) - c(k)$ with $c(k) = \frac{2}{\pi} \mathcal{K}(k)$. -/
@@ -809,11 +810,11 @@ noncomputable def baxterBHigh (k : ℝ) : ℝ :=
 /-- Definitional unfolding of `baxterAHigh`. -/
 theorem baxterAHigh_def (k : ℝ) :
     baxterAHigh k =
-      (2 / π) * (legendreEc (1 / k) - (1 - (1 / k) ^ 2) * legendreK (1 / k)) / (1 / k) := rfl
+      (2 / π) * (legendreEc (1 / k) - (1 - (1 / k) ^ 2) * legendreK (1 / k)) / (1 / k) := by rfl
 
 /-- Definitional unfolding of `baxterBHigh`. -/
 theorem baxterBHigh_def (k : ℝ) :
-    baxterBHigh k = -(2 / π) * (1 - (1 / k) ^ 2) * legendreK (1 / k) / (1 / k) := rfl
+    baxterBHigh k = -(2 / π) * (1 - (1 / k) ^ 2) * legendreK (1 / k) / (1 / k) := by rfl
 
 /-- First coupled ODE for the high-temperature branch ($1 < k$):
 $k a'(k) = a(k) - c(k)$ with $c(k) = \frac{2}{\pi k} \mathcal{K}(1/k)$. -/
@@ -901,16 +902,16 @@ noncomputable def baxterBUnified (k : ℝ) : ℝ :=
   2 * (1 - k) * legendreK (landenModulus k) / π
 
 /-- Definitional unfolding of `landenModulus`. -/
-theorem landenModulus_def (k : ℝ) : landenModulus k = 2 * √k / (1 + k) := rfl
+theorem landenModulus_def (k : ℝ) : landenModulus k = 2 * √k / (1 + k) := by rfl
 
 /-- Definitional unfolding of `baxterAUnified`. -/
 theorem baxterAUnified_def (k : ℝ) :
     baxterAUnified k =
-      ((1 + k) * legendreEc (landenModulus k) + (1 - k) * legendreK (landenModulus k)) / π := rfl
+      ((1 + k) * legendreEc (landenModulus k) + (1 - k) * legendreK (landenModulus k)) / π := by rfl
 
 /-- Definitional unfolding of `baxterBUnified`. -/
 theorem baxterBUnified_def (k : ℝ) :
-    baxterBUnified k = 2 * (1 - k) * legendreK (landenModulus k) / π := rfl
+    baxterBUnified k = 2 * (1 - k) * legendreK (landenModulus k) / π := by rfl
 
 /-- Invariance of the Landen modulus under $k \mapsto 1/k$ for $k > 0$. -/
 theorem landenModulus_one_div {k : ℝ} (hk : 0 < k) :

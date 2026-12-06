@@ -77,6 +77,7 @@ private lemma submatrix_mul_equiv {α β β' γ S : Type*} [Fintype β] [Fintype
   exact e.sum_comp fun b ↦ A i b * B b j
 
 /-- Mode-reversal equivalence matching `TTSuffixIdx n k` with reversed modes `d - 1, …, k`. -/
+@[nolint defsWithUnderscore]
 def revSuffixEquiv (n : Fin d → ℕ) (k : ℕ) :
     TTSuffixIdx n k ≃ ((j : Fin (d - k)) → Fin (n ⟨d - 1 - j.1, by omega⟩)) where
   toFun I₂ j := Fin.cast (congr_arg n (Fin.ext (by dsimp; omega))) (I₂ ⟨d - k - 1 - j.1, by omega⟩)
@@ -90,6 +91,7 @@ section SuffixKRP
 variable [CommMonoid R] (Ω : (j : Fin d) → Matrix (Fin (n j)) (Fin ℓ) R)
 
 /-- Khatri–Rao product of sketch factor matrices `Ω` across suffix modes `k, …, d - 1`. -/
+@[nolint defsWithUnderscore]
 def suffixKRP (k : ℕ) : Matrix (TTSuffixIdx n k) (Fin ℓ) R :=
   piKhatriRao fun j : Fin (d - k) ↦ Ω ⟨k + j.1, by omega⟩
 
@@ -137,6 +139,7 @@ variable [CommSemiring R] (T : TTDecomposition d n r R)
   (Ω : (j : Fin d) → Matrix (Fin (n j)) (Fin ℓ) R)
 
 /-- Direct multi-core KRP partial contraction `H(X_{k:d}) (Ω_d ⊙ ⋯ ⊙ Ω_k)`. -/
+@[nolint defsWithUnderscore]
 def krpPartialContractionDirect (k : ℕ) (hk : k ≤ d) :
     Matrix (Fin (r ⟨k, by omega⟩)) (Fin ℓ) R :=
   suffixHorizUnfold T k hk * suffixKRP Ω k
@@ -149,6 +152,7 @@ theorem krpPartialContractionDirect_def (k : ℕ) (hk : k ≤ d) :
       (suffixHorizUnfold T k hk * suffixKRP Ω k) α c := by rfl
 
 /-- Right-to-left sequential MTTKRP partial contractions `W_k = H(X_k) [W_{k+1} ⊙ Ω_k]`. -/
+@[nolint defsWithUnderscore]
 def krpPartialContractionsRL (k : ℕ) (hk : k ≤ d) :
     Matrix (Fin (r ⟨k, by omega⟩)) (Fin ℓ) R :=
   if hlt : k < d then
@@ -269,6 +273,7 @@ section LRContraction
 variable [CommMonoid R]
 
 /-- Khatri–Rao product of sketch factor matrices `Ω` across prefix modes `0, …, k - 1`. -/
+@[nolint defsWithUnderscore]
 def prefixKRP (Ω : (j : Fin d) → Matrix (Fin (n j)) (Fin ℓ) R) (k : ℕ) (hk : k ≤ d) :
     Matrix (TTPrefixIdx n k hk) (Fin ℓ) R :=
   piKhatriRao fun i : Fin k ↦ Ω (Fin.castLE hk i)
@@ -296,6 +301,7 @@ variable [CommSemiring R] (T : TTDecomposition d n r R)
   (Ω : (j : Fin d) → Matrix (Fin (n j)) (Fin ℓ) R)
 
 /-- Left-to-right sequential KRP partial contractions dual to `krpPartialContractionsRL`. -/
+@[nolint defsWithUnderscore]
 def krpPartialContractionsLR :
     (k : ℕ) → (hk : k ≤ d) → Matrix (Fin (r ⟨k, by omega⟩)) (Fin ℓ) R
   | 0, _ => of fun β _ ↦ if β.1 = 0 then 1 else 0
@@ -339,20 +345,24 @@ end LRContractionAlg
 
 section PartContFlops
 /-- Initial matrix-product flop count `2 * n * r * ℓ` for the rightmost core contraction. -/
+@[nolint defsWithUnderscore]
 def partContInitFlops (n r ℓ : ℕ) : ℕ := 2 * n * r * ℓ
 theorem partContInitFlops_def (n r ℓ : ℕ) : partContInitFlops n r ℓ = 2 * n * r * ℓ := by rfl
 
 /-- Exact single-mode MTTKRP flop count `2 * n * r ^ 2 * ℓ + 2 * r ^ 2 * ℓ` at an interior mode. -/
+@[nolint defsWithUnderscore]
 def partContMTTKRPFlops (n r ℓ : ℕ) : ℕ := 2 * n * r ^ 2 * ℓ + 2 * r ^ 2 * ℓ
 theorem partContMTTKRPFlops_def (n r ℓ : ℕ) :
     partContMTTKRPFlops n r ℓ = 2 * n * r ^ 2 * ℓ + 2 * r ^ 2 * ℓ := by rfl
 
 /-- Leading-order single-mode MTTKRP flop count `2 * n * r ^ 2 * ℓ`. -/
+@[nolint defsWithUnderscore]
 def partContStepFlops (n r ℓ : ℕ) : ℕ := 2 * n * r ^ 2 * ℓ
 theorem partContStepFlops_def (n r ℓ : ℕ) : partContStepFlops n r ℓ = 2 * n * r ^ 2 * ℓ := by rfl
 
 /-- Exact flop count of right-to-left KRP partial contractions from mode `t` to `d` including
 initialization and lower-order MTTKRP terms. -/
+@[nolint defsWithUnderscore]
 def partContExactFlops (d t n r ℓ : ℕ) : ℕ :=
   partContInitFlops n r ℓ + ∑ _ ∈ Finset.Ico t d, partContMTTKRPFlops n r ℓ
 theorem partContExactFlops_def (d t n r ℓ : ℕ) : partContExactFlops d t n r ℓ =
@@ -366,6 +376,7 @@ theorem partContExactFlops_eq (d t n r ℓ : ℕ) :
 
 /-- Leading-order flop count `∑_{k=t}^{d-1} 2 * n * r ^ 2 * ℓ` of right-to-left KRP partial
 contractions. -/
+@[nolint defsWithUnderscore]
 def partContLeadingFlops (d t n r ℓ : ℕ) : ℕ :=
   ∑ _ ∈ Finset.Ico t d, partContStepFlops n r ℓ
 theorem partContLeadingFlops_def (d t n r ℓ : ℕ) :
@@ -466,6 +477,7 @@ theorem suffixHorizUnfold_congr {r₁ r₂ : Fin (d + 1) → ℕ}
 
 /-- Single left-to-right orthogonal-projection update replacing cores `(m, m + 1)` by
 `(Q, (Qᵀ V(T_m)) H(T_{m+1}))`. -/
+@[nolint defsWithUnderscore]
 def orthProjLRStep (T : TTDecomposition d n r ℝ) (m : ℕ) (hm : m + 1 < d) (ρ : ℕ)
     (Q : Matrix (Fin (n ⟨m, Nat.lt_of_succ_lt hm⟩) ×
       Fin (r ⟨m, Nat.lt_succ_of_lt (Nat.lt_of_succ_lt hm)⟩)) (Fin ρ) ℝ) :

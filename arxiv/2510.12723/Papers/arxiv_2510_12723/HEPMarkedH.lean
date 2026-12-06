@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,10 +17,10 @@ import Mathlib.Data.List.TakeWhile
 # Marked Weak Bar-Tableau Involution and `P` in `H` (`0 < d`)
 
 Formalizes Part 1(1) of Proposition `prop:P-H,P-E` (`psymTM_draft7.tex`, lines 582–620) of
-`arXiv:2510.12723` inside `namespace Papers.«arxiv-2510.12723»` under standard Lean axioms:
+`arXiv:2510.12723v1` inside `namespace Papers.arxiv_2510_12723` under standard Lean axioms:
 
 - `markedPwbtInv` ($\sigma^P_H$) on `Σ δ : {δ : PolyComp d // δ.IsSquarefree}, MarkedPWBT δ.1`,
-  whose fixed points biject with `MarkedRBT d` (`markedPwbtInv_fixed_equiv`).
+  whose fixed points biject with `MarkedRBT d` (`markedPwbtInvFixedEquiv`).
 - `PGen_eq_sum_squarefree_lastSize_HGen` and `evalBlock_PGen_eq_sum_squarefree_lastSize_HGen`.
 -/
 
@@ -854,7 +854,7 @@ theorem markedPwbtInv_neg_pow_length_sub_one (R : Type*) [CommRing R] {d : ℕ}
       neg_one_pow_succ, neg_neg]
 
 /-- Bijection between fixed points of `markedPwbtInv` and `MarkedRBT d` (`0 < d`). -/
-def markedPwbtInv_fixed_equiv (d : ℕ) (hd : 0 < d) :
+def markedPwbtInvFixedEquiv (d : ℕ) (hd : 0 < d) :
     {p : Σ δ : {δ : PolyComp d // δ.IsSquarefree}, MarkedPWBT δ.1 //
       markedPwbtInv p = p} ≃ MarkedRBT d :=
   (Equiv.subtypeEquiv (markedWbtGroupsEquiv d) fun p ↦ by
@@ -866,8 +866,8 @@ def markedPwbtInv_fixed_equiv (d : ℕ) (hd : 0 < d) :
 theorem markedPwbtInv_fixed_equiv_monom (d : ℕ) (hd : 0 < d)
     (x : {p : Σ δ : {δ : PolyComp d // δ.IsSquarefree}, MarkedPWBT δ.1 //
       markedPwbtInv p = p}) :
-    (markedPwbtInv_fixed_equiv d hd x).monom = x.1.2.monom := by
-  dsimp only [markedPwbtInv_fixed_equiv, Equiv.trans_apply, Equiv.subtypeEquiv_apply]
+    (markedPwbtInvFixedEquiv d hd x).monom = x.1.2.monom := by
+  dsimp only [markedPwbtInvFixedEquiv, Equiv.trans_apply, Equiv.subtypeEquiv_apply]
   rw [markedWBTGroupsFixedEquiv_monom]; exact wbtGroupsOfMarked_monom x.1
 
 /-- Proposition `prop:P-H,P-E` (1) for `0 < d`:
@@ -902,7 +902,7 @@ theorem PGen_eq_sum_squarefree_lastSize_HGen (R : Type*) [CommRing R] (d : ℕ) 
     (fun _ ↦ (1 : R)) hsum (coeff_PGen_eq_sum_markedRbtFiber d)
     markedPwbtInv markedPwbtInv_involutive (fun p ↦ markedPwbtInv_monom p)
     (fun _ hne ↦ markedPwbtInv_neg_pow_length_sub_one R hne)
-    (markedPwbtInv_fixed_equiv d hd) (markedPwbtInv_fixed_equiv_monom d hd)
+    (markedPwbtInvFixedEquiv d hd) (markedPwbtInv_fixed_equiv_monom d hd)
     (fun x ↦ ?_)).symm
   have hxG := (markedWBTGroupsInv_fixed_iff (markedWbtGroupsEquiv d x.1)).mp (by
     rw [← (markedWbtGroupsEquiv d).symm_apply_eq]; exact x.2)

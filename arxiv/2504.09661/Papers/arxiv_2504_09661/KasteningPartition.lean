@@ -46,7 +46,7 @@ Formalization of Subsection 7.4 (`chapter:6`, lines 5691–5760) of
 - Section 7 (`chapter:6`), Subsection 7.4, lines 5691–5760 of `arXiv:2504.09661v1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -164,7 +164,7 @@ noncomputable def kastVS (n : ℕ) (aDual b : ℝ) : QubitSpace n →ₗ[ℂ] Qu
 
 /-- Definitional formula for `kastVS`. -/
 theorem kastVS_def (n : ℕ) (aDual b : ℝ) :
-    kastVS n aDual b = kastVSProj n true aDual b * kastVSProj n false aDual b := rfl
+    kastVS n aDual b = kastVSProj n true aDual b * kastVSProj n false aDual b := by rfl
 
 private lemma kastExpJ_pair_eq_kaufmanPlaneRot (n : ℕ) (ν : Fin n) (θ : ℝ) :
     kastExpJ n ⟨2 * ν.val + 1, by omega⟩ ⟨2 * ν.val, by omega⟩ (θ : ℂ) =
@@ -216,7 +216,8 @@ theorem kastVSProj_eq_sectorEmbed (n : ℕ) (s : Bool) (aDual b : ℝ) :
       ((List.finRange n).map fun ν : Fin n ↦
         kastExpJ n ⟨2 * ν.val + 1, by omega⟩ ⟨2 * ν.val, by omega⟩
           (kaufmanSectorGamma n s aDual b ν : ℂ)).map emb := by
-    rw [List.map_map]; rfl
+    rw [List.map_map]
+    exact List.map_congr_left fun ν _ ↦ kastExpJProj_def n s _ _ _
   rw [hmap, hlist]
   intro A hA
   rcases List.mem_map.mp hA with ⟨ν, _, rfl⟩
@@ -825,17 +826,17 @@ noncomputable def kastUZ (n : ℕ) : QubitSpace n →ₗ[ℂ] QubitSpace n :=
 /-- Definitional formula for `kastRY`. -/
 theorem kastRY_def (n : ℕ) :
     kastRY n = (((2 : ℝ) ^ (-((n : ℝ) / 2)) : ℝ) : ℂ) •
-      (List.ofFn fun ν : Fin n ↦ (1 : QubitSpace n →ₗ[ℂ] QubitSpace n) + I • pauliYOp ν).prod :=
+      (List.ofFn fun ν : Fin n ↦ (1 : QubitSpace n →ₗ[ℂ] QubitSpace n) + I • pauliYOp ν).prod := by
   rfl
 
 /-- Definitional formula for `kastRYInv`. -/
 theorem kastRYInv_def (n : ℕ) :
     kastRYInv n = (((2 : ℝ) ^ (-((n : ℝ) / 2)) : ℝ) : ℂ) •
-      (List.ofFn fun ν : Fin n ↦ (1 : QubitSpace n →ₗ[ℂ] QubitSpace n) - I • pauliYOp ν).prod :=
+      (List.ofFn fun ν : Fin n ↦ (1 : QubitSpace n →ₗ[ℂ] QubitSpace n) - I • pauliYOp ν).prod := by
   rfl
 
 /-- Definitional formula for `kastUZ`. -/
-theorem kastUZ_def (n : ℕ) : kastUZ n = (List.ofFn fun ν : Fin n ↦ pauliZOp ν).prod := rfl
+theorem kastUZ_def (n : ℕ) : kastUZ n = (List.ofFn fun ν : Fin n ↦ pauliZOp ν).prod := by rfl
 
 private lemma kaufmanParity_eq_prod (n : ℕ) :
     kaufmanParity n = (List.ofFn fun ν : Fin n ↦ pauliXOp ν).prod := by
@@ -1052,7 +1053,7 @@ noncomputable def kastVY (n : ℕ) (aDual b : ℝ) : QubitSpace n →ₗ[ℂ] Qu
 
 /-- Definitional formula for `kastVY`. -/
 theorem kastVY_def (n : ℕ) (aDual b : ℝ) :
-    kastVY n aDual b = kastRY n * kastVS n aDual b * kastRYInv n := rfl
+    kastVY n aDual b = kastRY n * kastVS n aDual b * kastRYInv n := by rfl
 
 private lemma kastRY_conj_kaufmanProj (n : ℕ) (s : Bool) :
     kastRY n * kaufmanProj n s * kastRYInv n =
@@ -1352,7 +1353,9 @@ private lemma sum_parity_exp_bitSpin (n : ℕ) (w : Fin n → ℝ) :
   simp_rw [hprod]
   rw [← Fintype.prod_sum (fun ν b ↦ bitSpin b * Real.exp (bitSpin b * w ν))]
   refine Finset.prod_congr rfl fun ν _ ↦ ?_
-  rw [Fintype.sum_bool, bitSpin_true, bitSpin_false, neg_one_mul, one_mul, Real.sinh_eq]; ring
+  rw [Fintype.sum_bool, bitSpin_true, bitSpin_false, neg_one_mul, neg_one_mul, one_mul, one_mul,
+    Real.sinh_eq]
+  ring
 
 /-- **Exact four-product trace formula for $\mathrm{Tr}(V_Y^m)$** (eq. 5758):
 $\mathrm{Tr}(V_Y^m) = \frac{1}{2}[\prod_{\nu} 2\cosh(\frac{m}{2}\gamma_{2\nu-1})

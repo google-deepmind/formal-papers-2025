@@ -362,6 +362,7 @@ private lemma memℓp_quasiPeriodicPotential {v : ℝ → ℝ} (hv_per : Functio
 
 /-- Bounded $\ell^\infty(\mathbb{Z}; \mathbb{R})$ potential $n \mapsto v(\theta + n\omega)$
 associated with a continuous $1$-periodic hull function $v : \mathbb{R} \to \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def quasiPeriodicPotential (v : ℝ → ℝ) (hv_per : Function.Periodic v 1) (hv_cont : Continuous v)
     (ω θ : ℝ) : LInftyReal :=
   ⟨fun n : ℤ ↦ v (θ + (n : ℝ) * ω), memℓp_quasiPeriodicPotential hv_per hv_cont ω θ⟩
@@ -375,6 +376,7 @@ lemma quasiPeriodicPotential_apply (v : ℝ → ℝ) (hv_per : Function.Periodic
 /-- Bounded quasi-periodic discrete Schrödinger operator
 $(H_{\omega,\theta}\psi)_n = \psi_{n+1} + v(\theta + n\omega)\psi_n + \psi_{n-1}$ on
 $\ell^2(\mathbb{Z}; \mathbb{C})$. -/
+@[nolint defsWithUnderscore]
 def quasiPeriodicSchrodinger (v : ℝ → ℝ) (hv_per : Function.Periodic v 1) (hv_cont : Continuous v)
     (ω θ : ℝ) : L2Z →L[ℂ] L2Z :=
   JacobiOperator.discreteSchrodinger (quasiPeriodicPotential v hv_per hv_cont ω θ)
@@ -420,6 +422,7 @@ private lemma boxIndicator_apply (L : ℝ) (n : ℤ) :
 
 /-- Orthogonal cutoff projection onto the finite discrete box $\{n \in \mathbb{Z} : |n| \le L\}$
 in $\ell^2(\mathbb{Z}; \mathbb{C})$. -/
+@[nolint defsWithUnderscore]
 def boxCutoff (L : ℝ) : L2Z →L[ℂ] L2Z :=
   diagMulL2 (boxIndicator L)
 

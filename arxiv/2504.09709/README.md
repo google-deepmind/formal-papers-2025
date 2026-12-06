@@ -39,7 +39,6 @@ Rather than duplicating symmetric-group, composition, and descent-algebra founda
 
 | Module | Source Coverage | Key Declarations |
 | :--- | :--- | :--- |
-| [`Papers/arxiv_2504_09709.lean`](Papers/arxiv_2504_09709/) | Umbrella export | Imports all 11 submodules |
 | [`Compositions.lean`](Papers/arxiv_2504_09709/Compositions.lean) | §1.1 (lines 173–190) | `coarsens_iff_exists_flatten`, `compSplit`, `compSplitRight`, `subset_iff_coarsens_descentSetToComp`, `subsetSplit`, `subsetSplitRight` |
 | [`CompositionSplits.lean`](Papers/arxiv_2504_09709/CompositionSplits.lean) | §1.1, §2.1–2.2, §3.3 | `n_sub_lt_getLast_descentSetToComp_iff`, `mergeAdj`, `cutPoint`, `prod_map_subsetSplitRight_erase_cutPoint` |
 | [`DescentBasis.lean`](Papers/arxiv_2504_09709/DescentBasis.lean) | §1.2 (lines 191–208) | `permDescentSet`, `toComp`, `basisD`, `basisB`, `basisB_eq_bElem`, `basisB_eq_sum_basisD`, `basisD_eq_sum_basisB`, `linearIndependent_basisB` |
@@ -109,7 +108,7 @@ This section records boundary-guard discrepancies observed when formalizing Dari
 - **Source location**: `20241107GrinbergVassilieva.tex:714, 718–721` (`arXiv:2504.09709v2`, Section 3.3).
 - **Statement discrepancy**:
   1. **Line 714 (`p > 1` omitted)**: Following Corollary 4 (`corollary.rank`), line 714 remarks that $\mathbf{V}_n^{(q)}\Sigma_n$ is a proper subspace of $\Sigma_n$ whenever $q$ is a root of unity of order $\le n$, without repeating the hypothesis $p > 1$ from Corollary 4. When $n = 1$, $p = 1$, and $q = 1$, $q$ is a primitive $1$-st root of unity of order $1 \le 1$, yet $\mathbf{V}_1^{(1)} = 1$, so $\mathbf{V}_1^{(1)}\Sigma_1 = \Sigma_1$ is not a proper subspace.
-  2. **Lines 718–721 (`n > 0` inherited from `thm.vnq`)**: The Section 3.3 item 1 display (equation `(16)`) invokes Theorem 2 (`thm.vnq`, which fixes $n > 0$ at line 496) without repeating $n > 0$ in its formula for $\mathbf{V}_n^+ \mathbf{B}_I$. Literally at $n = 0$ and $I = \varnothing$, $\mathbf{V}_0^{(-1)} \mathbf{B}_\varnothing = 0$, whereas the right-hand side evaluates to $2^0 (-1)^{0 - 1 - 0} \mathbf{B}_\varnothing = -1 \neq 0$.
+  2. **Lines 718–721 (`n > 0` inherited from `thm.vnq`)**: The Section 3.3 item 1 display (Eq. `(3.5)`) invokes Theorem 2 (`thm.vnq`, which fixes $n > 0$ at line 496) without repeating $n > 0$ in its formula for $\mathbf{V}_n^+ \mathbf{B}_I$. Literally at $n = 0$ and $I = \varnothing$, $\mathbf{V}_0^{(-1)} \mathbf{B}_\varnothing = 0$, whereas the right-hand side evaluates to $2^0 (-1)^{0 - 1 - 0} \mathbf{B}_\varnothing = -1 \neq 0$.
 - **Formalized counterexamples and non-vacuity** (`Papers/arxiv_2504_09709/ImageDimension.lean`, standard Lean axioms only):
   - `Papers.arxiv_2504_09709.range_dynkinLeftMul_eq_top_at_one`: proves `IsPrimitiveRoot (1 : ℚ) 1 ∧ 1 ≤ 1 ∧ LinearMap.range (dynkinLeftMul ℚ 1 1) = ⊤ ∧ ¬ LinearMap.range (dynkinLeftMul ℚ 1 1) < ⊤`.
   - `Papers.arxiv_2504_09709.dynkinQ_neg_one_mul_basisB_zero_n`: proves at $n = 0, I = \varnothing$ over $\mathbb{Q}$ that the left-hand side of lines 718–721 equals `0` while the right-hand side equals `-1`.

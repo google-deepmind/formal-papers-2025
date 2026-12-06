@@ -57,14 +57,14 @@ spectral analysis of eigenpair pushforwards under standard Lean axioms.
   `not_forall_isMatrixEigenpair_inOutBlockMatrix`,
   `isMatrixEigenpair_inOutBlockMatrix_iff`, `isMatrixEigenpair_inOutBlockMatrix_iff_or`,
   `outVector_ne_zero_of_isMatrixEigenpair`, `isMatrixEigenpair_inOutBlockMatrix_of_sq_ne_one`,
-  `isMatrixEigenpair_inOutBlockMatrix_of_ne_one_of_ne_neg_one`.
+  `isMatrixEigenpair_inOutBlockMatrix_of_ne_one_of_ne_neg_one`,
+  `isMatrixEigenpair_inOutBlockMatrix_nonvacuity`.
 
 ## Source correspondence
 
 - Keishi Sando and Hideitsu Hino, *Complex non-backtracking matrix for directed graphs*,
   `arXiv:2507.12503v1`, `main.tex`
-  (`\label{theorem:edge-wise_to_node-wise}`, and the
-  unlabelled corollary, lines 486–569).
+  (Section 3.2, Theorem 1, Eq. (7), and the unlabelled corollary, lines 486–569).
 
 ## Formalization Notes
 
@@ -476,7 +476,7 @@ def IsMatrixEigenpair {I : Type*} [Fintype I] (M : Matrix I I ℂ) (μ : ℂ) (v
 lemma isMatrixEigenpair_def {I : Type*} [Fintype I] (M : Matrix I I ℂ) (μ : ℂ) (v : I → ℂ) :
     IsMatrixEigenpair M μ v = (v ≠ 0 ∧ M *ᵥ v = μ • v) := by rfl
 
-@[simp, grind =] theorem isMatrixEigenpair_iff {I : Type*} [Fintype I] {M : Matrix I I ℂ} {μ : ℂ}
+@[grind =] theorem isMatrixEigenpair_iff {I : Type*} [Fintype I] {M : Matrix I I ℂ} {μ : ℂ}
     {v : I → ℂ} : IsMatrixEigenpair M μ v ↔ v ≠ 0 ∧ M *ᵥ v = μ • v := by rfl
 
 /-- Equivalence between `IsMatrixEigenpair M μ v` and
@@ -788,6 +788,57 @@ theorem isMatrixEigenpair_inOutBlockMatrix_of_ne_one_of_ne_neg_one {V : Type*} [
     IsMatrixEigenpair (inOutBlockMatrix G α) μ (inOutVector G α u) :=
   isMatrixEigenpair_inOutBlockMatrix_of_sq_ne_one G hG hα hu fun hsq ↦
     (sq_eq_one_iff.mp hsq).elim h1 hm1
+
+/-- Non-vacuity witness for the repaired eigenpair pushforward: on `k4Digraph` at `α = Complex.I`
+and `μ = 2` (`2 ^ 2 ≠ 1`), the constant dart vector `fun _ ↦ 1` gives an eigenpair of
+`complexNonBacktrackingMatrix k4Digraph Complex.I` that pushes forward to an eigenpair of
+`inOutBlockMatrix k4Digraph Complex.I`. -/
+theorem isMatrixEigenpair_inOutBlockMatrix_nonvacuity :
+    let u : k4Digraph.toSimpleGraphInclusive.Dart → ℂ := fun _ ↦ 1
+    k4Digraph.IsLoopless ∧ ‖Complex.I‖ = 1 ∧ (2 : ℂ) ^ 2 ≠ 1 ∧
+      IsMatrixEigenpair (complexNonBacktrackingMatrix k4Digraph Complex.I) 2 u ∧
+      IsMatrixEigenpair (inOutBlockMatrix k4Digraph Complex.I) 2
+        (inOutVector k4Digraph Complex.I u) := by
+  classical
+  dsimp only
+  let u : k4Digraph.toSimpleGraphInclusive.Dart → ℂ := fun _ ↦ 1
+  have hu_ne : u ≠ 0 := by
+    intro h0
+    have hadj : k4Digraph.toSimpleGraphInclusive.Adj 0 1 := by simp
+    have h := congrFun h0 ⟨(0, 1), hadj⟩
+    simp [u] at h
+  have hu_eig : IsMatrixEigenpair (complexNonBacktrackingMatrix k4Digraph Complex.I) 2 u := by
+    refine ⟨hu_ne, ?_⟩
+    ext e
+    rw [complexNonBacktrackingMatrix_mulVec_apply, Pi.smul_apply, smul_eq_mul,
+      outVector_eq_sum_darts]
+    have hsum : (∑ f ∈ univ.filter (fun f : k4Digraph.toSimpleGraphInclusive.Dart ↦
+        f.fst = e.snd), dartWeight k4Digraph Complex.I f * u f) = 3 := by
+      have hrew : (∑ f ∈ univ.filter (fun f : k4Digraph.toSimpleGraphInclusive.Dart ↦
+          f.fst = e.snd), dartWeight k4Digraph Complex.I f * u f) =
+          ∑ _y ∈ univ.filter (fun y : Fin 4 ↦ e.snd ≠ y), (1 : ℂ) := by
+        refine Finset.sum_bij (fun f _ ↦ f.snd)
+          (fun f hf ↦ mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hf).2 ▸ f.adj.ne⟩)
+          (fun f₁ hf₁ f₂ hf₂ hsnd ↦ by
+            rw [SimpleGraph.Dart.ext_iff, Prod.ext_iff]
+            exact ⟨((mem_filter.mp hf₁).2).trans ((mem_filter.mp hf₂).2).symm, hsnd⟩)
+          (fun y hy ↦ ⟨⟨(e.snd, y), by simp [(mem_filter.mp hy).2]⟩, by simp, rfl⟩)
+          (fun f _ ↦ by
+            rw [dartWeight_of_biAdj Complex.I (biAdj_k4Digraph_dart f), one_mul])
+      rw [hrew, Finset.sum_const, nsmul_eq_mul, mul_one]
+      have hcard : #(univ.filter (fun y : Fin 4 ↦ e.snd ≠ y)) = 3 := by
+        have hsub : univ.filter (fun y : Fin 4 ↦ e.snd ≠ y) = univ.erase e.snd := by
+          ext y
+          simp [ne_comm]
+        rw [hsub, card_erase_of_mem (mem_univ _), card_univ, Fintype.card_fin]
+      exact_mod_cast hcard
+    rw [hsum, dartWeight_of_biAdj Complex.I (biAdj_k4Digraph_dart e.symm), one_mul]
+    simp [u]
+    norm_num
+  have hsq : (2 : ℂ) ^ 2 ≠ 1 := by norm_num
+  exact ⟨isLoopless_k4Digraph, Complex.norm_I, hsq, hu_eig,
+    isMatrixEigenpair_inOutBlockMatrix_of_sq_ne_one k4Digraph isLoopless_k4Digraph
+      Complex.norm_I hu_eig hsq⟩
 
 end EigenpairsAndRepairs
 

@@ -82,7 +82,7 @@ Veliov, *Hölder Regularity in Bang-Bang Type Affine Optimal Control Problems*
 ## Source correspondence
 
 - `Sozopol_rev1.tex` (`arXiv:2511.14459`):
-  - Lines 173–233 (`\label{EOF}`, `\label{Ex}`, `\label{A1}`, `\label{Exm}`–`\label{EFmap}`):
+  - Lines 173–233 (Eqs. (1)–(2), Assumption 1, Eqs. (3)–(8)):
     `AffineControlProblem`, `SatisfiesAssumption1`, `hamiltonian`, `optimalityMap`.
   - Lines 284–357: `offZeroSet`, `bangBangDist`, `AdmissibleControl`, `W11Interval`,
     `StateAdjointControl`, `ResidualSpace`, `controlNormalCone`, `switchingFunOfPair`,
@@ -96,7 +96,7 @@ factor is printed as $L^\infty([0, T]; \mathbb{R}^n)$ while the fifth component 
 we use the mathematically consistent control dimension `m` (`EuclideanSpace ℝ (Fin m)`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,6 +113,7 @@ variable {m : ℕ}
 
 /-- The complement $\Sigma(\varepsilon) := [0, T] \setminus (Z + [-\varepsilon, \varepsilon])$ of
 the closed $\varepsilon$-thickening of $Z \subseteq [0, T]$ inside $[0, T]$. -/
+@[expose, nolint defsWithUnderscore]
 def offZeroSet (T : ℝ) (Z : Set ℝ) (ε : ℝ) : Set ℝ :=
   Icc (0 : ℝ) T \ (Z + Icc (-ε) ε)
 
@@ -189,6 +190,7 @@ structure AdmissibleControl (T : ℝ) (U : Set (EuclideanSpace ℝ (Fin m))) (Z 
   ae_mem : ∀ᵐ t ∂volume.restrict (Icc (0 : ℝ) T), toAEEqFun t ∈ U
 
 /-- Canonical strongly measurable representative of an admissible control. -/
+@[expose, nolint defsWithUnderscore]
 def AdmissibleControl.rep {T : ℝ} {U : Set (EuclideanSpace ℝ (Fin m))} {Z : Set ℝ}
     (u : AdmissibleControl T U Z) : ℝ → EuclideanSpace ℝ (Fin m) :=
   u.toAEEqFun
@@ -208,6 +210,7 @@ theorem AdmissibleControl.ae_mem_rep {T : ℝ}
   u.ae_mem
 
 /-- Construct an `AdmissibleControl` from an `AEStronglyMeasurable` function into `U`. -/
+@[expose, nolint defsWithUnderscore]
 def AdmissibleControl.mkOfFun {T : ℝ} {U : Set (EuclideanSpace ℝ (Fin m))} {Z : Set ℝ}
     (u : ℝ → EuclideanSpace ℝ (Fin m))
     (hu_meas : AEStronglyMeasurable u (volume.restrict (Icc (0 : ℝ) T)))
@@ -237,6 +240,7 @@ theorem AdmissibleControl.eq_iff_ae_eq {T : ℝ} {U : Set (EuclideanSpace ℝ (F
     exact AEEqFun.ext h
 
 /-- Constant admissible control taking value `v ∈ U`. -/
+@[expose, nolint defsWithUnderscore]
 def AdmissibleControl.const (T : ℝ) {U : Set (EuclideanSpace ℝ (Fin m))} (Z : Set ℝ)
     {v : EuclideanSpace ℝ (Fin m)} (hv : v ∈ U) : AdmissibleControl T U Z :=
   AdmissibleControl.mkOfFun (fun _ ↦ v) aestronglyMeasurable_const (Eventually.of_forall fun _ ↦ hv)
@@ -246,6 +250,7 @@ with respect to a fixed set $Z \subseteq [0, T]$ (Section 2, lines 289–294):
 - If $Z = \emptyset$: $d^*(u_1, u_2) = 0$ if $u_1 = u_2$ a.e. on $[0, T]$, and $T$ otherwise.
 - If $Z \neq \emptyset$:
   $d^*(u_1, u_2) = \inf\{\varepsilon > 0 \mid u_1(t) = u_2(t)$ a.e. on $\Sigma(\varepsilon)\}$. -/
+@[expose, nolint defsWithUnderscore]
 def bangBangDist (T : ℝ) (Z : Set ℝ) (u₁ u₂ : ℝ → EuclideanSpace ℝ (Fin m)) : ℝ :=
   let _ := Classical.propDecidable
   if Z = ∅ then
@@ -526,7 +531,7 @@ theorem ae_eq_of_bangBangDist_eq_zero {T : ℝ} (hT : 0 < T) {Z : Set ℝ}
 
 /-- **Metric space structure on `AdmissibleControl T U Z`** for any `T > 0` and compact null set
 `Z ⊆ [0, T]` (in particular, any finite switching-zero set `Z ⊆ [0, T]`). -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def metricSpaceAdmissibleControl {T : ℝ} (hT : 0 < T) {U : Set (EuclideanSpace ℝ (Fin m))}
     {Z : Set ℝ} (hZcomp : IsCompact Z) (hZsub : Z ⊆ Icc (0 : ℝ) T) (hZnull : volume Z = 0) :
     MetricSpace (AdmissibleControl T U Z) where
@@ -539,6 +544,7 @@ def metricSpaceAdmissibleControl {T : ℝ} (hT : 0 < T) {U : Set (EuclideanSpace
       (ae_eq_of_bangBangDist_eq_zero hT hZcomp hZsub hZnull h)
 
 /-- The $L^1([0, T]; \mathbb{R}^m)$ distance between two measurable controls. -/
+@[expose, nolint defsWithUnderscore]
 def l1Dist (T : ℝ) (u₁ u₂ : ℝ → EuclideanSpace ℝ (Fin m)) : ℝ :=
   ∫ t in Icc (0 : ℝ) T, ‖u₁ t - u₂ t‖
 
@@ -718,11 +724,13 @@ structure W11Interval (T : ℝ) (n : ℕ) where
   /-- Canonical clamping above `T` for extensionality on `[0, T]`. -/
   eq_T_of_ge : ∀ t ≥ T, toFun t = toFun T
 
+@[nolint defsWithUnderscore]
 instance (T : ℝ) (n : ℕ) : CoeFun (W11Interval T n) (fun _ ↦ ℝ → EuclideanSpace ℝ (Fin n)) where
   coe x := x.toFun
 
 /-- Construct a `W11Interval T n` from any function that is `AbsolutelyContinuousOnInterval` on
 `[0, T]` (with `0 ≤ T`), clamping it outside `[0, T]`. -/
+@[expose, nolint defsWithUnderscore]
 def W11Interval.ofAC {T : ℝ} (hT : 0 ≤ T) (x : ℝ → EuclideanSpace ℝ (Fin n))
     (hx : AbsolutelyContinuousOnInterval x 0 T) : W11Interval T n where
   toFun t := x (projIcc 0 T hT t)
@@ -779,6 +787,7 @@ theorem W11Interval.ext_Icc {T : ℝ} (hT : 0 ≤ T) {x y : W11Interval T n}
     · rw [x.eq_T_of_ge t hgtT.le, y.eq_T_of_ge t hgtT.le]
       exact h T (right_mem_Icc.mpr hT)
 
+@[nolint defsWithUnderscore]
 instance (T : ℝ) (n : ℕ) : Zero (W11Interval T n) where
   zero :=
     { toFun := 0
@@ -787,6 +796,7 @@ instance (T : ℝ) (n : ℕ) : Zero (W11Interval T n) where
       eq_zero_of_le := fun _ _ ↦ rfl
       eq_T_of_ge := fun _ _ ↦ rfl }
 
+@[nolint defsWithUnderscore]
 instance (T : ℝ) (n : ℕ) : Add (W11Interval T n) where
   add x y :=
     { toFun := x.toFun + y.toFun
@@ -794,6 +804,7 @@ instance (T : ℝ) (n : ℕ) : Add (W11Interval T n) where
       eq_zero_of_le := fun t ht ↦ by simp [x.eq_zero_of_le t ht, y.eq_zero_of_le t ht]
       eq_T_of_ge := fun t ht ↦ by simp [x.eq_T_of_ge t ht, y.eq_T_of_ge t ht] }
 
+@[nolint defsWithUnderscore]
 instance (T : ℝ) (n : ℕ) : Neg (W11Interval T n) where
   neg x :=
     { toFun := -x.toFun
@@ -801,6 +812,7 @@ instance (T : ℝ) (n : ℕ) : Neg (W11Interval T n) where
       eq_zero_of_le := fun t ht ↦ by simp [x.eq_zero_of_le t ht]
       eq_T_of_ge := fun t ht ↦ by simp [x.eq_T_of_ge t ht] }
 
+@[nolint defsWithUnderscore]
 instance (T : ℝ) (n : ℕ) : Sub (W11Interval T n) where
   sub x y :=
     { toFun := x.toFun - y.toFun
@@ -818,6 +830,7 @@ instance (T : ℝ) (n : ℕ) : Sub (W11Interval T n) where
 
 /-- The $W^{1,1}([0, T]; \mathbb{R}^n)$ norm:
 $\|x\|_{1,1} = \int_0^T \|x(t)\|\,dt + \int_0^T \|\dot x(t)\|\,dt$. -/
+@[expose, nolint defsWithUnderscore]
 def W11Interval.w11Norm {T : ℝ} (x : W11Interval T n) : ℝ :=
   (∫ t in Icc (0 : ℝ) T, ‖x t‖) + ∫ t in Icc (0 : ℝ) T, ‖deriv x t‖
 
@@ -825,8 +838,9 @@ def W11Interval.w11Norm {T : ℝ} (x : W11Interval T n) : ℝ :=
 theorem W11Interval.w11Norm_def {T : ℝ} (x : W11Interval T n) :
     x.w11Norm = (∫ t in Icc (0 : ℝ) T, ‖x t‖) + ∫ t in Icc (0 : ℝ) T, ‖deriv x t‖ := rfl
 
-theorem W11Interval.w11Norm_nonneg {T : ℝ} (x : W11Interval T n) : 0 ≤ x.w11Norm :=
-  add_nonneg (setIntegral_nonneg measurableSet_Icc fun _ _ ↦ norm_nonneg _)
+theorem W11Interval.w11Norm_nonneg {T : ℝ} (x : W11Interval T n) : 0 ≤ x.w11Norm := by
+  rw [x.w11Norm_def]
+  exact add_nonneg (setIntegral_nonneg measurableSet_Icc fun _ _ ↦ norm_nonneg _)
     (setIntegral_nonneg measurableSet_Icc fun _ _ ↦ norm_nonneg _)
 
 @[simp]
@@ -881,7 +895,7 @@ theorem W11Interval.eq_zero_of_w11Norm_eq_zero {T : ℝ} (hT : 0 < T) {x : W11In
 
 /-- `MetricSpace` on `W11Interval T n` induced by the genuine $W^{1,1}$ norm
 `d(x, y) = ‖x - y‖_{1,1}` when `T > 0`. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def metricSpaceW11Interval {T : ℝ} (hT : 0 < T) (n : ℕ) : MetricSpace (W11Interval T n) where
   dist x y := (x - y).w11Norm
   dist_self x := by
@@ -989,6 +1003,7 @@ structure StateAdjointControl (T : ℝ) (n m : ℕ)
 
 /-- **Domain metric $d_{\mathcal{Y}}$**:
 $d_{\mathcal{Y}}(y_1, y_2) = \|x_1 - x_2\|_{1,1} + \|p_1 - p_2\|_{1,1} + d^*(u_1, u_2)$. -/
+@[expose, nolint defsWithUnderscore]
 def stateAdjointControlDist {T : ℝ} {U : Set (EuclideanSpace ℝ (Fin m))} {Z : Set ℝ}
     (y₁ y₂ : StateAdjointControl T n m U Z) : ℝ :=
   (y₁.state - y₂.state).w11Norm + (y₁.adjoint - y₂.adjoint).w11Norm +
@@ -1001,7 +1016,7 @@ theorem stateAdjointControlDist_def {T : ℝ} {U : Set (EuclideanSpace ℝ (Fin 
         bangBangDist T Z y₁.control.rep y₂.control.rep := rfl
 
 /-- `MetricSpace` on `StateAdjointControl T n m U Z` with the paper sum metric $d_{\mathcal{Y}}$. -/
-@[instance_reducible]
+@[expose, instance_reducible, nolint defsWithUnderscore]
 def metricSpaceStateAdjointControl {T : ℝ} (hT : 0 < T) {U : Set (EuclideanSpace ℝ (Fin m))}
     {Z : Set ℝ} (hZcomp : IsCompact Z) (hZsub : Z ⊆ Icc (0 : ℝ) T) (hZnull : volume Z = 0) :
     MetricSpace (StateAdjointControl T n m U Z) where
@@ -1064,16 +1079,20 @@ structure ResidualSpace (T : ℝ) (n m : ℕ) where
   /-- Control optimality residual $\rho \in L^\infty([0, T]; \mathbb{R}^m)$. -/
   rho : Lp (EuclideanSpace ℝ (Fin m)) ⊤ (volume.restrict (Icc (0 : ℝ) T))
 
+@[nolint defsWithUnderscore]
 instance (T : ℝ) (n m : ℕ) : Zero (ResidualSpace T n m) where
   zero := ⟨0, 0, 0, 0, 0⟩
 
+@[nolint defsWithUnderscore]
 instance (T : ℝ) (n m : ℕ) : Add (ResidualSpace T n m) where
   add z₁ z₂ :=
     ⟨z₁.xi + z₂.xi, z₁.eta + z₂.eta, z₁.pi + z₂.pi, z₁.zeta + z₂.zeta, z₁.rho + z₂.rho⟩
 
+@[nolint defsWithUnderscore]
 instance (T : ℝ) (n m : ℕ) : Neg (ResidualSpace T n m) where
   neg z := ⟨-z.xi, -z.eta, -z.pi, -z.zeta, -z.rho⟩
 
+@[nolint defsWithUnderscore]
 instance (T : ℝ) (n m : ℕ) : Sub (ResidualSpace T n m) where
   sub z₁ z₂ :=
     ⟨z₁.xi - z₂.xi, z₁.eta - z₂.eta, z₁.pi - z₂.pi, z₁.zeta - z₂.zeta, z₁.rho - z₂.rho⟩
@@ -1081,6 +1100,7 @@ instance (T : ℝ) (n m : ℕ) : Sub (ResidualSpace T n m) where
 /-- Sum norm on `ResidualSpace`:
 $\|(\xi, \eta, \pi, \zeta, \rho)\|_{\mathcal{Z}} = \|\xi\|_1 + \|\eta\| + \|\pi\|_1 + \|\zeta\| +
 \|\rho\|_\infty$. -/
+@[expose, nolint defsWithUnderscore]
 def ResidualSpace.resNorm {T : ℝ} (z : ResidualSpace T n m) : ℝ :=
   ‖z.xi‖ + ‖z.eta‖ + ‖z.pi‖ + ‖z.zeta‖ + ‖z.rho‖
 
@@ -1097,6 +1117,7 @@ theorem ResidualSpace.resNorm_zero (T : ℝ) (n m : ℕ) : (0 : ResidualSpace T 
   simp
 
 /-- `MetricSpace` on `ResidualSpace T n m` with the exact paper sum metric $d_{\mathcal{Z}}$. -/
+@[nolint defsWithUnderscore]
 instance instMetricSpaceResidualSpace (T : ℝ) (n m : ℕ) : MetricSpace (ResidualSpace T n m) where
   dist z₁ z₂ := (z₁ - z₂).resNorm
   dist_self z := by
@@ -1157,6 +1178,7 @@ theorem ResidualSpace.dist_zero_eq_resNorm {T : ℝ} (z : ResidualSpace T n m) :
 /-- **Control-space normal cone $N_{\mathcal{U}}(u) \subseteq L^\infty([0, T]; \mathbb{R}^m)$**
 (Section 2, lines 313–317): $v \in N_{\mathcal{U}}(u)$ iff $v(t) \in N_U(u(t))$ for a.e.
 $t \in [0, T]$. -/
+@[expose, nolint defsWithUnderscore]
 def controlNormalCone {T : ℝ} {U : Set (EuclideanSpace ℝ (Fin m))} {Z : Set ℝ}
     (u : AdmissibleControl T U Z) :
     Set (Lp (EuclideanSpace ℝ (Fin m)) ⊤ (volume.restrict (Icc (0 : ℝ) T))) :=
@@ -1225,6 +1247,7 @@ namespace AffineControlProblem
 variable {n m : ℕ} (P : AffineControlProblem n m)
 
 /-- Affine state dynamics $f(t, x, u) = a(t, x) + B(t, x) u$. -/
+@[expose, nolint defsWithUnderscore]
 def dynamics (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) :
     EuclideanSpace ℝ (Fin n) :=
   P.a t x + P.B t x u
@@ -1234,6 +1257,7 @@ theorem dynamics_def (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSp
     P.dynamics t x u = P.a t x + P.B t x u := rfl
 
 /-- Affine running cost $g(t, x, u) = w(t, x) + \langle s(t, x), u \rangle$. -/
+@[expose, nolint defsWithUnderscore]
 def runningCost (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) : ℝ :=
   P.w t x + ⟪P.s t x, u⟫
 
@@ -1242,6 +1266,7 @@ theorem runningCost_def (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) (u : Euclidea
     P.runningCost t x u = P.w t x + ⟪P.s t x, u⟫ := rfl
 
 /-- Pontryagin Hamiltonian $H(t, x, u, p) = g(t, x, u) + \langle p, f(t, x, u) \rangle$. -/
+@[expose, nolint defsWithUnderscore]
 def hamiltonian (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m))
     (p : EuclideanSpace ℝ (Fin n)) : ℝ :=
   P.runningCost t x u + ⟪p, P.dynamics t x u⟫
@@ -1252,6 +1277,7 @@ theorem hamiltonian_def (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) (u : Euclidea
     P.hamiltonian t x u p = P.runningCost t x u + ⟪p, P.dynamics t x u⟫ := rfl
 
 /-- State gradient $\nabla_x H(t, x, u, p)$ via the Hilbert-space Riesz gradient `gradient`. -/
+@[expose, nolint defsWithUnderscore]
 def gradXHamiltonian (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m))
     (p : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   gradient (fun y ↦ P.hamiltonian t y u p) x
@@ -1262,6 +1288,7 @@ theorem gradXHamiltonian_def (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) (u : Euc
     P.gradXHamiltonian t x u p = gradient (fun y ↦ P.hamiltonian t y u p) x := rfl
 
 /-- Control gradient $\nabla_u H(t, x, p) = B(t, x)^\top p + s(t, x)$ (switching function). -/
+@[expose, nolint defsWithUnderscore]
 def gradUHamiltonian (t : ℝ) (x : EuclideanSpace ℝ (Fin n)) (p : EuclideanSpace ℝ (Fin n)) :
     EuclideanSpace ℝ (Fin m) :=
   (P.B t x).adjoint p + P.s t x
@@ -1273,6 +1300,7 @@ theorem gradUHamiltonian_def (t : ℝ) (x : EuclideanSpace ℝ (Fin n))
 
 /-- The switching function along any trajectory pair $(x, p)$:
 $t \mapsto B(t, x(t))^\top p(t) + s(t, x(t))$. -/
+@[expose, nolint defsWithUnderscore]
 def switchingFunOfPair (x p : ℝ → EuclideanSpace ℝ (Fin n)) (t : ℝ) :
     EuclideanSpace ℝ (Fin m) :=
   P.gradUHamiltonian t (x t) (p t)
@@ -1282,6 +1310,7 @@ theorem switchingFunOfPair_def (x p : ℝ → EuclideanSpace ℝ (Fin n)) (t : �
     P.switchingFunOfPair x p t = P.gradUHamiltonian t (x t) (p t) := rfl
 
 /-- Terminal cost gradient $\nabla l(x)$. -/
+@[expose, nolint defsWithUnderscore]
 def gradL (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   gradient P.l x
 
@@ -1311,6 +1340,7 @@ lines 224–233): $z = (\xi, \eta, \pi, \zeta, \rho) \in \Phi(x, p, u)$ iff
 4. $\zeta = p(T) - \nabla l(x(T))$,
 5. $\rho - \nabla_u H(\cdot, x, p) \in N_{\mathcal{U}}(u)$ (i.e.,
    $\rho(t) - \nabla_u H(t, x(t), p(t)) \in N_U(u(t))$ a.e. on $[0, T]$). -/
+@[expose, nolint defsWithUnderscore]
 def optimalityMap {Z : Set ℝ} (y : StateAdjointControl P.T n m P.U Z) :
     Set (ResidualSpace P.T n m) :=
   {z |
@@ -1399,6 +1429,7 @@ structure SatisfiesAssumption1 : Prop where
 /-- The **switching zero set**
 $\hat Z := \{s \in [0, T] \mid \exists e \in E(U),\; \langle \hat\sigma(s), e \rangle = 0\}$
 (Section 2, line 354). -/
+@[expose, nolint defsWithUnderscore]
 def switchingZeroSet (σHat : ℝ → EuclideanSpace ℝ (Fin m)) : Set ℝ :=
   {s ∈ Icc (0 : ℝ) P.T | ∃ e ∈ Convex.polytopeEdgeDirs P.U, ⟪σHat s, e⟫ = 0}
 
@@ -1419,6 +1450,7 @@ theorem switchingZeroSet_subset_Icc (σHat : ℝ → EuclideanSpace ℝ (Fin m))
 whenever $s \in [0, T]$ satisfies $\langle \hat\sigma(s), e \rangle = 0$ for some
 $e \in E(U)$, one has $|\langle \hat\sigma(t), e \rangle| \ge \mu |t - s|^\nu$ for all
 $t \in [s - \tau, s + \tau] \cap [0, T]$. -/
+@[expose, nolint defsWithUnderscore]
 def SatisfiesAssumption3 (σHat : ℝ → EuclideanSpace ℝ (Fin m)) (ν : ℝ) : Prop :=
   ∃ τ > (0 : ℝ), ∃ μ > (0 : ℝ),
     ∀ s ∈ Icc (0 : ℝ) P.T, ∀ e ∈ Convex.polytopeEdgeDirs P.U,
@@ -1443,5 +1475,12 @@ theorem satisfiesAssumption3_iff {σHat : ℝ → EuclideanSpace ℝ (Fin m)} {�
 end AffineControlProblem
 
 end AffineProblem
+
+attribute [nolint defsWithUnderscore]
+  AdmissibleControl.toAEEqFun W11Interval.toFun
+  StateAdjointControl.state StateAdjointControl.adjoint StateAdjointControl.control
+  ResidualSpace.xi ResidualSpace.eta ResidualSpace.pi ResidualSpace.zeta ResidualSpace.rho
+  AffineControlProblem.T AffineControlProblem.x0 AffineControlProblem.U AffineControlProblem.a
+  AffineControlProblem.B AffineControlProblem.w AffineControlProblem.s AffineControlProblem.l
 
 end Papers.arxiv_2511_14459

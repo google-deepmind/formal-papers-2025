@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emer Lopera, Nsoki Mavinga, Diana Sanchez,
    "Nonresonance for problems involving $(p,q)$-Laplacian equations with nonlinear
-   perturbations", arXiv:2507.08229, https://arxiv.org/abs/2507.08229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   perturbations", arXiv:2507.08229 (v1), https://arxiv.org/abs/2507.08229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -37,7 +37,7 @@ $\Omega \subset \mathbb{R}^N$ ($N \ge 2$, $1 < p, q < \infty$, $p \neq q$, $r = 
 
 ## Source correspondence
 
-Corresponds to `Manuscript.tex` (`arXiv:2507.08229`):
+Corresponds to `Manuscript.tex` (`arXiv:2507.08229v1`):
 * Hypotheses `(C1)`–`(C5)` (lines 105–129): `CondC1`–`CondC5`.
 * Ambient space inclusions $W \hookrightarrow W^{1,p}(\Omega), W^{1,q}(\Omega)$ and compact
   interior/boundary trace embeddings (lines 173, 273–276).
@@ -58,6 +58,7 @@ namespace Papers.arxiv_2507_08229
 section StandingHypotheses
 
 /-- Subcritical interior growth exponent condition `0 ≤ s₁` and `s₁ < r^* - 1` when `r < N`. -/
+@[nolint defsWithUnderscore]
 def SubcriticalInteriorExponent (N : ℕ) (r : ℝ≥0∞) (s₁ : ℝ) : Prop :=
   0 ≤ s₁ ∧ (r.toReal < N → s₁ < r.toReal * N / (N - r.toReal) - 1)
 
@@ -96,6 +97,7 @@ theorem ennreal_subcritical_of_interior {N : ℕ} {r : ℝ≥0∞} {s₁ : ℝ}
 
 /-- Subcritical boundary trace growth exponent condition `0 ≤ s₂` and `s₂ < r_* - 1` when
 `r < N`. -/
+@[nolint defsWithUnderscore]
 def SubcriticalBoundaryExponent (N : ℕ) (r : ℝ≥0∞) (s₂ : ℝ) : Prop :=
   0 ≤ s₂ ∧ (r.toReal < N → s₂ < r.toReal * (N - 1 : ℕ) / (N - r.toReal) - 1)
 
@@ -149,6 +151,7 @@ section DomainConds
 variable {N : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin N)))
 
 /-- Standing hypothesis `(C1)`: `c₁, c₂ ∈ L^∞(Ω)`, `c₁, c₂ ≥ 0` a.e., `∫_Ω c₁ > 0`, `∫_Ω c₂ > 0`. -/
+@[nolint defsWithUnderscore]
 def CondC1 (c₁ c₂ : EuclideanSpace ℝ (Fin N) → ℝ) : Prop :=
   MemLp c₁ ⊤ (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin N)))) ∧
   MemLp c₂ ⊤ (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin N)))) ∧
@@ -180,6 +183,7 @@ theorem condC1_iff (c₁ c₂ : EuclideanSpace ℝ (Fin N) → ℝ) :
 
 /-- Standing hypothesis `(C2)`: `m ∈ L^∞(Ω)`, `ρ ∈ L^∞(∂Ω)`, `m ≥ 0`, `ρ ≥ 0`,
 `∫_Ω m + ∫_{∂Ω} ρ > 0`. -/
+@[nolint defsWithUnderscore]
 def CondC2 (m ρ : EuclideanSpace ℝ (Fin N) → ℝ) : Prop :=
   MemLp m ⊤ (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin N)))) ∧
   MemLp ρ ⊤ (euclideanSurfaceMeasure (Ω : Set (EuclideanSpace ℝ (Fin N)))) ∧
@@ -222,6 +226,7 @@ theorem nonempty_of_condC2 {Ω : Opens (EuclideanSpace ℝ (Fin N))}
   linarith [hc2.2.2.2.2]
 
 /-- Standing hypothesis `(C3)`: continuity of `f` and `g` on `closure Ω × ℝ`. -/
+@[nolint defsWithUnderscore]
 def CondC3 (f g : EuclideanSpace ℝ (Fin N) → ℝ → ℝ) : Prop :=
   ContinuousOn (Function.uncurry f) (closure (Ω : Set (EuclideanSpace ℝ (Fin N))) ×ˢ univ) ∧
   ContinuousOn (Function.uncurry g) (closure (Ω : Set (EuclideanSpace ℝ (Fin N))) ×ˢ univ)
@@ -242,6 +247,7 @@ theorem condC3_iff (f g : EuclideanSpace ℝ (Fin N) → ℝ → ℝ) :
         (closure (Ω : Set (EuclideanSpace ℝ (Fin N))) ×ˢ univ) := by rfl
 
 /-- Standing hypothesis `(C4)`: subcritical polynomial growth of `f`. -/
+@[nolint defsWithUnderscore]
 def CondC4 (r : ℝ≥0∞) (a₁ a₂ s₁ : ℝ) (f : EuclideanSpace ℝ (Fin N) → ℝ → ℝ) : Prop :=
   0 < a₁ ∧ 0 < a₂ ∧ SubcriticalInteriorExponent N r s₁ ∧
   (∀ᵐ x ∂volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin N))),
@@ -263,6 +269,7 @@ theorem condC4_iff (r : ℝ≥0∞) (a₁ a₂ s₁ : ℝ) (f : EuclideanSpace �
         ∀ u : ℝ, |f x u| ≤ a₁ + a₂ * |u| ^ s₁) := by rfl
 
 /-- Standing hypothesis `(C5)`: subcritical polynomial growth of `g`. -/
+@[nolint defsWithUnderscore]
 def CondC5 (r : ℝ≥0∞) (b₁ b₂ s₂ : ℝ) (g : EuclideanSpace ℝ (Fin N) → ℝ → ℝ) : Prop :=
   0 < b₁ ∧ 0 < b₂ ∧ SubcriticalBoundaryExponent N r s₂ ∧
   (∀ᵐ x ∂volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin N))),
@@ -370,6 +377,7 @@ private lemma coe_eq_preimage_splitOpens {N : ℕ} (hN : 0 < N)
 
 /-- Continuous linear inclusion `W^{1,max p q}(Ω) →L[ℝ] W^{1,p}(Ω)` on a bounded Lipschitz
 domain `Ω ⊆ ℝ^N`. -/
+@[nolint defsWithUnderscore]
 def toW1p {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (p q : ℝ≥0∞) [Fact (1 ≤ p)] [Fact (1 ≤ max p q)] :
@@ -408,6 +416,7 @@ theorem injective_toW1p {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
 
 /-- Continuous linear inclusion `W^{1,max p q}(Ω) →L[ℝ] W^{1,q}(Ω)` on a bounded Lipschitz
 domain `Ω ⊆ ℝ^N`. -/
+@[nolint defsWithUnderscore]
 def toW1q {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (p q : ℝ≥0∞) [Fact (1 ≤ q)] [Fact (1 ≤ max p q)] :
@@ -607,6 +616,7 @@ theorem frontierTraceLp_w1pToW1pOfLe_ae {N : ℕ} {Ω : Opens (EuclideanSpace �
   exact heq_u.trans (lpSurfaceOfLe_ae_eq hΩ p₁ p₂ hp (euclideanFrontierTraceLp hΩ hp₂_top u))
 
 /-- Canonical `L^q(∂Ω)` boundary trace on the ambient space `W = W^{1,max p q}(Ω)`. -/
+@[nolint defsWithUnderscore]
 def traceLq {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (p q : ℝ≥0∞) [Fact (1 ≤ q)] [Fact (1 ≤ max p q)] (hq_top : q ≠ ⊤) :

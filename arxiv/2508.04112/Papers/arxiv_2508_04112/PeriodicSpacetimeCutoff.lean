@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -51,9 +51,9 @@ yielding uniform `L^∞` control when `v, ∂_t v, ∂_x v ∈ L^∞`, for Giess
 
 ## Source correspondence
 
-* `\label{Sec:mst}`, `\label{thm:convergence_mixed}`: approximation of weak solutions and test
+* Section 2, Theorem 2.1: approximation of weak solutions and test
   multipliers up to `t = 0` by smooth periodic functions vanishing near `t = T`.
-* `\label{sec:spatial}`: bounded smooth periodic cutoff approximation for `W^{m,∞}` weak partial
+* Section 3: bounded smooth periodic cutoff approximation for `W^{m,∞}` weak partial
   jets.
 -/
 

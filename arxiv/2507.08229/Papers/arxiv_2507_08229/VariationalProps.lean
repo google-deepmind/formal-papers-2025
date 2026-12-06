@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emer Lopera, Nsoki Mavinga, Diana Sanchez,
    "Nonresonance for problems involving $(p,q)$-Laplacian equations with nonlinear
-   perturbations", arXiv:2507.08229, https://arxiv.org/abs/2507.08229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   perturbations", arXiv:2507.08229 (v1), https://arxiv.org/abs/2507.08229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,21 +16,22 @@ public import Papers.arxiv_2507_08229.WeightedNorms
 /-!
 # Variational Propositions, Spectral Sets, and Rayleigh Infima (`arxiv-2507.08229`)
 
-In Lean with standard Lean axioms, this module formalizes Section 2 (`\label{prop-nabla}`,
-`\label{prop-cu}`, `\label{RemarkH}`) and the spectral sets `\mathcal{C}`, `\mathcal{C}_\theta`,
+In Lean with standard Lean axioms, this module formalizes Section 2 (Propositions 4, 5, and 6,
+`Manuscript.tex:282–390`) and the spectral sets `\mathcal{C}`, `\mathcal{C}_\theta`,
 `\mathcal{C}_{1,\theta}`, `\eta`, and Rayleigh infima `\Lambda_q`, `\tilde{\Lambda}_q`,
 `\lambda_q` (both unconstrained and constrained to `\mathcal{C}`).
 
 ## Main declarations
 
-* **Differentiability (`\label{prop-nabla}`, `\label{prop-cu}`)**:
+* **Differentiability (Propositions 4 and 5, `Manuscript.tex:282–364`)**:
   `hasFDerivAt_pDirichletEnergy_w1p`, `contDiff_pDirichletEnergy_w1p`,
   `hasFDerivAt_weightedLpPower_real`, `contDiff_weightedLpPower_real`.
 * **Spectral cones and zero-weight sets**:
   `coneC`, `coneCTheta`, `sphereC1Theta`, `zeroWeightSet_W`, `zeroWeightSet`,
   `zero_mem_zeroWeightSet_W`, `zero_mem_zeroWeightSet`, `zeroWeightSet_W_eq_preimage`,
   `coneC_eq_preimage`.
-* **Rayleigh infima and `\eta`-complement characterizations (`\label{RemarkH}`)**:
+* **Rayleigh infima and `\eta`-complement characterizations (Proposition 6,
+  `Manuscript.tex:369–390`)**:
   `Lambda_q_ennreal`, `Lambda_q`, `tildeLambda_q_ennreal`, `tildeLambda_q`,
   `lambda_q_ennreal`, `lambda_q`, `Lambda_q_constr_ennreal`, `Lambda_q_constr`,
   `tildeLambda_q_constr_ennreal`, `tildeLambda_q_constr`, `lambda_q_constr_ennreal`,
@@ -44,20 +45,17 @@ In Lean with standard Lean axioms, this module formalizes Section 2 (`\label{pro
 
 ## Source correspondence
 
-Corresponds to `Manuscript.tex` (`arXiv:2507.08229`):
-* Definitions `\label{def_C_1r}`, `\label{Lambda_q}`, `\label{Lambda_q2}`, `\label{eigen_q}`
-  (lines 148–178).
-* Proposition `\label{prop-nabla}` (lines 282–349) and Proposition `\label{prop-cu}`
-  (lines 352–364).
-* Proposition `\label{RemarkH}` and `\eqref{til_Lambda_eta}`, `\eqref{lambda_eta}` (lines 369–391).
+Corresponds to `Manuscript.tex` (`arXiv:2507.08229v1`):
+* Definitions Eqs. (4)–(7) (`Manuscript.tex:148–178`).
+* Proposition 4 (`Manuscript.tex:282–349`) and Proposition 5 (`Manuscript.tex:352–364`).
+* Proposition 6 and Eqs. (20)–(22) (`Manuscript.tex:369–391`).
 
 ## Formalization notes
 
-In `Manuscript.tex` lines 160–171, `\Lambda_q`, `\tilde{\Lambda}_q`, and `\lambda_q` are defined as
+In `Manuscript.tex:160–171`, `\Lambda_q`, `\tilde{\Lambda}_q`, and `\lambda_q` are defined as
 infima over the sign-change cones `\mathcal{C} \setminus \{0\}` and `\mathcal{C}_q \setminus \{0\}`,
-which excludes positive principal eigenfunctions and fails in Lemma `\ref{0<lambda_q}(iii)`,
-Theorem `\ref{Neumman_theo}`, Corollary `\ref{coro-neu-stek}`, and Theorems
-`\ref{main_theo}`–`\ref{main_theo2}` (see `README.md#formalization-notes` and
+which excludes positive principal eigenfunctions and fails in Lemma 9(iii),
+Theorem 1, Corollary 1, and Theorems 2–3 (see `README.md#formalization-notes` and
 `ErrataCounterexamples.lean`). Both the unconstrained infima (`Lambda_q`, `tildeLambda_q`,
 `lambda_q`) and the paper's constrained infima (`Lambda_q_constr`, `tildeLambda_q_constr`,
 `lambda_q_constr`) are formalized here.
@@ -77,7 +75,7 @@ namespace Papers.arxiv_2507_08229
 
 section FunctionalDifferentiability
 
-/-- Proposition `\label{prop-nabla}`: Fréchet derivative of `I_1(u) = (1/p) ∫_Ω |∇u|^p` on
+/-- Proposition 4 (`Manuscript.tex:282`): Fréchet derivative of `I_1(u) = (1/p) ∫_Ω |∇u|^p` on
 `W^{1,p}(Ω)` for `1 < p < ∞`. -/
 theorem hasFDerivAt_pDirichletEnergy_w1p {N : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin N)))
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp1 : 1 < p) (hp_top : p ≠ ⊤) (u : W1p volume Ω p) :
@@ -85,14 +83,14 @@ theorem hasFDerivAt_pDirichletEnergy_w1p {N : ℕ} (Ω : Opens (EuclideanSpace �
       (pLaplacePairingL hp1 hp_top u) u :=
   hasFDerivAt_pDirichletEnergy hp1 hp_top u
 
-/-- Proposition `\label{prop-nabla}`: `C^1` regularity of `I_1(u) = (1/p) ∫_Ω |∇u|^p` on
+/-- Proposition 4 (`Manuscript.tex:282`): `C^1` regularity of `I_1(u) = (1/p) ∫_Ω |∇u|^p` on
 `W^{1,p}(Ω)` for `1 < p < ∞`. -/
 theorem contDiff_pDirichletEnergy_w1p {N : ℕ} (Ω : Opens (EuclideanSpace ℝ (Fin N)))
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp1 : 1 < p) (hp_top : p ≠ ⊤) :
     ContDiff ℝ 1 (pDirichletEnergy : W1p volume Ω p → ℝ) :=
   contDiff_pDirichletEnergy hp1 hp_top
 
-/-- Proposition `\label{prop-cu}`: Fréchet derivative of `I_2(u) = (1/p) ∫_E c(x) |u|^p` on
+/-- Proposition 5 (`Manuscript.tex:352`): Fréchet derivative of `I_2(u) = (1/p) ∫_E c(x) |u|^p` on
 `L^p(μ)` for `c ∈ L^∞(μ)` and `1 < p < ∞`. -/
 theorem hasFDerivAt_weightedLpPower_real {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp1 : 1 < p) (hp_top : p ≠ ⊤)
@@ -101,7 +99,7 @@ theorem hasFDerivAt_weightedLpPower_real {α : Type*} [MeasurableSpace α] {μ :
       (weightedLpPowerFDeriv hp1 hp_top hc.aestronglyMeasurable (memLp_top_ae_abs_le hc) u) u :=
   hasFDerivAt_weightedLpPower hp1 hp_top hc.aestronglyMeasurable (memLp_top_ae_abs_le hc) u
 
-/-- Proposition `\label{prop-cu}`: `C^1` regularity of `I_2(u) = (1/p) ∫_E c(x) |u|^p` on
+/-- Proposition 5 (`Manuscript.tex:352`): `C^1` regularity of `I_2(u) = (1/p) ∫_E c(x) |u|^p` on
 `L^p(μ)` for `c ∈ L^∞(μ)` and `1 < p < ∞`. -/
 theorem contDiff_weightedLpPower_real {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp1 : 1 < p) (hp_top : p ≠ ⊤)
@@ -116,6 +114,7 @@ end FunctionalDifferentiability
 section SpectralSetsAndInfima
 
 /-- The sign-change cone `\mathcal{C} \subseteq W = W^{1,\max\{p,q\}}(\Omega)` (line 151). -/
+@[nolint defsWithUnderscore]
 def coneC {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -142,6 +141,7 @@ theorem mem_coneC_iff {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
           ∂euclideanSurfaceMeasure (Ω : Set (EuclideanSpace ℝ (Fin N))) = 0 := by rfl
 
 /-- The sign-change cone `\mathcal{C}_\theta \subseteq W^{1,\theta}(\Omega)` (line 153). -/
+@[nolint defsWithUnderscore]
 def coneCTheta {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -166,7 +166,8 @@ theorem mem_coneCTheta_iff {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
           euclideanFrontierTraceLp hΩ hθ_top w x)
           ∂euclideanSurfaceMeasure (Ω : Set (EuclideanSpace ℝ (Fin N))) = 0 := by rfl
 
-/-- The normalized slice `\mathcal{C}_{1,\theta}` (`\label{def_C_1r}`). -/
+/-- The normalized slice `\mathcal{C}_{1,\theta}` (Eq. (4), `Manuscript.tex:157`). -/
+@[nolint defsWithUnderscore]
 def sphereC1Theta {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -184,6 +185,7 @@ theorem mem_sphereC1Theta_iff {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))
       w ∈ coneCTheta hΩ m ρ θ hθ_top ∧ K_q hΩ m ρ θ hθ_top w = 1 := by rfl
 
 /-- The zero-weight set `\eta = \{w \in W \mid K_q(w) = 0\}` in `W`. -/
+@[nolint defsWithUnderscore]
 def zeroWeightSet_W {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -202,6 +204,7 @@ theorem mem_zeroWeightSet_W_iff {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N
 
 /-- The zero-weight set `\eta_q = \{w \in W^{1,q}(\Omega) \mid K_q(w) = 0\}` in
 `W^{1,q}(\Omega)`. -/
+@[nolint defsWithUnderscore]
 def zeroWeightSet {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -262,6 +265,7 @@ theorem coneC_eq_preimage {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
 
 /-- Extended-real unconstrained principal Rayleigh infimum `\Lambda_q(m,\rho)` on
 `W \setminus \{0\}`. -/
+@[nolint defsWithUnderscore]
 def Lambda_q_ennreal {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -281,6 +285,7 @@ theorem Lambda_q_ennreal_def {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
           ENNReal.ofReal (K_q_W hΩ m ρ p q hq_top w)} := by rfl
 
 /-- Real-valued unconstrained principal Rayleigh infimum `\Lambda_q(m,\rho)`. -/
+@[nolint defsWithUnderscore]
 def Lambda_q {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -296,6 +301,7 @@ theorem Lambda_q_def {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
 
 /-- Extended-real unconstrained mixed Rayleigh infimum `\tilde{\Lambda}_q(m,\rho)` on
 `W \setminus \{0\}`. -/
+@[nolint defsWithUnderscore]
 def tildeLambda_q_ennreal {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -317,6 +323,7 @@ theorem tildeLambda_q_ennreal_def {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin
           ENNReal.ofReal ((1 / q.toReal) * K_q_W hΩ m ρ p q hq_top w)} := by rfl
 
 /-- Real-valued unconstrained mixed Rayleigh infimum `\tilde{\Lambda}_q(m,\rho)`. -/
+@[nolint defsWithUnderscore]
 def tildeLambda_q {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -333,6 +340,7 @@ theorem tildeLambda_q_def {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
 
 /-- Extended-real unconstrained `q`-Laplacian Rayleigh infimum `\lambda_q(m,\rho)` on
 `W^{1,q}(\Omega) \setminus \{0\}`. -/
+@[nolint defsWithUnderscore]
 def lambda_q_ennreal {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -352,6 +360,7 @@ theorem lambda_q_ennreal_def {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
           ENNReal.ofReal (K_q hΩ m ρ q hq_top w)} := by rfl
 
 /-- Real-valued unconstrained `q`-Laplacian Rayleigh infimum `\lambda_q(m,\rho)`. -/
+@[nolint defsWithUnderscore]
 def lambda_q {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -366,7 +375,8 @@ theorem lambda_q_def {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     lambda_q hΩ c₂ m ρ q hq_top = (lambda_q_ennreal hΩ c₂ m ρ q hq_top).toReal := by rfl
 
 /-- Extended-real constrained Rayleigh infimum over `\mathcal{C} \setminus \{0\}`
-(`\label{Lambda_q}`). -/
+(Eq. (5), `Manuscript.tex:160`). -/
+@[nolint defsWithUnderscore]
 def Lambda_q_constr_ennreal {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -386,7 +396,8 @@ theorem Lambda_q_constr_ennreal_def {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (F
           ENNReal.ofReal (K_q_W hΩ m ρ p q hq_top w)} := by rfl
 
 /-- Real-valued constrained Rayleigh infimum over `\mathcal{C} \setminus \{0\}`
-(`\label{Lambda_q}`). -/
+(Eq. (5), `Manuscript.tex:160`). -/
+@[nolint defsWithUnderscore]
 def Lambda_q_constr {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -402,7 +413,8 @@ theorem Lambda_q_constr_def {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
       (Lambda_q_constr_ennreal hΩ c₂ m ρ p q hq_top).toReal := by rfl
 
 /-- Extended-real constrained mixed Rayleigh infimum over `\mathcal{C} \setminus \{0\}`
-(`\label{Lambda_q2}`). -/
+(Eq. (6), `Manuscript.tex:164`). -/
+@[nolint defsWithUnderscore]
 def tildeLambda_q_constr_ennreal {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -424,7 +436,8 @@ theorem tildeLambda_q_constr_ennreal_def {N : ℕ} {Ω : Opens (EuclideanSpace �
           ENNReal.ofReal ((1 / q.toReal) * K_q_W hΩ m ρ p q hq_top w)} := by rfl
 
 /-- Real-valued constrained mixed Rayleigh infimum over `\mathcal{C} \setminus \{0\}`
-(`\label{Lambda_q2}`). -/
+(Eq. (6), `Manuscript.tex:164`). -/
+@[nolint defsWithUnderscore]
 def tildeLambda_q_constr {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₁ c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -440,7 +453,8 @@ theorem tildeLambda_q_constr_def {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin 
       (tildeLambda_q_constr_ennreal hΩ c₁ c₂ m ρ p q hq_top).toReal := by rfl
 
 /-- Extended-real constrained `q`-Laplacian Rayleigh infimum over `\mathcal{C}_q \setminus \{0\}`
-(`\label{eigen_q}`). -/
+(Eq. (7), `Manuscript.tex:169`). -/
+@[nolint defsWithUnderscore]
 def lambda_q_constr_ennreal {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -460,7 +474,8 @@ theorem lambda_q_constr_ennreal_def {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (F
           ENNReal.ofReal (K_q hΩ m ρ q hq_top w)} := by rfl
 
 /-- Real-valued constrained `q`-Laplacian Rayleigh infimum over `\mathcal{C}_q \setminus \{0\}`
-(`\label{eigen_q}`). -/
+(Eq. (7), `Manuscript.tex:169`). -/
+@[nolint defsWithUnderscore]
 def lambda_q_constr {N : ℕ} {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
     (c₂ m ρ : EuclideanSpace ℝ (Fin N) → ℝ)
@@ -488,8 +503,8 @@ private lemma sInf_diff_zero_eq_sInf_diff_subset {α : Type*} [Zero α] {S Z : S
     · rw [hfZ w hwZ hw0]; exact le_top
     · exact sInf_le ⟨w, ⟨hwS, hwZ⟩, rfl⟩
 
-/-- Proposition `\label{RemarkH}` (unconstrained): `Lambda_q_ennreal` equals the infimum over
-`W \setminus \eta`. -/
+/-- Proposition 6 (`Manuscript.tex:369`, unconstrained): `Lambda_q_ennreal` equals the infimum
+over `W \setminus \eta`. -/
 theorem Lambda_q_ennreal_eq_sInf_diff_zeroWeightSet {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -518,7 +533,7 @@ theorem Lambda_q_ennreal_eq_sInf_diff_zeroWeightSet {N : ℕ}
       rw [(mem_zeroWeightSet_W_iff hΩ m ρ p q hq_top w).mp hwZ, ENNReal.ofReal_zero]
     rw [hK0, ENNReal.div_zero (ENNReal.ofReal_ne_zero_iff.mpr hEpos)]
 
-/-- Proposition `\label{RemarkH}` (constrained): `Lambda_q_constr_ennreal` equals the infimum
+/-- Proposition 6 (`Manuscript.tex:369`, constrained): `Lambda_q_constr_ennreal` equals the infimum
 over `\mathcal{C} \setminus \eta`. -/
 theorem Lambda_q_constr_ennreal_eq_sInf_diff_zeroWeightSet {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
@@ -543,8 +558,8 @@ theorem Lambda_q_constr_ennreal_eq_sInf_diff_zeroWeightSet {N : ℕ}
     rw [(mem_zeroWeightSet_W_iff hΩ m ρ p q hq_top w).mp hwZ, ENNReal.ofReal_zero]
   rw [hK0, ENNReal.div_zero (ENNReal.ofReal_ne_zero_iff.mpr hEpos)]
 
-/-- Identity `\eqref{til_Lambda_eta}` (unconstrained): `tildeLambda_q_ennreal` equals the infimum
-over `W \setminus \eta`. -/
+/-- Identity Eq. (21) (`Manuscript.tex:384`, unconstrained): `tildeLambda_q_ennreal` equals the
+infimum over `W \setminus \eta`. -/
 theorem tildeLambda_q_ennreal_eq_sInf_diff_zeroWeightSet {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -583,8 +598,8 @@ theorem tildeLambda_q_ennreal_eq_sInf_diff_zeroWeightSet {N : ℕ}
       rw [(mem_zeroWeightSet_W_iff hΩ m ρ p q hq_top w).mp hwZ, mul_zero, ENNReal.ofReal_zero]
     rw [hK0, ENNReal.div_zero (ENNReal.ofReal_ne_zero_iff.mpr hnum)]
 
-/-- Identity `\eqref{til_Lambda_eta}` (constrained): `tildeLambda_q_constr_ennreal` equals the
-infimum over `\mathcal{C} \setminus \eta`. -/
+/-- Identity Eq. (21) (`Manuscript.tex:384`, constrained): `tildeLambda_q_constr_ennreal` equals
+the infimum over `\mathcal{C} \setminus \eta`. -/
 theorem tildeLambda_q_constr_ennreal_eq_sInf_diff_zeroWeightSet {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -617,8 +632,8 @@ theorem tildeLambda_q_constr_ennreal_eq_sInf_diff_zeroWeightSet {N : ℕ}
     rw [(mem_zeroWeightSet_W_iff hΩ m ρ p q hq_top w).mp hwZ, mul_zero, ENNReal.ofReal_zero]
   rw [hK0, ENNReal.div_zero (ENNReal.ofReal_ne_zero_iff.mpr hnum)]
 
-/-- Identity `\eqref{lambda_eta}` (unconstrained): `lambda_q_ennreal` equals the infimum over
-`W^{1,q}(\Omega) \setminus \eta_q`. -/
+/-- Identity Eq. (22) (`Manuscript.tex:388`, unconstrained): `lambda_q_ennreal` equals the infimum
+over `W^{1,q}(\Omega) \setminus \eta_q`. -/
 theorem lambda_q_ennreal_eq_sInf_diff_zeroWeightSet {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))
@@ -645,8 +660,8 @@ theorem lambda_q_ennreal_eq_sInf_diff_zeroWeightSet {N : ℕ}
       rw [(mem_zeroWeightSet_iff hΩ m ρ q hq_top w).mp hwZ, ENNReal.ofReal_zero]
     rw [hK0, ENNReal.div_zero (ENNReal.ofReal_ne_zero_iff.mpr hEpos)]
 
-/-- Identity `\eqref{lambda_eta}` (constrained): `lambda_q_constr_ennreal` equals the infimum
-over `\mathcal{C}_q \setminus \eta_q`. -/
+/-- Identity Eq. (22) (`Manuscript.tex:388`, constrained): `lambda_q_constr_ennreal` equals the
+infimum over `\mathcal{C}_q \setminus \eta_q`. -/
 theorem lambda_q_constr_ennreal_eq_sInf_diff_zeroWeightSet {N : ℕ}
     {Ω : Opens (EuclideanSpace ℝ (Fin N))}
     (hΩ : IsBoundedLipschitzDomain (Ω : Set (EuclideanSpace ℝ (Fin N))))

@@ -23,7 +23,7 @@ identities, `(C, L, ρ)`-contractive input-output structure, and concrete linear
 instantiations for Jihun Kim, Yuchen Fang, and Javad Lavaei, *On the Sharp Input-Output Analysis
 of Nonlinear Systems under Adversarial Attacks* (`arXiv:2505.11688v3`):
 - Canonical state rollouts, observations, and finite-step compositions built directly on
-  `Dynamics.stateRollout`.
+  `PaperLib.Dynamics.stateRollout`.
 - The `(C, L, ρ)`-contractive input-output hypothesis `IsContractiveIOModel` and its equivalence
   with `1 ≤ k` multi-step oldest-argument contraction.
 - Concrete instantiations for linear time-invariant dynamics and `Real.tanh` / `signedLogAct`
@@ -44,12 +44,12 @@ of Nonlinear Systems under Adversarial Attacks* (`arXiv:2505.11688v3`):
 ## Source correspondence
 
 In `example_paper.tex` (`arXiv:2505.11688v3`):
-- `\eqref{model}`, `\eqref{expansion}` (Section 1 & Section 2 Step 1):
+- System model and finite-memory expansion (Section 1 & Section 2 Step 1):
   `disturbedRollout`, `disturbedOutput`, `iterStep`, `iterFromOldest`,
   `disturbedRollout_eq_iterStep_sub`, `disturbedOutput_eq_iterStep_sub`.
-- `Assumption \ref{lipschitz}`, `\eqref{Crhostable}` (Section 2):
+- `Assumption 2.1` (Section 2):
   `IsContractiveIOModel`, `isContractiveIOModel_iff`, `isContractiveIOModel_iff_iterStep`.
-- `Remark \ref{linearremark}`, `\eqref{dynamicexperiment}`, `\eqref{twosigmas}` (Section 2,
+- `Remark 2.2`, Section 4 synthetic RNN dynamics, and `Eq. (83)` (Section 2,
   Section 4, and Appendix F):
   `isContractiveIOModel_linear`, `isContractiveIOModel_linear_of_norm_le`,
   `isContractiveIOModel_activation`, `isContractiveIOModel_tanh`, `signedLogAct`,
@@ -60,7 +60,7 @@ public section
 
 namespace Papers.arxiv_2505_11688
 
-open Dynamics
+open PaperLib.Dynamics
 
 /-! ### 1. Disturbed state rollout, readout, and finite-step composition -/
 
@@ -69,11 +69,11 @@ variable {S U_sp W Y : Type*}
 
 /-- Discrete-time state trajectory `t ↦ x_t` starting from `x₀ : S` under time-invariant dynamics
 `x_{t+1} = f x_t u_t w_t` with control sequence `u : ℕ → U_sp` and disturbance sequence
-`w : ℕ → W`, defined via `Dynamics.stateRollout`. -/
+`w : ℕ → W`, defined via `PaperLib.Dynamics.stateRollout`. -/
 def disturbedRollout (f : S → U_sp → W → S) (x₀ : S) (u : ℕ → U_sp) (w : ℕ → W) : ℕ → S :=
   stateRollout (fun _ x uw ↦ f x uw.1 uw.2) x₀ (fun t ↦ (u t, w t))
 
-/-- Definitional bridge from `disturbedRollout` to `Dynamics.stateRollout`. -/
+/-- Definitional bridge from `disturbedRollout` to `PaperLib.Dynamics.stateRollout`. -/
 theorem disturbedRollout_def (f : S → U_sp → W → S) (x₀ : S) (u : ℕ → U_sp) (w : ℕ → W) :
     disturbedRollout f x₀ u w =
       stateRollout (fun _ x uw ↦ f x uw.1 uw.2) x₀ (fun t ↦ (u t, w t)) := by

@@ -14,6 +14,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
+public import PaperLib.Analysis.UnboundedOperator.Multiplication
 public import Papers.arxiv_2504_21396.Existence
 
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
@@ -30,11 +31,11 @@ Section 3 of `arXiv:2504.21396v1` to self-adjoint differential operators perturb
 complex multiplication potentials on `L²`, together with piecewise-constant range-dependent
 waveguide propagation across `0 = x_0 ≤ x_1 ≤ ⋯ ≤ x_N = L`:
 
-1. **Example 3.5 (`exa:selfadjoint-plus-mult`, general `(α, μ)` and Euclidean domain `Ω ⊆ ℝⁿ`)**:
+1. **Example 3.5 (general `(α, μ)` and Euclidean domain `Ω ⊆ ℝⁿ`)**:
    if `L` is self-adjoint on `Lp ℂ 2 μ` and `m : α → ℂ` is bounded and measurable with
    `δ ≤ (m ω).im` almost everywhere for `δ > 0`, then `A := L + MeasureTheory.l2MultOp μ m` has
    domain `D(A) = D(L)`, is closed, and satisfies
-   `A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ` via the Neumann-series lower
+   `A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ` via the Neumann-series lower
    half-plane resolvent estimate and connected-component propagation. Consequently `A` admits a
    first-quadrant square root `B` whose `i • B` generates a contractive `C₀`-semigroup.
 2. **Wavenumber-squared specialization**: when `m(ω) = k(ω)^2` with positive real and imaginary
@@ -69,16 +70,16 @@ waveguide propagation across `0 = x_0 ≤ x_1 ≤ ⋯ ≤ x_N = L`:
 
 - `arXiv_preprint-2.tex` (`arXiv:2504.21396v1`):
   - Section 3 (lines 355–356): `selfAdjoint_add_wavenumberSq_domain_wellPosed`.
-  - Section 3, Example 3.5 (`\label{exa:selfadjoint-plus-mult}`, lines 358–381):
+  - Section 3, Example 3.5 (`arXiv_preprint-2.tex:358-381`):
     `selfAdjoint_add_l2MultOp_upperStrip`, `selfAdjoint_add_mult_domain_wellPosed`,
     `selfAdjoint_add_continuousOn_mult_openDomain_wellPosed`.
-  - Section 3, Remark 3.6 (lines 384–391): `WaveguidePartition`, `piecewiseStageState`,
-    `piecewiseLocalSolution`, `piecewise_pdpe_subinterval_wellPosed`,
+  - Section 3, Remark 3.6 (`arXiv_preprint-2.tex:384-391`): `WaveguidePartition`,
+    `piecewiseStageState`, `piecewiseLocalSolution`, `piecewise_pdpe_subinterval_wellPosed`,
     `piecewise_selfAdjoint_add_mult_waveguide_wellPosed`.
 
 ## Formalization Notes
 
-None in `exa:selfadjoint-plus-mult` or Remark 3.6 (implemented under standard Lean axioms).
+None in Example 3.5 or Remark 3.6 (implemented under standard Lean axioms).
 -/
 
 public section
@@ -86,6 +87,7 @@ public section
 namespace Papers.arxiv_2504_21396
 
 open Complex Filter MeasureTheory Metric Set Topology TauCeti.Semigroups
+open PaperLib.LinearPMap (numericalRange)
 open scoped ComplexConjugate InnerProductSpace LinearPMap
 
 /-! ### Bounded `L²` multiplication operators and `L²` inner-product norm identities -/
@@ -152,6 +154,7 @@ private theorem l2BoundedMultLM_norm_le {α : Type*} [MeasurableSpace α] (μ : 
 
 /-- The continuous linear multiplication operator on `Lp ℂ 2 μ` induced by an almost everywhere
 measurable multiplier `m : α → ℂ` with essential bound `‖m ω‖ ≤ M` (`0 ≤ M`). -/
+@[nolint defsWithUnderscore]
 noncomputable def l2BoundedMultCLM {α : Type*} [MeasurableSpace α] (μ : Measure α)
     (m : α → ℂ) (hm_meas : AEMeasurable m μ) {M : ℝ} (hM : 0 ≤ M)
     (hm_bdd : ∀ᵐ ω ∂μ, ‖m ω‖ ≤ M) : Lp ℂ 2 μ →L[ℂ] Lp ℂ 2 μ :=
@@ -224,7 +227,7 @@ section SelfAdjointPlusMult
 /-- Let `L` be a self-adjoint linear operator on `Lp ℂ 2 μ` and `m : α → ℂ` be an almost
 everywhere measurable multiplier satisfying `‖m ω‖ ≤ M` and `δ ≤ (m ω).im` almost everywhere for
 some `δ > 0`. Then `A := L + MeasureTheory.l2MultOp μ m` has domain `L.domain`, is closed, and
-satisfies `A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ`. -/
+satisfies `A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ`. -/
 theorem selfAdjoint_add_l2MultOp_upperStrip {α : Type*} [MeasurableSpace α] {μ : Measure α}
     {L : Lp ℂ 2 μ →ₗ.[ℂ] Lp ℂ 2 μ} (hL : IsSelfAdjoint L)
     {m : α → ℂ} (hm_meas : AEMeasurable m μ)
@@ -233,9 +236,9 @@ theorem selfAdjoint_add_l2MultOp_upperStrip {α : Type*} [MeasurableSpace α] {�
     (hm_im : ∀ᵐ ω ∂μ, δ ≤ (m ω).im) :
     (L + MeasureTheory.l2MultOp μ m).domain = L.domain ∧
     (L + MeasureTheory.l2MultOp μ m).IsClosed ∧
-    (L + MeasureTheory.l2MultOp μ m).numericalRange ⊆ upperStrip δ ∧
+    numericalRange (L + MeasureTheory.l2MultOp μ m) ⊆ upperStrip δ ∧
     (L + MeasureTheory.l2MultOp μ m).spectrum ∪
-      _root_.closure (L + MeasureTheory.l2MultOp μ m).numericalRange ⊆ upperStrip δ := by
+      _root_.closure (numericalRange (L + MeasureTheory.l2MultOp μ m)) ⊆ upperStrip δ := by
   let M₀ : ℝ := max M 0
   have hM₀ : 0 ≤ M₀ := le_max_right M 0
   have hm_bdd₀ : ∀ᵐ ω ∂μ, ‖m ω‖ ≤ M₀ :=
@@ -254,7 +257,7 @@ theorem selfAdjoint_add_l2MultOp_upperStrip {α : Type*} [MeasurableSpace α] {�
   have hA_closed : (L + MeasureTheory.l2MultOp μ m).IsClosed := by
     rw [hA_eq, LinearPMap.isClosed_add_toPMap_top_iff]
     exact hL_closed
-  have hnum : (L + MeasureTheory.l2MultOp μ m).numericalRange ⊆ upperStrip δ := by
+  have hnum : numericalRange (L + MeasureTheory.l2MultOp μ m) ⊆ upperStrip δ := by
     intro z hz
     rw [PaperLib.LinearPMap.mem_numericalRange_iff] at hz
     obtain ⟨x, hx_norm, rfl⟩ := hz
@@ -269,7 +272,8 @@ theorem selfAdjoint_add_l2MultOp_upperStrip {α : Type*} [MeasurableSpace α] {�
       im_inner_l2BoundedMultCLM_ge hm_meas hM₀ hm_bdd₀ hm_im (x : Lp ℂ 2 μ)
     rw [hx_norm, one_pow, mul_one] at hB_im
     linarith
-  have hcl_num : _root_.closure (L + MeasureTheory.l2MultOp μ m).numericalRange ⊆ upperStrip δ :=
+  have hcl_num :
+      _root_.closure (numericalRange (L + MeasureTheory.l2MultOp μ m)) ⊆ upperStrip δ :=
     closure_minimal hnum (isClosed_upperStrip δ)
   let R : ℝ := M₀ + 1
   have hR_pos : 0 < R := by positivity
@@ -306,8 +310,8 @@ theorem selfAdjoint_add_l2MultOp_upperStrip {α : Type*} [MeasurableSpace α] {�
 
 /-- On a measurable subset `Ω ⊆ ℝⁿ`, adding a bounded measurable absorptive multiplier `m` with
 `δ ≤ (m ω).im` (`δ > 0`) on `Ω` to a self-adjoint operator `L` on `L²(Ω)` yields an operator
-`A = L + m` with `A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ`, an operator square
-root `B` in `firstQuadrant`, and a complex-linear contractive `C₀`-semigroup generated by
+`A = L + m` with `A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ`, an operator
+square root `B` in `firstQuadrant`, and a complex-linear contractive `C₀`-semigroup generated by
 `Complex.I • B`. -/
 theorem selfAdjoint_add_mult_domain_wellPosed {n : ℕ}
     {Ω : Set (EuclideanSpace ℝ (Fin n))} (hΩ : MeasurableSet Ω)
@@ -319,11 +323,11 @@ theorem selfAdjoint_add_mult_domain_wellPosed {n : ℕ}
     (hm_im : ∀ ω ∈ Ω, δ ≤ (m ω).im) :
     let A := L + MeasureTheory.l2MultOp (volume.restrict Ω) m
     A.domain = L.domain ∧
-    A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ ∧
+    A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ ∧
     ∃ B : Lp ℂ 2 (volume.restrict Ω) →ₗ.[ℂ] Lp ℂ 2 (volume.restrict Ω),
       IsOperatorSquareRoot A B ∧
       B.spectrum ⊆ firstQuadrant ∧
-      B.numericalRange ⊆ firstQuadrant ∧
+      numericalRange B ⊆ firstQuadrant ∧
       ∃ S : ContractionSemigroup (Lp ℂ 2 (volume.restrict Ω)),
         ∃ hS_cl : S.toStronglyContinuousSemigroup.IsComplexLinear,
           S.toStronglyContinuousSemigroup.generator = (Complex.I • B).restrictScalars ℝ ∧
@@ -341,8 +345,8 @@ theorem selfAdjoint_add_mult_domain_wellPosed {n : ℕ}
 /-- Continuous-multiplier specialization on an open Euclidean domain `Ω ⊆ ℝⁿ`: if `L` is
 self-adjoint on `L²(Ω)` and `m : ℝⁿ → ℂ` is continuous and bounded on `Ω` with `δ ≤ (m ω).im`
 (`δ > 0`), then `A = L + m` satisfies
-`A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ` and `Complex.I • A^{1/2}` generates
-a contractive `C₀`-semigroup on `L²(Ω)`. -/
+`A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ` and `Complex.I • A^{1/2}`
+generates a contractive `C₀`-semigroup on `L²(Ω)`. -/
 theorem selfAdjoint_add_continuousOn_mult_openDomain_wellPosed {n : ℕ}
     {Ω : Set (EuclideanSpace ℝ (Fin n))} (hΩ : IsOpen Ω)
     {L : Lp ℂ 2 (volume.restrict Ω) →ₗ.[ℂ] Lp ℂ 2 (volume.restrict Ω)}
@@ -353,11 +357,11 @@ theorem selfAdjoint_add_continuousOn_mult_openDomain_wellPosed {n : ℕ}
     (hm_im : ∀ ω ∈ Ω, δ ≤ (m ω).im) :
     let A := L + MeasureTheory.l2MultOp (volume.restrict Ω) m
     A.domain = L.domain ∧
-    A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip δ ∧
+    A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip δ ∧
     ∃ B : Lp ℂ 2 (volume.restrict Ω) →ₗ.[ℂ] Lp ℂ 2 (volume.restrict Ω),
       IsOperatorSquareRoot A B ∧
       B.spectrum ⊆ firstQuadrant ∧
-      B.numericalRange ⊆ firstQuadrant ∧
+      numericalRange B ⊆ firstQuadrant ∧
       ∃ S : ContractionSemigroup (Lp ℂ 2 (volume.restrict Ω)),
         S.toStronglyContinuousSemigroup.generator = (Complex.I • B).restrictScalars ℝ := by
   have hm_meas : AEMeasurable m (volume.restrict Ω) :=
@@ -380,7 +384,7 @@ theorem selfAdjoint_add_wavenumberSq_domain_wellPosed {n : ℕ}
     (hk_re : ∀ ω ∈ Ω, c_re ≤ (k ω).re)
     (hk_im : ∀ ω ∈ Ω, c_im ≤ (k ω).im) :
     let A := L + MeasureTheory.l2MultOp (volume.restrict Ω) (fun ω ↦ k ω ^ 2)
-    A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip (2 * c_re * c_im) ∧
+    A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip (2 * c_re * c_im) ∧
     ∃ B : Lp ℂ 2 (volume.restrict Ω) →ₗ.[ℂ] Lp ℂ 2 (volume.restrict Ω),
       IsOperatorSquareRoot A B ∧
       ∃ S : ContractionSemigroup (Lp ℂ 2 (volume.restrict Ω)),
@@ -455,12 +459,12 @@ private theorem position_l2MultOp_domain_ne_top :
 /-- Non-vacuity witness on the infinite-dimensional Hilbert space `L²(ℝ)`: the unbounded
 self-adjoint position operator `(L f)(y) = y f(y)` perturbed by the constant absorptive potential
 `m(y) = 1 + i` produces a closed, densely defined, strictly unbounded operator `A` (`A.domain ≠ ⊤`)
-satisfying `A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip 1` whose first-quadrant
+satisfying `A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip 1` whose first-quadrant
 square root generates a contractive `C₀`-semigroup on `L²(ℝ)`. -/
 theorem l2_real_position_plus_absorptive_nonvacuous :
     ∃ A : Lp ℂ 2 (volume : Measure ℝ) →ₗ.[ℂ] Lp ℂ 2 (volume : Measure ℝ),
       A.IsClosed ∧ Dense (A.domain : Set (Lp ℂ 2 (volume : Measure ℝ))) ∧ A.domain ≠ ⊤ ∧
-      A.spectrum ∪ _root_.closure A.numericalRange ⊆ upperStrip 1 ∧
+      A.spectrum ∪ _root_.closure (numericalRange A) ⊆ upperStrip 1 ∧
       ∃ B : Lp ℂ 2 (volume : Measure ℝ) →ₗ.[ℂ] Lp ℂ 2 (volume : Measure ℝ),
         IsOperatorSquareRoot A B ∧
         ∃ S : ContractionSemigroup (Lp ℂ 2 (volume : Measure ℝ)),
@@ -505,6 +509,8 @@ structure WaveguidePartition (N : ℕ) (L : ℝ) where
   /-- Monotonicity `x_i ≤ x_j` for `i ≤ j`. -/
   monotone : Monotone pts
 
+attribute [nolint defsWithUnderscore] WaveguidePartition.pts
+
 /-- Every subinterval `[x_{j-1}, x_j]` of a `WaveguidePartition` has nonnegative length. -/
 theorem WaveguidePartition.step_nonneg {N : ℕ} {L : ℝ} (P : WaveguidePartition N L) (j : Fin N) :
     0 ≤ P.pts j.succ - P.pts j.castSucc :=
@@ -517,6 +523,7 @@ theorem WaveguidePartition.length_nonneg {N : ℕ} {L : ℝ} (P : WaveguideParti
   exact P.monotone (Fin.zero_le (Fin.last N))
 
 /-- Canonical uniform partition `x_i = i * (L / N)` of `[0, L]` into `N > 0` equal subintervals. -/
+@[nolint defsWithUnderscore]
 noncomputable def WaveguidePartition.uniform {N : ℕ} (hN : 0 < N) {L : ℝ} (hL : 0 ≤ L) :
     WaveguidePartition N L where
   pts i := (i.1 : ℝ) * (L / (N : ℝ))
@@ -528,8 +535,16 @@ noncomputable def WaveguidePartition.uniform {N : ℕ} (hN : 0 < N) {L : ℝ} (h
     have hdiv : 0 ≤ L / (N : ℝ) := div_nonneg hL (Nat.cast_nonneg N)
     exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hij) hdiv
 
+/-- Node formula for `WaveguidePartition.uniform`. -/
+@[simp]
+theorem WaveguidePartition.uniform_pts {N : ℕ} (hN : 0 < N) {L : ℝ} (hL : 0 ≤ L)
+    (i : Fin (N + 1)) :
+    (WaveguidePartition.uniform hN hL).pts i = (i.1 : ℝ) * (L / (N : ℝ)) := by
+  rfl
+
 /-- Interface states `u(x_0), u(x_1), …, u(x_N)` obtained by marching an initial field `u₀ : H`
 across the `N` waveguide stages via the contractive `C₀`-semigroups `S j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def piecewiseStageState {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     {N : ℕ} {L : ℝ} (P : WaveguidePartition N L) (S : Fin N → ContractionSemigroup H)
     (u₀ : H) : Fin (N + 1) → H :=
@@ -542,15 +557,16 @@ theorem piecewiseStageState_def {H : Type*} [NormedAddCommGroup H] [NormedSpace 
     (u₀ : H) :
     piecewiseStageState P S u₀ =
       Fin.induction u₀ (fun j v ↦
-        (S j).toStronglyContinuousSemigroup.realOperator (P.pts j.succ - P.pts j.castSucc) v) := by
-  rfl
+        (S j).toStronglyContinuousSemigroup.realOperator
+          (P.pts j.succ - P.pts j.castSucc) v) :=
+  by rfl
 
 @[simp]
 theorem piecewiseStageState_zero {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     {N : ℕ} {L : ℝ} (P : WaveguidePartition N L) (S : Fin N → ContractionSemigroup H)
     (u₀ : H) :
     piecewiseStageState P S u₀ 0 = u₀ := by
-  rw [piecewiseStageState_def]; exact Fin.induction_zero _ _
+  rw [piecewiseStageState_def P]; exact Fin.induction_zero _ _
 
 @[simp]
 theorem piecewiseStageState_succ {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
@@ -559,10 +575,11 @@ theorem piecewiseStageState_succ {H : Type*} [NormedAddCommGroup H] [NormedSpace
     piecewiseStageState P S u₀ j.succ =
       (S j).toStronglyContinuousSemigroup.realOperator (P.pts j.succ - P.pts j.castSucc)
         (piecewiseStageState P S u₀ j.castSucc) := by
-  rw [piecewiseStageState_def]; dsimp only; exact Fin.induction_succ _ _ j
+  rw [piecewiseStageState_def P]; dsimp only; exact Fin.induction_succ _ _ j
 
 /-- Local wavefield `t ↦ T_{j, t} u(x_{j-1})` propagating from the `j`-th interface `x_{j-1}`
 under the `j`-th stage semigroup `S j` (`t = x - x_{j-1} ≥ 0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def piecewiseLocalSolution {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
     {N : ℕ} {L : ℝ} (P : WaveguidePartition N L) (S : Fin N → ContractionSemigroup H)
     (u₀ : H) (j : Fin N) (t : ℝ) : H :=
@@ -574,8 +591,8 @@ theorem piecewiseLocalSolution_def {H : Type*} [NormedAddCommGroup H] [NormedSpa
     (u₀ : H) (j : Fin N) :
     piecewiseLocalSolution P S u₀ j = fun t ↦
       (S j).toStronglyContinuousSemigroup.realOperator t
-        (piecewiseStageState P S u₀ j.castSucc) := by
-  rfl
+        (piecewiseStageState P S u₀ j.castSucc) :=
+  by rfl
 
 @[simp]
 theorem piecewiseLocalSolution_apply {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
@@ -583,8 +600,8 @@ theorem piecewiseLocalSolution_apply {H : Type*} [NormedAddCommGroup H] [NormedS
     (u₀ : H) (j : Fin N) (t : ℝ) :
     piecewiseLocalSolution P S u₀ j t =
       (S j).toStronglyContinuousSemigroup.realOperator t
-        (piecewiseStageState P S u₀ j.castSucc) := by
-  rfl
+        (piecewiseStageState P S u₀ j.castSucc) :=
+  by rfl
 
 /-- At local offset `t = 0`, `piecewiseLocalSolution` reproduces the incoming interface state
 `piecewiseStageState P S u₀ j.castSucc`. -/
@@ -592,7 +609,7 @@ theorem piecewiseLocalSolution_zero {H : Type*} [NormedAddCommGroup H] [NormedSp
     {N : ℕ} {L : ℝ} (P : WaveguidePartition N L) (S : Fin N → ContractionSemigroup H)
     (u₀ : H) (j : Fin N) :
     piecewiseLocalSolution P S u₀ j 0 = piecewiseStageState P S u₀ j.castSucc := by
-  rw [piecewiseLocalSolution_apply, StronglyContinuousSemigroup.realOperator_zero_apply]
+  rw [piecewiseLocalSolution_apply P, StronglyContinuousSemigroup.realOperator_zero_apply]
 
 /-- At the end of the `j`-th subinterval (`t = x_j - x_{j-1}`), `piecewiseLocalSolution` matches
 the outgoing interface state `piecewiseStageState P S u₀ j.succ`. -/
@@ -601,7 +618,7 @@ theorem piecewiseLocalSolution_step {H : Type*} [NormedAddCommGroup H] [NormedSp
     (u₀ : H) (j : Fin N) :
     piecewiseLocalSolution P S u₀ j (P.pts j.succ - P.pts j.castSucc) =
       piecewiseStageState P S u₀ j.succ := by
-  rw [piecewiseLocalSolution_apply, piecewiseStageState_succ]
+  rw [piecewiseLocalSolution_apply P, piecewiseStageState_succ P]
 
 /-- Contractive norm bound `‖u(x_i)‖ ≤ ‖u₀‖` across all waveguide interfaces `i : Fin (N + 1)`. -/
 theorem norm_piecewiseStageState_le {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
@@ -710,7 +727,7 @@ theorem piecewise_selfAdjoint_add_mult_waveguide_wellPosed {n N : ℕ} {L : ℝ}
       (∀ j : Fin N,
         IsOperatorSquareRoot (L_op + MeasureTheory.l2MultOp (volume.restrict Ω) (m j)) (B j) ∧
         (B j).spectrum ⊆ firstQuadrant ∧
-        (B j).numericalRange ⊆ firstQuadrant ∧
+        numericalRange (B j) ⊆ firstQuadrant ∧
         (S j).toStronglyContinuousSemigroup.generator = (Complex.I • B j).restrictScalars ℝ) ∧
       (∀ (u₀ : Lp ℂ 2 (volume.restrict Ω)) (j : Fin N),
         IsMildSolution ((Complex.I • B j).restrictScalars ℝ)
@@ -724,7 +741,7 @@ theorem piecewise_selfAdjoint_add_mult_waveguide_wellPosed {n N : ℕ} {L : ℝ}
         (Sj : ContractionSemigroup (Lp ℂ 2 (volume.restrict Ω))),
         IsOperatorSquareRoot (L_op + MeasureTheory.l2MultOp (volume.restrict Ω) (m j)) Bj ∧
         Bj.spectrum ⊆ firstQuadrant ∧
-        Bj.numericalRange ⊆ firstQuadrant ∧
+        numericalRange Bj ⊆ firstQuadrant ∧
         Sj.toStronglyContinuousSemigroup.generator = (Complex.I • Bj).restrictScalars ℝ := by
     intro j
     obtain ⟨_, _, Bj, hBj_root, hBj_spec, hBj_num, Sj, _, hSj_gen, _⟩ :=

@@ -1,0 +1,8 @@
+✔ [10504/10514] Built Papers.arxiv_2509_09385.Defs (4.7s)
+✔ [10506/10514] Built Papers.arxiv_2509_09385.ClassULemmas (24s)
+✔ [10510/10514] Built Papers.arxiv_2509_09385.Extremals (5.1s)
+✔ [10512/10514] Built Papers.arxiv_2509_09385.ClassUBounds (21s)
+Build completed successfully (10514 jobs).
+duplicate-declarations: checked 5 local modules and 6964 dependency modules; no duplicate declarations.
+axioms: audited 200 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 0 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound"]

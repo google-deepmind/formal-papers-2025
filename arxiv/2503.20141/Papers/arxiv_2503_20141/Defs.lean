@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miriam Manoel, Leandro Nery, "On affine
-   homogeneous polynomial centrosymmetric matrices", arXiv:2503.20141,
+   homogeneous polynomial centrosymmetric matrices", arXiv:2503.20141v1,
    https://arxiv.org/abs/2503.20141. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # DNA Matrices and Linear Plane Actions on Homogeneous Polynomials
 
 This module defines the affine homogeneous polynomial matrices (`dnaMatrix`) of order `n + 1`
-introduced by Manoel and Nery (`arXiv:2503.20141`), together with the standard linear action
+introduced by Manoel and Nery (`arXiv:2503.20141v1`), together with the standard linear action
 `linAction2x2` of a `2 × 2` matrix `hyperbolicRot α β` on bivariate polynomials
 `MvPolynomial (Fin 2) R`, the homogeneous polynomial parameterization `homogPolyOfVec`, and the
 Lorentz rotation specialization `lorentzRotReal θ`.
@@ -45,7 +45,7 @@ Lorentz rotation specialization `lorentzRotReal θ`.
 
 ## Source correspondence
 
-Corresponds to `centrosymetric_matrices.tex` (`arXiv:2503.20141`):
+Corresponds to `centrosymetric_matrices.tex` (`arXiv:2503.20141v1`):
 * Section 1, Definition 1.1, Eq. (3):
   `zBinom`, `dnaFirstSum`, `dnaSecondSum`, `dnaMatrix`.
 * Section 1, Eq. (2), Section 2, Eq. (4):
@@ -65,6 +65,7 @@ section ZBinom
 
 /-- Binomial coefficient `\binom{p}{q}` for `p : ℕ` and `q : ℤ`, equal to `0` whenever `q < 0`
 or `(p : ℤ) < q`. -/
+@[nolint defsWithUnderscore]
 def zBinom (p : ℕ) (q : ℤ) : ℕ :=
   if 0 ≤ q then p.choose q.toNat else 0
 
@@ -122,6 +123,7 @@ variable {R : Type*} [CommRing R]
 /-- The homogeneous degree-`n` polynomial sum in entry `(i, j)` (0-indexed) of the `(n + 1)`-order
 DNA matrix with parameters `α, β : R`:
 `\sum_{s=0}^{j} \binom{j}{s} \binom{n-j}{i-j+s} \alpha^{n-(i-j+2s)} \beta^{i-j+2s}`. -/
+@[nolint defsWithUnderscore]
 def dnaFirstSum (n : ℕ) (α β : R) (i j : Fin (n + 1)) : R :=
   ∑ s ∈ Finset.range (j.1 + 1),
     (j.1.choose s : R) * (zBinom (n - j.1) ((i.1 : ℤ) - j.1 + s) : R) *
@@ -140,6 +142,7 @@ theorem dnaFirstSum_def (n : ℕ) (α β : R) (i j : Fin (n + 1)) :
 /-- The alternating binomial correction sum in entry `(i, j)` (0-indexed) of the `(n + 1)`-order
 DNA matrix:
 `\sum_{r=0}^{j} (-1)^{r+1} \binom{j+1-r}{i+1} \binom{j+1}{r}`. -/
+@[nolint defsWithUnderscore]
 def dnaSecondSum (n : ℕ) (i j : Fin (n + 1)) : R :=
   ∑ r ∈ Finset.range (j.1 + 1),
     (-1 : R) ^ (r + 1) * ((j.1 + 1 - r).choose (i.1 + 1) : R) * ((j.1 + 1).choose r : R)
@@ -154,6 +157,7 @@ theorem dnaSecondSum_def (n : ℕ) (i j : Fin (n + 1)) :
 
 /-- The `(n + 1) × (n + 1)` DNA matrix `A_n(α, β)` over a commutative ring `R`
 (Definition 1.1, Eq. (3) of Manoel–Nery). -/
+@[nolint defsWithUnderscore]
 def dnaMatrix (n : ℕ) (α β : R) : Matrix (Fin (n + 1)) (Fin (n + 1)) R :=
   Matrix.of fun i j ↦ dnaFirstSum n α β i j + dnaSecondSum n i j
 
@@ -212,6 +216,7 @@ end DNAMatrix
 section HyperbolicRot
 
 /-- The `2 × 2` symmetric hyperbolic-type matrix `\begin{pmatrix} α & β \\ β & α \end{pmatrix}`. -/
+@[nolint defsWithUnderscore]
 def hyperbolicRot {R : Type*} (α β : R) : Matrix (Fin 2) (Fin 2) R :=
   Matrix.of fun i j ↦ if i = j then α else β
 
@@ -222,6 +227,7 @@ theorem hyperbolicRot_apply {R : Type*} (α β : R) (i j : Fin 2) :
   unfold hyperbolicRot; rfl
 
 /-- The real hyperbolic (Lorentz) rotation `R_θ` on `\mathbb{R}^{1+1}` for rapidity `θ : ℝ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lorentzRotReal (θ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   hyperbolicRot (Real.cosh θ) (Real.sinh θ)
 
@@ -256,6 +262,7 @@ theorem lorentzRotReal_det (θ : ℝ) : (lorentzRotReal θ).det = 1 := by
 
 /-- The `R`-algebra endomorphism of `MvPolynomial (Fin 2) R` induced by the linear change of
 coordinates `(x, y) ↦ (α x + β y, β x + α y)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def linAction2x2 (α β : R) : MvPolynomial (Fin 2) R →ₐ[R] MvPolynomial (Fin 2) R :=
   aeval ![C α * X 0 + C β * X 1, C β * X 0 + C α * X 1]
 
@@ -286,6 +293,7 @@ theorem linAction2x2_comp (α₁ β₁ α₂ β₂ : R) :
 /-- The homogeneous polynomial of degree `n` in `MvPolynomial (Fin 2) R` with coefficient vector
 `c : Fin (n + 1) → R` in the ordered monomial basis `X 0 ^ (n - j) * X 1 ^ j`:
 `f_n(x, y) = \sum_{j=0}^n c_j x^{n-j} y^j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def homogPolyOfVec (n : ℕ) (c : Fin (n + 1) → R) : MvPolynomial (Fin 2) R :=
   ∑ j : Fin (n + 1), C (c j) * X 0 ^ (n - j.1) * X 1 ^ j.1
 
@@ -305,6 +313,7 @@ theorem homogPolyOfVec_isHomogeneous (n : ℕ) (c : Fin (n + 1) → R) :
   rwa [hdeg] at h2
 
 /-- The bivariate exponent `x^a y^b` as a finitely supported function `Fin 2 →₀ ℕ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def bivarDeg (a b : ℕ) : Fin 2 →₀ ℕ :=
   Finsupp.single 0 a + Finsupp.single 1 b
 

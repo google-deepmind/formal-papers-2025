@@ -53,21 +53,23 @@ Vision-Language Models" (`arXiv:2509.25584v1`).
 
 ## Source correspondence
 
-- `\label{lem:tri_AM-GM}`: `dist_sq_le_two_mul_add_two_mul`, `norm_sub_sq_le_two_mul_add_two_mul`
-- `\label{lem:cos_to_l2}`: `norm_sub_sq_eq_two_mul_cosineDist`,
+- Lemma 1 (`example_paper.tex:633–638`): `dist_sq_le_two_mul_add_two_mul`,
+  `norm_sub_sq_le_two_mul_add_two_mul`
+- Lemma 2 (`example_paper.tex:639–649`): `norm_sub_sq_eq_two_mul_cosineDist`,
   `integral_norm_sub_sq_eq_two_mul_integral_cosineDist`,
   `integral_norm_sub_sq_lt_of_geometricRedundant`
-- `\label{lem:norms}`: `norm_add_three_sq_le`
-- `\label{prop:probgeo}`: `integral_lt_of_prob_gt_lt`, `isGeometricRedundant_of_prob_gt_lt`,
+- Lemma 3 (`example_paper.tex:651–656`): `norm_add_three_sq_le`
+- Proposition 1 (`example_paper.tex:225–228`, Appendix A.2 `674–686`):
+  `integral_lt_of_prob_gt_lt`, `isGeometricRedundant_of_prob_gt_lt`,
   `isGeometricRedundant_of_isProximalRedundant`
 
 ## Formalization notes
 
-- In Proposition `\label{prop:probgeo}` (`arXiv:2509.25584v1`), the implication requires the
-  threshold bound `t < 1` (`prop_probgeo_counterexample_of_gt_one` exhibits unit-norm random
+- In Proposition 1 (`example_paper.tex:225–228`, `arXiv:2509.25584v1`), the implication requires
+  the threshold bound `t < 1` (`prop_probgeo_counterexample_of_gt_one` exhibits unit-norm random
   vectors on `EuclideanSpace ℝ (Fin 2)` with `t = 2 > 1` and `ε = 1/2 > 0` satisfying all stated
   assumptions while `E[ρ(X, Y)] = 1 ≥ ε`).
-- In Theorems `\label{thm:copying}` and `\label{thm:empcopy}` (`arXiv:2509.25584v1`), the strict
+- In Theorems 1 and 2 (`example_paper.tex:190–208`, `arXiv:2509.25584v1`), the strict
   inequality `<` requires at least one nonzero Lipschitz constant or nonzero estimator MSE
   (`thm_copying_strict_counterexample_of_zero_lip` and
   `thm_empcopy_strict_counterexample_of_zero_err_and_lip` show that when `α = β = 0` and

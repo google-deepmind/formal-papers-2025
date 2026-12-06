@@ -47,7 +47,7 @@ open scoped ComplexConjugate Distributions ENNReal InnerProductSpace Matrix Real
 
 namespace Papers.arxiv_2511_23257
 
-/-! ### Step 3: Finite-Dimensional Truncation, Spectral Gap, and `finmain (ii)` -/
+/-! ### Step 3: Finite-Dimensional Truncation, Spectral Gap, and Theorem 5.6 (ii) -/
 
 section FiniteTruncation
 

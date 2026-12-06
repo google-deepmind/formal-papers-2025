@@ -14,12 +14,11 @@ module
 public import Papers.arxiv_2509_00913.SectionVIConjecture
 
 /-!
-# Section VI Illustrations: Planar Lattices and Grids (`\label{conj:patterns}`)
+# Section VI Illustrations: Planar Lattices and Grids (Conjecture 1)
 
-This module formalizes the Section VI (`\label{sec:lessons}`, `main.tex:859, 888`, Fig. 6)
-illustrations for planar grids and lattices of Shetty et al., *"Do quantum linear solvers offer
-advantage for networks-based system of linear equations?"* (`arXiv:2509.00913v1`), under standard
-Lean axioms:
+This module formalizes the Section VI (`main.tex:859, 888`, Fig. 6) illustrations for planar
+grids and lattices of Shetty et al., *"Do quantum linear solvers offer advantage for networks-based
+system of linear equations?"* (`arXiv:2509.00913v1`), under standard Lean axioms:
 
 * `Papers.arxiv_2509_00913.grid2dGraph_rect_slowDegree_not_edgeSpawning`:
   rectangular 2D grids `grid2dGraph 101 (n + 5)` satisfy `HasSlowDegreeGrowth` and violate
@@ -39,7 +38,7 @@ Lean axioms:
 * Section VI (`main.tex:859, 888`) and Figure 6.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open Filter SimpleGraph

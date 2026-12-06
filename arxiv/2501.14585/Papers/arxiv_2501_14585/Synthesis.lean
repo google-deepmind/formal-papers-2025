@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Derek Egolf, Stavros Tripakis,
    "Accelerating Protocol Synthesis and Detecting Unrealizability with Interpretation
-   Reduction", arXiv:2501.14585, https://arxiv.org/abs/2501.14585. Original paper copyright (c)
+   Reduction", arXiv:2501.14585v1, https://arxiv.org/abs/2501.14585. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,6 +18,7 @@ import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.List
 import Mathlib.Data.List.Dedup
 import Mathlib.Order.Prod.Lex.Basic
+import Mathlib.Data.Set.Card
 import Mathlib.Data.Set.Finite.Basic
 import Mathlib.Data.Set.Finite.Lattice
 
@@ -27,7 +28,7 @@ import Mathlib.Data.Set.Finite.Lattice
 This module formalizes the reduced search space `U = ⟨G, 𝒜, V, Π⟩`, the `Prune` and `Abstract`
 updates, the bottom-up `Pick` expression enumerator, the CEGIS `Synth` algorithm, Problem 1
 (`problem:instance`), Lemmas 6–7 (`lem:reduction-complete`, `lem:pick-complete`), and
-Theorems 3–5 (`thm:soundness`, `thm:completeness`, `thm:termination`) of `arXiv:2501.14585`.
+Theorems 3–5 (`thm:soundness`, `thm:completeness`, `thm:termination`) of `arXiv:2501.14585v1`.
 
 ## Main definitions
 
@@ -158,13 +159,16 @@ noncomputable def abstract (U : SearchSpace S) (π : PruningConstraint S) : Sear
 theorem mem_newInterps_iff (U : SearchSpace S) (π : PruningConstraint S) (α : S.State) :
     α ∈ U.newInterps π ↔ α ∈ π.interps ∧ α ∉ U.interps := by
   classical
-  simp [newInterps, List.mem_dedup, List.mem_filter, PruningConstraint.mem_interpList_iff]
+  have hdef :
+      U.newInterps π = (π.interpList.filter fun α ↦ decide (α ∉ U.interps)).dedup := rfl
+  rw [hdef]
+  simp [List.mem_dedup, List.mem_filter, PruningConstraint.mem_interpList_iff]
 
 /-- `U.newInterps π` has no duplicates. -/
 theorem nodup_newInterps (U : SearchSpace S) (π : PruningConstraint S) :
     (U.newInterps π).Nodup := by
   classical
-  exact List.nodup_dedup _
+  exact List.nodup_dedup (π.interpList.filter fun α ↦ decide (α ∉ U.interps))
 
 /-- `Abstract` preserves `U.interps.Nodup`. -/
 theorem nodup_abstract (U : SearchSpace S) (π : PruningConstraint S) (hnodup : U.interps.Nodup) :
@@ -179,7 +183,8 @@ theorem nodup_abstract (U : SearchSpace S) (π : PruningConstraint S) (hnodup : 
 theorem interps_set_abstract (U : SearchSpace S) (π : PruningConstraint S) :
     {α | α ∈ (U.abstract π).interps} = {α | α ∈ U.interps} ∪ π.interps := by
   ext α
-  simp only [abstract, Set.mem_ofPred_eq, List.mem_append, mem_newInterps_iff, Set.mem_union]
+  have happ : (U.abstract π).interps = U.interps ++ U.newInterps π := rfl
+  simp only [happ, Set.mem_ofPred_eq, List.mem_append, mem_newInterps_iff, Set.mem_union]
   tauto
 
 /-- `Abstract` preserves cache validity. -/
@@ -333,7 +338,6 @@ noncomputable def pickStep {S : ProtocolSketch Var Act DataSrt DataVal Op}
     have hcan : CanExpandHole U h := Classical.choose_spec hexp
     let p := Classical.choose hcan
     have hp_rest := Classical.choose_spec hcan
-    let cs := Classical.choose hp_rest.2
     have hcs_rest := Classical.choose_spec hp_rest.2
     let es := Classical.choose hcs_rest
     let eNew : Expr Op ((S.grammar h).sortOf p.lhs) := .app p.op es
@@ -676,7 +680,7 @@ theorem synth_dom_iff (S : ProtocolSketch Var Act DataSrt DataVal Op)
     (Φ : ProtocolProperty S.State) [Fintype Act] [Fintype Var] [Fintype S.PreHole]
     (ver : Verifier S Φ) :
     (synth S Φ ver).Dom ↔
-      ∃ n res, (synthStep ver)^[n] (.searching (SearchSpace.init S)) = .done res := Iff.rfl
+      ∃ n res, (synthStep ver)^[n] (.searching (SearchSpace.init S)) = .done res := by rfl
 
 /-- Characterization of output membership `res ∈ synth S Φ ver`. -/
 theorem mem_synth_iff (S : ProtocolSketch Var Act DataSrt DataVal Op)

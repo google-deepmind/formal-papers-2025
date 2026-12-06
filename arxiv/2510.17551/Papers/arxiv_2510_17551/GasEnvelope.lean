@@ -44,7 +44,7 @@ Section 3.3 of Benjamin Marsh, *The Algorithmic Geometry of Decompression Schedu
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology
@@ -69,15 +69,15 @@ private lemma isFeasibleGas_iff (z : ℝ) (g : G) : m.IsFeasibleGas z g ↔
     m.pMin ≤ m.ppO2 g z ∧ m.ppO2 g z ≤ m.pMax ∧ m.endDepth g z ≤ m.endMax := Iff.rfl
 
 /-- Pointwise minimum feasible inert gas fraction `F_I^{\min}(z)` (`eq:gas-envelope`). -/
-noncomputable def minInertFrac (z : ℝ) : ℝ :=
+@[expose] noncomputable def minInertFrac (z : ℝ) : ℝ :=
   sInf {r : ℝ | ∃ g : G, m.IsFeasibleGas z g ∧ r = m.inertFrac g}
 
 /-- Predicate stating that `g` attains the minimum feasible inert fraction at depth `z`. -/
-def IsMinInertGas (z : ℝ) (g : G) : Prop :=
+@[expose] def IsMinInertGas (z : ℝ) (g : G) : Prop :=
   m.IsFeasibleGas z g ∧ ∀ g', m.IsFeasibleGas z g' → m.inertFrac g ≤ m.inertFrac g'
 
 /-- Set of minimum-inert feasible gases `G_{\min}(z)` at depth `z` (`eq:gas-envelope`). -/
-def minInertGases (z : ℝ) : Set G := {g | m.IsMinInertGas z g}
+@[expose] def minInertGases (z : ℝ) : Set G := {g | m.IsMinInertGas z g}
 
 /-- Defining formula for `minInertFrac`. -/
 theorem minInertFrac_def (z : ℝ) :
@@ -298,15 +298,15 @@ theorem gasEnvelope_dominance_of_selector [Fintype G] [MeasurableSpace G]
     exact add_le_add le_rfl (mul_le_mul_of_nonneg_left hrisk hlam)⟩
 
 /-- Clamping of a depth trajectory `p.z` outside `[0, p.horizon]` into `[0, m.zMax]`. -/
-noncomputable def clampedPath {G : Type*} {m : DecompressionModel G} {u : ℝ}
+@[expose] noncomputable def clampedPath {G : Type*} {m : DecompressionModel G} {u : ℝ}
     (p : DepthTrajectory m u) (t : ℝ) : ℝ :=
   p.z (max 0 (min t p.horizon))
 
 /-- On `[0, p.horizon]`, `clampedPath p` agrees pointwise with `p.z`. -/
 theorem clampedPath_eq_on {G : Type*} {m : DecompressionModel G} {u : ℝ}
     (p : DepthTrajectory m u) {t : ℝ} (ht : t ∈ Set.Icc 0 p.horizon) :
-    clampedPath p t = p.z t := by
-  simp [clampedPath, min_eq_left ht.2, max_eq_right ht.1]
+    clampedPath p t = p.z t :=
+  congrArg p.z (by rw [min_eq_left ht.2, max_eq_right ht.1])
 
 /-- Range containment `clampedPath p t ∈ [0, m.zMax]` for every `t : ℝ`. -/
 theorem clampedPath_range {G : Type*} {m : DecompressionModel G} {u : ℝ}

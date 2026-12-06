@@ -38,9 +38,9 @@ bounds, and Cauchy–Schwarz cardinality estimates for Lager, Mordant, and Mosco
 ## Source correspondence
 
 - `ICML_camera_ready_for_arxiv.tex` (`arXiv:2510.01015v3`):
-  - Section 3 and Appendix `\label{sec: ProofThms}`: `dyadicCell1D`, `torusDyadicCell`,
-    `torusDyadicRadius`,
-    `isMultiscalePartition_torusDyadicCell`, and `sum_sqrt_card_torusDyadicCellFinset_le`.
+  - Section 3 and Appendix A (`ICML_camera_ready_for_arxiv.tex:591-1386`): `dyadicCell1D`,
+    `torusDyadicCell`, `torusDyadicRadius`, `isMultiscalePartition_torusDyadicCell`, and
+    `sum_sqrt_card_torusDyadicCellFinset_le`.
 -/
 
 public section
@@ -79,7 +79,8 @@ private lemma dist_torusGridCoord_le (n : ℕ) (i j : Fin n) :
 
 /-- The `a`-th 1D dyadic cell at scale `k` inside `Fin n`:
 `{ i : Fin n | a.1 * n ≤ i.1 * 2 ^ k ∧ i.1 * 2 ^ k < (a.1 + 1) * n }`. -/
-@[expose] def dyadicCell1D (n k : ℕ) (a : Fin (2 ^ k)) : Set (Fin n) :=
+@[expose, nolint defsWithUnderscore]
+def dyadicCell1D (n k : ℕ) (a : Fin (2 ^ k)) : Set (Fin n) :=
   { i : Fin n | a.1 * n ≤ i.1 * 2 ^ k ∧ i.1 * 2 ^ k < (a.1 + 1) * n }
 
 /-- Definitional equation for `Papers.arxiv_2510_01015.dyadicCell1D`. -/
@@ -153,7 +154,8 @@ private lemma abs_sub_le_of_mem_dyadicCell1D {n k : ℕ} {a : Fin (2 ^ k)} {i j 
 
 /-- The 2D dyadic cell at level `k` indexed by `p : Fin (2 ^ k) × Fin (2 ^ k)` in
 `Papers.arxiv_2510_01015.TorusGrid n`. -/
-@[expose] def torusDyadicCell (n k : ℕ) (p : Fin (2 ^ k) × Fin (2 ^ k)) : Set (TorusGrid n) :=
+@[expose, nolint defsWithUnderscore]
+def torusDyadicCell (n k : ℕ) (p : Fin (2 ^ k) × Fin (2 ^ k)) : Set (TorusGrid n) :=
   { x : TorusGrid n |
     ((torusGridEquiv n).symm x).1 ∈ dyadicCell1D n k p.1 ∧
       ((torusGridEquiv n).symm x).2 ∈ dyadicCell1D n k p.2 }
@@ -170,10 +172,11 @@ theorem torusDyadicCell_def (n k : ℕ) (p : Fin (2 ^ k) × Fin (2 ^ k)) :
 theorem mem_torusDyadicCell (n k : ℕ) (p : Fin (2 ^ k) × Fin (2 ^ k)) (x : TorusGrid n) :
     x ∈ torusDyadicCell n k p ↔
       ((torusGridEquiv n).symm x).1 ∈ dyadicCell1D n k p.1 ∧
-        ((torusGridEquiv n).symm x).2 ∈ dyadicCell1D n k p.2 := Iff.rfl
+        ((torusGridEquiv n).symm x).2 ∈ dyadicCell1D n k p.2 := by rfl
 
 /-- Finite set representation of `Papers.arxiv_2510_01015.torusDyadicCell n k p`. -/
-@[expose] def torusDyadicCellFinset (n k : ℕ) (p : Fin (2 ^ k) × Fin (2 ^ k)) :
+@[expose, nolint defsWithUnderscore]
+def torusDyadicCellFinset (n k : ℕ) (p : Fin (2 ^ k) × Fin (2 ^ k)) :
     Finset (TorusGrid n) := by
   classical exact Finset.univ.filter (· ∈ torusDyadicCell n k p)
 
@@ -182,7 +185,7 @@ theorem mem_torusDyadicCell (n k : ℕ) (p : Fin (2 ^ k) × Fin (2 ^ k)) (x : To
 @[simp]
 theorem mem_torusDyadicCellFinset (n k : ℕ) (p : Fin (2 ^ k) × Fin (2 ^ k)) (x : TorusGrid n) :
     x ∈ torusDyadicCellFinset n k p ↔ x ∈ torusDyadicCell n k p := by
-  classical simp [torusDyadicCellFinset]
+  classical exact Finset.mem_filter.trans (and_iff_right (Finset.mem_univ x))
 
 /-- Coercion of `Papers.arxiv_2510_01015.torusDyadicCellFinset n k p` to
 `Set (TorusGrid n)`. -/
@@ -192,7 +195,8 @@ theorem coe_torusDyadicCellFinset (n k : ℕ) (p : Fin (2 ^ k) × Fin (2 ^ k)) :
   ext x; simp
 
 /-- Scale-`k` cell diameter bound for `Papers.arxiv_2510_01015.torusDyadicCell n k p`. -/
-@[expose] def torusDyadicRadius (n k : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+def torusDyadicRadius (n k : ℕ) : ℝ :=
   if k = 0 then √2 / 2 else √2 * (((n - 1) / 2 ^ k : ℕ) : ℝ) / n
 
 /-- Definitional equation for `Papers.arxiv_2510_01015.torusDyadicRadius`. -/

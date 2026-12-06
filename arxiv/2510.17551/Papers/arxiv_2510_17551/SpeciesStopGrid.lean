@@ -12,7 +12,6 @@ module
   no endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2510_17551.Model
 public import Papers.arxiv_2510_17551.GasEnvelope
 public import Papers.arxiv_2510_17551.GasPruning
 public import Papers.arxiv_2510_17551.WellPosedness
@@ -22,6 +21,7 @@ public import Papers.arxiv_2510_17551.MultiSpecies
 public import Papers.arxiv_2510_17551.MultiSpeciesStructure
 public import Papers.arxiv_2510_17551.MultiSpeciesDensity
 
+import Papers.arxiv_2510_17551.Model
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Sort

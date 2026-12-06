@@ -89,11 +89,13 @@ def StepFeeArc.evalFee (e : StepFeeArc) (a : ℕ) : ℕ :=
 @[simp]
 theorem StepFeeArc.evalFee_of_lt (e : StepFeeArc) {a : ℕ} (h : a < e.threshold) :
     e.evalFee a = e.lowFee := by
+  cases e
   exact ite_eq_left h
 
 @[simp]
 theorem StepFeeArc.evalFee_of_le (e : StepFeeArc) {a : ℕ} (h : e.threshold ≤ a) :
     e.evalFee a = e.highFee := by
+  cases e
   exact ite_eq_right (Nat.not_lt.mpr h)
 
 /-- Canonical bitstring encoding of `StepFeeArc`: vertex indices (`src`, `dst`) in unary and
@@ -900,6 +902,16 @@ theorem npHardness_nonvacuity :
   refine ⟨⟨subsetSumToLN_not_isConsistentFee _, hmem⟩,
     (lnPathPlanning_iff_tdnNoWaitPath _).mp hmem, ?_⟩
   rwa [subsetSumToLN_mem_iff]
+
+attribute [nolint defsWithUnderscore] StepFeeArc.src StepFeeArc.dst StepFeeArc.threshold
+  StepFeeArc.lowFee StepFeeArc.highFee StepFeeArc.balance instDecidableEqStepFeeArc
+  instDecidableEqStepFeeArc.decEq instReprStepFeeArc instReprStepFeeArc.repr StepFeeArc.evalFee
+  encStepFeeArc LNPathInstance.numVerts LNPathInstance.arcs LNPathInstance.source
+  LNPathInstance.target LNPathInstance.amount LNPathInstance.budget instDecidableEqLNPathInstance
+  instDecidableEqLNPathInstance.decEq instReprLNPathInstance instReprLNPathInstance.repr
+  encLNPathInstance LNPathInstance.toDigraph LNPathInstance.toFee LNPathInstance.toBalance
+  LNPathInstance.toTransposeTDN LNPathPlanning NonConsistentLNPathPlanning TDNNoWaitPath
+  subsetSumGadgetArcs subsetSumEntryArc subsetSumToLN
 
 end
 

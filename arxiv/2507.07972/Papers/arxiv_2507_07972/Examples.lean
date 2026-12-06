@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Karthik Garimella, Austin Ebel, Brandon
    Reagen, "EinHops: Einsum Notation for Expressive Homomorphic Operations on RNS-CKKS Tensors",
-   arXiv:2507.07972, https://arxiv.org/abs/2507.07972. Original paper copyright (c) 2025 the
+   arXiv:2507.07972v1, https://arxiv.org/abs/2507.07972. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -11,22 +11,27 @@ module
 -/
 
 public import Mathlib.Data.Matrix.Mul
+public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Papers.arxiv_2507_07972.Packing
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Paper Benchmark Operations, Running Examples, and Joint Non-Vacuity Witnesses
-(Listings 1–5, Figures 2–6, Table 1, and Section 6.2.3 of `arXiv:2507.07972`)
+(Listings 1–5, Figures 2–6, Table 1, and Section 6.2.3 of `arXiv:2507.07972v1`)
 
 This module instantiates the general EinHops framework on the concrete einsum expressions,
 running examples, level budgets, and slot-capacity configurations presented in
-`main.tex`:
+`main.tex` (as well as repeated-label operations such as trace `"ii->"` and diagonal `"ii->i"` /
+`"i->ii"`):
 
 - Listing 2 / Table 1 unary operations: transpose (`"ij->ji"`), full sum (`"ij->"`), column sum
   (`"ij->j"`), and row sum (`"ij->i"`).
+- Repeated-index operations: matrix trace (`"ii->"`), matrix diagonal (`"ii->i"`), and diagonal
+  embedding (`"i->ii"`), including end-to-end `einHopsEval` trace verification.
 - Listing 3 / Table 1 matrix-vector product (`"ij,j->i"`), proving equivalence to `Matrix.mulVec`.
 - Listing 5 / Section 4.4 / Figure 6 matrix-matrix multiplication (`"ij,jk->ik"`), proving
   equivalence to `Matrix.mul`, verifying the exact broadcast layout `"jik"`, power-of-two padded
@@ -53,45 +58,40 @@ open Matrix
 
 /-! ### Helper Constructors for 1-D and 2-D Axis-Labeled Tensors -/
 
-/-- Construct an `AxisVal` on a 1-axis list `[a]` from a single index `x : Fin (dim a)`. -/
-public def val1 {α : Type*} [DecidableEq α] {dim : α → ℕ} (a : α) (x : Fin (dim a)) :
-    AxisVal dim [a] :=
-  fun b ↦ by
-    have h : b.1 = a := List.mem_singleton.mp (List.mem_toFinset.mp b.2)
-    exact Fin.cast (by rw [h]) x
+/-- Construct a `PosVal` on a 1-axis list `[a]` from a single index `x : Fin (dim a)`. -/
+public def val1 {α : Type*} {dim : α → ℕ} (a : α) (x : Fin (dim a)) : PosVal dim [a] :=
+  fun i ↦ ⟨x.val, by
+    have hax : [a][i] = a := by
+      change [a][i.val] = a
+      simp
+    rw [hax]
+    exact x.isLt⟩
 
-/-- Construct an `AxisVal` on a 2-axis list `[a, b]` (`a ≠ b`) from coordinates `(x, y)`. -/
-public def val2 {α : Type*} [DecidableEq α] {dim : α → ℕ} {a b : α} (_hab : a ≠ b)
-    (x : Fin (dim a)) (y : Fin (dim b)) : AxisVal dim [a, b] :=
-  fun c ↦
-    if h1 : c.1 = a then Fin.cast (by rw [h1]) x
-    else
-      have h2 : c.1 = b := by
-        have hm := List.mem_toFinset.mp c.2
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
-        exact hm.resolve_left h1
-      Fin.cast (by rw [h2]) y
+/-- Construct a `PosVal` on a 2-axis list `[a, b]` (allowing `a = b`) from `(x, y)`. -/
+public def val2 {α : Type*} {dim : α → ℕ} (a b : α) (x : Fin (dim a)) (y : Fin (dim b)) :
+    PosVal dim [a, b] :=
+  fun i ↦
+    match i with
+    | ⟨0, _⟩ => x
+    | ⟨1, _⟩ => y
 
-/-- View a `Matrix (Fin m) (Fin n) R` as a 2-D `Tensor` on axes `[a, b]`. -/
-public def matrixToTensor {α R : Type*} [DecidableEq α] {dim : α → ℕ}
+/-- View a `Matrix (Fin (dim a)) (Fin (dim b)) R` as a 2-D `Tensor` on axes `[a, b]`. -/
+public def matrixToTensor {α R : Type*} {dim : α → ℕ}
     (a b : α) (M : Matrix (Fin (dim a)) (Fin (dim b)) R) : Tensor dim [a, b] R :=
-  fun x ↦ M (x ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩)
-    (x ⟨b, List.mem_toFinset.mpr (List.mem_cons_of_mem a List.mem_cons_self)⟩)
+  fun x ↦ M (x 0) (x 1)
 
 /-- View a vector `Fin (dim a) → R` as a 1-D `Tensor` on axis `[a]`. -/
-public def vecToTensor {α R : Type*} [DecidableEq α] {dim : α → ℕ}
+public def vecToTensor {α R : Type*} {dim : α → ℕ}
     (a : α) (v : Fin (dim a) → R) : Tensor dim [a] R :=
-  fun x ↦ v (x ⟨a, List.mem_toFinset.mpr List.mem_cons_self⟩)
+  fun x ↦ v (x 0)
 
-/-! ### Unary Matrix Operations (Listing 2 & Table 1, `main.tex:283–286, 541–544`) -/
+/-! ### Unary Matrix Operations and Repeated-Index Operations (Listing 2 & Table 1) -/
 
 /-- Einsum spec for matrix transpose `"ij -> ji"` (`main.tex:283, 541`). -/
 @[expose]
 public def transposeSpec : EinsumSpec Char 1 where
   opAxes _ := ['i', 'j']
   outAxes := ['j', 'i']
-  opAxes_nodup _ := by decide
-  outAxes_nodup := by decide
   outAxes_subset a ha := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl <;> exact ⟨0, by decide⟩
@@ -101,8 +101,6 @@ public def transposeSpec : EinsumSpec Char 1 where
 public def matSumSpec : EinsumSpec Char 1 where
   opAxes _ := ['i', 'j']
   outAxes := []
-  opAxes_nodup _ := by decide
-  outAxes_nodup := by decide
   outAxes_subset _ ha := absurd ha List.not_mem_nil
 
 /-- Einsum spec for column sum `"ij -> j"` (`main.tex:285, 543`). -/
@@ -110,8 +108,6 @@ public def matSumSpec : EinsumSpec Char 1 where
 public def colSumSpec : EinsumSpec Char 1 where
   opAxes _ := ['i', 'j']
   outAxes := ['j']
-  opAxes_nodup _ := by decide
-  outAxes_nodup := by decide
   outAxes_subset a ha := by
     rw [List.mem_singleton] at ha
     subst ha
@@ -122,69 +118,314 @@ public def colSumSpec : EinsumSpec Char 1 where
 public def rowSumSpec : EinsumSpec Char 1 where
   opAxes _ := ['i', 'j']
   outAxes := ['i']
-  opAxes_nodup _ := by decide
-  outAxes_nodup := by decide
   outAxes_subset a ha := by
     rw [List.mem_singleton] at ha
     subst ha
     exact ⟨0, by decide⟩
 
+/-- Einsum spec for matrix trace `"ii ->"` with repeated intra-operand index (`main.tex:255`). -/
+@[expose]
+public def traceSpec : EinsumSpec Char 1 where
+  opAxes _ := ['i', 'i']
+  outAxes := []
+  outAxes_subset _ ha := absurd ha List.not_mem_nil
+
+/-- Einsum spec for matrix diagonal `"ii -> i"` with repeated intra-operand index. -/
+@[expose]
+public def diagSpec : EinsumSpec Char 1 where
+  opAxes _ := ['i', 'i']
+  outAxes := ['i']
+  outAxes_subset a ha := by
+    rw [List.mem_singleton] at ha
+    subst ha
+    exact ⟨0, by decide⟩
+
+/-- Einsum spec for diagonal matrix embedding `"i -> ii"` with repeated output index. -/
+@[expose]
+public def diagflatSpec : EinsumSpec Char 1 where
+  opAxes _ := ['i']
+  outAxes := ['i', 'i']
+  outAxes_subset a ha := by
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
+    rcases ha with rfl | rfl <;> exact ⟨0, by decide⟩
+
 /-- Evaluating `"ij -> ji"` on a matrix recovers `Matrix.transpose` (`main.tex:283`). -/
 public theorem evalEinsum_transpose {R : Type*} [CommSemiring R] (dim : Char → ℕ)
     (M : Matrix (Fin (dim 'i')) (Fin (dim 'j')) R)
     (j : Fin (dim 'j')) (i : Fin (dim 'i')) :
-    evalEinsum transposeSpec dim (fun _ ↦ matrixToTensor 'i' 'j' M)
-        (val2 (by decide : 'j' ≠ 'i') j i) = Mᵀ j i := by
-  have hev := evalEinsum_apply transposeSpec dim
-    (fun _ : Fin 1 ↦ (matrixToTensor 'i' 'j' M : Tensor dim ['i', 'j'] R))
-    (val2 (by decide : 'j' ≠ 'i') j i)
-  refine hev.trans ?_
+    evalEinsum transposeSpec dim (fun _ ↦ matrixToTensor 'i' 'j' M) (val2 'j' 'i' j i) =
+      Mᵀ j i := by
+  have hcons : PosVal.Consistent (val2 (dim := dim) 'j' 'i' j i) :=
+    PosVal.consistent_of_nodup (by decide : (['j', 'i'] : List Char).Nodup) _
+  have hev := evalEinsum_apply_of_consistent transposeSpec dim
+    (fun _ ↦ matrixToTensor 'i' 'j' M) hcons
+  rw [hev]
   have hC : contractAxes transposeSpec = [] := by
     rw [contractAxes_eq, allAxes_eq]
     decide
-  have hnoC : ∀ c : Char, c ∉ contractAxes transposeSpec := fun c hc ↦ by
-    rw [hC] at hc
-    exact List.not_mem_nil hc
-  let c0 : AxisVal dim (contractAxes transposeSpec) :=
-    fun a ↦ absurd (List.mem_toFinset.mp a.2) (hnoC a.1)
+  have hC_len : (contractAxes transposeSpec).length = 0 := by rw [hC]; rfl
+  let c0 : PosVal dim (contractAxes transposeSpec) :=
+    fun a ↦ absurd (Nat.lt_of_lt_of_eq a.isLt hC_len) (Nat.not_lt_zero _)
   rw [Finset.sum_eq_single c0]
   · rw [Fin.prod_univ_one]
     unfold matrixToTensor
-    have hr₁ := restrictVal_apply (opAxes_subset_broadcast transposeSpec 0)
-      (joinVal c0 (val2 (by decide : 'j' ≠ 'i') j i))
-      ⟨'i', List.mem_toFinset.mpr List.mem_cons_self⟩
-    have hr₂ := restrictVal_apply (opAxes_subset_broadcast transposeSpec 0)
-      (joinVal c0 (val2 (by decide : 'j' ≠ 'i') j i))
-      ⟨'j', List.mem_toFinset.mpr (List.mem_cons_of_mem 'i' List.mem_cons_self)⟩
-    have hj₁ := joinVal_apply_right c0 (val2 (by decide : 'j' ≠ 'i') j i)
-      ⟨'i', List.mem_toFinset.mpr (opAxes_subset_broadcast transposeSpec 0 'i' List.mem_cons_self)⟩
-      (hnoC 'i')
-    have hj₂ := joinVal_apply_right c0 (val2 (by decide : 'j' ≠ 'i') j i)
-      ⟨'j', List.mem_toFinset.mpr
-        (opAxes_subset_broadcast transposeSpec 0 'j' (List.mem_cons_of_mem 'i' List.mem_cons_self))⟩
-      (hnoC 'j')
-    have h1 : restrictVal (opAxes_subset_broadcast transposeSpec 0)
-        (joinVal c0 (val2 (by decide : 'j' ≠ 'i') j i))
-        ⟨'i', List.mem_toFinset.mpr List.mem_cons_self⟩ = i :=
-      hr₁.trans (hj₁.trans rfl)
-    have h2 : restrictVal (opAxes_subset_broadcast transposeSpec 0)
-        (joinVal c0 (val2 (by decide : 'j' ≠ 'i') j i))
-        ⟨'j', List.mem_toFinset.mpr (List.mem_cons_of_mem 'i' List.mem_cons_self)⟩ = j :=
-      hr₂.trans (hj₂.trans rfl)
-    change M (restrictVal (opAxes_subset_broadcast transposeSpec 0)
-        (joinVal c0 (val2 (by decide : 'j' ≠ 'i') j i))
-        ⟨'i', List.mem_toFinset.mpr List.mem_cons_self⟩)
-      (restrictVal (opAxes_subset_broadcast transposeSpec 0)
-        (joinVal c0 (val2 (by decide : 'j' ≠ 'i') j i))
-        ⟨'j', List.mem_toFinset.mpr (List.mem_cons_of_mem 'i' List.mem_cons_self)⟩) = M i j
-    rw [h1, h2]
+    have h1 : (restrictPos (opAxes_subset_broadcast transposeSpec 0)
+        (joinPos c0 (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val2 'j' 'i' j i)))
+        ⟨0, by decide⟩).val = i.val := by
+      have hB : broadcastAxes transposeSpec = ['j', 'i'] := by rw [broadcastAxes_eq, hC]; rfl
+      have hr1 := restrictPos_apply_of_nodup (broadcastAxes_nodup transposeSpec)
+        (opAxes_subset_broadcast transposeSpec 0)
+        (joinPos c0 (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val2 'j' 'i' j i)))
+        ⟨0, by decide⟩ (findAxisPos (broadcastAxes transposeSpec) 'i' (by rw [hB]; decide))
+        (getElem_findAxisPos _ _ _)
+      have hj := joinPos_right c0
+        (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val2 'j' 'i' j i))
+        ⟨1, by decide⟩
+      have hpos : findAxisPos (broadcastAxes transposeSpec) 'i' (by rw [hB]; decide) =
+          ⟨(contractAxes transposeSpec).length + 1, by
+            rw [broadcastAxes_eq, List.length_append, hC_len]; decide⟩ := by
+        let jdx : Fin (broadcastAxes transposeSpec).length :=
+          ⟨(contractAxes transposeSpec).length + 1, by
+            rw [broadcastAxes_eq, List.length_append, hC_len]; decide⟩
+        have heq : (broadcastAxes transposeSpec)[findAxisPos (broadcastAxes transposeSpec) 'i'
+            (by rw [hB]; decide)] = (broadcastAxes transposeSpec)[jdx] := by
+          rw [getElem_findAxisPos]
+          simp only [jdx, Fin.getElem_fin, hB, hC_len, zero_add, List.getElem_cons_succ,
+            List.getElem_cons_zero]
+        exact List.nodup_iff_injective_getElem.mp (broadcastAxes_nodup transposeSpec) heq
+      have hr2 := restrictPos_apply_of_nodup (by decide : transposeSpec.outAxes.Nodup)
+        (fun _ h ↦ List.mem_dedup.mp h) (val2 (dim := dim) 'j' 'i' j i)
+        ⟨1, by decide⟩ ⟨1, by decide⟩ rfl
+      rw [hpos] at hr1
+      exact hr1.trans (hj.trans hr2)
+    have h2 : (restrictPos (opAxes_subset_broadcast transposeSpec 0)
+        (joinPos c0 (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val2 'j' 'i' j i)))
+        ⟨1, by decide⟩).val = j.val := by
+      have hB : broadcastAxes transposeSpec = ['j', 'i'] := by rw [broadcastAxes_eq, hC]; rfl
+      have hr1 := restrictPos_apply_of_nodup (broadcastAxes_nodup transposeSpec)
+        (opAxes_subset_broadcast transposeSpec 0)
+        (joinPos c0 (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val2 'j' 'i' j i)))
+        ⟨1, by decide⟩ (findAxisPos (broadcastAxes transposeSpec) 'j' (by rw [hB]; decide))
+        (getElem_findAxisPos _ _ _)
+      have hj := joinPos_right c0
+        (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val2 'j' 'i' j i))
+        ⟨0, by decide⟩
+      have hpos : findAxisPos (broadcastAxes transposeSpec) 'j' (by rw [hB]; decide) =
+          ⟨(contractAxes transposeSpec).length + 0, by
+            rw [broadcastAxes_eq, List.length_append, hC_len]; decide⟩ := by
+        let jdx : Fin (broadcastAxes transposeSpec).length :=
+          ⟨(contractAxes transposeSpec).length + 0, by
+            rw [broadcastAxes_eq, List.length_append, hC_len]; decide⟩
+        have heq : (broadcastAxes transposeSpec)[findAxisPos (broadcastAxes transposeSpec) 'j'
+            (by rw [hB]; decide)] = (broadcastAxes transposeSpec)[jdx] := by
+          rw [getElem_findAxisPos]
+          simp only [jdx, Fin.getElem_fin, hB, hC_len, zero_add, List.getElem_cons_zero]
+        exact List.nodup_iff_injective_getElem.mp (broadcastAxes_nodup transposeSpec) heq
+      have hr2 := restrictPos_apply_of_nodup (by decide : transposeSpec.outAxes.Nodup)
+        (fun _ h ↦ List.mem_dedup.mp h) (val2 (dim := dim) 'j' 'i' j i)
+        ⟨0, by decide⟩ ⟨0, by decide⟩ rfl
+      rw [hpos] at hr1
+      exact hr1.trans (hj.trans hr2)
+    congr 1
+    · exact Fin.ext h1
+    · exact Fin.ext h2
   · intro c _ hne
     exfalso
     apply hne
     ext a
-    exact absurd (List.mem_toFinset.mp a.2) (hnoC a.1)
+    exact absurd (Nat.lt_of_lt_of_eq a.isLt hC_len) (Nat.not_lt_zero _)
   · intro hmem
     exact absurd (Finset.mem_univ c0) hmem
+
+private theorem sum_posVal_singleton {α R : Type*} [AddCommMonoid R]
+    {dim : α → ℕ} {C : List α} {a : α} (hC : C = [a]) (f : PosVal dim C → R) :
+    (∑ c : PosVal dim C, f c) =
+      ∑ x : Fin (dim a), f (fun i ↦ Fin.cast (by subst hC; simp) x) := by
+  subst hC
+  let e : Fin (dim a) ≃ PosVal dim [a] :=
+    { toFun := fun x i ↦ Fin.cast (by simp) x
+      invFun := fun c ↦ c 0
+      left_inv := fun _ ↦ rfl
+      right_inv := fun c ↦ by
+        ext i
+        have hi : i = 0 := Fin.ext (Nat.lt_one_iff.mp i.isLt)
+        subst hi
+        rfl }
+  exact (Equiv.sum_comp e f).symm
+
+/-- Evaluating `"ii ->"` on a square matrix computes `Matrix.trace M = ∑ i, M i i`
+(`main.tex:255`). -/
+public theorem evalEinsum_trace {R : Type*} [CommSemiring R] (dim : Char → ℕ)
+    (M : Matrix (Fin (dim 'i')) (Fin (dim 'i')) R) :
+    evalEinsum traceSpec dim (fun _ ↦ matrixToTensor 'i' 'i' M)
+        (fun k ↦ Fin.elim0 k) = M.trace := by
+  have hcons : PosVal.Consistent (fun k : Fin traceSpec.outAxes.length ↦
+      (Fin.elim0 k : Fin (dim traceSpec.outAxes[k]))) :=
+    PosVal.consistent_of_nodup (by decide : ([] : List Char).Nodup) _
+  have hev := evalEinsum_apply_of_consistent traceSpec dim
+    (fun _ ↦ matrixToTensor 'i' 'i' M) hcons
+  rw [hev]
+  have hC : contractAxes traceSpec = ['i'] := by rw [contractAxes_eq, allAxes_eq]; decide
+  rw [sum_posVal_singleton hC]
+  simp only [Matrix.trace, Matrix.diag]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [Fin.prod_univ_one]
+  unfold matrixToTensor
+  let jc := findAxisPos (contractAxes traceSpec) 'i' (by rw [hC]; decide)
+  let c : PosVal dim (contractAxes traceSpec) := fun t ↦ Fin.cast (by
+    have ht : t.val = 0 :=
+      Nat.lt_one_iff.mp (Nat.lt_of_lt_of_eq t.isLt (congrArg List.length hC))
+    rw [Fin.getElem_fin]
+    simp only [hC, ht]
+    rfl) i
+  have h0 : (restrictPos (opAxes_subset_broadcast traceSpec 0)
+      (joinPos c (restrictPos (fun _ h ↦ List.mem_dedup.mp h) fun k ↦ Fin.elim0 k))
+      ⟨0, by decide⟩).val = i.val := by
+    have hj := restrictPos_joinPos_left (broadcastAxes_nodup traceSpec)
+      (opAxes_subset_broadcast traceSpec 0) c
+      (restrictPos (fun _ h ↦ List.mem_dedup.mp h) fun k ↦ Fin.elim0 k)
+      ⟨0, by decide⟩ jc (by rw [getElem_findAxisPos]; rfl)
+    exact hj.trans (by simp only [c, Fin.val_cast])
+  have h1 : (restrictPos (opAxes_subset_broadcast traceSpec 0)
+      (joinPos c (restrictPos (fun _ h ↦ List.mem_dedup.mp h) fun k ↦ Fin.elim0 k))
+      ⟨1, by decide⟩).val = i.val := by
+    have hj := restrictPos_joinPos_left (broadcastAxes_nodup traceSpec)
+      (opAxes_subset_broadcast traceSpec 0) c
+      (restrictPos (fun _ h ↦ List.mem_dedup.mp h) fun k ↦ Fin.elim0 k)
+      ⟨1, by decide⟩ jc (by rw [getElem_findAxisPos]; rfl)
+    exact hj.trans (by simp only [c, Fin.val_cast])
+  congr 1
+  · exact Fin.ext h0
+  · exact Fin.ext h1
+
+/-- Evaluating `"ii -> i"` on a square matrix extracts its main diagonal `i ↦ M i i`. -/
+public theorem evalEinsum_diag {R : Type*} [CommSemiring R] (dim : Char → ℕ)
+    (M : Matrix (Fin (dim 'i')) (Fin (dim 'i')) R) (i : Fin (dim 'i')) :
+    evalEinsum diagSpec dim (fun _ ↦ matrixToTensor 'i' 'i' M) (val1 'i' i) = M i i := by
+  have hcons : PosVal.Consistent (val1 (dim := dim) 'i' i) :=
+    PosVal.consistent_of_nodup (by decide : (['i'] : List Char).Nodup) _
+  have hev := evalEinsum_apply_of_consistent diagSpec dim
+    (fun _ ↦ matrixToTensor 'i' 'i' M) hcons
+  rw [hev]
+  have hC : contractAxes diagSpec = [] := by rw [contractAxes_eq, allAxes_eq]; decide
+  have hC_len : (contractAxes diagSpec).length = 0 := by rw [hC]; rfl
+  let c0 : PosVal dim (contractAxes diagSpec) :=
+    fun a ↦ absurd (Nat.lt_of_lt_of_eq a.isLt hC_len) (Nat.not_lt_zero _)
+  rw [Finset.sum_eq_single c0]
+  · rw [Fin.prod_univ_one]
+    unfold matrixToTensor
+    have hr2 := restrictPos_apply_of_nodup (by decide : diagSpec.outAxes.Nodup)
+      (fun _ h ↦ List.mem_dedup.mp h) (val1 (dim := dim) 'i' i)
+      ⟨0, by decide⟩ ⟨0, by decide⟩ rfl
+    have h0 : (restrictPos (opAxes_subset_broadcast diagSpec 0)
+        (joinPos c0 (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val1 'i' i)))
+        ⟨0, by decide⟩).val = i.val := by
+      have hj := restrictPos_joinPos_right (broadcastAxes_nodup diagSpec)
+        (opAxes_subset_broadcast diagSpec 0) c0
+        (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val1 'i' i)) ⟨0, by decide⟩
+        ⟨0, by decide⟩ rfl
+      exact hj.trans hr2
+    have h1 : (restrictPos (opAxes_subset_broadcast diagSpec 0)
+        (joinPos c0 (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val1 'i' i)))
+        ⟨1, by decide⟩).val = i.val := by
+      have hj := restrictPos_joinPos_right (broadcastAxes_nodup diagSpec)
+        (opAxes_subset_broadcast diagSpec 0) c0
+        (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val1 'i' i)) ⟨1, by decide⟩
+        ⟨0, by decide⟩ rfl
+      exact hj.trans hr2
+    congr 1
+    · exact Fin.ext h0
+    · exact Fin.ext h1
+  · intro c _ hne
+    exfalso
+    apply hne
+    ext a
+    exact absurd (Nat.lt_of_lt_of_eq a.isLt hC_len) (Nat.not_lt_zero _)
+  · intro hmem
+    exact absurd (Finset.mem_univ c0) hmem
+
+/-- Evaluating `"i -> ii"` on a vector embeds it onto the diagonal of a square matrix (`M i j =
+if i = j then v i else 0`). -/
+public theorem evalEinsum_diagflat {R : Type*} [CommSemiring R] (dim : Char → ℕ)
+    (v : Fin (dim 'i') → R) (i j : Fin (dim 'i')) :
+    evalEinsum diagflatSpec dim (fun _ ↦ vecToTensor 'i' v) (val2 'i' 'i' i j) =
+      if i = j then v i else 0 := by
+  by_cases hij : i = j
+  · subst hij
+    have hcons : PosVal.Consistent (val2 (dim := dim) 'i' 'i' i i) :=
+      (PosVal.consistent_iff _).mpr fun p q _ ↦ by
+        fin_cases p <;> fin_cases q <;> rfl
+    have hev := evalEinsum_apply_of_consistent diagflatSpec dim
+      (fun _ ↦ vecToTensor 'i' v) hcons
+    rw [hev, ite_eq_left_iff.mpr (fun h ↦ absurd rfl h)]
+    have hC : contractAxes diagflatSpec = [] := by rw [contractAxes_eq, allAxes_eq]; decide
+    have hC_len : (contractAxes diagflatSpec).length = 0 := by rw [hC]; rfl
+    let c0 : PosVal dim (contractAxes diagflatSpec) :=
+      fun a ↦ absurd (Nat.lt_of_lt_of_eq a.isLt hC_len) (Nat.not_lt_zero _)
+    rw [Finset.sum_eq_single c0]
+    · rw [Fin.prod_univ_one]
+      unfold vecToTensor
+      have h0 : (restrictPos (opAxes_subset_broadcast diagflatSpec 0)
+          (joinPos c0 (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val2 'i' 'i' i i)))
+          ⟨0, by decide⟩).val = i.val := by
+        have hr1 := restrictPos_joinPos_right (broadcastAxes_nodup diagflatSpec)
+          (opAxes_subset_broadcast diagflatSpec 0) c0
+          (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val2 'i' 'i' i i)) ⟨0, by decide⟩
+          ⟨0, by decide⟩ rfl
+        have hr2 := restrictPos_apply_of_consistent (fun _ h ↦ List.mem_dedup.mp h) hcons
+          ⟨0, by decide⟩ ⟨0, by decide⟩ rfl
+        exact hr1.trans hr2
+      congr 1
+      exact Fin.ext h0
+    · intro c _ hne
+      exfalso
+      apply hne
+      ext a
+      exact absurd (Nat.lt_of_lt_of_eq a.isLt hC_len) (Nat.not_lt_zero _)
+    · intro hmem
+      exact absurd (Finset.mem_univ c0) hmem
+  · have hnc : ¬ PosVal.Consistent (val2 (dim := dim) 'i' 'i' i j) := fun hc ↦
+      hij (Fin.ext ((PosVal.consistent_iff _).mp hc 0 1 rfl))
+    have hev := evalEinsum_apply_of_not_consistent diagflatSpec dim
+      (fun _ ↦ vecToTensor 'i' v) hnc
+    rw [hev, ite_eq_right_iff.mpr (fun h ↦ absurd h hij)]
+
+/-- Joint non-vacuity and end-to-end EinHops correctness witness for matrix trace `"ii ->"`
+on a `4 × 4` matrix packed into `16 = 2^4` CKKS slots (`traceSpec`). -/
+public theorem trace_einHops_witness :
+    let exp : Char → ℕ := fun _ ↦ 2
+    broadcastAxes traceSpec = ['i'] ∧
+      einHopsMultDepth traceSpec = 2 ∧
+      (∀ (hfit : shapeProd (fun a ↦ 2 ^ exp a) (broadcastAxes traceSpec) ≤ 2 ^ 4)
+         (hfit_ops : ∀ r, shapeProd (fun a ↦ 2 ^ exp a) (traceSpec.opAxes r) ≤ 2 ^ 4),
+        let M : Matrix (Fin 4) (Fin 4) ℤ := Matrix.of fun i j ↦ (4 * i.val + j.val + 1 : ℤ)
+        let out := einHopsEval traceSpec exp 4 4 4 hfit hfit_ops
+          (fun _ ↦ packTensor (fun _ _ ↦ Nat.two_pow_pos 2)
+            (zeroPadTensor (matrixToTensor (dim := fun _ ↦ 4) 'i' 'i' M)))
+        unpackTensor (axes := traceSpec.outAxes) (fun _ _ ↦ Nat.two_pow_pos 2)
+          (by decide) out (fun k ↦ Fin.elim0 k) = M.trace) ∧
+      (Matrix.of fun (i j : Fin 4) ↦ (4 * i.val + j.val + 1 : ℤ)).trace = 34 := by
+  dsimp only
+  have hC : contractAxes traceSpec = ['i'] := by rw [contractAxes_eq, allAxes_eq]; decide
+  have hB : broadcastAxes traceSpec = ['i'] := by rw [broadcastAxes_eq, hC]; rfl
+  have hd1 : treeMulDepth 1 = 0 := by rw [treeMulDepth_eq_clog (by decide)]; decide
+  refine ⟨hB, ?_, ?_, by decide⟩
+  · rw [einHopsMultDepth_eq, hB, hC, hd1]; decide
+  · intro hfit hfit_ops
+    let dim : Char → ℕ := fun _ ↦ 4
+    let exp : Char → ℕ := fun _ ↦ 2
+    let M : Matrix (Fin 4) (Fin 4) ℤ := Matrix.of fun i j ↦ (4 * i.val + j.val + 1 : ℤ)
+    have hpad : ∀ a, dim a ≤ 2 ^ exp a := fun _ ↦ le_refl 4
+    have h1 := einHopsEval_unpack_logical (by decide : 1 ≤ 1) traceSpec exp hpad hfit hfit_ops
+      (by decide) (by decide : 2 ^ 4 ≤ 4 * 4)
+      (fun _ ↦ matrixToTensor (dim := dim) 'i' 'i' M)
+      (fun k : Fin traceSpec.outAxes.length ↦ Fin.elim0 k)
+    have hemb : embedPos hpad (fun k : Fin traceSpec.outAxes.length ↦
+        (Fin.elim0 k : Fin (dim traceSpec.outAxes[k]))) =
+        (fun k : Fin traceSpec.outAxes.length ↦ Fin.elim0 k) := by
+      ext k; exact Fin.elim0 k
+    rw [hemb] at h1
+    exact h1.trans (evalEinsum_trace dim M)
 
 /-- Column sum `"ij -> j"` keeps input axes `['i', 'j']` aligned as `broadcastAxes` (outer
 contraction, NOP alignment, `main.tex:459, 543`), whereas row sum `"ij -> i"` requires transposing
@@ -214,8 +455,6 @@ public theorem colSum_vs_rowSum_layout :
 public def matVecSpec : EinsumSpec Char 2 where
   opAxes r := if r.val = 0 then ['i', 'j'] else ['j']
   outAxes := ['i']
-  opAxes_nodup _ := by split_ifs <;> decide
-  outAxes_nodup := by decide
   outAxes_subset a ha := by
     rw [List.mem_singleton] at ha
     subst ha
@@ -227,38 +466,11 @@ public def matVecSpec : EinsumSpec Char 2 where
 public def matMulSpec : EinsumSpec Char 2 where
   opAxes r := if r.val = 0 then ['i', 'j'] else ['j', 'k']
   outAxes := ['i', 'k']
-  opAxes_nodup _ := by split_ifs <;> decide
-  outAxes_nodup := by decide
   outAxes_subset a ha := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl
     · exact ⟨0, by decide⟩
     · exact ⟨1, by decide⟩
-
-private theorem sum_axisVal_singleton {α R : Type*} [DecidableEq α] [AddCommMonoid R]
-    {dim : α → ℕ} {C : List α} {a : α} (hC : C = [a]) (f : AxisVal dim C → R) :
-    (∑ c : AxisVal dim C, f c) =
-      ∑ x : Fin (dim a), f (fun b ↦ Fin.cast (by
-        have hmem : ∀ u, u ∈ C → u = a := fun u hu ↦ by
-          rw [hC, List.mem_singleton] at hu
-          exact hu
-        rw [hmem b.1 (List.mem_toFinset.mp b.2)]) x) := by
-  have hmem : ∀ u, u ∈ C → u = a := fun u hu ↦ by
-    rw [hC, List.mem_singleton] at hu
-    exact hu
-  let e : Fin (dim a) ≃ AxisVal dim C :=
-    { toFun := fun x b ↦ Fin.cast (by rw [hmem b.1 (List.mem_toFinset.mp b.2)]) x
-      invFun := fun c ↦ c ⟨a, List.mem_toFinset.mpr (by rw [hC]; exact List.mem_singleton.mpr rfl)⟩
-      left_inv := fun x ↦ by
-        simp only [Fin.cast_eq_self]
-      right_inv := fun c ↦ by
-        ext b
-        have hb : b.1 = a := hmem b.1 (List.mem_toFinset.mp b.2)
-        rcases b with ⟨bval, hbmem⟩
-        dsimp only at hb ⊢
-        subst hb
-        rfl }
-  exact (Equiv.sum_comp e f).symm
 
 /-- Pair of operand tensors for `"ij, j -> i"`. -/
 public def matVecOps {R : Type*} (dim : Char → ℕ)
@@ -280,38 +492,54 @@ public theorem evalEinsum_matVec {R : Type*} [CommSemiring R] (dim : Char → �
     (A : Matrix (Fin (dim 'i')) (Fin (dim 'j')) R) (v : Fin (dim 'j') → R)
     (i : Fin (dim 'i')) :
     evalEinsum matVecSpec dim (matVecOps dim A v) (val1 'i' i) = (A *ᵥ v) i := by
-  have hev := evalEinsum_apply matVecSpec dim (matVecOps dim A v) (val1 'i' i)
-  refine hev.trans ?_
+  have hcons : PosVal.Consistent (val1 (dim := dim) 'i' i) :=
+    PosVal.consistent_of_nodup (by decide : (['i'] : List Char).Nodup) _
+  rw [evalEinsum_apply_of_consistent matVecSpec dim _ hcons]
   have hC : contractAxes matVecSpec = ['j'] := by rw [contractAxes_eq, allAxes_eq]; decide
-  rw [sum_axisVal_singleton hC]
+  rw [sum_posVal_singleton hC]
   simp only [Matrix.mulVec, dotProduct]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [Fin.prod_univ_two]
-  have hjC : 'j' ∈ contractAxes matVecSpec := by rw [hC]; exact List.mem_singleton.mpr rfl
-  have hiNC : 'i' ∉ contractAxes matVecSpec := by rw [hC]; decide
-  set c : AxisVal dim (contractAxes matVecSpec) := fun b ↦ Fin.cast (by
-    have hmem : ∀ u, u ∈ contractAxes matVecSpec → u = 'j' := fun u hu ↦ by
-      rw [hC, List.mem_singleton] at hu; exact hu
-    rw [hmem b.1 (List.mem_toFinset.mp b.2)]) j
-  have hAi : restrictVal (opAxes_subset_broadcast matVecSpec 0) (joinVal c (val1 'i' i))
-      ⟨'i', List.mem_toFinset.mpr List.mem_cons_self⟩ = i :=
-    (restrictVal_apply (opAxes_subset_broadcast matVecSpec 0) (joinVal c (val1 'i' i)) _).trans
-      ((joinVal_apply_right c (val1 'i' i) _ hiNC).trans rfl)
-  have hAj : restrictVal (opAxes_subset_broadcast matVecSpec 0) (joinVal c (val1 'i' i))
-      ⟨'j', List.mem_toFinset.mpr (List.mem_cons_of_mem 'i' List.mem_cons_self)⟩ = j :=
-    (restrictVal_apply (opAxes_subset_broadcast matVecSpec 0) (joinVal c (val1 'i' i)) _).trans
-      ((joinVal_apply_left c (val1 'i' i) _ hjC).trans rfl)
-  have hvj : restrictVal (opAxes_subset_broadcast matVecSpec 1) (joinVal c (val1 'i' i))
-      ⟨'j', List.mem_toFinset.mpr List.mem_cons_self⟩ = j :=
-    (restrictVal_apply (opAxes_subset_broadcast matVecSpec 1) (joinVal c (val1 'i' i)) _).trans
-      ((joinVal_apply_left c (val1 'i' i) _ hjC).trans rfl)
-  change A (restrictVal (opAxes_subset_broadcast matVecSpec 0) (joinVal c (val1 'i' i))
-        ⟨'i', List.mem_toFinset.mpr List.mem_cons_self⟩)
-      (restrictVal (opAxes_subset_broadcast matVecSpec 0) (joinVal c (val1 'i' i))
-        ⟨'j', List.mem_toFinset.mpr (List.mem_cons_of_mem 'i' List.mem_cons_self)⟩) *
-    v (restrictVal (opAxes_subset_broadcast matVecSpec 1) (joinVal c (val1 'i' i))
-        ⟨'j', List.mem_toFinset.mpr List.mem_cons_self⟩) = A i j * v j
-  rw [hAi, hAj, hvj]
+  let jc := findAxisPos (contractAxes matVecSpec) 'j' (by rw [hC]; decide)
+  let c : PosVal dim (contractAxes matVecSpec) := fun t ↦ Fin.cast (by
+    have ht : t.val = 0 := Nat.lt_one_iff.mp (Nat.lt_of_lt_of_eq t.isLt (congrArg List.length hC))
+    rw [Fin.getElem_fin]
+    simp only [hC, ht]
+    rfl) j
+  have hAi : (restrictPos (opAxes_subset_broadcast matVecSpec 0)
+      (joinPos c (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val1 'i' i)))
+      ⟨0, by decide⟩).val = i.val := by
+    have hr := restrictPos_joinPos_right (broadcastAxes_nodup matVecSpec)
+      (opAxes_subset_broadcast matVecSpec 0) c
+      (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val1 'i' i)) ⟨0, by decide⟩
+      ⟨0, by decide⟩ rfl
+    have hr2 := restrictPos_apply_of_nodup (by decide : matVecSpec.outAxes.Nodup)
+      (fun _ h ↦ List.mem_dedup.mp h) (val1 (dim := dim) 'i' i)
+      ⟨0, by decide⟩ ⟨0, by decide⟩ rfl
+    exact hr.trans hr2
+  have hAj : (restrictPos (opAxes_subset_broadcast matVecSpec 0)
+      (joinPos c (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val1 'i' i)))
+      ⟨1, by decide⟩).val = j.val := by
+    have hr := restrictPos_joinPos_left (broadcastAxes_nodup matVecSpec)
+      (opAxes_subset_broadcast matVecSpec 0) c
+      (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val1 'i' i)) ⟨1, by decide⟩
+      jc (by rw [getElem_findAxisPos]; rfl)
+    exact hr.trans (by simp only [c, Fin.val_cast])
+  have hvj : (restrictPos (opAxes_subset_broadcast matVecSpec 1)
+      (joinPos c (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val1 'i' i)))
+      ⟨0, by decide⟩).val = j.val := by
+    have hr := restrictPos_joinPos_left (broadcastAxes_nodup matVecSpec)
+      (opAxes_subset_broadcast matVecSpec 1) c
+      (restrictPos (fun _ h ↦ List.mem_dedup.mp h) (val1 'i' i)) ⟨0, by decide⟩
+      jc (by rw [getElem_findAxisPos]; rfl)
+    exact hr.trans (by simp only [c, Fin.val_cast])
+  dsimp only [matVecOps, matrixToTensor, vecToTensor]
+  congr 1
+  · congr 1
+    · exact Fin.ext hAi
+    · exact Fin.ext hAj
+  · congr 1
+    exact Fin.ext hvj
 
 /-- Evaluating `"ij, jk -> ik"` recovers standard matrix multiplication `A * B`
 (`main.tex:401, 484`). -/
@@ -319,50 +547,64 @@ public theorem evalEinsum_matMul {R : Type*} [CommSemiring R] (dim : Char → �
     (A : Matrix (Fin (dim 'i')) (Fin (dim 'j')) R)
     (B : Matrix (Fin (dim 'j')) (Fin (dim 'k')) R)
     (i : Fin (dim 'i')) (k : Fin (dim 'k')) :
-    evalEinsum matMulSpec dim (matMulOps dim A B)
-        (val2 (by decide : 'i' ≠ 'k') i k) = (A * B) i k := by
-  have hev := evalEinsum_apply matMulSpec dim (matMulOps dim A B)
-    (val2 (by decide : 'i' ≠ 'k') i k)
-  refine hev.trans ?_
+    evalEinsum matMulSpec dim (matMulOps dim A B) (val2 'i' 'k' i k) = (A * B) i k := by
+  have hcons : PosVal.Consistent (val2 (dim := dim) 'i' 'k' i k) :=
+    PosVal.consistent_of_nodup (by decide : (['i', 'k'] : List Char).Nodup) _
+  rw [evalEinsum_apply_of_consistent matMulSpec dim _ hcons]
   have hC : contractAxes matMulSpec = ['j'] := by rw [contractAxes_eq, allAxes_eq]; decide
-  rw [sum_axisVal_singleton hC]
+  rw [sum_posVal_singleton hC]
   simp only [Matrix.mul_apply]
   refine Finset.sum_congr rfl fun j _ ↦ ?_
   rw [Fin.prod_univ_two]
-  have hjC : 'j' ∈ contractAxes matMulSpec := by rw [hC]; exact List.mem_singleton.mpr rfl
-  have hiNC : 'i' ∉ contractAxes matMulSpec := by rw [hC]; decide
-  have hkNC : 'k' ∉ contractAxes matMulSpec := by rw [hC]; decide
-  set y : AxisVal dim matMulSpec.outAxes := val2 (by decide : 'i' ≠ 'k') i k
-  set c : AxisVal dim (contractAxes matMulSpec) := fun b ↦ Fin.cast (by
-    have hmem : ∀ u, u ∈ contractAxes matMulSpec → u = 'j' := fun u hu ↦ by
-      rw [hC, List.mem_singleton] at hu; exact hu
-    rw [hmem b.1 (List.mem_toFinset.mp b.2)]) j
-  have hAi : restrictVal (opAxes_subset_broadcast matMulSpec 0) (joinVal c y)
-      ⟨'i', List.mem_toFinset.mpr List.mem_cons_self⟩ = i :=
-    (restrictVal_apply (opAxes_subset_broadcast matMulSpec 0) (joinVal c y) _).trans
-      ((joinVal_apply_right c y _ hiNC).trans rfl)
-  have hAj : restrictVal (opAxes_subset_broadcast matMulSpec 0) (joinVal c y)
-      ⟨'j', List.mem_toFinset.mpr (List.mem_cons_of_mem 'i' List.mem_cons_self)⟩ = j :=
-    (restrictVal_apply (opAxes_subset_broadcast matMulSpec 0) (joinVal c y) _).trans
-      ((joinVal_apply_left c y _ hjC).trans rfl)
-  have hBj : restrictVal (opAxes_subset_broadcast matMulSpec 1) (joinVal c y)
-      ⟨'j', List.mem_toFinset.mpr List.mem_cons_self⟩ = j :=
-    (restrictVal_apply (opAxes_subset_broadcast matMulSpec 1) (joinVal c y) _).trans
-      ((joinVal_apply_left c y _ hjC).trans rfl)
-  have hBk : restrictVal (opAxes_subset_broadcast matMulSpec 1) (joinVal c y)
-      ⟨'k', List.mem_toFinset.mpr (List.mem_cons_of_mem 'j' List.mem_cons_self)⟩ = k :=
-    (restrictVal_apply (opAxes_subset_broadcast matMulSpec 1) (joinVal c y) _).trans
-      ((joinVal_apply_right c y _ hkNC).trans rfl)
-  change A (restrictVal (opAxes_subset_broadcast matMulSpec 0) (joinVal c y)
-        ⟨'i', List.mem_toFinset.mpr List.mem_cons_self⟩)
-      (restrictVal (opAxes_subset_broadcast matMulSpec 0) (joinVal c y)
-        ⟨'j', List.mem_toFinset.mpr (List.mem_cons_of_mem 'i' List.mem_cons_self)⟩) *
-    B (restrictVal (opAxes_subset_broadcast matMulSpec 1) (joinVal c y)
-        ⟨'j', List.mem_toFinset.mpr List.mem_cons_self⟩)
-      (restrictVal (opAxes_subset_broadcast matMulSpec 1) (joinVal c y)
-        ⟨'k', List.mem_toFinset.mpr (List.mem_cons_of_mem 'j' List.mem_cons_self)⟩) =
-      A i j * B j k
-  rw [hAi, hAj, hBj, hBk]
+  let jc := findAxisPos (contractAxes matMulSpec) 'j' (by rw [hC]; decide)
+  let c : PosVal dim (contractAxes matMulSpec) := fun t ↦ Fin.cast (by
+    have ht : t.val = 0 := Nat.lt_one_iff.mp (Nat.lt_of_lt_of_eq t.isLt (congrArg List.length hC))
+    rw [Fin.getElem_fin]
+    simp only [hC, ht]
+    rfl) j
+  let y := val2 (dim := dim) 'i' 'k' i k
+  have hAi : (restrictPos (opAxes_subset_broadcast matMulSpec 0)
+      (joinPos c (restrictPos (fun _ h ↦ List.mem_dedup.mp h) y))
+      ⟨0, by decide⟩).val = i.val := by
+    have hr := restrictPos_joinPos_right (broadcastAxes_nodup matMulSpec)
+      (opAxes_subset_broadcast matMulSpec 0) c
+      (restrictPos (fun _ h ↦ List.mem_dedup.mp h) y) ⟨0, by decide⟩ ⟨0, by decide⟩ rfl
+    have hr2 := restrictPos_apply_of_nodup (by decide : matMulSpec.outAxes.Nodup)
+      (fun _ h ↦ List.mem_dedup.mp h) y ⟨0, by decide⟩ ⟨0, by decide⟩ rfl
+    exact hr.trans hr2
+  have hAj : (restrictPos (opAxes_subset_broadcast matMulSpec 0)
+      (joinPos c (restrictPos (fun _ h ↦ List.mem_dedup.mp h) y))
+      ⟨1, by decide⟩).val = j.val := by
+    have hr := restrictPos_joinPos_left (broadcastAxes_nodup matMulSpec)
+      (opAxes_subset_broadcast matMulSpec 0) c
+      (restrictPos (fun _ h ↦ List.mem_dedup.mp h) y) ⟨1, by decide⟩
+      jc (by rw [getElem_findAxisPos]; rfl)
+    exact hr.trans (by simp only [c, Fin.val_cast])
+  have hBj : (restrictPos (opAxes_subset_broadcast matMulSpec 1)
+      (joinPos c (restrictPos (fun _ h ↦ List.mem_dedup.mp h) y))
+      ⟨0, by decide⟩).val = j.val := by
+    have hr := restrictPos_joinPos_left (broadcastAxes_nodup matMulSpec)
+      (opAxes_subset_broadcast matMulSpec 1) c
+      (restrictPos (fun _ h ↦ List.mem_dedup.mp h) y) ⟨0, by decide⟩
+      jc (by rw [getElem_findAxisPos]; rfl)
+    exact hr.trans (by simp only [c, Fin.val_cast])
+  have hBk : (restrictPos (opAxes_subset_broadcast matMulSpec 1)
+      (joinPos c (restrictPos (fun _ h ↦ List.mem_dedup.mp h) y))
+      ⟨1, by decide⟩).val = k.val := by
+    have hr := restrictPos_joinPos_right (broadcastAxes_nodup matMulSpec)
+      (opAxes_subset_broadcast matMulSpec 1) c
+      (restrictPos (fun _ h ↦ List.mem_dedup.mp h) y) ⟨1, by decide⟩ ⟨1, by decide⟩ rfl
+    have hr2 := restrictPos_apply_of_nodup (by decide : matMulSpec.outAxes.Nodup)
+      (fun _ h ↦ List.mem_dedup.mp h) y ⟨1, by decide⟩ ⟨1, by decide⟩ rfl
+    exact hr.trans hr2
+  dsimp only [matMulOps, matrixToTensor]
+  congr 1
+  · congr 1
+    · exact Fin.ext hAi
+    · exact Fin.ext hAj
+  · congr 1
+    · exact Fin.ext hBj
+    · exact Fin.ext hBk
 
 /-- Section 4.4 / Listing 5 / Figure 6 running example (`main.tex:399–401, 483–496`):
 `(4,5) × (5,2) → (4,2)` padded to `(4,8)` and `(8,2)` uses broadcast order `"jik"` (`64 = 2^6`
@@ -376,18 +618,19 @@ public theorem section4_4_running_example :
       axisStride (fun a ↦ 2 ^ exp a) (broadcastAxes matMulSpec) 'j' = 8 ∧
       reduceRotCount exp (contractAxes matMulSpec) = 3 ∧
       einHopsMultDepth matMulSpec = 3 ∧
-      (∀ (hfit : shapeProd (fun a ↦ 2 ^ exp a) (broadcastAxes matMulSpec) ≤ 2 ^ 6),
+      (∀ (hfit : shapeProd (fun a ↦ 2 ^ exp a) (broadcastAxes matMulSpec) ≤ 2 ^ 6)
+         (hfit_ops : ∀ r, shapeProd (fun a ↦ 2 ^ exp a) (matMulSpec.opAxes r) ≤ 2 ^ 6),
         let A : Matrix (Fin (dim 'i')) (Fin (dim 'j')) ℤ :=
           Matrix.of fun i j ↦ (5 * i.val + j.val + 1 : ℤ)
         let B : Matrix (Fin (dim 'j')) (Fin (dim 'k')) ℤ :=
           Matrix.of fun j k ↦ (2 * j.val + k.val + 1 : ℤ)
-        let out := einHopsEval matMulSpec exp 6 8 8 hfit
+        let out := einHopsEval matMulSpec exp 6 8 8 hfit hfit_ops
           (fun r ↦ packTensor (fun a _ ↦ Nat.two_pow_pos (exp a))
             (zeroPadTensor (matMulOps dim A B r)))
         ∀ (i : Fin (dim 'i')) (k : Fin (dim 'k')),
           unpackTensor (fun a _ ↦ Nat.two_pow_pos (exp a)) (by decide) out
-            (embedVal (by intro a; dsimp only [dim, exp]; split_ifs <;> omega)
-              (val2 (by decide : 'i' ≠ 'k') i k)) = (A * B) i k) ∧
+            (embedPos (by intro a; dsimp only [dim, exp]; split_ifs <;> omega)
+              (val2 'i' 'k' i k)) = (A * B) i k) ∧
       ((Matrix.of fun (i : Fin 4) (j : Fin 5) ↦ (5 * i.val + j.val + 1 : ℤ)) *
         (Matrix.of fun (j : Fin 5) (k : Fin 2) ↦ (2 * j.val + k.val + 1 : ℤ))) 0 0 = 95 := by
   dsimp only
@@ -399,7 +642,7 @@ public theorem section4_4_running_example :
   · rw [hB, axisStride_cons]; decide
   · rw [reduceRotCount_eq, hC]; decide
   · rw [einHopsMultDepth_eq, hB, hC, hd2]; decide
-  · intro hfit i k
+  · intro hfit hfit_ops i k
     let dim : Char → ℕ := fun c ↦ if c = 'i' then 4 else if c = 'j' then 5 else 2
     let exp : Char → ℕ := fun c ↦ if c = 'i' then 2 else if c = 'j' then 3 else 1
     let A : Matrix (Fin (dim 'i')) (Fin (dim 'j')) ℤ :=
@@ -410,7 +653,7 @@ public theorem section4_4_running_example :
       dsimp only [dim, exp]
       split_ifs <;> omega
     have h1 := einHopsEval_unpack_logical (by decide : 1 ≤ 2) matMulSpec exp hpad hfit
-      (by decide : 2 ^ 6 ≤ 8 * 8) (matMulOps dim A B) (val2 (by decide : 'i' ≠ 'k') i k)
+      hfit_ops (by decide) (by decide : 2 ^ 6 ≤ 8 * 8) (matMulOps dim A B) (val2 'i' 'k' i k)
     exact h1.trans (evalEinsum_matMul dim A B i k)
 
 /-! ### Batched MatMul, Multi-Head Attention, Ternary Ops, and 5-D Contraction (Table 1 & §6.2.3) -/
@@ -420,8 +663,6 @@ public theorem section4_4_running_example :
 public def batchedMatMulSpec : EinsumSpec Char 2 where
   opAxes r := if r.val = 0 then ['b', 'i', 'j'] else ['b', 'j', 'k']
   outAxes := ['b', 'i', 'k']
-  opAxes_nodup _ := by split_ifs <;> decide
-  outAxes_nodup := by decide
   outAxes_subset a ha := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl | rfl
@@ -435,8 +676,6 @@ public def batchedMatMulSpec : EinsumSpec Char 2 where
 public def mhaScoresSpec : EinsumSpec Char 2 where
   opAxes r := if r.val = 0 then ['b', 't', 'h', 'd'] else ['b', 'T', 'h', 'd']
   outAxes := ['b', 'h', 't', 'T']
-  opAxes_nodup _ := by split_ifs <;> decide
-  outAxes_nodup := by decide
   outAxes_subset a ha := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl | rfl | rfl
@@ -450,8 +689,6 @@ public def mhaScoresSpec : EinsumSpec Char 2 where
 public def hadamard3Spec : EinsumSpec Char 3 where
   opAxes _ := ['i', 'j']
   outAxes := ['i', 'j']
-  opAxes_nodup _ := by decide
-  outAxes_nodup := by decide
   outAxes_subset a ha := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl <;> exact ⟨0, by decide⟩
@@ -461,8 +698,6 @@ public def hadamard3Spec : EinsumSpec Char 3 where
 public def chainedMatMulSpec : EinsumSpec Char 3 where
   opAxes r := if r.val = 0 then ['i', 'j'] else if r.val = 1 then ['j', 'k'] else ['k', 'l']
   outAxes := ['i', 'l']
-  opAxes_nodup _ := by split_ifs <;> decide
-  outAxes_nodup := by decide
   outAxes_subset a ha := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl
@@ -475,8 +710,6 @@ public def bilinearSpec : EinsumSpec Char 3 where
   opAxes r :=
     if r.val = 0 then ['i', 'k'] else if r.val = 1 then ['j', 'k', 'l'] else ['i', 'l']
   outAxes := ['i', 'j']
-  opAxes_nodup _ := by split_ifs <;> decide
-  outAxes_nodup := by decide
   outAxes_subset a ha := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl
@@ -488,8 +721,6 @@ public def bilinearSpec : EinsumSpec Char 3 where
 public def tensorContract5DSpec : EinsumSpec Char 2 where
   opAxes r := if r.val = 0 then ['p', 'q', 'r', 's'] else ['t', 'u', 'q', 'v', 'r']
   outAxes := ['p', 's', 't', 'u', 'v']
-  opAxes_nodup _ := by split_ifs <;> decide
-  outAxes_nodup := by decide
   outAxes_subset a ha := by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
     rcases ha with rfl | rfl | rfl | rfl | rfl
@@ -529,27 +760,27 @@ public theorem table1_and_mha_configurations :
   have hbmC : contractAxes batchedMatMulSpec = ['j'] := by
     rw [contractAxes_eq, allAxes_eq]; decide
   have hbmB : broadcastAxes batchedMatMulSpec = ['j', 'b', 'i', 'k'] := by
-    rw [broadcastAxes_eq, hbmC]; rfl
+    rw [broadcastAxes_eq, hbmC]; decide
   have hmhaC : contractAxes mhaScoresSpec = ['d'] := by
     rw [contractAxes_eq, allAxes_eq]; decide
   have hmhaB : broadcastAxes mhaScoresSpec = ['d', 'b', 'h', 't', 'T'] := by
-    rw [broadcastAxes_eq, hmhaC]; rfl
+    rw [broadcastAxes_eq, hmhaC]; decide
   have hhadC : contractAxes hadamard3Spec = [] := by
     rw [contractAxes_eq, allAxes_eq]; decide
   have hhadB : broadcastAxes hadamard3Spec = ['i', 'j'] := by
-    rw [broadcastAxes_eq, hhadC]; rfl
+    rw [broadcastAxes_eq, hhadC]; decide
   have hchC : contractAxes chainedMatMulSpec = ['j', 'k'] := by
     rw [contractAxes_eq, allAxes_eq]; decide
   have hchB : broadcastAxes chainedMatMulSpec = ['j', 'k', 'i', 'l'] := by
-    rw [broadcastAxes_eq, hchC]; rfl
+    rw [broadcastAxes_eq, hchC]; decide
   have hbilC : contractAxes bilinearSpec = ['k', 'l'] := by
     rw [contractAxes_eq, allAxes_eq]; decide
   have hbilB : broadcastAxes bilinearSpec = ['k', 'l', 'i', 'j'] := by
-    rw [broadcastAxes_eq, hbilC]; rfl
+    rw [broadcastAxes_eq, hbilC]; decide
   have h5dC : contractAxes tensorContract5DSpec = ['q', 'r'] := by
     rw [contractAxes_eq, allAxes_eq]; decide
   have h5dB : broadcastAxes tensorContract5DSpec = ['q', 'r', 'p', 's', 't', 'u', 'v'] := by
-    rw [broadcastAxes_eq, h5dC]; rfl
+    rw [broadcastAxes_eq, h5dC]; decide
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [einHopsMultDepth_eq, hbmB, hbmC, hd2]; decide
   · rw [einHopsMultDepth_eq, hmhaB, hmhaC, hd2]; decide
@@ -595,27 +826,28 @@ public theorem inner_expand_requires_permutation :
     · congr 1
       apply Fin.ext
       dsimp only
-      rw [flatIdx_cons, flatIdx_nil, shapeProd_nil, mul_one, add_zero, restrictVal_apply,
-        unflatVal_cons_head]
+      rw [flatIdx_cons, flatIdx_nil, shapeProd_nil, mul_one, add_zero]
+      have hres : (restrictPos hsub (unflatVal dim ['i', 'j'] hpos₂ 2) 0).val =
+          (unflatVal dim ['i', 'j'] hpos₂ 2 0).val :=
+        restrictPos_apply_of_nodup (by decide) hsub _ 0 0 rfl
+      rw [hres, unflatVal_cons_head]
       decide
-    · intro a hna
-      have ha : a.1 = 'j' := by
-        have hm := List.mem_toFinset.mp a.2
-        simp only [List.mem_cons, List.not_mem_nil, or_false] at hm
-        exact hm.resolve_left (fun h ↦ hna (by rw [h]; exact List.mem_singleton.mpr rfl))
-      have hne : a.1 ≠ 'i' := by rw [ha]; decide
-      rw [unflatVal_cons_tail dim 'i' ['j'] hpos₂ 2 a hne]
-      have hcast : (⟨a.1, List.mem_toFinset.mpr
-          ((List.mem_cons.mp (List.mem_toFinset.mp a.2)).resolve_left hne)⟩ :
-          (['j'] : List Char).toFinset) =
-          ⟨'j', List.mem_toFinset.mpr List.mem_cons_self⟩ := Subtype.ext ha
-      rw [hcast, unflatVal_cons_head]
-      decide
+    · exact PosVal.consistent_of_nodup (by decide : (['i', 'j'] : List Char).Nodup) _
+    · intro j hna
+      fin_cases j
+      · exact absurd (by decide : (['i', 'j'] : List Char)[0] ∈ ['i']) hna
+      · change (unflatVal dim ['i', 'j'] hpos₂ 2 (0 : Fin 1).succ).val = 0
+        rw [unflatVal_cons_tail, unflatVal_cons_head]
+        decide
   · apply expandAlignSrc_eq_none_of_nonzero hsub hpos₁ hpos₂ _ ⟨1, by decide⟩
-      ⟨'j', List.mem_toFinset.mpr (by decide)⟩ (by decide)
-    rw [unflatVal_cons_tail dim 'i' ['j'] hpos₂ 1
-      ⟨'j', List.mem_toFinset.mpr (by decide)⟩ (by decide)]
-    rw [unflatVal_cons_head]
+      ⟨1, by decide⟩ (by decide)
+    change (unflatVal dim ['i', 'j'] hpos₂ 1 (0 : Fin 1).succ).val ≠ 0
+    rw [unflatVal_cons_tail, unflatVal_cons_head]
     decide
+
+attribute [nolint defsWithUnderscore]
+  val1 val2 matrixToTensor vecToTensor transposeSpec matSumSpec colSumSpec rowSumSpec traceSpec
+  diagSpec diagflatSpec matVecSpec matMulSpec matVecOps matMulOps batchedMatMulSpec mhaScoresSpec
+  hadamard3Spec chainedMatMulSpec bilinearSpec tensorContract5DSpec
 
 end Papers.arxiv_2507_07972

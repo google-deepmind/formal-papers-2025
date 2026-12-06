@@ -10,16 +10,16 @@ module
 -/
 
 public import PaperLib.Optimization.Multiobjective.Basic
-public import PaperLib.Optimization.Multiobjective.LocalCriticality
 public import PaperLib.Optimization.Multiobjective.NonDominatedSorting
 public import PaperLib.Optimization.Multiobjective.Simplicial
 public import PaperLib.Statistics.Nonparametric.Regression
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.Analysis.Normed.Ring.Int
-public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Topology.MetricSpace.HausdorffDistance
+
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 
 /-!
 # Mixed-Integer Domain, Frontier Distance Quantiles, and MOPBnB Transitions
@@ -68,17 +68,18 @@ Probabilistic Branch and Bound (`arXiv:2506.04554v1`), proved under standard Lea
 
 Anchored to `MCDA-articleMOPBnB_FINAL.tex` (`arXiv:2506.04554v1`):
 
-- Section 2: `MixedSpace`, `mixedRefMeasure`,
+- Section 2 (lines 289--313): `MixedSpace`, `mixedRefMeasure`,
   `uniformOnSubregion`, `isClosed_and_isBounded_iff_isCompact_mixedSpace`,
   `paretoSet_nonempty_of_isCompact`.
-- Algorithm 1 and Eq. `\label{eq_sample_deterministic}`: `alphaSchedule`, `detSampleSize`,
-  `soSubregionSampleTarget`, `singleObsBallEstimate`, `nonDominatedSamples`, `pruningIndicator`,
-  `mopbnbSoStepRegions`, `mopbnbWrStepRegions`, `mopbnbSoRunRegions`, `mopbnbWrRunRegions`.
-- Section 3:
+- Algorithm 1 (lines 400--496) and the deterministic sample-size rule (line 631):
+  `alphaSchedule`, `detSampleSize`, `soSubregionSampleTarget`, `singleObsBallEstimate`,
+  `nonDominatedSamples`, `pruningIndicator`, `mopbnbSoStepRegions`, `mopbnbWrStepRegions`,
+  `mopbnbSoRunRegions`, `mopbnbWrRunRegions`.
+- Section 3 (lines 568--618):
   `frontierDist`, `measureQualityQuantile`, `measureHighQualitySet`, `qualityQuantile`,
   `highQualitySet`, `le_uniformOnSubregion_highQualitySet`, `qualityQuantile_pos_iff`,
   `mem_highQualitySet_of_coord_lt`, `remark1_exists_eps_of_pos_quantile`.
-- Appendix (`\label{sec6}`, Assumptions 1--4): `IsCommonVarNormalNoise`,
+- Appendix (lines 1220--1244, Assumptions 1--4): `IsCommonVarNormalNoise`,
   `IsContinuousObjectiveOn`, `IsContinuousOnMixedSlices`, `IsUniformlyBoundedNoise`,
   `IsUniformlyBoundedStageNoise`, `IsShrinkingRadiusSeq`, `IsShrinkingBallSchedule`,
   `IsUniformShrinkingBallSchedule`.
@@ -104,7 +105,7 @@ open scoped ENNReal NNReal
 
 /-- Mixed continuous-integer decision space $\mathbb{R}^{n_1} \times \mathbb{Z}^{n_2}$ equipped
 with the Euclidean $L^2$ product metric. -/
-abbrev MixedSpace (n₁ n₂ : ℕ) : Type :=
+@[nolint defsWithUnderscore] abbrev MixedSpace (n₁ n₂ : ℕ) : Type :=
   WithLp 2 (EuclideanSpace ℝ (Fin n₁) × PiLp 2 (fun _ : Fin n₂ ↦ ℤ))
 
 private instance instDiscreteTopologyIntPiLp (n₂ : ℕ) :
@@ -174,6 +175,7 @@ theorem continuousOn_mixedSpace_iff_slices {n₁ n₂ : ℕ} {Y : Type*} [Topolo
 /-- Canonical product reference measure on `MixedSpace n₁ n₂`, pushing forward the product of
 Lebesgue measure on `EuclideanSpace ℝ (Fin n₁)` and counting measure on
 `PiLp 2 (fun _ : Fin n₂ ↦ ℤ)` along `MeasurableEquiv.toLp`. -/
+@[nolint defsWithUnderscore]
 noncomputable def mixedRefMeasure (n₁ n₂ : ℕ) : Measure (MixedSpace n₁ n₂) :=
   ((MeasureTheory.volume : Measure (EuclideanSpace ℝ (Fin n₁))).prod
     (Measure.count : Measure (PiLp 2 (fun _ : Fin n₂ ↦ ℤ)))).map
@@ -225,8 +227,8 @@ theorem mixedRefMeasure_ne_top_of_isCompact {n₁ n₂ : ℕ} {S : Set (MixedSpa
 
 /-- Uniform sampling measure on a subregion `σ ⊆ MixedSpace n₁ n₂`, defined as the conditional
 probability measure of `mixedRefMeasure n₁ n₂` given `σ`. -/
-noncomputable def uniformOnSubregion (n₁ n₂ : ℕ) (σ : Set (MixedSpace n₁ n₂)) :
-    Measure (MixedSpace n₁ n₂) :=
+@[nolint defsWithUnderscore] noncomputable def uniformOnSubregion (n₁ n₂ : ℕ) (σ : Set (MixedSpace
+    n₁ n₂)) : Measure (MixedSpace n₁ n₂) :=
   ProbabilityTheory.cond (mixedRefMeasure n₁ n₂) σ
 
 theorem uniformOnSubregion_def (n₁ n₂ : ℕ) (σ : Set (MixedSpace n₁ n₂)) :
@@ -277,6 +279,7 @@ theorem paretoSet_nonempty_of_isCompact {X : Type*} [TopologicalSpace X] {m : �
 
 /-- Minimum Euclidean objective-space distance $D(x) = \inf_{x^* \in S_E}
 \sqrt{\sum_{\ell=1}^m (f_\ell(x) - f_\ell(x^*))^2}$ from `f x` to the Pareto front of `(S, f)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def frontierDist {X : Type*} {m : ℕ} (S : Set X) (f : X → Fin m → ℝ) (x : X) : ℝ :=
   sInf ((fun xStar ↦ √(∑ ℓ : Fin m, (f x ℓ - f xStar ℓ) ^ 2)) '' Multiobjective.paretoSet S f)
 
@@ -354,8 +357,8 @@ theorem measurableSet_sublevel_frontierDist_of_continuousOn {X : Type*} [Topolog
   exact heq ▸ hS.inter hF_closed.measurableSet
 
 /-- General-measure $\delta$-quantile of `frontierDist S f` over `S` under `μ`. -/
-noncomputable def measureQualityQuantile {X : Type*} [MeasurableSpace X] {m : ℕ}
-    (μ : Measure X) (S : Set X) (f : X → Fin m → ℝ) (δ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def measureQualityQuantile {X : Type*} [MeasurableSpace
+    X] {m : ℕ} (μ : Measure X) (S : Set X) (f : X → Fin m → ℝ) (δ : ℝ) : ℝ :=
   sInf {y ∈ frontierDist S f '' S | δ ≤ μ.real {x ∈ S | frontierDist S f x ≤ y}}
 
 theorem measureQualityQuantile_def {X : Type*} [MeasurableSpace X] {m : ℕ}
@@ -370,7 +373,7 @@ theorem measureQualityQuantile_apply {X : Type*} [MeasurableSpace X] {m : ℕ}
       sInf {y ∈ frontierDist S f '' S | δ ≤ μ.real {x ∈ S | frontierDist S f x ≤ y}} := by rfl
 
 /-- General-measure high-quality level set $\{x \in S : D(x) \le y_\mu(\delta, S)\}$. -/
-def measureHighQualitySet {X : Type*} [MeasurableSpace X] {m : ℕ}
+@[nolint defsWithUnderscore] def measureHighQualitySet {X : Type*} [MeasurableSpace X] {m : ℕ}
     (μ : Measure X) (S : Set X) (f : X → Fin m → ℝ) (δ : ℝ) : Set X :=
   {x ∈ S | frontierDist S f x ≤ measureQualityQuantile μ S f δ}
 
@@ -386,8 +389,8 @@ theorem mem_measureHighQualitySet_iff {X : Type*} [MeasurableSpace X] {m : ℕ}
       x ∈ S ∧ frontierDist S f x ≤ measureQualityQuantile μ S f δ := by rfl
 
 /-- Uniform-sampling $\delta$-quantile $y(\delta, S)$ of `frontierDist S f` on `S`. -/
-noncomputable def qualityQuantile (n₁ n₂ : ℕ) {m : ℕ} (S : Set (MixedSpace n₁ n₂))
-    (f : MixedSpace n₁ n₂ → Fin m → ℝ) (δ : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def qualityQuantile (n₁ n₂ : ℕ) {m : ℕ} (S : Set
+    (MixedSpace n₁ n₂)) (f : MixedSpace n₁ n₂ → Fin m → ℝ) (δ : ℝ) : ℝ :=
   sInf {y ∈ frontierDist S f '' S |
     δ ≤ (uniformOnSubregion n₁ n₂ S).real {x ∈ S | frontierDist S f x ≤ y}}
 
@@ -411,7 +414,7 @@ theorem qualityQuantile_eq_measureQualityQuantile (n₁ n₂ : ℕ) {m : ℕ}
       measureQualityQuantile (uniformOnSubregion n₁ n₂ S) S f δ := by rfl
 
 /-- High-quality solution level set $L(\delta, S) = \{x \in S : D(x) \le y(\delta, S)\}$. -/
-def highQualitySet (n₁ n₂ : ℕ) {m : ℕ} (S : Set (MixedSpace n₁ n₂))
+@[nolint defsWithUnderscore] def highQualitySet (n₁ n₂ : ℕ) {m : ℕ} (S : Set (MixedSpace n₁ n₂))
     (f : MixedSpace n₁ n₂ → Fin m → ℝ) (δ : ℝ) : Set (MixedSpace n₁ n₂) :=
   {x ∈ S | frontierDist S f x ≤ qualityQuantile n₁ n₂ S f δ}
 
@@ -681,6 +684,7 @@ end UniformQuantile
 /-! ### `MOPBnB(so)` and `MOPBnB(wr)` schedules, estimators, and subregion transitions -/
 
 /-- Geometric significance schedule $\alpha_k = \alpha / B^k$ for branching factor `B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def alphaSchedule (α : ℝ) (B k : ℕ) : ℝ := α / (B : ℝ) ^ k
 
 theorem alphaSchedule_def (α : ℝ) (B : ℕ) : alphaSchedule α B = fun k ↦ α / (B : ℝ) ^ k := by rfl
@@ -707,7 +711,7 @@ theorem alphaSchedule_pos {α : ℝ} {B : ℕ} (hα : 0 < α) (hB : 0 < B) (k : 
   rw [alphaSchedule_apply]; exact div_pos hα (pow_pos (Nat.cast_pos.mpr hB) k)
 
 /-- Deterministic subregion sample size $\lceil \ln \alpha_k / \ln(1 - \delta) \rceil$. -/
-noncomputable def detSampleSize (α δ : ℝ) (B k : ℕ) : ℕ :=
+@[nolint defsWithUnderscore] noncomputable def detSampleSize (α δ : ℝ) (B k : ℕ) : ℕ :=
   ⌈Real.log (alphaSchedule α B k) / Real.log (1 - δ)⌉₊
 
 theorem detSampleSize_def (α δ : ℝ) (B : ℕ) :
@@ -732,7 +736,7 @@ theorem one_sub_pow_detSampleSize_le {α δ : ℝ} {B : ℕ} (hα : 0 < α) (hδ
     _ = alphaSchedule α B k := Real.exp_log (alphaSchedule_pos hα hB k)
 
 /-- Single-observation subregion cumulative sample target $N_{k, i}$. -/
-def soSubregionSampleTarget (n_k c k activeCount i : ℕ) : ℕ :=
+@[nolint defsWithUnderscore] def soSubregionSampleTarget (n_k c k activeCount i : ℕ) : ℕ :=
   if i < activeCount then n_k else k * c
 
 theorem soSubregionSampleTarget_def (n_k c k activeCount : ℕ) :
@@ -746,8 +750,8 @@ theorem soSubregionSampleTarget_apply (n_k c k activeCount i : ℕ) :
 
 /-- Moving-ball single-observation objective estimator $\hat{f}_\ell(z)$ at radius `r_k`, defined
 via `ProbabilityTheory.nadarayaWatsonEstimator` with the open unit-interval indicator kernel. -/
-noncomputable def singleObsBallEstimate {X : Type*} [PseudoMetricSpace X] {κ : Type*} [Fintype κ]
-    (r_k : ℝ) (pts : κ → X) (obs : κ → ℝ) (z : X) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def singleObsBallEstimate {X : Type*} [PseudoMetricSpace
+    X] {κ : Type*} [Fintype κ] (r_k : ℝ) (pts : κ → X) (obs : κ → ℝ) (z : X) : ℝ :=
   ProbabilityTheory.nadarayaWatsonEstimator ((Set.Iio (1 : ℝ)).indicator 1) r_k pts obs z
 
 theorem singleObsBallEstimate_def {X : Type*} [PseudoMetricSpace X] {κ : Type*} [Fintype κ]
@@ -803,8 +807,8 @@ theorem singleObsBallEstimate_eq_filter_div {X : Type*} [PseudoMetricSpace X] {�
       (Finset.univ.filter fun r : κ ↦ pts r ∈ Metric.ball z r_k) (by simp))
 
 /-- Non-dominated sample set $\mathcal{S}_k = \mathcal{A}(\hat{f})$ of `pts` under `fHat`. -/
-noncomputable def nonDominatedSamples {X : Type*} {m : ℕ} (pts : Finset X)
-    (fHat : X → Fin m → ℝ) : Finset X := Multiobjective.frontZero pts fHat
+@[nolint defsWithUnderscore] noncomputable def nonDominatedSamples {X : Type*} {m : ℕ} (pts : Finset
+    X) (fHat : X → Fin m → ℝ) : Finset X := Multiobjective.frontZero pts fHat
 
 theorem nonDominatedSamples_def {X : Type*} {m : ℕ} (pts : Finset X) (fHat : X → Fin m → ℝ) :
     nonDominatedSamples pts fHat = Multiobjective.frontZero pts fHat := by rfl
@@ -822,6 +826,7 @@ theorem exists_dom_in_nonDominatedSamples {X : Type*} {m : ℕ} {pts : Finset X}
   rw [nonDominatedSamples_def] at hnot ⊢; exact Multiobjective.exists_dom_in_frontZero hx hnot
 
 /-- Subregion pruning indicator (`1` if `σ` contains no point of `S_k`, else `0`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pruningIndicator {X : Type*} (σ : Set X) (S_k : Finset X) : ℕ :=
   by classical exact if ∃ x ∈ S_k, x ∈ σ then 0 else 1
 
@@ -842,8 +847,8 @@ theorem pruningIndicator_eq_one_iff {X : Type*} {σ : Set X} {S_k : Finset X} :
   · push Not at h; exact iff_of_true rfl h
 
 /-- Conditional branching operator returning `branch σ` if `isBranchable σ`, else `[σ]`. -/
-noncomputable def branchOrKeep {X : Type*} (branch : Set X → List (Set X))
-    (isBranchable : Set X → Prop) (σ : Set X) : List (Set X) :=
+@[nolint defsWithUnderscore] noncomputable def branchOrKeep {X : Type*} (branch : Set X → List (Set
+    X)) (isBranchable : Set X → Prop) (σ : Set X) : List (Set X) :=
   by classical exact if isBranchable σ then branch σ else [σ]
 
 theorem branchOrKeep_def {X : Type*} (branch : Set X → List (Set X))
@@ -865,8 +870,8 @@ theorem branchOrKeep_of_not_branchable {X : Type*} (branch : Set X → List (Set
 
 /-- One-step subregion update $(\Sigma_{k+1}, \Sigma^P_{k+1})$ of `MOPBnB(so)` with
 reclassification across `active ++ pruned`. -/
-noncomputable def mopbnbSoStepRegions {X : Type*} (branch : Set X → List (Set X))
-    (isBranchable : Set X → Prop) (active pruned : List (Set X)) (S_k : Finset X) :
+@[nolint defsWithUnderscore] noncomputable def mopbnbSoStepRegions {X : Type*} (branch : Set X →
+    List (Set X)) (isBranchable : Set X → Prop) (active pruned : List (Set X)) (S_k : Finset X) :
     List (Set X) × List (Set X) := by
   classical
   let allRegions := active ++ pruned
@@ -902,8 +907,8 @@ theorem mem_mopbnbSoStepRegions_snd_iff {X : Type*} {branch : Set X → List (Se
 
 /-- One-step subregion update $(\Sigma_{k+1}, \Sigma^P_{k+1})$ of `MOPBnB(wr)` with permanent
 pruning. -/
-noncomputable def mopbnbWrStepRegions {X : Type*} (branch : Set X → List (Set X))
-    (isBranchable : Set X → Prop) (active pruned : List (Set X)) (S_k : Finset X) :
+@[nolint defsWithUnderscore] noncomputable def mopbnbWrStepRegions {X : Type*} (branch : Set X →
+    List (Set X)) (isBranchable : Set X → Prop) (active pruned : List (Set X)) (S_k : Finset X) :
     List (Set X) × List (Set X) := by
   classical
   exact ((active.filter fun σ ↦ ∃ x ∈ S_k, x ∈ σ).flatMap (branchOrKeep branch isBranchable),
@@ -935,8 +940,8 @@ theorem mem_mopbnbWrStepRegions_snd_iff {X : Type*} {branch : Set X → List (Se
   simp only [List.mem_append, List.mem_filter, decide_eq_true_eq, not_exists, not_and]
 
 /-- Multi-iteration subregion trajectory of `MOPBnB(so)` from `(initActive, initPruned)`. -/
-noncomputable def mopbnbSoRunRegions {X : Type*} (branch : Set X → List (Set X))
-    (isBranchable : Set X → Prop) (initActive initPruned : List (Set X))
+@[nolint defsWithUnderscore] noncomputable def mopbnbSoRunRegions {X : Type*} (branch : Set X → List
+    (Set X)) (isBranchable : Set X → Prop) (initActive initPruned : List (Set X))
     (S_seq : ℕ → Finset X) : ℕ → List (Set X) × List (Set X)
   | 0 => (initActive, initPruned)
   | k + 1 =>
@@ -960,8 +965,8 @@ theorem mopbnbSoRunRegions_succ {X : Type*} (branch : Set X → List (Set X))
   rfl
 
 /-- Multi-iteration subregion trajectory of `MOPBnB(wr)` from `(initActive, initPruned)`. -/
-noncomputable def mopbnbWrRunRegions {X : Type*} (branch : Set X → List (Set X))
-    (isBranchable : Set X → Prop) (initActive initPruned : List (Set X))
+@[nolint defsWithUnderscore] noncomputable def mopbnbWrRunRegions {X : Type*} (branch : Set X → List
+    (Set X)) (isBranchable : Set X → Prop) (initActive initPruned : List (Set X))
     (S_seq : ℕ → Finset X) : ℕ → List (Set X) × List (Set X)
   | 0 => (initActive, initPruned)
   | k + 1 =>
@@ -985,6 +990,7 @@ theorem mopbnbWrRunRegions_succ {X : Type*} (branch : Set X → List (Set X))
   rfl
 
 /-- Set union $\bigcup_{\sigma \in L} \sigma$ of a list of subregions `L : List (Set X)`. -/
+@[nolint defsWithUnderscore]
 def regionListUnion {X : Type*} (L : List (Set X)) : Set X := L.foldr (· ∪ ·) ∅
 
 theorem regionListUnion_def {X : Type*} (L : List (Set X)) :
@@ -1008,6 +1014,7 @@ theorem regionListUnion_append {X : Type*} (L₁ L₂ : List (Set X)) :
   ext x; simp [or_and_right, exists_or]
 
 /-- `L` forms a pairwise-disjoint subregion partition of `S`. -/
+@[nolint defsWithUnderscore]
 def IsSubregionPartition {X : Type*} (S : Set X) (L : List (Set X)) : Prop :=
   regionListUnion L = S ∧ L.Pairwise Disjoint
 
@@ -1019,7 +1026,7 @@ theorem isSubregionPartition_iff {X : Type*} {S : Set X} {L : List (Set X)} :
     IsSubregionPartition S L ↔ regionListUnion L = S ∧ L.Pairwise Disjoint := by rfl
 
 /-- Every branchable subregion `σ` is partitioned by `branch σ`. -/
-def IsPartitionBranching {X : Type*} (branch : Set X → List (Set X))
+@[nolint defsWithUnderscore] def IsPartitionBranching {X : Type*} (branch : Set X → List (Set X))
     (isBranchable : Set X → Prop) : Prop :=
   ∀ σ : Set X, isBranchable σ → IsSubregionPartition σ (branch σ)
 
@@ -1154,6 +1161,7 @@ theorem mopbnbWrStepRegions_partition {X : Type*} {branch : Set X → List (Set 
     regionListUnion_eq_sdiff_of_partition hp⟩
 
 /-- Union $\sigma_p^{k+1}$ of active subregions newly pruned at step `k` in `MOPBnB(wr)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wrStepPrunedUnion {X : Type*} (branch : Set X → List (Set X))
     (isBranchable : Set X → Prop) (initActive : List (Set X)) (S_seq : ℕ → Finset X) (k : ℕ) :
     Set X := by
@@ -1219,6 +1227,7 @@ theorem mopbnbWrRunRegions_unpruned_eq_sdiff {X : Type*} {branch : Set X → Lis
     exact ⟨hstep.1, heq, by rw [hstep.2, ← regionListUnion_eq_biUnion, heq]⟩
 
 /-- Union of active subregions pruned at step `k` in `MOPBnB(so)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def soStepPrunedUnion {X : Type*} (branch : Set X → List (Set X))
     (isBranchable : Set X → Prop) (initActive : List (Set X)) (S_seq : ℕ → Finset X) (k : ℕ) :
     Set X := by
@@ -1289,7 +1298,7 @@ theorem mopbnbSoRunRegions_sdiff_subset_unpruned {X : Type*} {branch : Set X →
 /-- Heterogeneous-weight common-variance normal observation law: each replication `Y ℓ j r` at
 design point `x j` is independent across `(j, r)` with law
 $\mathcal{N}(f_\ell(x_j), a_j \sigma^2)$ for known `a j > 0` and unknown $\sigma \ge 0$. -/
-def IsCommonVarNormalNoise {X ι Ω : Type*} {m : ℕ} [MeasurableSpace Ω]
+@[nolint defsWithUnderscore] def IsCommonVarNormalNoise {X ι Ω : Type*} {m : ℕ} [MeasurableSpace Ω]
     (P : Measure Ω) (f : X → Fin m → ℝ) (x : ι → X) (a : ι → ℝ)
     (Y : Fin m → ι → ℕ → Ω → ℝ) : Prop :=
   (∀ j : ι, 0 < a j) ∧
@@ -1316,7 +1325,7 @@ theorem isCommonVarNormalNoise_iff {X ι Ω : Type*} {m : ℕ} [MeasurableSpace 
           (ProbabilityTheory.gaussianReal (f (x j) ℓ) (Real.toNNReal (a j * σ ^ 2))) P := by rfl
 
 /-- Coordinatewise objective continuity on a feasible set `S`. -/
-def IsContinuousObjectiveOn {X : Type*} [TopologicalSpace X] {m : ℕ}
+@[nolint defsWithUnderscore] def IsContinuousObjectiveOn {X : Type*} [TopologicalSpace X] {m : ℕ}
     (S : Set X) (f : X → Fin m → ℝ) : Prop :=
   ∀ ℓ : Fin m, ContinuousOn (fun x ↦ f x ℓ) S
 
@@ -1331,7 +1340,7 @@ theorem isContinuousObjectiveOn_iff {X : Type*} [TopologicalSpace X] {m : ℕ}
 
 /-- Objective continuity on every continuous slice `{x ∈ ℝ^{n₁} | (x, z) ∈ S}` of
 `MixedSpace n₁ n₂`. -/
-def IsContinuousOnMixedSlices {n₁ n₂ m : ℕ}
+@[nolint defsWithUnderscore] def IsContinuousOnMixedSlices {n₁ n₂ m : ℕ}
     (S : Set (MixedSpace n₁ n₂)) (f : MixedSpace n₁ n₂ → Fin m → ℝ) : Prop :=
   ∀ (ℓ : Fin m) (z : PiLp 2 (fun _ : Fin n₂ ↦ ℤ)),
     ContinuousOn (fun x : EuclideanSpace ℝ (Fin n₁) ↦ f (WithLp.toLp 2 (x, z)) ℓ)
@@ -1361,7 +1370,7 @@ theorem isContinuousOnMixedSlices_iff_isContinuousObjectiveOn {n₁ n₂ m : ℕ
 
 /-- Uniformly bounded unbiased simulation noise over `x ∈ S`: $f_\ell(x) = \mathbb{E}[g_\ell(x,
 \xi)]$ and $|g_\ell(x, \xi) - f_\ell(x)| < M$ almost surely for some $M > 0$. -/
-def IsUniformlyBoundedNoise {X Ξ : Type*} {m : ℕ} [MeasurableSpace Ξ]
+@[nolint defsWithUnderscore] def IsUniformlyBoundedNoise {X Ξ : Type*} {m : ℕ} [MeasurableSpace Ξ]
     (P : Measure Ξ) (S : Set X) (f : X → Fin m → ℝ) (g : X → Ξ → Fin m → ℝ) : Prop :=
   (∀ x ∈ S, ∀ ℓ : Fin m, Integrable (fun ξ ↦ g x ξ ℓ) P ∧ (∫ ξ, g x ξ ℓ ∂P) = f x ℓ) ∧
     ∃ M : ℝ, 0 < M ∧ ∀ x ∈ S, ∀ ℓ : Fin m, ∀ᵐ ξ ∂P, |g x ξ ℓ - f x ℓ| < M
@@ -1380,8 +1389,8 @@ theorem isUniformlyBoundedNoise_iff {X Ξ : Type*} {m : ℕ} [MeasurableSpace Ξ
         ∃ M : ℝ, 0 < M ∧ ∀ x ∈ S, ∀ ℓ : Fin m, ∀ᵐ ξ ∂P, |g x ξ ℓ - f x ℓ| < M := by rfl
 
 /-- Stagewise centered independent uniformly bounded observation errors `ε k ℓ`. -/
-def IsUniformlyBoundedStageNoise {Ω : Type*} {m : ℕ} [MeasurableSpace Ω]
-    {κ : ℕ → Type*} (P : Measure Ω) (ε : ∀ k : ℕ, Fin m → κ k → Ω → ℝ) : Prop :=
+@[nolint defsWithUnderscore] def IsUniformlyBoundedStageNoise {Ω : Type*} {m : ℕ} [MeasurableSpace
+    Ω] {κ : ℕ → Type*} (P : Measure Ω) (ε : ∀ k : ℕ, Fin m → κ k → Ω → ℝ) : Prop :=
   ∃ M : ℝ, 0 < M ∧ ∀ (k : ℕ) (ℓ : Fin m),
     ProbabilityTheory.iIndepFun (ε k ℓ) P ∧
     (∀ i : κ k, Integrable (ε k ℓ i) P ∧ (∫ ω, ε k ℓ i ω ∂P) = 0) ∧
@@ -1405,7 +1414,7 @@ theorem isUniformlyBoundedStageNoise_iff {Ω : Type*} {m : ℕ} [MeasurableSpace
         ∀ i : κ k, ∀ᵐ ω ∂P, |ε k ℓ i ω| < M := by rfl
 
 /-- Strictly decreasing positive radius schedule tending to zero. -/
-def IsShrinkingRadiusSeq (r : ℕ → ℝ) : Prop :=
+@[nolint defsWithUnderscore] def IsShrinkingRadiusSeq (r : ℕ → ℝ) : Prop :=
   (∀ k : ℕ, 0 < r k) ∧ StrictAnti r ∧ Tendsto r atTop (𝓝 0)
 
 theorem isShrinkingRadiusSeq_def (r : ℕ → ℝ) :
@@ -1416,8 +1425,8 @@ theorem isShrinkingRadiusSeq_iff {r : ℕ → ℝ} :
     IsShrinkingRadiusSeq r ↔ (∀ k : ℕ, 0 < r k) ∧ StrictAnti r ∧ Tendsto r atTop (𝓝 0) := by rfl
 
 /-- Pointwise shrinking-ball Borel--Cantelli sample-count growth schedule around `z`. -/
-def IsShrinkingBallSchedule {X Ω : Type*} [PseudoMetricSpace X] [MeasurableSpace Ω]
-    {κ : ℕ → Type*} [∀ k, Fintype (κ k)] (P : Measure Ω) (r : ℕ → ℝ)
+@[nolint defsWithUnderscore] def IsShrinkingBallSchedule {X Ω : Type*} [PseudoMetricSpace X]
+    [MeasurableSpace Ω] {κ : ℕ → Type*} [∀ k, Fintype (κ k)] (P : Measure Ω) (r : ℕ → ℝ)
     (pts : ∀ k : ℕ, κ k → Ω → X) (z : X) : Prop :=
   IsShrinkingRadiusSeq r ∧
     ∃ m_seq : ℕ → ℕ,
@@ -1445,8 +1454,8 @@ theorem isShrinkingBallSchedule_iff {X Ω : Type*} [PseudoMetricSpace X] [Measur
           m_seq k ≤ ∑ i : κ k, (Metric.ball z (r k)).indicator (1 : X → ℕ) (pts k i ω) := by rfl
 
 /-- Uniform sample-point shrinking-ball Borel--Cantelli growth schedule across `pts k j ω`. -/
-def IsUniformShrinkingBallSchedule {X Ω : Type*} [PseudoMetricSpace X] [MeasurableSpace Ω]
-    {κ : ℕ → Type*} [∀ k, Fintype (κ k)] (P : Measure Ω) (r : ℕ → ℝ)
+@[nolint defsWithUnderscore] def IsUniformShrinkingBallSchedule {X Ω : Type*} [PseudoMetricSpace X]
+    [MeasurableSpace Ω] {κ : ℕ → Type*} [∀ k, Fintype (κ k)] (P : Measure Ω) (r : ℕ → ℝ)
     (pts : ∀ k : ℕ, κ k → Ω → X) : Prop :=
   IsShrinkingRadiusSeq r ∧
     ∃ m_seq : ℕ → ℕ,

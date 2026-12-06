@@ -35,7 +35,7 @@ strong NP-hardness reductions.
 
 ## Source correspondence
 
-- `main_revision_arxiv.tex:355-357` (`Remark 1`): polynomial-time
+- `main_revision_arxiv.tex:355-357` (Remark 3.1): polynomial-time
   unary encoding of BFEP decision instances for strong NP-hardness reductions.
 -/
 
@@ -134,7 +134,7 @@ def encodeUnaryBFEPDecision (d : BFEPDecisionInstance) : List (Bool ⊕ Bool) :=
 lemma encodeUnaryBFEPDecision_def (d : BFEPDecisionInstance) :
     encodeUnaryBFEPDecision d =
       encodeProdList encodeUnaryNatList (id : List Bool → List Bool) (d.toNatList, d.toBits) :=
-  (rfl)
+  by rfl
 
 private lemma encodeProdList_injective {α β αΓ βΓ : Type} {ea : α → List αΓ} {eb : β → List βΓ}
     (ha : Function.Injective ea) (hb : Function.Injective eb) :

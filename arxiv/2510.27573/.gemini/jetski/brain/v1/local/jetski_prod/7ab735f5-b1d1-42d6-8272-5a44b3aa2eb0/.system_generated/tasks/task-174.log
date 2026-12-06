@@ -1,0 +1,149 @@
+✔ [10498/10520] Built Papers.arxiv_2510_27573.FourierDefs (7.0s)
+✔ [10500/10520] Built Papers.arxiv_2510_27573.AppendixArith (8.9s)
+✖ [10502/10520] Building Papers.arxiv_2510_27573.HayesPrimeSum (11s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2510_27573/HayesPrimeSum.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2510_27573/HayesPrimeSum.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2510_27573/HayesPrimeSum.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2510_27573/HayesPrimeSum.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2510_27573/HayesPrimeSum.setup.json --json
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:525:25: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  ∑ x ∈ range ?m.115, if ?m.102 x then ?m.104 x else 0
+in the target expression
+  ∑ x ∈ range (ℓ + 1), (Finsupp.single (k - x) ((Quotient.out v %ₘ X ^ (ℓ + 1)).coeff x)) j =
+    (Quotient.out v %ₘ X ^ (ℓ + 1)).coeff (k - j)
+
+case pos
+k ℓ : ℕ
+hℓk : ℓ ≤ k
+v : ModInf ℓ
+j : ℕ
+hj : j ≤ k
+hkj : k - j ≤ ℓ
+⊢ ∑ x ∈ range (ℓ + 1), (Finsupp.single (k - x) ((Quotient.out v %ₘ X ^ (ℓ + 1)).coeff x)) j =
+    (Quotient.out v %ₘ X ^ (ℓ + 1)).coeff (k - j)
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:527:44: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 0
+  c ≥ 0
+  c - d ≥ 0
+  b ≥ 0
+  b + c ≥ 0
+  a ≥ 0
+  a - b - c ≤ 0
+  a - c ≥ 0
+where
+ a := ↑ℓ
+ b := ↑j
+ c := ↑(k - j)
+ d := ↑?m.115
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:529:33: Type mismatch
+  ite_eq_right hkj
+has type
+  (if k - j ≤ ℓ then ?m.156 else ?m.157) = ?m.157
+but is expected to have type
+  (Finsupp.single (k - i) ((Quotient.out v %ₘ X ^ (ℓ + 1)).coeff i)) j = 0
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:565:13: This simp argument is unused:
+  finsetSum_coeff
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [p] at hc0
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:1107:2: Type mismatch
+  ite_eq_left hpos
+has type
+  (if 1 ≤ natDegree s + ℓ then ?m.40 else ?m.41) = ?m.40
+but is expected to have type
+  ∑ x ∈ range (natDegree s + ℓ), (Finsupp.single x ((PowerSeries.coeff x) (ZMod.monicLSeries (rayWeight s ℓ χ)))) 0 = 1
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:1106:29: This simp argument is unused:
+  sum_ite_eq'
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coeff_monomial, mem_range, ZMod.coeff_zero_monicLSeries, rayWeight_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:1106:42: This simp argument is unused:
+  mem_range
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coeff_monomial, sum_ite_eq', ZMod.coeff_zero_monicLSeries, rayWeight_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:1106:53: This simp argument is unused:
+  ZMod.coeff_zero_monicLSeries
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coeff_monomial, sum_ite_eq', mem_range, rayWeight_one]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:1106:83: This simp argument is unused:
+  rayWeight_one
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coeff_monomial, sum_ite_eq', mem_range, ZMod.coeff_zero_monicLSeries]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:1113:51: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if ?m.63 then ?m.67 else ?m.68
+in the target expression
+  (Finsupp.single i ((PowerSeries.coeff i) (ZMod.monicLSeries (rayWeight s ℓ χ)))) m = 0
+
+s : F2X
+ℓ : ℕ
+χ : RayGroup s ℓ →* ℂˣ
+m : ℕ
+hm : natDegree s + ℓ - 1 < m
+i : ℕ
+hi : i ∈ range (natDegree s + ℓ)
+hi' : i < natDegree s + ℓ
+⊢ (Finsupp.single i ((PowerSeries.coeff i) (ZMod.monicLSeries (rayWeight s ℓ χ)))) m = 0
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:1120:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if n < natDegree s + ℓ then ?m.60 else ?m.61
+in the target expression
+  ∑ x ∈ range (natDegree s + ℓ), (Finsupp.single x ((PowerSeries.coeff x) (ZMod.monicLSeries (rayWeight s ℓ χ)))) n =
+    (PowerSeries.coeff n) (ZMod.monicLSeries (rayWeight s ℓ χ))
+
+case pos
+s : F2X
+hs : s ≠ 0
+ℓ : ℕ
+χ : RayGroup s ℓ →* ℂˣ
+hχ : χ ≠ 1
+n : ℕ
+hn : n < natDegree s + ℓ
+⊢ ∑ x ∈ range (natDegree s + ℓ), (Finsupp.single x ((PowerSeries.coeff x) (ZMod.monicLSeries (rayWeight s ℓ χ)))) n =
+    (PowerSeries.coeff n) (ZMod.monicLSeries (rayWeight s ℓ χ))
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:1121:8: Tactic `rewrite` failed: Did not find an occurrence of the pattern
+  if n < natDegree s + ℓ then ?m.65 else ?m.66
+in the target expression
+  ∑ x ∈ range (natDegree s + ℓ), (Finsupp.single x ((PowerSeries.coeff x) (ZMod.monicLSeries (rayWeight s ℓ χ)))) n =
+    (PowerSeries.coeff n) (ZMod.monicLSeries (rayWeight s ℓ χ))
+
+case neg
+s : F2X
+hs : s ≠ 0
+ℓ : ℕ
+χ : RayGroup s ℓ →* ℂˣ
+hχ : χ ≠ 1
+n : ℕ
+hn : ¬n < natDegree s + ℓ
+⊢ ∑ x ∈ range (natDegree s + ℓ), (Finsupp.single x ((PowerSeries.coeff x) (ZMod.monicLSeries (rayWeight s ℓ χ)))) n =
+    (PowerSeries.coeff n) (ZMod.monicLSeries (rayWeight s ℓ χ))
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:1118:29: This simp argument is unused:
+  sum_ite_eq'
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coeff_monomial, mem_range]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2510_27573/HayesPrimeSum.lean:1118:42: This simp argument is unused:
+  mem_range
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [coeff_monomial, sum_ite_eq']
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [10508/10520] Built Papers.arxiv_2510_27573.CongruenceCharSum (6.0s)
+✔ [10510/10520] Built Papers.arxiv_2510_27573.LocalWeights (7.0s)
+✔ [10512/10520] Built Papers.arxiv_2510_27573.ErrataExamples (6.5s)
+✔ [10514/10520] Built Papers.arxiv_2510_27573.FourierBounds (11s)
+✔ [10516/10520] Built Papers.arxiv_2510_27573.MajorMinorArcs (30s)
+Some required targets logged failures:
+- Papers.arxiv_2510_27573.HayesPrimeSum
+error: build failed

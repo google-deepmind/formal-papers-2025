@@ -41,21 +41,21 @@ covering both extreme cases `α = 1` and `q = q' = 1`.
 
 ## Source correspondence (`arXiv:2501.08942v1`)
 
-* Section 4.4 Definition — `quantumSegreMap`, `quantumSegreMap_ofUntwisted_X`,
-  `quantumSegreMap_unique`.
-* Introduction display & extreme cases (a), (b) — `generalQuantumSegreMatrix`,
-  `generalQuantumSegreMap`, `extremeCaseA_noncommutative_witness`,
+* Definition 4.4 (`Segre_maps_via_twists.tex:870–882`) — `quantumSegreMap`,
+  `quantumSegreMap_ofUntwisted_X`, `quantumSegreMap_unique`.
+* Introduction display & extreme cases (a), (b) (`Segre_maps_via_twists.tex:190–205`) —
+  `generalQuantumSegreMatrix`, `generalQuantumSegreMap`, `extremeCaseA_noncommutative_witness`,
   `extremeCaseB_noncommutative_witness`.
-* Section 4.4 Proposition (1)–(3) — `factorizableQuantumSegreMatrix_eq_kronecker`,
-  `factorizableQuantumSegre_codomainEquiv`, `aggiSegreMap`,
-  `factorizableQuantumSegre_coincides_AGGI`.
+* Proposition 4.5 (1)–(3) (`Segre_maps_via_twists.tex:884–897`) —
+  `factorizableQuantumSegreMatrix_eq_kronecker`, `factorizableQuantumSegre_codomainEquiv`,
+  `aggiSegreMap`, `factorizableQuantumSegre_coincides_AGGI`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open DirectSum TensorProduct MvPolynomial
 open scoped Kronecker
@@ -76,7 +76,7 @@ abbrev segreIndexEquiv (n m : ℕ) : Fin (n + 1) × Fin (m + 1) ≃ Fin ((n + 1)
 /-- The quantum Segre algebra homomorphism
 `(𝒜^{(n+1)(m+1)-1})_{μ^f} →ₐ[F] (𝒜^n ⊗ 𝒜^m)_μ` obtained by twisting `classicalSegreMapFin F n m`
 via `twistCompatibleAlgHom`. -/
-noncomputable def quantumSegreMap {n m : ℕ}
+@[expose] noncomputable def quantumSegreMap {n m : ℕ}
     (μ : MonoidTwoCocycle (FreeAbMonoid (Fin (n + 1)) × FreeAbMonoid (Fin (m + 1))) Fˣ) :
     CocycleTwist (polyMultiGrading F (Fin (n + 1) × Fin (m + 1)))
         (μ.comap (segreGradingHom (Fin (n + 1)) (Fin (m + 1)))) →ₐ[F]
@@ -203,7 +203,7 @@ triple `(q, q', α)` (with `q : MultAntisymMatrix (Fin (n + 1)) Fˣ`,
 `α : Matrix (Fin (n + 1)) (Fin (m + 1)) Fˣ`): on index pairs `(i, j)` and `(i', j')`,
 `g_{(i, j), (i', j')} = q_{i i'} * q'_{j j'} * α_{i' j} / α_{i j'}` (matching the antisymmetrization
 of `(matrixCocycle q × matrixCocycle q') * pairingRightCocycle α` pulled back along `f`). -/
-def generalQuantumSegreMatrix {n m : ℕ}
+@[expose] def generalQuantumSegreMatrix {n m : ℕ}
     (q : MultAntisymMatrix (Fin (n + 1)) Fˣ)
     (q' : MultAntisymMatrix (Fin (m + 1)) Fˣ)
     (α : Matrix (Fin (n + 1)) (Fin (m + 1)) Fˣ) :
@@ -253,7 +253,7 @@ theorem generalQuantumSegreMatrix_all_ones {n m : ℕ}
 /-- The general noncommutative Segre algebra homomorphism `𝒜^N_g →ₐ[F] 𝒜^n_q ⊗_α 𝒜^m_{q'}`
 for a pair of multiplicatively antisymmetric matrices `(q, q')` and pairing matrix `α`, mapping
 the generator `X_{ij}` to `gen q.1 i ⊗_α gen q'.1 j`. -/
-noncomputable def generalQuantumSegreMap {n m : ℕ}
+@[expose] noncomputable def generalQuantumSegreMap {n m : ℕ}
     (q : MultAntisymMatrix (Fin (n + 1)) Fˣ)
     (q' : MultAntisymMatrix (Fin (m + 1)) Fˣ)
     (α : Matrix (Fin (n + 1)) (Fin (m + 1)) Fˣ) :
@@ -330,13 +330,13 @@ theorem generalQuantumSegreMap_gen {n m : ℕ}
 
 /-- Reindexing equivalence `FreeAbMonoid (Fin (n + 1) × Fin (m + 1)) ≃*
 FreeAbMonoid (Fin ((n + 1) * (m + 1)))` induced by `finProdFinEquiv`. -/
-def segreFreeAbEquiv (n m : ℕ) :
+@[expose] def segreFreeAbEquiv (n m : ℕ) :
     FreeAbMonoid (Fin (n + 1) × Fin (m + 1)) ≃* FreeAbMonoid (Fin ((n + 1) * (m + 1))) :=
   freeAbMonoidCongr finProdFinEquiv
 
 /-- Reindexing equivalence of polynomial rings `F[z_{ij}] ≃ₐ[F] F[z_0, ..., z_N]` with
 `N = (n + 1)(m + 1) - 1`. -/
-noncomputable def segrePolyRenameEquiv (n m : ℕ) :
+@[expose] noncomputable def segrePolyRenameEquiv (n m : ℕ) :
     MvPolynomial (Fin (n + 1) × Fin (m + 1)) F ≃ₐ[F]
       MvPolynomial (Fin (((n + 1) * (m + 1) - 1) + 1)) F :=
   MvPolynomial.renameEquiv F
@@ -389,7 +389,7 @@ theorem factorizableQuantumSegreMatrix_eq_kronecker {n m : ℕ}
 
 /-- The Kronecker product `q ⊗ₖ q'` reindexed onto `Fin (((n + 1) * (m + 1) - 1) + 1)` is a
 multiplicatively antisymmetric matrix. -/
-def kroneckerMultAntisymMatrix {n m : ℕ}
+@[expose] def kroneckerMultAntisymMatrix {n m : ℕ}
     (q : MultAntisymMatrix (Fin (n + 1)) Fˣ)
     (q' : MultAntisymMatrix (Fin (m + 1)) Fˣ) :
     MultAntisymMatrix (Fin (((n + 1) * (m + 1) - 1) + 1)) Fˣ :=
@@ -435,6 +435,7 @@ theorem factorizableQuantumSegre_codomainEquiv {n m : ℕ}
 
 /-- Explicit generator-preserving isomorphism `(𝒜^n ⊗ 𝒜^m)_{μ_q × μ_{q'}} ≃ₐ[F] 𝒜^n_q ⊗ 𝒜^m_{q'}`
 for the canonical upper-triangular cocycle representatives `μ_q` and `μ_{q'}`. -/
+@[expose]
 noncomputable def factorizableCanonicalCodomainEquiv {n m : ℕ}
     (q : MultAntisymMatrix (Fin (n + 1)) Fˣ)
     (q' : MultAntisymMatrix (Fin (m + 1)) Fˣ) :
@@ -463,7 +464,7 @@ theorem factorizableCanonicalCodomainEquiv_X_tmul_X {n m : ℕ}
 
 /-- The Arici–Galuppi–Gateva-Ivanova noncommutative Segre algebra homomorphism
 `𝒜^N_{q ⊗ₖ q'} →ₐ[F] 𝒜^n_q ⊗[F] 𝒜^m_{q'}` sending `X_{(i, j)} ↦ X_i ⊗ₜ Y_j`. -/
-noncomputable def aggiSegreMap {n m : ℕ}
+@[expose] noncomputable def aggiSegreMap {n m : ℕ}
     (q : MultAntisymMatrix (Fin (n + 1)) Fˣ)
     (q' : MultAntisymMatrix (Fin (m + 1)) Fˣ) :
     QuantumProjectiveSpace F (kroneckerMultAntisymMatrix F q q').1 →ₐ[F]
@@ -725,7 +726,7 @@ theorem factorizableQuantumSegre_canonical_coincides_AGGI {n m : ℕ}
 
 /-- Non-degenerate `2 × 2` multiplicatively antisymmetric matrix over `ℚˣ` with off-diagonal
 entries `2` and `1/2`, witnessing a genuinely noncommutative quantum projective line `𝒜^1_q`. -/
-def ratQuantumLineMatrix : MultAntisymMatrix (Fin 2) ℚˣ :=
+@[expose] def ratQuantumLineMatrix : MultAntisymMatrix (Fin 2) ℚˣ :=
   let twoU : ℚˣ := Units.mk0 (2 : ℚ) (by norm_num)
   ⟨Matrix.of fun i j ↦ if i < j then twoU else if j < i then twoU⁻¹ else 1,
     ⟨fun i ↦ by simp, fun i j ↦ by

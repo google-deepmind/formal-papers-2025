@@ -12,6 +12,7 @@ module
 
 public import PaperLib.Topology.BMetricSpace.Basic
 public import PaperLib.Topology.MetricSpace.PerturbedMetricSpace.Basic
+public import PaperLib.Topology.MetricSpace.SbMetricSpace.Basic
 
 import Mathlib.Tactic
 
@@ -20,8 +21,9 @@ import Mathlib.Tactic
 
 This module formalizes the foundational definitions, reductions, continuity properties, and
 multi-point extensions introduced in Abdelhamid Moussaoui, *Novel Perturbed b-Metric and
-Perturbed Extended b-Metric Spaces with Banach-Type Fixed Point Theorem* (`arXiv:2512.21341`),
-built directly over the canonical `BMetric` and `SbMetric` predicates in `PaperLib`:
+Perturbed Extended b-Metric Spaces with Banach-Type Fixed Point Theorem* (`arXiv:2512.21341v2`),
+built directly over the canonical `BMetric`, `PaperLib.PerturbedMetric`, and `PaperLib.SbMetric`
+predicates in `PaperLib`:
 
 1. **Extended $b$-metric spaces**: `IsExtendedBMetric` (two-point control function
    $\zeta : X \times X \to [1, +\infty)$), `IsThreePointExtendedBMetric` (three-point control
@@ -31,35 +33,35 @@ built directly over the canonical `BMetric` and `SbMetric` predicates in `PaperL
 2. **Perturbed extended $b$-metric and perturbed $b$-metric spaces**: `exactDist`
    ($d_\zeta = \mathcal{D}_\zeta - \hbar$), `IsPerturbedExtendedBMetric`,
    `IsThreePointPerturbedExtendedBMetric`, `IsPerturbedBMetric`, reduction at $s = 1$ to
-   perturbed metric spaces, and preservation of continuity and unique limits when
-   $\mathcal{D}_\zeta$ and $\hbar$ are continuous.
+   perturbed metric spaces (`PaperLib.PerturbedMetric.IsPerturbedMetric`), and preservation of
+   continuity and unique limits when $\mathcal{D}_\zeta$ and $\hbar$ are continuous.
 3. **Sequential convergence, Cauchy sequences, completeness, and perturbed continuity**:
    `IsPerturbedConvergent`, `IsPerturbedCauchySeq`, `IsPerturbedComplete`, and
    `IsPerturbedContinuous`.
 4. **Multi-point perturbative extensions**: `IsExtendedSbMetric`, `exactSbDist`,
    `IsPerturbedExtendedSbMetric`, `IsPerturbedSbMetric`, and `IsPerturbedSMetric`, together
-   with their constant-control and $s = 1$ specializations to `SbMetric.IsSbMetric` and
-   `SbMetric.IsSMetric`.
+   with their constant-control and $s = 1$ specializations to `PaperLib.SbMetric.IsSbMetric` and
+   `PaperLib.SbMetric.IsSMetric`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2512.21341».IsExtendedBMetric`,
-  `Papers.«arxiv-2512.21341».IsThreePointExtendedBMetric`,
-  `Papers.«arxiv-2512.21341».IsExtendedBMetric.convergesTo_unique`.
-- `Papers.«arxiv-2512.21341».exactDist`,
-  `Papers.«arxiv-2512.21341».IsPerturbedExtendedBMetric`,
-  `Papers.«arxiv-2512.21341».IsThreePointPerturbedExtendedBMetric`,
-  `Papers.«arxiv-2512.21341».IsPerturbedBMetric`,
-  `Papers.«arxiv-2512.21341».IsPerturbedExtendedBMetric.continuous_exactDist`.
-- `Papers.«arxiv-2512.21341».IsPerturbedConvergent`,
-  `Papers.«arxiv-2512.21341».IsPerturbedCauchySeq`,
-  `Papers.«arxiv-2512.21341».IsPerturbedComplete`,
-  `Papers.«arxiv-2512.21341».IsPerturbedContinuous`.
-- `Papers.«arxiv-2512.21341».IsExtendedSbMetric`,
-  `Papers.«arxiv-2512.21341».exactSbDist`,
-  `Papers.«arxiv-2512.21341».IsPerturbedExtendedSbMetric`,
-  `Papers.«arxiv-2512.21341».IsPerturbedSbMetric`,
-  `Papers.«arxiv-2512.21341».IsPerturbedSMetric`.
+- `Papers.arxiv_2512_21341.IsExtendedBMetric`,
+  `Papers.arxiv_2512_21341.IsThreePointExtendedBMetric`,
+  `Papers.arxiv_2512_21341.IsExtendedBMetric.convergesTo_unique`.
+- `Papers.arxiv_2512_21341.exactDist`,
+  `Papers.arxiv_2512_21341.IsPerturbedExtendedBMetric`,
+  `Papers.arxiv_2512_21341.IsThreePointPerturbedExtendedBMetric`,
+  `Papers.arxiv_2512_21341.IsPerturbedBMetric`,
+  `Papers.arxiv_2512_21341.IsPerturbedExtendedBMetric.continuous_exactDist`.
+- `Papers.arxiv_2512_21341.IsPerturbedConvergent`,
+  `Papers.arxiv_2512_21341.IsPerturbedCauchySeq`,
+  `Papers.arxiv_2512_21341.IsPerturbedComplete`,
+  `Papers.arxiv_2512_21341.IsPerturbedContinuous`.
+- `Papers.arxiv_2512_21341.IsExtendedSbMetric`,
+  `Papers.arxiv_2512_21341.exactSbDist`,
+  `Papers.arxiv_2512_21341.IsPerturbedExtendedSbMetric`,
+  `Papers.arxiv_2512_21341.IsPerturbedSbMetric`,
+  `Papers.arxiv_2512_21341.IsPerturbedSMetric`.
 
 ## Source correspondence
 
@@ -68,7 +70,7 @@ built directly over the canonical `BMetric` and `SbMetric` predicates in `PaperL
     - Definition 1 (`sn-article.tex:180-190`) and Remark 1 (`sn-article.tex:192-194`): bridged via
       `BMetric.IsBMetric` and `BMetric.isBMetric_one_iff`.
     - Definition 2 (`sn-article.tex:226-236`): `IsExtendedBMetric`,
-      `isExtendedBMetric_iff_isBMetric_const`.
+      `isExtendedBMetric_const_iff`, `isExtendedBMetric_of_isBMetric`.
     - Remark 3 (`sn-article.tex:238-247`): `IsThreePointExtendedBMetric`,
       `IsThreePointExtendedBMetric.isExtendedBMetric_of_eq`.
     - Lemma 1 (`sn-article.tex:288-292`): `IsExtendedBMetric.convergesTo_unique`,
@@ -80,7 +82,8 @@ built directly over the canonical `BMetric` and `SbMetric` predicates in `PaperL
       `IsThreePointPerturbedExtendedBMetric.isPerturbedExtendedBMetric_of_eq`.
     - Remark 6 (`sn-article.tex:436-464`), Definition 4 (`sn-article.tex:466-498`), and Remark 7
       (`sn-article.tex:500-502`): `IsPerturbedBMetric`,
-      `isPerturbedBMetric_iff_isPerturbedExtendedBMetric_const`, `isPerturbedBMetric_one_iff`.
+      `isPerturbedBMetric_iff_isPerturbedExtendedBMetric_const`, `isPerturbedBMetric_one_iff`,
+      `isPerturbedBMetric_one_iff_isPerturbedMetric`.
     - Proposition 1 (`sn-article.tex:575-586`):
       `IsPerturbedExtendedBMetric.continuous_exactDist`,
       `IsPerturbedExtendedBMetric.convergesTo_unique_of_continuous`.
@@ -94,7 +97,7 @@ built directly over the canonical `BMetric` and `SbMetric` predicates in `PaperL
       `isPerturbedSMetric_iff_one`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 
@@ -112,6 +115,7 @@ $0 \le d_\zeta(v, \omega)$ for all $v, \omega \in X$, $d_\zeta(v, \omega) = 0 \i
 $d_\zeta$ is symmetric, and
 $d_\zeta(v, z) \le \zeta(v, z) (d_\zeta(v, \omega) + d_\zeta(\omega, z))$ for all
 $v, \omega, z \in X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsExtendedBMetric (ζ : X → X → ℝ) (d : X → X → ℝ) : Prop :=
   (∀ v ω, 1 ≤ ζ v ω) ∧ (∀ v ω, 0 ≤ d v ω) ∧ (∀ v ω, d v ω = 0 ↔ v = ω) ∧
     (∀ v ω, d v ω = d ω v) ∧ ∀ v ω z, d v z ≤ ζ v z * (d v ω + d ω z)
@@ -123,7 +127,7 @@ lemma isExtendedBMetric_def (ζ : X → X → ℝ) (d : X → X → ℝ) :
         (∀ v ω, d v ω = d ω v) ∧ ∀ v ω z, d v z ≤ ζ v z * (d v ω + d ω z)) := rfl
 
 /-- Unfolding characterization of `IsExtendedBMetric`. -/
-@[simp, grind =]
+@[grind =]
 lemma isExtendedBMetric_iff {ζ : X → X → ℝ} {d : X → X → ℝ} :
     IsExtendedBMetric ζ d ↔
       (∀ v ω, 1 ≤ ζ v ω) ∧ (∀ v ω, 0 ≤ d v ω) ∧ (∀ v ω, d v ω = 0 ↔ v = ω) ∧
@@ -183,6 +187,7 @@ theorem isExtendedBMetric_of_isBMetric {s : ℝ} {d : X → X → ℝ}
 /-- Three-point extended $b$-metric predicate in the sense of Aydi et al., where the control
 function $\zeta_3 : X \times X \times X \to [1, +\infty)$ depends on all three points
 $(v, \omega, z)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsThreePointExtendedBMetric (ζ₃ : X → X → X → ℝ) (d : X → X → ℝ) : Prop :=
   (∀ v ω z, 1 ≤ ζ₃ v ω z) ∧ (∀ v ω, 0 ≤ d v ω) ∧ (∀ v ω, d v ω = 0 ↔ v = ω) ∧
     (∀ v ω, d v ω = d ω v) ∧ ∀ v ω z, d v z ≤ ζ₃ v ω z * (d v ω + d ω z)
@@ -194,7 +199,7 @@ lemma isThreePointExtendedBMetric_def (ζ₃ : X → X → X → ℝ) (d : X →
         (∀ v ω, d v ω = d ω v) ∧ ∀ v ω z, d v z ≤ ζ₃ v ω z * (d v ω + d ω z)) := rfl
 
 /-- Unfolding characterization of `IsThreePointExtendedBMetric`. -/
-@[simp, grind =]
+@[grind =]
 lemma isThreePointExtendedBMetric_iff {ζ₃ : X → X → X → ℝ} {d : X → X → ℝ} :
     IsThreePointExtendedBMetric ζ₃ d ↔
       (∀ v ω z, 1 ≤ ζ₃ v ω z) ∧ (∀ v ω, 0 ≤ d v ω) ∧ (∀ v ω, d v ω = 0 ↔ v = ω) ∧
@@ -261,6 +266,7 @@ variable {X : Type*}
 
 /-- The exact distance $d_\zeta(v, \omega) = \mathcal{D}_\zeta(v, \omega) - \hbar(v, \omega)$
 associated with a perturbed distance $\mathcal{D}_\zeta$ and perturbation mapping $\hbar$. -/
+@[expose, nolint defsWithUnderscore]
 def exactDist (D h : X → X → ℝ) (v ω : X) : ℝ :=
   D v ω - h v ω
 
@@ -278,6 +284,7 @@ with respect to a perturbation $\hbar : X \times X \to \mathbb{R}$ and control f
 $\zeta : X \times X \to \mathbb{R}$ if $\mathcal{D}_\zeta$ and $\hbar$ are nonnegative everywhere
 and the exact distance $d_\zeta = \mathcal{D}_\zeta - \hbar$ is an extended $b$-metric with
 respect to $\zeta$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPerturbedExtendedBMetric (ζ D h : X → X → ℝ) : Prop :=
   (∀ v ω, 0 ≤ D v ω) ∧ (∀ v ω, 0 ≤ h v ω) ∧ IsExtendedBMetric ζ (exactDist D h)
 
@@ -287,7 +294,7 @@ lemma isPerturbedExtendedBMetric_def (ζ D h : X → X → ℝ) :
       ((∀ v ω, 0 ≤ D v ω) ∧ (∀ v ω, 0 ≤ h v ω) ∧ IsExtendedBMetric ζ (exactDist D h)) := rfl
 
 /-- Unfolding characterization of `IsPerturbedExtendedBMetric`. -/
-@[simp, grind =]
+@[grind =]
 lemma isPerturbedExtendedBMetric_iff {ζ D h : X → X → ℝ} :
     IsPerturbedExtendedBMetric ζ D h ↔
       (∀ v ω, 0 ≤ D v ω) ∧ (∀ v ω, 0 ≤ h v ω) ∧ IsExtendedBMetric ζ (exactDist D h) := Iff.rfl
@@ -315,6 +322,7 @@ lemma IsPerturbedExtendedBMetric.exactDist_le {ζ D h : X → X → ℝ}
 
 /-- Three-point variant of a perturbed extended $b$-metric with control function
 $\zeta_3 : X^3 \to [1, +\infty)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsThreePointPerturbedExtendedBMetric (ζ₃ : X → X → X → ℝ) (D h : X → X → ℝ) : Prop :=
   (∀ v ω, 0 ≤ D v ω) ∧ (∀ v ω, 0 ≤ h v ω) ∧ IsThreePointExtendedBMetric ζ₃ (exactDist D h)
 
@@ -325,7 +333,7 @@ lemma isThreePointPerturbedExtendedBMetric_def (ζ₃ : X → X → X → ℝ) (
         IsThreePointExtendedBMetric ζ₃ (exactDist D h)) := rfl
 
 /-- Unfolding characterization of `IsThreePointPerturbedExtendedBMetric`. -/
-@[simp, grind =]
+@[grind =]
 lemma isThreePointPerturbedExtendedBMetric_iff {ζ₃ : X → X → X → ℝ} {D h : X → X → ℝ} :
     IsThreePointPerturbedExtendedBMetric ζ₃ D h ↔
       (∀ v ω, 0 ≤ D v ω) ∧ (∀ v ω, 0 ≤ h v ω) ∧
@@ -343,6 +351,7 @@ theorem IsThreePointPerturbedExtendedBMetric.isPerturbedExtendedBMetric_of_eq
 constant $s \ge 1$ and perturbation $\hbar : X \times X \to \mathbb{R}$ if $\mathcal{D}_s$ and
 $\hbar$ are nonnegative everywhere and $d_s = \mathcal{D}_s - \hbar$ is a $b$-metric with
 coefficient $s$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPerturbedBMetric (s : ℝ) (D h : X → X → ℝ) : Prop :=
   (∀ v ω, 0 ≤ D v ω) ∧ (∀ v ω, 0 ≤ h v ω) ∧ BMetric.IsBMetric s (exactDist D h)
 
@@ -352,7 +361,7 @@ lemma isPerturbedBMetric_def (s : ℝ) (D h : X → X → ℝ) :
       ((∀ v ω, 0 ≤ D v ω) ∧ (∀ v ω, 0 ≤ h v ω) ∧ BMetric.IsBMetric s (exactDist D h)) := rfl
 
 /-- Unfolding characterization of `IsPerturbedBMetric`. -/
-@[simp, grind =]
+@[grind =]
 lemma isPerturbedBMetric_iff {s : ℝ} {D h : X → X → ℝ} :
     IsPerturbedBMetric s D h ↔
       (∀ v ω, 0 ≤ D v ω) ∧ (∀ v ω, 0 ≤ h v ω) ∧ BMetric.IsBMetric s (exactDist D h) := Iff.rfl
@@ -372,33 +381,14 @@ theorem isPerturbedBMetric_one_iff {D h : X → X → ℝ} :
         (∀ v ω, 0 ≤ exactDist D h v ω) ∧ (∀ v ω, exactDist D h v ω = 0 ↔ v = ω) ∧
         (∀ v ω, exactDist D h v ω = exactDist D h ω v) ∧
         ∀ v ω z, exactDist D h v ω ≤ exactDist D h v z + exactDist D h z ω := by
-  simp [isPerturbedBMetric_iff, BMetric.isBMetric_one_iff]
+  simp only [isPerturbedBMetric_iff, BMetric.isBMetric_one_iff]
 
-namespace PerturbedMetric
-
-/-- A Jleli–Samet perturbed metric on $X$: $\mathcal{D}$ and $\hbar$ are nonnegative and
-$\mathcal{D} - \hbar$ satisfies the standard metric axioms. -/
-def IsPerturbedMetric (D h : X → X → ℝ) : Prop :=
-  (∀ v ω, 0 ≤ D v ω) ∧ (∀ v ω, 0 ≤ h v ω) ∧
-    (∀ v ω, 0 ≤ D v ω - h v ω) ∧ (∀ v ω, D v ω - h v ω = 0 ↔ v = ω) ∧
-    (∀ v ω, D v ω - h v ω = D ω v - h ω v) ∧
-    ∀ v ω z, D v ω - h v ω ≤ (D v z - h v z) + (D z ω - h z ω)
-
-private lemma isPerturbedMetric_iff {D h : X → X → ℝ} :
-    IsPerturbedMetric D h ↔
-      (∀ v ω, 0 ≤ D v ω) ∧ (∀ v ω, 0 ≤ h v ω) ∧
-        (∀ v ω, 0 ≤ D v ω - h v ω) ∧ (∀ v ω, D v ω - h v ω = 0 ↔ v = ω) ∧
-        (∀ v ω, D v ω - h v ω = D ω v - h ω v) ∧
-        ∀ v ω z, D v ω - h v ω ≤ (D v z - h v z) + (D z ω - h z ω) := Iff.rfl
-
-end PerturbedMetric
-
-/-- At $s = 1$, a perturbed $b$-metric is equivalent to the Jleli–Samet
-`PerturbedMetric.IsPerturbedMetric` predicate. -/
+/-- At $s = 1$, a perturbed $b$-metric is equivalent to the canonical Jleli–Samet
+`PaperLib.PerturbedMetric.IsPerturbedMetric` predicate. -/
 theorem isPerturbedBMetric_one_iff_isPerturbedMetric {D h : X → X → ℝ} :
-    IsPerturbedBMetric 1 D h ↔ PerturbedMetric.IsPerturbedMetric D h := by
-  rw [isPerturbedBMetric_one_iff, PerturbedMetric.isPerturbedMetric_iff]
-  rfl
+    IsPerturbedBMetric 1 D h ↔ PaperLib.PerturbedMetric.IsPerturbedMetric D h := by
+  rw [isPerturbedBMetric_one_iff, PaperLib.PerturbedMetric.isPerturbedMetric_iff]
+  simp only [PaperLib.PerturbedMetric.exactDist_apply, exactDist_apply]
 
 /-- If $\mathcal{D}_\zeta$ and $\hbar$ are continuous on $X \times X$, then the associated exact
 extended $b$-metric $d_\zeta = \mathcal{D}_\zeta - \hbar$ is continuous. -/
@@ -440,6 +430,7 @@ variable {X : Type*}
 /-- A sequence $(v_n)$ is *perturbed convergent* to $v \in X$ in $(X, \mathcal{D}_\zeta, \hbar)$
 if it converges to $v$ with respect to the exact extended $b$-metric
 $d_\zeta = \mathcal{D}_\zeta - \hbar$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPerturbedConvergent (D h : X → X → ℝ) (seq : ℕ → X) (v : X) : Prop :=
   BMetric.ConvergesTo (exactDist D h) seq v
 
@@ -454,6 +445,7 @@ lemma isPerturbedConvergent_iff {D h : X → X → ℝ} {seq : ℕ → X} {v : X
 
 /-- A sequence $(v_n)$ is a *perturbed Cauchy sequence* in $(X, \mathcal{D}_\zeta, \hbar)$ if it is
 Cauchy with respect to the exact extended $b$-metric $d_\zeta = \mathcal{D}_\zeta - \hbar$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPerturbedCauchySeq (D h : X → X → ℝ) (seq : ℕ → X) : Prop :=
   BMetric.IsCauchySeq (exactDist D h) seq
 
@@ -468,6 +460,7 @@ lemma isPerturbedCauchySeq_iff {D h : X → X → ℝ} {seq : ℕ → X} :
 
 /-- A space $(X, \mathcal{D}_\zeta, \hbar)$ is *complete in the perturbed extended $b$-metric sense*
 whenever the associated exact space $(X, d_\zeta)$ is complete. -/
+@[expose, nolint defsWithUnderscore]
 def IsPerturbedComplete (D h : X → X → ℝ) : Prop :=
   BMetric.IsComplete (exactDist D h)
 
@@ -483,6 +476,7 @@ lemma isPerturbedComplete_iff {D h : X → X → ℝ} :
 /-- A self-map $T : X \to X$ is *perturbed continuous* in $(X, \mathcal{D}_\zeta, \hbar)$ if it
 preserves perturbed convergence: whenever $d_\zeta(v_n, v) \to 0$, we also have
 $d_\zeta(T v_n, T v) \to 0$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPerturbedContinuous (D h : X → X → ℝ) (T : X → X) : Prop :=
   ∀ (seq : ℕ → X) (v : X),
     IsPerturbedConvergent D h seq v → IsPerturbedConvergent D h (fun n ↦ T (seq n)) (T v)
@@ -495,7 +489,7 @@ lemma isPerturbedContinuous_def (D h : X → X → ℝ) (T : X → X) :
   rfl
 
 /-- Unfolding characterization of `IsPerturbedContinuous`. -/
-@[simp, grind =]
+@[grind =]
 lemma isPerturbedContinuous_iff {D h : X → X → ℝ} {T : X → X} :
     IsPerturbedContinuous D h T ↔
       ∀ (seq : ℕ → X) (v : X),
@@ -505,38 +499,6 @@ lemma isPerturbedContinuous_iff {D h : X → X → ℝ} {T : X → X} :
 end PerturbedTopology
 
 /-! ### Perturbative Extensions to Extended $S_b$-Metric Spaces -/
-
-namespace SbMetric
-
-/-- An $S_b$-metric with constant $s \ge 1$ on $X$. -/
-def IsSbMetric {X : Type*} (s : ℝ) (S : X → X → X → ℝ) : Prop :=
-  1 ≤ s ∧ (∀ v ω z, 0 ≤ S v ω z) ∧
-    (∀ v ω z, S v ω z = 0 ↔ v = ω ∧ ω = z) ∧
-    ∀ v ω z t, S v ω z ≤ s * (S v v t + S ω ω t + S z z t)
-
-private lemma isSbMetric_iff {X : Type*} {s : ℝ} {S : X → X → X → ℝ} :
-    IsSbMetric s S ↔
-      1 ≤ s ∧ (∀ v ω z, 0 ≤ S v ω z) ∧
-        (∀ v ω z, S v ω z = 0 ↔ v = ω ∧ ω = z) ∧
-        ∀ v ω z t, S v ω z ≤ s * (S v v t + S ω ω t + S z z t) := Iff.rfl
-
-/-- An $S$-metric on $X$. -/
-def IsSMetric {X : Type*} (S : X → X → X → ℝ) : Prop :=
-  (∀ v ω z, 0 ≤ S v ω z) ∧
-    (∀ v ω z, S v ω z = 0 ↔ v = ω ∧ ω = z) ∧
-    ∀ v ω z t, S v ω z ≤ S v v t + S ω ω t + S z z t
-
-private lemma isSMetric_iff {X : Type*} {S : X → X → X → ℝ} :
-    IsSMetric S ↔
-      (∀ v ω z, 0 ≤ S v ω z) ∧
-        (∀ v ω z, S v ω z = 0 ↔ v = ω ∧ ω = z) ∧
-        ∀ v ω z t, S v ω z ≤ S v v t + S ω ω t + S z z t := Iff.rfl
-
-private lemma isSMetric_iff_isSbMetric_one {X : Type*} {S : X → X → X → ℝ} :
-    IsSMetric S ↔ IsSbMetric 1 S := by
-  simp [isSMetric_iff, isSbMetric_iff]
-
-end SbMetric
 
 section PerturbedExtendedSbMetric
 
@@ -548,6 +510,7 @@ $0 \le S_\zeta(v, \omega, z)$ for all $v, \omega, z \in X$, $S_\zeta(v, \omega, 
 only if $v = \omega = z$, and
 $S_\zeta(v, \omega, z) \le \zeta(v, \omega, z)(S_\zeta(v, v, t) + S_\zeta(\omega, \omega, t) +
 S_\zeta(z, z, t))$ for all $v, \omega, z, t \in X$. -/
+@[expose, nolint defsWithUnderscore]
 def IsExtendedSbMetric (ζ : X → X → X → ℝ) (S : X → X → X → ℝ) : Prop :=
   (∀ v ω z, 1 ≤ ζ v ω z) ∧ (∀ v ω z, 0 ≤ S v ω z) ∧
     (∀ v ω z, S v ω z = 0 ↔ v = ω ∧ ω = z) ∧
@@ -561,7 +524,7 @@ lemma isExtendedSbMetric_def (ζ : X → X → X → ℝ) (S : X → X → X →
         ∀ v ω z t, S v ω z ≤ ζ v ω z * (S v v t + S ω ω t + S z z t)) := rfl
 
 /-- Unfolding characterization of `IsExtendedSbMetric`. -/
-@[simp, grind =]
+@[grind =]
 lemma isExtendedSbMetric_iff {ζ : X → X → X → ℝ} {S : X → X → X → ℝ} :
     IsExtendedSbMetric ζ S ↔
       (∀ v ω z, 1 ≤ ζ v ω z) ∧ (∀ v ω z, 0 ≤ S v ω z) ∧
@@ -571,17 +534,18 @@ lemma isExtendedSbMetric_iff {ζ : X → X → X → ℝ} {S : X → X → X →
 /-- On a nonempty carrier, an extended $S_b$-metric with constant control function
 $\zeta(v, \omega, z) = s$ is equivalent to an $S_b$-metric with constant $s$. -/
 theorem isExtendedSbMetric_const_iff [Nonempty X] {s : ℝ} {S : X → X → X → ℝ} :
-    IsExtendedSbMetric (fun _ _ _ ↦ s) S ↔ SbMetric.IsSbMetric s S := by
-  simp [isExtendedSbMetric_iff, SbMetric.isSbMetric_iff]
+    IsExtendedSbMetric (fun _ _ _ ↦ s) S ↔ PaperLib.SbMetric.IsSbMetric s S := by
+  simp only [isExtendedSbMetric_iff, PaperLib.SbMetric.isSbMetric_iff, forall_const]
 
 /-- On a nonempty carrier, an extended $S_b$-metric with constant control function $1$ is
 equivalent to an $S$-metric. -/
 theorem isExtendedSbMetric_one_iff [Nonempty X] {S : X → X → X → ℝ} :
-    IsExtendedSbMetric (fun _ _ _ ↦ 1) S ↔ SbMetric.IsSMetric S := by
-  rw [isExtendedSbMetric_const_iff, SbMetric.isSMetric_iff_isSbMetric_one]
+    IsExtendedSbMetric (fun _ _ _ ↦ 1) S ↔ PaperLib.SbMetric.IsSMetric S := by
+  rw [isExtendedSbMetric_const_iff, PaperLib.SbMetric.isSMetric_iff_isSbMetric_one]
 
 /-- The exact component $S_b(v, \omega, z) = \mathcal{S}(v, \omega, z) - \hbar_S(v, \omega, z)$
 of a perturbed three-point distance $\mathcal{S}$ with perturbation $\hbar_S$. -/
+@[expose, nolint defsWithUnderscore]
 def exactSbDist (S hS : X → X → X → ℝ) (v ω z : X) : ℝ :=
   S v ω z - hS v ω z
 
@@ -599,6 +563,7 @@ with respect to a perturbation $\hbar_S : X^3 \to \mathbb{R}$ and control functi
 $\zeta : X^3 \to \mathbb{R}$ if $\mathcal{S}$ and $\hbar_S$ are nonnegative everywhere and the
 exact component $S_b = \mathcal{S} - \hbar_S$ is an extended $S_b$-metric with respect to
 $\zeta$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPerturbedExtendedSbMetric (ζ S hS : X → X → X → ℝ) : Prop :=
   (∀ v ω z, 0 ≤ S v ω z) ∧ (∀ v ω z, 0 ≤ hS v ω z) ∧ IsExtendedSbMetric ζ (exactSbDist S hS)
 
@@ -609,7 +574,7 @@ lemma isPerturbedExtendedSbMetric_def (ζ S hS : X → X → X → ℝ) :
         IsExtendedSbMetric ζ (exactSbDist S hS)) := rfl
 
 /-- Unfolding characterization of `IsPerturbedExtendedSbMetric`. -/
-@[simp, grind =]
+@[grind =]
 lemma isPerturbedExtendedSbMetric_iff {ζ S hS : X → X → X → ℝ} :
     IsPerturbedExtendedSbMetric ζ S hS ↔
       (∀ v ω z, 0 ≤ S v ω z) ∧ (∀ v ω z, 0 ≤ hS v ω z) ∧
@@ -617,21 +582,23 @@ lemma isPerturbedExtendedSbMetric_iff {ζ S hS : X → X → X → ℝ} :
 
 /-- Constant-control specialization of a perturbed extended $S_b$-metric: a *perturbed
 $S_b$-metric* with constant $s \ge 1$. -/
+@[expose, nolint defsWithUnderscore]
 def IsPerturbedSbMetric (s : ℝ) (S hS : X → X → X → ℝ) : Prop :=
-  (∀ v ω z, 0 ≤ S v ω z) ∧ (∀ v ω z, 0 ≤ hS v ω z) ∧ SbMetric.IsSbMetric s (exactSbDist S hS)
+  (∀ v ω z, 0 ≤ S v ω z) ∧ (∀ v ω z, 0 ≤ hS v ω z) ∧
+    PaperLib.SbMetric.IsSbMetric s (exactSbDist S hS)
 
 /-- Definitional unfolding of `IsPerturbedSbMetric`. -/
 lemma isPerturbedSbMetric_def (s : ℝ) (S hS : X → X → X → ℝ) :
     IsPerturbedSbMetric s S hS =
       ((∀ v ω z, 0 ≤ S v ω z) ∧ (∀ v ω z, 0 ≤ hS v ω z) ∧
-        SbMetric.IsSbMetric s (exactSbDist S hS)) := rfl
+        PaperLib.SbMetric.IsSbMetric s (exactSbDist S hS)) := rfl
 
 /-- Unfolding characterization of `IsPerturbedSbMetric`. -/
-@[simp, grind =]
+@[grind =]
 lemma isPerturbedSbMetric_iff {s : ℝ} {S hS : X → X → X → ℝ} :
     IsPerturbedSbMetric s S hS ↔
       (∀ v ω z, 0 ≤ S v ω z) ∧ (∀ v ω z, 0 ≤ hS v ω z) ∧
-        SbMetric.IsSbMetric s (exactSbDist S hS) := Iff.rfl
+        PaperLib.SbMetric.IsSbMetric s (exactSbDist S hS) := Iff.rfl
 
 /-- On a nonempty carrier, a perturbed $S_b$-metric with constant $s$ is equivalent to a
 perturbed extended $S_b$-metric with constant control function $\zeta(v, \omega, z) = s$. -/
@@ -641,27 +608,30 @@ theorem isPerturbedSbMetric_iff_const [Nonempty X] {s : ℝ} {S hS : X → X →
 
 /-- Unit-control specialization ($s = 1$) of a perturbed extended $S_b$-metric: a *perturbed
 $S$-metric*. -/
+@[expose, nolint defsWithUnderscore]
 def IsPerturbedSMetric (S hS : X → X → X → ℝ) : Prop :=
-  (∀ v ω z, 0 ≤ S v ω z) ∧ (∀ v ω z, 0 ≤ hS v ω z) ∧ SbMetric.IsSMetric (exactSbDist S hS)
+  (∀ v ω z, 0 ≤ S v ω z) ∧ (∀ v ω z, 0 ≤ hS v ω z) ∧
+    PaperLib.SbMetric.IsSMetric (exactSbDist S hS)
 
 /-- Definitional unfolding of `IsPerturbedSMetric`. -/
 lemma isPerturbedSMetric_def (S hS : X → X → X → ℝ) :
     IsPerturbedSMetric S hS =
       ((∀ v ω z, 0 ≤ S v ω z) ∧ (∀ v ω z, 0 ≤ hS v ω z) ∧
-        SbMetric.IsSMetric (exactSbDist S hS)) := rfl
+        PaperLib.SbMetric.IsSMetric (exactSbDist S hS)) := rfl
 
 /-- Unfolding characterization of `IsPerturbedSMetric`. -/
-@[simp, grind =]
+@[grind =]
 lemma isPerturbedSMetric_iff {S hS : X → X → X → ℝ} :
     IsPerturbedSMetric S hS ↔
       (∀ v ω z, 0 ≤ S v ω z) ∧ (∀ v ω z, 0 ≤ hS v ω z) ∧
-        SbMetric.IsSMetric (exactSbDist S hS) := Iff.rfl
+        PaperLib.SbMetric.IsSMetric (exactSbDist S hS) := Iff.rfl
 
 /-- A perturbed $S$-metric is equivalent to a perturbed $S_b$-metric with constant $s = 1$, and
 hence to a perturbed extended $S_b$-metric with constant control function $1$. -/
 theorem isPerturbedSMetric_iff_one {S hS : X → X → X → ℝ} :
     IsPerturbedSMetric S hS ↔ IsPerturbedSbMetric 1 S hS := by
-  simp [isPerturbedSMetric_iff, isPerturbedSbMetric_iff, SbMetric.isSMetric_iff_isSbMetric_one]
+  simp only [isPerturbedSMetric_iff, isPerturbedSbMetric_iff,
+    PaperLib.SbMetric.isSMetric_iff_isSbMetric_one]
 
 end PerturbedExtendedSbMetric
 

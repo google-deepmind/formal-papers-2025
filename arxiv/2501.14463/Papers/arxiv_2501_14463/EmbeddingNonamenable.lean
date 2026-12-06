@@ -28,31 +28,30 @@ import Mathlib.Tactic.Linarith
 /-!
 # Embeddings Under Strong TMP: Non-Locally-Finite and Nonamenable Groups
 
-This module formalizes Section 6.2 (`\label{lem:fat_nonamenable}`, lines 1805–1972) and
-Main Theorem D (`\label{thm:EmbeddingF2}`, lines 246–255) of Barbieri, Carrasco-Vargas, and
-Rivera-Burgos, *"The automorphism group of a strongly irreducible subshift on a group"*
-(`arXiv:2501.14463v1`).
+This module formalizes Section 6.2 (lines 1805–1972) and Main Theorem D (lines 246–255) of
+Barbieri, Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a strongly irreducible
+subshift on a group"* (`arXiv:2501.14463v1`), under standard Lean axioms.
 
 ## Main declarations
 
 * Word-metric `$m$-separated` and `$m$-covering` sets (`main.tex:1808–1813`):
   `IsWordSeparated`, `IsWordCovering`, `isWordCovering_of_maximal_isWordSeparated`, and
   `exists_isWordSeparated_and_isWordCovering`.
-* Lemma 6.5 (`\label{lem:fat_nonamenable}`, bounded-displacement bijection onto `$m$-covering`
-  sets via Hall's matching theorem and relational Schröder–Bernstein):
+* Lemma 6.5 (bounded-displacement bijection onto `$m$-covering` sets via Hall's matching theorem
+  and relational Schröder–Bernstein):
   `lem_fat_nonamenable` and `lem_fat_nonamenable_of_not_amenable`.
-* Theorem 6.6 (`\label{thm:Whyte1999}`, Whyte's 1999 characterization of nonamenable finitely
-  generated groups via translation-like actions of `FreeGroup (Fin 2)`, backed by the registered
-  `PaperLib` megatheorem `Group.whyte_not_hasFoelnerSets_hasTranslationLike_freeGroup`):
+* Theorem 6.6 (Whyte's 1999 characterization of nonamenable finitely generated groups via
+  translation-like actions of `FreeGroup (Fin 2)`, proved unconditionally under standard Lean axioms
+  in `PaperLib.GroupTheory.Amenable.TranslationLike`):
   `thm_whyte_1999` and `thm_whyte_1999_amenable`.
-* Lemma 6.7 (`\label{lem:fat_whyte}`, inflated geometric copies of `FreeGroup (Fin k)` in
-  nonamenable finitely generated groups): `lem_fat_whyte` and `lem_fat_whyte_of_not_amenable`.
-* Theorem 6.8 (`\label{thm:embeddingF2_finitely_gen}`, finitely generated strong-TMP embedding
-  theorem via egg-model conveyor belts with bounded directions):
+* Lemma 6.7 (inflated geometric copies of `FreeGroup (Fin k)` in nonamenable finitely generated
+  groups): `lem_fat_whyte` and `lem_fat_whyte_of_not_amenable`.
+* Theorem 6.8 (finitely generated strong-TMP embedding theorem via egg-model conveyor belts with
+  bounded directions):
   `thm_embeddingF2_finitely_gen_part_one`, `thm_embeddingF2_finitely_gen_part_two`, and
   `thm_embeddingF2_finitely_gen`.
-* Main Theorem D (`\label{thm:EmbeddingF2}`, general non-locally-finite and nonamenable strong-TMP
-  embedding theorem and Section 1 full-shift necessity and universality corollaries):
+* Main Theorem D (general non-locally-finite and nonamenable strong-TMP embedding theorem and
+  Section 1 full-shift necessity and universality corollaries):
   `thm_embedding_F2_part_one`, `thm_embedding_F2_part_two`, `thm_embedding_F2_part_two_amenable`,
   `thm_embedding_F2`, `thm_embedding_F2_fullShiftAut`,
   `isOfFinOrder_aut_fullShift_of_isLocallyFinite`,
@@ -61,21 +60,21 @@ Rivera-Burgos, *"The automorphism group of a strongly irreducible subshift on a 
   `cor_embed_fullShift_Z_of_not_locallyFinite`, and
   `cor_embed_fullShift_freeGroup_universal`.
 
-## Axiom & megatheorem disclosure
+## Axiom disclosure
 
-* Proved under standard Lean axioms, together with the single registered `PaperLib` megatheorem
+* Every declaration in this module—including `thm_whyte_1999`, `lem_fat_whyte`, and Part (2) of
+  `thm_embeddingF2_finitely_gen` / `thm_embedding_F2` via
   `Group.whyte_not_hasFoelnerSets_hasTranslationLike_freeGroup` (K. Whyte, *Duke Math. J.* 99(1),
-  1999, 93–112, Theorem 6.1) used solely in `thm_whyte_1999`, `lem_fat_whyte`, and Part (2) of
-  `thm_embeddingF2_finitely_gen` / `thm_embedding_F2`. Part (1) of `thm_embeddingF2_finitely_gen`
-  and `thm_embedding_F2` (and `lem_fat_nonamenable` and all locally finite / `F_d` full-shift
-  results) depend only on standard Lean axioms.
+  1999, 93–112, Theorem 6.1, proved unconditionally in
+  `PaperLib.GroupTheory.Amenable.TranslationLike`)—is proved under standard Lean axioms
+  (`propext`, `Classical.choice`, `Quot.sound`) with zero external megatheorem axioms.
 
 ## Formalization Notes
 
-* In the proof of Lemma 6.5 (`\label{lem:fat_nonamenable}`, `main.tex:1833–1834`), for an element
-  `x ∈ A * B(C₀ * m)` covered by `δ ∈ Δ` with `d_S(δ, x) ≤ m`, the triangle inequality places `δ`
-  in `A * B((C₀ + 1) * m)` rather than `A * B(C₀ * m)`; choosing `C = C₀ + 1` leaves the lemma
-  statement unchanged. See `README.md#formalization-notes`.
+* In the proof of Lemma 6.5 (`main.tex:1833–1834`), for an element `x ∈ A * B(C₀ * m)` covered by
+  `δ ∈ Δ` with `d_S(δ, x) ≤ m`, the triangle inequality places `δ` in `A * B((C₀ + 1) * m)` rather
+  than `A * B(C₀ * m)`; choosing `C = C₀ + 1` leaves the lemma statement unchanged. See
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -93,6 +92,7 @@ variable {G : Type*} [Group G]
 
 /-- A subset `Δ ⊆ G` is **`m`-separated** with respect to `S ⊆ G` (`main.tex:1810`) if
 `m ≤ wordLength S (g⁻¹ * h)` for all distinct `g, h ∈ Δ`. -/
+@[nolint defsWithUnderscore]
 def IsWordSeparated (S : Set G) (m : ℕ) (Δ : Set G) : Prop :=
   Δ.Pairwise fun g h ↦ m ≤ Group.wordLength S (g⁻¹ * h)
 
@@ -108,6 +108,7 @@ theorem isWordSeparated_iff {S : Set G} {m : ℕ} {Δ : Set G} :
 
 /-- A subset `Δ ⊆ G` is **`m`-covering** with respect to `S ⊆ G` (`main.tex:1811`) if every
 `h ∈ G` lies at word distance at most `m` from some `g ∈ Δ`. -/
+@[nolint defsWithUnderscore]
 def IsWordCovering (S : Set G) (m : ℕ) (Δ : Set G) : Prop :=
   ∀ h : G, ∃ g ∈ Δ, Group.wordLength S (g⁻¹ * h) ≤ m
 
@@ -196,7 +197,7 @@ private theorem two_pow_mul_card_le_wordBall_mul {G : Type*} [Group G] [Decidabl
         _ = (F * Group.wordBall S ((q + 1) * t₁)).card := by
             rw [mul_assoc, ← Group.wordBall_add, Nat.succ_mul]
 
-/-- **Lemma 6.5** (`\label{lem:fat_nonamenable}`, Følner-set formulation): for any group `G`
+/-- **Lemma 6.5** (Følner-set formulation): for any group `G`
 failing to admit Følner sets (`¬ TauCeti.HasFoelnerSets G`) with symmetric finite generating set
 `S`, there exists `C ≥ 1` such that for every `m ≥ 1` and every `m`-covering set `Δ ⊆ G`, there
 exists a bijection `φ : G ≃ Δ` satisfying `wordLength S (g⁻¹ * (φ g).1) ≤ C * m` for all `g ∈ G`. -/
@@ -296,7 +297,7 @@ theorem lem_fat_nonamenable_of_not_amenable {G : Type*} [Group G]
       ∃ φ : G ≃ ↥Δ, ∀ g : G, Group.wordLength (S : Set G) (g⁻¹ * (φ g).1) ≤ C * m :=
   lem_fat_nonamenable S hS (mt TauCeti.Amenable.of_hasFoelnerSets hna)
 
-/-- **Theorem 6.6** (`\label{thm:Whyte1999}`, K. Whyte 1999, Theorem 6.1): a finitely generated
+/-- **Theorem 6.6** (K. Whyte 1999, Theorem 6.1): a finitely generated
 group `G` with generating set `S` fails to admit Følner sets if and only if `FreeGroup (Fin 2)`
 admits a translation-like action on `(Group.WithWordDist (S : Set G))`. -/
 theorem thm_whyte_1999 {G : Type*} [Group G] (S : Finset G)
@@ -857,11 +858,10 @@ private theorem not_linear_wordGrowth_of_not_hasFoelnerSets {G : Type*} [Group G
       _ ≤ 2 ^ q := Nat.pow_le_pow_right (by omega) hcE_le_q
   omega
 
-/-- Finitely generated nonamenable strong-TMP embedding (`\label{thm:embeddingF2_finitely_gen}`,
-Part (2)): if `G` is finitely generated and fails to admit Følner sets
-(`¬ TauCeti.HasFoelnerSets G`), and `X` is a non-trivial strongly irreducible `G`-subshift with the
-strong TMP, then `Aut(A^{F_k})` embeds into `Aut(X)` for every finite discrete alphabet `A` and
-every `k : ℕ`. -/
+/-- **Theorem 6.8, Part (2)** (finitely generated nonamenable strong-TMP embedding): if `G` is
+finitely generated and fails to admit Følner sets (`¬ TauCeti.HasFoelnerSets G`), and `X` is a
+non-trivial strongly irreducible `G`-subshift with the strong TMP, then `Aut(A^{F_k})` embeds into
+`Aut(X)` for every finite discrete alphabet `A` and every `k : ℕ`. -/
 theorem thm_embeddingF2_finitely_gen_part_two {G A₀ A : Type*} [Group G] [Group.FG G]
     [TopologicalSpace A₀] [DiscreteTopology A₀] [Finite A₀]
     [TopologicalSpace A] [DiscreteTopology A] [Finite A]
@@ -1067,10 +1067,10 @@ theorem thm_embedding_F2_part_one {G A₀ A : Type*} [Group G]
   exact ⟨(extendAutHom hnt.nonempty hSIK hKH).comp Θ_H,
     (prop_basic_SI_six hnt.nonempty hSIK hKH).comp hΘ_H⟩
 
-/-- **Main Theorem D, Part (2)** (`\label{thm:EmbeddingF2}`, Følner-set formulation): if `G` fails
-to admit Følner sets (`¬ TauCeti.HasFoelnerSets G`) and `X` is a non-trivial strongly irreducible
-`G`-subshift over a finite discrete alphabet satisfying the strong TMP, then `Aut(A^{F_k})` embeds
-into `Aut(X)` for every finite discrete alphabet `A` and every `k ≥ 1`. -/
+/-- **Main Theorem D, Part (2)** (Følner-set formulation): if `G` fails to admit Følner sets
+(`¬ TauCeti.HasFoelnerSets G`) and `X` is a non-trivial strongly irreducible `G`-subshift over a
+finite discrete alphabet satisfying the strong TMP, then `Aut(A^{F_k})` embeds into `Aut(X)` for
+every finite discrete alphabet `A` and every `k ≥ 1`. -/
 theorem thm_embedding_F2_part_two {G A₀ A : Type*} [Group G]
     [TopologicalSpace A₀] [DiscreteTopology A₀] [Finite A₀]
     [TopologicalSpace A] [DiscreteTopology A] [Finite A]

@@ -44,7 +44,7 @@ and operational feasibility.
 - `main_revision_arxiv.tex:248-284`: strategic parameters of the BFEP,
   including the period minimum BEB acquisition target `\eta_p^{\mathrm{LB}}` (`bebTarget`, eq.
   `(1f)` at `main_revision_arxiv.tex:270`).
-- `main_revision_arxiv.tex:355-357` (`Remark 1`): decision
+- `main_revision_arxiv.tex:355-357` (Remark 3.1): decision
   formulation and strong NP-hardness of the BFEP in the restricted one-period on-route-BEB and
   depot-BEB regimes.
 -/
@@ -62,10 +62,10 @@ def weightedSumLinearMap {ι : Type*} [Fintype ι] (w : ι → ℕ) : (ι → �
   map_smul' c v := by simp [Finset.mul_sum, mul_left_comm]
 
 lemma weightedSumLinearMap_def {ι : Type*} [Fintype ι] (w : ι → ℕ) (v : ι → ℝ) :
-    weightedSumLinearMap w v = ∑ idx : ι, (w idx : ℝ) * v idx := (rfl)
+    weightedSumLinearMap w v = ∑ idx : ι, (w idx : ℝ) * v idx := by rfl
 
 @[simp] lemma weightedSumLinearMap_apply {ι : Type*} [Fintype ι] (w : ι → ℕ) (v : ι → ℝ) :
-    weightedSumLinearMap w v = ∑ idx : ι, (w idx : ℝ) * v idx := (rfl)
+    weightedSumLinearMap w v = ∑ idx : ι, (w idx : ℝ) * v idx := by rfl
 
 /-- Integer-encoded decision instance of the multi-period Bus Fleet Electrification Problem,
 carrying finite index sizes, a target total-cost threshold `bound`, and all integer parameters
@@ -142,7 +142,7 @@ def IsWellFormed (d : BFEPDecisionInstance) : Prop :=
 lemma isWellFormed_def (d : BFEPDecisionInstance) :
     d.IsWellFormed =
       (0 < d.numPeriods ∧ 0 < d.numIntervals ∧ 0 < d.fastSharing ∧
-       (∀ b, 0 < d.batteryCap b) ∧ (∀ r b i k s, 0 < d.chargeTime r b i k s)) := (rfl)
+       (∀ b, 0 < d.batteryCap b) ∧ (∀ r b i k s, 0 < d.chargeTime r b i k s)) := by rfl
 
 @[simp] lemma isWellFormed_iff {d : BFEPDecisionInstance} :
     d.IsWellFormed ↔
@@ -211,7 +211,7 @@ lemma flattenStrategicState_def {R B I J K : ℕ}
       ((List.finRange J).map fun j ↦ x.termCharger j) ++
       ((List.finRange R).flatMap fun r ↦ (List.finRange B).map fun b ↦ x.depotBeb r b) ++
       ((List.finRange R).map fun r ↦ x.onRouteBeb r) ++
-      ((List.finRange R).map fun r ↦ x.convBus r) := (rfl)
+      ((List.finRange R).map fun r ↦ x.convBus r) := by rfl
 
 /-- Row-major flattening of a `StrategicIdx`-indexed weight function into `List ℕ`. -/
 def flattenStrategicIdxFn {R B I J K : ℕ}
@@ -231,7 +231,7 @@ lemma flattenStrategicIdxFn_def {R B I J K : ℕ}
       ((List.finRange R).flatMap fun r ↦
         (List.finRange B).map fun b ↦ f (.inr (.inr (.inl (r, b))))) ++
       ((List.finRange R).map fun r ↦ f (.inr (.inr (.inr (.inl r))))) ++
-      ((List.finRange R).map fun r ↦ f (.inr (.inr (.inr (.inr r))))) := (rfl)
+      ((List.finRange R).map fun r ↦ f (.inr (.inr (.inr (.inr r))))) := by rfl
 
 /-- Canonical fixed-order flattening of all natural-number fields of `BFEPDecisionInstance`. -/
 def toNatList (d : BFEPDecisionInstance) : List ℕ :=
@@ -308,7 +308,7 @@ lemma toNatList_def (d : BFEPDecisionInstance) :
         (List.finRange d.numTerminals).flatMap fun j ↦
           (List.finRange d.numIntervals).map (d.onRouteCost p r j)) ++
       ((List.finRange d.numPeriods).flatMap fun p ↦ (List.finRange d.numRoutes).flatMap fun r ↦
-        (List.finRange d.numIntervals).map (d.convCost p r)) := (rfl)
+        (List.finRange d.numIntervals).map (d.convCost p r)) := by rfl
 
 /-- Row-major Boolean incidence table for `terminalsOf`. -/
 def toBits (d : BFEPDecisionInstance) : List Bool :=
@@ -318,7 +318,7 @@ def toBits (d : BFEPDecisionInstance) : List Bool :=
 lemma toBits_def (d : BFEPDecisionInstance) :
     d.toBits =
       (List.finRange d.numRoutes).flatMap fun r ↦
-        (List.finRange d.numTerminals).map fun j ↦ decide (j ∈ d.terminalsOf r) := (rfl)
+        (List.finRange d.numTerminals).map fun j ↦ decide (j ∈ d.terminalsOf r) := by rfl
 
 end BFEPDecisionInstance
 
@@ -335,7 +335,7 @@ lemma bfepDecisionLanguage_def :
     bfepDecisionLanguage =
       {d | ∃ h : d.IsWellFormed, ∃ x,
         (d.toBFEPInstance h).IsStrategicFeasible x ∧
-        (d.toBFEPInstance h).bfepTotalCost x ≤ (d.bound : EReal)} := (rfl)
+        (d.toBFEPInstance h).bfepTotalCost x ≤ (d.bound : EReal)} := by rfl
 
 @[simp] lemma mem_bfepDecisionLanguage_iff {d : BFEPDecisionInstance} :
     d ∈ bfepDecisionLanguage ↔
@@ -348,7 +348,7 @@ def BFEPDecisionInstance.IsOnePeriod (d : BFEPDecisionInstance) : Prop :=
   d.numPeriods = 1
 
 lemma BFEPDecisionInstance.isOnePeriod_def (d : BFEPDecisionInstance) :
-    d.IsOnePeriod = (d.numPeriods = 1) := (rfl)
+    d.IsOnePeriod = (d.numPeriods = 1) := by rfl
 
 @[simp] lemma BFEPDecisionInstance.isOnePeriod_iff {d : BFEPDecisionInstance} :
     d.IsOnePeriod ↔ d.numPeriods = 1 := Iff.rfl
@@ -358,7 +358,7 @@ def BFEPDecisionInstance.IsOneInterval (d : BFEPDecisionInstance) : Prop :=
   d.numIntervals = 1
 
 lemma BFEPDecisionInstance.isOneInterval_def (d : BFEPDecisionInstance) :
-    d.IsOneInterval = (d.numIntervals = 1) := (rfl)
+    d.IsOneInterval = (d.numIntervals = 1) := by rfl
 
 @[simp] lemma BFEPDecisionInstance.isOneInterval_iff {d : BFEPDecisionInstance} :
     d.IsOneInterval ↔ d.numIntervals = 1 := Iff.rfl
@@ -371,7 +371,7 @@ def BFEPDecisionInstance.IsOnlyOnRouteBEB (d : BFEPDecisionInstance) : Prop :=
 lemma BFEPDecisionInstance.isOnlyOnRouteBEB_def (d : BFEPDecisionInstance) :
     d.IsOnlyOnRouteBEB =
       (d.numBebTypes = 0 ∧ d.numDepots = 0 ∧ d.numChargerTypes = 0 ∧
-        (∀ p, d.retireCap p = 0)) := (rfl)
+        (∀ p, d.retireCap p = 0)) := by rfl
 
 @[simp] lemma BFEPDecisionInstance.isOnlyOnRouteBEB_iff {d : BFEPDecisionInstance} :
     d.IsOnlyOnRouteBEB ↔
@@ -383,7 +383,7 @@ def BFEPDecisionInstance.IsOnlyDepotBEB (d : BFEPDecisionInstance) : Prop :=
   d.numTerminals = 0 ∧ (∀ p, d.retireCap p = 0)
 
 lemma BFEPDecisionInstance.isOnlyDepotBEB_def (d : BFEPDecisionInstance) :
-    d.IsOnlyDepotBEB = (d.numTerminals = 0 ∧ (∀ p, d.retireCap p = 0)) := (rfl)
+    d.IsOnlyDepotBEB = (d.numTerminals = 0 ∧ (∀ p, d.retireCap p = 0)) := by rfl
 
 @[simp] lemma BFEPDecisionInstance.isOnlyDepotBEB_iff {d : BFEPDecisionInstance} :
     d.IsOnlyDepotBEB ↔ d.numTerminals = 0 ∧ (∀ p, d.retireCap p = 0) := Iff.rfl
@@ -395,20 +395,20 @@ def bfepOnRouteLanguage : Set BFEPDecisionInstance :=
 lemma bfepOnRouteLanguage_def :
     bfepOnRouteLanguage =
       {d | d ∈ bfepDecisionLanguage ∧ d.IsOnePeriod ∧ d.IsOneInterval ∧ d.IsOnlyOnRouteBEB} :=
-  (rfl)
+  by rfl
 
 @[simp] lemma mem_bfepOnRouteLanguage_iff {d : BFEPDecisionInstance} :
     d ∈ bfepOnRouteLanguage ↔
       d ∈ bfepDecisionLanguage ∧ d.IsOnePeriod ∧ d.IsOneInterval ∧ d.IsOnlyOnRouteBEB := Iff.rfl
 
-/-- Decision language for the BFEP with one period and only depot BEBs (Remark 1; nontrivial
+/-- Decision language for the BFEP with one period and only depot BEBs (Remark 3.1; nontrivial
 instances with `|R| ≥ 1` in the set-cover reduction satisfy `T = |R| + 1 ≥ 2`). -/
 def bfepDepotLanguage : Set BFEPDecisionInstance :=
   {d | d ∈ bfepDecisionLanguage ∧ d.IsOnePeriod ∧ d.IsOnlyDepotBEB}
 
 lemma bfepDepotLanguage_def :
     bfepDepotLanguage =
-      {d | d ∈ bfepDecisionLanguage ∧ d.IsOnePeriod ∧ d.IsOnlyDepotBEB} := (rfl)
+      {d | d ∈ bfepDecisionLanguage ∧ d.IsOnePeriod ∧ d.IsOnlyDepotBEB} := by rfl
 
 @[simp] lemma mem_bfepDepotLanguage_iff {d : BFEPDecisionInstance} :
     d ∈ bfepDepotLanguage ↔

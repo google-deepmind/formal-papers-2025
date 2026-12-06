@@ -10,8 +10,8 @@ module
 -/
 
 public import PaperLib.Combinatorics.TopologicalIndex.Szeged
-public import Mathlib.Data.Rat.Cast.Order
 
+import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.Linarith
 
@@ -29,7 +29,7 @@ $\mathcal{G}[G_1, \dots, G_n]$ is represented on the canonical substitution carr
 
 ## Main declarations
 
-All declarations live in `namespace Papers.«arxiv-2510.25686»`:
+All declarations live in `namespace Papers.arxiv_2510_25686`:
 
 * **Introductory topological-index identities**:
   * `wienerIndex_cast_rat`: rational Wiener index formula
@@ -114,7 +114,7 @@ theorems:
   general formula without either restriction.
 -/
 
-@[expose] public section
+public section
 
 open scoped Finset
 
@@ -214,7 +214,7 @@ private lemma sum_edgeFinset_lift_eq_sum_lt_fin {n : ℕ} (calG : SimpleGraph (F
 /-- The closed-form generalized-join expression summing the constituent Szeged indices `(G i)` and,
 for each ordered base edge `i < j` with `calG.Adj i j`, the product of one-step exclusive-neighbor
 fiber-size sums times `|V i| * |V j|`. -/
-noncomputable def generalizedJoinPaperFormula {n : ℕ} (calG : SimpleGraph (Fin n))
+@[expose] noncomputable def generalizedJoinPaperFormula {n : ℕ} (calG : SimpleGraph (Fin n))
     [DecidableRel calG.Adj] {V : Fin n → Type*} [∀ i, Fintype (V i)]
     (G : ∀ i : Fin n, SimpleGraph (V i)) : ℕ :=
   (∑ i : Fin n, (G i).szegedIndex) +
@@ -286,7 +286,7 @@ theorem szegedIndex_subst_fin_of_connected {n : ℕ} {calG : SimpleGraph (Fin n)
   rw [hfilt i j, hfilt j i]
 
 /-- Canonical graph isomorphism `calG.subst G ≃g G 0` over a one-vertex base `Fin 1`. -/
-def substFinOneIso {V : Fin 1 → Type*} (calG : SimpleGraph (Fin 1))
+@[expose] def substFinOneIso {V : Fin 1 → Type*} (calG : SimpleGraph (Fin 1))
     (G : ∀ i : Fin 1, SimpleGraph (V i)) : calG.subst G ≃g G 0 where
   toEquiv :=
     { toFun := fun ⟨i, u⟩ ↦ Fin.cases (motive := fun k ↦ V k → V 0) id (fun j ↦ j.elim0) i u
@@ -391,7 +391,7 @@ theorem pathGraph_four_subst_counterexample :
 
 /-- Vertex-type family for the $K_2[P_3, K_1]$ counterexample (`Fin 3` over `0`, `Fin 1` over `1`).
 -/
-def fanJoinVert : Fin 2 → Type
+@[expose] def fanJoinVert : Fin 2 → Type
   | ⟨0, _⟩ => Fin 3
   | ⟨1, _⟩ => Fin 1
 
@@ -410,12 +410,12 @@ instance instDecidableEqFanJoinVert : ∀ i : Fin 2, DecidableEq (fanJoinVert i)
   | ⟨1, _⟩ => by dsimp only [fanJoinVert]; infer_instance
 
 /-- Nonemptiness of each fiber vertex type `fanJoinVert i`. -/
-instance instNonemptyFanJoinVert : ∀ i : Fin 2, Nonempty (fanJoinVert i)
+@[expose] instance instNonemptyFanJoinVert : ∀ i : Fin 2, Nonempty (fanJoinVert i)
   | ⟨0, _⟩ => by dsimp only [fanJoinVert]; infer_instance
   | ⟨1, _⟩ => by dsimp only [fanJoinVert]; infer_instance
 
 /-- Fiber-graph family for $K_2[P_3, K_1]$: `pathGraph 3` over `0` and `⊤` (`K_1`) over `1`. -/
-def fanJoinFiber : ∀ i : Fin 2, SimpleGraph (fanJoinVert i)
+@[expose] def fanJoinFiber : ∀ i : Fin 2, SimpleGraph (fanJoinVert i)
   | ⟨0, _⟩ => pathGraph 3
   | ⟨1, _⟩ => ⊤
 
@@ -528,7 +528,7 @@ theorem not_forall_szegedIndex_subst_fin_eq_paper_formula :
 
 /-- Vertex-type family for the positive witness $P_3[K_1, K_2, K_3]$ (`Fin 1`, `Fin 2`, `Fin 3`).
 -/
-def p3JoinVert : Fin 3 → Type
+@[expose] def p3JoinVert : Fin 3 → Type
   | ⟨0, _⟩ => Fin 1
   | ⟨1, _⟩ => Fin 2
   | ⟨2, _⟩ => Fin 3
@@ -550,13 +550,13 @@ instance instDecidableEqP3JoinVert : ∀ i : Fin 3, DecidableEq (p3JoinVert i)
   | ⟨2, _⟩ => by dsimp only [p3JoinVert]; infer_instance
 
 /-- Nonemptiness of each fiber vertex type `p3JoinVert i`. -/
-instance instNonemptyP3JoinVert : ∀ i : Fin 3, Nonempty (p3JoinVert i)
+@[expose] instance instNonemptyP3JoinVert : ∀ i : Fin 3, Nonempty (p3JoinVert i)
   | ⟨0, _⟩ => by dsimp only [p3JoinVert]; infer_instance
   | ⟨1, _⟩ => by dsimp only [p3JoinVert]; infer_instance
   | ⟨2, _⟩ => by dsimp only [p3JoinVert]; infer_instance
 
 /-- Complete-fiber family `K_1, K_2, K_3` over `Fin 3` for $P_3[K_1, K_2, K_3]$. -/
-def p3JoinFiber (i : Fin 3) : SimpleGraph (p3JoinVert i) := ⊤
+@[expose] def p3JoinFiber (i : Fin 3) : SimpleGraph (p3JoinVert i) := ⊤
 
 /-- Definitional unfolding of `p3JoinFiber`. -/
 theorem p3JoinFiber_def (i : Fin 3) : p3JoinFiber i = ⊤ := rfl

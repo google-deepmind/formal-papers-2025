@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2502_04045.PrivacyAccounting
+public import PaperLib.InformationTheory.DifferentialPrivacy.RenyiPrivacy
 
 import PaperLib.InformationTheory.Renyi.Monotonicity
 import Mathlib.MeasureTheory.Integral.Pi
@@ -19,11 +20,11 @@ import Mathlib.MeasureTheory.Integral.Pi
 /-!
 # Privacy Accounting: Second Approach (Subsampled RDP, CGF Interpolation, and Composition)
 
-Formalization of Section 3.3.2 (`\label{sec:second}`) of `arXiv:2502.04045v1` under standard Lean
-axioms, built on `Papers.«arxiv-2502.04045».PrivacyAccounting` and
-`PaperLib.InformationTheory.DifferentialPrivacy.Renyi`:
+Formalization of Section 3.1.2 (Second Approach) of `arXiv:2502.04045v1` under standard Lean
+axioms, built on `Papers.arxiv_2502_04045.PrivacyAccounting` and
+`PaperLib.InformationTheory.DifferentialPrivacy.{Renyi,RenyiPrivacy}`:
 
-- **Repaired Zhu--Wang integer-order Poisson-subsampled RDP bound** (Theorem 3, Section 3.3.2):
+- **Repaired Zhu--Wang integer-order Poisson-subsampled RDP bound** (Theorem 3, Section 3.1.2):
   `secondApproach_subsampledRDP`, mechanism-level `secondApproach_subsampledRDP_mech`, and the
   genuine-carrier counterexample `counterexample_paperZhuWang_div_alpha` refuting the printed $1 /
   \alpha$ prefactor (`paperSubsampledRenyiUpper`).
@@ -33,45 +34,51 @@ axioms, built on `Papers.«arxiv-2502.04045».PrivacyAccounting` and
   ($1 < \alpha < 2$), and the $3$-$4$-$5$ Pythagorean subsampled Bernoulli counterexample
   `counterexample_paperLinearInterp_nonInteger` refuting unweighted linear interpolation
   (`paperLinearInterpolatedTau`).
-- **$N$-epoch RDP composition and end-to-end target-$\delta$ accounting**:
+- **$N$-epoch RDP composition (adaptive and non-adaptive) and end-to-end target-$\delta$
+  accounting**: `secondApproach_rdpComposition_adaptiveKernel`,
+  `secondApproach_rdpComposition_adaptive`, `secondApproach_rdpComposition_adaptiveTranscript`,
   `secondApproach_rdpComposition`, `secondApproach_endToEnd_targetDelta`, and the direct VMF
   mechanism specialization `vmfMechMeasure_secondApproach_endToEnd`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2502.04045».secondApproach_subsampledRDP`
-- `Papers.«arxiv-2502.04045».secondApproach_subsampledRDP_mech`
-- `Papers.«arxiv-2502.04045».paperSubsampledRenyiUpper`
-- `Papers.«arxiv-2502.04045».counterexample_paperZhuWang_div_alpha`
-- `Papers.«arxiv-2502.04045».secondApproach_klSubsampling`
-- `Papers.«arxiv-2502.04045».cgfInterpolatedTau`
-- `Papers.«arxiv-2502.04045».secondApproach_cgfInterpolation`
-- `Papers.«arxiv-2502.04045».secondApproach_cgfInterpolation_Ioo`
-- `Papers.«arxiv-2502.04045».paperLinearInterpolatedTau`
-- `Papers.«arxiv-2502.04045».counterexample_paperLinearInterp_nonInteger`
-- `Papers.«arxiv-2502.04045».secondApproach_rdpComposition`
-- `Papers.«arxiv-2502.04045».secondApproach_endToEnd_targetDelta`
-- `Papers.«arxiv-2502.04045».vmfMechMeasure_secondApproach_endToEnd`
+- `Papers.arxiv_2502_04045.secondApproach_subsampledRDP`
+- `Papers.arxiv_2502_04045.secondApproach_subsampledRDP_mech`
+- `Papers.arxiv_2502_04045.paperSubsampledRenyiUpper`
+- `Papers.arxiv_2502_04045.counterexample_paperZhuWang_div_alpha`
+- `Papers.arxiv_2502_04045.secondApproach_klSubsampling`
+- `Papers.arxiv_2502_04045.cgfInterpolatedTau`
+- `Papers.arxiv_2502_04045.secondApproach_cgfInterpolation`
+- `Papers.arxiv_2502_04045.secondApproach_cgfInterpolation_Ioo`
+- `Papers.arxiv_2502_04045.paperLinearInterpolatedTau`
+- `Papers.arxiv_2502_04045.counterexample_paperLinearInterp_nonInteger`
+- `Papers.arxiv_2502_04045.secondApproach_rdpComposition`
+- `Papers.arxiv_2502_04045.secondApproach_rdpComposition_adaptiveKernel`
+- `Papers.arxiv_2502_04045.secondApproach_rdpComposition_adaptive`
+- `Papers.arxiv_2502_04045.secondApproach_rdpComposition_adaptiveTranscript`
+- `Papers.arxiv_2502_04045.secondApproach_endToEnd_targetDelta`
+- `Papers.arxiv_2502_04045.vmfMechMeasure_secondApproach_endToEnd`
 
 ## Source correspondence
 
-- Section 3.3.2 (`\label{sec:second}`): `secondApproach_subsampledRDP`,
+- Section 3.1.2 (Second Approach) and Theorem 3: `secondApproach_subsampledRDP`,
   `secondApproach_subsampledRDP_mech`, `counterexample_paperZhuWang_div_alpha`,
   `secondApproach_klSubsampling`, `secondApproach_cgfInterpolation`,
   `secondApproach_cgfInterpolation_Ioo`, `counterexample_paperLinearInterp_nonInteger`,
-  `secondApproach_rdpComposition`, `secondApproach_endToEnd_targetDelta`,
-  `vmfMechMeasure_secondApproach_endToEnd`.
+  `secondApproach_rdpComposition`, `secondApproach_rdpComposition_adaptiveKernel`,
+  `secondApproach_rdpComposition_adaptive`, `secondApproach_rdpComposition_adaptiveTranscript`,
+  `secondApproach_endToEnd_targetDelta`, `vmfMechMeasure_secondApproach_endToEnd`.
 
 ## Formalization notes
 
-Two compiled statements in Section 3.3.2 of `arXiv:2502.04045v1` are mathematically false as
+Two compiled statements in Section 3.1.2 of `arXiv:2502.04045v1` are mathematically false as
 printed and are refuted here by genuine-carrier counterexamples alongside their sharp repairs:
 
-1. **Zhu--Wang subsampled RDP (Section 3.3.2, Theorem 3)**: `paperSubsampledRenyiUpper` uses
+1. **Zhu--Wang subsampled RDP (Section 3.1.2, Theorem 3)**: `paperSubsampledRenyiUpper` uses
    prefactor $1/\alpha$ instead of $1/(\alpha - 1)$; refuted on a binary Bernoulli mechanism at
    $\alpha = 2$, $\gamma = 1/2$ in `counterexample_paperZhuWang_div_alpha` and repaired in
    `secondApproach_subsampledRDP` and `secondApproach_subsampledRDP_mech`.
-2. **Non-integer $\alpha$ RDP interpolation (Section 3.3.2)**: `paperLinearInterpolatedTau` omits
+2. **Non-integer $\alpha$ RDP interpolation (Section 3.1.2)**: `paperLinearInterpolatedTau` omits
    the CGF weights $(\lfloor\alpha\rfloor - 1)/(\alpha - 1)$ and
    $\lfloor\alpha\rfloor/(\alpha - 1)$; refuted on a $3$-$4$-$5$ Pythagorean subsampled Bernoulli
    mechanism at $\alpha = 5/2$ in `counterexample_paperLinearInterp_nonInteger` and repaired in
@@ -203,8 +210,9 @@ theorem secondApproach_subsampledRDP_mech {X Y : Type*} [MeasurableSpace Y]
   · simpa [ENNReal.ofReal_natCast] using hsub.2
   · simpa [ENNReal.ofReal_natCast] using hsub.1
 
-/-- **Erroneous Zhu--Wang subsampled RDP formula printed in Section 3.3.2 of
+/-- **Erroneous Zhu--Wang subsampled RDP formula printed in Section 3.1.2 of
 `arXiv:2502.04045v1`**: uses prefactor $1 / \alpha$ instead of $1 / (\alpha - 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def paperSubsampledRenyiUpper (γ : ℝ) (α : ℕ) (τ : ℕ → ℝ) : ℝ :=
   (1 / (α : ℝ)) * Real.log ((1 - γ) ^ (α - 1) * ((α : ℝ) * γ - γ + 1) +
     (Nat.choose α 2 : ℝ) * γ ^ 2 * (1 - γ) ^ (α - 2) * Real.exp (τ 2) +
@@ -407,7 +415,7 @@ theorem counterexample_paperZhuWang_div_alpha :
     simp only [Msub, M, ↓reduceIte, Bool.false_eq_true, ← h2_eq] at hle
     exact (not_le_of_gt hlt) hle
 
-/-- **Special case $\alpha = 1$ KL contraction under Poisson subsampling** (Section 3.3.2):
+/-- **Special case $\alpha = 1$ KL contraction under Poisson subsampling** (Section 3.1.2):
 for probability measures $P, Q$ and $\gamma \in [0, 1]$, both forward and backward KL divergences
 contract by $\gamma$: $D_{\mathrm{KL}}((1 - \gamma) Q + \gamma P \Vert Q) \le \gamma \tau_1$
 and $D_{\mathrm{KL}}(Q \Vert (1 - \gamma) Q + \gamma P) \le \gamma \tau_1$. -/
@@ -433,6 +441,7 @@ Corollary 10):
 $\frac{(1 - (\alpha - \lfloor\alpha\rfloor))(\lfloor\alpha\rfloor - 1)\tau_{\lfloor\alpha\rfloor}
 + (\alpha - \lfloor\alpha\rfloor)\lfloor\alpha\rfloor\tau_{\lfloor\alpha\rfloor + 1}}
 {\alpha - 1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cgfInterpolatedTau (α : ℝ) (τ : ℕ → ℝ) : ℝ :=
   ((1 - (α - (⌊α⌋₊ : ℝ))) * ((⌊α⌋₊ : ℝ) - 1) * τ ⌊α⌋₊ +
     (α - (⌊α⌋₊ : ℝ)) * (⌊α⌋₊ : ℝ) * τ (⌊α⌋₊ + 1)) / (α - 1)
@@ -497,9 +506,10 @@ theorem secondApproach_cgfInterpolation_Ioo {Y : Type*} [MeasurableSpace Y]
   rw [hcgf]
   exact hmono.trans hd2
 
-/-- **Erroneous unweighted linear RDP interpolation printed in Section 3.3.2 of
+/-- **Erroneous unweighted linear RDP interpolation printed in Section 3.1.2 of
 `arXiv:2502.04045v1`**: omits the CGF weights $(\lfloor\alpha\rfloor - 1)/(\alpha - 1)$ and
 $\lfloor\alpha\rfloor/(\alpha - 1)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def paperLinearInterpolatedTau (α : ℝ) (τ : ℕ → ℝ) : ℝ :=
   (1 - α + (⌊α⌋₊ : ℝ)) * τ ⌊α⌋₊ + (α - (⌊α⌋₊ : ℝ)) * τ ⌈α⌉₊
 
@@ -645,6 +655,89 @@ theorem secondApproach_rdpComposition {X : Type*} {N : ℕ}
   refine ⟨hα, by positivity,
     InformationTheory.IsMeasureRenyiDP.pi_fin (zero_lt_one.trans hα) hτ fun i ↦
       ((isRenyiDP_iff_informationTheory Adj (M i) α τ).1 (hRDP i)).2.2⟩
+
+private lemma isRelationRenyiDP_adaptiveKernelCompose {X Y : Type*} [MeasurableSpace Y]
+    {Adj : X → X → Prop} {α : ℝ≥0∞} (hα : 1 ≤ α) {τ : ℝ} (hτ : 0 ≤ τ) :
+    ∀ (N : ℕ) (K : (i : Fin N) → X → Kernel (Fin i → Y) Y) [∀ i x, IsMarkovKernel (K i x)],
+      (∀ i h, InformationTheory.IsRelationRenyiDP Adj α τ (fun x ↦ K i x h)) →
+      InformationTheory.IsRelationRenyiDP Adj α ((N : ℝ) * τ)
+        (fun x ↦ PaperLib.InformationTheory.adaptiveKernelCompose N fun i ↦ K i x)
+  | 0, _, _, _ => by
+    simp [PaperLib.InformationTheory.adaptiveKernelCompose_zero]
+  | N + 1, K, hK, hDP => by
+    let K_pre : (i : Fin N) → X → Kernel (Fin i → Y) Y := fun i x ↦ K i.castSucc x
+    have _ : ∀ i x, IsMarkovKernel (K_pre i x) := fun i x ↦ hK i.castSucc x
+    have ih := isRelationRenyiDP_adaptiveKernelCompose hα hτ N K_pre
+      fun i h ↦ hDP i.castSucc h
+    have _ : ∀ x, IsMarkovKernel (K (Fin.last N) x) := fun x ↦ hK (Fin.last N) x
+    have hprod := ih.compProd_kernel hα (mul_nonneg (Nat.cast_nonneg N) hτ) hτ
+      (M₂ := fun x ↦ K (Fin.last N) x) fun h ↦ hDP (Fin.last N) h
+    have hmap := hprod.map (PaperLib.InformationTheory.finSnocMeasurableEquiv Y N).measurable
+    rw [show (((N + 1 : ℕ) : ℝ) * τ) = (N : ℝ) * τ + τ by push_cast; ring]
+    simpa only [PaperLib.InformationTheory.adaptiveKernelCompose_succ] using hmap
+
+/-- **Interactive adaptive $N$-epoch RDP composition (Markov-kernel form)** (Mironov, 2017,
+Proposition 1 / adaptive sequential composition): if each adaptive step kernel
+$K_i(x) : \mathrm{Kernel}(\mathrm{Fin}\,i \to Y, Y)$ satisfies $(\alpha, \tau)$-RDP at every
+history $h : \mathrm{Fin}\,i \to Y$ ($\alpha > 1$, $\tau \ge 0$), then the $N$-step adaptive
+transcript `adaptiveKernelCompose N (fun i ↦ K i x)` satisfies $(\alpha, N \tau)$-RDP. -/
+theorem secondApproach_rdpComposition_adaptiveKernel {X Y : Type*} [MeasurableSpace Y] {N : ℕ}
+    {Adj : X → X → Prop} {K : (i : Fin N) → X → Kernel (Fin i → Y) Y}
+    [∀ i x, IsMarkovKernel (K i x)] {α τ : ℝ}
+    (hRDP : ∀ i h, isRenyiDP Adj (fun x ↦ K i x h) α τ) (hα : 1 < α) (hτ : 0 ≤ τ) :
+    isRenyiDP Adj
+      (fun x ↦ PaperLib.InformationTheory.adaptiveKernelCompose N fun i ↦ K i x)
+      α ((N : ℝ) * τ) := by
+  rw [isRenyiDP_iff]
+  have hα1 : (1 : ℝ≥0∞) ≤ ENNReal.ofReal α := ENNReal.one_le_ofReal.mpr hα.le
+  have hrel : ∀ i h, InformationTheory.IsRelationRenyiDP Adj (ENNReal.ofReal α) τ
+      (fun x ↦ K i x h) := fun i h ↦
+    (InformationTheory.isRelationRenyiDP_iff _ _ _ _).mpr fun _ _ hAdj ↦
+      ((isRenyiDP_iff Adj _ α τ).1 (hRDP i h)).2.2 hAdj
+  exact ⟨hα, mul_nonneg (Nat.cast_nonneg N) hτ,
+    fun _ _ hAdj ↦ (isRelationRenyiDP_adaptiveKernelCompose hα1 hτ N K hrel).apply hAdj⟩
+
+/-- **Interactive adaptive $N$-epoch RDP composition (measurable-family form)** (Mironov, 2017):
+if an adaptive sequence of mechanisms $M_i(h, \cdot) : X \to \mathrm{Measure}\,Y$ satisfies
+$(\alpha, \tau)$-RDP at every prefix $h : \mathrm{Fin}\,i \to Y$ ($\alpha > 1$, $\tau \ge 0$), then
+the $N$-step adaptive transcript `adaptiveCompose N (fun i h ↦ M i h x) (fun i ↦ hM i x)`
+satisfies $(\alpha, N \tau)$-RDP. -/
+theorem secondApproach_rdpComposition_adaptive {X Y : Type*} [MeasurableSpace Y] {N : ℕ}
+    {Adj : X → X → Prop} {M : (i : Fin N) → (Fin i → Y) → X → Measure Y}
+    (hM : ∀ i x, Measurable (fun h ↦ M i h x))
+    (hProb : ∀ i h x, IsProbabilityMeasure (M i h x))
+    {α τ : ℝ} (hRDP : ∀ i h, isRenyiDP Adj (M i h) α τ) (hα : 1 < α) (hτ : 0 ≤ τ) :
+    isRenyiDP Adj
+      (fun x ↦ PaperLib.InformationTheory.adaptiveCompose N
+        (fun i h ↦ M i h x) (fun i ↦ hM i x))
+      α ((N : ℝ) * τ) := by
+  let K : (i : Fin N) → X → Kernel (Fin i → Y) Y := fun i x ↦ ⟨fun h ↦ M i h x, hM i x⟩
+  have _ : ∀ i x, IsMarkovKernel (K i x) := fun i x ↦ ⟨fun h ↦ hProb i h x⟩
+  have hRDP_K : ∀ i h, isRenyiDP Adj (fun x ↦ K i x h) α τ := hRDP
+  simpa [PaperLib.InformationTheory.adaptiveCompose_def, K] using
+    secondApproach_rdpComposition_adaptiveKernel hRDP_K hα hτ
+
+/-- **Interactive adaptive $N$-epoch RDP composition (heterogeneous transcript form)** (Mironov,
+2017, Proposition 2): composing an adaptive sequence of Markov kernels `step t x` with epoch
+budgets $\tau(t) \ge 0$ yields $(\alpha, \sum_{t < N} \tau(t))$-RDP on
+`InformationTheory.adaptiveTranscriptMeasure N step`. -/
+theorem secondApproach_rdpComposition_adaptiveTranscript {X Y : Type*} [MeasurableSpace Y]
+    (N : ℕ) {Adj : X → X → Prop} {step : ∀ t : ℕ, X → Kernel (Fin t → Y) Y}
+    (hMarkov : ∀ t < N, ∀ x : X, IsMarkovKernel (step t x))
+    {α : ℝ} (hα : 1 < α) {τ : ℕ → ℝ} (hτ : ∀ t < N, 0 ≤ τ t)
+    (hRDP : ∀ t < N, ∀ hist : Fin t → Y, isRenyiDP Adj (fun x ↦ step t x hist) α (τ t)) :
+    isRenyiDP Adj (InformationTheory.adaptiveTranscriptMeasure N step)
+      α (∑ t ∈ Finset.range N, τ t) := by
+  rw [isRenyiDP_iff]
+  have hα1 : (1 : ℝ≥0∞) ≤ ENNReal.ofReal α := ENNReal.one_le_ofReal.mpr hα.le
+  have hrel : ∀ t < N, ∀ hist : Fin t → Y,
+      InformationTheory.IsRelationRenyiDP Adj (ENNReal.ofReal α) (τ t)
+        (fun x ↦ step t x hist) := fun t ht hist ↦
+    (InformationTheory.isRelationRenyiDP_iff _ _ _ _).mpr fun _ _ hAdj ↦
+      ((isRenyiDP_iff Adj _ α (τ t)).1 (hRDP t ht hist)).2.2 hAdj
+  have hsum := InformationTheory.isRelationRenyiDP_adaptiveTranscriptMeasure N hα1 hτ hMarkov hrel
+  exact ⟨hα, Finset.sum_nonneg fun t ht ↦ hτ t (Finset.mem_range.mp ht),
+    fun _ _ hAdj ↦ hsum.apply hAdj⟩
 
 /-- **End-to-end Second Approach accounting (target-$\delta$ form)**: given integer-order
 two-sided RDP budgets $\tau(\ell)$ for $2 \le \ell \le \lfloor\alpha\rfloor + 1$ ($\alpha \ge 2$)

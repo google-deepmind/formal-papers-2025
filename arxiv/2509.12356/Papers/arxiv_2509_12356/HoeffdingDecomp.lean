@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -38,15 +38,15 @@ delete-$d$ projection differences $\delta_{j,\ell}$.
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Main_GenUStat.tex`, `Parts/Supp_VarEst_Notation.tex`,
+From `arXiv:2509.12356` (`Parts/Main_GenUStat.tex`, `Parts/Supp_VarEst_Notation.tex`,
 `Parts/Supp_VarEst_JKD.tex`):
 
-- `\label{def:gen_HDecomp}`: `genKernelMean`, `hoeffdingCondProj`, `hoeffdingKernel`,
+- Definition 2: `genKernelMean`, `hoeffdingCondProj`, `hoeffdingKernel`,
   `hoeffdingTopKernel`, `hoeffdingProjStat`, `hoeffdingTopStat`,
   `completeGenUStat_eq_sum_hoeffding`.
-- `\label{eq:var_terms1}`, `\label{eq:var_terms2}`, `Main_GenUStat.tex` (112--116):
+- Eq. (2.8), Eq. (2.9), `Main_GenUStat.tex` (112--116):
   `zetaOverlapCov`, `zetaFullVar`, `hoeffdingProjVar`, `hoeffdingTopVar`.
-- `\label{rem:delete_d_overlap}`, `Supp_VarEst_JKD.tex` (130--156): `hoeffdingProjStatDel`,
+- Remark 7, `Supp_VarEst_JKD.tex` (130--156): `hoeffdingProjStatDel`,
   `hoeffdingTopStatDel`, `hoeffdingProjDelDiff`, `hoeffdingTopDelDiff`, `groupedProjSum`,
   `groupedTopSum`, `hoeffdingProjDelDiff_eq_grouped`, `hoeffdingTopDelDiff_eq_grouped`,
   `completeGenUStatDeleteDiff_eq_sum`.
@@ -711,6 +711,5 @@ theorem completeGenUStatDeleteDiff_eq_sum (μ : Measure α) (ν : Measure β) {s
 end
 
 end AlgebraicDecomposition
-
 
 end Papers.arxiv_2509_12356

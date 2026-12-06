@@ -77,7 +77,7 @@ problems with free right end point* (`arXiv:2503.07134`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal
@@ -124,6 +124,7 @@ variable {E : Type*} [TopologicalSpace E] {f f₁ f₂ g : ℝ → E} {a b c d s
 exists a finite set `S ⊆ (a, b)` of jump points such that `f` is continuous within `[a, b]` at
 every point of `[a, b] \ S`, and at every `s ∈ S` it is right-continuous (`ContinuousWithinAt`
 within `[s, ∞)`) and admits a finite left limit along `𝓝[<] s`. -/
+@[expose]
 def IsPiecewiseContinuousOn (f : ℝ → E) (a b : ℝ) : Prop :=
   ∃ S : Finset ℝ, (S : Set ℝ) ⊆ Ioo a b ∧
     (∀ t ∈ Icc a b \ (S : Set ℝ), ContinuousWithinAt f (Icc a b) t) ∧
@@ -134,8 +135,8 @@ lemma isPiecewiseContinuousOn_def (f : ℝ → E) (a b : ℝ) :
     IsPiecewiseContinuousOn f a b =
       (∃ S : Finset ℝ, (S : Set ℝ) ⊆ Ioo a b ∧
         (∀ t ∈ Icc a b \ (S : Set ℝ), ContinuousWithinAt f (Icc a b) t) ∧
-        (∀ s ∈ S, ContinuousWithinAt f (Ici s) s ∧ ∃ l : E, Tendsto f (𝓝[<] s) (𝓝 l))) :=
-  rfl
+        (∀ s ∈ S, ContinuousWithinAt f (Ici s) s ∧ ∃ l : E, Tendsto f (𝓝[<] s) (𝓝 l))) := by
+  dsimp only [IsPiecewiseContinuousOn]
 
 /-- Unfolding equivalence for `IsPiecewiseContinuousOn`. -/
 @[simp, grind =]
@@ -143,8 +144,8 @@ lemma isPiecewiseContinuousOn_iff (f : ℝ → E) (a b : ℝ) :
     IsPiecewiseContinuousOn f a b ↔
       ∃ S : Finset ℝ, (S : Set ℝ) ⊆ Ioo a b ∧
         (∀ t ∈ Icc a b \ (S : Set ℝ), ContinuousWithinAt f (Icc a b) t) ∧
-        (∀ s ∈ S, ContinuousWithinAt f (Ici s) s ∧ ∃ l : E, Tendsto f (𝓝[<] s) (𝓝 l)) :=
-  Iff.rfl
+        (∀ s ∈ S, ContinuousWithinAt f (Ici s) s ∧ ∃ l : E, Tendsto f (𝓝[<] s) (𝓝 l)) := by
+  dsimp only [IsPiecewiseContinuousOn]; exact Iff.rfl
 
 /-- Every continuous function on `[a, b]` is piecewise continuous on `[a, b]`. -/
 theorem isPiecewiseContinuousOn_of_continuousOn (hf : ContinuousOn f (Icc a b)) :
@@ -602,22 +603,22 @@ noncomputable def pwDeriv (f : ℝ → E) (b t : ℝ) : E :=
 
 /-- Definitional unfolding of `pwDeriv`. -/
 lemma pwDeriv_def (f : ℝ → E) (b : ℝ) :
-    pwDeriv f b = fun t ↦ if t < b then derivWithin f (Ici t) t else derivWithin f (Iic b) b :=
-  rfl
+    pwDeriv f b = fun t ↦ if t < b then derivWithin f (Ici t) t else derivWithin f (Iic b) b := by
+  unfold pwDeriv; rfl
 
 /-- Pointwise evaluation of `pwDeriv`. -/
 @[simp, grind =]
 lemma pwDeriv_apply (f : ℝ → E) (b t : ℝ) :
-    pwDeriv f b t = if t < b then derivWithin f (Ici t) t else derivWithin f (Iic b) b :=
-  rfl
+    pwDeriv f b t = if t < b then derivWithin f (Ici t) t else derivWithin f (Iic b) b := by
+  dsimp only [pwDeriv]
 
 /-- For `t < b`, `pwDeriv f b t` is the right derivative `derivWithin f (Ici t) t`. -/
-lemma pwDeriv_of_lt (ht : t < b) : pwDeriv f b t = derivWithin f (Ici t) t :=
-  ite_eq_left ht
+lemma pwDeriv_of_lt (ht : t < b) : pwDeriv f b t = derivWithin f (Ici t) t := by
+  dsimp only [pwDeriv]; exact ite_eq_left ht
 
 /-- For `b ≤ t`, `pwDeriv f b t` is the left derivative `derivWithin f (Iic b) b`. -/
-lemma pwDeriv_of_ge (ht : b ≤ t) : pwDeriv f b t = derivWithin f (Iic b) b :=
-  ite_eq_right (not_lt.mpr ht)
+lemma pwDeriv_of_ge (ht : b ≤ t) : pwDeriv f b t = derivWithin f (Iic b) b := by
+  dsimp only [pwDeriv]; exact ite_eq_right (not_lt.mpr ht)
 
 /-- If `f` and `g` agree on `[a, b]` with `a < b`, then `pwDeriv f b` and `pwDeriv g b` agree on
 `[a, b]`. -/

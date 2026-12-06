@@ -15,6 +15,7 @@ public import Papers.arxiv_2509_08072.GlobalExistence
 public import Papers.arxiv_2509_08072.Scattering
 public import Papers.arxiv_2509_08072.TwoBumpInitialData
 
+import PaperLib.Analysis.KineticTransport.KernelInterpolation
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -25,8 +26,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 # Counterexample to Literal `(1 + t)^{-α}` Scattering Rate in Theorem 1.2 (`arXiv:2509.08072v1`)
 
 Explicit Lean 4 counterexample (under standard Lean axioms) refuting the literal
-`O((1 + t)^{-\alpha})` $L^1(\mathbb{R}^6)$ scattering convergence rate stated in Theorem 1.2
-(`\label{T2}`): for $c = \infty$, $\beta = 1$, short-range potential
+`O((1 + t)^{-\alpha})` $L^1(\mathbb{R}^6)$ scattering convergence rate stated in Theorem 1.2:
+for $c = \infty$, $\beta = 1$, short-range potential
 $w(x) = \langle x \rangle^{-3/2}$ ($\alpha = 3/2$), and arbitrarily small smooth compactly
 supported two-bump initial data $f^0_{\varepsilon, \delta} \in C^\infty_c(\mathbb{R}^6)$, the
 unique global classical Vlasov solution satisfies a sharp $\Omega((1 + t)^{-1/2})$ scattering
@@ -37,16 +38,16 @@ lower bound for all $t \ge 10$, contradicting any $O((1 + t)^{-3/2})$ rate.
 - `scattering_lower_bound_twoBumpData`: sharp $(1 + t)^{-1/2}$ $L^1$ lower bound on the forward
   free-flow discrepancy `‖f(t, x + t p, p) - f^+(x, p)‖_{L^1}` for $t \ge 10$.
 - `not_T2_literal_alpha_rate`: refutation of the literal $(1 + t)^{-3/2}$ $L^1$ scattering rate
-  in Theorem 1.2 (`\label{T2}`) for arbitrarily small smooth compactly supported initial data.
+  in Theorem 1.2 for arbitrarily small smooth compactly supported initial data.
 
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-- Section 1.2 (`\label{T2}`), lines 233--243: literal $(1 + t)^{-\alpha}$ scattering rate.
+- Section 1.2 (Theorem 1.2), lines 233--243: literal $(1 + t)^{-\alpha}$ scattering rate.
 
 ## Formalization notes
 
-Refutes the literal $(1 + t)^{-\alpha}$ exponent in Theorem 1.2 (`\label{T2}`); the sharp
+Refutes the literal $(1 + t)^{-\alpha}$ exponent in Theorem 1.2; the sharp
 repaired convergence rate $(1 + t)^{-(\alpha - 1)}$ is proved in `Scattering.lean`.
 -/
 

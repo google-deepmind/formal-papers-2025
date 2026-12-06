@@ -44,12 +44,15 @@ Deluzet, *Multiscale numerical methods for isothermal fluid models of confined p
   `wallPotentialDrop_sheath_massRatio`.
 
 ## Source correspondence
-`paper-arxiv.tex` (`arXiv:2502.19436v1`): `\label{sec:results}`,
-`\label{sec:num_low_Mach}` (lines 817–922), Section 4.3 (lines 923–972), Section 4.4 (lines
-989–1033), and Appendix A (`\label{sec:RQ}`, lines 1056–1119).
+`paper-arxiv.tex` (`arXiv:2502.19436v1`): Section 4 (lines 817–1033: Sections 4.1–4.2 HIT-PSI
+confinement tests, lines 819–922; Section 4.3 neutral-collision tests, lines 923–972;
+Section 4.4 isothermal sheath tests, lines 989–1033) and Appendix A (lines 1056–1119: Table 2).
 
 ## Formalization Notes
-None.
+In Section 4.3 (`paper-arxiv.tex:929–931`), the prose describes `ν(y) = (1/2)(1 + tanh(5 - 10 y))`
+as vanishing near `y = 0` and close to `1` near `y = 1`, whereas the displayed formula is strictly
+decreasing from `≈ 1` at `y = 0` to `≈ 0` at `y = 1` (`neutralCollisionProfile`,
+`strictAnti_neutralCollisionProfile`).
 -/
 
 public section
@@ -458,4 +461,10 @@ theorem wallPotentialDrop_sheath_massRatio {kB TeBar eCharge : ℝ}
     (Real.lt_log_iff_exp_lt (one_div_pos.mpr h2pi)).mpr
       ((lt_div_iff₀' h2pi).mpr (by nlinarith [Real.pi_pos, Real.exp_pos 8]))
   exact ⟨hp, hlt, by rw [wallPotentialDrop_eq_mul_log]; nlinarith⟩
+
+attribute [nolint defsWithUnderscore]
+  hitPsiProfileFn hitPsiInitialDensity hitPsiDensityPerturb hitPsiPerturbedDensity
+  hitPsiMeshFaceDensity hitPsiPerturbedMeshFaceDensity neutralCollisionProfile
+  sheathIonizationFreq sheathElectronFluxLeft sheathElectronFluxRight
+  presheathPotentialDrop wallPotentialDrop
 end Papers.arxiv_2502_19436

@@ -54,8 +54,7 @@ for rational inner functions on the open unit bidisc.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2509.04366`):
-  - Remark 2.3 (lines 60–62) and Theorem 2.5 (`\label{bounded}`, equations (2.1)–(2.3),
-    lines 74–95):
+  - Remark 2.3 (lines 60–62) and Theorem 2.5 (equations (2.1)–(2.3), lines 74–95):
     `analyticAt_norm_evalPair_sq`, `analyticAt_norm_sq_sub_norm_sq`,
     `exists_lojasiewicz_on_compact`, `exists_rifFun_sub_zeta_lower`,
     `rifFun_sublevel_subset_boundaryProdSublevel`, `exists_rifFun_preimage_volume_log_bound`,

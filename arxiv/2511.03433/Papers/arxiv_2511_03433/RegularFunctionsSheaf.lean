@@ -63,9 +63,12 @@ All results in this module are proved under standard Lean axioms.
   `Papers.arxiv_2511_03433.basicOpenAwayDiagram`, and
   `Papers.arxiv_2511_03433.regularFunctionsSectionsIsoLimitAway`: presentation of
   $\mathcal{O}_X(U)$ as the inverse limit $\varprojlim_{D(f) \subseteq U} A_f$.
-* `Papers.arxiv_2511_03433.isIso_toRegularFunctions_of_isPrincipalIdealRing` and
-  `Papers.arxiv_2511_03433.regularFunctionsSheafIsoGlobalFraction_of_isPrincipalIdealRing`:
-  sheafification isomorphism $\mathcal{O}_X \cong O_X$ for principal ideal rings.
+* `Papers.arxiv_2511_03433.isIso_toRegularFunctions_iff_isSheaf`,
+  `Papers.arxiv_2511_03433.regularFunctionsSheafIsoGlobalFractionOfIsSheaf`,
+  `Papers.arxiv_2511_03433.isIso_toRegularFunctions_of_isPrincipalIdealRing`, and
+  `Papers.arxiv_2511_03433.regularFunctionsSheafIsoGlobalFractionOfIsPrincipalIdealRing`:
+  sheafification isomorphism $\mathcal{O}_X \cong O_X$ whenever $O_X$ is a sheaf (in particular
+  for principal ideal rings).
 
 ## Source correspondence
 
@@ -76,7 +79,8 @@ All results in this module are proved under standard Lean axioms.
 ## Formalization Notes
 
 * See `Papers/arxiv_2511_03433/GlobalFractionPresheaf.lean` for the counterexample on
-  `EventuallyConstZMod2` and principal ideal ring repair of Lemma 3 (`S250.tex:94-98`).
+  `EventuallyConstZMod2`, exact sheafness characterizations, and sufficient conditions
+  (including principal ideal rings) for Lemma 3 (`S250.tex:94-98`).
 -/
 
 public section
@@ -711,7 +715,7 @@ private theorem cone_isCompatible_basicOpenSub {A : Type u} [CommRing A]
 
 /-- The restriction cone `regularFunctionsBasicOpenCone A U` is a limit cone, by applying the
 unique gluing sheaf condition to the basic open cover $\{D(f) \subseteq U\}$. -/
-def regularFunctionsBasicOpenCone_isLimit (A : Type u) [CommRing A]
+def regularFunctionsBasicOpenConeIsLimit (A : Type u) [CommRing A]
     (U : Opens (PrimeSpectrum.Top A)) :
     Limits.IsLimit (regularFunctionsBasicOpenCone A U) := by
   let F := (regularFunctionsSheaf A).presheaf
@@ -825,11 +829,11 @@ theorem regularFunctionsBasicOpenAwayCone_π_app (A : Type u) [CommRing A]
 
 /-- The cone `regularFunctionsBasicOpenAwayCone A U` is a limit cone over
 `basicOpenAwayDiagram A U`. -/
-def regularFunctionsBasicOpenAwayCone_isLimit (A : Type u) [CommRing A]
+def regularFunctionsBasicOpenAwayConeIsLimit (A : Type u) [CommRing A]
     (U : Opens (PrimeSpectrum.Top A)) :
     Limits.IsLimit (regularFunctionsBasicOpenAwayCone A U) :=
   (Limits.IsLimit.postcomposeHomEquiv (regularFunctionsRestrictBasicOpenIsoAwayDiagram A U)
-    (regularFunctionsBasicOpenCone A U)).symm (regularFunctionsBasicOpenCone_isLimit A U)
+    (regularFunctionsBasicOpenCone A U)).symm (regularFunctionsBasicOpenConeIsLimit A U)
 
 /-- Canonical isomorphism
 $\mathcal{O}_X(U) \cong \varprojlim_{D(f) \subseteq U} A_f$ for every Zariski open subset
@@ -838,7 +842,7 @@ def regularFunctionsSectionsIsoLimitAway (A : Type u) [CommRing A]
     (U : Opens (PrimeSpectrum.Top A)) :
     (regularFunctionsSheaf A).presheaf.obj (op U) ≅ Limits.limit (basicOpenAwayDiagram A U) :=
   Limits.IsLimit.conePointUniqueUpToIso
-    (regularFunctionsBasicOpenAwayCone_isLimit A U)
+    (regularFunctionsBasicOpenAwayConeIsLimit A U)
     (Limits.limit.isLimit (basicOpenAwayDiagram A U))
 
 @[reassoc (attr := simp)]
@@ -850,37 +854,40 @@ theorem regularFunctionsSectionsIsoLimitAway_hom_comp_π (A : Type u) [CommRing 
         (regularFunctionsBasicOpenIso A x.unop.elem).hom := by
   rw [← regularFunctionsBasicOpenAwayCone_π_app A U x]
   exact Limits.IsLimit.conePointUniqueUpToIso_hom_comp
-    (regularFunctionsBasicOpenAwayCone_isLimit A U)
+    (regularFunctionsBasicOpenAwayConeIsLimit A U)
     (Limits.limit.isLimit (basicOpenAwayDiagram A U)) x
 
-/-! ### Sheafification isomorphism for principal ideal rings -/
+/-! ### Sheafification isomorphism when $O_X$ is a sheaf (and for principal ideal rings) -/
 
-/-- When $A$ is a principal ideal ring, the sheafification morphism $O_X \to \mathcal{O}_X$ is
-an isomorphism of presheaves. -/
-theorem isIso_toRegularFunctions_of_isPrincipalIdealRing (A : Type u) [CommRing A]
-    [IsPrincipalIdealRing A] :
-    IsIso (toRegularFunctions A) := by
-  have hcomp :
-      toRegularFunctions A ≫ (regularFunctionsToStructureSheaf A).1 =
-        globalFractionToStructurePresheaf A :=
-    toRegularFunctions_comp_regularFunctionsToStructureSheaf A
-  have h1 : IsIso (globalFractionToStructurePresheaf A) :=
-    isIso_globalFractionToStructurePresheaf_of_isPrincipalIdealRing A
-  have h2 : IsIso (regularFunctionsToStructureSheaf A).1 :=
-    have := isIso_regularFunctionsToStructureSheaf A
-    (TopCat.Sheaf.forget CommRingCat.{u} (PrimeSpectrum.Top A)).map_isIso
-      (regularFunctionsToStructureSheaf A)
-  have h12 : IsIso (toRegularFunctions A ≫ (regularFunctionsToStructureSheaf A).1) :=
-    hcomp.symm ▸ h1
-  exact IsIso.of_isIso_comp_right (toRegularFunctions A) (regularFunctionsToStructureSheaf A).1
+/-- The sheafification morphism $O_X \to \mathcal{O}_X$ is an isomorphism of presheaves if and
+only if $O_X$ is already a sheaf. -/
+theorem isIso_toRegularFunctions_iff_isSheaf (A : Type u) [CommRing A] :
+    IsIso (toRegularFunctions A) ↔ (globalFractionPresheaf A).IsSheaf := by
+  constructor
+  · intro _
+    exact TopCat.Presheaf.isSheaf_of_iso
+      (asIso (toRegularFunctions A)).symm (regularFunctionsSheaf A).2
+  · intro hsheaf
+    have hcomp :
+        toRegularFunctions A ≫ (regularFunctionsToStructureSheaf A).1 =
+          globalFractionToStructurePresheaf A :=
+      toRegularFunctions_comp_regularFunctionsToStructureSheaf A
+    have h1 : IsIso (globalFractionToStructurePresheaf A) :=
+      (isSheaf_globalFractionPresheaf_iff_isIso A).mp hsheaf
+    have h2 : IsIso (regularFunctionsToStructureSheaf A).1 :=
+      have := isIso_regularFunctionsToStructureSheaf A
+      (TopCat.Sheaf.forget CommRingCat.{u} (PrimeSpectrum.Top A)).map_isIso
+        (regularFunctionsToStructureSheaf A)
+    have h12 : IsIso (toRegularFunctions A ≫ (regularFunctionsToStructureSheaf A).1) :=
+      hcomp.symm ▸ h1
+    exact IsIso.of_isIso_comp_right (toRegularFunctions A) (regularFunctionsToStructureSheaf A).1
 
-/-- When $A$ is a principal ideal ring, the sheaf of regular functions $\mathcal{O}_X$ is
-canonically isomorphic to the global fraction sheaf $O_X$. -/
-def regularFunctionsSheafIsoGlobalFraction_of_isPrincipalIdealRing (A : Type u) [CommRing A]
-    [IsPrincipalIdealRing A] :
-    regularFunctionsSheaf A ≅
-      ⟨globalFractionPresheaf A, isSheaf_globalFractionPresheaf_of_isPrincipalIdealRing A⟩ :=
-  have := isIso_toRegularFunctions_of_isPrincipalIdealRing A
+/-- Whenever $O_X$ is a sheaf, the sheaf of regular functions $\mathcal{O}_X$ is canonically
+isomorphic to the global fraction sheaf $O_X$. -/
+def regularFunctionsSheafIsoGlobalFractionOfIsSheaf (A : Type u) [CommRing A]
+    (hsheaf : (globalFractionPresheaf A).IsSheaf) :
+    regularFunctionsSheaf A ≅ ⟨globalFractionPresheaf A, hsheaf⟩ :=
+  have := (isIso_toRegularFunctions_iff_isSheaf A).mpr hsheaf
   { hom := ⟨inv (toRegularFunctions A)⟩
     inv := ⟨toRegularFunctions A⟩
     hom_inv_id := by
@@ -891,9 +898,32 @@ def regularFunctionsSheafIsoGlobalFraction_of_isPrincipalIdealRing (A : Type u) 
       exact IsIso.hom_inv_id (toRegularFunctions A) }
 
 @[simp]
+theorem regularFunctionsSheafIsoGlobalFractionOfIsSheaf_inv (A : Type u) [CommRing A]
+    (hsheaf : (globalFractionPresheaf A).IsSheaf) :
+    (regularFunctionsSheafIsoGlobalFractionOfIsSheaf A hsheaf).inv = ⟨toRegularFunctions A⟩ := by
+  rfl
+
+/-- When $A$ is a principal ideal ring, the sheafification morphism $O_X \to \mathcal{O}_X$ is
+an isomorphism of presheaves. -/
+theorem isIso_toRegularFunctions_of_isPrincipalIdealRing (A : Type u) [CommRing A]
+    [IsPrincipalIdealRing A] :
+    IsIso (toRegularFunctions A) :=
+  (isIso_toRegularFunctions_iff_isSheaf A).mpr
+    (isSheaf_globalFractionPresheaf_of_isPrincipalIdealRing A)
+
+/-- When $A$ is a principal ideal ring, the sheaf of regular functions $\mathcal{O}_X$ is
+canonically isomorphic to the global fraction sheaf $O_X$. -/
+def regularFunctionsSheafIsoGlobalFractionOfIsPrincipalIdealRing (A : Type u) [CommRing A]
+    [IsPrincipalIdealRing A] :
+    regularFunctionsSheaf A ≅
+      ⟨globalFractionPresheaf A, isSheaf_globalFractionPresheaf_of_isPrincipalIdealRing A⟩ :=
+  regularFunctionsSheafIsoGlobalFractionOfIsSheaf A
+    (isSheaf_globalFractionPresheaf_of_isPrincipalIdealRing A)
+
+@[simp]
 theorem regularFunctionsSheafIsoGlobalFraction_of_isPrincipalIdealRing_inv (A : Type u)
     [CommRing A] [IsPrincipalIdealRing A] :
-    (regularFunctionsSheafIsoGlobalFraction_of_isPrincipalIdealRing A).inv =
+    (regularFunctionsSheafIsoGlobalFractionOfIsPrincipalIdealRing A).inv =
       ⟨toRegularFunctions A⟩ := by
   rfl
 

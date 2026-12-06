@@ -31,10 +31,11 @@ Decompression Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Main declarations
 
-* `onlineValue_locallyLipschitz_on_regime`, `onlineValue_lipschitz_of_const_feasible`:
+* `onlineValue_locallyLipschitz_on_regime`, `onlineValue_locallyLipschitz_avoiding_zExit`,
+  `onlineValue_lipschitz_of_const_feasible`:
   `LocallyLipschitzOn` regularity of `V_λ` on subsets of `[z_exit, Z_max] × [0, P_bd]^n` or
-  `[0, z_exit) × [0, P_bd]^n` under perturbation-radius robust gas feasibility, plus the
-  unconditional globally-feasible cell specialization (`thm:Vlip`).
+  `[0, z_exit) × [0, P_bd]^n` (or avoiding `z_exit`) under perturbation-radius robust gas
+  feasibility, plus the unconditional globally-feasible cell specialization (`thm:Vlip`).
 * `vLipCounterModel`, `vLipCounterP0`, `onlineValue_vLipCounter_at_zExit_lt`,
   `onlineValue_vLipCounter_below_zExit_ge`, `not_continuousAt_vLipCounter_zExit`,
   `not_locallyLipschitzOn_vLipCounter`: single-gas (`Unit`), 1-compartment counterexample showing
@@ -205,6 +206,49 @@ theorem onlineValue_locallyLipschitz_on_regime [Finite G] [MeasurableSpace G]
   refine hval_diff.trans ?_
   dsimp only [Ltot]
   nlinarith
+
+/-- **Local Lipschitz continuity of `V_λ` away from `z = z_exit` (`thm:Vlip`)**: on any subset
+`K' ⊆ [0, Z_max] × [0, P_bd]^n` disjoint from `{z_exit} × ℝ^n` satisfying perturbation-radius
+robust gas feasibility, `V_λ` is `LocallyLipschitzOn K'`. -/
+theorem onlineValue_locallyLipschitz_avoiding_zExit [Finite G] [MeasurableSpace G]
+    [MeasurableSingletonClass G] (m : DecompressionModel G) [NeZero m.n]
+    {lam pBd : ℝ} (hlam : 0 ≤ lam)
+    {K' : Set (ℝ × EuclideanSpace ℝ (Fin m.n))}
+    (hK' : ∀ x ∈ K', x.1 ∈ Set.Icc 0 m.zMax ∧ x.1 ≠ m.zExit ∧
+      x.2 ∈ ODE.boxCube (Fin m.n) 0 pBd)
+    {δ : ℝ} (hδ : 0 < δ)
+    (hrob : ∀ x ∈ K', ∀ ε > 0, ∃ c : OnlineControl m x.1,
+      c.cost lam x.2 ≤ onlineValue m lam x.1 x.2 + ε ∧ c.horizon ≤ tHorOnBox m lam pBd ∧
+      ∀ dz : ℝ, |dz| ≤ δ → ∀ᵐ t ∂volume.restrict (Set.Icc 0 c.horizon),
+        max 0 (c.z t + dz) ≤ m.zMax → m.IsFeasibleGas (max 0 (c.z t + dz)) (c.g t)) :
+    LocallyLipschitzOn K' (fun x : ℝ × EuclideanSpace ℝ (Fin m.n) =>
+      onlineValue m lam x.1 x.2) := by
+  let K_above : Set (ℝ × EuclideanSpace ℝ (Fin m.n)) := {x ∈ K' | m.zExit ≤ x.1}
+  let K_below : Set (ℝ × EuclideanSpace ℝ (Fin m.n)) := {x ∈ K' | x.1 < m.zExit}
+  have hlip_above : LocallyLipschitzOn K_above
+      (fun x : ℝ × EuclideanSpace ℝ (Fin m.n) => onlineValue m lam x.1 x.2) :=
+    onlineValue_locallyLipschitz_on_regime m hlam
+      (Or.inl fun x hx => ⟨⟨hx.2, (hK' x hx.1).1.2⟩, (hK' x hx.1).2.2⟩)
+      hδ (fun x hx => hrob x hx.1)
+  have hlip_below : LocallyLipschitzOn K_below
+      (fun x : ℝ × EuclideanSpace ℝ (Fin m.n) => onlineValue m lam x.1 x.2) :=
+    onlineValue_locallyLipschitz_on_regime m hlam
+      (Or.inr fun x hx => ⟨⟨(hK' x hx.1).1.1, hx.2⟩, (hK' x hx.1).2.2⟩)
+      hδ (fun x hx => hrob x hx.1)
+  intro x₀ hx₀
+  rcases lt_or_gt_of_ne (hK' x₀ hx₀).2.1 with hlt | hgt
+  · obtain ⟨K, U, hU, hKU⟩ := hlip_below ⟨hx₀, hlt⟩
+    rcases mem_nhdsWithin_iff_exists_mem_nhds_inter.mp hU with ⟨W, hW, hWU⟩
+    have hV : W ∩ {x : ℝ × EuclideanSpace ℝ (Fin m.n) | x.1 < m.zExit} ∈ 𝓝 x₀ :=
+      Filter.inter_mem hW ((isOpen_lt continuous_fst continuous_const).mem_nhds hlt)
+    refine ⟨K, K' ∩ (W ∩ {x | x.1 < m.zExit}), inter_mem_nhdsWithin K' hV, ?_⟩
+    exact hKU.mono fun x hx => hWU ⟨hx.2.1, ⟨hx.1, hx.2.2⟩⟩
+  · obtain ⟨K, U, hU, hKU⟩ := hlip_above ⟨hx₀, hgt.le⟩
+    rcases mem_nhdsWithin_iff_exists_mem_nhds_inter.mp hU with ⟨W, hW, hWU⟩
+    have hV : W ∩ {x : ℝ × EuclideanSpace ℝ (Fin m.n) | m.zExit < x.1} ∈ 𝓝 x₀ :=
+      Filter.inter_mem hW ((isOpen_lt continuous_const continuous_fst).mem_nhds hgt)
+    refine ⟨K, K' ∩ (W ∩ {x | m.zExit < x.1}), inter_mem_nhdsWithin K' hV, ?_⟩
+    exact hKU.mono fun x hx => hWU ⟨hx.2.1, ⟨hx.1, hx.2.2.le⟩⟩
 
 /-- Unconditional regime-wise Lipschitz bound when every gas in `G` is feasible throughout
 `[0, Z_max]` (`thm:Vlip` specialized to a single globally feasible cell). -/

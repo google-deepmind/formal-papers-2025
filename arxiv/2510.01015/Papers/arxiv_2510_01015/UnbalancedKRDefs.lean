@@ -20,12 +20,14 @@ public import Papers.arxiv_2510_01015.TorusGrid
 
 Defines the unbalanced `(p, C)` Kantorovich–Rubinstein distance `\mathrm{KR}_{p,C}` on canonical
 subcouplings `MeasureTheory.IsSubCoupling` via `MeasureTheory.unbalancedTransportCost`, its Mainini
-signed extension `\mathrm{KR}_{p,C}^\pm`, and the cutoff scale `\ell^*` for Appendix Section 7
+signed extension `\mathrm{KR}_{p,C}^\pm`, and the cutoff scale `\ell^*` for Appendix B
 of Lager, Mordant, and Moscovich (`arXiv:2510.01015v3`, `ICML_camera_ready_for_arxiv.tex`)
 under standard Lean axioms.
 
 ## Main declarations
 
+- `Papers.arxiv_2510_01015.isSubCoupling_add`, `isSubCoupling_univ_le_left`,
+  `isSubCoupling_univ_le_right`: subcoupling closure and marginal mass bounds.
 - `Papers.arxiv_2510_01015.krUnbalancedCost` (specializing
   `MeasureTheory.unbalancedTransportCost` over `MeasureTheory.IsSubCoupling`), `krUnbalancedEDist`,
   `krUnbalancedDist`, `signedKrUnbalancedDist`, `krCutoffLevel`, and their basic API lemmas.
@@ -70,17 +72,20 @@ theorem isSubCoupling_univ_le_right {X Y : Type*} [MeasurableSpace X] [Measurabl
   simpa [Measure.snd_apply MeasurableSet.univ] using h.snd_le Set.univ
 
 /-- Unbalanced `(p, C)` Kantorovich–Rubinstein cost before taking the `1 / p`-th power. -/
+@[nolint defsWithUnderscore]
 def krUnbalancedCost {X : Type*} [MeasurableSpace X] [EDist X]
     (p C : ℝ) (μ ν : Measure X) : ℝ≥0∞ :=
   MeasureTheory.unbalancedTransportCost
     (fun z : X × X ↦ edist z.1 z.2 ^ p) (ENNReal.ofReal (C ^ p / 2)) μ ν
 
 /-- Extended unbalanced `(p, C)` Kantorovich–Rubinstein distance `\mathrm{KR}_{p,C}(\mu, \nu)`. -/
+@[nolint defsWithUnderscore]
 def krUnbalancedEDist {X : Type*} [MeasurableSpace X] [EDist X]
     (p C : ℝ) (μ ν : Measure X) : ℝ≥0∞ :=
   (krUnbalancedCost p C μ ν) ^ (1 / p)
 
 /-- Real-valued unbalanced `(p, C)` Kantorovich–Rubinstein distance. -/
+@[nolint defsWithUnderscore]
 def krUnbalancedDist {X : Type*} [MeasurableSpace X] [EDist X]
     (p C : ℝ) (μ ν : Measure X) : ℝ :=
   (krUnbalancedEDist p C μ ν).toReal
@@ -146,6 +151,7 @@ theorem krUnbalancedDist_rpow_eq {X : Type*} [MeasurableSpace X] [EDist X]
     ← ENNReal.rpow_mul, one_div_mul_cancel hp.ne', ENNReal.rpow_one]
 
 /-- Signed unbalanced `(p, C)` Kantorovich–Rubinstein discrepancy `\mathrm{KR}_{p,C}^\pm`. -/
+@[nolint defsWithUnderscore]
 def signedKrUnbalancedDist {X : Type*} [MeasurableSpace X] [EDist X]
     (p C : ℝ) (μ ν : SignedMeasure X) : ℝ :=
   krUnbalancedDist p C
@@ -175,6 +181,7 @@ theorem signedKrUnbalancedDist_discreteSignedMeasure {n : ℕ} (p C : ℝ) (μ �
     gridMeasure_eq_posPart ν, gridMeasure_neg_eq_negPart μ]
 
 /-- Cutoff scale `\ell^* = 1 + \min(\eta - 1, \lfloor \max(0, \log_2(2 D / C)) \rfloor)`. -/
+@[nolint defsWithUnderscore]
 def krCutoffLevel (η : ℕ) (D C : ℝ) : ℕ :=
   1 + min (η - 1) (Nat.floor (max 0 (Real.logb 2 (2 * D / C))))
 

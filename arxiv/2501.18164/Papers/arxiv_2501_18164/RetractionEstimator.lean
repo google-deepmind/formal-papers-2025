@@ -24,20 +24,20 @@ import Mathlib.Data.Fintype.Pi
 /-!
 # Retractions, Retraction Smoothness, Bounded-Variance Estimators, and Minibatch Variance Reduction
 
-Formalization of Section 2 (`\label{sec:preli}`) and the minibatch probability foundations of
-Appendix D (`\label{apdix:proofs}`, lines 583–619) of Kanata Oowada and Hideaki Iiduka, *Faster
-Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size*,
-`arXiv:2501.18164v1`, proved under standard Lean axioms:
+Formalization of Section 2 (`main.tex:102–122`) and the minibatch probability foundations of
+Appendix D (`main.tex:583–619`) of Kanata Oowada and Hideaki Iiduka, *Faster Convergence of
+Riemannian Stochastic Gradient Descent with Increasing Batch Size*, `arXiv:2501.18164v1`, proved
+under standard Lean axioms:
 
 1. **Retractions on a Riemannian manifold (Definition 1)**: `IsRetraction` requiring `R x 0 = x` and
    `D(R_x)(0_x) = id_{T_x M}` via `HasMFDerivAt`, together with `isRetraction_riemannianExp`
    showing that the Riemannian exponential map `riemannianExp I M` is a retraction.
-2. **Retraction smoothness (Assumption 2, `\label{asm:rtr_smooth}`)**: `IsRetractionSmooth`
-   formalizing the quadratic upper model bound
+2. **Retraction smoothness (Assumption 1, `main.tex:110`)**: `IsRetractionSmooth` formalizing the
+   quadratic upper model bound
    `f (R x v) ≤ f x + ⟪grad f x, v⟫_x + (L_r / 2) * ‖v‖_x ^ 2`, and the Boumal Corollary 10.54
    criterion `isRetractionSmooth_riemannianExp_of_hasRiemannianLipschitzGrad`.
-3. **Empirical risk and bounded-variance stochastic gradient estimators (Assumption 3,
-   `\label{asm:sto_gra}`)**: `empiricalRisk`, finite-distribution expectation and variance
+3. **Empirical risk and bounded-variance stochastic gradient estimators (Assumption 2,
+   `main.tex:118`)**: `empiricalRisk`, finite-distribution expectation and variance
    `expectPi`, `expectPiVec`, and `varPiVec` on canonical `PMF (Fin N)`,
    `IsBoundedVarianceEstimator`, and uniform-distribution verification
    `isBoundedVarianceEstimator_uniformFintype` on `PMF.uniformFintype (Fin N)`.
@@ -50,33 +50,33 @@ Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.18164».IsRetraction`,
-  `Papers.«arxiv-2501.18164».isRetraction_riemannianExp`
-* `Papers.«arxiv-2501.18164».IsRetractionSmooth`,
-  `Papers.«arxiv-2501.18164».isRetractionSmooth_riemannianExp_of_hasRiemannianLipschitzGrad`
-* `Papers.«arxiv-2501.18164».empiricalRisk`,
-  `Papers.«arxiv-2501.18164».expectPi`,
-  `Papers.«arxiv-2501.18164».expectPiVec`,
-  `Papers.«arxiv-2501.18164».varPiVec`,
-  `Papers.«arxiv-2501.18164».IsBoundedVarianceEstimator`,
-  `Papers.«arxiv-2501.18164».isBoundedVarianceEstimator_uniformFintype`
-* `Papers.«arxiv-2501.18164».BatchSample`,
-  `Papers.«arxiv-2501.18164».batchWeight`,
-  `Papers.«arxiv-2501.18164».minibatchGrad`,
-  `Papers.«arxiv-2501.18164».expectBatchVec_minibatchGrad`,
-  `Papers.«arxiv-2501.18164».expectBatch_norm_sub_minibatchGrad_sq_eq`,
-  `Papers.«arxiv-2501.18164».expectBatch_norm_sub_minibatchGrad_sq_le`,
-  `Papers.«arxiv-2501.18164».expectBatch_norm_minibatchGrad_sq_le`
+* `Papers.arxiv_2501_18164.IsRetraction`,
+  `Papers.arxiv_2501_18164.isRetraction_riemannianExp`
+* `Papers.arxiv_2501_18164.IsRetractionSmooth`,
+  `Papers.arxiv_2501_18164.isRetractionSmooth_riemannianExp_of_hasRiemannianLipschitzGrad`
+* `Papers.arxiv_2501_18164.empiricalRisk`,
+  `Papers.arxiv_2501_18164.expectPi`,
+  `Papers.arxiv_2501_18164.expectPiVec`,
+  `Papers.arxiv_2501_18164.varPiVec`,
+  `Papers.arxiv_2501_18164.IsBoundedVarianceEstimator`,
+  `Papers.arxiv_2501_18164.isBoundedVarianceEstimator_uniformFintype`
+* `Papers.arxiv_2501_18164.BatchSample`,
+  `Papers.arxiv_2501_18164.batchWeight`,
+  `Papers.arxiv_2501_18164.minibatchGrad`,
+  `Papers.arxiv_2501_18164.expectBatchVec_minibatchGrad`,
+  `Papers.arxiv_2501_18164.expectBatch_norm_sub_minibatchGrad_sq_eq`,
+  `Papers.arxiv_2501_18164.expectBatch_norm_sub_minibatchGrad_sq_le`,
+  `Papers.arxiv_2501_18164.expectBatch_norm_minibatchGrad_sq_le`
 
 ## Source correspondence
 
-* Section 2 (`\label{sec:preli}`), Definition 1 (Retraction): `IsRetraction`,
+* Section 2 (`main.tex:106`), Definition 1 (Retraction): `IsRetraction`,
   `isRetraction_riemannianExp`.
-* Section 2, Assumption 2 (`\label{asm:rtr_smooth}`): `IsRetractionSmooth`,
+* Section 2 (`main.tex:110`), Assumption 1: `IsRetractionSmooth`,
   `isRetractionSmooth_riemannianExp_of_hasRiemannianLipschitzGrad`.
-* Section 2, Assumption 3 (`\label{asm:sto_gra}`): `IsBoundedVarianceEstimator`,
+* Section 2 (`main.tex:118`), Assumption 2: `IsBoundedVarianceEstimator`,
   `isBoundedVarianceEstimator_uniformFintype`.
-* Appendix D (`\label{apdix:proofs}`), lines 583–619: `batchWeight`, `expectBatch`,
+* Appendix D (`main.tex:583–619`): `batchWeight`, `expectBatch`,
   `minibatchGrad`, `expectBatch_norm_sub_minibatchGrad_sq_eq`,
   `expectBatch_norm_sub_minibatchGrad_sq_le`, `expectBatch_norm_minibatchGrad_sq_le`.
 -/

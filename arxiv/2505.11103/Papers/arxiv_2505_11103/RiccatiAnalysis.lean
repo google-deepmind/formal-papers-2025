@@ -38,28 +38,28 @@ import TauCeti.Analysis.Normed.Algebra.Exponential
 /-!
 # Algebraic Riccati Analysis, Secular Uniqueness, and Love-Wave Reconstruction
 
-Formalizes Subsection 4.2 (`\label{fmth}`, `L700–785`) and the Love-wave reconstruction and
-material specialization of Section 5 (`\label{Num1}`, `L789–875`) of `arXiv:2505.11103v1`, proved
+Formalizes Subsection 4.2 (Theorem 4.4, lines 710–795) and the Love-wave reconstruction and
+material specialization of Section 5 (lines 799–896) of `arXiv:2505.11103v2`, proved
 under standard Lean axioms.
 
 ## Main declarations
 
-- **Surface-impedance & decay-generator definitions (`\eqref{10}`, `\eqref{fmv}`, `\eqref{21}`)**:
+- **Surface-impedance & decay-generator definitions (Eqs. (4.25), (4.30), (4.31))**:
   `loveImpedanceMatrix`, `loveDecayGenerator`, `loveRotatedX`, `loveRotatedY`,
   `loveRotatedShiftedZ`, `loveImpedanceMatrix_eq_integral`, `loveDecayGenerator_eq_inv_mul`,
   `loveImpedanceMatrix_eq_mul_decayGenerator`, `loveImpedanceMatrix_eq_neg_mul_decayGenerator`.
-- **Theorem 4.4(1)–(2) & 4.4(3)(a)–(c) (`\label{fmth}`, `\eqref{13}`, `\eqref{120}`)**:
+- **Theorem 4.4(1)–(2) & 4.4(3)(a)–(c) (Eqs. (4.28), (4.29))**:
   `thm_love_quadratic_matrix_eq_unique`, `thm_love_riccati_eq_unique`,
   `thm_loveImpedanceMatrix_isHermitian`, `thm_loveImpedanceMatrix_deriv_negDef_pos`,
   `loveImpedanceMatrix_deriv_zero`, `counterexample_loveImpedanceMatrix_deriv_zero`,
   `thm_loveImpedanceMatrix_trace_and_real_quad_nonneg`.
-- **Static Schur positivity, `Foam@0.18mm`, & secular root criterion (`\eqref{secularEq}`)**:
+- **Static Schur positivity, `Foam@0.18mm`, & secular root criterion (Eq. (4.32))**:
   `loveStaticSchur_posDef_of_planarStatic`, `thm_loveImpedanceMatrix_zero_posDef_of_planarStatic`,
   `foamCosseratMaterial_loveImpedanceMatrix_zero_posDef`, `waveOnlyCosseratMaterial`,
   `counterexample_waveOnly_staticSchur_not_posDef`, `thm_love_secular_unique_and_iff`.
-- **Counterexample to unconditional subsonic Love-wave existence (`\label{fmth}` Part 4)**:
+- **Counterexample to unconditional subsonic Love-wave existence (Theorem 4.4(4))**:
   `counterexample_unitCosseratMaterial_no_subsonic_love_wave`.
-- **Exponential depth decay & Love-wave reconstruction (`\eqref{08}`, `\eqref{04}`, `L860–872`)**:
+- **Exponential depth decay & Love-wave reconstruction (Eqs. (4.23), (3.2), Subsection 5.1)**:
   `loveDepthProfileY`, `loveDepthProfileZ`, `loveWaveU3`, `loveWaveTheta1`, `loveWaveTheta2`,
   `tendsto_loveDepthProfileY_atTop_zero`, `tendsto_loveDepthProfileZ_atTop_zero`,
   `tendsto_deriv_loveDepthProfileZ_atTop_zero`,
@@ -68,19 +68,23 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `Nou-Love_waves-CosseratMilkeMethod.tex` (`arXiv:2505.11103v1`):
-  Subsection 4.2 (`\eqref{08}`–`\eqref{secularEq}`, Theorem 4.4 `\label{fmth}`) and Section 5
-  (`\eqref{numcoef1}`, Subsection 5.1 `\label{NumLove}`, `L789–875`).
+- `Revised-Nou-Love_waves-CosseratMilkeMethod.tex` (`arXiv:2505.11103v2`):
+  Subsection 4.2 (Eqs. (4.23)–(4.32), Theorem 4.4) and Section 5
+  (Eq. (5.1), Subsection 5.1, lines 799–896).
 
 ## Formalization Notes
 
-1. **Theorem 4.4(3)(b) at `v = 0` (`\label{fmth}`, `arXiv:2505.11103v1`, `L765, L768`)**:
+1. **Theorem 4.4(3)(b) at `v = 0` (`arXiv:2505.11103v2`, lines 775, 778)**:
    Because `\widetilde{\boldsymbol{\mathcal{Z}}} = \boldsymbol{\mathcal{Z}} - k^2 v^2 \mathrm{id}`
    depends quadratically on `v`, `d\boldsymbol{\mathcal{M}}_v / dv` vanishes at `v = 0`
    (`loveImpedanceMatrix_deriv_zero`, `counterexample_loveImpedanceMatrix_deriv_zero`) and is
    strictly negative definite on the open interval `0 < v < \widehat{v}`
    (`thm_loveImpedanceMatrix_deriv_negDef_pos`).
-2. **Theorem 4.4(3)(d) & 4.4(4) (`\label{fmth}`, `arXiv:2505.11103v1`, `L770–777`)**:
+2. **Theorem 4.4(3)(c) endpoint (`arXiv:2505.11103v2`, line 779)**:
+   Part 3(c) is proved on the subsonic range `0 ≤ v < \widehat{v}` matching the outer premise
+   (line 775), excluding the singular endpoint `v = \widehat{v}` where `\mathcal{X}_θ` fails
+   positive definiteness (`thm_loveImpedanceMatrix_trace_and_real_quad_nonneg`).
+3. **Theorem 4.4(3)(d) & 4.4(4) (`arXiv:2505.11103v2`, lines 780–787)**:
    Positive definiteness of `\boldsymbol{\mathcal{M}}_v` on `[0, \widehat{v})` (`\det \neq 0`) and
    existence of a root `\det \boldsymbol{\mathcal{M}}_v = 0` on `[0, \widehat{v})` cannot hold
    simultaneously at the root `v_*`: whenever `\det \boldsymbol{\mathcal{M}}_{v_*} = 0`,
@@ -100,9 +104,10 @@ namespace Papers.arxiv_2505_11103
 open Filter MeasureTheory Topology Matrix
 open scoped ComplexOrder
 
-/-! ### Subsection 4.2 (`\eqref{10}`, `\eqref{fmv}`, `\eqref{21}`): Surface Impedance -/
+/-! ### Subsection 4.2 (Eqs. (4.25), (4.30), (4.31)): Surface Impedance -/
 
 /-- Love-wave `3 × 3` complex surface-impedance matrix `𝓜_v` associated with `(𝒳, 𝒴, 𝒵̃)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveImpedanceMatrix (M : CosseratMaterial) (k v : ℝ) :
     Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.surfaceImpedance (loveMatrixX M k) (loveMatrixY M k) (loveShiftedZ M k v)
@@ -112,16 +117,16 @@ theorem loveImpedanceMatrix_def (M : CosseratMaterial) (k v : ℝ) :
       Matrix.surfaceImpedance (loveMatrixX M k) (loveMatrixY M k) (loveShiftedZ M k v) := by rfl
 
 /-- Love-wave `3 × 3` complex depth-decay generator `ℰ_v` associated with `(𝒳, 𝒴, 𝒵̃)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveDecayGenerator (M : CosseratMaterial) (k v : ℝ) :
     Matrix (Fin 3) (Fin 3) ℂ :=
   Matrix.surfaceDecayGenerator (loveMatrixX M k) (loveMatrixY M k) (loveShiftedZ M k v)
 
-theorem loveDecayGenerator_def (M : CosseratMaterial) (k v : ℝ) :
-    loveDecayGenerator M k v =
-      Matrix.surfaceDecayGenerator (loveMatrixX M k) (loveMatrixY M k) (loveShiftedZ M k v) := by
-  rfl
+theorem loveDecayGenerator_def (M : CosseratMaterial) (k v : ℝ) : loveDecayGenerator M k v =
+    Matrix.surfaceDecayGenerator (loveMatrixX M k) (loveMatrixY M k) (loveShiftedZ M k v) := by rfl
 
 /-- Rotated leading matrix `𝒳_θ = cos² θ 𝒳 - sin θ cos θ (𝒴 + 𝒴ᵀ) + sin² θ 𝒵̃`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveRotatedX (M : CosseratMaterial) (k v θ : ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.strohRotatedT (loveMatrixX M k) (loveMatrixY M k) (loveShiftedZ M k v) θ
@@ -136,17 +141,17 @@ theorem loveRotatedX_apply (M : CosseratMaterial) (k v θ : ℝ) (i j : Fin 3) :
       Real.cos θ ^ 2 * loveMatrixX M k i j -
         Real.sin θ * Real.cos θ * (loveMatrixY M k i j + loveMatrixY M k j i) +
         Real.sin θ ^ 2 * loveShiftedZ M k v i j := by
-  rw [loveRotatedX_def, Matrix.strohRotatedT_apply]
+  rw [loveRotatedX_def M, Matrix.strohRotatedT_apply]
 
 @[simp]
 theorem loveRotatedX_zero (M : CosseratMaterial) (k v : ℝ) :
     loveRotatedX M k v 0 = loveMatrixX M k := by
-  rw [loveRotatedX_def, Matrix.strohRotatedT_zero]
+  rw [loveRotatedX_def M, Matrix.strohRotatedT_zero]
 
 @[simp]
 theorem loveRotatedX_pi_div_two (M : CosseratMaterial) (k v : ℝ) :
     loveRotatedX M k v (Real.pi / 2) = loveShiftedZ M k v := by
-  rw [loveRotatedX_def, Matrix.strohRotatedT_pi_div_two]
+  rw [loveRotatedX_def M, Matrix.strohRotatedT_pi_div_two]
 
 theorem isSymm_loveRotatedX (M : CosseratMaterial) (k v θ : ℝ) :
     (loveRotatedX M k v θ).IsSymm := by
@@ -154,6 +159,7 @@ theorem isSymm_loveRotatedX (M : CosseratMaterial) (k v θ : ℝ) :
   exact Matrix.isSymm_strohRotatedT (isSymm_loveMatrixX M k) (isSymm_loveShiftedZ M k v) θ
 
 /-- Rotated coupling matrix `𝒴_θ = cos² θ 𝒴 + sin θ cos θ (𝒳 - 𝒵̃) - sin² θ 𝒴ᵀ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveRotatedY (M : CosseratMaterial) (k v θ : ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.strohRotatedR (loveMatrixX M k) (loveMatrixY M k) (loveShiftedZ M k v) θ
@@ -168,19 +174,20 @@ theorem loveRotatedY_apply (M : CosseratMaterial) (k v θ : ℝ) (i j : Fin 3) :
       Real.cos θ ^ 2 * loveMatrixY M k i j +
         Real.sin θ * Real.cos θ * (loveMatrixX M k i j - loveShiftedZ M k v i j) -
         Real.sin θ ^ 2 * loveMatrixY M k j i := by
-  rw [loveRotatedY_def, Matrix.strohRotatedR_apply]
+  rw [loveRotatedY_def M, Matrix.strohRotatedR_apply]
 
 @[simp]
 theorem loveRotatedY_zero (M : CosseratMaterial) (k v : ℝ) :
     loveRotatedY M k v 0 = loveMatrixY M k := by
-  rw [loveRotatedY_def, Matrix.strohRotatedR_zero]
+  rw [loveRotatedY_def M, Matrix.strohRotatedR_zero]
 
 @[simp]
 theorem loveRotatedY_pi_div_two (M : CosseratMaterial) (k v : ℝ) :
     loveRotatedY M k v (Real.pi / 2) = -(loveMatrixY M k)ᵀ := by
-  rw [loveRotatedY_def, Matrix.strohRotatedR_pi_div_two]
+  rw [loveRotatedY_def M, Matrix.strohRotatedR_pi_div_two]
 
 /-- Rotated shifted stiffness matrix `𝒵̃_θ = cos² θ 𝒵̃ + sin θ cos θ (𝒴 + 𝒴ᵀ) + sin² θ 𝒳`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveRotatedShiftedZ (M : CosseratMaterial) (k v θ : ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.strohRotatedQ (loveMatrixX M k) (loveMatrixY M k) (loveShiftedZ M k v) θ
@@ -195,17 +202,17 @@ theorem loveRotatedShiftedZ_apply (M : CosseratMaterial) (k v θ : ℝ) (i j : F
       Real.cos θ ^ 2 * loveShiftedZ M k v i j +
         Real.sin θ * Real.cos θ * (loveMatrixY M k i j + loveMatrixY M k j i) +
         Real.sin θ ^ 2 * loveMatrixX M k i j := by
-  rw [loveRotatedShiftedZ_def, Matrix.strohRotatedQ_apply]
+  rw [loveRotatedShiftedZ_def M, Matrix.strohRotatedQ_apply]
 
 @[simp]
 theorem loveRotatedShiftedZ_zero (M : CosseratMaterial) (k v : ℝ) :
     loveRotatedShiftedZ M k v 0 = loveShiftedZ M k v := by
-  rw [loveRotatedShiftedZ_def, Matrix.strohRotatedQ_zero]
+  rw [loveRotatedShiftedZ_def M, Matrix.strohRotatedQ_zero]
 
 @[simp]
 theorem loveRotatedShiftedZ_pi_div_two (M : CosseratMaterial) (k v : ℝ) :
     loveRotatedShiftedZ M k v (Real.pi / 2) = loveMatrixX M k := by
-  rw [loveRotatedShiftedZ_def, Matrix.strohRotatedQ_pi_div_two]
+  rw [loveRotatedShiftedZ_def M, Matrix.strohRotatedQ_pi_div_two]
 
 theorem isSymm_loveRotatedShiftedZ (M : CosseratMaterial) (k v θ : ℝ) :
     (loveRotatedShiftedZ M k v θ).IsSymm := by
@@ -215,7 +222,7 @@ theorem isSymm_loveRotatedShiftedZ (M : CosseratMaterial) (k v θ : ℝ) :
 /-- `loveRotatedShiftedZ` agrees with the directional matrix `loveDirectionalShiftedZ`. -/
 theorem loveRotatedShiftedZ_eq_loveDirectionalShiftedZ (M : CosseratMaterial) (k v θ : ℝ) :
     loveRotatedShiftedZ M k v θ = loveDirectionalShiftedZ M k v θ := by
-  rw [loveDirectionalShiftedZ_eq_strohRotatedT, loveRotatedShiftedZ_def,
+  rw [loveDirectionalShiftedZ_eq_strohRotatedT M, loveRotatedShiftedZ_def M,
     Matrix.strohRotatedQ_eq_strohRotatedT_add_pi_div_two]
 
 section IntegralFormula
@@ -230,7 +237,7 @@ theorem loveImpedanceMatrix_eq_integral (M : CosseratMaterial) (k v : ℝ) :
         (Real.pi • (1 : Matrix (Fin 3) (Fin 3) ℂ) -
           Complex.I • (∫ θ in (0 : ℝ)..Real.pi,
             (loveRotatedX M k v θ)⁻¹ * (loveRotatedY M k v θ)ᵀ).map (algebraMap ℝ ℂ)) := by
-  rw [loveImpedanceMatrix_def, Matrix.surfaceImpedance_def, Matrix.barnettLotheH_def,
+  rw [loveImpedanceMatrix_def M, Matrix.surfaceImpedance_def, Matrix.barnettLotheH_def,
     Matrix.barnettLotheS_def]
   simp_rw [← loveRotatedX_def, ← loveRotatedY_def]
 
@@ -243,7 +250,7 @@ theorem loveDecayGenerator_eq_inv_mul (M : CosseratMaterial) (k v : ℝ) :
     loveDecayGenerator M k v =
       ((loveMatrixX M k)⁻¹).map (algebraMap ℝ ℂ) *
         (loveImpedanceMatrix M k v + Complex.I • (loveMatrixY M k)ᵀ.map (algebraMap ℝ ℂ)) := by
-  rw [loveDecayGenerator_def, Matrix.surfaceDecayGenerator_def, loveImpedanceMatrix_def]
+  rw [loveDecayGenerator_def M, Matrix.surfaceDecayGenerator_def, loveImpedanceMatrix_def M]
 
 /-- Recovery of `𝓜_v = 𝒳 ℰ_v - i 𝒴ᵀ` from `loveDecayGenerator` when `k ≠ 0`. -/
 theorem loveImpedanceMatrix_eq_mul_decayGenerator {M : CosseratMaterial}
@@ -637,6 +644,7 @@ theorem foamCosseratMaterial_loveImpedanceMatrix_zero_posDef :
 
 /-- Concrete Cosserat material satisfying `HasPositiveInertia` and `HasWaveConditions` while
 violating `HasPlanarStaticPositivity` (`α₁ = -1 < 0`, `α₁ + α₂ = 1 > 0`, `2 α₁ + α₃ = 1 > 0`). -/
+@[nolint defsWithUnderscore]
 def waveOnlyCosseratMaterial : CosseratMaterial := ⟨1, 1, 1, 1, -1, 2, 3, 1, 1, 1⟩
 
 theorem waveOnlyCosseratMaterial_def :
@@ -731,7 +739,7 @@ theorem thm_love_secular_unique_and_iff {M : CosseratMaterial}
       Matrix.re_det_surfaceImpedance_lt_zero_of_gt_secular_root_fin3 hk.ne' Matrix.PosDef.one hrot
         hvStar hdetStar hv⟩
 
-/-! ### Genuine-Carrier Counterexample to Unconditional Existence (`\label{fmth}` Part 4) -/
+/-! ### Genuine-Carrier Counterexample to Unconditional Existence (Theorem 4.4(4)) -/
 
 /-- On `unitCosseratMaterial` at wavenumber `k = 1`, all strict 3D and planar Cosserat positivity
 conditions (`HasPositiveInertia`, `HasPositiveEnergy`, `HasWaveConditions`) hold, yet for every
@@ -828,9 +836,10 @@ theorem counterexample_unitCosseratMaterial_no_subsonic_love_wave :
     exact lt_irrefl 0 hdet_pos
   exact ⟨hI, hE, hW, hall, fun ⟨v, hv, hdet0⟩ ↦ (hall v hv).2 hdet0⟩
 
-/-! ### Exponential Depth Decay & Reconstructed Love-Wave Solution (`\eqref{08}`, `L860–872`) -/
+/-! ### Exponential Depth Decay & Reconstructed Love-Wave Solution (Eq. (4.23), §5.1) -/
 
 /-- Inertia-normalized exponential depth profile `y(x₂) = exp((-k * x₂) • ℰ_v) *ᵥ y₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveDepthProfileY (M : CosseratMaterial) (k v : ℝ) (y₀ : Fin 3 → ℂ)
     (x₂ : ℝ) : Fin 3 → ℂ :=
   NormedSpace.exp ((-k * x₂) • loveDecayGenerator M k v) *ᵥ y₀
@@ -842,9 +851,10 @@ theorem loveDepthProfileY_def (M : CosseratMaterial) (k v : ℝ) (y₀ : Fin 3 �
 @[simp, grind =]
 theorem loveDepthProfileY_zero (M : CosseratMaterial) (k v : ℝ) (y₀ : Fin 3 → ℂ) :
     loveDepthProfileY M k v y₀ 0 = y₀ := by
-  simp [loveDepthProfileY_def]
+  simp [loveDepthProfileY_def M]
 
 /-- Unrescaled exponential depth profile `z(x₂) = Î^{-1/2} y(x₂)` in ordering `(z₃, z₁, z₂)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveDepthProfileZ (M : CosseratMaterial) (k v : ℝ) (y₀ : Fin 3 → ℂ)
     (x₂ : ℝ) : Fin 3 → ℂ :=
   (inertiaInvSqrtMatrix M).map (algebraMap ℝ ℂ) *ᵥ loveDepthProfileY M k v y₀ x₂
@@ -856,10 +866,11 @@ theorem loveDepthProfileZ_def (M : CosseratMaterial) (k v : ℝ) (y₀ : Fin 3 �
 @[simp, grind =]
 theorem loveDepthProfileZ_zero (M : CosseratMaterial) (k v : ℝ) (y₀ : Fin 3 → ℂ) :
     loveDepthProfileZ M k v y₀ 0 = (inertiaInvSqrtMatrix M).map (algebraMap ℝ ℂ) *ᵥ y₀ := by
-  rw [loveDepthProfileZ_def, loveDepthProfileY_zero]
+  rw [loveDepthProfileZ_def M, loveDepthProfileY_zero M]
 
 /-- Reconstructed real Love-wave displacement `u₃(x₁, x₂, t) = Re(i z₃(x₂) exp(i k (x₁ - v t)))`
 associated with initial amplitude `y₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveWaveU3 (M : CosseratMaterial) (k v : ℝ) (y₀ : Fin 3 → ℂ)
     (x₁ x₂ t : ℝ) : ℝ :=
   (Complex.I * loveDepthProfileZ M k v y₀ x₂ 0 *
@@ -877,6 +888,7 @@ theorem loveWaveU3_apply (M : CosseratMaterial) (k v : ℝ) (y₀ : Fin 3 → �
         Complex.exp (Complex.I * (k : ℂ) * ((x₁ : ℂ) - (v : ℂ) * (t : ℂ)))).re := by rfl
 
 /-- Reconstructed Love-wave microrotation `ϑ₁(x₁, x₂, t) = Re(z₁(x₂) exp(i k (x₁ - v t)))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveWaveTheta1 (M : CosseratMaterial) (k v : ℝ) (y₀ : Fin 3 → ℂ)
     (x₁ x₂ t : ℝ) : ℝ :=
   (loveDepthProfileZ M k v y₀ x₂ 1 *
@@ -894,6 +906,7 @@ theorem loveWaveTheta1_apply (M : CosseratMaterial) (k v : ℝ) (y₀ : Fin 3 �
         Complex.exp (Complex.I * (k : ℂ) * ((x₁ : ℂ) - (v : ℂ) * (t : ℂ)))).re := by rfl
 
 /-- Reconstructed Love-wave microrotation `ϑ₂(x₁, x₂, t) = Re(z₂(x₂) exp(i k (x₁ - v t)))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def loveWaveTheta2 (M : CosseratMaterial) (k v : ℝ) (y₀ : Fin 3 → ℂ)
     (x₁ x₂ t : ℝ) : ℝ :=
   (loveDepthProfileZ M k v y₀ x₂ 2 *

@@ -61,7 +61,7 @@ Gaussian pixel noise `Papers.arxiv_2510_01015.iidGaussianGrid` on the cyclic $n 
 ## Source correspondence
 
 - `ICML_camera_ready_for_arxiv.tex` (`arXiv:2510.01015v3`):
-  - Section 3.1 and Appendix (`\label{thm: noiseImpact}`, Theorem 3.1):
+  - Section 3.1 and Appendix A (Theorem 3.1, `ICML_camera_ready_for_arxiv.tex:266-286,769-845`):
     `iidGaussianGrid_zero`, `map_eval_iidGaussianGrid`, `HasLaw.eval_iidGaussianGrid`,
     `hasLaw_total_mass_imbalance_iidGaussianGrid`, `splitNegMass_sum_stats`,
     `integral_splitNegMass_ge`, and `integral_splitNegMass_ge_div_sqrt_two_pi`.

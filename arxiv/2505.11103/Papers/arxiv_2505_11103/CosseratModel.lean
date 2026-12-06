@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 # Linear Elastic Isotropic Cosserat Continuum Model
 
 Foundational kinematics, constitutive relations, energy positive-definiteness equivalences, and
-equations of motion for linear elastic isotropic Cosserat solids (`arXiv:2505.11103v1`), proved
+equations of motion for linear elastic isotropic Cosserat solids (`arXiv:2505.11103v2`), proved
 under standard Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers
 (`Elasticity.deviatoric`, `Matrix.Norms.Frobenius`, `Matrix.leviCivita3`,
 `TauCeti.crossProductMatrix`).
@@ -49,12 +49,12 @@ under standard Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` car
   - `CosseratMaterial`, `CosseratMaterial.microInertia`, `CosseratMaterial.HasPositiveInertia`,
     `CosseratMaterial.HasPositiveEnergy`, `CosseratMaterial.HasPlanarStaticPositivity`,
     `CosseratMaterial.HasWaveConditions`, `unitCosseratMaterial`, `foamCosseratMaterial`.
-- **Section 2.1 (`\eqref{energy}`, `\eqref{01}`) — Energy density & stress Fréchet derivatives**:
+- **Section 2.1 (Eqs. (2.1), (2.3)) — Energy density & stress Fréchet derivatives**:
   - `macroEnergyDensity`, `microEnergyDensity`, `elasticEnergyDensity`,
     `hasPositiveEnergy_iff_elasticEnergyDensity_pos`.
   - `forceStress`, `coupleStress`, `frobeniusInnerCLM`, `hasFDerivAt_macroEnergyDensity`,
     `hasFDerivAt_microEnergyDensity`.
-- **Sections 2.1, 2.2, 3 & 4 (`\eqref{PDE}`, `\eqref{x6}`, `\eqref{x17}`, `\eqref{Q_1}`)**:
+- **Sections 2.1, 2.2, 3 & 4 (Eqs. (2.6), (3.8), (3.9), (4.20))**:
   - `partialDeriv`, `spatialGrad`, `tensorDiv`, `cosseratStrain`, `cosseratCurvature`,
     `SatisfiesCosseratPDE`, `tensorDiv_forceStress_cosseratStrain`,
     `tensorDiv_coupleStress_cosseratCurvature`, `satisfiesCosseratPDE_iff_tensorDiv`.
@@ -63,14 +63,16 @@ under standard Lean axioms on canonical `Mathlib`, `TauCeti`, and `PaperLib` car
 
 ## Source correspondence
 
-- `Nou-Love_waves-CosseratMilkeMethod.tex` (`arXiv:2505.11103v1`):
-  Section 2.1 (`\label{subsC}`, `\eqref{energy}`, `\eqref{01}`, `\eqref{posCoss}`, `\eqref{PDE}`),
-  Section 2.2 (`\eqref{d12}`), Section 3 (`\eqref{x6}`, `\eqref{x17}`), Section 4.1
-  (`\eqref{Q_1}`), Section 5 (`\eqref{numcoef1}`), and Appendix A.
+- `Revised-Nou-Love_waves-CosseratMilkeMethod.tex` (`arXiv:2505.11103v2`):
+  Section 2.1 (Eqs. (2.1), (2.3), (2.4), (2.6)), Section 2.2 (Eq. (2.11)),
+  Section 3 (Eqs. (3.8), (3.9)), Section 4.1 (Eq. (4.20)), Section 5 (Eq. (5.1)),
+  and Appendix A.
 
 ## Formalization Notes
 
-None.
+- `HasPositiveInertia` makes `0 < L_c` and `0 < τ_c` explicit alongside `0 < ρ` and `0 < j`.
+- `foamCosseratMaterial` uses `ρ = 34 / 100` (`g/cm³` normalization matching Section 5's
+  numerical outputs) and positive `λ_e = 104` (absent from Eq. (5.1) and the Love system).
 -/
 
 public section
@@ -78,6 +80,7 @@ public section
 namespace Papers.arxiv_2505_11103
 
 open Matrix
+open TauCeti (crossProductMatrix_apply transpose_crossProductMatrix crossProductMatrix_mulVec)
 
 /-! ### Appendix A: `gl(3)` Cartan Decomposition, `axl`, & Levi-Civita -/
 
@@ -107,6 +110,7 @@ theorem frobenius_norm_sq_cartan_decomp (X : Matrix (Fin 3) (Fin 3) ℝ) :
   linarith
 
 /-- Canonical nonzero symmetric trace-free `3 × 3` matrix `diag(1, -1, 0)`. -/
+@[nolint defsWithUnderscore]
 def cartanDevWitness : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal ![1, -1, 0]
 theorem cartanDevWitness_def : cartanDevWitness = Matrix.diagonal ![1, -1, 0] := by rfl
 
@@ -135,20 +139,20 @@ open scoped Matrix.Norms.Frobenius in
 `TauCeti.crossProductMatrix ℝ a`. -/
 theorem crossProductMatrix_apply_leviCivita (a : Fin 3 → ℝ) (i j : Fin 3) :
     TauCeti.crossProductMatrix ℝ a i j = -∑ k : Fin 3, Matrix.leviCivita3 i j k * a k := by
-  rw [TauCeti.crossProductMatrix_apply]
+  rw [crossProductMatrix_apply]
   fin_cases i <;> fin_cases j <;> simp [Fin.sum_univ_three]
 
 private lemma infinitesimalStrain_crossProductMatrix (a : Fin 3 → ℝ) :
     (TauCeti.crossProductMatrix ℝ a).infinitesimalStrain = 0 :=
-  infinitesimalStrain_eq_zero_of_transpose_eq_neg (TauCeti.transpose_crossProductMatrix a)
+  infinitesimalStrain_eq_zero_of_transpose_eq_neg (transpose_crossProductMatrix a)
 
 private lemma infinitesimalRotation_crossProductMatrix (a : Fin 3 → ℝ) :
     (TauCeti.crossProductMatrix ℝ a).infinitesimalRotation = TauCeti.crossProductMatrix ℝ a :=
-  infinitesimalRotation_eq_self_of_transpose_eq_neg (TauCeti.transpose_crossProductMatrix a)
+  infinitesimalRotation_eq_self_of_transpose_eq_neg (transpose_crossProductMatrix a)
 
 private lemma trace_crossProductMatrix (a : Fin 3 → ℝ) :
     (TauCeti.crossProductMatrix ℝ a).trace = 0 := by
-  rw [TauCeti.crossProductMatrix_apply]
+  rw [crossProductMatrix_apply]
   simp [Matrix.trace, Fin.sum_univ_three]
 
 open scoped Matrix.Norms.Frobenius in
@@ -156,7 +160,7 @@ open scoped Matrix.Norms.Frobenius in
 theorem norm_sq_crossProductMatrix (a : Fin 3 → ℝ) :
     ‖TauCeti.crossProductMatrix ℝ a‖ ^ 2 = 2 * ∑ i : Fin 3, a i ^ 2 := by
   rw [← real_inner_self_eq_norm_sq, frobenius_real_inner_eq_sum_mul,
-    TauCeti.crossProductMatrix_apply]
+    crossProductMatrix_apply]
   simp only [Fin.sum_univ_three, Fin.isValue, Matrix.of_apply, Matrix.cons_val_zero,
     Matrix.cons_val_one, Matrix.cons_val]
   ring
@@ -164,7 +168,7 @@ theorem norm_sq_crossProductMatrix (a : Fin 3 → ℝ) :
 private lemma crossProductMatrix_eq_zero_iff (a : Fin 3 → ℝ) :
     TauCeti.crossProductMatrix ℝ a = 0 ↔ a = 0 := by
   refine ⟨fun h ↦ ?_, fun h ↦ by simp [h]⟩
-  rw [TauCeti.crossProductMatrix_apply] at h
+  rw [crossProductMatrix_apply] at h
   ext i
   have h0 : (!![0, -a 2, a 1; a 2, 0, -a 0; -a 1, a 0, 0] :
       Matrix (Fin 3) (Fin 3) ℝ) 2 1 = 0 := by rw [h]; rfl
@@ -176,6 +180,7 @@ private lemma crossProductMatrix_eq_zero_iff (a : Fin 3 → ℝ) :
 
 /-- The axial vector operator `axl : gl(3) →ₗ[ℝ] ℝ³` projecting a `3 × 3` matrix onto the axial
 vector of its skew-symmetric part. -/
+@[nolint defsWithUnderscore]
 noncomputable def axlVec : Matrix (Fin 3) (Fin 3) ℝ →ₗ[ℝ] (Fin 3 → ℝ) where
   toFun A := ![(A 2 1 - A 1 2) / 2, (A 0 2 - A 2 0) / 2, (A 1 0 - A 0 1) / 2]
   map_add' A B := by ext i; fin_cases i <;> simp <;> ring
@@ -199,7 +204,7 @@ theorem axlVec_apply_leviCivita (A : Matrix (Fin 3) (Fin 3) ℝ) (k : Fin 3) :
 /-- `axlVec` is a left inverse to `TauCeti.crossProductMatrix ℝ`. -/
 @[simp, grind =] theorem axlVec_crossProductMatrix (a : Fin 3 → ℝ) :
     axlVec (TauCeti.crossProductMatrix ℝ a) = a := by
-  rw [TauCeti.crossProductMatrix_apply]
+  rw [crossProductMatrix_apply]
   ext i; fin_cases i <;> simp
 
 /-- `axlVec` factors through the skew-symmetric part `infinitesimalRotation`. -/
@@ -220,21 +225,21 @@ theorem axlVec_eq_zero_of_isSymm {A : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsSymm
 `A`. -/
 @[simp, grind =] theorem crossProductMatrix_axlVec (A : Matrix (Fin 3) (Fin 3) ℝ) :
     TauCeti.crossProductMatrix ℝ (axlVec A) = A.infinitesimalRotation := by
-  rw [TauCeti.crossProductMatrix_apply]
+  rw [crossProductMatrix_apply]
   ext i j; fin_cases i <;> fin_cases j <;> simp [infinitesimalRotation_apply] <;> ring
 
 /-- `TauCeti.crossProductMatrix ℝ (axlVec A) = A` holds if and only if `A` is skew-symmetric
 (`Aᵀ = -A`). -/
 theorem crossProductMatrix_axlVec_eq_self_iff {A : Matrix (Fin 3) (Fin 3) ℝ} :
     TauCeti.crossProductMatrix ℝ (axlVec A) = A ↔ Aᵀ = -A :=
-  ⟨fun h ↦ by rw [← h, TauCeti.transpose_crossProductMatrix],
+  ⟨fun h ↦ by rw [← h, transpose_crossProductMatrix],
     fun h ↦ by rw [crossProductMatrix_axlVec, infinitesimalRotation_eq_self_of_transpose_eq_neg h]⟩
 
 /-- For skew-symmetric `A`, `A *ᵥ v = axlVec A × v`. -/
 theorem skew_mulVec_eq_crossProduct_axlVec {A : Matrix (Fin 3) (Fin 3) ℝ} (hA : Aᵀ = -A)
     (v : Fin 3 → ℝ) : A *ᵥ v = crossProduct (axlVec A) v := by
   conv_lhs => rw [← crossProductMatrix_axlVec_eq_self_iff.mpr hA]
-  exact TauCeti.crossProductMatrix_mulVec (axlVec A) v
+  exact crossProductMatrix_mulVec (axlVec A) v
 
 /-! ### Section 2.1: Cosserat Elastic Medium & Parameter Regimes -/
 
@@ -263,15 +268,22 @@ structure CosseratMaterial where
   /-- Characteristic internal time scale `τ_c`. -/
   τ_c : ℝ
 
+attribute [nolint defsWithUnderscore]
+  CosseratMaterial.μ_e CosseratMaterial.«λ_e» CosseratMaterial.μ_c CosseratMaterial.L_c
+  CosseratMaterial.α₁ CosseratMaterial.α₂ CosseratMaterial.α₃ CosseratMaterial.ρ
+  CosseratMaterial.j CosseratMaterial.τ_c
+
 namespace CosseratMaterial
 
 /-- Effective micro-inertia coefficient `J = j μ_e τ_c²`. -/
+@[nolint defsWithUnderscore]
 def microInertia (M : CosseratMaterial) : ℝ := M.j * M.μ_e * M.τ_c ^ 2
 
 theorem microInertia_def (M : CosseratMaterial) :
     M.microInertia = M.j * M.μ_e * M.τ_c ^ 2 := by rfl
 
 /-- Positivity of mass density, micro-inertia weight, and characteristic length and time scales. -/
+@[nolint defsWithUnderscore]
 def HasPositiveInertia (M : CosseratMaterial) : Prop :=
   0 < M.ρ ∧ 0 < M.j ∧ 0 < M.L_c ∧ 0 < M.τ_c
 theorem hasPositiveInertia_def (M : CosseratMaterial) :
@@ -281,6 +293,7 @@ theorem hasPositiveInertia_def (M : CosseratMaterial) :
 
 /-- Strict positive-definiteness conditions on the 3D Cosserat elastic moduli:
 `μ_e > 0`, `μ_c > 0`, `2 μ_e + 3 λ_e > 0`, `α₁ > 0`, `α₂ > 0`, and `2 α₁ + 3 α₃ > 0`. -/
+@[nolint defsWithUnderscore]
 def HasPositiveEnergy (M : CosseratMaterial) : Prop :=
   0 < M.μ_e ∧ 0 < M.μ_c ∧ 0 < 2 * M.μ_e + 3 * M.«λ_e» ∧
     0 < M.α₁ ∧ 0 < M.α₂ ∧ 0 < 2 * M.α₁ + 3 * M.α₃
@@ -293,6 +306,7 @@ theorem hasPositiveEnergy_def (M : CosseratMaterial) : M.HasPositiveEnergy =
 
 /-- Planar static energy positivity conditions for antiplane Love deformations:
 `μ_e > 0`, `μ_c > 0`, `α₁ > 0`, `α₂ > 0`, and `α₁ + α₃ > 0`. -/
+@[nolint defsWithUnderscore]
 def HasPlanarStaticPositivity (M : CosseratMaterial) : Prop :=
   0 < M.μ_e ∧ 0 < M.μ_c ∧ 0 < M.α₁ ∧ 0 < M.α₂ ∧ 0 < M.α₁ + M.α₃
 theorem hasPlanarStaticPositivity_def (M : CosseratMaterial) : M.HasPlanarStaticPositivity =
@@ -303,6 +317,7 @@ theorem hasPlanarStaticPositivity_def (M : CosseratMaterial) : M.HasPlanarStatic
 
 /-- Real bulk plane-wave propagation conditions for antiplane Cosserat waves:
 `μ_e > 0`, `μ_c > 0`, `α₁ + α₂ > 0`, and `2 α₁ + α₃ > 0`. -/
+@[nolint defsWithUnderscore]
 def HasWaveConditions (M : CosseratMaterial) : Prop :=
   0 < M.μ_e ∧ 0 < M.μ_c ∧ 0 < M.α₁ + M.α₂ ∧ 0 < 2 * M.α₁ + M.α₃
 theorem hasWaveConditions_def (M : CosseratMaterial) : M.HasWaveConditions =
@@ -333,6 +348,7 @@ theorem HasPositiveInertia.microInertia_pos {M : CosseratMaterial}
 end CosseratMaterial
 
 /-- Canonical unit Cosserat material satisfying all strict 3D and planar positivity regimes. -/
+@[nolint defsWithUnderscore]
 def unitCosseratMaterial : CosseratMaterial := ⟨1, 1, 1, 1, 2, 2, 1, 1, 1, 1⟩
 theorem unitCosseratMaterial_def : unitCosseratMaterial = ⟨1, 1, 1, 1, 2, 2, 1, 1, 1, 1⟩ := by rfl
 @[simp, grind =] theorem unitCosseratMaterial_μ_e : unitCosseratMaterial.μ_e = 1 := by rfl
@@ -359,9 +375,10 @@ theorem unitCosseratMaterial_hasWaveConditions :
   unitCosseratMaterial_hasPositiveEnergy.hasWaveConditions
 
 /-- Experimental Lakes dense polyurethane `Foam@0.18mm` Cosserat material parameters
-(`\eqref{numcoef1}` in Section 5, using `ρ = 34 / 100` in the `g/cm³` unit normalization of the
+(Eq. (5.1) in Section 5, using `ρ = 34 / 100` in the `g/cm³` unit normalization of the
 Section 5 numerical computations rather than `340 · 10⁻⁶ g/mm³`, and `«λ_e» = 104` positive bulk
-choice since `λ_e` is omitted from `\eqref{numcoef1}` and cancels out of the Love-wave system). -/
+choice since `λ_e` is omitted from Eq. (5.1) and cancels out of the Love-wave system). -/
+@[nolint defsWithUnderscore]
 noncomputable def foamCosseratMaterial : CosseratMaterial :=
   ⟨104, 104, 43331 / 10000, 1, 799552 / (104 * 10000), 106496 / (104 * 10000),
     -533035 / (104 * 10000), 34 / 100, 10 / 104, 1⟩
@@ -398,13 +415,14 @@ theorem foamCosseratMaterial_hasWaveConditions :
 theorem not_foamCosseratMaterial_hasPositiveEnergy : ¬ foamCosseratMaterial.HasPositiveEnergy := by
   norm_num [CosseratMaterial.hasPositiveEnergy_iff]
 
-/-! ### Section 2.1 (`\eqref{energy}`, `\eqref{01}`): Energy Density & Stress-Strain Relations -/
+/-! ### Section 2.1 (Eqs. (2.1), (2.3)): Energy Density & Stress-Strain Relations -/
 
 section EnergySection
 
 open scoped Matrix.Norms.Frobenius
 
 /-- Macroscopic strain energy density `W₁(e)` of a linear isotropic Cosserat solid. -/
+@[nolint defsWithUnderscore]
 noncomputable def macroEnergyDensity (M : CosseratMaterial) (e : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
   M.μ_e * ‖Elasticity.deviatoric e.infinitesimalStrain‖ ^ 2 +
     M.μ_c * ‖e.infinitesimalRotation‖ ^ 2 + ((2 * M.μ_e + 3 * M.«λ_e») / 6) * e.trace ^ 2
@@ -424,9 +442,10 @@ theorem macroEnergyDensity_eq_sym_skew_trace (M : CosseratMaterial)
   rw [infinitesimalStrain_eq_self_of_isSymm (isSymm_infinitesimalStrain e),
     infinitesimalRotation_eq_zero_of_isSymm (isSymm_infinitesimalStrain e), norm_zero,
     zero_pow two_ne_zero, trace_infinitesimalStrain] at hS
-  rw [macroEnergyDensity_def, hS]; ring
+  rw [macroEnergyDensity_def M, hS]; ring
 
 /-- Microscopic curvature energy density `W₂(K)` of a linear isotropic Cosserat solid. -/
+@[nolint defsWithUnderscore]
 noncomputable def microEnergyDensity (M : CosseratMaterial) (K : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
   M.μ_e * M.L_c ^ 2 * (M.α₁ * ‖Elasticity.deviatoric K.infinitesimalStrain‖ ^ 2 +
     M.α₂ * ‖K.infinitesimalRotation‖ ^ 2 + ((2 * M.α₁ + 3 * M.α₃) / 6) * K.trace ^ 2)
@@ -448,9 +467,10 @@ theorem microEnergyDensity_eq_sym_skew_trace (M : CosseratMaterial)
   rw [infinitesimalStrain_eq_self_of_isSymm (isSymm_infinitesimalStrain K),
     infinitesimalRotation_eq_zero_of_isSymm (isSymm_infinitesimalStrain K), norm_zero,
     zero_pow two_ne_zero, trace_infinitesimalStrain] at hS
-  rw [microEnergyDensity_def, hS]; ring
+  rw [microEnergyDensity_def M, hS]; ring
 
 /-- Total internal elastic energy density `W(e, K) = W₁(e) + W₂(K)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def elasticEnergyDensity (M : CosseratMaterial)
     (e K : Matrix (Fin 3) (Fin 3) ℝ) : ℝ := macroEnergyDensity M e + microEnergyDensity M K
 theorem elasticEnergyDensity_def (M : CosseratMaterial) (e K : Matrix (Fin 3) (Fin 3) ℝ) :
@@ -546,6 +566,7 @@ theorem hasPositiveEnergy_iff_elasticEnergyDensity_pos {M : CosseratMaterial} (h
       by linarith [pos_of_mul_pos_right h5 hμL.le], by linarith [pos_of_mul_pos_right h6 hμL.le]⟩
 
 /-- Non-symmetric force stress tensor `σ(e) = 2 μ_e sym(e) + 2 μ_c skew(e) + λ_e tr(e) 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def forceStress (M : CosseratMaterial)
     (e : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   (2 * M.μ_e) • e.infinitesimalStrain + (2 * M.μ_c) • e.infinitesimalRotation +
@@ -571,6 +592,7 @@ theorem forceStress_def (M : CosseratMaterial) (e : Matrix (Fin 3) (Fin 3) ℝ) 
 
 /-- Non-symmetric couple stress tensor
 `m(K) = μ_e L_c² [2 α₁ sym(K) + 2 α₂ skew(K) + α₃ tr(K) 1]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def coupleStress (M : CosseratMaterial)
     (K : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   (M.μ_e * M.L_c ^ 2) • ((2 * M.α₁) • K.infinitesimalStrain + (2 * M.α₂) • K.infinitesimalRotation +
@@ -604,7 +626,7 @@ private lemma norm_sq_fin3_smul (c : ℝ) (X : Matrix (Fin 3) (Fin 3) ℝ) :
 theorem macroEnergyDensity_add (M : CosseratMaterial) (e δe : Matrix (Fin 3) (Fin 3) ℝ) :
     macroEnergyDensity M (e + δe) =
       macroEnergyDensity M e + (forceStress M e * δeᵀ).trace + macroEnergyDensity M δe := by
-  simp only [macroEnergyDensity_eq_sym_skew_trace, norm_sq_fin3_eq_sum, infinitesimalStrain_apply,
+  simp only [macroEnergyDensity_eq_sym_skew_trace M, norm_sq_fin3_eq_sum, infinitesimalStrain_apply,
     infinitesimalRotation_apply, forceStress_apply, trace, diag_apply, Matrix.mul_apply,
     transpose_apply, Matrix.add_apply, Matrix.one_apply, Fin.sum_univ_three, Fin.isValue]
   norm_num; ring
@@ -613,7 +635,7 @@ theorem macroEnergyDensity_add (M : CosseratMaterial) (e δe : Matrix (Fin 3) (F
 theorem microEnergyDensity_add (M : CosseratMaterial) (K δK : Matrix (Fin 3) (Fin 3) ℝ) :
     microEnergyDensity M (K + δK) =
       microEnergyDensity M K + (coupleStress M K * δKᵀ).trace + microEnergyDensity M δK := by
-  simp only [microEnergyDensity_eq_sym_skew_trace, norm_sq_fin3_eq_sum, infinitesimalStrain_apply,
+  simp only [microEnergyDensity_eq_sym_skew_trace M, norm_sq_fin3_eq_sum, infinitesimalStrain_apply,
     infinitesimalRotation_apply, coupleStress_apply, trace, diag_apply, Matrix.mul_apply,
     transpose_apply, Matrix.add_apply, Matrix.one_apply, Fin.sum_univ_three, Fin.isValue]
   norm_num; ring
@@ -649,6 +671,7 @@ theorem microEnergyDensity_eq_half_trace_coupleStress (M : CosseratMaterial)
   linarith
 
 /-- Continuous linear functional `δX ↦ tr(A * δXᵀ)` representing Frobenius pairing with `A`. -/
+@[nolint defsWithUnderscore]
 def frobeniusInnerCLM (A : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ →L[ℝ] ℝ where
   toFun δX := (A * δXᵀ).trace
   map_add' X Y := by simp [Matrix.transpose_add, Matrix.mul_add, Matrix.trace_add]
@@ -754,6 +777,7 @@ end EnergySection
 /-! ### Section 2.1, 3 & 4: 3D Kinematics, Cosserat PDE, Reduced Love System & Acoustic Matrix -/
 
 /-- Coordinate partial derivative `∂g/∂x_l` of a scalar field `g : (Fin 3 → ℝ) → ℝ` at `x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def partialDeriv (l : Fin 3) (g : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) : ℝ :=
   deriv (fun s ↦ g (Function.update x l s)) (x l)
 
@@ -826,6 +850,7 @@ theorem partialDeriv_comm {g : (Fin 3 → ℝ) → ℝ} {x : Fin 3 → ℝ}
   rw [hcalc l i, hcalc i l, hsymm.eq]
 
 /-- Spatial Jacobian `(Du)_{il} = ∂u_i/∂x_l` with row gradients `(∇u₁ | ∇u₂ | ∇u₃)ᵀ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def spatialGrad (f : (Fin 3 → ℝ) → (Fin 3 → ℝ))
     (x : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i l ↦ deriv (fun s ↦ f (Function.update x l s) i) (x l)
@@ -839,6 +864,7 @@ theorem spatialGrad_apply_eq_partialDeriv (f : (Fin 3 → ℝ) → (Fin 3 → �
     (i l : Fin 3) : spatialGrad f x i l = partialDeriv l (fun y ↦ f y i) x := by rfl
 
 /-- Row-wise tensor divergence `(Div P)_i = ∑_l ∂P_{il}/∂x_l`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tensorDiv (P : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ)
     (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   fun i ↦ ∑ l : Fin 3, deriv (fun s ↦ P (Function.update x l s) i l) (x l)
@@ -850,6 +876,7 @@ theorem tensorDiv_def (P : (Fin 3 → ℝ) → Matrix (Fin 3) (Fin 3) ℝ) (x : 
     tensorDiv P x i = ∑ l : Fin 3, deriv (fun s ↦ P (Function.update x l s) i l) (x l) := by rfl
 
 /-- Non-symmetric Cosserat strain tensor `e(x) = Du(x) - Anti(ϑ(x))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cosseratStrain (u ϑ : (Fin 3 → ℝ) → (Fin 3 → ℝ))
     (x : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   spatialGrad u x - TauCeti.crossProductMatrix ℝ (ϑ x)
@@ -861,6 +888,7 @@ theorem cosseratStrain_def (u ϑ : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin
   rfl
 
 /-- Cosserat wryness / curvature tensor `K(x) = Dϑ(x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cosseratCurvature (ϑ : (Fin 3 → ℝ) → (Fin 3 → ℝ))
     (x : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ := spatialGrad ϑ x
 theorem cosseratCurvature_def (ϑ : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fin 3 → ℝ) :
@@ -869,6 +897,7 @@ theorem cosseratCurvature_def (ϑ : (Fin 3 → ℝ) → (Fin 3 → ℝ)) (x : Fi
     (i l : Fin 3) : cosseratCurvature ϑ x i l = spatialGrad ϑ x i l := by rfl
 
 /-- Full 3D isotropic Cosserat equations of motion on a spatial domain `Ω ⊆ ℝ³`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesCosseratPDE (M : CosseratMaterial)
     (u ϑ : (Fin 3 → ℝ) → ℝ → (Fin 3 → ℝ)) (Ω : Set (Fin 3 → ℝ)) : Prop :=
   ∀ x ∈ Ω, ∀ t : ℝ, ∀ i : Fin 3,
@@ -1078,7 +1107,7 @@ theorem two_mul_axlVec_forceStress_cosseratStrain (M : CosseratMaterial)
       2 * M.μ_c * (∑ l : Fin 3, ∑ s : Fin 3,
         Matrix.leviCivita3 i s l * partialDeriv s (fun y ↦ u y l) x) -
         4 * M.μ_c * ϑ x i := by
-  rw [axlVec_forceStress, Pi.smul_apply, smul_eq_mul, cosseratStrain_def, map_sub, Pi.sub_apply,
+  rw [axlVec_forceStress M, Pi.smul_apply, smul_eq_mul, cosseratStrain_def, map_sub, Pi.sub_apply,
     axlVec_crossProductMatrix]
   fin_cases i <;> simp [Fin.sum_univ_three] <;> ring
 
@@ -1106,6 +1135,7 @@ theorem satisfiesCosseratPDE_iff_tensorDiv (M : CosseratMaterial)
 
 /-- Reduced 2D Love-wave system of partial differential equations on the half-space `x₂ ≥ 0` for
 `(u₃, ϑ₁, ϑ₂)` as functions of `(x₁, x₂, t)`. -/
+@[nolint defsWithUnderscore]
 def SatisfiesLovePDE (M : CosseratMaterial) (u₃ ϑ₁ ϑ₂ : ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∀ x₁ x₂ t : ℝ, 0 ≤ x₂ →
     M.ρ * deriv (deriv (fun τ ↦ u₃ x₁ x₂ τ)) t =
@@ -1165,6 +1195,7 @@ theorem satisfiesLovePDE_def (M : CosseratMaterial) (u₃ ϑ₁ ϑ₂ : ℝ → 
 
 /-- Traction-free surface boundary conditions at `x₂ = 0` (`σ₂₃ = m₂₁ = m₂₂ = 0`) for the reduced
 Love-wave system. -/
+@[nolint defsWithUnderscore]
 def SatisfiesLoveBC (M : CosseratMaterial) (u₃ ϑ₁ ϑ₂ : ℝ → ℝ → ℝ → ℝ) : Prop :=
   ∀ x₁ t : ℝ,
     (M.μ_e + M.μ_c) * deriv (fun s ↦ u₃ x₁ s t) 0 + 2 * M.μ_c * ϑ₁ x₁ 0 t = 0 ∧
@@ -1190,6 +1221,7 @@ theorem satisfiesLoveBC_def (M : CosseratMaterial) (u₃ ϑ₁ ϑ₂ : ℝ → �
         M.μ_e * M.L_c ^ 2 * (2 * M.α₁ + M.α₃) * deriv (fun s ↦ ϑ₂ x₁ s t) 0 = 0 := by rfl
 
 /-- Diagonal antiplane Cosserat inertia matrix `Î = diag(ρ, ρ j μ_e τ_c², ρ j μ_e τ_c²)`. -/
+@[nolint defsWithUnderscore]
 def inertiaMatrixHat (M : CosseratMaterial) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal ![M.ρ, M.ρ * M.j * M.μ_e * M.τ_c ^ 2, M.ρ * M.j * M.μ_e * M.τ_c ^ 2]
 theorem inertiaMatrixHat_def (M : CosseratMaterial) : inertiaMatrixHat M =
@@ -1201,11 +1233,12 @@ theorem inertiaMatrixHat_def (M : CosseratMaterial) : inertiaMatrixHat M =
 @[simp, grind =] theorem inertiaMatrixHat_apply_22 (M : CosseratMaterial) :
     inertiaMatrixHat M 2 2 = M.ρ * M.j * M.μ_e * M.τ_c ^ 2 := by rfl
 theorem inertiaMatrixHat_apply_of_ne (M : CosseratMaterial) {i j : Fin 3} (h : i ≠ j) :
-    inertiaMatrixHat M i j = 0 := by rw [inertiaMatrixHat_def]; exact diagonal_apply_ne _ h
+    inertiaMatrixHat M i j = 0 := by rw [inertiaMatrixHat_def M]; exact diagonal_apply_ne _ h
 theorem isSymm_inertiaMatrixHat (M : CosseratMaterial) : (inertiaMatrixHat M).IsSymm := by
-  rw [inertiaMatrixHat_def]; exact isSymm_diagonal _
+  rw [inertiaMatrixHat_def M]; exact isSymm_diagonal _
 
 /-- Positive square root `Î^{1/2}` of the diagonal antiplane inertia matrix. -/
+@[nolint defsWithUnderscore]
 noncomputable def inertiaSqrtMatrix (M : CosseratMaterial) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal ![√M.ρ, √(M.ρ * M.j * M.μ_e * M.τ_c ^ 2), √(M.ρ * M.j * M.μ_e * M.τ_c ^ 2)]
 theorem inertiaSqrtMatrix_def (M : CosseratMaterial) : inertiaSqrtMatrix M = Matrix.diagonal
@@ -1217,17 +1250,19 @@ theorem inertiaSqrtMatrix_def (M : CosseratMaterial) : inertiaSqrtMatrix M = Mat
 @[simp, grind =] theorem inertiaSqrtMatrix_apply_22 (M : CosseratMaterial) :
     inertiaSqrtMatrix M 2 2 = √(M.ρ * M.j * M.μ_e * M.τ_c ^ 2) := by rfl
 theorem inertiaSqrtMatrix_apply_of_ne (M : CosseratMaterial) {i j : Fin 3} (h : i ≠ j) :
-    inertiaSqrtMatrix M i j = 0 := by rw [inertiaSqrtMatrix_def]; exact diagonal_apply_ne _ h
+    inertiaSqrtMatrix M i j = 0 := by rw [inertiaSqrtMatrix_def M]; exact diagonal_apply_ne _ h
 theorem isSymm_inertiaSqrtMatrix (M : CosseratMaterial) : (inertiaSqrtMatrix M).IsSymm := by
-  rw [inertiaSqrtMatrix_def]; exact isSymm_diagonal _
+  rw [inertiaSqrtMatrix_def M]; exact isSymm_diagonal _
 
 /-- Inverse square root `Î^{-1/2}` of the diagonal antiplane inertia matrix. -/
+@[nolint defsWithUnderscore]
 noncomputable def inertiaInvSqrtMatrix (M : CosseratMaterial) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal
     ![(√M.ρ)⁻¹, (√(M.ρ * M.j * M.μ_e * M.τ_c ^ 2))⁻¹, (√(M.ρ * M.j * M.μ_e * M.τ_c ^ 2))⁻¹]
-theorem inertiaInvSqrtMatrix_def (M : CosseratMaterial) : inertiaInvSqrtMatrix M = Matrix.diagonal
-    ![(√M.ρ)⁻¹, (√(M.ρ * M.j * M.μ_e * M.τ_c ^ 2))⁻¹, (√(M.ρ * M.j * M.μ_e * M.τ_c ^ 2))⁻¹] := by
-  rfl
+theorem inertiaInvSqrtMatrix_def (M : CosseratMaterial) :
+    inertiaInvSqrtMatrix M = Matrix.diagonal
+      ![(√M.ρ)⁻¹, (√(M.ρ * M.j * M.μ_e * M.τ_c ^ 2))⁻¹,
+        (√(M.ρ * M.j * M.μ_e * M.τ_c ^ 2))⁻¹] := by rfl
 @[simp, grind =] theorem inertiaInvSqrtMatrix_apply_00 (M : CosseratMaterial) :
     inertiaInvSqrtMatrix M 0 0 = (√M.ρ)⁻¹ := by rfl
 @[simp, grind =] theorem inertiaInvSqrtMatrix_apply_11 (M : CosseratMaterial) :
@@ -1235,9 +1270,10 @@ theorem inertiaInvSqrtMatrix_def (M : CosseratMaterial) : inertiaInvSqrtMatrix M
 @[simp, grind =] theorem inertiaInvSqrtMatrix_apply_22 (M : CosseratMaterial) :
     inertiaInvSqrtMatrix M 2 2 = (√(M.ρ * M.j * M.μ_e * M.τ_c ^ 2))⁻¹ := by rfl
 theorem inertiaInvSqrtMatrix_apply_of_ne (M : CosseratMaterial) {i j : Fin 3} (h : i ≠ j) :
-    inertiaInvSqrtMatrix M i j = 0 := by rw [inertiaInvSqrtMatrix_def]; exact diagonal_apply_ne _ h
+    inertiaInvSqrtMatrix M i j = 0 := by
+  rw [inertiaInvSqrtMatrix_def M]; exact diagonal_apply_ne _ h
 theorem isSymm_inertiaInvSqrtMatrix (M : CosseratMaterial) : (inertiaInvSqrtMatrix M).IsSymm := by
-  rw [inertiaInvSqrtMatrix_def]; exact isSymm_diagonal _
+  rw [inertiaInvSqrtMatrix_def M]; exact isSymm_diagonal _
 
 /-- Under `HasPositiveInertia` and `0 < M.μ_e`, `(Î^{1/2})² = Î`. -/
 theorem inertiaSqrtMatrix_mul_self {M : CosseratMaterial} (hI : M.HasPositiveInertia)
@@ -1267,6 +1303,7 @@ theorem inertiaInvSqrtMatrix_mul_sqrt {M : CosseratMaterial} (hI : M.HasPositive
 
 /-- Unscaled `3 × 3` antiplane acoustic dispersion matrix `Q₂(ξ, k)` for propagation direction
 `ξ = (ξ₀, ξ₁, 0)` and wave number `k`. -/
+@[nolint defsWithUnderscore]
 def acousticMatrixQ2 (M : CosseratMaterial) (ξ : Fin 3 → ℝ) (k : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of
     ![![k ^ 2 * (M.μ_e + M.μ_c), -2 * M.μ_c * k * ξ 1, 2 * M.μ_c * k * ξ 0],
@@ -1316,6 +1353,7 @@ theorem isSymm_acousticMatrixQ2 (M : CosseratMaterial) (ξ : Fin 3 → ℝ) (k :
 
 /-- Inertia-normalized antiplane acoustic dispersion matrix
 `Q̃₂(ξ, k) = Î^{-1/2} Q₂(ξ, k) Î^{-1/2}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def acousticMatrixTildeQ2 (M : CosseratMaterial) (ξ : Fin 3 → ℝ)
     (k : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   inertiaInvSqrtMatrix M * acousticMatrixQ2 M ξ k * inertiaInvSqrtMatrix M

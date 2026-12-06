@@ -11,17 +11,17 @@ The notes below record minor mathematical and typographical discrepancies encoun
 - **Source statement**: In Section 3.1.1 (`Allee_effect_in_prey_arxiv.tex`, line 192), the paper states that $T^2(E_1) = 4 D(E_1)$ holds at
   $$\tilde{a} = -\ln(1 + d - \epsilon).$$
 - **Note**: For $J(E_1)$, $T(E_1) = \epsilon - d - 1 + e^{-a}$ and $D(E_1) = (d - \epsilon)(1 - e^{-a})$, so
-  $$T^2(E_1) - 4 D(E_1) = \bigl((d - \epsilon) - (1 - e^{-a})\bigr)^2.$$
+  $$T^2(E_1) - 4 D(E_1) = \bigl((d - \epsilon) - (1 - e^{-a})\bigr)^2 \ge 0.$$
   Setting this to zero yields $1 - e^{-a} = d - \epsilon$, i.e. $e^{-a} = 1 + \epsilon - d$ and
   $$\tilde{a} = -\ln(1 + \epsilon - d)$$
-  (requiring $0 < d - \epsilon < 1$ so that $\tilde{a} > 0$). When $d > \epsilon$, $1 + d - \epsilon > 1$, so $-\ln(1 + d - \epsilon) < 0$ violates $a > 0$ and fails to solve $T^2(E_1) = 4 D(E_1)$.
-- **Formalization & counterexample**: Proved the exact discriminant identity and amended threshold in `typeIJacobianE1_discriminant_eq` and `typeIJacobianE1_discriminant_zero_iff` (`Papers/arxiv_2503_01250/HollingTypeI.lean`), with a concrete counterexample at $a = \ln 2, \epsilon = 1/2, d = 1$ in `erratum_sec3_discriminant_threshold` (`Papers/arxiv_2503_01250/NumericalBenchmarks.lean`).
+  (requiring $0 < d - \epsilon < 1$ so that $\tilde{a} > 0$). Moreover, because $T^2(E_1) - 4 D(E_1) \ge 0$ holds identically for all $a > 0$, $J(E_1)$ always has real eigenvalues and never transitions from a stable node to stable spirals on either side of $\tilde{a}$. When $d > \epsilon$, $1 + d - \epsilon > 1$, so $-\ln(1 + d - \epsilon) < 0$ violates $a > 0$ and fails to solve $T^2(E_1) = 4 D(E_1)$.
+- **Formalization & counterexample**: Proved the exact discriminant identity, global nonnegativity, real eigenvalues, negativity of the printed threshold for $d > \epsilon$, and amended threshold in `typeIJacobianE1_discriminant_eq`, `typeIJacobianE1_discriminant_nonneg`, `typeIJacobianE1_eigenvalues_real`, `typeIJacobianE1_printed_threshold_neg`, and `typeIJacobianE1_discriminant_zero_iff` (`Papers/arxiv_2503_01250/HollingTypeI.lean`), with a concrete counterexample at $a = \ln 2, \epsilon = 1/2, d = 1$ in `erratum_sec3_discriminant_threshold` (`Papers/arxiv_2503_01250/NumericalBenchmarks.lean`).
 
 ### 2. Intermediate Rescaling Factor in Holling Type-II (Section 4, lines 267–268)
 
 - **Source statement**: Substituting $x = \mu N, y = \nu P, t = \beta T$ into the dimensional Holling type-II system (`Allee_effect_in_prey_arxiv.tex`, lines 256–257) is written on lines 267–268 with denominator $1 + \frac{A\bar{h}}{\mu}x$, followed on line 282 by $h = A\bar{h}K$ with $\mu = 1/K$.
 - **Note**: Under $x = \mu N$, $1 + \bar{h}N$ rescales to $1 + \frac{\bar{h}}{\mu}x$ (matching $h = \bar{h}K$ when the dimensional functional response is $\frac{ANP}{1 + \bar{h}N}$, or matching $h = A\bar{h}K$ if the dimensional saturation term is written $1 + A\bar{h}N$).
-- **Formalization**: `TypeIIParams.ofDim` and `dimTypeII_trajectory_iff` (`Papers/arxiv_2503_01250/Defs.lean`) define $h = \bar{h}K$ so that the dimensional system in lines 256–257 transforms identically into the non-dimensional system in lines 278–279.
+- **Formalization**: `TypeIIParams.ofDim` and `dimTypeII_trajectory_iff` (`Papers/arxiv_2503_01250/Defs.lean`) define $h = \bar{h}K$ so that the dimensional system in lines 256–257 transforms identically into the non-dimensional system in lines 278–279, and `erratum_sec4_typeII_rescaling_counterexample` (`Papers/arxiv_2503_01250/NumericalBenchmarks.lean`) verifies that setting $h = A\bar{h}K$ breaks rescaling when $A \ne 1$.
 
 ### 3. Sign Condition on $1 + 2hx^* - h$ in the Divided Hopf Equation (Section 4.1.2, lines 338–354)
 
@@ -29,7 +29,7 @@ The notes below record minor mathematical and typographical discrepancies encoun
   $$e^{a_0 x^*} - 1 = \frac{(1 - x^*)(1 + h x^*)}{1 + 2hx^* - h} a_0,$$
   and the existence of a positive root $a_0 = a_H$ is equated with $x^* \le \frac{(1 - x^*)(1 + h x^*)}{1 + 2hx^* - h}$, i.e. $\epsilon \ge \epsilon_{\mathrm{critical}}$.
 - **Note**: When $h > 1$ and $\epsilon \ge d h\bigl(1 + \frac{2}{h - 1}\bigr) > \epsilon_{\mathrm{critical}}$, one has $1 + 2hx^* - h \le 0$. In that regime, dividing by $1 + 2hx^* - h$ either divides by zero or reverses the inequality, $T(E^*) > 0$ holds for every $a > 0$, and no positive root $a_H$ exists. Moreover, at the boundary equality $\epsilon = \epsilon_{\mathrm{critical}}$ (with $1 + 2hx^* - h > 0$), $a_0 = 0$ is the unique nonnegative root and a strictly positive root $a_H > 0$ exists only for strict inequality $\epsilon > \epsilon_{\mathrm{critical}}$.
-- **Formalization & counterexample**: `typeII_trace_zero_iff`, `typeII_hopf_slope_cond_iff_epsCritical`, `typeII_existsUnique_hopfThreshold`, and `typeII_hopfThreshold_dichotomy` (`Papers/arxiv_2503_01250/HollingTypeII.lean`) state the divided equation and Hopf threshold under $0 < 1 + 2hx^* - h$ and $\epsilon > \epsilon_{\mathrm{critical}}$, while `typeII_trace_pos_of_nonpos_denom` covers $1 + 2hx^* - h \le 0$. A concrete counterexample at $a = 1, \epsilon = 7, d = 1, h = 2$ (where $\epsilon > \epsilon_{\mathrm{critical}}$ yet $1 + 2hx^* - h = -1/5 < 0$ and $T(E^*) > 0$) is proved in `erratum_sec4_nonpos_denom_counterexample` (`Papers/arxiv_2503_01250/NumericalBenchmarks.lean`).
+- **Formalization & counterexample**: `typeII_trace_zero_iff`, `typeII_hopf_slope_cond_iff_epsCritical`, `typeII_existsUnique_hopfThreshold`, and `typeII_hopfThreshold_dichotomy` (`Papers/arxiv_2503_01250/HollingTypeII.lean`) state the divided equation and Hopf threshold under $0 < 1 + 2hx^* - h$ and $\epsilon > \epsilon_{\mathrm{critical}}$, while `typeII_trace_pos_of_nonpos_denom` and `typeII_hopfDenom_nonpos_iff` cover $1 + 2hx^* - h \le 0$. A concrete counterexample at $a = 1, \epsilon = 7, d = 1, h = 2$ (where $\epsilon > \epsilon_{\mathrm{critical}}$ yet $1 + 2hx^* - h = -1/5 < 0$ and $T(E^*) > 0$) is proved in `erratum_sec4_nonpos_denom_counterexample` (`Papers/arxiv_2503_01250/NumericalBenchmarks.lean`).
 
 ### 4. Numerical Value of $a_H$ Reported Beside Figure 4(c) (Section 4.2, line 397)
 
@@ -45,7 +45,7 @@ The notes below record minor mathematical and typographical discrepancies encoun
 - **Source**: https://arxiv.org/abs/2503.01250 (`arXiv:2503.01250v1`); arXiv q-bio.PE (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
@@ -70,7 +70,6 @@ All declarations in this formalization are proved under standard Lean axioms (`p
 
 ## Module Map
 
-- [`Papers/arxiv_2503_01250.lean`](Papers/arxiv_2503_01250/): root module re-exporting all submodules.
 - [`Papers/arxiv_2503_01250/Defs.lean`](Papers/arxiv_2503_01250/Defs.lean): Allee function, dimensional/non-dimensional systems, trajectory equivalences, equilibria, and thresholds $\epsilon_0, \epsilon_{\mathrm{critical}}$.
 - [`Papers/arxiv_2503_01250/HollingTypeI.lean`](Papers/arxiv_2503_01250/HollingTypeI.lean): Section 3.1 equilibrium, Jacobian, stability, discriminant, and Hopf threshold proofs.
 - [`Papers/arxiv_2503_01250/HollingTypeII.lean`](Papers/arxiv_2503_01250/HollingTypeII.lean): Section 4.1 equilibrium, Jacobian, stability, $\epsilon_{\mathrm{critical}}$, and Hopf threshold proofs.

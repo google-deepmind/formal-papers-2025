@@ -3,23 +3,11 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi, Marcus
    Hutter, Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic Information Theory
-   Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
+   Approach", arXiv:2507.04780v2, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi,
-Marcus Hutter, and Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic
-Information Theory Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780.
-Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties
-(see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Computability.KolmogorovComplexity.Kraft
@@ -29,18 +17,18 @@ public import Papers.arxiv_2507_04780.PrefixCodes
 public import Papers.arxiv_2507_04780.IntervalMaps
 
 /-!
-# Rational Interval Map Bounds, Rank Collapse, and Algorithmic Probability
+# Rational Interval Map Bounds, Rank Collapse, Expected Rank, and Algorithmic Probability
 
 Formalization of the rational tent and Bernoulli doubling complexity bounds, typical candidate
-lower bounds, rank collapse with vanishing simpler-candidate fraction, and algorithmic probability
-variational equivalence from Sections IV.2, IV.3, and IV.5 of Kamal Dingle, Boumediene Hamzi,
-Marcus Hutter, and Houman Owhadi, *Retrodicting Chaotic Systems: An Algorithmic Information Theory
-Approach*, `arXiv:2507.04780` (`main_PhysD_revision.tex`), proved
-under standard Lean axioms.
+lower bounds, rank collapse with vanishing simpler-candidate fraction, expected rank formulas, and
+algorithmic probability trajectory-complexity reduction from Sections IV.B, IV.C, IV.D, and IV.F
+of Kamal Dingle, Boumediene Hamzi, Marcus Hutter, and Houman Owhadi, *Retrodicting Chaotic Systems:
+An Algorithmic Information Theory Approach*, `arXiv:2507.04780v2` (`main_PhysD_revision.tex`),
+proved under standard Lean axioms.
 
 ## Main declarations
 
-* Section IV.2 (Rational tent and Bernoulli doubling complexity bounds):
+* Section IV.B (Rational tent and Bernoulli doubling complexity bounds):
   `Papers.arxiv_2507_04780.tentMapRat`,
   `Papers.arxiv_2507_04780.tentPreimageRat`,
   `Papers.arxiv_2507_04780.betaMapTwoRat`,
@@ -49,13 +37,17 @@ under standard Lean axioms.
   `Papers.arxiv_2507_04780.prefixComplexityOf_tentPreimageRat_le`,
   `Papers.arxiv_2507_04780.prefixComplexityOf_iterate_betaMapTwoRat_le`,
   `Papers.arxiv_2507_04780.prefixComplexityOf_bernoulliPreimageRat_le`.
-* Section IV.2 & IV.3 (Complexity lower bounds, rank collapse, and vanishing simpler-candidate
-  fraction):
+* Section IV.B, IV.C & IV.D (Complexity lower bounds, rank collapse, expected rank, and vanishing
+  simpler-candidate fraction):
   `Papers.arxiv_2507_04780.card_filter_prefixComplexity_le`,
   `Papers.arxiv_2507_04780.card_filter_prefixComplexity_lt`,
   `Papers.arxiv_2507_04780.fraction_ge_sub_prefixComplexity_gt`,
   `Papers.arxiv_2507_04780.strictRank_prefixComplexity_le`,
   `Papers.arxiv_2507_04780.tieBrokenRank_prefixComplexity_le`,
+  `Papers.arxiv_2507_04780.expectedRank_uniform_Icc`,
+  `Papers.arxiv_2507_04780.expectedRank_uniform_two_pow`,
+  `Papers.arxiv_2507_04780.expectedRank_uniformFintype_tieBrokenRank_two_pow`,
+  `Papers.arxiv_2507_04780.expectedRank_tieBrokenRank_prefixComplexity_le`,
   `Papers.arxiv_2507_04780.sub_prefixComplexity_le_rankBitsSaved`,
   `Papers.arxiv_2507_04780.survivalCodeLength_logSurv_tieBrokenRank_lt`,
   `Papers.arxiv_2507_04780.exists_isPrefixFreeCode_logSurv_tieBrokenRank_bound`,
@@ -64,13 +56,20 @@ under standard Lean axioms.
   `Papers.arxiv_2507_04780.tendsto_retrodictionCandidatesOn_fraction_lt_zero`,
   `Papers.arxiv_2507_04780.tendsto_tentPreimageRat_fraction_lt_zero`,
   `Papers.arxiv_2507_04780.tendsto_bernoulliPreimageRat_fraction_lt_zero`.
-* Section IV.5 (Algorithmic probability and conditional trajectory complexity):
+* Section IV.F (Algorithmic probability and conditional trajectory complexity):
   `Papers.arxiv_2507_04780.IsConsistentTrajectory`,
+  `Papers.arxiv_2507_04780.IsDynamicalTrajectory`,
+  `Papers.arxiv_2507_04780.isDynamicalTrajectory_range_iff`,
   `Papers.arxiv_2507_04780.minTrajectoryComplexityCond`,
   `Papers.arxiv_2507_04780.minTrajectoryComplexity`,
+  `Papers.arxiv_2507_04780.minDynamicalTrajectoryComplexityCond`,
+  `Papers.arxiv_2507_04780.minDynamicalTrajectoryComplexity`,
   `Papers.arxiv_2507_04780.prefixComplexityCondOf_pair_map_eq`,
   `Papers.arxiv_2507_04780.orbitList`,
   `Papers.arxiv_2507_04780.prefixComplexityCond_orbitList_given_nat_eq`,
+  `Papers.arxiv_2507_04780.prefixComplexityCond_orbitList_given_pair_nat_eq`,
+  `Papers.arxiv_2507_04780.minDynamicalTrajectoryComplexityCond_range_eq_sInf`,
+  `Papers.arxiv_2507_04780.minDynamicalTrajectoryComplexityCond_range_given_target_eq_sInf`,
   `Papers.arxiv_2507_04780.prefixComplexityOf_orbitList_le`,
   `Papers.arxiv_2507_04780.algoPosteriorWeight`,
   `Papers.arxiv_2507_04780.sum_algoPosteriorWeight_le_one`,
@@ -78,25 +77,27 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780`):
-* Section IV.2 (lines 320–355), Eqs. (10)–(16): explicit forward and preimage complexity upper
+Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780v2`):
+* Section IV.B (lines 338–379), Eqs. (10)–(16): explicit forward and preimage complexity upper
   bounds for the rational tent and Bernoulli doubling maps, typical candidate complexity lower
   bound $> 1 - 2^{-c}$, sublevel counting bound $< 2^{K(x_0)}$, rank collapse, and vanishing
   fraction $2^{K(x_0)} / m \to 0$.
-* Section IV.3 (lines 358–370): ranking candidates by complexity to bound log-rank and bits saved.
-* Section IV.5 (`\label{sec:aparg}`, lines 391–423), Eqs. (17)–(19): trajectory complexity
-  minimization over unknown indices $U \subseteq \{0, \dots, n\}$, conditional and unconditional
-  reductions $K(x, g(x) \mid y) =^+ K(x \mid y)$,
-  $K(x_0, \dots, x_n \mid n) =^+ K(x_0 \mid n)$, and
-  $K(x_0, \dots, x_n) \le K(x_0) + K(n) + O(1)$, and algorithmic posterior weighting
-  $2^{-K(x \mid y)}$.
+* Section IV.C (lines 392–402): ranking candidates by complexity to bound log-rank and bits saved.
+* Section IV.D (lines 404–423), Eqs. (17)–(18): expected rank under uniform guessing
+  $\mathbb{E}[r] = (2^n + 1) / 2$ and under finite-complexity ranking
+  $\mathbb{E}[r] \le 2^{K(x_0)}$.
+* Section IV.F (lines 446–477), Eqs. (19)–(21): dynamically-constrained trajectory complexity
+  minimization over unknown indices $U = \{0, \dots, n - 1\}$ reducing to
+  $\min_{x_0 : f^n(x_0) = y} K(x_0 \mid y, g) + O(1)$, conditional and unconditional reductions
+  $K(x, g(x) \mid y) =^+ K(x \mid y)$, $K(x_0, \dots, x_n \mid n) =^+ K(x_0 \mid n)$, and
+  algorithmic posterior weighting $2^{-K(x \mid y)}$.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_04780
 
@@ -109,12 +110,12 @@ open scoped KolmogorovComplexity BigOperators Topology
 section RationalMaps
 
 /-- Computable rational tent map `if q ≤ 1 / 2 then 2 * q else 2 - 2 * q`. -/
-def tentMapRat (q : ℚ) : ℚ :=
+@[nolint defsWithUnderscore] def tentMapRat (q : ℚ) : ℚ :=
   if q ≤ 1 / 2 then 2 * q else 2 - 2 * q
 
 /-- Definitional unfolding of `tentMapRat`. -/
 lemma tentMapRat_def (q : ℚ) :
-    tentMapRat q = if q ≤ 1 / 2 then 2 * q else 2 - 2 * q := rfl
+    tentMapRat q = if q ≤ 1 / 2 then 2 * q else 2 - 2 * q := by rfl
 
 /-- `tentMapRat` maps `[0, 1]` into `[0, 1]`. -/
 lemma tentMapRat_mem_Icc {q : ℚ} (hq : q ∈ Icc (0 : ℚ) 1) : tentMapRat q ∈ Icc (0 : ℚ) 1 := by
@@ -147,13 +148,13 @@ theorem tentMapRat_iterate_cast_eq {q : ℚ} (hq : q ∈ Icc (0 : ℚ) 1) (n : �
       ih (tentMapRat_mem_Icc hq), tentMapRat_cast_eq]
 
 /-- Computable `k`-th preimage of `y : ℚ` under `tentMapRat^[n]`. -/
-def tentPreimageRat (n : ℕ) (y : ℚ) (k : ℕ) : ℚ :=
+@[nolint defsWithUnderscore] def tentPreimageRat (n : ℕ) (y : ℚ) (k : ℕ) : ℚ :=
   if Even k then ((k : ℚ) + y) / (2 : ℚ) ^ n else ((k : ℚ) + 1 - y) / (2 : ℚ) ^ n
 
 /-- Definitional unfolding of `tentPreimageRat`. -/
 lemma tentPreimageRat_def (n : ℕ) (y : ℚ) (k : ℕ) :
     tentPreimageRat n y k =
-      if Even k then ((k : ℚ) + y) / (2 : ℚ) ^ n else ((k : ℚ) + 1 - y) / (2 : ℚ) ^ n := rfl
+      if Even k then ((k : ℚ) + y) / (2 : ℚ) ^ n else ((k : ℚ) + 1 - y) / (2 : ℚ) ^ n := by rfl
 
 /-- Real-cast compatibility between `tentPreimageRat` and `tentPreimage`. -/
 theorem tentPreimageRat_cast_eq (n : ℕ) (y : ℚ) (k : Fin (2 ^ n)) :
@@ -178,11 +179,11 @@ theorem iterate_tentMapRat_tentPreimageRat (n : ℕ) {y : ℚ} (hy : y ∈ Icc (
   exact iterate_tentMap_tentPreimage n ⟨by exact_mod_cast hy.1, by exact_mod_cast hy.2⟩ ⟨k, hk⟩
 
 /-- Computable rational Bernoulli doubling map `2 * q - ⌊2 * q⌋`. -/
-def betaMapTwoRat (q : ℚ) : ℚ :=
+@[nolint defsWithUnderscore] def betaMapTwoRat (q : ℚ) : ℚ :=
   2 * q - ⌊2 * q⌋
 
 /-- Definitional unfolding of `betaMapTwoRat`. -/
-lemma betaMapTwoRat_def (q : ℚ) : betaMapTwoRat q = 2 * q - ⌊2 * q⌋ := rfl
+lemma betaMapTwoRat_def (q : ℚ) : betaMapTwoRat q = 2 * q - ⌊2 * q⌋ := by rfl
 
 /-- `betaMapTwoRat q` always lies in `[0, 1)`. -/
 lemma betaMapTwoRat_mem_Ico (q : ℚ) : betaMapTwoRat q ∈ Ico (0 : ℚ) 1 := by
@@ -209,12 +210,12 @@ theorem betaMapTwoRat_iterate_cast_eq (q : ℚ) (n : ℕ) :
     rw [Function.iterate_succ_apply, Function.iterate_succ_apply, ih, betaMapTwoRat_cast_eq]
 
 /-- Computable `k`-th preimage of `y : ℚ` under `betaMapTwoRat^[n]`. -/
-def bernoulliPreimageRat (n : ℕ) (y : ℚ) (k : ℕ) : ℚ :=
+@[nolint defsWithUnderscore] def bernoulliPreimageRat (n : ℕ) (y : ℚ) (k : ℕ) : ℚ :=
   ((k : ℚ) + y) / (2 : ℚ) ^ n
 
 /-- Definitional unfolding of `bernoulliPreimageRat`. -/
 lemma bernoulliPreimageRat_def (n : ℕ) (y : ℚ) (k : ℕ) :
-    bernoulliPreimageRat n y k = ((k : ℚ) + y) / (2 : ℚ) ^ n := rfl
+    bernoulliPreimageRat n y k = ((k : ℚ) + y) / (2 : ℚ) ^ n := by rfl
 
 /-- Real-cast compatibility between `bernoulliPreimageRat` and `bernoulliPreimage`. -/
 theorem bernoulliPreimageRat_cast_eq (n : ℕ) (y : ℚ) (k : Fin (2 ^ n)) :
@@ -249,53 +250,35 @@ theorem computable_rat_floor : Computable (Int.floor : ℚ → ℤ) := by
       (primrec_int_ofNat.comp (Primrec.nat_div.comp Primrec.snd (Primrec.snd.comp Primrec.fst))).to₂
       (primrec_int_negSucc.comp
         (Primrec.nat_div.comp Primrec.snd (Primrec.snd.comp Primrec.fst))).to₂
-  have hdiv : Computable (fun q : ℚ ↦ floorDivZ (q.num, q.den)) :=
-    hdivZ.to_comp.comp (computable_rat_num.pair computable_rat_den)
-  refine hdiv.of_eq fun q ↦ ?_
-  symm
-  rw [Int.floor_eq_iff]
+  refine (hdivZ.to_comp.comp (computable_rat_num.pair computable_rat_den)).of_eq fun q ↦ ?_
+  symm; rw [Int.floor_eq_iff]
   have hden_pos_Q : (0 : ℚ) < (q.den : ℚ) := Nat.cast_pos.mpr q.den_pos
   rcases hnum : q.num with m | m
   · have hfl : floorDivZ (Int.ofNat m, q.den) = ↑(m / q.den) := rfl
     rw [hfl]
-    rw [Int.ofNat_eq_natCast] at hnum
-    have h1Z : (((m / q.den : ℕ) : ℤ) : ℚ) * (q.den : ℚ) ≤ ((m : ℤ) : ℚ) := by
+    have h1Z : (((m / q.den : ℕ) : ℤ) : ℚ) * q.den ≤ ((m : ℤ) : ℚ) := by
       exact_mod_cast Nat.div_mul_le_self m q.den
-    have hlt : m < (m / q.den + 1) * q.den := by
-      rw [Nat.add_one_mul]
-      exact Nat.lt_div_mul_add q.den_pos
-    have h2Z : ((m : ℤ) : ℚ) < ((((m / q.den : ℕ) : ℤ) + 1) : ℚ) * (q.den : ℚ) := by
-      exact_mod_cast hlt
-    refine ⟨?_, ?_⟩
-    · rw [← le_div_iff₀ hden_pos_Q] at h1Z
-      rw [← hnum, Rat.num_div_den q] at h1Z
-      exact h1Z
-    · rw [← div_lt_iff₀ hden_pos_Q] at h2Z
-      rw [← hnum, Rat.num_div_den q] at h2Z
-      exact h2Z
+    have h2Z : ((m : ℤ) : ℚ) < ((((m / q.den : ℕ) : ℤ) + 1) : ℚ) * q.den := by
+      exact_mod_cast (show m < (m / q.den + 1) * q.den by
+        rw [Nat.add_one_mul]; exact Nat.lt_div_mul_add q.den_pos)
+    rw [← le_div_iff₀ hden_pos_Q] at h1Z; rw [← div_lt_iff₀ hden_pos_Q] at h2Z
+    rw [Int.ofNat_eq_natCast] at hnum
+    rw [← hnum, Rat.num_div_den q] at h1Z h2Z
+    exact ⟨h1Z, h2Z⟩
   · have hfl : floorDivZ (Int.negSucc m, q.den) = Int.negSucc (m / q.den) := rfl
     rw [hfl]
     have hlt : m / q.den * q.den < m + 1 := Nat.lt_succ_of_le (Nat.div_mul_le_self m q.den)
-    have h1Z : (Int.negSucc m : ℚ) < ((Int.negSucc (m / q.den) + 1 : ℤ) : ℚ) * (q.den : ℚ) := by
-      rw [Int.cast_negSucc, Int.cast_add, Int.cast_negSucc]
-      have h1Q : ((m / q.den : ℕ) : ℚ) * (q.den : ℚ) < (m : ℚ) + 1 := by exact_mod_cast hlt
-      push_cast
-      linarith
     have hle : m + 1 ≤ (m / q.den + 1) * q.den := by
-      rw [Nat.add_one_mul]
-      exact Nat.succ_le_of_lt (Nat.lt_div_mul_add q.den_pos)
-    have h2Z : ((Int.negSucc (m / q.den) : ℤ) : ℚ) * (q.den : ℚ) ≤ (Int.negSucc m : ℚ) := by
-      rw [Int.cast_negSucc, Int.cast_negSucc]
-      have h2Q : (m : ℚ) + 1 ≤ (((m / q.den : ℕ) : ℚ) + 1) * (q.den : ℚ) := by exact_mod_cast hle
-      push_cast
-      linarith
-    refine ⟨?_, ?_⟩
-    · rw [← le_div_iff₀ hden_pos_Q] at h2Z
-      rw [← hnum, Rat.num_div_den q] at h2Z
-      exact h2Z
-    · rw [← div_lt_iff₀ hden_pos_Q] at h1Z
-      rw [← hnum, Rat.num_div_den q] at h1Z
-      simpa using h1Z
+      rw [Nat.add_one_mul]; exact Nat.succ_le_of_lt (Nat.lt_div_mul_add q.den_pos)
+    have h1Q : ((m / q.den : ℕ) : ℚ) * q.den < (m : ℚ) + 1 := by exact_mod_cast hlt
+    have h2Q : (m : ℚ) + 1 ≤ (((m / q.den : ℕ) : ℚ) + 1) * q.den := by exact_mod_cast hle
+    have h1Z : (Int.negSucc m : ℚ) < ((Int.negSucc (m / q.den) + 1 : ℤ) : ℚ) * q.den := by
+      rw [Int.cast_negSucc, Int.cast_add, Int.cast_negSucc]; push_cast; linarith
+    have h2Z : ((Int.negSucc (m / q.den) : ℤ) : ℚ) * q.den ≤ (Int.negSucc m : ℚ) := by
+      rw [Int.cast_negSucc, Int.cast_negSucc]; push_cast; linarith
+    rw [← le_div_iff₀ hden_pos_Q] at h2Z; rw [← div_lt_iff₀ hden_pos_Q] at h1Z
+    rw [← hnum, Rat.num_div_den q] at h1Z h2Z
+    exact ⟨h2Z, by simpa using h1Z⟩
 
 /-- `tentMapRat : ℚ → ℚ` is computable. -/
 theorem computable_tentMapRat : Computable tentMapRat := by
@@ -306,38 +289,28 @@ theorem computable_tentMapRat : Computable tentMapRat := by
       cases h : p.2 - p.1 with
       | ofNat m =>
         have hle : p.1 ≤ p.2 := sub_nonneg.mp (h ▸ Int.natCast_nonneg m)
-        simp only [hle, decide_true]
-        rfl
+        simp only [hle, decide_true]; rfl
       | negSucc m =>
         have hlt : p.2 < p.1 := sub_neg.mp (h ▸ Int.negSucc_lt_zero m)
-        simp only [not_le.mpr hlt, decide_false]
-        rfl
+        simp only [not_le.mpr hlt, decide_false]; rfl
   have hle : Computable (fun q : ℚ ↦ decide (2 * q.num ≤ (q.den : ℤ))) :=
-    hleZ.to_comp.comp
-      ((primrec_int_mul.to_comp.comp (Computable.const (2 : ℤ)) computable_rat_num).pair
-        (primrec_int_ofNat.to_comp.comp computable_rat_den))
+    hleZ.to_comp.comp ((primrec_int_mul.to_comp.comp (Computable.const (2 : ℤ))
+      computable_rat_num).pair (primrec_int_ofNat.to_comp.comp computable_rat_den))
   have h2q : Computable (fun q : ℚ ↦ (2 : ℚ) * q) :=
     computable_rat_mul.comp (Computable.const (2 : ℚ)) Computable.id
-  have hsub : Computable (fun q : ℚ ↦ (2 : ℚ) - 2 * q) :=
-    computable_rat_sub.comp (Computable.const (2 : ℚ)) h2q
-  refine (Computable.cond hle h2q hsub).of_eq fun q ↦ ?_
+  refine (Computable.cond hle h2q (computable_rat_sub.comp (Computable.const (2 : ℚ)) h2q)).of_eq
+    fun q ↦ ?_
   have hden_pos : (0 : ℚ) < (q.den : ℚ) := Nat.cast_pos.mpr q.den_pos
   have hiff : 2 * q.num ≤ (q.den : ℤ) ↔ q ≤ 1 / 2 := by
     conv_rhs => rw [← Rat.num_div_den q]
     rw [div_le_div_iff₀ hden_pos (by norm_num : (0 : ℚ) < 2)]
     constructor
-    · intro h
-      have h' : ((2 * q.num : ℤ) : ℚ) ≤ ((q.den : ℤ) : ℚ) := Int.cast_le.mpr h
-      push_cast at h'
-      linarith
-    · intro h
-      have h' : ((2 * q.num : ℤ) : ℚ) ≤ ((q.den : ℤ) : ℚ) := by push_cast; linarith
-      exact Int.cast_le.mp h'
+    · intro h; have h' : ((2 * q.num : ℤ) : ℚ) ≤ q.den := Int.cast_le.mpr h
+      push_cast at h'; linarith
+    · intro h; exact Int.cast_le.mp (show ((2 * q.num : ℤ) : ℚ) ≤ q.den by push_cast; linarith)
   by_cases h : 2 * q.num ≤ (q.den : ℤ)
-  · have h2 := hiff.mp h
-    simp only [cond_eq_ite, decide_eq_true_eq, tentMapRat_def, h, ↓reduceIte, h2]
-  · have h2 := mt hiff.mpr h
-    simp only [cond_eq_ite, decide_eq_true_eq, tentMapRat_def, h, ↓reduceIte, h2]
+  · simp only [cond_eq_ite, decide_eq_true_eq, tentMapRat_def, h, ↓reduceIte, hiff.mp h]
+  · simp only [cond_eq_ite, decide_eq_true_eq, tentMapRat_def, h, ↓reduceIte, mt hiff.mpr h]
 
 /-- `tentPreimageRat` is computable jointly in `((n, y), k)`. -/
 theorem computable_tentPreimageRat :
@@ -538,32 +511,20 @@ theorem fraction_ge_sub_prefixComplexity_gt {α : Type*} {C : Finset α} {ι : �
   have hpart : S.card + T.card = C.card := by
     rw [← Finset.card_filter_add_card_filter_not (s := C)
       (p := fun x ↦ prefixComplexity (ι x) < n - c)]
-    congr 2
-    ext x
-    simp [T, not_lt]
+    congr 2; ext x; simp [T, not_lt]
   have hS_lt : (S.card : ℝ) < (2 : ℝ) ^ (n - c) := by
     exact_mod_cast card_filter_prefixComplexity_lt C ι hι (n - c)
-  have hC_pos : (0 : ℝ) < C.card := by
-    have h2 : 0 < 2 ^ n := Nat.one_le_two_pow
-    exact_mod_cast h2.trans_le hcard
+  have hC_pos : (0 : ℝ) < C.card := by exact_mod_cast le_trans Nat.one_le_two_pow hcard
   have hpow_le : (2 : ℝ) ^ n ≤ C.card := by exact_mod_cast hcard
-  have hfrac_lt : (S.card : ℝ) / (C.card : ℝ) < (2 : ℝ) ^ (n - c) / (2 : ℝ) ^ n := by
-    have h1 : (S.card : ℝ) / (C.card : ℝ) < (2 : ℝ) ^ (n - c) / (C.card : ℝ) :=
-      div_lt_div_of_pos_right hS_lt hC_pos
-    have h2 : (2 : ℝ) ^ (n - c) / (C.card : ℝ) ≤ (2 : ℝ) ^ (n - c) / (2 : ℝ) ^ n :=
-      div_le_div_of_nonneg_left (by positivity) (by positivity) hpow_le
-    exact h1.trans_le h2
+  have hfrac_lt : (S.card : ℝ) / C.card < (2 : ℝ) ^ (n - c) / (2 : ℝ) ^ n :=
+    (div_lt_div_of_pos_right hS_lt hC_pos).trans_le
+      (div_le_div_of_nonneg_left (by positivity) (by positivity) hpow_le)
   have hzpow : (2 : ℝ) ^ (n - c) / (2 : ℝ) ^ n = (2 : ℝ) ^ (-(c : ℤ)) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_sub₀ two_ne_zero]
-    congr 1
-    omega
-  have hsum_frac : (T.card : ℝ) / (C.card : ℝ) = 1 - (S.card : ℝ) / (C.card : ℝ) := by
-    have hR : (S.card : ℝ) + (T.card : ℝ) = C.card := by exact_mod_cast hpart
-    field_simp [hC_pos.ne']
-    linarith
-  rw [hsum_frac]
-  rw [hzpow] at hfrac_lt
-  linarith
+    rw [← zpow_natCast, ← zpow_natCast, ← zpow_sub₀ two_ne_zero]; congr 1; omega
+  have hsum_frac : (T.card : ℝ) / C.card = 1 - (S.card : ℝ) / C.card := by
+    have hR : (S.card : ℝ) + T.card = C.card := by exact_mod_cast hpart
+    field_simp [hC_pos.ne']; linarith
+  rw [hsum_frac]; rw [hzpow] at hfrac_lt; linarith
 
 /-- Strict complexity rank of `x₀` in `C` is at most `2 ^ K(ι x₀)`. -/
 theorem strictRank_prefixComplexity_le {α : Type*} (C : Finset α) (ι : α → List Bool)
@@ -582,8 +543,7 @@ theorem tieBrokenRank_prefixComplexity_le {α : Type*} [LinearOrder α] {C : Fin
   let score : α → ℕ := fun x ↦ prefixComplexity (ι x)
   let F := C.filter (fun z ↦ score z < score x₀ ∨ (score z = score x₀ ∧ z < x₀))
   have hxF : x₀ ∉ F := by
-    simp only [F, Finset.mem_filter]
-    rintro ⟨_, hlt | ⟨_, hlt⟩⟩ <;> exact lt_irrefl _ hlt
+    simp only [F, Finset.mem_filter]; rintro ⟨_, hlt | ⟨_, hlt⟩⟩ <;> exact lt_irrefl _ hlt
   have hsub : insert x₀ F ⊆ C.filter (fun z ↦ score z ≤ score x₀) := by
     intro z hz
     rcases Finset.mem_insert.mp hz with rfl | hzF
@@ -594,6 +554,88 @@ theorem tieBrokenRank_prefixComplexity_le {α : Type*} [LinearOrder α] {C : Fin
   have hcard := Finset.card_le_card hsub
   rw [Finset.card_insert_of_notMem hxF] at hcard
   convert hcard.trans (card_filter_prefixComplexity_le C ι hι (prefixComplexity (ι x₀)))
+
+private lemma sum_Icc_one_nat (m : ℕ) :
+    (∑ r ∈ Finset.Icc 1 m, (r : ℝ)) = (m : ℝ) * ((m : ℝ) + 1) / 2 := by
+  induction m with
+  | zero => simp
+  | succ k ih =>
+    rw [Finset.sum_Icc_succ_top (Nat.succ_pos k), ih]
+    push_cast
+    ring
+
+/-- **Section IV.D (`main_PhysD_revision.tex:410`)**: expected rank under uniform guessing over
+`{1, ..., m}` equals `(m + 1) / 2`. -/
+theorem expectedRank_uniform_Icc {m : ℕ} (hm : 1 ≤ m) :
+    ∑ r ∈ Finset.Icc 1 m, ((m : ℝ)⁻¹ * (r : ℝ)) = ((m : ℝ) + 1) / 2 := by
+  rw [← Finset.mul_sum, sum_Icc_one_nat]
+  have hm0 : (m : ℝ) ≠ 0 := by exact_mod_cast (Nat.succ_le_iff.mp hm).ne'
+  field_simp
+
+/-- **Section IV.D, Eq. (17) (`main_PhysD_revision.tex:410`)**: expected rank under uniform guessing
+over `2 ^ n` candidates equals `(2 ^ n + 1) / 2`. -/
+theorem expectedRank_uniform_two_pow (n : ℕ) :
+    ∑ r ∈ Finset.Icc (1 : ℕ) (2 ^ n), (((2 : ℝ) ^ n)⁻¹ * (r : ℝ)) = ((2 : ℝ) ^ n + 1) / 2 := by
+  simpa using expectedRank_uniform_Icc (m := 2 ^ n) Nat.one_le_two_pow
+
+/-- Expected `tieBrokenRank` under uniform sampling over a nonempty finite candidate set `C` equals
+`(C.card + 1) / 2`. -/
+theorem expectedRank_uniformFintype_tieBrokenRank {α β : Type*} [LinearOrder α] [LinearOrder β]
+    (C : Finset α) (hC : C.Nonempty) (score : α → β) :
+    have _ : Nonempty ↥C := hC.coe_sort
+    ∑ x : ↥C, (PMF.uniformFintype ↥C x).toReal * (tieBrokenRank C score x.1 : ℝ) =
+      ((C.card : ℝ) + 1) / 2 := by
+  have _ : Nonempty ↥C := hC.coe_sort
+  have hbij := bijOn_tieBrokenRank C score
+  have hsum_ranks : (∑ x ∈ C, (tieBrokenRank C score x : ℝ)) =
+      ∑ r ∈ Finset.Icc 1 C.card, (r : ℝ) := by
+    refine Finset.sum_bij (fun x _ ↦ tieBrokenRank C score x)
+      (fun x hx ↦ hbij.mapsTo hx) (fun x hx y hy hxy ↦ hbij.injOn hx hy hxy)
+      (fun r hr ↦ ?_) (fun _ _ ↦ rfl)
+    obtain ⟨x, hx, rfl⟩ := hbij.surjOn hr
+    exact ⟨x, hx, rfl⟩
+  have hpmf : ∀ x : ↥C, (PMF.uniformFintype ↥C x).toReal = (C.card : ℝ)⁻¹ := by
+    intro x
+    rw [PMF.uniformFintype_apply, ENNReal.toReal_inv, ENNReal.toReal_natCast, Fintype.card_coe]
+  dsimp only
+  simp_rw [hpmf, ← Finset.mul_sum]
+  rw [Finset.sum_coe_sort C (fun x ↦ (tieBrokenRank C score x : ℝ)), hsum_ranks,
+    sum_Icc_one_nat]
+  have hcard0 : (C.card : ℝ) ≠ 0 := by exact_mod_cast hC.card_pos.ne'
+  field_simp
+
+/-- **Section IV.D, Eq. (17) (`main_PhysD_revision.tex:410`)**: when `C.card = 2 ^ n`, expected
+`tieBrokenRank` under uniform sampling over `C` equals `(2 ^ n + 1) / 2`. -/
+theorem expectedRank_uniformFintype_tieBrokenRank_two_pow {α β : Type*} [LinearOrder α]
+    [LinearOrder β] {C : Finset α} (score : α → β) {n : ℕ} (hcard : C.card = 2 ^ n) :
+    have _ : Nonempty ↥C := (Finset.card_pos.mp (by rw [hcard]; positivity)).coe_sort
+    ∑ x : ↥C, (PMF.uniformFintype ↥C x).toReal * (tieBrokenRank C score x.1 : ℝ) =
+      ((2 : ℝ) ^ n + 1) / 2 := by
+  have hC : C.Nonempty := Finset.card_pos.mp (by rw [hcard]; positivity)
+  simpa [hcard] using expectedRank_uniformFintype_tieBrokenRank C hC score
+
+/-- **Section IV.D, Eq. (18) (`main_PhysD_revision.tex:419`)**: for any probability distribution `p`
+over tie-breaking linear orders `ord ω` on `α`, the expected complexity rank of `x₀ ∈ C` is at
+most `2 ^ K(ι x₀)`. -/
+theorem expectedRank_tieBrokenRank_prefixComplexity_le {α Ω : Type*} [Fintype Ω]
+    {C : Finset α} (ι : α → List Bool) (hι : Set.InjOn ι (C : Set α)) {x₀ : α} (hx₀ : x₀ ∈ C)
+    (p : PMF Ω) (ord : Ω → LinearOrder α) :
+    ∑ ω : Ω, (p ω).toReal *
+        (@tieBrokenRank α ℕ (ord ω).toLT _ C (fun x ↦ prefixComplexity (ι x)) x₀ : ℝ) ≤
+      (2 : ℝ) ^ prefixComplexity (ι x₀) := by
+  calc
+    ∑ ω : Ω, (p ω).toReal *
+        (@tieBrokenRank α ℕ (ord ω).toLT _ C (fun x ↦ prefixComplexity (ι x)) x₀ : ℝ)
+        ≤ ∑ ω : Ω, (p ω).toReal * ((2 : ℝ) ^ prefixComplexity (ι x₀)) := by
+          refine Finset.sum_le_sum fun ω _ ↦ mul_le_mul_of_nonneg_left ?_ ENNReal.toReal_nonneg
+          exact_mod_cast @tieBrokenRank_prefixComplexity_le α (ord ω) C ι hι x₀ hx₀
+    _ = (∑ ω : Ω, (p ω).toReal) * ((2 : ℝ) ^ prefixComplexity (ι x₀)) := by
+          rw [← Finset.sum_mul]
+    _ = (2 : ℝ) ^ prefixComplexity (ι x₀) := by
+          have hsum1 : ∑ ω : Ω, (p ω).toReal = 1 := by
+            have htsum : (∑ ω : Ω, p ω) = 1 := by simpa using p.tsum_coe
+            rw [← ENNReal.toReal_sum (fun ω _ ↦ p.apply_ne_top ω), htsum, ENNReal.toReal_one]
+          rw [hsum1, one_mul]
 
 /-- Plain rank code length of `x₀ ∈ C` is at most `K(ι x₀)` bits. -/
 theorem plainRankCodeLength_tieBrokenRank_prefixComplexity_le {α : Type*} [LinearOrder α]
@@ -680,10 +722,8 @@ theorem exists_isPrefixFreeCode_logSurv_tieBrokenRank_bound {α : Type*} [Linear
     (surv := logSurv C.card a) (m := C.card) (logSurv_zero hm1 ha).le (logSurv_self C.card a).ge
     fun r _ ↦ survivalProb_logSurv_pos hm1 ha (Finset.mem_Icc.mp ‹_›).1
   refine ⟨code, hpf, fun r hr ↦ ?_⟩
-  have h1 := (hlen r).2
-  have h2 := survivalCodeLength_logSurv_tieBrokenRank_lt ι hι hx₀ ha
-  rw [← hr] at h2
-  linarith
+  have h1 := (hlen r).2; have h2 := survivalCodeLength_logSurv_tieBrokenRank_lt ι hι hx₀ ha
+  rw [← hr] at h2; linarith
 
 /-- Vanishing fraction of candidates strictly simpler than `x₀` as candidate set size grows. -/
 theorem tendsto_fraction_lt_prefixComplexity_zero {α : Type*} (C_n : ℕ → Finset α)
@@ -694,19 +734,13 @@ theorem tendsto_fraction_lt_prefixComplexity_zero {α : Type*} (C_n : ℕ → Fi
         prefixComplexity (ι x₀))).card : ℝ) / ((C_n n).card : ℝ))
       Filter.atTop (nhds 0) := by
   classical
-  have hcardR : Filter.Tendsto (fun n ↦ ((C_n n).card : ℝ)) Filter.atTop Filter.atTop :=
-    tendsto_natCast_atTop_atTop.comp hcard
   have hub : Filter.Tendsto
       (fun n ↦ ((2 : ℝ) ^ prefixComplexity (ι x₀)) / ((C_n n).card : ℝ))
       Filter.atTop (nhds 0) :=
-    tendsto_const_nhds.div_atTop hcardR
+    tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.comp hcard)
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hub (fun n ↦ by positivity)
-    fun n ↦ ?_
-  have hnum : (((C_n n).filter (fun x ↦ prefixComplexity (ι x) <
-      prefixComplexity (ι x₀))).card : ℝ) ≤ (2 : ℝ) ^ prefixComplexity (ι x₀) := by
-    exact_mod_cast (card_filter_prefixComplexity_lt (C_n n) ι (hι n)
-      (prefixComplexity (ι x₀))).le
-  exact div_le_div_of_nonneg_right hnum (Nat.cast_nonneg _)
+    fun n ↦ div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
+  exact_mod_cast (card_filter_prefixComplexity_lt (C_n n) ι (hι n) (prefixComplexity (ι x₀))).le
 
 /-- Diverging rank-coding bit savings at fixed `x₀` as candidate set size grows. -/
 theorem tendsto_rankBitsSaved_prefixComplexity_atTop {α : Type*} [LinearOrder α]
@@ -720,11 +754,8 @@ theorem tendsto_rankBitsSaved_prefixComplexity_atTop {α : Type*} [LinearOrder �
   have hlog : Filter.Tendsto (fun n ↦ Real.logb 2 ((C_n n).card : ℝ)) Filter.atTop Filter.atTop :=
     (Real.tendsto_logb_atTop (by norm_num : (1 : ℝ) < 2)).comp
       (tendsto_natCast_atTop_atTop.comp hcard)
-  have hlb : Filter.Tendsto
-      (fun n ↦ Real.logb 2 ((C_n n).card : ℝ) - (prefixComplexity (ι x₀) : ℝ))
-      Filter.atTop Filter.atTop :=
-    hlog.atTop_add tendsto_const_nhds
-  exact tendsto_atTop_mono (fun n ↦ sub_prefixComplexity_le_rankBitsSaved ι (hι n) (hx₀ n)) hlb
+  exact tendsto_atTop_mono (fun n ↦ sub_prefixComplexity_le_rankBitsSaved ι (hι n) (hx₀ n))
+    (hlog.atTop_add (tendsto_const_nhds (x := -(prefixComplexity (ι x₀) : ℝ))))
 
 /-- Diverging prefix-free logarithmic survival code bit savings relative to `log₂ |C_n|`. -/
 theorem tendsto_logSurv_bitsSaved_prefixComplexity_atTop {α : Type*} [LinearOrder α]
@@ -742,10 +773,7 @@ theorem tendsto_logSurv_bitsSaved_prefixComplexity_atTop {α : Type*} [LinearOrd
   have hlog : Filter.Tendsto (fun n ↦ Real.logb 2 ((C_n n).card : ℝ)) Filter.atTop Filter.atTop :=
     (Real.tendsto_logb_atTop (by norm_num : (1 : ℝ) < 2)).comp
       (tendsto_natCast_atTop_atTop.comp hcard)
-  have hlb : Filter.Tendsto (fun n ↦ Real.logb 2 ((C_n n).card : ℝ) - B)
-      Filter.atTop Filter.atTop :=
-    hlog.atTop_add tendsto_const_nhds
-  refine tendsto_atTop_mono (fun n ↦ ?_) hlb
+  refine tendsto_atTop_mono (fun n ↦ ?_) (hlog.atTop_add (tendsto_const_nhds (x := -B)))
   have hlt := survivalCodeLength_logSurv_tieBrokenRank_lt ι (hι n) (hx₀ n) ha
   linarith
 
@@ -794,7 +822,7 @@ theorem tendsto_retrodictionCandidatesOn_rankBitsSaved_atTop {α : Type*} [Linea
     exact Filter.tendsto_atTop_mono (fun n ↦ Nat.lt_two_pow_self.le) Filter.tendsto_id
 
 /-- Finite candidate preimage set for `tentMapRat` starting from `x₀ : ℚ` after `n` steps. -/
-def tentCandidatesRat (n : ℕ) (x₀ : ℚ) : Finset ℚ :=
+@[nolint defsWithUnderscore] def tentCandidatesRat (n : ℕ) (x₀ : ℚ) : Finset ℚ :=
   (Finset.range (2 ^ n)).image (fun k ↦ tentPreimageRat n ((tentMapRat^[n]) x₀) k)
 
 private lemma mem_tentCandidatesRat_self {x₀ : ℚ} (hx₀ : x₀ ∈ Icc (0 : ℚ) 1) (n : ℕ) :
@@ -848,6 +876,9 @@ theorem tendsto_tentPreimageRat_fraction_lt_zero {x₀ : ℚ} (hx₀ : x₀ ∈ 
       (fun n ↦ (((tentCandidatesRat n x₀).filter (fun x ↦ prefixComplexityOf x <
         prefixComplexityOf x₀)).card : ℝ) / ((tentCandidatesRat n x₀).card : ℝ))
       Filter.atTop (nhds 0) := by
+  have hfun : (prefixComplexityOf : ℚ → ℕ) = fun x ↦ prefixComplexity (encodeWord x) :=
+    funext fun x ↦ by rw [prefixComplexityOf_def, encodeWord_def]
+  simp_rw [hfun]
   refine tendsto_fraction_lt_prefixComplexity_zero (fun n ↦ tentCandidatesRat n x₀)
     encodeWord (fun _ ↦ encodeWord_injective.injOn) ?_ x₀
   have hpow2 : Filter.Tendsto (fun n : ℕ ↦ 2 ^ n) Filter.atTop Filter.atTop :=
@@ -864,6 +895,9 @@ theorem tendsto_tentPreimageRat_rankBitsSaved_atTop {x₀ : ℚ} (hx₀ : x₀ �
       (fun n ↦ rankBitsSaved (tentCandidatesRat n x₀).card
         (tieBrokenRank (tentCandidatesRat n x₀) prefixComplexityOf x₀))
       Filter.atTop Filter.atTop := by
+  have hfun : (prefixComplexityOf : ℚ → ℕ) = fun x ↦ prefixComplexity (encodeWord x) :=
+    funext fun x ↦ by rw [prefixComplexityOf_def, encodeWord_def]
+  rw [hfun]
   refine tendsto_rankBitsSaved_prefixComplexity_atTop (fun n ↦ tentCandidatesRat n x₀)
     encodeWord (fun _ ↦ encodeWord_injective.injOn) (mem_tentCandidatesRat_self hx₀) ?_
   have hpow2 : Filter.Tendsto (fun n : ℕ ↦ 2 ^ n) Filter.atTop Filter.atTop :=
@@ -875,7 +909,7 @@ theorem tendsto_tentPreimageRat_rankBitsSaved_atTop {x₀ : ℚ} (hx₀ : x₀ �
   exact card_tentCandidatesRat_ge hx₀ hn
 
 /-- Finite candidate preimage set for `betaMapTwoRat` starting from `x₀ : ℚ` after `n` steps. -/
-def bernoulliCandidatesRat (n : ℕ) (x₀ : ℚ) : Finset ℚ :=
+@[nolint defsWithUnderscore] def bernoulliCandidatesRat (n : ℕ) (x₀ : ℚ) : Finset ℚ :=
   (Finset.range (2 ^ n)).image (fun k ↦ bernoulliPreimageRat n ((betaMapTwoRat^[n]) x₀) k)
 
 private lemma mem_bernoulliCandidatesRat_self {x₀ : ℚ} (hx₀ : x₀ ∈ Ico (0 : ℚ) 1) (n : ℕ) :
@@ -913,6 +947,9 @@ theorem tendsto_bernoulliPreimageRat_fraction_lt_zero (x₀ : ℚ) :
       (fun n ↦ (((bernoulliCandidatesRat n x₀).filter (fun x ↦ prefixComplexityOf x <
         prefixComplexityOf x₀)).card : ℝ) / ((bernoulliCandidatesRat n x₀).card : ℝ))
       Filter.atTop (nhds 0) := by
+  have hfun : (prefixComplexityOf : ℚ → ℕ) = fun x ↦ prefixComplexity (encodeWord x) :=
+    funext fun x ↦ by rw [prefixComplexityOf_def, encodeWord_def]
+  simp_rw [hfun]
   refine tendsto_fraction_lt_prefixComplexity_zero (fun n ↦ bernoulliCandidatesRat n x₀)
     encodeWord (fun _ ↦ encodeWord_injective.injOn) ?_ x₀
   simp only [card_bernoulliCandidatesRat]
@@ -924,6 +961,9 @@ theorem tendsto_bernoulliPreimageRat_rankBitsSaved_atTop {x₀ : ℚ} (hx₀ : x
       (fun n ↦ rankBitsSaved (bernoulliCandidatesRat n x₀).card
         (tieBrokenRank (bernoulliCandidatesRat n x₀) prefixComplexityOf x₀))
       Filter.atTop Filter.atTop := by
+  have hfun : (prefixComplexityOf : ℚ → ℕ) = fun x ↦ prefixComplexity (encodeWord x) :=
+    funext fun x ↦ by rw [prefixComplexityOf_def, encodeWord_def]
+  rw [hfun]
   refine tendsto_rankBitsSaved_prefixComplexity_atTop (fun n ↦ bernoulliCandidatesRat n x₀)
     encodeWord (fun _ ↦ encodeWord_injective.injOn) (mem_bernoulliCandidatesRat_self hx₀) ?_
   simp only [card_bernoulliCandidatesRat]
@@ -937,6 +977,7 @@ section AlgorithmicProbability
 
 /-- Consistency predicate for a length-`n + 1` trajectory `traj` matching observations `obs` outside
 an unknown index set `U`. -/
+@[nolint defsWithUnderscore]
 def IsConsistentTrajectory {α : Type*} (n : ℕ) (U : Finset ℕ) (obs : ℕ → α)
     (traj : List α) : Prop :=
   traj.length = n + 1 ∧ ∀ i : ℕ, i ≤ n → i ∉ U → traj[i]? = some (obs i)
@@ -945,7 +986,7 @@ def IsConsistentTrajectory {α : Type*} (n : ℕ) (U : Finset ℕ) (obs : ℕ �
 lemma isConsistentTrajectory_def {α : Type*} (n : ℕ) (U : Finset ℕ) (obs : ℕ → α)
     (traj : List α) :
     IsConsistentTrajectory n U obs traj =
-      (traj.length = n + 1 ∧ ∀ i : ℕ, i ≤ n → i ∉ U → traj[i]? = some (obs i)) := rfl
+      (traj.length = n + 1 ∧ ∀ i : ℕ, i ≤ n → i ∉ U → traj[i]? = some (obs i)) := by rfl
 
 private lemma isConsistentTrajectory_listRange {α : Type*} (n : ℕ) (U : Finset ℕ) (obs : ℕ → α) :
     IsConsistentTrajectory n U obs ((List.range (n + 1)).map obs) := by
@@ -955,6 +996,7 @@ private lemma isConsistentTrajectory_listRange {α : Type*} (n : ℕ) (U : Finse
 
 /-- Conditional minimal trajectory complexity over all trajectories consistent with `obs`
 outside the unknown index set `U`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minTrajectoryComplexityCond {α : Type*} [Primcodable α]
     (n : ℕ) (U : Finset ℕ) (obs : ℕ → α) (aux : List Bool) : ℕ :=
   sInf {k : ℕ | ∃ traj : List α, IsConsistentTrajectory n U obs traj ∧
@@ -962,14 +1004,14 @@ noncomputable def minTrajectoryComplexityCond {α : Type*} [Primcodable α]
 
 /-- Unconditional minimal trajectory complexity over all trajectories consistent with `obs` outside
 the unknown index set `U`. -/
-noncomputable def minTrajectoryComplexity {α : Type*} [Primcodable α]
+@[nolint defsWithUnderscore] noncomputable def minTrajectoryComplexity {α : Type*} [Primcodable α]
     (n : ℕ) (U : Finset ℕ) (obs : ℕ → α) : ℕ :=
   minTrajectoryComplexityCond n U obs []
 
 /-- Definitional unfolding of `minTrajectoryComplexity`. -/
 lemma minTrajectoryComplexity_def {α : Type*} [Primcodable α] (n : ℕ) (U : Finset ℕ)
     (obs : ℕ → α) :
-    minTrajectoryComplexity n U obs = minTrajectoryComplexityCond n U obs [] := rfl
+    minTrajectoryComplexity n U obs = minTrajectoryComplexityCond n U obs [] := by rfl
 
 /-- Existence of a consistent trajectory attaining `minTrajectoryComplexityCond`. -/
 theorem exists_minTrajectoryComplexityCond {α : Type*} [Primcodable α] (n : ℕ) (U : Finset ℕ)
@@ -1014,6 +1056,42 @@ theorem minTrajectoryComplexityCond_empty {α : Type*} [Primcodable α] (n : ℕ
       simpa using hget
     rw [← hmin, heq]
 
+/-- Dynamical consistency predicate for a length-`n + 1` trajectory `traj` matching observations
+`obs` outside `U` and evolving via `traj[i + 1]? = (traj[i]?).map f` for all `i < n`. -/
+@[nolint defsWithUnderscore]
+def IsDynamicalTrajectory {α : Type*} (f : α → α) (n : ℕ) (U : Finset ℕ) (obs : ℕ → α)
+    (traj : List α) : Prop :=
+  IsConsistentTrajectory n U obs traj ∧
+    ∀ i : ℕ, i < n → traj[i + 1]? = (traj[i]?).map f
+
+/-- Definitional unfolding of `IsDynamicalTrajectory`. -/
+lemma isDynamicalTrajectory_def {α : Type*} (f : α → α) (n : ℕ) (U : Finset ℕ) (obs : ℕ → α)
+    (traj : List α) :
+    IsDynamicalTrajectory f n U obs traj =
+      (IsConsistentTrajectory n U obs traj ∧
+        ∀ i : ℕ, i < n → traj[i + 1]? = (traj[i]?).map f) := by rfl
+
+/-- Dynamically-constrained conditional minimal trajectory complexity over all trajectories
+consistent with `obs` outside `U` and obeying `x_{i + 1} = f(x_i)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def minDynamicalTrajectoryComplexityCond {α : Type*} [Primcodable α]
+    (f : α → α) (n : ℕ) (U : Finset ℕ) (obs : ℕ → α) (aux : List Bool) : ℕ :=
+  sInf {k : ℕ | ∃ traj : List α, IsDynamicalTrajectory f n U obs traj ∧
+    prefixComplexityCond (encodeWord traj) aux = k}
+
+/-- Dynamically-constrained unconditional minimal trajectory complexity over all trajectories
+consistent with `obs` outside `U` and obeying `x_{i + 1} = f(x_i)`. -/
+@[nolint defsWithUnderscore]
+noncomputable def minDynamicalTrajectoryComplexity {α : Type*} [Primcodable α]
+    (f : α → α) (n : ℕ) (U : Finset ℕ) (obs : ℕ → α) : ℕ :=
+  minDynamicalTrajectoryComplexityCond f n U obs []
+
+/-- Definitional unfolding of `minDynamicalTrajectoryComplexity`. -/
+lemma minDynamicalTrajectoryComplexity_def {α : Type*} [Primcodable α]
+    (f : α → α) (n : ℕ) (U : Finset ℕ) (obs : ℕ → α) :
+    minDynamicalTrajectoryComplexity f n U obs =
+      minDynamicalTrajectoryComplexityCond f n U obs [] := by rfl
+
 /-- Conditional complexity equivalence `K(u, h(u) ∣ y) =⁺ K(u ∣ y)` for any computable map
 `h : List Bool → List Bool`. -/
 theorem prefixComplexityCond_pairStrings_map_eq {h : List Bool → List Bool} (hh : Computable h) :
@@ -1053,12 +1131,12 @@ theorem prefixComplexityCondOf_pair_map_eq {α β : Type*} [Primcodable α] [Pri
   simpa [h, hdec] using hc (encodeWord x) y
 
 /-- Orbit list `[x₀, f(x₀), ..., f^n(x₀)]` of length `n + 1`. -/
-def orbitList {α : Type*} (f : α → α) (n : ℕ) (x₀ : α) : List α :=
+@[nolint defsWithUnderscore] def orbitList {α : Type*} (f : α → α) (n : ℕ) (x₀ : α) : List α :=
   (List.range (n + 1)).map fun i ↦ (f^[i]) x₀
 
 /-- Definitional unfolding of `orbitList`. -/
 lemma orbitList_def {α : Type*} (f : α → α) (n : ℕ) (x₀ : α) :
-    orbitList f n x₀ = (List.range (n + 1)).map fun i ↦ (f^[i]) x₀ := rfl
+    orbitList f n x₀ = (List.range (n + 1)).map fun i ↦ (f^[i]) x₀ := by rfl
 
 private lemma orbitList_succ {α : Type*} (f : α → α) (n : ℕ) (x₀ : α) :
     orbitList f (n + 1) x₀ = x₀ :: orbitList f n (f x₀) := by
@@ -1068,6 +1146,40 @@ private lemma orbitList_succ {α : Type*} (f : α → α) (n : ℕ) (x₀ : α) 
 private lemma orbitList_zero {α : Type*} (f : α → α) (x₀ : α) :
     orbitList f 0 x₀ = [x₀] := by
   simp [orbitList]
+
+/-- For `U = Finset.range n` (all `i < n` unknown) and final observation `y` at step `n`, a
+trajectory is dynamically consistent with `f` if and only if it is `orbitList f n x₀` for some
+preimage `x₀` satisfying `(f^[n]) x₀ = y`. -/
+theorem isDynamicalTrajectory_range_iff {α : Type*} (f : α → α) (n : ℕ) (y : α)
+    (traj : List α) :
+    IsDynamicalTrajectory f n (Finset.range n) (fun _ ↦ y) traj ↔
+      ∃ x₀ : α, (f^[n]) x₀ = y ∧ traj = orbitList f n x₀ := by
+  constructor
+  · rintro ⟨⟨hlen, hobs⟩, hdyn⟩
+    have h0_lt : 0 < traj.length := by omega
+    let x₀ : α := traj[0]
+    have hget : ∀ i : ℕ, i ≤ n → traj[i]? = some ((f^[i]) x₀) := by
+      intro i hi; induction i with
+      | zero => rw [List.getElem?_eq_getElem h0_lt]; rfl
+      | succ k ih =>
+        have hk_lt : k < n := by omega
+        rw [hdyn k hk_lt, ih hk_lt.le]; simp [Function.iterate_succ_apply']
+    have hfn : (f^[n]) x₀ = y :=
+      Option.some.inj ((hget n le_rfl).symm.trans (hobs n le_rfl (by simp)))
+    refine ⟨x₀, hfn, List.ext_getElem (by simp [orbitList, hlen]) fun i hi₁ hi₂ ↦ ?_⟩
+    have hqi := hget i (by omega)
+    rw [List.getElem?_eq_getElem hi₁, Option.some.injEq] at hqi
+    simpa only [orbitList_def, List.getElem_map, List.getElem_range] using hqi
+  · rintro ⟨x₀, hfn, rfl⟩
+    refine ⟨⟨by simp [orbitList], fun i hi hni ↦ ?_⟩, fun i hi ↦ ?_⟩
+    · have hi_eq : i = n := by simp only [Finset.mem_range, not_lt] at hni; omega
+      subst hi_eq
+      simp only [orbitList_def, List.getElem?_map, List.getElem?_range (Nat.lt_succ_self i),
+        Option.map_some, hfn]
+    · have hi1 : i + 1 < n + 1 := by omega
+      have hi0 : i < n + 1 := by omega
+      simp only [orbitList_def, List.getElem?_map, List.getElem?_range hi0,
+        List.getElem?_range hi1, Option.map_some, Function.iterate_succ_apply']
 
 private lemma computable_orbitList {α : Type*} [Primcodable α] {f : α → α} (hf : Computable f) :
     Computable (fun p : ℕ × α ↦ orbitList f p.1 p.2) := by
@@ -1081,21 +1193,88 @@ private lemma computable_orbitList {α : Type*} [Primcodable α] {f : α → α}
         (hf.comp (Computable.fst.comp hq)))).to₂
   have hrec := Computable.nat_rec Computable.fst
     (Computable.snd.pair
-      (Computable.list_cons.comp Computable.snd (Computable.const ([] : List α))))
-    hstep
+      (Computable.list_cons.comp Computable.snd (Computable.const ([] : List α)))) hstep
   refine (Computable.snd.comp hrec).of_eq fun ⟨n, x₀⟩ ↦ ?_
   suffices ∀ n x₀,
       (Nat.rec (x₀, [x₀]) (fun _ q ↦ (f q.1, q.2 ++ [f q.1])) n) =
-        ((f^[n]) x₀, orbitList f n x₀) by
-    exact congrArg Prod.snd (this n x₀)
-  intro m a
-  induction m with
+        ((f^[n]) x₀, orbitList f n x₀) from congrArg Prod.snd (this n x₀)
+  intro m a; induction m with
   | zero => simp [orbitList_zero]
   | succ m ih =>
-    dsimp only at ih ⊢
-    rw [ih]
-    refine Prod.ext (Function.iterate_succ_apply' f m a).symm ?_
-    simp [orbitList, List.range_succ, Function.iterate_succ_apply']
+    dsimp only at ih ⊢; rw [ih]
+    exact Prod.ext (Function.iterate_succ_apply' f m a).symm
+      (by simp [orbitList, List.range_succ, Function.iterate_succ_apply'])
+
+private def orbitListFromPair {α : Type*} [Primcodable α] (f : α → α)
+    (stepCount : List Bool → ℕ) (p : List Bool × List Bool) : List Bool :=
+  Option.casesOn (canonicalDecode α (binaryWordEquiv.symm p.1)) [] fun x₀ ↦
+    encodeWord (orbitList f (stepCount p.2) x₀)
+
+private lemma computable_orbitListFromPair {α : Type*} [Primcodable α] {f : α → α}
+    (hf : Computable f) {stepCount : List Bool → ℕ} (hs : Computable stepCount) :
+    Computable (orbitListFromPair (α := α) f stepCount) :=
+  Computable.option_casesOn
+    ((primrec_canonicalDecode α).to_comp.comp
+      (computable_binaryWordEquiv_symm.comp Computable.fst))
+    (Computable.const [])
+    ((computable_encodeWord.comp ((computable_orbitList hf).comp
+      ((hs.comp (Computable.snd.comp Computable.fst)).pair Computable.snd))).to₂)
+
+private def orbitHeadWord {α : Type*} [Primcodable α] (w : List Bool) : List Bool :=
+  Option.casesOn (canonicalDecode (List α) (binaryWordEquiv.symm w)) [] fun L ↦
+    Option.casesOn L.head? [] encodeWord
+
+private lemma computable_orbitHeadWord {α : Type*} [Primcodable α] :
+    Computable (orbitHeadWord (α := α)) :=
+  Computable.option_casesOn
+    ((primrec_canonicalDecode (List α)).to_comp.comp computable_binaryWordEquiv_symm)
+    (Computable.const [])
+    (Computable.option_casesOn (Primrec.list_head?.to_comp.comp Computable.snd)
+      (Computable.const []) (computable_encodeWord.comp Computable.snd).to₂).to₂
+
+private lemma prefixComplexityCond_le_orbitList_of_head {α : Type*} [Primcodable α] (f : α → α) :
+    ∃ c₂ : ℕ, ∀ (n : ℕ) (x₀ : α) (aux : List Bool),
+      prefixComplexityCond (encodeWord x₀) aux ≤
+        prefixComplexityCond (encodeWord (orbitList f n x₀)) aux + c₂ := by
+  obtain ⟨c₂, hc₂⟩ := prefixComplexityCond_map_le (computable_orbitHeadWord (α := α))
+  refine ⟨c₂, fun n x₀ aux ↦ ?_⟩
+  have hdec : canonicalDecode (List α) (binaryWordEquiv.symm (encodeWord (orbitList f n x₀))) =
+      some (orbitList f n x₀) := by
+    rw [encodeWord_def, binaryWordEquiv.symm_apply_apply]
+    exact canonicalDecode_eq_some_iff.mpr rfl
+  have hhead : (orbitList f n x₀).head? = some x₀ := by
+    cases n <;> simp [orbitList_zero, orbitList_succ]
+  have hproj_eq : orbitHeadWord (α := α) (encodeWord (orbitList f n x₀)) = encodeWord x₀ := by
+    simp [orbitHeadWord, hdec, hhead]
+  simpa [hproj_eq] using hc₂ (encodeWord (orbitList f n x₀)) aux
+
+private lemma prefixComplexityCond_orbitList_of_stepCount {α : Type*} [Primcodable α]
+    {f : α → α} (hf : Computable f) {stepCount : List Bool → ℕ} (hs : Computable stepCount) :
+    ∃ c₁ c₂ : ℕ, ∀ (n : ℕ) (x₀ : α) (aux : List Bool), stepCount aux = n →
+      prefixComplexityCond (encodeWord (orbitList f n x₀)) aux ≤
+        prefixComplexityCond (encodeWord x₀) aux + c₁ ∧
+      prefixComplexityCond (encodeWord x₀) aux ≤
+        prefixComplexityCond (encodeWord (orbitList f n x₀)) aux + c₂ := by
+  let g := orbitListFromPair (α := α) f stepCount
+  have hg := computable_orbitListFromPair hf hs
+  have hM : IsPrefixFreeMachine (fun p y ↦ (univPrefixMachine p y).map fun u ↦ g (u, y)) := by
+    refine isPrefixFreeMachine_iff.mpr ⟨isPlainMachine_iff.mpr ?_, fun y p₁ hp₁ p₂ hp₂ hpref ↦ ?_⟩
+    · exact Partrec.map (isPlainMachine_iff.mp isPlainMachine_univPrefixMachine)
+        ((hg.comp (Computable.snd.pair (Computable.snd.comp Computable.fst))).to₂)
+    · exact isPrefixFreeMachine_univPrefixMachine.isPrefixFree_dom y p₁ hp₁ p₂ hp₂ hpref
+  obtain ⟨c₁, hc₁⟩ := prefixComplexityCond_le_of_isPrefixFreeMachine hM
+  obtain ⟨c₂, hc₂⟩ := prefixComplexityCond_le_orbitList_of_head (α := α) f
+  refine ⟨c₁, c₂, fun n x₀ aux hcnt ↦ ⟨?_, hc₂ n x₀ aux⟩⟩
+  obtain ⟨p, hlen, hp⟩ := exists_prog_prefixComplexityCond (encodeWord x₀) aux
+  have hdec : canonicalDecode α (binaryWordEquiv.symm (encodeWord x₀)) = some x₀ := by
+    rw [encodeWord_def, binaryWordEquiv.symm_apply_apply]
+    exact canonicalDecode_eq_some_iff.mpr rfl
+  have hg_eq : g (encodeWord x₀, aux) = encodeWord (orbitList f n x₀) := by
+    simp [g, orbitListFromPair, hdec, hcnt]
+  have hmem : encodeWord (orbitList f n x₀) ∈
+      (univPrefixMachine p aux).map fun u ↦ g (u, aux) := by
+    rw [← hg_eq]; exact Part.mem_map _ hp
+  exact (hc₁ p (encodeWord (orbitList f n x₀)) aux hmem).trans (by omega)
 
 /-- Conditional trajectory reduction `K([x₀, ..., f^n(x₀)] ∣ n) =⁺ K(x₀ ∣ n)` for any computable
 `f : α → α`. -/
@@ -1106,54 +1285,110 @@ theorem prefixComplexityCond_orbitList_given_nat_eq {α : Type*} [Primcodable α
         prefixComplexityCond (encodeWord x₀) (natAsString n) + c₁ ∧
       prefixComplexityCond (encodeWord x₀) (natAsString n) ≤
         prefixComplexityCond (encodeWord (orbitList f n x₀)) (natAsString n) + c₂ := by
-  let g : List Bool × List Bool → List Bool := fun p ↦
-    Option.casesOn (canonicalDecode α (binaryWordEquiv.symm p.1)) [] fun x₀ ↦
-      encodeWord (orbitList f p.2.length x₀)
-  have hg : Computable g :=
-    Computable.option_casesOn
-      ((primrec_canonicalDecode α).to_comp.comp
-        (computable_binaryWordEquiv_symm.comp Computable.fst))
-      (Computable.const [])
-      ((computable_encodeWord.comp ((computable_orbitList hf).comp
-        ((Primrec.list_length.to_comp.comp (Computable.snd.comp Computable.fst)).pair
-          Computable.snd))).to₂)
-  have hM : IsPrefixFreeMachine (fun p y ↦ (univPrefixMachine p y).map fun u ↦ g (u, y)) := by
-    refine isPrefixFreeMachine_iff.mpr ⟨isPlainMachine_iff.mpr ?_, fun y p₁ hp₁ p₂ hp₂ hpref ↦ ?_⟩
-    · exact Partrec.map (isPlainMachine_iff.mp isPlainMachine_univPrefixMachine)
-        ((hg.comp (Computable.snd.pair (Computable.snd.comp Computable.fst))).to₂)
-    · exact isPrefixFreeMachine_univPrefixMachine.isPrefixFree_dom y p₁ hp₁ p₂ hp₂ hpref
-  obtain ⟨c₁, hc₁⟩ := prefixComplexityCond_le_of_isPrefixFreeMachine hM
-  let proj : List Bool → List Bool := fun w ↦
-    Option.casesOn (canonicalDecode (List α) (binaryWordEquiv.symm w)) [] fun L ↦
-      Option.casesOn L.head? [] encodeWord
-  have hproj : Computable proj :=
-    Computable.option_casesOn
-      ((primrec_canonicalDecode (List α)).to_comp.comp computable_binaryWordEquiv_symm)
-      (Computable.const [])
-      (Computable.option_casesOn (Primrec.list_head?.to_comp.comp Computable.snd)
-        (Computable.const []) (computable_encodeWord.comp Computable.snd).to₂).to₂
-  obtain ⟨c₂, hc₂⟩ := prefixComplexityCond_map_le hproj
-  refine ⟨c₁, c₂, fun n x₀ ↦ ⟨?_, ?_⟩⟩
-  · obtain ⟨p, hlen, hp⟩ := exists_prog_prefixComplexityCond (encodeWord x₀) (natAsString n)
-    have hdec : canonicalDecode α (binaryWordEquiv.symm (encodeWord x₀)) = some x₀ := by
-      rw [encodeWord_def, binaryWordEquiv.symm_apply_apply]
-      exact canonicalDecode_eq_some_iff.mpr rfl
-    have hg_eq : g (encodeWord x₀, natAsString n) = encodeWord (orbitList f n x₀) := by
-      simp [g, hdec]
-    have hmem : encodeWord (orbitList f n x₀) ∈
-        (univPrefixMachine p (natAsString n)).map fun u ↦ g (u, natAsString n) := by
-      rw [← hg_eq]
-      exact Part.mem_map _ hp
-    exact (hc₁ p (encodeWord (orbitList f n x₀)) (natAsString n) hmem).trans (by omega)
-  · have hdec : canonicalDecode (List α) (binaryWordEquiv.symm (encodeWord (orbitList f n x₀))) =
-        some (orbitList f n x₀) := by
-      rw [encodeWord_def, binaryWordEquiv.symm_apply_apply]
-      exact canonicalDecode_eq_some_iff.mpr rfl
-    have hhead : (orbitList f n x₀).head? = some x₀ := by
-      cases n <;> simp [orbitList_zero, orbitList_succ]
-    have hproj_eq : proj (encodeWord (orbitList f n x₀)) = encodeWord x₀ := by
-      simp [proj, hdec, hhead]
-    simpa [hproj_eq] using hc₂ (encodeWord (orbitList f n x₀)) (natAsString n)
+  obtain ⟨c₁, c₂, h⟩ := prefixComplexityCond_orbitList_of_stepCount hf Primrec.list_length.to_comp
+  exact ⟨c₁, c₂, fun n x₀ ↦ h n x₀ (natAsString n) (by simp)⟩
+
+/-- Conditional trajectory reduction `K([x₀, ..., f^n(x₀)] ∣ w, n) =⁺ K(x₀ ∣ w, n)` uniformly
+for any auxiliary word `w` (in particular `w = encodeWord y`), `n : ℕ`, and `x₀ : α`. -/
+theorem prefixComplexityCond_orbitList_given_pair_nat_eq {α : Type*} [Primcodable α]
+    {f : α → α} (hf : Computable f) :
+    ∃ c₁ c₂ : ℕ, ∀ (w : List Bool) (n : ℕ) (x₀ : α),
+      let aux := pairStrings w (natAsString n)
+      prefixComplexityCond (encodeWord (orbitList f n x₀)) aux ≤
+        prefixComplexityCond (encodeWord x₀) aux + c₁ ∧
+      prefixComplexityCond (encodeWord x₀) aux ≤
+        prefixComplexityCond (encodeWord (orbitList f n x₀)) aux + c₂ := by
+  let stepCount : List Bool → ℕ := fun aux ↦ (unpairStrings aux).elim 0 (fun q ↦ q.2.length)
+  have hstepCount : Computable stepCount :=
+    (Computable.option_casesOn primrec_unpairStrings.to_comp (Computable.const 0)
+      (Primrec.list_length.to_comp.comp (Computable.snd.comp Computable.snd)).to₂).of_eq
+      fun aux ↦ by cases h : unpairStrings aux <;> simp [stepCount, h]
+  obtain ⟨c₁, c₂, h⟩ := prefixComplexityCond_orbitList_of_stepCount hf hstepCount
+  exact ⟨c₁, c₂, fun w n x₀ ↦ h n x₀ (pairStrings w (natAsString n)) (by simp [stepCount])⟩
+
+private lemma minDynamicalTrajectoryComplexityCond_range_eq_sInf_of {α : Type*} [Primcodable α]
+    (f : α → α) (n : ℕ) (y : α) (aux : List Bool) (hreach : ∃ x₀ : α, (f^[n]) x₀ = y)
+    {c₁ c₂ : ℕ}
+    (h1 : ∀ x₀ : α, prefixComplexityCond (encodeWord (orbitList f n x₀)) aux ≤
+      prefixComplexityCond (encodeWord x₀) aux + c₁)
+    (h2 : ∀ x₀ : α, prefixComplexityCond (encodeWord x₀) aux ≤
+      prefixComplexityCond (encodeWord (orbitList f n x₀)) aux + c₂) :
+    minDynamicalTrajectoryComplexityCond f n (Finset.range n) (fun _ ↦ y) aux ≤
+      sInf {k : ℕ | ∃ x₀ : α, (f^[n]) x₀ = y ∧
+        prefixComplexityCond (encodeWord x₀) aux = k} + c₁ ∧
+    sInf {k : ℕ | ∃ x₀ : α, (f^[n]) x₀ = y ∧
+        prefixComplexityCond (encodeWord x₀) aux = k} ≤
+      minDynamicalTrajectoryComplexityCond f n (Finset.range n) (fun _ ↦ y) aux + c₂ := by
+  let S_traj : Set ℕ := {k : ℕ | ∃ traj : List α,
+    IsDynamicalTrajectory f n (Finset.range n) (fun _ ↦ y) traj ∧
+    prefixComplexityCond (encodeWord traj) aux = k}
+  let S_init : Set ℕ := {k : ℕ | ∃ x₀ : α, (f^[n]) x₀ = y ∧
+    prefixComplexityCond (encodeWord x₀) aux = k}
+  obtain ⟨x₀_wit, hx₀_wit⟩ := hreach
+  have hne_init : S_init.Nonempty := ⟨_, x₀_wit, hx₀_wit, rfl⟩
+  have hne_traj : S_traj.Nonempty :=
+    ⟨_, orbitList f n x₀_wit,
+      (isDynamicalTrajectory_range_iff f n y _).mpr ⟨x₀_wit, hx₀_wit, rfl⟩, rfl⟩
+  refine ⟨?_, ?_⟩
+  · obtain ⟨x₀, hx₀, hmin⟩ := Nat.sInf_mem hne_init
+    have hdyn : IsDynamicalTrajectory f n (Finset.range n) (fun _ ↦ y) (orbitList f n x₀) :=
+      (isDynamicalTrajectory_range_iff f n y _).mpr ⟨x₀, hx₀, rfl⟩
+    have hle : minDynamicalTrajectoryComplexityCond f n (Finset.range n) (fun _ ↦ y) aux ≤
+        prefixComplexityCond (encodeWord (orbitList f n x₀)) aux := Nat.sInf_le ⟨_, hdyn, rfl⟩
+    have h1x := h1 x₀
+    dsimp only [S_init] at hmin
+    omega
+  · obtain ⟨traj, htraj, hmin⟩ := Nat.sInf_mem hne_traj
+    obtain ⟨x₀, hx₀, rfl⟩ := (isDynamicalTrajectory_range_iff f n y traj).mp htraj
+    have hle : sInf S_init ≤ prefixComplexityCond (encodeWord x₀) aux := Nat.sInf_le ⟨x₀, hx₀, rfl⟩
+    have h2x := h2 x₀
+    dsimp only [S_traj, S_init] at hmin hle
+    have htraj_eq : minDynamicalTrajectoryComplexityCond f n (Finset.range n) (fun _ ↦ y) aux =
+        sInf {k : ℕ | ∃ traj : List α,
+          IsDynamicalTrajectory f n (Finset.range n) (fun _ ↦ y) traj ∧
+          prefixComplexityCond (encodeWord traj) aux = k} := rfl
+    omega
+
+/-- **Section IV.F, Eqs. (19)–(20) (`main_PhysD_revision.tex:455-464`)**: combined
+dynamically-constrained `sInf` trajectory complexity reduction. For any computable `f : α → α`,
+`n : ℕ`, and reachable `y : α`, minimizing `K(traj ∣ y, n)` over all trajectories consistent with
+`traj[n] = y` and `x_{i + 1} = f(x_i)` equals minimizing `K(x₀ ∣ y, n)` over all `n`-step
+preimages `x₀` of `y`, uniformly up to `O(1)`. -/
+theorem minDynamicalTrajectoryComplexityCond_range_eq_sInf {α : Type*} [Primcodable α]
+    {f : α → α} (hf : Computable f) :
+    ∃ c₁ c₂ : ℕ, ∀ (n : ℕ) (y : α), (∃ x₀ : α, (f^[n]) x₀ = y) →
+      let aux := pairStrings (encodeWord y) (natAsString n)
+      minDynamicalTrajectoryComplexityCond f n (Finset.range n) (fun _ ↦ y) aux ≤
+        sInf {k : ℕ | ∃ x₀ : α, (f^[n]) x₀ = y ∧
+          prefixComplexityCond (encodeWord x₀) aux = k} + c₁ ∧
+      sInf {k : ℕ | ∃ x₀ : α, (f^[n]) x₀ = y ∧
+          prefixComplexityCond (encodeWord x₀) aux = k} ≤
+        minDynamicalTrajectoryComplexityCond f n (Finset.range n) (fun _ ↦ y) aux + c₂ := by
+  obtain ⟨c₁, c₂, hred⟩ := prefixComplexityCond_orbitList_given_pair_nat_eq hf
+  exact ⟨c₁, c₂, fun n y hreach ↦ minDynamicalTrajectoryComplexityCond_range_eq_sInf_of f n y
+    (pairStrings (encodeWord y) (natAsString n)) hreach
+    (fun x₀ ↦ (hred (encodeWord y) n x₀).1) (fun x₀ ↦ (hred (encodeWord y) n x₀).2)⟩
+
+/-- **Section IV.F, Eqs. (19)–(20) (`main_PhysD_revision.tex:455-464`)** (fixed `g = f^[n]`):
+for any fixed `n : ℕ` and reachable `y`, conditioning directly on `encodeWord y` yields
+`minDynamicalTrajectoryComplexityCond f n (Finset.range n) (fun _ ↦ y) (encodeWord y) =⁺`
+`sInf {k | ∃ x₀, (f^[n]) x₀ = y ∧ prefixComplexityCond (encodeWord x₀) (encodeWord y) = k}`. -/
+theorem minDynamicalTrajectoryComplexityCond_range_given_target_eq_sInf
+    {α : Type*} [Primcodable α] {f : α → α} (hf : Computable f) (n : ℕ) :
+    ∃ c₁ c₂ : ℕ, ∀ y : α, (∃ x₀ : α, (f^[n]) x₀ = y) →
+      minDynamicalTrajectoryComplexityCond f n (Finset.range n) (fun _ ↦ y) (encodeWord y) ≤
+        sInf {k : ℕ | ∃ x₀ : α, (f^[n]) x₀ = y ∧
+          prefixComplexityCond (encodeWord x₀) (encodeWord y) = k} + c₁ ∧
+      sInf {k : ℕ | ∃ x₀ : α, (f^[n]) x₀ = y ∧
+          prefixComplexityCond (encodeWord x₀) (encodeWord y) = k} ≤
+        minDynamicalTrajectoryComplexityCond f n (Finset.range n) (fun _ ↦ y)
+          (encodeWord y) + c₂ := by
+  have horb : Computable (fun x₀ : α ↦ orbitList f n x₀) :=
+    (computable_orbitList hf).comp ((Computable.const n).pair Computable.id)
+  obtain ⟨c₁, hc₁⟩ := prefixComplexityCondOf_map_le horb
+  obtain ⟨c₂, hc₂⟩ := prefixComplexityCond_le_orbitList_of_head (α := α) f
+  exact ⟨c₁, c₂, fun y hreach ↦ minDynamicalTrajectoryComplexityCond_range_eq_sInf_of f n y
+    (encodeWord y) hreach (fun x₀ ↦ hc₁ x₀ (encodeWord y)) (fun x₀ ↦ hc₂ n x₀ (encodeWord y))⟩
 
 /-- Unconditional trajectory complexity bound `K([x₀, ..., f^n(x₀)]) ≤ K(x₀) + K(n) + C` for any
 computable `f : α → α`. -/
@@ -1162,17 +1397,8 @@ theorem prefixComplexityOf_orbitList_le {α : Type*} [Primcodable α]
     ∃ C : ℕ, ∀ (n : ℕ) (x₀ : α),
       prefixComplexityOf (orbitList f n x₀) ≤
         prefixComplexityOf x₀ + prefixComplexityNat n + C := by
-  let g : List Bool × List Bool → List Bool := fun p ↦
-    Option.casesOn (canonicalDecode α (binaryWordEquiv.symm p.1)) [] fun x₀ ↦
-      encodeWord (orbitList f p.2.length x₀)
-  have hg : Computable g :=
-    Computable.option_casesOn
-      ((primrec_canonicalDecode α).to_comp.comp
-        (computable_binaryWordEquiv_symm.comp Computable.fst))
-      (Computable.const [])
-      ((computable_encodeWord.comp ((computable_orbitList hf).comp
-        ((Primrec.list_length.to_comp.comp (Computable.snd.comp Computable.fst)).pair
-          Computable.snd))).to₂)
+  let g := orbitListFromPair (α := α) f List.length
+  have hg := computable_orbitListFromPair hf Primrec.list_length.to_comp
   let h : List Bool → List Bool := fun w ↦ Option.casesOn (unpairStrings w) [] fun p ↦ g p
   have hh : Computable h :=
     Computable.option_casesOn primrec_unpairStrings.to_comp (Computable.const [])
@@ -1181,24 +1407,22 @@ theorem prefixComplexityOf_orbitList_le {α : Type*} [Primcodable α]
   obtain ⟨c₂, hc₂⟩ := prefixComplexity_pairStrings_le
   refine ⟨c₁ + c₂, fun n x₀ ↦ ?_⟩
   have hdec : canonicalDecode α (binaryWordEquiv.symm (encodeWord x₀)) = some x₀ := by
-    rw [encodeWord_def, binaryWordEquiv.symm_apply_apply]
-    exact canonicalDecode_eq_some_iff.mpr rfl
+    rw [encodeWord_def, binaryWordEquiv.symm_apply_apply]; exact canonicalDecode_eq_some_iff.mpr rfl
   have hh_eq : h (pairStrings (encodeWord x₀) (natAsString n)) = encodeWord (orbitList f n x₀) := by
-    simp [h, g, hdec]
-  have h1 := hc₁ (pairStrings (encodeWord x₀) (natAsString n))
-  rw [hh_eq] at h1
+    simp [h, g, orbitListFromPair, hdec]
+  have h1 := hc₁ (pairStrings (encodeWord x₀) (natAsString n)); rw [hh_eq] at h1
   have h2 := hc₂ (encodeWord x₀) (natAsString n)
   rw [prefixComplexityOf_def, prefixComplexityOf_def, prefixComplexityNat_def,
     ← encodeWord_def, ← encodeWord_def]
   omega
 
 /-- Algorithmic posterior weight `2 ^ (-K(x ∣ y))`. -/
-noncomputable def algoPosteriorWeight (x y : List Bool) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def algoPosteriorWeight (x y : List Bool) : ℝ :=
   (2 : ℝ)⁻¹ ^ prefixComplexityCond x y
 
 /-- Definitional unfolding of `algoPosteriorWeight`. -/
 lemma algoPosteriorWeight_def (x y : List Bool) :
-    algoPosteriorWeight x y = (2 : ℝ)⁻¹ ^ prefixComplexityCond x y := rfl
+    algoPosteriorWeight x y = (2 : ℝ)⁻¹ ^ prefixComplexityCond x y := by rfl
 
 /-- `algoPosteriorWeight x y` is always strictly positive. -/
 lemma algoPosteriorWeight_pos (x y : List Bool) : 0 < algoPosteriorWeight x y := by
@@ -1206,8 +1430,7 @@ lemma algoPosteriorWeight_pos (x y : List Bool) : 0 < algoPosteriorWeight x y :=
 
 /-- `algoPosteriorWeight x y` is at most `1`. -/
 lemma algoPosteriorWeight_le_one (x y : List Bool) : algoPosteriorWeight x y ≤ 1 := by
-  rw [algoPosteriorWeight_def]
-  exact pow_le_one₀ (by positivity) (by norm_num)
+  rw [algoPosteriorWeight_def]; exact pow_le_one₀ (by positivity) (by norm_num)
 
 /-- Kraft sub-probability inequality for `algoPosteriorWeight` over any finite candidate set `C`
 under an encoding `ι` injective on `C`. -/
@@ -1216,10 +1439,9 @@ theorem sum_algoPosteriorWeight_le_one {α : Type*} (C : Finset α) (ι : α →
     ∑ x ∈ C, algoPosteriorWeight (ι x) y ≤ 1 := by
   classical
   rw [← Finset.sum_image (f := fun w ↦ algoPosteriorWeight w y) hι]
-  have hsum : Summable (fun w : List Bool ↦ algoPosteriorWeight w y) :=
-    summable_two_inv_pow_prefixComplexityCond y
-  refine (hsum.sum_le_tsum (C.image ι) fun w _ ↦ (algoPosteriorWeight_pos w y).le).trans ?_
-  exact tsum_real_two_inv_pow_prefixComplexityCond_le_one y
+  exact ((summable_two_inv_pow_prefixComplexityCond y).sum_le_tsum (C.image ι)
+    fun w _ ↦ (algoPosteriorWeight_pos w y).le).trans
+      (tsum_real_two_inv_pow_prefixComplexityCond_le_one y)
 
 /-- Order-reversal equivalence: `algoPosteriorWeight` increases as `prefixComplexityCond`
 decreases. -/
@@ -1237,12 +1459,11 @@ theorem densityCodeLength_algoPosteriorWeight_eq {α : Type*} {C : Finset α} (�
       Real.logb 2 (∑ z ∈ C, algoPosteriorWeight (ι z) y) +
         (prefixComplexityCond (ι x) y : ℝ) := by
   let ρ : α → ℝ := fun z ↦ algoPosteriorWeight (ι z) y
-  have hρ_pos : ∀ z ∈ C, 0 < ρ z := fun z _ ↦ algoPosteriorWeight_pos (ι z) y
-  have hZ_pos : 0 < ∑ z ∈ C, ρ z := Finset.sum_pos hρ_pos ⟨x, hx⟩
-  rw [densityCodeLength_def, densityPosterior_of_mem ρ hx, inv_div]
-  have hinv_eq : (ρ x)⁻¹ = (2 : ℝ) ^ prefixComplexityCond (ι x) y := by
-    simp [ρ, algoPosteriorWeight_def, inv_pow, inv_inv]
-  rw [div_eq_mul_inv, hinv_eq,
+  have hZ_pos : 0 < ∑ z ∈ C, ρ z :=
+    Finset.sum_pos (fun z _ ↦ algoPosteriorWeight_pos (ι z) y) ⟨x, hx⟩
+  rw [densityCodeLength_def, densityPosterior_of_mem ρ hx, inv_div, div_eq_mul_inv,
+    show (ρ x)⁻¹ = (2 : ℝ) ^ prefixComplexityCond (ι x) y by
+      simp [ρ, algoPosteriorWeight_def, inv_pow, inv_inv],
     Real.logb_mul hZ_pos.ne' (by positivity), Real.logb_pow,
     Real.logb_self_eq_one (by norm_num), mul_one]
 
@@ -1267,13 +1488,10 @@ theorem algoPosteriorWeight_minimizer_iff {α : Type*} {C : Finset α} (ι : α 
     refine ⟨fun z hz ↦ algoPosteriorWeight_le_iff.mpr (hmin z hz), fun z hz ↦ ?_, fun z hz ↦ ?_⟩
     · rw [densityCodeLength_algoPosteriorWeight_eq ι y hx,
         densityCodeLength_algoPosteriorWeight_eq ι y hz]
-      have hcast : (prefixComplexityCond (ι x) y : ℝ) ≤ prefixComplexityCond (ι z) y := by
-        exact_mod_cast hmin z hz
-      linarith
+      exact add_le_add_right (by exact_mod_cast hmin z hz) _
     · rw [densityPosterior_of_mem ρ hz, densityPosterior_of_mem ρ hx]
       exact div_le_div_of_nonneg_right (algoPosteriorWeight_le_iff.mpr (hmin z hz)) hZ_pos.le
-  · rintro ⟨hmax, _⟩ z hz
-    exact algoPosteriorWeight_le_iff.mp (hmax z hz)
+  · rintro ⟨hmax, _⟩ z hz; exact algoPosteriorWeight_le_iff.mp (hmax z hz)
 
 end AlgorithmicProbability
 

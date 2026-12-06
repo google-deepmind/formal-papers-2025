@@ -69,6 +69,7 @@ open scoped InnerProductSpace Matrix
 /-- Two pairs of vectors $\{\phi_1, \phi_2\}$ and $\{\chi_1, \chi_2\}$ in $\mathbb{C}^2$ form a
 bi-orthogonal set relative to the standard Hermitian inner product if
 $\langle \phi_j \mid \chi_k \rangle = \delta_{jk}$ for all $j, k \in \{0, 1\}$. -/
+@[nolint defsWithUnderscore]
 def IsBiorthogonalPair (φ χ : Fin 2 → EuclideanSpace ℂ (Fin 2)) : Prop :=
   ∀ j k : Fin 2, ⟪φ j, χ k⟫_ℂ = if j = k then 1 else 0
 
@@ -126,7 +127,8 @@ theorem not_isBiorthogonalPair_of_all_inner_eq_zero :
 
 /-- Spin-$1/2$ Pauli matrix
 $\sigma_1 = \frac{1}{2}\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$. -/
-@[expose] noncomputable def pauliSigma1 : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def pauliSigma1 : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦
     match i, j with
     | 0, 0 => 0
@@ -136,7 +138,8 @@ $\sigma_1 = \frac{1}{2}\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$. -/
 
 /-- Spin-$1/2$ Pauli matrix
 $\sigma_2 = \frac{1}{2}\begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}$. -/
-@[expose] noncomputable def pauliSigma2 : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def pauliSigma2 : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun i j ↦
     match i, j with
     | 0, 0 => 0
@@ -148,6 +151,7 @@ $\sigma_2 = \frac{1}{2}\begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}$. -/
 $T(\vartheta, \varphi) = \cos\frac{\vartheta}{2} I_2 +
 2\cos\frac{\varphi}{2}\sin\frac{\vartheta}{2}\sigma_1 -
 2\sin\frac{\varphi}{2}\sin\frac{\vartheta}{2}\sigma_2$ in $M_2(\mathbb{C})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def auerbachTransform (θ φ : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   (Complex.cos (θ / 2)) • (1 : Matrix (Fin 2) (Fin 2) ℂ) +
     (2 * Complex.cos (φ / 2) * Complex.sin (θ / 2)) • pauliSigma1 -
@@ -219,7 +223,8 @@ theorem det_auerbachTransform (θ φ : ℝ) : (auerbachTransform θ φ).det = Co
 /-- The orthonormal basis vectors
 $\lvert v_j \rangle = 2^{-1/2} (1, (-1)^j)^T$ in $\mathbb{C}^2$ ($j \in \{0, 1\}$, indexing
 $1, 2$ in the source). -/
-@[expose] noncomputable def auerbachBaseVec (j : Fin 2) : EuclideanSpace ℂ (Fin 2) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def auerbachBaseVec (j : Fin 2) : EuclideanSpace ℂ (Fin 2) :=
   WithLp.toLp 2 fun i ↦
     match i with
     | 0 => ((Real.sqrt 2 : ℂ))⁻¹
@@ -259,7 +264,8 @@ theorem inner_auerbachBaseVec (j k : Fin 2) :
 $\lvert \phi_j \rangle = \frac{1}{\sqrt{2}}
 (e^{-i(\frac{1}{2} - j)\vartheta}, (-1)^j e^{i(\frac{1}{2} - j)\vartheta})^T$
 in $\mathbb{C}^2$ ($j \in \{0, 1\}$, indexing $\frac{3}{2} - (j+1) = \frac{1}{2} - j$). -/
-@[expose] noncomputable def auerbachPhi (θ : ℝ) (j : Fin 2) : EuclideanSpace ℂ (Fin 2) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def auerbachPhi (θ : ℝ) (j : Fin 2) : EuclideanSpace ℂ (Fin 2) :=
   WithLp.toLp 2 fun i ↦
     match i with
     | 0 => ((Real.sqrt 2 : ℂ))⁻¹ * Complex.exp (-I * ((1 / 2 - (j : ℂ)) * θ))
@@ -270,7 +276,8 @@ in $\mathbb{C}^2$ ($j \in \{0, 1\}$, indexing $\frac{3}{2} - (j+1) = \frac{1}{2}
 $\lvert \chi_j \rangle = \frac{1}{\sqrt{2}}
 (e^{i(\frac{1}{2} - j)\vartheta}, (-1)^j e^{-i(\frac{1}{2} - j)\vartheta})^T$
 in $\mathbb{C}^2$. -/
-@[expose] noncomputable def auerbachChi (θ : ℝ) (j : Fin 2) : EuclideanSpace ℂ (Fin 2) :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def auerbachChi (θ : ℝ) (j : Fin 2) : EuclideanSpace ℂ (Fin 2) :=
   WithLp.toLp 2 fun i ↦
     match i with
     | 0 => ((Real.sqrt 2 : ℂ))⁻¹ * Complex.exp (I * ((1 / 2 - (j : ℂ)) * θ))

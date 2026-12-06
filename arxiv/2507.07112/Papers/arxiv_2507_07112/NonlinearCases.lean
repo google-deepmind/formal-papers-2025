@@ -58,10 +58,9 @@ traveling-wave solution families $u(x, t) = y(x - c t)$ for four nonlinearities:
 
 ## Source correspondence
 
-* `main_arxiv.tex`, Section 4 (`\label{particularcases}`, lines
-  496–568): Subsection 4.2 (`\label{primitivemodifKdV}`, lines 496–514), Subsection 4.3 (lines
-  520–540), Subsection 4.4 (lines 542–549), and Subsection 4.5 (`\label{primitiveGardner}`,
-  lines 552–568).
+* `main_arxiv.tex`, Section 4 (lines 496–568): Subsection 4.2 (Eq. (19), lines 496–514),
+  Subsection 4.3 (lines 520–540), Subsection 4.4 (lines 542–549), and Subsection 4.5
+  (Eq. (20), lines 552–568).
 
 ## Formalization Notes
 
@@ -986,5 +985,10 @@ theorem mkdvExpPDE_isGKdVSolOn {c : ℝ} (hc : 0 < c) (C1 : ℝ) :
   rw [hdom, ← mkdvExpPDE_eq_gardnerPDE,
     show gardnerA 0 (-1) = mkdvA by ext u; simp [gardnerA_apply, mkdvA_apply]] at h
   exact h
+
+attribute [nolint defsWithUnderscore] powerGKdVA powerGKdVH1 powerGKdVH2 powerGKdVPosODE
+  powerGKdVPosPDE powerGKdVNegODE powerGKdVNegPDE schamelKdVA schamelKdVH1 schamelKdVH2
+  schamelKdVDenom schamelKdVODE schamelKdVPDE gardnerA gardnerH1 gardnerH2 gardnerDenom
+  gardnerODE gardnerPDE mkdvA mkdvH1 mkdvH2 mkdvExpODE mkdvExpPDE
 
 end Papers.arxiv_2507_07112

@@ -18,6 +18,7 @@ public import Papers.arxiv_2501_19261.SchmidtOrbitAverages
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.Layercake
 import Mathlib.MeasureTheory.Integral.Prod
+import Papers.arxiv_2501_19261.UnitaryProdConcentration
 import TauCeti.Analysis.Matrix.EuclideanLin
 import TauCeti.Geometry.Sphere.LinearIsometry
 import TauCeti.Probability.Distributions.Uniform.Sphere.Basic
@@ -27,7 +28,7 @@ import TauCeti.Topology.Instances.Matrix
 /-!
 # Schmidt-Orbit Typicality, Normal Lévy Families, Milman Product Theorem, and Exponential Bounds
 
-This module formalizes Section 4.1 (`\label{sec:typicality}`, lines 629–679) of
+This module formalizes Section 4.1 (lines 629–679) of
 Iannotti–Esposito–Campos Venuti–Hamma (`arXiv:2501.19261v1`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -44,13 +45,15 @@ Iannotti–Esposito–Campos Venuti–Hamma (`arXiv:2501.19261v1`), under standa
    `isNormalLevyFamilyWith_prod_min`.
 3. **Schmidt-orbit Lipschitz bounds and exponential typicality**:
    `abs_two_pow_mul_trace_pauliQ_schmidtOrbit_sub_le`, `abs_linearSE_schmidtOrbit_sub_le`,
-   `abs_linearSE_bipartiteTensor_pureStateDensity_sub_le`, and
-   `haarProd_abs_linearSE_separable_sub_avgM_ge_le_exp`.
+   `abs_linearSE_bipartiteTensor_pureStateDensity_sub_le`,
+   `haarProd_abs_linearSE_separable_sub_avgM_ge_le_exp`,
+   `haarProd_abs_bipartiteStabilizerEntropy_sub_avgM_ge_le_exp`, and
+   `haarProd_abs_linearSE_schmidtRef_sub_avgM_ge_le_exp`.
 
 ## Source correspondence
 
 - `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`):
-  - Section 4.1 (`\label{sec:typicality}`, lines 629–679, Eqs. 35–38 and Eqs. 658–677).
+  - Section 4.1 (lines 629–679, Eqs. 35–38 and lines 658–677).
 
 ## Formalization Notes
 
@@ -467,6 +470,7 @@ and Milman Product Theorem -/
 /-- The Lévy concentration function
 $\alpha_{(X, d, \mu)}(r) = \sup\{1 - \mu(A_r) \mid A \subseteq X,\ \mu(A) \ge 1/2\}$
 (Section 4.1, line 662). -/
+@[nolint defsWithUnderscore]
 noncomputable def levyConcentrationFunc {X : Type*} [PseudoMetricSpace X] [MeasurableSpace X]
     (μ : Measure X) (r : ℝ) : ℝ :=
   sSup {1 - μ.real (Metric.thickening r A) | (A : Set X) (_ : 1 / 2 ≤ μ.real A)}
@@ -511,6 +515,7 @@ theorem levyConcentrationFunc_le_of_forall {X : Type*} [PseudoMetricSpace X] [Me
 
 /-- Weighted normal Lévy family condition with dimension/scale sequence `w : ℕ → ℝ`:
 $\alpha_{\mu_n}(r) \le C \exp(-c\,w(n)\,r^2)$ for all $n \in \mathbb{N}$ and $r \ge 0$. -/
+@[nolint defsWithUnderscore]
 def IsNormalLevyFamilyWith (w : ℕ → ℝ) {X : ℕ → Type*} [∀ n, MetricSpace (X n)]
     [∀ n, MeasurableSpace (X n)] (μ : ∀ n, Measure (X n)) : Prop :=
   ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
@@ -524,6 +529,7 @@ theorem isNormalLevyFamilyWith_iff {w : ℕ → ℝ} {X : ℕ → Type*} [∀ n,
 
 /-- Classical normal Lévy family with linear scale $w(n) = n$ (Section 4.1, Eq. 658):
 $\alpha_{\mu_n}(r) \le C \exp(-c\,n\,r^2)$ for all $n \in \mathbb{N}$ and $r \ge 0$. -/
+@[nolint defsWithUnderscore]
 def IsNormalLevyFamily {X : ℕ → Type*} [∀ n, MetricSpace (X n)] [∀ n, MeasurableSpace (X n)]
     (μ : ∀ n, Measure (X n)) : Prop :=
   IsNormalLevyFamilyWith (fun n ↦ (n : ℝ)) μ
@@ -790,10 +796,12 @@ structure SumMetricProd (X Y : Type*) where
   snd : Y
 
 /-- Canonical projection from `SumMetricProd X Y` to `X × Y`. -/
-@[expose] def SumMetricProd.toProd {X Y : Type*} (p : SumMetricProd X Y) : X × Y := (p.fst, p.snd)
+@[expose, nolint defsWithUnderscore]
+def SumMetricProd.toProd {X Y : Type*} (p : SumMetricProd X Y) : X × Y := (p.fst, p.snd)
 
 /-- Canonical injection from `X × Y` to `SumMetricProd X Y`. -/
-@[expose] def SumMetricProd.ofProd {X Y : Type*} (p : X × Y) : SumMetricProd X Y := ⟨p.1, p.2⟩
+@[expose, nolint defsWithUnderscore]
+def SumMetricProd.ofProd {X Y : Type*} (p : X × Y) : SumMetricProd X Y := ⟨p.1, p.2⟩
 
 /-- Evaluation of `SumMetricProd.toProd` on `SumMetricProd.ofProd`. -/
 @[simp, grind =] lemma SumMetricProd.toProd_ofProd {X Y : Type*} (p : X × Y) :
@@ -880,6 +888,11 @@ instance instBorelSpaceSumMetricProd {X Y : Type*} [PseudoMetricSpace X] [Measur
 noncomputable def SumMetricProd.prodMeasure {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
     (μ : Measure X) (ν : Measure Y) : Measure (SumMetricProd X Y) :=
   (μ.prod ν).map SumMetricProd.ofProd
+
+attribute [nolint defsWithUnderscore] SumMetricProd.fst SumMetricProd.snd
+  instPseudoMetricSpaceSumMetricProd instMetricSpaceSumMetricProd
+  instMeasurableSpaceSumMetricProd SumMetricProd.homeomorphProd
+  SumMetricProd.measurableEquivProd SumMetricProd.prodMeasure
 
 /-- Definitional unfolding of `SumMetricProd.prodMeasure`. -/
 theorem SumMetricProd.prodMeasure_def {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
@@ -1380,5 +1393,105 @@ theorem haarProd_abs_linearSE_separable_sub_avgM_ge_le_exp (nA nB : ℕ)
   rw [show (L : ℝ) ^ 2 = 32 by
     change (4 * Real.sqrt 2) ^ 2 = 32; rw [mul_pow, Real.sq_sqrt (by norm_num)]; norm_num]
   dsimp only [k]; congr 1 <;> [norm_num; (congr 1; ring)]
+
+/-! ### Part 4: Exponential Lévy Typicality on Arbitrary Schmidt Orbits -/
+
+private lemma pureStateDensity_bipartiteUnitaryConj_eq {α β : Type*} [Fintype α] [Fintype β]
+    [DecidableEq α] [DecidableEq β] (UA : Matrix.unitaryGroup α ℂ) (UB : Matrix.unitaryGroup β ℂ)
+    (v : EuclideanSpace ℂ (α × β)) :
+    bipartiteUnitaryConj UA UB (Matrix.pureStateDensity v) = Matrix.pureStateDensity
+      (WithLp.toLp 2 (((UA : Matrix α α ℂ) ⊗ₖ (UB : Matrix β β ℂ)) *ᵥ v.ofLp)) := by
+  ext x y
+  simp only [bipartiteUnitaryConj_def, Matrix.mul_apply, Matrix.conjTranspose_apply,
+    Matrix.pureStateDensity_apply, Matrix.mulVec, dotProduct, star_sum, star_mul']
+  simp_rw [Finset.sum_mul, Finset.mul_sum]; rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ by ring
+
+private lemma abs_bipartiteStabilizerEntropy_pureStateDensity_sub_le {nA nB : ℕ}
+    {w₁ w₂ : EuclideanSpace ℂ (QubitIdx nA × QubitIdx nB)} (hw₁ : ‖w₁‖ = 1) (hw₂ : ‖w₂‖ = 1) :
+    |bipartiteStabilizerEntropy nA nB (Matrix.pureStateDensity w₁) -
+        bipartiteStabilizerEntropy nA nB (Matrix.pureStateDensity w₂)| ≤
+      4 * Real.sqrt 2 * ‖w₁ - w₂‖ := by
+  let E := euclideanSpaceCongr (qubitSplitEquiv nA nB).symm
+  have hre (w) : Matrix.reindex (qubitSplitEquiv nA nB).symm (qubitSplitEquiv nA nB).symm
+      (Matrix.pureStateDensity w) = Matrix.pureStateDensity (E w) := by
+    ext i j; simp [E, euclideanSpaceCongr, Matrix.pureStateDensity_apply]
+  rw [bipartiteStabilizerEntropy_def, bipartiteStabilizerEntropy_def, hre w₁, hre w₂,
+    ← E.norm_map (w₁ - w₂), map_sub]
+  exact abs_linearStabilizerEntropy_pureStateDensity_sub_le
+    (by rw [E.norm_map, hw₁]) (by rw [E.norm_map, hw₂])
+
+/-- **Exponential Lévy typicality on arbitrary Schmidt orbits** (Section 4.1, lines 666–678):
+for all $n_A, n_B \ge 0$, every bipartite pure state $\rho$, and every $\varepsilon \ge 0$,
+$$\Pr_{U_A, U_B}\!\left(|M_{\mathrm{lin}}((U_A \otimes U_B)\rho(U_A \otimes U_B)^\dagger) -
+\bar{M}(\rho)| \ge \varepsilon\right) \le 2 \exp\!\left(-\frac{\min(d_A, d_B)\,\varepsilon^2}
+{256 (1 + \pi^2 / 8)}\right).$$ -/
+theorem haarProd_abs_bipartiteStabilizerEntropy_sub_avgM_ge_le_exp (nA nB : ℕ)
+    {ρ : Matrix (QubitIdx nA × QubitIdx nB) (QubitIdx nA × QubitIdx nB) ℂ}
+    (hρ : IsPureStateMatrix ρ) {ε : ℝ} (hε : 0 ≤ ε) :
+    ((TauCeti.haarProb (Matrix.unitaryGroup (QubitIdx nA) ℂ)).prod
+      (TauCeti.haarProb (Matrix.unitaryGroup (QubitIdx nB) ℂ))).real
+        {p | ε ≤ |bipartiteStabilizerEntropy nA nB (bipartiteUnitaryConj p.1 p.2 ρ) -
+          schmidtOrbitAvgM ρ|} ≤
+      2 * Real.exp (-(min ((2 : ℝ) ^ nA) ((2 : ℝ) ^ nB) * ε ^ 2) /
+        (256 * (1 + Real.pi ^ 2 / 8))) := by
+  obtain ⟨v, hv_norm, rfl⟩ := hρ.exists_pureStateDensity
+  let GA := Matrix.unitaryGroup (QubitIdx nA) ℂ; let GB := Matrix.unitaryGroup (QubitIdx nB) ℂ
+  let F : GA × GB → ℝ := fun p ↦
+    bipartiteStabilizerEntropy nA nB (bipartiteUnitaryConj p.1 p.2 (Matrix.pureStateDensity v))
+  let vec (UA : GA) (UB : GB) : EuclideanSpace ℂ (QubitIdx nA × QubitIdx nB) :=
+    WithLp.toLp 2 (((UA : Matrix (QubitIdx nA) (QubitIdx nA) ℂ) ⊗ₖ
+      (UB : Matrix (QubitIdx nB) (QubitIdx nB) ℂ)) *ᵥ v.ofLp)
+  have hvec_norm (UA : GA) (UB : GB) : ‖vec UA UB‖ = 1 :=
+    (norm_toLp_kronecker_unitary_mulVec UA UB v).trans hv_norm
+  have hF_eq (UA : GA) (UB : GB) :
+      F (UA, UB) = bipartiteStabilizerEntropy nA nB (Matrix.pureStateDensity (vec UA UB)) := by
+    dsimp only [F, vec]; rw [pureStateDensity_bipartiteUnitaryConj_eq]
+  have hlipA (UA₁ UA₂ : GA) (UB : GB) : |F (UA₁, UB) - F (UA₂, UB)| ≤ (4 * Real.sqrt 2) *
+      PaperLib.Probability.frobeniusNorm ((UA₁ : Matrix (QubitIdx nA) (QubitIdx nA) ℂ) -
+        (UA₂ : Matrix (QubitIdx nA) (QubitIdx nA) ℂ)) := by
+    rw [hF_eq UA₁ UB, hF_eq UA₂ UB]
+    refine (abs_bipartiteStabilizerEntropy_pureStateDensity_sub_le (hvec_norm UA₁ UB)
+      (hvec_norm UA₂ UB)).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+    have h := norm_toLp_kronecker_unitary_mulVec_sub_left UA₁ UA₂ UB v
+    rwa [hv_norm, mul_one] at h
+  have hlipB (UA : GA) (UB₁ UB₂ : GB) : |F (UA, UB₁) - F (UA, UB₂)| ≤ (4 * Real.sqrt 2) *
+      PaperLib.Probability.frobeniusNorm ((UB₁ : Matrix (QubitIdx nB) (QubitIdx nB) ℂ) -
+        (UB₂ : Matrix (QubitIdx nB) (QubitIdx nB) ℂ)) := by
+    rw [hF_eq UA UB₁, hF_eq UA UB₂]
+    refine (abs_bipartiteStabilizerEntropy_pureStateDensity_sub_le (hvec_norm UA UB₁)
+      (hvec_norm UA UB₂)).trans (mul_le_mul_of_nonneg_left ?_ (by positivity))
+    have h := norm_toLp_kronecker_unitary_mulVec_sub_right UA UB₁ UB₂ v
+    rwa [hv_norm, mul_one] at h
+  have hmean : ∫ q : GA × GB, F q ∂((TauCeti.haarProb GA).prod (TauCeti.haarProb GB)) =
+      schmidtOrbitAvgM (Matrix.pureStateDensity v) := by
+    rw [schmidtOrbitAvgM_def, schmidtOrbitAvg_def]
+  have hconc := unitaryHaar_prod_concentration F
+    (continuous_bipartiteStabilizerEntropy_conj (Matrix.pureStateDensity v))
+    (by positivity : 0 < 4 * Real.sqrt 2) hlipA hlipB hε
+  dsimp only at hconc hmean; rw [hmean] at hconc
+  refine hconc.trans_eq ?_
+  simp only [card_qubitIdx, Nat.cast_pow, Nat.cast_ofNat]
+  congr 2; rw [show (4 * Real.sqrt 2) ^ 2 = 32 by
+    rw [mul_pow, Real.sq_sqrt (by norm_num)]; norm_num]; ring
+
+/-- **Exponential Lévy typicality on arbitrary Schmidt reference states** (Section 4.1,
+lines 666–678): for all $n_A, n_B \ge 0$, any embedding $\iota$, any normalized Schmidt spectrum
+$\lambda$ ($\lambda_i \ge 0$, $\sum_i \lambda_i = 1$), and any $\varepsilon \ge 0$,
+$$\Pr_{U_A, U_B}\!\left(|M_{\mathrm{lin}}((U_A \otimes U_B)\psi^{\boldsymbol{\lambda}}
+(U_A \otimes U_B)^\dagger) - \bar{M}(\boldsymbol{\lambda})| \ge \varepsilon\right) \le
+2 \exp\!\left(-\frac{\min(d_A, d_B)\,\varepsilon^2}{256 (1 + \pi^2 / 8)}\right).$$ -/
+theorem haarProd_abs_linearSE_schmidtRef_sub_avgM_ge_le_exp {nA nB : ℕ}
+    (ι : QubitIdx nA ↪ QubitIdx nB) {lam : QubitIdx nA → ℝ}
+    (hnonneg : ∀ i, 0 ≤ lam i) (hsum : ∑ i, lam i = 1) {ε : ℝ} (hε : 0 ≤ ε) :
+    let ρ₀ := schmidtRefState ι lam
+    ((TauCeti.haarProb (Matrix.unitaryGroup (QubitIdx nA) ℂ)).prod
+      (TauCeti.haarProb (Matrix.unitaryGroup (QubitIdx nB) ℂ))).real
+        {p | ε ≤ |bipartiteStabilizerEntropy nA nB (bipartiteUnitaryConj p.1 p.2 ρ₀) -
+          schmidtOrbitAvgM ρ₀|} ≤
+      2 * Real.exp (-(min ((2 : ℝ) ^ nA) ((2 : ℝ) ^ nB) * ε ^ 2) /
+        (256 * (1 + Real.pi ^ 2 / 8))) :=
+  haarProd_abs_bipartiteStabilizerEntropy_sub_avgM_ge_le_exp nA nB
+    (isPureStateMatrix_schmidtRefState ι hnonneg hsum) hε
 
 end Papers.arxiv_2501_19261

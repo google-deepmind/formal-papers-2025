@@ -70,7 +70,7 @@ zero-mean square-integrable product laws (arXiv:2509.00956, Sections 3–4).
 * Section 3 & Section 4.1–4.2 of arXiv:2509.00956.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00956
 
@@ -82,13 +82,13 @@ open scoped ENNReal NNReal Matrix MatrixOrder RealInnerProductSpace
 section ExogenousAmbiguitySets
 
 /-- Exogenous disturbance trajectory space `ℝ^d × (ℝ^d)^T × (ℝ^p)^T` for `(x₀, w, v)`. -/
-abbrev ExogSpace (T d p : ℕ) : Type :=
+@[nolint defsWithUnderscore] abbrev ExogSpace (T d p : ℕ) : Type :=
   EuclideanSpace ℝ (Fin d) × (Fin T → EuclideanSpace ℝ (Fin d)) ×
     (Fin T → EuclideanSpace ℝ (Fin p))
 
 /-- Independent product probability measure on `ExogSpace T d p` built from initial-state law
 `P₀`, process-noise laws `Pw t`, and measurement-noise laws `Pv t`. -/
-def exogProductMeasure {T d p : ℕ} (P₀ : Measure (EuclideanSpace ℝ (Fin d)))
+@[expose] def exogProductMeasure {T d p : ℕ} (P₀ : Measure (EuclideanSpace ℝ (Fin d)))
     (Pw : Fin T → Measure (EuclideanSpace ℝ (Fin d)))
     (Pv : Fin T → Measure (EuclideanSpace ℝ (Fin p))) : Measure (ExogSpace T d p) :=
   P₀.prod ((Measure.pi Pw).prod (Measure.pi Pv))
@@ -109,7 +109,7 @@ instance instIsProbabilityMeasureExogProductMeasure {T d p : ℕ}
 
 /-- Exogenous Sinkhorn ambiguity set `\mathcal{S}` of independent product laws whose marginals lie
 in the respective Sinkhorn balls. -/
-def productSinkhornSet {T d p : ℕ} (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def productSinkhornSet {T d p : ℕ} (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ)
     (What : Fin T → Matrix (Fin d) (Fin d) ℝ) (Sv : Matrix (Fin p) (Fin p) ℝ)
     (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ) (ε ρ₀ : ℝ) (ρw ρv : Fin T → ℝ) :
     Set (Measure (ExogSpace T d p)) :=
@@ -128,7 +128,7 @@ def productSinkhornSet {T d p : ℕ} (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ
         P = exogProductMeasure P₀ Pw Pv := Iff.rfl
 
 /-- Gaussian restriction `\mathcal{S}_{\mathcal{N}}` of the exogenous Sinkhorn ambiguity set. -/
-def gaussianSinkhornSet {T d p : ℕ} (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def gaussianSinkhornSet {T d p : ℕ} (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ)
     (What : Fin T → Matrix (Fin d) (Fin d) ℝ) (Sv : Matrix (Fin p) (Fin p) ℝ)
     (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ) (ε ρ₀ : ℝ) (ρw ρv : Fin T → ℝ) :
     Set (Measure (ExogSpace T d p)) :=
@@ -154,7 +154,7 @@ def gaussianSinkhornSet {T d p : ℕ} (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) �
           (fun t ↦ multivariateGaussian 0 (W t)) (fun t ↦ multivariateGaussian 0 (V t)) := Iff.rfl
 
 /-- Exogenous entropy-regularized Gelbrich outer ambiguity set `\mathcal{G}`. -/
-def productGelbrichSet {T d p : ℕ} (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def productGelbrichSet {T d p : ℕ} (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ)
     (What : Fin T → Matrix (Fin d) (Fin d) ℝ) (Sv : Matrix (Fin p) (Fin p) ℝ)
     (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ) (ε ρ₀ : ℝ) (ρw ρv : Fin T → ℝ) :
     Set (Measure (ExogSpace T d p)) :=
@@ -211,7 +211,7 @@ theorem productSinkhornSet_subset_productGelbrichSet {T d p : ℕ}
 
 /-- Stacked block-diagonal process-noise covariance matrix `\mathbf{W} = \mathrm{diag}(X_0, W_0,
 ..., W_{T-1})`. -/
-def stackedCovW {T d : ℕ} (X₀ : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def stackedCovW {T d : ℕ} (X₀ : Matrix (Fin d) (Fin d) ℝ)
     (W : Fin T → Matrix (Fin d) (Fin d) ℝ) :
     Matrix (Fin (T + 1) × Fin d) (Fin (T + 1) × Fin d) ℝ :=
   Matrix.of fun (t, i) (s, j) ↦ if t = s then Fin.cases X₀ W t i j else 0
@@ -222,7 +222,7 @@ def stackedCovW {T d : ℕ} (X₀ : Matrix (Fin d) (Fin d) ℝ)
 
 /-- Stacked block-diagonal measurement-noise covariance matrix `\mathbf{V} = \mathrm{diag}(V_0,
 ..., V_{T-1})`. -/
-def stackedCovV {T p : ℕ} (V : Fin T → Matrix (Fin p) (Fin p) ℝ) :
+@[expose] def stackedCovV {T p : ℕ} (V : Fin T → Matrix (Fin p) (Fin p) ℝ) :
     Matrix (Fin T × Fin p) (Fin T × Fin p) ℝ :=
   Matrix.of fun (t, i) (s, j) ↦ if t = s then V t i j else 0
 
@@ -242,7 +242,7 @@ theorem posDef_stackedCovV {T p : ℕ} {V : Fin T → Matrix (Fin p) (Fin p) ℝ
     (hV : ∀ t, (V t).PosDef) : (stackedCovV V).PosDef := posDef_stackedR hV
 
 /-- Linear map assembling `(X₀, W)` into the block-diagonal matrix `stackedCovW X₀ W`. -/
-def stackedCovWLinear (T d : ℕ) :
+@[expose, nolint defsWithUnderscore] def stackedCovWLinear (T d : ℕ) :
     (Matrix (Fin d) (Fin d) ℝ × (Fin T → Matrix (Fin d) (Fin d) ℝ)) →ₗ[ℝ]
       Matrix (Fin (T + 1) × Fin d) (Fin (T + 1) × Fin d) ℝ where
   toFun p := stackedCovW p.1 p.2
@@ -264,7 +264,7 @@ def stackedCovWLinear (T d : ℕ) :
     stackedCovWLinear T d p = stackedCovW p.1 p.2 := rfl
 
 /-- Linear map assembling `V` into the block-diagonal matrix `stackedCovV V`. -/
-def stackedCovVLinear (T p : ℕ) :
+@[expose, nolint defsWithUnderscore] def stackedCovVLinear (T p : ℕ) :
     (Fin T → Matrix (Fin p) (Fin p) ℝ) →ₗ[ℝ] Matrix (Fin T × Fin p) (Fin T × Fin p) ℝ where
   toFun := stackedCovV
   map_add' V₁ V₂ := by
@@ -278,7 +278,7 @@ def stackedCovVLinear (T p : ℕ) :
     stackedCovVLinear T p V = stackedCovV V := rfl
 
 /-- Finite-dimensional Gelbrich covariance set `\mathcal{G}_W` for stacked process noise. -/
-def covMatrixSetW {T d : ℕ} (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ)
+@[expose] def covMatrixSetW {T d : ℕ} (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ)
     (What : Fin T → Matrix (Fin d) (Fin d) ℝ) (ε ρ₀ : ℝ) (ρw : Fin T → ℝ) :
     Set (Matrix (Fin (T + 1) × Fin d) (Fin (T + 1) × Fin d) ℝ) :=
   { Wmat | ∃ X₀ W, X₀ ∈ gelbrichMatrixSet Sx Xhat₀ ε ρ₀ ∧
@@ -292,7 +292,7 @@ def covMatrixSetW {T d : ℕ} (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ)
         (∀ t, W t ∈ gelbrichMatrixSet Sw (What t) ε (ρw t)) ∧ Wmat = stackedCovW X₀ W := Iff.rfl
 
 /-- Finite-dimensional Gelbrich covariance set `\mathcal{G}_V` for stacked measurement noise. -/
-def covMatrixSetV {T p : ℕ} (Sv : Matrix (Fin p) (Fin p) ℝ)
+@[expose] def covMatrixSetV {T p : ℕ} (Sv : Matrix (Fin p) (Fin p) ℝ)
     (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ) (ε : ℝ) (ρv : Fin T → ℝ) :
     Set (Matrix (Fin T × Fin p) (Fin T × Fin p) ℝ) :=
   { Vmat | ∃ V, (∀ t, V t ∈ gelbrichMatrixSet Sv (Vhat t) ε (ρv t)) ∧ Vmat = stackedCovV V }
@@ -349,7 +349,8 @@ theorem trajCost_def (plant : LtvPlant T d m p) (Q : Fin (T + 1) → Matrix (Fin
          ⟪clInput plant pol ω.1 ω.2.1 ω.2.2 t,
           (R t).toEuclideanLin (clInput plant pol ω.1 ω.2.1 ω.2.2 t)⟫) +
       ⟪clState plant pol ω.1 ω.2.1 ω.2.2 (Fin.last T),
-        (Q (Fin.last T)).toEuclideanLin (clState plant pol ω.1 ω.2.1 ω.2.2 (Fin.last T))⟫ := rfl
+        (Q (Fin.last T)).toEuclideanLin (clState plant pol ω.1 ω.2.1 ω.2.2 (Fin.last T))⟫ := by
+  let _ := plant; rw [trajCost]
 
 /-- Closed-loop trajectory cost expressed in stacked quadratic form `u^\top R u + x^\top Q x`. -/
 theorem trajCost_eq_stacked_cl (plant : LtvPlant T d m p)
@@ -414,7 +415,7 @@ theorem trajCost_measurable (plant : LtvPlant T d m p)
   exact hqR.add hqQ
 
 /-- `ℝ≥0∞`-valued expected finite-horizon LQG cost `\mathbb{E}_P[J(\pi, \delta)]`. -/
-def expectedCostENNReal (plant : LtvPlant T d m p)
+@[expose] def expectedCostENNReal (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (P : Measure (ExogSpace T d p)) (pol : CausalPolicyFn T p m) : ℝ≥0∞ :=
   ∫⁻ ω, ENNReal.ofReal (trajCost plant Q R pol ω) ∂P
@@ -423,7 +424,8 @@ theorem expectedCostENNReal_def (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (P : Measure (ExogSpace T d p)) (pol : CausalPolicyFn T p m) :
     expectedCostENNReal plant Q R P pol =
-      ∫⁻ ω, ENNReal.ofReal (trajCost plant Q R pol ω) ∂P := rfl
+      ∫⁻ ω, ENNReal.ofReal (trajCost plant Q R pol ω) ∂P := by
+  let _ := plant; rw [expectedCostENNReal]
 
 /-- When `trajCost plant Q R pol` is `P`-integrable and `Q, R` are positive semidefinite,
 `expectedCostENNReal` equals `ENNReal.ofReal` of the Bochner expectation. -/
@@ -438,7 +440,7 @@ theorem expectedCostENNReal_eq_ofReal_integral (plant : LtvPlant T d m p)
 
 /-- Causal output-feedback policy realizing the affine purified-output feedback law
 `u = U \eta + q` via `u = (I + U C H)^{-1} U y + (I + U C H)^{-1} q`. -/
-def purifiedAffinePolicy (plant : LtvPlant T d m p)
+@[nolint defsWithUnderscore] def purifiedAffinePolicy (plant : LtvPlant T d m p)
     (U : Matrix (Fin T × Fin m) (Fin T × Fin p) ℝ)
     (q : EuclideanSpace ℝ (Fin T × Fin m)) : CausalPolicyFn T p m :=
   linearCausalPolicy (toOutputLinGain plant U)
@@ -449,7 +451,8 @@ theorem purifiedAffinePolicy_def (plant : LtvPlant T d m p)
     (q : EuclideanSpace ℝ (Fin T × Fin m)) :
     purifiedAffinePolicy plant U q =
       linearCausalPolicy (toOutputLinGain plant U)
-        ((1 + U * stackedC plant * stackedH plant)⁻¹.toEuclideanLin q) := rfl
+        ((1 + U * stackedC plant * stackedH plant)⁻¹.toEuclideanLin q) := by
+  let _ := plant; rw [purifiedAffinePolicy]
 
 /-- Every `purifiedAffinePolicy plant U q` is a causal Borel-measurable policy. -/
 theorem isCausalPolicy_purifiedAffinePolicy (plant : LtvPlant T d m p)
@@ -495,7 +498,7 @@ theorem stackState_clState_purifiedAffinePolicy (plant : LtvPlant T d m p)
   abel
 
 /-- Infinite-dimensional primal minimax value `p^\star` in `ℝ≥0∞`. -/
-def primalValueENNReal (plant : LtvPlant T d m p)
+@[nolint defsWithUnderscore] def primalValueENNReal (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
     (Sv : Matrix (Fin p) (Fin p) ℝ) (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ)
@@ -513,10 +516,11 @@ theorem primalValueENNReal_def (plant : LtvPlant T d m p)
     primalValueENNReal plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv =
       sInf { val : ℝ≥0∞ | ∃ pol : CausalPolicyFn T p m, IsCausalPolicy pol ∧
         val = sSup { c : ℝ≥0∞ | ∃ P ∈ productSinkhornSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv,
-          c = expectedCostENNReal plant Q R P pol } } := rfl
+          c = expectedCostENNReal plant Q R P pol } } := by
+  let _ := plant; rw [primalValueENNReal]
 
 /-- Infinite-dimensional dual maximin value `d^\star` in `ℝ≥0∞`. -/
-def dualValueENNReal (plant : LtvPlant T d m p)
+@[nolint defsWithUnderscore] def dualValueENNReal (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
     (Sv : Matrix (Fin p) (Fin p) ℝ) (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ)
@@ -533,10 +537,11 @@ theorem dualValueENNReal_def (plant : LtvPlant T d m p)
     dualValueENNReal plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv =
       sSup { val : ℝ≥0∞ | ∃ P ∈ productSinkhornSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv,
         val = sInf { c : ℝ≥0∞ | ∃ pol : CausalPolicyFn T p m, IsCausalPolicy pol ∧
-          c = expectedCostENNReal plant Q R P pol } } := rfl
+          c = expectedCostENNReal plant Q R P pol } } := by
+  let _ := plant; rw [dualValueENNReal]
 
 /-- Infinite-dimensional Gaussian lower bound `\underline{d}^\star` in `ℝ≥0∞`. -/
-def lowerBoundValueENNReal (plant : LtvPlant T d m p)
+@[nolint defsWithUnderscore] def lowerBoundValueENNReal (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
     (Sv : Matrix (Fin p) (Fin p) ℝ) (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ)
@@ -553,10 +558,11 @@ theorem lowerBoundValueENNReal_def (plant : LtvPlant T d m p)
     lowerBoundValueENNReal plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv =
       sSup { val : ℝ≥0∞ | ∃ P ∈ gaussianSinkhornSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv,
         val = sInf { c : ℝ≥0∞ | ∃ pol : CausalPolicyFn T p m, IsCausalPolicy pol ∧
-          c = expectedCostENNReal plant Q R P pol } } := rfl
+          c = expectedCostENNReal plant Q R P pol } } := by
+  let _ := plant; rw [lowerBoundValueENNReal]
 
 /-- Infinite-dimensional Gelbrich/linear-policy upper bound `\overline{p}^\star` in `ℝ≥0∞`. -/
-def upperBoundValueENNReal (plant : LtvPlant T d m p)
+@[nolint defsWithUnderscore] def upperBoundValueENNReal (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
     (Sv : Matrix (Fin p) (Fin p) ℝ) (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ)
@@ -573,7 +579,8 @@ theorem upperBoundValueENNReal_def (plant : LtvPlant T d m p)
     upperBoundValueENNReal plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv =
       sInf { val : ℝ≥0∞ | ∃ U ∈ causalLinSubmodule T m p, ∃ q : EuclideanSpace ℝ (Fin T × Fin m),
         val = sSup { c : ℝ≥0∞ | ∃ P ∈ productGelbrichSet Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv,
-          c = expectedCostENNReal plant Q R P (purifiedAffinePolicy plant U q) } } := rfl
+          c = expectedCostENNReal plant Q R P (purifiedAffinePolicy plant U q) } } := by
+  let _ := plant; rw [upperBoundValueENNReal]
 
 /-- Weak duality lower bound `\underline{d}^\star \le d^\star`. -/
 theorem lowerBoundValueENNReal_le_dualValueENNReal (plant : LtvPlant T d m p)
@@ -651,14 +658,15 @@ theorem posSemidef_conj_transpose {ι₁ ι₂ : Type*} [Fintype ι₁] [Finite 
   simpa only [Matrix.conjTranspose_eq_transpose_of_trivial, Matrix.transpose_transpose] using h
 
 /-- Matrix `\mathbf{M} = \mathbf{R} + \mathbf{H}^\top \mathbf{Q} \mathbf{H}`. -/
-def traceMatrixM (plant : LtvPlant T d m p)
+@[expose, nolint defsWithUnderscore] def traceMatrixM (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ) :
     Matrix (Fin T × Fin m) (Fin T × Fin m) ℝ :=
   stackedR R + (stackedH plant)ᵀ * stackedQ Q * stackedH plant
 
 theorem traceMatrixM_def (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ) :
-    traceMatrixM plant Q R = stackedR R + (stackedH plant)ᵀ * stackedQ Q * stackedH plant := rfl
+    traceMatrixM plant Q R = stackedR R + (stackedH plant)ᵀ * stackedQ Q * stackedH plant := by
+  let _ := plant; rw [traceMatrixM]
 
 /-- `traceMatrixM plant Q R` is positive definite when `Q t \succeq 0` and `R t \succ 0`. -/
 theorem posDef_traceMatrixM (plant : LtvPlant T d m p)
@@ -669,7 +677,7 @@ theorem posDef_traceMatrixM (plant : LtvPlant T d m p)
 
 /-- Matrix `\mathbf{F}_1(\mathbf{U}) = \mathbf{D}^\top \mathbf{U}^\top \mathbf{R} \mathbf{U}
 \mathbf{D} + (\mathbf{H U D} + \mathbf{G})^\top \mathbf{Q} (\mathbf{H U D} + \mathbf{G})`. -/
-def traceMatrixF1 (plant : LtvPlant T d m p)
+@[nolint defsWithUnderscore] def traceMatrixF1 (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (U : Matrix (Fin T × Fin m) (Fin T × Fin p) ℝ) :
     Matrix (Fin (T + 1) × Fin d) (Fin (T + 1) × Fin d) ℝ :=
@@ -683,7 +691,8 @@ theorem traceMatrixF1_def (plant : LtvPlant T d m p)
     traceMatrixF1 plant Q R U =
       (stackedD plant)ᵀ * Uᵀ * stackedR R * U * stackedD plant +
         (stackedH plant * U * stackedD plant + stackedG plant)ᵀ * stackedQ Q *
-          (stackedH plant * U * stackedD plant + stackedG plant) := rfl
+          (stackedH plant * U * stackedD plant + stackedG plant) := by
+  let _ := plant; rw [traceMatrixF1]
 
 /-- `traceMatrixF1 plant Q R U` is positive semidefinite when `Q t \succeq 0` and
 `R t \succeq 0`. -/
@@ -699,7 +708,7 @@ theorem posSemidef_traceMatrixF1 (plant : LtvPlant T d m p)
 
 /-- Matrix `\mathbf{F}_2(\mathbf{U}) = \mathbf{U}^\top \mathbf{R} \mathbf{U} +
 \mathbf{U}^\top \mathbf{H}^\top \mathbf{Q} \mathbf{H} \mathbf{U}`. -/
-def traceMatrixF2 (plant : LtvPlant T d m p)
+@[nolint defsWithUnderscore] def traceMatrixF2 (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (U : Matrix (Fin T × Fin m) (Fin T × Fin p) ℝ) :
     Matrix (Fin T × Fin p) (Fin T × Fin p) ℝ :=
@@ -709,7 +718,8 @@ theorem traceMatrixF2_def (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (U : Matrix (Fin T × Fin m) (Fin T × Fin p) ℝ) :
     traceMatrixF2 plant Q R U =
-      Uᵀ * stackedR R * U + Uᵀ * (stackedH plant)ᵀ * stackedQ Q * stackedH plant * U := rfl
+      Uᵀ * stackedR R * U + Uᵀ * (stackedH plant)ᵀ * stackedQ Q * stackedH plant * U := by
+  let _ := plant; rw [traceMatrixF2]
 
 /-- `traceMatrixF2 plant Q R U` is positive semidefinite when `Q t \succeq 0` and
 `R t \succeq 0`. -/
@@ -725,7 +735,7 @@ theorem posSemidef_traceMatrixF2 (plant : LtvPlant T d m p)
 
 /-- Finite-dimensional trace objective `\mathrm{Tr}(\mathbf{F}_1 \mathbf{W} + \mathbf{F}_2
 \mathbf{V}) + \mathbf{q}^\top \mathbf{M} \mathbf{q}`. -/
-def traceObjective (plant : LtvPlant T d m p)
+@[nolint defsWithUnderscore] def traceObjective (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (U : Matrix (Fin T × Fin m) (Fin T × Fin p) ℝ) (q : EuclideanSpace ℝ (Fin T × Fin m))
     (Wmat : Matrix (Fin (T + 1) × Fin d) (Fin (T + 1) × Fin d) ℝ)
@@ -740,7 +750,8 @@ theorem traceObjective_def (plant : LtvPlant T d m p)
     (Vmat : Matrix (Fin T × Fin p) (Fin T × Fin p) ℝ) :
     traceObjective plant Q R U q Wmat Vmat =
       (traceMatrixF1 plant Q R U * Wmat).trace + (traceMatrixF2 plant Q R U * Vmat).trace +
-        ⟪q, (traceMatrixM plant Q R).toEuclideanLin q⟫ := rfl
+        ⟪q, (traceMatrixM plant Q R).toEuclideanLin q⟫ := by
+  let _ := plant; rw [traceObjective]
 
 theorem trace_mul_nonneg_of_posSemidef {ι : Type*} [Fintype ι]
     {A B : Matrix ι ι ℝ} (hA : A.PosSemidef) (hB : B.PosSemidef) : 0 ≤ (A * B).trace := by
@@ -813,7 +824,7 @@ theorem traceObjective_nonneg (plant : LtvPlant T d m p)
     (inner_toEuclideanLin_nonneg_of_posSemidef hM q)
 
 /-- Finite-dimensional maximin lower bound value in `ℝ`. -/
-def traceLowerValue (plant : LtvPlant T d m p)
+@[nolint defsWithUnderscore] def traceLowerValue (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
     (Sv : Matrix (Fin p) (Fin p) ℝ) (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ)
@@ -833,10 +844,11 @@ theorem traceLowerValue_def (plant : LtvPlant T d m p)
         ∃ Vmat ∈ covMatrixSetV Sv Vhat ε ρv,
           val = sInf { c : ℝ | ∃ U ∈ causalLinSubmodule T m p,
             ∃ q : EuclideanSpace ℝ (Fin T × Fin m),
-              c = traceObjective plant Q R U q Wmat Vmat } } := rfl
+              c = traceObjective plant Q R U q Wmat Vmat } } := by
+  let _ := plant; rw [traceLowerValue]
 
 /-- Finite-dimensional minimax upper bound value in `ℝ`. -/
-def traceUpperValue (plant : LtvPlant T d m p)
+@[nolint defsWithUnderscore] def traceUpperValue (plant : LtvPlant T d m p)
     (Q : Fin (T + 1) → Matrix (Fin d) (Fin d) ℝ) (R : Fin T → Matrix (Fin m) (Fin m) ℝ)
     (Sx Sw Xhat₀ : Matrix (Fin d) (Fin d) ℝ) (What : Fin T → Matrix (Fin d) (Fin d) ℝ)
     (Sv : Matrix (Fin p) (Fin p) ℝ) (Vhat : Fin T → Matrix (Fin p) (Fin p) ℝ)
@@ -853,12 +865,14 @@ theorem traceUpperValue_def (plant : LtvPlant T d m p)
     traceUpperValue plant Q R Sx Sw Xhat₀ What Sv Vhat ε ρ₀ ρw ρv =
       sInf { val : ℝ | ∃ U ∈ causalLinSubmodule T m p, ∃ q : EuclideanSpace ℝ (Fin T × Fin m),
         val = sSup { c : ℝ | ∃ Wmat ∈ covMatrixSetW Sx Sw Xhat₀ What ε ρ₀ ρw,
-          ∃ Vmat ∈ covMatrixSetV Sv Vhat ε ρv, c = traceObjective plant Q R U q Wmat Vmat } } := rfl
+          ∃ Vmat ∈ covMatrixSetV Sv Vhat ε ρv, c = traceObjective plant Q R U q Wmat Vmat } } := by
+  let _ := plant; rw [traceUpperValue]
 
 /-- Joint index type `(Fin (T + 1) × Fin d) ⊕ (Fin T × Fin p)` for stacked exogenous noise. -/
 abbrev ExogStackIdx (T d p : ℕ) : Type := (Fin (T + 1) × Fin d) ⊕ (Fin T × Fin p)
 
 /-- Continuous linear map stacking `(x₀, w, v)` into `EuclideanSpace ℝ (ExogStackIdx T d p)`. -/
+@[expose, nolint defsWithUnderscore]
 def exogStackCLM (T d p : ℕ) : ExogSpace T d p →L[ℝ] EuclideanSpace ℝ (ExogStackIdx T d p) :=
   { toFun := fun ω ↦
       WithLp.toLp 2 (Sum.elim (WithLp.ofLp (stackNoiseW ω.1 ω.2.1))
@@ -1474,5 +1488,9 @@ theorem expectedCostENNReal_purifiedAffinePolicy (plant : LtvPlant T d m p)
 end TraceObjectiveAndExpectations
 
 end
+
+attribute [nolint defsWithUnderscore] exogProductMeasure productSinkhornSet gaussianSinkhornSet
+  productGelbrichSet stackedCovW stackedCovV covMatrixSetW covMatrixSetV trajCost
+  expectedCostENNReal ExogStackIdx
 
 end Papers.arxiv_2509_00956

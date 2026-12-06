@@ -23,14 +23,14 @@ import Mathlib.Tactic.Group
 /-!
 # Examples of Strongly Irreducible Subshifts, Rigid Cones on `F₂`, and Property `(♡)`
 
-Formalizes Sections 2.3, 2.4, 5.1, and 7 examples and property `(♡)` of Barbieri, Carrasco-Vargas,
+Formalizes Sections 2.3, 2.4, 5, and 7 examples and property `(♡)` of Barbieri, Carrasco-Vargas,
 and Rivera-Burgos (`arXiv:2501.14463v1`, `main.tex`), under standard Lean axioms:
-* `\label{fix-can-be-nontrivial-if-torsion-elements}` (`386–391`): `torsionFixSubshift`, strong
+* Example 2.9 (`main.tex:386–391`): `torsionFixSubshift`, strong
   irreducibility with `{1} × F`, `fixSubgroup = {1} × F`, and non-faithfulness.
-* `\label{ex:trivial_aut_group}`, `\label{fig:grupolibre}` (`477–592`): `rawConeSubshift` (`478`,
+* Example 2.16 (`main.tex:477–592`): `rawConeSubshift` (`478`,
   admitting `edgeSinkConfig t` so non-minimal with nontrivial `Aut`) and its boundary-ray SFT
   repair `coneSubshift` (cone rigidity, uncountability, minimality, trivial `AutSubshift`).
-* `\label{ex:finite_ryan}` (`1360–1365`): `finiteRyanSubshift G` on finite groups `G`, SFT, strong
+* Example 5.2 (`main.tex:1360–1365`): `finiteRyanSubshift G` on finite groups `G`, SFT, strong
   irreducibility, faithfulness, `Aut(X) ≃* G × ZMod 2`, and `Z(Aut(X)) ≃* Z(G) × ZMod 2`.
 * Section 7 property `(♡)` (`2009–2011`): `HasPropertyHeartWith`, `HasPropertyHeart`, and `M = 1`
   iff `G` has an element of infinite order.
@@ -45,6 +45,7 @@ open scoped Pointwise
 
 section TorsionFixExample
 /-- Binary subshift on `Multiplicative ℤ × F` invariant under left shifts by `{1} × F`. -/
+@[nolint defsWithUnderscore]
 def torsionFixSubshift (F : Type*) [Group F] : MulSubshift Bool (Multiplicative ℤ × F) where
   carrier := {x | ∀ t : F, leftShift ((1 : Multiplicative ℤ), t) x = x}
   isClosed := by
@@ -114,14 +115,17 @@ end TorsionFixExample
 
 section FreeGroupCones
 /-- Alphabet `{a, a⁻¹, b, b⁻¹}` of signed generators of `FreeGroup Bool`. -/
+@[nolint defsWithUnderscore]
 abbrev F2Step : Type := Bool × Bool
 /-- Formal inverse `(i, !b)` of a signed generator `(i, b) : F2Step`. -/
+@[nolint defsWithUnderscore]
 def stepInv (s : F2Step) : F2Step := (s.1, !s.2)
 @[simp] theorem stepInv_mk (i b : Bool) : stepInv (i, b) = (i, !b) := (rfl)
 @[simp] theorem stepInv_stepInv (s : F2Step) : stepInv (stepInv s) = s := by cases s; simp
 /-- `stepInv s` is never equal to `s`. -/
 theorem stepInv_ne_self (s : F2Step) : stepInv s ≠ s := by rcases s with ⟨_ | _, _ | _⟩ <;> decide
 /-- Evaluation of `s : F2Step` in `FreeGroup Bool`. -/
+@[nolint defsWithUnderscore]
 def stepToGroup (s : F2Step) : FreeGroup Bool := cond s.2 (FreeGroup.of s.1) (FreeGroup.of s.1)⁻¹
 private theorem stepToGroup_eq_mk (s : F2Step) : stepToGroup s = FreeGroup.mk [s] := by
   rcases s with ⟨_, _ | _⟩ <;> rfl
@@ -158,11 +162,13 @@ private theorem mkStep_isSFT (P : F2Step → F2Step → F2Step → Prop) : (mkSt
       rwa [hc1, Pattern.fromConfig_config_of_mem (mulShift g x) W (hsW s)]⟩ g
       (Pattern.fromConfig_mulShift_eq_iff_mulOccursInAt.mp rfl)
 /-- Literal cone subshift `{x | ∀ g s, s ≠ x g → x (g * stepToGroup s) = stepInv s}`. -/
+@[nolint defsWithUnderscore]
 def rawConeSubshift : MulSubshift F2Step (FreeGroup Bool) :=
   mkStep fun t s v ↦ s ≠ t → v = stepInv s
 @[simp] theorem mem_rawConeSubshift_iff {x : FreeGroup Bool → F2Step} :
     x ∈ rawConeSubshift ↔ ∀ g s, s ≠ x g → x (g * stepToGroup s) = stepInv s := Iff.rfl
 /-- Boundary cone subshift `{x | ∀ g s, x (g * s) = s⁻¹ ↔ s ≠ x g}` on `FreeGroup Bool`. -/
+@[nolint defsWithUnderscore]
 def coneSubshift : MulSubshift F2Step (FreeGroup Bool) := mkStep fun t s v ↦ v = stepInv s ↔ s ≠ t
 @[simp] theorem mem_coneSubshift_iff {x : FreeGroup Bool → F2Step} :
     x ∈ coneSubshift ↔ ∀ g s, x (g * stepToGroup s) = stepInv s ↔ s ≠ x g := Iff.rfl
@@ -207,6 +213,7 @@ theorem coneSubshift_eq_stepInv_of_mem_cone {x : FreeGroup Bool → F2Step} (hx 
     (hlast : g.toWord.getLast? = some u) : x g = stepInv u :=
   rawConeSubshift_eq_stepInv_of_mem_cone (fun k t ht ↦ (hx k t).mpr ht) hs hhead hlast
 /-- Edge-sink configuration on `FreeGroup Bool` pointing to `t` at `1` and towards `1` elsewhere. -/
+@[nolint defsWithUnderscore]
 def edgeSinkConfig (t : F2Step) (g : FreeGroup Bool) : F2Step :=
   (g.toWord.getLast?.map stepInv).getD t
 /-- Every `edgeSinkConfig t` belongs to `rawConeSubshift`. -/
@@ -314,6 +321,7 @@ private theorem rayConfigAux_of_ne {r : ℕ → F2Step} {w : List F2Step} (h : w
   ite_eq_right_iff.mpr fun hc ↦ (h hc).elim
 
 /-- Configuration in `coneSubshift` determined by an infinite ray `r : ℕ → F2Step`. -/
+@[nolint defsWithUnderscore]
 def rayConfig (r : ℕ → F2Step) (g : FreeGroup Bool) : F2Step := rayConfigAux r g.toWord
 /-- If `∀ n, r (n + 1) ≠ stepInv (r n)`, then `rayConfig r` belongs to `coneSubshift`. -/
 theorem rayConfig_mem_coneSubshift {r : ℕ → F2Step} (hr : ∀ n : ℕ, r (n + 1) ≠ stepInv (r n)) :
@@ -538,6 +546,7 @@ private theorem ryanPred_comp_equiv {G : Type*} (e : G ≃ G) {x : G → Bool}
         fun h ↦ by rw [h, e.apply_symm_apply]⟩
     rw [hset, Set.ncard_singleton]
 /-- Finite-group subshift `X = {0^G, 1^G} ∪ {x ∈ {0, 1}^G | |x⁻¹(1)| = 1}`. -/
+@[nolint defsWithUnderscore]
 def finiteRyanSubshift (G : Type*) [Group G] [Finite G] : MulSubshift Bool G where
   carrier := {x | (∀ g, x g = false) ∨ (∀ g, x g = true) ∨ {g : G | x g = true}.ncard = 1}
   isClosed := (Set.toFinite _).isClosed
@@ -561,6 +570,7 @@ theorem isFaithful_finiteRyanSubshift (G : Type*) [Group G] [Finite G] :
     rw [show {h : G | x₁ h = true} = {1} by ext h; simp [x₁], Set.ncard_singleton]))
   simpa [leftShift_apply, x₁] using (congrFun (hfix x₁ hx₁) g).symm
 /-- Group isomorphism `AutSubshift (finiteRyanSubshift G) ≃* G × Multiplicative (ZMod 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def finiteRyanAutMulEquiv (G : Type*) [Group G] [Finite G] :
     AutSubshift (finiteRyanSubshift G) ≃* G × Multiplicative (ZMod 2) := by
   let z2b : Multiplicative (ZMod 2) → Bool := fun ε ↦ decide (Multiplicative.toAdd ε = 1)
@@ -717,6 +727,7 @@ end FiniteRyanExample
 section PropertyHeart
 /-- A group `G` satisfies **property `(♡)` with constant `M`** if `1 ≤ M` and every `F : Finset G`
 admits `S : Finset G` (`|S| ≤ M`) and `g : ℤ → G` with disjoint `g i • F` and steps in `S`. -/
+@[nolint defsWithUnderscore]
 def HasPropertyHeartWith (G : Type*) [Group G] (M : ℕ) : Prop :=
   1 ≤ M ∧ ∀ F : Finset G, ∃ (S : Finset G) (g : ℤ → G),
     S.card ≤ M ∧ Pairwise (fun i j : ℤ ↦ ∀ a ∈ F, ∀ b ∈ F, g i * a ≠ g j * b) ∧
@@ -740,6 +751,7 @@ theorem hasPropertyHeartWith_iff_disjoint_smul {G : Type*} [Group G] [DecidableE
       exact h hma (heq.symm ▸ hmb)
   simp only [HasPropertyHeartWith, Pairwise, hdisj]
 /-- A group `G` satisfies **property `(♡)`** if `HasPropertyHeartWith G M` holds for some `M`. -/
+@[nolint defsWithUnderscore]
 def HasPropertyHeart (G : Type*) [Group G] : Prop := ∃ M : ℕ, HasPropertyHeartWith G M
 @[simp] theorem hasPropertyHeart_iff {G : Type*} [Group G] :
     HasPropertyHeart G ↔ ∃ M : ℕ, HasPropertyHeartWith G M := Iff.rfl

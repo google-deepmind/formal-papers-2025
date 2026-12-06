@@ -10,7 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_00999.VerificationAndMain
+public import Papers.arxiv_2509_00999.Defs
+
+import Papers.arxiv_2509_00999.VerificationAndMain
+import Papers.arxiv_2509_00999.ScaleHJB
+import Papers.arxiv_2509_00999.SmoothPasteMoll
+import PaperLib.Probability.BrownianMotion.LevyCiesielski
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -250,6 +255,7 @@ private lemma runningMaxLogPrice_mono {Ω : Type*} (x xbar r₁ r₂ σ : ℝ) {
     simp only [logPrice_apply]; gcongr
   have h2 := le_processRunningMax_of_mem_Icc (continuous_logPrice x r₂ σ hcont)
     ⟨hs.1, hs.2.trans huv⟩
+  rw [runningMaxLogPrice_apply, runningMaxLogPrice_apply]
   exact max_le_max_left xbar (hs_eq.symm.trans_le (h1.trans h2))
 
 private lemma drawdownTime_eq_max {Ω : Type*} (x xbar r σ c : ℝ) {B : ℝ≥0 → Ω → ℝ}
@@ -291,7 +297,8 @@ theorem valueFunction_anti_r {Ω : Type*} {mΩ : MeasurableSpace Ω}
     rw [stoppedPutPayoff_def, stoppedPutPayoff_def]
     cases h2 : min (τ ω) (drawdownTime x xbar r₂ σ c B ω) with
     | top =>
-      rw [stoppedValueReal_top _ (fun ω' ↦ min (τ ω') (drawdownTime x xbar r₂ σ c B ω')) h2]
+      rw [stoppedValueReal_top _ (fun ω' ↦ min (τ ω') (drawdownTime x xbar r₂ σ c B ω')) h2,
+        ← stoppedPutPayoff_def]
       exact stoppedPutPayoff_nonneg x xbar r₁ σ K c B τ' ω
     | coe v =>
       have h1_lt : min (τ ω) (drawdownTime x xbar r₁ σ c B ω) < ⊤ :=
@@ -303,7 +310,7 @@ theorem valueFunction_anti_r {Ω : Type*} {mΩ : MeasurableSpace Ω}
         WithTop.coe_le_coe.mp (h1.trans_le ((min_le_min_left (τ ω) hD_le).trans_eq h2))
       rw [stoppedValueReal_coe _ (fun ω' ↦ min (τ ω') (drawdownTime x xbar r₂ σ c B ω')) h2,
         stoppedValueReal_coe _ (fun ω' ↦ min (τ' ω') (drawdownTime x xbar r₁ σ c B ω')) h1']
-      dsimp only [discountedPutPayoff_apply]
+      rw [discountedPutPayoff_apply, discountedPutPayoff_apply]
       have hexp_le : Real.exp (-r₂ * (v : ℝ)) ≤ Real.exp (-r₁ * (u : ℝ)) :=
         Real.exp_le_exp.mpr (by nlinarith [u.coe_nonneg, NNReal.coe_le_coe.mpr huv])
       have hlog_le : logPrice x r₁ σ B u ω ≤ logPrice x r₂ σ B v ω := by
@@ -569,7 +576,7 @@ theorem continuousOn_valueFunction {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {r σ K c : ℝ} (hr : 0 < r) (hσ : 0 < σ) (hK : 0 < K) (hc : 0 < c) :
     ContinuousOn (fun p : ℝ × ℝ ↦ valueFunction ℱ B P r σ K c p.1 p.2) continuationDomain :=
   (continuousOn_candidateValue hr hσ hK hc).congr fun _ hp ↦
-    (main_pricing_theorem hB hcont hr hσ hK hc hp).1
+    (main_pricing_theorem hB hcont hr hσ hK hc (mem_continuationDomain.mp hp)).1
 
 /-- Smooth-paste tangency of the value function at the optimal downward barrier $x = a^*$
 when $a^* < \overline{x} < a^* + c$:

@@ -243,7 +243,6 @@ theorem satisfiesBorodinCondition_def (d : ℕ → ℝ) (n₀ : ℕ) :
   Iff.rfl
 
 /-- Characterization of `SatisfiesBorodinCondition`. -/
-@[simp]
 theorem satisfiesBorodinCondition_iff (d : ℕ → ℝ) (n₀ : ℕ) :
     SatisfiesBorodinCondition d n₀ ↔
       Summable d ∧ ∀ n : ℕ, n₀ ≤ n → 0 < d n → ∑' k : ℕ, d (n + 1 + k) < d n :=

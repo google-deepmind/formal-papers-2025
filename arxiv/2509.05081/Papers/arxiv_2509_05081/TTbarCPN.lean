@@ -20,9 +20,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-! # $T\bar{T}$ Deformation of the $\mathbb{CP}^{N-1}$ Model (Section 3 & Appendix A)
 ## Source correspondence
-Section 3 (`\label{s:ttbcpn}`, lines 1274--1487) and Appendix A (`\label{Expcheck}`, lines
-2599--2705) of `current_draft.tex`, including Case 1 errata for
-Eqs. (1355) and (1404). -/
+Section 3 (lines 1274--1487) and Appendix A (lines 2599--2705) of `current_draft.tex`,
+including counterexamples and repairs for Eqs. (1355) and (1404). -/
 
 public section
 namespace Papers.arxiv_2509_05081
@@ -190,7 +189,7 @@ theorem hasDerivAt_ttbarDeformedLagrangian_Y {X Y γ : ℝ} (hγ : γ ≠ 0)
       X)).const_mul (2 * γ ^ 2))).congr_deriv (by push_cast; ring)
   (((hasDerivAt_const Y (1 : ℝ)).fun_sub (hDY.sqrt hD.ne')).div_const (2 * γ)).congr_deriv
     (by field_simp [hγ, Real.sqrt_ne_zero'.mpr hD]; ring)
-/-- Case 1 Erratum for Eq. (1355): $\lim_{\gamma\to 0}\partial_Y\mathcal{L} = 1/2$, not $1$. -/
+/-- Discrepancy for Eq. (1355): $\lim_{\gamma\to 0}\partial_Y\mathcal{L} = 1/2$, not $1$. -/
 theorem tendsto_deriv_Y_ttbarDeformedLagrangian_zero (X Y : ℝ) : Tendsto (fun g ↦
     (1 - 2 * g * Y) / (2 * Real.sqrt (ttbarDiscriminant X Y g))) (𝓝[≠] 0) (𝓝 (1 / 2)) :=
   have hc : ContinuousAt (ttbarDiscriminant X Y) 0 := by unfold ttbarDiscriminant; fun_prop
@@ -869,7 +868,7 @@ private lemma bpst_x0_scalars : let u : Multiplet 2 := EuclideanSpace.single 0 1
     rw [cpnXTensor_def, hD0, inner_multiplet_self, hv]; norm_num
   have hY : cpnScalarY φ 0 = 4 := by linarith
   exact ⟨hX00, by linarith, h01, hY, by rw [hX, hY]; norm_num⟩
-/-- Case 1 Erratum multiplet witness for Eq. (1355) on `bpstInstanton`. -/
+/-- Multiplet counterexample witness for Eq. (1355) on `bpstInstanton`. -/
 theorem erratum_eq_1355_multiplet_counterexample : let u : Multiplet 2 := EuclideanSpace.single 0 1
     let v : Multiplet 2 := EuclideanSpace.single 1 1; let φ := bpstInstanton 1 u v 0 1
     ttbarDeformedStress (cpnScalarY φ 0 / 2) 0 1 (cpnXMatrix φ 0) ≠

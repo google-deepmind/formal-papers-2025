@@ -44,11 +44,11 @@ Models" (`arXiv:2509.25584v1`).
 
 ## Source correspondence
 
-- `\label{thm:general}` (`arXiv:2509.25584v1`): `hoeffding_abs_mean_sub_ge_le`,
+- Theorem 7 (`example_paper.tex:939–947`, `arXiv:2509.25584v1`): `hoeffding_abs_mean_sub_ge_le`,
   `functionalRedundancy_generalization_bound`, `isFunctionalRedundant_generalization_bound`.
-- `\label{lem:pid}` (`arXiv:2509.25584v1`): `pidDecomposition_uniZ_self_eq_zero`,
+- Lemma 6 (`example_paper.tex:967–973`, `arXiv:2509.25584v1`): `pidDecomposition_uniZ_self_eq_zero`,
   `pidDecomposition_syn_self_eq_zero`, `pidDecomposition_uniY_self_eq_condEntropyRVReal`.
-- Appendix `\label{app:pid}` (BROJA unique information in `arXiv:2509.25584v1`):
+- Appendix A.3 (`example_paper.tex:950–984`, BROJA unique information in `arXiv:2509.25584v1`):
   `brojaUni_self_eq_condEntropyRVReal`, `brojaSelfPidDecomposition`,
   `pidDecomposition_uniY_self_lt_iff_isInformationalRedundant`,
   `brojaUni_self_lt_iff_isInformationalRedundant`,
@@ -398,6 +398,7 @@ theorem brojaUni_self_lt_iff_isInformationalRedundant {Ω α β : Type*} [Measur
 /-- Canonical BROJA partial information decomposition of `(X, X, Y)` assigning
 `Uni(X : X \ Y) = brojaUni X X Y P = H(X | Y)`, `Uni(X : Y \ X) = 0`, `Red(X : X, Y) = I(X; Y)`,
 and `Syn(X : X, Y) = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def brojaSelfPidDecomposition {Ω α β : Type*} [MeasurableSpace Ω]
     [Fintype α] [Fintype β] [Nonempty α]
     [MeasurableSpace α] [MeasurableSingletonClass α]

@@ -1,0 +1,15 @@
+=== 1. lake build --no-ansi ===
+Build completed successfully (7996 jobs).
+=== 2. lake exe axioms --root Papers ===
+duplicate-declarations: checked 5 local modules and 6408 dependency modules; no duplicate declarations.
+axioms: audited 564 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.LieCohomology.SmoothRep.vanEstCohomologyMap_bijective"]
+=== 3. lake exe runLinter --no-build ===
+[«arxiv-2512-12973»/Papers_arxiv_2512_12973:default] Axiom audit: 1588 declarations checked; axioms used: [_private.PaperLib.Geometry.Lie.Cohomology.VanEstIso.0.PaperLib.LieCohomology.SmoothRep.vanEstCohomologyMap_bijective.megatheoremAx, Quot.sound, Classical.choice, propext]
+-- Linting passed for «arxiv-2512-12973»/Papers_arxiv_2512_12973:default.
+=== 4. formalization_yaml.py validate ===
+OK   /work/paper/formalization.yaml
+=== 5. google_status.py validate ===
+=== 6. google_status.py eligible --use public ===
+eligible for public
+=== ALL STEP 3 CHECKS PASSED ===

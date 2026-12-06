@@ -50,7 +50,7 @@ Section 7.3 (simultaneous vs. sequential balls-in-urn sampling,
   `uniformDrawPMF_marginal_red`, `urnSampling_projection_equivalence`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09471
 
@@ -87,19 +87,19 @@ def mergeSortInput8 : Fin 8 → ℝ := ![499, 375, 233, 168, 100, 57, 28, 14]
 (`sections/7app_and_comp/7_1_4sort.tex`). -/
 def mergeSortOutput8 : Fin 8 → ℝ := ![14, 28, 57, 100, 168, 233, 375, 499]
 /-- Pass-1 merge permutation swapping `0 ↔ 1`. -/
-def perm11_22 : Equiv.Perm (Fin 8) := Equiv.swap 0 1
+def perm1122 : Equiv.Perm (Fin 8) := Equiv.swap 0 1
 /-- Pass-1 merge permutation swapping `2 ↔ 3`. -/
-def perm33_44 : Equiv.Perm (Fin 8) := Equiv.swap 2 3
+def perm3344 : Equiv.Perm (Fin 8) := Equiv.swap 2 3
 /-- Pass-1 merge permutation swapping `4 ↔ 5`. -/
-def perm55_66 : Equiv.Perm (Fin 8) := Equiv.swap 4 5
+def perm5566 : Equiv.Perm (Fin 8) := Equiv.swap 4 5
 /-- Pass-1 merge permutation swapping `6 ↔ 7`. -/
-def perm77_88 : Equiv.Perm (Fin 8) := Equiv.swap 6 7
+def perm7788 : Equiv.Perm (Fin 8) := Equiv.swap 6 7
 /-- Pass-2 merge permutation swapping blocks `(0, 1) ↔ (2, 3)`. -/
-def perm12_34 : Equiv.Perm (Fin 8) := Equiv.swap 0 2 * Equiv.swap 1 3
+def perm1234 : Equiv.Perm (Fin 8) := Equiv.swap 0 2 * Equiv.swap 1 3
 /-- Pass-2 merge permutation swapping blocks `(4, 5) ↔ (6, 7)`. -/
-def perm56_78 : Equiv.Perm (Fin 8) := Equiv.swap 4 6 * Equiv.swap 5 7
+def perm5678 : Equiv.Perm (Fin 8) := Equiv.swap 4 6 * Equiv.swap 5 7
 /-- Pass-3 merge permutation swapping blocks `(0, 1, 2, 3) ↔ (4, 5, 6, 7)` (`i ↦ i + 4`). -/
-def perm14_58 : Equiv.Perm (Fin 8) :=
+def perm1458 : Equiv.Perm (Fin 8) :=
   ⟨fun i ↦ i + 4, fun i ↦ i + 4, fun i ↦ by fin_cases i <;> decide,
     fun i ↦ by fin_cases i <;> decide⟩
 
@@ -115,18 +115,18 @@ private lemma fin8_Icc_commute (σ₁ σ₂ : Equiv.Perm (Fin 8)) (a₁ b₁ a�
 /-- All four Pass-1 merge permutation matrices commute pairwise
 (`sections/7app_and_comp/7_1_4sort.tex`). -/
 theorem mergeSort8_pass1_commute :
-    perm11_22.permMatrix ℝ * perm33_44.permMatrix ℝ =
-      perm33_44.permMatrix ℝ * perm11_22.permMatrix ℝ ∧
-    perm11_22.permMatrix ℝ * perm55_66.permMatrix ℝ =
-      perm55_66.permMatrix ℝ * perm11_22.permMatrix ℝ ∧
-    perm11_22.permMatrix ℝ * perm77_88.permMatrix ℝ =
-      perm77_88.permMatrix ℝ * perm11_22.permMatrix ℝ ∧
-    perm33_44.permMatrix ℝ * perm55_66.permMatrix ℝ =
-      perm55_66.permMatrix ℝ * perm33_44.permMatrix ℝ ∧
-    perm33_44.permMatrix ℝ * perm77_88.permMatrix ℝ =
-      perm77_88.permMatrix ℝ * perm33_44.permMatrix ℝ ∧
-    perm55_66.permMatrix ℝ * perm77_88.permMatrix ℝ =
-      perm77_88.permMatrix ℝ * perm55_66.permMatrix ℝ :=
+    perm1122.permMatrix ℝ * perm3344.permMatrix ℝ =
+      perm3344.permMatrix ℝ * perm1122.permMatrix ℝ ∧
+    perm1122.permMatrix ℝ * perm5566.permMatrix ℝ =
+      perm5566.permMatrix ℝ * perm1122.permMatrix ℝ ∧
+    perm1122.permMatrix ℝ * perm7788.permMatrix ℝ =
+      perm7788.permMatrix ℝ * perm1122.permMatrix ℝ ∧
+    perm3344.permMatrix ℝ * perm5566.permMatrix ℝ =
+      perm5566.permMatrix ℝ * perm3344.permMatrix ℝ ∧
+    perm3344.permMatrix ℝ * perm7788.permMatrix ℝ =
+      perm7788.permMatrix ℝ * perm3344.permMatrix ℝ ∧
+    perm5566.permMatrix ℝ * perm7788.permMatrix ℝ =
+      perm7788.permMatrix ℝ * perm5566.permMatrix ℝ :=
   ⟨fin8_Icc_commute _ _ 0 1 2 3 (by decide) (by decide) (by decide),
     fin8_Icc_commute _ _ 0 1 4 5 (by decide) (by decide) (by decide),
     fin8_Icc_commute _ _ 0 1 6 7 (by decide) (by decide) (by decide),
@@ -136,8 +136,8 @@ theorem mergeSort8_pass1_commute :
 
 /-- Both Pass-2 merge permutation matrices commute (`sections/7app_and_comp/7_1_4sort.tex`). -/
 theorem mergeSort8_pass2_commute :
-    perm12_34.permMatrix ℝ * perm56_78.permMatrix ℝ =
-      perm56_78.permMatrix ℝ * perm12_34.permMatrix ℝ :=
+    perm1234.permMatrix ℝ * perm5678.permMatrix ℝ =
+      perm5678.permMatrix ℝ * perm1234.permMatrix ℝ :=
   fin8_Icc_commute _ _ 0 3 4 7 (by decide) (by decide) (by decide)
 
 private lemma permMatrix_mul_ne_of_apply_ne {n : ℕ} {σ₁ σ₂ τ₁ τ₂ : Equiv.Perm (Fin n)}
@@ -153,31 +153,31 @@ private lemma permMatrix_mul_ne_of_apply_ne {n : ℕ} {σ₁ σ₂ τ₁ τ₂ :
 
 /-- Operations from distinct passes need not commute (`sections/7app_and_comp/7_1_4sort.tex`). -/
 theorem mergeSort8_cross_pass_not_commute :
-    perm11_22.permMatrix ℝ * perm12_34.permMatrix ℝ ≠
-      perm12_34.permMatrix ℝ * perm11_22.permMatrix ℝ ∧
-    perm12_34.permMatrix ℝ * perm14_58.permMatrix ℝ ≠
-      perm14_58.permMatrix ℝ * perm12_34.permMatrix ℝ :=
+    perm1122.permMatrix ℝ * perm1234.permMatrix ℝ ≠
+      perm1234.permMatrix ℝ * perm1122.permMatrix ℝ ∧
+    perm1234.permMatrix ℝ * perm1458.permMatrix ℝ ≠
+      perm1458.permMatrix ℝ * perm1234.permMatrix ℝ :=
   ⟨permMatrix_mul_ne_of_apply_ne 0 (by decide), permMatrix_mul_ne_of_apply_ne 0 (by decide)⟩
 
 /-- The parenthesized 7-matrix merge-sort product equals `Fin.revPerm.permMatrix ℝ`
 (`sections/7app_and_comp/7_1_4sort.tex`). -/
 theorem mergeSort8_matrix_prod_eq_revPerm :
-    (perm11_22.permMatrix ℝ * perm33_44.permMatrix ℝ *
-        perm55_66.permMatrix ℝ * perm77_88.permMatrix ℝ) *
-      (perm12_34.permMatrix ℝ * perm56_78.permMatrix ℝ) *
-      perm14_58.permMatrix ℝ = Fin.revPerm.permMatrix ℝ := by
+    (perm1122.permMatrix ℝ * perm3344.permMatrix ℝ *
+        perm5566.permMatrix ℝ * perm7788.permMatrix ℝ) *
+      (perm1234.permMatrix ℝ * perm5678.permMatrix ℝ) *
+      perm1458.permMatrix ℝ = Fin.revPerm.permMatrix ℝ := by
   simp only [← Matrix.permMatrix_mul, mul_assoc]
-  rw [show perm14_58 * (perm56_78 * (perm12_34 *
-      (perm77_88 * (perm55_66 * (perm33_44 * perm11_22))))) = Fin.revPerm by
+  rw [show perm1458 * (perm5678 * (perm1234 *
+      (perm7788 * (perm5566 * (perm3344 * perm1122))))) = Fin.revPerm by
     ext i; fin_cases i <;> decide]
 
 /-- Exact 8-element sorting theorem (`sections/7app_and_comp/7_1_4sort.tex`). -/
 theorem mergeSort8_exact_sorting :
     Matrix.vecMul mergeSortInput8
-        ((perm11_22.permMatrix ℝ * perm33_44.permMatrix ℝ *
-            perm55_66.permMatrix ℝ * perm77_88.permMatrix ℝ) *
-          (perm12_34.permMatrix ℝ * perm56_78.permMatrix ℝ) *
-          perm14_58.permMatrix ℝ) = mergeSortOutput8 ∧
+        ((perm1122.permMatrix ℝ * perm3344.permMatrix ℝ *
+            perm5566.permMatrix ℝ * perm7788.permMatrix ℝ) *
+          (perm1234.permMatrix ℝ * perm5678.permMatrix ℝ) *
+          perm1458.permMatrix ℝ) = mergeSortOutput8 ∧
       Matrix.vecMul mergeSortInput8 (Fin.revPerm.permMatrix ℝ) = mergeSortOutput8 := by
   have hrev : Matrix.vecMul mergeSortInput8 (Fin.revPerm.permMatrix ℝ) = mergeSortOutput8 := by
     rw [Matrix.vecMul_permMatrix, Fin.revPerm_symm]
@@ -192,6 +192,31 @@ section ParallelMergeSortOIE
 def intervalAtomOIE (atom : String) (α β : ℝ) : OIE ℝ String :=
   let I : Set (ℝ × ℝ) := { p | α ≤ p.1 ∧ p.1 < p.2 ∧ p.2 ≤ β }
   OIE.mk [] { [p] | p ∈ I } I {atom}
+
+private lemma fin_le_encard_iUnion_of_pairwiseDisjoint {n : ℕ} {A : Type*}
+    {oies : Fin n → OIE ℝ A} (π : IdxTuple n)
+    (hat : ∀ i : Fin n, (oies i).atoms.Nonempty)
+    (hdisj : Set.univ.PairwiseDisjoint (fun i : Fin n ↦ (oies i).atoms)) :
+    (n : ℕ∞) ≤ (⋃ i : Fin n, (oies (π i)).atoms).encard := by
+  classical
+  let f : Fin n → A := fun k ↦ (hat (π k)).choose
+  have hfinj : Function.Injective f := fun i j hij ↦ by
+    by_contra hne
+    have hpi : π i ≠ π j := fun h ↦ hne (π.injective h)
+    have hmemj : f i ∈ (oies (π j)).atoms := by
+      have heq : f i = f j := hij
+      rw [heq]
+      exact (hat (π j)).choose_spec
+    exact Set.disjoint_left.mp (hdisj trivial trivial hpi) (hat (π i)).choose_spec hmemj
+  have hsub : Set.range f ⊆ ⋃ i : Fin n, (oies (π i)).atoms := by
+    rintro a ⟨k, rfl⟩
+    exact Set.mem_iUnion.mpr ⟨k, (hat (π k)).choose_spec⟩
+  calc (n : ℕ∞) = ((Finset.univ.image f).card : ℕ∞) := by
+        rw [Finset.card_image_of_injective _ hfinj, Finset.card_fin]
+    _ = ((Finset.univ.image f : Finset A) : Set A).encard :=
+        (Set.encard_coe_eq_coe_finsetCard _).symm
+    _ = (Set.range f).encard := by congr 1; ext a; simp
+    _ ≤ (⋃ i : Fin n, (oies (π i)).atoms).encard := Set.encard_le_encard hsub
 
 private lemma completeSeqAdd_uniformInterval_props {n : ℕ} (hn : 0 < n)
     (oies : Fin n → OIE ℝ String) (π : IdxTuple n) (α β : ℝ) (I : Set (ℝ × ℝ))
@@ -232,8 +257,11 @@ private lemma completeSeqAdd_uniformInterval_props {n : ℕ} (hn : 0 < n)
     have hlen := congrArg (fun o : OIE ℝ String ↦ o.components.length) h
     rw [hmk] at hlen; simp at hlen; omega
   refine ⟨hne, completeSeqAdd_wellFormed oies ∅ π α β hvalid, fun hn1 ↦ ?_, ?_, ?_, ?_⟩
-  · rw [hmk]; exact ⟨by simpa using hn,
-      fun l hl ↦ by simpa [domainFilteredSubset_length hl] using hn1⟩
+  · rw [hmk]
+    refine ⟨by simpa using hn,
+      fun l hl ↦ by simpa [domainFilteredSubset_length hl] using hn1, ?_⟩
+    simpa only [OIE.components_mk, OIE.atoms_mk, List.length_ofFn] using
+      fin_le_encard_iUnion_of_pairwiseDisjoint π hat hdisj
   · rw [hmk, OIE.atoms_mk]; ext a; simp only [Set.mem_iUnion]
     exact ⟨fun ⟨k, hk⟩ ↦ ⟨π k, hk⟩, fun ⟨k, hk⟩ ↦ ⟨π.symm k, by simpa using hk⟩⟩
   · intro p hp; rw [hmk] at hp; obtain ⟨l, hl_dom, hl_ne, rfl⟩ := hp
@@ -304,42 +332,45 @@ private lemma completeSeqMul_props {n : ℕ} (hn : 1 < n) (oies : Fin n → OIE 
     have hlen := congrArg (fun o : OIE ℝ String ↦ o.components.length) h
     rw [hmk] at hlen; simp at hlen; omega
   have hcomb : IsCombOIE (completeSeqMul oies ∅ π) := by
-    rw [hmk]; exact ⟨by simp; omega, fun l hl ↦ by
-      simpa [feasibleTuples_length (ascOrderFilteredSubset_subset _ hl)] using hn⟩
+    rw [hmk]
+    refine ⟨by simp; omega, fun l hl ↦ by
+      simpa [feasibleTuples_length (ascOrderFilteredSubset_subset _ hl)] using hn, ?_⟩
+    simpa only [OIE.components_mk, OIE.atoms_mk, List.length_ofFn] using
+      fin_le_encard_iUnion_of_pairwiseDisjoint π hat hdisj
   exact ⟨hne, hcomb, completeSeqMul_wellFormed oies ∅ π hvalid,
     (projectedOrderFinset_mul_eq_singleton oies ∅ π hne hvalid).1⟩
 
 /-- Atomic `OIE` for Pass 1 task `(1, 2)`. -/
-def oieMerge11_22 (α₁ β₁ : ℝ) : OIE ℝ String := intervalAtomOIE "M_11_22" α₁ β₁
+def oieMerge1122 (α₁ β₁ : ℝ) : OIE ℝ String := intervalAtomOIE "M_11_22" α₁ β₁
 /-- Atomic `OIE` for Pass 1 task `(3, 4)`. -/
-def oieMerge33_44 (α₁ β₁ : ℝ) : OIE ℝ String := intervalAtomOIE "M_33_44" α₁ β₁
+def oieMerge3344 (α₁ β₁ : ℝ) : OIE ℝ String := intervalAtomOIE "M_33_44" α₁ β₁
 /-- Atomic `OIE` for Pass 1 task `(5, 6)`. -/
-def oieMerge55_66 (α₁ β₁ : ℝ) : OIE ℝ String := intervalAtomOIE "M_55_66" α₁ β₁
+def oieMerge5566 (α₁ β₁ : ℝ) : OIE ℝ String := intervalAtomOIE "M_55_66" α₁ β₁
 /-- Atomic `OIE` for Pass 1 task `(7, 8)`. -/
-def oieMerge77_88 (α₁ β₁ : ℝ) : OIE ℝ String := intervalAtomOIE "M_77_88" α₁ β₁
+def oieMerge7788 (α₁ β₁ : ℝ) : OIE ℝ String := intervalAtomOIE "M_77_88" α₁ β₁
 /-- Atomic `OIE` for Pass 2 task `(1..2, 3..4)`. -/
-def oieMerge12_34 (α₂ β₂ : ℝ) : OIE ℝ String := intervalAtomOIE "M_12_34" α₂ β₂
+def oieMerge1234 (α₂ β₂ : ℝ) : OIE ℝ String := intervalAtomOIE "M_12_34" α₂ β₂
 /-- Atomic `OIE` for Pass 2 task `(5..6, 7..8)`. -/
-def oieMerge56_78 (α₂ β₂ : ℝ) : OIE ℝ String := intervalAtomOIE "M_56_78" α₂ β₂
+def oieMerge5678 (α₂ β₂ : ℝ) : OIE ℝ String := intervalAtomOIE "M_56_78" α₂ β₂
 /-- Atomic `OIE` for Pass 3 task `(1..4, 5..8)`. -/
-def oieMerge14_58 (α₃ β₃ : ℝ) : OIE ℝ String := intervalAtomOIE "M_14_58" α₃ β₃
+def oieMerge1458 (α₃ β₃ : ℝ) : OIE ℝ String := intervalAtomOIE "M_14_58" α₃ β₃
 
 /-- Pass-1 parallel merge `OIE` built via `completeSeqAdd`
 (`sections/7app_and_comp/7_1_4sort.tex`). -/
 noncomputable def oieMergePass1 (α₁ β₁ : ℝ) (π₁ : IdxTuple 4) : OIE ℝ String :=
-  completeSeqAdd ![oieMerge11_22 α₁ β₁, oieMerge33_44 α₁ β₁,
-    oieMerge55_66 α₁ β₁, oieMerge77_88 α₁ β₁] ∅ π₁ α₁ β₁
+  completeSeqAdd ![oieMerge1122 α₁ β₁, oieMerge3344 α₁ β₁,
+    oieMerge5566 α₁ β₁, oieMerge7788 α₁ β₁] ∅ π₁ α₁ β₁
 
 /-- Pass-2 parallel merge `OIE` built via `completeSeqAdd`
 (`sections/7app_and_comp/7_1_4sort.tex`). -/
 noncomputable def oieMergePass2 (α₂ β₂ : ℝ) (π₂ : IdxTuple 2) : OIE ℝ String :=
-  completeSeqAdd ![oieMerge12_34 α₂ β₂, oieMerge56_78 α₂ β₂] ∅ π₂ α₂ β₂
+  completeSeqAdd ![oieMerge1234 α₂ β₂, oieMerge5678 α₂ β₂] ∅ π₂ α₂ β₂
 
 /-- Hierarchical 3-pass `OIE` model for 8-element parallel merge sort
 (`sections/7app_and_comp/7_1_4sort.tex`). -/
 noncomputable def oieMerge8 (α₁ β₁ α₂ β₂ α₃ β₃ : ℝ)
     (π₁ : IdxTuple 4) (π₂ : IdxTuple 2) : OIE ℝ String :=
-  completeSeqMul ![oieMergePass1 α₁ β₁ π₁, oieMergePass2 α₂ β₂ π₂, oieMerge14_58 α₃ β₃] ∅ 1
+  completeSeqMul ![oieMergePass1 α₁ β₁ π₁, oieMergePass2 α₂ β₂ π₂, oieMerge1458 α₃ β₃] ∅ 1
 
 /-- Within Pass 1 and Pass 2, any two scheduling permutations yield permutationally equivalent
 `OIE`s. -/
@@ -362,14 +393,14 @@ theorem oieMerge8_ne_void_and_isComb {α₁ β₁ α₂ β₂ α₃ β₃ : ℝ}
   let names₁ : Fin 4 → String := !["M_11_22", "M_33_44", "M_55_66", "M_77_88"]
   let names₂ : Fin 2 → String := !["M_12_34", "M_56_78"]
   have hf₁ := completeSeqAdd_intervalAtom_props (by decide)
-    ![oieMerge11_22 α₁ β₁, oieMerge33_44 α₁ β₁, oieMerge55_66 α₁ β₁, oieMerge77_88 α₁ β₁] names₁
+    ![oieMerge1122 α₁ β₁, oieMerge3344 α₁ β₁, oieMerge5566 α₁ β₁, oieMerge7788 α₁ β₁] names₁
     (fun i ↦ by fin_cases i <;> rfl)
     (fun i j h ↦ by fin_cases i <;> fin_cases j <;> first | rfl | exact absurd h (by decide)) h1 π₁
   have hf₂ := completeSeqAdd_intervalAtom_props (by decide)
-    ![oieMerge12_34 α₂ β₂, oieMerge56_78 α₂ β₂] names₂ (fun i ↦ by fin_cases i <;> rfl)
+    ![oieMerge1234 α₂ β₂, oieMerge5678 α₂ β₂] names₂ (fun i ↦ by fin_cases i <;> rfl)
     (fun i j h ↦ by fin_cases i <;> fin_cases j <;> first | rfl | exact absurd h (by decide)) h2 π₂
   let passes : Fin 3 → OIE ℝ String :=
-    ![oieMergePass1 α₁ β₁ π₁, oieMergePass2 α₂ β₂ π₂, oieMerge14_58 α₃ β₃]
+    ![oieMergePass1 α₁ β₁ π₁, oieMergePass2 α₂ β₂ π₂, oieMerge1458 α₃ β₃]
   have hdisj12 : Disjoint (⋃ k, ({names₁ k} : Set String)) (⋃ l, {names₂ l}) :=
     Set.disjoint_iUnion_left.mpr fun k ↦ Set.disjoint_iUnion_right.mpr fun l ↦ by
       fin_cases k <;> fin_cases l <;> exact Set.disjoint_singleton.mpr (by decide)
@@ -411,7 +442,7 @@ noncomputable def layerCost (n k d : ℕ) : ℝ :=
 
 lemma layerCost_def (n k d : ℕ) : layerCost n k d =
     if 2 ^ d ≤ k then (n : ℝ) / (2 : ℝ) ^ d
-    else ((Nat.ceil ((2 ^ d : ℝ) / (k : ℝ)) : ℕ) : ℝ) * ((n : ℝ) / (2 : ℝ) ^ d) := rfl
+    else ((Nat.ceil ((2 ^ d : ℝ) / (k : ℝ)) : ℕ) : ℝ) * ((n : ℝ) / (2 : ℝ) ^ d) := by rfl
 
 lemma layerCost_nonneg (n k d : ℕ) : 0 ≤ layerCost n k d := by
   rw [layerCost_def]; split_ifs <;> positivity
@@ -421,7 +452,7 @@ noncomputable def totalParallelMergeTime (n k L : ℕ) : ℝ :=
   ∑ d ∈ Finset.range L, layerCost n k d
 
 lemma totalParallelMergeTime_def (n k L : ℕ) :
-    totalParallelMergeTime n k L = ∑ d ∈ Finset.range L, layerCost n k d := rfl
+    totalParallelMergeTime n k L = ∑ d ∈ Finset.range L, layerCost n k d := by rfl
 
 lemma totalParallelMergeTime_nonneg (n k L : ℕ) : 0 ≤ totalParallelMergeTime n k L :=
   Finset.sum_nonneg fun d _ ↦ layerCost_nonneg n k d

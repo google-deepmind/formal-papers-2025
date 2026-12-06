@@ -49,7 +49,7 @@ complete sequential multiplication, and natural complete sequential addition.
 - `sections/4OPs/4_7natAdd.tex` (arXiv:2504.09471v8): `def:OPs.Add.Nat`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09471
 
@@ -186,7 +186,7 @@ section OIEPermEquiv
 `σ : Equiv.Perm (Fin n)` (`def:OPs.Permu`). When `components = []` (`AtomOIE`), `n = 1` and `σ = 1`.
 When `components ≠ []` (`CombOIE`), `n = components.length > 0` and `σ` permutes `components`
 and every interval tuple in `details` while preserving `intervals` and `atoms`. -/
-def PermEquivWith {T : Type u} {A : Type v} {n : ℕ} (σ : Equiv.Perm (Fin n))
+@[expose] def PermEquivWith {T : Type u} {A : Type v} {n : ℕ} (σ : Equiv.Perm (Fin n))
     (o₁ o₂ : OIE T A) : Prop :=
   o₁ ≠ OIE.oieVoid ∧ o₂ ≠ OIE.oieVoid ∧
     ((o₁.components = [] ∧ o₂.components = [] ∧ n = 1) ∨
@@ -198,7 +198,7 @@ def PermEquivWith {T : Type u} {A : Type v} {n : ℕ} (σ : Equiv.Perm (Fin n))
 
 /-- Permutational equivalence on `OIE T A`, including `oieVoid ~ oieVoid` (`def:OPs.Permu` and
 `prop:OPs.Permu.void`). -/
-def PermEquiv {T : Type u} {A : Type v} (o₁ o₂ : OIE T A) : Prop :=
+@[expose] def PermEquiv {T : Type u} {A : Type v} (o₁ o₂ : OIE T A) : Prop :=
   (o₁ = OIE.oieVoid ∧ o₂ = OIE.oieVoid) ∨
     ∃ (n : ℕ) (σ : Equiv.Perm (Fin n)), PermEquivWith σ o₁ o₂
 
@@ -595,12 +595,13 @@ variable {T : Type u} [LinearOrder T]
 
 /-- `α` and `β` are respectively the least starting timestamp and greatest ending timestamp
 among the intervals of a non-void `OIE` instance (`def:OPs.Add.Nat`). -/
-def HasNaturalBounds {A : Type v} (o : OIE T A) (α β : T) : Prop :=
+@[expose] def HasNaturalBounds {A : Type v} (o : OIE T A) (α β : T) : Prop :=
   o ≠ OIE.oieVoid ∧ IsLeast (Prod.fst '' o.intervals) α ∧ IsGreatest (Prod.snd '' o.intervals) β
 
 /-- A finite `OIE` family shares a common natural time domain `[α, β]` when every member is
 non-void and has least start `α` and greatest end `β` (`def:OPs.Add.Nat`). -/
-def HasCommonNaturalDomain {A : Type v} {n : ℕ} (oies : Fin n → OIE T A) (α β : T) : Prop :=
+@[expose] def HasCommonNaturalDomain {A : Type v} {n : ℕ} (oies : Fin n → OIE T A)
+    (α β : T) : Prop :=
   ∀ i : Fin n, HasNaturalBounds (oies i) α β
 
 lemma hasNaturalBounds_unique {A : Type v} {o : OIE T A} {α₁ β₁ α₂ β₂ : T}

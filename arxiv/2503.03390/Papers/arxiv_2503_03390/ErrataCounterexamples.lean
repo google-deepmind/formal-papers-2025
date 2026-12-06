@@ -32,10 +32,10 @@ import TauCeti.RingTheory.LaurentSeries.Basic
 import TauCeti.RingTheory.PowerSeries.OpenDisc.Eval
 
 /-!
-# Counterexample to Theorem `\ref{T-final}` and Remark `\ref{R-infpoint3}` (Item 1)
+# Counterexample to Theorem 3 and Remark 6 (Item 1)
 
 This module provides a compiling, genuine-carrier counterexample under standard Lean axioms to
-Theorem `\ref{T-final}` and Remark `\ref{R-infpoint3}` (item 1) of Sonia Pérez-Díaz, Li-Yong Shen,
+Theorem 3 and Remark 6 (item 1) of Sonia Pérez-Díaz, Li-Yong Shen,
 Xin-Yu Wang, and R. Magdalena-Benedicto (*Infinity Branches and Asymptotic Analysis of Algebraic
 Space Curves: New Techniques and Applications*, `arXiv:2503.03390`):
 
@@ -44,8 +44,8 @@ The irreducible real algebraic space curve `V(x₂³ - x₁ x₂² - 1, x₃ - x
 yet admits a convergent infinity branch `ce1Branch` with `deg(B_p) = 1` (`truncNonneg φ₂ = 0`)
 and `deg(B) = 2 > 1`; no parametric curve `(t, q₂(t), q₃(t))` with `deg(q₃) ≤ 1` approaches
 `ce1Branch`, and the `k = 1` triangular system outputs `(t, 0, 0)`, which does not approach
-`ce1Branch`. Additional counterexamples for Lemma `\ref{L-final}`, Corollary `\ref{C-final}`, and
-Examples 1, 4, and 5 live in `Papers.«arxiv-2503.03390».ErrataExamples`.
+`ce1Branch`. Additional counterexamples for Lemma 1, Corollary 2, and
+Examples 1, 4, and 5 live in `Papers.arxiv_2503_03390.ErrataExamples`.
 -/
 
 public section
@@ -81,32 +81,39 @@ private lemma le_degreeOf_one_of_eval₂_coeff_ne (p : MvPolynomial (Fin 2) ℂ)
   · simp [h0, ne_of_gt hm1]
   · simp [zero_pow h0]
 
-/-! ### Part 1: Counterexample to Theorem `\ref{T-final}` and Remark `\ref{R-infpoint3}` Item 1 -/
+/-! ### Part 1: Counterexample to Theorem 3 and Remark 6 Item 1 -/
 
 /-- First defining polynomial `x₂³ - x₁ x₂² - 1` of the counterexample space curve. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce1F1 : MvPolynomial (Fin 3) ℂ :=
   (MvPolynomial.X 1) ^ 3 - MvPolynomial.X 0 * (MvPolynomial.X 1) ^ 2 - 1
 
 /-- Second defining polynomial `x₃ - x₁ x₂ + x₂²` of the counterexample space curve. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce1F2 : MvPolynomial (Fin 3) ℂ :=
   MvPolynomial.X 2 - MvPolynomial.X 0 * MvPolynomial.X 1 + (MvPolynomial.X 1) ^ 2
 
 /-- Defining ideal `⟨x₂³ - x₁ x₂² - 1, x₃ - x₁ x₂ + x₂²⟩` in `ℂ[x₁, x₂, x₃]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce1Ideal : Ideal (MvPolynomial (Fin 3) ℂ) :=
   Ideal.span {ce1F1, ce1F2}
 
 /-- Plane projection polynomial `f^p(x₁, x₂) = x₂³ - x₁ x₂² - 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce1Fp : MvPolynomial (Fin 2) ℂ :=
   (MvPolynomial.X 1) ^ 3 - MvPolynomial.X 0 * (MvPolynomial.X 1) ^ 2 - 1
 
 /-- Lift numerator `h₁(x₁, x₂) = x₁ x₂ - x₂²`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce1H1 : MvPolynomial (Fin 2) ℂ :=
   MvPolynomial.X 0 * MvPolynomial.X 1 - (MvPolynomial.X 1) ^ 2
 
 /-- Lift denominator `h₂(x₁, x₂) = 1`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce1H2 : MvPolynomial (Fin 2) ℂ := 1
 
 /-- Elimination polynomial `x₃³ + x₁ x₃ + 1` in `(x₁, x₃)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce1ElimX3 : MvPolynomial (Fin 2) ℂ :=
   (MvPolynomial.X 1) ^ 3 + MvPolynomial.X 0 * MvPolynomial.X 1 + 1
 
@@ -741,14 +748,17 @@ private lemma radius_pos_of_onOpenDisc {g : PowerSeries ℂ} {R : ℝ} (hR : 0 <
     (PowerSeries.onOpenDisc_iff.mp hg) (R / 2) (half_pos hR) (half_lt_self hR)⟩
 
 /-- Convergent Puiseux series `φ₂(t) = i t^{3/2} - (1/2) t³ + ...` for `ce1Branch`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce1Phi2 : TauCeti.puiseuxField ℂ :=
   TauCeti.puiseuxField.levelEmbedding ℂ 2 (HahnSeries.ofPowerSeries ℤ ℂ ce1G2)
 
 /-- Convergent Puiseux series `φ₃(t) = i t^{1/2} + ...` for `ce1Branch`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce1Phi3 : TauCeti.puiseuxField ℂ :=
   TauCeti.puiseuxField.levelEmbedding ℂ 2 (HahnSeries.ofPowerSeries ℤ ℂ ce1G3)
 
 /-- Explicit convergent spatial infinity branch of `ce1Ideal` with `deg(B_p) = 1 < 2 = deg(B)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ce1Branch : SpaceInfinityBranch where
   φ₂ := ce1Phi2
   φ₃ := ce1Phi3
@@ -867,7 +877,7 @@ theorem ce1_phi3_half_coeff : puiseuxCoeff ce1Branch.φ₃ (1 / 2) = Complex.I :
   simp [ce1U, ce1UCoeff_zero]
 
 /-- The spatial branch `ce1Branch` has degree `deg(B) = 2 > 1 = deg(B_p)`, directly disproving
-Remark `\ref{R-infpoint3}` item 1 (`deg(q₃) ≤ k = deg(B_p)`). -/
+Remark 6 item 1 (`deg(q₃) ≤ k = deg(B_p)`). -/
 theorem ce1_branchDegree : branchDegree ce1Branch = 2 := by
   apply PNat.eq
   rw [branchDegree_def, ce1_truncNonneg_phi2]
@@ -884,7 +894,7 @@ theorem ce1_branchDegree : branchDegree ce1Branch = 2 := by
   rw [h1, Nat.dvd_antisymm hdvd_2 h2_dvd]; norm_num
 
 /-- No parametric space curve `(t, q₂(t), q₃(t))` with `deg(q₃) ≤ 1 = deg(B_p)` can approach
-`ce1Branch`, directly disproving Theorem `\ref{T-final}` and Remark `\ref{R-infpoint3}` item 1
+`ce1Branch`, directly disproving Theorem 3 and Remark 6 item 1
 under all standing assumptions of the paper. -/
 theorem ce1_not_approachesAt_linear (q₂ q₃ : Polynomial ℂ) (hq₃ : q₃.natDegree ≤ 1) :
     ¬ ApproachesAt (paramCurveIdeal 1 q₂ q₃) ce1Branch := by
@@ -969,14 +979,14 @@ theorem ce1_not_approachesAt_linear (q₂ q₃ : Polynomial ℂ) (hq₃ : q₃.n
     ce1_phi3_half_coeff, puiseuxCoeff_levelEmbedding_of_not_dvd 1 _ (by norm_num)] at hcoeff
   exact Complex.I_ne_zero hcoeff
 
-/-- Running Theorem `\ref{T-final}` at level `k = deg(B_p) = 1` on `ce1Ideal` with the plane
+/-- Running Theorem 3 at level `k = deg(B_p) = 1` on `ce1Ideal` with the plane
 asymptote `a = 0` (`H₁ = x₁ x₂ - x₂²`, `H₂ = x₄`) uniquely outputs `(b₀, b₁) = (0, 0)`, i.e. the
 line `(t, 0, 0)`, which fails to approach `ce1Branch`. -/
 theorem ce1_triangular_solution_fails {n : ℕ} (hn : 1 ≤ n) (b : ℕ → ℂ) :
-    let H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0 * MvPolynomial.X 1 - (MvPolynomial.X 1) ^ 2
+    (let H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0 * MvPolynomial.X 1 - (MvPolynomial.X 1) ^ 2
     let H₂ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 2
     ((∀ j ≤ 1, lambdaCoeff H₁ H₂ 1 1 n 0 1 (fun _ ↦ 0) b j = 0) ↔ b 0 = 0 ∧ b 1 = 0) ∧
-      ¬ ApproachesAt (paramCurveIdeal 1 0 0) ce1Branch := by
+      ¬ ApproachesAt (paramCurveIdeal 1 0 0) ce1Branch) := by
   dsimp only
   set H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0 * MvPolynomial.X 1 - (MvPolynomial.X 1) ^ 2
   set H₂ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 2
@@ -994,5 +1004,81 @@ theorem ce1_triangular_solution_fails {n : ℕ} (hn : 1 ≤ n) (b : ℕ → ℂ)
   · intro h; exact ⟨by simpa using h 0 (by omega), by simpa using h 1 (by omega)⟩
   · rintro ⟨h0, h1⟩ j hj; interval_cases j <;> simpa
 
+/-- The projected plane branch `ce1Branch.toPlane` is a genuine infinity branch of `V(ce1Fp)`. -/
+theorem ce1_toPlane_mem : IsPlaneInfinityBranchOf ce1Fp ce1Branch.toPlane := by
+  obtain ⟨M, hM, hmem⟩ := (isSpaceInfinityBranchOf_iff ce1Ideal ce1Branch).mp ce1_branch_mem
+  obtain ⟨hfwd, -⟩ :=
+    (isValidX3Projection_iff ce1Ideal ce1Fp ce1H1 ce1H2).mp ce1_isValidX3Projection
+  refine (isPlaneInfinityBranchOf_iff ce1Fp ce1Branch.toPlane).mpr ⟨M, hM, fun z hz ↦ ?_⟩
+  simpa [planeBranchCoords_def, spaceBranchCoords_def] using (hfwd _ (hmem z hz)).1
+
+/-- Even with the full level-`1` Puiseux coefficients `a j = puiseuxCoeff ce1Branch.toPlane.φ₂ j`
+(rather than truncating to `0`), the `k = deg(B_p) = 1` triangular system on `ce1Ideal` uniquely
+outputs `(b₀, b₁) = (0, 0)`, which fails to approach `ce1Branch`. -/
+theorem ce1_triangular_solution_fails_true_coeffs {n : ℕ} (hn : 1 ≤ n) (b : ℕ → ℂ) :
+    (let H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0 * MvPolynomial.X 1 - (MvPolynomial.X 1) ^ 2
+    let H₂ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 2
+    let a : ℕ → ℂ := fun j ↦ puiseuxCoeff ce1Branch.toPlane.φ₂ (j : ℚ)
+    ((∀ j ≤ 1, lambdaCoeff H₁ H₂ 1 1 n 0 1 a b j = 0) ↔ b 0 = 0 ∧ b 1 = 0) ∧
+      ¬ ApproachesAt (paramCurveIdeal 1 0 0) ce1Branch) := by
+  dsimp only
+  set H₁ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 0 * MvPolynomial.X 1 - (MvPolynomial.X 1) ^ 2
+  set H₂ : MvPolynomial (Fin 3) ℂ := MvPolynomial.X 2
+  set a : ℕ → ℂ := fun j ↦ puiseuxCoeff ce1Branch.toPlane.φ₂ (j : ℚ)
+  have ha0 : a 0 = 0 := by
+    have h0 := congrArg (fun φ ↦ puiseuxCoeff φ 0) ce1_truncNonneg_phi2
+    simpa [a, puiseuxCoeff_truncNonneg] using h0
+  have ha1 : a 1 = 0 := by
+    have h1 := congrArg (fun φ ↦ puiseuxCoeff φ 1) ce1_truncNonneg_phi2
+    simpa [a, puiseuxCoeff_truncNonneg] using h1
+  have ha2 : a 2 = 0 := by
+    have hq : (2 : ℚ) = ((4 : ℤ) : ℚ) / (2 : ℕ+) := by norm_num
+    rw [show a 2 = puiseuxCoeff ce1Branch.toPlane.φ₂ (2 : ℚ) from rfl,
+      SpaceInfinityBranch.toPlane_φ₂, ce1Branch_φ₂, ce1Phi2, hq,
+      puiseuxCoeff_levelEmbedding_intCast_div]
+    change (HahnSeries.ofPowerSeries ℤ ℂ ce1G2).coeff ((4 : ℕ) : ℤ) = 0
+    rw [HahnSeries.ofPowerSeries_apply_coeff, ce1G2, PowerSeries.coeff_X_pow_mul']
+    have h1 : ce1U.coeff 1 = 0 := by
+      rw [ce1U, PowerSeries.coeff_mk, ce1UCoeff_succ 0]
+      simp
+    simpa using h1
+  have hX := MvPolynomial.isHomogeneous_X ℂ (σ := Fin 3)
+  have hH₁ : H₁.IsHomogeneous 2 := ((hX 0).mul (hX 1)).sub (by simpa using (hX 1).pow 2)
+  have hh2 : h2Series H₂ 1 a = PowerSeries.X := by simp [h2Series_def, H₂]
+  have hh1_eq : h1Series H₁ 1 a = PowerSeries.mk a - PowerSeries.mk a ^ 2 := by
+    simp [h1Series_def, H₁]
+  have hsq : ∀ n ≤ 2, PowerSeries.coeff n (PowerSeries.mk a ^ 2) = 0 := by
+    intro n hn
+    rw [sq, PowerSeries.coeff_mul]
+    refine Finset.sum_eq_zero fun x hx ↦ ?_
+    have hx' := Finset.HasAntidiagonal.mem_antidiagonal.mp hx
+    have hfst : x.1 ≤ 2 := by omega
+    interval_cases x.1
+    · simp [ha0]
+    · simp [ha1]
+    · simp [ha2]
+  have hc0 : PowerSeries.coeff 0 (h1Series H₁ 1 a) = 0 := by
+    rw [hh1_eq, map_sub, PowerSeries.coeff_mk, hsq 0 (by omega), ha0, sub_zero]
+  have hc1 : PowerSeries.coeff 1 (h1Series H₁ 1 a) = 0 := by
+    rw [hh1_eq, map_sub, PowerSeries.coeff_mk, hsq 1 (by omega), ha1, sub_zero]
+  have hc2 : PowerSeries.coeff 2 (h1Series H₁ 1 a) = 0 := by
+    rw [hh1_eq, map_sub, PowerSeries.coeff_mk, hsq 2 (by omega), ha2, sub_zero]
+  have hlem := (lemma_L_final hH₁ (hX 2) a b
+    (fun s hs ↦ by rw [hh2, Nat.lt_one_iff.mp hs]; simp)
+    (fun s hs ↦ by rw [Nat.lt_one_iff.mp hs]; exact hc0) hn).2.2.2.1
+  have hlam0 : lambdaCoeff H₁ H₂ 1 1 n 0 1 a b 0 = b 0 := by
+    rw [hlem 0 (by omega), rhoLead_def, rhoRhs_def, hh2]
+    simp [hc1]
+  have hlam1 : lambdaCoeff H₁ H₂ 1 1 n 0 1 a b 1 = b 1 := by
+    rw [hlem 1 (by omega), rhoLead_def, rhoRhs_def, hh2]
+    simp [hc2, PowerSeries.coeff_X]
+  refine ⟨?_, ce1_not_approachesAt_linear 0 0 (by simp)⟩
+  constructor
+  · intro h
+    exact ⟨by simpa [hlam0] using h 0 (by omega), by simpa [hlam1] using h 1 (by omega)⟩
+  · rintro ⟨h0, h1⟩ j hj
+    interval_cases j
+    · simpa [hlam0] using h0
+    · simpa [hlam1] using h1
 
 end Papers.arxiv_2503_03390

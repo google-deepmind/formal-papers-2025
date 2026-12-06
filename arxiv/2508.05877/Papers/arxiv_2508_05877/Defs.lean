@@ -67,7 +67,7 @@ and discrete ceiling recourse-trip arithmetic.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_05877
 
@@ -78,7 +78,8 @@ section GraphAndCosts
 variable {ι : Type*}
 
 /-- Edges incident to the depot `none : Option ι` ($\delta(0)$). -/
-noncomputable def depotIncidentEdges (ι : Type*) [Fintype ι] : Finset (Sym2 (Option ι)) :=
+@[expose] noncomputable def depotIncidentEdges (ι : Type*) [Fintype ι] :
+    Finset (Sym2 (Option ι)) :=
   let _ : DecidableEq ι := Classical.decEq ι
   Finset.univ.image (fun i : ι ↦ s(none, some i))
 
@@ -95,7 +96,7 @@ lemma mem_depotIncidentEdges_iff [Fintype ι] {e : Sym2 (Option ι)} :
   constructor <;> rintro ⟨i, hi⟩ <;> exact ⟨i, hi.symm⟩
 
 /-- Undirected non-diagonal customer edges with both endpoints in `S : Finset ι` ($E(S)$). -/
-noncomputable def edgeSetOf (S : Finset ι) : Finset (Sym2 (Option ι)) :=
+@[expose] noncomputable def edgeSetOf (S : Finset ι) : Finset (Sym2 (Option ι)) :=
   let _ : DecidableEq ι := Classical.decEq ι
   S.offDiag.image (fun p ↦ s(some p.1, some p.2))
 
@@ -135,7 +136,8 @@ lemma not_isDiag_of_mem_edgeSetOf {S : Finset ι} {e : Sym2 (Option ι)} (he : e
 
 /-- Undirected edges in the complete graph on `Option ι` incident to `h : Option ι`
 ($\delta(h)$). -/
-noncomputable def incidentEdges [Fintype ι] (h : Option ι) : Finset (Sym2 (Option ι)) :=
+@[expose] noncomputable def incidentEdges [Fintype ι] (h : Option ι) :
+    Finset (Sym2 (Option ι)) :=
   let _ : DecidableEq ι := Classical.decEq ι
   Finset.univ.filter (fun e ↦ ¬ e.IsDiag ∧ h ∈ e)
 
@@ -183,11 +185,11 @@ structure MetricCost (ι : Type*) where
   triangle : ∀ u v w, cost s(u, w) ≤ cost s(u, v) + cost s(v, w)
 
 lemma MetricCost.cost_symm (c : MetricCost ι) (u v : Option ι) :
-    c.cost s(u, v) = c.cost s(v, u) := by
-  rw [Sym2.eq_swap]
+    c.cost s(u, v) = c.cost s(v, u) :=
+  congrArg c.cost Sym2.eq_swap
 
 /-- Expected failure recourse cost at customer `i`: $c^F_i := b^F + 2 c_{0, i}$. -/
-def failureCost (c : MetricCost ι) (bF : ℝ) (i : ι) : ℝ :=
+@[expose] def failureCost (c : MetricCost ι) (bF : ℝ) (i : ι) : ℝ :=
   bF + 2 * c.cost s(none, some i)
 
 lemma failureCost_def (c : MetricCost ι) (bF : ℝ) (i : ι) :
@@ -200,7 +202,7 @@ lemma failureCost_nonneg (c : MetricCost ι) {bF : ℝ} (hbF : 0 ≤ bF) (i : ι
 
 /-- Preventive restocking cost between nodes `u` and `v`:
 $c^P_{u, v} := b^P + c_{0, u} + c_{0, v} - c_{u, v}$. -/
-def preventiveCost (c : MetricCost ι) (bP : ℝ) (u v : Option ι) : ℝ :=
+@[expose] def preventiveCost (c : MetricCost ι) (bP : ℝ) (u v : Option ι) : ℝ :=
   bP + c.cost s(none, u) + c.cost s(none, v) - c.cost s(u, v)
 
 lemma preventiveCost_def (c : MetricCost ι) (bP : ℝ) (u v : Option ι) :
@@ -244,7 +246,7 @@ section PathsAndPartitions
 variable {ι : Type*}
 
 /-- The finite set of customers visited by a path `p : List ι` ($N(p)$). -/
-noncomputable def pathNodes (p : List ι) : Finset ι :=
+@[expose] noncomputable def pathNodes (p : List ι) : Finset ι :=
   let _ : DecidableEq ι := Classical.decEq ι
   p.toFinset
 
@@ -308,7 +310,7 @@ lemma pathNodes_subset_of_infix {p' p : List ι} (hinf : p' <:+: p) :
   pathNodes_subset_of_sublist hinf.sublist
 
 /-- The finite set of undirected edges traversed consecutively along path `p : List ι`. -/
-noncomputable def pathEdges : List ι → Finset (Sym2 (Option ι))
+@[expose] noncomputable def pathEdges : List ι → Finset (Sym2 (Option ι))
   | [] => ∅
   | [_] => ∅
   | a :: b :: rest =>
@@ -460,7 +462,7 @@ lemma pathEdges_subset_of_infix {p' p : List ι} (hinf : p' <:+: p) :
   simpa [List.append_assoc] using Finset.Subset.trans (hpref p' r) (hsuff l (p' ++ r))
 
 /-- Total edge flow along the consecutive customer edges of `p` ($p(x)$). -/
-def pathFlow (x : Sym2 (Option ι) → ℝ) : List ι → ℝ
+@[expose] def pathFlow (x : Sym2 (Option ι) → ℝ) : List ι → ℝ
   | [] => 0
   | [_] => 0
   | a :: b :: rest => x s(some a, some b) + pathFlow x (b :: rest)
@@ -530,7 +532,7 @@ lemma pathFlow_le_card_sub_one (x : Sym2 (Option ι) → ℝ) (hx : ∀ e, x e �
 
 /-- A customer path `p : List ι` belongs to the feasible path set $\mathcal{P}$ if it is
 nonempty, visits distinct customers (`p.Nodup`), and has total expected demand at most `f * Q`. -/
-def IsFeasiblePath (μ : ι → ℝ) (f Q : ℝ) (p : List ι) : Prop :=
+@[expose] def IsFeasiblePath (μ : ι → ℝ) (f Q : ℝ) (p : List ι) : Prop :=
   p ≠ [] ∧ p.Nodup ∧ (∑ i ∈ pathNodes p, μ i) ≤ f * Q
 
 lemma isFeasiblePath_def (μ : ι → ℝ) (f Q : ℝ) (p : List ι) :
@@ -564,7 +566,7 @@ lemma isFeasiblePath_singleton {μ : ι → ℝ} {f Q : ℝ} {i : ι} (hi : μ i
 /-- A finite collection `π : Finset (List ι)` is a partition of `S` into `m` feasible paths
 ($\pi \in \Pi(S, m)$) if `π.card = m`, every path in `π` is feasible, their node sets are
 pairwise disjoint, and their union is `S`. -/
-def IsPathPartition (μ : ι → ℝ) (f Q : ℝ) (S : Finset ι) (m : ℕ)
+@[expose] def IsPathPartition (μ : ι → ℝ) (f Q : ℝ) (S : Finset ι) (m : ℕ)
     (π : Finset (List ι)) : Prop :=
   π.card = m ∧
     (∀ p ∈ π, IsFeasiblePath μ f Q p) ∧
@@ -664,7 +666,7 @@ lemma finite_isPathPartition [Finite ι] (μ : ι → ℝ) (f Q : ℝ) (S : Fins
   exact Set.Finite.subset (Finset.finite_toSet _) hsub
 
 /-- Minimum number of feasible paths needed to partition `S` ($m(S)$). -/
-noncomputable def minVehicles (μ : ι → ℝ) (f Q : ℝ) (S : Finset ι) : ℕ :=
+@[expose] noncomputable def minVehicles (μ : ι → ℝ) (f Q : ℝ) (S : Finset ι) : ℕ :=
   sInf {m : ℕ | ∃ π, IsPathPartition μ f Q S m π}
 
 lemma minVehicles_def (μ : ι → ℝ) (f Q : ℝ) (S : Finset ι) :
@@ -721,7 +723,7 @@ lemma ceil_div_le_minVehicles {μ : ι → ℝ} {f Q : ℝ} {S : Finset ι}
 
 /-- Minimum total recourse cost over partitions of `S` into `m` feasible paths
 ($\mathcal{L}(S, m)$), taking value `⊤` when $\Pi(S, m) = \emptyset$. -/
-noncomputable def minRecoursePartition (Qfn : List ι → ℝ) (μ : ι → ℝ) (f Q : ℝ)
+@[expose] noncomputable def minRecoursePartition (Qfn : List ι → ℝ) (μ : ι → ℝ) (f Q : ℝ)
     (S : Finset ι) (m : ℕ) : WithTop ℝ :=
   sInf ((fun π : Finset (List ι) ↦ ((∑ p ∈ π, Qfn p : ℝ) : WithTop ℝ)) ''
     {π : Finset (List ι) | IsPathPartition μ f Q S m π})
@@ -793,12 +795,12 @@ section FailureTrips
 /-- Number of mandatory restocking trips required to serve integer demand `s` starting from
 residual capacity `q` in a vehicle of capacity `Q`:
 $\Psi(s, q) := \lceil (s - q)/Q \rceil^+$. -/
-def failureTrips (Q s q : ℕ) : ℕ :=
+@[expose] def failureTrips (Q s q : ℕ) : ℕ :=
   if s ≤ q then 0 else (s - q + Q - 1) / Q
 
 /-- Residual vehicle capacity after serving demand `s` from residual capacity `q` with
 mandatory restocking trips `failureTrips Q s q`: $\Psi(s, q) Q + q - s$. -/
-def residualAfter (Q s q : ℕ) : ℕ :=
+@[expose] def residualAfter (Q s q : ℕ) : ℕ :=
   failureTrips Q s q * Q + q - s
 
 lemma failureTrips_def (Q s q : ℕ) :
@@ -977,5 +979,9 @@ lemma failureTrips_le_div_add_one {Q s q : ℕ} (hQ : 0 < Q) :
     linarith
 
 end FailureTrips
+
+attribute [nolint defsWithUnderscore] depotIncidentEdges edgeSetOf incidentEdges MetricCost.cost
+  failureCost preventiveCost pathNodes pathEdges pathFlow IsFeasiblePath IsPathPartition
+  minVehicles minRecoursePartition failureTrips residualAfter
 
 end Papers.arxiv_2508_05877

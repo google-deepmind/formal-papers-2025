@@ -10,6 +10,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2511_13554.DeterministicLemmas
 public import Papers.arxiv_2511_13554.JumpFunctional
 public import PaperLib.Probability.SkorokhodSpace.Compactness
 public import Mathlib.MeasureTheory.Measure.Tight
@@ -24,11 +25,11 @@ import TauCeti.Probability.Martingale.MaximalInequality.L2
 /-!
 # Tightness and C-Tightness of the Hawkes iVi Scheme
 
-This module proves Lemma `\label{lemma:tightness}` (`main.tex` L1163–1211) of Abi Jaber, Attal,
+This module proves Lemma 5.7 (`main.tex` L1163–1211) of Abi Jaber, Attal,
 and Sotnikov (`arXiv:2511.13554`) under standard Lean axioms:
 
 1. Modulus of continuity and C-tightness of $(\Lambda^n)$ (`contModulus01_schemeLambdaD01_le`,
-   `\label{eq:limit_exp_continuity_modulus_Lambda}`, `isTightMeasureSet_schemeLambdaD01`,
+   Equation (5.10), `isTightMeasureSet_schemeLambdaD01`,
    `ae_continuous_of_tendsto_schemeLambdaD01`).
 2. Discrete optional stopping and Aldous criterion for $(Z^n)$ (`IsDiscreteStoppingTime`,
    `integral_schemeZ_sub_sq_stopping_eq`, `measureReal_abs_schemeZ_sub_stopping_gt_le`,
@@ -39,8 +40,7 @@ and Sotnikov (`arXiv:2511.13554`) under standard Lean axioms:
 
 ## Source correspondence
 
-* Lemma `\label{lemma:tightness}` (`main.tex` L1163–1211) and equation
-  `\label{eq:limit_exp_continuity_modulus_Lambda}` (`main.tex` L1191): `lemma_tightness`,
+* Lemma 5.7 (`main.tex` L1163–1211) and Equation (5.10) (`main.tex` L1191): `lemma_tightness`,
   `tendsto_nhdsGT_zero_limsup_integral_contModulus01_schemeLambdaD01`,
   `isTightMeasureSet_schemeLambdaD01`, `ae_continuous_of_tendsto_schemeLambdaD01`,
   `HawkesIviScheme.integral_schemeZ_sub_sq_stopping_eq`,
@@ -229,6 +229,7 @@ variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMe
   {T : ℝ} {g₀ K : ℝ → ℝ} {n : ℕ} (S : HawkesIviScheme P T g₀ K n)
 
 /-- Law of `S.schemeLambdaD01` as a probability measure on `SkorokhodD01`. -/
+@[nolint defsWithUnderscore]
 def schemeLambdaD01Law : ProbabilityMeasure SkorokhodD01 :=
   ⟨P.map S.schemeLambdaD01,
     (Measure.isProbabilityMeasure_map_iff S.measurable_schemeLambdaD01.aemeasurable).mpr
@@ -562,6 +563,7 @@ variable {Ω : Type*} [m : MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMe
   {T : ℝ} {g₀ K : ℝ → ℝ} {n : ℕ} (S : HawkesIviScheme P T g₀ K n)
 
 /-- A discrete `S.filtration`-stopping time taking values in `{0, …, n}`. -/
+@[nolint defsWithUnderscore]
 def IsDiscreteStoppingTime (τ : Ω → ℕ) : Prop :=
   (∀ ω, τ ω ≤ n) ∧ ∀ k ≤ n, MeasurableSet[S.filtration (gridPt T n k)] {ω | τ ω ≤ k}
 
@@ -783,8 +785,11 @@ private lemma schemeLambda_gridPt_sub_le_contModulus01 {a b : ℕ} (hab : a ≤ 
   have hmod := abs_sub_le_contModulus01 (S.schemeLambdaD01 ω) (show |(v : ℝ) - (u : ℝ)| ≤ δ by
     change |(b : ℝ) / (n : ℝ) - (a : ℝ) / (n : ℝ)| ≤ δ
     rwa [← sub_div, abs_of_nonneg (div_nonneg (sub_nonneg.mpr (Nat.cast_le.mpr hab)) hn_pos.le)])
-  rw [S.schemeLambdaD01_def, flatRightInterpD01_grid _ S.hn v.2,
-    flatRightInterpD01_grid _ S.hn u.2, ← S.schemeLambda_gridPt, ← S.schemeLambda_gridPt] at hmod
+  have h1 : S.schemeLambdaD01 ω v = S.schemeLambda (gridPt T n b) ω := by
+    rw [S.schemeLambdaD01_def, flatRightInterpD01_grid _ S.hn v.2, ← S.schemeLambda_gridPt]
+  have h0 : S.schemeLambdaD01 ω u = S.schemeLambda (gridPt T n a) ω := by
+    rw [S.schemeLambdaD01_def, flatRightInterpD01_grid _ S.hn u.2, ← S.schemeLambda_gridPt]
+  rw [h1, h0] at hmod
   exact (le_abs_self _).trans hmod
 
 /-- Aldous stopping-time tail inequality: for bounded discrete stopping times `τ₁ ≤ τ₂ ≤ n` with

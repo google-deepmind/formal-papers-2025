@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -41,13 +41,12 @@ Hájek dominance, and the row-wise $L^r$ square-LLN condition under standard Lea
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Supp_DNN_HajekDominance.tex`,
+From `arXiv:2509.12356` (`Parts/Supp_DNN_HajekDominance.tex`,
 `Parts/Supp_TDNN_Expectations.tex`) under standard Lean axioms:
 
-- `\label{lem:dnn_selector_profile}`: `integral_dnnSelectorProfile_rpow`,
-  `integral_dnnSelectorProfile_mul_rpow`.
-- `\label{lem:psi_s_1}`: `dnnFirstProjTail`, `dnnFirstProjBias`,
-  `hoeffdingKernel_one_dnnKernel_eq`, `hoeffdingProjVar_one_dnnKernel_eq`.
+- Lemma 16: `integral_dnnSelectorProfile_rpow`, `integral_dnnSelectorProfile_mul_rpow`.
+- Lemma 13: `dnnFirstProjTail`, `dnnFirstProjBias`, `hoeffdingKernel_one_dnnKernel_eq`,
+  `hoeffdingProjVar_one_dnnKernel_eq`.
 -/
 
 public section

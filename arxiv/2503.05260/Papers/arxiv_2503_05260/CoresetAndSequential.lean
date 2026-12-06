@@ -197,6 +197,7 @@ variable {V ι : Type*}
 
 /-- Specification of a sequential `α`-approximate fair center algorithm `𝒜`: on any nonempty finite
 subset `Q`, it returns a feasible fair center solution `𝒜 Q ⊆ Q` of radius at most `α * OPT_Q`. -/
+@[nolint defsWithUnderscore]
 def IsApproxFairCenterAlg (d : V → V → ℝ) (col : V → ι) (cap : ι → ℕ) (α : ℝ)
     (alg : Finset V → Finset V) : Prop :=
   ∀ Q : Finset V, Q.Nonempty →
@@ -212,6 +213,7 @@ theorem IsApproxFairCenterAlg.apply {d : V → V → ℝ} {col : V → ι} {cap 
   h Q hQ
 
 /-- Greedy maximal `2r`-separated subsequence of a list `L`. -/
+@[nolint defsWithUnderscore]
 noncomputable def greedySeparated (d : V → V → ℝ) (r : ℝ) : List V → List V
   | [] => []
   | p :: ps =>
@@ -263,10 +265,12 @@ theorem greedySeparated_cover {d : V → V → ℝ} (hself : ∀ x, d x x = 0) {
       · exact ih hmem
 
 /-- Color-slot type `Σ i : ι, Fin (cap i)` with total cardinality `∑ i, cap i`. -/
+@[nolint defsWithUnderscore]
 abbrev ColorSlot (cap : ι → ℕ) :=
   Σ i : ι, Fin (cap i)
 
 /-- Equivalence between `ColorSlot cap` and `Fin (∑ i, cap i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def colorSlotEquiv [Fintype ι] (cap : ι → ℕ) :
     ColorSlot cap ≃ Fin (∑ i : ι, cap i) :=
   (Fintype.equivFin (ColorSlot cap)).trans
@@ -275,6 +279,7 @@ noncomputable def colorSlotEquiv [Fintype ι] (cap : ι → ℕ) :
 /-- The bipartite adjacency matrix `G_r : Fin |S| × Fin k → Bool` of Jones–Nguyen–Nguyen (2020):
 left vertex `u` (representing `S[u]`) connects to right color-slot `v` (of color `i`) iff `Q`
 contains a point of color `i` within distance `r` of `S[u]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jonesGraph [Fintype ι] (d : V → V → ℝ) (Q : Finset V) (col : V → ι)
     (cap : ι → ℕ) (S : List V) (r : ℝ) : Fin S.length × Fin (∑ i : ι, cap i) → Bool := by
   classical
@@ -283,12 +288,14 @@ noncomputable def jonesGraph [Fintype ι] (d : V → V → ℝ) (Q : Finset V) (
 
 /-- Predicate asserting that the Edmonds–Karp maximum bipartite matching
 `Cslib.Algorithms.Lean.MaxFlow.bipartiteMatching` saturates all left vertices `S` at radius `r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jonesFeasibleRadius [Fintype ι] (d : V → V → ℝ) (Q : Finset V) (col : V → ι)
     (cap : ι → ℕ) (L : List V) (r : ℝ) : Prop :=
   let S := greedySeparated d r L
   (bipartiteMatching (jonesGraph d Q col cap S r)).matching.card = S.length
 
 /-- Extract a center set `C ⊆ Q` from a left-saturating bipartite matching at radius `r`. -/
+@[nolint defsWithUnderscore]
 noncomputable def jonesExtractCenters [Fintype ι] (d : V → V → ℝ) (Q : Finset V) (col : V → ι)
     (cap : ι → ℕ) (S : List V) (r : ℝ) : Finset V := by
   classical
@@ -519,6 +526,7 @@ theorem jonesFeasibleRadius_opt [Fintype ι] {d : V → V → ℝ}
 ICML 2020): searches over all pairwise distances in `Q` for the smallest threshold `r` passing
 the maximum-bipartite-matching test (`Cslib.Algorithms.Lean.MaxFlow.bipartiteMatching`), and
 returns the extracted feasible center set. -/
+@[nolint defsWithUnderscore]
 noncomputable def jonesFairCenter [Fintype ι] (d : V → V → ℝ) (col : V → ι) (cap : ι → ℕ)
     (Q : Finset V) : Finset V := by
   classical

@@ -63,21 +63,21 @@ $A_0^+ B = U^* (U U^*)^{-1} (L^* L)^{-1} L^* P B$ in place inside the working ar
 
 ## Source correspondence
 
-* Section 1.1, Step 1 (`\label{eq:ldl1p0}`–`\label{eq:ldl1p01}`, `compact.tex` lines 187–194):
+* Section 1.1, Step 1 (`(1.1)`–`(1.2)`, `compact.tex` lines 187–194):
   `pinvStep1Col`, `pinvStep1`, `pinvStep1_apply_rho`, `pinvStep1_apply_of_not_mem_range`.
-* Section 1.1, Step 2 (`\label{eq:ldl1p1}`, `compact.tex` lines 196–199):
+* Section 1.1, Step 2 (`(1.3)`, `compact.tex` lines 196–199):
   `pinvStep2`, `pinvStep2_apply_lower`, `pinvStep2_preserves_upper`, `pinvStep2Verbatim`.
-* Section 1.1, Step 3 (`\label{al:ltfd}`, `compact.tex` lines 201–237):
+* Section 1.1, Step 3 (`Algorithm HFS`, `compact.tex` lines 201–237):
   `pinvStep3`, `pinvStep3_apply_rho`.
-* Section 1.1, Step 4 (`\label{eq:ldl1p6}`, `compact.tex` lines 241–247):
+* Section 1.1, Step 4 (`(1.10)`, `compact.tex` lines 241–247):
   `pinvStep4`, `pinvStep4_apply_lower`, `pinvStep4_preserves_upper`.
 * Section 1.1, Step 5 (`compact.tex` lines 249–250):
   `pinvStep5`, `pinvStep5_apply_rho`.
-* Section 1.1, Step 6 (`\label{eq:ldl1p7}`, `compact.tex` lines 252–260):
+* Section 1.1, Step 6 (`(1.11)`, `compact.tex` lines 252–260):
   `pinvStep6`, `compactPinvMul`, `compactPinvMul_eq_pinv_mul`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder Matrix
 
@@ -90,6 +90,7 @@ section LowerTriCombinator
 variable {𝕜 : Type*}
 
 /-- Inner row sweep `j = i, ..., i + t - 1` overwriting `M (ρ j) (γ i)` by `f acc i j`. -/
+@[nolint defsWithUnderscore]
 def lowerTriInner {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     (f : Matrix (Fin m) (Fin n) 𝕜 → Fin r → Fin r → 𝕜) (i : Fin r) (t : ℕ) (ht : t ≤ r - i.val)
     (M : Matrix (Fin m) (Fin n) 𝕜) : Matrix (Fin m) (Fin n) 𝕜 :=
@@ -98,6 +99,7 @@ def lowerTriInner {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     hfsUpdate acc (ρ j) (γ i) (f acc i j)) M
 
 /-- Outer column sweep `i = 0, ..., t - 1` applying `lowerTriInner` across `j = i, ..., r - 1`. -/
+@[nolint defsWithUnderscore]
 def lowerTriOuter {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     (f : Matrix (Fin m) (Fin n) 𝕜 → Fin r → Fin r → 𝕜) (t : ℕ) (ht : t ≤ r)
     (M : Matrix (Fin m) (Fin n) 𝕜) : Matrix (Fin m) (Fin n) 𝕜 :=
@@ -190,7 +192,7 @@ private theorem lowerTriOuter_spec {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fi
 
 end LowerTriCombinator
 
-/-! ### 2. Step 1: In-place calculation of $C = L^* P B$ (`\label{eq:ldl1p01}`) -/
+/-! ### 2. Step 1: In-place calculation of $C = L^* P B$ (`(1.2)`) -/
 
 section Step1
 
@@ -199,6 +201,7 @@ variable {𝕜 : Type*} [RCLike 𝕜]
 /-- Single-column Step 1 in-place update on column `q`, overwriting `B (st_rho ⟨i, _⟩) q` for
 `0 ≤ i < r` by `∑ k ∈ Finset.univ.filter (fun k : Fin m ↦ i.val ≤ k.val),
 star (A_mat (st_rho k) (γ i)) * B (st_rho k) q`. -/
+@[nolint defsWithUnderscore]
 def pinvStep1Col {m n p r : ℕ} (A_mat : Matrix (Fin m) (Fin n) 𝕜) (st_rho : Equiv.Perm (Fin m))
     (γ : Fin r ↪ Fin n) (q : Fin p) (B : Matrix (Fin m) (Fin p) 𝕜) : Matrix (Fin m) (Fin p) 𝕜 :=
   Fin.foldl r (fun acc (i : Fin r) ↦
@@ -211,6 +214,7 @@ def pinvStep1Col {m n p r : ℕ} (A_mat : Matrix (Fin m) (Fin n) 𝕜) (st_rho :
 
 /-- Full-matrix Step 1 in-place update across all columns `0 ≤ q < p`, overwriting rows `ρ i`
 (`0 ≤ i < r`) of `B` with `Lᴴ * P * B`. -/
+@[nolint defsWithUnderscore]
 def pinvStep1 {m n p r : ℕ} (A_mat : Matrix (Fin m) (Fin n) 𝕜) (st_rho : Equiv.Perm (Fin m))
     (γ : Fin r ↪ Fin n) (B : Matrix (Fin m) (Fin p) 𝕜) : Matrix (Fin m) (Fin p) 𝕜 :=
   Fin.foldl p (fun acc q ↦ pinvStep1Col A_mat st_rho γ q acc) B
@@ -219,7 +223,7 @@ def pinvStep1 {m n p r : ℕ} (A_mat : Matrix (Fin m) (Fin n) 𝕜) (st_rho : Eq
 theorem pinvStep1_def {m n p r : ℕ} (A_mat : Matrix (Fin m) (Fin n) 𝕜) (st_rho : Equiv.Perm (Fin m))
     (γ : Fin r ↪ Fin n) (B : Matrix (Fin m) (Fin p) 𝕜) :
     pinvStep1 A_mat st_rho γ B = Fin.foldl p (fun acc q ↦ pinvStep1Col A_mat st_rho γ q acc) B :=
-  rfl
+  by rfl
 
 private theorem pinvStep1Col_spec {m n p r : ℕ} (A_mat : Matrix (Fin m) (Fin n) 𝕜)
     (st_rho : Equiv.Perm (Fin m)) (γ : Fin r ↪ Fin n) (q : Fin p)
@@ -423,10 +427,11 @@ section Step2
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
-/-- **Repaired Hermitian Step 2** (`\label{eq:ldl1p1}`): sequential in-place assignment for
+/-- **Repaired Hermitian Step 2** (`(1.3)`): sequential in-place assignment for
 `i = 0, ..., r - 1` and `j = i, ..., r - 1` overwriting `A_mat (ρ j) (γ i)` by
 `∑ k ∈ Finset.univ.filter (fun k : Fin m ↦ j.val ≤ k.val),
 star (A_mat (st_rho k) (γ j)) * A_mat (st_rho k) (γ i)`. -/
+@[nolint defsWithUnderscore]
 def pinvStep2 {m n r : ℕ} (A_mat : Matrix (Fin m) (Fin n) 𝕜) (st_rho : Equiv.Perm (Fin m))
     (γ : Fin r ↪ Fin n) : Matrix (Fin m) (Fin n) 𝕜 :=
   if hrm : r ≤ m then
@@ -550,8 +555,9 @@ theorem pinvStep2_apply_lower {m n : ℕ}
   have hi_le : i.val ≤ k.val := Nat.le_trans hij hj_le
   simp [Matrix.conjTranspose_apply, luLower_apply, hj_le, hi_le]
 
-/-- **Verbatim Step 2** from `compact.tex` (`\label{eq:ldl1p1}`, line 197), which places the
+/-- **Verbatim Step 2** from `compact.tex` (`(1.3)`, line 197), which places the
 conjugate on the second factor `A_mat (st_rho k) (γ j) * star (A_mat (st_rho k) (γ i))`. -/
+@[nolint defsWithUnderscore]
 def pinvStep2Verbatim {m n r : ℕ} (A_mat : Matrix (Fin m) (Fin n) 𝕜)
     (st_rho : Equiv.Perm (Fin m)) (γ : Fin r ↪ Fin n) : Matrix (Fin m) (Fin n) 𝕜 :=
   if hrm : r ≤ m then
@@ -670,9 +676,10 @@ section Steps3To6
 
 variable {𝕜 : Type*} [RCLike 𝕜]
 
-/-- **Step 3** (`\label{al:ltfd}`, `compact.tex` lines 201–237): applies Algorithm HFS
+/-- **Step 3** (`Algorithm HFS`, `compact.tex` lines 201–237): applies Algorithm HFS
 (`hfsFactor` and `hfsSolve`) to factor `A₁` and overwrite rows `ρ` of `B₁` with
 `(Lᴴ * L)⁻¹ * (Lᴴ * P * B)`. -/
+@[nolint defsWithUnderscore]
 def pinvStep3 {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     (A₁ : Matrix (Fin m) (Fin n) 𝕜) (B₁ : Matrix (Fin m) (Fin p) 𝕜) :
     Matrix (Fin m) (Fin n) 𝕜 × Matrix (Fin m) (Fin p) 𝕜 :=
@@ -681,15 +688,16 @@ def pinvStep3 {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
 /-- Definitional unfolding of `pinvStep3`. -/
 theorem pinvStep3_def {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     (A₁ : Matrix (Fin m) (Fin n) 𝕜) (B₁ : Matrix (Fin m) (Fin p) 𝕜) :
-    pinvStep3 ρ γ A₁ B₁ = hfs ρ γ A₁ B₁ := rfl
+    pinvStep3 ρ γ A₁ B₁ = hfs ρ γ A₁ B₁ := by rfl
 
 /-- **Upper-factor preservation for Step 3**: stored entries `(ρ a, c)` (`γ a < c`) of `U` are
 untouched by `pinvStep3`. -/
 theorem pinvStep3_preserves_upper {m n p r : ℕ} (ρ : Fin r ↪ Fin m) {γ : Fin r ↪ Fin n}
     (hγ : StrictMono γ) (A₁ : Matrix (Fin m) (Fin n) 𝕜) (B₁ : Matrix (Fin m) (Fin p) 𝕜)
     (a : Fin r) {c : Fin n} (hc : γ a < c) :
-    (pinvStep3 ρ γ A₁ B₁).1 (ρ a) c = A₁ (ρ a) c :=
-  hfsFactor_apply_of_col_gt ρ hγ A₁ a hc
+    (pinvStep3 ρ γ A₁ B₁).1 (ρ a) c = A₁ (ρ a) c := by
+  rw [pinvStep3_def, hfs_def]
+  exact hfsFactor_apply_of_col_gt ρ hγ A₁ a hc
 
 /-- **Main correctness theorem for Step 3**: rows `ρ` of `(pinvStep3 ...).2` equal
 `(Lᴴ * L)⁻¹ * (Lᴴ * st.rho.permMatrix 𝕜 * B)`. -/
@@ -711,10 +719,11 @@ theorem pinvStep3_apply_rho {m n p : ℕ}
   congr 1; ext i q
   exact pinvStep1_apply_rho rowNorm A₀ B i q
 
-/-- **Step 4** (`\label{eq:ldl1p6}`, `compact.tex` lines 241–247): sequential in-place update
+/-- **Step 4** (`(1.10)`, `compact.tex` lines 241–247): sequential in-place update
 overwriting `A (ρ j) (γ i)` for `i = 0, ..., r - 1` and `j = i, ..., r - 1` by
 `(if i < j then star (A (ρ i) (γ j)) else if j = i then 1 else 0) +
 ∑ k ∈ Finset.Ioi (γ j), A (ρ j) k * star (A (ρ i) k)`. -/
+@[nolint defsWithUnderscore]
 def pinvStep4 {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o Fin n)
     (A : Matrix (Fin m) (Fin n) 𝕜) : Matrix (Fin m) (Fin n) 𝕜 :=
   lowerTriOuter ρ γ.toEmbedding (fun acc i j ↦
@@ -726,7 +735,7 @@ theorem pinvStep4_def {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o Fin 
     (A : Matrix (Fin m) (Fin n) 𝕜) :
     pinvStep4 ρ γ A = lowerTriOuter ρ γ.toEmbedding (fun acc i j ↦
       (if i < j then star (acc (ρ i) (γ j)) else if j = i then 1 else 0) +
-        ∑ k ∈ Finset.Ioi (γ j), acc (ρ j) k * star (acc (ρ i) k)) r le_rfl A := rfl
+        ∑ k ∈ Finset.Ioi (γ j), acc (ρ j) k * star (acc (ρ i) k)) r le_rfl A := by rfl
 
 private theorem step4_read_unmodified {m n r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o Fin n)
     (i j : Fin r) (hij : i ≤ j) (M₁ M₂ : Matrix (Fin m) (Fin n) 𝕜)
@@ -849,6 +858,7 @@ theorem pinvStep4_apply_lower {m n : ℕ}
 
 /-- **Step 5** (`compact.tex` lines 249–250): applies Algorithm HFS (`hfsFactor` and `hfsSolve`)
 to factor `A₃` and overwrite rows `ρ` of `B₂` with `(U * Uᴴ)⁻¹ * D`. -/
+@[nolint defsWithUnderscore]
 def pinvStep5 {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     (A₃ : Matrix (Fin m) (Fin n) 𝕜) (B₂ : Matrix (Fin m) (Fin p) 𝕜) :
     Matrix (Fin m) (Fin n) 𝕜 × Matrix (Fin m) (Fin p) 𝕜 :=
@@ -857,15 +867,16 @@ def pinvStep5 {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
 /-- Definitional unfolding of `pinvStep5`. -/
 theorem pinvStep5_def {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪ Fin n)
     (A₃ : Matrix (Fin m) (Fin n) 𝕜) (B₂ : Matrix (Fin m) (Fin p) 𝕜) :
-    pinvStep5 ρ γ A₃ B₂ = hfs ρ γ A₃ B₂ := rfl
+    pinvStep5 ρ γ A₃ B₂ = hfs ρ γ A₃ B₂ := by rfl
 
 /-- **Upper-factor preservation for Step 5**: stored entries `(ρ a, c)` (`γ a < c`) of `U` are
 untouched by `pinvStep5`. -/
 theorem pinvStep5_preserves_upper {m n p r : ℕ} (ρ : Fin r ↪ Fin m) {γ : Fin r ↪ Fin n}
     (hγ : StrictMono γ) (A₃ : Matrix (Fin m) (Fin n) 𝕜) (B₂ : Matrix (Fin m) (Fin p) 𝕜)
     (a : Fin r) {c : Fin n} (hc : γ a < c) :
-    (pinvStep5 ρ γ A₃ B₂).1 (ρ a) c = A₃ (ρ a) c :=
-  hfsFactor_apply_of_col_gt ρ hγ A₃ a hc
+    (pinvStep5 ρ γ A₃ B₂).1 (ρ a) c = A₃ (ρ a) c := by
+  rw [pinvStep5_def, hfs_def]
+  exact hfsFactor_apply_of_col_gt ρ hγ A₃ a hc
 
 /-- **Main correctness theorem for Step 5**: rows `ρ` of `(pinvStep5 ...).2` equal
 `(U * Uᴴ)⁻¹ * (Lᴴ * L)⁻¹ * (Lᴴ * st.rho.permMatrix 𝕜 * B)`. -/
@@ -895,8 +906,9 @@ theorem pinvStep5_apply_rho {m n p : ℕ}
   congr 1
   exact pinvStep3_apply_rho rowNorm A₀ B
 
-/-- **Step 6** (`\label{eq:ldl1p7}`, `compact.tex` lines 252–260): accumulates `G = Uᴴ * F` from
+/-- **Step 6** (`(1.11)`, `compact.tex` lines 252–260): accumulates `G = Uᴴ * F` from
 the solution `F` stored in rows `ρ` of `B₃` and the stored super-pivot entries of `U`. -/
+@[nolint defsWithUnderscore]
 def pinvStep6 {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o Fin n)
     (A₄ : Matrix (Fin m) (Fin n) 𝕜) (B₃ : Matrix (Fin m) (Fin p) 𝕜) :
     Matrix (Fin n) (Fin p) 𝕜 :=
@@ -908,7 +920,7 @@ theorem pinvStep6_def {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o Fi
     (A₄ : Matrix (Fin m) (Fin n) 𝕜) (B₃ : Matrix (Fin m) (Fin p) 𝕜) :
     pinvStep6 ρ γ A₄ B₃ = Matrix.of fun i q ↦
       ∑ k : Fin r, B₃ (ρ k) q *
-        (if i = γ k then 1 else if γ k < i then star (A₄ (ρ k) i) else 0) := rfl
+        (if i = γ k then 1 else if γ k < i then star (A₄ (ρ k) i) else 0) := by rfl
 
 /-- Entrywise evaluation of `pinvStep6`. -/
 @[simp, grind =]
@@ -917,7 +929,7 @@ theorem pinvStep6_apply {m n p r : ℕ} (ρ : Fin r ↪ Fin m) (γ : Fin r ↪o 
     (i : Fin n) (q : Fin p) :
     pinvStep6 ρ γ A₄ B₃ i q =
       ∑ k : Fin r, B₃ (ρ k) q *
-        (if i = γ k then 1 else if γ k < i then star (A₄ (ρ k) i) else 0) := rfl
+        (if i = γ k then 1 else if γ k < i then star (A₄ (ρ k) i) else 0) := by rfl
 
 /-- **Main correctness theorem for Step 6**: whenever `A₄` preserves the super-pivot entries
 `(ρ k, i)` (`γ k < i`) of `(luFactor rowNorm A₀).mat`, `pinvStep6` equals
@@ -944,6 +956,7 @@ theorem pinvStep6_eq_conjTranspose_mul {m n p : ℕ}
 /-- **Complete six-step compact in-place scheme for $A_0^+ B$** (`compact.tex`, Section 1.1,
 Steps 1–6): factors `A₀` via `luFactor rowNorm A₀` and executes `pinvStep1` through `pinvStep6`
 to compute `A₀.pinv * B` in place. -/
+@[nolint defsWithUnderscore]
 noncomputable def compactPinvMul {m n p : ℕ}
     (rowNorm : AddGroupNorm (Fin n → 𝕜)) (A₀ : Matrix (Fin m) (Fin n) 𝕜)
     (B : Matrix (Fin m) (Fin p) 𝕜) : Matrix (Fin n) (Fin p) 𝕜 :=
@@ -970,7 +983,7 @@ theorem compactPinvMul_def {m n p : ℕ}
       let step3 := pinvStep3 ρ γ.toEmbedding A₁ B₁
       let A₃ := pinvStep4 ρ γ step3.1
       let step5 := pinvStep5 ρ γ.toEmbedding A₃ step3.2
-      pinvStep6 ρ γ step5.1 step5.2 := rfl
+      pinvStep6 ρ γ step5.1 step5.2 := by rfl
 
 /-- **Main End-to-End Correctness Theorem (`compact.tex`, Section 1.1)**: for any
 `A₀ : Matrix (Fin m) (Fin n) 𝕜` (including rank-deficient and zero matrices) and any
@@ -1014,7 +1027,8 @@ end Steps3To6
 section ComplexWitnesses
 
 /-- Verbatim six-step scheme using `pinvStep2Verbatim` in Step 2 (for testing the complex
-conjugation erratum in `\label{eq:ldl1p1}`). -/
+conjugation erratum in `(1.3)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def verbatimCompactPinvMul {m n p : ℕ} {𝕜 : Type*} [RCLike 𝕜]
     (rowNorm : AddGroupNorm (Fin n → 𝕜)) (A₀ : Matrix (Fin m) (Fin n) 𝕜)
     (B : Matrix (Fin m) (Fin p) 𝕜) : Matrix (Fin n) (Fin p) 𝕜 :=
@@ -1084,7 +1098,7 @@ private lemma inv_eq_of_mul_eq_one {n : Type*} [Fintype n] [DecidableEq n] {𝕜
     _ = (M⁻¹ * M) * R := (Matrix.mul_assoc _ _ _).symm
     _ = R := by rw [M.nonsing_inv_mul hdet, Matrix.one_mul]
 
-/-- **Concrete `2 × 2` complex counterexample to verbatim Step 2 (`\label{eq:ldl1p1}`)**:
+/-- **Concrete `2 × 2` complex counterexample to verbatim Step 2 (`(1.3)`)**:
 for `A₀ = [[1, 0], [i, 1]]` over `ℂ`, `L = [[1, 0], [i, 1]]` (or with swapped rows
 `L = [[i, 0], [1, i]]`) has `(Lᴴ * L) 0 1 ≠ (Lᴴ * L) 1 0`. Verbatim Step 2 stores `(Lᴴ * L) 0 1`
 in `(ρ 1, γ 0)`, causing `verbatimCompactPinvMul (supRowNorm 2 ℂ) A₀ 1` to have entry `(0, 1)`

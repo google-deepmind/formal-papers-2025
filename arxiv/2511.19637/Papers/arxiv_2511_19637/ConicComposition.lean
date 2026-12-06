@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Nilsson, Anton Åkerman, Pontus Giselsson,
-   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v1),
+   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v2),
    https://arxiv.org/abs/2511.19637. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,9 +19,9 @@ public import Mathlib.LinearAlgebra.Dimension.Finrank
 Formalization under standard Lean axioms of the operator-theoretic interpretation of extended
 Douglas–Rachford splitting via conic and averaged operators, composition of relaxed resolvents, the
 three-way conic trichotomy, and the averagedness characterization of Douglas–Rachford from Section 7
-of Max Nilsson, Anton Åkerman, and Pontus Giselsson, "Extending Douglas-Rachford Splitting for
-Convex Optimization" (`arXiv:2511.19637v1`; see `FeasibilityExample.lean` for the 2D feasibility
-rate and non-averagedness analysis).
+of the `v1` preprint (commented out in `v2` of Max Nilsson, Anton Åkerman, and Pontus Giselsson,
+"Extending Douglas-Rachford Splitting for Convex Optimization", `arXiv:2511.19637v2`; see
+`FeasibilityExample.lean` for the 2D feasibility rate and non-averagedness analysis).
 
 ## Main declarations
 
@@ -38,32 +38,31 @@ rate and non-averagedness analysis).
 
 ## Source correspondence
 
-Anchored to `sections/7_Operator_Interpretation.tex`:
+Anchored to Section 7 of the `v1` preprint (commented out in `v2`):
 - Conic composition: `IsConic.comp_of_mul_lt_one`,
   `lipschitzWith_one_comp_of_max_eq_one`, `exists_isConic_comp_not_isConic` (for $\dim \ge 2$),
   `isConic_two_comp_of_isConic_two_thirds_and_two`,
   `isConic_two_comp_of_isConic_two_and_two_thirds`, and `not_fact_conic_composition_dim_one` (1D
   counterexample at $(\lambda_1, \lambda_2) = (2/3, 2)$).
-- Composition form, conic constants, and three-way trichotomy (`\label{prop:conic-classes}` and
-  lines 82–95): `relaxedResolvent`, `extendedDROp`, `algCompositionOp`,
+- Composition form, conic constants, and three-way trichotomy (`v1` Proposition 7.1 and
+  conic-trichotomy remarks): `relaxedResolvent`, `extendedDROp`, `algCompositionOp`,
   `extendedDROp_eq_algCompositionOp`, `conicConst`, `isConic_relaxedResolvent`,
   `setOf_isConic_conicConst_eq`, `three_way_conic_trichotomy` (for $\dim \ge 2$),
   `not_three_way_conic_trichotomy_dim_one` (1D counterexample at $(\alpha, \beta) \in \{(1, 3),
   (3, 1)\}$), and `forall_isMaximalMonotone_exists_isAveraged_extendedDROp_iff`.
-- Two-dimensional feasibility rate optimization and non-averagedness (`\label{eq:feas_prob}`, lines
-  307–336): formalized in `Papers/arxiv_2511_19637/FeasibilityExample.lean`.
+- Two-dimensional feasibility rate optimization and non-averagedness (`v1` Section 7):
+  formalized in `Papers/arxiv_2511_19637/FeasibilityExample.lean`.
 
 ## Formalization Notes
 
-- Fact 7.1(iii) (`sections/7_Operator_Interpretation.tex:7–16`)
-  and the three-way conic trichotomy (`sections/7_Operator_Interpretation.tex:82–95`): both require
+- Fact 7.1(iii) (`v1` Section 7) and the three-way conic trichotomy (`v1` Section 7): both require
   $\dim \mathcal{H} \ge 2$; on $\mathcal{H} = \mathbb{R}$, for $(\lambda_1, \lambda_2) \in
   \{(2/3, 2), (2, 2/3)\}$ ($\lambda_1 \lambda_2 = 4/3 > 1$, realized by relaxed resolvents at
   $(\alpha, \beta) \in \{(3, 1), (1, 3)\}$), every composition $R_2 \circ R_1$ is $2$-conic
   (`not_fact_conic_composition_dim_one`, `not_three_way_conic_trichotomy_dim_one`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MonotoneOperator Set Topology VariationalAnalysis
 open scoped InnerProductSpace NNReal
@@ -79,7 +78,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- An operator $C : H \to H$ is *$\lambda$-conic* ($\lambda \ge 0$) if there exists a
 $1$-Lipschitz operator $N : H \to H$ such that $C(x) = (1 - \lambda) x + \lambda N(x)$ for all
 $x \in H$. -/
-def IsConic (lam : ℝ) (C : H → H) : Prop :=
+@[expose] def IsConic (lam : ℝ) (C : H → H) : Prop :=
   0 ≤ lam ∧ ∃ N : H → H, LipschitzWith 1 N ∧ ∀ x : H, C x = (1 - lam) • x + lam • N x
 
 /-- Definitional unfolding of `IsConic`. -/
@@ -626,7 +625,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 /-- The relaxed resolvent operator
 $R_A^{\alpha, \beta}(z) := \left(1 + \frac{\beta}{\alpha}\right) J_{\alpha A}(z) -
 \frac{\beta}{\alpha} z$. -/
-noncomputable def relaxedResolvent (A : H → Set H) (α β : ℝ) (z : H) : H :=
+@[expose] noncomputable def relaxedResolvent (A : H → Set H) (α β : ℝ) (z : H) : H :=
   (1 + β / α) • MonotoneOperator.resolvent A α z - (β / α) • z
 
 /-- Definitional unfolding of `relaxedResolvent`. -/
@@ -645,7 +644,7 @@ theorem relaxedResolvent_def (A : H → Set H) (α β : ℝ) :
 $T_{A, B}^{\alpha, \beta, \theta}(z) := z + \theta\left(J_{\beta B}\left(\left(1 +
 \frac{\beta}{\alpha}\right) J_{\alpha A}(z) - \frac{\beta}{\alpha} z\right) -
 J_{\alpha A}(z)\right)$. -/
-noncomputable def extendedDROp (A B : H → Set H) (α β θ : ℝ) (z : H) : H :=
+@[expose] noncomputable def extendedDROp (A B : H → Set H) (α β θ : ℝ) (z : H) : H :=
   z + θ • (MonotoneOperator.resolvent B β
     ((1 + β / α) • MonotoneOperator.resolvent A α z - (β / α) • z) -
       MonotoneOperator.resolvent A α z)
@@ -669,7 +668,7 @@ theorem extendedDROp_def (A B : H → Set H) (α β θ : ℝ) :
 /-- Composition-averaging form of extended Douglas–Rachford splitting:
 $z \mapsto \left(1 - \frac{\theta \beta}{\alpha + \beta}\right) z +
 \frac{\theta \beta}{\alpha + \beta} R_B^{\beta, \alpha}\bigl(R_A^{\alpha, \beta}(z)\bigr)$. -/
-noncomputable def algCompositionOp (A B : H → Set H) (α β θ : ℝ) (z : H) : H :=
+@[expose] noncomputable def algCompositionOp (A B : H → Set H) (α β θ : ℝ) (z : H) : H :=
   (1 - θ * β / (α + β)) • z +
     (θ * β / (α + β)) • relaxedResolvent B β α (relaxedResolvent A α β z)
 
@@ -731,7 +730,7 @@ theorem averagingWeight_mem_Ioo {α β θ : ℝ} (hα : 0 < α) (hβ : 0 < β) (
 /-- The conic parameter
 $\lambda_{\alpha, \beta} := \frac{1}{2}\left(1 + \frac{\beta}{\alpha}\right)$
 associated with the relaxed resolvent $R_A^{\alpha, \beta}$. -/
-noncomputable def conicConst (α β : ℝ) : ℝ := (1 / 2 : ℝ) * (1 + β / α)
+@[expose] noncomputable def conicConst (α β : ℝ) : ℝ := (1 / 2 : ℝ) * (1 + β / α)
 
 /-- Definitional unfolding of `conicConst`. -/
 theorem conicConst_def (α β : ℝ) : conicConst α β = (1 / 2 : ℝ) * (1 + β / α) := rfl

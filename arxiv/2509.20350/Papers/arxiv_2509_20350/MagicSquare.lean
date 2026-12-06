@@ -849,7 +849,7 @@ theorem msParityPassProb_depolarizedTwoEpr_eq {n : ℕ} (ρ : ℝ)
   rw [← Complex.re_sum, ← trace_sum, ← Finset.sum_mul, hsum]
   exact trace_kronecker_one_depolarizedTwoEpr ρ (msGoodSum_posSemidef alice x).isHermitian
 
-/-- **Magic Square winning rate upper bound** (`mgs-upper-bound-winning-rate`, Theorem 4.2):
+/-- **Magic Square winning rate upper bound** (`mgs-upper-bound-winning-rate`, Theorem IV.1):
 on `(Δ_ρ^{(16)}(Φ^{⊗ 2}))^{⊗ n}` with `0 < ρ < 1` and `msTraceError alice bob ≤ ε_tr`,
 1. `msConsistencyPassProb ≤ (1 + ρ) / 2 + ε_tr² / (4 ρ)`;
 2. `msWinProb ≤ (1 + ρ) / 2 + ε_tr² / (4 ρ) - ((2 + ρ) / 4) (1 - msParityPassProb)`;

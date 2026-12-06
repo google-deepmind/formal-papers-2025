@@ -10,14 +10,19 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
-public import Papers.arxiv_2510_12531.Basic
 
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.Probability.Independence.Integration
+import Papers.arxiv_2510_12531.Basic
 import TauCeti.Analysis.Calculus.ParametricFDeriv
 
 /-!

@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_01795.Basic
+public import Mathlib.Probability.Distributions.Gaussian.Real
 
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.MeasureTheory.Function.Jacobian
@@ -55,23 +55,27 @@ open scoped Topology NNReal ProbabilityTheory Matrix
 section GaussianIntegrationByParts
 
 /-- Random drift coefficient `φ(x) = ν + σ * η(x)` from `(4.1)`. -/
-@[expose] noncomputable def randomDrift (ν σ : ℝ) (η : ℝ → ℝ) (x : ℝ) : ℝ := ν + σ * η x
+@[expose, nolint defsWithUnderscore]
+noncomputable def randomDrift (ν σ : ℝ) (η : ℝ → ℝ) (x : ℝ) : ℝ := ν + σ * η x
 /-- Unfolding lemma for `randomDrift`. -/
 theorem randomDrift_def (ν σ : ℝ) (η : ℝ → ℝ) (x : ℝ) :
     randomDrift ν σ η x = ν + σ * η x := rfl
 /-- Random half-diffusion coefficient `ψ(x) / 2 = ζ + s * η(x)` from `(4.1)`. -/
-@[expose] noncomputable def randomHalfDiffusion (ζ s : ℝ) (η : ℝ → ℝ) (x : ℝ) : ℝ := ζ + s * η x
+@[expose, nolint defsWithUnderscore]
+noncomputable def randomHalfDiffusion (ζ s : ℝ) (η : ℝ → ℝ) (x : ℝ) : ℝ := ζ + s * η x
 /-- Unfolding lemma for `randomHalfDiffusion`. -/
 theorem randomHalfDiffusion_def (ζ s : ℝ) (η : ℝ → ℝ) (x : ℝ) :
     randomHalfDiffusion ζ s η x = ζ + s * η x := rfl
 /-- Product density of `n` independent standard normal variables on `Fin n → ℝ`. -/
-@[expose] noncomputable def stdGaussianProdDensity (n : ℕ) (y : Fin n → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def stdGaussianProdDensity (n : ℕ) (y : Fin n → ℝ) : ℝ :=
   ∏ k : Fin n, ProbabilityTheory.gaussianPDFReal 0 1 (y k)
 /-- Unfolding lemma for `stdGaussianProdDensity`. -/
 theorem stdGaussianProdDensity_def (n : ℕ) (y : Fin n → ℝ) :
     stdGaussianProdDensity n y = ∏ k : Fin n, ProbabilityTheory.gaussianPDFReal 0 1 (y k) := rfl
 /-- Centered multivariate Gaussian covariance density on `Fin m → ℝ` for covariance `C`. -/
-@[expose] noncomputable def gaussianCovDensity {m : ℕ} (C : Matrix (Fin m) (Fin m) ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def gaussianCovDensity {m : ℕ} (C : Matrix (Fin m) (Fin m) ℝ)
     (x : Fin m → ℝ) : ℝ :=
   (2 * π) ^ (-(m : ℝ) / 2) * (√C.det)⁻¹ * Real.exp (-(1 / 2 : ℝ) * (x ⬝ᵥ (C⁻¹ *ᵥ x)))
 /-- Unfolding lemma for `gaussianCovDensity`. -/
@@ -261,7 +265,8 @@ end GaussianIntegrationByParts
 section DiracDeltaPairingAndPDE
 
 /-- Exact Dirac-delta pairing `(4.11)` via `y = x` derivatives of `q(x - y) * fbar(y)`. -/
-@[expose] noncomputable def deltaPairingExact (σ s t : ℝ) (q fbar : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def deltaPairingExact (σ s t : ℝ) (q fbar : ℝ → ℝ) (x : ℝ) : ℝ :=
   -σ * t * deriv (fun y : ℝ ↦ q (x - y) * fbar y) x +
     s * t * iteratedDeriv 2 (fun y : ℝ ↦ q (x - y) * fbar y) x
 /-- Unfolding lemma for `deltaPairingExact`. -/
@@ -318,12 +323,14 @@ theorem deltaPairingExact_eq (σ s t : ℝ) {q fbar : ℝ → ℝ}
   rw [deltaPairingExact_def, deltaPairingFirstOrder_eq (hq.of_le (by norm_num))
     (hf.of_le (by norm_num)) x, deltaPairingSecondOrder_eq hq hf x]; ring
 /-- Rescaled smooth Dirac mollifier `ρ_ε(z) = ε⁻¹ * ρ(z / ε)`. -/
-@[expose] noncomputable def mollifierScale (ρ : ℝ → ℝ) (ε z : ℝ) : ℝ := ε⁻¹ * ρ (z / ε)
+@[expose, nolint defsWithUnderscore]
+noncomputable def mollifierScale (ρ : ℝ → ℝ) (ε z : ℝ) : ℝ := ε⁻¹ * ρ (z / ε)
 /-- Unfolding lemma for `mollifierScale`. -/
 theorem mollifierScale_def (ρ : ℝ → ℝ) (ε z : ℝ) : mollifierScale ρ ε z = ε⁻¹ * ρ (z / ε) := rfl
 /-- Smooth mollified Dirac-delta pairing corresponding to `(4.11)`:
 `-σ t ∫ q(x - y) ∂_x [ρ_ε(x - y)] f̄(y) dy + s t ∫ q(x - y) ∂_x^2 [ρ_ε(x - y)] f̄(y) dy`. -/
-@[expose] noncomputable def deltaPairingMollified (ρ : ℝ → ℝ) (ε σ s t : ℝ) (q fbar : ℝ → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def deltaPairingMollified (ρ : ℝ → ℝ) (ε σ s t : ℝ) (q fbar : ℝ → ℝ)
     (x : ℝ) : ℝ :=
   (-σ * t * ∫ y : ℝ, q (x - y) * (deriv (fun x' ↦ mollifierScale ρ ε (x' - y)) x * fbar y)) +
     s * t * ∫ y : ℝ, q (x - y) *
@@ -430,33 +437,269 @@ theorem tendsto_deltaPairingMollified {ρ : ℝ → ℝ} (hρ : ContDiff ℝ 2 �
         ((tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioi (0 : ℝ))
           (tendsto_id : Tendsto id (𝓝 (0 : ℝ)) (𝓝 0))).mul_const z)
   simpa [H, deltaPairingExact_def, integral_const_mul, hρ_int] using h_dom
+/-- Literal `(4.11)` smooth mollified Dirac-delta pairing with `f̄` inside the `x`-derivatives:
+`-σ t ∫ q(x - y) ∂_x[ρ_ε(x - y) f̄(x)] dy + s t ∫ q(x - y) ∂_x^2[ρ_ε(x - y) f̄(x)] dy`. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def deltaPairingMollifiedLiteral (ρ : ℝ → ℝ) (ε σ s t : ℝ)
+    (q fbar : ℝ → ℝ) (x : ℝ) : ℝ :=
+  (-σ * t * ∫ y : ℝ, q (x - y) * deriv (fun x' ↦ mollifierScale ρ ε (x' - y) * fbar x') x) +
+    s * t * ∫ y : ℝ, q (x - y) *
+      iteratedDeriv 2 (fun x' ↦ mollifierScale ρ ε (x' - y) * fbar x') x
+/-- Unfolding lemma for `deltaPairingMollifiedLiteral`. -/
+theorem deltaPairingMollifiedLiteral_def (ρ : ℝ → ℝ) (ε σ s t : ℝ) (q fbar : ℝ → ℝ) (x : ℝ) :
+    deltaPairingMollifiedLiteral ρ ε σ s t q fbar x =
+      (-σ * t * ∫ y : ℝ,
+          q (x - y) * deriv (fun x' ↦ mollifierScale ρ ε (x' - y) * fbar x') x) +
+        s * t * ∫ y : ℝ, q (x - y) *
+          iteratedDeriv 2 (fun x' ↦ mollifierScale ρ ε (x' - y) * fbar x') x := rfl
+private theorem mollifier_q_pairing_tendsto {ρ : ℝ → ℝ} (hρ : ContDiff ℝ 2 ρ)
+    (hρ_supp : HasCompactSupport ρ) (hρ_int : ∫ z : ℝ, ρ z = 1)
+    {q : ℝ → ℝ} (hq : ContDiff ℝ 2 q) (x : ℝ) (m : ℕ) (hm : m ≤ 2) :
+    Tendsto (fun ε : ℝ ↦ ∫ y : ℝ, q (x - y) *
+      iteratedDeriv m (fun x' ↦ mollifierScale ρ ε (x' - y)) x) (𝓝[>] 0)
+      (𝓝 ((-1 : ℝ) ^ m * iteratedDeriv m q 0)) := by
+  have hqm : Continuous (iteratedDeriv m q) :=
+    hq.continuous_iteratedDeriv m (by exact_mod_cast hm)
+  have h_eq : ∀ᶠ ε in 𝓝[>] 0, ∫ y : ℝ, q (x - y) *
+      iteratedDeriv m (fun x' ↦ mollifierScale ρ ε (x' - y)) x =
+      (-1 : ℝ) ^ m * ∫ z : ℝ, iteratedDeriv m q (ε * z) * ρ z := by
+    filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
+    let μ := mollifierScale ρ ε
+    have hμc : ContDiff ℝ 2 μ := contDiff_const.mul (hρ.comp (contDiff_id.div_const ε))
+    obtain ⟨q0c, q1c, q2c, qd0, qd1⟩ := contDiff2_pack hq
+    obtain ⟨u0c, u1c, u2c, ud0, ud1⟩ := contDiff2_pack hμc
+    have hμ_supp : HasCompactSupport μ := by
+      have h0 : HasCompactSupport fun u ↦ ρ (u / ε) := by
+        rw [show (fun u ↦ ρ (u / ε)) = ρ ∘ ⇑(Homeomorph.mulLeft₀ ε⁻¹ (inv_ne_zero hε.ne')) from
+          funext fun u ↦ by simp [div_eq_mul_inv, mul_comm]]
+        exact hρ_supp.comp_homeomorph (Homeomorph.mulLeft₀ ε⁻¹ (inv_ne_zero hε.ne'))
+      exact h0.mul_left
+    have hi {a b : ℝ → ℝ} (ca : Continuous a) (cb : Continuous b) (hb : HasCompactSupport b) :
+        Integrable (a * b) volume := (ca.mul cb).integrable_of_hasCompactSupport hb.mul_left
+    have hibp {a a' b b' : ℝ → ℝ} (da : ∀ u, HasDerivAt a (a' u) u)
+        (db : ∀ u, HasDerivAt b (b' u) u) :=
+      integral_mul_deriv_eq_deriv_mul_of_integrable (fun u _ ↦ da u) (fun u _ ↦ db u)
+    have h_tr : ∫ y : ℝ, q (x - y) * iteratedDeriv m (fun x' ↦ μ (x' - y)) x =
+        ∫ u : ℝ, q u * iteratedDeriv m μ u := by
+      have heq : (fun y ↦ q (x - y) * iteratedDeriv m (fun x' ↦ μ (x' - y)) x) =
+          fun y ↦ q (x - y) * iteratedDeriv m μ (x - y) := funext fun y ↦ by
+        rw [iteratedDeriv_comp_sub_const m μ y]
+      rw [heq]
+      simpa [sub_sub_cancel] using
+        integral_sub_left_eq_self (fun u ↦ q u * iteratedDeriv m μ u) volume x
+    have h_ibp : ∫ u : ℝ, q u * iteratedDeriv m μ u =
+        (-1 : ℝ) ^ m * ∫ u : ℝ, iteratedDeriv m q u * μ u := by
+      have hm_cases : m = 0 ∨ m = 1 ∨ m = 2 := by omega
+      rcases hm_cases with rfl | rfl | rfl
+      · simp [iteratedDeriv_zero]
+      · simp only [pow_one, neg_one_mul, iteratedDeriv_one]
+        exact hibp qd0 ud0 (hi q0c u1c hμ_supp.deriv) (hi q1c u0c hμ_supp) (hi q0c u0c hμ_supp)
+      · simp only [show (-1 : ℝ) ^ 2 = 1 by norm_num, one_mul]
+        have hu2 : HasCompactSupport (iteratedDeriv 2 μ) := by
+          rw [iteratedDeriv_succ, iteratedDeriv_one]; exact hμ_supp.deriv.deriv
+        rw [hibp qd0 ud1 (hi q0c u2c hu2) (hi q1c u1c hμ_supp.deriv)
+          (hi q0c u1c hμ_supp.deriv)]
+        rw [hibp qd1 ud0 (hi q1c u1c hμ_supp.deriv) (hi q2c u0c hμ_supp) (hi q1c u0c hμ_supp)]
+        rw [neg_neg]
+    have h_sc := Measure.integral_comp_mul_left (fun u ↦ iteratedDeriv m q u * μ u) ε
+    simp only [smul_eq_mul, abs_inv, abs_of_pos hε] at h_sc
+    rw [show (fun z ↦ iteratedDeriv m q (ε * z) * μ (ε * z)) =
+        fun z ↦ ε⁻¹ * (iteratedDeriv m q (ε * z) * ρ z) from funext fun z ↦ by
+      dsimp [μ]; rw [mollifierScale_def, mul_div_cancel_left₀ z hε.ne']; ring,
+      integral_const_mul] at h_sc
+    rw [h_tr, h_ibp, (mul_left_cancel₀ (inv_ne_zero hε.ne') h_sc).symm]
+  rw [tendsto_congr' h_eq]
+  obtain ⟨C₀, hC₀⟩ := hρ_supp.isCompact.exists_bound_of_continuousOn continuous_id.continuousOn
+  simp only [id_eq, Real.norm_eq_abs] at hC₀; set R : ℝ := max C₀ 1
+  obtain ⟨M, hM⟩ := (isCompact_Icc (a := -R) (b := R)).exists_bound_of_continuousOn hqm.continuousOn
+  have h_dom : Tendsto (fun ε ↦ ∫ z : ℝ, iteratedDeriv m q (ε * z) * ρ z) (𝓝[>] 0)
+      (𝓝 (∫ z : ℝ, iteratedDeriv m q 0 * ρ z)) := by
+    refine tendsto_integral_filter_of_dominated_convergence (fun z ↦ M * ‖ρ z‖)
+      (.of_forall fun _ ↦ ((hqm.comp (continuous_const.mul continuous_id)).mul
+        hρ.continuous).aestronglyMeasurable) ?_
+      ((hρ.continuous.integrable_of_hasCompactSupport hρ_supp).norm.const_mul M) ?_
+    · filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with ε ⟨hε0, hε1⟩
+      refine .of_forall fun z ↦ ?_; by_cases hz : ρ z = 0; · simp [hz]
+      have hez : |ε * z| ≤ R := by
+        rw [abs_mul, abs_of_pos hε0]
+        linarith [mul_le_mul hε1.le ((hC₀ z (subset_tsupport ρ
+          (Function.mem_support.mpr hz))).trans (le_max_left C₀ 1)) (abs_nonneg z) zero_le_one]
+      rw [norm_mul]; exact mul_le_mul_of_nonneg_right (hM (ε * z) (abs_le.mp hez)) (norm_nonneg _)
+    · refine .of_forall fun z ↦ ((hqm.continuousAt (x := 0)).tendsto.comp ?_).mul_const (ρ z)
+      simpa [zero_mul] using (tendsto_nhdsWithin_of_tendsto_nhds (s := Set.Ioi (0 : ℝ))
+        (tendsto_id : Tendsto id (𝓝 (0 : ℝ)) (𝓝 0))).mul_const z
+  simpa [integral_const_mul, hρ_int] using h_dom.const_mul ((-1 : ℝ) ^ m)
+/-- Convergence of the literal `(4.11)` mollified pairing (with `f̄` inside `∂_x` and `∂_x^2`)
+to `deltaPairingExact` as `ε → 0⁺`. -/
+theorem tendsto_deltaPairingMollifiedLiteral {ρ : ℝ → ℝ} (hρ : ContDiff ℝ 2 ρ)
+    (hρ_supp : HasCompactSupport ρ) (hρ_int : ∫ z : ℝ, ρ z = 1)
+    (σ s t : ℝ) {q fbar : ℝ → ℝ} (hq : ContDiff ℝ 2 q) (hf : ContDiff ℝ 2 fbar) (x : ℝ) :
+    Tendsto (fun ε : ℝ ↦ deltaPairingMollifiedLiteral ρ ε σ s t q fbar x) (𝓝[>] 0)
+      (𝓝 (deltaPairingExact σ s t q fbar x)) := by
+  have hI0 := mollifier_q_pairing_tendsto hρ hρ_supp hρ_int hq x 0 (by norm_num)
+  have hI1 := mollifier_q_pairing_tendsto hρ hρ_supp hρ_int hq x 1 (by norm_num)
+  have hI2 := mollifier_q_pairing_tendsto hρ hρ_supp hρ_int hq x 2 (by norm_num)
+  simp only [pow_zero, pow_one, show (-1 : ℝ) ^ 2 = 1 by norm_num, one_mul, neg_one_mul,
+    iteratedDeriv_zero, iteratedDeriv_one] at hI0 hI1 hI2
+  have h_eq : ∀ᶠ ε in 𝓝[>] 0, deltaPairingMollifiedLiteral ρ ε σ s t q fbar x =
+      -σ * t * (fbar x * (∫ y : ℝ, q (x - y) *
+          deriv (fun x' ↦ mollifierScale ρ ε (x' - y)) x) +
+        deriv fbar x * (∫ y : ℝ, q (x - y) * mollifierScale ρ ε (x - y))) +
+      s * t * (fbar x * (∫ y : ℝ, q (x - y) *
+          iteratedDeriv 2 (fun x' ↦ mollifierScale ρ ε (x' - y)) x) +
+        2 * deriv fbar x * (∫ y : ℝ, q (x - y) *
+          deriv (fun x' ↦ mollifierScale ρ ε (x' - y)) x) +
+        iteratedDeriv 2 fbar x * (∫ y : ℝ, q (x - y) * mollifierScale ρ ε (x - y))) := by
+    filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
+    let μ := mollifierScale ρ ε
+    have hμc : ContDiff ℝ 2 μ := contDiff_const.mul (hρ.comp (contDiff_id.div_const ε))
+    have hi {k : ℕ} (hk : k ≤ 2) : Integrable (fun y : ℝ ↦
+        q (x - y) * iteratedDeriv k (fun x' ↦ μ (x' - y)) x) := by
+      have heq : (fun y : ℝ ↦ q (x - y) * iteratedDeriv k (fun x' ↦ μ (x' - y)) x) =
+          fun y ↦ q (x - y) * iteratedDeriv k μ (x - y) := funext fun y ↦ by
+        rw [iteratedDeriv_comp_sub_const k μ y]
+      rw [heq]
+      have hk_supp : HasCompactSupport (fun y : ℝ ↦ iteratedDeriv k μ (x - y)) := by
+        have hμ_supp : HasCompactSupport μ := by
+          have hs : HasCompactSupport fun u ↦ ρ (u / ε) := by
+            rw [show (fun u ↦ ρ (u / ε)) =
+                ρ ∘ ⇑(Homeomorph.mulLeft₀ ε⁻¹ (inv_ne_zero hε.ne')) from
+              funext fun u ↦ by simp [div_eq_mul_inv, mul_comm]]
+            exact hρ_supp.comp_homeomorph (Homeomorph.mulLeft₀ ε⁻¹ (inv_ne_zero hε.ne'))
+          exact hs.mul_left
+        have hkm : HasCompactSupport (iteratedDeriv k μ) := by
+          have hk_cases : k = 0 ∨ k = 1 ∨ k = 2 := by omega
+          rcases hk_cases with rfl | rfl | rfl
+          · simpa [iteratedDeriv_zero] using hμ_supp
+          · simpa [iteratedDeriv_one] using hμ_supp.deriv
+          · rw [iteratedDeriv_succ, iteratedDeriv_one]; exact hμ_supp.deriv.deriv
+        exact hkm.comp_homeomorph (Homeomorph.subLeft x)
+      exact ((hq.continuous.comp (continuous_const.sub continuous_id)).mul
+        ((hμc.continuous_iteratedDeriv k (by exact_mod_cast hk)).comp
+          (continuous_const.sub continuous_id))).integrable_of_hasCompactSupport hk_supp.mul_left
+    have hint0 : Integrable (fun y ↦ q (x - y) * μ (x - y)) := by
+      simpa [iteratedDeriv_zero] using hi (k := 0) (by norm_num)
+    have hint1 : Integrable (fun y ↦ q (x - y) * deriv (fun x' ↦ μ (x' - y)) x) := by
+      simpa [iteratedDeriv_one] using hi (k := 1) (by norm_num)
+    have hint2 : Integrable (fun y ↦ q (x - y) * iteratedDeriv 2 (fun x' ↦ μ (x' - y)) x) :=
+      hi (k := 2) (by norm_num)
+    have hd1 y : deriv (fun x' ↦ μ (x' - y) * fbar x') x =
+        deriv (fun x' ↦ μ (x' - y)) x * fbar x + μ (x - y) * deriv fbar x := by
+      have hμx : HasDerivAt (fun x' ↦ μ (x' - y)) (deriv (fun x' ↦ μ (x' - y)) x) x :=
+        ((hμc.differentiable (by norm_num)).comp (differentiable_id.sub_const y)
+          x).hasDerivAt
+      exact (hμx.fun_mul ((hf.differentiable (by norm_num) x).hasDerivAt)).deriv
+    have hd2 y : iteratedDeriv 2 (fun x' ↦ μ (x' - y) * fbar x') x =
+        iteratedDeriv 2 (fun x' ↦ μ (x' - y)) x * fbar x +
+          2 * deriv (fun x' ↦ μ (x' - y)) x * deriv fbar x +
+          μ (x - y) * iteratedDeriv 2 fbar x := by
+      change iteratedDeriv 2 ((fun x' ↦ μ (x' - y)) * fbar) x = _
+      have hμ_at : ContDiffAt ℝ 2 (fun x' ↦ μ (x' - y)) x :=
+        (hμc.comp (contDiff_id.sub contDiff_const)).contDiffAt
+      rw [iteratedDeriv_mul (n := 2) hμ_at hf.contDiffAt]
+      simp_rw [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
+        Nat.choose_zero_right, Nat.cast_one, one_mul, Nat.choose_one_right, Nat.cast_ofNat,
+        Nat.choose_self]
+      norm_num
+      simp only [sub_eq_neg_add]
+      ring
+    have hL1 : ∫ y : ℝ, q (x - y) * deriv (fun x' ↦ μ (x' - y) * fbar x') x =
+        fbar x * (∫ y : ℝ, q (x - y) * deriv (fun x' ↦ μ (x' - y)) x) +
+          deriv fbar x * (∫ y : ℝ, q (x - y) * μ (x - y)) := by
+      rw [show (fun y ↦ q (x - y) * deriv (fun x' ↦ μ (x' - y) * fbar x') x) = fun y ↦
+          fbar x * (q (x - y) * deriv (fun x' ↦ μ (x' - y)) x) +
+            deriv fbar x * (q (x - y) * μ (x - y)) from funext fun y ↦ by rw [hd1 y]; ring,
+        integral_add (hint1.const_mul _) (hint0.const_mul _),
+        integral_const_mul, integral_const_mul]
+    have hL2 : ∫ y : ℝ, q (x - y) * iteratedDeriv 2 (fun x' ↦ μ (x' - y) * fbar x') x =
+        fbar x * (∫ y : ℝ, q (x - y) * iteratedDeriv 2 (fun x' ↦ μ (x' - y)) x) +
+          2 * deriv fbar x * (∫ y : ℝ, q (x - y) * deriv (fun x' ↦ μ (x' - y)) x) +
+          iteratedDeriv 2 fbar x * (∫ y : ℝ, q (x - y) * μ (x - y)) := by
+      rw [show (fun y ↦ q (x - y) * iteratedDeriv 2 (fun x' ↦ μ (x' - y) * fbar x') x) =
+          fun y ↦ fbar x * (q (x - y) * iteratedDeriv 2 (fun x' ↦ μ (x' - y)) x) +
+            2 * deriv fbar x * (q (x - y) * deriv (fun x' ↦ μ (x' - y)) x) +
+            iteratedDeriv 2 fbar x * (q (x - y) * μ (x - y)) from funext fun y ↦ by
+          rw [hd2 y]; ring,
+        integral_add ((hint2.const_mul _).fun_add (hint1.const_mul _)) (hint0.const_mul _),
+        integral_add (hint2.const_mul _) (hint1.const_mul _),
+        integral_const_mul, integral_const_mul, integral_const_mul]
+    rw [deltaPairingMollifiedLiteral_def]; dsimp only [μ] at hL1 hL2; rw [hL1, hL2]
+  rw [tendsto_congr' h_eq]
+  have hlim := (((hI1.const_mul (fbar x)).add (hI0.const_mul (deriv fbar x))).const_mul
+    (-σ * t)).add ((((hI2.const_mul (fbar x)).add (hI1.const_mul (2 * deriv fbar x))).add
+      (hI0.const_mul (iteratedDeriv 2 fbar x))).const_mul (s * t))
+  convert hlim using 2
+  rw [deltaPairingExact_eq σ s t hq hf x]; ring
 /-- Parameter `θ₁ = σ * s * q''(0)` from `(4.14)`. -/
-@[expose] noncomputable def theta1 (σ s q2 : ℝ) : ℝ := σ * s * q2
+@[expose, nolint defsWithUnderscore]
+noncomputable def theta1 (σ s q2 : ℝ) : ℝ := σ * s * q2
 /-- Unfolding lemma for `theta1`. -/
 theorem theta1_def (σ s q2 : ℝ) : theta1 σ s q2 = σ * s * q2 := rfl
 /-- Parameter `θ₂ = σ² * q(0) + s² * q''(0)` from `(4.14)`. -/
-@[expose] noncomputable def theta2 (σ s q0 q2 : ℝ) : ℝ := σ ^ 2 * q0 + s ^ 2 * q2
+@[expose, nolint defsWithUnderscore]
+noncomputable def theta2 (σ s q0 q2 : ℝ) : ℝ := σ ^ 2 * q0 + s ^ 2 * q2
 /-- Unfolding lemma for `theta2`. -/
 theorem theta2_def (σ s q0 q2 : ℝ) : theta2 σ s q0 q2 = σ ^ 2 * q0 + s ^ 2 * q2 := rfl
 /-- Parameter `θ₃ = 2 * s * σ * q(0)` from `(4.14)`. -/
-@[expose] noncomputable def theta3 (σ s q0 : ℝ) : ℝ := 2 * s * σ * q0
+@[expose, nolint defsWithUnderscore]
+noncomputable def theta3 (σ s q0 : ℝ) : ℝ := 2 * s * σ * q0
 /-- Unfolding lemma for `theta3`. -/
 theorem theta3_def (σ s q0 : ℝ) : theta3 σ s q0 = 2 * s * σ * q0 := rfl
 /-- Parameter `θ₄ = s² * q(0)` from `(4.14)`. -/
-@[expose] noncomputable def theta4 (s q0 : ℝ) : ℝ := s ^ 2 * q0
+@[expose, nolint defsWithUnderscore]
+noncomputable def theta4 (s q0 : ℝ) : ℝ := s ^ 2 * q0
 /-- Unfolding lemma for `theta4`. -/
 theorem theta4_def (s q0 : ℝ) : theta4 s q0 = s ^ 2 * q0 := rfl
 /-- Sign bounds from line 322 for a smooth correlator: `θ₁ ≤ 0`, `θ₃ ≥ 0`, `θ₄ ≥ 0`, and
-`θ₂ = σ² q₀ - s² |q''₀|`. -/
+`θ₂ = σ² q₀ - s² |q''₀|`, under the sharp condition `0 ≤ σ * s`. -/
 theorem theta_signs_of_correlator {σ s q0 q2 : ℝ}
-    (hσ : 0 ≤ σ) (hs : 0 ≤ s) (hq0 : 0 ≤ q0) (hq2 : q2 ≤ 0) :
+    (hσs : 0 ≤ σ * s) (hq0 : 0 ≤ q0) (hq2 : q2 ≤ 0) :
     theta1 σ s q2 ≤ 0 ∧ theta2 σ s q0 q2 = σ ^ 2 * q0 - s ^ 2 * |q2| ∧
       0 ≤ theta3 σ s q0 ∧ 0 ≤ theta4 s q0 :=
-  ⟨by rw [theta1_def]; exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hσ hs) hq2,
+  ⟨by rw [theta1_def]; exact mul_nonpos_of_nonneg_of_nonpos hσs hq2,
    by rw [theta2_def, abs_of_nonpos hq2]; ring,
-   by rw [theta3_def]; positivity, by rw [theta4_def]; positivity⟩
+   by rw [theta3_def, show 2 * s * σ * q0 = 2 * (σ * s) * q0 by ring]; positivity,
+   by rw [theta4_def]; positivity⟩
+/-- A `C^2` correlator with a local maximum at `0` satisfies `q'(0) = 0` and `q''(0) ≤ 0`. -/
+theorem correlator_deriv_zero_and_secondDeriv_nonpos {q : ℝ → ℝ} (hq : ContDiff ℝ 2 q)
+    (hmax : IsLocalMax q 0) : deriv q 0 = 0 ∧ iteratedDeriv 2 q 0 ≤ 0 := by
+  have hd0 : deriv q 0 = 0 := hmax.deriv_eq_zero
+  refine ⟨hd0, by_contra fun hgt ↦ ?_⟩
+  rw [not_le] at hgt
+  have hd2 : HasDerivAt (deriv q) (iteratedDeriv 2 q 0) 0 := by
+    rw [← iteratedDeriv_one]; exact hasDerivAt_iteratedDeriv_of_contDiff hq (m := 1) (by norm_num) 0
+  have hslope : Tendsto (fun z : ℝ ↦ deriv q z / z) (𝓝[>] 0) (𝓝 (iteratedDeriv 2 q 0)) := by
+    simpa [slope_def_field, hd0, div_eq_mul_inv, mul_comm] using hd2.tendsto_slope_zero_right
+  have hpos_ev : ∀ᶠ z in 𝓝[>] (0 : ℝ), 0 < deriv q z := by
+    filter_upwards [hslope.eventually (lt_mem_nhds hgt), self_mem_nhdsWithin] with z hz hzp
+    exact (div_pos_iff_of_pos_right hzp).mp hz
+  have hmax_ev : ∀ᶠ z in 𝓝[>] (0 : ℝ), q z ≤ q 0 := nhdsWithin_le_nhds hmax
+  obtain ⟨δ, hδ, hδ_prop⟩ :=
+    Metric.eventually_nhds_iff.mp (eventually_nhdsWithin_iff.mp (hpos_ev.and hmax_ev))
+  have hδ2 : dist (δ / 2) 0 < δ := by
+    rw [Real.dist_eq, sub_zero, abs_of_pos (half_pos hδ)]; exact half_lt_self hδ
+  have hcont : ContinuousOn q (Icc 0 (δ / 2)) := hq.continuous.continuousOn
+  have hdiff : ∀ z ∈ Ioo (0 : ℝ) (δ / 2), DifferentiableAt ℝ q z := fun z _ ↦
+    hq.differentiable (by norm_num) z
+  obtain ⟨c, hc, hslope_eq⟩ := exists_hasDerivAt_eq_slope q (deriv q) (half_pos hδ) hcont
+    (fun z hz ↦ (hdiff z hz).hasDerivAt)
+  have hc_dist : dist c 0 < δ := by
+    rw [Real.dist_eq, sub_zero, abs_of_pos hc.1]; exact hc.2.trans (half_lt_self hδ)
+  have hc_pos : 0 < deriv q c := (hδ_prop hc_dist hc.1).1
+  have hq_le : q (δ / 2) ≤ q 0 := (hδ_prop hδ2 (half_pos hδ)).2
+  have hq_div : (q (δ / 2) - q 0) / (δ / 2 - 0) ≤ 0 :=
+    div_nonpos_of_nonpos_of_nonneg (sub_nonpos.mpr hq_le) (by rw [sub_zero]; exact (half_pos hδ).le)
+  linarith
+/-- Sign bounds `(4.14)` derived directly from a smooth correlator `q` locally maximized at `0`. -/
+theorem theta_signs_of_localMax_correlator {σ s : ℝ} (hσs : 0 ≤ σ * s) {q : ℝ → ℝ}
+    (hq : ContDiff ℝ 2 q) (hq0 : 0 ≤ q 0) (hmax : IsLocalMax q 0) :
+    theta1 σ s (iteratedDeriv 2 q 0) ≤ 0 ∧
+      theta2 σ s (q 0) (iteratedDeriv 2 q 0) = σ ^ 2 * q 0 - s ^ 2 * |iteratedDeriv 2 q 0| ∧
+      0 ≤ theta3 σ s (q 0) ∧ 0 ≤ theta4 s (q 0) :=
+  theta_signs_of_correlator hσs hq0 (correlator_deriv_zero_and_secondDeriv_nonpos hq hmax).2
 /-- Right-hand side of the averaged kinetic equation `(4.6)` with correlator `c(x, t)`. -/
-@[expose] noncomputable def averagedEvolutionRHS (k ν ζ σ s : ℝ) (γ : ℝ → ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def averagedEvolutionRHS (k ν ζ σ s : ℝ) (γ : ℝ → ℝ)
     (fbar c : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
   k * (x - γ t) * fbar x t - deriv (fun y : ℝ ↦ ν * fbar y t + σ * c y t) x +
     iteratedDeriv 2 (fun y : ℝ ↦ ζ * fbar y t + s * c y t) x

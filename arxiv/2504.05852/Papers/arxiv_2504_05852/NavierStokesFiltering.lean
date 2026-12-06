@@ -32,9 +32,10 @@ import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 /-!
 # Spatial Convolutional Filtering, Filtered Navier–Stokes Balance, and Forecasting Chains
 
-Formalization of Appendix A.2 (`\label{eq:div_free_filtered}`, commutator error, filtered energy
-balance, and sign-indefiniteness of subgrid energy exchange) and Section 2.1 discrete DNS/closure
-and conditional forecasting (`\label{eq:high_fidelity_PDE}`–`\label{eq:sampling_conditional}`) of
+Formalization of Appendix A.2 (`sections/appendix_NS.tex`, lines 28–47: filtered
+divergence-freeness, commutator error, filtered energy balance, and sign-indefiniteness of
+subgrid energy exchange) and Section 2.1 discrete DNS/closure and conditional forecasting
+(`sections/preliminaries.tex`, Equations (3)–(5), lines 15–36) of
 Nikolaj T. Mücke and Benjamin Sanderse (`arXiv:2504.05852v1`) on `EuclideanSpace ℝ (Fin d)` using
 `MeasureTheory.convolution`, `TauCeti.PDE`, `Laplacian.laplacian`, and `TauCeti.Probability`.
 -/
@@ -498,6 +499,7 @@ variable {d : ℕ}
 
 /-- Nonlinear Navier–Stokes filtering commutator error `𝒞(u, ū)` (`appendix_NS.tex` line 43):
 `div (ū ⊗ ū) - filterOp (div (u ⊗ u)) + filterOp (f(u)) - f(ū)`. -/
+@[nolint defsWithUnderscore]
 def nsCommutatorError
     (filterOp : (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) →
       EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -529,7 +531,8 @@ theorem nsCommutatorError_apply
         filterOp (fun y ↦ f (u y) y) x i - f (uBar x) x i := by rfl
 
 /-- Regularity-bundled classical filtered incompressible Navier–Stokes system
-(`sections/appendix_NS.tex`, `\label{eq:div_free_filtered}` and lines 41–43). -/
+(`sections/appendix_NS.tex`, lines 30–43). -/
+@[nolint defsWithUnderscore]
 def IsFilteredNSSolution (invRe : ℝ)
     (filterOp : (EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) →
       EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
@@ -863,6 +866,7 @@ section TwoPointFilter
 
 /-- Two-point symmetric `x₀`-averaging filter `ū(x) = (1 / 2) • (u(x) + u(x + (π, 0)))` on
 `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 def twoPointXFilter (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   (1 / 2 : ℝ) • (u x + u (x + EuclideanSpace.single 0 Real.pi))
@@ -1247,9 +1251,15 @@ variable {D d : ℕ} {Θ P : Type*}
   (θ : Θ) (μ : P) (u u₀ : EuclideanSpace ℝ (Fin D)) (v₀ : EuclideanSpace ℝ (Fin d)) (n : ℕ)
 
 /-- High-fidelity DNS trajectory `u_h^{n+1} = F_h(u_h^n ; μ)`. -/
+@[nolint defsWithUnderscore]
 def highFidelityTrajectory : ℕ → EuclideanSpace ℝ (Fin D)
   | 0 => u₀
   | n + 1 => F_h (highFidelityTrajectory n) μ
+
+theorem highFidelityTrajectory_def :
+    highFidelityTrajectory F_h μ u₀ 0 = u₀ ∧
+      ∀ n : ℕ, highFidelityTrajectory F_h μ u₀ (n + 1) =
+        F_h (highFidelityTrajectory F_h μ u₀ n) μ := ⟨by rfl, fun _ ↦ by rfl⟩
 
 @[simp, grind =]
 theorem highFidelityTrajectory_zero : highFidelityTrajectory F_h μ u₀ 0 = u₀ := by rfl
@@ -1259,6 +1269,7 @@ theorem highFidelityTrajectory_succ :
     highFidelityTrajectory F_h μ u₀ (n + 1) = F_h (highFidelityTrajectory F_h μ u₀ n) μ := by rfl
 
 /-- Parameterized reduced evolution `v_h^{n+1} = G_h^θ(v_h^n ; μ)`. -/
+@[nolint defsWithUnderscore]
 def reducedTrajectory : ℕ → EuclideanSpace ℝ (Fin d)
   | 0 => v₀
   | n + 1 => G_h θ (reducedTrajectory n) μ
@@ -1271,12 +1282,14 @@ theorem reducedTrajectory_succ :
     reducedTrajectory G_h θ μ v₀ (n + 1) = G_h θ (reducedTrajectory G_h θ μ v₀ n) μ := by rfl
 
 /-- Filtered DNS trajectory `ū_h^n := A u_h^n ∈ ℝ^d` (`sections/preliminaries.tex` line 20). -/
+@[nolint defsWithUnderscore]
 def filteredDNSTrajectory : EuclideanSpace ℝ (Fin d) := A (highFidelityTrajectory F_h μ u₀ n)
 
 theorem filteredDNSTrajectory_def :
     filteredDNSTrajectory A F_h μ u₀ n = A (highFidelityTrajectory F_h μ u₀ n) := by rfl
 
 /-- Discrete filter-evolution closure defect `A(F_h(u ; μ)) - G_h^θ(A u ; μ)`. -/
+@[nolint defsWithUnderscore]
 def discreteClosureDefect : EuclideanSpace ℝ (Fin d) := A (F_h u μ) - G_h θ (A u) μ
 
 theorem discreteClosureDefect_def :
@@ -1300,7 +1313,8 @@ theorem reducedTrajectory_eq_filteredDNSTrajectory_of_defect_eq_zero
 end DiscreteClosure
 
 /-- Stochastic conditional forecasting process `Ū_h^{n+1} ~ p(ū_h^{n+1} | ū_h^n)`
-(`sections/preliminaries.tex` `\label{eq:sampling_conditional}`). -/
+(`sections/preliminaries.tex`, line 34, Equation (5)). -/
+@[nolint defsWithUnderscore]
 def IsConditionalForecastChain {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] (P_prob : Measure Ω)
     (κ : Kernel (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))
     (U : ℕ → Ω → EuclideanSpace ℝ (Fin d)) : Prop :=

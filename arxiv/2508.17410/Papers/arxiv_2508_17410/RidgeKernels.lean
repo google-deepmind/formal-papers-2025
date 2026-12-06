@@ -105,7 +105,7 @@ and its sufficient closed-unit-ball condition.
 
 namespace Papers.arxiv_2508_17410
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -117,9 +117,11 @@ open scoped InnerProductSpace Topology
 section Definitions
 
 /-- Parameter space $Z = \mathbb{R}^d \times \mathbb{R} \times \mathbb{R}$ for ridge atoms. -/
+@[nolint defsWithUnderscore]
 abbrev ParamSpace (d : ℕ) : Type := EuclideanSpace ℝ (Fin d) × ℝ × ℝ
 
 /-- Parametric ridge atom $\psi_z(x) = K(\langle a, x \rangle + b, t)$ for $z = (a, b, t)$. -/
+@[expose, nolint defsWithUnderscore]
 def ridgeAtom {d : ℕ} (K : ℝ → ℝ → ℝ) (z : ParamSpace d)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   K (⟪z.1, x⟫_ℝ + z.2.1) z.2.2
@@ -162,6 +164,7 @@ theorem abs_ridgeAtom_le_one {d : ℕ} {K : ℝ → ℝ → ℝ}
   hK_bdd _ _
 
 /-- Induced kernel $K_\rho(x, x') = \int_Z \psi_z(x) \psi_z(x') \, d\rho(z)$. -/
+@[expose, nolint defsWithUnderscore]
 def inducedKernel {d : ℕ} (K : ℝ → ℝ → ℝ) (ρ : Measure (ParamSpace d))
     (x x' : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∫ z, ridgeAtom K z x * ridgeAtom K z x' ∂ρ
@@ -185,6 +188,7 @@ theorem inducedKernel_symm {d : ℕ} (K : ℝ → ℝ → ℝ) (ρ : Measure (Pa
   simp only [inducedKernel_apply, mul_comm]
 
 /-- Integral representation $x \mapsto \int_Z c(z) \psi_z(x) \, d\rho(z)$. -/
+@[expose, nolint defsWithUnderscore]
 def integralFun {d : ℕ} (K : ℝ → ℝ → ℝ) (ρ : Measure (ParamSpace d))
     (c : ParamSpace d → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
   ∫ z, c z * ridgeAtom K z x ∂ρ
@@ -213,6 +217,7 @@ theorem integralFun_congr_ae {d : ℕ} (K : ℝ → ℝ → ℝ) (ρ : Measure (
 
 /-- The integral function class $H_\rho = \{\int_Z c(z) \psi_z(\cdot) \, d\rho(z) :
 c \in L^2(\rho)\}$. -/
+@[expose, nolint defsWithUnderscore]
 def integralClass {d : ℕ} (K : ℝ → ℝ → ℝ) (ρ : Measure (ParamSpace d)) :
     Set (EuclideanSpace ℝ (Fin d) → ℝ) :=
   {f | ∃ c : ParamSpace d → ℝ, MemLp c 2 ρ ∧ f = integralFun K ρ c}
@@ -235,6 +240,7 @@ theorem mem_integralClass_iff_Lp {d : ℕ} (K : ℝ → ℝ → ℝ) (ρ : Measu
     exact ⟨c, Lp.memLp c, rfl⟩
 
 /-- The cone $\mathrm{PD}(X)$ of continuous positive-semidefinite kernels on $X$. -/
+@[expose, nolint defsWithUnderscore]
 def PDKernel (X : Type*) [TopologicalSpace X] : Set C(X × X, ℝ) :=
   {L | Matrix.PosSemidef (fun x y : X ↦ L (x, y))}
 
@@ -250,6 +256,7 @@ theorem mem_pdKernel_iff {X : Type*} [TopologicalSpace X] (L : C(X × X, ℝ)) :
   Iff.rfl
 
 /-- The set of restrictions of ridge atoms $\{\psi_z|_X : z \in Z\} \subseteq C(X, \mathbb{R})$. -/
+@[expose, nolint defsWithUnderscore]
 def atomSet {d : ℕ} (K : ℝ → ℝ → ℝ) (X : Set (EuclideanSpace ℝ (Fin d))) : Set C(X, ℝ) :=
   {f | ∃ z : ParamSpace d, ∀ x : X, f x = ridgeAtom K z x.1}
 
@@ -261,7 +268,9 @@ theorem mem_atomSet_iff {d : ℕ} (K : ℝ → ℝ → ℝ) (X : Set (EuclideanS
 
 /-- The uniform closure $\mathcal{F} = \overline{\{\psi_z|_X : z \in Z\}} \subseteq
 C(X, \mathbb{R})$. -/
-def atomClosure {d : ℕ} (K : ℝ → ℝ → ℝ) (X : Set (EuclideanSpace ℝ (Fin d))) : Set C(X, ℝ) :=
+@[expose, nolint defsWithUnderscore]
+def atomClosure {d : ℕ} (K : ℝ → ℝ → ℝ) (X : Set (EuclideanSpace ℝ (Fin d))) :
+    Set C(X, ℝ) :=
   closure (atomSet K X)
 
 /-- Definitional unfolding of `atomClosure`. -/
@@ -276,6 +285,7 @@ theorem atomSet_subset_atomClosure {d : ℕ} (K : ℝ → ℝ → ℝ)
   subset_closure
 
 /-- Rank-one self-tensor kernel $(x, y) \mapsto f(x) f(y)$ on $X \times X$. -/
+@[expose, nolint defsWithUnderscore]
 def tensorSelf {X : Type*} [TopologicalSpace X] (f : C(X, ℝ)) : C(X × X, ℝ) where
   toFun p := f p.1 * f p.2
   continuous_toFun := (f.continuous.comp continuous_fst).mul (f.continuous.comp continuous_snd)
@@ -295,6 +305,7 @@ theorem tensorSelf_apply {X : Type*} [TopologicalSpace X] (f : C(X, ℝ)) (p : X
 
 /-- The conic hull $\mathrm{Cone}(S) = \{\sum_{j=1}^m w_j (f_j \otimes f_j) :
 w_j \ge 0,\ f_j \in S\}$. -/
+@[expose, nolint defsWithUnderscore]
 def conicHull {X : Type*} [TopologicalSpace X] (S : Set C(X, ℝ)) : Set C(X × X, ℝ) :=
   {L | ∃ (m : ℕ) (w : Fin m → ℝ) (f : Fin m → C(X, ℝ)),
     (∀ j, 0 ≤ w j) ∧ (∀ j, f j ∈ S) ∧ L = ∑ j, w j • tensorSelf (f j)}
@@ -307,6 +318,7 @@ theorem mem_conicHull_iff {X : Type*} [TopologicalSpace X] (S : Set C(X, ℝ))
   Iff.rfl
 
 /-- The family of continuous kernels on $X \times X$ induced by finite Borel measures on $Z$. -/
+@[expose, nolint defsWithUnderscore]
 def inducedKernelSet {d : ℕ} (K : ℝ → ℝ → ℝ) (X : Set (EuclideanSpace ℝ (Fin d))) :
     Set C(X × X, ℝ) :=
   {L | ∃ (ρ : Measure (ParamSpace d)) (_ : IsFiniteMeasure ρ),
@@ -372,6 +384,7 @@ theorem inducedKernel_continuous {d : ℕ} {K : ℝ → ℝ → ℝ}
     exact (hcont.tendsto p).comp hu
 
 /-- The induced kernel on `X × X` bundled as a continuous map `C(X × X, ℝ)`. -/
+@[expose, nolint defsWithUnderscore]
 def inducedKernelContinuousMap {d : ℕ} {K : ℝ → ℝ → ℝ}
     (hK : Continuous (Function.uncurry K)) (hK_bdd : ∀ s t, |K s t| ≤ 1)
     (ρ : Measure (ParamSpace d)) [IsFiniteMeasure ρ]
@@ -392,6 +405,7 @@ theorem inducedKernelContinuousMap_apply {d : ℕ} {K : ℝ → ℝ → ℝ}
   rfl
 
 /-- Feature map sending `x : X` to the ridge atom `z ↦ ridgeAtom K z x.1` in `Lp ℝ 2 ρ`. -/
+@[expose, nolint defsWithUnderscore]
 def atomFeatureMap {d : ℕ} {K : ℝ → ℝ → ℝ}
     (hK : Continuous (Function.uncurry K)) (hK_bdd : ∀ s t, |K s t| ≤ 1)
     (ρ : Measure (ParamSpace d)) [IsFiniteMeasure ρ]
@@ -447,6 +461,7 @@ theorem inducedKernelContinuousMap_mem_inducedKernelSet {d : ℕ} {K : ℝ → �
   ⟨ρ, inferInstance, fun _ _ ↦ rfl⟩
 
 /-- The closed linear span of the ridge atoms in `Lp ℝ 2 ρ`. -/
+@[expose, nolint defsWithUnderscore]
 def atomSpanSubmodule {d : ℕ} {K : ℝ → ℝ → ℝ}
     (hK : Continuous (Function.uncurry K)) (hK_bdd : ∀ s t, |K s t| ≤ 1)
     (ρ : Measure (ParamSpace d)) [IsFiniteMeasure ρ]
@@ -462,6 +477,7 @@ instance instCompleteSpaceAtomSpanSubmodule {d : ℕ} {K : ℝ → ℝ → ℝ}
   (Submodule.isClosed_topologicalClosure _).completeSpace_coe
 
 /-- Scalar reproducing kernel Hilbert space structure on `atomSpanSubmodule` over `X`. -/
+@[nolint defsWithUnderscore]
 instance instRKHSAtomSpanSubmodule {d : ℕ} {K : ℝ → ℝ → ℝ}
     (hK : Continuous (Function.uncurry K)) (hK_bdd : ∀ s t, |K s t| ≤ 1)
     (ρ : Measure (ParamSpace d)) [IsFiniteMeasure ρ]
@@ -570,6 +586,7 @@ theorem kernel_eq_atomSpanSubmodule {d : ℕ} {K : ℝ → ℝ → ℝ}
 
 /-- Linear isometric equivalence between the Kolmogorov RKHS of `inducedKernel` on `X` and the
 closed linear span of the ridge atoms in `Lp ℝ 2 ρ`. -/
+@[nolint defsWithUnderscore]
 def rkhsEquivAtomSpan {d : ℕ} {K : ℝ → ℝ → ℝ}
     (hK : Continuous (Function.uncurry K)) (hK_bdd : ∀ s t, |K s t| ≤ 1)
     (ρ : Measure (ParamSpace d)) [IsFiniteMeasure ρ]

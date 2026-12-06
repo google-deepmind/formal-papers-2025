@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo L. Dattori da Silva, André Pedroso
-   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409,
+   Kowacs, "Directional Poincaré inequality on compact Lie groups", arXiv:2510.05409v1,
    https://arxiv.org/abs/2510.05409. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2510_05409.TubeVectorFields
 This module develops the full untruncated Fourier-space operator theory on
 `FourierSeq (tubeProductModel models)` for variable-coefficient tube-type vector fields
 `Y = \partial_t + a(t) X` (`a \in C^\infty(\mathbb{T}^1, \mathbb{R})`) in Section 5
-(`\label{sect_tube}`) of Dattori da Silva and Pedroso Kowacs (`arXiv:2510.05409v1`), without any
+of Dattori da Silva and Pedroso Kowacs (`arXiv:2510.05409v1`), without any
 finite-support truncation on `\widehat{G}`:
 
 * `tubeFourierPsi`, `tubeFourierPsiInv`, `tubeFourierY`: global operators `\Psi`, `\Psi^{-1}`, and
@@ -32,10 +32,10 @@ finite-support truncation on `\widehat{G}`:
   spatial truncations.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Filter Matrix Real
-open scoped InnerProductSpace BigOperators ENNReal ContDiff
+open scoped InnerProductSpace BigOperators ENNReal ContDiff Manifold
 
 namespace Papers.arxiv_2510_05409
 
@@ -65,17 +65,17 @@ theorem tubeFourierPsi_apply (a : ℝ → ℝ) (μ : ∀ i : ι, Fin (models i).
     (u : FourierSeq (tubeProductModel models)) (p : ℤ × ι)
     (r s : Fin (tubeProductModel models p).dim) :
     tubeFourierPsi a μ u p r s =
-      circleConvSeq (tubePhaseExp a (μ p.2 r)) (fun m => u (m, p.2) r s) p.1 := rfl
+      circleConvSeq (tubePhaseExp a (μ p.2 r)) (fun m => u (m, p.2) r s) p.1 := (rfl)
 
 theorem tubeFourierPsi_apply_mk (a : ℝ → ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ)
     (u : FourierSeq (tubeProductModel models)) (k : ℤ) (i : ι)
     (r s : Fin (models i).dim) :
     tubeFourierPsi a μ u (k, i) r s =
-      circleConvSeq (tubePhaseExp a (μ i r)) (fun m => u (m, i) r s) k := rfl
+      circleConvSeq (tubePhaseExp a (μ i r)) (fun m => u (m, i) r s) k := (rfl)
 
 theorem tubeFourierPsiInv_eq_neg (a : ℝ → ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ)
     (u : FourierSeq (tubeProductModel models)) :
-    tubeFourierPsiInv a μ u = tubeFourierPsi (-a) μ u := rfl
+    tubeFourierPsiInv a μ u = tubeFourierPsi (-a) μ u := (rfl)
 
 theorem tubeFourierPsiInv_neg (a : ℝ → ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ)
     (u : FourierSeq (tubeProductModel models)) :
@@ -114,7 +114,7 @@ theorem tubeFourierY_apply (a : ℝ → ℝ) (μ : ∀ i : ι, Fin (models i).di
     tubeFourierY a μ u p r s =
       Complex.I * (p.1 : ℂ) * u p r s +
         Complex.I * (μ p.2 r : ℂ) *
-          circleConvSeq (fun t => (a t : ℂ)) (fun m => u (m, p.2) r s) p.1 := rfl
+          circleConvSeq (fun t => (a t : ℂ)) (fun m => u (m, p.2) r s) p.1 := (rfl)
 
 theorem tubeFourierY_apply_mk (a : ℝ → ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ)
     (u : FourierSeq (tubeProductModel models)) (k : ℤ) (i : ι)
@@ -122,7 +122,7 @@ theorem tubeFourierY_apply_mk (a : ℝ → ℝ) (μ : ∀ i : ι, Fin (models i)
     tubeFourierY a μ u (k, i) r s =
       Complex.I * (k : ℂ) * u (k, i) r s +
         Complex.I * (μ i r : ℂ) *
-          circleConvSeq (fun t => (a t : ℂ)) (fun m => u (m, i) r s) k := rfl
+          circleConvSeq (fun t => (a t : ℂ)) (fun m => u (m, i) r s) k := (rfl)
 
 @[scoped simp]
 theorem tubeFourierY_zero (a : ℝ → ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ) :
@@ -159,8 +159,27 @@ theorem tubeFourierY_const (a₀ : ℝ) (μ : ∀ i : ι, Fin (models i).dim →
   simp only [↓reduceIte]
   ring
 
+/-- For a genuine left-invariant vector field `X` whose symbol in `models` is diagonalized as
+`\sigma_X(i) = \mathrm{diag}(i\mu_r(i))`, `tubeFourierY (fun _ => a₀) μ` agrees with
+`multiplierApply (lieVectorFieldSymbol (tubeProductModel models) (tubeLieVectorField0 a₀ X))`. -/
+theorem tubeFourierY_const_eq_lieVectorFieldSymbol
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [T2Space G] [CompactSpace G] [ChartedSpace E G] [LieGroup 𝓘(ℝ, E) ∞ G]
+    (X : LeftInvariantDerivation 𝓘(ℝ, E) G) (a₀ : ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ)
+    (hX : ∀ i : ι, lieVectorFieldSymbol models X i =
+      Matrix.diagonal fun r => Complex.I * (μ i r : ℂ))
+    (u : FourierSeq (tubeProductModel models)) :
+    let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+    tubeFourierY (fun _ => a₀) μ u = multiplierApply (lieVectorFieldSymbol
+      (tubeProductModel models) (tubeLieVectorField0 a₀ X)) u := by
+  let _ := tubeProdChartedSpace (E := E) (G := G); let _ := tubeProdLieGroup (E := E) (G := G)
+  rw [tubeFourierY_const]
+  congr 1; ext ⟨k, i⟩ r s
+  exact (congrFun (congrFun (lieVectorFieldSymbol_tubeLieVectorField0_eq_tubeSymbolY0
+    models X a₀ μ hX k i) r) s).symm
+
 /-- When `\mu_r(\xi) = 0`, `\Psi` acts as the identity along `(k, \xi)_{r, s}`
-(`\eqref{eq_mean_value}`). -/
+(Eq. (5.7)). -/
 theorem tubeFourierPsi_apply_of_eig_eq_zero (a : ℝ → ℝ) (μ : ∀ i : ι, Fin (models i).dim → ℝ)
     (u : FourierSeq (tubeProductModel models)) (p : ℤ × ι)
     (r s : Fin (tubeProductModel models p).dim) (hμ0 : μ p.2 r = 0) :
@@ -693,10 +712,12 @@ private lemma kernel_bound_tubeFourierPsi {ν : ι → ℝ} (hν : ∀ i, 0 ≤ 
     have hLi : 1 ≤ laplacianWeight (ν i) := one_le_laplacianWeight (hν i)
     have hle : 1 + |μ i r| ≤ (1 + B) * laplacianWeight (ν i) := by nlinarith [hμ i r]
     exact (pow_le_pow_left₀ (by positivity) hle M).trans_eq (mul_pow _ _ _)
-  have hLi_le_k : laplacianWeight (ν i) ≤ laplacianWeight (tubeLaplacianEig ν (k, i)) :=
-    Real.sqrt_le_sqrt (by rw [tubeLaplacianEig_def]; linarith [sq_nonneg (k : ℝ)])
-  have hLi_le_m : laplacianWeight (ν i) ≤ laplacianWeight (tubeLaplacianEig ν (m, i)) :=
-    Real.sqrt_le_sqrt (by rw [tubeLaplacianEig_def]; linarith [sq_nonneg (m : ℝ)])
+  have hLi_le_k : laplacianWeight (ν i) ≤ laplacianWeight (tubeLaplacianEig ν (k, i)) := by
+    rw [laplacianWeight_def, laplacianWeight_def, tubeLaplacianEig_def]
+    exact Real.sqrt_le_sqrt (by linarith [sq_nonneg (k : ℝ)])
+  have hLi_le_m : laplacianWeight (ν i) ≤ laplacianWeight (tubeLaplacianEig ν (m, i)) := by
+    rw [laplacianWeight_def, laplacianWeight_def, tubeLaplacianEig_def]
+    exact Real.sqrt_le_sqrt (by linarith [sq_nonneg (m : ℝ)])
   have hkm_pos : 0 < 1 + |((k - m : ℤ) : ℝ)| := by positivity
   have hwk_pos : 0 < laplacianWeight (tubeLaplacianEig ν (k, i)) :=
     laplacianWeight_pos (tubeLaplacianEig_nonneg hν (k, i))
@@ -892,7 +913,8 @@ private lemma schur_conv_l2_int {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
               ‖circleConvSeq (tubePhaseExp a (μ i r)) (fun m => u (m, i) r c) k‖
           ≤ laplacianWeight (tubeLaplacianEig ν (k, i)) ^ s *
               ∑' m : ℤ, ‖circleFourierCoeff (tubePhaseExp a (μ i r)) (k - m) * u (m, i) r c‖ :=
-            mul_le_mul_of_nonneg_left (norm_tsum_le_tsum_norm hs_conv)
+            mul_le_mul_of_nonneg_left
+              (by rw [circleConvSeq_def]; exact norm_tsum_le_tsum_norm hs_conv)
               (Real.rpow_nonneg hwk.le s)
         _ = ∑' m : ℤ, laplacianWeight (tubeLaplacianEig ν (k, i)) ^ s *
               ‖circleFourierCoeff (tubePhaseExp a (μ i r)) (k - m) * u (m, i) r c‖ :=
@@ -1215,5 +1237,262 @@ theorem memSmooth_tubeFourierY {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i)
       (tubeLaplacianEig_nonneg hν) (memSmooth_tubeFourierPsiInv hν ha ha_per μ hμ_bound hf))
 
 end TubeConjugationAlgebra
+
+section CircleParsevalHelpers
+
+/-- Complex Parseval inner product on `L^2(\mathbb{T}^1)`: for `h₁, h₂ ∈ C^∞(\mathbb{T}^1)`,
+`\sum_{k \in \mathbb{Z}} \overline{\widehat{h_1}(k)} \widehat{h_2}(k) =`
+`\frac{1}{2\pi} \int_0^{2\pi} \overline{h_1(t)} h_2(t)\,dt`. -/
+theorem circleFourierCoeff_inner_tsum {h₁ h₂ : ℝ → ℂ}
+    (hh₁ : ContDiff ℝ ∞ h₁) (hp₁ : Function.Periodic h₁ (2 * Real.pi))
+    (hh₂ : ContDiff ℝ ∞ h₂) (hp₂ : Function.Periodic h₂ (2 * Real.pi)) :
+    (Summable fun k : ℤ => star (circleFourierCoeff h₁ k) * circleFourierCoeff h₂ k) ∧
+    (∑' k : ℤ, star (circleFourierCoeff h₁ k) * circleFourierCoeff h₂ k) =
+      circleFourierCoeff (fun t => star (h₁ t) * h₂ t) 0 := by
+  have hs₁ := summable_norm_circleFourierCoeff hh₁ hp₁
+  have hs₂ := summable_norm_circleFourierCoeff hh₂ hp₂
+  have hs : Summable fun k : ℤ => star (circleFourierCoeff h₁ k) * circleFourierCoeff h₂ k := by
+    refine Summable.of_norm ?_
+    obtain ⟨B, hB⟩ : ∃ B : ℝ, ∀ k : ℤ, ‖circleFourierCoeff h₂ k‖ ≤ B :=
+      ⟨∑' m : ℤ, ‖circleFourierCoeff h₂ m‖, fun k => hs₂.le_tsum k fun _ _ => norm_nonneg _⟩
+    refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => ?_) (hs₁.mul_right B)
+    rw [norm_mul, Complex.star_def, Complex.norm_conj]
+    exact mul_le_mul_of_nonneg_left (hB k) (norm_nonneg _)
+  refine ⟨hs, ?_⟩
+  have hstar_cd : ContDiff ℝ ∞ (fun t => star (h₁ t)) := Complex.conjCLE.contDiff.comp hh₁
+  have hstar_per : Function.Periodic (fun t => star (h₁ t)) (2 * Real.pi) :=
+    fun t => congrArg star (hp₁ t)
+  have hconv := circleFourierCoeff_mul_conv hstar_cd hstar_per hh₂ hp₂ 0 0
+  simp only [zero_sub, sub_zero, circleFourierCoeff_star] at hconv
+  exact hconv
+
+/-- Parseval identity on `L^2(\mathbb{T}^1)` for `h \in C^\infty(\mathbb{T}^1)`. -/
+theorem circleFourierCoeff_sq_tsum {h : ℝ → ℂ} (hh : ContDiff ℝ ∞ h)
+    (hper : Function.Periodic h (2 * Real.pi)) :
+    (Summable fun k : ℤ => ‖circleFourierCoeff h k‖ ^ 2) ∧
+    (∑' k : ℤ, ‖circleFourierCoeff h k‖ ^ 2) =
+      (2 * Real.pi)⁻¹ * ∫ t in (0 : ℝ)..(2 * Real.pi), ‖h t‖ ^ 2 := by
+  obtain ⟨_, hconv⟩ := circleFourierCoeff_inner_tsum hh hper hh hper
+  have hs1 := summable_norm_circleFourierCoeff hh hper
+  have hsq : Summable fun k : ℤ => ‖circleFourierCoeff h k‖ ^ 2 :=
+    Summable.of_nonneg_of_le (fun _ => sq_nonneg _)
+      (fun k => by
+        rw [sq]
+        exact mul_le_mul_of_nonneg_right (hs1.le_tsum k fun _ _ => norm_nonneg _) (norm_nonneg _))
+      (hs1.mul_left _)
+  refine ⟨hsq, ?_⟩
+  have hlhs : (∑' n : ℤ, star (circleFourierCoeff h n) * circleFourierCoeff h n) =
+      ((∑' n : ℤ, ‖circleFourierCoeff h n‖ ^ 2 : ℝ) : ℂ) := by
+    rw [Complex.ofReal_tsum]
+    refine tsum_congr fun n => ?_
+    rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+  have hrhs : circleFourierCoeff (fun t => star (h t) * h t) 0 =
+      (((2 * Real.pi)⁻¹ * ∫ t in (0 : ℝ)..(2 * Real.pi), ‖h t‖ ^ 2 : ℝ) : ℂ) := by
+    rw [circleFourierCoeff_eq_intervalIntegral]
+    simp only [neg_zero, fourier_zero, one_mul]
+    have hfn : (fun t : ℝ => star (h t) * h t) = fun t => ((‖h t‖ ^ 2 : ℝ) : ℂ) :=
+      funext fun t => by
+        rw [Complex.star_def, mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
+    rw [hfn, intervalIntegral.integral_ofReal]
+    push_cast; rfl
+  rw [hlhs, hrhs] at hconv
+  exact Complex.ofReal_injective hconv
+
+theorem fourier_coe_eq_cexp (n : ℤ) (t : ℝ) :
+    (fourier n (t : AddCircle (2 * Real.pi)) : ℂ) =
+      Complex.exp (Complex.I * (n : ℂ) * (t : ℂ)) := by
+  rw [fourier_coe_apply]
+  congr 1
+  have hpi : (2 * Real.pi : ℂ) ≠ 0 := by exact_mod_cast (by positivity : (2 * Real.pi : ℝ) ≠ 0)
+  push_cast
+  field_simp [hpi]
+
+theorem contDiff_fourier_coe (n : ℤ) :
+    ContDiff ℝ ∞ fun t : ℝ => (fourier n (t : AddCircle (2 * Real.pi)) : ℂ) := by
+  simp_rw [fourier_coe_eq_cexp n]
+  exact Complex.contDiff_exp.comp
+    ((contDiff_const.mul contDiff_const).mul Complex.ofRealCLM.contDiff)
+
+theorem periodic_fourier_coe (n : ℤ) :
+    Function.Periodic (fun t : ℝ => (fourier n (t : AddCircle (2 * Real.pi)) : ℂ))
+      (2 * Real.pi) := fun t => by
+  have hadd : ((t + 2 * Real.pi : ℝ) : AddCircle (2 * Real.pi)) =
+      (t : AddCircle (2 * Real.pi)) := by simp
+  dsimp only
+  rw [hadd]
+
+theorem intervalIntegral_fourier_coe_eq_zero {m : ℤ} (hm : m ≠ 0) :
+    ∫ t in (0 : ℝ)..(2 * Real.pi), (fourier m (t : AddCircle (2 * Real.pi)) : ℂ) = 0 := by
+  have h0 : circleFourierCoeff (fun _ => (1 : ℂ)) (-m) = 0 := by
+    simp only [circleFourierCoeff_const, neg_eq_zero, hm, ↓reduceIte]
+  rw [circleFourierCoeff_eq_intervalIntegral] at h0
+  simp only [neg_neg, mul_one, mul_eq_zero, inv_eq_zero] at h0
+  have hpi : ((2 * Real.pi : ℝ) : ℂ) ≠ 0 := by
+    exact_mod_cast (by positivity : (2 * Real.pi : ℝ) ≠ 0)
+  exact h0.resolve_left hpi
+
+theorem tubeFourierPsi_singleModeCol_oneDim_ne {G ι : Type*} [Group G] [TopologicalSpace G]
+    [DecidableEq ι] {models : ι → TauCeti.IrrepModel ℂ G} (a : ℝ → ℝ)
+    (μ : ∀ i : ι, Fin (models i).dim → ℝ) (m₀ : ℤ) (ξ₁ : ι)
+    (e : EuclideanSpace ℂ (Fin (tubeProductModel models (m₀, ξ₁)).dim))
+    (j : Fin (tubeProductModel models (m₀, ξ₁)).dim)
+    {k : ℤ} {ξ : ι} (hξ : ξ ≠ ξ₁) :
+    tubeFourierPsi a μ (singleModeCol (m₀, ξ₁) e j) (k, ξ) = 0 := by
+  ext r c
+  change Fin (models ξ).dim at r c
+  change tubeFourierPsi a μ (singleModeCol (m₀, ξ₁) e j) (k, ξ) r c = 0
+  rw [tubeFourierPsi_apply_mk]
+  have h0 : (fun m : ℤ => singleModeCol (m₀, ξ₁) e j (m, ξ) r c) = fun _ => 0 := funext fun m => by
+    rw [singleModeCol_apply_ne (fun h => hξ (Prod.mk.inj h).2)]; rfl
+  rw [h0, circleConvSeq_zero_right]
+
+theorem tubeFourierPsi_singleModeCol_oneDim_self {G ι : Type*} [Group G] [TopologicalSpace G]
+    [DecidableEq ι] {models : ι → TauCeti.IrrepModel ℂ G} (a : ℝ → ℝ)
+    (μ : ∀ i : ι, Fin (models i).dim → ℝ) (m₀ : ℤ) (ξ₁ : ι)
+    (e : EuclideanSpace ℂ (Fin (tubeProductModel models (m₀, ξ₁)).dim))
+    (j : Fin (tubeProductModel models (m₀, ξ₁)).dim)
+    (r0 : Fin (models ξ₁).dim) (he : e r0 = 1)
+    (hr0 : (r0 : Fin (tubeProductModel models (m₀, ξ₁)).dim) = j) (k : ℤ) :
+    tubeFourierPsi a μ (singleModeCol (m₀, ξ₁) e j) (k, ξ₁) r0 r0 =
+      circleFourierCoeff (tubePhaseExp a (μ ξ₁ r0)) (k - m₀) := by
+  rw [tubeFourierPsi_apply_mk, circleConvSeq_def]
+  have hfn : (fun m : ℤ => circleFourierCoeff (tubePhaseExp a (μ ξ₁ r0)) (k - m) *
+      singleModeCol (m₀, ξ₁) e j (m, ξ₁) r0 r0) =
+      fun m => if m = m₀ then circleFourierCoeff (tubePhaseExp a (μ ξ₁ r0)) (k - m) else 0 :=
+    funext fun m => by
+      by_cases hm : m = m₀
+      · subst hm
+        rw [singleModeCol_apply_self]
+        have hej : e j = 1 := hr0 ▸ he
+        simp only [Matrix.of_apply, hr0, ↓reduceIte, hej, mul_one]
+      · have hne : (m, ξ₁) ≠ (m₀, ξ₁) := fun h => hm (Prod.mk.inj h).1
+        rw [singleModeCol_apply_ne hne]
+        change circleFourierCoeff (tubePhaseExp a (μ ξ₁ r0)) (k - m) * 0 = _
+        simp only [mul_zero, hm, ↓reduceIte]
+  rw [hfn, tsum_eq_single m₀ (fun m hm => by simp only [hm, ↓reduceIte])]
+  simp only [↓reduceIte]
+
+theorem sobolevInner_singleFreq_oneDim {G ι : Type*} [Group G] [TopologicalSpace G]
+    {models : ι → TauCeti.IrrepModel ℂ G} (ν : ι → ℝ) (s : ℝ) (ξ₁ : ι)
+    (hd1 : (models ξ₁).dim = 1) (f u : FourierSeq (tubeProductModel models))
+    (hu_ne : ∀ (k : ℤ) (ξ : ι), ξ ≠ ξ₁ → u (k, ξ) = 0)
+    (hs : Summable fun k : ℤ =>
+      ‖(laplacianWeight (tubeLaplacianEig ν (k, ξ₁)) ^ (2 * s) : ℝ) *
+        hsInner (f (k, ξ₁)) (u (k, ξ₁))‖) :
+    sobolevInner (tubeLaplacianEig ν) s f u =
+      ∑' k : ℤ, (laplacianWeight (tubeLaplacianEig ν (k, ξ₁)) ^ (2 * s) : ℝ) *
+        (star (f (k, ξ₁) ⟨0, hd1 ▸ zero_lt_one⟩ ⟨0, hd1 ▸ zero_lt_one⟩) *
+          u (k, ξ₁) ⟨0, hd1 ▸ zero_lt_one⟩ ⟨0, hd1 ▸ zero_lt_one⟩) := by
+  have hzero : ∀ (k : ℤ) (ξ : ι), ξ ≠ ξ₁ → hsInner (f (k, ξ)) (u (k, ξ)) = 0 := by
+    intro k ξ hξ
+    rw [hu_ne k ξ hξ, hsInner_def]
+    simp only [Matrix.zero_apply, mul_zero, Finset.sum_const_zero]
+  have hdim_ξ1 : ∀ k : ℤ, ((tubeProductModel models (k, ξ₁)).dim : ℂ) = 1 :=
+    fun _ => by exact_mod_cast hd1
+  have hswap_norm : Summable fun q : ι × ℤ =>
+      ‖((tubeProductModel models (q.2, q.1)).dim : ℂ) *
+        (laplacianWeight (tubeLaplacianEig ν (q.2, q.1)) ^ (2 * s) : ℝ) *
+        hsInner (f (q.2, q.1)) (u (q.2, q.1))‖ := by
+    rw [summable_prod_of_nonneg fun _ => norm_nonneg _]
+    refine ⟨fun ξ => ?_, summable_of_ne_finset_zero (s := {ξ₁}) fun ξ hξ => ?_⟩
+    · by_cases hξ : ξ = ξ₁
+      · subst hξ
+        exact hs.congr fun k => by
+          dsimp only
+          rw [hdim_ξ1 k, one_mul]
+      · exact summable_zero.congr fun k => by
+          dsimp only
+          rw [hzero k ξ hξ, mul_zero, norm_zero]
+    · rw [Finset.mem_singleton] at hξ
+      have h0 : ∀ y : ℤ,
+          ‖((tubeProductModel models (y, ξ)).dim : ℂ) *
+            (laplacianWeight (tubeLaplacianEig ν (y, ξ)) ^ (2 * s) : ℝ) *
+            hsInner (f (y, ξ)) (u (y, ξ))‖ = 0 := fun y => by
+        rw [hzero y ξ hξ, mul_zero, norm_zero]
+      simp_rw [h0, tsum_zero]
+  have hswap := Summable.of_norm hswap_norm
+  rw [sobolevInner_def,
+    ← (Equiv.prodComm ι ℤ).tsum_eq (fun p : ℤ × ι =>
+      ((tubeProductModel models p).dim : ℂ) *
+        (laplacianWeight (tubeLaplacianEig ν p) ^ (2 * s) : ℝ) * hsInner (f p) (u p))]
+  change (∑' q : ι × ℤ, ((tubeProductModel models (q.2, q.1)).dim : ℂ) *
+      (laplacianWeight (tubeLaplacianEig ν (q.2, q.1)) ^ (2 * s) : ℝ) *
+      hsInner (f (q.2, q.1)) (u (q.2, q.1))) = _
+  rw [hswap.tsum_prod, tsum_eq_single ξ₁]
+  · refine tsum_congr fun k => ?_
+    have hd1_k : (tubeProductModel models (k, ξ₁)).dim = 1 := hd1
+    have huniv : (Finset.univ : Finset (Fin (tubeProductModel models (k, ξ₁)).dim)) =
+        {⟨0, hd1 ▸ zero_lt_one⟩} := by
+      ext x
+      have hx : (x : ℕ) < 1 := hd1_k ▸ x.isLt
+      simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
+      exact Fin.ext (Nat.lt_one_iff.mp hx)
+    rw [hdim_ξ1 k, one_mul, hsInner_def, huniv, Finset.sum_singleton, Finset.sum_singleton]
+  · intro ξ hξ
+    have h0 : ∀ k : ℤ,
+        ((tubeProductModel models (k, ξ)).dim : ℂ) *
+          (laplacianWeight (tubeLaplacianEig ν (k, ξ)) ^ (2 * s) : ℝ) *
+          hsInner (f (k, ξ)) (u (k, ξ)) = 0 := fun k => by
+      rw [hzero k ξ hξ, mul_zero]
+    simp_rw [h0, tsum_zero]
+
+theorem gradientNormSq_singleFreq_oneDim {G ι : Type*} [Group G] [TopologicalSpace G]
+    {models : ι → TauCeti.IrrepModel ℂ G} {ν : ι → ℝ} (hν : ∀ i, 0 ≤ ν i) (ξ₁ : ι)
+    (hd1 : (models ξ₁).dim = 1) (u : FourierSeq (tubeProductModel models))
+    (hu_ne : ∀ (k : ℤ) (ξ : ι), ξ ≠ ξ₁ → u (k, ξ) = 0)
+    (hs : Summable fun k : ℤ =>
+      tubeLaplacianEig ν (k, ξ₁) *
+        ‖u (k, ξ₁) ⟨0, hd1 ▸ zero_lt_one⟩ ⟨0, hd1 ▸ zero_lt_one⟩‖ ^ 2) :
+    gradientNormSq (tubeLaplacianEig ν) u =
+      ∑' k : ℤ, tubeLaplacianEig ν (k, ξ₁) *
+        ‖u (k, ξ₁) ⟨0, hd1 ▸ zero_lt_one⟩ ⟨0, hd1 ▸ zero_lt_one⟩‖ ^ 2 := by
+  have hhs_ξ1 : ∀ k : ℤ, hsNorm (u (k, ξ₁)) ^ 2 =
+      ‖u (k, ξ₁) ⟨0, hd1 ▸ zero_lt_one⟩ ⟨0, hd1 ▸ zero_lt_one⟩‖ ^ 2 := fun k => by
+    have hd1_k : (tubeProductModel models (k, ξ₁)).dim = 1 := hd1
+    have huniv : (Finset.univ : Finset (Fin (tubeProductModel models (k, ξ₁)).dim)) =
+        {⟨0, hd1 ▸ zero_lt_one⟩} := by
+      ext x
+      have hx : (x : ℕ) < 1 := hd1_k ▸ x.isLt
+      simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
+      exact Fin.ext (Nat.lt_one_iff.mp hx)
+    rw [hsNorm_sq, huniv, Finset.sum_singleton, Finset.sum_singleton]
+  have hzero : ∀ (k : ℤ) (ξ : ι), ξ ≠ ξ₁ → hsNorm (u (k, ξ)) ^ 2 = 0 := fun k ξ hξ => by
+    rw [hu_ne k ξ hξ, hsNorm_zero, zero_pow two_ne_zero]
+  have hdim_ξ1 : ∀ k : ℤ, ((tubeProductModel models (k, ξ₁)).dim : ℝ) = 1 :=
+    fun _ => by exact_mod_cast hd1
+  have hswap : Summable fun q : ι × ℤ =>
+      ((tubeProductModel models (q.2, q.1)).dim : ℝ) *
+        tubeLaplacianEig ν (q.2, q.1) * hsNorm (u (q.2, q.1)) ^ 2 := by
+    rw [summable_prod_of_nonneg fun q => mul_nonneg (mul_nonneg (Nat.cast_nonneg _)
+      (tubeLaplacianEig_nonneg hν (q.2, q.1))) (sq_nonneg _)]
+    refine ⟨fun ξ => ?_, summable_of_ne_finset_zero (s := {ξ₁}) fun ξ hξ => ?_⟩
+    · by_cases hξ : ξ = ξ₁
+      · subst hξ
+        exact hs.congr fun k => by
+          dsimp only
+          rw [hdim_ξ1 k, one_mul, hhs_ξ1 k]
+      · exact summable_zero.congr fun k => by dsimp only; rw [hzero k ξ hξ, mul_zero]
+    · rw [Finset.mem_singleton] at hξ
+      have h0 : ∀ y : ℤ,
+          ((tubeProductModel models (y, ξ)).dim : ℝ) *
+            tubeLaplacianEig ν (y, ξ) * hsNorm (u (y, ξ)) ^ 2 = 0 := fun y => by
+        rw [hzero y ξ hξ, mul_zero]
+      simp_rw [h0, tsum_zero]
+  rw [gradientNormSq_def,
+    ← (Equiv.prodComm ι ℤ).tsum_eq (fun p : ℤ × ι =>
+      ((tubeProductModel models p).dim : ℝ) * tubeLaplacianEig ν p * hsNorm (u p) ^ 2)]
+  change (∑' q : ι × ℤ, ((tubeProductModel models (q.2, q.1)).dim : ℝ) *
+      tubeLaplacianEig ν (q.2, q.1) * hsNorm (u (q.2, q.1)) ^ 2) = _
+  rw [hswap.tsum_prod, tsum_eq_single ξ₁]
+  · refine tsum_congr fun k => ?_
+    rw [hdim_ξ1 k, one_mul, hhs_ξ1 k]
+  · intro ξ hξ
+    have h0 : ∀ k : ℤ,
+        ((tubeProductModel models (k, ξ)).dim : ℝ) *
+          tubeLaplacianEig ν (k, ξ) * hsNorm (u (k, ξ)) ^ 2 = 0 := fun k => by
+      rw [hzero k ξ hξ, mul_zero]
+    simp_rw [h0, tsum_zero]
+
+end CircleParsevalHelpers
 
 end Papers.arxiv_2510_05409

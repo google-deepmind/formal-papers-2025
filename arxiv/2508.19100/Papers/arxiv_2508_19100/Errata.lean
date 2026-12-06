@@ -24,19 +24,18 @@ Compiling counterexamples on $f(t) = t^2 / 2$ on $\mathbb{R}$ (`L_s = 1`, `x^\st
 witnessing four discrepancies in Andrea Iannelli, "Adaptive control mechanisms in gradient
 descent algorithms" (`arXiv:2508.19100`), under standard Lean axioms:
 
-* Theorem 1 Eq. (`\label{GD_LF_smooth_1}`, `main.tex:198`):
+* Theorem 1 Eq. `(8a)` (`main.tex:198`):
   `counterexample_lyapunovSmooth_sub_le_golden`, `not_lyapunovSmooth_sub_le_golden`.
-* Appendix Eq. `(34)` vs. Eq. (`\label{GD_LF_smooth_2}`, `main.tex:200, 581`):
+* Appendix Eq. `(42)` vs. Theorem 1 Eq. `(8c)` (`main.tex:200, 581`):
   `sqrt_rate_not_implies_linear_rate`, `sqrt_rate_not_implies_linear_rate_concrete`,
   `counterexample_sqrt_rate_same_constant`.
-* `main.tex:700`:
+* Appendix Eq. `(56)` (`main.tex:700`):
   `counterexample_affgd_step_ge_bound1`, `not_affgd_step_ge_bound1`.
-* Theorem 2 Eq. (`\label{GD_LF_local_smooth_3}`, `main.tex:314`):
+* Theorem 2 Eq. `(16c)` (`main.tex:314`):
   `counterexample_affgd_grad_tendsto_zero_liminf`, `not_affgd_grad_tendsto_zero_of_limsup`,
   `counterexample_affgd_grad_tendsto_zero_limsup`, `not_affgd_grad_tendsto_zero_of_liminf`.
-* Lemma 4 (`\label{GD_LF_local_smooth_pert_candidate}`–`\label{GD_LF_local_smooth_pert}`,
-  `main.tex:370, 374, 724`): `counterexample_lyapunovPerturbedUnsquared`,
-  `not_lyapunovPerturbedUnsquared_sub_le`.
+* Lemma 3 (Eqs. `(21)`–`(22)`, `main.tex:370, 374, 724`):
+  `counterexample_lyapunovPerturbedUnsquared`, `not_lyapunovPerturbedUnsquared_sub_le`.
 -/
 
 public section
@@ -97,7 +96,7 @@ end QuadraticHelpers
 
 section Discrepancy1
 
-/-- **Counterexample to the unguarded golden-ratio Lyapunov bound** (`\label{GD_LF_smooth_1}`,
+/-- **Counterexample to the unguarded golden-ratio Lyapunov bound** (Theorem 1 Eq. `(8a)`,
 `main.tex:198`): on $f(t) = t^2 / 2$ over $\mathbb{R}$ with $L_{\mathrm{s}} = 1$,
 $\alpha_k \equiv 7/4$, $x_k = (-3/4)^k$, and $x^\star = 0$, all standing and stepsize hypotheses
 hold (including $\limsup L_{\mathrm{s}} \alpha_k \ne 2$ and $\liminf \alpha_k \ne 0$), while at
@@ -124,7 +123,7 @@ theorem counterexample_lyapunovSmooth_sub_le_golden :
     simp only [pow_zero, pow_one, sub_zero, Real.norm_eq_abs, sq_abs]; norm_num
 
 /-- **Universal refutation on $\mathbb{R}$ of the unguarded golden-ratio Lyapunov inequality**
-(`\label{GD_LF_smooth_1}`, `main.tex:198`). -/
+(Theorem 1 Eq. `(8a)`, `main.tex:198`). -/
 theorem not_lyapunovSmooth_sub_le_golden :
     ¬ (∀ (f : ℝ → ℝ) (L_s : ℝ) (α : ℕ → ℝ) (x : ℕ → ℝ) (xstar : ℝ),
       0 < L_s → ConvexOn ℝ univ f → TauCeti.HasLipschitzGrad L_s f (gradient f) →
@@ -165,7 +164,7 @@ theorem sqrt_rate_not_implies_linear_rate_concrete :
 /-- Explicit gradient-descent witness on $f(t) = t^2 / 2$ ($L_{\mathrm{s}} = 1$,
 $\alpha_k \equiv 1/100$, $x_k = (99/100)^k$, $x^\star = 0$) showing that
 $c_2 = \sqrt{20099 / 10^6}$ satisfies the $\mathcal{O}(1/\sqrt{k})$ bound (`main.tex:581`)
-for all $k \ge 1$ yet violates the $\mathcal{O}(1/k)$ bound (`\label{GD_LF_smooth_2}`,
+for all $k \ge 1$ yet violates the $\mathcal{O}(1/k)$ bound (Theorem 1 Eq. `(8c)`,
 `main.tex:200`) at $k = 100$ with the same constant $c_2$. -/
 theorem counterexample_sqrt_rate_same_constant :
     let f : ℝ → ℝ := fun t ↦ t ^ 2 / 2
@@ -307,7 +306,7 @@ private lemma affgd_liminf_counterexample_lb :
     nlinarith [show 8 * p ^ 2 ≤ p by nlinarith]
 
 /-- **Counterexample to unguarded AFFGD gradient-norm convergence when $\liminf \gamma_k = 0$**
-(`\label{GD_LF_local_smooth_3}`, `main.tex:314`): on $f(t) = t^2 / 2$ over $\mathbb{R}$ with
+(Theorem 2 Eq. `(16c)`, `main.tex:314`): on $f(t) = t^2 / 2$ over $\mathbb{R}$ with
 $\alpha_{\mathrm{init}} = 1/2$, $\gamma_{\mathrm{init}} = 1/2$, and
 $\gamma_k = \alpha_k = 2^{-(k+2)}$, all standing and AFFGD hypotheses hold (and
 $\limsup \gamma_k = 0 \ne 1$), yet $x_k \ge 1/2 + 2^{-(k+1)} > 1/2$, so
@@ -367,7 +366,7 @@ theorem counterexample_affgd_grad_tendsto_zero_liminf :
   · intro ht; linarith [ge_of_tendsto ht (Eventually.of_forall hgrad_lb)]
 
 /-- **Universal refutation on $\mathbb{R}$ of AFFGD gradient-norm convergence without
-$\liminf \gamma_k \ne 0$** (`\label{GD_LF_local_smooth_3}`, `main.tex:314`), even when
+$\liminf \gamma_k \ne 0$** (Theorem 2 Eq. `(16c)`, `main.tex:314`), even when
 $\limsup \gamma_k \ne 1$. -/
 theorem not_affgd_grad_tendsto_zero_of_limsup :
     ¬ (∀ (f : ℝ → ℝ) (α_init γ_init : ℝ) (α γ : ℕ → ℝ) (x : ℕ → ℝ),
@@ -427,7 +426,7 @@ private lemma affgd_limsup_counterexample_x_bounds {α x : ℕ → ℝ}
     rw [pow_succ]; linarith
 
 /-- **Counterexample to unguarded AFFGD gradient-norm convergence when $\limsup \gamma_k = 1$**
-(`\label{GD_LF_local_smooth_3}`, `main.tex:314`, even with $\liminf \gamma_k \ne 0$): on
+(Theorem 2 Eq. `(16c)`, `main.tex:314`, even with $\liminf \gamma_k \ne 0$): on
 $f(t) = t^2 / 2$ over $\mathbb{R}$ with $\alpha_{\mathrm{init}} = 1/4$,
 $\gamma_{\mathrm{init}} = 1/2$, $\gamma_k = 1 - 2^{-(k+3)}$, and $\alpha_k = \alpha_k^{(2)}$, all
 standing and AFFGD hypotheses hold (and $\liminf \gamma_k = 1 \ne 0$), while
@@ -492,7 +491,7 @@ theorem counterexample_affgd_grad_tendsto_zero_limsup :
   · intro ht; linarith [ge_of_tendsto ht (Eventually.of_forall hgrad_lb)]
 
 /-- **Universal refutation on $\mathbb{R}$ of AFFGD gradient-norm convergence without
-$\limsup \gamma_k \ne 1$** (`\label{GD_LF_local_smooth_3}`, `main.tex:314`), even when
+$\limsup \gamma_k \ne 1$** (Theorem 2 Eq. `(16c)`, `main.tex:314`), even when
 $\liminf \gamma_k \ne 0$. -/
 theorem not_affgd_grad_tendsto_zero_of_liminf :
     ¬ (∀ (f : ℝ → ℝ) (α_init γ_init : ℝ) (α γ : ℕ → ℝ) (x : ℕ → ℝ),
@@ -507,8 +506,8 @@ end Discrepancy3
 section Discrepancy4
 
 /-- **Counterexample to the un-squared perturbation Lyapunov inequality**
-(`\label{GD_LF_local_smooth_pert_candidate}`–`\label{GD_LF_local_smooth_pert}`,
-`main.tex:370, 374`): for `lyapunovPerturbedUnsquared` on $f(t) = t^2 / 2$ over $\mathbb{R}$,
+(Lemma 3 Eqs. `(21)`–`(22)`, `main.tex:370, 374`): for `lyapunovPerturbedUnsquared` on
+$f(t) = t^2 / 2$ over $\mathbb{R}$,
 $x^\star = 0$, $\alpha_{\mathrm{init}} = 6$, $\gamma_k \equiv 1/2$, $a_0 = 1/4$,
 $a_k = 1/3$ ($k \ge 1$), $\alpha_0 = 2$, $\alpha_k = 3/2$ ($k \ge 1$), $x_0 = 1$,
 $x_k = -(-1/2)^{k-1}$ ($k \ge 1$), all standing and perturbation hypotheses hold while
@@ -560,8 +559,7 @@ theorem counterexample_lyapunovPerturbedUnsquared :
     norm_num
 
 /-- **Universal refutation on $\mathbb{R}$ of the un-squared perturbation Lyapunov inequality**
-(`\label{GD_LF_local_smooth_pert_candidate}`–`\label{GD_LF_local_smooth_pert}`,
-`main.tex:370, 374`). -/
+(Lemma 3 Eqs. `(21)`–`(22)`, `main.tex:370, 374`). -/
 theorem not_lyapunovPerturbedUnsquared_sub_le :
     ¬ (∀ (f : ℝ → ℝ) (α_init : ℝ) (α γ a : ℕ → ℝ) (x : ℕ → ℝ) (xstar : ℝ),
       IsStandingAssumption f → xstar ∈ minimizerSet f → IsGDSeq f α x →

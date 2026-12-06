@@ -9,7 +9,10 @@ under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 statements and proofs translated and formalized in Lean 4; no endorsement by the original
 authors is implied. See README.md. -/
 
+public import Papers.arxiv_2510_07549.Defs
 public import PaperLib.Analysis.PDE.IncompressibleFluid
+public import TauCeti.Analysis.Calculus.Gradient
+public import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 
 /-!
@@ -66,6 +69,13 @@ in `Diagram_drawio.pdf`).
   $\boldsymbol{\sigma} = -p \mathbf{I} + \nu(\nabla \mathbf{u} + \nabla \mathbf{u}^T)$,
   total hydrodynamic force $\mathbf{f} = (f_x, f_y)^T$, and normalized drag and lift vector
   $V = (C_D, C_L)^T = (2 f_x, 2 f_y)^T \in \mathbb{R}^2$.
+* `Papers.arxiv_2510_07549.cylinderNavierStokesVelocityRHS`,
+  `Papers.arxiv_2510_07549.cylinderNavierStokesContinuousTwin`,
+  `Papers.arxiv_2510_07549.IsCylinderNavierStokesSolution.hasDerivAt_velocity`,
+  `Papers.arxiv_2510_07549.cylinderCase1ContinuousQoI`,
+  `Papers.arxiv_2510_07549.uniformStream_cylinderCase1ContinuousQoI_eq_zero`: bridge connecting the
+  infinite-dimensional 2D incompressible Navier–Stokes PDE and Case 1 force functional to the
+  abstract `ContinuousFullTwin` and `ContinuousQoIMap` interfaces.
 
 ## Source correspondence
 
@@ -81,8 +91,10 @@ in `Diagram_drawio.pdf`).
   `Papers.arxiv_2510_07549.uniformStream_outlet_neumann`,
   `Papers.arxiv_2510_07549.spectralElementCount`,
   `Papers.arxiv_2510_07549.spectralPolyOrder`, `Papers.arxiv_2510_07549.spectralFullDim`,
-  `Papers.arxiv_2510_07549.spectralTimeStep`.
-* Section 4.2.1 (`\label{sec:QoI-1}`, `main.tex` lines 626–650):
+  `Papers.arxiv_2510_07549.spectralTimeStep`,
+  `Papers.arxiv_2510_07549.cylinderNavierStokesContinuousTwin`,
+  `Papers.arxiv_2510_07549.IsCylinderNavierStokesSolution.hasDerivAt_velocity`.
+* Section 4.2.1 (`main.tex` lines 626–650):
   `Papers.arxiv_2510_07549.cauchyStressMatrix`,
   `Papers.arxiv_2510_07549.cauchyStressMatrix_transpose`,
   `Papers.arxiv_2510_07549.cauchyStressMatrix_trace`,
@@ -92,14 +104,15 @@ in `Diagram_drawio.pdf`).
   `Papers.arxiv_2510_07549.hydrodynamicForce`,
   `Papers.arxiv_2510_07549.hydrodynamicForce_const_pressure_eq_zero`,
   `Papers.arxiv_2510_07549.dragCoefficient`, `Papers.arxiv_2510_07549.liftCoefficient`,
-  `Papers.arxiv_2510_07549.case1QoIVector`, `Papers.arxiv_2510_07549.case1QoIVector_eq`.
+  `Papers.arxiv_2510_07549.case1QoIVector`, `Papers.arxiv_2510_07549.case1QoIVector_eq`,
+  `Papers.arxiv_2510_07549.cylinderCase1ContinuousQoI`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -128,7 +141,7 @@ structure CylinderFlowParameters where
   ν_pos : 0 < ν
 
 /-- Reynolds number $Re = U_\infty L / \nu$ associated with `P : CylinderFlowParameters`. -/
-def reynoldsNumber (P : CylinderFlowParameters) : ℝ :=
+@[expose] def reynoldsNumber (P : CylinderFlowParameters) : ℝ :=
   P.uInf * P.L / P.ν
 
 /-- Definitional formula for the Reynolds number $Re = U_\infty L / \nu$. -/
@@ -147,11 +160,11 @@ theorem reynoldsNumber_pos (P : CylinderFlowParameters) : 0 < reynoldsNumber P :
 /-- Reciprocal Reynolds number identity $1 / Re = \nu / (U_\infty L)$. -/
 theorem inv_reynoldsNumber_eq (P : CylinderFlowParameters) :
     1 / reynoldsNumber P = P.ν / (P.uInf * P.L) := by
-  rw [reynoldsNumber_apply, one_div_div]
+  rw [reynoldsNumber_apply P, one_div_div]
 
 /-- Non-dimensional cylinder flow parameterization with unit characteristic velocity $U_\infty = 1$,
 unit characteristic length $L = 1$, and kinematic viscosity $\nu > 0$. -/
-def nonDimCylinderFlow (ν : ℝ) (hν : 0 < ν) : CylinderFlowParameters where
+@[expose] def nonDimCylinderFlow (ν : ℝ) (hν : 0 < ν) : CylinderFlowParameters where
   uInf := 1
   L := 1
   ν := ν
@@ -183,7 +196,7 @@ theorem reynoldsNumber_nonDimCylinderFlow (ν : ℝ) (hν : 0 < ν) :
   simp [reynoldsNumber_apply]
 
 /-- Concrete non-dimensional cylinder flow parameters at $Re = 100$ ($\nu = 1 / 100$). -/
-def benchmarkCylinderFlow100 : CylinderFlowParameters :=
+@[expose] def benchmarkCylinderFlow100 : CylinderFlowParameters :=
   nonDimCylinderFlow (1 / 100) (by norm_num)
 
 theorem benchmarkCylinderFlow100_def :
@@ -199,7 +212,7 @@ theorem reynoldsNumber_benchmarkCylinderFlow100 :
 
 /-- Radius $R = D / 2 = 1 / 2$ of the circular cylinder of diameter $D = L = 1$ centered at the
 origin (`main.tex` line 555, Fig. 3). -/
-def cylinderRadius : ℝ := 1 / 2
+@[expose] def cylinderRadius : ℝ := 1 / 2
 
 theorem cylinderRadius_def : cylinderRadius = 1 / 2 := rfl
 
@@ -208,7 +221,7 @@ theorem cylinderRadius_eq : cylinderRadius = 1 / 2 := rfl
 
 /-- Closed solid cylinder disk $\overline{B}(0, 1/2) \subset \mathbb{R}^2$ centered at the
 origin. -/
-def cylinderClosedDisk : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def cylinderClosedDisk : Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.closedBall 0 (1 / 2)
 
 theorem cylinderClosedDisk_def : cylinderClosedDisk = Metric.closedBall 0 (1 / 2) := rfl
@@ -220,20 +233,20 @@ theorem mem_cylinderClosedDisk_iff (x : EuclideanSpace ℝ (Fin 2)) :
 
 /-- Open rectangular channel region $(-10, 20) \times (-10, 10) \subset \mathbb{R}^2$
 (`main.tex` line 555, Fig. 3). -/
-def channelRectangle : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def channelRectangle : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | -10 < x 0 ∧ x 0 < 20 ∧ -10 < x 1 ∧ x 1 < 10}
 
 theorem channelRectangle_def :
     channelRectangle = {x | -10 < x 0 ∧ x 0 < 20 ∧ -10 < x 1 ∧ x 1 < 10} := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_channelRectangle_iff (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ channelRectangle ↔ -10 < x 0 ∧ x 0 < 20 ∧ -10 < x 1 ∧ x 1 < 10 := Iff.rfl
 
 /-- Two-dimensional exterior fluid domain
 $\Omega = ((-10, 20) \times (-10, 10)) \setminus \overline{B}(0, 1/2)$ past the circular cylinder
 (`main.tex` line 555, Fig. 3). -/
-def cylinderFluidDomain : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def cylinderFluidDomain : Set (EuclideanSpace ℝ (Fin 2)) :=
   channelRectangle \ cylinderClosedDisk
 
 theorem cylinderFluidDomain_def :
@@ -298,53 +311,53 @@ theorem nonempty_cylinderFluidDomain : cylinderFluidDomain.Nonempty := by
 
 /-- Upstream inlet boundary $\{(-10, y) : -10 \le y \le 10\}$ on the left edge of the channel
 (`main.tex` line 555, Fig. 3). -/
-def inletBoundary : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def inletBoundary : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | x 0 = -10 ∧ -10 ≤ x 1 ∧ x 1 ≤ 10}
 
 theorem inletBoundary_def :
     inletBoundary = {x | x 0 = -10 ∧ -10 ≤ x 1 ∧ x 1 ≤ 10} := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_inletBoundary_iff (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ inletBoundary ↔ x 0 = -10 ∧ -10 ≤ x 1 ∧ x 1 ≤ 10 := Iff.rfl
 
 /-- Downstream outlet boundary $\{(20, y) : -10 \le y \le 10\}$ on the right edge of the channel
 (`main.tex` line 555, Fig. 3). -/
-def outletBoundary : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def outletBoundary : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | x 0 = 20 ∧ -10 ≤ x 1 ∧ x 1 ≤ 10}
 
 theorem outletBoundary_def :
     outletBoundary = {x | x 0 = 20 ∧ -10 ≤ x 1 ∧ x 1 ≤ 10} := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_outletBoundary_iff (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ outletBoundary ↔ x 0 = 20 ∧ -10 ≤ x 1 ∧ x 1 ≤ 10 := Iff.rfl
 
 /-- Upper channel boundary $\{(x, 10) : -10 \le x \le 20\}$ (`main.tex` line 555, Fig. 3). -/
-def topBoundary : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def topBoundary : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | -10 ≤ x 0 ∧ x 0 ≤ 20 ∧ x 1 = 10}
 
 theorem topBoundary_def :
     topBoundary = {x | -10 ≤ x 0 ∧ x 0 ≤ 20 ∧ x 1 = 10} := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_topBoundary_iff (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ topBoundary ↔ -10 ≤ x 0 ∧ x 0 ≤ 20 ∧ x 1 = 10 := Iff.rfl
 
 /-- Lower channel boundary $\{(x, -10) : -10 \le x \le 20\}$ (`main.tex` line 555, Fig. 3). -/
-def bottomBoundary : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def bottomBoundary : Set (EuclideanSpace ℝ (Fin 2)) :=
   {x | -10 ≤ x 0 ∧ x 0 ≤ 20 ∧ x 1 = -10}
 
 theorem bottomBoundary_def :
     bottomBoundary = {x | -10 ≤ x 0 ∧ x 0 ≤ 20 ∧ x 1 = -10} := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_bottomBoundary_iff (x : EuclideanSpace ℝ (Fin 2)) :
     x ∈ bottomBoundary ↔ -10 ≤ x 0 ∧ x 0 ≤ 20 ∧ x 1 = -10 := Iff.rfl
 
 /-- Circular cylinder surface $S = \{x \in \mathbb{R}^2 : \|x\| = 1/2\}$ of diameter $D = 1$
 centered at the origin (`main.tex` lines 555, 633, Fig. 3). -/
-def cylinderSurface : Set (EuclideanSpace ℝ (Fin 2)) :=
+@[expose] def cylinderSurface : Set (EuclideanSpace ℝ (Fin 2)) :=
   Metric.sphere 0 (1 / 2)
 
 theorem cylinderSurface_def : cylinderSurface = Metric.sphere 0 (1 / 2) := rfl
@@ -373,19 +386,25 @@ theorem cylinderSurface_disjoint_cylinderFluidDomain :
 /-! ### 3. Incompressible Navier–Stokes System and Spectral Element Discretization -/
 
 /-- Classical solution $(\mathbf{u}, p)$ of the non-dimensional incompressible Navier–Stokes
-equations at Reynolds number $Re$ on time interval $I$ and channel-with-cylinder domain $\Omega$:
+equations at Reynolds number $Re > 0$ on time interval $I$ and channel-with-cylinder domain
+$\Omega$:
+* Strict positivity $Re > 0$;
 * Incompressibility $\nabla \cdot \mathbf{u} = 0$ and momentum balance
   $\mathbf{u}_t + (\mathbf{u} \cdot \nabla)\mathbf{u} = -\nabla p + \frac{1}{Re}\nabla^2\mathbf{u}$
   on $I \times \Omega$;
+* Spatial continuity of $\mathbf{u}(t, \cdot)$ up to the boundary $\overline{\Omega}$ for each
+  $t \in I$;
 * Far-field Dirichlet condition $\mathbf{u} = (1, 0)^T$ on the inlet, top, and bottom boundaries;
 * No-slip Dirichlet condition $\mathbf{u} = \mathbf{0}$ on the cylinder surface $S$;
 * Outflow Neumann condition $\partial_x \mathbf{u} = \mathbf{0}$ (left-sided derivative from inside
   the channel) on the outlet boundary. -/
-def IsCylinderNavierStokesSolution (Re : ℝ) (I : Set ℝ)
+@[expose] def IsCylinderNavierStokesSolution (Re : ℝ) (I : Set ℝ)
     (u : ℝ × EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : ℝ × EuclideanSpace ℝ (Fin 2) → ℝ) : Prop :=
+  0 < Re ∧
   TauCeti.PDE.IsClassicalNavierStokesOn (1 / Re) 0 I cylinderFluidDomain u p ∧
   ∀ t ∈ I,
+    ContinuousOn (fun x ↦ u (t, x)) (closure cylinderFluidDomain) ∧
     (∀ x ∈ inletBoundary ∪ topBoundary ∪ bottomBoundary, u (t, x) = !₂[1, 0]) ∧
     (∀ x ∈ cylinderSurface, u (t, x) = 0) ∧
     (∀ x ∈ outletBoundary,
@@ -395,8 +414,10 @@ theorem isCylinderNavierStokesSolution_def (Re : ℝ) (I : Set ℝ)
     (u : ℝ × EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : ℝ × EuclideanSpace ℝ (Fin 2) → ℝ) :
     IsCylinderNavierStokesSolution Re I u p ↔
+      0 < Re ∧
       TauCeti.PDE.IsClassicalNavierStokesOn (1 / Re) 0 I cylinderFluidDomain u p ∧
       ∀ t ∈ I,
+        ContinuousOn (fun x ↦ u (t, x)) (closure cylinderFluidDomain) ∧
         (∀ x ∈ inletBoundary ∪ topBoundary ∪ bottomBoundary, u (t, x) = !₂[1, 0]) ∧
         (∀ x ∈ cylinderSurface, u (t, x) = 0) ∧
         (∀ x ∈ outletBoundary,
@@ -404,26 +425,42 @@ theorem isCylinderNavierStokesSolution_def (Re : ℝ) (I : Set ℝ)
             (fun s : ℝ ↦ u (t, x + s • EuclideanSpace.single 0 1)) 0 (Set.Iic 0) 0) :=
   Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCylinderNavierStokesSolution_iff (Re : ℝ) (I : Set ℝ)
     (u : ℝ × EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
     (p : ℝ × EuclideanSpace ℝ (Fin 2) → ℝ) :
     IsCylinderNavierStokesSolution Re I u p ↔
+      0 < Re ∧
       TauCeti.PDE.IsClassicalNavierStokesOn (1 / Re) 0 I cylinderFluidDomain u p ∧
       ∀ t ∈ I,
+        ContinuousOn (fun x ↦ u (t, x)) (closure cylinderFluidDomain) ∧
         (∀ x ∈ inletBoundary ∪ topBoundary ∪ bottomBoundary, u (t, x) = !₂[1, 0]) ∧
         (∀ x ∈ cylinderSurface, u (t, x) = 0) ∧
         (∀ x ∈ outletBoundary,
           HasDerivWithinAt
             (fun s : ℝ ↦ u (t, x + s • EuclideanSpace.single 0 1)) 0 (Set.Iic 0) 0) :=
   Iff.rfl
+
+theorem IsCylinderNavierStokesSolution.re_pos {Re : ℝ} {I : Set ℝ}
+    {u : ℝ × EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    {p : ℝ × EuclideanSpace ℝ (Fin 2) → ℝ}
+    (h : IsCylinderNavierStokesSolution Re I u p) :
+    0 < Re :=
+  h.1
 
 theorem IsCylinderNavierStokesSolution.isClassicalNavierStokesOn {Re : ℝ} {I : Set ℝ}
     {u : ℝ × EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
     {p : ℝ × EuclideanSpace ℝ (Fin 2) → ℝ}
     (h : IsCylinderNavierStokesSolution Re I u p) :
     TauCeti.PDE.IsClassicalNavierStokesOn (1 / Re) 0 I cylinderFluidDomain u p :=
-  h.1
+  h.2.1
+
+theorem IsCylinderNavierStokesSolution.continuousOn_closure {Re : ℝ} {I : Set ℝ}
+    {u : ℝ × EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    {p : ℝ × EuclideanSpace ℝ (Fin 2) → ℝ}
+    (h : IsCylinderNavierStokesSolution Re I u p) {t : ℝ} (ht : t ∈ I) :
+    ContinuousOn (fun x ↦ u (t, x)) (closure cylinderFluidDomain) :=
+  (h.2.2 t ht).1
 
 theorem IsCylinderNavierStokesSolution.dirichlet_farField {Re : ℝ} {I : Set ℝ}
     {u : ℝ × EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
@@ -431,7 +468,7 @@ theorem IsCylinderNavierStokesSolution.dirichlet_farField {Re : ℝ} {I : Set �
     (h : IsCylinderNavierStokesSolution Re I u p) {t : ℝ} (ht : t ∈ I)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ inletBoundary ∪ topBoundary ∪ bottomBoundary) :
     u (t, x) = !₂[1, 0] :=
-  (h.2 t ht).1 x hx
+  (h.2.2 t ht).2.1 x hx
 
 theorem IsCylinderNavierStokesSolution.noSlip_cylinder {Re : ℝ} {I : Set ℝ}
     {u : ℝ × EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
@@ -439,7 +476,7 @@ theorem IsCylinderNavierStokesSolution.noSlip_cylinder {Re : ℝ} {I : Set ℝ}
     (h : IsCylinderNavierStokesSolution Re I u p) {t : ℝ} (ht : t ∈ I)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ cylinderSurface) :
     u (t, x) = 0 :=
-  (h.2 t ht).2.1 x hx
+  (h.2.2 t ht).2.2.1 x hx
 
 theorem IsCylinderNavierStokesSolution.neumann_outlet {Re : ℝ} {I : Set ℝ}
     {u : ℝ × EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
@@ -447,7 +484,7 @@ theorem IsCylinderNavierStokesSolution.neumann_outlet {Re : ℝ} {I : Set ℝ}
     (h : IsCylinderNavierStokesSolution Re I u p) {t : ℝ} (ht : t ∈ I)
     {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ outletBoundary) :
     HasDerivWithinAt (fun s : ℝ ↦ u (t, x + s • EuclideanSpace.single 0 1)) 0 (Set.Iic 0) 0 :=
-  (h.2 t ht).2.2 x hx
+  (h.2.2 t ht).2.2.2 x hx
 
 /-- For any Reynolds number $Re \in \mathbb{R}$, time set $I \subseteq \mathbb{R}$, and constant
 pressure $p_0 \in \mathbb{R}$, the steady uniform free-stream flow $\mathbf{u}(t, x) = (1, 0)^T$
@@ -518,7 +555,7 @@ theorem not_isCylinderNavierStokesSolution_uniformStream
 
 /-- Number of unstructured elements ($3{,}613$) in the Nektar++ $hp$-spectral element mesh
 (`main.tex` line 568). -/
-def spectralElementCount : ℕ := 3613
+@[expose] def spectralElementCount : ℕ := 3613
 
 theorem spectralElementCount_def : spectralElementCount = 3613 := rfl
 
@@ -526,7 +563,7 @@ theorem spectralElementCount_def : spectralElementCount = 3613 := rfl
 theorem spectralElementCount_eq : spectralElementCount = 3613 := rfl
 
 /-- Polynomial degree ($6$) of the spectral element basis (`main.tex` line 568). -/
-def spectralPolyOrder : ℕ := 6
+@[expose] def spectralPolyOrder : ℕ := 6
 
 theorem spectralPolyOrder_def : spectralPolyOrder = 6 := rfl
 
@@ -535,7 +572,7 @@ theorem spectralPolyOrder_eq : spectralPolyOrder = 6 := rfl
 
 /-- Total number of discrete state degrees of freedom $N_U = 143{,}880$ in the full digital twin
 (`main.tex` line 568). -/
-def spectralFullDim : ℕ := 143880
+@[expose] def spectralFullDim : ℕ := 143880
 
 theorem spectralFullDim_def : spectralFullDim = 143880 := rfl
 
@@ -544,7 +581,7 @@ theorem spectralFullDim_eq : spectralFullDim = 143880 := rfl
 
 /-- Constant integration time step $\delta t = 0.002 = 2 / 1000$ of the second-order
 implicit–explicit spectral element solver (`main.tex` line 569). -/
-def spectralTimeStep : ℝ := 2 / 1000
+@[expose] def spectralTimeStep : ℝ := 2 / 1000
 
 theorem spectralTimeStep_def : spectralTimeStep = 2 / 1000 := rfl
 
@@ -569,7 +606,7 @@ $\boldsymbol{\sigma} = -p \mathbf{I} + \nu (\nabla \mathbf{u} + \nabla \mathbf{u
 represented as a $2 \times 2$ real matrix for kinematic viscosity $\nu$, pressure $p$, and spatial
 velocity Jacobian `du : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2)`
 (`main.tex` line 635). -/
-def cauchyStressMatrix (ν p : ℝ)
+@[expose] def cauchyStressMatrix (ν p : ℝ)
     (du : EuclideanSpace ℝ (Fin 2) →L[ℝ] EuclideanSpace ℝ (Fin 2)) :
     Matrix (Fin 2) (Fin 2) ℝ :=
   -p • (1 : Matrix (Fin 2) (Fin 2) ℝ) +
@@ -624,13 +661,18 @@ theorem cauchyStressMatrix_trace (ν p : ℝ)
   simp [Matrix.trace, Fin.sum_univ_two, cauchyStressMatrix_apply]
   ring
 
+section
+open TauCeti.PDE
+
 /-- For a pointwise divergence-free velocity field ($\nabla \cdot \mathbf{u}(x) = 0$), the trace of
 the Cauchy stress tensor reduces to $\mathrm{tr}(\boldsymbol{\sigma}) = -2 p$. -/
 theorem cauchyStressMatrix_trace_of_div_free (ν p : ℝ)
     {u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
     {x : EuclideanSpace ℝ (Fin 2)} (hdiv : TauCeti.PDE.pointwiseDiv u x = 0) :
     Matrix.trace (cauchyStressMatrix ν p (fderiv ℝ u x)) = -2 * p := by
-  rw [cauchyStressMatrix_trace, ← TauCeti.PDE.pointwiseDiv_apply, hdiv, mul_zero, add_zero]
+  rw [cauchyStressMatrix_trace, ← pointwiseDiv_apply, hdiv, mul_zero, add_zero]
+
+end
 
 /-- For a classically divergence-free velocity field on $\Omega$,
 $\mathrm{tr}(\boldsymbol{\sigma}) = -2 p$ at every point $x \in \Omega$. -/
@@ -645,7 +687,7 @@ theorem cauchyStressMatrix_trace_of_isClassicalDivergenceFreeOn (ν p : ℝ)
 /-- Outward unit normal vector $\hat{\mathbf{n}}(\theta) = (\cos \theta, \sin \theta)^T$ on the
 circular cylinder boundary parameterized by polar angle $\theta \in \mathbb{R}$ (`main.tex` line
 638). -/
-def outwardCircleNormal (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def outwardCircleNormal (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   !₂[Real.cos θ, Real.sin θ]
 
 theorem outwardCircleNormal_def (θ : ℝ) :
@@ -670,7 +712,7 @@ theorem norm_outwardCircleNormal (θ : ℝ) : ‖outwardCircleNormal θ‖ = 1 :
 /-- Outward unit normal vector $\hat{\mathbf{n}}(\theta) = -(\cos \theta, \sin \theta)^T$ of
 `cylinderFluidDomain` on the cylinder surface $S$, pointing radially inward into the cylinder
 (`main.tex` lines 631, 638). -/
-def fluidOutwardNormal (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def fluidOutwardNormal (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   -outwardCircleNormal θ
 
 theorem fluidOutwardNormal_def (θ : ℝ) :
@@ -693,7 +735,7 @@ theorem norm_fluidOutwardNormal (θ : ℝ) : ‖fluidOutwardNormal θ‖ = 1 := 
 
 /-- Point $(R \cos \theta, R \sin \theta)^T$ at polar angle $\theta \in \mathbb{R}$ on the
 cylinder surface $S$ of radius $R = 1 / 2$. -/
-def cylinderCirclePoint (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
+@[expose] def cylinderCirclePoint (θ : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   cylinderRadius • outwardCircleNormal θ
 
 theorem cylinderCirclePoint_def (θ : ℝ) :
@@ -721,7 +763,7 @@ exerted on the circular cylinder of radius $R = 1/2$ (`main.tex` line 631), wher
 $\hat{\mathbf{n}}$ is the outward unit normal `fluidOutwardNormal` of `cylinderFluidDomain` on $S$
 pointing into the cylinder, parameterized over $\theta \in [-\pi, \pi]$ with arc-length element
 $ds = \frac{1}{2}\,d\theta$. -/
-def hydrodynamicForce
+@[expose] def hydrodynamicForce
     (σ : EuclideanSpace ℝ (Fin 2) → Matrix (Fin 2) (Fin 2) ℝ) :
     EuclideanSpace ℝ (Fin 2) :=
   - ∫ θ in (-Real.pi)..Real.pi,
@@ -834,7 +876,7 @@ theorem hydrodynamicForce_const_pressure_eq_zero (ν p₀ : ℝ) :
 
 /-- Normalized drag coefficient $C_D = \frac{f_x}{\frac{1}{2} U_\infty^2 L}$ (`main.tex` line
 642). -/
-def dragCoefficient (P : CylinderFlowParameters) (f : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] def dragCoefficient (P : CylinderFlowParameters) (f : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   f 0 / ((1 / 2) * P.uInf ^ 2 * P.L)
 
 theorem dragCoefficient_def (P : CylinderFlowParameters) (f : EuclideanSpace ℝ (Fin 2)) :
@@ -846,7 +888,7 @@ theorem dragCoefficient_apply (P : CylinderFlowParameters) (f : EuclideanSpace �
 
 /-- Normalized lift coefficient $C_L = \frac{f_y}{\frac{1}{2} U_\infty^2 L}$ (`main.tex` line
 644). -/
-def liftCoefficient (P : CylinderFlowParameters) (f : EuclideanSpace ℝ (Fin 2)) : ℝ :=
+@[expose] def liftCoefficient (P : CylinderFlowParameters) (f : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   f 1 / ((1 / 2) * P.uInf ^ 2 * P.L)
 
 theorem liftCoefficient_def (P : CylinderFlowParameters) (f : EuclideanSpace ℝ (Fin 2)) :
@@ -856,9 +898,9 @@ theorem liftCoefficient_def (P : CylinderFlowParameters) (f : EuclideanSpace ℝ
 theorem liftCoefficient_apply (P : CylinderFlowParameters) (f : EuclideanSpace ℝ (Fin 2)) :
     liftCoefficient P f = f 1 / ((1 / 2) * P.uInf ^ 2 * P.L) := rfl
 
-/-- Case 1 quantity-of-interest vector $V = (C_D, C_L)^T \in \mathbb{R}^2$ (`\label{V1}`,
+/-- Case 1 quantity-of-interest vector $V = (C_D, C_L)^T \in \mathbb{R}^2$ (`Eq. (28)`,
 `main.tex` line 648). -/
-def case1QoIVector (P : CylinderFlowParameters) (f : EuclideanSpace ℝ (Fin 2)) :
+@[expose] def case1QoIVector (P : CylinderFlowParameters) (f : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 2) :=
   !₂[dragCoefficient P f, liftCoefficient P f]
 
@@ -870,11 +912,142 @@ theorem case1QoIVector_apply (P : CylinderFlowParameters) (f : EuclideanSpace �
     case1QoIVector P f = !₂[dragCoefficient P f, liftCoefficient P f] := rfl
 
 /-- Under non-dimensional scales $U_\infty = 1$ and $L = 1$, the Case 1 QoI vector simplifies to
-$V = (C_D, C_L)^T = (2 f_x, 2 f_y)^T$ (`\label{V1}`, `main.tex` line 648). -/
+$V = (C_D, C_L)^T = (2 f_x, 2 f_y)^T$ (`Eq. (28)`, `main.tex` line 648). -/
 theorem case1QoIVector_eq (ν : ℝ) (hν : 0 < ν) (f : EuclideanSpace ℝ (Fin 2)) :
     case1QoIVector (nonDimCylinderFlow ν hν) f = !₂[2 * f 0, 2 * f 1] := by
   ext i
   fin_cases i <;> simp <;> ring
+
+/-! ### 5. Infinite-Dimensional `ContinuousFullTwin` and `ContinuousQoIMap` Bridge -/
+
+/-- Spatial right-hand-side evolution operator
+$-(\mathbf{u} \cdot \nabla)\mathbf{u} + \frac{1}{Re}\nabla^2\mathbf{u} - \nabla p$
+for the non-dimensional 2D incompressible Navier–Stokes PDE (`Eq. (26)`, `main.tex:546`). -/
+@[expose] def cylinderNavierStokesVelocityRHS (Re : ℝ)
+    (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+    (p : EuclideanSpace ℝ (Fin 2) → ℝ) :
+    EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) :=
+  fun x ↦
+    -TauCeti.PDE.directionalConvection u u x + (1 / Re) • Laplacian.laplacian u x - gradient p x
+
+theorem cylinderNavierStokesVelocityRHS_def (Re : ℝ)
+    (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+    (p : EuclideanSpace ℝ (Fin 2) → ℝ) :
+    cylinderNavierStokesVelocityRHS Re u p =
+      fun x ↦
+        -TauCeti.PDE.directionalConvection u u x +
+          (1 / Re) • Laplacian.laplacian u x - gradient p x := rfl
+
+@[simp, grind =]
+theorem cylinderNavierStokesVelocityRHS_apply (Re : ℝ)
+    (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+    (p : EuclideanSpace ℝ (Fin 2) → ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
+    cylinderNavierStokesVelocityRHS Re u p x =
+      -TauCeti.PDE.directionalConvection u u x +
+        (1 / Re) • Laplacian.laplacian u x - gradient p x := rfl
+
+/-- Infinite-dimensional `ContinuousFullTwin` representation (`Eq. (1)`, `main.tex:188`) of the
+2D incompressible Navier–Stokes momentum operator on velocity fields
+`EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)` with parameters `(Re, p)`. -/
+@[expose] def cylinderNavierStokesContinuousTwin :
+    ContinuousFullTwin
+      (EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+      (ℝ × (EuclideanSpace ℝ (Fin 2) → ℝ)) where
+  rhs u param := cylinderNavierStokesVelocityRHS param.1 u param.2
+
+theorem cylinderNavierStokesContinuousTwin_def :
+    cylinderNavierStokesContinuousTwin =
+      ⟨fun u param ↦ cylinderNavierStokesVelocityRHS param.1 u param.2⟩ := rfl
+
+@[simp, grind =]
+theorem cylinderNavierStokesContinuousTwin_rhs (Re : ℝ)
+    (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+    (p : EuclideanSpace ℝ (Fin 2) → ℝ) :
+    cylinderNavierStokesContinuousTwin.rhs u (Re, p) =
+      cylinderNavierStokesVelocityRHS Re u p := rfl
+
+/-- Every classical cylinder Navier–Stokes solution `(u, p)` evolves pointwise on
+`I × cylinderFluidDomain` according to `cylinderNavierStokesContinuousTwin.rhs`. -/
+theorem IsCylinderNavierStokesSolution.hasDerivAt_velocity {Re : ℝ} {I : Set ℝ}
+    {u : ℝ × EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)}
+    {p : ℝ × EuclideanSpace ℝ (Fin 2) → ℝ}
+    (h : IsCylinderNavierStokesSolution Re I u p)
+    {t : ℝ} (ht : t ∈ I) {x : EuclideanSpace ℝ (Fin 2)} (hx : x ∈ cylinderFluidDomain) :
+    HasDerivAt (fun s ↦ u (s, x))
+      (cylinderNavierStokesContinuousTwin.rhs (fun y ↦ u (t, y)) (Re, fun y ↦ p (t, y)) x) t := by
+  have hns := (TauCeti.PDE.isClassicalNavierStokesOn_iff.mp h.isClassicalNavierStokesOn) t ht
+  rcases hns.2.2.2 x hx with ⟨hdiff, heq⟩
+  have hderiv :
+      deriv (fun s ↦ u (s, x)) t =
+        cylinderNavierStokesContinuousTwin.rhs
+          (fun y ↦ u (t, y)) (Re, fun y ↦ p (t, y)) x := by
+    have hzero :
+        deriv (fun s ↦ u (s, x)) t +
+          TauCeti.PDE.directionalConvection (fun y ↦ u (t, y)) (fun y ↦ u (t, y)) x -
+          (1 / Re) • Laplacian.laplacian (fun y ↦ u (t, y)) x +
+          gradient (fun y ↦ p (t, y)) x = 0 := heq
+    rw [cylinderNavierStokesContinuousTwin_rhs, cylinderNavierStokesVelocityRHS_apply]
+    calc
+      deriv (fun s ↦ u (s, x)) t
+          = deriv (fun s ↦ u (s, x)) t -
+              (deriv (fun s ↦ u (s, x)) t +
+                TauCeti.PDE.directionalConvection (fun y ↦ u (t, y)) (fun y ↦ u (t, y)) x -
+                (1 / Re) • Laplacian.laplacian (fun y ↦ u (t, y)) x +
+                gradient (fun y ↦ p (t, y)) x) := by rw [hzero, sub_zero]
+      _ = -TauCeti.PDE.directionalConvection (fun y ↦ u (t, y)) (fun y ↦ u (t, y)) x +
+            (1 / Re) • Laplacian.laplacian (fun y ↦ u (t, y)) x -
+            gradient (fun y ↦ p (t, y)) x := by abel
+  rw [← hderiv]
+  exact hdiff.hasDerivAt
+
+/-- Infinite-dimensional `ContinuousQoIMap` (`Eq. (3)`, `main.tex:216`) mapping a fluid
+velocity–pressure state `(u, p)` and physical flow scales `P` to the Case 1 drag and lift
+coefficient vector `(C_D, C_L) ∈ ℝ^2` (`Eq. (28)`, `main.tex:648`). -/
+@[expose] def cylinderCase1ContinuousQoI :
+    ContinuousQoIMap
+      ((EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2)) ×
+        (EuclideanSpace ℝ (Fin 2) → ℝ))
+      (EuclideanSpace ℝ (Fin 2))
+      CylinderFlowParameters where
+  eval up P :=
+    case1QoIVector P
+      (hydrodynamicForce fun x ↦ cauchyStressMatrix P.ν (up.2 x) (fderiv ℝ up.1 x))
+
+theorem cylinderCase1ContinuousQoI_def :
+    cylinderCase1ContinuousQoI =
+      ⟨fun up P ↦
+        case1QoIVector P
+          (hydrodynamicForce fun x ↦ cauchyStressMatrix P.ν (up.2 x) (fderiv ℝ up.1 x))⟩ :=
+  rfl
+
+@[simp, grind =]
+theorem cylinderCase1ContinuousQoI_eval
+    (u : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
+    (p : EuclideanSpace ℝ (Fin 2) → ℝ) (P : CylinderFlowParameters) :
+    cylinderCase1ContinuousQoI.eval (u, p) P =
+      case1QoIVector P
+        (hydrodynamicForce fun x ↦ cauchyStressMatrix P.ν (p x) (fderiv ℝ u x)) :=
+  rfl
+
+/-- On any steady uniform free-stream `(u, p) = ((1, 0)^T, p₀)`, the infinite-dimensional Case 1
+continuous QoI map evaluates to zero drag and zero lift `(0, 0)^T`. -/
+theorem uniformStream_cylinderCase1ContinuousQoI_eq_zero
+    (P : CylinderFlowParameters) (p₀ : ℝ) :
+    cylinderCase1ContinuousQoI.eval (fun _ ↦ !₂[1, 0], fun _ ↦ p₀) P = 0 := by
+  ext i
+  rw [cylinderCase1ContinuousQoI_eval _ _ P]
+  fin_cases i <;> simp [hydrodynamicForce_const_pressure_eq_zero]
+
+attribute [nolint defsWithUnderscore]
+  CylinderFlowParameters.uInf CylinderFlowParameters.L CylinderFlowParameters.ν
+  reynoldsNumber nonDimCylinderFlow benchmarkCylinderFlow100
+  cylinderRadius cylinderClosedDisk channelRectangle cylinderFluidDomain
+  inletBoundary outletBoundary topBoundary bottomBoundary cylinderSurface
+  IsCylinderNavierStokesSolution
+  spectralElementCount spectralPolyOrder spectralFullDim spectralTimeStep
+  cauchyStressMatrix outwardCircleNormal fluidOutwardNormal cylinderCirclePoint
+  hydrodynamicForce dragCoefficient liftCoefficient case1QoIVector
+  cylinderNavierStokesVelocityRHS cylinderNavierStokesContinuousTwin cylinderCase1ContinuousQoI
 
 end Papers.arxiv_2510_07549
 

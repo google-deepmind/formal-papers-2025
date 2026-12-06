@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -37,18 +37,19 @@ condition, and asymptotic Hájek dominance (`Parts/Supp_TDNN_HajekDominance.tex`
   `hoeffdingProjVar_one_tdnnKernel_eq`, `hoeffdingProjVar_one_tdnnKernel_bounds`: uniform
   non-cancellation of the TDNN selector combination (`lem:tdnn_selector_non_cancellation`) and
   $O(s_2(n)^{-1})$ first-projection variance bounds (`eq:tdnn_first_projection_target_rate`).
-- `tdnn_row_Lr`, `tdnn_hajek_dominance`: row-wise $L^r$ square-LLN condition (`lem:tdnn_row_Lr`)
-  and asymptotic Hájek dominance (`thm:TDNN_Hajek_Dominance`).
+- `tdnn_row_Lr_moment_bound`, `tdnn_row_Lr`, `tdnn_hajek_dominance`: quantitative $L^{r_\eta}$
+  bound and row-wise $L^r$ square-LLN condition (`lem:tdnn_row_Lr`), and asymptotic Hájek
+  dominance (`thm:TDNN_Hajek_Dominance`).
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Supp_TDNN_HajekDominance.tex`, `Parts/Main_TDNN.tex`) under
+From `arXiv:2509.12356` (`Parts/Supp_TDNN_HajekDominance.tex`, `Parts/Main_TDNN.tex`) under
 standard Lean axioms:
 
-- `\label{lem:tdnn_selector_non_cancellation}`: `tdnn_selector_non_cancellation`.
-- `\label{eq:tdnn_first_projection_target_rate}`: `hoeffdingProjVar_one_tdnnKernel_bounds`.
-- `\label{lem:tdnn_row_Lr}`: `tdnn_row_Lr`.
-- `\label{thm:TDNN_Hajek_Dominance}`: `tdnn_hajek_dominance`.
+- Lemma 19: `tdnn_selector_non_cancellation`.
+- Eq. (8.42): `hoeffdingProjVar_one_tdnnKernel_bounds`.
+- Lemma 20: `tdnn_row_Lr_moment_bound`, `tdnn_row_Lr`.
+- Theorem 4.1: `tdnn_hajek_dominance`.
 -/
 
 public section
@@ -413,13 +414,13 @@ theorem hoeffdingProjVar_one_tdnnKernel_bounds (hM : IsNprModel φ f μ σSq P_X
   obtain ⟨M_mu, hM_nn, hmu_bdd⟩ := hD.abs_mu_le_bound
   obtain ⟨W₁, W₂, hW₁, hW₂, hW⟩ := hK.tdnnWeight_bounds hM.hk
   obtain ⟨c_q, C_q, hc_q, hC_q, hq_bds⟩ := tdnn_selector_non_cancellation hM hK x
-  have hσhi_pos : 0 < hD.σSq_hi := by
+  have hσhi_pos : 0 < hD.σSqHi := by
     obtain ⟨u, hu⟩ := hD.ae_mem_support.exists
     exact hD.hσSq_lo.trans_le ((hD.σSq_bounds u hu).1.trans (hD.σSq_bounds u hu).2)
   let c : ℝ := hK.c
   have hc0 : 0 < c := hK.hc_pos
   let C_b : ℝ := 8 * W₁ ^ 2 * M_mu ^ 2 / c + 8 * W₂ ^ 2 * M_mu ^ 2
-  refine ⟨hD.σSq_lo * c_q, hD.σSq_hi * C_q + C_b + 1,
+  refine ⟨hD.σSqLo * c_q, hD.σSqHi * C_q + C_b + 1,
     mul_pos hD.hσSq_lo hc_q, by positivity, fun n ↦ ?_⟩
   have hs₁ : 1 ≤ s₁ n := hK.pos_s₁ n
   have hs₁₂ : s₁ n ≤ s₂ n := (hK.lt_s₁₂ n).le
@@ -463,17 +464,17 @@ theorem hoeffdingProjVar_one_tdnnKernel_bounds (hM : IsNprModel φ f μ σSq P_X
       (Eventually.of_forall fun u ↦ ?_)
     rw [Real.norm_of_nonneg (sq_nonneg _), ← sq_abs (q u)]
     exact pow_le_pow_left₀ (abs_nonneg _) (hq_abs_le u) 2
-  have hqσ_lo : hD.σSq_lo * (∫ u, q u ^ 2 ∂φ) ≤ ∫ u, q u ^ 2 * σSq u ∂φ := by
+  have hqσ_lo : hD.σSqLo * (∫ u, q u ^ 2 ∂φ) ≤ ∫ u, q u ^ 2 * σSq u ∂φ := by
     rw [← integral_const_mul]
     refine integral_mono_ae (hq2_int.const_mul _) hqσ_int ?_
     filter_upwards [hD.ae_mem_support] with u hu
-    rw [mul_comm hD.σSq_lo]
+    rw [mul_comm hD.σSqLo]
     exact mul_le_mul_of_nonneg_left (hD.σSq_bounds u hu).1 (sq_nonneg _)
-  have hqσ_hi : ∫ u, q u ^ 2 * σSq u ∂φ ≤ hD.σSq_hi * (∫ u, q u ^ 2 ∂φ) := by
+  have hqσ_hi : ∫ u, q u ^ 2 * σSq u ∂φ ≤ hD.σSqHi * (∫ u, q u ^ 2 ∂φ) := by
     rw [← integral_const_mul]
     refine integral_mono_ae hqσ_int (hq2_int.const_mul _) ?_
     filter_upwards [hD.ae_mem_support] with u hu
-    rw [mul_comm hD.σSq_hi]
+    rw [mul_comm hD.σSqHi]
     exact mul_le_mul_of_nonneg_left (hD.σSq_bounds u hu).2 (sq_nonneg _)
   have hb_nn : 0 ≤ ∫ u, b u ^ 2 ∂φ := integral_nonneg fun _ ↦ sq_nonneg _
   let a : ℝ := tdnnWeight1 (k := k) (s₁ n) (s₂ n) * ((s₁ n : ℝ) / (s₂ n : ℝ))
@@ -544,22 +545,22 @@ theorem hoeffdingProjVar_one_tdnnKernel_bounds (hM : IsNprModel φ f μ σSq P_X
       _ = C_b / (s₂ n : ℝ) := by
           dsimp only [C_b]; field_simp [hc0.ne', hs₂_pos.ne']; ring
   rw [hoeffdingProjVar_one_tdnnKernel_eq hM x hs₁ hs₁₂]
-  have hlo_final : hD.σSq_lo * c_q / (s₂ n : ℝ) ≤ ∫ u, q u ^ 2 * σSq u ∂φ := by
-    calc hD.σSq_lo * c_q / (s₂ n : ℝ) = hD.σSq_lo * (c_q / (s₂ n : ℝ)) := by ring
-      _ ≤ hD.σSq_lo * (∫ u, q u ^ 2 ∂φ) :=
+  have hlo_final : hD.σSqLo * c_q / (s₂ n : ℝ) ≤ ∫ u, q u ^ 2 * σSq u ∂φ := by
+    calc hD.σSqLo * c_q / (s₂ n : ℝ) = hD.σSqLo * (c_q / (s₂ n : ℝ)) := by ring
+      _ ≤ hD.σSqLo * (∫ u, q u ^ 2 ∂φ) :=
           mul_le_mul_of_nonneg_left (hq_bds n).1 hD.hσSq_lo.le
       _ ≤ ∫ u, q u ^ 2 * σSq u ∂φ := hqσ_lo
   have hhi_final : (∫ u, q u ^ 2 * σSq u ∂φ) + ∫ u, b u ^ 2 ∂φ ≤
-      (hD.σSq_hi * C_q + C_b + 1) / (s₂ n : ℝ) := by
-    have h1 : ∫ u, q u ^ 2 * σSq u ∂φ ≤ hD.σSq_hi * C_q / (s₂ n : ℝ) := by
-      calc ∫ u, q u ^ 2 * σSq u ∂φ ≤ hD.σSq_hi * (∫ u, q u ^ 2 ∂φ) := hqσ_hi
-        _ ≤ hD.σSq_hi * (C_q / (s₂ n : ℝ)) :=
+      (hD.σSqHi * C_q + C_b + 1) / (s₂ n : ℝ) := by
+    have h1 : ∫ u, q u ^ 2 * σSq u ∂φ ≤ hD.σSqHi * C_q / (s₂ n : ℝ) := by
+      calc ∫ u, q u ^ 2 * σSq u ∂φ ≤ hD.σSqHi * (∫ u, q u ^ 2 ∂φ) := hqσ_hi
+        _ ≤ hD.σSqHi * (C_q / (s₂ n : ℝ)) :=
             mul_le_mul_of_nonneg_left (hq_bds n).2 hσhi_pos.le
-        _ = hD.σSq_hi * C_q / (s₂ n : ℝ) := by ring
+        _ = hD.σSqHi * C_q / (s₂ n : ℝ) := by ring
     calc (∫ u, q u ^ 2 * σSq u ∂φ) + ∫ u, b u ^ 2 ∂φ
-        ≤ hD.σSq_hi * C_q / (s₂ n : ℝ) + C_b / (s₂ n : ℝ) := add_le_add h1 hb_hi
-      _ = (hD.σSq_hi * C_q + C_b) / (s₂ n : ℝ) := (add_div _ _ _).symm
-      _ ≤ (hD.σSq_hi * C_q + C_b + 1) / (s₂ n : ℝ) :=
+        ≤ hD.σSqHi * C_q / (s₂ n : ℝ) + C_b / (s₂ n : ℝ) := add_le_add h1 hb_hi
+      _ = (hD.σSqHi * C_q + C_b) / (s₂ n : ℝ) := (add_div _ _ _).symm
+      _ ≤ (hD.σSqHi * C_q + C_b + 1) / (s₂ n : ℝ) :=
           div_le_div_of_nonneg_right (by linarith) hs₂_pos.le
   exact ⟨by linarith, hhi_final⟩
 
@@ -602,7 +603,7 @@ private lemma integral_abs_hoeffdingKernel_one_dnnKernel_rpow_le
         |hoeffdingKernel P_XY (Measure.dirac ()) s (dnnKernel x) 1 (fun _ ↦ z)| ^ (2 * r)) P_XY ∧
       ∫ z : EuclideanSpace ℝ (Fin k) × ℝ,
         |hoeffdingKernel P_XY (Measure.dirac ()) s (dnnKernel x) 1 (fun _ ↦ z)| ^ (2 * r) ∂P_XY ≤
-        ((2 : ℝ) ^ (2 * r) * ((2 : ℝ) ^ (2 * r) * (1 + hR.C_Y + M_mu ^ (2 * r)) +
+        ((2 : ℝ) ^ (2 * r) * ((2 : ℝ) ^ (2 * r) * (1 + hR.cY + M_mu ^ (2 * r)) +
           (2 * M_mu) ^ (2 * r - 2) * (4 * M_mu ^ 2))) / (s : ℝ) := by
   have := hM.prob_φ; have := hM.prob_P_XY
   let r : ℝ := 1 + min hR.η 2 / 2
@@ -671,8 +672,8 @@ private lemma integral_abs_hoeffdingKernel_one_dnnKernel_rpow_le
     rw [hcast] at hpos ⊢
     exact inv_anti₀ hpos (by nlinarith [Nat.cast_nonneg (α := ℝ) (s - 1)])
   have herr_num_le : ∫ z, g z.1 * |z.2 - μ z.1| ^ (2 * r) ∂P_XY ≤
-      (2 : ℝ) ^ (2 * r) * (1 + hR.C_Y + M_mu ^ (2 * r)) / ((2 * s - 1 : ℕ) : ℝ) := by
-    have hC_nn : 0 ≤ (2 : ℝ) ^ (2 * r) * (1 + hR.C_Y + M_mu ^ (2 * r)) :=
+      (2 : ℝ) ^ (2 * r) * (1 + hR.cY + M_mu ^ (2 * r)) / ((2 * s - 1 : ℕ) : ℝ) := by
+    have hC_nn : 0 ≤ (2 : ℝ) ^ (2 * r) * (1 + hR.cY + M_mu ^ (2 * r)) :=
       mul_nonneg (Real.rpow_nonneg zero_le_two _)
         (add_nonneg (add_nonneg zero_le_one hR.hCY) (Real.rpow_nonneg hM_nn _))
     exact herr_le.trans ((mul_le_mul_of_nonneg_left hq_int_le hC_nn).trans_eq
@@ -714,7 +715,7 @@ private lemma integral_abs_hoeffdingKernel_one_dnnKernel_rpow_le
       _ = (2 * M_mu) ^ (2 * r - 2) * (4 * M_mu ^ 2) / ((2 * s - 1 : ℕ) : ℝ) := by ring
   have hs_pos : (0 : ℝ) < (s : ℝ) := Nat.cast_pos.mpr hs
   have hs_le_2s1 : (s : ℝ) ≤ ((2 * s - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : s ≤ 2 * s - 1)
-  have hnum_nn : 0 ≤ (2 : ℝ) ^ (2 * r) * ((2 : ℝ) ^ (2 * r) * (1 + hR.C_Y + M_mu ^ (2 * r)) +
+  have hnum_nn : 0 ≤ (2 : ℝ) ^ (2 * r) * ((2 : ℝ) ^ (2 * r) * (1 + hR.cY + M_mu ^ (2 * r)) +
       (2 * M_mu) ^ (2 * r - 2) * (4 * M_mu ^ 2)) :=
     mul_nonneg (Real.rpow_nonneg zero_le_two _)
       (add_nonneg (mul_nonneg (Real.rpow_nonneg zero_le_two _)
@@ -727,52 +728,24 @@ private lemma integral_abs_hoeffdingKernel_one_dnnKernel_rpow_le
     _ = (2 : ℝ) ^ (2 * r) * ((∫ z, g z.1 * |z.2 - μ z.1| ^ (2 * r) ∂P_XY) +
           ∫ z, |b z.1| ^ (2 * r) ∂P_XY) := by
         rw [integral_const_mul, integral_add herr_int hb_rpow_int]
-    _ ≤ (2 : ℝ) ^ (2 * r) * (((2 : ℝ) ^ (2 * r) * (1 + hR.C_Y + M_mu ^ (2 * r)) +
+    _ ≤ (2 : ℝ) ^ (2 * r) * (((2 : ℝ) ^ (2 * r) * (1 + hR.cY + M_mu ^ (2 * r)) +
           (2 * M_mu) ^ (2 * r - 2) * (4 * M_mu ^ 2)) / ((2 * s - 1 : ℕ) : ℝ)) := by
         refine mul_le_mul_of_nonneg_left ?_ (Real.rpow_nonneg zero_le_two _)
         exact (add_le_add herr_num_le hb_rpow_le).trans_eq (add_div _ _ _).symm
-    _ = ((2 : ℝ) ^ (2 * r) * ((2 : ℝ) ^ (2 * r) * (1 + hR.C_Y + M_mu ^ (2 * r)) +
+    _ = ((2 : ℝ) ^ (2 * r) * ((2 : ℝ) ^ (2 * r) * (1 + hR.cY + M_mu ^ (2 * r)) +
           (2 * M_mu) ^ (2 * r - 2) * (4 * M_mu ^ 2))) / ((2 * s - 1 : ℕ) : ℝ) := by ring
-    _ ≤ ((2 : ℝ) ^ (2 * r) * ((2 : ℝ) ^ (2 * r) * (1 + hR.C_Y + M_mu ^ (2 * r)) +
+    _ ≤ ((2 : ℝ) ^ (2 * r) * ((2 : ℝ) ^ (2 * r) * (1 + hR.cY + M_mu ^ (2 * r)) +
           (2 * M_mu) ^ (2 * r - 2) * (4 * M_mu ^ 2))) / (s : ℝ) :=
         div_le_div_of_nonneg_left hnum_nn hs_pos hs_le_2s1
 
-/-- Verification of the row-wise $L^r$ square-LLN condition (`lem:tdnn_row_Lr`) for the
-two-scale TDNN kernel. -/
-theorem tdnn_row_Lr (hM : IsNprModel φ f μ σSq P_XY)
+/-- Quantitative $L^{r_\eta}$ moment bound from `lem:tdnn_row_Lr`:
+$\mathbb{E}[(h_{\mathfrak S}^{(1)}(x; Z_1)^2 / \zeta_{\mathfrak S}^1(x))^{r_\eta}]
+\lesssim s_2^{r_\eta - 1}$ for $r_\eta = 1 + \frac{1}{2}\min\{\eta, 2\}$. -/
+theorem tdnn_row_Lr_moment_bound (hM : IsNprModel φ f μ σSq P_XY)
     (hD : IsTdnnVarianceDesign φ f μ σSq) (hR : IsResponseMomentCondition φ P_XY)
-    {s₁ s₂ : ℕ → ℕ} (hK : IsKernelOrderRatio s₁ s₂) (x : EuclideanSpace ℝ (Fin k))
-    (hs₂_o : Tendsto (fun n : ℕ ↦ (s₂ n : ℝ) / (n : ℝ)) atTop (𝓝 0)) :
-    IsRowLrCondition s₂ (fun _ ↦ P_XY) (fun _ ↦ Measure.dirac ())
-      (fun n ↦ tdnnKernel (k := k) (s₁ n) (s₂ n) x) := by
-  have := hM.prob_φ; have := hM.prob_P_XY
-  obtain ⟨M_mu, hM_nn, hmu_bdd⟩ := hD.abs_mu_le_bound
-  obtain ⟨W₁, W₂, hW₁, hW₂, hW⟩ := hK.tdnnWeight_bounds hM.hk
-  obtain ⟨c₁, _, hc₁_pos, _, hζ₁_bds⟩ := hoeffdingProjVar_one_tdnnKernel_bounds hM hD hK x
-  have hζ₁_pos : ∀ᶠ n in atTop,
-      0 < hoeffdingProjVar P_XY (Measure.dirac ()) (s₂ n)
-        (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 := by
-    refine Eventually.of_forall fun n ↦ ?_
-    have hs₂_pos : (0 : ℝ) < (s₂ n : ℝ) :=
-      Nat.cast_pos.mpr (by have := hK.pos_s₁ n; have := hK.lt_s₁₂ n; omega)
-    exact lt_of_lt_of_le (div_pos hc₁_pos hs₂_pos) (hζ₁_bds n).1
-  let r : ℝ := 1 + min hR.η 2 / 2
-  have hr1 : 1 < r := by dsimp only [r]; linarith [lt_min hR.hη zero_lt_two]
-  have hr2 : r ≤ 2 := by dsimp only [r]; linarith [min_le_right hR.η 2]
-  have h2r_pos : 0 < 2 * r := by linarith
-  let K_dnn : ℝ := (2 : ℝ) ^ (2 * r) * ((2 : ℝ) ^ (2 * r) * (1 + hR.C_Y + M_mu ^ (2 * r)) +
-    (2 * M_mu) ^ (2 * r - 2) * (4 * M_mu ^ 2))
-  let K_tdnn : ℝ := (2 : ℝ) ^ (2 * r) * (W₁ ^ (2 * r) + W₂ ^ (2 * r)) * K_dnn
-  have hK_dnn_nn : 0 ≤ K_dnn :=
-    mul_nonneg (Real.rpow_nonneg zero_le_two _)
-      (add_nonneg (mul_nonneg (Real.rpow_nonneg zero_le_two _)
-        (add_nonneg (add_nonneg zero_le_one hR.hCY) (Real.rpow_nonneg hM_nn _)))
-        (mul_nonneg (Real.rpow_nonneg (mul_nonneg zero_le_two hM_nn) _) (by positivity)))
-  have hK_tdnn_nn : 0 ≤ K_tdnn :=
-    mul_nonneg (mul_nonneg (Real.rpow_nonneg zero_le_two _)
-      (add_nonneg (Real.rpow_nonneg hW₁ _) (Real.rpow_nonneg (by linarith : 0 ≤ W₂) _)))
-      hK_dnn_nn
-  have hstep : ∀ n : ℕ,
+    {s₁ s₂ : ℕ → ℕ} (hK : IsKernelOrderRatio s₁ s₂) (x : EuclideanSpace ℝ (Fin k)) :
+    ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
+      let r : ℝ := 1 + min hR.η 2 / 2
       Integrable (fun z : EuclideanSpace ℝ (Fin k) × ℝ ↦
         (hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
             (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z) ^ 2 /
@@ -783,147 +756,191 @@ theorem tdnn_row_Lr (hM : IsNprModel φ f μ σSq P_XY)
             (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z) ^ 2 /
           hoeffdingProjVar P_XY (Measure.dirac ()) (s₂ n)
             (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1) ^ r ∂P_XY ≤
-        (K_tdnn / c₁ ^ r) * (s₂ n : ℝ) ^ (r - 1) := by
-    intro n
-    have hs₁ : 1 ≤ s₁ n := hK.pos_s₁ n
-    have hs₁₂ : s₁ n ≤ s₂ n := (hK.lt_s₁₂ n).le
-    have hs₂ : 1 ≤ s₂ n := hs₁.trans hs₁₂
-    have hs₁_pos : (0 : ℝ) < (s₁ n : ℝ) := Nat.cast_pos.mpr hs₁
-    have hs₂_pos : (0 : ℝ) < (s₂ n : ℝ) := Nat.cast_pos.mpr hs₂
-    let ζ₁ : ℝ := hoeffdingProjVar P_XY (Measure.dirac ()) (s₂ n)
-      (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1
-    have hζn : 0 < ζ₁ := lt_of_lt_of_le (div_pos hc₁_pos hs₂_pos) (hζ₁_bds n).1
-    let a : ℝ := tdnnWeight1 (k := k) (s₁ n) (s₂ n) * ((s₁ n : ℝ) / (s₂ n : ℝ))
-    let w₂ : ℝ := tdnnWeight2 (k := k) (s₁ n) (s₂ n)
-    have h1 := integral_abs_hoeffdingKernel_one_dnnKernel_rpow_le hM hR hM_nn hmu_bdd x hs₁
-    have h2 := integral_abs_hoeffdingKernel_one_dnnKernel_rpow_le hM hR hM_nn hmu_bdd x hs₂
-    have hdom_int : Integrable (fun z : EuclideanSpace ℝ (Fin k) × ℝ ↦
+        C * (s₂ n : ℝ) ^ (r - 1) := by
+  have := hM.prob_φ; have := hM.prob_P_XY
+  obtain ⟨M_mu, hM_nn, hmu_bdd⟩ := hD.abs_mu_le_bound
+  obtain ⟨W₁, W₂, hW₁, hW₂, hW⟩ := hK.tdnnWeight_bounds hM.hk
+  obtain ⟨c₁, _, hc₁_pos, _, hζ₁_bds⟩ := hoeffdingProjVar_one_tdnnKernel_bounds hM hD hK x
+  let r : ℝ := 1 + min hR.η 2 / 2
+  have hr1 : 1 < r := by dsimp only [r]; linarith [lt_min hR.hη zero_lt_two]
+  have h2r_pos : 0 < 2 * r := by linarith
+  let K_dnn : ℝ := (2 : ℝ) ^ (2 * r) * ((2 : ℝ) ^ (2 * r) * (1 + hR.cY + M_mu ^ (2 * r)) +
+    (2 * M_mu) ^ (2 * r - 2) * (4 * M_mu ^ 2))
+  let K_tdnn : ℝ := (2 : ℝ) ^ (2 * r) * (W₁ ^ (2 * r) + W₂ ^ (2 * r)) * K_dnn
+  have hK_dnn_pos : 0 < K_dnn := by
+    have h1 : 0 < 1 + hR.cY + M_mu ^ (2 * r) := by
+      have := hR.hCY; positivity
+    have h2 : 0 ≤ (2 * M_mu) ^ (2 * r - 2) * (4 * M_mu ^ 2) := by positivity
+    exact mul_pos (Real.rpow_pos_of_pos zero_lt_two _)
+      (add_pos_of_pos_of_nonneg (mul_pos (Real.rpow_pos_of_pos zero_lt_two _) h1) h2)
+  have hK_dnn_nn : 0 ≤ K_dnn := hK_dnn_pos.le
+  have hW_sum_pos : 0 < W₁ ^ (2 * r) + W₂ ^ (2 * r) :=
+    add_pos_of_nonneg_of_pos (Real.rpow_nonneg hW₁ _) (Real.rpow_pos_of_pos (by linarith) _)
+  have hK_tdnn_pos : 0 < K_tdnn :=
+    mul_pos (mul_pos (Real.rpow_pos_of_pos zero_lt_two _) hW_sum_pos) hK_dnn_pos
+  have hK_tdnn_nn : 0 ≤ K_tdnn := hK_tdnn_pos.le
+  refine ⟨K_tdnn / c₁ ^ r, div_pos hK_tdnn_pos (Real.rpow_pos_of_pos hc₁_pos r), fun n ↦ ?_⟩
+  have hs₁ : 1 ≤ s₁ n := hK.pos_s₁ n
+  have hs₁₂ : s₁ n ≤ s₂ n := (hK.lt_s₁₂ n).le
+  have hs₂ : 1 ≤ s₂ n := hs₁.trans hs₁₂
+  have hs₁_pos : (0 : ℝ) < (s₁ n : ℝ) := Nat.cast_pos.mpr hs₁
+  have hs₂_pos : (0 : ℝ) < (s₂ n : ℝ) := Nat.cast_pos.mpr hs₂
+  let ζ₁ : ℝ := hoeffdingProjVar P_XY (Measure.dirac ()) (s₂ n)
+    (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1
+  have hζn : 0 < ζ₁ := lt_of_lt_of_le (div_pos hc₁_pos hs₂_pos) (hζ₁_bds n).1
+  let a : ℝ := tdnnWeight1 (k := k) (s₁ n) (s₂ n) * ((s₁ n : ℝ) / (s₂ n : ℝ))
+  let w₂ : ℝ := tdnnWeight2 (k := k) (s₁ n) (s₂ n)
+  have h1 := integral_abs_hoeffdingKernel_one_dnnKernel_rpow_le hM hR hM_nn hmu_bdd x hs₁
+  have h2 := integral_abs_hoeffdingKernel_one_dnnKernel_rpow_le hM hR hM_nn hmu_bdd x hs₂
+  have hdom_int : Integrable (fun z : EuclideanSpace ℝ (Fin k) × ℝ ↦
+      ((2 : ℝ) ^ (2 * r) / ζ₁ ^ r) *
+        (|a| ^ (2 * r) * |hoeffdingKernel P_XY (Measure.dirac ()) (s₁ n) (dnnKernel x) 1
+            (fun _ ↦ z)| ^ (2 * r) +
+          |w₂| ^ (2 * r) * |hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n) (dnnKernel x) 1
+            (fun _ ↦ z)| ^ (2 * r))) P_XY :=
+    ((h1.1.const_mul _).add (h2.1.const_mul _)).const_mul _
+  have hk_meas : Measurable (fun z : EuclideanSpace ℝ (Fin k) × ℝ ↦
+      hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
+        (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z)) :=
+    (measurable_hoeffdingKernel P_XY (Measure.dirac ())
+      ((measurable_tdnnKernel (s₁ n) (s₂ n) x).comp measurable_fst) 1).comp
+      (measurable_pi_iff.mpr fun _ ↦ measurable_id)
+  have hr_rew : ∀ z : EuclideanSpace ℝ (Fin k) × ℝ,
+      (hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
+          (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z) ^ 2 / ζ₁) ^ r =
+        |hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
+          (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z)| ^ (2 * r) / ζ₁ ^ r :=
+    fun z ↦ by
+      rw [Real.div_rpow (sq_nonneg _) hζn.le, ← sq_abs, ← Real.rpow_two,
+        ← Real.rpow_mul (abs_nonneg _), mul_comm 2 r]
+  have hpt_le : ∀ z : EuclideanSpace ℝ (Fin k) × ℝ,
+      (hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
+          (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z) ^ 2 / ζ₁) ^ r ≤
         ((2 : ℝ) ^ (2 * r) / ζ₁ ^ r) *
           (|a| ^ (2 * r) * |hoeffdingKernel P_XY (Measure.dirac ()) (s₁ n) (dnnKernel x) 1
               (fun _ ↦ z)| ^ (2 * r) +
             |w₂| ^ (2 * r) * |hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n) (dnnKernel x) 1
-              (fun _ ↦ z)| ^ (2 * r))) P_XY :=
-      ((h1.1.const_mul _).add (h2.1.const_mul _)).const_mul _
-    have hk_meas : Measurable (fun z : EuclideanSpace ℝ (Fin k) × ℝ ↦
-        hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
-          (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z)) :=
-      (measurable_hoeffdingKernel P_XY (Measure.dirac ())
-        ((measurable_tdnnKernel (s₁ n) (s₂ n) x).comp measurable_fst) 1).comp
-        (measurable_pi_iff.mpr fun _ ↦ measurable_id)
-    have hr_rew : ∀ z : EuclideanSpace ℝ (Fin k) × ℝ,
-        (hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
-            (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z) ^ 2 / ζ₁) ^ r =
-          |hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
-            (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z)| ^ (2 * r) / ζ₁ ^ r :=
-      fun z ↦ by
-        rw [Real.div_rpow (sq_nonneg _) hζn.le, ← sq_abs, ← Real.rpow_two,
-          ← Real.rpow_mul (abs_nonneg _), mul_comm 2 r]
-    have hpt_le : ∀ z : EuclideanSpace ℝ (Fin k) × ℝ,
-        (hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
-            (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z) ^ 2 / ζ₁) ^ r ≤
-          ((2 : ℝ) ^ (2 * r) / ζ₁ ^ r) *
+              (fun _ ↦ z)| ^ (2 * r)) := fun z ↦ by
+    rw [hr_rew z, hoeffdingKernel_one_tdnnKernel_eq_linear hM x hs₁ hs₁₂ z, div_eq_mul_inv]
+    have htri := abs_add_rpow_le_tdnn
+      (a := a * hoeffdingKernel P_XY (Measure.dirac ()) (s₁ n) (dnnKernel x) 1 (fun _ ↦ z))
+      (b := w₂ * hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n) (dnnKernel x) 1 (fun _ ↦ z))
+      h2r_pos.le
+    rw [abs_mul a, abs_mul w₂, Real.mul_rpow (abs_nonneg _) (abs_nonneg _),
+      Real.mul_rpow (abs_nonneg _) (abs_nonneg _)] at htri
+    calc |a * hoeffdingKernel P_XY (Measure.dirac ()) (s₁ n) (dnnKernel x) 1 (fun _ ↦ z) +
+            w₂ * hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n) (dnnKernel x) 1 (fun _ ↦ z)| ^
+            (2 * r) * (ζ₁ ^ r)⁻¹
+        ≤ ((2 : ℝ) ^ (2 * r) * (|a| ^ (2 * r) *
+            |hoeffdingKernel P_XY (Measure.dirac ()) (s₁ n) (dnnKernel x) 1 (fun _ ↦ z)| ^
+              (2 * r) +
+            |w₂| ^ (2 * r) *
+            |hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n) (dnnKernel x) 1 (fun _ ↦ z)| ^
+              (2 * r))) * (ζ₁ ^ r)⁻¹ :=
+          mul_le_mul_of_nonneg_right htri (inv_nonneg.mpr (Real.rpow_nonneg hζn.le _))
+      _ = ((2 : ℝ) ^ (2 * r) / ζ₁ ^ r) * _ := by ring
+  have hk_r_int : Integrable (fun z : EuclideanSpace ℝ (Fin k) × ℝ ↦
+      (hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
+        (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z) ^ 2 / ζ₁) ^ r) P_XY := by
+    refine hdom_int.mono
+      ((((hk_meas.pow_const 2).div_const ζ₁).pow_const r).aestronglyMeasurable)
+      (Eventually.of_forall fun z ↦ ?_)
+    rw [Real.norm_of_nonneg (Real.rpow_nonneg (div_nonneg (sq_nonneg _) hζn.le) _),
+      Real.norm_of_nonneg (mul_nonneg (div_nonneg (Real.rpow_nonneg zero_le_two _)
+        (Real.rpow_nonneg hζn.le _)) (add_nonneg
+          (mul_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _))
+          (mul_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _))))]
+    exact hpt_le z
+  have hρ_le1 : (s₁ n : ℝ) / (s₂ n : ℝ) ≤ 1 := (div_le_one hs₂_pos).mpr (by exact_mod_cast hs₁₂)
+  have hρ_pow_le : ((s₁ n : ℝ) / (s₂ n : ℝ)) ^ (2 * r) ≤ (s₁ n : ℝ) / (s₂ n : ℝ) :=
+    Real.rpow_le_self_of_le_one (div_nonneg hs₁_pos.le hs₂_pos.le) hρ_le1 (by linarith)
+  have ha_pow_le : |a| ^ (2 * r) ≤ W₁ ^ (2 * r) * ((s₁ n : ℝ) / (s₂ n : ℝ)) := by
+    have ha_abs : |a| = |tdnnWeight1 (k := k) (s₁ n) (s₂ n)| * ((s₁ n : ℝ) / (s₂ n : ℝ)) := by
+      dsimp only [a]; rw [abs_mul, abs_of_nonneg (div_nonneg hs₁_pos.le hs₂_pos.le)]
+    rw [ha_abs, Real.mul_rpow (abs_nonneg _) (div_nonneg hs₁_pos.le hs₂_pos.le)]
+    exact mul_le_mul (Real.rpow_le_rpow (abs_nonneg _) (hW n).1 h2r_pos.le) hρ_pow_le
+      (Real.rpow_nonneg (div_nonneg hs₁_pos.le hs₂_pos.le) _)
+      (Real.rpow_nonneg hW₁ _)
+  have hw2_pow_le : |w₂| ^ (2 * r) ≤ W₂ ^ (2 * r) :=
+    Real.rpow_le_rpow (abs_nonneg _) (hW n).2 h2r_pos.le
+  have hterm1_le : |a| ^ (2 * r) * (K_dnn / (s₁ n : ℝ)) ≤
+    W₁ ^ (2 * r) * (K_dnn / (s₂ n : ℝ)) := by
+    calc |a| ^ (2 * r) * (K_dnn / (s₁ n : ℝ))
+        ≤ (W₁ ^ (2 * r) * ((s₁ n : ℝ) / (s₂ n : ℝ))) * (K_dnn / (s₁ n : ℝ)) :=
+          mul_le_mul_of_nonneg_right ha_pow_le (div_nonneg hK_dnn_nn hs₁_pos.le)
+      _ = W₁ ^ (2 * r) * (K_dnn / (s₂ n : ℝ)) := by field_simp [hs₁_pos.ne', hs₂_pos.ne']
+  have hζ_rpow_lo : c₁ ^ r / (s₂ n : ℝ) ^ r ≤ ζ₁ ^ r := by
+    rw [← Real.div_rpow hc₁_pos.le hs₂_pos.le]
+    exact Real.rpow_le_rpow (div_nonneg hc₁_pos.le hs₂_pos.le) (hζ₁_bds n).1 (by linarith)
+  have hint_le : ∫ z, (hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
+        (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z) ^ 2 / ζ₁) ^ r ∂P_XY ≤
+      (K_tdnn / (s₂ n : ℝ)) / (c₁ ^ r / (s₂ n : ℝ) ^ r) := by
+    calc ∫ z, (hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
+          (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z) ^ 2 / ζ₁) ^ r ∂P_XY
+        ≤ ∫ z, ((2 : ℝ) ^ (2 * r) / ζ₁ ^ r) *
             (|a| ^ (2 * r) * |hoeffdingKernel P_XY (Measure.dirac ()) (s₁ n) (dnnKernel x) 1
                 (fun _ ↦ z)| ^ (2 * r) +
               |w₂| ^ (2 * r) * |hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n) (dnnKernel x) 1
-                (fun _ ↦ z)| ^ (2 * r)) := fun z ↦ by
-      rw [hr_rew z, hoeffdingKernel_one_tdnnKernel_eq_linear hM x hs₁ hs₁₂ z, div_eq_mul_inv]
-      have htri := abs_add_rpow_le_tdnn
-        (a := a * hoeffdingKernel P_XY (Measure.dirac ()) (s₁ n) (dnnKernel x) 1 (fun _ ↦ z))
-        (b := w₂ * hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n) (dnnKernel x) 1 (fun _ ↦ z))
-        h2r_pos.le
-      rw [abs_mul a, abs_mul w₂, Real.mul_rpow (abs_nonneg _) (abs_nonneg _),
-        Real.mul_rpow (abs_nonneg _) (abs_nonneg _)] at htri
-      calc |a * hoeffdingKernel P_XY (Measure.dirac ()) (s₁ n) (dnnKernel x) 1 (fun _ ↦ z) +
-              w₂ * hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n) (dnnKernel x) 1 (fun _ ↦ z)| ^
-              (2 * r) * (ζ₁ ^ r)⁻¹
-          ≤ ((2 : ℝ) ^ (2 * r) * (|a| ^ (2 * r) *
-              |hoeffdingKernel P_XY (Measure.dirac ()) (s₁ n) (dnnKernel x) 1 (fun _ ↦ z)| ^
-                (2 * r) +
-              |w₂| ^ (2 * r) *
-              |hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n) (dnnKernel x) 1 (fun _ ↦ z)| ^
-                (2 * r))) * (ζ₁ ^ r)⁻¹ :=
-            mul_le_mul_of_nonneg_right htri (inv_nonneg.mpr (Real.rpow_nonneg hζn.le _))
-        _ = ((2 : ℝ) ^ (2 * r) / ζ₁ ^ r) * _ := by ring
-    have hk_r_int : Integrable (fun z : EuclideanSpace ℝ (Fin k) × ℝ ↦
-        (hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
-          (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z) ^ 2 / ζ₁) ^ r) P_XY := by
-      refine hdom_int.mono
-        ((((hk_meas.pow_const 2).div_const ζ₁).pow_const r).aestronglyMeasurable)
-        (Eventually.of_forall fun z ↦ ?_)
-      rw [Real.norm_of_nonneg (Real.rpow_nonneg (div_nonneg (sq_nonneg _) hζn.le) _),
-        Real.norm_of_nonneg (mul_nonneg (div_nonneg (Real.rpow_nonneg zero_le_two _)
-          (Real.rpow_nonneg hζn.le _)) (add_nonneg
-            (mul_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _))
-            (mul_nonneg (Real.rpow_nonneg (abs_nonneg _) _) (Real.rpow_nonneg (abs_nonneg _) _))))]
-      exact hpt_le z
-    have hρ_le1 : (s₁ n : ℝ) / (s₂ n : ℝ) ≤ 1 := (div_le_one hs₂_pos).mpr (by exact_mod_cast hs₁₂)
-    have hρ_pow_le : ((s₁ n : ℝ) / (s₂ n : ℝ)) ^ (2 * r) ≤ (s₁ n : ℝ) / (s₂ n : ℝ) :=
-      Real.rpow_le_self_of_le_one (div_nonneg hs₁_pos.le hs₂_pos.le) hρ_le1 (by linarith)
-    have ha_pow_le : |a| ^ (2 * r) ≤ W₁ ^ (2 * r) * ((s₁ n : ℝ) / (s₂ n : ℝ)) := by
-      have ha_abs : |a| = |tdnnWeight1 (k := k) (s₁ n) (s₂ n)| * ((s₁ n : ℝ) / (s₂ n : ℝ)) := by
-        dsimp only [a]; rw [abs_mul, abs_of_nonneg (div_nonneg hs₁_pos.le hs₂_pos.le)]
-      rw [ha_abs, Real.mul_rpow (abs_nonneg _) (div_nonneg hs₁_pos.le hs₂_pos.le)]
-      exact mul_le_mul (Real.rpow_le_rpow (abs_nonneg _) (hW n).1 h2r_pos.le) hρ_pow_le
-        (Real.rpow_nonneg (div_nonneg hs₁_pos.le hs₂_pos.le) _)
-        (Real.rpow_nonneg hW₁ _)
-    have hw2_pow_le : |w₂| ^ (2 * r) ≤ W₂ ^ (2 * r) :=
-      Real.rpow_le_rpow (abs_nonneg _) (hW n).2 h2r_pos.le
-    have hterm1_le : |a| ^ (2 * r) * (K_dnn / (s₁ n : ℝ)) ≤
-      W₁ ^ (2 * r) * (K_dnn / (s₂ n : ℝ)) := by
-      calc |a| ^ (2 * r) * (K_dnn / (s₁ n : ℝ))
-          ≤ (W₁ ^ (2 * r) * ((s₁ n : ℝ) / (s₂ n : ℝ))) * (K_dnn / (s₁ n : ℝ)) :=
-            mul_le_mul_of_nonneg_right ha_pow_le (div_nonneg hK_dnn_nn hs₁_pos.le)
-        _ = W₁ ^ (2 * r) * (K_dnn / (s₂ n : ℝ)) := by field_simp [hs₁_pos.ne', hs₂_pos.ne']
-    have hζ_rpow_lo : c₁ ^ r / (s₂ n : ℝ) ^ r ≤ ζ₁ ^ r := by
-      rw [← Real.div_rpow hc₁_pos.le hs₂_pos.le]
-      exact Real.rpow_le_rpow (div_nonneg hc₁_pos.le hs₂_pos.le) (hζ₁_bds n).1 (by linarith)
-    have hint_le : ∫ z, (hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
-          (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z) ^ 2 / ζ₁) ^ r ∂P_XY ≤
-        (K_tdnn / (s₂ n : ℝ)) / (c₁ ^ r / (s₂ n : ℝ) ^ r) := by
-      calc ∫ z, (hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n)
-            (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 (fun _ ↦ z) ^ 2 / ζ₁) ^ r ∂P_XY
-          ≤ ∫ z, ((2 : ℝ) ^ (2 * r) / ζ₁ ^ r) *
-              (|a| ^ (2 * r) * |hoeffdingKernel P_XY (Measure.dirac ()) (s₁ n) (dnnKernel x) 1
-                  (fun _ ↦ z)| ^ (2 * r) +
-                |w₂| ^ (2 * r) * |hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n) (dnnKernel x) 1
-                  (fun _ ↦ z)| ^ (2 * r)) ∂P_XY :=
-            integral_mono hk_r_int hdom_int hpt_le
-        _ = ((2 : ℝ) ^ (2 * r) / ζ₁ ^ r) *
-              (|a| ^ (2 * r) * (∫ z, |hoeffdingKernel P_XY (Measure.dirac ()) (s₁ n) (dnnKernel x) 1
-                  (fun _ ↦ z)| ^ (2 * r) ∂P_XY) +
-                |w₂| ^ (2 * r) * (∫ z,
-                  |hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n) (dnnKernel x) 1
-                  (fun _ ↦ z)| ^ (2 * r) ∂P_XY)) := by
-            rw [integral_const_mul, integral_add (h1.1.const_mul _) (h2.1.const_mul _),
-              integral_const_mul, integral_const_mul]
-        _ ≤ ((2 : ℝ) ^ (2 * r) / ζ₁ ^ r) *
-              (W₁ ^ (2 * r) * (K_dnn / (s₂ n : ℝ)) + W₂ ^ (2 * r) * (K_dnn / (s₂ n : ℝ))) := by
-            refine mul_le_mul_of_nonneg_left ?_ (div_nonneg (Real.rpow_nonneg zero_le_two _)
-              (Real.rpow_nonneg hζn.le _))
-            exact add_le_add
-              ((mul_le_mul_of_nonneg_left h1.2 (Real.rpow_nonneg (abs_nonneg _) _)).trans
-                hterm1_le)
-              (mul_le_mul hw2_pow_le h2.2
-                (integral_nonneg fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _)
-                (Real.rpow_nonneg (by linarith : 0 ≤ W₂) _))
-        _ = (K_tdnn / (s₂ n : ℝ)) / ζ₁ ^ r := by dsimp only [K_tdnn]; ring
-        _ ≤ (K_tdnn / (s₂ n : ℝ)) / (c₁ ^ r / (s₂ n : ℝ) ^ r) :=
-            div_le_div_of_nonneg_left (div_nonneg hK_tdnn_nn hs₂_pos.le)
-              (div_pos (Real.rpow_pos_of_pos hc₁_pos r) (Real.rpow_pos_of_pos hs₂_pos r))
-              hζ_rpow_lo
-    have hpow_eq : (K_tdnn / (s₂ n : ℝ)) / (c₁ ^ r / (s₂ n : ℝ) ^ r) =
-        (K_tdnn / c₁ ^ r) * (s₂ n : ℝ) ^ (r - 1) := by
-      have hsr : (s₂ n : ℝ) ^ r / (s₂ n : ℝ) = (s₂ n : ℝ) ^ (r - 1) := by
-        rw [div_eq_mul_inv, ← Real.rpow_neg_one, ← Real.rpow_add hs₂_pos, sub_eq_add_neg]
-      rw [← hsr]
-      field_simp [hs₂_pos.ne', (Real.rpow_pos_of_pos hc₁_pos r).ne']
-    exact ⟨hk_r_int, hint_le.trans_eq hpow_eq⟩
-  have htop_tend : Tendsto (fun n : ℕ ↦ (K_tdnn / c₁ ^ r) * ((s₂ n : ℝ) / (n : ℝ)) ^ (r - 1))
+                (fun _ ↦ z)| ^ (2 * r)) ∂P_XY :=
+          integral_mono hk_r_int hdom_int hpt_le
+      _ = ((2 : ℝ) ^ (2 * r) / ζ₁ ^ r) *
+            (|a| ^ (2 * r) * (∫ z, |hoeffdingKernel P_XY (Measure.dirac ()) (s₁ n) (dnnKernel x) 1
+                (fun _ ↦ z)| ^ (2 * r) ∂P_XY) +
+              |w₂| ^ (2 * r) * (∫ z,
+                |hoeffdingKernel P_XY (Measure.dirac ()) (s₂ n) (dnnKernel x) 1
+                (fun _ ↦ z)| ^ (2 * r) ∂P_XY)) := by
+          rw [integral_const_mul, integral_add (h1.1.const_mul _) (h2.1.const_mul _),
+            integral_const_mul, integral_const_mul]
+      _ ≤ ((2 : ℝ) ^ (2 * r) / ζ₁ ^ r) *
+            (W₁ ^ (2 * r) * (K_dnn / (s₂ n : ℝ)) + W₂ ^ (2 * r) * (K_dnn / (s₂ n : ℝ))) := by
+          refine mul_le_mul_of_nonneg_left ?_ (div_nonneg (Real.rpow_nonneg zero_le_two _)
+            (Real.rpow_nonneg hζn.le _))
+          exact add_le_add
+            ((mul_le_mul_of_nonneg_left h1.2 (Real.rpow_nonneg (abs_nonneg _) _)).trans
+              hterm1_le)
+            (mul_le_mul hw2_pow_le h2.2
+              (integral_nonneg fun _ ↦ Real.rpow_nonneg (abs_nonneg _) _)
+              (Real.rpow_nonneg (by linarith : 0 ≤ W₂) _))
+      _ = (K_tdnn / (s₂ n : ℝ)) / ζ₁ ^ r := by dsimp only [K_tdnn]; ring
+      _ ≤ (K_tdnn / (s₂ n : ℝ)) / (c₁ ^ r / (s₂ n : ℝ) ^ r) :=
+          div_le_div_of_nonneg_left (div_nonneg hK_tdnn_nn hs₂_pos.le)
+            (div_pos (Real.rpow_pos_of_pos hc₁_pos r) (Real.rpow_pos_of_pos hs₂_pos r))
+            hζ_rpow_lo
+  have hpow_eq : (K_tdnn / (s₂ n : ℝ)) / (c₁ ^ r / (s₂ n : ℝ) ^ r) =
+      (K_tdnn / c₁ ^ r) * (s₂ n : ℝ) ^ (r - 1) := by
+    have hsr : (s₂ n : ℝ) ^ r / (s₂ n : ℝ) = (s₂ n : ℝ) ^ (r - 1) := by
+      rw [div_eq_mul_inv, ← Real.rpow_neg_one, ← Real.rpow_add hs₂_pos, sub_eq_add_neg]
+    rw [← hsr]
+    field_simp [hs₂_pos.ne', (Real.rpow_pos_of_pos hc₁_pos r).ne']
+  exact ⟨hk_r_int, hint_le.trans_eq hpow_eq⟩
+
+/-- Verification of the row-wise $L^r$ square-LLN condition (`lem:tdnn_row_Lr`) for the
+two-scale TDNN kernel. -/
+theorem tdnn_row_Lr (hM : IsNprModel φ f μ σSq P_XY)
+    (hD : IsTdnnVarianceDesign φ f μ σSq) (hR : IsResponseMomentCondition φ P_XY)
+    {s₁ s₂ : ℕ → ℕ} (hK : IsKernelOrderRatio s₁ s₂) (x : EuclideanSpace ℝ (Fin k))
+    (hs₂_o : Tendsto (fun n : ℕ ↦ (s₂ n : ℝ) / (n : ℝ)) atTop (𝓝 0)) :
+    IsRowLrCondition s₂ (fun _ ↦ P_XY) (fun _ ↦ Measure.dirac ())
+      (fun n ↦ tdnnKernel (k := k) (s₁ n) (s₂ n) x) := by
+  have := hM.prob_φ; have := hM.prob_P_XY
+  obtain ⟨c₁, _, hc₁_pos, _, hζ₁_bds⟩ := hoeffdingProjVar_one_tdnnKernel_bounds hM hD hK x
+  obtain ⟨C, _, hstep⟩ := tdnn_row_Lr_moment_bound hM hD hR hK x
+  have hζ₁_pos : ∀ᶠ n in atTop,
+      0 < hoeffdingProjVar P_XY (Measure.dirac ()) (s₂ n)
+        (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1 := by
+    refine Eventually.of_forall fun n ↦ ?_
+    have hs₂_pos : (0 : ℝ) < (s₂ n : ℝ) :=
+      Nat.cast_pos.mpr (by have := hK.pos_s₁ n; have := hK.lt_s₁₂ n; omega)
+    exact lt_of_lt_of_le (div_pos hc₁_pos hs₂_pos) (hζ₁_bds n).1
+  let r : ℝ := 1 + min hR.η 2 / 2
+  have hr1 : 1 < r := by dsimp only [r]; linarith [lt_min hR.hη zero_lt_two]
+  have hr2 : r ≤ 2 := by dsimp only [r]; linarith [min_le_right hR.η 2]
+  have htop_tend : Tendsto (fun n : ℕ ↦ C * ((s₂ n : ℝ) / (n : ℝ)) ^ (r - 1))
       atTop (𝓝 0) := by
     have hrpow : Tendsto (fun n : ℕ ↦ ((s₂ n : ℝ) / (n : ℝ)) ^ (r - 1)) atTop (𝓝 0) := by
       simpa only [Real.zero_rpow (sub_pos.mpr hr1).ne'] using
         hs₂_o.rpow_const (Or.inr (sub_pos.mpr hr1).le)
-    simpa only [mul_zero] using hrpow.const_mul (K_tdnn / c₁ ^ r)
+    simpa only [mul_zero] using hrpow.const_mul C
   rw [isRowLrCondition_iff]
   refine ⟨hζ₁_pos, r, hr1, hr2, Eventually.of_forall fun n ↦ (hstep n).1, ?_⟩
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds htop_tend ?_ ?_
@@ -940,9 +957,9 @@ theorem tdnn_row_Lr (hM : IsNprModel φ f μ σSq P_XY)
             hoeffdingProjVar P_XY (Measure.dirac ()) (s₂ n)
               (tdnnKernel (k := k) (s₁ n) (s₂ n) x) 1) ^ r ∂P_XY) /
           (n : ℝ) ^ (r - 1)
-        ≤ ((K_tdnn / c₁ ^ r) * (s₂ n : ℝ) ^ (r - 1)) / (n : ℝ) ^ (r - 1) :=
+        ≤ (C * (s₂ n : ℝ) ^ (r - 1)) / (n : ℝ) ^ (r - 1) :=
           div_le_div_of_nonneg_right (hstep n).2 hn_rpow_pos.le
-      _ = (K_tdnn / c₁ ^ r) * ((s₂ n : ℝ) / (n : ℝ)) ^ (r - 1) := by
+      _ = C * ((s₂ n : ℝ) / (n : ℝ)) ^ (r - 1) := by
           rw [Real.div_rpow (Nat.cast_nonneg _) hn_pos.le]; ring
 
 /-- Verification of `IsAsymptoticHajekDominance` for the two-scale TDNN kernel

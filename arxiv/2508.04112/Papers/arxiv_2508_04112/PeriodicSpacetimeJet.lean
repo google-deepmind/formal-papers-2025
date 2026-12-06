@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -60,10 +60,10 @@ for Giesselmann and Ranocha (2025).
 
 ## Source correspondence
 
-* `\label{Sec:mst}`, `\label{thm:convergence_mixed}`: `H^4((0, T) × Ω)` weak partial jets,
+* Section 2, Theorem 2.1: `H^4((0, T) × Ω)` weak partial jets,
   initial traces `(u_0, \partial_x u_0, -\partial_{tx} u|_{t=0})`, and `L^\infty` bounds up to
   second order.
-* `\label{sec:spatial}`: `W^{m,\infty}((0, T) \times \Omega)` weak partial jets and spatial
+* Section 3: `W^{m,\infty}((0, T) \times \Omega)` weak partial jets and spatial
   initial trace compatibility `\partial_x^j u|_{t=0} = \partial_x^j u_0`.
 -/
 

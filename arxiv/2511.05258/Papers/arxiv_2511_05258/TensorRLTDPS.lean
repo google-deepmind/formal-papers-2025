@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liding Xu, Ye-Chao Liu, Sebastian Pokutta,
-   "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258 (v1),
+   "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258,
    https://arxiv.org/abs/2511.05258v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -970,5 +970,9 @@ theorem verbatim_L1191_counterexample :
       norm_num [v0, v1] at h0
 
 end DPSConstraintRecovery
+
+attribute [nolint defsWithUnderscore]
+  dpsBaseWord dpsBaseIdxEquiv dpsBaseOneEquiv dpsPosAtoms
+  dpsPPTSubsetAtoms dpsPPTAtoms dpsTraceAtoms dpsTraceStepAtoms
 
 end Papers.arxiv_2511_05258

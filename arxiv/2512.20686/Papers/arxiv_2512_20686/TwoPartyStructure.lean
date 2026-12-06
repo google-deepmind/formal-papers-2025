@@ -1462,4 +1462,9 @@ theorem gapInterval_not_subset_unit_seven_three :
   have h := hsub (by rw [hinterval, Set.mem_Ico]; norm_num : (9 / 8 : ℝ) ∈ gapInterval 7 3 k)
   rw [Set.mem_Icc] at h; linarith
 
+-- Suppress false-positive `defsWithUnderscore` triggered by the `arxiv_2512_20686` namespace.
+attribute [nolint defsWithUnderscore]
+  twoPartyVotes twoPartyNatVotes twoPartyWord twoPartySeq
+  SatisfiesGapBounds gapLowerBound gapUpperBound gapInterval
+
 end Papers.arxiv_2512_20686

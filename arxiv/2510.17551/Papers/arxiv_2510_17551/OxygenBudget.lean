@@ -49,7 +49,7 @@ Section 3.3 of Benjamin Marsh, *The Algorithmic Geometry of Decompression Schedu
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology
@@ -94,7 +94,7 @@ namespace OxygenDoseExt
 variable {G : Type*} {m : DecompressionModel G} (ext : OxygenDoseExt G m)
 
 /-- Instantaneous oxygen dose rate `d_g(z) = χ(ppO_2(g, z))`. -/
-def doseRate (g : G) (z : ℝ) : ℝ := ext.chi (m.ppO2 g z)
+@[expose] def doseRate (g : G) (z : ℝ) : ℝ := ext.chi (m.ppO2 g z)
 
 /-- Nonnegativity of `doseRate g z` for `0 ≤ z`. -/
 theorem doseRate_nonneg (g : G) {z : ℝ} (hz : 0 ≤ z) : 0 ≤ ext.doseRate g z :=
@@ -155,12 +155,12 @@ section
 variable {G : Type*} {m : DecompressionModel G}
 
 /-- Cumulative oxygen exposure `C(T) = ∫_0^T d_{g(t)}(z(t)) dt` along a pure profile. -/
-noncomputable def PureProfile.doseAccum [MeasurableSpace G] (p : PureProfile m)
+@[expose] noncomputable def PureProfile.doseAccum [MeasurableSpace G] (p : PureProfile m)
     (ext : OxygenDoseExt G m) : ℝ :=
   ∫ t in (0 : ℝ)..p.horizon, ext.doseRate (p.g t) (p.z t)
 
 /-- Cumulative oxygen exposure `C(T) = ∫_0^T ∑_g α_g(t) d_g(z(t)) dt` along a relaxed profile. -/
-noncomputable def RelaxedProfile.doseAccum [Fintype G] (p : RelaxedProfile m)
+@[expose] noncomputable def RelaxedProfile.doseAccum [Fintype G] (p : RelaxedProfile m)
     (ext : OxygenDoseExt G m) : ℝ :=
   ∫ t in (0 : ℝ)..p.horizon, ∑ g : G, p.alpha t g * ext.doseRate g (p.z t)
 
@@ -341,7 +341,7 @@ variable {G : Type*} {m : DecompressionModel G}
 
 /-- Cumulative ascent time elapsed up to time `t` along a finite list of `(holdDur, ascentDur)`
 stages (`thm:zero-inert`). -/
-def stagedAscentTime : List (ℝ × ℝ) → ℝ → ℝ
+@[expose] def stagedAscentTime : List (ℝ × ℝ) → ℝ → ℝ
   | [], _ => 0
   | (h, a) :: rest, t => min a (max 0 (t - h)) + stagedAscentTime rest (t - (h + a))
 
@@ -444,8 +444,8 @@ structure StagedZeroInertSubprofile (G : Type*) (m : DecompressionModel G) where
   hpIn_nonneg : ∀ i, 0 ≤ pIn i
 
 /-- Combined suffix running plus terminal risk evaluated from an entry tissue vector `pEntry`. -/
-noncomputable def suffixRiskFrom (m : DecompressionModel G) (T_suf : ℝ) (zSuf qSuf : ℝ → ℝ)
-    (pEntry : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
+@[expose] noncomputable def suffixRiskFrom (m : DecompressionModel G) (T_suf : ℝ)
+    (zSuf qSuf : ℝ → ℝ) (pEntry : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
   (∫ t in (0 : ℝ)..T_suf, m.runningPenalty (zSuf t)
     (WithLp.toLp 2 fun i => tissueCoord (m.rateConst i) (pEntry i) qSuf t)) +
   m.psi (WithLp.toLp 2 fun i => tissueCoord (m.rateConst i) (pEntry i) qSuf T_suf)
@@ -454,11 +454,11 @@ namespace StagedZeroInertSubprofile
 variable (sub : StagedZeroInertSubprofile G m)
 
 /-- Total hold duration `H = ∑_j τ_j` of the staged subprofile. -/
-def totalHoldTime : ℝ := (sub.stages.map Prod.fst).sum
+@[expose] def totalHoldTime : ℝ := (sub.stages.map Prod.fst).sum
 /-- Total ascent duration `A = ∑_j δ_j` of the staged subprofile. -/
-def totalAscentTime : ℝ := (sub.stages.map Prod.snd).sum
+@[expose] def totalAscentTime : ℝ := (sub.stages.map Prod.snd).sum
 /-- Total elapsed duration `T_sub = H + A` of the staged subprofile. -/
-def duration : ℝ := sub.totalHoldTime + sub.totalAscentTime
+@[expose] def duration : ℝ := sub.totalHoldTime + sub.totalAscentTime
 /-- Nonnegativity of `totalHoldTime`. -/
 theorem totalHoldTime_nonneg : 0 ≤ sub.totalHoldTime := List.sum_nonneg fun _ hx =>
   let ⟨s, hm, hs⟩ := List.mem_map.mp hx; hs ▸ (sub.hstages_nonneg s hm).1
@@ -475,7 +475,8 @@ theorem duration_eq : sub.duration = sub.totalHoldTime + (sub.zHigh - sub.zLow) 
 theorem duration_nonneg : 0 ≤ sub.duration :=
   add_nonneg sub.totalHoldTime_nonneg sub.totalAscentTime_nonneg
 /-- Staged depth trajectory `z(t)` on `[0, duration]`. -/
-noncomputable def depth (t : ℝ) : ℝ := sub.zHigh - m.zDotMax * stagedAscentTime sub.stages t
+@[expose] noncomputable def depth (t : ℝ) : ℝ :=
+  sub.zHigh - m.zDotMax * stagedAscentTime sub.stages t
 /-- Entry depth `z(0) = zHigh`. -/
 theorem depth_zero : sub.depth 0 = sub.zHigh := by
   rw [depth, stagedAscentTime_eq_zero_of_nonpos sub.stages sub.hstages_nonneg le_rfl, mul_zero,
@@ -499,7 +500,7 @@ theorem depth_continuous : Continuous sub.depth :=
 theorem g0_feasible (t : ℝ) : m.IsFeasibleGas (sub.depth t) sub.g0 :=
   sub.hg0_feas _ (sub.depth_mem_Icc t)
 /-- Tissue inert gas tension trajectory `P(t)` along the zero-inert subprofile. -/
-noncomputable def tissueState (t : ℝ) : EuclideanSpace ℝ (Fin m.n) :=
+@[expose] noncomputable def tissueState (t : ℝ) : EuclideanSpace ℝ (Fin m.n) :=
   WithLp.toLp 2 fun i => tissueCoord (m.rateConst i) (sub.pIn i)
     (fun s => m.inspiredInert sub.g0 (sub.depth s)) t
 /-- Exact exponential decay formula `P_i(t) = exp(-k_i t) * P_in i` under `F_I(g0) = 0`. -/
@@ -509,11 +510,11 @@ theorem tissueState_apply (t : ℝ) (i : Fin m.n) :
     ext s; rw [m.inspiredInert_val, sub.hg0_inert, zero_mul]
   change tissueCoord (m.rateConst i) (sub.pIn i) _ t = _; rw [hq0, tissueCoord_const]; ring
 /-- Accumulated running oversaturation risk along `sub`. -/
-noncomputable def accumRisk : ℝ :=
+@[expose] noncomputable def accumRisk : ℝ :=
   ∫ t in (0 : ℝ)..sub.duration, m.runningPenalty (sub.depth t) (sub.tissueState t)
 /-- Consolidated subprofile holding for duration `H` at `zHigh` followed by one max-rate ascent
 to `zLow` (`thm:zero-inert`). -/
-def consolidated : StagedZeroInertSubprofile G m where
+@[expose] def consolidated : StagedZeroInertSubprofile G m where
   g0 := sub.g0; hg0_inert := sub.hg0_inert; zLow := sub.zLow; zHigh := sub.zHigh
   hzLow_nonneg := sub.hzLow_nonneg; hz_lt := sub.hz_lt; hzHigh_le := sub.hzHigh_le
   hg0_feas := sub.hg0_feas; stages := [(sub.totalHoldTime, sub.totalAscentTime)]
@@ -616,7 +617,9 @@ from depth `zLow` to `zHigh` (`rem:oxygen-diagnostic`). -/
 theorem oxygenDwellShift_dose_eq (ext : OxygenDoseExt G m) (g0 : G) (zLow zHigh tau : ℝ) :
     (∫ _ in (0 : ℝ)..tau, ext.doseRate g0 zHigh) - (∫ _ in (0 : ℝ)..tau, ext.doseRate g0 zLow) =
       tau * (ext.chi (m.ppO2 g0 zHigh) - ext.chi (m.ppO2 g0 zLow)) := by
-  simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero, OxygenDoseExt.doseRate]; ring
+  have h1 : ext.doseRate g0 zHigh = ext.chi (m.ppO2 g0 zHigh) := rfl
+  have h2 : ext.doseRate g0 zLow = ext.chi (m.ppO2 g0 zLow) := rfl
+  simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero, h1, h2]; ring
 
 /-- Strictly positive oxygen-dose increase when shifting a positive-`F_{O_2}` dwell of duration
 `tau > 0` deeper from `zLow ≥ 0` to `zHigh > zLow` under strictly increasing `χ`
@@ -642,7 +645,9 @@ theorem oxygenSplitDwell_dose_diff (ext : OxygenDoseExt G m) (g0 : G)
         ((∫ _ in (0 : ℝ)..tauLow, ext.doseRate g0 zLow) +
           (∫ _ in (0 : ℝ)..tauHigh, ext.doseRate g0 zHigh)) =
       tauLow * (ext.chi (m.ppO2 g0 zHigh) - ext.chi (m.ppO2 g0 zLow)) := by
-  simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero, OxygenDoseExt.doseRate]; ring
+  have h1 : ext.doseRate g0 zHigh = ext.chi (m.ppO2 g0 zHigh) := rfl
+  have h2 : ext.doseRate g0 zLow = ext.chi (m.ppO2 g0 zLow) := rfl
+  simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero, h1, h2]; ring
 
 end
 end Papers.arxiv_2510_17551

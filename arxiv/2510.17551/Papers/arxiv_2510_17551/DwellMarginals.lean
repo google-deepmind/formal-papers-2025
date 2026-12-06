@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Dwell Equalization, Exact Dwell Switching Identity, Adjoints, and Stop Screening
 
-Sections 5.5 (`rem:kkt`) and 5.6 (`thm:dwell-switching`, `cor:stop-screening`) of Benjamin Marsh,
+Sections 4.5 (`rem:kkt`) and 4.6 (`thm:dwell-switching`, `cor:stop-screening`) of Benjamin Marsh,
 *The Algorithmic Geometry of Decompression Schedules* (`arXiv:2510.17551`), under standard Lean
 axioms.
 
@@ -53,11 +53,11 @@ axioms.
 
 ## Source correspondence
 
-* `main.tex`: Sections 5.5–5.6 (`rem:kkt`, `thm:dwell-switching`,
+* `main.tex`: Sections 4.5–4.6 (`rem:kkt`, `thm:dwell-switching`,
   `cor:stop-screening`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology RealInnerProductSpace InnerProductSpace NNReal Interval
@@ -237,7 +237,7 @@ theorem postHoldSuffix_grad_nonneg [MeasurableSpace G] [Finite G]
   · simp [hki]
 
 /-- Diagonal exponential pullback `v ↦ diag(exp(-k_i * s)) v` on `EuclideanSpace ℝ (Fin n)`. -/
-noncomputable def expDiagMul {n : ℕ} (k : Fin n → ℝ) (s : ℝ)
+@[expose] noncomputable def expDiagMul {n : ℕ} (k : Fin n → ℝ) (s : ℝ)
     (v : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   WithLp.toLp 2 fun i => Real.exp (-k i * s) * v i
 

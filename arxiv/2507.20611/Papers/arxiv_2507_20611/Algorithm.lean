@@ -11,7 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2507_20611.Complexity
 public import Papers.arxiv_2507_20611.PathCompleteness
+public import Papers.arxiv_2507_20611.RationalOptimality
+public import Papers.arxiv_2507_20611.ShortestPathDAG
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -23,18 +26,22 @@ import Mathlib.Tactic.Ring
 Formalization of Corollary 4.1 (`algorithm.tex`, lines 44–46, polynomial-time solvability of
 two-color single-machine scheduling with sequence-dependent temperature setup times via shortest
 paths) and an explicit counterexample witnessing the Section 4 indexing and transition-weight
-discrepancies (`algorithm.tex`, lines 30 and 42; `\label{fig:Cardconnection-algorithm}`).
+discrepancies (`algorithm.tex`, lines 30 and 42; Figure 5).
 
 ## Main declarations
 
 - `zeroChangeCandidate`, `oneChangeCandidates`, `solveTwoColorScheduling`: explicit optimal
   schedule construction combining the `0`-change candidate, the `8` two-block (`1`-change)
-  candidates, and the `Quiver.shortestPathDist` walk in the layered card digraph.
+  candidates, and the constructive topological DAG walk `shortestPathDAG` (without
+  `Classical.choose` on `Quiver.shortestPathDist`) in the clamped layered card digraph.
 - `corollary_polynomial_time_solvable` (Corollary 4.1, `algorithm.tex`, lines 44–46): whenever
   `(P, kHat)` admits a feasible schedule, `solveTwoColorScheduling P kHat` is an optimal
-  schedule (`IsOptimalSchedule P kHat`), and the layered shortest-path graph has at most
-  `(kHat + 1) * (2 * P.card ^ 2 + 2 * P.card + 2)` vertices (`O(kHat * N^2)`) with conservative
-  nonnegative arc weights (`Quiver.IsConservativeWeight`).
+  schedule (`IsOptimalSchedule P kHat`), the clamped layered shortest-path graph has at most
+  `(min kHat P.card + 1) * (2 * P.card ^ 2 + 2 * P.card + 2)` vertices (`O(N^3)`) and at most
+  `3 * |V|` directed edges (`O((min kHat P.card) * N^2)`) with conservative nonnegative arc
+  weights (`Quiver.IsConservativeWeight`), and the computable rational solver `solveTwoColorRat`
+  is optimal for duplicate-free rational instances and runs in formal multi-tape Turing machine
+  polynomial time (`Turing.MultiTapeTM.ComputableInPolyTime`).
 - `paperLiteralCardTransitionWeight`, `section4_errata_counterexample`: concrete 4-job
   counterexample witnessing the Section 4 card-transition indexing/weight discrepancies.
 
@@ -53,7 +60,7 @@ public section
 
 namespace Papers.arxiv_2507_20611
 
-open Finset List Quiver
+open Finset List Quiver Turing.MultiTapeTM
 
 /-! ### Corollary 4.1: Polynomial-Time Solvability (`algorithm.tex`, lines 44–46) -/
 
@@ -288,113 +295,123 @@ private lemma bestFeasibleCandidate_spec (P : Finset (Job Bool)) (kHat : ℕ) :
         (mem_cons.mp hmem).resolve_left (by rintro rfl; exact h1 hfeas)
       exact bestFeasibleCandidate_spec P kHat (S₂ :: rest) hmem_tail hfeas
 
-/-- **Polynomial-time two-color scheduling algorithm** (`algorithm.tex`, lines 44–46):
-evaluates the `0`-change candidate, the `8` two-block (`1`-change) candidates, and (when `.target`
-is reachable in the layered card digraph) a shortest `s - t` walk realizing
-`Quiver.shortestPathDist`, returning the feasible candidate of minimum total temperature change. -/
-noncomputable def solveTwoColorScheduling (P : Finset (Job Bool)) (kHat : ℕ) : List (Job Bool) := by
-  classical
+/-- **Two-color scheduling algorithm** (`algorithm.tex`, lines 44–46): evaluates the `0`-change
+candidate, the `8` two-block (`1`-change) candidates, and (when `.target` is reachable in the
+clamped layered card digraph with budget `min kHat P.card`) the constructive topological DAG
+shortest-path walk `shortestPathDAG` (without `Classical.choose` on `Quiver.shortestPathDist`),
+returning the feasible candidate of minimum total temperature change. Note that as a function of
+arbitrary real-valued `Finset (Job Bool)`, `P.toList` and real comparisons remain noncomputable;
+for the computable polynomial-time Turing machine solver on rational temperatures, see
+`solveTwoColorRat`. -/
+noncomputable def solveTwoColorScheduling (P : Finset (Job Bool)) (kHat : ℕ) : List (Job Bool) :=
+  let kEff := min kHat P.card
   let baseCands := zeroChangeCandidate P :: oneChangeCandidates P
   let allCands :=
-    if hreach : Nonempty (Quiver.Path
-        (V := ScheduleGraphVertex (sortedColorJobs P false).length
-          (sortedColorJobs P true).length kHat)
-        .source .target) then
-      pathJobs P kHat
-        (Classical.choose ((scheduleGraph_isConservativeWeight P kHat)
-          |>.exists_lt_card_addWeight_eq_shortestPathDist hreach)) :: baseCands
-    else baseCands
-  exact bestFeasibleCandidate P kHat allCands
+    match shortestPathDAG (scheduleEdgeWeight P kEff) .source .target with
+    | some (_, p_min) => pathJobs P kEff p_min :: baseCands
+    | none => baseCands
+  bestFeasibleCandidate P kHat allCands
 
 /-- **Corollary 4.1** (`algorithm.tex`, lines 44–46): for every two-color instance `(P, kHat)`
 admitting a feasible schedule:
 1. `solveTwoColorScheduling P kHat` produces a provably optimal schedule
    (`IsOptimalSchedule P kHat`);
-2. the layered shortest-path digraph `ScheduleGraphVertex N₀ N₁ kHat` has at most
-   `(kHat + 1) * (2 * P.card ^ 2 + 2 * P.card + 2)` vertices (`O(kHat * N^2)`);
-3. its arc weights are conservative (`Quiver.IsConservativeWeight`), so single-source shortest
-   paths from `s` to `t` (`Quiver.shortestPathDist`) are well-defined and solvable in polynomial
-   time. -/
+2. the clamped layered shortest-path digraph `ScheduleGraphVertex N₀ N₁ (min kHat P.card)` has
+   at most `(min kHat P.card + 1) * (2 * P.card ^ 2 + 2 * P.card + 2)` vertices (`O(N^3)`);
+3. its directed edge count satisfies `|E| ≤ 3 * |V| ≤ 3 * ((min kHat P.card + 1) * ...)`
+   (explicit `O((min kHat P.card) * N^2)` edge bound);
+4. its arc weights are conservative (`Quiver.IsConservativeWeight`);
+5. for every duplicate-free rational-temperature instance `jobs : List (ℚ × Bool)`, the computable
+   solver `solveTwoColorRat` (`ℚ × Bool` inputs, no `noncomputable`, no `Classical.choose`)
+   produces an optimal schedule;
+6. `solveTwoColorRat` runs in formal multi-tape Turing machine polynomial time
+   (`Turing.MultiTapeTM.ComputableInPolyTime`). -/
 theorem corollary_polynomial_time_solvable {P : Finset (Job Bool)} {kHat : ℕ}
     (hfeas : ∃ S, IsFeasibleSchedule P kHat S) :
     IsOptimalSchedule P kHat (solveTwoColorScheduling P kHat) ∧
       Fintype.card (ScheduleGraphVertex (sortedColorJobs P false).length
-        (sortedColorJobs P true).length kHat) ≤
-        (kHat + 1) * (2 * P.card ^ 2 + 2 * P.card + 2) ∧
-      Quiver.IsConservativeWeight (scheduleEdgeWeight P kHat) := by
-  classical
-  refine ⟨?_, ?_, scheduleGraph_isConservativeWeight P kHat⟩
-  · obtain ⟨S_star, hopt, hsort, _, hext, hinner⟩ := theorem_main hfeas
-    obtain ⟨hS_feas, hS_min⟩ := isOptimalSchedule_iff.mp hopt
-    obtain ⟨hS_sched, hS_col⟩ := isFeasibleSchedule_iff.mp hS_feas
-    have hex_cand : ∃ S_cand,
-        S_cand ∈ (if hreach : Nonempty (Quiver.Path
-            (V := ScheduleGraphVertex (sortedColorJobs P false).length
-              (sortedColorJobs P true).length kHat)
-            .source .target) then
-          pathJobs P kHat
-            (Classical.choose ((scheduleGraph_isConservativeWeight P kHat)
-              |>.exists_lt_card_addWeight_eq_shortestPathDist hreach)) ::
-            (zeroChangeCandidate P :: oneChangeCandidates P)
-        else (zeroChangeCandidate P :: oneChangeCandidates P)) ∧
-        IsOptimalSchedule P kHat S_cand := by
-      rcases Nat.lt_trichotomy (blocks S_star).length 2 with hlt2 | heq2 | hgt2
-      · refine ⟨zeroChangeCandidate P, ?_,
-          zero_change_candidate_optimal_of_len_le_one hopt (by omega)⟩
-        split_ifs <;> simp
-      · obtain ⟨S_cand, hmem1, hopt1⟩ := one_change_candidate_optimal_of_len_two hopt hsort heq2
-        refine ⟨S_cand, ?_, hopt1⟩
-        split_ifs <;> simp [hmem1]
-      · have hS_ne : S_star ≠ [] := by
-          intro hnil; rw [hnil, blocks_nil, List.length_nil] at hgt2; omega
-        have hcol_eq : (blocks S_star).length = totalColorChange S_star + 1 :=
-          blocks_length_eq_succ_totalColorChange hS_ne
-        set m := (blocks S_star).length - 3
-        have hlen_m : (blocks S_star).length = m + 3 := by omega
-        have hm_lt : m < kHat - 1 := by omega
-        obtain ⟨p_sink, hp_sink_w⟩ :=
-          exists_path_of_canonical_schedule hS_sched hsort hext hinner hm_lt hlen_m
-        let p_tgt : Quiver.Path
-            (V := ScheduleGraphVertex (sortedColorJobs P false).length
-              (sortedColorJobs P true).length kHat)
-            .source .target :=
-          p_sink.cons (.layerSinkToTarget ⟨m, hm_lt⟩)
-        have hreach : Nonempty (Quiver.Path
-            (V := ScheduleGraphVertex (sortedColorJobs P false).length
-              (sortedColorJobs P true).length kHat)
-            .source .target) := ⟨p_tgt⟩
-        set p_min := Classical.choose ((scheduleGraph_isConservativeWeight P kHat)
-          |>.exists_lt_card_addWeight_eq_shortestPathDist hreach)
-        have hp_min_eq : ((p_min.addWeight (scheduleEdgeWeight P kHat) : ℝ) : WithTop ℝ) =
-            Quiver.shortestPathDist (scheduleEdgeWeight P kHat) .source .target :=
-          (Classical.choose_spec ((scheduleGraph_isConservativeWeight P kHat)
-            |>.exists_lt_card_addWeight_eq_shortestPathDist hreach)).2.2
-        have hp_min_le : p_min.addWeight (scheduleEdgeWeight P kHat) ≤
-            p_tgt.addWeight (scheduleEdgeWeight P kHat) := by
-          have hle :=
-            (scheduleGraph_isConservativeWeight P kHat).shortestPathDist_le_addWeight p_tgt
-          rw [← hp_min_eq] at hle
-          exact WithTop.coe_le_coe.mp hle
-        obtain ⟨hpath_feas, hpath_temp⟩ := target_path_to_schedule_sound p_min
-        have hp_tgt_w : p_tgt.addWeight (scheduleEdgeWeight P kHat) =
-            p_sink.addWeight (scheduleEdgeWeight P kHat) := by
-          simp [p_tgt, Path.addWeight_cons]
-        refine ⟨pathJobs P kHat p_min, ?_,
-          isOptimalSchedule_iff.mpr ⟨hpath_feas, fun S' hS' ↦ ?_⟩⟩
-        · rw [dite_eq_left hreach]
-          exact mem_cons_self
-        · linarith [hpath_temp, hp_min_le, hp_tgt_w, hp_sink_w, hS_min S' hS']
-    obtain ⟨S_cand, hcand_mem, hcand_opt⟩ := hex_cand
-    obtain ⟨hcand_feas, hcand_min⟩ := isOptimalSchedule_iff.mp hcand_opt
-    obtain ⟨hsol_feas, hsol_le⟩ := bestFeasibleCandidate_spec P kHat _ hcand_mem hcand_feas
-    exact isOptimalSchedule_iff.mpr ⟨hsol_feas, fun S' hS' ↦ hsol_le.trans (hcand_min S' hS')⟩
-  · have h0_le : (sortedColorJobs P false).length ≤ P.card := by
-      rw [(sortedColorJobs_perm_filter P false).length_eq]
-      exact (List.length_filter_le _ _).trans (by simp)
-    have h1_le : (sortedColorJobs P true).length ≤ P.card := by
-      rw [(sortedColorJobs_perm_filter P true).length_eq]
-      exact (List.length_filter_le _ _).trans (by simp)
-    exact scheduleGraphVertex_card_le h0_le h1_le
+        (sortedColorJobs P true).length (min kHat P.card)) ≤
+        (min kHat P.card + 1) * (2 * P.card ^ 2 + 2 * P.card + 2) ∧
+      (scheduleGraphEdgeCount (sortedColorJobs P false).length
+        (sortedColorJobs P true).length (min kHat P.card) ≤
+        3 * Fintype.card (ScheduleGraphVertex (sortedColorJobs P false).length
+          (sortedColorJobs P true).length (min kHat P.card)) ∧
+      scheduleGraphEdgeCount (sortedColorJobs P false).length
+        (sortedColorJobs P true).length (min kHat P.card) ≤
+        3 * ((min kHat P.card + 1) * (2 * P.card ^ 2 + 2 * P.card + 2))) ∧
+      Quiver.IsConservativeWeight (scheduleEdgeWeight P (min kHat P.card)) ∧
+      (∀ (jobs : List (ℚ × Bool)) (k : ℕ), jobs.Nodup →
+        (∃ S, IsFeasibleSchedule (jobs.map toRealJob).toFinset k S) →
+        IsOptimalSchedule (jobs.map toRealJob).toFinset k
+          ((solveTwoColorRat jobs k).map toRealJob)) ∧
+      ComputableInPolyTime
+        (fun p : List (ℚ × Bool) × ℕ ↦ solveTwoColorRat p.1 p.2)
+        (encPair (encList (encPair encRat encBool)) encNat)
+        (encList (encPair encRat encBool)) := by
+  have h0_le : (sortedColorJobs P false).length ≤ P.card := by
+    rw [(sortedColorJobs_perm_filter P false).length_eq]
+    exact (List.length_filter_le _ _).trans (by simp)
+  have h1_le : (sortedColorJobs P true).length ≤ P.card := by
+    rw [(sortedColorJobs_perm_filter P true).length_eq]
+    exact (List.length_filter_le _ _).trans (by simp)
+  refine ⟨?_, scheduleGraphVertex_card_le h0_le h1_le,
+    scheduleGraphEdgeCount_le h0_le h1_le,
+    scheduleGraph_isConservativeWeight P (min kHat P.card),
+    fun jobs k hnd hf ↦ solveTwoColorRat_optimal jobs k hnd hf,
+    solveTwoColorRat_computableInPolyTime⟩
+  let kEff := min kHat P.card
+  obtain ⟨S_star, hopt, hsort, _, hext, hinner⟩ := theorem_main hfeas
+  have hopt_eff : IsOptimalSchedule P kEff S_star :=
+    (isOptimalSchedule_min_card_iff P kHat S_star).mpr hopt
+  obtain ⟨_, hS_min⟩ := isOptimalSchedule_iff.mp hopt
+  let allCands :=
+    match shortestPathDAG (scheduleEdgeWeight P kEff) .source .target with
+    | some (_, p_min) => pathJobs P kEff p_min :: (zeroChangeCandidate P :: oneChangeCandidates P)
+    | none => zeroChangeCandidate P :: oneChangeCandidates P
+  have hex_cand : ∃ S_cand ∈ allCands, IsOptimalSchedule P kHat S_cand := by
+    rcases Nat.lt_trichotomy (blocks S_star).length 2 with hlt2 | heq2 | hgt2
+    · refine ⟨zeroChangeCandidate P, ?_,
+        zero_change_candidate_optimal_of_len_le_one hopt (by omega)⟩
+      dsimp only [allCands]
+      cases shortestPathDAG (scheduleEdgeWeight P kEff) .source .target <;> simp
+    · obtain ⟨S_cand, hmem1, hopt1⟩ := one_change_candidate_optimal_of_len_two hopt hsort heq2
+      refine ⟨S_cand, ?_, hopt1⟩
+      dsimp only [allCands]
+      cases shortestPathDAG (scheduleEdgeWeight P kEff) .source .target <;> simp [hmem1]
+    · obtain ⟨hS_feas_eff, _⟩ := isOptimalSchedule_iff.mp hopt_eff
+      obtain ⟨hS_sched, hS_col⟩ := isFeasibleSchedule_iff.mp hS_feas_eff
+      have hS_ne : S_star ≠ [] := by
+        intro hnil; rw [hnil, blocks_nil, List.length_nil] at hgt2; omega
+      have hcol_eq : (blocks S_star).length = totalColorChange S_star + 1 :=
+        blocks_length_eq_succ_totalColorChange hS_ne
+      set m := (blocks S_star).length - 3
+      have hlen_m : (blocks S_star).length = m + 3 := by omega
+      have hm_lt : m < kEff - 1 := by omega
+      obtain ⟨p_sink, hp_sink_w⟩ :=
+        exists_path_of_canonical_schedule hS_sched hsort hext hinner hm_lt hlen_m
+      let p_tgt : Quiver.Path
+          (V := ScheduleGraphVertex (sortedColorJobs P false).length
+            (sortedColorJobs P true).length kEff)
+          .source .target :=
+        p_sink.cons (.layerSinkToTarget ⟨m, hm_lt⟩)
+      obtain ⟨d, p_min, hdag_eq, hdag_le⟩ :=
+        shortestPathDAG_le (scheduleEdgeWeight P kEff) p_tgt
+      have hp_min_eq : p_min.addWeight (scheduleEdgeWeight P kEff) = d :=
+        shortestPathDAG_sound (scheduleEdgeWeight P kEff) hdag_eq
+      obtain ⟨hpath_feas_eff, hpath_temp⟩ := target_path_to_schedule_sound p_min
+      have hpath_feas : IsFeasibleSchedule P kHat (pathJobs P kEff p_min) :=
+        (isFeasibleSchedule_min_card_iff P kHat _).mp hpath_feas_eff
+      have hp_tgt_w : p_tgt.addWeight (scheduleEdgeWeight P kEff) =
+          p_sink.addWeight (scheduleEdgeWeight P kEff) := by
+        simp [p_tgt, Path.addWeight_cons]
+      refine ⟨pathJobs P kEff p_min, ?_,
+        isOptimalSchedule_iff.mpr ⟨hpath_feas, fun S' hS' ↦ ?_⟩⟩
+      · dsimp only [allCands]; rw [hdag_eq]; exact mem_cons_self
+      · linarith [hpath_temp, hp_min_eq, hdag_le, hp_tgt_w, hp_sink_w, hS_min S' hS']
+  obtain ⟨S_cand, hcand_mem, hcand_opt⟩ := hex_cand
+  obtain ⟨hcand_feas, hcand_min⟩ := isOptimalSchedule_iff.mp hcand_opt
+  obtain ⟨hsol_feas, hsol_le⟩ := bestFeasibleCandidate_spec P kHat allCands hcand_mem hcand_feas
+  exact isOptimalSchedule_iff.mpr ⟨hsol_feas, fun S' hS' ↦ hsol_le.trans (hcand_min S' hS')⟩
 
 /-! ### Section 4 Errata Counterexample (`algorithm.tex`, lines 30 & 42) -/
 
@@ -406,8 +423,7 @@ noncomputable def paperLiteralCardTransitionWeight (P : Finset (Job Bool))
     (i : Fin (sortedColorJobs P false).length) (j : Fin (sortedColorJobs P true).length) : ℝ :=
   |(sortedColorJobs P true)[j.1].temp - (sortedColorJobs P false)[i.1].temp|
 
-/-- **Section 4 Errata Counterexample** (`algorithm.tex`, lines 30 and 42;
-`\label{fig:Cardconnection-algorithm}`): on the 4-job instance
+/-- **Section 4 Errata Counterexample** (`algorithm.tex`, lines 30 and 42): on the 4-job instance
 `P = {(1, false), (4, true), (6, false), (15, true)}` with `kHat = 3`:
 1. Both schedules `S_opt = [(1, false), (4, true), (6, false), (15, true)]` (`totalTempChange = 14`)
    and `S_alt = [(4, true), (1, false), (15, true), (6, false)]` (`totalTempChange = 26`) are
@@ -472,7 +488,7 @@ theorem section4_errata_counterexample :
   have hlit2 : |j0.temp - j1.temp| + |j1.temp - j0.temp| + |j2.temp - j3.temp| = 15 := by
     simp only [j0, j1, j2, j3, job_temp_apply]; norm_num
   refine ⟨hfeas_opt, hfeas_alt, hcol_opt, htemp_opt, htemp_alt, hlit1, hlit2, ?_⟩
-  obtain ⟨hsol_opt, _, _⟩ := corollary_polynomial_time_solvable ⟨S_opt, hfeas_opt⟩
+  obtain ⟨hsol_opt, _⟩ := corollary_polynomial_time_solvable ⟨S_opt, hfeas_opt⟩
   obtain ⟨hsol_feas, hsol_min⟩ := isOptimalSchedule_iff.mp hsol_opt
   have hle14 : totalTempChange (solveTwoColorScheduling P 3) ≤ 14 :=
     htemp_opt ▸ hsol_min S_opt hfeas_opt
@@ -486,5 +502,11 @@ theorem section4_errata_counterexample :
     norm_num at hdiff
     linarith
   linarith
+
+attribute [nolint defsWithUnderscore]
+  zeroChangeCandidate
+  oneChangeCandidates
+  solveTwoColorScheduling
+  paperLiteralCardTransitionWeight
 
 end Papers.arxiv_2507_20611

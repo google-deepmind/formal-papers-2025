@@ -68,7 +68,7 @@ Appendix II.1 of Nico Tauchnitz's *Optimal control problems with free right end 
   `existsUnique_continuousOn_linearIntegral`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped ENNReal NNReal
@@ -230,6 +230,7 @@ section ContInTPiecewiseContInS
 `Θ = [t₀, t₁] × [t₀, t₁]` if there exist breakpoints `t₀ = s₀ < s₁ < ... < s_{N+1} = t₁` and
 continuous extensions `A_ext i` on `Θᵢ = [t₀, t₁] × [sᵢ, sᵢ₊₁]` agreeing with `A` on
 `Zᵢ = [t₀, t₁] × [sᵢ, sᵢ₊₁)` (`i < N`) and `Z_N = Θ_N = [t₀, t₁] × [s_N, t₁]`. -/
+@[expose]
 def IsContInTPiecewiseContInS {F : Type*} [TopologicalSpace F]
     (A : ℝ → ℝ → F) (t₀ t₁ : ℝ) : Prop :=
   ∃ (N : ℕ) (s : Fin (N + 2) → ℝ) (A_ext : Fin (N + 1) → ℝ × ℝ → F),

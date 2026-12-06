@@ -632,6 +632,19 @@ lemma chainAreaDeriv_def {p : ℕ} (Ψ : SmoothChain I M p → ℂ) (C : SmoothC
     (σ : SmoothChain I M (p + 1)) :
     chainAreaDeriv Ψ C σ = deriv (fun t : ℝ ↦ Ψ (C + t • chainBdry I M p σ)) 0 := by rfl
 
+/-- Orientation-reversal antisymmetry $\frac{\delta \Psi[C]}{\delta(-\sigma)} =
+-\frac{\delta \Psi[C]}{\delta \sigma}$ for arbitrary (including nonlinear) chain functionals
+(Section 3.2, `arXiv_ver1.tex:874-876`). -/
+theorem chainAreaDeriv_neg {p : ℕ} (Ψ : SmoothChain I M p → ℂ) (C : SmoothChain I M p)
+    (σ : SmoothChain I M (p + 1)) :
+    chainAreaDeriv Ψ C (-σ) = -chainAreaDeriv Ψ C σ := by
+  rw [chainAreaDeriv_def, chainAreaDeriv_def]
+  have hfun : (fun t : ℝ ↦ Ψ (C + t • chainBdry I M p (-σ))) =
+      fun t : ℝ ↦ Ψ (C + (-t) • chainBdry I M p σ) := by
+    ext t; rw [map_neg, smul_neg, ← neg_smul]
+  rw [hfun]
+  simpa using deriv_comp_neg (fun t : ℝ ↦ Ψ (C + t • chainBdry I M p σ)) 0
+
 section SmoothChainsAndForms
 variable [IsManifold I ∞ M]
 
@@ -661,7 +674,7 @@ theorem chainPairing_chainBdry {p : ℕ} (B : SmoothForm I M ℝ p)
     chainPairing B (chainBdry I M p σ) = chainPairing (mextDerivₗ I p B) σ := by
   rw [chainPairing_def, chainBdry_def, chainPairing_def, mextDerivₗ_apply]
   simpa [ModuleCat.hom_comp, LinearMap.comp_apply] using congrArg (fun f ↦ f.hom σ)
-    (TauCeti.d_comp_integrationCochain (B.isSmoothForm.of_le (by simp)))
+    (d_comp_integrationCochain (B.isSmoothForm.of_le (by simp)))
 
 /-- Fundamental area-derivative identity: `δ(∫_C B) / δσ = ∫_σ dB` (equation (46)). -/
 theorem chainAreaDeriv_chainPairing {p : ℕ} (B : SmoothForm I M ℝ p) (C : SmoothChain I M p)
@@ -768,7 +781,9 @@ theorem covChainAreaDeriv_gaugeTransform {q : ℕ} (A : SmoothForm I M ℝ (q + 
     simpa [Pi.mul_def] using (hphase.mul hΨ.hasDerivAt).deriv
   rw [hprod, chainPairing_add_form]; push_cast; ring
 
-/-- Wilson-cone gauge-invariant composite `exp(-i ∫_M A) Ψ[∂M]` (equation (149)). -/
+/-- Wilson-cone gauge-invariant composite `exp(-i ∫_M A) Ψ[∂M]` (Section 5.2, compiled
+Eq. (170), `arXiv_ver1.tex:2197, 2201`; repairs the paper's `exp(+i ∫_M A)` sign to cancel the
+`exp(+i ∫_{∂M} Λ)` transformation of `Ψ[∂M]` in compiled Eq. (169)). -/
 def wilsonConeFactor {q : ℕ} (A : SmoothForm I M ℝ (q + 1))
     (Mchain : SmoothChain I M (q + 1)) (Ψ : SmoothChain I M q → ℂ) : ℂ :=
   Complex.exp (-Complex.I * (chainPairing A Mchain : ℂ)) * Ψ (chainBdry I M q Mchain)
@@ -777,7 +792,8 @@ lemma wilsonConeFactor_def {q : ℕ} (A : SmoothForm I M ℝ (q + 1))
     wilsonConeFactor A Mchain Ψ = Complex.exp (-Complex.I * (chainPairing A Mchain : ℂ)) *
       Ψ (chainBdry I M q Mchain) := by rfl
 
-/-- Gauge invariance of `wilsonConeFactor` when `∂M = C` via Stokes' theorem (equation (149)). -/
+/-- Gauge invariance of `wilsonConeFactor` when `∂M = C` via Stokes' theorem (Section 5.2,
+compiled Eqs. (169)–(170), `arXiv_ver1.tex:2190, 2197, 2201`). -/
 theorem wilsonConeFactor_gaugeTransform {q : ℕ} (A : SmoothForm I M ℝ (q + 1))
     (Λ : SmoothForm I M ℝ q) (Mchain : SmoothChain I M (q + 1)) (Ψ : SmoothChain I M q → ℂ) :
     wilsonConeFactor (A + mextDerivₗ I q Λ) Mchain
@@ -953,5 +969,15 @@ theorem hausdorff_random_surface_scaling {a n : ℝ} (ha : 0 < a) (hn : 0 < n) (
     Real.rpow_two, Real.sq_sqrt hn.le]
 
 end MassDimensionsAndCriticalDimension
+
+-- Suppress `defsWithUnderscore` triggered by the underscore in `Papers.arxiv_2507_06555`.
+attribute [nolint defsWithUnderscore]
+  tangentFrame inducedMetric inducedVolumeDensity reparamJacobian nambuBracket
+  normalizedVolumeTensor stuckelbergField bfPairing bfAction lagrangeMultiplierAction
+  maxwellAction maxwellCrossTerm SmoothChain chainBdry chainAreaDeriv chainPairing
+  phaseModulation covChainAreaDeriv wilsonConeFactor projectedFieldDeriv
+  isotropicPlaneKinetic pointwiseMaxwellKinetic massDimAreaDeriv massDimMeasure
+  massDimField massDimQuadratic massDimQuartic hausdorffDimRandomSurface
+  parisiIntersectionDim upperCriticalDim
 
 end Papers.arxiv_2507_06555

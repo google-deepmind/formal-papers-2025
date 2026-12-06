@@ -27,34 +27,36 @@ Formalizes Section III of Gacsi, Cohen, and Molnar (`arXiv:2508.20822v1`):
 
 1. **ReQU and rectified extended class-$\mathcal{K}$ activations** (`requ`, `rectifiedExtClassK`,
    `signedSq`, `hasDerivAt_rectifiedExtClassK`, `contDiff_rectifiedExtClassK`):
-   `Θ(s) = ReLU(γ(s))`, `C¹` regularity, equivalence `eq:theta_prop`, and the quadratic
+   `Θ(s) = ReLU(γ(s))`, `C¹` regularity, equivalence `Eq. (23)`, and the quadratic
    specialization `Θ(s) = ReQU(s) / (2 * μ)`.
 2. **Switching function and Activated Backstepping CBF (ABC)** (`switchingFun`,
    `activatedBacksteppingCBF`, `activatedBacksteppingCBF_eq_ite`):
-   definitions (`eq:newCBF`, `eq:switching`, `eq:activated`), `S ⊂ C`, and `C¹` regularity.
+   definitions (`Eq. (20)`, `Eq. (21)`, `Eq. (22)`), `S ⊂ C`, and `C¹` regularity.
 3. **Lie-derivative formulas and Theorem 2 / Corollary 1**
    (`switchingFun_lieDeriv_f`, `switchingFun_fderiv_comp_g`,
    `activatedBacksteppingCBF_lieDeriv_f`, `activatedBacksteppingCBF_fderiv_comp_g`,
    `activatedBacksteppingCBF_fderiv_comp_g_eq_zero_iff`,
    `isControlBarrierFunctionWith_activatedBacksteppingCBF`,
    `isSafeOn_activatedBacksteppingCBF`):
-   (`eq:hdot_activated`, `eq:Lfs_Lgs`, `eq:activated_Lgh_vs_s`), Theorem 2 (`theo:newCBF`),
+   (`Eq. (24)`, `Eq. (25)`, `Eq. (27)`), Theorem 2,
    Corollary 1, and constructive single-integrator virtual controller design via
    `smoothSafetyFilter`.
-4. **Comparison with backstepping and ReCBFs (Remark 1)** (`rem:comparison`):
+4. **Comparison with backstepping and ReCBFs (Remark 1)**:
    bypassing `Dκ` and `L_g h = 0` (`qpSafetyFilter ... = k_d` on `0 ≤ s`), and safe-set
    comparison against `backsteppingCBF`.
 
 ## Main declarations
 
 * `Papers.arxiv_2508_20822.requ`, `Papers.arxiv_2508_20822.rectifiedExtClassK`,
-  `Papers.arxiv_2508_20822.signedSq`
+  `Papers.arxiv_2508_20822.signedSq`,
+  `Papers.arxiv_2508_20822.deriv_rectifiedExtClassK_signedSq`
 * `Papers.arxiv_2508_20822.switchingFun`,
   `Papers.arxiv_2508_20822.activatedBacksteppingCBF`,
   `Papers.arxiv_2508_20822.activatedBacksteppingCBF_eq_ite`,
   `Papers.arxiv_2508_20822.activatedBacksteppingCBF_safeSet_subset_constraintSet`
 * `Papers.arxiv_2508_20822.isControlBarrierFunctionWith_activatedBacksteppingCBF`,
   `Papers.arxiv_2508_20822.isSafeOn_activatedBacksteppingCBF`,
+  `Papers.arxiv_2508_20822.locallyLipschitzOn_fderiv_activatedBacksteppingCBF_signedSq`,
   `Papers.arxiv_2508_20822.singleIntSmoothVirtualControl_topdyn`
 * `Papers.arxiv_2508_20822.qpSafetyFilter_activatedBacksteppingCBF_of_nonneg`,
   `Papers.arxiv_2508_20822.backsteppingCBF_le_activatedBacksteppingCBF_of_nonneg`
@@ -62,15 +64,16 @@ Formalizes Section III of Gacsi, Cohen, and Molnar (`arXiv:2508.20822v1`):
 ## Source correspondence
 
 * `lcss_cdc_2025.tex` (`arXiv:2508.20822v1`, Section III):
-  - `\label{eq:newCBF}`, `\label{eq:activated}`:
+  - `Eq. (20)`, `Eq. (22)`:
     `switchingFun`, `activatedBacksteppingCBF`, `activatedBacksteppingCBF_eq_ite`.
-  - `\label{theo:newCBF}`, `\label{eq:activated_Lgh_vs_s}`:
+  - Theorem 2, `Eq. (27)`:
     `hasDerivAt_rectifiedExtClassK`, `rectifiedExtClassK_neg_eq_zero_iff`,
     `activatedBacksteppingCBF_lieDeriv_f`, `activatedBacksteppingCBF_fderiv_comp_g`,
     `switchingFun_lieDeriv_f`, `switchingFun_fderiv_comp_g`,
     `activatedBacksteppingCBF_fderiv_comp_g_eq_zero_iff`,
-    `isControlBarrierFunctionWith_activatedBacksteppingCBF`.
-  - Corollary 1 and `\label{rem:comparison}`:
+    `isControlBarrierFunctionWith_activatedBacksteppingCBF`,
+    `locallyLipschitzOn_fderiv_activatedBacksteppingCBF_signedSq`.
+  - Corollary 1 and Remark 1 (`lcss_cdc_2025.tex:603`):
     `isSafeOn_activatedBacksteppingCBF`,
     `qpSafetyFilter_activatedBacksteppingCBF_of_nonneg`,
     `backsteppingCBF_le_activatedBacksteppingCBF_of_nonneg`,
@@ -84,6 +87,7 @@ None.
 public section
 
 open Filter Metric Set Topology
+open scoped NNReal
 
 namespace Papers.arxiv_2508_20822
 
@@ -92,6 +96,7 @@ namespace Papers.arxiv_2508_20822
 section Activation
 
 /-- Rectified quadratic unit `ReQU(s) = (ReLU s) ^ 2` (`line 496`). -/
+@[nolint defsWithUnderscore]
 def requ (s : ℝ) : ℝ := Real.relu s ^ 2
 
 theorem requ_def (s : ℝ) : requ s = Real.relu s ^ 2 := by rfl
@@ -144,7 +149,8 @@ theorem contDiff_requ : ContDiff ℝ 1 requ := by
   rw [show deriv requ = fun s ↦ 2 * Real.relu s from funext fun s ↦ (hasDerivAt_requ s).deriv]
   exact continuous_const.mul Real.continuous_relu
 
-/-- Rectified extended class-$\mathcal{K}$ activation `Θ(s) = ReLU(γ(s))` (`eq:activated`). -/
+/-- Rectified extended class-$\mathcal{K}$ activation `Θ(s) = ReLU(γ(s))` (`Eq. (22)`). -/
+@[nolint defsWithUnderscore]
 def rectifiedExtClassK (γ : ℝ → ℝ) (s : ℝ) : ℝ :=
   Real.relu (γ s)
 
@@ -156,7 +162,7 @@ theorem rectifiedExtClassK_nonneg (γ : ℝ → ℝ) (s : ℝ) : 0 ≤ rectified
   Real.relu_nonneg (γ s)
 
 /-- `rectifiedExtClassK γ (-s) = 0 ↔ 0 ≤ s` for extended class-$\mathcal{K}$ `γ`
-(`eq:theta_prop`). -/
+(`Eq. (23)`). -/
 theorem rectifiedExtClassK_neg_eq_zero_iff {γ : ℝ → ℝ} (hγ : Dynamics.IsExtendedClassK γ)
     {s : ℝ} :
     rectifiedExtClassK γ (-s) = 0 ↔ 0 ≤ s := by
@@ -168,7 +174,7 @@ theorem rectifiedExtClassK_neg_eq_zero_iff {γ : ℝ → ℝ} (hγ : Dynamics.Is
   · intro hs
     exact hγ.nonpos_of_nonpos (neg_nonpos.mpr hs)
 
-/-- Exact derivative of `rectifiedExtClassK γ` everywhere on `ℝ` (`theo:newCBF`). -/
+/-- Exact derivative of `rectifiedExtClassK γ` everywhere on `ℝ` (Theorem 2). -/
 theorem hasDerivAt_rectifiedExtClassK {γ : ℝ → ℝ} (hγ : Dynamics.IsExtendedClassK γ)
     (hγ_c1 : ContDiff ℝ 1 γ) (hγ0 : ∀ s, deriv γ s = 0 ↔ s = 0) (s : ℝ) :
     HasDerivAt (rectifiedExtClassK γ) (if s ≤ 0 then 0 else deriv γ s) s := by
@@ -206,7 +212,7 @@ theorem hasDerivAt_rectifiedExtClassK {γ : ℝ → ℝ} (hγ : Dynamics.IsExten
         exact Real.relu_of_nonneg (hγ.nonneg_of_nonneg (le_of_lt ht))
       exact ((hγ_c1.differentiable one_ne_zero s).hasDerivAt).congr_of_eventuallyEq hev
 
-/-- `rectifiedExtClassK γ` is `C^1` on `ℝ` (`theo:newCBF`). -/
+/-- `rectifiedExtClassK γ` is `C^1` on `ℝ` (Theorem 2). -/
 theorem contDiff_rectifiedExtClassK {γ : ℝ → ℝ} (hγ : Dynamics.IsExtendedClassK γ)
     (hγ_c1 : ContDiff ℝ 1 γ) (hγ0 : ∀ s, deriv γ s = 0 ↔ s = 0) :
     ContDiff ℝ 1 (rectifiedExtClassK γ) := by
@@ -222,7 +228,7 @@ theorem contDiff_rectifiedExtClassK {γ : ℝ → ℝ} (hγ : Dynamics.IsExtende
   subst hs0
   simp [(hγ0 0).mpr rfl]
 
-/-- Zero-derivative characterization of `rectifiedExtClassK γ` (`eq:theta_prop`):
+/-- Zero-derivative characterization of `rectifiedExtClassK γ` (`Eq. (23)`):
 `deriv (rectifiedExtClassK γ) (-s) = 0 ↔ 0 ≤ s`. -/
 theorem deriv_rectifiedExtClassK_neg_eq_zero_iff {γ : ℝ → ℝ} (hγ : Dynamics.IsExtendedClassK γ)
     (hγ_c1 : ContDiff ℝ 1 γ) (hγ0 : ∀ t, deriv γ t = 0 ↔ t = 0) {s : ℝ} :
@@ -237,6 +243,7 @@ theorem deriv_rectifiedExtClassK_neg_eq_zero_iff {γ : ℝ → ℝ} (hγ : Dynam
 
 /-- Odd quadratic extended class-$\mathcal{K}$ function `s ↦ c * |s| * s` yielding
 `rectifiedExtClassK (signedSq c) s = c * requ s` (`line 496`). -/
+@[nolint defsWithUnderscore]
 def signedSq (c s : ℝ) : ℝ := c * |s| * s
 
 theorem signedSq_def (c s : ℝ) : signedSq c s = c * |s| * s := by rfl
@@ -333,6 +340,18 @@ theorem rectifiedExtClassK_signedSq {c : ℝ} (hc : 0 ≤ c) (s : ℝ) :
     rw [heq]
     exact Real.relu_of_nonneg (mul_nonneg hc (sq_nonneg s))
 
+/-- Exact derivative of `rectifiedExtClassK (signedSq c)` for `0 ≤ c`:
+`deriv (rectifiedExtClassK (signedSq c)) s = 2 * c * Real.relu s`. -/
+theorem deriv_rectifiedExtClassK_signedSq {c : ℝ} (hc : 0 ≤ c) (s : ℝ) :
+    deriv (rectifiedExtClassK (signedSq c)) s = 2 * c * Real.relu s := by
+  have heq : rectifiedExtClassK (signedSq c) = fun t ↦ c * requ t :=
+    funext (rectifiedExtClassK_signedSq hc)
+  rw [heq]
+  have hd : HasDerivAt (fun t ↦ c * requ t) (c * (2 * Real.relu s)) s :=
+    (hasDerivAt_requ s).const_mul c
+  rw [hd.deriv]
+  ring
+
 end Activation
 
 /-! ### Activated Backstepping CBF and Theorem 2 -/
@@ -341,8 +360,9 @@ section ActivatedBackstepping
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Switching function (`eq:switching`):
+/-- Switching function (`Eq. (21)`):
 `s(x) = dotPsi ψ (y x) (dotY f y x) - dotPsi ψ (y x) (κ (y x))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def switchingFun {p : ℕ} (f : E → E) (y : E → EuclideanSpace ℝ (Fin p))
     (ψ : EuclideanSpace ℝ (Fin p) → ℝ) (κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p))
     (x : E) : ℝ :=
@@ -353,7 +373,7 @@ theorem switchingFun_def {p : ℕ} (f : E → E) (y : E → EuclideanSpace ℝ (
     (x : E) :
     switchingFun f y ψ κ x = dotPsi ψ (y x) (dotY f y x) - dotPsi ψ (y x) (κ (y x)) := by rfl
 
-/-- Vector-difference form of `switchingFun` (`eq:switching` second line). -/
+/-- Vector-difference form of `switchingFun` (`Eq. (21)` second line). -/
 theorem switchingFun_eq_dotPsi_sub {p : ℕ} (f : E → E) (y : E → EuclideanSpace ℝ (Fin p))
     (ψ : EuclideanSpace ℝ (Fin p) → ℝ) (κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p))
     (x : E) :
@@ -368,8 +388,9 @@ theorem switchingFun_eq_zero_of_fderiv_eq_zero {p : ℕ} (f : E → E)
     switchingFun f y ψ κ x = 0 := by
   simp [switchingFun_def, dotPsi_def, h0]
 
-/-- Activated Backstepping CBF (`eq:activated`):
+/-- Activated Backstepping CBF (`Eq. (22)`):
 `h(x) = ψ(y(x)) - rectifiedExtClassK γ (-switchingFun f y ψ κ x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def activatedBacksteppingCBF {p : ℕ} (f : E → E)
     (y : E → EuclideanSpace ℝ (Fin p)) (ψ : EuclideanSpace ℝ (Fin p) → ℝ)
     (κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)) (γ : ℝ → ℝ) (x : E) : ℝ :=
@@ -381,7 +402,7 @@ theorem activatedBacksteppingCBF_def {p : ℕ} (f : E → E)
     activatedBacksteppingCBF f y ψ κ γ x =
       ψ (y x) - rectifiedExtClassK γ (-switchingFun f y ψ κ x) := by rfl
 
-/-- Piecewise form (`eq:newCBF`): `ψ(y(x))` on `0 ≤ s(x)` and `ψ(y(x)) - γ(-s(x))` on
+/-- Piecewise form (`Eq. (20)`): `ψ(y(x))` on `0 ≤ s(x)` and `ψ(y(x)) - γ(-s(x))` on
 `s(x) < 0`. -/
 theorem activatedBacksteppingCBF_eq_ite {p : ℕ} (f : E → E)
     (y : E → EuclideanSpace ℝ (Fin p)) (ψ : EuclideanSpace ℝ (Fin p) → ℝ)
@@ -423,7 +444,7 @@ theorem activatedBacksteppingCBF_safeSet_subset_constraintSet {p : ℕ} (f : E �
       (activatedBacksteppingCBF_le_psi_comp_y f y ψ κ γ x))
 
 /-- Regularity (`C^1` on `E_dom`) of `switchingFun` when `κ` is `C^1` on `Y_dom` and
-`MapsTo y E_dom Y_dom` (`theo:newCBF`). -/
+`MapsTo y E_dom Y_dom` (Theorem 2). -/
 theorem contDiffOn_switchingFun_on {p : ℕ} {f : E → E} {y : E → EuclideanSpace ℝ (Fin p)}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
     {E_dom : Set E} {Y_dom : Set (EuclideanSpace ℝ (Fin p))}
@@ -440,7 +461,7 @@ theorem contDiffOn_switchingFun_on {p : ℕ} {f : E → E} {y : E → EuclideanS
   rw [heq]
   exact (hfψ.comp_contDiffOn hy).clm_apply hdiff
 
-/-- Regularity (`C^1` on `E_dom`) of `switchingFun` (`theo:newCBF`). -/
+/-- Regularity (`C^1` on `E_dom`) of `switchingFun` (Theorem 2). -/
 theorem contDiffOn_switchingFun {p : ℕ} {f : E → E} {y : E → EuclideanSpace ℝ (Fin p)}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
     {E_dom : Set E}
@@ -476,7 +497,7 @@ theorem contDiffOn_activatedBacksteppingCBF {p : ℕ} {f : E → E}
   contDiffOn_activatedBacksteppingCBF_on (mapsTo_univ y E_dom) hy hdy hψ hκ.contDiffOn
     hγ_K hγ_c1 hγ0
 
-/-- Expansion of `L_f s(x)` (`eq:Lfs_Lgs` first line). -/
+/-- Expansion of `L_f s(x)` (`Eq. (25)` first line). -/
 theorem switchingFun_lieDeriv_f {p : ℕ} {f : E → E} {y : E → EuclideanSpace ℝ (Fin p)}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
     {x : E}
@@ -526,7 +547,7 @@ theorem switchingFun_lieDeriv_f {p : ℕ} {f : E → E} {y : E → EuclideanSpac
     ContinuousLinearMap.comp_apply]
   ring
 
-/-- Identity `L_g s(x) = (∂ψ/∂y)(y x) ∘ L_g L_f y(x)` under `L_g y(x) = 0` (`eq:Lfs_Lgs`). -/
+/-- Identity `L_g s(x) = (∂ψ/∂y)(y x) ∘ L_g L_f y(x)` under `L_g y(x) = 0` (`Eq. (25)`). -/
 theorem switchingFun_fderiv_comp_g {m p : ℕ} {f : E → E}
     {g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E} {y : E → EuclideanSpace ℝ (Fin p)}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
@@ -566,7 +587,7 @@ theorem switchingFun_fderiv_comp_g {m p : ℕ} {f : E → E}
     map_zero, zero_apply, add_zero, ContinuousLinearMap.comp_apply, decouplingMap_def,
     ContinuousLinearMap.comp_apply]
 
-/-- Drift and control Lie derivatives of `activatedBacksteppingCBF` (`eq:hdot_activated`). -/
+/-- Drift and control Lie derivatives of `activatedBacksteppingCBF` (`Eq. (24)`). -/
 theorem activatedBacksteppingCBF_fderiv {p : ℕ} {f : E → E}
     {y : E → EuclideanSpace ℝ (Fin p)} {ψ : EuclideanSpace ℝ (Fin p) → ℝ}
     {κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)} {γ : ℝ → ℝ} {x : E}
@@ -645,7 +666,7 @@ theorem activatedBacksteppingCBF_fderiv_comp_g {m p : ℕ} {f : E → E}
     ContinuousLinearMap.add_comp, hψ_g, zero_add, ContinuousLinearMap.smul_comp,
     switchingFun_fderiv_comp_g hy hdy hψ hκ hlg]
 
-/-- Singular-locus characterization (`eq:activated_Lgh_vs_s`): under Assumption 1,
+/-- Singular-locus characterization (`Eq. (27)`): under Assumption 1,
 `L_g h(x) = 0 ↔ Θ'(-s(x)) = 0 ↔ s(x) ≥ 0`. -/
 theorem activatedBacksteppingCBF_fderiv_comp_g_eq_zero_iff {m p : ℕ} {f : E → E}
     {g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E} {y : E → EuclideanSpace ℝ (Fin p)}
@@ -714,9 +735,9 @@ private lemma activatedBacksteppingCBF_pointwise_cbf_on {m p : ℕ} {f : E → E
     linarith
   exact lt_of_lt_of_le (htop x hx) hge_κ
 
-/-- **Theorem 2 (`theo:newCBF`, open output domain `Y_dom`)**: under Assumption 1
-(`assum:reldeg`) and top-dynamics virtual controller condition (`eq:topdyn`) for `κ` `C^1` on an
-open output set `Y_dom ⊇ y '' E_dom`, `activatedBacksteppingCBF` is a valid CBF on `E_dom`. -/
+/-- **Theorem 2 (open output domain `Y_dom`)**: under Assumption 1 and top-dynamics virtual
+controller condition (`Eq. (19)`) for `κ` `C^1` on an open output set `Y_dom ⊇ y '' E_dom`,
+`activatedBacksteppingCBF` is a valid CBF on `E_dom`. -/
 theorem isControlBarrierFunctionWith_activatedBacksteppingCBF_on {m p : ℕ} {f : E → E}
     {g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E} {y : E → EuclideanSpace ℝ (Fin p)}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
@@ -732,11 +753,14 @@ theorem isControlBarrierFunctionWith_activatedBacksteppingCBF_on {m p : ℕ} {f 
     (hreldeg : HasRelDegTwoAssumption f g y E_dom)
     (htop : ∀ x ∈ E_dom, -α (ψ (y x)) < dotPsi ψ (y x) (κ (y x))) :
     IsControlBarrierFunctionWith f g (activatedBacksteppingCBF f y ψ κ γ) α E_dom :=
-  cbf_lemma_with.mpr ⟨hE_open, hSE, hα_cont, hα_K,
+  cbf_lemma_with.mpr ⟨hE_open, hSE,
+    ⟨⊤, ⊤, EReal.zero_lt_top, EReal.zero_lt_top,
+      isExtendedClassKOn_extendedClassKInterval_top hα_cont hα_K,
+      fun _ _ ↦ by rw [extendedClassKInterval_top]; trivial⟩,
     activatedBacksteppingCBF_pointwise_cbf_on hE_open hY_open hy_mem hγ_K hγ_c1 hγ0 hy hdy hψ
       hκ hreldeg htop⟩
 
-/-- **Theorem 2 (`theo:newCBF`, restricted state-space domain `X_dom`)**: when the system is
+/-- **Theorem 2 (restricted state-space domain `X_dom`)**: when the system is
 posed on an open state-space domain `X_dom` (`X_dom ∩ safeSet h ⊆ E_dom`),
 `activatedBacksteppingCBF` is a valid CBF on `X_dom`. -/
 theorem isControlBarrierFunctionWithOn_activatedBacksteppingCBF_on {m p : ℕ} {f : E → E}
@@ -754,12 +778,15 @@ theorem isControlBarrierFunctionWithOn_activatedBacksteppingCBF_on {m p : ℕ} {
     (hreldeg : HasRelDegTwoAssumption f g y E_dom)
     (htop : ∀ x ∈ E_dom, -α (ψ (y x)) < dotPsi ψ (y x) (κ (y x))) :
     IsControlBarrierFunctionWithOn f g (activatedBacksteppingCBF f y ψ κ γ) α X_dom E_dom :=
-  cbf_lemma_with_on.mpr ⟨hX_open, hE_open, hXSE, hα_cont, hα_K,
+  cbf_lemma_with_on.mpr ⟨hX_open, hE_open, hXSE,
+    ⟨⊤, ⊤, EReal.zero_lt_top, EReal.zero_lt_top,
+      isExtendedClassKOn_extendedClassKInterval_top hα_cont hα_K,
+      fun _ _ ↦ by rw [extendedClassKInterval_top]; trivial⟩,
     activatedBacksteppingCBF_pointwise_cbf_on hE_open hY_open hy_mem hγ_K hγ_c1 hγ0 hy hdy hψ
       hκ hreldeg htop⟩
 
-/-- **Theorem 2 (`theo:newCBF`)**: under Assumption 1 (`assum:reldeg`) and top-dynamics virtual
-controller condition (`eq:topdyn`), `activatedBacksteppingCBF` is a valid CBF on `E_dom`. -/
+/-- **Theorem 2**: under Assumption 1 and top-dynamics virtual
+controller condition (`Eq. (19)`), `activatedBacksteppingCBF` is a valid CBF on `E_dom`. -/
 theorem isControlBarrierFunctionWith_activatedBacksteppingCBF {m p : ℕ} {f : E → E}
     {g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E} {y : E → EuclideanSpace ℝ (Fin p)}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
@@ -812,7 +839,7 @@ theorem isSafeOn_activatedBacksteppingCBF_on [ProperSpace E] {m p : ℕ} {f : E 
 
 /-- **Corollary 1**: any locally Lipschitz controller satisfying the CBF condition for
 `activatedBacksteppingCBF` renders `Dynamics.safeSet (activatedBacksteppingCBF f y ψ κ γ) ⊆
-constraintSet y ψ` safe under the closed-loop flow (`eq:closedloop`). -/
+constraintSet y ψ` safe under the closed-loop flow (`Eq. (2)`). -/
 theorem isSafeOn_activatedBacksteppingCBF [ProperSpace E] {m p : ℕ} {f : E → E}
     {g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E} {y : E → EuclideanSpace ℝ (Fin p)}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)}
@@ -872,14 +899,159 @@ theorem isSafeOn_activatedBacksteppingCBF_on_domain [ProperSpace E] {m p : ℕ} 
       hf hg hk hsafe,
     inter_subset_right.trans (activatedBacksteppingCBF_safeSet_subset_constraintSet f y ψ κ γ)⟩
 
+/-- For `γ = signedSq c` (`0 < c`), `fderiv ℝ (activatedBacksteppingCBF f y ψ κ (signedSq c))`
+is locally Lipschitz continuous on open `E_dom` when `y, dotY f y, κ` are `C^2` and `ψ` is `C^3`. -/
+theorem locallyLipschitzOn_fderiv_activatedBacksteppingCBF_signedSq {p : ℕ} {f : E → E}
+    {y : E → EuclideanSpace ℝ (Fin p)} {ψ : EuclideanSpace ℝ (Fin p) → ℝ}
+    {κ : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin p)} {c : ℝ}
+    {E_dom : Set E} {Y_dom : Set (EuclideanSpace ℝ (Fin p))}
+    (hE_open : IsOpen E_dom) (hY_open : IsOpen Y_dom)
+    (hy_mem : MapsTo y E_dom Y_dom) (hc : 0 < c)
+    (hy : ContDiffOn ℝ 2 y E_dom) (hdy : ContDiffOn ℝ 2 (dotY f y) E_dom)
+    (hψ : ContDiff ℝ 3 ψ) (hκ : ContDiffOn ℝ 2 κ Y_dom) :
+    LocallyLipschitzOn E_dom
+      (fderiv ℝ (activatedBacksteppingCBF f y ψ κ (signedSq c))) := by
+  have hψ_comp_c2 : ContDiffOn ℝ 2 (fun z ↦ ψ (y z)) E_dom :=
+    (hψ.of_le (by norm_num)).comp_contDiffOn hy
+  have hfψ2 : ContDiff ℝ 2 (fderiv ℝ ψ) := hψ.fderiv_right (m := 2) (by norm_num)
+  have hs_eq : switchingFun f y ψ κ = fun z ↦ fderiv ℝ ψ (y z) (dotY f y z - κ (y z)) := by
+    funext z
+    rw [switchingFun_eq_dotPsi_sub, dotPsi_def]
+  have hs_c2 : ContDiffOn ℝ 2 (switchingFun f y ψ κ) E_dom := by
+    rw [hs_eq]
+    exact (hfψ2.comp_contDiffOn hy).clm_apply (hdy.sub (hκ.comp hy hy_mem))
+  have hrelu_lip : ∀ a b : ℝ, |Real.relu a - Real.relu b| ≤ |a - b| := by
+    intro a b
+    rcases le_total a 0 with ha | ha <;> rcases le_total b 0 with hb | hb
+    · rw [Real.relu_of_nonpos ha, Real.relu_of_nonpos hb, sub_self, abs_zero]
+      exact abs_nonneg _
+    · rw [Real.relu_of_nonpos ha, Real.relu_of_nonneg hb, zero_sub, abs_neg, abs_of_nonneg hb]
+      exact le_trans (by linarith) (neg_le_abs _)
+    · rw [Real.relu_of_nonneg ha, Real.relu_of_nonpos hb, sub_zero, abs_of_nonneg ha]
+      exact le_trans (by linarith) (le_abs_self _)
+    · rw [Real.relu_of_nonneg ha, Real.relu_of_nonneg hb]
+  intro x hx
+  obtain ⟨K1, t1, ht1, hlip1⟩ :=
+    ((hψ_comp_c2.contDiffAt (hE_open.mem_nhds hx)).fderiv_right (m := 1)
+      (by norm_num)).exists_lipschitzOnWith
+  obtain ⟨Ks, ts, hts, hlips⟩ :=
+    ((hs_c2.contDiffAt (hE_open.mem_nhds hx)).of_le (by norm_num)).exists_lipschitzOnWith
+  obtain ⟨Kds, tds, htds, hlipds⟩ :=
+    ((hs_c2.contDiffAt (hE_open.mem_nhds hx)).fderiv_right (m := 1)
+      (by norm_num)).exists_lipschitzOnWith
+  obtain ⟨r, hr, hr_sub⟩ := Metric.nhds_basis_closedBall.mem_iff.mp
+    (inter_mem (hE_open.mem_nhds hx) (inter_mem ht1 (inter_mem hts htds)))
+  let cFn : E → ℝ := fun z ↦ deriv (rectifiedExtClassK (signedSq c)) (-switchingFun f y ψ κ z)
+  let Kc : ℝ := 2 * c * (Ks : ℝ)
+  let Mc : ℝ := |cFn x| + Kc * r
+  let Mds : ℝ := ‖fderiv ℝ (switchingFun f y ψ κ) x‖ + (Kds : ℝ) * r
+  let K : ℝ≥0 := K1 + ⟨Mc * (Kds : ℝ) + Kc * Mds, by positivity⟩
+  have hK : (K : ℝ) = (K1 : ℝ) + (Mc * (Kds : ℝ) + Kc * Mds) :=
+    NNReal.coe_add K1 ⟨Mc * (Kds : ℝ) + Kc * Mds, _⟩
+  refine ⟨K, closedBall x r, nhdsWithin_le_nhds (closedBall_mem_nhds x hr),
+    LipschitzOnWith.of_dist_le_mul fun y₁ hy₁ y₂ hy₂ ↦ ?_⟩
+  have hy₁_mem : y₁ ∈ E_dom := (hr_sub hy₁).1
+  have hy₂_mem : y₂ ∈ E_dom := (hr_sub hy₂).1
+  have hx_ball : x ∈ closedBall x r := mem_closedBall_self hr.le
+  have hfd_eq : ∀ w ∈ E_dom,
+      fderiv ℝ (activatedBacksteppingCBF f y ψ κ (signedSq c)) w =
+        fderiv ℝ (fun z ↦ ψ (y z)) w + cFn w • fderiv ℝ (switchingFun f y ψ κ) w := by
+    intro w hw
+    exact activatedBacksteppingCBF_fderiv
+      ((hy.contDiffAt (hE_open.mem_nhds hw)).differentiableAt (by norm_num))
+      ((hdy.contDiffAt (hE_open.mem_nhds hw)).differentiableAt (by norm_num))
+      (hψ.of_le (by norm_num))
+      ((hκ.contDiffAt (hY_open.mem_nhds (hy_mem hw))).differentiableAt (by norm_num))
+      (isExtendedClassK_signedSq hc) (contDiff_signedSq c) (deriv_signedSq_eq_zero_iff hc)
+  have h1_le : ‖fderiv ℝ (fun z ↦ ψ (y z)) y₁ - fderiv ℝ (fun z ↦ ψ (y z)) y₂‖ ≤
+      (K1 : ℝ) * dist y₁ y₂ := by
+    simpa only [dist_eq_norm] using
+      (hlip1.mono (hr_sub.trans (inter_subset_right.trans inter_subset_left))).dist_le_mul
+        y₁ hy₁ y₂ hy₂
+  have hds_le : ‖fderiv ℝ (switchingFun f y ψ κ) y₁ - fderiv ℝ (switchingFun f y ψ κ) y₂‖ ≤
+      (Kds : ℝ) * dist y₁ y₂ := by
+    simpa only [dist_eq_norm] using
+      (hlipds.mono (hr_sub.trans (inter_subset_right.trans
+        (inter_subset_right.trans inter_subset_right)))).dist_le_mul y₁ hy₁ y₂ hy₂
+  have hc_lip : ∀ a b, a ∈ closedBall x r → b ∈ closedBall x r →
+      |cFn a - cFn b| ≤ Kc * dist a b := by
+    intro a b ha hb
+    have hs_ab : |switchingFun f y ψ κ a - switchingFun f y ψ κ b| ≤ (Ks : ℝ) * dist a b := by
+      simpa only [Real.dist_eq] using
+        (hlips.mono (hr_sub.trans (inter_subset_right.trans
+          (inter_subset_right.trans inter_subset_left)))).dist_le_mul a ha b hb
+    simp only [cFn, deriv_rectifiedExtClassK_signedSq hc.le]
+    rw [← mul_sub, abs_mul, abs_of_nonneg (by positivity : 0 ≤ 2 * c)]
+    have hr_ab := hrelu_lip (-switchingFun f y ψ κ a) (-switchingFun f y ψ κ b)
+    have hneg : |-switchingFun f y ψ κ a - -switchingFun f y ψ κ b| =
+        |switchingFun f y ψ κ a - switchingFun f y ψ κ b| := by
+      rw [show -switchingFun f y ψ κ a - -switchingFun f y ψ κ b =
+        -(switchingFun f y ψ κ a - switchingFun f y ψ κ b) by ring, abs_neg]
+    calc 2 * c * |Real.relu (-switchingFun f y ψ κ a) - Real.relu (-switchingFun f y ψ κ b)|
+        ≤ 2 * c * |switchingFun f y ψ κ a - switchingFun f y ψ κ b| := by
+          exact mul_le_mul_of_nonneg_left (hneg ▸ hr_ab) (by positivity)
+      _ ≤ 2 * c * ((Ks : ℝ) * dist a b) :=
+          mul_le_mul_of_nonneg_left hs_ab (by positivity)
+      _ = Kc * dist a b := by dsimp [Kc]; ring
+  have hc_y12 : |cFn y₁ - cFn y₂| ≤ Kc * dist y₁ y₂ := hc_lip y₁ y₂ hy₁ hy₂
+  have hc_bd : |cFn y₁| ≤ Mc := by
+    have hcx : |cFn y₁ - cFn x| ≤ Kc * ‖y₁ - x‖ := by
+      simpa only [dist_eq_norm] using hc_lip y₁ x hy₁ hx_ball
+    have hy1x : ‖y₁ - x‖ ≤ r := mem_closedBall_iff_norm.mp hy₁
+    linarith [abs_sub_abs_le_abs_sub (cFn y₁) (cFn x),
+      mul_le_mul_of_nonneg_left hy1x (by positivity : 0 ≤ Kc)]
+  have hds_bd : ‖fderiv ℝ (switchingFun f y ψ κ) y₂‖ ≤ Mds := by
+    have hdsx : ‖fderiv ℝ (switchingFun f y ψ κ) y₂ - fderiv ℝ (switchingFun f y ψ κ) x‖ ≤
+        (Kds : ℝ) * ‖y₂ - x‖ := by
+      simpa only [dist_eq_norm] using
+        (hlipds.mono (hr_sub.trans (inter_subset_right.trans
+          (inter_subset_right.trans inter_subset_right)))).dist_le_mul y₂ hy₂ x hx_ball
+    have hy2x : ‖y₂ - x‖ ≤ r := mem_closedBall_iff_norm.mp hy₂
+    linarith [norm_le_norm_sub_add (fderiv ℝ (switchingFun f y ψ κ) y₂)
+      (fderiv ℝ (switchingFun f y ψ κ) x), mul_le_mul_of_nonneg_left hy2x Kds.coe_nonneg]
+  have hsmul_le : ‖cFn y₁ • fderiv ℝ (switchingFun f y ψ κ) y₁ -
+      cFn y₂ • fderiv ℝ (switchingFun f y ψ κ) y₂‖ ≤
+      (Mc * (Kds : ℝ) + Kc * Mds) * dist y₁ y₂ := by
+    rw [show cFn y₁ • fderiv ℝ (switchingFun f y ψ κ) y₁ -
+        cFn y₂ • fderiv ℝ (switchingFun f y ψ κ) y₂ =
+        cFn y₁ • (fderiv ℝ (switchingFun f y ψ κ) y₁ - fderiv ℝ (switchingFun f y ψ κ) y₂) +
+        (cFn y₁ - cFn y₂) • fderiv ℝ (switchingFun f y ψ κ) y₂ by simp [smul_sub, sub_smul]]
+    calc ‖cFn y₁ • (fderiv ℝ (switchingFun f y ψ κ) y₁ - fderiv ℝ (switchingFun f y ψ κ) y₂) +
+          (cFn y₁ - cFn y₂) • fderiv ℝ (switchingFun f y ψ κ) y₂‖
+        ≤ ‖cFn y₁ • (fderiv ℝ (switchingFun f y ψ κ) y₁ - fderiv ℝ (switchingFun f y ψ κ) y₂)‖ +
+          ‖(cFn y₁ - cFn y₂) • fderiv ℝ (switchingFun f y ψ κ) y₂‖ := norm_add_le _ _
+      _ = |cFn y₁| * ‖fderiv ℝ (switchingFun f y ψ κ) y₁ -
+            fderiv ℝ (switchingFun f y ψ κ) y₂‖ +
+          |cFn y₁ - cFn y₂| * ‖fderiv ℝ (switchingFun f y ψ κ) y₂‖ := by
+            simp [norm_smul, Real.norm_eq_abs]
+      _ ≤ Mc * ((Kds : ℝ) * dist y₁ y₂) + (Kc * dist y₁ y₂) * Mds :=
+          add_le_add (mul_le_mul hc_bd hds_le (norm_nonneg _) (by positivity))
+            (mul_le_mul hc_y12 hds_bd (norm_nonneg _) (by positivity))
+      _ = (Mc * (Kds : ℝ) + Kc * Mds) * dist y₁ y₂ := by ring
+  rw [dist_eq_norm, hfd_eq y₁ hy₁_mem, hfd_eq y₂ hy₂_mem]
+  rw [show (fderiv ℝ (fun z ↦ ψ (y z)) y₁ + cFn y₁ • fderiv ℝ (switchingFun f y ψ κ) y₁) -
+      (fderiv ℝ (fun z ↦ ψ (y z)) y₂ + cFn y₂ • fderiv ℝ (switchingFun f y ψ κ) y₂) =
+      (fderiv ℝ (fun z ↦ ψ (y z)) y₁ - fderiv ℝ (fun z ↦ ψ (y z)) y₂) +
+      (cFn y₁ • fderiv ℝ (switchingFun f y ψ κ) y₁ -
+        cFn y₂ • fderiv ℝ (switchingFun f y ψ κ) y₂) by abel]
+  calc ‖(fderiv ℝ (fun z ↦ ψ (y z)) y₁ - fderiv ℝ (fun z ↦ ψ (y z)) y₂) +
+        (cFn y₁ • fderiv ℝ (switchingFun f y ψ κ) y₁ -
+          cFn y₂ • fderiv ℝ (switchingFun f y ψ κ) y₂)‖
+      ≤ ‖fderiv ℝ (fun z ↦ ψ (y z)) y₁ - fderiv ℝ (fun z ↦ ψ (y z)) y₂‖ +
+        ‖cFn y₁ • fderiv ℝ (switchingFun f y ψ κ) y₁ -
+          cFn y₂ • fderiv ℝ (switchingFun f y ψ κ) y₂‖ := norm_add_le _ _
+    _ ≤ (K1 : ℝ) * dist y₁ y₂ + (Mc * (Kds : ℝ) + Kc * Mds) * dist y₁ y₂ :=
+        add_le_add h1_le hsmul_le
+    _ = (K : ℝ) * dist y₁ y₂ := by rw [hK]; ring
+
 end ActivatedBackstepping
 
 section SingleIntVirtual
 
-/-- Constructive single-integrator virtual controller (`line 412` / `eq:obst_av_k0`): applying
+/-- Constructive single-integrator virtual controller (`line 412` / `Eq. (49)`): applying
 `smoothSafetyFilter` with `σ > 0` and unit weights `Γ = 1` to the single integrator
-`f = 0, g = id` produces a virtual controller `κ` strictly satisfying (`eq:topdyn`) whenever
-`ψ` satisfies Assumption 2 (`assum:singleint`). -/
+`f = 0, g = id` produces a virtual controller `κ` strictly satisfying (`Eq. (19)`) whenever
+`ψ` satisfies Assumption 2. -/
 theorem singleIntSmoothVirtualControl_topdyn {E : Type*} {p : ℕ}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {α : ℝ → ℝ} {σ : ℝ}
     (hα_K : Dynamics.IsExtendedClassK α) (hσ : 0 < σ)
@@ -913,7 +1085,7 @@ theorem singleIntSmoothVirtualControl_topdyn {E : Type*} {p : ℕ}
     dotPsi_def] using hstrict
 
 /-- Smoothness (`C^n` on `Y_dom`) of the constructive single-integrator virtual controller
-`κ` built via `smoothSafetyFilter` under Assumption 2 (`eq:obst_av_k0`). -/
+`κ` built via `smoothSafetyFilter` under Assumption 2 (`Eq. (49)`). -/
 theorem contDiffOn_singleIntSmoothVirtualControl {p : ℕ} {n : WithTop ℕ∞}
     {ψ : EuclideanSpace ℝ (Fin p) → ℝ} {α : ℝ → ℝ} {σ : ℝ}
     (hα_K : Dynamics.IsExtendedClassK α) (hσ : 0 < σ)
@@ -997,7 +1169,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-! ### Remark 1: Computational Bypass and Safe-Set Comparison -/
 
-/-- **Remark 1 (`rem:comparison`) — bypass of `Dκ` and `u`**: on `0 ≤ switchingFun f y ψ κ x`
+/-- **Remark 1 — bypass of `Dκ` and `u`**: on `0 ≤ switchingFun f y ψ κ x`
 with `L_g y(x) = 0`, `dotH f g (activatedBacksteppingCBF ...) x u` equals
 `dotPsi ψ (y x) (dotY f y x)`. -/
 theorem activatedBacksteppingCBF_dotH_of_nonneg {m p : ℕ} {f : E → E}
@@ -1019,7 +1191,7 @@ theorem activatedBacksteppingCBF_dotH_of_nonneg {m p : ℕ} {f : E → E}
   rw [hθ0, zero_smul] at hcomp
   rw [dotH_def, hlie, hcomp, zero_apply, add_zero]
 
-/-- **Remark 1 (`rem:comparison`) — QP safety-filter bypass**: when `0 ≤ switchingFun f y ψ κ x`
+/-- **Remark 1 — QP safety-filter bypass**: when `0 ≤ switchingFun f y ψ κ x`
 and `L_g y(x) = 0`, `qpSafetyFilter` returns the nominal controller `k_d x` directly without
 needing `dotH` or `fderiv κ`. -/
 theorem qpSafetyFilter_activatedBacksteppingCBF_of_nonneg {m p : ℕ} {f : E → E}
@@ -1069,7 +1241,7 @@ theorem smoothSafetyFilter_activatedBacksteppingCBF_of_nonneg {m p : ℕ} {f : E
     simp
   rw [smoothSafetyFilter_def, hB0, lambdaSmooth_zero_right, zero_smul, add_zero]
 
-/-- **Remark 1 (`rem:comparison`) — pointwise dominance on `s ≥ 0`**: on `0 ≤ s(x)`,
+/-- **Remark 1 — pointwise dominance on `s ≥ 0`**: on `0 ≤ s(x)`,
 `backsteppingCBF ≤ activatedBacksteppingCBF`, strictly whenever `dotY f y x ≠ κ (y x)`. -/
 theorem backsteppingCBF_le_activatedBacksteppingCBF_of_nonneg {p : ℕ} (f : E → E)
     (y : E → EuclideanSpace ℝ (Fin p)) (ψ : EuclideanSpace ℝ (Fin p) → ℝ)
@@ -1091,7 +1263,7 @@ theorem backsteppingCBF_lt_activatedBacksteppingCBF_of_nonneg {p : ℕ} (f : E �
     mul_pos (div_pos one_pos (by linarith)) (sq_pos_of_pos (norm_pos_iff.mpr (sub_ne_zero.mpr hne)))
   linarith
 
-/-- **Remark 1 (`rem:comparison`) — pointwise dominance everywhere for scaled ReQU**: when
+/-- **Remark 1 — pointwise dominance everywhere for scaled ReQU**: when
 `‖fderiv ℝ ψ (y x)‖ ^ 2 * μ_bs ≤ μ_abc`, `backsteppingCBF` is pointwise bounded above by
 `activatedBacksteppingCBF` with `γ = signedSq (1 / (2 * μ_abc))`. -/
 theorem backsteppingCBF_le_activatedBacksteppingCBF_signedSq {p : ℕ} (f : E → E)
@@ -1137,7 +1309,7 @@ theorem backsteppingCBF_le_activatedBacksteppingCBF_signedSq {p : ℕ} (f : E �
       exact (mul_le_mul_of_nonneg_left hcs h2abc_nonneg).trans hcoef
     nlinarith
 
-/-- **Remark 1 (`rem:comparison`) — safe-set inclusion**: under the gradient bound on
+/-- **Remark 1 — safe-set inclusion**: under the gradient bound on
 `Dynamics.safeSet (backsteppingCBF f y ψ κ μ_bs)`, the backstepping safe set is contained in the
 activated backstepping safe set. -/
 theorem backsteppingCBF_safeSet_subset_activatedBacksteppingCBF {p : ℕ} (f : E → E)
@@ -1152,7 +1324,7 @@ theorem backsteppingCBF_safeSet_subset_activatedBacksteppingCBF {p : ℕ} (f : E
     ((Dynamics.mem_safeSet_iff _ x).mp hx).trans
       (backsteppingCBF_le_activatedBacksteppingCBF_signedSq f y ψ κ hμ_bs hμ_abc (hgrad x hx))
 
-/-- **Remark 1 (`rem:comparison`) — `recbf` with `ε = 0` fails strict CBF inequality** at any
+/-- **Remark 1 — `recbf` with `ε = 0` fails strict CBF inequality** at any
 point where `hocbf f y ψ α x = 0`. -/
 theorem recbf_zero_not_strict_cbf_at {m p : ℕ} {f : E → E}
     {g : E → EuclideanSpace ℝ (Fin m) →L[ℝ] E} {y : E → EuclideanSpace ℝ (Fin p)}

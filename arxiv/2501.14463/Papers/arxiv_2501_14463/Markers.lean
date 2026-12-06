@@ -23,7 +23,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes the general theory of pattern overlaps, markers, markable subshifts,
 monotone exhaustion characterizations on countably infinite groups, and word-metric rings from
-Section 3 (`\label{sec:markers}`, lines 660–777) of Barbieri, Carrasco-Vargas, and Rivera-Burgos,
+Section 3 (lines 660–777) of Barbieri, Carrasco-Vargas, and Rivera-Burgos,
 *"The automorphism group of a strongly irreducible subshift on a group"* (`arXiv:2501.14463`),
 under standard Lean axioms.
 
@@ -73,6 +73,7 @@ section Overlaps
 
 /-- Finite set difference `W \ Y` defined without a `[DecidableEq G]` typeclass parameter so that
 pattern types `finsetSdiff W Y → A` carry no `DecidableEq` instance dependence. -/
+@[nolint defsWithUnderscore]
 noncomputable def finsetSdiff {G : Type*} (W Y : Finset G) : Finset G :=
   @Finset.filter G (· ∉ Y) (fun _ ↦ Classical.propDecidable _) W
 
@@ -114,6 +115,7 @@ theorem finsetSdiff_nonempty_of_ssubset {G : Type*} {Y W : Finset G} (h : Y ⊂ 
 
 /-- A pattern `p : F → A` is **`g`-overlapping** if `p` agrees with its left translate `g • p` on
 the overlap `F ∩ g • F`, i.e., `p h = p (g⁻¹ * h)` whenever both `h` and `g⁻¹ * h` lie in `F`. -/
+@[nolint defsWithUnderscore]
 def IsGOverlapping {A G : Type*} [Group G] (g : G) {F : Finset G} (p : F → A) : Prop :=
   ∀ (h : G) (hf : h ∈ F) (hgf : g⁻¹ * h ∈ F), p ⟨h, hf⟩ = p ⟨g⁻¹ * h, hgf⟩
 
@@ -249,6 +251,7 @@ variable {A G : Type*} [TopologicalSpace A] [Group G]
 
 /-- Given finite subsets `Y ⊂ W` of `G`, a **`(Y, W)`-marker** for a subshift `X` is an admissible
 pattern `p ∈ lang X (W \ Y)` that is non-`g`-overlapping for every `g ∈ W * Y⁻¹ \ fixSubgroup X`. -/
+@[nolint defsWithUnderscore]
 def IsMarker (X : MulSubshift A G) (Y W : Finset G) (p : finsetSdiff W Y → A) : Prop :=
   Y ⊂ W ∧ p ∈ lang X (finsetSdiff W Y) ∧
     ∀ g : G, (∃ w ∈ W, ∃ y ∈ Y, w * y⁻¹ = g) → g ∉ fixSubgroup X → ¬ IsGOverlapping g p
@@ -288,6 +291,7 @@ theorem isMarker_iff_mul [DecidableEq G] {X : MulSubshift A G} {Y W : Finset G}
 
 /-- A `G`-subshift `X` is **markable** if every finite `Y : Finset G` admits some `W : Finset G`
 and a `(Y, W)`-marker for `X`. -/
+@[nolint defsWithUnderscore]
 def IsMarkable (X : MulSubshift A G) : Prop :=
   ∀ Y : Finset G, ∃ (W : Finset G) (p : finsetSdiff W Y → A), IsMarker X Y W p
 
@@ -430,6 +434,7 @@ section Z2VerticalExample
 
 /-- The non-faithful `ℤ²`-subshift `{x : ℤ² → Bool | ∀ a b, x (a, b) = x (a, b + 1)}` of
 vertically constant configurations. -/
+@[nolint defsWithUnderscore]
 def z2VerticalSubshift : MulSubshift Bool (Multiplicative (ℤ × ℤ)) where
   carrier := {x | ∀ a b : ℤ,
     x (Multiplicative.ofAdd (a, b)) = x (Multiplicative.ofAdd (a, b + 1))}
@@ -609,7 +614,7 @@ theorem isMarkable_z2VerticalSubshift : IsMarkable z2VerticalSubshift := by
 
 end Z2VerticalExample
 
-/-! ### 4. Word-metric rings, geodesic splitting, and Lemma 3.6 -/
+/-! ### 4. Word-metric rings, geodesic splitting, and Lemma 3.10 -/
 
 section WordRings
 
@@ -617,6 +622,7 @@ variable {G : Type*} [Group G]
 
 /-- Closed-open word-metric ring `B_S(r, R) = B_S(R) \ B_S(r) = {g ∈ G | r < |g|_S ≤ R}` defined via
 `finsetSdiff` so `wordRing S r R` is definitionally `finsetSdiff (wordBall S R) (wordBall S r)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def wordRing [DecidableEq G] (S : Finset G) (r R : ℕ) : Finset G :=
   finsetSdiff (Group.wordBall S R) (Group.wordBall S r)
 

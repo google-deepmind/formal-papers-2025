@@ -53,7 +53,7 @@ maximal operators (`dyadicBoxOp`, `weightedDyadicBoxOp`,
   Section 2.2 (reverse doubling).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09992
 
@@ -67,13 +67,14 @@ private lemma ae_mem_ball_diskArea : ∀ᵐ z ∂diskArea, z ∈ ball (0 : ℂ) 
 
 /-- A weight on the open unit disk `ball (0 : ℂ) 1` is a measurable function `ω : ℂ → ℝ` that is
 strictly positive on `ball (0 : ℂ) 1` and integrable with respect to normalized area `diskArea`. -/
-def IsDiskWeight (ω : ℂ → ℝ) : Prop :=
+@[nolint defsWithUnderscore] def IsDiskWeight (ω : ℂ → ℝ) : Prop :=
   Measurable ω ∧ (∀ z ∈ ball (0 : ℂ) 1, 0 < ω z) ∧ Integrable ω diskArea
 lemma isDiskWeight_def (ω : ℂ → ℝ) :
-    IsDiskWeight ω = (Measurable ω ∧ (∀ z ∈ ball (0 : ℂ) 1, 0 < ω z) ∧ Integrable ω diskArea) := rfl
-@[simp, grind =] lemma isDiskWeight_iff {ω : ℂ → ℝ} :
-    IsDiskWeight ω ↔ Measurable ω ∧ (∀ z ∈ ball (0 : ℂ) 1, 0 < ω z) ∧ Integrable ω diskArea :=
-  Iff.rfl
+    IsDiskWeight ω = (Measurable ω ∧ (∀ z ∈ ball (0 : ℂ) 1, 0 < ω z) ∧ Integrable ω diskArea) :=
+  by rfl
+lemma isDiskWeight_iff {ω : ℂ → ℝ} :
+    IsDiskWeight ω ↔ Measurable ω ∧ (∀ z ∈ ball (0 : ℂ) 1, 0 < ω z) ∧ Integrable ω diskArea := by
+  rfl
 
 lemma IsDiskWeight.measurable {ω : ℂ → ℝ} (hω : IsDiskWeight ω) : Measurable ω := hω.1
 lemma IsDiskWeight.forall_pos {ω : ℂ → ℝ} (hω : IsDiskWeight ω) :
@@ -88,10 +89,10 @@ lemma IsDiskWeight.nonneg_ae {ω : ℂ → ℝ} (hω : IsDiskWeight ω) : 0 ≤�
 
 /-- The weighted area measure $|E|_\omega = \int_E \omega(z)\,dA(z)$ on the unit disk, defined as
 `diskArea.withDensity (fun z ↦ ENNReal.ofReal (ω z))`. -/
-noncomputable def weightedDiskMeasure (ω : ℂ → ℝ) : Measure ℂ :=
+@[nolint defsWithUnderscore] noncomputable def weightedDiskMeasure (ω : ℂ → ℝ) : Measure ℂ :=
   diskArea.withDensity (fun z ↦ ENNReal.ofReal (ω z))
 lemma weightedDiskMeasure_def (ω : ℂ → ℝ) :
-    weightedDiskMeasure ω = diskArea.withDensity (fun z ↦ ENNReal.ofReal (ω z)) := rfl
+    weightedDiskMeasure ω = diskArea.withDensity (fun z ↦ ENNReal.ofReal (ω z)) := by rfl
 lemma weightedDiskMeasure_apply (ω : ℂ → ℝ) {s : Set ℂ} (hs : MeasurableSet s) :
     weightedDiskMeasure ω s = ∫⁻ z in s, ENNReal.ofReal (ω z) ∂diskArea :=
   withDensity_apply _ hs
@@ -211,11 +212,12 @@ lemma integral_weightedDiskMeasure {E : Type*} [NormedAddCommGroup E] [NormedSpa
   dsimp only; rw [ENNReal.toReal_ofReal (hω_nn z hz)]
 
 /-- The dual weight $\sigma(z) = \omega(z)^{1 - p'}$ associated with conjugate exponent `p'`. -/
+@[nolint defsWithUnderscore]
 noncomputable def dualDiskWeight (p' : ℝ) (ω : ℂ → ℝ) (z : ℂ) : ℝ := ω z ^ (1 - p')
 lemma dualDiskWeight_def (p' : ℝ) (ω : ℂ → ℝ) (z : ℂ) :
-    dualDiskWeight p' ω z = ω z ^ (1 - p') := rfl
+    dualDiskWeight p' ω z = ω z ^ (1 - p') := by rfl
 @[simp, grind =] lemma dualDiskWeight_apply (p' : ℝ) (ω : ℂ → ℝ) (z : ℂ) :
-    dualDiskWeight p' ω z = ω z ^ (1 - p') := rfl
+    dualDiskWeight p' ω z = ω z ^ (1 - p') := by rfl
 
 lemma measurable_dualDiskWeight {p' : ℝ} {ω : ℂ → ℝ} (hω : Measurable ω) :
     Measurable (dualDiskWeight p' ω) := hω.pow_const (1 - p')
@@ -351,25 +353,26 @@ theorem integrable_diskArea_of_memLp_weightedDiskMeasure {p p' : ℝ} (hp : p.Ho
 /-- A measure `μ` on `ℂ` satisfies the Euclidean doubling condition on the unit disk if there exists
 `C > 0` such that `μ (ball z (2 * r)) ≤ ENNReal.ofReal C * μ (ball z r)` for all `z ∈ ball 0 1`
 and `r > 0`. -/
-def IsDoublingDiskMeasure (μ : Measure ℂ) : Prop :=
+@[nolint defsWithUnderscore] def IsDoublingDiskMeasure (μ : Measure ℂ) : Prop :=
   ∃ C > (0 : ℝ), ∀ z ∈ ball (0 : ℂ) 1, ∀ r > 0,
     μ (ball z (2 * r)) ≤ ENNReal.ofReal C * μ (ball z r)
 lemma isDoublingDiskMeasure_def (μ : Measure ℂ) :
     IsDoublingDiskMeasure μ = (∃ C > (0 : ℝ), ∀ z ∈ ball (0 : ℂ) 1, ∀ r > 0,
-      μ (ball z (2 * r)) ≤ ENNReal.ofReal C * μ (ball z r)) := rfl
-@[simp, grind =] lemma isDoublingDiskMeasure_iff {μ : Measure ℂ} :
+      μ (ball z (2 * r)) ≤ ENNReal.ofReal C * μ (ball z r)) := by rfl
+lemma isDoublingDiskMeasure_iff {μ : Measure ℂ} :
     IsDoublingDiskMeasure μ ↔ ∃ C > (0 : ℝ), ∀ z ∈ ball (0 : ℂ) 1, ∀ r > 0,
-      μ (ball z (2 * r)) ≤ ENNReal.ofReal C * μ (ball z r) := Iff.rfl
+      μ (ball z (2 * r)) ≤ ENNReal.ofReal C * μ (ball z r) := by rfl
 
 /-- A disk weight `ω` is a doubling weight if `IsDiskWeight ω` and `weightedDiskMeasure ω` satisfies
 `IsDoublingDiskMeasure`. -/
-def IsDoublingDiskWeight (ω : ℂ → ℝ) : Prop :=
+@[nolint defsWithUnderscore] def IsDoublingDiskWeight (ω : ℂ → ℝ) : Prop :=
   IsDiskWeight ω ∧ IsDoublingDiskMeasure (weightedDiskMeasure ω)
 lemma isDoublingDiskWeight_def (ω : ℂ → ℝ) :
-    IsDoublingDiskWeight ω = (IsDiskWeight ω ∧ IsDoublingDiskMeasure (weightedDiskMeasure ω)) := rfl
-@[simp, grind =] lemma isDoublingDiskWeight_iff {ω : ℂ → ℝ} :
-    IsDoublingDiskWeight ω ↔ IsDiskWeight ω ∧ IsDoublingDiskMeasure (weightedDiskMeasure ω) :=
-  Iff.rfl
+    IsDoublingDiskWeight ω = (IsDiskWeight ω ∧ IsDoublingDiskMeasure (weightedDiskMeasure ω)) :=
+  by rfl
+lemma isDoublingDiskWeight_iff {ω : ℂ → ℝ} :
+    IsDoublingDiskWeight ω ↔ IsDiskWeight ω ∧ IsDoublingDiskMeasure (weightedDiskMeasure ω) := by
+  rfl
 
 private lemma pi_inv_mul_volume_ball (w : ℂ) {r : ℝ} (hr : 0 ≤ r) :
     ENNReal.ofReal Real.pi⁻¹ * volume (ball w r) = ENNReal.ofReal (r ^ 2) := by
@@ -465,10 +468,10 @@ theorem isDoublingDiskWeight_of_bdd {ω : ℂ → ℝ} (hω_meas : Measurable ω
         mul_le_mul_right (hpinch _ isOpen_ball.measurableSet).1 _
 
 /-- Concrete non-constant radial weight $\omega_{\mathrm{quad}}(z) = 1 + \|z\|^2$ on the disk. -/
-noncomputable def quadraticDiskWeight (z : ℂ) : ℝ := 1 + ‖z‖ ^ 2
-lemma quadraticDiskWeight_def (z : ℂ) : quadraticDiskWeight z = 1 + ‖z‖ ^ 2 := rfl
+@[nolint defsWithUnderscore] noncomputable def quadraticDiskWeight (z : ℂ) : ℝ := 1 + ‖z‖ ^ 2
+lemma quadraticDiskWeight_def (z : ℂ) : quadraticDiskWeight z = 1 + ‖z‖ ^ 2 := by rfl
 @[simp, grind =] lemma quadraticDiskWeight_apply (z : ℂ) :
-    quadraticDiskWeight z = 1 + ‖z‖ ^ 2 := rfl
+    quadraticDiskWeight z = 1 + ‖z‖ ^ 2 := by rfl
 
 /-- `quadraticDiskWeight` is genuinely non-constant on `ball (0 : ℂ) 1`. -/
 theorem quadraticDiskWeight_zero_ne_half :
@@ -498,14 +501,14 @@ theorem isDoublingDiskWeight_dualDiskWeight_quadraticDiskWeight {p' : ℝ} (hp' 
 
 /-- The Carleson bottom half $B_I = \{z \in \mathbb{D} : z / |z| \in I,\; 1 - |I| / 2 < |z| < 1\}$
 associated with `circleArc a len`. -/
-def carlesonBottomHalf (a len : ℝ) : Set ℂ :=
+@[nolint defsWithUnderscore] def carlesonBottomHalf (a len : ℝ) : Set ℂ :=
   {z ∈ ball (0 : ℂ) 1 | argProj z ∈ circleArc a len ∧ 1 - len / 2 < ‖z‖}
 lemma carlesonBottomHalf_def (a len : ℝ) :
     carlesonBottomHalf a len =
-      {z ∈ ball (0 : ℂ) 1 | argProj z ∈ circleArc a len ∧ 1 - len / 2 < ‖z‖} := rfl
+      {z ∈ ball (0 : ℂ) 1 | argProj z ∈ circleArc a len ∧ 1 - len / 2 < ‖z‖} := by rfl
 @[simp, grind =] lemma mem_carlesonBottomHalf_iff {a len : ℝ} {z : ℂ} :
     z ∈ carlesonBottomHalf a len ↔
-      z ∈ ball (0 : ℂ) 1 ∧ argProj z ∈ circleArc a len ∧ 1 - len / 2 < ‖z‖ := Iff.rfl
+      z ∈ ball (0 : ℂ) 1 ∧ argProj z ∈ circleArc a len ∧ 1 - len / 2 < ‖z‖ := by rfl
 
 lemma measurableSet_carlesonBottomHalf {a len : ℝ} : MeasurableSet (carlesonBottomHalf a len) :=
   isOpen_ball.measurableSet.inter <| (measurable_argProj measurableSet_circleArc).inter
@@ -545,18 +548,18 @@ theorem weightedDiskMeasure_carlesonSquare_eq_bottom_add_top (ω : ℂ → ℝ) 
 
 /-- A disk weight `ω` satisfies the reverse doubling condition on the unit disk if there exists
 `δ < 1` such that `|B_I|_ω / |Q_I|_ω < δ` for all circle arcs of normalized length `0 < len ≤ 1`. -/
-def HasReverseDoubling (ω : ℂ → ℝ) : Prop :=
+@[nolint defsWithUnderscore] def HasReverseDoubling (ω : ℂ → ℝ) : Prop :=
   IsDiskWeight ω ∧ ∃ δ < (1 : ℝ), ∀ a len : ℝ, 0 < len → len ≤ 1 →
     (weightedDiskMeasure ω (carlesonBottomHalf a len)).toReal /
       (weightedDiskMeasure ω (carlesonSquare a len)).toReal < δ
 lemma hasReverseDoubling_def (ω : ℂ → ℝ) :
     HasReverseDoubling ω = (IsDiskWeight ω ∧ ∃ δ < (1 : ℝ), ∀ a len : ℝ, 0 < len → len ≤ 1 →
       (weightedDiskMeasure ω (carlesonBottomHalf a len)).toReal /
-        (weightedDiskMeasure ω (carlesonSquare a len)).toReal < δ) := rfl
-@[simp, grind =] lemma hasReverseDoubling_iff {ω : ℂ → ℝ} :
+        (weightedDiskMeasure ω (carlesonSquare a len)).toReal < δ) := by rfl
+lemma hasReverseDoubling_iff {ω : ℂ → ℝ} :
     HasReverseDoubling ω ↔ IsDiskWeight ω ∧ ∃ δ < (1 : ℝ), ∀ a len : ℝ, 0 < len → len ≤ 1 →
       (weightedDiskMeasure ω (carlesonBottomHalf a len)).toReal /
-        (weightedDiskMeasure ω (carlesonSquare a len)).toReal < δ := Iff.rfl
+        (weightedDiskMeasure ω (carlesonSquare a len)).toReal < δ := by rfl
 
 /-- Equivalent `ℝ≥0∞` top-half characterization of `HasReverseDoubling`: `HasReverseDoubling ω`
 holds if and only if `IsDiskWeight ω` and there exists `c > 0` with
@@ -598,6 +601,7 @@ theorem hasReverseDoubling_iff_exists_topHalf_ge {ω : ℂ → ℝ} :
 /-- The one-weight Hardy-kernel characteristic
 $[\omega]_{p,\alpha} = \sup_{I \subseteq \mathbb{T}}
 |Q_I|_\omega |Q_I|_\sigma^{p - 1} / |Q_I|^{p\alpha / 2}$ valued in `ℝ≥0∞`. -/
+@[nolint defsWithUnderscore]
 noncomputable def hardyKernelWeightChar (p p' α : ℝ) (ω : ℂ → ℝ) : ℝ≥0∞ :=
   ⨆ (a : ℝ) (len : ℝ) (_ : 0 < len) (_ : len ≤ 1),
     weightedDiskMeasure ω (carlesonSquare a len) *
@@ -608,7 +612,7 @@ lemma hardyKernelWeightChar_def (p p' α : ℝ) (ω : ℂ → ℝ) :
       ⨆ (a : ℝ) (len : ℝ) (_ : 0 < len) (_ : len ≤ 1),
         weightedDiskMeasure ω (carlesonSquare a len) *
           (weightedDiskMeasure (dualDiskWeight p' ω) (carlesonSquare a len)) ^ (p - 1) /
-          (diskArea (carlesonSquare a len)) ^ (p * α / 2) := rfl
+          (diskArea (carlesonSquare a len)) ^ (p * α / 2) := by rfl
 
 /-- Carleson-box bound controlled by `hardyKernelWeightChar p p' α ω`. -/
 theorem weightedDiskMeasure_mul_dual_le_hardyKernelWeightChar (p p' α : ℝ) (ω : ℂ → ℝ)
@@ -682,8 +686,10 @@ theorem isDiskWeight_dualDiskWeight_of_hardyKernelWeightChar_lt_top {p p' α : �
 
 /-- The Hardy reproducing-type kernel $\mathcal{K}_\alpha(z, w) = ((1 - z\overline{w})^\alpha)^{-1}$
 on the unit disk. -/
+@[nolint defsWithUnderscore]
 noncomputable def hardyKernel (α : ℝ) (z w : ℂ) : ℂ := ((1 - z * star w) ^ (α : ℂ))⁻¹
-lemma hardyKernel_def (α : ℝ) (z w : ℂ) : hardyKernel α z w = ((1 - z * star w) ^ (α : ℂ))⁻¹ := rfl
+lemma hardyKernel_def (α : ℝ) (z w : ℂ) :
+    hardyKernel α z w = ((1 - z * star w) ^ (α : ℂ))⁻¹ := by rfl
 @[simp, grind =] lemma hardyKernel_zero_left (α : ℝ) (w : ℂ) : hardyKernel α 0 w = 1 := by
   simp [hardyKernel_def]
 @[simp, grind =] lemma hardyKernel_zero_right (α : ℝ) (z : ℂ) : hardyKernel α z 0 = 1 := by
@@ -773,19 +779,20 @@ lemma measurable_hardyKernel_left (α : ℝ) (w : ℂ) : Measurable (fun z ↦ h
 
 /-- The Hardy-kernel integral operator
 $(K_\alpha f)(z) = \int_{\mathbb{D}} f(w) \mathcal{K}_\alpha(z, w)\,dA(w)$. -/
-noncomputable def hardyKernelOp (α : ℝ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
+@[nolint defsWithUnderscore] noncomputable def hardyKernelOp (α : ℝ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∫ w, f w * hardyKernel α z w ∂diskArea
 lemma hardyKernelOp_def (α : ℝ) (f : ℂ → ℂ) (z : ℂ) :
-    hardyKernelOp α f z = ∫ w, f w * hardyKernel α z w ∂diskArea := rfl
+    hardyKernelOp α f z = ∫ w, f w * hardyKernel α z w ∂diskArea := by rfl
 @[simp, grind =] lemma hardyKernelOp_zero (α : ℝ) (z : ℂ) : hardyKernelOp α 0 z = 0 := by
   simp [hardyKernelOp_def]
 
 /-- The weighted Hardy-kernel integral operator
 $(K_{\alpha,\sigma} f)(z) = \int_{\mathbb{D}} f(w) \mathcal{K}_\alpha(z, w) \sigma(w)\,dA(w)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedHardyKernelOp (α : ℝ) (σ : ℂ → ℝ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∫ w, f w * hardyKernel α z w * (σ w : ℂ) ∂diskArea
 lemma weightedHardyKernelOp_def (α : ℝ) (σ : ℂ → ℝ) (f : ℂ → ℂ) (z : ℂ) :
-    weightedHardyKernelOp α σ f z = ∫ w, f w * hardyKernel α z w * (σ w : ℂ) ∂diskArea := rfl
+    weightedHardyKernelOp α σ f z = ∫ w, f w * hardyKernel α z w * (σ w : ℂ) ∂diskArea := by rfl
 @[simp, grind =] lemma weightedHardyKernelOp_zero (α : ℝ) (σ : ℂ → ℝ) (z : ℂ) :
     weightedHardyKernelOp α σ 0 z = 0 := by simp [weightedHardyKernelOp_def]
 
@@ -923,7 +930,7 @@ private lemma sum_dyadicSupportFinset {M : Type*} [AddCommMonoid M] (N : ℕ) (g
 /-- The dyadic Carleson-box operator
 $(T_\alpha^\beta f)(z) = \sum_{I \in \mathcal{D}^\beta} |Q_I|^{-\alpha / 2}
 \left(\int_{Q_I} f\,dA\right) \mathbf{1}_{Q_I}(z)$. -/
-noncomputable def dyadicBoxOp (α β : ℝ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
+@[nolint defsWithUnderscore] noncomputable def dyadicBoxOp (α β : ℝ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∑' p : {p : ℕ × ℕ // p.2 < 2 ^ p.1},
     (dyadicSquare β p.1.1 p.1.2).indicator
       (fun _ ↦ ((((diskArea (dyadicSquare β p.1.1 p.1.2)).toReal ^ (α / 2))⁻¹ : ℝ) : ℂ) *
@@ -933,7 +940,7 @@ lemma dyadicBoxOp_def (α β : ℝ) (f : ℂ → ℂ) (z : ℂ) :
       ∑' p : {p : ℕ × ℕ // p.2 < 2 ^ p.1},
         (dyadicSquare β p.1.1 p.1.2).indicator
           (fun _ ↦ ((((diskArea (dyadicSquare β p.1.1 p.1.2)).toReal ^ (α / 2))⁻¹ : ℝ) : ℂ) *
-            ∫ w in dyadicSquare β p.1.1 p.1.2, f w ∂diskArea) z := rfl
+            ∫ w in dyadicSquare β p.1.1 p.1.2, f w ∂diskArea) z := by rfl
 @[simp, grind =] lemma dyadicBoxOp_zero (α β : ℝ) (z : ℂ) : dyadicBoxOp α β 0 z = 0 := by
   simp [dyadicBoxOp_def]
 
@@ -1046,10 +1053,11 @@ theorem re_dyadicBoxOp_ofReal_nonneg (α β : ℝ) {g : ℂ → ℝ} (hg : 0 ≤
 
 /-- The weighted dyadic Carleson-box operator
 $(T_{\alpha,\sigma}^\beta f)(z) = (T_\alpha^\beta (\sigma f))(z)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def weightedDyadicBoxOp (α β : ℝ) (σ : ℂ → ℝ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   dyadicBoxOp α β (fun w ↦ (σ w : ℂ) * f w) z
 lemma weightedDyadicBoxOp_def (α β : ℝ) (σ : ℂ → ℝ) (f : ℂ → ℂ) (z : ℂ) :
-    weightedDyadicBoxOp α β σ f z = dyadicBoxOp α β (fun w ↦ (σ w : ℂ) * f w) z := rfl
+    weightedDyadicBoxOp α β σ f z = dyadicBoxOp α β (fun w ↦ (σ w : ℂ) * f w) z := by rfl
 @[simp, grind =] lemma weightedDyadicBoxOp_zero (α β : ℝ) (σ : ℂ → ℝ) (z : ℂ) :
     weightedDyadicBoxOp α β σ 0 z = 0 := by
   rw [weightedDyadicBoxOp_def, show (fun w : ℂ ↦ (σ w : ℂ) * (0 : ℂ → ℂ) w) = 0 by ext; simp,
@@ -1072,6 +1080,7 @@ theorem measurable_weightedDyadicBoxOp (α β : ℝ) (σ : ℂ → ℝ) (f : ℂ
 /-- The real-valued weighted dyadic maximal operator
 $(M_\omega^\beta f)(z) = \sup_{I \in \mathcal{D}^\beta}
 \frac{\mathbf{1}_{Q_I}(z)}{|Q_I|_\omega} \int_{Q_I} |f(\lambda)| \omega(\lambda)\,dA(\lambda)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dyadicWeightedMaximalOp (β : ℝ) (ω : ℂ → ℝ) (f : ℂ → ℂ) (z : ℂ) : ℝ :=
   ⨆ p : {p : ℕ × ℕ // p.2 < 2 ^ p.1},
     (dyadicSquare β p.1.1 p.1.2).indicator
@@ -1082,7 +1091,7 @@ lemma dyadicWeightedMaximalOp_def (β : ℝ) (ω : ℂ → ℝ) (f : ℂ → ℂ
       ⨆ p : {p : ℕ × ℕ // p.2 < 2 ^ p.1},
         (dyadicSquare β p.1.1 p.1.2).indicator
           (fun _ ↦ (weightedDiskMeasure ω (dyadicSquare β p.1.1 p.1.2)).toReal⁻¹ *
-            ∫ w in dyadicSquare β p.1.1 p.1.2, ‖f w‖ * ω w ∂diskArea) z := rfl
+            ∫ w in dyadicSquare β p.1.1 p.1.2, ‖f w‖ * ω w ∂diskArea) z := by rfl
 
 private instance instNonemptyDyadicIdx : Nonempty {p : ℕ × ℕ // p.2 < 2 ^ p.1} :=
   ⟨⟨(0, 0), one_pos⟩⟩
@@ -1237,7 +1246,7 @@ theorem dyadicWeightedMaximalOp_eq_toReal_weightedDyadicMaximal {β p : ℝ} (hp
 /-! ### 6. Boundedness predicates, Sawyer's duality trick, and `Lp` CLM equivalence -/
 
 /-- Strong-type $L^p(\omega) \to L^p(\omega)$ boundedness of `hardyKernelOp α`. -/
-def IsBoundedHardyKernelOp (α p : ℝ) (ω : ℂ → ℝ) : Prop :=
+@[nolint defsWithUnderscore] def IsBoundedHardyKernelOp (α p : ℝ) (ω : ℂ → ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ f : ℂ → ℂ, MemLp f (ENNReal.ofReal p) (weightedDiskMeasure ω) →
     MemLp (hardyKernelOp α f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ∧
       eLpNorm (hardyKernelOp α f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ≤
@@ -1247,16 +1256,16 @@ lemma isBoundedHardyKernelOp_def (α p : ℝ) (ω : ℂ → ℝ) :
       MemLp f (ENNReal.ofReal p) (weightedDiskMeasure ω) →
         MemLp (hardyKernelOp α f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ∧
           eLpNorm (hardyKernelOp α f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ≤
-            ENNReal.ofReal C * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure ω)) := rfl
-@[simp, grind =] lemma isBoundedHardyKernelOp_iff {α p : ℝ} {ω : ℂ → ℝ} :
+            ENNReal.ofReal C * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure ω)) := by rfl
+lemma isBoundedHardyKernelOp_iff {α p : ℝ} {ω : ℂ → ℝ} :
     IsBoundedHardyKernelOp α p ω ↔ ∃ C : ℝ, 0 ≤ C ∧ ∀ f : ℂ → ℂ,
       MemLp f (ENNReal.ofReal p) (weightedDiskMeasure ω) →
         MemLp (hardyKernelOp α f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ∧
           eLpNorm (hardyKernelOp α f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ≤
-            ENNReal.ofReal C * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure ω) := Iff.rfl
+            ENNReal.ofReal C * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure ω) := by rfl
 
 /-- Two-weight strong-type $L^p(\sigma) \to L^p(\omega)$ boundedness of `weightedHardyKernelOp`. -/
-def IsBoundedWeightedHardyKernelOp (α p : ℝ) (ω σ : ℂ → ℝ) : Prop :=
+@[nolint defsWithUnderscore] def IsBoundedWeightedHardyKernelOp (α p : ℝ) (ω σ : ℂ → ℝ) : Prop :=
   ∃ A : ℝ, 0 ≤ A ∧ ∀ f : ℂ → ℂ, MemLp f (ENNReal.ofReal p) (weightedDiskMeasure σ) →
     MemLp (weightedHardyKernelOp α σ f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ∧
       eLpNorm (weightedHardyKernelOp α σ f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ≤
@@ -1266,16 +1275,16 @@ lemma isBoundedWeightedHardyKernelOp_def (α p : ℝ) (ω σ : ℂ → ℝ) :
       MemLp f (ENNReal.ofReal p) (weightedDiskMeasure σ) →
         MemLp (weightedHardyKernelOp α σ f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ∧
           eLpNorm (weightedHardyKernelOp α σ f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ≤
-            ENNReal.ofReal A * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure σ)) := rfl
-@[simp, grind =] lemma isBoundedWeightedHardyKernelOp_iff {α p : ℝ} {ω σ : ℂ → ℝ} :
+            ENNReal.ofReal A * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure σ)) := by rfl
+lemma isBoundedWeightedHardyKernelOp_iff {α p : ℝ} {ω σ : ℂ → ℝ} :
     IsBoundedWeightedHardyKernelOp α p ω σ ↔ ∃ A : ℝ, 0 ≤ A ∧ ∀ f : ℂ → ℂ,
       MemLp f (ENNReal.ofReal p) (weightedDiskMeasure σ) →
         MemLp (weightedHardyKernelOp α σ f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ∧
           eLpNorm (weightedHardyKernelOp α σ f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ≤
-            ENNReal.ofReal A * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure σ) := Iff.rfl
+            ENNReal.ofReal A * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure σ) := by rfl
 
 /-- Strong-type $L^p(\omega) \to L^p(\omega)$ boundedness of `dyadicBoxOp α β`. -/
-def IsBoundedDyadicBoxOp (α β p : ℝ) (ω : ℂ → ℝ) : Prop :=
+@[nolint defsWithUnderscore] def IsBoundedDyadicBoxOp (α β p : ℝ) (ω : ℂ → ℝ) : Prop :=
   ∃ C : ℝ, 0 ≤ C ∧ ∀ f : ℂ → ℂ, MemLp f (ENNReal.ofReal p) (weightedDiskMeasure ω) →
     MemLp (dyadicBoxOp α β f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ∧
       eLpNorm (dyadicBoxOp α β f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ≤
@@ -1285,16 +1294,16 @@ lemma isBoundedDyadicBoxOp_def (α β p : ℝ) (ω : ℂ → ℝ) :
       MemLp f (ENNReal.ofReal p) (weightedDiskMeasure ω) →
         MemLp (dyadicBoxOp α β f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ∧
           eLpNorm (dyadicBoxOp α β f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ≤
-            ENNReal.ofReal C * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure ω)) := rfl
-@[simp, grind =] lemma isBoundedDyadicBoxOp_iff {α β p : ℝ} {ω : ℂ → ℝ} :
+            ENNReal.ofReal C * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure ω)) := by rfl
+lemma isBoundedDyadicBoxOp_iff {α β p : ℝ} {ω : ℂ → ℝ} :
     IsBoundedDyadicBoxOp α β p ω ↔ ∃ C : ℝ, 0 ≤ C ∧ ∀ f : ℂ → ℂ,
       MemLp f (ENNReal.ofReal p) (weightedDiskMeasure ω) →
         MemLp (dyadicBoxOp α β f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ∧
           eLpNorm (dyadicBoxOp α β f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ≤
-            ENNReal.ofReal C * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure ω) := Iff.rfl
+            ENNReal.ofReal C * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure ω) := by rfl
 
 /-- Two-weight strong-type $L^p(\sigma) \to L^p(\omega)$ boundedness of `weightedDyadicBoxOp`. -/
-def IsBoundedWeightedDyadicBoxOp (α β p : ℝ) (ω σ : ℂ → ℝ) : Prop :=
+@[nolint defsWithUnderscore] def IsBoundedWeightedDyadicBoxOp (α β p : ℝ) (ω σ : ℂ → ℝ) : Prop :=
   ∃ A : ℝ, 0 ≤ A ∧ ∀ f : ℂ → ℂ, MemLp f (ENNReal.ofReal p) (weightedDiskMeasure σ) →
     MemLp (weightedDyadicBoxOp α β σ f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ∧
       eLpNorm (weightedDyadicBoxOp α β σ f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ≤
@@ -1304,13 +1313,13 @@ lemma isBoundedWeightedDyadicBoxOp_def (α β p : ℝ) (ω σ : ℂ → ℝ) :
       MemLp f (ENNReal.ofReal p) (weightedDiskMeasure σ) →
         MemLp (weightedDyadicBoxOp α β σ f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ∧
           eLpNorm (weightedDyadicBoxOp α β σ f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ≤
-            ENNReal.ofReal A * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure σ)) := rfl
-@[simp, grind =] lemma isBoundedWeightedDyadicBoxOp_iff {α β p : ℝ} {ω σ : ℂ → ℝ} :
+            ENNReal.ofReal A * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure σ)) := by rfl
+lemma isBoundedWeightedDyadicBoxOp_iff {α β p : ℝ} {ω σ : ℂ → ℝ} :
     IsBoundedWeightedDyadicBoxOp α β p ω σ ↔ ∃ A : ℝ, 0 ≤ A ∧ ∀ f : ℂ → ℂ,
       MemLp f (ENNReal.ofReal p) (weightedDiskMeasure σ) →
         MemLp (weightedDyadicBoxOp α β σ f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ∧
           eLpNorm (weightedDyadicBoxOp α β σ f) (ENNReal.ofReal p) (weightedDiskMeasure ω) ≤
-            ENNReal.ofReal A * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure σ) := Iff.rfl
+            ENNReal.ofReal A * eLpNorm f (ENNReal.ofReal p) (weightedDiskMeasure σ) := by rfl
 
 private lemma ae_mul_inv_dualDiskWeight {p' : ℝ} {ω : ℂ → ℝ} (hω : IsDiskWeight ω) (g : ℂ → ℂ) :
     (fun w ↦ (dualDiskWeight p' ω w : ℂ) *

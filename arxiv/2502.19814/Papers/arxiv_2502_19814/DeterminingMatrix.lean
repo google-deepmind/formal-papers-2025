@@ -65,14 +65,14 @@ This module formalizes the foundational objects from Sections 1–2 of Nazim I. 
 ## Source correspondence
 
 Anchored to compiled `main.tex`:
-- Section 1 notations & IVP (`\label{dis1}`, lines 69–154):
+- Section 1 notations & IVP (Eq. (1.1), Eq. (1.2), lines 69–154):
   `fwdDiff`, `fwdDiffSq`, `IsDelayedDiscreteSol`, `eq_of_isDelayedDiscreteSol`,
   `exists_isDelayedDiscreteSol`, `existsUnique_isDelayedDiscreteSol`.
 - Section 2 unit step & integer binomial convention (lines 228–235, 345–347):
   `delayedStep`, `intChoose`.
-- Section 2 determining matrix equation & Remark 1 (`\label{tab}`, lines 257–325):
+- Section 2 determining matrix equation & Remark 1 (Eq. (2.1), lines 257–325):
   `determiningMatrix` and Remark 1 lemmas.
-- Section 2 Lemma 3 (`\label{lem:q1}`, lines 416–448):
+- Section 2 Lemma 3 (Eq. (2.2), lines 416–448):
   `add_pow_eq_sum_determiningMatrix`, `add_smul_pow_eq_sum_determiningMatrix`.
 
 ## Formalization Notes
@@ -82,7 +82,7 @@ Anchored to compiled `main.tex`:
   `determiningMatrix_zero_left` and `not_determiningMatrix_zero_left_paper`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_19814
 
@@ -94,7 +94,7 @@ section MatrixAction
 
 /-- Continuous bilinear pairing sending `(A, v)` to `(Matrix.toEuclideanCLM A) v` on
 `EuclideanSpace ℝ (Fin d)`. -/
-noncomputable def matActionCLM {d : ℕ} :
+@[expose] noncomputable def matActionCLM {d : ℕ} :
     Matrix (Fin d) (Fin d) ℝ →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
   LinearMap.mkContinuous
     { toFun := fun A ↦ Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℝ) A
@@ -105,13 +105,13 @@ noncomputable def matActionCLM {d : ℕ} :
       rw [one_mul]
       exact (Matrix.l2_opNorm_toEuclideanCLM (n := Fin d) (𝕜 := ℝ) A).le
 
-/-- Application lemma for `Analysis.matActionCLM`. -/
+/-- Application lemma for `matActionCLM`. -/
 @[simp, grind =] theorem matActionCLM_apply {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (v : EuclideanSpace ℝ (Fin d)) :
     matActionCLM A v = (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℝ) A) v :=
   rfl
 
-/-- Operator norm bound for `Analysis.matActionCLM`. -/
+/-- Operator norm bound for `matActionCLM`. -/
 theorem norm_matActionCLM_le {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ)
     (v : EuclideanSpace ℝ (Fin d)) :
     ‖matActionCLM A v‖ ≤ ‖A‖ * ‖v‖ := by
@@ -125,19 +125,19 @@ section ForwardDifferences
 variable {E : Type*}
 
 /-- First-order forward difference `\Delta x(t) = x(t + 1) - x(t)` on `ℤ → E`. -/
-def fwdDiff [Sub E] (x : ℤ → E) (t : ℤ) : E :=
+@[expose] def fwdDiff [Sub E] (x : ℤ → E) (t : ℤ) : E :=
   x (t + 1) - x t
 
-/-- Definitional unfolding of `Analysis.fwdDiff`. -/
+/-- Definitional unfolding of `fwdDiff`. -/
 theorem fwdDiff_def [Sub E] (x : ℤ → E) (t : ℤ) :
     fwdDiff x t = x (t + 1) - x t :=
   rfl
 
 /-- Second-order forward difference `\Delta^2 x(t) = \Delta (\Delta x)(t)` on `ℤ → E`. -/
-def fwdDiffSq [AddCommGroup E] (x : ℤ → E) (t : ℤ) : E :=
+@[expose] def fwdDiffSq [AddCommGroup E] (x : ℤ → E) (t : ℤ) : E :=
   fwdDiff (fwdDiff x) t
 
-/-- Definitional unfolding of `Analysis.fwdDiffSq`. -/
+/-- Definitional unfolding of `fwdDiffSq`. -/
 theorem fwdDiffSq_def [AddCommGroup E] (x : ℤ → E) (t : ℤ) :
     fwdDiffSq x t = fwdDiff (fwdDiff x) t :=
   rfl
@@ -150,42 +150,42 @@ theorem fwdDiffSq_eq_sub_two_smul_add [AddCommGroup E] (x : ℤ → E) (t : ℤ)
   rw [two_nsmul]
   abel
 
-/-- Additivity of `Analysis.fwdDiff`. -/
+/-- Additivity of `fwdDiff`. -/
 @[simp] theorem fwdDiff_add [AddCommGroup E] (x y : ℤ → E) (t : ℤ) :
     fwdDiff (fun s ↦ x s + y s) t = fwdDiff x t + fwdDiff y t := by
   simp only [fwdDiff_def]
   abel
 
-/-- Subtraction rule for `Analysis.fwdDiff`. -/
+/-- Subtraction rule for `fwdDiff`. -/
 @[simp] theorem fwdDiff_sub [AddCommGroup E] (x y : ℤ → E) (t : ℤ) :
     fwdDiff (fun s ↦ x s - y s) t = fwdDiff x t - fwdDiff y t := by
   simp only [fwdDiff_def]
   abel
 
-/-- Negation rule for `Analysis.fwdDiff`. -/
+/-- Negation rule for `fwdDiff`. -/
 @[simp] theorem fwdDiff_neg [AddCommGroup E] (x : ℤ → E) (t : ℤ) :
     fwdDiff (fun s ↦ -x s) t = -fwdDiff x t := by
   simp only [fwdDiff_def]
   abel
 
-/-- Scalar homogeneity of `Analysis.fwdDiff`. -/
+/-- Scalar homogeneity of `fwdDiff`. -/
 @[simp] theorem fwdDiff_smul {𝕜 : Type*} [Ring 𝕜] [AddCommGroup E] [Module 𝕜 E]
     (c : 𝕜) (x : ℤ → E) (t : ℤ) :
     fwdDiff (fun s ↦ c • x s) t = c • fwdDiff x t := by
   simp only [fwdDiff_def, smul_sub]
 
-/-- Linear-map commutation with `Analysis.fwdDiff`. -/
+/-- Linear-map commutation with `fwdDiff`. -/
 theorem fwdDiff_map_addHom {F : Type*} [AddCommGroup E] [AddCommGroup F] (T : E →+ F)
     (x : ℤ → E) (t : ℤ) :
     fwdDiff (fun s ↦ T (x s)) t = T (fwdDiff x t) := by
   simp only [fwdDiff_def, map_sub]
 
-/-- Left multiplication commutes with `Analysis.fwdDiff` in a ring. -/
+/-- Left multiplication commutes with `fwdDiff` in a ring. -/
 theorem fwdDiff_mul_left {R : Type*} [Ring R] (A : R) (x : ℤ → R) (t : ℤ) :
     fwdDiff (fun s ↦ A * x s) t = A * fwdDiff x t := by
   simp only [fwdDiff_def, mul_sub]
 
-/-- Additivity of `Analysis.fwdDiffSq`. -/
+/-- Additivity of `fwdDiffSq`. -/
 @[simp] theorem fwdDiffSq_add [AddCommGroup E] (x y : ℤ → E) (t : ℤ) :
     fwdDiffSq (fun s ↦ x s + y s) t = fwdDiffSq x t + fwdDiffSq y t := by
   have h : fwdDiff (fun s ↦ x s + y s) = fun s ↦ fwdDiff x s + fwdDiff y s :=
@@ -193,7 +193,7 @@ theorem fwdDiff_mul_left {R : Type*} [Ring R] (A : R) (x : ℤ → R) (t : ℤ) 
   rw [fwdDiffSq_def, h, fwdDiff_add]
   rfl
 
-/-- Subtraction rule for `Analysis.fwdDiffSq`. -/
+/-- Subtraction rule for `fwdDiffSq`. -/
 @[simp] theorem fwdDiffSq_sub [AddCommGroup E] (x y : ℤ → E) (t : ℤ) :
     fwdDiffSq (fun s ↦ x s - y s) t = fwdDiffSq x t - fwdDiffSq y t := by
   have h : fwdDiff (fun s ↦ x s - y s) = fun s ↦ fwdDiff x s - fwdDiff y s :=
@@ -201,14 +201,14 @@ theorem fwdDiff_mul_left {R : Type*} [Ring R] (A : R) (x : ℤ → R) (t : ℤ) 
   rw [fwdDiffSq_def, h, fwdDiff_sub]
   rfl
 
-/-- Negation rule for `Analysis.fwdDiffSq`. -/
+/-- Negation rule for `fwdDiffSq`. -/
 @[simp] theorem fwdDiffSq_neg [AddCommGroup E] (x : ℤ → E) (t : ℤ) :
     fwdDiffSq (fun s ↦ -x s) t = -fwdDiffSq x t := by
   have h : fwdDiff (fun s ↦ -x s) = fun s ↦ -fwdDiff x s := funext (fwdDiff_neg x)
   rw [fwdDiffSq_def, h, fwdDiff_neg]
   rfl
 
-/-- Scalar homogeneity of `Analysis.fwdDiffSq`. -/
+/-- Scalar homogeneity of `fwdDiffSq`. -/
 @[simp] theorem fwdDiffSq_smul {𝕜 : Type*} [Ring 𝕜] [AddCommGroup E] [Module 𝕜 E]
     (c : 𝕜) (x : ℤ → E) (t : ℤ) :
     fwdDiffSq (fun s ↦ c • x s) t = c • fwdDiffSq x t := by
@@ -216,7 +216,7 @@ theorem fwdDiff_mul_left {R : Type*} [Ring R] (A : R) (x : ℤ → R) (t : ℤ) 
   rw [fwdDiffSq_def, h, fwdDiff_smul]
   rfl
 
-/-- Linear-map commutation with `Analysis.fwdDiffSq`. -/
+/-- Linear-map commutation with `fwdDiffSq`. -/
 theorem fwdDiffSq_map_addHom {F : Type*} [AddCommGroup E] [AddCommGroup F] (T : E →+ F)
     (x : ℤ → E) (t : ℤ) :
     fwdDiffSq (fun s ↦ T (x s)) t = T (fwdDiffSq x t) := by
@@ -225,7 +225,7 @@ theorem fwdDiffSq_map_addHom {F : Type*} [AddCommGroup E] [AddCommGroup F] (T : 
   rw [fwdDiffSq_def, h, fwdDiff_map_addHom]
   rfl
 
-/-- Left multiplication commutes with `Analysis.fwdDiffSq` in a ring. -/
+/-- Left multiplication commutes with `fwdDiffSq` in a ring. -/
 theorem fwdDiffSq_mul_left {R : Type*} [Ring R] (A : R) (x : ℤ → R) (t : ℤ) :
     fwdDiffSq (fun s ↦ A * x s) t = A * fwdDiffSq x t := by
   have h : fwdDiff (fun s ↦ A * x s) = fun s ↦ A * fwdDiff x s :=
@@ -242,6 +242,7 @@ variable {d : ℕ}
 /-- A two-sided sequence `y : ℤ → EuclideanSpace ℝ (Fin d)` solves the second-order delayed
 discrete initial value problem `\Delta^2 y(t) + A y(t) + B y(t - m) = f(t)` for `t : ℕ`
 with initial history `y(t) = φ(t)` for `-m ≤ t ≤ 1`. -/
+@[expose]
 def IsDelayedDiscreteSol (A B : Matrix (Fin d) (Fin d) ℝ) (m : ℕ)
     (φ : ℤ → EuclideanSpace ℝ (Fin d)) (f : ℕ → EuclideanSpace ℝ (Fin d))
     (y : ℤ → EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -249,7 +250,7 @@ def IsDelayedDiscreteSol (A B : Matrix (Fin d) (Fin d) ℝ) (m : ℕ)
       (Matrix.toEuclideanCLM (n := Fin d) (𝕜 := ℝ) B) (y ((t : ℤ) - m)) = f t) ∧
     (∀ t : ℤ, -(m : ℤ) ≤ t → t ≤ 1 → y t = φ t)
 
-/-- Characterization of `Analysis.IsDelayedDiscreteSol`. -/
+/-- Characterization of `IsDelayedDiscreteSol`. -/
 theorem isDelayedDiscreteSol_iff (A B : Matrix (Fin d) (Fin d) ℝ) (m : ℕ)
     (φ : ℤ → EuclideanSpace ℝ (Fin d)) (f : ℕ → EuclideanSpace ℝ (Fin d))
     (y : ℤ → EuclideanSpace ℝ (Fin d)) :
@@ -400,30 +401,30 @@ section IntBinomialAndStep
 
 /-- Signed integer binomial coefficient `\binom{a}{b}` returning `0` whenever `a < 0` or
 `a < b`. -/
-def intChoose (a : ℤ) (b : ℕ) : ℕ :=
+@[expose] def intChoose (a : ℤ) (b : ℕ) : ℕ :=
   if 0 ≤ a then a.toNat.choose b else 0
 
-/-- Definitional unfolding of `Analysis.intChoose`. -/
+/-- Definitional unfolding of `intChoose`. -/
 theorem intChoose_def (a : ℤ) (b : ℕ) :
     intChoose a b = if 0 ≤ a then a.toNat.choose b else 0 :=
   rfl
 
-/-- `Analysis.intChoose` vanishes for negative `a`. -/
+/-- `intChoose` vanishes for negative `a`. -/
 @[simp, grind =] theorem intChoose_of_neg {a : ℤ} (ha : a < 0) (b : ℕ) :
     intChoose a b = 0 := by
   simp [intChoose_def, not_le.mpr ha]
 
-/-- `Analysis.intChoose` agrees with `Nat.choose` on nonnegative integers. -/
+/-- `intChoose` agrees with `Nat.choose` on nonnegative integers. -/
 @[simp, grind =] theorem intChoose_natCast (n b : ℕ) :
     intChoose (n : ℤ) b = n.choose b := by
   simp [intChoose_def]
 
-/-- `Analysis.intChoose a 0` is `1` for `0 ≤ a` and `0` for `a < 0`. -/
+/-- `intChoose a 0` is `1` for `0 ≤ a` and `0` for `a < 0`. -/
 @[simp, grind =] theorem intChoose_zero_right (a : ℤ) :
     intChoose a 0 = if 0 ≤ a then 1 else 0 := by
   simp [intChoose_def]
 
-/-- `Analysis.intChoose a b` vanishes whenever `a < (b : ℤ)`. -/
+/-- `intChoose a b` vanishes whenever `a < (b : ℤ)`. -/
 theorem intChoose_eq_zero_of_lt {a : ℤ} {b : ℕ} (hab : a < (b : ℤ)) :
     intChoose a b = 0 := by
   by_cases ha : 0 ≤ a
@@ -431,7 +432,7 @@ theorem intChoose_eq_zero_of_lt {a : ℤ} {b : ℕ} (hab : a < (b : ℤ)) :
     simp [intChoose_def, ha, Nat.choose_eq_zero_of_lt hlt]
   · exact intChoose_of_neg (not_le.mp ha) b
 
-/-- Pascal's identity holds unconditionally for `Analysis.intChoose a (b + 1)` on all `a : ℤ`
+/-- Pascal's identity holds unconditionally for `intChoose a (b + 1)` on all `a : ℤ`
 and `b : ℕ`. -/
 theorem intChoose_add_one_succ (a : ℤ) (b : ℕ) :
     intChoose (a + 1) (b + 1) = intChoose a (b + 1) + intChoose a b := by
@@ -447,7 +448,7 @@ theorem intChoose_add_one_succ (a : ℤ) (b : ℕ) :
       have ha_neg : a < 0 := by omega
       simp [ha1_neg, ha_neg]
 
-/-- Monotonicity of `Analysis.intChoose` in its top argument. -/
+/-- Monotonicity of `intChoose` in its top argument. -/
 theorem intChoose_le_of_le {a₁ a₂ : ℤ} (h : a₁ ≤ a₂) (b : ℕ) :
     intChoose a₁ b ≤ intChoose a₂ b := by
   by_cases ha1 : 0 ≤ a₁
@@ -457,20 +458,20 @@ theorem intChoose_le_of_le {a₁ a₂ : ℤ} (h : a₁ ≤ a₂) (b : ℕ) :
   · simp [intChoose_of_neg (not_le.mp ha1) b]
 
 /-- Heaviside unit step function `\sigma(t)` on `ℤ`: `1` for `t ≥ 0` and `0` for `t < 0`. -/
-def delayedStep (t : ℤ) : ℝ :=
+@[expose] def delayedStep (t : ℤ) : ℝ :=
   if 0 ≤ t then 1 else 0
 
-/-- Definitional unfolding of `Analysis.delayedStep`. -/
+/-- Definitional unfolding of `delayedStep`. -/
 theorem delayedStep_def (t : ℤ) :
     delayedStep t = if 0 ≤ t then 1 else 0 :=
   rfl
 
-/-- Evaluation of `Analysis.delayedStep` for `0 ≤ t`. -/
+/-- Evaluation of `delayedStep` for `0 ≤ t`. -/
 @[simp, grind =] theorem delayedStep_of_nonneg {t : ℤ} (ht : 0 ≤ t) :
     delayedStep t = 1 := by
   simp [delayedStep_def, ht]
 
-/-- Evaluation of `Analysis.delayedStep` for `t < 0`. -/
+/-- Evaluation of `delayedStep` for `t < 0`. -/
 @[simp, grind =] theorem delayedStep_of_neg {t : ℤ} (ht : t < 0) :
     delayedStep t = 0 := by
   simp [delayedStep_def, not_le.mpr ht]
@@ -484,22 +485,22 @@ variable {R : Type*} [Ring R]
 /-- Determining matrix `Q(t; s)` associated with `(A, B)` in a ring `R`:
 `Q(0; s) = 0`, `Q(1; 0) = 1` (`Q(1; s) = 0` for `s ≠ 0`), and
 `Q(t + 1; s) = A * Q(t; s) + B * Q(t; s - 1)` for `t ≥ 1`. -/
-def determiningMatrix (A B : R) : ℕ → ℤ → R
+@[expose] def determiningMatrix (A B : R) : ℕ → ℤ → R
   | 0, _ => 0
   | 1, s => if s = 0 then 1 else 0
   | t + 2, s => A * determiningMatrix A B (t + 1) s + B * determiningMatrix A B (t + 1) (s - 1)
 
-/-- Definitional evaluation of `Analysis.determiningMatrix` at `t = 0`. -/
+/-- Definitional evaluation of `determiningMatrix` at `t = 0`. -/
 @[simp, grind =] theorem determiningMatrix_zero (A B : R) (s : ℤ) :
     determiningMatrix A B 0 s = 0 :=
   rfl
 
-/-- Definitional evaluation of `Analysis.determiningMatrix` at `t = 1`. -/
+/-- Definitional evaluation of `determiningMatrix` at `t = 1`. -/
 @[simp, grind =] theorem determiningMatrix_one (A B : R) (s : ℤ) :
     determiningMatrix A B 1 s = if s = 0 then 1 else 0 :=
   rfl
 
-/-- Definitional recurrence of `Analysis.determiningMatrix` at `t + 2`. -/
+/-- Definitional recurrence of `determiningMatrix` at `t + 2`. -/
 @[simp, grind =] theorem determiningMatrix_succ_succ (A B : R) (t : ℕ) (s : ℤ) :
     determiningMatrix A B (t + 2) s =
       A * determiningMatrix A B (t + 1) s + B * determiningMatrix A B (t + 1) (s - 1) :=
@@ -512,7 +513,7 @@ theorem determiningMatrix_succ_of_pos (A B : R) {t : ℕ} (ht : 1 ≤ t) (s : �
   obtain ⟨k, rfl⟩ := Nat.exists_eq_add_of_le' ht
   exact determiningMatrix_succ_succ A B k s
 
-/-- `Analysis.determiningMatrix` vanishes for `s < 0`. -/
+/-- `determiningMatrix` vanishes for `s < 0`. -/
 @[simp, grind =] theorem determiningMatrix_eq_zero_of_neg (A B : R) (t : ℕ) {s : ℤ} (hs : s < 0) :
     determiningMatrix A B t s = 0 := by
   induction t generalizing s with
@@ -522,7 +523,7 @@ theorem determiningMatrix_succ_of_pos (A B : R) {t : ℕ} (ht : 1 ≤ t) (s : �
     · simp [hs.ne]
     · rw [determiningMatrix_succ_succ, ih hs, ih (by omega), mul_zero, mul_zero, add_zero]
 
-/-- `Analysis.determiningMatrix A B t s` vanishes whenever `(t : ℤ) ≤ s`. -/
+/-- `determiningMatrix A B t s` vanishes whenever `(t : ℤ) ≤ s`. -/
 theorem determiningMatrix_eq_zero_of_le (A B : R) (t : ℕ) {s : ℤ} (hs : (t : ℤ) ≤ s) :
     determiningMatrix A B t s = 0 := by
   induction t generalizing s with

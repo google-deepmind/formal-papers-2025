@@ -44,7 +44,7 @@ determination to the permutation-invariant `n`-ary minimum operation `raceMinOp`
 - `sections/7app_and_comp/7_1_3unify.tex` (arXiv:2504.09471v8): unified conclusion.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09471
 
@@ -56,7 +56,7 @@ def raceMinOp (n : ℕ) (hn : 0 < n) (x : Fin n → ℝ) : ℝ :=
   Finset.univ.inf' ⟨⟨0, hn⟩, Finset.mem_univ _⟩ x
 
 lemma raceMinOp_def (n : ℕ) (hn : 0 < n) (x : Fin n → ℝ) :
-    raceMinOp n hn x = Finset.univ.inf' ⟨⟨0, hn⟩, Finset.mem_univ _⟩ x := rfl
+    raceMinOp n hn x = Finset.univ.inf' ⟨⟨0, hn⟩, Finset.mem_univ _⟩ x := by rfl
 
 /-- `raceMinOp` is at most each individual participant's time. -/
 lemma raceMinOp_le (n : ℕ) (hn : 0 < n) (x : Fin n → ℝ) (i : Fin n) :
@@ -137,7 +137,7 @@ def dashAtomOIE (i : Fin 8) : OIE ℝ String :=
 
 /-- Each `dashAtomOIE i` is atomic. -/
 theorem dashAtomOIE_isAtom (i : Fin 8) : IsAtomOIE (dashAtomOIE i) := by
-  refine ⟨rfl, fun l hl ↦ ?_⟩
+  refine ⟨rfl, fun l hl ↦ ?_, Set.encard_singleton _⟩
   rcases hl with ⟨p, _, rfl⟩
   rfl
 
@@ -305,7 +305,7 @@ def skiAtomOIE (i : Fin 8) : OIE ℝ String :=
 
 /-- Each `skiAtomOIE i` is atomic. -/
 theorem skiAtomOIE_isAtom (i : Fin 8) : IsAtomOIE (skiAtomOIE i) := by
-  refine ⟨rfl, fun l hl ↦ ?_⟩
+  refine ⟨rfl, fun l hl ↦ ?_, Set.encard_singleton _⟩
   rcases hl with ⟨p, _, rfl⟩
   rfl
 

@@ -72,9 +72,10 @@ inaccuracy measures based on copulas: properties and application* (arXiv:2502.17
 * **Proposition 3.1 (`eq3.6*`)**: the compiled source swaps `ξ(γ, α, β)` (which actually equals
   the upper-bound integral over `min(u, v)`) and `ψ*(γ, α, β)` (the lower-bound integral over
   `max(u + v - 1, 0)`), omits `+ B((γ - 1)α + 1, (γ - 1)β + 3) / (((γ - 1)β + 1)((γ - 1)β + 2))`
-  from the `max(u + v - 1, 0)` integral, and requires `(γ - 1)α > -1` and `(γ - 1)β > -1` for
-  integrability when `0 < γ < 1`. Witnessed in `prop3_1_counterexample` and repaired in
-  `prop3_1_repaired_of_one_lt` and `prop3_1_repaired_of_lt_one`.
+  from the `max(u + v - 1, 0)` integral, and requires the domain condition `(γ - 1)α > -1` and
+  `(γ - 1)β > -1` for the closed-form Beta/rational expressions when `γ < 1`. Witnessed in
+  `prop3_1_counterexample` and repaired in `prop3_1_repaired_of_one_lt` and
+  `prop3_1_repaired_of_lt_one`.
 -/
 
 public section
@@ -90,6 +91,7 @@ namespace Papers.arxiv_2502_17215
 
 /-- Multivariate cumulative copula Rényi inaccuracy (`CCRI`) between `d`-dimensional
 probability measures `μ` and `ν`. -/
+@[nolint defsWithUnderscore]
 def ccri {d : ℕ} (γ : ℝ) (μ ν : Measure (Fin d → ℝ)) [IsProbabilityMeasure μ]
     [IsProbabilityMeasure ν] [∀ i : Fin d, NullSingletonClass (μ.map (fun x ↦ x i))]
     [∀ i : Fin d, NullSingletonClass (ν.map (fun x ↦ x i))] : ℝ :=
@@ -105,6 +107,7 @@ theorem ccri_def {d : ℕ} (γ : ℝ) (μ ν : Measure (Fin d → ℝ)) [IsProba
         (fun i ↦ cdfUnit (ν.map fun y ↦ y i) ((μ.map fun y ↦ y i).quantile (u i)))) := (rfl)
 
 /-- Multivariate cumulative copula Rényi entropy (`CCRE`). -/
+@[nolint defsWithUnderscore]
 def ccre {d : ℕ} (γ : ℝ) (μ : Measure (Fin d → ℝ)) [IsProbabilityMeasure μ]
     [∀ i : Fin d, NullSingletonClass (μ.map (fun x ↦ x i))] : ℝ :=
   cubeRenyiInaccuracy γ (multivariateSklarCopula μ) (multivariateSklarCopula μ)
@@ -115,6 +118,7 @@ theorem ccre_def {d : ℕ} (γ : ℝ) (μ : Measure (Fin d → ℝ)) [IsProbabil
   (rfl)
 
 /-- Multivariate cumulative copula Kerridge inaccuracy (`CCI`). -/
+@[nolint defsWithUnderscore]
 def cci {d : ℕ} (μ ν : Measure (Fin d → ℝ)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     [∀ i : Fin d, NullSingletonClass (μ.map (fun x ↦ x i))]
     [∀ i : Fin d, NullSingletonClass (ν.map (fun x ↦ x i))] : ℝ :=
@@ -440,6 +444,7 @@ theorem ccre_nonpos_of_lt_one {d : ℕ} [NeZero d] {γ : ℝ} (hγ0 : 0 < γ) (h
 
 /-- The **Ali–Mikhail–Haq (`AMH`) copula** with positive-denomination parameter convention
 `C^{AMH}_α(u, v) = u v / (1 - α (1 - u)(1 - v))` for `α ∈ [-1, 1]`. -/
+@[nolint defsWithUnderscore]
 def amhCopula (α : ℝ) (hα : α ∈ Set.Icc (-1 : ℝ) 1) : MultivariateCopula 2 :=
   MultivariateCopula.equivBivariate.symm
     (Copula.aliMikhailHaq (-α) ⟨by linarith [hα.2], by linarith [hα.1]⟩)
@@ -826,7 +831,7 @@ theorem exists_measure_sklarCopula_expMeasure {d : ℕ} [NeZero d] (C : Multivar
 
 /-- Rational upper-bound Fréchet–Hoeffding integral formula `ξ(γ, α, β)`, equal to
 `∫₀¹ ∫₀¹ min(u, v) (u^α v^β)^{γ - 1} dv du`. -/
-def prop3_1_xi (γ α β : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def prop3_1_xi (γ α β : ℝ) : ℝ :=
   ((γ - 1) * (α + β) + 4) /
     (((γ - 1) * (α + β) + 3) * ((γ - 1) * α + 2) * ((γ - 1) * β + 2))
 
@@ -835,7 +840,7 @@ theorem prop3_1_xi_def (γ α β : ℝ) :
       (((γ - 1) * (α + β) + 3) * ((γ - 1) * α + 2) * ((γ - 1) * β + 2)) := (rfl)
 
 /-- Rational summand `ψ*(γ, α, β)` in the lower-bound Fréchet–Hoeffding integral decomposition. -/
-def prop3_1_psiStar_paper (γ α β : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def prop3_1_psiStar_paper (γ α β : ℝ) : ℝ :=
   ((γ - 1) ^ 2 * α * β + (γ - 1) * (α + β)) /
     (((γ - 1) * α + 1) * ((γ - 1) * β + 1) * ((γ - 1) * α + 2) * ((γ - 1) * β + 2))
 
@@ -846,7 +851,7 @@ theorem prop3_1_psiStar_paper_def (γ α β : ℝ) :
 /-- Exact value of the lower-bound Fréchet–Hoeffding integral
 `∫₀¹ ∫₀¹ max(u + v - 1, 0) (u^α v^β)^{γ - 1} dv du`, equal to
 `ψ*(γ, α, β) + B((γ - 1) α + 1, (γ - 1) β + 3) / (((γ - 1) β + 1)((γ - 1) β + 2))`. -/
-def prop3_1_lowerIntegral (γ α β : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] def prop3_1_lowerIntegral (γ α β : ℝ) : ℝ :=
   prop3_1_psiStar_paper γ α β +
     beta ((γ - 1) * α + 1) ((γ - 1) * β + 3) /
       (((γ - 1) * β + 1) * ((γ - 1) * β + 2))
@@ -1317,9 +1322,9 @@ theorem prop3_1_repaired_of_one_lt {γ α β : ℝ} (hγ : 1 < γ) (hα : 0 < α
     hW_eq ▸ cubeRenyiInaccuracy_le_of_left_le_of_one_lt hγ hint_W hint_C hpos_W
       (ae_of_all _ fun _ ↦ (multivariateSklarCopula ν).nonneg _) (ae_of_all _ hle_W)⟩
 
-/-- Bivariate Fréchet–Hoeffding bounds on `CCRI_γ(μ, ν)` for `γ < 1` under `-1 < (γ - 1) * α` and
-`-1 < (γ - 1) * β` when `ν` has independent coordinates with PRHR marginals `G₁ = F₁^α` and
-`G₂ = F₂^β`. -/
+/-- Bivariate Fréchet–Hoeffding bounds on `CCRI_γ(μ, ν)` for `γ < 1` under the closed-form
+Beta-domain conditions `-1 < (γ - 1) * α` and `-1 < (γ - 1) * β` when `ν` has independent
+coordinates with PRHR marginals `G₁ = F₁^α` and `G₂ = F₂^β`. -/
 theorem prop3_1_repaired_of_lt_one {γ α β : ℝ} (hγ1 : γ < 1)
     (hr : -1 < (γ - 1) * α) (hs : -1 < (γ - 1) * β)
     (μ ν : Measure (Fin 2 → ℝ)) [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
@@ -1339,7 +1344,7 @@ theorem prop3_1_repaired_of_lt_one {γ α β : ℝ} (hγ1 : γ < 1)
       (ae_of_all _ fun _ ↦ (multivariateSklarCopula ν).nonneg _) (ae_of_all _ hle_M)⟩
 
 /-- `Beta(2, 1)` probability measure on `[0, 1]` with density `2t dt`. -/
-def beta21Measure : Measure ℝ :=
+@[nolint defsWithUnderscore] def beta21Measure : Measure ℝ :=
   (volume : Measure ℝ).withDensity
     (fun t : ℝ ↦ if t ∈ Set.Icc (0 : ℝ) 1 then ENNReal.ofReal (2 * t) else 0)
 

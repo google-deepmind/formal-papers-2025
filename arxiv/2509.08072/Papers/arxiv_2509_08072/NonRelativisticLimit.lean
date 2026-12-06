@@ -47,17 +47,14 @@ states (Theorem 1.3), and a nontrivial $C^\infty_c$ witness.
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-- Section 1.2 (`\label{T3}`), lines 247--252: Theorem 1.3.
-- Section 5.1 (`\label{prop: nr limit for Vlasov}`, `\label{eq: nr limit for Vlasov}`,
-  `\label{eq: nr limit for wave operators}`, `\label{eq: nr limit for force field}`):
-  Proposition 5.1 and `(5.1)`--`(5.3)`.
-- Section 5.2 (`\label{eq: non-relativistic limit of the infinite-time wave operator}`):
-  `(5.9)` and proof of Theorem 1.3.
+- Section 1.2 (Theorem 1.3), lines 247--252.
+- Section 5.1 (Proposition 5.1, `(5.1)`--`(5.3)`).
+- Section 5.2 (`(5.9)` and proof of Theorem 1.3).
 
 ## Formalization notes
 
-Proposition 5.1 (`\label{prop: nr limit for Vlasov}`, line 1043) states $t \ge 1$ for
-`\eqref{eq: nr limit for Vlasov}`, whereas the proof establishes `(5.1)`--`(5.3)` uniformly for
+Proposition 5.1 (line 1043) states $t \ge 1$ for
+eq. `(5.1)`, whereas the proof establishes `(5.1)`--`(5.3)` uniformly for
 all $t \ge 0$ (hence in particular for $t \ge 1$). We formalize Proposition 5.1 for all $t \ge 0$.
 -/
 
@@ -78,7 +75,8 @@ section ConstantsAndThreshold
 
 /-- Wave-operator non-relativistic convergence constant
 $C_{\mathcal{W}}(\alpha, \eta_0) = 2 C_{\mathrm{prim}}(\alpha, \eta_0) + 1$. -/
-@[expose] def nrWaveOpRateConst (α η₀ : ℝ) : ℝ := 2 * primWaveOpConst α η₀ + 1
+@[expose, nolint defsWithUnderscore]
+def nrWaveOpRateConst (α η₀ : ℝ) : ℝ := 2 * primWaveOpConst α η₀ + 1
 
 lemma nrWaveOpRateConst_def :
     nrWaveOpRateConst = fun α η₀ ↦ 2 * primWaveOpConst α η₀ + 1 := rfl
@@ -95,7 +93,7 @@ lemma nrWaveOpRateConst_pos (α η₀ : ℝ) : 0 < nrWaveOpRateConst α η₀ :=
 /-- Force-field non-relativistic convergence constant
 $C_E(\alpha, C_w, s, \eta_0, \beta) = |\beta|\,C_{\mathrm{force}}(\alpha, C_w, s)
 \bigl(1 + C_{\mathcal{W}}(\alpha, \eta_0)\,\eta_0\bigr)$. -/
-@[expose] def nrForceRateConst (α C_w s η₀ β : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def nrForceRateConst (α C_w s η₀ β : ℝ) : ℝ :=
   |β| * nrForceDiffConst α C_w s * (1 + nrWaveOpRateConst α η₀ * η₀)
 
 lemma nrForceRateConst_def : nrForceRateConst = fun α C_w s η₀ β ↦
@@ -117,7 +115,7 @@ lemma nrForceRateConst_nonneg {α C_w s η₀ : ℝ} (hα : 1 < α) (hα2 : α <
 /-- Phase-space $L^1(\mathbb{R}^6)$ convergence constant
 $C_{L^1}(\alpha, \eta_0) = C_{\mathrm{pullback}}(\alpha)\,C_{\mathcal{W}}(\alpha, \eta_0)\,
 \eta_0$ governing shifted-distribution and scattering-state convergence. -/
-@[expose] def nrDistL1RateConst (α η₀ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def nrDistL1RateConst (α η₀ : ℝ) : ℝ :=
   wavePullbackDiffL1Const α * nrWaveOpRateConst α η₀ * η₀
 
 lemma nrDistL1RateConst_def : nrDistL1RateConst = fun α η₀ ↦
@@ -136,7 +134,7 @@ lemma nrDistL1RateConst_nonneg {α η₀ : ℝ} (hα : 1 < α) (hη₀ : 0 ≤ �
 /-- Explicit small-data threshold $\eta_{\mathrm{NR}}(\alpha, C_w, s, \beta) > 0$ ensuring both
 global well-posedness (`globalExistenceThreshold`) and contraction of the $O(c^{-2})$
 wave-operator / force-field non-relativistic bootstrap. -/
-@[expose] def nrLimitSmallThreshold (α C_w s β : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def nrLimitSmallThreshold (α C_w s β : ℝ) : ℝ :=
   min (globalExistenceThreshold α C_w s β)
     ((α - 1) * min 1 (picardAmplitude α) /
       (2 * primWaveOpConst α (picardAmplitude α) * |β| * nrForceDiffConst α C_w s + 1))

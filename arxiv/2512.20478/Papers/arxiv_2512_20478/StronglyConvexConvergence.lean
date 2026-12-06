@@ -19,44 +19,44 @@ import PaperLib.Optimization.FirstOrder.StrongSmooth
 # Adaptive Accelerated Gradient Method (AdaAGM): Strongly Convex Linear Convergence
 
 Formalization of Section 5 of Zepeng Wang and Juan Peypouquet,
-*Adaptive Accelerated Gradient Method for Smooth Convex Optimization* (`arXiv:2512.20478`),
+*Adaptive Accelerated Gradient Method for Smooth Convex Optimization* (`arXiv:2512.20478v1`),
 together with a concrete non-degenerate intended-domain witness on `EuclideanSpace ℝ (Fin 2)`.
 
 ## Main declarations
 
 * `Papers.arxiv_2512_20478.energySeq_sub_le_half`: Lyapunov dissipation inequality for
-  `ω = δ = 1/2` (`\ref{Lem: E_k_diff_SC}`).
+  `ω = δ = 1/2` (Lemma 5.1, `main.tex:686-694`).
 * `Papers.arxiv_2512_20478.energySeq_le_of_strongConvexOn`: quadratic energy upper bound
-  (`\ref{Lem: E_k_bound_SC}`).
+  (Lemma 5.2, `main.tex:704-713`).
 * `Papers.arxiv_2512_20478.linearRateRho`,
   `Papers.arxiv_2512_20478.stronglyConvex_func_value_rate`,
   `Papers.arxiv_2512_20478.summable_sq_mul_norm_grad_sq`: linear convergence rate
-  `f(x_k) - f(x^*) ≤ (D * L / t_k^2) * (1 - ρ)^k` (`\ref{Thm: func_value_SC}`) and summability
-  of `k^2 * ‖g(x_k)‖^2` in the convex case.
+  `f(x_k) - f(x^*) ≤ (D * L / t_k^2) * (1 - ρ)^k` (Theorem 5.3, `main.tex:738-746`) and
+  summability of `k^2 * ‖g(x_k)‖^2` in the convex case (Remark 6, `main.tex:778-785`).
 * `Papers.arxiv_2512_20478.stronglyConvex_rate_case_one`,
   `Papers.arxiv_2512_20478.stronglyConvex_rate_case_two`: explicit linear convergence rates for
-  `(γ, β, t₀) = (1/2, 1, 2)` and `(γ, β, t₀) = (1, 1/3, 3)`.
+  `(γ, β, t₀) = (1/2, 1, 2)` (Corollary 5.4, `main.tex:793-801`) and `(γ, β, t₀) = (1, 1/3, 3)`
+  (Corollary 5.5, `main.tex:807-815`).
 * `Papers.arxiv_2512_20478.exists_nontrivial_adaAgm_witness`: non-vacuity witness on
-  `EuclideanSpace ℝ (Fin 2)` with an anisotropic `μ`-strongly convex `L`-smooth quadratic
-  objective (`0 < μ < L`).
+  `EuclideanSpace ℝ (Fin 2)` with a `μ`-strongly convex `L`-smooth quadratic objective
+  (`μ = L = 1`).
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2512.20478`,
-Section `\label{Sec: strong convexity}`):
-* `\ref{Lem: E_k_diff_SC}`: `energySeq_sub_le_half`.
-* `\ref{Lem: E_k_bound_SC}`: `energySeq_le_of_strongConvexOn`.
-* `\ref{Thm: func_value_SC}`: `linearRateRho`, `stronglyConvex_func_value_rate`.
-* Remark (`main.tex:778-785`): `summable_sq_mul_norm_grad_sq`.
-* Strongly convex corollaries (`main.tex:793-815`): `stronglyConvex_rate_case_one`,
-  `stronglyConvex_rate_case_two`.
+Anchored to `main.tex` (`arXiv:2512.20478v1`, Section 5):
+* Lemma 5.1 (`main.tex:686-694`): `energySeq_sub_le_half`.
+* Lemma 5.2 (`main.tex:704-713`): `energySeq_le_of_strongConvexOn`.
+* Theorem 5.3 (`main.tex:738-746`): `linearRateRho`, `stronglyConvex_func_value_rate`.
+* Remark 6 (`main.tex:778-785`): `summable_sq_mul_norm_grad_sq`.
+* Corollary 5.4 (`main.tex:793-801`), Corollary 5.5 (`main.tex:807-815`):
+  `stronglyConvex_rate_case_one`, `stronglyConvex_rate_case_two`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,13 +65,13 @@ open scoped InnerProductSpace RealInnerProductSpace
 
 namespace Papers.arxiv_2512_20478
 
-/-! ### Strongly convex Lyapunov bounds (`\ref{Lem: E_k_diff_SC}`, `\ref{Lem: E_k_bound_SC}`) -/
+/-! ### Strongly convex Lyapunov bounds (Lemmas 5.1–5.2, `main.tex:686-713`) -/
 
 section StronglyConvexBounds
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
-/-- **Lemma 5.1 (`\ref{Lem: E_k_diff_SC}`):** specialization of Lemma 3.2 to `ω = δ = 1/2`. -/
+/-- **Lemma 5.1 (`main.tex:686-694`):** specialization of Lemma 3.2 to `ω = δ = 1/2`. -/
 theorem energySeq_sub_le_half {L μ : ℝ} {f : H → ℝ} {g : H → H} (hμ : 0 ≤ μ)
     (hf : StrongConvexOn univ μ f) (hsmooth : TauCeti.HasLipschitzGrad L f g)
     {m t₀ β γ s₀ : ℝ} (hhyp : AdaAgmParamHypothesis L m t₀ (1 / 2) (1 / 2) β γ s₀)
@@ -126,7 +126,7 @@ private lemma norm_add_three_sq_le {η σ lam : ℝ} (hη : 0 < η) (hσ : 0 < �
     ring
   linarith
 
-/-- **Lemma 5.2 (`\ref{Lem: E_k_bound_SC}`):** quadratic upper bound on `E_k(x^*)` for a
+/-- **Lemma 5.2 (`main.tex:704-713`):** quadratic upper bound on `E_k(x^*)` for a
 `μ`-strongly convex (`0 < μ`) and `L`-smooth function `f`. -/
 theorem energySeq_le_of_strongConvexOn {L μ : ℝ} {f : H → ℝ} {g : H → H} (hμ : 0 < μ)
     (hf : StrongConvexOn univ μ f) (hsmooth : TauCeti.HasLipschitzGrad L f g)
@@ -206,9 +206,9 @@ theorem energySeq_le_of_strongConvexOn {L μ : ℝ} {f : H → ℝ} {g : H → H
     ring
   linarith
 
-/-! ### Linear convergence rate (`\ref{Thm: func_value_SC}`) and concrete specializations -/
+/-! ### Linear convergence rate (Theorem 5.3, `main.tex:738-746`) and concrete specializations -/
 
-/-- Linear contraction factor `ρ` (`\ref{Thm: func_value_SC}`):
+/-- Linear contraction factor `ρ` (Theorem 5.3, `main.tex:738-746`):
 `ρ = min { μ * γ * q / (4 * L), μ * q / (2 * L / (β * γ) + (8 / (β * γ^2) + 2) * μ * q) }`. -/
 def linearRateRho (L μ t₀ β γ : ℝ) : ℝ :=
   min (μ * γ * kappaQ t₀ (1 / 2) (1 / 2) β γ / (4 * L))
@@ -220,7 +220,7 @@ theorem linearRateRho_def (L μ t₀ β γ : ℝ) :
     linearRateRho L μ t₀ β γ =
       min (μ * γ * kappaQ t₀ (1 / 2) (1 / 2) β γ / (4 * L))
         (μ * kappaQ t₀ (1 / 2) (1 / 2) β γ /
-          (2 * L / (β * γ) + (8 / (β * γ ^ 2) + 2) * μ * kappaQ t₀ (1 / 2) (1 / 2) β γ)) := rfl
+          (2 * L / (β * γ) + (8 / (β * γ ^ 2) + 2) * μ * kappaQ t₀ (1 / 2) (1 / 2) β γ)) := by rfl
 
 /-- Positivity `0 < linearRateRho L μ t₀ β γ` and `linearRateRho L μ t₀ β γ < 1` when
 `0 < μ ≤ L`, `0 < β`, `0 < γ < 2`, and `1 < t₀`. -/
@@ -259,7 +259,7 @@ theorem linearRateRho_pos_and_lt_one {L μ t₀ β γ : ℝ} (hμ : 0 < μ) (hμ
   have hμγ : μ * γ < 2 * L := by nlinarith
   nlinarith
 
-/-- One-step energy contraction `E_{k+1} ≤ (1 - ρ) * E_k` (`\ref{Thm: func_value_SC}`). -/
+/-- One-step energy contraction `E_{k+1} ≤ (1 - ρ) * E_k` (Theorem 5.3, `main.tex:738-746`). -/
 theorem energySeq_succ_le_one_sub_rho {L μ : ℝ} {f : H → ℝ} {g : H → H} (hμ : 0 < μ) (hμL : μ ≤ L)
     (hf : StrongConvexOn univ μ f) (hsmooth : TauCeti.HasLipschitzGrad L f g)
     {m t₀ β γ s₀ : ℝ} (hhyp : AdaAgmParamHypothesis L m t₀ (1 / 2) (1 / 2) β γ s₀)
@@ -268,6 +268,7 @@ theorem energySeq_succ_le_one_sub_rho {L μ : ℝ} {f : H → ℝ} {g : H → H}
       (1 - linearRateRho L μ t₀ β γ) *
         energySeq f g m t₀ (1 / 2) (1 / 2) β γ x₀ y₀ s₀ xStar k := by
   have hhyp' := hhyp
+  rw [adaAgmParamHypothesis_iff] at hhyp
   rcases hhyp with ⟨hL, hm0, hm1, _, _, _, _, hβ, hγ0, hγ2, ht₀, hs₀, hB⟩
   have hf_conv : ConvexOn ℝ univ f := strongConvexOn_zero.mp (hf.mono hμ.le)
   have ht0_gt : 1 < t₀ := one_lt_init_of_stepParamCond ht₀ hB
@@ -396,7 +397,7 @@ theorem energySeq_succ_le_one_sub_rho {L μ : ℝ} {f : H → ℝ} {g : H → H}
   dsimp only [x1, x0, t1, t0, s1, s0] at hρEk
   linarith
 
-/-- **Theorem 5.3 (`\ref{Thm: func_value_SC}`):** for a `μ`-strongly convex (`0 < μ ≤ L`) and
+/-- **Theorem 5.3 (`main.tex:738-746`):** for a `μ`-strongly convex (`0 < μ ≤ L`) and
 `L`-smooth function `f`, under `AdaAgmParamHypothesis` with `ω = δ = 1/2` and `x₀ = y₀`, we have
 `f(x_k) - f(x^*) ≤ (D * L / t_k^2) * (1 - ρ)^k` for all `k ≥ 0`. -/
 theorem stronglyConvex_func_value_rate {L μ : ℝ} {f : H → ℝ} {g : H → H} (hμ : 0 < μ) (hμL : μ ≤ L)
@@ -407,6 +408,7 @@ theorem stronglyConvex_func_value_rate {L μ : ℝ} {f : H → ℝ} {g : H → H
       (convexConstD L t₀ (1 / 2) (1 / 2) β γ s₀ f g x₀ xStar * L / tSeq m t₀ k ^ 2) *
         (1 - linearRateRho L μ t₀ β γ) ^ k := by
   have hhyp' := hhyp
+  rw [adaAgmParamHypothesis_iff] at hhyp
   rcases hhyp with ⟨hL, hm0, hm1, _, _, _, _, hβ, hγ0, hγ2, ht₀, hs₀, hB⟩
   have hf_conv : ConvexOn ℝ univ f := strongConvexOn_zero.mp (hf.mono hμ.le)
   have ht0_gt : 1 < t₀ := one_lt_init_of_stepParamCond ht₀ hB
@@ -471,7 +473,7 @@ theorem stronglyConvex_func_value_rate {L μ : ℝ} {f : H → ℝ} {g : H → H
           (1 - linearRateRho L μ t₀ β γ) ^ k := by
         field_simp [hγ0.ne', hq_pos.ne', hL.ne', htk_pos.ne']
 
-/-- **Remark (`main.tex:778-785`):** when `f` is convex and `L`-smooth and `ω = δ = 1/2`, the
+/-- **Remark 6 (`main.tex:778-785`):** when `f` is convex and `L`-smooth and `ω = δ = 1/2`, the
 gradient norms satisfy `∑_{k=0}^∞ k^2 * ‖g(x_k)‖^2 < ∞`. -/
 theorem summable_sq_mul_norm_grad_sq {L : ℝ} {f : H → ℝ} {g : H → H}
     (hf : ConvexOn ℝ univ f) (hsmooth : TauCeti.HasLipschitzGrad L f g)
@@ -480,6 +482,7 @@ theorem summable_sq_mul_norm_grad_sq {L : ℝ} {f : H → ℝ} {g : H → H}
     Summable
       (fun k : ℕ ↦ (k : ℝ) ^ 2 * ‖g (adaAgmX f g m t₀ (1 / 2) (1 / 2) β γ x₀ y₀ s₀ k)‖ ^ 2) := by
   have hhyp' := hhyp
+  rw [adaAgmParamHypothesis_iff] at hhyp
   rcases hhyp with ⟨hL, hm0, hm1, _, _, _, _, hβ, hγ0, hγ2, ht₀, hs₀, hB⟩
   have hsc0 : StrongConvexOn univ 0 f := strongConvexOn_zero.mpr hf
   have hq_pos : 0 < kappaQ t₀ (1 / 2) (1 / 2) β γ :=
@@ -536,7 +539,7 @@ theorem summable_sq_mul_norm_grad_sq {L : ℝ} {f : H → ℝ} {g : H → H}
 theorem kappaQ_sc_case_one : kappaQ 2 (1 / 2) (1 / 2) 1 (1 / 2) = 1 / 12 := by
   rw [kappaQ_def]; norm_num
 
-/-- **Strongly Convex Corollary 1 (`main.tex:793-801`):** for `γ = 1/2`, `β = 1`, `t₀ = 2`,
+/-- **Corollary 5.4 (`main.tex:793-801`):** for `γ = 1/2`, `β = 1`, `t₀ = 2`,
 `ω = δ = 1/2`, `m ∈ (0, 1)`, `s₀ ≥ 1 / (12 * L)`, and `x₀ = y₀`, we have `s_k ≥ 1 / (12 * L)` and
 `f(x_k) - f(x^*) ≤ (12 * D_1 * L / t_k^2) * (1 - ρ)^k` with
 `ρ = min { μ / (96 * L), μ / (48 * L + 34 * μ) }`. -/
@@ -583,7 +586,7 @@ theorem stronglyConvex_rate_case_one {L μ : ℝ} {f : H → ℝ} {g : H → H} 
 theorem kappaQ_sc_case_two : kappaQ 3 (1 / 2) (1 / 2) (1 / 3) 1 = 1 / 16 := by
   rw [kappaQ_def]; norm_num
 
-/-- **Strongly Convex Corollary 2 (`main.tex:807-815`):** for `γ = 1`, `β = 1/3`, `t₀ = 3`,
+/-- **Corollary 5.5 (`main.tex:807-815`):** for `γ = 1`, `β = 1/3`, `t₀ = 3`,
 `ω = δ = 1/2`, `m ∈ (0, 1)`, `s₀ ≥ 1 / (16 * L)`, and `x₀ = y₀`, we have `s_k ≥ 1 / (16 * L)` and
 `f(x_k) - f(x^*) ≤ (8 * D_2 * L / t_k^2) * (1 - ρ)^k` with
 `ρ = min { μ / (64 * L), μ / (96 * L + 26 * μ) }`. -/

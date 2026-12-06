@@ -73,7 +73,7 @@ binomial trees, Ramanujan / spectral expanders, and random / geometric graph mod
 * Sections S.5.A.1 (items (8)–(10), (14)–(15)) and S.5.A.2, Table II, and Table III.
 -/
 
-@[expose] public section
+public section
 open scoped Matrix
 namespace Papers.arxiv_2509_00913
 open SimpleGraph
@@ -438,7 +438,7 @@ private lemma cyclic_supergraph_spectral_bounds {n c K : ℕ} (hn : 4 ≤ n) (hc
     field_simp [hcK0]] at hres⟩
 
 /-- Harary graph $H_{3, n}$ on `Fin n` (`5 ≤ n`, Section S.5.A.1 (9)). -/
-def harary3Graph (n : ℕ) : SimpleGraph (Fin n) where
+@[expose, nolint defsWithUnderscore] def harary3Graph (n : ℕ) : SimpleGraph (Fin n) where
   Adj u v := u ≠ v ∧ ((cycleGraph n).Adj u v ∨
     if n % 2 = 0 then v.val = (u.val + n / 2) % n
     else (u.val = 0 ∧ (v.val = n / 2 ∨ v.val = n / 2 + 1)) ∨
@@ -463,6 +463,7 @@ theorem harary3Graph_adj {n : ℕ} {u v : Fin n} :
         (1 ≤ u.val ∧ u.val < n / 2 ∧ v.val = u.val + n / 2 + 1) ∨
         (1 ≤ v.val ∧ v.val < n / 2 ∧ u.val = v.val + n / 2 + 1)) := Iff.rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelHarary3GraphAdj (n : ℕ) : DecidableRel (harary3Graph n).Adj :=
   fun _ _ ↦ decidable_of_iff' _ harary3Graph_adj
 
@@ -629,7 +630,7 @@ theorem harary3Graph_even_spectral_bounds {n : ℕ} (hn : 6 ≤ n) (heven : Even
         · have := v.isLt; rw [show v.val + 1 = k + k by omega, Nat.mod_self] at h1; omega
 
 /-- Edge-Harary graph $H_{n+1, n}$ on `Fin n` (`4 ≤ n`, Section S.5.A.1 (10)). -/
-def hararyEdgeGraph (n : ℕ) : SimpleGraph (Fin n) where
+@[expose, nolint defsWithUnderscore] def hararyEdgeGraph (n : ℕ) : SimpleGraph (Fin n) where
   Adj u v := (cycleGraph n).Adj u v ∨
     (u ≠ v ∧ ((u.val = 0 ∧ v.val = n / 2) ∨ (v.val = 0 ∧ u.val = n / 2)))
   symm := ⟨fun _ _ h ↦ h.elim (fun hc ↦ Or.inl hc.symm)
@@ -642,6 +643,7 @@ theorem hararyEdgeGraph_adj {n : ℕ} {u v : Fin n} :
     (hararyEdgeGraph n).Adj u v ↔ (cycleGraph n).Adj u v ∨
       (u ≠ v ∧ ((u.val = 0 ∧ v.val = n / 2) ∨ (v.val = 0 ∧ u.val = n / 2))) := Iff.rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelHararyEdgeGraphAdj (n : ℕ) : DecidableRel (hararyEdgeGraph n).Adj :=
   fun _ _ ↦ decidable_of_iff' _ hararyEdgeGraph_adj
 
@@ -732,16 +734,20 @@ theorem hararyEdgeGraph_spectral_bounds {n : ℕ} (hn : 4 ≤ n) :
 /-! ### 4. Balanced Binary and Ternary Trees (`S.5.A.1 (14)`) -/
 
 /-- Canonical balanced binary tree of height `n` (`N = 2 ^ (n + 1) - 1`, S.5.A.1 (14)). -/
+@[expose, nolint defsWithUnderscore]
 def balancedBinaryTree (n : ℕ) : SimpleGraph (BalancedTreeVertex n (fun _ ↦ 2)) :=
   balancedTree n (fun _ ↦ 2)
 
 /-- Canonical balanced ternary tree of height `n` (`N = (3 ^ (n + 1) - 1) / 2`, S.5.A.1 (14)). -/
+@[expose, nolint defsWithUnderscore]
 def balancedTernaryTree (n : ℕ) : SimpleGraph (BalancedTreeVertex n (fun _ ↦ 3)) :=
   balancedTree n (fun _ ↦ 3)
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelBalancedBinaryTreeAdj (n : ℕ) :
     DecidableRel (balancedBinaryTree n).Adj := instDecidableRelBalancedTreeAdj n (fun _ ↦ 2)
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelBalancedTernaryTreeAdj (n : ℕ) :
     DecidableRel (balancedTernaryTree n).Adj := instDecidableRelBalancedTreeAdj n (fun _ ↦ 3)
 
@@ -907,9 +913,11 @@ theorem balancedTrees_spectral_bounds {n : ℕ} (hn : 1 ≤ n) :
 /-! ### 5. Binomial Tree $B_n$ (`S.5.A.1 (15)`) -/
 
 /-- Canonical root of the binomial tree of order `n`: the all-`false` tuple `Fin n → Bool`. -/
+@[expose, nolint defsWithUnderscore]
 def binomialTreeRoot (n : ℕ) : Fin n → Bool := fun _ ↦ false
 
 /-- Set of `true` coordinates of a vertex `x : Fin n → Bool`. -/
+@[expose, nolint defsWithUnderscore]
 def binomialTreeTrueSet {n : ℕ} (x : Fin n → Bool) : Finset (Fin n) :=
   Finset.univ.filter fun k : Fin n ↦ x k = true
 
@@ -922,6 +930,7 @@ lemma binomialTreeTrueSet_nonempty {n : ℕ} {x : Fin n → Bool}
   exact Bool.eq_false_iff.mpr hk
 
 /-- Parent pointer in $B_n$ (`Fin n → Bool`): flips the smallest `k` with `x k = true`. -/
+@[expose, nolint defsWithUnderscore]
 def binomialTreeParent {n : ℕ} (x : Fin n → Bool) (hx : x ≠ binomialTreeRoot n) : Fin n → Bool :=
   Function.update x ((binomialTreeTrueSet x).min' (binomialTreeTrueSet_nonempty hx)) false
 
@@ -937,6 +946,7 @@ private lemma card_binomialTreeTrueSet_parent {n : ℕ} (x : Fin n → Bool)
   rw [her, Finset.card_erase_add_one (Finset.min'_mem _ _)]
 
 /-- Binomial tree $B_n$ on `Fin n → Bool` (`N = 2^n` vertices, Section S.5.A.1 (15)). -/
+@[expose, nolint defsWithUnderscore]
 def binomialTree (n : ℕ) : SimpleGraph (Fin n → Bool) where
   Adj x y := (∃ hx : x ≠ binomialTreeRoot n, binomialTreeParent x hx = y) ∨
     (∃ hy : y ≠ binomialTreeRoot n, binomialTreeParent y hy = x)
@@ -951,6 +961,7 @@ theorem binomialTree_adj {n : ℕ} {x y : Fin n → Bool} :
     (binomialTree n).Adj x y ↔ (∃ hx : x ≠ binomialTreeRoot n, binomialTreeParent x hx = y) ∨
       (∃ hy : y ≠ binomialTreeRoot n, binomialTreeParent y hy = x) := Iff.rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelBinomialTreeAdj (n : ℕ) : DecidableRel (binomialTree n).Adj :=
   fun _ _ ↦ decidable_of_iff' _ binomialTree_adj
 

@@ -26,17 +26,16 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 /-!
 # Continuous Bayes' Capacity for Gaussian and von Mises–Fisher Mechanisms
 
-Formalization of Section V.A–V.D and Appendices B.6–B.7 of `arXiv:2502.04045v1` under standard
-Lean axioms, on canonical `Mathlib` and `TauCeti` measure-theoretic and geometric carriers:
+Formalization of Sections 5.1–5.4 and Appendices B.6–B.7 of `arXiv:2502.04045v1` under
+standard Lean axioms, on canonical `Mathlib` and `TauCeti` measure-theoretic and geometric carriers:
 
-- **Continuous Bayes' capacity (`\label{eqn:bcapacity}`)**: `continuousBayesCapacity`,
+- **Continuous Bayes' capacity (Definition 7, Eq. (14))**: `continuousBayesCapacity`,
   `continuousBayesCapacityOn`, secret-domain monotonicity `continuousBayesCapacityOn_mono`,
   surjective deterministic pre-processing invariance `continuousBayesCapacity_comp_surjective`,
   lower bound `one_le_continuousBayesCapacity`, continuous Miracle-type upper bound
   `continuous_posterior_le_prior_mul_capacity`, and continuous safety ordering
-  `IsSaferContinuous` (`\label{def:safety}`, `\label{sec:comparing-bayes}`).
-- **Gaussian mechanism Bayes' capacity (`\label{th:BC_Gaussian}`,
-  `\label{app_proof:BC_Gaussian}`)**:
+  `IsSaferContinuous` (Definition 6, Section 5.4).
+- **Gaussian mechanism Bayes' capacity (Theorem 5, Appendix B.6)**:
   `gaussianCapacityZ`, `gaussianBayesCapacityFormula`, exact closed-form theorem
   `continuousBayesCapacityOn_gaussianMechPDF_closedBall` over closed Euclidean balls
   $\mathbb{B}_R^p$, clipped-gradient bridge `continuousBayesCapacity_gaussianMechPDF_clipVector`,
@@ -44,46 +43,46 @@ Lean axioms, on canonical `Mathlib` and `TauCeti` measure-theoretic and geometri
   `continuousBayesCapacityOn_gaussianMechPDF_ne_printed_dim_one`,
   `continuousBayesCapacityOn_gaussianMechPDF_ne_printed_dim_two`) documenting the uncancelled
   factor of $2$ in the printed statement of `arXiv:2502.04045v1`.
-- **von Mises–Fisher mechanism (`\label{alg:sgd2}`, `\label{th:BC_VMF}`,
-  `\label{app_proof:BC_VMF}`)**: unit-sphere scaling `scaleUnit` / `scaleUnitSphere`,
-  `vmfScaledPDF`, `vmfBayesCapacityFormula`, and exact closed-form theorems
-  `continuousBayesCapacity_vmfMechPDF` and `continuousBayesCapacity_vmfScaledPDF`.
-- **Comparing DP-SGD mechanisms (`\label{sec:comparing-bayes}`) and concrete witnesses**:
+- **von Mises–Fisher mechanism (Algorithm 2, Theorem 6, Appendix B.7)**:
+  unit-sphere scaling `scaleUnit` / `scaleUnitSphere`, `vmfScaledPDF`, `vmfBayesCapacityFormula`,
+  and exact closed-form theorems `continuousBayesCapacity_vmfMechPDF` and
+  `continuousBayesCapacity_vmfScaledPDF`.
+- **Comparing DP-SGD mechanisms (Section 5.4) and concrete witnesses**:
   pre-processing reduction `isSaferContinuous_dpsgd_gaussian_vmf_iff` on nonzero clipped
   Euclidean vectors, plus concrete bidirectional separation witnesses on $\mathbb{R}^2$.
 
 ## Main declarations
 
-- `Papers.«arxiv-2502.04045».continuousBayesCapacity`
-- `Papers.«arxiv-2502.04045».continuousBayesCapacityOn`
-- `Papers.«arxiv-2502.04045».IsSaferContinuous`
-- `Papers.«arxiv-2502.04045».gaussianCapacityZ`
-- `Papers.«arxiv-2502.04045».gaussianBayesCapacityFormula`
-- `Papers.«arxiv-2502.04045».gaussianBayesCapacityPrinted`
-- `Papers.«arxiv-2502.04045».continuousBayesCapacityOn_gaussianMechPDF_closedBall`
-- `Papers.«arxiv-2502.04045».scaleUnit`
-- `Papers.«arxiv-2502.04045».scaleUnitSphere`
-- `Papers.«arxiv-2502.04045».vmfScaledPDF`
-- `Papers.«arxiv-2502.04045».vmfBayesCapacityFormula`
-- `Papers.«arxiv-2502.04045».continuousBayesCapacity_vmfMechPDF`
-- `Papers.«arxiv-2502.04045».continuousBayesCapacity_vmfScaledPDF`
-- `Papers.«arxiv-2502.04045».isSaferContinuous_dpsgd_gaussian_vmf_iff`
+- `Papers.arxiv_2502_04045.continuousBayesCapacity`
+- `Papers.arxiv_2502_04045.continuousBayesCapacityOn`
+- `Papers.arxiv_2502_04045.IsSaferContinuous`
+- `Papers.arxiv_2502_04045.gaussianCapacityZ`
+- `Papers.arxiv_2502_04045.gaussianBayesCapacityFormula`
+- `Papers.arxiv_2502_04045.gaussianBayesCapacityPrinted`
+- `Papers.arxiv_2502_04045.continuousBayesCapacityOn_gaussianMechPDF_closedBall`
+- `Papers.arxiv_2502_04045.scaleUnit`
+- `Papers.arxiv_2502_04045.scaleUnitSphere`
+- `Papers.arxiv_2502_04045.vmfScaledPDF`
+- `Papers.arxiv_2502_04045.vmfBayesCapacityFormula`
+- `Papers.arxiv_2502_04045.continuousBayesCapacity_vmfMechPDF`
+- `Papers.arxiv_2502_04045.continuousBayesCapacity_vmfScaledPDF`
+- `Papers.arxiv_2502_04045.isSaferContinuous_dpsgd_gaussian_vmf_iff`
 
 ## Source correspondence
 
-- `\label{eqn:bcapacity}`: `continuousBayesCapacity`, `continuousBayesCapacityOn`.
-- `\label{def:safety}` / `\label{sec:comparing-bayes}`: `IsSaferContinuous`,
+- Definition 7 / Eq. (14): `continuousBayesCapacity`, `continuousBayesCapacityOn`.
+- Definition 6 / Section 5.4: `IsSaferContinuous`,
   `isSaferContinuous_preproc_iff`, `isSaferContinuous_dpsgd_gaussian_vmf_iff`.
-- `\label{th:BC_Gaussian}` / `\label{app_proof:BC_Gaussian}`:
+- Theorem 5 / Appendix B.6:
   `continuousBayesCapacityOn_gaussianMechPDF_closedBall`,
   `continuousBayesCapacity_gaussianMechPDF_clipVector`.
-- `\label{alg:sgd2}` / `\label{th:BC_VMF}` / `\label{app_proof:BC_VMF}`:
+- Algorithm 2 / Theorem 6 / Appendix B.7:
   `scaleUnit`, `scaleUnitSphere`, `vmfScaledPDF`, `continuousBayesCapacity_vmfMechPDF`,
   `continuousBayesCapacity_vmfScaledPDF`.
 
 ## Formalization notes
 
-In `arXiv:2502.04045v1` (`\label{th:BC_Gaussian}`), the printed exterior-integral prefactor
+In `arXiv:2502.04045v1` (Theorem 5), the printed exterior-integral prefactor
 carries an uncancelled factor of $2$ in front of $Z$: the sphere area
 $A(\mathbb{S}^{p-1}) = 2 \pi^{p/2} / \Gamma(p/2)$ and the radial Gamma integral's factor $1/2$
 cancel to yield $1 / (\Gamma(p/2) 2^{p/2} \sigma^p) \cdot Z$. Both the sharp repaired identity
@@ -107,6 +106,7 @@ variable {X X' Y Y₁ Y₂ Y₃ W : Type*}
 /-- Continuous Bayes' capacity of a family of output probability densities
 $f : X \to Y \to \mathbb{R}$ relative to a reference measure $\mu$ on $Y$:
 $\mathcal{C}_{\mathrm{Bayes}}(f) = \int_Y \sup_{x \in X} f(x)(y)\, d\mu(y)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def continuousBayesCapacity [MeasurableSpace Y]
     (f : X → Y → ℝ) (μ : Measure Y := by volume_tac) : ℝ :=
   ∫ y : Y, (⨆ x : X, f x y) ∂μ
@@ -123,6 +123,7 @@ lemma continuousBayesCapacity_apply [MeasurableSpace Y]
 /-- Continuous Bayes' capacity of a density family $f : X \to Y \to \mathbb{R}$ restricted to a
 secret domain $S \subseteq X$:
 $\mathcal{C}_{\mathrm{Bayes}}(f_S) = \int_Y \sup_{x \in S} f(x)(y)\, d\mu(y)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def continuousBayesCapacityOn [MeasurableSpace Y]
     (S : Set X) (f : X → Y → ℝ) (μ : Measure Y := by volume_tac) : ℝ :=
   ∫ y : Y, (⨆ x : S, f x.1 y) ∂μ
@@ -292,6 +293,7 @@ theorem continuous_posterior_le_prior_mul_capacity [MeasurableSpace X] [Measurab
 /-- Strict safety ordering against reconstruction threats for continuous mechanisms sharing a
 common secret domain $X$: $f_1$ is safer than $f_2$ iff
 $\mathcal{C}_{\mathrm{Bayes}}(f_1) < \mathcal{C}_{\mathrm{Bayes}}(f_2)$. -/
+@[nolint defsWithUnderscore]
 def IsSaferContinuous [MeasurableSpace Y₁] [MeasurableSpace Y₂]
     (f₁ : X → Y₁ → ℝ) (μ₁ : Measure Y₁) (f₂ : X → Y₂ → ℝ) (μ₂ : Measure Y₂) : Prop :=
   continuousBayesCapacity f₁ μ₁ < continuousBayesCapacity f₂ μ₂
@@ -345,6 +347,7 @@ section GaussianBayesCapacity
 $Z = \sum_{i=0}^{p-1} \Gamma\!\left(\frac{p-i}{2}\right)(\sqrt{2}\,\sigma)^{p-i}
 \binom{p-1}{i} R^i$ arising from the exterior radial integral of the isotropic Gaussian mechanism
 over a closed Euclidean ball of radius $R$ in $\mathbb{R}^p$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianCapacityZ (p : ℕ) (R σ : ℝ) : ℝ :=
   ∑ i ∈ Finset.range p,
     Real.Gamma (((p : ℝ) - (i : ℝ)) / 2) * (Real.sqrt 2 * σ) ^ (p - i) *
@@ -366,6 +369,7 @@ lemma gaussianCapacityZ_apply (p : ℕ) (R σ : ℝ) :
 /-- Exact closed-form continuous Bayes' capacity of the isotropic $p$-dimensional Gaussian
 mechanism with parameter $\sigma > 0$ over a closed Euclidean ball of radius $R \ge 0$:
 $\frac{1}{\Gamma(p/2) 2^{p/2} \sigma^p} Z + \frac{R^p}{\Gamma(p/2 + 1) 2^{p/2} \sigma^p}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianBayesCapacityFormula (p : ℕ) (R σ : ℝ) : ℝ :=
   1 / (Real.Gamma ((p : ℝ) / 2) * 2 ^ ((p : ℝ) / 2) * σ ^ p) * gaussianCapacityZ p R σ +
     R ^ p / (Real.Gamma ((p : ℝ) / 2 + 1) * 2 ^ ((p : ℝ) / 2) * σ ^ p)
@@ -383,6 +387,7 @@ lemma gaussianBayesCapacityFormula_apply (p : ℕ) (R σ : ℝ) :
 
 /-- The formula as printed in `arXiv:2502.04045v1`, carrying an uncancelled factor of $2$ in front
 of the exterior-integral term $Z$. -/
+@[nolint defsWithUnderscore]
 noncomputable def gaussianBayesCapacityPrinted (p : ℕ) (R σ : ℝ) : ℝ :=
   2 / (Real.Gamma ((p : ℝ) / 2) * 2 ^ ((p : ℝ) / 2) * σ ^ p) * gaussianCapacityZ p R σ +
     R ^ p / (Real.Gamma ((p : ℝ) / 2 + 1) * 2 ^ ((p : ℝ) / 2) * σ ^ p)
@@ -1001,6 +1006,7 @@ section VMFBayesCapacity
 
 /-- Radial unit-sphere scaling $v \mapsto \|v\|_2^{-1} v$ on $\mathbb{R}^p$. On nonzero vectors
 this projects onto the unit sphere $\mathbb{S}^{p-1}$; at $0$ it returns $0$. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleUnit {p : ℕ} (v : EuclideanSpace ℝ (Fin p)) :
     EuclideanSpace ℝ (Fin p) :=
   ‖v‖⁻¹ • v
@@ -1037,6 +1043,7 @@ theorem scaleUnit_eq_self_of_mem_sphere {p : ℕ} {v : EuclideanSpace ℝ (Fin p
   rw [scaleUnit_apply, hv, inv_one, one_smul]
 
 /-- Scaling map from nonzero $p$-dimensional vectors onto the unit sphere $\mathbb{S}^{p-1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def scaleUnitSphere {p : ℕ}
     (x : {v : EuclideanSpace ℝ (Fin p) // v ≠ 0}) :
     Metric.sphere (0 : EuclideanSpace ℝ (Fin p)) 1 :=
@@ -1059,6 +1066,7 @@ theorem surjective_scaleUnitSphere (p : ℕ) :
 
 /-- Unit-sphere-scaled von Mises–Fisher density on nonzero $p$-dimensional vectors: project onto
 $\mathbb{S}^{p-1}$ via `scaleUnitSphere` and apply `vmfMechPDF p κ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def vmfScaledPDF (p : ℕ) (κ : ℝ)
     (x : {v : EuclideanSpace ℝ (Fin p) // v ≠ 0})
     (y : Metric.sphere (0 : EuclideanSpace ℝ (Fin p)) 1) : ℝ :=
@@ -1076,6 +1084,7 @@ lemma vmfScaledPDF_apply (p : ℕ) (κ : ℝ)
 /-- Closed-form continuous Bayes' capacity of the $p$-dimensional von Mises–Fisher mechanism with
 concentration $\kappa > 0$:
 $2 \Gamma(p/2)^{-1} \frac{\kappa^{p/2 - 1}}{2^{p/2} I_{p/2 - 1}(\kappa)} e^{\kappa}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def vmfBayesCapacityFormula (p : ℕ) (κ : ℝ) : ℝ :=
   2 * (Real.Gamma ((p : ℝ) / 2))⁻¹ *
     (κ ^ ((p : ℝ) / 2 - 1) / (2 ^ ((p : ℝ) / 2) * Real.besselI ((p : ℝ) / 2 - 1) κ)) *
@@ -1204,6 +1213,7 @@ section MechanismComparison
 
 /-- Punctured closed Euclidean ball $\mathbb{B}_R^p \setminus \{0\}$ of nonzero clipped
 $p$-dimensional gradient vectors of norm at most $R$. -/
+@[nolint defsWithUnderscore]
 abbrev PuncturedBall (p : ℕ) (R : ℝ) : Type :=
   {x : EuclideanSpace ℝ (Fin p) // x ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin p)) R ∧ x ≠ 0}
 

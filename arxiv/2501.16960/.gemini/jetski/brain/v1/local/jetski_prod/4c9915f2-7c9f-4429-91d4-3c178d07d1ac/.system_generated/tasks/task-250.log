@@ -1,0 +1,103 @@
+✖ [4486/4487] Building Papers.arxiv_2501_16960.Products (8.5s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2501_16960/Products.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2501_16960/Products.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2501_16960/Products.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2501_16960/Products.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2501_16960/Products.setup.json --json
+error: Papers/arxiv_2501_16960/Products.lean:505:22: invalid `▸` notation, expected result type of cast is 
+  False
+however, the equality 
+  Eq.symm hIuniv
+of type 
+  Set.univ = ∅
+does not contain the expected result type on either the left or the right hand side
+error: Papers/arxiv_2501_16960/Products.lean:551:33: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+error: Papers/arxiv_2501_16960/Products.lean:599:33: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+error: Papers/arxiv_2501_16960/Products.lean:666:11: Function expected at
+  { isCircuit := ?m.53, support_nodup := ?m.54 }
+but this term has type
+  Walk.IsCycle ?m.52
+
+Note: Expected a function because this term is being applied to the argument
+  ?_
+error: Papers/arxiv_2501_16960/Products.lean:666:34: `simp` made no progress
+error: Papers/arxiv_2501_16960/Products.lean:667:4: No goals to be solved
+error: Papers/arxiv_2501_16960/Products.lean:697:35: Application type mismatch: The argument
+  Eq.symm (sub_eq_iff_eq_add.mp h)
+has type
+  1 + u = v
+but is expected to have type
+  u + 1 = v
+in the application
+  eq_sub_of_add_eq (Eq.symm (sub_eq_iff_eq_add.mp h))
+error: Papers/arxiv_2501_16960/Products.lean:698:40: Application type mismatch: The argument
+  h
+has type
+  u - v = 1
+but is expected to have type
+  u - 1 = v
+in the application
+  sub_eq_iff_eq_add.mp h
+error: Papers/arxiv_2501_16960/Products.lean:701:35: Application type mismatch: The argument
+  Eq.symm (sub_eq_iff_eq_add.mp h)
+has type
+  1 + w = v
+but is expected to have type
+  w + 1 = v
+in the application
+  eq_sub_of_add_eq (Eq.symm (sub_eq_iff_eq_add.mp h))
+error: Papers/arxiv_2501_16960/Products.lean:702:40: Application type mismatch: The argument
+  h
+has type
+  w - v = 1
+but is expected to have type
+  w - 1 = v
+in the application
+  sub_eq_iff_eq_add.mp h
+error: Papers/arxiv_2501_16960/Products.lean:706:10: Function expected at
+  (cycleGraph (k + 4)).loopless
+but this term has type
+  Std.Irrefl (cycleGraph (k + 4)).Adj
+
+Note: Expected a function because this term is being applied to the argument
+  u
+error: Papers/arxiv_2501_16960/Products.lean:710:4: `simp` made no progress
+error: Papers/arxiv_2501_16960/Products.lean:720:4: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  e ≥ 0
+  d ≥ 0
+  c ≥ 0
+  c - d ≥ 1
+  b ≥ 0
+  b - e ≤ -1
+  a ≥ 0
+  a - b ≥ -3
+  a ≥ -3
+  a - c ≥ -3
+  a - d ≥ -3
+  a - e ≥ -3
+where
+ a := ↑k
+ b := ↑↑(-1)
+ c := ↑↑(v - 1)
+ d := (↑↑v + ↑↑1) % ↑(k + 4)
+ e := ↑↑(v - u)
+error: Papers/arxiv_2501_16960/Products.lean:719:15: This simp argument is unused:
+  Fin.val_ofNat
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Fin.val_zero, Nat.mod_eq_of_lt (by omega : 3 < k + 4)] at hv
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+error: Papers/arxiv_2501_16960/Products.lean:719:44: This simp argument is unused:
+  Nat.mod_eq_of_lt (by omega : 3 < k + 4)
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [Fin.val_ofNat, Fin.val_zero] at hv
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+Some required targets logged failures:
+- Papers.arxiv_2501_16960.Products
+error: build failed

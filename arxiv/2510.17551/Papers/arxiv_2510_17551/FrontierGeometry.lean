@@ -964,7 +964,7 @@ theorem holdFlowAtW_apply {G : Type*} (m : DecompressionModel G) (w' : ℝ) (g :
   unfold holdFlowAtW; rfl
 
 /-- Relaxed driving input along `p` evaluated at water vapour parameter `w'`. -/
-def relaxedDrivingInputAtW {G : Type*} [Fintype G] (m : DecompressionModel G) (w' : ℝ)
+@[expose] def relaxedDrivingInputAtW {G : Type*} [Fintype G] (m : DecompressionModel G) (w' : ℝ)
     (p : RelaxedProfile m) (t : ℝ) : ℝ :=
   ∑ g : G, p.alpha t g * inspiredInertAtW m w' g (p.z t)
 
@@ -972,23 +972,24 @@ def relaxedDrivingInputAtW {G : Type*} [Fintype G] (m : DecompressionModel G) (w
 theorem relaxedDrivingInputAtW_def {G : Type*} [Fintype G] (m : DecompressionModel G) (w' : ℝ)
     (p : RelaxedProfile m) (t : ℝ) :
     relaxedDrivingInputAtW m w' p t =
-      ∑ g : G, p.alpha t g * inspiredInertAtW m w' g (p.z t) := by
-  unfold relaxedDrivingInputAtW; rfl
+      ∑ g : G, p.alpha t g * inspiredInertAtW m w' g (p.z t) :=
+  rfl
 
 /-- Tissue state along `p` evaluated at water vapour parameter `w'`. -/
-noncomputable def relaxedTissueStateAtW {G : Type*} [Fintype G] (m : DecompressionModel G) (w' : ℝ)
-    (p : RelaxedProfile m) (t : ℝ) : EuclideanSpace ℝ (Fin m.n) :=
+@[expose] noncomputable def relaxedTissueStateAtW {G : Type*} [Fintype G]
+    (m : DecompressionModel G) (w' : ℝ) (p : RelaxedProfile m) (t : ℝ) :
+    EuclideanSpace ℝ (Fin m.n) :=
   m.tissuePath (relaxedDrivingInputAtW m w' p) t
 
 /-- Definitional formula for `relaxedTissueStateAtW`. -/
 theorem relaxedTissueStateAtW_def {G : Type*} [Fintype G] (m : DecompressionModel G) (w' : ℝ)
     (p : RelaxedProfile m) (t : ℝ) :
-    relaxedTissueStateAtW m w' p t = m.tissuePath (relaxedDrivingInputAtW m w' p) t := by
-  unfold relaxedTissueStateAtW; rfl
+    relaxedTissueStateAtW m w' p t = m.tissuePath (relaxedDrivingInputAtW m w' p) t :=
+  rfl
 
 /-- Total risk along `p` evaluated at water vapour parameter `w'`. -/
-noncomputable def relaxedTotalRiskAtW {G : Type*} [Fintype G] (m : DecompressionModel G) (w' : ℝ)
-    (p : RelaxedProfile m) : ℝ :=
+@[expose] noncomputable def relaxedTotalRiskAtW {G : Type*} [Fintype G] (m : DecompressionModel G)
+    (w' : ℝ) (p : RelaxedProfile m) : ℝ :=
   (∫ t in (0 : ℝ)..p.horizon, m.runningPenalty (p.z t) (relaxedTissueStateAtW m w' p t)) +
     m.psi (relaxedTissueStateAtW m w' p p.horizon)
 
@@ -997,19 +998,19 @@ theorem relaxedTotalRiskAtW_def {G : Type*} [Fintype G] (m : DecompressionModel 
     (p : RelaxedProfile m) :
     relaxedTotalRiskAtW m w' p =
       (∫ t in (0 : ℝ)..p.horizon, m.runningPenalty (p.z t) (relaxedTissueStateAtW m w' p t)) +
-        m.psi (relaxedTissueStateAtW m w' p p.horizon) := by
-  unfold relaxedTotalRiskAtW; rfl
+        m.psi (relaxedTissueStateAtW m w' p p.horizon) :=
+  rfl
 
 /-- Scalarized cost along `p` at water vapour parameter `w'`. -/
-noncomputable def relaxedScalarCostAtW {G : Type*} [Fintype G] (m : DecompressionModel G) (w' : ℝ)
-    (p : RelaxedProfile m) (lam : ℝ) : ℝ :=
+@[expose] noncomputable def relaxedScalarCostAtW {G : Type*} [Fintype G] (m : DecompressionModel G)
+    (w' : ℝ) (p : RelaxedProfile m) (lam : ℝ) : ℝ :=
   p.horizon + lam * relaxedTotalRiskAtW m w' p
 
 /-- Definitional formula for `relaxedScalarCostAtW`. -/
 theorem relaxedScalarCostAtW_def {G : Type*} [Fintype G] (m : DecompressionModel G) (w' : ℝ)
     (p : RelaxedProfile m) (lam : ℝ) :
-    relaxedScalarCostAtW m w' p lam = p.horizon + lam * relaxedTotalRiskAtW m w' p := by
-  unfold relaxedScalarCostAtW; rfl
+    relaxedScalarCostAtW m w' p lam = p.horizon + lam * relaxedTotalRiskAtW m w' p :=
+  rfl
 
 /-- Optimal scalarized value at `w'` with feasible gas sets frozen (`prop:eta-w` (b)). -/
 noncomputable def frozenScalarInfW {G : Type*} [Fintype G] (m : DecompressionModel G)
@@ -1287,18 +1288,26 @@ private lemma mkWitnessModel_isFeasibleGas_one_iff
         (1 + 1 / 10 * z - wVal) + wVal - 1) / (1 / 10 : ℝ) ≤ endMaxVal := by
   rw [isFeasibleGas_iff_eq]; rfl
 
+/-- Two `DecompressionModel` instances agree on all environmental, gas-mixture, and
+feasibility-window parameters other than alveolar water-vapour pressure `w` (`prop:eta-w` (c)). -/
+@[expose] def SameNonWPrimitives {G : Type*} (m₁ m₂ : DecompressionModel G) : Prop :=
+  m₁.pSurf = m₂.pSurf ∧ m₁.gamma = m₂.gamma ∧ m₁.zMax = m₂.zMax ∧
+  m₁.fO2 = m₂.fO2 ∧ m₁.fN2 = m₂.fN2 ∧ m₁.fHe = m₂.fHe ∧
+  m₁.pMin = m₂.pMin ∧ m₁.pMax = m₂.pMax ∧ m₁.eta = m₂.eta ∧ m₁.endMax = m₂.endMax
+
 /-- Explicit witness models and gases demonstrating non-monotonicity under recomputed
-feasibility windows when `w` increases from `w₁ = 1/20` to `w₂ = 3/20` (`prop:eta-w` (c)). -/
+feasibility windows when `w` increases from `w₁ = 1/20` to `w₂ = 3/20` while all other
+primitives remain fixed (`prop:eta-w` (c)). -/
 theorem eta_w_recomputed_feasibility_nonmonotone_witness :
-    (∃ m₁ m₂ : DecompressionModel (Fin 2), m₁.w < m₂.w ∧
+    (∃ m₁ m₂ : DecompressionModel (Fin 2), SameNonWPrimitives m₁ m₂ ∧ m₁.w < m₂.w ∧
       (∀ g, 79 / 100 < m₁.narFrac g → m₂.endDepth g 14 < m₁.endDepth g 14) ∧
       ¬ m₁.IsFeasibleGas 14 1 ∧ m₂.IsFeasibleGas 14 1) ∧
-    (∃ m₁ m₂ : DecompressionModel (Fin 2), m₁.w < m₂.w ∧
+    (∃ m₁ m₂ : DecompressionModel (Fin 2), SameNonWPrimitives m₁ m₂ ∧ m₁.w < m₂.w ∧
       79 / 100 > m₁.narFrac 1 ∧ m₁.endDepth 1 29 < m₂.endDepth 1 29 ∧
       m₁.IsFeasibleGas 29 1 ∧ ¬ m₂.IsFeasibleGas 29 1) ∧
-    (∃ m₁ m₂ : DecompressionModel (Fin 2), m₁.w < m₂.w ∧
+    (∃ m₁ m₂ : DecompressionModel (Fin 2), SameNonWPrimitives m₁ m₂ ∧ m₁.w < m₂.w ∧
       ¬ m₁.IsFeasibleGas 30 1 ∧ m₂.IsFeasibleGas 30 1) ∧
-    (∃ m₁ m₂ : DecompressionModel (Fin 2), m₁.w < m₂.w ∧
+    (∃ m₁ m₂ : DecompressionModel (Fin 2), SameNonWPrimitives m₁ m₂ ∧ m₁.w < m₂.w ∧
       m₁.IsFeasibleGas 0 1 ∧ ¬ m₂.IsFeasibleGas 0 1) := by
   let mA1 := mkWitnessModel (1 / 20) (1 / 5) 5 1 20 (1 / 2) (1 / 2) (1 / 2)
   let mA2 := mkWitnessModel (3 / 20) (1 / 5) 5 1 20 (1 / 2) (1 / 2) (1 / 2)
@@ -1308,25 +1317,26 @@ theorem eta_w_recomputed_feasibility_nonmonotone_witness :
   let mC2 := mkWitnessModel (3 / 20) (1 / 5) (39 / 20) 0 30 (2 / 5) (1 / 2) 0
   let mD1 := mkWitnessModel (1 / 20) (9 / 20) 5 0 30 (3 / 5) (1 / 2) 0
   let mD2 := mkWitnessModel (3 / 20) (9 / 20) 5 0 30 (3 / 5) (1 / 2) 0
-  refine ⟨⟨mA1, mA2, by rw [mkWitnessModel_w, mkWitnessModel_w]; norm_num, fun g hg => ?_,
+  refine ⟨⟨mA1, mA2, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩,
+        by rw [mkWitnessModel_w, mkWitnessModel_w]; norm_num, fun g hg => ?_,
         by rw [mkWitnessModel_isFeasibleGas_one_iff]; norm_num,
         by rw [mkWitnessModel_isFeasibleGas_one_iff]; norm_num⟩,
-      ⟨mB1, mB2, by rw [mkWitnessModel_w, mkWitnessModel_w]; norm_num,
+      ⟨mB1, mB2, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩,
+        by rw [mkWitnessModel_w, mkWitnessModel_w]; norm_num,
         by rw [mkWitnessModel_narFrac]; norm_num,
         by rw [mkWitnessModel_endDepth, mkWitnessModel_endDepth]; norm_num,
         by rw [mkWitnessModel_isFeasibleGas_one_iff]; norm_num,
         by rw [mkWitnessModel_isFeasibleGas_one_iff]; norm_num⟩,
-      ⟨mC1, mC2, by rw [mkWitnessModel_w, mkWitnessModel_w]; norm_num,
+      ⟨mC1, mC2, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩,
+        by rw [mkWitnessModel_w, mkWitnessModel_w]; norm_num,
         by rw [mkWitnessModel_isFeasibleGas_one_iff]; norm_num,
         by rw [mkWitnessModel_isFeasibleGas_one_iff]; norm_num⟩,
-      ⟨mD1, mD2, by rw [mkWitnessModel_w, mkWitnessModel_w]; norm_num,
+      ⟨mD1, mD2, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩,
+        by rw [mkWitnessModel_w, mkWitnessModel_w]; norm_num,
         by rw [mkWitnessModel_isFeasibleGas_one_iff]; norm_num,
         by rw [mkWitnessModel_isFeasibleGas_one_iff]; norm_num⟩⟩
-  rw [mkWitnessModel_narFrac] at hg
-  rw [mkWitnessModel_endDepth, mkWitnessModel_endDepth]
-  fin_cases g
-  · norm_num at hg
-  · norm_num
+  rw [mkWitnessModel_narFrac] at hg; rw [mkWitnessModel_endDepth, mkWitnessModel_endDepth]
+  fin_cases g <;> [norm_num at hg; norm_num]
 
 end ParameterMonotonicity
 

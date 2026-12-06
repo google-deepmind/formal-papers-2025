@@ -44,7 +44,9 @@ under standard Lean axioms:
   `Papers.arxiv_2512_20391.IsCMCAlgorithmStep`,
   `Papers.arxiv_2512_20391.IsCMCAlgorithmStep.isConfirmedFTOCPStep`,
   `Papers.arxiv_2512_20391.exists_isCMCAlgorithmStep`,
-  `Papers.arxiv_2512_20391.isCMCAlgorithmStep_congr_state_constraint`.
+  `Papers.arxiv_2512_20391.isCMCAlgorithmStep_congr_state_constraint`,
+  `Papers.arxiv_2512_20391.isCMCAlgorithmStep_eq_of_strictConvexOn`,
+  `Papers.arxiv_2512_20391.isCMCAlgorithmStep_iff_procedural_of_strictConvexOn`.
 - `Papers.arxiv_2512_20391.maxBrakingBound`,
   `Papers.arxiv_2512_20391.dist_contingencyPos_self_le_maxBrakingBound`,
   `Papers.arxiv_2512_20391.mem_ctgAvoidanceHalfSpace_of_sensor_range_threshold`.
@@ -52,18 +54,20 @@ under standard Lean axioms:
 ## Source correspondence
 
 In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
-- `\label{Sec:CMCAlgorithm}`, `\label{The:Communication}`:
+- Section V-D (`MultiAgentMPC_vf.tex:631-667`) and Assumption 4 (`MultiAgentMPC_vf.tex:323-325`):
   `IsFeasibleCMCBranch3a`, `IsFeasibleCMCBranch3b`, `IsFeasibleCMCBranch3c`,
-  `convex_setOf_isFeasibleCMCBranch3b`, `convex_setOf_isFeasibleCMCBranch3c`,
+  `convex_setOf_isFeasibleCMCBranch3a`, `convex_setOf_isFeasibleCMCBranch3b`,
+  `convex_setOf_isFeasibleCMCBranch3c`, `isCompact_setOf_isFeasibleCMCBranch3a`,
   `isCompact_setOf_isFeasibleCMCBranch3b`, `isCompact_setOf_isFeasibleCMCBranch3c`,
   `isConfirmedHorizon_of_branch3c`, `isConfirmedHorizon_of_branch3b_zero`, `IsConfirmedFTOCPStep`,
   `IsCMCAlgorithmStep`, `IsCMCAlgorithmStep.isConfirmedFTOCPStep`, `exists_isCMCAlgorithmStep`,
-  `isCMCAlgorithmStep_congr_state_constraint`, `maxBrakingBound`,
+  `isCMCAlgorithmStep_congr_state_constraint`, `isCMCAlgorithmStep_eq_of_strictConvexOn`,
+  `isCMCAlgorithmStep_iff_procedural_of_strictConvexOn`, `maxBrakingBound`,
   `dist_contingencyPos_self_le_maxBrakingBound`,
   `mem_ctgAvoidanceHalfSpace_of_sensor_range_threshold`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_20391
 
@@ -75,12 +79,14 @@ section CMCAlgorithm
 variable {M : Type*} {d N : ℕ}
 
 /-- Branch (3a) FTOCP feasibility predicate ($\hat{N}_{k+1}^{(m)} = \tilde{N}_k^{(m)} + 1$). -/
+@[nolint defsWithUnderscore]
 def IsFeasibleCMCBranch3a (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (a : Fin N → EuclideanSpace ℝ (Fin d)) : Prop :=
   IsFeasibleFTOCP ρ aBar dt S s_k m (contingencyHorizon aBar dt (cmcVel (s_k m)) + 1) a
 
 /-- Branch (3b) FTOCP feasibility predicate ($\hat{N}_{k+1}^{(m)} = \tilde{N}_k^{(m)}$ with
 velocity-projection bound $\bar{a}\,\tilde{N}_k^{(m)}\,\Delta t$). -/
+@[nolint defsWithUnderscore]
 def IsFeasibleCMCBranch3b (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (a : Fin N → EuclideanSpace ℝ (Fin d)) : Prop :=
   let K := contingencyHorizon aBar dt (cmcVel (s_k m))
@@ -90,6 +96,7 @@ def IsFeasibleCMCBranch3b (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d →
 
 /-- Branch (3c) FTOCP feasibility predicate ($\hat{N}_{k+1}^{(m)} = \tilde{N}_k^{(m)} - 1$ with
 velocity-projection bound $\bar{a}\,(\tilde{N}_k^{(m)} - 1)\,\Delta t$). -/
+@[nolint defsWithUnderscore]
 def IsFeasibleCMCBranch3c (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (a : Fin N → EuclideanSpace ℝ (Fin d)) : Prop :=
   let K := contingencyHorizon aBar dt (cmcVel (s_k m)) - 1
@@ -98,12 +105,14 @@ def IsFeasibleCMCBranch3c (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d →
       aBar * (K : ℝ) * dt
 
 /-- Feasible FTOCP input vector `a` with confirmed contingency horizon `N_hat`. -/
+@[nolint defsWithUnderscore]
 def IsConfirmedFTOCPStep (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (N_hat : ℕ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) : Prop :=
   IsFeasibleFTOCP ρ aBar dt S s_k m N_hat a ∧ IsConfirmedHorizon aBar dt (s_k m) N_hat a
 
 /-- Confirmed optimal solution of Branch (3a) when $\tilde{N}_k^{(m)} < \tilde{N}$. -/
+@[nolint defsWithUnderscore]
 def IsOptimalCMCBranch3a (ρ aBar dt : ℝ) (N_tilde : ℕ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (cost : (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -113,6 +122,7 @@ def IsOptimalCMCBranch3a (ρ aBar dt : ℝ) (N_tilde : ℕ) (S : M → Set (Fin 
     IsConfirmedHorizon aBar dt (s_k m) (contingencyHorizon aBar dt (cmcVel (s_k m)) + 1) a
 
 /-- Confirmed optimal solution of Branch (3b). -/
+@[nolint defsWithUnderscore]
 def IsOptimalCMCBranch3b (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (cost : (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -121,6 +131,7 @@ def IsOptimalCMCBranch3b (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → 
     IsConfirmedHorizon aBar dt (s_k m) (contingencyHorizon aBar dt (cmcVel (s_k m))) a
 
 /-- Optimal solution of Branch (3c) when $1 \le \tilde{N}_k^{(m)}$. -/
+@[nolint defsWithUnderscore]
 def IsOptimalCMCBranch3c (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (cost : (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (a : Fin N → EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -128,6 +139,7 @@ def IsOptimalCMCBranch3c (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → 
     IsMinOn cost {a' | IsFeasibleCMCBranch3c ρ aBar dt S s_k m a'} a
 
 /-- Exact three-branch cascade (Steps 3a → 3b → 3c) of the CMC algorithm for agent `m`. -/
+@[nolint defsWithUnderscore]
 def IsCMCAlgorithmStep (ρ aBar dt : ℝ) (N_tilde : ℕ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (cost : (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ)
     (a_star : Fin N → EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -141,14 +153,15 @@ def IsCMCAlgorithmStep (ρ aBar dt : ℝ) (N_tilde : ℕ) (S : M → Set (Fin d 
 theorem isFeasibleCMCBranch3a_def (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (a : Fin N → EuclideanSpace ℝ (Fin d)) :
     IsFeasibleCMCBranch3a ρ aBar dt S s_k m a =
-      IsFeasibleFTOCP ρ aBar dt S s_k m (contingencyHorizon aBar dt (cmcVel (s_k m)) + 1) a := rfl
+      IsFeasibleFTOCP ρ aBar dt S s_k m (contingencyHorizon aBar dt (cmcVel (s_k m)) + 1) a := by
+  rfl
 
 theorem isFeasibleCMCBranch3b_def (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (a : Fin N → EuclideanSpace ℝ (Fin d)) :
     IsFeasibleCMCBranch3b ρ aBar dt S s_k m a =
       (IsFeasibleFTOCP ρ aBar dt S s_k m (contingencyHorizon aBar dt (cmcVel (s_k m))) a ∧
         ‖WithLp.toLp 2 (doubleIntegratorVelProj d *ᵥ nominalPredState dt (s_k m) a 1)‖ ≤
-          aBar * (contingencyHorizon aBar dt (cmcVel (s_k m)) : ℝ) * dt) := rfl
+          aBar * (contingencyHorizon aBar dt (cmcVel (s_k m)) : ℝ) * dt) := by rfl
 
 @[simp, grind =] lemma isFeasibleCMCBranch3b_iff {ρ aBar dt : ℝ} {S : M → Set (Fin d ⊕ Fin d → ℝ)}
     {s_k : M → Fin d ⊕ Fin d → ℝ} {m : M} {a : Fin N → EuclideanSpace ℝ (Fin d)} :
@@ -163,7 +176,7 @@ theorem isFeasibleCMCBranch3c_def (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ F
     IsFeasibleCMCBranch3c ρ aBar dt S s_k m a =
       (IsFeasibleFTOCP ρ aBar dt S s_k m (contingencyHorizon aBar dt (cmcVel (s_k m)) - 1) a ∧
         ‖WithLp.toLp 2 (doubleIntegratorVelProj d *ᵥ nominalPredState dt (s_k m) a 1)‖ ≤
-          aBar * ((contingencyHorizon aBar dt (cmcVel (s_k m)) - 1 : ℕ) : ℝ) * dt) := rfl
+          aBar * ((contingencyHorizon aBar dt (cmcVel (s_k m)) - 1 : ℕ) : ℝ) * dt) := by rfl
 
 @[simp, grind =] lemma isFeasibleCMCBranch3c_iff {ρ aBar dt : ℝ} {S : M → Set (Fin d ⊕ Fin d → ℝ)}
     {s_k : M → Fin d ⊕ Fin d → ℝ} {m : M} {a : Fin N → EuclideanSpace ℝ (Fin d)} :
@@ -205,6 +218,12 @@ private lemma isCompact_velBoundedFTOCP (ρ aBar dt : ℝ) (S : M → Set (Fin d
   exact isClosed_le (continuous_cmcVel.comp (continuous_nominalPredState dt (s_k m) 1)).norm
     continuous_const
 
+/-- Convexity of the Branch (3a) feasible set when `S m` is convex. -/
+theorem convex_setOf_isFeasibleCMCBranch3a (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
+    (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (hS : Convex ℝ (S m)) :
+    Convex ℝ {a : Fin N → EuclideanSpace ℝ (Fin d) | IsFeasibleCMCBranch3a ρ aBar dt S s_k m a} :=
+  convex_setOf_isFeasibleFTOCP ρ aBar dt S s_k m _ hS
+
 /-- Convexity of the Branch (3b) feasible set when `S m` is convex. -/
 theorem convex_setOf_isFeasibleCMCBranch3b (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (hS : Convex ℝ (S m)) :
@@ -216,6 +235,12 @@ theorem convex_setOf_isFeasibleCMCBranch3c (ρ aBar dt : ℝ) (S : M → Set (Fi
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (hS : Convex ℝ (S m)) :
     Convex ℝ {a : Fin N → EuclideanSpace ℝ (Fin d) | IsFeasibleCMCBranch3c ρ aBar dt S s_k m a} :=
   convex_velBoundedFTOCP ρ aBar dt S s_k m _ hS
+
+/-- Compactness of the Branch (3a) feasible set when `S m` is closed. -/
+theorem isCompact_setOf_isFeasibleCMCBranch3a (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
+    (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (hS : IsClosed (S m)) :
+    IsCompact {a : Fin N → EuclideanSpace ℝ (Fin d) | IsFeasibleCMCBranch3a ρ aBar dt S s_k m a} :=
+  isCompact_setOf_isFeasibleFTOCP ρ aBar dt S s_k m _ hS
 
 /-- Compactness of the Branch (3b) feasible set when `S m` is closed. -/
 theorem isCompact_setOf_isFeasibleCMCBranch3b (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fin d → ℝ))
@@ -258,7 +283,7 @@ theorem isConfirmedFTOCPStep_def (ρ aBar dt : ℝ) (S : M → Set (Fin d ⊕ Fi
     (s_k : M → Fin d ⊕ Fin d → ℝ) (m : M) (N_hat : ℕ) (a : Fin N → EuclideanSpace ℝ (Fin d)) :
     IsConfirmedFTOCPStep ρ aBar dt S s_k m N_hat a =
       (IsFeasibleFTOCP ρ aBar dt S s_k m N_hat a ∧
-        IsConfirmedHorizon aBar dt (s_k m) N_hat a) := rfl
+        IsConfirmedHorizon aBar dt (s_k m) N_hat a) := by rfl
 
 @[simp, grind =] lemma isConfirmedFTOCPStep_iff {ρ aBar dt : ℝ} {S : M → Set (Fin d ⊕ Fin d → ℝ)}
     {s_k : M → Fin d ⊕ Fin d → ℝ} {m : M} {N_hat : ℕ} {a : Fin N → EuclideanSpace ℝ (Fin d)} :
@@ -302,14 +327,14 @@ theorem isCMCAlgorithmStep_def (ρ aBar dt : ℝ) (N_tilde : ℕ) (S : M → Set
           IsOptimalCMCBranch3b ρ aBar dt S s_k m cost a_star) ∨
         ((¬ ∃ a, IsOptimalCMCBranch3a ρ aBar dt N_tilde S s_k m cost a) ∧
           (¬ ∃ a, IsOptimalCMCBranch3b ρ aBar dt S s_k m cost a) ∧
-          IsOptimalCMCBranch3c ρ aBar dt S s_k m cost a_star)) := rfl
+          IsOptimalCMCBranch3c ρ aBar dt S s_k m cost a_star)) := by rfl
 
 private lemma norm_ftocpFirstInput_le_of_isFeasibleFTOCP {ρ aBar dt : ℝ}
     {S : M → Set (Fin d ⊕ Fin d → ℝ)} {s_k : M → Fin d ⊕ Fin d → ℝ} {m : M} {N_hat : ℕ}
     {a : Fin N → EuclideanSpace ℝ (Fin d)} (ha : 0 ≤ aBar)
     (h : IsFeasibleFTOCP ρ aBar dt S s_k m N_hat a) : ‖ftocpFirstInput a‖ ≤ aBar := by
   by_cases hN : 0 < N
-  · rw [ftocpFirstInput_of_pos hN]; exact h.1 ⟨0, hN⟩
+  · rw [ftocpFirstInput_of_pos hN]; rw [isFeasibleFTOCP_iff] at h; exact h.1 ⟨0, hN⟩
   · simp [ftocpFirstInput_def, hN, ha]
 
 /-- Soundness of the CMC algorithm cascade: every output `a_star` of `IsCMCAlgorithmStep` is a
@@ -321,15 +346,16 @@ theorem IsCMCAlgorithmStep.isConfirmedFTOCPStep {ρ aBar dt : ℝ} {N_tilde : �
     (hstep : IsCMCAlgorithmStep ρ aBar dt N_tilde S s_k m cost a_star) :
     IsConfirmedFTOCPStep ρ aBar dt S s_k m
       (contingencyHorizon aBar dt (cmcVel (nominalPredState dt (s_k m) a_star 1))) a_star := by
+  rw [isConfirmedFTOCPStep_iff]
   rcases hstep with ⟨_, hfeas, _, hconf⟩ | ⟨_, hfeas, _, hconf⟩ | ⟨_, _, hK, hfeas, _⟩
-  · rw [isFeasibleCMCBranch3a_def] at hfeas; rw [isConfirmedHorizon_iff] at hconf
+  · rw [isFeasibleCMCBranch3a_def] at hfeas; rw [isConfirmedHorizon_iff] at hconf ⊢
     exact ⟨hconf ▸ hfeas, rfl⟩
-  · rw [isFeasibleCMCBranch3b_def] at hfeas; rw [isConfirmedHorizon_iff] at hconf
+  · rw [isFeasibleCMCBranch3b_def] at hfeas; rw [isConfirmedHorizon_iff] at hconf ⊢
     exact ⟨hconf ▸ hfeas.1, rfl⟩
   · rw [isFeasibleCMCBranch3c_def] at hfeas
     have hconf := isConfirmedHorizon_of_branch3c ha hdt hK
       (norm_ftocpFirstInput_le_of_isFeasibleFTOCP ha.le hfeas.1) hfeas.2
-    rw [isConfirmedHorizon_iff] at hconf; exact ⟨hconf ▸ hfeas.1, rfl⟩
+    rw [isConfirmedHorizon_iff] at hconf ⊢; exact ⟨hconf ▸ hfeas.1, rfl⟩
 
 /-- Completeness of the CMC algorithm cascade: if `S m` is closed, `cost` is continuous, and the
 canonical fallback branch — Branch (3c) when $\tilde{N}_k^{(m)} \ge 1$, or Branch (3b) when
@@ -387,6 +413,127 @@ theorem isCMCAlgorithmStep_congr_state_constraint {ρ aBar dt : ℝ} {N_tilde : 
   simp only [isCMCAlgorithmStep_def, isOptimalCMCBranch3a_iff, isOptimalCMCBranch3b_iff,
     isOptimalCMCBranch3c_iff, h3a, h3b, h3c]
 
+private lemma eq_of_isMinOn_of_strictConvexOn {E : Type*} [AddCommGroup E] [Module ℝ E]
+    {D : Set E} (hD : Convex ℝ D) {f : E → ℝ} (hf : StrictConvexOn ℝ Set.univ f)
+    {a₁ a₂ : E} (ha₁ : a₁ ∈ D) (ha₂ : a₂ ∈ D)
+    (hmin₁ : IsMinOn f D a₁) (hmin₂ : IsMinOn f D a₂) : a₁ = a₂ := by
+  by_contra hne
+  have hmid : ((1 / 2 : ℝ) • a₁ + (1 / 2 : ℝ) • a₂) ∈ D :=
+    hD ha₁ ha₂ (by norm_num) (by norm_num) (by norm_num)
+  have hlt := hf.2 trivial trivial hne (by norm_num : (0 : ℝ) < 1 / 2)
+    (by norm_num : (0 : ℝ) < 1 / 2) (by norm_num)
+  have hle₁ : f a₁ ≤ f ((1 / 2 : ℝ) • a₁ + (1 / 2 : ℝ) • a₂) := hmin₁ hmid
+  have hle₂ : f a₂ ≤ f a₁ := hmin₂ ha₁
+  have hle₃ : f a₁ ≤ f a₂ := hmin₁ ha₂
+  simp only [smul_eq_mul] at hlt
+  linarith
+
+/-- Uniqueness of the CMC algorithm step under a convex state constraint set `S m` and a
+strictly convex objective `cost`: any two solutions `a₁`, `a₂` satisfying `IsCMCAlgorithmStep`
+coincide. -/
+theorem isCMCAlgorithmStep_eq_of_strictConvexOn {ρ aBar dt : ℝ} {N_tilde : ℕ}
+    {S : M → Set (Fin d ⊕ Fin d → ℝ)} {s_k : M → Fin d ⊕ Fin d → ℝ} {m : M}
+    {cost : (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ}
+    (hS : Convex ℝ (S m)) (hcost : StrictConvexOn ℝ Set.univ cost)
+    {a₁ a₂ : Fin N → EuclideanSpace ℝ (Fin d)}
+    (h₁ : IsCMCAlgorithmStep ρ aBar dt N_tilde S s_k m cost a₁)
+    (h₂ : IsCMCAlgorithmStep ρ aBar dt N_tilde S s_k m cost a₂) : a₁ = a₂ := by
+  rcases h₁ with h1a | ⟨hn1a, h1b⟩ | ⟨hn1a, hn1b, h1c⟩ <;>
+    rcases h₂ with h2a | ⟨hn2a, h2b⟩ | ⟨hn2a, hn2b, h2c⟩
+  · exact eq_of_isMinOn_of_strictConvexOn (convex_setOf_isFeasibleCMCBranch3a ρ aBar dt S s_k m hS)
+      hcost h1a.2.1 h2a.2.1 h1a.2.2.1 h2a.2.2.1
+  · exact absurd ⟨a₁, h1a⟩ hn2a
+  · exact absurd ⟨a₁, h1a⟩ hn2a
+  · exact absurd ⟨a₂, h2a⟩ hn1a
+  · exact eq_of_isMinOn_of_strictConvexOn (convex_setOf_isFeasibleCMCBranch3b ρ aBar dt S s_k m hS)
+      hcost h1b.1 h2b.1 h1b.2.1 h2b.2.1
+  · exact absurd ⟨a₁, h1b⟩ hn2b
+  · exact absurd ⟨a₂, h2a⟩ hn1a
+  · exact absurd ⟨a₂, h2b⟩ hn1b
+  · exact eq_of_isMinOn_of_strictConvexOn (convex_setOf_isFeasibleCMCBranch3c ρ aBar dt S s_k m hS)
+      hcost h1c.2.1 h2c.2.1 h1c.2.2 h2c.2.2
+
+/-- Equivalence of `IsCMCAlgorithmStep` with the procedural three-branch cascade under a convex
+state constraint set `S m` and a strictly convex objective `cost`: each branch has at most one
+minimizer, and fallthrough from Branch `(3a)` (resp. `(3b)`) occurs precisely when the branch is
+disabled/infeasible or its unique minimizer fails horizon confirmation (Eq. (27)). -/
+theorem isCMCAlgorithmStep_iff_procedural_of_strictConvexOn {ρ aBar dt : ℝ} {N_tilde : ℕ}
+    {S : M → Set (Fin d ⊕ Fin d → ℝ)} {s_k : M → Fin d ⊕ Fin d → ℝ} {m : M}
+    {cost : (Fin N → EuclideanSpace ℝ (Fin d)) → ℝ}
+    (hS : Convex ℝ (S m)) (hcost : StrictConvexOn ℝ Set.univ cost)
+    {a_star : Fin N → EuclideanSpace ℝ (Fin d)} :
+    IsCMCAlgorithmStep ρ aBar dt N_tilde S s_k m cost a_star ↔
+      (IsOptimalCMCBranch3a ρ aBar dt N_tilde S s_k m cost a_star ∨
+        ((contingencyHorizon aBar dt (cmcVel (s_k m)) < N_tilde →
+          ∀ a, IsFeasibleCMCBranch3a ρ aBar dt S s_k m a →
+            IsMinOn cost {a' | IsFeasibleCMCBranch3a ρ aBar dt S s_k m a'} a →
+            ¬ IsConfirmedHorizon aBar dt (s_k m)
+                (contingencyHorizon aBar dt (cmcVel (s_k m)) + 1) a) ∧
+          IsOptimalCMCBranch3b ρ aBar dt S s_k m cost a_star) ∨
+        ((contingencyHorizon aBar dt (cmcVel (s_k m)) < N_tilde →
+          ∀ a, IsFeasibleCMCBranch3a ρ aBar dt S s_k m a →
+            IsMinOn cost {a' | IsFeasibleCMCBranch3a ρ aBar dt S s_k m a'} a →
+            ¬ IsConfirmedHorizon aBar dt (s_k m)
+                (contingencyHorizon aBar dt (cmcVel (s_k m)) + 1) a) ∧
+          (∀ a, IsFeasibleCMCBranch3b ρ aBar dt S s_k m a →
+            IsMinOn cost {a' | IsFeasibleCMCBranch3b ρ aBar dt S s_k m a'} a →
+            ¬ IsConfirmedHorizon aBar dt (s_k m)
+                (contingencyHorizon aBar dt (cmcVel (s_k m))) a) ∧
+          IsOptimalCMCBranch3c ρ aBar dt S s_k m cost a_star)) ∧
+      (∀ a₁ a₂,
+        IsFeasibleCMCBranch3a ρ aBar dt S s_k m a₁ →
+          IsMinOn cost {a' | IsFeasibleCMCBranch3a ρ aBar dt S s_k m a'} a₁ →
+          IsFeasibleCMCBranch3a ρ aBar dt S s_k m a₂ →
+          IsMinOn cost {a' | IsFeasibleCMCBranch3a ρ aBar dt S s_k m a'} a₂ → a₁ = a₂) ∧
+      (∀ a₁ a₂,
+        IsFeasibleCMCBranch3b ρ aBar dt S s_k m a₁ →
+          IsMinOn cost {a' | IsFeasibleCMCBranch3b ρ aBar dt S s_k m a'} a₁ →
+          IsFeasibleCMCBranch3b ρ aBar dt S s_k m a₂ →
+          IsMinOn cost {a' | IsFeasibleCMCBranch3b ρ aBar dt S s_k m a'} a₂ → a₁ = a₂) ∧
+      (∀ a₁ a₂,
+        IsFeasibleCMCBranch3c ρ aBar dt S s_k m a₁ →
+          IsMinOn cost {a' | IsFeasibleCMCBranch3c ρ aBar dt S s_k m a'} a₁ →
+          IsFeasibleCMCBranch3c ρ aBar dt S s_k m a₂ →
+          IsMinOn cost {a' | IsFeasibleCMCBranch3c ρ aBar dt S s_k m a'} a₂ → a₁ = a₂) := by
+  have huniq3a : ∀ a₁ a₂,
+      IsFeasibleCMCBranch3a ρ aBar dt S s_k m a₁ →
+        IsMinOn cost {a' | IsFeasibleCMCBranch3a ρ aBar dt S s_k m a'} a₁ →
+        IsFeasibleCMCBranch3a ρ aBar dt S s_k m a₂ →
+        IsMinOn cost {a' | IsFeasibleCMCBranch3a ρ aBar dt S s_k m a'} a₂ → a₁ = a₂ :=
+    fun a₁ a₂ ha₁ hm₁ ha₂ hm₂ ↦ eq_of_isMinOn_of_strictConvexOn
+      (convex_setOf_isFeasibleCMCBranch3a ρ aBar dt S s_k m hS) hcost ha₁ ha₂ hm₁ hm₂
+  have huniq3b : ∀ a₁ a₂,
+      IsFeasibleCMCBranch3b ρ aBar dt S s_k m a₁ →
+        IsMinOn cost {a' | IsFeasibleCMCBranch3b ρ aBar dt S s_k m a'} a₁ →
+        IsFeasibleCMCBranch3b ρ aBar dt S s_k m a₂ →
+        IsMinOn cost {a' | IsFeasibleCMCBranch3b ρ aBar dt S s_k m a'} a₂ → a₁ = a₂ :=
+    fun a₁ a₂ ha₁ hm₁ ha₂ hm₂ ↦ eq_of_isMinOn_of_strictConvexOn
+      (convex_setOf_isFeasibleCMCBranch3b ρ aBar dt S s_k m hS) hcost ha₁ ha₂ hm₁ hm₂
+  have huniq3c : ∀ a₁ a₂,
+      IsFeasibleCMCBranch3c ρ aBar dt S s_k m a₁ →
+        IsMinOn cost {a' | IsFeasibleCMCBranch3c ρ aBar dt S s_k m a'} a₁ →
+        IsFeasibleCMCBranch3c ρ aBar dt S s_k m a₂ →
+        IsMinOn cost {a' | IsFeasibleCMCBranch3c ρ aBar dt S s_k m a'} a₂ → a₁ = a₂ :=
+    fun a₁ a₂ ha₁ hm₁ ha₂ hm₂ ↦ eq_of_isMinOn_of_strictConvexOn
+      (convex_setOf_isFeasibleCMCBranch3c ρ aBar dt S s_k m hS) hcost ha₁ ha₂ hm₁ hm₂
+  have h3a_iff : (¬ ∃ a, IsOptimalCMCBranch3a ρ aBar dt N_tilde S s_k m cost a) ↔
+      (contingencyHorizon aBar dt (cmcVel (s_k m)) < N_tilde →
+        ∀ a, IsFeasibleCMCBranch3a ρ aBar dt S s_k m a →
+          IsMinOn cost {a' | IsFeasibleCMCBranch3a ρ aBar dt S s_k m a'} a →
+          ¬ IsConfirmedHorizon aBar dt (s_k m)
+              (contingencyHorizon aBar dt (cmcVel (s_k m)) + 1) a) := by
+    simp only [isOptimalCMCBranch3a_iff, not_exists, not_and]; exact forall_comm
+  have h3b_iff : (¬ ∃ a, IsOptimalCMCBranch3b ρ aBar dt S s_k m cost a) ↔
+      (∀ a, IsFeasibleCMCBranch3b ρ aBar dt S s_k m a →
+        IsMinOn cost {a' | IsFeasibleCMCBranch3b ρ aBar dt S s_k m a'} a →
+        ¬ IsConfirmedHorizon aBar dt (s_k m)
+            (contingencyHorizon aBar dt (cmcVel (s_k m))) a) := by
+    simp only [isOptimalCMCBranch3b_iff, not_exists, not_and]
+  refine ⟨fun h ↦ ⟨?_, huniq3a, huniq3b, huniq3c⟩, fun h ↦ ?_⟩
+  · rwa [isCMCAlgorithmStep_def, h3a_iff, h3b_iff] at h
+  · rw [isCMCAlgorithmStep_def, h3a_iff, h3b_iff]
+    exact h.1
+
 end CMCAlgorithm
 
 /-! ### Limited sensor range and redundant collision-avoidance threshold -/
@@ -396,11 +543,13 @@ variable {d : ℕ}
 
 /-- Maximum braking displacement bound $\frac{1}{2}\,\Delta t\,\tilde{N}_{\max}\,\bar{v}$ under
 velocity bound `vBar`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxBrakingBound (vBar aBar dt : ℝ) : ℝ :=
   dt * (maxContingencyHorizon vBar aBar dt : ℝ) / 2 * vBar
 
 theorem maxBrakingBound_def (vBar aBar dt : ℝ) :
-    maxBrakingBound vBar aBar dt = dt * (maxContingencyHorizon vBar aBar dt : ℝ) / 2 * vBar := rfl
+    maxBrakingBound vBar aBar dt = dt * (maxContingencyHorizon vBar aBar dt : ℝ) / 2 * vBar := by
+  rfl
 
 private lemma dist_contingencyStepTraj_self_le {dt vBar : ℝ} {K : ℕ} (hdt : 0 < dt)
     {s : Fin d ⊕ Fin d → ℝ} (hv : ‖cmcVel s‖ ≤ vBar) (hK : 0 < K ∨ cmcVel s = 0) (i : ℕ) :

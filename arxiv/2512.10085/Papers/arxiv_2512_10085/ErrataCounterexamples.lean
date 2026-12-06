@@ -9,29 +9,29 @@ mathematical statements and proofs translated and formalized in Lean 4; no endor
 original author is implied. See README.md. -/
 
 public import Papers.arxiv_2512_10085.MainTheorems
-public import Papers.arxiv_2512_10085.Examples
+import Papers.arxiv_2512_10085.Examples
 public import Mathlib.Dynamics.Ergodic.Ergodic
-public import TauCeti.Probability.Kernel.Matrix.Invariance
-public import TauCeti.Probability.MarkovChain.Stationary
-public import Mathlib.Analysis.Complex.ExponentialBounds
+import TauCeti.Probability.Kernel.Matrix.Invariance
+import TauCeti.Probability.MarkovChain.Stationary
+import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
 # Path-Space Markov-Chain Counterexamples for Statement Errata
 
 Machine-checked path-space counterexamples documenting two statement discrepancies in Miguel Abadi,
 *Large Deviation inequalities for sums of positive correlated variables with clustering*
-(`arXiv:2512.10085`, `2021-06-25.tex`):
+(`arXiv:2512.10085v1`, `2021-06-25.tex`):
 
 1. **Random stopping time in the denominator of $\Psi(q)$ (`README.md#formalization-notes`, item
    1)**:
-   `Papers.«arxiv-2512.10085».literal_psi_def_counterexample` constructs the stationary 2-state
+   `Papers.arxiv_2512_10085.literal_psi_def_counterexample` constructs the stationary 2-state
    symmetric i.i.d. Bernoulli($1/2$) Markov chain on `ℕ → Fin 2` with target event
    $A = \{w \mid w_0 = 1\}$ (`p = 1/2`, `q = 1`), showing that the fixed-endpoint condition
    `IsPsiProcess P A 1 1` holds with $\Psi(1) = 1$, whereas the literal printed formula
    `IsPsiProcessLiteral P A 1 1` fails at $n = 3, r = 0, s = 1$.
 2. **Necessity of the linear drift shift $\tilde{\epsilon} = \epsilon - (p^* - p)$ when
    $\Psi(q) > 1$ (`README.md#formalization-notes`, item 2)**:
-   `Papers.«arxiv-2512.10085».teoQ_teoR_unshifted_eps_counterexample` constructs a stationary
+   `Papers.arxiv_2512_10085.teoQ_teoR_unshifted_eps_counterexample` constructs a stationary
    ergodic 3-state doubly-stochastic Markov chain on `ℕ → Fin 3` with $\Psi(1) = 2997/1000 > 1$
    and $p^* = 999/1000$, showing that omitting the shift $p^* - p$ produces exponential bounds
    $\exp(Q(\epsilon, \lambda_Q) n)$ and $\exp(R(\epsilon, \lambda_R) n)$ strictly smaller than
@@ -40,11 +40,11 @@ Machine-checked path-space counterexamples documenting two statement discrepanci
 ## Source correspondence
 
 - Section 2.2 (`2021-06-25.tex`, line 290): `literal_psi_def_counterexample`.
-- Section 3.1, Theorem `\label{teoQ}` (`2021-06-25.tex`, line 355), Theorem `\label{teoR}`
-  (`line 393`), and Section 4.2 (`line 966`): `teoQ_teoR_unshifted_eps_counterexample`.
+- Section 3.1, Theorem 1 (`2021-06-25.tex`, line 355), Theorem 2 (`line 393`), and Section 4.2
+  (`line 966`): `teoQ_teoR_unshifted_eps_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_10085
 

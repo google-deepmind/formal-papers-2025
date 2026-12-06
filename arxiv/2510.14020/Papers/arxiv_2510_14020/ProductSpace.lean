@@ -48,6 +48,7 @@ section ProductRealization
 
 /-- Canonical infinite product probability space realizing i.i.d. `ℕ`-valued jumps with
 distribution `p : PMF ℕ`. -/
+@[nolint defsWithUnderscore]
 def pmfProductMeasure (p : PMF ℕ) : Measure (ℕ → ℕ) :=
   Measure.infinitePi fun _ : ℕ ↦ p.toMeasure
 
@@ -125,6 +126,7 @@ end ProductRealization
 section FairDie
 
 /-- Uniform probability mass function on `{1, 2, 3, 4, 5, 6}`. -/
+@[nolint defsWithUnderscore]
 def fairDiePMF : PMF ℕ :=
   PMF.ofFinset (fun j ↦ if j ∈ Finset.Icc 1 6 then (6 : ℝ≥0∞)⁻¹ else 0) (Finset.Icc 1 6)
     (by
@@ -138,6 +140,7 @@ theorem fairDiePMF_apply (j : ℕ) :
     fairDiePMF j = if j ∈ Finset.Icc 1 6 then (6 : ℝ≥0∞)⁻¹ else 0 := (rfl)
 
 /-- Canonical product measure for repeated independent rolls of a fair cubical die. -/
+@[nolint defsWithUnderscore]
 def fairDieMeasure : Measure (ℕ → ℕ) := pmfProductMeasure fairDiePMF
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».fairDieMeasure`. -/
@@ -148,6 +151,7 @@ instance isProbabilityMeasure_fairDieMeasure : IsProbabilityMeasure fairDieMeasu
   rw [fairDieMeasure_def]; infer_instance
 
 /-- The `n`-th jump of the fair die renewal process. -/
+@[nolint defsWithUnderscore]
 def fairDieJump (n : ℕ) (w : ℕ → ℕ) : ℕ := w n
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».fairDieJump`. -/

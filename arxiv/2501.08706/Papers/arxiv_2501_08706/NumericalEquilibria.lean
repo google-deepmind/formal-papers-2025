@@ -61,7 +61,8 @@ Bayón--Fortuny Ayuso--García-Nieto--Grau--Ruiz, *"Optimal Control of Counter-T
   `Papers.arxiv_2501_08706.exists_highSteadyState_linear_baseCase`,
   `Papers.arxiv_2501_08706.quadCostateResidual_neg_at_33_34`,
   `Papers.arxiv_2501_08706.quadCostateResidual_pos_at_49_50`,
-  `Papers.arxiv_2501_08706.exists_highSteadyState_quad_baseCase`.
+  `Papers.arxiv_2501_08706.exists_highSteadyState_quad_baseCase`,
+  `Papers.arxiv_2501_08706.exists_highSteadyState_quad_baseCase_spec`.
 - `Papers.arxiv_2501_08706.table2GridPairs`,
   `Papers.arxiv_2501_08706.table2Surrogate`,
   `Papers.arxiv_2501_08706.table2GridPairs_strictAdmissible_and_above_switchingPoint`.
@@ -77,7 +78,7 @@ Bayón--Fortuny Ayuso--García-Nieto--Grau--Ruiz, *"Optimal Control of Counter-T
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology
@@ -492,30 +493,25 @@ private lemma optFire_nonneg_of_switchingPoint_lt {p : CounterTerrorParams}
   · have hlt := strictMonoOn_optFire_m hp hxS (mem_Ici.mpr le_rfl) (mem_Ici.mpr hm) hm_pos
     dsimp only at hlt; rw [optFire_lam_zero] at hlt; exact hlt.le
 
-private lemma fire_inflow_sub_outflow_strictAntiOn {x v_lo v_hi : ℝ} (hx : 0 < x)
-    (hv_lo : -1 < v_lo)
-    (hfv : baseCase.k * baseCase.ρ * x ^ baseCase.α - baseCase.γ * x / (1 + v_hi) < 0) :
-    StrictAntiOn (fun s ↦ (1 + baseCase.ρ * s) * baseCase.k * x ^ baseCase.α -
-      baseCase.γ * Real.log (1 + s) * x) (Icc v_lo v_hi) := by
-  have hγ : 0 < baseCase.γ := by rw [baseCase_γ_eq]; norm_num
+private lemma fire_inflow_sub_outflow_strictAntiOn {p : CounterTerrorParams} (hγ : 0 < p.γ)
+    {x v_lo v_hi : ℝ} (hx : 0 < x) (hv_lo : -1 < v_lo)
+    (hfv : p.k * p.ρ * x ^ p.α - p.γ * x / (1 + v_hi) < 0) :
+    StrictAntiOn (fun s ↦ (1 + p.ρ * s) * p.k * x ^ p.α - p.γ * Real.log (1 + s) * x)
+      (Icc v_lo v_hi) := by
   have hderiv : ∀ v ∈ Icc v_lo v_hi, HasDerivAt
-      (fun s ↦ (1 + baseCase.ρ * s) * baseCase.k * x ^ baseCase.α -
-        baseCase.γ * Real.log (1 + s) * x)
-      (baseCase.k * baseCase.ρ * x ^ baseCase.α - baseCase.γ * x / (1 + v)) v := fun v hv ↦ by
-    have hin : HasDerivAt (fun s ↦ (1 + baseCase.ρ * s) * baseCase.k * x ^ baseCase.α)
-        (baseCase.ρ * baseCase.k * x ^ baseCase.α) v := by
+      (fun s ↦ (1 + p.ρ * s) * p.k * x ^ p.α - p.γ * Real.log (1 + s) * x)
+      (p.k * p.ρ * x ^ p.α - p.γ * x / (1 + v)) v := fun v hv ↦ by
+    have hin : HasDerivAt (fun s ↦ (1 + p.ρ * s) * p.k * x ^ p.α) (p.ρ * p.k * x ^ p.α) v := by
       simpa only [mul_one] using
-        ((((hasDerivAt_id' v).const_mul baseCase.ρ).const_add 1).mul_const baseCase.k).mul_const
-          (x ^ baseCase.α)
-    have hfire : HasDerivAt (fun s ↦ baseCase.γ * Real.log (1 + s) * x)
-        (baseCase.γ * (1 / (1 + v)) * x) v :=
-      ((((hasDerivAt_id' v).const_add 1).log (by linarith [hv.1])).const_mul baseCase.γ).mul_const x
+        ((((hasDerivAt_id' v).const_mul p.ρ).const_add 1).mul_const p.k).mul_const (x ^ p.α)
+    have hfire : HasDerivAt (fun s ↦ p.γ * Real.log (1 + s) * x) (p.γ * (1 / (1 + v)) * x) v :=
+      ((((hasDerivAt_id' v).const_add 1).log (by linarith [hv.1])).const_mul p.γ).mul_const x
     exact (hin.sub hfire).congr_deriv (by ring)
   refine strictAntiOn_of_hasDerivWithinAt_neg (convex_Icc v_lo v_hi)
     (fun v hv ↦ (hderiv v hv).continuousAt.continuousWithinAt)
     (fun v hv ↦ (hderiv v (interior_subset hv)).hasDerivWithinAt) fun v hv ↦ ?_
   have hv_mem := interior_subset hv
-  have hdiv : baseCase.γ * x / (1 + v_hi) ≤ baseCase.γ * x / (1 + v) :=
+  have hdiv : p.γ * x / (1 + v_hi) ≤ p.γ * x / (1 + v) :=
     div_le_div_of_nonneg_left (mul_pos hγ hx).le (by linarith [hv_mem.1]) (by linarith [hv_mem.2])
   linarith
 
@@ -547,7 +543,7 @@ theorem strictAntiOn_flow_optControls_baseCase {x : ℝ}
   have hm_neg :
       m₂ * (baseCase.k * baseCase.ρ * x ^ baseCase.α - baseCase.γ * x / (1 + v₂)) < 0 := by
     have hv₂_pos : 0 < v₂ := lt_of_le_of_lt hv₁_nn hv_lt; linarith
-  have hφ_lt := fire_inflow_sub_outflow_strictAntiOn hx_pos (by linarith)
+  have hφ_lt := fire_inflow_sub_outflow_strictAntiOn hγ hx_pos (by linarith)
     (neg_of_mul_neg_right hm_neg hm₂_pos.le) ⟨le_rfl, hv_lt.le⟩ ⟨hv_lt.le, le_rfl⟩ hv_lt
   dsimp only at hφ_lt; simp only [flow_apply]; linarith
 
@@ -605,7 +601,8 @@ theorem flow_optControls_baseCase_fifty_neg {x : ℝ}
   rw [fireStationary_apply] at hs
   have hm_neg : 50 * (baseCase.k * baseCase.ρ * x ^ baseCase.α - baseCase.γ * x / (1 + v)) < 0 :=
     by linarith
-  have hψ_le := (fire_inflow_sub_outflow_strictAntiOn hx_pos (by norm_num : (-1 : ℝ) < 277 / 1000)
+  have hψ_le := (fire_inflow_sub_outflow_strictAntiOn hγ hx_pos
+    (by norm_num : (-1 : ℝ) < 277 / 1000)
     (neg_of_mul_neg_right hm_neg (by norm_num))).antitoneOn ⟨le_rfl, hv_ge⟩ ⟨hv_ge, le_rfl⟩ hv_ge
   have hlog_v := logSeriesLo_le_log (by norm_num : (1 : ℝ) ≤ 1 + 277 / 1000)
   have hc2_nn : 0 ≤ 1 / 20 + 1 / 10 * logSeriesLo (1 + 277 / 1000) := by
@@ -645,44 +642,43 @@ theorem flow_optControls_baseCase_fifty_neg {x : ℝ}
     rw [logSeriesLo_apply, logSeriesLo_apply]; norm_num
   rw [flow_apply, baseCase_τ_eq] at *; linarith
 
-private lemma continuousOn_optControls_general {s : Set ℝ} {xFun mFun : ℝ → ℝ}
+private lemma continuousOn_optControls_general {p : CounterTerrorParams} (hβ : 0 < p.β)
+    (hγ : 0 < p.γ) {s : Set ℝ} {xFun mFun : ℝ → ℝ}
     (hx_cont : ContinuousOn xFun s) (hm_cont : ContinuousOn mFun s)
     (hx_pos : ∀ x ∈ s, 0 < xFun x) (hm_nn : ∀ x ∈ s, 0 ≤ mFun x) :
-    ContinuousOn (fun x ↦ flow baseCase (xFun x)
-        (optWater baseCase 0 (xFun x) (mFun x)) (optFire baseCase 0 (xFun x) (mFun x))) s ∧
-      ContinuousOn (fun x ↦ flowDerivX baseCase (xFun x)
-        (optWater baseCase 0 (xFun x) (mFun x)) (optFire baseCase 0 (xFun x) (mFun x))) s := by
-  have hγ : 0 < baseCase.γ := by rw [baseCase_γ_eq]; norm_num
-  have hβ : 0 < baseCase.β := by rw [baseCase_β_eq]; norm_num
-  have hxα := hx_cont.rpow_const (p := baseCase.α) fun x hx ↦ Or.inl (hx_pos x hx).ne'
-  have hxθ := hx_cont.rpow_const (p := baseCase.θ) fun x hx ↦ Or.inl (hx_pos x hx).ne'
-  have hxα1 := hx_cont.rpow_const (p := baseCase.α - 1) fun x hx ↦ Or.inl (hx_pos x hx).ne'
-  have hxθ1 := hx_cont.rpow_const (p := baseCase.θ - 1) fun x hx ↦ Or.inl (hx_pos x hx).ne'
-  have hu : ContinuousOn (fun x ↦ optWater baseCase 0 (xFun x) (mFun x)) s :=
+    ContinuousOn (fun x ↦ flow p (xFun x)
+        (optWater p 0 (xFun x) (mFun x)) (optFire p 0 (xFun x) (mFun x))) s ∧
+      ContinuousOn (fun x ↦ flowDerivX p (xFun x)
+        (optWater p 0 (xFun x) (mFun x)) (optFire p 0 (xFun x) (mFun x))) s := by
+  have hxα := hx_cont.rpow_const (p := p.α) fun x hx ↦ Or.inl (hx_pos x hx).ne'
+  have hxθ := hx_cont.rpow_const (p := p.θ) fun x hx ↦ Or.inl (hx_pos x hx).ne'
+  have hxα1 := hx_cont.rpow_const (p := p.α - 1) fun x hx ↦ Or.inl (hx_pos x hx).ne'
+  have hxθ1 := hx_cont.rpow_const (p := p.θ - 1) fun x hx ↦ Or.inl (hx_pos x hx).ne'
+  have hu : ContinuousOn (fun x ↦ optWater p 0 (xFun x) (mFun x)) s :=
     (((((continuousOn_const.mul hm_cont).mul continuousOn_const).mul hxθ).add
       continuousOn_const).sqrt.sub continuousOn_const |>.div_const 2).congr fun x _ ↦
       optWater_apply _ _ _ _
-  have hv : ContinuousOn (fun x ↦ optFire baseCase 0 (xFun x) (mFun x)) s := by
+  have hv : ContinuousOn (fun x ↦ optFire p 0 (xFun x) (mFun x)) s := by
     have hA : ContinuousOn (fun x ↦
-        baseCase.k * mFun x * baseCase.ρ * Real.exp (baseCase.r * 0) * (xFun x) ^ baseCase.α) s :=
+        p.k * mFun x * p.ρ * Real.exp (p.r * 0) * (xFun x) ^ p.α) s :=
       (((continuousOn_const.mul hm_cont).mul continuousOn_const).mul continuousOn_const).mul hxα
     have hrad : ContinuousOn (fun x ↦
-        (baseCase.k * mFun x * baseCase.ρ * Real.exp (baseCase.r * 0) * (xFun x) ^ baseCase.α -
-          2) ^ 2 + 8 * baseCase.γ * mFun x * xFun x * Real.exp (baseCase.r * 0)) s :=
+        (p.k * mFun x * p.ρ * Real.exp (p.r * 0) * (xFun x) ^ p.α -
+          2) ^ 2 + 8 * p.γ * mFun x * xFun x * Real.exp (p.r * 0)) s :=
       ((hA.sub continuousOn_const).pow 2).add
         (((continuousOn_const.mul hm_cont).mul hx_cont).mul continuousOn_const)
     exact (((hrad.sqrt.sub hA).sub continuousOn_const).div_const 4).congr fun x _ ↦
       optFire_apply _ _ _ _
-  have hlogu : ContinuousOn (fun x ↦ Real.log (1 + optWater baseCase 0 (xFun x) (mFun x))) s :=
+  have hlogu : ContinuousOn (fun x ↦ Real.log (1 + optWater p 0 (xFun x) (mFun x))) s :=
     (continuousOn_const.add hu).log fun x hx ↦ by
       simp only [Pi.add_apply]
-      linarith [optWater_nonneg baseCase 0 hβ.le (hx_pos x hx).le (hm_nn x hx)]
-  have hlogv : ContinuousOn (fun x ↦ Real.log (1 + optFire baseCase 0 (xFun x) (mFun x))) s :=
+      linarith [optWater_nonneg p 0 hβ.le (hx_pos x hx).le (hm_nn x hx)]
+  have hlogv : ContinuousOn (fun x ↦ Real.log (1 + optFire p 0 (xFun x) (mFun x))) s :=
     (continuousOn_const.add hv).log fun x hx ↦ by
       simp only [Pi.add_apply]
       rcases eq_or_lt_of_le (hm_nn x hx) with hm0 | hm_pos
       · rw [← hm0, optFire_lam_zero]; norm_num
-      · linarith [neg_one_lt_optFire baseCase 0 hm_pos hγ (hx_pos x hx)]
+      · linarith [neg_one_lt_optFire p 0 hm_pos hγ (hx_pos x hx)]
   exact ⟨((((continuousOn_const.add (((continuousOn_const.add (continuousOn_const.mul hv)).mul
       continuousOn_const).mul hxα)).sub (continuousOn_const.mul hx_cont)).sub
       ((continuousOn_const.mul hlogu).mul hxθ)).sub
@@ -699,7 +695,8 @@ theorem existsUnique_highBranchM {x : ℝ}
     ∃! m ∈ Ioo (0 : ℝ) 50,
       flow baseCase x (optWater baseCase 0 x m) (optFire baseCase 0 x m) = 0 := by
   obtain ⟨hx_pos, _, _⟩ := mem_Icc_highBranch_pos hx
-  have hcont := (continuousOn_optControls_general continuousOn_const continuousOn_id
+  have hcont := (continuousOn_optControls_general (by rw [baseCase_β_eq]; norm_num)
+    (by rw [baseCase_γ_eq]; norm_num) continuousOn_const continuousOn_id
     (fun _ _ ↦ hx_pos) (fun _ hm ↦ (mem_Icc.mp hm).1) (s := Icc 0 50)).1
   obtain ⟨m, hm_mem, hm_eq⟩ := intermediate_value_Ioo' (by norm_num : (0 : ℝ) ≤ 50) hcont
     ⟨flow_optControls_baseCase_fifty_neg hx, flow_optControls_baseCase_zero_pos hx⟩
@@ -716,7 +713,7 @@ theorem existsUnique_highBranchM {x : ℝ}
 /-- Implicit steady-state costate branch `m(x) ∈ (0, 50)` solving
 `flow baseCase x (optWater baseCase 0 x m) (optFire baseCase 0 x m) = 0` on
 `[(33/34)^20, (49/50)^20]` (Section 5.2). -/
-noncomputable def highBranchM (x : ℝ) : ℝ :=
+@[expose] noncomputable def highBranchM (x : ℝ) : ℝ :=
   @dite _ (x ∈ Icc ((33 / 34 : ℝ) ^ 20) ((49 / 50 : ℝ) ^ 20)) (Classical.propDecidable _)
     (fun hx ↦ Classical.choose (existsUnique_highBranchM hx).exists) (fun _ ↦ 0)
 
@@ -775,7 +772,8 @@ theorem continuousOn_highBranchM :
     linarith [hanti₀ (mem_Ici.mpr hm₁_nn) (mem_Ici.mpr hm₀_mem.1.le) (by linarith : m₁ < m₀)]
   have hF₂_neg : flow baseCase x₀ (optWater baseCase 0 x₀ m₂) (optFire baseCase 0 x₀ m₂) < 0 := by
     linarith [hanti₀ (mem_Ici.mpr hm₀_mem.1.le) (mem_Ici.mpr hm₂_nn) (by linarith : m₀ < m₂)]
-  have hcF := fun (m : ℝ) (hm : 0 ≤ m) ↦ (continuousOn_optControls_general continuousOn_id
+  have hcF := fun (m : ℝ) (hm : 0 ≤ m) ↦ (continuousOn_optControls_general
+    (by rw [baseCase_β_eq]; norm_num) (by rw [baseCase_γ_eq]; norm_num) continuousOn_id
     continuousOn_const (fun x hx ↦ (mem_Icc_highBranch_pos hx).1) (fun _ _ ↦ hm)).1
   obtain ⟨δ₁, hδ₁_pos, hδ₁⟩ := Metric.continuousOn_iff.mp (hcF m₁ hm₁_nn) x₀ hx₀ _ hF₁_pos
   obtain ⟨δ₂, hδ₂_pos, hδ₂⟩ := Metric.continuousOn_iff.mp (hcF m₂ hm₂_nn) x₀ hx₀ _
@@ -801,6 +799,40 @@ theorem continuousOn_highBranchM :
     · have := hanti_x (mem_Ici.mpr hm₂_nn) (mem_Ici.mpr hm_mem.1.le) hlt; linarith
   rw [Real.dist_eq, abs_lt]; exact ⟨by linarith, by linarith⟩
 
+private lemma uv_pow20_bracket_param {γ β q m u_lo u_hi v_lo v_hi : ℝ} (hγ : 0 < γ)
+    (hq : 0 < q) (hm : 0 < m)
+    (hcond : 0 ≤ u_lo ∧ u_lo ≤ u_hi ∧ 0 ≤ v_lo ∧ v_lo ≤ v_hi ∧
+      (2 * u_lo + 1) ^ 2 ≤ 2 * β * m * q ^ 2 + 1 ∧
+      2 * β * m * q ^ 2 + 1 ≤ (2 * u_hi + 1) ^ 2 ∧
+      2 * v_lo + m * (1 / 20 * q ^ 15 - γ * q ^ 20 / (1 + v_lo)) ≤ 0 ∧
+      0 ≤ 2 * v_hi + m * (1 / 20 * q ^ 15 - γ * q ^ 20 / (1 + v_hi))) :
+    u_lo ≤ optWater (table2Params γ β) 0 (q ^ (20 : ℕ)) m ∧
+      optWater (table2Params γ β) 0 (q ^ (20 : ℕ)) m ≤ u_hi ∧
+      v_lo ≤ optFire (table2Params γ β) 0 (q ^ (20 : ℕ)) m ∧
+      optFire (table2Params γ β) 0 (q ^ (20 : ℕ)) m ≤ v_hi := by
+  obtain ⟨hu_nn, hu_le, hv_nn, hv_le, hu1, hu2, hv1, hv2⟩ := hcond
+  have hx := pow_pos hq 20
+  have hβ_eq : (table2Params γ β).β = β := rfl
+  have hγ_eq : (table2Params γ β).γ = γ := rfl
+  have hk_eq : (table2Params γ β).k = 1 / 20 := by rw [table2Params_apply, baseCase_k_eq]
+  have hρ_eq : (table2Params γ β).ρ = 1 := by rw [table2Params_apply, baseCase_ρ_eq]
+  have hα_eq : (table2Params γ β).α = 3 / 4 := by rw [table2Params_apply, baseCase_α_eq]
+  have hθ_eq : (table2Params γ β).θ = 1 / 10 := by rw [table2Params_apply, baseCase_θ_eq]
+  have hr_eq : (table2Params γ β).r = 1 / 20 := by rw [table2Params_apply, baseCase_r_eq]
+  have ha : (q ^ (20 : ℕ)) ^ (table2Params γ β).α = q ^ 15 := by
+    rw [hα_eq]; exact pow20_rpow_nat hq (by norm_num : (20 : ℝ) * (3 / 4 : ℝ) = (15 : ℕ))
+  have hu_eq : optWater (table2Params γ β) 0 (q ^ (20 : ℕ)) m =
+      (Real.sqrt (2 * β * m * q ^ 2 + 1) - 1) / 2 := by
+    rw [optWater_apply, hβ_eq, hr_eq, hθ_eq,
+      pow20_rpow_nat hq (by norm_num : (20 : ℝ) * (1 / 10 : ℝ) = (2 : ℕ))]
+    simp only [mul_zero, Real.exp_zero, mul_one]
+  refine ⟨by rw [hu_eq]; linarith [Real.le_sqrt_of_sq_le hu1],
+    by rw [hu_eq]; linarith [Real.sqrt_le_iff.mpr ⟨by linarith, hu2⟩],
+    le_optFire_of_station_nonpos (table2Params γ β) (hγ_eq ▸ hγ) hx hm (by linarith) (by
+      simpa only [fireStationary_apply, hk_eq, hρ_eq, mul_one, ha, hγ_eq] using hv1),
+    optFire_le_of_station_nonneg (table2Params γ β) (hγ_eq ▸ hγ) hx hm (by linarith) (by
+      simpa only [fireStationary_apply, hk_eq, hρ_eq, mul_one, ha, hγ_eq] using hv2)⟩
+
 private lemma uv_pow20_bracket {q m u_lo u_hi v_lo v_hi : ℝ} (hq : 0 < q) (hm : 0 < m)
     (hcond : 0 ≤ u_lo ∧ u_lo ≤ u_hi ∧ 0 ≤ v_lo ∧ v_lo ≤ v_hi ∧
       (2 * u_lo + 1) ^ 2 ≤ 2 * (1 / 100 : ℝ) * m * q ^ 2 + 1 ∧
@@ -810,24 +842,8 @@ private lemma uv_pow20_bracket {q m u_lo u_hi v_lo v_hi : ℝ} (hq : 0 < q) (hm 
     u_lo ≤ optWater baseCase 0 (q ^ (20 : ℕ)) m ∧
       optWater baseCase 0 (q ^ (20 : ℕ)) m ≤ u_hi ∧
       v_lo ≤ optFire baseCase 0 (q ^ (20 : ℕ)) m ∧
-      optFire baseCase 0 (q ^ (20 : ℕ)) m ≤ v_hi := by
-  obtain ⟨hu_nn, hu_le, hv_nn, hv_le, hu1, hu2, hv1, hv2⟩ := hcond
-  have hx := pow_pos hq 20; have hγ : 0 < baseCase.γ := by rw [baseCase_γ_eq]; norm_num
-  have ha : (q ^ (20 : ℕ)) ^ baseCase.α = q ^ 15 := by
-    rw [baseCase_α_eq]; exact pow20_rpow_nat hq (by norm_num : (20 : ℝ) * (3 / 4 : ℝ) = (15 : ℕ))
-  have hu_eq : optWater baseCase 0 (q ^ (20 : ℕ)) m =
-      (Real.sqrt (2 * (1 / 100 : ℝ) * m * q ^ 2 + 1) - 1) / 2 := by
-    rw [optWater_apply, baseCase_β_eq, baseCase_r_eq, baseCase_θ_eq,
-      pow20_rpow_nat hq (by norm_num : (20 : ℝ) * (1 / 10 : ℝ) = (2 : ℕ))]
-    simp only [mul_zero, Real.exp_zero, mul_one]
-  refine ⟨by rw [hu_eq]; linarith [Real.le_sqrt_of_sq_le hu1],
-    by rw [hu_eq]; linarith [Real.sqrt_le_iff.mpr ⟨by linarith, hu2⟩],
-    le_optFire_of_station_nonpos baseCase hγ hx hm (by linarith) (by
-      simpa only [fireStationary_apply, baseCase_k_eq, baseCase_ρ_eq, mul_one, ha, baseCase_γ_eq]
-        using hv1),
-    optFire_le_of_station_nonneg baseCase hγ hx hm (by linarith) (by
-      simpa only [fireStationary_apply, baseCase_k_eq, baseCase_ρ_eq, mul_one, ha, baseCase_γ_eq]
-        using hv2)⟩
+      optFire baseCase 0 (q ^ (20 : ℕ)) m ≤ v_hi :=
+  uv_pow20_bracket_param (γ := 1 / 10) (β := 1 / 100) (by norm_num) hq hm hcond
 
 private lemma log_bracket_series {x x_lo x_hi : ℝ} (hx0 : 0 ≤ x_lo)
     (hx : x_lo ≤ x ∧ x ≤ x_hi) :
@@ -960,7 +976,7 @@ private lemma highBranchM_fx_pow20_bounds
 
 /-- Linear-cost steady-state costate residual along the implicit two-control branch:
 `c - highBranchM x * (r - f_x(x, u⁰(0, x, highBranchM x), v⁰(0, x, highBranchM x)))`. -/
-noncomputable def linearCostateResidual (x : ℝ) : ℝ :=
+@[expose] noncomputable def linearCostateResidual (x : ℝ) : ℝ :=
   baseCase.c - highBranchM x * (baseCase.r - flowDerivX baseCase x
     (optWater baseCase 0 x (highBranchM x)) (optFire baseCase 0 x (highBranchM x)))
 
@@ -976,7 +992,7 @@ lemma linearCostateResidual_apply (x : ℝ) :
 
 /-- Quadratic-cost steady-state costate residual along the implicit two-control branch:
 `2 c x - highBranchM x * (r - f_x(x, u⁰(0, x, highBranchM x), v⁰(0, x, highBranchM x)))`. -/
-noncomputable def quadCostateResidual (x : ℝ) : ℝ :=
+@[expose] noncomputable def quadCostateResidual (x : ℝ) : ℝ :=
   2 * baseCase.c * x - highBranchM x * (baseCase.r - flowDerivX baseCase x
     (optWater baseCase 0 x (highBranchM x)) (optFire baseCase 0 x (highBranchM x)))
 
@@ -1097,13 +1113,19 @@ private lemma highSteadyState_of_root {a_lo : ℝ} (ha_lo : (33 / 34 : ℝ) ^ 20
 theorem exists_highSteadyState_linear_baseCase :
     ∃ x_s ∈ Ioo ((39 / 40 : ℝ) ^ 20) ((49 / 50 : ℝ) ^ 20),
       ∃ u_s v_s m_s : ℝ, switchingPoint baseCase < x_s ∧ 0 < u_s ∧ 0 < v_s ∧ 0 < m_s ∧
+        u_s = optWater baseCase 0 x_s m_s ∧ v_s = optFire baseCase 0 x_s m_s ∧
+        1 + v_s < fireBranchThreshold baseCase x_s ∧
+        u_s = waterFeedback baseCase v_s x_s ∧ v_s = fireFeedback baseCase u_s x_s ∧
         flow baseCase x_s u_s v_s = 0 ∧ waterEvolution baseCase v_s x_s = 0 ∧
-        fireEvolution baseCase u_s x_s = 0 ∧ flowDerivX baseCase x_s u_s v_s < baseCase.r := by
+        fireEvolution baseCase u_s x_s = 0 ∧
+        baseCase.c = m_s * (baseCase.r - flowDerivX baseCase x_s u_s v_s) ∧
+        flowDerivX baseCase x_s u_s v_s < baseCase.r := by
   have hsub1 : Icc ((39 / 40 : ℝ) ^ 20) ((49 / 50 : ℝ) ^ 20) ⊆
       Icc ((33 / 34 : ℝ) ^ 20) ((49 / 50 : ℝ) ^ 20) := fun x hx ↦
     ⟨(by norm_num : (33 / 34 : ℝ) ^ 20 ≤ (39 / 40 : ℝ) ^ 20).trans hx.1, hx.2⟩
   have hm_cont := continuousOn_highBranchM.mono hsub1
-  have hfx_cont := (continuousOn_optControls_general continuousOn_id hm_cont
+  have hfx_cont := (continuousOn_optControls_general (by rw [baseCase_β_eq]; norm_num)
+    (by rw [baseCase_γ_eq]; norm_num) continuousOn_id hm_cont
     (fun x hx ↦ (mem_Icc_highBranch_pos (hsub1 hx)).1)
     (fun x hx ↦ (highBranchM_spec (hsub1 hx)).1.1.le)).2
   have hres_cont : ContinuousOn linearCostateResidual
@@ -1119,8 +1141,9 @@ theorem exists_highSteadyState_linear_baseCase :
   have hc_pos : 0 < baseCase.c := by rw [baseCase_c_eq]; norm_num
   have hchar := steadyState_characterization_linear baseCase baseCase_strictAdmissible.admissible
     (by rw [baseCase_ρ_eq]; norm_num) hx_pos hu_pos.le hv_pos hm_pos rfl rfl hflow hc_eq
-  exact ⟨x_s, hx_mem, _, _, _, hxS, hu_pos, hv_pos, hm_pos, hflow, hchar.2.2.2.1,
-    hchar.2.2.2.2.1, sub_pos.mp (pos_of_mul_pos_right (hc_eq ▸ hc_pos) hm_pos.le)⟩
+  exact ⟨x_s, hx_mem, _, _, _, hxS, hu_pos, hv_pos, hm_pos, rfl, rfl, hchar.1, hchar.2.1,
+    hchar.2.2.1, hflow, hchar.2.2.2.1, hchar.2.2.2.2.1, hc_eq,
+    sub_pos.mp (pos_of_mul_pos_right (hc_eq ▸ hc_pos) hm_pos.le)⟩
 
 /-- Existence of the Section 6.2 quadratic-cost high-value simultaneous two-control steady state
 `x_s ∈ ((33/34)^20, (49/50)^20)` (`x_s ≈ 0.605`) for `baseCase`, connected via
@@ -1128,10 +1151,16 @@ theorem exists_highSteadyState_linear_baseCase :
 theorem exists_highSteadyState_quad_baseCase :
     ∃ x_s ∈ Ioo ((33 / 34 : ℝ) ^ 20) ((49 / 50 : ℝ) ^ 20),
       ∃ u_s v_s m_s : ℝ, switchingPoint baseCase < x_s ∧ 0 < u_s ∧ 0 < v_s ∧ 0 < m_s ∧
+        u_s = optWater baseCase 0 x_s m_s ∧ v_s = optFire baseCase 0 x_s m_s ∧
+        1 + v_s < fireBranchThreshold baseCase x_s ∧
+        u_s = waterFeedback baseCase v_s x_s ∧ v_s = fireFeedback baseCase u_s x_s ∧
         flow baseCase x_s u_s v_s = 0 ∧ quadWaterEvolution baseCase v_s x_s = 0 ∧
-        quadFireEvolution baseCase u_s x_s = 0 ∧ flowDerivX baseCase x_s u_s v_s < baseCase.r := by
+        quadFireEvolution baseCase u_s x_s = 0 ∧
+        2 * baseCase.c * x_s = m_s * (baseCase.r - flowDerivX baseCase x_s u_s v_s) ∧
+        flowDerivX baseCase x_s u_s v_s < baseCase.r := by
   have hm_cont := continuousOn_highBranchM
-  have hfx_cont := (continuousOn_optControls_general continuousOn_id hm_cont
+  have hfx_cont := (continuousOn_optControls_general (by rw [baseCase_β_eq]; norm_num)
+    (by rw [baseCase_γ_eq]; norm_num) continuousOn_id hm_cont
     (fun x hx ↦ (mem_Icc_highBranch_pos hx).1)
     (fun x hx ↦ (highBranchM_spec hx).1.1.le)).2
   have hres_cont : ContinuousOn quadCostateResidual
@@ -1148,13 +1177,209 @@ theorem exists_highSteadyState_quad_baseCase :
   have hc_pos : 0 < 2 * baseCase.c * x_s := by rw [baseCase_c_eq]; positivity
   have hchar := steadyState_characterization_quad baseCase baseCase_strictAdmissible.admissible
     (by rw [baseCase_ρ_eq]; norm_num) hx_pos hu_pos.le hv_pos hm_pos rfl rfl hflow hc_eq
-  exact ⟨x_s, hx_mem, _, _, _, hxS, hu_pos, hv_pos, hm_pos, hflow, hchar.2.2.2.1,
-    hchar.2.2.2.2.1, sub_pos.mp (pos_of_mul_pos_right (hc_eq ▸ hc_pos) hm_pos.le)⟩
+  exact ⟨x_s, hx_mem, _, _, _, hxS, hu_pos, hv_pos, hm_pos, rfl, rfl, hchar.1, hchar.2.1,
+    hchar.2.2.1, hflow, hchar.2.2.2.1, hchar.2.2.2.2.1, hc_eq,
+    sub_pos.mp (pos_of_mul_pos_right (hc_eq ▸ hc_pos) hm_pos.le)⟩
+
+/-- Negative sign of `quadCostateResidual` at `(37 / 38) ^ 20` (`≈ 0.5866`, `19 < m < 21`). -/
+theorem quadCostateResidual_neg_at_37_38 : quadCostateResidual ((37 / 38 : ℝ) ^ 20) < 0 := by
+  obtain ⟨hm_lo, _, _, hfx⟩ := highBranchM_fx_pow20_bounds (q := 37 / 38) (m_lo := 19) (m_hi := 21)
+    (ul_lo := 831 / 10000) (ul_hi := 52 / 625) (vl_lo := 807 / 5000) (vl_hi := 323 / 2000)
+    (uh_lo := 57 / 625) (uh_hi := 913 / 10000) (vh_lo := 1731 / 10000) (vh_hi := 433 / 2500)
+    (by norm_num) ⟨by norm_num, by norm_num⟩ (by norm_num)
+    (uv_pow20_bracket (by norm_num) (by norm_num) (by norm_num))
+    (uv_pow20_bracket (by norm_num) (by norm_num) (by norm_num))
+    (by rw [logSeriesHi_apply, logSeriesHi_apply]; norm_num)
+    (by rw [logSeriesLo_apply, logSeriesLo_apply]; norm_num)
+  have hnum : 0 < 1 / 20 - ((1 + 433 / 2500 : ℝ) * (1 / 20) * (3 / 4) * ((37 / 38 : ℝ) ^ 5)⁻¹ -
+      1 / 20 - (1 / 100) * logSeriesLo (1 + 831 / 10000) * (1 / 10) * ((37 / 38 : ℝ) ^ 18)⁻¹ -
+      (1 / 10) * logSeriesLo (1 + 807 / 5000)) ∧
+      2 * (37 / 38 : ℝ) ^ 20 - 19 * (1 / 20 - ((1 + 433 / 2500 : ℝ) * (1 / 20) * (3 / 4) *
+      ((37 / 38 : ℝ) ^ 5)⁻¹ - 1 / 20 - (1 / 100) * logSeriesLo (1 + 831 / 10000) * (1 / 10) *
+      ((37 / 38 : ℝ) ^ 18)⁻¹ - (1 / 10) * logSeriesLo (1 + 807 / 5000))) < 0 := by
+    rw [logSeriesLo_apply, logSeriesLo_apply]; constructor <;> norm_num
+  rw [quadCostateResidual_apply, baseCase_c_eq, baseCase_r_eq]; nlinarith
+
+/-- Positive sign of `quadCostateResidual` at `(39 / 40) ^ 20` (`≈ 0.6027`, `17 < m < 18`). -/
+theorem quadCostateResidual_pos_at_39_40 : 0 < quadCostateResidual ((39 / 40 : ℝ) ^ 20) := by
+  have hx_mem : (39 / 40 : ℝ) ^ (20 : ℕ) ∈ Icc ((33 / 34 : ℝ) ^ 20) ((49 / 50 : ℝ) ^ 20) :=
+    ⟨by norm_num, by norm_num⟩
+  obtain ⟨_, hm_hi, hfx, _⟩ := highBranchM_fx_pow20_bounds (q := 39 / 40) (m_lo := 17) (m_hi := 18)
+    (ul_lo := 751 / 10000) (ul_hi := 47 / 625) (vl_lo := 767 / 5000) (vl_hi := 307 / 2000)
+    (uh_lo := 99 / 1250) (uh_hi := 793 / 10000) (vh_lo := 799 / 5000) (vh_hi := 1599 / 10000)
+    (by norm_num) hx_mem (by norm_num)
+    (uv_pow20_bracket (by norm_num) (by norm_num) (by norm_num))
+    (uv_pow20_bracket (by norm_num) (by norm_num) (by norm_num))
+    (by rw [logSeriesHi_apply, logSeriesHi_apply]; norm_num)
+    (by rw [logSeriesLo_apply, logSeriesLo_apply]; norm_num)
+  have hm_pos := (highBranchM_spec hx_mem).1.1
+  have hnum : 0 ≤ 1 / 20 - ((1 + 767 / 5000 : ℝ) * (1 / 20) * (3 / 4) * ((39 / 40 : ℝ) ^ 5)⁻¹ -
+      1 / 20 - (1 / 100) * logSeriesHi (1 + 793 / 10000) * (1 / 10) * ((39 / 40 : ℝ) ^ 18)⁻¹ -
+      (1 / 10) * logSeriesHi (1 + 1599 / 10000)) ∧
+      0 < 2 * (39 / 40 : ℝ) ^ 20 - 18 * (1 / 20 - ((1 + 767 / 5000 : ℝ) * (1 / 20) * (3 / 4) *
+      ((39 / 40 : ℝ) ^ 5)⁻¹ - 1 / 20 - (1 / 100) * logSeriesHi (1 + 793 / 10000) * (1 / 10) *
+      ((39 / 40 : ℝ) ^ 18)⁻¹ - (1 / 10) * logSeriesHi (1 + 1599 / 10000))) := by
+    rw [logSeriesHi_apply, logSeriesHi_apply]; constructor <;> norm_num
+  rw [quadCostateResidual_apply, baseCase_c_eq, baseCase_r_eq]; nlinarith
+
+private lemma flow_optControls_baseCase_twentyTwo_neg {x : ℝ}
+    (hx : x ∈ Icc ((37 / 38 : ℝ) ^ 20) ((39 / 40 : ℝ) ^ 20)) :
+    flow baseCase x (optWater baseCase 0 x 22) (optFire baseCase 0 x 22) < 0 := by
+  have hx_pos : 0 < x := lt_of_lt_of_le (by norm_num) hx.1
+  have hγ : 0 < baseCase.γ := by rw [baseCase_γ_eq]; norm_num
+  set y : ℝ := x ^ (1 / 4 : ℝ)
+  have hy_pos : 0 < y := Real.rpow_pos_of_pos hx_pos _
+  have hy_lo : (37 / 38 : ℝ) ^ 5 ≤ y := by
+    rw [← pow20_rpow_nat (by norm_num) (by norm_num : (20 : ℝ) * (1 / 4 : ℝ) = (5 : ℕ))]
+    exact Real.rpow_le_rpow (by norm_num) hx.1 (by norm_num)
+  have hy_hi : y ≤ (39 / 40 : ℝ) ^ 5 := by
+    rw [← pow20_rpow_nat (by norm_num) (by norm_num : (20 : ℝ) * (1 / 4 : ℝ) = (5 : ℕ))]
+    exact Real.rpow_le_rpow hx_pos.le hx.2 (by norm_num)
+  have hy3 : x ^ (3 / 4 : ℝ) = y ^ 3 := by
+    dsimp only [y]
+    rw [← Real.rpow_natCast (x ^ (1 / 4 : ℝ)) 3, ← Real.rpow_mul hx_pos.le]; norm_num
+  have hy4 : x = y ^ 4 := by
+    dsimp only [y]
+    rw [← Real.rpow_natCast (x ^ (1 / 4 : ℝ)) 4, ← Real.rpow_mul hx_pos.le]; norm_num
+  have hy10 : ((37 / 38 : ℝ) ^ 2) ≤ x ^ (1 / 10 : ℝ) := by
+    rw [← pow20_rpow_nat (by norm_num) (by norm_num : (20 : ℝ) * (1 / 10 : ℝ) = (2 : ℕ))]
+    exact Real.rpow_le_rpow (by norm_num) hx.1 (by norm_num)
+  have hu_ge : (93 / 1000 : ℝ) ≤ optWater baseCase 0 x 22 := by
+    rw [optWater_apply, baseCase_β_eq, baseCase_r_eq, baseCase_θ_eq]
+    simp only [mul_zero, Real.exp_zero, mul_one]
+    linarith [Real.le_sqrt_of_sq_le (by linarith :
+      (2 * (93 / 1000 : ℝ) + 1) ^ 2 ≤ 2 * (1 / 100 : ℝ) * 22 * x ^ (1 / 10 : ℝ) + 1)]
+  have hv_ge : (89 / 500 : ℝ) ≤ optFire baseCase 0 x 22 := by
+    refine le_optFire_of_station_nonpos baseCase hγ hx_pos (by norm_num) (by norm_num) ?_
+    rw [fireStationary_apply, baseCase_k_eq, baseCase_ρ_eq, baseCase_α_eq, baseCase_γ_eq, hy3, hy4]
+    have hsub : (1 / 20 : ℝ) - (1 / 10 : ℝ) / (1 + 89 / 500) * y ≤
+        (1 / 20 : ℝ) - (1 / 10 : ℝ) / (1 + 89 / 500) * (37 / 38 : ℝ) ^ 5 := by nlinarith
+    have hterm := (mul_le_mul_of_nonneg_left hsub (pow_nonneg hy_pos.le 3)).trans
+      (mul_le_mul_of_nonpos_right (pow_le_pow_left₀ (by norm_num) hy_lo 3)
+        (by norm_num : (1 / 20 : ℝ) - (1 / 10 : ℝ) / (1 + 89 / 500) * (37 / 38 : ℝ) ^ 5 ≤ 0))
+    rw [show (1 / 20 : ℝ) * 1 * y ^ 3 - (1 / 10 : ℝ) * y ^ 4 / (1 + 89 / 500) =
+      y ^ 3 * ((1 / 20 : ℝ) - (1 / 10 : ℝ) / (1 + 89 / 500) * y) by ring]
+    linarith [show 2 * (89 / 500 : ℝ) + 22 * (((37 / 38 : ℝ) ^ 5) ^ 3 *
+      ((1 / 20 : ℝ) - (1 / 10 : ℝ) / (1 + 89 / 500) * (37 / 38 : ℝ) ^ 5)) < 0 by norm_num]
+  have hv_le : optFire baseCase 0 x 22 ≤ (23 / 125 : ℝ) := by
+    refine optFire_le_of_station_nonneg baseCase hγ hx_pos (by norm_num) (by norm_num) ?_
+    rw [fireStationary_apply, baseCase_k_eq, baseCase_ρ_eq, baseCase_α_eq, baseCase_γ_eq, hy3, hy4]
+    have hsub : (1 / 20 : ℝ) - (1 / 10 : ℝ) / (1 + 23 / 125) * (39 / 40 : ℝ) ^ 5 ≤
+        (1 / 20 : ℝ) - (1 / 10 : ℝ) / (1 + 23 / 125) * y := by nlinarith
+    have hterm := (mul_le_mul_of_nonpos_right (pow_le_pow_left₀ hy_pos.le hy_hi 3)
+      (by norm_num : (1 / 20 : ℝ) - (1 / 10 : ℝ) / (1 + 23 / 125) * (39 / 40 : ℝ) ^ 5 ≤ 0)).trans
+      (mul_le_mul_of_nonneg_left hsub (pow_nonneg hy_pos.le 3))
+    rw [show (1 / 20 : ℝ) * 1 * y ^ 3 - (1 / 10 : ℝ) * y ^ 4 / (1 + 23 / 125) =
+      y ^ 3 * ((1 / 20 : ℝ) - (1 / 10 : ℝ) / (1 + 23 / 125) * y) by ring]
+    linarith [show 0 ≤ 2 * (23 / 125 : ℝ) + 22 * (((39 / 40 : ℝ) ^ 5) ^ 3 *
+      ((1 / 20 : ℝ) - (1 / 10 : ℝ) / (1 + 23 / 125) * (39 / 40 : ℝ) ^ 5)) by norm_num]
+  have hlog_u := (logSeriesLo_le_log (by norm_num)).trans
+    (Real.log_le_log (by norm_num) (by linarith : 1 + 93 / 1000 ≤ 1 + optWater baseCase 0 x 22))
+  have hlog_v := (logSeriesLo_le_log (by norm_num)).trans
+    (Real.log_le_log (by norm_num) (by linarith : 1 + 89 / 500 ≤ 1 + optFire baseCase 0 x 22))
+  have hlog_u_nn : 0 ≤ logSeriesLo (1 + 93 / 1000) := by rw [logSeriesLo_apply]; norm_num
+  have hlog_v_nn : 0 ≤ logSeriesLo (1 + 89 / 500) := by rw [logSeriesLo_apply]; norm_num
+  have hwat : (1 / 100 : ℝ) * logSeriesLo (1 + 93 / 1000) * (37 / 38 : ℝ) ^ 2 ≤
+      baseCase.β * Real.log (1 + optWater baseCase 0 x 22) * x ^ baseCase.θ := by
+    rw [baseCase_β_eq, baseCase_θ_eq]
+    exact mul_le_mul (mul_le_mul_of_nonneg_left hlog_u (by norm_num)) hy10 (by positivity)
+      (mul_nonneg (by norm_num) (hlog_u_nn.trans hlog_u))
+  have hin_le : (1 + baseCase.ρ * optFire baseCase 0 x 22) * baseCase.k * x ^ baseCase.α -
+      baseCase.γ * Real.log (1 + optFire baseCase 0 x 22) * x - baseCase.μ * x ≤
+      y ^ 3 * ((1 + 23 / 125 : ℝ) * (1 / 20) -
+        (1 / 20 + 1 / 10 * logSeriesLo (1 + 89 / 500)) * (37 / 38 : ℝ) ^ 5) := by
+    rw [baseCase_ρ_eq, baseCase_k_eq, baseCase_α_eq, baseCase_γ_eq, baseCase_μ_eq]
+    have h1 : (1 + optFire baseCase 0 x 22) * (1 / 20) * y ^ 3 ≤
+        (1 + 23 / 125 : ℝ) * (1 / 20) * y ^ 3 :=
+      mul_le_mul_of_nonneg_right (by linarith) (pow_nonneg hy_pos.le 3)
+    have h2 : (1 / 20 + 1 / 10 * logSeriesLo (1 + 89 / 500)) * (37 / 38 : ℝ) ^ 5 * y ^ 3 ≤
+        (1 / 20 + 1 / 10 * Real.log (1 + optFire baseCase 0 x 22)) * y * y ^ 3 :=
+      mul_le_mul_of_nonneg_right (mul_le_mul (by linarith) hy_lo (by positivity) (by linarith))
+        (pow_nonneg hy_pos.le 3)
+    have hx3 : x ^ (3 / 4 : ℝ) = y ^ 3 := hy3
+    have hx4 : x = y * y ^ 3 := by rw [hy4]; ring
+    linarith [show (1 + 1 * optFire baseCase 0 x 22) * (1 / 20) * x ^ (3 / 4 : ℝ) -
+        (1 / 10) * Real.log (1 + optFire baseCase 0 x 22) * x - (1 / 20) * x =
+      (1 + optFire baseCase 0 x 22) * (1 / 20) * y ^ 3 -
+        (1 / 20 + 1 / 10 * Real.log (1 + optFire baseCase 0 x 22)) * y * y ^ 3 by
+      rw [hx3, hx4]; ring]
+  have hy3_le : y ^ 3 ≤ ((39 / 40 : ℝ) ^ 5) ^ 3 := pow_le_pow_left₀ hy_pos.le hy_hi 3
+  have hfac_nn : 0 ≤ (1 + 23 / 125 : ℝ) * (1 / 20) -
+      (1 / 20 + 1 / 10 * logSeriesLo (1 + 89 / 500)) * (37 / 38 : ℝ) ^ 5 := by
+    rw [logSeriesLo_apply]; norm_num
+  have hpoly_le : y ^ 3 * ((1 + 23 / 125 : ℝ) * (1 / 20) -
+      (1 / 20 + 1 / 10 * logSeriesLo (1 + 89 / 500)) * (37 / 38 : ℝ) ^ 5) ≤
+      ((39 / 40 : ℝ) ^ 5) ^ 3 * ((1 + 23 / 125 : ℝ) * (1 / 20) -
+        (1 / 20 + 1 / 10 * logSeriesLo (1 + 89 / 500)) * (37 / 38 : ℝ) ^ 5) :=
+    mul_le_mul_of_nonneg_right hy3_le hfac_nn
+  have hnum : 1 / 100000 + ((39 / 40 : ℝ) ^ 5) ^ 3 * ((1 + 23 / 125 : ℝ) * (1 / 20) -
+      (1 / 20 + 1 / 10 * logSeriesLo (1 + 89 / 500)) * (37 / 38 : ℝ) ^ 5) -
+      (1 / 100 : ℝ) * logSeriesLo (1 + 93 / 1000) * (37 / 38 : ℝ) ^ 2 < 0 := by
+    rw [logSeriesLo_apply, logSeriesLo_apply]; norm_num
+  rw [flow_apply, baseCase_τ_eq]; linarith
+
+/-- Tight Section 6.2 quadratic-cost high-value steady-state specification for `baseCase`:
+locates `x_s ∈ ((37/38)^20, (39/40)^20)` with exact optimal controls `u_s = optWater baseCase 0 x_s
+m_s`, `v_s = optFire baseCase 0 x_s m_s`, `0 < m_s < 22`, and costate stationarity
+`2 c x_s = m_s (r - f_x(x_s, u_s, v_s))`. -/
+theorem exists_highSteadyState_quad_baseCase_spec :
+    ∃ x_s ∈ Ioo ((37 / 38 : ℝ) ^ 20) ((39 / 40 : ℝ) ^ 20),
+      ∃ u_s v_s m_s : ℝ, switchingPoint baseCase < x_s ∧ 0 < u_s ∧ 0 < v_s ∧ 0 < m_s ∧
+        m_s < 22 ∧ u_s = optWater baseCase 0 x_s m_s ∧ v_s = optFire baseCase 0 x_s m_s ∧
+        flow baseCase x_s u_s v_s = 0 ∧ quadWaterEvolution baseCase v_s x_s = 0 ∧
+        quadFireEvolution baseCase u_s x_s = 0 ∧
+        2 * baseCase.c * x_s = m_s * (baseCase.r - flowDerivX baseCase x_s u_s v_s) ∧
+        flowDerivX baseCase x_s u_s v_s < baseCase.r := by
+  have hsub : Icc ((37 / 38 : ℝ) ^ 20) ((39 / 40 : ℝ) ^ 20) ⊆
+      Icc ((33 / 34 : ℝ) ^ 20) ((49 / 50 : ℝ) ^ 20) := fun x hx ↦
+    ⟨(by norm_num : (33 / 34 : ℝ) ^ 20 ≤ (37 / 38 : ℝ) ^ 20).trans hx.1,
+      hx.2.trans (by norm_num)⟩
+  have hm_cont := continuousOn_highBranchM.mono hsub
+  have hfx_cont := (continuousOn_optControls_general (by rw [baseCase_β_eq]; norm_num)
+    (by rw [baseCase_γ_eq]; norm_num) continuousOn_id hm_cont
+    (fun x hx ↦ (mem_Icc_highBranch_pos (hsub hx)).1)
+    (fun x hx ↦ (highBranchM_spec (hsub hx)).1.1.le)).2
+  have hres_cont : ContinuousOn quadCostateResidual
+      (Icc ((37 / 38 : ℝ) ^ 20) ((39 / 40 : ℝ) ^ 20)) :=
+    ((continuousOn_const.mul continuousOn_id).sub
+      (hm_cont.mul (continuousOn_const.sub hfx_cont))).congr fun x _ ↦
+      (quadCostateResidual_apply x).symm
+  obtain ⟨x_s, hx_mem, hx_eq⟩ :=
+    intermediate_value_Ioo (by norm_num : (37 / 38 : ℝ) ^ 20 ≤ (39 / 40 : ℝ) ^ 20)
+      hres_cont ⟨quadCostateResidual_neg_at_37_38, quadCostateResidual_pos_at_39_40⟩
+  have hx_icc := hsub (Ioo_subset_Icc_self hx_mem)
+  obtain ⟨hx_pos, _, hxS⟩ := mem_Icc_highBranch_pos hx_icc
+  obtain ⟨hm_mem, hflow⟩ := highBranchM_spec hx_icc
+  have hm_lt : highBranchM x_s < 22 := by
+    have hanti := strictAntiOn_flow_optControls_baseCase hx_icc
+    have hneg := flow_optControls_baseCase_twentyTwo_neg (Ioo_subset_Icc_self hx_mem)
+    by_contra hle; push Not at hle
+    rcases eq_or_lt_of_le hle with heq | hgt
+    · rw [← heq] at hflow; linarith
+    · have := hanti (mem_Ici.mpr (by norm_num : (0 : ℝ) ≤ 22))
+        (mem_Ici.mpr hm_mem.1.le) hgt; linarith
+  have hu_pos := optWater_pos baseCase 0 (by rw [baseCase_β_eq]; norm_num) hx_pos hm_mem.1
+  have hv_pos : 0 < optFire baseCase 0 x_s (highBranchM x_s) := by
+    obtain ⟨hstrict, hρ, hα, _, _⟩ :=
+      (CounterTerrorParams.strictAdmissible_iff baseCase).mp baseCase_strictAdmissible
+    obtain ⟨_, _, hk, _, _, _, _, _, hγ, _, _⟩ :=
+      (CounterTerrorParams.admissible_iff baseCase).mp hstrict
+    exact (optFire_pos_iff baseCase 0 hm_mem.1 hx_pos hk.le hρ.le).mpr <| lt_of_not_ge <| by
+      rw [le_switchingPoint_iff baseCase hρ hk hγ hα hx_pos]; exact not_le_of_gt hxS
+  have hc_eq : 2 * baseCase.c * x_s = highBranchM x_s * (baseCase.r - flowDerivX baseCase x_s
+      (optWater baseCase 0 x_s (highBranchM x_s)) (optFire baseCase 0 x_s (highBranchM x_s))) := by
+    rw [quadCostateResidual_apply] at hx_eq; linarith
+  have hc_pos : 0 < 2 * baseCase.c * x_s := by rw [baseCase_c_eq]; positivity
+  have hchar := steadyState_characterization_quad baseCase baseCase_strictAdmissible.admissible
+    (by rw [baseCase_ρ_eq]; norm_num) hx_pos hu_pos.le hv_pos hm_mem.1 rfl rfl hflow hc_eq
+  exact ⟨x_s, hx_mem, _, _, _, hxS, hu_pos, hv_pos, hm_mem.1, hm_lt, rfl, rfl, hflow,
+    hchar.2.2.2.1, hchar.2.2.2.2.1, hc_eq,
+    sub_pos.mp (pos_of_mul_pos_right (hc_eq ▸ hc_pos) hm_mem.1.le)⟩
 
 /-! ### Section 5.4: Table 2 parametric contour `x_s(γ, β) ≈ 0.4` -/
 
 /-- All 11 `(γ, β)` efficiency pairs from Section 5.4 Table 2 (L978--988). -/
-def table2GridPairs : List (ℝ × ℝ) :=
+@[expose] def table2GridPairs : List (ℝ × ℝ) :=
   [ (0.141, 0.010), (0.140, 0.011), (0.139, 0.012), (0.137, 0.013),
     (0.136, 0.014), (0.134, 0.015), (0.133, 0.016), (0.131, 0.017),
     (0.129, 0.018), (0.127, 0.019), (0.125, 0.020) ]
@@ -1168,7 +1393,7 @@ lemma table2GridPairs_def :
 
 /-- Least-squares quadratic regression surrogate for the steady state `x_s(γ, β)` from Section 5.4
 Eq. `(960)`--`(961)`. -/
-def table2Surrogate (γ β : ℝ) : ℝ :=
+@[expose] def table2Surrogate (γ β : ℝ) : ℝ :=
   1.43186 - 10.5508 * γ + 23.4843 * γ ^ 2 + 1.97376 * β - 301.821 * β ^ 2
 
 /-- Definitional unfolding of `table2Surrogate`. -/
@@ -1211,5 +1436,8 @@ theorem table2GridPairs_strictAdmissible_and_above_switchingPoint :
     ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     exact table2_pair_verify (by norm_num) (by norm_num) (by norm_num)
       (by rw [table2Surrogate_apply]; norm_num)
+
+attribute [nolint defsWithUnderscore]
+  highBranchM linearCostateResidual quadCostateResidual table2GridPairs table2Surrogate
 
 end Papers.arxiv_2501_08706

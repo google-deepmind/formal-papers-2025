@@ -48,16 +48,15 @@ and primal–dual diagonal regularisation theory of the HiPO interior-point solv
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2508.04370v1`): Section 3
-(`\label{sec:ipm}`, lines 236–243, predictor–corrector composition) and Subsection 3.2
-(`\label{eq:regul_matrix}`, lines 261–275, primal–dual diagonal regularisation).
+Corresponds to `main.tex` (`arXiv:2508.04370v1`): Section 3 (lines 236–243, predictor–corrector
+composition) and Subsection 3.2 (Equation (8), lines 261–275, primal–dual diagonal regularisation).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04370
 
@@ -68,10 +67,11 @@ open scoped Matrix
 section PredictorCorrector
 
 /-- Affine-scaling complementarity right-hand side $-X^B Z^B e$ obtained at $\sigma = 0$. -/
+@[nolint defsWithUnderscore]
 def affineCompRes {n : Type*} (xB zB : n → ℝ) : n → ℝ := fun j ↦ -(xB j * zB j)
 
 lemma affineCompRes_def {n : Type*} (xB zB : n → ℝ) :
-    affineCompRes xB zB = fun j ↦ -(xB j * zB j) := rfl
+    affineCompRes xB zB = fun j ↦ -(xB j * zB j) := by rfl
 
 @[simp, grind =]
 lemma barrierCompRes_zero_sigma {n : Type*} (μ : ℝ) (xB zB : n → ℝ) :
@@ -99,6 +99,7 @@ variable {κ m n : Type*} [Fintype m] [Fintype n]
 /-- Affine-scaling predictor direction predicate: solves `IsBigSystemSol` at `σ = 0` with primal
 and dual feasibility residuals `(primalEqRes, lowerBoundRes, upperBoundRes, dualRes)` and
 `affineCompRes`. -/
+@[nolint defsWithUnderscore]
 def IsPredictorSol (A : Matrix m n ℝ) (b : m → ℝ) (c l u x xl xu : n → ℝ)
     (y : m → ℝ) (zl zu dx : n → ℝ) (dy : m → ℝ) (dxl dxu dzl dzu : n → ℝ) : Prop :=
   IsBigSystemSol A xl xu zl zu
@@ -108,6 +109,7 @@ def IsPredictorSol (A : Matrix m n ℝ) (b : m → ℝ) (c l u x xl xu : n → �
 /-- Centrality corrector direction predicate: solves `IsBigSystemSol` with zero primal and dual
 feasibility right-hand sides `r₁ = 0, r₂ = 0, r₃ = 0, r₄ = 0` and complementarity target
 `(r₅, r₆)`. -/
+@[nolint defsWithUnderscore]
 def IsCentralityCorrectorSol (A : Matrix m n ℝ) (xl xu zl zu r5 r6 dx : n → ℝ)
     (dy : m → ℝ) (dxl dxu dzl dzu : n → ℝ) : Prop :=
   IsBigSystemSol A xl xu zl zu 0 0 0 0 r5 r6 dx dy dxl dxu dzl dzu
@@ -120,6 +122,7 @@ theorem IsBigSystemSol.add {A : Matrix m n ℝ} {xl xu zl zu : n → ℝ}
     (h' : IsBigSystemSol A xl xu zl zu r1' r2' r3' r4' r5' r6' dx' dy' dxl' dxu' dzl' dzu') :
     IsBigSystemSol A xl xu zl zu (r1 + r1') (r2 + r2') (r3 + r3') (r4 + r4') (r5 + r5') (r6 + r6')
       (dx + dx') (dy + dy') (dxl + dxl') (dxu + dxu') (dzl + dzl') (dzu + dzu') := by
+  rw [isBigSystemSol_def] at h h' ⊢
   rcases h with ⟨h1, h2, h3, h4, h5, h6⟩
   rcases h' with ⟨h1', h2', h3', h4', h5', h6'⟩
   refine ⟨by rw [Matrix.mulVec_add, h1, h1'], ?_, ?_, ?_, ?_, ?_⟩
@@ -137,6 +140,7 @@ theorem IsBigSystemSol.add {A : Matrix m n ℝ} {xl xu zl zu : n → ℝ}
 /-- Zero vector solves `IsBigSystemSol` with zero right-hand sides. -/
 theorem IsBigSystemSol.zero (A : Matrix m n ℝ) (xl xu zl zu : n → ℝ) :
     IsBigSystemSol A xl xu zl zu 0 0 0 0 0 0 0 0 0 0 0 0 := by
+  rw [isBigSystemSol_def]
   refine ⟨by simp, by simp, by simp, by simp, ?_, ?_⟩ <;> (ext j; simp)
 
 /-- Finite sum of centrality correctors is itself a centrality corrector with summed `(r₅, r₆)`. -/
@@ -183,8 +187,9 @@ theorem primalEqRes_step_predictor_correctors (K : Finset κ)
     (hC : ∀ k ∈ K, IsCentralityCorrectorSol A xl xu zl zu (r5C k) (r6C k)
       (dxC k) (dyC k) (dxlC k) (dxuC k) (dzlC k) (dzuC k)) (α : ℝ) :
     primalEqRes A b (x + α • (dxP + ∑ k ∈ K, dxC k)) = (1 - α) • primalEqRes A b x := by
-  have hcomb := (isBigSystemSol_predictor_add_correctors K hP hC).1
-  ext i; have hi := congr_fun hcomb i
+  have hcomb := isBigSystemSol_predictor_add_correctors K hP hC
+  rw [isBigSystemSol_def] at hcomb
+  ext i; have hi := congr_fun hcomb.1 i
   simp only [primalEqRes_apply, Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply,
     Pi.smul_apply, smul_eq_mul] at hi ⊢
   rw [hi]; ring
@@ -200,8 +205,9 @@ theorem lowerBoundRes_step_predictor_correctors (K : Finset κ)
       (dxC k) (dyC k) (dxlC k) (dxuC k) (dzlC k) (dzuC k)) (α : ℝ) :
     lowerBoundRes l (x + α • (dxP + ∑ k ∈ K, dxC k)) (xl + α • (dxlP + ∑ k ∈ K, dxlC k)) =
       (1 - α) • lowerBoundRes l x xl := by
-  have hcomb := (isBigSystemSol_predictor_add_correctors K hP hC).2.1
-  ext j; have hj := congr_fun hcomb j
+  have hcomb := isBigSystemSol_predictor_add_correctors K hP hC
+  rw [isBigSystemSol_def] at hcomb
+  ext j; have hj := congr_fun hcomb.2.1 j
   simp only [lowerBoundRes_apply, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at hj ⊢
   have hrew : dxP j + (∑ k ∈ K, dxC k) j =
       l j - x j + xl j + (dxlP j + (∑ k ∈ K, dxlC k) j) := by linarith
@@ -218,8 +224,9 @@ theorem upperBoundRes_step_predictor_correctors (K : Finset κ)
       (dxC k) (dyC k) (dxlC k) (dxuC k) (dzlC k) (dzuC k)) (α : ℝ) :
     upperBoundRes u (x + α • (dxP + ∑ k ∈ K, dxC k)) (xu + α • (dxuP + ∑ k ∈ K, dxuC k)) =
       (1 - α) • upperBoundRes u x xu := by
-  have hcomb := (isBigSystemSol_predictor_add_correctors K hP hC).2.2.1
-  ext j; have hj := congr_fun hcomb j
+  have hcomb := isBigSystemSol_predictor_add_correctors K hP hC
+  rw [isBigSystemSol_def] at hcomb
+  ext j; have hj := congr_fun hcomb.2.2.1 j
   simp only [upperBoundRes_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul] at hj ⊢
   have hrew : dxP j + (∑ k ∈ K, dxC k) j =
       u j - x j - xu j - (dxuP j + (∑ k ∈ K, dxuC k) j) := by linarith
@@ -236,8 +243,9 @@ theorem dualRes_step_predictor_correctors (K : Finset κ)
       (dxC k) (dyC k) (dxlC k) (dxuC k) (dzlC k) (dzuC k)) (α : ℝ) :
     dualRes A c (y + α • (dyP + ∑ k ∈ K, dyC k)) (zl + α • (dzlP + ∑ k ∈ K, dzlC k))
       (zu + α • (dzuP + ∑ k ∈ K, dzuC k)) = (1 - α) • dualRes A c y zl zu := by
-  have hcomb := (isBigSystemSol_predictor_add_correctors K hP hC).2.2.2.1
-  ext j; have hj := congr_fun hcomb j
+  have hcomb := isBigSystemSol_predictor_add_correctors K hP hC
+  rw [isBigSystemSol_def] at hcomb
+  ext j; have hj := congr_fun hcomb.2.2.2.1 j
   simp only [dualRes_apply, Matrix.mulVec_add, Matrix.mulVec_smul, Pi.add_apply, Pi.sub_apply,
     Pi.smul_apply, smul_eq_mul] at hj ⊢
   have hrew : (Aᵀ *ᵥ dyP) j + (Aᵀ *ᵥ ∑ k ∈ K, dyC k) j =
@@ -262,11 +270,12 @@ end PredictorCorrector
 section PrimalDualRegularisation
 
 /-- Static plus dynamic diagonal regularisation vector `i mapsto rStat + rDyn i`. -/
+@[nolint defsWithUnderscore]
 def totalRegDiag {ι : Type*} (rStat : ℝ) (rDyn : ι → ℝ) : ι → ℝ := (fun _ ↦ rStat) + rDyn
 
 @[simp, grind =]
 lemma totalRegDiag_apply {ι : Type*} (rStat : ℝ) (rDyn : ι → ℝ) (i : ι) :
-    totalRegDiag rStat rDyn i = rStat + rDyn i := rfl
+    totalRegDiag rStat rDyn i = rStat + rDyn i := by rfl
 
 /-- Strictly positive static regularisation combined with nonnegative dynamic perturbations produces
 a strictly positive regularisation diagonal. -/
@@ -276,6 +285,7 @@ theorem totalRegDiag_pos {ι : Type*} {rStat : ℝ} {rDyn : ι → ℝ}
 
 /-- Primal–dual regularised `(n + m) × (n + m)` augmented-system matrix
 `[[-diagonal (θInv + rp), Aᵀ], [A, diagonal rd]]`. -/
+@[nolint defsWithUnderscore]
 def regAugMatrix {m n : Type*} [DecidableEq m] [DecidableEq n]
     (θInv rp : n → ℝ) (rd : m → ℝ) (A : Matrix m n ℝ) : Matrix (n ⊕ m) (n ⊕ m) ℝ :=
   quasiDefBlock (-Matrix.diagonal (θInv + rp)) A (Matrix.diagonal rd)
@@ -283,7 +293,7 @@ def regAugMatrix {m n : Type*} [DecidableEq m] [DecidableEq n]
 lemma regAugMatrix_def {m n : Type*} [DecidableEq m] [DecidableEq n]
     (θInv rp : n → ℝ) (rd : m → ℝ) (A : Matrix m n ℝ) :
     regAugMatrix θInv rp rd A =
-      quasiDefBlock (-Matrix.diagonal (θInv + rp)) A (Matrix.diagonal rd) := rfl
+      quasiDefBlock (-Matrix.diagonal (θInv + rp)) A (Matrix.diagonal rd) := by rfl
 
 @[simp, grind =]
 lemma regAugMatrix_mulVec_elim {m n : Type*} [Fintype m] [DecidableEq m]
@@ -297,6 +307,7 @@ lemma regAugMatrix_mulVec_elim {m n : Type*} [Fintype m] [DecidableEq m]
 
 /-- Primal–dual regularised `m × m` normal-equations matrix
 $A (\Theta^{-1} + R_p)^{-1} A^\top + R_d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def regNormEqMatrix {m n : Type*} [Fintype n] [DecidableEq m] [DecidableEq n]
     (θInv rp : n → ℝ) (rd : m → ℝ) (A : Matrix m n ℝ) : Matrix m m ℝ :=
   A.normalMatrix (fun j ↦ (θInv j + rp j)⁻¹) + Matrix.diagonal rd
@@ -304,7 +315,7 @@ noncomputable def regNormEqMatrix {m n : Type*} [Fintype n] [DecidableEq m] [Dec
 lemma regNormEqMatrix_def {m n : Type*} [Fintype n] [DecidableEq m] [DecidableEq n]
     (θInv rp : n → ℝ) (rd : m → ℝ) (A : Matrix m n ℝ) :
     regNormEqMatrix θInv rp rd A =
-      A.normalMatrix (fun j ↦ (θInv j + rp j)⁻¹) + Matrix.diagonal rd := rfl
+      A.normalMatrix (fun j ↦ (θInv j + rp j)⁻¹) + Matrix.diagonal rd := by rfl
 
 private theorem posDef_diagonal_of_pos {ι : Type*} [Finite ι] [DecidableEq ι]
     {d : ι → ℝ} (hd : ∀ i, 0 < d i) : (Matrix.diagonal d).PosDef := by
@@ -361,10 +372,12 @@ theorem schur₂₂_regAugMatrix_eq_regNormEqMatrix {m n : Type*} [DecidableEq m
     K.toBlocks₂₂ - K.toBlocks₂₁ * K.toBlocks₁₁⁻¹ * K.toBlocks₁₂ =
       regNormEqMatrix θInv rp rd A := by
   intro K
-  change Matrix.diagonal rd - A * (-Matrix.diagonal (θInv + rp))⁻¹ * Aᵀ =
-    A * Matrix.diagonal (fun j ↦ (θInv j + rp j)⁻¹) * Aᵀ + Matrix.diagonal rd
-  rw [inv_neg_diagonal_of_ne_zero (d := θInv + rp) (fun j ↦ hsum j),
-    Matrix.mul_neg, Matrix.neg_mul, sub_neg_eq_add, add_comm]; rfl
+  dsimp only [K]
+  rw [regAugMatrix_def, regNormEqMatrix_def, toBlocks₁₁_quasiDefBlock, toBlocks₁₂_quasiDefBlock,
+    toBlocks₂₁_quasiDefBlock, toBlocks₂₂_quasiDefBlock,
+    inv_neg_diagonal_of_ne_zero (d := θInv + rp) hsum,
+    Matrix.mul_neg, Matrix.neg_mul, sub_neg_eq_add, add_comm]
+  rfl
 
 /-- Strict positive definiteness of `regNormEqMatrix θInv rp rd A` without any full-row-rank
 hypothesis on `A`. -/
@@ -523,6 +536,7 @@ theorem exists_infeasible_predictor_corrector_witness :
       Pi.zero_apply] at h0
     norm_num [A, c, y, zl, zu] at h0
   have hP : IsPredictorSol A b c l u x xl xu y zl zu dxP dyP dxlP dxuP dzlP dzuP := by
+    rw [IsPredictorSol, isBigSystemSol_def]
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · ext i; fin_cases i <;>
         (simp only [primalEqRes_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
@@ -537,6 +551,7 @@ theorem exists_infeasible_predictor_corrector_witness :
     · ext j; fin_cases j <;> (simp only [affineCompRes]; norm_num [zl, dxlP, xl, dzlP])
     · ext j; fin_cases j <;> (simp only [affineCompRes]; norm_num [zu, dxuP, xu, dzuP])
   have hC : IsCentralityCorrectorSol A xl xu zl zu r5C r6C dxC dyC dxlC dxuC dzlC dzuC := by
+    rw [IsCentralityCorrectorSol, isBigSystemSol_def]
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · ext i; fin_cases i <;>
         (simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_three, Pi.zero_apply]
@@ -604,9 +619,10 @@ theorem exists_end_to_end_ipm_witness :
   refine ⟨A, b, y, rd, c, l, u, x, xl, xu, zl, zu, rp, surjective_mulVec_witness2x3,
     fun _ ↦ ⟨by norm_num [l, x], by norm_num [x, u]⟩,
     fun _ ↦ ⟨zero_lt_one, zero_lt_one, zero_lt_one, zero_lt_one⟩,
-    ⟨rfl, by ext j; norm_num [x, xl, l], by ext j; norm_num [x, xu, u],
-      fun _ ↦ zero_le_one, fun _ ↦ zero_le_one⟩,
-    ⟨rfl, fun _ ↦ zero_le_one, fun _ ↦ zero_le_one⟩,
+    isInternalPrimalFeasible_iff.mpr
+      ⟨rfl, by ext j; norm_num [x, xl, l], by ext j; norm_num [x, xu, u],
+        fun _ ↦ zero_le_one, fun _ ↦ zero_le_one⟩,
+    isInternalDualFeasible_iff.mpr ⟨rfl, fun _ ↦ zero_le_one, fun _ ↦ zero_le_one⟩,
     hasNoFreeVars_univ_left Finset.univ,
     boxedComplementarityMu_pos (fun _ ↦ zero_lt_one) (fun _ ↦ zero_lt_one)
       (fun _ ↦ zero_lt_one) (fun _ ↦ zero_lt_one),

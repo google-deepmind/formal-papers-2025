@@ -47,10 +47,10 @@ Applications*, `arXiv:2503.03390`), proved entirely under standard Lean axioms.
   `evalAtInv_level_powerSeries_analyticAt`) and algebraic evaluation laws on `cobounded ℂ`
   (`evalAtInv_add_eventually`, `evalAtInv_sub_eventually`, `evalAtInv_mul_eventually`,
   `evalAtInv_tendsto_coeff_zero`).
-* Remark `\ref{R-definfinitybranch}`: locus membership (`remark_R_definfinitybranch_mem_locus`),
+* Remark 1: locus membership (`remark_R_definfinitybranch_mem_locus`),
   asymptotic slope limits (`remark_R_definfinitybranch_div_tendsto`), and projective convergence
   to the point at infinity (`remark_R_definfinitybranch_projective_tendsto`).
-* Remark `\ref{R-distance0}`: sequential and filter characterizations of branch convergence via
+* Remark 2: sequential and filter characterizations of branch convergence via
   truncation (`tendsto_branchEval_sub_zero_of_seq`, `tendsto_branchEval_sub_zero_iff`,
   `remark_R_distance0_iff`, `remark_R_distance0_same_infinityPoint`, equivalence properties, and
   `branchDegree_eq_of_branchesConverge`).
@@ -65,9 +65,9 @@ Applications*, `arXiv:2503.03390`), proved entirely under standard Lean axioms.
 From `SpacialCurves-Method.tex` (`arXiv:2503.03390`):
 * Conjugacy class and cardinality `N = ν(φ)` (Section 2): `puiseuxConjugate`,
   `spaceBranchConjugate`, `spaceBranchConjugate_injective`, `isSpaceInfinityBranchOf_conjugate`.
-* Remark `\ref{R-definfinitybranch}`: `remark_R_definfinitybranch_mem_locus`,
+* Remark 1: `remark_R_definfinitybranch_mem_locus`,
   `remark_R_definfinitybranch_div_tendsto`, `remark_R_definfinitybranch_projective_tendsto`.
-* Remark `\ref{R-distance0}`: `remark_R_distance0_iff`, `remark_R_distance0_same_infinityPoint`.
+* Remark 2: `remark_R_distance0_iff`, `remark_R_distance0_same_infinityPoint`.
 -/
 
 public section
@@ -515,10 +515,10 @@ theorem evalAtInv_tendsto_coeff_zero {φ : TauCeti.puiseuxField ℂ} (hφ : IsCo
     exact hcont.tendsto.comp (tendsto_invRoot_cobounded N)
   exact hlim.congr fun z ↦ (evalAtInv_eq_evalAt hφ hEq z).symm
 
-/-! ### Section 2: Remark `\ref{R-definfinitybranch}` -/
+/-! ### Section 2: Remark 1 -/
 
 /-- Every point of a spatial infinity branch of `V(I)` lies in the vanishing locus of every
-polynomial `f ∈ I` for `‖z‖ > M` (Remark `\ref{R-definfinitybranch}`). -/
+polynomial `f ∈ I` for `‖z‖ > M` (Remark 1). -/
 theorem remark_R_definfinitybranch_mem_locus {I : Ideal (MvPolynomial (Fin 3) ℂ)}
     {B : SpaceInfinityBranch} (hB : IsSpaceInfinityBranchOf I B) :
     ∃ M : ℝ, 0 < M ∧ ∀ z : ℂ, M < ‖z‖ →
@@ -527,7 +527,7 @@ theorem remark_R_definfinitybranch_mem_locus {I : Ideal (MvPolynomial (Fin 3) �
   exact ⟨M, hM, fun z hz f hf ↦ mem_spaceCurveLocus.mp (hmem z hz) f hf⟩
 
 /-- Along any space infinity branch, `r_k(z) / z → m_k = φ_k(0)` as `‖z‖ → ∞`
-(Remark `\ref{R-definfinitybranch}`). -/
+(Remark 1). -/
 theorem remark_R_definfinitybranch_div_tendsto (B : SpaceInfinityBranch) :
     Tendsto (fun z : ℂ ↦ branchEval B.φ₂ z / z) (cobounded ℂ) (𝓝 (puiseuxCoeff B.φ₂ 0)) ∧
     Tendsto (fun z : ℂ ↦ branchEval B.φ₃ z / z) (cobounded ℂ) (𝓝 (puiseuxCoeff B.φ₃ 0)) := by
@@ -543,7 +543,7 @@ theorem remark_R_definfinitybranch_div_tendsto (B : SpaceInfinityBranch) :
     rw [branchEval_def, mul_div_cancel_left₀ _ hz]
 
 /-- Projective convergence `(1 : r₂(z)/z : r₃(z)/z : z⁻¹) → (1 : m₂ : m₃ : 0)` in `ℙ³(ℂ)` as
-`‖z‖ → ∞` (Remark `\ref{R-definfinitybranch}`). -/
+`‖z‖ → ∞` (Remark 1). -/
 theorem remark_R_definfinitybranch_projective_tendsto (B : SpaceInfinityBranch) :
     Tendsto
       (fun z : ℂ ↦
@@ -577,7 +577,7 @@ theorem remark_R_definfinitybranch_projective_tendsto (B : SpaceInfinityBranch) 
   rw [spaceInfinityPoint_def]
   simpa [Function.comp_def, Projectivization.mk'_eq_mk, v, v₀] using hproj
 
-/-! ### Section 3: Remark `\ref{R-distance0}` -/
+/-! ### Section 3: Remark 2 -/
 
 private lemma truncNonneg_eq_iff_coeff_sub_eq_zero {φ₁ φ₂ : TauCeti.puiseuxField ℂ}
     (h₁ : IsConvergentAtZero φ₁) (h₂ : IsConvergentAtZero φ₂)
@@ -749,7 +749,7 @@ theorem tendsto_branchEval_sub_zero_iff {φ₁ φ₂ : TauCeti.puiseuxField ℂ}
       mul_inv_cancel₀ hzne, one_mul]
 
 /-- Two space infinity branches converge iff their non-negative-exponent truncations agree in both
-coordinates (Remark `\ref{R-distance0}`). -/
+coordinates (Remark 2). -/
 theorem remark_R_distance0_iff (B₁ B₂ : SpaceInfinityBranch) :
     BranchesConverge B₁ B₂ ↔
       truncNonneg B₁.φ₂ = truncNonneg B₂.φ₂ ∧ truncNonneg B₁.φ₃ = truncNonneg B₂.φ₃ := by
@@ -785,7 +785,7 @@ theorem remark_R_distance0_iff (B₁ B₂ : SpaceInfinityBranch) :
         norm_nonneg (branchEval B₁.φ₃ z - branchEval B₂.φ₃ z)]⟩
 
 /-- Two convergent space infinity branches are associated with the same point at infinity
-(Remark `\ref{R-distance0}`). -/
+(Remark 2). -/
 theorem remark_R_distance0_same_infinityPoint {B₁ B₂ : SpaceInfinityBranch}
     (h : BranchesConverge B₁ B₂) :
     spaceInfinityPoint B₁ = spaceInfinityPoint B₂ := by
@@ -801,7 +801,7 @@ theorem remark_R_distance0_same_infinityPoint {B₁ B₂ : SpaceInfinityBranch}
   simp [hc₂, hc₃]
 
 theorem branchesConverge_refl (B : SpaceInfinityBranch) : BranchesConverge B B :=
-  (remark_R_distance0_iff B B).mpr ⟨rfl, rfl⟩
+  AlgebraicGeometry.branchesConverge_refl B
 
 theorem branchesConverge_symm {B₁ B₂ : SpaceInfinityBranch} (h : BranchesConverge B₁ B₂) :
     BranchesConverge B₂ B₁ := by
@@ -826,6 +826,7 @@ theorem branchDegree_eq_of_branchesConverge {B₁ B₂ : SpaceInfinityBranch}
 
 /-- Level-`N` Galois conjugation action on a Puiseux series `φ`: multiplies each coefficient of
 exponent `q = k / N` (`q.den ∣ N`) by `ε ^ k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def puiseuxConjugate (N : ℕ+) (ε : ℂ) (φ : TauCeti.puiseuxField ℂ) :
     TauCeti.puiseuxField ℂ := by
   classical
@@ -959,6 +960,7 @@ private lemma truncNonneg_puiseuxConjugate (N : ℕ+) (ε : ℂ) (φ : TauCeti.p
 
 /-- The `j`-th conjugate of a spatial infinity branch `B`, acting via the `N`-th root of unity
 `ε = exp(2π i j / N)` where `N = branchRamificationIndex B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def spaceBranchConjugate (B : SpaceInfinityBranch) (j : ℕ) :
     SpaceInfinityBranch where
   φ₂ := puiseuxConjugate (branchRamificationIndex B)
@@ -1062,9 +1064,9 @@ theorem spaceBranchConjugate_injective (B : SpaceInfinityBranch) :
     Function.Injective (fun j : Fin (branchRamificationIndex B) ↦ spaceBranchConjugate B j.1) := by
   intro j₁ j₂ heq
   have hφ₂ : (spaceBranchConjugate B j₁.1).φ₂ = (spaceBranchConjugate B j₂.1).φ₂ :=
-    congrArg SpaceInfinityBranch.φ₂ heq
+    congrArg (fun b : SpaceInfinityBranch ↦ b.φ₂) heq
   have hφ₃ : (spaceBranchConjugate B j₁.1).φ₃ = (spaceBranchConjugate B j₂.1).φ₃ :=
-    congrArg SpaceInfinityBranch.φ₃ heq
+    congrArg (fun b : SpaceInfinityBranch ↦ b.φ₃) heq
   simp only [spaceBranchConjugate_φ₂, spaceBranchConjugate_φ₃] at hφ₂ hφ₃
   have hdvd₂ := ramificationIndex_dvd_gcd_of_conjugate_eq
     (PNat.dvd_iff.mpr (by rw [branchRamificationIndex_def]; exact Nat.dvd_lcm_left _ _)) hφ₂

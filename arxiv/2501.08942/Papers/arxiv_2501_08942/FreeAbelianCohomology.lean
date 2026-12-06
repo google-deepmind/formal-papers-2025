@@ -61,28 +61,29 @@ block interpretation of the Yamazaki isomorphism and factorizability criterion o
 
 ## Source correspondence (`arXiv:2501.08942v1`)
 
-* Section 2.4 Lemma and `\label{eq:mu-f}` — `mem_coboundarySubgroup_multiplicative_nat`,
-  `secondCohomology_multiplicative_nat_subsingleton`,
+* Lemma 2.8 & Eq. (2.11) (`Segre_maps_via_twists.tex:460–473`) —
+  `mem_coboundarySubgroup_multiplicative_nat`, `secondCohomology_multiplicative_nat_subsingleton`,
   `secondCohomology_freeAbMonoid_fin_one_subsingleton`,
   `abelianCohomologySubgroup_freeAbMonoid_eq_bot`,
   `abelianCohomologySubgroup_freeAbMonoid_fin_eq_bot`, and
   `isCoboundary_of_isAbelianCocycle_freeAbMonoid`.
-* `\label{prop:as-pairings}` — `antisymCohomologyHom_bijective`, `antisymCohomologyEquiv`, and
-  `antisymCohomologyFinEquiv`.
-* `\label{thm:antisym-matrices}` — `MultAntisymMatrix`, `matrixCocycle`,
+* Proposition 2.9 (`Segre_maps_via_twists.tex:490–493`) — `antisymCohomologyHom_bijective`,
+  `antisymCohomologyEquiv`, and `antisymCohomologyFinEquiv`.
+* Theorem 2.10 (`Segre_maps_via_twists.tex:502–519`) — `MultAntisymMatrix`, `matrixCocycle`,
   `eq_matrixCocycle_of_bimult`, `existsUnique_bimult_upper_cocycle_in_class`,
   `matrixToCohomologyEquiv`, and `matrixToCohomologyFinEquiv`.
-* Section 2.4 matrix Yamazaki decomposition and Corollary — `matrixToBimultPairingEquiv`,
-  `multAntisymBlockEquiv`, `yamazakiMap_comap_matrixCocycle`,
-  `yamazakiCohomologyEquiv_matrixToCohomologyFinEquiv`, `isFactorizable_freeAbMonoid_iff`,
-  `isFactorizable_freeAbMonoid_iff_gen`, and `isFactorizable_comap_matrixCocycle_iff`.
+* Section 2.4 matrix Yamazaki decomposition and Corollary 2.11
+  (`Segre_maps_via_twists.tex:520–544`) — `matrixToBimultPairingEquiv`, `multAntisymBlockEquiv`,
+  `yamazakiMap_comap_matrixCocycle`, `yamazakiCohomologyEquiv_matrixToCohomologyFinEquiv`,
+  `isFactorizable_freeAbMonoid_iff`, `isFactorizable_freeAbMonoid_iff_gen`, and
+  `isFactorizable_comap_matrixCocycle_iff`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_08942
 
@@ -94,6 +95,7 @@ abbrev FreeAbMonoid (ι : Type*) : Type _ :=
   Multiplicative (ι → ℕ)
 
 /-- The `i`-th canonical generator `g_i` of `FreeAbMonoid ι`, corresponding to `Pi.single i 1`. -/
+@[expose]
 def freeAbGen {ι : Type*} [DecidableEq ι] (i : ι) : FreeAbMonoid ι :=
   Multiplicative.ofAdd (Pi.single i 1)
 
@@ -153,6 +155,7 @@ theorem freeAbMonoid_hom_ext {ι M : Type*} [Finite ι] [DecidableEq ι] [Monoid
 
 /-- Universal property of `FreeAbMonoid ι` as a free commutative monoid: maps `ι → M` into any
 commutative monoid `M` correspond bijectively to monoid homomorphisms `FreeAbMonoid ι →* M`. -/
+@[expose]
 def freeAbMonoidLift {ι M : Type*} [Fintype ι] [DecidableEq ι] [CommMonoid M] :
     (ι → M) ≃ (FreeAbMonoid ι →* M) where
   toFun φ :=
@@ -271,6 +274,7 @@ end BimultPairingProd
 
 /-- Reindexing the basis `ι ≃ κ` induces a monoid isomorphism
 `FreeAbMonoid ι ≃* FreeAbMonoid κ`. -/
+@[expose]
 def freeAbMonoidCongr {ι κ : Type*} (e : ι ≃ κ) : FreeAbMonoid ι ≃* FreeAbMonoid κ where
   toFun x := Multiplicative.ofAdd (x.toAdd ∘ e.symm)
   invFun y := Multiplicative.ofAdd (y.toAdd ∘ e)
@@ -295,6 +299,7 @@ theorem freeAbMonoidCongr_freeAbGen {ι κ : Type*} [DecidableEq ι] [DecidableE
   simp only [toAdd_freeAbMonoidCongr, toAdd_freeAbGen, Pi.single_apply, Equiv.symm_apply_eq]
 
 /-- Canonical monoid isomorphism `FreeAbMonoid (Fin 1) ≃* Multiplicative ℕ`. -/
+@[expose]
 def freeAbMonoidFinOneEquiv : FreeAbMonoid (Fin 1) ≃* Multiplicative ℕ where
   toFun x := Multiplicative.ofAdd (x.toAdd 0)
   invFun n := Multiplicative.ofAdd (fun _ ↦ n.toAdd)
@@ -315,7 +320,7 @@ theorem freeAbMonoidFinOneEquiv_freeAbGen :
 
 /-- Direct-product decomposition `FreeAbMonoid (ι ⊕ κ) ≃* FreeAbMonoid ι × FreeAbMonoid κ` along a
 disjoint union of index types. -/
-def freeAbMonoidSumEquiv (ι κ : Type*) :
+@[expose] def freeAbMonoidSumEquiv (ι κ : Type*) :
     FreeAbMonoid (ι ⊕ κ) ≃* FreeAbMonoid ι × FreeAbMonoid κ where
   toFun x :=
     (Multiplicative.ofAdd (fun i ↦ x.toAdd (Sum.inl i)),
@@ -372,7 +377,7 @@ theorem freeAbMonoidSumEquiv_symm_freeAbGen_right {ι κ : Type*} [DecidableEq �
 /-- Canonical monoid isomorphism
 `FreeAbMonoid (Fin (a + b)) ≃* FreeAbMonoid (Fin a) × FreeAbMonoid (Fin b)` induced by
 `finSumFinEquiv`. -/
-def freeAbMonoidFinAddEquiv (a b : ℕ) :
+@[expose] def freeAbMonoidFinAddEquiv (a b : ℕ) :
     FreeAbMonoid (Fin (a + b)) ≃* FreeAbMonoid (Fin a) × FreeAbMonoid (Fin b) :=
   (freeAbMonoidCongr finSumFinEquiv.symm).trans (freeAbMonoidSumEquiv (Fin a) (Fin b))
 
@@ -574,7 +579,7 @@ theorem exists_coboundary_gen_eq_one_of_isCohomologous {ι Γ : Type*} [Finite �
 
 /-- The type `M_{a.s.}(ι, Γ)` of multiplicatively antisymmetric `ι × ι` matrices over a monoid `Γ`,
 i.e. matrices `q` satisfying `q i i = 1` and `q i j * q j i = 1` for all `i, j : ι`. -/
-def MultAntisymMatrix (ι Γ : Type*) [Monoid Γ] : Type _ :=
+@[expose] def MultAntisymMatrix (ι Γ : Type*) [Monoid Γ] : Type _ :=
   { q : Matrix ι ι Γ // q.IsMultAntisymmetric }
 
 namespace MultAntisymMatrix
@@ -656,7 +661,7 @@ theorem div_val_apply (q₁ q₂ : MultAntisymMatrix ι Γ) (i j : ι) :
     (q₁ / q₂).1 i j = q₁.1 i j / q₂.1 i j := rfl
 
 /-- Entry evaluation `(i, j) ↦ q.1 i j` as a group homomorphism `MultAntisymMatrix ι Γ →* Γ`. -/
-def entryHom (i j : ι) : MultAntisymMatrix ι Γ →* Γ where
+@[expose] def entryHom (i j : ι) : MultAntisymMatrix ι Γ →* Γ where
   toFun q := q.1 i j
   map_one' := rfl
   map_mul' _ _ := rfl
@@ -684,6 +689,7 @@ variable {ι Γ : Type*} [Fintype ι] [LinearOrder ι] [CommGroup Γ]
 
 /-- Every bimultiplicative pairing `α : BimultPairing S S Γ` on a monoid `S` defines a normalized
 2-cocycle on `S`. -/
+@[expose]
 def BimultPairing.toCocycle {S : Type*} [Monoid S] (α : BimultPairing S S Γ) :
     MonoidTwoCocycle S Γ where
   toFun := α
@@ -697,7 +703,7 @@ theorem BimultPairing.toCocycle_apply {S : Type*} [Monoid S] (α : BimultPairing
 
 /-- The upper-triangular bimultiplicative pairing on `FreeAbMonoid ι` associated to a matrix
 `q : Matrix ι ι Γ`, sending `(x, y)` to `∏ i, ∏ j > i, q i j ^ (x_i * y_j)`. -/
-def matrixCocyclePairing (q : Matrix ι ι Γ) :
+@[expose] def matrixCocyclePairing (q : Matrix ι ι Γ) :
     BimultPairing (FreeAbMonoid ι) (FreeAbMonoid ι) Γ where
   toFun x y := ∏ i : ι, ∏ j ∈ Finset.univ.filter (i < ·), (q i j) ^ (x.toAdd i * y.toAdd j)
   map_mul_left' x x' y := by
@@ -708,6 +714,7 @@ def matrixCocyclePairing (q : Matrix ι ι Γ) :
 /-- The canonical upper-triangular bimultiplicative 2-cocycle `μ_q` on `FreeAbMonoid ι` associated
 to a matrix `q : Matrix ι ι Γ`, defined by
 `∏ i : ι, ∏ j ∈ Finset.univ.filter (i < ·), (q i j) ^ (x.toAdd i * y.toAdd j)`. -/
+@[expose]
 def matrixCocycle (q : Matrix ι ι Γ) : MonoidTwoCocycle (FreeAbMonoid ι) Γ :=
   (matrixCocyclePairing q).toCocycle
 
@@ -825,6 +832,7 @@ theorem antisymCohomologyHom_bijective (ι Γ : Type*) [Finite ι] [CommGroup Γ
 
 /-- Canonical group isomorphism `H²(FreeAbMonoid ι, Γ) ≃* P_{a.s.}(FreeAbMonoid ι, Γ)` between
 second monoid cohomology and antisymmetric bimultiplicative pairings on `FreeAbMonoid ι`. -/
+@[expose]
 noncomputable def antisymCohomologyEquiv (ι Γ : Type*) [Fintype ι] [CommGroup Γ] :
     MonoidSecondCohomology (FreeAbMonoid ι) Γ ≃* AntisymPairing (FreeAbMonoid ι) Γ :=
   MulEquiv.ofBijective antisymCohomologyHom (antisymCohomologyHom_bijective ι Γ)
@@ -835,6 +843,7 @@ theorem antisymCohomologyEquiv_apply {ι Γ : Type*} [Fintype ι] [CommGroup Γ]
     antisymCohomologyEquiv ι Γ c = antisymCohomologyHom c := rfl
 
 /-- Specialization of `antisymCohomologyEquiv` to `FreeAbMonoid (Fin n)`. -/
+@[expose]
 def antisymCohomologyFinEquiv (n : ℕ) (Γ : Type*) [CommGroup Γ] :
     MonoidSecondCohomology (FreeAbMonoid (Fin n)) Γ ≃* AntisymPairing (FreeAbMonoid (Fin n)) Γ where
   toFun := antisymCohomologyHom
@@ -909,6 +918,7 @@ theorem existsUnique_bimult_upper_cocycle_in_class {ι Γ : Type*} [Finite ι] [
 
 /-- Canonical group isomorphism `M_{a.s.}(ι, Γ) ≃* H²(FreeAbMonoid ι, Γ)` sending a
 multiplicatively antisymmetric matrix `q` to the cohomology class `[matrixCocycle q.1]`. -/
+@[expose]
 def matrixToCohomologyEquiv (ι Γ : Type*) [Fintype ι] [LinearOrder ι] [CommGroup Γ] :
     MultAntisymMatrix ι Γ ≃* MonoidSecondCohomology (FreeAbMonoid ι) Γ where
   toFun q := cohomologyMk (matrixCocycle q.1)
@@ -956,6 +966,7 @@ end MatrixCohomologyIso
 
 /-- Specialization of `matrixToCohomologyEquiv` to `n × n` multiplicatively antisymmetric matrices
 and `H²(FreeAbMonoid (Fin n), Γ)`. -/
+@[expose]
 def matrixToCohomologyFinEquiv (n : ℕ) (Γ : Type*) [CommGroup Γ] :
     MultAntisymMatrix (Fin n) Γ ≃* MonoidSecondCohomology (FreeAbMonoid (Fin n)) Γ :=
   matrixToCohomologyEquiv (Fin n) Γ
@@ -975,6 +986,7 @@ theorem matrixToCohomologyFinEquiv_symm_val_apply (n : ℕ) {Γ : Type*} [CommGr
 
 /-- Canonical bijection `Matrix ι κ Γ ≃ P(FreeAbMonoid ι, FreeAbMonoid κ, Γ)` identifying arbitrary
 `ι × κ` matrices over `Γ` with bimultiplicative pairings by generator evaluation. -/
+@[expose]
 def matrixToBimultPairingEquiv (ι κ Γ : Type*) [Fintype ι] [DecidableEq ι]
     [Fintype κ] [DecidableEq κ] [CommGroup Γ] :
     Matrix ι κ Γ ≃ BimultPairing (FreeAbMonoid ι) (FreeAbMonoid κ) Γ where
@@ -1043,7 +1055,7 @@ theorem matrixToBimultPairingEquiv_entrywise_mul {ι κ Γ : Type*} [Fintype ι]
 /-- Block decomposition equivalence for `(a + b) × (a + b)` multiplicatively antisymmetric
 matrices into their diagonal `a × a` and `b × b` multiplicatively antisymmetric blocks and their
 arbitrary upper-right `a × b` block. -/
-def multAntisymBlockEquiv (a b : ℕ) (Γ : Type*) [CommGroup Γ] :
+@[expose] def multAntisymBlockEquiv (a b : ℕ) (Γ : Type*) [CommGroup Γ] :
     MultAntisymMatrix (Fin (a + b)) Γ ≃
       MultAntisymMatrix (Fin a) Γ × MultAntisymMatrix (Fin b) Γ × Matrix (Fin a) (Fin b) Γ where
   toFun q :=
@@ -1235,7 +1247,7 @@ theorem isFactorizable_iff_corresponding_matrix_block_eq_one {a b : ℕ} {Γ : T
 /-- Concrete `2 × 2` multiplicatively antisymmetric matrix over `ℤˣ` with off-diagonal entries
 `-1`, witnessing nontriviality of `H²(ℕ², ℤˣ)` and existence of non-factorizable cocycles on
 `ℕ¹ × ℕ¹`. -/
-def signMultAntisymMatrix : MultAntisymMatrix (Fin 2) ℤˣ :=
+@[expose] def signMultAntisymMatrix : MultAntisymMatrix (Fin 2) ℤˣ :=
   ⟨Matrix.of fun i j ↦ if i = j then 1 else -1,
     ⟨fun i ↦ by simp, fun i j ↦ by
       by_cases hij : i = j

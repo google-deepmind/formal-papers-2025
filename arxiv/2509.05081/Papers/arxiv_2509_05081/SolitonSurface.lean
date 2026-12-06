@@ -42,8 +42,8 @@ Huang, and Tartaglino-Mazzucchelli (`arXiv:2509.05081v1`):
 
 ## Source correspondence
 
-Corresponds to Sections 2.2 and 2.3 (`\label{sec:generalities_soliton}`,
-lines 1073–1267) of `current_draft.tex`.
+Corresponds to Sections 2.2 and 2.3
+(lines 1073–1267) of `current_draft.tex`.
 -/
 
 public section

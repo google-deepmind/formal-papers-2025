@@ -11,10 +11,10 @@ module
 
 public import PaperLib.Combinatorics.Enumerative.Krattenthaler
 public import PaperLib.Topology.ContinuousMap.Ideals.Basic
-public import Mathlib.Algebra.Algebra.NonUnitalHom
 public import Mathlib.Algebra.Algebra.Prod
 public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
 public import Papers.arxiv_2507_22386.QuotientBases
+import Mathlib.Algebra.Algebra.NonUnitalHom
 
 /-!
 # Main Basis Theorem, Maschke Splitting, and Avoidance Twins in `k[S_n]`
@@ -27,7 +27,8 @@ algebra* (`arXiv:2507.22386`).
 ## Main declarations
 
 * **Maschke unitality and direct product**: `exists_unity_of_proj_of_isUnit_factorial`,
-  `idealToNonUnitalSubalgebra`, `prodNonUnitalAlgEquivOfHasUnity`,
+  `idealToNonUnitalSubalgebra`, `subalgRingOfUnity`, `subalgAlgebraOfUnity`,
+  `prodNonUnitalAlgEquivOfHasUnity`, `prodAlgEquivOfHasUnity`,
   `isCompl_and_prodEquiv_of_lAnn_of_hasUnity`, `isCompl_and_prodEquiv_of_quotientBasis`.
 * **Main theorem (`thm.row.main` (c), (d), (g)) and corollaries (`cor.Nabla.span`,
   `cor.row.twin`)**: `idealIBasis`, `idealI_free`, `finrank_idealI`, `idealJBasis`, `idealJ_free`,
@@ -48,7 +49,7 @@ algebra* (`arXiv:2507.22386`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_22386
 
@@ -165,12 +166,65 @@ theorem exists_unity_of_proj_of_isUnit_factorial {k : Type*} [CommRing k] {n : �
   exact heL_u u hu
 
 /-- Package a two-sided ideal as a `NonUnitalSubalgebra`. -/
+@[expose]
 def idealToNonUnitalSubalgebra {k : Type*} [CommRing k] {n : ℕ}
     (I : Submodule k (MonoidAlgebra k (Equiv.Perm (Fin n))))
     (hIL : ∀ a b, b ∈ I → a * b ∈ I) :
     NonUnitalSubalgebra k (MonoidAlgebra k (Equiv.Perm (Fin n))) where
   toSubmodule := I
   mul_mem' {_ _} _ hb := hIL _ _ hb
+
+/-- Equip a `NonUnitalSubalgebra` that has a two-sided unity `e` with its canonical unital
+`Ring` structure (`1 = e`), preserving the existing `NonUnitalRing` operations. -/
+@[expose, instance_reducible]
+noncomputable def subalgRingOfUnity {k A : Type*} [CommRing k] [Ring A] [Algebra k A]
+    (S : NonUnitalSubalgebra k A) (e : S) (he : ∀ x : S, e * x = x ∧ x * e = x) : Ring S :=
+  let _ : One S := ⟨e⟩
+  let _ : NatCast S := ⟨fun m ↦ (m : k) • e⟩
+  let _ : IntCast S := ⟨fun z ↦ (z : k) • e⟩
+  { (inferInstance : NonUnitalRing S) with
+    one := e
+    one_mul := fun x ↦ (he x).1
+    mul_one := fun x ↦ (he x).2
+    npow := npowRec
+    npow_zero := fun _ ↦ rfl
+    npow_succ := fun _ _ ↦ rfl
+    natCast := fun m ↦ (m : k) • e
+    natCast_zero := by change ((0 : ℕ) : k) • e = 0; simp
+    natCast_succ := fun m ↦ by
+      change ((m + 1 : ℕ) : k) • e = (m : k) • e + e
+      rw [Nat.cast_add, Nat.cast_one, add_smul, one_smul]
+    intCast := fun z ↦ (z : k) • e
+    intCast_ofNat := fun m ↦ by change ((m : ℤ) : k) • e = (m : k) • e; simp
+    intCast_negSucc := fun m ↦ by
+      change (Int.negSucc m : k) • e = -(((m + 1 : ℕ) : k) • e)
+      rw [Int.cast_negSucc, neg_smul] }
+
+/-- Equip a `NonUnitalSubalgebra` that has a two-sided unity `e` with its canonical unital
+`Algebra k` structure (`r ↦ r • e`), preserving the existing `SMul k S` action. -/
+@[expose, instance_reducible]
+noncomputable def subalgAlgebraOfUnity {k A : Type*} [CommRing k] [Ring A]
+    [Algebra k A] (S : NonUnitalSubalgebra k A) (e : S)
+    (he : ∀ x : S, e * x = x ∧ x * e = x) :
+    let _ : Ring S := subalgRingOfUnity S e he
+    Algebra k S :=
+  let _ : Ring S := subalgRingOfUnity S e he
+  { toSMul := inferInstance
+    algebraMap :=
+      { toFun := fun r ↦ r • e
+        map_one' := one_smul k e
+        map_mul' := fun r s ↦ Subtype.ext <| by
+          change (r * s) • e.1 = (r • e.1) * (s • e.1)
+          have hee : e.1 * e.1 = e.1 := congrArg Subtype.val (he e).1
+          rw [smul_mul_smul_comm, hee]
+        map_zero' := zero_smul k e
+        map_add' := fun r s ↦ add_smul r s e }
+    commutes' := fun r x ↦ by
+      change (r • e) * x = x * (r • e)
+      rw [smul_mul_assoc, mul_smul_comm, (he x).1, (he x).2]
+    smul_def' := fun r x ↦ by
+      change r • x = (r • e) * x
+      rw [smul_mul_assoc, (he x).1] }
 
 /-- Lemma `lem.IxJ.gen`: if `I, J` are mutually left-annihilating two-sided ideals and `I` has a
 unity, then `k[S_n] ≃ I × J` as non-unital `k`-algebras. -/
@@ -246,6 +300,48 @@ noncomputable def prodNonUnitalAlgEquivOfHasUnity {k : Type*} [CommRing k] {n : 
           have hv : eJ * p.2.1 = p.2.1 := (heJ p.2.1 p.2.2).1
           rw [hz, hv, zero_add]) }
 
+/-- Upgrade `prodNonUnitalAlgEquivOfHasUnity` to a unital `k`-algebra isomorphism
+`k[S_n] ≃ₐ[k] I × J` with respect to the unital `k`-algebra structures on `I` and `J` given by
+their two-sided unities. -/
+noncomputable def prodAlgEquivOfHasUnity {k : Type*} [CommRing k] {n : ℕ}
+    (I J : Submodule k (MonoidAlgebra k (Equiv.Perm (Fin n))))
+    (hIL : ∀ a b, b ∈ I → a * b ∈ I) (hIR : ∀ b a, b ∈ I → b * a ∈ I)
+    (hJL : ∀ a b, b ∈ J → a * b ∈ J) (hJR : ∀ b a, b ∈ J → b * a ∈ J)
+    (hI_ann : I = lAnn k (J : Set (MonoidAlgebra k (Equiv.Perm (Fin n)))))
+    (hJ_ann : J = lAnn k (I : Set (MonoidAlgebra k (Equiv.Perm (Fin n)))))
+    (eI : idealToNonUnitalSubalgebra I hIL) (heI : ∀ u, eI * u = u ∧ u * eI = u)
+    (eJ : idealToNonUnitalSubalgebra J hJL) (heJ : ∀ v, eJ * v = v ∧ v * eJ = v) :
+    let _ := subalgRingOfUnity _ eI heI; let _ := subalgAlgebraOfUnity _ eI heI
+    let _ := subalgRingOfUnity _ eJ heJ; let _ := subalgAlgebraOfUnity _ eJ heJ
+    MonoidAlgebra k (Equiv.Perm (Fin n)) ≃ₐ[k]
+      (idealToNonUnitalSubalgebra I hIL × idealToNonUnitalSubalgebra J hJL) :=
+  let _ := subalgRingOfUnity _ eI heI; let _ := subalgAlgebraOfUnity _ eI heI
+  let _ := subalgRingOfUnity _ eJ heJ; let _ := subalgAlgebraOfUnity _ eJ heJ
+  let φ := prodNonUnitalAlgEquivOfHasUnity I J hIL hIR hJL hJR hI_ann hJ_ann eI.1 eI.2
+    fun u hu ↦ by
+      have h := heI ⟨u, hu⟩
+      exact ⟨congrArg Subtype.val h.1, congrArg Subtype.val h.2⟩
+  { toFun := φ
+    invFun := φ.symm
+    left_inv := φ.left_inv
+    right_inv := φ.right_inv
+    map_mul' := φ.map_mul'
+    map_add' := φ.map_add'
+    commutes' := fun r ↦ by
+      change φ (algebraMap k _ r) = algebraMap k _ r
+      rw [Algebra.algebraMap_eq_smul_one, Algebra.algebraMap_eq_smul_one]
+      have hsm : φ (r • 1) = r • φ 1 := φ.map_smul' r 1
+      rw [hsm]
+      congr 1
+      obtain ⟨a, ha⟩ := φ.toEquiv.surjective 1
+      change φ a = 1 at ha
+      calc
+        φ 1 = φ 1 * 1 := (mul_one (φ 1)).symm
+        _ = φ 1 * φ a := by rw [ha]
+        _ = φ (1 * a) := (φ.map_mul' 1 a).symm
+        _ = φ a := by rw [one_mul]
+        _ = 1 := ha }
+
 /-- Lemma `lem.IxJ.gen` (splitting, unities, and direct-product isomorphism). -/
 theorem isCompl_and_prodEquiv_of_lAnn_of_hasUnity {k : Type*} [CommRing k] {n : ℕ}
     (I J : Submodule k (MonoidAlgebra k (Equiv.Perm (Fin n))))
@@ -255,10 +351,12 @@ theorem isCompl_and_prodEquiv_of_lAnn_of_hasUnity {k : Type*} [CommRing k] {n : 
     (hJ_ann : J = lAnn k (I : Set (MonoidAlgebra k (Equiv.Perm (Fin n)))))
     (hUnity : ∃ e ∈ I, ∀ u ∈ I, e * u = u ∧ u * e = u) :
     IsCompl I J ∧
-      (∃ eI ∈ I, ∀ u ∈ I, eI * u = u ∧ u * eI = u) ∧
-      (∃ eJ ∈ J, ∀ v ∈ J, eJ * v = v ∧ v * eJ = v) ∧
-      Nonempty (NonUnitalAlgEquiv k (MonoidAlgebra k (Equiv.Perm (Fin n)))
-        (idealToNonUnitalSubalgebra I hIL × idealToNonUnitalSubalgebra J hJL)) := by
+      ∃ (eI : idealToNonUnitalSubalgebra I hIL) (eJ : idealToNonUnitalSubalgebra J hJL)
+        (heI : ∀ u, eI * u = u ∧ u * eI = u) (heJ : ∀ v, eJ * v = v ∧ v * eJ = v),
+        let _ := subalgRingOfUnity _ eI heI; let _ := subalgAlgebraOfUnity _ eI heI
+        let _ := subalgRingOfUnity _ eJ heJ; let _ := subalgAlgebraOfUnity _ eJ heJ
+        Nonempty (MonoidAlgebra k (Equiv.Perm (Fin n)) ≃ₐ[k]
+          (idealToNonUnitalSubalgebra I hIL × idealToNonUnitalSubalgebra J hJL)) := by
   rcases hUnity with ⟨eI, heImem, heI⟩
   have hIJ : ∀ u ∈ I, ∀ v ∈ J, u * v = 0 := fun u hu v hv ↦
     mem_lAnn.mp (hI_ann ▸ hu) v hv
@@ -279,8 +377,14 @@ theorem isCompl_and_prodEquiv_of_lAnn_of_hasUnity {k : Type*} [CommRing k] {n : 
       exact hIJ u huI eJ heJmem
     · rw [show a = eI * a + eJ * a by rw [← add_mul, show eI + eJ = 1 by simp [eJ], one_mul]]
       exact Submodule.add_mem_sup (hIR eI a heImem) (hJR eJ a heJmem)
-  exact ⟨hcompl, ⟨eI, heImem, heI⟩, ⟨eJ, heJmem, heJ⟩,
-    ⟨prodNonUnitalAlgEquivOfHasUnity I J hIL hIR hJL hJR hI_ann hJ_ann eI heImem heI⟩⟩
+  let eI' : idealToNonUnitalSubalgebra I hIL := ⟨eI, heImem⟩
+  let eJ' : idealToNonUnitalSubalgebra J hJL := ⟨eJ, heJmem⟩
+  have heI' : ∀ u, eI' * u = u ∧ u * eI' = u := fun u ↦
+    ⟨Subtype.ext (heI u.1 u.2).1, Subtype.ext (heI u.1 u.2).2⟩
+  have heJ' : ∀ v, eJ' * v = v ∧ v * eJ' = v := fun v ↦
+    ⟨Subtype.ext (heJ v.1 v.2).1, Subtype.ext (heJ v.1 v.2).2⟩
+  exact ⟨hcompl, eI', eJ', heI', heJ',
+    ⟨prodAlgEquivOfHasUnity I J hIL hIR hJL hJR hI_ann hJ_ann eI' heI' eJ' heJ'⟩⟩
 
 /-- Lemma `lem.maschke.dirprod`: Maschke direct-product splitting from a quotient basis. -/
 theorem isCompl_and_prodEquiv_of_quotientBasis {k : Type*} [CommRing k] {n : ℕ}
@@ -294,10 +398,12 @@ theorem isCompl_and_prodEquiv_of_quotientBasis {k : Type*} [CommRing k] {n : ℕ
     (bQ : Module.Basis Jset k (MonoidAlgebra k (Equiv.Perm (Fin n)) ⧸ I))
     (hbQ : ∀ j : Jset, bQ j = I.mkQ (MonoidAlgebra.single j.1 (1 : k))) :
     IsCompl I J ∧
-      (∃ eI ∈ I, ∀ u ∈ I, eI * u = u ∧ u * eI = u) ∧
-      (∃ eJ ∈ J, ∀ v ∈ J, eJ * v = v ∧ v * eJ = v) ∧
-      Nonempty (NonUnitalAlgEquiv k (MonoidAlgebra k (Equiv.Perm (Fin n)))
-        (idealToNonUnitalSubalgebra I hIL × idealToNonUnitalSubalgebra J hJL)) := by
+      ∃ (eI : idealToNonUnitalSubalgebra I hIL) (eJ : idealToNonUnitalSubalgebra J hJL)
+        (heI : ∀ u, eI * u = u ∧ u * eI = u) (heJ : ∀ v, eJ * v = v ∧ v * eJ = v),
+        let _ := subalgRingOfUnity _ eI heI; let _ := subalgAlgebraOfUnity _ eI heI
+        let _ := subalgRingOfUnity _ eJ heJ; let _ := subalgAlgebraOfUnity _ eJ heJ
+        Nonempty (MonoidAlgebra k (Equiv.Perm (Fin n)) ≃ₐ[k]
+          (idealToNonUnitalSubalgebra I hIL × idealToNonUnitalSubalgebra J hJL)) := by
   let b := MonoidAlgebra.basis (Equiv.Perm (Fin n)) k
   have hb : ∀ w, b w = MonoidAlgebra.single w (1 : k) := fun w ↦ by simp [b]
   obtain ⟨π, hπ⟩ := exists_linearProj_of_quotient_basis b disjoint_compl_right
@@ -373,16 +479,18 @@ theorem finrank_idealJ (k : Type*) [CommRing k] [StrongRankCondition k] (n k₀ 
   exact hcard
 
 /-- Theorem `thm.row.main` part (g): when `n!` is a unit in `k`, `k[S_n] = I_{k₀} ⊕ J_{k₀}`,
-both `I_{k₀}` and `J_{k₀}` have unities, and `k[S_n] ≃ I_{k₀} × J_{k₀}` as non-unital
-`k`-algebras. -/
+both `I_{k₀}` and `J_{k₀}` have unities, and `k[S_n] ≃ I_{k₀} × J_{k₀}` as `k`-algebras. -/
 theorem row_main_splitting {k : Type*} [CommRing k] {n : ℕ} (hn : IsUnit ((n.factorial : ℕ) : k))
     (k₀ : ℕ) :
     IsCompl (idealI k n k₀) (idealJ k n k₀) ∧
-      (∃ eI ∈ idealI k n k₀, ∀ u ∈ idealI k n k₀, eI * u = u ∧ u * eI = u) ∧
-      (∃ eJ ∈ idealJ k n k₀, ∀ v ∈ idealJ k n k₀, eJ * v = v ∧ v * eJ = v) ∧
-      Nonempty (NonUnitalAlgEquiv k (MonoidAlgebra k (Equiv.Perm (Fin n)))
-        (idealToNonUnitalSubalgebra (idealI k n k₀) (fun a _ hb ↦ mul_mem_idealI_left a hb) ×
-         idealToNonUnitalSubalgebra (idealJ k n k₀) (fun a _ hb ↦ mul_mem_idealJ_left a hb))) :=
+      ∃ (eI : idealToNonUnitalSubalgebra (idealI k n k₀) (fun a _ hb ↦ mul_mem_idealI_left a hb))
+        (eJ : idealToNonUnitalSubalgebra (idealJ k n k₀) (fun a _ hb ↦ mul_mem_idealJ_left a hb))
+        (heI : ∀ u, eI * u = u ∧ u * eI = u) (heJ : ∀ v, eJ * v = v ∧ v * eJ = v),
+        let _ := subalgRingOfUnity _ eI heI; let _ := subalgAlgebraOfUnity _ eI heI
+        let _ := subalgRingOfUnity _ eJ heJ; let _ := subalgAlgebraOfUnity _ eJ heJ
+        Nonempty (MonoidAlgebra k (Equiv.Perm (Fin n)) ≃ₐ[k]
+          (idealToNonUnitalSubalgebra (idealI k n k₀) (fun a _ hb ↦ mul_mem_idealI_left a hb) ×
+           idealToNonUnitalSubalgebra (idealJ k n k₀) (fun a _ hb ↦ mul_mem_idealJ_left a hb))) :=
   isCompl_and_prodEquiv_of_quotientBasis hn (idealI k n k₀) (idealJ k n k₀)
     (fun a _ hb ↦ mul_mem_idealI_left a hb)
     (fun _ b ha ↦ mul_mem_idealI_right b ha)
@@ -502,6 +610,7 @@ theorem finrank_idealJ_twin (k : Type*) [CommRing k] [StrongRankCondition k] (n 
       right_inv := fun _ ↦ rfl }
 
 /-- Left multiplication by the longest permutation `revPerm n` on the quotient `k[S_n] ⧸ I`. -/
+@[expose]
 noncomputable def leftMulRevQuotientEquiv (k : Type*) [CommRing k] (n : ℕ)
     (I : Submodule k (MonoidAlgebra k (Equiv.Perm (Fin n))))
     (hIL : ∀ a b, b ∈ I → a * b ∈ I) :

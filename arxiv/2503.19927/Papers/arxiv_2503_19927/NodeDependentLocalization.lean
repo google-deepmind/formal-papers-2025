@@ -21,13 +21,15 @@ Contreras-Aso, Criado, and Romance (`arXiv:2503.19927v1`),
 proved under standard Lean axioms over `TopologicalSpace.stdSimplexInterior`:
 
 1. **Standard PageRank realization of node-dependent restart PageRank (NPR)**
-   (`\eqref{eq:boldi-dampinig_vector}`):
+   (Theorem 9 and Eq. (18), `content_PRcontrol.tex:513-525`):
    `exists_posSimplex_pageRankVec_eq_ndrPageRankVec` and
    `exists_posSimplex_pageRankVec_eq_ndrPageRankVec_of_ndr`.
-2. **Column-entry diagonal dominance of the NPR resolvent**:
+2. **Column-entry diagonal dominance of the NPR resolvent** (Lemma 10,
+   `content_PRcontrol.tex:577-584`):
    `one_sub_diagonal_mul_isStrictlyRowDiagDominant`,
    `inv_one_sub_diagonal_mul_offDiag_lt_diag`, and `ndr_diagDom_lemma`.
-3. **Localization interval of NPR** (Section 4.3 NPR localization): `nprLocalization`,
+3. **Localization interval of NPR** (Definition 2 and Theorem 11,
+   `content_PRcontrol.tex:605-620`): `nprLocalization`,
    row-normalized resolvent fundamental matrix `nprFundMatrix`, `nprFundMatrix_const`,
    `nprFundMatrix_offDiag_lt_diag`, and `nprLocalization_eq_Ioo`.
 
@@ -47,23 +49,26 @@ proved under standard Lean axioms over `TopologicalSpace.stdSimplexInterior`:
 ## Source correspondence
 
 - `content_PRcontrol.tex` (`arXiv:2503.19927v1`), Section 4.3:
-  - NPR realization theorem (`\eqref{eq:boldi-dampinig_vector}`):
+  - Theorem 9 (`content_PRcontrol.tex:513-519`) and Eq. (18) (`content_PRcontrol.tex:523-525`):
     `exists_posSimplex_pageRankVec_eq_ndrPageRankVec`,
     `exists_posSimplex_pageRankVec_eq_ndrPageRankVec_of_ndr`.
-  - Diagonal dominance lemma:
+  - Lemma 10 (`content_PRcontrol.tex:577-584`):
     `one_sub_diagonal_mul_isStrictlyRowDiagDominant`,
     `inv_one_sub_diagonal_mul_offDiag_lt_diag`, `ndr_diagDom_lemma`.
-  - Section 4.3 NPR localization (`\mathcal{PR}(i)`): `nprLocalization`, `nprFundMatrix`,
-    `nprFundMatrix_const`, `nprFundMatrix_offDiag_lt_diag`, `nprLocalization_eq_Ioo`.
+  - Definition 2 and Theorem 11 (`content_PRcontrol.tex:605-620`):
+    `nprLocalization`, `nprFundMatrix`, `nprFundMatrix_const`, `nprFundMatrix_offDiag_lt_diag`,
+    `nprLocalization_eq_Ioo`.
 
 ## Formalization Notes
 
 - In `content_PRcontrol.tex`, Section 4.3, the normalizing factor
-  `\gamma` in `\eqref{eq:gamma_NDPR}` is `\sum_j (w^T (I - A P)^{-1})_j` rather than
-  `w^T (I - A)^{-1} e`, and the localization matrix for NPR is the row-normalized resolvent
-  `nprFundMatrix` rather than `\gamma (I - A P)^{-1}` (reducing to `prFundMatrix` via
-  `nprFundMatrix_const` when `α_vec` is constant). See
-  `Papers/arxiv_2503_19927/ErrataCounterexamples.lean` and `README.md#formalization-notes`.
+  `γ` in Eq. (19) (`content_PRcontrol.tex:527-529`) is `∑ j, (wᵀ (I - A P)⁻¹)_j` rather than
+  `wᵀ (I - A)⁻¹ e`, and the localization matrix for NPR in Theorem 11
+  (`content_PRcontrol.tex:615-620`) is the row-normalized resolvent `nprFundMatrix` rather than
+  `γ (I - A P)⁻¹` (reducing to `prFundMatrix` via `nprFundMatrix_const` when `α_vec` is constant).
+- `nprLocalization_eq_Ioo` requires `[Nontrivial V]` (`|V| ≥ 2`) because on a 1-vertex graph,
+  `stdSimplexInterior V` is a singleton `{1}` whereas `Set.Ioo 1 1 = ∅`.
+- See `Papers/arxiv_2503_19927/ErrataCounterexamples.lean` and `README.md#formalization-notes`.
 -/
 
 namespace Papers.arxiv_2503_19927
@@ -163,7 +168,7 @@ section NprDiagonalDominance
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- Strict row diagonal dominance of `1 - Matrix.diagonal α_vec * P`
-(`\label{lem:diagonaldom-NPR}`, item 1). -/
+(Lemma 10, `content_PRcontrol.tex:577-584`, item 1). -/
 theorem one_sub_diagonal_mul_isStrictlyRowDiagDominant {P : Matrix V V ℝ}
     (hP : P ∈ Matrix.rowStochastic ℝ V) {α_vec : V → ℝ}
     (hα0 : ∀ i, 0 < α_vec i) (hα1 : ∀ i, α_vec i < 1) :

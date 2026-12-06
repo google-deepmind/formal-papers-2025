@@ -21,12 +21,12 @@ import Mathlib.Tactic.Positivity
 /-!
 # Figure 3.3: Nonseparable Octahedron With No Simple Vertex (Section 3.2)
 
-Formalization of Figure 3.3 (`\label{fig:Wang:condition}`, `main.tex:1495, 1498-1623`) from
+Formalization of Figure 3.3 (`main.tex:1495, 1498-1623`) from
 Feliu, Ferrer, and Telek (`arXiv:2512.07373v3`), proved completely under standard Lean axioms.
 
 ## Main declarations
 
-- **Figure 3.3 (`\label{fig:Wang:condition}`, `main.tex:1498-1623`)**:
+- **Figure 3.3 (`main.tex:1498-1623`)**:
   `octahedronVert`, `octahedronPosSupport`, `supportHull_octahedronPosSupport_iff`,
   `octahedronTikzPoints_not_mem_supportHull`, `supportDim_octahedronPosSupport`,
   `octahedronCellSimplices`, `octahedronCell`, `octahedronCell_mem_topRegularCells`,
@@ -38,12 +38,12 @@ Feliu, Ferrer, and Telek (`arXiv:2512.07373v3`), proved completely under standar
 Source: Elisenda Feliu, Joan Ferrer, Máté L. Telek, *Copositivity, discriminants and nonseparable
 signed supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{fig:Wang:condition}` (`main.tex:1498-1623`): nonseparable octahedron configuration with
+- Figure 3.3 (`main.tex:1498-1623`): nonseparable octahedron configuration with
   no simple vertex (`octahedron_no_simple_vertex`).
 
 ## Formalization notes
 
-- In `fig:Wang:condition` (`main.tex:1518-1519`, `arXiv:2512.07373v3`, dated `2026-07-07`), the
+- In Figure 3.3 (`main.tex:1518-1519`, `arXiv:2512.07373v3`, dated `2026-07-07`), the
   plotted TikZ coordinates `Tb = (-0.28, 0.6, -1.65)` and `Tbl = (-0.2, 0.3, -1.8)` lie outside the
   octahedron `conv(A_+)` because `11 |x₀| + 11 |x₁| + 10 |x₂| > 22`
   (`octahedronTikzPoints_not_mem_supportHull`). Scaling `(x₀, x₁)` inward into the same octant
@@ -69,7 +69,7 @@ private lemma oct_fin6_card_four_mem {T : Finset (Fin 6)} (h : T.card = 4) :
     T ∈ octFin6Quads := by
   revert T h; decide
 
-/-- Vertices of the octahedron in Figure 3.3 (`\label{fig:Wang:condition}`, `main.tex:1506-1524`):
+/-- Vertices of the octahedron in Figure 3.3 (`main.tex:1506-1524`):
 $(\pm 2, 0, 0)$, $(0, \pm 2, 0)$, $(0, 0, \pm 11/5)$. -/
 noncomputable def octahedronVert : Fin 6 → Fin 3 → ℝ
   | 0 => ![2, 0, 0]
@@ -266,7 +266,7 @@ private lemma octahedronTri_mem_dSimplices (a b c d : Fin 6)
       Finset.card_singleton]
 
 /-- The 3 simplices `{0, 1, 2, 5}`, `{1, 2, 3, 5}`, `{1, 2, 4, 5}` containing the `(-x, +y, -z)`
-octant chamber of the octahedron (`fig:Wang:condition`). -/
+octant chamber of the octahedron (Figure 3.3). -/
 noncomputable def octahedronCellSimplices : Finset (Set (Fin 3 → ℝ)) :=
   {octahedronTri 0 1 2 5, octahedronTri 1 2 3 5, octahedronTri 1 2 4 5}
 
@@ -459,7 +459,7 @@ theorem octahedronCell_mem_topRegularCells :
   · exact absurd (hplanar 2 3 4 5 (by decide) (by decide) (by decide) (by decide) (by decide)
       (by decide) hT (by ext i; fin_cases i <;> simp [octahedronVert])) False.elim
 
-/-- **Figure 3.3 (`\label{fig:Wang:condition}`, nonseparability)**: `(octahedronPosSupport,
+/-- **Figure 3.3 (nonseparability)**: `(octahedronPosSupport,
 octahedronNegSupport)` is nonseparable, under standard Lean axioms. -/
 theorem isNonseparable_octahedron :
     IsNonseparable octahedronPosSupport octahedronNegSupport := by
@@ -640,7 +640,7 @@ private lemma octahedronFacet_injective :
     cases a₂ <;> cases b₂ <;> first | rfl | (cases b₀ <;> cases b₁ <;> simp at hm)
   simp [h0, h1, h2]
 
-/-- **Figure 3.3 vertex facet count (`\label{fig:Wang:condition}`, `main.tex:1621`)**: every
+/-- **Figure 3.3 vertex facet count (`main.tex:1621`)**: every
 extreme vertex of the octahedron `supportHull octahedronPosSupport` lies in at least `4` facets,
 under standard Lean axioms. -/
 theorem octahedron_vertex_facets_ge_four :
@@ -672,7 +672,7 @@ theorem octahedron_vertex_facets_ge_four :
     exact ⟨isFacet_octahedronFacet b₀ b₁ b₂, (Finset.mem_filter.mp hb).2⟩
   simpa [Set.ncard_coe_finset S, hScard] using Set.ncard_le_ncard hSsub hfin
 
-/-- **Figure 3.3 (`\label{fig:Wang:condition}`, `main.tex:1495, 1621`)**: the octahedron
+/-- **Figure 3.3 (`main.tex:1495, 1621`)**: the octahedron
 `supportHull octahedronPosSupport` has no simple vertex (and in particular is not a simple
 polytope), under standard Lean axioms. -/
 theorem octahedron_no_simple_vertex :

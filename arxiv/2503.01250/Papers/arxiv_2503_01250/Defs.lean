@@ -11,12 +11,12 @@ module
 -/
 
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -50,7 +50,7 @@ with Holling type-I and type-II functional responses.
 
 ## Source correspondence
 
-* Section 2 (`Allee_effect_in_prey_arxiv.tex`, lines 100–129): general model `eq:genmod1`,
+* Section 2 (`Allee_effect_in_prey_arxiv.tex`, lines 100–129): general model (eqs. 1a–1b),
   ecological properties (i)–(iv), and $\bar{\alpha}(N) = 1 - \exp(-\bar{a} N)$.
 * Section 3 (`Allee_effect_in_prey_arxiv.tex`, lines 131–169): dimensional Holling type-I system,
   rescaling $x = \mu N, y = \nu P, t = \beta T$, and non-dimensional system.
@@ -134,7 +134,7 @@ theorem tendsto_alleeFunc_atTop {a : ℝ} (ha : 0 < a) :
     Real.tendsto_exp_atBot.comp hlin
   simpa [alleeFunc_def] using tendsto_const_nhds.sub hexp
 
-/-- General Gause-type predator-prey vector field (Section 2, eq. 1–2):
+/-- General Gause-type predator-prey vector field (Section 2, eqs. 1a–1b):
 $\dot{N} = \bar{\alpha}(N)\bar{f}_1(N) N - g(N, P)$,
 $\dot{P} = \bar{\epsilon}\, g(N, P) - f_2(P) P$. -/
 def gauseVectorField (alpha fBar1 f2 : ℝ → ℝ) (g : ℝ → ℝ → ℝ) (epsBar : ℝ)
@@ -222,7 +222,13 @@ noncomputable def TypeIParams.ofDim (p : DimTypeIParams) : TypeIParams where
   eps_pos := div_pos (mul_pos (mul_pos p.epsBar_pos p.A_pos) p.K_pos) p.rBar_pos
   d_pos := div_pos p.D_pos p.rBar_pos
 
-/-- Dimensional Holling type-I ODE vector field (Section 3, eq. 4):
+theorem TypeIParams.ofDim_def (p : DimTypeIParams) :
+    (TypeIParams.ofDim p).a = p.aBar * p.K ∧
+      (TypeIParams.ofDim p).eps = p.epsBar * p.A * p.K / p.rBar ∧
+      (TypeIParams.ofDim p).d = p.D / p.rBar := by
+  exact ⟨rfl, rfl, rfl⟩
+
+/-- Dimensional Holling type-I ODE vector field (Section 3, eqs. 5a–5b):
 $\dot{N} = \bar{r} N (1 - e^{-\bar{a} N})(1 - N/K) - A N P$,
 $\dot{P} = \bar{\epsilon} A N P - D P$. -/
 noncomputable def dimTypeIVectorField (p : DimTypeIParams) (z : Fin 2 → ℝ) : Fin 2 → ℝ :=
@@ -232,15 +238,13 @@ noncomputable def dimTypeIVectorField (p : DimTypeIParams) (z : Fin 2 → ℝ) :
 @[simp]
 theorem dimTypeIVectorField_apply_zero (p : DimTypeIParams) (z : Fin 2 → ℝ) :
     dimTypeIVectorField p z 0 =
-      p.rBar * z 0 * alleeFunc p.aBar (z 0) * (1 - z 0 / p.K) - p.A * z 0 * z 1 := by
-  simp [dimTypeIVectorField]
+      p.rBar * z 0 * alleeFunc p.aBar (z 0) * (1 - z 0 / p.K) - p.A * z 0 * z 1 := by rfl
 
 @[simp]
 theorem dimTypeIVectorField_apply_one (p : DimTypeIParams) (z : Fin 2 → ℝ) :
-    dimTypeIVectorField p z 1 = p.epsBar * p.A * z 0 * z 1 - p.D * z 1 := by
-  simp [dimTypeIVectorField]
+    dimTypeIVectorField p z 1 = p.epsBar * p.A * z 0 * z 1 - p.D * z 1 := by rfl
 
-/-- Non-dimensional Holling type-I ODE vector field (Section 3, eq. 7):
+/-- Non-dimensional Holling type-I ODE vector field (Section 3, eqs. 8a–8b):
 $\dot{x} = x(1 - e^{-ax})(1 - x) - x y$, $\dot{y} = \epsilon x y - d y$. -/
 noncomputable def typeIVectorField (p : TypeIParams) (z : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![z 0 * alleeFunc p.a (z 0) * (1 - z 0) - z 0 * z 1,
@@ -446,7 +450,14 @@ noncomputable def TypeIIParams.ofDim (p : DimTypeIIParams) : TypeIIParams where
   d_pos := div_pos p.D_pos p.rBar_pos
   h_pos := mul_pos p.hBar_pos p.K_pos
 
-/-- Dimensional Holling type-II ODE vector field (Section 4, eq. 10):
+theorem TypeIIParams.ofDim_def (p : DimTypeIIParams) :
+    (TypeIIParams.ofDim p).a = p.aBar * p.K ∧
+      (TypeIIParams.ofDim p).eps = p.epsBar * p.A * p.K / p.rBar ∧
+      (TypeIIParams.ofDim p).d = p.D / p.rBar ∧
+      (TypeIIParams.ofDim p).h = p.hBar * p.K := by
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+/-- Dimensional Holling type-II ODE vector field (Section 4, eqs. 18a–18b):
 $\dot{N} = \bar{r} N (1 - e^{-\bar{a} N})(1 - N/K) - \frac{A N P}{1 + \bar{h} N}$,
 $\dot{P} = \bar{\epsilon} \frac{A N P}{1 + \bar{h} N} - D P$. -/
 noncomputable def dimTypeIIVectorField (p : DimTypeIIParams) (z : Fin 2 → ℝ) : Fin 2 → ℝ :=
@@ -458,16 +469,14 @@ noncomputable def dimTypeIIVectorField (p : DimTypeIIParams) (z : Fin 2 → ℝ)
 theorem dimTypeIIVectorField_apply_zero (p : DimTypeIIParams) (z : Fin 2 → ℝ) :
     dimTypeIIVectorField p z 0 =
       p.rBar * z 0 * alleeFunc p.aBar (z 0) * (1 - z 0 / p.K) -
-        p.A * z 0 * z 1 / (1 + p.hBar * z 0) := by
-  simp [dimTypeIIVectorField]
+        p.A * z 0 * z 1 / (1 + p.hBar * z 0) := by rfl
 
 @[simp]
 theorem dimTypeIIVectorField_apply_one (p : DimTypeIIParams) (z : Fin 2 → ℝ) :
     dimTypeIIVectorField p z 1 =
-      p.epsBar * (p.A * z 0 * z 1 / (1 + p.hBar * z 0)) - p.D * z 1 := by
-  simp [dimTypeIIVectorField]
+      p.epsBar * (p.A * z 0 * z 1 / (1 + p.hBar * z 0)) - p.D * z 1 := by rfl
 
-/-- Non-dimensional Holling type-II ODE vector field (Section 4, eq. 12):
+/-- Non-dimensional Holling type-II ODE vector field (Section 4, eqs. 21a–21b):
 $\dot{x} = x(1 - e^{-ax})(1 - x) - \frac{x y}{1 + h x}$,
 $\dot{y} = \epsilon \frac{x y}{1 + h x} - d y$. -/
 noncomputable def typeIIVectorField (p : TypeIIParams) (z : Fin 2 → ℝ) : Fin 2 → ℝ :=
@@ -627,6 +636,8 @@ theorem dimTypeII_trajectory_iff (p : DimTypeIIParams) (N P : ℝ → ℝ) :
 def eqZero : Fin 2 → ℝ :=
   ![0, 0]
 
+theorem eqZero_def : eqZero = ![0, 0] := by rfl
+
 @[simp]
 theorem eqZero_zero : eqZero 0 = 0 := by
   simp [eqZero]
@@ -638,6 +649,8 @@ theorem eqZero_one : eqZero 1 = 0 := by
 /-- The predator-free boundary equilibrium $E_1 = (1, 0)$. -/
 def eqOne : Fin 2 → ℝ :=
   ![1, 0]
+
+theorem eqOne_def : eqOne = ![1, 0] := by rfl
 
 @[simp]
 theorem eqOne_zero : eqOne 0 = 1 := by
@@ -676,6 +689,9 @@ theorem TypeIParams.yStar_apply (p : TypeIParams) :
 noncomputable def TypeIParams.interiorEq (p : TypeIParams) : Fin 2 → ℝ :=
   ![p.xStar, p.yStar]
 
+theorem TypeIParams.interiorEq_def (p : TypeIParams) :
+    p.interiorEq = ![p.xStar, p.yStar] := by rfl
+
 @[simp]
 theorem TypeIParams.interiorEq_zero (p : TypeIParams) : p.interiorEq 0 = p.xStar := by
   simp [TypeIParams.interiorEq]
@@ -697,7 +713,7 @@ theorem TypeIIParams.epsZero_apply (p : TypeIIParams) : p.epsZero = p.d * (1 + p
 
 /-- Critical Hopf-existence threshold
 $\epsilon_{\mathrm{critical}} = d h \left(1 + \frac{3}{h - 1 + \sqrt{h^2 + h + 1}}\right)$
-for Holling type-II (Section 4, eq. 20). -/
+for Holling type-II (Section 4, eq. 31). -/
 noncomputable def TypeIIParams.epsCritical (p : TypeIIParams) : ℝ :=
   p.d * p.h * (1 + 3 / (p.h - 1 + Real.sqrt (p.h ^ 2 + p.h + 1)))
 
@@ -738,6 +754,9 @@ theorem TypeIIParams.yStar_apply (p : TypeIIParams) :
 /-- Interior fixed point $E^*(x^*, y^*)$ for Holling type-II. -/
 noncomputable def TypeIIParams.interiorEq (p : TypeIIParams) : Fin 2 → ℝ :=
   ![p.xStar, p.yStar]
+
+theorem TypeIIParams.interiorEq_def (p : TypeIIParams) :
+    p.interiorEq = ![p.xStar, p.yStar] := by rfl
 
 @[simp]
 theorem TypeIIParams.interiorEq_zero (p : TypeIIParams) : p.interiorEq 0 = p.xStar := by

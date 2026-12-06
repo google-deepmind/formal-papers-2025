@@ -10,23 +10,27 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_00999.DrawdownExpectation
+public import Papers.arxiv_2509_00999.Defs
 
+import Papers.arxiv_2509_00999.DrawdownExpectation
+import Papers.arxiv_2509_00999.FluctuationIdentities
+import Papers.arxiv_2509_00999.ScaleHJB
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Order.Filter.Basic
 import Mathlib.Order.Interval.Set.Basic
 import Mathlib.Probability.Distributions.Gaussian.Real
+import Mathlib.Tactic.Linter.Style
 
 /-!
 # Smooth-Paste Quintic Mollification and Stopped Itô–Reflection Bounds (`arXiv:2509.00999v1`)
 
 Auxiliary smooth-paste mollification across $a^*$, Gaussian occupation-time estimates, and
 uniform-grid normal-reflection telescoping bounds supporting the HJB verification inequality
-(`Lemma \ref{HJB}`) and optimal expectation identity (`Theorem \ref{thm2}`) in
+(Lemma 1) and optimal expectation identity (Theorem 1) in
 `Papers/arxiv_2509_00999/VerificationAndMain.lean`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -42,6 +46,7 @@ section SmoothPasteMollification
 /-- Quintic Hermite smoothstep polynomial $6 s^5 - 15 s^4 + 10 s^3$ clamped to $[0, 1]$,
 matching $0$ at $s \le 0$ and $1$ at $s \ge 1$ with vanishing first and second derivatives at both
 endpoints. -/
+@[nolint defsWithUnderscore]
 def smoothStep (s : ℝ) : ℝ :=
   if s ≤ 0 then 0 else if s < 1 then 6 * s ^ 5 - 15 * s ^ 4 + 10 * s ^ 3 else 1
 
@@ -242,6 +247,7 @@ private lemma contDiff_two_smoothStep : ContDiff ℝ 2 smoothStep := by
 
 /-- Symmetric quintic Hermite cutoff transition on $[-1, 1]$ defined by
 $\mathrm{blendStep}(u) = \mathrm{smoothStep}((u + 1) / 2)$. -/
+@[nolint defsWithUnderscore]
 def blendStep (u : ℝ) : ℝ :=
   smoothStep ((u + 1) / 2)
 
@@ -328,14 +334,16 @@ private lemma blendStep_bounds (u : ℝ) :
     · norm_num
 
 /-- Immediate exercise branch $K - e^y$ to the left of the optimal stopping barrier $a^*$. -/
+@[nolint defsWithUnderscore]
 def smoothPasteLeft (K y : ℝ) : ℝ :=
   K - Real.exp y
 
 /-- Definitional expansion of `smoothPasteLeft`. -/
-lemma smoothPasteLeft_def (K y : ℝ) : smoothPasteLeft K y = K - Real.exp y := rfl
+lemma smoothPasteLeft_def (K y : ℝ) : smoothPasteLeft K y = K - Real.exp y := by rfl
 
 /-- Scale-function continuation branch to the right of the optimal stopping barrier $a^*$
 for $\overline{x} \le a^* + c$. -/
+@[nolint defsWithUnderscore]
 def smoothPasteRight (r σ K c y : ℝ) : ℝ :=
   let a := optimalBarrier r σ K c
   (K - Real.exp a) * scaleZ r σ (y - a) - (σ ^ 2 / 2) * Real.exp a * scaleW r σ (y - a)
@@ -344,10 +352,12 @@ def smoothPasteRight (r σ K c y : ℝ) : ℝ :=
 lemma smoothPasteRight_def (r σ K c y : ℝ) :
     smoothPasteRight r σ K c y =
       let a := optimalBarrier r σ K c
-      (K - Real.exp a) * scaleZ r σ (y - a) - (σ ^ 2 / 2) * Real.exp a * scaleW r σ (y - a) := rfl
+      (K - Real.exp a) * scaleZ r σ (y - a) - (σ ^ 2 / 2) * Real.exp a * scaleW r σ (y - a) := by
+  rfl
 
 /-- Global piecewise candidate value function extended across $y \le a^*$ and
-$\overline{x} \le a^* + c$ for the smooth-paste mollification argument (`Lemma \ref{HJB}`). -/
+$\overline{x} \le a^* + c$ for the smooth-paste mollification argument (Lemma 1). -/
+@[nolint defsWithUnderscore]
 def smoothPasteGlobal (r σ K c y m : ℝ) : ℝ :=
   if m ≤ optimalBarrier r σ K c + c then
     if y ≤ optimalBarrier r σ K c then smoothPasteLeft K y
@@ -362,11 +372,13 @@ lemma smoothPasteGlobal_def (r σ K c y m : ℝ) :
         if y ≤ optimalBarrier r σ K c then smoothPasteLeft K y
         else smoothPasteRight r σ K c y
       else
-        valueCase2 r σ K c y m := rfl
+        valueCase2 r σ K c y m := by
+  rfl
 
 /-- $C^2$ quintic Hermite smooth-paste mollification $\Psi_\varepsilon(y, m)$ smoothing the
 second-derivative jump of `smoothPasteGlobal` across $y = a^*$ on
 $(a^* - \varepsilon, a^* + \varepsilon)$. -/
+@[nolint defsWithUnderscore]
 def smoothPasteMoll (r σ K c ε y m : ℝ) : ℝ :=
   let a := optimalBarrier r σ K c
   let hL := smoothPasteLeft K y
@@ -381,7 +393,8 @@ lemma smoothPasteMoll_def (r σ K c ε y m : ℝ) :
       let hL := smoothPasteLeft K y
       let hR := smoothPasteRight r σ K c y
       let gε := hL + blendStep ((y - a) / ε) * (hR - hL)
-      if m ≤ a + c then gε else valueCase2 r σ K c y m + (gε - hR) := rfl
+      if m ≤ a + c then gε else valueCase2 r σ K c y m + (gε - hR) := by
+  rfl
 
 private lemma smoothPaste_diff_taylor_bounds {r σ K c : ℝ}
     (hr : 0 < r) (hσ : 0 < σ) :
@@ -428,11 +441,13 @@ private lemma smoothPaste_diff_taylor_bounds {r σ K c : ℝ}
     field_simp [hσ2]; ring
   have hd2_cont : Continuous d₂ := by
     dsimp only [d₂]
-    have hWd : Continuous (scaleWDeriv r σ) := continuous_const.mul
-      (Real.continuous_exp.sub
+    have hWd : Continuous (scaleWDeriv r σ) := by
+      simp_rw [funext (scaleWDeriv_def r σ)]
+      exact continuous_const.mul (Real.continuous_exp.sub
         (continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul continuous_id))))
-    have hWdd : Continuous (scaleWSecondDeriv r σ) := continuous_const.mul
-      (Real.continuous_exp.sub
+    have hWdd : Continuous (scaleWSecondDeriv r σ) := by
+      simp_rw [funext (scaleWSecondDeriv_def r σ)]
+      exact continuous_const.mul (Real.continuous_exp.sub
         (continuous_const.mul (Real.continuous_exp.comp (continuous_const.mul continuous_id))))
     exact ((continuous_const.mul (continuous_const.mul
       (hWd.comp (continuous_id.sub continuous_const)))).sub
@@ -595,10 +610,12 @@ private lemma smoothPasteLeftRight_moll_bounds {r σ K c M₂ ε : ℝ}
   have hhL_cd : ContDiff ℝ 2 hL_fn := contDiff_const.sub Real.contDiff_exp
   have hhR_cd : ContDiff ℝ 2 hR_fn := by
     have hs : ContDiff ℝ 2 (fun u : ℝ ↦ u - a) := contDiff_id.sub contDiff_const
-    have hZ : ContDiff ℝ 2 (fun u : ℝ ↦ scaleZ r σ (u - a)) :=
-      ((contDiff_const.mul hs).exp.sub (contDiff_const.mul hs.exp)).div_const _
-    have hW : ContDiff ℝ 2 (fun u : ℝ ↦ scaleW r σ (u - a)) :=
-      contDiff_const.mul (hs.exp.sub (contDiff_const.mul hs).exp)
+    have hZ : ContDiff ℝ 2 (fun u : ℝ ↦ scaleZ r σ (u - a)) := by
+      simp_rw [scaleZ_def]
+      exact ((contDiff_const.mul hs).exp.sub (contDiff_const.mul hs.exp)).div_const _
+    have hW : ContDiff ℝ 2 (fun u : ℝ ↦ scaleW r σ (u - a)) := by
+      simp_rw [scaleW_def]
+      exact contDiff_const.mul (hs.exp.sub (contDiff_const.mul hs).exp)
     exact (contDiff_const.mul hZ).sub (contDiff_const.mul hW)
   have hblend_cd : ContDiff ℝ 2 blendStep := contDiff_two_blendStep
   let θε : ℝ → ℝ := fun u ↦ blendStep ((u - a) / ε)
@@ -891,10 +908,12 @@ lemma smoothPasteMoll_properties {r σ K c a₀ b₀ : ℝ}
   have hhL_cd : ContDiff ℝ 2 hL_fn := contDiff_const.sub Real.contDiff_exp
   have hhR_cd : ContDiff ℝ 2 hR_fn := by
     have hs : ContDiff ℝ 2 (fun u : ℝ ↦ u - a) := contDiff_id.sub contDiff_const
-    have hZ : ContDiff ℝ 2 (fun u : ℝ ↦ scaleZ r σ (u - a)) :=
-      ((contDiff_const.mul hs).exp.sub (contDiff_const.mul hs.exp)).div_const _
-    have hW : ContDiff ℝ 2 (fun u : ℝ ↦ scaleW r σ (u - a)) :=
-      contDiff_const.mul (hs.exp.sub (contDiff_const.mul hs).exp)
+    have hZ : ContDiff ℝ 2 (fun u : ℝ ↦ scaleZ r σ (u - a)) := by
+      simp_rw [scaleZ_def]
+      exact ((contDiff_const.mul hs).exp.sub (contDiff_const.mul hs.exp)).div_const _
+    have hW : ContDiff ℝ 2 (fun u : ℝ ↦ scaleW r σ (u - a)) := by
+      simp_rw [scaleW_def]
+      exact contDiff_const.mul (hs.exp.sub (contDiff_const.mul hs).exp)
     exact (contDiff_const.mul hZ).sub (contDiff_const.mul hW)
   obtain ⟨CL0, hCL0⟩ := isCompact_Icc.exists_bound_of_continuousOn
     hhL_cd.continuous.continuousOn (s := Icc a₀ b₀)

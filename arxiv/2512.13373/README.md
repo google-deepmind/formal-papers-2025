@@ -60,6 +60,11 @@ The notes below record factual mathematical discrepancies identified in the comp
   ```
 - **Formalization resolution**: The external non-emptiness theorem for $\mathrm{Crit}^+(\mathcal{A}^{H_0 - h}_{q_0, q_1})$ is proved unconditionally in `PaperLib` as `RabinowitzFloer.exists_posCrit_planarCoriolis_sub_of_ne` under the exact hypothesis $q_0 \neq q_1$. Both Theorem 1.1 (`thm_existenceOfChords`) and Theorem 1.3 (`thm_chords3BD`) remain unconditionally valid for all $q_0, q_1 \in \mathbb{R}^2$ (with $|q_0|, |q_1| \le R_1$ in Theorem 1.1): when $q_0 \neq q_1$ the proof invokes `RabinowitzFloer.exists_posCrit_planarCoriolis_sub_of_ne`, and when $q_0 = q_1$ the proof constructs an explicit constant zero-time Reeb chord $(\mathrm{const}(q_0, p_0), 0)$ inside $H^{-1}(c) \cap T^*_{q_0}\mathbb{R}^2 \subseteq T^*B(R_1)$ via the intermediate value theorem (`RabinowitzFloer.isCotangentReebChord_const_zero`), which is a critical point of action $0$.
 
+### 3. Explicit Positivity of the Ball Radius $R_1$ (`main2.tex:112, 176, 192`)
+
+- **Source location**: `main2.tex`, Theorem 1.1 (line 112), Proposition 1.2 (line 128), Proposition 2.1 (line 176), Lemma 2.2 (lines 184, 192), and Lemma 2.3 (line 218).
+- **Note**: The source paper denotes by $B(R_1)$ a ball in $\mathbb{R}^2$ of radius $R_1$ centered at the origin and divides by $r \ge R_1$ in exterior polar-coordinate estimates (`main2.tex:192`), implicitly assuming $R_1 > 0$. In Lean, `lem_energy`, `lem_energy_source_threshold`, `lem_empty`, `prop_rotBound`, `lem_noMax`, `prop_chords`, and `thm_existenceOfChords` record this implicit ball-radius positivity assumption explicitly as `(hR₁ : 0 < R₁)` (and `thm_chords3BD` discharges it from $R_1 \ge 2(1 - \mu) \ge 1$).
+
 ## Source & Attribution
 
 - **Title**: *Two-boost problem for the Newtonian potential at the infinity*
@@ -88,4 +93,3 @@ Every declaration in `Papers.arxiv_2512_13373`—including all internal lemmas a
 | `Papers/arxiv_2512_13373/CompactPerturbation.lean` | Section 2.2 (Equation (2.6), Lemma 2.7) | `poissonBracket_perturbedHam_norm`, `poissonBracket_perturbedHam_twice_norm`, `poissonBracket_perturbedHam_angMom`, `lem_emptySet` |
 | `Papers/arxiv_2512_13373/ChordExistence.lean` | Section 2.2 (Lemma 2.8) & Section 1 (Proposition 1.2, Theorem 1.1) | `lem_noMax`, `prop_chords`, `thm_existenceOfChords` |
 | `Papers/arxiv_2512_13373/ThreeBodyProblem.lean` | Section 1 (Equations (1.4), (1.8), Theorem 1.3) & Section 2.3 | `threeBodyPotential`, `threeBodyPotential_polarPt`, `threeBodyRadius`, `threeBodyDecayConst`, `threeBodyPotential_le_div`, `threeBodyPotential_virial`, `thm_chords3BD`, `regularizedThreeBodyPotential`, `regularizedThreeBodyPotential_admissible`, `thm_chords3BD_nonvacuous` |
-| `Papers/arxiv_2512_13373.lean` | Root export | Exports all modules above inside `namespace Papers.arxiv_2512_13373` |

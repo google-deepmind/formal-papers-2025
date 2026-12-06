@@ -17,9 +17,9 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Tactic.FinCases
 
 /-!
-# Binary Order-1 MambaZero Representation Theorem (`thm:binary`)
+# Binary Order-1 MambaZero Representation Theorem (Theorem 4)
 
-Formalizes the constructive proof of Theorem `\label{thm:binary}` (`appendix.tex:158-164`,
+Formalizes the constructive proof of Theorem 4 (`appendix.tex:158-164`,
 proof `appendix.tex:165-405`; also discussed in `theory.tex:77-78`) from `arXiv:2502.10178v2`
 for the `d = N = 2, e = 1, w = 2` binary `MambaZeroParams 2 1 2 2` model with `w_C = 1`
 (`convC _ 1 = 0`), including the explicit parameter family `order1Witness β ε`, algebraic
@@ -41,11 +41,11 @@ Conjecture `conj:orderk` (and the zero-padded `d = N = 4` corollary) was removed
 ## Source correspondence
 
 From `arXiv:2502.10178v2`:
-- `appendix.tex` (`\label{sec:proof-binary}`, `\label{thm:binary}` at `appendix.tex:158-164`,
+- `appendix.tex` (`Appendix C.3`, Theorem 4 at `appendix.tex:158-164`,
   proof `appendix.tex:165-405`): explicit `d = N = 2, e = 1, w = 2` binary parameter construction
   with `w_C = 1`, hidden state and logit expansions, positivity, and `KL ≤ ε` bound.
-- `theory.tex` (`\label{sec:proof_sketch}`, `theory.tex:77-78`): binary dimension reduction
-  (`d = S = 2`) pointing to `\label{thm:binary}` (`conj:orderk` removed in `v2`).
+- `theory.tex` (`Section 4.2.1`, `theory.tex:77-78`): binary dimension reduction
+  (`d = S = 2`) pointing to Theorem 4 (`conj:orderk` removed in `v2`).
 
 ## Formalization notes
 

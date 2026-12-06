@@ -14,10 +14,10 @@ public import PaperLib.Computability.Complexity.CookLevin.Reduction
 public import PaperLib.Computability.Complexity.Partition
 public import PaperLib.Computability.Complexity.KarpReduction.Basic
 public import PaperLib.Computability.Complexity.PolynomialTime.ArrayMachine
-public import Papers.arxiv_2510_17551.Model
 public import Papers.arxiv_2510_17551.ProductGridDP
 public import Papers.arxiv_2510_17551.ExponentialLabels
 
+import Papers.arxiv_2510_17551.Model
 import PaperLib.Computability.Complexity.BinaryNat
 import PaperLib.Computability.Complexity.PolynomialTime.Basic
 import PaperLib.Computability.Complexity.PolynomialTime.Composition
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Single-Compartment Zero-Inert Menu Hardness
 
-Section 6 (Subsection 6.3, Theorem `thm:compartment-hardness`) of Benjamin Marsh, *The
+Section 5 (Subsection 5.4, Theorem `thm:compartment-hardness`) of Benjamin Marsh, *The
 Algorithmic Geometry of Decompression Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Main declarations
@@ -58,7 +58,7 @@ Algorithmic Geometry of Decompression Schedules* (`arXiv:2510.17551`), under sta
 
 ## Source correspondence
 
-* `main.tex`: Section 6.3 (`thm:compartment-hardness`).
+* `main.tex`: Section 5.4 (`thm:compartment-hardness`).
 -/
 
 public section

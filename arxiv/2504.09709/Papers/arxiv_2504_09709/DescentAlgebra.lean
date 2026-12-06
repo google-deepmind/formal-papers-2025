@@ -65,6 +65,7 @@ open Finset
 section ContingencyMatrices
 
 /-- The list of nonzero (positive) entries of a row vector `v : Fin q → ℕ`, in index order. -/
+@[nolint defsWithUnderscore]
 def rowNonzeroList {q : ℕ} (v : Fin q → ℕ) : List ℕ+ :=
   (List.finRange q).filterMap fun c ↦ if h : 0 < v c then some (Nat.toPNat (v c) h) else none
 
@@ -96,6 +97,7 @@ theorem compWeight_rowNonzeroList {q : ℕ} (v : Fin q → ℕ) :
 
 /-- The reduced reading word of a matrix `M : Matrix (Fin p) (Fin q) ℕ`: row-major concatenation
 of its positive entries. -/
+@[nolint defsWithUnderscore]
 def reducedReadingWord {p q : ℕ} (M : Matrix (Fin p) (Fin q) ℕ) : List ℕ+ :=
   ((List.finRange p).map fun r ↦ rowNonzeroList (M r)).flatten
 
@@ -153,6 +155,7 @@ private theorem map_val_reducedReadingWord_cast {p₁ p₂ q₁ q₂ : ℕ} (hp 
 /-- Reindex a canonical `DescentAlgebra.NonnegCompMatrix (toComp n J) (toComp n I)` to a matrix
 indexed by `(DualEquivalence.descentSetToComp n I).length` rows and
 `(DualEquivalence.descentSetToComp n J).length` columns. -/
+@[nolint defsWithUnderscore]
 noncomputable def reindexedMat {n : ℕ} {I J : Finset (Fin (n - 1))}
     (M' : DescentAlgebra.NonnegCompMatrix (toComp n J) (toComp n I)) :
     Matrix (Fin (DualEquivalence.descentSetToComp n I).length)
@@ -178,6 +181,7 @@ private theorem map_val_reducedReadingWord_reindexedMat {n : ℕ} {I J : Finset 
 /-- A matrix `M` belongs to `\mathbb{N}^{I, J}_K` (`IsContingencyMatrix n I J K M`) if it is
 the reindexing of a canonical `M' : DescentAlgebra.NonnegCompMatrix (toComp n J) (toComp n I)`
 satisfying `M'.readComp = toComp n K`. -/
+@[nolint defsWithUnderscore]
 def IsContingencyMatrix (n : ℕ) (I J K : Finset (Fin (n - 1)))
     (M : Matrix (Fin (DualEquivalence.descentSetToComp n I).length)
       (Fin (DualEquivalence.descentSetToComp n J).length) ℕ) : Prop :=
@@ -226,6 +230,7 @@ theorem isContingencyMatrix_iff {n : ℕ} {I J K : Finset (Fin (n - 1))}
     exact ⟨M', hK, hM'⟩
 
 /-- Decidability of `IsContingencyMatrix`. -/
+@[nolint defsWithUnderscore]
 noncomputable instance instDecidableIsContingencyMatrix (n : ℕ) (I J K : Finset (Fin (n - 1)))
     (M : Matrix (Fin (DualEquivalence.descentSetToComp n I).length)
       (Fin (DualEquivalence.descentSetToComp n J).length) ℕ) :
@@ -234,6 +239,7 @@ noncomputable instance instDecidableIsContingencyMatrix (n : ℕ) (I J K : Finse
 
 /-- The finite set `\mathbb{N}^{I, J}_K` of contingency matrices for `(I, J, K)`, defined
 directly from `DescentAlgebra.NonnegCompMatrix (toComp n J) (toComp n I)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def contingencyMatrices (n : ℕ) (I J K : Finset (Fin (n - 1))) :
     Finset (Matrix (Fin (DualEquivalence.descentSetToComp n I).length)
       (Fin (DualEquivalence.descentSetToComp n J).length) ℕ) :=
@@ -250,6 +256,7 @@ theorem mem_contingencyMatrices_iff {n : ℕ} {I J K : Finset (Fin (n - 1))}
 
 /-- Canonical equivalence between `contingencyMatrices n I J K` and the subset of
 `DescentAlgebra.NonnegCompMatrix (toComp n J) (toComp n I)` reading to `toComp n K`. -/
+@[nolint defsWithUnderscore]
 noncomputable def contingencyMatrixEquiv (n : ℕ) (I J K : Finset (Fin (n - 1))) :
     {M // M ∈ contingencyMatrices n I J K} ≃
       {M' : DescentAlgebra.NonnegCompMatrix (toComp n J) (toComp n I) //
@@ -343,6 +350,7 @@ end ContingencyMatrices
 section DescentSubmoduleAndCoeffB
 
 /-- The `k`-submodule of `k S_n` spanned by the canonical `DescentAlgebra.bElem k` basis. -/
+@[nolint defsWithUnderscore]
 noncomputable def descentSubmodule (k : Type*) [Ring k] (n : ℕ) :
     Submodule k (MonoidAlgebra k (Equiv.Perm (Fin n))) :=
   Submodule.span k (Set.range (DescentAlgebra.bElem k (n := n)))
@@ -376,6 +384,7 @@ theorem mem_descentSubmodule_iff_coeff_eq (k : Type*) [Ring k] (n : ℕ)
   rw [descentSubmodule_eq_span_basisD, mem_span_basisD_iff_coeff_eq]
 
 /-- The family `(basisB k n I)` as a `k`-basis of `descentSubmodule k n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def descentBasisB (k : Type*) [Ring k] (n : ℕ) :
     Module.Basis (Finset (Fin (n - 1))) k (descentSubmodule k n) :=
   (Module.Basis.span (linearIndependent_basisB k n)).map
@@ -394,6 +403,7 @@ theorem descentBasisB_apply (k : Type*) [Ring k] (n : ℕ) (I : Finset (Fin (n -
 
 /-- The `k`-linear functional `[\mathbf{B}_K] f` extracting the `B_K`-coordinate on the descent
 algebra via inclusion-exclusion on representative permutations for each descent set. -/
+@[nolint defsWithUnderscore]
 noncomputable def coeffB (k : Type*) [Ring k] (n : ℕ) (K : Finset (Fin (n - 1))) :
     MonoidAlgebra k (Equiv.Perm (Fin n)) →ₗ[k] k where
   toFun f := ∑ J ∈ Finset.univ.filter (K ⊆ ·),
@@ -514,6 +524,7 @@ section DescentSubalgebra
 
 /-- Solomon's descent subalgebra `\Sigma_n \subseteq k S_n`, defined directly as
 `DescentAlgebra.descentSubalgebra k n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def descentSubalgebra (k : Type*) [CommRing k] (n : ℕ) :
     Subalgebra k (MonoidAlgebra k (Equiv.Perm (Fin n))) :=
   DescentAlgebra.descentSubalgebra k n

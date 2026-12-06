@@ -1,15 +1,5 @@
 module
 
-/- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Gavin Robertson, "Spectral Properties of
-   the Gramian of Finite Ultrametric Spaces", arXiv:2504.14840,
-   https://arxiv.org/abs/2504.14840v1. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
--/
-
 /-
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Gavin Robertson, "Spectral Properties of the
@@ -83,7 +73,7 @@ identifying $\lambda_{\min}(G_p(X))$ with $\Gamma_S(p)$ for the Gramian allowabl
     `mem_eigenspace_gramian_zero_iff`, `finrank_eigenspace_gramian_zero`).
   - Section 2: Definition 2.1 (`weightVectors`),
     Definition 2.2 (`IsAllowableSet`), Definition 2.3 (`gamma`, `gapFun`),
-    and Corollary 2.4 (`\label{Min Eigenvalue Formula}`, `gramianAllowableSet`,
+    and Corollary 2.4 (lines 145–153, `gramianAllowableSet`,
     `isAllowableSet_gramianAllowableSet`,
     `gapFun_gramianAllowableSet_eq_minEigenvalue`).
   - Section 5, lines 277–291 algebraic infrastructure:

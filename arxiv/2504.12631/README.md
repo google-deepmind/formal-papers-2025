@@ -22,36 +22,38 @@ LaTeX source (`main.tex`, `arXiv:2504.12631v1`), including:
 embedded submanifolds as regular constraint zero loci (plus the bridge to
 `Manifold.IsEmbeddedSubmanifold`), the second fundamental form, global geodesic existence and
 uniqueness, the exponential map `geoExp`, Lemma 1, geodesic Lemma 4, Theorem 1, the Exponential
-Euler--Maruyama (`Exp-EM`) scheme, Brownian grid-oscillation estimates, Lemma 2, Lemma 3, Theorem 2
-(strong convergence order $(1 - \varepsilon)/2$), codimension-$1$ and compact-manifold corollaries,
+Euler--Maruyama (`Exp-EM`) scheme (both Algorithm 1's right-endpoint interpolation `expEMPathAlg1`
+and Appendix C's adapted left-endpoint interpolation `expEMPath`), Brownian grid-oscillation
+estimates, Lemma 2, Lemma 3, Theorem 2 (strong convergence order $(1 - \varepsilon)/2$ for both
+`expEMPath` and `expEMPathAlg1`), codimension-$1$ and compact-manifold corollaries,
 the spherical Brownian motion Stratonovich-to-Itô SDE (`eq:BW-ISDE`), the multidimensional $C^2$
 manifold Itô formula (`eq:def_ST`), the Section 6.2 benchmark observable
-$f(x) = \frac{1}{2}x_{n+1}^2$, the closed-form spherical exponential map, and a simultaneous
-joint-hypothesis witness on the curved sphere $\mathcal{S}^{n+1}$ over canonical Wiener space
-`MultiWienerSpace (Fin 1)`. Numerical Monte Carlo / baseline execution plots in Section 6.2–6.3
-(Figs. 1–3) lie outside the analytical theorem scope. Three mathematical discrepancies identified in
-the compiled source are documented with compiling counterexamples and repaired theorems in
-[Formalization Notes](#formalization-notes).
+$f(x) = \frac{1}{2}x_{n+1}^2$, the closed-form spherical exponential map, and simultaneous
+joint-hypothesis witnesses for both interpolations on the curved sphere $\mathcal{S}^{n+1}$ over
+canonical Wiener space `MultiWienerSpace (Fin 1)`. Numerical Monte Carlo / baseline execution plots
+in Section 6.2–6.3 (Figs. 1–3) lie outside the analytical theorem scope. Mathematical discrepancies
+and minor display-convention adjustments identified in the compiled source are documented with
+compiling counterexamples and repaired theorems in [Formalization Notes](#formalization-notes).
 
 ## Module Map
 
 | Module | Source Coverage | Summary |
 | :--- | :--- | :--- |
-| [`Papers.arxiv_2504_12631`](Papers/arxiv_2504_12631/) | Root export | Re-exports all fourteen paper modules |
+| [`Papers.arxiv_2504_12631`](Papers/arxiv_2504_12631/) | Package root | Fourteen leaf modules under `Papers.arxiv_2504_12631` |
 | [`EmbeddedManifold`](Papers/arxiv_2504_12631/EmbeddedManifold.lean) | Sections 2.1–2.2, 4 (Assumptions 3–4) | Regular zero loci, normal/tangent projections, second fundamental form, `HasGradLowerBound`, `HasNormalCoercivity`, `HasHigherDerivBounds` |
 | [`GeodesicExp`](Papers/arxiv_2504_12631/GeodesicExp.lean) | Section 2.2 | Geodesic ODE characterization, manifold invariance, global existence/uniqueness, `geoCurve` and `geoExp` |
 | [`ExpApproximation`](Papers/arxiv_2504_12631/ExpApproximation.lean) | Section 4 (Lemma 1, Theorem 1), Appendices A–B (Lemma 4) | Second fundamental form bound, geodesic Lemma 4 with `repairedApproxConstC3`, third-order `geoExp` Taylor bound |
 | [`Errata`](Papers/arxiv_2504_12631/Errata.lean) | Sections 4, Appendices A–B | Compiling counterexamples for codimension $m \ge 2$, omitted geodesic hypothesis in Lemma 4, and factor $3$ in `eq:lem4-nor` |
 | [`BrownianGridModulus`](Papers/arxiv_2504_12631/BrownianGridModulus.lean) | Section 5, Appendix C ($\Delta_f$) | Uniform grid oscillation functional `gridOsc` and $\mathcal{O}(\delta^{1-\varepsilon})$ $L^2$ tail/moment bound |
-| [`SdeAndScheme`](Papers/arxiv_2504_12631/SdeAndScheme.lean) | Sections 3.1, 4, 5 | Stratonovich-to-Itô SDE `IsManifoldSDESolution`, `geoExp` Borel measurability, `Exp-EM` scheme `expEMPath`, auxiliary process `auxProcess` |
+| [`SdeAndScheme`](Papers/arxiv_2504_12631/SdeAndScheme.lean) | Sections 3.1, 4, 5 | Stratonovich-to-Itô SDE `IsManifoldSDESolution`, `geoExp` Borel measurability, `Exp-EM` schemes `expEMPathAlg1` and `expEMPath`, auxiliary process `auxProcess` |
 | [`StepErrorDecomposition`](Papers/arxiv_2504_12631/StepErrorDecomposition.lean) | Appendix C | Four-term stepwise decomposition `E^a_k`--`E^d_k`, grid telescoping identity, continuous `[0, T]` supremum bound |
 | [`StepErrorMartingale`](Papers/arxiv_2504_12631/StepErrorMartingale.lean) | Appendix C (`eq:c1`--`eq:c2`) | Discrete filtration `gridFiltration`, Gaussian moments, Doob maximal $L^2$ bounds for `E^b_k`, `E^c_k`, `E^d_k` |
 | [`StepDiscretizationError`](Papers/arxiv_2504_12631/StepDiscretizationError.lean) | Section 5, Appendix C (Lemma 2, `eq:c3`) | Sixth-moment `stepErrA` bound and Lemma 2 ($\mathcal{O}(\delta^{1-\varepsilon})$ bound for `expEMPath - auxProcess`) |
 | [`SphereGeometry`](Papers/arxiv_2504_12631/SphereGeometry.lean) | Sections 2.1, 4, 6.1–6.2 | `Manifold.IsEmbeddedSubmanifold` bridge, compactness sufficiency, closed-form geometry, geodesics, `geoExp`, and SDE coefficients on $\mathcal{S}^n$ |
-| [`Convergence`](Papers/arxiv_2504_12631/Convergence.lean) | Sections 3.2, 5 (Lemma 3, Theorem 2) | Grönwall stability (Lemma 3), Theorem 2 (`thm:cov-rate`, strong order $(1 - \varepsilon)/2$), codimension-$1$ and compact-manifold corollaries |
+| [`Convergence`](Papers/arxiv_2504_12631/Convergence.lean) | Sections 3.2, 5 (Lemma 3, Theorem 2) | Grönwall stability (Lemma 3), Theorem 2 (`thm:cov-rate`, strong order $(1 - \varepsilon)/2$) for both `expEMPath` and `expEMPathAlg1`, codimension-$1$ and compact-manifold corollaries |
 | [`ManifoldItoApprox`](Papers/arxiv_2504_12631/ManifoldItoApprox.lean) | Section 6.1 support | Dyadic $C^2$ Taylor bound, quadratic-variation martingale difference bound, and $L^1$ Riemann-sum convergence |
 | [`ManifoldItoFormula`](Papers/arxiv_2504_12631/ManifoldItoFormula.lean) | Section 6.1 | Gradient-diffusion `BrownianIntegrable` tangent pairings and multidimensional $C^2$ manifold Itô formula (via Mathlib `gradient` and `ProbabilityTheory.hessianMatrix`) |
-| [`SphereBrownian`](Papers/arxiv_2504_12631/SphereBrownian.lean) | Sections 6.1–6.2 | Spherical Brownian Itô formula (`eq:def_ST`), observable $\frac{1}{2}x_{n+1}^2$, and curved-sphere $\mathcal{S}^{n+1}$ joint-hypothesis witness |
+| [`SphereBrownian`](Papers/arxiv_2504_12631/SphereBrownian.lean) | Sections 6.1–6.2 | Spherical Brownian Itô formula (`eq:def_ST`), observable $\frac{1}{2}x_{n+1}^2$, and curved-sphere $\mathcal{S}^{n+1}$ joint-hypothesis witnesses |
 
 ## Shared Upstream Foundations
 
@@ -160,3 +162,39 @@ together with the repaired formulation.
   $L_2 = 1, L_3 = 1/100$), at $x_0 = (5/12, 13/12)$ and $u_0 = (13/12, 5/12)$ along `geoCurve`,
   $\|(\frac{d}{dt}\Pi_{\gamma(t)}(\gamma'(t), \gamma'(t))|_{t=0})^\perp\| = \frac{1010880}{912673}\|u_0\|^3 > \frac{101}{100}\|u_0\|^3 = \sqrt{m}\frac{L_3 + C_2 L_2}{L_1}\|u_0\|^3$
   (`not_eq_lem4_nor_missing_factor_three`).
+
+### 4. Algorithm 1 right-endpoint path vs. Appendix C adapted path (`alg:exp-eu`, line 253 vs. lines 573–577)
+
+- **Compiled source**: Algorithm 1 (`alg:exp-eu`, `main.tex:253`) outputs the piecewise-constant
+  trajectory $\hat{x}(t) = \hat{x}_m$ on $((m - 1)\delta, m\delta]$ (with $\hat{x}(0) = x_0$),
+  whereas the Appendix C proof (`main.tex:573-577`) decomposes $\hat{x}(t) - x_\delta(t)$ on
+  $[m\delta, (m + 1)\delta)$ using the adapted left-endpoint value $\hat{x}_m$.
+- **Formalization**: Both paths are formalized in [`SdeAndScheme.lean`](Papers/arxiv_2504_12631/SdeAndScheme.lean):
+  `expEMPathAlg1` matches Algorithm 1 (`main.tex:253`) literally on $((m - 1)\delta, m\delta]$, while
+  `expEMPath` matches Appendix C (`main.tex:573-577`) on $[m\delta, (m + 1)\delta)$. Because adjacent
+  iterates differ by at most $2 C \delta + C \sum_{j=1}^d \mathrm{gridOsc}(W_j, T, M)$
+  (`norm_expEMIterate_succ_sub_le`), [`Convergence.lean`](Papers/arxiv_2504_12631/Convergence.lean) proves
+  Theorem 2 (`thm:cov-rate`, strong convergence order $(1 - \varepsilon)/2$) for **both**
+  `expEMPath` (`strongOrder_expEMPath_sub_sol_le`, `_of_one`, `_of_isCompact`) and `expEMPathAlg1`
+  (`strongOrder_expEMPathAlg1_sub_sol_le`, `_of_one`, `_of_isCompact`), with curved-sphere
+  $\mathcal{S}^{n+1}$ witnesses for both (`greatCircle_strongOrder_expEMPath_le` and
+  `greatCircle_strongOrder_expEMPathAlg1_le` in [`SphereBrownian.lean`](Papers/arxiv_2504_12631/SphereBrownian.lean)).
+
+### 5. Boundedness display typo in Assumption 2 and minor Appendix C display slips (lines 220, 556, 561, 568–570, 607, 611, 620–621)
+
+- **Compiled source**: Assumption 2 (`main.tex:220`) states in prose that $\alpha_s, \alpha_d, \alpha_j$
+  are bounded on $\mathcal{M}$ while printing $\max_{\mathcal{I} \in \{s, d, j\}} \|\alpha_s(x)\| \le C$.
+  In Appendix C, several intermediate displays contain minor typographical slips: omitted
+  $\hat{x}_k$ in $E_k^a$ (`main.tex:556`), omitted factor $1/2$ in the quadratic normal term
+  (`main.tex:561`), index typo $\Pi(\alpha_j, \alpha_k)$ (`main.tex:568`), omitted factor $2$ in the
+  cross term and spurious $\sum_j \dots \epsilon_{j,k}$ on the deterministic $\delta^2$ drift term
+  (`main.tex:569-570`), reversed sign in $x_\delta(m\delta) - x_\delta(t)$ (`main.tex:576-577`),
+  unscaled factor $3$ / $12 d C_2 C^2$ and $E_k^\delta$ typo in `eq:c2` (`main.tex:607, 611`), and
+  $\mathbb{E}[\|E_k\|]^2$ / $C_3$ instead of $\mathbb{E}[\|E_k^a\|^2]$ / $C_3^2$ (`main.tex:620-621`).
+- **Repair**: `HasCoeffBound` in [`SdeAndScheme.lean`](Papers/arxiv_2504_12631/SdeAndScheme.lean)
+  uniformly bounds $\alpha_s, \alpha_d$, and all $\alpha_j$ by $C$, and
+  [`StepErrorDecomposition.lean`](Papers/arxiv_2504_12631/StepErrorDecomposition.lean),
+  [`StepErrorMartingale.lean`](Papers/arxiv_2504_12631/StepErrorMartingale.lean), and
+  [`StepDiscretizationError.lean`](Papers/arxiv_2504_12631/StepDiscretizationError.lean) prove the
+  exact algebraic identities and $L^2$ Doob/Taylor bounds (including the $d^4 (C_2 C^2)^2 T \delta$
+  bound for `stepErrC` and the $C_3^2$ bound for `stepErrA`).

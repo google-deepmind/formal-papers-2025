@@ -21,8 +21,8 @@ import PaperLib.Optimization.FirstOrder.ConvexGradient
 /-!
 # Robustness of Adaptive Feedback-Feedforward Gradient Descent
 
-Section 3.3 and Appendix proof of Lemma 4 of Andrea
-Iannelli, "Adaptive control mechanisms in gradient descent algorithms" (`arXiv:2508.19100`),
+Section 3.3 and Appendix proof of Lemma 3 of Andrea
+Iannelli, "Adaptive control mechanisms in gradient descent algorithms" (`arXiv:2508.19100v1`),
 under standard Lean axioms:
 
 1. **Small perturbation regime** ($a_k \in (\gamma_k, 1)$): scaled parameter sequence
@@ -30,10 +30,10 @@ under standard Lean axioms:
    $\tilde{\alpha}_k^{(2)}$, equivalence with `IsAFFGDStepSeq` under $(\tilde{\gamma}_k)$, and
    full convergence transfer (optimality-gap monotonicity and rate, Lyapunov decrease,
    gradient-norm and iterate convergence).
-2. **Large perturbation regime** ($a_k \in (0, \gamma_k]$): Lemma 4 establishing the one-step
+2. **Large perturbation regime** ($a_k \in (0, \gamma_k]$): Lemma 3 establishing the one-step
    inequality for `lyapunovPerturbed` in any real Hilbert space, together with Lyapunov
    monotonicity and uniform iterate boundedness under the stepsize growth restriction
-   `\label{GD_LF_local_smooth_pert_stepsize_2}` even when $L_k \alpha_k > 1$.
+   Eq. `(23)` (`main.tex:380`) even when $L_k \alpha_k > 1$.
 3. **Joint non-vacuity witnesses** on $\mathbb{R}$ for both the small-perturbation and
    large-perturbation ($L_k \alpha_k > 1$ for all $k$) regimes.
 
@@ -62,14 +62,14 @@ under standard Lean axioms:
 
 ## Formalization Notes
 
-In `\label{GD_LF_local_smooth_pert_candidate}` (`main.tex:370`), the candidate Lyapunov function
+In Lemma 3 Eq. `(21)` (`main.tex:369-370`), the candidate Lyapunov function
 $V^{\mathrm{p}}_k(x^\star)$ is written with first-power ratio $\alpha_{k-1}/\alpha_k$, whereas
 `main.tex:724` requires the squared ratio $\alpha_{k-1}^2/\alpha_k^2$ (`lyapunovPerturbed` in
-`Defs.lean`). The literal statement in `main.tex:374` holds
+`Defs.lean`). The literal statement in Eq. `(22)` (`main.tex:374`) holds
 for `lyapunovPerturbed`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology
 open PaperLib.Optimization.FirstOrder
@@ -81,6 +81,7 @@ section SmallPerturbationDefs
 
 /-- Scaled tuning sequence $\tilde{\gamma}_k \coloneqq \gamma_k / a_k$ for perturbed AFFGD
 (`main.tex:342`). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def scaledGamma (γ a : ℕ → ℝ) (k : ℕ) : ℝ :=
   γ k / a k
 
@@ -119,8 +120,10 @@ theorem scaledGamma_mem_Ioo {γ a : ℕ → ℝ} {k : ℕ} (hγ : γ k ∈ Ioo (
 
 /-- Perturbed first upper bound $\tilde{\alpha}_k^{(1)} \coloneqq \gamma_k / (a_k L_k)$
 (`main.tex:338`). -/
-noncomputable def perturbedBound1 {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [CompleteSpace E] (f : E → ℝ) (x : ℕ → E) (γ a : ℕ → ℝ) (k : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def perturbedBound1 {E : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [CompleteSpace E] (f : E → ℝ) (x : ℕ → E) (γ a : ℕ → ℝ)
+    (k : ℕ) : ℝ :=
   γ k / (a k * seqLocalSmoothness f x k)
 
 /-- Defining equality for `perturbedBound1`. -/
@@ -143,7 +146,9 @@ theorem perturbedBound1_eq_affgdBound1 {E : Type*} [NormedAddCommGroup E]
 /-- Tightened perturbed growth bound
 $\tilde{\alpha}_k^{(2)} \coloneqq \frac{\alpha_{k-1}}{\tilde{\gamma}_k^2}
 \frac{1 - \tilde{\gamma}_k^2}{1 - \tilde{\gamma}_{k-1}^2}$ (`main.tex:345`). -/
-noncomputable def perturbedBound2 (α_init γ_init a_init : ℝ) (α γ a : ℕ → ℝ) (k : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def perturbedBound2 (α_init γ_init a_init : ℝ) (α γ a : ℕ → ℝ)
+    (k : ℕ) : ℝ :=
   affgdBound2 α_init (γ_init / a_init) α (scaledGamma γ a) k
 
 /-- Defining equality for `perturbedBound2`. -/
@@ -172,6 +177,7 @@ theorem perturbedBound2_apply (α_init γ_init a_init : ℝ) (α γ a : ℕ → 
 `a_init ∈ (γ_init, 1)`, and at each iteration `k`, `γ k ∈ (0, 1)`, `a k ∈ (γ k, 1)`, and
 $\alpha_k = \min\{\tilde{\alpha}_k^{(1)}, \tilde{\alpha}_k^{(2)}\}$ when $L_k > 0$ (or
 $\tilde{\alpha}_k^{(2)}$ when $L_k = 0$). -/
+@[expose, nolint defsWithUnderscore]
 def IsPerturbedSmallAFFGD {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [CompleteSpace E] (f : E → ℝ) (x : ℕ → E) (α_init γ_init a_init : ℝ)
     (α γ a : ℕ → ℝ) : Prop :=

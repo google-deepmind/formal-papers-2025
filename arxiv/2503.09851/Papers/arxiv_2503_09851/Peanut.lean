@@ -12,7 +12,6 @@ module
 -/
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import TauCeti.Probability.Distributions.Uniform.Sphere.Basic
 public import TauCeti.Probability.Moments.Covariance
 
@@ -49,10 +48,10 @@ on $\mathbb{S}^{n-1}$ and its exact first and second moments.
 ## Source correspondence
 
 Compiled source `main.tex` (`arXiv:2503.09851v1`), Section 3:
-* Peanut density `\eqref{peanut}` (`main.tex:192-194`).
-* ODF `\eqref{ODF}` (`main.tex:371-373`) and Bingham `\eqref{bingham}` (`main.tex:375-377`).
-* `\label{Ezero}` (`main.tex:381-383`).
-* `\label{var_peanut}` (`main.tex:397-403`).
+* Peanut density Eq. (3) (`main.tex:192-194`).
+* ODF Eq. (25) (`main.tex:371-373`) and Bingham Eq. (26) (`main.tex:375-377`).
+* Lemma 3.1 (`main.tex:381-383`).
+* Theorem 3.2 (`main.tex:397-403`).
 
 ## Formalization Notes
 
@@ -83,25 +82,36 @@ theorem integral_uniformSphereMeasure_even_smul_odd
   set g : sphere (0 : E) 1 → sphere (0 : E) 1 :=
     Subtype.map f fun x hx ↦ by simpa using hx
   have hg : Measurable g := f.continuous.measurable.subtype_map _
-  have hmeas_eq : (TauCeti.Probability.uniformSphereMeasure E).map g =
+  let e : sphere (0 : E) 1 ≃ᵐ sphere (0 : E) 1 :=
+    { toFun := g
+      invFun := g
+      left_inv := fun x ↦ Subtype.ext (neg_neg (x : E))
+      right_inv := fun x ↦ Subtype.ext (neg_neg (x : E))
+      measurable_toFun := hg
+      measurable_invFun := hg }
+  have hmeas_eq : (TauCeti.Probability.uniformSphereMeasure E).map e =
       TauCeti.Probability.uniformSphereMeasure E := f.map_uniformSphereMeasure
-  have hg_val (x : sphere (0 : E) 1) : (g x : E) = -(x : E) := rfl
-  by_cases hint : Integrable (fun x : sphere (0 : E) 1 ↦ w (x : E) • Φ (x : E))
-      (TauCeti.Probability.uniformSphereMeasure E)
-  · have hint_map : Integrable (fun x : sphere (0 : E) 1 ↦ w (x : E) • Φ (x : E))
-        ((TauCeti.Probability.uniformSphereMeasure E).map g) := by
-      rwa [hmeas_eq]
-    have h1 := integral_map (μ := TauCeti.Probability.uniformSphereMeasure E) hg.aemeasurable
-      hint_map.aestronglyMeasurable
-    rw [hmeas_eq] at h1
-    simp_rw [hg_val, hw, hΦ, smul_neg, integral_neg] at h1
-    have h2 : (2 : ℝ) • ∫ x : sphere (0 : E) 1, w (x : E) • Φ (x : E)
-        ∂TauCeti.Probability.uniformSphereMeasure E = 0 := by
-      rw [two_smul]
-      nth_rewrite 1 [h1]
-      exact neg_add_cancel _
-    exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
-  · exact integral_undef hint
+  have hg_val (x : sphere (0 : E) 1) : (e x : E) = -(x : E) := rfl
+  have h1 : ∫ x : sphere (0 : E) 1, w (x : E) • Φ (x : E)
+      ∂TauCeti.Probability.uniformSphereMeasure E =
+      -(∫ x : sphere (0 : E) 1, w (x : E) • Φ (x : E)
+        ∂TauCeti.Probability.uniformSphereMeasure E) := by
+    calc ∫ x : sphere (0 : E) 1, w (x : E) • Φ (x : E)
+          ∂TauCeti.Probability.uniformSphereMeasure E
+      _ = ∫ x : sphere (0 : E) 1, w (x : E) • Φ (x : E)
+            ∂(TauCeti.Probability.uniformSphereMeasure E).map e := by rw [hmeas_eq]
+      _ = ∫ x : sphere (0 : E) 1, w (e x : E) • Φ (e x : E)
+            ∂TauCeti.Probability.uniformSphereMeasure E :=
+          integral_map_equiv e _
+      _ = -(∫ x : sphere (0 : E) 1, w (x : E) • Φ (x : E)
+            ∂TauCeti.Probability.uniformSphereMeasure E) := by
+          simp_rw [hg_val, hw, hΦ, smul_neg, integral_neg]
+  have h2 : (2 : ℝ) • ∫ x : sphere (0 : E) 1, w (x : E) • Φ (x : E)
+      ∂TauCeti.Probability.uniformSphereMeasure E = 0 := by
+    rw [two_smul]
+    nth_rewrite 1 [h1]
+    exact neg_add_cancel _
+  exact (smul_eq_zero.1 h2).resolve_left two_ne_zero
 
 /-- For any even weight `w (-x) = w x` and any odd observable `Φ (-x) = -Φ x`, the spherical
 surface integral `∫ x, w x • Φ x ∂volume.toSphere` vanishes. -/
@@ -333,6 +343,7 @@ section PeanutDistribution
 /-- The $n$-dimensional peanut distribution on the unit sphere $\mathbb{S}^{n-1}$ with
 anisotropy matrix $A$, defined via its density `(n / tr(A)) * (θᵀ A θ)` with respect to the
 uniform sphere law `TauCeti.Probability.uniformSphereMeasure`. -/
+@[nolint defsWithUnderscore]
 def peanutMeasure {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
     Measure (sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :=
   (TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin n))).withDensity fun x ↦
@@ -412,21 +423,41 @@ theorem integral_quadForm_uniformSphereMeasure {n : ℕ}
   refine Finset.sum_congr rfl fun k _ ↦ ?_
   simp [div_eq_mul_inv]
 
-/-- For `1 ≤ n` and a positive definite matrix `A`, `peanutMeasure A` is a probability measure
-on the unit sphere. -/
+private lemma dotProduct_mulVec_nonneg_of_pos {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ}
+    (hA : ∀ x : Fin n → ℝ, x ≠ 0 → 0 < dotProduct x (A *ᵥ x)) (x : Fin n → ℝ) :
+    0 ≤ dotProduct x (A *ᵥ x) := by
+  by_cases hx : x = 0
+  · simp [hx]
+  · exact (hA x hx).le
+
+private lemma trace_pos_of_pos {n : ℕ} (hn : 1 ≤ n) {A : Matrix (Fin n) (Fin n) ℝ}
+    (hA : ∀ x : Fin n → ℝ, x ≠ 0 → 0 < dotProduct x (A *ᵥ x)) :
+    0 < A.trace := by
+  have : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp hn
+  have hdiag (i : Fin n) : 0 < A i i := by
+    have hi0 : (Pi.single i (1 : ℝ) : Fin n → ℝ) ≠ 0 := by
+      intro h
+      have := congrFun h i
+      simp at this
+    simpa [dotProduct, Matrix.mulVec, Pi.single_apply] using hA (Pi.single i 1) hi0
+  rw [Matrix.trace]
+  exact Finset.sum_pos (fun i _ ↦ hdiag i) Finset.univ_nonempty
+
+/-- For `1 ≤ n` and a positive definite (not necessarily symmetric) matrix `A`
+(`∀ x ≠ 0, 0 < x ⬝ᵥ A *ᵥ x`), `peanutMeasure A` is a probability measure on the unit sphere. -/
 theorem isProbabilityMeasure_peanutMeasure {n : ℕ} (hn : 1 ≤ n)
-    {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) :
+    {A : Matrix (Fin n) (Fin n) ℝ} (hA : ∀ x : Fin n → ℝ, x ≠ 0 → 0 < dotProduct x (A *ᵥ x)) :
     IsProbabilityMeasure (peanutMeasure A) := by
   have : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp hn
   have : Nontrivial (EuclideanSpace ℝ (Fin n)) :=
     Module.nontrivial_of_finrank_pos (R := ℝ) (by rw [finrank_euclideanSpace_fin]; omega)
-  have htr : 0 < A.trace := hA.trace_pos
+  have htr : 0 < A.trace := trace_pos_of_pos hn hA
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   have hnonneg (x : sphere (0 : EuclideanSpace ℝ (Fin n)) 1) :
       0 ≤ (n : ℝ) / A.trace *
         ∑ k, ∑ l, A k l * (x : EuclideanSpace ℝ (Fin n)) k * (x : EuclideanSpace ℝ (Fin n)) l := by
     refine mul_nonneg (by positivity) ?_
-    have hqf := hA.posSemidef.dotProduct_mulVec_nonneg (x : EuclideanSpace ℝ (Fin n)).ofLp
+    have hqf := dotProduct_mulVec_nonneg_of_pos hA (x : EuclideanSpace ℝ (Fin n)).ofLp
     simpa [dotProduct, Matrix.mulVec, Finset.mul_sum, mul_assoc, mul_left_comm, mul_comm] using hqf
   refine ⟨?_⟩
   rw [peanutMeasure_def, withDensity_apply _ MeasurableSet.univ, setLIntegral_univ]
@@ -464,10 +495,11 @@ theorem integral_coe_peanutMeasure {n : ℕ} (A : Matrix (Fin n) (Fin n) ℝ) :
       rw [hs])
     (fun _ ↦ rfl)
 
-/-- The variance-covariance matrix of the $n$-dimensional peanut distribution (`1 ≤ n`, `A.PosDef`)
-is `(1 / (n + 2)) • 1 + (1 / ((n + 2) * tr(A))) • (A + Aᵀ)`. -/
+/-- The variance-covariance matrix of the $n$-dimensional peanut distribution
+(`1 ≤ n`, positive definite not-necessarily-symmetric `A`) is
+`(1 / (n + 2)) • 1 + (1 / ((n + 2) * tr(A))) • (A + Aᵀ)`. -/
 theorem covMatrix_peanutMeasure {n : ℕ} (hn : 1 ≤ n)
-    {A : Matrix (Fin n) (Fin n) ℝ} (hA : A.PosDef) :
+    {A : Matrix (Fin n) (Fin n) ℝ} (hA : ∀ x : Fin n → ℝ, x ≠ 0 → 0 < dotProduct x (A *ᵥ x)) :
     TauCeti.covMatrix ((peanutMeasure A).map
         ((↑) : sphere (0 : EuclideanSpace ℝ (Fin n)) 1 → EuclideanSpace ℝ (Fin n))) =
       (1 / ((n : ℝ) + 2)) • (1 : Matrix (Fin n) (Fin n) ℝ) +
@@ -475,7 +507,7 @@ theorem covMatrix_peanutMeasure {n : ℕ} (hn : 1 ≤ n)
   classical
   have : Nonempty (Fin n) := Fin.pos_iff_nonempty.mp hn
   have : IsProbabilityMeasure (peanutMeasure A) := isProbabilityMeasure_peanutMeasure hn hA
-  have htr : 0 < A.trace := hA.trace_pos
+  have htr : 0 < A.trace := trace_pos_of_pos hn hA
   have hn_pos : (0 : ℝ) < n := Nat.cast_pos.mpr hn
   have hd : 1 ≤ Module.finrank ℝ (EuclideanSpace ℝ (Fin n)) := by
     rw [finrank_euclideanSpace_fin]
@@ -484,7 +516,7 @@ theorem covMatrix_peanutMeasure {n : ℕ} (hn : 1 ≤ n)
       0 ≤ (n : ℝ) / A.trace *
         ∑ k, ∑ l, A k l * (x : EuclideanSpace ℝ (Fin n)) k * (x : EuclideanSpace ℝ (Fin n)) l := by
     refine mul_nonneg (by positivity) ?_
-    have hqf := hA.posSemidef.dotProduct_mulVec_nonneg (x : EuclideanSpace ℝ (Fin n)).ofLp
+    have hqf := dotProduct_mulVec_nonneg_of_pos hA (x : EuclideanSpace ℝ (Fin n)).ofLp
     simpa [dotProduct, Matrix.mulVec, Finset.mul_sum, mul_assoc, mul_left_comm, mul_comm] using hqf
   have hmean0 : ∫ x : sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
       (x : EuclideanSpace ℝ (Fin n)) ∂peanutMeasure A = 0 := integral_coe_peanutMeasure A

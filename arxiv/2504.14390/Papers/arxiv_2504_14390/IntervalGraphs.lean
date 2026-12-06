@@ -13,6 +13,7 @@ module
 public import Papers.arxiv_2504_14390.IntervalGreedy
 
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.Lists
+import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.BitString
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Length
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
@@ -20,45 +21,36 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Plain
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Length
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.List.Size
+import PaperLib.Combinatorics.SimpleGraph.IntervalGraph.PolyTime
 
 /-!
 # Polynomial-Time Multiset Defensive Domination on Interval Graphs (Section 3, Theorem 2)
 
-Formalizes **Theorem 2** (`\label{thm:interval}`, `defensive_domination.tex:250, 473`) of
+Formalizes **Theorem 2** (`defensive_domination.tex:250, 473`) of
 *A Note on the Complexity of Defensive Domination* (`arXiv:2504.14390`) under standard Lean axioms
-on canonical `Cslib.Complexity` and `IsIntervalGraph` carriers:
-`DefensiveDominatingMultiset` belongs to `P` when the input graph is given by a closed-interval
-representation `I₁, …, I_n` (`defensive_domination.tex:476`), and every finite interval graph
-(`IsIntervalGraph`) admits such a representation.
+on canonical `Cslib.Complexity` and `IsIntervalGraph` carriers: on `DefensiveDomInstance` inputs
+restricted to interval graphs (`defensiveDominatingMultisetOnIntervalGraphs_mem_P`,
+`defensiveDominatingMultiset_intervalSubtype_mem_P`, via Fishburn reconstruction from
+`PaperLib.Combinatorics.SimpleGraph.IntervalGraph.PolyTime`) and on explicit closed-interval
+representations (`intervalDefensiveDominatingMultiset_mem_P`).
 
-## Main definitions
+## Main definitions & results
 
-* `IntervalMultisetDomInstance`, `encIntervalMultisetDom`: an interval-represented instance
-  `(intervals, attackSize, defenseSize)` and its framed binary encoding.
-* `IntervalMultisetDomInstance.toFinGraph`, `IntervalMultisetDomInstance.toDefensiveDomInstance`:
-  the intersection graph on `Fin x.intervals.length` and the corresponding encoded
-  `DefensiveDomInstance`.
-* `intervalDefensiveDominatingMultiset`: `DefensiveDominatingMultiset` on interval-represented
-  graphs (`defensive_domination.tex:250, 473–476`).
-* `execGreedyDefense`, `intervalMultisetDomDecider`: executable polynomial-time implementation of
-  **Algorithm 1** (`\label{alg:greedy}`, `defensive_domination.tex:483`) and the resulting decision
-  procedure.
-
-## Main results
-
-* `IntervalMultisetDomInstance.isIntervalGraph_toFinGraph`,
-  `exists_intervalMultisetDomInstance_of_isIntervalGraph`,
-  `mem_intervalDefensiveDominatingMultiset_iff_toDefensiveDom`: exact equivalence between finite
-  real interval graphs (`IsIntervalGraph`), `IntervalMultisetDomInstance`, and
-  `defensiveDominatingMultiset`.
-* `execGreedyDefense_eq_map_greedyDefenseList`, `computableInPolyTime_execGreedyDefense`,
-  `intervalMultisetDomDecider_eq_true_iff`, `computableInPolyTime_intervalMultisetDomDecider`:
-  agreement of the executable greedy algorithm with `greedyDefense` and its polynomial-time
-  computability.
-* `intervalDefensiveDominatingMultiset_mem_P`: **Theorem 2** (`\label{thm:interval}`,
-  `defensive_domination.tex:250, 473`) — `intervalDefensiveDominatingMultiset ∈ P`.
-* `intervalDefensiveDominatingMultiset_pathFour_witness`: non-degenerate positive and negative
-  witness on the 4-vertex path `P₄` with attack size `k = 3`.
+* `IntervalMultisetDomInstance`, `encIntervalMultisetDom`, `IntervalMultisetDomInstance.toFinGraph`,
+  `intervalDefensiveDominatingMultiset`: interval-represented instances, intersection graphs, and
+  `exists_intervalMultisetDomInstance_of_isIntervalGraph` /
+  `mem_intervalDefensiveDominatingMultiset_iff_toDefensiveDom`.
+* `execGreedyDefense`, `intervalMultisetDomDecider`: executable polynomial-time **Algorithm 1**
+  (`defensive_domination.tex:483`) and `intervalDefensiveDominatingMultiset_mem_P`.
+* `isIntervalGraphDecider`, `isIntervalGraph_mem_P`: polynomial-time `IsIntervalGraph` recognition
+  on `Cslib.Complexity.Graph`.
+* `defensiveDominatingMultisetOnIntervalGraphs`,
+  `defensiveDominatingMultisetOnIntervalGraphs_mem_P`,
+  `defensiveDominatingMultiset_intervalSubtype_mem_P`: **Theorem 2**
+  (`defensive_domination.tex:250`) showing `DefensiveDominatingMultiset ∈ P` when restricted to
+  interval graphs.
+* `intervalDefensiveDominatingMultiset_pathFour_witness`,
+  `defensiveDominatingMultisetOnIntervalGraphs_witness`: non-degenerate witnesses on `P₄` and `C₄`.
 -/
 
 public section
@@ -72,8 +64,7 @@ open Cslib.Complexity Turing.MultiTapeTM ComputableInPolyTime
 /-- An instance `(intervals, attackSize, defenseSize)` of `DefensiveDominatingMultiset` on an
 interval graph given in closed-interval representation `I₁, …, I_n`
 (`defensive_domination.tex:476`). -/
-@[ext]
-structure IntervalMultisetDomInstance where
+@[ext] structure IntervalMultisetDomInstance where
   /-- List of closed intervals `[l_i, r_i]` representing vertices `0, …, n - 1`. -/
   intervals : List (ℕ × ℕ)
   /-- Positive attack-size bound `k`. -/
@@ -83,7 +74,8 @@ structure IntervalMultisetDomInstance where
   deriving DecidableEq, Repr, Inhabited
 
 /-- Framed binary encoding of `IntervalMultisetDomInstance`. -/
-@[expose] def encIntervalMultisetDom : IntervalMultisetDomInstance ↪ List Bool where
+@[expose, nolint defsWithUnderscore]
+def encIntervalMultisetDom : IntervalMultisetDomInstance ↪ List Bool where
   toFun x := encPair (encPair (encList (encPair encNat encNat)) encNat) encNat
     ((x.intervals, x.attackSize), x.defenseSize)
   inj' x y h := by
@@ -122,16 +114,19 @@ private theorem polyDefense :
 
 /-- Validity predicate for `IntervalMultisetDomInstance`: positive parameters `k, ℓ ≥ 1` and
 nonempty closed intervals `l_i ≤ r_i` for every `i`. -/
-@[expose] def IntervalMultisetDomInstance.IsValid (x : IntervalMultisetDomInstance) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IntervalMultisetDomInstance.IsValid (x : IntervalMultisetDomInstance) : Prop :=
   1 ≤ x.attackSize ∧ 1 ≤ x.defenseSize ∧ ∀ p ∈ x.intervals, p.1 ≤ p.2
 
 /-- Left endpoint `l_i` of vertex `i : Fin x.intervals.length`. -/
-@[expose] def IntervalMultisetDomInstance.leftEnd (x : IntervalMultisetDomInstance)
+@[expose, nolint defsWithUnderscore]
+def IntervalMultisetDomInstance.leftEnd (x : IntervalMultisetDomInstance)
     (i : Fin x.intervals.length) : ℕ :=
   x.intervals[i.1].1
 
 /-- Right endpoint `r_i` of vertex `i : Fin x.intervals.length`. -/
-@[expose] def IntervalMultisetDomInstance.rightEnd (x : IntervalMultisetDomInstance)
+@[expose, nolint defsWithUnderscore]
+def IntervalMultisetDomInstance.rightEnd (x : IntervalMultisetDomInstance)
     (i : Fin x.intervals.length) : ℕ :=
   x.intervals[i.1].2
 
@@ -165,7 +160,8 @@ theorem IntervalMultisetDomInstance.isDistinctEndpointRepr_perturb
 /-- **Decision language `intervalDefensiveDominatingMultiset`**
 (`defensive_domination.tex:250, 473–476`): valid interval-represented instances `(G, k, ℓ)`
 admitting a `k`-defensive dominating multiset of cardinality at most `ℓ`. -/
-@[expose] def intervalDefensiveDominatingMultiset : Set IntervalMultisetDomInstance :=
+@[expose, nolint defsWithUnderscore]
+def intervalDefensiveDominatingMultiset : Set IntervalMultisetDomInstance :=
   {x | x.IsValid ∧ ∃ D : Multiset (Fin x.intervals.length),
     D.card ≤ x.defenseSize ∧ IsDefensiveDominatingMultiset x.toFinGraph x.attackSize D}
 
@@ -272,7 +268,7 @@ theorem exists_intervalMultisetDomInstance_of_isIntervalGraph {V : Type*} [Finit
     fun ⟨D, hc, hD⟩ => ⟨D.map iso.symm, (Multiset.card_map _ D).trans_le hc,
       map_iso_isDefensiveDominatingMultiset iso.symm hD⟩⟩
 
-/-! ### 2. Executable polynomial-time Algorithm 1 and Theorem 2 (`\label{thm:interval}`) -/
+/-! ### 2. Executable polynomial-time Algorithm 1 and Theorem 2 -/
 
 private def plNat (x : IntervalMultisetDomInstance) (i : ℕ) : ℕ :=
   let n := x.intervals.length
@@ -326,10 +322,9 @@ private def execStep (x : IntervalMultisetDomInstance) (acc : List ℕ) (q : ℕ
   let deficit := q.2 - cnt
   acc ++ (List.range deficit).map fun _ => bestDefNat x q.1
 
-/-- Executable implementation of **Algorithm 1** (`\label{alg:greedy}`,
-`defensive_domination.tex:483`) returning the greedy multiset defense as a list of vertex indices in
-`{0, …, x.intervals.length - 1}`. -/
-def execGreedyDefense (x : IntervalMultisetDomInstance) : List ℕ :=
+/-- Executable implementation of **Algorithm 1** (`defensive_domination.tex:483`) returning the
+greedy multiset defense as a list of vertex indices in `{0, …, x.intervals.length - 1}`. -/
+@[nolint defsWithUnderscore] def execGreedyDefense (x : IntervalMultisetDomInstance) : List ℕ :=
   (execQueries x).foldl (execStep x) []
 
 private theorem filter_range_card_eq {n : ℕ} (P : Fin n → Prop) [DecidablePred P]
@@ -736,7 +731,7 @@ theorem computableInPolyTime_intervalMultisetDomDecider :
     ((length_list encUnary).comp computableInPolyTime_execGreedyDefense)) polyDefense
   exact (((h1.bool_and' h2).bool_and' h3).bool_and' h4)
 
-/-- **Theorem 2** (`\label{thm:interval}`, `defensive_domination.tex:250, 473`):
+/-- **Theorem 2** (`defensive_domination.tex:250, 473`):
 `DefensiveDominatingMultiset` belongs to `P` when restricted to interval graphs given by a
 closed-interval representation. -/
 theorem intervalDefensiveDominatingMultiset_mem_P :
@@ -760,5 +755,744 @@ theorem intervalDefensiveDominatingMultiset_pathFour_witness :
       (intervalMultisetDomDecider_eq_true_iff ⟨ivs, 3, 2⟩).mpr h
     have hf : intervalMultisetDomDecider ⟨ivs, 3, 2⟩ = false := by decide
     exact Bool.false_ne_true (hf.symm.trans this)
+
+/-! ### 3. Polynomial-time interval reconstruction and Theorem 2 on `Graph` -/
+
+/-- Graph isomorphism invariance of `IsIntervalGraph`. -/
+theorem Iso.isIntervalGraph_iff {V W : Type*} {G : _root_.SimpleGraph V}
+    {H : _root_.SimpleGraph W} (e : G ≃g H) : IsIntervalGraph G ↔ IsIntervalGraph H := by
+  constructor
+  · rintro ⟨l, r, h⟩
+    exact ⟨l ∘ e.symm, r ∘ e.symm, ⟨fun v => h.le (e.symm v),
+      fun {u v} huv => (e.symm.map_adj_iff.symm.trans (h.adj_iff (e.symm.injective.ne huv)))⟩⟩
+  · rintro ⟨l, r, h⟩
+    exact ⟨l ∘ e, r ∘ e, ⟨fun v => h.le (e v),
+      fun {u v} huv => (e.map_adj_iff.symm.trans (h.adj_iff (e.injective.ne huv)))⟩⟩
+
+private theorem isIntervalGraph_iff_paperLib {V : Type*} [Finite V]
+    {G : _root_.SimpleGraph V} :
+    IsIntervalGraph G ↔ PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph G := by
+  rw [PaperLib.Combinatorics.IntervalGraph.isIntervalGraph_iff_exists_isClosedIntervalRepr]
+  refine ⟨fun ⟨l, r, h⟩ => ⟨l, r, h.le, fun {u v} huv => by
+    rw [h.adj_iff huv]; exact ⟨fun ⟨x, h1, h2⟩ => ⟨x, h1, h2⟩, fun ⟨x, h1, h2⟩ => ⟨x, h1, h2⟩⟩⟩,
+    fun ⟨l, r, h⟩ => ⟨l, r, ⟨h.le, fun {u v} huv => by
+    rw [h.adj_iff huv]; exact ⟨fun ⟨x, h1, h2⟩ => ⟨x, h1, h2⟩, fun ⟨x, h1, h2⟩ => ⟨x, h1, h2⟩⟩⟩⟩⟩
+
+private theorem polyUnaryDiv {α : Type} {encIn : α ↪ List Bool} {a b : α → ℕ}
+    (ha : ComputableInPolyTime a encIn encUnary) (hb : ComputableInPolyTime b encIn encUnary) :
+    ComputableInPolyTime (fun x => a x / b x) encIn encUnary :=
+  polyOfEq (binary_min_unary' ha (binary_div.comp
+    ((unary_to_binary.comp ha).prod (unary_to_binary.comp hb))))
+    fun x => Nat.min_eq_right (Nat.div_le_self (a x) (b x))
+
+private theorem polyUnaryMod {α : Type} {encIn : α ↪ List Bool} {a b : α → ℕ}
+    (ha : ComputableInPolyTime a encIn encUnary) (hb : ComputableInPolyTime b encIn encUnary) :
+    ComputableInPolyTime (fun x => a x % b x) encIn encUnary :=
+  polyOfEq (binary_min_unary' ha (binary_mod.comp
+    ((unary_to_binary.comp ha).prod (unary_to_binary.comp hb))))
+    fun x => Nat.min_eq_right (Nat.mod_le (a x) (b x))
+
+private def graphAdjMatrixBits (G : Graph) : List Bool :=
+  G.distinctVertices.flatMap fun u => G.distinctVertices.map fun v => G.adjBool u v
+
+private noncomputable def finGraphOfGraph (G : Graph) : _root_.SimpleGraph.FinGraph :=
+  ⟨G.distinctVertices.length, G.induced.comap G.vertexEquiv⟩
+
+private def finGraphOfGraphIso (G : Graph) :
+    (finGraphOfGraph G).2 ≃g G.induced where
+  toEquiv := G.vertexEquiv
+  map_rel_iff' := Iff.rfl
+
+private theorem getElem?_flatMap_const' {α β : Type*} {f : α → List β} {m : ℕ}
+    (hf : ∀ a, (f a).length = m) : ∀ (L : List α) (k j : ℕ), j < m →
+    (L.flatMap f)[k * m + j]? = (L[k]?).bind fun a => (f a)[j]?
+  | [], _, _, _ => by simp
+  | a :: L, 0, j, hj => by
+    simp only [List.flatMap_cons, List.getElem?_cons_zero, Option.bind_some, Nat.zero_mul,
+      Nat.zero_add]
+    rw [List.getElem?_append_left (by rw [hf]; exact hj)]
+  | a :: L, k + 1, j, hj => by
+    simp only [List.flatMap_cons, List.getElem?_cons_succ]
+    rw [List.getElem?_append_right (by rw [hf, Nat.add_mul, Nat.one_mul]; omega), hf,
+      show (k + 1) * m + j - m = k * m + j by rw [Nat.add_mul, Nat.one_mul]; omega]
+    exact getElem?_flatMap_const' hf L k j hj
+
+private theorem getD_encodeFinGraph (G : _root_.SimpleGraph.FinGraph) (i j : Fin G.1) :
+    (_root_.SimpleGraph.encodeFinGraph G).getD (i.1 * G.1 + j.1) false =
+      @decide (G.2.Adj i j) (Classical.decRel _ i j) := by
+  rw [_root_.SimpleGraph.encodeFinGraph_def, List.getD_eq_getElem?_getD,
+    getElem?_flatMap_const' (fun a => by simp) (List.finRange G.1) i.1 j.1 j.2]
+  simp
+
+private theorem encodeFinGraph_finGraphOfGraph (G : Graph) :
+    _root_.SimpleGraph.encodeFinGraph (finGraphOfGraph G) = graphAdjMatrixBits G := by
+  have hvs : (List.finRange G.distinctVertices.length).map
+      (fun i => G.distinctVertices[i.1]) = G.distinctVertices :=
+    List.ext_getElem (by simp) fun i h1 h2 => by simp
+  have hadj : ∀ i j : Fin G.distinctVertices.length,
+      @decide ((finGraphOfGraph G).2.Adj i j) (Classical.decRel _ i j) =
+        G.adjBool G.distinctVertices[i.1] G.distinctVertices[j.1] := fun i j => by
+    apply Bool.eq_iff_iff.mpr
+    have hi : (G.vertexEquiv i : ℕ) = G.distinctVertices[i.1] := by
+      simp [Graph.vertexEquiv_apply, List.getD_eq_getElem?_getD, i.2]
+    have hj : (G.vertexEquiv j : ℕ) = G.distinctVertices[j.1] := by
+      simp [Graph.vertexEquiv_apply, List.getD_eq_getElem?_getD, j.2]
+    have hdec := @decide_eq_true_eq ((finGraphOfGraph G).2.Adj i j) (Classical.decRel _ i j)
+    refine hdec.to_iff.trans ?_
+    change (finGraphOfGraph G).2.Adj i j ↔
+      G.adjBool G.distinctVertices[i.1] G.distinctVertices[j.1] = true
+    rw [G.adjBool_eq_true_iff, ← hi, ← hj]; rfl
+  have hmap : ∀ u : ℕ, G.distinctVertices.map (fun v => G.adjBool u v) =
+      (List.finRange G.distinctVertices.length).map
+        (fun j => G.adjBool u G.distinctVertices[j.1]) := fun u => by
+    conv_lhs => rw [← hvs, List.map_map]
+    rfl
+  have hflat : graphAdjMatrixBits G = (List.finRange G.distinctVertices.length).flatMap
+      (fun i => (List.finRange G.distinctVertices.length).map
+        fun j => G.adjBool G.distinctVertices[i.1] G.distinctVertices[j.1]) := by
+    dsimp only [graphAdjMatrixBits]
+    rw [List.flatMap_congr fun u _ => hmap u]
+    conv_lhs => arg 2; rw [← hvs]
+    rw [List.flatMap_map]
+  rw [_root_.SimpleGraph.encodeFinGraph_def, hflat]
+  refine List.flatMap_congr fun i _ => List.map_congr_left fun j _ => hadj i j
+
+private theorem polyGraphAdjMatrixBits :
+    ComputableInPolyTime graphAdjMatrixBits encGraph encBits :=
+  flatMapToBitsWithInput Graph.computableInPolyTime_distinctVertices
+    (mapToBitsWithInput (Graph.computableInPolyTime_distinctVertices.comp (fst _ _))
+      (Graph.computableInPolyTime_adjBool_comp ((fst _ _).comp (fst _ _))
+        ((snd _ _).comp (fst _ _)) (snd _ _)))
+
+private def complMatrixBits (n : ℕ) (E : List Bool) : List Bool :=
+  (List.range (n * n)).map fun m =>
+    let i := m / n
+    let j := m % n
+    decide (i ≠ j) && !(E.getD (i * n + j) false)
+
+private theorem complMatrixBits_encodeFinGraph (G : _root_.SimpleGraph.FinGraph) :
+    complMatrixBits G.1 (_root_.SimpleGraph.encodeFinGraph G) =
+      _root_.SimpleGraph.encodeFinGraph
+        (PaperLib.Combinatorics.IntervalGraph.complFinGraphBits G) := by
+  have hlen1 : (complMatrixBits G.1 (_root_.SimpleGraph.encodeFinGraph G)).length = G.1 * G.1 := by
+    simp [complMatrixBits]
+  have hlen2 : (_root_.SimpleGraph.encodeFinGraph
+      (PaperLib.Combinatorics.IntervalGraph.complFinGraphBits G)).length = G.1 * G.1 := by
+    rw [_root_.SimpleGraph.length_encodeFinGraph]; rfl
+  refine List.ext_getElem (hlen1.trans hlen2.symm) fun m hm1 hm2 => ?_
+  have hm : m < G.1 * G.1 := hlen1 ▸ hm1
+  have hn0 : 0 < G.1 := by
+    by_contra h0; simp [Nat.le_zero.mp (not_lt.mp h0)] at hm
+  have hi : m / G.1 < G.1 := Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm])
+  have hj : m % G.1 < G.1 := Nat.mod_lt m hn0
+  have hmul : (m / G.1) * G.1 + m % G.1 = m := by rw [Nat.mul_comm]; exact Nat.div_add_mod m G.1
+  simp only [complMatrixBits, List.getElem_map, List.getElem_range]
+  have hrhs : (_root_.SimpleGraph.encodeFinGraph
+      (PaperLib.Combinatorics.IntervalGraph.complFinGraphBits G))[m]'hm2 =
+      @decide (G.2ᶜ.Adj ⟨m / G.1, hi⟩ ⟨m % G.1, hj⟩) (Classical.decRel _ _ _) := by
+    rw [← List.getD_eq_getElem _ false hm2]
+    conv_lhs => rw [← hmul]
+    exact getD_encodeFinGraph (PaperLib.Combinatorics.IntervalGraph.complFinGraphBits G)
+      ⟨m / G.1, hi⟩ ⟨m % G.1, hj⟩
+  have hlhs : (_root_.SimpleGraph.encodeFinGraph G).getD ((m / G.1) * G.1 + m % G.1) false =
+      @decide (G.2.Adj ⟨m / G.1, hi⟩ ⟨m % G.1, hj⟩) (Classical.decRel _ _ _) :=
+    getD_encodeFinGraph G ⟨m / G.1, hi⟩ ⟨m % G.1, hj⟩
+  rw [hrhs, hlhs]
+  apply Bool.eq_iff_iff.mpr
+  simp [SimpleGraph.compl_adj, Fin.ext_iff]
+
+private theorem polyComplMatrixBits :
+    ComputableInPolyTime (fun p : ℕ × List Bool => complMatrixBits p.1 p.2)
+      (encPair encUnary encBits) encBits := by
+  let eP := encPair encUnary encBits
+  have hn := fst encUnary encBits
+  have hnM := hn.comp (fst eP encUnary)
+  have hEM := (snd encUnary encBits).comp (fst eP encUnary)
+  have hmM := snd eP encUnary
+  have hi := polyUnaryDiv hmM hnM
+  have hj := polyUnaryMod hmM hnM
+  have hne := bool_not.comp (unary_beq hi hj)
+  have hbit := bool_not.comp (bitsGetDWithInput hEM (unary_add' (unary_mul' hi hnM) hj) false)
+  exact mapToBitsWithInput (range.comp (unary_mul' hn hn)) (hne.bool_and' hbit)
+
+private def impInitBits (n u v : ℕ) : List Bool :=
+  (List.range (n * n)).map fun m => decide (m / n = u) && decide (m % n = v)
+
+private def impStepBits (p : ℕ × List Bool) (S : List Bool) : List Bool :=
+  let n := p.1
+  let E := p.2
+  (List.range (n * n)).map fun m =>
+    let q₁ := m / n
+    let q₂ := m % n
+    S.getD m false ||
+      (List.range n).any fun w =>
+        (S.getD (q₁ * n + w) false && E.getD (q₁ * n + w) false &&
+          E.getD (q₁ * n + q₂) false && !(E.getD (w * n + q₂) false)) ||
+        (S.getD (w * n + q₂) false && E.getD (w * n + q₂) false &&
+          E.getD (q₁ * n + q₂) false && !(E.getD (q₁ * n + w) false))
+
+private theorem implicationClassBits_eq_iterate (n : ℕ) (E : List Bool) (u v : ℕ) :
+    PaperLib.Combinatorics.IntervalGraph.implicationClassBits n E u v =
+      (impStepBits (n, E))^[n * n] (impInitBits n u v) := by
+  rw [PaperLib.Combinatorics.IntervalGraph.implicationClassBits_def]
+  have hgen : ∀ t : ℕ, _root_.Computability.iterUnary
+      (fun q : (((ℕ × List Bool) × (ℕ × ℕ)) × ℕ) × List Bool =>
+        (List.range (q.1.1.1.1 * q.1.1.1.1)).map fun m =>
+          let q₁ := m / q.1.1.1.1; let q₂ := m % q.1.1.1.1
+          q.2.getD m false || (List.range q.1.1.1.1).any fun w =>
+            (q.2.getD (q₁ * q.1.1.1.1 + w) false && q.1.1.1.2.getD (q₁ * q.1.1.1.1 + w) false &&
+              q.1.1.1.2.getD (q₁ * q.1.1.1.1 + q₂) false &&
+              !(q.1.1.1.2.getD (w * q.1.1.1.1 + q₂) false)) ||
+            (q.2.getD (w * q.1.1.1.1 + q₂) false && q.1.1.1.2.getD (w * q.1.1.1.1 + q₂) false &&
+              q.1.1.1.2.getD (q₁ * q.1.1.1.1 + q₂) false &&
+              !(q.1.1.1.2.getD (q₁ * q.1.1.1.1 + w) false)))
+      (fun x : (ℕ × List Bool) × (ℕ × ℕ) => (List.range (x.1.1 * x.1.1)).map fun m =>
+        decide (m / x.1.1 = x.2.1) && decide (m % x.1.1 = x.2.2))
+      ((n, E), (u, v)) t = (impStepBits (n, E))^[t] (impInitBits n u v) := fun t => by
+    induction t with
+    | zero => rw [_root_.Computability.iterUnary_zero]; rfl
+    | succ t ih => rw [_root_.Computability.iterUnary_succ, Function.iterate_succ_apply', ih]; rfl
+  exact hgen (n * n)
+
+private theorem polyImpStepBits :
+    ComputableInPolyTime (fun q : (ℕ × List Bool) × List Bool => impStepBits q.1 q.2)
+      (encPair (encPair encUnary encBits) encBits) encBits := by
+  let eP := encPair encUnary encBits; let eQ := encPair eP encBits; let eM := encPair eQ encUnary
+  have hnQ := (fst encUnary encBits).comp (fst eP encBits)
+  have hnM := hnQ.comp (fst eQ encUnary)
+  have hEM := ((snd encUnary encBits).comp (fst eP encBits)).comp (fst eQ encUnary)
+  have hSM := (snd eP encBits).comp (fst eQ encUnary); have hmM := snd eQ encUnary
+  have hnW := hnM.comp (fst eM encUnary); have hEW := hEM.comp (fst eM encUnary)
+  have hSW := hSM.comp (fst eM encUnary); have hmW := hmM.comp (fst eM encUnary)
+  have hwW := snd eM encUnary
+  have hq1 := polyUnaryDiv hmW hnW; have hq2 := polyUnaryMod hmW hnW
+  have i1w := unary_add' (unary_mul' hq1 hnW) hwW
+  have iwq2 := unary_add' (unary_mul' hwW hnW) hq2
+  have i12 := unary_add' (unary_mul' hq1 hnW) hq2
+  have hbA := (((bitsGetDWithInput hSW i1w false).bool_and'
+    (bitsGetDWithInput hEW i1w false)).bool_and' (bitsGetDWithInput hEW i12 false)).bool_and'
+    (bool_not.comp (bitsGetDWithInput hEW iwq2 false))
+  have hbB := (((bitsGetDWithInput hSW iwq2 false).bool_and'
+    (bitsGetDWithInput hEW iwq2 false)).bool_and' (bitsGetDWithInput hEW i12 false)).bool_and'
+    (bool_not.comp (bitsGetDWithInput hEW i1w false))
+  have hany : ComputableInPolyTime (fun (q : ((ℕ × List Bool) × List Bool) × ℕ) =>
+      (List.range q.1.1.1).any fun w =>
+        (q.1.2.getD ((q.2 / q.1.1.1) * q.1.1.1 + w) false &&
+          q.1.1.2.getD ((q.2 / q.1.1.1) * q.1.1.1 + w) false &&
+          q.1.1.2.getD ((q.2 / q.1.1.1) * q.1.1.1 + q.2 % q.1.1.1) false &&
+          !(q.1.1.2.getD (w * q.1.1.1 + q.2 % q.1.1.1) false)) ||
+        (q.1.2.getD (w * q.1.1.1 + q.2 % q.1.1.1) false &&
+          q.1.1.2.getD (w * q.1.1.1 + q.2 % q.1.1.1) false &&
+          q.1.1.2.getD ((q.2 / q.1.1.1) * q.1.1.1 + q.2 % q.1.1.1) false &&
+          !(q.1.1.2.getD ((q.2 / q.1.1.1) * q.1.1.1 + w) false))) eM encBool :=
+    anyWithInput (range.comp hnM) (polyOfEq (hbA.bool_or' hbB) fun _ => rfl)
+  exact mapToBitsWithInput (range.comp (unary_mul' hnQ hnQ))
+    (polyOfEq ((bitsGetDWithInput hSM hmM false).bool_or' hany) fun _ => rfl)
+
+private theorem polyImplicationClassBits :
+    ComputableInPolyTime
+      (fun x : (ℕ × List Bool) × (ℕ × ℕ) =>
+        PaperLib.Combinatorics.IntervalGraph.implicationClassBits x.1.1 x.1.2 x.2.1 x.2.2)
+      (encPair (encPair encUnary encBits) (encPair encUnary encUnary)) encBits := by
+  let eP := encPair encUnary encBits; let eUV := encPair encUnary encUnary; let eX := encPair eP eUV
+  have hnX := (fst encUnary encBits).comp (fst eP eUV); have hcnt := unary_mul' hnX hnX
+  have hinit : ComputableInPolyTime (fun x : (ℕ × List Bool) × (ℕ × ℕ) =>
+      impInitBits x.1.1 x.2.1 x.2.2) eX encBits :=
+    mapToBitsWithInput (range.comp hcnt)
+      (polyOfEq ((unary_beq (polyUnaryDiv (snd eX encUnary) (hnX.comp (fst eX encUnary)))
+        ((fst encUnary encUnary).comp ((snd eP eUV).comp (fst eX encUnary)))).bool_and'
+        (unary_beq (polyUnaryMod (snd eX encUnary) (hnX.comp (fst eX encUnary)))
+          ((snd encUnary encUnary).comp ((snd eP eUV).comp (fst eX encUnary))))) fun _ => rfl)
+  have hiter := iterateWith_of_bounded_growth (fst eP eUV) hcnt hinit polyImpStepBits
+    hcnt.polyBounded fun x state => by
+      simp only [impStepBits, encBits_apply, List.length_map, List.length_range]
+      exact Nat.le_add_left _ _
+  exact polyOfEq hiter fun x => (implicationClassBits_eq_iterate x.1.1 x.1.2 x.2.1 x.2.2).symm
+
+private def orientStepBits (n : ℕ) (st : List Bool) (k : ℕ) : List Bool :=
+  if st.getD k false then
+    let B := PaperLib.Combinatorics.IntervalGraph.implicationClassBits n st (k / n) (k % n)
+    (List.range (2 * (n * n))).map fun idx =>
+      if idx < n * n then
+        st.getD idx false && !(B.getD idx false) && !(B.getD ((idx % n) * n + idx / n) false)
+      else st.getD idx false || B.getD (idx - n * n) false
+  else st
+
+private def orientBitsOfMatrix (n : ℕ) (E : List Bool) : List Bool :=
+  let st := (List.range (n * n)).foldl (orientStepBits n) (E ++ List.replicate (n * n) false)
+  (List.range (n * n)).map fun m => st.getD (n * n + m) false
+
+private theorem orientBitsOfMatrix_eq (G : _root_.SimpleGraph.FinGraph) :
+    orientBitsOfMatrix G.1 (_root_.SimpleGraph.encodeFinGraph G) =
+      PaperLib.Combinatorics.IntervalGraph.orientComparabilityBits G := by
+  rw [PaperLib.Combinatorics.IntervalGraph.orientComparabilityBits_def]
+  have hfold : ∀ t : ℕ, (List.range t).foldl (orientStepBits G.1)
+      (_root_.SimpleGraph.encodeFinGraph G ++ List.replicate (G.1 * G.1) false) =
+      _root_.Computability.iterUnary
+        (fun q : (_root_.SimpleGraph.FinGraph × ℕ) × List Bool =>
+          let n := q.1.1.1; let k := q.1.2; let st := q.2
+          if st.getD k false then
+            let B := PaperLib.Combinatorics.IntervalGraph.implicationClassBits n st (k / n) (k % n)
+            (List.range (2 * (n * n))).map fun idx =>
+              if idx < n * n then
+                st.getD idx false && !(B.getD idx false) &&
+                  !(B.getD ((idx % n) * n + idx / n) false)
+              else st.getD idx false || B.getD (idx - n * n) false
+          else st)
+        (fun H => _root_.SimpleGraph.encodeFinGraph H ++ List.replicate (H.1 * H.1) false)
+        G t := fun t => by
+    induction t with
+    | zero => rw [_root_.Computability.iterUnary_zero]; rfl
+    | succ t ih =>
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil,
+        _root_.Computability.iterUnary_succ, ih]; rfl
+  dsimp only [orientBitsOfMatrix]; rw [hfold]
+
+private theorem polyOrientStepBits :
+    ComputableInPolyTime
+      (fun q : ((ℕ × List Bool) × List Bool) × ℕ => orientStepBits q.1.1.1 q.1.2 q.2)
+      (encPair (encPair (encPair encUnary encBits) encBits) encUnary) encBits := by
+  let eP := encPair encUnary encBits; let eS := encPair (encPair eP encBits) encUnary
+  have hnP := fst encUnary encBits
+  have hnS := hnP.comp ((fst eP encBits).comp (fst (encPair eP encBits) encUnary))
+  have hstS := (snd eP encBits).comp (fst (encPair eP encBits) encUnary)
+  have hkS := snd (encPair eP encBits) encUnary
+  have hBS := polyImplicationClassBits.comp
+    ((hnS.prod hstS).prod ((polyUnaryDiv hkS hnS).prod (polyUnaryMod hkS hnS)))
+  have hlenS := unary_mul' (const 2) (unary_mul' hnS hnS)
+  have hnI := hnS.comp (fst eS encUnary); have hnnI := unary_mul' hnI hnI
+  have hstI := hstS.comp (fst eS encUnary); have hBI := hBS.comp (fst eS encUnary)
+  have hidxI := snd eS encUnary
+  have ht := ((bitsGetDWithInput hstI hidxI false).bool_and'
+    (bool_not.comp (bitsGetDWithInput hBI hidxI false))).bool_and'
+    (bool_not.comp (bitsGetDWithInput hBI
+      (unary_add' (unary_mul' (polyUnaryMod hidxI hnI) hnI) (polyUnaryDiv hidxI hnI)) false))
+  have hf := (bitsGetDWithInput hstI hidxI false).bool_or'
+    (bitsGetDWithInput hBI (unary_sub' hidxI hnnI) false)
+  have hupd : ComputableInPolyTime (fun q : ((ℕ × List Bool) × List Bool) × ℕ =>
+      (List.range (2 * (q.1.1.1 * q.1.1.1))).map fun idx =>
+        if idx < q.1.1.1 * q.1.1.1 then
+          q.1.2.getD idx false &&
+            !(PaperLib.Combinatorics.IntervalGraph.implicationClassBits
+              q.1.1.1 q.1.2 (q.2 / q.1.1.1) (q.2 % q.1.1.1)).getD idx false &&
+            !(PaperLib.Combinatorics.IntervalGraph.implicationClassBits
+              q.1.1.1 q.1.2 (q.2 / q.1.1.1) (q.2 % q.1.1.1)).getD
+                ((idx % q.1.1.1) * q.1.1.1 + idx / q.1.1.1) false
+        else q.1.2.getD idx false ||
+          (PaperLib.Combinatorics.IntervalGraph.implicationClassBits
+            q.1.1.1 q.1.2 (q.2 / q.1.1.1) (q.2 % q.1.1.1)).getD
+              (idx - q.1.1.1 * q.1.1.1) false) eS encBits :=
+    mapToBitsWithInput (range.comp hlenS)
+      (polyOfEq (ite' (unary_lt' hidxI hnnI) ht hf) fun _ => by simp only [decide_eq_true_eq]; rfl)
+  exact polyOfEq (ite' (bitsGetDWithInput hstS hkS false) hupd hstS) fun q => by
+    cases hcond : q.1.2.getD q.2 false <;> simp [orientStepBits]
+
+private theorem polyOrientBitsOfMatrix :
+    ComputableInPolyTime (fun p : ℕ × List Bool => orientBitsOfMatrix p.1 p.2)
+      (encPair encUnary encBits) encBits := by
+  let eP := encPair encUnary encBits
+  have hnP := fst encUnary encBits; have hEP := snd encUnary encBits
+  have hnnP := unary_mul' hnP hnP
+  have hinit : ComputableInPolyTime (fun p : ℕ × List Bool =>
+      p.2 ++ List.replicate (p.1 * p.1) false) eP encBits :=
+    bitsAppend hEP ((bitsReplicate false).comp hnnP)
+  have hfold : ComputableInPolyTime (fun p : ℕ × List Bool =>
+      (List.range (p.1 * p.1)).foldl (orientStepBits p.1)
+        (p.2 ++ List.replicate (p.1 * p.1) false)) eP encBits :=
+    foldlWithInput_of_bounded_growth hinit
+      ⟨range.comp hnnP, polyOrientStepBits, inferInstance, inferInstance⟩
+      ⟨(unary_mul' (const 2) hnnP).polyBounded, fun p state _ _ => by
+        dsimp only [orientStepBits, encBits_apply]
+        split_ifs
+        · simp only [List.length_map, List.length_range]; exact Nat.le_add_left _ _
+        · exact Nat.le_add_right _ _⟩
+  exact mapToBitsWithInput (range.comp hnnP)
+    (bitsGetDWithInput (hfold.comp (fst eP encUnary))
+      (unary_add' (hnnP.comp (fst eP encUnary)) (snd eP encUnary)) false)
+
+private def fishburnLeftBits (n : ℕ) (M : List Bool) (x : ℕ) : ℕ :=
+  ((List.range n).filter fun z => M.getD (z * n + x) false).length
+
+private def fishburnRightBits (n : ℕ) (M : List Bool) (x : ℕ) : ℕ :=
+  ((List.range (n + 1)).filter fun t =>
+    (List.range n).all fun y =>
+      !(M.getD (x * n + y) false) || decide (t < fishburnLeftBits n M y)).length
+
+private def fishburnIntervals (G : Graph) : List (ℕ × ℕ) :=
+  let n := G.distinctVertices.length
+  let M := orientBitsOfMatrix n (complMatrixBits n (graphAdjMatrixBits G))
+  (List.range n).map fun i => (fishburnLeftBits n M i + 1, fishburnRightBits n M i)
+
+private theorem fishburnLeftBits_eq (G : _root_.SimpleGraph.FinGraph) (x : ℕ) :
+    fishburnLeftBits G.1
+        (PaperLib.Combinatorics.IntervalGraph.orientComparabilityBits
+          (PaperLib.Combinatorics.IntervalGraph.complFinGraphBits G)) x =
+      PaperLib.Combinatorics.IntervalGraph.intervalRepLeft G x := by
+  rw [PaperLib.Combinatorics.IntervalGraph.intervalRepLeft_def]; rfl
+
+private theorem fishburnRightBits_eq (G : _root_.SimpleGraph.FinGraph) (x : ℕ) :
+    fishburnRightBits G.1
+        (PaperLib.Combinatorics.IntervalGraph.orientComparabilityBits
+          (PaperLib.Combinatorics.IntervalGraph.complFinGraphBits G)) x =
+      PaperLib.Combinatorics.IntervalGraph.intervalRepRight G x := by
+  rw [PaperLib.Combinatorics.IntervalGraph.intervalRepRight_def]; rfl
+
+private theorem polyFishburnLeftBits :
+    ComputableInPolyTime (fun q : (ℕ × List Bool) × ℕ => fishburnLeftBits q.1.1 q.1.2 q.2)
+      (encPair (encPair encUnary encBits) encUnary) encUnary := by
+  let eP := encPair encUnary encBits; let eQ := encPair eP encUnary
+  have hnQ := (fst encUnary encBits).comp (fst eP encUnary)
+  have hnZ := hnQ.comp (fst eQ encUnary)
+  have hMZ := ((snd encUnary encBits).comp (fst eP encUnary)).comp (fst eQ encUnary)
+  have hxZ := (snd eP encUnary).comp (fst eQ encUnary); have hzZ := snd eQ encUnary
+  exact (length_list encUnary).comp (filterWithInput (range.comp hnQ)
+    (bitsGetDWithInput hMZ (unary_add' (unary_mul' hzZ hnZ) hxZ) false))
+
+private theorem polyFishburnRightBits :
+    ComputableInPolyTime (fun q : (ℕ × List Bool) × ℕ => fishburnRightBits q.1.1 q.1.2 q.2)
+      (encPair (encPair encUnary encBits) encUnary) encUnary := by
+  let eP := encPair encUnary encBits; let eQ := encPair eP encUnary; let eT := encPair eQ encUnary
+  have hnQ := (fst encUnary encBits).comp (fst eP encUnary)
+  have hnT := hnQ.comp (fst eQ encUnary); have hnY := hnT.comp (fst eT encUnary)
+  have hMY := ((snd encUnary encBits).comp (fst eP encUnary)).comp
+    ((fst eQ encUnary).comp (fst eT encUnary))
+  have hxY := (snd eP encUnary).comp ((fst eQ encUnary).comp (fst eT encUnary))
+  have htY := (snd eQ encUnary).comp (fst eT encUnary); have hyY := snd eT encUnary
+  have htestY := (bool_not.comp
+    (bitsGetDWithInput hMY (unary_add' (unary_mul' hxY hnY) hyY) false)).bool_or'
+    (unary_lt' htY (polyFishburnLeftBits.comp ((hnY.prod hMY).prod hyY)))
+  have hall : ComputableInPolyTime (fun q : ((ℕ × List Bool) × ℕ) × ℕ =>
+      (List.range q.1.1.1).all fun y =>
+        !(q.1.1.2.getD (q.1.2 * q.1.1.1 + y) false) ||
+          decide (q.2 < fishburnLeftBits q.1.1.1 q.1.1.2 y)) eT encBool :=
+    allWithInput (range.comp hnT) (polyOfEq htestY fun _ => rfl)
+  exact (length_list encUnary).comp
+    (filterWithInput (range.comp (unary_add' hnQ (const 1))) hall)
+
+private theorem polyFishburnIntervals :
+    ComputableInPolyTime fishburnIntervals encGraph (encList (encPair encNat encNat)) := by
+  have hn := (length_list encNat).comp Graph.computableInPolyTime_distinctVertices
+  have hM := polyOrientBitsOfMatrix.comp
+    (hn.prod (polyComplMatrixBits.comp (hn.prod polyGraphAdjMatrixBits)))
+  have hPI := (hn.prod hM).comp (fst encGraph encUnary); have hiI := snd encGraph encUnary
+  have hl := unary_to_binary.comp (unary_add' (polyFishburnLeftBits.comp (hPI.prod hiI)) (const 1))
+  have hr := unary_to_binary.comp (polyFishburnRightBits.comp (hPI.prod hiI))
+  exact mapWithInput (range.comp hn) (hl.prod hr)
+
+private def isValidIntervalReprBool (G : Graph) (ivs : List (ℕ × ℕ)) : Bool :=
+  let n := G.distinctVertices.length
+  decide (ivs.length = n) && (ivs.all fun p => decide (p.1 ≤ p.2)) &&
+  ((List.range n).all fun i => (List.range n).all fun j =>
+    let pi := ivs.getD i (0, 0); let pj := ivs.getD j (0, 0)
+    let adj := G.adjBool (G.distinctVertices.getD i 0) (G.distinctVertices.getD j 0)
+    let ivAdj := decide (i ≠ j) && decide (pi.1 ≤ pj.2) && decide (pj.1 ≤ pi.2)
+    (adj && ivAdj) || (!adj && !ivAdj))
+
+private theorem polyIsValidIntervalReprBool :
+    ComputableInPolyTime (fun p : Graph × List (ℕ × ℕ) => isValidIntervalReprBool p.1 p.2)
+      (encPair encGraph (encList (encPair encNat encNat))) encBool := by
+  let eP := encPair encGraph (encList (encPair encNat encNat)); let eI := encPair eP encUnary
+  have hGP := fst encGraph (encList (encPair encNat encNat))
+  have hivsP := snd encGraph (encList (encPair encNat encNat))
+  have hnP := (length_list encNat).comp (Graph.computableInPolyTime_distinctVertices.comp hGP)
+  have h1 := unary_beq ((length_list (encPair encNat encNat)).comp hivsP) hnP
+  have h2 := allWithInput (test := fun (_ : Graph × List (ℕ × ℕ)) (p : ℕ × ℕ) =>
+      decide (p.1 ≤ p.2)) hivsP
+    (polyBinLe' ((fst encNat encNat).comp (snd eP (encPair encNat encNat)))
+      ((snd encNat encNat).comp (snd eP (encPair encNat encNat))))
+  have hGJ := hGP.comp ((fst eP encUnary).comp (fst eI encUnary))
+  have hivsJ := hivsP.comp ((fst eP encUnary).comp (fst eI encUnary))
+  have hvsJ := Graph.computableInPolyTime_distinctVertices.comp hGJ
+  have hiJ := (snd eP encUnary).comp (fst eI encUnary); have hjJ := snd eI encUnary
+  have hpi := listGetDWithInput hivsJ hiJ (0, 0); have hpj := listGetDWithInput hivsJ hjJ (0, 0)
+  have hadj := Graph.computableInPolyTime_adjBool_comp hGJ
+    (listGetDWithInput hvsJ hiJ 0) (listGetDWithInput hvsJ hjJ 0)
+  have hivAdj := ((bool_not.comp (unary_beq hiJ hjJ)).bool_and'
+    (polyBinLe' ((fst encNat encNat).comp hpi) ((snd encNat encNat).comp hpj))).bool_and'
+    (polyBinLe' ((fst encNat encNat).comp hpj) ((snd encNat encNat).comp hpi))
+  have heq :=
+    (hadj.bool_and' hivAdj).bool_or' ((bool_not.comp hadj).bool_and' (bool_not.comp hivAdj))
+  have hinner : ComputableInPolyTime (fun q : (Graph × List (ℕ × ℕ)) × ℕ =>
+      (List.range q.1.1.distinctVertices.length).all fun j =>
+        let pi := q.1.2.getD q.2 (0, 0); let pj := q.1.2.getD j (0, 0)
+        let adj := q.1.1.adjBool (q.1.1.distinctVertices.getD q.2 0)
+          (q.1.1.distinctVertices.getD j 0)
+        let ivAdj := decide (q.2 ≠ j) && decide (pi.1 ≤ pj.2) && decide (pj.1 ≤ pi.2)
+        (adj && ivAdj) || (!adj && !ivAdj)) (encPair eP encUnary) encBool :=
+    allWithInput (range.comp (hnP.comp (fst eP encUnary))) (polyOfEq heq fun _ => rfl)
+  have h3 : ComputableInPolyTime (fun p : Graph × List (ℕ × ℕ) =>
+      (List.range p.1.distinctVertices.length).all fun i =>
+        (List.range p.1.distinctVertices.length).all fun j =>
+          let pi := p.2.getD i (0, 0); let pj := p.2.getD j (0, 0)
+          let adj := p.1.adjBool (p.1.distinctVertices.getD i 0) (p.1.distinctVertices.getD j 0)
+          let ivAdj := decide (i ≠ j) && decide (pi.1 ≤ pj.2) && decide (pj.1 ≤ pi.2)
+          (adj && ivAdj) || (!adj && !ivAdj)) eP encBool :=
+    allWithInput (range.comp hnP) hinner
+  exact (h1.bool_and' h2).bool_and' h3
+
+/-- Polynomial-time decider for `IsIntervalGraph` on `Cslib.Complexity.Graph` via Fishburn
+interval reconstruction (`PaperLib.Combinatorics.SimpleGraph.IntervalGraph.PolyTime`). -/
+@[nolint defsWithUnderscore] def isIntervalGraphDecider (G : Graph) : Bool :=
+  isValidIntervalReprBool G (fishburnIntervals G)
+
+/-- `isIntervalGraphDecider` is computable in polynomial time. -/
+theorem computableInPolyTime_isIntervalGraphDecider :
+    ComputableInPolyTime isIntervalGraphDecider encGraph encBool :=
+  polyIsValidIntervalReprBool.comp (id'.prod polyFishburnIntervals)
+
+private theorem isValidIntervalReprBool_true_iff (G : Graph) (ivs : List (ℕ × ℕ)) :
+    isValidIntervalReprBool G ivs = true ↔
+      ∃ hlen : ivs.length = G.distinctVertices.length,
+        (∀ p ∈ ivs, p.1 ≤ p.2) ∧
+        ∀ i j : Fin G.distinctVertices.length,
+          (finGraphOfGraph G).2.Adj i j ↔
+            i ≠ j ∧ ivs[i.1].1 ≤ ivs[j.1].2 ∧ ivs[j.1].1 ≤ ivs[i.1].2 := by
+  have hboolEq : ∀ a b : Bool, ((a && b) || (!a && !b)) = true ↔ a = b := by decide
+  have hadjCell : ∀ (hlen : ivs.length = G.distinctVertices.length)
+      (i j : Fin G.distinctVertices.length),
+      (G.adjBool (G.distinctVertices.getD i.1 0) (G.distinctVertices.getD j.1 0) =
+        (decide (i.1 ≠ j.1) && decide ((ivs.getD i.1 (0, 0)).1 ≤ (ivs.getD j.1 (0, 0)).2) &&
+          decide ((ivs.getD j.1 (0, 0)).1 ≤ (ivs.getD i.1 (0, 0)).2))) ↔
+      ((finGraphOfGraph G).2.Adj i j ↔
+        i ≠ j ∧ ivs[i.1].1 ≤ ivs[j.1].2 ∧ ivs[j.1].1 ≤ ivs[i.1].2) := fun hlen i j => by
+    have hvi : G.distinctVertices.getD i.1 0 = (G.vertexEquiv i : ℕ) := by
+      simp [Graph.vertexEquiv_apply]
+    have hvj : G.distinctVertices.getD j.1 0 = (G.vertexEquiv j : ℕ) := by
+      simp [Graph.vertexEquiv_apply]
+    have hadj : G.adjBool (G.distinctVertices.getD i.1 0) (G.distinctVertices.getD j.1 0) = true ↔
+        (finGraphOfGraph G).2.Adj i j := by rw [hvi, hvj, G.adjBool_eq_true_iff]; rfl
+    have hget : ∀ k (hk : k < ivs.length), ivs.getD k (0, 0) = ivs[k]'hk := fun k hk => by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hk]; rfl
+    rw [Bool.eq_iff_iff, hadj, hget i.1 (Nat.lt_of_lt_of_eq i.2 hlen.symm),
+      hget j.1 (Nat.lt_of_lt_of_eq j.2 hlen.symm)]
+    simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc, ne_eq, Fin.val_inj]
+  simp only [isValidIntervalReprBool, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
+    List.mem_range, hboolEq]
+  exact ⟨fun ⟨⟨hlen, hle⟩, hall⟩ =>
+      ⟨hlen, hle, fun i j => (hadjCell hlen i j).mp (hall i.1 i.2 j.1 j.2)⟩,
+    fun ⟨hlen, hle, hall⟩ =>
+      ⟨⟨hlen, hle⟩, fun i hi j hj => (hadjCell hlen ⟨i, hi⟩ ⟨j, hj⟩).mpr (hall ⟨i, hi⟩ ⟨j, hj⟩)⟩⟩
+
+private theorem isClosedIntervalRepr_of_isValidIntervalReprBool {G : Graph} {ivs : List (ℕ × ℕ)}
+    (hval : isValidIntervalReprBool G ivs = true) :
+    Nonempty ((⟨ivs, 1, 1⟩ : IntervalMultisetDomInstance).toFinGraph ≃g G.induced) := by
+  obtain ⟨hlen, hle, hadj⟩ := (isValidIntervalReprBool_true_iff G ivs).mp hval
+  have hx : (⟨ivs, 1, 1⟩ : IntervalMultisetDomInstance).IsValid := ⟨le_rfl, le_rfl, hle⟩
+  let e : Fin (⟨ivs, 1, 1⟩ : IntervalMultisetDomInstance).intervals.length ≃
+      Fin G.distinctVertices.length := finCongr hlen
+  have hiso1 : (⟨ivs, 1, 1⟩ : IntervalMultisetDomInstance).toFinGraph ≃g
+      (finGraphOfGraph G).2 := ⟨e, fun {i j} => by
+    by_cases hne : i = j
+    · subst hne; simp
+    · rw [(IntervalMultisetDomInstance.toIsClosedIntervalRepr_toFinGraph hx).adj_iff_le hne]
+      have hadj' := hadj (e i) (e j)
+      change (finGraphOfGraph G).2.Adj (e i) (e j) ↔ _
+      simp only [IntervalMultisetDomInstance.leftEnd, IntervalMultisetDomInstance.rightEnd, e,
+        finCongr_apply, ne_eq] at hadj' ⊢
+      exact ⟨fun h => (hadj'.mp h).2, fun ⟨h1, h2⟩ => hadj'.mpr ⟨e.injective.ne hne, h1, h2⟩⟩⟩
+  exact ⟨hiso1.trans (finGraphOfGraphIso G)⟩
+
+/-- Exact correctness of `isIntervalGraphDecider`: `isIntervalGraphDecider G = true ↔
+IsIntervalGraph G.induced`. -/
+theorem isIntervalGraphDecider_eq_true_iff (G : Graph) :
+    isIntervalGraphDecider G = true ↔ IsIntervalGraph G.induced := by
+  constructor
+  · intro h
+    obtain ⟨iso⟩ := isClosedIntervalRepr_of_isValidIntervalReprBool h
+    exact (Iso.isIntervalGraph_iff iso).mp (IntervalMultisetDomInstance.isIntervalGraph_toFinGraph
+      ⟨le_rfl, le_rfl, ((isValidIntervalReprBool_true_iff G _).mp h).2.1⟩)
+  · intro hG
+    have hFG : PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph (finGraphOfGraph G).2 :=
+      isIntervalGraph_iff_paperLib.mp ((Iso.isIntervalGraph_iff (finGraphOfGraphIso G)).mpr hG)
+    obtain ⟨hlt, hadj⟩ :=
+      PaperLib.Combinatorics.IntervalGraph.IsIntervalGraph.intervalRep_correct
+        (finGraphOfGraph G) hFG
+    have hM : orientBitsOfMatrix G.distinctVertices.length
+        (complMatrixBits G.distinctVertices.length (graphAdjMatrixBits G)) =
+        PaperLib.Combinatorics.IntervalGraph.orientComparabilityBits
+          (PaperLib.Combinatorics.IntervalGraph.complFinGraphBits (finGraphOfGraph G)) := by
+      rw [← encodeFinGraph_finGraphOfGraph G]
+      change orientBitsOfMatrix (finGraphOfGraph G).1
+        (complMatrixBits (finGraphOfGraph G).1
+          (_root_.SimpleGraph.encodeFinGraph (finGraphOfGraph G))) = _
+      rw [complMatrixBits_encodeFinGraph]
+      change orientBitsOfMatrix
+        (PaperLib.Combinatorics.IntervalGraph.complFinGraphBits (finGraphOfGraph G)).1 _ = _
+      rw [orientBitsOfMatrix_eq]
+    have hfish : fishburnIntervals G = (List.range G.distinctVertices.length).map fun i =>
+        (PaperLib.Combinatorics.IntervalGraph.intervalRepLeft (finGraphOfGraph G) i + 1,
+          PaperLib.Combinatorics.IntervalGraph.intervalRepRight (finGraphOfGraph G) i) := by
+      dsimp only [fishburnIntervals]; rw [hM]
+      refine List.map_congr_left fun i _ => ?_
+      change (fishburnLeftBits (finGraphOfGraph G).1 _ i + 1,
+        fishburnRightBits (finGraphOfGraph G).1 _ i) = _
+      rw [fishburnLeftBits_eq, fishburnRightBits_eq]
+    rw [isIntervalGraphDecider, hfish, isValidIntervalReprBool_true_iff]
+    refine ⟨by simp, fun p hp => ?_, fun i j => ?_⟩
+    · obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hp
+      exact hlt ⟨i, List.mem_range.mp hi⟩
+    · simp only [List.getElem_map, List.getElem_range, ne_eq, Nat.add_one_le_iff]
+      exact hadj i j
+
+/-- `IsIntervalGraph` recognition on `Cslib.Complexity.Graph` belongs to `P`. -/
+theorem isIntervalGraph_mem_P :
+    {G : Graph | IsIntervalGraph G.induced} ∈ P encGraph :=
+  ⟨isIntervalGraphDecider, computableInPolyTime_isIntervalGraphDecider,
+    fun G => (isIntervalGraphDecider_eq_true_iff G).symm⟩
+
+/-- **Decision language `defensiveDominatingMultisetOnIntervalGraphs`**
+(`defensive_domination.tex:250`): instances `(G, k, ℓ)` of `DefensiveDominatingMultiset` whose
+input graph `G` is an interval graph. -/
+@[expose, nolint defsWithUnderscore]
+def defensiveDominatingMultisetOnIntervalGraphs : Set DefensiveDomInstance :=
+  {x | IsIntervalGraph x.graph.induced ∧ x ∈ defensiveDominatingMultiset}
+
+/-- Polynomial-time decider for `defensiveDominatingMultisetOnIntervalGraphs`. -/
+def defensiveDominatingMultisetOnIntervalDecider (x : DefensiveDomInstance) : Bool :=
+  isIntervalGraphDecider x.graph &&
+    intervalMultisetDomDecider ⟨fishburnIntervals x.graph, x.attackSize, x.defenseSize⟩
+
+/-- Exact correctness of `defensiveDominatingMultisetOnIntervalDecider`. -/
+theorem defensiveDominatingMultisetOnIntervalDecider_eq_true_iff (x : DefensiveDomInstance) :
+    defensiveDominatingMultisetOnIntervalDecider x = true ↔
+      x ∈ defensiveDominatingMultisetOnIntervalGraphs := by
+  simp only [defensiveDominatingMultisetOnIntervalDecider,
+    defensiveDominatingMultisetOnIntervalGraphs, Bool.and_eq_true,
+    isIntervalGraphDecider_eq_true_iff, intervalMultisetDomDecider_eq_true_iff,
+    Set.mem_ofPred_eq]
+  refine and_congr_right fun hIG => ?_
+  have hdec : isIntervalGraphDecider x.graph = true :=
+    (isIntervalGraphDecider_eq_true_iff x.graph).mpr hIG
+  obtain ⟨iso⟩ := isClosedIntervalRepr_of_isValidIntervalReprBool hdec
+  have hiv : ∀ p ∈ fishburnIntervals x.graph, p.1 ≤ p.2 :=
+    ((isValidIntervalReprBool_true_iff x.graph _).mp hdec).2.1
+  let y : IntervalMultisetDomInstance := ⟨fishburnIntervals x.graph, x.attackSize, x.defenseSize⟩
+  have hiso : y.toFinGraph ≃g x.graph.induced := iso
+  simp only [intervalDefensiveDominatingMultiset, IntervalMultisetDomInstance.IsValid,
+    mem_defensiveDominatingMultiset_iff, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨⟨hk, hℓ, _⟩, D, hc, hD⟩
+    exact ⟨hk, hℓ, D.map hiso, (Multiset.card_map _ D).trans_le hc,
+      map_iso_isDefensiveDominatingMultiset hiso hD⟩
+  · rintro ⟨hk, hℓ, D, hc, hD⟩
+    exact ⟨⟨hk, hℓ, hiv⟩, D.map hiso.symm, (Multiset.card_map _ D).trans_le hc,
+      map_iso_isDefensiveDominatingMultiset hiso.symm hD⟩
+
+/-- `defensiveDominatingMultisetOnIntervalDecider` is computable in polynomial time. -/
+theorem computableInPolyTime_defensiveDominatingMultisetOnIntervalDecider :
+    ComputableInPolyTime defensiveDominatingMultisetOnIntervalDecider encDefensiveDom encBool := by
+  have hg := encDefensiveDom_graph_polyTime id'
+  have hmk : ComputableInPolyTime (fun x : DefensiveDomInstance =>
+        (⟨fishburnIntervals x.graph, x.attackSize, x.defenseSize⟩ : IntervalMultisetDomInstance))
+      encDefensiveDom encIntervalMultisetDom :=
+    (((polyFishburnIntervals.comp hg).prod (encDefensiveDom_attackSize_polyTime id')).prod
+      (encDefensiveDom_defenseSize_polyTime id')).of_enc_eq fun _ => rfl
+  exact (computableInPolyTime_isIntervalGraphDecider.comp hg).bool_and'
+    (computableInPolyTime_intervalMultisetDomDecider.comp hmk)
+
+/-- **Theorem 2** (`defensive_domination.tex:250`):
+`DefensiveDominatingMultiset` belongs to `P` when the input graphs are restricted to the class of
+interval graphs (`Graph` / `DefensiveDomInstance` carrier). -/
+theorem defensiveDominatingMultisetOnIntervalGraphs_mem_P :
+    defensiveDominatingMultisetOnIntervalGraphs ∈ P encDefensiveDom :=
+  ⟨defensiveDominatingMultisetOnIntervalDecider,
+    computableInPolyTime_defensiveDominatingMultisetOnIntervalDecider,
+    fun x => (defensiveDominatingMultisetOnIntervalDecider_eq_true_iff x).symm⟩
+
+/-- Induced encoding on the subtype of `DefensiveDomInstance` restricted to interval graphs. -/
+@[expose, nolint defsWithUnderscore] def encIntervalDefensiveDom :
+    {x : DefensiveDomInstance // IsIntervalGraph x.graph.induced} ↪ List Bool :=
+  ⟨fun x => encDefensiveDom x.1, fun _ _ h => Subtype.ext (encDefensiveDom.injective h)⟩
+
+/-- **Theorem 2 (subtype/promise form)** (`defensive_domination.tex:250`):
+on the subtype `{x : DefensiveDomInstance // IsIntervalGraph x.graph.induced}` of interval-graph
+instances, `defensiveDominatingMultiset` belongs to `P`. -/
+theorem defensiveDominatingMultiset_intervalSubtype_mem_P :
+    {x : {x : DefensiveDomInstance // IsIntervalGraph x.graph.induced} |
+      x.1 ∈ defensiveDominatingMultiset} ∈ P encIntervalDefensiveDom := by
+  have hsub : ComputableInPolyTime
+      (Subtype.val : {x : DefensiveDomInstance // IsIntervalGraph x.graph.induced} →
+        DefensiveDomInstance) encIntervalDefensiveDom encDefensiveDom :=
+    (id' : ComputableInPolyTime id encIntervalDefensiveDom encIntervalDefensiveDom).of_enc_eq
+      fun _ => rfl
+  refine ⟨fun x => defensiveDominatingMultisetOnIntervalDecider x.1,
+    computableInPolyTime_defensiveDominatingMultisetOnIntervalDecider.comp hsub, fun x => ?_⟩
+  have hiff : x.1 ∈ defensiveDominatingMultiset ↔
+      x.1 ∈ defensiveDominatingMultisetOnIntervalGraphs :=
+    ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
+  rw [Set.mem_ofPred_eq, hiff, ← defensiveDominatingMultisetOnIntervalDecider_eq_true_iff x.1]
+
+/-- Non-degenerate positive, negative, and non-interval-graph witness for
+`defensiveDominatingMultisetOnIntervalGraphs` on `P₄` and `C₄`. -/
+theorem defensiveDominatingMultisetOnIntervalGraphs_witness :
+    let P4 : Graph := ⟨[0, 1, 2, 3], [(0, 1), (1, 2), (2, 3)]⟩
+    let C4 : Graph := ⟨[0, 1, 2, 3], [(0, 1), (1, 2), (2, 3), (3, 0)]⟩
+    (⟨P4, 3, 3⟩ : DefensiveDomInstance) ∈ defensiveDominatingMultisetOnIntervalGraphs ∧
+    (⟨P4, 3, 2⟩ : DefensiveDomInstance) ∉ defensiveDominatingMultisetOnIntervalGraphs ∧
+    (⟨C4, 2, 2⟩ : DefensiveDomInstance) ∉ defensiveDominatingMultisetOnIntervalGraphs := by
+  intro P4 C4
+  have hP4_iso : Nonempty ((⟨[(0, 1), (1, 2), (2, 3), (3, 4)], 3, 3⟩ :
+      IntervalMultisetDomInstance).toFinGraph ≃g P4.induced) := ⟨⟨⟨
+    fun i => ⟨i.1, by fin_cases i <;> decide⟩,
+    fun ⟨v, hv⟩ => ⟨v, by
+      simp only [P4, List.mem_cons] at hv
+      rcases hv with rfl | rfl | rfl | rfl | h <;> first | cases h | decide⟩,
+    fun i => by fin_cases i <;> rfl,
+    fun ⟨v, hv⟩ => by
+      simp only [P4, List.mem_cons] at hv
+      rcases hv with rfl | rfl | rfl | rfl | h <;> first | cases h | rfl⟩,
+    fun {i j} => by
+      have hx : (⟨[(0, 1), (1, 2), (2, 3), (3, 4)], 3, 3⟩ :
+          IntervalMultisetDomInstance).IsValid := ⟨by decide, by decide, by decide⟩
+      change P4.toSimpleGraph.Adj i.1 j.1 ↔
+        (⟨[(0, 1), (1, 2), (2, 3), (3, 4)], 3, 3⟩ : IntervalMultisetDomInstance).toFinGraph.Adj i j
+      by_cases hne : i = j
+      · subst hne; simp
+      · rw [(IntervalMultisetDomInstance.toIsClosedIntervalRepr_toFinGraph hx).adj_iff_le hne,
+          ← P4.adjBool_eq_true_iff]
+        fin_cases i <;> fin_cases j <;>
+          first
+          | exact absurd rfl hne
+          | (simp only [IntervalMultisetDomInstance.leftEnd, IntervalMultisetDomInstance.rightEnd]
+             decide)⟩⟩
+  obtain ⟨iso⟩ := hP4_iso
+  have hP4_ig : IsIntervalGraph P4.induced :=
+    (Iso.isIntervalGraph_iff iso).mp (IntervalMultisetDomInstance.isIntervalGraph_toFinGraph
+      ⟨by decide, by decide, by decide⟩)
+  have hmem3 : (⟨P4, 3, 3⟩ : DefensiveDomInstance) ∈ defensiveDominatingMultiset := by
+    rcases intervalDefensiveDominatingMultiset_pathFour_witness.1 with ⟨_, D, hc, hD⟩
+    exact ⟨by decide, by decide, D.map iso, (Multiset.card_map _ D).trans_le hc,
+      map_iso_isDefensiveDominatingMultiset iso hD⟩
+  have hmem2 : (⟨P4, 3, 2⟩ : DefensiveDomInstance) ∉ defensiveDominatingMultiset := by
+    rintro ⟨_, _, D, hc, hD⟩
+    exact intervalDefensiveDominatingMultiset_pathFour_witness.2 ⟨⟨by decide, by decide, by decide⟩,
+      D.map iso.symm, (Multiset.card_map _ D).trans_le hc,
+      map_iso_isDefensiveDominatingMultiset iso.symm hD⟩
+  have hC4_not : ¬ IsIntervalGraph C4.induced := fun hC4 => by
+    have e : _root_.SimpleGraph.cycleGraph 4 ≃g C4.induced := ⟨⟨
+      fun i => ⟨i.1, by fin_cases i <;> decide⟩,
+      fun ⟨v, hv⟩ => ⟨v, by
+        simp only [C4, List.mem_cons] at hv
+        rcases hv with rfl | rfl | rfl | rfl | h <;> first | cases h | decide⟩,
+      fun i => by fin_cases i <;> rfl,
+      fun ⟨v, hv⟩ => by
+        simp only [C4, List.mem_cons] at hv
+        rcases hv with rfl | rfl | rfl | rfl | h <;> first | cases h | rfl⟩,
+      fun {i j} => by
+        change C4.toSimpleGraph.Adj i.1 j.1 ↔ (_root_.SimpleGraph.cycleGraph 4).Adj i j
+        rw [← C4.adjBool_eq_true_iff]
+        fin_cases i <;> fin_cases j <;> decide⟩
+    exact PaperLib.Combinatorics.IntervalGraph.not_isIntervalGraph_cycleGraph_four
+      (isIntervalGraph_iff_paperLib.mp ((Iso.isIntervalGraph_iff e).mpr hC4))
+  exact ⟨⟨hP4_ig, hmem3⟩, fun h => hmem2 h.2, fun h => hC4_not h.1⟩
+
+attribute [nolint defsWithUnderscore] IntervalMultisetDomInstance.intervals
+  IntervalMultisetDomInstance.attackSize IntervalMultisetDomInstance.defenseSize
+  instDecidableEqIntervalMultisetDomInstance instDecidableEqIntervalMultisetDomInstance.decEq
+  instReprIntervalMultisetDomInstance instReprIntervalMultisetDomInstance.repr
+  instInhabitedIntervalMultisetDomInstance instInhabitedIntervalMultisetDomInstance.default
+  IntervalMultisetDomInstance.toFinGraph IntervalMultisetDomInstance.toDefensiveDomIso
+  IntervalMultisetDomInstance.toDefensiveDomInstance
+  intervalMultisetDomDecider defensiveDominatingMultisetOnIntervalDecider
 
 end Papers.arxiv_2504_14390

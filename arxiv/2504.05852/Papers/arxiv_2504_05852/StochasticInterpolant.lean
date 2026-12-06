@@ -44,14 +44,14 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `sections/preliminaries.tex`: `\label{eq:SI_SDE}` (`IsGenerativeInterpolantSDE`,
-  `linearNoiseSchedule`), `\label{eq:stochastic_interpolant}` (`stochasticInterpolant`,
-  `IsInterpolantSchedule`, endpoint/joint `HasLaw` theorems), `\label{eq:true_SI_SDE}`
-  (`interpolantDrift`, Itô SDE theorems), `\label{eq:SI_drift_loss}` and `\label{alg:SI_training}`
-  (`driftMatchingLoss`, `empiricalDriftMatchingLoss`, `integral_norm_sq_drift_sub_ge_condExp`).
-* `sections/methodology.tex`: `\label{eq:interpolant_parameterization}` and line 106
+* `sections/preliminaries.tex`: Eq. (7) (line 52; `IsGenerativeInterpolantSDE`,
+  `linearNoiseSchedule`), Eq. (8) (line 58; `stochasticInterpolant`,
+  `IsInterpolantSchedule`, endpoint/joint `HasLaw` theorems), Eq. (9) (line 62;
+  `interpolantDrift`, Itô SDE theorems), Eq. (10) (line 68) and Algorithm 1 (lines 101–116;
+  `driftMatchingLoss`, `empiricalDriftMatchingLoss`, `integral_norm_sq_drift_sub_ge_condExp`).
+* `sections/methodology.tex`: Eq. (15) (line 55) and line 106
   (`fourierAlpha`, `fourierBeta`, `quadraticAlpha`, `quadraticBeta`, boundary theorems).
-* `sections/implementation.tex` (lines 14–18): `IsHistoryGenerativeSDE`,
+* `sections/implementation.tex` (lines 14–18, Eq. (20)): `IsHistoryGenerativeSDE`,
   `isHistoryGenerativeSDE_zero_iff`.
 -/
 
@@ -71,6 +71,7 @@ section EuclideanWiener
 variable {d : ℕ} {Ω : Type*}
 
 /-- Euclidean `ℝ^d`-valued process assembled coordinatewise from `W : Fin d → ℝ≥0 → Ω → ℝ`. -/
+@[nolint defsWithUnderscore]
 def euclideanWiener (W : Fin d → ℝ≥0 → Ω → ℝ) (τ : ℝ≥0) (ω : Ω) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 (fun i ↦ W i τ ω)
 
@@ -175,6 +176,7 @@ section Schedules
 
 /-- Standing temporal boundary conditions for stochastic interpolant coefficient schedules on
 `[0, 1]`: `α 0 = 1`, `β 1 = 1`, `α 1 = 0`, `β 0 = 0`, and `γ 1 = 0`. -/
+@[nolint defsWithUnderscore]
 def IsInterpolantSchedule (α β γ : ℝ → ℝ) : Prop :=
   α 0 = 1 ∧ β 1 = 1 ∧ α 1 = 0 ∧ β 0 = 0 ∧ γ 1 = 0
 
@@ -183,6 +185,7 @@ theorem isInterpolantSchedule_iff {α β γ : ℝ → ℝ} :
     IsInterpolantSchedule α β γ ↔ α 0 = 1 ∧ β 1 = 1 ∧ α 1 = 0 ∧ β 0 = 0 ∧ γ 1 = 0 := by rfl
 
 /-- Linear noise schedule `γ_τ = (1 / 10) * (1 - τ)` used in Section 2.2 (`0.1 (1 - τ)`). -/
+@[nolint defsWithUnderscore]
 def linearNoiseSchedule (τ : ℝ) : ℝ := (1 / 10 : ℝ) * (1 - τ)
 
 /-- Definitional unfolding of `linearNoiseSchedule`. -/
@@ -207,12 +210,14 @@ theorem continuous_linearNoiseSchedule : Continuous linearNoiseSchedule := by
   unfold linearNoiseSchedule; fun_prop
 
 /-- Baseline linear schedule `α_τ = 1 - τ` from Section 3.2. -/
+@[nolint defsWithUnderscore]
 def quadraticAlpha (τ : ℝ) : ℝ := 1 - τ
 
 @[simp, grind =]
 theorem quadraticAlpha_apply (τ : ℝ) : quadraticAlpha τ = 1 - τ := by rfl
 
 /-- Baseline quadratic schedule `β_τ = τ ^ 2` from Section 3.2. -/
+@[nolint defsWithUnderscore]
 def quadraticBeta (τ : ℝ) : ℝ := τ ^ 2
 
 @[simp, grind =]
@@ -231,7 +236,9 @@ theorem isInterpolantSchedule_quadratic :
     IsInterpolantSchedule quadraticAlpha quadraticBeta linearNoiseSchedule := by
   simp [IsInterpolantSchedule]
 
-/-- Fourier parameterization `α_τ = cos(π τ / 2) + ∑_{i=1}^{N_α} c_i sin(i π τ)` of Equation (8). -/
+/-- Fourier parameterization `α_τ = cos(π τ / 2) + ∑_{i=1}^{N_α} c_i sin(i π τ)` of Equation (15)
+(`sections/methodology.tex`, line 55). -/
+@[nolint defsWithUnderscore]
 def fourierAlpha (N : ℕ) (c : Fin N → ℝ) (τ : ℝ) : ℝ :=
   Real.cos ((1 / 2 : ℝ) * Real.pi * τ) +
     ∑ i : Fin N, c i * Real.sin (((i : ℕ) + 1 : ℝ) * Real.pi * τ)
@@ -242,6 +249,7 @@ theorem fourierAlpha_def (N : ℕ) (c : Fin N → ℝ) (τ : ℝ) :
       ∑ i : Fin N, c i * Real.sin (((i : ℕ) + 1 : ℝ) * Real.pi * τ) := by rfl
 
 /-- Explicit time derivative of `fourierAlpha N c`. -/
+@[nolint defsWithUnderscore]
 def fourierAlphaDeriv (N : ℕ) (c : Fin N → ℝ) (τ : ℝ) : ℝ :=
   -((1 / 2 : ℝ) * Real.pi) * Real.sin ((1 / 2 : ℝ) * Real.pi * τ) +
     ∑ i : Fin N, c i * (((i : ℕ) + 1 : ℝ) * Real.pi) * Real.cos (((i : ℕ) + 1 : ℝ) * Real.pi * τ)
@@ -252,7 +260,9 @@ theorem fourierAlphaDeriv_def (N : ℕ) (c : Fin N → ℝ) (τ : ℝ) :
       ∑ i : Fin N, c i * (((i : ℕ) + 1 : ℝ) * Real.pi) *
         Real.cos (((i : ℕ) + 1 : ℝ) * Real.pi * τ) := by rfl
 
-/-- Fourier parameterization `β_τ = sin(π τ / 2) + ∑_{i=1}^{N_β} c_i sin(i π τ)` of Equation (8). -/
+/-- Fourier parameterization `β_τ = sin(π τ / 2) + ∑_{i=1}^{N_β} c_i sin(i π τ)` of Equation (15)
+(`sections/methodology.tex`, line 55). -/
+@[nolint defsWithUnderscore]
 def fourierBeta (N : ℕ) (c : Fin N → ℝ) (τ : ℝ) : ℝ :=
   Real.sin ((1 / 2 : ℝ) * Real.pi * τ) +
     ∑ i : Fin N, c i * Real.sin (((i : ℕ) + 1 : ℝ) * Real.pi * τ)
@@ -263,6 +273,7 @@ theorem fourierBeta_def (N : ℕ) (c : Fin N → ℝ) (τ : ℝ) :
       ∑ i : Fin N, c i * Real.sin (((i : ℕ) + 1 : ℝ) * Real.pi * τ) := by rfl
 
 /-- Explicit time derivative of `fourierBeta N c`. -/
+@[nolint defsWithUnderscore]
 def fourierBetaDeriv (N : ℕ) (c : Fin N → ℝ) (τ : ℝ) : ℝ :=
   ((1 / 2 : ℝ) * Real.pi) * Real.cos ((1 / 2 : ℝ) * Real.pi * τ) +
     ∑ i : Fin N, c i * (((i : ℕ) + 1 : ℝ) * Real.pi) * Real.cos (((i : ℕ) + 1 : ℝ) * Real.pi * τ)
@@ -333,7 +344,8 @@ section InterpolantAndSDE
 variable {d : ℕ} {Ω : Type*}
 
 /-- Stochastic interpolant `I_τ(x₀, x₁) = α_τ • x₀ + β_τ • x₁ + γ_τ • W_τ` in
-`EuclideanSpace ℝ (Fin d)` (Equation (3)). -/
+`EuclideanSpace ℝ (Fin d)` (Equation (8), `sections/preliminaries.tex`, line 58). -/
+@[nolint defsWithUnderscore]
 def stochasticInterpolant (α β γ : ℝ → ℝ) (x₀ x₁ : Ω → EuclideanSpace ℝ (Fin d))
     (W : Fin d → ℝ≥0 → Ω → ℝ) (τ : ℝ≥0) (ω : Ω) : EuclideanSpace ℝ (Fin d) :=
   α τ • x₀ ω + β τ • x₁ ω + γ τ • euclideanWiener W τ ω
@@ -351,7 +363,8 @@ theorem stochasticInterpolant_apply (α β γ : ℝ → ℝ) (x₀ x₁ : Ω →
       α τ * (x₀ ω).ofLp i + β τ * (x₁ ω).ofLp i + γ τ * W i τ ω := by rfl
 
 /-- Target drift process `R_τ(x₀, x₁) = α'_τ • x₀ + β'_τ • x₁ + γ'_τ • W_τ` in
-`EuclideanSpace ℝ (Fin d)` (Equation (4)). -/
+`EuclideanSpace ℝ (Fin d)` (Equation (9), `sections/preliminaries.tex`, line 62). -/
+@[nolint defsWithUnderscore]
 def interpolantDrift (α' β' γ' : ℝ → ℝ) (x₀ x₁ : Ω → EuclideanSpace ℝ (Fin d))
     (W : Fin d → ℝ≥0 → Ω → ℝ) (τ : ℝ≥0) (ω : Ω) : EuclideanSpace ℝ (Fin d) :=
   α' τ • x₀ ω + β' τ • x₁ ω + γ' τ • euclideanWiener W τ ω
@@ -515,7 +528,7 @@ private lemma isItoProcess_det_mul_brownian {ℱ : Filtration ℝ≥0 mΩ} {P : 
   convert isItoProcess_mul (isItoProcess_det hW (.of_forall hcW) hγ hγ')
     (IsItoProcess.of_brownian hW (.of_forall hcW) hWp) using 1 <;> (ext t ω; simp)
 
-/-- **True interpolant coordinate Itô SDE** (`sections/preliminaries.tex`, Equation (4)): for
+/-- **True interpolant coordinate Itô SDE** (`sections/preliminaries.tex`, Equation (9)): for
 `C¹` coefficient schedules `(α, β, γ)` with continuous derivatives
 `(α', β', γ')`, `ℱ 0`-strongly measurable endpoints `(x₀, x₁)`, and samplewise continuous filtered
 coordinate Brownian motion `W i`, coordinate `i` of `stochasticInterpolant α β γ x₀ x₁ W` is a
@@ -672,7 +685,9 @@ section GenerativeSDEAndDriftLoss
 variable {d : ℕ} {Ω : Type*} [mΩ : MeasurableSpace Ω]
 
 /-- Strong `L²` solution predicate for the generative stochastic interpolant SDE
-`dX_τ = b(X_τ, x₀, τ) dτ + γ_τ dW_τ` with `X_0 = x₀` (`\label{eq:SI_SDE}`, Equation (2)). -/
+`dX_τ = b(X_τ, x₀, τ) dτ + γ_τ dW_τ` with `X_0 = x₀`
+(`sections/preliminaries.tex`, line 52, Equation (7)). -/
+@[nolint defsWithUnderscore]
 def IsGenerativeInterpolantSDE (ℱ : Filtration ℝ≥0 mΩ) (W : Fin d → ℝ≥0 → Ω → ℝ) (P : Measure Ω)
     (hW : ∀ k : Fin d, IsFilteredPreBrownianReal ℱ (W k) P)
     (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d))
@@ -692,7 +707,8 @@ theorem isGenerativeInterpolantSDE_iff {ℱ : Filtration ℝ≥0 mΩ} {W : Fin d
         (fun k τ _ ↦ γ τ • EuclideanSpace.single k (1 : ℝ)) := by rfl
 
 /-- History-conditioned generative SDE `dX_τ = b(X_τ, u^{n-l:n}, τ) dτ + γ_τ dW_τ` with initial
-condition `X_0 = u^n` (`sections/implementation.tex`, lines 14–18). -/
+condition `X_0 = u^n` (`sections/implementation.tex`, lines 14–18, Equation (20)). -/
+@[nolint defsWithUnderscore]
 def IsHistoryGenerativeSDE {l : ℕ} (ℱ : Filtration ℝ≥0 mΩ) (W : Fin d → ℝ≥0 → Ω → ℝ)
     (P : Measure Ω) (hW : ∀ k : Fin d, IsFilteredPreBrownianReal ℱ (W k) P)
     (b : EuclideanSpace ℝ (Fin d) → (Fin (l + 1) → EuclideanSpace ℝ (Fin d)) → ℝ →
@@ -726,7 +742,8 @@ theorem isHistoryGenerativeSDE_zero_iff {ℱ : Filtration ℝ≥0 mΩ} {W : Fin 
 
 /-- Continuous-time drift-matching objective
 `L(b) = ∫_0^1 E[‖b(I_τ(x₀, x₁), x₀, τ) - R_τ(x₀, x₁)‖₂²] dτ`
-(Equation (5)). -/
+(`sections/preliminaries.tex`, line 68, Equation (10)). -/
+@[nolint defsWithUnderscore]
 def driftMatchingLoss (P : Measure Ω) (α α' β β' γ γ' : ℝ → ℝ)
     (x₀ x₁ : Ω → EuclideanSpace ℝ (Fin d)) (W : Fin d → ℝ≥0 → Ω → ℝ)
     (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)) : ℝ :=
@@ -751,6 +768,7 @@ theorem driftMatchingLoss_nonneg (P : Measure Ω) (α α' β β' γ γ' : ℝ �
 
 /-- Empirical Monte Carlo drift-matching loss over `N` training/time/noise samples
 (`sections/preliminaries.tex`, Algorithm 1). -/
+@[nolint defsWithUnderscore]
 def empiricalDriftMatchingLoss {N : ℕ} (α α' β β' γ γ' : ℝ → ℝ)
     (x₀s x₁s zs : Fin N → EuclideanSpace ℝ (Fin d)) (τs : Fin N → ℝ≥0)
     (b : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ → EuclideanSpace ℝ (Fin d)) : ℝ :=

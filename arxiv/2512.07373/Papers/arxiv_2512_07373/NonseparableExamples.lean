@@ -33,7 +33,7 @@ Feliu, Ferrer, and Telek (`arXiv:2512.07373v3`), proved completely under standar
   `det3`, `affineIndependent_quad_of_det3_ne_zero`, `not_affineIndependent_quad_of_eq_sum`,
   `mem_interior_supportHull_quad_of_pos_weights`, `supportHull_quad_subset_dot_le`, and
   `supportHull_quad_subset_dot_ge`.
-- **Figure 3.2 (`\label{fig:correspondence:placeholder}`, `main.tex:1341-1392`)**:
+- **Figure 3.2 (`main.tex:1341-1392`)**:
   `pentagonCorrSimplices`, `pentagonCorrCell`, `pentagonCorrNegSupport`,
   `pentagonCorrCell_mem_topRegularCells`, `pentagonCorrCell_unique`,
   `isNonseparable_pentagon_corr`, and `simplexCorrespondence_pentagon_corr`.
@@ -43,7 +43,7 @@ Feliu, Ferrer, and Telek (`arXiv:2512.07373v3`), proved completely under standar
 Source: Elisenda Feliu, Joan Ferrer, Máté L. Telek, *Copositivity, discriminants and nonseparable
 signed supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{fig:correspondence:placeholder}` (`main.tex:1341-1392`): Figure 3.2 and Lemma 3.5 map
+- Figure 3.2 & Lemma 3.5 (`main.tex:1341-1392`): simplex correspondence map
   $\varphi_{\Delta_1}(a_2) = \Delta_2$, $\varphi_{\Delta_1}(a_5) = \Delta_3$.
 -/
 
@@ -253,8 +253,7 @@ end Dim3Helpers
 section Fig32
 
 /-- The 3 simplices $\Delta_1 = \{0, 2, 3\}$, $\Delta_2 = \{1, 2, 3\}$, $\Delta_3 = \{2, 3, 4\}$
-forming the chamber $D$ in Figure 3.2 (`\label{fig:correspondence:placeholder}`,
-`main.tex:1352-1390`). -/
+forming the chamber $D$ in Figure 3.2 (`main.tex:1352-1390`). -/
 noncomputable def pentagonCorrSimplices : Finset (Set (Fin 2 → ℝ)) :=
   {pentagonTri 0 2 3, pentagonTri 1 2 3, pentagonTri 2 3 4}
 
@@ -311,7 +310,7 @@ private lemma pentagonCorr_pt_in_interior {x : ℝ} (hx : x = -(22 / 100) ∨ x 
           · generalize Real.sin (Real.pi / 5) = S at hsl hsu ⊢
             ring_nf; (try simp only [hsq5]); nlinarith
 
-/-- **Figure 3.2 (`\label{fig:correspondence:placeholder}`, `main.tex:1341-1392`)**: the chamber
+/-- **Figure 3.2 (`main.tex:1341-1392`)**: the chamber
 `pentagonCorrCell` belongs to `topRegularCells pentagonPosSupport` with containing simplices
 `{pentagonTri 0 2 3, pentagonTri 1 2 3, pentagonTri 2 3 4}`, under standard Lean axioms. -/
 theorem pentagonCorrCell_mem_topRegularCells :
@@ -494,7 +493,7 @@ theorem pentagonCorrCell_unique :
       (mem_topRegularCells_iff.mp pentagonCorrCell_mem_topRegularCells.1).1 hne)
     (hDint_eq ▸ hz_intD) (hCint_eq ▸ hz_intC)
 
-/-- **Figure 3.2 (`\label{fig:correspondence:placeholder}`, nonseparability)**: the pair
+/-- **Figure 3.2 (nonseparability)**: the pair
 `(pentagonPosSupport, pentagonCorrNegSupport)` is nonseparable, under standard Lean axioms. -/
 theorem isNonseparable_pentagon_corr :
     IsNonseparable pentagonPosSupport pentagonCorrNegSupport := by

@@ -48,8 +48,7 @@ lower bound, and weighted change-of-variables estimates (Lemma 5.4).
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-- Section 5 (`\label{lemma: primitive bound for the difference between wave operators}`,
-  `\label{lemma: interpolated wave operator}`): Lemmas 5.2 and 5.4, and `(5.4)`--`(5.5)`.
+- Section 5 (Lemmas 5.2 and 5.4, and `(5.4)`--`(5.5)`).
 -/
 
 public section
@@ -73,7 +72,7 @@ variable (c : WithTop ℝ) (E_c E_inf : ℝ → E3 → E3)
 /-- Weighted uniform difference between the relativistic and non-relativistic finite-time wave
 operators: $\sup_{(x, p) \in \mathbb{R}^6} \langle p \rangle^{-3}
 \|\mathcal{W}_c(t)(x, p) - \mathcal{W}_\infty(t)(x, p)\|$. -/
-@[expose] def nrWaveOpDiff (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def nrWaveOpDiff (t : ℝ) : ℝ :=
   ⨆ w : E3 × E3, TauCeti.PDE.japaneseBracket w.2 ^ (-3 : ℝ) *
     ‖finiteWaveOp c E_c t w - finiteWaveOp ⊤ E_inf t w‖
 
@@ -89,7 +88,8 @@ lemma nrWaveOpDiff_def : nrWaveOpDiff c E_c E_inf = fun t ↦
 /-- Spatial supremum norm of the force-field difference
 $\|E_c(\tau) - E_\infty(\tau)\|_{L^\infty_x} = \sup_{x \in \mathbb{R}^3}
 \|E_c(\tau, x) - E_\infty(\tau, x)\|$. -/
-@[expose] def forceFieldSupDiff (τ : ℝ) : ℝ := ⨆ x : E3, ‖E_c τ x - E_inf τ x‖
+@[expose, nolint defsWithUnderscore]
+def forceFieldSupDiff (τ : ℝ) : ℝ := ⨆ x : E3, ‖E_c τ x - E_inf τ x‖
 
 lemma forceFieldSupDiff_def : forceFieldSupDiff E_c E_inf = fun τ ↦
     ⨆ x : E3, ‖E_c τ x - E_inf τ x‖ := rfl
@@ -100,7 +100,7 @@ lemma forceFieldSupDiff_def : forceFieldSupDiff E_c E_inf = fun τ ↦
 /-- Finite-time interpolated wave operator
 $\widetilde{\mathcal{W}}^\theta(t)(z) = \theta \mathcal{W}_c(t)(z) +
 (1 - \theta) \mathcal{W}_\infty(t)(z)$. -/
-@[expose] def interpNRWaveOp (t θ : ℝ) (z : E3 × E3) : E3 × E3 :=
+@[expose, nolint defsWithUnderscore] def interpNRWaveOp (t θ : ℝ) (z : E3 × E3) : E3 × E3 :=
   θ • finiteWaveOp c E_c t z + (1 - θ) • finiteWaveOp ⊤ E_inf t z
 
 lemma interpNRWaveOp_def (t θ : ℝ) : interpNRWaveOp c E_c E_inf t θ = fun z ↦
@@ -113,7 +113,7 @@ lemma interpNRWaveOp_def (t θ : ℝ) : interpNRWaveOp c E_c E_inf t θ = fun z 
 /-- Limiting interpolated wave operator
 $\overline{\mathcal{W}}^\theta(z) = \theta \mathcal{W}_c^+(z) +
 (1 - \theta) \mathcal{W}_\infty^+(z)$. -/
-@[expose] def interpLimitingNRWaveOp (θ : ℝ) (z : E3 × E3) : E3 × E3 :=
+@[expose, nolint defsWithUnderscore] def interpLimitingNRWaveOp (θ : ℝ) (z : E3 × E3) : E3 × E3 :=
   θ • limitingWaveOp c E_c z + (1 - θ) • limitingWaveOp ⊤ E_inf z
 
 lemma interpLimitingNRWaveOp_def (θ : ℝ) : interpLimitingNRWaveOp c E_c E_inf θ = fun z ↦
@@ -256,7 +256,7 @@ section PrimitiveWaveOpDiff
 /-- Explicit Grönwall constant $C_{\mathrm{prim}}(\alpha, \eta_0) =
 \exp\bigl(\frac{\max(\eta_0, 0)}{\alpha - 1}\bigr) \max\bigl(1, \frac{16}{\alpha - 1}\bigr)$
 governing primitive wave-operator comparison. -/
-@[expose] def primWaveOpConst (α η₀ : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def primWaveOpConst (α η₀ : ℝ) : ℝ :=
   Real.exp (max η₀ 0 / (α - 1)) * max 1 (16 / (α - 1))
 
 lemma primWaveOpConst_def : primWaveOpConst = fun α η₀ ↦

@@ -44,15 +44,15 @@ Section 3 and Section 2 convergence conditions (i)–(vi) of Masoudi and Salkuye
 - `saddlePoint_eqqA_convergent`, `saddlePoint_eqqB_convergent`, `saddlePoint_eqqA_not_rem39_iv`,
   `nonconvergentPsd_props`, `dampedPpsM`, `dampedPpsIterMatrix`, `dampedPpsStep`,
   `spectralRadius_dampedPpsIterMatrix_lt_one`, `forall_tendsto_dampedPpsStep`: Equations
-  (3.9)–(3.11), non-convergent PSD witness, and damped iteration (3.12).
+  (20)–(22), non-convergent PSD witness, and damped iteration (23).
 
 ## Source correspondence
 
 - `NMTA0134.tex` (`arXiv:2503.02361v2`): Section 2 (i)–(vi) and Section 3 (Theorem 3.2,
-  Corollaries 3.1–3.3, Theorem 3.3, Remark 3.2, Equations (3.9)–(3.12)).
+  Corollaries 3.1–3.3, Theorem 3.3, Remark 3.2, Equations (20)–(23)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -85,41 +85,41 @@ private lemma smul_mem_eigenvectors {T : Matrix ι ι ℂ} {x : ι → ℂ} (hx 
 variable [DecidableEq ι]
 
 /-- First normalized quadratic form `r₁(x)`:
-`Re (x^* (I + Ãᴴ Ã + P̃₂ P̃₁ + P̃₁ᴴ P̃₂ᴴ + P̃₁ᴴ P̃₂ᴴ P̃₂ P̃₁) x)`. -/
+`Re (x^* (I + Ãᴴ Ã + P̃₁ P̃₂ + P̃₂ᴴ P̃₁ᴴ + P̃₂ᴴ P̃₁ᴴ P̃₁ P̃₂) x)`. -/
 noncomputable def ppsR1 (Sigma A P₁ P₂ : Matrix ι ι ℂ) (x : ι → ℂ) : ℝ :=
   (star x ⬝ᵥ (1 + (tildeMat Sigma A)ᴴ * tildeMat Sigma A +
-    tildeMat Sigma P₂ * tildeMat Sigma P₁ + (tildeMat Sigma P₁)ᴴ * (tildeMat Sigma P₂)ᴴ +
-    (tildeMat Sigma P₁)ᴴ * (tildeMat Sigma P₂)ᴴ * tildeMat Sigma P₂ * tildeMat Sigma P₁) *ᵥ x).re
+    tildeMat Sigma P₁ * tildeMat Sigma P₂ + (tildeMat Sigma P₂)ᴴ * (tildeMat Sigma P₁)ᴴ +
+    (tildeMat Sigma P₂)ᴴ * (tildeMat Sigma P₁)ᴴ * tildeMat Sigma P₁ * tildeMat Sigma P₂) *ᵥ x).re
 
 /-- Second normalized quadratic form `r₂(x)`:
-`Re (x^* (Ã + Ãᴴ + Ãᴴ P̃₂ P̃₁ + P̃₁ᴴ P̃₂ᴴ Ã) x)`. -/
+`Re (x^* (Ã + Ãᴴ + Ãᴴ P̃₁ P̃₂ + P̃₂ᴴ P̃₁ᴴ Ã) x)`. -/
 noncomputable def ppsR2 (Sigma A P₁ P₂ : Matrix ι ι ℂ) (x : ι → ℂ) : ℝ :=
   (star x ⬝ᵥ (tildeMat Sigma A + (tildeMat Sigma A)ᴴ +
-    (tildeMat Sigma A)ᴴ * tildeMat Sigma P₂ * tildeMat Sigma P₁ +
-    (tildeMat Sigma P₁)ᴴ * (tildeMat Sigma P₂)ᴴ * tildeMat Sigma A) *ᵥ x).re
+    (tildeMat Sigma A)ᴴ * tildeMat Sigma P₁ * tildeMat Sigma P₂ +
+    (tildeMat Sigma P₂)ᴴ * (tildeMat Sigma P₁)ᴴ * tildeMat Sigma A) *ᵥ x).re
 
 /-- Definitional formula for `ppsR1`. -/
 theorem ppsR1_def (Sigma A P₁ P₂ : Matrix ι ι ℂ) (x : ι → ℂ) :
     ppsR1 Sigma A P₁ P₂ x = (star x ⬝ᵥ (1 + (tildeMat Sigma A)ᴴ * tildeMat Sigma A +
-      tildeMat Sigma P₂ * tildeMat Sigma P₁ + (tildeMat Sigma P₁)ᴴ * (tildeMat Sigma P₂)ᴴ +
-      (tildeMat Sigma P₁)ᴴ * (tildeMat Sigma P₂)ᴴ *
-        tildeMat Sigma P₂ * tildeMat Sigma P₁) *ᵥ x).re := rfl
+      tildeMat Sigma P₁ * tildeMat Sigma P₂ + (tildeMat Sigma P₂)ᴴ * (tildeMat Sigma P₁)ᴴ +
+      (tildeMat Sigma P₂)ᴴ * (tildeMat Sigma P₁)ᴴ *
+        tildeMat Sigma P₁ * tildeMat Sigma P₂) *ᵥ x).re := by rfl
 
 /-- Definitional formula for `ppsR2`. -/
 theorem ppsR2_def (Sigma A P₁ P₂ : Matrix ι ι ℂ) (x : ι → ℂ) :
     ppsR2 Sigma A P₁ P₂ x = (star x ⬝ᵥ (tildeMat Sigma A + (tildeMat Sigma A)ᴴ +
-      (tildeMat Sigma A)ᴴ * tildeMat Sigma P₂ * tildeMat Sigma P₁ +
-      (tildeMat Sigma P₁)ᴴ * (tildeMat Sigma P₂)ᴴ * tildeMat Sigma A) *ᵥ x).re := rfl
+      (tildeMat Sigma A)ᴴ * tildeMat Sigma P₁ * tildeMat Sigma P₂ +
+      (tildeMat Sigma P₂)ᴴ * (tildeMat Sigma P₁)ᴴ * tildeMat Sigma A) *ᵥ x).re := by rfl
 
 private lemma tildePlus_eq_add_prod {Sigma A P₁ P₂ : Matrix ι ι ℂ} (hA : P₁ + P₂ = A) :
-    tildePlus Sigma P₁ P₂ = 1 + tildeMat Sigma A + tildeMat Sigma P₂ * tildeMat Sigma P₁ := by
+    tildePlus Sigma P₁ P₂ = 1 + tildeMat Sigma A + tildeMat Sigma P₁ * tildeMat Sigma P₂ := by
   have hAt : tildeMat Sigma P₁ + tildeMat Sigma P₂ = tildeMat Sigma A := by
     rw [← tildeMat_add, hA]
   simp only [tildePlus_def, Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, ← hAt]
   abel
 
 private lemma tildeMinus_eq_sub_prod {Sigma A P₁ P₂ : Matrix ι ι ℂ} (hA : P₁ + P₂ = A) :
-    tildeMinus Sigma P₁ P₂ = 1 - tildeMat Sigma A + tildeMat Sigma P₂ * tildeMat Sigma P₁ := by
+    tildeMinus Sigma P₁ P₂ = 1 - tildeMat Sigma A + tildeMat Sigma P₁ * tildeMat Sigma P₂ := by
   have hAt : tildeMat Sigma P₁ + tildeMat Sigma P₂ = tildeMat Sigma A := by
     rw [← tildeMat_add, hA]
   simp only [tildeMinus_def, Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, ← hAt]
@@ -131,15 +131,15 @@ theorem norm_sq_tildeMinus_mulVec {Sigma A P₁ P₂ : Matrix ι ι ℂ} (hA : P
     ‖WithLp.toLp 2 (tildeMinus Sigma P₁ P₂ *ᵥ x)‖ ^ 2 =
       ppsR1 Sigma A P₁ P₂ x - ppsR2 Sigma A P₁ P₂ x := by
   let At := tildeMat Sigma A; let P₁t := tildeMat Sigma P₁; let P₂t := tildeMat Sigma P₂
-  have hid : (1 - At + P₂t * P₁t)ᴴ * (1 - At + P₂t * P₁t) =
-      (1 + Atᴴ * At + P₂t * P₁t + P₁tᴴ * P₂tᴴ + P₁tᴴ * P₂tᴴ * P₂t * P₁t) -
-        (At + Atᴴ + Atᴴ * P₂t * P₁t + P₁tᴴ * P₂tᴴ * At) := by
+  have hid : (1 - At + P₁t * P₂t)ᴴ * (1 - At + P₁t * P₂t) =
+      (1 + Atᴴ * At + P₁t * P₂t + P₂tᴴ * P₁tᴴ + P₂tᴴ * P₁tᴴ * P₁t * P₂t) -
+        (At + Atᴴ + Atᴴ * P₁t * P₂t + P₂tᴴ * P₁tᴴ * At) := by
     simp only [Matrix.conjTranspose_add, Matrix.conjTranspose_sub, Matrix.conjTranspose_one,
       Matrix.conjTranspose_mul, Matrix.add_mul, Matrix.sub_mul, Matrix.mul_add, Matrix.mul_sub,
       Matrix.one_mul, Matrix.mul_one, Matrix.mul_assoc]; abel
   rw [norm_sq_toLp_eq_re_dotProduct, Matrix.star_mulVec, ← Matrix.dotProduct_mulVec,
     Matrix.mulVec_mulVec, tildeMinus_eq_sub_prod hA]
-  change (star x ⬝ᵥ ((1 - At + P₂t * P₁t)ᴴ * (1 - At + P₂t * P₁t)) *ᵥ x).re = _
+  change (star x ⬝ᵥ ((1 - At + P₁t * P₂t)ᴴ * (1 - At + P₁t * P₂t)) *ᵥ x).re = _
   rw [hid, Matrix.sub_mulVec, dotProduct_sub, Complex.sub_re]; rfl
 
 /-- `‖tildePlus *ᵥ x‖² = r₁(x) + r₂(x)`. -/
@@ -148,14 +148,14 @@ theorem norm_sq_tildePlus_mulVec {Sigma A P₁ P₂ : Matrix ι ι ℂ} (hA : P�
     ‖WithLp.toLp 2 (tildePlus Sigma P₁ P₂ *ᵥ x)‖ ^ 2 =
       ppsR1 Sigma A P₁ P₂ x + ppsR2 Sigma A P₁ P₂ x := by
   let At := tildeMat Sigma A; let P₁t := tildeMat Sigma P₁; let P₂t := tildeMat Sigma P₂
-  have hid : (1 + At + P₂t * P₁t)ᴴ * (1 + At + P₂t * P₁t) =
-      (1 + Atᴴ * At + P₂t * P₁t + P₁tᴴ * P₂tᴴ + P₁tᴴ * P₂tᴴ * P₂t * P₁t) +
-        (At + Atᴴ + Atᴴ * P₂t * P₁t + P₁tᴴ * P₂tᴴ * At) := by
+  have hid : (1 + At + P₁t * P₂t)ᴴ * (1 + At + P₁t * P₂t) =
+      (1 + Atᴴ * At + P₁t * P₂t + P₂tᴴ * P₁tᴴ + P₂tᴴ * P₁tᴴ * P₁t * P₂t) +
+        (At + Atᴴ + Atᴴ * P₁t * P₂t + P₂tᴴ * P₁tᴴ * At) := by
     simp only [Matrix.conjTranspose_add, Matrix.conjTranspose_one, Matrix.conjTranspose_mul,
       Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one, Matrix.mul_assoc]; abel
   rw [norm_sq_toLp_eq_re_dotProduct, Matrix.star_mulVec, ← Matrix.dotProduct_mulVec,
     Matrix.mulVec_mulVec, tildePlus_eq_add_prod hA]
-  change (star x ⬝ᵥ ((1 + At + P₂t * P₁t)ᴴ * (1 + At + P₂t * P₁t)) *ᵥ x).re = _
+  change (star x ⬝ᵥ ((1 + At + P₁t * P₂t)ᴴ * (1 + At + P₁t * P₂t)) *ᵥ x).re = _
   rw [hid, Matrix.add_mulVec, dotProduct_add, Complex.add_re]; rfl
 
 /-- For every eigenpair `(μ, x)` of `tildePlus⁻¹ * tildeMinus`, we have `0 ≤ r₂(x) ≤ r₁(x)`,
@@ -243,7 +243,7 @@ theorem spectralRadius_ppsIterMatrix_eq_sSup_ppsR [Nonempty ι] {A P₁ P₂ Sig
     exact (ENNReal.ofReal_le_ofReal hsup_le).trans_eq
       (ENNReal.ofReal_eq_coe_nnreal (norm_nonneg μ₀))
 
-/-- **Equivalent `1 - min` spectral radius formula (`sn-article.tex`, line 495)**: on a nonempty
+/-- **Equivalent `1 - min` spectral radius formula (`NMTA0134.tex`, Theorem 3.2)**: on a nonempty
 index type, the minimum of `2 r₂(x) / (r₁(x) + r₂(x))` over `x ∈ T.eigenvectors` is attained and
 `ρ(Γ_PPS) = √(1 - min_{x ∈ ev(P̃₊⁻¹ P̃₋)} (2 r₂(x) / (r₁(x) + r₂(x))))`. -/
 theorem spectralRadius_ppsIterMatrix_eq_sqrt_one_sub_sInf_ppsR [Nonempty ι]
@@ -318,18 +318,18 @@ theorem spectralRadius_ppsIterMatrix_lt_one_iff_forall_ppsR2_ne_zero {A P₁ P�
       (div_lt_one (by linarith [hbounds.2.2.1])).mpr (by linarith : ppsR1 Sigma A P₁ P₂ x -
         ppsR2 Sigma A P₁ P₂ x < ppsR1 Sigma A P₁ P₂ x + ppsR2 Sigma A P₁ P₂ x))
 
-/-- Normalized matrix `K := Ã + P̃₁ᴴ P̃₂ᴴ Ã` governing the quadratic form `r₂`. -/
+/-- Normalized matrix `K := Ã + P̃₂ᴴ P̃₁ᴴ Ã` governing the quadratic form `r₂`. -/
 noncomputable def ppsK (Sigma A P₁ P₂ : Matrix ι ι ℂ) : Matrix ι ι ℂ :=
-  tildeMat Sigma A + (tildeMat Sigma P₁)ᴴ * (tildeMat Sigma P₂)ᴴ * tildeMat Sigma A
+  tildeMat Sigma A + (tildeMat Sigma P₂)ᴴ * (tildeMat Sigma P₁)ᴴ * tildeMat Sigma A
 
 /-- Definitional formula for `ppsK`. -/
 theorem ppsK_def (Sigma A P₁ P₂ : Matrix ι ι ℂ) :
     ppsK Sigma A P₁ P₂ =
-      tildeMat Sigma A + (tildeMat Sigma P₁)ᴴ * (tildeMat Sigma P₂)ᴴ * tildeMat Sigma A := rfl
+      tildeMat Sigma A + (tildeMat Sigma P₂)ᴴ * (tildeMat Sigma P₁)ᴴ * tildeMat Sigma A := by rfl
 
-/-- Normalization identity `tildeMat Sigma (A + P₁ᴴ Sigma⁻¹ P₂ᴴ Sigma⁻¹ A) = ppsK Sigma A P₁ P₂`. -/
+/-- Normalization identity `tildeMat Sigma (A + P₂ᴴ Sigma⁻¹ P₁ᴴ Sigma⁻¹ A) = ppsK Sigma A P₁ P₂`. -/
 theorem tildeMat_K_unnormalized {Sigma A P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef) :
-    tildeMat Sigma (A + P₁ᴴ * Sigma⁻¹ * P₂ᴴ * Sigma⁻¹ * A) = ppsK Sigma A P₁ P₂ := by
+    tildeMat Sigma (A + P₂ᴴ * Sigma⁻¹ * P₁ᴴ * Sigma⁻¹ * A) = ppsK Sigma A P₁ P₂ := by
   rw [tildeMat_add, ppsK_def, tildeMat_conjTranspose, tildeMat_conjTranspose,
     tildeMat_mul hSigma, tildeMat_mul hSigma]
 
@@ -337,8 +337,8 @@ theorem tildeMat_K_unnormalized {Sigma A P₁ P₂ : Matrix ι ι ℂ} (hSigma :
 theorem ppsR2_eq_dotProduct_ppsK_hermitianPart (Sigma A P₁ P₂ : Matrix ι ι ℂ) (x : ι → ℂ) :
     ppsR2 Sigma A P₁ P₂ x = (star x ⬝ᵥ (ppsK Sigma A P₁ P₂ + (ppsK Sigma A P₁ P₂)ᴴ) *ᵥ x).re := by
   have hsum : ppsK Sigma A P₁ P₂ + (ppsK Sigma A P₁ P₂)ᴴ = tildeMat Sigma A + (tildeMat Sigma A)ᴴ +
-      (tildeMat Sigma A)ᴴ * tildeMat Sigma P₂ * tildeMat Sigma P₁ +
-      (tildeMat Sigma P₁)ᴴ * (tildeMat Sigma P₂)ᴴ * tildeMat Sigma A := by
+      (tildeMat Sigma A)ᴴ * tildeMat Sigma P₁ * tildeMat Sigma P₂ +
+      (tildeMat Sigma P₂)ᴴ * (tildeMat Sigma P₁)ᴴ * tildeMat Sigma A := by
     simp only [ppsK_def, Matrix.conjTranspose_add, Matrix.conjTranspose_mul,
       Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]; abel
   rw [ppsR2_def, hsum]
@@ -348,7 +348,9 @@ below by `λ_min(K + Kᴴ) * ‖x‖²` with `0 < λ_min(K + Kᴴ)`. -/
 theorem minEigenvalue_mul_sq_le_ppsR2_of_isStrictlyAccretive [Nonempty ι]
     {Sigma A P₁ P₂ : Matrix ι ι ℂ} (hK : (ppsK Sigma A P₁ P₂).IsStrictlyAccretive) :
     let H := ppsK Sigma A P₁ P₂ + (ppsK Sigma A P₁ P₂)ᴴ
-    have hH : H.IsHermitian := isHermitian_add_conjTranspose _
+    have hH : H.IsHermitian := by
+      rw [Matrix.IsHermitian, Matrix.conjTranspose_add, Matrix.conjTranspose_conjTranspose,
+        add_comm]
     let lamMin := Finset.univ.inf' Finset.univ_nonempty hH.eigenvalues
     0 < lamMin ∧ ∀ x : ι → ℂ, lamMin * ‖WithLp.toLp 2 x‖ ^ 2 ≤ ppsR2 Sigma A P₁ P₂ x := by
   intro H hH lamMin
@@ -405,10 +407,10 @@ theorem spectralRadius_lt_one_of_isStrictlyAccretive_ppsK {A P₁ P₂ Sigma : M
   exact (Complex.pos_iff.mp ((Matrix.isStrictlyAccretive_iff_posDef_add_conjTranspose.mp
     hK).dotProduct_mulVec_pos hx0)).1.ne'
 
-/-- If `A + P₁ᴴ Sigma⁻¹ P₂ᴴ Sigma⁻¹ A` is strictly accretive, then `ρ(Γ_PPS) < 1`. -/
+/-- If `A + P₂ᴴ Sigma⁻¹ P₁ᴴ Sigma⁻¹ A` is strictly accretive, then `ρ(Γ_PPS) < 1`. -/
 theorem spectralRadius_lt_one_of_isStrictlyAccretive_K_unnormalized {A P₁ P₂ Sigma : Matrix ι ι ℂ}
     (h : IsPPSplitting A P₁ P₂) (hSigma : Sigma.PosDef)
-    (hK : (A + P₁ᴴ * Sigma⁻¹ * P₂ᴴ * Sigma⁻¹ * A).IsStrictlyAccretive) :
+    (hK : (A + P₂ᴴ * Sigma⁻¹ * P₁ᴴ * Sigma⁻¹ * A).IsStrictlyAccretive) :
     spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 := by
   refine spectralRadius_lt_one_of_isStrictlyAccretive_ppsK h hSigma ?_
   rw [← tildeMat_K_unnormalized hSigma]; exact (isStrictlyAccretive_tildeMat_iff hSigma _).mpr hK
@@ -426,23 +428,23 @@ theorem isStrictlyAccretive_ppsK_of_commute {A P₁ P₂ Sigma : Matrix ι ι �
     ((isAccretive_tildeMat_iff hSigma P₂).mpr h.isAccretive_right)
   have hAt_eq : P₁t + P₂t = At := by rw [← tildeMat_add, h.eq_add.symm]
   have hsum : ppsK Sigma A P₁ P₂ + (ppsK Sigma A P₁ P₂)ᴴ =
-      (At + Atᴴ) + (P₁tᴴ * (P₂t + P₂tᴴ) * P₁t + P₂tᴴ * (P₁t + P₁tᴴ) * P₂t) := by
-    have hcH : P₂tᴴ * P₁tᴴ = P₁tᴴ * P₂tᴴ := by
-      simpa only [Matrix.conjTranspose_mul] using congrArg Matrix.conjTranspose hcomm.eq
+      (At + Atᴴ) + (P₂tᴴ * (P₁t + P₁tᴴ) * P₂t + P₁tᴴ * (P₂t + P₂tᴴ) * P₁t) := by
+    have hcH : P₁tᴴ * P₂tᴴ = P₂tᴴ * P₁tᴴ := by
+      simpa only [Matrix.conjTranspose_mul] using (congrArg Matrix.conjTranspose hcomm.eq).symm
     calc ppsK Sigma A P₁ P₂ + (ppsK Sigma A P₁ P₂)ᴴ
-        = At + Atᴴ + (P₁t + P₂t)ᴴ * (P₂t * P₁t) + P₁tᴴ * P₂tᴴ * (P₁t + P₂t) := by
+        = At + Atᴴ + (P₁t + P₂t)ᴴ * (P₁t * P₂t) + P₂tᴴ * P₁tᴴ * (P₁t + P₂t) := by
           simp only [ppsK_def, Matrix.conjTranspose_add, Matrix.conjTranspose_mul,
             Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc, hAt_eq]; abel
-      _ = At + Atᴴ + (P₁tᴴ * P₂t * P₁t + P₂tᴴ * P₁t * P₂t) +
-            (P₁tᴴ * P₂tᴴ * P₁t + P₂tᴴ * P₁tᴴ * P₂t) := by
+      _ = At + Atᴴ + (P₂tᴴ * P₁t * P₂t + P₁tᴴ * P₂t * P₁t) +
+            (P₂tᴴ * P₁tᴴ * P₂t + P₁tᴴ * P₂tᴴ * P₁t) := by
           rw [Matrix.conjTranspose_add, Matrix.add_mul, Matrix.mul_add,
-            show P₂tᴴ * (P₂t * P₁t) = P₂tᴴ * P₁t * P₂t by rw [← hcomm.eq, Matrix.mul_assoc], ← hcH]
-          simp only [Matrix.mul_assoc]
-      _ = (At + Atᴴ) + (P₁tᴴ * (P₂t + P₂tᴴ) * P₁t + P₂tᴴ * (P₁t + P₁tᴴ) * P₂t) := by
+            show P₁tᴴ * (P₁t * P₂t) = P₁tᴴ * P₂t * P₁t by rw [hcomm.eq, Matrix.mul_assoc], ← hcH]
+          simp only [Matrix.mul_assoc]; abel
+      _ = (At + Atᴴ) + (P₂tᴴ * (P₁t + P₁tᴴ) * P₂t + P₁tᴴ * (P₂t + P₂tᴴ) * P₁t) := by
           simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc]; abel
   rw [Matrix.isStrictlyAccretive_iff_posDef_add_conjTranspose, hsum]
   exact (Matrix.isStrictlyAccretive_iff_posDef_add_conjTranspose.mp hAt_pd).add_posSemidef
-    ((hP₂t_psd.conjTranspose_mul_mul_same P₁t).add (hP₁t_psd.conjTranspose_mul_mul_same P₂t))
+    ((hP₁t_psd.conjTranspose_mul_mul_same P₂t).add (hP₂t_psd.conjTranspose_mul_mul_same P₁t))
 
 /-- When `A` is PD and `P̃₁` commutes with `P̃₂`, `ρ(Γ_PPS) < 1`. -/
 theorem spectralRadius_lt_one_of_commute {A P₁ P₂ Sigma : Matrix ι ι ℂ}
@@ -452,11 +454,11 @@ theorem spectralRadius_lt_one_of_commute {A P₁ P₂ Sigma : Matrix ι ι ℂ}
   spectralRadius_lt_one_of_isStrictlyAccretive_ppsK h hSigma
     (isStrictlyAccretive_ppsK_of_commute h hSigma hA hcomm)
 
-/-- When `A` is strictly accretive and `P₂ * Sigma⁻¹ * P₁ = P₁ * Sigma⁻¹ * P₂`,
+/-- When `A` is strictly accretive and `P₁ * Sigma⁻¹ * P₂ = P₂ * Sigma⁻¹ * P₁`,
 `ρ(Γ_PPS) < 1` (covering `Sigma = α • 1` when `P₁` commutes with `P₂`). -/
 theorem spectralRadius_lt_one_of_commute_inv {A P₁ P₂ Sigma : Matrix ι ι ℂ}
     (h : IsPPSplitting A P₁ P₂) (hSigma : Sigma.PosDef) (hA : A.IsStrictlyAccretive)
-    (hcomm : P₂ * Sigma⁻¹ * P₁ = P₁ * Sigma⁻¹ * P₂) :
+    (hcomm : P₁ * Sigma⁻¹ * P₂ = P₂ * Sigma⁻¹ * P₁) :
     spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 := by
   refine spectralRadius_lt_one_of_commute h hSigma hA ?_
   change tildeMat Sigma P₁ * tildeMat Sigma P₂ = tildeMat Sigma P₂ * tildeMat Sigma P₁
@@ -475,45 +477,45 @@ theorem norm_eigenvalue_le_min_ppsM1_ppsM2_of_commute_on_eigenvector
   let P₁t := tildeMat Sigma P₁; let P₂t := tildeMat Sigma P₂
   have hU₁ := isUnit_one_add_tildeMat hSigma h.isAccretive_left
   have hU₂ := isUnit_one_add_tildeMat hSigma h.isAccretive_right
-  have hdet₁ := (1 + P₁t).isUnit_iff_isUnit_det.mp hU₁
+  have hdet₂ := (1 + P₂t).isUnit_iff_isUnit_det.mp hU₂
   have hdet_plus := (tildePlus Sigma P₁ P₂).isUnit_iff_isUnit_det.mp
     (isUnit_tildePlus hSigma h.isAccretive_left h.isAccretive_right)
   have hm1 := norm_eigenvalue_le_ppsM1_of_eigenvector hSigma h.isAccretive_left
     h.isAccretive_right hx hTx
-  have hcomm_sub : ((1 - P₂t) * (1 - P₁t)) *ᵥ x = ((1 - P₁t) * (1 - P₂t)) *ᵥ x := by
+  have hcomm_sub : ((1 - P₁t) * (1 - P₂t)) *ᵥ x = ((1 - P₂t) * (1 - P₁t)) *ᵥ x := by
     simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one,
       Matrix.sub_mulVec, Matrix.one_mulVec]
-    change x - P₂t *ᵥ x - (P₁t *ᵥ x - (P₂t * P₁t) *ᵥ x) =
-      x - P₁t *ᵥ x - (P₂t *ᵥ x - (P₁t * P₂t) *ᵥ x); rw [hcommx]; abel
+    change x - P₁t *ᵥ x - (P₂t *ᵥ x - (P₁t * P₂t) *ᵥ x) =
+      x - P₂t *ᵥ x - (P₁t *ᵥ x - (P₂t * P₁t) *ᵥ x); rw [hcommx]; abel
   have heq_mul : tildeMinus Sigma P₁ P₂ *ᵥ x = μ • (tildePlus Sigma P₁ P₂ *ᵥ x) := by
     have h0 := congrArg (tildePlus Sigma P₁ P₂ *ᵥ ·) hTx
     rwa [Matrix.mulVec_mulVec, ← Matrix.mul_assoc,
       Matrix.mul_nonsing_inv (tildePlus Sigma P₁ P₂) hdet_plus, Matrix.one_mul,
       Matrix.mulVec_smul] at h0
-  have heq_swap : (1 + P₁t)⁻¹ *ᵥ ((1 - P₁t) *ᵥ ((1 - P₂t) *ᵥ x)) = μ • ((1 + P₂t) *ᵥ x) := by
-    have h0 := congrArg ((1 + P₁t)⁻¹ *ᵥ ·) heq_mul
+  have heq_swap : (1 + P₂t)⁻¹ *ᵥ ((1 - P₂t) *ᵥ ((1 - P₁t) *ᵥ x)) = μ • ((1 + P₁t) *ᵥ x) := by
+    have h0 := congrArg ((1 + P₂t)⁻¹ *ᵥ ·) heq_mul
     rw [tildeMinus_def, tildePlus_def, Matrix.mulVec_smul] at h0
-    have hcomm_add : ((1 + P₂t) * (1 + P₁t)) *ᵥ x = ((1 + P₁t) * (1 + P₂t)) *ᵥ x := by
+    have hcomm_add : ((1 + P₁t) * (1 + P₂t)) *ᵥ x = ((1 + P₂t) * (1 + P₁t)) *ᵥ x := by
       simp only [Matrix.add_mul, Matrix.mul_add, Matrix.one_mul, Matrix.mul_one,
         Matrix.add_mulVec, Matrix.one_mulVec]
-      change x + P₂t *ᵥ x + (P₁t *ᵥ x + (P₂t * P₁t) *ᵥ x) =
-        x + P₁t *ᵥ x + (P₂t *ᵥ x + (P₁t * P₂t) *ᵥ x); rw [hcommx]; abel
-    change (1 + P₁t)⁻¹ *ᵥ (((1 - P₂t) * (1 - P₁t)) *ᵥ x) =
-      μ • ((1 + P₁t)⁻¹ *ᵥ (((1 + P₂t) * (1 + P₁t)) *ᵥ x)) at h0
+      change x + P₁t *ᵥ x + (P₂t *ᵥ x + (P₁t * P₂t) *ᵥ x) =
+        x + P₂t *ᵥ x + (P₁t *ᵥ x + (P₂t * P₁t) *ᵥ x); rw [hcommx]; abel
+    change (1 + P₂t)⁻¹ *ᵥ (((1 - P₁t) * (1 - P₂t)) *ᵥ x) =
+      μ • ((1 + P₂t)⁻¹ *ᵥ (((1 + P₁t) * (1 + P₂t)) *ᵥ x)) at h0
     rw [hcomm_sub, hcomm_add, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec,
-      ← Matrix.mul_assoc (1 + P₁t)⁻¹ (1 + P₁t), Matrix.nonsing_inv_mul (1 + P₁t) hdet₁,
+      ← Matrix.mul_assoc (1 + P₂t)⁻¹ (1 + P₂t), Matrix.nonsing_inv_mul (1 + P₂t) hdet₂,
       Matrix.one_mul] at h0
     simpa only [← Matrix.mulVec_mulVec] using h0
-  have hmul_le : ‖μ‖ * ‖WithLp.toLp 2 ((1 + P₂t) *ᵥ x)‖ ≤
-      ppsCayleyNorm P₁t * ‖WithLp.toLp 2 ((1 - P₂t) *ᵥ x)‖ := by
-    have hnorm := norm_toLp_mulVec_le ((1 + P₁t)⁻¹ * (1 - P₁t)) ((1 - P₂t) *ᵥ x)
+  have hmul_le : ‖μ‖ * ‖WithLp.toLp 2 ((1 + P₁t) *ᵥ x)‖ ≤
+      ppsCayleyNorm P₂t * ‖WithLp.toLp 2 ((1 - P₁t) *ᵥ x)‖ := by
+    have hnorm := norm_toLp_mulVec_le ((1 + P₂t)⁻¹ * (1 - P₂t)) ((1 - P₁t) *ᵥ x)
     rw [← Matrix.mulVec_mulVec, ← ppsCayleyNorm_def, heq_swap,
-      show WithLp.toLp 2 (μ • ((1 + P₂t) *ᵥ x)) = μ • WithLp.toLp 2 ((1 + P₂t) *ᵥ x) by rfl,
+      show WithLp.toLp 2 (μ • ((1 + P₁t) *ᵥ x)) = μ • WithLp.toLp 2 ((1 + P₁t) *ᵥ x) by rfl,
       norm_smul] at hnorm
     exact hnorm
-  have hden_ne : (1 + P₂t) *ᵥ x ≠ 0 := fun h0 ↦
-    hx (Matrix.mulVec_injective_of_isUnit hU₂ (h0.trans (Matrix.mulVec_zero _).symm))
-  have hden_pos : 0 < ‖WithLp.toLp 2 ((1 + P₂t) *ᵥ x)‖ :=
+  have hden_ne : (1 + P₁t) *ᵥ x ≠ 0 := fun h0 ↦
+    hx (Matrix.mulVec_injective_of_isUnit hU₁ (h0.trans (Matrix.mulVec_zero _).symm))
+  have hden_pos : 0 < ‖WithLp.toLp 2 ((1 + P₁t) *ᵥ x)‖ :=
     norm_pos_iff.mpr fun h0 ↦ hden_ne ((norm_toLp_eq_zero_iff _).mp (by simp [h0]))
   have hm2 : ‖μ‖ ≤ ppsM2 Sigma P₁ P₂ x := by
     rw [ppsM2_def, ppsFactorRatio_eq_norm_div, mul_div_assoc']
@@ -532,12 +534,12 @@ theorem norm_eigenvalue_le_min_ppsM1_ppsM2_of_commute_on_eigenvector
   rcases hsum_pos with hp₁ | hp₂
   · have hf₂_le := ((isAccretive_iff_isUnit_and_ppsCayleyNorm_le_one _).mp
       ((isAccretive_tildeMat_iff hSigma P₂).mpr h.isAccretive_right)).2
-    exact lt_of_le_of_lt (min_le_left _ _) (ppsM1_def Sigma P₁ P₂ x ▸
+    exact lt_of_le_of_lt (min_le_right _ _) (ppsM2_def Sigma P₁ P₂ x ▸
       (mul_le_of_le_one_left (ppsFactorRatio_nonneg _ _) hf₂_le).trans_lt
         (ppsFactorRatio_lt_one_of_re_pos hp₁))
   · have hf₁_le := ((isAccretive_iff_isUnit_and_ppsCayleyNorm_le_one _).mp
       ((isAccretive_tildeMat_iff hSigma P₁).mpr h.isAccretive_left)).2
-    exact lt_of_le_of_lt (min_le_right _ _) (ppsM2_def Sigma P₁ P₂ x ▸
+    exact lt_of_le_of_lt (min_le_left _ _) (ppsM1_def Sigma P₁ P₂ x ▸
       (mul_le_of_le_one_left (ppsFactorRatio_nonneg _ _) hf₁_le).trans_lt
         (ppsFactorRatio_lt_one_of_re_pos hp₂))
 
@@ -622,10 +624,11 @@ theorem spectralRadius_lt_one_of_commute_on_eigenvectors [Nonempty ι]
       exact (zero_ne_one : (0 : ℝ) ≠ 1) (by rw [← mem_sphere_zero_iff_norm.mp hv, hv0, norm_zero])
     have hg_cont : ContinuousOn g unitEigs := by
       have hsub : unitEigs ⊆ Metric.sphere 0 1 := fun v hv ↦ mem_sphere_zero_iff_norm.mpr hv.1
-      exact ((continuousOn_const.mul (hcont_ratio (tildeMat Sigma P₁)
-        ((isAccretive_tildeMat_iff hSigma P₁).mpr h.isAccretive_left))).mono hsub).inf
-        ((continuousOn_const.mul (hcont_ratio (tildeMat Sigma P₂)
-          ((isAccretive_tildeMat_iff hSigma P₂).mpr h.isAccretive_right))).mono hsub)
+      simp only [g, ppsM1_def, ppsM2_def]
+      exact ((continuousOn_const.mul (hcont_ratio (tildeMat Sigma P₂)
+        ((isAccretive_tildeMat_iff hSigma P₂).mpr h.isAccretive_right))).mono hsub).inf
+        ((continuousOn_const.mul (hcont_ratio (tildeMat Sigma P₁)
+          ((isAccretive_tildeMat_iff hSigma P₁).mpr h.isAccretive_left))).mono hsub)
     obtain ⟨v₀, hv₀_mem, hv₀_max⟩ := hcompact.exists_isMaxOn hunit_ne hg_cont
     have hlt_v₀ : g v₀ < 1 := by
       obtain ⟨hv₀0, μ₀, hTv₀⟩ := Matrix.mem_eigenvectors.mp hv₀_mem.2
@@ -705,11 +708,11 @@ theorem posSemidef_mulVec_eq_zero_of_re_dotProduct_eq_zero {H : Matrix ι ι ℂ
   exact (norm_toLp_eq_zero_iff y).mp (sq_eq_zero_iff.mp hb0)
 
 /-- If `A` is strictly accretive, `A = P₁ + P₂` is an accretive splitting, `Sigma` is HPD,
-and `ev(Γ_PPS) ∩ nul(P₁ + P₁ᴴ) ⊆ nul(P₁)`, then `ρ(Γ_PPS) < 1`. -/
+and `ev(Γ_PPS) ∩ nul(P₂ + P₂ᴴ) ⊆ nul(P₂)`, then `ρ(Γ_PPS) < 1`. -/
 theorem spectralRadius_lt_one_of_ker_hermitianPart_subset_ker {A P₁ P₂ Sigma : Matrix ι ι ℂ}
     (h : IsPPSplitting A P₁ P₂) (hSigma : Sigma.PosDef) (hA : A.IsStrictlyAccretive)
     (hker : ∀ x ∈ (ppsIterMatrix Sigma P₁ P₂).eigenvectors,
-      (P₁ + P₁ᴴ) *ᵥ x = 0 → P₁ *ᵥ x = 0) :
+      (P₂ + P₂ᴴ) *ᵥ x = 0 → P₂ *ᵥ x = 0) :
     spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 := by
   have hU_sqrt : IsUnit (CFC.sqrt Sigma) := hSigma.isStrictlyPositive.isUnit_cfcSqrt Sigma
   have hdet_sqrt := (CFC.sqrt Sigma).isUnit_iff_isUnit_det.mp hU_sqrt
@@ -725,41 +728,41 @@ theorem spectralRadius_lt_one_of_ker_hermitianPart_subset_ker {A P₁ P₂ Sigma
       ((eigenvector_ppsIterMatrix_iff_tilde hSigma h.isAccretive_left
         h.isAccretive_right x μ).mpr ⟨by rwa [heq], by rwa [heq]⟩).2⟩
   let P₁t := tildeMat Sigma P₁; let P₂t := tildeMat Sigma P₂; let At := tildeMat Sigma A
-  have hP₁t_psd : (P₁t + P₁tᴴ).PosSemidef := Matrix.isAccretive_iff_posSemidef_add_conjTranspose.mp
-    ((isAccretive_tildeMat_iff hSigma P₁).mpr h.isAccretive_left)
-  have h1_nonneg : 0 ≤ (star y ⬝ᵥ (P₁t + P₁tᴴ) *ᵥ y).re := by
+  have hP₂t_psd : (P₂t + P₂tᴴ).PosSemidef := Matrix.isAccretive_iff_posSemidef_add_conjTranspose.mp
+    ((isAccretive_tildeMat_iff hSigma P₂).mpr h.isAccretive_right)
+  have h2_nonneg : 0 ≤ (star y ⬝ᵥ (P₂t + P₂tᴴ) *ᵥ y).re := by
     simpa [RCLike.re_to_complex] using
-      (Complex.nonneg_iff.mp (hP₁t_psd.dotProduct_mulVec_nonneg y)).1
-  rcases lt_or_eq_of_le h1_nonneg with hp₁ | hz₁
+      (Complex.nonneg_iff.mp (hP₂t_psd.dotProduct_mulVec_nonneg y)).1
+  rcases lt_or_eq_of_le h2_nonneg with hp₂ | hz₂
   · have hm1_le := norm_eigenvalue_le_ppsM1_of_eigenvector hSigma h.isAccretive_left
       h.isAccretive_right hy0 hTy
-    have hf₂_le := ((isAccretive_iff_isUnit_and_ppsCayleyNorm_le_one _).mp
-      ((isAccretive_tildeMat_iff hSigma P₂).mpr h.isAccretive_right)).2
+    have hf₁_le := ((isAccretive_iff_isUnit_and_ppsCayleyNorm_le_one _).mp
+      ((isAccretive_tildeMat_iff hSigma P₁).mpr h.isAccretive_left)).2
     rw [ppsM1_def] at hm1_le
-    exact hm1_le.trans_lt ((mul_le_of_le_one_left (ppsFactorRatio_nonneg _ _) hf₂_le).trans_lt
-      (ppsFactorRatio_lt_one_of_re_pos hp₁))
-  · have hP₁t_ker := posSemidef_mulVec_eq_zero_of_re_dotProduct_eq_zero hP₁t_psd hz₁.symm
+    exact hm1_le.trans_lt ((mul_le_of_le_one_left (ppsFactorRatio_nonneg _ _) hf₁_le).trans_lt
+      (ppsFactorRatio_lt_one_of_re_pos hp₂))
+  · have hP₂t_ker := posSemidef_mulVec_eq_zero_of_re_dotProduct_eq_zero hP₂t_psd hz₂.symm
     have hHerm_inv : ((CFC.sqrt Sigma)⁻¹).IsHermitian :=
       ((Matrix.LE.le.posSemidef (CFC.sqrt_nonneg Sigma)).inv).isHermitian
-    have hP₁_ker : (P₁ + P₁ᴴ) *ᵥ x = 0 := by
-      have hsum : P₁t + P₁tᴴ = (CFC.sqrt Sigma)⁻¹ * ((P₁ + P₁ᴴ) * (CFC.sqrt Sigma)⁻¹) := by
-        simp only [P₁t, tildeMat_def, Matrix.conjTranspose_mul, hHerm_inv.eq,
+    have hP₂_ker : (P₂ + P₂ᴴ) *ᵥ x = 0 := by
+      have hsum : P₂t + P₂tᴴ = (CFC.sqrt Sigma)⁻¹ * ((P₂ + P₂ᴴ) * (CFC.sqrt Sigma)⁻¹) := by
+        simp only [P₂t, tildeMat_def, Matrix.conjTranspose_mul, hHerm_inv.eq,
           Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc]
-      rw [hsum, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec] at hP₁t_ker
+      rw [hsum, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec] at hP₂t_ker
       exact Matrix.mulVec_injective_of_isUnit (Matrix.isUnit_nonsing_inv_iff.mpr hU_sqrt)
-        (hP₁t_ker.trans (Matrix.mulVec_zero _).symm)
-    have hP₁ty0 : P₁t *ᵥ y = 0 := by
-      simp only [P₁t, tildeMat_def, Matrix.mul_assoc, ← Matrix.mulVec_mulVec]
-      change (CFC.sqrt Sigma)⁻¹ *ᵥ (P₁ *ᵥ x) = 0
-      rw [hker x hx_eig hP₁_ker, Matrix.mulVec_zero]
+        (hP₂t_ker.trans (Matrix.mulVec_zero _).symm)
+    have hP₂ty0 : P₂t *ᵥ y = 0 := by
+      simp only [P₂t, tildeMat_def, Matrix.mul_assoc, ← Matrix.mulVec_mulVec]
+      change (CFC.sqrt Sigma)⁻¹ *ᵥ (P₂ *ᵥ x) = 0
+      rw [hker x hx_eig hP₂_ker, Matrix.mulVec_zero]
     have hr2_pos : 0 < ppsR2 Sigma A P₁ P₂ y := by
       rw [ppsR2_def]
-      have h3 : (star y ⬝ᵥ (Atᴴ * P₂t * P₁t) *ᵥ y).re = 0 := by
-        rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hP₁ty0,
+      have h3 : (star y ⬝ᵥ (Atᴴ * P₁t * P₂t) *ᵥ y).re = 0 := by
+        rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hP₂ty0,
           Matrix.mulVec_zero, Matrix.mulVec_zero, dotProduct_zero, Complex.zero_re]
-      have h4 : (star y ⬝ᵥ (P₁tᴴ * P₂tᴴ * At) *ᵥ y).re = 0 := by
+      have h4 : (star y ⬝ᵥ (P₂tᴴ * P₁tᴴ * At) *ᵥ y).re = 0 := by
         rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
-          ← Matrix.star_mulVec, hP₁ty0, star_zero, zero_dotProduct, Complex.zero_re]
+          ← Matrix.star_mulVec, hP₂ty0, star_zero, zero_dotProduct, Complex.zero_re]
       have hadd_re := re_dotProduct_hermitianPart_eq At y
       have hAt_pos : 0 < (star y ⬝ᵥ At *ᵥ y).re := by
         have hpd := (isStrictlyAccretive_tildeMat_iff hSigma A).mpr hA
@@ -772,39 +775,39 @@ theorem spectralRadius_lt_one_of_ker_hermitianPart_subset_ker {A P₁ P₂ Sigma
         ppsR2 Sigma A P₁ P₂ y < ppsR1 Sigma A P₁ P₂ y + ppsR2 Sigma A P₁ P₂ y))
 
 /-- If `A` is strictly accretive, `A = P₁ + P₂` is an accretive splitting, `Sigma` is HPD,
-and `ev(Γ_PPS) ⊆ nul(P₁) ∪ nul(P₂ + P₂ᴴ)`, then `ρ(Γ_PPS) < 1`. -/
+and `ev(Γ_PPS) ⊆ nul(P₂) ∪ nul(P₁ + P₁ᴴ)`, then `ρ(Γ_PPS) < 1`. -/
 theorem spectralRadius_lt_one_of_eigenvectors_subset_ker_union {A P₁ P₂ Sigma : Matrix ι ι ℂ}
     (h : IsPPSplitting A P₁ P₂) (hSigma : Sigma.PosDef) (hA : A.IsStrictlyAccretive)
     (hker : ∀ x ∈ (ppsIterMatrix Sigma P₁ P₂).eigenvectors,
-      P₁ *ᵥ x = 0 ∨ (P₂ + P₂ᴴ) *ᵥ x = 0) :
+      P₂ *ᵥ x = 0 ∨ (P₁ + P₁ᴴ) *ᵥ x = 0) :
     spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 := by
-  refine spectralRadius_lt_one_of_ker_hermitianPart_subset_ker h hSigma hA fun x hx h1 ↦ ?_
-  rcases hker x hx with hp1 | hp2
-  · exact hp1
+  refine spectralRadius_lt_one_of_ker_hermitianPart_subset_ker h hSigma hA fun x hx h2 ↦ ?_
+  rcases hker x hx with hp2 | hp1
+  · exact hp2
   · exfalso
     have hsum : (A + Aᴴ) *ᵥ x = 0 := by
       rw [show A + Aᴴ = (P₁ + P₁ᴴ) + (P₂ + P₂ᴴ) by rw [h.eq_add, Matrix.conjTranspose_add]; abel,
-        Matrix.add_mulVec, h1, hp2, zero_add]
+        Matrix.add_mulVec, hp1, h2, zero_add]
     exact (Matrix.mem_eigenvectors.mp hx).1 (Matrix.mulVec_injective_of_isUnit
       (Matrix.isStrictlyAccretive_iff_posDef_add_conjTranspose.mp hA).isUnit
       (hsum.trans (Matrix.mulVec_zero _).symm))
 
 /-- If `A` is strictly accretive, `A = P₁ + P₂` is an accretive splitting, `Sigma` is HPD,
-and either `P₁` is strictly accretive, `P₁` is HPSD, `P₂` is skew-Hermitian, or
-`nul(P₁) ∪ nul(P₂ + P₂ᴴ) = ℂⁿ`, then `ρ(Γ_PPS) < 1`. -/
+and either `P₂` is strictly accretive, `P₂` is HPSD, `P₁` is skew-Hermitian, or
+`nul(P₂) ∪ nul(P₁ + P₁ᴴ) = ℂⁿ`, then `ρ(Γ_PPS) < 1`. -/
 theorem spectralRadius_lt_one_of_posDef_or_posSemidef_or_skew_or_ker_union
     {A P₁ P₂ Sigma : Matrix ι ι ℂ} (h : IsPPSplitting A P₁ P₂) (hSigma : Sigma.PosDef)
     (hA : A.IsStrictlyAccretive)
-    (hcond : P₁.IsStrictlyAccretive ∨ P₁.PosSemidef ∨ P₂ᴴ = -P₂ ∨
-      (∀ x : ι → ℂ, P₁ *ᵥ x = 0 ∨ (P₂ + P₂ᴴ) *ᵥ x = 0)) :
+    (hcond : P₂.IsStrictlyAccretive ∨ P₂.PosSemidef ∨ P₁ᴴ = -P₁ ∨
+      (∀ x : ι → ℂ, P₂ *ᵥ x = 0 ∨ (P₁ + P₁ᴴ) *ᵥ x = 0)) :
     spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 := by
   rcases hcond with hpd | hpsd | hskew | hunion
-  · exact spectralRadius_lt_one_of_isStrictlyAccretive_left h hSigma hpd
+  · exact spectralRadius_lt_one_of_isStrictlyAccretive_right h hSigma hpd
   · refine spectralRadius_lt_one_of_ker_hermitianPart_subset_ker h hSigma hA fun x _ hx ↦ ?_
-    have hre_sum : (star x ⬝ᵥ (P₁ + P₁ᴴ) *ᵥ x).re = 0 := by
+    have hre_sum : (star x ⬝ᵥ (P₂ + P₂ᴴ) *ᵥ x).re = 0 := by
       rw [hx, dotProduct_zero, Complex.zero_re]
     exact posSemidef_mulVec_eq_zero_of_re_dotProduct_eq_zero hpsd
-      (by linarith [re_dotProduct_hermitianPart_eq P₁ x])
+      (by linarith [re_dotProduct_hermitianPart_eq P₂ x])
   · exact spectralRadius_lt_one_of_eigenvectors_subset_ker_union h hSigma hA fun x _ ↦
       Or.inr (by simp [hskew])
   · exact spectralRadius_lt_one_of_eigenvectors_subset_ker_union h hSigma hA fun x _ ↦ hunion x
@@ -817,11 +820,11 @@ theorem charpoly_ppsIterMatrix_swap {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma
     (CFC.sqrt Sigma).isUnit_iff_isUnit_det.mp (hSigma.isStrictlyPositive.isUnit_cfcSqrt Sigma)
   have hchar (X Y : Matrix ι ι ℂ) (hX : X.IsAccretive) (hY : Y.IsAccretive) :
       (ppsIterMatrix Sigma X Y).charpoly =
-        ((tildeMat Sigma Y).accretiveCayley * (tildeMat Sigma X).accretiveCayley).charpoly := by
-    have hdetX := (Sigma + X).isUnit_iff_isUnit_det.mp (isUnit_posDef_add_isAccretive hSigma hX)
-    have hinvL : ((CFC.sqrt Sigma)⁻¹ * (Sigma + X)) * ((Sigma + X)⁻¹ * CFC.sqrt Sigma) = 1 := by
-      rw [Matrix.mul_assoc, ← Matrix.mul_assoc (Sigma + X) (Sigma + X)⁻¹ (CFC.sqrt Sigma),
-        Matrix.mul_nonsing_inv _ hdetX, Matrix.one_mul, Matrix.nonsing_inv_mul _ hdet_sqrt]
+        ((tildeMat Sigma X).accretiveCayley * (tildeMat Sigma Y).accretiveCayley).charpoly := by
+    have hdetY := (Sigma + Y).isUnit_iff_isUnit_det.mp (isUnit_posDef_add_isAccretive hSigma hY)
+    have hinvL : ((CFC.sqrt Sigma)⁻¹ * (Sigma + Y)) * ((Sigma + Y)⁻¹ * CFC.sqrt Sigma) = 1 := by
+      rw [Matrix.mul_assoc, ← Matrix.mul_assoc (Sigma + Y) (Sigma + Y)⁻¹ (CFC.sqrt Sigma),
+        Matrix.mul_nonsing_inv _ hdetY, Matrix.one_mul, Matrix.nonsing_inv_mul _ hdet_sqrt]
     rw [ppsIterMatrix_eq_conj_cayley hSigma hX hY, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc,
       hinvL, Matrix.one_mul]
   rw [hchar P₁ P₂ hP₁ hP₂, hchar P₂ P₁ hP₂ hP₁, Matrix.charpoly_mul_comm]
@@ -870,51 +873,51 @@ theorem exists_isUnit_conj_swap_tilde {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSig
   have hU₂ : IsUnit (1 + P₂t) := isUnit_one_add_tildeMat hSigma hP₂
   let u₁ : (Matrix ι ι ℂ)ˣ := (Matrix.isUnit_nonsing_inv_iff.mpr hU₁).unit
   let u₂ : (Matrix ι ι ℂ)ˣ := (Matrix.isUnit_nonsing_inv_iff.mpr hU₂).unit
-  have hconj (X Y : Matrix ι ι ℂ) (hX : X.IsAccretive) :
+  have hconj (X Y : Matrix ι ι ℂ) (hY : Y.IsAccretive) :
       (tildePlus Sigma X Y)⁻¹ * tildeMinus Sigma X Y =
-        (1 + tildeMat Sigma X)⁻¹ *
-          ((tildeMat Sigma Y).accretiveCayley * (tildeMat Sigma X).accretiveCayley) *
-          (1 + tildeMat Sigma X) := by
-    have hdetX :=
-      (1 + tildeMat Sigma X).isUnit_iff_isUnit_det.mp (isUnit_one_add_tildeMat hSigma hX)
-    have hid : 1 - tildeMat Sigma X =
-        ((1 - tildeMat Sigma X) * (1 + tildeMat Sigma X)⁻¹) * (1 + tildeMat Sigma X) := by
-      rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hdetX, Matrix.mul_one]
+        (1 + tildeMat Sigma Y)⁻¹ *
+          ((tildeMat Sigma X).accretiveCayley * (tildeMat Sigma Y).accretiveCayley) *
+          (1 + tildeMat Sigma Y) := by
+    have hdetY :=
+      (1 + tildeMat Sigma Y).isUnit_iff_isUnit_det.mp (isUnit_one_add_tildeMat hSigma hY)
+    have hid : 1 - tildeMat Sigma Y =
+        ((1 - tildeMat Sigma Y) * (1 + tildeMat Sigma Y)⁻¹) * (1 + tildeMat Sigma Y) := by
+      rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul _ hdetY, Matrix.mul_one]
     rw [inv_tildePlus_eq, tildeMinus_def]; simp only [Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (1 + tildeMat Sigma Y)⁻¹ (1 - tildeMat Sigma Y) (1 - tildeMat Sigma X),
-      ← Matrix.one_sub_mul_inv_one_add (tildeMat Sigma Y), ← Matrix.accretiveCayley_def]
+    rw [← Matrix.mul_assoc (1 + tildeMat Sigma X)⁻¹ (1 - tildeMat Sigma X) (1 - tildeMat Sigma Y),
+      ← Matrix.one_sub_mul_inv_one_add (tildeMat Sigma X), ← Matrix.accretiveCayley_def]
     conv_lhs => rhs; rhs; rw [hid, ← Matrix.accretiveCayley_def]
   have hu₁_eq : (tildePlus Sigma P₁ P₂)⁻¹ * tildeMinus Sigma P₁ P₂ =
-      (u₁ : Matrix ι ι ℂ) * (C₂ * C₁) * (↑u₁⁻¹ : Matrix ι ι ℂ) := by
-    rw [hconj P₁ P₂ hP₁]; congr 1
-    rw [Matrix.coe_units_inv, show (u₁ : Matrix ι ι ℂ) = (1 + P₁t)⁻¹ from rfl,
-      Matrix.nonsing_inv_nonsing_inv _ ((1 + P₁t).isUnit_iff_isUnit_det.mp hU₁)]
-  have hu₂_eq : (tildePlus Sigma P₂ P₁)⁻¹ * tildeMinus Sigma P₂ P₁ =
       (u₂ : Matrix ι ι ℂ) * (C₁ * C₂) * (↑u₂⁻¹ : Matrix ι ι ℂ) := by
-    rw [hconj P₂ P₁ hP₂]; congr 1
+    rw [hconj P₁ P₂ hP₂]; congr 1
     rw [Matrix.coe_units_inv, show (u₂ : Matrix ι ι ℂ) = (1 + P₂t)⁻¹ from rfl,
       Matrix.nonsing_inv_nonsing_inv _ ((1 + P₂t).isUnit_iff_isUnit_det.mp hU₂)]
+  have hu₂_eq : (tildePlus Sigma P₂ P₁)⁻¹ * tildeMinus Sigma P₂ P₁ =
+      (u₁ : Matrix ι ι ℂ) * (C₂ * C₁) * (↑u₁⁻¹ : Matrix ι ι ℂ) := by
+    rw [hconj P₂ P₁ hP₁]; congr 1
+    rw [Matrix.coe_units_inv, show (u₁ : Matrix ι ι ℂ) = (1 + P₁t)⁻¹ from rfl,
+      Matrix.nonsing_inv_nonsing_inv _ ((1 + P₁t).isUnit_iff_isUnit_det.mp hU₁)]
   rcases hU with hm₁ | hm₂
   · let c₁ : (Matrix ι ι ℂ)ˣ := (hm₁.mul (Matrix.isUnit_nonsing_inv_iff.mpr hU₁)).unit
     have hC₁ : C₁ = (c₁ : Matrix ι ι ℂ) := Matrix.accretiveCayley_def P₁t
-    refine ⟨u₂ * c₁ * u₁⁻¹, mul_units_conj_comp hu₁_eq hu₂_eq ?_⟩
-    rw [← hC₁, ← Matrix.mul_one (C₁ * C₂), ← show C₁ * (↑c₁⁻¹ : Matrix ι ι ℂ) = 1 by
-      rw [hC₁]; simp]
-    simp only [Matrix.mul_assoc]
+    refine ⟨u₁ * c₁⁻¹ * u₂⁻¹, mul_units_conj_comp hu₁_eq hu₂_eq ?_⟩
+    simp only [inv_inv, ← hC₁, Matrix.mul_assoc]
+    rw [← Matrix.mul_assoc (↑c₁⁻¹ : Matrix ι ι ℂ) C₁, show (↑c₁⁻¹ : Matrix ι ι ℂ) * C₁ = 1 by
+      rw [hC₁]; simp, Matrix.one_mul]
   · let c₂ : (Matrix ι ι ℂ)ˣ := (hm₂.mul (Matrix.isUnit_nonsing_inv_iff.mpr hU₂)).unit
     have hC₂ : C₂ = (c₂ : Matrix ι ι ℂ) := Matrix.accretiveCayley_def P₂t
-    refine ⟨u₂ * c₂⁻¹ * u₁⁻¹, mul_units_conj_comp hu₁_eq hu₂_eq ?_⟩
-    simp only [inv_inv, ← hC₂, Matrix.mul_assoc]
-    rw [← Matrix.mul_assoc (↑c₂⁻¹ : Matrix ι ι ℂ) C₂, show (↑c₂⁻¹ : Matrix ι ι ℂ) * C₂ = 1 by
-      rw [hC₂]; simp, Matrix.one_mul]
+    refine ⟨u₁ * c₂ * u₂⁻¹, mul_units_conj_comp hu₁_eq hu₂_eq ?_⟩
+    rw [← hC₂, ← Matrix.mul_one (C₂ * C₁), ← show C₂ * (↑c₂⁻¹ : Matrix ι ι ℂ) = 1 by
+      rw [hC₂]; simp]
+    simp only [Matrix.mul_assoc]
 
 /-- Counterexample showing that similarity under swapping `(P₁, P₂)` fails in general even
 when `A = P₁ + P₂` and `P₁, P₂` are strictly accretive with `Sigma = 1`. -/
 theorem rem39_similarity_counterexample :
     let P₁ : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j : Fin 2 ↦
-      if i = j then (if i = 0 then 1 else 2) else 0
-    let P₂ : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j : Fin 2 ↦
       if i = 0 then (if j = 0 then 1 else -1) else (if j = 0 then 0 else 1)
+    let P₂ : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j : Fin 2 ↦
+      if i = j then (if i = 0 then 1 else 2) else 0
     let A : Matrix (Fin 2) (Fin 2) ℂ := P₁ + P₂
     let Sigma : Matrix (Fin 2) (Fin 2) ℂ := 1
     A.IsStrictlyAccretive ∧ P₁.IsStrictlyAccretive ∧ P₂.IsStrictlyAccretive ∧
@@ -927,20 +930,16 @@ theorem rem39_similarity_counterexample :
             (↑U⁻¹ : Matrix (Fin 2) (Fin 2) ℂ) := by
   intro P₁ P₂ A Sigma
   have hP₁ : P₁.IsStrictlyAccretive := by
-    rw [Matrix.isStrictlyAccretive_iff_posDef_add_conjTranspose,
-      show P₁ + P₁ᴴ = Matrix.diagonal ![(2 : ℂ), 4] by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [P₁, Matrix.conjTranspose_apply] <;> norm_num,
-      Matrix.posDef_diagonal_iff]
-    intro i; fin_cases i <;> norm_num
-  have hP₂ : P₂.IsStrictlyAccretive := by
     rw [Matrix.isStrictlyAccretive_iff_posDef_add_conjTranspose]
-    have hH : (P₂ + P₂ᴴ).IsHermitian := isHermitian_add_conjTranspose _
+    have hH : (P₁ + P₁ᴴ).IsHermitian := by
+      rw [Matrix.IsHermitian, Matrix.conjTranspose_add, Matrix.conjTranspose_conjTranspose,
+        add_comm]
     refine Matrix.PosDef.of_dotProduct_mulVec_pos hH fun x hx ↦ ?_
-    have hre : (star x ⬝ᵥ (P₂ + P₂ᴴ) *ᵥ x).re =
+    have hre : (star x ⬝ᵥ (P₁ + P₁ᴴ) *ᵥ x).re =
         Complex.normSq (x 0) + Complex.normSq (x 1) + Complex.normSq (x 0 - x 1) := by
-      simp [P₂, dotProduct, Fin.sum_univ_two, Matrix.mulVec, Matrix.conjTranspose_apply,
+      simp [P₁, dotProduct, Fin.sum_univ_two, Matrix.mulVec, Matrix.conjTranspose_apply,
         Complex.normSq_apply]; ring
-    have hpos : 0 < (star x ⬝ᵥ (P₂ + P₂ᴴ) *ᵥ x).re := by
+    have hpos : 0 < (star x ⬝ᵥ (P₁ + P₁ᴴ) *ᵥ x).re := by
       rw [hre]; by_contra hle; push Not at hle
       have h0 : Complex.normSq (x 0) = 0 := by
         linarith [Complex.normSq_nonneg (x 0), Complex.normSq_nonneg (x 1),
@@ -951,6 +950,12 @@ theorem rem39_similarity_counterexample :
       exact hx (funext fun i ↦ by
         fin_cases i <;> [exact Complex.normSq_eq_zero.mp h0; exact Complex.normSq_eq_zero.mp h1])
     exact Complex.pos_iff.mpr ⟨hpos, congrArg Complex.im (dotProduct_hermitian_re_eq _ hH x)⟩
+  have hP₂ : P₂.IsStrictlyAccretive := by
+    rw [Matrix.isStrictlyAccretive_iff_posDef_add_conjTranspose,
+      show P₂ + P₂ᴴ = Matrix.diagonal ![(2 : ℂ), 4] by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [P₂, Matrix.conjTranspose_apply] <;> norm_num,
+      Matrix.posDef_diagonal_iff]
+    intro i; fin_cases i <;> norm_num
   have hA : A.IsStrictlyAccretive := by
     rw [Matrix.isStrictlyAccretive_iff_posDef_add_conjTranspose,
       show A + Aᴴ = (P₁ + P₁ᴴ) + (P₂ + P₂ᴴ) by
@@ -983,46 +988,43 @@ theorem rem39_similarity_counterexample :
 /-- If `A` is strictly accretive and `P₁` is HPSD, then `ρ(Γ_PPS) < 1`. -/
 theorem spectralRadius_lt_one_of_posSemidef_left {A P₁ P₂ Sigma : Matrix ι ι ℂ}
     (h : IsPPSplitting A P₁ P₂) (hSigma : Sigma.PosDef) (hA : A.IsStrictlyAccretive)
-    (hP₁ : P₁.PosSemidef) : spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 :=
-  spectralRadius_lt_one_of_posDef_or_posSemidef_or_skew_or_ker_union h hSigma hA
-    (Or.inr (Or.inl hP₁))
+    (hP₁ : P₁.PosSemidef) : spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 := by
+  rw [spectralRadius_ppsIterMatrix_swap hSigma h.isAccretive_left h.isAccretive_right]
+  exact spectralRadius_lt_one_of_posDef_or_posSemidef_or_skew_or_ker_union
+    (isPPSplitting_iff.mpr ⟨h.eq_add.trans (add_comm _ _), h.isAccretive_right, h.isAccretive_left⟩)
+    hSigma hA (Or.inr (Or.inl hP₁))
 
 /-- If `A` is strictly accretive and `P₂` is HPSD, then `ρ(Γ_PPS) < 1`. -/
 theorem spectralRadius_lt_one_of_posSemidef_right {A P₁ P₂ Sigma : Matrix ι ι ℂ}
     (h : IsPPSplitting A P₁ P₂) (hSigma : Sigma.PosDef) (hA : A.IsStrictlyAccretive)
-    (hP₂ : P₂.PosSemidef) : spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 := by
-  rw [spectralRadius_ppsIterMatrix_swap hSigma h.isAccretive_left h.isAccretive_right]
-  exact spectralRadius_lt_one_of_posSemidef_left
-    (isPPSplitting_iff.mpr ⟨h.eq_add.trans (add_comm _ _), h.isAccretive_right, h.isAccretive_left⟩)
-    hSigma hA hP₂
+    (hP₂ : P₂.PosSemidef) : spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 :=
+  spectralRadius_lt_one_of_posDef_or_posSemidef_or_skew_or_ker_union h hSigma hA
+    (Or.inr (Or.inl hP₂))
 
 /-- If `A` is strictly accretive and `P₁` is skew-Hermitian, then `ρ(Γ_PPS) < 1`. -/
 theorem spectralRadius_lt_one_of_skewHermitian_left {A P₁ P₂ Sigma : Matrix ι ι ℂ}
     (h : IsPPSplitting A P₁ P₂) (hSigma : Sigma.PosDef) (hA : A.IsStrictlyAccretive)
-    (hP₁ : P₁ᴴ = -P₁) : spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 := by
-  rw [spectralRadius_ppsIterMatrix_swap hSigma h.isAccretive_left h.isAccretive_right]
-  exact spectralRadius_lt_one_of_posDef_or_posSemidef_or_skew_or_ker_union
-    (isPPSplitting_iff.mpr ⟨h.eq_add.trans (add_comm _ _), h.isAccretive_right, h.isAccretive_left⟩)
-    hSigma hA (Or.inr (Or.inr (Or.inl hP₁)))
+    (hP₁ : P₁ᴴ = -P₁) : spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 :=
+  spectralRadius_lt_one_of_posDef_or_posSemidef_or_skew_or_ker_union h hSigma hA
+    (Or.inr (Or.inr (Or.inl hP₁)))
 
 /-- If `A` is strictly accretive and `nul(P₂) ∪ nul(P₁ + P₁ᴴ) = ℂⁿ`, then `ρ(Γ_PPS) < 1`. -/
 theorem spectralRadius_lt_one_of_ker_union_right {A P₁ P₂ Sigma : Matrix ι ι ℂ}
     (h : IsPPSplitting A P₁ P₂) (hSigma : Sigma.PosDef) (hA : A.IsStrictlyAccretive)
     (hunion : ∀ x : ι → ℂ, P₂ *ᵥ x = 0 ∨ (P₁ + P₁ᴴ) *ᵥ x = 0) :
-    spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 := by
-  rw [spectralRadius_ppsIterMatrix_swap hSigma h.isAccretive_left h.isAccretive_right]
-  exact spectralRadius_lt_one_of_posDef_or_posSemidef_or_skew_or_ker_union
-    (isPPSplitting_iff.mpr ⟨h.eq_add.trans (add_comm _ _), h.isAccretive_right, h.isAccretive_left⟩)
-    hSigma hA (Or.inr (Or.inr (Or.inr hunion)))
+    spectralRadius ℂ (ppsIterMatrix Sigma P₁ P₂) < 1 :=
+  spectralRadius_lt_one_of_posDef_or_posSemidef_or_skew_or_ker_union h hSigma hA
+    (Or.inr (Or.inr (Or.inr hunion)))
 
 /-- If `A = P + S` is strictly accretive with `P` accretive and `S` skew-Hermitian, then
 `ρ(Γ_PPS) < 1`. -/
 theorem spectralRadius_lt_one_of_comment1 {A P S Sigma : Matrix ι ι ℂ}
     (hA : A.IsStrictlyAccretive) (heq : A = P + S) (hP : P.IsAccretive) (hS : Sᴴ = -S)
-    (hSigma : Sigma.PosDef) : spectralRadius ℂ (ppsIterMatrix Sigma P S) < 1 :=
-  spectralRadius_lt_one_of_posDef_or_posSemidef_or_skew_or_ker_union
-    (isPPSplitting_iff.mpr ⟨heq, hP, isAccretive_of_skewHermitian hS⟩) hSigma hA
-    (Or.inr (Or.inr (Or.inl hS)))
+    (hSigma : Sigma.PosDef) : spectralRadius ℂ (ppsIterMatrix Sigma P S) < 1 := by
+  rw [spectralRadius_ppsIterMatrix_swap hSigma hP (isAccretive_of_skewHermitian hS)]
+  exact spectralRadius_lt_one_of_skewHermitian_left
+    (isPPSplitting_iff.mpr ⟨heq.trans (add_comm _ _), isAccretive_of_skewHermitian hS, hP⟩)
+    hSigma hA hS
 
 /-- If `A = H + P` is strictly accretive with `H` HPSD and `P` accretive, then
 `ρ(Γ_PPS) < 1`. -/
@@ -1169,8 +1171,12 @@ theorem saddlePoint_eqqA_convergent {A : Matrix ι₁ ι₁ ℂ} {B : Matrix ι�
     (hSigma : Sigma.PosDef) :
     spectralRadius ℂ (ppsIterMatrix Sigma (spP1A C) (spP2A A B)) < 1 := by
   obtain ⟨hA, hC⟩ := (spMatrix_isStrictlyAccretive_iff A B C).mp hAC
+  have hsplit := spSplittingA_isPPSplitting B hA.isAccretive hC.isAccretive
+  rw [spectralRadius_ppsIterMatrix_swap hSigma hsplit.isAccretive_left hsplit.isAccretive_right]
   refine spectralRadius_lt_one_of_ker_hermitianPart_subset_ker
-    (spSplittingA_isPPSplitting B hA.isAccretive hC.isAccretive) hSigma hAC fun x _ hx ↦ ?_
+    (isPPSplitting_iff.mpr ⟨hsplit.eq_add.trans (add_comm _ _),
+      hsplit.isAccretive_right, hsplit.isAccretive_left⟩)
+    hSigma hAC fun x _ hx ↦ ?_
   have hx' : (Matrix.fromBlocks (0 : Matrix ι₁ ι₁ ℂ) 0 0 (C + Cᴴ)) *ᵥ x = 0 := by
     simpa [spP1A, Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_add] using hx
   have hr0 : x ∘ Sum.inr = 0 := Matrix.mulVec_injective_of_isUnit
@@ -1188,8 +1194,12 @@ theorem saddlePoint_eqqB_convergent {A : Matrix ι₁ ι₁ ℂ} {B : Matrix ι�
     (hSigma : Sigma.PosDef) :
     spectralRadius ℂ (ppsIterMatrix Sigma (spP1B A) (spP2B B C)) < 1 := by
   obtain ⟨hA, hC⟩ := (spMatrix_isStrictlyAccretive_iff A B C).mp hAC
+  have hsplit := spSplittingB_isPPSplitting B hA.isAccretive hC.isAccretive
+  rw [spectralRadius_ppsIterMatrix_swap hSigma hsplit.isAccretive_left hsplit.isAccretive_right]
   refine spectralRadius_lt_one_of_ker_hermitianPart_subset_ker
-    (spSplittingB_isPPSplitting B hA.isAccretive hC.isAccretive) hSigma hAC fun x _ hx ↦ ?_
+    (isPPSplitting_iff.mpr ⟨hsplit.eq_add.trans (add_comm _ _),
+      hsplit.isAccretive_right, hsplit.isAccretive_left⟩)
+    hSigma hAC fun x _ hx ↦ ?_
   have hx' : (Matrix.fromBlocks (A + Aᴴ) 0 0 (0 : Matrix ι₂ ι₂ ℂ)) *ᵥ x = 0 := by
     simpa [spP1B, Matrix.fromBlocks_conjTranspose, Matrix.fromBlocks_add] using hx
   have hl0 : x ∘ Sum.inl = 0 := Matrix.mulVec_injective_of_isUnit
@@ -1275,11 +1285,11 @@ theorem nonconvergentPsd_props :
   have hSigma : (1 : Matrix (Fin 2) (Fin 2) ℂ).PosDef := Matrix.PosDef.one
   have hU : IsUnit (1 + A) := isUnit_posDef_add_isAccretive hSigma hacc
   have hG : ppsIterMatrix (1 : Matrix (Fin 2) (Fin 2) ℂ) A 0 = -A := by
-    simp only [ppsIterMatrix_def, add_zero, sub_zero, inv_one, Matrix.mul_one]
-    rw [show 1 - A = (1 + A) * (-A) by
-        rw [Matrix.mul_neg, Matrix.add_mul, Matrix.one_mul, hA_sq]; abel,
-      ← Matrix.mul_assoc, Matrix.nonsing_inv_mul _ ((1 + A).isUnit_iff_isUnit_det.mp hU),
-      Matrix.one_mul]
+    simp only [ppsIterMatrix_def, add_zero, sub_zero, inv_one, Matrix.one_mul, Matrix.mul_one]
+    rw [show 1 - A = (-A) * (1 + A) by
+        rw [Matrix.neg_mul, Matrix.mul_add, Matrix.mul_one, hA_sq]; abel,
+      Matrix.mul_assoc, Matrix.mul_nonsing_inv _ ((1 + A).isUnit_iff_isUnit_det.mp hU),
+      Matrix.mul_one]
   have hG_ne : ppsIterMatrix (1 : Matrix (Fin 2) (Fin 2) ℂ) A 0 ≠ A := by
     rw [hG]; intro h0; have h1 := congr_fun (congr_fun h0 1) 0
     simp [A, nonconvergentPsdA] at h1; norm_num at h1
@@ -1301,7 +1311,7 @@ theorem nonconvergentPsd_props :
       ¬ Tendsto (fun k : ℕ ↦ (ppsStep (1 : Matrix (Fin 2) (Fin 2) ℂ) A 0 0)^[k] ![1, 0])
           atTop (𝓝 (A⁻¹ *ᵥ 0)) := by
     have hstep_eq (u : Fin 2 → ℂ) : ppsStep (1 : Matrix (Fin 2) (Fin 2) ℂ) A 0 0 u = (-A) *ᵥ u := by
-      simp [ppsStep_eq_ppsIterMatrix_mulVec_add hSigma isAccretive_zero, hG, ppsConstVec_def]
+      simp [ppsStep_eq_ppsIterMatrix_mulVec_add hSigma hacc, hG, ppsConstVec_def]
     have hiter (k : ℕ) : (ppsStep (1 : Matrix (Fin 2) (Fin 2) ℂ) A 0 0)^[k] ![1, 0] =
         (-A) ^ k *ᵥ ![1, 0] := by
       induction k with
@@ -1340,7 +1350,7 @@ noncomputable def dampedPpsM (Sigma P₁ P₂ : Matrix ι ι ℂ) (β : ℝ) : M
 
 /-- Definitional formula for `dampedPpsM`. -/
 theorem dampedPpsM_def (Sigma P₁ P₂ : Matrix ι ι ℂ) (β : ℝ) :
-    dampedPpsM Sigma P₁ P₂ β = (β⁻¹ : ℂ) • ppsM Sigma P₁ P₂ := rfl
+    dampedPpsM Sigma P₁ P₂ β = (β⁻¹ : ℂ) • ppsM Sigma P₁ P₂ := by rfl
 
 /-- Damped preconditioner `P_β := (2 * β)⁻¹ • P_PPS` (`β ≠ 0`). -/
 noncomputable def dampedPpsPrecond (Sigma P₁ P₂ : Matrix ι ι ℂ) (β : ℝ) : Matrix ι ι ℂ :=
@@ -1348,7 +1358,7 @@ noncomputable def dampedPpsPrecond (Sigma P₁ P₂ : Matrix ι ι ℂ) (β : �
 
 /-- Definitional formula for `dampedPpsPrecond`. -/
 theorem dampedPpsPrecond_def (Sigma P₁ P₂ : Matrix ι ι ℂ) (β : ℝ) :
-    dampedPpsPrecond Sigma P₁ P₂ β = ((2 * β : ℝ)⁻¹ : ℂ) • ppsPrecond Sigma P₁ P₂ := rfl
+    dampedPpsPrecond Sigma P₁ P₂ β = ((2 * β : ℝ)⁻¹ : ℂ) • ppsPrecond Sigma P₁ P₂ := by rfl
 
 /-- Exact equality `M_β = P_β = (2β)⁻¹ P_PPS`. -/
 theorem dampedPpsM_eq_dampedPpsPrecond (Sigma P₁ P₂ : Matrix ι ι ℂ) (β : ℝ) :
@@ -1363,7 +1373,7 @@ noncomputable def dampedPpsIterMatrix (Sigma P₁ P₂ : Matrix ι ι ℂ) (β :
 /-- Definitional formula for `dampedPpsIterMatrix`. -/
 theorem dampedPpsIterMatrix_def (Sigma P₁ P₂ : Matrix ι ι ℂ) (β : ℝ) :
     dampedPpsIterMatrix Sigma P₁ P₂ β =
-      ((1 - β : ℝ) : ℂ) • 1 + (β : ℂ) • ppsIterMatrix Sigma P₁ P₂ := rfl
+      ((1 - β : ℝ) : ℂ) • 1 + (β : ℂ) • ppsIterMatrix Sigma P₁ P₂ := by rfl
 
 /-- One step of the damped PPS iteration: `u ↦ ((1 - β) I + β Γ_PPS) u + β M_PPS⁻¹ b`. -/
 noncomputable def dampedPpsStep (Sigma P₁ P₂ : Matrix ι ι ℂ) (β : ℝ) (b u : ι → ℂ) : ι → ℂ :=
@@ -1372,7 +1382,7 @@ noncomputable def dampedPpsStep (Sigma P₁ P₂ : Matrix ι ι ℂ) (β : ℝ) 
 /-- Definitional formula for `dampedPpsStep`. -/
 theorem dampedPpsStep_def (Sigma P₁ P₂ : Matrix ι ι ℂ) (β : ℝ) (b u : ι → ℂ) :
     dampedPpsStep Sigma P₁ P₂ β b u =
-      dampedPpsIterMatrix Sigma P₁ P₂ β *ᵥ u + (β : ℂ) • ((ppsM Sigma P₁ P₂)⁻¹ *ᵥ b) := rfl
+      dampedPpsIterMatrix Sigma P₁ P₂ β *ᵥ u + (β : ℂ) • ((ppsM Sigma P₁ P₂)⁻¹ *ᵥ b) := by rfl
 
 /-- Invertibility of `dampedPpsM` when `β ≠ 0`, `Sigma` is HPD, and `P₁, P₂` are accretive. -/
 theorem isUnit_dampedPpsM {Sigma P₁ P₂ : Matrix ι ι ℂ} (hSigma : Sigma.PosDef)

@@ -21,12 +21,11 @@ import Mathlib.SetTheory.Cardinal.Finite
 /-!
 # Full-Shift Automorphism Embeddings and the Conveyor-Belt Toy Proposition
 
-This module formalizes the opening results of Section 6 (`\label{sec:embedding}`, lines 1440–1693)
+This module formalizes the opening results of Section 6 (lines 1440–1693)
 of Barbieri, Carrasco-Vargas, and Rivera-Burgos (`arXiv:2501.14463v1`) under standard Lean axioms:
-Observation 6.1 (`\label{obs:trivial_embedding_when_group_and_alphabet_is_same}`:
-`embedFullShiftAutOfGroupInj`, `embedFullShiftAutOfGroupInj_injective`,
-`obs_trivial_embedding_when_group_and_alphabet_is_same`) and Proposition 6.2
-(`\label{prop:embed_Z_easy}`, `\label{fig:pathtypes}`: `conveyorDecode`,
+Observation 6.1 (`embedFullShiftAutOfGroupInj`, `embedFullShiftAutOfGroupInj_injective`,
+`obs_trivial_embedding_when_group_and_alphabet_is_same`) and Proposition 6.2 (Figure 4:
+`conveyorDecode`,
 `ptrBack`, `ptrFwd`, `trkTop`, `trkBot`, `conveyorTrack`, `IsFwdConsistent`, `IsBwdConsistent`,
 `conveyorEquiv`, `conveyorTape`, `conveyorPsi`, `conveyorTape_conveyorPsi`, `conveyorPsi_injective`,
 `not_isLocallyFinite_of_infinite_closure`, `prop_embed_Z_easy`, `fullShiftAutMulEquiv`, and
@@ -84,6 +83,7 @@ private theorem cosetAutRaw_mul (ι : H →* G) (φ₁ φ₂ : AutSubshift (⊤ 
   rw [hfun, AutSubshift.mul_apply]
 
 /-- Group homomorphism `Aut(A^H) →* Aut(A^G)` induced by `ι : H →* G` along left cosets. -/
+@[nolint defsWithUnderscore]
 def embedFullShiftAutOfGroupInj (ι : H →* G) :
     AutSubshift (⊤ : MulSubshift A H) →* AutSubshift (⊤ : MulSubshift A G) where
   toFun φ := AutSubshift.mkOfHomeomorph
@@ -149,20 +149,26 @@ section ConveyorDecode
 variable {G A B : Type*} {S : Finset G} (emb : (↥S × ↥S × A × A) ↪ B)
 
 /-- Inverse decoding `Φ : B₀ → S × S × A × A` associated to `emb : (↥S × ↥S × A × A) ↪ B`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conveyorDecode (c : B) (hc : c ∈ Set.range emb) : ↥S × ↥S × A × A := hc.choose
 @[simp] theorem emb_conveyorDecode (c : B) (hc : c ∈ Set.range emb) :
     emb (conveyorDecode emb c hc) = c := hc.choose_spec
 @[simp] theorem conveyorDecode_emb (tup : ↥S × ↥S × A × A) {hc : emb tup ∈ Set.range emb} :
     conveyorDecode emb (emb tup) hc = tup := emb.injective (emb_conveyorDecode emb (emb tup) hc)
 /-- Backward pointer `𝔟(c) ∈ S` of `c ∈ Set.range emb`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ptrBack (c : B) (hc : c ∈ Set.range emb) : ↥S := (conveyorDecode emb c hc).1
 /-- Forward pointer `𝔣(c) ∈ S` of `c ∈ Set.range emb`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ptrFwd (c : B) (hc : c ∈ Set.range emb) : ↥S := (conveyorDecode emb c hc).2.1
 /-- Top-track symbol `⊤(c) ∈ A` of `c ∈ Set.range emb`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trkTop (c : B) (hc : c ∈ Set.range emb) : A := (conveyorDecode emb c hc).2.2.1
 /-- Bottom-track symbol `⊥(c) ∈ A` of `c ∈ Set.range emb`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trkBot (c : B) (hc : c ∈ Set.range emb) : A := (conveyorDecode emb c hc).2.2.2
 /-- Track symbol `⊤(c)` (`b = true`) or `⊥(c)` (`b = false`) of `c ∈ Set.range emb`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conveyorTrack (c : B) (b : Bool) (hc : c ∈ Set.range emb) : A :=
   match b with | true => trkTop emb c hc | false => trkBot emb c hc
 @[simp] theorem ptrBack_emb (sb sf : ↥S) (a₁ a₂ : A) {hc : emb (sb, sf, a₁, a₂) ∈ Set.range emb} :
@@ -211,6 +217,7 @@ private def IsConsistentDir (emb : (↥S × ↥S × A × A) ↪ B) (b : Bool) (x
     ((ptrDir emb (x g) b hg).1)⁻¹ = (ptrDir emb (x (g * (ptrDir emb (x g) b hg).1)) (!b) hg').1
 /-- Forward pointer consistency of `x : G → B` at `g : G`: `x g, x (g * 𝔣(x g)) ∈ B₀` and
 `𝔣(x g)⁻¹ = 𝔟(x (g * 𝔣(x g)))`. -/
+@[nolint defsWithUnderscore]
 def IsFwdConsistent (emb : (↥S × ↥S × A × A) ↪ B) (x : G → B) (g : G) : Prop :=
   ∃ (hg : x g ∈ Set.range emb) (hg' : x (g * (ptrFwd emb (x g) hg).1) ∈ Set.range emb),
     ((ptrFwd emb (x g) hg).1)⁻¹ = (ptrBack emb (x (g * (ptrFwd emb (x g) hg).1)) hg').1
@@ -220,6 +227,7 @@ theorem isFwdConsistent_def (emb : (↥S × ↥S × A × A) ↪ B) (x : G → B)
         ((ptrFwd emb (x g) hg).1)⁻¹ = (ptrBack emb (x (g * (ptrFwd emb (x g) hg).1)) hg').1 := (rfl)
 /-- Backward pointer consistency of `x : G → B` at `g : G`: `x g, x (g * 𝔟(x g)) ∈ B₀` and
 `𝔟(x g)⁻¹ = 𝔣(x (g * 𝔟(x g)))`. -/
+@[nolint defsWithUnderscore]
 def IsBwdConsistent (emb : (↥S × ↥S × A × A) ↪ B) (x : G → B) (g : G) : Prop :=
   ∃ (hg : x g ∈ Set.range emb) (hg' : x (g * (ptrBack emb (x g) hg).1) ∈ Set.range emb),
     ((ptrBack emb (x g) hg).1)⁻¹ = (ptrFwd emb (x (g * (ptrBack emb (x g) hg).1)) hg').1
@@ -284,6 +292,7 @@ private theorem conveyorInvStep_conveyorStep (x : G → B) (p : G × Bool) :
     exact Prod.ext rfl (Bool.not_not b)
 
 /-- Conveyor-belt permutation `f_x ∈ Sym(G × {⊤, ⊥})` (`true = ⊤`, `false = ⊥`). -/
+@[nolint defsWithUnderscore]
 noncomputable def conveyorEquiv (x : G → B) : Equiv.Perm (G × Bool) where
   toFun := conveyorStep emb x
   invFun := conveyorInvStep emb x
@@ -328,6 +337,7 @@ theorem mem_range_of_conveyorEquiv_zpow {x : G → B} {g : G} (hx : x g ∈ Set.
     rw [perm_zpow_pred, conveyorEquiv_symm_eq]; exact mem_range_of_conveyorEquiv_apply emb ih
 
 /-- Tape configuration `c[x, g, t] : Multiplicative ℤ → A` read along `conveyorEquiv emb x`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conveyorTape (x : G → B) (g : G) (t : Bool) (hx : x g ∈ Set.range emb) :
     Multiplicative ℤ → A := fun k ↦
   let p := (conveyorEquiv emb x ^ Multiplicative.toAdd k) (g, t)
@@ -583,6 +593,7 @@ private theorem continuous_conveyorPsiRaw (φ : AutZ A) : Continuous (conveyorPs
     rw [hid]; exact continuous_id
 
 /-- Conveyor-belt group homomorphism `ψ : Aut(A^ℤ) →* Aut(B^G)` associated to `emb`. -/
+@[nolint defsWithUnderscore]
 noncomputable def conveyorPsi :
     AutSubshift (⊤ : MulSubshift A (Multiplicative ℤ)) →* AutSubshift (⊤ : MulSubshift B G) where
   toFun φ := AutSubshift.mkOfHomeomorph
@@ -760,6 +771,7 @@ theorem prop_embed_Z_easy {G A B : Type*} [Group G]
 
 /-- Canonical group isomorphism between `FullShiftAut A Γ` and
 `AutSubshift (⊤ : MulSubshift A (Multiplicative Γ))`. -/
+@[nolint defsWithUnderscore]
 def fullShiftAutMulEquiv {A Γ : Type*} [TopologicalSpace A] [AddGroup Γ] :
     FullShiftAut A Γ ≃* AutSubshift (⊤ : MulSubshift A (Multiplicative Γ)) :=
   let c : (Γ → A) ≃ₜ (Multiplicative Γ → A) :=

@@ -27,6 +27,7 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import TauCeti.Analysis.Calculus.ContDiff.ClosedInterval
 import Papers.arxiv_2503_07134.InfiniteHorizonArrow
+import Papers.arxiv_2503_07134.InfiniteHorizonPMP
 
 /-!
 # Infinite-Horizon Examples: Fishery Differential Game and LQ Regulators
@@ -1262,5 +1263,169 @@ theorem regulator2_diverges_atTop :
     linarith
 
 end Regulators
+
+section InfiniteHorizonPMPValidation
+
+/-- Unconditional non-degenerate joint-hypothesis witness for `infinite_horizon_pmp_uniform_L1`
+(and hence `infinite_horizon_pmp_of_needle` and `IsLimRegular`) on `x₀ = 1`, `U = [0, 1]`, `ϱ = 1`,
+`f(t, x, u) = (x - 1)² + u`, `φ(t, x, u) = e^{-t}(x - 1 + u)`, `(x_*, u_*) = (1, 0)`,
+`L_tube(t) = e^{-t}`. -/
+theorem infiniteHorizonPMP_nonvacuity :
+    let P : InfiniteHorizonControlProblem ℝ ℝ :=
+      ⟨1, Icc 0 1, 1, (fun _ x u ↦ (x - 1) ^ 2 + u),
+        (fun t x u ↦ Real.exp (-t) * (x - 1 + u))⟩
+    let xStar : ℝ → ℝ := fun _ ↦ 1
+    let uStar : ℝ → ℝ := fun _ ↦ 0
+    let L_tube : ℝ → ℝ := fun t ↦ Real.exp (-t)
+    0 < P.ϱ ∧
+    P.IsStrongLocalMin xStar uStar ∧
+    P.IsLipRegularWith xStar 1 ∧
+    P.IsLimRegular xStar uStar ∧
+    IntegrableOn L_tube (Ici 0) ∧
+    (∀ t ≥ 0, ∀ x' : ℝ, ‖x' - xStar t‖ < 1 →
+      ‖fderiv ℝ (fun y ↦ P.φ t y (uStar t)) x'‖ ≤ L_tube t) ∧
+    ∃ p : ℝ → ℝ,
+      IsPiecewiseC1HalfLine p ∧
+      Tendsto p atTop (𝓝 0) ∧
+      (∀ t ≥ 0, derivWithin p (Ici t) t =
+        -gradient (fun y ↦ infiniteHorizonPontryagin P t y (uStar t) (p t)) (xStar t)) ∧
+      (∀ T > 0, ∃ F : Finset ℝ, (F : Set ℝ) ⊆ Ioo 0 T ∧ ∀ t ∈ Ioo 0 T \ (F : Set ℝ),
+        HasDerivAt p
+          (-gradient (fun y ↦ infiniteHorizonPontryagin P t y (uStar t) (p t)) (xStar t)) t) ∧
+      (∀ᵐ t ∂(volume.restrict (Ici 0)),
+        (∀ v ∈ P.U, infiniteHorizonPontryagin P t (xStar t) v (p t) ≤
+          infiniteHorizonPontryagin P t (xStar t) (uStar t) (p t)) ∧
+        infiniteHorizonPontryagin P t (xStar t) (uStar t) (p t) =
+          infiniteHorizonHamiltonian P t (xStar t) (p t)) := by
+  let P : InfiniteHorizonControlProblem ℝ ℝ :=
+    ⟨1, Icc 0 1, 1, (fun _ x u ↦ (x - 1) ^ 2 + u),
+      (fun t x u ↦ Real.exp (-t) * (x - 1 + u))⟩
+  let xStar : ℝ → ℝ := fun _ ↦ 1
+  let uStar : ℝ → ℝ := fun _ ↦ 0
+  let L_tube : ℝ → ℝ := fun t ↦ Real.exp (-t)
+  have hϱ : 0 < P.ϱ := zero_lt_one
+  have hadm : P.IsAdmissible xStar uStar := (P.isAdmissible_iff _ _).mpr
+    ⟨⟨⟨1, fun _ _ ↦ by simp [xStar]⟩,
+      fun _ _ ↦ TauCeti.IsPiecewiseC1On.of_contDiffOn contDiffOn_const⟩,
+     ⟨⟨0, fun _ _ ↦ by simp [uStar]⟩,
+      isLocallyPiecewiseContinuousHalfLine_of_continuousOn continuousOn_const⟩,
+     fun _ _ ↦ left_mem_Icc.mpr zero_le_one, rfl, fun _ _ ↦ ⟨∅, by simp, fun t _ ↦ by
+       simpa [P, xStar, uStar] using hasDerivAt_const t (1 : ℝ)⟩⟩
+  have hobj_star : P.HasObjective xStar uStar 0 := by
+    rw [P.hasObjective_iff]
+    simp [P, xStar, uStar]
+  have hmin : P.IsStrongLocalMin xStar uStar := by
+    refine (P.isStrongLocalMin_iff _ _).mpr ⟨hadm, ⟨0, hobj_star⟩, 1, zero_lt_one, ?_⟩
+    intro x u hadm_xu hx_bd
+    obtain ⟨hx_pc1, hu_pc, hu_mem, _, _⟩ := (P.isAdmissible_iff _ _).mp hadm_xu
+    let g : ℝ → ℝ := fun t ↦ Real.exp (-P.ϱ * t) * P.f t (x t) (u t)
+    have hg_loc : IsLocallyPiecewiseContinuousHalfLine g := by
+      have hf_cont : Continuous (fun q : ℝ × ℝ × ℝ ↦
+          Real.exp (-P.ϱ * q.1) * P.f q.1 q.2.1 q.2.2) := by
+        dsimp [P]; fun_prop
+      exact isLocallyPiecewiseContinuousHalfLine_comp_tube
+        (G := fun q : ℝ × ℝ × ℝ ↦ Real.exp (-P.ϱ * q.1) * P.f q.1 q.2.1 q.2.2)
+        (x := x) (xStar := xStar) (u := u) (U₁ := Icc 0 1) (γ := 1)
+        isClosed_Icc hf_cont.continuousOn hx_pc1.continuousOn
+        (fun t ht ↦ by simpa using hx_bd t ht) hu_pc.locally hu_mem
+    have hg_int : IntegrableOn g (Ici 0) := by
+      refine integrableOn_exp_mul_of_bdd (2 : ℝ) hϱ (aestronglyMeasurable_Ici_of_halfLine hg_loc) ?_
+      intro t ht
+      have hxt : |x t - 1| < 1 := by simpa [xStar, Real.norm_eq_abs] using hx_bd t ht
+      have hut : u t ∈ Icc 0 1 := hu_mem ht
+      have hfn : 0 ≤ P.f t (x t) (u t) ∧ P.f t (x t) (u t) ≤ 2 := by
+        dsimp [P]
+        have hxsq : (x t - 1) ^ 2 ≤ 1 := by nlinarith [abs_lt.mp hxt]
+        exact ⟨by positivity [hut.1], by linarith [hut.2]⟩
+      rw [Real.norm_of_nonneg (mul_nonneg (Real.exp_pos _).le hfn.1)]
+      calc Real.exp (-P.ϱ * t) * P.f t (x t) (u t)
+        _ ≤ Real.exp (-P.ϱ * t) * 2 := mul_le_mul_of_nonneg_left hfn.2 (Real.exp_pos _).le
+        _ = 2 * Real.exp (-P.ϱ * t) := by ring
+    refine ⟨∫ t in Ioi (0 : ℝ), g t, P.hasObjective_of_integrableOn hg_int, ?_⟩
+    rw [hobj_star.objective_eq]
+    refine MeasureTheory.setIntegral_nonneg measurableSet_Ioi fun t ht ↦ ?_
+    have hut : u t ∈ Icc 0 1 := hu_mem ht.le
+    dsimp [g, P]
+    exact mul_nonneg (Real.exp_pos _).le (add_nonneg (sq_nonneg _) hut.1)
+  have hdf_eq (t x u : ℝ) : HasDerivAt (fun y : ℝ ↦ P.f t y u) (2 * (x - 1)) x := by
+    have h1 : HasDerivAt (fun y : ℝ ↦ y - 1) 1 x := (hasDerivAt_id x).sub_const 1
+    exact (((h1.mul h1).add_const u).congr_of_eventuallyEq
+      (Eventually.of_forall fun y ↦ by dsimp [P]; ring)).congr_deriv (by ring)
+  have hdφ_eq (t x u : ℝ) : HasDerivAt (fun y : ℝ ↦ P.φ t y u) (Real.exp (-t)) x := by
+    have h1 : HasDerivAt (fun y : ℝ ↦ y - 1 + u) 1 x :=
+      ((hasDerivAt_id x).sub_const 1).add_const u
+    simpa [P] using h1.const_mul (Real.exp (-t))
+  have hspan (d : ℝ) : ContinuousLinearMap.toSpanSingleton ℝ d = d • ContinuousLinearMap.id ℝ ℝ :=
+    ContinuousLinearMap.ext fun y ↦ by simp [mul_comm]
+  have hreg : P.IsLipRegularWith xStar 1 := by
+    refine (P.isLipRegularWith_iff _ _).mpr ⟨zero_lt_one, fun U₁ hU₁ ↦ ?_⟩
+    obtain ⟨Ru, hRu⟩ := hU₁.isBounded.exists_norm_le
+    let C : ℝ := max Ru 0 + 2
+    have hf_cont : Continuous (fun q : ℝ × ℝ × ℝ ↦ P.f q.1 q.2.1 q.2.2) := by
+      dsimp [P]; fun_prop
+    have hφ_cont : Continuous (fun q : ℝ × ℝ × ℝ ↦ P.φ q.1 q.2.1 q.2.2) := by
+      dsimp [P]; fun_prop
+    have hfx_cont : Continuous (fun q : ℝ × ℝ × ℝ ↦ fderiv ℝ (fun y ↦ P.f q.1 y q.2.2) q.2.1) := by
+      simp_rw [fun q : ℝ × ℝ × ℝ ↦ (hdf_eq q.1 q.2.1 q.2.2).hasFDerivAt.fderiv, hspan]
+      exact (continuous_const.mul (continuous_snd.fst.sub continuous_const)).smul continuous_const
+    have hφx_cont : Continuous (fun q : ℝ × ℝ × ℝ ↦ fderiv ℝ (fun y ↦ P.φ q.1 y q.2.2) q.2.1) := by
+      simp_rw [fun q : ℝ × ℝ × ℝ ↦ (hdφ_eq q.1 q.2.1 q.2.2).hasFDerivAt.fderiv, hspan]
+      exact (Real.continuous_exp.comp (continuous_neg.comp continuous_fst)).smul continuous_const
+    refine ⟨hf_cont.continuousOn, hφ_cont.continuousOn, ⟨C, fun q hq ↦ ?_⟩,
+      fun t _ x' _ u _ ↦ ⟨(hdf_eq t x' u).differentiableAt, (hdφ_eq t x' u).differentiableAt⟩,
+      hfx_cont.continuousOn, hφx_cont.continuousOn, ⟨2, fun q hq ↦ ?_⟩⟩
+    · have ht0 : 0 ≤ q.1 := hq.1
+      have hx1 : |q.2.1 - 1| < 1 := by simpa [xStar, Real.norm_eq_abs] using hq.2.1
+      have hu1 : |q.2.2| ≤ Ru := by simpa [Real.norm_eq_abs] using hRu q.2.2 hq.2.2
+      have hexp : Real.exp (-q.1) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
+      have hf_le : |P.f q.1 q.2.1 q.2.2| ≤ C := by
+        dsimp [P]
+        have hsq : (q.2.1 - 1) ^ 2 ≤ 1 := by nlinarith [abs_lt.mp hx1]
+        calc |(q.2.1 - 1) ^ 2 + q.2.2|
+          _ ≤ |(q.2.1 - 1) ^ 2| + |q.2.2| := abs_add_le _ _
+          _ = (q.2.1 - 1) ^ 2 + |q.2.2| := by rw [abs_of_nonneg (sq_nonneg _)]
+          _ ≤ C := by linarith [le_max_left Ru 0, le_max_right Ru 0]
+      have hφ_le : ‖P.φ q.1 q.2.1 q.2.2‖ ≤ C := by
+        change |Real.exp (-q.1) * (q.2.1 - 1 + q.2.2)| ≤ C
+        rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+        calc Real.exp (-q.1) * |q.2.1 - 1 + q.2.2|
+          _ ≤ 1 * (|q.2.1 - 1| + |q.2.2|) :=
+            mul_le_mul hexp (abs_add_le _ _) (abs_nonneg _) zero_le_one
+          _ ≤ C := by linarith [le_max_left Ru 0, le_max_right Ru 0]
+      exact ⟨hf_le, hφ_le⟩
+    · have ht0 : 0 ≤ q.1 := hq.1
+      have hx1 : |q.2.1 - 1| < 1 := by simpa [xStar, Real.norm_eq_abs] using hq.2.1
+      have hfx_norm : ‖fderiv ℝ (fun y ↦ P.f q.1 y q.2.2) q.2.1‖ ≤ 2 := by
+        rw [(hdf_eq q.1 q.2.1 q.2.2).hasFDerivAt.fderiv, hspan, norm_smul,
+          ContinuousLinearMap.norm_id, mul_one, Real.norm_eq_abs, abs_mul,
+          abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+        linarith
+      have hφx_norm : ‖fderiv ℝ (fun y ↦ P.φ q.1 y q.2.2) q.2.1‖ ≤ 2 := by
+        rw [(hdφ_eq q.1 q.2.1 q.2.2).hasFDerivAt.fderiv, hspan, norm_smul,
+          ContinuousLinearMap.norm_id, mul_one, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+        exact (Real.exp_le_one_iff.mpr (by linarith)).trans (by norm_num)
+      exact ⟨hfx_norm, hφx_norm⟩
+  have hL_int : IntegrableOn L_tube (Ici 0) := by
+    have h_meas : AEStronglyMeasurable L_tube (volume.restrict (Ici (0 : ℝ))) :=
+      (Real.continuous_exp.comp continuous_neg).aestronglyMeasurable.restrict
+    refine integrableOn_exp_mul_of_bdd (1 : ℝ) zero_lt_one h_meas fun t _ ↦ ?_
+    change |Real.exp (-t)| ≤ 1 * Real.exp (-1 * t)
+    rw [abs_of_pos (Real.exp_pos _), one_mul, neg_one_mul]
+  have hL_bd : ∀ t ≥ 0, ∀ x' : ℝ, ‖x' - xStar t‖ < 1 →
+      ‖fderiv ℝ (fun y ↦ P.φ t y (uStar t)) x'‖ ≤ L_tube t := fun t _ x' _ ↦ by
+    rw [(hdφ_eq t x' (uStar t)).hasFDerivAt.fderiv, hspan, norm_smul,
+      ContinuousLinearMap.norm_id, mul_one, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+  have hlim : P.IsLimRegular xStar uStar := by
+    rw [InfiniteHorizonControlProblem.isLimRegular_iff]
+    have h_eq : (fun t ↦ ‖fderiv ℝ (fun y ↦ P.φ t y (uStar t)) (xStar t)‖) = L_tube := by
+      ext t
+      rw [(hdφ_eq t (xStar t) (uStar t)).hasFDerivAt.fderiv, hspan, norm_smul,
+        ContinuousLinearMap.norm_id, mul_one, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
+    rwa [h_eq]
+  obtain ⟨p, hp_pc1, hp_lim, hp_pw, hp_ae_d, hp_max, _⟩ :=
+    infinite_horizon_pmp_uniform_L1 hϱ hmin hreg hL_int hL_bd
+  exact ⟨hϱ, hmin, hreg, hlim, hL_int, hL_bd, p, hp_pc1, hp_lim, hp_pw, hp_ae_d, hp_max⟩
+
+end InfiniteHorizonPMPValidation
 
 end Papers.arxiv_2503_07134

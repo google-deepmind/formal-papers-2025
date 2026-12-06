@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.19727"
+  description: "Lean 4 formalization of \"Resolution of two conjectures by Erdős and Hall concerning separable numbers\" (arXiv:2510.19727)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Resolution of two conjectures by Erdős and Hall concerning separable numbers"
+    authors:
+      - "Stijn Cambie"
+      - "Wouter van Doorn"
+    id: "https://arxiv.org/abs/2510.19727"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.19727"
+    source_category: "arxiv"
+    arxiv: "2510.19727"
+    arxiv_version: "v1"
+    venue: "arXiv math.NT (2025)"
+
+classification:
+  arxiv:
+    - "math.NT"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.Chebyshev.cullyHugill_dudek_theta_lt_add_two_thirds
+    - PaperLib.Nat.dusart_exists_prime_Icc
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

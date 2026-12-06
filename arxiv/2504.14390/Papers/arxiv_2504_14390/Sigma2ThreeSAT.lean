@@ -82,8 +82,14 @@ structure Sigma2ThreeCNF where
   matrix : CNF ℕ
   deriving DecidableEq, Repr, Inhabited
 
+attribute [nolint defsWithUnderscore] Sigma2ThreeCNF.numExist Sigma2ThreeCNF.numInner
+  Sigma2ThreeCNF.matrix instDecidableEqSigma2ThreeCNF instDecidableEqSigma2ThreeCNF.decEq
+  instReprSigma2ThreeCNF instReprSigma2ThreeCNF.repr
+  instInhabitedSigma2ThreeCNF instInhabitedSigma2ThreeCNF.default
+
 /-- Binary encoding of `Sigma2ThreeCNF` as a nested framed pair `((numExist, numInner), matrix)`
 with binary variable counts and `encCNF` for the clause list. -/
+@[nolint defsWithUnderscore]
 def encSigma2ThreeCNF : Sigma2ThreeCNF ↪ List Bool where
   toFun x := encPair (encPair encNat encNat) encCNF ((x.numExist, x.numInner), x.matrix)
   inj' := fun ⟨_, _, _⟩ ⟨_, _, _⟩ h => by
@@ -124,7 +130,8 @@ theorem computableInPolyTime_sigma2ThreeCNF_mk {γ : Type} {encIn : γ ↪ List 
 
 /-- Combined truth assignment mapping `i < a` to `ν ⟨i, _⟩`, `a ≤ i < a + b` to `μ ⟨i - a, _⟩`,
 and indices `≥ a + b` to `false`. -/
-@[expose] def sigma2Assign {a b : ℕ} (ν : Fin a → Bool) (μ : Fin b → Bool) (i : ℕ) : Bool :=
+@[expose, nolint defsWithUnderscore]
+def sigma2Assign {a b : ℕ} (ν : Fin a → Bool) (μ : Fin b → Bool) (i : ℕ) : Bool :=
   if h₁ : i < a then ν ⟨i, h₁⟩
   else if h₂ : i < a + b then μ ⟨i - a, by omega⟩
   else false
@@ -143,16 +150,19 @@ theorem sigma2Assign_add {a b : ℕ} (ν : Fin a → Bool) (μ : Fin b → Bool)
 
 /-- Semantic truth of `x : Sigma2ThreeCNF`: there exists an outer assignment `ν` such that no
 inner assignment `μ` satisfies `x.matrix`. -/
-@[expose] def Sigma2ThreeCNF.Holds (x : Sigma2ThreeCNF) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def Sigma2ThreeCNF.Holds (x : Sigma2ThreeCNF) : Prop :=
   ∃ ν : Fin x.numExist → Bool, ¬ ∃ μ : Fin x.numInner → Bool,
     x.matrix.eval (sigma2Assign ν μ) = true
 
 /-- An instance is a bounded 3-CNF when every clause has length at most `3` and every literal
 variable lies below `numExist + numInner`. -/
-@[expose] def Sigma2ThreeCNF.IsBoundedThreeCNF (x : Sigma2ThreeCNF) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def Sigma2ThreeCNF.IsBoundedThreeCNF (x : Sigma2ThreeCNF) : Prop :=
   ∀ c ∈ x.matrix, c.length ≤ 3 ∧ ∀ l ∈ c, l.1 < x.numExist + x.numInner
 
 /-- Executable Boolean check for `IsBoundedThreeCNF`. -/
+@[nolint defsWithUnderscore]
 def Sigma2ThreeCNF.isBoundedBool (x : Sigma2ThreeCNF) : Bool :=
   x.matrix.all fun c => decide (c.length ≤ 3) &&
     c.all fun l => decide (l.1 < x.numExist + x.numInner)
@@ -160,12 +170,14 @@ def Sigma2ThreeCNF.isBoundedBool (x : Sigma2ThreeCNF) : Bool :=
 @[simp]
 theorem Sigma2ThreeCNF.isBoundedBool_eq_true_iff (x : Sigma2ThreeCNF) :
     x.isBoundedBool = true ↔ x.IsBoundedThreeCNF := by
+  rcases x with ⟨numExist, numInner, matrix⟩
   simp only [isBoundedBool, IsBoundedThreeCNF, List.all_eq_true, Bool.and_eq_true,
     decide_eq_true_eq]
 
 /-- An instance is a **strict** 3-CNF when every clause has exactly `3` literals whose variables
 are pairwise distinct and lie below `numExist + numInner`. -/
-@[expose] def Sigma2ThreeCNF.IsStrictThreeCNF (x : Sigma2ThreeCNF) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def Sigma2ThreeCNF.IsStrictThreeCNF (x : Sigma2ThreeCNF) : Prop :=
   ∀ c ∈ x.matrix, c.length = 3 ∧ (c.map Prod.fst).Nodup ∧
     ∀ l ∈ c, l.1 < x.numExist + x.numInner
 
@@ -175,6 +187,7 @@ theorem Sigma2ThreeCNF.IsStrictThreeCNF.isBoundedThreeCNF {x : Sigma2ThreeCNF}
   fun c hc => ⟨(h c hc).1.le, (h c hc).2.2⟩
 
 /-- Executable Boolean check for `IsStrictThreeCNF`. -/
+@[nolint defsWithUnderscore]
 def Sigma2ThreeCNF.isStrictBool (x : Sigma2ThreeCNF) : Bool :=
   x.matrix.all fun c => decide (c.length = 3) &&
     decide ((c.getD 0 (0, false)).1 ≠ (c.getD 1 (0, false)).1) &&
@@ -204,13 +217,15 @@ theorem Sigma2ThreeCNF.isStrictBool_eq_true_iff (x : Sigma2ThreeCNF) :
     exact ⟨rfl, hnd.1.1, hnd.2, hnd.1.2, hlt⟩
 
 /-- The existential two-level 3-CNF decision language (`Existential-2-Level-3-CNF`). -/
-@[expose] def sigma2ThreeCNF : Set Sigma2ThreeCNF :=
+@[expose, nolint defsWithUnderscore]
+def sigma2ThreeCNF : Set Sigma2ThreeCNF :=
   {x | x.IsBoundedThreeCNF ∧ x.Holds}
 
 /-- The strict existential two-level 3-CNF decision language: instances with more than `6` clauses,
 each having exactly `3` literals on pairwise distinct variables, and compressed variable blocks
 `numExist ≤ 3 * matrix.length` and `numInner ≤ 3 * matrix.length`. -/
-@[expose] def strictSigma2ThreeCNF : Set Sigma2ThreeCNF :=
+@[expose, nolint defsWithUnderscore]
+def strictSigma2ThreeCNF : Set Sigma2ThreeCNF :=
   {x | 6 < x.matrix.length ∧ x.numExist ≤ 3 * x.matrix.length ∧
     x.numInner ≤ 3 * x.matrix.length ∧ x.IsStrictThreeCNF ∧ x.Holds}
 
@@ -949,6 +964,7 @@ private def compressClause (numExist : ℕ) (ev iv : List ℕ) (c : Clause ℕ) 
 
 /-- Polynomial-time normalization converting any `x : Sigma2ThreeCNF` into a strict instance with
 `toStrictSigma2ThreeCNF x ∈ strictSigma2ThreeCNF ↔ x ∈ sigma2ThreeCNF`. -/
+@[nolint defsWithUnderscore]
 def toStrictSigma2ThreeCNF (x : Sigma2ThreeCNF) : Sigma2ThreeCNF :=
   if !x.isBoundedBool then strictNoInstance
   else if x.matrix.any List.isEmpty then strictYesInstance

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2510_12723.BarTableaux
 /-!
 # Stack-or-Slash Involutions and `H`/`E` Expansions (`ssec:H-E`)
 
-Formalizes Section 3.2 (`psymTM_draft7.tex`, lines 492-574) of `arXiv:2510.12723` on `PSym R`
+Formalizes Section 3.2 (`psymTM_draft7.tex`, lines 492-574) of `arXiv:2510.12723v1` on `PSym R`
 under standard Lean axioms:
 
 - Composition-indexed tableau spaces `CompWBT m` and `CompSBT m`, their equivalences with
@@ -315,9 +315,9 @@ def toGroups {m : ℕ} (T : CompWBT m) : List (List Bar) :=
 theorem toGroups_def {m : ℕ} (T : CompWBT m) :
     T.toGroups = (List.finRange T.comp.length).map fun i ↦ (T.tabs i).bars := by rfl
 @[simp] theorem toGroups_length {m : ℕ} (T : CompWBT m) : T.toGroups.length = T.comp.length := by
-  simp [toGroups]
+  simp [T.toGroups_def]
 @[simp] theorem toGroups_flatten {m : ℕ} (T : CompWBT m) : T.toGroups.flatten = T.scanBars := by
-  rw [toGroups, flatten_map_eq_flatMap, scanBars]
+  rw [T.toGroups_def, flatten_map_eq_flatMap, scanBars]
 theorem toGroups_ne_nil {m : ℕ} (T : CompWBT m) {g : List Bar} (hg : g ∈ T.toGroups) :
     g ≠ [] := by
   rw [toGroups, List.mem_map] at hg; rcases hg with ⟨i, _, rfl⟩; exact T.tabs_bars_nonempty i
@@ -371,7 +371,7 @@ def ofGroups (m : ℕ) (gs : List (List Bar)) (hne : ∀ g ∈ gs, g ≠ [])
   exact List.ext_getElem (by simp [Composition.length]) fun _ _ _ ↦ by simp [ofGroups]
 @[simp] theorem ofGroups_toGroups {m : ℕ} (T : CompWBT m) :
     ofGroups m T.toGroups (fun _ h ↦ T.toGroups_ne_nil h) (fun _ h ↦ T.toGroups_sorted h)
-      T.toGroups_sum_len = T := ext_toGroups (toGroups_ofGroups _ _ _ _ _)
+      T.toGroups_sum_len = T := ext_toGroups (toGroups_ofGroups _ T.toGroups _ _ _)
 @[simp] theorem ofGroups_scanBars (m : ℕ) (gs : List (List Bar)) (hne : ∀ g ∈ gs, g ≠ [])
     (hsorted : ∀ g ∈ gs, g.Pairwise (· ≤ ·)) (hsum : (gs.flatten.map Bar.lenNat).sum = m) :
     (ofGroups m gs hne hsorted hsum).scanBars = gs.flatten := by
@@ -428,7 +428,7 @@ theorem pwbtEquiv_symm_comp (m : ℕ) (p : Σ δ : {δ : PolyComp m // δ.IsSqua
     ((pwbtEquiv m).symm p).comp = (PolyComp.squarefreeEquiv m).symm p.1 := by rfl
 @[simp] theorem pwbtEquiv_length (m : ℕ) (T : CompWBT m) :
     (pwbtEquiv m T).1.1.length = T.length := by
-  rw [pwbtEquiv_fst, PolyComp.length_def, sqfEquiv_blocks_length, length_def]
+  rw [pwbtEquiv_fst, PolyComp.length_def, sqfEquiv_blocks_length T.comp, length_def]
 @[simp] theorem pwbtEquiv_totalBars (m : ℕ) (T : CompWBT m) :
     (pwbtEquiv m T).2.totalBars = T.totalBars := by
   rw [PWBT.totalBars_def, totalBars]
@@ -640,7 +640,7 @@ def ofGroups (m : ℕ) (gs : List (List Bar)) (hne : ∀ g ∈ gs, g ≠ [])
   rw [toGroups, ofGroups_toCompWBT, CompWBT.toGroups_ofGroups]
 @[simp] theorem ofGroups_toGroups {m : ℕ} (T : CompSBT m) :
     ofGroups m T.toGroups (fun _ h ↦ T.toGroups_ne_nil h) (fun _ h ↦ T.toGroups_sorted h)
-      T.toGroups_sum_len = T := ext_toGroups (toGroups_ofGroups _ _ _ _ _)
+      T.toGroups_sum_len = T := ext_toGroups (toGroups_ofGroups _ T.toGroups _ _ _)
 @[simp] theorem ofGroups_scanBars (m : ℕ) (gs : List (List Bar)) (hne : ∀ g ∈ gs, g ≠ [])
     (hsorted : ∀ g ∈ gs, g.Pairwise (· < ·)) (hsum : (gs.flatten.map Bar.lenNat).sum = m) :
     (ofGroups m gs hne hsorted hsum).scanBars = gs.flatten := by
@@ -707,7 +707,7 @@ theorem psbtEquiv_symm_comp (m : ℕ) (p : Σ δ : {δ : PolyComp m // δ.IsSqua
     ((psbtEquiv m).symm p).comp = (PolyComp.squarefreeEquiv m).symm p.1 := by rfl
 @[simp] theorem psbtEquiv_length (m : ℕ) (T : CompSBT m) :
     (psbtEquiv m T).1.1.length = T.length := by
-  rw [psbtEquiv_fst, PolyComp.length_def, sqfEquiv_blocks_length, length_def]
+  rw [psbtEquiv_fst, PolyComp.length_def, sqfEquiv_blocks_length T.comp, length_def]
 @[simp] theorem psbtEquiv_totalBars (m : ℕ) (T : CompSBT m) :
     (psbtEquiv m T).2.totalBars = T.totalBars := by
   rw [PSBT.totalBars_def, totalBars_def]
@@ -805,7 +805,7 @@ private theorem weakStackOrSlash_toGroups {m : ℕ} (T : CompWBT m) :
     (weakStackOrSlash T).totalBars = T.totalBars := by
   rw [← CompWBT.scanBars_length, weakStackOrSlash_scanBars, CompWBT.scanBars_length]
 @[simp] theorem weakStackOrSlash_zero (T : CompWBT 0) : weakStackOrSlash T = T :=
-  Subsingleton.elim _ _
+  Subsingleton.elim (weakStackOrSlash T) T
 
 theorem weakStackOrSlash_length_ne {m : ℕ} {T : CompWBT m} (h : weakStackOrSlash T ≠ T) :
     (weakStackOrSlash T).length = T.length + 1 ∨
@@ -841,7 +841,7 @@ theorem weakStackOrSlash_fixed_iff {m : ℕ} (T : CompWBT m) :
 theorem weakStackOrSlash_fixed_reverse_iff {m : ℕ} (T : CompWBT m) :
     weakStackOrSlash T = T ↔ (∀ i : Fin T.comp.length, (T.tabs i).numRows = 1) ∧
       T.scanBars.reverse.Pairwise (· < ·) := by
-  rw [weakStackOrSlash_fixed_iff, List.pairwise_reverse]
+  rw [weakStackOrSlash_fixed_iff T, List.pairwise_reverse]
 
 theorem weakStackOrSlash_fixed_length_eq_totalBars {m : ℕ} {T : CompWBT m}
     (h : weakStackOrSlash T = T) : T.length = T.totalBars := by
@@ -906,18 +906,19 @@ theorem weakStackOrSlashFixedEquiv_sgn (R : Type*) [CommRing R] (m : ℕ)
     (weakStackOrSlashFixedEquiv m T).sgn R = (-1 : R) ^ T.1.length := by
   rw [SBT.sgn_def, ← SBT.numRows_apply, weakStackOrSlashFixedEquiv_length_eq_numRows]
 @[simp] theorem weakStackOrSlashFixedEquiv_symm_scanBars (m : ℕ) (S : SBT m) :
-    ((weakStackOrSlashFixedEquiv m).symm S).1.scanBars = S.toWBT.bars.reverse := by
-  simp [weakStackOrSlashFixedEquiv]
+    ((weakStackOrSlashFixedEquiv m).symm S).1.scanBars = S.toWBT.bars.reverse :=
+  CompWBT.ofSingleBars_scanBars m S.toWBT.bars.reverse
+    (((List.reverse_perm S.toWBT.bars).map Bar.lenNat).sum_eq.trans S.toWBT.sum_len)
 @[simp] theorem weakStackOrSlashFixedEquiv_symm_monom (m : ℕ) (S : SBT m) :
     ((weakStackOrSlashFixedEquiv m).symm S).1.monom = S.monom := by
-  rw [← weakStackOrSlashFixedEquiv_monom, (weakStackOrSlashFixedEquiv m).apply_symm_apply]
+  rw [← weakStackOrSlashFixedEquiv_monom, (weakStackOrSlashFixedEquiv m).apply_symm_apply S]
 @[simp] theorem weakStackOrSlashFixedEquiv_symm_length (m : ℕ) (S : SBT m) :
     ((weakStackOrSlashFixedEquiv m).symm S).1.length = S.numRows := by
   rw [← weakStackOrSlashFixedEquiv_length_eq_numRows,
-    (weakStackOrSlashFixedEquiv m).apply_symm_apply]
+    (weakStackOrSlashFixedEquiv m).apply_symm_apply S]
 @[simp] theorem weakStackOrSlashFixedEquiv_symm_totalBars (m : ℕ) (S : SBT m) :
     ((weakStackOrSlashFixedEquiv m).symm S).1.totalBars = S.numRows := by
-  rw [← weakStackOrSlashFixedEquiv_numRows, (weakStackOrSlashFixedEquiv m).apply_symm_apply]
+  rw [← weakStackOrSlashFixedEquiv_numRows, (weakStackOrSlashFixedEquiv m).apply_symm_apply S]
 
 /-! ### Strict Stack-or-Slash Involution (`strictStackOrSlash`) -/
 
@@ -955,7 +956,7 @@ private theorem strictStackOrSlash_toGroups {m : ℕ} (T : CompSBT m) :
     (strictStackOrSlash T).psgn R = T.psgn R := by
   rw [CompSBT.psgn_def, CompSBT.psgn_def, strictStackOrSlash_totalBars]
 @[simp] theorem strictStackOrSlash_zero (T : CompSBT 0) : strictStackOrSlash T = T :=
-  Subsingleton.elim _ _
+  Subsingleton.elim (strictStackOrSlash T) T
 
 theorem strictStackOrSlash_length_ne {m : ℕ} {T : CompSBT m} (h : strictStackOrSlash T ≠ T) :
     (strictStackOrSlash T).length = T.length + 1 ∨
@@ -1000,7 +1001,7 @@ theorem strictStackOrSlash_fixed_iff {m : ℕ} (T : CompSBT m) :
 theorem strictStackOrSlash_fixed_reverse_iff {m : ℕ} (T : CompSBT m) :
     strictStackOrSlash T = T ↔ (∀ i : Fin T.comp.length, (T.tabs i).numRows = 1) ∧
       T.scanBars.reverse.Pairwise (· ≤ ·) := by
-  rw [strictStackOrSlash_fixed_iff, List.pairwise_reverse]
+  rw [strictStackOrSlash_fixed_iff T, List.pairwise_reverse]
 
 theorem strictStackOrSlash_fixed_length_eq_totalBars {m : ℕ} {T : CompSBT m}
     (h : strictStackOrSlash T = T) : T.length = T.totalBars := by
@@ -1072,22 +1073,23 @@ theorem strictStackOrSlashFixedEquiv_length_eq_numRows (m : ℕ)
     (strictStackOrSlashFixedEquiv m T).numRows = T.1.length := by
   rw [strictStackOrSlashFixedEquiv_numRows, strictStackOrSlash_fixed_length_eq_totalBars T.2]
 @[simp] theorem strictStackOrSlashFixedEquiv_symm_scanBars (m : ℕ) (W : WBT m) :
-    ((strictStackOrSlashFixedEquiv m).symm W).1.scanBars = W.bars.reverse := by
-  simp [strictStackOrSlashFixedEquiv]
+    ((strictStackOrSlashFixedEquiv m).symm W).1.scanBars = W.bars.reverse :=
+  CompSBT.ofSingleBars_scanBars m W.bars.reverse
+    (((List.reverse_perm W.bars).map Bar.lenNat).sum_eq.trans W.sum_len)
 @[simp] theorem strictStackOrSlashFixedEquiv_symm_monom (m : ℕ) (W : WBT m) :
     ((strictStackOrSlashFixedEquiv m).symm W).1.monom = W.monom := by
-  rw [← strictStackOrSlashFixedEquiv_monom, (strictStackOrSlashFixedEquiv m).apply_symm_apply]
+  rw [← strictStackOrSlashFixedEquiv_monom, (strictStackOrSlashFixedEquiv m).apply_symm_apply W]
 @[simp] theorem strictStackOrSlashFixedEquiv_symm_length (m : ℕ) (W : WBT m) :
     ((strictStackOrSlashFixedEquiv m).symm W).1.length = W.numRows := by
   rw [← strictStackOrSlashFixedEquiv_length_eq_numRows,
-    (strictStackOrSlashFixedEquiv m).apply_symm_apply]
+    (strictStackOrSlashFixedEquiv m).apply_symm_apply W]
 @[simp] theorem strictStackOrSlashFixedEquiv_symm_totalBars (m : ℕ) (W : WBT m) :
     ((strictStackOrSlashFixedEquiv m).symm W).1.totalBars = W.numRows := by
-  rw [← strictStackOrSlashFixedEquiv_numRows, (strictStackOrSlashFixedEquiv m).apply_symm_apply]
+  rw [← strictStackOrSlashFixedEquiv_numRows, (strictStackOrSlashFixedEquiv m).apply_symm_apply W]
 @[simp] theorem strictStackOrSlashFixedEquiv_symm_psgn (R : Type*) [CommRing R]
     (m : ℕ) (W : WBT m) :
     ((strictStackOrSlashFixedEquiv m).symm W).1.psgn R = (-1 : R) ^ W.numRows := by
-  rw [CompSBT.psgn_def, strictStackOrSlashFixedEquiv_symm_totalBars]
+  rw [CompSBT.psgn_def, strictStackOrSlashFixedEquiv_symm_totalBars m W]
 
 /-! ### `H` and `E` Transition Expansions (`prop:H-E,E-H`) and Adams Corollaries -/
 

@@ -12,17 +12,19 @@ module
    implied. See README.md.
 -/
 
+public import Mathlib.Basic.Complex.Basic
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.RingTheory.PowerSeries.Basic
-public import Papers.arxiv_2503_03390.Defs
+public import TauCeti.RingTheory.MvPolynomial.Dehomogenization
 
 import Mathlib.RingTheory.PowerSeries.Inverse
+import Papers.arxiv_2503_03390.Defs
 
 /-!
 # Triangular Algebraic Core for Implicit Space Asymptote Computation
 
 This module develops the polynomial-reversal and formal power-series algebraic core for
-Subsection `\ref{Sub-improvement}` (*New efficient method for the computation of asymptotes*) of
+Subsection 3.2 (*New efficient method for the computation of asymptotes*) of
 Sonia Pérez-Díaz, Li-Yong Shen, Xin-Yu Wang, and R. Magdalena-Benedicto (*Infinity Branches and
 Asymptotic Analysis of Algebraic Space Curves: New Techniques and Applications*,
 `arXiv:2503.03390`).
@@ -49,10 +51,10 @@ series `PowerSeries.mk bTrunc * h2Series H₂ k aTrunc - h1Series H₁ k aTrunc`
 ## Source correspondence
 
 From `SpacialCurves-Method.tex` (`arXiv:2503.03390`):
-* `\label{L-final}`: `lemma_L_final` and its `m`-parameter generalization `lemma_L_final_extended`.
-* `\label{R-final}`: `remark_R_final_rational_numerator`, `remark_R_final_lambda0_invariant`.
-* `\label{R-infpoint3}` (item 2): `remark_R_infpoint3_b0_iff`.
-* `\label{C-final}` algebraic triangular core: `existsUnique_triangular_solution`,
+* Lemma 1: `lemma_L_final` and its `m`-parameter generalization `lemma_L_final_extended`.
+* Remark 5: `remark_R_final_rational_numerator`, `remark_R_final_lambda0_invariant`.
+* Remark 6 item 2: `remark_R_infpoint3_b0_iff`.
+* Corollary 2 algebraic triangular core: `existsUnique_triangular_solution`,
   `triangular_solution_eq_powerSeries_coeff`, `forall_lambdaCoeff_eq_zero_iff`.
 
 All results are proved under standard Lean axioms.
@@ -66,6 +68,7 @@ namespace Papers.arxiv_2503_03390
 
 /-- Homogeneous degree-`(d₂ + 1)` lift polynomial
 `F₃(x₁, x₂, x₃, x₄) = x₃ H₂(x₁, x₂, x₄) - H₁(x₁, x₂, x₄)` in `ℂ[x₁, x₂, x₃, x₄]`. -/
+@[nolint defsWithUnderscore]
 noncomputable def liftHomogPoly (H₁ H₂ : MvPolynomial (Fin 3) ℂ) : MvPolynomial (Fin 4) ℂ :=
   MvPolynomial.X 2 * MvPolynomial.rename ![0, 1, 3] H₂ - MvPolynomial.rename ![0, 1, 3] H₁
 
@@ -89,6 +92,7 @@ theorem isHomogeneous_liftHomogPoly {H₁ H₂ : MvPolynomial (Fin 3) ℂ} {d₂
   exact hmul.sub (hH₁.rename_isHomogeneous (f := ![0, 1, 3]))
 
 /-- Homogenized truncation polynomial `∑_{j=0}^{n+k} a_j t^{n+k-j}` for the `x₂`-coordinate. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncPolyX2 (k n : ℕ) (a : ℕ → ℂ) : Polynomial ℂ :=
   ∑ j ∈ Finset.range (n + k + 1), Polynomial.C (a j) * Polynomial.X ^ (n + k - j)
 
@@ -98,6 +102,7 @@ theorem truncPolyX2_def (k n : ℕ) (a : ℕ → ℂ) :
   rw [truncPolyX2]
 
 /-- Homogenized truncation polynomial `∑_{i=0}^{k+m} b_i t^{k+m-i}` for the `x₃`-coordinate. -/
+@[nolint defsWithUnderscore]
 noncomputable def truncPolyX3 (k m : ℕ) (b : ℕ → ℂ) : Polynomial ℂ :=
   ∑ i ∈ Finset.range (k + m + 1), Polynomial.C (b i) * Polynomial.X ^ (k + m - i)
 
@@ -108,7 +113,8 @@ theorem truncPolyX3_def (k m : ℕ) (b : ℕ → ℂ) :
 
 /-- Univariate polynomial substitution
 `F₃(t^{n+k}, ∑_{j=0}^{n+k} a_j t^{n+k-j}, t^{n-m} ∑_{i=0}^{k+m} b_i t^{k+m-i}, t^n)`
-underlying Lemma `\ref{L-final}` (`m = 0`) and Corollary `\ref{C-final}` (general `m ≤ n`). -/
+underlying Lemma 1 (`m = 0`) and Corollary 2 (general `m ≤ n`). -/
+@[nolint defsWithUnderscore]
 noncomputable def triangularPoly (H₁ H₂ : MvPolynomial (Fin 3) ℂ) (k n m : ℕ)
     (a b : ℕ → ℂ) : Polynomial ℂ :=
   MvPolynomial.aeval
@@ -141,6 +147,7 @@ theorem triangularPoly_eq (H₁ H₂ : MvPolynomial (Fin 3) ℂ) (k n m : ℕ) (
   rw [hcomp]; rfl
 
 /-- Formal power series `H₂(1, ∑_{j ≥ 0} a_j w^j, w^k)` in `ℂ⟦w⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def h2Series (H₂ : MvPolynomial (Fin 3) ℂ) (k : ℕ) (a : ℕ → ℂ) : PowerSeries ℂ :=
   MvPolynomial.aeval ![1, PowerSeries.mk a, PowerSeries.X ^ k] H₂
 
@@ -149,6 +156,7 @@ theorem h2Series_def (H₂ : MvPolynomial (Fin 3) ℂ) (k : ℕ) (a : ℕ → �
   rw [h2Series]
 
 /-- Formal power series `H₁(1, ∑_{j ≥ 0} a_j w^j, w^k)` in `ℂ⟦w⟧`. -/
+@[nolint defsWithUnderscore]
 noncomputable def h1Series (H₁ : MvPolynomial (Fin 3) ℂ) (k : ℕ) (a : ℕ → ℂ) : PowerSeries ℂ :=
   MvPolynomial.aeval ![1, PowerSeries.mk a, PowerSeries.X ^ k] H₁
 
@@ -508,10 +516,11 @@ theorem coeff_h1Series_trunc (H₁ : MvPolynomial (Fin 3) ℂ) (k n : ℕ) (a : 
       PowerSeries.coeff s (h1Series H₁ k a) :=
   coeff_h1Series_congr H₁ k s fun _ hr ↦ ite_eq_left_iff.mpr fun h ↦ absurd (hr.trans hs) h
 
-/-! ### Triangular System Functionals and Lemma `\ref{L-final}` -/
+/-! ### Triangular System Functionals and Lemma 1 -/
 
 /-- The `j`-th descending coefficient `Λ_j` of `triangularPoly` starting from degree
 `μ = (n + k) * (d₂ + 1) - j₀`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaCoeff (H₁ H₂ : MvPolynomial (Fin 3) ℂ) (d₂ k n m j₀ : ℕ)
     (a b : ℕ → ℂ) (j : ℕ) : ℂ :=
   (triangularPoly H₁ H₂ k n m a b).coeff ((n + k) * (d₂ + 1) - j₀ - j)
@@ -523,6 +532,7 @@ theorem lambdaCoeff_def (H₁ H₂ : MvPolynomial (Fin 3) ℂ) (d₂ k n m j₀ 
   rw [lambdaCoeff]
 
 /-- Leading pivot coefficient `ρ(a₀, ..., a_{j₀}) = [w^{j₀}] h2Series H₂ k a`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rhoLead (H₂ : MvPolynomial (Fin 3) ℂ) (k j₀ : ℕ) (a : ℕ → ℂ) : ℂ :=
   PowerSeries.coeff j₀ (h2Series H₂ k a)
 
@@ -532,6 +542,7 @@ theorem rhoLead_def (H₂ : MvPolynomial (Fin 3) ℂ) (k j₀ : ℕ) (a : ℕ �
 
 /-- Right-hand side functional `ρ_j(a₀, ..., a_{j₀+j}, b₀, ..., b_{j-1})` in the `j`-th
 triangular equation `Λ_j = b_j * ρ - ρ_j`. -/
+@[nolint defsWithUnderscore]
 noncomputable def rhoRhs (H₁ H₂ : MvPolynomial (Fin 3) ℂ) (k j₀ : ℕ)
     (a b : ℕ → ℂ) (j : ℕ) : ℂ :=
   PowerSeries.coeff (j₀ + j) (h1Series H₁ k a) -
@@ -605,8 +616,8 @@ private lemma poly_eq_sum_desc (p : Polynomial ℂ) (μ : ℕ) (hvan : ∀ d > �
   have hle : j ≤ μ := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
   rw [coeff_revPoly, ite_eq_left_iff.mpr (fun h ↦ absurd hle h)]
 
-/-- Extended form of Lemma `\ref{L-final}` covering both `m = 0` (`\ref{L-final}`) and general
-`m : ℕ` (`\ref{C-final}`): for every `n ≥ j₀ + m`, setting `μ = (n + k) * (d₂ + 1) - j₀`, we have
+/-- Extended form of Lemma 1 covering both `m = 0` (Lemma 1) and general
+`m : ℕ` (Corollary 2): for every `n ≥ j₀ + m`, setting `μ = (n + k) * (d₂ + 1) - j₀`, we have
 `k + m ≤ μ`, all coefficients of `triangularPoly` above degree `μ` vanish, and each of the first
 `k + m + 1` descending coefficients `Λ_j` has the exact lower-triangular linear form
 `b j * rhoLead H₂ k j₀ a - rhoRhs H₁ H₂ k j₀ a b j` with local dependence on `a` and `b`. -/
@@ -682,7 +693,7 @@ theorem lemma_L_final_extended {H₁ H₂ : MvPolynomial (Fin 3) ℂ} {d₂ k n 
     fun _ ha ↦ rhoLead_congr H₂ k j₀ ha,
     fun _ _ _ ha hb ↦ rhoRhs_congr H₁ H₂ k j₀ ha hb⟩
 
-/-- Lemma `\ref{L-final}` (`m = 0`): for `n ≥ j₀`, `triangularPoly H₁ H₂ k n 0 a b` has degree at
+/-- Lemma 1 (`m = 0`): for `n ≥ j₀`, `triangularPoly H₁ H₂ k n 0 a b` has degree at
 most `μ = (n + k) * (d₂ + 1) - j₀ ≥ k` and its first `k + 1` descending coefficients satisfy
 `Λ_j = b_j * ρ(a₀, ..., a_{j₀}) - ρ_j(a₀, ..., a_{j₀+j}, b₀, ..., b_{j-1})`. -/
 theorem lemma_L_final {H₁ H₂ : MvPolynomial (Fin 3) ℂ} {d₂ k n j₀ : ℕ}
@@ -706,7 +717,7 @@ theorem lemma_L_final {H₁ H₂ : MvPolynomial (Fin 3) ℂ} {d₂ k n j₀ : �
   simpa only [Nat.add_zero] using
     lemma_L_final_extended hH₁ hH₂ a b hh2 hh1 (m := 0) (by simpa using hn)
 
-/-- Existential form of Lemma `\ref{L-final}`: whenever `h2Series H₂ k a ≠ 0` and its order
+/-- Existential form of Lemma 1: whenever `h2Series H₂ k a ≠ 0` and its order
 does not exceed the vanishing order of `h1Series H₁ k a`, there exist `j₀, n₀ : ℕ` with nonzero
 pivot `rhoLead H₂ k j₀ a ≠ 0` such that the triangular expansion holds for all `n ≥ n₀` and all
 coefficient sequences `b`. -/
@@ -885,9 +896,9 @@ theorem existsUnique_triangular_solution {H₁ H₂ : MvPolynomial (Fin 3) ℂ} 
     funext j
     simpa [hbExt j] using hsol j.1 (Nat.lt_succ_iff.mp j.2)
 
-/-! ### Remarks `\ref{R-final}` and `\ref{R-infpoint3}` -/
+/-! ### Remarks 5 and 6 -/
 
-/-- Remark `\ref{R-final}` (item 1): for every `t ≠ 0`, `triangularPoly H₁ H₂ k n 0 a b` evaluated
+/-- Remark 5 (item 1): for every `t ≠ 0`, `triangularPoly H₁ H₂ k n 0 a b` evaluated
 at `t` equals `t ^ (n * (d₂ + 1))` times the affine lift polynomial
 `f₃(t^k, ∑_{j=0}^{n+k} a_j t^{k-j}, ∑_{i=0}^{k} b_i t^{k-i})`, where
 `h₁ = dehomogenize 2 H₁` and `h₂ = dehomogenize 2 H₂`. -/
@@ -948,7 +959,7 @@ theorem remark_R_final_rational_numerator {H₁ H₂ : MvPolynomial (Fin 3) ℂ}
     heval_aeval H₂, heval_aeval H₁, ← hdeh hH₂, ← hdeh hH₁, pow_mul]
   ring
 
-/-- Remark `\ref{R-final}` (item 2): modifying `a s` for `s > j₀` leaves `Λ₀` unchanged. -/
+/-- Remark 5 (item 2): modifying `a s` for `s > j₀` leaves `Λ₀` unchanged. -/
 theorem remark_R_final_lambda0_invariant {H₁ H₂ : MvPolynomial (Fin 3) ℂ} {d₂ k n m j₀ : ℕ}
     (hH₁ : H₁.IsHomogeneous (d₂ + 1)) (hH₂ : H₂.IsHomogeneous d₂)
     (hm : m ≤ n) (hj₀ : j₀ ≤ n + k) {a a' : ℕ → ℂ} (b : ℕ → ℂ)
@@ -971,7 +982,7 @@ theorem remark_R_final_lambda0_invariant {H₁ H₂ : MvPolynomial (Fin 3) ℂ} 
     coeff_h2Series_trunc H₂ k n a (hx2.trans hj₀),
     coeff_h2Series_congr H₂ k x.2 (fun r hr ↦ ha r (hr.trans hx2))]
 
-/-- Remark `\ref{R-infpoint3}` (item 2): under the hypotheses of Lemma `\ref{L-final}`, `b₀`
+/-- Remark 6 (item 2): under the hypotheses of Lemma 1, `b₀`
 solves `Λ₀(b₀) = 0` if and only if `b₀ = PowerSeries.coeff 0 ψ`, the constant term `m₃` of the
 formal quotient `ψ = h₁ / h₂`. -/
 theorem remark_R_infpoint3_b0_iff {H₁ H₂ : MvPolynomial (Fin 3) ℂ} {d₂ k n j₀ : ℕ}

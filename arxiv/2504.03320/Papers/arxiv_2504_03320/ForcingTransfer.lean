@@ -30,7 +30,7 @@ namespace Papers.arxiv_2504_03320
 
 open FirstOrder FirstOrder.Language
 
-/-! ## Local `L_meta` term/formula builders and realization helpers -/
+/-! ## Local `LMeta` term/formula builders and realization helpers -/
 
 private def mMatchEmpty {k : ℕ} (m : MTerm k) : MTerm k :=
   Term.func MetaFunc.matchEmpty ![m]
@@ -74,7 +74,7 @@ private def mTreeRep {ar k : ℕ} (φ : RelFormula ar) (m d r T : MTerm k)
     (w : Fin ar → MTerm k) : MForm k :=
   BoundedFormula.rel (MetaRel.treeRep φ) (Fin.cons m (Fin.cons d (Fin.cons r (Fin.cons T w))))
 
-private theorem realize_cons_vec {ar k : ℕ} {M : Type*} [L_meta.Structure M]
+private theorem realize_cons_vec {ar k : ℕ} {M : Type*} [LMeta.Structure M]
     (a : MTerm k) (w : Fin ar → MTerm k) (v : Fin k → M) :
     (fun i : Fin (ar + 1) =>
       (Fin.cons (α := fun _ => MTerm k) a w i).realize (Sum.elim Empty.elim v)) =
@@ -167,7 +167,7 @@ private theorem realize_mSwitchMatch_ms {ar k : ℕ} (φ : RelFormula ar) (kk C�
 private theorem realize_mOracle_ms {k : ℕ} (idx : ℕ) (x : MTerm k) (v : Fin k → MStar) :
     (mOracle idx x).Realize Empty.elim v ↔ msOracle idx (x.realize (Sum.elim Empty.elim v)) := by
   simp only [mOracle, BoundedFormula.Realize]
-  exact iff_of_eq (congrArg (Structure.RelMap (L := L_meta) (MetaRel.oracle idx)) (vec1_eq _))
+  exact iff_of_eq (congrArg (Structure.RelMap (L := LMeta) (MetaRel.oracle idx)) (vec1_eq _))
 
 private theorem realize_mIsMatch_ms {k : ℕ} (m r : MTerm k) (v : Fin k → MStar) :
     (mIsMatch m r).Realize Empty.elim v ↔
@@ -487,11 +487,11 @@ theorem ms_decideTree {m t r : MStar} (htree : msIsTree m t) (hr : msIsMatch m r
 
 /-- `(G3)` Switching-lemma step on `MStar` (match properties). -/
 theorem ms_switch_match {ar : ℕ} (φ : RelFormula ar) (k C₀ : ℕ) (hk : 1 ≤ k) (hC₀ : 1 ≤ C₀)
-    (r₀ : MStar) (hr₀ : msIsMatch m_ns r₀)
-    (hroom : msLe (msTwoPow (msDiv n_ns (msNat C₀))) (msSub m_ns (msMatchCard m_ns r₀))) :
-    let r := msSwitchMatch φ k C₀ n_ns r₀
-    msIsMatch m_ns r ∧ msMatchExt m_ns r r₀ ∧
-    msLe (msTwoPow (msDiv n_ns (msNat (switchC φ k C₀)))) (msSub m_ns (msMatchCard m_ns r)) := by
+    (r₀ : MStar) (hr₀ : msIsMatch mNs r₀)
+    (hroom : msLe (msTwoPow (msDiv nNs (msNat C₀))) (msSub mNs (msMatchCard mNs r₀))) :
+    let r := msSwitchMatch φ k C₀ nNs r₀
+    msIsMatch mNs r ∧ msMatchExt mNs r r₀ ∧
+    msLe (msTwoPow (msDiv nNs (msNat (switchC φ k C₀)))) (msSub mNs (msMatchCard mNs r)) := by
   let mT : MTerm 2 := mSub (mTwoPow (mv 0)) m1
   let rT : MTerm 2 := mSwitchMatch φ k C₀ (mv 0) (mv 1)
   have ht := transfer_univ (k := 2)
@@ -527,7 +527,7 @@ theorem ms_switch_match {ar : ℕ} (φ : RelFormula ar) (k C₀ : ℕ) (hk : 1 �
       · change 2 ^ (v 0 / switchC φ k C₀) ≤
           (2 ^ v 0 - 1) - (decMatch (2 ^ v 0 - 1) (rT.realize (Sum.elim Empty.elim v))).card
         rw [hr_eq, decMatch_encMatch]
-        exact hspec.2.1) ![n_ns, r₀]
+        exact hspec.2.1) ![nNs, r₀]
   simp only [BoundedFormula.realize_imp, BoundedFormula.realize_inf, realize_mLe_ms,
     realize_mIsMatch_ms, realize_mMatchExt_ms, realize_mTwoPow_ms, realize_mDiv_ms,
     realize_mSub_ms, realize_m1_ms, realize_mMatchCard_ms, realize_mSwitchMatch_ms,
@@ -540,7 +540,7 @@ private def allLtPow2 {ar K : ℕ} (nT : MTerm K) (k : ℕ) (w : Fin ar → MTer
   (List.finRange ar).foldr
     (fun i acc => mLt (w i) (mTwoPow (mPow nT (mnat k))) ⊓ acc) (m0 =' m0)
 
-private theorem realize_allLtPow2 {ar K : ℕ} {M : Type} [L_meta.Structure M]
+private theorem realize_allLtPow2 {ar K : ℕ} {M : Type} [LMeta.Structure M]
     (nT : MTerm K) (k : ℕ) (w : Fin ar → MTerm K) (v : Fin K → M) :
     (allLtPow2 nT k w).Realize Empty.elim v ↔
       ∀ i : Fin ar, (mLt (w i) (mTwoPow (mPow nT (mnat k)))).Realize Empty.elim v := by
@@ -556,11 +556,11 @@ private theorem realize_allLtPow2 {ar K : ℕ} {M : Type} [L_meta.Structure M]
 
 /-- `(G3)` Switching-lemma tree representation on `MStar`. -/
 theorem ms_switch_tree {ar : ℕ} (φ : RelFormula ar) (k C₀ : ℕ) (hk : 1 ≤ k) (hC₀ : 1 ≤ C₀)
-    (r₀ : MStar) (hr₀ : msIsMatch m_ns r₀)
-    (hroom : msLe (msTwoPow (msDiv n_ns (msNat C₀))) (msSub m_ns (msMatchCard m_ns r₀)))
-    (w : Fin ar → MStar) (hw : ∀ i, msLt (w i) (msTwoPow (msPow n_ns (msNat k)))) :
-    msTreeRep φ m_ns (msPow n_ns (msNat (switchD φ k C₀)))
-      (msSwitchMatch φ k C₀ n_ns r₀) (msSwitchTree φ k C₀ n_ns r₀ w) w := by
+    (r₀ : MStar) (hr₀ : msIsMatch mNs r₀)
+    (hroom : msLe (msTwoPow (msDiv nNs (msNat C₀))) (msSub mNs (msMatchCard mNs r₀)))
+    (w : Fin ar → MStar) (hw : ∀ i, msLt (w i) (msTwoPow (msPow nNs (msNat k)))) :
+    msTreeRep φ mNs (msPow nNs (msNat (switchD φ k C₀)))
+      (msSwitchMatch φ k C₀ nNs r₀) (msSwitchTree φ k C₀ nNs r₀ w) w := by
   let nT : MTerm (ar + 2) := mv 0
   let r0T : MTerm (ar + 2) := mv 1
   let wT : Fin ar → MTerm (ar + 2) := fun i => mv ⟨i.1 + 2, by omega⟩
@@ -601,28 +601,28 @@ theorem ms_switch_tree {ar : ℕ} (φ : RelFormula ar) (k C₀ : ℕ) (hk : 1 �
         exact natFunMap_switchTree φ k C₀ hcondT
       rw [hr_eq, hT_eq, decMatch_encMatch, decTree_encTree]
       exact ⟨⟨ρ, rfl⟩, ⟨_, rfl⟩, hspec.2.2 (fun i => ⟨v ⟨i.1 + 2, by omega⟩, hws i⟩)⟩)
-    (Fin.cons n_ns (Fin.cons r₀ w))
+    (Fin.cons nNs (Fin.cons r₀ w))
   simp only [BoundedFormula.realize_imp, realize_allLtPow2, realize_mLe_ms, realize_mLt_ms,
     realize_mIsMatch_ms, realize_mTwoPow_ms, realize_mDiv_ms, realize_mSub_ms, realize_mPow_ms,
     realize_m1_ms, realize_mMatchCard_ms, realize_mSwitchMatch_ms, realize_mTreeRep_ms,
     realize_mnat_ms, realize_mv_ms, nT, r0T, wT, mT, rT, TT, Term.realize, realize_cons_vec,
     Fin.cons_zero, cons_val_1] at ht
-  have hwt : (fun i : Fin ar => (Fin.cons n_ns (Fin.cons r₀ w) : Fin (ar + 2) → MStar)
+  have hwt : (fun i : Fin ar => (Fin.cons nNs (Fin.cons r₀ w) : Fin (ar + 2) → MStar)
       ⟨i.1 + 2, by omega⟩) = w := by ext i; rfl
   rw [hwt] at ht
   exact ht (msNat_lt_n_ns (switchN φ k C₀)).1 hr₀ hroom hw
 
 /-- `(G4a)` Switching-lemma 1D tree family `msSwitchFam` on `MStar`. -/
 theorem ms_switchFam {ar : ℕ} (φ : RelFormula (ar + 1)) (k C₀ : ℕ) (hk : 1 ≤ k) (hC₀ : 1 ≤ C₀)
-    (r₀ z : MStar) (w : Fin ar → MStar) (hr₀ : msIsMatch m_ns r₀)
-    (hroom : msLe (msTwoPow (msDiv n_ns (msNat C₀))) (msSub m_ns (msMatchCard m_ns r₀)))
-    (hz : msLt z (msTwoPow (msPow n_ns (msNat k))))
-    (hw : ∀ i, msLt (w i) (msTwoPow (msPow n_ns (msNat k)))) :
-    let r := msSwitchMatch φ k C₀ n_ns r₀
-    let f := msSwitchFam φ k C₀ n_ns r₀ z w
-    let d := msPow n_ns (msNat (switchD φ k C₀))
-    msIsFam m_ns z d f ∧
-    ∀ x : MStar, msLe x z → msTreeRep φ m_ns d r (msFamGet m_ns z f x) (Fin.cons x w) := by
+    (r₀ z : MStar) (w : Fin ar → MStar) (hr₀ : msIsMatch mNs r₀)
+    (hroom : msLe (msTwoPow (msDiv nNs (msNat C₀))) (msSub mNs (msMatchCard mNs r₀)))
+    (hz : msLt z (msTwoPow (msPow nNs (msNat k))))
+    (hw : ∀ i, msLt (w i) (msTwoPow (msPow nNs (msNat k)))) :
+    let r := msSwitchMatch φ k C₀ nNs r₀
+    let f := msSwitchFam φ k C₀ nNs r₀ z w
+    let d := msPow nNs (msNat (switchD φ k C₀))
+    msIsFam mNs z d f ∧
+    ∀ x : MStar, msLe x z → msTreeRep φ mNs d r (msFamGet mNs z f x) (Fin.cons x w) := by
   let nT : MTerm (ar + 4) := mv 0
   let r0T : MTerm (ar + 4) := mv 1
   let zT : MTerm (ar + 4) := mv 2
@@ -708,7 +708,7 @@ theorem ms_switchFam {ar : ℕ} (φ : RelFormula (ar + 1)) (k C₀ : ℕ) (hk : 
                 (Sum.elim Empty.elim v) := by
           ext i; refine Fin.cases rfl (fun _ => rfl) i
         rwa [hvec] at hrep)
-  have h1 := ht (Fin.cons n_ns (Fin.cons r₀ (Fin.cons z (Fin.cons msZero w))))
+  have h1 := ht (Fin.cons nNs (Fin.cons r₀ (Fin.cons z (Fin.cons msZero w))))
   simp only [BoundedFormula.realize_imp, BoundedFormula.realize_inf, realize_allLtPow2,
     realize_mLe_ms, realize_mLt_ms, realize_mIsMatch_ms, realize_mIsFam_ms, realize_mTwoPow_ms,
     realize_mDiv_ms, realize_mSub_ms, realize_mPow_ms, realize_m1_ms, realize_mMatchCard_ms,
@@ -716,12 +716,12 @@ theorem ms_switchFam {ar : ℕ} (φ : RelFormula (ar + 1)) (k C₀ : ℕ) (hk : 
     realize_mv_ms, nT, r0T, zT, xT, wT, mT, dT, rT, fT, Term.realize, realize_cons_vec,
     Fin.cons_zero, cons_val_1, cons_val_2, cons_val_3] at h1
   have hwt : ∀ y : MStar,
-      (fun i : Fin ar => (Fin.cons n_ns (Fin.cons r₀ (Fin.cons z (Fin.cons y w))) :
+      (fun i : Fin ar => (Fin.cons nNs (Fin.cons r₀ (Fin.cons z (Fin.cons y w))) :
         Fin (ar + 4) → MStar) ⟨i.1 + 4, by omega⟩) = w := fun _ => by ext i; rfl
   rw [hwt msZero] at h1
   have hfam := (h1 (msNat_lt_n_ns (switchN φ k C₀)).1 hr₀ hroom hz hw).1
   refine ⟨hfam, fun x hx => ?_⟩
-  have h2 := ht (Fin.cons n_ns (Fin.cons r₀ (Fin.cons z (Fin.cons x w))))
+  have h2 := ht (Fin.cons nNs (Fin.cons r₀ (Fin.cons z (Fin.cons x w))))
   simp only [BoundedFormula.realize_imp, BoundedFormula.realize_inf, realize_allLtPow2,
     realize_mLe_ms, realize_mLt_ms, realize_mIsMatch_ms, realize_mIsFam_ms, realize_mTwoPow_ms,
     realize_mDiv_ms, realize_mSub_ms, realize_mPow_ms, realize_m1_ms, realize_mMatchCard_ms,

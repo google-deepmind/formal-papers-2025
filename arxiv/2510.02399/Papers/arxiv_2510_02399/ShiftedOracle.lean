@@ -1,11 +1,11 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, Shadman Shahriar, "Simple
-   Quantum Algorithm for Approximate $k$-Mismatch Problem", arXiv:2510.02399,
-   https://arxiv.org/abs/2510.02399. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   Adapted (AI-generated Lean 4 formalization) from: Ruhan Habib, "Simple Quantum Algorithm for
+   Approximate $k$-Mismatch Problem", arXiv:2510.02399 (v1), https://arxiv.org/abs/2510.02399.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md.
 -/
@@ -56,7 +56,7 @@ open Cslib Cslib.Quantum Cslib.Circuits.Boolean Finset Real
 /-! ### Bit-width helpers and ancilla layouts -/
 
 /-- Number of index qubits for Weak Search over `j ∈ [0..n - m]`: `max 1 ⌈log₂(n - m + 1)⌉`,
-guaranteeing `1 ≤ nWS` and `n - m + 1 ≤ 2^nWS ≤ 2n` for all `1 ≤ m ≤ n`. -/
+guaranteeing `1 ≤ nWS` and `n - m + 1 ≤ 2^nWS ≤ 2n` for all `1 ≤ n`. -/
 @[expose] def matchSearchBits (n m : ℕ) : ℕ :=
   max 1 (nextPow2Exp (n - m + 1))
 
@@ -82,15 +82,18 @@ theorem one_le_matchSearchBits (n m : ℕ) : 1 ≤ matchSearchBits n m :=
 theorem le_two_pow_matchSearchBits (n m : ℕ) : n - m + 1 ≤ 2 ^ matchSearchBits n m :=
   (le_nextPow2 (n - m + 1)).trans (Nat.pow_le_pow_right (by decide) (le_max_right 1 _))
 
-/-- For `1 ≤ m ≤ n`, `2 ^ matchSearchBits n m ≤ 2 * n`. -/
-theorem two_pow_matchSearchBits_le {n m : ℕ} (hm : 1 ≤ m) (hmn : m ≤ n) :
+/-- For `1 ≤ n`, `2 ^ matchSearchBits n m ≤ 2 * n`. -/
+theorem two_pow_matchSearchBits_le {n m : ℕ} (hn : 1 ≤ n) :
     2 ^ matchSearchBits n m ≤ 2 * n := by
   unfold matchSearchBits
   rcases le_or_gt (nextPow2Exp (n - m + 1)) 1 with hle | hgt
   · rw [max_eq_left hle]; omega
   · rw [max_eq_right hgt.le]
-    have h1 := nextPow2_le_two_mul (m := n - m + 1) (by omega)
-    change nextPow2 (n - m + 1) ≤ 2 * n
+    have hlt : 2 ^ (nextPow2Exp (n - m + 1) - 1) < n - m + 1 := by
+      by_contra hge
+      exact absurd (nextPow2Exp_le_of_le_pow (le_of_not_gt hge)) (by omega)
+    have hpow : 2 ^ nextPow2Exp (n - m + 1) = 2 * 2 ^ (nextPow2Exp (n - m + 1) - 1) := by
+      rw [mul_comm, ← pow_succ, Nat.sub_add_cancel (by omega)]
     omega
 
 /-- Ancilla count inside the shifted mismatch phase oracle `i < m ∧ T'[j + i] ≠ P'[i]`:
@@ -756,12 +759,13 @@ theorem eval_shiftedMismatchInnerOracle_ket {p nIdx nWS wAdd wAlph : ℕ} (m : �
 
 /-! ### Outer coherent shifted mismatch oracle reading `j` from the first `nWS` wires -/
 
-/-- Compute stage of `shiftedMismatchFullOracle` (independent of control wire `r`). -/
-private noncomputable def shiftedMismatchFullCompute {n m k wAlph : ℕ} {ε : ℝ}
+/-- Structured `QueryOp` compute stage of `shiftedMismatchFullOracle`
+(`false` = `T'`, `true` = `P'`). -/
+private noncomputable def shiftedMismatchFullComputeOps {n m k wAlph : ℕ} {ε : ℝ}
     (hmn : m ≤ n)
     (T' : BitString (matchAddBits n m) → BitString wAlph)
     (P' : BitString (nextPow2Exp m) → BitString wAlph) :
-    Circuit (matchSearchBits n m + 1 + subDeciderAnc n m k wAlph ε) :=
+    List (QueryOp (matchSearchBits n m + 1 + subDeciderAnc n m k wAlph ε) Bool) :=
   let nWS := matchSearchBits n m
   let nIdx := nextPow2Exp m
   let wAdd := matchAddBits n m
@@ -823,15 +827,15 @@ private noncomputable def shiftedMismatchFullCompute {n m k wAlph : ℕ} {ε : �
   let eBoth : Fin (wAdd + wAdd) ↪ Fin Wtot :=
     appendEmb eJExt eIExt (fun i l ↦ by
       refine hCA_ne ?_; dsimp only [blockEmb_apply_val]; omega)
-  ltConstCircuit m regX eConst bLt eCmpA
+  QueryOp.ofElemCircuit (ltConstCircuit m regX eConst bLt eCmpA
     (fun i l ↦ hXA_t i l) (fun i ↦ hXA i _)
     (fun i ↦ by refine hCA_l ?_; dsimp only [blockEmb_apply_val]; omega)
     (fun i l ↦ hXA_t i l)
     (fun i l ↦ by refine hCA_ne ?_; dsimp only [blockEmb_apply_val]; omega)
-    (fun l ↦ by refine hCA_r ?_; dsimp only [blockEmb_apply_val]; omega) ++
-  cnotCopy eJ eJLow (fun i l h ↦ hJA i _ h) ++
-  cnotCopy regX eILow (fun i l h ↦ hXA i _ h) ++
-  cleanReversible (carryLookaheadAdd wAdd) eBoth eSum eAddAnc
+    (fun l ↦ by refine hCA_r ?_; dsimp only [blockEmb_apply_val]; omega)) ++
+  QueryOp.ofElemCircuit (cnotCopy eJ eJLow (fun i l h ↦ hJA i _ h)) ++
+  QueryOp.ofElemCircuit (cnotCopy regX eILow (fun i l h ↦ hXA i _ h)) ++
+  QueryOp.ofElemCircuit (cleanReversible (carryLookaheadAdd wAdd) eBoth eSum eAddAnc
     (fun k l ↦ Fin.addCases
       (fun i ↦ by
         rw [show eBoth (Fin.castAdd wAdd i) = eJExt i from appendEmb_castAdd ..]
@@ -846,22 +850,30 @@ private noncomputable def shiftedMismatchFullCompute {n m k wAlph : ℕ} {ε : �
       (fun i ↦ by
         rw [show eBoth (Fin.natAdd wAdd i) = eIExt i from appendEmb_natAdd ..]
         refine hCA_ne ?_; dsimp only [blockEmb_apply_val]; omega) k)
-    (fun i l ↦ by refine hCA_ne ?_; dsimp only [blockEmb_apply_val]; omega) ++
-  [xorQuery T' (appendEmb eSum eA
-     (fun i l ↦ by refine hCA_ne ?_; dsimp only [off1, blockEmb_apply_val]; omega)),
-   xorQuery P' (appendEmb regX eB (fun i l ↦ hXA_t i l))] ++
-  neqCircuit eA eB eNeqA bNeq
+    (fun i l ↦ by refine hCA_ne ?_; dsimp only [blockEmb_apply_val]; omega)) ++
+  [.call false [xorQuery T' (appendEmb eSum eA
+      (fun i l ↦ by refine hCA_ne ?_; dsimp only [off1, blockEmb_apply_val]; omega))],
+   .call true [xorQuery P' (appendEmb regX eB (fun i l ↦ hXA_t i l))]] ++
+  QueryOp.ofElemCircuit (neqCircuit eA eB eNeqA bNeq
     (fun i l ↦ by refine hCA_ne ?_; dsimp only [blockEmb_apply_val]; omega)
     (fun i ↦ by refine hCA_l ?_; dsimp only [blockEmb_apply_val]; omega)
     (fun i ↦ by refine hCA_l ?_; dsimp only [blockEmb_apply_val]; omega)
-    (fun i l ↦ by refine hCA_ne ?_; dsimp only [blockEmb_apply_val]; omega) ++
-  [placeToffoli (a := bLt) (b := bNeq) (c := bRes)
+    (fun i l ↦ by refine hCA_ne ?_; dsimp only [blockEmb_apply_val]; omega)) ++
+  QueryOp.ofElemCircuit [placeToffoli (a := bLt) (b := bNeq) (c := bRes)
     (by intro h; have := congrArg Fin.val (anc.injective h)
         dsimp only [bLt, bNeq, off1, off0] at this; omega)
     (by intro h; have := congrArg Fin.val (anc.injective h)
         dsimp only [bLt, bRes, off1, off0] at this; omega)
     (by intro h; have := congrArg Fin.val (anc.injective h)
         dsimp only [bNeq, bRes, off1, off0] at this; omega)]
+
+/-- Compute stage of `shiftedMismatchFullOracle` (independent of control wire `r`). -/
+private noncomputable def shiftedMismatchFullCompute {n m k wAlph : ℕ} {ε : ℝ}
+    (hmn : m ≤ n)
+    (T' : BitString (matchAddBits n m) → BitString wAlph)
+    (P' : BitString (nextPow2Exp m) → BitString wAlph) :
+    Circuit (matchSearchBits n m + 1 + subDeciderAnc n m k wAlph ε) :=
+  QueryOp.toCircuit (shiftedMismatchFullComputeOps (k := k) (ε := ε) hmn T' P')
 
 /-- Outer coherent shifted mismatch oracle reading `j` from the first `nWS` wires of
 `Fin (nWS + 1 + subDeciderAnc n m k wAlph ε)` via `cnotCopy` instead of `xorConstLayer`. -/
@@ -889,6 +901,99 @@ noncomputable def shiftedMismatchFullOracle {n m k wAlph : ℕ} {ε : ℝ}
       simp at this; omega)] ++
     circuitInv (shiftedMismatchFullCompute (k := k) (ε := ε) hmn T' P')
 
+/-- Structured `QueryOp` decomposition of `shiftedMismatchFullOracle`
+(`false` = `T'`, `true` = `P'`). -/
+noncomputable def shiftedMismatchFullOracleOps {n m k wAlph : ℕ} {ε : ℝ}
+    (hmn : m ≤ n)
+    (T' : BitString (matchAddBits n m) → BitString wAlph)
+    (P' : BitString (nextPow2Exp m) → BitString wAlph)
+    (r : Fin (deciderPhaseBits m k ε)) :
+    List (QueryOp (matchSearchBits n m + 1 + subDeciderAnc n m k wAlph ε) Bool) :=
+  let nIdx := nextPow2Exp m
+  let wAdd := matchAddBits n m
+  let p := deciderPhaseBits m k ε
+  let ancF := shiftedAncWidth nIdx wAdd wAlph
+  let Wtot := matchSearchBits n m + 1 + subDeciderAnc n m k wAlph ε
+  let eCnt := subDeciderCntEmb n m k wAlph ε
+  let ctrl : Fin Wtot := eCnt (trialRegK p nIdx ancF r)
+  let anc : Fin ancF ↪ Fin Wtot := (trialRegAncChi p nIdx ancF).trans eCnt
+  let off0 := nIdx + ((leCircuit nIdx).size + 1) + 1
+  let off1 := off0 + wAdd + wAdd + wAdd + ((carryLookaheadAdd wAdd).size + 1)
+  let bRes : Fin Wtot :=
+    anc ⟨off1 + wAlph + wAlph + wAlph + 1, by unfold ancF shiftedAncWidth off1 off0; omega⟩
+  shiftedMismatchFullComputeOps (k := k) (ε := ε) hmn T' P' ++
+    [.elem (placeCtrlZ (a := ctrl) (b := bRes) (by
+      intro h; have := congrArg Fin.val (eCnt.injective h)
+      simp at this; omega))] ++
+    QueryOp.invOp id (shiftedMismatchFullComputeOps (k := k) (ε := ε) hmn T' P')
+
+theorem toCircuit_shiftedMismatchFullOracleOps {n m k wAlph : ℕ} {ε : ℝ}
+    (hmn : m ≤ n)
+    (T' : BitString (matchAddBits n m) → BitString wAlph)
+    (P' : BitString (nextPow2Exp m) → BitString wAlph)
+    (r : Fin (deciderPhaseBits m k ε)) :
+    QueryOp.toCircuit (shiftedMismatchFullOracleOps (k := k) (ε := ε) hmn T' P' r) =
+      shiftedMismatchFullOracle (k := k) (ε := ε) hmn T' P' r := by
+  simp [shiftedMismatchFullOracleOps, shiftedMismatchFullOracle, shiftedMismatchFullCompute]
+
+theorem allElemOver_shiftedMismatchFullOracleOps {n m k wAlph : ℕ} {ε : ℝ}
+    (hmn : m ≤ n)
+    (T' : BitString (matchAddBits n m) → BitString wAlph)
+    (P' : BitString (nextPow2Exp m) → BitString wAlph)
+    (r : Fin (deciderPhaseBits m k ε)) :
+    QueryOp.AllElemOver ElementaryGateSet
+      (shiftedMismatchFullOracleOps (k := k) (ε := ε) hmn T' P' r) := by
+  have hcomp : QueryOp.AllElemOver ElementaryGateSet
+      (shiftedMismatchFullComputeOps (k := k) (ε := ε) hmn T' P') := by
+    simp only [shiftedMismatchFullComputeOps, QueryOp.allElemOver_append,
+      QueryOp.allElemOver_cons_call, QueryOp.allElemOver_nil]
+    refine ⟨⟨⟨⟨⟨⟨QueryOp.allElemOver_ofElemCircuit
+        (isOver_ltConstCircuit _ _ _ _ _ _ _ _ _ _ _),
+        QueryOp.allElemOver_ofElemCircuit (isOver_cnotCopy _ _ _)⟩,
+        QueryOp.allElemOver_ofElemCircuit (isOver_cnotCopy _ _ _)⟩,
+        QueryOp.allElemOver_ofElemCircuit (isOver_cleanReversible _ _ _ _ _ _ _)⟩,
+        trivial⟩, QueryOp.allElemOver_ofElemCircuit (isOver_neqCircuit _ _ _ _ _ _ _ _)⟩,
+      QueryOp.allElemOver_ofElemCircuit (fun g hg ↦ by
+        simp only [List.mem_singleton] at hg; rw [hg]; exact IsElementaryGate.toffoli)⟩
+  simp only [shiftedMismatchFullOracleOps, QueryOp.allElemOver_append,
+    QueryOp.allElemOver_cons_elem, QueryOp.allElemOver_nil]
+  exact ⟨⟨hcomp, IsElementaryGate.ctrlZ, trivial⟩,
+    QueryOp.allElemOver_invOp mem_elementaryGateSet_inv id hcomp⟩
+
+theorem allCallsSat_shiftedMismatchFullOracleOps {n m k wAlph : ℕ} {ε : ℝ}
+    (hmn : m ≤ n)
+    (T' : BitString (matchAddBits n m) → BitString wAlph)
+    (P' : BitString (nextPow2Exp m) → BitString wAlph)
+    (r : Fin (deciderPhaseBits m k ε)) :
+    QueryOp.AllCallsSat (fun tag sub ↦ if tag then IsXorQueryCall P' sub else IsXorQueryCall T' sub)
+      (shiftedMismatchFullOracleOps (k := k) (ε := ε) hmn T' P' r) := by
+  have hcomp : QueryOp.AllCallsSat
+      (fun tag sub ↦ if tag then IsXorQueryCall P' sub else IsXorQueryCall T' sub)
+      (shiftedMismatchFullComputeOps (k := k) (ε := ε) hmn T' P') := by
+    simp only [shiftedMismatchFullComputeOps, QueryOp.allCallsSat_append,
+      QueryOp.allCallsSat_cons_call, QueryOp.allCallsSat_nil]
+    exact ⟨⟨⟨⟨⟨⟨QueryOp.allCallsSat_ofElemCircuit _ _, QueryOp.allCallsSat_ofElemCircuit _ _⟩,
+      QueryOp.allCallsSat_ofElemCircuit _ _⟩, QueryOp.allCallsSat_ofElemCircuit _ _⟩,
+      isXorQueryCall_singleton T' _, isXorQueryCall_singleton P' _, trivial⟩,
+      QueryOp.allCallsSat_ofElemCircuit _ _⟩, QueryOp.allCallsSat_ofElemCircuit _ _⟩
+  simp only [shiftedMismatchFullOracleOps, QueryOp.allCallsSat_append,
+    QueryOp.allCallsSat_cons_elem, QueryOp.allCallsSat_nil]
+  exact ⟨⟨hcomp, trivial⟩, QueryOp.allCallsSat_invOp (fun tag sub h ↦ by
+    cases tag <;> exact isXorQueryCall_circuitInv h) hcomp⟩
+
+theorem callCount_shiftedMismatchFullOracleOps {n m k wAlph : ℕ} {ε : ℝ}
+    (hmn : m ≤ n)
+    (T' : BitString (matchAddBits n m) → BitString wAlph)
+    (P' : BitString (nextPow2Exp m) → BitString wAlph)
+    (r : Fin (deciderPhaseBits m k ε)) (b : Bool) :
+    QueryOp.callCount b (shiftedMismatchFullOracleOps (k := k) (ε := ε) hmn T' P' r) = 2 := by
+  rw [QueryOp.callCount_eq_callCountPred]
+  simp only [shiftedMismatchFullOracleOps, shiftedMismatchFullComputeOps,
+    QueryOp.callCountPred_append, QueryOp.callCountPred_ofElemCircuit, QueryOp.callCountPred_invOp,
+    id_eq, QueryOp.callCountPred_cons_call, QueryOp.callCountPred_cons_elem,
+    QueryOp.callCountPred_nil]
+  cases b <;> norm_num
+
 /-- Gate count bound for one call to `shiftedMismatchFullOracle`. -/
 theorem length_shiftedMismatchFullOracle_le {n m k wAlph : ℕ} {ε : ℝ}
     (hmn : m ≤ n)
@@ -902,8 +1007,10 @@ theorem length_shiftedMismatchFullOracle_le {n m k wAlph : ℕ} {ε : ℝ}
       (shiftedMismatchFullCompute (k := k) (ε := ε) hmn T' P').length ≤
         33 * nextPow2Exp m + matchSearchBits n m + 127 * (matchAddBits n m + 1) ^ 2 +
           6 * wAlph + 12 := by
-    unfold shiftedMismatchFullCompute
-    simp only [List.length_append, List.length_cons, List.length_nil]
+    unfold shiftedMismatchFullCompute shiftedMismatchFullComputeOps
+    simp only [QueryOp.toCircuit_append, QueryOp.toCircuit_ofElemCircuit,
+      QueryOp.toCircuit_cons_call, QueryOp.toCircuit_nil, List.append_nil,
+      List.length_append, List.length_cons, List.length_nil]
     rw [length_cnotCopy, length_cnotCopy, length_neqCircuit]
     refine (Nat.add_le_add_right (Nat.add_le_add_right (Nat.add_le_add_right
       (Nat.add_le_add
@@ -1042,8 +1149,10 @@ theorem eval_shiftedMismatchFullOracle_ket {n m k wAlph : ℕ} {ε : ℝ} (hmn :
         Circuit.eval (shiftedMismatchFullCompute (k := k) (ε := ε) hmn T' P') (ket x) = ket y ∧
         y ctrl = b ∧
         y bRes = (decide ((BitString.equivFin nIdx z : ℕ) < m) && decide (T' sumIdx ≠ P' z)) := by
-    unfold shiftedMismatchFullCompute
-    simp only [Circuit.eval_append, Circuit.eval_cons, Circuit.eval_nil]
+    unfold shiftedMismatchFullCompute shiftedMismatchFullComputeOps
+    simp only [QueryOp.toCircuit_append, QueryOp.toCircuit_ofElemCircuit,
+      QueryOp.toCircuit_cons_call, QueryOp.toCircuit_nil, List.append_nil,
+      Circuit.eval_append, Circuit.eval_cons, Circuit.eval_nil]
     rw [eval_ltConstCircuit_ket m regX eConst bLt eCmpA _ _ _ _ _ _ (fun _ ↦ hx_anc _)
       (fun _ ↦ hx_anc _), hx_X, show x bLt = false from hx_anc _, Bool.false_xor]
     let x1 := Function.update x bLt (decide ((BitString.equivFin nIdx z : ℕ) < m))

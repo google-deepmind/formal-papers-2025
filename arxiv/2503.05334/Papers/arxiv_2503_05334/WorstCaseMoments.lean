@@ -27,9 +27,8 @@ import TauCeti.NumberTheory.LSeries.RiemannZeta
 # Worst-Case Error Moments and Probabilistic Lattice Bounds
 
 This module formalizes the fractional-moment upper bound on the shift-averaged squared worst-case
-error across admissible rank-1 lattice generating vectors (`Theorem 1` / `\label{bound}`) and the
-resulting high-probability bound for a uniformly chosen generating vector (`Corollary 1` /
-`\label{cor1}`).
+error across admissible rank-1 lattice generating vectors (`Theorem 3.2`) and the
+resulting high-probability bound for a uniformly chosen generating vector (`Corollary 3.3`).
 
 ## Main declarations
 
@@ -39,12 +38,12 @@ resulting high-probability bound for a uniformly chosen generating vector (`Coro
   two-sided Riemann zeta sums, infinite concave power-sum inequalities, and finite-product
   `HasSum` / `tsum` factorizations.
 * `momentUpperBound`, `avg_shiftAvgWorstCaseErrorSq_rpow_le`,
-  `integral_shiftAvgWorstCaseErrorSq_rpow_le`: the moment upper bound `\eqref{upperbound}` and its
-  average and integral forms over `coprimeVectors s N` (`\label{bound}`).
+  `integral_shiftAvgWorstCaseErrorSq_rpow_le`: the moment upper bound `Eq. (3.4)` and its
+  average and integral forms over `coprimeVectors s N` (`Theorem 3.2`).
 * `cor1Eps`, `cor1Eps_sq_rpow`, `prob_shiftAvgWorstCaseError_gt_cor1Eps_le`,
   `prob_shiftAvgWorstCaseError_le_cor1Eps`, `hasLaw_prob_shiftAvgWorstCaseError_gt_cor1Eps_le`,
-  `hasLaw_prob_shiftAvgWorstCaseError_le_cor1Eps`: the threshold `\eqref{epsilon}` and the Markov
-  tail and success-probability bounds (`\label{cor1}`), both for `coprimeVectorMeasure s N` and
+  `hasLaw_prob_shiftAvgWorstCaseError_le_cor1Eps`: the threshold `Eq. (3.7)` and the Markov
+  tail and success-probability bounds (`Corollary 3.3`), both for `coprimeVectorMeasure s N` and
   for any random vector with `HasLaw Z (coprimeVectorMeasure s N) P`.
 
 ## Source correspondence
@@ -54,7 +53,7 @@ Corresponds to Section 3 (`Theorem 3.2`, `Eq. (3.4)`, `Corollary 3.3`, and `Eq. 
 sides equal to $0$ (and probability $1 \ge 1 - \delta$ for the event `0 ≤ 0`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -217,12 +216,13 @@ theorem tsum_pi_prod_of_nonneg {ι : Type*} (g : ι → ℤ → ℝ)
 
 end SeriesHelpers
 
-/-! ### Part 2: Moment Upper Bound and Theorem 1 (`\label{bound}`) -/
+/-! ### Part 2: Moment Upper Bound and `Theorem 3.2` -/
 
 section Theorem1
 
 /-- Upper bound on the $\lambda$-th moment of `[e^{sh}_{s,N}(z)]^2`:
 `\varphi(N)^{-1} ∑_{∅ ≠ u ⊆ {1:s}} γ_u^λ ∏_{j ∈ u} (2 C_j^λ ζ(2 r_j λ))`. -/
+@[nolint defsWithUnderscore]
 def momentUpperBound (s N : ℕ) (γ : Finset (Fin s) → ℝ) (C rVec : Fin s → ℝ)
     (lam : ℝ) : ℝ :=
   (N.totient : ℝ)⁻¹ * ∑ u ∈ (Finset.univ : Finset (Finset (Fin s))).erase ∅,
@@ -233,7 +233,7 @@ lemma momentUpperBound_def (s N : ℕ) (γ : Finset (Fin s) → ℝ) (C rVec : F
     (lam : ℝ) :
     momentUpperBound s N γ C rVec lam =
       (N.totient : ℝ)⁻¹ * ∑ u ∈ (Finset.univ : Finset (Finset (Fin s))).erase ∅,
-        (γ u) ^ lam * ∏ j ∈ u, (2 * (C j) ^ lam * (riemannZeta (2 * rVec j * lam)).re) := rfl
+        (γ u) ^ lam * ∏ j ∈ u, (2 * (C j) ^ lam * (riemannZeta (2 * rVec j * lam)).re) := by rfl
 
 private lemma erase_empty_fin_zero :
     (Finset.univ : Finset (Finset (Fin 0))).erase ∅ = ∅ := by
@@ -882,7 +882,7 @@ theorem avg_shiftAvgWorstCaseErrorSq_rpow_le {s N : ℕ} [NeZero N] {φ : ℝ �
       congr 1
       refine Finset.sum_congr rfl fun u' _ ↦ ?_
       rw [fourierTerm_map_castLE φ ψ u' z]
-      rfl
+      simp only [ψ', γ', cbcPrefixPsi_def, cbcPrefixWeights_def]
     have hT_nn : ∀ z, 0 ≤ T z := fun z ↦
       Finset.sum_nonneg fun u _ ↦ mul_nonneg (IsPositiveWeights.pos u).le (tsum_nonneg fun h ↦ by
         split_ifs
@@ -917,7 +917,9 @@ theorem avg_shiftAvgWorstCaseErrorSq_rpow_le {s N : ℕ} [NeZero N] {φ : ℝ �
       field_simp [htot_pos.ne']
     have hih := ih (ψ := ψ') (γ := γ') (C := C') (rVec := rVec')
       (fun i ↦ hC i.castSucc) (fun i ↦ hrVec i.castSucc)
-      (fun i {h} hh ↦ hdecay i.castSucc hh)
+      (fun i {h} hh ↦ by
+        simpa only [ψ', C', rVec', cbcPrefixPsi_def,
+          show Fin.castLE (Nat.le_succ d) i = i.castSucc from rfl] using hdecay i.castSucc hh)
     have hih_eq : momentUpperBound d N γ' C' rVec' lam =
         (N.totient : ℝ)⁻¹ * ∑ u' ∈ (Finset.univ : Finset (Finset (Fin d))).erase ∅,
           (γ (u'.map (Fin.castLEEmb (Nat.le_succ d)))) ^ lam *
@@ -927,6 +929,7 @@ theorem avg_shiftAvgWorstCaseErrorSq_rpow_le {s N : ℕ} [NeZero N] {φ : ℝ �
       congr 1
       refine Finset.sum_congr rfl fun u' _ ↦ ?_
       rw [Finset.prod_map]
+      simp only [γ', C', rVec', cbcPrefixWeights_def, Fin.castLEEmb_apply]
       rfl
     have hT_avg : ((N.totient : ℝ) ^ (d + 1))⁻¹ *
           ∑ w ∈ coprimeVectors d N, ∑ a ∈ coprimeUnits N, (T (Fin.snoc w a)) ^ lam ≤
@@ -986,13 +989,14 @@ theorem integral_shiftAvgWorstCaseErrorSq_rpow_le {s N : ℕ} [NeZero N] {φ : �
 
 end Theorem1
 
-/-! ### Part 3: Probabilistic Error Threshold and Corollary 1 (`\label{cor1}`) -/
+/-! ### Part 3: Probabilistic Error Threshold and `Corollary 3.3` -/
 
 section Corollary1
 
 /-- Probabilistic worst-case error threshold at confidence parameter $\delta$ and moment exponent
 $\lambda$:
 `((δ * φ(N))⁻¹ * ∑_{∅ ≠ u ⊆ {1:s}} γ_u^λ ∏_{j ∈ u} (2 C_j^λ ζ(2 r_j λ)))^{1/(2λ)}`. -/
+@[nolint defsWithUnderscore]
 def cor1Eps (s N : ℕ) (γ : Finset (Fin s) → ℝ) (C rVec : Fin s → ℝ)
     (δ lam : ℝ) : ℝ :=
   ((δ * (N.totient : ℝ))⁻¹ * ∑ u ∈ (Finset.univ : Finset (Finset (Fin s))).erase ∅,
@@ -1004,7 +1008,7 @@ lemma cor1Eps_def (s N : ℕ) (γ : Finset (Fin s) → ℝ) (C rVec : Fin s → 
     cor1Eps s N γ C rVec δ lam =
       ((δ * (N.totient : ℝ))⁻¹ * ∑ u ∈ (Finset.univ : Finset (Finset (Fin s))).erase ∅,
         (γ u) ^ lam * ∏ j ∈ u, (2 * (C j) ^ lam * (riemannZeta (2 * rVec j * lam)).re)) ^
-        (1 / (2 * lam)) := rfl
+        (1 / (2 * lam)) := by rfl
 
 /-- In dimension `s = 0` with `0 < lam`, `cor1Eps` vanishes. -/
 @[simp]

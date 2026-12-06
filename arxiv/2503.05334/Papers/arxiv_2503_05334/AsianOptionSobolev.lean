@@ -656,6 +656,7 @@ theorem asianCDF_benchmark_x90_mem_weightedSobolevSpace :
   asianCDF_benchmark_of_thresh (x := 90) (by norm_num)
 
 /-- The 12 benchmark prime sample sizes `N` from Section 4.2 of Ye, Dick, and Wang. -/
+@[nolint defsWithUnderscore]
 def asianBenchmarkPrimes : List ℕ :=
   [17, 31, 67, 127, 257, 521, 1021, 2053, 4099, 8191, 16381, 32771]
 

@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Deterministic Euclidean Routing: Strip TSP, CVRP, and SDVRP Bounds
 
 Deterministic Euclidean routing constructions and Haimovich--Rinnooy Kan bounds in
-$\mathbb{R}^2$ (`Euc2`) needed for the asymptotic analysis in Section 7.2 of the paper.
+$\mathbb{R}^2$ (`Euc2`) needed for the asymptotic analysis in Section 8.2 of the paper.
 
 ## Main declarations
 - **Euclidean route-length helpers**: `Papers.arxiv_2508_05877.euc2_norm_le_abs_add_abs`,
@@ -47,11 +47,11 @@ $\mathbb{R}^2$ (`Euc2`) needed for the asymptotic analysis in Section 7.2 of the
   `Papers.arxiv_2508_05877.sdvrpOptValue_le_of_tour`.
 
 ## Source correspondence
-- `main_v2.tex`, Section 7.2:
+- `main_v2.tex`, Section 8.2:
   - Capacitated Vehicle Routing Problem (CVRP) formulation and deterministic Haimovich--Rinnooy
     Kan radial lower and tour-splitting upper bounds.
-  - Split-Delivery Vehicle Routing Problem (SDVRP) formulation (`\eqref{SDVRP:demands}`,
-    `\eqref{SDVRP:capacity}`) and deterministic radial lower and tour-splitting upper bounds.
+  - Split-Delivery Vehicle Routing Problem (SDVRP) demand and capacity constraints and
+    deterministic radial lower and tour-splitting upper bounds.
 
 ## Formalization notes
 
@@ -1482,5 +1482,7 @@ theorem sdvrpOptValue_le_of_tour {n : ℕ} {R : ℝ} (x : Fin n → Euc2) {dem :
   linarith [(mul_le_mul_iff_right₀ hn_real_pos).mp hfinal_mul]
 
 end SDVRP
+
+attribute [nolint defsWithUnderscore] IsCVRPFeasible cvrpOptValue IsSDVRPSolution sdvrpOptValue
 
 end Papers.arxiv_2508_05877

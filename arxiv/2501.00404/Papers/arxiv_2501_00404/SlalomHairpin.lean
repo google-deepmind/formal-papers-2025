@@ -33,26 +33,23 @@ branch-shift discrepancy in the printed formula for $f_{\mathrm{slalom}}$.
 
 - `slalomH4`, `slalomH4_contDiff_three`, `slalomH4_contDiffOn_three`: piecewise $C^3$ transverse
   interpolation function $h_4(x, y)$.
-- `slalomStepFun`: main two-dimensional building block $g(x, y)$
-  (`\label{eqn:slalom_step_function}`).
+- `slalomStepFun`: main two-dimensional building block $g(x, y)$ (Eq. (37)).
 - `hairpinBarrier`, `hairpinBarrier_contDiff_three`, `fHairpin`,
   `fHairpin_contDiff_three`: fourth-order barrier $b$ and globally $C^3$ hairpin turn objective
-  (`\label{eqn:hairpin_function}`).
+  (Eq. (39)).
 - `fSlalom`, `slalom_printed_y0_discrepancy`, `fSlalomCorrected`,
   `slalom_corrected_branches_agree_at_zero`, `fSlalomCorrected_continuous`,
   `fSlalomCorrected_contDiffOn_ne_zero`, `fSlalomCorrected_not_differentiableAt_zero`: literal
-  and shift-corrected slalom functions (`\label{eqn:slalom_function}`).
+  and shift-corrected slalom functions (Eq. (40)).
 
 ## Source correspondence
 
-- `ARp.tex`: Example 1 (`\label{exp:harpin_slalom}`, lines 43–58).
-- `appendix.tex`: Section A.4 (`\label{sec:slalom_hairpin}`,
-  lines 112–158), `\label{eqn:slalom_step_function}`, `\label{eqn:hairpin_function}`,
-  `\label{eqn:slalom_function}`.
+- `ARp.tex`: Example 1.1 (`lines 43–58`).
+- `appendix.tex`: Appendix A.4 (`lines 112–158`), Eq. (37), Eq. (39), Eq. (40).
 
 ## Formalization notes
 
-- In `\label{eqn:slalom_function}`, the printed $y \le 0$ branch writes
+- In Eq. (40) (`appendix.tex:150-152`), the printed $y \le 0$ branch writes
   $g(x + 1 - 2\lfloor (x + 1) / 2 \rfloor, y) + 2\lfloor (x + 1) / 2 \rfloor$, whose first
   argument ranges over $[0, 2)$ rather than $[-1, 1]$ (for instance $3 / 2 \notin [-1, 1]$ at
   $x = 1 / 2$) and evaluates to $1$ at $(x, y) = (0, 0)$ whereas the $y \ge 0$ branch evaluates

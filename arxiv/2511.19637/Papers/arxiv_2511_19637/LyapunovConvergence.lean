@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Nilsson, Anton Åkerman, Pontus Giselsson,
-   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v1),
+   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v2),
    https://arxiv.org/abs/2511.19637. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ proofs over $\partial\mathcal{F} \times \mathcal{A}$, tightness counterexamples 
 $\partial\mathcal{F} \times \partial\mathcal{F}$, main characterization theorem, and
 one-dimensional maximal-monotone corollary (via one-dimensional Rockafellar cyclic monotonicity)
 from Sections 3 and 4 of Max Nilsson, Anton Åkerman, and Pontus Giselsson,
-"Extending Douglas-Rachford Splitting for Convex Optimization" (`arXiv:2511.19637v1`).
+"Extending Douglas-Rachford Splitting for Convex Optimization" (`arXiv:2511.19637v2`).
 
 ## Main declarations
 
@@ -45,7 +45,8 @@ from Sections 3 and 4 of Max Nilsson, Anton Åkerman, and Pontus Giselsson,
   `lyapunov_telescoping_bound_S1`, `lyapunov_telescoping_bound_S2`, `summable_lyapunovR1_S1`,
   `summable_lyapunovI_S1`, `summable_lyapunovR2_S2`, `summable_lyapunovI_S2`,
   `tendsto_edrX1Seq_sub_edrX2Seq_zero`, `tendsto_edrU1Seq_add_edrU2Seq_zero`,
-  `isBounded_edrSequences`, `tendsto_lyapunovQ1_S1`, `tendsto_lyapunovQ2_S2`.
+  `isBounded_edrSequences`, `tendsto_lyapunovQ1_S1`, `tendsto_lyapunovQ2_S2`,
+  `tendsto_lyapunovQ1`, `tendsto_lyapunovQ2`.
 - **Weak convergence (Proposition 4.3)**:
   `convergesUnconditionally_subdifferential_maximalMonotone_of_mem_union`.
 - **Tightness counterexamples and main theorem (Proposition 4.4, Theorem 3.3)**:
@@ -61,18 +62,18 @@ from Sections 3 and 4 of Max Nilsson, Anton Åkerman, and Pontus Giselsson,
 
 Anchored to `sections/`:
 - `4_Lyapunov_Analysis.tex`:
-  - `\label{prp::analysis}`: `lyapunov_telescoping_bound_S1`, `lyapunov_telescoping_bound_S2`,
+  - Proposition 4.2: `lyapunov_telescoping_bound_S1`, `lyapunov_telescoping_bound_S2`,
     `summable_lyapunovR1_S1`, `summable_lyapunovI_S1`, `summable_lyapunovR2_S2`,
     `summable_lyapunovI_S2`, `tendsto_edrX1Seq_sub_edrX2Seq_zero`,
     `tendsto_edrU1Seq_add_edrU2Seq_zero`, `isBounded_edrSequences`, `tendsto_lyapunovQ1_S1`,
-    `tendsto_lyapunovQ2_S2`.
-  - `\label{prp::weak_convergence}`:
+    `tendsto_lyapunovQ2_S2`, `tendsto_lyapunovQ1`, `tendsto_lyapunovQ2`.
+  - Proposition 4.3:
     `convergesUnconditionally_subdifferential_maximalMonotone_of_mem_union`.
-  - `\label{prp::counters}`: `mem_union_of_convergesUnconditionally_subdifferential`.
+  - Proposition 4.4: `mem_union_of_convergesUnconditionally_subdifferential`.
 - `3_Problem_setting.tex`:
-  - `\label{thm::main_theorem}`: `convergesUnconditionally_subdifferential_iff`,
+  - Theorem 3.3: `convergesUnconditionally_subdifferential_iff`,
     `uncondConvRegion_subdifferential_eq`.
-  - `\label{cor::main_corollary}` and 1D Hilbert remark:
+  - Corollary 3.1 and 1D Hilbert remark:
     `maximalMonotoneSet_real_eq_subdifferentialOpSet`, `uncondConvRegion_real_maximalMonotone_eq`,
     `maximalMonotoneSet_finrank_one_eq_subdifferentialOpSet`,
     `uncondConvRegion_finrank_one_maximalMonotone_eq`.
@@ -82,7 +83,7 @@ Anchored to `sections/`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Matrix Set Topology
 open scoped InnerProductSpace NNReal
@@ -584,6 +585,64 @@ theorem tendsto_lyapunovQ2_S2 {f : H → EReal} {B : H → Set H}
       (2 * α * (α / β - 1)))
   refine ⟨L, le_ciInf fun k ↦ (lyapunov_equality_S2 hf hB z₀ hS2 hfix k).1, ?_⟩
   simpa [L, lyapunovV2_def] using hlim
+
+/-- Convergence of the first Lyapunov quadratic term $Q_k^{(1)}$ across $S^{(1)} \cup S^{(2)}$
+to a finite nonnegative limit (Proposition 4.2(iv)). -/
+theorem tendsto_lyapunovQ1 {f : H → EReal} {B : H → Set H}
+    (hf : VariationalAnalysis.InGamma0 f) (hB : MonotoneOperator.IsMaximalMonotone B)
+    (z₀ : H) {α β θ : ℝ} (hU : (α, β, θ) ∈ paramRegionS1 ∪ paramRegionS2) {xStar zStar : H}
+    (hfix : (xStar, xStar, zStar) ∈ extendedDRFix (TauCeti.subdifferential (innerₗ H) f) B α β) :
+    ∃ L : ℝ, 0 ≤ L ∧ Tendsto (fun k ↦
+        lyapunovQ1 (TauCeti.subdifferential (innerₗ H) f) B z₀ xStar zStar α β θ k)
+      atTop (𝓝 L) := by
+  rcases hU with hS1 | hS2
+  · exact tendsto_lyapunovQ1_S1 hf hB z₀ hS1 hfix
+  · obtain ⟨L, hL0, hQ2⟩ := tendsto_lyapunovQ2_S2 hf hB z₀ hS2 hfix
+    have hV2 : Tendsto (fun k ↦ lyapunovV2 f B z₀ xStar zStar α β θ k) atTop (𝓝 L) := by
+      have h := hQ2.add
+        ((tendsto_subgradientBregman_fix_zero hf hB z₀ (Or.inr hS2) hfix).2.const_mul
+          (2 * α * (α / β - 1)))
+      simpa only [lyapunovV2_def, mul_zero, add_zero] using h
+    have hV1 : Tendsto (fun k ↦ lyapunovV1 f B z₀ xStar zStar α β θ k) atTop (𝓝 L) :=
+      hV2.congr fun k ↦ (lyapunovV1_eq_lyapunovV2 f B z₀ xStar zStar hS2.1.ne'
+        (ne_four_mul_div_of_mem_union (Or.inr hS2)) k).symm
+    have hQ1 : Tendsto (fun k ↦
+        lyapunovQ1 (TauCeti.subdifferential (innerₗ H) f) B z₀ xStar zStar α β θ k)
+        atTop (𝓝 L) := by
+      have h := hV1.sub
+        ((tendsto_subgradientBregman_fix_zero hf hB z₀ (Or.inr hS2) hfix).1.const_mul
+          (2 * α * (1 - α / β)))
+      simpa only [lyapunovV1_def, add_sub_cancel_right, mul_zero, sub_zero] using h
+    exact ⟨L, hL0, hQ1⟩
+
+/-- Convergence of the second Lyapunov quadratic term $Q_k^{(2)}$ across $S^{(1)} \cup S^{(2)}$
+to a finite nonnegative limit (Proposition 4.2(iv)). -/
+theorem tendsto_lyapunovQ2 {f : H → EReal} {B : H → Set H}
+    (hf : VariationalAnalysis.InGamma0 f) (hB : MonotoneOperator.IsMaximalMonotone B)
+    (z₀ : H) {α β θ : ℝ} (hU : (α, β, θ) ∈ paramRegionS1 ∪ paramRegionS2) {xStar zStar : H}
+    (hfix : (xStar, xStar, zStar) ∈ extendedDRFix (TauCeti.subdifferential (innerₗ H) f) B α β) :
+    ∃ L : ℝ, 0 ≤ L ∧ Tendsto (fun k ↦
+        lyapunovQ2 (TauCeti.subdifferential (innerₗ H) f) B z₀ xStar zStar α β θ k)
+      atTop (𝓝 L) := by
+  rcases hU with hS1 | hS2
+  · obtain ⟨L, hL0, hQ1⟩ := tendsto_lyapunovQ1_S1 hf hB z₀ hS1 hfix
+    have hV1 : Tendsto (fun k ↦ lyapunovV1 f B z₀ xStar zStar α β θ k) atTop (𝓝 L) := by
+      have h := hQ1.add
+        ((tendsto_subgradientBregman_fix_zero hf hB z₀ (Or.inl hS1) hfix).1.const_mul
+          (2 * α * (1 - α / β)))
+      simpa only [lyapunovV1_def, mul_zero, add_zero] using h
+    have hV2 : Tendsto (fun k ↦ lyapunovV2 f B z₀ xStar zStar α β θ k) atTop (𝓝 L) :=
+      hV1.congr fun k ↦ lyapunovV1_eq_lyapunovV2 f B z₀ xStar zStar hS1.1.ne'
+        (ne_four_mul_div_of_mem_union (Or.inl hS1)) k
+    have hQ2 : Tendsto (fun k ↦
+        lyapunovQ2 (TauCeti.subdifferential (innerₗ H) f) B z₀ xStar zStar α β θ k)
+        atTop (𝓝 L) := by
+      have h := hV2.sub
+        ((tendsto_subgradientBregman_fix_zero hf hB z₀ (Or.inl hS1) hfix).2.const_mul
+          (2 * α * (α / β - 1)))
+      simpa only [lyapunovV2_def, add_sub_cancel_right, mul_zero, sub_zero] using h
+    exact ⟨L, hL0, hQ2⟩
+  · exact tendsto_lyapunovQ2_S2 hf hB z₀ hS2 hfix
 
 end LyapunovAnalysis
 

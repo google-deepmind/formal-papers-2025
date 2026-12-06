@@ -82,7 +82,7 @@ Preliminaries section of Debanjana Kundu and Katharina Mueller,
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix TauCeti
 
@@ -92,58 +92,73 @@ namespace Papers.arxiv_2508_15677
 
 section SerreGraphs
 
+/-- A Serre graph is locally finite when every vertex has finitely many incident darts. -/
+class LocallyFinite (Γ : SerreGraph) : Prop where
+  /-- Every vertex has finitely many darts issuing from it. -/
+  finite_incident : ∀ v : Γ.V, {e : Γ.E | Γ.src e = v}.Finite
+
+/-- Every Serre graph with finitely many darts is locally finite. -/
+instance instLocallyFinite_of_finite (Γ : SerreGraph) [Finite Γ.E] : LocallyFinite Γ where
+  finite_incident _ := Set.toFinite _
+
 /-- The finset of darts in `Γ` whose initial vertex is `v`. -/
-noncomputable def incidentDarts (Γ : SerreGraph) [Fintype Γ.E] (v : Γ.V) : Finset Γ.E := by
-  classical
-  exact Finset.univ.filter fun e ↦ Γ.src e = v
+noncomputable def incidentDarts (Γ : SerreGraph) [LocallyFinite Γ] (v : Γ.V) : Finset Γ.E :=
+  (LocallyFinite.finite_incident v).toFinset
 
 @[simp, grind =]
-theorem mem_incidentDarts {Γ : SerreGraph} [Fintype Γ.E] {v : Γ.V} {e : Γ.E} :
+theorem mem_incidentDarts {Γ : SerreGraph} [LocallyFinite Γ] {v : Γ.V} {e : Γ.E} :
     e ∈ incidentDarts Γ v ↔ Γ.src e = v := by
-  classical
   simp [incidentDarts]
 
-/-- The valency (out-degree) of a vertex `v` in a Serre graph `Γ`. -/
-noncomputable def valency (Γ : SerreGraph) [Fintype Γ.E] (v : Γ.V) : ℕ :=
+/-- The valency (out-degree) of a vertex `v` in a locally finite Serre graph `Γ`. -/
+@[expose] noncomputable def valency (Γ : SerreGraph) [LocallyFinite Γ] (v : Γ.V) : ℕ :=
   (incidentDarts Γ v).card
 
-theorem valency_def (Γ : SerreGraph) [Fintype Γ.E] (v : Γ.V) :
+theorem valency_def (Γ : SerreGraph) [LocallyFinite Γ] (v : Γ.V) :
     valency Γ v = (incidentDarts Γ v).card := rfl
 
 /-- The finset of undirected loop edges at a vertex `v`. -/
-noncomputable def undirectedLoopsAt (Γ : SerreGraph) [Fintype Γ.E]
+noncomputable def undirectedLoopsAt (Γ : SerreGraph) [LocallyFinite Γ]
     (v : Γ.V) : Finset Γ.Edge := by
   classical
-  exact (Finset.univ.image Γ.edge).filter fun q ↦ Γ.edgeEnds q = s(v, v)
+  exact ((incidentDarts Γ v).image Γ.edge).filter fun q ↦ Γ.edgeEnds q = s(v, v)
 
 @[simp, grind =]
-theorem mem_undirectedLoopsAt {Γ : SerreGraph} [Fintype Γ.E]
+theorem mem_undirectedLoopsAt {Γ : SerreGraph} [LocallyFinite Γ]
     {v : Γ.V} {q : Γ.Edge} :
     q ∈ undirectedLoopsAt Γ v ↔ Γ.edgeEnds q = s(v, v) := by
   classical
-  simp only [undirectedLoopsAt, Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and,
+  simp only [undirectedLoopsAt, Finset.mem_filter, Finset.mem_image, mem_incidentDarts,
     and_iff_right_iff_imp]
-  intro _
-  exact Γ.edge_surjective q
+  intro hq
+  obtain ⟨e, rfl⟩ := Γ.edge_surjective q
+  rw [Γ.edgeEnds_edge] at hq
+  rcases Sym2.eq_iff.mp hq with ⟨hs, _⟩ | ⟨hs, _⟩
+  · exact ⟨e, hs, rfl⟩
+  · exact ⟨e, hs, rfl⟩
 
 /-- The finset of undirected edges joining `u` and `v`. -/
-noncomputable def undirectedEdgesBetween (Γ : SerreGraph) [Fintype Γ.E]
+noncomputable def undirectedEdgesBetween (Γ : SerreGraph) [LocallyFinite Γ]
     (u v : Γ.V) : Finset Γ.Edge := by
   classical
-  exact (Finset.univ.image Γ.edge).filter fun q ↦ Γ.edgeEnds q = s(u, v)
+  exact ((incidentDarts Γ u).image Γ.edge).filter fun q ↦ Γ.edgeEnds q = s(u, v)
 
 @[simp, grind =]
-theorem mem_undirectedEdgesBetween {Γ : SerreGraph} [Fintype Γ.E]
+theorem mem_undirectedEdgesBetween {Γ : SerreGraph} [LocallyFinite Γ]
     {u v : Γ.V} {q : Γ.Edge} :
     q ∈ undirectedEdgesBetween Γ u v ↔ Γ.edgeEnds q = s(u, v) := by
   classical
-  simp only [undirectedEdgesBetween, Finset.mem_filter, Finset.mem_image, Finset.mem_univ,
-    true_and, and_iff_right_iff_imp]
-  intro _
-  exact Γ.edge_surjective q
+  simp only [undirectedEdgesBetween, Finset.mem_filter, Finset.mem_image, mem_incidentDarts,
+    and_iff_right_iff_imp]
+  intro hq
+  obtain ⟨e, rfl⟩ := Γ.edge_surjective q
+  rw [Γ.edgeEnds_edge] at hq
+  rcases Sym2.eq_iff.mp hq with ⟨hs, _⟩ | ⟨_, ht⟩
+  · exact ⟨e, hs, rfl⟩
+  · exact ⟨Γ.rev e, by simpa using ht, Γ.edge_rev e⟩
 
 /-- Undirected edges between `u` and `v` agree with undirected edges between `v` and `u`. -/
-theorem undirectedEdgesBetween_symm (Γ : SerreGraph) [Fintype Γ.E]
+theorem undirectedEdgesBetween_symm (Γ : SerreGraph) [LocallyFinite Γ]
     (u v : Γ.V) :
     undirectedEdgesBetween Γ u v = undirectedEdgesBetween Γ v u := by
   ext q
@@ -151,7 +166,7 @@ theorem undirectedEdgesBetween_symm (Γ : SerreGraph) [Fintype Γ.E]
 
 /-- Undirected edges from `v` to `v` coincide with undirected loops at `v`. -/
 @[simp]
-theorem undirectedEdgesBetween_self (Γ : SerreGraph) [Fintype Γ.E]
+theorem undirectedEdgesBetween_self (Γ : SerreGraph) [LocallyFinite Γ]
     (v : Γ.V) :
     undirectedEdgesBetween Γ v v = undirectedLoopsAt Γ v := by
   ext q
@@ -162,7 +177,7 @@ theorem hom_map_tgt {Γ Δ : SerreGraph} (f : Γ.Hom Δ) (e : Γ.E) :
     Δ.tgt (f.mapE e) = f.mapV (Γ.tgt e) :=
   @SerreGraph.Hom.map_tgt Γ Δ f e
 
-private lemma card_loopDarts_eq_two_mul_loops (Γ : SerreGraph) [Fintype Γ.E]
+private lemma card_loopDarts_eq_two_mul_loops (Γ : SerreGraph) [LocallyFinite Γ]
     [DecidableEq Γ.V] (v : Γ.V) :
     ((incidentDarts Γ v).filter fun e ↦ Γ.tgt e = v).card =
       2 * (undirectedLoopsAt Γ v).card := by
@@ -196,7 +211,7 @@ private lemma card_loopDarts_eq_two_mul_loops (Γ : SerreGraph) [Fintype Γ.E]
 
 /-- The number of darts incident from `v` equals twice the number of undirected loops at `v`
 plus the number of non-loop darts incident from `v`. -/
-theorem card_incidentDarts_eq_two_mul_loops_add_nonloops (Γ : SerreGraph) [Fintype Γ.E]
+theorem card_incidentDarts_eq_two_mul_loops_add_nonloops (Γ : SerreGraph) [LocallyFinite Γ]
     [DecidableEq Γ.V] (v : Γ.V) :
     (incidentDarts Γ v).card = 2 * (undirectedLoopsAt Γ v).card +
       ((incidentDarts Γ v).filter fun e ↦ Γ.tgt e ≠ v).card := by
@@ -207,7 +222,7 @@ theorem card_incidentDarts_eq_two_mul_loops_add_nonloops (Γ : SerreGraph) [Fint
 
 /-- For distinct vertices `u ≠ v`, the darts from `u` to `v` are in bijection with the
 undirected edges joining `u` and `v`. -/
-theorem card_darts_between_eq_undirectedEdgesBetween (Γ : SerreGraph) [Fintype Γ.E]
+theorem card_darts_between_eq_undirectedEdgesBetween (Γ : SerreGraph) [LocallyFinite Γ]
     [DecidableEq Γ.V] {u v : Γ.V} (huv : u ≠ v) :
     ((incidentDarts Γ u).filter fun e ↦ Γ.tgt e = v).card =
       (undirectedEdgesBetween Γ u v).card := by
@@ -242,7 +257,7 @@ section Jacobians
 abbrev Divisor (Γ : SerreGraph) := Γ.V →₀ ℤ
 
 /-- The degree homomorphism `Divisor Γ →+ ℤ`. -/
-noncomputable def degHom (Γ : SerreGraph) : Divisor Γ →+ ℤ :=
+@[expose] noncomputable def degHom (Γ : SerreGraph) : Divisor Γ →+ ℤ :=
   Finsupp.liftAddHom fun _ : Γ.V ↦ AddMonoidHom.id ℤ
 
 @[simp, grind =]
@@ -254,7 +269,7 @@ theorem degHom_single (Γ : SerreGraph) (v : Γ.V) (a : ℤ) :
   Finsupp.liftAddHom_apply_single _ v a
 
 /-- The subgroup of degree-zero divisors on `Γ`. -/
-noncomputable def DivisorZero (Γ : SerreGraph) : AddSubgroup (Divisor Γ) :=
+@[expose] noncomputable def DivisorZero (Γ : SerreGraph) : AddSubgroup (Divisor Γ) :=
   (degHom Γ).ker
 
 @[simp, grind =]
@@ -265,7 +280,7 @@ theorem mem_divisorZero_iff {Γ : SerreGraph} {D : Divisor Γ} :
 abbrev MeromorphicFun (Γ : SerreGraph) := Γ.V →₀ ℤ
 
 /-- The discrete Laplacian entry `ρ_v(v₀)` at vertices `v` and `v₀`. -/
-noncomputable def rhoCoeff (Γ : SerreGraph) [Fintype Γ.E] [DecidableEq Γ.V]
+@[expose] noncomputable def rhoCoeff (Γ : SerreGraph) [LocallyFinite Γ] [DecidableEq Γ.V]
     (v v₀ : Γ.V) : ℤ :=
   if v = v₀ then
     (valency Γ v₀ : ℤ) - 2 * ((undirectedLoopsAt Γ v₀).card : ℤ)
@@ -273,7 +288,7 @@ noncomputable def rhoCoeff (Γ : SerreGraph) [Fintype Γ.E] [DecidableEq Γ.V]
     -((undirectedEdgesBetween Γ v v₀).card : ℤ)
 
 /-- The principal divisor associated to the indicator function of a single vertex `v₀`. -/
-noncomputable def divSingle (Γ : SerreGraph) [Fintype Γ.E] [DecidableEq Γ.V]
+noncomputable def divSingle (Γ : SerreGraph) [LocallyFinite Γ] [DecidableEq Γ.V]
     (v₀ : Γ.V) : Divisor Γ :=
   Finsupp.onFinset (insert v₀ ((incidentDarts Γ v₀).image Γ.tgt))
     (fun v ↦ rhoCoeff Γ v v₀) (fun v hv ↦ by
@@ -298,25 +313,25 @@ noncomputable def divSingle (Γ : SerreGraph) [Fintype Γ.E] [DecidableEq Γ.V]
       exact hv (by simp [rhoCoeff, hne, hempty]))
 
 @[simp]
-theorem divSingle_apply (Γ : SerreGraph) [Fintype Γ.E] [DecidableEq Γ.V]
+theorem divSingle_apply (Γ : SerreGraph) [LocallyFinite Γ] [DecidableEq Γ.V]
     (v v₀ : Γ.V) :
     divSingle Γ v₀ v = rhoCoeff Γ v v₀ :=
   Finsupp.onFinset_apply ..
 
 /-- The principal-divisor homomorphism `div : MeromorphicFun Γ →+ Divisor Γ`. -/
-noncomputable def divHom (Γ : SerreGraph) [Fintype Γ.E] [DecidableEq Γ.V] :
+noncomputable def divHom (Γ : SerreGraph) [LocallyFinite Γ] [DecidableEq Γ.V] :
     MeromorphicFun Γ →+ Divisor Γ :=
   (Finsupp.linearCombination ℤ (divSingle Γ)).toAddMonoidHom
 
 @[simp]
-theorem divHom_single_apply (Γ : SerreGraph) [Fintype Γ.E] [DecidableEq Γ.V]
+theorem divHom_single_apply (Γ : SerreGraph) [LocallyFinite Γ] [DecidableEq Γ.V]
     (v v₀ : Γ.V) :
     divHom Γ (Finsupp.single v₀ 1) v = rhoCoeff Γ v v₀ := by
   simp [divHom]
 
 /-- The principal divisor of the indicator `ψ_{v₀}` equals the sum of `v₀ - t(e)` over all
 darts `e` starting at `v₀`. -/
-theorem divHom_single_eq_sum_darts (Γ : SerreGraph) [Fintype Γ.E] [DecidableEq Γ.V]
+theorem divHom_single_eq_sum_darts (Γ : SerreGraph) [LocallyFinite Γ] [DecidableEq Γ.V]
     (v₀ : Γ.V) :
     divHom Γ (Finsupp.single v₀ 1) =
       ∑ e ∈ incidentDarts Γ v₀, (Finsupp.single v₀ 1 - Finsupp.single (Γ.tgt e) 1) := by
@@ -342,7 +357,7 @@ theorem divHom_single_eq_sum_darts (Γ : SerreGraph) [Fintype Γ.E] [DecidableEq
     rw [hsum, Finset.sum_boole, undirectedEdgesBetween_symm Γ v v₀,
       ← card_darts_between_eq_undirectedEdgesBetween Γ hne]
 
-private lemma divHom_congr_decidableEq (Γ : SerreGraph) [Fintype Γ.E]
+private lemma divHom_congr_decidableEq (Γ : SerreGraph) [LocallyFinite Γ]
     (dV₁ dV₂ : DecidableEq Γ.V) (f : MeromorphicFun Γ) :
     @divHom Γ _ dV₁ f = @divHom Γ _ dV₂ f := by
   induction f using Finsupp.induction_linear with
@@ -353,7 +368,7 @@ private lemma divHom_congr_decidableEq (Γ : SerreGraph) [Fintype Γ.E]
       @divHom_single_eq_sum_darts Γ _ dV₁ v₀, @divHom_single_eq_sum_darts Γ _ dV₂ v₀]
 
 /-- Every principal divisor has degree zero. -/
-theorem degHom_divHom_eq_zero (Γ : SerreGraph) [Fintype Γ.E] [DecidableEq Γ.V]
+theorem degHom_divHom_eq_zero (Γ : SerreGraph) [LocallyFinite Γ] [DecidableEq Γ.V]
     (f : MeromorphicFun Γ) :
     degHom Γ (divHom Γ f) = 0 := by
   induction f using Finsupp.induction_linear with
@@ -369,13 +384,13 @@ theorem degHom_divHom_eq_zero (Γ : SerreGraph) [Fintype Γ.E] [DecidableEq Γ.V
     rw [hterm, smul_zero]
 
 /-- The subgroup of principal divisors on `Γ`. -/
-noncomputable def principalDivisors (Γ : SerreGraph) [Fintype Γ.E] :
+@[expose] noncomputable def principalDivisors (Γ : SerreGraph) [LocallyFinite Γ] :
     AddSubgroup (Divisor Γ) := by
   classical
   exact (divHom Γ).range
 
 @[simp]
-theorem range_divHom (Γ : SerreGraph) [Fintype Γ.E] [DecidableEq Γ.V] :
+theorem range_divHom (Γ : SerreGraph) [LocallyFinite Γ] [DecidableEq Γ.V] :
     (divHom Γ).range = principalDivisors Γ := by
   classical
   ext D
@@ -383,46 +398,46 @@ theorem range_divHom (Γ : SerreGraph) [Fintype Γ.E] [DecidableEq Γ.V] :
   constructor <;> rintro ⟨f, rfl⟩ <;> exact ⟨f, divHom_congr_decidableEq Γ _ _ f⟩
 
 /-- Every principal divisor lies in `DivisorZero Γ`. -/
-theorem principalDivisors_le_divisorZero (Γ : SerreGraph) [Fintype Γ.E] :
+theorem principalDivisors_le_divisorZero (Γ : SerreGraph) [LocallyFinite Γ] :
     principalDivisors Γ ≤ DivisorZero Γ := by
   classical
   rintro D ⟨f, rfl⟩
   exact degHom_divHom_eq_zero Γ f
 
 /-- The subgroup of principal divisors inside `DivisorZero Γ`. -/
-noncomputable def principalDivisorsZero (Γ : SerreGraph) [Fintype Γ.E] :
+@[expose] noncomputable def principalDivisorsZero (Γ : SerreGraph) [LocallyFinite Γ] :
     AddSubgroup (DivisorZero Γ) :=
   (principalDivisors Γ).comap (DivisorZero Γ).subtype
 
 @[simp, grind =]
-theorem mem_principalDivisorsZero_iff {Γ : SerreGraph} [Fintype Γ.E] {D : DivisorZero Γ} :
+theorem mem_principalDivisorsZero_iff {Γ : SerreGraph} [LocallyFinite Γ] {D : DivisorZero Γ} :
     D ∈ principalDivisorsZero Γ ↔ (D : Divisor Γ) ∈ principalDivisors Γ :=
   AddSubgroup.mem_comap
 
 /-- The Picard group `Pic(Γ) = Div(Γ) / Pr(Γ)`. -/
-abbrev PicardGroup (Γ : SerreGraph) [Fintype Γ.E] :=
+abbrev PicardGroup (Γ : SerreGraph) [LocallyFinite Γ] :=
   Divisor Γ ⧸ principalDivisors Γ
 
 /-- The Jacobian group `Jac(Γ) = Div⁰(Γ) / Pr(Γ)`. -/
-abbrev JacobianGroup (Γ : SerreGraph) [Fintype Γ.E] :=
+abbrev JacobianGroup (Γ : SerreGraph) [LocallyFinite Γ] :=
   DivisorZero Γ ⧸ principalDivisorsZero Γ
 
 /-- The degree homomorphism on `PicardGroup Γ`. -/
-noncomputable def picardDegHom (Γ : SerreGraph) [Fintype Γ.E] : PicardGroup Γ →+ ℤ :=
+@[expose] noncomputable def picardDegHom (Γ : SerreGraph) [LocallyFinite Γ] : PicardGroup Γ →+ ℤ :=
   QuotientAddGroup.lift (principalDivisors Γ) (degHom Γ) fun _ hD ↦
     principalDivisors_le_divisorZero Γ hD
 
 @[simp]
-theorem picardDegHom_mk (Γ : SerreGraph) [Fintype Γ.E] (D : Divisor Γ) :
+theorem picardDegHom_mk (Γ : SerreGraph) [LocallyFinite Γ] (D : Divisor Γ) :
     picardDegHom Γ (QuotientAddGroup.mk D) = degHom Γ D := rfl
 
 /-- The canonical embedding `JacobianGroup Γ →+ PicardGroup Γ`. -/
-noncomputable def jacobianToPicard (Γ : SerreGraph) [Fintype Γ.E] :
+@[expose] noncomputable def jacobianToPicard (Γ : SerreGraph) [LocallyFinite Γ] :
     JacobianGroup Γ →+ PicardGroup Γ :=
   QuotientAddGroup.map (principalDivisorsZero Γ) (principalDivisors Γ)
     (DivisorZero Γ).subtype (fun _ h ↦ h)
 
-theorem jacobianToPicard_injective (Γ : SerreGraph) [Fintype Γ.E] :
+theorem jacobianToPicard_injective (Γ : SerreGraph) [LocallyFinite Γ] :
     Function.Injective (jacobianToPicard Γ) := by
   rw [injective_iff_map_eq_zero]
   intro x hx
@@ -436,7 +451,7 @@ private def toGraphVertexEquiv (Γ : SerreGraph) : Γ.V ≃ Γ.toGraph.vertexSet
   left_inv _ := rfl
   right_inv _ := rfl
 
-private lemma toGraph_weightedLaplacian_eq_rhoCoeff (Γ : SerreGraph) [Fintype Γ.E]
+private lemma toGraph_weightedLaplacian_eq_rhoCoeff (Γ : SerreGraph) [Finite Γ.E]
     [DecidableEq Γ.V] :
     let _ : Finite Γ.Edge := Finite.of_surjective Γ.edge Γ.edge_surjective
     let _ : Finite Γ.toGraph.edgeSet := Subtype.finite
@@ -445,6 +460,7 @@ private lemma toGraph_weightedLaplacian_eq_rhoCoeff (Γ : SerreGraph) [Fintype �
       Matrix.of (fun u v ↦ rhoCoeff Γ u v) := by
   classical
   let _ : Finite Γ.Edge := Finite.of_surjective Γ.edge Γ.edge_surjective
+  let _ : Fintype Γ.Edge := Fintype.ofFinite Γ.Edge
   let _ : Finite Γ.toGraph.edgeSet := Subtype.finite
   let eV := toGraphVertexEquiv Γ
   ext u v
@@ -515,7 +531,7 @@ private lemma toGraph_weightedLaplacian_eq_rhoCoeff (Γ : SerreGraph) [Fintype �
 
 /-- For a finite connected Serre graph `Γ`, the cardinality of `JacobianGroup Γ` equals the
 number of spanning trees of `Γ.toGraph`. -/
-theorem natCard_jacobianGroup_eq_spanningTreeCount (Γ : SerreGraph) [Finite Γ.V] [Fintype Γ.E]
+theorem natCard_jacobianGroup_eq_spanningTreeCount (Γ : SerreGraph) [Finite Γ.V] [Finite Γ.E]
     (hconn : Γ.Connected) :
     Nat.card (JacobianGroup Γ) = Γ.toGraph.spanningTreeCount := by
   classical
@@ -680,7 +696,7 @@ section GroupActionsAndCovers
 
 /-- A group homomorphism `φ : G →* Γ.Aut` acts without inversion when no group element maps any
 dart to its reverse. -/
-def ActsWithoutInversion {G : Type*} [Group G] {Γ : SerreGraph} (φ : G →* Γ.Aut) : Prop :=
+@[expose] def ActsWithoutInversion {G : Type*} [Group G] {Γ : SerreGraph} (φ : G →* Γ.Aut) : Prop :=
   ∀ (g : G) (e : Γ.E), φ g • e ≠ Γ.rev e
 
 @[simp, grind =]
@@ -688,7 +704,7 @@ theorem actsWithoutInversion_iff {G : Type*} [Group G] {Γ : SerreGraph} (φ : G
     ActsWithoutInversion φ ↔ ∀ (g : G) (e : Γ.E), φ g • e ≠ Γ.rev e := Iff.rfl
 
 /-- The `ℤ`-linear representation of `G` on `Divisor Γ` induced by `φ : G →* Γ.Aut`. -/
-noncomputable def divisorRep {G : Type*} [Group G] {Γ : SerreGraph} (φ : G →* Γ.Aut) :
+@[expose] noncomputable def divisorRep {G : Type*} [Group G] {Γ : SerreGraph} (φ : G →* Γ.Aut) :
     Representation ℤ G (Divisor Γ) where
   toFun g := Finsupp.lmapDomain ℤ ℤ (φ g • ·)
   map_one' := by
@@ -713,7 +729,7 @@ theorem degHom_divisorRep {G : Type*} [Group G] {Γ : SerreGraph} (φ : G →* �
   | add D₁ D₂ h₁ h₂ => rw [map_add, map_add, h₁, h₂, map_add]
   | single v c => simp
 
-theorem divisorRep_divHom_single {G : Type*} [Group G] {Γ : SerreGraph} [Fintype Γ.E]
+theorem divisorRep_divHom_single {G : Type*} [Group G] {Γ : SerreGraph} [LocallyFinite Γ]
     [DecidableEq Γ.V] (φ : G →* Γ.Aut) (g : G) (v₀ : Γ.V) :
     divisorRep φ g (divHom Γ (Finsupp.single v₀ 1)) =
       divHom Γ (Finsupp.single (φ g • v₀) 1) := by
@@ -727,7 +743,7 @@ theorem divisorRep_divHom_single {G : Type*} [Group G] {Γ : SerreGraph} [Fintyp
     rw [mem_incidentDarts, SerreGraph.Aut.src_smul, he', inv_smul_smul]
   · simp [SerreGraph.Aut.tgt_smul]
 
-theorem divisorRep_mem_principalDivisors {G : Type*} [Group G] {Γ : SerreGraph} [Fintype Γ.E]
+theorem divisorRep_mem_principalDivisors {G : Type*} [Group G] {Γ : SerreGraph} [LocallyFinite Γ]
     (φ : G →* Γ.Aut) (g : G) {D : Divisor Γ} (hD : D ∈ principalDivisors Γ) :
     divisorRep φ g D ∈ principalDivisors Γ := by
   classical
@@ -749,7 +765,7 @@ noncomputable def instModuleMonoidAlgebraDivisor {G : Type*} [Group G] {Γ : Ser
   Module.compHom (Divisor Γ) (Representation.asAlgebraHom (divisorRep φ)).toRingHom
 
 /-- The `ℤ`-linear representation of `G` on `DivisorZero Γ` induced by `φ : G →* Γ.Aut`. -/
-noncomputable def divisorZeroRep {G : Type*} [Group G] {Γ : SerreGraph} (φ : G →* Γ.Aut) :
+@[expose] noncomputable def divisorZeroRep {G : Type*} [Group G] {Γ : SerreGraph} (φ : G →* Γ.Aut) :
     Representation ℤ G (DivisorZero Γ) :=
   (divisorRep φ).subrepresentation (DivisorZero Γ).toIntSubmodule fun g D hD ↦ by
     change degHom Γ (divisorRep φ g D) = 0
@@ -763,7 +779,7 @@ noncomputable def instModuleMonoidAlgebraDivisorZero {G : Type*} [Group G] {Γ :
   Module.compHom (DivisorZero Γ) (Representation.asAlgebraHom (divisorZeroRep φ)).toRingHom
 
 /-- The induced `ℤ`-linear representation of `G` on `PicardGroup Γ`. -/
-noncomputable def picardRep {G : Type*} [Group G] {Γ : SerreGraph} [Fintype Γ.E]
+@[expose] noncomputable def picardRep {G : Type*} [Group G] {Γ : SerreGraph} [LocallyFinite Γ]
     (φ : G →* Γ.Aut) : Representation ℤ G (PicardGroup Γ) :=
   (divisorRep φ).quotient (principalDivisors Γ).toIntSubmodule fun g _ hD ↦
     divisorRep_mem_principalDivisors φ g hD
@@ -772,13 +788,13 @@ noncomputable def picardRep {G : Type*} [Group G] {Γ : SerreGraph} [Fintype Γ.
 without inversion. -/
 @[instance_reducible]
 noncomputable def instModuleMonoidAlgebraPicardGroup {G : Type*} [Group G] {Γ : SerreGraph}
-    [Fintype Γ.E] (φ : G →* Γ.Aut) (hφ : ActsWithoutInversion φ) :
+    [LocallyFinite Γ] (φ : G →* Γ.Aut) (hφ : ActsWithoutInversion φ) :
     Module (MonoidAlgebra ℤ G) (PicardGroup Γ) :=
   let _ := hφ
   Module.compHom (PicardGroup Γ) (Representation.asAlgebraHom (picardRep φ)).toRingHom
 
 /-- The induced `ℤ`-linear representation of `G` on `JacobianGroup Γ`. -/
-noncomputable def jacobianRep {G : Type*} [Group G] {Γ : SerreGraph} [Fintype Γ.E]
+@[expose] noncomputable def jacobianRep {G : Type*} [Group G] {Γ : SerreGraph} [LocallyFinite Γ]
     (φ : G →* Γ.Aut) : Representation ℤ G (JacobianGroup Γ) :=
   (divisorZeroRep φ).quotient (principalDivisorsZero Γ).toIntSubmodule fun g _ hD ↦
     divisorRep_mem_principalDivisors φ g hD
@@ -787,7 +803,7 @@ noncomputable def jacobianRep {G : Type*} [Group G] {Γ : SerreGraph} [Fintype �
 without inversion. -/
 @[instance_reducible]
 noncomputable def instModuleMonoidAlgebraJacobianGroup {G : Type*} [Group G] {Γ : SerreGraph}
-    [Fintype Γ.E] (φ : G →* Γ.Aut) (hφ : ActsWithoutInversion φ) :
+    [LocallyFinite Γ] (φ : G →* Γ.Aut) (hφ : ActsWithoutInversion φ) :
     Module (MonoidAlgebra ℤ G) (JacobianGroup Γ) :=
   let _ := hφ
   Module.compHom (JacobianGroup Γ) (Representation.asAlgebraHom (jacobianRep φ)).toRingHom
@@ -869,7 +885,7 @@ private lemma compHom_asAlgebraHom_map_smul {G M₁ M₂ : Type*} [Group G]
       LinearMap.smul_apply, LinearMap.smul_apply, map_zsmul, hf]
 
 /-- The quotient map `Divisor Γ →+ PicardGroup Γ` is `MonoidAlgebra ℤ G`-equivariant. -/
-theorem monoidAlgebra_smul_picardGroup_mk {G : Type*} [Group G] {Γ : SerreGraph} [Fintype Γ.E]
+theorem monoidAlgebra_smul_picardGroup_mk {G : Type*} [Group G] {Γ : SerreGraph} [LocallyFinite Γ]
     (φ : G →* Γ.Aut) (hφ : ActsWithoutInversion φ) (r : MonoidAlgebra ℤ G) (D : Divisor Γ) :
     (let _ := instModuleMonoidAlgebraPicardGroup φ hφ
     r • (QuotientAddGroup.mk D : PicardGroup Γ)) =
@@ -879,9 +895,9 @@ theorem monoidAlgebra_smul_picardGroup_mk {G : Type*} [Group G] {Γ : SerreGraph
     (QuotientAddGroup.mk' (principalDivisors Γ)) (fun _ _ ↦ rfl) r D).symm
 
 /-- The quotient map `DivisorZero Γ →+ JacobianGroup Γ` is `MonoidAlgebra ℤ G`-equivariant. -/
-theorem monoidAlgebra_smul_jacobianGroup_mk {G : Type*} [Group G] {Γ : SerreGraph} [Fintype Γ.E]
-    (φ : G →* Γ.Aut) (hφ : ActsWithoutInversion φ) (r : MonoidAlgebra ℤ G)
-    (D : DivisorZero Γ) :
+theorem monoidAlgebra_smul_jacobianGroup_mk {G : Type*} [Group G] {Γ : SerreGraph}
+    [LocallyFinite Γ] (φ : G →* Γ.Aut) (hφ : ActsWithoutInversion φ)
+    (r : MonoidAlgebra ℤ G) (D : DivisorZero Γ) :
     (let _ := instModuleMonoidAlgebraJacobianGroup φ hφ
     r • (QuotientAddGroup.mk D : JacobianGroup Γ)) =
       (let _ := instModuleMonoidAlgebraDivisorZero φ
@@ -890,9 +906,9 @@ theorem monoidAlgebra_smul_jacobianGroup_mk {G : Type*} [Group G] {Γ : SerreGra
     (QuotientAddGroup.mk' (principalDivisorsZero Γ)) (fun _ _ ↦ rfl) r D).symm
 
 /-- The embedding `JacobianGroup Γ →+ PicardGroup Γ` is `MonoidAlgebra ℤ G`-linear. -/
-theorem jacobianToPicard_monoidAlgebra_smul {G : Type*} [Group G] {Γ : SerreGraph} [Fintype Γ.E]
-    (φ : G →* Γ.Aut) (hφ : ActsWithoutInversion φ) (r : MonoidAlgebra ℤ G)
-    (x : JacobianGroup Γ) :
+theorem jacobianToPicard_monoidAlgebra_smul {G : Type*} [Group G] {Γ : SerreGraph}
+    [LocallyFinite Γ] (φ : G →* Γ.Aut) (hφ : ActsWithoutInversion φ)
+    (r : MonoidAlgebra ℤ G) (x : JacobianGroup Γ) :
     (let _ := instModuleMonoidAlgebraJacobianGroup φ hφ
     jacobianToPicard Γ (r • x)) =
       (let _ := instModuleMonoidAlgebraPicardGroup φ hφ
@@ -976,11 +992,11 @@ structure BranchedTower (p : ℕ) [Fact p.Prime] where
   voltage : VoltageAssignment base (Multiplicative ℤ_[p])
 
 /-- A branched tower is totally ramified when every ramified vertex has inertia level `0`. -/
-def BranchedTower.IsTotallyRamified {p : ℕ} [Fact p.Prime] (T : BranchedTower p) : Prop :=
+@[expose] def BranchedTower.IsTotallyRamified {p : ℕ} [Fact p.Prime] (T : BranchedTower p) : Prop :=
   ∀ v ∈ T.ramified, T.inertiaLevel v = 0
 
 /-- The inertia subgroup `I_v ≤ Multiplicative ℤ_[p]` at a base vertex `v`. -/
-noncomputable def BranchedTower.inertiaSubgroup {p : ℕ} [Fact p.Prime]
+@[expose] noncomputable def BranchedTower.inertiaSubgroup {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) (v : T.base.V) : Subgroup (Multiplicative ℤ_[p]) := by
   classical
   exact if v ∈ T.ramified then (TauCeti.padicIntLevel p (T.inertiaLevel v)).toSubgroup else ⊥
@@ -989,27 +1005,27 @@ noncomputable def BranchedTower.inertiaSubgroup {p : ℕ} [Fact p.Prime]
 theorem BranchedTower.inertiaSubgroup_of_mem {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) {v : T.base.V} (hv : v ∈ T.ramified) :
     T.inertiaSubgroup v = (TauCeti.padicIntLevel p (T.inertiaLevel v)).toSubgroup := by
-  classical
-  simp [BranchedTower.inertiaSubgroup, hv]
+  classical change (if v ∈ T.ramified then _ else ⊥) = _; simp [hv]
 
 @[simp]
 theorem BranchedTower.inertiaSubgroup_of_notMem {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) {v : T.base.V} (hv : v ∉ T.ramified) :
     T.inertiaSubgroup v = ⊥ := by
-  classical
-  simp [BranchedTower.inertiaSubgroup, hv]
+  classical change (if v ∈ T.ramified then _ else ⊥) = ⊥; simp [hv]
 
 theorem BranchedTower.inertiaSubgroup_eq_top_of_zero {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) {v : T.base.V} (hv : v ∈ T.ramified) (hl : T.inertiaLevel v = 0) :
     T.inertiaSubgroup v = ⊤ := by
-  rw [T.inertiaSubgroup_of_mem hv, hl, eq_top_iff]
+  rw [T.inertiaSubgroup_of_mem hv]
+  rw [hl, eq_top_iff]
   intro x _
   change x ∈ TauCeti.padicIntLevel p 0
-  rw [TauCeti.mem_padicIntLevel_iff, pow_zero]
+  rw [TauCeti.mem_padicIntLevel_iff]
+  rw [pow_zero]
   exact one_dvd _
 
 /-- The canonical projection `Multiplicative ℤ_[p] →* Multiplicative (ZMod (p ^ n))`. -/
-noncomputable def padicQuotientProj (p : ℕ) [Fact p.Prime] (n : ℕ) :
+@[expose] noncomputable def padicQuotientProj (p : ℕ) [Fact p.Prime] (n : ℕ) :
     Multiplicative ℤ_[p] →* Multiplicative (ZMod (p ^ n)) :=
   (PadicInt.toZModPow (p := p) n).toAddMonoidHom.toMultiplicative
 
@@ -1021,9 +1037,15 @@ theorem padicQuotientProj_surjective (p : ℕ) [Fact p.Prime] (n : ℕ) :
 
 /-- The canonical transition homomorphism `Multiplicative (ZMod (p ^ n)) →*
 Multiplicative (ZMod (p ^ m))` for `m ≤ n`. -/
-def padicQuotientTransition (p : ℕ) {m n : ℕ} (h : m ≤ n) :
+@[expose] def padicQuotientTransition (p : ℕ) {m n : ℕ} (h : m ≤ n) :
     Multiplicative (ZMod (p ^ n)) →* Multiplicative (ZMod (p ^ m)) :=
   (ZMod.castHom (pow_dvd_pow p h) (ZMod (p ^ m))).toAddMonoidHom.toMultiplicative
+
+@[simp]
+theorem padicQuotientTransition_self (p n : ℕ) (x : Multiplicative (ZMod (p ^ n))) :
+    padicQuotientTransition p (le_refl n) x = x := by
+  apply Multiplicative.toAdd.injective
+  simp [padicQuotientTransition, ZMod.castHom_self]
 
 @[simp]
 theorem padicQuotientTransition_proj (p : ℕ) [Fact p.Prime] {m n : ℕ} (h : m ≤ n)
@@ -1039,15 +1061,14 @@ theorem padicQuotientTransition_surjective (p : ℕ) [Fact p.Prime] {m n : ℕ} 
   exact ⟨padicQuotientProj p n x, padicQuotientTransition_proj p h x⟩
 
 /-- The image `π_n(I_v)` of the inertia subgroup at level `n`. -/
-noncomputable def BranchedTower.layerInertiaSubgroup {p : ℕ} [Fact p.Prime]
+@[expose] noncomputable def BranchedTower.layerInertiaSubgroup {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) (n : ℕ) (v : T.base.V) :
     Subgroup (Multiplicative (ZMod (p ^ n))) :=
   (T.inertiaSubgroup v).map (padicQuotientProj p n)
 
 theorem BranchedTower.layerInertiaSubgroup_def {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) (n : ℕ) (v : T.base.V) :
-    T.layerInertiaSubgroup n v = (T.inertiaSubgroup v).map (padicQuotientProj p n) := by
-  unfold BranchedTower.layerInertiaSubgroup; rfl
+    T.layerInertiaSubgroup n v = (T.inertiaSubgroup v).map (padicQuotientProj p n) := rfl
 
 theorem BranchedTower.layerInertiaSubgroup_eq_top_of_zero {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) (n : ℕ) {v : T.base.V} (hv : v ∈ T.ramified)
@@ -1060,13 +1081,13 @@ theorem BranchedTower.map_layerInertiaSubgroup {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) {m n : ℕ} (h : m ≤ n) (v : T.base.V) :
     (T.layerInertiaSubgroup n v).map (padicQuotientTransition p h) =
       T.layerInertiaSubgroup m v := by
-  rw [BranchedTower.layerInertiaSubgroup_def, Subgroup.map_map]
+  rw [T.layerInertiaSubgroup_def n v, T.layerInertiaSubgroup_def m v, Subgroup.map_map]
   congr 1
   ext x
   exact padicQuotientTransition_proj p h x
 
 /-- The reduced voltage assignment at finite layer `n`. -/
-noncomputable def BranchedTower.layerVoltage {p : ℕ} [Fact p.Prime]
+@[expose] noncomputable def BranchedTower.layerVoltage {p : ℕ} [Fact p.Prime]
     (T : BranchedTower p) (n : ℕ) :
     VoltageAssignment T.base (Multiplicative (ZMod (p ^ n))) :=
   ⟨fun e ↦ padicQuotientProj p n (T.voltage.1 e), fun e ↦ by simp⟩
@@ -1078,7 +1099,7 @@ theorem BranchedTower.layerVoltage_apply {p : ℕ} [Fact p.Prime]
   rfl
 
 /-- The infinite branched covering graph `X_∞ = X(Γ, I, α)`. -/
-noncomputable def BranchedTower.topGraph {p : ℕ} [Fact p.Prime] (T : BranchedTower p) :
+@[expose] noncomputable def BranchedTower.topGraph {p : ℕ} [Fact p.Prime] (T : BranchedTower p) :
     SerreGraph where
   V := (v : T.base.V) × (Multiplicative ℤ_[p] ⧸ T.inertiaSubgroup v)
   E := T.base.E × Multiplicative ℤ_[p]
@@ -1088,7 +1109,7 @@ noncomputable def BranchedTower.topGraph {p : ℕ} [Fact p.Prime] (T : BranchedT
   rev_ne e h := T.base.rev_ne e.1 (congrArg Prod.fst h)
 
 /-- The `n`-th finite layer graph `X_n = X(Γ_n, I_n, α_n)`. -/
-noncomputable def BranchedTower.layerGraph {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
+@[expose] noncomputable def BranchedTower.layerGraph {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
     (n : ℕ) : SerreGraph where
   V := (v : T.base.V) × (Multiplicative (ZMod (p ^ n)) ⧸ T.layerInertiaSubgroup n v)
   E := T.base.E × Multiplicative (ZMod (p ^ n))
@@ -1111,46 +1132,37 @@ theorem BranchedTower.layerGraph_rev {p : ℕ} [Fact p.Prime] (T : BranchedTower
     (T.layerGraph n).rev e = (T.base.rev e.1, e.2 * (T.layerVoltage n).1 e.1) :=
   rfl
 
-noncomputable instance instDecidableEqLayerGraphV {p : ℕ} [Fact p.Prime]
-    (T : BranchedTower p) (n : ℕ) :
-    DecidableEq (T.layerGraph n).V := by
-  classical
-  exact inferInstance
+noncomputable instance instDecidableEqLayerGraphV {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
+    (n : ℕ) : DecidableEq (T.layerGraph n).V := by classical exact inferInstance
 
-noncomputable instance instFiniteLayerGraphV {p : ℕ} [Fact p.Prime]
-    (T : BranchedTower p) (n : ℕ) [Finite T.base.V] :
-    Finite (T.layerGraph n).V :=
+noncomputable instance instFiniteLayerGraphV {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
+    (n : ℕ) [Finite T.base.V] : Finite (T.layerGraph n).V :=
   inferInstanceAs
     (Finite ((v : T.base.V) × (Multiplicative (ZMod (p ^ n)) ⧸ T.layerInertiaSubgroup n v)))
 
-noncomputable instance instFintypeLayerGraphV {p : ℕ} [Fact p.Prime]
-    (T : BranchedTower p) (n : ℕ) [Fintype T.base.V] :
-    Fintype (T.layerGraph n).V :=
-  Fintype.ofFinite _
+noncomputable instance instFintypeLayerGraphV {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
+    (n : ℕ) [Fintype T.base.V] : Fintype (T.layerGraph n).V := Fintype.ofFinite _
 
-noncomputable instance instFintypeLayerGraphE {p : ℕ} [Fact p.Prime]
-    (T : BranchedTower p) (n : ℕ) [Fintype T.base.E] :
-    Fintype (T.layerGraph n).E :=
+noncomputable instance instFiniteLayerGraphE {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
+    (n : ℕ) [Finite T.base.E] : Finite (T.layerGraph n).E :=
+  inferInstanceAs (Finite (T.base.E × Multiplicative (ZMod (p ^ n))))
+
+noncomputable instance instFintypeLayerGraphE {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
+    (n : ℕ) [Fintype T.base.E] : Fintype (T.layerGraph n).E :=
   inferInstanceAs (Fintype (T.base.E × Multiplicative (ZMod (p ^ n))))
 
 /-- The covering projection `X_n → X` from the `n`-th layer to the base graph. -/
-noncomputable def layerProj {p : ℕ} [Fact p.Prime] (T : BranchedTower p) (n : ℕ) :
+@[expose] noncomputable def layerProj {p : ℕ} [Fact p.Prime] (T : BranchedTower p) (n : ℕ) :
     (T.layerGraph n).Hom T.base where
-  mapV := Sigma.fst
-  mapE := Prod.fst
-  map_src _ := rfl
-  map_rev _ := rfl
+  mapV := Sigma.fst; mapE := Prod.fst; map_src _ := rfl; map_rev _ := rfl
 
 /-- The covering projection `X_∞ → X` from the infinite cover to the base graph. -/
-noncomputable def topProj {p : ℕ} [Fact p.Prime] (T : BranchedTower p) :
+@[expose] noncomputable def topProj {p : ℕ} [Fact p.Prime] (T : BranchedTower p) :
     T.topGraph.Hom T.base where
-  mapV := Sigma.fst
-  mapE := Prod.fst
-  map_src _ := rfl
-  map_rev _ := rfl
+  mapV := Sigma.fst; mapE := Prod.fst; map_src _ := rfl; map_rev _ := rfl
 
 /-- The covering transition morphism `X_n → X_m` for `m ≤ n`. -/
-noncomputable def layerTransition {p : ℕ} [Fact p.Prime] (T : BranchedTower p) {m n : ℕ}
+@[expose] noncomputable def layerTransition {p : ℕ} [Fact p.Prime] (T : BranchedTower p) {m n : ℕ}
     (h : m ≤ n) : (T.layerGraph n).Hom (T.layerGraph m) where
   mapV x := ⟨x.1, QuotientGroup.map (T.layerInertiaSubgroup n x.1)
     (T.layerInertiaSubgroup m x.1) (padicQuotientTransition p h)
@@ -1160,6 +1172,11 @@ noncomputable def layerTransition {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
   map_rev e := Prod.ext rfl (by
     simp only [BranchedTower.layerGraph, BranchedTower.layerVoltage, map_mul]
     rw [padicQuotientTransition_proj p h])
+
+@[simp]
+theorem layerTransition_mapE {p : ℕ} [Fact p.Prime] (T : BranchedTower p) {m n : ℕ} (h : m ≤ n)
+    (e : (T.layerGraph n).E) :
+    (layerTransition T h).mapE e = (e.1, padicQuotientTransition p h e.2) := rfl
 
 /-- The covering projection `X_∞ → X_n` from the infinite cover to the `n`-th layer. -/
 noncomputable def topToLayer {p : ℕ} [Fact p.Prime] (T : BranchedTower p) (n : ℕ) :
@@ -1175,15 +1192,15 @@ noncomputable def topToLayer {p : ℕ} [Fact p.Prime] (T : BranchedTower p) (n :
 theorem layerProj_comp_layerTransition {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
     {m n : ℕ} (h : m ≤ n) :
     (layerProj T m).comp (layerTransition T h) = layerProj T n := by
-  ext x <;> simp [layerProj, layerTransition] <;> rfl
+  have _ := T.base; ext x <;> simp [layerProj, layerTransition] <;> rfl
 
 @[simp]
 theorem layerProj_comp_topToLayer {p : ℕ} [Fact p.Prime] (T : BranchedTower p) (n : ℕ) :
     (layerProj T n).comp (topToLayer T n) = topProj T := by
-  ext x <;> simp [layerProj, topToLayer, topProj] <;> rfl
+  have _ := T.base; ext x <;> simp [layerProj, topToLayer, topProj] <;> rfl
 
 /-- The deck transformation action of `Multiplicative (ZMod (p ^ n))` on `T.layerGraph n`. -/
-noncomputable def layerDeckAction {p : ℕ} [Fact p.Prime] (T : BranchedTower p) (n : ℕ) :
+@[expose] noncomputable def layerDeckAction {p : ℕ} [Fact p.Prime] (T : BranchedTower p) (n : ℕ) :
     Multiplicative (ZMod (p ^ n)) →* (T.layerGraph n).Aut where
   toFun g :=
     { equivV :=
@@ -1383,7 +1400,7 @@ section Witnesses
 
 /-- Concrete two-vertex connected Serre graph (a single undirected edge between `true` and
 `false`). -/
-def twoVertexGraph : SerreGraph where
+@[expose] def twoVertexGraph : SerreGraph where
   V := Bool
   E := Bool
   src := id
@@ -1391,10 +1408,12 @@ def twoVertexGraph : SerreGraph where
   rev_rev := Bool.not_not
   rev_ne := Bool.not_ne_self
 
-instance : Fintype twoVertexGraph.V := inferInstanceAs (Fintype Bool)
-instance : Fintype twoVertexGraph.E := inferInstanceAs (Fintype Bool)
-instance : DecidableEq twoVertexGraph.V := inferInstanceAs (DecidableEq Bool)
-instance : DecidableEq twoVertexGraph.E := inferInstanceAs (DecidableEq Bool)
+instance instFintypeTwoVertexGraphV : Fintype twoVertexGraph.V := inferInstanceAs (Fintype Bool)
+instance instFintypeTwoVertexGraphE : Fintype twoVertexGraph.E := inferInstanceAs (Fintype Bool)
+instance instDecidableEqTwoVertexGraphV : DecidableEq twoVertexGraph.V :=
+  inferInstanceAs (DecidableEq Bool)
+instance instDecidableEqTwoVertexGraphE : DecidableEq twoVertexGraph.E :=
+  inferInstanceAs (DecidableEq Bool)
 
 theorem twoVertexGraph_connected : twoVertexGraph.Connected := by
   refine twoVertexGraph.connected_iff.mpr ⟨⟨true⟩,
@@ -1414,22 +1433,20 @@ noncomputable def twoVertexGeneratorVoltage (p : ℕ) [Fact p.Prime] :
 
 /-- Concrete branched `ℤ_p`-tower over `twoVertexGraph` with one totally ramified vertex (`true`)
 and one unramified vertex (`false`). -/
-noncomputable def twoVertexBranchedTower (p : ℕ) [Fact p.Prime] : BranchedTower p where
+@[expose] noncomputable def twoVertexBranchedTower (p : ℕ) [Fact p.Prime] : BranchedTower p where
   base := twoVertexGraph
   ramified := {true}
   inertiaLevel := fun _ ↦ 0
   voltage := twoVertexGeneratorVoltage p
 
-instance (p : ℕ) [Fact p.Prime] : Fintype (twoVertexBranchedTower p).base.V :=
-  inferInstanceAs (Fintype Bool)
-
-instance (p : ℕ) [Fact p.Prime] : Fintype (twoVertexBranchedTower p).base.E :=
-  inferInstanceAs (Fintype Bool)
+instance instFintypeTwoVertexBranchedTowerBaseV (p : ℕ) [Fact p.Prime] :
+    Fintype (twoVertexBranchedTower p).base.V := inferInstanceAs (Fintype Bool)
+instance instFintypeTwoVertexBranchedTowerBaseE (p : ℕ) [Fact p.Prime] :
+    Fintype (twoVertexBranchedTower p).base.E := inferInstanceAs (Fintype Bool)
 
 private lemma twoVertexBranchedTower_false_not_mem (p : ℕ) [Fact p.Prime] :
     (false : (twoVertexBranchedTower p).base.V) ∉ (twoVertexBranchedTower p).ramified := by
-  change (false : Bool) ∉ ({true} : Set Bool)
-  simp
+  change (false : Bool) ∉ ({true} : Set Bool); simp
 
 /-- Intended-domain witness at `p = 3`: the concrete branched `ℤ_3`-tower over `twoVertexGraph`
 has one ramified vertex, one unramified vertex, nontrivial voltage, connected Galois covers at
@@ -1446,25 +1463,33 @@ theorem twoVertexBranchedTower_witness :
       Fintype.card ((twoVertexBranchedTower 3).layerGraph 1).E = 6 ∧
       Nat.card (JacobianGroup ((twoVertexBranchedTower 3).layerGraph 1)) =
         ((twoVertexBranchedTower 3).layerGraph 1).toGraph.spanningTreeCount := by
-  refine ⟨twoVertexGraph_connected, ?_,
+  refine ⟨twoVertexGraph_connected, fun _ h ↦ by cases h; rfl,
     (twoVertexBranchedTower 3).inertiaSubgroup_eq_top_of_zero rfl rfl,
     (twoVertexBranchedTower 3).inertiaSubgroup_of_notMem (twoVertexBranchedTower_false_not_mem 3),
     fun n ↦ layerGraph_isBranchedGaloisCover (twoVertexBranchedTower 3) n,
-    fun n ↦ layerGraph_connected (twoVertexBranchedTower 3) twoVertexGraph_connected
-      ⟨true, rfl, rfl⟩ n,
-    ?_, ?_⟩
-  · intro v hv
-    subst hv
-    rfl
-  · rw [Fintype.card_eq_nat_card]
-    change Nat.card (Bool × Multiplicative (ZMod (3 ^ 1))) = 6
-    simp
-  · exact natCard_jacobianGroup_eq_spanningTreeCount ((twoVertexBranchedTower 3).layerGraph 1)
-      (layerGraph_connected (twoVertexBranchedTower 3) twoVertexGraph_connected
-        ⟨true, rfl, rfl⟩ 1)
+    fun n ↦ layerGraph_connected (twoVertexBranchedTower 3)
+      twoVertexGraph_connected ⟨true, rfl, rfl⟩ n,
+    by rw [Fintype.card_eq_nat_card]
+       change Nat.card (Bool × Multiplicative (ZMod (3 ^ 1))) = 6; simp,
+    natCard_jacobianGroup_eq_spanningTreeCount ((twoVertexBranchedTower 3).layerGraph 1)
+      (layerGraph_connected (twoVertexBranchedTower 3)
+        twoVertexGraph_connected ⟨true, rfl, rfl⟩ 1)⟩
 
+/-- When `T.ramified = ∅` and `T.base` has finitely many darts, `T.topGraph` is locally finite. -/
+theorem locallyFinite_topGraph_of_ramified_eq_empty {p : ℕ} [Fact p.Prime]
+    (T : BranchedTower p) [Finite T.base.E] (hR : T.ramified = ∅) :
+    LocallyFinite T.topGraph where
+  finite_incident v := by
+    obtain ⟨u, q⟩ := v; obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (T.inertiaSubgroup u) q
+    have hbot : T.inertiaSubgroup u = ⊥ := T.inertiaSubgroup_of_notMem (by simp [hR])
+    refine (Set.finite_range fun d : {d : T.base.E // T.base.src d = u} ↦ (d.1, g)).subset ?_
+    rintro ⟨d, x⟩ hd
+    have hsrc : T.base.src d = u := congrArg Sigma.fst hd
+    have hx_q : (x : Multiplicative ℤ_[p] ⧸ T.inertiaSubgroup u) = QuotientGroup.mk g := by
+      have hheq := (Sigma.ext_iff.mp hd).2; subst hsrc; exact eq_of_heq hheq
+    have hker : x⁻¹ * g ∈ T.inertiaSubgroup u := QuotientGroup.eq.mp hx_q
+    rw [hbot, Subgroup.mem_bot, mul_eq_one_iff_inv_eq, inv_inv] at hker
+    exact ⟨⟨d, hsrc⟩, Prod.ext rfl hker.symm⟩
 end Witnesses
-
 end BranchedTowers
-
 end Papers.arxiv_2508_15677

@@ -35,16 +35,16 @@ Claus Kadelka, *"On the number of non-degenerate canalizing Boolean functions"*
   $a_1, \dots, a_k$, canalized outputs $b_1, \dots, b_k$, and core subfunction $g$, proved
   equivalent to `BooleanFunction.IsKCanalizing`, together with `canalizingDepth`,
   `numCanalizingLayers`, and `IsNestedCanalizing`.
-- **Definitions 3.1 & 3.8 (`def:n`)**: exact cardinalities $N(n)$ (`numBooleanFuns`), $N(n, m)$
+- **Definitions 3.1 & 3.9 (`def:n`)**: exact cardinalities $N(n)$ (`numBooleanFuns`), $N(n, m)$
   (`numEssentialBooleanFuns`), $N(n, m, k)$ (`numEssentialDepthBooleanFuns`), $C(n, k)$
   (`numDepthBooleanFuns`), $C(n, k, r)$ (`numDepthLayersBooleanFuns`), and $N(n, m, k, r)$
   (`numEssentialDepthLayersBooleanFuns`).
-- **Remark 3.7 prevalence and $\log_2$-fold-change ratios**: $P_{\text{canalizing}}(n)$,
+- **Remark 3.8 prevalence and $\log_2$-fold-change ratios**: $P_{\text{canalizing}}(n)$,
   $P_{\text{NCF}}(n)$, $\tilde{P}_{\text{canalizing}}(n)$, $\tilde{P}_{\text{NCF}}(n)$,
   $\Delta_{\text{canalizing}}(n)$, and $\Delta_{\text{NCF}}(n)$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_26556
 
@@ -57,6 +57,7 @@ section BackgroundDefinitions
 /-- **Definition 2.1 (`def:essential`)**: A Boolean function $f : \{0, 1\}^n \to \{0, 1\}$ is
 *essential* in variable $x_i$ ($i \in \mathrm{Fin}\ n$) if there exists $\mathbf{x} \in \{0, 1\}^n$
 such that $f(\mathbf{x}) \ne f(\mathbf{x} \oplus e_i)$. -/
+@[expose, nolint defsWithUnderscore]
 def IsEssentialInput {n : ℕ} (f : (Fin n → Bool) → Bool) (i : Fin n) : Prop :=
   ∃ x : Fin n → Bool, f x ≠ f (flipCoord i x)
 
@@ -68,11 +69,13 @@ lemma isEssentialInput_iff_isEssential {n : ℕ} (f : (Fin n → Bool) → Bool)
 
 /-- **Definition 2.2 (`def:degenerate`)**: A Boolean function $f : \{0, 1\}^n \to \{0, 1\}$ is
 *non-degenerate* if it is essential in all its input variables. -/
+@[expose, nolint defsWithUnderscore]
 def IsNonDegenerate {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop :=
   ∀ i : Fin n, IsEssentialInput f i
 
 /-- **Definition 2.2 (`def:degenerate`)**: A Boolean function $f : \{0, 1\}^n \to \{0, 1\}$ is
 *degenerate* if it is not non-degenerate (i.e., some variable is non-essential). -/
+@[expose, nolint defsWithUnderscore]
 def IsDegenerate {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop :=
   ¬ IsNonDegenerate f
 
@@ -85,6 +88,7 @@ lemma isNonDegenerate_iff {n : ℕ} (f : (Fin n → Bool) → Bool) :
 /-- **Definition 2.3 (`def:canalizing`)**: A Boolean function $f : \{0, 1\}^n \to \{0, 1\}$ is
 *canalizing* if there exist a variable $x_i$, a subfunction $g(x_{-i}) \not\equiv b$, and
 $a, b \in \{0, 1\}$ such that $f(x) = b$ when $x_i = a$ and $f(x) = g(x_{-i})$ when $x_i \ne a$. -/
+@[expose, nolint defsWithUnderscore]
 def IsCanalizing {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop :=
   ∃ (i : Fin n) (g : ({j : Fin n // j ≠ i} → Bool) → Bool) (a b : Bool),
     g ≠ (fun _ ↦ b) ∧ ∀ x : Fin n → Bool, f x = if x i = a then b else g (fun j ↦ x j.1)
@@ -114,6 +118,7 @@ inputs $a_1, \dots, a_k$, canalized outputs $b_1, \dots, b_k$, and core subfunct
 $n - k$ variables if $k \le n$, $g \not\equiv b_k$ (when $k \ge 1$), $f(x) = b_j$ whenever
 $x_{\sigma(m)} \ne a_m$ for all $m < j$ and $x_{\sigma(j)} = a_j$, and $f(x) = g(x_{\sigma(k+1)},
 \dots, x_{\sigma(n)})$ whenever $x_{\sigma(j)} \ne a_j$ for all $j \le k$. -/
+@[expose, nolint defsWithUnderscore]
 def IsKCanalizingWithPerm {n : ℕ} (k : ℕ) (f : (Fin n → Bool) → Bool)
     (σ : Equiv.Perm (Fin n)) (a b : Fin k → Bool) (g : (Fin (n - k) → Bool) → Bool) : Prop :=
   ∃ hk : k ≤ n,
@@ -130,6 +135,7 @@ def IsKCanalizingWithPerm {n : ℕ} (k : ℕ) (f : (Fin n → Bool) → Bool)
 /-- **Definition 2.4 (`def:k_canalizing`)**: $f : \{0, 1\}^n \to \{0, 1\}$ is *$k$-canalizing* if
 it is $k$-canalizing with respect to some permutation $\sigma \in \mathcal{S}_n$, canalizing
 inputs $a_1, \dots, a_k$, canalized outputs $b_1, \dots, b_k$, and core subfunction $g$. -/
+@[expose, nolint defsWithUnderscore]
 def IsKCanalizing {n : ℕ} (k : ℕ) (f : (Fin n → Bool) → Bool) : Prop :=
   ∃ (σ : Equiv.Perm (Fin n)) (a b : Fin k → Bool) (g : (Fin (n - k) → Bool) → Bool),
     IsKCanalizingWithPerm k f σ a b g
@@ -489,6 +495,7 @@ theorem isKCanalizing_iff :
 
 /-- **Definition 2.4 (`def:k_canalizing`)**: The *canalizing depth* of $f : \{0, 1\}^n \to \{0, 1\}$
 is the largest $k \le n$ such that $f$ is $k$-canalizing ($0$ when $f$ is not canalizing). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def canalizingDepth {n : ℕ} (f : (Fin n → Bool) → Bool) : ℕ :=
   BooleanFunction.canalizingDepth f
 
@@ -498,7 +505,8 @@ lemma canalizingDepth_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
   rfl
 
 /-- A Boolean function $f : \{0, 1\}^n \to \{0, 1\}$ is a *nested canalizing function (NCF)* if
-its canalizing depth equals $n$ (Section 1 & Remark 3.7). -/
+its canalizing depth equals $n$ (Section 1 & Remark 3.8). -/
+@[expose, nolint defsWithUnderscore]
 def IsNestedCanalizing {n : ℕ} (f : (Fin n → Bool) → Bool) : Prop :=
   canalizingDepth f = n
 
@@ -509,6 +517,7 @@ lemma isNestedCanalizing_def {n : ℕ} (f : (Fin n → Bool) → Bool) :
 
 /-- **Remark 2.6 (`rem:layer_output`)**: The number of canalizing layers $r$ of
 $f : \{0, 1\}^n \to \{0, 1\}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def numCanalizingLayers {n : ℕ} (f : (Fin n → Bool) → Bool) : ℕ :=
   BooleanFunction.numCanalizingLayers f
 
@@ -524,7 +533,7 @@ end BackgroundDefinitions
 section EnumerationDefinitions
 
 /-- **Definition 3.1 (`def:n`)**: $N(n)$, the total number of Boolean functions in $n$ inputs. -/
-noncomputable def numBooleanFuns (n : ℕ) : ℕ :=
+@[expose, nolint defsWithUnderscore] noncomputable def numBooleanFuns (n : ℕ) : ℕ :=
   (Finset.univ : Finset ((Fin n → Bool) → Bool)).card
 
 /-- Definitional unfolding of `numBooleanFuns`. -/
@@ -534,6 +543,7 @@ lemma numBooleanFuns_def (n : ℕ) :
 
 /-- **Definition 3.1 (`def:n`)**: $N(n, m)$, the number of Boolean functions in $n$ inputs with
 $m$ essential inputs. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def numEssentialBooleanFuns (n m : ℕ) : ℕ := by
   classical
   exact (Finset.univ.filter fun f : (Fin n → Bool) → Bool ↦ numEssentialVars f = m).card
@@ -548,6 +558,7 @@ lemma numEssentialBooleanFuns_def (n m : ℕ) :
 
 /-- **Definition 3.1 (`def:n`)**: $N(n, m, k)$, the number of Boolean functions in $n$ inputs with
 $m$ essential inputs and canalizing depth $k$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def numEssentialDepthBooleanFuns (n m k : ℕ) : ℕ := by
   classical
   exact (Finset.univ.filter fun f : (Fin n → Bool) → Bool ↦
@@ -564,6 +575,7 @@ lemma numEssentialDepthBooleanFuns_def (n m k : ℕ) :
 
 /-- **Definition 3.1 (`def:n`)**: $C(n, k)$, the number of Boolean functions in $n$ inputs with
 canalizing depth $k$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def numDepthBooleanFuns (n k : ℕ) : ℕ := by
   classical
   exact (Finset.univ.filter fun f : (Fin n → Bool) → Bool ↦
@@ -578,8 +590,9 @@ lemma numDepthBooleanFuns_def (n k : ℕ) :
           BooleanFunction.canalizingDepth f = k).card) :=
   rfl
 
-/-- **Definition 3.8**: $C(n, k, r)$, the number of Boolean functions in $n$ inputs with
+/-- **Definition 3.9**: $C(n, k, r)$, the number of Boolean functions in $n$ inputs with
 canalizing depth $k$ and $r$ canalizing layers. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def numDepthLayersBooleanFuns (n k r : ℕ) : ℕ := by
   classical
   exact (Finset.univ.filter fun f : (Fin n → Bool) → Bool ↦
@@ -595,8 +608,9 @@ lemma numDepthLayersBooleanFuns_def (n k r : ℕ) :
             BooleanFunction.numCanalizingLayers f = r).card) :=
   rfl
 
-/-- **Definition 3.8**: $N(n, m, k, r)$, the number of Boolean functions in $n$ inputs with $m$
+/-- **Definition 3.9**: $N(n, m, k, r)$, the number of Boolean functions in $n$ inputs with $m$
 essential inputs, canalizing depth $k$, and $r$ canalizing layers. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def numEssentialDepthLayersBooleanFuns (n m k r : ℕ) : ℕ := by
   classical
   exact (Finset.univ.filter fun f : (Fin n → Bool) → Bool ↦
@@ -613,9 +627,9 @@ lemma numEssentialDepthLayersBooleanFuns_def (n m k r : ℕ) :
             BooleanFunction.numCanalizingLayers f = r).card) :=
   rfl
 
-/-- **Remark 3.7**: $P_{\text{canalizing}}(n) := \frac{\sum_{k=1}^n N(n, n, k)}{N(n, n)}$, the
+/-- **Remark 3.8**: $P_{\text{canalizing}}(n) := \frac{\sum_{k=1}^n N(n, n, k)}{N(n, n)}$, the
 prevalence of canalizing functions among non-degenerate $n$-input Boolean functions. -/
-noncomputable def prevalenceCanalizing (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def prevalenceCanalizing (n : ℕ) : ℝ :=
   (∑ k ∈ Finset.Icc 1 n, (numEssentialDepthBooleanFuns n n k : ℝ)) /
     (numEssentialBooleanFuns n n : ℝ)
 
@@ -626,9 +640,9 @@ lemma prevalenceCanalizing_def (n : ℕ) :
         (numEssentialBooleanFuns n n : ℝ) :=
   rfl
 
-/-- **Remark 3.7**: $P_{\text{NCF}}(n) := \frac{N(n, n, n)}{N(n, n)}$, the prevalence of nested
+/-- **Remark 3.8**: $P_{\text{NCF}}(n) := \frac{N(n, n, n)}{N(n, n)}$, the prevalence of nested
 canalizing functions among non-degenerate $n$-input Boolean functions. -/
-noncomputable def prevalenceNCF (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def prevalenceNCF (n : ℕ) : ℝ :=
   (numEssentialDepthBooleanFuns n n n : ℝ) / (numEssentialBooleanFuns n n : ℝ)
 
 /-- Definitional unfolding of `prevalenceNCF`. -/
@@ -637,9 +651,9 @@ lemma prevalenceNCF_def (n : ℕ) :
       (numEssentialDepthBooleanFuns n n n : ℝ) / (numEssentialBooleanFuns n n : ℝ) :=
   rfl
 
-/-- **Remark 3.7**: $\tilde{P}_{\text{canalizing}}(n) := \frac{\sum_{k=1}^n C(n, k)}{N(n)}$, the
+/-- **Remark 3.8**: $\tilde{P}_{\text{canalizing}}(n) := \frac{\sum_{k=1}^n C(n, k)}{N(n)}$, the
 prevalence of canalizing functions among all $n$-input Boolean functions. -/
-noncomputable def naivePrevalenceCanalizing (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def naivePrevalenceCanalizing (n : ℕ) : ℝ :=
   (∑ k ∈ Finset.Icc 1 n, (numDepthBooleanFuns n k : ℝ)) / (numBooleanFuns n : ℝ)
 
 /-- Definitional unfolding of `naivePrevalenceCanalizing`. -/
@@ -648,9 +662,9 @@ lemma naivePrevalenceCanalizing_def (n : ℕ) :
       (∑ k ∈ Finset.Icc 1 n, (numDepthBooleanFuns n k : ℝ)) / (numBooleanFuns n : ℝ) :=
   rfl
 
-/-- **Remark 3.7**: $\tilde{P}_{\text{NCF}}(n) := \frac{C(n, n)}{N(n)}$, the prevalence of nested
+/-- **Remark 3.8**: $\tilde{P}_{\text{NCF}}(n) := \frac{C(n, n)}{N(n)}$, the prevalence of nested
 canalizing functions among all $n$-input Boolean functions. -/
-noncomputable def naivePrevalenceNCF (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def naivePrevalenceNCF (n : ℕ) : ℝ :=
   (numDepthBooleanFuns n n : ℝ) / (numBooleanFuns n : ℝ)
 
 /-- Definitional unfolding of `naivePrevalenceNCF`. -/
@@ -658,10 +672,10 @@ lemma naivePrevalenceNCF_def (n : ℕ) :
     naivePrevalenceNCF n = (numDepthBooleanFuns n n : ℝ) / (numBooleanFuns n : ℝ) :=
   rfl
 
-/-- **Remark 3.7**: $\Delta_{\text{canalizing}}(n) :=
+/-- **Remark 3.8**: $\Delta_{\text{canalizing}}(n) :=
 \log_2(\tilde{P}_{\text{canalizing}}(n) / P_{\text{canalizing}}(n))$, the $\log_2$-fold change
 quantifying the bias when degeneracy is ignored. -/
-noncomputable def log2FoldChangeCanalizing (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def log2FoldChangeCanalizing (n : ℕ) : ℝ :=
   Real.logb 2 (naivePrevalenceCanalizing n / prevalenceCanalizing n)
 
 /-- Definitional unfolding of `log2FoldChangeCanalizing`. -/
@@ -670,10 +684,10 @@ lemma log2FoldChangeCanalizing_def (n : ℕ) :
       Real.logb 2 (naivePrevalenceCanalizing n / prevalenceCanalizing n) :=
   rfl
 
-/-- **Remark 3.7**: $\Delta_{\text{NCF}}(n) :=
+/-- **Remark 3.8**: $\Delta_{\text{NCF}}(n) :=
 \log_2(\tilde{P}_{\text{NCF}}(n) / P_{\text{NCF}}(n))$, the $\log_2$-fold change quantifying the
 bias for nested canalizing functions when degeneracy is ignored. -/
-noncomputable def log2FoldChangeNCF (n : ℕ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def log2FoldChangeNCF (n : ℕ) : ℝ :=
   Real.logb 2 (naivePrevalenceNCF n / prevalenceNCF n)
 
 /-- Definitional unfolding of `log2FoldChangeNCF`. -/

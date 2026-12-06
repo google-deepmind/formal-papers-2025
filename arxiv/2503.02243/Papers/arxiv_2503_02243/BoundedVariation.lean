@@ -55,7 +55,7 @@ open Filter MeasureTheory Set
 /-- Class `DBV[0, ∞)` of continuous functions `f : ℝ → ℝ` on `[0, ∞)` bounded by
 `K_f * (s ^ 2 + 1)` and represented on every `[a, b] ⊆ [0, ∞)` as the indefinite integral of a
 locally bounded-variation derivative `g : ℝ → ℝ`. -/
-@[expose] def MemDBV (K_f : ℝ) (f g : ℝ → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def MemDBV (K_f : ℝ) (f g : ℝ → ℝ) : Prop :=
   ContinuousOn f (Ici 0) ∧ 0 ≤ K_f ∧ (∀ s : ℝ, 0 ≤ s → |f s| ≤ K_f * (s ^ 2 + 1)) ∧
     (∀ a b : ℝ, 0 ≤ a → a ≤ b → BoundedVariationOn g (Icc a b)) ∧
     (∀ a b : ℝ, 0 ≤ a → a ≤ b → (∫ t in a..b, g t) = f b - f a)
@@ -102,10 +102,12 @@ theorem boundedVariationOn_exists_tendsto_nhdsGT {g : ℝ → ℝ} {a b x : ℝ}
     ((hq.mono hsub).tendsto_nhdsWithin_Ioo_right hne hq_bdd)
 
 /-- Left limit `g(x⁻) = lim_{t → x⁻} g(t)` of a real function `g : ℝ → ℝ`. -/
-@[expose] noncomputable def leftDerivLim (g : ℝ → ℝ) (x : ℝ) : ℝ := limUnder (𝓝[<] x) g
+@[expose, nolint defsWithUnderscore]
+noncomputable def leftDerivLim (g : ℝ → ℝ) (x : ℝ) : ℝ := limUnder (𝓝[<] x) g
 
 /-- Right limit `g(x⁺) = lim_{t → x⁺} g(t)` of a real function `g : ℝ → ℝ`. -/
-@[expose] noncomputable def rightDerivLim (g : ℝ → ℝ) (x : ℝ) : ℝ := limUnder (𝓝[>] x) g
+@[expose, nolint defsWithUnderscore]
+noncomputable def rightDerivLim (g : ℝ → ℝ) (x : ℝ) : ℝ := limUnder (𝓝[>] x) g
 
 theorem leftDerivLim_spec {g : ℝ → ℝ} {x l : ℝ} (hl : Tendsto g (𝓝[<] x) (𝓝 l)) :
     leftDerivLim g x = l := hl.limUnder_eq
@@ -125,7 +127,8 @@ theorem boundedVariationOn_tendsto_rightDerivLim {g : ℝ → ℝ} {a b x : ℝ}
 
 /-- Centered auxiliary function `f'_x(t)` from Section 5 (lines 370-376): equal to
 `g(t) - g(x⁻)` for `t < x`, `0` for `t = x`, and `g(t) - g(x⁺)` for `t > x`. -/
-@[expose] noncomputable def centeredDeriv (g : ℝ → ℝ) (x t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def centeredDeriv (g : ℝ → ℝ) (x t : ℝ) : ℝ :=
   if t < x then g t - leftDerivLim g x else if t = x then 0 else g t - rightDerivLim g x
 
 lemma centeredDeriv_of_lt {g : ℝ → ℝ} {x t : ℝ} (ht : t < x) :
@@ -255,17 +258,22 @@ theorem abs_centeredDeriv_le_eVariationOn_right {g : ℝ → ℝ} {x s b : ℝ}
 
 /-- Cumulative distribution function `ξ_n(x, y)` of the Baskakov-Durrmeyer-Boas-Buck measure
 on `[0, ∞)`, including the point mass `Θ_0(nx) / (S(1) ξ(p_n(x)))` at `0` for `y ≥ 0`. -/
-@[expose] noncomputable def durrmeyerCdf (B : BoasBuckSetup) (n : ℕ) (x y : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def durrmeyerCdf (B : BoasBuckSetup) (n : ℕ) (x y : ℝ) : ℝ :=
   if y < 0 then 0 else (B.boasBuckPoly 0 ((n : ℝ) * x) / (B.S 1 * B.ξ (B.quadArg n x))) +
     ∫ s in Ioc 0 y, durrmeyerKernel B n x s
 
 lemma durrmeyerCdf_of_lt_zero (B : BoasBuckSetup) (n : ℕ) (x : ℝ) {y : ℝ} (hy : y < 0) :
-    durrmeyerCdf B n x y = 0 := ite_eq_left_iff.mpr fun h ↦ absurd hy h
+    durrmeyerCdf B n x y = 0 :=
+  show (if y < 0 then 0 else (B.boasBuckPoly 0 ((n : ℝ) * x) / (B.S 1 * B.ξ (B.quadArg n x))) +
+    ∫ s in Ioc 0 y, durrmeyerKernel B n x s) = 0 from ite_eq_left_iff.mpr fun h ↦ absurd hy h
 
 lemma durrmeyerCdf_of_nonneg (B : BoasBuckSetup) (n : ℕ) (x : ℝ) {y : ℝ} (hy : 0 ≤ y) :
     durrmeyerCdf B n x y = (B.boasBuckPoly 0 ((n : ℝ) * x) / (B.S 1 * B.ξ (B.quadArg n x))) +
       ∫ s in Ioc 0 y, durrmeyerKernel B n x s :=
-  ite_eq_right_iff.mpr fun h ↦ absurd hy (not_le_of_gt h)
+  show (if y < 0 then 0 else (B.boasBuckPoly 0 ((n : ℝ) * x) / (B.S 1 * B.ξ (B.quadArg n x))) +
+    ∫ s in Ioc 0 y, durrmeyerKernel B n x s) = _ from
+      ite_eq_right_iff.mpr fun h ↦ absurd hy (not_le_of_gt h)
 
 private lemma integrableOn_durrmeyerKernel (B : BoasBuckSetup) {n : ℕ} (hn : 1 ≤ n)
     {x : ℝ} (hx : 0 ≤ x) : IntegrableOn (durrmeyerKernel B n x) (Ioi 0) := by
@@ -1428,14 +1436,14 @@ theorem eventually_boasBuckDurrmeyerOp_sub_le_of_memDBV (B : BoasBuckSetup)
 /-! ### Erratum Witness for Lemma 5.1 (Missing `1 / n` Factor) -/
 
 /-- Formal witness for the omitted `1 / n` factor in Lemma 5.1 (lines 382 and 386 of
-`arXiv:2503.02243v1`): on `canonicalBoasBuckSetup` at `x = 1`, `y = 0`, the true cumulative
-kernel `durrmeyerCdf canonicalBoasBuckSetup n 1 0 = exp(-(n / 2 + 2))` tends to `0` as `n → ∞`,
-whereas the printed bound without `1 / n`, `C₁ * |η₁(1)| / (1 - 0)^2 = 3 * C₁`, is constant and
-strictly positive. -/
+`arXiv:2503.02243v1`): on `canonicalBoasBuckSetup` (whose `HasCentralMomentLimits` witness has
+`l₂ = 1`) at `x = 1`, `y = 0`, the cumulative kernel `durrmeyerCdf canonicalBoasBuckSetup n 1 0`
+tends to `0` as `n → ∞`, whereas the printed bound without `1 / n`,
+`C₁ * |η₁(1)| / (1 - 0)^2 = 4 * C₁`, is constant and strictly positive. -/
 theorem erratum_lemma5_1_missing_n {C₁ : ℝ} (hC₁ : 0 < C₁) :
     Tendsto (fun n : ℕ ↦ durrmeyerCdf canonicalBoasBuckSetup n 1 0) atTop (𝓝 0) ∧
-      C₁ * |eta1 canonicalBoasBuckSetup (fun _ : ℝ ↦ 0) 1| / (1 - 0) ^ 2 = 3 * C₁ ∧
-      0 < 3 * C₁ := by
+      C₁ * |eta1 canonicalBoasBuckSetup (fun _ : ℝ ↦ 1) 1| / (1 - 0) ^ 2 = 4 * C₁ ∧
+      0 < 4 * C₁ := by
   have hcdf_eq : ∀ n : ℕ, durrmeyerCdf canonicalBoasBuckSetup n 1 0 =
       1 / (Real.exp 1 * Real.exp ((n : ℝ) / 2 + 1)) := by
     intro n
@@ -1470,7 +1478,7 @@ theorem erratum_lemma5_1_missing_n {C₁ : ℝ} (hC₁ : 0 < C₁) :
         tendsto_const_nhds
     exact tendsto_const_nhds.div_atTop
       ((Real.tendsto_exp_atTop.comp harg).const_mul_atTop (Real.exp_pos 1))
-  have heta : eta1 canonicalBoasBuckSetup (fun _ : ℝ ↦ 0) 1 = 3 := by
+  have heta : eta1 canonicalBoasBuckSetup (fun _ : ℝ ↦ 1) 1 = 4 := by
     rw [eta1_apply]
     have hU_eq : canonicalBoasBuckSetup.U = fun s : ℝ ↦ s ^ 2 / 2 := by
       ext s; rw [BoasBuckSetup.U_def]; change ((s : ℂ) ^ 2 / 2).re = s ^ 2 / 2
@@ -1480,6 +1488,6 @@ theorem erratum_lemma5_1_missing_n {C₁ : ℝ} (hC₁ : 0 < C₁) :
       rw [hU_eq, iteratedDeriv_succ, iteratedDeriv_one, hd1]; exact (hasDerivAt_id (1 : ℝ)).deriv
     rw [hd2]; norm_num
   refine ⟨hlim, ?_, by linarith⟩
-  rw [heta, abs_of_pos (by norm_num : (0 : ℝ) < 3)]; ring
+  rw [heta, abs_of_pos (by norm_num : (0 : ℝ) < 4)]; ring
 
 end Papers.arxiv_2503_02243

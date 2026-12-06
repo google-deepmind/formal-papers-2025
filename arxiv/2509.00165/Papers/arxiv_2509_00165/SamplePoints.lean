@@ -34,7 +34,7 @@ Formalization of Section 6 of arXiv:2509.00165 (*Computations via `HypersurfaceR
   via the quartic Routh–Hurwitz criterion.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00165
 
@@ -47,8 +47,8 @@ section WitnessCriteria
 /-- Any point in `feasibleStableStratum σ` certifies that `σ` is not an impossible ecology. -/
 theorem not_isImpossibleEcology_of_mem {n : ℕ} {σ : EcologySignPattern n}
     {a : Fin n → ℝ} {B : Matrix (Fin n) (Fin n) ℝ} (h : (a, B) ∈ feasibleStableStratum σ) :
-    ¬ IsImpossibleEcology σ :=
-  fun hemp ↦ Set.notMem_empty (a, B) (hemp ▸ h)
+    ¬ IsImpossibleEcology σ := by
+  rw [isImpossibleEcology_iff]; exact fun hemp ↦ Set.notMem_empty (a, B) (hemp ▸ h)
 
 /-- Sufficient condition for membership in `feasibleStableStratum σ` from a positive rescaled
 equilibrium `y` satisfying `B *ᵥ y = c • a` (`c > 0`) and Hurwitz stability of `s • jacobian B y`
@@ -151,11 +151,11 @@ theorem feasibleStable_fin_two_unitDiag_iff (a : Fin 2 → ℝ) (B : Matrix (Fin
     exact ⟨by linarith, by linarith, by linarith, by linarith⟩
 
 /-- Construct a `2 × 2` interaction matrix with unit diagonal `b₁₁ = b₂₂ = 1`. -/
-def mkUnitDiag2 (b01 b10 : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
+@[expose] def mkUnitDiag2 (b01 b10 : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun | 0, 0 => 1 | 0, 1 => b01 | 1, 0 => b10 | 1, 1 => 1
 
 /-- Construct a positive-diagonal `n = 2` sign pattern from `(σ_{a₁}, σ_{a₂}, σ_{b₁₂}, σ_{b₂₁})`. -/
-def mkUnitDiagPattern2 (sa0 sa1 sb01 sb10 : ℤˣ) : EcologySignPattern 2 where
+@[expose] def mkUnitDiagPattern2 (sa0 sa1 sb01 sb10 : ℤˣ) : EcologySignPattern 2 where
   a | 0 => sa0 | 1 => sa1
   B | 0, 0 => 1 | 0, 1 => sb01 | 1, 0 => sb10 | 1, 1 => 1
 
@@ -179,6 +179,7 @@ private lemma impossible_mkUnitDiagPattern2_of_unitDiag {sa0 sa1 sb01 sb10 : ℤ
       0 < ((sb01 : ℤ) : ℝ) * b01 → 0 < ((sb10 : ℤ) : ℝ) * b10 →
       0 < a0 - a1 * b01 → 0 < a1 - a0 * b10 → 0 < 1 - b01 * b10 → False) :
     IsImpossibleEcology (mkUnitDiagPattern2 sa0 sa1 sb01 sb10) := by
+  rw [isImpossibleEcology_iff]
   apply Set.eq_empty_iff_forall_notMem.mpr
   rintro ⟨a, B⟩ hmem
   have hdiag : ∀ i : Fin 2, (mkUnitDiagPattern2 sa0 sa1 sb01 sb10).B i i = 1 := fun i ↦ by
@@ -281,7 +282,7 @@ theorem impossible_2_mmmp : IsImpossibleEcology (mkUnitDiagPattern2 (-1) (-1) (-
 
 /-- The 8 realizable ordered sign tuples `(σ_{a₁}, σ_{a₂}, σ_{b₁₂}, σ_{b₂₁})` for `n = 2` with
 positive diagonal `σ_{b₁₁} = σ_{b₂₂} = 1`. -/
-def realizableTuples2 : Finset (ℤˣ × ℤˣ × ℤˣ × ℤˣ) :=
+@[expose] def realizableTuples2 : Finset (ℤˣ × ℤˣ × ℤˣ × ℤˣ) :=
   {(1, 1, 1, 1), (-1, 1, -1, -1), (1, 1, -1, -1), (1, 1, 1, -1),
    (1, -1, -1, -1), (-1, 1, -1, 1), (1, -1, 1, -1), (1, 1, -1, 1)}
 
@@ -329,22 +330,30 @@ theorem nonempty_feasibleStableStratum_fin_two_iff {σ : EcologySignPattern 2}
   · exact iff_of_true nonempty_feasibleStableStratum_2_pppm (by decide)
   · exact iff_of_true nonempty_feasibleStableStratum_2_ppmp (by decide)
   · exact iff_of_true nonempty_feasibleStableStratum_2_ppmm (by decide)
-  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr impossible_2_pmpp) (by decide)
+  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr
+      ((isImpossibleEcology_iff _).mp impossible_2_pmpp)) (by decide)
   · exact iff_of_true nonempty_feasibleStableStratum_2_pmpm (by decide)
-  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr impossible_2_pmmp) (by decide)
+  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr
+      ((isImpossibleEcology_iff _).mp impossible_2_pmmp)) (by decide)
   · exact iff_of_true nonempty_feasibleStableStratum_2_pmmm (by decide)
-  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr impossible_2_mppp) (by decide)
-  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr impossible_2_mppm) (by decide)
+  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr
+      ((isImpossibleEcology_iff _).mp impossible_2_mppp)) (by decide)
+  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr
+      ((isImpossibleEcology_iff _).mp impossible_2_mppm)) (by decide)
   · exact iff_of_true nonempty_feasibleStableStratum_2_mpmp (by decide)
   · exact iff_of_true nonempty_feasibleStableStratum_2_mpmm (by decide)
-  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr impossible_2_mmpp) (by decide)
-  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr impossible_2_mmpm) (by decide)
-  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr impossible_2_mmmp) (by decide)
-  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr impossible_2_mmmm) (by decide)
+  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr
+      ((isImpossibleEcology_iff _).mp impossible_2_mmpp)) (by decide)
+  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr
+      ((isImpossibleEcology_iff _).mp impossible_2_mmpm)) (by decide)
+  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr
+      ((isImpossibleEcology_iff _).mp impossible_2_mmmp)) (by decide)
+  · exact iff_of_false (Set.not_nonempty_iff_eq_empty.mpr
+      ((isImpossibleEcology_iff _).mp impossible_2_mmmm)) (by decide)
 
 /-- The 5 canonical symmetry-class representatives for realizable `n = 2` ecologies under species
 permutation `Equiv.swap 0 1`. -/
-def realizableClassReps2 : Finset (EcologySignPattern 2) :=
+@[expose] def realizableClassReps2 : Finset (EcologySignPattern 2) :=
   {mkUnitDiagPattern2 1 1 1 1, mkUnitDiagPattern2 1 1 (-1) (-1),
    mkUnitDiagPattern2 1 1 1 (-1), mkUnitDiagPattern2 1 (-1) 1 (-1),
    mkUnitDiagPattern2 1 (-1) (-1) (-1)}
@@ -404,7 +413,8 @@ theorem exists_mem_and_notMem_allPos2 :
     rw [lvVectorField_eq_diagonal_mulVec, show B₂.mulVec (fun _ ↦ 1 / 3) = a₂ by
       ext i; fin_cases i <;> simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_two, B₂,
         mkUnitDiag2, Matrix.of_apply, a₂] <;> norm_num, sub_self, Matrix.mulVec_zero]
-  refine ⟨⟨_, _, fun i ↦ by fin_cases i <;> rfl, h1.1, h1⟩,
+  refine ⟨⟨_, _, fun i ↦ by fin_cases i <;> rfl,
+      ((mem_feasibleStableStratum_iff_hurwitzStable _ _ _).mp h1).1, h1⟩,
     ⟨a₂, B₂, fun i ↦ by fin_cases i <;> rfl, ?_, ?_, ?_, ?_⟩⟩
   · rw [hasSignPattern_iff_mul_pos]
     exact ⟨fun i ↦ by fin_cases i <;> norm_num [mkUnitDiagPattern2, a₂],
@@ -428,7 +438,7 @@ end ClassificationFinTwo
 section IrreducibleFinThree
 
 /-- Construct a `3 × 3` unit-diagonal interaction matrix from `(b₁₂, b₁₃, b₂₁, b₂₃, b₃₁, b₃₂)`. -/
-def mkUnitDiag3 (b01 b02 b10 b12 b20 b21 : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
+@[expose] def mkUnitDiag3 (b01 b02 b10 b12 b20 b21 : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun
     | 0, 0 => 1 | 0, 1 => b01 | 0, 2 => b02
     | 1, 0 => b10 | 1, 1 => 1 | 1, 2 => b12
@@ -436,7 +446,7 @@ def mkUnitDiag3 (b01 b02 b10 b12 b20 b21 : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
 
 /-- Construct a positive-diagonal `n = 3` sign pattern from `(a₁, a₂, a₃)` and off-diagonal
 signs `(b₁₂, b₁₃, b₂₁, b₂₃, b₃₁, b₃₂)`. -/
-def mkUnitDiagPattern3 (sa0 sa1 sa2 sb01 sb02 sb10 sb12 sb20 sb21 : ℤˣ) :
+@[expose] def mkUnitDiagPattern3 (sa0 sa1 sa2 sb01 sb02 sb10 sb12 sb20 sb21 : ℤˣ) :
     EcologySignPattern 3 where
   a | 0 => sa0 | 1 => sa1 | 2 => sa2
   B | 0, 0 => 1 | 0, 1 => sb01 | 0, 2 => sb02
@@ -504,6 +514,7 @@ private lemma mem_irred3_unit_eq {sa0 sa1 sa2 sb01 sb02 sb10 sb12 sb20 sb21 : �
   · rw [Matrix.det_fin_three]; simp [mkUnitDiag3]; linear_combination hdet
 
 /-- First irreducible `n = 3` sign pattern: `[+, -, -, +, -, +, -, +, -]`. -/
+@[expose]
 def irred3Pattern_1 : EcologySignPattern 3 := mkUnitDiagPattern3 1 (-1) (-1) 1 (-1) 1 (-1) 1 (-1)
 /-- First irreducible `n = 3` growth-rate vector `[0.11, -0.056, -1.966]`. -/
 noncomputable def irred3A_1 : Fin 3 → ℝ | 0 => 11 / 100 | 1 => -56 / 1000 | 2 => -1966 / 1000
@@ -528,6 +539,7 @@ theorem not_isImpossibleEcology_irred3_1 : ¬ IsImpossibleEcology irred3Pattern_
   not_isImpossibleEcology_of_mem irred3Sample_1_mem
 
 /-- Second irreducible `n = 3` sign pattern: `[-, -, -, +, -, +, -, -, +]`. -/
+@[expose]
 def irred3Pattern_2 : EcologySignPattern 3 := mkUnitDiagPattern3 (-1) (-1) (-1) 1 (-1) 1 (-1) (-1) 1
 /-- Second irreducible `n = 3` growth-rate vector `[-0.361, -2.199, -0.453]`. -/
 noncomputable def irred3A_2 : Fin 3 → ℝ | 0 => -361 / 1000 | 1 => -2199 / 1000 | 2 => -453 / 1000
@@ -553,72 +565,72 @@ theorem not_isImpossibleEcology_irred3_2 : ¬ IsImpossibleEcology irred3Pattern_
   not_isImpossibleEcology_of_mem irred3Sample_2_mem
 
 /-- Third irreducible `n = 3` sign pattern: `[-, -, -, +, -, -, -, -, +]`. -/
-def irred3Pattern_3 : EcologySignPattern 3 :=
+@[expose] def irred3Pattern3 : EcologySignPattern 3 :=
   mkUnitDiagPattern3 (-1) (-1) (-1) 1 (-1) (-1) (-1) (-1) 1
 /-- Third irreducible `n = 3` growth-rate vector `[-0.306, -3.197, -0.365]`. -/
-noncomputable def irred3A_3 : Fin 3 → ℝ | 0 => -306 / 1000 | 1 => -3197 / 1000 | 2 => -365 / 1000
+noncomputable def irred3A3 : Fin 3 → ℝ | 0 => -306 / 1000 | 1 => -3197 / 1000 | 2 => -365 / 1000
 /-- Third irreducible `n = 3` interaction matrix `[0.237, -1.543, -1.196, -3.001, -2.28, 0.915]`. -/
-noncomputable def irred3B_3 : Matrix (Fin 3) (Fin 3) ℝ :=
+noncomputable def irred3B3 : Matrix (Fin 3) (Fin 3) ℝ :=
   mkUnitDiag3 (237 / 1000) (-1543 / 1000) (-1196 / 1000) (-3001 / 1000) (-228 / 100) (915 / 1000)
-/-- The third irreducible `n = 3` sample point lies in `feasibleStableStratum irred3Pattern_3`
+/-- The third irreducible `n = 3` sample point lies in `feasibleStableStratum irred3Pattern3`
 (`x_* = 1`). -/
-theorem irred3Sample_3_mem : (irred3A_3, irred3B_3) ∈ feasibleStableStratum irred3Pattern_3 :=
+theorem irred3Sample_3_mem : (irred3A3, irred3B3) ∈ feasibleStableStratum irred3Pattern3 :=
   mem_irred3_unit_eq (tr := -3000) (m2 := 2511327) (det := -3821513980)
     (by norm_num [SignCond3]) (by norm_num)
 /-- The third irreducible `n = 3` ecology is possible. -/
-theorem not_isImpossibleEcology_irred3_3 : ¬ IsImpossibleEcology irred3Pattern_3 :=
+theorem not_isImpossibleEcology_irred3_3 : ¬ IsImpossibleEcology irred3Pattern3 :=
   not_isImpossibleEcology_of_mem irred3Sample_3_mem
 
 /-- Fourth irreducible `n = 3` sign pattern: `[-, -, -, +, -, +, -, -, -]`. -/
-def irred3Pattern_4 : EcologySignPattern 3 :=
+@[expose] def irred3Pattern4 : EcologySignPattern 3 :=
   mkUnitDiagPattern3 (-1) (-1) (-1) 1 (-1) 1 (-1) (-1) (-1)
 /-- Fourth irreducible `n = 3` growth-rate vector `[-0.126, -1.451, -0.222]`. -/
-noncomputable def irred3A_4 : Fin 3 → ℝ | 0 => -126 / 1000 | 1 => -1451 / 1000 | 2 => -222 / 1000
+noncomputable def irred3A4 : Fin 3 → ℝ | 0 => -126 / 1000 | 1 => -1451 / 1000 | 2 => -222 / 1000
 /-- Fourth irreducible `n = 3` interaction matrix
 `[0.464, -1.59, 0.491, -2.942, -1.095, -0.127]`. -/
-noncomputable def irred3B_4 : Matrix (Fin 3) (Fin 3) ℝ :=
+noncomputable def irred3B4 : Matrix (Fin 3) (Fin 3) ℝ :=
   mkUnitDiag3 (464 / 1000) (-159 / 100) (491 / 1000) (-2942 / 1000) (-1095 / 1000) (-127 / 1000)
-/-- The fourth irreducible `n = 3` sample point lies in `feasibleStableStratum irred3Pattern_4`
+/-- The fourth irreducible `n = 3` sample point lies in `feasibleStableStratum irred3Pattern4`
 (`x_* = 1`). -/
-theorem irred3Sample_4_mem : (irred3A_4, irred3B_4) ∈ feasibleStableStratum irred3Pattern_4 :=
+theorem irred3Sample_4_mem : (irred3A4, irred3B4) ∈ feasibleStableStratum irred3Pattern4 :=
   mem_irred3_unit_eq (tr := -3000) (m2 := 657492) (det := -251410990)
     (by norm_num [SignCond3]) (by norm_num)
 /-- The fourth irreducible `n = 3` ecology is possible. -/
-theorem not_isImpossibleEcology_irred3_4 : ¬ IsImpossibleEcology irred3Pattern_4 :=
+theorem not_isImpossibleEcology_irred3_4 : ¬ IsImpossibleEcology irred3Pattern4 :=
   not_isImpossibleEcology_of_mem irred3Sample_4_mem
 
 /-- Fifth irreducible `n = 3` sign pattern: `[-, -, -, +, -, -, +, -, -]`. -/
-def irred3Pattern_5 : EcologySignPattern 3 :=
+@[expose] def irred3Pattern5 : EcologySignPattern 3 :=
   mkUnitDiagPattern3 (-1) (-1) (-1) 1 (-1) (-1) 1 (-1) (-1)
 /-- Fifth irreducible `n = 3` growth-rate vector `[-0.199, -2.153, -0.204]`. -/
-noncomputable def irred3A_5 : Fin 3 → ℝ | 0 => -199 / 1000 | 1 => -2153 / 1000 | 2 => -204 / 1000
+noncomputable def irred3A5 : Fin 3 → ℝ | 0 => -199 / 1000 | 1 => -2153 / 1000 | 2 => -204 / 1000
 /-- Fifth irreducible `n = 3` interaction matrix `[0.771, -1.97, -3.547, 0.394, -1.081, -0.123]`. -/
-noncomputable def irred3B_5 : Matrix (Fin 3) (Fin 3) ℝ :=
+noncomputable def irred3B5 : Matrix (Fin 3) (Fin 3) ℝ :=
   mkUnitDiag3 (771 / 1000) (-197 / 100) (-3547 / 1000) (394 / 1000) (-1081 / 1000) (-123 / 1000)
-/-- The fifth irreducible `n = 3` sample point lies in `feasibleStableStratum irred3Pattern_5`
+/-- The fifth irreducible `n = 3` sample point lies in `feasibleStableStratum irred3Pattern5`
 (`x_* = 1`). -/
-theorem irred3Sample_5_mem : (irred3A_5, irred3B_5) ∈ feasibleStableStratum irred3Pattern_5 :=
+theorem irred3Sample_5_mem : (irred3A5, irred3B5) ∈ feasibleStableStratum irred3Pattern5 :=
   mem_irred3_unit_eq (tr := -3000) (m2 := 3653629) (det := -465775736)
     (by norm_num [SignCond3]) (by norm_num)
 /-- The fifth irreducible `n = 3` ecology is possible. -/
-theorem not_isImpossibleEcology_irred3_5 : ¬ IsImpossibleEcology irred3Pattern_5 :=
+theorem not_isImpossibleEcology_irred3_5 : ¬ IsImpossibleEcology irred3Pattern5 :=
   not_isImpossibleEcology_of_mem irred3Sample_5_mem
 
 /-- Sixth irreducible `n = 3` sign pattern: `[-, -, -, +, -, -, -, -, -]`. -/
-def irred3Pattern_6 : EcologySignPattern 3 :=
+@[expose] def irred3Pattern6 : EcologySignPattern 3 :=
   mkUnitDiagPattern3 (-1) (-1) (-1) 1 (-1) (-1) (-1) (-1) (-1)
 /-- Sixth irreducible `n = 3` growth-rate vector `[-0.193, -3.158, -0.394]`. -/
-noncomputable def irred3A_6 : Fin 3 → ℝ | 0 => -193 / 1000 | 1 => -3158 / 1000 | 2 => -394 / 1000
+noncomputable def irred3A6 : Fin 3 → ℝ | 0 => -193 / 1000 | 1 => -3158 / 1000 | 2 => -394 / 1000
 /-- Sixth irreducible `n = 3` interaction matrix `[0.57, -1.763, -1.498, -2.66, -1.228, -0.166]`. -/
-noncomputable def irred3B_6 : Matrix (Fin 3) (Fin 3) ℝ :=
+noncomputable def irred3B6 : Matrix (Fin 3) (Fin 3) ℝ :=
   mkUnitDiag3 (57 / 100) (-1763 / 1000) (-1498 / 1000) (-266 / 100) (-1228 / 1000) (-166 / 1000)
-/-- The sixth irreducible `n = 3` sample point lies in `feasibleStableStratum irred3Pattern_6`
+/-- The sixth irreducible `n = 3` sample point lies in `feasibleStableStratum irred3Pattern6`
 (`x_* = 1`). -/
-theorem irred3Sample_6_mem : (irred3A_6, irred3B_6) ∈ feasibleStableStratum irred3Pattern_6 :=
+theorem irred3Sample_6_mem : (irred3A6, irred3B6) ∈ feasibleStableStratum irred3Pattern6 :=
   mem_irred3_unit_eq (tr := -3000) (m2 := 1247336) (det := -670827916)
     (by norm_num [SignCond3]) (by norm_num)
 /-- The sixth irreducible `n = 3` ecology is possible. -/
-theorem not_isImpossibleEcology_irred3_6 : ¬ IsImpossibleEcology irred3Pattern_6 :=
+theorem not_isImpossibleEcology_irred3_6 : ¬ IsImpossibleEcology irred3Pattern6 :=
   not_isImpossibleEcology_of_mem irred3Sample_6_mem
 
 end IrreducibleFinThree
@@ -628,7 +640,7 @@ end IrreducibleFinThree
 section IrreducibleFinFour
 
 /-- Construct a `4 × 4` unit-diagonal interaction matrix from row-major off-diagonal entries. -/
-def mkUnitDiag4 (b01 b02 b03 b10 b12 b13 b20 b21 b23 b30 b31 b32 : ℝ) :
+@[expose] def mkUnitDiag4 (b01 b02 b03 b10 b12 b13 b20 b21 b23 b30 b31 b32 : ℝ) :
     Matrix (Fin 4) (Fin 4) ℝ :=
   Matrix.of fun
     | 0, 0 => 1   | 0, 1 => b01 | 0, 2 => b02 | 0, 3 => b03
@@ -637,6 +649,7 @@ def mkUnitDiag4 (b01 b02 b03 b10 b12 b13 b20 b21 b23 b30 b31 b32 : ℝ) :
     | 3, 0 => b30 | 3, 1 => b31 | 3, 2 => b32 | 3, 3 => 1
 
 /-- Construct a positive-diagonal `n = 4` sign pattern from `(a₁,…,a₄)` and row-major signs. -/
+@[expose]
 def mkUnitDiagPattern4 (sa0 sa1 sa2 sa3 sb01 sb02 sb03 sb10 sb12 sb13 sb20 sb21 sb23
     sb30 sb31 sb32 : ℤˣ) : EcologySignPattern 4 where
   a | 0 => sa0 | 1 => sa1 | 2 => sa2 | 3 => sa3
@@ -646,7 +659,7 @@ def mkUnitDiagPattern4 (sa0 sa1 sa2 sa3 sb01 sb02 sb03 sb10 sb12 sb13 sb20 sb21 
     | 3, 0 => sb30 | 3, 1 => sb31 | 3, 2 => sb32 | 3, 3 => 1
 
 /-- Irreducible `n = 4` sign pattern `[+,+,–,–, +,+,+,+, +,+,+,+, –,+,+,–]`. -/
-def irred4Pattern : EcologySignPattern 4 :=
+@[expose] def irred4Pattern : EcologySignPattern 4 :=
   mkUnitDiagPattern4 1 1 (-1) (-1) 1 1 1 1 1 1 1 1 (-1) 1 1 (-1)
 /-- Irreducible `n = 4` growth-rate vector `[14.834, 4.38, -0.033, -0.019]`. -/
 noncomputable def irred4A : Fin 4 → ℝ

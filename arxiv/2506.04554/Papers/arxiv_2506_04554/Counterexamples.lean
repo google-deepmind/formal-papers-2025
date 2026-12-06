@@ -45,19 +45,19 @@ demonstrating the necessity of each explicit boundary hypothesis in the repaired
 
 Anchored to `MCDA-articleMOPBnB_FINAL.tex` (`arXiv:2506.04554v1`):
 
-- `\label{cond1}`: `counterexample_remark1_zero_quantile`.
-- `\label{MOPBnBTh0}`: `counterexample_theorem1_nonMonotone_frontierDist`.
-- `\label{MOPBnBTh1}`: `counterexample_theorem2_zeroGap_twoStage`.
-- `\label{Theo3}`: `counterexample_theorem3_unseparated_pareto`.
+- Remark 1 (lines 610--614): `counterexample_remark1_zero_quantile`.
+- Theorem 1 (lines 645--651): `counterexample_theorem1_nonMonotone_frontierDist`.
+- Theorem 2 (lines 700--706): `counterexample_theorem2_zeroGap_twoStage`.
+- Theorem 3 (lines 826--831; Appendix lines 1309--1394):
+  `counterexample_theorem3_unseparated_pareto`.
 
 ## Formalization Notes
 
 Documents four statement discrepancies recorded in `README.md#formalization-notes` for
-`arXiv:2506.04554v1` (positivity of `qualityQuantile` in `\label{cond1}`, dominance-closure of
-`highQualitySet` for `m ≥ 2` in `\label{MOPBnBTh0}`, indifference-zone calibration in
-`\label{MOPBnBTh1}`, and strict objective separation outside `σ` in `\label{Theo3}`; the Theorem 4
-quantiles counterexample for `\label{SOMOPBnBTh1}` lives in
-`Papers/arxiv_2506_04554/CounterexamplesAsymptotic.lean`).
+`arXiv:2506.04554v1` (positivity of `qualityQuantile` in Remark 1, dominance-closure of
+`highQualitySet` for `m ≥ 2` in Theorem 1, indifference-zone calibration in Theorem 2, and
+strict objective separation outside `σ` in Theorem 3; the Theorem 4 quantiles counterexample
+lives in `Papers/arxiv_2506_04554/CounterexamplesAsymptotic.lean`).
 -/
 
 public section

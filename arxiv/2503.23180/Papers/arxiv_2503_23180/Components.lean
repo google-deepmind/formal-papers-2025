@@ -92,8 +92,7 @@ via branching reproduction environment"*, `arXiv:2503.23180v1`:
 ## Source correspondence
 
 - `main.tex`, Section 1.1–1.2 (lines 75–137) and Section 2
-  (lines 158–174): Eq. `\label{S}`, Eq. `\label{offspring_pgf}`, Eq. `\label{explicit_solution}`,
-  Eq. `\label{integral_repr}`, Eq. `\label{B_function}`, and Eq. `\label{fac}`.
+  (lines 158–174): Eq. (1)–(5) and Eq. (8).
 
 ## Formalization notes
 
@@ -1483,5 +1482,11 @@ theorem intervalIntegrable_one_sub_mbpPGF_rpow {γ β K t s : ℝ} (hγ : 0 < γ
     (Icc_subset_Ici_self : Icc 0 t ⊆ Ici 0)).intervalIntegrable_of_Icc ht
 
 end BranchingAndMBP
+
+attribute [nolint defsWithUnderscore] branchingScale branchingAux rateRatio descFactorial
+attribute [nolint defsWithUnderscore] ascFactorial sibuyaMass sibuyaPGF sibuyaPMF sibuyaLaw
+attribute [nolint defsWithUnderscore] immInfGen discreteStablePGF discreteStableLaw offspringPGF
+attribute [nolint defsWithUnderscore] offspringMass offspringPMF offspringLaw branchingInfGen
+attribute [nolint defsWithUnderscore] mbpPGF mbpMass mbpPMF mbpLaw transformedPGF
 
 end Papers.arxiv_2503_23180

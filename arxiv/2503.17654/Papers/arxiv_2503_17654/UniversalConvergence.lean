@@ -12,9 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2503_17654.SequentialAssignment
-public import Mathlib.Probability.StrongLaw
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.Probability.Independence.InfinitePi
+import Mathlib.Probability.StrongLaw
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 import Mathlib.Topology.Instances.ENNReal.Lemmas
 import Mathlib.Tactic.Linarith
@@ -52,10 +52,10 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `Main_Results.tex` (Section III): `tendsto_klDiv_dirichletLZ78_ae`,
-  `tendsto_toReal_klDiv_dirichletLZ78_ae`.
-- `Appendix.tex` (`\label{app:proof}`, Theorem B.4, Fact B.5 `\label{fact:count-ratio-conv}`,
-  Corollary B.6, Corollary B.7 `\label{cor:node-spa-convergence}`): `prefixProb`,
+- `Mathematical_Background.tex` (Section III, Theorem III.1):
+  `tendsto_klDiv_dirichletLZ78_ae`, `tendsto_toReal_klDiv_dirichletLZ78_ae`.
+- `Appendix.tex` (Appendix B, Theorem B.4, Fact B.5,
+  Corollary B.6, Corollary B.7): `prefixProb`,
   `prod_prefixProb_ratio_eq`, `tendsto_all_prefixSampleCount_div_ae`, `tendsto_nodeVisits_ae`,
   `tendsto_empirical_condRatio_ae`, `tendsto_nodeSPA_prob_ae`, and `tendsto_klDiv_lz78_ae`.
 
@@ -64,7 +64,7 @@ under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_17654
 
@@ -74,6 +74,7 @@ open Filter Topology MeasureTheory ProbabilityTheory ENNReal
 
 /-- True marginal probability $P(w) = \sum_{y : y^{|w|} = w} P(y)$ of a prefix `w : List α`
 under a sequence distribution `P : PMF (Fin n → α)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def prefixProb {α : Type*} [Fintype α] [DecidableEq α] {n : ℕ}
     (P : PMF (Fin n → α)) (w : List α) : ℝ :=
   ∑ y : Fin n → α, if prefixList y w.length = w then (P y).toReal else 0
@@ -387,25 +388,52 @@ private lemma tendsto_nodeSPA_prob_of_prefix_conv {α : Type*} [Fintype α] [Dec
       (prefixSampleCount x m (prefixList y t.val ++ [a]) : ℝ) / (m : ℝ))
       atTop (nhds (prefixProb P (prefixList y t.val ++ [a])))) :
     Tendsto (fun m : ℕ ↦
-      q.prob ((LZ78State.trainCorpus x m).counts ((LZ78State.trainCorpus x m).traceNode y t)) a)
+      q.prob ((LZ78State.trainCorpus x m).history ((LZ78State.trainCorpus x m).traceNode y t)) a)
       atTop
       (nhds (prefixProb P (prefixList y t.val ++ [a]) / prefixProb P (prefixList y t.val))) := by
-  let c : ℕ → α → ℕ :=
-    fun m ↦ (LZ78State.trainCorpus x m).counts ((LZ78State.trainCorpus x m).traceNode y t)
-  have hsum_eq : ∀ m : ℕ, (∑ b : α, (c m b : ℝ)) =
-      ((LZ78State.trainCorpus x m).nodeVisits
-        ((LZ78State.trainCorpus x m).traceNode y t) : ℝ) := by
+  set w := prefixList y t.val
+  let h : ℕ → List α := fun m ↦ (LZ78State.trainCorpus x m).history w
+  have hev_tr := eventually_traceNode_eq_prefixList_of_conv P x y hy t hw_conv
+  have hvis_w : Tendsto (fun m : ℕ ↦ ((LZ78State.trainCorpus x m).nodeVisits w : ℝ))
+      atTop atTop := by
+    refine (tendsto_nodeVisits_of_prefix_conv P x y hy t hw_conv).congr' ?_
+    filter_upwards [hev_tr] with m hm
+    rw [hm]
+  have h_len_top : Tendsto (fun m : ℕ ↦ (h m).length) atTop atTop := by
+    refine (tendsto_natCast_atTop_iff (R := ℝ)).mp ?_
+    simpa only [h, LZ78State.nodeVisits_eq_length_history] using hvis_w
+  have hex : ∀ k : ℕ, ∃ m : ℕ, k < (h m).length :=
+    fun k ↦ (h_len_top.eventually_gt_atTop k).exists
+  let z : ℕ → α := fun k ↦ (h (Classical.choose (hex k)))[k]'(Classical.choose_spec (hex k))
+  have hz_eq : ∀ m : ℕ, h m = seqPrefix z (h m).length := by
     intro m
-    rw [← Nat.cast_sum]
-    rfl
-  have hsum_top : Tendsto (fun m : ℕ ↦ (∑ b : α, (c m b : ℝ))) atTop atTop := by
-    simpa only [hsum_eq] using tendsto_nodeVisits_of_prefix_conv P x y hy t hw_conv
-  have hratio : Tendsto (fun m : ℕ ↦ (c m a : ℝ) / (∑ b : α, (c m b : ℝ)))
-      atTop
-      (nhds (prefixProb P (prefixList y t.val ++ [a]) / prefixProb P (prefixList y t.val))) := by
-    simpa only [hsum_eq] using
-      tendsto_empirical_condRatio_of_prefix_conv P x y hy t a hw_conv hwa_conv
-  exact hq c a _ hsum_top hratio
+    apply List.ext_getElem
+    · simp
+    · intro k hk1 _
+      have hk2 : k < (h (Classical.choose (hex k))).length := Classical.choose_spec (hex k)
+      rw [seqPrefix_getElem]
+      dsimp [z]
+      rcases le_total m (Classical.choose (hex k)) with hm | hm
+      · exact (LZ78State.history_isPrefix_trainCorpus x hm w).getElem hk1
+      · exact ((LZ78State.history_isPrefix_trainCorpus x hm w).getElem hk2).symm
+  have hq_diff : Tendsto (fun m : ℕ ↦
+      q.prob (h m) a - (symbolCount a (h m) : ℝ) / ((h m).length : ℝ))
+      atTop (nhds 0) := by
+    have hc := (hq z a).comp h_len_top
+    refine hc.congr fun m ↦ ?_
+    dsimp [Function.comp_def]
+    rw [← hz_eq m]
+  have hratio : Tendsto (fun m : ℕ ↦ (symbolCount a (h m) : ℝ) / ((h m).length : ℝ))
+      atTop (nhds (prefixProb P (w ++ [a]) / prefixProb P w)) := by
+    refine (tendsto_empirical_condRatio_of_prefix_conv P x y hy t a hw_conv hwa_conv).congr' ?_
+    filter_upwards [hev_tr] with m hm
+    rw [hm, LZ78State.counts_def, LZ78State.nodeVisits_eq_length_history]
+  have hprob_w : Tendsto (fun m : ℕ ↦ q.prob (h m) a)
+      atTop (nhds (prefixProb P (w ++ [a]) / prefixProb P w)) := by
+    simpa only [zero_add, sub_add_cancel] using hq_diff.add hratio
+  refine hprob_w.congr' ?_
+  filter_upwards [hev_tr] with m hm
+  rw [hm]
 
 /-! ### Fact B.5, Corollary B.6, and Corollary B.7 -/
 
@@ -460,7 +488,7 @@ theorem tendsto_nodeSPA_prob_ae {α : Type*} [Fintype α] [DecidableEq α] {n : 
     (hlaw : ∀ i, @Measure.map Ω (Fin n → α) _ ⊤ (X i) μ = (@PMF.toMeasure (Fin n → α) ⊤ P))
     (y : Fin n → α) (hy : 0 < (P y).toReal) (t : Fin n) (a : α) :
     ∀ᵐ ω ∂μ, Tendsto (fun m : ℕ ↦
-      q.prob ((LZ78State.trainCorpus (fun i ↦ X i ω) m).counts
+      q.prob ((LZ78State.trainCorpus (fun i ↦ X i ω) m).history
         ((LZ78State.trainCorpus (fun i ↦ X i ω) m).traceNode y t)) a)
       atTop
       (nhds (prefixProb P (prefixList y t.val ++ [a]) / prefixProb P (prefixList y t.val))) := by
@@ -492,7 +520,7 @@ theorem tendsto_klDiv_lz78_ae {α : Type*} [Fintype α] [DecidableEq α] {n : �
     intro y hPy
     have hy : 0 < (P y).toReal := ENNReal.toReal_pos hPy (P.apply_ne_top y)
     have hstep_pos : ∀ t : Fin n, ∀ᶠ m : ℕ in atTop,
-        0 < q.prob ((LZ78State.trainCorpus x m).counts
+        0 < q.prob ((LZ78State.trainCorpus x m).history
           ((LZ78State.trainCorpus x m).traceNode y t)) (y t) := by
       intro t
       have hconv_t := tendsto_nodeSPA_prob_of_prefix_conv P q hq x y hy t (y t)
@@ -527,7 +555,7 @@ theorem tendsto_klDiv_lz78_ae {α : Type*} [Fintype α] [DecidableEq α] {n : �
       have hprod_conv : Tendsto (fun m : ℕ ↦
           ((lz78SeqPMF (LZ78State.trainCorpus x m) q n) y).toReal)
           atTop (nhds ((P y).toReal)) := by
-        simp_rw [lz78SeqPMF_apply_toReal]
+        simp_rw [lz78SeqPMF_apply_toReal, lz78SeqWeight_def]
         rw [← prod_prefixProb_ratio_eq P y hy]
         exact tendsto_finsetProd Finset.univ fun t _ ↦
           tendsto_nodeSPA_prob_of_prefix_conv P q hq x y hy t (y t)
@@ -620,6 +648,7 @@ theorem tendsto_toReal_klDiv_dirichletLZ78_ae {α : Type*} [Fintype α] [Decidab
 /-! ### Intended-Domain Non-Vacuity on the 90-Symbol MIDI Corpus Space -/
 
 /-- Uniform probability mass function over length-`n` MIDI symbol sequences. -/
+@[nolint defsWithUnderscore]
 noncomputable def uniformMidiSeqPMF (n : ℕ) : PMF (Fin n → MidiSymbol) :=
   PMF.ofFintype
     (fun _ : Fin n → MidiSymbol ↦ ((Fintype.card (Fin n → MidiSymbol) : ℝ≥0∞))⁻¹)
@@ -630,6 +659,7 @@ noncomputable def uniformMidiSeqPMF (n : ℕ) : PMF (Fin n → MidiSymbol) :=
 
 /-- Infinite product probability measure on `ℕ → (Fin n → MidiSymbol)` induced by i.i.d. draws
 from `uniformMidiSeqPMF n`. -/
+@[nolint defsWithUnderscore]
 noncomputable def midiCorpusMeasure (n : ℕ) :
     @Measure (ℕ → (Fin n → MidiSymbol))
       (@MeasurableSpace.pi ℕ (fun _ ↦ Fin n → MidiSymbol) (fun _ ↦ ⊤)) :=

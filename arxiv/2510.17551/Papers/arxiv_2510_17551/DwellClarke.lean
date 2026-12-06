@@ -28,7 +28,7 @@ import Mathlib.Topology.Algebra.MetricSpace.Lipschitz
 /-!
 # Existence, Clarke KKT, and Unconditional Dini Stationarity for Fixed-Stop Dwell Times
 
-Section 5.5 (`prop:polish`, `rem:kkt`) of Benjamin Marsh, *The Algorithmic Geometry of
+Section 4.5 (`prop:polish`, `rem:kkt`) of Benjamin Marsh, *The Algorithmic Geometry of
 Decompression Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Main declarations
@@ -44,10 +44,10 @@ Decompression Schedules* (`arXiv:2510.17551`), under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`: Section 5.5 (`prop:polish`, `rem:kkt`).
+* `main.tex`: Section 4.5 (`prop:polish`, `rem:kkt`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology RealInnerProductSpace NNReal
@@ -148,7 +148,7 @@ theorem lipschitzWith_one_transitFlow [MeasurableSpace G] (seq : FixedStopSequen
   rw [← sq_le_sq₀ (norm_nonneg _) (norm_nonneg _), EuclideanSpace.real_norm_sq_eq,
     EuclideanSpace.real_norm_sq_eq]
   refine Finset.sum_le_sum fun i _ => ?_
-  simp only [PiLp.sub_apply, FixedStopSequence.transitFlow_apply, tissueCoord_eq,
+  simp only [PiLp.sub_apply, seq.transitFlow_apply, tissueCoord_eq,
     add_sub_add_right_eq_sub, ← mul_sub, mul_pow]
   have hexp : Real.exp (-m.rateConst i * s) ^ 2 ≤ 1 := by
     rw [sq_le_one_iff_abs_le_one, abs_of_pos (Real.exp_pos _), Real.exp_le_one_iff]

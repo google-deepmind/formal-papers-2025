@@ -3,23 +3,11 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi, Marcus
    Hutter, Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic Information Theory
-   Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
+   Approach", arXiv:2507.04780v2, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi,
-Marcus Hutter, and Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic
-Information Theory Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780.
-Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties
-(see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Dynamics.Complex.MandelbrotSet
@@ -43,11 +31,11 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 /-!
 # Stretch-Based Reconstruction and Appendix B Map Analyses
 
-Formalization of the local stretch-based reconstruction method from Section VI.4 and the
+Formalization of the local stretch-based reconstruction method from Section VI.D and the
 map-by-map analysis in Appendix B
 (`Local density=stretch-based reconstruction`) of Kamal Dingle, Boumediene Hamzi, Marcus Hutter,
 and Houman Owhadi, *Retrodicting Chaotic Systems: An Algorithmic Information Theory Approach*,
-`arXiv:2507.04780` (`main_PhysD_revision.tex`).
+`arXiv:2507.04780v2` (`main_PhysD_revision.tex`).
 
 All results are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -91,28 +79,29 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
   `Papers.arxiv_2507_04780.abs_det_fderiv_real_iterate_quadraticMap`,
   `Papers.arxiv_2507_04780.juliaStretchDensity`,
   `Papers.arxiv_2507_04780.juliaStretchDensity_eq_inv_abs_det_fderiv`,
+  `Papers.arxiv_2507_04780.juliaStretchDensity_eq_inv_norm_deriv_sq`,
   `Papers.arxiv_2507_04780.juliaStretchDensity_one_half_ne_inv_norm_four_mul`.
 
 ## Source correspondence
 
-Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780`):
-* Section VI.4 (`\label{sec:nnrecon}`, lines 655–671) & Appendix B (lines 809–836): stretch factor
+Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780v2`):
+* Section VI.D (lines 1186–1200) & Appendix B (lines 1394–1420): stretch factor
   $|g'(x)|$ via the chain rule, inverse stretch density $\rho(x) = 1 / |g'(x)|$, forward Gaussian
   pushforward $\mathcal{N}(x, \varepsilon^2) \mapsto \mathcal{N}(g(x), [g'(x)\varepsilon]^2)$, and
   equivalence of minimal variance, smallest stretch factor, and largest stretch density.
-* Appendix B, Tent and Bernoulli maps (lines 847–850): constant stretch factor $|g'(x)| = 2^n$ on
+* Appendix B, Tent and Bernoulli maps (lines 1432–1434): constant stretch factor $|g'(x)| = 2^n$ on
   regular orbits, rendering the stretch ranking vacuous (`strictRank = 1`).
-* Appendix B, Logistic map $\mu = 4$ (lines 840–845): exact identity
+* Appendix B, Logistic map $\mu = 4$ (lines 1425–1429): exact identity
   $|(L_4^n)'(x)| \sqrt{x(1-x)} = 2^n \sqrt{y(1-y)}$, so $\rho(x) \propto \sqrt{x(1-x)}$ cancels
   the $\mathrm{Beta}(1/2, 1/2)$ arcsine equilibrium density $(\pi\sqrt{x(1-x)})^{-1}$.
-* Appendix B, Julia map (lines 851–855): Cauchy--Riemann Jacobian determinant
+* Appendix B, Julia map (lines 1436–1439): Cauchy--Riemann Jacobian determinant
   $|\det(\nabla g(z))| = |g'(z)|^2 = 4^n \prod_{k=0}^{n-1} |f^k(z)|^2$ for $f(z) = z^2 + c$.
 
 ## Formalization Notes
 
-* In `main_PhysD_revision.tex` (`arXiv:2507.04780`), Appendix B,
-  line 853, the Julia map stretch density is stated as
-  `$\rho(x) = 1 / |g'(z)|_2^2 = |4z|^{-1}$`. While the general real Jacobian identity
+* In `main_PhysD_revision.tex` (`arXiv:2507.04780v2`), Appendix B,
+  line 1438, the Julia map stretch density is stated as
+  $\rho(x) = 1 / |g'(z)|_2^2 = |4z|^{-1}$. While the general real Jacobian identity
   $\rho(z) = |\det(\nabla g(z))|^{-1} = |g'(z)|^{-2}$ is exact by the Cauchy--Riemann equations,
   for $f(z) = z^2 + c$ and $g = f^n$ the chain rule gives
   $g'(z) = 2^n \prod_{k=0}^{n-1} f^k(z)$, so
@@ -122,7 +111,7 @@ Corresponds to `main_PhysD_revision.tex` (`arXiv:2507.04780`):
   (`juliaStretchDensity_one_half_ne_inv_norm_four_mul`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_04780
 
@@ -135,17 +124,17 @@ section StretchFactorAndDensity
 
 /-- Magnitude of the $n$-step derivative $|(f^n)'(x)|$ ("stretch factor") of a map
 `f : ℝ → ℝ` at `x : ℝ`. -/
-noncomputable def stretchFactor (f : ℝ → ℝ) (n : ℕ) (x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def stretchFactor (f : ℝ → ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   |deriv (f^[n]) x|
 
 /-- Definitional unfolding of `stretchFactor`. -/
 theorem stretchFactor_def (f : ℝ → ℝ) (n : ℕ) :
-    stretchFactor f n = fun x ↦ |deriv (f^[n]) x| := rfl
+    stretchFactor f n = fun x ↦ |deriv (f^[n]) x| := by rfl
 
 /-- Pointwise evaluation formula for `stretchFactor`. -/
 @[simp, grind =]
 theorem stretchFactor_apply (f : ℝ → ℝ) (n : ℕ) (x : ℝ) :
-    stretchFactor f n x = |deriv (f^[n]) x| := rfl
+    stretchFactor f n x = |deriv (f^[n]) x| := by rfl
 
 /-- The stretch factor is always nonnegative. -/
 theorem stretchFactor_nonneg (f : ℝ → ℝ) (n : ℕ) (x : ℝ) :
@@ -203,17 +192,17 @@ theorem stretchFactor_eq_prod_of_orbit {f : ℝ → ℝ} {n : ℕ} {x : ℝ}
       ih hk, Finset.prod_range_succ, mul_comm]
 
 /-- Local stretch-based reconstruction density $\rho(x) := 1 / |(f^n)'(x)|$. -/
-noncomputable def stretchDensity (f : ℝ → ℝ) (n : ℕ) (x : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def stretchDensity (f : ℝ → ℝ) (n : ℕ) (x : ℝ) : ℝ :=
   (stretchFactor f n x)⁻¹
 
 /-- Definitional unfolding of `stretchDensity`. -/
 theorem stretchDensity_def (f : ℝ → ℝ) (n : ℕ) :
-    stretchDensity f n = fun x ↦ (stretchFactor f n x)⁻¹ := rfl
+    stretchDensity f n = fun x ↦ (stretchFactor f n x)⁻¹ := by rfl
 
 /-- Pointwise evaluation formula for `stretchDensity`. -/
 @[simp, grind =]
 theorem stretchDensity_apply (f : ℝ → ℝ) (n : ℕ) (x : ℝ) :
-    stretchDensity f n x = (stretchFactor f n x)⁻¹ := rfl
+    stretchDensity f n x = (stretchFactor f n x)⁻¹ := by rfl
 
 /-- The local stretch density is always nonnegative. -/
 theorem stretchDensity_nonneg (f : ℝ → ℝ) (n : ℕ) (x : ℝ) :
@@ -239,17 +228,17 @@ end StretchFactorAndDensity
 section ForwardGaussianPropagation
 
 /-- First-order affine linearization $u \mapsto g(x) + g'(x)(u - x)$ of `g : ℝ → ℝ` at `x`. -/
-noncomputable def linearizedMap (g : ℝ → ℝ) (x u : ℝ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def linearizedMap (g : ℝ → ℝ) (x u : ℝ) : ℝ :=
   g x + deriv g x * (u - x)
 
 /-- Definitional unfolding of `linearizedMap`. -/
 theorem linearizedMap_def (g : ℝ → ℝ) (x : ℝ) :
-    linearizedMap g x = fun u ↦ g x + deriv g x * (u - x) := rfl
+    linearizedMap g x = fun u ↦ g x + deriv g x * (u - x) := by rfl
 
 /-- Pointwise evaluation formula for `linearizedMap`. -/
 @[simp, grind =]
 theorem linearizedMap_apply (g : ℝ → ℝ) (x u : ℝ) :
-    linearizedMap g x u = g x + deriv g x * (u - x) := rfl
+    linearizedMap g x u = g x + deriv g x * (u - x) := by rfl
 
 /-- **Forward Gaussian variance propagation**: pushing $\mathcal{N}(x, \varepsilon^2)$ forward
 through the first-order linearization $u \mapsto g(x) + g'(x)(u - x)$ yields
@@ -634,19 +623,19 @@ theorem abs_det_fderiv_real_iterate_quadraticMap (c : ℂ) (n : ℕ) (z : ℂ) :
 
 /-- Repaired local stretch density $\rho(z) = |\det(\nabla_{\mathbb{R}} f_c^n(z))|^{-1} =
 \bigl(4^n \prod_{k=0}^{n-1} \|f_c^k(z)\|^2\bigr)^{-1}$ for the complex Julia map. -/
-noncomputable def juliaStretchDensity (c : ℂ) (n : ℕ) (z : ℂ) : ℝ :=
+@[nolint defsWithUnderscore] noncomputable def juliaStretchDensity (c : ℂ) (n : ℕ) (z : ℂ) : ℝ :=
   ((4 : ℝ) ^ n * ∏ k ∈ Finset.range n, ‖((Complex.quadraticMap c)^[k]) z‖ ^ 2)⁻¹
 
 /-- Definitional unfolding of `juliaStretchDensity`. -/
 theorem juliaStretchDensity_def (c : ℂ) (n : ℕ) :
     juliaStretchDensity c n = fun z ↦
-      ((4 : ℝ) ^ n * ∏ k ∈ Finset.range n, ‖((Complex.quadraticMap c)^[k]) z‖ ^ 2)⁻¹ := rfl
+      ((4 : ℝ) ^ n * ∏ k ∈ Finset.range n, ‖((Complex.quadraticMap c)^[k]) z‖ ^ 2)⁻¹ := by rfl
 
 /-- Pointwise evaluation formula for `juliaStretchDensity`. -/
 @[simp, grind =]
 theorem juliaStretchDensity_apply (c : ℂ) (n : ℕ) (z : ℂ) :
     juliaStretchDensity c n z =
-      ((4 : ℝ) ^ n * ∏ k ∈ Finset.range n, ‖((Complex.quadraticMap c)^[k]) z‖ ^ 2)⁻¹ := rfl
+      ((4 : ℝ) ^ n * ∏ k ∈ Finset.range n, ‖((Complex.quadraticMap c)^[k]) z‖ ^ 2)⁻¹ := by rfl
 
 /-- Exact agreement between `juliaStretchDensity c n z` and the inverse real Jacobian determinant
 $|\det(\nabla_{\mathbb{R}} f_c^n(z))|^{-1}$. -/
@@ -655,14 +644,19 @@ theorem juliaStretchDensity_eq_inv_abs_det_fderiv (c : ℂ) (n : ℕ) (z : ℂ) 
       |LinearMap.det (fderiv ℝ ((Complex.quadraticMap c)^[n]) z).toLinearMap|⁻¹ := by
   rw [juliaStretchDensity_apply, abs_det_fderiv_real_iterate_quadraticMap]
 
+/-- Exact agreement between `juliaStretchDensity c n z` and `‖(f_c^n)'(z)‖ ^ (-2)`. -/
+theorem juliaStretchDensity_eq_inv_norm_deriv_sq (c : ℂ) (n : ℕ) (z : ℂ) :
+    juliaStretchDensity c n z = (‖deriv ((Complex.quadraticMap c)^[n]) z‖ ^ 2)⁻¹ := by
+  rw [juliaStretchDensity_apply, norm_deriv_iterate_quadraticMap_sq]
+
 /-- One-step specialization `juliaStretchDensity c 1 z = (4 * ‖z‖ ^ 2)⁻¹`. -/
 theorem juliaStretchDensity_one (c z : ℂ) :
     juliaStretchDensity c 1 z = (4 * ‖z‖ ^ 2)⁻¹ := by
   simp
 
-/-- **Erratum witness for Appendix B, line 853**: at `n = 1` and `z = 1 / 2`, the true $2$D
-stretch density is `juliaStretchDensity c 1 (1 / 2) = 1`, whereas the printed expression
-`‖(4 : ℂ) * (1 / 2 : ℂ)‖⁻¹` evaluates to `1 / 2`. -/
+/-- **Counterexample witness for Appendix B (`main_PhysD_revision.tex:1438`)**: at `n = 1` and
+`z = 1 / 2`, the true $2$D stretch density is `juliaStretchDensity c 1 (1 / 2) = 1`, whereas the
+printed expression `‖(4 : ℂ) * (1 / 2 : ℂ)‖⁻¹` evaluates to `1 / 2`. -/
 theorem juliaStretchDensity_one_half_ne_inv_norm_four_mul (c : ℂ) :
     juliaStretchDensity c 1 (1 / 2 : ℂ) = 1 ∧
       ‖(4 : ℂ) * (1 / 2 : ℂ)‖⁻¹ = (1 / 2 : ℝ) ∧

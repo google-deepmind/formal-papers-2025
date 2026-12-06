@@ -25,14 +25,14 @@ import TauCeti.Probability.Distributions.Gaussian.Cdf
 # Example 1: Product Weights, Parameter Optimization, `N ∈ {257, 2053}`, and Kernel Erratum
 
 This module formalizes Section 4.1 (`Example 1`) and the Section 2.2 three-integral kernel erratum
-(`\eqref{theta_j}`) for the Example 1 Gaussian--exponential weighted Sobolev space:
+(`Eq. (2.6)`) for the Example 1 Gaussian--exponential weighted Sobolev space:
 
 * Product-weight kernel representation of the shift-averaged worst-case error
   (`shiftAvgWorstCaseErrorSq_prodWeights`, `shiftAvgWorstCaseError_prodWeights`).
 * Example 1 weights (`ex1Weight`, `ex1GammaCoord`, `ex1Gamma`), Fourier decay (`r_j = 1 - η`,
   `C_j = gaussianExpFourierConst 1 (1 / 16) η`), strict monotonicity of `cor1Eps` in `δ`, and
   exact `sInf` simplification over `δ ∈ (0, 1)` (`sInf_logb_cor1Eps_ex1_eq`).
-* Explicit primality (`prime_257`, `prime_2053`), `s = 30`, `k = 11` median QMC and `Corollary 1`
+* Explicit primality (`prime_257`, `prime_2053`), `s = 30`, `k = 11` median QMC and `Corollary 3.3`
   instantiations (`prob_shiftAvgWorstCaseError_le_cor1Eps_ex1`,
   `prob_abs_medianQMC_sub_gt_cor2_prime_ex1_s30_k11_257`,
   `prob_abs_medianQMC_sub_gt_cor2_prime_ex1_s30_k11_2053`, `mae_medianQMC_sub_ex1_s30_k11_257`,
@@ -42,12 +42,12 @@ This module formalizes Section 4.1 (`Example 1`) and the Section 2.2 three-integ
 * Erratum 3 counterexample (`integrable_ex1_thetaKernel_integrand`,
   `not_integrableOn_ex1_thetaKernel_term1`, `not_integrableOn_ex1_thetaKernel_term2`,
   `not_integrableOn_ex1_thetaKernel_term3`): the regularized `thetaKernel` integrand is integrable
-  on `ℝ`, whereas all three improper integrals in `\eqref{theta_j}` diverge on Example 1.
+  on `ℝ`, whereas all three improper integrals in `Eq. (2.6)` diverge on Example 1.
 
 ## Source correspondence & errata
 
-Corresponds to Section 4.1 (`\label{Exp1}`, `\eqref{ex1_weight}`, lines 514--560) and Erratum 3
-on `\eqref{theta_j}` (line 213) of `median_main.tex`.
+Corresponds to Section 4.1 (`Eq. (4.1)`, lines 514--560) and Erratum 3
+on `Eq. (2.6)` (line 213) of `median_main.tex`.
 -/
 
 public section
@@ -122,7 +122,8 @@ end ProductWeights
 
 section Example1Setup
 
-/-- Example 1 coordinate weight function `ψ_j(x) = exp(-|x| / 16)` (`\eqref{ex1_weight}`). -/
+/-- Example 1 coordinate weight function `ψ_j(x) = exp(-|x| / 16)` (`Eq. (4.1)`). -/
+@[nolint defsWithUnderscore]
 def ex1Weight (s : ℕ) (_ : Fin s) (x : ℝ) : ℝ := expWeight 1 (1 / 16) x
 
 /-- Definitional equation for `ex1Weight`. -/
@@ -136,7 +137,8 @@ lemma ex1Weight_apply (s : ℕ) (j : Fin s) (x : ℝ) :
   rw [ex1Weight_def, expWeight_apply, one_mul, one_div, neg_mul]
 
 /-- Example 1 product weight factors `γ_j = (j + 1)^{-2}` (1-indexed `j^{-2}`,
-`\eqref{ex1_weight}`). -/
+`Eq. (4.1)`). -/
+@[nolint defsWithUnderscore]
 def ex1GammaCoord (j : ℕ) : ℝ := ((j : ℝ) + 1) ^ (-2 : ℤ)
 
 /-- Definitional equation for `ex1GammaCoord`. -/
@@ -156,7 +158,8 @@ lemma ex1GammaCoord_pos (j : ℕ) : 0 < ex1GammaCoord j := by
 lemma ex1GammaCoord_zero : ex1GammaCoord 0 = 1 := by
   simp
 
-/-- Example 1 subset weights `γ_u = ∏ j ∈ u, γ_j` (`\eqref{ex1_weight}`). -/
+/-- Example 1 subset weights `γ_u = ∏ j ∈ u, γ_j` (`Eq. (4.1)`). -/
+@[nolint defsWithUnderscore]
 def ex1Gamma (s : ℕ) (u : Finset (Fin s)) : ℝ := ∏ j ∈ u, ex1GammaCoord j.1
 
 /-- Definitional equation for `ex1Gamma`. -/
@@ -513,16 +516,16 @@ end SInfSimplification
 
 section PrimesAndDimIndep
 
-/-- `257` is prime (`Section \ref{Exp1}`, line 525). -/
+/-- `257` is prime (`Section 4.1`, line 525). -/
 theorem prime_257 : Nat.Prime 257 := by norm_num
 
-/-- `2053` is prime (`Section \ref{Exp1}`, line 525). -/
+/-- `2053` is prime (`Section 4.1`, line 525). -/
 theorem prime_2053 : Nat.Prime 2053 := by norm_num
 
-/-- `k = 11` is odd (`Section \ref{numerical}`, lines 510 & 548). -/
+/-- `k = 11` is odd (`Section 4`, lines 510 & 548). -/
 theorem odd_eleven : Odd 11 := ⟨5, rfl⟩
 
-/-- `Corollary \ref{cor1}` instantiated on the Example 1 space for any `s` and `N ≠ 0`. -/
+/-- `Corollary 3.3` instantiated on the Example 1 space for any `s` and `N ≠ 0`. -/
 theorem prob_shiftAvgWorstCaseError_le_cor1Eps_ex1 (s N : ℕ) [NeZero N] {η δ lam : ℝ}
     (hη : η ∈ Ioo (0 : ℝ) (1 / 2)) (hδ : δ ∈ Ioo (0 : ℝ) 1)
     (hlam : lam ∈ Ioc (1 / (2 * (1 - η))) 1) :
@@ -535,7 +538,7 @@ theorem prob_shiftAvgWorstCaseError_le_cor1Eps_ex1 (s N : ℕ) [NeZero N] {η δ
     (fun _ ↦ gaussianExpFourierConst_ex1_pos hη) (fun _ ↦ le_rfl)
     (fun j {h} hh ↦ thetaFourierCoeff_ex1Weight_le hη j hh) hδ hlam
 
-/-- Example 1 median QMC probabilistic error bound (`Corollary \ref{simple_bound}`) for
+/-- Example 1 median QMC probabilistic error bound (`Corollary 3.6`) for
 `s = 30`, `k = 11`, and prime `N`. -/
 theorem prob_abs_medianQMC_sub_gt_cor2_prime_ex1_s30_k11 {N : ℕ} (hN : Nat.Prime N)
     {η eps ρ : ℝ} (hη : η ∈ Ioo (0 : ℝ) (1 / 2))
@@ -594,7 +597,7 @@ theorem prob_abs_medianQMC_sub_gt_cor2_prime_ex1_s30_k11_2053 {η eps ρ : ℝ}
   prob_abs_medianQMC_sub_gt_cor2_prime_ex1_s30_k11 prime_2053 hη heps hρ hZ hΔ hIndPairs
     hIndEach hf
 
-/-- Example 1 $L^1$ MAE bound (`Theorem \ref{L1_detail}`) for `s = 30`, `k = 11`, and prime
+/-- Example 1 $L^1$ MAE bound (`Theorem 3.7`) for `s = 30`, `k = 11`, and prime
 `N`. -/
 theorem mae_medianQMC_sub_ex1_s30_k11 {N : ℕ} (hN : Nat.Prime N) {η eps ρ : ℝ}
     (hη : η ∈ Ioo (0 : ℝ) (1 / 2)) (heps : eps ∈ Ioc (0 : ℝ) ((1 - η) - 1 / 2))
@@ -672,6 +675,7 @@ theorem summable_finset_prod_of_summable {f : ℕ → ℝ} (hf_nn : ∀ j, 0 ≤
         Real.exp_le_exp.mpr (hf_sum.sum_le_tsum S fun j _ ↦ hf_nn j)
 
 /-- Countable coordinate weight sequence for Example 1. -/
+@[nolint defsWithUnderscore]
 def ex1WeightSeq (_ : ℕ) (x : ℝ) : ℝ := expWeight 1 (1 / 16) x
 
 /-- Definitional equation for `ex1WeightSeq`. -/
@@ -684,6 +688,7 @@ lemma ex1WeightSeq_apply (j : ℕ) (x : ℝ) :
   rw [ex1WeightSeq_def, expWeight_apply, one_mul, one_div, neg_mul]
 
 /-- Countable product-weight sequence for Example 1 over `Finset ℕ`. -/
+@[nolint defsWithUnderscore]
 def ex1GammaSeq (u : Finset ℕ) : ℝ := ∏ j ∈ u, ex1GammaCoord j
 
 /-- Definitional equation for `ex1GammaSeq`. -/
@@ -713,7 +718,7 @@ private lemma summable_ex1GammaSeq_rpow_mul_const {lam A : ℝ} (hlam : 1 / 2 < 
   rw [ex1GammaSeq_def, prod_rpow_of_nonneg u ex1GammaCoord (fun j _ ↦ (ex1GammaCoord_pos j).le),
     Finset.prod_mul_distrib]
 
-/-- Verification of the Remark 1 (`\label{dim_indep}`) prime-`N` summability condition on
+/-- Verification of the Remark 1 prime-`N` summability condition on
 Example 1 for every `η ∈ (0, 1 / 2)` and `ε ∈ (0, (1 - η) - 1 / 2]`. -/
 theorem summable_ex1_cor2_prime {η eps : ℝ} (hη : η ∈ Ioo (0 : ℝ) (1 / 2))
     (heps : eps ∈ Ioc (0 : ℝ) ((1 - η) - 1 / 2)) :
@@ -735,7 +740,7 @@ theorem summable_ex1_cor2_prime {η eps : ℝ} (hη : η ∈ Ioo (0 : ℝ) (1 / 
   exact summable_ex1GammaSeq_rpow_mul_const hlam (mul_nonneg (mul_nonneg zero_le_two
     (Real.rpow_nonneg (gaussianExpFourierConst_ex1_pos hη).le _)) hζ.le)
 
-/-- Verification of the Remark 1 (`\label{dim_indep}`) general-`N` summability condition on
+/-- Verification of the Remark 1 general-`N` summability condition on
 Example 1 for every `η ∈ (0, 1 / 2)` and `ε ∈ (0, (1 - η) - 1 / 2]`. -/
 theorem summable_ex1_cor2_general {η eps : ℝ} (hη : η ∈ Ioo (0 : ℝ) (1 / 2))
     (heps : eps ∈ Ioc (0 : ℝ) ((1 - η) - 1 / 2)) :
@@ -922,7 +927,7 @@ theorem mae_medianQMC_sub_rate_ex1_dimIndep {η eps : ℝ}
 
 end PrimesAndDimIndep
 
-/-! ### Part 4: Erratum 3 on `\eqref{theta_j}` (`line 213`) for Example 1 -/
+/-! ### Part 4: Erratum 3 on `Eq. (2.6)` (`line 213`) for Example 1 -/
 
 section Erratum3
 
@@ -960,7 +965,7 @@ theorem integrable_ex1_thetaKernel_integrand (s : ℕ) (j : Fin s) {u : ℝ}
       shiftWindow (cdf (densityMeasure stdGaussianDensity) t) u / (ex1Weight s j t) ^ 2) :=
   integrable_thetaKernel_integrand (φ := stdGaussianDensity) (ψ := ex1Weight s) j hu
 
-/-- First improper integral in `\eqref{theta_j}` diverges on Example 1 for every `u ∈ (0, 1)`. -/
+/-- First improper integral in `Eq. (2.6)` diverges on Example 1 for every `u ∈ (0, 1)`. -/
 theorem not_integrableOn_ex1_thetaKernel_term1 {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     ¬ IntegrableOn (fun t ↦
         (cdf (densityMeasure stdGaussianDensity) t - u) / (expWeight 1 (1 / 16) t) ^ 2)
@@ -977,7 +982,7 @@ theorem not_integrableOn_ex1_thetaKernel_term1 {u : ℝ} (hu : u ∈ Ioo (0 : �
     exact hb₁ t ((le_max_left b₁ 0).trans ht)
   exact div_sq_expWeight_ex1_ge ht0 hc (by dsimp [c] at hcdf ⊢; linarith)
 
-/-- Second improper integral in `\eqref{theta_j}` diverges on Example 1 for every `u ∈ (0, 1)`. -/
+/-- Second improper integral in `Eq. (2.6)` diverges on Example 1 for every `u ∈ (0, 1)`. -/
 theorem not_integrableOn_ex1_thetaKernel_term2 {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     ¬ IntegrableOn (fun t ↦
         (cdf (densityMeasure stdGaussianDensity) t - 1 + u) / (expWeight 1 (1 / 16) t) ^ 2)
@@ -994,7 +999,7 @@ theorem not_integrableOn_ex1_thetaKernel_term2 {u : ℝ} (hu : u ∈ Ioo (0 : �
     exact hb₁ t ((le_max_left b₁ 0).trans ht)
   exact div_sq_expWeight_ex1_ge ht0 hc (by dsimp [c] at hcdf ⊢; linarith)
 
-/-- Third improper integral in `\eqref{theta_j}` diverges on Example 1. -/
+/-- Third improper integral in `Eq. (2.6)` diverges on Example 1. -/
 theorem not_integrableOn_ex1_thetaKernel_term3 :
     ¬ Integrable (fun t : ℝ ↦
       (cdf (densityMeasure stdGaussianDensity) t) ^ 2 / (expWeight 1 (1 / 16) t) ^ 2) volume := by

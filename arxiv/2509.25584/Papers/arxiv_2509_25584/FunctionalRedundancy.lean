@@ -36,21 +36,21 @@ empirical) from Hartman, Jayaraman, Choraria, Bhimaraju, and Varshney,
 
 ## Source correspondence
 
-- `\label{thm:copying}` and `\label{proof:thm1}`: `functionalRedundant_le_of_geometricRedundant`,
-  `functionalRedundant_of_geometricRedundant`
-- `\label{thm:empcopy}` and `\label{proof:thm2}`:
+- Theorem 1 (`example_paper.tex:190–196`, Appendix A.2 `687–722`):
+  `functionalRedundant_le_of_geometricRedundant`, `functionalRedundant_of_geometricRedundant`
+- Theorem 2 (`example_paper.tex:202–208`, Appendix A.2 `724–742`):
   `empiricalFunctionalRedundant_le_of_geometricRedundant`,
   `empiricalFunctionalRedundant_lt_of_geometricRedundant`
 
 ## Formalization notes
 
-- In Theorems `\label{thm:copying}` and `\label{thm:empcopy}` (`arXiv:2509.25584v1`), the strict
+- In Theorems 1 and 2 (`example_paper.tex:190–208`, `arXiv:2509.25584v1`), the strict
   inequality `<` requires at least one nonzero Lipschitz constant or nonzero estimator MSE
   (`0 < α ^ 2 + β ^ 2` for `functionalRedundant_of_geometricRedundant`, and
   `0 < η_curr + η_prev + α ^ 2 + β ^ 2` for
   `empiricalFunctionalRedundant_lt_of_geometricRedundant`); when all vanish, both sides equal `0`
   and the non-strict `≤` bounds hold (matching the `≤` conclusion at the end of the appendix
-  proofs `\label{proof:thm1}` and `\label{proof:thm2}`, and witnessed by the counterexamples in
+  proofs at `example_paper.tex:721,740`, and witnessed by the counterexamples in
   `Papers.arxiv_2509_25584.ProximalAndCosine`).
 -/
 

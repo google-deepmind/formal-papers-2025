@@ -66,11 +66,10 @@ produces nested level-set submanifolds and parametric or implicit general soluti
 
 ## Source correspondence
 
-* `main_arxiv.tex`, Section 2 (`\label{cinfbasesmethod}`,
-  lines 205–291): distributions and involutivity (lines 211–215), jet space and volume form
-  (lines 218–221), $m$-th order ODE `\label{ode_m}` and vector field $Z$ (lines 222–233),
-  Definition 1 `\label{Qsolvable}` (lines 235–241), Pfaffian $1$-forms `\label{formas}` and
-  stepwise integration algorithm Steps 1–7 (lines 244–288).
+* `main_arxiv.tex`, Section 2 (lines 205–291): distributions and involutivity (lines 211–215),
+  jet space and volume form (lines 218–221), $m$-th order ODE Eq. (2) and vector field $Z$
+  (lines 222–233), Definition 1 (lines 235–241), Pfaffian $1$-forms Eq. (3) and stepwise
+  integration algorithm Steps 1–7 (lines 244–288).
 
 ## Formalization Notes: None.
 -/
@@ -1481,5 +1480,11 @@ theorem IsCInfStructureOn.iInf_ker_cinfPfaffianForm_eq_span_odeVectorField {m : 
     · rintro ⟨r, rfl⟩; fin_cases r; exact congrFun (cinfPrefix_zero φ X 0) p
     · rw [hw]; exact congrFun (cinfPrefix_zero φ X 0) p
   rw [hrange]; rfl
+
+attribute [nolint defsWithUnderscore] JetSpace coordVecField spanDist
+  IsSmoothRankDistributionOn DiffForm coordOneForm funcZeroForm dFunc wedgeForm interiorForm
+  pullbackFormWithin pullbackForm jetVolumeForm jetProlong IsODESolutionOn odeVectorField
+  cinfPrefix cinfFullFrame iteratedInteriorList cinfContractFields cinfPfaffianForm
+  cinfPfaffianMatrix oneFormToCLM oneFormKer
 
 end Papers.arxiv_2507_07112

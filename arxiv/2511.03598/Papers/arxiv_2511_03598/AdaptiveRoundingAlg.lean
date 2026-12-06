@@ -62,8 +62,9 @@ open scoped Kronecker Matrix.Norms.Frobenius InnerProductSpace
 
 section AdaptiveKRPRoundingAlg6
 
-/-- **Remark 3.1 (`\label{rem:normestimation}`, `\eqref{eq:resid_norm_estimation}`)**: KRP estimator
+/-- **Remark 3.1 / Equation (3.7) (`main.tex:378-386`)**: KRP estimator
 `‖V(X_1) * W_2‖_F / √r` for the Frobenius norm of `T` from the initial partial contraction `W_2`. -/
+@[nolint defsWithUnderscore]
 noncomputable def krpInitialNormEst {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
     (hd : 1 < d) (T : TTDecomposition d n r ℝ) {r_init : ℕ}
     (W₂ : Matrix (Fin (r ⟨1, by omega⟩)) (Fin r_init) ℝ) : ℝ :=
@@ -81,6 +82,7 @@ theorem krpInitialNormEst_def {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) →
 
 /-- Initial right-to-left KRP partial contractions `{W_j}_{j=2}^d` of width `ℓ` (Algorithm 6,
 Line 8). -/
+@[nolint defsWithUnderscore]
 def initialKRPContractions {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
     (T : TTDecomposition d n r ℝ) {ℓ : ℕ}
     (Ω_init : ∀ t : Fin (d - 1), Matrix (Fin (n ⟨1 + t.1, by omega⟩)) (Fin ℓ) ℝ) :
@@ -99,6 +101,7 @@ theorem initialKRPContractions_def {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1
           (finCongr (congr_arg n (Fin.ext (by dsimp; omega)))) id := by rfl
 
 /-- Output of the Phase 2 iterative basis-enrichment loop at mode `k` of Algorithm 6. -/
+@[nolint defsWithUnderscore]
 abbrev Phase2Out {d : ℕ} (n : Fin d → ℕ) (r : Fin (d + 1) → ℕ)
     (k : ℕ) (hk : k + 1 < d) (rL rBar : ℕ) : Type :=
   Σ (colQ : ℕ), PLift (colQ ≤ rBar) ×
@@ -112,7 +115,8 @@ private lemma add_lt_of_fin_sub {d a : ℕ} (t : Fin (d - a)) : a + t.1 < d :=
 
 /-- Phase 2 basis-enrichment `while` loop at mode `k` (Algorithm 6, Lines 26–38), bounded by
 `fuel` and clamping incremental block size to `rBar - colQ` (`main.tex:360`). -/
-@[expose] noncomputable def adapPhase2Loop {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def adapPhase2Loop {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
     (T : TTDecomposition d n r ℝ) (k : ℕ) (hk : k + 1 < d) {rL : ℕ}
     (V_k : Matrix (Fin (n ⟨k, Nat.lt_of_succ_lt hk⟩) × Fin rL)
       (Fin (r ⟨k + 1, Nat.lt_succ_of_lt hk⟩)) ℝ)
@@ -222,7 +226,8 @@ lemma adapPhase2Loop_spec {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ
 
 /-- Single mode step `k` (Phase 1 initialization + Phase 2 iterative basis expansion)
 parameterized by an arbitrary modewise initial block-size schedule `bInitOf`. -/
-@[expose] noncomputable def adapModeStepWith {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def adapModeStepWith {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
     (T : TTDecomposition d n r ℝ) (τ : ℝ)
     (bInitOf : (k : ℕ) → k + 1 < d → ℕ → ℕ) (f_inc : ℝ)
     (Ω_stream : ℕ → ℕ → ∀ (j : Fin d) (w : ℕ), Matrix (Fin (n j)) (Fin w) ℝ)
@@ -272,7 +277,8 @@ parameterized by an arbitrary modewise initial block-size schedule `bInitOf`. -/
 /-- Single mode step `k` (Phase 1 initialization + Phase 2 iterative basis expansion) of
 Algorithm 6, returning the updated `(r_next, T_next)`, remaining contractions `{W_j}_{j=k+2}^d`,
 and mode-`k` basis/residual record `(colQ_k, Q_k, b_last, S_last)`. -/
-@[expose] noncomputable def adapModeStep {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def adapModeStep {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
     (T : TTDecomposition d n r ℝ) (τ f_init f_inc : ℝ)
     (Ω_stream : ℕ → ℕ → ∀ (j : Fin d) (w : ℕ), Matrix (Fin (n j)) (Fin w) ℝ)
     (k : ℕ) (hk : k + 1 < d)
@@ -292,7 +298,8 @@ and mode-`k` basis/residual record `(colQ_k, Q_k, b_last, S_last)`. -/
     hr_gt T_curr W
 
 /-- Modewise sweep `k, k + 1, ..., d - 2` parameterized by initial block-size schedule `bInitOf`. -/
-@[expose] noncomputable def adapSweepAuxWith {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
+@[nolint defsWithUnderscore, expose]
+noncomputable def adapSweepAuxWith {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
     (T : TTDecomposition d n r ℝ) (τ : ℝ)
     (bInitOf : (k : ℕ) → k + 1 < d → ℕ → ℕ) (f_inc : ℝ)
     (Ω_stream : ℕ → ℕ → ∀ (j : Fin d) (w : ℕ), Matrix (Fin (n j)) (Fin w) ℝ)
@@ -400,12 +407,14 @@ variable {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
   (Ω_stream : ℕ → ℕ → ∀ (j : Fin d) (w : ℕ), Matrix (Fin (n j)) (Fin w) ℝ)
 
 /-- Output bond-rank profile of generalized adaptive KRP TT-rounding (`r_init`, `bInitOf`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingRandOrthKRPAdaptiveProfileWith : Fin (d + 1) → ℕ :=
   (adapSweepAuxWith T (ttRoundingThreshold nrmx ε d) bInitOf f_inc Ω_stream 0 r
     (fun _ _ ↦ rfl) T (initialKRPContractions T Ω_init)).1
 
 /-- Generalized adaptive-rank KRP TT-rounding parameterized by initial contraction width `r_init`
 and modewise initial block-size schedule `bInitOf`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingRandOrthKRPAdaptiveWith :
     TTDecomposition d n
       (ttRoundingRandOrthKRPAdaptiveProfileWith T nrmx ε bInitOf f_inc Ω_init Ω_stream) ℝ :=
@@ -473,6 +482,7 @@ variable {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
   (Ω_stream : ℕ → ℕ → ∀ (j : Fin d) (w : ℕ), Matrix (Fin (n j)) (Fin w) ℝ)
 
 /-- Output bond-rank profile of Algorithm 6 (`TT-Rounding-RandOrth-KRP-Adaptive`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingRandOrthKRPAdaptiveProfile : Fin (d + 1) → ℕ :=
   ttRoundingRandOrthKRPAdaptiveProfileWith T nrmx ε (fun _ _ rBar ↦ initBlockSize f_init rBar)
     f_inc Ω_init Ω_stream
@@ -480,6 +490,7 @@ noncomputable def ttRoundingRandOrthKRPAdaptiveProfile : Fin (d + 1) → ℕ :=
 /-- **Algorithm 6 (`ttRoundingRandOrthKRPAdaptive`)**:
 adaptive-rank Randomize-then-Orthogonalize TT-rounding using Khatri–Rao product sketches,
 residual norm stopping threshold `τ = ε * nrmx / √(d - 1)`, and double-QR basis expansion. -/
+@[nolint defsWithUnderscore]
 noncomputable def ttRoundingRandOrthKRPAdaptive :
     TTDecomposition d n
       (ttRoundingRandOrthKRPAdaptiveProfile T nrmx ε f_init f_inc Ω_init Ω_stream) ℝ :=
@@ -814,6 +825,7 @@ variable {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
 
 /-- Recursive state `(r_curr, T_curr)` reached at mode `target` (`target + 1 < d`) along
 `adapSweepAuxWith`. -/
+@[nolint defsWithUnderscore]
 noncomputable def adapSweepStateAtWith (k : ℕ) (r_curr : Fin (d + 1) → ℕ)
     (hr_gt : ∀ j : Fin (d + 1), k < j.1 → r_curr j = r j)
     (T_curr : TTDecomposition d n r_curr ℝ) {colW : ℕ}
@@ -1189,16 +1201,19 @@ variable {d : ℕ} {n : Fin d → ℕ} {r : Fin (d + 1) → ℕ}
   (Ω_stream : ℕ → ℕ → ∀ (j : Fin d) (w : ℕ), Matrix (Fin (n j)) (Fin w) ℝ)
 
 /-- State `(r_curr, T_curr, W_curr)` entering mode `k` of `ttRoundingRandOrthKRPAdaptiveWith`. -/
+@[nolint defsWithUnderscore]
 noncomputable def adapSweepStateAt (k : ℕ) (hk : k + 1 < d) :=
   adapSweepStateAtWith T (ttRoundingThreshold nrmx ε d) bInitOf f_inc Ω_stream 0 r
     (fun _ _ ↦ rfl) T (initialKRPContractions T Ω_init) k hk (Nat.zero_le k)
 
 /-- Left bond rank `r_curr k` entering mode `k` of `ttRoundingRandOrthKRPAdaptiveWith`. -/
+@[nolint defsWithUnderscore]
 noncomputable def adapModeRankL (k : ℕ) (hk : k + 1 < d) : ℕ :=
   (adapSweepStateAt T nrmx ε bInitOf f_inc Ω_init Ω_stream k hk).1
     ⟨k, Nat.lt_succ_of_lt (Nat.lt_of_succ_lt hk)⟩
 
 /-- Orthonormal basis `(colQ_k, Q_k)` at mode `k` of `ttRoundingRandOrthKRPAdaptiveWith`. -/
+@[nolint defsWithUnderscore]
 noncomputable def adapModeQ (k : ℕ) (hk : k + 1 < d) :
     Σ colQ : ℕ, Matrix (Fin (n ⟨k, Nat.lt_of_succ_lt hk⟩) ×
       Fin (adapModeRankL T nrmx ε bInitOf f_inc Ω_init Ω_stream k hk)) (Fin colQ) ℝ :=
@@ -1208,6 +1223,7 @@ noncomputable def adapModeQ (k : ℕ) (hk : k + 1 < d) :
   ⟨step.1, step.2.2.1⟩
 
 /-- Vertical unfolding `V(Y_k)` entering mode `k` of `ttRoundingRandOrthKRPAdaptiveWith`. -/
+@[nolint defsWithUnderscore]
 noncomputable def adapModeV (k : ℕ) (hk : k + 1 < d) :
     Matrix (Fin (n ⟨k, Nat.lt_of_succ_lt hk⟩) ×
       Fin (adapModeRankL T nrmx ε bInitOf f_inc Ω_init Ω_stream k hk))
@@ -1217,12 +1233,14 @@ noncomputable def adapModeV (k : ℕ) (hk : k + 1 < d) :
     (finCongr (st.2.1.down ⟨k + 1, by omega⟩ (Nat.lt_succ_self k)).symm)
 
 /-- Final residual sketch width `b_last` at mode `k` of `ttRoundingRandOrthKRPAdaptiveWith`. -/
+@[nolint defsWithUnderscore]
 noncomputable def adapModeBLast (k : ℕ) (hk : k + 1 < d) : ℕ :=
   let st := adapSweepStateAt T nrmx ε bInitOf f_inc Ω_init Ω_stream k hk
   (adapModeStepWith T (ttRoundingThreshold nrmx ε d) bInitOf f_inc Ω_stream k hk st.1
     st.2.1.down st.2.2.1 st.2.2.2.2).2.2.2.2.2.1
 
 /-- Final residual sketch matrix `S_last` at mode `k` of `ttRoundingRandOrthKRPAdaptiveWith`. -/
+@[nolint defsWithUnderscore]
 noncomputable def adapModeSLast (k : ℕ) (hk : k + 1 < d) :
     Matrix (Fin (n ⟨k, Nat.lt_of_succ_lt hk⟩) ×
       Fin (adapModeRankL T nrmx ε bInitOf f_inc Ω_init Ω_stream k hk))

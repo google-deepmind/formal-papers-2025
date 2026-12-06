@@ -11,7 +11,6 @@ module
 
 public import PaperLib.Optimization.Multiobjective.Basic
 public import PaperLib.Optimization.Multiobjective.LocalCriticality
-public import PaperLib.Optimization.Multiobjective.Simplicial
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -43,14 +42,14 @@ standard Lean axioms.
 ## Source correspondence
 
 Anchored to `MCDA-articleMOPBnB_FINAL.tex` (`arXiv:2506.04554v1`):
-Section 4, Eqs. `\label{m1}`--`\label{m3}` (lines 891--906, 1019--1037) and Appendix "Test
-Functions" (`\label{func4}`, lines 1436--1480; prose comparison in Section 4, lines 885--923).
+Section 4, Deb metrics $M_1$--$M_3$ (lines 891--906, 1019--1037) and Appendix "Test Functions"
+(lines 1436--1480; prose comparison in Section 4, lines 885--923).
 
 ## Formalization Notes
 
 In Section 4 (line 922), the prose states that for the two-dimensional Fonseca--Fleming test
-function, the Pareto optimal set is $x_1 = x_2$ for $x_1, x_2 \in [-1, 1]$. Under Eq.
-`\label{func4}`, the true Pareto optimal set is the diagonal segment with
+function, the Pareto optimal set is $x_1 = x_2$ for $x_1, x_2 \in [-1, 1]$. Under the Appendix
+formula (lines 1473--1479), the true Pareto optimal set is the diagonal segment with
 $u \in [-1/\sqrt{n}, 1/\sqrt{n}]$ (`paretoSet_fonsecaFlemingObj`); for $n = 2$, $(1, 1)$ is
 strongly dominated by $(1/\sqrt{2}, 1/\sqrt{2})$ (`not_mem_paretoSet_fonsecaFleming_two_ones`).
 -/
@@ -65,6 +64,7 @@ open scoped ENNReal NNReal
 /-! ### Deb's multi-objective performance metrics and shrinking-ball radius schedule -/
 
 /-- Average minimum Euclidean distance $M_1(NS)$ from `NS` to `Ybar` (`0` if either is empty). -/
+@[nolint defsWithUnderscore]
 noncomputable def metricM1 {m : ℕ} (NS Ybar : Finset (Fin m → ℝ)) : ℝ :=
   if h : NS.Nonempty ∧ Ybar.Nonempty then (NS.card : ℝ)⁻¹ *
     ∑ f' ∈ NS, Ybar.inf' h.2 fun fBar ↦ dist (WithLp.toLp 2 f') (WithLp.toLp 2 fBar)
@@ -103,6 +103,7 @@ theorem metricM1_eq_zero_iff {m : ℕ} {NS Ybar : Finset (Fin m → ℝ)} (hNS :
     simpa using hsub hf'
 
 /-- Frontier distribution metric $M_2(NS)$ counting pairs at Euclidean distance above `dStar`. -/
+@[nolint defsWithUnderscore]
 noncomputable def metricM2 {m : ℕ} (dStar : ℝ) (NS : Finset (Fin m → ℝ)) : ℝ :=
   if 2 ≤ NS.card then ((NS.card - 1 : ℕ) : ℝ)⁻¹ * ∑ f' ∈ NS,
     ((NS.filter fun q' ↦ dStar < dist (WithLp.toLp 2 f') (WithLp.toLp 2 q')).card : ℝ)
@@ -160,6 +161,7 @@ theorem antitone_metricM2 {m : ℕ} (NS : Finset (Fin m → ℝ)) :
   · simp [metricM2_def, hNS]
 
 /-- Frontier extent metric $M_3(NS) = \sqrt{\max_{f', q' \in NS} \|f' - q'\|_2}$ (`0` on `∅`). -/
+@[nolint defsWithUnderscore]
 noncomputable def metricM3 {m : ℕ} (NS : Finset (Fin m → ℝ)) : ℝ :=
   if hNS : NS.Nonempty then
     √((NS ×ˢ NS).sup' (hNS.product hNS) fun pq ↦ dist (WithLp.toLp 2 pq.1) (WithLp.toLp 2 pq.2))
@@ -205,6 +207,7 @@ theorem metricM3_mono {m : ℕ} {NS₁ NS₂ : Finset (Fin m → ℝ)} (hsub : N
     rw [h0]; exact metricM3_nonneg NS₂
 
 /-- Dimension-scaled shrinking-ball radius schedule $r_k = r_0 / B^{k / n}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def expBallRadius (r₀ : ℝ) (B n k : ℕ) : ℝ := r₀ / (B : ℝ) ^ ((k : ℝ) / (n : ℝ))
 
 theorem expBallRadius_def :
@@ -250,6 +253,7 @@ theorem isShrinkingRadiusSeq_expBallRadius {r₀ : ℝ} {B n : ℕ} (hr₀ : 0 <
 /-! ### Multiplicative Gaussian stochastic test wrapper -/
 
 /-- Multiplicative noisy objective observation $g_\ell(x, \xi) = f^0_\ell(x) (1 + \xi)$. -/
+@[nolint defsWithUnderscore]
 def multNoisyObj {X : Type*} {m : ℕ} (f0 : X → Fin m → ℝ) (x : X) (ξ : ℝ) (ℓ : Fin m) : ℝ :=
   f0 x ℓ * (1 + ξ)
 
@@ -283,6 +287,7 @@ theorem integral_multNoisyObj_of_hasLaw {X Ω : Type*} [MeasurableSpace Ω] {m :
 /-! ### ZDT1, ZDT2, and ZDT3 benchmark test functions -/
 
 /-- Unit hypercube domain $[0, 1]^n$ shared by ZDT1, ZDT2, and ZDT3. -/
+@[nolint defsWithUnderscore]
 def zdtDomain (n : ℕ) : Set (Fin n → ℝ) := {x | ∀ i : Fin n, x i ∈ Set.Icc (0 : ℝ) 1}
 
 theorem zdtDomain_def (n : ℕ) : zdtDomain n = {x | ∀ i : Fin n, x i ∈ Set.Icc (0 : ℝ) 1} := by rfl
@@ -292,6 +297,7 @@ theorem mem_zdtDomain_iff {n : ℕ} {x : Fin n → ℝ} :
     x ∈ zdtDomain n ↔ ∀ i : Fin n, x i ∈ Set.Icc (0 : ℝ) 1 := Iff.rfl
 
 /-- Auxiliary ZDT multiplier $g(x_2, \ldots, x_n) = 1 + 9 \sum_{i=2}^n \frac{x_i}{n - 1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def zdtAuxG (n : ℕ) (x : Fin n → ℝ) : ℝ :=
   1 + 9 * ∑ i : Fin n, if i.val = 0 then 0 else x i / ((n - 1 : ℕ) : ℝ)
 
@@ -408,6 +414,7 @@ private theorem zdt_sqrt_gap_pos {t g : ℝ} (ht : t ∈ Set.Icc (0 : ℝ) 1) (h
     mul_pos (sub_pos.mpr h1) (show 0 < √g + 1 - √t by linarith)]
 
 /-- ZDT1 bi-objective test function $f(x) = (x_1,\, g(x) (1 - \sqrt{x_1 / g(x)}))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def zdt1Obj (n : ℕ) (x : Fin n → ℝ) : Fin 2 → ℝ :=
   let x₀ := if h : 0 < n then x ⟨0, h⟩ else 0
   ![x₀, zdtAuxG n x * (1 - √(x₀ / zdtAuxG n x))]
@@ -472,6 +479,7 @@ theorem convexOn_zdt1FrontProfile :
   dsimp only [smul_eq_mul]; linarith
 
 /-- ZDT2 bi-objective test function $f(x) = (x_1,\, g(x) (1 - (x_1 / g(x))^2))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def zdt2Obj (n : ℕ) (x : Fin n → ℝ) : Fin 2 → ℝ :=
   let x₀ := if h : 0 < n then x ⟨0, h⟩ else 0
   ![x₀, zdtAuxG n x * (1 - (x₀ / zdtAuxG n x) ^ 2)]
@@ -528,6 +536,7 @@ theorem not_convexOn_zdt2FrontProfile :
 
 /-- ZDT3 bi-objective test function
 $f(x) = (x_1,\, g(x) (1 - \sqrt{x_1 / g(x)} - (x_1 / g(x)) \sin(10 \pi x_1)))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def zdt3Obj (n : ℕ) (x : Fin n → ℝ) : Fin 2 → ℝ :=
   let x₀ := if h : 0 < n then x ⟨0, h⟩ else 0
   ![x₀, zdtAuxG n x *
@@ -571,6 +580,7 @@ theorem paretoSet_zdt3Obj {n : ℕ} (hn : 2 ≤ n) :
 /-! ### Fonseca--Fleming (FF) benchmark test function -/
 
 /-- Box domain $[-4, 4]^n$ of the Fonseca--Fleming benchmark function. -/
+@[nolint defsWithUnderscore]
 def ffDomain (n : ℕ) : Set (Fin n → ℝ) := {x | ∀ i : Fin n, x i ∈ Set.Icc (-4 : ℝ) 4}
 
 theorem ffDomain_def (n : ℕ) : ffDomain n = {x | ∀ i : Fin n, x i ∈ Set.Icc (-4 : ℝ) 4} := by rfl
@@ -581,6 +591,7 @@ theorem mem_ffDomain_iff {n : ℕ} {x : Fin n → ℝ} :
 
 /-- Fonseca--Fleming bi-objective benchmark function
 $f(x) = (1 - \exp(-\sum_i (x_i - 1/\sqrt{n})^2),\, 1 - \exp(-\sum_i (x_i + 1/\sqrt{n})^2))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def fonsecaFlemingObj (n : ℕ) (x : Fin n → ℝ) : Fin 2 → ℝ :=
   ![1 - Real.exp (-∑ i : Fin n, (x i - 1 / √(n : ℝ)) ^ 2),
     1 - Real.exp (-∑ i : Fin n, (x i + 1 / √(n : ℝ)) ^ 2)]

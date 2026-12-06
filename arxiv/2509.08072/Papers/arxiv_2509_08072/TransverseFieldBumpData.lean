@@ -57,7 +57,7 @@ local notation "E3" => EuclideanSpace ℝ (Fin 3)
 section BumpUnit
 
 /-- Smooth even plateau bump equal to `1` on `[-1 / 2, 1 / 2]` and `0` outside `(-2, 2)`. -/
-@[expose] def bumpUnit (u : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def bumpUnit (u : ℝ) : ℝ :=
   Real.smoothTransition ((2 - u) * (2 / 3)) * Real.smoothTransition ((2 + u) * (2 / 3))
 
 /-- Unapplied definitional equality for `bumpUnit`. -/
@@ -401,7 +401,7 @@ section TransverseBumpData
 
 /-- Scaled smooth tensor-product initial datum adapted to the transverse compression scales
 `L_y = P ^ (-(11 / 4 : ℝ))`, `L_q = P ^ (-(1 / 2 : ℝ))`, and `R_⊥ = P ^ (4 : ℝ)`. -/
-@[expose] def transverseBumpData (ε P : ℝ) (x p : E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def transverseBumpData (ε P : ℝ) (x p : E3) : ℝ :=
   let L_y := P ^ (-(11 / 4 : ℝ)); let L_q := P ^ (-(1 / 2 : ℝ)); let R_perp := P ^ (4 : ℝ)
   ε * bumpUnit (x 0 / L_y) * bumpUnit (x 1 / R_perp) * bumpUnit (x 2 / R_perp) *
     bumpUnit (2 * (p 0 - P) / L_q) * bumpUnit (2 * p 1 / L_q) * bumpUnit (2 * p 2 / L_q)

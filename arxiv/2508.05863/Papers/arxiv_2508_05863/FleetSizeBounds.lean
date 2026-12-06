@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 /-!
 # Single-Route Fleet-Size Lower Bounds and Convex-Hull Valid Inequalities
 
-Formalizes Section 4.1.2 (`\label{sec:Algorithms:Preprocessing:fleet_size}`, eqs. `(5)` and `(6)`,
+Formalizes Section 4.1.2 (Eqs. `(5)` and `(6)`,
 `main_revision_arxiv.tex:396-417`) of Legault, Cabral, and Sun (`arXiv:2508.05863v3`) under
 standard Lean axioms.
 
@@ -55,7 +55,7 @@ variable {R B I J K : Type*} [Fintype R] [Fintype B] [Fintype I] [Fintype J] [Fi
 variable (inst : BFEPInstance R B I J K)
 
 /-- Feasibility predicate for the restricted single-route minimum depot BEB problem `(5)`
-(`\label{model:min_fleet}`, `main_revision_arxiv.tex:403-410`). -/
+(Model `(5)`, `main_revision_arxiv.tex:403-410`). -/
 def IsMinFleetFeasible (p : Fin inst.numPeriods) (r : R) (m : ℕ) (ηBar : B → ℕ)
     (ηTilde ηHat : ℕ) (y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℕ) : Prop :=
   ηTilde + ηHat ≤ m ∧
@@ -74,7 +74,7 @@ lemma isMinFleetFeasible_def (p : Fin inst.numPeriods) (r : R) (m : ℕ) (ηBar 
           (∑ j ∈ inst.terminalsOf r, y.wTilde r j t) + y.wHat r t) ∧
       (∀ b : B, inst.IsDepotBebFlow r b (ηBar b) y.toReal) ∧
       (∀ t : ZMod inst.numIntervals, ∑ j ∈ inst.terminalsOf r, y.wTilde r j t ≤ ηTilde) ∧
-      (∀ t : ZMod inst.numIntervals, y.wHat r t ≤ ηHat)) := (rfl)
+      (∀ t : ZMod inst.numIntervals, y.wHat r t ≤ ηHat)) := by rfl
 
 @[simp] lemma isMinFleetFeasible_iff {p : Fin inst.numPeriods} {r : R} {m : ℕ}
     {ηBar : B → ℕ} {ηTilde ηHat : ℕ}
@@ -335,9 +335,8 @@ lemma fleetSizeExtendedEpigraph_def (p : Fin inst.numPeriods) (r : R) :
     q ∈ inst.fleetSizeExtendedEpigraph p r ↔
       ∃ m : ℕ, q.1 = (m : ℝ) ∧ (inst.minDepotFleetLB p r m : ℝ) ≤ q.2 := Iff.rfl
 
-/-- Validity of constraint `(6)` (`\label{ineq:flett_size_lin_constraints}`,
-`main_revision_arxiv.tex:414-416`) on the bounded domain
-`\widetilde{\eta}^p_r + \widehat{\eta}^p_r \le D_{pr}`. -/
+/-- Validity of constraint `(6)` (Eq. `(6)`, `main_revision_arxiv.tex:414-416`) on the bounded
+domain `\widetilde{\eta}^p_r + \widehat{\eta}^p_r \le D_{pr}`. -/
 theorem mem_convexHull_fleetSizeEpigraph_of_operationalFeasible {p : Fin inst.numPeriods}
     {xp : StrategicState R B I J K}
     {y : OperationalVars R B I J K inst.batteryCap inst.numIntervals ℕ}

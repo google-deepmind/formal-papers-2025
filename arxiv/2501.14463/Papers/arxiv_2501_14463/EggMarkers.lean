@@ -20,7 +20,7 @@ import Mathlib.Tactic.Group
 /-!
 # Egg Markers, Egg Models, and Egg Automorphisms
 
-This module formalizes Section 4 (`\label{sec:buebito}`, lines 1055–1254) of Barbieri,
+This module formalizes Section 4 (lines 1055–1254) of Barbieri,
 Carrasco-Vargas, and Rivera-Burgos, *"The automorphism group of a strongly irreducible subshift
 on a group"* (`arXiv:2501.14463v1`), under standard Lean axioms.
 
@@ -31,23 +31,24 @@ on a group"* (`arXiv:2501.14463v1`), under standard Lean axioms.
   * Egg markers: `IsEggMarker`,
     `IsEggMarkerRealizes`.
   * Egg models (lines 1133–1143): `EggSymbol`, `eggModelMap`, `eggModelSubshift`, `eggModelProj`.
-  * Egg exchanges (`\label{lem:egg_exchanges_well_defined}`, lines 1144–1161): `eggPositions`,
+  * Egg exchanges (Lemma 4.2, lines 1144–1161): `eggPositions`,
     `eggExchange`, `eggExchange_well_defined`, `eggExchange_mem`,
     `eggExchange_apply_eq_of_isFaithful`, `eggExchange_mem_of_isFaithful`,
     `not_lem_egg_exchanges_well_defined_without_faithful`.
   * Egg automorphisms: `eggAutSubgroup`, `EggAut`, `eggAutPsi`,
     `lem_master_replacement`, `eggPermAutHom`, `cor_automorfismo_reemplazos_bien_definido`.
-  * Complete egg markers (`\label{def:subshift-with-many-egg-markers}`, lines 1251–1253):
+  * Complete egg markers (Definition 4.6, lines 1251–1253):
     `AdmitsCompleteEggMarkers`, `exists_eggMarker_fullShift_int`.
 
 ## Formalization Notes
 
-* Lemma `lem:egg_exchanges_well_defined` (`main.tex:1144-1161`) asserts `x_θ ∈ X` and
+* Lemma 4.2 (`main.tex:1144-1161`) asserts `x_θ ∈ X` and
   well-definedness of `x_θ` for every `θ : Δ_x → E` without assuming `IsFaithful X` or
   `Fix(X)`-invariance of `θ`; `not_lem_egg_exchanges_well_defined_without_faithful` gives a
   counterexample on `Multiplicative (ℤ × ZMod 2)`, while `eggExchange_well_defined` and
   `eggExchange_mem` prove the sharp repaired result under `Fix(X)`-invariance of `θ` (which holds
-  automatically in `lem_master_replacement` and `cor_automorfismo_reemplazos_bien_definido`).
+  automatically in Lemma 4.4 `lem_master_replacement` and Corollary 4.5
+  `cor_automorfismo_reemplazos_bien_definido`).
 -/
 
 public section
@@ -66,6 +67,7 @@ variable {A G : Type*} [TopologicalSpace A] [Group G]
 /-- A set `E : Set (W → A)` is a **`(Y, W)`-egg marker** for `X` if `Y ⊂ W`, `E ⊆ lang X W`,
 every `q ∈ E` extends a common `(Y, W)`-marker `d : finsetSdiff W Y → A`, and patterns in `E`
 are pairwise exchangeable inside `X` via `splicePat W`. -/
+@[nolint defsWithUnderscore]
 def IsEggMarker (X : MulSubshift A G) (Y W : Finset G) (E : Set (W → A)) : Prop :=
   Y ⊂ W ∧ E ⊆ lang X W ∧
     (∃ d : finsetSdiff W Y → A, IsMarker X Y W d ∧
@@ -124,6 +126,7 @@ section EggMarkerRealizes
 
 /-- An egg marker `E : Set (W → A)` **realizes** `L : Set (F → A)` along `hFW : F ⊆ W` when
 `L = patSub hFW '' E`. -/
+@[nolint defsWithUnderscore]
 def IsEggMarkerRealizes {A G : Type*} {F W : Finset G} (hFW : F ⊆ W) (E : Set (W → A))
     (L : Set (F → A)) : Prop := L = patSub hFW '' E
 
@@ -151,9 +154,11 @@ inductive EggSymbol {A G : Type*} {W : Finset G} (E : Set (W → A)) where
   /-- Marker pattern symbol in `E`. -/
   | egg (val : E)
 
+@[nolint defsWithUnderscore]
 instance instInhabitedEggSymbol {A G : Type*} {W : Finset G} (E : Set (W → A)) :
     Inhabited (EggSymbol E) := ⟨.star⟩
 
+@[nolint defsWithUnderscore]
 instance instTopologicalSpaceEggSymbol {A G : Type*} {W : Finset G} (E : Set (W → A)) :
     TopologicalSpace (EggSymbol E) := ⊥
 
@@ -169,6 +174,7 @@ instance instFiniteEggSymbol {A G : Type*} [Finite A] {W : Finset G} (E : Set (W
       right_inv := fun s ↦ by cases s <;> rfl }
 
 /-- Factor map `η_E : A^G → (A_E)^G` recording `E`-occurrences and `⋆` elsewhere. -/
+@[nolint defsWithUnderscore]
 noncomputable def eggModelMap {A G : Type*} [Group G] {W : Finset G} (E : Set (W → A))
     (x : G → A) (g : G) : EggSymbol E := by
   classical
@@ -256,6 +262,7 @@ section EggModelSubshift
 variable {A G : Type*} [TopologicalSpace A] [CompactSpace A] [DiscreteTopology A] [Group G]
 
 /-- The egg-model subshift `η_E(X) ⊆ (A_E)^G`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eggModelSubshift (X : MulSubshift A G) {W : Finset G} (E : Set (W → A)) :
     MulSubshift (EggSymbol E) G where
   carrier := eggModelMap E '' (X : Set (G → A))
@@ -278,6 +285,7 @@ theorem mem_eggModelSubshift_iff {X : MulSubshift A G} {W : Finset G} {E : Set (
     {y : G → EggSymbol E} : y ∈ eggModelSubshift X E ↔ ∃ x ∈ X, eggModelMap E x = y := Iff.rfl
 
 /-- Canonical surjective factor map `X → eggModelSubshift X E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eggModelProj (X : MulSubshift A G) {W : Finset G} (E : Set (W → A))
     (x : X) : eggModelSubshift X E :=
   ⟨eggModelMap E x.1, mem_eggModelSubshift_iff.mpr ⟨x.1, x.2, rfl⟩⟩
@@ -319,6 +327,7 @@ section EggExchangesPure
 variable {A G : Type*} [Group G]
 
 /-- Set `Δ_x = {g ∈ G | (g⁻¹ x)|_W ∈ E}` of positions where patterns from `E` occur in `x`. -/
+@[nolint defsWithUnderscore]
 def eggPositions {W : Finset G} (E : Set (W → A)) (x : G → A) : Set G :=
   {g | res W (leftShift g⁻¹ x) ∈ E}
 
@@ -342,6 +351,7 @@ theorem eggModelMap_ne_star_iff_mem_eggPositions {W : Finset G} {E : Set (W → 
   rw [ne_eq, eggModelMap_eq_star_iff, not_not, mem_eggPositions_iff]
 
 /-- Configuration `x_θ` obtained by replacing each `E`-occurrence `h ∈ Δ_x` with `θ h`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eggExchange {W : Finset G} (E : Set (W → A)) (x : G → A)
     (θ : eggPositions E x → E) (g : G) : A := by
   classical
@@ -738,6 +748,7 @@ section EggAut
 variable {A G : Type*} [TopologicalSpace A] [CompactSpace A] [DiscreteTopology A] [Group G]
 
 /-- Subgroup `Aut_E(η_E(X)) ≤ Aut(η_E(X))` of automorphisms preserving `⋆`-positions. -/
+@[nolint defsWithUnderscore]
 def eggAutSubgroup (X : MulSubshift A G) {W : Finset G} (E : Set (W → A)) :
     Subgroup (AutSubshift (eggModelSubshift X E)) where
   carrier := {φ | ∀ (y : eggModelSubshift X E) (g : G), (φ.1 y).1 g = .star ↔ y.1 g = .star}
@@ -749,6 +760,7 @@ def eggAutSubgroup (X : MulSubshift A G) {W : Finset G} (E : Set (W → A)) :
     rw [AutSubshift.inv_apply]; exact h'.symm
 
 /-- Type of egg automorphisms `Aut_E(η_E(X))`. -/
+@[nolint defsWithUnderscore]
 abbrev EggAut (X : MulSubshift A G) {W : Finset G} (E : Set (W → A)) : Type _ :=
   ↥(eggAutSubgroup X E)
 
@@ -922,6 +934,7 @@ private theorem eggAutPsiFun_mul {X : MulSubshift A G} {Y W : Finset G} {E : Set
 
 /-- Master replacement homomorphism `Ψ_E : Aut_E(η_E(X)) →* Aut(X)` associated to a `(Y, W)`-egg
 marker `E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eggAutPsi {X : MulSubshift A G} {Y W : Finset G} {E : Set (W → A)}
     (hE : IsEggMarker X Y W E) : EggAut X E →* AutSubshift X where
   toFun φ := AutSubshift.mkOfHomeomorph
@@ -1004,6 +1017,7 @@ private theorem eggSymbolPerm_mem_eggModelSubshift {X : MulSubshift A G} {Y W : 
   · rw [dite_eq_right hg, eggModelMap_apply_of_notMem hg]; rfl
 
 /-- Egg automorphism `μ_σ ∈ Aut_E(η_E(X))` induced by a permutation `σ : Equiv.Perm E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eggPermEggAut {X : MulSubshift A G} {Y W : Finset G} {E : Set (W → A)}
     (hE : IsEggMarker X Y W E) (σ : Equiv.Perm E) : EggAut X E :=
   let toM : Equiv.Perm E → eggModelSubshift X E → eggModelSubshift X E := fun τ y ↦
@@ -1029,6 +1043,7 @@ private theorem eggPermEggAut_apply {X : MulSubshift A G} {Y W : Finset G} {E : 
     ((eggPermEggAut hE σ).1.1 y).1 g = eggSymbolPerm σ (y.1 g) := by simp [eggPermEggAut]
 
 /-- Group homomorphism `Equiv.Perm E →* EggAut X E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eggPermEggAutHom {X : MulSubshift A G} {Y W : Finset G} {E : Set (W → A)}
     (hE : IsEggMarker X Y W E) : Equiv.Perm E →* EggAut X E where
   toFun := eggPermEggAut hE
@@ -1040,11 +1055,13 @@ noncomputable def eggPermEggAutHom {X : MulSubshift A G} {Y W : Finset G} {E : S
     cases y.1 g <;> rfl)
 
 /-- Automorphism `φ_σ ∈ Aut(X)` induced by a permutation `σ : Equiv.Perm E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eggPermAut {X : MulSubshift A G} {Y W : Finset G} {E : Set (W → A)}
     (hE : IsEggMarker X Y W E) (σ : Equiv.Perm E) : AutSubshift X :=
   eggAutPsi hE (eggPermEggAut hE σ)
 
 /-- Group homomorphism `Equiv.Perm E →* AutSubshift X` induced by a `(Y, W)`-egg marker `E`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eggPermAutHom {X : MulSubshift A G} {Y W : Finset G} {E : Set (W → A)}
     (hE : IsEggMarker X Y W E) : Equiv.Perm E →* AutSubshift X :=
   (eggAutPsi hE).comp (eggPermEggAutHom hE)
@@ -1106,6 +1123,7 @@ section CompleteEggMarkers
 /-- A subshift `X` **admits complete egg markers** if for every `F : Finset G` there exist
 `Y W : Finset G` with `F ⊆ Y`, `hFW : F ⊆ W`, and a `(Y, W)`-egg marker `E` realizing
 `lang X F`. -/
+@[nolint defsWithUnderscore]
 def AdmitsCompleteEggMarkers {A G : Type*} [TopologicalSpace A] [Group G]
     (X : MulSubshift A G) : Prop :=
   ∀ F : Finset G, ∃ (Y W : Finset G) (hFW : F ⊆ W) (E : Set (W → A)),

@@ -65,7 +65,7 @@ Hardy kernels* (`arXiv:2504.09992v1`):
   (Lemmas 2.2–2.4).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09992
 
@@ -476,28 +476,24 @@ theorem norm_hardyKernelOp_le_dyadicBoxOp_norm {α : ℝ} (hα : 0 < α) :
           integral_dyadicBoxKernel_mul hf.norm z, integral_dyadicBoxKernel_mul hf.norm z]
 
 /-- Pointwise domination of `hardyKernelOp α` by the sum of `dyadicBoxOp α 0` and
-`dyadicBoxOp α (1 / 3)` on `ball (0 : ℂ) 1` for every function `f : ℂ → ℝ` that is non-negative on
-`ball (0 : ℂ) 1`. -/
+`dyadicBoxOp α (1 / 3)` on `ball (0 : ℂ) 1` for every `diskArea`-integrable function `f : ℂ → ℝ`
+that is non-negative on `ball (0 : ℂ) 1`. -/
 theorem norm_hardyKernelOp_le_dyadicBoxOp {α : ℝ} (hα : 0 < α) :
-    ∃ C₃ > (0 : ℝ), ∀ (f : ℂ → ℝ), (∀ w ∈ ball (0 : ℂ) 1, 0 ≤ f w) →
+    ∃ C₃ > (0 : ℝ), ∀ (f : ℂ → ℝ), Integrable f diskArea →
+      (∀ w ∈ ball (0 : ℂ) 1, 0 ≤ f w) →
       ∀ z ∈ ball (0 : ℂ) 1,
         ‖hardyKernelOp α (fun w ↦ (f w : ℂ)) z‖ ≤
           C₃ * ((dyadicBoxOp α 0 (fun w ↦ (f w : ℂ)) z).re +
             (dyadicBoxOp α (1 / 3) (fun w ↦ (f w : ℂ)) z).re) := by
   obtain ⟨C₃, hC₃_pos, hdom⟩ := norm_hardyKernelOp_le_dyadicBoxOp_norm hα
-  refine ⟨C₃, hC₃_pos, fun f hf0 z hz ↦ ?_⟩
-  by_cases hf_int : Integrable (fun w ↦ (f w : ℂ)) diskArea
-  · have hae_eq : (fun w ↦ (‖(f w : ℂ)‖ : ℂ)) =ᵐ[diskArea] (fun w ↦ (f w : ℂ)) :=
-      ae_mem_ball_diskArea.mono fun w hw ↦ by
-        dsimp only; rw [Complex.norm_real, Real.norm_of_nonneg (hf0 w hw)]
-    refine (hdom hf_int z hz).trans_eq ?_
-    rw [dyadicBoxOp_congr_ae hae_eq, dyadicBoxOp_congr_ae hae_eq]
-  · have hnot_int : ¬ Integrable (fun w ↦ (f w : ℂ) * hardyKernel α z w) diskArea :=
-      fun h ↦ hf_int ((integrable_mul_hardyKernel_iff hz).mp h)
-    rw [hardyKernelOp_def, integral_undef hnot_int, norm_zero]
-    have hf_ae : 0 ≤ᵐ[diskArea] f := ae_mem_ball_diskArea.mono hf0
-    exact mul_nonneg hC₃_pos.le (add_nonneg (re_dyadicBoxOp_ofReal_nonneg α 0 hf_ae z).1
-      (re_dyadicBoxOp_ofReal_nonneg α (1 / 3) hf_ae z).1)
+  refine ⟨C₃, hC₃_pos, fun f hf hf0 z hz ↦ ?_⟩
+  have hf_int : Integrable (fun w ↦ (f w : ℂ)) diskArea :=
+    Complex.ofRealCLM.integrable_comp hf
+  have hae_eq : (fun w ↦ (‖(f w : ℂ)‖ : ℂ)) =ᵐ[diskArea] (fun w ↦ (f w : ℂ)) :=
+    ae_mem_ball_diskArea.mono fun w hw ↦ by
+      dsimp only; rw [Complex.norm_real, Real.norm_of_nonneg (hf0 w hw)]
+  refine (hdom hf_int z hz).trans_eq ?_
+  rw [dyadicBoxOp_congr_ae hae_eq, dyadicBoxOp_congr_ae hae_eq]
 
 /-! ### 2. Weighted dyadic maximal operator $L^p(\omega)$ bound -/
 
@@ -629,7 +625,8 @@ private lemma norm_argProj_sub_le_two_mul_norm_sub_div {u z : ℂ} (hz : z ≠ 0
 (`IsDoublingDiskWeight ω → HasReverseDoubling ω`). -/
 theorem IsDoublingDiskWeight.hasReverseDoubling {ω : ℂ → ℝ} (hω : IsDoublingDiskWeight ω) :
     HasReverseDoubling ω := by
-  obtain ⟨hω_wt, ⟨C, hC_pos, hdoub⟩⟩ := isDoublingDiskWeight_iff.mp hω
+  obtain ⟨hω_wt, hdoub_m⟩ := isDoublingDiskWeight_iff.mp hω
+  obtain ⟨C, hC_pos, hdoub⟩ := isDoublingDiskMeasure_iff.mp hdoub_m
   rw [hasReverseDoubling_iff_exists_topHalf_ge]
   refine ⟨hω_wt, C ^ (-7 : ℝ), by positivity, fun a len hlen0 hlen1 ↦ ?_⟩
   let c : ℝ := a + len / 2

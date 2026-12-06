@@ -24,7 +24,7 @@ axioms on canonical `Mathlib` and `PaperLib` carriers (`SimpleGraph`, `Digraph`,
 
 - **Bipartite observation graph**: undirected `bipartiteObsGraph` on `M ⊕ L` connecting active
   resources `m ∈ M^a_τ` to eligible activity labels `l ∈ L` present in `C^a_τ` (matching both
-  panels of `\cref{fig:bipartite_graph}` and the edge-selection semantics of `04_method.tex:68`),
+  panels of Figure 4 and the edge-selection semantics of `04_method.tex:68`),
   edge mean-completion-time feature `bipartiteEdgeFeature`, and bipartiteness theorems
   `isBipartiteWith_bipartiteObsGraph` and `isBipartite_bipartiteObsGraph`.
 - **Heterogeneous assignment-graph observation**: typed node carriers `ResourceNode M ≃ M`,
@@ -37,27 +37,27 @@ axioms on canonical `Mathlib` and `PaperLib` carriers (`SimpleGraph`, `Digraph`,
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.19933».bipartiteObsGraph`,
-  `Papers.«arxiv-2504.19933».bipartiteEdgeFeature`,
-  `Papers.«arxiv-2504.19933».isBipartite_bipartiteObsGraph`.
-- `Papers.«arxiv-2504.19933».ResourceNode`, `Papers.«arxiv-2504.19933».ActivityNode`,
-  `Papers.«arxiv-2504.19933».AssignmentNode`, `Papers.«arxiv-2504.19933».ObsVertex`.
-- `Papers.«arxiv-2504.19933».resourceFeature`, `Papers.«arxiv-2504.19933».activityFeature`,
-  `Papers.«arxiv-2504.19933».sum_activityFeature_eq_one`,
-  `Papers.«arxiv-2504.19933».assignmentFeature`.
-- `Papers.«arxiv-2504.19933».selfLoopArcs`, `Papers.«arxiv-2504.19933».activeIncomingArcs`,
-  `Papers.«arxiv-2504.19933».observationDigraph`, `Papers.«arxiv-2504.19933».DTAPObservation`,
-  `Papers.«arxiv-2504.19933».DTAPInstance.observation`.
-- `Papers.«arxiv-2504.19933».incomingArcs_mem_activeIncomingArcs_iff_features`,
-  `Papers.«arxiv-2504.19933».incomingArcs_mem_activeIncomingArcs_iff_isFeasiblePair`,
-  `Papers.«arxiv-2504.19933».inNeighborSet_observationDigraph_of_not_isFeasiblePair`.
+- `Papers.arxiv_2504_19933.bipartiteObsGraph`,
+  `Papers.arxiv_2504_19933.bipartiteEdgeFeature`,
+  `Papers.arxiv_2504_19933.isBipartite_bipartiteObsGraph`.
+- `Papers.arxiv_2504_19933.ResourceNode`, `Papers.arxiv_2504_19933.ActivityNode`,
+  `Papers.arxiv_2504_19933.AssignmentNode`, `Papers.arxiv_2504_19933.ObsVertex`.
+- `Papers.arxiv_2504_19933.resourceFeature`, `Papers.arxiv_2504_19933.activityFeature`,
+  `Papers.arxiv_2504_19933.sum_activityFeature_eq_one`,
+  `Papers.arxiv_2504_19933.assignmentFeature`.
+- `Papers.arxiv_2504_19933.selfLoopArcs`, `Papers.arxiv_2504_19933.activeIncomingArcs`,
+  `Papers.arxiv_2504_19933.observationDigraph`, `Papers.arxiv_2504_19933.DTAPObservation`,
+  `Papers.arxiv_2504_19933.DTAPInstance.observation`.
+- `Papers.arxiv_2504_19933.incomingArcs_mem_activeIncomingArcs_iff_features`,
+  `Papers.arxiv_2504_19933.incomingArcs_mem_activeIncomingArcs_iff_isFeasiblePair`,
+  `Papers.arxiv_2504_19933.inNeighborSet_observationDigraph_of_not_isFeasiblePair`.
 
 ## Source correspondence
 
 Corresponds to `04_method.tex` (`arXiv:2504.19933v1`, L53–100):
-- `\cref{fig:bipartite_graph}` (`04_method.tex:55-69`): `bipartiteObsGraph`,
+- Figure 4 (`04_method.tex:55-69`): `bipartiteObsGraph`,
   `bipartiteEdgeFeature`, `isBipartiteWith_bipartiteObsGraph`, `isBipartite_bipartiteObsGraph`.
-- `\label{def:observation}`, `\cref{fig:assignment_graph}` (`04_method.tex:67-99`):
+- Definition 4.2, Figure 5 (`04_method.tex:67-99`):
   `ResourceNode`, `ActivityNode`, `AssignmentNode`, `resourceFeature`, `activityFeature`,
   `assignmentFeature`, `selfLoopArcs`, `activeIncomingArcs`, `observationDigraph`,
   `DTAPObservation`, `DTAPInstance.observation`.
@@ -65,7 +65,7 @@ Corresponds to `04_method.tex` (`arXiv:2504.19933v1`, L53–100):
 ## Formalization notes
 
 `04_method.tex:67` informally omits mentioning active-case presence when introducing the bipartite
-graph, whereas `\cref{fig:bipartite_graph}` right-hand panel and `\label{def:observation}` at
+graph, whereas the right-hand panel of Figure 4 and Definition 4.2 at
 `04_method.tex:96` omit edges for activities with `f(q_l) = 0`, matching `DTAPState.IsFeasiblePair`.
 -/
 
@@ -79,14 +79,14 @@ open scoped BigOperators
 
 universe u v
 
-/-! ### 1. Bipartite Observation Graph (`04_method.tex:55-69`, `\cref{fig:bipartite_graph}`) -/
+/-! ### 1. Bipartite Observation Graph (`04_method.tex:55-69`, Figure 4) -/
 
 section BipartiteObservation
 
 variable {M : Type u} {L : Type v} [Fintype M] [Fintype L]
 
 /-- Undirected bipartite observation graph on `M ⊕ L` connecting `Sum.inl m` and `Sum.inr l`
-iff `(l, m)` is feasible in `s` (`s.IsFeasiblePair P l m`, matching `\cref{fig:bipartite_graph}`
+iff `(l, m)` is feasible in `s` (`s.IsFeasiblePair P l m`, matching Figure 4
 and edge-selection semantics in `04_method.tex:68`). -/
 def bipartiteObsGraph (P : DTAPInstance M L) (s : DTAPState M L) : SimpleGraph (M ⊕ L) where
   Adj u v :=
@@ -99,19 +99,21 @@ def bipartiteObsGraph (P : DTAPInstance M L) (s : DTAPState M L) : SimpleGraph (
 
 @[simp, grind =] lemma bipartiteObsGraph_adj_inl_inr
     (P : DTAPInstance M L) (s : DTAPState M L) (m : M) (l : L) :
-    (bipartiteObsGraph P s).Adj (Sum.inl m) (Sum.inr l) ↔ s.IsFeasiblePair P l m := (Iff.rfl)
+    (bipartiteObsGraph P s).Adj (Sum.inl m) (Sum.inr l) ↔ s.IsFeasiblePair P l m := by rfl
 
 @[simp, grind =] lemma bipartiteObsGraph_adj_inr_inl
     (P : DTAPInstance M L) (s : DTAPState M L) (l : L) (m : M) :
-    (bipartiteObsGraph P s).Adj (Sum.inr l) (Sum.inl m) ↔ s.IsFeasiblePair P l m := (Iff.rfl)
+    (bipartiteObsGraph P s).Adj (Sum.inr l) (Sum.inl m) ↔ s.IsFeasiblePair P l m := by rfl
 
 @[simp] lemma not_bipartiteObsGraph_adj_inl_inl
     (P : DTAPInstance M L) (s : DTAPState M L) (m₁ m₂ : M) :
-    ¬ (bipartiteObsGraph P s).Adj (Sum.inl m₁) (Sum.inl m₂) := id
+    ¬ (bipartiteObsGraph P s).Adj (Sum.inl m₁) (Sum.inl m₂) :=
+  fun h : (bipartiteObsGraph P s).Adj _ _ ↦ h
 
 @[simp] lemma not_bipartiteObsGraph_adj_inr_inr
     (P : DTAPInstance M L) (s : DTAPState M L) (l₁ l₂ : L) :
-    ¬ (bipartiteObsGraph P s).Adj (Sum.inr l₁) (Sum.inr l₂) := id
+    ¬ (bipartiteObsGraph P s).Adj (Sum.inr l₁) (Sum.inr l₂) :=
+  fun h : (bipartiteObsGraph P s).Adj _ _ ↦ h
 
 /-- Edge feature `μ_{(l,m)}` on an adjacent resource-activity pair `(Sum.inl m, Sum.inr l)` of
 `bipartiteObsGraph P s` (`04_method.tex:67`). -/
@@ -124,7 +126,7 @@ def bipartiteEdgeFeature (P : DTAPInstance M L) {s : DTAPState M L} {m : M} {l :
     {m : M} {l : L} (hadj : (bipartiteObsGraph P s).Adj (Sum.inl m) (Sum.inr l)) :
     bipartiteEdgeFeature P hadj =
       P.compMean ⟨(l, m), ((s.isFeasiblePair_iff P l m).mp
-        ((bipartiteObsGraph_adj_inl_inr P s m l).mp hadj)).1⟩ := (rfl)
+        ((bipartiteObsGraph_adj_inl_inr P s m l).mp hadj)).1⟩ := by rfl
 
 /-- Adjacency between `Sum.inl m` and `Sum.inr l` in `bipartiteObsGraph P s` holds iff `m` is
 active, belongs to `P.eligibleResources l`, and at least one active case has activity `l`. -/
@@ -154,7 +156,7 @@ theorem isBipartite_bipartiteObsGraph (P : DTAPInstance M L) (s : DTAPState M L)
 
 end BipartiteObservation
 
-/-! ### 2. Heterogeneous Assignment-Graph Observation (`\label{def:observation}`) -/
+/-! ### 2. Heterogeneous Assignment-Graph Observation (Definition 4.2) -/
 
 /-- Resource node `h_m ∈ H_t` in a DTAP observation graph, in bijection with `m ∈ M`. -/
 @[ext]
@@ -182,26 +184,26 @@ def resourceNodeEquiv (M : Type u) : ResourceNode M ≃ M where
   toFun h := h.resource
   invFun m := ⟨m⟩
   left_inv h := by cases h; rfl
-  right_inv _ := rfl
+  right_inv _ := by rfl
 
 @[simp, grind =] lemma resourceNodeEquiv_apply {M : Type u} (h : ResourceNode M) :
-    resourceNodeEquiv M h = h.resource := (rfl)
+    resourceNodeEquiv M h = h.resource := by rfl
 
 @[simp, grind =] lemma resourceNodeEquiv_symm_apply {M : Type u} (m : M) :
-    (resourceNodeEquiv M).symm m = ⟨m⟩ := (rfl)
+    (resourceNodeEquiv M).symm m = ⟨m⟩ := by rfl
 
 /-- Canonical bijection `Q_t ≃ L` between activity-label nodes and activity labels. -/
 def activityNodeEquiv (L : Type v) : ActivityNode L ≃ L where
   toFun q := q.label
   invFun l := ⟨l⟩
   left_inv q := by cases q; rfl
-  right_inv _ := rfl
+  right_inv _ := by rfl
 
 @[simp, grind =] lemma activityNodeEquiv_apply {L : Type v} (q : ActivityNode L) :
-    activityNodeEquiv L q = q.label := (rfl)
+    activityNodeEquiv L q = q.label := by rfl
 
 @[simp, grind =] lemma activityNodeEquiv_symm_apply {L : Type v} (l : L) :
-    (activityNodeEquiv L).symm l = ⟨l⟩ := (rfl)
+    (activityNodeEquiv L).symm l = ⟨l⟩ := by rfl
 
 /-- Canonical bijection `J ≃ G` between assignment nodes and admissible `(activity, resource)`
 pairs. -/
@@ -210,13 +212,13 @@ def assignmentNodeEquiv {L : Type v} {M : Type u} (G : Set (L × M)) :
   toFun j := j.pair
   invFun g := ⟨g⟩
   left_inv j := by cases j; rfl
-  right_inv _ := rfl
+  right_inv _ := by rfl
 
 @[simp, grind =] lemma assignmentNodeEquiv_apply {L : Type v} {M : Type u} {G : Set (L × M)}
-    (j : AssignmentNode G) : assignmentNodeEquiv G j = j.pair := (rfl)
+    (j : AssignmentNode G) : assignmentNodeEquiv G j = j.pair := by rfl
 
 @[simp, grind =] lemma assignmentNodeEquiv_symm_apply {L : Type v} {M : Type u} {G : Set (L × M)}
-    (g : G) : (assignmentNodeEquiv G).symm g = ⟨g⟩ := (rfl)
+    (g : G) : (assignmentNodeEquiv G).symm g = ⟨g⟩ := by rfl
 
 /-- Finite enumeration of resource nodes `H_t` inherited from `M`. -/
 instance instFintypeResourceNode {M : Type u} [Fintype M] : Fintype (ResourceNode M) :=
@@ -273,7 +275,7 @@ def activityCaseCount (s : DTAPState M L) (l : L) : ℕ := by
 theorem activityCaseCount_pos_iff (s : DTAPState M L) (l : L) :
     0 < activityCaseCount s l ↔ ∃ c ∈ s.activeCases, c.activity = l := by
   classical
-  rw [activityCaseCount_eq_card_filter, Multiset.card_pos_iff_exists_mem]
+  rw [activityCaseCount_eq_card_filter s l, Multiset.card_pos_iff_exists_mem]
   simp
 
 /-- Summing `activityCaseCount s l` across all activity labels `l ∈ L` recovers `|C^a_τ|`. -/
@@ -299,16 +301,17 @@ def activityFeature (s : DTAPState M L) (q : ActivityNode L) : ℝ :=
 
 lemma activityFeature_def (s : DTAPState M L) :
     activityFeature s = fun q ↦
-      (activityCaseCount s q.label : ℝ) / (Multiset.card s.activeCases : ℝ) := (rfl)
+      (activityCaseCount s q.label : ℝ) / (Multiset.card s.activeCases : ℝ) := by rfl
 
 @[simp, grind =] lemma activityFeature_apply (s : DTAPState M L) (q : ActivityNode L) :
     activityFeature s q =
-      (activityCaseCount s q.label : ℝ) / (Multiset.card s.activeCases : ℝ) := (rfl)
+      (activityCaseCount s q.label : ℝ) / (Multiset.card s.activeCases : ℝ) := by rfl
 
 /-- Every activity-node feature `f(q_l)` is nonnegative. -/
 theorem activityFeature_nonneg (s : DTAPState M L) (q : ActivityNode L) :
     0 ≤ activityFeature s q :=
-  div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
+  show 0 ≤ (activityCaseCount s q.label : ℝ) / (Multiset.card s.activeCases : ℝ) from
+    div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)
 
 /-- `f(q_l) > 0` holds iff at least one active case in `C^a_τ` currently has activity `l`. -/
 theorem activityFeature_pos_iff (s : DTAPState M L) (q : ActivityNode L) :
@@ -358,11 +361,11 @@ def assignmentFeature [Fintype M] [Fintype L]
   P.compMean j.pair
 
 lemma assignmentFeature_def [Fintype M] [Fintype L] (P : DTAPInstance M L) :
-    assignmentFeature P = fun j ↦ P.compMean j.pair := (rfl)
+    assignmentFeature P = fun j ↦ P.compMean j.pair := by rfl
 
 @[simp, grind =] lemma assignmentFeature_apply [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (j : AssignmentNode P.resourcePairs) :
-    assignmentFeature P j = P.compMean j.pair := (rfl)
+    assignmentFeature P j = P.compMean j.pair := by rfl
 
 /-- Strict positivity `f(j_{(l,m)}) = μ_{(l,m)} > 0` of every assignment-node feature. -/
 theorem assignmentFeature_pos [Fintype M] [Fintype L]
@@ -376,10 +379,10 @@ def selfLoopArcs [Fintype M] [Fintype L] (P : DTAPInstance M L) :
   { e | ∃ j : AssignmentNode P.resourcePairs,
       e = (Sum.inr (Sum.inr j), Sum.inr (Sum.inr j)) }
 
-@[simp, grind =] lemma mem_selfLoopArcs_iff [Fintype M] [Fintype L]
+@[grind =] lemma mem_selfLoopArcs_iff [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (e : ObsVertex P × ObsVertex P) :
     e ∈ selfLoopArcs P ↔ ∃ j : AssignmentNode P.resourcePairs,
-      e = (Sum.inr (Sum.inr j), Sum.inr (Sum.inr j)) := (Iff.rfl)
+      e = (Sum.inr (Sum.inr j), Sum.inr (Sum.inr j)) := by rfl
 
 lemma assignment_selfLoop_mem_selfLoopArcs [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (j : AssignmentNode P.resourcePairs) :
@@ -400,7 +403,7 @@ lemma mem_activeIncomingArcs_iff [Fintype M] [Fintype L]
       ∃ j : AssignmentNode P.resourcePairs,
         resourceFeature s ⟨j.pair.1.2⟩ = 0 ∧ 0 < activityFeature s ⟨j.pair.1.1⟩ ∧
           (e = (Sum.inl ⟨j.pair.1.2⟩, Sum.inr (Sum.inr j)) ∨
-            e = (Sum.inr (Sum.inl ⟨j.pair.1.1⟩), Sum.inr (Sum.inr j))) := (Iff.rfl)
+            e = (Sum.inr (Sum.inl ⟨j.pair.1.1⟩), Sum.inr (Sum.inr j))) := by rfl
 
 /-- Heterogeneous assignment-graph observation `o_t = (H_t, Q_t, J, Z, D_t)` as a `Digraph`
 whose directed arc set is `Z ∪ D_t`. -/
@@ -411,14 +414,14 @@ def observationDigraph [Fintype M] [Fintype L]
 @[simp, grind =] lemma observationDigraph_adj [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) (u v : ObsVertex P) :
     (observationDigraph P s).Adj u v ↔
-      (u, v) ∈ selfLoopArcs P ∪ activeIncomingArcs P s := (Iff.rfl)
+      (u, v) ∈ selfLoopArcs P ∪ activeIncomingArcs P s := by rfl
 
 @[simp, grind =] theorem arcSet_observationDigraph [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) :
-    (observationDigraph P s).arcSet = selfLoopArcs P ∪ activeIncomingArcs P s := (rfl)
+    (observationDigraph P s).arcSet = selfLoopArcs P ∪ activeIncomingArcs P s := by rfl
 
 /-- Bundled heterogeneous observation tuple `o_t = (H_t, Q_t, J, Z, D_t)` together with its node
-feature maps (`\label{def:observation}`). -/
+feature maps (Definition 4.2). -/
 @[ext]
 structure DTAPObservation [Fintype M] [Fintype L] (P : DTAPInstance M L) where
   /-- Set `H_t` of resource nodes. -/
@@ -446,9 +449,9 @@ def DTAPObservation.toDigraph [Fintype M] [Fintype L] {P : DTAPInstance M L}
 
 @[simp, grind =] lemma DTAPObservation.toDigraph_adj [Fintype M] [Fintype L]
     {P : DTAPInstance M L} (o : DTAPObservation P) (u v : ObsVertex P) :
-    o.toDigraph.Adj u v ↔ (u, v) ∈ o.selfLoops ∪ o.incomingArcs := (Iff.rfl)
+    o.toDigraph.Adj u v ↔ (u, v) ∈ o.selfLoops ∪ o.incomingArcs := by rfl
 
-/-- Observation mapping (`\label{def:observation}`) sending a DTAP state `s_τ` to the attributed
+/-- Observation mapping (Definition 4.2) sending a DTAP state `s_τ` to the attributed
 heterogeneous assignment-graph tuple `o_t = (H_t, Q_t, J, Z, D_t)`. -/
 def DTAPInstance.observation [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) : DTAPObservation P where
@@ -463,41 +466,41 @@ def DTAPInstance.observation [Fintype M] [Fintype L]
 
 @[simp, grind =] lemma DTAPInstance.observation_resourceNodes [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) :
-    (P.observation s).resourceNodes = Set.univ := (rfl)
+    (P.observation s).resourceNodes = Set.univ := by rfl
 
 @[simp, grind =] lemma DTAPInstance.observation_activityNodes [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) :
-    (P.observation s).activityNodes = Set.univ := (rfl)
+    (P.observation s).activityNodes = Set.univ := by rfl
 
 @[simp, grind =] lemma DTAPInstance.observation_assignmentNodes [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) :
-    (P.observation s).assignmentNodes = Set.univ := (rfl)
+    (P.observation s).assignmentNodes = Set.univ := by rfl
 
 @[simp, grind =] lemma DTAPInstance.observation_selfLoops [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) :
-    (P.observation s).selfLoops = selfLoopArcs P := (rfl)
+    (P.observation s).selfLoops = selfLoopArcs P := by rfl
 
 @[simp, grind =] lemma DTAPInstance.observation_incomingArcs [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) :
-    (P.observation s).incomingArcs = activeIncomingArcs P s := (rfl)
+    (P.observation s).incomingArcs = activeIncomingArcs P s := by rfl
 
 @[simp, grind =] lemma DTAPInstance.observation_resFeat [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) :
-    (P.observation s).resFeat = resourceFeature s := (rfl)
+    (P.observation s).resFeat = resourceFeature s := by rfl
 
 @[simp, grind =] lemma DTAPInstance.observation_actFeat [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) :
-    (P.observation s).actFeat = activityFeature s := (rfl)
+    (P.observation s).actFeat = activityFeature s := by rfl
 
 @[simp, grind =] lemma DTAPInstance.observation_assignFeat [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) :
-    (P.observation s).assignFeat = assignmentFeature P := (rfl)
+    (P.observation s).assignFeat = assignmentFeature P := by rfl
 
 @[simp, grind =] theorem DTAPInstance.toDigraph_observation [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) :
-    (P.observation s).toDigraph = observationDigraph P s := (rfl)
+    (P.observation s).toDigraph = observationDigraph P s := by rfl
 
-@[simp] theorem resource_arc_mem_activeIncomingArcs_iff [Fintype M] [Fintype L]
+theorem resource_arc_mem_activeIncomingArcs_iff [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) (m' : M)
     (j : AssignmentNode P.resourcePairs) :
     (Sum.inl (ResourceNode.mk m'), Sum.inr (Sum.inr j)) ∈ activeIncomingArcs P s ↔
@@ -512,7 +515,7 @@ def DTAPInstance.observation [Fintype M] [Fintype L]
     exact ⟨hm, hr, ha⟩
   · simp only [Prod.mk.injEq, reduceCtorEq, false_and] at h2
 
-@[simp] theorem activity_arc_mem_activeIncomingArcs_iff [Fintype M] [Fintype L]
+theorem activity_arc_mem_activeIncomingArcs_iff [Fintype M] [Fintype L]
     (P : DTAPInstance M L) (s : DTAPState M L) (l' : L)
     (j : AssignmentNode P.resourcePairs) :
     (Sum.inr (Sum.inl (ActivityNode.mk l')), Sum.inr (Sum.inr j)) ∈ activeIncomingArcs P s ↔
@@ -535,7 +538,8 @@ theorem incomingArcs_mem_activeIncomingArcs_iff_features [Fintype M] [Fintype L]
     ((Sum.inl (ResourceNode.mk m), Sum.inr (Sum.inr j)) ∈ activeIncomingArcs P s ∧
       (Sum.inr (Sum.inl (ActivityNode.mk l)), Sum.inr (Sum.inr j)) ∈ activeIncomingArcs P s) ↔
       resourceFeature s (ResourceNode.mk m) = 0 ∧ 0 < activityFeature s (ActivityNode.mk l) := by
-  subst hl; subst hm; simp
+  subst hl; subst hm
+  simp [resource_arc_mem_activeIncomingArcs_iff P s, activity_arc_mem_activeIncomingArcs_iff P s]
 
 /-- Feature condition `f(h_m) = 0 ∧ f(q_l) > 0` for `(l, m) ∈ G` is equivalent to semantic pair
 feasibility `s.IsFeasiblePair P l m`. -/

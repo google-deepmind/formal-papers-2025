@@ -31,13 +31,13 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 Formalizes Section 6 (`sec:neg_act`, L282–316, Figures `sign.pdf` and `yeo_johnson.pdf`) and
 Section 9 `f_pm` (L458) of Jonathan T. Barron's *A Power Transform* under standard Lean axioms:
 signed domain, symmetries, monotonicity, bijection, `C¹`/`C²` regularity, Yeo-Johnson curvature
-comparison, Eq. (22) activation identities, and ReLU disproofs/repairs (MLP equivalence is
+comparison, Eq. (28) activation identities, and ReLU disproofs/repairs (MLP equivalence is
 formalized in `ActivationNetwork`).
 
 ## Formalization notes
 
 * `not_relu_eq_signedPowerTransform`, `not_relu_eq_signedPowerTransform_of_pos`, and
-  `not_relu_eq_powerTransform` refute the unrestricted ReLU claims in Eq. (22) and L317;
+  `not_relu_eq_powerTransform` refute the unrestricted ReLU claims in Eq. (28) and L317;
   `relu_eq_signedPowerTransform_of_pos`, `relu_eq_powerTransform_of_pos`, and
   `tendsto_clamped_relu_eq` give the sharp domain and clamping repairs.
 -/
@@ -54,6 +54,7 @@ open scoped Topology
 /-! ### 1. Signed Domain, Symmetries, Monotonicity, and Bijection (L285–297) -/
 
 /-- Maximal open real domain `(-D₊(λ₋), D₊(λ₊))` of `x ↦ signedPowerTransform x λ₊ λ₋`. -/
+@[nolint defsWithUnderscore]
 def MemSignedDom (x : ℝ) (lamPos lamNeg : EReal) : Prop :=
   if 0 ≤ x then MemDomain x lamPos else MemDomain (-x) lamNeg
 
@@ -345,6 +346,7 @@ theorem signedPowerTransform_id (x : ℝ) : signedPowerTransform x (0 : EReal) (
   · rw [signedPowerTransform_of_neg hx, powerTransform_zero_param, neg_neg]
 
 /-- Yeo-Johnson power transform `ψ(x, λ)` (L298–302, Figure `yeo_johnson`). -/
+@[nolint defsWithUnderscore]
 def yeoJohnson (x lam : ℝ) : ℝ :=
   if 0 ≤ x then
     if lam = 0 then Real.log (1 + x) else ((1 + x) ^ lam - 1) / lam
@@ -488,7 +490,7 @@ theorem tendsto_abs_secondDeriv_yeoJohnson_zero_atBot :
   simp_rw [secondDeriv_yeoJohnson_zero]
   exact tendsto_abs_atBot_atTop.comp (tendsto_id.atBot_add tendsto_const_nhds)
 
-/-! ### 4. Activation Function Identities (Equation 22, L307–316) -/
+/-! ### 4. Activation Function Identities (Equation 28, L307–316) -/
 
 /-- Softplus identity via `signedPowerTransform`, valid for all `x : ℝ` and `lamNeg : EReal`. -/
 theorem softplus_eq_signedPowerTransform (x : ℝ) (lamNeg : EReal) :
@@ -498,7 +500,7 @@ theorem softplus_eq_signedPowerTransform (x : ℝ) (lamNeg : EReal) :
     signedPowerTransform_of_nonneg (Real.exp_pos x).le, powerTransform_neg_one, Real.softplus_def,
     add_comm]
 
-/-- Softplus identity via `powerTransform`, valid for all `x : ℝ` (Eq. 22, right column). -/
+/-- Softplus identity via `powerTransform`, valid for all `x : ℝ` (Eq. 28, right column). -/
 theorem softplus_eq_powerTransform (x : ℝ) :
     Real.softplus x = powerTransform (1 + powerTransform x (1 : EReal)) (-1 : EReal) := by
   rw [powerTransform_one, show 1 + (Real.exp x - 1) = Real.exp x by ring,
@@ -519,7 +521,7 @@ theorem sigmoid_eq_signedPowerTransform (x : ℝ) (lamNeg : EReal) :
     signedPowerTransform_of_nonneg hpos.le, powerTransform_neg_two (by linarith),
     ← sigmoid_exp_algebra]
 
-/-- Sigmoid identity via `powerTransform`, valid for all `x : ℝ` (Eq. 22, right column). -/
+/-- Sigmoid identity via `powerTransform`, valid for all `x : ℝ` (Eq. 28, right column). -/
 theorem sigmoid_eq_powerTransform (x : ℝ) :
     Real.sigmoid x =
       (1 / 2 : ℝ) * powerTransform (1 + powerTransform (x + Real.log 2) (1 : EReal)) (-2 : EReal) :=
@@ -535,7 +537,7 @@ private lemma tanh_exp_algebra (x : ℝ) :
   rw [Real.tanh_eq, show 2 * x = x + x by ring, Real.exp_add, Real.exp_neg]
   field_simp [(Real.exp_pos x).ne']
 
-/-- Hyperbolic tangent identity via `signedPowerTransform`, valid for all `x : ℝ` (Eq. 22). -/
+/-- Hyperbolic tangent identity via `signedPowerTransform`, valid for all `x : ℝ` (Eq. 28). -/
 theorem tanh_eq_signedPowerTransform (x : ℝ) :
     Real.tanh x = (1 / 2 : ℝ) *
       signedPowerTransform (signedPowerTransform (2 * x) (1 : EReal) ⊥) (-2 : EReal) (2 : EReal) :=
@@ -551,16 +553,16 @@ theorem tanh_eq_signedPowerTransform (x : ℝ) :
       show 2 - (1 - Real.exp (2 * x)) = Real.exp (2 * x) + 1 by ring, tanh_exp_algebra]
     ring
 
-/-- Hyperbolic tangent identity via `powerTransform`, valid for all `x : ℝ` (Eq. 22). -/
+/-- Hyperbolic tangent identity via `powerTransform`, valid for all `x : ℝ` (Eq. 28). -/
 theorem tanh_eq_powerTransform (x : ℝ) :
     Real.tanh x =
       (1 / 2 : ℝ) * powerTransform (powerTransform (2 * x) (1 : EReal)) (-2 : EReal) := by
   rw [powerTransform_one, powerTransform_neg_two (by linarith [Real.exp_pos (2 * x)]),
     show Real.exp (2 * x) - 1 + 2 = Real.exp (2 * x) + 1 by ring, ← tanh_exp_algebra]
 
-/-! ### 5. Case-1 ReLU Equation (22) Disproofs and Sharp Repairs (L313–317) -/
+/-! ### 5. ReLU Equation (28) Counterexamples and Sharp Repairs (L313–317) -/
 
-/-- Case-1 disproof (Eq. 22, middle column): ReLU does not agree unconditionally with
+/-- Counterexample (Eq. 28, middle column): ReLU does not agree unconditionally with
 `2 - f_±(f_±(2 - x, 2, λ₋), -2, -λ₋)` (witness `x = -1`, `λ₋ = 0`; avoids `/ 0`). -/
 theorem not_relu_eq_signedPowerTransform :
     ∃ x : ℝ, ∃ lamNeg : EReal, Real.relu x ≠
@@ -573,7 +575,7 @@ theorem not_relu_eq_signedPowerTransform :
     powerTransform_zero_param]
   norm_num
 
-/-- Case-1 disproof (L317): even restricted to `0 < x`, the middle column of Eq. (22)
+/-- Counterexample (L317): even restricted to `0 < x`, the middle column of Eq. (28)
 does NOT hold for every `λ₋` (witness `x = 5`, `λ₋ = 2`; avoids `/ 0`). -/
 theorem not_relu_eq_signedPowerTransform_of_pos :
     ∃ x : ℝ, 0 < x ∧ ∃ lamNeg : EReal, Real.relu x ≠
@@ -588,7 +590,7 @@ theorem not_relu_eq_signedPowerTransform_of_pos :
     powerTransform_neg_two (by norm_num)]
   norm_num
 
-/-- Case-1 disproof (Eq. 22, right column): ReLU does not agree unconditionally with
+/-- Counterexample (Eq. 28, right column): ReLU does not agree unconditionally with
 `2 - f(f(2 - x, 2), -2)` (witness `x = -1`; avoids `/ 0`). -/
 theorem not_relu_eq_powerTransform :
     ∃ x : ℝ, Real.relu x ≠
@@ -599,7 +601,7 @@ theorem not_relu_eq_powerTransform :
   rw [Real.relu_of_nonpos (by norm_num), h1, powerTransform_neg_two (by norm_num)]
   norm_num
 
-/-- Sharp repair (Eq. 22, middle column): holds for `0 < x` whenever `x ≤ 2` or
+/-- Sharp repair (Eq. 28, middle column): holds for `0 < x` whenever `x ≤ 2` or
 `MemDomain (x - 2) λ₋`. -/
 theorem relu_eq_signedPowerTransform_of_pos {x : ℝ} {lamNeg : EReal}
     (hx : 0 < x) (hdom : x ≤ 2 ∨ MemDomain (x - 2) lamNeg) :
@@ -629,7 +631,7 @@ theorem relu_eq_signedPowerTransform_of_pos_of_le_one {x : ℝ} {lamNeg : EReal}
       ((memNonnegDom_iff _ _).mpr ⟨sub_nonneg.mpr hx2.le, ?_⟩))
     rw [nonnegUpperBound_of_le_one hlam]; exact EReal.coe_lt_top (x - 2)
 
-/-- Sharp repair (Eq. 22, right column): holds for all `0 < x` since `(-∞, 2) = MemDomain · 2`. -/
+/-- Sharp repair (Eq. 28, right column): holds for all `0 < x` since `(-∞, 2) = MemDomain · 2`. -/
 theorem relu_eq_powerTransform_of_pos {x : ℝ} (hx : 0 < x) :
     Real.relu x = 2 - powerTransform (powerTransform (2 - x) (2 : EReal)) (-2 : EReal) := by
   have hdom : MemDomain (2 - x) (2 : EReal) := by

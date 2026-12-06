@@ -50,7 +50,7 @@ building on `Papers.«arxiv-2510.14020».WindowBounds`.
 
 ## Source correspondence
 
-* `1.Probabilistic_Sequence.tex` (`\label{ev}`, lines 14--17) & `2.Convergence.tex` (Theorem 2,
+* `1.Probabilistic_Sequence.tex` (Eq. (1), lines 14--17) & `2.Convergence.tex` (Theorem 2,
   lines 2--7): `theorem2_elementary_of_pos_Icc`, `theorem2_repaired`,
   `theorem2_iff_isAperiodicJump`,
   `exists_tendsto_renewalProb_iff_isAperiodicJump_of_hasBoundedJumpSupport`.
@@ -422,6 +422,7 @@ theorem fairDie_joint_witness :
     fairDie_tendsto_two_sevenths⟩
 
 /-- Uniform probability mass function on `{2, 3}`. -/
+@[nolint defsWithUnderscore]
 def twoThreePMF : PMF ℕ :=
   PMF.ofFinset (fun j ↦ if j = 2 ∨ j = 3 then (2 : ℝ≥0∞)⁻¹ else 0) ({2, 3} : Finset ℕ)
     (by
@@ -437,6 +438,7 @@ theorem twoThreePMF_apply (j : ℕ) :
     twoThreePMF j = if j = 2 ∨ j = 3 then (2 : ℝ≥0∞)⁻¹ else 0 := (rfl)
 
 /-- Canonical product probability measure for i.i.d. jumps equally distributed on `{2, 3}`. -/
+@[nolint defsWithUnderscore]
 def twoThreeMeasure : Measure (ℕ → ℕ) := pmfProductMeasure twoThreePMF
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».twoThreeMeasure`. -/
@@ -447,6 +449,7 @@ instance isProbabilityMeasure_twoThreeMeasure : IsProbabilityMeasure twoThreeMea
   rw [twoThreeMeasure_def]; infer_instance
 
 /-- The `n`-th jump of the `{2, 3}`-valued renewal process. -/
+@[nolint defsWithUnderscore]
 def twoThreeJump (n : ℕ) (w : ℕ → ℕ) : ℕ := w n
 
 /-- Definitional formula for `Papers.«arxiv-2510.14020».twoThreeJump`. -/

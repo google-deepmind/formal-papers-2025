@@ -26,18 +26,18 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-!
-# Section 5.18 and Section 6 Tower Examples and Erratum #4 Counterexample
+# Section 5.3 and Section 6 Tower Examples and Example 6.14 Discrepancy
 
 Concrete branched `ℤ_p`-tower determinant, segmental-forest, and Iwasawa-invariant computations
 from Sections 5 and 6 of Debanjana Kundu and Katharina Mueller,
 "Understanding ramification of branched `ℤ_p`-covers" (`arXiv:2508.15677`), together with the
-Erratum #4 counterexample:
+repaired Example 6.14 computation and counterexample:
 
 1. **Example 6.3 (`main.tex:2914-3012`)**: triangle `K_3` at `p = 2` with nontrivial voltage on
    one edge, giving `det M = 2`, `F_2 = 2`, `det (D - A_α) = 2`, `det (D' - B) = 2 T^2`.
-2. **Examples 5.18 and 6.4 (`main.tex:2544-2779, 3014-3040`)**: 4-vertex base graph with parallel
+2. **Examples 5.22 and 6.4 (`main.tex:2544-2779, 3014-3040`)**: 4-vertex base graph with parallel
    edges and nontrivial voltage at `p = 3`, showing `F_2(X) = 5` and `F_2(X_1) = 320 ≠ 5 ^ 3`.
-3. **Examples 6.9, 6.13, and 6.15 (`main.tex:3114-3176, 3274-3317, 3353-3376`)**: two 3-vertex
+3. **Examples 6.9, 6.12, and 6.14 (`main.tex:3114-3176, 3274-3317, 3353-3376`)**: two 3-vertex
    segments `L_1, L_2` at `p = 3` and their 2-gluing `L`, verifying `det(D - A_α) = 3, 3, 9`,
    the repaired `det(D' - B) = 3 T^2` for `L_1, L_2` and `9 T^2` for `L`, and the counterexample
    refuting the printed `det(D'(L_i) - B(L_i)) = 3 T` and `λ(L_i) = 0`.
@@ -116,7 +116,7 @@ theorem example_6_3 :
 
 end Example63
 
-/-! ### 2. Examples 5.18 and 6.4 (Nontrivial Voltage on Parallel Edges, `p = 3`) -/
+/-! ### 2. Examples 5.22 and 6.4 (Nontrivial Voltage on Parallel Edges, `p = 3`) -/
 
 section Example518And64
 
@@ -148,7 +148,7 @@ on the second parallel edge `(1, 2)`. -/
   inertiaLevel _ := 0
   voltage := mkFinVoltage ![1, 1, Multiplicative.ofAdd 1, 1]
 
-/-- Base-graph count for Example 5.18: `det(unramifiedLaplacian) = 5` and `F_2(X) = 5`. -/
+/-- Base-graph count for Example 5.22: `det(unramifiedLaplacian) = 5` and `F_2(X) = 5`. -/
 theorem ex518_base_counts :
     (unramifiedLaplacian ex518Graph {0, 3}).det = 5 ∧
       segmentalForestCount ex518Graph {0, 3} = 5 := by
@@ -336,7 +336,7 @@ private lemma ex518_layer1_loops_zero (x : (ex518Tower.layerGraph 1).V) :
   rw [tgt_mkFinGraph] at hbase
   fin_cases i <;> cases fl <;> simp [ex518Graph, ex518Ends] at hbase
 
-/-- Examples 5.18 and 6.4 (`p = 3`, `n = 1`): `det(M(X_1)) = 320`, `F_2(X_1) = 320`, and
+/-- Examples 5.22 and 6.4 (`p = 3`, `n = 1`): `det(M(X_1)) = 320`, `F_2(X_1) = 320`, and
 `F_2(X_1) ≠ F_2(X) ^ 3` (`320 ≠ 125`). -/
 theorem example_5_18_and_6_4 :
     (unramifiedLaplacian (ex518Tower.layerGraph 1) (layerRamified ex518Tower 1)).det = 320 ∧
@@ -473,7 +473,7 @@ theorem example_5_18_and_6_4 :
 
 end Example518And64
 
-/-! ### 3. Examples 6.9, 6.13, and 6.15 + Erratum #4 Counterexample -/
+/-! ### 3. Examples 6.9, 6.12, and 6.14 (Repaired Calculation and Counterexample) -/
 
 section Examples69To615
 
@@ -573,7 +573,7 @@ theorem example_6_9 :
       lambdaInvariant_natCast_mul_X_pow (by decide)]
   exact ⟨h1, h1 ▸ hmu, h1 ▸ hlam, h2, h2 ▸ hmu, h2 ▸ hlam⟩
 
-/-- Example 6.13: `det(iwasawaMatrix towerL) = 9 = det(iwasawaMatrix towerL1) *
+/-- Example 6.12: `det(iwasawaMatrix towerL) = 9 = det(iwasawaMatrix towerL1) *
 det(iwasawaMatrix towerL2)`. -/
 theorem example_6_13 :
     (iwasawaMatrix towerL).det = 9 ∧
@@ -612,7 +612,7 @@ theorem example_6_13 :
   refine ⟨hL, ?_⟩
   rw [hL, example_6_9.1, example_6_9.2.2.2.1]; norm_num
 
-/-- Example 6.15 (repaired) and counterexample: `det(modifiedIwasawaMatrix)` equals
+/-- Example 6.14 (repaired) and counterexample: `det(modifiedIwasawaMatrix)` equals
 `9 * X ^ 2` for `L` and `3 * X ^ 2` for both `L_1` and `L_2` (refuting the printed `3 * X`),
 while the actual towers and their Jacobian Iwasawa modules satisfy `μ(L) = 2`, `λ(L) = 1`, and
 `μ(L_i) = 1`, `λ(L_i) = 1 ≠ 0` (refuting the printed `λ(L_i) = 0`). -/

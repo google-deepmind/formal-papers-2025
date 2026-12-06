@@ -11,12 +11,12 @@ module
 -/
 
 public import PaperLib.Analysis.ODE.HyperbolicLinear
-public import PaperLib.Analysis.ODE.LocalStability
 public import PaperLib.Analysis.ODE.RouthHurwitz
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Data.Matrix.Basic
 public import Papers.arxiv_2503_01250.Defs
 
+import PaperLib.Analysis.ODE.LocalStability
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.Calculus.Deriv.Inv
@@ -60,7 +60,8 @@ type-II specialist predator-prey system with exponential Allee effect.
   `typeIIJacobianInterior_det_pos`, `typeII_epsZero_lt_epsCritical`,
   `typeII_trace_zero_raw_iff`, `typeII_trace_zero_iff`,
   `typeII_hopf_slope_cond_iff_epsCritical`, `typeII_hopf_slope_eq_iff_epsCritical`,
-  `typeII_trace_pos_of_nonpos_denom`, `typeII_interior_locallyExpStable_of_le_epsCritical`,
+  `typeII_trace_pos_of_nonpos_denom`, `typeII_hopfDenom_pos_of_le_one`,
+  `typeII_hopfDenom_nonpos_iff`, `typeII_interior_locallyExpStable_of_le_epsCritical`,
   `typeII_existsUnique_hopfThreshold`, and `typeII_hopfThreshold_dichotomy`.
 
 ## Source correspondence
@@ -80,7 +81,9 @@ type-II specialist predator-prey system with exponential Allee effect.
   $\epsilon \ge d h (1 + 2 / (h - 1))$ one has $1 + 2 h x^* - h \le 0$ (in which regime
   $T(E^*) > 0$ for all $a > 0$ and no positive Hopf threshold $a_H$ exists). Accordingly, the
   divided trace-zero equivalence and Hopf threshold existence assume $0 < 1 + 2 h x^* - h$, while
-  `typeII_trace_pos_of_nonpos_denom` treats the regime $1 + 2 h x^* - h \le 0$.
+  `typeII_trace_pos_of_nonpos_denom`, `typeII_hopfDenom_pos_of_le_one`, and
+  `typeII_hopfDenom_nonpos_iff` characterize the sign of $1 + 2 h x^* - h$ and treat the
+  $1 + 2 h x^* - h \le 0$ regime.
 -/
 
 public section
@@ -298,21 +301,40 @@ theorem typeII_interior_equilibrium_iff (p : TypeIIParams) {z : Fin 2 → ℝ}
 
 /-! ### Section 4.1.2: Jacobian Matrices, Fréchet Derivatives, Trace & Determinant -/
 
-/-- Jacobian matrix $J(E_0)$ of the Holling type-II vector field at $E_0 = (0, 0)$. -/
+/-- Jacobian matrix $J(E_0)$ of the Holling type-II vector field at $E_0 = (0, 0)$
+(Section 4.1.1, eq. 22). -/
 def typeIIJacobianE0 (p : TypeIIParams) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![0, 0], ![0, -p.d]]
 
-/-- Jacobian matrix $J(E_1)$ of the Holling type-II vector field at $E_1 = (1, 0)$. -/
+theorem typeIIJacobianE0_def (p : TypeIIParams) :
+    typeIIJacobianE0 p = Matrix.of ![![0, 0], ![0, -p.d]] := by rfl
+
+/-- Jacobian matrix $J(E_1)$ of the Holling type-II vector field at $E_1 = (1, 0)$
+(Section 4.1.1, eq. 23). -/
 noncomputable def typeIIJacobianE1 (p : TypeIIParams) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of ![![-(1 - Real.exp (-p.a)), -(1 / (1 + p.h))], ![0, p.eps / (1 + p.h) - p.d]]
 
-/-- Jacobian matrix $J(E^*)$ of the Holling type-II vector field at $E^* = (x^*, y^*)$. -/
+theorem typeIIJacobianE1_def (p : TypeIIParams) :
+    typeIIJacobianE1 p =
+      Matrix.of
+        ![![-(1 - Real.exp (-p.a)), -(1 / (1 + p.h))], ![0, p.eps / (1 + p.h) - p.d]] := by rfl
+
+/-- Jacobian matrix $J(E^*)$ of the Holling type-II vector field at $E^* = (x^*, y^*)$
+(Section 4.1.2, eq. 26). -/
 noncomputable def typeIIJacobianInterior (p : TypeIIParams) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of
     ![![p.xStar * (p.h * p.yStar / (1 + p.h * p.xStar) ^ 2 +
           Real.exp (-p.a * p.xStar) * (1 + p.a - p.a * p.xStar) - 1),
         -(p.xStar / (1 + p.h * p.xStar))],
       ![p.eps * p.yStar / (1 + p.h * p.xStar) ^ 2, 0]]
+
+theorem typeIIJacobianInterior_def (p : TypeIIParams) :
+    typeIIJacobianInterior p =
+      Matrix.of
+        ![![p.xStar * (p.h * p.yStar / (1 + p.h * p.xStar) ^ 2 +
+              Real.exp (-p.a * p.xStar) * (1 + p.a - p.a * p.xStar) - 1),
+            -(p.xStar / (1 + p.h * p.xStar))],
+          ![p.eps * p.yStar / (1 + p.h * p.xStar) ^ 2, 0]] := by rfl
 
 private noncomputable def typeIIJacobianAt (p : TypeIIParams) (z : Fin 2 → ℝ) :
     Matrix (Fin 2) (Fin 2) ℝ :=
@@ -605,7 +627,7 @@ theorem typeII_epsZero_lt_epsCritical (p : TypeIIParams) :
       mul_lt_mul_of_pos_left hfactor hd
     _ = p.d * p.h * (1 + 3 / (p.h - 1 + Real.sqrt (p.h ^ 2 + p.h + 1))) := by ring
 
-/-- Raw trace-zero equivalence at $E^*(x^*, y^*)$ (Section 4.1.2, eq. 17). -/
+/-- Raw trace-zero equivalence at $E^*(x^*, y^*)$ (Section 4.1.2, eq. 28). -/
 theorem typeII_trace_zero_raw_iff {p : TypeIIParams} (heps : p.epsZero < p.eps) :
     (typeIIJacobianInterior p).trace = 0 ↔
       1 - Real.exp (-p.a * p.xStar) =
@@ -644,7 +666,7 @@ private lemma interior_trace_master_eq {p : TypeIIParams} (heps : p.epsZero < p.
     ring
   rw [h1, hexp, mul_one]
 
-/-- Transcendental trace-zero characterization at $E^*(x^*, y^*)$ (Section 4.1.2, eq. 18) when
+/-- Transcendental trace-zero characterization at $E^*(x^*, y^*)$ (Section 4.1.2, eq. 29) when
 $1 + 2 h x^* - h > 0$. -/
 theorem typeII_trace_zero_iff {p : TypeIIParams} (heps : p.epsZero < p.eps)
     (hden : 0 < 1 + 2 * p.h * p.xStar - p.h) :
@@ -784,7 +806,7 @@ private lemma denom_pos_of_critX_le {p : TypeIIParams} (hle : critX p.h ≤ p.xS
 
 /-- When $1 + 2 h x^* - h > 0$, the Hopf slope condition
 $x^* < \frac{(1 - x^*)(1 + h x^*)}{1 + 2 h x^* - h}$ holds if and only if
-$\epsilon_{\mathrm{critical}} < \epsilon$ (Section 4.1.2, eqs. 19–20). -/
+$\epsilon_{\mathrm{critical}} < \epsilon$ (Section 4.1.2, eqs. 30–31). -/
 theorem typeII_hopf_slope_cond_iff_epsCritical {p : TypeIIParams} (heps : p.epsZero < p.eps)
     (hden : 0 < 1 + 2 * p.h * p.xStar - p.h) :
     p.xStar < (1 - p.xStar) * (1 + p.h * p.xStar) / (1 + 2 * p.h * p.xStar - p.h) ↔
@@ -852,6 +874,37 @@ theorem typeII_trace_pos_of_nonpos_denom {p : TypeIIParams} (heps : p.epsZero < 
     mul_pos (Real.exp_pos _) h1hx
   rw [← hm] at hrhs
   exact pos_of_mul_pos_right hrhs hpre.le
+
+/-- For $h \le 1$ and $\epsilon > \epsilon_0$, the Hopf denominator $1 + 2 h x^* - h$ is always
+strictly positive. -/
+theorem typeII_hopfDenom_pos_of_le_one {p : TypeIIParams} (hh : p.h ≤ 1)
+    (heps : p.epsZero < p.eps) :
+    0 < 1 + 2 * p.h * p.xStar - p.h := by
+  have hx : 0 < p.xStar := p.xStar_pos heps
+  have hhp : 0 < p.h := p.h_pos
+  nlinarith
+
+/-- For $h > 1$ and $\epsilon > \epsilon_0$, we have $1 + 2 h x^* - h \le 0$ if and only if
+$\epsilon \ge d h (1 + \frac{2}{h - 1})$. -/
+theorem typeII_hopfDenom_nonpos_iff {p : TypeIIParams} (hh : 1 < p.h)
+    (heps : p.epsZero < p.eps) :
+    1 + 2 * p.h * p.xStar - p.h ≤ 0 ↔ p.d * p.h * (1 + 2 / (p.h - 1)) ≤ p.eps := by
+  have hsub : 0 < p.eps - p.d * p.h := p.eps_sub_mul_pos heps
+  have hh1 : 0 < p.h - 1 := sub_pos.mpr hh
+  rw [TypeIIParams.xStar_def]
+  have h1 : 1 + 2 * p.h * (p.d / (p.eps - p.d * p.h)) - p.h ≤ 0 ↔
+      2 * p.h * p.d / (p.eps - p.d * p.h) ≤ p.h - 1 := by
+    rw [mul_div_assoc]
+    constructor <;> intro h <;> linarith
+  rw [h1, div_le_iff₀ hsub]
+  have h2 : p.d * p.h * (1 + 2 / (p.h - 1)) ≤ p.eps ↔
+      2 * p.h * p.d / (p.h - 1) ≤ p.eps - p.d * p.h := by
+    have hrew : p.d * p.h * (1 + 2 / (p.h - 1)) =
+        p.d * p.h + 2 * p.h * p.d / (p.h - 1) := by ring
+    rw [hrew]
+    constructor <;> intro h <;> linarith
+  rw [h2, div_le_iff₀ hh1]
+  constructor <;> intro h <;> linarith
 
 private lemma interior_trace_neg_of_slope_lt {p : TypeIIParams} (heps : p.epsZero < p.eps)
     (hden : 0 < 1 + 2 * p.h * p.xStar - p.h)
@@ -923,7 +976,7 @@ theorem typeII_interior_locallyExpStable_of_le_epsCritical {p : TypeIIParams}
 
 /-- When $\epsilon_0 < \epsilon \le \epsilon_{\mathrm{critical}}$, there is no positive parameter
 $a > 0$ at which the interior trace $T(E^*)$ vanishes (only the trivial root $a_0 = 0$ solves
-eq. 18). -/
+eq. 29). -/
 theorem typeII_no_positive_trace_zero_of_le_epsCritical {p : TypeIIParams}
     (heps : p.epsZero < p.eps) (hcrit : p.eps ≤ p.epsCritical) :
     (typeIIJacobianInterior p).trace ≠ 0 :=
@@ -1126,7 +1179,7 @@ private lemma interiorTraceOfA_hasDerivAt_neg {eps d h aH : ℝ} (hd : 0 < d) (h
 /-- **Existence and uniqueness of the Hopf bifurcation threshold $a_H > 0$**: for
 $\epsilon > \epsilon_{\mathrm{critical}}$ and $1 + 2 h x^* - h > 0$, there exists a unique
 $a_H > 0$ solving $e^{a_H x^*} - 1 = \frac{(1 - x^*)(1 + h x^*)}{1 + 2 h x^* - h} a_H$
-(Section 4.1.2, eqs. 18–20). -/
+(Section 4.1.2, eqs. 29–31). -/
 theorem typeII_existsUnique_hopfThreshold {eps d h : ℝ} (hd : 0 < d) (hh : 0 < h)
     (hcrit : d * h * (1 + 3 / (h - 1 + Real.sqrt (h ^ 2 + h + 1))) < eps)
     (hden : 0 < 1 + 2 * h * (d / (eps - d * h)) - h) :

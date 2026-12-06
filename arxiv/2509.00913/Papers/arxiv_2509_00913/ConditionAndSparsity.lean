@@ -58,7 +58,7 @@ for networks-based system of linear equations?"* (`arXiv:2509.00913v1`).
   `systemSize_padWithScalar`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00913
 
@@ -69,7 +69,7 @@ section ConditionNumber
 variable {n : Type*} [Fintype n] [DecidableEq n]
 
 /-- The set of absolute values of the nonzero real eigenvalues of a square real matrix `A`. -/
-def nonzeroAbsSpectrum (A : Matrix n n ℝ) : Set ℝ :=
+@[expose, nolint defsWithUnderscore] def nonzeroAbsSpectrum (A : Matrix n n ℝ) : Set ℝ :=
   abs '' (spectrum ℝ A \ {0})
 
 /-- Definitional expansion of `nonzeroAbsSpectrum`. -/
@@ -77,7 +77,7 @@ theorem nonzeroAbsSpectrum_def (A : Matrix n n ℝ) :
     nonzeroAbsSpectrum A = abs '' (spectrum ℝ A \ {0}) := rfl
 
 /-- The supremum of the absolute values of the nonzero real eigenvalues of `A`. -/
-noncomputable def maxAbsEigenvalue (A : Matrix n n ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def maxAbsEigenvalue (A : Matrix n n ℝ) : ℝ :=
   sSup (nonzeroAbsSpectrum A)
 
 /-- Definitional expansion of `maxAbsEigenvalue`. -/
@@ -85,7 +85,8 @@ theorem maxAbsEigenvalue_def (A : Matrix n n ℝ) :
     maxAbsEigenvalue A = sSup (nonzeroAbsSpectrum A) := rfl
 
 /-- The infimum of the absolute values of the nonzero real eigenvalues of `A`. -/
-noncomputable def minAbsNonzeroEigenvalue (A : Matrix n n ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def minAbsNonzeroEigenvalue
+    (A : Matrix n n ℝ) : ℝ :=
   sInf (nonzeroAbsSpectrum A)
 
 /-- Definitional expansion of `minAbsNonzeroEigenvalue`. -/
@@ -95,7 +96,8 @@ theorem minAbsNonzeroEigenvalue_def (A : Matrix n n ℝ) :
 /-- The finite condition number $\kappa(A) = \max_{\lambda \neq 0} |\lambda| /
 \min_{\lambda \neq 0} |\lambda|$ of a square real matrix `A`, defined as the ratio of the largest
 to the smallest absolute value among its nonzero real eigenvalues. -/
-noncomputable def finiteConditionNumber (A : Matrix n n ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] noncomputable def finiteConditionNumber
+    (A : Matrix n n ℝ) : ℝ :=
   maxAbsEigenvalue A / minAbsNonzeroEigenvalue A
 
 /-- Definitional expansion of `finiteConditionNumber`. -/
@@ -322,6 +324,7 @@ section RowNonzeros
 variable [Fintype n] [Zero R]
 
 /-- The number of nonzero entries in row `i` of a matrix `A : Matrix m n R`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def rowNonzeros (A : Matrix m n R) (i : m) : ℕ := by
   classical
   exact (Finset.univ.filter (fun j : n ↦ A i j ≠ 0)).card
@@ -353,7 +356,7 @@ variable [Fintype m] [Fintype n] [Zero R]
 
 /-- The sparsity $s(A)$ of a matrix `A : Matrix m n R`, defined as the maximum number of nonzero
 entries in any row of `A`. -/
-noncomputable def matrixSparsity (A : Matrix m n R) : ℕ :=
+@[expose, nolint defsWithUnderscore] noncomputable def matrixSparsity (A : Matrix m n R) : ℕ :=
   Finset.univ.sup (rowNonzeros A)
 
 /-- Definitional expansion of `matrixSparsity`. -/
@@ -429,6 +432,7 @@ section Padding
 
 /-- Block-diagonal padding of a square matrix `A : Matrix m m R` with a scalar diagonal block
 $\mathcal{D} = d I_k$, producing $\begin{pmatrix} A & 0 \\ 0 & d I_k \end{pmatrix}$. -/
+@[expose, nolint defsWithUnderscore]
 def padWithScalar [Zero R] (A : Matrix m m R) (k : Type*) [DecidableEq k] (d : R) :
     Matrix (m ⊕ k) (m ⊕ k) R :=
   Matrix.fromBlocks A 0 0 (Matrix.diagonal (fun _ : k ↦ d))
@@ -609,7 +613,7 @@ variable {m n R : Type*} [Fintype m]
 
 /-- The system size $\mathcal{N}(A)$ of a matrix `A : Matrix m n R`, defined as its number of
 rows `Fintype.card m`. -/
-def systemSize (_ : Matrix m n R) : ℕ :=
+@[expose, nolint defsWithUnderscore] def systemSize (_ : Matrix m n R) : ℕ :=
   Fintype.card m
 
 /-- Definitional expansion of `systemSize`. -/

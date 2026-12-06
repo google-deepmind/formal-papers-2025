@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Papers.arxiv_2510_12723.HEPStackSlash
 
 Formalizes Remark `rem:omega` (`psymTM_draft7.tex`, lines 575–579), Part 1(2) of Section 3.3
 (`ssec:P-HE`, lines 621–645), and Erratum #1 (`d = 0` failure of `prop:P-H,P-E`) of
-`arXiv:2510.12723` inside `namespace Papers.«arxiv-2510.12723»` under standard Lean axioms.
+`arXiv:2510.12723v1` inside `namespace Papers.arxiv_2510_12723` under standard Lean axioms.
 (Part 1(1), `P` in `H`, lives in `HEPMarkedH.lean`.)
 -/
 
@@ -659,7 +659,7 @@ theorem markedCompSbtInv_fixed_length_eq_totalBars (d : ℕ) (hd : 0 < d)
 
 /-- Bijection between fixed points of `markedCompSbtInv` on `(α : Composition d) × MarkedPSBT
 (PolyComp.ofComposition α)` and `MarkedRBT d` (`0 < d`). -/
-def markedCompSbtInv_fixed_equiv (d : ℕ) (hd : 0 < d) :
+def markedCompSbtInvFixedEquiv (d : ℕ) (hd : 0 < d) :
     {x : (α : Composition d) × MarkedPSBT (PolyComp.ofComposition α) //
       markedCompSbtInv d hd x = x} ≃ MarkedRBT d :=
   (Equiv.subtypeEquiv (markedSbtGroupsEquiv d) fun x ↦ by
@@ -671,40 +671,40 @@ def markedCompSbtInv_fixed_equiv (d : ℕ) (hd : 0 < d) :
 theorem markedCompSbtInv_fixed_equiv_monom (d : ℕ) (hd : 0 < d)
     (x : {x : (α : Composition d) × MarkedPSBT (PolyComp.ofComposition α) //
       markedCompSbtInv d hd x = x}) :
-    (markedCompSbtInv_fixed_equiv d hd x).monom = x.1.2.monom := by
-  dsimp only [markedCompSbtInv_fixed_equiv, Equiv.trans_apply, Equiv.subtypeEquiv_apply]
+    (markedCompSbtInvFixedEquiv d hd x).monom = x.1.2.monom := by
+  dsimp only [markedCompSbtInvFixedEquiv, Equiv.trans_apply, Equiv.subtypeEquiv_apply]
   rw [markedSBTGroupsFixedEquiv_monom]; exact sbtGroupsOfMarked_monom x.1
 
 theorem markedCompSbtInv_fixed_equiv_numRows (d : ℕ) (hd : 0 < d)
     (x : {x : (α : Composition d) × MarkedPSBT (PolyComp.ofComposition α) //
       markedCompSbtInv d hd x = x}) :
-    (markedCompSbtInv_fixed_equiv d hd x).numRows = x.1.2.toPSBT.totalBars := by
-  dsimp only [markedCompSbtInv_fixed_equiv, Equiv.trans_apply, Equiv.subtypeEquiv_apply]
+    (markedCompSbtInvFixedEquiv d hd x).numRows = x.1.2.toPSBT.totalBars := by
+  dsimp only [markedCompSbtInvFixedEquiv, Equiv.trans_apply, Equiv.subtypeEquiv_apply]
   rw [markedSBTGroupsFixedEquiv_numRows]; exact sbtGroupsOfMarked_totalBars x.1
 
 theorem markedCompSbtInv_fixed_equiv_length_eq_numRows (d : ℕ) (hd : 0 < d)
     (x : {x : (α : Composition d) × MarkedPSBT (PolyComp.ofComposition α) //
       markedCompSbtInv d hd x = x}) :
-    x.1.1.length = (markedCompSbtInv_fixed_equiv d hd x).numRows := by
+    x.1.1.length = (markedCompSbtInvFixedEquiv d hd x).numRows := by
   rw [markedCompSbtInv_fixed_equiv_numRows, markedCompSbtInv_fixed_length_eq_totalBars d hd x.2]
 
 @[simp]
 theorem markedCompSbtInv_fixed_equiv_symm_monom (d : ℕ) (hd : 0 < d) (M : MarkedRBT d) :
-    ((markedCompSbtInv_fixed_equiv d hd).symm M).1.2.monom = M.monom := by
+    ((markedCompSbtInvFixedEquiv d hd).symm M).1.2.monom = M.monom := by
   rw [← markedCompSbtInv_fixed_equiv_monom d hd,
-    (markedCompSbtInv_fixed_equiv d hd).apply_symm_apply]
+    (markedCompSbtInvFixedEquiv d hd).apply_symm_apply]
 
 @[simp]
 theorem markedCompSbtInv_fixed_equiv_symm_totalBars (d : ℕ) (hd : 0 < d) (M : MarkedRBT d) :
-    ((markedCompSbtInv_fixed_equiv d hd).symm M).1.2.toPSBT.totalBars = M.numRows := by
+    ((markedCompSbtInvFixedEquiv d hd).symm M).1.2.toPSBT.totalBars = M.numRows := by
   rw [← markedCompSbtInv_fixed_equiv_numRows d hd,
-    (markedCompSbtInv_fixed_equiv d hd).apply_symm_apply]
+    (markedCompSbtInvFixedEquiv d hd).apply_symm_apply]
 
 @[simp]
 theorem markedCompSbtInv_fixed_equiv_symm_length (d : ℕ) (hd : 0 < d) (M : MarkedRBT d) :
-    ((markedCompSbtInv_fixed_equiv d hd).symm M).1.1.length = M.numRows := by
+    ((markedCompSbtInvFixedEquiv d hd).symm M).1.1.length = M.numRows := by
   rw [markedCompSbtInv_fixed_equiv_length_eq_numRows d hd,
-    (markedCompSbtInv_fixed_equiv d hd).apply_symm_apply]
+    (markedCompSbtInvFixedEquiv d hd).apply_symm_apply]
 
 /-- Proposition `prop:P-H,P-E` (2) for `0 < d`:
 `P_d = ∑_{δ ∈ PCom_sqf(d)} (-1)^{ℓ(δ)} L(δ) E_δ`. -/
@@ -748,7 +748,7 @@ theorem PGen_eq_sum_squarefree_lastSize_EGen (R : Type*) [CommRing R] (d : ℕ) 
     (markedCompSbtInv d hd) (markedCompSbtInv_involutive d hd) (markedCompSbtInv_monom d hd)
     (fun x hne ↦ by
       rw [markedCompSbtInv_psgn, markedCompSbtInv_neg_pow_length R d hd hne, neg_mul])
-    (markedCompSbtInv_fixed_equiv d hd) (markedCompSbtInv_fixed_equiv_monom d hd)
+    (markedCompSbtInvFixedEquiv d hd) (markedCompSbtInv_fixed_equiv_monom d hd)
     (fun x ↦ ?_)).symm
   rw [MarkedPSBT.psgn_def, PSBT.psgn_def, ← markedCompSbtInv_fixed_length_eq_totalBars d hd x.2,
     ← mul_pow, neg_one_mul, neg_neg, one_pow]
@@ -846,13 +846,13 @@ theorem omegaPSym_EGen (d : ℕ) : omegaPSym R (EGen R d) = HGen R d := by
 @[simp]
 theorem omegaPSym_evalBlock_HGen (b : PolyBlock) :
     omegaPSym R (evalBlock (HGen R) b) = evalBlock (EGen R) b := by
-  rw [evalBlock_def, evalBlock_def, omegaPSym_adamsHom, omegaPSym_HGen]
+  rw [evalBlock_def _ b, evalBlock_def _ b, omegaPSym_adamsHom, omegaPSym_HGen]
 
 /-- Remark `rem:omega`: `Ω(E_{d^r}) = H_{d^r}`. -/
 @[simp]
 theorem omegaPSym_evalBlock_EGen (b : PolyBlock) :
     omegaPSym R (evalBlock (EGen R) b) = evalBlock (HGen R) b := by
-  rw [evalBlock_def, evalBlock_def, omegaPSym_adamsHom, omegaPSym_EGen]
+  rw [evalBlock_def _ b, evalBlock_def _ b, omegaPSym_adamsHom, omegaPSym_EGen]
 
 /-- Remark `rem:omega`: `Ω(H_δ) = E_δ` for every polycomposition `δ`. -/
 @[simp]

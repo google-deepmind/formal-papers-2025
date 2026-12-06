@@ -75,6 +75,7 @@ namespace Papers.arxiv_2511_20491
 /-! ### 1. Smooth Cartesian Slab Diffeomorphism and Totalized Logarithm `cartLogTotal` -/
 
 /-- Open Cartesian tangent slab `{v ∈ ℝ³ | |v₃| < 2π ε²}` as an open submanifold of `ℝ³`. -/
+@[nolint defsWithUnderscore]
 def cartSlabOpens (ε : ℝ) : TopologicalSpace.Opens (ℝ × ℝ × ℝ) :=
   ⟨cartSlabSet ε, isOpen_cartSlabSet ε⟩
 
@@ -88,6 +89,7 @@ theorem cartSlabOpens_def (ε : ℝ) :
     v ∈ cartSlabOpens ε ↔ v ∈ cartSlabSet ε := by rfl
 
 /-- Open target complement `cartSlabTargetSet ε` as an open submanifold of `ℝ³`. -/
+@[nolint defsWithUnderscore]
 def cartSlabTargetOpens (ε : ℝ) : TopologicalSpace.Opens (ℝ × ℝ × ℝ) :=
   ⟨cartSlabTargetSet ε, isOpen_cartSlabTargetSet ε⟩
 
@@ -107,6 +109,7 @@ theorem cartExpEps_mem_cartSlabTargetSet {ε : ℝ} (hε : 0 < ε) {v : ℝ × �
   exact Set.mem_image_of_mem _ hv
 
 /-- Restriction of `cartExpEps ε` to a map `cartSlabOpens ε → cartSlabTargetOpens ε`. -/
+@[nolint defsWithUnderscore]
 def cartSlabMap (ε : ℝ) (hε : 0 < ε) (v : cartSlabOpens ε) : cartSlabTargetOpens ε :=
   ⟨cartExpEps ε v.1, mem_cartSlabTargetOpens_iff.mpr
     (cartExpEps_mem_cartSlabTargetSet hε (mem_cartSlabOpens_iff.mp v.2))⟩
@@ -151,6 +154,7 @@ theorem isLocalDiffeomorph_cartSlabMap (ε : ℝ) (hε : 0 < ε) :
 
 /-- Global `C^∞` diffeomorphism `cartSlabOpens ε ≃ₘ^∞ cartSlabTargetOpens ε` induced by
 `cartExpEps ε`. -/
+@[nolint defsWithUnderscore]
 def cartSlabDiffeomorph (ε : ℝ) (hε : 0 < ε) :
     Diffeomorph 𝓘(ℝ, ℝ × ℝ × ℝ) 𝓘(ℝ, ℝ × ℝ × ℝ)
       (cartSlabOpens ε) (cartSlabTargetOpens ε) ∞ :=
@@ -168,6 +172,7 @@ theorem cartSlabDiffeomorph_def (ε : ℝ) (hε : 0 < ε) :
 
 /-- Totalized smooth Cartesian logarithm on `ℝ³`, equal to `(cartSlabDiffeomorph ε hε).symm` on
 `cartSlabTargetSet ε` and `0` outside `cartSlabTargetSet ε`. -/
+@[nolint defsWithUnderscore]
 def cartLogTotal (ε : ℝ) (hε : 0 < ε) (q : ℝ × ℝ × ℝ) : ℝ × ℝ × ℝ :=
   Subtype.val.extend
     (fun y : cartSlabTargetOpens ε ↦ ((cartSlabDiffeomorph ε hε).symm y).1) 0 q
@@ -271,6 +276,7 @@ theorem surjective_fderiv_cartLogTotal {ε : ℝ} {hε : 0 < ε} {q : ℝ × ℝ
 
 /-- Tangent vector `(∂/∂θ) expEps ε θ φ r|_{θ = θ₀}` of the radial exponential map at the
 conjugate angle `r |sin θ₀| = 2π ε`, sweeping out a cone in `ℝ³` as `φ` varies. -/
+@[nolint defsWithUnderscore]
 def conicalRayVec (ε θ₀ φ : ℝ) : ℝ × ℝ × ℝ :=
   let s := Real.sign (Real.sin θ₀)
   (s * (2 * Real.pi * ε * Real.cos θ₀ ^ 2 / Real.sin θ₀ ^ 2) * Real.cos φ,
@@ -465,6 +471,7 @@ theorem eq_zero_of_apply_conicalRayVec_eq_zero {ε θ₀ : ℝ} (hε : 0 < ε)
 
 /-- Upper polar-cap parameterization `(h₁⁰, h₂⁰) ↦ Exp_ε((2π ε) (h₁⁰, h₂⁰, ε √(1 - h₁⁰² - h₂⁰²)))`
 of the critical sphere of radius `2π ε` near `(0, 0, 2π ε²)`. -/
+@[nolint defsWithUnderscore]
 def spherePoleParamPos (ε : ℝ) (h : ℝ × ℝ) : ℝ × ℝ × ℝ :=
   cartExpEps ε ((2 * Real.pi * ε) • (h.1, h.2, ε * Real.sqrt (1 - h.1 ^ 2 - h.2 ^ 2)))
 
@@ -483,6 +490,7 @@ theorem spherePoleParamPos_def (ε : ℝ) (h : ℝ × ℝ) :
 /-- Lower polar-cap parameterization
 `(h₁⁰, h₂⁰) ↦ Exp_ε((2π ε) (h₁⁰, h₂⁰, -ε √(1 - h₁⁰² - h₂⁰²)))` of the critical sphere of radius
 `2π ε` near `(0, 0, -2π ε²)`. -/
+@[nolint defsWithUnderscore]
 def spherePoleParamNeg (ε : ℝ) (h : ℝ × ℝ) : ℝ × ℝ × ℝ :=
   cartExpEps ε ((2 * Real.pi * ε) • (h.1, h.2, -(ε * Real.sqrt (1 - h.1 ^ 2 - h.2 ^ 2))))
 

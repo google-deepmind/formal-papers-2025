@@ -380,6 +380,7 @@ theorem integral_abs_shift_le_of_piecewise {f : ℝ → ℝ} {c d δ M L : ℝ} 
 /-! ## `PreyPredatorSpace` Embedding for Exact and Piecewise-Linear States -/
 
 /-- Canonical `PreyPredatorSpace τ_max` embedding of `(xv, uv)` via `MemLp` projection. -/
+@[nolint defsWithUnderscore]
 noncomputable def exactStateLp (τ_max xv : ℝ) (uv : ℝ → ℝ) : PreyPredatorSpace τ_max :=
   WithLp.toLp 1 (xv, @dite _ (MemLp uv 1 (AgeMeasure τ_max)) (Classical.propDecidable _)
     (fun h ↦ h.toLp uv) (fun _ ↦ 0))

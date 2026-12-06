@@ -20,14 +20,14 @@ import Mathlib.Tactic.Ring
 /-!
 # Order-Independent Jeannerod–Rump IEEE-754 Binade Inner-Product Error Bounds
 
-This module formalizes the IEEE-754 binary floating-point inner-product error bound `(A16)`
-(`\label{eq:lu1p13}`) from Appendix A ("Note on machine arithmetic") of Marc Stromberg,
+This module formalizes the IEEE-754 binary floating-point inner-product error bound `(A.16)`
+from Appendix A ("Note on machine arithmetic") of Marc Stromberg,
 *Compact Schemes for $A^+B$, $A^+AB$ and $AA^+B$* (`arXiv:2511.12855v2`), proved unconditionally
 under standard Lean axioms:
 
 1. **Evaluation trees & IEEE-754 binade arithmetic**: `BinadeDotTree`, `evalBinadeDotTree`,
    `flBinadeSum`, and `flBinadeDot`.
-2. **Order-independent Jeannerod–Rump bound `(A13)`**: `jeannerod_rump_binade_dot_bound` and
+2. **Order-independent Jeannerod–Rump bound `(A.16)`**: `jeannerod_rump_binade_dot_bound` and
    `jeannerod_rump_seq_binade_dot_bound`, showing
    $|\mathrm{fl}(x^T y) - x^T y| \le n u |x|^T |y|$ for any evaluation order and any precision
    $p \ge 1$ without requiring $nu < 1$.
@@ -39,13 +39,13 @@ under standard Lean axioms:
 - `Papers.«arxiv-2511.12855».evalBinadeDotTree`, `Papers.«arxiv-2511.12855».flBinadeDot`:
   tree-ordered and sequential IEEE-754 binade inner-product evaluators.
 - `Papers.«arxiv-2511.12855».jeannerod_rump_binade_dot_bound`: order-independent
-  Jeannerod–Rump inner-product error bound `(A13)`.
+  Jeannerod–Rump inner-product error bound `(A.16)`.
 - `Papers.«arxiv-2511.12855».flBinadeDot_eq_flDot`,
   `Papers.«arxiv-2511.12855».flBinadeDot_higham_bound`: connection to `FloatingPoint.flDot`.
 
 ## Source correspondence
 
-- Appendix A (`compact.tex`, lines 536–537): equation `(A16)` (`\label{eq:lu1p13}`).
+- Appendix A (`compact.tex`, lines 536–537): equation `(A.16)`.
 -/
 
 public section
@@ -54,7 +54,7 @@ open FloatingPoint
 
 namespace Papers.arxiv_2511_12855
 
-/-! ### Jeannerod–Rump Inner-Product Bound `(A13)` -/
+/-! ### Jeannerod–Rump Inner-Product Bound `(A.16)` -/
 
 section JeannerodRump
 
@@ -876,7 +876,8 @@ inductive BinadeDotTree (n : ℕ) : Type
   | node (left right : BinadeDotTree n) : BinadeDotTree n
 
 /-- Index subset covered by a `BinadeDotTree n`. -/
-@[expose] def BinadeDotTree.indices {n : ℕ} : BinadeDotTree n → Finset (Fin n)
+@[expose, nolint defsWithUnderscore] def BinadeDotTree.indices {n : ℕ} :
+    BinadeDotTree n → Finset (Fin n)
   | .empty => ∅
   | .leaf i => {i}
   | .node left right => left.indices ∪ right.indices
@@ -889,7 +890,7 @@ inductive BinadeDotTree (n : ℕ) : Type
     (BinadeDotTree.node left right).indices = left.indices ∪ right.indices := rfl
 
 /-- Disjointness invariant ensuring each leaf index in a `BinadeDotTree n` is summed once. -/
-@[expose] def BinadeDotTree.Valid {n : ℕ} : BinadeDotTree n → Prop
+@[expose, nolint defsWithUnderscore] def BinadeDotTree.Valid {n : ℕ} : BinadeDotTree n → Prop
   | .empty => True
   | .leaf _ => True
   | .node left right => left.Valid ∧ right.Valid ∧ Disjoint left.indices right.indices
@@ -903,8 +904,8 @@ inductive BinadeDotTree (n : ℕ) : Type
       left.Valid ∧ right.Valid ∧ Disjoint left.indices right.indices := Iff.rfl
 
 /-- Floating-point evaluation of a `BinadeDotTree n` at radix-2 precision `p` using `rnBinade p`. -/
-@[expose] noncomputable def evalBinadeDotTree {n : ℕ} (p : ℕ) (x y : Fin n → ℝ) :
-    BinadeDotTree n → ℝ
+@[expose, nolint defsWithUnderscore] noncomputable def evalBinadeDotTree {n : ℕ} (p : ℕ)
+    (x y : Fin n → ℝ) : BinadeDotTree n → ℝ
   | .empty => 0
   | .leaf i => rnBinade p (x i * y i)
   | .node left right =>
@@ -972,7 +973,7 @@ theorem jeannerod_rump_binade_dot_subset_bound {n : ℕ} {p : ℕ} (hp : 1 ≤ p
             (le_trans (Finset.abs_sum_le_sum_abs _ _) (Finset.sum_le_sum fun _ _ ↦ by rw [abs_mul]))
             ih₁ ih₂
 
-/-- **Jeannerod–Rump inner-product bound `(A13)` (`\label{eq:lu1p13}`)**: for any `1 ≤ p`,
+/-- **Jeannerod–Rump inner-product bound `(A.16)`**: for any `1 ≤ p`,
 precision-`p` binary float vectors `x y : Fin n → ℝ`, and valid tree `t` covering `Finset.univ`,
 `|evalBinadeDotTree p x y t - ∑ i, x i * y i| ≤ n * unitRoundoff p * ∑ i, |x i| * |y i|`. -/
 theorem jeannerod_rump_binade_dot_bound {n : ℕ} {p : ℕ} (hp : 1 ≤ p)
@@ -984,12 +985,14 @@ theorem jeannerod_rump_binade_dot_bound {n : ℕ} {p : ℕ} (hp : 1 ≤ p)
   rwa [huniv, Finset.card_univ, Fintype.card_fin] at h
 
 /-- Sequential left-to-right floating-point summation using `rnBinade p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def flBinadeSum (p : ℕ) : {n : ℕ} → (Fin n → ℝ) → ℝ
   | 0, _ => 0
   | 1, v => v 0
   | _ + 2, v => rnBinade p (flBinadeSum p (Fin.init v) + v (Fin.last _))
 
 /-- Sequential left-to-right floating-point inner product using `rnBinade p`. -/
+@[nolint defsWithUnderscore]
 noncomputable def flBinadeDot {n : ℕ} (p : ℕ) (x y : Fin n → ℝ) : ℝ :=
   flBinadeSum p (fun i ↦ rnBinade p (x i * y i))
 /-- Definitional unfolding of `flBinadeDot`. -/
@@ -997,7 +1000,8 @@ theorem flBinadeDot_def {n : ℕ} (p : ℕ) (x y : Fin n → ℝ) :
     flBinadeDot p x y = flBinadeSum p (fun i ↦ rnBinade p (x i * y i)) := by rfl
 
 /-- Embed a `BinadeDotTree k` into `BinadeDotTree (k + 1)` along `Fin.castSucc`. -/
-@[expose] def mapCastSuccTree {k : ℕ} : BinadeDotTree k → BinadeDotTree (k + 1)
+@[expose, nolint defsWithUnderscore] def mapCastSuccTree {k : ℕ} :
+    BinadeDotTree k → BinadeDotTree (k + 1)
   | .empty => .empty
   | .leaf i => .leaf i.castSucc
   | .node left right => .node (mapCastSuccTree left) (mapCastSuccTree right)
@@ -1032,7 +1036,7 @@ private lemma evalBinadeDotTree_mapCastSuccTree {k : ℕ} (p : ℕ) (x y : Fin (
         evalBinadeDotTree_mapCastSuccTree p x y r]
 
 /-- Canonical left-associated binary evaluation tree on `Fin n`. -/
-@[expose] def seqBinadeDotTree : (n : ℕ) → BinadeDotTree n
+@[expose, nolint defsWithUnderscore] def seqBinadeDotTree : (n : ℕ) → BinadeDotTree n
   | 0 => .empty
   | 1 => .leaf 0
   | m + 2 =>

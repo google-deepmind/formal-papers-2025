@@ -48,6 +48,7 @@ namespace Papers.arxiv_2503_05260
 open Cslib.Algorithms.Lean.KCenter
 
 /-- The set `W_{γ,t}(a) = {x ∈ W_t | φ_γ(x) = a}` of window points `c`-attracted by `a`. -/
+@[nolint defsWithUnderscore]
 noncomputable def attractedWindow {ι : Type*} (d : ℕ → ℕ → ℝ) (col : ℕ → ι) (cap : ι → ℕ)
     (n k : ℕ) (δ γ : ℝ) (t a : ℕ) : Finset ℕ := by
   classical

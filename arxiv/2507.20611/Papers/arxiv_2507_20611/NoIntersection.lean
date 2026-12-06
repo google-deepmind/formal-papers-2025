@@ -1199,4 +1199,7 @@ theorem lemma_no_intersection_blocks {α : Type*} [DecidableEq α]
       S₀ rfl hS₀_sched hS₀_sort
   exact ⟨S', hS₀_imp.trans hS'_imp, hS'_sort, hS'_disj⟩
 
+attribute [nolint defsWithUnderscore]
+  BlocksDisjointTemp
+
 end Papers.arxiv_2507_20611

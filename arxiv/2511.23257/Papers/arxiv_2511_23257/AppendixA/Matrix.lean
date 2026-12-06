@@ -52,7 +52,7 @@ built on `Mathlib`, `TauCeti`, `PaperLib`, and `QuadraticForm`.
 
 Coverage of `Araki-final-oct25.tex`, Appendix A (
 lines 1524–1611):
-- Distribution Eq. (29) and function `\psi` (`lines 1527–1539`): `simpleDist`,
+- Distribution Eq. (29) and function `ψ` (`lines 1527–1539`): `simpleDist`,
   `dsupport_simpleDist_subset`, `psiAppA`, `psiDist_simpleDist`, `psiAppA_eq_of_sq_ne_one`,
   `psiAppA_one`, `psiAppA_neg_one`, `psiAppA_intCast_of_ne_one`, `hasDerivAt_psiAppA`,
   `hasDerivAt_psiAppA_of_sq_ne_one`, `deriv_psiAppA_intCast_of_ne_one`, `deriv_psiAppA_one`,
@@ -60,7 +60,7 @@ lines 1524–1611):
 - Lemma A.1 (`lines 1540–1554`): `muEntry`, `muEntry_symm`,
   `quadFormMatrix_simpleDist_eq_div_sub`, `quadFormMatrix_simpleDist_eq_deriv`,
   `quadFormMatrix_simpleDist`.
-- Rank-4 decomposition `\mu = D + R` and periodic convolution kernel `\alpha` (`lines 1574–1611`):
+- Rank-4 decomposition `μ = D + R` and periodic convolution kernel `α` (`lines 1574–1611`):
   `xiCoeff`, `etaCoeff`, `xiFun`, `etaFun`, `star_xiFun`, `fourierCoeffOn_xiFun`,
   `fourierCoeffOn_etaFun`, `sum_Icc_xiCoeff_mul_etaCoeff`, `tendsto_sum_Icc_xiCoeff_mul_etaCoeff`,
   `hasSum_xiCoeff_mul_etaCoeff`, `integral_star_xiFun_mul_etaFun`, `dDiag`, `rEntry`,

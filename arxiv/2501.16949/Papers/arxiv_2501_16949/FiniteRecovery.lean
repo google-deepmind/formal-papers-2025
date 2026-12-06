@@ -10,7 +10,8 @@ statements and proofs translated and formalized in Lean 4; no endorsement by the
 authors is implied. See README.md. -/
 
 public import Papers.arxiv_2501_16949.DynamicalSystem
-public import Papers.arxiv_2501_16949.Frames
+
+import Papers.arxiv_2501_16949.Frames
 
 /-!
 # Source Recovery in Finitely Many Non-Uniform Iterations
@@ -43,21 +44,20 @@ Ruchi and Lalit Kumar Vashisht, *Frames for source recovery from non-uniform dyn
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2501.16949v1`, Subsection 3.3
-`\label{Sec.IV}`):
+From `main.tex` (`arXiv:2501.16949v1`, Subsection 3.3):
 
-- Proposition 3.13 (`\label{P3.11}`, ll. 537–659): `isClosed_range_finiteDataCLM`.
-- Theorem 3.14 (`\label{Th3.12}`, ll. 663–926):
+- Proposition 3.13 (ll. 537–659): `isClosed_range_finiteDataCLM`.
+- Theorem 3.14 (ll. 663–926):
   `isStablyRecoverableFinite_iff_exists_isHilbertFrame`,
   `exists_isStablyRecoverableFinite_iff_exists_isHilbertFrame`.
-- Theorem 3.16 (`\label{Th3.14}`, ll. 964–1034):
+- Theorem 3.16 (ll. 964–1034):
   `isHilbertFrame_starProjection_one_sub_adjoint_inv_of_finite`,
   `isHilbertFrame_starProjection_one_sub_adjoint_inv`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` and `FiniteExamples.lean` for Theorem 3.14
-(`\label{Th3.12}`, `w ∈ W` vs unconstrained `w ∈ H`).
+(`w ∈ W` vs unconstrained `w ∈ H`).
 -/
 
 public noncomputable section
@@ -72,6 +72,7 @@ namespace Papers.arxiv_2501_16949
 section FiniteRowHelpers
 
 /-- Coordinate row projection `T ↦ T l` from `FiniteRowSpace ι κ` to `ℓ²(ι, ℂ)`. -/
+@[nolint defsWithUnderscore]
 def finiteRowProjCLM {ι κ : Type*} [Fintype κ] (l : κ) :
     FiniteRowSpace ι κ →L[ℂ] lp (fun _ : ι ↦ ℂ) 2 :=
   LinearMap.mkContinuous

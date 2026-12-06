@@ -179,7 +179,8 @@ section FourierRepresentation
 
 /-- Normalized complex Fourier/Laplace representation `(2π)⁻¹ ∫ exp(-iωz) g(z) dz`
 used in equations `(2.1)`, `(2.2)`, `(3.19)`, `(4.16)` of `arXiv:2501.01795v1`. -/
-@[expose] noncomputable def fourierRep (g : ℝ → ℝ) (ω : ℂ) : ℂ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def fourierRep (g : ℝ → ℝ) (ω : ℂ) : ℂ :=
   (2 * π : ℂ)⁻¹ * ∫ z : ℝ, Complex.exp (-I * ω * z) * (g z : ℂ)
 
 /-- Unfolding lemma for `fourierRep`. -/
@@ -452,13 +453,16 @@ end FourierRepresentation
 section MomentsAndTilting
 
 /-- Average productivity `⟨x⟩ = ∫ z f(z) dz`. -/
-@[expose] noncomputable def meanProductivity (g : ℝ → ℝ) : ℝ := ∫ z : ℝ, z * g z
+@[expose, nolint defsWithUnderscore]
+noncomputable def meanProductivity (g : ℝ → ℝ) : ℝ := ∫ z : ℝ, z * g z
 
 /-- Second moment `⟨x²⟩ = ∫ z² f(z) dz`. -/
-@[expose] noncomputable def secondMoment (g : ℝ → ℝ) : ℝ := ∫ z : ℝ, z ^ 2 * g z
+@[expose, nolint defsWithUnderscore]
+noncomputable def secondMoment (g : ℝ → ℝ) : ℝ := ∫ z : ℝ, z ^ 2 * g z
 
 /-- Dispersion `⟨x²⟩ - ⟨x⟩²` of a density `g`. -/
-@[expose] noncomputable def dispersion (g : ℝ → ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def dispersion (g : ℝ → ℝ) : ℝ :=
   secondMoment g - (meanProductivity g) ^ 2
 
 theorem meanProductivity_def (g : ℝ → ℝ) :
@@ -518,11 +522,13 @@ theorem dispersion_eq_variance {g : ℝ → ℝ} (hg_nn : ∀ z, 0 ≤ g z)
   rw [h1, h2, dispersion_def]
 
 /-- `n`-th exponential-tilted moment `∫ z^n exp(s z) f₀(z) dz / ∫ exp(s z) f₀(z) dz`. -/
-@[expose] noncomputable def tiltedMoment (f₀ : ℝ → ℝ) (n : ℕ) (s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def tiltedMoment (f₀ : ℝ → ℝ) (n : ℕ) (s : ℝ) : ℝ :=
   (∫ z : ℝ, z ^ n * Real.exp (s * z) * f₀ z) / (∫ z : ℝ, Real.exp (s * z) * f₀ z)
 
 /-- Exponential-tilted variance `tiltedMoment f₀ 2 s - (tiltedMoment f₀ 1 s) ^ 2`. -/
-@[expose] noncomputable def tiltedVariance (f₀ : ℝ → ℝ) (s : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def tiltedVariance (f₀ : ℝ → ℝ) (s : ℝ) : ℝ :=
   tiltedMoment f₀ 2 s - (tiltedMoment f₀ 1 s) ^ 2
 
 theorem tiltedMoment_def (f₀ : ℝ → ℝ) (n : ℕ) (s : ℝ) :
@@ -778,7 +784,8 @@ end MomentsAndTilting
 section ReferenceDistributions
 
 /-- Gaussian density `(α / √π) exp(-α² (x - X)²)` from `(2.21)`, `(2.22)`, `(3.25)`, `(5.10)`. -/
-@[expose] noncomputable def gaussianDensity (α X x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def gaussianDensity (α X x : ℝ) : ℝ :=
   (α / √π) * Real.exp (-α ^ 2 * (x - X) ^ 2)
 
 /-- Unfolding lemma for `gaussianDensity`. -/
@@ -943,7 +950,8 @@ theorem tiltedMoment_two_gaussianDensity {α : ℝ} (hα : 0 < α) (X s : ℝ) :
   linarith
 
 /-- Cauchy-Lorentz density `α / (π (α² (x - X)² + 1))` from `(5.23)`. -/
-@[expose] noncomputable def cauchyDensity (α X x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def cauchyDensity (α X x : ℝ) : ℝ :=
   α / (π * (α ^ 2 * (x - X) ^ 2 + 1))
 
 /-- Unfolding lemma for `cauchyDensity`. -/
@@ -1181,7 +1189,8 @@ theorem integral_mul_cauchyDensity_sq {α : ℝ} (hα : 0 < α) (X : ℝ) :
     integral_const_mul, integral_cauchyDensity_sq hα X]
 
 /-- Heaviside step function `H(y)` with `H(0) = 0`, matching `(5.13)`. -/
-@[expose] noncomputable def heaviside (y : ℝ) : ℝ := if 0 < y then 1 else 0
+@[expose, nolint defsWithUnderscore]
+noncomputable def heaviside (y : ℝ) : ℝ := if 0 < y then 1 else 0
 
 /-- Evaluation of `heaviside` on strictly positive arguments. -/
 @[simp]
@@ -1194,7 +1203,8 @@ theorem heaviside_of_nonpos {y : ℝ} (hy : y ≤ 0) : heaviside y = 0 :=
   ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt.mpr hy)
 
 /-- Rectangular initial distribution `(a₂ - a₁)⁻¹ {H(a₂ - x) - H(a₁ - x)}` from `(5.13)`. -/
-@[expose] noncomputable def rectangularDensity (a₁ a₂ x : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def rectangularDensity (a₁ a₂ x : ℝ) : ℝ :=
   (a₂ - a₁)⁻¹ * (heaviside (a₂ - x) - heaviside (a₁ - x))
 
 /-- Unfolding lemma for `rectangularDensity`. -/

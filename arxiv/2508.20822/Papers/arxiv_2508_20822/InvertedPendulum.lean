@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Inverted Pendulum Comparative Example
 
-Formalizes Section III.A (`lines 630-767`, `eq:pendulum`–`eq:pend_activated`) of Gacsi, Cohen, and
+Formalizes Section III.A (`lines 630-767`, `Eq. (29)`–`Eq. (36)`) of Gacsi, Cohen, and
 Molnar (`arXiv:2508.20822v1`):
 
 1. **Inverted pendulum dynamics, constraint set, and Assumptions 1–2**
@@ -32,17 +32,17 @@ Molnar (`arXiv:2508.20822v1`):
    `pendulum_relDegTwo`, `pendulum_singleInt`):
    state `(φ, ω) ∈ ℝ²`, torque input `u ∈ ℝ`, upright safety constraint `|φ| ≤ π/2`
    (`ψ(φ) = π²/4 - φ²`), relative degree two (`L_g y = 0`, `L_g L_f y = 1`), and Assumption 2.
-2. **Failure of the High-Order CBF (`eq:pend_hocbf`)** (`pendulumHOCBF`, `pendulumHOCBF_not_cbf`):
+2. **Failure of the High-Order CBF (`Eq. (31)`)** (`pendulumHOCBF`, `pendulumHOCBF_not_cbf`):
    at `φ = 0`, `L_g h = 0` while `L_f h = -2 ω² ≤ -α(α(π²/4))` for large `|ω|`.
-3. **Rectified CBF (`eq:pend_recbf`)** (`pendulumReCBF`, `pendulumReCBF_isCBF`,
+3. **Rectified CBF (`Eq. (32)`)** (`pendulumReCBF`, `pendulumReCBF_isCBF`,
    `pendulumReCBF_not_cbf_of_large_eps`):
    valid CBF iff `ε ≤ α(π²/4)`, and fails to be a CBF when `α(π²/4) < ε` with `h(0, 0) ≥ 0`.
-4. **Backstepping CBF (`eq:pend_backstepping`)** (`pendulumVirtualControl`,
+4. **Backstepping CBF (`Eq. (34)`)** (`pendulumVirtualControl`,
    `pendulumBacksteppingCBF`, `pendulumBacksteppingCBF_isCBF`,
    `pendulumBacksteppingCBF_safeSet_compact`):
    linear virtual controller `κ(φ) = -K φ` (`2 K ≥ α_c > 0`) yields a valid CBF with a compact
    elliptical safe set.
-5. **Activated Backstepping CBF (`eq:pend_activated_switching`, `eq:pend_activated`)**
+5. **Activated Backstepping CBF (`Eq. (35)`, `Eq. (36)`)**
    (`pendulumSwitchingFun`, `pendulumABC`, `pendulumABC_isCBF`,
    `pendulumABC_safeSet_not_bounded`, `pendulumABC_eq_psi_of_safe_quadrant`):
    valid CBF with an unbounded safe set whose boundary coincides with `∂C` on the safe quadrants
@@ -67,14 +67,14 @@ Molnar (`arXiv:2508.20822v1`):
 ## Source correspondence
 
 * `lcss_cdc_2025.tex` (`arXiv:2508.20822v1`, Section III.A):
-  - `\label{eq:pendulum}`: `pendulumF`, `pendulumG`, `pendulumY`, `pendulumPsi`,
+  - `Eq. (29)`: `pendulumF`, `pendulumG`, `pendulumY`, `pendulumPsi`,
     `pendulum_relDegTwo`, `pendulum_singleInt`.
-  - `\label{eq:pend_hocbf}`: `pendulumHOCBF`, `pendulumHOCBF_not_cbf`.
-  - `\label{eq:pend_recbf}`: `pendulumReCBF`, `pendulumReCBF_isCBF`,
+  - `Eq. (31)`: `pendulumHOCBF`, `pendulumHOCBF_not_cbf`.
+  - `Eq. (32)`: `pendulumReCBF`, `pendulumReCBF_isCBF`,
     `pendulumReCBF_not_cbf_of_large_eps`.
-  - `\label{eq:pend_backstepping}`: `pendulumVirtualControl`, `pendulumBacksteppingCBF`,
+  - `Eq. (34)`: `pendulumVirtualControl`, `pendulumBacksteppingCBF`,
     `pendulumBacksteppingCBF_isCBF`, `pendulumBacksteppingCBF_safeSet_compact`.
-  - `\label{eq:pend_activated_switching}`, `\label{eq:pend_activated}`:
+  - `Eq. (35)`–`Eq. (36)`:
     `pendulumSwitchingFun`, `pendulumABC`, `pendulumABC_isCBF`,
     `pendulumABC_safeSet_not_bounded`, `pendulumABC_eq_psi_of_safe_quadrant`,
     `pendulumABC_paper_params_isCBF`.
@@ -95,6 +95,7 @@ section InvertedPendulum
 /-! ### Dynamics, Constraint Set, and Assumptions 1–2 -/
 
 /-- State vector `(φ, ω)` in `EuclideanSpace ℝ (Fin 2)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pendulumVec (φ ω : ℝ) : EuclideanSpace ℝ (Fin 2) :=
   WithLp.toLp 2 ![φ, ω]
 
@@ -105,6 +106,7 @@ theorem pendulumVec_zero (φ ω : ℝ) : pendulumVec φ ω 0 = φ := by rfl
 theorem pendulumVec_one (φ ω : ℝ) : pendulumVec φ ω 1 = ω := by rfl
 
 /-- Scalar output/input vector `(s)` in `EuclideanSpace ℝ (Fin 1)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pendulumScalar (s : ℝ) : EuclideanSpace ℝ (Fin 1) :=
   WithLp.toLp 2 ![s]
 
@@ -145,14 +147,16 @@ private lemma hasFDerivAt_pendPsi_coord (x : EuclideanSpace ℝ (Fin 2)) :
     ring
   simpa only [Function.comp_def] using hp.comp_hasFDerivAt x (hasFDerivAt_pendProj0 x)
 
-/-- Drift vector field `f(φ, ω) = (ω, sin φ)` of the inverted pendulum (`eq:pendulum`). -/
+/-- Drift vector field `f(φ, ω) = (ω, sin φ)` of the inverted pendulum (`Eq. (29)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pendulumF (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   pendulumVec (x 1) (Real.sin (x 0))
 
 theorem pendulumF_def (x : EuclideanSpace ℝ (Fin 2)) :
     pendulumF x = pendulumVec (x 1) (Real.sin (x 0)) := by rfl
 
-/-- Control vector field `g(x) u = (0, u)` of the inverted pendulum (`eq:pendulum`). -/
+/-- Control vector field `g(x) u = (0, u)` of the inverted pendulum (`Eq. (29)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pendulumG (_ : EuclideanSpace ℝ (Fin 2)) :
     EuclideanSpace ℝ (Fin 1) →L[ℝ] EuclideanSpace ℝ (Fin 2) :=
   pendScalarProj.smulRight (pendulumVec 0 1)
@@ -164,6 +168,7 @@ theorem pendulumG_apply (x : EuclideanSpace ℝ (Fin 2)) (u : EuclideanSpace ℝ
   fin_cases i <;> simp [pendulumG, pendScalarProj]
 
 /-- Output `y(φ, ω) = φ` (`line 649`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pendulumY (x : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 1) :=
   pendulumScalar (x 0)
 
@@ -181,6 +186,7 @@ private lemma pendulumY_eq_clm : pendulumY = fun x ↦ pendulumYCLM x := by
   simp [pendulumY, pendulumYCLM, pendProj0]
 
 /-- Constraint function `ψ(φ) = π² / 4 - φ²` (`line 651`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pendulumPsi (z : EuclideanSpace ℝ (Fin 1)) : ℝ :=
   Real.pi ^ 2 / 4 - z 0 ^ 2
 
@@ -188,6 +194,7 @@ theorem pendulumPsi_def (z : EuclideanSpace ℝ (Fin 1)) :
     pendulumPsi z = Real.pi ^ 2 / 4 - z 0 ^ 2 := by rfl
 
 /-- Constraint set `C = {(φ, ω) | 0 ≤ π² / 4 - φ²}` (`line 648`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pendulumConstraintSet : Set (EuclideanSpace ℝ (Fin 2)) :=
   constraintSet pendulumY pendulumPsi
 
@@ -264,7 +271,7 @@ theorem pendulum_decouplingMap (x : EuclideanSpace ℝ (Fin 2)) :
   fin_cases i
   simp [dotYCLM, pendProj1]
 
-/-- **Assumption 1 (`assum:reldeg`)** holds globally on `ℝ²` for the inverted pendulum
+/-- **Assumption 1** holds globally on `ℝ²` for the inverted pendulum
 (`line 657`). -/
 theorem pendulum_relDegTwo :
     HasRelDegTwoAssumption pendulumF pendulumG pendulumY univ := by
@@ -287,7 +294,7 @@ theorem pendulumPsi_fderiv (z : EuclideanSpace ℝ (Fin 1)) :
     exact hp.comp_hasFDerivAt z (hasFDerivAt_pendScalarProj z)
   exact hcomp.fderiv
 
-/-- **Assumption 2 (`assum:singleint`)** holds globally on `ℝ²` for the inverted pendulum
+/-- **Assumption 2** holds globally on `ℝ²` for the inverted pendulum
 (`line 659`). -/
 theorem pendulum_singleInt :
     HasSingleIntAssumption pendulumY pendulumPsi univ := by
@@ -318,9 +325,10 @@ theorem pendulum_singleInt_output :
   simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, sub_zero]
   positivity [Real.pi_pos]
 
-/-! ### Failure of the High-Order CBF (`eq:pend_hocbf`) -/
+/-! ### Failure of the High-Order CBF (`Eq. (31)`) -/
 
-/-- High-order CBF (`eq:pend_hocbf`) for the inverted pendulum. -/
+/-- High-order CBF (`Eq. (31)`) for the inverted pendulum. -/
+@[nolint defsWithUnderscore]
 noncomputable def pendulumHOCBF (α : ℝ → ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   hocbf pendulumF pendulumY pendulumPsi α x
 
@@ -374,7 +382,7 @@ theorem pendulumHOCBF_not_cbf {α : ℝ → ℝ}
     (hα_diff : DifferentiableAt ℝ α (Real.pi ^ 2 / 4)) (hα_K : Dynamics.IsExtendedClassK α) :
     ¬ IsControlBarrierFunction pendulumF pendulumG (pendulumHOCBF α) := by
   intro hcbf
-  obtain ⟨α_h, E_dom, _, hSE, _, _, hcond⟩ := cbf_lemma.mp hcbf
+  obtain ⟨α_h, E_dom, _, hSE, _, hcond⟩ := cbf_lemma.mp hcbf
   let c0 : ℝ := α_h (α (Real.pi ^ 2 / 4))
   let ω : ℝ := Real.sqrt (max 0 c0 + 1)
   let x₀ : EuclideanSpace ℝ (Fin 2) := pendulumVec 0 ω
@@ -401,9 +409,10 @@ theorem pendulumHOCBF_not_cbf {α : ℝ → ℝ}
   have hc0_le : α_h (α (Real.pi ^ 2 / 4)) ≤ max 0 c0 := le_max_right 0 c0
   linarith
 
-/-! ### Rectified CBF (`eq:pend_recbf`) -/
+/-! ### Rectified CBF (`Eq. (32)`) -/
 
-/-- Rectified CBF (`eq:pend_recbf`) with `γ(s) = signedSq (1 / (2 * μ)) s`. -/
+/-- Rectified CBF (`Eq. (32)`) with `γ(s) = signedSq (1 / (2 * μ)) s`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pendulumReCBF (α : ℝ → ℝ) (μ ε : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   recbf pendulumF pendulumY pendulumPsi α (signedSq (1 / (2 * μ))) ε x
 
@@ -470,7 +479,7 @@ theorem pendulumReCBF_not_cbf_of_large_eps {α : ℝ → ℝ} {μ ε : ℝ}
     (hsafe0 : 0 ≤ pendulumReCBF α μ ε (pendulumVec 0 0)) :
     ¬ IsControlBarrierFunction pendulumF pendulumG (pendulumReCBF α μ ε) := by
   intro hcbf
-  obtain ⟨α_h, E_dom, _, hSE, _, _, hcond⟩ := cbf_lemma.mp hcbf
+  obtain ⟨α_h, E_dom, _, hSE, _, hcond⟩ := cbf_lemma.mp hcbf
   let δ : ℝ := ε - α (Real.pi ^ 2 / 4)
   have hδ : 0 < δ := sub_pos.mpr hlarge
   let h0Val : ℝ := Real.pi ^ 2 / 4 - (1 / (2 * μ)) * δ ^ 2
@@ -562,9 +571,10 @@ theorem pendulumReCBF_not_cbf_of_large_eps {α : ℝ → ℝ} {μ ε : ℝ}
   have hc0_le : α_h h0Val ≤ max 0 c0 := le_max_right 0 c0
   linarith
 
-/-! ### Backstepping CBF (`eq:pend_backstepping`) -/
+/-! ### Backstepping CBF (`Eq. (34)`) -/
 
 /-- Linear virtual controller `κ(φ) = -K φ` (`line 691`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pendulumVirtualControl (K : ℝ) (z : EuclideanSpace ℝ (Fin 1)) :
     EuclideanSpace ℝ (Fin 1) :=
   pendulumScalar (-K * z 0)
@@ -583,7 +593,7 @@ theorem contDiff_pendulumVirtualControl (K : ℝ) :
   rw [heq]
   exact ((-K) • pendScalarProj.smulRight (pendulumScalar 1)).contDiff
 
-/-- Top-dynamics virtual controller condition (`eq:topdyn`, `line 688`) holds on `ℝ²` whenever
+/-- Top-dynamics virtual controller condition (`Eq. (19)`, `line 688`) holds on `ℝ²` whenever
 `2 K ≥ α_c > 0`. -/
 theorem pendulumVirtualControl_topdyn {K α_c : ℝ} (hα : 0 < α_c) (hK : α_c ≤ 2 * K)
     (x : EuclideanSpace ℝ (Fin 2)) :
@@ -598,7 +608,8 @@ theorem pendulumVirtualControl_topdyn {K α_c : ℝ} (hα : 0 < α_c) (hK : α_c
   have hpi : 0 < α_c * (Real.pi ^ 2 / 4) := by positivity [Real.pi_pos]
   nlinarith [sq_nonneg (x 0)]
 
-/-- Backstepping CBF (`eq:pend_backstepping`) for the inverted pendulum. -/
+/-- Backstepping CBF (`Eq. (34)`) for the inverted pendulum. -/
+@[nolint defsWithUnderscore]
 noncomputable def pendulumBacksteppingCBF (K μ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   backsteppingCBF pendulumF pendulumY pendulumPsi (pendulumVirtualControl K) μ x
 
@@ -677,9 +688,10 @@ theorem pendulumBacksteppingCBF_safeSet_compact {K μ : ℝ} (hμ : 0 < μ) :
       rwa [Real.sqrt_sq (norm_nonneg x), Real.sqrt_sq (by positivity)] at h
     linarith
 
-/-! ### Activated Backstepping CBF (`eq:pend_activated_switching`, `eq:pend_activated`) -/
+/-! ### Activated Backstepping CBF (`Eq. (35)`, `Eq. (36)`) -/
 
-/-- Switching function `s(φ, ω) = -2 φ (ω + K φ)` (`eq:pend_activated_switching`). -/
+/-- Switching function `s(φ, ω) = -2 φ (ω + K φ)` (`Eq. (35)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def pendulumSwitchingFun (K : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   switchingFun pendulumF pendulumY pendulumPsi (pendulumVirtualControl K) x
 
@@ -691,7 +703,8 @@ theorem pendulumSwitchingFun_eq (K : ℝ) (x : EuclideanSpace ℝ (Fin 2)) :
     pendulumScalar_zero, pendulumScalar_zero]
   ring
 
-/-- Activated Backstepping CBF (`eq:pend_activated`) for the inverted pendulum. -/
+/-- Activated Backstepping CBF (`Eq. (36)`) for the inverted pendulum. -/
+@[nolint defsWithUnderscore]
 noncomputable def pendulumABC (K μ : ℝ) (x : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   activatedBacksteppingCBF pendulumF pendulumY pendulumPsi (pendulumVirtualControl K)
     (signedSq (1 / (2 * μ))) x

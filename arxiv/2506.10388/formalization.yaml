@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2506.10388"
+  description: "Lean 4 formalization of \"A panoramic view of exponential attractors\" (arXiv:2506.10388)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A panoramic view of exponential attractors"
+    authors:
+      - "Radoslaw Czaja"
+      - "Stefanie Sonner"
+    id: "https://arxiv.org/abs/2506.10388"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2506.10388"
+    source_category: "arxiv"
+    arxiv: "2506.10388"
+    arxiv_version: "v2"
+    submitted_date: "2026-04-09"
+    updated_date: "2026-04-10"
+    note: "source_tarball_sha256=68834fc29785579573fa7fb25f26cee0e1216d95147d8fe284318996f02f4c19"
+
+classification:
+  arxiv:
+    - "math.DS"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"

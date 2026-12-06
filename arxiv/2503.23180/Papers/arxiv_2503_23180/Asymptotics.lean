@@ -107,6 +107,7 @@ section Normalization
 
 /-- Normalization scale $z(t) = (A / t)^{1 / \alpha}$ associated with exponent $\alpha$,
 branching index $\beta$, branching rate $K$, and time $t$. -/
+@[nolint defsWithUnderscore]
 def normScale (α β K t : ℝ) : ℝ := (branchingScale β K / t) ^ (1 / α)
 
 /-- Definitional unfolding of `normScale`. -/
@@ -141,6 +142,7 @@ theorem tendsto_normScale_atTop {α : ℝ} (hα : 0 < α) (β K : ℝ) :
   rw [Real.zero_rpow (one_div_ne_zero hα.ne')] at hlim; exact hlim
 
 /-- The normalized branching-immigration process $Z(t) = Y(t) z(t)$ on `ModelSpace`. -/
+@[nolint defsWithUnderscore]
 def normalizedBranchingImmProcess (α β K : ℝ) (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hK : 0 < K)
     (t : ℝ≥0) (ω : ModelSpace) : ℝ :=
   (branchingImmProcess β K hβ0 hβ1 hK t ω : ℝ) * normScale α β K (t : ℝ)

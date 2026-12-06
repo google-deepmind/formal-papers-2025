@@ -28,23 +28,22 @@ import Mathlib.Tactic.Ring
 /-!
 # Benders Cut Selection and Equivalence of Closest and Conforti–Wolsey Deepest Cuts
 
-Formalizes Section 4.2.3 and Appendix
-`\ref{ec:benders_theory}` proving Proposition 3 from Legault,
+Formalizes Section 4.2.3 and Appendix Sec. 3 proving Proposition 4.3 from Legault,
 Cabral, and Sun (`arXiv:2508.05863v3`) under standard Lean axioms:
 
 - **Generic LP Benders cut selection**: primal value function `bendersSubVal`, unified dual cone
   `UnifiedDualCone`, sign-flip correspondence with the `≤ 0` dual convention, soundness of standard
   feasibility/optimality and unified cuts, Farkas separation equivalence for the extended
-  subproblem (`\label{model_proof:EDSP}` / `\label{model_proof:EMP}`), Magnanti–Wong
+  subproblem (Eqs. `(25)` / `(26)`), Magnanti–Wong
   Pareto-optimality for core points in `intrinsicInterior ℝ (convexHull ℝ X)`, and MIS / `ℓ_q`
   deepest cut normalizations.
-- **Closest cuts and Conforti–Wolsey deepest cuts (Proposition 3)**: line-intersection parameter
+- **Closest cuts and Conforti–Wolsey deepest cuts (Proposition 4.3)**: line-intersection parameter
   `ccBeta`, identity `hCC_eq_hCW`, and full equivalence `prop_closest_deepest` (optimal values,
   binding normalization `hCW = 1` at optimality, and optimal-solution correspondence between
   `(CC)`/`(CC2)`, normalized `(CC3)`, and `(CW)`).
 - **BFEP operational LP specialization**: exact affine decomposition
   `compactNegRHS_eq_sub_mulVec`, dual non-emptiness from `compactCostVec_nonneg`, Farkas separation,
-  guiding-point monotonicity under positive perturbations, and Proposition 3 specialized to the
+  guiding-point monotonicity under positive perturbations, and Proposition 4.3 specialized to the
   BFEP operational subproblem.
 
 ## Main declarations
@@ -65,15 +64,14 @@ Cabral, and Sun (`arXiv:2508.05863v3`) under standard Lean axioms:
 
 ## Source correspondence
 
-- Section 4.2.3 (`\label{sec:Algorithms:Benders:linear}`, `main_revision_arxiv.tex:545-578`):
-  Proposition 3, closest cut selection problem (Eqs.
-  `(16)`–`(17)`, `\label{model:closest_cut}`/`\label{eq:benders_cut}`) in the `≤ 0` dual
+- Section 4.2.3 (`main_revision_arxiv.tex:545-578`):
+  Proposition 4.3, closest cut selection problem (Eqs. `(16)`–`(17)`) in the `≤ 0` dual
   convention, and specialization to the period-`p` BFEP operational LP.
-- Appendix `\ref{ec:benders_theory}` (`\label{prop3:closest_deepest}`,
+- Appendix Sec. 3 (Proposition 4.3,
   `main_revision_arxiv.tex:552-554, 977-1086`): generic `(A, B, b, c)` Benders epigraph
-  formulation (`\label{model_proof:P}`–`\label{model_proof:CC2}`), standard, Magnanti–Wong, MIS,
-  and `ℓ_q` deepest cut selection, and proof of Proposition 3.
-- Appendix `\ref{ec:Benders_cuts}` (`main_revision_arxiv.tex:1119`): BFEP guiding-point
+  formulation (Eqs. `(22)`–`(29)`), standard, Magnanti–Wong, MIS,
+  and `ℓ_q` deepest cut selection, and proof of Proposition 4.3.
+- Appendix Sec. 6 (`main_revision_arxiv.tex:1119`): BFEP guiding-point
   perturbation `x^o_p = x'_p + ε · 1` with `ε = 0.1`.
 -/
 
@@ -341,12 +339,12 @@ theorem unifiedCut_sound_of_bendersSubVal_le [Fintype n₁] [Fintype m] [Fintype
     linarith
 
 /-- Every `π ∈ ineqDualPolyhedron A c` defines a valid Benders optimality cut in the sense of
-`Optimization.IsBendersCut`. -/
+`PaperLib.Optimization.IsBendersCut`. -/
 private lemma stdOptCut_isBendersCut [Fintype n₁] [Fintype m] [Fintype n] {P : Set (n₁ → ℝ)}
     {A : Matrix m n ℝ} {B : Matrix m n₁ ℝ} {b : m → ℝ} {c : n → ℝ} {π : m → ℝ}
     (hπ : π ∈ Optimization.ineqDualPolyhedron A c)
     (hP : ∀ x ∈ P, ∃ y, LinearProgramming.IsIneqPrimalFeasible A (b - B *ᵥ x) y) :
-    Optimization.IsBendersCut P (fun x ↦ Optimization.lpRecourseVal A c (b - B *ᵥ x))
+    PaperLib.Optimization.IsBendersCut P (fun x ↦ Optimization.lpRecourseVal A c (b - B *ᵥ x))
       (fun x ↦ (b - B *ᵥ x) ⬝ᵥ π) :=
   Optimization.isBendersCut_ineqDual hπ hP
 
@@ -766,7 +764,7 @@ lemma lqNorm_smul [Fintype n₁] [Fintype m] (B : Matrix m n₁ ℝ) {q t : ℝ}
 
 end GenericBendersCuts
 
-/-! ### Section 2: Closest Cuts & Conforti–Wolsey Deepest Cuts (Proposition 3) -/
+/-! ### Section 2: Closest Cuts & Conforti–Wolsey Deepest Cuts (Proposition 4.3) -/
 
 section ClosestDeepest
 
@@ -1045,7 +1043,7 @@ lemma cc2_image_eq_cc3_image (A : Matrix m n ℝ) (B : Matrix m n₁ ℝ) (b : m
     dsimp only
     rw [one_sub_ccBeta_eq B b x₀ θ₀ x' θ' (by linarith), h1, div_one]
 
-/-- **Proposition 3 (`prop3:closest_deepest`, `main_revision_arxiv.tex:552-554, 1050-1080`)**:
+/-- **Proposition 4.3 (`main_revision_arxiv.tex:552-554, 1050-1080`)**:
 For any guiding point `(x₀, θ₀)` satisfying all unified cuts and any violated point `(x', θ')`,
 the closest cut formulations `(CC)`/`(CC2)`, the normalized closest cut formulation `(CC3)`, and
 the Conforti–Wolsey deepest cut formulation `(CW)` are equivalent:
@@ -1405,7 +1403,7 @@ theorem bfep_isGuidingPoint_mono (p : Fin inst.numPeriods)
   have hθmul : q.2 * θ₀ ≤ q.2 * θ₁ := mul_le_mul_of_nonneg_left hθ hq.2.1
   linarith
 
-/-- Specialization of Proposition 3 (`prop3:closest_deepest`) to the BFEP period-`p` operational
+/-- Specialization of Proposition 4.3 to the BFEP period-`p` operational
 LP subproblem (`main_revision_arxiv.tex:552-575`). -/
 theorem bfep_prop_closest_deepest (p : Fin inst.numPeriods)
     {x₀ x' : StrategicIdx R B I J K → ℝ} {θ₀ θ' : ℝ}

@@ -357,7 +357,7 @@ lemma vcut_disjoint {m N : ℕ} {vw : Bool}
     have heq : evenGridEquiv m N (i, finPrev j) = evenGridEquiv m N (i, finNext j) := by
       rw [← hm2, ← hm1, M.apply_apply]
     have hj := congrArg (fun p : Fin (2 * m) × Fin N ↦ p.2.val) ((evenGridEquiv m N).injective heq)
-    dsimp [finPrev] at hj
+    dsimp [finPrev] at hj; simp only [finNext_val] at hj
     have hN3 : 3 ≤ N := by
       rcases hc1 with hlt1 | ⟨_, h3⟩
       · rcases hc2 with hlt2 | ⟨_, h3⟩
@@ -1042,7 +1042,7 @@ lemma vv_crossings_eq {m N : ℕ} {hw vw : Bool} (hN : 0 < N)
           obtain ⟨h1', h2'⟩ := Prod.mk.inj heq
           have hj1 := congrArg (fun p : Fin (2 * m) × Fin N ↦ p.2.val) h1'
           have hj2 := congrArg (fun p : Fin (2 * m) × Fin N ↦ p.2.val) h2'
-          dsimp at hj1 hj2
+          dsimp at hj1 hj2; simp only [finNext_val] at hj1 hj2
           have ht1 := t₁.1.isLt; have ht2 := t₂.1.isLt
           rw [Nat.mod_eq_of_lt (by omega)] at hj2
           by_cases ht2' : t₂.1.val + 1 < N
@@ -1052,7 +1052,7 @@ lemma vv_crossings_eq {m N : ℕ} {hw vw : Bool} (hN : 0 < N)
           obtain ⟨h1', h2'⟩ := Prod.mk.inj heq
           have hj1 := congrArg (fun p : Fin (2 * m) × Fin N ↦ p.2.val) h1'
           have hj2 := congrArg (fun p : Fin (2 * m) × Fin N ↦ p.2.val) h2'
-          dsimp at hj1 hj2
+          dsimp at hj1 hj2; simp only [finNext_val] at hj1 hj2
           have ht1 := t₁.1.isLt; have ht2 := t₂.1.isLt
           rw [Nat.mod_eq_of_lt (by omega)] at hj2
           by_cases ht1' : t₁.1.val + 1 < N

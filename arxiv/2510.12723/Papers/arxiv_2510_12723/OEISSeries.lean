@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,13 +12,13 @@ module
 
 public import PaperLib.AlgebraicGeometry.DonaldsonThomas.Plethystic
 public import PaperLib.Combinatorics.Enumerative.Partition
-public import Mathlib.Data.PNat.Basic
 public import Papers.arxiv_2510_12723.Combinatorics
 public import Papers.arxiv_2510_12723.OEISEnumeration
 public import TauCeti.RingTheory.PowerSeries.Expand
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Multiset.Sort
 import Mathlib.Data.Nat.Factorization.Basic
+import Mathlib.Data.PNat.Basic
 import Mathlib.Data.PNat.Equiv
 import Mathlib.NumberTheory.Divisors
 import Mathlib.RingTheory.PowerSeries.Log
@@ -28,7 +28,7 @@ import TauCeti.RingTheory.PowerSeries.Log
 # Generating Series and Divisor Identities for OEIS Sequences (Sections 7.6–7.7)
 
 This module formalizes the infinite-product generating functions, uniqueness, and divisor
-recurrences from Sections 7.6–7.7 of `arXiv:2510.12723`:
+recurrences from Sections 7.6–7.7 of `arXiv:2510.12723v1`:
 
 - **Section 7.6 (OEIS A092119)**: `IsDyadic` types and the infinite product generating function
   `dyadicTypeSeries` (`card_polyType_isDyadic_eq_sum_binary`, `hasProd_dyadicTypeSeries`,

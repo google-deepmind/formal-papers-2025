@@ -71,8 +71,8 @@ Formalization of the constrained Tsallis entropy maximization for soft random ge
 ## Source correspondence
 
 In `manu.tex` (Section 4):
-- Equations `\label{e4}` and `\label{mT}`: `lagrangePsi`, `maxTsallisConnectionProb`,
-  `maxShannonConnectionProb`, `maxTsallisConnectionProbUnit`,
+- Equations (17)–(20) (Remark 6, `manu.tex:275-293`): `lagrangePsi`,
+  `maxTsallisConnectionProb`, `maxShannonConnectionProb`, `maxTsallisConnectionProbUnit`,
   `hasDerivAt_tsallisLagrangianIntegrand`, `eq_maxTsallisConnectionProb_of_hasDerivAt_zero`,
   `hasDerivAt_shannonLagrangianIntegrand`, `tsallisLagrangianIntegrand_le`,
   `integral_binTsallisEntropy_le_of_constraints`, `tendsto_maxTsallisConnectionProb_one`.
@@ -82,7 +82,7 @@ In `manu.tex` (Section 4):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Topology
 open Filter Finset MeasureTheory Set
@@ -97,6 +97,7 @@ section Definitions
 $\psi(x) = \frac{1}{c_N f(x)} \sum_{\ell=1}^L \lambda_\ell \theta_\ell(x)$
 associated with a pair-distance density $f$, edge-count factor $c_N$, multipliers $\lambda_\ell$,
 and constraint kernels $\theta_\ell$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lagrangePsi (cN : ℝ) (f : ℝ → ℝ) {L : ℕ} (lam : Fin L → ℝ)
     (theta : Fin L → ℝ → ℝ) (x : ℝ) : ℝ :=
   (1 / (cN * f x)) * ∑ l : Fin L, lam l * theta l x
@@ -116,6 +117,7 @@ lemma lagrangePsi_apply (cN : ℝ) (f : ℝ → ℝ) {L : ℕ} (lam : Fin L → 
 
 /-- Maximum-entropy binary connection probability
 $\tilde{g}(x) = \frac{1}{e^{\psi(x)} + 1}$ in the Shannon limit $q = 1$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def maxShannonConnectionProb (psi : ℝ) : ℝ :=
   1 / (Real.exp psi + 1)
 
@@ -127,6 +129,7 @@ lemma maxShannonConnectionProb_def (psi : ℝ) :
 /-- Maximum-entropy binary connection probability of Tsallis order $q$ at multiplier value
 $\psi$, equal to $\frac{1}{e^{\psi} + 1}$ when $q = 1$ and
 $\frac{1}{(1 - (1 - q)\psi)^{1/(q - 1)} + 1}$ when $q \ne 1$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def maxTsallisConnectionProb (q psi : ℝ) : ℝ :=
   if q = 1 then maxShannonConnectionProb psi
   else 1 / ((1 - (1 - q) * psi) ^ (1 / (q - 1)) + 1)
@@ -207,50 +210,46 @@ theorem maxTsallisConnectionProb_le_half {q psi : ℝ} (hq : 1 < q) (hpsi : 0 �
   exact one_div_le_one_div_of_le (by norm_num) (by linarith)
 
 /-- Unit-interval-valued maximizing connection probability profile $x \mapsto \tilde{g}(x)$ for
-$q > 1$ and nonnegative multiplier combination $\sum_\ell \lambda_\ell \theta_\ell(x) \ge 0$. -/
-noncomputable def maxTsallisConnectionProbUnit (q : ℝ) (hq : 1 < q) (cN : ℝ) (hcN : 0 ≤ cN)
-    (f : ℝ → ℝ) (hf : ∀ x, 0 ≤ f x) {L : ℕ} (lam : Fin L → ℝ) (theta : Fin L → ℝ → ℝ)
-    (hnonneg : ∀ x, 0 ≤ ∑ l : Fin L, lam l * theta l x) : ℝ → unitInterval :=
+any Tsallis order $q$ and multiplier profile satisfying $1 - (1 - q)\psi(x) > 0$. -/
+@[expose, nolint defsWithUnderscore]
+noncomputable def maxTsallisConnectionProbUnit (q cN : ℝ) (f : ℝ → ℝ) {L : ℕ}
+    (lam : Fin L → ℝ) (theta : Fin L → ℝ → ℝ)
+    (hpos : ∀ x, 0 < 1 - (1 - q) * lagrangePsi cN f lam theta x) : ℝ → unitInterval :=
   fun x ↦
-    have hpsi : 0 ≤ lagrangePsi cN f lam theta x := by
-      rw [lagrangePsi_def]
-      exact mul_nonneg (one_div_nonneg.mpr (mul_nonneg hcN (hf x))) (hnonneg x)
-    have hpos : 0 < 1 - (1 - q) * lagrangePsi cN f lam theta x := by
-      have hmul : 0 ≤ (q - 1) * lagrangePsi cN f lam theta x :=
-        mul_nonneg (sub_pos.mpr hq).le hpsi
-      linarith
     ⟨maxTsallisConnectionProb q (lagrangePsi cN f lam theta x),
-      (maxTsallisConnectionProb_pos hpos).le, (maxTsallisConnectionProb_lt_one hpos).le⟩
+      (maxTsallisConnectionProb_pos (hpos x)).le,
+      (maxTsallisConnectionProb_lt_one (hpos x)).le⟩
 
 /-- Real coercion of `maxTsallisConnectionProbUnit`. -/
-theorem coe_maxTsallisConnectionProbUnit (q : ℝ) (hq : 1 < q) (cN : ℝ) (hcN : 0 ≤ cN)
-    (f : ℝ → ℝ) (hf : ∀ x, 0 ≤ f x) {L : ℕ} (lam : Fin L → ℝ) (theta : Fin L → ℝ → ℝ)
-    (hnonneg : ∀ x, 0 ≤ ∑ l : Fin L, lam l * theta l x) (x : ℝ) :
-    (maxTsallisConnectionProbUnit q hq cN hcN f hf lam theta hnonneg x : ℝ) =
+theorem coe_maxTsallisConnectionProbUnit (q cN : ℝ) (f : ℝ → ℝ) {L : ℕ} (lam : Fin L → ℝ)
+    (theta : Fin L → ℝ → ℝ)
+    (hpos : ∀ x, 0 < 1 - (1 - q) * lagrangePsi cN f lam theta x) (x : ℝ) :
+    (maxTsallisConnectionProbUnit q cN f lam theta hpos x : ℝ) =
       maxTsallisConnectionProb q (lagrangePsi cN f lam theta x) :=
   rfl
 
 /-- Measurability of the unit-interval connection probability profile
 `maxTsallisConnectionProbUnit` when $f$ and all constraint kernels $\theta_\ell$ are
 measurable. -/
-theorem measurable_maxTsallisConnectionProbUnit (q : ℝ) (hq : 1 < q) (cN : ℝ) (hcN : 0 ≤ cN)
-    (f : ℝ → ℝ) (hf : ∀ x, 0 ≤ f x) {L : ℕ} (lam : Fin L → ℝ) (theta : Fin L → ℝ → ℝ)
-    (hnonneg : ∀ x, 0 ≤ ∑ l : Fin L, lam l * theta l x)
+theorem measurable_maxTsallisConnectionProbUnit (q cN : ℝ) (f : ℝ → ℝ) {L : ℕ}
+    (lam : Fin L → ℝ) (theta : Fin L → ℝ → ℝ)
+    (hpos : ∀ x, 0 < 1 - (1 - q) * lagrangePsi cN f lam theta x)
     (hf_meas : Measurable f) (htheta_meas : ∀ l, Measurable (theta l)) :
-    Measurable (maxTsallisConnectionProbUnit q hq cN hcN f hf lam theta hnonneg) := by
+    Measurable (maxTsallisConnectionProbUnit q cN f lam theta hpos) := by
   refine Measurable.subtype_mk ?_
-  simp_rw [maxTsallisConnectionProb_of_ne_one hq.ne', lagrangePsi_def]
   have hsum : Measurable (fun x : ℝ ↦ ∑ l : Fin L, lam l * theta l x) :=
     Finset.measurable_sum Finset.univ fun l _ ↦ (htheta_meas l).const_mul (lam l)
   have hpsi : Measurable (fun x : ℝ ↦ (1 / (cN * f x)) * ∑ l : Fin L, lam l * theta l x) :=
     (measurable_const.div (hf_meas.const_mul cN)).mul hsum
-  have hbase : Measurable
-      (fun x : ℝ ↦ 1 - (1 - q) * ((1 / (cN * f x)) * ∑ l : Fin L, lam l * theta l x)) :=
-    measurable_const.sub (hpsi.const_mul (1 - q))
-  have hrpow : Measurable (fun y : ℝ ↦ y ^ (1 / (q - 1))) :=
-    (continuous_id.rpow_const fun _ ↦
-      Or.inr (div_nonneg zero_le_one (sub_pos.mpr hq).le)).measurable
-  exact measurable_const.div ((hrpow.comp hbase).add_const 1)
+  by_cases hq : q = 1
+  · subst hq
+    simp_rw [maxTsallisConnectionProb_one, maxShannonConnectionProb_def, lagrangePsi_def]
+    exact measurable_const.div ((Real.measurable_exp.comp hpsi).add_const 1)
+  · simp_rw [maxTsallisConnectionProb_of_ne_one hq, lagrangePsi_def]
+    have hbase : Measurable
+        (fun x : ℝ ↦ 1 - (1 - q) * ((1 / (cN * f x)) * ∑ l : Fin L, lam l * theta l x)) :=
+      measurable_const.sub (hpsi.const_mul (1 - q))
+    exact measurable_const.div ((hbase.pow_const (1 / (q - 1))).add_const 1)
 
 end Bounds
 
@@ -399,96 +398,205 @@ end EulerLagrange
 
 section OptimizationAndLimit
 
-/-- **Pointwise Lagrangian global maximality**: for $q > 1$, $a > 0$, $b \ge 0$, and $p \in [0, 1]$,
+/-- **Pointwise Lagrangian global maximality**: for $q > 0$, $a > 0$, any $b \in \mathbb{R}$
+satisfying $1 - (1 - q)(b / a) > 0$, and $p \in [0, 1]$,
 $a\,h_q(p) - b\,p^q \le a\,h_q(p_0) - b\,p_0^q$ at $p_0 = \tilde{g}(b / a)$. -/
-theorem tsallisLagrangianIntegrand_le {q a b p : ℝ} (hq : 1 < q) (ha : 0 < a) (hb : 0 ≤ b)
-    (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
+theorem tsallisLagrangianIntegrand_le {q a b p : ℝ} (hq : 0 < q) (ha : 0 < a)
+    (hpos : 0 < 1 - (1 - q) * (b / a)) (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     a * InformationTheory.binTsallisEntropy q p - b * p ^ q ≤
       a * InformationTheory.binTsallisEntropy q (maxTsallisConnectionProb q (b / a)) -
         b * (maxTsallisConnectionProb q (b / a)) ^ q := by
-  have hq0 : 0 < q := by linarith
-  have hq1 : 0 < q - 1 := sub_pos.mpr hq
-  have hpsi : 0 ≤ b / a := div_nonneg hb ha.le
-  have hpos : 0 < 1 - (1 - q) * (b / a) := by
-    have hmul : 0 ≤ (q - 1) * (b / a) := mul_nonneg hq1.le hpsi
-    linarith
-  obtain ⟨hp₀0, hp₀1, hratio₀⟩ := ratio_rpow_eq hq.ne' ha.ne' hpos
-  set p₀ := maxTsallisConnectionProb q (b / a)
   let F : ℝ → ℝ := fun t ↦ a * InformationTheory.binTsallisEntropy q t - b * t ^ q
-  change F p ≤ F p₀
+  change F p ≤ F (maxTsallisConnectionProb q (b / a))
   have hcont : ContinuousOn F (Set.Icc (0 : ℝ) 1) := by
     have h1 : ContinuousOn (fun t : ℝ ↦ a * InformationTheory.binTsallisEntropy q t)
         (Set.Icc (0 : ℝ) 1) :=
-      continuousOn_const.mul (InformationTheory.continuousOn_binTsallisEntropy hq0)
+      continuousOn_const.mul (InformationTheory.continuousOn_binTsallisEntropy hq)
     have h2 : ContinuousOn (fun t : ℝ ↦ b * t ^ q) (Set.Icc (0 : ℝ) 1) :=
-      (continuous_const.mul (continuous_id.rpow_const fun _ ↦ Or.inr hq0.le)).continuousOn
+      (continuous_const.mul (continuous_id.rpow_const fun _ ↦ Or.inr hq.le)).continuousOn
     exact h1.sub h2
-  rcases lt_trichotomy p p₀ with hlt | rfl | hgt
-  · have hsub : Set.Icc p p₀ ⊆ Set.Icc (0 : ℝ) 1 :=
-      Set.Icc_subset_Icc hp0 hp₀1.le
-    obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope F
-      (fun t ↦ (a * q / (q - 1)) * t ^ (q - 1) *
-        (((1 - t) / t) ^ (q - 1) - (1 - (1 - q) * (b / a))))
-      hlt (hcont.mono hsub) fun t ht ↦
-        hasDerivAt_tsallisLagrangianIntegrand_factor hq.ne' ha.ne'
-          (hp0.trans_lt ht.1) (ht.2.trans hp₀1)
-    have hc0 : 0 < c := hp0.trans_lt hc.1
-    have hratio_lt : (1 - p₀) / p₀ < (1 - c) / c := by
-      rw [div_lt_div_iff₀ hp₀0 hc0]
-      linarith [hc.2]
-    have hrpow_lt : ((1 - p₀) / p₀) ^ (q - 1) < ((1 - c) / c) ^ (q - 1) :=
-      Real.rpow_lt_rpow (div_pos (sub_pos.mpr hp₀1) hp₀0).le hratio_lt hq1
-    have hdiff_pos : 0 < ((1 - c) / c) ^ (q - 1) - (1 - (1 - q) * (b / a)) := by
-      linarith [hratio₀]
-    have hpref_pos : 0 < (a * q / (q - 1)) * c ^ (q - 1) :=
-      mul_pos (div_pos (mul_pos ha hq0) hq1) (Real.rpow_pos_of_pos hc0 (q - 1))
-    have hslope_pos : 0 < (F p₀ - F p) / (p₀ - p) := by
-      rw [← hslope]
-      exact mul_pos hpref_pos hdiff_pos
-    have hnum_pos : 0 < F p₀ - F p := (div_pos_iff_of_pos_right (sub_pos.mpr hlt)).mp hslope_pos
-    linarith
-  · exact le_rfl
-  · have hsub : Set.Icc p₀ p ⊆ Set.Icc (0 : ℝ) 1 :=
-      Set.Icc_subset_Icc hp₀0.le hp1
-    obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope F
-      (fun t ↦ (a * q / (q - 1)) * t ^ (q - 1) *
-        (((1 - t) / t) ^ (q - 1) - (1 - (1 - q) * (b / a))))
-      hgt (hcont.mono hsub) fun t ht ↦
-        hasDerivAt_tsallisLagrangianIntegrand_factor hq.ne' ha.ne'
-          (hp₀0.trans ht.1) (ht.2.trans_le hp1)
-    have hc0 : 0 < c := hp₀0.trans hc.1
-    have hc1 : c < 1 := hc.2.trans_le hp1
-    have hratio_lt : (1 - c) / c < (1 - p₀) / p₀ := by
-      rw [div_lt_div_iff₀ hc0 hp₀0]
-      linarith [hc.1]
-    have hrpow_lt : ((1 - c) / c) ^ (q - 1) < ((1 - p₀) / p₀) ^ (q - 1) :=
-      Real.rpow_lt_rpow (div_pos (sub_pos.mpr hc1) hc0).le hratio_lt hq1
-    have hdiff_neg : ((1 - c) / c) ^ (q - 1) - (1 - (1 - q) * (b / a)) < 0 := by
-      linarith [hratio₀]
-    have hpref_pos : 0 < (a * q / (q - 1)) * c ^ (q - 1) :=
-      mul_pos (div_pos (mul_pos ha hq0) hq1) (Real.rpow_pos_of_pos hc0 (q - 1))
-    have hslope_neg : (F p - F p₀) / (p - p₀) < 0 := by
-      rw [← hslope]
-      exact mul_neg_of_pos_of_neg hpref_pos hdiff_neg
-    have hnum_neg : F p - F p₀ < 0 := (div_neg_iff.mp hslope_neg).elim
-      (fun h ↦ absurd h.2 (sub_pos.mpr hgt).not_gt) (fun h ↦ h.1)
-    linarith
+  by_cases hq1 : q = 1
+  · subst hq1
+    set p₀ := maxShannonConnectionProb (b / a)
+    have hp₀0 : 0 < p₀ := maxShannonConnectionProb_pos (b / a)
+    have hp₀1 : p₀ < 1 := maxShannonConnectionProb_lt_one (b / a)
+    have hratio_eq : (1 - p₀) / p₀ = Real.exp (b / a) := by
+      dsimp only [p₀]
+      rw [maxShannonConnectionProb_def]
+      have hexp : Real.exp (b / a) + 1 ≠ 0 := by positivity
+      field_simp [hexp]
+      ring
+    have hba_eq : b / a = Real.log ((1 - p₀) / p₀) := by
+      rw [hratio_eq, Real.log_exp]
+    have hF_deriv : ∀ t ∈ Set.Ioo (0 : ℝ) 1,
+        HasDerivAt F (a * (Real.log ((1 - t) / t) - Real.log ((1 - p₀) / p₀))) t := by
+      intro t ht
+      have hd1 := (hasDerivAt_binShannonEntropy ht.1 ht.2).const_mul a
+      have hd2 : HasDerivAt (fun x : ℝ ↦ b * x) b t := by
+        simpa using (hasDerivAt_id t).const_mul b
+      have hFun : F = fun x : ℝ ↦ a * InformationTheory.binShannonEntropy x - b * x := by
+        ext x
+        simp [F]
+      rw [hFun]
+      refine (hd1.fun_sub hd2).congr_deriv ?_
+      rw [← hba_eq, Real.log_div (sub_pos.mpr ht.2).ne' ht.1.ne']
+      field_simp [ha.ne']
+    rw [maxTsallisConnectionProb_one]
+    rcases lt_trichotomy p p₀ with hlt | rfl | hgt
+    · have hsub : Set.Icc p p₀ ⊆ Set.Icc (0 : ℝ) 1 := Set.Icc_subset_Icc hp0 hp₀1.le
+      obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope F
+        (fun t ↦ a * (Real.log ((1 - t) / t) - Real.log ((1 - p₀) / p₀)))
+        hlt (hcont.mono hsub) fun t ht ↦ hF_deriv t ⟨hp0.trans_lt ht.1, ht.2.trans hp₀1⟩
+      have hc0 : 0 < c := hp0.trans_lt hc.1
+      have hratio_lt : (1 - p₀) / p₀ < (1 - c) / c := by
+        rw [div_lt_div_iff₀ hp₀0 hc0]
+        linarith [hc.2]
+      have hlog_lt : Real.log ((1 - p₀) / p₀) < Real.log ((1 - c) / c) :=
+        Real.log_lt_log (div_pos (sub_pos.mpr hp₀1) hp₀0) hratio_lt
+      have hslope_pos : 0 < (F p₀ - F p) / (p₀ - p) := by
+        rw [← hslope]
+        exact mul_pos ha (sub_pos.mpr hlog_lt)
+      have hnum_pos : 0 < F p₀ - F p := (div_pos_iff_of_pos_right (sub_pos.mpr hlt)).mp hslope_pos
+      linarith
+    · exact le_rfl
+    · have hsub : Set.Icc p₀ p ⊆ Set.Icc (0 : ℝ) 1 := Set.Icc_subset_Icc hp₀0.le hp1
+      obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope F
+        (fun t ↦ a * (Real.log ((1 - t) / t) - Real.log ((1 - p₀) / p₀)))
+        hgt (hcont.mono hsub) fun t ht ↦ hF_deriv t ⟨hp₀0.trans ht.1, ht.2.trans_le hp1⟩
+      have hc0 : 0 < c := hp₀0.trans hc.1
+      have hc1 : c < 1 := hc.2.trans_le hp1
+      have hratio_lt : (1 - c) / c < (1 - p₀) / p₀ := by
+        rw [div_lt_div_iff₀ hc0 hp₀0]
+        linarith [hc.1]
+      have hlog_lt : Real.log ((1 - c) / c) < Real.log ((1 - p₀) / p₀) :=
+        Real.log_lt_log (div_pos (sub_pos.mpr hc1) hc0) hratio_lt
+      have hslope_neg : (F p - F p₀) / (p - p₀) < 0 := by
+        rw [← hslope]
+        exact mul_neg_of_pos_of_neg ha (sub_neg.mpr hlog_lt)
+      have hnum_neg : F p - F p₀ < 0 := (div_neg_iff.mp hslope_neg).elim
+        (fun h ↦ absurd h.2 (sub_pos.mpr hgt).not_gt) (fun h ↦ h.1)
+      linarith
+  · obtain ⟨hp₀0, hp₀1, hratio₀⟩ := ratio_rpow_eq hq1 ha.ne' hpos
+    set p₀ := maxTsallisConnectionProb q (b / a)
+    rcases lt_or_gt_of_ne hq1 with hq_lt | hq_gt
+    · have hq1_neg : q - 1 < 0 := sub_neg.mpr hq_lt
+      rcases lt_trichotomy p p₀ with hlt | rfl | hgt
+      · have hsub : Set.Icc p p₀ ⊆ Set.Icc (0 : ℝ) 1 := Set.Icc_subset_Icc hp0 hp₀1.le
+        obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope F
+          (fun t ↦ (a * q / (q - 1)) * t ^ (q - 1) *
+            (((1 - t) / t) ^ (q - 1) - (1 - (1 - q) * (b / a))))
+          hlt (hcont.mono hsub) fun t ht ↦
+            hasDerivAt_tsallisLagrangianIntegrand_factor hq1 ha.ne'
+              (hp0.trans_lt ht.1) (ht.2.trans hp₀1)
+        have hc0 : 0 < c := hp0.trans_lt hc.1
+        have hratio_lt : (1 - p₀) / p₀ < (1 - c) / c := by
+          rw [div_lt_div_iff₀ hp₀0 hc0]
+          linarith [hc.2]
+        have hrpow_lt : ((1 - c) / c) ^ (q - 1) < ((1 - p₀) / p₀) ^ (q - 1) :=
+          Real.rpow_lt_rpow_of_neg (div_pos (sub_pos.mpr hp₀1) hp₀0) hratio_lt hq1_neg
+        have hdiff_neg : ((1 - c) / c) ^ (q - 1) - (1 - (1 - q) * (b / a)) < 0 := by
+          linarith [hratio₀]
+        have hpref_neg : (a * q / (q - 1)) * c ^ (q - 1) < 0 :=
+          mul_neg_of_neg_of_pos (div_neg_of_pos_of_neg (mul_pos ha hq) hq1_neg)
+            (Real.rpow_pos_of_pos hc0 (q - 1))
+        have hslope_pos : 0 < (F p₀ - F p) / (p₀ - p) := by
+          rw [← hslope]
+          exact mul_pos_of_neg_of_neg hpref_neg hdiff_neg
+        have hnum_pos : 0 < F p₀ - F p := (div_pos_iff_of_pos_right (sub_pos.mpr hlt)).mp hslope_pos
+        linarith
+      · exact le_rfl
+      · have hsub : Set.Icc p₀ p ⊆ Set.Icc (0 : ℝ) 1 := Set.Icc_subset_Icc hp₀0.le hp1
+        obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope F
+          (fun t ↦ (a * q / (q - 1)) * t ^ (q - 1) *
+            (((1 - t) / t) ^ (q - 1) - (1 - (1 - q) * (b / a))))
+          hgt (hcont.mono hsub) fun t ht ↦
+            hasDerivAt_tsallisLagrangianIntegrand_factor hq1 ha.ne'
+              (hp₀0.trans ht.1) (ht.2.trans_le hp1)
+        have hc0 : 0 < c := hp₀0.trans hc.1
+        have hc1 : c < 1 := hc.2.trans_le hp1
+        have hratio_lt : (1 - c) / c < (1 - p₀) / p₀ := by
+          rw [div_lt_div_iff₀ hc0 hp₀0]
+          linarith [hc.1]
+        have hrpow_lt : ((1 - p₀) / p₀) ^ (q - 1) < ((1 - c) / c) ^ (q - 1) :=
+          Real.rpow_lt_rpow_of_neg (div_pos (sub_pos.mpr hc1) hc0) hratio_lt hq1_neg
+        have hdiff_pos : 0 < ((1 - c) / c) ^ (q - 1) - (1 - (1 - q) * (b / a)) := by
+          linarith [hratio₀]
+        have hpref_neg : (a * q / (q - 1)) * c ^ (q - 1) < 0 :=
+          mul_neg_of_neg_of_pos (div_neg_of_pos_of_neg (mul_pos ha hq) hq1_neg)
+            (Real.rpow_pos_of_pos hc0 (q - 1))
+        have hslope_neg : (F p - F p₀) / (p - p₀) < 0 := by
+          rw [← hslope]
+          exact mul_neg_of_neg_of_pos hpref_neg hdiff_pos
+        have hnum_neg : F p - F p₀ < 0 := (div_neg_iff.mp hslope_neg).elim
+          (fun h ↦ absurd h.2 (sub_pos.mpr hgt).not_gt) (fun h ↦ h.1)
+        linarith
+    · have hq1_pos : 0 < q - 1 := sub_pos.mpr hq_gt
+      rcases lt_trichotomy p p₀ with hlt | rfl | hgt
+      · have hsub : Set.Icc p p₀ ⊆ Set.Icc (0 : ℝ) 1 := Set.Icc_subset_Icc hp0 hp₀1.le
+        obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope F
+          (fun t ↦ (a * q / (q - 1)) * t ^ (q - 1) *
+            (((1 - t) / t) ^ (q - 1) - (1 - (1 - q) * (b / a))))
+          hlt (hcont.mono hsub) fun t ht ↦
+            hasDerivAt_tsallisLagrangianIntegrand_factor hq1 ha.ne'
+              (hp0.trans_lt ht.1) (ht.2.trans hp₀1)
+        have hc0 : 0 < c := hp0.trans_lt hc.1
+        have hratio_lt : (1 - p₀) / p₀ < (1 - c) / c := by
+          rw [div_lt_div_iff₀ hp₀0 hc0]
+          linarith [hc.2]
+        have hrpow_lt : ((1 - p₀) / p₀) ^ (q - 1) < ((1 - c) / c) ^ (q - 1) :=
+          Real.rpow_lt_rpow (div_pos (sub_pos.mpr hp₀1) hp₀0).le hratio_lt hq1_pos
+        have hdiff_pos : 0 < ((1 - c) / c) ^ (q - 1) - (1 - (1 - q) * (b / a)) := by
+          linarith [hratio₀]
+        have hpref_pos : 0 < (a * q / (q - 1)) * c ^ (q - 1) :=
+          mul_pos (div_pos (mul_pos ha hq) hq1_pos) (Real.rpow_pos_of_pos hc0 (q - 1))
+        have hslope_pos : 0 < (F p₀ - F p) / (p₀ - p) := by
+          rw [← hslope]
+          exact mul_pos hpref_pos hdiff_pos
+        have hnum_pos : 0 < F p₀ - F p := (div_pos_iff_of_pos_right (sub_pos.mpr hlt)).mp hslope_pos
+        linarith
+      · exact le_rfl
+      · have hsub : Set.Icc p₀ p ⊆ Set.Icc (0 : ℝ) 1 := Set.Icc_subset_Icc hp₀0.le hp1
+        obtain ⟨c, hc, hslope⟩ := exists_hasDerivAt_eq_slope F
+          (fun t ↦ (a * q / (q - 1)) * t ^ (q - 1) *
+            (((1 - t) / t) ^ (q - 1) - (1 - (1 - q) * (b / a))))
+          hgt (hcont.mono hsub) fun t ht ↦
+            hasDerivAt_tsallisLagrangianIntegrand_factor hq1 ha.ne'
+              (hp₀0.trans ht.1) (ht.2.trans_le hp1)
+        have hc0 : 0 < c := hp₀0.trans hc.1
+        have hc1 : c < 1 := hc.2.trans_le hp1
+        have hratio_lt : (1 - c) / c < (1 - p₀) / p₀ := by
+          rw [div_lt_div_iff₀ hc0 hp₀0]
+          linarith [hc.1]
+        have hrpow_lt : ((1 - c) / c) ^ (q - 1) < ((1 - p₀) / p₀) ^ (q - 1) :=
+          Real.rpow_lt_rpow (div_pos (sub_pos.mpr hc1) hc0).le hratio_lt hq1_pos
+        have hdiff_neg : ((1 - c) / c) ^ (q - 1) - (1 - (1 - q) * (b / a)) < 0 := by
+          linarith [hratio₀]
+        have hpref_pos : 0 < (a * q / (q - 1)) * c ^ (q - 1) :=
+          mul_pos (div_pos (mul_pos ha hq) hq1_pos) (Real.rpow_pos_of_pos hc0 (q - 1))
+        have hslope_neg : (F p - F p₀) / (p - p₀) < 0 := by
+          rw [← hslope]
+          exact mul_neg_of_pos_of_neg hpref_pos hdiff_neg
+        have hnum_neg : F p - F p₀ < 0 := (div_neg_iff.mp hslope_neg).elim
+          (fun h ↦ absurd h.2 (sub_pos.mpr hgt).not_gt) (fun h ↦ h.1)
+        linarith
 
-/-- **Global constrained maximization of conditional Tsallis entropy**: for $q > 1$, $c_N > 0$,
-$D \ge 0$, positive pair-distance density $f > 0$ on $[0, D]$, and any $[0, 1]$-valued connection
+/-- **Global constrained maximization of conditional Tsallis entropy**: for any $q > 0$,
+$c_N > 0$, $D \ge 0$, pair-distance density $f$ positive a.e. on $[0, D]$ (including densities
+vanishing at the endpoints such as the 3D unit-ball density), and any $[0, 1]$-valued connection
 function $g$ satisfying the $L$ power-moment constraints
 $\int_0^D \theta_\ell(x) g(x)^q\,dx = k_\ell$ shared by the Euler–Lagrange profile
-$\tilde{g}(x) = \tilde{g}(\psi(x))$, we have
+$\tilde{g}(x) = \tilde{g}(\psi(x))$ with $1 - (1 - q)\psi(x) > 0$ a.e. on $[0, D]$, we have
 $c_N \int_0^D f(x) h_q(g(x))\,dx \le c_N \int_0^D f(x) h_q(\tilde{g}(x))\,dx$. -/
 theorem integral_binTsallisEntropy_le_of_constraints
-    {q cN D : ℝ} (hq : 1 < q) (hcN : 0 < cN) (hD : 0 ≤ D)
-    {f : ℝ → ℝ} (hf_pos : ∀ x ∈ Set.Icc 0 D, 0 < f x)
+    {q cN D : ℝ} (hq : 0 < q) (hcN : 0 < cN) (hD : 0 ≤ D)
+    {f : ℝ → ℝ} (hf_pos : ∀ᵐ x ∂(volume.restrict (Set.Icc 0 D)), 0 < f x)
     {L : ℕ} (lam : Fin L → ℝ) (theta : Fin L → ℝ → ℝ)
-    (hnonneg : ∀ x ∈ Set.Icc 0 D, 0 ≤ ∑ l : Fin L, lam l * theta l x)
+    (hpos : ∀ᵐ x ∂(volume.restrict (Set.Icc 0 D)),
+      0 < 1 - (1 - q) * lagrangePsi cN f lam theta x)
     (k : Fin L → ℝ)
     {g gTilde : ℝ → ℝ}
-    (hg_range : ∀ x ∈ Set.Icc 0 D, g x ∈ Set.Icc (0 : ℝ) 1)
-    (hgTilde_eq : ∀ x ∈ Set.Icc 0 D,
+    (hg_range : ∀ᵐ x ∂(volume.restrict (Set.Icc 0 D)), g x ∈ Set.Icc (0 : ℝ) 1)
+    (hgTilde_eq : ∀ᵐ x ∂(volume.restrict (Set.Icc 0 D)),
       gTilde x = maxTsallisConnectionProb q (lagrangePsi cN f lam theta x))
     (hg_constr : ∀ l : Fin L, ∫ x in (0 : ℝ)..D, theta l x * g x ^ q = k l)
     (hgTilde_constr : ∀ l : Fin L, ∫ x in (0 : ℝ)..D, theta l x * gTilde x ^ q = k l)
@@ -525,15 +633,17 @@ theorem integral_binTsallisEntropy_le_of_constraints
   have hint_Φ₂ : IntervalIntegrable Φ₂ MeasureTheory.volume 0 D :=
     (hint_gTilde.const_mul cN).sub hint_sum₂
   have hmono : ∫ x in (0 : ℝ)..D, Φ₁ x ≤ ∫ x in (0 : ℝ)..D, Φ₂ x := by
-    refine intervalIntegral.integral_mono_on hD hint_Φ₁ hint_Φ₂ fun x hx ↦ ?_
-    have ha : 0 < cN * f x := mul_pos hcN (hf_pos x hx)
-    have hpt := tsallisLagrangianIntegrand_le hq ha (hnonneg x hx)
-      (hg_range x hx).1 (hg_range x hx).2
+    refine intervalIntegral.integral_mono_ae_restrict hD hint_Φ₁ hint_Φ₂ ?_
+    filter_upwards [hf_pos, hpos, hg_range, hgTilde_eq] with x hfx hxpos hgx hgt
+    have ha : 0 < cN * f x := mul_pos hcN hfx
     have hpsi : (∑ l : Fin L, lam l * theta l x) / (cN * f x) =
         lagrangePsi cN f lam theta x := by
       rw [lagrangePsi_def]
       ring
-    rw [hpsi, ← hgTilde_eq x hx] at hpt
+    have hxpos' : 0 < 1 - (1 - q) * ((∑ l : Fin L, lam l * theta l x) / (cN * f x)) := by
+      rwa [hpsi]
+    have hpt := tsallisLagrangianIntegrand_le hq ha hxpos' hgx.1 hgx.2
+    rw [hpsi, ← hgt] at hpt
     have h1 : Φ₁ x = (cN * f x) * InformationTheory.binTsallisEntropy q (g x) -
         (∑ l : Fin L, lam l * theta l x) * g x ^ q := by
       dsimp only [Φ₁]

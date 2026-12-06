@@ -53,15 +53,14 @@ standard Lean axioms:
 
 ## Source correspondence
 
-- `ARp.tex`: lines 643–644 (AR2 global minimizer descent
-  property), Theorem 2 (`\label{thm:ar2_global_min_persistent}`, lines 723–729), lines 742–744
-  (AR1 unique unbounded globally persistent curve and AR2 globally persistent curve existence).
-- `appendix.tex`: Section B.2
-  (`\label{sec:thm_prf_ar2_global_min_persistent}`, lines 199–264).
+- `ARp.tex`: lines 643–644 (AR2 global minimizer descent property), Theorem 4.6
+  (lines 723–729), lines 742–744 (AR1 unique unbounded globally persistent curve and AR2
+  globally persistent curve existence).
+- `appendix.tex`: Appendix B.2 (Proof of Theorem 4.6, lines 199–264).
 
 ## Formalization notes
 
-- In Theorem 2 (`ARp.tex` line 725, `arXiv:2501.00404v3`), the statement quantifies over all
+- In Theorem 4.6 (`ARp.tex` line 725, `arXiv:2501.00404v3`), the statement quantifies over all
   $\sigma \ge 0$. For $\sigma > 0$ (and for $\sigma = 0$ when $H \succ 0$), every global
   minimizer is unconditionally persistent (`ar2_global_min_persistent_of_pos`,
   `ar2_global_min_persistent_zero_of_posDef`). However, at $\sigma = 0$ when $H \succeq 0$ is

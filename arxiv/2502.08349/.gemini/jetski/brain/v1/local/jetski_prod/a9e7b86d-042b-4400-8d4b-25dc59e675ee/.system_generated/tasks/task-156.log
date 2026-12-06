@@ -1,0 +1,11 @@
+✖ [7394/7395] Building Papers.arxiv_2502_08349.AsymptoticIntegrals (7.3s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2502_08349/AsymptoticIntegrals.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_08349/AsymptoticIntegrals.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_08349/AsymptoticIntegrals.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2502_08349/AsymptoticIntegrals.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2502_08349/AsymptoticIntegrals.setup.json --json
+error: Papers/arxiv_2502_08349/AsymptoticIntegrals.lean:1501:0: This file is 1501 lines long, but the limit is 1500.
+
+You can extend the allowed length of the file using `set_option linter.style.longFile 1700`.
+You can completely disable this linter by setting the length limit to `0`.
+
+Note: This linter can be disabled with `set_option linter.style.longFile 0`
+Some required targets logged failures:
+- Papers.arxiv_2502_08349.AsymptoticIntegrals
+error: build failed

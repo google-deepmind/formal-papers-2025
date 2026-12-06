@@ -36,15 +36,15 @@ used in Section 4 of Ajebbar, Elqorachi, and Jafar (`arXiv:2504.21057v1`).
 ## Source correspondence
 
 - Cited external results in Section 4 of
-  `integral_kannappan-sine.tex`:
-  `\cite[Lemma 4.1, Theorem 4.3]{as}` (Aserrar and Elqorachi 2023).
+  `integral_kannappan-sine.tex:598-620`:
+  Aserrar and Elqorachi (2023), Lemma 4.1 and Theorem 4.3.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_21057
 

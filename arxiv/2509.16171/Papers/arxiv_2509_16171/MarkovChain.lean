@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Sorci, "Analyzing and improving a
-   classical Betti number estimation algorithm", arXiv:2509.16171,
+   classical Betti number estimation algorithm", arXiv:2509.16171v1,
    https://arxiv.org/abs/2509.16171. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,14 +18,14 @@ import Mathlib.LinearAlgebra.Matrix.Trace
 # Monte Carlo Trace Identity and Markov Chain Properties (Theorem 4)
 
 Formalization of the path-integral trace identity and Theorem 4 of
-`arXiv:2509.16171`:
+`arXiv:2509.16171v1`:
 
 - `matrix_pow_apply_eq_sum_paths`, `expectation_pathEstimator_eq_normalizedTrace`,
   `expectation_pathEstimator_mem_Icc`: `\mathbb{E}[f_k(\overline{\bm{\sigma}})] =
   \frac{1}{|S_k|} \tr(H^\ell) \in [0, 1]` (`main.tex:149-168, 214`).
 - `colOneNormH_eq`, `transitionMatrix_eq`, `transitionMatrix_literal_formula_counterexample`,
   `simplexDeg_le_general`, `maxSimplexDeg_le_general`, `simplexDeg_le_cliqueComplex`,
-  `maxSimplexDeg_le_cliqueComplex`: Theorem 4 (`\label{thm:mc_properties}`, `main.tex:230-269`),
+  `maxSimplexDeg_le_cliqueComplex`: Theorem 4 (`main.tex:230-269`),
   including a compiling counterexample to the literal `\sigma = \tau` numerator
   `n - d_{\mathrm{up}}(\sigma) - k` at `main.tex:242` and the repaired formula matching the proof
   at `main.tex:264`.
@@ -162,7 +162,7 @@ theorem expectation_pathEstimator_mem_Icc {n k ℓ : ℕ}
 
 /-! ### Theorem 4: Properties of `H`, the Markov Chain `P`, and `G(S_k)` -/
 
-/-- Theorem 4(a) (`\label{thm:mc_properties}`, `main.tex:234-237`):
+/-- Theorem 4(a) (`main.tex:234-237`):
 for `k > 0` and any `k`-simplex `σ`,
 `\|H\ket{\sigma}\|_1 = 1 + \frac{1}{n}(\deg(\sigma) - d_{\mathrm{up}}(\sigma) - k - 1)`. -/
 theorem colOneNormH_eq {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
@@ -231,7 +231,7 @@ theorem colOneNormH_pos_of_upDegree_add_lt {n k : ℕ} (Γ : PreAbstractSimplici
   rw [heq]
   exact div_pos hnum hn_pos
 
-/-- Theorem 4(b) (`\label{thm:mc_properties}`, `main.tex:238-245`, repaired):
+/-- Theorem 4(b) (`main.tex:238-245`, repaired):
 exact transition probabilities of the Markov chain `P` (with the corrected `\sigma = \tau`
 numerator `n - d_{\mathrm{up}}(\sigma) - k - 1` matching the proof at `main.tex:264`, valid
 whenever `d_{\mathrm{up}}(\sigma) + k + 1 < n`). -/
@@ -286,7 +286,7 @@ theorem transitionMatrix_eq {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin 
 /-- Counterexample to the literal `\sigma = \tau` numerator `n - d_{\mathrm{up}}(\sigma) - k`
 printed in Theorem 4(b) (`main.tex:242`): on `n = 3, k = 1` with a single edge `{0, 1}`,
 `P_{\sigma\sigma} = 1`, whereas the literal formula gives `(3 - 0 - 1) / (3 + 0 - 0 - 1 - 1) = 2`.
-See `Papers/arxiv_2509_16171/README.md` (`## Formalization Notes`). -/
+See `README.md` (`## Formalization Notes`). -/
 theorem transitionMatrix_literal_formula_counterexample :
     ∃ (Γ : PreAbstractSimplicialComplex (Fin 3)) (σ : KSimplex Γ 1),
       upDegree Γ σ.val + 1 + 1 < 3 ∧
@@ -325,7 +325,7 @@ theorem transitionMatrix_literal_formula_counterexample :
     simp [hup, hdeg]
     norm_num
 
-/-- Theorem 4(c), general case (`\label{thm:mc_properties}`, `main.tex:246`):
+/-- Theorem 4(c), general case (`main.tex:246`):
 every `k`-simplex has degree at most `(n - k - 1)(k + 1)` in `G(S_k)`. -/
 theorem simplexDeg_le_general {n k : ℕ} (Γ : PreAbstractSimplicialComplex (Fin n))
     (σ : KSimplex Γ k) :
@@ -419,7 +419,7 @@ theorem maxSimplexDeg_le_general {n k : ℕ} (Γ : PreAbstractSimplicialComplex 
     maxSimplexDeg Γ k ≤ (n - k - 1) * (k + 1) :=
   maxSimplexDeg_le_of_forall Γ fun σ ↦ simplexDeg_le_general Γ σ
 
-/-- Theorem 4(c), clique complex case (`\label{thm:mc_properties}`, `main.tex:246`):
+/-- Theorem 4(c), clique complex case (`main.tex:246`):
 for the clique complex of a graph `G` on `n` vertices, every `k`-simplex has degree at most
 `n - k - 1` in `G(S_k)`. -/
 theorem simplexDeg_le_cliqueComplex {n k : ℕ} (G : SimpleGraph (Fin n))

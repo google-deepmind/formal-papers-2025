@@ -63,7 +63,7 @@ matrix PSD cones for *Convex semidefinite tensor optimization and quantum entang
 ## Source correspondence
 
 Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`):
-- `\label{eq.psdt}`, `\label{eq.sepstate}`: `Papers.arxiv_2511_05258.realPsdtCone`,
+- Eq. (1), Eq. (2): `Papers.arxiv_2511_05258.realPsdtCone`,
   `Papers.arxiv_2511_05258.hermPsdtCone`, `Papers.arxiv_2511_05258.separableStates`,
   `Papers.arxiv_2511_05258.separableStates_eq_convexHull_pure`.
 - Section 1 (`m = 1` unipartite reduction): `Papers.arxiv_2511_05258.unipartiteSymmEquiv`,
@@ -71,13 +71,13 @@ Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`):
   `Papers.arxiv_2511_05258.mem_realPsdtCone_unipartite_iff`,
   `Papers.arxiv_2511_05258.mem_hermPsdtCone_unipartite_iff`,
   `Papers.arxiv_2511_05258.mem_separableStates_unipartite_iff`.
-- `\label{prop.compact}`: `Papers.arxiv_2511_05258.IsCompactFactorizationSizeReal`,
+- Proposition 1: `Papers.arxiv_2511_05258.IsCompactFactorizationSizeReal`,
   `Papers.arxiv_2511_05258.IsCompactFactorizationSizeHerm`,
   `Papers.arxiv_2511_05258.isCompactFactorizationSizeReal_finrank`,
   `Papers.arxiv_2511_05258.isCompactFactorizationSizeHerm_finrank`,
   `Papers.arxiv_2511_05258.exists_compactFactorizationSize_real`,
   `Papers.arxiv_2511_05258.exists_compactFactorizationSize_herm`.
-- `\label{eq.lift}`, `\label{rmk.sdp}`:
+- Eq. (3), Remark 2:
   `Papers.arxiv_2511_05258.RealLiftSpace`, `Papers.arxiv_2511_05258.HermLiftSpace`,
   `Papers.arxiv_2511_05258.realLiftMap`, `Papers.arxiv_2511_05258.hermLiftMap`,
   `Papers.arxiv_2511_05258.contDiff_realLiftMap`,
@@ -90,7 +90,7 @@ Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder Kronecker
 
@@ -104,7 +104,7 @@ def realId {m : ℕ} (d : Fin m → ℕ) : RealTensorSpace d :=
 
 /-- Underlying matrix of `Papers.arxiv_2511_05258.realId d`. -/
 @[simp, grind =] lemma toMatrix_realId {m : ℕ} (d : Fin m → ℕ) :
-    (realId d).toMatrix = (1 : Matrix (TensorIdx d) (TensorIdx d) ℝ) := rfl
+    (realId d).toMatrix = (1 : Matrix (TensorIdx d) (TensorIdx d) ℝ) := by rfl
 
 /-- Complex Hermitian identity matrix in `HermTensorSpace d`. -/
 def hermId {m : ℕ} (d : Fin m → ℕ) : HermTensorSpace d :=
@@ -112,7 +112,7 @@ def hermId {m : ℕ} (d : Fin m → ℕ) : HermTensorSpace d :=
 
 /-- Underlying matrix of `Papers.arxiv_2511_05258.hermId d`. -/
 @[simp, grind =] lemma toMatrix_hermId {m : ℕ} (d : Fin m → ℕ) :
-    (hermId d).toMatrix = (1 : Matrix (TensorIdx d) (TensorIdx d) ℂ) := rfl
+    (hermId d).toMatrix = (1 : Matrix (TensorIdx d) (TensorIdx d) ℂ) := by rfl
 
 /-- Real Frobenius inner product with `realId d` extracts the matrix trace. -/
 @[simp] theorem inner_realId_left {m : ℕ} {d : Fin m → ℕ} (w : RealTensorSpace d) :
@@ -126,7 +126,7 @@ def hermId {m : ℕ} (d : Fin m → ℕ) : HermTensorSpace d :=
 
 /-- Expresses `maximallyMixedState d` in terms of `hermId d`. -/
 theorem maximallyMixedState_eq_smul_hermId {m : ℕ} (d : Fin m → ℕ) :
-    maximallyMixedState d = ((ambientDim d : ℝ)⁻¹) • hermId d := rfl
+    maximallyMixedState d = ((ambientDim d : ℝ)⁻¹) • hermId d := by rfl
 
 /-! ### Product-tensor zero, scaling, and norm-reduction lemmas -/
 
@@ -373,7 +373,8 @@ theorem isClosed_hull_range_hermProdTensor {m : ℕ} (d : Fin m → ℕ) :
 
 /-- Real positive-semidefinite tensor cone
 $\mathrm{PSDT}_{\mathbb{R}}(\mathbf{d}) = \mathrm{cone}\{ \bigotimes_k x_k x_k^\top \}$. -/
-noncomputable def realPsdtCone {m : ℕ} (d : Fin m → ℕ) : ProperCone ℝ (RealTensorSpace d) where
+@[expose] noncomputable def realPsdtCone {m : ℕ} (d : Fin m → ℕ) :
+    ProperCone ℝ (RealTensorSpace d) where
   toSubmodule := PointedCone.hull ℝ (Set.range (realProdTensor (d := d)))
   isClosed' := isClosed_hull_range_realProdTensor d
 
@@ -381,17 +382,18 @@ noncomputable def realPsdtCone {m : ℕ} (d : Fin m → ℕ) : ProperCone ℝ (R
 lemma realPsdtCone_def {m : ℕ} (d : Fin m → ℕ) :
     (realPsdtCone d : Set (RealTensorSpace d)) =
       (PointedCone.hull ℝ (Set.range (realProdTensor (d := d))) : Set (RealTensorSpace d)) :=
-  rfl
+  by rfl
 
 /-- Membership in `realPsdtCone d` means membership in `PointedCone.hull ℝ (Set.range
 realProdTensor)`. -/
 @[simp, grind =] lemma mem_realPsdtCone_iff {m : ℕ} {d : Fin m → ℕ} {w : RealTensorSpace d} :
     w ∈ realPsdtCone d ↔ w ∈ PointedCone.hull ℝ (Set.range (realProdTensor (d := d))) :=
-  .rfl
+  by exact .rfl
 
 /-- Complex Hermitian positive-semidefinite tensor cone
 $\mathrm{PSDT}_{\mathbb{C}}(\mathbf{d}) = \mathrm{cone}\{ \bigotimes_k x_k x_k^\dagger \}$. -/
-noncomputable def hermPsdtCone {m : ℕ} (d : Fin m → ℕ) : ProperCone ℝ (HermTensorSpace d) where
+@[expose] noncomputable def hermPsdtCone {m : ℕ} (d : Fin m → ℕ) :
+    ProperCone ℝ (HermTensorSpace d) where
   toSubmodule := PointedCone.hull ℝ (Set.range (hermProdTensor (d := d)))
   isClosed' := isClosed_hull_range_hermProdTensor d
 
@@ -399,13 +401,13 @@ noncomputable def hermPsdtCone {m : ℕ} (d : Fin m → ℕ) : ProperCone ℝ (H
 lemma hermPsdtCone_def {m : ℕ} (d : Fin m → ℕ) :
     (hermPsdtCone d : Set (HermTensorSpace d)) =
       (PointedCone.hull ℝ (Set.range (hermProdTensor (d := d))) : Set (HermTensorSpace d)) :=
-  rfl
+  by rfl
 
 /-- Membership in `hermPsdtCone d` means membership in `PointedCone.hull ℝ (Set.range
 hermProdTensor)`. -/
 @[simp, grind =] lemma mem_hermPsdtCone_iff {m : ℕ} {d : Fin m → ℕ} {w : HermTensorSpace d} :
     w ∈ hermPsdtCone d ↔ w ∈ PointedCone.hull ℝ (Set.range (hermProdTensor (d := d))) :=
-  .rfl
+  by exact .rfl
 
 /-- Every rank-one real product tensor lies in `realPsdtCone d`. -/
 theorem realProdTensor_mem_realPsdtCone {m : ℕ} {d : Fin m → ℕ}
@@ -457,18 +459,18 @@ theorem isSalient_hermPsdtCone {m : ℕ} (d : Fin m → ℕ) : (hermPsdtCone d).
 
 /-- Set of separable quantum states $\mathrm{Sep}(\mathbf{d}) = \{ \mathbf{y} \in
 \mathrm{PSDT}_{\mathbb{C}}(\mathbf{d}) \mid \mathrm{tr}(\mathbf{y}) = 1 \}$. -/
-def separableStates {m : ℕ} (d : Fin m → ℕ) : Set (HermTensorSpace d) :=
+@[expose] def separableStates {m : ℕ} (d : Fin m → ℕ) : Set (HermTensorSpace d) :=
   {y ∈ (hermPsdtCone d : Set (HermTensorSpace d)) | y.toMatrix.trace = 1}
 
 /-- Definitional formula for `Papers.arxiv_2511_05258.separableStates`. -/
 lemma separableStates_def {m : ℕ} (d : Fin m → ℕ) :
     separableStates d = {y ∈ (hermPsdtCone d : Set (HermTensorSpace d)) | y.toMatrix.trace = 1} :=
-  rfl
+  by rfl
 
 /-- Membership in `separableStates d` means membership in `hermPsdtCone d` and unit trace. -/
 @[simp, grind =] lemma mem_separableStates_iff {m : ℕ} {d : Fin m → ℕ} {y : HermTensorSpace d} :
     y ∈ separableStates d ↔ y ∈ hermPsdtCone d ∧ y.toMatrix.trace = 1 :=
-  .rfl
+  by exact .rfl
 
 /-- Every separable state is a density matrix (`separableStates d ⊆ densitySet`). -/
 theorem separableStates_subset_densitySet {m : ℕ} (d : Fin m → ℕ) :
@@ -748,7 +750,7 @@ theorem hermDensityProd_mem_separableStates {m : ℕ} {d : Fin m → ℕ}
 
 /-- A natural number `r` is a *compact factorization size* for `realPsdtCone d` if every element
 of `realPsdtCone d` admits a decomposition as a sum of at most `r` rank-one real product tensors. -/
-def IsCompactFactorizationSizeReal {m : ℕ} (d : Fin m → ℕ) (r : ℕ) : Prop :=
+@[expose] def IsCompactFactorizationSizeReal {m : ℕ} (d : Fin m → ℕ) (r : ℕ) : Prop :=
   ∀ w ∈ realPsdtCone d, ∃ x : Fin r → ∀ k, EuclideanSpace ℝ (Fin (d k)),
     w = ∑ i : Fin r, realProdTensor (x i)
 
@@ -757,12 +759,12 @@ lemma isCompactFactorizationSizeReal_def {m : ℕ} (d : Fin m → ℕ) (r : ℕ)
     IsCompactFactorizationSizeReal d r =
       (∀ w ∈ realPsdtCone d, ∃ x : Fin r → ∀ k, EuclideanSpace ℝ (Fin (d k)),
         w = ∑ i : Fin r, realProdTensor (x i)) :=
-  rfl
+  by rfl
 
 /-- A natural number `r` is a *compact factorization size* for `hermPsdtCone d` if every element
 of `hermPsdtCone d` admits a decomposition as a sum of at most `r` rank-one complex product
 tensors. -/
-def IsCompactFactorizationSizeHerm {m : ℕ} (d : Fin m → ℕ) (r : ℕ) : Prop :=
+@[expose] def IsCompactFactorizationSizeHerm {m : ℕ} (d : Fin m → ℕ) (r : ℕ) : Prop :=
   ∀ w ∈ hermPsdtCone d, ∃ x : Fin r → ∀ k, EuclideanSpace ℂ (Fin (d k)),
     w = ∑ i : Fin r, hermProdTensor (x i)
 
@@ -771,7 +773,7 @@ lemma isCompactFactorizationSizeHerm_def {m : ℕ} (d : Fin m → ℕ) (r : ℕ)
     IsCompactFactorizationSizeHerm d r =
       (∀ w ∈ hermPsdtCone d, ∃ x : Fin r → ∀ k, EuclideanSpace ℂ (Fin (d k)),
         w = ∑ i : Fin r, hermProdTensor (x i)) :=
-  rfl
+  by rfl
 
 private lemma mem_hull_subtype_of_mem_hull {E : Type*} [AddCommGroup E] [Module ℝ E]
     (W : Submodule ℝ E) {S : Set E} (hSW : S ⊆ (W : Set E)) {w : E}
@@ -945,7 +947,7 @@ noncomputable def realLiftMap {m : ℕ} (d : Fin m → ℕ) (r : ℕ) :
 
 /-- Definitional formula for `Papers.arxiv_2511_05258.realLiftMap`. -/
 lemma realLiftMap_def {m : ℕ} (d : Fin m → ℕ) (r : ℕ) (x : RealLiftSpace d r) :
-    realLiftMap d r x = ∑ i : Fin r, realProdTensor (fun k ↦ x i k) := rfl
+    realLiftMap d r x = ∑ i : Fin r, realProdTensor (fun k ↦ x i k) := by rfl
 
 /-- Complex smooth lifting map
 $\Psi(\mathbf{x}) = \sum_{i=1}^r \bigotimes_{k=1}^m x_{ik} x_{ik}^\dagger$ mapping
@@ -956,7 +958,7 @@ noncomputable def hermLiftMap {m : ℕ} (d : Fin m → ℕ) (r : ℕ) :
 
 /-- Definitional formula for `Papers.arxiv_2511_05258.hermLiftMap`. -/
 lemma hermLiftMap_def {m : ℕ} (d : Fin m → ℕ) (r : ℕ) (x : HermLiftSpace d r) :
-    hermLiftMap d r x = ∑ i : Fin r, hermProdTensor (fun k ↦ x i k) := rfl
+    hermLiftMap d r x = ∑ i : Fin r, hermProdTensor (fun k ↦ x i k) := by rfl
 
 private noncomputable def symmetrizeCLM (n : Type*) [Fintype n] :
     Matrix n n ℝ →L[ℝ] Matrix.SymmFrobenius n :=
@@ -1096,7 +1098,7 @@ theorem range_hermLiftMap_eq_hermPsdtCone {m : ℕ} {d : Fin m → ℕ} {r : ℕ
 /-! ### Unipartite reduction (`m = 1`) to matrix PSD cones and density matrices -/
 
 /-- Canonical index equivalence identifying `TensorIdx d` for `d : Fin 1 → ℕ` with `Fin (d 0)`. -/
-def unipartiteIdxEquiv (d : Fin 1 → ℕ) : TensorIdx d ≃ Fin (d 0) where
+@[expose] def unipartiteIdxEquiv (d : Fin 1 → ℕ) : TensorIdx d ≃ Fin (d 0) where
   toFun σ := σ 0
   invFun i k := Fin.cast (congrArg d (Fin.eq_zero k).symm) i
   left_inv σ := funext fun k ↦ by
@@ -1105,10 +1107,10 @@ def unipartiteIdxEquiv (d : Fin 1 → ℕ) : TensorIdx d ≃ Fin (d 0) where
   right_inv _ := rfl
 
 @[simp] lemma unipartiteIdxEquiv_apply (d : Fin 1 → ℕ) (σ : TensorIdx d) :
-    unipartiteIdxEquiv d σ = σ 0 := rfl
+    unipartiteIdxEquiv d σ = σ 0 := by rfl
 
 @[simp] lemma unipartiteIdxEquiv_symm_apply_zero (d : Fin 1 → ℕ) (i : Fin (d 0)) :
-    (unipartiteIdxEquiv d).symm i 0 = i := rfl
+    (unipartiteIdxEquiv d).symm i 0 = i := by rfl
 
 lemma unipartiteIdxEquiv_symm_apply_val (d : Fin 1 → ℕ) (i : Fin (d 0)) (k : Fin 1) :
     ((unipartiteIdxEquiv d).symm i k).1 = i.1 := by
@@ -1116,7 +1118,7 @@ lemma unipartiteIdxEquiv_symm_apply_val (d : Fin 1 → ℕ) (i : Fin (d 0)) (k :
 
 /-- Linear isometric equivalence identifying `RealTensorSpace d` (`m = 1`) with
 `Matrix.SymmFrobenius (Fin (d 0))`. -/
-noncomputable def unipartiteSymmEquiv (d : Fin 1 → ℕ) :
+@[expose] noncomputable def unipartiteSymmEquiv (d : Fin 1 → ℕ) :
     RealTensorSpace d ≃ₗᵢ[ℝ] Matrix.SymmFrobenius (Fin (d 0)) where
   toFun X := Matrix.SymmFrobenius.ofIsSymm
     (X.toMatrix.submatrix (unipartiteIdxEquiv d).symm (unipartiteIdxEquiv d).symm)
@@ -1153,7 +1155,7 @@ noncomputable def unipartiteSymmEquiv (d : Fin 1 → ℕ) :
 
 /-- Linear isometric equivalence identifying `HermTensorSpace d` (`m = 1`) with
 `Matrix.HermFrobenius (Fin (d 0))`. -/
-noncomputable def unipartiteHermEquiv (d : Fin 1 → ℕ) :
+@[expose] noncomputable def unipartiteHermEquiv (d : Fin 1 → ℕ) :
     HermTensorSpace d ≃ₗᵢ[ℝ] Matrix.HermFrobenius (Fin (d 0)) where
   toFun X := Matrix.HermFrobenius.ofIsHermitian
     (X.toMatrix.submatrix (unipartiteIdxEquiv d).symm (unipartiteIdxEquiv d).symm)
@@ -1249,5 +1251,10 @@ theorem mem_separableStates_unipartite_iff (d : Fin 1 → ℕ) (ρ : HermTensorS
   rw [mem_hermPsdtCone_unipartite_iff]
   change (Matrix.HermFrobenius.toMatrix (unipartiteHermEquiv d ρ)).PosSemidef
   exact (Matrix.posSemidef_submatrix_equiv (unipartiteIdxEquiv d).symm).mpr hpsd
+
+attribute [nolint defsWithUnderscore]
+  realId hermId realPsdtCone hermPsdtCone separableStates IsCompactFactorizationSizeReal
+  IsCompactFactorizationSizeHerm RealLiftSpace HermLiftSpace realLiftMap hermLiftMap
+  unipartiteIdxEquiv unipartiteSymmEquiv unipartiteHermEquiv
 
 end Papers.arxiv_2511_05258

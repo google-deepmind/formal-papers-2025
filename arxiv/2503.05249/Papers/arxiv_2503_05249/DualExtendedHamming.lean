@@ -106,6 +106,7 @@ theorem pair_negZZ_fixes_imp {n : ℕ} {q₁ q₂ : Fin n} (hne : q₁ ≠ q₂)
   cases h1 : y q₁ <;> cases h2 : y q₂ <;> simp [h1, h2] at heig ⊢ <;> norm_num at heig
 
 /-- Stabilizer generator `-ZZ` of the inner `[[2, 1, 0]]` CDR code. -/
+@[nolint defsWithUnderscore]
 noncomputable def cdrGen : Fin 1 → pauliQubitGroup 2 :=
   fun _ ↦ ⟨pauliNUnitary 2 (fun _ ↦ false) (fun _ ↦ true),
     pauliNUnitary_mem_pauliQubitGroup 2 _ _⟩
@@ -130,6 +131,7 @@ theorem cdrGen_linearIndependent (f : Fin 1 → ZMod 2)
   simpa using h0
 
 /-- Inner `[[2, 1, 0]]` complemented dual-rail (CDR) code (`S = ⟨-ZZ⟩`). -/
+@[nolint defsWithUnderscore]
 noncomputable def cdrCode : PauliStabilizerCode 2 :=
   PauliStabilizerCode.ofGenerators cdrGen cdrGen_mul_self cdrGen_commute cdrGen_linearIndependent
 
@@ -148,6 +150,7 @@ theorem cdrCode_finrank : Module.finrank ℂ cdrCode.codespace = 2 :=
     cdrGen_linearIndependent).2 (by decide)
 
 /-- Logical `X` operator `XX` of the inner CDR code. -/
+@[nolint defsWithUnderscore]
 noncomputable def cdrLogX : Fin 1 → pauliQubitGroup 2 :=
   fun _ ↦ ⟨pauliNUnitary 0 (fun _ ↦ true) (fun _ ↦ false),
     pauliNUnitary_mem_pauliQubitGroup 0 _ _⟩
@@ -157,6 +160,7 @@ theorem cdrLogX_def (i : Fin 1) :
       pauliNUnitary_mem_pauliQubitGroup 0 _ _⟩ := by rfl
 
 /-- Logical `Z` operator `ZI` of the inner CDR code. -/
+@[nolint defsWithUnderscore]
 noncomputable def cdrLogZ : Fin 1 → pauliQubitGroup 2 :=
   fun _ ↦ ⟨pauliNUnitary 0 (fun _ ↦ false) ![true, false],
     pauliNUnitary_mem_pauliQubitGroup 0 _ _⟩
@@ -265,6 +269,7 @@ section DualExtendedHammingCode
 
 /-- Canonical partition of `Fin (2 ^ (r + 1))` into left half `[0 .. 2^r - 1]` and right half
 `[2^r .. 2^{r+1} - 1]`. -/
+@[nolint defsWithUnderscore]
 def halfIdxEquiv (r : ℕ) : Fin (2 ^ r) ⊕ Fin (2 ^ r) ≃ Fin (2 ^ (r + 1)) where
   toFun
     | Sum.inl q => ⟨q.1, lt_of_lt_of_le q.2 (Nat.pow_le_pow_right (by decide) (Nat.le_succ r))⟩
@@ -299,10 +304,12 @@ theorem halfIdxEquiv_inl_ne_inr (r : ℕ) (q₁ q₂ : Fin (2 ^ r)) :
   omega
 
 /-- Left half restriction `[0 .. 2^r - 1]` of a vector indexed by `Fin (2 ^ (r + 1))`. -/
+@[nolint defsWithUnderscore]
 def leftHalf {r : ℕ} {α : Type*} (f : Fin (2 ^ (r + 1)) → α) : Fin (2 ^ r) → α :=
   fun q ↦ f (halfIdxEquiv r (Sum.inl q))
 
 /-- Right half restriction `[2^r .. 2^{r+1} - 1]` of a vector indexed by `Fin (2 ^ (r + 1))`. -/
+@[nolint defsWithUnderscore]
 def rightHalf {r : ℕ} {α : Type*} (f : Fin (2 ^ (r + 1)) → α) : Fin (2 ^ r) → α :=
   fun q ↦ f (halfIdxEquiv r (Sum.inr q))
 
@@ -332,6 +339,7 @@ theorem pauliWeight_half_split {r : ℕ} (x z : Fin (2 ^ (r + 1)) → Bool) :
   rfl
 
 /-- Combined outer `X`-mask lifted to both halves `[0..2^r-1]` and `[2^r..2^{r+1}-1]`. -/
+@[nolint defsWithUnderscore]
 def dualOuterX (r : ℕ) (i : Fin (r + 1)) (p : Fin (2 ^ (r + 1))) : Bool :=
   Sum.elim (outerXMask r i) (outerXMask r i) ((halfIdxEquiv r).symm p)
 
@@ -350,6 +358,7 @@ theorem rightHalf_dualOuterX (r : ℕ) (i : Fin (r + 1)) :
   ext q; simp [rightHalf, dualOuterX]
 
 /-- Combined outer `Z`-mask placed on the left half `[0..2^r-1]`. -/
+@[nolint defsWithUnderscore]
 def dualOuterZ (r : ℕ) (i : Fin (r + 1)) (p : Fin (2 ^ (r + 1))) : Bool :=
   Sum.elim (outerZMask r i) (fun _ ↦ false) ((halfIdxEquiv r).symm p)
 
@@ -368,6 +377,7 @@ theorem rightHalf_dualOuterZ (r : ℕ) (i : Fin (r + 1)) :
   ext q; simp [rightHalf, dualOuterZ]
 
 /-- Inner CDR `Z`-mask supported on pair `{q, q + 2^r}` of `Fin (2 ^ (r + 1))`. -/
+@[nolint defsWithUnderscore]
 def dualCDRZ (r : ℕ) (q : Fin (2 ^ r)) (p : Fin (2 ^ (r + 1))) : Bool :=
   decide (p = halfIdxEquiv r (Sum.inl q) ∨ p = halfIdxEquiv r (Sum.inr q))
 
@@ -389,6 +399,7 @@ theorem rightHalf_dualCDRZ (r : ℕ) (q : Fin (2 ^ r)) :
     (halfIdxEquiv r).injective.eq_iff]
 
 /-- Outer stabilizer generator `g_i` (`i < r + 1`) of Eqs. (7a)-(7b) on `2 ^ (r + 1)` qubits. -/
+@[nolint defsWithUnderscore]
 noncomputable def dualGenOuter (r : ℕ) (i : Fin (r + 1)) : pauliQubitGroup (2 ^ (r + 1)) :=
   ⟨pauliNUnitary 0 (dualOuterX r i) (dualOuterZ r i),
     pauliNUnitary_mem_pauliQubitGroup 0 _ _⟩
@@ -398,6 +409,7 @@ theorem dualGenOuter_def (r : ℕ) (i : Fin (r + 1)) :
       pauliNUnitary_mem_pauliQubitGroup 0 _ _⟩ := by rfl
 
 /-- Inner CDR stabilizer generator `-Z_q Z_{q + 2^r}` (`q < 2^r`) of Eq. (7c). -/
+@[nolint defsWithUnderscore]
 noncomputable def dualGenCDR (r : ℕ) (q : Fin (2 ^ r)) : pauliQubitGroup (2 ^ (r + 1)) :=
   ⟨pauliNUnitary 2 (fun _ ↦ false) (dualCDRZ r q),
     pauliNUnitary_mem_pauliQubitGroup 2 _ _⟩
@@ -407,6 +419,7 @@ theorem dualGenCDR_def (r : ℕ) (q : Fin (2 ^ r)) :
       pauliNUnitary_mem_pauliQubitGroup 2 _ _⟩ := by rfl
 
 /-- Complete generator family of the `[[2^{r+1}, 2^r - (r+1), 3]]` dual extended Hamming code. -/
+@[nolint defsWithUnderscore]
 noncomputable def dualCodeGen (r : ℕ) : Fin (r + 1 + 2 ^ r) → pauliQubitGroup (2 ^ (r + 1)) :=
   fun k ↦ Sum.elim (dualGenOuter r) (dualGenCDR r) (finSumFinEquiv.symm k)
 
@@ -544,6 +557,7 @@ theorem dualCodeGen_linearIndependent {r : ℕ} (hr : 1 ≤ r) (f : Fin (r + 1 +
 
 /-- The concatenated `[[2^{r+1}, 2^r - (r + 1), 3]]` quantum dual extended Hamming code (`1 ≤ r`).
 -/
+@[nolint defsWithUnderscore]
 noncomputable def dualCode (r : ℕ) (hr : 1 ≤ r) : PauliStabilizerCode (2 ^ (r + 1)) :=
   PauliStabilizerCode.ofGenerators (dualCodeGen r) (dualCodeGen_mul_self r)
     (dualCodeGen_commute hr) (dualCodeGen_linearIndependent hr)

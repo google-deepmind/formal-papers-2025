@@ -61,20 +61,20 @@ Zahtila, Doostan, and Darve (`arXiv:2509.12243v1`):
 
 ## Source correspondence
 
-- `sections/3-method.tex`, Section 3.1 (`sec:bf_id`, lines 6–50):
-  - Eq. (1) (`eq:id`): `idApprox`, `col_idApprox_eq_sum`.
-  - Eq. (2) (`eq:id2`) and Eq. (6): `bifidelityApprox`, `deterministicBifidelityID`,
+- `sections/3-method.tex`, Section 3.1 (lines 6–50):
+  - Eq. (1): `idApprox`, `col_idApprox_eq_sum`.
+  - Eq. (2) and Eq. (6): `bifidelityApprox`, `deterministicBifidelityID`,
     `col_deterministicBifidelityID_eq_sum`, `deterministicBifidelityID_col_basis`.
   - Eqs. (3)–(4) and Frobenius residual `‖L - L_r C_L‖_F` (lines 28–39): `permColMatrix`,
     `qrSkeleton`, `qrInterpCoeff`, `qrSkeleton_mul_qrInterpCoeff`, `idApprox_eq_of_qr_partition`,
     `idApprox_eq_of_colPivotedQR`, `frobenius_norm_mul_permColMatrix`,
     `sub_idApprox_qr_partition_eq`, `frobenius_sub_idApprox_qr_partition_eq`,
     `frobenius_sub_idApprox_colPivotedQR_eq`.
-  - Eq. (5) (`eq:hr`): `dataMatrix`, `skeletonMatrix`, `skeletonMatrix_dataMatrix`.
-- `sections/3-method.tex`, Section 3.3 (`sec:mmidmethod`, Eq. (10) / `eq:J`, lines 106–111):
+  - Eq. (5): `dataMatrix`, `skeletonMatrix`, `skeletonMatrix_dataMatrix`.
+- `sections/3-method.tex`, Section 3.3 (Eq. (11), lines 106–111):
   `eq_apply_iff_forall_permColMatrix_le`, `setOf_permColMatrix_argmax_eq_image`,
   `card_filter_permColMatrix_argmax`.
-- `sections/A-appendix.tex`, Appendix A (`app:deterministicid`, Algorithm 1 / `alg:deterministicid`,
+- `sections/A-appendix.tex`, Appendix A (Algorithm 1,
   lines 4–37): `deterministicBifidelityID`, `IsExactID`, `IsInterpRule`, `IsInterpolativeDecomp`,
   `idApprox_submatrix_basis_eq`.
 
@@ -95,7 +95,8 @@ section Operators
 
 /-- Parametric data matrix whose `j`-th column evaluates the vector-valued quantity of interest
 `v : ξ → m → ℝ` at the `j`-th parameter sample `pts j`. -/
-@[expose] def dataMatrix {ξ m n : Type*} (v : ξ → m → ℝ) (pts : n → ξ) : Matrix m n ℝ :=
+@[expose, nolint defsWithUnderscore]
+def dataMatrix {ξ m n : Type*} (v : ξ → m → ℝ) (pts : n → ξ) : Matrix m n ℝ :=
   Matrix.of fun i j ↦ v (pts j) i
 
 /-- Definitional formula for `dataMatrix`. -/
@@ -119,7 +120,8 @@ theorem dataMatrix_zero {ξ m n : Type*} (pts : n → ξ) :
 
 /-- Column-skeleton submatrix `A(:, J)` obtained by restricting `A : Matrix m n ℝ` to the basis
 column map `J : r → n`. -/
-@[expose] def skeletonMatrix {m n r : Type*} (A : Matrix m n ℝ) (J : r → n) : Matrix m r ℝ :=
+@[expose, nolint defsWithUnderscore]
+def skeletonMatrix {m n r : Type*} (A : Matrix m n ℝ) (J : r → n) : Matrix m r ℝ :=
   A.submatrix id J
 
 /-- Definitional formula for `skeletonMatrix`. -/
@@ -154,6 +156,7 @@ theorem mul_skeletonMatrix {mL mH n r : Type*} [Fintype mH] (T : Matrix mL mH �
     T * skeletonMatrix H J = skeletonMatrix (T * H) J := rfl
 
 /-- Single-fidelity interpolative decomposition approximation `skeletonMatrix A J * C`. -/
+@[nolint defsWithUnderscore]
 abbrev idApprox {m n r : Type*} [Fintype r] (A : Matrix m n ℝ) (J : r → n) (C : Matrix r n ℝ) :
     Matrix m n ℝ :=
   Matrix.idApprox A J C
@@ -178,7 +181,8 @@ theorem col_idApprox_eq_sum {m n r : Type*} [Fintype r] (A : Matrix m n ℝ) (J 
 
 /-- Bi-fidelity matrix synthesis `H_r * C_L` combining high-fidelity basis columns `H_r` with
 low-fidelity interpolation coefficients `C_L`. -/
-@[expose] def bifidelityApprox {mH n r : Type*} [Fintype r] (H_r : Matrix mH r ℝ)
+@[expose, nolint defsWithUnderscore]
+def bifidelityApprox {mH n r : Type*} [Fintype r] (H_r : Matrix mH r ℝ)
     (C_L : Matrix r n ℝ) : Matrix mH n ℝ :=
   H_r * C_L
 
@@ -194,7 +198,8 @@ theorem bifidelityApprox_apply {mH n r : Type*} [Fintype r] (H_r : Matrix mH r �
 
 /-- Deterministic bi-fidelity interpolative decomposition operator evaluating the high-fidelity
 model `vH` on the selected basis inputs `pts ∘ J` and reconstructing all columns via `C_L`. -/
-@[expose] def deterministicBifidelityID {ξ mH n r : Type*} [Fintype r] (vH : ξ → mH → ℝ)
+@[expose, nolint defsWithUnderscore]
+def deterministicBifidelityID {ξ mH n r : Type*} [Fintype r] (vH : ξ → mH → ℝ)
     (pts : n → ξ) (J : r → n) (C_L : Matrix r n ℝ) : Matrix mH n ℝ :=
   bifidelityApprox (skeletonMatrix (dataMatrix vH pts) J) C_L
 
@@ -224,6 +229,7 @@ theorem col_deterministicBifidelityID_eq_sum {ξ mH n r : Type*} [Fintype r] (vH
   ext i; simp [Finset.sum_apply, mul_comm]
 
 /-- Predicate asserting that `(J, C)` reconstructs `A` without error: `idApprox A J C = A`. -/
+@[nolint defsWithUnderscore]
 abbrev IsExactID {m n r : Type*} [Fintype r] (A : Matrix m n ℝ) (J : r → n) (C : Matrix r n ℝ) :
     Prop :=
   Matrix.IsExactID A J C
@@ -240,6 +246,7 @@ theorem isExactID_iff {m n r : Type*} [Fintype r] {A : Matrix m n ℝ} {J : r �
 
 /-- Predicate on a column map `J : r → n` and coefficient matrix `C : Matrix r n ℝ` asserting
 distinct basis indices, the identity submatrix `C(:, J) = 1`, and bounded entries `|C i j| ≤ 1`. -/
+@[nolint defsWithUnderscore]
 abbrev IsInterpRule {n r : Type*} [DecidableEq r] (J : r → n) (C : Matrix r n ℝ) : Prop :=
   Matrix.IsInterpRule J C
 
@@ -255,6 +262,7 @@ theorem isInterpRule_iff {n r : Type*} [DecidableEq r] {J : r → n} {C : Matrix
 
 /-- Predicate asserting that `(J, C)` is an exact interpolative decomposition of `A` with distinct
 basis columns, identity restriction `C(:, J) = 1`, and entrywise bound `|C i j| ≤ 1`. -/
+@[nolint defsWithUnderscore]
 abbrev IsInterpolativeDecomp {m n r : Type*} [Fintype r] [DecidableEq r] (A : Matrix m n ℝ)
     (J : r → n) (C : Matrix r n ℝ) : Prop :=
   Matrix.IsInterpolativeDecomp A J C
@@ -305,6 +313,7 @@ section ColumnPivotedQR
 
 /-- Permutation matrix `P` associated with `π : Equiv.Perm n`, with `(i, j)` entry equal to `1`
 when `i = π j` and `0` otherwise, so that `A * permColMatrix π` permutes columns via `π`. -/
+@[nolint defsWithUnderscore]
 abbrev permColMatrix {n : Type*} [DecidableEq n] (π : Equiv.Perm n) : Matrix n n ℝ :=
   Equiv.Perm.permMatrix ℝ π⁻¹
 
@@ -399,7 +408,8 @@ theorem card_filter_permColMatrix_argmax {N r : ℕ} (π : Equiv.Perm (Fin N)) (
   rw [Finset.card_image_of_injective Finset.univ hinj, Finset.card_fin]
 
 /-- Leading `mL × r` skeleton factor `Q_L * R11` of a column-partitioned QR factorization. -/
-@[expose] def qrSkeleton {mL : Type*} {r : ℕ} (Q_L : Matrix mL (Fin r) ℝ)
+@[expose, nolint defsWithUnderscore]
+def qrSkeleton {mL : Type*} {r : ℕ} (Q_L : Matrix mL (Fin r) ℝ)
     (R11 : Matrix (Fin r) (Fin r) ℝ) : Matrix mL (Fin r) ℝ :=
   Q_L * R11
 
@@ -416,7 +426,8 @@ theorem qrSkeleton_apply {mL : Type*} {r : ℕ} (Q_L : Matrix mL (Fin r) ℝ)
 /-- Partitioned QR interpolation matrix `[1 | R11⁻¹ * R12]` reindexed along `e.symm`, where
 `e : Fin r ⊕ Fin (N - r) ≃ Fin N` partitions the `N` columns into `r` basis columns and `N - r`
 remaining columns. -/
-@[expose] noncomputable def qrInterpCoeff {r N : ℕ} (R11 : Matrix (Fin r) (Fin r) ℝ)
+@[expose, nolint defsWithUnderscore]
+noncomputable def qrInterpCoeff {r N : ℕ} (R11 : Matrix (Fin r) (Fin r) ℝ)
     (R12 : Matrix (Fin r) (Fin (N - r)) ℝ) (e : Fin r ⊕ Fin (N - r) ≃ Fin N) :
     Matrix (Fin r) (Fin N) ℝ :=
   (Matrix.fromCols (1 : Matrix (Fin r) (Fin r) ℝ) (R11⁻¹ * R12)).submatrix id e.symm
@@ -481,7 +492,8 @@ theorem idApprox_eq_of_qr_partition {mL : Type*} {r N : ℕ} (Q_L : Matrix mL (F
 
 /-- Column-partition equivalence `Fin r ⊕ Fin (N - r) ≃ Fin N` induced by `hr : r ≤ N` and a column
 pivot permutation `π : Equiv.Perm (Fin N)`, mapping `Sum.inl j` to `π (Fin.castLE hr j)`. -/
-@[expose] def qrColEquiv {r N : ℕ} (hr : r ≤ N) (π : Equiv.Perm (Fin N)) :
+@[expose, nolint defsWithUnderscore]
+def qrColEquiv {r N : ℕ} (hr : r ≤ N) (π : Equiv.Perm (Fin N)) :
     Fin r ⊕ Fin (N - r) ≃ Fin N :=
   (finSumFinEquiv.trans (finCongr (Nat.add_sub_of_le hr))).trans π
 

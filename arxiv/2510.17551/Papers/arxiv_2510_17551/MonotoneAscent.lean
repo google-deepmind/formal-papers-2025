@@ -56,7 +56,7 @@ Section 4.1 (part 1) of Benjamin Marsh, *The Algorithmic Geometry of Decompressi
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology
@@ -91,7 +91,7 @@ end ModelUnfoldHelpers
 /-- A depth-indexed gas policy `pol : ℝ → G` has **monotone inert fraction along ascent**
 (`ass:FI-monotone`) if deeper holds carry at least as large an inert fraction:
 `z_a < z_b → F_I(pol z_a) ≤ F_I(pol z_b)`. -/
-def IsMonotoneInertPolicy {G : Type*} (m : DecompressionModel G) (pol : ℝ → G) : Prop :=
+@[expose] def IsMonotoneInertPolicy {G : Type*} (m : DecompressionModel G) (pol : ℝ → G) : Prop :=
   ∀ ⦃z_a z_b : ℝ⦄, z_a < z_b → m.inertFrac (pol z_a) ≤ m.inertFrac (pol z_b)
 
 /-- Defining formula for `IsMonotoneInertPolicy`. -/
@@ -102,7 +102,8 @@ theorem isMonotoneInertPolicy_def {G : Type*} (m : DecompressionModel G) (pol : 
 @[simp, grind =]
 theorem isMonotoneInertPolicy_iff {G : Type*} (m : DecompressionModel G) (pol : ℝ → G) :
     IsMonotoneInertPolicy m pol ↔
-      ∀ ⦃z_a z_b : ℝ⦄, z_a < z_b → m.inertFrac (pol z_a) ≤ m.inertFrac (pol z_b) := Iff.rfl
+      ∀ ⦃z_a z_b : ℝ⦄, z_a < z_b → m.inertFrac (pol z_a) ≤ m.inertFrac (pol z_b) := by
+  rw [isMonotoneInertPolicy_def m]
 
 /-- Equivalently (`ass:FI-monotone`), a depth-indexed gas policy has monotone inert fraction with
 depth if and only if its oxygen fraction `F_{O_2}(pol z)` is nondecreasing along ascent. -/
@@ -155,7 +156,7 @@ theorem inspiredInert_mono_of_monotoneInertPolicy {G : Type*} (m : Decompression
 /-- Affine single-compartment tissue flow `C(x) = q + (x - q) * exp(-k * τ)` over a constant
 segment with rate constant `k`, inspired inert pressure `q = P_∞`, duration `τ`, and incoming
 tissue tension `x` (`lem:swap-terminal`). -/
-noncomputable def segmentFlow (k q τ x : ℝ) : ℝ :=
+@[expose] noncomputable def segmentFlow (k q τ x : ℝ) : ℝ :=
   q + (x - q) * Real.exp (-k * τ)
 
 /-- Defining formula for `segmentFlow`. -/
@@ -259,14 +260,14 @@ section DwellBlocks
 variable {G : Type*} (m : DecompressionModel G)
 
 /-- Constant inspired inert partial pressure `P_∞(g, z)` of a dwell block `blk`. -/
-def blockInspired (blk : DwellBlock G) : ℝ := m.inspiredInert blk.gas blk.depth
+@[expose] def blockInspired (blk : DwellBlock G) : ℝ := m.inspiredInert blk.gas blk.depth
 
 /-- Defining formula for `blockInspired`. -/
 theorem blockInspired_def (blk : DwellBlock G) :
     blockInspired m blk = m.inspiredInert blk.gas blk.depth := rfl
 
 /-- Tissue state vector `P_blk(t; P)` at elapsed time `t` inside constant block `blk`. -/
-noncomputable def blockTrajectory (blk : DwellBlock G) (t : ℝ)
+@[expose] noncomputable def blockTrajectory (blk : DwellBlock G) (t : ℝ)
     (P : EuclideanSpace ℝ (Fin m.n)) : EuclideanSpace ℝ (Fin m.n) :=
   WithLp.toLp 2 (fun i ↦ segmentFlow (m.rateConst i) (blockInspired m blk) t (P i))
 
@@ -277,11 +278,12 @@ theorem blockTrajectory_apply (blk : DwellBlock G) (t : ℝ) (P : EuclideanSpace
 
 @[simp]
 theorem blockTrajectory_zero (blk : DwellBlock G) (P : EuclideanSpace ℝ (Fin m.n)) :
-    blockTrajectory m blk 0 P = P := by ext i; simp
+    blockTrajectory m blk 0 P = P := by
+  ext i; rw [blockTrajectory_apply m blk]; simp
 
 /-- Terminal tissue state flow `C_blk(P)` after executing constant dwell block `blk` from `P`
 (`prop:safe-offgas-exchange`). -/
-noncomputable def blockFlow (blk : DwellBlock G) (P : EuclideanSpace ℝ (Fin m.n)) :
+@[expose] noncomputable def blockFlow (blk : DwellBlock G) (P : EuclideanSpace ℝ (Fin m.n)) :
     EuclideanSpace ℝ (Fin m.n) :=
   blockTrajectory m blk blk.dur P
 
@@ -295,7 +297,7 @@ theorem blockFlow_apply (blk : DwellBlock G) (P : EuclideanSpace ℝ (Fin m.n)) 
 
 /-- Integrated oversaturation risk `I_blk(P)` accrued over constant dwell block `blk` from `P`
 (`prop:safe-offgas-exchange`). -/
-noncomputable def blockRisk (blk : DwellBlock G) (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
+@[expose] noncomputable def blockRisk (blk : DwellBlock G) (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
   ∑ i : Fin m.n, ∫ t in (0 : ℝ)..blk.dur,
     m.phi i (m.normOversat i blk.depth (blockTrajectory m blk t P i))
 
@@ -432,13 +434,13 @@ theorem safe_offgas_exchange_with_suffix {A B : DwellBlock G}
     (blockFlow_mem_nonnegOrthant m hz_b hτ_b hP_nn)) hterm)
 
 /-- Terminal state after executing a finite sequence `blocks` of constant dwell blocks from `P`. -/
-noncomputable def blockListFlow :
+@[expose] noncomputable def blockListFlow :
     List (DwellBlock G) → EuclideanSpace ℝ (Fin m.n) → EuclideanSpace ℝ (Fin m.n)
   | [], P => P
   | blk :: rest, P => blockListFlow rest (blockFlow m blk P)
 
 /-- Total running stress plus `lam`-weighted terminal cost `Ψ` over a fixed suffix `blocks`. -/
-noncomputable def blockListCost (blocks : List (DwellBlock G)) (lam : ℝ)
+@[expose] noncomputable def blockListCost (blocks : List (DwellBlock G)) (lam : ℝ)
     (P : EuclideanSpace ℝ (Fin m.n)) : ℝ :=
   match blocks with
   | [] => lam * m.psi P
@@ -497,21 +499,21 @@ section BidirectionalEvaluation
 variable {G : Type*} [MeasurableSpace G] {m : DecompressionModel G}
 
 /-- Inspired inert partial pressure along a bidirectional decompression profile `p` at time `t`. -/
-def bidirectionalProfileInput (p : BidirectionalProfile m) (t : ℝ) : ℝ :=
+@[expose] def bidirectionalProfileInput (p : BidirectionalProfile m) (t : ℝ) : ℝ :=
   m.inspiredInert (p.g t) (p.z t)
 
 /-- Tissue inert gas pressure trajectory along a bidirectional profile `p` at time `t`. -/
-noncomputable def bidirectionalProfileState (p : BidirectionalProfile m) (t : ℝ) :
+@[expose] noncomputable def bidirectionalProfileState (p : BidirectionalProfile m) (t : ℝ) :
     EuclideanSpace ℝ (Fin m.n) :=
   m.tissuePath (bidirectionalProfileInput p) t
 
 /-- Total accumulated running plus terminal risk `R(p)` of a bidirectional profile `p`. -/
-noncomputable def bidirectionalTotalRisk (p : BidirectionalProfile m) : ℝ :=
+@[expose] noncomputable def bidirectionalTotalRisk (p : BidirectionalProfile m) : ℝ :=
   (∫ t in (0 : ℝ)..p.horizon, m.runningPenalty (p.z t) (bidirectionalProfileState p t)) +
     m.psi (bidirectionalProfileState p p.horizon)
 
 /-- Scalarized objective `J_λ(p) = T(p) + λ R(p)` of a bidirectional profile `p`. -/
-noncomputable def bidirectionalScalarCost (p : BidirectionalProfile m) (lam : ℝ) : ℝ :=
+@[expose] noncomputable def bidirectionalScalarCost (p : BidirectionalProfile m) (lam : ℝ) : ℝ :=
   p.horizon + lam * bidirectionalTotalRisk p
 
 @[simp]
@@ -634,7 +636,7 @@ noncomputable def redescentModel : DecompressionModel Unit where
       PiLp.norm_apply_le (P - Q) (0 : Fin 1)).locallyLipschitz.locallyLipschitzOn
   hpsi_mono := fun _ _ _ hPQ ↦ hPQ 0
 
-instance instNeZeroRedescentN : NeZero redescentModel.n := ⟨Nat.one_ne_zero⟩
+scoped instance instNeZeroRedescentN : NeZero redescentModel.n := ⟨Nat.one_ne_zero⟩
 
 private lemma rm_pSurf : redescentModel.pSurf = 1 := rfl
 private lemma rm_gamma : redescentModel.gamma = 1 := rfl

@@ -19,22 +19,22 @@ public import Papers.arxiv_2504_14730.GaussianInit
 
 This module formalizes the projected gradient operator, positivity step-size upper bound
 $\mu^{\mathrm{ub}}$, dyadic backtracking line search, and $K$-iteration invariants of Algorithm 3
-(`\label{alg:one-step-GD}`) in Section 4, together with the end-to-end optimal noise algorithm
-pipeline of Algorithm 1 (`\label{alg:optimal_noise}`) in Section 1 of Gilani et al.
+(`alg:one-step-GD`) in Section 4, together with the end-to-end optimal noise algorithm
+pipeline of Algorithm 1 (`alg:optimal_noise`) in Section 1 of Gilani et al.
 (`arXiv:2504.14730v1`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.14730».precondGrad`, `projectedGrad`, `pgdCandidate`,
+- `Papers.arxiv_2504_14730.precondGrad`, `projectedGrad`, `pgdCandidate`,
   `mulVec_pgdCandidate_eq`, `dotProduct_grad_pgdCandidate_sub`, `posIndices`, `stepSizeUB`,
   `exists_pos_of_row0_pos_of_ne_zero`, `pgdCandidate_nonneg`, `pgdCandidate_pos`,
   `exists_pgdCandidate_eq_zero_at_stepSizeUB`: projected gradient, affine constraint preservation,
   first-order descent, positivity bound $\mu^{\mathrm{ub}}$, and strict interior preservation.
-- `Papers.«arxiv-2504.14730».dyadicStepGrid`, `backtrackingStep`, `algOneStepGD`, `algGDLoop`,
+- `Papers.arxiv_2504_14730.dyadicStepGrid`, `backtrackingStep`, `algOneStepGD`, `algGDLoop`,
   `algGDLoop_pos`, `mulVec_algGDLoop_eq`, `contConstraint_invariant_algGDLoop`,
   `discConstraint_invariant_algGDLoop`, `obj_backtrackingStep_le`,
   `exists_strict_descent_algGDLoop_witness`: Algorithm 3 loop, $K$-step invariants, and witness.
-- `Papers.«arxiv-2504.14730».worstCaseShiftIndex`, `rdpFiniteObj`, `rdpFiniteGrad`,
+- `Papers.arxiv_2504_14730.worstCaseShiftIndex`, `rdpFiniteObj`, `rdpFiniteGrad`,
   `rdpAlphaUpdate`, `noiseConstraintMatrix`, `algOptimalNoise`,
   `algOptimalNoise_invariants`, `algOptimalNoise_continuous_dp`, `algOptimalNoise_discrete_dp`:
   Algorithm 1 end-to-end optimal noise distribution pipeline, feasibility/variance preservation,
@@ -43,9 +43,9 @@ pipeline of Algorithm 1 (`\label{alg:optimal_noise}`) in Section 1 of Gilani et 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2504.14730v1`):
-- Algorithm 1 (`\label{alg:optimal_noise}`, `main.tex:159-178, 684`): `algOptimalNoise`,
+- Algorithm 1 (`alg:optimal_noise`, `main.tex:159-178, 684`): `algOptimalNoise`,
   `algOptimalNoise_invariants`, `algOptimalNoise_continuous_dp`, `algOptimalNoise_discrete_dp`.
-- Projected gradient, $\mu^{\mathrm{ub}}$, and Algorithm 3 (`\label{alg:one-step-GD}`,
+- Projected gradient, $\mu^{\mathrm{ub}}$, and Algorithm 3 (`alg:one-step-GD`,
   `main.tex:595-664, 876-884`): `precondGrad`, `projectedGrad`, `mulVec_projectedGrad`,
   `dotProduct_projectedGrad_right`, `pgdCandidate`, `mulVec_pgdCandidate_eq`,
   `dotProduct_grad_pgdCandidate_sub`, `exists_pos_of_row0_pos_of_ne_zero`, `posIndices`,
@@ -66,18 +66,21 @@ section ProjectedGradientAndStepBound
 
 /-- Preconditioned gradient $\mathbf{g} = \mathbf{M}^{-1}\nabla_{\mathbf{p}} f$ in scaled
 coordinates. -/
+@[nolint defsWithUnderscore]
 noncomputable def precondGrad {N : ℕ} (p grad : Fin (N + 1) → ℝ) : Fin (N + 1) → ℝ :=
   precondInvMatrix p *ᵥ grad
 
 /-- Orthogonal projection
 $\mathbf{g}^{\mathrm{proj}} = \mathbf{g} - \mathbf{B}^+\mathbf{B}\mathbf{g}$ onto
 $\ker(\mathbf{B})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def projectedGrad {N : ℕ} (B : Matrix (Fin 2) (Fin (N + 1)) ℝ)
     (g : Fin (N + 1) → ℝ) : Fin (N + 1) → ℝ :=
   g - (moorePenroseRightInverse B * B) *ᵥ g
 
 /-- Candidate iterate $\hat{\mathbf{p}}(\mu) = \mathbf{M}^{-1}(\mathbf{1} - \mu\mathbf{v})$ along
 direction $\mathbf{v}$ with step size $\mu$. -/
+@[nolint defsWithUnderscore]
 noncomputable def pgdCandidate {N : ℕ} (p v : Fin (N + 1) → ℝ) (μ : ℝ) : Fin (N + 1) → ℝ :=
   precondInvMatrix p *ᵥ ((fun _ ↦ (1 : ℝ)) - μ • v)
 
@@ -190,6 +193,7 @@ theorem exists_pos_of_row0_pos_of_ne_zero {N : ℕ} {A : Matrix (Fin 2) (Fin (N 
   exact hsum_neg.ne hrow0
 
 /-- Finite index set $\{i \in \{0, \dots, N\} \mid v_i > 0\}$ of strictly positive coordinates. -/
+@[nolint defsWithUnderscore]
 noncomputable def posIndices {N : ℕ} (v : Fin (N + 1) → ℝ) : Finset (Fin (N + 1)) :=
   have _ := Classical.propDecidable
   Finset.univ.filter fun i ↦ 0 < v i
@@ -205,6 +209,7 @@ lemma posIndices_eq_empty_iff {N : ℕ} {v : Fin (N + 1) → ℝ} :
 
 /-- Positivity step-size upper bound $\mu^{\mathrm{ub}} = \min_{v_i > 0} \frac{1}{v_i}$,
 defaulting to $1$ when $v$ has no strictly positive coordinates. -/
+@[nolint defsWithUnderscore]
 noncomputable def stepSizeUB {N : ℕ} (v : Fin (N + 1) → ℝ) : ℝ :=
   if h : (posIndices v).Nonempty then (posIndices v).inf' h fun i ↦ 1 / v i else 1
 
@@ -292,6 +297,7 @@ section BacktrackingAndGDLoop
 
 /-- Eleven-point dyadic backtracking step-size grid
 $[\mu^{\mathrm{ub}}, \mu^{\mathrm{ub}}/2, \dots, \mu^{\mathrm{ub}}/2^{10}]$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dyadicStepGrid (μ_ub : ℝ) : List ℝ :=
   (List.range 11).map fun m ↦ μ_ub / (2 : ℝ) ^ m
 
@@ -304,12 +310,14 @@ private noncomputable def btFoldStep {N : ℕ} (obj : (Fin (N + 1) → ℝ) → 
 
 /-- Backtracking line search step selecting the strictly positive dyadic candidate achieving the
 smallest objective value below `obj p`, or retaining `p` if none improves. -/
+@[nolint defsWithUnderscore]
 noncomputable def backtrackingStep {N : ℕ} (obj : (Fin (N + 1) → ℝ) → ℝ)
     (p g_proj : Fin (N + 1) → ℝ) : Fin (N + 1) → ℝ :=
   ((dyadicStepGrid (stepSizeUB g_proj)).foldl (btFoldStep obj p g_proj) (p, obj p)).1
 
 /-- One iteration of preconditioned projected gradient descent with dyadic backtracking line search
 and periodic parameter update whenever `k % T = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def algOneStepGD {N : ℕ} (A : Matrix (Fin 2) (Fin (N + 1)) ℝ)
     (obj : ℝ → (Fin (N + 1) → ℝ) → ℝ)
     (gradObj : ℝ → (Fin (N + 1) → ℝ) → (Fin (N + 1) → ℝ))
@@ -321,6 +329,7 @@ noncomputable def algOneStepGD {N : ℕ} (A : Matrix (Fin 2) (Fin (N + 1)) ℝ)
 
 /-- $K$-iteration loop of preconditioned projected gradient descent executing steps
 $k = 1, \dots, K$ from initial pair $(p_0, \alpha_0)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def algGDLoop {N : ℕ} (A : Matrix (Fin 2) (Fin (N + 1)) ℝ)
     (obj : ℝ → (Fin (N + 1) → ℝ) → ℝ)
     (gradObj : ℝ → (Fin (N + 1) → ℝ) → (Fin (N + 1) → ℝ))
@@ -604,11 +613,13 @@ section OptimalNoiseAlgorithm
 
 /-- Finite-dimensional worst-case Hellinger objective
 $\max_{t \in \{1, \dots, M\}} g_\alpha(\mathbf{p}, t)$ over positive integer shifts. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdpFiniteObj (N : ℕ) {M : ℕ} (hM : 1 ≤ M) (r α : ℝ)
     (p : Fin (N + 1) → ℝ) : ℝ :=
   (Finset.Icc 1 M).sup' (Finset.nonempty_Icc.mpr hM) (gObjUnrestricted N r α p)
 
 /-- Inner-maximization shift $t^* \in \{1, \dots, M\}$ attaining `rdpFiniteObj`. -/
+@[nolint defsWithUnderscore]
 noncomputable def worstCaseShiftIndex (N : ℕ) {M : ℕ} (hM : 1 ≤ M) (r α : ℝ)
     (p : Fin (N + 1) → ℝ) : ℕ :=
   Classical.choose (Finset.exists_mem_eq_sup' (Finset.nonempty_Icc.mpr hM)
@@ -625,6 +636,7 @@ theorem worstCaseShiftIndex_spec (N : ℕ) {M : ℕ} (hM : 1 ≤ M) (r α : ℝ)
     (gObjUnrestricted N r α p))
 
 /-- Coordinate gradient of $q \mapsto g_\alpha(q, t^*)$ at the active worst-case shift $t^*$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdpFiniteGrad (N : ℕ) {M : ℕ} (hM : 1 ≤ M) (r α : ℝ)
     (p : Fin (N + 1) → ℝ) (i : Fin (N + 1)) : ℝ :=
   let t_star := worstCaseShiftIndex N hM r α p
@@ -633,11 +645,13 @@ noncomputable def rdpFiniteGrad (N : ℕ) {M : ℕ} (hM : 1 ≤ M) (r α : ℝ)
 /-- Periodic Newton $\alpha$-update on the moments accountant objective
 $\alpha \mapsto \frac{N_c}{\alpha - 1} \log g_\alpha(\mathbf{p}) +
 \frac{\log(1/\delta)}{\alpha - 1}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rdpAlphaUpdate (N : ℕ) {M : ℕ} (hM : 1 ≤ M) (r : ℝ) (N_c : ℕ) (δ : ℝ)
     (p : Fin (N + 1) → ℝ) (α : ℝ) : ℝ :=
   newtonAlphaStep (fun a ↦ momentsAccountantAlphaObj (rdpFiniteObj N hM r a p) N_c δ a) α
 
 /-- Domain-dispatched linear constraint matrix $\mathbf{A}$ for continuous or discrete noise. -/
+@[nolint defsWithUnderscore]
 noncomputable def noiseConstraintMatrix (kind : NoiseDomainType) (N : ℕ) (r Δ : ℝ) :
     Matrix (Fin 2) (Fin (N + 1)) ℝ := match kind with
   | .continuous => contConstraintMatrix N r Δ | .discrete => discConstraintMatrix N r
@@ -645,6 +659,7 @@ noncomputable def noiseConstraintMatrix (kind : NoiseDomainType) (N : ℕ) (r Δ
 /-- End-to-end optimal noise distribution algorithm combining Gaussian CDF variance bisection
 initialization with $K$ iterations of preconditioned projected gradient descent and periodic
 Newton $\alpha$-updates. -/
+@[nolint defsWithUnderscore]
 noncomputable def algOptimalNoise (kind : NoiseDomainType) (N : ℕ) {M : ℕ} (hM : 1 ≤ M)
     (r Δ σ : ℝ) (N_c : ℕ) (δ : ℝ) (k_init T K : ℕ) : (Fin (N + 1) → ℝ) × ℝ :=
   let p₀ := algInitWeights kind N r Δ σ k_init

@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 # Topology-Angle Uniqueness and Algebraic Residue Extraction
 
 This module formalizes Proposition 3.2 and the algebraic / `L²`-smallness
-Fourier-coefficient extraction lemmas for Theorem 3.3:
+Fourier-coefficient extraction lemmas for Theorem 3.4:
 1. Under pairwise rational independence of radial edge lengths `l_j`, equality of the
    characteristic functions `\Phi^1(z) = \Phi^2(z)` (or `\Phi_{aligned}^1(z) = \Phi_{aligned}^2(z)`,
    or `-𝒦^1(z) = -𝒦^2(z)`) on the edge-scaled spectral lattice
@@ -29,14 +29,14 @@ Fourier-coefficient extraction lemmas for Theorem 3.3:
    uniquely determines the extended outer edge lengths `\bar{l}_j^1 = \bar{l}_j^2` and hence
    the inter-edge angles `\theta_j^1 = \theta_j^2`.
 2. Algebraic extraction of imaginary and real parts from the quadratic Fourier-coefficient
-   residue system `\eqref{3.16}` yields unconditional uniqueness of `\mathrm{Im}(q_j)` a.e.
+   residue system Eq. (3.14) yields unconditional uniqueness of `\mathrm{Im}(q_j)` a.e.
    on `(0, l_j]` and full uniqueness `q_j^1 = q_j^2` a.e. under non-resonance or the sharp
    `L²`-smallness bound `∫_0^{l_j} ‖q_j^σ(x)‖^2 dx < π^2 / (8 l_j)`.
 -/
 
 namespace Papers.arxiv_2506_22322
 
-@[expose] public section
+public section
 
 open scoped ComplexConjugate
 open Filter Topology MeasureTheory Set
@@ -44,7 +44,7 @@ open Filter Topology MeasureTheory Set
 /-! ### Pairwise Incommensurable Edge Lengths and Spectral Non-Vanishing -/
 
 /-- Pairwise rational independence (`l_i / l_j ∉ ℚ` for `i ≠ j`) of the radial edge lengths. -/
-def PairwiseIncommensurable {m : ℕ} (l : Fin m → ℝ) : Prop :=
+@[expose, nolint defsWithUnderscore] def PairwiseIncommensurable {m : ℕ} (l : Fin m → ℝ) : Prop :=
   ∀ i j : Fin m, i ≠ j → Irrational (l i / l j)
 
 /-- At `z = nπ / l_j`, the radial sine factor `sin(z l_j)` vanishes. -/
@@ -128,29 +128,45 @@ private lemma cos_pi_sq_div_ne_cos_two_pi_sq_div {L : ℝ} (hL : 0 < L)
     rcases hcos with ⟨k, hk⟩
     exact irrational_div_pi_false_of_nat_mul_eq hL hpi 1 one_pos k (by simpa [α] using hk)
 
-private lemma one_add_cos_pi_sq_div_ne_zero {L : ℝ} (hL : 0 < L)
-    (hpi : Irrational (L / Real.pi)) :
-    1 + Complex.cos ((Real.pi ^ 2 / L : ℝ) : ℂ) ≠ 0 := by
-  intro heq
-  have hcos_c : Complex.cos ((Real.pi ^ 2 / L : ℝ) : ℂ) = -1 := eq_neg_of_add_eq_zero_right heq
-  rw [← Complex.ofReal_cos, ← Complex.ofReal_one, ← Complex.ofReal_neg,
-    Complex.ofReal_inj] at hcos_c
-  have hcos1 : Real.cos (Real.pi ^ 2 / L + Real.pi) = 1 := by
-    rw [Real.cos_add_pi, hcos_c, neg_neg]
-  rw [Real.cos_eq_one_iff] at hcos1
-  rcases hcos1 with ⟨k, hk⟩
-  have hodd_ne : (2 * (k : ℝ) - 1) ≠ 0 := by
-    intro h0
-    have : (2 * k - 1 : ℤ) = 0 := by exact_mod_cast h0
-    omega
-  have hpi_ne : Real.pi ≠ 0 := Real.pi_pos.ne'
-  have hrat : L / Real.pi = ((1 : ℚ) / (2 * (k : ℚ) - 1) : ℚ) := by
-    push_cast
-    have hmul : (2 * (k : ℝ) - 1) * L = Real.pi := by
-      have h2 : Real.pi ^ 2 / L + Real.pi = (k : ℝ) * (2 * Real.pi) := hk.symm
-      field_simp [hL.ne'] at h2; linarith
-    rw [div_eq_div_iff hpi_ne hodd_ne]; linarith
-  exact hpi ⟨(1 : ℚ) / (2 * (k : ℚ) - 1), hrat.symm⟩
+private lemma irrational_div_pi_or_nextIdx {m : ℕ} (T : StarGraphConfig m)
+    (hinc : PairwiseIncommensurable T.edgeLen) (j : Fin m) :
+    Irrational (T.edgeLen j / Real.pi) ∨
+      Irrational (T.edgeLen (nextIdx T.two_le_edges j) / Real.pi) := by
+  by_cases hj : Irrational (T.edgeLen j / Real.pi)
+  · exact Or.inl hj
+  · right
+    intro hnext
+    have hne : j ≠ nextIdx T.two_le_edges j :=
+      (MetricGraph.extendedStarNextIdx_ne_self T.two_le_edges j).symm
+    simp only [Irrational, Set.mem_range, not_exists, not_forall, not_not] at hj hnext
+    rcases hj with ⟨rj, hrj⟩
+    rcases hnext with ⟨rk, hrk⟩
+    have hrk_ne : (rk : ℝ) ≠ 0 := by
+      rw [hrk]
+      exact div_ne_zero (T.edgeLen_pos _).ne' Real.pi_pos.ne'
+    have hrat :
+        T.edgeLen j / T.edgeLen (nextIdx T.two_le_edges j) = ((rj / rk : ℚ) : ℝ) := by
+      push_cast
+      have hpi_ne : Real.pi ≠ 0 := Real.pi_pos.ne'
+      calc
+        T.edgeLen j / T.edgeLen (nextIdx T.two_le_edges j)
+          = (T.edgeLen j / Real.pi) / (T.edgeLen (nextIdx T.two_le_edges j) / Real.pi) := by
+            field_simp [hpi_ne]
+        _ = (rj : ℝ) / (rk : ℝ) := by rw [hrj, hrk]
+    exact hinc j (nextIdx T.two_le_edges j) hne ⟨rj / rk, hrat.symm⟩
+
+private lemma one_add_cos_ne_zero_or_two_mul (α : ℝ) :
+    1 + Complex.cos (α : ℂ) ≠ 0 ∨ 1 + Complex.cos ((2 * α : ℝ) : ℂ) ≠ 0 := by
+  by_cases h1 : 1 + Complex.cos (α : ℂ) = 0
+  · right
+    have hcos_c : Complex.cos (α : ℂ) = -1 := eq_neg_of_add_eq_zero_right h1
+    rw [← Complex.ofReal_cos, ← Complex.ofReal_one, ← Complex.ofReal_neg,
+      Complex.ofReal_inj] at hcos_c
+    have hcos2 : Real.cos (2 * α) = 1 := by
+      rw [Real.cos_two_mul, hcos_c]; norm_num
+    rw [← Complex.ofReal_cos, hcos2, Complex.ofReal_one]
+    norm_num
+  · exact Or.inl h1
 
 private noncomputable def extEdgeDiffSum {m : ℕ} (T₁ T₂ : StarGraphConfig m) (z : ℂ) : ℂ :=
   ∑ j : Fin m,
@@ -159,6 +175,11 @@ private noncomputable def extEdgeDiffSum {m : ℕ} (T₁ T₂ : StarGraphConfig 
       (z * Real.pi / T₁.extEdgeLen j - z * Real.pi / T₂.extEdgeLen j) *
         Complex.cos (z * Real.pi)) *
       otherSinProd T₁ j z
+
+private noncomputable def kirchDiffSum {m : ℕ} (T₁ T₂ : StarGraphConfig m) (z : ℂ) : ℂ :=
+  ∑ j : Fin m,
+    ((z * Real.pi / T₁.extEdgeLen j - z * Real.pi / T₂.extEdgeLen j) *
+      (1 + Complex.cos (z * Real.pi))) * otherSinProd T₁ j z
 
 private lemma charFunc_sub_eq_extEdge_sum {m : ℕ} (T₁ T₂ : StarGraphConfig m)
     (hlen : T₁.edgeLen = T₂.edgeLen) (Q₁ : EdgePotentials T₁) (Q₂ : EdgePotentials T₂)
@@ -185,16 +206,35 @@ private lemma charFuncAligned_sub_eq_extEdge_sum {m : ℕ} (T₁ T₂ : StarGrap
 private lemma charFuncKirchhoff_sub_eq_extEdge_sum {m : ℕ} (T₁ T₂ : StarGraphConfig m)
     (hlen : T₁.edgeLen = T₂.edgeLen) (Q₁ : EdgePotentials T₁) (Q₂ : EdgePotentials T₂)
     (hpot : Q₂.pot = Q₁.pot) (z : ℂ) :
-    charFuncKirchhoff T₁ Q₁ z - charFuncKirchhoff T₂ Q₂ z =
-      ∑ j : Fin m,
-        ((z * Real.pi / T₁.extEdgeLen j - z * Real.pi / T₂.extEdgeLen j) *
-          (1 + Complex.cos (z * Real.pi))) * otherSinProd T₁ j z := by
+    charFuncKirchhoff T₁ Q₁ z - charFuncKirchhoff T₂ Q₂ z = kirchDiffSum T₁ T₂ z := by
   have hprod : ∀ j : Fin m, otherSinProd T₂ j z = otherSinProd T₁ j z := fun j ↦ by
     simp [otherSinProd_def, hlen]
-  simp only [charFuncKirchhoff_def, hlen, hpot, hprod]
+  simp only [charFuncKirchhoff_def, kirchDiffSum, hlen, hpot, hprod]
   have hcancel : ∀ a b c d : ℂ, (a + b + c) - (a + b + d) = c - d := fun _ _ _ _ ↦ by ring
   rw [hcancel, ← Finset.sum_sub_distrib]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
+
+private lemma extEdgeDiffSum_eq_zero_of_tendsto {m : ℕ} (T₁ T₂ : StarGraphConfig m)
+    {f : ℂ → ℂ} (hf : f = extEdgeDiffSum T₁ T₂) {z₀ : ℂ}
+    (htend : Tendsto f (𝓝[≠] z₀) (𝓝 0)) :
+    extEdgeDiffSum T₁ T₂ z₀ = 0 := by
+  have hcont : Continuous (extEdgeDiffSum T₁ T₂) := by
+    unfold extEdgeDiffSum; simp only [otherSinProd_def]; fun_prop
+  have hlim : Tendsto (extEdgeDiffSum T₁ T₂) (𝓝[≠] z₀) (𝓝 (extEdgeDiffSum T₁ T₂ z₀)) :=
+    hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+  rw [hf] at htend
+  exact tendsto_nhds_unique hlim htend
+
+private lemma kirchDiffSum_eq_zero_of_tendsto {m : ℕ} (T₁ T₂ : StarGraphConfig m)
+    {f : ℂ → ℂ} (hf : f = kirchDiffSum T₁ T₂) {z₀ : ℂ}
+    (htend : Tendsto f (𝓝[≠] z₀) (𝓝 0)) :
+    kirchDiffSum T₁ T₂ z₀ = 0 := by
+  have hcont : Continuous (kirchDiffSum T₁ T₂) := by
+    unfold kirchDiffSum; simp only [otherSinProd_def]; fun_prop
+  have hlim : Tendsto (kirchDiffSum T₁ T₂) (𝓝[≠] z₀) (𝓝 (kirchDiffSum T₁ T₂ z₀)) :=
+    hcont.continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+  rw [hf] at htend
+  exact tendsto_nhds_unique hlim htend
 
 private lemma extEdgeDiffSum_eq_zero_of_off_poles {m : ℕ} (T₁ T₂ : StarGraphConfig m)
     (hoff : ∀ z : ℂ,
@@ -226,151 +266,182 @@ private lemma extEdgeDiffSum_eq_zero_of_off_poles {m : ℕ} (T₁ T₂ : StarGra
     hcl.closure_subset_iff.mpr fun w hw ↦ hoff w (by simpa [S] using hw)
   exact hsub (hdense z)
 
-/-- **Proposition 3.2** (`\label{T3.2}`, `Top_Star.tex:195-217`): Suppose two extended star graphs
-`T₁, T₂` have the same pairwise incommensurable radial edge lengths `l_j` (with `l_j / π ∉ ℚ`)
-and identical non-local potentials `q_j` on each radial edge. If `\Phi^1(z) = \Phi^2(z)` for all
-`z ∈ \bigcup_j (\mathbb{Z} \setminus \{0\}) \pi / l_j`, then `\bar{l}_j^1 = \bar{l}_j^2` and
+private lemma extEdgeLen_and_angle_of_extEdgeDiffSum_eq_zero {m : ℕ}
+    (T₁ T₂ : StarGraphConfig m) (hlen : T₁.edgeLen = T₂.edgeLen)
+    (hinc : PairwiseIncommensurable T₁.edgeLen)
+    (hdiff : ∀ (j : Fin m) (n : ℤ), n ≠ 0 →
+      extEdgeDiffSum T₁ T₂ ((n : ℂ) * Real.pi / T₁.edgeLen j) = 0) :
+    (∀ j : Fin m, T₁.extEdgeLen j = T₂.extEdgeLen j) ∧
+      (∀ j : Fin m, T₁.angle j = T₂.angle j) := by
+  let aPrev (i : Fin m) : ℂ :=
+    (T₁.extEdgeLen (prevIdx T₁.two_le_edges i) : ℂ)⁻¹ -
+      (T₂.extEdgeLen (prevIdx T₂.two_le_edges i) : ℂ)⁻¹
+  let aCurr (i : Fin m) : ℂ := (T₁.extEdgeLen i : ℂ)⁻¹ - (T₂.extEdgeLen i : ℂ)⁻¹
+  have heval : ∀ (i : Fin m) (n : ℤ), n ≠ 0 →
+      aPrev i + aCurr i * Complex.cos (((n : ℝ) * Real.pi ^ 2 / T₁.edgeLen i : ℝ) : ℂ) = 0 := by
+    intro i n hn
+    let z : ℂ := (n : ℂ) * Real.pi / T₁.edgeLen i
+    have hli : (T₁.edgeLen i : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (T₁.edgeLen_pos i).ne'
+    have hpi_ne : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
+    have hsum0 := hdiff i n hn
+    dsimp only [extEdgeDiffSum] at hsum0
+    have hsingle : (∑ r : Fin m,
+        ((z * Real.pi / T₁.extEdgeLen (prevIdx T₁.two_le_edges r) -
+            z * Real.pi / T₂.extEdgeLen (prevIdx T₂.two_le_edges r)) +
+          (z * Real.pi / T₁.extEdgeLen r - z * Real.pi / T₂.extEdgeLen r) *
+            Complex.cos (z * Real.pi)) *
+          otherSinProd T₁ r z) =
+        ((z * Real.pi / T₁.extEdgeLen (prevIdx T₁.two_le_edges i) -
+            z * Real.pi / T₂.extEdgeLen (prevIdx T₂.two_le_edges i)) +
+          (z * Real.pi / T₁.extEdgeLen i - z * Real.pi / T₂.extEdgeLen i) *
+            Complex.cos (z * Real.pi)) *
+          otherSinProd T₁ i z := by
+      refine Finset.sum_eq_single i ?_ (fun h ↦ False.elim (h (Finset.mem_univ i)))
+      intro r _ hri
+      rw [otherSinProd_eq_zero_of_ne_at_pole T₁ hri n, mul_zero]
+    rw [hsingle] at hsum0
+    have hbrack := mul_eq_zero.mp hsum0 |>.resolve_right
+      (otherSinProd_ne_zero_at_pole T₁ hinc i hn)
+    have harg : z * Real.pi = (((n : ℝ) * Real.pi ^ 2 / T₁.edgeLen i : ℝ) : ℂ) := by
+      simp only [z]; push_cast; ring
+    have hz_ne : z * Real.pi ≠ 0 := by
+      simp only [z]
+      exact mul_ne_zero (div_ne_zero (mul_ne_zero (Int.cast_ne_zero.mpr hn) hpi_ne) hli) hpi_ne
+    have hfactor : (z * Real.pi) *
+        (aPrev i + aCurr i * Complex.cos (((n : ℝ) * Real.pi ^ 2 / T₁.edgeLen i : ℝ) : ℂ)) =
+        0 := by
+      rw [← harg]; convert hbrack using 1; dsimp only [aPrev, aCurr]; ring
+    exact mul_eq_zero.mp hfactor |>.resolve_left hz_ne
+  have hirr_pair : ∀ (i : Fin m), Irrational (T₁.edgeLen i / Real.pi) →
+      aCurr i = 0 ∧ aPrev i = 0 := by
+    intro i hi
+    have h1 := heval i 1 (by norm_num)
+    have h2 := heval i 2 (by norm_num)
+    simp only [Int.cast_one, one_mul, Int.cast_ofNat] at h1 h2
+    have hdiff_cos : aCurr i *
+        (Complex.cos ((Real.pi ^ 2 / T₁.edgeLen i : ℝ) : ℂ) -
+          Complex.cos ((2 * Real.pi ^ 2 / T₁.edgeLen i : ℝ) : ℂ)) = 0 := by
+      linear_combination h1 - h2
+    have haCurr : aCurr i = 0 :=
+      mul_eq_zero.mp hdiff_cos |>.resolve_right
+        (sub_ne_zero.mpr (cos_pi_sq_div_ne_cos_two_pi_sq_div (T₁.edgeLen_pos i) hi))
+    have haPrev : aPrev i = 0 := by
+      simpa [haCurr] using h1
+    exact ⟨haCurr, haPrev⟩
+  have hext : ∀ j : Fin m, T₁.extEdgeLen j = T₂.extEdgeLen j := by
+    intro j
+    have haCurr : aCurr j = 0 := by
+      rcases irrational_div_pi_or_nextIdx T₁ hinc j with hj | hk
+      · exact (hirr_pair j hj).1
+      · let k := nextIdx T₁.two_le_edges j
+        have haPrev_k := (hirr_pair k hk).2
+        have hprev1 : prevIdx T₁.two_le_edges k = j := prevIdx_nextIdx T₁.two_le_edges j
+        have hprev2 : prevIdx T₂.two_le_edges k = j := by
+          simpa [prevIdx_def] using hprev1
+        simpa [aPrev, aCurr, hprev1, hprev2] using haPrev_k
+    exact Complex.ofReal_inj.mp (inv_injective (sub_eq_zero.mp haCurr))
+  exact ⟨hext, fun j ↦ T₁.angle_eq_of_extEdgeLen_eq T₂ hlen j (hext j)⟩
+
+/-- **Proposition 3.2** (source label `T3.2`, `Top_Star.tex:195-217`):
+Suppose two extended star graphs `T₁, T₂` have the same pairwise incommensurable radial edge
+lengths `l_j` and identical non-local potentials `q_j` on each radial edge. If
+`\Phi^1(z) - \Phi^2(z) \to 0` as `z \to n\pi / l_j` (in punctured neighborhoods avoiding the
+Dirichlet poles) for all `j : Fin m` and `n \neq 0`, then `\bar{l}_j^1 = \bar{l}_j^2` and
 `\theta_j^1 = \theta_j^2` for every `j : Fin m`. -/
 theorem unique_extEdgeLen_and_angle_of_charFunc_eq {m : ℕ} (T₁ T₂ : StarGraphConfig m)
     (hlen : T₁.edgeLen = T₂.edgeLen)
     (hinc : PairwiseIncommensurable T₁.edgeLen)
-    (hpi : ∀ j : Fin m, Irrational (T₁.edgeLen j / Real.pi))
     (Q₁ : EdgePotentials T₁) (Q₂ : EdgePotentials T₂)
     (hpot : Q₂.pot = Q₁.pot)
     (hchar : ∀ (j : Fin m) (n : ℤ), n ≠ 0 →
-      charFunc T₁ Q₁ ((n : ℂ) * Real.pi / T₁.edgeLen j) =
-        charFunc T₂ Q₂ ((n : ℂ) * Real.pi / T₁.edgeLen j)) :
+      Tendsto (fun z : ℂ ↦ charFunc T₁ Q₁ z - charFunc T₂ Q₂ z)
+        (𝓝[≠] ((n : ℂ) * Real.pi / T₁.edgeLen j)) (𝓝 0)) :
     (∀ j : Fin m, T₁.extEdgeLen j = T₂.extEdgeLen j) ∧
       (∀ j : Fin m, T₁.angle j = T₂.angle j) := by
-  have hext : ∀ j : Fin m, T₁.extEdgeLen j = T₂.extEdgeLen j := by
-    intro j
-    let aPrev : ℂ :=
-      (T₁.extEdgeLen (prevIdx T₁.two_le_edges j) : ℂ)⁻¹ -
-        (T₂.extEdgeLen (prevIdx T₂.two_le_edges j) : ℂ)⁻¹
-    let aCurr : ℂ := (T₁.extEdgeLen j : ℂ)⁻¹ - (T₂.extEdgeLen j : ℂ)⁻¹
-    have hlj : (T₁.edgeLen j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (T₁.edgeLen_pos j).ne'
-    have hpi_ne : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
-    have heval : ∀ (n : ℤ), n ≠ 0 →
-        aPrev + aCurr * Complex.cos (((n : ℝ) * Real.pi ^ 2 / T₁.edgeLen j : ℝ) : ℂ) = 0 := by
-      intro n hn
-      let z : ℂ := (n : ℂ) * Real.pi / T₁.edgeLen j
-      have hdiff := charFunc_sub_eq_extEdge_sum T₁ T₂ hlen Q₁ Q₂ hpot z
-      rw [sub_eq_zero.mpr (hchar j n hn)] at hdiff
-      dsimp only [extEdgeDiffSum] at hdiff
-      have hsingle : (∑ i : Fin m,
-          ((z * Real.pi / T₁.extEdgeLen (prevIdx T₁.two_le_edges i) -
-              z * Real.pi / T₂.extEdgeLen (prevIdx T₂.two_le_edges i)) +
-            (z * Real.pi / T₁.extEdgeLen i - z * Real.pi / T₂.extEdgeLen i) *
-              Complex.cos (z * Real.pi)) *
-            otherSinProd T₁ i z) =
-          ((z * Real.pi / T₁.extEdgeLen (prevIdx T₁.two_le_edges j) -
-              z * Real.pi / T₂.extEdgeLen (prevIdx T₂.two_le_edges j)) +
-            (z * Real.pi / T₁.extEdgeLen j - z * Real.pi / T₂.extEdgeLen j) *
-              Complex.cos (z * Real.pi)) *
-            otherSinProd T₁ j z := by
-        refine Finset.sum_eq_single j ?_ (fun h ↦ False.elim (h (Finset.mem_univ j)))
-        intro i _ hij
-        rw [otherSinProd_eq_zero_of_ne_at_pole T₁ hij n, mul_zero]
-      rw [hsingle] at hdiff
-      have hbrack := mul_eq_zero.mp hdiff.symm |>.resolve_right
-        (otherSinProd_ne_zero_at_pole T₁ hinc j hn)
-      have harg : z * Real.pi = (((n : ℝ) * Real.pi ^ 2 / T₁.edgeLen j : ℝ) : ℂ) := by
-        simp only [z]; push_cast; ring
-      have hz_ne : z * Real.pi ≠ 0 := by
-        simp only [z]; exact mul_ne_zero (div_ne_zero
-          (mul_ne_zero (Int.cast_ne_zero.mpr hn) hpi_ne) hlj) hpi_ne
-      have hfactor : (z * Real.pi) *
-          (aPrev + aCurr * Complex.cos (((n : ℝ) * Real.pi ^ 2 / T₁.edgeLen j : ℝ) : ℂ)) = 0 := by
-        rw [← harg]; convert hbrack using 1; dsimp only [aPrev, aCurr]; ring
-      exact mul_eq_zero.mp hfactor |>.resolve_left hz_ne
-    have h1 := heval 1 (by norm_num)
-    have h2 := heval 2 (by norm_num)
-    simp only [Int.cast_one, one_mul, Int.cast_ofNat] at h1 h2
-    have hdiff_cos : aCurr *
-        (Complex.cos ((Real.pi ^ 2 / T₁.edgeLen j : ℝ) : ℂ) -
-          Complex.cos ((2 * Real.pi ^ 2 / T₁.edgeLen j : ℝ) : ℂ)) = 0 := by
-      linear_combination h1 - h2
-    have haCurr : aCurr = 0 :=
-      mul_eq_zero.mp hdiff_cos |>.resolve_right
-        (sub_ne_zero.mpr (cos_pi_sq_div_ne_cos_two_pi_sq_div (T₁.edgeLen_pos j) (hpi j)))
-    exact Complex.ofReal_inj.mp (inv_injective (sub_eq_zero.mp haCurr))
-  exact ⟨hext, fun j ↦ T₁.angle_eq_of_extEdgeLen_eq T₂ hlen j (hext j)⟩
+  refine extEdgeLen_and_angle_of_extEdgeDiffSum_eq_zero T₁ T₂ hlen hinc fun j n hn ↦ ?_
+  exact extEdgeDiffSum_eq_zero_of_tendsto T₁ T₂
+    (funext (charFunc_sub_eq_extEdge_sum T₁ T₂ hlen Q₁ Q₂ hpot)) (hchar j n hn)
 
 /-- Identical topology-angle uniqueness theorem for `charFuncAligned`. -/
 theorem unique_extEdgeLen_and_angle_of_charFuncAligned_eq {m : ℕ} (T₁ T₂ : StarGraphConfig m)
     (hlen : T₁.edgeLen = T₂.edgeLen)
     (hinc : PairwiseIncommensurable T₁.edgeLen)
-    (hpi : ∀ j : Fin m, Irrational (T₁.edgeLen j / Real.pi))
     (Q₁ : EdgePotentials T₁) (Q₂ : EdgePotentials T₂)
     (hpot : Q₂.pot = Q₁.pot)
     (hchar : ∀ (j : Fin m) (n : ℤ), n ≠ 0 →
-      charFuncAligned T₁ Q₁ ((n : ℂ) * Real.pi / T₁.edgeLen j) =
-        charFuncAligned T₂ Q₂ ((n : ℂ) * Real.pi / T₁.edgeLen j)) :
+      Tendsto (fun z : ℂ ↦ charFuncAligned T₁ Q₁ z - charFuncAligned T₂ Q₂ z)
+        (𝓝[≠] ((n : ℂ) * Real.pi / T₁.edgeLen j)) (𝓝 0)) :
     (∀ j : Fin m, T₁.extEdgeLen j = T₂.extEdgeLen j) ∧
       (∀ j : Fin m, T₁.angle j = T₂.angle j) := by
-  refine unique_extEdgeLen_and_angle_of_charFunc_eq T₁ T₂ hlen hinc hpi Q₁ Q₂ hpot ?_
-  intro j n hn
-  let z : ℂ := (n : ℂ) * Real.pi / T₁.edgeLen j
-  have h1 := charFunc_sub_eq_extEdge_sum T₁ T₂ hlen Q₁ Q₂ hpot z
-  have h2 := charFuncAligned_sub_eq_extEdge_sum T₁ T₂ hlen Q₁ Q₂ hpot z
-  rw [← sub_eq_zero, h1, ← h2, hchar j n hn, sub_self]
+  refine extEdgeLen_and_angle_of_extEdgeDiffSum_eq_zero T₁ T₂ hlen hinc fun j n hn ↦ ?_
+  exact extEdgeDiffSum_eq_zero_of_tendsto T₁ T₂
+    (funext (charFuncAligned_sub_eq_extEdge_sum T₁ T₂ hlen Q₁ Q₂ hpot)) (hchar j n hn)
 
 /-- Topology-angle uniqueness for `charFuncKirchhoff` (`-𝒦(z)`): if
-`charFuncKirchhoff T₁ Q₁ (nπ / l_j) = charFuncKirchhoff T₂ Q₂ (nπ / l_j)` for all `j` and `n ≠ 0`,
-then `\bar{l}_j^1 = \bar{l}_j^2` and `\theta_j^1 = \theta_j^2` for all `j : Fin m`. -/
+`charFuncKirchhoff T₁ Q₁ z - charFuncKirchhoff T₂ Q₂ z → 0` as `z → nπ / l_j` (avoiding poles)
+for all `j` and `n ≠ 0`, then `\bar{l}_j^1 = \bar{l}_j^2` and `\theta_j^1 = \theta_j^2` for all
+`j : Fin m`. -/
 theorem unique_extEdgeLen_and_angle_of_charFuncKirchhoff_eq {m : ℕ} (T₁ T₂ : StarGraphConfig m)
     (hlen : T₁.edgeLen = T₂.edgeLen)
     (hinc : PairwiseIncommensurable T₁.edgeLen)
-    (hpi : ∀ j : Fin m, Irrational (T₁.edgeLen j / Real.pi))
     (Q₁ : EdgePotentials T₁) (Q₂ : EdgePotentials T₂)
     (hpot : Q₂.pot = Q₁.pot)
     (hchar : ∀ (j : Fin m) (n : ℤ), n ≠ 0 →
-      charFuncKirchhoff T₁ Q₁ ((n : ℂ) * Real.pi / T₁.edgeLen j) =
-        charFuncKirchhoff T₂ Q₂ ((n : ℂ) * Real.pi / T₁.edgeLen j)) :
+      Tendsto (fun z : ℂ ↦ charFuncKirchhoff T₁ Q₁ z - charFuncKirchhoff T₂ Q₂ z)
+        (𝓝[≠] ((n : ℂ) * Real.pi / T₁.edgeLen j)) (𝓝 0)) :
     (∀ j : Fin m, T₁.extEdgeLen j = T₂.extEdgeLen j) ∧
       (∀ j : Fin m, T₁.angle j = T₂.angle j) := by
   have hext : ∀ j : Fin m, T₁.extEdgeLen j = T₂.extEdgeLen j := by
     intro j
-    let z : ℂ := (1 : ℂ) * Real.pi / T₁.edgeLen j
-    have hdiff := charFuncKirchhoff_sub_eq_extEdge_sum T₁ T₂ hlen Q₁ Q₂ hpot z
-    have hchar1 : charFuncKirchhoff T₁ Q₁ z = charFuncKirchhoff T₂ Q₂ z := by
-      simpa [z] using hchar j 1 one_ne_zero
-    rw [sub_eq_zero.mpr hchar1] at hdiff
-    have hsingle : (∑ i : Fin m,
-        ((z * Real.pi / T₁.extEdgeLen i - z * Real.pi / T₂.extEdgeLen i) *
-          (1 + Complex.cos (z * Real.pi))) * otherSinProd T₁ i z) =
-        ((z * Real.pi / T₁.extEdgeLen j - z * Real.pi / T₂.extEdgeLen j) *
-          (1 + Complex.cos (z * Real.pi))) * otherSinProd T₁ j z := by
-      refine Finset.sum_eq_single j ?_ (fun h ↦ False.elim (h (Finset.mem_univ j)))
-      intro i _ hij
-      have h0 : otherSinProd T₁ i z = 0 := by
-        simpa [z] using otherSinProd_eq_zero_of_ne_at_pole T₁ hij 1
-      rw [h0, mul_zero]
-    rw [hsingle] at hdiff
-    have hprod_ne : otherSinProd T₁ j z ≠ 0 := by
-      simpa [z] using otherSinProd_ne_zero_at_pole T₁ hinc j (one_ne_zero : (1 : ℤ) ≠ 0)
-    have hterm0 := mul_eq_zero.mp hdiff.symm |>.resolve_right hprod_ne
-    have harg : z * Real.pi = ((Real.pi ^ 2 / T₁.edgeLen j : ℝ) : ℂ) := by
-      simp only [z]; push_cast; ring
-    rw [harg] at hterm0
-    have hsub0 := mul_eq_zero.mp hterm0 |>.resolve_right
-      (one_add_cos_pi_sq_div_ne_zero (T₁.edgeLen_pos j) (hpi j))
-    have hlj : (T₁.edgeLen j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (T₁.edgeLen_pos j).ne'
-    have hpi_ne : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
-    have hpref_ne : ((Real.pi ^ 2 / T₁.edgeLen j : ℝ) : ℂ) ≠ 0 := by
-      push_cast; exact div_ne_zero (pow_ne_zero 2 hpi_ne) hlj
-    have hfactor : ((Real.pi ^ 2 / T₁.edgeLen j : ℝ) : ℂ) *
-        ((T₁.extEdgeLen j : ℂ)⁻¹ - (T₂.extEdgeLen j : ℂ)⁻¹) = 0 := by
-      convert hsub0 using 1; ring
-    exact Complex.ofReal_inj.mp (inv_injective
-      (sub_eq_zero.mp (mul_eq_zero.mp hfactor |>.resolve_left hpref_ne)))
+    have heval : ∀ (n : ℤ), n ≠ 0 →
+        ((T₁.extEdgeLen j : ℂ)⁻¹ - (T₂.extEdgeLen j : ℂ)⁻¹) *
+          (1 + Complex.cos (((n : ℝ) * Real.pi ^ 2 / T₁.edgeLen j : ℝ) : ℂ)) = 0 := by
+      intro n hn
+      let z : ℂ := (n : ℂ) * Real.pi / T₁.edgeLen j
+      have hdiff := kirchDiffSum_eq_zero_of_tendsto T₁ T₂
+        (funext (charFuncKirchhoff_sub_eq_extEdge_sum T₁ T₂ hlen Q₁ Q₂ hpot)) (hchar j n hn)
+      dsimp only [kirchDiffSum] at hdiff
+      have hsingle : (∑ i : Fin m,
+          ((z * Real.pi / T₁.extEdgeLen i - z * Real.pi / T₂.extEdgeLen i) *
+            (1 + Complex.cos (z * Real.pi))) * otherSinProd T₁ i z) =
+          ((z * Real.pi / T₁.extEdgeLen j - z * Real.pi / T₂.extEdgeLen j) *
+            (1 + Complex.cos (z * Real.pi))) * otherSinProd T₁ j z := by
+        refine Finset.sum_eq_single j ?_ (fun h ↦ False.elim (h (Finset.mem_univ j)))
+        intro i _ hij
+        rw [otherSinProd_eq_zero_of_ne_at_pole T₁ hij n, mul_zero]
+      rw [hsingle] at hdiff
+      have hterm0 := mul_eq_zero.mp hdiff |>.resolve_right
+        (otherSinProd_ne_zero_at_pole T₁ hinc j hn)
+      have harg : z * Real.pi = (((n : ℝ) * Real.pi ^ 2 / T₁.edgeLen j : ℝ) : ℂ) := by
+        simp only [z]; push_cast; ring
+      have hlj : (T₁.edgeLen j : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (T₁.edgeLen_pos j).ne'
+      have hpi_ne : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_pos.ne'
+      have hz_ne : z * Real.pi ≠ 0 := by
+        simp only [z]
+        exact mul_ne_zero (div_ne_zero (mul_ne_zero (Int.cast_ne_zero.mpr hn) hpi_ne) hlj) hpi_ne
+      have hfactor : (z * Real.pi) *
+          (((T₁.extEdgeLen j : ℂ)⁻¹ - (T₂.extEdgeLen j : ℂ)⁻¹) *
+            (1 + Complex.cos (((n : ℝ) * Real.pi ^ 2 / T₁.edgeLen j : ℝ) : ℂ))) = 0 := by
+        rw [← harg]; convert hterm0 using 1; ring
+      exact mul_eq_zero.mp hfactor |>.resolve_left hz_ne
+    have h1 := heval 1 one_ne_zero
+    have h2 := heval 2 (by norm_num)
+    simp only [Int.cast_one, one_mul, Int.cast_ofNat] at h1 h2
+    have hsub0 : (T₁.extEdgeLen j : ℂ)⁻¹ - (T₂.extEdgeLen j : ℂ)⁻¹ = 0 := by
+      rcases one_add_cos_ne_zero_or_two_mul (Real.pi ^ 2 / T₁.edgeLen j) with hc1 | hc2
+      · exact mul_eq_zero.mp h1 |>.resolve_right hc1
+      · have harg2 : 2 * (Real.pi ^ 2 / T₁.edgeLen j) = 2 * Real.pi ^ 2 / T₁.edgeLen j := by ring
+        have h2' : ((T₁.extEdgeLen j : ℂ)⁻¹ - (T₂.extEdgeLen j : ℂ)⁻¹) *
+            (1 + Complex.cos ((2 * (Real.pi ^ 2 / T₁.edgeLen j) : ℝ) : ℂ)) = 0 := by
+          rwa [harg2]
+        exact mul_eq_zero.mp h2' |>.resolve_right hc2
+    exact Complex.ofReal_inj.mp (inv_injective (sub_eq_zero.mp hsub0))
   exact ⟨hext, fun j ↦ T₁.angle_eq_of_extEdgeLen_eq T₂ hlen j (hext j)⟩
 
 /-- Topology-angle uniqueness from equality of `charFunc` off the Dirichlet poles. -/
 theorem unique_extEdgeLen_and_angle_of_charFunc_eq_off_poles {m : ℕ} (T₁ T₂ : StarGraphConfig m)
     (hlen : T₁.edgeLen = T₂.edgeLen)
     (hinc : PairwiseIncommensurable T₁.edgeLen)
-    (hpi : ∀ j : Fin m, Irrational (T₁.edgeLen j / Real.pi))
     (Q₁ : EdgePotentials T₁) (Q₂ : EdgePotentials T₂)
     (hpot : Q₂.pot = Q₁.pot)
     (hchar : ∀ z : ℂ,
@@ -380,18 +451,14 @@ theorem unique_extEdgeLen_and_angle_of_charFunc_eq_off_poles {m : ℕ} (T₁ T�
       (∀ j : Fin m, T₁.angle j = T₂.angle j) := by
   have heq_all := extEdgeDiffSum_eq_zero_of_off_poles T₁ T₂ fun z hz ↦ by
     rw [← charFunc_sub_eq_extEdge_sum T₁ T₂ hlen Q₁ Q₂ hpot z, hchar z hz, sub_self]
-  refine unique_extEdgeLen_and_angle_of_charFunc_eq T₁ T₂ hlen hinc hpi Q₁ Q₂ hpot ?_
-  intro j n _
-  have h0 := heq_all ((n : ℂ) * Real.pi / T₁.edgeLen j)
-  rw [← charFunc_sub_eq_extEdge_sum T₁ T₂ hlen Q₁ Q₂ hpot] at h0
-  exact sub_eq_zero.mp h0
+  exact extEdgeLen_and_angle_of_extEdgeDiffSum_eq_zero T₁ T₂ hlen hinc fun j n _ ↦
+    heq_all ((n : ℂ) * Real.pi / T₁.edgeLen j)
 
 /-- Topology-angle uniqueness from equality of `charFuncAligned` off the Dirichlet poles. -/
 theorem unique_extEdgeLen_and_angle_of_charFuncAligned_eq_off_poles {m : ℕ}
     (T₁ T₂ : StarGraphConfig m)
     (hlen : T₁.edgeLen = T₂.edgeLen)
     (hinc : PairwiseIncommensurable T₁.edgeLen)
-    (hpi : ∀ j : Fin m, Irrational (T₁.edgeLen j / Real.pi))
     (Q₁ : EdgePotentials T₁) (Q₂ : EdgePotentials T₂)
     (hpot : Q₂.pot = Q₁.pot)
     (hchar : ∀ z : ℂ,
@@ -401,74 +468,71 @@ theorem unique_extEdgeLen_and_angle_of_charFuncAligned_eq_off_poles {m : ℕ}
       (∀ j : Fin m, T₁.angle j = T₂.angle j) := by
   have heq_all := extEdgeDiffSum_eq_zero_of_off_poles T₁ T₂ fun z hz ↦ by
     rw [← charFuncAligned_sub_eq_extEdge_sum T₁ T₂ hlen Q₁ Q₂ hpot z, hchar z hz, sub_self]
-  refine unique_extEdgeLen_and_angle_of_charFuncAligned_eq T₁ T₂ hlen hinc hpi Q₁ Q₂ hpot ?_
-  intro j n _
-  have h0 := heq_all ((n : ℂ) * Real.pi / T₁.edgeLen j)
-  rw [← charFuncAligned_sub_eq_extEdge_sum T₁ T₂ hlen Q₁ Q₂ hpot] at h0
-  exact sub_eq_zero.mp h0
+  exact extEdgeLen_and_angle_of_extEdgeDiffSum_eq_zero T₁ T₂ hlen hinc fun j n _ ↦
+    heq_all ((n : ℂ) * Real.pi / T₁.edgeLen j)
 
 /-- `a.e.` potential-equality variant of `unique_extEdgeLen_and_angle_of_charFunc_eq`
 reflecting `q_j ∈ L²(0, l_j)`. -/
 theorem unique_extEdgeLen_and_angle_of_charFunc_eq_ae {m : ℕ} (T₁ T₂ : StarGraphConfig m)
     (hlen : T₁.edgeLen = T₂.edgeLen)
     (hinc : PairwiseIncommensurable T₁.edgeLen)
-    (hpi : ∀ j : Fin m, Irrational (T₁.edgeLen j / Real.pi))
     (Q₁ : EdgePotentials T₁) (Q₂ : EdgePotentials T₂)
     (hpot : ∀ j, Q₁.pot j =ᵐ[volume.restrict (Ioc 0 (T₁.edgeLen j))] Q₂.pot j)
     (hchar : ∀ (j : Fin m) (n : ℤ), n ≠ 0 →
-      charFunc T₁ Q₁ ((n : ℂ) * Real.pi / T₁.edgeLen j) =
-        charFunc T₂ Q₂ ((n : ℂ) * Real.pi / T₁.edgeLen j)) :
+      Tendsto (fun z : ℂ ↦ charFunc T₁ Q₁ z - charFunc T₂ Q₂ z)
+        (𝓝[≠] ((n : ℂ) * Real.pi / T₁.edgeLen j)) (𝓝 0)) :
     (∀ j : Fin m, T₁.extEdgeLen j = T₂.extEdgeLen j) ∧
       (∀ j : Fin m, T₁.angle j = T₂.angle j) := by
   let Q₂' : EdgePotentials T₂ := ⟨Q₁.pot, fun j ↦ hlen ▸ Q₁.memLp_pot j⟩
   have hpot' : ∀ j, Q₂'.pot j =ᵐ[volume.restrict (Ioc 0 (T₂.edgeLen j))] Q₂.pot j :=
     fun j ↦ hlen ▸ hpot j
-  refine unique_extEdgeLen_and_angle_of_charFunc_eq T₁ T₂ hlen hinc hpi Q₁ Q₂' rfl ?_
-  intro j n hn
-  rw [hchar j n hn]
-  exact (charFunc_congr_ae rfl (fun _ ↦ rfl) hpot' _).symm
+  have heq : (fun z : ℂ ↦ charFunc T₁ Q₁ z - charFunc T₂ Q₂' z) =
+      (fun z : ℂ ↦ charFunc T₁ Q₁ z - charFunc T₂ Q₂ z) := by
+    ext z; rw [charFunc_congr_ae rfl (fun _ ↦ rfl) hpot' z]
+  refine unique_extEdgeLen_and_angle_of_charFunc_eq T₁ T₂ hlen hinc Q₁ Q₂' rfl ?_
+  intro j n hn; rw [heq]; exact hchar j n hn
 
 /-- `a.e.` potential-equality variant of `unique_extEdgeLen_and_angle_of_charFuncAligned_eq`
 reflecting `q_j ∈ L²(0, l_j)`. -/
 theorem unique_extEdgeLen_and_angle_of_charFuncAligned_eq_ae {m : ℕ} (T₁ T₂ : StarGraphConfig m)
     (hlen : T₁.edgeLen = T₂.edgeLen)
     (hinc : PairwiseIncommensurable T₁.edgeLen)
-    (hpi : ∀ j : Fin m, Irrational (T₁.edgeLen j / Real.pi))
     (Q₁ : EdgePotentials T₁) (Q₂ : EdgePotentials T₂)
     (hpot : ∀ j, Q₁.pot j =ᵐ[volume.restrict (Ioc 0 (T₁.edgeLen j))] Q₂.pot j)
     (hchar : ∀ (j : Fin m) (n : ℤ), n ≠ 0 →
-      charFuncAligned T₁ Q₁ ((n : ℂ) * Real.pi / T₁.edgeLen j) =
-        charFuncAligned T₂ Q₂ ((n : ℂ) * Real.pi / T₁.edgeLen j)) :
+      Tendsto (fun z : ℂ ↦ charFuncAligned T₁ Q₁ z - charFuncAligned T₂ Q₂ z)
+        (𝓝[≠] ((n : ℂ) * Real.pi / T₁.edgeLen j)) (𝓝 0)) :
     (∀ j : Fin m, T₁.extEdgeLen j = T₂.extEdgeLen j) ∧
       (∀ j : Fin m, T₁.angle j = T₂.angle j) := by
   let Q₂' : EdgePotentials T₂ := ⟨Q₁.pot, fun j ↦ hlen ▸ Q₁.memLp_pot j⟩
   have hpot' : ∀ j, Q₂'.pot j =ᵐ[volume.restrict (Ioc 0 (T₂.edgeLen j))] Q₂.pot j :=
     fun j ↦ hlen ▸ hpot j
-  refine unique_extEdgeLen_and_angle_of_charFuncAligned_eq T₁ T₂ hlen hinc hpi Q₁ Q₂' rfl ?_
-  intro j n hn
-  rw [hchar j n hn]
-  exact (charFuncAligned_congr_ae rfl (fun _ ↦ rfl) hpot' _).symm
+  have heq : (fun z : ℂ ↦ charFuncAligned T₁ Q₁ z - charFuncAligned T₂ Q₂' z) =
+      (fun z : ℂ ↦ charFuncAligned T₁ Q₁ z - charFuncAligned T₂ Q₂ z) := by
+    ext z; rw [charFuncAligned_congr_ae rfl (fun _ ↦ rfl) hpot' z]
+  refine unique_extEdgeLen_and_angle_of_charFuncAligned_eq T₁ T₂ hlen hinc Q₁ Q₂' rfl ?_
+  intro j n hn; rw [heq]; exact hchar j n hn
 
 /-- `a.e.` potential-equality variant of `unique_extEdgeLen_and_angle_of_charFuncKirchhoff_eq`
 reflecting `q_j ∈ L²(0, l_j)`. -/
 theorem unique_extEdgeLen_and_angle_of_charFuncKirchhoff_eq_ae {m : ℕ} (T₁ T₂ : StarGraphConfig m)
     (hlen : T₁.edgeLen = T₂.edgeLen)
     (hinc : PairwiseIncommensurable T₁.edgeLen)
-    (hpi : ∀ j : Fin m, Irrational (T₁.edgeLen j / Real.pi))
     (Q₁ : EdgePotentials T₁) (Q₂ : EdgePotentials T₂)
     (hpot : ∀ j, Q₁.pot j =ᵐ[volume.restrict (Ioc 0 (T₁.edgeLen j))] Q₂.pot j)
     (hchar : ∀ (j : Fin m) (n : ℤ), n ≠ 0 →
-      charFuncKirchhoff T₁ Q₁ ((n : ℂ) * Real.pi / T₁.edgeLen j) =
-        charFuncKirchhoff T₂ Q₂ ((n : ℂ) * Real.pi / T₁.edgeLen j)) :
+      Tendsto (fun z : ℂ ↦ charFuncKirchhoff T₁ Q₁ z - charFuncKirchhoff T₂ Q₂ z)
+        (𝓝[≠] ((n : ℂ) * Real.pi / T₁.edgeLen j)) (𝓝 0)) :
     (∀ j : Fin m, T₁.extEdgeLen j = T₂.extEdgeLen j) ∧
       (∀ j : Fin m, T₁.angle j = T₂.angle j) := by
   let Q₂' : EdgePotentials T₂ := ⟨Q₁.pot, fun j ↦ hlen ▸ Q₁.memLp_pot j⟩
   have hpot' : ∀ j, Q₂'.pot j =ᵐ[volume.restrict (Ioc 0 (T₂.edgeLen j))] Q₂.pot j :=
     fun j ↦ hlen ▸ hpot j
-  refine unique_extEdgeLen_and_angle_of_charFuncKirchhoff_eq T₁ T₂ hlen hinc hpi Q₁ Q₂' rfl ?_
-  intro j n hn
-  rw [hchar j n hn]
-  exact (charFuncKirchhoff_congr_ae rfl (fun _ ↦ rfl) hpot' _).symm
+  have heq : (fun z : ℂ ↦ charFuncKirchhoff T₁ Q₁ z - charFuncKirchhoff T₂ Q₂' z) =
+      (fun z : ℂ ↦ charFuncKirchhoff T₁ Q₁ z - charFuncKirchhoff T₂ Q₂ z) := by
+    ext z; rw [charFuncKirchhoff_congr_ae rfl (fun _ ↦ rfl) hpot' z]
+  refine unique_extEdgeLen_and_angle_of_charFuncKirchhoff_eq T₁ T₂ hlen hinc Q₁ Q₂' rfl ?_
+  intro j n hn; rw [heq]; exact hchar j n hn
 
 /-- `a.e.` potential-equality variant of
 `unique_extEdgeLen_and_angle_of_charFunc_eq_off_poles` reflecting `q_j ∈ L²(0, l_j)`. -/
@@ -476,7 +540,6 @@ theorem unique_extEdgeLen_and_angle_of_charFunc_eq_off_poles_ae {m : ℕ}
     (T₁ T₂ : StarGraphConfig m)
     (hlen : T₁.edgeLen = T₂.edgeLen)
     (hinc : PairwiseIncommensurable T₁.edgeLen)
-    (hpi : ∀ j : Fin m, Irrational (T₁.edgeLen j / Real.pi))
     (Q₁ : EdgePotentials T₁) (Q₂ : EdgePotentials T₂)
     (hpot : ∀ j, Q₁.pot j =ᵐ[volume.restrict (Ioc 0 (T₁.edgeLen j))] Q₂.pot j)
     (hchar : ∀ z : ℂ,
@@ -487,7 +550,7 @@ theorem unique_extEdgeLen_and_angle_of_charFunc_eq_off_poles_ae {m : ℕ}
   let Q₂' : EdgePotentials T₂ := ⟨Q₁.pot, fun j ↦ hlen ▸ Q₁.memLp_pot j⟩
   have hpot' : ∀ j, Q₂'.pot j =ᵐ[volume.restrict (Ioc 0 (T₂.edgeLen j))] Q₂.pot j :=
     fun j ↦ hlen ▸ hpot j
-  refine unique_extEdgeLen_and_angle_of_charFunc_eq_off_poles T₁ T₂ hlen hinc hpi Q₁ Q₂' rfl ?_
+  refine unique_extEdgeLen_and_angle_of_charFunc_eq_off_poles T₁ T₂ hlen hinc Q₁ Q₂' rfl ?_
   intro z hz
   rw [hchar z hz]
   exact (charFunc_congr_ae rfl (fun _ ↦ rfl) hpot' _).symm
@@ -498,7 +561,6 @@ theorem unique_extEdgeLen_and_angle_of_charFuncAligned_eq_off_poles_ae {m : ℕ}
     (T₁ T₂ : StarGraphConfig m)
     (hlen : T₁.edgeLen = T₂.edgeLen)
     (hinc : PairwiseIncommensurable T₁.edgeLen)
-    (hpi : ∀ j : Fin m, Irrational (T₁.edgeLen j / Real.pi))
     (Q₁ : EdgePotentials T₁) (Q₂ : EdgePotentials T₂)
     (hpot : ∀ j, Q₁.pot j =ᵐ[volume.restrict (Ioc 0 (T₁.edgeLen j))] Q₂.pot j)
     (hchar : ∀ z : ℂ,
@@ -509,15 +571,15 @@ theorem unique_extEdgeLen_and_angle_of_charFuncAligned_eq_off_poles_ae {m : ℕ}
   let Q₂' : EdgePotentials T₂ := ⟨Q₁.pot, fun j ↦ hlen ▸ Q₁.memLp_pot j⟩
   have hpot' : ∀ j, Q₂'.pot j =ᵐ[volume.restrict (Ioc 0 (T₂.edgeLen j))] Q₂.pot j :=
     fun j ↦ hlen ▸ hpot j
-  refine unique_extEdgeLen_and_angle_of_charFuncAligned_eq_off_poles T₁ T₂ hlen hinc hpi
+  refine unique_extEdgeLen_and_angle_of_charFuncAligned_eq_off_poles T₁ T₂ hlen hinc
     Q₁ Q₂' rfl ?_
   intro z hz
   rw [hchar z hz]
   exact (charFuncAligned_congr_ae rfl (fun _ ↦ rfl) hpot' _).symm
 
-/-! ### Algebraic Residue Extraction and `L²`-Smallness Lemmas (Theorem 3.3) -/
+/-! ### Algebraic Residue Extraction and `L²`-Smallness Lemmas (Theorem 3.4) -/
 
-/-- Algebraic imaginary-part uniqueness from the quadratic residue relation `\eqref{3.16}`
+/-- Algebraic imaginary-part uniqueness from the quadratic residue relation Eq. (3.14)
 (`Top_Star.tex:274-283`): for every `n : ℕ`, `(d_{n+1}).im = 0`. -/
 theorem im_fourierSineCoeff_eq_of_residue_relation {L : ℝ}
     (q₁ q₂ : ℕ → ℂ)
@@ -542,7 +604,7 @@ theorem im_fourierSineCoeff_eq_of_residue_relation {L : ℝ}
   have him : (-1 : ℝ) ^ (n + 1) * ((q₁ (n + 1)).im - (q₂ (n + 1)).im) = 0 := by linarith
   exact sub_eq_zero.mp (mul_eq_zero.mp him |>.resolve_left hsign)
 
-/-- Algebraic real-and-imaginary uniqueness from `\eqref{3.16}` under the non-resonance
+/-- Algebraic real-and-imaginary uniqueness from Eq. (3.14) under the non-resonance
 condition `(2 + (-1)^{n+1}) + (-1)^{n+1} (L / ((n + 1)π)) Re(q₁_{n+1} + q₂_{n+1}) ≠ 0`. -/
 theorem fourierSineCoeff_eq_of_residue_relation {L : ℝ} (hL : 0 < L)
     (q₁ q₂ : ℕ → ℂ)
@@ -581,7 +643,7 @@ theorem fourierSineCoeff_eq_of_residue_relation {L : ℝ} (hL : 0 < L)
   exact Complex.ext (sub_eq_zero.mp (mul_eq_zero.mp hfactor |>.resolve_right (hnonres n)))
     (him_eq n)
 
-/-- Sufficient `L²`-smallness condition ensuring the non-resonance condition of Theorem 3.3:
+/-- Sufficient `L²`-smallness condition ensuring the non-resonance condition of Theorem 3.4:
 if `∫_0^L ‖f₁ x‖^2 dx < π^2 / (8 L)` and `∫_0^L ‖f₂ x‖^2 dx < π^2 / (8 L)`, then every
 Fourier-sine mode satisfies `|Re(q₁_{n+1} + q₂_{n+1})| < π / L`, so `(2 + (-1)^{n+1}) + ... ≠ 0`. -/
 theorem nonres_of_integral_norm_sq_lt {L : ℝ} (hL : 0 < L) {f₁ f₂ : ℝ → ℂ}
@@ -695,8 +757,8 @@ theorem im_ae_eq_of_im_fourierSineCoeff_eq {L : ℝ} (hL : 0 < L) {f₁ f₂ : �
   simp only [g, Pi.zero_apply, Complex.ofReal_eq_zero, sub_eq_zero] at hx
   exact hx
 
-/-- **Theorem 3.3 (Imaginary-part uniqueness)** (`\label{T3.3}`, `Top_Star.tex:252-283`):
-Given the quadratic Fourier-coefficient residue relation `\eqref{3.16}` on edge `j`, the
+/-- **Theorem 3.4 (Imaginary-part uniqueness)** (source label `T3.3`, `Top_Star.tex:252-283`):
+Given the quadratic Fourier-coefficient residue relation Eq. (3.14) on edge `j`, the
 imaginary parts of the two potentials `q_j^1` and `q_j^2` agree almost everywhere on
 `(0, l_j]`. -/
 theorem im_potential_ae_eq_of_residue_relation {m : ℕ} (T : StarGraphConfig m)
@@ -716,8 +778,8 @@ theorem im_potential_ae_eq_of_residue_relation {m : ℕ} (T : StarGraphConfig m)
       (fourierSineCoeff (T.edgeLen j) (Q₁.pot j))
       (fourierSineCoeff (T.edgeLen j) (Q₂.pot j)) hrel)
 
-/-- **Theorem 3.3 (Full potential uniqueness under non-resonance)**:
-If the quadratic Fourier-coefficient residue system `\eqref{3.16}` holds on edge `j` and the
+/-- **Theorem 3.4 (Full potential uniqueness under non-resonance)**:
+If the quadratic Fourier-coefficient residue system Eq. (3.14) holds on edge `j` and the
 non-resonance condition `(2 + (-1)^{n+1}) + (-1)^{n+1} (l_j / ((n + 1)π)) Re(q₁_{j,n+1} +
 q₂_{j,n+1}) ≠ 0` holds for every `n : ℕ`, then `q_j^1 = q_j^2` almost everywhere on `(0, l_j]`. -/
 theorem potential_ae_eq_of_residue_relation {m : ℕ} (T : StarGraphConfig m)
@@ -760,9 +822,9 @@ theorem potential_ae_eq_of_residue_relation {m : ℕ} (T : StarGraphConfig m)
   filter_upwards [hae] with x hx
   exact sub_eq_zero.mp hx
 
-/-- **Theorem 3.3 (`L²`-smallness uniqueness corollary)**:
+/-- **Theorem 3.4 (`L²`-smallness uniqueness corollary)**:
 When both potentials satisfy `∫_0^{l_j} ‖q_j^σ(x)‖^2 dx < π^2 / (8 l_j)`, the quadratic residue
-relation `\eqref{3.16}` uniquely determines `q_j^1 = q_j^2` almost everywhere on `(0, l_j]`. -/
+relation Eq. (3.14) uniquely determines `q_j^1 = q_j^2` almost everywhere on `(0, l_j]`. -/
 theorem potential_ae_eq_of_residue_relation_of_L2_small {m : ℕ} (T : StarGraphConfig m)
     (Q₁ Q₂ : EdgePotentials T) (j : Fin m)
     (hrel : ∀ n : ℕ,

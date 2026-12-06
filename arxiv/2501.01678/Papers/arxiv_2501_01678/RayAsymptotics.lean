@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shengyu Li, Zhigang Wang, "Combinatorial
-   Calabi flow for ideal circle pattern", arXiv:2501.01678, https://arxiv.org/abs/2501.01678,
+   Calabi flow for ideal circle pattern", arXiv:2501.01678v1, https://arxiv.org/abs/2501.01678,
    DOI: https://doi.org/10.1007/s12220-025-01993-7. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -13,8 +13,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_01678.Preliminaries
+public import PaperLib.Geometry.DiscreteConformal.SurfaceCurvature
 
+import Papers.arxiv_2501_01678.Preliminaries
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 /-!
@@ -22,25 +23,25 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 
 This module establishes the layer-cake decomposition and degenerating ray-limit estimates for
 hyperbolic and Euclidean ideal circle-pattern triangles and subset curvature sums used in the
-variational proof of Theorem A (Bobenko--Springborn, `\label{T-1-1}` in Shengyu Li and Zhigang
-Wang, *Combinatorial Calabi flow for ideal circle pattern*, `arXiv:2501.01678`), under standard
-Lean axioms.
+variational proof of Theorem A (Bobenko--Springborn in Shengyu Li and Zhigang Wang,
+*Combinatorial Calabi flow for ideal circle pattern*, `arXiv:2501.01678v1`), under standard Lean
+axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.01678».layer_cake_decomp`: finite positive superlevel decomposition of a
+* `Papers.arxiv_2501_01678.layer_cake_decomp`: finite positive superlevel decomposition of a
   nonnegative nonzero vertex weight vector $c : V \to \mathbb{R}$.
-* `Papers.«arxiv-2501.01678».hyper_face_term_tendsto_zero`,
-  `Papers.«arxiv-2501.01678».euclid_face_term_tendsto_zero`: vanishing of per-face polytope
+* `Papers.arxiv_2501_01678.hyper_face_term_tendsto_zero`,
+  `Papers.arxiv_2501_01678.euclid_face_term_tendsto_zero`: vanishing of per-face polytope
   defects along degenerating logarithmic conformal rays $t \mapsto u_0 - t c$.
-* `Papers.«arxiv-2501.01678».tendsto_sum_idealCurvatureU_ray`: convergence of subset curvature
+* `Papers.arxiv_2501_01678.tendsto_sum_idealCurvatureU_ray`: convergence of subset curvature
   sums $\sum_{i \in A} K_i(u_0 - t c)$ to the Bobenko--Springborn boundary value
   $2\pi |A| - 2 \sum_{\partial e \cap A \neq \emptyset} \Theta(e)$ as $t \to +\infty$.
 
 ## Source correspondence
 
-Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678`):
-* Section 1.2 (`Theorem A`, `\label{T-1-1}`, `\label{E-1-2}`, `\label{12}`): asymptotic ray
+Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678v1`):
+* Section 1.2 (`Theorem A`, Eq. (1.2), Eq. (1.3)): asymptotic ray
   infrastructure for variational surjectivity of the curvature map `Th`.
 -/
 

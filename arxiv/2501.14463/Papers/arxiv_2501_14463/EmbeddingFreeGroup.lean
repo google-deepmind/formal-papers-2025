@@ -22,12 +22,11 @@ import Mathlib.Tactic.Group
 import Mathlib.Tactic.Ring
 
 /-!
-# Free-Group Conveyor Belts and Proof of Main Theorem C (`thm:EmbeddingZ`)
+# Free-Group Conveyor Belts and Proof of Main Theorem C
 
-This module formalizes Section 6.1 and Main Theorem C (`\label{thm:EmbeddingZ}`,
-`main.tex:231-236, 1694-1795`) of Barbieri, Carrasco-Vargas, and Rivera-Burgos
-(`arXiv:2501.14463v1`) under standard Lean axioms, together with the reusable `EggConveyorLens`
-machinery shared with Section 6.2 (`EmbeddingNonamenable.lean`).
+This module formalizes Section 6.1 and Main Theorem C (`main.tex:231-236, 1694-1795`) of Barbieri,
+Carrasco-Vargas, and Rivera-Burgos (`arXiv:2501.14463v1`) under standard Lean axioms, together with
+the reusable `EggConveyorLens` machinery shared with Section 6.2 (`EmbeddingNonamenable.lean`).
 
 ## Main declarations
 
@@ -124,6 +123,7 @@ private theorem head_ne_zero_of_mul_b_pow {x : FreeGroup (Fin 2)} {i j : ℕ} {s
 
 /-- Explicit group homomorphism `FreeGroup (Fin k) →* FreeGroup (Fin 2)` sending generator `i` to
 `b^(i + 1) * a * b^(i + 1)`, where `a = of 0` and `b = of 1`. -/
+@[nolint defsWithUnderscore]
 def freeGroupEmbedFin2 {k : ℕ} : FreeGroup (Fin k) →* FreeGroup (Fin 2) :=
   FreeGroup.lift fun i : Fin k ↦
     FreeGroup.of 1 ^ (i.1 + 1) * FreeGroup.of 0 * FreeGroup.of 1 ^ (i.1 + 1)
@@ -340,6 +340,7 @@ theorem IsEggMarker.mono_subset {A G : Type*} [TopologicalSpace A] [Group G]
     fun x hx q hq q' hq' ↦ hexch x hx q (hsub hq) q' (hsub hq')⟩
 
 /-- Flipping coordinate `i : Fin k` of a track vector `t : Fin k → Bool`. -/
+@[nolint defsWithUnderscore]
 def flipTrack {k : ℕ} (i : Fin k) (t : Fin k → Bool) : Fin k → Bool :=
   fun j ↦ if j = i then !t j else t j
 
@@ -381,6 +382,9 @@ structure EggConveyorLens (G E A : Type*) (k : ℕ) where
   /-- Consecutive track updates overwrite the earlier track assignment. -/
   writeTrack_writeTrack : ∀ (q : E) (w₁ w₂ : (Fin k → Bool) → A),
     writeTrack (writeTrack q w₁) w₂ = writeTrack q w₂
+
+attribute [nolint defsWithUnderscore] EggConveyorLens.bwdDir EggConveyorLens.fwdDir
+  EggConveyorLens.readTrack EggConveyorLens.writeTrack
 
 section LensDynamics
 
@@ -484,6 +488,7 @@ private theorem lensStepFun_inv_cancel (L : EggConveyorLens G E A k)
     simp [flipTrack_self]
 
 /-- The `i`-th conveyor-belt permutation `f_{i, y} ∈ Equiv.Perm (G × (Fin k → Bool))`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lensStepEquiv (L : EggConveyorLens G E A k)
     (i : Fin k) (y : G → EggSymbol E) :
     Equiv.Perm (G × (Fin k → Bool)) where
@@ -504,6 +509,7 @@ private noncomputable def lensActionHom (L : EggConveyorLens G E A k) (y : G →
   FreeGroup.lift fun i : Fin k ↦ MulOpposite.op (lensStepEquiv L i y)
 
 /-- Right action `ξ_y(p, u)` of `FreeGroup (Fin k)` on `G × (Fin k → Bool)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lensXi (L : EggConveyorLens G E A k) (y : G → EggSymbol E)
     (p : G × (Fin k → Bool)) (u : FreeGroup (Fin k)) : G × (Fin k → Bool) :=
   (MulOpposite.unop (lensActionHom L y u)) p
@@ -512,28 +518,30 @@ noncomputable def lensXi (L : EggConveyorLens G E A k) (y : G → EggSymbol E)
 theorem lensXi_one (L : EggConveyorLens G E A k) (y : G → EggSymbol E)
     (p : G × (Fin k → Bool)) :
     lensXi L y p 1 = p := by
-  dsimp [lensXi]; rw [map_one]; rfl
+  dsimp [lensXi]; rw [(lensActionHom L y).map_one]; rfl
 
 @[simp]
 theorem lensXi_mul (L : EggConveyorLens G E A k) (y : G → EggSymbol E)
     (p : G × (Fin k → Bool)) (u₁ u₂ : FreeGroup (Fin k)) :
     lensXi L y p (u₁ * u₂) = lensXi L y (lensXi L y p u₁) u₂ := by
   dsimp [lensXi]
-  rw [map_mul, MulOpposite.unop_mul, Equiv.Perm.mul_apply]
+  rw [(lensActionHom L y).map_mul, MulOpposite.unop_mul, Equiv.Perm.mul_apply]
 
 @[simp]
 theorem lensXi_of (L : EggConveyorLens G E A k) (y : G → EggSymbol E)
     (p : G × (Fin k → Bool)) (i : Fin k) :
     lensXi L y p (FreeGroup.of i) = lensStepEquiv L i y p := by
-  simp [lensXi, lensActionHom]
+  dsimp [lensXi, lensActionHom]
+  rw [FreeGroup.lift_apply_of (f := fun j : Fin k ↦ MulOpposite.op (lensStepEquiv L j y)),
+    MulOpposite.unop_op]
 
 @[simp]
 theorem lensXi_of_inv (L : EggConveyorLens G E A k) (y : G → EggSymbol E)
     (p : G × (Fin k → Bool)) (i : Fin k) :
     lensXi L y p (FreeGroup.of i)⁻¹ = (lensStepEquiv L i y).symm p := by
   dsimp [lensXi]
-  rw [map_inv, MulOpposite.unop_inv, lensActionHom, FreeGroup.lift_apply_of, MulOpposite.unop_op,
-    Equiv.Perm.inv_def]
+  rw [(lensActionHom L y).map_inv, MulOpposite.unop_inv, lensActionHom, FreeGroup.lift_apply_of,
+    MulOpposite.unop_op, Equiv.Perm.inv_def]
 
 private theorem ne_star_of_lensStepEquiv (L : EggConveyorLens G E A k)
     {i : Fin k} {y : G → EggSymbol E}
@@ -564,6 +572,7 @@ private theorem ne_star_of_lensXi (L : EggConveyorLens G E A k)
     exact ih₂ (ih₁ hp)
 
 /-- Induced `FreeGroup (Fin k)` tape configuration `c[y, g, t] : FreeGroup (Fin k) → A`. -/
+@[nolint defsWithUnderscore]
 noncomputable def lensTape (L : EggConveyorLens G E A k)
     (y : G → EggSymbol E) (g : G) (t : Fin k → Bool)
     (hg : y g ≠ .star) : FreeGroup (Fin k) → A :=
@@ -984,6 +993,7 @@ private theorem continuous_lensPsiRaw (L : EggConveyorLens G E A k) (φ : AutFk 
     rw [hid]; exact continuous_id
 
 /-- Conveyor-belt group homomorphism `ψ_E : Aut(A^{F_k}) →* EggAut X E` induced by `hE` and `L`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eggConveyorHom (hE : IsEggMarker X Y W E) (L : EggConveyorLens G E A k) :
     AutSubshift (⊤ : MulSubshift A (FreeGroup (Fin k))) →* EggAut X E where
   toFun φ :=

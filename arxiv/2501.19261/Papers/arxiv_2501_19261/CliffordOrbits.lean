@@ -71,6 +71,7 @@ namespace Papers.arxiv_2501_19261
 /-- Componentwise Pauli product label
 $\gamma(\alpha, \beta)_i = \mathrm{singlePauliMulIdx}(\alpha_i, \beta_i)$ satisfying
 $P_\alpha P_\beta = \omega_{\alpha,\beta} P_{\gamma(\alpha,\beta)}$. -/
+@[nolint defsWithUnderscore]
 def pauliMulLabel {n : ℕ} (α β : PauliLabel n) : PauliLabel n :=
   fun i ↦ singlePauliMulIdx (α i) (β i)
 
@@ -371,6 +372,7 @@ private lemma cliffordTransvection_mem_unitaryGroup {n : ℕ} (γ : PauliLabel n
 
 /-- The Clifford transvection unitary $V_\gamma = \frac{1}{\sqrt{2}}(I + i P_\gamma) \in
 \mathrm{U}(2^n)$ associated with a Pauli label $\gamma \in \mathrm{PauliLabel}\,n$. -/
+@[nolint defsWithUnderscore]
 noncomputable def cliffordTransvection {n : ℕ} (γ : PauliLabel n) :
     Matrix.unitaryGroup (QubitIdx n) ℂ :=
   ⟨((Real.sqrt 2 : ℂ))⁻¹ • (1 + Complex.I • pauliString γ),
@@ -643,6 +645,7 @@ theorem exists_commute_and_not_commute_pauliString {n : ℕ} {α β : PauliLabel
 
 /-- The finite set of $n$-qubit Pauli labels $\beta$ whose Pauli string $P_\beta$ commutes with
 $P_\alpha$. -/
+@[nolint defsWithUnderscore]
 noncomputable def commutingPauliFinset {n : ℕ} (α : PauliLabel n) : Finset (PauliLabel n) := by
   classical
   exact Finset.univ.filter fun β : PauliLabel n ↦ Commute (pauliString α) (pauliString β)

@@ -39,7 +39,7 @@ public section
 
 namespace Papers.arxiv_2503_01343
 
-/-! ### 1. Observations 1 and 2 (`OB-1`, `OB-2`) -/
+/-! ### 1. Observations 1 and 2 (`main.tex:185-201`) -/
 
 section Observations
 
@@ -78,8 +78,8 @@ private lemma sum_edgeFinset_eq_digon_add_arc {V : Type*} [Fintype V] (F' : Mixe
   | inl e => simp [h, MixedGraph.coe_edgeSumEquiv_inl]
   | inr p => simp [h, MixedGraph.coe_edgeSumEquiv_inr]
 
-/-- **Observation 1** (`OB-1`, inequality): for any mixed graph `F'` obtained by partially
-orienting `G` (`F'.underlyingGraph = G`),
+/-- **Observation 1** (inequality, `main.tex:185-189`): for any mixed graph `F'` obtained by
+partially orienting `G` (`F'.underlyingGraph = G`),
 `∑_{(u, v) ∈ A(F')} (d_{F'}(u)² - d_{F'}(v)²) ≤ cM₂(G)`. -/
 theorem observation_1 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (F' : MixedGraph V) [DecidableRel F'.digon.Adj] [DecidableRel F'.arc]
@@ -107,7 +107,7 @@ theorem observation_1 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel 
     exact le_abs_self _
   linarith
 
-/-- **Observation 1** (`OB-1`, equality): equality holds when `F' = degreeOrient G`. -/
+/-- **Observation 1** (equality, `main.tex:188`): equality holds when `F' = degreeOrient G`. -/
 theorem observation_1_eq {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     ∑ p ∈ (degreeOrient G).arcFinset,
       (((degreeOrient G).degree p.1 : ℝ) ^ 2 - ((degreeOrient G).degree p.2 : ℝ) ^ 2) =
@@ -163,8 +163,8 @@ theorem sum_arc_sq_diff_eq_sum_vertex {V : Type*} [Fintype V] (F' : MixedGraph V
   rw [hout, hin, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun v _ ↦ by ring
 
-/-- **Observation 2** (`OB-2`, inequality): for any mixed graph `F'` with `F'.underlyingGraph = G`,
-`∑ v, (d⁺_{F'}(v) - d⁻_{F'}(v)) d_{F'}(v)² ≤ cM₂(G)`. -/
+/-- **Observation 2** (inequality, `main.tex:190-201`): for any mixed graph `F'` with
+`F'.underlyingGraph = G`, `∑ v, (d⁺_{F'}(v) - d⁻_{F'}(v)) d_{F'}(v)² ≤ cM₂(G)`. -/
 theorem observation_2 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (F' : MixedGraph V) [DecidableRel F'.digon.Adj] [DecidableRel F'.arc]
     (hF' : F'.underlyingGraph = G) :
@@ -173,7 +173,7 @@ theorem observation_2 {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel 
   rw [← sum_arc_sq_diff_eq_sum_vertex F']
   exact observation_1 G F' hF'
 
-/-- **Observation 2** (`OB-2`, equality): equality holds when `F' = degreeOrient G`. -/
+/-- **Observation 2** (equality, `main.tex:200`): equality holds when `F' = degreeOrient G`. -/
 theorem observation_2_eq {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     ∑ v : V,
       (((degreeOrient G).outArcDegree v : ℝ) - ((degreeOrient G).inArcDegree v : ℝ)) *

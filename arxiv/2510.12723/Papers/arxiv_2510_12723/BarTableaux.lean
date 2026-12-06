@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Khanna, "Transition Matrices between
-   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723,
+   Plethystic Bases of Polysymmetric Functions via Bijective Methods", arXiv:2510.12723v1,
    https://arxiv.org/abs/2510.12723. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,15 +11,15 @@ module
 -/
 
 public import Papers.arxiv_2510_12723.PSymAlgebra
-public import Mathlib.Data.Finsupp.Multiset
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Multiset.Sort
 public import Mathlib.RingTheory.MvPowerSeries.PiTopology
+import Mathlib.Data.Finsupp.Multiset
 
 /-!
 # Combinatorial Bar Tableau Models for Polysymmetric Bases
 
-Formalizes Section 2 (`psymTM_draft7.tex`, lines 327-423) of `arXiv:2510.12723` on `PSym R` under
+Formalizes Section 2 (`psymTM_draft7.tex`, lines 327-423) of `arXiv:2510.12723v1` on `PSym R` under
 standard Lean axioms: bars (`Bar`), cell marks (`CellMark`), single bar tableaux (`WBT`, `SBT`,
 `RBT`, `MarkedRBT`, `MarkedWBT`, `MarkedSBT`), poly bar tableaux (`PWBT`, `PSBT`, `PRBT`),
 scanning order (`PWBT.scanBars`, `PWBT.occursAfter`), marked poly bar tableaux (`MarkedPWBT`,
@@ -256,8 +256,9 @@ theorem toPair_def (b : Bar) : b.toPair = (b.len, b.label) := rfl
 /-- Monomial exponent vector `Finsupp.single (len, label) 1` of a single bar. -/
 noncomputable def monom (b : Bar) : MonoExp := Finsupp.single b.toPair 1
 theorem monom_def (b : Bar) : b.monom = Finsupp.single b.toPair 1 := by rfl
-@[simp] theorem monoDeg_monom (b : Bar) : monoDeg b.monom = (b.len : ℕ) := by simp [monom, toPair]
-@[simp] theorem degree_monom (b : Bar) : b.monom.degree = 1 := by simp [monom]
+@[simp] theorem monoDeg_monom (b : Bar) : monoDeg b.monom = (b.len : ℕ) := by
+  simp [b.monom_def, toPair]
+@[simp] theorem degree_monom (b : Bar) : b.monom.degree = 1 := by simp [b.monom_def]
 
 /-- Top-to-bottom weak bar tableau linear order on `Bar`. -/
 instance instLinearOrder : LinearOrder Bar where
@@ -405,8 +406,8 @@ def single (b : Bar) : WBT b.lenNat := ⟨[b], List.pairwise_singleton _ _, by s
 /-- Cast a weak bar tableau across a size equality. -/
 def cast {d₁ d₂ : ℕ} (h : d₁ = d₂) (T : WBT d₁) : WBT d₂ :=
   ⟨T.bars, T.sorted, h ▸ T.sum_len⟩
-@[simp] theorem cast_bars {d₁ d₂ : ℕ} (h : d₁ = d₂) (T : WBT d₁) : (T.cast h).bars = T.bars := by
-  rfl
+@[simp] theorem cast_bars {d₁ d₂ : ℕ} (h : d₁ = d₂) (T : WBT d₁) : (T.cast h).bars = T.bars :=
+  by rfl
 @[simp] theorem cast_rfl {d : ℕ} (T : WBT d) : T.cast rfl = T := by rfl
 /-- Number of rows `ℓ(T)` in a weak bar tableau `T`. -/
 def numRows {d : ℕ} (T : WBT d) : ℕ := T.bars.length
@@ -423,7 +424,8 @@ def shape {d : ℕ} (T : WBT d) : d.Partition :=
 noncomputable def monom {d : ℕ} (T : WBT d) : MonoExp := (T.bars.map Bar.monom).sum
 theorem monom_def {d : ℕ} (T : WBT d) : T.monom = (T.bars.map Bar.monom).sum := by rfl
 @[simp] theorem monom_empty : (empty).monom = 0 := by rfl
-@[simp] theorem monom_single (b : Bar) : (single b).monom = b.monom := by rw [monom_def]; simp
+@[simp] theorem monom_single (b : Bar) : (single b).monom = b.monom := by
+  rw [monom_def (single b)]; simp
 @[simp] theorem monom_cast {d₁ d₂ : ℕ} (h : d₁ = d₂) (T : WBT d₁) : (T.cast h).monom = T.monom :=
   by rfl
 theorem monom_apply {d : ℕ} (T : WBT d) (p : ℕ+ × ℕ+) :
@@ -457,7 +459,7 @@ theorem monomEquiv_symm_apply {d : ℕ} (e : {e : MonoExp // monoDeg e = d}) :
 
 /-- Strictness predicate on a weak bar tableau: labels increase strictly within equal lengths. -/
 def IsStrict {d : ℕ} (T : WBT d) : Prop := T.bars.Pairwise (· < ·)
-theorem isStrict_iff {d : ℕ} (T : WBT d) : T.IsStrict ↔ T.bars.Pairwise (· < ·) := Iff.rfl
+theorem isStrict_iff {d : ℕ} (T : WBT d) : T.IsStrict ↔ T.bars.Pairwise (· < ·) := by rfl
 instance instDecidablePredIsStrict (d : ℕ) : DecidablePred (IsStrict (d := d)) :=
   fun T ↦ inferInstanceAs (Decidable (T.bars.Pairwise (· < ·)))
 theorem isStrict_iff_nodup {d : ℕ} (T : WBT d) : T.IsStrict ↔ T.bars.Nodup :=
@@ -474,7 +476,7 @@ theorem isStrict_iff_monom_le_one {d : ℕ} (T : WBT d) :
 /-- Rectangularity predicate on a weak bar tableau: all bars are identical. -/
 def IsRect {d : ℕ} (T : WBT d) : Prop := ∀ b₁ ∈ T.bars, ∀ b₂ ∈ T.bars, b₁ = b₂
 theorem isRect_iff {d : ℕ} (T : WBT d) : T.IsRect ↔ ∀ b₁ ∈ T.bars, ∀ b₂ ∈ T.bars, b₁ = b₂ :=
-  Iff.rfl
+  by rfl
 instance instDecidablePredIsRect (d : ℕ) : DecidablePred (IsRect (d := d)) :=
   fun T ↦ inferInstanceAs (Decidable (∀ b₁ ∈ T.bars, ∀ b₂ ∈ T.bars, b₁ = b₂))
 
@@ -1232,16 +1234,16 @@ def markedBar {n : ℕ} {δ : PolyComp n} (T : MarkedPWBT δ) : Bar := T.mark.ba
 def wtStar {n : ℕ} {δ : PolyComp n} (T : MarkedPWBT δ) : ℕ :=
   (δ.blocks[δ.blocks.length - 1]'(Nat.sub_lt T.blocks_pos Nat.one_pos)).mult
 theorem wtStar_def {n : ℕ} {δ : PolyComp n} (T : MarkedPWBT δ) :
-    T.wtStar = (δ.blocks[δ.blocks.length - 1]'(Nat.sub_lt T.blocks_pos Nat.one_pos)).mult := by
-  rfl
+    T.wtStar = (δ.blocks[δ.blocks.length - 1]'(Nat.sub_lt T.blocks_pos Nat.one_pos)).mult :=
+  by rfl
 /-- Number of component tableaux `ℓ(T) = ℓ(δ)`. -/
 def length {n : ℕ} {δ : PolyComp n} (_T : MarkedPWBT δ) : ℕ := δ.length
 @[simp] theorem length_apply {n : ℕ} {δ : PolyComp n} (T : MarkedPWBT δ) :
     T.length = δ.length := by rfl
 /-- Monomial exponent vector `x_T` of a marked polyWBT. -/
 noncomputable def monom {n : ℕ} {δ : PolyComp n} (T : MarkedPWBT δ) : MonoExp := T.toPWBT.monom
-theorem monom_def {n : ℕ} {δ : PolyComp n} (T : MarkedPWBT δ) : T.monom = T.toPWBT.monom := by
-  rfl
+theorem monom_def {n : ℕ} {δ : PolyComp n} (T : MarkedPWBT δ) : T.monom = T.toPWBT.monom :=
+  by rfl
 @[simp] theorem monoDeg_monom {n : ℕ} {δ : PolyComp n} (T : MarkedPWBT δ) :
     monoDeg T.monom = n := T.toPWBT.monoDeg_monom
 
@@ -1304,8 +1306,8 @@ def length {n : ℕ} {δ : PolyComp n} (_T : MarkedPSBT δ) : ℕ := δ.length
     T.length = δ.length := by rfl
 /-- Monomial exponent vector `x_T` of a marked polySBT. -/
 noncomputable def monom {n : ℕ} {δ : PolyComp n} (T : MarkedPSBT δ) : MonoExp := T.toPSBT.monom
-theorem monom_def {n : ℕ} {δ : PolyComp n} (T : MarkedPSBT δ) : T.monom = T.toPSBT.monom := by
-  rfl
+theorem monom_def {n : ℕ} {δ : PolyComp n} (T : MarkedPSBT δ) : T.monom = T.toPSBT.monom :=
+  by rfl
 @[simp] theorem monoDeg_monom {n : ℕ} {δ : PolyComp n} (T : MarkedPSBT δ) :
     monoDeg T.monom = n := T.toPSBT.monoDeg_monom
 

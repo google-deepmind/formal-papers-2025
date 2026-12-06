@@ -67,7 +67,7 @@ Source: Elisenda Feliu, Joan Ferrer, Máté L. Telek, *Copositivity, discriminan
 signed supports*, `arXiv:2512.07373v3` (`main.tex`, updated
 2026-07-07).
 
-- `\label{eq:gen}`, `\label{eq:truncated}`:
+- Eq. (2.1), Eq. (2.4):
   `RealSignomial`, `HasSignedSupport`, `signomialOfNonsigned`, `signVec`, `tauInvolution`,
   `truncation`.
 - Lemma 2.1:

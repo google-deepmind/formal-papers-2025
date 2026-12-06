@@ -12,31 +12,32 @@ module
 
 public import PaperLib.NumberTheory.Iwasawa.RelativeNorm
 public import Papers.arxiv_2508_15677.TowerMatrices
-public import TauCeti.NumberTheory.Padics.PadicIntegers
 public import TauCeti.RingTheory.Iwasawa.Char.Ideal
 public import TauCeti.RingTheory.Iwasawa.LambdaInvariant
-public import TauCeti.RingTheory.Iwasawa.LevelCoordinate
 public import TauCeti.RingTheory.Iwasawa.MuInvariant
 public import TauCeti.RingTheory.PowerSeries.Weierstrass.DiscreteValuationRing
 public import TauCeti.RingTheory.QuotSMulTop
 
 import PaperLib.RingTheory.Iwasawa.FittingCharacteristic
+import TauCeti.NumberTheory.Padics.PadicIntegers
 import TauCeti.RingTheory.FittingIdeal.Determinant
 
 /-!
 # Iwasawa Modules for Branched `ℤ_p`-Towers of Graphs
 
-This module constructs the Iwasawa modules attached to a branched `ℤ_p`-tower `T` of finite graphs
-from Sections 6.2 and 6.3 of `arXiv:2508.15677`:
+This module constructs the finitely presented Iwasawa modules attached to a branched `ℤ_p`-tower
+`T` of finite graphs from Sections 6.2 and 6.3 of `arXiv:2508.15677` (the canonical equivalence
+with the projective-limit modules `picardProjLim T` and `jacobianProjLim T` lives in
+`Papers.arxiv_2508_15677.ProjectiveLimitEquiv`):
 
 1. **Weierstrass and square-presentation helpers**: `addVal_padicInt_natCast`, product formulas
    for `PowerSeries.muInvariant` and `PowerSeries.lambdaInvariant`, and characteristic ideal /
    Iwasawa invariant identification for square `Λ`-matrix cokernels.
 2. **Tower Iwasawa modules**: `UnramifiedIwasawaDivisor`, `iwasawaPrincipalGen`,
    `iwasawaPrincipalSubmodule`, `iwasawaLevelSubmodule`, `unramifiedIwasawaModule` (`ℱ(T)`),
-   `picardIwasawaModule` (`Pic_Λ(T)`), `picardDegreeMap`, and `jacobianIwasawaModule` (`Jac_Λ(T)`),
-   together with their torsion properties, characteristic ideals, Weierstrass factorization, and
-   `μ`- and `λ`-invariants.
+   `picardIwasawaModule` (`Λ^{|V|} / (D' - B) Λ^{|V|}`), `picardDegreeMap`, and
+   `jacobianIwasawaModule`, together with their torsion properties, characteristic ideals,
+   Weierstrass factorization, and `μ`- and `λ`-invariants.
 
 ## Source correspondence
 
@@ -47,8 +48,8 @@ Debanjana Kundu and Katharina Mueller, "Understanding ramification of branched `
 
 public section
 
-open Matrix PowerSeries TauCeti
-open scoped Pointwise PowerSeries
+open IsLocalRing Matrix PowerSeries TauCeti
+open scoped Pointwise PowerSeries TensorProduct
 
 namespace Papers.arxiv_2508_15677
 
@@ -247,8 +248,7 @@ theorem iwasawaPrincipalGen_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
           if h : T.base.tgt e ∉ T.ramified then
             Pi.single (⟨T.base.tgt e, h⟩ : {v : T.base.V // v ∉ T.ramified})
               (padicGroupToPowerSeries p (T.voltage.1 e))
-          else 0 := by
-  unfold iwasawaPrincipalGen; rfl
+          else 0 := by rfl
 
 /-- Evaluating `iwasawaPrincipalGen T u` at `w` gives `iwasawaUnramifiedMatrix T w u`. -/
 @[simp] theorem iwasawaPrincipalGen_apply {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
@@ -280,8 +280,8 @@ theorem iwasawaPrincipalGen_eq_mulVec_single {p : ℕ} [Fact p.Prime] (T : Branc
     iwasawaPrincipalGen T u =
       (iwasawaUnramifiedMatrix T).mulVecLin (Pi.single u (1 : ℤ_[p]⟦X⟧)) := by
   funext w
-  rw [iwasawaPrincipalGen_apply, Matrix.mulVecLin_apply, Matrix.mulVec_single, MulOpposite.op_one,
-    one_smul, Matrix.col_apply]
+  rw [iwasawaPrincipalGen_apply T u w, Matrix.mulVecLin_apply, Matrix.mulVec_single,
+    MulOpposite.op_one, one_smul, Matrix.col_apply]
 
 /-- The principal submodule `N(X) = ∑_u Λ P_u ⊆ Div_Λ(X_∞^ur)` (`main.tex:3203`). -/
 noncomputable def iwasawaPrincipalSubmodule {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
@@ -291,8 +291,8 @@ noncomputable def iwasawaPrincipalSubmodule {p : ℕ} [Fact p.Prime] (T : Branch
 /-- Unfolded definition of `iwasawaPrincipalSubmodule`. -/
 theorem iwasawaPrincipalSubmodule_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
     [Fintype T.base.E] :
-    iwasawaPrincipalSubmodule T = Submodule.span ℤ_[p]⟦X⟧ (Set.range (iwasawaPrincipalGen T)) := by
-  unfold iwasawaPrincipalSubmodule; rfl
+    iwasawaPrincipalSubmodule T =
+      Submodule.span ℤ_[p]⟦X⟧ (Set.range (iwasawaPrincipalGen T)) := by rfl
 
 /-- `iwasawaPrincipalSubmodule T` coincides with `range (iwasawaUnramifiedMatrix T).mulVecLin`. -/
 theorem iwasawaPrincipalSubmodule_eq_range {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
@@ -322,8 +322,7 @@ theorem iwasawaLevelSubmodule_def {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
     [Fintype T.base.E] (n : ℕ) :
     iwasawaLevelSubmodule T n =
       (Iwasawa.omegaSeries p ℤ_[p] n • (⊤ : Submodule ℤ_[p]⟦X⟧ (UnramifiedIwasawaDivisor T))) ⊔
-        iwasawaPrincipalSubmodule T := by
-  unfold iwasawaLevelSubmodule; rfl
+        iwasawaPrincipalSubmodule T := by rfl
 
 /-- The unramified Iwasawa module `ℱ(T) = Div_Λ(X_∞^ur) / range (iwasawaUnramifiedMatrix T)`
 (`main.tex:3204-3206`). -/
@@ -514,6 +513,14 @@ theorem picardDegreeMap_surjective {p : ℕ} [Fact p.Prime] (T : BranchedTower p
   refine ⟨Submodule.Quotient.mk (Pi.single v₀ f : T.base.V → ℤ_[p]⟦X⟧), ?_⟩
   change Ideal.Quotient.mk (Ideal.span {(PowerSeries.X : ℤ_[p]⟦X⟧)})
     (∑ v : T.base.V, (Pi.single v₀ f : T.base.V → ℤ_[p]⟦X⟧) v) = Ideal.Quotient.mk _ f
+  simp
+
+theorem picardDegreeMap_mk_single {p : ℕ} [Fact p.Prime] (T : BranchedTower p)
+    [Fintype T.base.V] [Fintype T.base.E] [DecidableEq T.base.V] (v : T.base.V) (f : ℤ_[p]⟦X⟧) :
+    picardDegreeMap T (Submodule.Quotient.mk (Pi.single v f)) =
+      Ideal.Quotient.mk (Ideal.span {(PowerSeries.X : ℤ_[p]⟦X⟧)}) f := by
+  change Ideal.Quotient.mk (Ideal.span {(PowerSeries.X : ℤ_[p]⟦X⟧)})
+    (∑ w : T.base.V, (Pi.single v f : T.base.V → ℤ_[p]⟦X⟧) w) = Ideal.Quotient.mk _ f
   simp
 
 /-- When `T.base` is connected and `T.ramified` is nonempty, `unramifiedIwasawaModule T` is

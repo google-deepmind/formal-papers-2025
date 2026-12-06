@@ -19,6 +19,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2503_07134.RetardedSystems
 
 /-!
 # Retarded Optimal Control: Delayed Investment Model (`BeispielInvDelay`)
@@ -839,6 +840,21 @@ theorem invDelay_l154_adjoint_shift_erratum {K₀ T : ℝ} (hK₀ : 0 < K₀) (h
     ((hp_uniq q hq_pc1 hq_T hFq) ⟨by linarith [(le_max_left (0 : ℝ) (T - 3)).trans ht.1.le],
       ht1_tail.2⟩).trans (hp_tail (t + 1) ht1_tail)
   exact ⟨hval, by linarith [hval, ht.1, le_max_right (0 : ℝ) (T - 3)]⟩
+
+/-- Direct instantiation of `retarded_pontryagin_maximum_principle` on `BeispielInvDelay`,
+witnessing non-vacuity of the retarded PMP theorem. -/
+theorem invDelay_pmp_witness {K₀ T : ℝ} (hK₀ : 0 < K₀) (hT : 2 < T) :
+    let P := invDelayProblem K₀ T
+    let KStar := invDelayKStar K₀ T
+    let uStar := invDelayUStar T
+    ∃ p : ℝ → ℝ, TauCeti.IsPiecewiseC1On p P.t₀ P.t₁ ∧
+      (∀ᵐ t ∂volume.restrict (Icc P.t₀ P.t₁), deriv p t = P.retardedAdjointRHS KStar uStar p t) ∧
+      p P.t₁ = -gradient P.S (KStar P.t₁) ∧
+      (∀ᵐ t ∂volume.restrict (Icc P.t₀ P.t₁), P.IsRetardedPMPMaximum KStar uStar p t) :=
+  retarded_pontryagin_maximum_principle (invDelayProblem K₀ T)
+    (by simp [invDelayProblem]; linarith) (by simp [invDelayProblem])
+    (invDelay_strongLocalMin hK₀ hT)
+    (((invDelayProblem K₀ T).isLipRegular_iff _).mpr ⟨K₀, invDelay_isLipRegularWith K₀ T K₀ hK₀⟩)
 
 end InvDelay
 

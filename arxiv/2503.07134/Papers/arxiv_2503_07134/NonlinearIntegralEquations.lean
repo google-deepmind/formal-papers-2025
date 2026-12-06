@@ -82,7 +82,7 @@ None (the local extension and Fréchet derivative errata in `II-Differentialglei
 documented and disproved in `VolterraExistence` and `VolterraDifferentiability`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 
@@ -96,6 +96,7 @@ variable {E : Type*} [SeminormedAddCommGroup E]
 
 /-- Closed neighborhood strip around `x_ref` indexed by the outer variable `t`:
 `{(t, s, x) | t ∈ [a, b] ∧ s ∈ [a, b] ∧ ‖x - x_ref t‖ ≤ γ}`. -/
+@[expose]
 def volterraStripT (x_ref : ℝ → E) (a b γ : ℝ) : Set (ℝ × ℝ × E) :=
   {p | p.1 ∈ Icc a b ∧ p.2.1 ∈ Icc a b ∧ ‖p.2.2 - x_ref p.1‖ ≤ γ}
 
@@ -114,6 +115,7 @@ lemma mem_volterraStripT_iff {x_ref : ℝ → E} {a b γ : ℝ} {p : ℝ × ℝ 
 
 /-- Closed neighborhood strip around `x_ref` indexed by the inner variable `s`:
 `{(t, s, x) | t ∈ [a, b] ∧ s ∈ [a, b] ∧ ‖x - x_ref s‖ ≤ γ}`. -/
+@[expose]
 def volterraStripS (x_ref : ℝ → E) (a b γ : ℝ) : Set (ℝ × ℝ × E) :=
   {p | p.1 ∈ Icc a b ∧ p.2.1 ∈ Icc a b ∧ ‖p.2.2 - x_ref p.2.1‖ ≤ γ}
 
@@ -132,6 +134,7 @@ lemma mem_volterraStripS_iff {x_ref : ℝ → E} {a b γ : ℝ} {p : ℝ × ℝ 
 
 /-- Closed constant-center neighborhood strip around `x₀`:
 `{(t, s, x) | t ∈ [a, b] ∧ s ∈ [a, b] ∧ ‖x - x₀‖ ≤ γ}`. -/
+@[expose]
 def volterraStripConst (x₀ : E) (a b γ : ℝ) : Set (ℝ × ℝ × E) :=
   {p | p.1 ∈ Icc a b ∧ p.2.1 ∈ Icc a b ∧ ‖p.2.2 - x₀‖ ≤ γ}
 
@@ -150,6 +153,7 @@ lemma mem_volterraStripConst_iff {x₀ : E} {a b γ : ℝ} {p : ℝ × ℝ × E}
 
 /-- Open neighborhood strip around `x_ref` indexed by the outer variable `t`:
 `{(t, s, x) | t ∈ (a, b) ∧ s ∈ (a, b) ∧ ‖x - x_ref t‖ < γ}`. -/
+@[expose]
 def volterraOpenStripT (x_ref : ℝ → E) (a b γ : ℝ) : Set (ℝ × ℝ × E) :=
   {p | p.1 ∈ Ioo a b ∧ p.2.1 ∈ Ioo a b ∧ ‖p.2.2 - x_ref p.1‖ < γ}
 
@@ -168,6 +172,7 @@ lemma mem_volterraOpenStripT_iff {x_ref : ℝ → E} {a b γ : ℝ} {p : ℝ × 
 
 /-- Open neighborhood strip around `x_ref` indexed by the inner variable `s`:
 `{(t, s, x) | t ∈ (a, b) ∧ s ∈ (a, b) ∧ ‖x - x_ref s‖ < γ}`. -/
+@[expose]
 def volterraOpenStripS (x_ref : ℝ → E) (a b γ : ℝ) : Set (ℝ × ℝ × E) :=
   {p | p.1 ∈ Ioo a b ∧ p.2.1 ∈ Ioo a b ∧ ‖p.2.2 - x_ref p.2.1‖ < γ}
 
@@ -186,6 +191,7 @@ lemma mem_volterraOpenStripS_iff {x_ref : ℝ → E} {a b γ : ℝ} {p : ℝ × 
 
 /-- Open constant-center neighborhood strip around `x₀`:
 `{(t, s, x) | t ∈ (a, b) ∧ s ∈ (a, b) ∧ ‖x - x₀‖ < γ}`. -/
+@[expose]
 def volterraOpenStripConst (x₀ : E) (a b γ : ℝ) : Set (ℝ × ℝ × E) :=
   {p | p.1 ∈ Ioo a b ∧ p.2.1 ∈ Ioo a b ∧ ‖p.2.2 - x₀‖ < γ}
 
@@ -406,6 +412,7 @@ variable {E : Type*} [NormedAddCommGroup E]
 `a < b`, `0 < L`, `0 < M`, `φ` admits continuous extensions `Φ i` on each breakpoint slab
 `{p ∈ R | p.2.1 ∈ [sᵢ, sᵢ₊₁]}` matching `φ` on `[sᵢ, sᵢ₊₁)` and at `s = b`, `φ` is
 `L`-Lipschitz in `x` on `R`, and `‖φ t s x‖ ≤ M` on `R`. -/
+@[expose]
 def IsVolterraLipschitzOn (φ : ℝ → ℝ → E → E) (R : Set (ℝ × ℝ × E)) (a b L M : ℝ) : Prop :=
   a < b ∧ 0 < L ∧ 0 < M ∧
   (∃ (N : ℕ) (s : Fin (N + 2) → ℝ) (Φ : Fin (N + 1) → ℝ × ℝ × E → E),
@@ -490,6 +497,7 @@ piecewise continuous and `C¹` in `x`** on `R` over `[a, b]` if `IsVolterraLipsc
 `φx` admits piecewise continuous extensions `Φx i` on `[s'ᵢ, s'ᵢ₊₁]`, `φ t s` has Fréchet
 derivative `φx t s x` at every `x`-interior point of `R`, `‖φx t s x‖ ≤ M` on `R`, and `φx` is
 uniformly continuous in `x` uniformly in `(t, s)` on `R`. -/
+@[expose]
 def IsVolterraUniformC1On (φ : ℝ → ℝ → E → E) (φx : ℝ → ℝ → E → (E →L[ℝ] E))
     (R : Set (ℝ × ℝ × E)) (a b L M : ℝ) : Prop :=
   IsVolterraLipschitzOn φ R a b L M ∧

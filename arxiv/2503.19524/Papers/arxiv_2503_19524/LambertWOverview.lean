@@ -52,6 +52,7 @@ theorem lambertW_defining_eq {x : ℝ} (hx : -Real.exp (-1) ≤ x) :
   Real.lambertW_mul_exp hx
 
 /-- The Euler tree function `T(x) = -W₀(-x)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def eulerTree (x : ℝ) : ℝ := -Real.lambertW (-x)
 
 /-- Definitional unfolding of `eulerTree`. -/

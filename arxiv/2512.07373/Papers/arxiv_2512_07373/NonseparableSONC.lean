@@ -10,7 +10,6 @@ module
 -/
 
 public import Papers.arxiv_2512_07373.DecompSystem
-public import Papers.arxiv_2512_07373.WangLemma
 
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional
 import Mathlib.LinearAlgebra.Dimension.Constructions
@@ -20,6 +19,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.MetricSpace.ProperSpace
 import Mathlib.Topology.Sequences
+import Papers.arxiv_2512_07373.WangLemma
 import TauCeti.Analysis.Convex.Exposed
 import TauCeti.Analysis.Convex.Intrinsic
 
@@ -43,7 +43,7 @@ $f \in \mathcal{S}(\mathcal{A}_+, \mathcal{A}_-)$ with $\mathbbm{1} \in \mathrm{
 Source: E. Feliu, J. Ferrer, M. L. Telek, *Copositivity, discriminants and nonseparable signed
 supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{lemma:nonneg:sol:nonseparable:signomial}` (`main.tex:1767-1884`):
+- Lemma 3.14 (`main.tex:1767-1884`):
   `exists_nonneg_mem_decompSolSet`, `exists_nonneg_mem_decompSolSet_equiv`.
 
 ## Formalization notes
@@ -469,7 +469,7 @@ private lemma convex_combo_mem_interior_of_mem_interior {n : ℕ} {D : Set (Fin 
   rw [hz_eq]
   exact hDconv hx hy' (sub_nonneg.mpr ht1) ht0.le (sub_add_cancel 1 t)
 
-/-- **Lemma 3.14** (`\label{lemma:nonneg:sol:nonseparable:signomial}`, `main.tex:1767-1884`):
+/-- **Lemma 3.14** (`main.tex:1767-1884`):
 for a full-dimensional nonseparable pair $(\mathcal{A}_+, \mathcal{A}_-)$ with
 $\mathcal{A}_- \subseteq D \in \mathcal{F}_n(\mathcal{A}_+)$, any
 $f \in \mathcal{S}(\mathcal{A}_+, \mathcal{A}_-)$ with $\mathbbm{1} \in \mathrm{Sing}_{>0}(f)$

@@ -3,23 +3,11 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi, Marcus
    Hutter, Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic Information Theory
-   Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
+   Approach", arXiv:2507.04780v2, https://arxiv.org/abs/2507.04780. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
--/
-
-/-
-Source paper attribution (adapted work):
-Adapted (AI-generated Lean 4 formalization) from: Kamal Dingle, Boumediene Hamzi,
-Marcus Hutter, and Houman Owhadi, "Retrodicting Chaotic Systems: An Algorithmic
-Information Theory Approach", arXiv:2507.04780, https://arxiv.org/abs/2507.04780.
-Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
-(https://creativecommons.org/licenses/by/4.0/), provided without warranties
-(see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
-mathematical statements and proofs translated and formalized in Lean 4; no
-endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.InformationTheory.Entropy.SourceCoding
@@ -31,7 +19,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 Formalization of the prefix-free rank code constructions (uniform, harmonic, and logarithmic
 survival functions) and unnormalized density posterior coding with ceiling rounding bounds from
 Section II Comments 1 and 2 of Kamal Dingle, Boumediene Hamzi, Marcus Hutter, and Houman Owhadi,
-*Retrodicting Chaotic Systems: An Algorithmic Information Theory Approach*, `arXiv:2507.04780`
+*Retrodicting Chaotic Systems: An Algorithmic Information Theory Approach*, `arXiv:2507.04780v2`
 (`main_PhysD_revision.tex`).
 
 ## Main declarations
@@ -66,13 +54,13 @@ Section II Comments 1 and 2 of Kamal Dingle, Boumediene Hamzi, Marcus Hutter, an
 
 ## Source correspondence
 
-In `main_PhysD_revision.tex` (`\label{sec:prob}`, Section II):
-* Comment 1 (lines 190–211): survival-function probability assignment
+In `main_PhysD_revision.tex` (`arXiv:2507.04780v2`, Section II):
+* Comment 1 (lines 216–238): survival-function probability assignment
   $Q(r) = \bar{F}(r-1) - \bar{F}(r)$, completeness characterization, prefix-free binary code
   existence via Kraft's inequality, uniform CDF $\bar{F}(r) = 1 - r/m$, harmonic survival
   $\bar{F}(r) = 1/(r+1)$ (factor-2 overhead), and normalized logarithmic survival
   $\bar{F}(r) = h(r)/h(0)$ with non-asymptotic bounds and asymptotic factor-1 optimality.
-* Comment 2 (lines 216–228): posterior $p_x = \rho(x)/\sum_{z \in \mathcal{X}_0} \rho(z)$ from a
+* Comment 2 (lines 242–253): posterior $p_x = \rho(x)/\sum_{z \in \mathcal{X}_0} \rho(z)$ from a
   positive density $\rho$, comparison $\log_2 p_{x_0}^{-1} < \log_2 m \iff 1/m < p_{x_0}$,
   ceiling Kraft inequality with $< 1$ bit rounding loss, and joint block encoding overhead $< 1/N$.
 
@@ -81,7 +69,7 @@ In `main_PhysD_revision.tex` (`\label{sec:prob}`, Section II):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_04780
 
@@ -94,19 +82,19 @@ section SurvivalPrefixCodes
 
 /-- Probability mass `Q(r) = \bar{F}(r - 1) - \bar{F}(r)` induced by a survival function
 `surv : ℕ → ℝ` at rank `r`. -/
-def survivalProb (surv : ℕ → ℝ) (r : ℕ) : ℝ := surv (r - 1) - surv r
+@[nolint defsWithUnderscore] def survivalProb (surv : ℕ → ℝ) (r : ℕ) : ℝ := surv (r - 1) - surv r
 
 /-- Definitional unfolding of `survivalProb`. -/
 lemma survivalProb_def (surv : ℕ → ℝ) (r : ℕ) :
-    survivalProb surv r = surv (r - 1) - surv r := rfl
+    survivalProb surv r = surv (r - 1) - surv r := by rfl
 
 /-- Ideal Shannon code length `log₂ (Q(r)⁻¹)` induced by a survival function `surv` at rank `r`. -/
-def survivalCodeLength (surv : ℕ → ℝ) (r : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] def survivalCodeLength (surv : ℕ → ℝ) (r : ℕ) : ℝ :=
   Real.logb 2 (survivalProb surv r)⁻¹
 
 /-- Definitional unfolding of `survivalCodeLength`. -/
 lemma survivalCodeLength_def (surv : ℕ → ℝ) (r : ℕ) :
-    survivalCodeLength surv r = Real.logb 2 (survivalProb surv r)⁻¹ := rfl
+    survivalCodeLength surv r = Real.logb 2 (survivalProb surv r)⁻¹ := by rfl
 
 /-- Telescoping sum of `survivalProb surv` over `Finset.Icc 1 m`. -/
 theorem sum_survivalProb_Icc (surv : ℕ → ℝ) (m : ℕ) :
@@ -196,10 +184,10 @@ theorem exists_isPrefixFreeCode_and_isUniquelyDecodableCode_survivalCodeLength {
   exact ⟨c, hpf, hpf.isUniquelyDecodableCode, hpf.ne_nil, hlen⟩
 
 /-- Uniform survival function `1 - r / m` corresponding to the uniform CDF `F(r) = r / m`. -/
-def uniformSurv (m r : ℕ) : ℝ := 1 - (r : ℝ) / (m : ℝ)
+@[nolint defsWithUnderscore] def uniformSurv (m r : ℕ) : ℝ := 1 - (r : ℝ) / (m : ℝ)
 
 /-- Definitional unfolding of `uniformSurv`. -/
-lemma uniformSurv_def (m r : ℕ) : uniformSurv m r = 1 - (r : ℝ) / (m : ℝ) := rfl
+lemma uniformSurv_def (m r : ℕ) : uniformSurv m r = 1 - (r : ℝ) / (m : ℝ) := by rfl
 
 /-- `uniformSurv m 0 = 1`. -/
 @[simp] lemma uniformSurv_zero (m : ℕ) : uniformSurv m 0 = 1 := by
@@ -229,10 +217,10 @@ theorem survivalCodeLength_uniformSurv {m r : ℕ} (hm : 1 ≤ m) (hr : r ∈ Fi
   rw [survivalCodeLength_def, survivalProb_uniformSurv hm hr, one_div, inv_inv]
 
 /-- Harmonic survival function `1 / (r + 1)`. -/
-def harmonicSurv (r : ℕ) : ℝ := 1 / ((r : ℝ) + 1)
+@[nolint defsWithUnderscore] def harmonicSurv (r : ℕ) : ℝ := 1 / ((r : ℝ) + 1)
 
 /-- Definitional unfolding of `harmonicSurv`. -/
-lemma harmonicSurv_def (r : ℕ) : harmonicSurv r = 1 / ((r : ℝ) + 1) := rfl
+lemma harmonicSurv_def (r : ℕ) : harmonicSurv r = 1 / ((r : ℝ) + 1) := by rfl
 
 /-- `harmonicSurv 0 = 1`. -/
 @[simp] lemma harmonicSurv_zero : harmonicSurv 0 = 1 := by simp [harmonicSurv_def]
@@ -354,20 +342,20 @@ theorem tendsto_survivalCodeLength_harmonicSurv_div_logb :
 
 /-- Auxiliary unnormalized logarithmic survival function
 `h(r) = (log (r + a))⁻¹ - (log (m + a))⁻¹`. -/
-def logSurvAux (m : ℕ) (a : ℝ) (r : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] def logSurvAux (m : ℕ) (a : ℝ) (r : ℕ) : ℝ :=
   (Real.log ((r : ℝ) + a))⁻¹ - (Real.log ((m : ℝ) + a))⁻¹
 
 /-- Definitional unfolding of `logSurvAux`. -/
 lemma logSurvAux_def (m : ℕ) (a : ℝ) (r : ℕ) :
-    logSurvAux m a r = (Real.log ((r : ℝ) + a))⁻¹ - (Real.log ((m : ℝ) + a))⁻¹ := rfl
+    logSurvAux m a r = (Real.log ((r : ℝ) + a))⁻¹ - (Real.log ((m : ℝ) + a))⁻¹ := by rfl
 
 /-- Normalized logarithmic survival function `logSurv m a r = h(r) / h(0)`. -/
-def logSurv (m : ℕ) (a : ℝ) (r : ℕ) : ℝ :=
+@[nolint defsWithUnderscore] def logSurv (m : ℕ) (a : ℝ) (r : ℕ) : ℝ :=
   logSurvAux m a r / logSurvAux m a 0
 
 /-- Definitional unfolding of `logSurv`. -/
 lemma logSurv_def (m : ℕ) (a : ℝ) (r : ℕ) :
-    logSurv m a r = logSurvAux m a r / logSurvAux m a 0 := rfl
+    logSurv m a r = logSurvAux m a r / logSurvAux m a 0 := by rfl
 
 /-- At `r = m`, `logSurvAux m a m = 0`. -/
 @[simp] lemma logSurvAux_self (m : ℕ) (a : ℝ) : logSurvAux m a m = 0 := by
@@ -604,13 +592,14 @@ section DensityPosterior
 
 /-- Normalized posterior probability `p_x = ρ(x) / ∑_{z ∈ C} ρ(z)` on `C` (and `0` outside `C`)
 induced by an unnormalized density `ρ : α → ℝ`. -/
+@[nolint defsWithUnderscore]
 def densityPosterior {α : Type*} (C : Finset α) (ρ : α → ℝ) (x : α) : ℝ := by
   classical exact if x ∈ C then ρ x / ∑ z ∈ C, ρ z else 0
 
 /-- Definitional unfolding of `densityPosterior`. -/
 lemma densityPosterior_def {α : Type*} (C : Finset α) (ρ : α → ℝ) (x : α) :
     densityPosterior C ρ x =
-      by classical exact if x ∈ C then ρ x / ∑ z ∈ C, ρ z else 0 := rfl
+      by classical exact if x ∈ C then ρ x / ∑ z ∈ C, ρ z else 0 := by rfl
 
 /-- Evaluation of `densityPosterior` for `x ∈ C`. -/
 @[simp, grind =] lemma densityPosterior_of_mem {α : Type*} {C : Finset α} (ρ : α → ℝ) {x : α}
@@ -623,12 +612,13 @@ lemma densityPosterior_def {α : Type*} (C : Finset α) (ρ : α → ℝ) (x : �
   classical simp [densityPosterior_def, hx]
 
 /-- Ideal Shannon–Fano code length `log₂ (p_x⁻¹)` associated with `densityPosterior C ρ x`. -/
+@[nolint defsWithUnderscore]
 def densityCodeLength {α : Type*} (C : Finset α) (ρ : α → ℝ) (x : α) : ℝ :=
   Real.logb 2 (densityPosterior C ρ x)⁻¹
 
 /-- Definitional unfolding of `densityCodeLength`. -/
 lemma densityCodeLength_def {α : Type*} (C : Finset α) (ρ : α → ℝ) (x : α) :
-    densityCodeLength C ρ x = Real.logb 2 (densityPosterior C ρ x)⁻¹ := rfl
+    densityCodeLength C ρ x = Real.logb 2 (densityPosterior C ρ x)⁻¹ := by rfl
 
 /-- On a candidate set `C` where `ρ` is strictly positive, `densityPosterior C ρ x > 0` for
 every `x ∈ C`. -/

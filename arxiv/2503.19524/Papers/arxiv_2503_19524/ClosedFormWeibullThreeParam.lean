@@ -85,6 +85,7 @@ end Helpers
 section MudholkarSrivastava
 
 /-- CDF of the Mudholkar–Srivastava exponentiated Weibull distribution `MS(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def msCdf (a b c t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else (1 - Real.exp (-a * t ^ b)) ^ c
 /-- Definitional unfolding of `msCdf`. -/
@@ -129,6 +130,7 @@ theorem continuous_msCdf {a b c : ℝ} (hb : 0 < b) (hc : 0 < c) : Continuous (m
     (msSurv_continuous hb hc).continuousOn
 
 /-- Borel probability measure of `MS(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def msMeasure (a b c : ℝ) : Measure ℝ := measureOfCdf (msCdf a b c)
 /-- Definitional unfolding of `msMeasure`. -/
 theorem msMeasure_def (a b c : ℝ) : msMeasure a b c = measureOfCdf (msCdf a b c) := by rfl
@@ -175,6 +177,7 @@ theorem msMeasure_eq_propRevHazardMeasure {a b c : ℝ} (ha : 0 < a) (hb : 0 < b
     rw [hpow, neg_mul]
 
 /-- Closed-form quantile function of `MS(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def msQuantile (a b c u : ℝ) : ℝ :=
   ((-1 / a) * Real.log (1 - u ^ (1 / c))) ^ (1 / b)
 /-- Definitional unfolding of `msQuantile`. -/
@@ -220,6 +223,7 @@ end MudholkarSrivastava
 section XieTangGoh
 
 /-- CDF of the Xie–Tang–Goh modified Weibull extension `XTG(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def xtgCdf (a b c t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - Real.exp (a * b * (1 - Real.exp ((t / b) ^ c)))
 /-- Definitional unfolding of `xtgCdf`. -/
@@ -259,6 +263,7 @@ theorem continuous_xtgCdf {a b c : ℝ} (hc : 0 < c) : Continuous (xtgCdf a b c)
   exact continuous_exp_neg_Ici (by simp [Real.zero_rpow hc.ne']) (xtgH_continuous hc).continuousOn
 
 /-- Borel probability measure of `XTG(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def xtgMeasure (a b c : ℝ) : Measure ℝ := measureOfCdf (xtgCdf a b c)
 /-- Definitional unfolding of `xtgMeasure`. -/
 theorem xtgMeasure_def (a b c : ℝ) : xtgMeasure a b c = measureOfCdf (xtgCdf a b c) := by rfl
@@ -287,6 +292,7 @@ theorem survivalFun_xtgMeasure {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 <
 
 /-- Repaired closed-form quantile function of `XTG(a, b, c)` (replacing the source typo leading
 coefficient `a` at line 393 of `main.tex` with `b`). -/
+@[nolint defsWithUnderscore]
 noncomputable def xtgQuantile (a b c u : ℝ) : ℝ :=
   b * (Real.log (1 - (1 / (a * b)) * Real.log (1 - u))) ^ (1 / c)
 /-- Definitional unfolding of `xtgQuantile`. -/
@@ -330,6 +336,7 @@ end XieTangGoh
 section ExponentiatedInverseWeibull
 
 /-- CDF of the exponentiated inverse Weibull distribution `KW_3(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kw3Cdf (a b c t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - (1 - Real.exp (-a * t ^ (-c))) ^ b
 /-- Definitional unfolding of `kw3Cdf`. -/
@@ -389,6 +396,7 @@ theorem continuous_kw3Cdf {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
   continuous_piecewise_Ioi_zero (kw3Surv_continuousOn hb) (kw3Surv_tendsto_zero ha hc)
 
 /-- Borel probability measure of `KW_3(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kw3Measure (a b c : ℝ) : Measure ℝ := measureOfCdf (kw3Cdf a b c)
 /-- Definitional unfolding of `kw3Measure`. -/
 theorem kw3Measure_def (a b c : ℝ) : kw3Measure a b c = measureOfCdf (kw3Cdf a b c) := by rfl
@@ -415,6 +423,7 @@ theorem survivalFun_kw3Measure {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 <
   survivalFun_Ioi (kw3Measure_def a b c) (isCdf_kw3Cdf ha hb hc) (kw3Cdf_apply a b c) t
 
 /-- Closed-form quantile function of `KW_3(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def kw3Quantile (a b c u : ℝ) : ℝ :=
   ((-a) / Real.log (1 - (1 - u) ^ (1 / b))) ^ (1 / c)
 /-- Definitional unfolding of `kw3Quantile`. -/
@@ -455,6 +464,7 @@ end ExponentiatedInverseWeibull
 section GeneralizedWeibull
 
 /-- CDF of the Mudholkar–Srivastava–Kollia generalized Weibull distribution `GW_3(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gw3Cdf (a b c t : ℝ) : ℝ := if t ≤ 0 then 0 else
   if t < (a * c) ^ (-(1 / b)) then 1 - (1 - a * c * t ^ b) ^ (1 / c) else 1
 /-- Definitional unfolding of `gw3Cdf`. -/
@@ -515,6 +525,7 @@ theorem continuous_gw3Cdf {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     (gw3Surv_tendsto_end ha hb hc)
 
 /-- Borel probability measure of `GW_3(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gw3Measure (a b c : ℝ) : Measure ℝ := measureOfCdf (gw3Cdf a b c)
 /-- Definitional unfolding of `gw3Measure`. -/
 theorem gw3Measure_def (a b c : ℝ) : gw3Measure a b c = measureOfCdf (gw3Cdf a b c) := by rfl
@@ -543,6 +554,7 @@ theorem survivalFun_gw3Measure {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 <
   split_ifs <;> ring
 
 /-- Closed-form quantile function of `GW_3(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gw3Quantile (a b c u : ℝ) : ℝ := ((1 - (1 - u) ^ c) / (a * c)) ^ (1 / b)
 /-- Definitional unfolding of `gw3Quantile`. -/
 theorem gw3Quantile_def (a b c : ℝ) :
@@ -593,6 +605,7 @@ end GeneralizedWeibull
 section ExtendedWeibull
 
 /-- CDF of the Ghitany–Al-Hussaini–Al-Jarallah extended Weibull distribution `EW(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewCdf (a b c t : ℝ) : ℝ := if t ≤ 0 then 0 else
   1 - (a * Real.exp (-(b * t) ^ c)) / (1 - (1 - a) * Real.exp (-(b * t) ^ c))
 /-- Definitional unfolding of `ewCdf`. -/
@@ -650,6 +663,7 @@ theorem continuous_ewCdf {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     (ewSurv_continuousOn ha hb hc)
 
 /-- Borel probability measure of `EW(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ewMeasure (a b c : ℝ) : Measure ℝ := measureOfCdf (ewCdf a b c)
 /-- Definitional unfolding of `ewMeasure`. -/
 theorem ewMeasure_def (a b c : ℝ) : ewMeasure a b c = measureOfCdf (ewCdf a b c) := by rfl
@@ -678,6 +692,7 @@ theorem survivalFun_ewMeasure {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < 
 
 /-- Repaired closed-form quantile function of `EW(a, b, c)` (correcting line 417 of `main.tex`
 from `((2a - 1) + u(1 - a)) / u` to `(1 - u(1 - a)) / (1 - u)`). -/
+@[nolint defsWithUnderscore]
 noncomputable def ewQuantile (a b c u : ℝ) : ℝ :=
   (1 / b) * (Real.log ((1 - u * (1 - a)) / (1 - u))) ^ (1 / c)
 /-- Definitional unfolding of `ewQuantile`. -/
@@ -720,6 +735,7 @@ end ExtendedWeibull
 section GeneralizedPowerWeibull
 
 /-- CDF of the Nikulin–Haghighi generalized power Weibull distribution `GPW(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gpwCdf (a b c t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - Real.exp (1 - (1 + a * t ^ b) ^ (1 / c))
 /-- Definitional unfolding of `gpwCdf`. -/
@@ -760,6 +776,7 @@ theorem continuous_gpwCdf {a b c : ℝ} (hb : 0 < b) (hc : 0 < c) : Continuous (
     (gpwH_continuous hb hc).continuousOn
 
 /-- Borel probability measure of `GPW(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gpwMeasure (a b c : ℝ) : Measure ℝ := measureOfCdf (gpwCdf a b c)
 /-- Definitional unfolding of `gpwMeasure`. -/
 theorem gpwMeasure_def (a b c : ℝ) : gpwMeasure a b c = measureOfCdf (gpwCdf a b c) := by rfl
@@ -787,6 +804,7 @@ theorem survivalFun_gpwMeasure {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 <
   split_ifs <;> ring
 
 /-- Closed-form quantile function of `GPW(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def gpwQuantile (a b c u : ℝ) : ℝ :=
   (((1 - Real.log (1 - u)) ^ c - 1) / a) ^ (1 / b)
 /-- Definitional unfolding of `gpwQuantile`. -/
@@ -830,6 +848,7 @@ end GeneralizedPowerWeibull
 section OddWeibull
 
 /-- CDF of the Cooray odd Weibull distribution `OW(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def owCdf (a b c t : ℝ) : ℝ :=
   if t ≤ 0 then 0 else 1 - (1 + (Real.exp (a * t ^ b) - 1) ^ c)⁻¹
 /-- Definitional unfolding of `owCdf`. -/
@@ -874,6 +893,7 @@ theorem continuous_owCdf {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     (owSurv_continuousOn ha hb hc)
 
 /-- Borel probability measure of `OW(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def owMeasure (a b c : ℝ) : Measure ℝ := measureOfCdf (owCdf a b c)
 /-- Definitional unfolding of `owMeasure`. -/
 theorem owMeasure_def (a b c : ℝ) : owMeasure a b c = measureOfCdf (owCdf a b c) := by rfl
@@ -900,6 +920,7 @@ theorem survivalFun_owMeasure {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < 
   survivalFun_Ioi (owMeasure_def a b c) (isCdf_owCdf ha hb hc) (owCdf_apply a b c) t
 
 /-- Closed-form quantile function of `OW(a, b, c)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def owQuantile (a b c u : ℝ) : ℝ :=
   ((1 / a) * Real.log ((u / (1 - u)) ^ (1 / c) + 1)) ^ (1 / b)
 /-- Definitional unfolding of `owQuantile`. -/

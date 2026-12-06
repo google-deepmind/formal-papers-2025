@@ -94,7 +94,11 @@ splitting from Section II.A of Åkerstedt, Hultin, and Jonsson (arXiv:2506.04710
   `Papers.«arxiv-2506.04710».regularTriPairBlock_eq_submatrixBlock_of_disjoint`,
   `Papers.«arxiv-2506.04710».sharedTriPairBlock_add_regularTriPairBlock`,
   `Papers.«arxiv-2506.04710».assembleZPartUpper`,
-  `Papers.«arxiv-2506.04710».assembleZPartUpper_eq_scrambledMatrix`.
+  `Papers.«arxiv-2506.04710».assembleZPartUpper_eq_scrambledMatrix`,
+  `Papers.«arxiv-2506.04710».literalAlgo2SharedEdges`,
+  `Papers.«arxiv-2506.04710».literalAlgo2SharedBlock`,
+  `Papers.«arxiv-2506.04710».literalAlgo2RegularBlock`,
+  `Papers.«arxiv-2506.04710».literalAlgo2_missing_cross_entry`.
 * `Papers.«arxiv-2506.04710».twoSubdomainMesh`, `Papers.«arxiv-2506.04710».twoSubdomainPart`.
 
 ## Source correspondence
@@ -110,12 +114,25 @@ splitting from Section II.A of Åkerstedt, Hultin, and Jonsson (arXiv:2506.04710
   * Lines 451–506 (Algorithm `algo:partitioningAlgo`): shared-triangle vs regular-triangle
     splitting `Z_{ij} = Z'_{ij} + Z''_{ij}` and upper-triangular block assembly of
     `Z^{\mathrm{part}}`.
+
+## Formalization notes
+
+* In `main.tex` (`arXiv:2506.04710v1`, Section II.A), the prose at lines 370–379 specifies that
+  the split `Z_{ij} = Z'_{ij} + Z''_{ij}` assigns weakly singular supporting-triangle pairs to
+  `Z'_{ij}` and non-shared supporting-triangle pairs to `Z''_{ij}`. By contrast, lines 10–12 of
+  Algorithm 2 (`algo:partitioningAlgo`, lines 481–488) literally partition at the edge-subset level
+  `(m ∈ ℐ, n ∈ 𝒥)` and `(m ∈ [1, N_i] \ ℐ, n ∈ [1, N_j] \ 𝒥)`, which omits the off-diagonal
+  cross-blocks `ℐ × ([1, N_j] \ 𝒥)` and `([1, N_i] \ ℐ) × 𝒥` whenever `∅ ⊂neq ℐ ⊂neq [1, N_i]`
+  or `∅ ⊂neq 𝒥 ⊂neq [1, N_j]` (proved in `literalAlgo2_missing_cross_entry` and concretely
+  witnessed by `errata_algo2_literal_complement_counterexample` in `ErrataFarFieldAndWitness`).
+  `sharedTriPairBlock` and `regularTriPairBlock` follow the supporting-triangle-pair split of
+  lines 370–379 so `Z'_{ij} + Z''_{ij} = Z_{ij}` holds identically for all meshes and partitions.
 -/
 
 open MeasureTheory
 open scoped Matrix
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_04710
 
@@ -140,6 +157,7 @@ structure RWGMesh (N NT : ℕ) where
   plus_ne_minus : ∀ m, plusTri m ≠ minusTri m
 
 /-- Global triangle index `T_m^+` (`s = true`) or `T_m^-` (`s = false`) of edge `m`. -/
+@[expose]
 def RWGMesh.signedTriIdx {N NT : ℕ} (mesh : RWGMesh N NT) (s : Bool) (m : Fin N) : Fin NT :=
   if s then mesh.plusTri m else mesh.minusTri m
 
@@ -159,6 +177,7 @@ theorem RWGMesh.signedTriIdx_false {N NT : ℕ} (mesh : RWGMesh N NT) (m : Fin N
   rfl
 
 /-- Supporting triangle `T_m^+` (`s = true`) or `T_m^-` (`s = false`) of edge `m`. -/
+@[expose]
 def RWGMesh.signedTri {N NT : ℕ} (mesh : RWGMesh N NT) (s : Bool) (m : Fin N) : Tri3 :=
   mesh.triangles (mesh.signedTriIdx s m)
 
@@ -178,6 +197,7 @@ theorem RWGMesh.signedTri_false {N NT : ℕ} (mesh : RWGMesh N NT) (m : Fin N) :
   (mesh.triMinus_eq m).symm
 
 /-- Global EFIE Method of Moments impedance matrix `Z ∈ ℂ^{N × N}` of an RWG surface mesh. -/
+@[expose]
 noncomputable def RWGMesh.impedanceMatrix {N NT : ℕ} (mesh : RWGMesh N NT) (k η : ℝ) :
     Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun m n ↦ efieImpedance k η (mesh.edges m) (mesh.edges n)
@@ -195,18 +215,12 @@ theorem RWGMesh.impedanceMatrix_apply {N NT : ℕ} (mesh : RWGMesh N NT) (k η :
     mesh.impedanceMatrix k η m n = efieImpedance k η (mesh.edges m) (mesh.edges n) :=
   rfl
 
-/-- Complex symmetry of the global EFIE impedance matrix: `Zᵀ = Z` whenever every edge pair
-`(m, n)` has integrable EFIE kernel on `(edges m).support ×ˢ (edges n).support`. -/
-theorem RWGMesh.impedanceMatrix_transpose {N NT : ℕ} (mesh : RWGMesh N NT) (k η : ℝ)
-    (hInt : ∀ m n : Fin N,
-      IntegrableOn (Function.uncurry (efieKernel k η (mesh.edges m) (mesh.edges n)))
-        ((mesh.edges m).support ×ˢ (mesh.edges n).support)
-        ((μHE[2].restrict (mesh.edges m).support).prod
-          (μHE[2].restrict (mesh.edges n).support))) :
+/-- Complex symmetry of the global EFIE impedance matrix: `Zᵀ = Z`. -/
+theorem RWGMesh.impedanceMatrix_transpose {N NT : ℕ} (mesh : RWGMesh N NT) (k η : ℝ) :
     (mesh.impedanceMatrix k η)ᵀ = mesh.impedanceMatrix k η := by
   ext m n
   simp only [Matrix.transpose_apply, impedanceMatrix_apply]
-  exact efieImpedance_symm k η (mesh.edges n) (mesh.edges m) (hInt n m)
+  exact efieImpedance_symm k η (mesh.edges n) (mesh.edges m)
 
 /-! ### Section 2: Subdomain Partitioning and Triangle Sets -/
 
@@ -236,6 +250,7 @@ private theorem sigma_eq_of_edgeIdx_eq {N NT P : ℕ} {mesh : RWGMesh N NT}
 
 /-- Translation-index equivalence `P : (Σ i, Fin (numEdges i)) ≃ Fin N` mapping intrinsic
 subdomain-edge pairs `(i, a)` to global edge indices `E_i(a)`. -/
+@[expose]
 noncomputable def SubdomainPartition.translationEquiv {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) :
     (Σ i : Fin P, Fin (part.numEdges i)) ≃ Fin N where
@@ -283,6 +298,7 @@ theorem SubdomainPartition.sum_numEdges_eq {N NT P : ℕ} {mesh : RWGMesh N NT}
   simpa [Fintype.card_sigma, Fintype.card_fin] using hcard
 
 /-- Global plus-triangle index set `T_i^+` of subdomain `i`. -/
+@[expose]
 def SubdomainPartition.plusTriSet {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P) : Finset (Fin NT) :=
   Finset.univ.image (fun a : Fin (part.numEdges i) ↦ mesh.plusTri (part.edgeIdx i a))
@@ -295,6 +311,7 @@ theorem SubdomainPartition.plusTriSet_def {N NT P : ℕ} {mesh : RWGMesh N NT}
   rfl
 
 /-- Global minus-triangle index set `T_i^-` of subdomain `i`. -/
+@[expose]
 def SubdomainPartition.minusTriSet {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P) : Finset (Fin NT) :=
   Finset.univ.image (fun a : Fin (part.numEdges i) ↦ mesh.minusTri (part.edgeIdx i a))
@@ -307,6 +324,7 @@ theorem SubdomainPartition.minusTriSet_def {N NT P : ℕ} {mesh : RWGMesh N NT}
   rfl
 
 /-- Global supporting-triangle index set `T_i = T_i^+ ∪ T_i^-` of subdomain `i`. -/
+@[expose]
 def SubdomainPartition.triSet {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P) : Finset (Fin NT) :=
   part.plusTriSet i ∪ part.minusTriSet i
@@ -318,6 +336,7 @@ theorem SubdomainPartition.triSet_def {N NT P : ℕ} {mesh : RWGMesh N NT}
   rfl
 
 /-- Number of supporting triangles `N_i^T` in subdomain `i`. -/
+@[expose]
 def SubdomainPartition.numTris {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P) : ℕ :=
   (part.triSet i).card
@@ -329,6 +348,7 @@ theorem SubdomainPartition.numTris_def {N NT P : ℕ} {mesh : RWGMesh N NT}
   rfl
 
 /-- Equivalence between intrinsic triangle indices `Fin (numTris i)` and `{ t // t ∈ triSet i }`. -/
+@[expose]
 noncomputable def SubdomainPartition.triEquiv {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P) :
     Fin (part.numTris i) ≃ { t : Fin NT // t ∈ part.triSet i } :=
@@ -342,6 +362,7 @@ theorem SubdomainPartition.triEquiv_def {N NT P : ℕ} {mesh : RWGMesh N NT}
 
 /-- Embedding `T_i(ℓ) : Fin (numTris i) ↪ Fin NT` mapping intrinsic triangle indices of
 subdomain `i` to global triangle indices. -/
+@[expose]
 noncomputable def SubdomainPartition.triIdx {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P) :
     Fin (part.numTris i) ↪ Fin NT :=
@@ -368,14 +389,16 @@ theorem SubdomainPartition.triIdx_mem_triSet {N NT P : ℕ} {mesh : RWGMesh N NT
 /-- The global plus triangle of edge `k` in subdomain `i` belongs to `part.triSet i`. -/
 theorem SubdomainPartition.plusTri_mem_triSet {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P) (k : Fin (part.numEdges i)) :
-    mesh.plusTri (part.edgeIdx i k) ∈ part.triSet i :=
-  Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ k))
+    mesh.plusTri (part.edgeIdx i k) ∈ part.triSet i := by
+  rw [part.triSet_def]
+  exact Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ k))
 
 /-- The global minus triangle of edge `k` in subdomain `i` belongs to `part.triSet i`. -/
 theorem SubdomainPartition.minusTri_mem_triSet {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P) (k : Fin (part.numEdges i)) :
-    mesh.minusTri (part.edgeIdx i k) ∈ part.triSet i :=
-  Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ k))
+    mesh.minusTri (part.edgeIdx i k) ∈ part.triSet i := by
+  rw [part.triSet_def]
+  exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ k))
 
 /-- The signed supporting triangle index of edge `k` in subdomain `i` belongs to `part.triSet i`. -/
 theorem SubdomainPartition.signedTriIdx_mem_triSet {N NT P : ℕ} {mesh : RWGMesh N NT}
@@ -389,6 +412,7 @@ theorem SubdomainPartition.signedTriIdx_mem_triSet {N NT P : ℕ} {mesh : RWGMes
 
 /-- Intrinsic plus-triangle index `T̂_i^+(k) ∈ Fin (numTris i)` for intrinsic edge `k` of
 subdomain `i`. -/
+@[expose]
 noncomputable def SubdomainPartition.computeIntrinsicPlus {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P) (k : Fin (part.numEdges i)) :
     Fin (part.numTris i) :=
@@ -403,6 +427,7 @@ theorem SubdomainPartition.computeIntrinsicPlus_def {N NT P : ℕ} {mesh : RWGMe
 
 /-- Intrinsic minus-triangle index `T̂_i^-(k) ∈ Fin (numTris i)` for intrinsic edge `k` of
 subdomain `i`. -/
+@[expose]
 noncomputable def SubdomainPartition.computeIntrinsicMinus {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P) (k : Fin (part.numEdges i)) :
     Fin (part.numTris i) :=
@@ -422,7 +447,7 @@ theorem SubdomainPartition.computeIntrinsicMinus_def {N NT P : ℕ} {mesh : RWGM
 theorem SubdomainPartition.triIdx_computeIntrinsicPlus {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P) (k : Fin (part.numEdges i)) :
     part.triIdx i (part.computeIntrinsicPlus i k) = mesh.plusTri (part.edgeIdx i k) := by
-  rw [triIdx_apply, computeIntrinsicPlus, Equiv.apply_symm_apply]
+  rw [part.triIdx_apply, part.computeIntrinsicPlus_def, Equiv.apply_symm_apply]
 
 /-- **Intrinsic Minus Triangle Index Identity**: composing `part.triIdx i` with
 `part.computeIntrinsicMinus i k` recovers the global minus triangle
@@ -431,7 +456,7 @@ theorem SubdomainPartition.triIdx_computeIntrinsicPlus {N NT P : ℕ} {mesh : RW
 theorem SubdomainPartition.triIdx_computeIntrinsicMinus {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P) (k : Fin (part.numEdges i)) :
     part.triIdx i (part.computeIntrinsicMinus i k) = mesh.minusTri (part.edgeIdx i k) := by
-  rw [triIdx_apply, computeIntrinsicMinus, Equiv.apply_symm_apply]
+  rw [part.triIdx_apply, part.computeIntrinsicMinus_def, Equiv.apply_symm_apply]
 
 /-- Distinctness of intrinsic plus and minus triangle indices for every edge in subdomain `i`. -/
 theorem SubdomainPartition.computeIntrinsicPlus_ne_computeIntrinsicMinus
@@ -445,6 +470,7 @@ theorem SubdomainPartition.computeIntrinsicPlus_ne_computeIntrinsicMinus
 
 /-- One step of the iterative intrinsic triangle index search loop: for subdomain triangle index
 `j`, update every edge `k` whose target global triangle equals `part.triIdx i j` to `j`. -/
+@[expose]
 noncomputable def algoPlusMinusStep {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P)
     (target : Fin (part.numEdges i) → Fin NT)
@@ -464,6 +490,7 @@ theorem algoPlusMinusStep_def {N NT P : ℕ} {mesh : RWGMesh N NT}
 
 /-- Explicit iterative loop computing intrinsic plus or minus triangle indices of subdomain `i`
 by folding over `j = 0, ..., numTris i - 1`. -/
+@[expose]
 noncomputable def algoPlusMinusLoop {N NT P : ℕ} {mesh : RWGMesh N NT}
     (part : SubdomainPartition mesh P) (i : Fin P)
     (target : Fin (part.numEdges i) → Fin NT)
@@ -570,6 +597,7 @@ theorem algoPlusMinusLoop_eq_computeIntrinsic {N NT P : ℕ} {mesh : RWGMesh N N
 
 /-- Inter-subdomain impedance submatrix `Z_{ij} ∈ ℂ^{N_i × N_j}` extracted from `Z` along
 subdomain edge index sets `E_i` and `E_j`. -/
+@[expose]
 noncomputable def SubdomainPartition.submatrixBlock {N NT P : ℕ} {mesh : RWGMesh N NT}
     (Z : Matrix (Fin N) (Fin N) ℂ) (part : SubdomainPartition mesh P) (i j : Fin P) :
     Matrix (Fin (part.numEdges i)) (Fin (part.numEdges j)) ℂ :=
@@ -591,6 +619,7 @@ theorem SubdomainPartition.submatrixBlock_apply {N NT P : ℕ} {mesh : RWGMesh N
 
 /-- Block-partitioned (scrambled) impedance matrix `Z^{\mathrm{part}}` indexed by subdomain-edge
 pairs `(i, a) : Σ i, Fin (numEdges i)`. -/
+@[expose]
 noncomputable def SubdomainPartition.scrambledMatrix {N NT P : ℕ} {mesh : RWGMesh N NT}
     (Z : Matrix (Fin N) (Fin N) ℂ) (part : SubdomainPartition mesh P) :
     Matrix (Σ i : Fin P, Fin (part.numEdges i)) (Σ i : Fin P, Fin (part.numEdges i)) ℂ :=
@@ -617,7 +646,7 @@ theorem SubdomainPartition.scrambledMatrix_eq_reindex {N NT P : ℕ} {mesh : RWG
     part.scrambledMatrix Z =
       Z.reindex part.translationEquiv.symm part.translationEquiv.symm := by
   ext p q
-  rfl
+  exact part.scrambledMatrix_apply Z p q
 
 /-- Global impedance matrix `Z` recovered by reindexing `Z^{\mathrm{part}}` by
 `part.translationEquiv`: `Z_{P(m), P(n)} = Z^{\mathrm{part}}_{mn}`. -/
@@ -625,6 +654,7 @@ theorem SubdomainPartition.impedanceMatrix_eq_reindex_scrambledMatrix {N NT P : 
     {mesh : RWGMesh N NT} (Z : Matrix (Fin N) (Fin N) ℂ) (part : SubdomainPartition mesh P) :
     Z = (part.scrambledMatrix Z).reindex part.translationEquiv part.translationEquiv := by
   ext m n
+  rw [Matrix.reindex_apply, Matrix.submatrix_apply, part.scrambledMatrix_apply]
   simp
 
 /-- Equivalence of the global MoM linear system `Z *ᵥ I = V` and the subdomain-partitioned
@@ -678,6 +708,7 @@ export SubdomainPartition
 
 /-- Shared-triangle contribution `Z'_{ij}` to the inter-subdomain impedance block `(i, j)`,
 summing over all sign pairs `(s, t) ∈ {+, -}²` whose global supporting triangles coincide. -/
+@[expose]
 noncomputable def sharedTriPairBlock {N NT P : ℕ} (mesh : RWGMesh N NT)
     (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P) :
     Matrix (Fin (part.numEdges i)) (Fin (part.numEdges j)) ℂ :=
@@ -719,6 +750,7 @@ theorem sharedTriPairBlock_apply {N NT P : ℕ} (mesh : RWGMesh N NT)
 /-- Regular (non-shared) triangle-pair contribution `Z''_{ij}` to the inter-subdomain impedance
 block `(i, j)`, summing over all sign pairs `(s, t) ∈ {+, -}²` whose global supporting
 triangles differ. -/
+@[expose]
 noncomputable def regularTriPairBlock {N NT P : ℕ} (mesh : RWGMesh N NT)
     (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P) :
     Matrix (Fin (part.numEdges i)) (Fin (part.numEdges j)) ℂ :=
@@ -773,18 +805,11 @@ theorem sharedTriPairBlock_eq_zero_of_disjoint {N NT P : ℕ} (mesh : RWGMesh N 
   · exact False.elim (hne h)
   · rfl
 
-/-- **Shared/Regular Quadrature Splitting (`Z_{ij} = Z'_{ij} + Z''_{ij}`)**: under integrability
-of edge pairs `(a, b)` in `(i, j)`, the sum of `sharedTriPairBlock` and `regularTriPairBlock`
-equals `part.submatrixBlock (mesh.impedanceMatrix k η) i j`. -/
+/-- **Shared/Regular Quadrature Splitting (`Z_{ij} = Z'_{ij} + Z''_{ij}`)**: the sum of
+`sharedTriPairBlock` and `regularTriPairBlock` equals
+`part.submatrixBlock (mesh.impedanceMatrix k η) i j` unconditionally. -/
 theorem sharedTriPairBlock_add_regularTriPairBlock {N NT P : ℕ} (mesh : RWGMesh N NT)
-    (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P)
-    (hInt : ∀ (a : Fin (part.numEdges i)) (b : Fin (part.numEdges j)),
-      IntegrableOn
-        (Function.uncurry (efieKernel k η (mesh.edges (part.edgeIdx i a))
-          (mesh.edges (part.edgeIdx j b))))
-        ((mesh.edges (part.edgeIdx i a)).support ×ˢ (mesh.edges (part.edgeIdx j b)).support)
-        ((μHE[2].restrict (mesh.edges (part.edgeIdx i a)).support).prod
-          (μHE[2].restrict (mesh.edges (part.edgeIdx j b)).support))) :
+    (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P) :
     sharedTriPairBlock mesh part k η i j + regularTriPairBlock mesh part k η i j =
       part.submatrixBlock (mesh.impedanceMatrix k η) i j := by
   ext a b
@@ -818,45 +843,35 @@ theorem sharedTriPairBlock_add_regularTriPairBlock {N NT P : ℕ} (mesh : RWGMes
   rw [hsplit, Fintype.sum_bool, Fintype.sum_bool, Fintype.sum_bool]
   simp only [RWGMesh.signedTri_true, RWGMesh.signedTri_false]
   rw [efieImpedance_eq_sum_triPairs k η
-    (mesh.edges (part.edgeIdx i a)) (mesh.edges (part.edgeIdx j b)) (hInt a b)]
+    (mesh.edges (part.edgeIdx i a)) (mesh.edges (part.edgeIdx j b))]
   ring
 
-/-- When subdomains `i` and `j` share no triangles (`Disjoint (part.triSet i) (part.triSet j)`)
-and edge pairs in `(i, j)` have integrable EFIE kernel, `regularTriPairBlock` equals
-`part.submatrixBlock (mesh.impedanceMatrix k η) i j`. -/
+/-- When subdomains `i` and `j` share no triangles (`Disjoint (part.triSet i) (part.triSet j)`),
+`regularTriPairBlock` equals `part.submatrixBlock (mesh.impedanceMatrix k η) i j`. -/
 theorem regularTriPairBlock_eq_submatrixBlock_of_disjoint {N NT P : ℕ} (mesh : RWGMesh N NT)
     (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P)
-    (hdisj : Disjoint (part.triSet i) (part.triSet j))
-    (hInt : ∀ (a : Fin (part.numEdges i)) (b : Fin (part.numEdges j)),
-      IntegrableOn
-        (Function.uncurry (efieKernel k η (mesh.edges (part.edgeIdx i a))
-          (mesh.edges (part.edgeIdx j b))))
-        ((mesh.edges (part.edgeIdx i a)).support ×ˢ (mesh.edges (part.edgeIdx j b)).support)
-        ((μHE[2].restrict (mesh.edges (part.edgeIdx i a)).support).prod
-          (μHE[2].restrict (mesh.edges (part.edgeIdx j b)).support))) :
+    (hdisj : Disjoint (part.triSet i) (part.triSet j)) :
     regularTriPairBlock mesh part k η i j =
       part.submatrixBlock (mesh.impedanceMatrix k η) i j := by
   rw [← zero_add (regularTriPairBlock mesh part k η i j),
     ← sharedTriPairBlock_eq_zero_of_disjoint mesh part k η i j hdisj,
-    sharedTriPairBlock_add_regularTriPairBlock mesh part k η i j hInt]
+    sharedTriPairBlock_add_regularTriPairBlock mesh part k η i j]
 
 /-- When subdomains `i` and `j` share no triangles and edge supports are pairwise disjoint,
-`regularTriPairBlock` equals `part.submatrixBlock (mesh.impedanceMatrix k η) i j` without extra
-integrability assumptions. -/
+`regularTriPairBlock` equals `part.submatrixBlock (mesh.impedanceMatrix k η) i j`. -/
 theorem regularTriPairBlock_eq_submatrixBlock_of_disjoint_support {N NT P : ℕ}
     (mesh : RWGMesh N NT) (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P)
     (hdisj : Disjoint (part.triSet i) (part.triSet j))
-    (hsupp : ∀ (a : Fin (part.numEdges i)) (b : Fin (part.numEdges j)),
+    (_hsupp : ∀ (a : Fin (part.numEdges i)) (b : Fin (part.numEdges j)),
       Disjoint (mesh.edges (part.edgeIdx i a)).support
         (mesh.edges (part.edgeIdx j b)).support) :
     regularTriPairBlock mesh part k η i j =
       part.submatrixBlock (mesh.impedanceMatrix k η) i j :=
-  regularTriPairBlock_eq_submatrixBlock_of_disjoint mesh part k η i j hdisj fun a b ↦
-    integrableOn_efieKernel_of_disjoint k η
-      (mesh.edges (part.edgeIdx i a)) (mesh.edges (part.edgeIdx j b)) (hsupp a b)
+  regularTriPairBlock_eq_submatrixBlock_of_disjoint mesh part k η i j hdisj
 
 /-- Upper-triangular block evaluation `Z_{ij}` using `submatrixBlock` directly when
 `Disjoint (part.triSet i) (part.triSet j)` and `Z'_{ij} + Z''_{ij}` otherwise. -/
+@[expose]
 noncomputable def upperSubmatrixBlock {N NT P : ℕ} (mesh : RWGMesh N NT)
     (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P) :
     Matrix (Fin (part.numEdges i)) (Fin (part.numEdges j)) ℂ :=
@@ -875,26 +890,21 @@ theorem upperSubmatrixBlock_def {N NT P : ℕ} (mesh : RWGMesh N NT)
         sharedTriPairBlock mesh part k η i j + regularTriPairBlock mesh part k η i j :=
   rfl
 
-/-- Under edge-pair integrability, `upperSubmatrixBlock` equals `submatrixBlock`. -/
+/-- `upperSubmatrixBlock` equals `part.submatrixBlock (mesh.impedanceMatrix k η) i j`
+unconditionally. -/
 theorem upperSubmatrixBlock_eq_submatrixBlock {N NT P : ℕ} (mesh : RWGMesh N NT)
-    (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P)
-    (hInt : ∀ (a : Fin (part.numEdges i)) (b : Fin (part.numEdges j)),
-      IntegrableOn
-        (Function.uncurry (efieKernel k η (mesh.edges (part.edgeIdx i a))
-          (mesh.edges (part.edgeIdx j b))))
-        ((mesh.edges (part.edgeIdx i a)).support ×ˢ (mesh.edges (part.edgeIdx j b)).support)
-        ((μHE[2].restrict (mesh.edges (part.edgeIdx i a)).support).prod
-          (μHE[2].restrict (mesh.edges (part.edgeIdx j b)).support))) :
+    (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P) :
     upperSubmatrixBlock mesh part k η i j =
       part.submatrixBlock (mesh.impedanceMatrix k η) i j := by
   rw [upperSubmatrixBlock_def]
   split_ifs
   · rfl
-  · exact sharedTriPairBlock_add_regularTriPairBlock mesh part k η i j hInt
+  · exact sharedTriPairBlock_add_regularTriPairBlock mesh part k η i j
 
 /-- Upper-triangular partitioned impedance matrix assembly: computes `Z_{ij}` only for
 `(i : ℕ) ≤ (j : ℕ)` (splitting shared and regular triangle contributions when
 `¬ Disjoint (part.triSet i) (part.triSet j)`) and fills `Z_{ji} = Z_{ij}ᵀ` for `j < i`. -/
+@[expose]
 noncomputable def assembleZPartUpper {N NT P : ℕ} (mesh : RWGMesh N NT)
     (part : SubdomainPartition mesh P) (k η : ℝ) :
     Matrix (Σ i, Fin (part.numEdges i)) (Σ i, Fin (part.numEdges i)) ℂ :=
@@ -934,6 +944,7 @@ theorem assembleZPartUpper_of_le {N NT P : ℕ} (mesh : RWGMesh N NT)
     (a : Fin (part.numEdges r)) (b : Fin (part.numEdges c)) :
     assembleZPartUpper mesh part k η ⟨r, a⟩ ⟨c, b⟩ =
       upperSubmatrixBlock mesh part k η r c a b := by
+  rw [assembleZPartUpper_apply mesh part]
   simp [h]
 
 /-- Lower-triangular transpose fill of `assembleZPartUpper` when `(c : ℕ) < (r : ℕ)`. -/
@@ -944,32 +955,141 @@ theorem assembleZPartUpper_of_lt {N NT P : ℕ} (mesh : RWGMesh N NT)
     assembleZPartUpper mesh part k η ⟨r, a⟩ ⟨c, b⟩ =
       (upperSubmatrixBlock mesh part k η c r)ᵀ a b := by
   have hnot : ¬ ((r : ℕ) ≤ (c : ℕ)) := Nat.not_le_of_gt h
+  rw [assembleZPartUpper_apply mesh part]
   simp [hnot]
 
-/-- **Correctness of Upper-Triangular Partitioned Assembly**: under integrability of edge pairs,
-`assembleZPartUpper mesh part k η` equals `part.scrambledMatrix (mesh.impedanceMatrix k η)`. -/
+/-- **Correctness of Upper-Triangular Partitioned Assembly**: `assembleZPartUpper mesh part k η`
+equals `part.scrambledMatrix (mesh.impedanceMatrix k η)` unconditionally. -/
 theorem assembleZPartUpper_eq_scrambledMatrix {N NT P : ℕ} (mesh : RWGMesh N NT)
-    (part : SubdomainPartition mesh P) (k η : ℝ)
-    (hInt : ∀ m n : Fin N,
-      IntegrableOn (Function.uncurry (efieKernel k η (mesh.edges m) (mesh.edges n)))
-        ((mesh.edges m).support ×ˢ (mesh.edges n).support)
-        ((μHE[2].restrict (mesh.edges m).support).prod
-          (μHE[2].restrict (mesh.edges n).support))) :
+    (part : SubdomainPartition mesh P) (k η : ℝ) :
     assembleZPartUpper mesh part k η =
       part.scrambledMatrix (mesh.impedanceMatrix k η) := by
   ext ⟨r, a⟩ ⟨c, b⟩
   simp only [assembleZPartUpper_apply, SubdomainPartition.scrambledMatrix_apply,
     RWGMesh.impedanceMatrix_apply]
   split_ifs
-  · rw [upperSubmatrixBlock_eq_submatrixBlock mesh part k η r c
-      (fun a' b' ↦ hInt (part.edgeIdx r a') (part.edgeIdx c b'))]
+  · rw [upperSubmatrixBlock_eq_submatrixBlock mesh part k η r c]
     rfl
-  · rw [upperSubmatrixBlock_eq_submatrixBlock mesh part k η c r
-      (fun b' a' ↦ hInt (part.edgeIdx c b') (part.edgeIdx r a'))]
+  · rw [upperSubmatrixBlock_eq_submatrixBlock mesh part k η c r]
     simp only [SubdomainPartition.submatrixBlock_apply, RWGMesh.impedanceMatrix_apply]
     exact efieImpedance_symm k η
       (mesh.edges (part.edgeIdx c b)) (mesh.edges (part.edgeIdx r a))
-      (hInt (part.edgeIdx c b) (part.edgeIdx r a))
+
+/-- Intrinsic edge indices `ℐ` in subdomain `i` whose positive or negative triangle lies in the
+shared triangle set `part.triSet i ∩ part.triSet j` (Algorithm 2, line 9 of
+`algo:partitioningAlgo`). -/
+@[expose]
+def literalAlgo2SharedEdges {N NT P : ℕ} {mesh : RWGMesh N NT}
+    (part : SubdomainPartition mesh P) (i j : Fin P) : Finset (Fin (part.numEdges i)) :=
+  Finset.univ.filter fun a ↦
+    mesh.plusTri (part.edgeIdx i a) ∈ part.triSet i ∩ part.triSet j ∨
+      mesh.minusTri (part.edgeIdx i a) ∈ part.triSet i ∩ part.triSet j
+
+/-- Unfolding lemma for `literalAlgo2SharedEdges`. -/
+theorem literalAlgo2SharedEdges_def {N NT P : ℕ} {mesh : RWGMesh N NT}
+    (part : SubdomainPartition mesh P) (i j : Fin P) :
+    literalAlgo2SharedEdges part i j =
+      Finset.univ.filter fun a ↦
+        mesh.plusTri (part.edgeIdx i a) ∈ part.triSet i ∩ part.triSet j ∨
+          mesh.minusTri (part.edgeIdx i a) ∈ part.triSet i ∩ part.triSet j :=
+  rfl
+
+/-- Membership characterization for `literalAlgo2SharedEdges`. -/
+theorem mem_literalAlgo2SharedEdges {N NT P : ℕ} {mesh : RWGMesh N NT}
+    (part : SubdomainPartition mesh P) (i j : Fin P) (a : Fin (part.numEdges i)) :
+    a ∈ literalAlgo2SharedEdges part i j ↔
+      mesh.plusTri (part.edgeIdx i a) ∈ part.triSet i ∩ part.triSet j ∨
+        mesh.minusTri (part.edgeIdx i a) ∈ part.triSet i ∩ part.triSet j := by
+  simp [literalAlgo2SharedEdges_def part]
+
+/-- Literal edge-level shared block `Z'_{ij}` from Algorithm 2 line 10 (`m ∈ ℐ, n ∈ 𝒥`). -/
+@[expose]
+noncomputable def literalAlgo2SharedBlock {N NT P : ℕ} (mesh : RWGMesh N NT)
+    (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P) :
+    Matrix (Fin (part.numEdges i)) (Fin (part.numEdges j)) ℂ :=
+  Matrix.of fun a b ↦
+    if a ∈ literalAlgo2SharedEdges part i j ∧ b ∈ literalAlgo2SharedEdges part j i then
+      efieImpedance k η (mesh.edges (part.edgeIdx i a)) (mesh.edges (part.edgeIdx j b))
+    else 0
+
+/-- Unfolding lemma for `literalAlgo2SharedBlock`. -/
+theorem literalAlgo2SharedBlock_def {N NT P : ℕ} (mesh : RWGMesh N NT)
+    (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P) :
+    literalAlgo2SharedBlock mesh part k η i j =
+      Matrix.of fun a b ↦
+        if a ∈ literalAlgo2SharedEdges part i j ∧ b ∈ literalAlgo2SharedEdges part j i then
+          efieImpedance k η (mesh.edges (part.edgeIdx i a)) (mesh.edges (part.edgeIdx j b))
+        else 0 :=
+  rfl
+
+/-- Entry evaluation of `literalAlgo2SharedBlock`. -/
+@[simp]
+theorem literalAlgo2SharedBlock_apply {N NT P : ℕ} (mesh : RWGMesh N NT)
+    (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P)
+    (a : Fin (part.numEdges i)) (b : Fin (part.numEdges j)) :
+    literalAlgo2SharedBlock mesh part k η i j a b =
+      if a ∈ literalAlgo2SharedEdges part i j ∧ b ∈ literalAlgo2SharedEdges part j i then
+        efieImpedance k η (mesh.edges (part.edgeIdx i a)) (mesh.edges (part.edgeIdx j b))
+      else 0 :=
+  rfl
+
+/-- Literal edge-complement regular block `Z''_{ij}` from Algorithm 2 line 11
+(`m ∈ [1, N_i] \ ℐ, n ∈ [1, N_j] \ 𝒥`). -/
+@[expose]
+noncomputable def literalAlgo2RegularBlock {N NT P : ℕ} (mesh : RWGMesh N NT)
+    (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P) :
+    Matrix (Fin (part.numEdges i)) (Fin (part.numEdges j)) ℂ :=
+  Matrix.of fun a b ↦
+    if a ∉ literalAlgo2SharedEdges part i j ∧ b ∉ literalAlgo2SharedEdges part j i then
+      efieImpedance k η (mesh.edges (part.edgeIdx i a)) (mesh.edges (part.edgeIdx j b))
+    else 0
+
+/-- Unfolding lemma for `literalAlgo2RegularBlock`. -/
+theorem literalAlgo2RegularBlock_def {N NT P : ℕ} (mesh : RWGMesh N NT)
+    (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P) :
+    literalAlgo2RegularBlock mesh part k η i j =
+      Matrix.of fun a b ↦
+        if a ∉ literalAlgo2SharedEdges part i j ∧ b ∉ literalAlgo2SharedEdges part j i then
+          efieImpedance k η (mesh.edges (part.edgeIdx i a)) (mesh.edges (part.edgeIdx j b))
+        else 0 :=
+  rfl
+
+/-- Entry evaluation of `literalAlgo2RegularBlock`. -/
+@[simp]
+theorem literalAlgo2RegularBlock_apply {N NT P : ℕ} (mesh : RWGMesh N NT)
+    (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P)
+    (a : Fin (part.numEdges i)) (b : Fin (part.numEdges j)) :
+    literalAlgo2RegularBlock mesh part k η i j a b =
+      if a ∉ literalAlgo2SharedEdges part i j ∧ b ∉ literalAlgo2SharedEdges part j i then
+        efieImpedance k η (mesh.edges (part.edgeIdx i a)) (mesh.edges (part.edgeIdx j b))
+      else 0 :=
+  rfl
+
+/-- **Algorithm 2 Literal-Complement Cross-Term Omission**: whenever `a ∉ ℐ` and `b ∈ 𝒥` (or
+conversely `a ∈ ℐ` and `b ∉ 𝒥`), the literal edge-complement sum
+`literalAlgo2SharedBlock + literalAlgo2RegularBlock` vanishes at `(a, b)` even though
+`submatrixBlock` has entry `efieImpedance k η (mesh.edges (part.edgeIdx i a))
+(mesh.edges (part.edgeIdx j b))`. -/
+theorem literalAlgo2_missing_cross_entry {N NT P : ℕ} (mesh : RWGMesh N NT)
+    (part : SubdomainPartition mesh P) (k η : ℝ) (i j : Fin P)
+    {a : Fin (part.numEdges i)} {b : Fin (part.numEdges j)}
+    (hcross :
+      (a ∉ literalAlgo2SharedEdges part i j ∧ b ∈ literalAlgo2SharedEdges part j i) ∨
+        (a ∈ literalAlgo2SharedEdges part i j ∧ b ∉ literalAlgo2SharedEdges part j i)) :
+    (literalAlgo2SharedBlock mesh part k η i j + literalAlgo2RegularBlock mesh part k η i j) a b =
+        0 ∧
+      (efieImpedance k η (mesh.edges (part.edgeIdx i a)) (mesh.edges (part.edgeIdx j b)) ≠ 0 →
+        literalAlgo2SharedBlock mesh part k η i j + literalAlgo2RegularBlock mesh part k η i j ≠
+          part.submatrixBlock (mesh.impedanceMatrix k η) i j) := by
+  have hzero :
+      (literalAlgo2SharedBlock mesh part k η i j + literalAlgo2RegularBlock mesh part k η i j)
+        a b = 0 := by
+    simp only [Matrix.add_apply, literalAlgo2SharedBlock_apply, literalAlgo2RegularBlock_apply]
+    rcases hcross with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> simp [ha, hb]
+  refine ⟨hzero, fun hne hEq ↦ hne ?_⟩
+  have h := congrArg (fun M ↦ M a b) hEq
+  rw [hzero] at h
+  exact h.symm
 
 end Papers.arxiv_2506_04710
 
@@ -1136,6 +1256,7 @@ noncomputable def witnessEdge1 : RWGElement where
 /-- Concrete non-degenerate 2-edge, 3-triangle RWG surface mesh in `ℝ^3`, where edge `0`
 connects triangles `0` and `1` and edge `1` connects triangles `1` and `2`, so both edges share
 the middle triangle `1`. -/
+@[expose]
 noncomputable def twoSubdomainMesh : RWGMesh 2 3 where
   triangles := ![witnessTri0, witnessTri1, witnessTri2]
   edges := ![witnessEdge0, witnessEdge1]
@@ -1161,13 +1282,14 @@ end Papers.arxiv_2506_04710
 
 end
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_04710
 
 /-- Concrete `P = 2` subdomain partition of `twoSubdomainMesh`: subdomain `0` contains edge `0`
 (triangles `{0, 1}`) and subdomain `1` contains edge `1` (triangles `{1, 2}`), sharing the
 middle triangle `1`. -/
+@[expose]
 def twoSubdomainPart : SubdomainPartition twoSubdomainMesh 2 where
   numEdges := fun _ ↦ 1
   edgeIdx i := ⟨fun _ ↦ i, fun a b _ ↦ Subsingleton.elim a b⟩
@@ -1240,19 +1362,12 @@ theorem twoSubdomainPart_triSet_inter :
     twoSubdomainMesh_minusTri]
   fin_cases t <;> decide
 
-/-- Verification of `assembleZPartUpper_eq_scrambledMatrix` on `twoSubdomainMesh` and
+/-- Unconditional verification of `assembleZPartUpper_eq_scrambledMatrix` on `twoSubdomainMesh` and
 `twoSubdomainPart`. -/
-theorem twoSubdomainPart_assembleZPartUpper_eq_scrambledMatrix (k η : ℝ)
-    (hInt : ∀ m n : Fin 2,
-      IntegrableOn
-        (Function.uncurry
-          (efieKernel k η (twoSubdomainMesh.edges m) (twoSubdomainMesh.edges n)))
-        ((twoSubdomainMesh.edges m).support ×ˢ (twoSubdomainMesh.edges n).support)
-        ((μHE[2].restrict (twoSubdomainMesh.edges m).support).prod
-          (μHE[2].restrict (twoSubdomainMesh.edges n).support))) :
+theorem twoSubdomainPart_assembleZPartUpper_eq_scrambledMatrix (k η : ℝ) :
     assembleZPartUpper twoSubdomainMesh twoSubdomainPart k η =
       twoSubdomainPart.scrambledMatrix (twoSubdomainMesh.impedanceMatrix k η) :=
-  assembleZPartUpper_eq_scrambledMatrix twoSubdomainMesh twoSubdomainPart k η hInt
+  assembleZPartUpper_eq_scrambledMatrix twoSubdomainMesh twoSubdomainPart k η
 
 end Papers.arxiv_2506_04710
 

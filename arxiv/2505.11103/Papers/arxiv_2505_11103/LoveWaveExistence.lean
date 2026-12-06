@@ -27,30 +27,32 @@ import Mathlib.Tactic.Linarith
 
 This module bridges the Riccati secular analysis of `RiccatiAnalysis` with the 3D half-space
 continuum setup of `LoveWaveSetup` and the decoupled limit of `ClassicalLimit` for
-`arXiv:2505.11103v1`, proved under standard Lean axioms.
+`arXiv:2505.11103v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
-- **Full 3D Love-wave reconstruction (`\eqref{03}`, `\eqref{04}`, `\eqref{PDE}`,
-  `\eqref{secularEq}`)**:
+- **Full 3D Love-wave reconstruction (Eqs. (3.1), (3.2), (2.6), (4.32))**:
   `thm_love_wave_3d_solution`, `thm_love_wave_3d_from_secular_root`: starting from any subsonic
   speed `0 ≤ v < limitingSpeed M k` (`0 < k`) and nonzero amplitude `y₀ ∈ ker(𝓜_v)`, constructs
   the 3D displacement `u` and microrotation `ϑ` on `loveHalfSpace` (`x₂ ≥ 0`), proving:
   1. spatial `C²` regularity,
-  2. satisfaction of the reduced Love PDE (`\eqref{x6}`), reduced traction-free boundary condition
-     (`\eqref{x17}`), and asymptotic depth decay (`\eqref{04}`, `SatisfiesLoveAsymptoticDecay`)
+  2. satisfaction of the reduced Love PDE (Eq. (3.8)), reduced traction-free boundary condition
+     (Eq. (3.9)), and asymptotic depth decay (Eq. (3.2), `SatisfiesLoveAsymptoticDecay`)
      of displacements, microrotations, and stresses `(σ₁₃, σ₂₃, m₃₃)`,
-  3. satisfaction of the full 3D Cosserat PDE (`\eqref{PDE}`) on `loveHalfSpace` and 3D
-     traction-free boundary condition (`\eqref{03}`) on `loveBoundary` (`x₂ = 0`), and
+  3. satisfaction of the full 3D Cosserat PDE (Eq. (2.6)) on `loveHalfSpace` and 3D
+     traction-free boundary condition (Eq. (3.1)) on `loveBoundary` (`x₂ = 0`), and
   4. non-triviality on the free surface `x₂ = 0`.
-- **Coupled Cosserat Love-wave existence and Part 3(d) counterexample**:
-  `coupledWitnessMaterial`, `exists_coupled_cosserat_unique_love_wave_and_not_posDef`:
+- **Coupled Cosserat Love-wave existence and Part 3(d) witnesses**:
+  `coupledWitnessMaterial`, `exists_coupled_cosserat_unique_love_wave_and_not_posDef`,
+  `exists_waveOnly_impedance_zero_not_posDef`:
   proves by parametric continuity around `decoupledWitnessMaterial` (`μ_c = 0`) that there exists
   a strictly positive-energy coupled Cosserat material (`HasPositiveInertia`, `HasPositiveEnergy`,
   `HasWaveConditions`, `0 < μ_c`) at `k = 1` that admits a **unique** subsonic Love wave
   `v_* ∈ (0, limitingSpeed M 1)` solving `\det 𝓜_v = 0` (with full 3D solution), while
-  `𝓜_{v₁}` fails to be positive definite at `v₁ = 173 / 100 ∈ (v_*, limitingSpeed M 1)`.
-- **Decoupled `μ_c = 0` macro-displacement vanishing (`L1080, L1136, L1186`)**:
+  `𝓜_{v₁}` fails to be positive definite at `v₁ = 173 / 100 ∈ (v_*, limitingSpeed M 1)`; and
+  exhibits a coupled material satisfying Eq. (2.11) (`HasWaveConditions`) and
+  `HasPositiveInertia` where even `𝓜₀` fails to be positive definite.
+- **Decoupled `μ_c = 0` macro-displacement vanishing (`lines 1104, 1160, 1210`)**:
   `thm_decoupled_love_wave_u3_eq_zero`,
   `exists_decoupled_cosserat_unique_love_wave_with_u3_eq_zero`: proves that at `μ_c = 0`, any
   subsonic kernel amplitude `y₀ ∈ ker(𝓜_v)` satisfies `y₀ 0 = 0` and forces `loveWaveU3 ≡ 0`
@@ -59,14 +61,16 @@ continuum setup of `LoveWaveSetup` and the decoupled limit of `ClassicalLimit` f
 
 ## Formalization Notes
 
-1. **Theorem 4.4(3)(d) & 4.4(4) (`arXiv:2505.11103v1`)**:
+1. **Theorem 4.4(3)(d) & 4.4(4) (`arXiv:2505.11103v2`, lines 780, 782–787)**:
    `exists_coupled_cosserat_unique_love_wave_and_not_posDef` provides a concrete coupled Cosserat
-   material satisfying all strict positive-definiteness conditions `\eqref{posCoss}` where a
-   unique subsonic Love wave exists (`v_* ∈ (0, \widehat{v})`) and `𝓜_v` has a strictly negative
-   eigenvalue on `(v_*, \widehat{v})`, disproving the claim in Theorem 4.4(3)(d) that `𝓜_v` is
-   positive definite for all `0 ≤ v < \widehat{v}`.
-2. **Macroscopic displacement `u₃` in the decoupled limit `μ_c = 0` (`arXiv:2505.11103v1`,
-   Section 6, lines 1080, 1136, 1186)**: When `μ_c = 0`, the macroscopic displacement `u₃`
+   material satisfying all strict positive-definiteness conditions Eq. (2.4) where a unique
+   subsonic Love wave exists (`v_* ∈ (0, \widehat{v})`) and `𝓜_v` has a strictly negative
+   eigenvalue on `(v_*, \widehat{v})`, refuting the claim in Theorem 4.4(3)(d) that `𝓜_v` is
+   positive definite for all `0 ≤ v < \widehat{v}`. In addition,
+   `exists_waveOnly_impedance_zero_not_posDef` shows that under Eq. (2.11) alone (`α₁ < 0`),
+   even `𝓜₀` need not be positive definite.
+2. **Macroscopic displacement `u₃` in the decoupled limit `μ_c = 0` (`arXiv:2505.11103v2`,
+   Section 6, lines 1104, 1160, 1210)**: When `μ_c = 0`, the macroscopic displacement `u₃`
    decouples completely from `(ϑ₁, ϑ₂)` and vanishes identically
    (`thm_decoupled_love_wave_u3_eq_zero`,
    `exists_decoupled_cosserat_unique_love_wave_with_u3_eq_zero`), contrary to the claim that a
@@ -80,13 +84,13 @@ namespace Papers.arxiv_2505_11103
 open Filter Matrix Topology
 open scoped Matrix ComplexOrder
 
-/-! ### 1. Full 3D Cosserat Love-Wave Reconstruction (`\eqref{03}`, `\eqref{04}`, `\eqref{PDE}`) -/
+/-! ### 1. Full 3D Cosserat Love-Wave Reconstruction (Eqs. (3.1), (3.2), (2.6)) -/
 
 /-- From any subsonic speed `0 ≤ v < limitingSpeed M k` (`0 < k`) and nonzero kernel vector
 `y₀ ≠ 0` of `loveImpedanceMatrix M k v`, the reconstructed fields `(u₃, ϑ₁, ϑ₂)` satisfy
-`SatisfiesLovePDE`, `SatisfiesLoveBC`, `SatisfiesLoveAsymptoticDecay` (`\eqref{04}`), non-triviality
-on `x₂ = 0`, and their 3D embeddings satisfy `SatisfiesCosseratPDE` (`\eqref{PDE}`) on
-`loveHalfSpace` and `SatisfiesTractionFreeBC` (`\eqref{03}`) on `loveBoundary`. -/
+`SatisfiesLovePDE`, `SatisfiesLoveBC`, `SatisfiesLoveAsymptoticDecay` (Eq. (3.2)),
+non-triviality on `x₂ = 0`, and their 3D embeddings satisfy `SatisfiesCosseratPDE` (Eq. (2.6))
+on `loveHalfSpace` and `SatisfiesTractionFreeBC` (Eq. (3.1)) on `loveBoundary`. -/
 theorem thm_love_wave_3d_solution {M : CosseratMaterial}
     (hI : M.HasPositiveInertia) (hW : M.HasWaveConditions) {k v : ℝ} (hk : 0 < k)
     (hv0 : 0 ≤ v) (hv : v < limitingSpeed M k) {y₀ : Fin 3 → ℂ} (hy₀ : y₀ ≠ 0)
@@ -160,6 +164,7 @@ theorem thm_love_wave_3d_from_secular_root {M : CosseratMaterial}
 /-- Family of Cosserat materials obtained by varying the Cosserat couple modulus `μ_c` around
 `decoupledWitnessMaterial` (`μ_e = 10, «λ_e» = 1, L_c = 1, α₁ = 2, α₂ = 1, α₃ = 1, ρ = 1, j = 1,
 τ_c = 1`). -/
+@[nolint defsWithUnderscore]
 def coupledWitnessMaterial (μ_c : ℝ) : CosseratMaterial :=
   { decoupledWitnessMaterial with μ_c := μ_c }
 
@@ -363,10 +368,198 @@ theorem exists_coupled_cosserat_unique_love_wave_and_not_posDef :
     exact lt_irrefl 0 (hpos.trans hdet_M_neg)
   exact ⟨M, hI, hE, hW, hex_uniq, ⟨v₁, ⟨hv₁_pos, hv₁_lt_lim⟩, hnot_pd⟩⟩
 
-/-! ### 3. Decoupled `μ_c = 0` Macro-Displacement Vanishing (`L1080, L1136, L1186`) -/
+/-- Even at `v = 0`, Eq. (2.11) (`HasWaveConditions`) and `HasPositiveInertia` alone do not
+guarantee positive definiteness of `loveImpedanceMatrix M 1 0`: perturbing
+`M₀ := { unitCosseratMaterial with μ_c := 0, α₁ := -5, α₂ := 6, α₃ := 11 }` by a small
+`μ_c > 0` yields a coupled material satisfying `HasPositiveInertia` and `HasWaveConditions`
+for which `loveImpedanceMatrix M 1 0` has negative real determinant and fails to be positive
+definite. -/
+theorem exists_waveOnly_impedance_zero_not_posDef :
+    ∃ M : CosseratMaterial,
+      M.HasPositiveInertia ∧
+      M.HasWaveConditions ∧
+      ¬ M.HasPlanarStaticPositivity ∧
+      0 < limitingSpeed M 1 ∧
+      ¬ (loveImpedanceMatrix M 1 0).PosDef := by
+  let M₀ : CosseratMaterial := ⟨1, 1, 0, 1, -5, 6, 11, 1, 1, 1⟩
+  let Mw : ℝ → CosseratMaterial := fun μ_c ↦ ⟨1, 1, μ_c, 1, -5, 6, 11, 1, 1, 1⟩
+  have hI₀ : M₀.HasPositiveInertia := by
+    norm_num [M₀, CosseratMaterial.hasPositiveInertia_iff]
+  have hDW₀ : M₀.HasDecoupledWaveConditions := by
+    norm_num [M₀, CosseratMaterial.hasDecoupledWaveConditions_iff]
+  have hvHat₀ : 0 < decoupledLimitingSpeed M₀ := decoupledLimitingSpeed_pos hI₀ hDW₀
+  have hMw0 : Mw 0 = M₀ := rfl
+  have hrot₀ : Matrix.IsRotationalPosDef (loveMatrixX (Mw 0) 1) (loveMatrixY (Mw 0) 1)
+      (loveShiftedZ (Mw 0) 1 0) := by
+    rw [hMw0]
+    exact isRotationalPosDef_love_of_lt_decoupledLimitingSpeed hI₀ hDW₀ rfl
+      one_ne_zero le_rfl hvHat₀
+  have hrot_micro : Matrix.IsRotationalPosDef (decoupledMicroT M₀ 1) (decoupledMicroR M₀ 1)
+      (decoupledMicroQ M₀ 1 0) := by
+    refine isRotationalPosDef_decoupledMicro hI₀ (by norm_num [M₀]) (by norm_num [M₀])
+      one_ne_zero le_rfl ?_
+    have hc := decoupledMicroSpeedC_pos hI₀
+    have hmin : min (decoupledMicroSpeedC M₀ * Real.sqrt (M₀.α₁ + M₀.α₂))
+        (decoupledMicroSpeedC M₀ * Real.sqrt (2 * M₀.α₁ + M₀.α₃)) =
+        decoupledMicroSpeedC M₀ := by
+      dsimp [M₀]; norm_num
+    rwa [hmin]
+  have hE_micro : (1 : Matrix (Fin 2) (Fin 2) ℂ) =
+      Matrix.surfaceDecayGenerator (decoupledMicroT M₀ 1) (decoupledMicroR M₀ 1)
+        (decoupledMicroQ M₀ 1 0) := by
+    refine hrot_micro.eq_surfaceDecayGenerator_of_quadratic_eq (fun μ hμ ↦ ?_) ?_
+    · have hμ_eq : μ = 1 := by
+        by_contra hne
+        rw [spectrum.mem_iff] at hμ
+        apply hμ
+        rw [Algebra.algebraMap_eq_smul_one,
+          show μ • (1 : Matrix (Fin 2) (Fin 2) ℂ) - 1 = (μ - 1) • 1 by rw [sub_smul, one_smul]]
+        exact ⟨⟨(μ - 1) • 1, (μ - 1)⁻¹ • 1,
+          by rw [smul_mul_smul_comm, mul_inv_cancel₀ (sub_ne_zero.mpr hne), one_smul, one_mul],
+          by rw [smul_mul_smul_comm, inv_mul_cancel₀ (sub_ne_zero.mpr hne), one_smul, one_mul]⟩,
+          rfl⟩
+      rw [hμ_eq, Complex.one_re]; exact zero_lt_one
+    · have hR_skew : decoupledMicroR M₀ 1 + (decoupledMicroR M₀ 1)ᵀ = 0 := by
+        ext i j; fin_cases i <;> fin_cases j <;> simp [M₀, decoupledMicroR_def] <;> norm_num
+      rw [hR_skew, Matrix.map_zero _ (map_zero _), smul_zero, zero_mul, sub_zero, one_pow,
+        mul_one, sub_eq_zero]
+      ext i j; fin_cases i <;> fin_cases j <;>
+        simp [M₀, decoupledMicroT_def, decoupledMicroQ_def] <;> norm_num
+  have hN_eq : decoupledMicroImpedanceN M₀ 1 0 =
+      Matrix.of ![![(1 : ℂ), (11 : ℂ) * Complex.I], ![-(11 : ℂ) * Complex.I, (1 : ℂ)]] := by
+    rw [decoupledMicroImpedanceN_def,
+      Matrix.surfaceImpedance_eq_mul_surfaceDecayGenerator hrot_micro.posDef_left, ← hE_micro]
+    ext i j; fin_cases i <;> fin_cases j <;>
+      simp [M₀, decoupledMicroT_def, decoupledMicroR_def] <;> ring
+  have hdet0_neg : ((Matrix.surfaceImpedance (loveMatrixX (Mw 0) 1) (loveMatrixY (Mw 0) 1)
+      (loveShiftedZ (Mw 0) 1 0)).det).re < 0 := by
+    rw [hMw0]
+    have hμe : (0 : ℝ) < M₀.μ_e := by norm_num [M₀]
+    have hρ : (0 : ℝ) < M₀.ρ := by norm_num [M₀]
+    have hcT : 0 < classicShearSpeed M₀ := classicShearSpeed_pos hμe hρ
+    rw [surfaceImpedance_love_eq_blockDiag12_of_μ_c_eq_zero hI₀ hDW₀ rfl one_ne_zero le_rfl hvHat₀,
+      blockDiag12_det, surfaceImpedance_decoupledMacro_eq hμe hρ one_ne_zero le_rfl hcT, hN_eq,
+      Matrix.det_fin_one, Matrix.det_fin_two]
+    have hsq : M₀.μ_e * (M₀.μ_e - M₀.ρ * 0 ^ 2) = 1 := by norm_num [M₀]
+    rw [hsq, Real.sqrt_one]
+    simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, M₀,
+      Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im, Complex.one_re,
+      Complex.one_im, Complex.neg_re, Complex.neg_im, Complex.I_re, Complex.I_im,
+      Complex.ofReal_re, Complex.ofReal_im]
+    norm_num
+  have hcontX : Continuous (fun μ_c : ℝ ↦ loveMatrixX (Mw μ_c) 1) := by
+    refine continuous_matrix fun i j ↦ ?_
+    fin_cases i <;> fin_cases j
+    · have hfn : (fun μ_c : ℝ ↦ loveMatrixX (Mw μ_c) 1 0 0) = fun μ_c ↦ 1 ^ 2 * ((1 + μ_c) / 1) :=
+        funext fun μ_c ↦ by rw [loveMatrixX_apply_00]
+      exact Continuous.congr (by fun_prop) fun μ_c ↦ (congrFun hfn μ_c).symm
+    · simpa [loveMatrixX_apply_of_ne _ _ (by decide : (0 : Fin 3) ≠ 1)] using continuous_const
+    · simpa [loveMatrixX_apply_of_ne _ _ (by decide : (0 : Fin 3) ≠ 2)] using continuous_const
+    · simpa [loveMatrixX_apply_of_ne _ _ (by decide : (1 : Fin 3) ≠ 0)] using continuous_const
+    · simp only [Fin.mk_one, Fin.isValue, loveMatrixX_apply_11, Mw]; exact continuous_const
+    · simpa [loveMatrixX_apply_of_ne _ _ (by decide : (1 : Fin 3) ≠ 2)] using continuous_const
+    · simpa [loveMatrixX_apply_of_ne _ _ (by decide : (2 : Fin 3) ≠ 0)] using continuous_const
+    · simpa [loveMatrixX_apply_of_ne _ _ (by decide : (2 : Fin 3) ≠ 1)] using continuous_const
+    · simp only [Fin.reduceFinMk, loveMatrixX_apply_22, Mw]; exact continuous_const
+  have hcontY : Continuous (fun μ_c : ℝ ↦ loveMatrixY (Mw μ_c) 1) := by
+    refine continuous_matrix fun i j ↦ ?_
+    fin_cases i <;> fin_cases j
+    · simp only [Fin.zero_eta, Fin.isValue, loveMatrixY_apply_00]; exact continuous_const
+    · simp only [Fin.zero_eta, Fin.mk_one, Fin.isValue, loveMatrixY_apply_01]
+      exact continuous_const
+    · simp only [Fin.zero_eta, Fin.reduceFinMk, Fin.isValue, loveMatrixY_apply_02]
+      exact continuous_const
+    · have hfn : (fun μ_c : ℝ ↦ loveMatrixY (Mw μ_c) 1 1 0) =
+          fun μ_c ↦ -2 * 1 * μ_c / (1 * 1 * Real.sqrt (1 * 1)) := funext fun μ_c ↦ by
+        rw [loveMatrixY_apply_10]
+      exact Continuous.congr (by fun_prop) fun μ_c ↦ (congrFun hfn μ_c).symm
+    · simp only [Fin.mk_one, Fin.isValue, loveMatrixY_apply_11]; exact continuous_const
+    · simp only [Fin.mk_one, Fin.isValue, Fin.reduceFinMk, loveMatrixY_apply_12, Mw]
+      exact continuous_const
+    · simp only [Fin.reduceFinMk, Fin.zero_eta, Fin.isValue, loveMatrixY_apply_20]
+      exact continuous_const
+    · simp only [Fin.reduceFinMk, Fin.mk_one, Fin.isValue, loveMatrixY_apply_21, Mw]
+      exact continuous_const
+    · simp only [Fin.reduceFinMk, loveMatrixY_apply_22]; exact continuous_const
+  have hcontZ : Continuous (fun μ_c : ℝ ↦ loveShiftedZ (Mw μ_c) 1 0) := by
+    refine continuous_matrix fun i j ↦ ?_
+    fin_cases i <;> fin_cases j
+    · have hfn : (fun μ_c : ℝ ↦ loveShiftedZ (Mw μ_c) 1 0 0 0) =
+          fun μ_c ↦ 1 ^ 2 * (1 + μ_c) / 1 - 1 ^ 2 * 0 ^ 2 * 1 := funext fun μ_c ↦ by
+        rw [loveShiftedZ_apply, loveMatrixZ_apply_00, Matrix.one_apply_eq]
+      exact Continuous.congr (by fun_prop) fun μ_c ↦ (congrFun hfn μ_c).symm
+    · simpa [loveShiftedZ_apply] using continuous_const
+    · have hfn : (fun μ_c : ℝ ↦ loveShiftedZ (Mw μ_c) 1 0 0 2) =
+          fun μ_c ↦ 2 * 1 * μ_c / (1 * 1 * Real.sqrt (1 * 1)) - 1 ^ 2 * 0 ^ 2 * 0 :=
+        funext fun μ_c ↦ by
+          rw [loveShiftedZ_apply, loveMatrixZ_apply_02, Matrix.one_apply_ne (by decide)]
+      exact Continuous.congr (by fun_prop) fun μ_c ↦ (congrFun hfn μ_c).symm
+    · simpa [loveShiftedZ_apply] using continuous_const
+    · have hfn : (fun μ_c : ℝ ↦ loveShiftedZ (Mw μ_c) 1 0 1 1) =
+          fun μ_c ↦ (1 * 1 ^ 2 * 1 ^ 2 * (2 * (-5) + 11) + 4 * μ_c) /
+            (1 * 1 * 1 * 1 ^ 2) - 1 ^ 2 * 0 ^ 2 * 1 :=
+        funext fun μ_c ↦ by rw [loveShiftedZ_apply, loveMatrixZ_apply_11, Matrix.one_apply_eq]
+      exact Continuous.congr (by fun_prop) fun μ_c ↦ (congrFun hfn μ_c).symm
+    · simpa [loveShiftedZ_apply] using continuous_const
+    · have hfn : (fun μ_c : ℝ ↦ loveShiftedZ (Mw μ_c) 1 0 2 0) =
+          fun μ_c ↦ 2 * 1 * μ_c / (1 * 1 * Real.sqrt (1 * 1)) - 1 ^ 2 * 0 ^ 2 * 0 :=
+        funext fun μ_c ↦ by
+          rw [loveShiftedZ_apply, loveMatrixZ_apply_20, Matrix.one_apply_ne (by decide)]
+      exact Continuous.congr (by fun_prop) fun μ_c ↦ (congrFun hfn μ_c).symm
+    · simpa [loveShiftedZ_apply] using continuous_const
+    · have hfn : (fun μ_c : ℝ ↦ loveShiftedZ (Mw μ_c) 1 0 2 2) =
+          fun μ_c ↦ (1 * 1 ^ 2 * 1 ^ 2 * (-5 + 6) + 4 * μ_c) /
+            (1 * 1 * 1 * 1 ^ 2) - 1 ^ 2 * 0 ^ 2 * 1 :=
+        funext fun μ_c ↦ by rw [loveShiftedZ_apply, loveMatrixZ_apply_22, Matrix.one_apply_eq]
+      exact Continuous.congr (by fun_prop) fun μ_c ↦ (congrFun hfn μ_c).symm
+  have hrot_ev : ∀ᶠ μ_c : ℝ in 𝓝 0,
+      Matrix.IsRotationalPosDef (loveMatrixX (Mw μ_c) 1) (loveMatrixY (Mw μ_c) 1)
+        (loveShiftedZ (Mw μ_c) 1 0) :=
+    hrot₀.eventually_nhds hcontX.continuousAt hcontY.continuousAt hcontZ.continuousAt
+      (Filter.Eventually.of_forall fun μ_c ↦ isSymm_loveMatrixX _ _)
+      (Filter.Eventually.of_forall fun μ_c ↦ isSymm_loveShiftedZ _ _ _)
+  have hcont_re : ContinuousAt (fun μ_c : ℝ ↦
+      ((Matrix.surfaceImpedance (loveMatrixX (Mw μ_c) 1) (loveMatrixY (Mw μ_c) 1)
+        (loveShiftedZ (Mw μ_c) 1 0)).det).re) 0 := by
+    have hM := Matrix.continuousAt_surfaceImpedance hrot₀
+      hcontX.continuousAt hcontY.continuousAt hcontZ.continuousAt
+    exact Complex.continuous_re.continuousAt.comp
+      ((continuous_id.matrix_det).continuousAt.comp hM)
+  have hneg_ev : ∀ᶠ μ_c : ℝ in 𝓝 0,
+      ((Matrix.surfaceImpedance (loveMatrixX (Mw μ_c) 1) (loveMatrixY (Mw μ_c) 1)
+        (loveShiftedZ (Mw μ_c) 1 0)).det).re < 0 :=
+    hcont_re.eventually (Iio_mem_nhds hdet0_neg)
+  obtain ⟨δ, hδ_pos, hδ_ball⟩ := Metric.eventually_nhds_iff.mp (hrot_ev.and hneg_ev)
+  let μ_c₀ : ℝ := δ / 2
+  have hμc₀_pos : 0 < μ_c₀ := half_pos hδ_pos
+  have hμc₀_dist : dist μ_c₀ 0 < δ := by
+    rw [Real.dist_eq, sub_zero, abs_of_pos hμc₀_pos]; exact half_lt_self hδ_pos
+  obtain ⟨hrot_c, hdet_c_neg⟩ := hδ_ball hμc₀_dist
+  let M : CosseratMaterial := Mw μ_c₀
+  have hI : M.HasPositiveInertia := by
+    norm_num [M, Mw, CosseratMaterial.hasPositiveInertia_iff]
+  have hW : M.HasWaveConditions := by
+    norm_num [M, Mw, CosseratMaterial.hasWaveConditions_iff, hμc₀_pos]
+  have hnotP : ¬ M.HasPlanarStaticPositivity := by
+    norm_num [M, Mw, CosseratMaterial.hasPlanarStaticPositivity_iff]
+  have hvHat_pos : 0 < limitingSpeed M 1 := by
+    have hlim := (prop_limitingSpeed_exists_and_real_root_ge hI hW one_ne_zero).1
+    rw [isLimitingSpeed_iff] at hlim
+    exact hlim.1
+  have hnot_pd : ¬ (loveImpedanceMatrix M 1 0).PosDef := by
+    intro hpd
+    have hpos : 0 < ((loveImpedanceMatrix M 1 0).det).re := by
+      rw [loveImpedanceMatrix_def] at hpd ⊢
+      exact hrot_c.posDef_surfaceImpedance_iff_re_det_pos_fin3.mp hpd
+    have hdet_M_neg : ((loveImpedanceMatrix M 1 0).det).re < 0 := by
+      rw [loveImpedanceMatrix_def]; exact hdet_c_neg
+    exact lt_irrefl 0 (hpos.trans hdet_M_neg)
+  exact ⟨M, hI, hW, hnotP, hvHat_pos, hnot_pd⟩
+
+/-! ### 3. Decoupled `μ_c = 0` Macro-Displacement Vanishing (`lines 1104, 1160, 1210`) -/
 
 /-- **Vanishing of macroscopic Love displacement `u₃` in the decoupled limit (`μ_c = 0`)
-(`L1080, L1136, L1186`)**: whenever `M.HasPositiveInertia`, `M.HasDecoupledWaveConditions`,
+(`lines 1104, 1160, 1210`)**: whenever `M.HasPositiveInertia`, `M.HasDecoupledWaveConditions`,
 `M.μ_c = 0`, `0 < k`, and `0 ≤ v < decoupledLimitingSpeed M`, any kernel vector `y₀` of
 `loveImpedanceMatrix M k v` satisfies `y₀ 0 = 0`, and the reconstructed macroscopic
 displacement `loveWaveU3 M k v y₀` vanishes identically on `ℝ³` (`u₃(x₁, x₂, t) = 0`), even
@@ -448,7 +641,7 @@ private lemma exists_x1_re_exp_unit_ne_zero {w : ℂ} (hw : w ≠ 0) (v : ℝ) :
       Real.cos_pi_div_two, Real.sin_pi_div_two]
     simpa [Complex.mul_I_re] using neg_ne_zero.mpr him
 
-/-- **Decoupled `μ_c = 0` existence witness (`L1080, L1136, L1186`)**: on
+/-- **Decoupled `μ_c = 0` existence witness (`lines 1104, 1160, 1210`)**: on
 `M₀ = decoupledWitnessMaterial` (`μ_c = 0`, satisfying `HasPositiveInertia` and
 `HasDecoupledWaveConditions`) at `k = 1`, there exists a **unique** subsonic secular root
 `v_* ∈ (0, decoupledLimitingSpeed M₀)` solving `(loveImpedanceMatrix M₀ 1 v_*).det = 0`, and

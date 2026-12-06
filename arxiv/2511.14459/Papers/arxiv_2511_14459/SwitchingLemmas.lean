@@ -33,14 +33,14 @@ standard axioms on top of `PaperLib.Geometry.Convex.Polytope.EdgeDirections`:
   of $\hat\sigma$ on $[0, T]$, there exists $\kappa_0 > 0$ such that for every
   $\varepsilon \in (0, T)$, $t \in \Sigma(\varepsilon)$, and $e \in E(U)$,
   $|\langle \hat\sigma(t), e \rangle| \ge \kappa_0 \varepsilon^\nu$
-  (Section 3, Lemma `\label{LH2}`, lines 402–429).
+  (Section 3, Lemma 2, lines 402–429).
 - **Lemma 1 (`ae_mem_extremePoints_and_exists_pos_integral_ge`)**: under Assumptions 1 and 3
   (with continuous $\hat\sigma$ on $[0, T]$), the reference control $\hat u$ satisfies:
   (i) $\hat u$ is a.e. equal to a piecewise constant function on $[0, T]$ taking values in the
   vertex set $V = \mathrm{ext}(U)$ (constant on each component of $[0, T] \setminus \hat Z$);
   (ii) there exists $\gamma > 0$ such that for every admissible control $u \in \mathcal{U}$,
   $\int_0^T \langle \hat\sigma(t), u(t) - \hat u(t) \rangle\,dt \ge \gamma \|u - \hat u\|_1^{\nu+1}$
-  (Section 2, Lemma `\label{Lbb}`, lines 361–368; proved completely without axioms, matching
+  (Section 2, Lemma 1, lines 361–368; proved completely without axioms, matching
   Osmolovskii--Veliov [Os+Ve-20, Proposition 4.1]).
 - **Lemma 3 (`exists_pos_ae_eq_offZeroSet_of_norm_sub_le`)**: under Assumptions 1 and 3 (with
   continuous $\hat\sigma$), there exist $\kappa_1 > 0$ and $\rho_1 > 0$ such that for every
@@ -48,9 +48,9 @@ standard axioms on top of `PaperLib.Geometry.Convex.Polytope.EdgeDirections`:
   every $u \in \mathcal{U}$ satisfying $-\sigma(t) \in N_U(u(t))$ a.e. on $[0, T]$, one has
   $u(t) = \hat u(t)$ for a.e. $t \in \Sigma(\kappa_1 \|\sigma - \hat\sigma\|_\infty^{1/\nu})$,
   and hence $d^*(u, \hat u) \le \kappa_1 \|\sigma - \hat\sigma\|_\infty^{1/\nu}$
-  (Section 3, Lemma `\label{LH3}`, lines 431–466).
-- **Sufficiency for Assumption 2 (`assumption2_of_switching_perturbation_bound`)**: Equation `(10)`
-  (`\label{EH70}`, lines 370–376) together with Lemma 1 implies Assumption 2 with
+  (Section 3, Lemma 3, lines 431–466).
+- **Sufficiency for Assumption 2 (`assumption2_of_switching_perturbation_bound`)**: Eq. `(10)`
+  (lines 370–376) together with Lemma 1 implies Assumption 2 with
   $\gamma_0 = \gamma - \gamma_1 > 0$.
 
 ## Main declarations
@@ -58,28 +58,28 @@ standard axioms on top of `PaperLib.Geometry.Convex.Polytope.EdgeDirections`:
 - `Papers.«arxiv-2511.14459».AffineControlProblem.finite_switchingZeroSet`: finiteness of
   $\hat Z$.
 - `Papers.«arxiv-2511.14459».AffineControlProblem.exists_pos_abs_inner_switching_ge_mul_rpow`:
-  Lemma 2 (`\label{LH2}`).
+  Lemma 2.
 - `Papers.«arxiv-2511.14459».AffineControlProblem.ae_mem_extremePoints_of_assumption3`,
   `Papers.«arxiv-2511.14459».AffineControlProblem.exists_piecewise_const_vertex_ae_eq`,
   `Papers.«arxiv-2511.14459».AffineControlProblem.exists_pos_integral_switching_ge_l1_rpow`,
   `Papers.«arxiv-2511.14459».AffineControlProblem.lemma1_bangBang_and_growth`:
-  Lemma 1 (`\label{Lbb}`), both bang-bang piecewise-constant vertex structure and the growth
+  Lemma 1, both bang-bang piecewise-constant vertex structure and the growth
   estimate $\int_0^T \langle \hat\sigma, u - \hat u \rangle \ge \gamma \|u - \hat u\|_1^{\nu+1}$.
 - `Papers.«arxiv-2511.14459».AffineControlProblem.exists_pos_ae_eq_offZeroSet_of_norm_sub_le`,
   `Papers.«arxiv-2511.14459».AffineControlProblem.exists_pos_bangBangDist_le_of_norm_sub_le`:
-  Lemma 3 (`\label{LH3}`) and its direct $d^*$ bound.
+  Lemma 3 and its direct $d^*$ bound.
 - `Papers.«arxiv-2511.14459».AffineControlProblem.assumption2_of_switching_perturbation_bound`:
-  equation `\label{EH70}` implies Assumption 2.
+  Eq. `(10)` implies Assumption 2.
 
 ## Source correspondence
 
 - `Sozopol_rev1.tex` (`arXiv:2511.14459`):
   - Lines 352–356: `finite_switchingZeroSet`.
-  - Lines 361–368 (`\label{Lbb}`): `exists_piecewise_const_vertex_ae_eq`,
+  - Lines 361–368 (Lemma 1): `exists_piecewise_const_vertex_ae_eq`,
     `exists_pos_integral_switching_ge_l1_rpow`, `lemma1_bangBang_and_growth`.
-  - Lines 370–376 (`\label{EH70}`): `assumption2_of_switching_perturbation_bound`.
-  - Lines 402–429 (`\label{LH2}`): `exists_pos_abs_inner_switching_ge_mul_rpow`.
-  - Lines 431–466 (`\label{LH3}`): `exists_pos_ae_eq_offZeroSet_of_norm_sub_le`,
+  - Lines 370–376 (Eq. `(10)`): `assumption2_of_switching_perturbation_bound`.
+  - Lines 402–429 (Lemma 2): `exists_pos_abs_inner_switching_ge_mul_rpow`.
+  - Lines 431–466 (Lemma 3): `exists_pos_ae_eq_offZeroSet_of_norm_sub_le`,
     `exists_pos_bangBangDist_le_of_norm_sub_le`.
 
 ## Formalization notes
@@ -88,7 +88,7 @@ See `README.md#formalization-notes` for the minor notation note in Lemma 3 (`\rh
 `\rho_0` on line 432) and the implicit continuity of $\hat\sigma$ on $[0, T]$ used in Lemma 2.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -164,9 +164,9 @@ theorem finite_switchingZeroSet {σHat : ℝ → EuclideanSpace ℝ (Fin m)} {ν
     linarith
   exact hsubsing.finite
 
-/-! ### 2. Lemma 2 (`\label{LH2}`): Uniform Lower Bound on $|\langle \hat\sigma(t), e \rangle|$ -/
+/-! ### 2. Lemma 2: Uniform Lower Bound on $|\langle \hat\sigma(t), e \rangle|$ -/
 
-/-- **Lemma 2 (`\label{LH2}`, Section 3, lines 402–429)**: suppose $U$ is a convex polytope,
+/-- **Lemma 2 (Section 3, lines 402–429)**: suppose $U$ is a convex polytope,
 $\hat\sigma : \mathbb{R} \to \mathbb{R}^m$ is continuous on $[0, T]$, and Assumption 3 holds with
 $\nu > 0$. Then there exists $\kappa_0 > 0$ such that for every $\varepsilon \in (0, T)$,
 $t \in \Sigma(\varepsilon)$, and $e \in E(U)$,
@@ -263,7 +263,7 @@ theorem exists_pos_abs_inner_switching_ge_mul_rpow
       _ = δ := div_mul_cancel₀ δ hTν_pos.ne'
       _ ≤ |⟪σHat t, e⟫| := hδ_t
 
-/-! ### 3. Lemma 1 (`\label{Lbb}`): Bang-Bang Vertex Structure and $L^1$ Growth Bound -/
+/-! ### 3. Lemma 1: Bang-Bang Vertex Structure and $L^1$ Growth Bound -/
 
 /-- **Almost-everywhere vertex optimality (bang-bang part of Lemma 1)**: if $U$ is a nonempty
 convex polytope, $\hat\sigma$ satisfies Assumption 3 with $\nu > 0$, and
@@ -304,7 +304,7 @@ theorem ae_mem_extremePoints_of_assumption3 {σHat : ℝ → EuclideanSpace ℝ 
   subst hu_in_supp
   exact ⟨hv_ext, hsupp⟩
 
-/-- **Piecewise-constant vertex representative (Lemma 1, part 1, `\label{Lbb}`, lines 361–363)**:
+/-- **Piecewise-constant vertex representative (Lemma 1, part 1, lines 361–363)**:
 if $U$ is a nonempty convex polytope, $\hat\sigma$ is continuous on $[0, T]$ and satisfies
 Assumption 3 with $\nu > 0$, and $-\hat\sigma(t) \in N_U(\hat u(t))$ a.e. on $[0, T]$, then there
 exists a function $v_{\mathrm{pw}} : \mathbb{R} \to \mathbb{R}^m$ taking values in
@@ -591,7 +591,7 @@ private lemma integral_rpow_dist_mul_ge_of_finite_zeros
       _ ≤ ∫ t in offZeroSet T Z ε, h t := hcomp_int
       _ ≤ ∫ t in Icc (0 : ℝ) T, h t := hh_off_le
 
-/-- **Lemma 1, growth estimate (`\label{Lbb}`, Section 2, lines 361–368)**: under Assumptions 1
+/-- **Lemma 1, growth estimate (Section 2, lines 361–368)**: under Assumptions 1
 and 3 (with $\hat\sigma$ continuous on $[0, T]$ and $\nu > 0$) for a reference pair satisfying
 $-\hat\sigma(t) \in N_U(\hat u(t))$ a.e. on $[0, T]$, there exists $\gamma > 0$ such that for
 every admissible control $u \in \mathcal{U}$,
@@ -693,7 +693,7 @@ theorem exists_pos_integral_switching_ge_l1_rpow
     simpa only [g, h, mul_assoc] using hmargin
   simpa only [l1Dist_def, g, h] using hγ_bound g h hg_int hh_int hg_bnd hh_nn hcomp
 
-/-- **Lemma 1 (`\label{Lbb}`, Section 2, lines 361–368), combined form**: under Assumption 1,
+/-- **Lemma 1 (Section 2, lines 361–368), combined form**: under Assumption 1,
 Assumption 3 ($\nu > 0$), reference optimality $0 \in \Phi(\hat y)$, and continuity of
 $\hat\sigma = \nabla_u H(\cdot, \hat x, \hat p)$ on $[0, T]$:
 1. $\hat u$ is a.e. equal on $[0, T]$ to a function taking values in $V = \mathrm{ext}(U)$ that is
@@ -729,7 +729,7 @@ theorem lemma1_bangBang_and_growth {ν : ℝ} {Z : Set ℝ}
     P.exists_pos_integral_switching_ge_l1_rpow hA1.polytope_U hA1.nonempty_U hν hσCont hA3
       yHat.control hopt⟩
 
-/-- **Equation `(10)` (`\label{EH70}`, Section 2, lines 370–376) implies Assumption 2**:
+/-- **Equation `(10)` (Section 2, lines 370–376) implies Assumption 2**:
 if $\int_0^T \langle \hat\sigma(t), u(t) - \hat u(t) \rangle\,dt \ge
 \gamma \|u - \hat u\|_1^{\nu+1}$
 (from Lemma 1) and there exists $\gamma_1 < \gamma$ such that
@@ -764,9 +764,9 @@ theorem assumption2_of_switching_perturbation_bound
   rw [heq, integral_add h1_int h2_int]
   linarith
 
-/-! ### 4. Lemma 3 (`\label{LH3}`): Control Stability Outside $\Sigma$ -/
+/-! ### 4. Lemma 3: Control Stability Outside $\Sigma$ -/
 
-/-- **Lemma 3 (`\label{LH3}`, Section 3, lines 431–466)**: under Assumptions 1 and 3 (with
+/-- **Lemma 3 (Section 3, lines 431–466)**: under Assumptions 1 and 3 (with
 continuous $\hat\sigma$ on $[0, T]$ and $\nu > 0$) and reference optimality
 $-\hat\sigma(t) \in N_U(\hat u(t))$ a.e. on $[0, T]$, there exist positive numbers $\kappa_1 > 0$
 and $\rho_1 > 0$ such that for every $\sigma \in L^\infty([0, T]; \mathbb{R}^m)$ with

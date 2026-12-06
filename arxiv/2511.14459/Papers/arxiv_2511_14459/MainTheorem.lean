@@ -19,14 +19,14 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 /-!
 # Main Theorem: Hölder Strong Metric Subregularity of the Optimality Map (`arXiv:2511.14459`)
 
-This module formalizes Theorem 1 (`\label{T1}`) of Alberto Domínguez Corella and Vladimir M. Veliov,
+This module formalizes Theorem 2.1 of Alberto Domínguez Corella and Vladimir M. Veliov,
 *Hölder Regularity in Bang-Bang Type Affine Optimal Control Problems* (`arXiv:2511.14459`,
 `Sozopol_rev1.tex`), Sections 2 and 3.
 
 ## Main declarations
 
 - `Papers.«arxiv-2511.14459».AffineControlProblem.holder_subregularity_of_l1_bound`:
-  the sharper $L^1$-localized inequality of Theorem 1 (`\label{T1}`, lines 380–388): under
+  the sharper $L^1$-localized inequality of Theorem 2.1 (lines 380–388): under
   Assumptions 1–3 (with continuous reference switching function $\hat\sigma$ on $[0, T]$ and
   $\nu \ge 1$), there exist $a, b, \kappa > 0$ such that for every $y = (x, p, u) \in \mathcal{Y}$
   and $z \in \mathcal{Z}$ with $z \in \Phi(y)$, $\|u - \hat u\|_1 \le a$, and
@@ -34,7 +34,7 @@ This module formalizes Theorem 1 (`\label{T1}`) of Alberto Domínguez Corella an
   $d_{\mathcal{Y}}(y, \hat y) \le \kappa \, d_{\mathcal{Z}}(z, 0)^{1 / \nu^2}$.
 - `Papers.«arxiv-2511.14459».AffineControlProblem` (via
   `isHolderStronglyMetricallySubregularAt_optimalityMap`):
-  Theorem 1, second claim (lines 389–390): the optimality map
+  Theorem 2.1, second claim (lines 389–390): the optimality map
   $\Phi : \mathcal{Y} \rightrightarrows \mathcal{Z}$ satisfies
   `VariationalAnalysis.IsHolderStronglyMetricallySubregularAt` at $(\hat y, 0)$ with exponent
   $1 / \nu^2$.
@@ -42,7 +42,7 @@ This module formalizes Theorem 1 (`\label{T1}`) of Alberto Domínguez Corella an
 ## Source correspondence
 
 - `Sozopol_rev1.tex` (`arXiv:2511.14459`):
-  - Lines 380–391 (`\label{T1}`), lines 468–502:
+  - Lines 380–391 (Theorem 2.1), lines 468–502:
     `holder_subregularity_of_l1_bound`,
     `isHolderStronglyMetricallySubregularAt_optimalityMap`.
 
@@ -54,7 +54,7 @@ exponent is $1 / \nu^2$, lines 390 and 499), for the implicit continuity of $\ha
 $[0, T]$, and for the omitted constant factor $\kappa_1$ from Lemma 3 on line 497.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -259,7 +259,7 @@ private lemma integrableOn_inner_switching_sub {Z : Set ℝ}
     _ ≤ (max Mσ 0 + Cσ * α₀) * D :=
         mul_le_mul (hσu_bnd t ht) (hUdiam _ h1 _ h2) (norm_nonneg _) hMnn
 
-/-- **Theorem 1, sharp $L^1$-localized form (`\label{T1}`, Section 2, lines 380–388)**:
+/-- **Theorem 2.1, sharp $L^1$-localized form (Section 2, lines 380–388)**:
 let Assumptions 1–3 hold for a reference solution
 $\hat y = (\hat x, \hat p, \hat u)$ of $0 \in \Phi(\hat y)$ with continuous reference switching
 function $\hat\sigma = \nabla_u H(\cdot, \hat x, \hat p)$ on $[0, T]$ and exponent $\nu \ge 1$,
@@ -312,7 +312,7 @@ theorem holder_subregularity_of_l1_bound {ν : ℝ}
   obtain ⟨κ₁, hκ₁, ρ₁, hρ₁, hLH3⟩ :=
     P.exists_pos_bangBangDist_le_of_norm_sub_le hA1.polytope_U hA1.nonempty_U hν_pos
       hσCont hA3 uHat hRefOpt
-  -- Combine constants following the proof of Theorem 1 (lines 472–502):
+  -- Combine constants following the proof of Theorem 2.1 (lines 472–502):
   let c₁ : ℝ := 1 + Cσ
   have hc₁ : 0 < c₁ := by linarith
   let c_u : ℝ := (c₁ / γ₀) ^ (1 / ν)
@@ -544,7 +544,7 @@ theorem holder_subregularity_of_l1_bound {ν : ℝ}
   dsimp only [κ]
   linarith
 
-/-- **Theorem 1, Hölder Strong Metric Subregularity (`\label{T1}`, Section 2, lines 389–390)**:
+/-- **Theorem 2.1, Hölder Strong Metric Subregularity (Section 2, lines 389–390)**:
 under Assumptions 1–3 (with continuous $\hat\sigma$ on $[0, T]$ and $\nu \ge 1$), the optimality
 map $\Phi : \mathcal{Y} \rightrightarrows \mathcal{Z}$ is Hölder strongly metrically subregular
 at $(\hat y, 0)$ with exponent $1 / \nu^2$ in the metric space $(\mathcal{Y}, d_{\mathcal{Y}})$

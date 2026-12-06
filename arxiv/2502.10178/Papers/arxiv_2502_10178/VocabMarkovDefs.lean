@@ -19,8 +19,8 @@ public import Papers.arxiv_2502_10178.VocabLaplacianOptimality
 Formalizes the `Fin S` order-`k` Markov chain prior, transition kernel, infinite-path law
 (`TauCeti.Probability.markovChainLaw`), finite-horizon sequence weights and `PMF`s, path-law
 bridge, context shifting, and general recurrent evolution for `arXiv:2502.10178v2`
-(`background.tex` `\label{sec:markov_background}`, `theory.tex` `\label{thm:lower-bound}`,
-`appendix.tex` `\label{app:lower-bound}`). All declarations live in
+(`background.tex` `sec:markov_background`, `theory.tex` `thm:lower-bound`,
+`appendix.tex` `app:lower-bound`). All declarations live in
 `namespace Papers.arxiv_2502_10178` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 -/

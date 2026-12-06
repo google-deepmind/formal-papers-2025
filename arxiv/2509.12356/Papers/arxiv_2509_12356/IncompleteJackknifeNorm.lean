@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -40,10 +40,10 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Supp_VarEst_incompl.tex`, lines 721--1032) under standard Lean
+From `arXiv:2509.12356` (`Parts/Supp_VarEst_incompl.tex`, lines 721--1032) under standard Lean
 axioms:
 
-- `\label{eq:coupled_R_bound}`: `incomplHtRem`, `integral_incomplHtRem_sq_le`.
+- Eq. (6.114): `incomplHtRem`, `integral_incomplHtRem_sq_le`.
 - Lines 1009--1032 ($\sum_{\ell} \mathbb{E}[\overline{Z}_\ell^2] \to 0$):
   `tendsto_sum_incomplHtRem_sq_zero`.
 

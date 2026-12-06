@@ -48,9 +48,9 @@ increasing). Consequently, the uniform inner-block orientation theorem of the tw
 
 ## Source correspondence
 
-- `outlook.tex` (`\label{sec:outlook}`, lines 1–4): `totalColorChange_eq_nominal_count`,
+- `outlook.tex` (Section 5, lines 1–4): `totalColorChange_eq_nominal_count`,
   `totalColorChange_eq_card_filter_range`.
-- `outlook.tex` (`\label{sec:outlook}`, lines 5–22):
+- `outlook.tex` (Section 5, lines 5–22):
   `threeColorCounterexampleList`, `threeColorCounterexampleJobs`,
   `threeColorCounterexampleSchedule`, `threeColorCounterexample_isFeasible`,
   `threeColorCounterexample_isOptimal`, `threeColorCounterexample_unique_up_to_reverse`,
@@ -768,5 +768,10 @@ theorem threeColorCounterexample_no_uniform_inner_order :
     · intro p hp
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
       rcases hp with rfl | rfl <;> simp [job_color_apply]
+
+attribute [nolint defsWithUnderscore]
+  threeColorCounterexampleList
+  threeColorCounterexampleJobs
+  threeColorCounterexampleSchedule
 
 end Papers.arxiv_2507_20611

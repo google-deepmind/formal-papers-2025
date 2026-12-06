@@ -40,12 +40,16 @@ and Section 6.2 quadratic-cost specialization of Bayón–Fortuny Ayuso–Garcí
   on `[0, M₁] × [0, M₂]` and CCD convergence to the unique box minimizer for `linearHamiltonian`
   and `quadHamiltonian`.
 - `Papers.arxiv_2501_08706.theorem1_complementarity_general`,
+  `Papers.arxiv_2501_08706.theorem1_complementarity_piecewise`,
   `Papers.arxiv_2501_08706.theorem1_pos_costate_init`,
+  `Papers.arxiv_2501_08706.theorem1_pos_costate_init_piecewise`,
   `Papers.arxiv_2501_08706.counterTerror_reduced_theorem1`,
   `Papers.arxiv_2501_08706.counterTerror_reduced_quad_theorem1`: general integrating-factor
-  complementarity and initial-costate positivity on `[0, ∞)`, and exact specializations to the
-  reduced one-dimensional (`v ≡ 0`) counter-terrorism problems for `linearHamiltonian` and
-  `quadHamiltonian`.
+  complementarity and initial-costate positivity on `[0, ∞)` (including piecewise-continuous `f_x`),
+  and exact specializations to the reduced one-dimensional (`v ≡ 0`) counter-terrorism problems for
+  piecewise-continuous `u_star`. Full trajectory-space coupled CCD instantiations for
+  `linearCost` and `quadCost` (plus a coupled non-separable infinite-horizon witness) are given in
+  `Papers.arxiv_2501_08706.TrajectoryCCD`.
 - `Papers.arxiv_2501_08706.erratum_thm1_general_neg_costate`,
   `Papers.arxiv_2501_08706.erratum_thm1_general_pos_fu`: genuine infinite-horizon `(OCP 1)`
   counterexamples establishing why Theorem 1 (`K ∈ ℝ⁺` and `coordFunctional` complementarity) fails
@@ -73,7 +77,7 @@ and Section 6.2 quadratic-cost specialization of Bayón–Fortuny Ayuso–Garcí
   conclusion under `f_u < 0`, `0 ≤ F_x` with `0 < F_x t₀`, and integrating-factor transversality.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology
@@ -87,7 +91,7 @@ open Dynamics
 section CyclicCoordinateDescent
 
 /-- One full two-block cyclic coordinate descent (CCD) step `(u, v) ↦ (T₁ v, T₂ (T₁ v))`. -/
-def ccdStep {X₁ X₂ : Type*} (T₁ : X₂ → X₁) (T₂ : X₁ → X₂) (z : X₁ × X₂) : X₁ × X₂ :=
+@[expose] def ccdStep {X₁ X₂ : Type*} (T₁ : X₂ → X₁) (T₂ : X₁ → X₂) (z : X₁ × X₂) : X₁ × X₂ :=
   (T₁ z.2, T₂ (T₁ z.2))
 
 /-- Definitional unfolding of `Papers.arxiv_2501_08706.ccdStep`. -/
@@ -102,7 +106,8 @@ lemma ccdStep_apply {X₁ X₂ : Type*} (T₁ : X₂ → X₁) (T₂ : X₁ → 
   rfl
 
 /-- Iterated two-block cyclic coordinate descent sequence starting from `z₀`. -/
-def ccdIter {X₁ X₂ : Type*} (T₁ : X₂ → X₁) (T₂ : X₁ → X₂) (z₀ : X₁ × X₂) : ℕ → X₁ × X₂
+@[expose] def ccdIter {X₁ X₂ : Type*} (T₁ : X₂ → X₁) (T₂ : X₁ → X₂) (z₀ : X₁ × X₂) :
+    ℕ → X₁ × X₂
   | 0 => z₀
   | n + 1 => ccdStep T₁ T₂ (ccdIter T₁ T₂ z₀ n)
 
@@ -250,7 +255,7 @@ section HamiltonianCCD
 
 /-- Closed-form clamped water-control coordinate minimizer on `[0, M₁]` for `linearHamiltonian`
 and `quadHamiltonian`. -/
-noncomputable def waterBoxMinimizer (p : CounterTerrorParams) (t x lam M₁ : ℝ) : ℝ :=
+@[expose] noncomputable def waterBoxMinimizer (p : CounterTerrorParams) (t x lam M₁ : ℝ) : ℝ :=
   min M₁ ((Real.sqrt (2 * p.β * lam * Real.exp (p.r * t) * x ^ p.θ + 1) - 1) / 2)
 
 /-- Definitional unfolding of `Papers.arxiv_2501_08706.waterBoxMinimizer`. -/
@@ -268,7 +273,7 @@ lemma waterBoxMinimizer_apply (p : CounterTerrorParams) (t x lam M₁ : ℝ) :
 
 /-- Closed-form clamped fire-control coordinate minimizer on `[0, M₂]` for `linearHamiltonian`
 and `quadHamiltonian`. -/
-noncomputable def fireBoxMinimizer (p : CounterTerrorParams) (t x lam M₂ : ℝ) : ℝ :=
+@[expose] noncomputable def fireBoxMinimizer (p : CounterTerrorParams) (t x lam M₂ : ℝ) : ℝ :=
   let b := 2 + p.k * p.ρ * lam * Real.exp (p.r * t) * x ^ p.α
   let d := lam * (p.k * p.ρ * x ^ p.α - p.γ * x) * Real.exp (p.r * t)
   min M₂ (max 0 ((-b + Real.sqrt (b ^ 2 - 8 * d)) / 4))
@@ -612,11 +617,112 @@ end HamiltonianCCD
 
 section ReducedMaximumCondition
 
+private lemma piecewiseContinuous_intervalIntegrable {g : ℝ → ℝ} {T : ℝ} (hT : 0 ≤ T)
+    {S : Finset ℝ} (hg_cont : ∀ t ∈ Ioo 0 T \ (S : Set ℝ), ContinuousAt g t)
+    {M : ℝ} (hg_bdd : ∀ t ∈ Icc 0 T, |g t| ≤ M) :
+    IntervalIntegrable g volume 0 T := by
+  let U : Set ℝ := Ioo 0 T \ (S : Set ℝ)
+  have hU_open : IsOpen U := isOpen_Ioo.sdiff S.finite_toSet.isClosed
+  have hg_U : ContinuousOn g U := fun t ht ↦ (hg_cont t ht).continuousWithinAt
+  have hmU : AEStronglyMeasurable g (volume.restrict U) :=
+    hg_U.aestronglyMeasurable hU_open.measurableSet
+  have hU_sub : U ⊆ Ioc 0 T := fun _ ht ↦ ⟨ht.1.1, ht.1.2.le⟩
+  have hDiff_zero : volume (Ioc 0 T \ U) = 0 := by
+    refine measure_mono_null (fun t ht ↦ ?_)
+      ((Set.finite_singleton T).union S.finite_toSet |>.measure_zero volume)
+    rcases eq_or_ne t T with rfl | hne
+    · exact Or.inl rfl
+    · refine Or.inr ?_; by_contra hnot
+      exact ht.2 ⟨⟨ht.1.1, lt_of_le_of_ne ht.1.2 hne⟩, hnot⟩
+  have hae : (Ioc 0 T : Set ℝ) =ᵐ[volume] U :=
+    ae_eq_set.mpr ⟨hDiff_zero, measure_mono_null (fun _ ht ↦ ht.2 (hU_sub ht.1)) measure_empty⟩
+  have hm : AEStronglyMeasurable g (volume.restrict (Ioc 0 T)) := by
+    rwa [Measure.restrict_congr_set hae]
+  have hint : IntegrableOn g (Ioc 0 T) volume :=
+    IntegrableOn.of_bound (by simp) hm M <| (ae_restrict_iff' measurableSet_Ioc).mpr <|
+      Eventually.of_forall fun t ht ↦ by rw [Real.norm_eq_abs]; exact hg_bdd t ⟨ht.1.le, ht.2⟩
+  exact (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).mpr hint
+
+private lemma integratingFactor_adjoint_identity_piecewise
+    {F_x f_x lam : ℝ → ℝ} {T : ℝ} {F_lam B_fx : Finset ℝ} {M : ℝ} (hT : 0 ≤ T)
+    (hFx_cont : ContinuousOn F_x (Icc 0 T))
+    (hfx_cont : ∀ t ∈ Ioo 0 T \ (B_fx : Set ℝ), ContinuousAt f_x t)
+    (hfx_bdd : ∀ t ∈ Icc 0 T, |f_x t| ≤ M)
+    (hlam_cont : ContinuousOn lam (Icc 0 T))
+    (hlam_deriv : ∀ t ∈ Ioo 0 T \ (F_lam : Set ℝ), HasDerivAt lam (-F_x t - lam t * f_x t) t) :
+    ∀ t ∈ Icc 0 T,
+      lam t * Real.exp (∫ s in (0 : ℝ)..t, f_x s) =
+        lam 0 - ∫ s in (0 : ℝ)..t, F_x s * Real.exp (∫ z in (0 : ℝ)..s, f_x z) := by
+  let A : ℝ → ℝ := fun s ↦ ∫ z in (0 : ℝ)..s, f_x z
+  let U : Set ℝ := Ioo 0 T \ (B_fx : Set ℝ)
+  have hU_open : IsOpen U := isOpen_Ioo.sdiff B_fx.finite_toSet.isClosed
+  have hfx_U : ContinuousOn f_x U := fun s hs ↦ (hfx_cont s hs).continuousWithinAt
+  have hfx_int : IntervalIntegrable f_x volume 0 T :=
+    piecewiseContinuous_intervalIntegrable hT hfx_cont hfx_bdd
+  have hA_cont : ContinuousOn A (Icc 0 T) := by
+    have hA_u : ContinuousOn A (uIcc 0 T) :=
+      intervalIntegral.continuousOn_primitive_interval' hfx_int left_mem_uIcc
+    rwa [uIcc_of_le hT] at hA_u
+  have hprod_cont : ContinuousOn (fun s ↦ lam s * Real.exp (A s)) (Icc 0 T) :=
+    hlam_cont.mul (Real.continuous_exp.comp_continuousOn hA_cont)
+  have hint_full : IntervalIntegrable (fun s ↦ F_x s * Real.exp (A s)) volume 0 T :=
+    (hFx_cont.mul (Real.continuous_exp.comp_continuousOn hA_cont)).intervalIntegrable_of_Icc hT
+  intro t ht
+  have hsub : Icc 0 t ⊆ Icc 0 T := fun s hs ↦ ⟨hs.1, hs.2.trans ht.2⟩
+  have hprod_cont_t : ContinuousOn (fun s ↦ lam s * Real.exp (A s)) (uIcc 0 t) := by
+    rw [uIcc_of_le ht.1]; exact hprod_cont.mono hsub
+  have huIcc_sub : uIcc 0 t ⊆ uIcc 0 T := by rw [uIcc_of_le ht.1, uIcc_of_le hT]; exact hsub
+  have hint_t : IntervalIntegrable (fun s ↦ -(F_x s * Real.exp (A s))) volume 0 t :=
+    (hint_full.mono_set huIcc_sub).neg
+  have hderiv_t : ∀ s ∈ Ioo (min 0 t) (max 0 t) \ ((F_lam ∪ B_fx : Finset ℝ) : Set ℝ),
+      HasDerivAt (fun z ↦ lam z * Real.exp (A z)) (-(F_x s * Real.exp (A s))) s := by
+    intro s hs
+    rw [min_eq_left ht.1, max_eq_right ht.1, Finset.coe_union] at hs
+    have hsT : s ∈ Ioo 0 T \ (F_lam : Set ℝ) :=
+      ⟨⟨hs.1.1, hs.1.2.trans_le ht.2⟩, fun h ↦ hs.2 (Or.inl h)⟩
+    have hsU : s ∈ U := ⟨⟨hs.1.1, hs.1.2.trans_le ht.2⟩, fun h ↦ hs.2 (Or.inr h)⟩
+    have huIcc_s : uIcc 0 s ⊆ uIcc 0 T := by
+      rw [uIcc_of_le hsT.1.1.le, uIcc_of_le hT]
+      exact fun z hz ↦ ⟨hz.1, hz.2.trans hsT.1.2.le⟩
+    have hfx_sm : StronglyMeasurableAtFilter f_x (𝓝 s) := by
+      rw [← nhdsWithin_eq_nhds.mpr (hU_open.mem_nhds hsU)]
+      exact hfx_U.stronglyMeasurableAtFilter_nhdsWithin hU_open.measurableSet s
+    have hA_d : HasDerivAt A (f_x s) s :=
+      intervalIntegral.integral_hasDerivAt_right (hfx_int.mono_set huIcc_s) hfx_sm (hfx_cont s hsU)
+    convert (hlam_deriv s hsT).mul hA_d.exp using 1; ring
+  have hftc :=
+    intervalIntegral.integral_eq_sub_of_hasDerivAt_off_finset hprod_cont_t hderiv_t hint_t
+  rw [intervalIntegral.integral_neg] at hftc
+  have hA0 : A 0 = 0 := by simp [A]
+  rw [hA0, Real.exp_zero, mul_one] at hftc; linarith
+
+/-- **Piecewise-continuous integrating-factor complementarity theorem** on `[0, ∞)`, allowing
+`f_x` to be piecewise continuous (continuous off finite breakpoint sets `B_fx T` and bounded on
+each compact `[0, T]`). -/
+theorem theorem1_complementarity_piecewise
+    {F_x F_u f_x f_u lam u : ℝ → ℝ} {F_lam B_fx : ℝ → Finset ℝ}
+    (hFx_cont : ∀ T : ℝ, 0 ≤ T → ContinuousOn F_x (Icc 0 T))
+    (hfx_pw : ∀ T : ℝ, 0 ≤ T →
+      (∀ t ∈ Ioo 0 T \ (B_fx T : Set ℝ), ContinuousAt f_x t) ∧
+        ∃ M : ℝ, ∀ t ∈ Icc 0 T, |f_x t| ≤ M)
+    (hlam_cont : ∀ T : ℝ, 0 ≤ T → ContinuousOn lam (Icc 0 T))
+    (hlam_deriv : ∀ T : ℝ, 0 ≤ T → ∀ t ∈ Ioo 0 T \ (F_lam T : Set ℝ),
+      HasDerivAt lam (-F_x t - lam t * f_x t) t)
+    (hfu_neg : ∀ t ≥ 0, f_u t < 0)
+    (hKT : ∀ t ≥ 0, 0 ≤ F_u t + lam t * f_u t)
+    (hKT_pos : ∀ t ≥ 0, 0 < u t → F_u t + lam t * f_u t = 0) :
+    ∀ t ≥ 0,
+      (0 < u t → Dynamics.coordFunctional F_x F_u f_x f_u t = lam 0) ∧
+        (u t = 0 → lam 0 ≤ Dynamics.coordFunctional F_x F_u f_x f_u t) := by
+  intro t ht
+  obtain ⟨hfx_cont, _, hfx_bdd⟩ := hfx_pw t ht
+  have hid := integratingFactor_adjoint_identity_piecewise ht
+    (hFx_cont t ht) hfx_cont hfx_bdd (hlam_cont t ht) (hlam_deriv t ht) t ⟨ht, le_rfl⟩
+  exact Dynamics.coordFunctional_complementarity_of_neg_f_u hid
+    (hfu_neg t ht) (hKT t ht) (hKT_pos t ht)
+
 /-- **General integrating-factor complementarity theorem** on `[0, ∞)` (repaired Theorem 1
-complementarity without sign assumptions on `F_x` or positivity of `lam 0`): when `lam` solves
-the linear adjoint ODE off finite breakpoint sets `F_lam T`, `f_u < 0`, and KKT optimality holds
-for `u`, `Dynamics.coordFunctional F_x F_u f_x f_u` equals `lam 0` where `u t > 0` and is at
-least `lam 0` where `u t = 0`. -/
+complementarity without sign assumptions on `F_x` or positivity of `lam 0`). -/
 theorem theorem1_complementarity_general
     {F_x F_u f_x f_u lam u : ℝ → ℝ} {F_lam : ℝ → Finset ℝ}
     (hFx_cont : ∀ T : ℝ, 0 ≤ T → ContinuousOn F_x (Icc 0 T))
@@ -629,12 +735,54 @@ theorem theorem1_complementarity_general
     (hKT_pos : ∀ t ≥ 0, 0 < u t → F_u t + lam t * f_u t = 0) :
     ∀ t ≥ 0,
       (0 < u t → Dynamics.coordFunctional F_x F_u f_x f_u t = lam 0) ∧
-        (u t = 0 → lam 0 ≤ Dynamics.coordFunctional F_x F_u f_x f_u t) := by
-  intro t ht
-  have hid := Dynamics.integratingFactor_adjoint_identity ht
-    (hFx_cont t ht) (hfx_cont t ht) (hlam_cont t ht) (hlam_deriv t ht) t ⟨ht, le_rfl⟩
-  exact Dynamics.coordFunctional_complementarity_of_neg_f_u hid
-    (hfu_neg t ht) (hKT t ht) (hKT_pos t ht)
+        (u t = 0 → lam 0 ≤ Dynamics.coordFunctional F_x F_u f_x f_u t) :=
+  theorem1_complementarity_piecewise (B_fx := fun _ ↦ ∅) hFx_cont (fun T hT ↦
+    ⟨fun t ht ↦ (hfx_cont T hT).continuousAt (Icc_mem_nhds ht.1.1 ht.1.2),
+      let ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn (hfx_cont T hT).abs
+      ⟨M, fun t ht ↦ by simpa [Real.norm_eq_abs] using hM t ht⟩⟩)
+    hlam_cont hlam_deriv hfu_neg hKT hKT_pos
+
+/-- **Positivity of `lam 0`** for piecewise-continuous `f_x` on `[0, ∞)`. -/
+theorem theorem1_pos_costate_init_piecewise
+    {F_x f_x lam : ℝ → ℝ} {F_lam B_fx : ℝ → Finset ℝ} {t₀ : ℝ} (ht₀ : 0 ≤ t₀)
+    (hFx_cont : ContinuousOn F_x (Ici 0))
+    (hfx_pw : ∀ T : ℝ, 0 ≤ T →
+      (∀ t ∈ Ioo 0 T \ (B_fx T : Set ℝ), ContinuousAt f_x t) ∧
+        ∃ M : ℝ, ∀ t ∈ Icc 0 T, |f_x t| ≤ M)
+    (hlam_cont : ∀ T : ℝ, 0 ≤ T → ContinuousOn lam (Icc 0 T))
+    (hlam_deriv : ∀ T : ℝ, 0 ≤ T → ∀ t ∈ Ioo 0 T \ (F_lam T : Set ℝ),
+      HasDerivAt lam (-F_x t - lam t * f_x t) t)
+    (hFx_nonneg : ∀ t ≥ 0, 0 ≤ F_x t) (hFx_pos : 0 < F_x t₀)
+    (htend : Tendsto (fun t ↦ lam t * Real.exp (∫ s in (0 : ℝ)..t, f_x s)) atTop (𝓝 0)) :
+    0 < lam 0 := by
+  let A : ℝ → ℝ := fun s ↦ ∫ z in (0 : ℝ)..s, f_x z
+  let g : ℝ → ℝ := fun s ↦ F_x s * Real.exp (A s)
+  have hA_cont : ContinuousOn A (Ici 0) := fun T hT ↦ by
+    have hb0 : 0 ≤ T + 1 := by linarith [show 0 ≤ T from hT]
+    obtain ⟨hfx_cont, _, hfx_bdd⟩ := hfx_pw (T + 1) hb0
+    have hfx_int := piecewiseContinuous_intervalIntegrable hb0 hfx_cont hfx_bdd
+    have hA_b : ContinuousOn A (Icc 0 (T + 1)) := by
+      have hA_u : ContinuousOn A (uIcc 0 (T + 1)) :=
+        intervalIntegral.continuousOn_primitive_interval' hfx_int left_mem_uIcc
+      rwa [uIcc_of_le hb0] at hA_u
+    have hnhds : Icc 0 (T + 1) ∈ 𝓝[Ici 0] T :=
+      mem_nhdsWithin.mpr ⟨Iio (T + 1), isOpen_Iio, lt_add_one T, fun _ hy ↦ ⟨hy.2, hy.1.le⟩⟩
+    exact (hA_b T ⟨hT, (lt_add_one T).le⟩).mono_left (nhdsWithin_le_iff.mpr hnhds)
+  have hg_cont : ContinuousOn g (Ici 0) :=
+    hFx_cont.mul (Real.continuous_exp.comp_continuousOn hA_cont)
+  have hid : ∀ t ≥ 0, lam t * Real.exp (A t) = lam 0 - ∫ s in (0 : ℝ)..t, g s := fun t ht ↦ by
+    obtain ⟨hfx_cont, _, hfx_bdd⟩ := hfx_pw t ht
+    exact integratingFactor_adjoint_identity_piecewise ht
+      (hFx_cont.mono Icc_subset_Ici_self) hfx_cont hfx_bdd (hlam_cont t ht)
+      (hlam_deriv t ht) t ⟨ht, le_rfl⟩
+  have hlim_int : Tendsto (fun t : ℝ ↦ ∫ s in (0 : ℝ)..t, g s) atTop (𝓝 (lam 0)) := by
+    have hev : (fun t : ℝ ↦ ∫ s in (0 : ℝ)..t, g s) =ᶠ[atTop]
+        fun t ↦ lam 0 - lam t * Real.exp (A t) := by
+      filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht; linarith [hid t ht]
+    refine Tendsto.congr' hev.symm ?_; simpa using tendsto_const_nhds.sub htend
+  exact Dynamics.lam_zero_pos_of_integral_identity ht₀ hg_cont
+    (fun t ht ↦ mul_nonneg (hFx_nonneg t ht) (Real.exp_pos _).le)
+    (mul_pos hFx_pos (Real.exp_pos _)) hlim_int
 
 /-- **Positivity of the initial costate `K = lam 0`** on `[0, ∞)` when `F_x, f_x` are continuous on
 `[0, ∞)`, `0 ≤ F_x` on `[0, ∞)` with `0 < F_x t₀` at some `t₀ ≥ 0`, `lam` satisfies the adjoint
@@ -669,24 +817,60 @@ private lemma kkt_of_hasDerivAt_isMinOn_Ici {g : ℝ → ℝ} {g' u₀ : ℝ}
       fun u hu ↦ hmin u hu.le
     exact hloc.hasDerivAt_eq_zero hderiv
 
-private lemma continuousOn_flowDerivX_zero (p : CounterTerrorParams)
-    {x_star u_star : ℝ → ℝ} (hx_cont : ContinuousOn x_star (Ici 0))
-    (hu_cont : ContinuousOn u_star (Ici 0))
+private lemma flowDerivX_zero_piecewise (p : CounterTerrorParams)
+    {x_star u_star : ℝ → ℝ} {B_u : ℝ → Finset ℝ}
+    (hx_cont : ContinuousOn x_star (Ici 0))
+    (hu_pw : ∀ T : ℝ, 0 ≤ T →
+      (∀ t ∈ Ioo 0 T \ (B_u T : Set ℝ), ContinuousAt u_star t) ∧
+        ∃ M : ℝ, ∀ t ∈ Icc 0 T, u_star t ≤ M)
     (hx_pos : ∀ t ≥ 0, 0 < x_star t) (hu_nonneg : ∀ t ≥ 0, 0 ≤ u_star t) :
-    ContinuousOn (fun t ↦ flowDerivX p (x_star t) (u_star t) 0) (Ici 0) := by
-  have hxα : ContinuousOn (fun t ↦ (x_star t) ^ (p.α - 1)) (Ici 0) :=
-    hx_cont.rpow_const fun t ht ↦ Or.inl (hx_pos t ht).ne'
-  have hxθ : ContinuousOn (fun t ↦ (x_star t) ^ (p.θ - 1)) (Ici 0) :=
-    hx_cont.rpow_const fun t ht ↦ Or.inl (hx_pos t ht).ne'
-  have hlog : ContinuousOn (fun t ↦ Real.log (1 + u_star t)) (Ici 0) :=
-    (Real.continuousOn_log.comp (continuousOn_const.add hu_cont))
-      fun t ht ↦ (by linarith [hu_nonneg t ht] : 0 < 1 + u_star t).ne'
-  refine ContinuousOn.congr ?_ fun t _ ↦ (flowDerivX_apply p (x_star t) (u_star t) 0).symm
-  have h1 : ContinuousOn (fun t ↦ (1 + p.ρ * 0) * p.k * p.α * (x_star t) ^ (p.α - 1) - p.μ)
-      (Ici 0) := (continuousOn_const.mul hxα).sub continuousOn_const
-  have h2 : ContinuousOn (fun t ↦ p.β * Real.log (1 + u_star t) * p.θ * (x_star t) ^ (p.θ - 1))
-      (Ici 0) := ((continuousOn_const.mul hlog).mul continuousOn_const).mul hxθ
-  exact (h1.sub h2).sub continuousOn_const
+    ∀ T : ℝ, 0 ≤ T →
+      (∀ t ∈ Ioo 0 T \ (B_u T : Set ℝ),
+        ContinuousAt (fun s ↦ flowDerivX p (x_star s) (u_star s) 0) t) ∧
+      ∃ M : ℝ, ∀ t ∈ Icc 0 T, |flowDerivX p (x_star t) (u_star t) 0| ≤ M := by
+  intro T hT
+  obtain ⟨hu_cont, M_u, hu_le⟩ := hu_pw T hT
+  refine ⟨fun t ht ↦ ?_, ?_⟩
+  · have hxc : ContinuousAt x_star t := hx_cont.continuousAt (Ici_mem_nhds ht.1.1)
+    have hxp : x_star t ≠ 0 := (hx_pos t ht.1.1.le).ne'
+    have hup : 1 + u_star t ≠ 0 := by linarith [hu_nonneg t ht.1.1.le]
+    have hlog := (continuousAt_const.add (hu_cont t ht)).log hup
+    refine ContinuousAt.congr ?_ (Eventually.of_forall fun s ↦
+      (flowDerivX_apply p (x_star s) (u_star s) 0).symm)
+    exact ((((continuousAt_const.mul (hxc.rpow_const (Or.inl hxp))).sub continuousAt_const).sub
+      (((continuousAt_const.mul hlog).mul continuousAt_const).mul
+        (hxc.rpow_const (Or.inl hxp)))).sub continuousAt_const)
+  · have hxα_cont : ContinuousOn (fun t ↦ (1 + p.ρ * 0) * p.k * p.α * (x_star t) ^ (p.α - 1) -
+        p.μ) (Icc 0 T) :=
+      (continuousOn_const.mul ((hx_cont.mono Icc_subset_Ici_self).rpow_const
+        fun t ht ↦ Or.inl (hx_pos t ht.1).ne')).sub continuousOn_const
+    have hxθ_cont : ContinuousOn (fun t ↦ p.β * p.θ * (x_star t) ^ (p.θ - 1)) (Icc 0 T) :=
+      continuousOn_const.mul ((hx_cont.mono Icc_subset_Ici_self).rpow_const
+        fun t ht ↦ Or.inl (hx_pos t ht.1).ne')
+    obtain ⟨M₁, hM₁⟩ := isCompact_Icc.exists_bound_of_continuousOn hxα_cont
+    obtain ⟨M₂, hM₂⟩ := isCompact_Icc.exists_bound_of_continuousOn hxθ_cont
+    let M₂' := max 0 M₂; let M_u' := max 0 M_u
+    refine ⟨M₁ + M₂' * Real.log (1 + M_u') + |p.γ * Real.log 1|, fun t ht ↦ ?_⟩
+    rw [flowDerivX_apply, add_zero]
+    have hlog_nn : 0 ≤ Real.log (1 + u_star t) := Real.log_nonneg (by linarith [hu_nonneg t ht.1])
+    have hlog_le : Real.log (1 + u_star t) ≤ Real.log (1 + M_u') :=
+      Real.log_le_log (by linarith [hu_nonneg t ht.1])
+        (by linarith [hu_le t ht, le_max_right 0 M_u])
+    have h1 : |(1 + p.ρ * 0) * p.k * p.α * (x_star t) ^ (p.α - 1) - p.μ| ≤ M₁ := by
+      simpa [Real.norm_eq_abs] using hM₁ t ht
+    have h2 : |p.β * p.θ * (x_star t) ^ (p.θ - 1)| ≤ M₂' := by
+      have hm := hM₂ t ht; rw [Real.norm_eq_abs] at hm; exact hm.trans (le_max_right 0 M₂)
+    have h3 : |p.β * Real.log (1 + u_star t) * p.θ * (x_star t) ^ (p.θ - 1)| ≤
+        M₂' * Real.log (1 + M_u') := by
+      rw [show p.β * Real.log (1 + u_star t) * p.θ * (x_star t) ^ (p.θ - 1) =
+        (p.β * p.θ * (x_star t) ^ (p.θ - 1)) * Real.log (1 + u_star t) by ring,
+        abs_mul, abs_of_nonneg hlog_nn]
+      exact mul_le_mul h2 hlog_le hlog_nn (le_max_left 0 M₂)
+    have htri := abs_sub ((1 + p.ρ * 0) * p.k * p.α * (x_star t) ^ (p.α - 1) - p.μ -
+      p.β * Real.log (1 + u_star t) * p.θ * (x_star t) ^ (p.θ - 1)) (p.γ * Real.log 1)
+    have htri2 := abs_sub ((1 + p.ρ * 0) * p.k * p.α * (x_star t) ^ (p.α - 1) - p.μ)
+      (p.β * Real.log (1 + u_star t) * p.θ * (x_star t) ^ (p.θ - 1))
+    linarith
 
 private lemma reduced_fu_neg (p : CounterTerrorParams) (hp : p.Admissible)
     {x_star u_star : ℝ → ℝ} (hx_pos : ∀ t ≥ 0, 0 < x_star t)
@@ -698,16 +882,18 @@ private lemma reduced_fu_neg (p : CounterTerrorParams) (hp : p.Admissible)
   linarith [div_pos (mul_pos hβ hxθ) h1u]
 
 /-- **Repaired Theorem 1 for the reduced 1D (`v ≡ 0`) counter-terrorism `linearHamiltonian`.**
-Along any continuous admissible trajectory `(x_star, u_star, lam)` with `0 < x_star t`,
-`0 ≤ u_star t`, `lam` solving the `linearHamiltonian` adjoint ODE off finite breakpoint sets
-`F_lam T`, pointwise `linearHamiltonian` minimization `u_star t` on `[0, ∞)`, and vanishing
-integrating-factor costate at infinity, both `0 < lam 0` and exact `coordFunctional`
-complementarity hold for all `t ≥ 0`. -/
+Along any continuous state trajectory `x_star > 0` and piecewise-continuous control `u_star ≥ 0`
+(continuous off finite breakpoint sets `B_u T` and bounded on compact intervals `[0, T]`) with
+continuous `lam` solving the adjoint ODE off finite `F_lam T`, pointwise `linearHamiltonian`
+minimization on `[0, ∞)`, and vanishing integrating-factor costate at infinity, both `0 < lam 0`
+and exact `coordFunctional` complementarity hold for all `t ≥ 0`. -/
 theorem counterTerror_reduced_theorem1
     (p : CounterTerrorParams) (hp : p.Admissible)
-    {x_star u_star lam : ℝ → ℝ} {F_lam : ℝ → Finset ℝ}
+    {x_star u_star lam : ℝ → ℝ} {F_lam B_u : ℝ → Finset ℝ}
     (hx_cont : ContinuousOn x_star (Ici 0))
-    (hu_cont : ContinuousOn u_star (Ici 0))
+    (hu_pw : ∀ T : ℝ, 0 ≤ T →
+      (∀ t ∈ Ioo 0 T \ (B_u T : Set ℝ), ContinuousAt u_star t) ∧
+        ∃ M : ℝ, ∀ t ∈ Icc 0 T, u_star t ≤ M)
     (hlam_cont : ContinuousOn lam (Ici 0))
     (hx_pos : ∀ t ≥ 0, 0 < x_star t)
     (hu_nonneg : ∀ t ≥ 0, 0 ≤ u_star t)
@@ -736,8 +922,7 @@ theorem counterTerror_reduced_theorem1
   have hFx_cont : ContinuousOn F_x (Ici 0) :=
     (continuous_const.mul (Real.continuous_exp.comp
       (continuous_const.mul continuous_id))).continuousOn
-  have hfx_cont : ContinuousOn f_x (Ici 0) :=
-    continuousOn_flowDerivX_zero p hx_cont hu_cont hx_pos hu_nonneg
+  have hfx_pw := flowDerivX_zero_piecewise p hx_cont hu_pw hx_pos hu_nonneg
   have hlam_ode : ∀ T : ℝ, 0 ≤ T → ∀ t ∈ Ioo 0 T \ (F_lam T : Set ℝ),
       HasDerivAt lam (-F_x t - lam t * f_x t) t := fun T hT t ht ↦ by
     simpa only [F_x, f_x, neg_add_rev, sub_eq_add_neg, add_comm] using hlam_deriv T hT t ht
@@ -751,25 +936,26 @@ theorem counterTerror_reduced_theorem1
     rw [hrew] at hd
     exact kkt_of_hasDerivAt_isMinOn_Ici hd (hmin t ht) (hu_nonneg t ht)
   refine ⟨?_, ?_⟩
-  · exact theorem1_pos_costate_init (t₀ := 0) le_rfl hFx_cont hfx_cont
+  · exact theorem1_pos_costate_init_piecewise (t₀ := 0) le_rfl hFx_cont hfx_pw
       (fun T _ ↦ hlam_cont.mono Icc_subset_Ici_self) hlam_ode
       (fun t _ ↦ mul_nonneg hc.le (Real.exp_pos _).le)
       (by dsimp [F_x]; rw [mul_zero, Real.exp_zero, mul_one]; exact hc) htend
-  · exact theorem1_complementarity_general
-      (fun T _ ↦ hFx_cont.mono Icc_subset_Ici_self)
-      (fun T _ ↦ hfx_cont.mono Icc_subset_Ici_self)
-      (fun T _ ↦ hlam_cont.mono Icc_subset_Ici_self)
+  · exact theorem1_complementarity_piecewise (fun T _ ↦ hFx_cont.mono Icc_subset_Ici_self)
+      hfx_pw (fun T _ ↦ hlam_cont.mono Icc_subset_Ici_self)
       hlam_ode (reduced_fu_neg p hp hx_pos hu_nonneg)
       (fun t ht ↦ (hkkt t ht).1) (fun t ht ↦ (hkkt t ht).2)
 
 /-- **Repaired Theorem 1 for the reduced 1D (`v ≡ 0`) Section 6.2 `quadHamiltonian`.** Under the
-same trajectory, minimization, adjoint-ODE, and integrating-factor transversality hypotheses for
-`quadHamiltonian`, both `0 < lam 0` and exact `coordFunctional` complementarity hold. -/
+same continuous state, piecewise-continuous control `u_star ≥ 0`, minimization, adjoint-ODE, and
+integrating-factor transversality hypotheses for `quadHamiltonian`, both `0 < lam 0` and exact
+`coordFunctional` complementarity hold. -/
 theorem counterTerror_reduced_quad_theorem1
     (p : CounterTerrorParams) (hp : p.Admissible)
-    {x_star u_star lam : ℝ → ℝ} {F_lam : ℝ → Finset ℝ}
+    {x_star u_star lam : ℝ → ℝ} {F_lam B_u : ℝ → Finset ℝ}
     (hx_cont : ContinuousOn x_star (Ici 0))
-    (hu_cont : ContinuousOn u_star (Ici 0))
+    (hu_pw : ∀ T : ℝ, 0 ≤ T →
+      (∀ t ∈ Ioo 0 T \ (B_u T : Set ℝ), ContinuousAt u_star t) ∧
+        ∃ M : ℝ, ∀ t ∈ Icc 0 T, u_star t ≤ M)
     (hlam_cont : ContinuousOn lam (Ici 0))
     (hx_pos : ∀ t ≥ 0, 0 < x_star t)
     (hu_nonneg : ∀ t ≥ 0, 0 ≤ u_star t)
@@ -798,8 +984,7 @@ theorem counterTerror_reduced_quad_theorem1
   have hFx_cont : ContinuousOn F_x (Ici 0) :=
     ((continuousOn_const.mul hx_cont).mul
       (Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn)
-  have hfx_cont : ContinuousOn f_x (Ici 0) :=
-    continuousOn_flowDerivX_zero p hx_cont hu_cont hx_pos hu_nonneg
+  have hfx_pw := flowDerivX_zero_piecewise p hx_cont hu_pw hx_pos hu_nonneg
   have hlam_ode : ∀ T : ℝ, 0 ≤ T → ∀ t ∈ Ioo 0 T \ (F_lam T : Set ℝ),
       HasDerivAt lam (-F_x t - lam t * f_x t) t := fun T hT t ht ↦ by
     simpa only [F_x, f_x, neg_add_rev, sub_eq_add_neg, add_comm] using hlam_deriv T hT t ht
@@ -813,16 +998,14 @@ theorem counterTerror_reduced_quad_theorem1
     rw [hrew] at hd
     exact kkt_of_hasDerivAt_isMinOn_Ici hd (hmin t ht) (hu_nonneg t ht)
   refine ⟨?_, ?_⟩
-  · exact theorem1_pos_costate_init (t₀ := 0) le_rfl hFx_cont hfx_cont
+  · exact theorem1_pos_costate_init_piecewise (t₀ := 0) le_rfl hFx_cont hfx_pw
       (fun T _ ↦ hlam_cont.mono Icc_subset_Ici_self) hlam_ode
       (fun t ht ↦ mul_nonneg (mul_nonneg (by positivity) (hx_pos t ht).le) (Real.exp_pos _).le)
       (by
         dsimp [F_x]; rw [mul_zero, Real.exp_zero, mul_one]
         exact mul_pos (by positivity) (hx_pos 0 le_rfl)) htend
-  · exact theorem1_complementarity_general
-      (fun T _ ↦ hFx_cont.mono Icc_subset_Ici_self)
-      (fun T _ ↦ hfx_cont.mono Icc_subset_Ici_self)
-      (fun T _ ↦ hlam_cont.mono Icc_subset_Ici_self)
+  · exact theorem1_complementarity_piecewise (fun T _ ↦ hFx_cont.mono Icc_subset_Ici_self)
+      hfx_pw (fun T _ ↦ hlam_cont.mono Icc_subset_Ici_self)
       hlam_ode (reduced_fu_neg p hp hx_pos hu_nonneg)
       (fun t ht ↦ (hkkt t ht).1) (fun t ht ↦ (hkkt t ht).2)
 
@@ -1261,5 +1444,7 @@ theorem erratum_thm1_general_pos_fu :
     fun K _ hforall ↦ by linarith [hforall 0 le_rfl, hcoord0]⟩
 
 end ErratumTheorem1
+
+attribute [nolint defsWithUnderscore] ccdStep ccdIter waterBoxMinimizer fireBoxMinimizer
 
 end Papers.arxiv_2501_08706

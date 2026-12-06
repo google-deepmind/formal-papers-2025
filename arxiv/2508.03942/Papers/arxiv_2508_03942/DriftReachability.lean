@@ -21,11 +21,11 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Long-Term Slow Drift and Finite-Time Reachability for the Truncated System
 
-Formalizes Lemma 2 (`\label{thm:map:xdrift}`, Eq. `\eqref{eq:map:xdrift}`) and Corollary 2 of
+Formalizes Lemma 5 (Eq. (60)) and Corollary 2 of
 Section 5 (`main.tex:937–988`) of `arXiv:2508.03942` under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Iterated return-map slow drift (`Eq. \eqref{eq:rxdrift}`, Lemma 2)**: cumulative excursion
+1. **Iterated return-map slow drift (Eq. (58), Lemma 5)**: cumulative excursion
    travel times `totalTravelTimeMinus`, `totalTravelTimePlus`, `totalTravelTime`, exact
    decomposition `iterate_returnMapX_eq`, uniform `R_y`-orbit norm bounds, and `O(1/ℓ)` slow drift
    convergence `exists_drift_bound` toward `f_{rd,s}^0`.
@@ -40,7 +40,7 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`):
   `LinearizedSlowFast.iterate_returnMapX_eq`.
 * `Papers.arxiv_2508_03942.LinearizedSlowFast.exists_returnMapY_orbit_bound`,
   `LinearizedSlowFast.iterate_returnMapX_sub_drift_norm_le`,
-  `LinearizedSlowFast.exists_drift_bound` (Lemma 2).
+  `LinearizedSlowFast.exists_drift_bound` (Lemma 5).
 * `Papers.arxiv_2508_03942.LinearizedSlowFast.exists_reach_H0Plus` (Corollary 2),
   `LinearizedSlowFast.exists_reach_time_gt_of_normY`,
   `LinearizedSlowFast.not_exists_uniform_reach_time_of_normY`,
@@ -49,13 +49,12 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-- Compiled source `main.tex` (`arXiv:2508.03942`), Section 5
-  (`\label{sec:swbeh}`, lines 937–988): Eq. `\eqref{eq:rxdrift}`, Lemma `\ref{thm:map:xdrift}`,
-  and Corollary `\ref{thm:reach}`.
+- Compiled source `main.tex` (`arXiv:2508.03942`), Section 5 (`main.tex:937–988`): Eq. (58),
+  Lemma 5, and Corollary 2.
 
 ## Formalization notes
 
-- In `main.tex:986` (Corollary `\ref{thm:reach}`), the initial arrival time `t_{ini}` is stated
+- In `main.tex:986` (Corollary 2), the initial arrival time `t_{ini}` is stated
   to have a uniform upper bound `t_{bd}` depending only on `‖y‖ ≤ R` (without bounding
   `|H(x, y)|` or restricting `(x, y) ∈ ℋ₀`). This literal norm-`y`-only bound fails for large
   `|H(x, y)|` (`not_exists_uniform_reach_time_of_normY`), while restricting to `(x, y) ∈ ℋ₀`
@@ -76,20 +75,20 @@ section General
 variable {E F : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [NormedAddCommGroup F] [InnerProductSpace ℝ F] [FiniteDimensional ℝ F]
 
-/-! ### 1. Iterated Travel Times and Lemma 2 -/
+/-! ### 1. Iterated Travel Times and Lemma 5 -/
 
 /-- Cumulative negative-side excursion time `T_{ℓ,-}(y) = ∑_{i=0}^{ℓ-1} t_-(R_y^i(y))`
-(Eq. `\eqref{eq:rxdrift}`, `main.tex:941`). -/
+(Eq. (58), `main.tex:941`). -/
 noncomputable def totalTravelTimeMinus (L : LinearizedSlowFast E F) (y : F) (ℓ : ℕ) : ℝ :=
   ∑ i ∈ Finset.range ℓ, L.returnTimeMinus (L.returnMapY^[i] y)
 
 /-- Cumulative positive-side excursion time `T_{ℓ,+}(y) = ∑_{i=0}^{ℓ-1} t_+(R_y^i(y))`
-(Eq. `\eqref{eq:rxdrift}`, `main.tex:941`). -/
+(Eq. (58), `main.tex:941`). -/
 noncomputable def totalTravelTimePlus (L : LinearizedSlowFast E F) (y : F) (ℓ : ℕ) : ℝ :=
   ∑ i ∈ Finset.range ℓ, L.returnTimePlus (L.returnMapY^[i] y)
 
 /-- Total return-map travel time `T_ℓ(y) = T_{ℓ,-}(y) + T_{ℓ,+}(y)`
-(Eq. `\eqref{eq:rxdrift}`, `main.tex:941`). -/
+(Eq. (58), `main.tex:941`). -/
 noncomputable def totalTravelTime (L : LinearizedSlowFast E F) (y : F) (ℓ : ℕ) : ℝ :=
   L.totalTravelTimeMinus y ℓ + L.totalTravelTimePlus y ℓ
 
@@ -106,7 +105,7 @@ noncomputable def totalTravelTime (L : LinearizedSlowFast E F) (y : F) (ℓ : �
     L.totalTravelTime y ℓ = L.totalTravelTimeMinus y ℓ + L.totalTravelTimePlus y ℓ := by
   dsimp [totalTravelTime]
 
-/-- Exact `ℓ`-iterate decomposition `(R_x^ℓ(x, y), R_y^ℓ(y))` (Eq. `\eqref{eq:rxdrift}`). -/
+/-- Exact `ℓ`-iterate decomposition `(R_x^ℓ(x, y), R_y^ℓ(y))` (Eq. (58)). -/
 theorem iterate_returnMapX_eq (L : LinearizedSlowFast E F) (x : E) (y : F) (ℓ : ℕ) :
     (L.returnMap^[ℓ] (x, y)).1 =
       x + L.totalTravelTimePlus y ℓ • L.fPlus₀ + L.totalTravelTimeMinus y ℓ • L.fMinus₀ ∧
@@ -220,7 +219,7 @@ theorem iterate_returnMapX_sub_drift_norm_le (L : LinearizedSlowFast E F)
       (mul_le_mul_of_nonneg_left ((norm_sub_le _ _).trans (by linarith [horb ℓ])) (norm_nonneg _))
   rw [hvec, norm_smul, Real.norm_eq_abs, hscalar, abs_div, abs_of_pos hd]; gcongr
 
-/-- **Lemma 2 (`\label{thm:map:xdrift}`, `main.tex:946–978`)**: For any
+/-- **Lemma 5 (`main.tex:946–978`)**: For any
 `R ≥ 0`, there exists `C_drift ≥ 0` such that for all `(x, y) ∈ ℋ₀⁺` with `‖y‖ ≤ R` and all
 `ℓ ≥ 1`, `‖(T_ℓ(y))⁻¹ • (R_x^ℓ(x, y) - x) - f_{rd,s}^0‖ ≤ C_drift / ℓ`. -/
 theorem exists_drift_bound (L : LinearizedSlowFast E F)
@@ -344,7 +343,7 @@ private lemma first_pos_zero_of_eventually_pos {g g' : ℝ → ℝ} {c_inf : ℝ
     linarith
   exact ⟨ht₁_pos, hgt₁, hpos_t₁, hg'_le⟩
 
-/-- **Corollary 2 (`\label{thm:reach}`, `main.tex:982–987`)**: For any `R ≥ 0`, there exists a
+/-- **Corollary 2 (`main.tex:982–987`)**: For any `R ≥ 0`, there exists a
 uniform time bound `t_bd ≥ 0` such that every initial state `(x, y)` with `‖y‖ ≤ R` and
 `|L.switchFun x y| ≤ R` reaches `ℋ₀⁺` in time `≤ t_bd` along every admissible non-sliding flow
 (`F_+` from `ℋ_+`, `F_-` possibly followed by `F_+` from `ℋ_-`, `t_ini = 0` from `ℋ₀⁺`, `F_+` from

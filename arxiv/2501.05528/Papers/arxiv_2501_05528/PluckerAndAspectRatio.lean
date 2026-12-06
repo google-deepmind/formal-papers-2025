@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Katherine J. Pearce, Anna Yesypenko, James
    Levitt, Per-Gunnar Martinsson, "Randomized Block Low-Rank Matrix Compression by Tagging",
-   arXiv:2501.05528, https://arxiv.org/abs/2501.05528, DOI: https://doi.org/10.1137/25m175857x.
+   arXiv:2501.05528v2, https://arxiv.org/abs/2501.05528v2, DOI: https://doi.org/10.1137/25m175857x.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,9 +24,9 @@ import Mathlib.Tactic.Ring
 /-!
 # Tagging Matrix Selection, Plücker Geometry, and Aspect-Ratio Optimization
 
-Formalization of Section `\label{sec:tagmat_selection}` of `arXiv:2501.05528` (*"Randomized
-Block Low-Rank Matrix Compression by Tagging"* by Katherine J. Pearce, Anna Yesypenko, James
-Levitt, and Per-Gunnar Martinsson):
+Formalization of Section 5 of `arXiv:2501.05528v2` (*"Randomized Block Low-Rank Matrix
+Compression by Tagging"* by Katherine J. Pearce, Anna Yesypenko, James Levitt, and Per-Gunnar
+Martinsson):
 
 1. **Projected tags and aspect ratios (`projectedTags`, `maxFarFieldTag`, `minFarFieldTag`,
    `aspectRatio`)**:
@@ -104,19 +104,17 @@ Levitt, and Per-Gunnar Martinsson):
 
 ## Source correspondence
 
-- `sec_tagmat_selection.tex`, Section `\label{sec:tagmat_selection}`:
-  - Subsection `\label{sec:tagmat_optimality}`,
-    `\label{eq:aspect_ratio}`: `projectedTags`,
+- `sec_tagmat_selection.tex`, Section 5:
+  - Subsection 5.1, Eq. (5.1): `projectedTags`,
     `projectedTags_eq_zero_of_mem_closedNeighbors`, `tagging_rowSketch_eq_projectedTags`,
     `maxFarFieldTag`, `minFarFieldTag`, `aspectRatio`, `one_le_aspectRatio`,
     `aspectRatio_eq_one_iff`, `aspectRatio_smul`.
-  - Subsection `\label{sec:tagmat_existence}`, `\label{eq:4by4}`:
+  - Subsection 5.2, Eq. (5.12):
     `cofactorNullVec`, `cofactorNullVec_fin_three_apply`,
     `cofactorNullVec_ne_zero_of_linearIndependent`, `dotProduct_cofactorNullVec_eq_det`,
     `mulVec_cofactorNullVec`, `det_snoc_eq_neg_one_pow_mul_dotProduct`,
     `det_snoc_fin_three`.
-  - Subsection `\label{sec:tagmat_existence}` and `\label{sec:plucker_conjecture}`,
-    Definitions 5.1–5.2, `\label{eq:plucker_opt}`:
+  - Subsection 5.2 and Subsubsection 5.2.2, Definitions 5.1–5.2, Eq. (5.26):
     `projectedTags_cofactorNullVec_eq_pluckerMinor`,
     `abs_projectedTags_cofactorNullVec_eq_abs_plucker`,
     `projectedTags_cofactorNullVec_mul_generalLinearGroup`,
@@ -125,22 +123,22 @@ Levitt, and Per-Gunnar Martinsson):
     `pluckerBlockMean`, `pluckerSpreadObjective`, `pluckerSpreadObjective_nonneg`,
     `pluckerSpreadObjective_eq_zero_iff`,
     `aspectRatio_eq_one_of_pluckerSpreadObjective_eq_zero`.
-  - Subsection `\label{sec:tagmat_practical}`: `multiTagVec`,
+  - Subsection 5.3: `multiTagVec`,
     `taggingSubmatrix_mulVec_multiTagVec_eq_zero`, `normSq_multiTagVec_eq`, `twoTagCircleVec`,
     `taggingSubmatrix_mulVec_twoTagCircleVec_eq_zero`, `normSq_twoTagCircleVec_eq_one`.
 
 ## Formalization Notes
 
-- In `sec_tagmat_selection.tex` (`\label{eq:cramers_rule}` and `\label{eq:4by4}`), the
+- In `sec_tagmat_selection.tex` (Eq. (5.2) and Eq. (5.12)), the
   Cramer-rule null-space vector `z^{(3)} = [z_1^{(3)}, z_2^{(3)}, z_3^{(3)}, z_4^{(3)}]^*` is
   written with `+1` in front of all four `3 × 3` subdeterminants, omitting the alternating
   cofactor signs `(-1)^{c - 1}` needed for `T^{(3)} z^{(3)} = 0`
   (`exists_cofactorNullVec_ne_zero_and_unsigned_not_null`). In addition, placing `t_j^*` as
-  the last row in `\label{eq:4by4}` rather than the first row multiplies the expansion by
+  the last row in Eq. (5.12) rather than the first row multiplies the expansion by
   `(-1)^s` (`= -1` for `s = 3`, `det_snoc_eq_neg_one_pow_mul_dotProduct`).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -176,6 +174,7 @@ private lemma finset_inf'_mul_nonneg {ι : Type*} (s : Finset ι) (hs : s.Nonemp
 
 /-- Projected tag vector `T *ᵥ z` whose `j`-th entry `∑ c, T j c * z c` weights block `G_j` in
 the `z`-linear combination of the extended test matrices. -/
+@[nolint defsWithUnderscore]
 def projectedTags {b ℓ : ℕ} {𝕜 : Type*} [CommRing 𝕜]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜) (z : Fin ℓ → 𝕜) : Fin b → 𝕜 :=
   T *ᵥ z
@@ -183,13 +182,13 @@ def projectedTags {b ℓ : ℕ} {𝕜 : Type*} [CommRing 𝕜]
 /-- Definitional formula for `projectedTags`. -/
 theorem projectedTags_def {b ℓ : ℕ} {𝕜 : Type*} [CommRing 𝕜]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜) (z : Fin ℓ → 𝕜) :
-    projectedTags T z = T *ᵥ z := rfl
+    projectedTags T z = T *ᵥ z := by rfl
 
 /-- Entrywise evaluation of `projectedTags`. -/
 @[simp, grind =]
 theorem projectedTags_apply {b ℓ : ℕ} {𝕜 : Type*} [CommRing 𝕜]
     (T : Matrix (Fin b) (Fin ℓ) 𝕜) (z : Fin ℓ → 𝕜) (j : Fin b) :
-    projectedTags T z j = ∑ c : Fin ℓ, T j c * z c := rfl
+    projectedTags T z j = ∑ c : Fin ℓ, T j c * z c := by rfl
 
 /-- Scaling compatibility for `projectedTags`. -/
 @[simp, grind =]
@@ -241,6 +240,7 @@ theorem tagging_rowSketch_eq_projectedTags {b m n r ℓ : ℕ} {𝕜 : Type*} [C
 
 /-- Maximum magnitude `max_{j ∈ ℱ_i} |projectedTags T z j|` over the nonempty far-field
 `farField G i` of block `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def maxFarFieldTag {b ℓ : ℕ} (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (T : Matrix (Fin b) (Fin ℓ) ℝ) (z : Fin ℓ → ℝ) (i : Fin b)
     (hF : (farField G i).Nonempty) : ℝ :=
@@ -248,6 +248,7 @@ noncomputable def maxFarFieldTag {b ℓ : ℕ} (G : SimpleGraph (Fin b)) [Decida
 
 /-- Minimum magnitude `min_{j ∈ ℱ_i} |projectedTags T z j|` over the nonempty far-field
 `farField G i` of block `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def minFarFieldTag {b ℓ : ℕ} (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (T : Matrix (Fin b) (Fin ℓ) ℝ) (z : Fin ℓ → ℝ) (i : Fin b)
     (hF : (farField G i).Nonempty) : ℝ :=
@@ -255,6 +256,7 @@ noncomputable def minFarFieldTag {b ℓ : ℕ} (G : SimpleGraph (Fin b)) [Decida
 
 /-- Far-field projected-tag aspect ratio `ρ^{(i)} = maxFarFieldTag / minFarFieldTag` of block
 `i`. -/
+@[nolint defsWithUnderscore]
 noncomputable def aspectRatio {b ℓ : ℕ} (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (T : Matrix (Fin b) (Fin ℓ) ℝ) (z : Fin ℓ → ℝ) (i : Fin b)
     (hF : (farField G i).Nonempty) : ℝ :=
@@ -264,19 +266,19 @@ noncomputable def aspectRatio {b ℓ : ℕ} (G : SimpleGraph (Fin b)) [Decidable
 theorem maxFarFieldTag_def {b ℓ : ℕ} (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (T : Matrix (Fin b) (Fin ℓ) ℝ) (z : Fin ℓ → ℝ) (i : Fin b)
     (hF : (farField G i).Nonempty) :
-    maxFarFieldTag G T z i hF = (farField G i).sup' hF fun j ↦ |projectedTags T z j| := rfl
+    maxFarFieldTag G T z i hF = (farField G i).sup' hF fun j ↦ |projectedTags T z j| := by rfl
 
 /-- Definitional formula for `minFarFieldTag`. -/
 theorem minFarFieldTag_def {b ℓ : ℕ} (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (T : Matrix (Fin b) (Fin ℓ) ℝ) (z : Fin ℓ → ℝ) (i : Fin b)
     (hF : (farField G i).Nonempty) :
-    minFarFieldTag G T z i hF = (farField G i).inf' hF fun j ↦ |projectedTags T z j| := rfl
+    minFarFieldTag G T z i hF = (farField G i).inf' hF fun j ↦ |projectedTags T z j| := by rfl
 
 /-- Definitional formula for `aspectRatio`. -/
 theorem aspectRatio_def {b ℓ : ℕ} (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
     (T : Matrix (Fin b) (Fin ℓ) ℝ) (z : Fin ℓ → ℝ) (i : Fin b)
     (hF : (farField G i).Nonempty) :
-    aspectRatio G T z i hF = maxFarFieldTag G T z i hF / minFarFieldTag G T z i hF := rfl
+    aspectRatio G T z i hF = maxFarFieldTag G T z i hF / minFarFieldTag G T z i hF := by rfl
 
 /-- Every far-field projected tag magnitude is bounded above by `maxFarFieldTag`. -/
 theorem le_maxFarFieldTag_of_mem {b ℓ : ℕ} (G : SimpleGraph (Fin b)) [DecidableRel G.Adj]
@@ -389,6 +391,7 @@ section CofactorNullSpace
 
 /-- Alternating-cofactor null-space vector of an `s × (s + 1)` matrix `M` over a commutative
 ring `R`, whose `c`-th entry is `(-1) ^ (c : ℕ) * (M.submatrix id (Fin.succAbove c)).det`. -/
+@[nolint defsWithUnderscore]
 def cofactorNullVec {s : ℕ} {R : Type*} [CommRing R]
     (M : Matrix (Fin s) (Fin (s + 1)) R) : Fin (s + 1) → R :=
   fun c : Fin (s + 1) ↦ (-1) ^ (c : ℕ) * (M.submatrix id (Fin.succAbove c)).det
@@ -397,13 +400,13 @@ def cofactorNullVec {s : ℕ} {R : Type*} [CommRing R]
 theorem cofactorNullVec_def {s : ℕ} {R : Type*} [CommRing R]
     (M : Matrix (Fin s) (Fin (s + 1)) R) :
     cofactorNullVec M =
-      fun c : Fin (s + 1) ↦ (-1) ^ (c : ℕ) * (M.submatrix id (Fin.succAbove c)).det := rfl
+      fun c : Fin (s + 1) ↦ (-1) ^ (c : ℕ) * (M.submatrix id (Fin.succAbove c)).det := by rfl
 
 /-- Entrywise evaluation of `cofactorNullVec`. -/
 @[simp, grind =]
 theorem cofactorNullVec_apply {s : ℕ} {R : Type*} [CommRing R]
     (M : Matrix (Fin s) (Fin (s + 1)) R) (c : Fin (s + 1)) :
-    cofactorNullVec M c = (-1) ^ (c : ℕ) * (M.submatrix id (Fin.succAbove c)).det := rfl
+    cofactorNullVec M c = (-1) ^ (c : ℕ) * (M.submatrix id (Fin.succAbove c)).det := by rfl
 
 /-- First-row Laplace expansion identity: pairing any row vector `w : Fin (s + 1) → R` with
 `cofactorNullVec M` equals the `(s + 1) × (s + 1)` determinant `(Matrix.of (Fin.cases w M)).det`
@@ -414,7 +417,7 @@ theorem dotProduct_cofactorNullVec_eq_det {s : ℕ} {R : Type*} [CommRing R]
   rw [Matrix.det_succ_row_zero]
   simp only [dotProduct, cofactorNullVec_apply, Matrix.of_apply]
   refine Finset.sum_congr rfl fun c _ ↦ ?_
-  have hrow0 : Fin.cases (motive := fun _ ↦ Fin (s + 1) → R) w M 0 c = w c := rfl
+  have hrow0 : Fin.cases (motive := fun _ ↦ Fin (s + 1) → R) w M 0 c = w c := by rfl
   have hsub : (Matrix.of (Fin.cases w M)).submatrix Fin.succ (Fin.succAbove c) =
       M.submatrix id (Fin.succAbove c) := by
     ext r k
@@ -477,7 +480,8 @@ theorem taggingSubmatrix_mulVec_cofactorNullVec_eq_zero {b s : ℕ} {R : Type*} 
   ext ⟨q, hq⟩
   obtain ⟨r, rfl⟩ := hcov q hq
   have hrow : (taggingSubmatrix G T i *ᵥ cofactorNullVec (T.submatrix ν id)) ⟨ν r, hq⟩ =
-      ((T.submatrix ν id) *ᵥ cofactorNullVec (T.submatrix ν id)) r := rfl
+      ((T.submatrix ν id) *ᵥ cofactorNullVec (T.submatrix ν id)) r := by
+    simp [Matrix.mulVec, dotProduct]
   rw [hrow, mulVec_cofactorNullVec]
   rfl
 
@@ -583,7 +587,7 @@ theorem abs_projectedTags_cofactorNullVec_eq_abs_plucker {b s : ℕ}
   rw [projectedTags_cofactorNullVec_eq_pluckerMinor, Matrix.pluckerMinor_def,
     Matrix.pluckerSubmatrix_def]
   obtain ⟨σ, hσ⟩ := (Tᵀ).exists_det_submatrix_eq_sign_mul_plucker e
-  have hrow : (Tᵀ).row = (Tᵀ : Fin (s + 1) → Fin b → ℝ) := rfl
+  have hrow : (Tᵀ).row = (Tᵀ : Fin (s + 1) → Fin b → ℝ) := by rfl
   change |(Tᵀ.submatrix id e).det| =
     |TauCeti.plucker Tᵀ (Set.powersetCard.ofFinEmb (s + 1) (Fin b) e)|
   rw [hσ, hrow, abs_mul]
@@ -647,6 +651,7 @@ theorem aspectRatio_cofactorNullVec_mul_generalLinearGroup {b s : ℕ}
 
 /-- The `ℓ`-dimensional column space `Col(T) ⊆ ℝ^b` as a point in the real Grassmannian
 `TauCeti.finiteGrassmannian ℝ ℓ b` for a full-column-rank tagging matrix `T`. -/
+@[nolint defsWithUnderscore]
 noncomputable def taggingGrassmannian {b ℓ : ℕ} (T : Matrix (Fin b) (Fin ℓ) ℝ)
     (hT : LinearIndependent ℝ T.col) : TauCeti.finiteGrassmannian ℝ ℓ b :=
   TauCeti.finiteGrassmannian.frameSpan ⟨T.col, hT⟩
@@ -654,7 +659,7 @@ noncomputable def taggingGrassmannian {b ℓ : ℕ} (T : Matrix (Fin b) (Fin ℓ
 /-- Definitional formula for `taggingGrassmannian`. -/
 theorem taggingGrassmannian_def {b ℓ : ℕ} (T : Matrix (Fin b) (Fin ℓ) ℝ)
     (hT : LinearIndependent ℝ T.col) :
-    taggingGrassmannian T hT = TauCeti.finiteGrassmannian.frameSpan ⟨T.col, hT⟩ := rfl
+    taggingGrassmannian T hT = TauCeti.finiteGrassmannian.frameSpan ⟨T.col, hT⟩ := by rfl
 
 /-- The underlying subspace of `taggingGrassmannian T hT` is `Submodule.span ℝ (Set.range T.col)`.
 -/
@@ -667,6 +672,7 @@ theorem coe_taggingGrassmannian {b ℓ : ℕ} (T : Matrix (Fin b) (Fin ℓ) ℝ)
 
 /-- The projective Plücker point of `taggingGrassmannian T hT` in
 `Projectivization ℝ (Set.powersetCard (Fin b) ℓ → ℝ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def taggingPluckerPoint {b ℓ : ℕ} (T : Matrix (Fin b) (Fin ℓ) ℝ)
     (hT : LinearIndependent ℝ T.col) :
     Projectivization ℝ (Set.powersetCard (Fin b) ℓ → ℝ) :=
@@ -676,7 +682,7 @@ noncomputable def taggingPluckerPoint {b ℓ : ℕ} (T : Matrix (Fin b) (Fin ℓ
 theorem taggingPluckerPoint_def {b ℓ : ℕ} (T : Matrix (Fin b) (Fin ℓ) ℝ)
     (hT : LinearIndependent ℝ T.col) :
     taggingPluckerPoint T hT =
-      TauCeti.finiteGrassmannian.pluckerMap (taggingGrassmannian T hT) := rfl
+      TauCeti.finiteGrassmannian.pluckerMap (taggingGrassmannian T hT) := by rfl
 
 /-- Explicit representative of `taggingPluckerPoint T hT` via the maximal minors
 `TauCeti.plucker Tᵀ`. -/
@@ -754,6 +760,7 @@ theorem sum_pluckerMinor_pluckerQuadric {b s : ℕ} {R : Type*} [CommRing R]
 
 /-- Empirical mean of the Plücker coordinates `TauCeti.plucker Tᵀ I` over a subset `S` of
 `(Fin b)`-subsets of cardinality `k`, guarded against empty `S`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pluckerBlockMean {b k : ℕ} (T : Matrix (Fin b) (Fin k) ℝ)
     (S : Finset (Set.powersetCard (Fin b) k)) : ℝ :=
   if S.Nonempty then (∑ I ∈ S, TauCeti.plucker Tᵀ I) / (S.card : ℝ) else 0
@@ -762,11 +769,12 @@ noncomputable def pluckerBlockMean {b k : ℕ} (T : Matrix (Fin b) (Fin k) ℝ)
 theorem pluckerBlockMean_def {b k : ℕ} (T : Matrix (Fin b) (Fin k) ℝ)
     (S : Finset (Set.powersetCard (Fin b) k)) :
     pluckerBlockMean T S =
-      if S.Nonempty then (∑ I ∈ S, TauCeti.plucker Tᵀ I) / (S.card : ℝ) else 0 := rfl
+      if S.Nonempty then (∑ I ∈ S, TauCeti.plucker Tᵀ I) / (S.card : ℝ) else 0 := by rfl
 
 /-- Plücker spread objective: sum over all blocks `i : Fin b` of the empirical squared
 deviations `∑ I ∈ sel i, (TauCeti.plucker Tᵀ I - pluckerBlockMean T (sel i)) ^ 2`, guarded when
 `(sel i).Nonempty`. -/
+@[nolint defsWithUnderscore]
 noncomputable def pluckerSpreadObjective {b k : ℕ} (T : Matrix (Fin b) (Fin k) ℝ)
     (sel : Fin b → Finset (Set.powersetCard (Fin b) k)) : ℝ :=
   ∑ i : Fin b, if (sel i).Nonempty then
@@ -779,7 +787,7 @@ theorem pluckerSpreadObjective_def {b k : ℕ} (T : Matrix (Fin b) (Fin k) ℝ)
     pluckerSpreadObjective T sel =
       ∑ i : Fin b, if (sel i).Nonempty then
         ∑ I ∈ sel i, (TauCeti.plucker Tᵀ I - pluckerBlockMean T (sel i)) ^ 2
-      else 0 := rfl
+      else 0 := by rfl
 
 /-- Nonnegativity of `pluckerSpreadObjective`. -/
 theorem pluckerSpreadObjective_nonneg {b k : ℕ} (T : Matrix (Fin b) (Fin k) ℝ)
@@ -872,17 +880,18 @@ section MultiTagParameterization
 
 /-- Linear combination `X *ᵥ α` of `s` orthonormal null-space columns `X : Matrix (Fin ℓ) (Fin s) ℝ`
 parameterized by `α : Fin s → ℝ`. -/
+@[nolint defsWithUnderscore]
 def multiTagVec {ℓ s : ℕ} (X : Matrix (Fin ℓ) (Fin s) ℝ) (α : Fin s → ℝ) : Fin ℓ → ℝ :=
   X *ᵥ α
 
 /-- Definitional formula for `multiTagVec`. -/
 theorem multiTagVec_def {ℓ s : ℕ} (X : Matrix (Fin ℓ) (Fin s) ℝ) (α : Fin s → ℝ) :
-    multiTagVec X α = X *ᵥ α := rfl
+    multiTagVec X α = X *ᵥ α := by rfl
 
 /-- Entrywise evaluation of `multiTagVec`. -/
 @[simp, grind =]
 theorem multiTagVec_apply {ℓ s : ℕ} (X : Matrix (Fin ℓ) (Fin s) ℝ) (α : Fin s → ℝ) (c : Fin ℓ) :
-    multiTagVec X α c = ∑ r : Fin s, X c r * α r := rfl
+    multiTagVec X α c = ∑ r : Fin s, X c r * α r := by rfl
 
 /-- Every `multiTagVec` formed from `taggingNullMatrix G T i hs` annihilates the near-field
 submatrix `taggingSubmatrix G T i`. -/
@@ -921,17 +930,18 @@ theorem normSq_multiTagVec_taggingNullMatrix_eq_one {b ℓ s : ℕ}
 /-- Two-dimensional unit-circle parameterization
 `twoTagCircleVec x₁ x₂ θ = Real.cos θ • x₁ + Real.sin θ • x₂` in a two-dimensional null space.
 -/
+@[nolint defsWithUnderscore]
 noncomputable def twoTagCircleVec {ℓ : ℕ} (x₁ x₂ : Fin ℓ → ℝ) (θ : ℝ) : Fin ℓ → ℝ :=
   Real.cos θ • x₁ + Real.sin θ • x₂
 
 /-- Definitional formula for `twoTagCircleVec`. -/
 theorem twoTagCircleVec_def {ℓ : ℕ} (x₁ x₂ : Fin ℓ → ℝ) (θ : ℝ) :
-    twoTagCircleVec x₁ x₂ θ = Real.cos θ • x₁ + Real.sin θ • x₂ := rfl
+    twoTagCircleVec x₁ x₂ θ = Real.cos θ • x₁ + Real.sin θ • x₂ := by rfl
 
 /-- Entrywise evaluation of `twoTagCircleVec`. -/
 @[simp, grind =]
 theorem twoTagCircleVec_apply {ℓ : ℕ} (x₁ x₂ : Fin ℓ → ℝ) (θ : ℝ) (c : Fin ℓ) :
-    twoTagCircleVec x₁ x₂ θ c = Real.cos θ * x₁ c + Real.sin θ * x₂ c := rfl
+    twoTagCircleVec x₁ x₂ θ c = Real.cos θ * x₁ c + Real.sin θ * x₂ c := by rfl
 
 /-- Linear expansion of `projectedTags` along `twoTagCircleVec`. -/
 theorem projectedTags_twoTagCircleVec {b ℓ : ℕ} (T : Matrix (Fin b) (Fin ℓ) ℝ)

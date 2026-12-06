@@ -57,16 +57,15 @@ Built directly on canonical `Mathlib` types (`ℝ`, `ℂ`, `Matrix`, `MeasureThe
 
 ## Source correspondence
 
-Corresponds to statement discrepancies documented in `Papers/arxiv_2511_23257/README.md`
-(`## Formalization Notes`) for `Araki-final-oct25.tex`
-(`arXiv:2511.23257v1`).
+Corresponds to statement discrepancies documented in `README.md` (`## Formalization Notes`)
+for `Araki-final-oct25.tex` (`arXiv:2511.23257v1`).
 
 ## Formalization notes
 
-Provides the compiling counterexamples accompanying `Papers/arxiv_2511_23257/README.md`.
+Provides the compiling counterexamples accompanying `README.md`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,6 +79,7 @@ namespace Papers.arxiv_2511_23257.Errata
 section Erratum1
 
 /-- The first derivative `δ'_0 = ∂_1 δ_0` of the Dirac distribution at `0` in `𝓓'(ℝ, ℝ)`. -/
+@[expose]
 def deltaDerivZero : 𝓓'((⊤ : Opens ℝ), ℝ) :=
   ∂_{(1 : ℝ)} (Distribution.delta (0 : ℝ) : 𝓓'((⊤ : Opens ℝ), ℝ))
 
@@ -96,6 +96,7 @@ theorem deltaDerivZero_apply (φ : 𝓓((⊤ : Opens ℝ), ℝ)) :
   rw [FunLike.coe_neg, Pi.neg_apply, h1, hdiff.lineDeriv_eq_fderiv, fderiv_apply_one_eq_deriv]
 
 /-- Reflection `φ ↦ (x ↦ φ (-x))` on test functions `𝓓(ℝ, ℝ)`. -/
+@[expose]
 def reflectTest (φ : 𝓓((⊤ : Opens ℝ), ℝ)) : 𝓓((⊤ : Opens ℝ), ℝ) where
   toFun x := φ (-x)
   contDiff' := φ.contDiff.comp contDiff_neg
@@ -109,6 +110,7 @@ theorem reflectTest_def (φ : 𝓓((⊤ : Opens ℝ), ℝ)) :
 theorem reflectTest_apply (φ : 𝓓((⊤ : Opens ℝ), ℝ)) (x : ℝ) : reflectTest φ x = φ (-x) := rfl
 
 /-- Even symmetrization `T(φ) + T(φ(-·))` of a real distribution on `ℝ`. -/
+@[expose]
 def symmetrizeTestDist (T : 𝓓'((⊤ : Opens ℝ), ℝ)) (φ : 𝓓((⊤ : Opens ℝ), ℝ)) : ℝ :=
   T φ + T (reflectTest φ)
 
@@ -138,6 +140,7 @@ theorem symmetrize_deltaDerivZero_eq_zero (φ : 𝓓((⊤ : Opens ℝ), ℝ)) :
   rw [hfun, hcomp.deriv]; ring
 
 /-- The constant-mode basis function `U_0(x) = L^{-1/2} 1_{[0, L]}(x)` on `ℝ`. -/
+@[expose]
 def errBasisU0 (L x : ℝ) : ℝ := if x ∈ Set.Icc 0 L then (Real.sqrt L)⁻¹ else 0
 
 theorem errBasisU0_def (L x : ℝ) :
@@ -185,6 +188,7 @@ theorem errBasisU0_conv_sum {L y : ℝ} (hL : 0 < L) (hy : y ∈ Set.Icc 0 L) :
   field_simp [hL.ne']; ring
 
 /-- Cutoff test function realizing `y ↦ 2 * (1 - y / L)` on `[0, L]`. -/
+@[expose]
 def errKernelTestU0 (L : ℝ) (χ : 𝓓((⊤ : Opens ℝ), ℝ)) : 𝓓((⊤ : Opens ℝ), ℝ) where
   toFun y := χ y * (2 * (1 - y / L))
   contDiff' := χ.contDiff.mul (by fun_prop)
@@ -236,6 +240,7 @@ end Erratum1
 section Erratum2
 
 /-- The indicator function `ξ = 1_{[0, 1/4]}` on `ℝ`. -/
+@[expose]
 def errWitnessXiFun (x : ℝ) : ℂ :=
   Set.indicator (Set.Icc (0 : ℝ) (1 / 4)) (fun _ ↦ 1) x
 
@@ -258,6 +263,7 @@ theorem errWitnessXiFun_memLp :
   (memLp_const (1 : ℂ)).ae_eq errWitnessXiFun_ae_eq_one.symm
 
 /-- `1_{[0, 1/4]}` bundled in `L²([0, 1/4])`. -/
+@[expose]
 def errWitnessXiLp : Lp ℂ 2 (volume.restrict (Set.Icc (0 : ℝ) (1 / 4))) :=
   errWitnessXiFun_memLp.toLp errWitnessXiFun
 
@@ -426,6 +432,7 @@ end Erratum3
 section Erratum5
 
 /-- Circle Dirac spectrum `{-1, 0, 1}` indexed by `Fin 3`. -/
+@[expose]
 def errDirac3 : Fin 3 → ℝ := ![-1, 0, 1]
 
 theorem errDirac3_def : errDirac3 = ![-1, 0, 1] := rfl
@@ -437,6 +444,7 @@ theorem errDirac3_injective : Function.Injective errDirac3 := by
   intro i j h; fin_cases i <;> fin_cases j <;> simp_all [errDirac3] <;> norm_num at h
 
 /-- Parity grading `γ(e_j) = e_{-j}` on `Fin 3` (`0 ↔ 2`, `1 ↔ 1`). -/
+@[expose]
 def errGrading3 : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i.val + j.val = 2 then 1 else 0
 
@@ -448,6 +456,7 @@ theorem errGrading3_apply (i j : Fin 3) :
     errGrading3 i j = if i.val + j.val = 2 then 1 else 0 := rfl
 
 /-- Lagrange kernel polynomial `∑_k ξ_k ∏_{j ≠ k} (λ_j - s)` on `Fin 3`. -/
+@[expose]
 def errLagrangePoly3 (lam ξ : Fin 3 → ℝ) (s : ℂ) : ℂ :=
   ∑ k : Fin 3, (ξ k : ℂ) * ∏ j ∈ Finset.univ.erase k, ((lam j : ℂ) - s)
 
@@ -461,6 +470,7 @@ theorem errLagrangePoly3_apply (lam ξ : Fin 3 → ℝ) (s : ℂ) :
       ∑ k : Fin 3, (ξ k : ℂ) * ∏ j ∈ Finset.univ.erase k, ((lam j : ℂ) - s) := rfl
 
 /-- Spectral action matrix `q_{ii} = a_i`, `q_{ij} = (b_i - b_j) / (λ_i - λ_j)` on `Fin 3`. -/
+@[expose]
 def errSpecActionMat3 (lam a b : Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = j then a i else (b i - b j) / (lam i - lam j)
 
@@ -473,6 +483,7 @@ theorem errSpecActionMat3_apply (lam a b : Fin 3 → ℝ) (i j : Fin 3) :
     errSpecActionMat3 lam a b i j = if i = j then a i else (b i - b j) / (lam i - lam j) := rfl
 
 /-- Fourier transform of a trigonometric vector `v : Fin 3 → ℝ` on `[0, 1]`. -/
+@[expose]
 def errFourier01 (v : Fin 3 → ℝ) (z : ℂ) : ℂ :=
   ∫ t in (0 : ℝ)..1,
     (∑ k : Fin 3, (v k : ℂ) * Complex.exp (2 * π * Complex.I * errDirac3 k * t)) *
@@ -490,6 +501,7 @@ theorem errFourier01_apply (v : Fin 3 → ℝ) (z : ℂ) :
         Complex.exp (-Complex.I * z * t) := rfl
 
 /-- The distribution `D = (1/2) δ_0` supported on `[0, 1]`. -/
+@[expose]
 def errDist5 : 𝓓'((⊤ : Opens ℝ), ℝ) :=
   (1 / 2 : ℝ) • (Distribution.delta (0 : ℝ) : 𝓓'((⊤ : Opens ℝ), ℝ))
 
@@ -500,6 +512,7 @@ theorem errDist5_def :
 theorem errDist5_apply (φ : 𝓓((⊤ : Opens ℝ), ℝ)) : errDist5 φ = (1 / 2 : ℝ) * φ 0 := rfl
 
 /-- The `3 × 3` identity matrix `I_3`, arising from `D = (1/2) δ_0` with `a = 0` (`b = 0`). -/
+@[expose]
 def errQ5 : Matrix (Fin 3) (Fin 3) ℝ := 1
 
 theorem errQ5_def : errQ5 = (1 : Matrix (Fin 3) (Fin 3) ℝ) := rfl
@@ -525,6 +538,7 @@ theorem errQ5_posSemidef_and_rayleigh :
   ⟨Matrix.PosSemidef.one, fun w ↦ by simp [errQ5_def]⟩
 
 /-- The even eigenvector `v = ![1, -1, 1]` for the extremal eigenvalue `1` of `errQ5 = I_3`. -/
+@[expose]
 def errVec5 : Fin 3 → ℝ := ![1, -1, 1]
 
 theorem errVec5_def : errVec5 = ![1, -1, 1] := rfl
@@ -533,6 +547,7 @@ theorem errVec5_def : errVec5 = ![1, -1, 1] := rfl
 theorem errVec5_apply (i : Fin 3) : errVec5 i = ![1, -1, 1] i := rfl
 
 /-- Shifted Fourier transform on `[-1/2, 1/2]` from Eq. (20). -/
+@[expose]
 def errFourierShifted (v : Fin 3 → ℝ) (z : ℂ) : ℂ :=
   ∫ t in (-1 / 2 : ℝ)..(1 / 2 : ℝ),
     (∑ k : Fin 3, (v k : ℂ) * Complex.exp (2 * π * Complex.I * errDirac3 k * (t + 1 / 2))) *
@@ -670,11 +685,12 @@ theorem erratum5_simplest_scalar_counterexample :
 
 end Erratum5
 
-/-! ### Erratum 6: Appendix B.2 Proposition `a > 0` vs `a - c > 0` (lines 1836–1842) -/
+/-! ### Erratum 6: Appendix B.2 Proposition B.3 `a > 0` vs `a - c > 0` (lines 1836–1842) -/
 
 section Erratum6
 
 /-- The symmetric `3 × 3` matrix `μ(a, b, c)` of Appendix B.2. -/
+@[expose]
 def errMu3 (a b c : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j ↦ if i = j then (if i = 1 then b else a) else c
 
@@ -686,6 +702,7 @@ theorem errMu3_apply (a b c : ℝ) (i j : Fin 3) :
     errMu3 a b c i j = if i = j then (if i = 1 then b else a) else c := rfl
 
 /-- Membership in the positive cone `C_+` of PSD matrices of the form `errMu3 a b c`. -/
+@[expose]
 def IsInErrConeC3Plus (T : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   (∃ a b c : ℝ, T = errMu3 a b c) ∧ T.PosSemidef
 
@@ -693,6 +710,7 @@ theorem isInErrConeC3Plus_def (T : Matrix (Fin 3) (Fin 3) ℝ) :
     IsInErrConeC3Plus T ↔ (∃ a b c : ℝ, T = errMu3 a b c) ∧ T.PosSemidef := Iff.rfl
 
 /-- Extreme ray of the convex cone `C_+`. -/
+@[expose]
 def IsExtremeRayOfErrC3Plus (T : Matrix (Fin 3) (Fin 3) ℝ) : Prop :=
   IsInErrConeC3Plus T ∧ T ≠ 0 ∧
     ∀ T₁ T₂ : Matrix (Fin 3) (Fin 3) ℝ,
@@ -707,6 +725,7 @@ theorem isExtremeRayOfErrC3Plus_def (T : Matrix (Fin 3) (Fin 3) ℝ) :
           (∃ r : ℝ, 0 ≤ r ∧ T₁ = r • T) ∧ (∃ s : ℝ, 0 ≤ s ∧ T₂ = s • T) := Iff.rfl
 
 /-- Restriction of `μ(a, b, c)` to the even subspace `E = span{(0,1,0), (1/√2, 0, 1/√2)}`. -/
+@[expose]
 def errMu3RestrictE (a b c : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ match i, j with
     | 0, 0 => b | 0, 1 => Real.sqrt 2 * c | 1, 0 => Real.sqrt 2 * c | 1, 1 => a + c
@@ -815,6 +834,7 @@ end Erratum6
 section Erratum7
 
 /-- Even `N = 2` polynomial `P(s)` from line 1912 associated to `u e_1 + v e_2 + w e_3`. -/
+@[expose]
 def polyP5 (u v w : ℝ) (s : ℂ) : ℂ :=
   s ^ 4 * u + Real.sqrt 2 * s ^ 4 * v + Real.sqrt 2 * s ^ 4 * w -
     20 * π ^ 2 * s ^ 2 * u - 16 * Real.sqrt 2 * π ^ 2 * s ^ 2 * v -
@@ -832,6 +852,7 @@ theorem polyP5_apply (u v w : ℝ) (s : ℂ) :
       4 * Real.sqrt 2 * π ^ 2 * s ^ 2 * w + 64 * π ^ 4 * u := rfl
 
 /-- Coordinates of `u e_1 + v e_2 + w e_3` on `{-2, -1, 0, 1, 2}`. -/
+@[expose]
 def evenXi5 (u v w : ℝ) : Fin 5 → ℝ :=
   ![w / Real.sqrt 2, v / Real.sqrt 2, u, v / Real.sqrt 2, w / Real.sqrt 2]
 
@@ -845,6 +866,7 @@ theorem evenXi5_apply (u v w : ℝ) (i : Fin 5) :
       ![w / Real.sqrt 2, v / Real.sqrt 2, u, v / Real.sqrt 2, w / Real.sqrt 2] i := rfl
 
 /-- Exact Lagrange kernel polynomial `∑_k ξ_k ∏_{j ≠ k} (s - 2π j)` for `j, k ∈ {-2..2}`. -/
+@[expose]
 def lagrange5 (ξ : Fin 5 → ℝ) (s : ℂ) : ℂ :=
   ∑ k : Fin 5, (ξ k : ℂ) * ∏ j ∈ Finset.univ.erase k, (s - 2 * π * ((j : ℤ) - 2))
 
@@ -886,6 +908,7 @@ theorem polyP5_eq_lagrange5 (u v w : ℝ) (s : ℂ) :
   field_simp [hne]; ring_nf; simp [h2]; ring
 
 /-- The inequality pair Eq. (31) (line 1921). -/
+@[expose]
 def CondRealRooPol (u v w : ℝ) : Prop :=
   (5 * u + Real.sqrt 2 * (4 * v + w)) / u > 0 ∧
     (u + Real.sqrt 2 * v + Real.sqrt 2 * w) / u > 0
@@ -896,6 +919,7 @@ theorem condRealRooPol_def (u v w : ℝ) :
         (u + Real.sqrt 2 * v + Real.sqrt 2 * w) / u > 0 := Iff.rfl
 
 /-- The reduced `w = 1` case disjunction Eq. (32) (line 1926). -/
+@[expose]
 def CondRealRooPol1 (u v : ℝ) : Prop :=
   (u < 0 ∧ v < (-u - Real.sqrt 2) / Real.sqrt 2) ∨
     (0 < u ∧ u < 3 * Real.sqrt 2 ∧ v > (-5 * u - Real.sqrt 2) / (4 * Real.sqrt 2)) ∨
@@ -982,6 +1006,7 @@ theorem erratum7a_complex_root :
   exact ⟨erratum7a_satisfies_realroopol, erratum7a_satisfies_realroopol1, s₀, hpoly, hs₀_im⟩
 
 /-- Coordinates of the odd vector `u n_1 + v n_2` on `{-2, -1, 0, 1, 2}` (line 1885). -/
+@[expose]
 def oddEta5 (u v : ℝ) : Fin 5 → ℝ :=
   ![u / Real.sqrt 2, v / Real.sqrt 2, 0, -v / Real.sqrt 2, -u / Real.sqrt 2]
 
@@ -995,6 +1020,7 @@ theorem oddEta5_apply (u v : ℝ) (i : Fin 5) :
       ![u / Real.sqrt 2, v / Real.sqrt 2, 0, -v / Real.sqrt 2, -u / Real.sqrt 2] i := rfl
 
 /-- The paper's polynomial `Q(s)` from line 2008. -/
+@[expose]
 def qPaperOdd (u v : ℝ) (s : ℂ) : ℂ :=
   2 * Real.sqrt 2 * (-2 * π * s ^ 2 * u - π * s ^ 2 * v + 8 * π ^ 3 * u + 16 * π ^ 3 * v)
 

@@ -37,11 +37,11 @@ homomorphisms across different grading monoids.
 
 ## Source correspondence (`arXiv:2501.08942v1`)
 
-* `\label{sect:twists}`, `\label{eq:twisted_product}` — `CocycleTwist`,
+* Section 3.1, Definition 3.1 & Eq. (3.1) (`Segre_maps_via_twists.tex:546–564`) — `CocycleTwist`,
   `CocycleTwist.grade`, `twistLinearEquiv`, `ofUntwisted_mul_ofUntwisted`.
-* `\label{lem:coboundary_isomorphism}` — `coboundaryGradedAlgEquiv`,
+* Lemma 3.2 (`Segre_maps_via_twists.tex:572–577`) — `coboundaryGradedAlgEquiv`,
   `coboundaryGradedAlgEquiv_ofUntwisted`, `nonempty_gradedAlgEquiv_of_isCohomologous`.
-* `\label{lem:morphisms_same_monoid}`, `\label{general case of lemma}` — `twistGradedAlgHom`,
+* Lemma 3.3 & Lemma 3.5 (`Segre_maps_via_twists.tex:586–626`) — `twistGradedAlgHom`,
   `IsGradeCompatible`, `twistCompatibleAlgHom`, `isGradeCompatible_twistCompatibleAlgHom`.
 
 ## Formalization Notes
@@ -49,7 +49,7 @@ homomorphisms across different grading monoids.
 None.
 -/
 
-@[expose] public section
+public section
 
 open DirectSum
 
@@ -145,6 +145,7 @@ variable {𝒜 μ}
 
 variable (𝒜 μ) in
 /-- The canonical `F`-linear isomorphism `A ≃ₗ[F] CocycleTwist 𝒜 μ` given by `ofUntwisted`. -/
+@[expose]
 def twistLinearEquiv : A ≃ₗ[F] CocycleTwist 𝒜 μ :=
   { toFun := ofUntwisted, invFun := toUntwisted, map_add' := fun _ _ ↦ rfl,
     map_smul' := fun _ _ ↦ rfl, left_inv := fun _ ↦ rfl, right_inv := fun _ ↦ rfl }
@@ -157,8 +158,9 @@ def twistLinearEquiv : A ≃ₗ[F] CocycleTwist 𝒜 μ :=
     (twistLinearEquiv 𝒜 μ).symm x = x.toUntwisted := rfl
 
 /-- The `i`-th homogeneous submodule of `CocycleTwist 𝒜 μ`. -/
-def grade (𝒜 : Additive S → Submodule F A) (μ : MonoidTwoCocycle S Fˣ) (i : Additive S) :
-    Submodule F (CocycleTwist 𝒜 μ) :=
+@[expose]
+def grade (𝒜 : Additive S → Submodule F A) (μ : MonoidTwoCocycle S Fˣ)
+    (i : Additive S) : Submodule F (CocycleTwist 𝒜 μ) :=
   (𝒜 i).comap (twistLinearEquiv 𝒜 μ).symm.toLinearMap
 
 /-- Membership in `CocycleTwist.grade 𝒜 μ i` is equivalent to `toUntwisted` lying in `𝒜 i`. -/
@@ -170,6 +172,7 @@ theorem mem_grade_iff {i : Additive S} {x : CocycleTwist 𝒜 μ} :
     ofUntwisted a ∈ grade 𝒜 μ i ↔ a ∈ 𝒜 i := Iff.rfl
 
 /-- Componentwise `F`-linear equivalence `𝒜 i ≃ₗ[F] CocycleTwist.grade 𝒜 μ i`. -/
+@[expose]
 def gradeLinearEquiv (𝒜 : Additive S → Submodule F A) (μ : MonoidTwoCocycle S Fˣ)
     (i : Additive S) : 𝒜 i ≃ₗ[F] grade 𝒜 μ i :=
   { toFun := fun a ↦ ⟨ofUntwisted a.1, a.2⟩, invFun := fun x ↦ ⟨x.1.toUntwisted, x.2⟩,
@@ -182,7 +185,7 @@ variable (𝒜 μ) [GradedAlgebra 𝒜]
 
 /-- The `F`-bilinear twisted multiplication map `A →ₗ[F] A →ₗ[F] A` sending homogeneous
 `a ∈ 𝒜 (ofMul x)` and `b ∈ 𝒜 (ofMul y)` to `(μ x y : F) • (a * b)`. -/
-def twistMulLinear : A →ₗ[F] A →ₗ[F] A :=
+@[expose] def twistMulLinear : A →ₗ[F] A →ₗ[F] A :=
   DirectSum.toModule F (Additive S) (A →ₗ[F] A)
     (fun i ↦ LinearMap.flip
       (DirectSum.toModule F (Additive S) (𝒜 i →ₗ[F] A)
@@ -410,7 +413,7 @@ variable {F A S : Type*} [CommSemiring F] [Semiring A] [Algebra F A]
   [DecidableEq S] [Monoid S] (𝒜 : Additive S → Submodule F A) [GradedAlgebra 𝒜]
 
 /-- Twisting `(A, 𝒜)` by the trivial cocycle `1` recovers `(A, 𝒜)` via `ofUntwisted a ↦ a`. -/
-def cocycleTwistOneGradedAlgEquiv :
+@[expose] def cocycleTwistOneGradedAlgEquiv :
     CocycleTwist.grade 𝒜 (1 : MonoidTwoCocycle S Fˣ) ≃ₐᵍ[F] 𝒜 where
   toFun x := x.toUntwisted
   invFun := CocycleTwist.ofUntwisted
@@ -433,6 +436,7 @@ def cocycleTwistOneGradedAlgEquiv :
     GradedAlgEquiv.symm (cocycleTwistOneGradedAlgEquiv 𝒜) a = CocycleTwist.ofUntwisted a := rfl
 
 /-- Iterated cocycle twist `(A_μ)_ν` is isomorphic as an `S`-graded `F`-algebra to `A_{μ * ν}`. -/
+@[expose]
 def iteratedCocycleTwistGradedAlgEquiv (μ ν : MonoidTwoCocycle S Fˣ) :
     CocycleTwist.grade (CocycleTwist.grade 𝒜 μ) ν ≃ₐᵍ[F] CocycleTwist.grade 𝒜 (μ * ν) where
   toFun x := CocycleTwist.ofUntwisted x.toUntwisted.toUntwisted
@@ -484,7 +488,7 @@ variable {F A S : Type*} [CommSemiring F] [Semiring A] [Algebra F A]
   [DecidableEq S] [Monoid S] (𝒜 : Additive S → Submodule F A) [GradedAlgebra 𝒜]
 
 /-- Componentwise `F`-linear scaling map on `(A, 𝒜)` multiplying `𝒜 (ofMul s)` by `h(s)`. -/
-def gradedScaleLinearMap (h : S → Fˣ) : A →ₗ[F] A :=
+@[expose] def gradedScaleLinearMap (h : S → Fˣ) : A →ₗ[F] A :=
   DirectSum.toModule F (Additive S) A (fun i ↦ (h i.toMul : F) • (𝒜 i).subtype) ∘ₗ
     (DirectSum.decomposeLinearEquiv 𝒜).toLinearMap
 
@@ -516,6 +520,7 @@ private lemma gradedScaleLinearMap_mem (h : S → Fˣ) {i : Additive S} {a : A} 
 /-- Explicit `S`-graded `F`-algebra isomorphism `A_μ ≃ₐᵍ[F] A_ν` induced by a 1-cochain
 `h : S → Fˣ` satisfying `μ(x, y) = (h(x) h(y) / h(x * y)) * ν(x, y)` for all `x, y ∈ S`.
 The normalization `h 1 = 1` is deduced automatically via `eq_one_of_coboundary_mul`. -/
+@[expose]
 def coboundaryGradedAlgEquiv {μ ν : MonoidTwoCocycle S Fˣ} (h : S → Fˣ)
     (hh : ∀ x y : S, μ x y = (h x * h y / h (x * y)) * ν x y) :
     CocycleTwist.grade 𝒜 μ ≃ₐᵍ[F] CocycleTwist.grade 𝒜 ν where
@@ -601,6 +606,7 @@ section TwistingMorphisms
 
 /-- An `F`-algebra homomorphism `φ : A →ₐ[F] B` between `(A, 𝒜)` and `(B, ℬ)` is compatible with
 `f : S →* T` if `φ (𝒜 s) ⊆ ℬ (f s)` for all `s ∈ S`. -/
+@[expose]
 def IsGradeCompatible {F A B S T : Type*} [CommSemiring F] [Semiring A] [Semiring B]
     [Algebra F A] [Algebra F B] [Monoid S] [Monoid T]
     (𝒜 : Additive S → Submodule F A) (ℬ : Additive T → Submodule F B)
@@ -648,7 +654,8 @@ variable {F A B C R S T : Type*} [CommSemiring F]
 
 /-- Twisting an `f`-compatible `F`-algebra homomorphism `φ : A →ₐ[F] B` by `μ ∈ Z²(T, Fˣ)`
 produces `φ' : A_{μ^f} →ₐ[F] B_μ` coinciding with `φ` on the underlying `F`-modules. -/
-def twistCompatibleAlgHom (𝒜 : Additive S → Submodule F A) (ℬ : Additive T → Submodule F B)
+@[expose] def twistCompatibleAlgHom
+    (𝒜 : Additive S → Submodule F A) (ℬ : Additive T → Submodule F B)
     [GradedAlgebra 𝒜] [GradedAlgebra ℬ] (f : S →* T) (φ : A →ₐ[F] B)
     (hφ : IsGradeCompatible 𝒜 ℬ f φ) (μ : MonoidTwoCocycle T Fˣ) :
     CocycleTwist 𝒜 (μ.comap f) →ₐ[F] CocycleTwist ℬ μ where
@@ -757,6 +764,7 @@ theorem isGradeCompatible_id_of_gradedAlgHom (φ : 𝒜 →ₐᵍ[F] ℬ) :
   fun _ _ ha ↦ GradedFunLike.map_mem φ ha
 
 /-- Twisting `φ : 𝒜 →ₐᵍ[F] ℬ` by `μ ∈ Z²(S, Fˣ)` yields `φ' : A_μ →ₐᵍ[F] B_μ`. -/
+@[expose]
 def twistGradedAlgHom (φ : 𝒜 →ₐᵍ[F] ℬ) (μ : MonoidTwoCocycle S Fˣ) :
     CocycleTwist.grade 𝒜 μ →ₐᵍ[F] CocycleTwist.grade ℬ μ where
   toAlgHom := twistCompatibleAlgHom 𝒜 ℬ (MonoidHom.id S) φ.toAlgHom
@@ -778,6 +786,7 @@ def twistGradedAlgHom (φ : 𝒜 →ₐᵍ[F] ℬ) (μ : MonoidTwoCocycle S Fˣ)
   GradedAlgHom.ext fun _ ↦ rfl
 
 /-- Twisting `e : 𝒜 ≃ₐᵍ[F] ℬ` by `μ ∈ Z²(S, Fˣ)` yields `A_μ ≃ₐᵍ[F] B_μ`. -/
+@[expose]
 def twistGradedAlgEquiv (e : 𝒜 ≃ₐᵍ[F] ℬ) (μ : MonoidTwoCocycle S Fˣ) :
     CocycleTwist.grade 𝒜 μ ≃ₐᵍ[F] CocycleTwist.grade ℬ μ where
   __ := (twistGradedAlgHom e.toGradedAlgHom μ).toAlgHom

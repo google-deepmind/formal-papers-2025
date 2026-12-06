@@ -1,0 +1,59 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "arxiv-2509.20002"
+  description: "Lean 4 formalization of \"Norms of partial sums operators for a basis with respect to a filter\" (arXiv:2509.20002)."
+  authors:
+    - "Google DeepMind"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Norms of partial sums operators for a basis with respect to a filter"
+    authors:
+      - "V. Kadets"
+      - "M. Manskova"
+    id: "https://arxiv.org/abs/2509.20002"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://arxiv.org/abs/2509.20002"
+    source_category: "arxiv"
+    arxiv: "2509.20002"
+    arxiv_version: "v1"
+    submitted_date: "2025-09-24"
+    updated_date: "2025-09-25"
+
+classification:
+  arxiv:
+    - "math.FA"
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/TauCetiProject/TauCeti"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "Gemini 4"
+
+status:
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+    - PaperLib.NormedSpace.pisier_exists_separable_banach_sqrt_projection_lower_bound
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+fidelity:
+  divergences: "None (verified against arXiv:2509.20002v1)."
+
+review:
+  status: "agent-reviewed"

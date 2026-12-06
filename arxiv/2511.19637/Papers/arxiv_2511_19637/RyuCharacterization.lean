@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Nilsson, Anton Åkerman, Pontus Giselsson,
-   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v1),
+   "Extending Douglas-Rachford Splitting for Convex Optimization", arXiv:2511.19637 (v2),
    https://arxiv.org/abs/2511.19637. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 Formalization under standard Lean axioms of Ryu's two characterization theorems
 (reproduced as the foundational characterization results in Section 3 of Max Nilsson, Anton Åkerman,
 and Pontus Giselsson, "Extending Douglas-Rachford Splitting for Convex Optimization",
-`arXiv:2511.19637v1`):
+`arXiv:2511.19637v2`):
 
 1. **Unconditional convergence region over $\mathcal{A} \times \mathcal{A}$**:
    on any real Hilbert space $\mathcal{H}$ with $\dim \mathcal{H} \ge 2$, the extended
@@ -90,12 +90,12 @@ two-resolvent single-state schemes
 
 Anchored to `sections/`:
 - `1_Introduction.tex` and `3_Problem_setting.tex`:
-  - `\label{alg::main}`: `edrStep_apply_eq_dr`, `isAveraged_edrStep_of_eq`, `edrScheme`.
-  - `\label{thm::Full_characterization}`: `FrugalNoLiftingResolventScheme`,
+  - Algorithm 1: `edrStep_apply_eq_dr`, `isAveraged_edrStep_of_eq`, `edrScheme`.
+  - Theorem 3.1: `FrugalNoLiftingResolventScheme`,
     `SatisfiesFixedPointEncoding`, `IsNormalizedEDR`, `IsEquivalentToEDR`,
     `frugalNoLifting_fixedPointEncoding_tfae`,
     `satisfiesFixedPointEncoding_subdifferential_iff_isEquivalentToEDR`.
-  - `\label{thm::ryu}`: `edr_tendstoWeakTriple_of_eq`,
+  - Theorem 3.2: `edr_tendstoWeakTriple_of_eq`,
     `convergesUnconditionally_maximalMonotone_iff`,
     `uncondConvRegion_maximalMonotone_eq_ryuMonotoneRegion`,
     `uncondConvRegion_maximalMonotone_eq_ryuMonotoneRegion_of_finrank`.
@@ -105,7 +105,7 @@ Anchored to `sections/`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Set Topology
 open scoped InnerProductSpace NNReal
@@ -917,7 +917,7 @@ structure FrugalNoLiftingResolventScheme where
 
 /-- First resolvent evaluation $x_1(z) = J_{\alpha A}(\kappa_1 z)$ of a
 `FrugalNoLiftingResolventScheme`. -/
-noncomputable def schemeX1 {H : Type*} [AddCommMonoid H] [Module ℝ H]
+@[expose] noncomputable def schemeX1 {H : Type*} [AddCommMonoid H] [Module ℝ H]
     (S : FrugalNoLiftingResolventScheme) (A : H → Set H) (z : H) : H :=
   MonotoneOperator.resolvent A S.α (S.κ₁ • z)
 /-- Definitional unfolding of `schemeX1`. -/
@@ -931,7 +931,7 @@ theorem schemeX1_def {H : Type*} [AddCommMonoid H] [Module ℝ H]
 
 /-- Second resolvent evaluation $x_2(z) = J_{\beta B}(\mu_0 z + \mu_1 x_1(z))$ of a
 `FrugalNoLiftingResolventScheme`. -/
-noncomputable def schemeX2 {H : Type*} [AddCommMonoid H] [Module ℝ H]
+@[expose] noncomputable def schemeX2 {H : Type*} [AddCommMonoid H] [Module ℝ H]
     (S : FrugalNoLiftingResolventScheme) (A B : H → Set H) (z : H) : H :=
   MonotoneOperator.resolvent B S.β (S.μ₀ • z + S.μ₁ • schemeX1 S A z)
 /-- Definitional unfolding of `schemeX2`. -/
@@ -945,7 +945,7 @@ theorem schemeX2_def {H : Type*} [AddCommMonoid H] [Module ℝ H]
 
 /-- Single-step state update $z^+ = \gamma_0 z + \gamma_1 x_1(z) + \gamma_2 x_2(z)$ of a
 `FrugalNoLiftingResolventScheme`. -/
-noncomputable def schemeStep {H : Type*} [AddCommMonoid H] [Module ℝ H]
+@[expose] noncomputable def schemeStep {H : Type*} [AddCommMonoid H] [Module ℝ H]
     (S : FrugalNoLiftingResolventScheme) (A B : H → Set H) (z : H) : H :=
   S.γ₀ • z + S.γ₁ • schemeX1 S A z + S.γ₂ • schemeX2 S A B z
 /-- Definitional unfolding of `schemeStep`. -/
@@ -959,7 +959,7 @@ theorem schemeStep_def {H : Type*} [AddCommMonoid H] [Module ℝ H]
 
 /-- Realization of the extended Douglas–Rachford parameters $(\alpha, \beta, \theta)$ ($\alpha,
 \beta > 0$) as a `FrugalNoLiftingResolventScheme`. -/
-noncomputable def edrScheme (α β θ : ℝ) (hα : 0 < α) (hβ : 0 < β) :
+@[expose] noncomputable def edrScheme (α β θ : ℝ) (hα : 0 < α) (hβ : 0 < β) :
     FrugalNoLiftingResolventScheme where
   α := α
   β := β
@@ -995,7 +995,7 @@ theorem schemeStep_edrScheme {H : Type*} [AddCommGroup H] [Module ℝ H]
 /-- **Fixed-point encoding property** of a `FrugalNoLiftingResolventScheme` over an operator-pair
 class $\mathcal{C}$: for every $(A, B) \in \mathcal{C}$, the fixed-point set of `schemeStep S A B`
 and the zero set $\mathrm{zer}(A + B)$ are simultaneously nonempty. -/
-def SatisfiesFixedPointEncoding {H : Type*} [AddCommGroup H] [Module ℝ H]
+@[expose] def SatisfiesFixedPointEncoding {H : Type*} [AddCommGroup H] [Module ℝ H]
     (S : FrugalNoLiftingResolventScheme) (C : Set ((H → Set H) × (H → Set H))) : Prop :=
   ∀ A B : H → Set H, (A, B) ∈ C →
     ((Function.fixedPoints (schemeStep S A B)).Nonempty ↔
@@ -1019,7 +1019,7 @@ theorem satisfiesFixedPointEncoding_def {H : Type*} [AddCommGroup H] [Module ℝ
 state scaling $\tilde{z} = \kappa_1 z$: $\gamma_0 = 1$, $\gamma_1 = -\gamma_2$,
 $\gamma_2 \ne 0$, $\kappa_1 \ne 0$, $\mu_1 = 1 + \beta/\alpha$, and
 $\mu_0 = -(\beta/\alpha)\kappa_1$. -/
-def IsNormalizedEDR (S : FrugalNoLiftingResolventScheme) : Prop :=
+@[expose] def IsNormalizedEDR (S : FrugalNoLiftingResolventScheme) : Prop :=
   S.γ₀ = 1 ∧ S.γ₁ = -S.γ₂ ∧ S.γ₂ ≠ 0 ∧ S.κ₁ ≠ 0 ∧
     S.μ₁ = 1 + S.β / S.α ∧ S.μ₀ = -(S.β / S.α) * S.κ₁
 /-- Definitional unfolding of `IsNormalizedEDR`. -/
@@ -1041,7 +1041,7 @@ theorem isNormalizedEDR_edrScheme {α β θ : ℝ} (hα : 0 < α) (hβ : 0 < β)
 
 /-- Equivalence of a `FrugalNoLiftingResolventScheme` to the extended Douglas–Rachford splitting
 algorithm on $H$ via an invertible scalar state change $\tilde{z} = \kappa z$ ($\kappa \ne 0$). -/
-def IsEquivalentToEDR (H : Type*) [AddCommGroup H] [Module ℝ H]
+@[expose] def IsEquivalentToEDR (H : Type*) [AddCommGroup H] [Module ℝ H]
     (S : FrugalNoLiftingResolventScheme) : Prop :=
   ∃ κ α' β' θ' : ℝ, κ ≠ 0 ∧ 0 < α' ∧ 0 < β' ∧ θ' ≠ 0 ∧
     ∀ (A B : H → Set H) (z : H),

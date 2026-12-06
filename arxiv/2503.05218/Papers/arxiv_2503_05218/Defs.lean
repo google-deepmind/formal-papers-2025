@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyang Guo, Klas Markström, "Density
-   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218,
+   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218v1,
    https://arxiv.org/abs/2503.05218, DOI: https://doi.org/10.1002/jgt.70079. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 This module provides the foundational definitions and basic API lemmas for the formalization of
 Mingyang Guo and Klas Markström, *Density conditions for $k$ vertex-disjoint triangles in
-tripartite graphs* (`arXiv:2503.05218`, DOI `10.1002/jgt.70079`). It builds directly on canonical
+tripartite graphs* (`arXiv:2503.05218v1`, DOI `10.1002/jgt.70079`). It builds directly on canonical
 `Mathlib` and `PaperLib` graph and hypergraph carriers (`SimpleGraph`,
 `SimpleGraph.IsTripartiteWith`, `SimpleGraph.edgeDensity`, `SimpleGraph.turanGraph`,
 `SimpleGraph.extremalNumber`, `SimpleGraph.join`, `SimpleGraph.cliqueUnion`, `Hypergraph.IsPartite`,
@@ -373,8 +373,7 @@ lemma isKNCyclic_iff (k n : ℕ) (α β γ : ℝ) :
         γ * (β - ((k - 1 : ℕ) : ℝ) / n) + α > 1 ∧
         β * (γ - ((k - 1 : ℕ) : ℝ) / n) + α > 1 := Iff.rfl
 
-/-- Alternative form `(\ref{cyclic-1'})`--`(\ref{cyclic-3'})` of `(k, n)`-cyclic triples
-(`arxiv.tex:264-289`). -/
+/-- Alternative form `Eq. (6)`--`Eq. (8)` of `(k, n)`-cyclic triples (`arxiv.tex:264-289`). -/
 def IsKNCyclicPrime (k n : ℕ) (α β γ : ℝ) : Prop :=
   (0 ≤ α ∧ α ≤ 1) ∧ (0 ≤ β ∧ β ≤ 1) ∧ (0 ≤ γ ∧ γ ≤ 1) ∧ 1 ≤ k ∧ k < n ∧
     β * ((α * n - ((k - 1 : ℕ) : ℝ)) / (n - ((k - 1 : ℕ) : ℝ))) +
@@ -546,7 +545,7 @@ theorem le_bipartiteMinDegree_iff (G : SimpleGraph V) [DecidableRel G.Adj] [Deci
   exact ⟨fun h v hv ↦ h (partCrossDegree G V₁ V₂ v) ⟨v, hv, rfl⟩,
     fun h _ ⟨v, hv, heq⟩ ↦ heq ▸ h v hv⟩
 
-/-- Literal inequalities `(\ref{factor-density})` from Section 4 (`arxiv.tex:609-613`). -/
+/-- Literal inequalities `Eq. (16)` from Section 4 (`arxiv.tex:609-613`). -/
 def LiteralFactorDensityCond (n : ℕ) (α β γ : ℝ) : Prop :=
   (α * n - (n - 1 : ℝ)) * (β * n - (n - 1 : ℝ)) + γ > 1 ∧
   (α * n - (n - 1 : ℝ)) * (γ * n - (n - 1 : ℝ)) + β > 1 ∧
@@ -573,8 +572,7 @@ lemma factorDensityCond_iff (n : ℕ) (α β γ : ℝ) :
       LiteralFactorDensityCond n α β γ ∧
         1 - 1 / (n : ℝ) ≤ α ∧ 1 - 1 / (n : ℝ) ≤ β ∧ 1 - 1 / (n : ℝ) ≤ γ := Iff.rfl
 
-/-- Literal inequalities `(\ref{factor-edge-number})` from `Theorem \ref{main-theorem2}`
-(`arxiv.tex:168-170`). -/
+/-- Literal inequalities `Eq. (5)` from `Theorem 1.5` (`arxiv.tex:168-170`). -/
 def LiteralFactorEdgeCond (n : ℕ) (α' β' γ' δa δb δc : ℝ) : Prop :=
   α' * β' * (n : ℝ) ^ (δa + δb - 1) + γ' * (n : ℝ) ^ (δc - 1) > 1 ∧
   γ' * β' * (n : ℝ) ^ (δc + δb - 1) + α' * (n : ℝ) ^ (δa - 1) > 1 ∧
@@ -588,8 +586,7 @@ lemma literalFactorEdgeCond_iff (n : ℕ) (α' β' γ' δa δb δc : ℝ) :
       γ' * β' * (n : ℝ) ^ (δc + δb - 1) + α' * (n : ℝ) ^ (δa - 1) > 1 ∧
       α' * γ' * (n : ℝ) ^ (δa + δc - 1) + β' * (n : ℝ) ^ (δb - 1) > 1 := Iff.rfl
 
-/-- Repaired `Theorem \ref{main-theorem2}` edge-number hypothesis adding `0 ≤ α', β', γ'`
-(`arxiv.tex:164-173`). -/
+/-- Repaired `Theorem 1.5` edge-number hypothesis adding `0 ≤ α', β', γ'` (`arxiv.tex:164-173`). -/
 def FactorEdgeCond (n : ℕ) (α' β' γ' δa δb δc : ℝ) : Prop :=
   LiteralFactorEdgeCond n α' β' γ' δa δb δc ∧ 0 ≤ α' ∧ 0 ≤ β' ∧ 0 ≤ γ'
 

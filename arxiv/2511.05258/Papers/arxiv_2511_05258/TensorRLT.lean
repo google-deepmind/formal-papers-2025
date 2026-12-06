@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liding Xu, Ye-Chao Liu, Sebastian Pokutta,
-   "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258 (v1),
+   "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258,
    https://arxiv.org/abs/2511.05258v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,15 +18,15 @@ import TauCeti.Analysis.Matrix.PosSemidef.Basic
 /-!
 # Tensor RLT Procedure, Tensor McCormick Inequalities, and Alphabet Rewriting
 
-Section 4.1.4 (`\label{sec.rel4}`, `L1069-1160`) of *Convex semidefinite tensor optimization
+Section 4.1.4 (`L1069-1160`) of *Convex semidefinite tensor optimization
 and quantum entanglement* (`arXiv:2511.05258v2`) under standard Lean axioms:
-- **Kronecker RLT & Tensor McCormick (`eq.psd`, Prop `L1089`, Thm `L1106`)**: `hermIdMat`,
+- **Kronecker RLT & Tensor McCormick (Eq. (25a–c), Prop. 7 `L1089`, Thm. 2 `L1106`)**: `hermIdMat`,
   `posSemidef_hermKronReindex_map`, `kroneckerRLT_affine_posSemidef`, `tensorMcCormickValid`,
   `tensorMcCormickValid_of_cond2`, `tensorMcCormickValid_of_eq`,
   `aggMcCormickValid_of_tensorMcCormickValid`.
 - **Multipartite subset ops & `L1131` erratum**: `partialTraceSubset`, `partialTransposeSubset`,
   `hermPartialTraceSubset`, `hermPartialTransposeSubset`, `verbatimDoubleSumL1131_fails_trace`.
-- **Alphabet rewriting & Step 1 factor positivity (`thm.rewrite`)**: `evalBaseWord`,
+- **Alphabet rewriting & Step 1 factor positivity (Theorem 3)**: `evalBaseWord`,
   `evalExtWord`, `evalExtWord_eq_partialTrace_partialTranspose`, `thm_rewrite`, `evalFactorAtoms`,
   `evalFactorAtoms_posSemidef_and_zero`.
 
@@ -47,8 +47,8 @@ and quantum entanglement* (`arXiv:2511.05258v2`) under standard Lean axioms:
 ## Source correspondence
 
 Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`, Section 4.1.4):
-Kronecker RLT (`L1073-1077`), `\label{eq.psd}` (`L1080-1085`), Prop `L1089`, Thm `L1106`,
-repaired `\label{eq.trace}` (`L1131`), `\label{eq.transpose}` (`L1134`), `\label{thm.rewrite}`
+Kronecker RLT (`L1073-1077`), Eq. (25a–c) (`L1080-1085`), Prop. 7 (`L1089`), Thm. 2 (`L1106`),
+repaired Eq. (26) (`L1131`), Eq. (27) (`L1134`), Theorem 3
 (`L1146`), and Step 1 (`L1154-1160`); Steps 2–4, Example `L1174`, and DPS recovery appear in
 `TensorRLTRecovery.lean`.
 
@@ -1473,5 +1473,14 @@ lemma FactorAtom.matrixEval_transposeSubFromId (k : N) :
 @[simp] lemma FactorAtom.scalarEval_traceTransposeSubOne (k : N) :
     (FactorAtom.traceTransposeSubOne k).scalarEval d Z = (Z k).toMatrix.trace.re - 1 := rfl
 end RLTAPISimp
+
+attribute [nolint defsWithUnderscore]
+  hermIdMat tensorMcCormickValid subsetSplitEquiv partialTraceSubset hermPartialTraceSubset
+  partialTransposeSubset hermPartialTransposeSubset verbatimDoubleSumL1131 BaseFactor.mode
+  ExtFactor.mode ExtFactor.isTrace ExtFactor.isTranspose ExtFactor.toBase FactorAtom.mode
+  FactorAtom.isScalar hermTranspose tensorIdxCongr BaseFactor.eval baseWordDims evalBaseWord
+  extUntraced extWordDims extWordScalar ExtFactor.matrixEval evalExtWord extTraceSet
+  extTransposeSet untracedTensorEquiv FactorAtom.Satisfies atomMatrixList atomDims
+  FactorAtom.matrixEval FactorAtom.scalarEval evalFactorAtoms
 
 end Papers.arxiv_2511_05258

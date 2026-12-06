@@ -61,6 +61,7 @@ open scoped Polynomial
 /-! ### Theorem 8: Counterexample to `D`-Independent `poly(s, p)` and Repaired Upper Bound -/
 
 /-- The edge count (total gate fan-in) of an `SPCircuit`, matching `paper.md:118`. -/
+@[nolint defsWithUnderscore]
 def spCircuitEdgeSize {K : Type*} {N : ℕ} (C : SPCircuit K N) : ℕ :=
   ∑ k : Fin C.size, (C.program.lines k).op.arity
 

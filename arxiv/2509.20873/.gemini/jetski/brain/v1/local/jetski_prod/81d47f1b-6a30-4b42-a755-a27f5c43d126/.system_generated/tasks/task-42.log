@@ -1,0 +1,823 @@
+✔ [7003/7307] Built TauCeti.Analysis.SpecificLimits.WeightedGeometric (3.8s)
+✔ [7005/7307] Built TauCeti.Analysis.Calculus.Deriv.Fract (3.8s)
+✔ [7007/7307] Built TauCeti.Analysis.SpecialFunctions.Trigonometric.HalfAngle (3.7s)
+✔ [7250/7557] Built TauCeti.Analysis.Complex.SlitPlane (4.8s)
+✔ [7253/7557] Built TauCeti.Analysis.Complex.SectorBounds (4.8s)
+✔ [7285/7557] Built TauCeti.Analysis.SpecialFunctions.Complex.Log.Taylor (3.9s)
+✔ [7398/7589] Built TauCeti.Analysis.SpecialFunctions.Gamma.Real (5.0s)
+✔ [7425/7619] Built TauCeti.Topology.Separation.InvFunOn (2.9s)
+✔ [7486/7649] Built TauCeti.Analysis.SpecialFunctions.Gamma.Basic (5.6s)
+✔ [7587/7711] Built TauCeti.MeasureTheory.Function.StronglyMeasurable.Basic (3.6s)
+✔ [7637/7757] Built TauCeti.Analysis.SpecialFunctions.Integrals.Basic (6.5s)
+✔ [7713/7821] Built TauCeti.Analysis.Meromorphic.Identity (4.3s)
+✔ [7719/7829] Built TauCeti.NumberTheory.LSeries.Conjugate (4.5s)
+✔ [7721/7829] Built TauCeti.NumberTheory.DirichletCharacter.Conductor (3.8s)
+✔ [7741/7849] Built TauCeti.Analysis.Calculus.FDeriv.Pi.Basic (5.5s)
+✔ [7745/7857] Built TauCeti.NumberTheory.LSeries.CoefficientGrowth (5.5s)
+✔ [7749/7857] Built TauCeti.MeasureTheory.Integral.Torus.ContinuousMap (6.1s)
+✔ [7751/7857] Built TauCeti.Topology.Compactness.Compact (3.2s)
+✔ [7752/7857] Built TauCeti.Analysis.Meromorphic.Divisor (5.8s)
+✔ [7758/7865] Built TauCeti.Analysis.SpecialFunctions.Complex.Arg (6.5s)
+✔ [7762/7865] Built TauCeti.Data.Nat.GCD (3.2s)
+✔ [7764/7865] Built TauCeti.GroupTheory.OrderOfElement.NegOne (3.6s)
+✔ [7767/7865] Built TauCeti.Analysis.SpecialFunctions.Complex.Log.Bounds (6.4s)
+✔ [7771/7865] Built TauCeti.Data.ZMod.Pow (2.7s)
+✔ [7772/7865] Built TauCeti.NumberTheory.MulChar.Basic (4.4s)
+✔ [7778/7871] Built TauCeti.Data.ZMod.Divisibility (3.9s)
+✔ [7783/7873] Built TauCeti.Analysis.Calculus.FDeriv.Multiset (3.6s)
+✔ [7805/7915] Built TauCeti.Analysis.Meromorphic.Continuation (5.3s)
+✔ [7849/7953] Built TauCeti.Analysis.Calculus.LogDeriv.Symmetry (5.9s)
+✔ [7851/7953] Built TauCeti.Analysis.SpecialFunctions.Gamma.Archimedean (3.8s)
+✔ [7869/7981] Built TauCeti.NumberTheory.DirichletCharacter.LFunction.Conjugate (5.7s)
+✔ [7871/7981] Built TauCeti.Analysis.Meromorphic.Counting.Basic (4.1s)
+✔ [7921/8013] Built TauCeti.Analysis.SpecialFunctions.Gamma.GaussSeries (7.4s)
+✔ [7923/8017] Built TauCeti.Topology.Compactness.Normed (3.7s)
+✔ [7925/8017] Built TauCeti.NumberTheory.LSeries.CompletedRiemannZeta (4.7s)
+✔ [7961/8073] Built TauCeti.Analysis.Asymptotics.Lemmas (4.9s)
+✔ [7994/8101] Built TauCeti.Analysis.SpecialFunctions.Log.TwoAdd (4.3s)
+✔ [7998/8105] Built TauCeti.Analysis.SpecialFunctions.Sqrt (12s)
+✔ [7999/8105] Built TauCeti.Data.ZMod.Units (4.7s)
+✔ [8003/8105] Built TauCeti.Data.ZMod.OrderOf (4.4s)
+✔ [8006/8109] Built TauCeti.Analysis.Fourier.FiniteAbelian.PontryaginDuality (4.4s)
+✔ [8009/8109] Built TauCeti.RingTheory.ZMod.UnitsTwoPow (4.8s)
+✔ [8012/8109] Built TauCeti.Topology.MetricSpace.Pseudo.Defs (3.8s)
+✔ [8015/8109] Built TauCeti.Analysis.Meromorphic.FactorizedRational (4.5s)
+✔ [8018/8119] Built TauCeti.Analysis.SpecialFunctions.Log.Base (3.0s)
+✔ [8021/8119] Built TauCeti.Analysis.Convex.SimplyConnected (2.8s)
+✔ [8033/8129] Built TauCeti.Analysis.Meromorphic.Order (5.1s)
+✔ [8037/8135] Built TauCeti.Analysis.Complex.AbsMax (4.0s)
+✔ [8043/8137] Built TauCeti.Analysis.Complex.BranchLogRoot (5.8s)
+✔ [8045/8137] Built TauCeti.Analysis.Meromorphic.Multiset (3.9s)
+✔ [8047/8143] Built TauCeti.Analysis.SpecialFunctions.Gamma.LogDeriv (4.9s)
+✔ [8053/8151] Built TauCeti.NumberTheory.DirichletCharacter.Basic (4.9s)
+✔ [8055/8151] Built TauCeti.Analysis.SpecialFunctions.Pow.Asymptotics (5.7s)
+✔ [8057/8153] Built TauCeti.Analysis.SpecialFunctions.Pow.Real (5.7s)
+✔ [8059/8153] Built TauCeti.Analysis.SpecialFunctions.Gamma.Order (6.1s)
+✔ [8061/8153] Built TauCeti.Analysis.SpecialFunctions.Gamma.SectorialDigamma (8.4s)
+✔ [8063/8161] Built TauCeti.Data.Int.Sign (4.0s)
+✔ [8065/8161] Built TauCeti.Data.Nat.Factorization.GcdSplit (4.9s)
+✔ [8067/8161] Built TauCeti.Algebra.Prime.Basic (2.4s)
+✔ [8075/8177] Built TauCeti.Analysis.Complex.CauchyIntegralPolydisc (9.9s)
+✔ [8077/8177] Built TauCeti.NumberTheory.Multiquadratic.Prime.Discriminant.Even (3.9s)
+✔ [8079/8181] Built TauCeti.NumberTheory.Multiquadratic.Prime.Discriminant.Basic (4.6s)
+✔ [8081/8185] Built TauCeti.NumberTheory.LegendreSymbol.ZModChar (6.4s)
+✔ [8083/8185] Built TauCeti.Algebra.Squarefree (6.0s)
+✔ [8091/8185] Built TauCeti.Analysis.SpecialFunctions.Integrability.PosLog (7.2s)
+✔ [8093/8187] Built TauCeti.Analysis.Complex.Basic (8.0s)
+✔ [8097/8201] Built TauCeti.Analysis.Complex.DivisorFactorization (6.0s)
+✔ [8117/8215] Built TauCeti.NumberTheory.DirichletCharacter.Conrey (9.5s)
+✔ [8119/8215] Built TauCeti.Analysis.Complex.GrowthOrder (5.3s)
+✔ [8125/8221] Built TauCeti.Analysis.PSeries (5.2s)
+✔ [8127/8221] Built TauCeti.NumberTheory.LegendreSymbol.SquareClass (4.1s)
+✔ [8133/8221] Built TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension (4.3s)
+✔ [8135/8227] Built TauCeti.NumberTheory.DirichletCharacter.Even (7.3s)
+✔ [8137/8227] Built TauCeti.FieldTheory.Minpoly (4.1s)
+✔ [8139/8229] Built TauCeti.NumberTheory.FundamentalDiscriminant (4.5s)
+✔ [8143/8229] Built TauCeti.NumberTheory.Multiquadratic.Legendre.PrimeDiscriminant.Basic (5.3s)
+✔ [8144/8237] Built TauCeti.Analysis.Meromorphic.Conj (5.8s)
+✔ [8157/8251] Built TauCeti.NumberTheory.Multiquadratic.Prime.Discriminants (5.4s)
+✔ [8159/8255] Built TauCeti.NumberTheory.NumberField.Discriminant.OfIntegralBasis (5.9s)
+✔ [8163/8257] Built TauCeti.NumberTheory.LegendreSymbol.JacobiSymbol (6.8s)
+✔ [8165/8263] Built TauCeti.Analysis.Complex.JensenFormula (6.6s)
+✔ [8169/8267] Built TauCeti.Analysis.SpecialFunctions.Pow.Bounds (9.8s)
+✔ [8175/8273] Built TauCeti.LinearAlgebra.Matrix.Charpoly.FinTwo (5.9s)
+✔ [8193/8301] Built TauCeti.FieldTheory.Galois.Basic (6.5s)
+✔ [8196/8303] Built TauCeti.RingTheory.Norm.Units (6.8s)
+✔ [8199/8303] Built TauCeti.NumberTheory.NumberField.Internal.QuadraticIntegralBasis (6.1s)
+✔ [8201/8305] Built TauCeti.NumberTheory.LegendreSymbol.NormForm (7.6s)
+✔ [8203/8325] Built TauCeti.RingTheory.TensorProduct.Finite (4.9s)
+✔ [8209/8325] Built TauCeti.NumberTheory.Multiquadratic.Legendre.PrimeDiscriminant.Even (7.7s)
+✔ [8211/8325] Built TauCeti.LinearAlgebra.Matrix.Module (4.6s)
+✔ [8212/8325] Built TauCeti.NumberTheory.Multiquadratic.FundamentalDiscriminant.Basic (4.7s)
+✔ [8217/8325] Built TauCeti.FieldTheory.Trace (6.9s)
+✔ [8219/8325] Built TauCeti.Algebra.Ring.Subgroup (3.7s)
+✔ [8221/8335] Built TauCeti.LinearAlgebra.Matrix.Commute (5.7s)
+✔ [8223/8335] Built TauCeti.Algebra.BigOperators.Finset.SymmDiff (3.0s)
+✔ [8225/8335] Built TauCeti.Algebra.Ring.Int.Units (3.3s)
+✔ [8227/8335] Built TauCeti.NumberTheory.LegendreSymbol.KroneckerSymbol (7.4s)
+✔ [8229/8337] Built TauCeti.Algebra.Ring.Idempotent.Basic (3.9s)
+✔ [8231/8337] Built TauCeti.NumberTheory.DirichletCharacter.Subgroup (5.0s)
+✔ [8233/8337] Built PaperLib.Meta.Megatheorem (4.6s)
+✔ [8240/8359] Built TauCeti.NumberTheory.Multiquadratic.FundamentalDiscriminant.OfSquarefree (5.1s)
+✔ [8242/8359] Built TauCeti.NumberTheory.DirichletCharacter.Quadratic (6.5s)
+✔ [8247/8365] Built TauCeti.LinearAlgebra.Matrix.Adjugate.Basic (5.3s)
+✔ [8253/8365] Built TauCeti.RingTheory.Regular.Pair (5.9s)
+✔ [8257/8365] Built TauCeti.Analysis.Complex.GrowthOrder.Zero.Count (8.9s)
+✔ [8259/8373] Built TauCeti.Analysis.SpecialFunctions.Pow.Complex (9.9s)
+✔ [8261/8373] Built TauCeti.NumberTheory.Multiquadratic.FundamentalDiscriminant.Factorization (7.4s)
+✔ [8264/8375] Built TauCeti.NumberTheory.NumberField.Quadratic.Basic (7.6s)
+✔ [8272/8399] Built TauCeti.Algebra.Group.Subgroup.TwoTorsionClosure (4.8s)
+✔ [8326/8467] Built TauCeti.RingTheory.NormTrace.BaseChange (8.3s)
+✔ [8341/8487] Built TauCeti.Data.Int.ChineseRemainder (2.9s)
+✔ [8377/8521] Built TauCeti.Algebra.Ring.Idempotent.Units (3.9s)
+✔ [8394/8531] Built TauCeti.NumberTheory.ModularForms.AtkinLehner.Normalizer (4.2s)
+✔ [8396/8531] Built TauCeti.Data.Nat.ExactDivisor (7.2s)
+✔ [8401/8535] Built TauCeti.Algebra.Group.Subgroup.Map (5.3s)
+✔ [8403/8535] Built TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.ConjAct (5.1s)
+✔ [8411/8535] Built TauCeti.LinearAlgebra.Matrix.Adjugate.FinTwo (5.1s)
+✔ [8413/8545] Built TauCeti.Analysis.Complex.GrowthOrder.Zero.Summability (5.2s)
+✔ [8418/8555] Built TauCeti.RingTheory.Ideal.Operations (5.9s)
+✔ [8423/8555] Built TauCeti.NumberTheory.Multiquadratic.Legendre.PrimeDiscriminant.Character (7.6s)
+✔ [8428/8555] Built TauCeti.Algebra.Field.LinearFractional (3.8s)
+✔ [8430/8555] Built TauCeti.RingTheory.Idempotents.SquareRootOne (3.8s)
+✔ [8433/8587] Built TauCeti.Algebra.GroupWithZero.Divisibility (2.1s)
+✔ [8447/8601] Built TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.DoubleCoset (4.3s)
+✔ [8459/8601] Built TauCeti.NumberTheory.LFunctions.Data.Basic (5.8s)
+✔ [8461/8601] Built TauCeti.LinearAlgebra.End.Basic (4.3s)
+✔ [8466/8601] Built TauCeti.NumberTheory.ModularForms.Fricke.Matrix (5.6s)
+✔ [8467/8601] Built TauCeti.Algebra.Group.Torsion (2.9s)
+✔ [8468/8601] Built TauCeti.Data.ZMod.ExactDivisor (4.4s)
+✔ [8470/8609] Built TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.ConjJ (5.7s)
+✔ [8474/8609] Built TauCeti.NumberTheory.DirichletCharacter.LFunction.Completed.Basic (6.5s)
+✔ [8479/8609] Built TauCeti.GroupTheory.Index.Basic (4.6s)
+✔ [8481/8611] Built TauCeti.LinearAlgebra.Matrix.Trace.FinTwo (4.8s)
+✔ [8486/8617] Built TauCeti.Data.Finsupp.Multiset (3.6s)
+✔ [8490/8617] Built TauCeti.RingTheory.Polynomial.Monic.OfCoeff (3.9s)
+✔ [8491/8617] Built TauCeti.LinearAlgebra.Matrix.Diagonal (4.5s)
+✔ [8492/8623] Built TauCeti.Algebra.Group.Subgroup.Centralizer (2.9s)
+✔ [8500/8623] Built TauCeti.NumberTheory.Multiquadratic.Legendre.PrimeDiscriminant.Dirichlet.Basic (5.9s)
+✔ [8504/8623] Built TauCeti.RingTheory.MvPolynomial.Symmetric.Substitution (3.4s)
+✔ [8507/8623] Built TauCeti.NumberTheory.Multiquadratic.Legendre.PrimeDiscriminant.Dirichlet.Character (5.5s)
+✔ [8509/8627] Built TauCeti.LinearAlgebra.Eigenspace.Involution (4.2s)
+✔ [8511/8631] Built TauCeti.NumberTheory.LFunctions.Data.Comparison (4.9s)
+✔ [8513/8631] Built TauCeti.NumberTheory.LFunctions.GammaFactor.Basic (5.8s)
+✔ [8517/8635] Built TauCeti.RingTheory.AdjoinRoot.Basic (7.5s)
+✔ [8519/8635] Built TauCeti.NumberTheory.LFunctions.Data.Series (5.1s)
+✔ [8522/8637] Built TauCeti.NumberTheory.LFunctions.Zeros.Completion.Basic (6.1s)
+✔ [8525/8637] Built TauCeti.NumberTheory.DirichletCharacter.PrimeToPart (4.6s)
+✔ [8527/8645] Built TauCeti.Data.Sym.Basic (3.8s)
+✔ [8530/8645] Built TauCeti.Topology.OpenPartialHomeomorph.Continuity (2.7s)
+✔ [8533/8645] Built TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Basic (4.4s)
+✔ [8534/8645] Built TauCeti.RingTheory.PowerSeries.Support (4.4s)
+✔ [8535/8649] Built TauCeti.LinearAlgebra.Matrix.RationalCanonicalFormFinTwo (5.5s)
+✔ [8538/8649] Built TauCeti.LinearAlgebra.Eigenspace.Separation (3.6s)
+✔ [8540/8649] Built TauCeti.Topology.ContinuousOn.PuncturedNhds (2.6s)
+✔ [8542/8649] Built TauCeti.Topology.Algebra.Polynomial.Basic (4.9s)
+✔ [8547/8653] Built TauCeti.NumberTheory.LFunctions.Data.Growth (4.5s)
+✔ [8551/8653] Built TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Basic (7.4s)
+✔ [8553/8655] Built TauCeti.Analysis.Complex.UpperHalfPlane.MoebiusAction (8.7s)
+✔ [8555/8655] Built TauCeti.NumberTheory.LFunctions.GammaFactor.Order (5.4s)
+✔ [8556/8655] Built TauCeti.NumberTheory.Multiquadratic.Legendre.PrimeDiscriminant.Dirichlet.Group (6.0s)
+✔ [8559/8655] Built TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Diagonal.Basic (7.3s)
+✔ [8563/8665] Built PaperLib.NumberTheory.LFunctions.StechkinDigamma (36s)
+✔ [8565/8665] Built TauCeti.NumberTheory.NumberField.IntegralSqrt (5.6s)
+✔ [8595/8701] Built TauCeti.Topology.DiscreteSeparation (3.6s)
+✔ [8597/8707] Built TauCeti.Data.Sym.Disjoint (4.0s)
+✔ [8599/8707] Built TauCeti.Topology.Sym.Basic (4.4s)
+✔ [8601/8709] Built TauCeti.Geometry.Manifold.ChartedSpace (4.5s)
+✔ [8602/8713] Built TauCeti.Geometry.Manifold.ModelWithCorners.RestrictScalars.Chart (4.8s)
+✔ [8605/8713] Built TauCeti.NumberTheory.LFunctions.Zeros.Divisor (6.9s)
+✔ [8607/8715] Built TauCeti.RingTheory.Polynomial.SymmetricPower (6.9s)
+✔ [8609/8717] Built TauCeti.NumberTheory.LFunctions.Data.RiemannZeta (5.8s)
+✔ [8613/8717] Built TauCeti.RingTheory.Norm.Quadratic (7.5s)
+✔ [8615/8717] Built TauCeti.Analysis.Complex.Periodic (6.4s)
+✔ [8616/8717] Built TauCeti.Topology.Sym.Disjoint (3.2s)
+✔ [8619/8717] Built TauCeti.RingTheory.PowerSeries.CoeffProd (5.5s)
+✔ [8621/8717] Built TauCeti.NumberTheory.HeckeRing.GLn.Diagonal.Basic (6.1s)
+✔ [8622/8717] Built TauCeti.Analysis.Calculus.RealCharts (6.1s)
+✔ [8623/8717] Built TauCeti.NumberTheory.ModularForms.CongruenceSubgroups.Basic (8.5s)
+✔ [8627/8717] Built TauCeti.Analysis.Real.Sqrt (7.0s)
+✔ [8629/8717] Built TauCeti.NumberTheory.HeckeRing.GLn.Basic (9.2s)
+✔ [8630/8717] Built TauCeti.Analysis.SpecialFunctions.Integrals.MellinWeight (7.9s)
+✔ [8633/8717] Built TauCeti.MeasureTheory.Integral.RpowLaplace (8.2s)
+✔ [8635/8717] Built TauCeti.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup (7.1s)
+✔ [8637/8729] Built TauCeti.NumberTheory.ModularForms.Basic (10s)
+✔ [8639/8729] Built TauCeti.GroupTheory.QuotientGroup.ThirdIso (5.7s)
+✔ [8640/8737] Built TauCeti.Geometry.Manifold.ContMDiff.RestrictScalars (6.5s)
+✔ [8642/8737] Built TauCeti.RingTheory.PowerSeries.PiTopology (2.9s)
+✔ [8656/8737] Built TauCeti.NumberTheory.LFunctions.Zeros.Completion.RiemannZeta.Basic (7.4s)
+✔ [8665/8743] Built TauCeti.NumberTheory.LFunctions.Dirichlet.Basic (7.9s)
+✔ [8667/8751] Built TauCeti.NumberTheory.ModularForms.CongruenceSubgroups.Units (4.3s)
+✔ [8669/8751] Built TauCeti.Analysis.Polynomial.SymmetricPower (7.2s)
+✔ [8673/8753] Built TauCeti.NumberTheory.ModularForms.QExpansion.Basic (7.8s)
+✔ [8675/8761] Built TauCeti.Geometry.Manifold.ExtChartAt (10s)
+✔ [8677/8761] Built TauCeti.NumberTheory.ModularForms.AtkinLehner.Matrix (6.4s)
+✔ [8679/8761] Built TauCeti.NumberTheory.NumberField.Quadratic.RingOfIntegers (9.5s)
+✔ [8681/8765] Built TauCeti.NumberTheory.ModularForms.Fricke.Conjugation (7.3s)
+✔ [8683/8765] Built TauCeti.Topology.Algebra.Group.Units (3.7s)
+✔ [8685/8765] Built TauCeti.Data.Nat.Factorization.MulDvd (3.4s)
+✔ [8686/8769] Built TauCeti.NumberTheory.ModularForms.SlashActionRat (7.3s)
+✔ [8689/8769] Built TauCeti.Topology.Algebra.Group.Basic (4.1s)
+✔ [8690/8787] Built TauCeti.Analysis.Complex.UpperHalfPlane.PSL.Action (8.2s)
+✔ [8692/8787] Built TauCeti.MeasureTheory.Group.FundamentalDomain (12s)
+✔ [8695/8787] Built TauCeti.Topology.Algebra.Group.Neighborhood (4.1s)
+✔ [8701/8805] Built TauCeti.RingTheory.PowerSeries.Expand (7.7s)
+✔ [8703/8805] Built TauCeti.NumberTheory.ModularForms.Cusps.Basic (9.6s)
+✔ [8704/8809] Built TauCeti.NumberTheory.LFunctions.Zeros.Completion.Dirichlet.Basic (6.5s)
+✔ [8707/8809] Built TauCeti.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup.FinTwo (8.0s)
+✔ [8709/8809] Built TauCeti.Topology.Algebra.IsUniformGroup.Defs (5.3s)
+✔ [8710/8809] Built TauCeti.GroupTheory.GroupAction.FixedPoints (7.0s)
+✔ [8713/8811] Built TauCeti.Analysis.SpecialFunctions.Exp.Half (4.1s)
+✔ [8715/8813] Built TauCeti.Analysis.Complex.UpperHalfPlane.Extended (3.8s)
+✔ [8731/8829] Built TauCeti.LinearAlgebra.Complex.Determinant (3.9s)
+✔ [8769/8889] Built TauCeti.Analysis.SpecialFunctions.Beta.Basic (12s)
+✔ [8781/8905] Built TauCeti.NumberTheory.Multiquadratic.Quadratic.Discriminant (5.9s)
+✔ [8783/8905] Built TauCeti.GroupTheory.OrderOfElement.Basic (5.2s)
+✔ [8787/8905] Built TauCeti.LinearAlgebra.Complex.Module (4.0s)
+✔ [8789/8905] Built TauCeti.Analysis.Complex.ReImTopology (3.5s)
+✔ [8790/8905] Built TauCeti.Analysis.SpecialFunctions.Trigonometric.Bounds (5.3s)
+✔ [8791/8905] Built TauCeti.Analysis.Complex.Euclidean.Space (4.8s)
+✔ [8793/8909] Built TauCeti.NumberTheory.ModularForms.AtkinLehner.Operator (8.6s)
+✔ [8801/8909] Built TauCeti.Logic.Function.Update (3.4s)
+✔ [8802/8909] Built TauCeti.NumberTheory.LFunctions.Zeros.Completion.Dirichlet.Zeros (5.7s)
+✔ [8807/8909] Built TauCeti.NumberTheory.ModularForms.DiamondOperators (10s)
+✔ [8809/8909] Built TauCeti.Analysis.Complex.UpperHalfPlane.QExpansion.Order (5.2s)
+✔ [8813/8911] Built TauCeti.Geometry.Manifold.MFDeriv.Chart.Basic (13s)
+✔ [8817/8911] Built TauCeti.Analysis.Complex.AtInfinity (6.3s)
+✔ [8819/8921] Built TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Dilation (8.5s)
+✔ [8823/8929] Built TauCeti.Analysis.Analytic.Order (6.9s)
+✔ [8835/8945] Built TauCeti.Topology.Compactification.OnePoint.ProjectiveLine (10s)
+✔ [8841/8951] Built PaperLib.NumberTheory.LSeries.SelfDual (9.8s)
+✔ [8844/8951] Built TauCeti.Topology.Algebra.ContinuousMonoidHom.Basic (7.9s)
+✔ [8848/8961] Built TauCeti.Analysis.Complex.Coordinates (6.9s)
+✔ [8853/8963] Built TauCeti.Analysis.SpecialFunctions.Trigonometric.MatrixFinTwo.Basic (7.0s)
+✔ [8857/8963] Built TauCeti.Analysis.Analytic.OfScalars (8.2s)
+✔ [8858/8963] Built TauCeti.Analysis.SpecialFunctions.ImproperIntegrals (10s)
+✔ [8863/8963] Built TauCeti.SetTheory.Cardinal.Finite (2.9s)
+✔ [8864/8977] Built TauCeti.GroupTheory.GroupAction.ConjAct (5.2s)
+✔ [8875/8993] Built TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Adjugate (7.5s)
+✔ [8877/8993] Built TauCeti.Topology.Algebra.Support (3.6s)
+✔ [8987/9103] Built TauCeti.Analysis.Normed.Module.Basic (4.5s)
+✔ [9001/9107] Built TauCeti.Analysis.Complex.UpperHalfPlane.Topology (6.9s)
+✔ [9010/9121] Built TauCeti.NumberTheory.ModularForms.Fricke.Operator (7.7s)
+✔ [9013/9121] Built TauCeti.Analysis.Complex.UpperHalfPlane.Manifold (7.3s)
+✔ [9015/9121] Built TauCeti.GroupTheory.FiniteAbelian.CharacterOrthogonality (4.5s)
+✔ [9019/9123] Built TauCeti.MeasureTheory.Measure.Lebesgue.Complex (4.0s)
+✔ [9023/9123] Built TauCeti.NumberTheory.ModularForms.AtkinLehner.Normalized (10s)
+✔ [9025/9123] Built TauCeti.Analysis.Complex.UpperHalfPlane.Rotation (5.4s)
+✔ [9028/9133] Built TauCeti.Topology.Algebra.Group.Subgroup (6.7s)
+✔ [9031/9133] Built TauCeti.NumberTheory.Multiquadratic.Quadratic.GenusCharacter.Basic (15s)
+✔ [9033/9133] Built TauCeti.NumberTheory.ModularForms.QExpansion.Order (6.2s)
+✔ [9035/9135] Built TauCeti.Algebra.MonoidAlgebra.SubgroupCharSum (5.4s)
+✔ [9036/9143] Built TauCeti.NumberTheory.ModularForms.SlashAdjugate (6.0s)
+✔ [9039/9143] Built TauCeti.Algebra.Star.Projection.Family (4.3s)
+✔ [9041/9161] Built TauCeti.Analysis.Complex.UpperHalfPlane.Measure (7.3s)
+✔ [9043/9161] Built TauCeti.LinearAlgebra.Dimension.DirectSum (4.6s)
+✔ [9047/9165] Built TauCeti.Algebra.Module.Submodule.Pointwise (6.2s)
+✔ [9049/9175] Built TauCeti.Algebra.Module.Equiv.Basic (5.4s)
+✔ [9051/9175] Built TauCeti.RingTheory.Idempotents.Corner.Basic (7.2s)
+✔ [9053/9183] Built TauCeti.GroupTheory.DoubleCoset.Basic (3.3s)
+✔ [9055/9191] Built TauCeti.MeasureTheory.Function.LocallyIntegrable (10s)
+✔ [9061/9191] Built TauCeti.Data.Nat.Factorization.Basic (3.6s)
+✔ [9062/9197] Built TauCeti.NumberTheory.ModularForms.AtkinLehner.Gamma1 (7.7s)
+✔ [9064/9197] Built TauCeti.Analysis.Complex.UpperHalfPlane.SmulDeriv (7.5s)
+✔ [9067/9197] Built TauCeti.NumberTheory.Multiquadratic.Quadratic.GenusCharacter.Dirichlet (5.8s)
+✔ [9069/9203] Built TauCeti.Topology.Algebra.Matrix.ProjectiveSpecialLinearGroup (6.5s)
+✔ [9071/9203] Built TauCeti.NumberTheory.ModularForms.GaloisProd (5.9s)
+✔ [9073/9203] Built TauCeti.NumberTheory.ModularForms.Fricke.Involution (7.7s)
+✔ [9074/9203] Built TauCeti.GroupTheory.Coset.Basic (5.5s)
+✔ [9077/9211] Built TauCeti.Algebra.BigOperators.Finset.PartialSum (3.4s)
+✔ [9079/9213] Built TauCeti.NumberTheory.HeckeRing.GL2.Delta0 (6.8s)
+✔ [9080/9213] Built TauCeti.Data.Nat.Factorization.PrimePowerProd.Basic (3.9s)
+✔ [9082/9213] Built TauCeti.RingTheory.Idempotents.Module (5.5s)
+✔ [9085/9213] Built TauCeti.NumberTheory.HeckeRing.Basic (8.6s)
+✔ [9087/9213] Built TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Equivalence (6.1s)
+✔ [9089/9215] Built TauCeti.LinearAlgebra.Basis.Exact (5.9s)
+✔ [9090/9219] Built TauCeti.Analysis.Complex.UpperHalfPlane.PSL.Translation (5.8s)
+✔ [9093/9219] Built TauCeti.Algebra.GCDMonoid.Fin2Tuple (5.0s)
+✔ [9094/9219] Built TauCeti.Data.Fin.Basic (7.6s)
+✔ [9096/9219] Built TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Diagonal.Basic (8.7s)
+✔ [9098/9219] Built TauCeti.GroupTheory.DoubleCoset.Normalizer (5.1s)
+✔ [9101/9223] Built TauCeti.Algebra.LinearRecurrence.OrderTwo (4.7s)
+✔ [9103/9223] Built TauCeti.NumberTheory.ModularForms.Degeneracy (17s)
+✔ [9104/9237] Built TauCeti.NumberTheory.Multiquadratic.FundamentalDiscriminant.Character (8.0s)
+✔ [9107/9237] Built TauCeti.MeasureTheory.Integral.Bochner.Basic (9.7s)
+✔ [9109/9237] Built TauCeti.Data.Nat.Factorization.PrimePowerProd.DivisorTable (4.0s)
+✔ [9110/9237] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.Basic (5.4s)
+✔ [9111/9237] Built PaperLib.NumberTheory.LFunctions.CompletedPartialFraction (24s)
+✔ [9114/9237] Built TauCeti.NumberTheory.HeckeRing.Multiplicity.Basic (3.9s)
+✔ [9117/9237] Built TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Equivalence (4.2s)
+✔ [9118/9239] Built TauCeti.Analysis.Complex.UpperHalfPlane.ProperAction (9.8s)
+✔ [9121/9239] Built TauCeti.LinearAlgebra.Matrix.SmithNormalForm.Diagonal (4.6s)
+✔ [9123/9253] Built TauCeti.NumberTheory.ModularForms.Fricke.CharacterSpace (8.7s)
+✔ [9125/9253] Built TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Transpose (3.3s)
+✔ [9127/9253] Built TauCeti.RepresentationTheory.GroupAlgebra.CharIdempotent (6.4s)
+✔ [9129/9261] Built TauCeti.Data.Int.LinearCongruence (3.3s)
+✔ [9131/9261] Built TauCeti.Analysis.Complex.UpperHalfPlane.PSL.Affine (5.6s)
+✔ [9133/9263] Built TauCeti.Logic.Equiv.Fin.Basic (3.8s)
+✔ [9135/9263] Built TauCeti.NumberTheory.ModularForms.Norm.Trace (10s)
+✔ [9137/9267] Built TauCeti.NumberTheory.HeckeRing.Multiplicity.Support (3.7s)
+✔ [9139/9267] Built TauCeti.Data.ZMod.FinEquiv (3.2s)
+✔ [9141/9269] Built TauCeti.NumberTheory.HeckeRing.Multiplicity.Unit (3.0s)
+✔ [9143/9269] Built TauCeti.Order.Preorder.Finite (2.9s)
+✔ [9145/9269] Built TauCeti.NumberTheory.Multiquadratic.FundamentalDiscriminant.Realization (5.2s)
+✔ [9147/9275] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.CoprimeRepresentative (5.6s)
+✔ [9149/9281] Built TauCeti.NumberTheory.ModularForms.AtkinLehner.LevelRaise (6.7s)
+✔ [9151/9285] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.UpperUnit (4.1s)
+✔ [9153/9285] Built TauCeti.LinearAlgebra.Matrix.Nonsingular.Inverse (4.6s)
+✔ [9155/9285] Built TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Transvection (7.2s)
+✔ [9157/9285] Built TauCeti.Algebra.BigOperators.Finset.Fiber (2.6s)
+✔ [9159/9319] Built TauCeti.NumberTheory.HeckeRing.StabConjugation (3.0s)
+✔ [9161/9355] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma1.Basic (4.9s)
+✔ [9163/9367] Built TauCeti.GroupTheory.DoubleCoset.Inv (1.0s)
+✔ [9165/9377] Built TauCeti.NumberTheory.HeckeRing.Multiplication (3.4s)
+✔ [9167/9377] Built TauCeti.NumberTheory.ModularForms.TrivialNebentypus (9.2s)
+✔ [9168/9377] Built TauCeti.Algebra.BigOperators.Fin (5.4s)
+✔ [9171/9383] Built TauCeti.NumberTheory.ModularForms.BoundedAtCusp (3.7s)
+✔ [9173/9383] Built TauCeti.Analysis.Complex.UpperHalfPlane.Geodesic (6.8s)
+✔ [9175/9385] Built TauCeti.NumberTheory.ModularForms.SturmBound (6.2s)
+✔ [9176/9385] Built TauCeti.LinearAlgebra.Eigenspace.JointEigenvector.Basic (7.5s)
+✔ [9179/9385] Built TauCeti.NumberTheory.ModularForms.Cusps.Rat.Basic (4.2s)
+✔ [9181/9385] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Basic (4.9s)
+✔ [9183/9385] Built TauCeti.LinearAlgebra.Matrix.Triangular (5.0s)
+✔ [9184/9403] Built PaperLib.NumberTheory.LSeries.Uncompleted (6.2s)
+✔ [9186/9403] Built TauCeti.NumberTheory.ModularForms.Fricke.Normalized (8.0s)
+✔ [9189/9407] Built TauCeti.Order.Filter.ZeroAndBoundedAtFilter (3.9s)
+✔ [9191/9415] Built TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.CongruenceSplit (4.4s)
+✔ [9193/9415] Built TauCeti.NumberTheory.HeckeRing.LinearExtension (3.9s)
+✔ [9195/9421] Built TauCeti.NumberTheory.HeckeRing.One (3.8s)
+✔ [9197/9421] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Diagonal.Basic (5.1s)
+✔ [9199/9421] Built TauCeti.NumberTheory.ModularForms.Parity (5.7s)
+✔ [9201/9421] Built TauCeti.NumberTheory.MulChar.Lemmas (3.0s)
+✔ [9203/9425] Built TauCeti.LinearAlgebra.Matrix.Divisibility (3.9s)
+✔ [9205/9437] Built TauCeti.NumberTheory.ArithmeticFunction.PrimeRecurrence (2.4s)
+✔ [9207/9439] Built TauCeti.NumberTheory.ModularForms.Cusps.Rat.Slash (4.1s)
+✔ [9209/9477] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Holomorphic (3.9s)
+✔ [9211/9477] Built TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.Map (3.5s)
+✔ [9213/9527] Built TauCeti.Algebra.BigOperators.Finset.Range (6.6s)
+✔ [9219/9537] Built TauCeti.Analysis.Complex.UpperHalfPlane.IdealRegion (5.7s)
+✔ [9221/9537] Built TauCeti.NumberTheory.ModularForms.CharacterDecomp (5.7s)
+✔ [9226/9537] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Reindex (4.5s)
+✔ [9229/9537] Built TauCeti.NumberTheory.ModularForms.Newforms.QSupport (4.6s)
+✔ [9231/9537] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.DoubleCoset (4.7s)
+✔ [9233/9537] Built TauCeti.NumberTheory.ModularForms.CuspDescent (4.0s)
+✔ [9235/9549] Built TauCeti.NumberTheory.ModularForms.CuspFormSubmodule (4.5s)
+✔ [9237/9549] Built TauCeti.NumberTheory.HeckeRing.Associativity (4.6s)
+✔ [9238/9549] Built TauCeti.Data.Nat.Prime.Basic (2.2s)
+✔ [9240/9553] Built TauCeti.Data.ZMod.OnePoint (2.5s)
+✔ [9245/9557] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Cusps (4.3s)
+✔ [9246/9557] Built TauCeti.Topology.Algebra.InfiniteSum.LinearRecurrence (2.9s)
+✔ [9247/9557] Built TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.MoebiusZMod (4.8s)
+✔ [9249/9557] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Diagonal.QExpansion (5.3s)
+✔ [9257/9557] Built TauCeti.NumberTheory.LSeries.Deriv (3.0s)
+✔ [9259/9557] Built TauCeti.NumberTheory.ModularForms.FiniteDimensional (4.6s)
+✔ [9261/9561] Built TauCeti.NumberTheory.HeckeRing.Multiplicity.Handedness (3.4s)
+✔ [9264/9563] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Independence (5.6s)
+✔ [9269/9565] Built TauCeti.NumberTheory.HeckeRing.Normalizer (3.7s)
+✔ [9271/9565] Built TauCeti.NumberTheory.ModularForms.Newforms.Descent.Basic (5.6s)
+✔ [9273/9567] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.CosetMap (5.1s)
+✔ [9275/9567] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Invariance (6.6s)
+✔ [9277/9569] Built TauCeti.NumberTheory.Modular (7.6s)
+✔ [9279/9573] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.BadPrimeCoset (6.5s)
+✔ [9281/9573] Built TauCeti.NumberTheory.HeckeRing.Multiplicity.Equiv (5.1s)
+✔ [9283/9573] Built TauCeti.NumberTheory.ModularForms.ConductorDichotomy (6.4s)
+✔ [9285/9575] Built TauCeti.NumberTheory.HeckeRing.Commutativity (5.3s)
+✔ [9291/9579] Built TauCeti.NumberTheory.ModularForms.Twist.Basic (10s)
+✔ [9297/9581] Built TauCeti.NumberTheory.LSeries.EulerProduct (5.4s)
+✔ [9299/9581] Built TauCeti.Analysis.Asymptotics.Sum.Norm (4.5s)
+✔ [9309/9593] Built TauCeti.NumberTheory.ArithmeticFunction.Sigma.Series (3.1s)
+✔ [9311/9615] Built TauCeti.NumberTheory.LSeries.EntireExtension (5.8s)
+✔ [9313/9615] Built TauCeti.Analysis.Normed.Ring.Basic (3.9s)
+✔ [9321/9619] Built TauCeti.NumberTheory.HeckeRing.GL2.PairCoset (5.6s)
+✔ [9325/9619] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma1.DiamondCosets (4.4s)
+✔ [9328/9629] Built TauCeti.RingTheory.PowerSeries.BoundedHom (3.5s)
+✔ [9331/9629] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Conjugation (4.7s)
+✔ [9335/9631] Built TauCeti.Analysis.Normed.Ring.InfiniteSum (3.0s)
+✔ [9337/9645] Built TauCeti.NumberTheory.ModularForms.WithCenter (3.8s)
+✔ [9341/9647] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Form (4.4s)
+✔ [9343/9647] Built TauCeti.NumberTheory.LSeries.MeanSquare (3.5s)
+✔ [9345/9647] Built TauCeti.NumberTheory.ModularForms.Newforms.Descent.CharacterSpace (4.1s)
+✔ [9346/9649] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.ElementaryDivisors (4.7s)
+✔ [9349/9653] Built TauCeti.LinearAlgebra.Matrix.SmithNormalForm.Int (15s)
+✔ [9351/9653] Built TauCeti.RingTheory.Polynomial.Pochhammer (4.1s)
+✔ [9353/9653] Built TauCeti.NumberTheory.ModularForms.Petersson.Basic (5.8s)
+✔ [9355/9659] Built TauCeti.NumberTheory.ArithmeticFunction.Sigma.Congruence (3.2s)
+✔ [9356/9659] Built TauCeti.NumberTheory.ModularForms.Newforms.CoprimeFilter.Basic (6.2s)
+✔ [9358/9661] Built TauCeti.Algebra.Polynomial.Taylor (4.1s)
+✔ [9362/9661] Built TauCeti.RingTheory.PowerSeries.HasseDeriv.Basic (4.4s)
+✔ [9364/9661] Built TauCeti.RingTheory.PowerSeries.Restricted (6.7s)
+✔ [9365/9661] Built TauCeti.LinearAlgebra.Basis.Fin (5.7s)
+✔ [9366/9661] Built TauCeti.NumberTheory.ModularForms.DirectSum (7.9s)
+✔ [9367/9661] Built TauCeti.Algebra.Group.ForwardDiff (5.1s)
+✔ [9373/9661] Built TauCeti.NumberTheory.ModularForms.LevelOne.GradedRing (8.2s)
+✔ [9374/9669] Built TauCeti.NumberTheory.ModularForms.LFunction.Basic (6.9s)
+✔ [9375/9669] Built TauCeti.NumberTheory.ModularForms.AtkinLehner.DoubleCoset (7.1s)
+✔ [9376/9677] Built TauCeti.NumberTheory.HeckeRing.GLn.Diagonal.Cosets (6.2s)
+✔ [9381/9677] Built TauCeti.NumberTheory.LSeries.Twist (5.2s)
+✔ [9383/9677] Built TauCeti.Analysis.Complex.GrowthOrder.Logarithmic (6.6s)
+✔ [9384/9677] Built TauCeti.Analysis.MellinTransform.Basic (5.9s)
+✔ [9385/9677] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.ModularForm (8.6s)
+✔ [9389/9681] Built TauCeti.Analysis.SpecificLimits.Normed (9.3s)
+✔ [9390/9681] Built TauCeti.NumberTheory.ModularForms.Petersson.FiniteIndex (6.9s)
+✔ [9393/9681] Built TauCeti.NumberTheory.ModularForms.Newforms.CoprimeFilter.Descent (4.3s)
+✔ [9395/9682] Built TauCeti.NumberTheory.ModularForms.Newforms.CoprimeFilter.Dichotomy (3.9s)
+✔ [9397/9682] Built TauCeti.Analysis.Asymptotics.MvPolynomial (2.0s)
+✔ [9399/9689] Built TauCeti.Algebra.Module.Primitive (4.5s)
+✔ [9401/9689] Built TauCeti.NumberTheory.ModularForms.QExpansion.Graded (4.5s)
+✔ [9403/9689] Built TauCeti.NumberTheory.Divisors (12s)
+✔ [9404/9703] Built TauCeti.NumberTheory.HeckeRing.GLn.TransposeAntiInvolution (4.2s)
+✔ [9407/9707] Built TauCeti.NumberTheory.ModularForms.Newforms.SquarefreeDecomposition (6.8s)
+✔ [9409/9709] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.Diagonal.Coset (4.7s)
+✔ [9411/9709] Built TauCeti.Analysis.Normed.Ring.Ultra (5.3s)
+✔ [9412/9709] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Gamma1 (4.6s)
+✔ [9415/9709] Built TauCeti.RingTheory.PowerSeries.EvalAt (6.4s)
+✔ [9418/9736] Built TauCeti.NumberTheory.HeckeRing.GLn.CosetDecomposition (5.3s)
+✔ [9419/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Gamma0 (4.8s)
+✔ [9421/9736] Built TauCeti.LinearAlgebra.Basis.Basic (4.8s)
+✔ [9424/9736] Built TauCeti.NumberTheory.ArithmeticFunction.Sigma.Basic (2.5s)
+✔ [9425/9736] Built TauCeti.LinearAlgebra.Trace.Prod (3.8s)
+✔ [9428/9736] Built TauCeti.Algebra.BigOperators.Intervals (3.6s)
+✔ [9429/9736] Built TauCeti.Analysis.Complex.UpperHalfPlane.ResToImagAxis (5.3s)
+✔ [9432/9736] Built TauCeti.NumberTheory.ModularForms.QExpansion.Positive (4.1s)
+✔ [9434/9736] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.NebentypusChar (3.4s)
+✔ [9436/9736] Built TauCeti.LinearAlgebra.Matrix.FixedDetMatrices (4.7s)
+✔ [9438/9736] Built TauCeti.Analysis.SpecialFunctions.Gamma.Growth (15s)
+✔ [9439/9736] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.Diagonal.Elem (3.5s)
+✔ [9442/9736] Built TauCeti.NumberTheory.HeckeRing.GL2.AntiInvolution (4.5s)
+✔ [9444/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Ring (3.8s)
+✔ [9446/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.CuspRing (3.9s)
+✔ [9448/9736] Built TauCeti.NumberTheory.ModularForms.Petersson.Adjoint (7.9s)
+✔ [9450/9736] Built TauCeti.Analysis.MellinTransform.UpperTail (4.5s)
+✔ [9452/9736] Built TauCeti.Analysis.SpecialFunctions.Log.Deriv (3.6s)
+✔ [9454/9736] Built TauCeti.NumberTheory.ModularForms.Petersson.Orthogonal (7.6s)
+✔ [9456/9736] Built TauCeti.LinearAlgebra.Eigenspace.DiagonalBasis (3.1s)
+✔ [9458/9736] Built TauCeti.NumberTheory.HeckeRing.GL2.CosetDecomposition (3.9s)
+✔ [9460/9736] Built TauCeti.LinearAlgebra.Trace.Exact (3.1s)
+✔ [9462/9736] Built TauCeti.NumberTheory.LSeries.Convergence (4.2s)
+✔ [9464/9736] Built TauCeti.Analysis.MellinTransform.Growth (4.2s)
+✔ [9466/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.Basic (4.0s)
+✔ [9468/9736] Built TauCeti.NumberTheory.ModularForms.ResToImagAxis (5.1s)
+✔ [9470/9736] Built TauCeti.NumberTheory.ModularForms.LevelOne.TraceFormula.MatrixModule (6.2s)
+✔ [9472/9736] Built TauCeti.NumberTheory.ModularForms.Petersson.Unitary (4.8s)
+✔ [9474/9736] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.AtkinLehner (6.2s)
+✔ [9476/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.UpperTri.Sum (4.7s)
+✔ [9478/9736] Built TauCeti.Analysis.SpecialFunctions.LogIntegral (5.0s)
+✔ [9479/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Descent.Cosets (5.1s)
+✔ [9480/9736] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.UpperTriFactorization (5.7s)
+✔ [9483/9736] Built TauCeti.Topology.Algebra.InfiniteSum.IntegralCoefficients (10s)
+✔ [9484/9736] Built TauCeti.LinearAlgebra.Trace.Submodule (5.6s)
+✔ [9487/9736] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma1.UpperTriCosets (5.9s)
+✔ [9489/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Composition (7.9s)
+✔ [9492/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.Cusps (4.5s)
+✔ [9494/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.Holomorphic (4.7s)
+✔ [9496/9736] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.Diagonal.PrimePower (3.7s)
+✔ [9498/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.UpperTri.Cusps (3.3s)
+✔ [9500/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.UpperTri.Infty (3.4s)
+✔ [9502/9736] Built TauCeti.NumberTheory.ModularForms.LFunction.FunctionalEquation (5.7s)
+✔ [9504/9736] Built TauCeti.NumberTheory.ModularForms.Petersson.AtkinLehner (4.4s)
+✔ [9506/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.UpperTri.Holomorphic (3.4s)
+✔ [9508/9736] Built TauCeti.NumberTheory.ArithmeticFunction.Sigma.Evaluation (3.2s)
+✔ [9510/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.UpperTri.Periodic (4.6s)
+✔ [9512/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.UpperTri.Invariance (3.9s)
+✔ [9514/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.Invariance (7.8s)
+✔ [9516/9736] Built TauCeti.NumberTheory.ModularForms.Petersson.Trace (6.4s)
+✔ [9518/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Descent.Action (5.9s)
+✔ [9520/9736] Built TauCeti.NumberTheory.LSeries.MellinGrowth (10s)
+✔ [9522/9736] Built TauCeti.NumberTheory.AbelSummation (6.1s)
+✔ [9524/9736] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.Diagonal.ScalarMul (3.7s)
+✔ [9526/9736] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma1.CoprimeCosets (5.6s)
+✔ [9528/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.UpperTri.ModularForm (3.5s)
+✔ [9530/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.Independence (4.0s)
+✔ [9532/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Basic (4.4s)
+✔ [9534/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.CharRing (4.0s)
+✔ [9536/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.UpperTri.QExpansion (5.3s)
+✔ [9538/9736] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.Diagonal.Composite (3.4s)
+✔ [9540/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Descent.Sum (3.9s)
+✔ [9542/9736] Built TauCeti.NumberTheory.LSeries.SumCoeff (3.8s)
+✔ [9544/9736] Built TauCeti.NumberTheory.HeckeRing.GL2.Gamma0.Diagonal.PrimeCosets (3.9s)
+✔ [9546/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.UpperTri.DoubleCoset (3.1s)
+✔ [9548/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.AtkinLehner (3.9s)
+✔ [9550/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.ModularForm (4.7s)
+✔ [9552/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Descent.Cusps (3.3s)
+✔ [9554/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Nebentypus (4.5s)
+✔ [9556/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.UpperTri.LevelRaise (4.2s)
+✔ [9558/9736] Built TauCeti.NumberTheory.ModularForms.AtkinLehner.OldSpace (4.6s)
+✔ [9560/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.One (4.4s)
+✔ [9562/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Descent.LevelCommute (3.9s)
+✔ [9564/9736] Built TauCeti.NumberTheory.ModularForms.Fricke.OldSpace (5.1s)
+✔ [9566/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Prime (3.6s)
+✔ [9568/9736] Built TauCeti.NumberTheory.ModularForms.LevelOne.Hecke (5.1s)
+✔ [9570/9736] Built TauCeti.NumberTheory.LSeries.RiemannZeta (4.0s)
+✔ [9572/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Descent.CuspForm (3.1s)
+✔ [9574/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Descent.LevelRaise.Basic (2.8s)
+✔ [9576/9736] Built TauCeti.NumberTheory.ModularForms.AtkinLehner.NewSpace (2.0s)
+✔ [9578/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.Composition (7.5s)
+✔ [9580/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Operators (3.3s)
+✔ [9582/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Descent.LevelRaise.Commute (3.9s)
+✔ [9584/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Recurrence (3.6s)
+✔ [9586/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.OldAtPrime (3.9s)
+✔ [9588/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.BadPrime.Basic (2.6s)
+✔ [9590/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.LevelSupported (3.3s)
+✔ [9592/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Descent.Coefficient (4.1s)
+✔ [9594/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Trace (4.7s)
+✔ [9596/9736] Built TauCeti.NumberTheory.ModularForms.LevelOne.QExpansion (19s)
+✔ [9598/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.Action (6.9s)
+✔ [9600/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.BadPrime.Descent (3.6s)
+✔ [9602/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Degeneracy (3.7s)
+✔ [9604/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.BadPrime.Fricke (4.4s)
+✔ [9606/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.MainLemma (3.2s)
+✔ [9608/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Diamond (4.2s)
+✔ [9610/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.Prime.Basic (2.9s)
+✔ [9612/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Newform (2.0s)
+✔ [9614/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.Scalar (3.4s)
+✔ [9616/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.PrimeDecomposition (2.5s)
+✔ [9618/9736] Built TauCeti.NumberTheory.ModularForms.Petersson.Hecke (2.8s)
+✔ [9620/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.AnalyticInvariants (2.8s)
+✔ [9622/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.SupportAwayFromLevel (3.1s)
+✔ [9624/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.Eigenvector (3.2s)
+✔ [9626/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.Prime.Recurrence (3.7s)
+✔ [9628/9736] Built PaperLib.NumberTheory.ExplicitPrimeAbundancy.ZetaPartialFraction (16s)
+✔ [9630/9736] Built TauCeti.NumberTheory.ModularForms.AtkinLehner.Hecke (5.2s)
+✔ [9632/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.EigenvectorVanishing (2.6s)
+✔ [9634/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.BadPrime.Eigenvector (2.7s)
+✔ [9636/9736] Built TauCeti.NumberTheory.ModularForms.Petersson.Normal (3.2s)
+✔ [9638/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.EigenFromPrimes (3.1s)
+✔ [9640/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.RingEigenvalue (3.2s)
+✔ [9642/9736] Built TauCeti.NumberTheory.ModularForms.Fricke.Hecke (2.9s)
+✔ [9644/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.Prime.Power (4.0s)
+✔ [9646/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.PeterssonAdjoint (2.7s)
+✔ [9648/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.MultiplicityOne (3.0s)
+✔ [9650/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.EigenFromPrimes (2.9s)
+✖ [9652/9736] Building Papers.arxiv_2509_20873.StechkinLemmas (5.8s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2509_20873/StechkinLemmas.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2509_20873/StechkinLemmas.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2509_20873/StechkinLemmas.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2509_20873/StechkinLemmas.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2509_20873/StechkinLemmas.setup.json --json
+error: Papers/arxiv_2509_20873/StechkinLemmas.lean:284:13: Invalid field `IsSelfDualOffZero`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.IsSelfDualOffZero`, so it is not possible to project the field `IsSelfDualOffZero` from an expression
+  d
+of type
+  TauCeti.LFunctions.AnalyticLFunctionData
+error: Papers/arxiv_2509_20873/StechkinLemmas.lean:287:52: unsolved goals
+d : TauCeti.LFunctions.AnalyticLFunctionData
+hsd : sorry
+hM : d.HasMeromorphicContinuation
+hfe : d.HasFunctionalEquation
+hne : ∃ z, d.entireCompletion z ≠ 0
+ρ : ℂ
+hρ : ρ ∈ d.completedZeroSupport
+⊢ 0 < d.completedZeroMult (1 - (starRingEnd ℂ) ρ)
+error: Papers/arxiv_2509_20873/StechkinLemmas.lean:295:13: Invalid field `IsSelfDualOffZero`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.IsSelfDualOffZero`, so it is not possible to project the field `IsSelfDualOffZero` from an expression
+  d
+of type
+  TauCeti.LFunctions.AnalyticLFunctionData
+error: Papers/arxiv_2509_20873/StechkinLemmas.lean:298:48: unsolved goals
+d : TauCeti.LFunctions.AnalyticLFunctionData
+hsd : sorry
+hM : d.HasMeromorphicContinuation
+hne : ∃ z, d.entireCompletion z ≠ 0
+ρ : ℂ
+hρ : ρ ∈ d.completedZeroSupport
+⊢ 0 < d.completedZeroMult ((starRingEnd ℂ) ρ)
+error: Papers/arxiv_2509_20873/StechkinLemmas.lean:306:13: Invalid field `IsSelfDualOffZero`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.IsSelfDualOffZero`, so it is not possible to project the field `IsSelfDualOffZero` from an expression
+  d
+of type
+  TauCeti.LFunctions.AnalyticLFunctionData
+error: Papers/arxiv_2509_20873/StechkinLemmas.lean:318:37: Invalid field `IsSelfDualOffZero`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.IsSelfDualOffZero`, so it is not possible to project the field `IsSelfDualOffZero` from an expression
+  d
+of type
+  TauCeti.LFunctions.AnalyticLFunctionData
+error: Papers/arxiv_2509_20873/StechkinLemmas.lean:346:37: Invalid field `IsSelfDualOffZero`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.IsSelfDualOffZero`, so it is not possible to project the field `IsSelfDualOffZero` from an expression
+  d
+of type
+  TauCeti.LFunctions.AnalyticLFunctionData
+error: Papers/arxiv_2509_20873/StechkinLemmas.lean:431:37: Invalid field `IsSelfDualOffZero`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.IsSelfDualOffZero`, so it is not possible to project the field `IsSelfDualOffZero` from an expression
+  d
+of type
+  TauCeti.LFunctions.AnalyticLFunctionData
+error: Papers/arxiv_2509_20873/StechkinLemmas.lean:467:37: Invalid field `IsSelfDualOffZero`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.IsSelfDualOffZero`, so it is not possible to project the field `IsSelfDualOffZero` from an expression
+  d
+of type
+  TauCeti.LFunctions.AnalyticLFunctionData
+error: Papers/arxiv_2509_20873/StechkinLemmas.lean:490:37: Invalid field `IsSelfDualOffZero`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.IsSelfDualOffZero`, so it is not possible to project the field `IsSelfDualOffZero` from an expression
+  d
+of type
+  TauCeti.LFunctions.AnalyticLFunctionData
+error: Papers/arxiv_2509_20873/StechkinLemmas.lean:553:37: Invalid field `IsSelfDualOffZero`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.IsSelfDualOffZero`, so it is not possible to project the field `IsSelfDualOffZero` from an expression
+  d
+of type
+  TauCeti.LFunctions.AnalyticLFunctionData
+✔ [9658/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.Composite (3.2s)
+✔ [9660/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Hecke.Stability (2.5s)
+✔ [9662/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.CoefficientFormula (3.2s)
+✔ [9664/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Eigenform (3.5s)
+✔ [9666/9736] Built TauCeti.NumberTheory.ModularForms.Petersson.Eigenbasis (5.4s)
+✔ [9668/9736] Built TauCeti.NumberTheory.ModularForms.LevelOne.DiscriminantEigenform (3.1s)
+✔ [9670/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Coefficient (3.2s)
+✔ [9672/9736] Built TauCeti.NumberTheory.ModularForms.HeckeSlash.Nebentypus.CoefficientCriterion (4.0s)
+✔ [9674/9736] Built TauCeti.NumberTheory.ModularForms.Conjugate (6.1s)
+✔ [9676/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.StrongMultiplicityOne.Basic (3.6s)
+✔ [9678/9736] Built PaperLib.NumberTheory.ModularForms.RamanujanTau (4.1s)
+✔ [9680/9736] Built TauCeti.NumberTheory.ModularForms.Petersson.Conjugate (2.8s)
+✔ [9682/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.OrthogonalBasis (3.0s)
+✔ [9684/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Conjugate (2.9s)
+✔ [9686/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Decomposition (3.7s)
+✔ [9688/9736] Built TauCeti.NumberTheory.ModularForms.LevelOne.Eigenbasis (4.5s)
+✔ [9690/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Fricke (3.9s)
+✔ [9692/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.FullEigenform (3.1s)
+✔ [9694/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Associated (3.1s)
+✔ [9696/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.SelfDual (2.7s)
+✔ [9698/9736] Built TauCeti.NumberTheory.ModularForms.AtkinLehner.Sign (4.1s)
+✔ [9700/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.BadPrime.Vanishing (3.0s)
+✔ [9702/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.BadPrime.Ramified (3.2s)
+✔ [9704/9736] Built TauCeti.NumberTheory.ModularForms.LFunction.Sign (2.8s)
+✔ [9706/9736] Built TauCeti.NumberTheory.ModularForms.LFunction.EulerProduct (3.4s)
+✔ [9708/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.BadPrime.AtkinLehner (3.4s)
+✔ [9710/9736] Built TauCeti.NumberTheory.ModularForms.LevelOne.Newform (2.9s)
+✔ [9712/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.Satake (3.6s)
+✔ [9714/9736] Built TauCeti.NumberTheory.ModularForms.Newforms.BadPrime.Classification (2.9s)
+✔ [9716/9736] Built PaperLib.NumberTheory.ModularForms.DeligneBound (4.0s)
+✔ [9718/9736] Built PaperLib.NumberTheory.ModularForms.SymmetricPower (6.1s)
+✔ [9720/9736] Built PaperLib.NumberTheory.ModularForms.SymmetricPowerAutomorphy (3.3s)
+✔ [9722/9736] Built PaperLib.NumberTheory.ModularForms.DeligneRamanujan (4.3s)
+✔ [9724/9736] Built PaperLib.NumberTheory.ModularForms.SymmetricPowerPillar (3.0s)
+✖ [9726/9736] Building Papers.arxiv_2509_20873.Defs (5.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2509_20873/Defs.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2509_20873/Defs.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2509_20873/Defs.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2509_20873/Defs.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2509_20873/Defs.setup.json --json
+error: Papers/arxiv_2509_20873/Defs.lean:48:33: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:49:76: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 2
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:50:33: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 3
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:50:69: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:53:28: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 2
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:53:68: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 4
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:61:34: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:62:77: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 2
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:63:34: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 3
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:63:70: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:66:32: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 2
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:66:72: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 4
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:78:46: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:84:70: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 2
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:91:27: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 3
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:91:63: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:100:30: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 2
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:100:70: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 4
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:115:25: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:122:34: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:127:36: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:129:59: Invalid field `lFunction_eq_LSeries`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.HasDirichletAgreement.lFunction_eq_LSeries`, so it is not possible to project the field `lFunction_eq_LSeries` from an expression
+  HeckeRing.GL2.Newform.symmPowerLData_one_hasDirichletAgreement f hk hχ
+of type
+  (f.symmPowerLData 1).HasDirichletAgreement
+error: Papers/arxiv_2509_20873/Defs.lean:378:34: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData m
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:388:34: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:393:55: Invalid field `lFunction_eq_LSeries`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.HasDirichletAgreement.lFunction_eq_LSeries`, so it is not possible to project the field `lFunction_eq_LSeries` from an expression
+  HeckeRing.GL2.Newform.symmPowerLData_one_hasDirichletAgreement f hk hχ
+of type
+  (f.symmPowerLData 1).HasDirichletAgreement
+error: Papers/arxiv_2509_20873/Defs.lean:448:43: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData m
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:474:38: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 2
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:477:78: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 2
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:488:41: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:489:38: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 3
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:500:25: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 3
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:500:61: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:512:6: Application type mismatch: The argument
+  DifferentiableAt.mul hL3_diff (DifferentiableAt.pow hL1_diff 2)
+has type
+  DifferentiableAt ℂ
+    (PaperLib.LSeries.lFunction (f.symmPowerLData 3) * PaperLib.LSeries.lFunction (f.symmPowerLData 1) ^ 2) s
+but is expected to have type
+  DifferentiableAt ℂ A s
+in the application
+  logDeriv_fun_mul s hA_ne (Finset.prod_ne_zero_iff.mpr hg_ne)
+    (DifferentiableAt.mul hL3_diff (DifferentiableAt.pow hL1_diff 2))
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  PaperLib.LSeries.lFunction ↦ 12
+  mulAux ↦ 26
+error: Papers/arxiv_2509_20873/Defs.lean:491:81: unsolved goals
+N : ℕ
+inst✝ : NeZero N
+hN : Squarefree N
+k : ℤ
+hk : 0 < k
+hkeven : Even k
+f : HeckeRing.GL2.Newform N k
+hχ : f.χ = 1
+s : ℂ
+hs : 1 < s.re
+hk2 : 2 ≤ k
+hL3_ne hL1_ne : sorry ≠ 0
+hL3_diff : DifferentiableAt ℂ (PaperLib.LSeries.lFunction (f.symmPowerLData 3)) s
+hL1_diff : DifferentiableAt ℂ (PaperLib.LSeries.lFunction (f.symmPowerLData 1)) s
+A : ℂ → ℂ := fun z ↦ sorry * sorry ^ 2
+g : ℕ → ℂ → ℂ := fun p z ↦ (1 - f.symmPowerCoeff 1 p * ↑p ^ (-z)) ^ 2
+P : ℂ → ℂ := fun z ↦ ∏ p ∈ N.primeFactors, g p z
+hg_ne : ∀ p ∈ N.primeFactors, g p s ≠ 0
+hg_diff : ∀ p ∈ N.primeFactors, DifferentiableAt ℂ (g p) s
+hA_ne : A s ≠ 0
+hf3 : auxLFunction f 3 = fun z ↦ A z * P z
+⊢ -logDeriv (fun z ↦ A z * P z) s =
+    -2 * logDeriv sorry s - logDeriv sorry s -
+      ∑ p ∈ N.primeFactors, 2 * ↑(Real.log ↑p) / (↑p ^ s * (f.symmPowerCoeff 1 p)⁻¹ - 1)
+error: Papers/arxiv_2509_20873/Defs.lean:535:42: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 2
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:536:38: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 4
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:549:75: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 2
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:550:56: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 4
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:537:80: unsolved goals
+N : ℕ
+inst✝ : NeZero N
+hN : Squarefree N
+k : ℤ
+hk : 0 < k
+hkeven : Even k
+f : HeckeRing.GL2.Newform N k
+hχ : f.χ = 1
+s : ℂ
+hs : 1 < s.re
+hk2 : 2 ≤ k
+hχ_ne : DirichletCharacter.LFunctionTrivChar N s ≠ 0
+hχ_diff : DifferentiableAt ℂ (DirichletCharacter.LFunctionTrivChar N) s
+hL2_ne : sorry ≠ 0
+hL2_diff : DifferentiableAt ℂ (PaperLib.LSeries.lFunction (f.symmPowerLData 2)) s
+hL4_ne : sorry ≠ 0
+hL4_diff : DifferentiableAt ℂ (PaperLib.LSeries.lFunction (f.symmPowerLData 4)) s
+A₁ : ℂ → ℂ := fun z ↦ DirichletCharacter.LFunctionTrivChar N z ^ 2 * sorry ^ 3
+A₂ : ℂ → ℂ := fun z ↦ A₁ z * sorry
+g : ℕ → ℂ → ℂ := fun p z ↦ (1 - f.symmPowerCoeff 1 p ^ 2 * ↑p ^ (-z)) ^ 3
+P : ℂ → ℂ := fun z ↦ ∏ p ∈ N.primeFactors, g p z
+hg_ne : ∀ p ∈ N.primeFactors, g p s ≠ 0
+hg_diff : ∀ p ∈ N.primeFactors, DifferentiableAt ℂ (g p) s
+hA₁_ne : A₁ s ≠ 0
+hA₁_diff : DifferentiableAt ℂ A₁ s
+hA₂_ne : A₂ s ≠ 0
+hf4 : auxLFunction f 4 = fun z ↦ A₂ z * P z
+⊢ -logDeriv (fun z ↦ A₂ z * P z) s =
+    -2 * logDeriv (DirichletCharacter.LFunctionTrivChar N) s - 3 * logDeriv sorry s - logDeriv sorry s -
+      ∑ p ∈ N.primeFactors, 3 * ↑(Real.log ↑p) / (↑p ^ (s + 1) - 1)
+error: Papers/arxiv_2509_20873/Defs.lean:667:38: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData m
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:707:55: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:729:51: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 1
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:730:42: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 3
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:759:52: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 2
+of type `AnalyticLFunctionData`
+error: Papers/arxiv_2509_20873/Defs.lean:760:42: Invalid field `lFunction`: The environment does not contain `TauCeti.LFunctions.AnalyticLFunctionData.lFunction`, so it is not possible to project the field `lFunction` from an expression
+  f.symmPowerLData 4
+of type `AnalyticLFunctionData`
+Some required targets logged failures:
+- Papers.arxiv_2509_20873.StechkinLemmas
+- Papers.arxiv_2509_20873.Defs
+error: build failed

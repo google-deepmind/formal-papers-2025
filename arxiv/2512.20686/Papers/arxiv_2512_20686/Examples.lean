@@ -1239,4 +1239,9 @@ theorem erratum_amax_trailing_sign :
   rw [hfloor, htail]
   norm_num
 
+-- Suppress false-positive `defsWithUnderscore` triggered by the `arxiv_2512_20686` namespace.
+attribute [nolint defsWithUnderscore]
+  hillHuntingtonRounding hillHuntingtonWinner hillHuntingtonState
+  hillHuntingtonSeq hillHuntingtonCount hillHuntingtonPrefix
+
 end Papers.arxiv_2512_20686

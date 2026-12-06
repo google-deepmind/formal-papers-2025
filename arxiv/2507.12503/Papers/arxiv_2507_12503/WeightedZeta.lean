@@ -18,11 +18,11 @@ public import Mathlib.RingTheory.PowerSeries.Derivative
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 
 /-!
-# Weighted Ihara Zeta Function, Eq. (5), and Jacobi Trace-Log Identity
+# Weighted Ihara Zeta Function, Eq. (6), and Jacobi Trace-Log Identity
 
 Formalizes the Section 3.1 weighted Ihara zeta function $z_X(u; \alpha)$ on primitive tailless
 non-backtracking cyclic equivalence classes `[C]`, the formal logarithmic-derivative identity
-Eq. (5), and the finite-matrix power-series Jacobi trace-log formula establishing
+Eq. (6), and the finite-matrix power-series Jacobi trace-log formula establishing
 $z_X(u; \alpha)^{-1} = \det(I - u B_\alpha)$ in `PowerSeries ℂ` under standard Lean axioms.
 
 ## Main declarations
@@ -33,7 +33,7 @@ $z_X(u; \alpha)^{-1} = \det(I - u B_\alpha)$ in `PowerSeries ℂ` under standard
 - **Weighted Ihara zeta series**: `weightedZetaInvSeries`, `weightedZetaSeries`,
   `multipliable_weightedZetaInvFactors`, `multipliable_weightedZetaFactors`,
   `weightedZetaSeries_mul_inv`.
-- **Logarithmic derivative (Eq. (5))**: `weightedCycleTraceSeries`,
+- **Logarithmic derivative (Eq. (6))**: `weightedCycleTraceSeries`,
   `X_mul_derivative_weightedZetaInvSeries`, `X_mul_derivative_weightedZetaSeries`.
 - **Jacobi trace-log & determinant identity**: `X_mul_derivative_det_one_sub_X_smul`,
   `weightedZetaInvSeries_eq_det`, `weightedZetaSeries_mul_det_eq_one`.
@@ -450,7 +450,7 @@ theorem weightedZetaInvSeries_mul_zeta {V : Type*} [Finite V] (G : Digraph V) (R
 
 end FormalZetaSeries
 
-/-! ### 3. Logarithmic Derivative Formula (Eq. (5)) -/
+/-! ### 3. Logarithmic Derivative Formula (Eq. (6)) -/
 
 section EqFive
 
@@ -463,7 +463,7 @@ private lemma pow_zmod_mul_val {R : ℕ} [NeZero R] {α : ℂ} (hR : α ^ R = 1)
     rw [Nat.cast_add, Nat.cast_one, add_mul, one_mul, pow_zmod_val_add hR, ih, Nat.succ_mul,
       pow_add]
 
-/-- Generating series $\sum_{k \ge 1} \sum_{r=0}^{R-1} \alpha^r n_{(k, r)} u^k$ of Eq. (5). -/
+/-- Generating series $\sum_{k \ge 1} \sum_{r=0}^{R-1} \alpha^r n_{(k, r)} u^k$ of Eq. (6). -/
 noncomputable def weightedCycleTraceSeries {V : Type*} [Fintype V] (G : Digraph V) (R : ℕ)
     [NeZero R] (α : ℂ) : PowerSeries ℂ :=
   PowerSeries.mk fun k ↦
@@ -506,7 +506,7 @@ private lemma finite_closedWalk_length_eq {V : Type*} [Finite V] (H : SimpleGrap
   change S.Finite
   rw [heq]; exact Set.finite_range _
 
-/-- Combinatorial cycle-class decomposition of the Eq. (5) trace sum for `1 ≤ n`:
+/-- Combinatorial cycle-class decomposition of the Eq. (6) trace sum for `1 ≤ n`:
 $\sum_{r=0}^{R-1} \alpha^r n_{(n, r)} = \sum_{[C]: |C| \mid n} |C| \alpha^{(n / |C|) r(C)}$. -/
 theorem weightedCycleTraceCoeff_eq_sum_primTaillessCycleClass {V : Type*} [Fintype V]
     (G : Digraph V) (R : ℕ) [NeZero R] {α : ℂ} (hR : α ^ R = 1) {n : ℕ} (hn : 1 ≤ n) :
@@ -748,7 +748,7 @@ private lemma derivative_prod {K : Type*} [CommRing K] {ι : Type*} [DecidableEq
     rw [Finset.erase_insert_of_ne hne, Finset.prod_insert (by simp [ha])]
     ring
 
-/-- Eq. (5) for `weightedZetaInvSeries`:
+/-- Eq. (6) for `weightedZetaInvSeries`:
 $u \frac{d}{du} z_X(u; \alpha)^{-1} = -(\sum_{k \ge 1}\sum_r \alpha^r n_{(k,r)} u^k)
 z_X(u; \alpha)^{-1}$. -/
 theorem X_mul_derivative_weightedZetaInvSeries {V : Type*} [Fintype V] (G : Digraph V) (R : ℕ)
@@ -849,7 +849,7 @@ theorem X_mul_derivative_weightedZetaInvSeries {V : Type*} [Fintype V] (G : Digr
     have hsum := Finset.mem_antidiagonal.mp hab
     rw [hcoeff_L ab.1 (by omega), hcoeff_P ab.2 (by omega)]
 
-/-- Eq. (5) for `weightedZetaSeries`:
+/-- Eq. (6) for `weightedZetaSeries`:
 $u \frac{d}{du} z_X(u; \alpha) = (\sum_{k \ge 1}\sum_r \alpha^r n_{(k,r)} u^k) z_X(u; \alpha)$. -/
 theorem X_mul_derivative_weightedZetaSeries {V : Type*} [Fintype V] (G : Digraph V) (R : ℕ)
     [NeZero R] {α : ℂ} (hR : α ^ R = 1) :

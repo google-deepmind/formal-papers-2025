@@ -30,9 +30,9 @@ Formalizes Section 2 of Nafar, Römer, and Xie (`arXiv:2512.15198v1`) on canonic
   `ValidMergeOperator.foldl_stepDominatesAt`).
 - Top-down layer compilation and MDD bridges (`compileTopDownStates_card_le`,
   `compileTopDownStates_eq_unrelaxed_of_card_le`, `ValidRelaxedLayers.toMDD`,
-  `ValidRelaxedLayers.toMDDWith`, `ValidRelaxedLayers.ofCompileTopDown`, `exactLayers`,
-  `ValidRelaxedLayers.isExact_of_eq`, `exactMDD`, `restrictMDD`,
-  `restrictMDD_isExact_of_card_le`).
+  `ValidRelaxedLayers.toSingleTargetMDD`, `ValidRelaxedLayers.toMDDWith`,
+  `ValidRelaxedLayers.ofCompileTopDown`, `exactLayers`, `ValidRelaxedLayers.isExact_of_eq`,
+  `exactMDD`, `restrictMDD`, `restrictMDD_isExact_of_card_le`).
 -/
 
 public section
@@ -585,13 +585,13 @@ theorem toMDDWith_layerWidth_eq [DecidableEq R] (VRL : ValidRelaxedLayers dp)
     (hInj : ∀ i : Fin (n + 1), Set.InjOn (nodeId i) (VRL.layers i)) (i : Fin (n + 1)) :
     (VRL.toMDDWith nodeId dom).layerWidth i = (VRL.layers i).card := by
   rw [MDD.layerWidth_def, toMDDWith, DPFormulation.buildMDD_nodes]
-  exact Finset.card_image_of_injOn (hInj i)
+  exact Finset.card_image_of_injOn (s := VRL.layers i) (hInj i)
 
 /-- Width bound for `VRL.toMDDWith`. -/
 theorem toMDDWith_width_le [DecidableEq R] (VRL : ValidRelaxedLayers dp)
     (nodeId : Fin (n + 1) → State → ℕ) (dom : Fin n → State → State → Bool) {W : ℕ}
     (hcard : ∀ i : Fin (n + 1), (VRL.layers i).card ≤ W) : (VRL.toMDDWith nodeId dom).width ≤ W :=
-  buildMDD_width_le dp nodeId _ hcard
+  buildMDD_width_le dp (layers := VRL.layers) nodeId _ hcard
 
 /-- Soundness of `VRL.toMDDWith` as a relaxed MDD when `dom` implies `StepDominatesAt` and covers
 every feasible transition in `VRL`. -/
@@ -743,7 +743,9 @@ theorem toMDDWith_path_reward_ge [AddLeftMono R] [AddRightMono R] [DecidableEq R
   rw [DPFormulation.objectiveFn_def]
   exact (hres ((dp.mem_feasibleSet_iff _).mp hx)).2
 
-/-- Canonical noncomputable relaxed MDD compiled from `VRL` using `idxOf` node IDs. -/
+/-- Canonical relational relaxed MDD compiled from `VRL` using `idxOf` node IDs, connecting each
+transition `t` to all step-dominating states in `VRL.layers k.succ`. See `toSingleTargetMDD` for
+single-target merged-node arc redirection. -/
 @[expose] noncomputable def toMDD (VRL : ValidRelaxedLayers dp) : MDD n Bool Rᵒᵈ :=
   @ValidRelaxedLayers.toMDDWith n State R _ _ _ dp (Classical.typeDecidableEq R) VRL
     (fun i s ↦ (VRL.layers i).toList.idxOf s)
@@ -784,6 +786,121 @@ theorem toMDD_path_reward_ge [AddLeftMono R] [AddRightMono R] (VRL : ValidRelaxe
   @ValidRelaxedLayers.toMDDWith_path_reward_ge n State R _ _ _ dp _ _
     (Classical.typeDecidableEq R) VRL _ _ (buildMDD_idxOf_injOn VRL.layers)
     (fun _ _ _ h ↦ @of_decide_eq_true _ (Classical.propDecidable _) h) p hx
+
+/-- Deterministic single-target state selector for `VRL` at layer transition `k`: preserves `t`
+verbatim whenever `t ∈ VRL.layers k.succ` (no spurious redirection for unmerged states), and
+otherwise selects a single step-dominating state in `VRL.layers k.succ`. -/
+noncomputable def singleTarget (VRL : ValidRelaxedLayers dp) (k : Fin n) (t : State) :
+    Option State :=
+  if t ∈ VRL.layers k.succ then some t
+  else @dite (Option State)
+    (∃ s' ∈ VRL.layers k.succ, dp.StepDominatesAt (k.1 + 1) t s')
+    (Classical.propDecidable _) (fun h ↦ some (Classical.choose h)) (fun _ ↦ none)
+
+private lemma singleTarget_mem_and_stepDom (VRL : ValidRelaxedLayers dp) (k : Fin n)
+    {t s' : State} (ht : VRL.singleTarget k t = some s') :
+    s' ∈ VRL.layers k.succ ∧ dp.StepDominatesAt (k.1 + 1) t s' := by
+  dsimp only [singleTarget] at ht
+  by_cases hmem : t ∈ VRL.layers k.succ
+  · rw [ite_eq_left hmem] at ht; cases ht
+    exact ⟨hmem, DPFormulation.StepDominatesAt.refl dp _ _⟩
+  · rw [ite_eq_right hmem] at ht
+    by_cases hex : ∃ s'' ∈ VRL.layers k.succ, dp.StepDominatesAt (k.1 + 1) t s''
+    · rw [dite_eq_left hex] at ht; cases ht; exact Classical.choose_spec hex
+    · rw [dite_eq_right hex] at ht; cases ht
+
+private lemma exists_singleTarget (VRL : ValidRelaxedLayers dp) (k : Fin n)
+    {s : State} (hs : s ∈ VRL.layers k.castSucc) {d : Bool} (hd : d ∈ dp.feasibleActions k s) :
+    ∃ s' ∈ VRL.layers k.succ, VRL.singleTarget k (dp.transition k s d) = some s' := by
+  dsimp only [singleTarget]
+  by_cases hmem : dp.transition k s d ∈ VRL.layers k.succ
+  · exact ⟨dp.transition k s d, hmem, ite_eq_left hmem⟩
+  · have hex : ∃ s' ∈ VRL.layers k.succ, dp.StepDominatesAt (k.1 + 1) (dp.transition k s d) s' :=
+      VRL.step_valid k s hs d hd
+    rw [ite_eq_right hmem, dite_eq_left hex]
+    exact ⟨Classical.choose hex, (Classical.choose_spec hex).1, rfl⟩
+
+/-- Single-target relaxed `MDD` compiled from `VRL`: redirects every feasible transition from
+layer `k` to a unique target state `VRL.singleTarget k (dp.transition k s d)` in
+`VRL.layers k.succ` (retaining unmerged transitions verbatim and redirecting merged nodes to a
+single target node, matching Algorithm 1 and Section 2). -/
+@[expose] noncomputable def toSingleTargetMDD (VRL : ValidRelaxedLayers dp) : MDD n Bool Rᵒᵈ :=
+  @ValidRelaxedLayers.toMDDWith n State R _ _ _ dp (Classical.typeDecidableEq R) VRL
+    (fun i s ↦ (VRL.layers i).toList.idxOf s)
+    (fun k t s' ↦ @decide (VRL.singleTarget k t = some s') (Classical.propDecidable _))
+
+/-- `VRL.toSingleTargetMDD` is a full-span MDD. -/
+theorem toSingleTargetMDD_isFull (VRL : ValidRelaxedLayers dp) : VRL.toSingleTargetMDD.IsFull :=
+  @ValidRelaxedLayers.toMDDWith_isFull n State R _ _ _ dp (Classical.typeDecidableEq R) VRL _ _
+
+/-- Layer width of `VRL.toSingleTargetMDD` equals `(VRL.layers i).card`. -/
+theorem toSingleTargetMDD_layerWidth_eq (VRL : ValidRelaxedLayers dp) (i : Fin (n + 1)) :
+    VRL.toSingleTargetMDD.layerWidth i = (VRL.layers i).card :=
+  @ValidRelaxedLayers.toMDDWith_layerWidth_eq n State R _ _ _ dp (Classical.typeDecidableEq R) VRL
+    _ _ (buildMDD_idxOf_injOn VRL.layers) i
+
+/-- Width bound for `VRL.toSingleTargetMDD`. -/
+theorem toSingleTargetMDD_width_le (VRL : ValidRelaxedLayers dp) {W : ℕ}
+    (hcard : ∀ i : Fin (n + 1), (VRL.layers i).card ≤ W) : VRL.toSingleTargetMDD.width ≤ W :=
+  @ValidRelaxedLayers.toMDDWith_width_le n State R _ _ _ dp (Classical.typeDecidableEq R) VRL
+    _ _ W hcard
+
+/-- Soundness of `VRL.toSingleTargetMDD` as a relaxed MDD for `dp`. -/
+theorem toSingleTargetMDD_isRelaxed [AddLeftMono R] [AddRightMono R] (VRL : ValidRelaxedLayers dp) :
+    VRL.toSingleTargetMDD.IsRelaxed dp.feasibleSet (OrderDual.toDual ∘ dp.objectiveFn) :=
+  @ValidRelaxedLayers.toMDDWith_isRelaxed n State R _ _ _ dp _ _
+    (Classical.typeDecidableEq R) VRL _ _
+    (fun _ _ _ h ↦ (VRL.singleTarget_mem_and_stepDom _
+      (@of_decide_eq_true _ (Classical.propDecidable _) h)).2)
+    fun k _ hs _ hd ↦ let ⟨s', hs', htar⟩ := VRL.exists_singleTarget k hs hd
+      ⟨s', hs', @decide_eq_true _ (Classical.propDecidable _) htar⟩
+
+/-- Every `r-t` path `p` in `VRL.toSingleTargetMDD` whose assignment lies in `dp.feasibleSet`
+has path weight at least `dp.objectiveFn (pathAssign p)`. -/
+theorem toSingleTargetMDD_path_reward_ge [AddLeftMono R] [AddRightMono R]
+    (VRL : ValidRelaxedLayers dp)
+    (p : Quiver.Path VRL.toSingleTargetMDD.rootNode VRL.toSingleTargetMDD.termNode)
+    (hx : VRL.toSingleTargetMDD.pathAssign VRL.toSingleTargetMDD_isFull p ∈ dp.feasibleSet) :
+    dp.objectiveFn (VRL.toSingleTargetMDD.pathAssign VRL.toSingleTargetMDD_isFull p) ≤
+      OrderDual.ofDual (p.addWeight VRL.toSingleTargetMDD.arcWeight) :=
+  @ValidRelaxedLayers.toMDDWith_path_reward_ge n State R _ _ _ dp _ _
+    (Classical.typeDecidableEq R) VRL _ _ (buildMDD_idxOf_injOn VRL.layers)
+    (fun _ _ _ h ↦ (VRL.singleTarget_mem_and_stepDom _
+      (@of_decide_eq_true _ (Classical.propDecidable _) h)).2) p hx
+
+/-- Single-target arc uniqueness: from any node in `VRL.toSingleTargetMDD`, each decision label
+has at most one outgoing arc (no multi-target branching on the same `(src, label)`). -/
+theorem toSingleTargetMDD_arcs_functional (VRL : ValidRelaxedLayers dp) (k : Fin n)
+    {a₁ a₂ : MDArc Bool Rᵒᵈ} (h₁ : a₁ ∈ VRL.toSingleTargetMDD.arcs k)
+    (h₂ : a₂ ∈ VRL.toSingleTargetMDD.arcs k)
+    (hsrc : a₁.src = a₂.src) (hlab : a₁.label = a₂.label) : a₁ = a₂ := by
+  rcases (@ValidRelaxedLayers.mem_toMDDWith_arcs_iff n State R _ _ _ dp
+    (Classical.typeDecidableEq R) VRL _ _ k a₁).mp h₁ with
+    ⟨s₁, hs₁, d₁, _, s'₁, _, htar₁, rfl⟩
+  rcases (@ValidRelaxedLayers.mem_toMDDWith_arcs_iff n State R _ _ _ dp
+    (Classical.typeDecidableEq R) VRL _ _ k a₂).mp h₂ with
+    ⟨s₂, hs₂, d₂, _, s'₂, _, htar₂, rfl⟩
+  have hs_eq : s₁ = s₂ := buildMDD_idxOf_injOn VRL.layers k.castSucc hs₁ hs₂ hsrc
+  have hd_eq : d₁ = d₂ := hlab
+  subst hs_eq; subst hd_eq
+  have ht₁ := @of_decide_eq_true _ (Classical.propDecidable _) htar₁
+  have ht₂ := @of_decide_eq_true _ (Classical.propDecidable _) htar₂
+  have hs'_eq : s'₁ = s'₂ := Option.some.inj (ht₁.symm.trans ht₂)
+  subst hs'_eq; rfl
+
+/-- Exact transition preservation: whenever `dp.transition k s d ∈ VRL.layers k.succ`, the unique
+outgoing arc in `VRL.toSingleTargetMDD` from `s` on label `d` targets `dp.transition k s d`. -/
+theorem toSingleTargetMDD_exact_transition_arc (VRL : ValidRelaxedLayers dp) (k : Fin n)
+    {s : State} (hs : s ∈ VRL.layers k.castSucc) {d : Bool} (hd : d ∈ dp.feasibleActions k s)
+    (hmem : dp.transition k s d ∈ VRL.layers k.succ) :
+    ⟨(VRL.layers k.castSucc).toList.idxOf s,
+      (VRL.layers k.succ).toList.idxOf (dp.transition k s d),
+      d, OrderDual.toDual (dp.reward k s d)⟩ ∈ VRL.toSingleTargetMDD.arcs k := by
+  refine (@ValidRelaxedLayers.mem_toMDDWith_arcs_iff n State R _ _ _ dp
+    (Classical.typeDecidableEq R) VRL _ _ k _).mpr
+    ⟨s, hs, d, hd, dp.transition k s d, hmem, ?_, rfl⟩
+  exact @decide_eq_true _ (Classical.propDecidable _)
+    (by dsimp only [singleTarget]; rw [ite_eq_left hmem])
 
 /-- Exactness of `VRL.toMDDWith` when no non-exact transition arcs are added at intermediate
 layers. -/
@@ -888,6 +1005,38 @@ theorem ofCompileTopDown_isRelaxed_and_width_le_of_merge [AddLeftMono R] [AddRig
       (ofCompileTopDown dp W relax hstep terminalState).toMDD.width ≤ W :=
   ⟨ofCompileTopDown_isRelaxed dp W relax _ terminalState,
     ofCompileTopDown_width_le dp W relax _ terminalState hW hcard⟩
+
+/-- `ofCompileTopDown` induces a single-target relaxed MDD for `dp`. -/
+theorem ofCompileTopDown_toSingleTargetMDD_isRelaxed [AddLeftMono R] [AddRightMono R] :
+    (ofCompileTopDown dp W relax hstep terminalState).toSingleTargetMDD.IsRelaxed
+      dp.feasibleSet (OrderDual.toDual ∘ dp.objectiveFn) :=
+  (ofCompileTopDown dp W relax hstep terminalState).toSingleTargetMDD_isRelaxed
+
+/-- Width bound for `(ofCompileTopDown ...).toSingleTargetMDD`. -/
+theorem ofCompileTopDown_toSingleTargetMDD_width_le (hW : 1 ≤ W)
+    (hcard : ∀ L, (relax L).card ≤ W) :
+    (ofCompileTopDown dp W relax hstep terminalState).toSingleTargetMDD.width ≤ W := by
+  refine toSingleTargetMDD_width_le _ fun i ↦ ?_; dsimp only [ofCompileTopDown]
+  by_cases hlt : i.1 < n
+  · rw [dite_eq_left hlt]
+    exact dp.compileTopDownStates_card_le W hW relax hcard i.1 (Nat.le_of_lt hlt)
+  · rw [dite_eq_right hlt, Finset.card_singleton]; exact hW
+
+/-- Soundness, width bound, and single-target arc uniqueness for
+`(ofCompileTopDown ...).toSingleTargetMDD` driven by a valid merge operator `merge`. -/
+theorem ofCompileTopDown_toSingleTargetMDD_isRelaxed_and_width_le_of_merge
+    [AddLeftMono R] [AddRightMono R] (hW : 1 ≤ W) (merge : State → State → State)
+    (hmerge : dp.ValidMergeOperator merge)
+    (hrelax : ∀ (L : Finset State), W < L.card → ∀ s ∈ L,
+      s ∈ relax L ∨ ∃ (u : State) (rest : List State),
+        (∀ t ∈ u :: rest, t ∈ L) ∧ s ∈ u :: rest ∧ rest.foldl merge u ∈ relax L)
+    (hcard : ∀ L, (relax L).card ≤ W) :
+    let hstep := step_valid_of_validMergeOperator dp W relax merge hmerge hrelax
+    (ofCompileTopDown dp W relax hstep terminalState).toSingleTargetMDD.IsRelaxed
+        dp.feasibleSet (OrderDual.toDual ∘ dp.objectiveFn) ∧
+      (ofCompileTopDown dp W relax hstep terminalState).toSingleTargetMDD.width ≤ W :=
+  ⟨ofCompileTopDown_toSingleTargetMDD_isRelaxed dp W relax _ terminalState,
+    ofCompileTopDown_toSingleTargetMDD_width_le dp W relax _ terminalState hW hcard⟩
 end CompileTopDownVRL
 end ValidRelaxedLayers
 

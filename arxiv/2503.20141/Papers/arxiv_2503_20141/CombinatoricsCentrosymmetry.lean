@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miriam Manoel, Leandro Nery, "On affine
-   homogeneous polynomial centrosymmetric matrices", arXiv:2503.20141,
+   homogeneous polynomial centrosymmetric matrices", arXiv:2503.20141v1,
    https://arxiv.org/abs/2503.20141. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,13 +43,13 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `centrosymetric_matrices.tex` (`arXiv:2503.20141`):
-* Section 2, Eq. `\label{eq: polynomial equation}`: `linAction2x2_sub_self_homogPolyOfVec`.
-* Section 3, Lemma 3.1 (`\label{lemma: pStifel}`, Eq. `\label{stiffel}`):
-  `pStifel_relation`.
+Corresponds to `centrosymetric_matrices.tex` (`arXiv:2503.20141v1`):
+* Section 2, Eq. (4) (lines 194–196): `linAction2x2_sub_self_homogPolyOfVec`.
+* Section 3, Lemma 3.1, Eq. (5) (lines 210–215):
+  `pStifel_relation`, `counterexample_pStifel_lt`.
 * Section 3, Lemma 3.2: `alternating_choose_sum_eq_neg_one`,
   `alternating_choose_sum_eq_zero`, `dnaSecondSum_eq_ite`.
-* Section 3, unlabelled Theorem 3.3: `dnaMatrix_col_sum`.
+* Section 3, Theorem 3.3: `dnaMatrix_col_sum`.
 * Section 3, Theorem 3.4: `dnaMatrix_isCentrosymmetric`.
 -/
 
@@ -122,6 +122,16 @@ theorem pStifel_relation (p n k : ℕ) (hp : p ≤ n) :
       ring
     have hnp : n - p = (n - (p + 1)) + 1 := by omega
     rw [hq1, hq2, Nat.add_comm, ← zBinom_succ_succ, ← hnp]
+
+/-- Boundary counterexample for Lemma 3.1 (`pStifel_relation`) without `p ≤ n`: at
+`(p, n, k) = (2, 1, 1)`, `Nat.choose 1 1 = 1`, whereas with `Nat` subtraction `1 - 2 = 0`
+the right-hand side evaluates to `2` (and under the Definition 1.1 convention
+`\binom{-1}{q} = 0` it evaluates to `0`). -/
+theorem counterexample_pStifel_lt :
+    (1 : ℕ).choose 1 ≠
+      ∑ i ∈ Finset.range (2 + 1),
+        (2 : ℕ).choose i * zBinom (1 - 2) ((1 : ℤ) - (2 - i)) := by
+  simp [Finset.sum_range_succ, zBinom_def]
 
 end PStifel
 

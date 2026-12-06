@@ -41,7 +41,7 @@ segmentable fails for `|R| = 0, 1, 2` when some edges lie on no admissible path 
 `segmentDecomposition_of_card_ramified_le_two`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_15677
 

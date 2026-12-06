@@ -25,38 +25,37 @@ Vandermonde decomposition $C = C' + C''$.
 ## Main declarations
 
 - **Quartic and cubic rate polynomials**:
-  - `Papers.«arxiv-2512.10085».lambdaZero`, `Papers.«arxiv-2512.10085».quarticQ`,
-    `Papers.«arxiv-2512.10085».lambdaQ`,
-    `Papers.«arxiv-2512.10085».lambdaQ_spec`, `Papers.«arxiv-2512.10085».quarticQ_min_on_nonneg`.
-  - `Papers.«arxiv-2512.10085».cubicR`, `Papers.«arxiv-2512.10085».lambdaR`,
-    `Papers.«arxiv-2512.10085».lambdaR_spec`,
-    `Papers.«arxiv-2512.10085».cubicR_min_on_nonneg`,
-    `Papers.«arxiv-2512.10085».cubicR_lambdaR_exact`.
+  - `Papers.arxiv_2512_10085.lambdaZero`, `Papers.arxiv_2512_10085.quarticQ`,
+    `Papers.arxiv_2512_10085.lambdaQ`,
+    `Papers.arxiv_2512_10085.lambdaQ_spec`, `Papers.arxiv_2512_10085.quarticQ_min_on_nonneg`.
+  - `Papers.arxiv_2512_10085.cubicR`, `Papers.arxiv_2512_10085.lambdaR`,
+    `Papers.arxiv_2512_10085.lambdaR_spec`,
+    `Papers.arxiv_2512_10085.cubicR_min_on_nonneg`,
+    `Papers.arxiv_2512_10085.cubicR_lambdaR_exact`.
 - **Linear recurrence spectral majorization**:
-  - `Papers.«arxiv-2512.10085».recurrenceConstants`,
-    `Papers.«arxiv-2512.10085».recurrence_spectral_majorization`,
-    `Papers.«arxiv-2512.10085».recurrenceConstants_zero_im`,
-    `Papers.«arxiv-2512.10085».recurrenceConstants_zero_re_pos`.
+  - `Papers.arxiv_2512_10085.recurrenceConstants`,
+    `Papers.arxiv_2512_10085.recurrence_spectral_majorization`,
+    `Papers.arxiv_2512_10085.recurrenceConstants_zero_im`,
+    `Papers.arxiv_2512_10085.recurrenceConstants_zero_re_pos`.
 - **Main large deviation theorems**:
-  - `Papers.«arxiv-2512.10085».teoQConstants`, `Papers.«arxiv-2512.10085».teoQConstants_eq_add`,
-    `Papers.«arxiv-2512.10085».teoQ`, `Papers.«arxiv-2512.10085».teoQ_psi_le_one`,
-    `Papers.«arxiv-2512.10085».teoQ_q_one`.
-  - `Papers.«arxiv-2512.10085».teoR_bound`, `Papers.«arxiv-2512.10085».teoR`,
-    `Papers.«arxiv-2512.10085».teoR_psi_le_one`.
+  - `Papers.arxiv_2512_10085.teoQConstants`, `Papers.arxiv_2512_10085.teoQConstants_eq_add`,
+    `Papers.arxiv_2512_10085.teoQ`, `Papers.arxiv_2512_10085.teoQ_psi_le_one`,
+    `Papers.arxiv_2512_10085.teoQ_q_one`.
+  - `Papers.arxiv_2512_10085.teoR_bound`, `Papers.arxiv_2512_10085.teoR`,
+    `Papers.arxiv_2512_10085.teoR_psi_le_one`.
 
 ## Source correspondence
 
-- Section 3.1, Theorem `\label{teoQ}` and eq. `\label{main}` (`2021-06-25.tex`, lines 350–366):
+- Section 3.1, Theorem 1 and Eq. (2) (`2021-06-25.tex`, lines 350–366):
   `lambdaZero`, `quarticQ`, `lambdaQ`, `teoQConstants`, `teoQ`, `teoQ_psi_le_one`, `teoQ_q_one`.
-- Section 3.1, Remark (`2021-06-25.tex`, lines 368–376) and Section 4.2 (`lines 914–960`,
+- Section 3.1, Remark 1 (`2021-06-25.tex`, lines 368–376) and Section 4.2 (`lines 914–960`,
   `1013–1025`): `recurrenceConstants`, `recurrence_spectral_majorization`,
   `recurrenceConstants_zero_re_pos`, `teoQConstants_eq_add`.
-- Section 3.1, Theorem `\label{teoR}`, eqs. `\label{explicit1}` and `\label{apply}`, and Remarks
-  (`2021-06-25.tex`, lines 390–450): `cubicR`, `lambdaR`, `teoR_bound`, `teoR`,
-  `teoR_psi_le_one`, `cubicR_lambdaR_exact`.
+- Section 3.1, Theorem 2, Eqs. (5)–(6), and Remarks 2–4 (`2021-06-25.tex`, lines 390–450):
+  `cubicR`, `lambdaR`, `teoR_bound`, `teoR`, `teoR_psi_le_one`, `cubicR_lambdaR_exact`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_10085
 
@@ -67,6 +66,7 @@ open scoped BigOperators ENNReal NNReal ProbabilityTheory
 
 /-- Upper endpoint $\lambda_0 = \epsilon / (p^* (1 + 2 \mu_1))$ of the MGF interpolation interval
 in Theorems 1 and 2. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lambdaZero (eps pStar mu1 : ℝ) : ℝ :=
   eps / (pStar * (1 + 2 * mu1))
 
@@ -86,6 +86,7 @@ theorem lambdaZero_pos {eps pStar mu1 : ℝ} (heps : 0 < eps) (hpStar : 0 < pSta
 /-- Quartic rate polynomial
 $Q(\lambda) = -\epsilon \lambda + p^* ((\theta_0 + \mu_1) \lambda^2 +
 (\theta_0 \mu_1 + \kappa_0) \lambda^3 + \theta_0 \kappa_0 \lambda^4)$. -/
+@[expose, nolint defsWithUnderscore]
 def quarticQ (eps pStar theta0 mu1 kappa0 lam : ℝ) : ℝ :=
   -eps * lam +
     pStar * ((theta0 + mu1) * lam ^ 2 + (theta0 * mu1 + kappa0) * lam ^ 3 +
@@ -113,6 +114,7 @@ theorem quarticQ_eq_factored (eps pStar theta0 mu1 kappa0 lam : ℝ) :
 
 /-- First derivative $Q'(\lambda) = -\epsilon + p^* (2(\theta_0 + \mu_1)\lambda +
 3(\theta_0 \mu_1 + \kappa_0)\lambda^2 + 4\theta_0\kappa_0\lambda^3)$ of `quarticQ`. -/
+@[nolint defsWithUnderscore]
 def quarticQDeriv (eps pStar theta0 mu1 kappa0 lam : ℝ) : ℝ :=
   -eps +
     pStar * (2 * (theta0 + mu1) * lam + 3 * (theta0 * mu1 + kappa0) * lam ^ 2 +
@@ -178,6 +180,7 @@ lemma existsUnique_quarticQDeriv_root {eps pStar theta0 mu1 kappa0 : ℝ}
 /-- Unique positive minimizer $\lambda_Q = \arg\min_{0 < \lambda \le \lambda_0} Q(\lambda)$ of
 `quarticQ` when $\epsilon > 0$, $p^* > 0$, $\theta_0 > 1/2$, $\mu_1 \ge 0$, and $\kappa_0 \ge 0$
 (defaulting to `0` outside this domain). -/
+@[nolint defsWithUnderscore]
 noncomputable def lambdaQ (eps pStar theta0 mu1 kappa0 : ℝ) : ℝ := by
   classical
   exact if h : 0 < eps ∧ 0 < pStar ∧ 1 / 2 < theta0 ∧ 0 ≤ mu1 ∧ 0 ≤ kappa0 then
@@ -278,6 +281,7 @@ theorem lambdaQ_spec {eps pStar theta0 mu1 kappa0 : ℝ}
 /-- Cubic rate polynomial
 $R(\lambda) = -\epsilon \lambda + p^* ((\theta_0 + \kappa_1) \lambda^2 +
 \theta_0 \kappa_1 \lambda^3)$. -/
+@[expose, nolint defsWithUnderscore]
 def cubicR (eps pStar theta0 kappa1 lam : ℝ) : ℝ :=
   -eps * lam + pStar * ((theta0 + kappa1) * lam ^ 2 + theta0 * kappa1 * lam ^ 3)
 
@@ -299,7 +303,8 @@ theorem cubicR_eq_homogeneousCubic (eps pStar theta0 kappa1 lam : ℝ) :
 
 /-- Explicit positive minimizer $\lambda_R = \epsilon /
 (\sqrt{(p^* (\theta_0 + \kappa_1))^2 + 3 p^* \theta_0 \kappa_1 \epsilon} +
-p^* (\theta_0 + \kappa_1))$ of `cubicR` on $[0, \infty)$ (Remark in Section 3.1). -/
+p^* (\theta_0 + \kappa_1))$ of `cubicR` on $[0, \infty)$ (Remark 3 in Section 3.1). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def lambdaR (eps pStar theta0 kappa1 : ℝ) : ℝ :=
   eps /
     (Real.sqrt ((pStar * (theta0 + kappa1)) ^ 2 + 3 * pStar * theta0 * kappa1 * eps) +
@@ -451,6 +456,7 @@ theorem cubic_denom_ne {a : ℝ} (ha0 : a ≠ 0) (ha1 : a ≠ 1) :
 
 /-- Vandermonde constants vector $C = V(z)^{-1} I$ associated with gap $q$, recurrence parameter
 $d$, and initial real values $x_0, \dots, x_{q-1}$, where $z = \mathrm{clusterRoots}(q, d)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def recurrenceConstants (q : ℕ) (d : ℝ) (x : ℕ → ℝ) : Fin q → ℂ :=
   (colVandermonde (clusterRoots q d))⁻¹ *ᵥ fun i : Fin q ↦ (x i : ℂ)
 
@@ -480,7 +486,7 @@ theorem recurrenceConstants_one {d : ℝ} (hd : 0 < d) (x : ℕ → ℝ) :
   have h := sum_recurrenceConstants_mul_pow_eq le_rfl hd x 0
   simpa [Fin.sum_univ_one] using h
 
-/-- Spectral majorization for linear recurrences (eq. `geral`, Section 4.2): if $q \ge 1$,
+/-- Spectral majorization for linear recurrences (Eq. (12), Section 4.2): if $q \ge 1$,
 $d > 0$, and $x : \mathbb{N} \to \mathbb{R}$ satisfies $x_n \le x_{n-1} + d x_{n-q}$ for all
 $n \ge q$, then for every $n \in \mathbb{N}$ the spectral sum $\sum_{j=0}^{q-1} C_j z_j^n$ is real
 and dominates $x_n$. -/
@@ -777,6 +783,7 @@ private lemma one_le_integral_exp_countPrefix {α : Type*} [MeasurableSpace α]
   rwa [integral_const, probReal_univ, smul_eq_mul, mul_one] at hmono
 
 /-- Optimal exponential tilt $\lambda_Q$ for $(P, A, q, \psi)$ at excess drift scale $\delta$. -/
+@[nolint defsWithUnderscore]
 noncomputable def teoQLambda {α : Type*} [MeasurableSpace α]
     (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) (ψ δ : ℝ) : ℝ :=
   let pStar := ψ * P.real A
@@ -784,16 +791,18 @@ noncomputable def teoQLambda {α : Type*} [MeasurableSpace α]
   let lam0 := lambdaZero δ pStar mu1
   lambdaQ δ pStar (thetaParam lam0) mu1 (kappaZero P A q lam0)
 
-/-- Recurrence parameter $d = p^* (e^{\lambda_Q} - 1) M(\lambda_Q)$ in Theorem `\label{teoQ}`. -/
+/-- Recurrence parameter $d = p^* (e^{\lambda_Q} - 1) M(\lambda_Q)$ in Theorem 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def teoQRecurrenceParam {α : Type*} [MeasurableSpace α]
     (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) (ψ δ : ℝ) : ℝ :=
   let lq := teoQLambda P A q ψ δ
   (ψ * P.real A) * (Real.exp lq - 1) * residualMGF P A q lq
 
-/-- Vandermonde constants $C_0, \dots, C_{q-1} \in \mathbb{C}$ in Theorem `\label{teoQ}`,
+/-- Vandermonde constants $C_0, \dots, C_{q-1} \in \mathbb{C}$ in Theorem 1,
 defined by $C = V(z)^{-1} I$ where $z_0, \dots, z_{q-1}$ are the roots of
 $z^q - z^{q-1} - d$ with $d = p^* (e^{\lambda_Q} - 1) M(\lambda_Q)$ and
 $I_m = \mathbb{E}[e^{\lambda_Q N_m}]$ ($0 \le m < q$). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def teoQConstants {α : Type*} [MeasurableSpace α]
     (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) (ψ eps : ℝ) : Fin q → ℂ :=
   let epsEff := eps - (ψ * P.real A - P.real A)
@@ -811,7 +820,7 @@ theorem teoQConstants_def {α : Type*} [MeasurableSpace α]
 
 /-- Decomposition $C = C' + C''$ of `teoQConstants` into the geometric-initial-condition vector
 $C' = V(z)^{-1} I'$ ($I'_i = x_1^i$) and the correlation remainder $C'' = V(z)^{-1} (I - I')$
-(Remark in Section 3.1 and eqs. `\label{const1=}`–`\label{const2bound}` in Section 4.2). -/
+(Remark 1 in Section 3.1 and Eqs. (14)–(18) in Section 4.2). -/
 theorem teoQConstants_eq_add {α : Type*} [MeasurableSpace α]
     (P : Measure (ℕ → α)) (A : Set (ℕ → α)) (q : ℕ) (ψ eps : ℝ) :
     let epsEff := eps - (ψ * P.real A - P.real A)
@@ -830,8 +839,9 @@ theorem teoQConstants_eq_add {α : Type*} [MeasurableSpace α]
     simp
   rw [hvec, Matrix.mulVec_add]
 
-/-- Secondary-root spectral sum $\sum_{i=1}^{q-1} C_i z_i^n$ appearing in eq. `\label{main}`
-of Theorem `\label{teoQ}`. -/
+/-- Secondary-root spectral sum $\sum_{i=1}^{q-1} C_i z_i^n$ appearing in Eq. (2)
+of Theorem 1. -/
+@[nolint defsWithUnderscore]
 noncomputable def secondarySpectralSum {q : ℕ} (hq : 1 ≤ q) (d : ℝ)
     (C : Fin q → ℂ) (n : ℕ) : ℂ :=
   ∑ i : Fin (q - 1), C ⟨(i : ℕ) + 1, by omega⟩ * (clusterRoots q d ⟨(i : ℕ) + 1, by omega⟩) ^ n
@@ -951,7 +961,7 @@ private theorem teoQ_of_sub_le {α : Type*} [MeasurableSpace α]
           secSum.re * Real.exp (-lq * (p + eps) * (n : ℝ)) :=
       add_le_add_left (mul_le_mul_of_nonneg_left hdom hC0_re.le) _
 
-/-- **Theorem 1 (`\label{teoQ}`, eq. `\label{main}`)**: large deviation upper bound for a
+/-- **Theorem 1 (Eq. (2))**: large deviation upper bound for a
 stationary $\Psi(q)$-process $(X_n)_{n \in \mathbb{N}}$ with invariant probability measure `P` and
 positive-measure target event `A`. Setting $p = \mathbb{P}(A)$, $p^* = \psi p$,
 $\tilde{\epsilon} = \epsilon - (p^* - p) > 0$, $\lambda_0 = \tilde{\epsilon} / (p^*(1 + 2\mu_1))$,
@@ -991,7 +1001,7 @@ theorem teoQ {α : Type*} [MeasurableSpace α]
   teoQ_of_sub_le hstat hA hApos hq hpsi hfin heps le_rfl hint0 n
 
 /-- Unshifted specialization of `teoQ` when $\Psi(q) \le 1$ (so $p^* \le p$): for every
-$\epsilon > 0$ and $n \in \mathbb{N}$, eq. `\label{main}` holds with the unshifted quartic
+$\epsilon > 0$ and $n \in \mathbb{N}$, Eq. (2) holds with the unshifted quartic
 polynomial $Q(\lambda)$ and $\lambda_0 = \epsilon / (p^*(1 + 2\mu_1))$. -/
 theorem teoQ_psi_le_one {α : Type*} [MeasurableSpace α]
     {P : Measure (ℕ → α)} [IsProbabilityMeasure P]
@@ -1203,7 +1213,7 @@ theorem teoR_bound {α : Type*} [MeasurableSpace α]
     nlinarith
   exact ⟨hstep1, hstep2, hstep3, hstep4⟩
 
-/-- **Theorem 2 (`\label{teoR}`, eqs. `\label{explicit1}` and `\label{apply}`)**: cubic comparison
+/-- **Theorem 2 (Eqs. (5) and (6))**: cubic comparison
 and explicit algebraic upper bounds on the large deviation rate exponent in `teoQ`, with
 $\tilde{\epsilon} = \epsilon - (p^* - p) > 0$. -/
 theorem teoR {α : Type*} [MeasurableSpace α]

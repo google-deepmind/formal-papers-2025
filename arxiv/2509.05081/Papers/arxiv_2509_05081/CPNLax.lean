@@ -37,7 +37,7 @@ Tartaglino-Mazzucchelli (`arXiv:2509.05081v1`):
 
 ## Source correspondence
 
-Corresponds to Section 2.1 (`\label{sec:CPN_review}`, lines 1010–1071) of
+Corresponds to Section 2.1 (lines 1010–1071) of
 `current_draft.tex`.
 -/
 

@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shengyu Li, Zhigang Wang, "Combinatorial
-   Calabi flow for ideal circle pattern", arXiv:2501.01678, https://arxiv.org/abs/2501.01678,
+   Calabi flow for ideal circle pattern", arXiv:2501.01678v1, https://arxiv.org/abs/2501.01678,
    DOI: https://doi.org/10.1007/s12220-025-01993-7. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,36 +22,36 @@ import Mathlib.Analysis.Convex.Deriv
 /-!
 # Bobenko--Springborn Characterization of Ideal Circle Pattern Curvatures (Theorem A)
 
-This module proves Theorem A (Bobenko--Springborn, `\label{T-1-1}` in Shengyu Li and Zhigang
-Wang, *Combinatorial Calabi flow for ideal circle pattern*, `arXiv:2501.01678`) in both
-hyperbolic and Euclidean background geometries, under standard Lean axioms.
+This module proves Theorem A (Bobenko--Springborn in Shengyu Li and Zhigang Wang,
+*Combinatorial Calabi flow for ideal circle pattern*, `arXiv:2501.01678v1`) in both hyperbolic and
+Euclidean background geometries, under standard Lean axioms.
 
 ## Main declarations
 
-* `Papers.«arxiv-2501.01678».hyperIdealCurvatureU_injOn`,
-  `Papers.«arxiv-2501.01678».hyperIdealCurvature_injOn`,
-  `Papers.«arxiv-2501.01678».hyperIdealCurvature_mem_hyperAttainable`,
-  `Papers.«arxiv-2501.01678».existsUnique_u_hyperIdealCurvatureU_eq`,
-  `Papers.«arxiv-2501.01678».existsUnique_radius_hyperIdealCurvature_eq`,
-  `Papers.«arxiv-2501.01678».existsUnique_producesHyperIdealMetric`,
-  `Papers.«arxiv-2501.01678».mem_image_hyperIdealCurvature_iff`,
-  `Papers.«arxiv-2501.01678».hyperIdealCurvature_image_eq`.
-* `Papers.«arxiv-2501.01678».euclidIdealCurvatureU_eq_iff_exists_add_const`,
-  `Papers.«arxiv-2501.01678».euclidIdealCurvature_eq_iff_exists_pos_smul`,
-  `Papers.«arxiv-2501.01678».euclidIdealCurvatureU_injOn_hyperplane`,
-  `Papers.«arxiv-2501.01678».euclidIdealCurvature_mem_euclidAttainable`,
-  `Papers.«arxiv-2501.01678».existsUnique_u_euclidIdealCurvatureU_eq_on_hyperplane`,
-  `Papers.«arxiv-2501.01678».exists_radius_euclidIdealCurvature_eq`,
-  `Papers.«arxiv-2501.01678».existsUnique_radius_euclidIdealCurvature_eq_of_sum_log_eq`,
-  `Papers.«arxiv-2501.01678».exists_producesEuclidIdealMetric`,
-  `Papers.«arxiv-2501.01678».mem_image_euclidIdealCurvature_iff`,
-  `Papers.«arxiv-2501.01678».euclidIdealCurvature_image_eq`.
-* `Papers.«arxiv-2501.01678».bobenko_springborn`.
+* `Papers.arxiv_2501_01678.hyperIdealCurvatureU_injOn`,
+  `Papers.arxiv_2501_01678.hyperIdealCurvature_injOn`,
+  `Papers.arxiv_2501_01678.hyperIdealCurvature_mem_hyperAttainable`,
+  `Papers.arxiv_2501_01678.existsUnique_u_hyperIdealCurvatureU_eq`,
+  `Papers.arxiv_2501_01678.existsUnique_radius_hyperIdealCurvature_eq`,
+  `Papers.arxiv_2501_01678.existsUnique_producesHyperIdealMetric`,
+  `Papers.arxiv_2501_01678.mem_image_hyperIdealCurvature_iff`,
+  `Papers.arxiv_2501_01678.hyperIdealCurvature_image_eq`.
+* `Papers.arxiv_2501_01678.euclidIdealCurvatureU_eq_iff_exists_add_const`,
+  `Papers.arxiv_2501_01678.euclidIdealCurvature_eq_iff_exists_pos_smul`,
+  `Papers.arxiv_2501_01678.euclidIdealCurvatureU_injOn_hyperplane`,
+  `Papers.arxiv_2501_01678.euclidIdealCurvature_mem_euclidAttainable`,
+  `Papers.arxiv_2501_01678.existsUnique_u_euclidIdealCurvatureU_eq_on_hyperplane`,
+  `Papers.arxiv_2501_01678.exists_radius_euclidIdealCurvature_eq`,
+  `Papers.arxiv_2501_01678.existsUnique_radius_euclidIdealCurvature_eq_of_sum_log_eq`,
+  `Papers.arxiv_2501_01678.exists_producesEuclidIdealMetric`,
+  `Papers.arxiv_2501_01678.mem_image_euclidIdealCurvature_iff`,
+  `Papers.arxiv_2501_01678.euclidIdealCurvature_image_eq`.
+* `Papers.arxiv_2501_01678.bobenko_springborn`.
 
 ## Source correspondence
 
-Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678`):
-* Section 1.2 (`Theorem A`, `\label{T-1-1}`, `\label{E-1-1}`, `\label{E-1-2}`, `\label{12}`):
+Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678v1`):
+* Section 1.2 (`Theorem A`, Eq. (1.1), Eq. (1.2), Eq. (1.3)):
   all declarations in this file.
 -/
 
@@ -475,7 +475,7 @@ theorem hyperIdealCurvature_injOn {T : TriangulatedSurface V} {Θ : Sym2 V → �
   exact hr
 
 /-- Every curvature vector in the image of `RadiusDom V` under `hyperIdealCurvature T Θ` is
-hyperbolic attainable (`\label{E-1-1}` and `\label{E-1-2}`). -/
+hyperbolic attainable (Eq. (1.1) and Eq. (1.2)). -/
 theorem hyperIdealCurvature_mem_hyperAttainable {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
     (hΘ : IsIdealAngleCond T Θ) {r : V → ℝ} (hr : r ∈ RadiusDom V) :
     IsHyperAttainable T Θ (hyperIdealCurvature T Θ r) := by
@@ -599,7 +599,7 @@ theorem euclidIdealCurvatureU_injOn_hyperplane {T : TriangulatedSurface V} {Θ :
   ext i; simp [hc0]
 
 /-- Every curvature vector in the image of `RadiusDom V` under `euclidIdealCurvature T Θ` is
-Euclidean attainable (`\label{E-1-1}` and `\label{12}`). -/
+Euclidean attainable (Eq. (1.1) and Eq. (1.3)). -/
 theorem euclidIdealCurvature_mem_euclidAttainable {T : TriangulatedSurface V} {Θ : Sym2 V → ℝ}
     (hΘ : IsIdealAngleCond T Θ) {r : V → ℝ} (_hr : r ∈ RadiusDom V) :
     IsEuclidAttainable T Θ (euclidIdealCurvature T Θ r) := by
@@ -678,7 +678,7 @@ theorem euclidIdealCurvature_image_eq {T : TriangulatedSurface V} {Θ : Sym2 V �
 
 end EuclideanTheorem
 
-/-! ### 4. Combined Theorem A (Bobenko--Springborn, `\label{T-1-1}`) -/
+/-! ### 4. Combined Theorem A (Bobenko--Springborn) -/
 
 section CombinedTheorem
 

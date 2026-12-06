@@ -136,6 +136,7 @@ section Reindexing
 
 /-- Reindex generator interaction sequences along row equivalence `eR` and qubit equivalence `eQ`.
 -/
+@[nolint defsWithUnderscore]
 def reindexSeqs {r r' ι ι' : Type*} (eR : r ≃ r') (eQ : ι ≃ ι') (seqs : r → PauliSeq ι) :
     r' → PauliSeq ι' :=
   fun i' ↦ (seqs (eR.symm i')).map fun qp ↦ (eQ qp.1, qp.2)
@@ -450,6 +451,7 @@ end Reindexing
 section ExtendedOrdering
 
 /-- Extended interaction ordering `Π^{(1)}` for a single-qubit pendant extension at hub `h`. -/
+@[nolint defsWithUnderscore]
 def pendantSingleOrder {r ι : Type*} (HX : Matrix r ι (ZMod 2)) (h : ι)
     (seqs : r → PauliSeq ι) : (r ⊕ Unit) → PauliSeq (ι ⊕ Unit)
   | Sum.inl a =>
@@ -524,6 +526,7 @@ section ClosureProperties
 
 /-- Lifted hook error cover `A^{(1)} = { E Z_ℓ^ε : E ∈ F, ε ∈ F_2 } ∪ { X_ℓ^u Z_ℓ^v : u, v ∈ F_2 }`
 (`eq:lifted-error-cover`, `revised4_arxiv.tex:1018`). -/
+@[nolint defsWithUnderscore]
 def liftedErrorCover {ι : Type*} (F : Set ((ι → ZMod 2) × (ι → ZMod 2))) :
     Set (((ι ⊕ Unit) → ZMod 2) × ((ι ⊕ Unit) → ZMod 2)) :=
   { e' | (∃ e ∈ F, ∃ ε : ZMod 2, e' = (Sum.elim e.1 0, Sum.elim e.2 (fun _ ↦ ε))) ∨
@@ -558,6 +561,7 @@ theorem e1ErrorSet_subset_liftedErrorCover {ι : Type*} [Fintype ι]
 
 /-- The three closure properties (`revised4_arxiv.tex:996-998`) for an extended fault set `F₁`
 relative to seed fault set `F` at hub `h`. -/
+@[nolint defsWithUnderscore]
 def PendantClosureProperties {r ι : Type*} [Fintype ι] [DecidableEq ι]
     (HX HZ : Matrix r ι (ZMod 2)) (h : ι)
     (F : Set ((ι → ZMod 2) × (ι → ZMod 2)))
@@ -1092,12 +1096,12 @@ theorem isOneQubitAncillaFT_pendantSingle_at_hub {r ι : Type*} [Finite r] [Fint
   exact ⟨hsymp', hli', hdim', hd', isOrderedBasis_pendantSingleOrder hord,
     (isOneQubitAncillaFT_iff_isBACFaultTolerant _ _ _).mpr hbac'⟩
 
-/-- Unconditional single-qubit pendant preservation for `M_a` (`k ≥ 1`). -/
+/-- Unconditional single-qubit pendant preservation for `M_a`. -/
 theorem isOneQubitAncillaFT_pendantSingle {r ι : Type*} [Finite r] [Fintype ι] [DecidableEq ι]
     {HX HZ : Matrix r ι (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : r ↦ (HX.row i, HZ.row i)))
     {k : ℕ} (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : r → PauliSeq ι} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsOneQubitAncillaFT HX HZ seqs) :
     ∃ h : ι,
@@ -1112,7 +1116,7 @@ theorem isOneQubitAncillaFT_pendantSingle {r ι : Type*} [Finite r] [Fintype ι]
       IsOneQubitAncillaFT (pendantHX HX Unit) (pendantHZ HX HZ h Unit)
         (pendantSingleOrder HX h seqs) := by
   obtain ⟨_, L₀, hnorm, hnot, _, h, hh1, hh2⟩ :=
-    exists_weight_three_logical_and_hub hsymp hli hdim hk hd
+    exists_weight_three_logical_and_hub hsymp hli hdim hd
   refine ⟨h, isOneQubitAncillaFT_pendantSingle_at_hub hsymp hli hdim hd h ⟨pauliSymplecticRepr L₀,
     (mem_normalizer_checkStabilizerSubgroup_iff hsymp hli).mp hnorm,
     (mem_center_sup_checkStabilizerSubgroup_iff L₀).not.mp hnot,
@@ -1146,12 +1150,12 @@ theorem isTwoQubitGateFT_pendantSingle_at_hub {r ι : Type*} [Finite r] [Fintype
   exact ⟨hsymp', hli', hdim', hd', isOrderedBasis_pendantSingleOrder hord,
     (isTwoQubitGateFT_iff_isBACFaultTolerant _ _ _).mpr hbac'⟩
 
-/-- Unconditional single-qubit pendant preservation for `M_c` (`k ≥ 1`). -/
+/-- Unconditional single-qubit pendant preservation for `M_c`. -/
 theorem isTwoQubitGateFT_pendantSingle {r ι : Type*} [Finite r] [Fintype ι] [DecidableEq ι]
     {HX HZ : Matrix r ι (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : r ↦ (HX.row i, HZ.row i)))
     {k : ℕ} (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : r → PauliSeq ι} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsTwoQubitGateFT HX HZ seqs) :
     ∃ h : ι,
@@ -1166,7 +1170,7 @@ theorem isTwoQubitGateFT_pendantSingle {r ι : Type*} [Finite r] [Fintype ι] [D
       IsTwoQubitGateFT (pendantHX HX Unit) (pendantHZ HX HZ h Unit)
         (pendantSingleOrder HX h seqs) := by
   obtain ⟨_, L₀, hnorm, hnot, _, h, hh1, hh2⟩ :=
-    exists_weight_three_logical_and_hub hsymp hli hdim hk hd
+    exists_weight_three_logical_and_hub hsymp hli hdim hd
   refine ⟨h, isTwoQubitGateFT_pendantSingle_at_hub hsymp hli hdim hd h ⟨pauliSymplecticRepr L₀,
     (mem_normalizer_checkStabilizerSubgroup_iff hsymp hli).mp hnorm,
     (mem_center_sup_checkStabilizerSubgroup_iff L₀).not.mp hnot,
@@ -1187,7 +1191,7 @@ theorem repeated_pendant_extension_ancillaOnly {r₀ n : ℕ}
     {HX HZ : Matrix (Fin r₀) (Fin n) (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : Fin r₀ ↦ (HX.row i, HZ.row i)))
     {k : ℕ} (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : Fin r₀ → PauliSeq (Fin n)} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsOneQubitAncillaFT HX HZ seqs) (r : ℕ) :
     ∃ (HX' HZ' : Matrix (Fin (r₀ + r)) (Fin (n + r)) (ZMod 2))
@@ -1203,7 +1207,7 @@ theorem repeated_pendant_extension_ancillaOnly {r₀ n : ℕ}
   | succ m ih =>
     obtain ⟨HXm, HZm, seqsm, hsympm, hlim, hdimm, hdm, hordm, hftm⟩ := ih
     obtain ⟨h, hsymp1, hli1, hdim1, hd1, hord1, hft1⟩ :=
-      isOneQubitAncillaFT_pendantSingle hsympm hlim hdimm hk hdm hordm hftm
+      isOneQubitAncillaFT_pendantSingle hsympm hlim hdimm hdm hordm hftm
     let eR := finSumUnitEquiv (r₀ + m); let eQ := finSumUnitEquiv (n + m)
     exact ⟨(pendantHX HXm Unit).submatrix eR.symm eQ.symm,
       (pendantHZ HXm HZm h Unit).submatrix eR.symm eQ.symm,
@@ -1218,7 +1222,7 @@ theorem repeated_pendant_extension_correlated {r₀ n : ℕ}
     {HX HZ : Matrix (Fin r₀) (Fin n) (ZMod 2)} (hsymp : IsSymplecticCheckPair HX HZ)
     (hli : LinearIndependent (ZMod 2) (fun i : Fin r₀ ↦ (HX.row i, HZ.row i)))
     {k : ℕ} (hdim : Module.finrank ℂ (stabilizerCodespace (checkStabilizerSubgroup HX HZ)) = 2 ^ k)
-    (hk : 1 ≤ k) (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
+    (hd : stabilizerMinDist (checkStabilizerSubgroup HX HZ) = 3)
     {seqs : Fin r₀ → PauliSeq (Fin n)} (hord : IsOrderedBasis HX HZ seqs)
     (hft : IsTwoQubitGateFT HX HZ seqs) (r : ℕ) :
     ∃ (HX' HZ' : Matrix (Fin (r₀ + r)) (Fin (n + r)) (ZMod 2))
@@ -1234,7 +1238,7 @@ theorem repeated_pendant_extension_correlated {r₀ n : ℕ}
   | succ m ih =>
     obtain ⟨HXm, HZm, seqsm, hsympm, hlim, hdimm, hdm, hordm, hftm⟩ := ih
     obtain ⟨h, hsymp1, hli1, hdim1, hd1, hord1, hft1⟩ :=
-      isTwoQubitGateFT_pendantSingle hsympm hlim hdimm hk hdm hordm hftm
+      isTwoQubitGateFT_pendantSingle hsympm hlim hdimm hdm hordm hftm
     let eR := finSumUnitEquiv (r₀ + m); let eQ := finSumUnitEquiv (n + m)
     exact ⟨(pendantHX HXm Unit).submatrix eR.symm eQ.symm,
       (pendantHZ HXm HZm h Unit).submatrix eR.symm eQ.symm,

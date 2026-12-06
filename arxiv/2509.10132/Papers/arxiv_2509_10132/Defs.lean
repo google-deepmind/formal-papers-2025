@@ -112,6 +112,7 @@ variable {Θ : Type*} [MeasurableSpace Θ]
 
 /-- Normalized Bayes posterior `(∫⁻ θ, lik θ ∂prior)⁻¹ • prior.withDensity lik` associated with a
 prior measure `prior` and unnormalized likelihood `lik`. -/
+@[nolint defsWithUnderscore]
 def bayesPosterior (prior : Measure Θ) (lik : Θ → ℝ≥0∞) : Measure Θ :=
   (∫⁻ θ, lik θ ∂prior)⁻¹ • prior.withDensity lik
 
@@ -131,6 +132,7 @@ theorem isProbabilityMeasure_bayesPosterior {prior : Measure Θ} {lik : Θ → �
 
 /-- The negative Evidence Lower Bound `-(∫ θ, logLik θ ∂q) + (klDiv q prior).toReal` for a
 candidate variational distribution `q`, prior `prior`, and log-likelihood `logLik`. -/
+@[nolint defsWithUnderscore]
 def negELBO (prior : Measure Θ) (logLik : Θ → ℝ) (q : Measure Θ) : ℝ :=
   -(∫ θ, logLik θ ∂q) + (klDiv q prior).toReal
 
@@ -409,6 +411,7 @@ variable {ι : Type*} [DecidableEq ι]
 
 /-- Diagonal covariance matrix `diag(σ₁², …, σ_d²)` parameterized by per-coordinate scale vector
 `σ : ι → ℝ`. -/
+@[nolint defsWithUnderscore]
 def meanFieldCov (σ : ι → ℝ) : Matrix ι ι ℝ :=
   Matrix.diagonal fun i ↦ (σ i) ^ 2
 
@@ -448,6 +451,7 @@ section MeanFieldGaussian
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Mean-field multivariate Gaussian distribution `𝒩(μ, diag(σ²))` on `EuclideanSpace ℝ ι`. -/
+@[nolint defsWithUnderscore]
 def meanFieldGaussian (μ : EuclideanSpace ℝ ι) (σ : ι → ℝ) : Measure (EuclideanSpace ℝ ι) :=
   multivariateGaussian μ (meanFieldCov σ)
 
@@ -509,6 +513,7 @@ end MeanFieldGaussian
 
 /-- The mean-field Gaussian variational family consisting of `d`-dimensional Gaussian measures with
 strictly positive independent marginal variances. -/
+@[nolint defsWithUnderscore]
 def meanFieldFamily (ι : Type*) [Fintype ι] [DecidableEq ι] :
     Set (Measure (EuclideanSpace ℝ ι)) :=
   {P | ∃ (μ : EuclideanSpace ℝ ι) (σ : ι → ℝ), (∀ i, 0 < σ i) ∧ P = meanFieldGaussian μ σ}
@@ -541,6 +546,7 @@ section AggregationMeans
 variable {κ ι : Type*} [Fintype κ]
 
 /-- Empirical Arithmetic Aggregation (EAA) mean `∑ k, w k • μ k`. -/
+@[nolint defsWithUnderscore]
 def eaaMean (w : κ → ℝ) (μ : κ → EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   ∑ k, w k • μ k
 
@@ -556,6 +562,7 @@ theorem eaaMean_def (w : κ → ℝ) (μ : κ → EuclideanSpace ℝ ι) :
   rfl
 
 /-- Empirical Arithmetic Aggregation (EAA) covariance `∑ k, w k • S k`. -/
+@[nolint defsWithUnderscore]
 def eaaCov (w : κ → ℝ) (S : κ → Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   ∑ k, w k • S k
 
@@ -571,6 +578,7 @@ theorem eaaCov_def (w : κ → ℝ) (S : κ → Matrix ι ι ℝ) :
   rfl
 
 /-- Closed-form Wasserstein-2 barycenter mean `∑ k, w k • μ k`. -/
+@[nolint defsWithUnderscore]
 def w2BaryMean (w : κ → ℝ) (μ : κ → EuclideanSpace ℝ ι) : EuclideanSpace ℝ ι :=
   ∑ k, w k • μ k
 
@@ -587,6 +595,7 @@ theorem w2BaryMean_def (w : κ → ℝ) (μ : κ → EuclideanSpace ℝ ι) :
 
 /-- Per-coordinate standard-deviation average `∑ k, w k * σ k i` for mean-field Wasserstein-2
 aggregation. -/
+@[nolint defsWithUnderscore]
 def w2BaryStd (w : κ → ℝ) (σ : κ → ι → ℝ) : ι → ℝ :=
   fun i ↦ ∑ k, w k * σ k i
 
@@ -608,6 +617,7 @@ section AggregationMeasures
 variable {κ ι : Type*} [Fintype κ] [Fintype ι] [DecidableEq ι]
 
 /-- Empirical Arithmetic Aggregation Gaussian posterior `𝒩(μ_EAA, Σ_EAA)`. -/
+@[nolint defsWithUnderscore]
 def eaaGaussian (w : κ → ℝ) (μ : κ → EuclideanSpace ℝ ι) (S : κ → Matrix ι ι ℝ) :
     Measure (EuclideanSpace ℝ ι) :=
   multivariateGaussian (eaaMean w μ) (eaaCov w S)
@@ -619,6 +629,7 @@ theorem eaaGaussian_def (w : κ → ℝ) (μ : κ → EuclideanSpace ℝ ι) (S 
 
 /-- Closed-form commuting/diagonal Wasserstein-2 barycenter covariance
 `(∑ k, w k • (S k)^(1/2)) ^ 2`. -/
+@[nolint defsWithUnderscore]
 def w2BaryCov (w : κ → ℝ) (S : κ → Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   (∑ k, w k • CFC.sqrt (S k)) ^ 2
 
@@ -628,6 +639,7 @@ theorem w2BaryCov_def (w : κ → ℝ) (S : κ → Matrix ι ι ℝ) :
   rfl
 
 /-- Closed-form mean-field Wasserstein-2 barycenter Gaussian `𝒩(μ_{W₂²}, diag(σ_{W₂²}²))`. -/
+@[nolint defsWithUnderscore]
 def w2BaryGaussian (w : κ → ℝ) (μ : κ → EuclideanSpace ℝ ι) (σ : κ → ι → ℝ) :
     Measure (EuclideanSpace ℝ ι) :=
   meanFieldGaussian (w2BaryMean w μ) (w2BaryStd w σ)
@@ -638,6 +650,7 @@ theorem w2BaryGaussian_def (w : κ → ℝ) (μ : κ → EuclideanSpace ℝ ι) 
   rfl
 
 /-- Reverse-KL barycenter precision matrix `∑ k, w k • (S k)⁻¹`. -/
+@[nolint defsWithUnderscore]
 def rklBaryPrecision (w : κ → ℝ) (S : κ → Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   ∑ k, w k • (S k)⁻¹
 
@@ -653,6 +666,7 @@ theorem rklBaryPrecision_def (w : κ → ℝ) (S : κ → Matrix ι ι ℝ) :
   rfl
 
 /-- Reverse-KL barycenter covariance matrix `(∑ k, w k • (S k)⁻¹)⁻¹`. -/
+@[nolint defsWithUnderscore]
 def rklBaryCov (w : κ → ℝ) (S : κ → Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   (rklBaryPrecision w S)⁻¹
 
@@ -662,6 +676,7 @@ theorem rklBaryCov_def (w : κ → ℝ) (S : κ → Matrix ι ι ℝ) :
   rfl
 
 /-- Reverse-KL barycenter mean `Σ_RKL (∑ k, w k • (S k)⁻¹ μ_k)`. -/
+@[nolint defsWithUnderscore]
 def rklBaryMean (w : κ → ℝ) (μ : κ → EuclideanSpace ℝ ι) (S : κ → Matrix ι ι ℝ) :
     EuclideanSpace ℝ ι :=
   Matrix.toEuclideanLin (rklBaryCov w S)
@@ -675,6 +690,7 @@ theorem rklBaryMean_def (w : κ → ℝ) (μ : κ → EuclideanSpace ℝ ι) (S 
   rfl
 
 /-- Reverse-KL barycenter Gaussian distribution `𝒩(μ_RKL, Σ_RKL)`. -/
+@[nolint defsWithUnderscore]
 def rklBaryGaussian (w : κ → ℝ) (μ : κ → EuclideanSpace ℝ ι) (S : κ → Matrix ι ι ℝ) :
     Measure (EuclideanSpace ℝ ι) :=
   multivariateGaussian (rklBaryMean w μ S) (rklBaryCov w S)
@@ -690,6 +706,7 @@ section IVON
 
 /-- IVON per-parameter posterior variance `σ² = (N * (h + δ))⁻¹` from effective sample size `N`,
 diagonal Hessian approximation `h`, and weight decay `δ`. -/
+@[nolint defsWithUnderscore]
 def ivonVariance (N h δ : ℝ) : ℝ :=
   (N * (h + δ))⁻¹
 
@@ -700,6 +717,7 @@ theorem ivonVariance_apply (N h δ : ℝ) :
   rfl
 
 /-- Inverse IVON Hessian reconstruction `h = (N * σ²)⁻¹ - δ` from variance `σ²`. -/
+@[nolint defsWithUnderscore]
 def ivonHessian (N σSq δ : ℝ) : ℝ :=
   (N * σSq)⁻¹ - δ
 
@@ -741,6 +759,7 @@ section InformationGeometry
 
 /-- Normalized nonnegative weight predicate `(∀ k, 0 ≤ w k) ∧ ∑ k, w k = 1` on a finite index
 type `κ`. -/
+@[nolint defsWithUnderscore]
 def IsSimplexWeights {κ : Type*} [Fintype κ] (w : κ → ℝ) : Prop :=
   (∀ k, 0 ≤ w k) ∧ ∑ k, w k = 1
 
@@ -765,6 +784,7 @@ theorem IsSimplexWeights.exists_pos {κ : Type*} [Fintype κ] {w : κ → ℝ}
   linarith [hw.2]
 
 /-- Canonical promotion of `IsSimplexWeights w` into `Convexity.StdSimplex ℝ≥0 κ`. -/
+@[nolint defsWithUnderscore]
 def toStdSimplexNNReal {κ : Type*} [Fintype κ] {w : κ → ℝ} (hw : IsSimplexWeights w) :
     Convexity.StdSimplex ℝ≥0 κ where
   weights := Finsupp.equivFunOnFinite.symm fun k ↦ Real.toNNReal (w k)
@@ -798,6 +818,7 @@ theorem ennreal_weights_toStdSimplexNNReal {κ : Type*} [Fintype κ] {w : κ →
 
 /-- Extended-value local divergence sphere `{q ∈ M | D q p ≤ ENNReal.ofReal r}` centered at `p`
 with radius `r` in a statistical manifold `M : Set α`. -/
+@[nolint defsWithUnderscore]
 def localSphere {α : Type*} (D : α → α → ℝ≥0∞) (M : Set α) (p : α) (r : ℝ) : Set α :=
   {q ∈ M | D q p ≤ ENNReal.ofReal r}
 
@@ -813,6 +834,7 @@ theorem localSphere_def {α : Type*} (D : α → α → ℝ≥0∞) (M : Set α)
   rfl
 
 /-- Real-valued local divergence sphere `{q ∈ M | d q p ≤ r}` centered at `p` with radius `r`. -/
+@[nolint defsWithUnderscore]
 def realLocalSphere {E : Type*} (d : E → E → ℝ) (M : Set E) (p : E) (r : ℝ) : Set E :=
   {q ∈ M | d q p ≤ r}
 
@@ -830,6 +852,7 @@ theorem realLocalSphere_def {E : Type*} (d : E → E → ℝ) (M : Set E) (p : E
 /-- `pStar` solves the information-geometric projection problem of global model `p_g` onto the
 local sphere `localSphere D M p_k r_k` if `pStar ∈ localSphere D M p_k r_k` and
 `D pStar p_g ≤ D q p_g` for all `q ∈ localSphere D M p_k r_k`. -/
+@[nolint defsWithUnderscore]
 def IsProjectionSolution {α : Type*} (D : α → α → ℝ≥0∞) (M : Set α) (p_g p_k : α) (r_k : ℝ)
     (pStar : α) : Prop :=
   pStar ∈ localSphere D M p_k r_k ∧ ∀ q ∈ localSphere D M p_k r_k, D pStar p_g ≤ D q p_g
@@ -851,6 +874,7 @@ theorem isProjectionSolution_def {α : Type*} (D : α → α → ℝ≥0∞) (M 
 
 /-- Real-valued projection optimality of `pStar` for minimizing `q ↦ d q p_g` over
 `realLocalSphere d M p_k r_k`. -/
+@[nolint defsWithUnderscore]
 def IsRealProjectionSolution {E : Type*} (d : E → E → ℝ) (M : Set E) (p_g p_k : E) (r_k : ℝ)
     (pStar : E) : Prop :=
   pStar ∈ realLocalSphere d M p_k r_k ∧
@@ -875,6 +899,7 @@ theorem isRealProjectionSolution_def {E : Type*} (d : E → E → ℝ) (M : Set 
 
 /-- Weighted `D`-barycenter objective `∑ k, ENNReal.ofReal (w k) * D q (p k)` for client models
 `p : κ → α` and weights `w : κ → ℝ`. -/
+@[nolint defsWithUnderscore]
 def barycenterObj {α κ : Type*} [Fintype κ] (D : α → α → ℝ≥0∞) (p : κ → α) (w : κ → ℝ)
     (q : α) : ℝ≥0∞ :=
   ∑ k, ENNReal.ofReal (w k) * D q (p k)
@@ -893,6 +918,7 @@ theorem barycenterObj_def {α κ : Type*} [Fintype κ] (D : α → α → ℝ≥
 
 /-- `qStar` is a weighted `D`-barycenter of `p : κ → α` with weights `w : κ → ℝ` on `M` if
 `qStar ∈ M` and `barycenterObj D p w qStar ≤ barycenterObj D p w q` for all `q ∈ M`. -/
+@[nolint defsWithUnderscore]
 def IsDBarycenter {α κ : Type*} [Fintype κ] (D : α → α → ℝ≥0∞) (M : Set α) (p : κ → α)
     (w : κ → ℝ) (qStar : α) : Prop :=
   qStar ∈ M ∧ ∀ q ∈ M, barycenterObj D p w qStar ≤ barycenterObj D p w q
@@ -914,6 +940,7 @@ theorem isDBarycenter_def {α κ : Type*} [Fintype κ] (D : α → α → ℝ≥
 
 /-- Global barycentric personalization weight `w_g(λ) = 1 / (λ + 1)` associated with a Lagrange
 multiplier `λ`. -/
+@[nolint defsWithUnderscore]
 def globalWeight (lam : ℝ) : ℝ :=
   (lam + 1)⁻¹
 
@@ -925,6 +952,7 @@ theorem globalWeight_apply (lam : ℝ) :
 
 /-- Local barycentric personalization weight `w_k(λ) = λ / (λ + 1)` associated with a Lagrange
 multiplier `λ`. -/
+@[nolint defsWithUnderscore]
 def localWeight (lam : ℝ) : ℝ :=
   lam / (lam + 1)
 
@@ -971,6 +999,7 @@ theorem isSimplexWeights_twoPointWeights {lam : ℝ} (hlam : 0 ≤ lam) :
 
 /-- Two-point weighted `D`-barycenter optimality between global model `p_g` and local model `p_k`
 with weights `(w_g, w_k)`. -/
+@[nolint defsWithUnderscore]
 def IsTwoPointBarycenter {α : Type*} (D : α → α → ℝ≥0∞) (M : Set α) (p_g p_k : α) (w_g w_k : ℝ)
     (qStar : α) : Prop :=
   IsDBarycenter D M ![p_g, p_k] ![w_g, w_k] qStar
@@ -992,6 +1021,7 @@ theorem isTwoPointBarycenter_def {α : Type*} (D : α → α → ℝ≥0∞) (M 
   rfl
 
 /-- Real-valued two-point weighted `d`-barycenter optimality on `M : Set E`. -/
+@[nolint defsWithUnderscore]
 def IsRealTwoPointBarycenter {E : Type*} (d : E → E → ℝ) (M : Set E) (p_g p_k : E) (w_g w_k : ℝ)
     (qStar : E) : Prop :=
   qStar ∈ M ∧ IsMinOn (fun q ↦ w_g * d q p_g + w_k * d q p_k) M qStar
@@ -1013,6 +1043,7 @@ theorem isRealTwoPointBarycenter_def {E : Type*} (d : E → E → ℝ) (M : Set 
 
 /-- First-argument convexity of an extended-nonnegative divergence `D : α → α → ℝ≥0∞` on an
 `ℝ≥0`-convex subset `M : Set α` (such as `{μ : Measure X | IsProbabilityMeasure μ}`). -/
+@[nolint defsWithUnderscore]
 def IsFirstArgConvex {α : Type*} [AddCommMonoid α] [Module ℝ≥0 α] (D : α → α → ℝ≥0∞)
     (M : Set α) : Prop :=
   Convex ℝ≥0 M ∧ ∀ p ∈ M, ∀ q₁ ∈ M, ∀ q₂ ∈ M, ∀ a b : ℝ≥0, a + b = 1 →

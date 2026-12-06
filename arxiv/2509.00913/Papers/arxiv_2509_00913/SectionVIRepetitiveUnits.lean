@@ -16,10 +16,9 @@ public import Papers.arxiv_2509_00913.SectionVIConjecture
 /-!
 # Section VI Illustrations: Repetitive-Unit Networks, Harary Graphs, and Trees
 
-This module formalizes the remaining Section VI (`\label{sec:lessons}`, `main.tex:888`, Fig. S.13)
-repetitive-unit network illustrations of Shetty et al., *"Do quantum linear solvers offer advantage
-for networks-based system of linear equations?"* (`arXiv:2509.00913v1`), under standard Lean
-axioms:
+This module formalizes the remaining Section VI (`main.tex:888`, Fig. S.13) repetitive-unit
+network illustrations of Shetty et al., *"Do quantum linear solvers offer advantage for
+networks-based system of linear equations?"* (`arXiv:2509.00913v1`), under standard Lean axioms:
 
 * `Papers.arxiv_2509_00913.harary3Graph_slowDegree_not_edgeSpawning`,
   `Papers.arxiv_2509_00913.hararyEdgeGraph_slowDegree_not_edgeSpawning`:
@@ -41,7 +40,7 @@ axioms:
 * Section VI (`main.tex:888`), Conjecture 1, and Figure S.13.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open Filter SimpleGraph

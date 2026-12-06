@@ -98,13 +98,13 @@ private def spLineToAC0Mod2 {n g : ℕ} (line : Line (sigmaPiSignature (ZMod 2))
 
 /-- Exact 1-to-1 gate compilation of an `SPCircuit (ZMod 2) n` into an `AC⁰[2]` circuit
 (`Circuit Unbounded.extSignature n 1`) preserving gate count and depth. -/
+@[nolint defsWithUnderscore]
 def spCircuitToAC0Mod2 {n : ℕ} (C : SPCircuit (ZMod 2) n) : Circuit Unbounded.extSignature n 1 :=
   C.mapLines spLineToAC0Mod2
 
 /-- `spCircuitToAC0Mod2 C` has the same size as `C`. -/
 theorem size_spCircuitToAC0Mod2 {n : ℕ} (C : SPCircuit (ZMod 2) n) :
-    (spCircuitToAC0Mod2 C).size = C.size := by
-  simp [spCircuitToAC0Mod2]
+    (spCircuitToAC0Mod2 C).size = C.size := by simp [spCircuitToAC0Mod2]
 
 /-- `spCircuitToAC0Mod2 C` has depth at most `C.depth`. -/
 theorem depth_spCircuitToAC0Mod2_le {n : ℕ} (C : SPCircuit (ZMod 2) n) :

@@ -52,7 +52,7 @@ private lemma fin_ite_eq {n : ℕ} (k : ℕ) (f : ℕ → ℝ) (hf : n ≤ k →
   · rw [hf (by omega)]; exact Finset.sum_eq_zero fun _ _ ↦ ite_eq_right_iff.mpr fun _ ↦ by omega
 private lemma sq_gt_two {N : ℕ} (hN : 1 ≤ N) {J : ℝ} (hJ : 2 + 2 / (N : ℝ) < J ^ 2) : 2 < J ^ 2 :=
   by linarith [div_pos (by norm_num : (0 : ℝ) < 2) (Nat.cast_pos.mpr hN : (0 : ℝ) < N)]
-private lemma symm_negPow {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] (k : ℕ)
+lemma symm_negPow {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] (k : ℕ)
     {A : V →ₗ[ℂ] V} (hA : A.IsSymmetric) : (((-1 : ℂ) ^ k) • A).IsSymmetric := fun ψ φ ↦ by
   rw [show ((-1 : ℂ) ^ k) = ((((-1 : ℝ) ^ k : ℝ) : ℂ)) by push_cast; rfl]
   simp only [LinearMap.smul_apply, inner_smul_left, inner_smul_right, Complex.conj_ofReal, hA ψ φ]
@@ -64,19 +64,20 @@ private lemma ac_sum_left {ι V : Type*} [AddCommGroup V] [Module ℂ V] (s : Fi
     anticommutatorOp (∑ i ∈ s, f i) B = ∑ i ∈ s, anticommutatorOp (f i) B := by
   ext v; simp [anticommutatorOp_apply, Finset.sum_apply, map_sum, Finset.sum_add_distrib]
 private lemma ac_sum_right {ι V : Type*} [AddCommGroup V] [Module ℂ V] (A : V →ₗ[ℂ] V)
-    (s : Finset ι) (f : ι → (V →ₗ[ℂ] V)) : anticommutatorOp A (∑ i ∈ s, f i) =
-      ∑ i ∈ s, anticommutatorOp A (f i) := by
-  rw [anticommutatorOp_comm, ac_sum_left]
-  exact Finset.sum_congr rfl fun _ _ ↦ anticommutatorOp_comm _ _
-private lemma sum_succ_Icc {M : ℕ} (f : ℕ → ℝ) :
+    (s : Finset ι) (f : ι → (V →ₗ[ℂ] V)) :
+    anticommutatorOp A (∑ i ∈ s, f i) = ∑ i ∈ s, anticommutatorOp A (f i) :=
+  (anticommutatorOp_comm _ _).trans <|
+    (ac_sum_left s f A).trans (Finset.sum_congr rfl fun _ _ ↦ anticommutatorOp_comm _ _)
+lemma sum_succ_Icc {M : ℕ} (f : ℕ → ℝ) :
     (∑ j : Fin M, f (j.1 + 1)) = ∑ j ∈ Finset.Icc 1 M, f j :=
   Finset.sum_bij (fun j _ ↦ j.1 + 1) (fun j _ ↦ Finset.mem_Icc.mpr ⟨by omega, j.isLt⟩)
     (fun _ _ _ _ h ↦ Fin.ext (by omega)) (fun m hm ↦ let h := Finset.mem_Icc.mp hm
       ⟨⟨m - 1, by omega⟩, Finset.mem_univ _, by simp [Nat.sub_add_cancel h.1]⟩) fun _ _ ↦ rfl
-private lemma sum_split_add {V : Type*} [AddCommMonoid V] {a b n : ℕ} (hab : a + b = n)
-    (f : Fin n → V) : (∑ i : Fin n, f i) = (∑ j : Fin a, f ⟨j.1, by omega⟩) +
-      (∑ k : Fin b, f ⟨a + k.1, by omega⟩) := by subst hab; exact Fin.sum_univ_add f
-private lemma sum_split_last {M : ℕ} (hM : 1 ≤ M) (f : Fin M → ℝ) : (∑ j : Fin M, f j) =
+lemma sum_split_add {V : Type*} [AddCommMonoid V] {a b n : ℕ} (hab : a + b = n) (f : Fin n → V) :
+    (∑ i : Fin n, f i) =
+      (∑ j : Fin a, f ⟨j.1, by omega⟩) + (∑ k : Fin b, f ⟨a + k.1, by omega⟩) := by
+  subst hab; exact Fin.sum_univ_add f
+lemma sum_split_last {M : ℕ} (hM : 1 ≤ M) (f : Fin M → ℝ) : (∑ j : Fin M, f j) =
     (∑ j : Fin (M - 1), f ⟨j.1, by omega⟩) + f ⟨M - 1, by omega⟩ := by
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : M ≠ 0); exact Fin.sum_univ_castSucc f
 private lemma sum_even_odd {V : Type*} [AddCommMonoid V] {n : ℕ} (F : Fin n → V) :
@@ -91,7 +92,7 @@ private lemma sum_even_odd {V : Type*} [AddCommMonoid V] {n : ℕ} (F : Fin n �
      fun r => by
        rcases Nat.mod_two_eq_zero_or_one r.1 with h | h <;> simp [h, Fin.ext_iff] <;> omega⟩
   rw [← Fintype.sum_equiv e (fun x ↦ F (e x)) F fun _ ↦ rfl, Fintype.sum_sum_type]; rfl
-private lemma cos_inj {m : ℕ} {f : ℕ → ℝ} (hf : ∀ j < m, f (j + 1) ∈ Set.Ioo 0 (Real.pi / 2))
+lemma cos_inj {m : ℕ} {f : ℕ → ℝ} (hf : ∀ j < m, f (j + 1) ∈ Set.Ioo 0 (Real.pi / 2))
     (hf_mono : ∀ j₁ j₂, j₁ < j₂ → j₂ < m → f (j₁ + 1) < f (j₂ + 1)) :
     Function.Injective (fun k : Fin m ↦ 2 * Real.cos (f (k.1 + 1))) := fun a b h ↦ by
   have heq := Real.strictAntiOn_cos.injOn
@@ -148,14 +149,12 @@ private lemma eventually_boundModeDecay_spec {J : ℝ} (hJ : Real.sqrt 2 < J) :
     ∀ᶠ N in Filter.atTop, 0 < boundModeDecay J N ∧ Real.sinh (((N + 2 : ℕ) : ℝ) *
         boundModeDecay J N) + (1 - J ^ 2) * Real.sinh ((N : ℝ) * boundModeDecay J N) = 0 := by
   have hJ2 : 2 < J ^ 2 := by
-    nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), Real.sqrt_nonneg 2]
+    nlinarith [Real.sq_sqrt (by norm_num : 0 ≤ (2 : ℝ)), Real.sqrt_nonneg 2]
   obtain ⟨N₀, hN₀⟩ := exists_nat_gt (2 / (J ^ 2 - 2))
-  refine Filter.eventually_atTop.mpr
-    ⟨max N₀ 1, fun N hN ↦ boundModeDecay_spec (le_max_right N₀ 1 |>.trans hN) ?_⟩
-  have hN1 : (0 : ℝ) < N := Nat.cast_pos.mpr (le_max_right N₀ 1 |>.trans hN)
-  have := (div_lt_iff₀ (by linarith)).mp
-    (hN₀.trans_le (Nat.cast_le.mpr (le_max_left N₀ 1 |>.trans hN)))
-  rw [← lt_sub_iff_add_lt', div_lt_iff₀ hN1]; linarith
+  refine Filter.eventually_atTop.mpr ⟨max N₀ 1, fun N hN ↦ boundModeDecay_spec (by omega) ?_⟩
+  have h1 : 2 < (N : ℝ) * (J ^ 2 - 2) :=
+    (div_lt_iff₀ (by linarith)).mp (hN₀.trans_le (Nat.cast_le.mpr (le_trans (le_max_left _ _) hN)))
+  rw [← lt_sub_iff_add_lt', div_lt_iff₀ (Nat.cast_pos.mpr (by omega))]; linarith
 /-- Thermodynamic limit $t_N \to \frac{1}{2} \ln(J^2 - 1)$ for $J > \sqrt{2}$. -/
 theorem tendsto_boundModeDecay {J : ℝ} (hJ : Real.sqrt 2 < J) :
     Filter.Tendsto (boundModeDecay J) Filter.atTop (nhds ((1 / 2) * Real.log (J ^ 2 - 1))) :=
@@ -163,8 +162,8 @@ theorem tendsto_boundModeDecay {J : ℝ} (hJ : Real.sqrt 2 < J) :
 /-- Thermodynamic limit $2 \cosh t_N \to J^2 / \sqrt{J^2 - 1}$ for $J > \sqrt{2}$. -/
 theorem tendsto_two_mul_cosh_boundModeDecay {J : ℝ} (hJ : Real.sqrt 2 < J) :
     Filter.Tendsto (fun N ↦ 2 * Real.cosh (boundModeDecay J N)) Filter.atTop
-      (nhds (J ^ 2 / Real.sqrt (J ^ 2 - 1))) :=
-  (boundMode_asymptotics hJ (eventually_boundModeDecay_spec hJ)).2
+      (nhds (J ^ 2 / Real.sqrt (J ^ 2 - 1))) := (boundMode_asymptotics hJ
+    (eventually_boundModeDecay_spec hJ)).2
 
 /-! ### 2. Quantization Eq. (5), Supercritical Scattering Modes, and Critical Modes -/
 
@@ -430,8 +429,8 @@ lemma criticalMomentum_def (N j : ℕ) :
 lemma criticalMomentum_mem_Ioo {N j : ℕ} (hj1 : 1 ≤ j) (hjN : 2 * j ≤ N + 1) :
     criticalMomentum N j ∈ Set.Ioo 0 (Real.pi / 2) := by
   rw [Set.mem_Ioo, criticalMomentum_def]; have hden : (0 : ℝ) < (N : ℝ) + 1 := by positivity
-  have : (1 : ℝ) ≤ (j : ℝ) := by exact_mod_cast hj1
-  have : (2 : ℝ) * (j : ℝ) ≤ (N : ℝ) + 1 := by exact_mod_cast hjN
+  have : (1 : ℝ) ≤ j := Nat.one_le_cast.mpr hj1
+  have : (2 : ℝ) * j ≤ (N : ℝ) + 1 := by exact_mod_cast hjN
   exact ⟨div_pos (mul_pos Real.pi_pos (by linarith)) hden,
     (div_lt_div_iff₀ hden (by norm_num)).mpr (by nlinarith [Real.pi_pos])⟩
 /-- Strict monotonicity of `criticalMomentum N` in $j$. -/
@@ -448,8 +447,7 @@ theorem boundaryDefectMatrix_mulVec_critical {N : ℕ} (hN : 1 ≤ N) {j : ℕ} 
   have hk := criticalMomentum_mem_Ioo hj1 hjN
   have hJ0 : Real.sqrt 2 ≠ 0 := (Real.sqrt_pos.mpr (by norm_num)).ne'
   have hps : phaseShift (Real.sqrt 2) (criticalMomentum N j) = Real.pi / 2 := by
-    simp only [phaseShift_def, hJ0, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), lt_self_iff_false,
-      ↓reduceIte, hk.1.ne']
+    simp [phaseShift_def, hJ0, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2), hk.1.ne']
   exact @boundaryDefectMatrix_mulVec_of_quantized _ hN _ hJ0 _ hk.1 hk.2 j (by
     rw [hps, criticalMomentum_def]; field_simp [(by positivity : ((N : ℝ) + 1) ≠ 0)]; ring)
 /-- Spin-Hamiltonian commutator eigenoperator identity at $J = \sqrt{2}$. -/
@@ -536,8 +534,7 @@ private lemma exists_fock_vacuum (c : Fin m → (V →ₗ[ℂ] V))
       rw [map_smul]; suffices c ν (c μ₀ ω) = 0 by rw [this, smul_zero]
       rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hν) with h | h
       · have ha := LinearMap.congr_fun (hc ν μ₀) ω
-        simp only [anticommutatorOp_apply, LinearMap.zero_apply, hωa ν h, map_zero, add_zero] at ha
-        exact ha
+        simpa [anticommutatorOp_apply, hωa ν h] using ha
       · have ha := LinearMap.congr_fun (hc μ₀ μ₀) ω
         simp only [anticommutatorOp_self, LinearMap.zero_apply] at ha
         rw [two_smul, ← two_smul ℂ] at ha; rw [show ν = μ₀ from Fin.ext h]
@@ -558,8 +555,9 @@ private lemma fockPrefix_annihilate_ge {c cDag : Fin m → (V →ₗ[ℂ] V)}
     · have hne : (⟨k, hk⟩ : Fin m) ≠ μ :=
         fun h ↦ by have := congrArg Fin.val h; dsimp at this; omega
       have ha := LinearMap.congr_fun (hccDag ⟨k, hk⟩ μ) (fockPrefix cDag ω n k)
-      simp only [anticommutatorOp_apply, hne, ↓reduceIte, LinearMap.zero_apply] at ha
-      rwa [ih (Nat.le_of_succ_le hk) μ (by omega), map_zero, zero_add] at ha
+      simp only [anticommutatorOp_apply, hne, ↓reduceIte, LinearMap.zero_apply,
+        ih (Nat.le_of_succ_le hk) μ (by omega), map_zero, zero_add] at ha
+      exact ha
     · exact ih (Nat.le_of_succ_le hk) μ (by omega)
 private lemma fockPrefix_inner {c cDag : Fin m → (V →ₗ[ℂ] V)}
     (hadj : ∀ μ x y, ⟪c μ x, y⟫_ℂ = ⟪x, cDag μ y⟫_ℂ)
@@ -609,10 +607,84 @@ private lemma fockPrefix_numOp {c cDag : Fin m → (V →ₗ[ℂ] V)}
         simp only [anticommutatorOp_apply, Ne.symm hνμ, ↓reduceIte, LinearMap.zero_apply] at h1 h2
         simp only [LinearMap.comp_apply, eq_neg_of_add_eq_zero_right h1, map_neg,
           eq_neg_of_add_eq_zero_left h2, neg_neg]
-      cases hb : n μ
-      · simp only [Bool.false_eq_true, ↓reduceIte, hp, hlt]
-      · simp only [↓reduceIte, hlt]; rw [hcomm, hp]; split_ifs <;> simp [μ]
+      cases hb : n μ <;> simp only [Bool.false_eq_true, ↓reduceIte, hp, hlt]
+      rw [hcomm, hp]; split_ifs <;> simp [μ]
 end
+/-- General many-body Fock-space diagonalization on any $2^m$-dimensional Hilbert space from $m$
+mutually anticommuting Hermitian Majorana pairs $(E_\mu, O_\mu)$ decomposing a quadratic operator
+$H$. -/
+theorem fock_diagonalization_of_majoranaPairs_of_finrank {V : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℂ V] [FiniteDimensional ℂ V] {m : ℕ}
+    (hdim : Module.finrank ℂ V = 2 ^ m) {ψ₀ : V} (hψ₀ : ‖ψ₀‖ = 1)
+    (E O : Fin m → (V →ₗ[ℂ] V)) (hEsym : ∀ μ, (E μ).IsSymmetric)
+    (hOsym : ∀ μ, (O μ).IsSymmetric)
+    (hEE : ∀ μ ν, anticommutatorOp (E μ) (E ν) = if μ = ν then (2 : ℂ) • LinearMap.id else 0)
+    (hOO : ∀ μ ν, anticommutatorOp (O μ) (O ν) = if μ = ν then (2 : ℂ) • LinearMap.id else 0)
+    (hEO : ∀ μ ν, anticommutatorOp (E μ) (O ν) = 0) (lam : Fin m → ℝ) (H : V →ₗ[ℂ] V)
+    (hH : H = ∑ μ : Fin m, (-Complex.I * (lam μ : ℂ)) • (E μ ∘ₗ O μ)) :
+    ∃ Φ : OrthonormalBasis (Fin m → Bool) ℂ V,
+      (∀ n : Fin m → Bool, H (Φ n) =
+        (((∑ μ : Fin m, 2 * lam μ * (if n μ then 1 else 0)) -
+          ∑ μ : Fin m, lam μ : ℝ) : ℂ) • Φ n) ∧
+      ((∀ μ, 0 ≤ lam μ) → ∀ ψ : V,
+        -(∑ μ : Fin m, lam μ) * ‖ψ‖ ^ 2 ≤ (⟪ψ, H ψ⟫_ℂ).re) := by
+  let c := diracAnnihilate E O; let cDag := diracCreate E O
+  have hcc (μ ν) : anticommutatorOp (c μ) (c ν) = 0 := by
+    simpa [c, diracAnnihilate_def, sub_eq_add_neg] using ac_dirac_param hEE hOO hEO (-1) (-1) μ ν
+  have hcDcD (μ ν) : anticommutatorOp (cDag μ) (cDag ν) = 0 := by
+    simpa [cDag, diracCreate_def] using ac_dirac_param hEE hOO hEO 1 1 μ ν
+  have hcDc (μ ν) : anticommutatorOp (cDag μ) (c ν) = if μ = ν then LinearMap.id else 0 := by
+    simpa [c, cDag, diracCreate_def, diracAnnihilate_def, sub_eq_add_neg] using
+      ac_dirac_param hEE hOO hEO 1 (-1) μ ν
+  have hadj (μ x y) : ⟪c μ x, y⟫_ℂ = ⟪x, cDag μ y⟫_ℂ := by
+    dsimp only [c, cDag]; rw [diracAnnihilate_def, diracCreate_def]
+    simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.add_apply, inner_smul_left,
+      inner_smul_right, inner_sub_left, inner_add_right, map_div₀, map_one, map_ofNat,
+      Complex.conj_I, hEsym μ x y, hOsym μ x y]; ring
+  obtain ⟨ω, hωn, hωa⟩ := exists_fock_vacuum c hcc ψ₀ hψ₀
+  let vec := fun n : Fin m → Bool ↦ fockPrefix cDag ω n m
+  have horth : Orthonormal ℂ vec := by
+    rw [orthonormal_iff_ite]; intro n₁ n₂
+    have heq : (∀ i : Fin m, i.1 < m → n₁ i = n₂ i) ↔ n₁ = n₂ :=
+      ⟨fun H ↦ funext fun i ↦ H i i.isLt, fun H i _ ↦ congrFun H i⟩
+    simpa only [vec, heq] using fockPrefix_inner hadj hcDc hωn hωa n₁ n₂ m le_rfl
+  let Φ : OrthonormalBasis (Fin m → Bool) ℂ V := OrthonormalBasis.mk
+    horth (le_of_eq (Submodule.eq_top_of_finrank_eq (by
+      rw [finrank_span_eq_card horth.linearIndependent, hdim, Fintype.card_fun,
+        Fintype.card_bool, Fintype.card_fin])).symm)
+  have heig (n : Fin m → Bool) : H (Φ n) = (((∑ μ : Fin m,
+      2 * lam μ * (if n μ then 1 else 0)) - ∑ μ : Fin m, lam μ : ℝ) : ℂ) • Φ n := by
+    have hterm (μ : Fin m) : ((-Complex.I * (lam μ : ℂ)) • (E μ ∘ₗ O μ)) (vec n) =
+        ((2 * lam μ * (if n μ then 1 else 0) - lam μ : ℝ) : ℂ) • vec n := by
+      have hnum : (-Complex.I * (lam μ : ℂ)) • (E μ ∘ₗ O μ) =
+          (2 * (lam μ : ℂ)) • (cDag μ ∘ₗ c μ - (1 / 2 : ℂ) • LinearMap.id) := by
+        rw [diracCreate_comp_diracAnnihilate_eq hEE hOO hEO μ, sub_sub_cancel_left, smul_neg,
+          smul_smul, show (2 * (lam μ : ℂ)) * (Complex.I / 2) = Complex.I * (lam μ : ℂ) by ring,
+          ← neg_smul, neg_mul]
+      have hμ := fockPrefix_numOp hcDcD hcDc hωa n m le_rfl μ
+      simp only [μ.isLt, ↓reduceIte] at hμ
+      rw [hnum, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply]
+      change (2 * (lam μ : ℂ)) • ((cDag μ ∘ₗ c μ) (vec n) - (1 / 2 : ℂ) • vec n) = _
+      rw [hμ, ← sub_smul, smul_smul]; congr 1; split_ifs <;> push_cast <;> ring
+    rw [show Φ n = vec n by simp [Φ], hH, LinearMap.sum_apply]
+    simp_rw [hterm, ← Finset.sum_smul, ← Complex.ofReal_sum, Finset.sum_sub_distrib]
+  refine ⟨Φ, heig, fun hlam ψ ↦ ?_⟩
+  let E_eig (n : Fin m → Bool) : ℝ := (∑ μ : Fin m, 2 * lam μ * (if n μ then 1 else 0)) -
+    ∑ μ : Fin m, lam μ
+  have hin : ⟪ψ, H ψ⟫_ℂ = ∑ n, ((‖⟪Φ n, ψ⟫_ℂ‖ ^ 2 * E_eig n : ℝ) : ℂ) := by
+    rw [show ⟪ψ, H ψ⟫_ℂ = ⟪∑ i, ⟪Φ i, ψ⟫_ℂ • Φ i, H (∑ n, ⟪Φ n, ψ⟫_ℂ • Φ n)⟫_ℂ by
+      rw [Φ.sum_repr' ψ], map_sum, inner_sum]
+    refine Finset.sum_congr rfl fun n _ ↦ ?_
+    rw [map_smul, heig n, smul_smul, sum_inner, Finset.sum_eq_single n
+      (fun k _ hk ↦ by simp [inner_smul_left, inner_smul_right, Φ.inner_eq_ite, hk]) (by simp),
+      inner_smul_left, inner_smul_right, Φ.inner_eq_one, mul_one, ← mul_assoc,
+      Complex.conj_mul', Complex.ofReal_mul, Complex.ofReal_pow, mul_comm]
+  rw [hin, Complex.re_sum, ← Φ.sum_sq_norm_inner_right, Finset.mul_sum]
+  exact Finset.sum_le_sum fun n _ ↦ by
+    have hE := Finset.sum_nonneg fun (μ : Fin m) (_ : μ ∈ Finset.univ) ↦
+      show 0 ≤ 2 * lam μ * (if n μ then 1 else 0) by split_ifs <;> linarith [hlam μ]
+    simp only [Complex.ofReal_re]; rw [mul_comm]
+    exact mul_le_mul_of_nonneg_left (by dsimp only [E_eig]; linarith) (sq_nonneg _)
 /-- Complete many-body Fock-space diagonalization on `QubitSpace (N + 1)` from $N + 1$
 mutually anticommuting Hermitian Majorana pairs $(E_\mu, O_\mu)$ decomposing $H_s$. -/
 theorem fock_diagonalization_of_majoranaPairs {N : ℕ} {J : ℝ}
@@ -627,63 +699,11 @@ theorem fock_diagonalization_of_majoranaPairs {N : ℕ} {J : ℝ}
         (((∑ μ : Fin (N + 1), 2 * lam μ * (if n μ then 1 else 0)) -
           ∑ μ : Fin (N + 1), lam μ : ℝ) : ℂ) • Φ n) ∧
       ((∀ μ, 0 ≤ lam μ) → ∀ ψ : QubitSpace (N + 1),
-        -(∑ μ : Fin (N + 1), lam μ) * ‖ψ‖ ^ 2 ≤ (⟪ψ, spinHamiltonian N J ψ⟫_ℂ).re) := by
-  let c := diracAnnihilate E O; let cDag := diracCreate E O
-  have hcc (μ ν) : anticommutatorOp (c μ) (c ν) = 0 := by
-    simpa [c, diracAnnihilate_def, sub_eq_add_neg] using ac_dirac_param hEE hOO hEO (-1) (-1) μ ν
-  have hcDcD (μ ν) : anticommutatorOp (cDag μ) (cDag ν) = 0 := by
-    simpa [cDag, diracCreate_def] using ac_dirac_param hEE hOO hEO 1 1 μ ν
-  have hcDc (μ ν) : anticommutatorOp (cDag μ) (c ν) = if μ = ν then LinearMap.id else 0 := by
-    simpa [c, cDag, diracCreate_def, diracAnnihilate_def, sub_eq_add_neg] using
-      ac_dirac_param hEE hOO hEO 1 (-1) μ ν
-  have hadj (μ x y) : ⟪c μ x, y⟫_ℂ = ⟪x, cDag μ y⟫_ℂ := by
-    dsimp only [c, cDag]; rw [diracAnnihilate_def, diracCreate_def]
-    simp only [LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.add_apply, inner_smul_left,
-      inner_smul_right, inner_sub_left, inner_add_right, map_div₀, map_one, map_ofNat,
-      Complex.conj_I, hEsym μ x y, hOsym μ x y]; ring
-  obtain ⟨ω, hωn, hωa⟩ := exists_fock_vacuum c hcc (ket fun _ ↦ false) (by simp [ket_def])
-  let vec := fun n : Fin (N + 1) → Bool ↦ fockPrefix cDag ω n (N + 1)
-  have horth : Orthonormal ℂ vec := by
-    rw [orthonormal_iff_ite]; intro n₁ n₂
-    have heq : (∀ i : Fin (N + 1), i.1 < N + 1 → n₁ i = n₂ i) ↔ n₁ = n₂ :=
-      ⟨fun H ↦ funext fun i ↦ H i i.isLt, fun H i _ ↦ congrFun H i⟩
-    simpa only [vec, heq] using fockPrefix_inner hadj hcDc hωn hωa n₁ n₂ (N + 1) le_rfl
-  let Φ : OrthonormalBasis (Fin (N + 1) → Bool) ℂ (QubitSpace (N + 1)) := OrthonormalBasis.mk
-    horth (le_of_eq (Submodule.eq_top_of_finrank_eq (by
-      rw [finrank_span_eq_card horth.linearIndependent, finrank_euclideanSpace])).symm)
-  have heig (n : Fin (N + 1) → Bool) : spinHamiltonian N J (Φ n) = (((∑ μ : Fin (N + 1),
-      2 * lam μ * (if n μ then 1 else 0)) - ∑ μ : Fin (N + 1), lam μ : ℝ) : ℂ) • Φ n := by
-    have hterm (μ : Fin (N + 1)) : ((-Complex.I * (lam μ : ℂ)) • (E μ ∘ₗ O μ)) (vec n) =
-        ((2 * lam μ * (if n μ then 1 else 0) - lam μ : ℝ) : ℂ) • vec n := by
-      have hnum : (-Complex.I * (lam μ : ℂ)) • (E μ ∘ₗ O μ) =
-          (2 * (lam μ : ℂ)) • (cDag μ ∘ₗ c μ - (1 / 2 : ℂ) • LinearMap.id) := by
-        rw [diracCreate_comp_diracAnnihilate_eq hEE hOO hEO μ, sub_sub_cancel_left, smul_neg,
-          smul_smul, show (2 * (lam μ : ℂ)) * (Complex.I / 2) = Complex.I * (lam μ : ℂ) by ring,
-          ← neg_smul, neg_mul]
-      have hμ := fockPrefix_numOp hcDcD hcDc hωa n (N + 1) le_rfl μ
-      simp only [μ.isLt, ↓reduceIte] at hμ
-      rw [hnum, LinearMap.smul_apply, LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply]
-      change (2 * (lam μ : ℂ)) • ((cDag μ ∘ₗ c μ) (vec n) - (1 / 2 : ℂ) • vec n) = _
-      rw [hμ, ← sub_smul, smul_smul]; congr 1; split_ifs <;> push_cast <;> ring
-    rw [show Φ n = vec n by simp [Φ], hH, LinearMap.sum_apply]
-    simp_rw [hterm, ← Finset.sum_smul, ← Complex.ofReal_sum, Finset.sum_sub_distrib]
-  refine ⟨Φ, heig, fun hlam ψ ↦ ?_⟩
-  let E_eig (n : Fin (N + 1) → Bool) : ℝ :=
-    (∑ μ : Fin (N + 1), 2 * lam μ * (if n μ then 1 else 0)) - ∑ μ : Fin (N + 1), lam μ
-  have hin : ⟪ψ, spinHamiltonian N J ψ⟫_ℂ = ∑ n, ((‖⟪Φ n, ψ⟫_ℂ‖ ^ 2 * E_eig n : ℝ) : ℂ) := by
-    rw [show ⟪ψ, spinHamiltonian N J ψ⟫_ℂ = ⟪∑ i, ⟪Φ i, ψ⟫_ℂ • Φ i,
-        spinHamiltonian N J (∑ n, ⟪Φ n, ψ⟫_ℂ • Φ n)⟫_ℂ by rw [Φ.sum_repr' ψ], map_sum, inner_sum]
-    refine Finset.sum_congr rfl fun n _ ↦ ?_
-    rw [map_smul, heig n, smul_smul, sum_inner, Finset.sum_eq_single n
-      (fun k _ hk ↦ by simp [inner_smul_left, inner_smul_right, Φ.inner_eq_ite, hk]) (by simp)]
-    rw [inner_smul_left, inner_smul_right, Φ.inner_eq_one, mul_one, ← mul_assoc,
-      Complex.conj_mul', Complex.ofReal_mul, Complex.ofReal_pow, mul_comm]
-  rw [hin, Complex.re_sum, ← Φ.sum_sq_norm_inner_right, Finset.mul_sum]
-  exact Finset.sum_le_sum fun n _ ↦ by
-    have hE := Finset.sum_nonneg fun (μ : Fin (N + 1)) (_ : μ ∈ Finset.univ) ↦
-      show 0 ≤ 2 * lam μ * (if n μ then 1 else 0) by split_ifs <;> linarith [hlam μ]
-    simp only [Complex.ofReal_re]; rw [mul_comm]
-    exact mul_le_mul_of_nonneg_left (by dsimp only [E_eig]; linarith) (sq_nonneg _)
+        -(∑ μ : Fin (N + 1), lam μ) * ‖ψ‖ ^ 2 ≤ (⟪ψ, spinHamiltonian N J ψ⟫_ℂ).re) :=
+  fock_diagonalization_of_majoranaPairs_of_finrank
+    (by rw [finrank_euclideanSpace, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin])
+    (ψ₀ := EuclideanSpace.single (fun _ : Fin (N + 1) ↦ false) (1 : ℂ)) (by simp)
+    E O hEsym hOsym hEE hOO hEO lam (spinHamiltonian N J) hH
 
 /-! ### 4. Bipartite Majorana Decomposition, General SVD, and Exact Fock Spectra -/
 
@@ -713,13 +733,12 @@ lemma majoranaRealCombo_def {V : Type*} [AddCommGroup V] [Module ℂ V] {m : ℕ
 /-- Rectangular even–odd hopping matrix $B_{a,b} = T_{2a, 2b+1}$. -/
 def bipartiteMatrix {n : ℕ} (T : Matrix (Fin n) (Fin n) ℝ) :
     Matrix (Fin ((n + 1) / 2)) (Fin (n / 2)) ℝ :=
-  Matrix.of fun a b ↦
-    T ⟨2 * a.1, by have := a.isLt; omega⟩ ⟨2 * b.1 + 1, by have := b.isLt; omega⟩
+  Matrix.of fun a b ↦ T ⟨2 * a.1, by have := a.isLt; omega⟩ ⟨2 * b.1 + 1, by have := b.isLt; omega⟩
 /-- Definitional expansion of `bipartiteMatrix`. -/
 lemma bipartiteMatrix_def {n : ℕ} (T : Matrix (Fin n) (Fin n) ℝ) :
     bipartiteMatrix T = Matrix.of fun a b ↦
       T ⟨2 * a.1, by have := a.isLt; omega⟩ ⟨2 * b.1 + 1, by have := b.isLt; omega⟩ := by rfl
-private lemma symm_combo {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] {m : ℕ}
+lemma symm_combo {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℂ V] {m : ℕ}
     {γ : Fin m → (V →ₗ[ℂ] V)} (hγ : ∀ r, (γ r).IsSymmetric) (w : Fin m → ℝ) :
     (majoranaRealCombo γ w).IsSymmetric := fun ψ φ ↦ by
   simp only [majoranaRealCombo_def, LinearMap.sum_apply, LinearMap.smul_apply, inner_sum,
@@ -727,7 +746,7 @@ private lemma symm_combo {V : Type*} [NormedAddCommGroup V] [InnerProductSpace �
   exact Finset.sum_congr rfl fun r _ ↦ by rw [hγ r ψ φ]
 section
 variable {V : Type*} [AddCommGroup V] [Module ℂ V]
-private lemma ac_sub_pair {n : ℕ} {γ : Fin n → (V →ₗ[ℂ] V)}
+lemma ac_sub_pair {n : ℕ} {γ : Fin n → (V →ₗ[ℂ] V)}
     (hcar : ∀ r s, anticommutatorOp (γ r) (γ s) = if r = s then (2 : ℂ) • LinearMap.id else 0) :
     (∀ a₁ a₂, anticommutatorOp (evenSubMajorana γ a₁) (evenSubMajorana γ a₂) =
         if a₁ = a₂ then (2 : ℂ) • LinearMap.id else 0) ∧
@@ -742,11 +761,10 @@ private lemma ac_sub_pair {n : ℕ} {γ : Fin n → (V →ₗ[ℂ] V)}
     · subst ha; simp only [↓reduceIte, smul_smul]; congr 1; rw [← mul_assoc, ← mul_pow]; norm_num
     · simp [ha, hι.ne ha]
   simp only [evenSubMajorana_def, oddSubMajorana_def]
-  exact ⟨hs _ (fun _ _ h ↦ Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)),
-    hs _ (fun _ _ h ↦ Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)),
-    fun a b ↦ by rw [anticommutatorOp_smul_left, anticommutatorOp_smul_right, hcar]
-                 simp [Fin.ext_iff]; omega⟩
-private lemma ac_combo_onb {m : ℕ} {γ : Fin m → (V →ₗ[ℂ] V)}
+  refine ⟨hs _ (fun _ _ h ↦ Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)),
+    hs _ (fun _ _ h ↦ Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)), fun a b ↦ ?_⟩
+  rw [anticommutatorOp_smul_left, anticommutatorOp_smul_right, hcar]; simp [Fin.ext_iff]; omega
+lemma ac_combo_onb {m : ℕ} {γ : Fin m → (V →ₗ[ℂ] V)}
     (hcar : ∀ r s, anticommutatorOp (γ r) (γ s) = if r = s then (2 : ℂ) • LinearMap.id else 0)
     (u : OrthonormalBasis (Fin m) ℝ (EuclideanSpace ℝ (Fin m))) (a b : Fin m) :
     anticommutatorOp (majoranaRealCombo γ ⇑(u a)) (majoranaRealCombo γ ⇑(u b)) =
@@ -761,17 +779,17 @@ private lemma ac_combo_onb {m : ℕ} {γ : Fin m → (V →ₗ[ℂ] V)}
   rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct_comm] at hin
   simp_rw [ht, ← Finset.sum_smul, ← Finset.mul_sum, ← Complex.ofReal_sum]
   rw [show (∑ r : Fin m, u a r * u b r) = if a = b then 1 else 0 from hin]; split_ifs <;> simp
-private lemma ac_op {m : ℕ} {γ : Fin m → (V →ₗ[ℂ] V)} {A : V →ₗ[ℂ] V}
-    (hanti : ∀ r, anticommutatorOp (γ r) A = 0) (w : Fin m → ℝ) :
-    anticommutatorOp (majoranaRealCombo γ w) A = 0 := by
-  rw [majoranaRealCombo_def, ac_sum_left]
-  exact Finset.sum_eq_zero fun r _ ↦ by rw [anticommutatorOp_smul_left, hanti r, smul_zero]
-private lemma ac_cross {m₁ m₂ : ℕ} {γ₁ : Fin m₁ → (V →ₗ[ℂ] V)} {γ₂ : Fin m₂ → (V →ₗ[ℂ] V)}
+lemma ac_op {m : ℕ} {γ : Fin m → (V →ₗ[ℂ] V)} {A : V →ₗ[ℂ] V} (w : Fin m → ℝ)
+    (hanti : ∀ r, anticommutatorOp (γ r) A = 0) :
+    anticommutatorOp (majoranaRealCombo γ w) A = 0 :=
+  (majoranaRealCombo_def γ w).symm ▸ (ac_sum_left Finset.univ _ A).trans
+    (Finset.sum_eq_zero fun r _ ↦ by rw [anticommutatorOp_smul_left, hanti r, smul_zero])
+lemma ac_cross {m₁ m₂ : ℕ} {γ₁ : Fin m₁ → (V →ₗ[ℂ] V)} {γ₂ : Fin m₂ → (V →ₗ[ℂ] V)}
     (hanti : ∀ r s, anticommutatorOp (γ₁ r) (γ₂ s) = 0) (w₁ : Fin m₁ → ℝ) (w₂ : Fin m₂ → ℝ) :
-    anticommutatorOp (majoranaRealCombo γ₁ w₁) (majoranaRealCombo γ₂ w₂) = 0 := by
-  rw [anticommutatorOp_comm]
-  exact ac_op (fun s ↦ by rw [anticommutatorOp_comm]; exact ac_op (hanti · s) w₁) w₂
-private lemma ac_sum_car {ι α β : Type*} [DecidableEq ι] [DecidableEq α] [DecidableEq β]
+    anticommutatorOp (majoranaRealCombo γ₁ w₁) (majoranaRealCombo γ₂ w₂) = 0 :=
+  (anticommutatorOp_comm _ _).trans <|
+    ac_op w₂ fun s ↦ (anticommutatorOp_comm _ _).trans (ac_op w₁ (hanti · s))
+lemma ac_sum_car {ι α β : Type*} [DecidableEq ι] [DecidableEq α] [DecidableEq β]
     {f : α → (V →ₗ[ℂ] V)} {g : β → (V →ₗ[ℂ] V)}
     (hf : ∀ a₁ a₂, anticommutatorOp (f a₁) (f a₂) = if a₁ = a₂ then (2 : ℂ) • LinearMap.id else 0)
     (hg : ∀ b₁ b₂, anticommutatorOp (g b₁) (g b₂) = if b₁ = b₂ then (2 : ℂ) • LinearMap.id else 0)
@@ -788,7 +806,7 @@ private lemma ac_sum_car {ι α β : Type*} [DecidableEq ι] [DecidableEq α] [D
     exact fun h ↦ by cases (h ▸ h1).symm.trans h2
   · rw [hg]; by_cases hb : b₁ = b₂ <;> [have hμ := ht (h1.trans (hb ▸ h2.symm));
       have hμ : μ ≠ ν := fun h ↦ hb (Sum.inr.inj (h1.symm.trans (h ▸ h2)))] <;> simp [hb, hμ]
-private lemma chain_eq_svd {m : ℕ} (γ : Fin (m + 1) → (V →ₗ[ℂ] V))
+lemma chain_eq_svd {m : ℕ} (γ : Fin (m + 1) → (V →ₗ[ℂ] V))
     (hcar : ∀ r s, anticommutatorOp (γ r) (γ s) = if r = s then (2 : ℂ) • LinearMap.id else 0)
     (c : Fin m → ℝ) (B : Matrix (Fin ((m + 2) / 2)) (Fin ((m + 1) / 2)) ℝ)
     (hB_entry : ∀ a b, B a b = (if _ : a.1 = b.1 then c ⟨2 * b.1, by omega⟩ else 0) +
@@ -845,16 +863,12 @@ private lemma chain_eq_svd {m : ℕ} (γ : Fin (m + 1) → (V →ₗ[ℂ] V))
       hb (Fin.ext (by dsimp at h ⊢; omega))) (by simp)]; simp
   rw [hbip]; simp_rw [hB, Complex.ofReal_sum, Complex.ofReal_mul, Finset.mul_sum, Finset.sum_smul]
   conv_lhs => enter [2, a]; rw [Finset.sum_comm]
-  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun k _ ↦ ?_
-  have hs : ∀ (s : Finset (Fin ((m + 2) / 2))) (f : Fin ((m + 2) / 2) → (V →ₗ[ℂ] V))
-      (A : V →ₗ[ℂ] V), (∑ a ∈ s, f a) ∘ₗ A = ∑ a ∈ s, f a ∘ₗ A :=
-    fun _ _ _ ↦ by ext; simp [Finset.sum_apply]
-  have hc : ∀ (A : V →ₗ[ℂ] V) (s : Finset (Fin ((m + 1) / 2)))
-      (f : Fin ((m + 1) / 2) → (V →ₗ[ℂ] V)), A ∘ₗ ∑ b ∈ s, f b = ∑ b ∈ s, A ∘ₗ f b :=
-    fun _ _ _ ↦ by ext; simp [map_sum]
-  simp only [majoranaRealCombo_def, hs, hc, Finset.smul_sum, LinearMap.smul_comp,
-    LinearMap.comp_smul, smul_smul]
-  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by congr 1; ring
+  rw [Finset.sum_comm]; refine Finset.sum_congr rfl fun k _ ↦ ?_; ext ψ
+  simp only [majoranaRealCombo_def, LinearMap.smul_apply, LinearMap.comp_apply,
+    LinearMap.sum_apply, Finset.smul_sum, map_sum, map_smul, smul_smul]
+  conv_rhs => rw [Finset.sum_comm]
+  exact Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by
+    dsimp only [op]; congr 1; ring
 end
 private lemma onb_of_diag {p q : ℕ} (hpq : q ≤ p) (w : Fin q → (Fin p → ℝ)) (d : Fin q → ℝ)
     (hd : ∀ k, 0 ≤ d k) (hw : ∀ a b, dotProduct (w a) (w b) = if a = b then d b else 0) :
@@ -920,9 +934,9 @@ private lemma bipartite_svd {p q : ℕ} (hpq : q ≤ p) (B : Matrix (Fin p) (Fin
     ext i; have hi := Finset.single_le_sum (f := fun j ↦ ((B *ᵥ ⇑(v k)) j) ^ 2)
       (fun _ _ ↦ sq_nonneg _) (Finset.mem_univ i)
     rw [hzero] at hi; simp [σ, hμk, show (B *ᵥ ⇑(v k)) i = 0 by nlinarith]
-  · rw [hu k hμk]; ext i
-    simp [σ, field, (Real.sqrt_pos.mpr (lt_of_le_of_ne (hμ_nonneg k) (Ne.symm hμk))).ne']
-private lemma bipartite_svd_pos {n : ℕ} (T : Matrix (Fin n) (Fin n) ℝ) (hTsym : T.IsSymm)
+  · rw [hu k hμk]; ext i; simp [σ, field,
+      (Real.sqrt_pos.mpr (lt_of_le_of_ne (hμ_nonneg k) (Ne.symm hμk))).ne']
+lemma bipartite_svd_pos {n : ℕ} (T : Matrix (Fin n) (Fin n) ℝ) (hTsym : T.IsSymm)
     (hTbip : ∀ i j : Fin n, T i j ≠ 0 → i.1 % 2 ≠ j.1 % 2)
     (w : Fin (n / 2) → (Fin n → ℝ)) (lam : Fin (n / 2) → ℝ) (hw_ne : ∀ k, w k ≠ 0)
     (hlam_pos : ∀ k, 0 < lam k) (hlam_inj : Function.Injective lam)
@@ -965,7 +979,8 @@ private lemma bipartite_svd_pos {n : ℕ} (T : Matrix (Fin n) (Fin n) ℝ) (hTsy
     rw [sum_even_odd (fun j ↦ T (ev a) j * w k j)] at hrow
     have hev : (∑ a' : Fin ((n + 1) / 2), T (ev a) (ev a') * w k (ev a')) = 0 :=
       Finset.sum_eq_zero fun a' _ ↦ by
-        by_cases h0 : T (ev a) (ev a') = 0; · simp [h0]
+        by_cases h0 : T (ev a) (ev a') = 0
+        · simp [h0]
         · have hne := hTbip _ _ h0; dsimp [ev] at hne; omega
     rwa [hev, zero_add] at hrow
   let d : Fin (n / 2) → ℝ := fun k ↦ (1 / 2) * dotProduct (w k) (w k)
@@ -978,11 +993,11 @@ private lemma bipartite_svd_pos {n : ℕ} (T : Matrix (Fin n) (Fin n) ℝ) (hTsy
       dotProduct (ep (w k₁)) (ep (w k₂)) = (if k₁ = k₂ then d k₂ else 0) ∧
       dotProduct (op (w k₁)) (op (w k₂)) = (if k₁ = k₂ then d k₂ else 0) := by
     have hSw : T *ᵥ S (w k₂) = (-lam k₂) • S (w k₂) := by
-      rw [hTS, heig k₂]; ext r; simp only [Pi.neg_apply, Pi.smul_apply, smul_eq_mul, S]
-      split_ifs <;> ring
+      rw [hTS, heig k₂]; ext r
+      simp only [Pi.neg_apply, Pi.smul_apply, smul_eq_mul, S]; split_ifs <;> ring
     have hanti := heig_symm (heig k₁) hSw (by linarith [hlam_pos k₁, hlam_pos k₂])
-    have hadd := (hdot_split (w k₁) (w k₂)).1; have hsub := (hdot_split (w k₁) (w k₂)).2
-    rw [hanti] at hsub; dsimp only [d]; by_cases hk : k₁ = k₂
+    have ⟨hadd, hsub⟩ := hdot_split (w k₁) (w k₂); rw [hanti] at hsub; dsimp only [d]
+    by_cases hk : k₁ = k₂
     · subst hk; simp only [↓reduceIte]; constructor <;> linarith
     · rw [heig_symm (heig k₁) (heig k₂) (fun h ↦ hk (hlam_inj h))] at hadd
       simp only [hk, ↓reduceIte]; constructor <;> linarith
@@ -1008,10 +1023,11 @@ private lemma fock_of_bipartite (N : ℕ) (J : ℝ) (σ₁ : Fin (N / 2) → ℝ
         2 * lam μ * (if n μ then 1 else 0)) - ∑ μ : Fin (N + 1), lam μ : ℝ) : ℂ) • Φ n) ∧
       ((∀ μ, 0 ≤ lam μ) → ∀ ψ : QubitSpace (N + 1),
         -(∑ μ : Fin (N + 1), lam μ) * ‖ψ‖ ^ 2 ≤ (⟪ψ, spinHamiltonian N J ψ⟫_ℂ).re) := by
-  let e₁ := evenSubMajorana (chain1Majorana (N := N)); let X₀ := majoranaX (0 : Fin (N + 1))
+  let e₁ := evenSubMajorana (chain1Majorana (N := N))
   let o₁ := oddSubMajorana (chain1Majorana (N := N))
   let e₂ := evenSubMajorana (chain2Majorana (N := N))
   let o₂ := oddSubMajorana (chain2Majorana (N := N))
+  let X₀ := majoranaX (0 : Fin (N + 1))
   let E₁ a := majoranaRealCombo e₁ ⇑(u₁ a); let O₁ a := majoranaRealCombo o₁ ⇑(v₁ a)
   let E₂ b := majoranaRealCombo e₂ ⇑(u₂ b); let O₂ b := majoranaRealCombo o₂ ⇑(v₂ b)
   let tagE (μ : Fin (N + 1)) : Fin ((N + 1) / 2) ⊕ Fin ((N + 2) / 2) :=
@@ -1035,35 +1051,33 @@ private lemma fock_of_bipartite (N : ℕ) (J : ℝ) (σ₁ : Fin (N / 2) → ℝ
   obtain ⟨he₂, ho₂, he₂o₂⟩ := ac_sub_pair (anticommutatorOp_chain2Majorana (N := N))
   have h12 := anticommutatorOp_chain1Majorana_chain2Majorana (N := N)
   have hEsym (μ) : (E μ).IsSymmetric := by
-    dsimp only [E]; rcases tagE μ with _ | _
-    exacts [symm_combo (fun _ ↦ symm_negPow _ (isSymmetric_chain1Majorana _)) _,
-      symm_combo (fun _ ↦ symm_negPow _ (isSymmetric_chain2Majorana _)) _]
+    dsimp only [E]; rcases tagE μ with _ | _ <;> exact symm_combo (fun _ ↦ symm_negPow _
+      (by first | exact isSymmetric_chain1Majorana _ | exact isSymmetric_chain2Majorana _)) _
   have hOsym (μ) : (O μ).IsSymmetric := by
     dsimp only [O]; rcases tagO μ with _ | _ | _
     exacts [symm_combo (fun _ ↦ symm_negPow _ (isSymmetric_chain1Majorana _)) _,
-      symm_combo (fun _ ↦ symm_negPow _ (isSymmetric_chain2Majorana _)) _,
-      isSymmetric_majoranaX _]
+      symm_combo (fun _ ↦ symm_negPow _ (isSymmetric_chain2Majorana _)) _, isSymmetric_majoranaX _]
   have hEE : ∀ μ ν, anticommutatorOp (E μ) (E ν) = if μ = ν then (2 : ℂ) • LinearMap.id else 0 :=
     ac_sum_car (ac_combo_onb he₁ u₁) (ac_combo_onb he₂ u₂)
       (fun _ _ ↦ ac_cross (fun _ _ ↦ ac_smul_zero (h12 _ _)) _ _) tagE htagE_inj
   have hg₂ : ∀ x y : Fin ((N + 1) / 2) ⊕ Unit, anticommutatorOp (Sum.elim O₂ (fun _ ↦ X₀) x)
       (Sum.elim O₂ (fun _ ↦ X₀) y) = if x = y then (2 : ℂ) • LinearMap.id else 0 :=
     ac_sum_car (ac_combo_onb ho₂ v₂) (fun _ _ ↦ by simp [X₀, anticommutatorOp_majoranaX_majoranaX])
-      (fun _ _ ↦ ac_op (fun _ ↦ by simp [X₀, oddSubMajorana_def, anticommutatorOp_smul_left]) _)
+      (fun _ _ ↦ ac_op _ fun _ ↦ by simp [X₀, oddSubMajorana_def, anticommutatorOp_smul_left])
       id Function.injective_id
   have hOO : ∀ μ ν, anticommutatorOp (O μ) (O ν) = if μ = ν then (2 : ℂ) • LinearMap.id else 0 :=
     ac_sum_car (ac_combo_onb ho₁ v₁) hg₂ (fun _ x ↦ by
       rcases x with _ | _; exacts [ac_cross (fun _ _ ↦ ac_smul_zero (h12 _ _)) _ _,
-        ac_op (fun _ ↦ by simp [X₀, oddSubMajorana_def, anticommutatorOp_smul_left]) _])
+        ac_op _ fun _ ↦ by simp [X₀, oddSubMajorana_def, anticommutatorOp_smul_left]])
       tagO htagO_inj
   have hEO (μ ν) : anticommutatorOp (E μ) (O ν) = 0 := by
     dsimp only [E, O]; rcases tagE μ with _ | _ <;> rcases tagO ν with _ | _ | _ <;>
       simp only [Sum.elim_inl, Sum.elim_inr]
     exacts [ac_cross he₁o₁ _ _, ac_cross (fun _ _ ↦ ac_smul_zero (h12 _ _)) _ _,
-      ac_op (fun _ ↦ by simp [e₁, X₀, evenSubMajorana_def, anticommutatorOp_smul_left]) _,
+      ac_op _ fun _ ↦ by simp [e₁, X₀, evenSubMajorana_def, anticommutatorOp_smul_left],
       by rw [anticommutatorOp_comm]; exact ac_cross (fun _ _ ↦ ac_smul_zero (h12 _ _)) _ _,
       ac_cross he₂o₂ _ _,
-      ac_op (fun _ ↦ by simp [e₂, X₀, evenSubMajorana_def, anticommutatorOp_smul_left]) _]
+      ac_op _ fun _ ↦ by simp [e₂, X₀, evenSubMajorana_def, anticommutatorOp_smul_left]]
   have hH₁ : uncoupledChainHamiltonian N =
       ∑ k : Fin (N / 2), (Complex.I * (σ₁ k : ℂ)) • (E₁ ⟨k.1, by omega⟩ ∘ₗ O₁ k) := by
     cases N with
@@ -1074,7 +1088,7 @@ private lemma fock_of_bipartite (N : ℕ) (J : ℝ) (σ₁ : Fin (N / 2) → ℝ
         fun _ ↦ by simp; rfl).trans (chain_eq_svd chain1Majorana
         (anticommutatorOp_chain1Majorana (N := m + 1)) (fun _ ↦ 1)
         (bipartiteMatrix (pathAdjacencyMatrix (m + 1))) (fun _ _ ↦ by
-          rw [bipartiteMatrix_def, Matrix.of_apply, pathAdjacencyMatrix_apply]; dsimp only
+          simp only [bipartiteMatrix_def, Matrix.of_apply, pathAdjacencyMatrix_apply]
           split_ifs <;> first | (exfalso; omega) | simp) σ₁ u₁ v₁ hB₁)
   have hH₂ : coupledChainHamiltonian N J =
       ∑ k : Fin ((N + 1) / 2), (Complex.I * (σ₂ k : ℂ)) • (E₂ ⟨k.1, by omega⟩ ∘ₗ O₂ k) := by
@@ -1082,12 +1096,12 @@ private lemma fock_of_bipartite (N : ℕ) (J : ℝ) (σ₁ : Fin (N / 2) → ℝ
     exact (Finset.sum_congr rfl fun r _ ↦ by split_ifs <;> simp).trans (chain_eq_svd chain2Majorana
       (anticommutatorOp_chain2Majorana (N := N)) (fun r ↦ if r.1 = 0 then J else 1)
       (bipartiteMatrix (boundaryDefectMatrix (N + 1) J)) (fun _ _ ↦ by
-        rw [bipartiteMatrix_def, Matrix.of_apply, boundaryDefectMatrix_apply]; dsimp only
+        simp only [bipartiteMatrix_def, Matrix.of_apply, boundaryDefectMatrix_apply]
         split_ifs <;> first | (exfalso; omega) | simp) σ₂ u₂ v₂ hB₂)
   have hH_decomp : spinHamiltonian N J =
       ∑ μ : Fin (N + 1), (-Complex.I * (lam μ : ℂ)) • (E μ ∘ₗ O μ) := by
     have hlast : lam (Fin.last N) = 0 := by
-      dsimp only [lam]; split_ifs <;> first | rfl | (exfalso; have := Fin.val_last N; omega)
+      dsimp only [lam]; simp [Fin.val_last, Nat.not_lt.mpr (Nat.div_le_self N 2)]
     rw [show spinHamiltonian N J = -(uncoupledChainHamiltonian N + coupledChainHamiltonian N J) by
         rw [← majoranaHamiltonian_eq_add, majoranaHamiltonian_eq_neg_spinHamiltonian, neg_neg],
       hH₁, hH₂, neg_add, ← Finset.sum_neg_distrib, ← Finset.sum_neg_distrib, Fin.sum_univ_castSucc,
@@ -1100,83 +1114,86 @@ private lemma fock_of_bipartite (N : ℕ) (J : ℝ) (σ₁ : Fin (N / 2) → ℝ
   obtain ⟨Φ, heig, hmin⟩ :=
     fock_diagonalization_of_majoranaPairs E O hEsym hOsym hEE hOO hEO lam hH_decomp
   exact ⟨lam, Φ, fun _ ↦ rfl, heig, hmin⟩
-private lemma even_fock_eigs (M : ℕ) (J : ℝ) (σ₂ : Fin M → ℝ) (w₂ : Fin M → (Fin (2 * M + 1) → ℝ))
+private lemma fock_eigs_nat (N : ℕ) (J : ℝ) (σ₂ : Fin ((N + 1) / 2) → ℝ)
+    (w₂ : Fin ((N + 1) / 2) → (Fin (N + 1) → ℝ))
     (hw₂_ne : ∀ k, w₂ k ≠ 0) (hσ₂_pos : ∀ k, 0 < σ₂ k) (hσ₂_inj : Function.Injective σ₂)
-    (heig₂ : ∀ k, boundaryDefectMatrix (2 * M + 1) J *ᵥ w₂ k = σ₂ k • w₂ k) :
-    ∃ Φ : OrthonormalBasis (Fin (2 * M + 1) → Bool) ℂ (QubitSpace (2 * M + 1)),
-      (∀ n : Fin (2 * M + 1) → Bool, spinHamiltonian (2 * M) J (Φ n) =
-        (((∑ j : Fin M, 4 * Real.cos (uncoupledMomentum (2 * M) (j.1 + 1)) *
+    (heig₂ : ∀ k, boundaryDefectMatrix (N + 1) J *ᵥ w₂ k = σ₂ k • w₂ k) :
+    ∃ Φ : OrthonormalBasis (Fin (N + 1) → Bool) ℂ (QubitSpace (N + 1)),
+      (∀ n : Fin (N + 1) → Bool, spinHamiltonian N J (Φ n) =
+        (((∑ j : Fin (N / 2), 4 * Real.cos (uncoupledMomentum N (j.1 + 1)) *
             (if n ⟨j.1, by omega⟩ then 1 else 0)) +
-          (∑ j : Fin M, 2 * σ₂ j * (if n ⟨M + j.1, by omega⟩ then 1 else 0)) -
-          (2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j) +
-            ∑ j : Fin M, σ₂ j) : ℝ) : ℂ) • Φ n) ∧
-      (∀ ψ : QubitSpace (2 * M + 1),
-        -(2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j) +
-          ∑ j : Fin M, σ₂ j) * ‖ψ‖ ^ 2 ≤ (⟪ψ, spinHamiltonian (2 * M) J ψ⟫_ℂ).re) := by
-  let σ₁ : Fin ((2 * M) / 2) → ℝ := fun k ↦ 2 * Real.cos (uncoupledMomentum (2 * M) (k.1 + 1))
-  have hk₁ : ∀ k < (2 * M) / 2, uncoupledMomentum (2 * M) (k + 1) ∈ Set.Ioo 0 (Real.pi / 2) :=
+          (∑ j : Fin ((N + 1) / 2), 2 * σ₂ j * (if n ⟨N / 2 + j.1, by omega⟩ then 1 else 0)) -
+          (2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+            ∑ j : Fin ((N + 1) / 2), σ₂ j) : ℝ) : ℂ) • Φ n) ∧
+      (∀ ψ : QubitSpace (N + 1),
+        -(2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+          ∑ j : Fin ((N + 1) / 2), σ₂ j) * ‖ψ‖ ^ 2 ≤ (⟪ψ, spinHamiltonian N J ψ⟫_ℂ).re) := by
+  let σ₁ : Fin (N / 2) → ℝ := fun k ↦ 2 * Real.cos (uncoupledMomentum N (k.1 + 1))
+  have hk₁ : ∀ k < N / 2, uncoupledMomentum N (k + 1) ∈ Set.Ioo 0 (Real.pi / 2) :=
     fun _ hk ↦ ⟨uncoupledMomentum_pos (by omega), uncoupledMomentum_lt_pi_div_two (by omega)⟩
-  obtain ⟨u₁, v₁, hB₁⟩ := bipartite_svd_pos (pathAdjacencyMatrix (2 * M))
-    (isSymm_pathAdjacencyMatrix _) (fun i j h ↦ by
-      simp only [pathAdjacencyMatrix_apply, ne_eq, ite_eq_right_iff, one_ne_zero] at h
-      by_contra; rcases not_not.mp h with h | h <;> omega)
-    (fun k ↦ uncoupledModeVec (2 * M) (uncoupledMomentum (2 * M) (k.1 + 1))) σ₁
-    (fun _ ↦ uncoupledModeVec_ne_zero (by omega) (by omega)) (fun k ↦ mul_pos (by norm_num)
-      (Real.cos_pos_of_mem_Ioo ⟨(hk₁ k.1 k.isLt).1.trans' (by linarith [Real.pi_pos]),
-        (hk₁ k.1 k.isLt).2⟩))
-    (cos_inj hk₁ fun _ _ _ _ ↦ uncoupledMomentum_strictMono (2 * M) (by omega))
-    (fun k ↦ pathAdjacencyMatrix_mulVec_uncoupledMode (2 * M) (k.1 + 1))
-  let σ₂' : Fin ((2 * M + 1) / 2) → ℝ := fun k ↦ σ₂ ⟨k.1, by omega⟩
-  obtain ⟨u₂, v₂, hB₂⟩ := bipartite_svd_pos (boundaryDefectMatrix (2 * M + 1) J)
+  obtain ⟨u₁, v₁, hB₁⟩ := bipartite_svd_pos (pathAdjacencyMatrix N) (isSymm_pathAdjacencyMatrix _)
+    (fun i j h ↦ by simp [pathAdjacencyMatrix_apply] at h; omega)
+    (fun k ↦ uncoupledModeVec N (uncoupledMomentum N (k.1 + 1))) σ₁
+    (fun k ↦ uncoupledModeVec_ne_zero (by omega) (by have := k.isLt; omega))
+    (fun k ↦ mul_pos (by norm_num) (Real.cos_pos_of_mem_Ioo
+      ⟨(hk₁ k.1 k.isLt).1.trans' (by linarith [Real.pi_pos]), (hk₁ k.1 k.isLt).2⟩))
+    (cos_inj hk₁ fun _ _ _ _ ↦ uncoupledMomentum_strictMono N (by omega))
+    (fun k ↦ pathAdjacencyMatrix_mulVec_uncoupledMode N (k.1 + 1))
+  obtain ⟨u₂, v₂, hB₂⟩ := bipartite_svd_pos (boundaryDefectMatrix (N + 1) J)
     (isSymm_boundaryDefectMatrix _ _) (fun i j h ↦ by
       simp only [boundaryDefectMatrix_apply, ne_eq] at h
       by_contra; apply h; split_ifs <;> first | (exfalso; omega) | rfl)
-    (fun k ↦ w₂ ⟨k.1, by omega⟩) σ₂' (fun k ↦ hw₂_ne ⟨k.1, by omega⟩)
-    (fun k ↦ hσ₂_pos ⟨k.1, by omega⟩)
-    (fun _ _ hab ↦ Fin.ext (by simpa using congrArg Fin.val (hσ₂_inj hab)))
-    (fun k ↦ heig₂ ⟨k.1, by omega⟩)
-  obtain ⟨lam, Φ, hlam_eq, heig, hmin⟩ := fock_of_bipartite (2 * M) J σ₁ u₁ v₁ hB₁ σ₂' u₂ v₂ hB₂
+    w₂ σ₂ hw₂_ne hσ₂_pos hσ₂_inj heig₂
+  obtain ⟨lam, Φ, hlam_eq, heig, hmin⟩ := fock_of_bipartite N J σ₁ u₁ v₁ hB₁ σ₂ u₂ v₂ hB₂
   have hlam_nonneg (μ) : 0 ≤ lam μ := by
     rw [hlam_eq μ]; split_ifs
     · exact mul_nonneg (by norm_num) (Real.cos_nonneg_of_mem_Icc
         ⟨by linarith [Real.pi_pos, (hk₁ μ.1 (by omega)).1], (hk₁ μ.1 (by omega)).2.le⟩)
     exacts [(hσ₂_pos _).le, le_rfl]
-  have hsplit (f : Fin (2 * M + 1) → ℝ) : (∑ μ : Fin (2 * M + 1), f μ) =
-      (∑ j : Fin M, f ⟨j.1, by omega⟩) + (∑ j : Fin M, f ⟨M + j.1, by omega⟩) +
-        f (Fin.last (2 * M)) := by
-    rw [Fin.sum_univ_castSucc, sum_split_add (by omega : M + M = 2 * M) (fun j ↦ f j.castSucc)]; rfl
-  have hlast : lam (Fin.last (2 * M)) = 0 := by
-    rw [hlam_eq]; split_ifs <;> first | rfl | (exfalso; have := Fin.val_last (2 * M); omega)
-  have hlam1 (j : Fin M) : lam ⟨j.1, by omega⟩ =
-      2 * Real.cos (uncoupledMomentum (2 * M) (j.1 + 1)) := by rw [hlam_eq]; simp [σ₁]
-  have hlam2 (j : Fin M) : lam ⟨M + j.1, by omega⟩ = σ₂ j := by
-    rw [hlam_eq]; simp [σ₂', show M + j.1 < 2 * M by omega]
-  have hsum_lam : (∑ μ : Fin (2 * M + 1), lam μ) =
-      2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j) + ∑ j : Fin M, σ₂ j := by
+  have hsplit (f : Fin (N + 1) → ℝ) : (∑ μ : Fin (N + 1), f μ) =
+      (∑ j : Fin (N / 2), f ⟨j.1, by omega⟩) +
+        (∑ j : Fin ((N + 1) / 2), f ⟨N / 2 + j.1, by omega⟩) + f (Fin.last N) := by
+    rw [Fin.sum_univ_castSucc, sum_split_add (by omega : N / 2 + (N + 1) / 2 = N)
+      (fun j ↦ f j.castSucc)]; rfl
+  have hlast : lam (Fin.last N) = 0 := by
+    rw [hlam_eq]; simp [Fin.val_last, Nat.not_lt.mpr (Nat.div_le_self N 2)]
+  have hlam1 (j : Fin (N / 2)) : lam ⟨j.1, Nat.lt_succ_of_lt (lt_of_lt_of_le j.isLt
+      (Nat.div_le_self N 2))⟩ = 2 * Real.cos (uncoupledMomentum N (j.1 + 1)) := by
+    rw [hlam_eq]; simp only [j.isLt, ↓reduceDIte]; rfl
+  have hltN (j : Fin ((N + 1) / 2)) : N / 2 + j.1 < N := by
+    have := Nat.div_add_mod N 2; have := Nat.div_add_mod (N + 1) 2
+    have := Nat.mod_lt N (by decide : 0 < 2); have := Nat.mod_lt (N + 1) (by decide : 0 < 2)
+    have := j.isLt; omega
+  have hlam2 (j : Fin ((N + 1) / 2)) : lam ⟨N / 2 + j.1, Nat.lt_succ_of_lt (hltN j)⟩ = σ₂ j := by
+    rw [hlam_eq]; simp only [Nat.not_lt.mpr (Nat.le_add_right _ _), hltN j, ↓reduceDIte,
+      Nat.add_sub_cancel_left]
+  have hsum_lam : (∑ μ : Fin (N + 1), lam μ) =
+      2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+        ∑ j : Fin ((N + 1) / 2), σ₂ j := by
     rw [hsplit, hlast, add_zero, ← sum_succ_Icc, Finset.mul_sum]; simp_rw [hlam1, hlam2]
   refine ⟨Φ, fun n ↦ ?_, fun ψ ↦ by simpa only [hsum_lam] using hmin hlam_nonneg ψ⟩
   rw [heig n, hsplit, hlast, mul_zero, zero_mul, add_zero, hsum_lam]; simp_rw [hlam1, hlam2]
   congr 4; exact Finset.sum_congr rfl fun j _ ↦ by ring
-private lemma even_fock_cos (M : ℕ) {J : ℝ} (hJ0 : J ≠ 0) (k₂ : ℕ → ℝ)
-    (hk_mem : ∀ j, 1 ≤ j → j ≤ M → k₂ j ∈ Set.Ioo 0 (Real.pi / 2))
-    (hk_mono : ∀ j₁ j₂, 1 ≤ j₁ → j₁ < j₂ → j₂ ≤ M → k₂ j₁ < k₂ j₂)
-    (heig₂ : ∀ j, 1 ≤ j → j ≤ M →
-      boundaryDefectMatrix (2 * M + 1) J *ᵥ coupledModeVec (2 * M) J (k₂ j) =
-        (2 * Real.cos (k₂ j)) • coupledModeVec (2 * M) J (k₂ j)) :
-    ∃ Φ : OrthonormalBasis (Fin (2 * M + 1) → Bool) ℂ (QubitSpace (2 * M + 1)),
-      (∀ n : Fin (2 * M + 1) → Bool, spinHamiltonian (2 * M) J (Φ n) =
-        (((∑ j : Fin M, 4 * Real.cos (uncoupledMomentum (2 * M) (j.1 + 1)) *
+private lemma fock_cos_nat (N : ℕ) {J : ℝ} (hJ0 : J ≠ 0) (k₂ : ℕ → ℝ)
+    (hk_mem : ∀ j, 1 ≤ j → j ≤ (N + 1) / 2 → k₂ j ∈ Set.Ioo 0 (Real.pi / 2))
+    (hk_mono : ∀ j₁ j₂, 1 ≤ j₁ → j₁ < j₂ → j₂ ≤ (N + 1) / 2 → k₂ j₁ < k₂ j₂)
+    (heig₂ : ∀ j, 1 ≤ j → j ≤ (N + 1) / 2 →
+      boundaryDefectMatrix (N + 1) J *ᵥ coupledModeVec N J (k₂ j) =
+        (2 * Real.cos (k₂ j)) • coupledModeVec N J (k₂ j)) :
+    ∃ Φ : OrthonormalBasis (Fin (N + 1) → Bool) ℂ (QubitSpace (N + 1)),
+      (∀ n : Fin (N + 1) → Bool, spinHamiltonian N J (Φ n) =
+        (((∑ j : Fin (N / 2), 4 * Real.cos (uncoupledMomentum N (j.1 + 1)) *
             (if n ⟨j.1, by omega⟩ then 1 else 0)) +
-          (∑ j : Fin M, 4 * Real.cos (k₂ (j.1 + 1)) *
-            (if n ⟨M + j.1, by omega⟩ then 1 else 0)) -
-          (2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j) +
-            2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (k₂ j)) : ℝ) : ℂ) • Φ n) ∧
-      (∀ ψ : QubitSpace (2 * M + 1),
-        -(2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j) +
-          2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (k₂ j)) * ‖ψ‖ ^ 2 ≤
-          (⟪ψ, spinHamiltonian (2 * M) J ψ⟫_ℂ).re) := by
-  let σ₂ : Fin M → ℝ := fun k ↦ 2 * Real.cos (k₂ (k.1 + 1))
-  obtain ⟨Φ, heig, hmin⟩ := even_fock_eigs M J σ₂ (fun k ↦ coupledModeVec (2 * M) J (k₂ (k.1 + 1)))
+          (∑ j : Fin ((N + 1) / 2), 4 * Real.cos (k₂ (j.1 + 1)) *
+            (if n ⟨N / 2 + j.1, by omega⟩ then 1 else 0)) -
+          (2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+            2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (k₂ j)) : ℝ) : ℂ) • Φ n) ∧
+      (∀ ψ : QubitSpace (N + 1),
+        -(2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+          2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (k₂ j)) * ‖ψ‖ ^ 2 ≤
+          (⟪ψ, spinHamiltonian N J ψ⟫_ℂ).re) := by
+  let σ₂ : Fin ((N + 1) / 2) → ℝ := fun k ↦ 2 * Real.cos (k₂ (k.1 + 1))
+  obtain ⟨Φ, heig, hmin⟩ := fock_eigs_nat N J σ₂ (fun k ↦ coupledModeVec N J (k₂ (k.1 + 1)))
     (fun k ↦ have := k.isLt; coupledModeVec_ne_zero (by omega) hJ0 (hk_mem _ (by omega) k.isLt).1
       ((hk_mem _ (by omega) k.isLt).2.trans (by linarith [Real.pi_pos])))
     (fun k ↦ mul_pos (by norm_num) (Real.cos_pos_of_mem_Ioo
@@ -1185,11 +1202,13 @@ private lemma even_fock_cos (M : ℕ) {J : ℝ} (hJ0 : J ≠ 0) (k₂ : ℕ → 
     (cos_inj (fun _ hj ↦ hk_mem _ (by omega) hj)
       fun _ _ _ h2 ↦ hk_mono _ _ (by omega) (by omega) h2)
     (fun k ↦ heig₂ (k.1 + 1) (by omega) k.isLt)
-  have hsum2 : ∑ j : Fin M, σ₂ j = 2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (k₂ j) := by
+  have hsum2 : ∑ j : Fin ((N + 1) / 2), σ₂ j =
+      2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (k₂ j) := by
     rw [← sum_succ_Icc, Finset.mul_sum]
   refine ⟨Φ, fun n ↦ ?_, fun ψ ↦ by simpa only [hsum2] using hmin ψ⟩
-  rw [heig n, show (∑ j : Fin M, 2 * σ₂ j * (if n ⟨M + j.1, by omega⟩ then 1 else 0)) =
-      ∑ j : Fin M, 4 * Real.cos (k₂ (j.1 + 1)) * (if n ⟨M + j.1, by omega⟩ then 1 else 0) from
+  rw [heig n, show (∑ j : Fin ((N + 1) / 2), 2 * σ₂ j * (if n ⟨N / 2 + j.1, by omega⟩ then 1
+    else 0)) = ∑ j : Fin ((N + 1) / 2), 4 * Real.cos (k₂ (j.1 + 1)) *
+      (if n ⟨N / 2 + j.1, by omega⟩ then 1 else 0) from
     Finset.sum_congr rfl fun _ _ ↦ by dsimp only [σ₂]; ring, hsum2]
 /-- General many-body Fock-space diagonalization of `spinHamiltonian N J` for any `N, J`. -/
 theorem spinHamiltonian_fock_spectrum_general (N : ℕ) (J : ℝ) :
@@ -1208,6 +1227,27 @@ theorem spinHamiltonian_fock_spectrum_general (N : ℕ) (J : ℝ) :
   have hlam (μ) : 0 ≤ lam μ := by
     rw [hlam_eq μ]; split_ifs <;> first | exact hσ₁ _ | exact hσ₂ _ | exact le_rfl
   exact ⟨lam, Φ, hlam, heig, hmin hlam⟩
+/-- Complete many-body Fock-space spectrum of `spinHamiltonian N J` in the Kondo regime
+$0 < J < \sqrt{2}$ for arbitrary bulk chain length $N$. -/
+theorem spinHamiltonian_fock_spectrum_subcritical_nat (N : ℕ) {J : ℝ} (hJ0 : 0 < J)
+    (hJ2 : J < Real.sqrt 2) :
+    ∃ Φ : OrthonormalBasis (Fin (N + 1) → Bool) ℂ (QubitSpace (N + 1)),
+      (∀ n : Fin (N + 1) → Bool, spinHamiltonian N J (Φ n) =
+        (((∑ j : Fin (N / 2), 4 * Real.cos (uncoupledMomentum N (j.1 + 1)) *
+            (if n ⟨j.1, by omega⟩ then 1 else 0)) +
+          (∑ j : Fin ((N + 1) / 2), 4 * Real.cos (quantizedMomentum J N (j.1 + 1)) *
+            (if n ⟨N / 2 + j.1, by omega⟩ then 1 else 0)) -
+          (2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+            2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (quantizedMomentum J N j)) : ℝ) : ℂ) •
+          Φ n) ∧
+      (∀ ψ : QubitSpace (N + 1),
+        -(2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+          2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (quantizedMomentum J N j)) * ‖ψ‖ ^ 2 ≤
+          (⟪ψ, spinHamiltonian N J ψ⟫_ℂ).re) :=
+  fock_cos_nat N hJ0.ne' (quantizedMomentum J N)
+    (fun _ hj1 hjN ↦ (quantizedMomentum_spec hJ0 hJ2 hj1 (by omega)).1)
+    (fun _ _ hj1 hj12 hj2 ↦ quantizedMomentum_strictMono hJ0 hJ2 N hj1 hj12 (by omega))
+    (fun _ hj1 hjN ↦ boundaryDefectMatrix_mulVec_quantized hJ0 hJ2 hj1 (by omega))
 /-- Complete many-body Fock-space spectrum of `spinHamiltonian (2 * M) J` in the Kondo regime
 $0 < J < \sqrt{2}$ on an even bulk chain $N = 2M$. -/
 theorem spinHamiltonian_fock_spectrum_subcritical (M : ℕ) {J : ℝ} (hJ0 : 0 < J)
@@ -1223,11 +1263,33 @@ theorem spinHamiltonian_fock_spectrum_subcritical (M : ℕ) {J : ℝ} (hJ0 : 0 <
       (∀ ψ : QubitSpace (2 * M + 1),
         -(2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j) +
           2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (quantizedMomentum J (2 * M) j)) * ‖ψ‖ ^ 2 ≤
-          (⟪ψ, spinHamiltonian (2 * M) J ψ⟫_ℂ).re) :=
-  even_fock_cos M hJ0.ne' (quantizedMomentum J (2 * M))
-    (fun _ hj1 _ ↦ (quantizedMomentum_spec hJ0 hJ2 hj1 (by omega)).1)
-    (fun _ _ hj1 hj12 _ ↦ quantizedMomentum_strictMono hJ0 hJ2 (2 * M) hj1 hj12 (by omega))
-    (fun _ hj1 _ ↦ boundaryDefectMatrix_mulVec_quantized hJ0 hJ2 hj1 (by omega))
+          (⟪ψ, spinHamiltonian (2 * M) J ψ⟫_ℂ).re) := by
+  obtain ⟨Φ, heig, hmin⟩ := spinHamiltonian_fock_spectrum_subcritical_nat (2 * M) hJ0 hJ2
+  have ⟨h1, h2⟩ : (2 * M) / 2 = M ∧ (2 * M + 1) / 2 = M := ⟨by omega, by omega⟩
+  refine ⟨Φ, fun n ↦ ?_, fun ψ ↦ by simpa only [h1, h2] using hmin ψ⟩
+  rw [heig n]; congr 2; simp only [h1, h2]; congr 1; congr 1
+  exacts [Fintype.sum_equiv (Fin.castOrderIso h1).toEquiv _ _ fun _ ↦ rfl,
+    Fintype.sum_equiv (Fin.castOrderIso h2).toEquiv _ _ fun _ ↦ by simp]
+/-- Complete many-body Fock-space spectrum of `spinHamiltonian N (Real.sqrt 2)` at $J = \sqrt{2}$
+for arbitrary bulk chain length $N$. -/
+theorem spinHamiltonian_fock_spectrum_critical_nat (N : ℕ) :
+    ∃ Φ : OrthonormalBasis (Fin (N + 1) → Bool) ℂ (QubitSpace (N + 1)),
+      (∀ n : Fin (N + 1) → Bool, spinHamiltonian N (Real.sqrt 2) (Φ n) =
+        (((∑ j : Fin (N / 2), 4 * Real.cos (uncoupledMomentum N (j.1 + 1)) *
+            (if n ⟨j.1, by omega⟩ then 1 else 0)) +
+          (∑ j : Fin ((N + 1) / 2), 4 * Real.cos (criticalMomentum N (j.1 + 1)) *
+            (if n ⟨N / 2 + j.1, by omega⟩ then 1 else 0)) -
+          (2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+            2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (criticalMomentum N j)) : ℝ) : ℂ) •
+          Φ n) ∧
+      (∀ ψ : QubitSpace (N + 1),
+        -(2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+          2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (criticalMomentum N j)) * ‖ψ‖ ^ 2 ≤
+          (⟪ψ, spinHamiltonian N (Real.sqrt 2) ψ⟫_ℂ).re) :=
+  fock_cos_nat N (Real.sqrt_pos.mpr (by norm_num)).ne' (criticalMomentum N)
+    (fun _ hj1 hjN ↦ criticalMomentum_mem_Ioo hj1 (by omega))
+    (fun _ _ _ hj12 _ ↦ criticalMomentum_strictMono N hj12)
+    (fun _ hj1 hjN ↦ boundaryDefectMatrix_mulVec_critical (by omega) hj1 (by omega))
 /-- Complete many-body Fock-space spectrum of `spinHamiltonian (2 * M) J` at $J = \sqrt{2}$ on
 $N = 2M$. -/
 theorem spinHamiltonian_fock_spectrum_critical (M : ℕ) :
@@ -1242,11 +1304,87 @@ theorem spinHamiltonian_fock_spectrum_critical (M : ℕ) :
       (∀ ψ : QubitSpace (2 * M + 1),
         -(2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j) +
           2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (criticalMomentum (2 * M) j)) * ‖ψ‖ ^ 2 ≤
-          (⟪ψ, spinHamiltonian (2 * M) (Real.sqrt 2) ψ⟫_ℂ).re) :=
-  even_fock_cos M (Real.sqrt_pos.mpr (by norm_num)).ne' (criticalMomentum (2 * M))
-    (fun _ hj1 _ ↦ criticalMomentum_mem_Ioo hj1 (by omega))
-    (fun _ _ _ hj12 _ ↦ criticalMomentum_strictMono (2 * M) hj12)
-    (fun _ hj1 _ ↦ boundaryDefectMatrix_mulVec_critical (by omega) hj1 (by omega))
+          (⟪ψ, spinHamiltonian (2 * M) (Real.sqrt 2) ψ⟫_ℂ).re) := by
+  obtain ⟨Φ, heig, hmin⟩ := spinHamiltonian_fock_spectrum_critical_nat (2 * M)
+  have ⟨h1, h2⟩ : (2 * M) / 2 = M ∧ (2 * M + 1) / 2 = M := ⟨by omega, by omega⟩
+  refine ⟨Φ, fun n ↦ ?_, fun ψ ↦ by simpa only [h1, h2] using hmin ψ⟩
+  rw [heig n]; congr 2; simp only [h1, h2]; congr 1; congr 1
+  exacts [Fintype.sum_equiv (Fin.castOrderIso h1).toEquiv _ _ fun _ ↦ rfl,
+    Fintype.sum_equiv (Fin.castOrderIso h2).toEquiv _ _ fun _ ↦ by simp]
+/-- Complete many-body Fock-space spectrum of `spinHamiltonian N J` in the supercritical
+bound-mode regime $J^2 > 2 + 2 / N$ for arbitrary $N \ge 1$. -/
+theorem spinHamiltonian_fock_spectrum_supercritical_nat {N : ℕ} (hN : 1 ≤ N) {J : ℝ}
+    (hJ : 2 + 2 / (N : ℝ) < J ^ 2) :
+    ∃ Φ : OrthonormalBasis (Fin (N + 1) → Bool) ℂ (QubitSpace (N + 1)),
+      (∀ n : Fin (N + 1) → Bool, spinHamiltonian N J (Φ n) =
+        (((∑ j : Fin (N / 2), 4 * Real.cos (uncoupledMomentum N (j.1 + 1)) *
+            (if n ⟨j.1, by omega⟩ then 1 else 0)) +
+          (∑ j : Fin ((N + 1) / 2 - 1),
+            4 * Real.cos (quantizedMomentumSupercritical J N (j.1 + 1)) *
+              (if n ⟨N / 2 + j.1, by omega⟩ then 1 else 0)) +
+          4 * Real.cosh (boundModeDecay J N) *
+            (if n ⟨N - 1, by omega⟩ then 1 else 0) -
+          (2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+            2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2 - 1),
+              Real.cos (quantizedMomentumSupercritical J N j) +
+            2 * Real.cosh (boundModeDecay J N)) : ℝ) : ℂ) • Φ n) ∧
+      (∀ ψ : QubitSpace (N + 1),
+        -(2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+          2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2 - 1),
+            Real.cos (quantizedMomentumSupercritical J N j) +
+          2 * Real.cosh (boundModeDecay J N)) * ‖ψ‖ ^ 2 ≤
+          (⟪ψ, spinHamiltonian N J ψ⟫_ℂ).re) := by
+  have hM : 1 ≤ (N + 1) / 2 := by omega
+  have hJ2 := sq_gt_two hN hJ; have hJ0 : J ≠ 0 := fun h ↦ by subst h; norm_num at hJ2
+  obtain ⟨ht_pos, ht_eq⟩ := boundModeDecay_spec hN hJ
+  let kS := quantizedMomentumSupercritical J N; let t := boundModeDecay J N
+  let σ₀ (k : ℕ) := if k < (N + 1) / 2 - 1 then 2 * Real.cos (kS (k + 1)) else 2 * Real.cosh t
+  let w₀ (k : ℕ) := if k < (N + 1) / 2 - 1 then coupledModeVec N J (kS (k + 1))
+    else boundModeVec N J t
+  have hspec : ∀ k < (N + 1) / 2 - 1, kS (k + 1) ∈ Set.Ioo 0 (Real.pi / 2) := fun k hk ↦
+    (quantizedMomentumSupercritical_spec hN hJ (by omega) (by omega)).1
+  have hcos_inj := cos_inj hspec fun _ _ _ _ ↦
+    quantizedMomentumSupercritical_strictMono hN hJ (by omega) (by omega) (by omega)
+  obtain ⟨Φ, heig, hmin⟩ := fock_eigs_nat N J (fun k ↦ σ₀ k.1) (fun k ↦ w₀ k.1)
+    (fun k ↦ by
+      dsimp only [w₀]; split_ifs with hk
+      · exact coupledModeVec_ne_zero hN hJ0 (hspec k.1 hk).1
+          ((hspec k.1 hk).2.trans (by linarith [Real.pi_pos]))
+      · exact boundModeVec_ne_zero hN J ht_pos)
+    (fun k ↦ by
+      dsimp only [σ₀]; split_ifs with hk
+      · exact mul_pos (by norm_num) (Real.cos_pos_of_mem_Ioo
+          ⟨(hspec k.1 hk).1.trans' (by linarith [Real.pi_pos]), (hspec k.1 hk).2⟩)
+      · exact lt_trans (by norm_num) (two_lt_two_mul_cosh ht_pos))
+    (fun k₁ k₂ h ↦ by
+      have hlt (j) : 2 * Real.cos (kS (j + 1)) < 2 * Real.cosh t :=
+        lt_of_le_of_lt (le_abs_self _) (abs_two_mul_cos_lt_two_mul_cosh ht_pos _)
+      dsimp only [σ₀] at h; split_ifs at h with hk1 hk2 hk2
+      · exact Fin.ext (congrArg (Fin.val : Fin ((N + 1) / 2 - 1) → ℕ)
+          (hcos_inj h : (⟨k₁.1, hk1⟩ : Fin ((N + 1) / 2 - 1)) = ⟨k₂.1, hk2⟩))
+      exacts [absurd h (hlt k₁.1).ne, absurd h.symm (hlt k₂.1).ne,
+        Fin.ext (by have := k₁.isLt; have := k₂.isLt; omega)])
+    (fun k ↦ by dsimp only [w₀, σ₀]; split_ifs; exacts [
+      boundaryDefectMatrix_mulVec_quantizedSupercritical hN hJ (by omega) (by omega),
+      boundaryDefectMatrix_mulVec_boundMode hN hJ0 ht_eq])
+  have hsum2 : ∑ j : Fin ((N + 1) / 2), σ₀ j.1 = 2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2 - 1),
+      Real.cos (kS j) + 2 * Real.cosh t := by
+    rw [sum_split_last hM (fun j : Fin ((N + 1) / 2) ↦ σ₀ j.1), ← sum_succ_Icc, Finset.mul_sum]
+    exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun j _ ↦ by dsimp only [σ₀]; rw
+      [ite_eq_left_iff.mpr (absurd j.isLt)])
+      (by dsimp only [σ₀]; rw [ite_eq_right_iff.mpr fun h ↦ absurd h (lt_irrefl _)])
+  refine ⟨Φ, fun n ↦ ?_, fun ψ ↦ by simpa only [hsum2, add_assoc] using hmin ψ⟩
+  have hex2 : (∑ j : Fin ((N + 1) / 2), 2 * σ₀ j.1 * (if n ⟨N / 2 + j.1, by omega⟩ then 1 else 0)) =
+      (∑ j : Fin ((N + 1) / 2 - 1), 4 * Real.cos (kS (j.1 + 1)) * (if n ⟨N / 2 + j.1, by omega⟩
+        then 1 else 0)) + 4 * Real.cosh t * (if n ⟨N - 1, by omega⟩ then 1 else 0) := by
+    rw [sum_split_last hM (fun j : Fin ((N + 1) / 2) ↦
+      2 * σ₀ j.1 * (if n ⟨N / 2 + j.1, by omega⟩ then 1 else 0))]
+    exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun j _ ↦ by
+        dsimp only [σ₀]; rw [ite_eq_left_iff.mpr (absurd j.isLt)]; ring)
+      (by dsimp only [σ₀]; rw [ite_eq_right_iff.mpr fun h ↦ absurd h (lt_irrefl _),
+        show (⟨N / 2 + ((N + 1) / 2 - 1), by omega⟩ : Fin (N + 1)) = ⟨N - 1, by omega⟩ from
+          Fin.ext (by dsimp; omega)]; ring)
+  rw [heig n, hex2, hsum2]; congr 1; congr 1; ring
 /-- Complete many-body Fock-space spectrum of `spinHamiltonian (2 * M) J` in the supercritical
 bound-mode regime $J^2 > 2 + 2 / (2M)$ on $N = 2M \ge 2$. -/
 theorem spinHamiltonian_fock_spectrum_supercritical {M : ℕ} (hM : 1 ≤ M) {J : ℝ}
@@ -1267,81 +1405,81 @@ theorem spinHamiltonian_fock_spectrum_supercritical {M : ℕ} (hM : 1 ≤ M) {J 
           2 * ∑ j ∈ Finset.Icc 1 (M - 1), Real.cos (quantizedMomentumSupercritical J (2 * M) j) +
           2 * Real.cosh (boundModeDecay J (2 * M))) * ‖ψ‖ ^ 2 ≤
           (⟪ψ, spinHamiltonian (2 * M) J ψ⟫_ℂ).re) := by
-  have hN : 1 ≤ 2 * M := by omega
-  have hJ2 := sq_gt_two hN hJ; have hJ0 : J ≠ 0 := fun h ↦ by subst h; norm_num at hJ2
-  obtain ⟨ht_pos, ht_eq⟩ := boundModeDecay_spec hN hJ
-  let kS := quantizedMomentumSupercritical J (2 * M); let t := boundModeDecay J (2 * M)
-  let σ₀ (k : ℕ) := if k < M - 1 then 2 * Real.cos (kS (k + 1)) else 2 * Real.cosh t
-  let w₀ (k : ℕ) := if k < M - 1 then coupledModeVec (2 * M) J (kS (k + 1))
-    else boundModeVec (2 * M) J t
-  have hspec : ∀ k < M - 1, kS (k + 1) ∈ Set.Ioo 0 (Real.pi / 2) := fun k hk ↦
-    (quantizedMomentumSupercritical_spec hN hJ (by omega) (by omega)).1
-  have hcos_inj := cos_inj hspec fun _ _ _ _ ↦
-    quantizedMomentumSupercritical_strictMono hN hJ (by omega) (by omega) (by omega)
-  obtain ⟨Φ, heig, hmin⟩ := even_fock_eigs M J (fun k ↦ σ₀ k.1) (fun k ↦ w₀ k.1)
-    (fun k ↦ by
-      dsimp only [w₀]; split_ifs with hk
-      exacts [coupledModeVec_ne_zero hN hJ0 (hspec k.1 hk).1
-        ((hspec k.1 hk).2.trans (by linarith [Real.pi_pos])), boundModeVec_ne_zero hN J ht_pos])
-    (fun k ↦ by
-      dsimp only [σ₀]; split_ifs with hk
-      exacts [mul_pos (by norm_num) (Real.cos_pos_of_mem_Ioo
-        ⟨(hspec k.1 hk).1.trans' (by linarith [Real.pi_pos]), (hspec k.1 hk).2⟩),
-        lt_trans (by norm_num) (two_lt_two_mul_cosh ht_pos)])
-    (fun k₁ k₂ h ↦ by
-      have hlt (j) : 2 * Real.cos (kS (j + 1)) < 2 * Real.cosh t :=
-        lt_of_le_of_lt (le_abs_self _) (abs_two_mul_cos_lt_two_mul_cosh ht_pos _)
-      dsimp only [σ₀] at h; split_ifs at h with hk1 hk2 hk2
-      · exact Fin.ext (congrArg (Fin.val : Fin (M - 1) → ℕ)
-          (hcos_inj h : (⟨k₁.1, hk1⟩ : Fin (M - 1)) = ⟨k₂.1, hk2⟩))
-      exacts [absurd h (hlt k₁.1).ne, absurd h.symm (hlt k₂.1).ne,
-        Fin.ext (by have := k₁.isLt; have := k₂.isLt; omega)])
-    (fun k ↦ by dsimp only [w₀, σ₀]; split_ifs; exacts [
-      boundaryDefectMatrix_mulVec_quantizedSupercritical hN hJ (by omega) (by omega),
-      boundaryDefectMatrix_mulVec_boundMode hN hJ0 ht_eq])
-  have hsum2 : ∑ j : Fin M, σ₀ j.1 = 2 * ∑ j ∈ Finset.Icc 1 (M - 1), Real.cos (kS j) +
-      2 * Real.cosh t := by
-    rw [sum_split_last hM (fun j : Fin M ↦ σ₀ j.1), ← sum_succ_Icc, Finset.mul_sum]
-    exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun j _ ↦ by
-      dsimp only [σ₀]; simp only [j.isLt, ↓reduceIte]) (by simp [σ₀])
-  refine ⟨Φ, fun n ↦ ?_, fun ψ ↦ by simpa only [hsum2, add_assoc] using hmin ψ⟩
-  have hex2 : (∑ j : Fin M, 2 * σ₀ j.1 * (if n ⟨M + j.1, by omega⟩ then 1 else 0)) =
-      (∑ j : Fin (M - 1), 4 * Real.cos (kS (j.1 + 1)) * (if n ⟨M + j.1, by omega⟩ then 1 else 0)) +
-        4 * Real.cosh t * (if n ⟨2 * M - 1, by omega⟩ then 1 else 0) := by
-    rw [sum_split_last hM (fun j : Fin M ↦ 2 * σ₀ j.1 * (if n ⟨M + j.1, by omega⟩ then 1 else 0))]
-    have hidx : (⟨M + (M - 1), by omega⟩ : Fin (2 * M + 1)) = ⟨2 * M - 1, by omega⟩ :=
-      Fin.ext (by dsimp; omega)
-    exact congrArg₂ (· + ·)
-      (Finset.sum_congr rfl fun j _ ↦ by dsimp only [σ₀]; simp only [j.isLt, ↓reduceIte]; ring)
-      (by dsimp only [σ₀]; simp only [lt_self_iff_false, ↓reduceIte, hidx]; ring)
-  rw [heig n, hex2, hsum2]; congr 1; congr 1; ring
-/-- Exact finite-size ground-state energy $E_0(J, M)$ of the $N = 2M$ boundary-defect chain. -/
-def discreteGroundStateEnergy (J : ℝ) (M : ℕ) : ℝ :=
-  if 0 < J ∧ J < Real.sqrt 2 then
-    -(2 * (∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j)) +
-      2 * (∑ j ∈ Finset.Icc 1 M, Real.cos (quantizedMomentum J (2 * M) j)))
-  else if J = Real.sqrt 2 then
-    -(2 * (∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j)) +
-      2 * (∑ j ∈ Finset.Icc 1 M, Real.cos (criticalMomentum (2 * M) j)))
-  else if 1 ≤ M ∧ 0 < J ∧ 2 + 2 / ((2 * M : ℕ) : ℝ) < J ^ 2 then
-    -(2 * (∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j)) +
-      2 * (∑ j ∈ Finset.Icc 1 (M - 1), Real.cos (quantizedMomentumSupercritical J (2 * M) j)) +
-      2 * Real.cosh (boundModeDecay J (2 * M)))
+  obtain ⟨Φ, heig, hmin⟩ := spinHamiltonian_fock_spectrum_supercritical_nat (by omega : 1 ≤ 2 * M)
+    (by simpa using hJ)
+  have ⟨h1, h2⟩ : (2 * M) / 2 = M ∧ (2 * M + 1) / 2 - 1 = M - 1 := ⟨by omega, by omega⟩
+  refine ⟨Φ, fun n ↦ ?_, fun ψ ↦ by simpa only [h1, h2] using hmin ψ⟩
+  rw [heig n]; congr 2; simp only [h1, h2]; congr 1; congr 1; congr 1
+  exacts [Fintype.sum_equiv (Fin.castOrderIso h1).toEquiv _ _ fun _ ↦ rfl,
+    Fintype.sum_equiv (Fin.castOrderIso h2).toEquiv _ _ fun _ ↦ by simp]
+/-- Exact finite-size ground-state energy $E_0(J, N)$ of the $N$-site bulk boundary-defect chain. -/
+def discreteGroundStateEnergyN (J : ℝ) (N : ℕ) : ℝ :=
+  if 0 < J ∧ J < Real.sqrt 2 then -(2 * ∑ j ∈ Finset.Icc 1 (N / 2),
+      Real.cos (uncoupledMomentum N j) +
+    2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (quantizedMomentum J N j))
+  else if J = Real.sqrt 2 then -(2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+    2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (criticalMomentum N j))
+  else if 1 ≤ N ∧ 0 < J ∧ 2 + 2 / (N : ℝ) < J ^ 2 then
+    -(2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+      2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2 - 1), Real.cos (quantizedMomentumSupercritical J N j) +
+      2 * Real.cosh (boundModeDecay J N))
   else 0
+/-- Definitional expansion of `discreteGroundStateEnergyN`. -/
+lemma discreteGroundStateEnergyN_def (J : ℝ) (N : ℕ) : discreteGroundStateEnergyN J N =
+    if 0 < J ∧ J < Real.sqrt 2 then -(2 * ∑ j ∈ Finset.Icc 1 (N / 2),
+        Real.cos (uncoupledMomentum N j) +
+      2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (quantizedMomentum J N j))
+    else if J = Real.sqrt 2 then -(2 * ∑ j ∈ Finset.Icc 1 (N / 2),
+        Real.cos (uncoupledMomentum N j) +
+      2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (criticalMomentum N j))
+    else if 1 ≤ N ∧ 0 < J ∧ 2 + 2 / (N : ℝ) < J ^ 2 then
+      -(2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+        2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2 - 1), Real.cos (quantizedMomentumSupercritical J N j) +
+        2 * Real.cosh (boundModeDecay J N)) else 0 := by rfl
+/-- Exact finite-size ground-state energy $E_0(J, M)$ of the $N = 2M$ boundary-defect chain. -/
+def discreteGroundStateEnergy (J : ℝ) (M : ℕ) : ℝ := discreteGroundStateEnergyN J (2 * M)
+/-- Consistency identity `discreteGroundStateEnergyN J (2 * M) = discreteGroundStateEnergy J M`. -/
+@[simp] lemma discreteGroundStateEnergyN_two_mul (J : ℝ) (M : ℕ) :
+    discreteGroundStateEnergyN J (2 * M) = discreteGroundStateEnergy J M := by rfl
 /-- Definitional expansion of `discreteGroundStateEnergy`. -/
-lemma discreteGroundStateEnergy_def (J : ℝ) (M : ℕ) :
-    discreteGroundStateEnergy J M =
-      if 0 < J ∧ J < Real.sqrt 2 then
-        -(2 * (∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j)) +
-          2 * (∑ j ∈ Finset.Icc 1 M, Real.cos (quantizedMomentum J (2 * M) j)))
-      else if J = Real.sqrt 2 then
-        -(2 * (∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j)) +
-          2 * (∑ j ∈ Finset.Icc 1 M, Real.cos (criticalMomentum (2 * M) j)))
-      else if 1 ≤ M ∧ 0 < J ∧ 2 + 2 / ((2 * M : ℕ) : ℝ) < J ^ 2 then
-        -(2 * (∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j)) +
-          2 * (∑ j ∈ Finset.Icc 1 (M - 1), Real.cos (quantizedMomentumSupercritical J (2 * M) j)) +
-          2 * Real.cosh (boundModeDecay J (2 * M)))
-      else 0 := by rfl
+lemma discreteGroundStateEnergy_def (J : ℝ) (M : ℕ) : discreteGroundStateEnergy J M =
+    if 0 < J ∧ J < Real.sqrt 2 then -(2 * ∑ j ∈ Finset.Icc 1 M,
+        Real.cos (uncoupledMomentum (2 * M) j) +
+      2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (quantizedMomentum J (2 * M) j))
+    else if J = Real.sqrt 2 then -(2 * ∑ j ∈ Finset.Icc 1 M,
+        Real.cos (uncoupledMomentum (2 * M) j) +
+      2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (criticalMomentum (2 * M) j))
+    else if 1 ≤ M ∧ 0 < J ∧ 2 + 2 / ((2 * M : ℕ) : ℝ) < J ^ 2 then
+      -(2 * ∑ j ∈ Finset.Icc 1 M, Real.cos (uncoupledMomentum (2 * M) j) +
+        2 * ∑ j ∈ Finset.Icc 1 (M - 1), Real.cos (quantizedMomentumSupercritical J (2 * M) j) +
+        2 * Real.cosh (boundModeDecay J (2 * M))) else 0 := by
+  simp only [discreteGroundStateEnergy, discreteGroundStateEnergyN_def,
+    show (2 * M) / 2 = M by omega, show (2 * M + 1) / 2 = M by omega,
+    show (1 ≤ 2 * M) ↔ (1 ≤ M) by omega, Nat.cast_mul, Nat.cast_ofNat]
+/-- Sharp lowest-eigenvalue optimality of `discreteGroundStateEnergyN J N` across all three
+regimes for arbitrary chain length $N$. -/
+theorem discreteGroundStateEnergyN_isLowestEigenvalue {J : ℝ} {N : ℕ}
+    (hreg : (0 < J ∧ J < Real.sqrt 2) ∨ J = Real.sqrt 2 ∨
+      (1 ≤ N ∧ 0 < J ∧ 2 + 2 / (N : ℝ) < J ^ 2)) :
+    (∀ ψ : QubitSpace (N + 1),
+      discreteGroundStateEnergyN J N * ‖ψ‖ ^ 2 ≤ (⟪ψ, spinHamiltonian N J ψ⟫_ℂ).re) ∧
+      ∃ ψ₀ : QubitSpace (N + 1), ‖ψ₀‖ = 1 ∧
+        spinHamiltonian N J ψ₀ = (discreteGroundStateEnergyN J N : ℂ) • ψ₀ := by
+  rcases hreg with ⟨hJ0, hJ2⟩ | rfl | ⟨hN, hJ0, hJ⟩
+  · obtain ⟨Φ, heig, hmin⟩ := spinHamiltonian_fock_spectrum_subcritical_nat N hJ0 hJ2
+    rw [discreteGroundStateEnergyN_def, ite_eq_left_iff.mpr fun h ↦ absurd ⟨hJ0, hJ2⟩ h]
+    exact ⟨hmin, Φ fun _ ↦ false, Φ.orthonormal.1 _, by simpa using heig fun _ ↦ false⟩
+  · obtain ⟨Φ, heig, hmin⟩ := spinHamiltonian_fock_spectrum_critical_nat N
+    rw [discreteGroundStateEnergyN_def, ite_eq_right_iff.mpr fun h ↦ absurd h.2 (lt_irrefl _),
+      ite_eq_left_iff.mpr fun h ↦ absurd rfl h]
+    exact ⟨hmin, Φ fun _ ↦ false, Φ.orthonormal.1 _, by simpa using heig fun _ ↦ false⟩
+  · have hJ2 : Real.sqrt 2 < J :=
+      (Real.sqrt_sq hJ0.le) ▸ Real.sqrt_lt_sqrt (by norm_num) (sq_gt_two hN hJ)
+    obtain ⟨Φ, heig, hmin⟩ := spinHamiltonian_fock_spectrum_supercritical_nat hN hJ
+    rw [discreteGroundStateEnergyN_def, ite_eq_right_iff.mpr (fun h ↦ absurd h.2 (by linarith)),
+      ite_eq_right_iff.mpr (fun h ↦ absurd h (by linarith)),
+      ite_eq_left_iff.mpr (fun h ↦ absurd ⟨hN, hJ0, hJ⟩ h)]
+    exact ⟨hmin, Φ fun _ ↦ false, Φ.orthonormal.1 _, by simpa using heig fun _ ↦ false⟩
 /-- Sharp lowest-eigenvalue optimality of `discreteGroundStateEnergy J M` across all three
 regimes. -/
 theorem discreteGroundStateEnergy_isLowestEigenvalue {J : ℝ} {M : ℕ}
@@ -1350,23 +1488,8 @@ theorem discreteGroundStateEnergy_isLowestEigenvalue {J : ℝ} {M : ℕ}
     (∀ ψ : QubitSpace (2 * M + 1),
       discreteGroundStateEnergy J M * ‖ψ‖ ^ 2 ≤ (⟪ψ, spinHamiltonian (2 * M) J ψ⟫_ℂ).re) ∧
       ∃ ψ₀ : QubitSpace (2 * M + 1), ‖ψ₀‖ = 1 ∧
-        spinHamiltonian (2 * M) J ψ₀ = (discreteGroundStateEnergy J M : ℂ) • ψ₀ := by
-  rcases hreg with ⟨hJ0, hJ2⟩ | rfl | ⟨hM, hJ0, hJ⟩
-  · obtain ⟨Φ, heig, hmin⟩ := spinHamiltonian_fock_spectrum_subcritical M hJ0 hJ2
-    rw [discreteGroundStateEnergy_def, ite_eq_left_iff.mpr fun h ↦ absurd ⟨hJ0, hJ2⟩ h]
-    exact ⟨hmin, Φ (fun _ ↦ false), Φ.orthonormal.1 _, by simpa using heig (fun _ ↦ false)⟩
-  · obtain ⟨Φ, heig, hmin⟩ := spinHamiltonian_fock_spectrum_critical M
-    rw [discreteGroundStateEnergy_def, ite_eq_right_iff.mpr fun h ↦ absurd h.2 (lt_irrefl _),
-      ite_eq_left_iff.mpr fun h ↦ absurd rfl h]
-    exact ⟨hmin, Φ (fun _ ↦ false), Φ.orthonormal.1 _, by simpa using heig (fun _ ↦ false)⟩
-  · have hJ2 : Real.sqrt 2 < J := by
-      rw [← Real.sqrt_sq hJ0.le]; exact Real.sqrt_lt_sqrt (by norm_num) (sq_gt_two (by omega) hJ)
-    obtain ⟨Φ, heig, hmin⟩ := spinHamiltonian_fock_spectrum_supercritical hM hJ
-    rw [discreteGroundStateEnergy_def, ite_eq_right_iff.mpr (fun h ↦ absurd h.2 (by linarith)),
-      ite_eq_right_iff.mpr (fun h ↦ absurd h (by linarith)),
-      ite_eq_left_iff.mpr (fun h ↦ absurd ⟨hM, hJ0, hJ⟩ h)]
-    exact ⟨hmin, Φ (fun _ ↦ false), Φ.orthonormal.1 _, by simpa using heig (fun _ ↦ false)⟩
-
+        spinHamiltonian (2 * M) J ψ₀ = (discreteGroundStateEnergy J M : ℂ) • ψ₀ :=
+  discreteGroundStateEnergyN_isLowestEigenvalue (hreg.imp_right fun h ↦ h.imp_right fun ⟨hM, h⟩ ↦
+    ⟨by omega, by simpa using h⟩)
 end
-
 end Papers.arxiv_2501_16415

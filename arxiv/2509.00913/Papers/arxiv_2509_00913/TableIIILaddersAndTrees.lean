@@ -16,9 +16,9 @@ public import Papers.arxiv_2509_00913.UniversalSpectralBounds
 /-!
 # Table III Classifications: Ladders, Ring of Cliques, Balanced Trees, and Binomial Trees
 
-This module formalizes the remaining Table III (`\label{tab:yaya2}`) classifications from
-Shetty et al., *"Do quantum linear solvers offer advantage for networks-based system of linear
-equations?"* (`arXiv:2509.00913v1`), under standard Lean axioms:
+This module formalizes the remaining Table III classifications from Shetty et al., *"Do quantum
+linear solvers offer advantage for networks-based system of linear equations?"*
+(`arXiv:2509.00913v1`), under standard Lean axioms:
 
 * `ladderGraph_no_advantage` (`Nil, Nil, Nil`),
 * `circularLadderGraph_no_advantage` (`Nil, Nil, Nil`),
@@ -32,7 +32,7 @@ equations?"* (`arXiv:2509.00913v1`), under standard Lean axioms:
 * Table III and Section S.5.A.1 (items (11)–(15)).
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 open Filter SimpleGraph

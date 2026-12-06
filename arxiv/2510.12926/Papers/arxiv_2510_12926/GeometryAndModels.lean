@@ -73,6 +73,7 @@ namespace Papers.arxiv_2510_12926
 
 /-- The spherical obstacle center `x^μ = -(√N / ‖ξ‖) ξ` corresponding to a pattern `ξ`
 in the spherical perceptron (Section 2, Eq. 6). -/
+@[nolint defsWithUnderscore]
 noncomputable def perceptronObstacleCenter {N : ℕ}
     (ξ : EuclideanSpace ℝ (Fin N)) : EuclideanSpace ℝ (Fin N) :=
   (-(Real.sqrt (N : ℝ) / ‖ξ‖)) • ξ
@@ -83,6 +84,7 @@ theorem perceptronObstacleCenter_def {N : ℕ} (ξ : EuclideanSpace ℝ (Fin N))
 
 /-- The spherical obstacle radius `R^μ = √(2N) √(1 + κ / (√N ‖ξ‖))` corresponding to a
 pattern of norm `normξ = ‖ξ‖` at margin `κ` (Section 2, Eq. 7). -/
+@[nolint defsWithUnderscore]
 noncomputable def perceptronObstacleRadius (N : ℕ) (κ normξ : ℝ) : ℝ :=
   Real.sqrt (2 * (N : ℝ)) * Real.sqrt (1 + κ / (Real.sqrt (N : ℝ) * normξ))
 
@@ -445,6 +447,26 @@ theorem mem_gapOpenBall_iff_exists_violating_in_ball {N M : ℕ} (P : Continuous
       h d < h (hInv (κ + r)) := hmono hd_nonneg (hInv_nonneg (κ + r)) hd_lt_hInv_κr
       _ = κ + r := hright (κ + r) h0_lt_κr.le
 
+/-- When the configuration space is full Euclidean space `Ω = EuclideanSpace ℝ (Fin N)`
+(`P.configSpace = Set.univ`, as in `randomLorentzGasCSP`), the violating point `x'` automatically
+lies in `P.configSpace`. -/
+theorem mem_gapOpenBall_iff_exists_violating_in_configSpace {N M : ℕ} (P : ContinuousCSP N M)
+    (hΩ : P.configSpace = Set.univ)
+    (obstacle : Fin M → EuclideanSpace ℝ (Fin N)) (h hInv : ℝ → ℝ) (μ : Fin M)
+    (hP : ∀ y : EuclideanSpace ℝ (Fin N), P.constraint μ y = h ‖obstacle μ - y‖)
+    (hmono : StrictMonoOn h (Set.Ici (0 : ℝ)))
+    (hright : ∀ y : ℝ, h 0 ≤ y → h (hInv y) = y)
+    (hInv_nonneg : ∀ y : ℝ, 0 ≤ hInv y)
+    (hInv_eq_zero : ∀ y : ℝ, y ≤ h 0 → hInv y = 0)
+    {κ r : ℝ} (hκ : 0 < hInv κ)
+    {x : EuclideanSpace ℝ (Fin N)} (hx : κ ≤ h ‖obstacle μ - x‖) :
+    μ ∈ gapOpenBall P κ r x ↔
+      ∃ x' ∈ P.configSpace,
+        ‖x - x'‖ < hInv (κ + r) - hInv κ ∧ h ‖obstacle μ - x'‖ < κ := by
+  rw [mem_gapOpenBall_iff_exists_violating_in_ball P obstacle h hInv μ hP hmono hright
+    hInv_nonneg hInv_eq_zero hκ hx]
+  simp [hΩ]
+
 /-! ### Shift invariance of wedged spheres -/
 
 /-- Shifting margin `κ` to `κ + r` and radius `r` to `0` preserves the gap sphere
@@ -453,7 +475,7 @@ theorem gapSphere_shift {N M : ℕ} (P : ContinuousCSP N M) (κ r : ℝ)
     (x : EuclideanSpace ℝ (Fin N)) :
     gapSphere P κ r x = gapSphere P (κ + r) 0 x := by
   ext μ
-  simp only [mem_gapSphere_iff]
+  simp only [mem_gapSphere_iff P]
   constructor <;> intro h <;> linarith
 
 /-- Shifting margin `κ` to `κ + r` and radius `r` to `0` preserves the set of wedged sphere
@@ -461,13 +483,13 @@ centers (Section 3.1, line 358). -/
 theorem wedgedCenters_shift {N M : ℕ} (P : ContinuousCSP N M) (κ r : ℝ) :
     wedgedCenters P κ r = wedgedCenters P (κ + r) 0 := by
   ext x
-  simp only [mem_wedgedCenters_iff, add_zero, gapSphere_shift]
+  simp only [mem_wedgedCenters_iff P, add_zero, gapSphere_shift P]
 
 /-- The count of wedged spheres of radius `r` at margin `κ` equals the count of wedged points
 (zero-radius wedged spheres) at margin `κ + r`: `#_r(κ) = #_0(κ + r)` (Section 3.1, line 358). -/
 theorem wedgedCount_shift {N M : ℕ} (P : ContinuousCSP N M) (κ r : ℝ) :
     wedgedCount P κ r = wedgedCount P (κ + r) 0 := by
-  rw [wedgedCount_def, wedgedCount_def, wedgedCenters_shift]
+  rw [wedgedCount_def P, wedgedCount_def P, wedgedCenters_shift P]
 
 /-! ### Necessary load bound for wedged points in the spherical perceptron -/
 

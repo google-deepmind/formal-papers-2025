@@ -15,6 +15,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2512_22053.MatrixMininorm
 public import Papers.arxiv_2512_22053.MininormSpectralDeriv
 
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus

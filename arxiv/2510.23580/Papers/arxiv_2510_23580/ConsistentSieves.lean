@@ -24,16 +24,16 @@ import Mathlib.SetTheory.Cardinal.Finite
 
 Formalizes Sections 3 and 4 (and the topology-lattice half of Proposition 7.5) of
 Schmid–Tohmé–Chin (`arXiv:2510.23580`):
-- `arrowPush`, `incomingUnion`, and `IsConsistent` (Definition 3.1, `\label{res:3-1}`).
+- `arrowPush`, `incomingUnion`, and `IsConsistent` (Definition 3.1).
 - `inter_mem_grothendieckTopology`, `superset_mem_grothendieckTopology`, `minCover`,
-  `minCover_mem`, and `mem_grothendieckTopology_iff_minCover_le` (Lemma 3.2, `\label{res:3-2}`).
+  `minCover_mem`, and `mem_grothendieckTopology_iff_minCover_le` (Lemma 3.2).
 - `consistentOfBool`, `consistentEquivBool`, `consistentEquivSet`, and `card_consistent`
-  (Proposition 3.3, `\label{res:3-3}`).
-- `le_of_consistent_pullback` (Lemma 4.1, `\label{lem:transitivity}`).
-- `grothendieckTopologyEquivConsistent` (Theorem 4.2, `\label{res:4-1}`).
+  (Proposition 3.3).
+- `le_of_consistent_pullback` (Lemma 4.1).
+- `grothendieckTopologyEquivConsistent` (Theorem 4.2).
 - `topologyVertexSet`, `subcatTopology`, `grothendieckTopologyEquivSet`, and
-  `card_grothendieckTopology` (Corollary 4.3, `\label{res:4-3}`), together with the Boolean
-  anti-isomorphism `grothendieckTopologyOrderIsoSetDual` (Proposition 7.5, `\label{prop:lattice}`).
+  `card_grothendieckTopology` (Corollary 4.3), together with the Boolean
+  anti-isomorphism `grothendieckTopologyOrderIsoSetDual` (Proposition 7.5).
 -/
 
 namespace Papers.arxiv_2510_23580
@@ -48,13 +48,13 @@ section MinimalCovers
 
 variable {C : Type u} [Category.{v} C]
 
-/-- Lemma 3.2(a) (`\label{res:3-2}`): in any Grothendieck topology $G$, the intersection of two
+/-- Lemma 3.2(a): in any Grothendieck topology $G$, the intersection of two
 covering sieves at $c$ is again a covering sieve. -/
 theorem inter_mem_grothendieckTopology (G : GrothendieckTopology C) {c : C}
     {S T : Sieve c} (hS : S ∈ G c) (hT : T ∈ G c) : S ⊓ T ∈ G c :=
   G.intersection_covering hS hT
 
-/-- Lemma 3.2(b) (`\label{res:3-2}`): in any Grothendieck topology $G$, any sieve containing a
+/-- Lemma 3.2(b): in any Grothendieck topology $G$, any sieve containing a
 covering sieve at $c$ is again a covering sieve. -/
 theorem superset_mem_grothendieckTopology (G : GrothendieckTopology C) {c : C}
     {S T : Sieve c} (hS : S ∈ G c) (hST : S ≤ T) : T ∈ G c :=
@@ -73,7 +73,7 @@ theorem finite_sieve_of_finite_incoming (c : C) [Finite (Σ d : C, d ⟶ c)] :
   ext d f
   exact Set.ext_iff.mp h ⟨d, f⟩
 
-/-- Lemma 3.2 consequence (`\label{res:3-2}`, line 287): when $C$ has finitely many morphisms into
+/-- Lemma 3.2 consequence (line 287): when $C$ has finitely many morphisms into
 each object, $J_G(c) = \bigcap_{S \in G(c)} S$ belongs to $G(c)$. -/
 theorem minCover_mem [∀ c : C, Finite (Σ d : C, d ⟶ c)] (G : GrothendieckTopology C) (c : C) :
     minCover G c ∈ G c := by
@@ -97,12 +97,12 @@ theorem minCover_mem [∀ c : C, Finite (Σ d : C, d ⟶ c)] (G : GrothendieckTo
     exact G.intersection_covering (ht S (Finset.mem_insert_self S t))
       (ih fun T hT ↦ ht T (Finset.mem_insert_of_mem hT))
 
-/-- Lemma 3.2 consequence (`\label{res:3-2}`): $J_G(c)$ is a lower bound for $G(c)$. -/
+/-- Lemma 3.2 consequence: $J_G(c)$ is a lower bound for $G(c)$. -/
 theorem minCover_le (G : GrothendieckTopology C) {c : C} {S : Sieve c} (hS : S ∈ G c) :
     minCover G c ≤ S :=
   sInf_le hS
 
-/-- Lemma 3.2 consequence (`\label{res:3-2}`, lines 288–289): when $C$ has finitely many morphisms
+/-- Lemma 3.2 consequence (lines 288–289): when $C$ has finitely many morphisms
 into each object, $G(c) = \{ T \text{ sieve on } c \mid T \supseteq J_G(c) \}$. -/
 theorem mem_grothendieckTopology_iff_minCover_le [∀ c : C, Finite (Σ d : C, d ⟶ c)]
     (G : GrothendieckTopology C) {c : C} {T : Sieve c} :
@@ -116,7 +116,7 @@ section ConsistentAssignments
 variable {Q : Type u} [Quiver.{v} Q]
 
 /-- Pushforward $a \cdot S = \{ f \gg a \mid f \in S \}$ of a sieve $S$ at $v$ along an arrow
-$a : v \to w$ of $Q$ (Definition 3.1, `\label{res:3-1}`, line 266; categorical composition in
+$a : v \to w$ of $Q$ (Definition 3.1, line 266; categorical composition in
 `Paths Q` writes $af$ as `f ≫ (Paths.of Q).map a`). -/
 @[expose] def arrowPush {v w : Q} (a : v ⟶ w) (S : Sieve ((Paths.of Q).obj v)) :
     Sieve ((Paths.of Q).obj w) where
@@ -189,7 +189,7 @@ theorem eq_id_or_exists_last_arrow {u : Paths Q} {w : Q} (f : u ⟶ (Paths.of Q)
     f
 
 /-- The incoming pushforward union $\bigcup_{v \in Q_0} \bigcup_{a \in Q(v,w)} a \cdot J(v)$ at a
-vertex $w$ (Equation `\eqref{eq:consistent}` in Definition 3.1, lines 270–274). -/
+vertex $w$ (Definition 3.1, Equation (1), lines 270–274). -/
 @[expose] def incomingUnion (J : ∀ v : Paths Q, Sieve v) (w : Q) :
     Sieve ((Paths.of Q).obj w) :=
   ⨆ p : Σ v : Q, v ⟶ w, arrowPush p.2 (J ((Paths.of Q).obj p.1))
@@ -206,7 +206,7 @@ theorem mem_incomingUnion_iff (J : ∀ v : Paths Q, Sieve v) (w : Q)
   · rintro ⟨v, a, hf⟩
     exact ⟨arrowPush a (J ((Paths.of Q).obj v)), ⟨v, a, rfl⟩, hf⟩
 
-/-- At a root $r \in r(Q)$, the incoming union `\eqref{eq:consistent}` evaluates to $\varnothing$
+/-- At a root $r \in r(Q)$, the incoming union (Equation (1)) evaluates to $\varnothing$
 (`⊥`, Definition 3.1, line 274). -/
 @[simp]
 theorem incomingUnion_eq_bot_of_mem_roots (J : ∀ v : Paths Q, Sieve v) {r : Q}
@@ -246,7 +246,7 @@ theorem sieve_eq_top_or_eq_bot_of_mem_roots {r : Q} (hr : r ∈ roots Q)
     · exact hid (by simpa [hf_eq] using S.downward_closed hf (eqToHom hu.symm))
     · exact (hr v).false b
 
-/-- Definition 3.1 (`\label{res:3-1}`): an assignment $J$ of a sieve $J(v)$ at each vertex $v$ is
+/-- Definition 3.1: an assignment $J$ of a sieve $J(v)$ at each vertex $v$ is
 **consistent** if for every vertex $w$, either $J(w) = t_w$ (`⊤`) or
 $J(w) = \bigcup_{v \in Q_0} \bigcup_{a \in Q(v,w)} a \cdot J(v)$. -/
 @[expose] def IsConsistent (J : ∀ v : Paths Q, Sieve v) : Prop :=
@@ -284,7 +284,7 @@ theorem IsConsistent.le_pullback {J : ∀ v : Paths Q, Sieve v} (hJ : IsConsiste
   exact le_trans hp (Sieve.pullback_monotone _ (hJ.le_pullback_arrow q))
 
 /-- Recursive construction of the consistent sieve assignment $J_g$ attached to an indicator
-$g : Q \to \mathrm{Bool}$ (Equation `\eqref{eq:extend}` in Proposition 3.3, lines 328–330, where
+$g : Q \to \mathrm{Bool}$ (Proposition 3.3, Equation (2), lines 328–330, where
 `false` represents $0$ with $J_g(w) = t_w$, and `true` represents $1$ with $J_g(w)$ given by the
 incoming union). -/
 noncomputable def consistentOfBool [Finite Q] (hQ : Quiver.IsAcyclic Q) (g : Q → Bool) :
@@ -353,7 +353,7 @@ theorem IsConsistent.ext_of_eq_top_iff [Finite Q] (hQ : Quiver.IsAcyclic Q)
     rw [ih v ⟨a⟩]
 
 /-- Bijection between consistent sieve assignments on $Q$ and $\{0,1\}^{Q_0}$ (`Q → Bool`,
-Proposition 3.3, `\label{res:3-3}`, lines 317–360). -/
+Proposition 3.3, lines 317–360). -/
 noncomputable def consistentEquivBool [Finite Q] (hQ : Quiver.IsAcyclic Q) :
     { J : ∀ v : Paths Q, Sieve v // IsConsistent J } ≃ (Q → Bool) where
   toFun J := boolOfConsistent J.1
@@ -389,7 +389,7 @@ noncomputable def consistentEquivSet [Finite Q] (hQ : Quiver.IsAcyclic Q) :
     ext v
     simp [consistentOfBool_eq_top_iff]
 
-/-- Proposition 3.3 (`\label{res:3-3}`): if $Q$ is a finite acyclic quiver with $m$ vertices, there
+/-- Proposition 3.3: if $Q$ is a finite acyclic quiver with $m$ vertices, there
 are exactly $2^m$ consistent assignments of sieves. -/
 theorem card_consistent [Fintype Q] (hQ : Quiver.IsAcyclic Q) :
     Nat.card { J : ∀ v : Paths Q, Sieve v // IsConsistent J } = 2 ^ Fintype.card Q := by
@@ -445,7 +445,7 @@ theorem consistent_le_of_forall_pullback [Finite Q] (hQ : Quiver.IsAcyclic Q)
       exact hJz _ hg
   exact hmain (w : Q) hJT hTS
 
-/-- Lemma 4.1 (`\label{lem:transitivity}`, lines 369–374): let $J$ be consistent and $w$ a vertex
+/-- Lemma 4.1 (lines 369–374): let $J$ be consistent and $w$ a vertex
 with $J(w) \neq t_w$ and $J(w) \neq \varnothing$; if $T \supseteq J(w)$ and $S$ is a sieve at $w$
 with $h^* S \supseteq J(\mathrm{dom}\,h)$ for every $h \in T$, then $J(w) \subseteq S$. -/
 theorem le_of_consistent_pullback [Finite Q] (hQ : Quiver.IsAcyclic Q)
@@ -565,7 +565,7 @@ theorem isConsistent_minCover [Finite Q] [∀ u w : Q, Finite (u ⟶ w)]
       rw [hpull]
       exact G.pullback_stable f' (minCover_mem G ((Paths.of Q).obj v))
 
-/-- Theorem 4.2 (`\label{res:4-1}`): bijection between Grothendieck topologies on
+/-- Theorem 4.2: bijection between Grothendieck topologies on
 $C = \mathrm{Paths}(Q)$ and consistent assignments of sieves on $Q$. -/
 noncomputable def grothendieckTopologyEquivConsistent [Finite Q] [∀ u w : Q, Finite (u ⟶ w)]
     (hQ : Quiver.IsAcyclic Q) :
@@ -585,7 +585,7 @@ noncomputable def grothendieckTopologyEquivConsistent [Finite Q] [∀ u w : Q, F
     exact minCover_topologyOfConsistent hQ hJ v
 
 /-- The subset $\{ v \in Q_0 \mid G(v) = \{t_v\} \}$ associated to a Grothendieck topology $G$ on
-`Paths Q` (Corollary 4.3, `\label{res:4-3}`, line 490). -/
+`Paths Q` (Corollary 4.3, line 490). -/
 @[expose] def topologyVertexSet (G : GrothendieckTopology (Paths Q)) : Set Q :=
   { v : Q | G ((Paths.of Q).obj v) = {⊤} }
 
@@ -621,7 +621,7 @@ theorem subcatConsistent_eq_top_iff [Finite Q] (hQ : Quiver.IsAcyclic Q) (U : Se
   simp [subcatConsistent, consistentOfBool_eq_top_iff]
 
 /-- The Grothendieck topology $G_\Sigma$ on `Paths Q` indexed by a subset $\Sigma \subseteq Q_0$
-(Corollary 4.3, `\label{res:4-3}`, and Section 6.1, line 660). -/
+(Corollary 4.3, and Section 6.1, line 660). -/
 @[expose] noncomputable def subcatTopology [Finite Q] (hQ : Quiver.IsAcyclic Q) (U : Set Q) :
     GrothendieckTopology (Paths Q) :=
   topologyOfConsistent hQ (subcatConsistent hQ U) (isConsistent_subcatConsistent hQ U)
@@ -644,7 +644,7 @@ theorem topologyVertexSet_subcatTopology [Finite Q] [∀ u w : Q, Finite (u ⟶ 
   ext v
   rw [mem_topologyVertexSet_iff hQ, minCover_subcatTopology, subcatConsistent_eq_top_iff]
 
-/-- Corollary 4.3 (`\label{res:4-3}`, lines 485–491): Grothendieck topologies on
+/-- Corollary 4.3 (lines 485–491): Grothendieck topologies on
 $C = \mathrm{Paths}(Q)$ are in bijection with subsets of vertices via
 $G \mapsto \{ v \in Q_0 \mid G(v) = \{t_v\} \}$. -/
 @[expose] noncomputable def grothendieckTopologyEquivSet [Finite Q] [∀ u w : Q, Finite (u ⟶ w)]
@@ -664,7 +664,7 @@ $G \mapsto \{ v \in Q_0 \mid G(v) = \{t_v\} \}$. -/
     rw [mem_subcatTopology_iff, hJ, mem_grothendieckTopology_iff_minCover_le G]
   right_inv := topologyVertexSet_subcatTopology hQ
 
-/-- Corollary 4.3 (`\label{res:4-3}`): if $Q$ is a finite acyclic quiver with $m$ vertices, there
+/-- Corollary 4.3: if $Q$ is a finite acyclic quiver with $m$ vertices, there
 are exactly $2^m$ Grothendieck topologies on its path category $C$. -/
 theorem card_grothendieckTopology [Fintype Q] [∀ u w : Q, Finite (u ⟶ w)]
     (hQ : Quiver.IsAcyclic Q) :
@@ -698,7 +698,7 @@ theorem subcatConsistent_mono [Finite Q] (hQ : Quiver.IsAcyclic Q) {U₁ U₂ : 
     rcases ha with ⟨g, hg, rfl⟩
     exact ⟨q, a, (arrowPush_apply a _ _).mpr ⟨g, ih q ⟨a⟩ _ hg, rfl⟩⟩
 
-/-- Order-reversing iff for $\Sigma \mapsto G_\Sigma$ (Proposition 7.5, `\label{prop:lattice}`,
+/-- Order-reversing iff for $\Sigma \mapsto G_\Sigma$ (Proposition 7.5,
 lines 1170–1180): $\Sigma_1 \subseteq \Sigma_2 \iff G_{\Sigma_2} \le G_{\Sigma_1}$. -/
 theorem subcatTopology_le_iff [Finite Q] (hQ : Quiver.IsAcyclic Q) {U₁ U₂ : Set Q} :
     subcatTopology hQ U₂ ≤ subcatTopology hQ U₁ ↔ U₁ ⊆ U₂ := by
@@ -717,7 +717,7 @@ theorem subcatTopology_le_iff [Finite Q] (hQ : Quiver.IsAcyclic Q) {U₁ U₂ : 
     exact (mem_subcatTopology_iff hQ U₁).mpr
       (le_trans (subcatConsistent_mono hQ hU v) ((mem_subcatTopology_iff hQ U₂).mp hT))
 
-/-- Proposition 7.5, first half (`\label{prop:lattice}`, lines 1162–1164): the assignment
+/-- Proposition 7.5, first half (lines 1162–1164): the assignment
 $\Sigma \mapsto G_\Sigma$ is an anti-isomorphism from the Boolean lattice $2^{Q_0}$ (`Set Q`) onto
 the lattice of Grothendieck topologies on $C = \mathrm{Paths}(Q)$. -/
 noncomputable def grothendieckTopologyOrderIsoSetDual [Finite Q] [∀ u w : Q, Finite (u ⟶ w)]

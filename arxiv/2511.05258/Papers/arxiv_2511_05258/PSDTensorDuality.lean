@@ -60,7 +60,7 @@ None (see `Papers.arxiv_2511_05258.EntanglementWitness` for the self-duality dic
 `m ≥ 2` and at most one subsystem has dimension `≥ 2`).
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder Kronecker
 
@@ -549,7 +549,7 @@ theorem span_range_hermProdTensor_eq_top {m : ℕ} (d : Fin m → ℕ) :
 
 /-- A nonzero element `y ∈ K` spans an extreme ray of a cone `K` if any decomposition
 `a + b = y` with `a, b ∈ K` forces `a` and `b` to be nonnegative scalar multiples of `y`. -/
-def IsExtremeRay {E : Type*} [AddCommMonoid E] [TopologicalSpace E] [Module ℝ E]
+@[expose] def IsExtremeRay {E : Type*} [AddCommMonoid E] [TopologicalSpace E] [Module ℝ E]
     (K : ProperCone ℝ E) (y : E) : Prop :=
   y ≠ 0 ∧ y ∈ K ∧
     ∀ a b : E, a ∈ K → b ∈ K → a + b = y → ∃ α ≥ (0 : ℝ), ∃ β ≥ (0 : ℝ), a = α • y ∧ b = β • y
@@ -558,14 +558,14 @@ lemma isExtremeRay_def {E : Type*} [AddCommMonoid E] [TopologicalSpace E] [Modul
     (K : ProperCone ℝ E) (y : E) :
     IsExtremeRay K y = (y ≠ 0 ∧ y ∈ K ∧
       ∀ a b : E, a ∈ K → b ∈ K → a + b = y → ∃ α ≥ (0 : ℝ), ∃ β ≥ (0 : ℝ), a = α • y ∧ b = β • y) :=
-  rfl
+  by rfl
 
 /-- Characterization of `Papers.arxiv_2511_05258.IsExtremeRay`. -/
 @[simp, grind =] lemma isExtremeRay_iff {E : Type*} [AddCommMonoid E] [TopologicalSpace E]
     [Module ℝ E] (K : ProperCone ℝ E) (y : E) :
     IsExtremeRay K y ↔ y ≠ 0 ∧ y ∈ K ∧
       ∀ a b : E, a ∈ K → b ∈ K → a + b = y →
-        ∃ α ≥ (0 : ℝ), ∃ β ≥ (0 : ℝ), a = α • y ∧ b = β • y := .rfl
+        ∃ α ≥ (0 : ℝ), ∃ β ≥ (0 : ℝ), a = α • y ∧ b = β • y := by exact .rfl
 
 /-- A real product tensor `realProdTensor x` vanishes iff at least one factor `x k` is zero. -/
 theorem realProdTensor_eq_zero_iff {m : ℕ} {d : Fin m → ℕ}
@@ -1003,5 +1003,7 @@ theorem mem_innerDual_hermPsdtCone_iff_isExtremeRay {m : ℕ} {d : Fin m → ℕ
     · push Not at hx
       rcases hx with ⟨k, hk⟩
       rw [(hermProdTensor_eq_zero_iff x).mpr ⟨k, hk⟩, inner_zero_left]
+
+attribute [nolint defsWithUnderscore] IsExtremeRay
 
 end Papers.arxiv_2511_05258

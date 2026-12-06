@@ -44,7 +44,7 @@ of `arXiv:2509.00165` (`main_update.tex`):
    - `obligateCyclicPredation3`: unique valid sign completion and algebraic impossibility proof.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00165
 
@@ -53,6 +53,7 @@ namespace Papers.arxiv_2509_00165
 section Example3_5
 
 /-- Construct a `PluckerBasis 3` from three 0-indexed column indices in `Fin 6`. -/
+@[expose]
 def basis3 (i j k : Fin 6) (h : ({i, j, k} : Finset (Fin 6)).card = 3 := by decide) :
     PluckerBasis 3 := ⟨{i, j, k}, h⟩
 
@@ -254,7 +255,7 @@ theorem example3_5_partial_table_realizable {a : Fin 3 → ℝ} {B : Matrix (Fin
 the off-diagonal signs `χ_{145} = -`, `χ_{146} = +`, `χ_{245} = -`, `χ_{346} = +`, and the
 diagonal sign `χ_{345} = -`, contradicting the third feasibility inequality
 `p_{145} + p_{245} + p_{345} > 0`. -/
-def obligateMutualism3RefutationTree : MaskTree :=
+@[expose] def obligateMutualism3RefutationTree : MaskTree :=
   .leaf [
     .stabUnit 0 [] 1,
     .gpInfer 1 2 3 4 [0] 25 (-1),
@@ -282,7 +283,7 @@ end Example3_5
 section Theorem5_1
 
 /-- Compact bitmask refutation tree (4 leaves) certifying `fig2Boxed1` has no valid completion. -/
-def fig2Boxed1RefutationTree : MaskTree :=
+@[expose] def fig2Boxed1RefutationTree : MaskTree :=
   .branch [
       .stabUnit 0 [] 1,
       .gpInfer 2 3 4 6 [0, 1] 83 1,
@@ -355,7 +356,7 @@ def fig2Boxed1RefutationTree : MaskTree :=
       ] (.stabConflict 1))
 
 /-- Compact bitmask refutation tree (4 leaves) certifying `fig2Boxed2` has no valid completion. -/
-def fig2Boxed2RefutationTree : MaskTree :=
+@[expose] def fig2Boxed2RefutationTree : MaskTree :=
   .branch [
       .stabUnit 0 [] 1,
       .gpInfer 2 3 4 6 [0, 1] 83 1,
@@ -428,7 +429,7 @@ def fig2Boxed2RefutationTree : MaskTree :=
       ] (.stabConflict 1))
 
 /-- Compact bitmask refutation tree (4 leaves) certifying `fig2Boxed3` has no valid completion. -/
-def fig2Boxed3RefutationTree : MaskTree :=
+@[expose] def fig2Boxed3RefutationTree : MaskTree :=
   .branch [
       .stabUnit 0 [] 1,
       .gpInfer 2 3 4 6 [0, 1] 83 (-1),
@@ -544,11 +545,11 @@ end Theorem5_1
 section UnboxedSymmetric4
 
 /-- Witness positive-sign bitmask of a valid sign completion for `fig2Unboxed1`. -/
-def fig2Unboxed1PosMask : ℕ :=
+@[expose] def fig2Unboxed1PosMask : ℕ :=
   1774234091846643401333952859264937435503949166153064100783334562136588288
 
 /-- Witness positive-sign bitmask of a valid sign completion for `fig2Unboxed2`. -/
-def fig2Unboxed2PosMask : ℕ :=
+@[expose] def fig2Unboxed2PosMask : ℕ :=
   1774180172772696852375577864041960508071720546101534861647617875140182016
 
 /-- The first unboxed symmetric `n = 4` network admits a valid sign completion, so the
@@ -572,7 +573,7 @@ end UnboxedSymmetric4
 section FourImpossible3
 
 /-- Pure-propagation refutation leaf for `compTwoObligateMutualists3` (`n = 3`). -/
-def compTwoObligateMutualists3RefutationTree : MaskTree :=
+@[expose] def compTwoObligateMutualists3RefutationTree : MaskTree :=
   .leaf [
     .stabUnit 0 [] 1,
     .gpInfer 1 2 3 4 [0] 25 (-1),
@@ -594,10 +595,10 @@ theorem compTwoObligateMutualists3_impossible :
   isImpossibleEcology_of_no_validSignCompletion compTwoObligateMutualists3_no_validSignCompletion
 
 /-- Bitmask encoding of the unique valid sign completion of `facultativePredation3`. -/
-def facultativePredation3PosMask : ℕ := 72627141130870912
+@[expose] def facultativePredation3PosMask : ℕ := 72627141130870912
 
 /-- Pure propagation steps forcing all 20 signs of `facultativePredation3`. -/
-def facultativePredation3Steps : List MaskStep := [
+@[expose] def facultativePredation3Steps : List MaskStep := [
   .stabUnit 0 [] 1,
   .gpInfer 1 2 3 4 [0] 25 (-1),
   .gpInfer 1 2 3 5 [0] 41 1,
@@ -770,10 +771,10 @@ theorem facultativePredation3_impossible : IsImpossibleEcology facultativePredat
   linarith
 
 /-- Bitmask encoding of the unique valid sign completion of `obligateCyclicPredation3`. -/
-def obligateCyclicPredation3PosMask : ℕ := 76583630642102272
+@[expose] def obligateCyclicPredation3PosMask : ℕ := 76583630642102272
 
 /-- Pure propagation steps forcing all 20 signs of `obligateCyclicPredation3`. -/
-def obligateCyclicPredation3Steps : List MaskStep := [
+@[expose] def obligateCyclicPredation3Steps : List MaskStep := [
   .stabUnit 0 [] 1,
   .gpInfer 1 2 3 4 [0] 25 (-1),
   .gpInfer 1 2 4 5 [0] 49 (-1),

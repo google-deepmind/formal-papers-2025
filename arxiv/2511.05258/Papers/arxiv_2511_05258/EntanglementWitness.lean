@@ -81,7 +81,7 @@ in a single mode and $\mathrm{PSDT}_{\mathbb{F}}(\mathbf{d})$ remains self-dual;
 `Papers.arxiv_2511_05258.hermPsdtCone_lt_innerDual_iff`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ComplexOrder Kronecker
 
@@ -107,7 +107,7 @@ def singleModeIdxEquiv {m : ℕ} {d : Fin m → ℕ} {k₀ : Fin m} (h1 : ∀ k 
   right_inv _ := by simp
 
 @[simp] lemma singleModeIdxEquiv_apply {m : ℕ} {d : Fin m → ℕ} {k₀ : Fin m}
-    (h1 : ∀ k ≠ k₀, d k = 1) (σ : TensorIdx d) : singleModeIdxEquiv h1 σ = σ k₀ := rfl
+    (h1 : ∀ k ≠ k₀, d k = 1) (σ : TensorIdx d) : singleModeIdxEquiv h1 σ = σ k₀ := by rfl
 
 @[simp] lemma singleModeIdxEquiv_symm_apply_self {m : ℕ} {d : Fin m → ℕ} {k₀ : Fin m}
     (h1 : ∀ k ≠ k₀, d k = 1) (i : Fin (d k₀)) :
@@ -395,7 +395,7 @@ lemma swapIdx_def {m : ℕ} {d : Fin m → ℕ} (k₁ k₂ : Fin m) (hd : ∀ k,
       if hk1 : k = k₁ then Fin.cast (congrArg d hk1.symm) ⟨a.1, lt_of_lt_of_le a.2 h1⟩
       else if hk2 : k = k₂ then Fin.cast (congrArg d hk2.symm) ⟨b.1, lt_of_lt_of_le b.2 h2⟩
       else ⟨0, hd k⟩ :=
-  rfl
+  by rfl
 
 @[simp] lemma swapIdx_apply_left {m : ℕ} {d : Fin m → ℕ} (k₁ k₂ : Fin m) (hd : ∀ k, 0 < d k)
     (h1 : 2 ≤ d k₁) (h2 : 2 ≤ d k₂) (a b : Fin 2) :
@@ -443,7 +443,7 @@ lemma isSwapEntry_def {m : ℕ} {d : Fin m → ℕ} (k₁ k₂ : Fin m) (hd : �
       (σ = swapIdx k₁ k₂ hd h1 h2 1 1 ∧ τ = swapIdx k₁ k₂ hd h1 h2 1 1) ∨
       (σ = swapIdx k₁ k₂ hd h1 h2 0 1 ∧ τ = swapIdx k₁ k₂ hd h1 h2 1 0) ∨
       (σ = swapIdx k₁ k₂ hd h1 h2 1 0 ∧ τ = swapIdx k₁ k₂ hd h1 h2 0 1)) :=
-  rfl
+  by rfl
 
 /-- `Papers.arxiv_2511_05258.IsSwapEntry` is symmetric in `σ` and `τ`. -/
 theorem isSwapEntry_symm {m : ℕ} {d : Fin m → ℕ} {k₁ k₂ : Fin m} (hd : ∀ k, 0 < d k)
@@ -840,21 +840,21 @@ theorem hermPsdtCone_lt_innerDual_iff {m : ℕ} (d : Fin m → ℕ) :
 
 /-- `y` is an entanglement witness certifying entanglement of `ρ` if `y` lies in the dual cone
 `ProperCone.innerDual (hermPsdtCone d)` and satisfies `inner ℝ y ρ < 0`. -/
-def IsEntanglementWitnessFor {m : ℕ} {d : Fin m → ℕ} (y ρ : HermTensorSpace d) : Prop :=
+@[expose] def IsEntanglementWitnessFor {m : ℕ} {d : Fin m → ℕ} (y ρ : HermTensorSpace d) : Prop :=
   y ∈ ProperCone.innerDual (hermPsdtCone d : Set (HermTensorSpace d)) ∧ inner ℝ y ρ < 0
 
 /-- Definitional formula for `Papers.arxiv_2511_05258.IsEntanglementWitnessFor`. -/
 lemma isEntanglementWitnessFor_def {m : ℕ} {d : Fin m → ℕ} (y ρ : HermTensorSpace d) :
     IsEntanglementWitnessFor y ρ =
       (y ∈ ProperCone.innerDual (hermPsdtCone d : Set (HermTensorSpace d)) ∧ inner ℝ y ρ < 0) :=
-  rfl
+  by rfl
 
 /-- Characterization of `Papers.arxiv_2511_05258.IsEntanglementWitnessFor`. -/
 @[simp, grind =] lemma isEntanglementWitnessFor_iff {m : ℕ} {d : Fin m → ℕ}
     (y ρ : HermTensorSpace d) :
     IsEntanglementWitnessFor y ρ ↔
       y ∈ ProperCone.innerDual (hermPsdtCone d : Set (HermTensorSpace d)) ∧ inner ℝ y ρ < 0 :=
-  .rfl
+  by exact .rfl
 
 /-- Any entanglement witness for `ρ` certifies that `ρ` is not separable (`ρ ∉ separableStates d`).
 -/
@@ -884,7 +884,7 @@ noncomputable def metricProjWitness {m : ℕ} {d : Fin m → ℕ} (ρ σ : HermT
 /-- Definitional formula for `Papers.arxiv_2511_05258.metricProjWitness`. -/
 lemma metricProjWitness_def {m : ℕ} {d : Fin m → ℕ} (ρ σ : HermTensorSpace d) :
     metricProjWitness ρ σ = σ - ρ + (inner ℝ σ (ρ - σ)) • hermId d :=
-  rfl
+  by rfl
 
 private lemma inner_sub_closest_le_zero {m : ℕ} {d : Fin m → ℕ}
     {ρ σ : HermTensorSpace d} (hσ : σ ∈ separableStates d)
@@ -978,7 +978,7 @@ noncomputable def bellWitness : HermTensorSpace (fun _ : Fin 2 ↦ 2) :=
 
 /-- Definitional formula for `Papers.arxiv_2511_05258.bellWitness`. -/
 lemma bellWitness_def :
-    bellWitness = hermId (fun _ : Fin 2 ↦ 2) - (2 : ℝ) • bellState := rfl
+    bellWitness = hermId (fun _ : Fin 2 ↦ 2) - (2 : ℝ) • bellState := by rfl
 
 private lemma sum_tensorIdx_two {α : Type*} [AddCommMonoid α]
     (f : TensorIdx (fun _ : Fin 2 ↦ 2) → α) :
@@ -1105,5 +1105,9 @@ theorem bellWitness_isEntanglementWitness : IsEntanglementWitnessFor bellWitness
 theorem bellState_not_mem_separableStates :
     bellState ∉ separableStates (fun _ : Fin 2 ↦ 2) :=
   not_mem_separableStates_of_witness bellWitness_isEntanglementWitness
+
+attribute [nolint defsWithUnderscore]
+  singleModeIdxEquiv swapIdx IsSwapEntry realSwapWitness hermSwapWitness
+  IsEntanglementWitnessFor metricProjWitness bellWitness
 
 end Papers.arxiv_2511_05258

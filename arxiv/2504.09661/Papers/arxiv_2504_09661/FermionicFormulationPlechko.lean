@@ -52,7 +52,7 @@ Section 5 compiled-source discrepancies (lines 3286/3361–3364 and 3488/3500) a
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09661
 
@@ -399,7 +399,7 @@ theorem plechkoRingMat_apply (L : ℕ) (t : ℂ) (i j : Fin L) :
       if i = j then (1 : ℂ) + if L = 1 then t else 0
       else if i.val = j.val + 1 then -t
       else if i.val = 0 ∧ j.val + 1 = L then t
-      else 0 :=
+      else 0 := by
   rfl
 
 /-- Exact determinant of the antiperiodic Plechko ring matrix:
@@ -1041,13 +1041,13 @@ def brokenVert (m n : ℕ) (σ : Fin m × Fin n → Bool) : ℕ :=
 /-- Definitional formula for `brokenHoriz`. -/
 theorem brokenHoriz_def (m n : ℕ) (σ : Fin m × Fin n → Bool) :
     brokenHoriz m n σ =
-      (Finset.univ.filter fun p : Fin m × Fin n ↦ σ p ≠ σ (p.1, finNext p.2)).card :=
+      (Finset.univ.filter fun p : Fin m × Fin n ↦ σ p ≠ σ (p.1, finNext p.2)).card := by
   rfl
 
 /-- Definitional formula for `brokenVert`. -/
 theorem brokenVert_def (m n : ℕ) (σ : Fin m × Fin n → Bool) :
     brokenVert m n σ =
-      (Finset.univ.filter fun p : Fin m × Fin n ↦ σ p ≠ σ (finNext p.1, p.2)).card :=
+      (Finset.univ.filter fun p : Fin m × Fin n ↦ σ p ≠ σ (finNext p.1, p.2)).card := by
   rfl
 
 private lemma sum_isingSpin_eq_card_sub_two_broken {α : Type*} [Fintype α]
@@ -1152,7 +1152,7 @@ theorem samuelLocalAction_def (a₁ a₂ a₃ a₄ b_h b_v : ℂ) :
         a₂ • (grassmannGen 3 * grassmannGen 1) +
         a₄ • (grassmannGen 2 * grassmannGen 0) +
         b_h • (grassmannGen 0 * grassmannGen 1) +
-        b_v • (grassmannGen 2 * grassmannGen 3) :=
+        b_v • (grassmannGen 2 * grassmannGen 3) := by
   rfl
 
 /-- **Samuel local vertex saturation weight** (repaired eqs. 3488–3500):

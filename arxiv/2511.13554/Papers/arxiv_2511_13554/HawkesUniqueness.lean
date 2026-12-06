@@ -12,8 +12,8 @@ module
 
 public import PaperLib.Probability.PointProcess.CountingIntensity.Uniqueness
 public import PaperLib.Probability.SkorokhodSpace.Cylindrical
-public import Papers.arxiv_2511_13554.DeterministicLemmas
 
+import Papers.arxiv_2511_13554.DeterministicLemmas
 import PaperLib.Probability.SkorokhodSpace.Tightness
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.Real
 import Mathlib.MeasureTheory.Function.Floor
@@ -42,9 +42,9 @@ the continuous Volterra map (`volterraMap`), and finite-horizon Hawkes processes
   `hawkesProcessOnIcc_uniqueness_in_law`.
 
 ## Source correspondence
-* Section 1 (`\label{eq:intensity}`, `\label{eq:integrated_intensity}`), Section 3
-  (`\label{theorem:convergence}` via Lemma 1 of Hawkes–Oakes 1974), Section 5
-  (`\label{lemma:characterization_limit}` (i)–(iv)).
+* Section 1 (Equation (1.1), Equation (1.2)), Section 3
+  (Theorem 3.1 via Lemma 1 of Hawkes–Oakes 1974), Section 5
+  (Lemma 5.8 (i)–(iv)).
 -/
 
 public section
@@ -58,6 +58,7 @@ section CountingPaths
 
 /-- A càdlàg path `f ∈ SkorokhodD01` is a counting path on `[0, 1]` if it starts at `0`, is
 monotone, takes values in `ℕ`, and has left-limit jumps bounded by `1` on `(0, 1]`. -/
+@[nolint defsWithUnderscore]
 def IsCountingPathOnIcc (f : SkorokhodD01) : Prop :=
   f 0 = 0 ∧ Monotone (f : I → ℝ) ∧ (∀ u : I, ∃ m : ℕ, f u = (m : ℝ)) ∧
     (∀ u : I, 0 < u → ∃ L : ℝ, Tendsto (f : I → ℝ) (𝓝[<] u) (𝓝 L) ∧ f u - L ≤ 1)
@@ -121,6 +122,7 @@ private lemma IsCountingPathOnIcc.exists_leftLimit_nat {f : SkorokhodD01}
     (fun h ↦ by simpa [h] using hmu) (fun h ↦ by simpa [h, Nat.cast_add, Nat.cast_one] using hmu)⟩
 
 /-- The `(k + 1)`-th jump epoch of `f ∈ SkorokhodD01` in `[0, 1]`. -/
+@[nolint defsWithUnderscore]
 def pathJumpTime01 (f : SkorokhodD01) (k : ℕ) : I := sInf {u : I | ((k + 1 : ℕ) : ℝ) ≤ f u}
 theorem pathJumpTime01_def (f : SkorokhodD01) (k : ℕ) :
     pathJumpTime01 f k = sInf {u : I | ((k + 1 : ℕ) : ℝ) ≤ f u} := by unfold pathJumpTime01; rfl
@@ -172,6 +174,7 @@ theorem strictMonoOn_pathJumpTime01 {f : SkorokhodD01} (hf : IsCountingPathOnIcc
     exact absurd (by exact_mod_cast hval : j + 1 = k + 1) (by omega)
 
 /-- The finite counting measure on `(0, T]` associated with a càdlàg path `f ∈ SkorokhodD01`. -/
+@[nolint defsWithUnderscore]
 def countingMeasureOfPath (T : ℝ) (f : SkorokhodD01) : Measure ℝ :=
   ∑ k ∈ Finset.range ⌊f 1⌋₊, Measure.dirac ((pathJumpTime01 f k : ℝ) * T)
 theorem countingMeasureOfPath_def (T : ℝ) (f : SkorokhodD01) : countingMeasureOfPath T f =
@@ -436,6 +439,7 @@ end CountingPaths
 section HawkesProcess
 
 /-- Clamp and rescale `t ∈ [0, T]` into `I = [0, 1]`. -/
+@[nolint defsWithUnderscore]
 def rescaleI (T : ℝ) (_ : 0 < T) (t : ℝ) : I :=
   ⟨max 0 (min 1 (t / T)), ⟨le_max_left 0 _, max_le zero_le_one (min_le_left 1 _)⟩⟩
 theorem rescaleI_def (T : ℝ) (hT : 0 < T) (t : ℝ) : rescaleI T hT t =
@@ -489,6 +493,7 @@ theorem countingMeasureOfPath_Ioc_eq_floor_rescaleI {T : ℝ} (hT : 0 < T) {f : 
 
 /-- Rescaled natural filtration of `N : Ω → SkorokhodD01` on `[0, ∞)` (frozen at `T` for
 `t ≥ T`). -/
+@[nolint defsWithUnderscore]
 def naturalFiltrationOfD01 {Ω : Type*} [m : MeasurableSpace Ω] (T : ℝ) (_ : 0 < T)
     (N : Ω → SkorokhodD01) (hN : Measurable N) : Filtration ℝ m where
   seq t := ⨆ (u : I) (_ : (u : ℝ) * T ≤ t), MeasurableSpace.comap (fun ω ↦ N ω u) inferInstance
@@ -629,6 +634,7 @@ private lemma continuous_volterraVal {T : ℝ} (hT : 0 < T) {g₀ K : ℝ → �
     simpa [Real.dist_eq] using hlt f (fun s ↦ (hB s).trans (le_max_left B 0)) v u hvu⟩
 
 /-- Continuous affine Volterra map on `SkorokhodD01` sending `N` to `Λ(N)`. -/
+@[nolint defsWithUnderscore]
 def volterraMap (T : ℝ) (hT : 0 < T) (g₀ K : ℝ → ℝ) (hg₀ : IntegrableOn g₀ (Icc 0 T))
     (hK : IntegrableOn K (Icc 0 T)) (f : SkorokhodD01) : SkorokhodD01 :=
   ⟨volterraVal T hT g₀ K f, (continuous_volterraVal hT hg₀ hK f).isCadlagOnIcc⟩
@@ -715,7 +721,7 @@ theorem measurable_volterraMap (T : ℝ) (hT : 0 < T) (g₀ K : ℝ → ℝ)
   (continuous_volterraMap T hT g₀ K hg₀ hK).measurable
 
 /-- Finite-horizon Hawkes process specification on `[0, T]` (`main.tex` §1, §3,
-`\label{lemma:characterization_limit}` (i)–(iv)). -/
+Lemma 5.8 (i)–(iv)). -/
 structure IsHawkesProcessOnIcc {Ω : Type*} [m : MeasurableSpace Ω] (P : Measure Ω)
     (T : ℝ) (hT : 0 < T) (g₀ K : ℝ → ℝ) (Λ N : Ω → SkorokhodD01) : Prop where
   measurable_Lambda : Measurable Λ
@@ -1409,8 +1415,8 @@ private lemma map_eval_eq_map_restrict_countingMeasOn {Ω : Type*} [MeasurableSp
       countingMeasureOfPath_real_Ioc_eq_rescaleI hT hω (mul_nonneg (u i).2.1 hT.le),
       rescaleI_mul_self hT (u i)])
 
-/-- **Finite-horizon uniqueness in law on `[0, T]`** (`\label{theorem:convergence}` proof using
-Lemma 1 of Hawkes and Oakes (1974), `main.tex` §3 & §5 `\label{lemma:characterization_limit}`):
+/-- **Finite-horizon uniqueness in law on `[0, T]`** (Theorem 3.1 proof using
+Lemma 1 of Hawkes and Oakes (1974), `main.tex` §3 & §5 Lemma 5.8):
 for `0 < T` and `g₀, K ∈ L¹([0, T], ℝ₊)`, any two finite-horizon Hawkes processes `(Λ₁, N₁)`
 and `(Λ₂, N₂)` satisfying `IsHawkesProcessOnIcc` have the same joint law on
 `SkorokhodD01 × SkorokhodD01`. -/

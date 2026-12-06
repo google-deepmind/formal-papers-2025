@@ -21,9 +21,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 
 /-!
-# Strong NP-Hardness of the Bus Fleet Electrification Problem (Remark 1)
+# Strong NP-Hardness of the Bus Fleet Electrification Problem (Remark 3.1)
 
-Formalizes the strong NP-hardness reductions referenced in Remark 1 of Legault, Cabral, and Sun
+Formalizes the strong NP-hardness reductions referenced in Remark 3.1 of Legault, Cabral, and Sun
 (`arXiv:2508.05863v3`) via
 polynomial-time many-one reductions from the Set Cover decision problem `setCoverLanguage` into
 the unary-encoded BFEP decision languages `bfepOnRouteLanguage`, `bfepDepotLanguage`, and
@@ -39,8 +39,8 @@ the unary-encoded BFEP decision languages `bfepOnRouteLanguage`, `bfepDepotLangu
 
 ## Source correspondence
 
-- `main_revision_arxiv.tex:355-357` (`Remark 1`): proves the
-  strong NP-hardness reductions referenced in Remark 1 for both the one-period, one-interval,
+- `main_revision_arxiv.tex:355-357` (Remark 3.1): proves the
+  strong NP-hardness reductions referenced in Remark 3.1 for both the one-period, one-interval,
   on-route-BEB-only BFEP (`prop_np_hard_route`) and the one-period, depot-BEB-only BFEP
   (`prop_np_hard_depot`), as well as the unrestricted BFEP
   (`bfepDecisionLanguage_isStronglyNPHard`).
@@ -233,7 +233,7 @@ private lemma wHat_eq_zero_of_retireCap_zero
 
 local infixl:65 " ++ₚ " => computableInPolyTime_append_bool
 
-/-! ### Strong NP-Hardness with Only On-Route BEBs (Remark 1) -/
+/-! ### Strong NP-Hardness with Only On-Route BEBs (Remark 3.1) -/
 
 /-- Set-cover reduction constructing a single-period, single-interval, on-route-BEB-only BFEP
 decision instance. -/
@@ -636,8 +636,8 @@ theorem computableInPolyTime_setCoverToOnRouteBFEP :
     congr 1
     simp [Finset.mem_filter]
 
-/-- **Remark 1**: proves the strong NP-hardness reduction
-referenced in Remark 1 (`main_revision_arxiv.tex:355-357`, `arXiv:2508.05863v3`) for the BFEP
+/-- **Remark 3.1**: proves the strong NP-hardness reduction
+referenced in Remark 3.1 (`main_revision_arxiv.tex:355-357`, `arXiv:2508.05863v3`) for the BFEP
 with one investment period, one time interval, and only on-route BEBs. -/
 theorem prop_np_hard_route :
     Computability.IsStronglyNPHard encodeUnaryBFEPDecision bfepOnRouteLanguage :=
@@ -647,7 +647,7 @@ theorem prop_np_hard_route :
         ⟨setCoverToOnRouteBFEP, computableInPolyTime_setCoverToOnRouteBFEP,
           fun I ↦ (setCoverToOnRouteBFEP_mem_iff I).symm⟩))
 
-/-! ### Strong NP-Hardness with Only Depot BEBs (Remark 1) -/
+/-! ### Strong NP-Hardness with Only Depot BEBs (Remark 3.1) -/
 
 /-- Set-cover reduction constructing a single-period, depot-BEB-only BFEP decision instance with
 `T = |R| + 1` time intervals, unit battery capacity `s_b = 1`, and unit charging time `\kappa = 1`.
@@ -1412,8 +1412,8 @@ theorem computableInPolyTime_setCoverToDepotBFEP :
       []).of_eq fun I ↦ ?_
     simp [BFEPDecisionInstance.toBits_def, setCoverToDepotBFEP]
 
-/-- **Remark 1**: proves the strong NP-hardness reduction
-referenced in Remark 1 (`main_revision_arxiv.tex:355-357`, `arXiv:2508.05863v3`) for the BFEP
+/-- **Remark 3.1**: proves the strong NP-hardness reduction
+referenced in Remark 3.1 (`main_revision_arxiv.tex:355-357`, `arXiv:2508.05863v3`) for the BFEP
 with one investment period and only depot BEBs. -/
 theorem prop_np_hard_depot :
     Computability.IsStronglyNPHard encodeUnaryBFEPDecision bfepDepotLanguage :=

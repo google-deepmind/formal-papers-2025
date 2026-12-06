@@ -1,13 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Jagna Wiśniewska, "Two-boost problem for the
-   Newtonian potential at the infinity" ("The two-boost problem and the boundedness of Reeb
-   chords"), arXiv:2512.13373, https://arxiv.org/abs/2512.13373. Original paper copyright (c) 2026
-   the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
-   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
-   Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
-   endorsement by the original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization) from: Jagna Wiśniewska, "Two-boost problem for
+   the Newtonian potential at the infinity", arXiv:2512.13373v2,
+   https://arxiv.org/abs/2512.13373. Original paper copyright (c) 2026 the author(s), licensed
+   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
+   https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
+   statements and proofs translated and formalized in Lean 4; no endorsement by the original
+   authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2512_13373.Defs
@@ -27,7 +27,7 @@ This module establishes the explicit coordinate formulas for the Hamiltonian vec
 Poisson brackets of `planarCoriolisHam` (`H₀`) and `totalHam V` (`H = H₀ - V`) on `T*ℝ²`, derives
 the first and second time derivatives of the radial coordinate along a cotangent Reeb chord, and
 proves the energy-angular-momentum bound and radial confinement for rotationally invariant
-admissible potentials (`arXiv:2512.13373`).
+admissible potentials (`arXiv:2512.13373v2`).
 
 ## Main declarations
 
@@ -61,13 +61,16 @@ admissible potentials (`arXiv:2512.13373`).
 
 * In `main2.tex:177` (Proposition 2.1), the energy threshold is stated as `c > √(2 a R₁²)`, whereas
   the proof (`main2.tex:260`) requires `c > √(2 a R₁)`. When `0 < R₁ < 1` and
-  `√(2 a R₁²) < c < √(2 a R₁)`, `prop:RotBound` fails
+  `√(2 a R₁²) < c < √(2 a R₁)`, Proposition 2.1 fails
   (`prop_rotBound_source_threshold_counterexample`).
   Lemma 2.2 (`main2.tex:184-187`) states the same `c > √(2 a R₁²)` bound, under which its stated
   conclusion holds whenever `‖x.1‖ ∈ [R₁, c² / (2 a))` (`lem_energy_source_threshold`), although
   the proof steps (`main2.tex:198, 207`) require `c > √(2 a R₁)` for `[R₁, c² / (2 a))` to be
   non-empty. `lem_energy` and `prop_rotBound` formalize the sharp `Real.sqrt (2 * a * R₁) < c`
   bound matching `main2.tex:119, 131, 260`.
+* `lem_energy`, `lem_energy_source_threshold`, `lem_empty`, and `prop_rotBound` include the
+  explicit positivity assumption `0 < R₁`, matching the paper's implicit positive-radius
+  convention for the ball `B(R₁)` (`main2.tex:112, 176, 192`).
 -/
 
 public section

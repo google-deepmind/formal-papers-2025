@@ -70,7 +70,7 @@ intervals `[c_e, a_{t(e)})` are additionally provided in `rtdLiteIntervals` for 
 dimension count of Appendix H, Lemma H.1 (see `README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_11910
 
@@ -85,7 +85,7 @@ variable {V : Type*}
 /-- A finite edge set `T : Finset (Sym2 V)` is a minimum spanning tree (MST) of a weighted graph
 `G` if `T` is a spanning tree of `G.graph` minimizing `∑ e ∈ T, edgeWeight G e` over all spanning
 trees of `G.graph`. -/
-def IsMinSpanningTree (G : WeightedGraph V) (T : Finset (Sym2 V)) : Prop :=
+@[expose] def IsMinSpanningTree (G : WeightedGraph V) (T : Finset (Sym2 V)) : Prop :=
   G.graph.IsSpanningTree (T : Set (Sym2 V)) ∧
     ∀ T' : Finset (Sym2 V), G.graph.IsSpanningTree (T' : Set (Sym2 V)) →
       ∑ e ∈ T, edgeWeight G e ≤ ∑ e ∈ T', edgeWeight G e
@@ -168,7 +168,8 @@ noncomputable def rtdLiteSumOnly (A B : WeightedGraph V) (T_A T_C : Finset (Sym2
 /-- Definitional formula for `rtdLiteSumOnly`. -/
 theorem rtdLiteSumOnly_def (A B : WeightedGraph V) (T_A T_C : Finset (Sym2 V)) :
     rtdLiteSumOnly A B T_A T_C =
-      ∑ e ∈ T_A, edgeWeight A e - ∑ e ∈ T_C, edgeWeight (auxGraph A B) e := rfl
+      ∑ e ∈ T_A, edgeWeight A e - ∑ e ∈ T_C, edgeWeight (auxGraph A B) e := by
+  unfold rtdLiteSumOnly mstWeightSum; rfl
 
 /-- `rtdLiteSumOnly` is invariant under the choice of minimum spanning trees `T_A` and `T_C`. -/
 theorem rtdLiteSumOnly_eq_of_isMinSpanningTree {A B : WeightedGraph V}
@@ -519,7 +520,7 @@ noncomputable def closingIdx {A C : WeightedGraph V}
   (exists_closingIdx_spec hT_C hT_A k).choose
 
 /-- Closing edge `t(e) = T_A (closingIdx hT_C hT_A k)` assigned to `e = T_C k`. -/
-noncomputable def closingEdge {A C : WeightedGraph V}
+@[expose] noncomputable def closingEdge {A C : WeightedGraph V}
     {T_C T_A : Fin (Fintype.card V - 1) → Sym2 V}
     (hT_C : IsSortedMST C T_C) (hT_A : IsSortedMST A T_A)
     (k : Fin (Fintype.card V - 1)) : Sym2 V :=
@@ -573,7 +574,7 @@ theorem closingIdx_eq_iff {A C : WeightedGraph V}
 
 /-- The RTD-Lite barcode as the indexed family of `Fintype.card V - 1` birth–death pairs
 `(c_e, a_{t(e)})`, one for each edge `e = T_C k` of the sorted MST of `auxGraph A B`. -/
-noncomputable def rtdLiteBarcode {A B : WeightedGraph V}
+@[expose] noncomputable def rtdLiteBarcode {A B : WeightedGraph V}
     {T_C T_A : Fin (Fintype.card V - 1) → Sym2 V}
     (hT_C : IsSortedMST (auxGraph A B) T_C) (hT_A : IsSortedMST A T_A) :
     Fin (Fintype.card V - 1) → ℝ × ℝ :=
@@ -589,7 +590,7 @@ theorem rtdLiteBarcode_apply {A B : WeightedGraph V}
       (edgeWeight (auxGraph A B) (T_C k), edgeWeight A (closingEdge hT_C hT_A k)) := rfl
 
 /-- Total bar length `RTDL(A, B)` summed over all pairs in `rtdLiteBarcode hT_C hT_A`. -/
-noncomputable def rtdLiteSum {A B : WeightedGraph V}
+@[expose] noncomputable def rtdLiteSum {A B : WeightedGraph V}
     {T_C T_A : Fin (Fintype.card V - 1) → Sym2 V}
     (hT_C : IsSortedMST (auxGraph A B) T_C) (hT_A : IsSortedMST A T_A) : ℝ :=
   ∑ k, ((rtdLiteBarcode hT_C hT_A k).2 - (rtdLiteBarcode hT_C hT_A k).1)

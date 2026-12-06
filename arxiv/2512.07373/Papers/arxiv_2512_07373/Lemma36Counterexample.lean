@@ -23,12 +23,12 @@ import TauCeti.Analysis.Convex.Intrinsic
 # Lemma 3.6 Counterexample in Dimension Three (Section 3.1)
 
 Formalization of the $d = 3$ counterexample to the literal single-$b$ statement of Lemma 3.6
-(`\label{lemma:dimensionality}`, `main.tex:1396-1417`) from Feliu, Ferrer, and Telek
+(`main.tex:1396-1417`) from Feliu, Ferrer, and Telek
 (`arXiv:2512.07373v3`), proved completely under standard Lean axioms.
 
 ## Main declarations
 
-- **Lemma 3.6 $d = 3$ counterexample (`\label{lemma:dimensionality}`, `main.tex:1396-1417`)**:
+- **Lemma 3.6 $d = 3$ counterexample (`main.tex:1396-1417`)**:
   `lemma36Vert`, `lemma36PosSupport`, `lemma36NegSupport`, `supportDim_lemma36PosSupport`,
   `lemma36ChamberSimplices`, `lemma36Chamber`, `lemma36CoverSimplices`,
   `exists_counterexample_lemma_dimensionality_fin_three`, and `not_lemma_dimensionality`.
@@ -38,12 +38,12 @@ Formalization of the $d = 3$ counterexample to the literal single-$b$ statement 
 Source: Elisenda Feliu, Joan Ferrer, Máté L. Telek, *Copositivity, discriminants and nonseparable
 signed supports*, `arXiv:2512.07373v3` (`main.tex`).
 
-- `\label{lemma:dimensionality}` (`main.tex:1396-1417`): $d = 3$ counterexample
+- Lemma 3.6 (`main.tex:1396-1417`): $d = 3$ counterexample
   (`exists_counterexample_lemma_dimensionality_fin_three`, `not_lemma_dimensionality`).
 
 ## Formalization notes
 
-- In `\label{lemma:dimensionality}` (`main.tex:1396-1417`), the single-$b$ dimensionality equality
+- In Lemma 3.6 (`main.tex:1396-1417`), the single-$b$ dimensionality equality
   fails when $d = 3$ and every `minimalFace Δ b` has dimension at most `1`
   (`exists_counterexample_lemma_dimensionality_fin_three`, `not_lemma_dimensionality`).
 -/
@@ -67,7 +67,7 @@ private lemma l36_fin6_card_four_mem {T : Finset (Fin 6)} (h : T.card = 4) :
   revert T h; decide
 
 /-- Six vertices in $\mathbb{R}^3$ giving a $d = 3$ counterexample to the literal single-$b$
-statement of Lemma 3.6 (`\label{lemma:dimensionality}`, `main.tex:1396-1417`). -/
+statement of Lemma 3.6 (`main.tex:1396-1417`). -/
 noncomputable def lemma36Vert : Fin 6 → Fin 3 → ℝ
   | 0 => ![1, 0, 0]
   | 1 => ![-1, 0, 0]
@@ -409,7 +409,7 @@ private lemma zero_mem_lemma36Chamber : (0 : Fin 3 → ℝ) ∈ lemma36Chamber :
       tauto) (hmem 2 3 (by ext i; fin_cases i <;> simp [lemma36Vert]))
 
 /-- **Counterexample to the literal single-$b$ Lemma 3.6 in dimension $d = 3$**
-(`\label{lemma:dimensionality}`, `main.tex:1396-1417`): `(lemma36PosSupport, {0})` is a full
+(`main.tex:1396-1417`): `(lemma36PosSupport, {0})` is a full
 $3$-dimensional nonseparable pair with $0 \in \mathrm{int}(\mathrm{conv}(\mathcal{A}_+))$ and
 $0 \in D \in \mathcal{F}_3(\mathcal{A}_+)$, and
 $\mathcal{D}' = \{\mathrm{conv}\{v_0, v_1, v_2, v_4\}, \mathrm{conv}\{v_0, v_2, v_3, v_4\},
@@ -643,8 +643,8 @@ theorem exists_counterexample_lemma_dimensionality_fin_three :
   rw [lemma36NegSupport_def, Finset.mem_coe, Finset.mem_singleton] at hx
   exact hx ▸ zero_mem_lemma36Chamber
 
-/-- **Lemma 3.6 literal statement disproof** (`\label{lemma:dimensionality}`,
-`main.tex:1396-1404`): the single-$b$ affine-dimension equality fails in general for $n = 3$,
+/-- **Lemma 3.6 literal statement disproof** (`main.tex:1396-1404`): the single-$b$
+affine-dimension equality fails in general for $n = 3$,
 witnessed by `exists_counterexample_lemma_dimensionality_fin_three` under standard Lean axioms. -/
 theorem not_lemma_dimensionality :
     ¬ (∀ (Apos Aneg : Finset (Fin 3 → ℝ)) (D : Set (Fin 3 → ℝ))

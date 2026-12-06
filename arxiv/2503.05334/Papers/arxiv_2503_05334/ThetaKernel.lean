@@ -30,25 +30,25 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module develops the regularized coordinate kernel $\theta_j$, its three-term improper
 integral split under tail integrability of $\psi_j^{-2}$, the componentwise worst-case error
-formula `\eqref{esh_com}`, the Fourier coefficients $\widehat{\theta}_j(h)$ and their strict
-positivity, the Nichols--Kuo modular congruence formula (`Lemma \ref{lemma_esh}`, `\eqref{esh}`),
+formula `Eq. (2.5)`, the Fourier coefficients $\widehat{\theta}_j(h)$ and their strict
+positivity, the Nichols--Kuo modular congruence formula (`Lemma 3.1`, `Eq. (3.2)`),
 positivity of the shift-averaged squared worst-case error, and the component-by-component (CBC)
-generating vector construction (`Algorithm \ref{alg:buildtree}`).
+generating vector construction (`Algorithm 1`).
 
 ## Main declarations
 
 * `thetaKernel`, `integrable_thetaKernel_integrand`, `thetaKernel_eq_three_integrals`,
   `shiftAvgWorstCaseErrorSq_eq_sum_thetaKernel`: regularized coordinate kernel $\theta_j$, its
-  three-term split under tail integrability of $\psi_j^{-2}$, and `\eqref{esh_com}`.
+  three-term split under tail integrability of $\psi_j^{-2}$, and `Eq. (2.5)`.
 * `thetaFourierCoeff`, `thetaFourierCoeff_ne_zero`, `thetaFourierCoeff_pos`,
   `hasSum_thetaFourierCoeff`, `summable_thetaFourierCoeff`, `thetaKernel_eq_tsum_fourier`,
   `summable_thetaFourierCoeff_prod_latticeDotZero`, `shiftAvgWorstCaseErrorSq_eq_tsum_fourier`,
   `shiftAvgWorstCaseErrorSq_pos`: Fourier coefficients $\widehat{\theta}_j(h)$, their Parseval
-  identity and strict positivity, the Nichols--Kuo lemma `\eqref{esh}`, and strict positivity of
+  identity and strict positivity, the Nichols--Kuo lemma `Eq. (3.2)`, and strict positivity of
   `shiftAvgWorstCaseErrorSq`.
 * `cbcPrefixPsi`, `cbcPrefixWeights`, `cbcPrefixVector`, `cbcGeneratingVector`,
   `cbcGeneratingVector_mem_coprimeVectors`, `cbcGeneratingVector_zero`,
-  `cbcGeneratingVector_minimizer`: formalization of Algorithm 1 (`\label{alg:buildtree}`) and
+  `cbcGeneratingVector_minimizer`: formalization of `Algorithm 1` and
   stepwise optimality of the CBC generating vector.
 
 ## Source correspondence
@@ -60,7 +60,7 @@ the three individual improper integrals in the split formula `thetaKernel_eq_thr
 not converge separately unless $\psi_j^{-2}$ is integrable on $[0, \infty)$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -69,7 +69,7 @@ open MeasureTheory ProbabilityTheory Set
 
 namespace Papers.arxiv_2503_05334
 
-/-! ### Part 1: Coordinate Kernel `thetaKernel` and `\eqref{esh_com}` -/
+/-! ### Part 1: Coordinate Kernel `thetaKernel` and `Eq. (2.5)` -/
 
 section ThetaKernel
 
@@ -90,12 +90,13 @@ theorem abs_shiftWindow_le_of_mem_Icc {p u : ℝ} (hp : p ∈ Icc (0 : ℝ) 1)
 
 /-- Regularized coordinate kernel factor $\theta_j(u)$:
 $\theta_j(u) = \int_{\mathbb{R}} \frac{\mathrm{shiftWindow}(\Phi(t), u)}{\psi_j^2(t)}\,dt$. -/
+@[nolint defsWithUnderscore]
 def thetaKernel (φ ψj : ℝ → ℝ) (u : ℝ) : ℝ :=
   ∫ t, shiftWindow (cdf (densityMeasure φ) t) u / (ψj t) ^ 2
 
 /-- Definitional equation for `thetaKernel`. -/
 lemma thetaKernel_def (φ ψj : ℝ → ℝ) (u : ℝ) :
-    thetaKernel φ ψj u = ∫ t, shiftWindow (cdf (densityMeasure φ) t) u / (ψj t) ^ 2 := rfl
+    thetaKernel φ ψj u = ∫ t, shiftWindow (cdf (densityMeasure φ) t) u / (ψj t) ^ 2 := by rfl
 
 /-- Under `StrongerCondition`, the integrand of `thetaKernel φ (ψ j) u` is unconditionally
 integrable on $\mathbb{R}$ for every $u \in [0, 1]$. -/
@@ -105,8 +106,9 @@ theorem integrable_thetaKernel_integrand {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin 
     Integrable (fun t ↦ shiftWindow (cdf (densityMeasure φ) t) u / (ψ j t) ^ 2) := by
   have hcdf := (continuous_cdf_densityMeasure φ).measurable
   have hm : AEStronglyMeasurable
-      (fun t ↦ shiftWindow (cdf (densityMeasure φ) t) u / (ψ j t) ^ 2) volume :=
-    (((((hcdf.sub measurable_const).max measurable_const).add
+      (fun t ↦ shiftWindow (cdf (densityMeasure φ) t) u / (ψ j t) ^ 2) volume := by
+    simp only [shiftWindow_def]
+    exact (((((hcdf.sub measurable_const).max measurable_const).add
       ((hcdf.sub measurable_const).max measurable_const)).sub (hcdf.pow_const 2)).div
       ((IsPositiveWeight.measurable (ψ := ψ) j).pow_const 2)).aestronglyMeasurable
   refine (integrable_sobolevL2Const (φ := φ) (ψ := ψ) j).mono' hm (ae_of_all _ fun t ↦ ?_)
@@ -227,6 +229,7 @@ theorem integral_etaFactor_quantile_fract_add {s : ℕ} {φ : ℝ → ℝ} {ψ :
       (fun Δ ↦ ν.quantile (Int.fract (Δ + u))) ν.quantile
       ((Measure.measurable_quantile ν).comp (measurable_fract.comp (measurable_id.add_const u)))
       (Measure.measurePreserving_quantile ν)
+  simp_rw [etaFactor_def]
   change ∫ Δ in Ico (0 : ℝ) 1, (∫ t, G (Δ, t)) = thetaKernel φ (ψ j) (Int.fract u)
   rw [← integral_prod _ hG_int, integral_prod_symm _ hG_int, thetaKernel_def]
   refine integral_congr_ae (ae_of_all _ fun t ↦ ?_)
@@ -305,7 +308,7 @@ private lemma sum_range_fract_sub_eq {s : ℕ} (N : ℕ) [NeZero N] (φ : ℝ �
           ((((((m + N - n) / N : ℕ) : ℤ) - 1) * (z j : ℤ) : ℤ) : ℝ) by
       rw [hdiff]; field_simp [hN]; push_cast; ring, Int.fract_add_intCast]
 
-/-- Componentwise kernel formula `\eqref{esh_com}` for the shift-averaged squared worst-case
+/-- Componentwise kernel formula `Eq. (2.5)` for the shift-averaged squared worst-case
 error when $N \ne 0$:
 `[e^{sh}_{s,N}(z)]^2 = ∑_{∅ ≠ u ⊆ {1:s}} (γ_u / N) ∑_{n=0}^{N-1} ∏_{j ∈ u} θ_j({n z_j / N})`. -/
 theorem shiftAvgWorstCaseErrorSq_eq_sum_thetaKernel {s : ℕ} (N : ℕ) [NeZero N] (φ : ℝ → ℝ)
@@ -352,7 +355,8 @@ theorem shiftAvgWorstCaseErrorSq_eq_sum_thetaKernel {s : ℕ} (N : ℕ) [NeZero 
           (invTransform φ (shiftedLatticePoint N z Δ n) j)) =
         fun Δ : Fin s → ℝ ↦ ∏ j : Fin s, g j (Δ j) := by
       ext Δ; rw [← Finset.prod_filter (p := fun j ↦ j ∈ u)]
-      simp only [Finset.filter_mem_eq_inter, Finset.univ_inter]; rfl
+      simp only [Finset.filter_mem_eq_inter, Finset.univ_inter, invTransform_apply,
+        shiftedLatticePoint_apply]
     have _ : IsProbabilityMeasure ((volume : Measure ℝ).restrict (Ico (0 : ℝ) 1)) := ⟨by simp⟩
     change ∫ Δ, (∏ j ∈ u, _) ∂((volume : Measure (Fin s → ℝ)).restrict (QMC.unitCube s)) = _
     rw [hfactor, volume_restrict_unitCube_eq_pi_Ico, integral_fintype_prod_eq_prod]
@@ -429,6 +433,7 @@ section ThetaFourier
 /-- Fourier coefficient $\widehat{\theta}_j(h)$ of $\theta_j$: vanishes at $h = 0$, and for
 $h \ne 0$ equals
 $\frac{1}{\pi^2 h^2} \int_{\mathbb{R}} \frac{\sin^2(\pi h \Phi(t))}{\psi_j^2(t)}\,dt$. -/
+@[nolint defsWithUnderscore]
 def thetaFourierCoeff (φ ψj : ℝ → ℝ) (h : ℤ) : ℝ :=
   if h = 0 then 0
   else ((Real.pi * (h : ℝ)) ^ 2)⁻¹ *
@@ -439,7 +444,7 @@ lemma thetaFourierCoeff_def (φ ψj : ℝ → ℝ) (h : ℤ) :
     thetaFourierCoeff φ ψj h =
       if h = 0 then 0
       else ((Real.pi * (h : ℝ)) ^ 2)⁻¹ *
-        ∫ t, (Real.sin (Real.pi * (h : ℝ) * cdf (densityMeasure φ) t)) ^ 2 / (ψj t) ^ 2 := rfl
+        ∫ t, (Real.sin (Real.pi * (h : ℝ) * cdf (densityMeasure φ) t)) ^ 2 / (ψj t) ^ 2 := by rfl
 
 /-- The $0$-th Fourier coefficient of `thetaKernel` vanishes. -/
 @[simp]
@@ -832,7 +837,7 @@ theorem summable_thetaFourierCoeff_prod_latticeDotZero {s : ℕ} (N : ℕ) {φ :
     · exact le_rfl
     · exact Finset.prod_nonneg fun j _ ↦ thetaFourierCoeff_nonneg _ _ _
 
-/-- **Nichols--Kuo Lemma** (`Lemma \ref{lemma_esh}`, `\eqref{esh}`): for $N \ne 0$, the
+/-- **Nichols--Kuo Lemma** (`Lemma 3.1`, `Eq. (3.2)`): for $N \ne 0$, the
 shift-averaged squared worst-case error expands in the Fourier coefficients of $\theta_j$ as
 `[e^{sh}_{s,N}(z)]^2 = ∑_{∅ ≠ u ⊆ {1:s}} γ_u ∑_{h ∈ (ℤ\{0})^{|u|}, N ∣ h⋅z_u} ...`. -/
 theorem shiftAvgWorstCaseErrorSq_eq_tsum_fourier {s : ℕ} (N : ℕ) [NeZero N] (φ : ℝ → ℝ)
@@ -898,8 +903,7 @@ theorem shiftAvgWorstCaseErrorSq_eq_tsum_fourier {s : ℕ} (N : ℕ) [NeZero N] 
         ∏ j : u, thetaFourierCoeff φ (ψ j.1) (h j) else 0 : ℝ) : ℂ) := by
     ext h
     rw [← Finset.mul_sum, mul_left_comm, sum_exp_div_eq_ite_dvd N (∑ j : u, h j * (z j.1 : ℤ))]
-    change ((∏ j : u, thetaFourierCoeff φ (ψ j.1) (h j) : ℝ) : ℂ) *
-        (if latticeDotZero h z N then 1 else 0) = _
+    simp only [← latticeDotZero_def]
     split_ifs with hdot hboth hboth'
     · simp
     · have hnotnz : ¬ ∀ j, h j ≠ 0 := fun H ↦ hboth ⟨H, hdot⟩
@@ -963,17 +967,18 @@ theorem shiftAvgWorstCaseErrorSq_pos {s : ℕ} (hs : 1 ≤ s) (N : ℕ) [NeZero 
 
 end ThetaFourier
 
-/-! ### Part 3: Component-by-Component (CBC) Algorithm (`\label{alg:buildtree}`) -/
+/-! ### Part 3: Component-by-Component (CBC) Algorithm (`Algorithm 1`) -/
 
 section CBCAlgorithm
 
 /-- Coordinate weight functions restricted to the first `k ≤ s` coordinates. -/
+@[nolint defsWithUnderscore]
 def cbcPrefixPsi {s : ℕ} (ψ : Fin s → ℝ → ℝ) {k : ℕ} (hk : k ≤ s) : Fin k → ℝ → ℝ :=
   fun i ↦ ψ (Fin.castLE hk i)
 
 /-- Definitional equation for `cbcPrefixPsi`. -/
 lemma cbcPrefixPsi_def {s : ℕ} (ψ : Fin s → ℝ → ℝ) {k : ℕ} (hk : k ≤ s) :
-    cbcPrefixPsi ψ hk = fun i ↦ ψ (Fin.castLE hk i) := rfl
+    cbcPrefixPsi ψ hk = fun i ↦ ψ (Fin.castLE hk i) := by rfl
 
 instance isPositiveWeight_cbcPrefixPsi {s : ℕ} {ψ : Fin s → ℝ → ℝ} [IsPositiveWeight ψ]
     {k : ℕ} (hk : k ≤ s) : IsPositiveWeight (cbcPrefixPsi ψ hk) where
@@ -988,21 +993,23 @@ instance strongerCondition_cbcPrefixPsi {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin s
 
 /-- Subset weight parameters restricted to the first `k ≤ s` coordinates, obtained by mapping
 subsets `u' ⊆ {0, ..., k - 1}` along `Fin.castLEEmb hk`. -/
+@[nolint defsWithUnderscore]
 def cbcPrefixWeights {s : ℕ} (γ : Finset (Fin s) → ℝ) {k : ℕ} (hk : k ≤ s) :
     Finset (Fin k) → ℝ :=
   fun u' ↦ γ (u'.map (Fin.castLEEmb hk))
 
 /-- Definitional equation for `cbcPrefixWeights`. -/
 lemma cbcPrefixWeights_def {s : ℕ} (γ : Finset (Fin s) → ℝ) {k : ℕ} (hk : k ≤ s) :
-    cbcPrefixWeights γ hk = fun u' ↦ γ (u'.map (Fin.castLEEmb hk)) := rfl
+    cbcPrefixWeights γ hk = fun u' ↦ γ (u'.map (Fin.castLEEmb hk)) := by rfl
 
 instance isPositiveWeights_cbcPrefixWeights {s : ℕ} {γ : Finset (Fin s) → ℝ}
     [IsPositiveWeights γ] {k : ℕ} (hk : k ≤ s) :
     IsPositiveWeights (cbcPrefixWeights γ hk) where
   pos u' := IsPositiveWeights.pos (γ := γ) (u'.map (Fin.castLEEmb hk))
 
-/-- Recursive prefix builder for Algorithm 1 (`\label{alg:buildtree}`): constructs the first
+/-- Recursive prefix builder for `Algorithm 1`: constructs the first
 `k ≤ s` coordinates of the CBC generating vector in `coprimeVectors k N`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cbcPrefixVector {s : ℕ} (N : ℕ) [NeZero N] (φ : ℝ → ℝ)
     (ψ : Fin s → ℝ → ℝ) (γ : Finset (Fin s) → ℝ)
     [IsProbDensity φ] [IsPositiveWeight ψ] [IsPositiveWeights γ] [StrongerCondition φ ψ] :
@@ -1016,8 +1023,9 @@ noncomputable def cbcPrefixVector {s : ℕ} (N : ℕ) [NeZero N] (φ : ℝ → �
         (Fin.snoc w z_d))
       coprimeUnits_nonempty
 
-/-- **Algorithm 1 (`\label{alg:buildtree}`)**: component-by-component (CBC) construction of a
+/-- **Algorithm 1**: component-by-component (CBC) construction of a
 rank-1 lattice generating vector `z ∈ coprimeVectors s N` for `WeightedSobolevSpace φ ψ γ`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cbcGeneratingVector (s N : ℕ) [NeZero N] (φ : ℝ → ℝ)
     (ψ : Fin s → ℝ → ℝ) (γ : Finset (Fin s) → ℝ)
     [IsProbDensity φ] [IsPositiveWeight ψ] [IsPositiveWeights γ] [StrongerCondition φ ψ] :
@@ -1138,7 +1146,7 @@ private lemma shiftAvgWorstCaseErrorSq_dim_one_eq_one (N : ℕ) [NeZero N] (φ :
     change (k : ZMod N) * ((ua⁻¹ : (ZMod N)ˣ) : ZMod N) * (ua : ZMod N) = (k : ZMod N)
     rw [mul_assoc, ← Units.val_mul, inv_mul_cancel, Units.val_one, mul_one]
 
-/-- Stepwise optimality of `cbcGeneratingVector` (`Algorithm \ref{alg:buildtree}`): at every
+/-- Stepwise optimality of `cbcGeneratingVector` (`Algorithm 1`): at every
 coordinate step `d < s`, `z d` minimizes the `(d + 1)`-dimensional shift-averaged squared
 worst-case error over `coprimeUnits N` with the prefix `(z 0, ..., z (d - 1))` fixed. -/
 theorem cbcGeneratingVector_minimizer {s : ℕ} (N : ℕ) [NeZero N] (φ : ℝ → ℝ)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Papers.arxiv_2508_04112.KawaharaDefs
 public import Papers.arxiv_2508_04112.PeriodicSobolev
-public import Papers.arxiv_2508_04112.RelativeEnergy
+import Papers.arxiv_2508_04112.RelativeEnergy
 
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -33,23 +33,26 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Relative Equilibrium Structure of the Generalized Kawahara Equation and Hyperbolization
 
 Hamiltonian and Durán–Sanz-Serna relative equilibrium structure on `AddCircle L` for the
-generalized Kawahara PDE (`arXiv:2508.04112`, Section 3.2.1 `\eqref{eq:generalized_kawahara}`,
-Section 3.3 `\eqref{eq:hamiltonian_pde}`–`\eqref{eq:generalized_kawahara_hyperbolic}`, lines
-1386–1539), documenting the two sign typos at line 1455 (`repairedBaselineHamiltonian`) and
-lines 1513–1519 (`repairedHyperbolicSkewOp`).
+generalized Kawahara PDE (`arXiv:2508.04112v2`, Section 3.2.1 Eq. (3.50),
+Section 3.3 Eq. (3.53)–Eq. (3.58), lines
+1390–1543), documenting the two sign typos at line 1459 (`repairedBaselineHamiltonian`) and
+lines 1517–1523 (`repairedHyperbolicSkewOp`).
 
 ## Source correspondence
-* Section 3.2.1 and Section 3.3 (`\eqref{eq:generalized_kawahara}`, `\eqref{eq:hamiltonian_pde}`,
-  `\eqref{eq:generalized_kawahara_hyperbolic}`, lines 1386–1539 of `arXiv:2508.04112`).
+* Section 3.2.1 and Section 3.3 (Eq. (3.50), Eq. (3.53),
+  Eq. (3.58), lines 1390–1543 of `arXiv:2508.04112v2`).
 
 ## Formalization notes
-1. Line 1455 displays `+\frac{1}{2} (\partial_x u)^2` in the baseline Hamiltonian `\mathcal{H}(u)`;
+1. Line 1459 displays `+\frac{1}{2} (\partial_x u)^2` in the baseline Hamiltonian `\mathcal{H}(u)`;
    `repairedBaselineHamiltonian` uses `-\frac{1}{2} (\partial_x u)^2` and
    `printedBaselineHamiltonian_sign_counterexample` exhibits `u(x) = \sin x` falsifying
    `scalarSkewOp (printedBaselineVarDeriv σ u) = genKawaharaRhs σ u`.
-2. Lines 1513–1519 print `+\tau^{-1}\partial_x` in rows 4 and 5 of `\mathcal{J}`;
+2. Lines 1517–1523 print `+\tau^{-1}\partial_x` in rows 4 and 5 of `\mathcal{J}`;
    `repairedHyperbolicSkewOp` uses `-\tau^{-1}\partial_x` in all four auxiliary rows and
    `printedHyperbolicSkewOp_sign_counterexample` shows sign reversal on rows 4–5 (`j = 3, 4`).
+3. `IsSmoothHyperbolicKawaharaOn.hyperbolicKawaharaHamiltonian_eq_init` requires mean-zero
+   initial auxiliary fields `q_1(0), ..., q_4(0)` so periodic primitives `periodicPrimitive`
+   exist on `AddCircle L`.
 -/
 
 public section

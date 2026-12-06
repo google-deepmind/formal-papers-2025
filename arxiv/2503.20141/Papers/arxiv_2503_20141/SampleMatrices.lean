@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Miriam Manoel, Leandro Nery, "On affine
-   homogeneous polynomial centrosymmetric matrices", arXiv:2503.20141,
+   homogeneous polynomial centrosymmetric matrices", arXiv:2503.20141v1,
    https://arxiv.org/abs/2503.20141. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Explicit Sample DNA Matrices of Orders 2 through 7
 
 This module formalizes Section 2 of Manoel and Nery
-(`arXiv:2503.20141`), constructing the explicit coefficient matrices `sampleA1` through `sampleA6`
+(`arXiv:2503.20141v1`), constructing the explicit coefficient matrices `sampleA1` through `sampleA6`
 of sizes `2 × 2` through `7 × 7` arising from invariance of binary homogeneous polynomials of
 degrees `1` through `6` under the linear plane action `(x, y) ↦ (α x + β y, β x + α y)`.
 
@@ -44,11 +44,11 @@ degrees `1` through `6` under the linear plane action `(x, y) ↦ (α x + β y, 
 
 ## Source correspondence
 
-Corresponds to `centrosymetric_matrices.tex` (`arXiv:2503.20141`),
+Corresponds to `centrosymetric_matrices.tex` (`arXiv:2503.20141v1`),
 Section 2:
 * Explicit `2 × 2` matrix `A_1` and its nonsingularity for `θ ≠ 0`: `sampleA1`,
   `dnaMatrix_one_eq_sampleA1`, `sampleA1_isCentrosymmetric`, `sampleA1_det`,
-  `sampleA1_det_ne_zero_of_hyperbolic`.
+  `sampleA1_det_ne_zero_of_hyperbolic`, `counterexample_sampleA1_alpha_ne_zero`.
 * Explicit `3 × 3` through `7 × 7` matrices `A_2` through `A_6`: `sampleA2` through `sampleA6`,
   `dnaMatrix_two_eq_sampleA2` through `dnaMatrix_six_eq_sampleA6`,
   `sampleA2_isCentrosymmetric` through `sampleA6_isCentrosymmetric`.
@@ -60,8 +60,9 @@ Section 2:
 In Section 2 (line 141 of `centrosymetric_matrices.tex`), the text remarks for `A_1` that
 "$\alpha \neq 0$, so it is straightforward that this is a nonsingular matrix"; the actual hypothesis
 used throughout Section 2 (line 124) is `θ ≠ 0` (which ensures `\cosh θ > 1`, whereas `\theta = 0`
-gives `\cosh 0 = 1 \neq 0` yet `\det A_1(1, 0) = 0`). The hypothesis `hθ : θ ≠ 0` is stated
-explicitly in `sampleA1_det_ne_zero_of_hyperbolic`.
+gives `\cosh 0 = 1 \neq 0` yet `\det A_1(1, 0) = 0`, proved in
+`counterexample_sampleA1_alpha_ne_zero`). The hypothesis `hθ : θ ≠ 0` is stated explicitly in
+`sampleA1_det_ne_zero_of_hyperbolic`.
 -/
 
 public section
@@ -76,6 +77,7 @@ variable {R : Type*} [CommRing R]
 
 /-- Explicit `2 × 2` DNA matrix `A_1(α, β)` for degree-`1` bivariate forms (Section 2 of
 Manoel–Nery). -/
+@[nolint defsWithUnderscore]
 def sampleA1 (α β : R) : Matrix (Fin 2) (Fin 2) R :=
   Matrix.of fun i j ↦
     (match i.1 with
@@ -101,6 +103,7 @@ theorem sampleA1_apply (α β : R) (i j : Fin 2) :
 
 /-- Explicit `3 × 3` DNA matrix `A_2(α, β)` for degree-`2` bivariate forms (Section 2 of
 Manoel–Nery). -/
+@[nolint defsWithUnderscore]
 def sampleA2 (α β : R) : Matrix (Fin 3) (Fin 3) R :=
   Matrix.of fun i j ↦
     (match i.1 with
@@ -129,6 +132,7 @@ theorem sampleA2_apply (α β : R) (i j : Fin 3) :
 
 /-- Explicit `4 × 4` DNA matrix `A_3(α, β)` for degree-`3` bivariate forms (Section 2 of
 Manoel–Nery). -/
+@[nolint defsWithUnderscore]
 def sampleA3 (α β : R) : Matrix (Fin 4) (Fin 4) R :=
   Matrix.of fun i j ↦
     (match i.1 with
@@ -160,6 +164,7 @@ theorem sampleA3_apply (α β : R) (i j : Fin 4) :
 
 /-- Explicit `5 × 5` DNA matrix `A_4(α, β)` for degree-`4` bivariate forms (Section 2 of
 Manoel–Nery). -/
+@[nolint defsWithUnderscore]
 def sampleA4 (α β : R) : Matrix (Fin 5) (Fin 5) R :=
   Matrix.of fun i j ↦
     (match i.1 with
@@ -203,6 +208,7 @@ theorem sampleA4_apply (α β : R) (i j : Fin 5) :
 
 /-- Explicit `6 × 6` DNA matrix `A_5(α, β)` for degree-`5` bivariate forms (Section 2 of
 Manoel–Nery). -/
+@[nolint defsWithUnderscore]
 def sampleA5 (α β : R) : Matrix (Fin 6) (Fin 6) R :=
   Matrix.of fun i j ↦
     (match i.1 with
@@ -270,6 +276,7 @@ theorem sampleA5_apply (α β : R) (i j : Fin 6) :
 
 /-- Explicit `7 × 7` DNA matrix `A_6(α, β)` for degree-`6` bivariate forms (Section 2 of
 Manoel–Nery). -/
+@[nolint defsWithUnderscore]
 def sampleA6 (α β : R) : Matrix (Fin 7) (Fin 7) R :=
   Matrix.of fun i j ↦
     (match i.1 with
@@ -595,6 +602,15 @@ theorem sampleA2_det_eq_zero_of_hyperbolic (θ : ℝ) :
     (sampleA2 (Real.cosh θ) (Real.sinh θ)).det = 0 := by
   rw [sampleA2_det, Real.cosh_sq_sub_sinh_sq]
   ring
+
+/-- Counterexample showing that `α = \cosh θ ≠ 0` alone (line 141 of `centrosymetric_matrices.tex`)
+does not imply nonsingularity of `A_1`: at `θ = 0`, `Real.cosh 0 = 1 ≠ 0`, yet
+`(sampleA1 (Real.cosh 0) (Real.sinh 0)).det = 0`. -/
+theorem counterexample_sampleA1_alpha_ne_zero :
+    Real.cosh 0 ≠ 0 ∧ (sampleA1 (Real.cosh 0) (Real.sinh 0)).det = 0 := by
+  refine ⟨by simp, ?_⟩
+  rw [sampleA1_det]
+  simp
 
 end SampleDeterminants
 

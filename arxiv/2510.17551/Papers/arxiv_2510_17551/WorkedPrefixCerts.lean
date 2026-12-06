@@ -38,7 +38,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex`: Section 7, lines 1816–1828 (`sec:worked-example`).
+* `main.tex`: Section 8, lines 1816–1828 (`sec:worked-example`).
 
 ## Formalization notes
 
@@ -62,10 +62,10 @@ private lemma wf_aff3_pref_0 {P : EuclideanSpace ℝ (Fin 3)}
           303367944321 / 250000000000] : Fin 3 → ℚ) (![13 / 5000000000000, 273 / 10000000000000,
           391 / 10000000000000] : Fin 3 → ℚ) ∧
     |(∑ i : Fin 3,
-        wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) ((3110467 / 1000000 : ℚ) : ℝ) ((-711 / 1000 : ℚ)
+        wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) ((3110467 / 1000000 : ℚ) : ℝ) ((-711 / 1000 : ℚ)
         : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + ((30 : ℚ) : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((7373 / 9000 : ℚ) : ℝ)) - ((933186707 / 10000000000000 : ℚ) :
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + ((30 : ℚ) : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((7373 / 9000 : ℚ) : ℝ)) - ((933186707 / 10000000000000 : ℚ) :
             ℝ)| ≤ ((11 / 100000000000000 : ℚ) : ℝ) := by
   have hstep0 : |wfAffFlow (wfK 0) (P 0) ((3110467 / 1000000 : ℚ) : ℝ) ((-711 / 1000 : ℚ) : ℝ)
       ((7373 / 9000 : ℚ) : ℝ) - ((120499921763 / 40000000000 : ℚ) : ℝ)| ≤ ((13 / 5000000000000 :
@@ -79,7 +79,7 @@ private lemma wf_aff3_pref_0 {P : EuclideanSpace ℝ (Fin 3)}
       ((601919 / 1000000 : ℚ) : ℝ) - ((1512482358521 / 500000000000 : ℚ) : ℝ)| ≤ ((19 /
       10000000000000 : ℚ) : ℝ) :=
     wf_step_mk (0 : Fin 3) (hP 0) wf_ey_19 (by norm_num)
-  have hr0 : |wfPieceRisk (wfC_Q 0 : ℝ) (wfK 0) (P 0) ((3110467 / 1000000 : ℚ) : ℝ) ((-711 / 1000
+  have hr0 : |wfPieceRisk (wfCQ 0 : ℝ) (wfK 0) (P 0) ((3110467 / 1000000 : ℚ) : ℝ) ((-711 / 1000
       : ℚ) : ℝ) ((67 / 20 : ℚ) : ℝ) ((27 / 50 : ℚ) : ℝ) ((7373 / 9000 : ℚ) : ℝ) - ((933186707 /
       10000000000000 : ℚ) : ℝ)| ≤ ((1 / 10000000000000 : ℚ) : ℝ) :=
     wf_trans_cross_fast (0 : Fin 3) (hP 0) hlo0 hhi0 wf_ey_20
@@ -146,14 +146,14 @@ private lemma wf_aff3_pref_1 {P : EuclideanSpace ℝ (Fin 3)}
       (![2907279838153 / 1000000000000, 2122233386347 / 1000000000000,
           607337605039 / 500000000000] : Fin 3 → ℚ) (![21 / 2500000000000, 303 / 10000000000000,
           17 / 400000000000] : Fin 3 → ℚ) ∧
-    |(∑ i : Fin 3, wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) ((8 / 5 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + ((22627 / 1000 : ℚ) : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((4627 / 9000 : ℚ) : ℝ)) - ((6787453199 / 2500000000000 : ℚ) :
+    |(∑ i : Fin 3, wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) ((8 / 5 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + ((22627 / 1000 : ℚ) : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((4627 / 9000 : ℚ) : ℝ)) - ((6787453199 / 2500000000000 : ℚ) :
             ℝ)| ≤ ((21 / 25000000000000 : ℚ) : ℝ) := by
   have hstep0 : |wfAffFlow (wfK 0) (P 0) ((8 / 5 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ) ((4627 / 9000 : ℚ)
       : ℝ) - ((2907279838153 / 1000000000000 : ℚ) : ℝ)| ≤ ((21 / 2500000000000 : ℚ) : ℝ) :=
     wf_step_mk (0 : Fin 3) (hP 0) wf_ey_6 (by norm_num)
-  have hr0 : |wfPieceRisk (wfC_Q 0 : ℝ) (wfK 0) (P 0) ((8 / 5 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ)
+  have hr0 : |wfPieceRisk (wfCQ 0 : ℝ) (wfK 0) (P 0) ((8 / 5 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ)
       ((145381 / 50000 : ℚ) : ℝ) ((27 / 50 : ℚ) : ℝ) ((4627 / 9000 : ℚ) : ℝ) - ((6787453199 /
       2500000000000 : ℚ) : ℝ)| ≤ ((83 / 100000000000000 : ℚ) : ℝ) :=
     wf_trans_allpos_fast (0 : Fin 3) (hP 0) wf_ey_21
@@ -237,7 +237,7 @@ private lemma wf_hold3_pref_j0_d2_2 {P : EuclideanSpace ℝ (Fin 3)}
       1000000 : ℚ) : ℝ) - ((657499943263 / 250000000000 : ℚ) : ℝ)| ≤ ((317 / 2500000000000 : ℚ) :
       ℝ) :=
     wf_step_mk (0 : Fin 3) (hP 0) wf_ey_23 (by norm_num)
-  have hr0 : |wfPieceRisk (wfC_Q 0 : ℝ) (wfK 0) (P 0) ((27373 / 20000 : ℚ) : ℝ) 0 ((263 / 100 :
+  have hr0 : |wfPieceRisk (wfCQ 0 : ℝ) (wfK 0) (P 0) ((27373 / 20000 : ℚ) : ℝ) 0 ((263 / 100 :
       ℚ) : ℝ) 0 ((2 : ℚ) : ℝ) - ((50507245447 / 10000000000000 : ℚ) : ℝ)| ≤ ((417 /
       50000000000000 : ℚ) : ℝ) :=
     wf_hold_cross_fast (0 : Fin 3) (hP 0) (by simpa only [Rat.cast_zero] using hlo0)
@@ -279,7 +279,7 @@ private lemma wf_hold3_pref_j0_d2_2 {P : EuclideanSpace ℝ (Fin 3)}
   have hs1_2 := wf_hold_step1 0 1 2 P 1 (pn := 2071768161333 / 1000000000000) (en := 101 /
       2500000000000) hqs hs1_1 wf_ey_1
       (by norm_num)
-  have hr1 : |wfPieceRisk (wfC_Q 1 : ℝ) (wfK 1) (P 1) ((27373 / 20000 : ℚ) : ℝ) 0 ((117 / 50 : ℚ)
+  have hr1 : |wfPieceRisk (wfCQ 1 : ℝ) (wfK 1) (P 1) ((27373 / 20000 : ℚ) : ℝ) 0 ((117 / 50 : ℚ)
       : ℝ) 0 ((2 : ℚ) : ℝ) - ((0 : ℚ) : ℝ)| ≤ ((0 : ℚ) : ℝ) :=
     wf_hold_inact (1 : Fin 3) (hP 1) (by norm_num)
   have hs2_0 := wf_hold_step0 0 P 2 (hP 2)
@@ -289,7 +289,7 @@ private lemma wf_hold3_pref_j0_d2_2 {P : EuclideanSpace ℝ (Fin 3)}
   have hs2_2 := wf_hold_step1 0 1 2 P 2 (pn := 1217320404809 / 1000000000000) (en := 463 /
       10000000000000) hqs hs2_1 wf_ey_2
       (by norm_num)
-  have hr2 : |wfPieceRisk (wfC_Q 2 : ℝ) (wfK 2) (P 2) ((27373 / 20000 : ℚ) : ℝ) 0 ((41 / 20 : ℚ)
+  have hr2 : |wfPieceRisk (wfCQ 2 : ℝ) (wfK 2) (P 2) ((27373 / 20000 : ℚ) : ℝ) 0 ((41 / 20 : ℚ)
       : ℝ) 0 ((2 : ℚ) : ℝ) - ((0 : ℚ) : ℝ)| ≤ ((0 : ℚ) : ℝ) :=
     wf_hold_inact (2 : Fin 3) (hP 2) (by norm_num)
   exact wf_hold3_mk 0 hqs hzj hs0_2 hs1_2 hs2_2 hr0 hr1 hr2 (by norm_num)
@@ -303,9 +303,9 @@ private lemma wf_aff3_pref_3 {P : EuclideanSpace ℝ (Fin 3)}
           152192553897 / 125000000000] : Fin 3 → ℚ) (![107 / 2500000000000, 107 / 2500000000000,
           237 / 5000000000000] : Fin 3 → ℚ) ∧
     |(∑ i : Fin 3,
-        wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) ((27373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + ((18 : ℚ) : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((1 / 3 : ℚ) : ℝ)) - ((8835789 / 2500000000000 : ℚ) : ℝ)| ≤ ((3
+        wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) ((27373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + ((18 : ℚ) : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((1 / 3 : ℚ) : ℝ)) - ((8835789 / 2500000000000 : ℚ) : ℝ)| ≤ ((3
             / 25000000000000 : ℚ) : ℝ) := by
   have hstep0 : |wfAffFlow (wfK 0) (P 0) ((27373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ) ((1 / 3 :
       ℚ) : ℝ) - ((2478642852991 / 1000000000000 : ℚ) : ℝ)| ≤ ((107 / 2500000000000 : ℚ) : ℝ) :=
@@ -318,7 +318,7 @@ private lemma wf_aff3_pref_3 {P : EuclideanSpace ℝ (Fin 3)}
       1000000 : ℚ) : ℝ) - ((62304122077 / 25000000000 : ℚ) : ℝ)| ≤ ((211 / 5000000000000 : ℚ) :
       ℝ) :=
     wf_step_mk (0 : Fin 3) (hP 0) wf_ey_26 (by norm_num)
-  have hr0 : |wfPieceRisk (wfC_Q 0 : ℝ) (wfK 0) (P 0) ((27373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) :
+  have hr0 : |wfPieceRisk (wfCQ 0 : ℝ) (wfK 0) (P 0) ((27373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) :
       ℝ) ((263 / 100 : ℚ) : ℝ) ((27 / 50 : ℚ) : ℝ) ((1 / 3 : ℚ) : ℝ) - ((8835789 / 2500000000000
       : ℚ) : ℝ)| ≤ ((11 / 100000000000000 : ℚ) : ℝ) :=
     wf_trans_cross_fast (0 : Fin 3) (hP 0) hlo0 hhi0 wf_ey_27
@@ -399,7 +399,7 @@ private lemma wf_hold3_pref_j1_d1_4 {P : EuclideanSpace ℝ (Fin 3)}
   have hhi0 : |wfAffFlow (wfK 0) (P 0) ((24373 / 20000 : ℚ) : ℝ) ((0 : ℚ) : ℝ) ((1327 / 8000 : ℚ)
       : ℝ) - ((1224999853791 / 500000000000 : ℚ) : ℝ)| ≤ ((451 / 10000000000000 : ℚ) : ℝ) :=
     wf_step_mk (0 : Fin 3) (hP 0) wf_ey_29 (by norm_num)
-  have hr0 : |wfPieceRisk (wfC_Q 0 : ℝ) (wfK 0) (P 0) ((24373 / 20000 : ℚ) : ℝ) 0 ((49 / 20 : ℚ)
+  have hr0 : |wfPieceRisk (wfCQ 0 : ℝ) (wfK 0) (P 0) ((24373 / 20000 : ℚ) : ℝ) 0 ((49 / 20 : ℚ)
       : ℝ) 0 ((1 : ℚ) : ℝ) - ((75137303 / 10000000000000 : ℚ) : ℝ)| ≤ ((1 / 5000000000000 : ℚ) :
       ℝ) :=
     wf_hold_cross_fast (0 : Fin 3) (hP 0) (by simpa only [Rat.cast_zero] using hlo0)
@@ -438,14 +438,14 @@ private lemma wf_hold3_pref_j1_d1_4 {P : EuclideanSpace ℝ (Fin 3)}
   have hs1_1 := wf_hold_step1 1 0 1 P 1 (pn := 127129575983 / 62500000000) (en := 121 /
       2500000000000) hqs hs1_0 wf_ey_1
       (by norm_num)
-  have hr1 : |wfPieceRisk (wfC_Q 1 : ℝ) (wfK 1) (P 1) ((24373 / 20000 : ℚ) : ℝ) 0 ((87 / 40 : ℚ)
+  have hr1 : |wfPieceRisk (wfCQ 1 : ℝ) (wfK 1) (P 1) ((24373 / 20000 : ℚ) : ℝ) 0 ((87 / 40 : ℚ)
       : ℝ) 0 ((1 : ℚ) : ℝ) - ((0 : ℚ) : ℝ)| ≤ ((0 : ℚ) : ℝ) :=
     wf_hold_inact (1 : Fin 3) (hP 1) (by norm_num)
   have hs2_0 := wf_hold_step0 1 P 2 (hP 2)
   have hs2_1 := wf_hold_step1 1 0 1 P 2 (pn := 1217550003329 / 1000000000000) (en := 239 /
       5000000000000) hqs hs2_0 wf_ey_2
       (by norm_num)
-  have hr2 : |wfPieceRisk (wfC_Q 2 : ℝ) (wfK 2) (P 2) ((24373 / 20000 : ℚ) : ℝ) 0 ((19 / 10 : ℚ)
+  have hr2 : |wfPieceRisk (wfCQ 2 : ℝ) (wfK 2) (P 2) ((24373 / 20000 : ℚ) : ℝ) 0 ((19 / 10 : ℚ)
       : ℝ) 0 ((1 : ℚ) : ℝ) - ((0 : ℚ) : ℝ)| ≤ ((0 : ℚ) : ℝ) :=
     wf_hold_inact (2 : Fin 3) (hP 2) (by norm_num)
   exact wf_hold3_mk 1 hqs hzj hs0_1 hs1_1 hs2_1 hr0 hr1 hr2 (by norm_num)
@@ -459,9 +459,9 @@ private lemma wf_aff3_pref_5 {P : EuclideanSpace ℝ (Fin 3)}
           608668387773 / 500000000000] : Fin 3 → ℚ) (![37 / 625000000000, 51 / 1000000000000,
           97 / 2000000000000] : Fin 3 → ℚ) ∧
     |(∑ i : Fin 3,
-        wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) ((24373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + ((15 : ℚ) : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((1 / 3 : ℚ) : ℝ)) - ((472111 / 500000000000 : ℚ) : ℝ)| ≤ ((9 /
+        wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) ((24373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + ((15 : ℚ) : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((1 / 3 : ℚ) : ℝ)) - ((472111 / 500000000000 : ℚ) : ℝ)| ≤ ((9 /
             100000000000000 : ℚ) : ℝ) := by
   have hstep0 : |wfAffFlow (wfK 0) (P 0) ((24373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ) ((1 / 3 :
       ℚ) : ℝ) - ((282823855623 / 125000000000 : ℚ) : ℝ)| ≤ ((37 / 625000000000 : ℚ) : ℝ) :=
@@ -479,7 +479,7 @@ private lemma wf_aff3_pref_5 {P : EuclideanSpace ℝ (Fin 3)}
       62500 : ℚ) : ℝ) - ((404965882267 / 200000000000 : ℚ) : ℝ)| ≤ ((509 / 10000000000000 : ℚ) :
       ℝ) :=
     wf_step_mk (1 : Fin 3) (hP 1) wf_ey_32 (by norm_num)
-  have hr1 : |wfPieceRisk (wfC_Q 1 : ℝ) (wfK 1) (P 1) ((24373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) :
+  have hr1 : |wfPieceRisk (wfCQ 1 : ℝ) (wfK 1) (P 1) ((24373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) :
       ℝ) ((87 / 40 : ℚ) : ℝ) ((99 / 200 : ℚ) : ℝ) ((1 / 3 : ℚ) : ℝ) - ((472111 / 500000000000 :
       ℚ) : ℝ)| ≤ ((1 / 12500000000000 : ℚ) : ℝ) :=
     wf_trans_cross_fast (1 : Fin 3) (hP 1) hlo1 hhi1 wf_ey_33
@@ -557,7 +557,7 @@ private lemma wf_hold3_MP_j2_d4_6 {P : EuclideanSpace ℝ (Fin 3)}
   have hs0_4 := wf_hold_step1 2 3 4 P 0 (pn := 350877788459 / 200000000000) (en := 507 /
       5000000000000) hqs hs0_3 wf_ey_0
       (by norm_num)
-  have hr0 : |wfPieceRisk (wfC_Q 0 : ℝ) (wfK 0) (P 0) ((21373 / 20000 : ℚ) : ℝ) 0 ((227 / 100 :
+  have hr0 : |wfPieceRisk (wfCQ 0 : ℝ) (wfK 0) (P 0) ((21373 / 20000 : ℚ) : ℝ) 0 ((227 / 100 :
       ℚ) : ℝ) 0 ((4 : ℚ) : ℝ) - ((0 : ℚ) : ℝ)| ≤ ((0 : ℚ) : ℝ) :=
     wf_hold_inact (0 : Fin 3) (hP 0) (by norm_num)
   have hs1_0 := wf_hold_step0 2 P 1 (hP 1)
@@ -579,7 +579,7 @@ private lemma wf_hold3_MP_j2_d4_6 {P : EuclideanSpace ℝ (Fin 3)}
   have hhi1 : |wfAffFlow (wfK 1) (P 1) ((21373 / 20000 : ℚ) : ℝ) ((0 : ℚ) : ℝ) ((210629 / 500000
       : ℚ) : ℝ) - ((2009999942217 / 1000000000000 : ℚ) : ℝ)| ≤ ((109 / 2000000000000 : ℚ) : ℝ) :=
     wf_step_mk (1 : Fin 3) (hP 1) wf_ey_35 (by norm_num)
-  have hr1 : |wfPieceRisk (wfC_Q 1 : ℝ) (wfK 1) (P 1) ((21373 / 20000 : ℚ) : ℝ) 0 ((201 / 100 :
+  have hr1 : |wfPieceRisk (wfCQ 1 : ℝ) (wfK 1) (P 1) ((21373 / 20000 : ℚ) : ℝ) 0 ((201 / 100 :
       ℚ) : ℝ) 0 ((4 : ℚ) : ℝ) - ((66371341 / 5000000000000 : ℚ) : ℝ)| ≤ ((7 / 10000000000000 : ℚ)
       : ℝ) :=
     wf_hold_cross_fast (1 : Fin 3) (hP 1) (by simpa only [Rat.cast_zero] using hlo1)
@@ -621,7 +621,7 @@ private lemma wf_hold3_MP_j2_d4_6 {P : EuclideanSpace ℝ (Fin 3)}
   have hs2_4 := wf_hold_step1 2 3 4 P 2 (pn := 121227195813 / 100000000000) (en := 563 /
       10000000000000) hqs hs2_3 wf_ey_2
       (by norm_num)
-  have hr2 : |wfPieceRisk (wfC_Q 2 : ℝ) (wfK 2) (P 2) ((21373 / 20000 : ℚ) : ℝ) 0 ((7 / 4 : ℚ) :
+  have hr2 : |wfPieceRisk (wfCQ 2 : ℝ) (wfK 2) (P 2) ((21373 / 20000 : ℚ) : ℝ) 0 ((7 / 4 : ℚ) :
       ℝ) 0 ((4 : ℚ) : ℝ) - ((0 : ℚ) : ℝ)| ≤ ((0 : ℚ) : ℝ) :=
     wf_hold_inact (2 : Fin 3) (hP 2) (by norm_num)
   exact wf_hold3_mk 2 hqs hzj hs0_4 hs1_4 hs2_4 hr0 hr1 hr2 (by norm_num)
@@ -635,9 +635,9 @@ private lemma wf_aff3_MP_7 {P : EuclideanSpace ℝ (Fin 3)}
           302910339987 / 250000000000] : Fin 3 → ℚ) (![519 / 5000000000000, 97 / 1250000000000,
           9 / 156250000000] : Fin 3 → ℚ) ∧
     |(∑ i : Fin 3,
-        wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) ((21373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + ((12 : ℚ) : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((1 / 3 : ℚ) : ℝ)) - ((3760403 / 100000000000 : ℚ) : ℝ)| ≤ ((43
+        wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) ((21373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + ((12 : ℚ) : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((1 / 3 : ℚ) : ℝ)) - ((3760403 / 100000000000 : ℚ) : ℝ)| ≤ ((43
             / 50000000000000 : ℚ) : ℝ) := by
   have hstep0 : |wfAffFlow (wfK 0) (P 0) ((21373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ) ((1 / 3 :
       ℚ) : ℝ) - ((860004554117 / 500000000000 : ℚ) : ℝ)| ≤ ((519 / 5000000000000 : ℚ) : ℝ) :=
@@ -655,7 +655,7 @@ private lemma wf_aff3_MP_7 {P : EuclideanSpace ℝ (Fin 3)}
       15625 : ℚ) : ℝ) - ((946487349291 / 500000000000 : ℚ) : ℝ)| ≤ ((383 / 5000000000000 : ℚ) :
       ℝ) :=
     wf_step_mk (1 : Fin 3) (hP 1) wf_ey_38 (by norm_num)
-  have hr1 : |wfPieceRisk (wfC_Q 1 : ℝ) (wfK 1) (P 1) ((21373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) :
+  have hr1 : |wfPieceRisk (wfCQ 1 : ℝ) (wfK 1) (P 1) ((21373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) :
       ℝ) ((201 / 100 : ℚ) : ℝ) ((99 / 200 : ℚ) : ℝ) ((1 / 3 : ℚ) : ℝ) - ((3760403 / 100000000000
       : ℚ) : ℝ)| ≤ ((17 / 20000000000000 : ℚ) : ℝ) :=
     wf_trans_cross_fast (1 : Fin 3) (hP 1) hlo1 hhi1 wf_ey_39
@@ -729,7 +729,7 @@ private lemma wf_hold3_MP_j3_d2_8 {P : EuclideanSpace ℝ (Fin 3)}
   have hs0_2 := wf_hold_step1 3 1 2 P 0 (pn := 381491659509 / 250000000000) (en := 601 /
       5000000000000) hqs hs0_1 wf_ey_0
       (by norm_num)
-  have hr0 : |wfPieceRisk (wfC_Q 0 : ℝ) (wfK 0) (P 0) ((18373 / 20000 : ℚ) : ℝ) 0 ((209 / 100 :
+  have hr0 : |wfPieceRisk (wfCQ 0 : ℝ) (wfK 0) (P 0) ((18373 / 20000 : ℚ) : ℝ) 0 ((209 / 100 :
       ℚ) : ℝ) 0 ((2 : ℚ) : ℝ) - ((0 : ℚ) : ℝ)| ≤ ((0 : ℚ) : ℝ) :=
     wf_hold_inact (0 : Fin 3) (hP 0) (by norm_num)
   have hs1_0 := wf_hold_step0 3 P 1 (hP 1)
@@ -746,7 +746,7 @@ private lemma wf_hold3_MP_j3_d2_8 {P : EuclideanSpace ℝ (Fin 3)}
       1000000 : ℚ) : ℝ) - ((1844999941267 / 1000000000000 : ℚ) : ℝ)| ≤ ((431 / 5000000000000 : ℚ)
       : ℝ) :=
     wf_step_mk (1 : Fin 3) (hP 1) wf_ey_41 (by norm_num)
-  have hr1 : |wfPieceRisk (wfC_Q 1 : ℝ) (wfK 1) (P 1) ((18373 / 20000 : ℚ) : ℝ) 0 ((369 / 200 :
+  have hr1 : |wfPieceRisk (wfCQ 1 : ℝ) (wfK 1) (P 1) ((18373 / 20000 : ℚ) : ℝ) 0 ((369 / 200 :
       ℚ) : ℝ) 0 ((2 : ℚ) : ℝ) - ((1321673907 / 2500000000000 : ℚ) : ℝ)| ≤ ((19 / 1562500000000 :
       ℚ) : ℝ) :=
     wf_hold_cross_fast (1 : Fin 3) (hP 1) (by simpa only [Rat.cast_zero] using hlo1)
@@ -785,7 +785,7 @@ private lemma wf_hold3_MP_j3_d2_8 {P : EuclideanSpace ℝ (Fin 3)}
   have hs2_2 := wf_hold_step1 3 1 2 P 2 (pn := 1206607943751 / 1000000000000) (en := 647 /
       10000000000000) hqs hs2_1 wf_ey_2
       (by norm_num)
-  have hr2 : |wfPieceRisk (wfC_Q 2 : ℝ) (wfK 2) (P 2) ((18373 / 20000 : ℚ) : ℝ) 0 ((8 / 5 : ℚ) :
+  have hr2 : |wfPieceRisk (wfCQ 2 : ℝ) (wfK 2) (P 2) ((18373 / 20000 : ℚ) : ℝ) 0 ((8 / 5 : ℚ) :
       ℝ) 0 ((2 : ℚ) : ℝ) - ((0 : ℚ) : ℝ)| ≤ ((0 : ℚ) : ℝ) :=
     wf_hold_inact (2 : Fin 3) (hP 2) (by norm_num)
   exact wf_hold3_mk 3 hqs hzj hs0_2 hs1_2 hs2_2 hr0 hr1 hr2 (by norm_num)
@@ -799,9 +799,9 @@ private lemma wf_aff3_MP_9 {P : EuclideanSpace ℝ (Fin 3)}
           241163086139 / 200000000000] : Fin 3 → ℚ) (![61 / 500000000000, 921 / 10000000000000,
           83 / 1250000000000] : Fin 3 → ℚ) ∧
     |(∑ i : Fin 3,
-        wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) ((18373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + ((9 : ℚ) : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((791 / 3000 : ℚ) : ℝ)) - ((124709521 / 250000000000 : ℚ) : ℝ)|
+        wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) ((18373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + ((9 : ℚ) : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((791 / 3000 : ℚ) : ℝ)) - ((124709521 / 250000000000 : ℚ) : ℝ)|
             ≤ ((113 / 20000000000000 : ℚ) : ℝ) := by
   have hstep0 : |wfAffFlow (wfK 0) (P 0) ((18373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ) ((791 /
       3000 : ℚ) : ℝ) - ((751013281263 / 500000000000 : ℚ) : ℝ)| ≤ ((61 / 500000000000 : ℚ) : ℝ) :=
@@ -819,7 +819,7 @@ private lemma wf_aff3_MP_9 {P : EuclideanSpace ℝ (Fin 3)}
   have hhi1 : |wfAffFlow (wfK 1) (P 1) ((18373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) : ℝ) ((21859 /
       500000 : ℚ) : ℝ) - ((56980005327 / 31250000000 : ℚ) : ℝ)| ≤ ((57 / 625000000000 : ℚ) : ℝ) :=
     wf_step_mk (1 : Fin 3) (hP 1) wf_ey_44 (by norm_num)
-  have hr1 : |wfPieceRisk (wfC_Q 1 : ℝ) (wfK 1) (P 1) ((18373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) :
+  have hr1 : |wfPieceRisk (wfCQ 1 : ℝ) (wfK 1) (P 1) ((18373 / 20000 : ℚ) : ℝ) ((-9 / 20 : ℚ) :
       ℝ) ((369 / 200 : ℚ) : ℝ) ((99 / 200 : ℚ) : ℝ) ((791 / 3000 : ℚ) : ℝ) - ((124709521 /
       250000000000 : ℚ) : ℝ)| ≤ ((141 / 25000000000000 : ℚ) : ℝ) :=
     wf_trans_cross_fast (1 : Fin 3) (hP 1) hlo1 hhi1 wf_ey_45
@@ -881,9 +881,9 @@ private lemma wf_aff3_MP_10 {P : EuclideanSpace ℝ (Fin 3)}
       (![1487590039321 / 1000000000000, 1811584958791 / 1000000000000,
           75317987577 / 62500000000] : Fin 3 → ℚ) (![1243 / 10000000000000, 943 / 10000000000000,
           681 / 10000000000000] : Fin 3 → ℚ) ∧
-    |(∑ i : Fin 3, wfPieceRisk (wfC_Q i : ℝ) (wfK i) (P i) ((0 : ℚ) : ℝ) ((0 : ℚ) : ℝ)
-        ((wfA_Q i : ℝ) + (wfB_Q i : ℝ) * (1 + ((6627 / 1000 : ℚ) : ℝ) / 10))
-        (9 / 10 * (wfB_Q i : ℝ)) ((209 / 3000 : ℚ) : ℝ)) - ((661699447 / 1000000000000 : ℚ) : ℝ)|
+    |(∑ i : Fin 3, wfPieceRisk (wfCQ i : ℝ) (wfK i) (P i) ((0 : ℚ) : ℝ) ((0 : ℚ) : ℝ)
+        ((wfAQ i : ℝ) + (wfBQ i : ℝ) * (1 + ((6627 / 1000 : ℚ) : ℝ) / 10))
+        (9 / 10 * (wfBQ i : ℝ)) ((209 / 3000 : ℚ) : ℝ)) - ((661699447 / 1000000000000 : ℚ) : ℝ)|
             ≤ ((249 / 100000000000000 : ℚ) : ℝ) := by
   have hstep0 : |wfAffFlow (wfK 0) (P 0) ((0 : ℚ) : ℝ) ((0 : ℚ) : ℝ) ((209 / 3000 : ℚ) : ℝ) -
       ((1487590039321 / 1000000000000 : ℚ) : ℝ)| ≤ ((1243 / 10000000000000 : ℚ) : ℝ) :=
@@ -893,7 +893,7 @@ private lemma wf_aff3_MP_10 {P : EuclideanSpace ℝ (Fin 3)}
   have hstep1 : |wfAffFlow (wfK 1) (P 1) ((0 : ℚ) : ℝ) ((0 : ℚ) : ℝ) ((209 / 3000 : ℚ) : ℝ) -
       ((1811584958791 / 1000000000000 : ℚ) : ℝ)| ≤ ((943 / 10000000000000 : ℚ) : ℝ) :=
     wf_step_mk (1 : Fin 3) (hP 1) wf_ey_16 (by norm_num)
-  have hr1 : |wfPieceRisk (wfC_Q 1 : ℝ) (wfK 1) (P 1) ((0 : ℚ) : ℝ) ((0 : ℚ) : ℝ) ((342897 /
+  have hr1 : |wfPieceRisk (wfCQ 1 : ℝ) (wfK 1) (P 1) ((0 : ℚ) : ℝ) ((0 : ℚ) : ℝ) ((342897 /
       200000 : ℚ) : ℝ) ((99 / 200 : ℚ) : ℝ) ((209 / 3000 : ℚ) : ℝ) - ((661699447 / 1000000000000
       : ℚ) : ℝ)| ≤ ((247 / 100000000000000 : ℚ) : ℝ) :=
     wf_trans_allpos_fast (1 : Fin 3) (hP 1) wf_ey_46

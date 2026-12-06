@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -247,7 +247,7 @@ lemma goodCountEvent_def {Ω : Type*} (μ : ℝ) (K : Ω → ℝ) :
     goodCountEvent μ K = {ω | μ / 2 ≤ K ω ∧ K ω ≤ 2 * μ} := (rfl)
 
 /-- Membership equivalence for `goodCountEvent`. -/
-@[simp, grind =]
+@[grind =]
 lemma mem_goodCountEvent_iff {Ω : Type*} {μ : ℝ} {K : Ω → ℝ} {ω : Ω} :
     ω ∈ goodCountEvent μ K ↔ μ / 2 ≤ K ω ∧ K ω ≤ 2 * μ := Iff.rfl
 
@@ -535,7 +535,7 @@ theorem integral_sub_sq_mul_inv_pow_five_le {Ω : Type*} [MeasurableSpace Ω]
         have hnn : 0 ≤ μ ^ (-4 : ℤ) := by positivity
         nlinarith
 
-/-- Unified good-count reciprocal binomial bounds (`\label{lem:reciprocal_binomial_good_count}`). -/
+/-- Unified good-count reciprocal binomial bounds (Lemma 4). -/
 theorem lem_reciprocal_binomial_good_count :
     ∃ C c : ℝ, 0 < C ∧ 0 < c ∧
       ∀ {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -939,7 +939,7 @@ theorem incomplZeroCountVarCenteringTransfer
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hrhs_tend
     (hw_nonneg.mono fun _ hwn ↦ mul_nonneg hwn (abs_nonneg _)) hVar_diff_le
 
-/-- Zero-count centering transfer (`\label{lem:incompl_zero_count_centering_transfer}`):
+/-- Zero-count centering transfer (Lemma 5):
 replacing $h_n$ by $h_n^0 = h_n - \theta_n$ changes the rescaled delete-$d$ jackknife
 variance estimator by $o_{\mathbb{P}}(1)$ and the variance target by $o(1)$. -/
 theorem incomplZeroCountCenteringTransfer

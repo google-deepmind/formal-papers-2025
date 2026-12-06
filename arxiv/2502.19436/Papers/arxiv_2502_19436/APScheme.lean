@@ -38,15 +38,16 @@ for isothermal fluid models of confined plasmas* (`arXiv:2502.19436v1`), under s
   `not_equivalent_and_not_isUnit_twoStepAPPrinted`.
 
 ## Source correspondence
-`paper-arxiv.tex` (`arXiv:2502.19436v1`, lines 663–815):
-`\eqref{eq:def:kappa}`,
-`\eqref{eq:AP:linear:system:parallel}`, `\eqref{sys:AP:total}`,
-`\eqref{sys:def:AP:alternative:parallel}`.
+`paper-arxiv.tex` (`arXiv:2502.19436v1`, lines 663–815): Sections 3.3–3.4 (Definition 3.6,
+Propositions 3.6–3.9, Remark 3.4, Eqs. (3.25)–(3.32)).
 
 ## Formalization Notes
-Line 798 (`\eqref{sys:def:AP:alternative:parallel:c}`, `arXiv:2502.19436v1`) prints `+ (ε_{M,e} /
-Δt²)(ñ_e - n_e)` instead of `- (ε_{M,e} / Δt²)(ñ_e - n_e)`
-(`not_equivalent_and_not_isUnit_twoStepAPPrinted`, `twoStepAP_iff_apBlockMatrix`).
+- Eq. (3.32b) (`paper-arxiv.tex:798`) prints `+ (ε_{M,e} / Δt²)(ñ_e - n_e)` instead of
+  `- (ε_{M,e} / Δt²)(ñ_e - n_e)` (`not_equivalent_and_not_isUnit_twoStepAPPrinted`,
+  `twoStepAP_iff_apBlockMatrix`, `isUnit_twoStepAPMatrix`).
+- Consistent with the paper's isothermal constant-`T_e` model (`paper-arxiv.tex:134`),
+  `isUnit_apBlockMatrix` and `isUnit_twoStepAPMatrix` take `LTe = Te • L0` when `λ ≠ 0`, while
+  the quasi-neutral limit `λ = 0` (`isUnit_apBlockMatrix_zero_lam`) holds for arbitrary `LTe`.
 -/
 public section
 namespace Papers.arxiv_2502_19436
@@ -662,4 +663,9 @@ theorem not_equivalent_and_not_isUnit_twoStepAPPrinted :
     dsimp [L0] at h00; linarith [(negParallelLaplacianMatrix_one_two_mulVec (fun _ ↦ (1 : ℝ))).1]
   exact ⟨εMe, hε_pos, hnot_unit, hdet0, hap,
     twoStepAPPrinted_ne_of_apBlockMatrix 1 one_ne_zero hε_pos.ne' L0 Lne LTe hne_tilde hap_vec⟩
+
+attribute [nolint defsWithUnderscore]
+  AuxKappaGradEq apBlockMatrix apRhsVec apParallelMomentumNext apEliminatedPhiMatrix apSolve
+  apKappaSol apMomentumSol TwoSpeciesAPSystemEq twoSpeciesAPApply apPerpMomentumNext
+  twoStepAPMatrix twoStepAPPrintedMatrix
 end Papers.arxiv_2502_19436

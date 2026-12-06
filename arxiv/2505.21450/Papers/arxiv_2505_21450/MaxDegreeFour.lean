@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Harmender Gahlawat, "Pushing Cops and
-   Robber on Graphs of Maximum Degree 4", arXiv:2505.21450v1, https://arxiv.org/abs/2505.21450v1.
+   Robber on Graphs of Maximum Degree 4", arXiv:2505.21450v2, https://arxiv.org/abs/2505.21450v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.Set.Card
 
 This module completes the formalization of the main pursuit-evasion results for orientations of
 finite connected $4$-regular simple graphs and graphs of maximum degree at most $4$ from Harmender
-Gahlawat, *Pushing Cops and Robber on Graphs of Maximum Degree 4* (`arXiv:2505.21450`), proved in
+Gahlawat, *Pushing Cops and Robber on Graphs of Maximum Degree 4* (`arXiv:2505.21450v2`), proved in
 standard Lean axioms:
 
 1. **Second-out-neighborhood non-edge analysis and shortest-path arrival capture**:
@@ -53,7 +53,7 @@ standard Lean axioms:
    `DecidableRel`).
 5. **Strong-push cop number $1$ for maximum degree at most $4$**:
    Splitting on `G.IsRegularOfDegree 4` combines the $4$-regular theorem with the non-regular
-   $3$-degeneracy reduction from `Papers.«arxiv-2505.21450».Degenerate`, establishing
+   $3$-degeneracy reduction from `Papers.arxiv_2505_21450.Degenerate`, establishing
    `strongPushCopNumber D = 1` whenever $\Delta(G) \le 4$
    (`isStrongPushCopWin_one_of_maxDegree_le_four`,
    `strongPushCopNumber_eq_one_of_maxDegree_le_four`,
@@ -69,48 +69,48 @@ standard Lean axioms:
 
 ## Main declarations
 
-- `Papers.«arxiv-2505.21450».oneCopStrongCaptures_of_nonEdge_case_two`
-- `Papers.«arxiv-2505.21450».exists_push_invariant_or_oneCopStrongCaptures_of_nonEdge`
-- Visited-vertex invariant (`Papers.«arxiv-2505.21450»`): `lemmaRegular_base`, `lemmaRegular_step`,
+- `Papers.arxiv_2505_21450.oneCopStrongCaptures_of_nonEdge_case_two`
+- `Papers.arxiv_2505_21450.exists_push_invariant_or_oneCopStrongCaptures_of_nonEdge`
+- Visited-vertex invariant (`Papers.arxiv_2505_21450`): `lemmaRegular_base`, `lemmaRegular_step`,
   `exists_strongLegal_invariant_or_oneCopStrongCaptures_of_isRegularOfDegree_four`
-- `Papers.«arxiv-2505.21450».oneCopStrongCaptures_of_isRegularOfDegree_four`,
-  `Papers.«arxiv-2505.21450».isStrongPushCopWin_one_of_isRegularOfDegree_four`,
-  `Papers.«arxiv-2505.21450».strongPushCopNumber_eq_one_of_isRegularOfDegree_four`,
-  `Papers.«arxiv-2505.21450».isStrongPushCopWin_one_of_isRegularOfDegree_four_of_finite`,
-  `Papers.«arxiv-2505.21450».strongPushCopNumber_eq_one_of_isRegularOfDegree_four_of_finite`
-- `Papers.«arxiv-2505.21450».isStrongPushCopWin_one_of_maxDegree_le_four`,
-  `Papers.«arxiv-2505.21450».strongPushCopNumber_eq_one_of_maxDegree_le_four`,
-  `Papers.«arxiv-2505.21450».isStrongPushCopWin_one_of_forall_ncard_neighborSet_le_four`,
-  `Papers.«arxiv-2505.21450».strongPushCopNumber_eq_one_of_forall_ncard_neighborSet_le_four`
-- `Papers.«arxiv-2505.21450».octahedronSixGraph`,
-  `Papers.«arxiv-2505.21450».cyclicOctahedronDigraph`,
-  `Papers.«arxiv-2505.21450».cyclicOctahedronDigraph_benchmark`,
-  `Papers.«arxiv-2505.21450».nonPushableDAGFiveDigraph`,
-  `Papers.«arxiv-2505.21450».not_isPushableToDAG_nonPushableDAGFiveDigraph`,
-  `Papers.«arxiv-2505.21450».nonPushableDAGFiveDigraph_benchmark`
+- `Papers.arxiv_2505_21450.oneCopStrongCaptures_of_isRegularOfDegree_four`,
+  `Papers.arxiv_2505_21450.isStrongPushCopWin_one_of_isRegularOfDegree_four`,
+  `Papers.arxiv_2505_21450.strongPushCopNumber_eq_one_of_isRegularOfDegree_four`,
+  `Papers.arxiv_2505_21450.isStrongPushCopWin_one_of_isRegularOfDegree_four_of_finite`,
+  `Papers.arxiv_2505_21450.strongPushCopNumber_eq_one_of_isRegularOfDegree_four_of_finite`
+- `Papers.arxiv_2505_21450.isStrongPushCopWin_one_of_maxDegree_le_four`,
+  `Papers.arxiv_2505_21450.strongPushCopNumber_eq_one_of_maxDegree_le_four`,
+  `Papers.arxiv_2505_21450.isStrongPushCopWin_one_of_forall_ncard_neighborSet_le_four`,
+  `Papers.arxiv_2505_21450.strongPushCopNumber_eq_one_of_forall_ncard_neighborSet_le_four`
+- `Papers.arxiv_2505_21450.octahedronSixGraph`,
+  `Papers.arxiv_2505_21450.cyclicOctahedronDigraph`,
+  `Papers.arxiv_2505_21450.cyclicOctahedronDigraph_benchmark`,
+  `Papers.arxiv_2505_21450.nonPushableDAGFiveDigraph`,
+  `Papers.arxiv_2505_21450.not_isPushableToDAG_nonPushableDAGFiveDigraph`,
+  `Papers.arxiv_2505_21450.nonPushableDAGFiveDigraph_benchmark`
 
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{C:nonEdge}` Case 2 (Claim 4.6 Case 2, lines 576–616):
+  - Claim 4.6 (second case, lines 576–616):
     `oneCopStrongCaptures_of_nonEdge_case_two`.
-  - `\label{C:nonEdge}` (Claim 4.6, lines 496–619):
+  - Claim 4.6 (lines 496–619):
     `exists_push_invariant_or_oneCopStrongCaptures_of_nonEdge`.
-  - `\label{L:regular}` (Lemma 4.3, lines 369–382 and 620–622): `lemmaRegular_base`,
+  - Lemma 4.3 (lines 369–382 and 620–622): `lemmaRegular_base`,
     `lemmaRegular_step`, and
     `exists_strongLegal_invariant_or_oneCopStrongCaptures_of_isRegularOfDegree_four`.
-  - `\label{T:4-regular}` (Lemma 1.4, lines 265–267 and 625–631):
+  - Lemma 1.4 (lines 265–267 and 625–631):
     `isStrongPushCopWin_one_of_isRegularOfDegree_four`,
     `strongPushCopNumber_eq_one_of_isRegularOfDegree_four`,
     `isStrongPushCopWin_one_of_isRegularOfDegree_four_of_finite`, and
     `strongPushCopNumber_eq_one_of_isRegularOfDegree_four_of_finite`.
-  - `\label{T:maxdegree}` (Theorem 1.5, lines 272–274 and 633–638):
+  - Theorem 1.5 (lines 272–274 and 633–638):
     `isStrongPushCopWin_one_of_maxDegree_le_four`,
     `strongPushCopNumber_eq_one_of_maxDegree_le_four`, and
     `strongPushCopNumber_eq_one_of_forall_ncard_neighborSet_le_four`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_21450
 
@@ -881,7 +881,7 @@ section BenchmarkWitnesses
 
 /-- The $6$-vertex octahedral graph $K_{2,2,2}$ on `Fin 6` (the complement of the antipodal
 matching `{0, 3}, {1, 4}, {2, 5}`). -/
-def octahedronSixGraph : SimpleGraph (Fin 6) where
+@[expose, nolint defsWithUnderscore] def octahedronSixGraph : SimpleGraph (Fin 6) where
   Adj i j := i ≠ j ∧ (i.val + 3) % 6 ≠ j.val
   symm := ⟨fun {i j} ⟨hne, hant⟩ ↦ ⟨hne.symm, by revert i j hne hant; decide⟩⟩
   loopless := ⟨fun _ h ↦ h.1 rfl⟩
@@ -897,12 +897,13 @@ theorem octahedronSixGraph_def :
 @[simp, grind =] theorem octahedronSixGraph_adj (i j : Fin 6) :
     octahedronSixGraph.Adj i j ↔ i ≠ j ∧ (i.val + 3) % 6 ≠ j.val := .rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelOctahedronSixGraphAdj : DecidableRel octahedronSixGraph.Adj :=
   fun i j ↦ inferInstanceAs (Decidable (i ≠ j ∧ (i.val + 3) % 6 ≠ j.val))
 
 /-- Explicit cyclic orientation of `octahedronSixGraph` on `Fin 6` containing the directed
 $3$-cycle `0 → 1 → 2 → 0`. -/
-def cyclicOctahedronDigraph : Digraph (Fin 6) where
+@[expose, nolint defsWithUnderscore] def cyclicOctahedronDigraph : Digraph (Fin 6) where
   Adj i j :=
     (i = 0 ∧ (j = 1 ∨ j = 4)) ∨
     (i = 1 ∧ (j = 2 ∨ j = 3)) ∨
@@ -932,6 +933,7 @@ theorem cyclicOctahedronDigraph_def :
       (i = 4 ∧ (j = 2 ∨ j = 5)) ∨
       (i = 5 ∧ (j = 0 ∨ j = 1 ∨ j = 3)) := .rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelCyclicOctahedronDigraphAdj : DecidableRel cyclicOctahedronDigraph.Adj :=
   fun i j ↦ inferInstanceAs <| Decidable <|
     (i = 0 ∧ (j = 1 ∨ j = 4)) ∨
@@ -1036,7 +1038,7 @@ theorem cyclicOctahedronDigraph_benchmark :
 /-- Tournament orientation of $K_5$ (`⊤ : SimpleGraph (Fin 5)`) with directed $3$-cycle
 `0 → 1 → 2 → 0`, `3 → {0, 1, 2}`, and `4 → {0, 1, 2, 3}`, belonging to the non-transitive Seidel
 switching class on `5` vertices. -/
-def nonPushableDAGFiveDigraph : Digraph (Fin 5) where
+@[expose, nolint defsWithUnderscore] def nonPushableDAGFiveDigraph : Digraph (Fin 5) where
   Adj i j :=
     (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 0) ∨
     (i = 3 ∧ (j = 0 ∨ j = 1 ∨ j = 2)) ∨
@@ -1057,6 +1059,7 @@ theorem nonPushableDAGFiveDigraph_def :
       (i = 3 ∧ (j = 0 ∨ j = 1 ∨ j = 2)) ∨
       (i = 4 ∧ j ≠ 4) := .rfl
 
+@[nolint defsWithUnderscore]
 instance instDecidableRelNonPushableDAGFiveDigraphAdj :
     DecidableRel nonPushableDAGFiveDigraph.Adj :=
   fun i j ↦ inferInstanceAs <| Decidable <|

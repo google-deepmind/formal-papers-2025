@@ -31,7 +31,7 @@ non-decaying $L^1$ density gradient counterexample at unit speed of light $c = 1
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-Proposition 3.10 eq. `(3.15)` (`\label{eq: derivative bound without extra decay}`).
+Proposition 3.10 eq. `(3.15)`.
 
 ## Formalization notes
 

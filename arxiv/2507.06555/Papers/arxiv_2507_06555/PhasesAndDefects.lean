@@ -45,12 +45,12 @@ and Kramers-Wannier duality* (`arXiv:2507.06555v1`):
   $\mathrm{U}(1)$ IR-divergence threshold $p + 2 < D$ via
   `TauCeti.integrableOn_norm_rpow_ball_iff`, and strict positivity of the Villain-dualized BF
   kinetic coefficient $+\frac{N^2}{8\pi^2 \lambda_2} \int dB \wedge \star dB \ge 0$ (repairing
-  the $(-1)^{D-p}$ sign in Eq. (84)).
+  the $(-1)^{D-p}$ sign in compiled Eq. (94)).
 - **Section 4.3 (`TopologicalDefects`)**: $\mathrm{U}(1)$ global $p$-form vortex action and
   Euler–Lagrange ODE, $\mathbb{Z}_N$ topological charge, volume-coordinate straightening, and
   $N^{1/(p+1)}$ scale elimination for the cosine potential (repairing $N^{1/p}$ in Sec. 4.3).
 - **Section 4.4 (`ColemanMerminWagner`)**: Exact monopole-gas fugacity resummation
-  $\exp(\xi \int \cos \varphi)$ (repairing the factor-2 mismatch in Eq. (112)) and positive
+  $\exp(\xi \int \cos \varphi)$ (repairing the factor-2 mismatch in compiled Eq. (134)) and positive
   quadratic mass gap $\xi > 0$.
 -/
 
@@ -791,5 +791,11 @@ theorem monopoleQuadraticMassPos {ξ : ℝ} (hξ : 0 < ξ) (D p : ℕ) :
   exact ⟨h1, h2, h2.symm ▸ hξ, by omega, by omega⟩
 
 end ColemanMerminWagner
+
+-- Suppress `defsWithUnderscore` triggered by the underscore in `Papers.arxiv_2507_06555`.
+attribute [nolint defsWithUnderscore]
+  areaLawProfile quarticRadialPotential formL2Pairing villainAuxAction
+  u1VortexEnergyIntegrand u1VortexODE znDefectTopCharge znDefectODE
+  znDefectVolCoord znCosPotentialDeriv monopolePotential
 
 end Papers.arxiv_2507_06555

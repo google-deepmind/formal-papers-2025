@@ -20,15 +20,15 @@ import Mathlib.Tactic.Linarith
 This module completes the model construction of Thapen (2025), Section 3:
 - Enumerates all countable forcing tasks `(G1)` (pigeon totality), `(G2)` (tree decision),
   `(G3)` (switching-lemma tree representation), and `(G4)` (binary-search induction) in `MStar`.
-- Constructs the generic chain `chain : ℕ → ChainState` preserving `m_ns - |r| ≥ 2^(n_ns / C)`.
-- Defines the generic PHP relation `R_gen` on `CutElem` and proves the Truth Lemma `truth_lemma`
+- Constructs the generic chain `chain : ℕ → ChainState` preserving `mNs - |r| ≥ 2^(nNs / C)`.
+- Defines the generic PHP relation `RGen` on `CutElem` and proves the Truth Lemma `truth_lemma`
   and bounded induction `relFormula_ind` for all `RelFormula` ($\Sigma^b_\infty(R, \vec U)$).
 - Packages the forcing model `ForcingModel : TwoSortedStruct CutElem DefSet` whose second-sort
   objects are all `RelFormula`-definable subsets of `CutElem` with parameters, and proves:
   - `forcingModel_models_V02 : ForcingModel.Models V02`,
   - `forcingModel_models_forallSigmaTilde1b1True : ForcingModel.Models ForallSigmaTilde1b1True`,
-  - `forcingModel_negPhp : negPhpFormula.Realize ForcingModel ![a_cut] ![R_defSet]`,
-  - `forcingModel_comp_slice` and `Z_defSet` for Lemma 1.
+  - `forcingModel_negPhp : negPhpFormula.Realize ForcingModel ![aCut] ![RDefSet]`,
+  - `forcingModel_comp_slice` and `ZDefSet` for Lemma 2.2.
 -/
 
 public section
@@ -40,34 +40,34 @@ open FirstOrder Language
 /-! ## Helper arithmetic bounds on `MStar` for forcing steps -/
 
 private theorem ms_one_eq_mul_pow_zero :
-    msOne = msMul (msNat 1) (msPow n_ns (msNat 0)) := by
+    msOne = msMul (msNat 1) (msPow nNs (msNat 0)) := by
   have ht := transfer_univ (k := 1)
     (m1 =' mMul (mnat 1) (mPow (mv 0) (mnat 0)))
     (fun v => by
       simp only [BoundedFormula.realize_bdEqual, realize_m1_nat, realize_mMul_nat,
         realize_mPow_nat, realize_mnat_nat, realize_mv_nat]
-      simp) ![n_ns]
+      simp) ![nNs]
   simp only [BoundedFormula.realize_bdEqual, realize_m1_ms, realize_mMul_ms,
     realize_mPow_ms, realize_mnat_ms, realize_mv_ms] at ht
   exact ht
 
 private theorem ms_pow_eq_one_mul_pow (d : ℕ) :
-    msPow n_ns (msNat d) = msMul (msNat 1) (msPow n_ns (msNat d)) := by
+    msPow nNs (msNat d) = msMul (msNat 1) (msPow nNs (msNat d)) := by
   have ht := transfer_univ (k := 1)
     (mPow (mv 0) (mnat d) =' mMul (mnat 1) (mPow (mv 0) (mnat d)))
     (fun v => by
       simp only [BoundedFormula.realize_bdEqual, realize_mMul_nat, realize_mPow_nat,
         realize_mnat_nat, realize_mv_nat]
-      simp) ![n_ns]
+      simp) ![nNs]
   simp only [BoundedFormula.realize_bdEqual, realize_mMul_ms, realize_mPow_ms,
     realize_mnat_ms, realize_mv_ms] at ht
   exact ht
 
 private theorem ms_binSearch_cost_le {z : MStar} {k d : ℕ} (hk : 1 ≤ k)
-    (hz : msLt z (msTwoPow (msPow n_ns (msNat k)))) :
-    msLe (msMul (msAdd (msLen z) (msNat 2)) (msPow n_ns (msNat d)))
-      (msMul (msNat 3) (msPow n_ns (msNat (k + d)))) := by
-  have hlen : msLe (msLen z) (msPow n_ns (msNat k)) := ms_len_le_of_lt_twoPow hz
+    (hz : msLt z (msTwoPow (msPow nNs (msNat k)))) :
+    msLe (msMul (msAdd (msLen z) (msNat 2)) (msPow nNs (msNat d)))
+      (msMul (msNat 3) (msPow nNs (msNat (k + d)))) := by
+  have hlen : msLe (msLen z) (msPow nNs (msNat k)) := ms_len_le_of_lt_twoPow hz
   have ht := transfer_univ (k := 2)
     (mLe (mnat 2) (mv 0) ⟹ mLe (mv 1) (mPow (mv 0) (mnat k)) ⟹
       mLe (mMul (mAdd (mv 1) (mnat 2)) (mPow (mv 0) (mnat d)))
@@ -83,7 +83,7 @@ private theorem ms_binSearch_cost_le {z : MStar} {k d : ℕ} (hk : 1 ≤ k)
       have hadd : v 1 + 2 ≤ 3 * v 0 ^ k := by omega
       calc (v 1 + 2) * v 0 ^ d ≤ (3 * v 0 ^ k) * v 0 ^ d := Nat.mul_le_mul_right _ hadd
         _ = 3 * (v 0 ^ k * v 0 ^ d) := Nat.mul_assoc _ _ _
-        _ = 3 * v 0 ^ (k + d) := by rw [← pow_add]) ![n_ns, msLen z]
+        _ = 3 * v 0 ^ (k + d) := by rw [← pow_add]) ![nNs, msLen z]
   simp only [BoundedFormula.realize_imp, realize_mLe_ms, realize_mMul_ms, realize_mAdd_ms,
     realize_mPow_ms, realize_mnat_ms, realize_mv_ms] at ht
   exact ht (msNat_lt_n_ns 2).1 hlen
@@ -100,7 +100,7 @@ private theorem ms_add_one_le_of_lt {x y : MStar} (h : msLt x y) : msLe (msAdd x
   exact ht h
 
 private theorem ms_lt_add_one_iff_lt_m_ns {h : MStar} :
-    msLt (msAdd h msOne) (msTwoPow n_ns) ↔ msLt h m_ns := by
+    msLt (msAdd h msOne) (msTwoPow nNs) ↔ msLt h mNs := by
   have ht := transfer_univ (k := 2)
     (mLe m1 (mv 0) ⟹
       ((mLt (mAdd (mv 1) m1) (mTwoPow (mv 0))) ⟹ mLt (mv 1) (mSub (mTwoPow (mv 0)) m1)) ⊓
@@ -111,18 +111,18 @@ private theorem ms_lt_add_one_iff_lt_m_ns {h : MStar} :
         realize_mv_nat]
       intro h1
       have h2 : 1 ≤ 2 ^ v 0 := Nat.one_le_two_pow
-      exact ⟨by omega, by omega⟩) ![n_ns, h]
+      exact ⟨by omega, by omega⟩) ![nNs, h]
   simp only [BoundedFormula.realize_imp, BoundedFormula.realize_inf, realize_mLe_ms,
     realize_mLt_ms, realize_mAdd_ms, realize_mSub_ms, realize_mTwoPow_ms, realize_m1_ms,
     realize_mv_ms] at ht
   have h1 := ht (by rw [← msNat_one]; exact (msNat_lt_n_ns 1).1)
   exact ⟨h1.1, h1.2⟩
 
-private theorem ms_one_le_twoPow_n_ns : msLe msOne (msTwoPow n_ns) := by
+private theorem ms_one_le_twoPow_n_ns : msLe msOne (msTwoPow nNs) := by
   have ht := transfer_univ (k := 1) (mLe m1 (mTwoPow (mv 0)))
     (fun v => by
       simp only [realize_mLe_nat, realize_m1_nat, realize_mTwoPow_nat, realize_mv_nat]
-      exact Nat.one_le_two_pow) ![n_ns]
+      exact Nat.one_le_two_pow) ![nNs]
   simp only [realize_mLe_ms, realize_m1_ms, realize_mTwoPow_ms, realize_mv_ms] at ht
   exact ht
 
@@ -133,17 +133,17 @@ private theorem ms_zero_le (x : MStar) : msLe msZero x := by
   exact ht
 
 private theorem ms_room_after_cost {r r' cost : MStar} {a d C : ℕ} (hC : 1 ≤ C)
-    (hroom : msLe (msTwoPow (msDiv n_ns (msNat C))) (msSub m_ns (msMatchCard m_ns r)))
-    (hcard' : msLe (msMatchCard m_ns r') (msAdd (msMatchCard m_ns r) cost))
-    (hcost : msLe cost (msMul (msNat a) (msPow n_ns (msNat d)))) :
-    msLe (msTwoPow (msDiv n_ns (msNat (2 * C)))) (msSub m_ns (msMatchCard m_ns r')) := by
-  have h1 := ms_sub_poly_ge_twoPow_div a d C hC (msSub m_ns (msMatchCard m_ns r)) hroom
-  have h2 : msLe (msSub (msSub m_ns (msMatchCard m_ns r))
-      (msMul (msNat a) (msPow n_ns (msNat d))))
-      (msSub (msSub m_ns (msMatchCard m_ns r)) cost) :=
+    (hroom : msLe (msTwoPow (msDiv nNs (msNat C))) (msSub mNs (msMatchCard mNs r)))
+    (hcard' : msLe (msMatchCard mNs r') (msAdd (msMatchCard mNs r) cost))
+    (hcost : msLe cost (msMul (msNat a) (msPow nNs (msNat d)))) :
+    msLe (msTwoPow (msDiv nNs (msNat (2 * C)))) (msSub mNs (msMatchCard mNs r')) := by
+  have h1 := ms_sub_poly_ge_twoPow_div a d C hC (msSub mNs (msMatchCard mNs r)) hroom
+  have h2 : msLe (msSub (msSub mNs (msMatchCard mNs r))
+      (msMul (msNat a) (msPow nNs (msNat d))))
+      (msSub (msSub mNs (msMatchCard mNs r)) cost) :=
     ms_sub_le_sub_of_le hcost
-  have h3 : msLe (msSub (msSub m_ns (msMatchCard m_ns r)) cost)
-      (msSub m_ns (msMatchCard m_ns r')) := by
+  have h3 : msLe (msSub (msSub mNs (msMatchCard mNs r)) cost)
+      (msSub mNs (msMatchCard mNs r')) := by
     rw [← ms_sub_add_eq_sub_sub]
     exact ms_sub_le_sub_of_le hcard'
   exact msLe_trans h1 (msLe_trans h2 h3)
@@ -191,31 +191,31 @@ private noncomputable def enumG4 : ℕ → TaskG4 :=
 private theorem enumG4_surj : Function.Surjective enumG4 :=
   (exists_surjective_nat TaskG4).choose_spec
 
-/-- State of the generic forcing chain at step `s`: a partial matching code `r` on `m_ns`
-with remaining capacity at least `2^(n_ns / C)`. -/
+/-- State of the generic forcing chain at step `s`: a partial matching code `r` on `mNs`
+with remaining capacity at least `2^(nNs / C)`. -/
 private structure ChainState where
   r : MStar
   C : ℕ
   hC : 1 ≤ C
-  hr : msIsMatch m_ns r
-  hroom : msLe (msTwoPow (msDiv n_ns (msNat C))) (msSub m_ns (msMatchCard m_ns r))
+  hr : msIsMatch mNs r
+  hroom : msLe (msTwoPow (msDiv nNs (msNat C))) (msSub mNs (msMatchCard mNs r))
 
 private noncomputable def chain0 : ChainState where
-  r := msMatchEmpty m_ns
+  r := msMatchEmpty mNs
   C := 2
   hC := by omega
-  hr := (ms_empty_match m_ns).1
+  hr := (ms_empty_match mNs).1
   hroom := by
-    rw [(ms_empty_match m_ns).2, ms_sub_zero]
+    rw [(ms_empty_match mNs).2, ms_sub_zero]
     exact ms_m_ns_ge_twoPow_half
 
 private noncomputable def chainStepG1 (st : ChainState) (p : TaskG1) : ChainState :=
-  @dite _ (msLt p (msAdd m_ns msOne)) (Classical.propDecidable _)
+  @dite _ (msLt p (msAdd mNs msOne)) (Classical.propDecidable _)
     (fun hp =>
-      have hcard_lt : msLt (msMatchCard m_ns st.r) m_ns :=
+      have hcard_lt : msLt (msMatchCard mNs st.r) mNs :=
         ms_lt_of_sub_pos (msLt_of_lt_of_le (ms_zero_lt_twoPow _) st.hroom)
       have hspec := ms_extPigeon st.hr hcard_lt hp
-      { r := msExtPigeonMatch m_ns st.r p
+      { r := msExtPigeonMatch mNs st.r p
         C := 2 * st.C
         hC := by have := st.hC; omega
         hr := hspec.1
@@ -224,15 +224,15 @@ private noncomputable def chainStepG1 (st : ChainState) (p : TaskG1) : ChainStat
     (fun _ => st)
 
 private noncomputable def chainStepG2 (st : ChainState) (td : TaskG2) : ChainState :=
-  @dite _ (msIsTree m_ns td.1 ∧ msLe (msTreeDepth m_ns td.1) (msPow n_ns (msNat td.2)))
+  @dite _ (msIsTree mNs td.1 ∧ msLe (msTreeDepth mNs td.1) (msPow nNs (msNat td.2)))
     (Classical.propDecidable _)
     (fun htd =>
-      have hroom_t : msLe (msTreeDepth m_ns td.1) (msSub m_ns (msMatchCard m_ns st.r)) := by
-        have h1 : msLe (msTreeDepth m_ns td.1) (msMul (msNat 1) (msPow n_ns (msNat td.2))) := by
+      have hroom_t : msLe (msTreeDepth mNs td.1) (msSub mNs (msMatchCard mNs st.r)) := by
+        have h1 : msLe (msTreeDepth mNs td.1) (msMul (msNat 1) (msPow nNs (msNat td.2))) := by
           rw [← ms_pow_eq_one_mul_pow]; exact htd.2
         exact msLe_trans h1 (msLe_trans (ms_poly_lt_twoPow_div 1 td.2 st.C st.hC).1 st.hroom)
       have hspec := ms_decideTree htd.1 st.hr hroom_t
-      { r := msDecideTreeMatch m_ns td.1 st.r
+      { r := msDecideTreeMatch mNs td.1 st.r
         C := 2 * st.C
         hC := by have := st.hC; omega
         hr := hspec.1
@@ -244,7 +244,7 @@ private noncomputable def chainStepG3 (st : ChainState) (task : TaskG3) : ChainS
   @dite _ (1 ≤ task.2) (Classical.propDecidable _)
     (fun hk =>
       have hspec := ms_switch_match task.1.2 task.2 st.C hk st.hC st.r st.hr st.hroom
-      { r := msSwitchMatch task.1.2 task.2 st.C n_ns st.r
+      { r := msSwitchMatch task.1.2 task.2 st.C nNs st.r
         C := switchC task.1.2 task.2 st.C
         hC := (switch_spec task.1.2 task.2 st.C hk st.hC).1
         hr := hspec.1
@@ -253,23 +253,23 @@ private noncomputable def chainStepG3 (st : ChainState) (task : TaskG3) : ChainS
 
 private noncomputable def chainStepG4 (st : ChainState) (task : TaskG4) : ChainState :=
   let ⟨_, φ, k, z, w⟩ := task
-  @dite _ (1 ≤ k ∧ msLt z (msTwoPow (msPow n_ns (msNat k))) ∧
-      ∀ i, msLt (w i) (msTwoPow (msPow n_ns (msNat k))))
+  @dite _ (1 ≤ k ∧ msLt z (msTwoPow (msPow nNs (msNat k))) ∧
+      ∀ i, msLt (w i) (msTwoPow (msPow nNs (msNat k))))
     (Classical.propDecidable _)
     (fun h =>
       have hsw := ms_switch_match φ k st.C h.1 st.hC st.r st.hr st.hroom
       have hfam := ms_switchFam φ k st.C h.1 st.hC st.r z w st.hr st.hroom h.2.1 h.2.2
       have hC1 : 1 ≤ switchC φ k st.C := (switch_spec φ k st.C h.1 st.hC).1
-      let r₁ := msSwitchMatch φ k st.C n_ns st.r
-      let f := msSwitchFam φ k st.C n_ns st.r z w
+      let r₁ := msSwitchMatch φ k st.C nNs st.r
+      let f := msSwitchFam φ k st.C nNs st.r z w
       let d₁ := switchD φ k st.C
       have hcost := ms_binSearch_cost_le (d := d₁) h.1 h.2.1
-      have hroom_bs : msLe (msMul (msAdd (msLen z) (msNat 2)) (msPow n_ns (msNat d₁)))
-          (msSub m_ns (msMatchCard m_ns r₁)) :=
+      have hroom_bs : msLe (msMul (msAdd (msLen z) (msNat 2)) (msPow nNs (msNat d₁)))
+          (msSub mNs (msMatchCard mNs r₁)) :=
         msLe_trans hcost
           (msLe_trans (ms_poly_lt_twoPow_div 3 (k + d₁) (switchC φ k st.C) hC1).1 hsw.2.2)
       have hbs := ms_binSearch hfam.1 hsw.1 hroom_bs
-      { r := msBinSearchMatch m_ns z (msPow n_ns (msNat d₁)) f r₁
+      { r := msBinSearchMatch mNs z (msPow nNs (msNat d₁)) f r₁
         C := 2 * switchC φ k st.C
         hC := by omega
         hr := hbs.1
@@ -288,34 +288,34 @@ private noncomputable def chain : ℕ → ChainState
   | s + 1 => chainStep s (chain s)
 
 private theorem chainStepG1_ext (st : ChainState) (p : TaskG1) :
-    msMatchExt m_ns (chainStepG1 st p).r st.r := by
+    msMatchExt mNs (chainStepG1 st p).r st.r := by
   unfold chainStepG1
   split_ifs with hp
-  · have hcard_lt : msLt (msMatchCard m_ns st.r) m_ns :=
+  · have hcard_lt : msLt (msMatchCard mNs st.r) mNs :=
       ms_lt_of_sub_pos (msLt_of_lt_of_le (ms_zero_lt_twoPow _) st.hroom)
     exact (ms_extPigeon st.hr hcard_lt hp).2.1
   · exact ms_matchExt_refl st.hr
 
 private theorem chainStepG2_ext (st : ChainState) (td : TaskG2) :
-    msMatchExt m_ns (chainStepG2 st td).r st.r := by
+    msMatchExt mNs (chainStepG2 st td).r st.r := by
   unfold chainStepG2
   split_ifs with htd
-  · have hroom_t : msLe (msTreeDepth m_ns td.1) (msSub m_ns (msMatchCard m_ns st.r)) := by
-      have h1 : msLe (msTreeDepth m_ns td.1) (msMul (msNat 1) (msPow n_ns (msNat td.2))) := by
+  · have hroom_t : msLe (msTreeDepth mNs td.1) (msSub mNs (msMatchCard mNs st.r)) := by
+      have h1 : msLe (msTreeDepth mNs td.1) (msMul (msNat 1) (msPow nNs (msNat td.2))) := by
         rw [← ms_pow_eq_one_mul_pow]; exact htd.2
       exact msLe_trans h1 (msLe_trans (ms_poly_lt_twoPow_div 1 td.2 st.C st.hC).1 st.hroom)
     exact (ms_decideTree htd.1 st.hr hroom_t).2.1
   · exact ms_matchExt_refl st.hr
 
 private theorem chainStepG3_ext (st : ChainState) (task : TaskG3) :
-    msMatchExt m_ns (chainStepG3 st task).r st.r := by
+    msMatchExt mNs (chainStepG3 st task).r st.r := by
   unfold chainStepG3
   split_ifs with hk
   · exact (ms_switch_match task.1.2 task.2 st.C hk st.hC st.r st.hr st.hroom).2.1
   · exact ms_matchExt_refl st.hr
 
 private theorem chainStepG4_ext (st : ChainState) (task : TaskG4) :
-    msMatchExt m_ns (chainStepG4 st task).r st.r := by
+    msMatchExt mNs (chainStepG4 st task).r st.r := by
   rcases task with ⟨ar, φ, k, z, w⟩
   unfold chainStepG4
   dsimp only
@@ -330,8 +330,8 @@ private theorem chainStepG4_ext (st : ChainState) (task : TaskG4) :
     exact ms_matchExt_trans hbs.2.1 hsw.2.1
   · exact ms_matchExt_refl st.hr
 
-private theorem chain_step_ext (s : ℕ) : msMatchExt m_ns (chain (s + 1)).r (chain s).r := by
-  change msMatchExt m_ns (chainStep s (chain s)).r (chain s).r
+private theorem chain_step_ext (s : ℕ) : msMatchExt mNs (chain (s + 1)).r (chain s).r := by
+  change msMatchExt mNs (chainStep s (chain s)).r (chain s).r
   unfold chainStep
   split
   · exact chainStepG1_ext _ _
@@ -340,22 +340,22 @@ private theorem chain_step_ext (s : ℕ) : msMatchExt m_ns (chain (s + 1)).r (ch
   · exact chainStepG4_ext _ _
 
 private theorem chain_ext_le {s₁ s₂ : ℕ} (h : s₁ ≤ s₂) :
-    msMatchExt m_ns (chain s₂).r (chain s₁).r := by
+    msMatchExt mNs (chain s₂).r (chain s₁).r := by
   induction h with
   | refl => exact ms_matchExt_refl (chain s₁).hr
   | step _ ih => exact ms_matchExt_trans (chain_step_ext _) ih
 
-private theorem exists_step_G1 (p : MStar) (hp : msLt p (msAdd m_ns msOne)) :
-    ∃ s h, msMatchEdge m_ns (chain s).r p h := by
+private theorem exists_step_G1 (p : MStar) (hp : msLt p (msAdd mNs msOne)) :
+    ∃ s h, msMatchEdge mNs (chain s).r p h := by
   obtain ⟨q, hq⟩ := enumG1_surj p
   let s := 4 * q
   have hmod : s % 4 = 0 := by omega
   have hdiv : s / 4 = q := by omega
-  have hcard_lt : msLt (msMatchCard m_ns (chain s).r) m_ns :=
+  have hcard_lt : msLt (msMatchCard mNs (chain s).r) mNs :=
     ms_lt_of_sub_pos (msLt_of_lt_of_le (ms_zero_lt_twoPow _) (chain s).hroom)
   have hspec := ms_extPigeon (chain s).hr hcard_lt hp
-  refine ⟨s + 1, msExtPigeonHole m_ns (chain s).r p, ?_⟩
-  have hr_eq : (chain (s + 1)).r = msExtPigeonMatch m_ns (chain s).r p := by
+  refine ⟨s + 1, msExtPigeonHole mNs (chain s).r p, ?_⟩
+  have hr_eq : (chain (s + 1)).r = msExtPigeonMatch mNs (chain s).r p := by
     change (chainStep s (chain s)).r = _
     simp only [chainStep, hmod, hdiv, hq]
     unfold chainStepG1
@@ -363,21 +363,21 @@ private theorem exists_step_G1 (p : MStar) (hp : msLt p (msAdd m_ns msOne)) :
   rw [hr_eq]
   exact hspec.2.2.2
 
-private theorem exists_step_G2 (t : MStar) (d : ℕ) (ht : msIsTree m_ns t)
-    (hd : msLe (msTreeDepth m_ns t) (msPow n_ns (msNat d))) :
-    ∃ s b, msTreeReaches m_ns t (chain s).r b := by
+private theorem exists_step_G2 (t : MStar) (d : ℕ) (ht : msIsTree mNs t)
+    (hd : msLe (msTreeDepth mNs t) (msPow nNs (msNat d))) :
+    ∃ s b, msTreeReaches mNs t (chain s).r b := by
   obtain ⟨q, hq⟩ := enumG2_surj (t, d)
   let s := 4 * q + 1
   have hmod : s % 4 = 1 := by omega
   have hdiv : s / 4 = q := by omega
-  have hroom_t : msLe (msTreeDepth m_ns t) (msSub m_ns (msMatchCard m_ns (chain s).r)) := by
-    have h1 : msLe (msTreeDepth m_ns t) (msMul (msNat 1) (msPow n_ns (msNat d))) := by
+  have hroom_t : msLe (msTreeDepth mNs t) (msSub mNs (msMatchCard mNs (chain s).r)) := by
+    have h1 : msLe (msTreeDepth mNs t) (msMul (msNat 1) (msPow nNs (msNat d))) := by
       rw [← ms_pow_eq_one_mul_pow]; exact hd
     exact msLe_trans h1
       (msLe_trans (ms_poly_lt_twoPow_div 1 d (chain s).C (chain s).hC).1 (chain s).hroom)
   have hspec := ms_decideTree ht (chain s).hr hroom_t
-  refine ⟨s + 1, msDecideTreeVal m_ns t (chain s).r, ?_⟩
-  have hr_eq : (chain (s + 1)).r = msDecideTreeMatch m_ns t (chain s).r := by
+  refine ⟨s + 1, msDecideTreeVal mNs t (chain s).r, ?_⟩
+  have hr_eq : (chain (s + 1)).r = msDecideTreeMatch mNs t (chain s).r := by
     change (chainStep s (chain s)).r = _
     simp only [chainStep, hmod, hdiv, hq]
     unfold chainStepG2
@@ -387,17 +387,17 @@ private theorem exists_step_G2 (t : MStar) (d : ℕ) (ht : msIsTree m_ns t)
 
 private theorem exists_step_G4 {ar : ℕ} (φ : RelFormula (ar + 1)) (k : ℕ) (hk : 1 ≤ k)
     (z : MStar) (w : Fin ar → MStar)
-    (hz : msLt z (msTwoPow (msPow n_ns (msNat k))))
-    (hw : ∀ i, msLt (w i) (msTwoPow (msPow n_ns (msNat k)))) :
+    (hz : msLt z (msTwoPow (msPow nNs (msNat k))))
+    (hw : ∀ i, msLt (w i) (msTwoPow (msPow nNs (msNat k)))) :
     ∃ (s : ℕ) (r₁ : MStar) (d : ℕ) (f : MStar),
-      msMatchExt m_ns (chain s).r r₁ ∧
+      msMatchExt mNs (chain s).r r₁ ∧
       (∀ x, msLe x z →
-        msTreeRep φ m_ns (msPow n_ns (msNat d)) r₁ (msFamGet m_ns z f x) (Fin.cons x w)) ∧
-      (msTreeReaches m_ns (msFamGet m_ns z f msZero) (chain s).r msZero ∨
-       msTreeReaches m_ns (msFamGet m_ns z f z) (chain s).r msOne ∨
+        msTreeRep φ mNs (msPow nNs (msNat d)) r₁ (msFamGet mNs z f x) (Fin.cons x w)) ∧
+      (msTreeReaches mNs (msFamGet mNs z f msZero) (chain s).r msZero ∨
+       msTreeReaches mNs (msFamGet mNs z f z) (chain s).r msOne ∨
        ∃ y, msLt y z ∧
-         msTreeReaches m_ns (msFamGet m_ns z f y) (chain s).r msOne ∧
-         msTreeReaches m_ns (msFamGet m_ns z f (msAdd y msOne)) (chain s).r msZero) := by
+         msTreeReaches mNs (msFamGet mNs z f y) (chain s).r msOne ∧
+         msTreeReaches mNs (msFamGet mNs z f (msAdd y msOne)) (chain s).r msZero) := by
   obtain ⟨q, hq⟩ := enumG4_surj ⟨ar, φ, k, z, w⟩
   let s := 4 * q + 3
   have hmod : s % 4 = 3 := by omega
@@ -406,15 +406,15 @@ private theorem exists_step_G4 {ar : ℕ} (φ : RelFormula (ar + 1)) (k : ℕ) (
   have hsw := ms_switch_match φ k st.C hk st.hC st.r st.hr st.hroom
   have hfam := ms_switchFam φ k st.C hk st.hC st.r z w st.hr st.hroom hz hw
   have hC1 : 1 ≤ switchC φ k st.C := (switch_spec φ k st.C hk st.hC).1
-  let r₁ := msSwitchMatch φ k st.C n_ns st.r
-  let f := msSwitchFam φ k st.C n_ns st.r z w
+  let r₁ := msSwitchMatch φ k st.C nNs st.r
+  let f := msSwitchFam φ k st.C nNs st.r z w
   let d₁ := switchD φ k st.C
   have hcost := ms_binSearch_cost_le (d := d₁) hk hz
-  have hroom_bs : msLe (msMul (msAdd (msLen z) (msNat 2)) (msPow n_ns (msNat d₁)))
-      (msSub m_ns (msMatchCard m_ns r₁)) :=
+  have hroom_bs : msLe (msMul (msAdd (msLen z) (msNat 2)) (msPow nNs (msNat d₁)))
+      (msSub mNs (msMatchCard mNs r₁)) :=
     msLe_trans hcost (msLe_trans (ms_poly_lt_twoPow_div 3 (k + d₁) _ hC1).1 hsw.2.2)
   have hbs := ms_binSearch hfam.1 hsw.1 hroom_bs
-  have hr_eq : (chain (s + 1)).r = msBinSearchMatch m_ns z (msPow n_ns (msNat d₁)) f r₁ := by
+  have hr_eq : (chain (s + 1)).r = msBinSearchMatch mNs z (msPow nNs (msNat d₁)) f r₁ := by
     change (chainStep s st).r = _
     simp only [chainStep, hmod, hdiv, hq]
     unfold chainStepG4
@@ -426,9 +426,9 @@ private theorem exists_step_G4 {ar : ℕ} (φ : RelFormula (ar + 1)) (k : ℕ) (
     rcases hbs.2.2.2 with h0 | hz1 | ⟨hylt, hy1, hy0⟩
     · exact Or.inl h0
     · exact Or.inr (Or.inl hz1)
-    · exact Or.inr (Or.inr ⟨msBinSearchWit m_ns z (msPow n_ns (msNat d₁)) f r₁, hylt, hy1, hy0⟩)
+    · exact Or.inr (Or.inr ⟨msBinSearchWit mNs z (msPow nNs (msNat d₁)) f r₁, hylt, hy1, hy0⟩)
 
-/-! ## Generic relation `R_gen`, Truth Lemma, and `RelFormula` induction -/
+/-! ## Generic relation `RGen`, Truth Lemma, and `RelFormula` induction -/
 
 /-- The pure-arithmetic cut structure (used to evaluate `BATerm` and `RelFormula` without
 circularity with `DefSet`). -/
@@ -441,11 +441,11 @@ circularity with `DefSet`). -/
 
 /-- The generic PHP relation $R_{\mathrm{gen}}$ defined as the union of all edges appearing along
 the generic forcing chain `chain`. -/
-def R_gen (x : CutElem) : Prop :=
-  ∃ s p h, x.1 = msPair p h ∧ msMatchEdge m_ns (chain s).r p h
+def RGen (x : CutElem) : Prop :=
+  ∃ s p h, x.1 = msPair p h ∧ msMatchEdge mNs (chain s).r p h
 
 private theorem r_gen_pair_iff {p h : MStar} (x : CutElem) (hx : x.1 = msPair p h) :
-    R_gen x ↔ ∃ s, msMatchEdge m_ns (chain s).r p h := by
+    RGen x ↔ ∃ s, msMatchEdge mNs (chain s).r p h := by
   constructor
   · rintro ⟨s, p', h', heq, hedge⟩
     rw [hx] at heq
@@ -458,17 +458,17 @@ private theorem eval_bat_msCutArith {n : ℕ} (v : Fin n → CutElem) (t : BATer
     (t.eval msCutArith v).1 = t.eval msArithStruct (fun i => (v i).1) :=
   eval_bat_mkCutStruct _ _ v t
 
-/-- Truth Lemma for `RelFormula` over `R_gen`: if a decision tree `T` represents `φ(v)` over a
+/-- Truth Lemma for `RelFormula` over `RGen`: if a decision tree `T` represents `φ(v)` over a
 condition `r` extended by `(chain s').r`, and `T` reaches leaf `1` (resp. `0`) under `(chain s').r`,
-then `φ(v)` holds (resp. fails) in `(CutElem, cutOracles, R_gen)`. -/
+then `φ(v)` holds (resp. fails) in `(CutElem, cutOracles, RGen)`. -/
 private theorem truth_lemma {ar : ℕ} (φ : RelFormula ar) :
     ∀ {d : ℕ} {r T : MStar} {s' : ℕ} {v : Fin ar → CutElem},
-      msMatchExt m_ns (chain s').r r →
-      msTreeRep φ m_ns (msPow n_ns (msNat d)) r T (fun i => (v i).1) →
-      (msTreeReaches m_ns T (chain s').r msOne →
-        φ.eval msCutArith cutOracles R_gen v) ∧
-      (msTreeReaches m_ns T (chain s').r msZero →
-        ¬ φ.eval msCutArith cutOracles R_gen v) := by
+      msMatchExt mNs (chain s').r r →
+      msTreeRep φ mNs (msPow nNs (msNat d)) r T (fun i => (v i).1) →
+      (msTreeReaches mNs T (chain s').r msOne →
+        φ.eval msCutArith cutOracles RGen v) ∧
+      (msTreeReaches mNs T (chain s').r msZero →
+        ¬ φ.eval msCutArith cutOracles RGen v) := by
   induction φ with
   | eq t₁ t₂ =>
     intro d r T s' v hext hrep
@@ -480,9 +480,9 @@ private theorem truth_lemma {ar : ℕ} (φ : RelFormula ar) :
   | le t₁ t₂ =>
     intro d r T s' v hext hrep
     have h := ms_treeRep_le hrep hext
-    change (msTreeReaches m_ns T (chain s').r msOne →
+    change (msTreeReaches mNs T (chain s').r msOne →
         msLe (t₁.eval msCutArith v).1 (t₂.eval msCutArith v).1) ∧
-      (msTreeReaches m_ns T (chain s').r msZero →
+      (msTreeReaches mNs T (chain s').r msZero →
         ¬ msLe (t₁.eval msCutArith v).1 (t₂.eval msCutArith v).1)
     simp only [eval_bat_msCutArith]
     exact h
@@ -537,9 +537,9 @@ private theorem truth_lemma {ar : ℕ} (φ : RelFormula ar) :
       have hisTree := ms_treeRep_isTree hsub
       obtain ⟨s₂, b, hreach2⟩ := exists_step_G2 _ d hisTree.1 hisTree.2
       let s₃ := max s' s₂
-      have hext3 : msMatchExt m_ns (chain s₃).r (chain s').r :=
+      have hext3 : msMatchExt mNs (chain s₃).r (chain s').r :=
         chain_ext_le (le_max_left s' s₂)
-      have hreach3 : msTreeReaches m_ns (msBAllSub bnd ψ m_ns (msPow n_ns (msNat d)) r T a.1
+      have hreach3 : msTreeReaches mNs (msBAllSub bnd ψ mNs (msPow nNs (msNat d)) r T a.1
           (fun i => (v i).1)) (chain s₃).r b :=
         ms_treeReaches_mono (chain_ext_le (le_max_right s' s₂)) hreach2
       rcases ms_treeReaches_bool hreach3 with hb0 | hb1
@@ -553,7 +553,7 @@ private theorem truth_lemma {ar : ℕ} (φ : RelFormula ar) :
         exact (ih (ms_matchExt_trans hext3 hext) hsub).1 hreach3
     · intro hr0 hall
       obtain ⟨hxlt, hreach0⟩ := ms_treeRep_bAllNum_false hrep hext hr0
-      let x := msBAllWit bnd ψ m_ns (msPow n_ns (msNat d)) r T (chain s').r (fun i => (v i).1)
+      let x := msBAllWit bnd ψ mNs (msPow nNs (msNat d)) r T (chain s').r (fun i => (v i).1)
       let hbnd_cut : CutElem := bnd.eval msCutArith v
       have hxle_cut : msLe x hbnd_cut.1 := by
         dsimp only [hbnd_cut]; rw [eval_bat_msCutArith]; exact hxlt.1
@@ -570,16 +570,16 @@ private theorem truth_lemma {ar : ℕ} (φ : RelFormula ar) :
       rw [← hcons] at hsub
       exact (ih hext hsub).2 hreach0 (hall xCut hx_lt_bnd)
 
-/-- Bounded induction for every `RelFormula` on `(CutElem, cutOracles, R_gen)`. -/
+/-- Bounded induction for every `RelFormula` on `(CutElem, cutOracles, RGen)`. -/
 theorem relFormula_ind {ar : ℕ} (φ : RelFormula (ar + 1)) (v : Fin ar → CutElem) (z : CutElem)
-    (h0 : φ.eval msCutArith cutOracles R_gen (Fin.cons cutZero v))
+    (h0 : φ.eval msCutArith cutOracles RGen (Fin.cons cutZero v))
     (hstep : ∀ y : CutElem, (msLe y.1 z.1 ∧ y ≠ z) →
-      φ.eval msCutArith cutOracles R_gen (Fin.cons y v) →
-      φ.eval msCutArith cutOracles R_gen (Fin.cons (cutAdd y cutOne) v)) :
-    φ.eval msCutArith cutOracles R_gen (Fin.cons z v) := by
+      φ.eval msCutArith cutOracles RGen (Fin.cons y v) →
+      φ.eval msCutArith cutOracles RGen (Fin.cons (cutAdd y cutOne) v)) :
+    φ.eval msCutArith cutOracles RGen (Fin.cons z v) := by
   obtain ⟨k, hk, hbd⟩ := cut_exists_common_bound (Fin.cons z v)
-  have hz : msLt z.1 (msTwoPow (msPow n_ns (msNat k))) := hbd 0
-  have hw : ∀ i : Fin ar, msLt (v i).1 (msTwoPow (msPow n_ns (msNat k))) := fun i => hbd i.succ
+  have hz : msLt z.1 (msTwoPow (msPow nNs (msNat k))) := hbd 0
+  have hw : ∀ i : Fin ar, msLt (v i).1 (msTwoPow (msPow nNs (msNat k))) := fun i => hbd i.succ
   obtain ⟨s, r₁, d, f, hext, hfam, hcases⟩ :=
     exists_step_G4 φ k hk z.1 (fun i => (v i).1) hz hw
   have hcons_val : ∀ x : CutElem,
@@ -587,22 +587,22 @@ theorem relFormula_ind {ar : ℕ} (φ : RelFormula (ar + 1)) (v : Fin ar → Cut
         Fin.cons x.1 (fun i => (v i).1) :=
     fun x => by ext i; refine Fin.cases rfl (fun _ => rfl) i
   rcases hcases with hzero | htop | ⟨y, hylt, hy1, hy0⟩
-  · have hrep0 : msTreeRep φ m_ns (msPow n_ns (msNat d)) r₁ (msFamGet m_ns z.1 f msZero)
+  · have hrep0 : msTreeRep φ mNs (msPow nNs (msNat d)) r₁ (msFamGet mNs z.1 f msZero)
         (fun i => (Fin.cons (α := fun _ => CutElem) cutZero v i).1) := by
       rw [hcons_val cutZero]; exact hfam msZero (ms_zero_le z.1)
     exact ((truth_lemma φ hext hrep0).2 hzero h0).elim
-  · have hrepz : msTreeRep φ m_ns (msPow n_ns (msNat d)) r₁ (msFamGet m_ns z.1 f z.1)
+  · have hrepz : msTreeRep φ mNs (msPow nNs (msNat d)) r₁ (msFamGet mNs z.1 f z.1)
         (fun i => (Fin.cons (α := fun _ => CutElem) z v i).1) := by
       rw [hcons_val z]; exact hfam z.1 (msLe_refl z.1)
     exact (truth_lemma φ hext hrepz).1 htop
   · let yCut : CutElem := ⟨y, cut_downward hylt.1⟩
     have hy_le : msLe y z.1 := hylt.1
     have hy1_le : msLe (msAdd y msOne) z.1 := ms_add_one_le_of_lt hylt
-    have hrepy : msTreeRep φ m_ns (msPow n_ns (msNat d)) r₁ (msFamGet m_ns z.1 f y)
+    have hrepy : msTreeRep φ mNs (msPow nNs (msNat d)) r₁ (msFamGet mNs z.1 f y)
         (fun i => (Fin.cons (α := fun _ => CutElem) yCut v i).1) := by
       rw [hcons_val yCut]; exact hfam y hy_le
-    have hrepy1 : msTreeRep φ m_ns (msPow n_ns (msNat d)) r₁
-        (msFamGet m_ns z.1 f (msAdd y msOne))
+    have hrepy1 : msTreeRep φ mNs (msPow nNs (msNat d)) r₁
+        (msFamGet mNs z.1 f (msAdd y msOne))
         (fun i => (Fin.cons (α := fun _ => CutElem) (cutAdd yCut cutOne) v i).1) := by
       rw [hcons_val (cutAdd yCut cutOne)]; exact hfam (msAdd y msOne) hy1_le
     have hφy := (truth_lemma φ hext hrepy).1 hy1
@@ -623,7 +623,7 @@ structure DefSet where
 
 /-- Membership of `x : CutElem` in a definable set `A : DefSet`. -/
 @[expose] def defSetMem (x : CutElem) (A : DefSet) : Prop :=
-  A.form.eval msCutArith cutOracles R_gen (Fin.cons x A.params)
+  A.form.eval msCutArith cutOracles RGen (Fin.cons x A.params)
 
 /-- The two-sorted forcing model `ForcingModel` on `(CutElem, DefSet)`. -/
 @[expose] noncomputable def ForcingModel : TwoSortedStruct CutElem DefSet :=
@@ -759,7 +759,7 @@ private theorem pairVal_forcing_val (i j : CutElem) :
 
 private theorem compileFormula_eval {n m : ℕ} (V : Fin m → DefSet) {φ : Formula n m}
     (hσ : IsSigma1b0 φ) (v : Fin n → CutElem) :
-    (compileFormula V φ).eval msCutArith cutOracles R_gen (Fin.append v (packParams V)) ↔
+    (compileFormula V φ).eval msCutArith cutOracles RGen (Fin.append v (packParams V)) ↔
       φ.Realize ForcingModel v V := by
   induction hσ with
   | eq t₁ t₂ =>
@@ -827,7 +827,7 @@ theorem forcingModel_models_V02 : ForcingModel.Models V02 := by
     let ψ : RelFormula ((n + totalParams V) + 1) :=
       (compileFormula V φ).relabel (Fin.cast (Nat.succ_add n (totalParams V)))
     have hiff : ∀ x : CutElem,
-        ψ.eval msCutArith cutOracles R_gen (Fin.cons x (Fin.append v (packParams V))) ↔
+        ψ.eval msCutArith cutOracles RGen (Fin.cons x (Fin.append v (packParams V))) ↔
         φ.Realize ForcingModel (Fin.cons x v) V := fun x => by
       simp only [ψ, RelFormula.eval_relabel, fin_cons_append_cast]
       exact compileFormula_eval V hsig (Fin.cons x v)
@@ -840,7 +840,7 @@ theorem forcingModel_models_V02 : ForcingModel.Models V02 := by
         (compileFormula V φ).relabel (Fin.cast (Nat.succ_add n (totalParams V))),
         Fin.append v (packParams V)⟩
     refine ⟨Y, fun x _ => ?_⟩
-    change Y.form.eval msCutArith cutOracles R_gen (Fin.cons x Y.params) ↔ _
+    change Y.form.eval msCutArith cutOracles RGen (Fin.cons x Y.params) ↔ _
     simp only [Y, RelFormula.eval_relabel, fin_cons_append_cast]
     exact compileFormula_eval V hsig (Fin.cons x v)
 
@@ -878,49 +878,49 @@ theorem forcingModel_models_forallSigmaTilde1b1True :
   change msOracle (oracleIdxOf ψ) (msPair (msNat j.1) (msPair (cutPackTuple v).1 y.1)) ↔ _
   rw [cutPackTuple_val]
 
-/-- The nonstandard number $a = 2^{n_{\mathrm{ns}}} \in \mathrm{CutElem}$ at which `R_defSet`
+/-- The nonstandard number $a = 2^{n_{\mathrm{ns}}} \in \mathrm{CutElem}$ at which `RDefSet`
 violates $\mathrm{PHP}$. -/
-@[expose] noncomputable def a_cut : CutElem :=
-  ⟨msTwoPow n_ns, ⟨2, by omega, ms_twoPow_n_ns_lt_pow2⟩⟩
+@[expose] noncomputable def aCut : CutElem :=
+  ⟨msTwoPow nNs, ⟨2, by omega, ms_twoPow_n_ns_lt_pow2⟩⟩
 
-/-- The definable set $R \in \mathrm{DefSet}$ corresponding to the generic relation `R_gen`. -/
-@[expose] def R_defSet : DefSet :=
+/-- The definable set $R \in \mathrm{DefSet}$ corresponding to the generic relation `RGen`. -/
+@[expose] def RDefSet : DefSet :=
   ⟨0, .memR (BATerm.var 0), Fin.elim0⟩
 
-private theorem ms_lt_twoPow_of_lt_m_ns {h : MStar} (hh : msLt h m_ns) :
-    msLt h (msTwoPow n_ns) := by
+private theorem ms_lt_twoPow_of_lt_m_ns {h : MStar} (hh : msLt h mNs) :
+    msLt h (msTwoPow nNs) := by
   have ht := transfer_univ (k := 2)
     (mLt (mv 1) (mSub (mTwoPow (mv 0)) m1) ⟹ mLt (mv 1) (mTwoPow (mv 0)))
     (fun v => by
       simp only [BoundedFormula.realize_imp, realize_mLt_nat, realize_mSub_nat,
         realize_mTwoPow_nat, realize_m1_nat, realize_mv_nat]
-      omega) ![n_ns, h]
+      omega) ![nNs, h]
   simp only [BoundedFormula.realize_imp, realize_mLt_ms, realize_mSub_ms,
     realize_mTwoPow_ms, realize_m1_ms, realize_mv_ms] at ht
   exact ht hh
 
-/-- In `ForcingModel`, `R_defSet` witnesses $\neg\mathrm{PHP}(2^{n_{\mathrm{ns}}}, R)$. -/
+/-- In `ForcingModel`, `RDefSet` witnesses $\neg\mathrm{PHP}(2^{n_{\mathrm{ns}}}, R)$. -/
 theorem forcingModel_negPhp :
-    negPhpFormula.Realize ForcingModel ![a_cut] ![R_defSet] := by
+    negPhpFormula.Realize ForcingModel ![aCut] ![RDefSet] := by
   rw [realize_negPhpFormula]
   have hmem_pair : ∀ (i j : CutElem),
-      ForcingModel.mem (pairVal ForcingModel i j) R_defSet ↔
-      ∃ s, msMatchEdge m_ns (chain s).r i.1 j.1 := fun i j =>
+      ForcingModel.mem (pairVal ForcingModel i j) RDefSet ↔
+      ∃ s, msMatchEdge mNs (chain s).r i.1 j.1 := fun i j =>
     r_gen_pair_iff (pairVal ForcingModel i j) (pairVal_forcing_val i j)
   have hlt_a : ∀ (x : CutElem),
-      (ForcingModel.le x a_cut ∧ x ≠ a_cut) ↔ msLt x.1 (msTwoPow n_ns) := fun x =>
+      (ForcingModel.le x aCut ∧ x ≠ aCut) ↔ msLt x.1 (msTwoPow nNs) := fun x =>
     ⟨fun ⟨hle, hne⟩ => ⟨hle, fun heq => hne (Subtype.ext heq)⟩,
      fun ⟨hle, hne⟩ => ⟨hle, fun heq => hne (congrArg Subtype.val heq)⟩⟩
   refine ⟨ms_one_le_twoPow_n_ns, ?_, ?_, ?_⟩
   · -- Totality on [0, 2^n)
     intro i hi
-    have hip : msLt i.1 (msAdd m_ns msOne) := by
+    have hip : msLt i.1 (msAdd mNs msOne) := by
       rw [ms_m_ns_add_one]; exact (hlt_a i).mp hi
     obtain ⟨s, h, hedge⟩ := exists_step_G1 i.1 hip
     have hbd := ms_matchEdge_bounds hedge
-    have hlt_two : msLt h (msTwoPow n_ns) := ms_lt_twoPow_of_lt_m_ns hbd.2
-    let hCut : CutElem := ⟨h, cut_downward (x := h) (y := a_cut) hlt_two.1⟩
-    have hh1 : msLt (msAdd h msOne) (msTwoPow n_ns) := ms_lt_add_one_iff_lt_m_ns.mpr hbd.2
+    have hlt_two : msLt h (msTwoPow nNs) := ms_lt_twoPow_of_lt_m_ns hbd.2
+    let hCut : CutElem := ⟨h, cut_downward (x := h) (y := aCut) hlt_two.1⟩
+    have hh1 : msLt (msAdd h msOne) (msTwoPow nNs) := ms_lt_add_one_iff_lt_m_ns.mpr hbd.2
     refine ⟨hCut, (hlt_a hCut).mpr hlt_two, ?_, (hmem_pair i hCut).mpr ⟨s, hedge⟩⟩
     exact ⟨hh1.1, fun heq => hh1.2 (congrArg Subtype.val heq)⟩
   · -- Single-valuedness
@@ -954,14 +954,14 @@ theorem forcingModel_compDefSet (e t : CutElem) :
   rw [eval_bat_msCutArith, eval_pair_ms, eval_pair_ms]
   rfl
 
-/-- Single definable relation `Z_defSet t` whose `e`-th slice `{ y | ⟨e, y⟩ ∈ Z_defSet t }`
-equals `compDefSet e t` (used in Lemma 1). -/
-@[expose] def Z_defSet (t : CutElem) : DefSet :=
+/-- Single definable relation `ZDefSet t` whose `e`-th slice `{ y | ⟨e, y⟩ ∈ ZDefSet t }`
+equals `compDefSet e t` (used in Lemma 2.2). -/
+@[expose] def ZDefSet (t : CutElem) : DefSet :=
   ⟨1, .memU 0 (BATerm.pair (BATerm.var 1) (BATerm.var 0)), ![t]⟩
 
-/-- For every `e, t, y : CutElem`, `⟨e, y⟩ ∈ Z_defSet t ↔ y ∈ compDefSet e t`. -/
+/-- For every `e, t, y : CutElem`, `⟨e, y⟩ ∈ ZDefSet t ↔ y ∈ compDefSet e t`. -/
 theorem mem_Z_defSet_pair_iff (e t y : CutElem) :
-    ForcingModel.mem (pairVal ForcingModel e y) (Z_defSet t) ↔
+    ForcingModel.mem (pairVal ForcingModel e y) (ZDefSet t) ↔
       ForcingModel.mem y (compDefSet e t) := by
   change msOracle 0 ((BATerm.pair (BATerm.var 1) (BATerm.var 0)).eval msCutArith
       (Fin.cons (pairVal ForcingModel e y) ![t])).1 ↔

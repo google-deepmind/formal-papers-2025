@@ -45,7 +45,7 @@ Step 1 (`HasAtomConflict` vs. `literalStep1VoidCond`, with witnesses
 `erratum1_singleton_literal_void` and `erratum1_ternary_literal_nonvoid`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_09471
 
@@ -443,7 +443,7 @@ variable {T : Type u} [LinearOrder T]
 
 /-- Ascending-order filtered subset of a set `S` of 2-tuple lists: keeps nonempty lists whose
 consecutive pairs satisfy `p.2 ≤ q.1`. -/
-def ascOrderFilteredSubset (S : Set (List (T × T))) : Set (List (T × T)) :=
+@[expose] def ascOrderFilteredSubset (S : Set (List (T × T))) : Set (List (T × T)) :=
   { l ∈ S | l ≠ [] ∧ l.Pairwise (fun p q ↦ p.2 ≤ q.1) }
 
 lemma ascOrderFilteredSubset_subset (S : Set (List (T × T))) :

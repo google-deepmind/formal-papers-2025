@@ -52,21 +52,20 @@ standard axioms.
 
 ## Source correspondence
 
-* Section 3, equations `(szasz)`, `(SZASZ1)`, `(szasz-2)`, `(szasz-3)` and Example 1
-  (`main.tex`): `szaszOp`, `szaszOp_expTestFun_zero`,
-  `szaszOp_expTestFun_one`, `szaszOp_expTestFun_two`, `altSign`, `example1Op`,
-  `example1Op_not_tendsto_zero`, `borelMethod_altSign_isConvergentTo_zero`,
-  `tendsto_borel_example1Op_expTestFun`.
-* Section 4, Example 2, equations `(7g)` and `(7k)` (`main.tex`):
+* Section 3, Eqs. (3.7)–(3.10) (`main.tex:420-435`) and Example 1 (`main.tex:398-478`):
+  `szaszOp`, `szaszOp_expTestFun_zero`, `szaszOp_expTestFun_one`, `szaszOp_expTestFun_two`,
+  `altSign`, `example1Op`, `example1Op_not_tendsto_zero`,
+  `borelMethod_altSign_isConvergentTo_zero`, `tendsto_borel_example1Op_expTestFun`.
+* Section 4, Example 2, Eqs. (4.17) and (4.19) (`main.tex:850-890`):
   `holhosBeta`, `holhosEta`, `holhosBeta_exp_sub_le_mid`, `holhosBeta_exp_sub_le`,
   `holhosEta_exp_sub_le_mid`, `holhosEta_exp_sub_le`.
 
 ## Formalization Notes
 
-* Equation `(7k)` (`main.tex`, Section 4) bounds
-  `e^{-2 ξ θ_m} - e^{-2 ξ}` by `(4 - θ_m^2) / (4 e θ_m)`, which tends to `3 / (4 e) ≠ 0`
-  (`tendsto_holhosEta_paperExpr`) rather than `0`. Applying `(7g)` to `2 ξ` and `θ_m` yields the
-  sharp vanishing bound `(1 - θ_m^2) / (2 e θ_m) → 0` (`holhosEta_exp_sub_le`,
+* Eq. (4.19) (`main.tex:886-890`, Section 4) bounds `e^{-2 ξ θ_m} - e^{-2 ξ}` by
+  `(4 - θ_m^2) / (4 e θ_m)`, which tends to `3 / (4 e) ≠ 0` (`tendsto_holhosEta_paperExpr`)
+  rather than `0`. Applying Eq. (4.17) (`main.tex:850-854`) to `2 ξ` and `θ_m` yields the sharp
+  vanishing bound `(1 - θ_m^2) / (2 e θ_m) → 0` (`holhosEta_exp_sub_le`,
   `tendsto_holhosEta_bound_zero`).
 -/
 
@@ -83,6 +82,7 @@ namespace Papers.arxiv_2510_12568
 /-! ### 1. Szász–Mirakjan Operators on `C_*[0, ∞)` -/
 
 /-- The `k`-th unnormalized Szász–Mirakjan summand `f(k / n) * ((n * ξ)^k / k!)`. -/
+@[nolint defsWithUnderscore]
 def szaszTerm (n : ℕ+) (f : CConv) (ξ : ℝ) (k : ℕ) : ℝ :=
   f.1 ⟨(k : ℝ) / (n : ℝ), Set.mem_Ici.mpr (div_nonneg (Nat.cast_nonneg k) (Nat.cast_nonneg n))⟩ *
     (((n : ℝ) * ξ) ^ k / (k ! : ℝ))
@@ -97,6 +97,7 @@ theorem szaszTerm_def (n : ℕ+) (f : CConv) (ξ : ℝ) (k : ℕ) :
 
 /-- The pointwise Szász–Mirakjan transform `e^{-n ξ} ∑' k, f(k / n) * ((n ξ)^k / k!)` on `[0, ∞)`.
 -/
+@[nolint defsWithUnderscore]
 def szaszFun (n : ℕ+) (f : CConv) (ξ : HalfLine) : ℝ :=
   Real.exp (-((n : ℝ) * (ξ : ℝ))) * ∑' k : ℕ, szaszTerm n f (ξ : ℝ) k
 
@@ -315,6 +316,7 @@ theorem convAtInftyFun_szaszFun (n : ℕ+) (f : CConv) : ConvAtInftyFun (szaszFu
 
 /-- The `n`-th Szász–Mirakjan positive linear operator `S_n : C_*[0, ∞) →ₚ[ℝ] C_*[0, ∞)` for
 `n : ℕ+`. -/
+@[nolint defsWithUnderscore]
 def szaszOp (n : ℕ+) : CConv →ₚ[ℝ] CConv where
   toFun f :=
     cConvOfContinuousTendsto (szaszFun n f) (continuous_szaszFun n f)
@@ -439,14 +441,16 @@ theorem szaszOp_expTestFun_two (n : ℕ+) (ξ : HalfLine) :
 /-! ### 2. Holhoş Parameters and Uniform Exponential Convergence Bounds -/
 
 /-- Holhoş parameter `β_m = m (1 - e^{-1/m})`. -/
-@[expose] def holhosBeta (m : ℕ) : ℝ := (m : ℝ) * (1 - Real.exp (-1 / (m : ℝ)))
+@[expose, nolint defsWithUnderscore] def holhosBeta (m : ℕ) : ℝ :=
+  (m : ℝ) * (1 - Real.exp (-1 / (m : ℝ)))
 
 /-- Definitional unfolding of `holhosBeta`. -/
 theorem holhosBeta_def (m : ℕ) :
     holhosBeta m = (m : ℝ) * (1 - Real.exp (-1 / (m : ℝ))) := rfl
 
 /-- Holhoş parameter `θ_m = (m / 2) (1 - e^{-2/m})`. -/
-@[expose] def holhosEta (m : ℕ) : ℝ := ((m : ℝ) / 2) * (1 - Real.exp (-2 / (m : ℝ)))
+@[expose, nolint defsWithUnderscore] def holhosEta (m : ℕ) : ℝ :=
+  ((m : ℝ) / 2) * (1 - Real.exp (-2 / (m : ℝ)))
 
 /-- Definitional unfolding of `holhosEta`. -/
 theorem holhosEta_def (m : ℕ) :
@@ -762,7 +766,7 @@ theorem tendsto_norm_szaszOp_expTestFun_sub (ν : ℕ) (hν : ν ≤ 2) :
 /-! ### 3. Example 1 Operators and Borel Convergence on Test Functions -/
 
 /-- Scale a positive linear map by a nonnegative real scalar `c ≥ 0`. -/
-@[expose] def nonnegSMulPLM {E₁ E₂ : Type*}
+@[expose, nolint defsWithUnderscore] def nonnegSMulPLM {E₁ E₂ : Type*}
     [AddCommGroup E₁] [PartialOrder E₁] [IsOrderedAddMonoid E₁] [Module ℝ E₁]
     [AddCommGroup E₂] [PartialOrder E₂] [IsOrderedAddMonoid E₂] [Module ℝ E₂]
     [PosSMulMono ℝ E₂] (c : ℝ) (hc : 0 ≤ c) (T : E₁ →ₚ[ℝ] E₂) : E₁ →ₚ[ℝ] E₂ :=
@@ -779,7 +783,7 @@ theorem nonnegSMulPLM_apply {E₁ E₂ : Type*}
   rfl
 
 /-- The alternating sign sequence `σ_m = (-1)^m`. -/
-@[expose] def altSign (m : ℕ) : ℝ := (-1 : ℝ) ^ m
+@[expose, nolint defsWithUnderscore] def altSign (m : ℕ) : ℝ := (-1 : ℝ) ^ m
 
 /-- Definitional unfolding of `altSign`. -/
 theorem altSign_def (m : ℕ) : altSign m = (-1 : ℝ) ^ m := rfl
@@ -815,6 +819,7 @@ theorem abs_altSign (m : ℕ) : |altSign m| = 1 := by
 
 /-- The alternating-sign positive linear operators `L_m = (1 + (-1)^m) S_{m+1} : CConv →ₚ[ℝ] BConv`.
 -/
+@[nolint defsWithUnderscore]
 def example1Op (m : ℕ) : CConv →ₚ[ℝ] BConv :=
   nonnegSMulPLM (1 + altSign m) (one_add_altSign_nonneg m)
     (cConvToBConv.comp (szaszOp m.succPNat))

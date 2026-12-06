@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Paul Moujaes, Dmitri Kuzmin, and Christian Bäumer, "Realizability-preserving monolithic convex
 limiting in continuous Galerkin discretizations of the M1 model of radiative transfer",
-arXiv:2509.07689, https://arxiv.org/abs/2509.07689. Original paper copyright (c) 2025 the
+arXiv:2509.07689v1, https://arxiv.org/abs/2509.07689. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,75 +27,74 @@ domains `D : Set (EuclideanSpace ℝ (Fin d))` with Lagrange basis functions
 
 ## Main declarations
 
-- **Stencils & partition of unity**: `Papers.«arxiv-2509.07689».stencil`,
-  `Papers.«arxiv-2509.07689».strictStencil`, `Papers.«arxiv-2509.07689».mem_stencil_iff`,
-  `Papers.«arxiv-2509.07689».mem_strictStencil_iff`, `Papers.«arxiv-2509.07689».mem_stencil_comm`,
-  `Papers.«arxiv-2509.07689».mem_strictStencil_comm`, `Papers.«arxiv-2509.07689».mem_stencil_self`,
-  `Papers.«arxiv-2509.07689».notMem_strictStencil_self`,
-  `Papers.«arxiv-2509.07689».mul_eq_zero_of_notMem_stencil`,
-  `Papers.«arxiv-2509.07689».smul_gradient_eq_zero_of_notMem_stencil`,
-  `Papers.«arxiv-2509.07689».IsNonnegPartitionOfUnity`.
+- **Stencils & partition of unity**: `Papers.arxiv_2509_07689.stencil`,
+  `Papers.arxiv_2509_07689.strictStencil`, `Papers.arxiv_2509_07689.mem_stencil_iff`,
+  `Papers.arxiv_2509_07689.mem_strictStencil_iff`, `Papers.arxiv_2509_07689.mem_stencil_comm`,
+  `Papers.arxiv_2509_07689.mem_strictStencil_comm`, `Papers.arxiv_2509_07689.mem_stencil_self`,
+  `Papers.arxiv_2509_07689.notMem_strictStencil_self`,
+  `Papers.arxiv_2509_07689.mul_eq_zero_of_notMem_stencil`,
+  `Papers.arxiv_2509_07689.smul_gradient_eq_zero_of_notMem_stencil`,
+  `Papers.arxiv_2509_07689.IsNonnegPartitionOfUnity`.
 - **Mass, reaction, gradient coupling, graph viscosity, and source loads**:
-  `Papers.«arxiv-2509.07689».consistentMass`, `Papers.«arxiv-2509.07689».lumpedMass`,
-  `Papers.«arxiv-2509.07689».consistentScalarReaction`,
-  `Papers.«arxiv-2509.07689».lumpedScalarReaction`,
-  `Papers.«arxiv-2509.07689».gradCoupling`, `Papers.«arxiv-2509.07689».graphViscosity`,
-  `Papers.«arxiv-2509.07689».sourceLoadScalar`, `Papers.«arxiv-2509.07689».sourceLoadVec`.
+  `Papers.arxiv_2509_07689.consistentMass`, `Papers.arxiv_2509_07689.lumpedMass`,
+  `Papers.arxiv_2509_07689.consistentScalarReaction`,
+  `Papers.arxiv_2509_07689.lumpedScalarReaction`,
+  `Papers.arxiv_2509_07689.gradCoupling`, `Papers.arxiv_2509_07689.graphViscosity`,
+  `Papers.arxiv_2509_07689.sourceLoadScalar`, `Papers.arxiv_2509_07689.sourceLoadVec`.
 - **Structural identities & positivity estimates**:
-  `Papers.«arxiv-2509.07689».consistentMass_comm`,
-  `Papers.«arxiv-2509.07689».consistentScalarReaction_comm`,
-  `Papers.«arxiv-2509.07689».consistentMass_eq_zero_of_notMem_stencil`,
-  `Papers.«arxiv-2509.07689».consistentScalarReaction_eq_zero_of_notMem_stencil`,
-  `Papers.«arxiv-2509.07689».gradCoupling_eq_zero_of_notMem_stencil`,
-  `Papers.«arxiv-2509.07689».sum_consistentMass_eq_lumpedMass`,
-  `Papers.«arxiv-2509.07689».sum_stencil_consistentMass_eq_lumpedMass`,
-  `Papers.«arxiv-2509.07689».sum_consistentReaction_eq_lumpedReaction`,
-  `Papers.«arxiv-2509.07689».sum_stencil_consistentReaction_eq_lumpedReaction`,
-  `Papers.«arxiv-2509.07689».lumpedMass_nonneg`,
-  `Papers.«arxiv-2509.07689».lumpedMass_pos_of_continuousOn`,
-  `Papers.«arxiv-2509.07689».lumpedScalarReaction_nonneg`,
-  `Papers.«arxiv-2509.07689».lumpedScalarReaction_mono`,
-  `Papers.«arxiv-2509.07689».sum_gradCoupling_eq_zero`,
-  `Papers.«arxiv-2509.07689».sum_stencil_gradCoupling_eq_zero`,
-  `Papers.«arxiv-2509.07689».sum_stencil_bilin_gradCoupling_eq`,
-  `Papers.«arxiv-2509.07689».sum_stencil_inner_gradCoupling_eq`,
-  `Papers.«arxiv-2509.07689».graphViscosity_symm`,
-  `Papers.«arxiv-2509.07689».graphViscosity_nonneg_of_ne`,
-  `Papers.«arxiv-2509.07689».graphViscosity_nonpos_self`,
-  `Papers.«arxiv-2509.07689».graphViscosity_eq_zero_of_notMem_stencil`,
-  `Papers.«arxiv-2509.07689».norm_gradCoupling_le_graphViscosity`,
-  `Papers.«arxiv-2509.07689».sum_graphViscosity_eq_zero`,
-  `Papers.«arxiv-2509.07689».sum_stencil_graphViscosity_eq_zero`,
-  `Papers.«arxiv-2509.07689».norm_sourceLoadVec_le_sourceLoadScalar`,
-  `Papers.«arxiv-2509.07689».exists_cgSpace_partitionOfUnity_witness`.
+  `Papers.arxiv_2509_07689.consistentMass_comm`,
+  `Papers.arxiv_2509_07689.consistentScalarReaction_comm`,
+  `Papers.arxiv_2509_07689.consistentMass_eq_zero_of_notMem_stencil`,
+  `Papers.arxiv_2509_07689.consistentScalarReaction_eq_zero_of_notMem_stencil`,
+  `Papers.arxiv_2509_07689.gradCoupling_eq_zero_of_notMem_stencil`,
+  `Papers.arxiv_2509_07689.sum_consistentMass_eq_lumpedMass`,
+  `Papers.arxiv_2509_07689.sum_stencil_consistentMass_eq_lumpedMass`,
+  `Papers.arxiv_2509_07689.sum_consistentReaction_eq_lumpedReaction`,
+  `Papers.arxiv_2509_07689.sum_stencil_consistentReaction_eq_lumpedReaction`,
+  `Papers.arxiv_2509_07689.lumpedMass_nonneg`,
+  `Papers.arxiv_2509_07689.lumpedMass_pos_of_continuousOn`,
+  `Papers.arxiv_2509_07689.lumpedScalarReaction_nonneg`,
+  `Papers.arxiv_2509_07689.lumpedScalarReaction_mono`,
+  `Papers.arxiv_2509_07689.sum_gradCoupling_eq_zero`,
+  `Papers.arxiv_2509_07689.sum_stencil_gradCoupling_eq_zero`,
+  `Papers.arxiv_2509_07689.sum_stencil_bilin_gradCoupling_eq`,
+  `Papers.arxiv_2509_07689.sum_stencil_inner_gradCoupling_eq`,
+  `Papers.arxiv_2509_07689.graphViscosity_symm`,
+  `Papers.arxiv_2509_07689.graphViscosity_nonneg_of_ne`,
+  `Papers.arxiv_2509_07689.graphViscosity_nonpos_self`,
+  `Papers.arxiv_2509_07689.graphViscosity_eq_zero_of_notMem_stencil`,
+  `Papers.arxiv_2509_07689.norm_gradCoupling_le_graphViscosity`,
+  `Papers.arxiv_2509_07689.sum_graphViscosity_eq_zero`,
+  `Papers.arxiv_2509_07689.sum_stencil_graphViscosity_eq_zero`,
+  `Papers.arxiv_2509_07689.norm_sourceLoadVec_le_sourceLoadScalar`,
+  `Papers.arxiv_2509_07689.exists_cgSpace_partitionOfUnity_witness`.
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2509.07689`), Section 3
-(`\label{sec:LO}`, lines 374–434):
-- Stencils $\mathcal{N}_i$ and $\mathcal{N}_i^*$ (line 385): `Papers.«arxiv-2509.07689».stencil`,
-  `Papers.«arxiv-2509.07689».strictStencil`.
-- Consistent matrices $m_{ij}, m_{ij}^\sigma, \mathbf{c}_{ij}$ (`\eqref{eq:consistentmass}`) and
-  source load $s_i$ (`\eqref{eq:consistentbdr}`): `Papers.«arxiv-2509.07689».consistentMass`,
-  `Papers.«arxiv-2509.07689».consistentScalarReaction`, `Papers.«arxiv-2509.07689».gradCoupling`,
-  `Papers.«arxiv-2509.07689».sourceLoadScalar`, `Papers.«arxiv-2509.07689».sourceLoadVec`.
+Corresponds to `main.tex` (`arXiv:2509.07689v1`), Section 3 (lines 374–434):
+- Stencils $\mathcal{N}_i$ and $\mathcal{N}_i^*$ (line 385): `Papers.arxiv_2509_07689.stencil`,
+  `Papers.arxiv_2509_07689.strictStencil`.
+- Consistent matrices $m_{ij}, m_{ij}^\sigma, \mathbf{c}_{ij}$ (Eq. (15)) and
+  source load $s_i$ (Eq. (16)): `Papers.arxiv_2509_07689.consistentMass`,
+  `Papers.arxiv_2509_07689.consistentScalarReaction`, `Papers.arxiv_2509_07689.gradCoupling`,
+  `Papers.arxiv_2509_07689.sourceLoadScalar`, `Papers.arxiv_2509_07689.sourceLoadVec`.
 - Lumped mass and reaction $m_i, m_i^\sigma$ (lines 406–411):
-  `Papers.«arxiv-2509.07689».lumpedMass`, `Papers.«arxiv-2509.07689».lumpedScalarReaction`,
-  `Papers.«arxiv-2509.07689».sum_consistentMass_eq_lumpedMass`,
-  `Papers.«arxiv-2509.07689».sum_stencil_consistentMass_eq_lumpedMass`,
-  `Papers.«arxiv-2509.07689».sum_consistentReaction_eq_lumpedReaction`,
-  `Papers.«arxiv-2509.07689».sum_stencil_consistentReaction_eq_lumpedReaction`.
-- Graph viscosity $d_{ij}$ (lines 417–424) and low-order scheme `\eqref{eq:sdLO}`:
-  `Papers.«arxiv-2509.07689».graphViscosity`, `Papers.«arxiv-2509.07689».graphViscosity_symm`,
-  `Papers.«arxiv-2509.07689».graphViscosity_nonneg_of_ne`,
-  `Papers.«arxiv-2509.07689».norm_gradCoupling_le_graphViscosity`,
-  `Papers.«arxiv-2509.07689».sum_graphViscosity_eq_zero`,
-  `Papers.«arxiv-2509.07689».sum_stencil_graphViscosity_eq_zero`.
+  `Papers.arxiv_2509_07689.lumpedMass`, `Papers.arxiv_2509_07689.lumpedScalarReaction`,
+  `Papers.arxiv_2509_07689.sum_consistentMass_eq_lumpedMass`,
+  `Papers.arxiv_2509_07689.sum_stencil_consistentMass_eq_lumpedMass`,
+  `Papers.arxiv_2509_07689.sum_consistentReaction_eq_lumpedReaction`,
+  `Papers.arxiv_2509_07689.sum_stencil_consistentReaction_eq_lumpedReaction`.
+- Graph viscosity $d_{ij}$ (lines 417–424) and low-order scheme Eq. (18):
+  `Papers.arxiv_2509_07689.graphViscosity`, `Papers.arxiv_2509_07689.graphViscosity_symm`,
+  `Papers.arxiv_2509_07689.graphViscosity_nonneg_of_ne`,
+  `Papers.arxiv_2509_07689.norm_gradCoupling_le_graphViscosity`,
+  `Papers.arxiv_2509_07689.sum_graphViscosity_eq_zero`,
+  `Papers.arxiv_2509_07689.sum_stencil_graphViscosity_eq_zero`.
 - Source realizability estimate (Section 3.2, lines 560–570):
-  `Papers.«arxiv-2509.07689».norm_sourceLoadVec_le_sourceLoadScalar`.
+  `Papers.arxiv_2509_07689.norm_sourceLoadVec_le_sourceLoadScalar`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -112,31 +111,33 @@ variable {I : Type*} {d : ℕ} [Fintype I]
 
 /-- The computational stencil `𝒩_i` of node `i`, consisting of all basis indices `j` whose
 topological support intersects `tsupport (φ i)`. -/
+@[nolint defsWithUnderscore]
 def stencil (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i : I) : Finset I := by
   classical exact Finset.univ.filter fun j ↦ (tsupport (φ i) ∩ tsupport (φ j)).Nonempty
 
-/-- Definitional unfolding of `Papers.«arxiv-2509.07689».stencil`. -/
+/-- Definitional unfolding of `Papers.arxiv_2509_07689.stencil`. -/
 theorem stencil_def (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i : I) :
     stencil φ i =
       by classical exact Finset.univ.filter fun j ↦ (tsupport (φ i) ∩ tsupport (φ j)).Nonempty :=
-  rfl
+  by rfl
 
-/-- Membership characterization for `Papers.«arxiv-2509.07689».stencil`. -/
+/-- Membership characterization for `Papers.arxiv_2509_07689.stencil`. -/
 @[simp, grind =]
 theorem mem_stencil_iff {φ : I → EuclideanSpace ℝ (Fin d) → ℝ} {i j : I} :
     j ∈ stencil φ i ↔ (tsupport (φ i) ∩ tsupport (φ j)).Nonempty := by
   classical simp [stencil]
 
 /-- The strict computational stencil `𝒩_i^* = 𝒩_i \ {i}` of node `i`. -/
+@[nolint defsWithUnderscore]
 def strictStencil (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i : I) : Finset I := by
   classical exact (stencil φ i).erase i
 
-/-- Definitional unfolding of `Papers.«arxiv-2509.07689».strictStencil`. -/
+/-- Definitional unfolding of `Papers.arxiv_2509_07689.strictStencil`. -/
 theorem strictStencil_def (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i : I) :
     strictStencil φ i = by classical exact (stencil φ i).erase i :=
-  rfl
+  by rfl
 
-/-- Erase-set representation of `Papers.«arxiv-2509.07689».strictStencil` when `I` has
+/-- Erase-set representation of `Papers.arxiv_2509_07689.strictStencil` when `I` has
 `DecidableEq`.
 -/
 theorem strictStencil_eq_erase [DecidableEq I] (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i : I) :
@@ -145,8 +146,7 @@ theorem strictStencil_eq_erase [DecidableEq I] (φ : I → EuclideanSpace ℝ (F
   ext j
   simp [strictStencil]
 
-/-- Membership characterization for `Papers.«arxiv-2509.07689».strictStencil`. -/
-@[simp, grind =]
+/-- Membership characterization for `Papers.arxiv_2509_07689.strictStencil`. -/
 theorem mem_strictStencil_iff {φ : I → EuclideanSpace ℝ (Fin d) → ℝ} {i j : I} :
     j ∈ strictStencil φ i ↔ j ≠ i ∧ j ∈ stencil φ i := by
   classical simp [strictStencil]
@@ -165,15 +165,16 @@ theorem mem_strictStencil_comm {φ : I → EuclideanSpace ℝ (Fin d) → ℝ} {
     j ∈ strictStencil φ i ↔ i ∈ strictStencil φ j := by
   simp only [mem_strictStencil_iff, ne_comm, mem_stencil_comm]
 
-/-- A node `i` belongs to its own stencil `stencil φ i` whenever `tsupport (φ i)` is nonempty. -/
+/-- Node `i` belongs to its own stencil `stencil φ i` whenever `tsupport (φ i)` is nonempty. -/
 theorem mem_stencil_self {φ : I → EuclideanSpace ℝ (Fin d) → ℝ} {i : I}
     (h : (tsupport (φ i)).Nonempty) : i ∈ stencil φ i := by
   simpa [mem_stencil_iff] using h
 
 /-- No node belongs to its own strict stencil: `i ∉ strictStencil φ i`. -/
+@[simp]
 theorem notMem_strictStencil_self {φ : I → EuclideanSpace ℝ (Fin d) → ℝ} {i : I} :
     i ∉ strictStencil φ i := by
-  simp
+  simp [strictStencil]
 
 /-- If `j ∉ stencil φ i`, then `φ i x * φ j x = 0` for all `x`. -/
 theorem mul_eq_zero_of_notMem_stencil {φ : I → EuclideanSpace ℝ (Fin d) → ℝ} {i j : I}
@@ -208,24 +209,24 @@ theorem smul_gradient_eq_zero_of_notMem_stencil {φ : I → EuclideanSpace ℝ (
 
 /-- A basis family `φ` forms a **nonnegative partition of unity** on a spatial domain `D` if every
 basis function is nonnegative on `D` and `∑ i, φ i x = 1` for every `x ∈ D`. -/
+@[nolint defsWithUnderscore]
 def IsNonnegPartitionOfUnity (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   (∀ i, ∀ x ∈ D, 0 ≤ φ i x) ∧ (∀ x ∈ D, ∑ i, φ i x = 1)
 
-/-- Definitional unfolding of `Papers.«arxiv-2509.07689».IsNonnegPartitionOfUnity`. -/
+/-- Definitional unfolding of `Papers.arxiv_2509_07689.IsNonnegPartitionOfUnity`. -/
 theorem isNonnegPartitionOfUnity_def (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) :
     IsNonnegPartitionOfUnity D φ ↔
       (∀ i, ∀ x ∈ D, 0 ≤ φ i x) ∧ (∀ x ∈ D, ∑ i, φ i x = 1) :=
-  Iff.rfl
+  by rfl
 
-/-- Characterization of `Papers.«arxiv-2509.07689».IsNonnegPartitionOfUnity`. -/
-@[simp, grind =]
+/-- Characterization of `Papers.arxiv_2509_07689.IsNonnegPartitionOfUnity`. -/
 theorem isNonnegPartitionOfUnity_iff {D : Set (EuclideanSpace ℝ (Fin d))}
     {φ : I → EuclideanSpace ℝ (Fin d) → ℝ} :
     IsNonnegPartitionOfUnity D φ ↔
       (∀ i, ∀ x ∈ D, 0 ≤ φ i x) ∧ (∀ x ∈ D, ∑ i, φ i x = 1) :=
-  Iff.rfl
+  by rfl
 
 /-- Nonnegativity of individual basis functions in a nonnegative partition of unity. -/
 theorem IsNonnegPartitionOfUnity.nonneg {D : Set (EuclideanSpace ℝ (Fin d))}
@@ -256,15 +257,16 @@ section Operators
 variable {I : Type*} {d : ℕ}
 
 /-- Consistent mass matrix entry `m_{ij} = ∫ x in D, φ i x * φ j x`. -/
+@[nolint defsWithUnderscore]
 def consistentMass (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i j : I) : ℝ :=
   ∫ x in D, φ i x * φ j x
 
-/-- Definitional unfolding of `Papers.«arxiv-2509.07689».consistentMass`. -/
+/-- Definitional unfolding of `Papers.arxiv_2509_07689.consistentMass`. -/
 theorem consistentMass_def (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i j : I) :
     consistentMass D φ i j = ∫ x in D, φ i x * φ j x :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem consistentMass_empty (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i j : I) :
@@ -277,15 +279,16 @@ theorem consistentMass_zero (D : Set (EuclideanSpace ℝ (Fin d))) (i j : I) :
   simp [consistentMass_def]
 
 /-- Lumped mass diagonal entry `m_i = ∫ x in D, φ i x`. -/
+@[nolint defsWithUnderscore]
 def lumpedMass (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i : I) : ℝ :=
   ∫ x in D, φ i x
 
-/-- Definitional unfolding of `Papers.«arxiv-2509.07689».lumpedMass`. -/
+/-- Definitional unfolding of `Papers.arxiv_2509_07689.lumpedMass`. -/
 theorem lumpedMass_def (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i : I) :
     lumpedMass D φ i = ∫ x in D, φ i x :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem lumpedMass_empty (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i : I) :
@@ -298,15 +301,16 @@ theorem lumpedMass_zero (D : Set (EuclideanSpace ℝ (Fin d))) (i : I) :
   simp [lumpedMass_def]
 
 /-- Consistent scalar reaction matrix entry `m_{ij}^σ = ∫ x in D, φ i x * σ x * φ j x`. -/
+@[nolint defsWithUnderscore]
 def consistentScalarReaction (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (σ : EuclideanSpace ℝ (Fin d) → ℝ) (i j : I) : ℝ :=
   ∫ x in D, φ i x * σ x * φ j x
 
-/-- Definitional unfolding of `Papers.«arxiv-2509.07689».consistentScalarReaction`. -/
+/-- Definitional unfolding of `Papers.arxiv_2509_07689.consistentScalarReaction`. -/
 theorem consistentScalarReaction_def (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (σ : EuclideanSpace ℝ (Fin d) → ℝ) (i j : I) :
     consistentScalarReaction D φ σ i j = ∫ x in D, φ i x * σ x * φ j x :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem consistentScalarReaction_empty (φ : I → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -327,15 +331,16 @@ theorem consistentScalarReaction_zero_basis (D : Set (EuclideanSpace ℝ (Fin d)
   simp [consistentScalarReaction_def]
 
 /-- Lumped scalar reaction diagonal entry `m_i^σ = ∫ x in D, φ i x * σ x`. -/
+@[nolint defsWithUnderscore]
 def lumpedScalarReaction (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (σ : EuclideanSpace ℝ (Fin d) → ℝ) (i : I) : ℝ :=
   ∫ x in D, φ i x * σ x
 
-/-- Definitional unfolding of `Papers.«arxiv-2509.07689».lumpedScalarReaction`. -/
+/-- Definitional unfolding of `Papers.arxiv_2509_07689.lumpedScalarReaction`. -/
 theorem lumpedScalarReaction_def (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (σ : EuclideanSpace ℝ (Fin d) → ℝ) (i : I) :
     lumpedScalarReaction D φ σ i = ∫ x in D, φ i x * σ x :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem lumpedScalarReaction_empty (φ : I → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -362,15 +367,16 @@ theorem lumpedScalarReaction_one (D : Set (EuclideanSpace ℝ (Fin d)))
   simp [lumpedScalarReaction_def, lumpedMass_def]
 
 /-- Gradient coupling coefficient vector `c_{ij} = ∫ x in D, φ i x • gradient (φ j) x`. -/
+@[nolint defsWithUnderscore]
 def gradCoupling (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i j : I) : EuclideanSpace ℝ (Fin d) :=
   ∫ x in D, φ i x • gradient (φ j) x
 
-/-- Definitional unfolding of `Papers.«arxiv-2509.07689».gradCoupling`. -/
+/-- Definitional unfolding of `Papers.arxiv_2509_07689.gradCoupling`. -/
 theorem gradCoupling_def (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i j : I) :
     gradCoupling D φ i j = ∫ x in D, φ i x • gradient (φ j) x :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem gradCoupling_empty (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (i j : I) :
@@ -383,15 +389,16 @@ theorem gradCoupling_zero (D : Set (EuclideanSpace ℝ (Fin d))) (i j : I) :
   simp [gradCoupling_def]
 
 /-- Scalar source load entry `s_i^{(0)} = ∫ x in D, φ i x * q x`. -/
+@[nolint defsWithUnderscore]
 def sourceLoadScalar (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (q : EuclideanSpace ℝ (Fin d) → ℝ) (i : I) : ℝ :=
   ∫ x in D, φ i x * q x
 
-/-- Definitional unfolding of `Papers.«arxiv-2509.07689».sourceLoadScalar`. -/
+/-- Definitional unfolding of `Papers.arxiv_2509_07689.sourceLoadScalar`. -/
 theorem sourceLoadScalar_def (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ) (q : EuclideanSpace ℝ (Fin d) → ℝ) (i : I) :
     sourceLoadScalar D φ q i = ∫ x in D, φ i x * q x :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem sourceLoadScalar_empty (φ : I → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -412,18 +419,19 @@ theorem sourceLoadScalar_zero_basis (D : Set (EuclideanSpace ℝ (Fin d)))
   simp [sourceLoadScalar_def]
 
 /-- Vector source load entry `s_i^{(1)} = ∫ x in D, φ i x • q x`. -/
+@[nolint defsWithUnderscore]
 def sourceLoadVec (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ)
     (q : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (i : I) :
     EuclideanSpace ℝ (Fin d) :=
   ∫ x in D, φ i x • q x
 
-/-- Definitional unfolding of `Papers.«arxiv-2509.07689».sourceLoadVec`. -/
+/-- Definitional unfolding of `Papers.arxiv_2509_07689.sourceLoadVec`. -/
 theorem sourceLoadVec_def (D : Set (EuclideanSpace ℝ (Fin d)))
     (φ : I → EuclideanSpace ℝ (Fin d) → ℝ)
     (q : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)) (i : I) :
     sourceLoadVec D φ q i = ∫ x in D, φ i x • q x :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem sourceLoadVec_empty (φ : I → EuclideanSpace ℝ (Fin d) → ℝ)
@@ -449,6 +457,7 @@ variable [Fintype I]
 
 /-- Graph viscosity coefficient `d_{ij}` built from a wave-speed bound `lamMax` and coupling
 vectors `c : I → I → EuclideanSpace ℝ (Fin d)`. -/
+@[nolint defsWithUnderscore]
 def graphViscosity (lamMax : ℝ) (φ : I → EuclideanSpace ℝ (Fin d) → ℝ)
     (c : I → I → EuclideanSpace ℝ (Fin d)) (i j : I) : ℝ := by
   classical
@@ -456,7 +465,7 @@ def graphViscosity (lamMax : ℝ) (φ : I → EuclideanSpace ℝ (Fin d) → ℝ
     else if j = i then -∑ k ∈ strictStencil φ i, lamMax * max ‖c i k‖ ‖c k i‖
     else 0
 
-/-- Definitional unfolding of `Papers.«arxiv-2509.07689».graphViscosity`. -/
+/-- Definitional unfolding of `Papers.arxiv_2509_07689.graphViscosity`. -/
 theorem graphViscosity_def (lamMax : ℝ) (φ : I → EuclideanSpace ℝ (Fin d) → ℝ)
     (c : I → I → EuclideanSpace ℝ (Fin d)) (i j : I) :
     graphViscosity lamMax φ c i j = by
@@ -464,9 +473,9 @@ theorem graphViscosity_def (lamMax : ℝ) (φ : I → EuclideanSpace ℝ (Fin d)
       exact if j ∈ strictStencil φ i then lamMax * max ‖c i j‖ ‖c j i‖
         else if j = i then -∑ k ∈ strictStencil φ i, lamMax * max ‖c i k‖ ‖c k i‖
         else 0 :=
-  rfl
+  by rfl
 
-/-- Diagonal entry formula for `Papers.«arxiv-2509.07689».graphViscosity`. -/
+/-- Diagonal entry formula for `Papers.arxiv_2509_07689.graphViscosity`. -/
 @[simp, grind =]
 theorem graphViscosity_self (lamMax : ℝ) (φ : I → EuclideanSpace ℝ (Fin d) → ℝ)
     (c : I → I → EuclideanSpace ℝ (Fin d)) (i : I) :
@@ -475,14 +484,14 @@ theorem graphViscosity_self (lamMax : ℝ) (φ : I → EuclideanSpace ℝ (Fin d
   classical
   simp [graphViscosity_def]
 
-/-- Off-diagonal stencil entry formula for `Papers.«arxiv-2509.07689».graphViscosity`. -/
+/-- Off-diagonal stencil entry formula for `Papers.arxiv_2509_07689.graphViscosity`. -/
 theorem graphViscosity_of_mem_strictStencil {lamMax : ℝ} {φ : I → EuclideanSpace ℝ (Fin d) → ℝ}
     {c : I → I → EuclideanSpace ℝ (Fin d)} {i j : I} (hj : j ∈ strictStencil φ i) :
     graphViscosity lamMax φ c i j = lamMax * max ‖c i j‖ ‖c j i‖ := by
   classical
   simp [graphViscosity_def, hj]
 
-/-- Zero entry formula for `Papers.«arxiv-2509.07689».graphViscosity` off `insert i (strictStencil
+/-- Zero entry formula for `Papers.arxiv_2509_07689.graphViscosity` off `insert i (strictStencil
 φ i)`.
 -/
 theorem graphViscosity_of_ne_of_notMem_strictStencil {lamMax : ℝ}
@@ -492,7 +501,7 @@ theorem graphViscosity_of_ne_of_notMem_strictStencil {lamMax : ℝ}
   classical
   simp [graphViscosity_def, hne, hj]
 
-/-- Piecewise characterization of `Papers.«arxiv-2509.07689».graphViscosity` when `I` has
+/-- Piecewise characterization of `Papers.arxiv_2509_07689.graphViscosity` when `I` has
 `DecidableEq`.
 -/
 theorem graphViscosity_eq_ite [DecidableEq I] (lamMax : ℝ)

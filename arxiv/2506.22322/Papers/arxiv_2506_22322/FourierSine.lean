@@ -57,8 +57,7 @@ All results are proved under the standard Lean axioms.
 ## Source correspondence
 
 * `Top_Star.tex` (`arXiv:2506.22322v1`):
-  Section 2 (Equation `\eqref{2.1}`) and Section 3 (Lemma 3.3, Equations
-  `\eqref{3100}` and completeness).
+  Section 2 (Eq. (2.1)) and Section 3 (Lemma 3.3, Eq. (3.10) and completeness).
 
 ## Formalization notes
 
@@ -70,7 +69,7 @@ All results are proved under the standard Lean axioms.
 
 namespace Papers.arxiv_2506_22322
 
-@[expose] public section
+public section
 
 open scoped ComplexConjugate
 open MeasureTheory Set AddCircle intervalIntegral
@@ -79,6 +78,7 @@ open MeasureTheory Set AddCircle intervalIntegral
 
 /-- Odd reflection of `f : ℝ → ℂ` from `(0, L)` onto `(-L, L)`: `f (L - x)` for `0 < x`,
 `-f (L + x)` for `x < 0`, and `0` at `x = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev oddReflect (L : ℝ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   MeasureTheory.oddReflect L f x
 

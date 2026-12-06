@@ -46,7 +46,7 @@ Section 3.4 of Benjamin Marsh, *The Algorithmic Geometry of Decompression Schedu
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function MeasureTheory Set
 open scoped Topology
@@ -66,7 +66,7 @@ private lemma tissueCoord_val (k p0 : ℝ) (q : ℝ → ℝ) (t : ℝ) : tissueC
 minimum-inert envelope selector on `[0, p.horizon]` and `[0, p.horizon]` admits a finite monotone
 partition into segments on each of which `p.z` is either a constant-depth hold or a maximum-rate
 ascent and `p.g` is constant on the open interior. -/
-def IsSegmentedProfile [Fintype G] [MeasurableSpace G] (p : PureProfile m) : Prop :=
+@[expose] def IsSegmentedProfile [Fintype G] [MeasurableSpace G] (p : PureProfile m) : Prop :=
   (∀ t ∈ Set.Icc 0 p.horizon, p.g t = m.envelopeSelector (p.z t)) ∧
   ∃ (M : ℕ) (t : Fin (M + 1) → ℝ),
     Monotone t ∧ t 0 = 0 ∧ t (Fin.last M) = p.horizon ∧

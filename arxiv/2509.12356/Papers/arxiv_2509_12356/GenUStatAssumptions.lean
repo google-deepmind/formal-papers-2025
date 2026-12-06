@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jakob R. Juergens, "Jackknife Variance
-   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356v1,
-   https://arxiv.org/abs/2509.12356v1. Original paper copyright (c) 2025 the author(s), licensed
+   Estimation for Hájek-Dominated Generalized U-Statistics", arXiv:2509.12356,
+   https://arxiv.org/abs/2509.12356. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -43,7 +43,7 @@ square-LLN via the von Bahr--Esseen inequality (`lem:first_proj_square_lln`).
 
 ## Source correspondence
 
-From `arXiv:2509.12356v1` (`Parts/Main_GenUStat.tex`, `Parts/Supp_VarEst_Prelim.tex`) under
+From `arXiv:2509.12356` (`Parts/Main_GenUStat.tex`, `Parts/Supp_VarEst_Prelim.tex`) under
 standard Lean axioms:
 
 - `Parts/Main_GenUStat.tex` (140--159): `IsAsymptoticHajekDominance`,
@@ -412,7 +412,7 @@ lemma isAsymptoticHajekDominance_def {α β : ℕ → Type*} [∀ n, MeasurableS
   (rfl)
 
 /-- Equivalence characterization for `IsAsymptoticHajekDominance`. -/
-@[simp, grind =]
+@[grind =]
 lemma isAsymptoticHajekDominance_iff {α β : ℕ → Type*} [∀ n, MeasurableSpace (α n)]
     [∀ n, MeasurableSpace (β n)] (s : ℕ → ℕ) (μ : ∀ n, Measure (α n)) (ν : ∀ n, Measure (β n))
     (h : ∀ n, (Fin (s n) → α n) → β n → ℝ) :
@@ -719,7 +719,7 @@ lemma isRowLrCondition_def {α β : ℕ → Type*} [∀ n, MeasurableSpace (α n
   (rfl)
 
 /-- Equivalence characterization for `IsRowLrCondition`. -/
-@[simp, grind =]
+@[grind =]
 lemma isRowLrCondition_iff {α β : ℕ → Type*} [∀ n, MeasurableSpace (α n)]
     [∀ n, MeasurableSpace (β n)] (s : ℕ → ℕ) (μ : ∀ n, Measure (α n)) (ν : ∀ n, Measure (β n))
     (h : ∀ n, (Fin (s n) → α n) → β n → ℝ) :
@@ -892,7 +892,7 @@ lemma isAsymptoticallySufficientSampling_def {α β : ℕ → Type*} [∀ n, Mea
   (rfl)
 
 /-- Equivalence characterization for `IsAsymptoticallySufficientSampling`. -/
-@[simp, grind =]
+@[grind =]
 lemma isAsymptoticallySufficientSampling_iff {α β : ℕ → Type*} [∀ n, MeasurableSpace (α n)]
     [∀ n, MeasurableSpace (β n)] (s : ℕ → ℕ) (μ : ∀ n, Measure (α n)) (ν : ∀ n, Measure (β n))
     (h : ∀ n, (Fin (s n) → α n) → β n → ℝ) (N : ℕ → ℝ) :

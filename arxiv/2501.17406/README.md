@@ -16,7 +16,7 @@ Lean 4 formalization of Peter Malcolm Johnson, *"An analysis of Euclid's geometr
 
 Every compiled definition, construction, theorem, corollary, and proposition in `Eucl.tex` (`arXiv:2501.17406`, Sections 2–8) is formalized on canonical incidence-geometry and synthetic Hilbert betweenness carriers (`BirkhoffGeometry.IsIncidenceGeometry`, `BirkhoffGeometry.AreCollinear`, `BirkhoffGeometry.lineThrough` from `PaperLib.Geometry.Incidence.NeutralGeometry.Defs`, and `HilbertBetweenness.BetweennessAxioms`, `HilbertBetweenness.HasPlaneSeparation`, segments, rays, and half-plane separation from `PaperLib.Geometry.Euclidean.HilbertBetweenness.SegmentRayOrdering`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms.
 
-All declarations live inside `namespace Papers.arxiv_2501_17406` and are re-exported by `Papers/arxiv_2501_17406.lean`.
+All declarations live inside `namespace Papers.arxiv_2501_17406` across the modules in `Papers/arxiv_2501_17406/`.
 
 ## Module & Theorem Map
 

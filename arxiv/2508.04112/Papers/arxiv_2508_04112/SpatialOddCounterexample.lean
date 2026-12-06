@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Giesselmann, Hendrik Ranocha,
    "Convergence of hyperbolic approximations to higher-order PDEs for smooth solutions",
-   arXiv:2508.04112, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
+   arXiv:2508.04112v2, https://arxiv.org/abs/2508.04112, DOI: https://doi.org/10.5802/jcm.144.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.Analysis.Sobolev.WeakDeriv.Classical
 /-!
 # Odd-Order Spatial Hyperbolizations: Convergence Theorems, Counterexamples, and Witness
 
-Completes Section 3.1 of Giesselmann and Ranocha (`arXiv:2508.04112`) by proving the sharp
+Completes Section 3.1 of Giesselmann and Ranocha (`arXiv:2508.04112v2`) by proving the sharp
 repaired Dafermos relative-energy convergence theorems (`O(τ)` with well-prepared initial data for
 `m ≥ 3`, `O(τ)` with unmodified initial data when `μ = 0` covering KdV and Gardner, `O(√τ)` with
 unmodified initial data when `μ ≥ 0` and `m ≥ 3`, and compact-range `C^2` flux `O(τ)` convergence),
@@ -46,13 +46,13 @@ when `μ > 0`, and exhibiting a non-constant smooth `2π`-periodic witness for `
 * `exists_nonconst_spatial_odd_convergence_witness`.
 
 ## Source correspondence
-* `\label{thm:convergence_spatial_odd}` (lines 851–870 of `arXiv:2508.04112`).
+* Theorem 3.2 (lines 855–871 of `arXiv:2508.04112v2`).
 
 ## Formalization notes
-In `\label{thm:convergence_spatial_odd}` (lines 851–867 of `arXiv:2508.04112`), the printed
+In Theorem 3.2 (lines 855–871 of `arXiv:2508.04112v2`), the printed
 initial condition `q|_{t=0} = (u_0, \partial_x u_0, \dots, \partial_x^{m-1} u_0)` omits the
 `-(\sigma_0 \mu) \partial_x u_0` correction in the `(m-1)`-st component matching
-`\eqref{eq:approxbarq}` (line 783) and does not exclude `m = 1` when `\mu > 0`:
+Eq. (3.12) (line 787) and does not exclude `m = 1` when `\mu > 0`:
 1. `not_convergence_spatial_odd_unmodified_init_of_mu_pos` exhibits a smooth `2π`-periodic limit
    solution (`m = 3`, `f = 0`, `\mu = 1`, `\sigma_0 = 1`) and exact smooth `2π`-periodic entropy
    solutions initialized at `(u_0, \partial_x u_0, \partial_{xx} u_0)` whose third error term is at

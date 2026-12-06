@@ -12,9 +12,9 @@ module
 -/
 
 
-public import Papers.arxiv_2509_08072.Defs
 public import Papers.arxiv_2509_08072.WaveOperators
 
+import Papers.arxiv_2509_08072.Defs
 import PaperLib.Analysis.KineticTransport.RelativisticDispersion
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -31,7 +31,7 @@ import TauCeti.Analysis.InnerProductSpace.NormPow
 # Counterexample to Literal Unit Constant in Proposition 3.10 (`arXiv:2509.08072v1`)
 
 Explicit Lean 4 counterexample (under standard Lean axioms) for the literal unit constant in
-Proposition 3.10 eq. `(3.16)` (`\label{eq: derivative bound with extra decay}`): for $E = 0$,
+Proposition 3.10 eq. `(3.16)`: for $E = 0$,
 $c = 1$, arbitrarily small force-field smallness thresholds $\eta_0 > 0$ satisfying
 `waveOpDerivConst (3 / 2) * η₀ ≤ 1 / 2`, and compactly supported nonnegative $C^1$ plateau initial
 data $f^0(x, p) = \varepsilon \varphi(x) \psi(p)$, `(3.16)` with unit constant fails at large
@@ -47,7 +47,7 @@ $t \ge 1$ for every $\eta > 0$.
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-Proposition 3.10 eq. `(3.16)` (`\label{eq: derivative bound with extra decay}`).
+Proposition 3.10 eq. `(3.16)`.
 -/
 
 public section
@@ -67,7 +67,7 @@ section Prop38Counterexample
 
 /-- Cubic Hermite $C^1$ transition profile: $1$ on $(-\infty, 0]$, $(1-u)^2(1+2u)$ on $[0, 1]$,
 and $0$ on $[1, \infty)$. -/
-@[expose] def hermiteCutoff (u : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore] def hermiteCutoff (u : ℝ) : ℝ :=
   if u ≤ 0 then 1 else if 1 ≤ u then 0 else (1 - u) ^ 2 * (1 + 2 * u)
 
 lemma hermiteCutoff_def :
@@ -83,7 +83,7 @@ private def hermiteCutoffDeriv (u : ℝ) : ℝ :=
 
 /-- Compactly supported $C^1$ radial plateau equal to $1$ on $\overline{B(0, R_1)}$ and $0$ outside
 $B(0, R_2)$ for $0 < R_1 < R_2$. -/
-@[expose] def radialPlateau (R₁ R₂ : ℝ) (x : E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def radialPlateau (R₁ R₂ : ℝ) (x : E3) : ℝ :=
   hermiteCutoff ((‖x‖ - R₁) / (R₂ - R₁))
 
 lemma radialPlateau_def (R₁ R₂ : ℝ) :
@@ -97,7 +97,7 @@ $f^0_\varepsilon(x, p) = \varepsilon\,\varphi(x)\,\psi(p)$ with spatial cutoff
 $\varphi = \mathrm{radialPlateau}\,2000\,4000$ and momentum cutoff
 $\psi = \mathrm{radialPlateau}\,100\,101$, used to refute the literal unit constant in
 the extra-decay $L^1$ gradient inequality at $E = 0$, $c = 1$, and sufficiently large $t \ge 1$. -/
-@[expose] def counterexamplePlateauData (ε : ℝ) (x p : E3) : ℝ :=
+@[expose, nolint defsWithUnderscore] def counterexamplePlateauData (ε : ℝ) (x p : E3) : ℝ :=
   ε * radialPlateau 2000 4000 x * radialPlateau 100 101 p
 
 lemma counterexamplePlateauData_def (ε : ℝ) :

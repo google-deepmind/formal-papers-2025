@@ -29,8 +29,8 @@ import TauCeti.Probability.Distributions.Pareto.Basic
 /-!
 # Gamma KL Divergence, Log-Utility KL Bound, and Pareto Bayes Marginals
 
-This module provides the KL divergence and Gamma-prior mixture machinery used in Section 3.2
-(`sec:pareto-grow`) and Appendix B.2 (`proof:pareto-grow`) of `arXiv:2512.16759`:
+This module provides the KL divergence and Gamma-prior mixture machinery used in Appendix B.3
+(`sec:pareto-grow`, `main.tex:370-440`) of `arXiv:2512.16759v2`:
 
 - **Gamma KL divergence and log-utility KL bound**: closed-form `klDiv_gammaMeasure` for same-shape
   Gamma distributions and the general e-variable KL upper bound
@@ -56,16 +56,16 @@ This module provides the KL divergence and Gamma-prior mixture machinery used in
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2512.16759`):
+From `main.tex` (`arXiv:2512.16759v2`):
 
-- Section 2.1 (`lem:log-utility-defined`) and Section 3.2 (`main.tex:423-436`): log-utility
-  expectation bound by KL divergence.
-- Appendix B.2 (`main.tex:587-631`): Gamma prior `W_u = Gamma(u, u)` marginal density, integral
+- Section 2.3 (`lem:log-utility-defined`, `main.tex:137-140`) and Appendix B.3
+  (`main.tex:381-409`): log-utility expectation bound by KL divergence.
+- Appendix B.3 (`main.tex:410-440`): Gamma prior `W_u = Gamma(u, u)` marginal density, integral
   bounds, finite mean when `n α₁ > 1`, and `lim_{u ↓ 0} D_KL(P_{W_u, nα₁} ‖ P_{W_u, nα₀}) = 0`.
 
 ## Formalization Notes
 
-None in this module; see `README.md#formalization-notes` for `main.tex:421`.
+None in this module; see `README.md#formalization-notes` for `main.tex:373`.
 -/
 
 public section
@@ -113,7 +113,7 @@ lemma gammaMeasure_eq_withDensity_ratio {a r₁ r₀ : ℝ} (ha : 0 < a) (hr₁ 
   simp only [Pi.mul_apply]
   rw [← ENNReal.ofReal_mul (gammaPDFReal_nonneg ha hr₀ x), hpdf x]
 
-/-- Closed-form KL divergence between same-shape Gamma distributions (`main.tex:590`). -/
+/-- Closed-form KL divergence between same-shape Gamma distributions (`main.tex:403-406`). -/
 theorem klDiv_gammaMeasure {a r₁ r₀ : ℝ} (ha : 0 < a) (hr₁ : 0 < r₁) (hr₀ : 0 < r₀) :
     klDiv (gammaMeasure a r₁) (gammaMeasure a r₀) =
       ENNReal.ofReal (a * Real.log (r₁ / r₀) - (r₁ - r₀) * (a / r₁)) := by
@@ -222,7 +222,7 @@ theorem lintegral_erealPosPart_extendLogUtility_lt_top_of_klDiv {Ω : Type*} [Me
 
 /-- General log-utility bound: for probability measures `P, Q` with `klDiv P Q < ∞` and any
 measurable `E : Ω → [0, ∞]` with `E_Q[E] ≤ 1`, we have `E_P[log E] ≤ D_KL(P ‖ Q)`
-(`main.tex:423, 587-589`). -/
+(`main.tex:381, 400-405`). -/
 theorem erealExpectation_extendLogUtility_le_klDiv {Ω : Type*} [MeasurableSpace Ω]
     {P Q : Measure Ω} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
     (hKL : klDiv P Q ≠ ⊤) {E : Ω → ℝ≥0∞} (hE_meas : Measurable E) (hE_le : ∫⁻ ω, E ω ∂Q ≤ 1) :
@@ -323,7 +323,8 @@ lemma measurable_paretoMeasure (α : ℝ) : Measurable (fun m : ℝ ↦ paretoMe
   rw [hfun]
   exact ((measurable_paretoPDFReal_uncurry α).ennreal_ofReal).lintegral_prod_right
 
-/-- Bayes marginal `P_{W_u, α}` of `Pareto(m, α)` under `m ~ Gamma(u, u)` (`main.tex:583, 598`). -/
+/-- Bayes marginal `P_{W_u, α}` of `Pareto(m, α)` under `m ~ Gamma(u, u)` (`main.tex:394, 410`). -/
+@[nolint defsWithUnderscore]
 noncomputable def paretoBayesMarginal (u α : ℝ) : Measure ℝ :=
   (gammaMeasure u u).bind (fun m ↦ paretoMeasure m α)
 
@@ -347,7 +348,8 @@ lemma isProbabilityMeasure_paretoBayesMarginal {u α : ℝ} (hu : 0 < u) (hα : 
             exact measure_univ
       _ = 1 := by simp
 
-/-- Explicit Lebesgue density `f_{W_u, α}(x)` of `paretoBayesMarginal u α` (`main.tex:602`). -/
+/-- Explicit Lebesgue density `f_{W_u, α}(x)` of `paretoBayesMarginal u α` (`main.tex:411-415`). -/
+@[nolint defsWithUnderscore]
 noncomputable def paretoBayesPDFReal (u α x : ℝ) : ℝ :=
   if 0 < x then
     (x ^ (α + u) * α * u ^ u / (x ^ (α + 1) * Real.Gamma u)) *
@@ -401,7 +403,7 @@ lemma measurable_paretoBayesPDFReal {u α : ℝ} (hu : 0 < u) (hα : 0 < α) :
   exact Measurable.ite measurableSet_Ioi (hpref.mul hg_anti.measurable) measurable_const
 
 /-- Integral sandwich `e^{-ux}/(α + u) ≤ ∫₀¹ y^{α + u - 1} e^{-uyx} dy ≤ 1/(α + u)`
-(`main.tex:614`). -/
+(`main.tex:425-427`). -/
 theorem integral_Ioo_rpow_mul_exp_bounds {α u x : ℝ} (hα : 0 < α) (hu : 0 < u) (hx : 0 ≤ x) :
     Real.exp (-u * x) / (α + u) ≤
         ∫ y in Set.Ioo (0 : ℝ) 1, y ^ (α + u - 1) * Real.exp (-u * y * x) ∧
@@ -450,7 +452,7 @@ lemma paretoBayesPDFReal_nonneg {u α : ℝ} (hu : 0 < u) (hα : 0 < α) (x : �
   · rw [paretoBayesPDFReal_def, ite_eq_right hx]
 
 /-- Pointwise mixture-density identity relating `paretoBayesPDFReal` to the `Gamma(u, u)`
-mixture of `paretoPDFReal` (`main.tex:599-602`). -/
+mixture of `paretoPDFReal` (`main.tex:411-415`). -/
 lemma paretoBayesPDFReal_eq_lintegral {u α : ℝ} (hu : 0 < u) (hα : 0 < α) (x : ℝ) :
     ENNReal.ofReal (paretoBayesPDFReal u α x) =
       ∫⁻ m in Set.Ioi (0 : ℝ), ENNReal.ofReal (paretoPDFReal m α x * gammaPDFReal u u m) := by
@@ -536,7 +538,7 @@ lemma paretoBayesPDFReal_eq_lintegral {u α : ℝ} (hu : 0 < u) (hα : 0 < α) (
     dsimp only [Pi.zero_apply]
     rw [paretoPDFReal, ite_eq_right hm_gt, zero_mul, ENNReal.ofReal_zero]
 
-/-- Explicit Lebesgue density representation of `paretoBayesMarginal u α` (`main.tex:599-602`). -/
+/-- Explicit Lebesgue density representation of `paretoBayesMarginal u α` (`main.tex:411-415`). -/
 theorem paretoBayesMarginal_eq_withDensity {u α : ℝ} (hu : 0 < u) (hα : 0 < α) :
     paretoBayesMarginal u α =
       volume.withDensity (fun x ↦ ENNReal.ofReal (paretoBayesPDFReal u α x)) := by
@@ -628,7 +630,7 @@ lemma integrable_id_paretoBayesMarginal {u α : ℝ} (hu : 0 < u) (hα : 1 < α)
     ring
 
 /-- Mean of `paretoBayesMarginal u α` when `1 < α`: `E_{W_u, α}[X] = α / (α - 1)`
-(`main.tex:622`). -/
+(`main.tex:433-436`). -/
 lemma integral_id_paretoBayesMarginal {u α : ℝ} (hu : 0 < u) (hα : 1 < α) :
     ∫ x : ℝ, x ∂paretoBayesMarginal u α = α / (α - 1) := by
   have hint := integrable_id_paretoBayesMarginal hu hα
@@ -703,7 +705,7 @@ private lemma log_paretoBayesPDFReal_ratio_bounds {u β₁ β₀ x : ℝ} (hu : 
     exact hlog
 
 /-- Explicit KL upper bound for the `Gamma(u, u)` Bayes marginals when `n α₁ > 1`
-(`main.tex:618`). -/
+(`main.tex:429-431`). -/
 theorem klDiv_paretoBayesMarginal_le {n : ℕ} (hn : 2 ≤ n) {α₀ α₁ u : ℝ} (hα₀ : 0 < α₀)
     (hα₁ : 0 < α₁) (hnα₁ : 1 < (n : ℝ) * α₁) (hu : 0 < u) :
     klDiv (paretoBayesMarginal u ((n : ℝ) * α₁)) (paretoBayesMarginal u ((n : ℝ) * α₀)) ≤
@@ -766,7 +768,7 @@ theorem klDiv_paretoBayesMarginal_le {n : ℕ} (hn : 2 ≤ n) {α₀ α₁ u : �
           rw [integral_id_paretoBayesMarginal hu hnα₁]
 
 /-- Vanishing KL divergence of the `Gamma(u, u)` Pareto Bayes marginals as `u ↓ 0` when
-`n α₁ > 1` (`main.tex:626`). -/
+`n α₁ > 1` (`main.tex:437-440`). -/
 theorem tendsto_klDiv_paretoBayesMarginal {n : ℕ} (hn : 2 ≤ n) {α₀ α₁ : ℝ} (hα₀ : 0 < α₀)
     (hα₁ : 0 < α₁) (hnα₁ : 1 < (n : ℝ) * α₁) :
     Tendsto (fun u ↦ klDiv (paretoBayesMarginal u ((n : ℝ) * α₁))

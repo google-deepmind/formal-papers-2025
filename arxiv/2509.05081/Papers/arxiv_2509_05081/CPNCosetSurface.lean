@@ -20,8 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # $\mathbb{CP}^{N-1}$ Coset Section, Deformed $\mathbb{CP}^1$ Soliton Surfaces, and Instantons
 
-Formalizes Sections 5.2.1 (`\label{sec:CPN_as_coset}`, lines 2000–2036), 5.2.2
-(`\label{s:defsolaux}`, lines 2075–2143), and 5.3.1 (lines 2150–2161) of
+Formalizes Sections 5.2.1 (lines 2000–2036), 5.2.2
+(lines 2075–2143), and 5.3.1 (lines 2150–2161) of
 `current_draft.tex` (`arXiv:2509.05081v1`).
 -/
 
@@ -42,7 +42,8 @@ section CPNCosetSection
 variable {n : ℕ}
 
 /-- Local coset representative $A(\phi) \in U(n + 1)$ for $\mathbb{CP}^n$ (lines 2009–2015). -/
-@[expose] def cpnCosetSection (φ : Multiplet (n + 1)) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=
+@[expose]
+def cpnCosetSection (φ : Multiplet (n + 1)) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=
   Matrix.of fun i j ↦
     if i = 0 then if j = 0 then φ 0 else (φ 0 / (‖φ 0‖ : ℂ)) * starRingEnd ℂ (φ j)
     else if j = 0 then φ i
@@ -181,7 +182,8 @@ theorem cpnCosetSection_mem_unitaryGroup {φ : Multiplet (n + 1)}
   Matrix.mem_unitaryGroup_iff'.mpr (cpnCosetSection_conjTranspose_mul_self hunit hφ0)
 
 /-- Coset Maurer–Cartan current $j_\mu = A^\dagger \partial_\mu A$ (Eq. (2020)). -/
-@[expose] def cpnCosetCurrent (μ : Fin 2) (φ : Spacetime2D → Multiplet (n + 1))
+@[expose]
+def cpnCosetCurrent (μ : Fin 2) (φ : Spacetime2D → Multiplet (n + 1))
     (x : Spacetime2D) : Matrix (Fin (n + 1)) (Fin (n + 1)) ℂ :=
   (cpnCosetSection (φ x))ᴴ *
     Matrix.of fun i j ↦ coordDeriv μ (fun y ↦ cpnCosetSection (φ y) i j) x
@@ -502,7 +504,7 @@ theorem cpnCoset_trace_pm {φ : Spacetime2D → Multiplet (n + 1)} {x : Spacetim
   exact ⟨hpp, by rw [hpp, cpnStressTensorPP_eq_inner]; ring, hmm,
     by rw [hmm, cpnStressTensorMM_eq_inner]; ring, hpm⟩
 
-/-- **Case 1 Erratum witness for Eq. (2153)** (`current_draft.tex`, line 2153): on the smooth
+/-- **Counterexample witness for Eq. (2153)** (`current_draft.tex`, line 2153): on the smooth
 unit $n = 1$ multiplet $\phi(x) = (\cos x^0, \sin x^0)$ at $x = 0$,
 $\mathrm{tr}((j_+^{(2)})^2) = -\frac{1}{2} \neq \frac{1}{4} = (D_-\phi)^\dagger (D_+\phi)$. -/
 theorem erratum_eq_2153_counterexample :
@@ -573,7 +575,8 @@ section DeformedCP1SolitonSurface
 variable {n : ℕ}
 
 /-- Eliminated AFSM Lax connection $L_\pm(z)$ (Eq. (2079)). -/
-@[expose] def cpnElimLax (j0p j0m vp vm : Mat n) (E' z : ℂ) (μ : Fin 2) : Mat n :=
+@[expose]
+def cpnElimLax (j0p j0m vp vm : Mat n) (E' z : ℂ) (μ : Fin 2) : Mat n :=
   if μ = 0 then
     -j0p + ((z - 1) / (z + 1)) • vp + (((z + 1) / (z - 1)) * (2 * E' * (vp ^ 2).trace)) • vm
   else
@@ -630,7 +633,8 @@ theorem afSSSMLax_eq_cpnElimLax {S : Type*} (hcompl : IsCompl (G0 n) (G2 n))
     dsimp only [vp, vm]; rw [hz2]; field_simp [hzp, hzm]; ring
 
 /-- Local mixing matrix $\Lambda$ relating the deformed Lax to $E' = 0$ (Eq. (2095)). -/
-@[expose] def cpnLaxLambda (E' : ℂ) (vp vm : Mat n) : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose]
+def cpnLaxLambda (E' : ℂ) (vp vm : Mat n) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![1, 2 * E' * (vp ^ 2).trace; 2 * E' * (vm ^ 2).trace, 1]
 
 theorem cpnLaxLambda_def (E' : ℂ) (vp vm : Mat n) :
@@ -674,7 +678,8 @@ theorem cpnElimLax_proj2_eq_lambda_mul (hcompl : IsCompl (G0 n) (G2 n)) {j0p j0m
       ext a b; simp [smul_eq_mul]; ring
 
 /-- Spectral derivative $\partial_z L_\mu(z)$ of `cpnElimLax`. -/
-@[expose] def cpnElimLaxDerivZ (vp vm : Mat n) (E' z : ℂ) (μ : Fin 2) : Mat n :=
+@[expose]
+def cpnElimLaxDerivZ (vp vm : Mat n) (E' z : ℂ) (μ : Fin 2) : Mat n :=
   if μ = 0 then (2 / (z + 1) ^ 2) • vp - ((2 / (z - 1) ^ 2) * (2 * E' * (vp ^ 2).trace)) • vm
   else -(2 / (z - 1) ^ 2) • vm + ((2 / (z + 1) ^ 2) * (2 * E' * (vm ^ 2).trace)) • vp
 
@@ -737,7 +742,8 @@ theorem cpnElimLaxDerivZ_mem_cpnCosetG2 {vp vm : Mat n} (hvp : vp ∈ G2 n) (hvm
 
 /-- Soliton surface pullback metric
 $g_{\mu\nu} = -\mathrm{tr}((\partial_z L_\mu)(\partial_z L_\nu))$. -/
-@[expose] def cosetPullbackMetric (dLz : Fin 2 → Mat n) : Matrix (Fin 2) (Fin 2) ℂ :=
+@[expose]
+def cosetPullbackMetric (dLz : Fin 2 → Mat n) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun μ ν ↦ -(dLz μ * dLz ν).trace
 
 theorem cosetPullbackMetric_def (dLz : Fin 2 → Mat n) :
@@ -801,12 +807,14 @@ theorem cpnCosetG2_cpnCosetG0_trace_zero {X Y : Mat n} (hX : X ∈ G2 n) (hY : Y
   · rw [hY' k i (by tauto), mul_zero]
 
 /-- Full second fundamental form matrix on the coset soliton surface (Eq. (2118)). -/
-@[expose] def secondFundFormCoset (dmuL : Fin 2 → Fin 2 → Mat n) (L dLz : Fin 2 → Mat n)
+@[expose]
+def secondFundFormCoset (dmuL : Fin 2 → Fin 2 → Mat n) (L dLz : Fin 2 → Mat n)
     (sqComm : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun μ ν ↦ -(((dmuL μ ν + ⁅dLz ν, L μ⁆) * ⁅dLz 0, dLz 1⁆).trace) / sqComm
 
 /-- Reduced second fundamental form matrix on the coset soliton surface (Eq. (2122)). -/
-@[expose] def secondFundFormCosetRed (L2 dLz : Fin 2 → Mat n) (sqComm : ℂ) :
+@[expose]
+def secondFundFormCosetRed (L2 dLz : Fin 2 → Mat n) (sqComm : ℂ) :
     Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun μ ν ↦ -((⁅dLz ν, L2 μ⁆ * ⁅dLz 0, dLz 1⁆).trace) / sqComm
 
@@ -1082,7 +1090,7 @@ theorem cpnDeformedMeanCurvature_eq {vp vm : Mat 1} (hvp : vp ∈ G2 1) (hvm : v
     show (⁅vp, vm⁆ ^ 2).trace = -sqComm0 ^ 2 from by linear_combination hsq0]
   field_simp [hz1, hsq0_ne]; ring
 
-/-- **Case 1 Erratum witness for Eq. (2138)** (`current_draft.tex`, line 2138): for $n = 1$,
+/-- **Counterexample witness for Eq. (2138)** (`current_draft.tex`, line 2138): for $n = 1$,
 $z = 0$, $E' = 0$ ($\Lambda = 1$), $v_+ = \begin{pmatrix} 0 & 1 \\ -1 & 0 \end{pmatrix}$, and
 $v_- = \begin{pmatrix} 0 & 1+i \\ -1+i & 0 \end{pmatrix}$, taking $\mathrm{sqComm} = 8\sqrt{2}$
 gives $K = -\frac{1}{2}$ and $H = +\frac{1}{\sqrt{2}} \neq -\frac{1}{\sqrt{2}}$. -/

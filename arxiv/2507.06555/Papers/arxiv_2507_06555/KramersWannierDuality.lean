@@ -201,11 +201,14 @@ $\widehat{U} \mapsto \widehat{U} - \nabla g$. -/
     [AddCommGroup H] (w : HypercubicCell D L (q + 1) → H → ℂ)
     (g M_hat : HypercubicCell D L q → H) (U_hat : HypercubicCell D L (q + 1) → H) :
     gaugedDualWeight w (M_hat + g) (U_hat - cobdry g) = gaugedDualWeight w M_hat U_hat := by
-  simp only [gaugedDualWeight_def]
+  rw [gaugedDualWeight_def w (M_hat + g) (U_hat - cobdry g), gaugedDualWeight_def w M_hat U_hat]
   exact prod_congr rfl fun d _ ↦ by congr 1; simp only [map_add, Pi.sub_apply, Pi.add_apply]; abel
 theorem cobdry_sub_cobdry_eq_zero_iff {D L q : ℕ} [NeZero L] {H : Type*} [AddCommGroup H]
     (U_hat : HypercubicCell D L (q + 1) → H) (g : HypercubicCell D L q → H) :
-    cobdry (U_hat - cobdry g) = 0 ↔ cobdry U_hat = 0 := by simp [map_sub, cobdry_cobdry_eq_zero]
+    cobdry (U_hat - cobdry g) = 0 ↔ cobdry U_hat = 0 := by
+  have hsub : cobdry (U_hat - cobdry g) = cobdry U_hat := by
+    rw [map_sub, cobdry_cobdry_eq_zero, sub_zero]
+  rw [hsub]
 /-- Normalized partition function $Z_{/H}^{(q)}$ of the gauged dual $q$-form theory. -/
 noncomputable def gaugedDualPartitionFun (D L q : ℕ) [NeZero L] (H : Type*) [AddCommGroup H]
     [Fintype H] (w : HypercubicCell D L (q + 1) → H → ℂ) : ℂ := ((Fintype.card H : ℂ)⁻¹ ^
@@ -275,7 +278,8 @@ theorem dualWilsonSurface_topological_of_cobdry_eq_zero {D L q : ℕ} [NeZero L]
   have hψ0 : ψ = 0 := AddChar.circleEquivComplex.injective (by
     simp only [ψ, map_sum, map_zsmul, AddEquiv.apply_symm_apply, map_zero]
     rw [← sum_smul_cobdry_eq_sum_bdry_smul, hU]; simp)
-  rw [wilsonSurface_add, show wilsonSurface (fun d ↦ AddChar.circleEquivComplex.symm (U_hat d) g)
+  rw [wilsonSurface_add _ C (bdry B),
+    show wilsonSurface (fun d ↦ AddChar.circleEquivComplex.symm (U_hat d) g)
       (bdry B) = ψ g by simp [wilsonSurface_def, ψ, AddChar.sum_apply], hψ0]; simp
 /-- Every flat dual connection $\nabla \widehat{U} = 0$ defines a `IsFlatCochain` for
 `AddChar.doubleDualEquiv`. -/
@@ -291,7 +295,7 @@ theorem dualWilsonSurface_doubleDual {D L q : ℕ} [NeZero L] {G : Type*} [AddCo
     (C : HypercubicCell D L (q + 1) → ℤ) (g : G) :
     ((wilsonSurface (fun d ↦ AddChar.circleEquivComplex.symm (U_hat d) g) C : Circle) : ℂ) =
       ∏ d : HypercubicCell D L (q + 1), (AddChar.doubleDualEquiv g (U_hat d)) ^ C d := by
-  rw [wilsonSurface_def]
+  rw [wilsonSurface_def (fun d ↦ AddChar.circleEquivComplex.symm (U_hat d) g) C]
   exact (map_prod Circle.coeHom _ univ).trans (prod_congr rfl fun d _ ↦ by rw [map_zpow]; rfl)
 
 /-! ### 3. U(1) Finite-Volume Fourier Duality -/
@@ -591,33 +595,33 @@ theorem gaussian_fourier_integral {ι : Type*} [Fintype ι] [DecidableEq ι]
         Ring.inverse_eq_inv'], mul_inv, ← Real.rpow_neg (by positivity), Real.inv_rpow hdet.le,
         inv_inv]; congr 2; ring]
   simp only [inner_zero_right, Complex.ofReal_zero, zero_mul, zero_sub, neg_div]
-/-- 3D compact $\mathrm{U}(1)$ monopole-gas Gaussian integration for `A.PosDef`. -/
-theorem latticeMonopoleGas_gaussian {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A : Matrix ι ι ℝ} (hA : A.PosDef) {β : ℝ} (hβ : 0 < β) (n : ι → ℤ) :
+/-- 3D compact $\mathrm{U}(1)$ monopole-gas Gaussian integration for `A.PosDef` with arbitrary
+real-valued charge density `n : ι → ℝ`. -/
+theorem latticeMonopoleGas_gaussian_real {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A : Matrix ι ι ℝ} (hA : A.PosDef) {β : ℝ} (hβ : 0 < β) (n : ι → ℝ) :
     ((Real.sqrt (2 * Real.pi / β)) ^ Fintype.card ι : ℂ) *
         ∫ φ : EuclideanSpace ℝ ι,
           Complex.exp (-((2 * Real.pi ^ 2 / β : ℝ) : ℂ) * (⟪φ, A.toEuclideanLin φ⟫ : ℂ) +
             2 * Real.pi * Complex.I * ∑ i : ι, (n i : ℂ) * (φ i : ℂ)) =
       ((A.det ^ (-(1 : ℝ) / 2) : ℝ) : ℂ) *
         Complex.exp (-((β / 2 : ℝ) : ℂ) *
-          (((fun i ↦ (n i : ℝ)) ⬝ᵥ A⁻¹ *ᵥ (fun i ↦ (n i : ℝ)) : ℝ) : ℂ)) := by
+          ((n ⬝ᵥ A⁻¹ *ᵥ n : ℝ) : ℂ)) := by
   let c : ℝ := 4 * Real.pi ^ 2 / β; have hc : 0 < c := by positivity
-  let t : EuclideanSpace ℝ ι := WithLp.toLp 2 (fun i ↦ 2 * Real.pi * (n i : ℝ))
+  let t : EuclideanSpace ℝ ι := WithLp.toLp 2 (fun i ↦ 2 * Real.pi * n i)
   have hlin φ : -(⟪φ, (c • A).toEuclideanLin φ⟫ / 2 : ℂ) + (⟪φ, t⟫ : ℂ) * Complex.I =
       -((2 * Real.pi ^ 2 / β : ℝ) : ℂ) * (⟪φ, A.toEuclideanLin φ⟫ : ℂ) +
         2 * Real.pi * Complex.I * ∑ i, (n i : ℂ) * (φ i : ℂ) := by
     rw [show ⟪φ, (c • A).toEuclideanLin φ⟫ = c * ⟪φ, A.toEuclideanLin φ⟫ by
         simp [Matrix.toLpLin_apply, map_smul, inner_smul_right],
-      show ⟪φ, t⟫ = 2 * Real.pi * ∑ i, (n i : ℝ) * φ i by
+      show ⟪φ, t⟫ = 2 * Real.pi * ∑ i, n i * φ i by
         simp only [t, PiLp.inner_apply, RCLike.inner_apply, conj_trivial, mul_sum]
         exact sum_congr rfl fun i _ ↦ by ring]; push_cast [c]; ring
   have hgauss := gaussian_fourier_integral (hA.smul hc) t; simp_rw [hlin] at hgauss; rw [hgauss]
-  have hquad : (t ⬝ᵥ (c • A)⁻¹ *ᵥ t : ℝ) / 2 =
-      (β / 2) * ((fun i ↦ (n i : ℝ)) ⬝ᵥ A⁻¹ *ᵥ (fun i ↦ (n i : ℝ))) := by
+  have hquad : (t ⬝ᵥ (c • A)⁻¹ *ᵥ t : ℝ) / 2 = (β / 2) * (n ⬝ᵥ A⁻¹ *ᵥ n) := by
     let _ := invertibleOfNonzero hc.ne'
     rw [show (c • A)⁻¹ = c⁻¹ • A⁻¹ by
         simpa [invOf_eq_inv] using Matrix.inv_smul A c hA.det_pos.ne'.isUnit,
-      show (⇑t : ι → ℝ) = (2 * Real.pi) • (fun i ↦ (n i : ℝ)) from rfl,
+      show (⇑t : ι → ℝ) = (2 * Real.pi) • n from rfl,
       Matrix.smul_mulVec, Matrix.mulVec_smul, dotProduct_smul, smul_dotProduct, dotProduct_smul,
       smul_eq_mul, smul_eq_mul, smul_eq_mul, ← show c⁻¹ * (2 * Real.pi * (2 * Real.pi)) / 2 =
         β / 2 by dsimp only [c]; field_simp [Real.pi_ne_zero, hβ.ne']; norm_num]; ring
@@ -631,8 +635,19 @@ theorem latticeMonopoleGas_gaussian {ι : Type*} [Fintype ι] [DecidableEq ι]
       ← Real.mul_rpow (by positivity) (by positivity), show 2 * Real.pi / β * (2 * Real.pi) *
         c⁻¹ = 1 by dsimp only [c]; field_simp; norm_num, Real.one_rpow, one_mul]
   rw [← Complex.ofReal_pow, ← mul_assoc, ← Complex.ofReal_mul, hpref]; congr 2
-  rw [← Complex.ofReal_neg, show -(t.ofLp ⬝ᵥ (c • A)⁻¹ *ᵥ t.ofLp) = -(β * ((fun i ↦
-    (n i : ℝ)) ⬝ᵥ A⁻¹ *ᵥ (fun i ↦ (n i : ℝ)))) by linarith [hquad]]; push_cast; ring
+  rw [← Complex.ofReal_neg, show -(t.ofLp ⬝ᵥ (c • A)⁻¹ *ᵥ t.ofLp) = -(β * (n ⬝ᵥ A⁻¹ *ᵥ n)) by
+    linarith [hquad]]; push_cast; ring
+/-- 3D compact $\mathrm{U}(1)$ monopole-gas Gaussian integration for `A.PosDef`. -/
+theorem latticeMonopoleGas_gaussian {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {A : Matrix ι ι ℝ} (hA : A.PosDef) {β : ℝ} (hβ : 0 < β) (n : ι → ℤ) :
+    ((Real.sqrt (2 * Real.pi / β)) ^ Fintype.card ι : ℂ) *
+        ∫ φ : EuclideanSpace ℝ ι,
+          Complex.exp (-((2 * Real.pi ^ 2 / β : ℝ) : ℂ) * (⟪φ, A.toEuclideanLin φ⟫ : ℂ) +
+            2 * Real.pi * Complex.I * ∑ i : ι, (n i : ℂ) * (φ i : ℂ)) =
+      ((A.det ^ (-(1 : ℝ) / 2) : ℝ) : ℂ) *
+        Complex.exp (-((β / 2 : ℝ) : ℂ) *
+          (((fun i ↦ (n i : ℝ)) ⬝ᵥ A⁻¹ *ᵥ (fun i ↦ (n i : ℝ)) : ℝ) : ℂ)) :=
+  latticeMonopoleGas_gaussian_real hA hβ (fun i ↦ (n i : ℝ))
 /-- 3D massive lattice Laplacian specialization of `latticeMonopoleGas_gaussian`. -/
 theorem latticeMonopoleGas_3d_massive (L : ℕ) [NeZero L] {m β : ℝ} (hm : m ≠ 0) (hβ : 0 < β)
     (n : HypercubicCell 3 L 0 → ℤ) : ((Real.sqrt (2 * Real.pi / β)) ^ Fintype.card
@@ -645,4 +660,416 @@ theorem latticeMonopoleGas_3d_massive (L : ℕ) [NeZero L] {m β : ℝ} (hm : m 
           (((fun i ↦ (n i : ℝ)) ⬝ᵥ (m ^ 2 • (1 : Matrix (HypercubicCell 3 L 0)
             (HypercubicCell 3 L 0) ℝ) + latticeLaplacian 3 L)⁻¹ *ᵥ (fun i ↦ (n i : ℝ)) : ℝ) :
             ℂ)) := latticeMonopoleGas_gaussian (latticeLaplacian_add_mass_posDef 3 L hm) hβ n
+
+private lemma cobdry_cell1_eq {D L : ℕ} [NeZero L] (φ : HypercubicCell D L 0 → ℝ)
+    (x : Fin D → ZMod L) (μ : Fin D) :
+    cobdry φ ⟨x, {μ}, card_singleton μ⟩ =
+      φ ⟨x, ∅, card_empty⟩ - φ ⟨x + unitVec D L μ, ∅, card_empty⟩ := by
+  let e : HypercubicCell D L 0 ≃ (Fin D → ZMod L) :=
+    ⟨fun c ↦ c.pos, fun p ↦ ⟨p, ∅, card_empty⟩, fun c ↦ HypercubicCell.ext rfl
+      (card_eq_zero.mp c.card_eq).symm, fun _ ↦ rfl⟩
+  rw [cobdry_apply, ← Equiv.sum_comp e.symm]
+  have hdir : dirRank ({μ} : Finset (Fin D)) μ = 0 := by
+    rw [dirRank_def, card_eq_zero, filter_eq_empty_iff]
+    intro ν hν
+    rw [mem_singleton.mp hν]
+    exact lt_irrefl μ
+  have hterm (y : Fin D → ZMod L) :
+      inc ⟨x, {μ}, card_singleton μ⟩ (e.symm y) • φ (e.symm y) =
+        ((if x = y then (1 : ℝ) else 0) - if x + unitVec D L μ = y then 1 else 0) *
+          φ ⟨y, ∅, card_empty⟩ := by
+    rw [inc_eq_of_mem_erase _ _ (mem_singleton_self μ) (erase_singleton μ).symm, hdir, pow_zero,
+      one_mul, zsmul_eq_mul]
+    simp only [e, Equiv.coe_fn_symm_mk, Int.cast_sub, Int.cast_ite, Int.cast_one, Int.cast_zero,
+      eq_comm]
+  simp_rw [hterm, sub_mul, sum_sub_distrib, ite_mul, one_mul, zero_mul, sum_ite_eq]
+  simp only [mem_univ, ↓reduceIte]
+
+/-- Kernel of the massless finite-torus lattice Laplacian `latticeLaplacian D L`:
+`φ ⬝ᵥ (-Δ) φ = 0` iff `φ` is constant on the periodic torus `(ℤ/Lℤ)^D`. -/
+theorem latticeLaplacian_ker_eq_const (D L : ℕ) [NeZero L] (φ : HypercubicCell D L 0 → ℝ) :
+    φ ⬝ᵥ (latticeLaplacian D L).mulVec φ = 0 ↔ ∀ x y : HypercubicCell D L 0, φ x = φ y := by
+  rw [latticeLaplacian_dotProduct_mulVec]
+  constructor
+  · intro hsum
+    have hcb : ∀ c₁ : HypercubicCell D L 1, cobdry φ c₁ = 0 := fun c₁ ↦ by
+      have hsq : (cobdry φ c₁) ^ 2 = 0 :=
+        (sum_eq_zero_iff_of_nonneg fun _ _ ↦ sq_nonneg _).mp hsum c₁ (mem_univ c₁)
+      exact sq_eq_zero_iff.mp hsq
+    have hstep (p : Fin D → ZMod L) (μ : Fin D) :
+        φ ⟨p + unitVec D L μ, ∅, card_empty⟩ = φ ⟨p, ∅, card_empty⟩ := by
+      have h0 := hcb ⟨p, {μ}, card_singleton μ⟩
+      rw [cobdry_cell1_eq] at h0
+      linarith
+    have hnat (k : ℕ) (p : Fin D → ZMod L) (μ : Fin D) :
+        φ ⟨p + k • unitVec D L μ, ∅, card_empty⟩ = φ ⟨p, ∅, card_empty⟩ := by
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        rw [add_nsmul, one_nsmul, ← add_assoc, hstep, ih]
+    have hset (s : Finset (Fin D)) (p q : Fin D → ZMod L) :
+        φ ⟨fun ν ↦ if ν ∈ s then q ν else p ν, ∅, card_empty⟩ = φ ⟨p, ∅, card_empty⟩ := by
+      induction s using Finset.induction_on with
+      | empty => simp
+      | @insert μ s hμ ih =>
+        let r : Fin D → ZMod L := fun ν ↦ if ν ∈ s then q ν else p ν
+        have heq : (fun ν ↦ if ν ∈ insert μ s then q ν else p ν) =
+            r + (q μ - p μ).val • unitVec D L μ := by
+          ext ν
+          by_cases hν : ν = μ
+          · subst hν
+            rw [Pi.add_apply, Pi.smul_apply, unitVec_self, nsmul_one, ZMod.natCast_zmod_val]
+            simp [r, hμ]
+          · simp [r, hν, unitVec_ne]
+        rw [heq]
+        exact (hnat (q μ - p μ).val r μ).trans ih
+    intro x y
+    have hx : x = ⟨x.pos, ∅, card_empty⟩ := HypercubicCell.ext rfl (card_eq_zero.mp x.card_eq)
+    have hy : y = ⟨y.pos, ∅, card_empty⟩ := HypercubicCell.ext rfl (card_eq_zero.mp y.card_eq)
+    rw [hx, hy]
+    simpa using (hset univ x.pos y.pos).symm
+  · intro hconst
+    refine sum_eq_zero fun c₁ _ ↦ ?_
+    obtain ⟨μ, hμ⟩ := Finset.card_eq_one.mp c₁.card_eq
+    have hc₁ : c₁ = ⟨c₁.pos, {μ}, card_singleton μ⟩ := HypercubicCell.ext rfl hμ
+    rw [hc₁, cobdry_cell1_eq, hconst ⟨c₁.pos, ∅, card_empty⟩ ⟨c₁.pos + unitVec D L μ, ∅,
+      card_empty⟩, sub_self, sq, mul_zero]
+
+/-- Orthogonal complement `(ker Δ)^⊥ = { φ | ∑ x, φ x = 0 }` of the constant zero mode on the
+finite torus `(ℤ/Lℤ)^D`. -/
+def zeroMeanSubspace (D L : ℕ) [NeZero L] :
+    Submodule ℝ (EuclideanSpace ℝ (HypercubicCell D L 0)) where
+  carrier := { φ | ∑ x : HypercubicCell D L 0, φ x = 0 }
+  add_mem' {φ ψ} hφ hψ := by
+    change ∑ x : HypercubicCell D L 0, (φ + ψ) x = 0
+    simp only [PiLp.add_apply, sum_add_distrib]
+    change ∑ x, φ x + ∑ x, ψ x = 0
+    rw [show ∑ x, φ x = 0 from hφ, show ∑ x, ψ x = 0 from hψ, add_zero]
+  zero_mem' := by simp
+  smul_mem' c {φ} hφ := by
+    change ∑ x : HypercubicCell D L 0, (c • φ) x = 0
+    simp only [PiLp.smul_apply, smul_eq_mul, ← Finset.mul_sum]
+    change c * ∑ x, φ x = 0
+    rw [show ∑ x, φ x = 0 from hφ, mul_zero]
+
+lemma mem_zeroMeanSubspace_iff {D L : ℕ} [NeZero L]
+    (φ : EuclideanSpace ℝ (HypercubicCell D L 0)) :
+    φ ∈ zeroMeanSubspace D L ↔ ∑ x : HypercubicCell D L 0, φ x = 0 := Iff.rfl
+
+/-- Dimension of the zero-mean subspace `(ker Δ)^⊥` on `(ℤ/Lℤ)^D`: `L ^ D - 1`. -/
+theorem zeroMeanSubspace_finrank (D L : ℕ) [NeZero L] :
+    Module.finrank ℝ (zeroMeanSubspace D L) = L ^ D - 1 := by
+  let sumMap : EuclideanSpace ℝ (HypercubicCell D L 0) →ₗ[ℝ] ℝ :=
+    { toFun := fun φ ↦ ∑ x, φ x
+      map_add' := fun φ ψ ↦ by
+        simp only [PiLp.add_apply, sum_add_distrib]
+      map_smul' := fun c φ ↦ by
+        simp only [PiLp.smul_apply, smul_eq_mul, ← Finset.mul_sum, RingHom.id_apply] }
+  have hker : zeroMeanSubspace D L = LinearMap.ker sumMap := rfl
+  have hcard : Fintype.card (HypercubicCell D L 0) = L ^ D := by
+    rw [card_hypercubicCell_eq, Nat.choose_zero_right, mul_one]
+  have hpos : 0 < (Fintype.card (HypercubicCell D L 0) : ℝ) := by
+    rw [hcard, Nat.cast_pow]; exact pow_pos (Nat.cast_pos.mpr (NeZero.pos L)) D
+  have hsurj : Function.Surjective sumMap := fun r ↦ by
+    refine ⟨(r / (Fintype.card (HypercubicCell D L 0) : ℝ)) •
+      WithLp.toLp 2 (fun _ ↦ (1 : ℝ)), ?_⟩
+    simp only [sumMap, LinearMap.coe_mk, AddHom.coe_mk, PiLp.smul_apply, smul_eq_mul,
+      mul_one, sum_const, card_univ, nsmul_eq_mul]
+    field_simp [hpos.ne']
+  have hr := LinearMap.finrank_range_add_finrank_ker sumMap
+  rw [LinearMap.range_eq_top.mpr hsurj, finrank_top, Module.finrank_self,
+    finrank_euclideanSpace, hcard, ← hker] at hr
+  omega
+
+/-- Restriction of the massless lattice Laplacian `latticeLaplacian D L` to an orthonormal basis `b`
+of the zero-mean orthogonal complement `zeroMeanSubspace D L = (ker Δ)^⊥`. -/
+noncomputable def zeroMeanLaplacianMatrix (D L : ℕ) [NeZero L] {ι : Type*} [Fintype ι]
+    (b : OrthonormalBasis ι ℝ (zeroMeanSubspace D L)) : Matrix ι ι ℝ :=
+  fun i j ↦ ⟪(b i : EuclideanSpace ℝ (HypercubicCell D L 0)),
+    (latticeLaplacian D L).toEuclideanLin (b j : EuclideanSpace ℝ (HypercubicCell D L 0))⟫
+
+/-- The massless lattice Laplacian restricted to `zeroMeanSubspace D L = (ker Δ)^⊥` is strictly
+positive definite (`PosDef`) with zero mass regulator (`m = 0`). -/
+theorem zeroMeanLaplacianMatrix_posDef (D L : ℕ) [NeZero L] {ι : Type*} [Fintype ι]
+    (b : OrthonormalBasis ι ℝ (zeroMeanSubspace D L)) :
+    (zeroMeanLaplacianMatrix D L b).PosDef := by
+  classical
+  let A := latticeLaplacian D L
+  have hsymm (x y : EuclideanSpace ℝ (HypercubicCell D L 0)) :
+      ⟪x, A.toEuclideanLin y⟫ = ⟪y, A.toEuclideanLin x⟫ := by
+    have hHerm : A.IsHermitian := (latticeLaplacian_posSemidef D L).isHermitian
+    have hAT : Aᵀ = A := by simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using hHerm.eq
+    have hin (u v : EuclideanSpace ℝ (HypercubicCell D L 0)) :
+        ⟪u, A.toEuclideanLin v⟫ = u.ofLp ⬝ᵥ A.mulVec v.ofLp := by
+      simp [PiLp.inner_apply, RCLike.inner_apply, Matrix.toLpLin_apply, dotProduct, mul_comm]
+    rw [hin, hin, Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hAT, dotProduct_comm]
+  rw [Matrix.posDef_iff_dotProduct_mulVec]
+  refine ⟨?_, fun z hz ↦ ?_⟩
+  · ext i j
+    exact hsymm (b j : EuclideanSpace ℝ (HypercubicCell D L 0))
+      (b i : EuclideanSpace ℝ (HypercubicCell D L 0))
+  · let φ₀ : zeroMeanSubspace D L := ∑ i : ι, z i • b i
+    let φ : EuclideanSpace ℝ (HypercubicCell D L 0) := φ₀
+    have hquad : star z ⬝ᵥ (zeroMeanLaplacianMatrix D L b).mulVec z =
+        φ.ofLp ⬝ᵥ A.mulVec φ.ofLp := by
+      rw [star_trivial]
+      have hφ : φ = ∑ i : ι, z i • (b i : EuclideanSpace ℝ (HypercubicCell D L 0)) := by
+        simp [φ, φ₀]
+      calc z ⬝ᵥ (zeroMeanLaplacianMatrix D L b).mulVec z
+          = ∑ i : ι, ∑ j : ι, z i * (zeroMeanLaplacianMatrix D L b i j * z j) := by
+              simp [dotProduct, Matrix.mulVec, Finset.mul_sum]
+        _ = ∑ i : ι, ∑ j : ι, ⟪z i • (b i : EuclideanSpace ℝ (HypercubicCell D L 0)),
+              A.toEuclideanLin (z j • (b j : EuclideanSpace ℝ (HypercubicCell D L 0)))⟫ := by
+              refine sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ ?_
+              rw [map_smul, inner_smul_left, inner_smul_right, conj_trivial]
+              dsimp only [zeroMeanLaplacianMatrix]; ring
+        _ = ⟪φ, A.toEuclideanLin φ⟫ := by
+              rw [hφ, sum_inner]
+              refine sum_congr rfl fun i _ ↦ ?_
+              rw [map_sum, inner_sum]
+        _ = φ.ofLp ⬝ᵥ A.mulVec φ.ofLp := by
+              simp [PiLp.inner_apply, RCLike.inner_apply, Matrix.toLpLin_apply, dotProduct,
+                mul_comm]
+    have hnonneg : 0 ≤ φ.ofLp ⬝ᵥ A.mulVec φ.ofLp := by
+      rw [latticeLaplacian_dotProduct_mulVec]
+      exact sum_nonneg fun _ _ ↦ sq_nonneg _
+    rw [hquad]
+    refine lt_of_le_of_ne hnonneg (fun hzero ↦ ?_)
+    have hconst := (latticeLaplacian_ker_eq_const D L φ.ofLp).mp hzero.symm
+    have hmean : ∑ x : HypercubicCell D L 0, φ x = 0 := φ₀.2
+    let x₀ : HypercubicCell D L 0 := ⟨0, ∅, card_empty⟩
+    have hsum_eq : ∑ x : HypercubicCell D L 0, φ x =
+        (Fintype.card (HypercubicCell D L 0) : ℝ) * φ x₀ := by
+      rw [sum_congr rfl fun x _ ↦ hconst x x₀, sum_const, card_univ, nsmul_eq_mul]
+    have hcard_pos : (0 : ℝ) < Fintype.card (HypercubicCell D L 0) := by
+      rw [card_hypercubicCell_eq, Nat.choose_zero_right, mul_one]
+      exact Nat.cast_pos.mpr (pow_pos (NeZero.pos L) D)
+    have hx₀ : φ x₀ = 0 := (mul_eq_zero.mp (hsum_eq.symm.trans hmean)).resolve_left hcard_pos.ne'
+    have hφ_zero : φ = 0 := by
+      ext x
+      exact (hconst x x₀).trans hx₀
+    have hφ₀_zero : φ₀ = 0 := Subtype.ext hφ_zero
+    have hcomb := congrArg b.repr hφ₀_zero
+    have hz_zero : z = 0 := funext fun i ↦ by
+      have hi := congrArg (fun v ↦ v i) hcomb
+      simpa [φ₀, map_sum, map_smul, b.repr_self, Pi.single_apply] using hi
+    exact hz hz_zero
+
+/-- Exact massless 3D compact $\mathrm{U}(1)$ monopole-gas Gaussian integration on the zero-mean
+orthogonal complement `(ker Δ)^⊥` (`zeroMeanSubspace 3 L`), with zero mass regulator (`m = 0`). -/
+theorem latticeMonopoleGas_3d_massless (L : ℕ) [NeZero L] {β : ℝ} (hβ : 0 < β)
+    {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : OrthonormalBasis ι ℝ (zeroMeanSubspace 3 L))
+    (n : HypercubicCell 3 L 0 → ℤ) :
+    let n₀ : ι → ℝ := fun i ↦ ⟪(b i : EuclideanSpace ℝ (HypercubicCell 3 L 0)),
+      WithLp.toLp 2 (fun x ↦ (n x : ℝ))⟫
+    let A₀ := zeroMeanLaplacianMatrix 3 L b
+    ((Real.sqrt (2 * Real.pi / β)) ^ Fintype.card ι : ℂ) *
+        ∫ c : EuclideanSpace ℝ ι,
+          Complex.exp (-((2 * Real.pi ^ 2 / β : ℝ) : ℂ) *
+            (⟪(∑ i : ι, c i • (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0))),
+              (latticeLaplacian 3 L).toEuclideanLin
+                (∑ i : ι, c i • (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0)))⟫ : ℂ) +
+            2 * Real.pi * Complex.I *
+              ∑ x : HypercubicCell 3 L 0, (n x : ℂ) *
+                ((∑ i : ι, c i • (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0))) x : ℂ)) =
+      ((A₀.det ^ (-(1 : ℝ) / 2) : ℝ) : ℂ) *
+        Complex.exp (-((β / 2 : ℝ) : ℂ) * ((n₀ ⬝ᵥ A₀⁻¹ *ᵥ n₀ : ℝ) : ℂ)) := by
+  intro n₀ A₀
+  have hpos : A₀.PosDef := zeroMeanLaplacianMatrix_posDef 3 L b
+  have hgauss := latticeMonopoleGas_gaussian_real hpos hβ n₀
+  refine (congrArg (((Real.sqrt (2 * Real.pi / β)) ^ Fintype.card ι : ℂ) * ·)
+    (integral_congr_ae (ae_of_all _ fun c ↦ ?_))).trans hgauss
+  dsimp only
+  have hlap : ⟪∑ i : ι, c i • (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0)),
+      (latticeLaplacian 3 L).toEuclideanLin
+        (∑ i : ι, c i • (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0)))⟫ =
+      ⟪c, A₀.toEuclideanLin c⟫ := by
+    rw [sum_inner]
+    calc ∑ i : ι, ⟪c i • (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0)),
+          (latticeLaplacian 3 L).toEuclideanLin
+            (∑ j : ι, c j • (b j : EuclideanSpace ℝ (HypercubicCell 3 L 0)))⟫
+        = ∑ i : ι, c i * ∑ j : ι, A₀ i j * c j := by
+            refine sum_congr rfl fun i _ ↦ ?_
+            simp_rw [map_sum, map_smul, inner_sum, inner_smul_left, inner_smul_right,
+              conj_trivial, Finset.mul_sum]
+            refine sum_congr rfl fun j _ ↦ ?_
+            dsimp only [A₀, zeroMeanLaplacianMatrix]; ring
+      _ = ⟪c, A₀.toEuclideanLin c⟫ := by
+            simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Matrix.toLpLin_apply,
+              Matrix.mulVec, dotProduct]
+            refine sum_congr rfl fun i _ ↦ ?_
+            rw [mul_comm (∑ j, A₀ i j * c.ofLp j)]
+  have hcharge : ∑ x : HypercubicCell 3 L 0, (n x : ℂ) *
+        ((∑ i : ι, c i • (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0))) x : ℂ) =
+      ∑ i : ι, (n₀ i : ℂ) * (c i : ℂ) := by
+    have hreal : ∑ x : HypercubicCell 3 L 0, (n x : ℝ) *
+          (∑ i : ι, c i • (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0))) x =
+        ∑ i : ι, n₀ i * c i := by
+      have hcoord (x : HypercubicCell 3 L 0) :
+          (∑ i : ι, c i • (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0))) x =
+            ∑ i : ι, c i * (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0)) x := by
+        simp only [WithLp.ofLp_sum, WithLp.ofLp_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+      simp_rw [hcoord, Finset.mul_sum]
+      rw [Finset.sum_comm]
+      refine sum_congr rfl fun i _ ↦ ?_
+      have hi : n₀ i = ∑ x : HypercubicCell 3 L 0,
+          (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0)) x * (n x : ℝ) := by
+        simp [n₀, PiLp.inner_apply, RCLike.inner_apply, conj_trivial, mul_comm]
+      rw [hi, Finset.sum_mul]
+      exact sum_congr rfl fun x _ ↦ by ring
+    exact_mod_cast hreal
+  rw [hlap, hcharge]
+
+/-- Canonical massless 3D monopole-gas Gaussian integration on `zeroMeanSubspace 3 L` using
+`stdOrthonormalBasis ℝ (zeroMeanSubspace 3 L)` (dimension `L ^ 3 - 1`, zero mass regulator). -/
+theorem latticeMonopoleGas_3d_massless_canonical (L : ℕ) [NeZero L] {β : ℝ} (hβ : 0 < β)
+    (n : HypercubicCell 3 L 0 → ℤ) :
+    let b := stdOrthonormalBasis ℝ (zeroMeanSubspace 3 L)
+    let n₀ : Fin (Module.finrank ℝ (zeroMeanSubspace 3 L)) → ℝ := fun i ↦
+      ⟪(b i : EuclideanSpace ℝ (HypercubicCell 3 L 0)), WithLp.toLp 2 (fun x ↦ (n x : ℝ))⟫
+    let A₀ := zeroMeanLaplacianMatrix 3 L b
+    ((Real.sqrt (2 * Real.pi / β)) ^ (L ^ 3 - 1) : ℂ) *
+        ∫ c : EuclideanSpace ℝ (Fin (Module.finrank ℝ (zeroMeanSubspace 3 L))),
+          Complex.exp (-((2 * Real.pi ^ 2 / β : ℝ) : ℂ) *
+            (⟪(∑ i, c i • (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0))),
+              (latticeLaplacian 3 L).toEuclideanLin
+                (∑ i, c i • (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0)))⟫ : ℂ) +
+            2 * Real.pi * Complex.I *
+              ∑ x : HypercubicCell 3 L 0, (n x : ℂ) *
+                ((∑ i, c i • (b i : EuclideanSpace ℝ (HypercubicCell 3 L 0))) x : ℂ)) =
+      ((A₀.det ^ (-(1 : ℝ) / 2) : ℝ) : ℂ) *
+        Complex.exp (-((β / 2 : ℝ) : ℂ) * ((n₀ ⬝ᵥ A₀⁻¹ *ᵥ n₀ : ℝ) : ℂ)) := by
+  intro b n₀ A₀
+  have hcard : Fintype.card (Fin (Module.finrank ℝ (zeroMeanSubspace 3 L))) = L ^ 3 - 1 := by
+    rw [Fintype.card_fin, zeroMeanSubspace_finrank 3 L]
+  rw [← hcard]
+  exact latticeMonopoleGas_3d_massless L hβ b n
+
+/-- Divergence of the unregulated (`m = 0`) full-torus 3D monopole-gas Gaussian integrand:
+invariance under constant zero-mode shifts `φ ↦ φ + c • 1` makes the full-space integral
+non-integrable on `EuclideanSpace ℝ (HypercubicCell 3 L 0)`. -/
+theorem latticeMonopoleGas_3d_zeroMode_not_integrable (L : ℕ) [NeZero L] (β : ℝ)
+    (n : HypercubicCell 3 L 0 → ℤ) :
+    ¬ Integrable (fun φ : EuclideanSpace ℝ (HypercubicCell 3 L 0) ↦
+      Complex.exp (-((2 * Real.pi ^ 2 / β : ℝ) : ℂ) *
+        (⟪φ, (latticeLaplacian 3 L).toEuclideanLin φ⟫ : ℂ) +
+        2 * Real.pi * Complex.I * ∑ i : HypercubicCell 3 L 0, (n i : ℂ) * (φ i : ℂ))) := by
+  intro hint
+  let f : EuclideanSpace ℝ (HypercubicCell 3 L 0) → ℂ := fun φ ↦
+    Complex.exp (-((2 * Real.pi ^ 2 / β : ℝ) : ℂ) *
+      (⟪φ, (latticeLaplacian 3 L).toEuclideanLin φ⟫ : ℂ) +
+      2 * Real.pi * Complex.I * ∑ i : HypercubicCell 3 L 0, (n i : ℂ) * (φ i : ℂ))
+  let ones : EuclideanSpace ℝ (HypercubicCell 3 L 0) := WithLp.toLp 2 (fun _ ↦ 1)
+  have hones_norm : 1 ≤ ‖ones‖ := by
+    have hcard : (1 : ℝ) ≤ Fintype.card (HypercubicCell 3 L 0) := by
+      rw [card_hypercubicCell_eq, Nat.choose_zero_right, mul_one]
+      exact_mod_cast Nat.succ_le_of_lt (pow_pos (NeZero.pos L) 3)
+    rw [EuclideanSpace.norm_eq]
+    simpa [ones, Real.one_le_sqrt, sum_const, card_univ] using hcard
+  have hshift_norm (φ : EuclideanSpace ℝ (HypercubicCell 3 L 0)) (c : ℝ) :
+      ‖f (φ + c • ones)‖ = ‖f φ‖ := by
+    have hfnorm (ψ : EuclideanSpace ℝ (HypercubicCell 3 L 0)) :
+        ‖f ψ‖ = Real.exp (-(2 * Real.pi ^ 2 / β) *
+          ⟪ψ, (latticeLaplacian 3 L).toEuclideanLin ψ⟫) := by
+      rw [Complex.norm_exp]; congr 1
+      have hre : (2 * Real.pi * Complex.I * ∑ i : HypercubicCell 3 L 0, (n i : ℂ) * (ψ i : ℂ)).re =
+          0 := by
+        have hsum : (∑ i : HypercubicCell 3 L 0, (n i : ℂ) * (ψ i : ℂ)) =
+            ((∑ i : HypercubicCell 3 L 0, (n i : ℝ) * ψ i : ℝ) : ℂ) := by push_cast; rfl
+        rw [hsum, show 2 * Real.pi * Complex.I *
+            ((∑ i : HypercubicCell 3 L 0, (n i : ℝ) * ψ i : ℝ) : ℂ) =
+            ((2 * Real.pi * ∑ i : HypercubicCell 3 L 0, (n i : ℝ) * ψ i : ℝ) : ℂ) * Complex.I by
+              push_cast; ring]
+        simp
+      rw [Complex.add_re, hre, add_zero,
+        show -((2 * Real.pi ^ 2 / β : ℝ) : ℂ) * (⟪ψ, (latticeLaplacian 3 L).toEuclideanLin ψ⟫ : ℂ) =
+          (((-(2 * Real.pi ^ 2 / β) * ⟪ψ, (latticeLaplacian 3 L).toEuclideanLin ψ⟫ : ℝ) : ℂ)) by
+            push_cast; ring,
+        Complex.ofReal_re]
+    rw [hfnorm, hfnorm]
+    congr 2
+    have hcb (c₁ : HypercubicCell 3 L 1) : cobdry (φ + c • ones).ofLp c₁ = cobdry φ.ofLp c₁ := by
+      obtain ⟨μ, hμ⟩ := Finset.card_eq_one.mp c₁.card_eq
+      have hc₁ : c₁ = ⟨c₁.pos, {μ}, card_singleton μ⟩ := HypercubicCell.ext rfl hμ
+      rw [hc₁, cobdry_cell1_eq, cobdry_cell1_eq]
+      simp [ones]
+    have hquad : ⟪φ + c • ones, (latticeLaplacian 3 L).toEuclideanLin (φ + c • ones)⟫ =
+        ⟪φ, (latticeLaplacian 3 L).toEuclideanLin φ⟫ := by
+      have hid (ψ : EuclideanSpace ℝ (HypercubicCell 3 L 0)) :
+          ⟪ψ, (latticeLaplacian 3 L).toEuclideanLin ψ⟫ =
+            ∑ c₁ : HypercubicCell 3 L 1, (cobdry ψ.ofLp c₁) ^ 2 := by
+        rw [← latticeLaplacian_dotProduct_mulVec]
+        simp [PiLp.inner_apply, RCLike.inner_apply, Matrix.toLpLin_apply, dotProduct, mul_comm]
+      rw [hid, hid]
+      exact sum_congr rfl fun c₁ _ ↦ by rw [hcb c₁]
+    rw [hquad]
+  have hcont : Continuous (fun φ ↦ ‖f φ‖) := by
+    refine Continuous.norm ?_
+    refine Complex.continuous_exp.comp (Continuous.add ?_ ?_)
+    · exact continuous_const.mul (Complex.continuous_ofReal.comp
+        (continuous_id.inner (LinearMap.continuous_of_finiteDimensional _)))
+    · refine continuous_const.mul (by fun_prop)
+  have hf0 : ‖f 0‖ = 1 := by simp [f]
+  obtain ⟨δ, hδ_pos, hδ⟩ := Metric.continuousAt_iff.mp hcont.continuousAt (1 / 2) (by norm_num)
+  let r : ℝ := min δ (1 / 2)
+  have hr_pos : 0 < r := lt_min hδ_pos (by norm_num)
+  have hr_le : r ≤ 1 / 2 := min_le_right _ _
+  have hball_lb (φ : EuclideanSpace ℝ (HypercubicCell 3 L 0))
+      (hφ : φ ∈ Metric.ball (0 : EuclideanSpace ℝ (HypercubicCell 3 L 0)) r) :
+      (1 / 2 : ℝ) ≤ ‖f φ‖ := by
+    have hdist : dist φ 0 < δ := lt_of_lt_of_le (Metric.mem_ball.mp hφ) (min_le_left _ _)
+    have hnear := hδ hdist
+    rw [hf0, Real.dist_eq, abs_lt] at hnear
+    linarith [hnear.1]
+  let B (k : ℕ) : Set (EuclideanSpace ℝ (HypercubicCell 3 L 0)) :=
+    Metric.ball ((k : ℝ) • ones) r
+  have hB_disj : Pairwise fun j k ↦ Disjoint (B j) (B k) := by
+    intro j k hjk
+    refine Metric.ball_disjoint_ball ?_
+    have hdiff : (1 : ℝ) ≤ ‖(j : ℝ) • ones - (k : ℝ) • ones‖ := by
+      rw [← sub_smul, norm_smul, Real.norm_eq_abs]
+      have habs : (1 : ℝ) ≤ |(j : ℝ) - (k : ℝ)| := by
+        have h1 : (1 : ℤ) ≤ |(j : ℤ) - (k : ℤ)| :=
+          Int.one_le_abs (sub_ne_zero.mpr (Int.ofNat_inj.ne.mpr hjk))
+        exact_mod_cast h1
+      exact le_trans (by norm_num) (mul_le_mul habs hones_norm zero_le_one (abs_nonneg _))
+    rw [dist_eq_norm]
+    linarith
+  have hB_meas (k : ℕ) : MeasurableSet (B k) := Metric.isOpen_ball.measurableSet
+  have hB_vol (k : ℕ) : volume (B k) = volume (B 0) := by
+    dsimp only [B]
+    have hpre : Metric.ball ((k : ℝ) • ones) r =
+        (fun x ↦ x + (-(k : ℝ) • ones)) ⁻¹' Metric.ball (0 : EuclideanSpace ℝ _) r := by
+      ext x
+      simp [Metric.mem_ball, dist_eq_norm, sub_eq_add_neg, neg_smul]
+    rw [hpre, measure_preimage_add_right]
+    simp
+  have hvol_pos : (0 : ENNReal) < volume (B 0) := by
+    rw [show B 0 = Metric.ball (0 : EuclideanSpace ℝ (HypercubicCell 3 L 0)) r by simp [B]]
+    exact Metric.isOpen_ball.measure_pos volume ⟨0, Metric.mem_ball_self hr_pos⟩
+  have hsum_le : (∑' k : ℕ, ∫⁻ φ in B k, ‖f φ‖₊) ≤ ∫⁻ φ, ‖f φ‖₊ := by
+    rw [← MeasureTheory.lintegral_iUnion hB_meas hB_disj]
+    exact MeasureTheory.setLIntegral_le_lintegral _ _
+  have hterm_ge (k : ℕ) : ((2⁻¹ : NNReal) : ENNReal) * volume (B 0) ≤ ∫⁻ φ in B k, ‖f φ‖₊ := by
+    rw [← hB_vol k, ← MeasureTheory.setLIntegral_const]
+    refine MeasureTheory.setLIntegral_mono' (hB_meas k) fun φ hφ ↦ ?_
+    have hψ : φ - (k : ℝ) • ones ∈ Metric.ball (0 : EuclideanSpace ℝ (HypercubicCell 3 L 0)) r := by
+      simpa [B, Metric.mem_ball, dist_eq_norm] using hφ
+    have hnorm : ‖f φ‖ = ‖f (φ - (k : ℝ) • ones)‖ := by
+      simpa [sub_add_cancel] using hshift_norm (φ - (k : ℝ) • ones) (k : ℝ)
+    rw [ENNReal.coe_le_coe, ← NNReal.coe_le_coe, NNReal.coe_inv, NNReal.coe_ofNat, coe_nnNorm]
+    linarith [hnorm, hball_lb _ hψ]
+  have htop : (∑' k : ℕ, ((2⁻¹ : NNReal) : ENNReal) * volume (B 0)) = ⊤ :=
+    ENNReal.tsum_const_eq_top_of_ne_zero (mul_ne_zero (by positivity) hvol_pos.ne')
+  have hfin : (∫⁻ φ, ‖f φ‖₊) < ⊤ := hint.2
+  have hle_top : ⊤ ≤ ∫⁻ φ, ‖f φ‖₊ :=
+    htop ▸ (tsum_le_tsum hterm_ge).trans hsum_le
+  exact not_le_of_gt hfin hle_top
+-- Suppress `defsWithUnderscore` triggered by the underscore in `Papers.arxiv_2507_06555`.
+attribute [nolint defsWithUnderscore]
+  boltzmannFourier dualBdry dualCellDual dualCochain gaugedDualWeight
+  gaugedDualPartitionFun u1BoltzmannFourier z2Action z2NonTrivChar z2DualCoupling
+  z2CriticalCoupling latticeLaplacian zeroMeanSubspace zeroMeanLaplacianMatrix
+
 end Papers.arxiv_2507_06555

@@ -35,8 +35,8 @@ sharp repairs for the formalization notes in `README.md`.
 - `test2W`, `test2T`, `test2W_and_test2T_eq_kronecker`, `posDef_test2W`, `posDef_test2T`,
   `test2BlockA`, `test2RHS`, `complex_system_iff_real_fromBlocks`,
   `isStrictlyAccretive_test2BlockA`, `test2_nnz_diag_eq`: Example 6.1 (complex symmetric linear
-  system (6.2) built on `NumericalAnalysis.dirichletLaplacian2DMatrix` and
-  `Matrix.dirichletLaplacian1D`, and its real $2 \times 2$ block reformulation (6.3)).
+  system (32) built on `NumericalAnalysis.dirichletLaplacian2DMatrix` and
+  `Matrix.dirichletLaplacian1D`, and its real $2 \times 2$ block reformulation).
 - `test5RHS`, `test5_exact_sol`, `isPPSplitting_spps1_skew_saddlePoint`,
   `isPPSplitting_spps2_skew_saddlePoint`: Example 6.2 right-hand side $b = \mathcal{A} e$ and
   SPPS1/SPPS2 splitting validity for generalized saddle-point matrices with skew-symmetric
@@ -50,7 +50,7 @@ sharp repairs for the formalization notes in `README.md`.
   `isMinOn_restObjective_iff_normalEq`, `existsUnique_isMinOn_restObjective`,
   `rest_saddlePoint_iff_isMinOn_restObjective`: Example 6.3 image-restoration Gaussian Toeplitz
   blur, periodic second-difference matrix, sparsity inequality $\mathrm{nnz}(A) < \mathrm{nnz}(D)$
-  (using canonical `Matrix.nnz`), and equivalence between Equation (6.5) and the saddle-point
+  (using canonical `Matrix.nnz`), and equivalence between Equation (39) and the saddle-point
   system (using canonical `Matrix.vec` and `Matrix.vecLinearEquiv`).
 - `erratum1_test1_counterexample`, `erratum1_repair_neither_pd`, `erratum2_rem39_counterexample`,
   `erratum2_spectrum_repair`, `erratum3_saddlePoint_counterexample`, `erratum3_eqqA_repair`,
@@ -60,14 +60,14 @@ sharp repairs for the formalization notes in `README.md`.
 ## Source correspondence
 
 - `NMTA0134.tex` (`arXiv:2503.02361v2`):
-  - Section 6, Example 6.1, Equations (6.2)–(6.3): `Test2`.
-  - Section 6, Example 6.2, Equation (6.4) and SPPS2 saddle-point structure: `Test5`.
-  - Section 6, Example 6.3, Equation (6.5) and Table 1: `Test6`, `ImageRestorationFrobenius`.
+  - Section 6, Example 6.1, Equation (32): `Test2`.
+  - Section 6, Example 6.2, Equation (37) and SPPS2 saddle-point structure: `Test5`.
+  - Section 6, Example 6.3, Equation (39) and Table 1: `Test6`, `ImageRestorationFrobenius`.
   - Section 3 & Section 6 formalization notes witnesses and repairs:
     `SourceErrataCounterexamplesAndRepairs`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -210,7 +210,7 @@ theorem isStrictlyAccretive_test2BlockA (m : ℕ) {τ : ℝ} (hτ : 0 < τ) :
 
 /-- In Example `test2`, the diagonal blocks have equal nonzero counts: `nnz A = nnz D`. -/
 theorem test2_nnz_diag_eq (m : ℕ) (τ : ℝ) :
-    (test2BlockA m τ).toBlocks₁₁.nnz = (test2BlockA m τ).toBlocks₂₂.nnz := rfl
+    (test2BlockA m τ).toBlocks₁₁.nnz = (test2BlockA m τ).toBlocks₂₂.nnz := by rfl
 
 end Test2
 
@@ -226,36 +226,36 @@ theorem test5_exact_sol {ι : Type*} [Fintype ι] [DecidableEq ι] {M : Matrix �
     Matrix.nonsing_inv_mul M (M.isUnit_iff_isUnit_det.mp hM), Matrix.one_mulVec]
 
 /-- For any generalized saddle-point matrix `[[A, B], [-Bᴴ, D]]` with `A` accretive and `D` HPSD,
-the SPPS1 pair `(spps1P1 A B (-Bᴴ), spps1P2 D)` is a valid PP splitting. -/
+the SPPS1 pair `(spps1P1 D, spps1P2 A B (-Bᴴ))` is a valid PP splitting. -/
 theorem isPPSplitting_spps1_skew_saddlePoint {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype κ] [DecidableEq κ] {A : Matrix ι ι ℂ} (B : Matrix ι κ ℂ) {D : Matrix κ κ ℂ}
     (hA : A.IsAccretive) (hD : D.PosSemidef) :
-    IsPPSplitting (Matrix.fromBlocks A B (-Bᴴ) D) (spps1P1 A B (-Bᴴ)) (spps1P2 D) := by
-  refine isPPSplitting_spps1 ?_ ((isHermitian_posSemidef_iff_isAccretive hD.isHermitian).mp hD)
+    IsPPSplitting (Matrix.fromBlocks A B (-Bᴴ) D) (spps1P1 D) (spps1P2 A B (-Bᴴ)) := by
+  refine isPPSplitting_spps1 ((isHermitian_posSemidef_iff_isAccretive hD.isHermitian).mp hD) ?_
   have hS : (Matrix.fromBlocks (0 : Matrix ι ι ℂ) B (-Bᴴ) 0)ᴴ =
       -(Matrix.fromBlocks (0 : Matrix ι ι ℂ) B (-Bᴴ) 0) := by
     ext (i | i) (j | j) <;> simp [Matrix.conjTranspose_apply]
   have hAacc : (Matrix.fromBlocks A 0 0 (0 : Matrix κ κ ℂ)).IsAccretive :=
     isAccretive_fromBlocks_diag hA isAccretive_zero
-  rw [show spps1P1 A B (-Bᴴ) = Matrix.fromBlocks A 0 0 (0 : Matrix κ κ ℂ) +
-      Matrix.fromBlocks 0 B (-Bᴴ) 0 by rw [spps1P1_def]; ext (i | i) (j | j) <;> simp]
+  rw [show spps1P2 A B (-Bᴴ) = Matrix.fromBlocks A 0 0 (0 : Matrix κ κ ℂ) +
+      Matrix.fromBlocks 0 B (-Bᴴ) 0 by rw [spps1P2_def]; ext (i | i) (j | j) <;> simp]
   exact isAccretive_add hAacc (isAccretive_of_skewHermitian hS)
 
 /-- For any generalized saddle-point matrix `[[A, B], [-Bᴴ, D]]` with `A` accretive and `D` HPSD,
-the SPPS2 pair `(spps2P1 B (-Bᴴ) D, spps2P2 A)` is a valid PP splitting. -/
+the SPPS2 pair `(spps2P1 A, spps2P2 B (-Bᴴ) D)` is a valid PP splitting. -/
 theorem isPPSplitting_spps2_skew_saddlePoint {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     [Fintype κ] [DecidableEq κ] {A : Matrix ι ι ℂ} (B : Matrix ι κ ℂ) {D : Matrix κ κ ℂ}
     (hA : A.IsAccretive) (hD : D.PosSemidef) :
-    IsPPSplitting (Matrix.fromBlocks A B (-Bᴴ) D) (spps2P1 B (-Bᴴ) D) (spps2P2 A) := by
-  refine isPPSplitting_spps2 ?_ hA
+    IsPPSplitting (Matrix.fromBlocks A B (-Bᴴ) D) (spps2P1 A) (spps2P2 B (-Bᴴ) D) := by
+  refine isPPSplitting_spps2 hA ?_
   have hS : (Matrix.fromBlocks (0 : Matrix ι ι ℂ) B (-Bᴴ) 0)ᴴ =
       -(Matrix.fromBlocks (0 : Matrix ι ι ℂ) B (-Bᴴ) 0) := by
     ext (i | i) (j | j) <;> simp [Matrix.conjTranspose_apply]
   have hDacc : (Matrix.fromBlocks (0 : Matrix ι ι ℂ) 0 0 D).IsAccretive :=
     isAccretive_fromBlocks_diag isAccretive_zero
       ((isHermitian_posSemidef_iff_isAccretive hD.isHermitian).mp hD)
-  rw [show spps2P1 B (-Bᴴ) D = Matrix.fromBlocks (0 : Matrix ι ι ℂ) 0 0 D +
-      Matrix.fromBlocks 0 B (-Bᴴ) 0 by rw [spps2P1_def]; ext (i | i) (j | j) <;> simp]
+  rw [show spps2P2 B (-Bᴴ) D = Matrix.fromBlocks (0 : Matrix ι ι ℂ) 0 0 D +
+      Matrix.fromBlocks 0 B (-Bᴴ) 0 by rw [spps2P2_def]; ext (i | i) (j | j) <;> simp]
   exact isAccretive_add hDacc (isAccretive_of_skewHermitian hS)
 
 end Test5
@@ -397,9 +397,9 @@ theorem isPPSplitting_spps1_rest {p q : ℕ} (K G : Matrix (Fin p) (Fin p) ℂ) 
     let B₁ : Matrix (Fin q × Fin p) (Fin q × Fin p) ℂ := 1 ⊗ₖ K
     let C₁ : Matrix (Fin q × Fin p) (Fin q × Fin p) ℂ := -(1 ⊗ₖ Kᴴ)
     let D₁ : Matrix (Fin q × Fin p) (Fin q × Fin p) ℂ := (μ : ℂ) • (1 ⊗ₖ (Gᴴ * G))
-    IsPPSplitting (Matrix.fromBlocks I₁ B₁ C₁ D₁) (spps1P1 I₁ B₁ C₁) (spps1P2 D₁) := by
+    IsPPSplitting (Matrix.fromBlocks I₁ B₁ C₁ D₁) (spps1P1 D₁) (spps1P2 I₁ B₁ C₁) := by
   intro I₁ B₁ C₁ D₁
-  have h1 : (spps1P1 I₁ B₁ C₁).IsAccretive := by
+  have h2 : (spps1P2 I₁ B₁ C₁).IsAccretive := by
     have hdiag :
         (Matrix.fromBlocks I₁ 0 0 (0 : Matrix (Fin q × Fin p) (Fin q × Fin p) ℂ)).IsAccretive :=
       isAccretive_fromBlocks_diag
@@ -412,14 +412,14 @@ theorem isPPSplitting_spps1_rest {p q : ℕ} (K G : Matrix (Fin p) (Fin p) ℂ) 
       rw [Matrix.fromBlocks_conjTranspose, Matrix.conjTranspose_zero, heq,
         show C₁ᴴ = -B₁ by rw [← neg_eq_iff_eq_neg.mpr heq, Matrix.conjTranspose_neg,
           Matrix.conjTranspose_conjTranspose], Matrix.fromBlocks_neg, neg_zero]
-    rw [show spps1P1 I₁ B₁ C₁ = Matrix.fromBlocks I₁ 0 0 0 + Matrix.fromBlocks 0 B₁ C₁ 0 by
-      rw [spps1P1_def]; ext (i | i) (j | j) <;> simp]
+    rw [show spps1P2 I₁ B₁ C₁ = Matrix.fromBlocks I₁ 0 0 0 + Matrix.fromBlocks 0 B₁ C₁ 0 by
+      rw [spps1P2_def]; ext (i | i) (j | j) <;> simp]
     exact isAccretive_add hdiag (isAccretive_of_skewHermitian hskew)
   have hD : D₁.IsAccretive := isAccretive_smul_of_nonneg hμ
     ((isHermitian_posSemidef_iff_isAccretive
       (posSemidef_id_kronecker_conjTranspose_mul_self G).isHermitian).mp
       (posSemidef_id_kronecker_conjTranspose_mul_self G))
-  exact isPPSplitting_spps1 h1 hD
+  exact isPPSplitting_spps1 hD h2
 
 /-- Exact nonzero count `nnz (I_q ⊗ I_p) = q * p`. -/
 theorem nnz_id_kronecker_id (p q : ℕ) :
@@ -504,14 +504,14 @@ section ImageRestorationFrobenius
 
 open scoped Matrix.Norms.Frobenius
 
-/-- Regularized Frobenius-norm objective `\eqref{rest}`: `‖K X - F‖_F² + μ ‖G X‖_F²`. -/
+/-- Regularized Frobenius-norm objective (Eq. (39)): `‖K X - F‖_F² + μ ‖G X‖_F²`. -/
 def restObjective {p q : ℕ} (K G : Matrix (Fin p) (Fin p) ℂ) (F : Matrix (Fin p) (Fin q) ℂ)
     (μ : ℝ) (X : Matrix (Fin p) (Fin q) ℂ) : ℝ := ‖K * X - F‖ ^ 2 + μ * ‖G * X‖ ^ 2
 
 /-- Definitional formula for `restObjective`. -/
 theorem restObjective_def {p q : ℕ} (K G : Matrix (Fin p) (Fin p) ℂ)
     (F : Matrix (Fin p) (Fin q) ℂ) (μ : ℝ) (X : Matrix (Fin p) (Fin q) ℂ) :
-    restObjective K G F μ X = ‖K * X - F‖ ^ 2 + μ * ‖G * X‖ ^ 2 := rfl
+    restObjective K G F μ X = ‖K * X - F‖ ^ 2 + μ * ‖G * X‖ ^ 2 := by rfl
 
 private lemma frobenius_norm_sq_eq {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℂ) :
     ‖M‖ ^ 2 = ∑ i : Fin m, ∑ j : Fin n, ‖M i j‖ ^ 2 := by
@@ -607,7 +607,7 @@ theorem existsUnique_isMinOn_restObjective {p q : ℕ} (K G : Matrix (Fin p) (Fi
     Matrix.nonsing_inv_mul _ hdet, Matrix.one_mul]
 
 /-- Exact equivalence between the saddle-point system with bottom-right block `μ (I_q ⊗ (Gᴴ G))`
-(`0 < μ`) and global minimization of `restObjective K G F μ` (`\eqref{rest}`). -/
+(`0 < μ`) and global minimization of `restObjective K G F μ` (Eq. (39)). -/
 theorem rest_saddlePoint_iff_isMinOn_restObjective {p q : ℕ} (K G : Matrix (Fin p) (Fin p) ℂ)
     (F : Matrix (Fin p) (Fin q) ℂ) {μ : ℝ} (hμ : 0 < μ) (y₁ y₂ : Fin q × Fin p → ℂ) :
     Matrix.fromBlocks ((1 : Matrix (Fin q) (Fin q) ℂ) ⊗ₖ (1 : Matrix (Fin p) (Fin p) ℂ))
@@ -627,7 +627,7 @@ end NumericalExamples
 
 section SourceErrataCounterexamplesAndRepairs
 
-/-- `arXiv:2503.02361v1` Example `test1` witness (removed in `arXiv:2503.02361v2`): for
+/-- Earlier preprint draft Example `test1` witness (omitted in `NMTA0134.tex`): for
 `1 ≤ m ≤ q` (including `q = 720, m = 80`), `test1A q m` is PD, `test1P2 q m` is skew-Hermitian,
 and `test1P1 q m = test1A q m - test1P2 q m` is also PD. -/
 theorem erratum1_test1_counterexample {q m : ℕ} (hm : 1 ≤ m) (hmq : m ≤ q) :
@@ -668,50 +668,50 @@ theorem erratum1_repair_neither_pd :
   exact ⟨P₁ + P₂, P₁, P₂, isPPSplitting_iff.mpr ⟨rfl, h1, h2⟩, hnot1, hnot2, by rw [hiter0]; simp⟩
 
 /-- Conditional-similarity counterexample (Remark 3.2 in `NMTA0134.tex` states spectrum equality):
-similarity of `(1 + P₂)⁻¹ (1 + P₁)⁻¹ (1 - P₁) (1 - P₂)` to `ppsIterMatrix 1 P₁ P₂` fails in
+similarity of `(1 + P₁)⁻¹ (1 + P₂)⁻¹ (1 - P₂) (1 - P₁)` to `ppsIterMatrix 1 P₁ P₂` fails in
 general even when `A = P₁ + P₂` is PD and `P₁, P₂` are accretive. -/
 theorem erratum2_rem39_counterexample :
     ∃ A P₁ P₂ : Matrix (Fin 2) (Fin 2) ℂ, IsPPSplitting A P₁ P₂ ∧ A.IsStrictlyAccretive ∧
       ¬ ∃ S : Matrix (Fin 2) (Fin 2) ℂ, IsUnit S ∧
-        (1 + P₂)⁻¹ * (1 + P₁)⁻¹ * (1 - P₁) * (1 - P₂) = S⁻¹ * ppsIterMatrix 1 P₁ P₂ * S := by
+        (1 + P₁)⁻¹ * (1 + P₂)⁻¹ * (1 - P₂) * (1 - P₁) = S⁻¹ * ppsIterMatrix 1 P₁ P₂ * S := by
   let P₁ : Matrix (Fin 2) (Fin 2) ℂ :=
-    Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 0 then 1 else 0
-  let P₂ : Matrix (Fin 2) (Fin 2) ℂ :=
     Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 1 then 0 else 1
-  have h1 : P₁.IsAccretive := by
-    rw [Matrix.isAccretive_iff_posSemidef_add_conjTranspose, show P₁ + P₁ᴴ = Matrix.diagonal ![2, 0]
-      by ext i j; fin_cases i <;> fin_cases j <;> simp [P₁, Matrix.conjTranspose_apply]; norm_num]
+  let P₂ : Matrix (Fin 2) (Fin 2) ℂ :=
+    Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 0 then 1 else 0
+  have h2 : P₂.IsAccretive := by
+    rw [Matrix.isAccretive_iff_posSemidef_add_conjTranspose, show P₂ + P₂ᴴ = Matrix.diagonal ![2, 0]
+      by ext i j; fin_cases i <;> fin_cases j <;> simp [P₂, Matrix.conjTranspose_apply]; norm_num]
     exact Matrix.PosSemidef.diagonal fun i ↦ by fin_cases i <;> norm_num
-  have hP2_pd : P₂.IsStrictlyAccretive := by
+  have hP1_pd : P₁.IsStrictlyAccretive := by
     rw [Matrix.isStrictlyAccretive_iff_posDef_add_conjTranspose]
     refine Matrix.PosDef.of_dotProduct_mulVec_pos (by
-      ext i j; fin_cases i <;> fin_cases j <;> simp [P₂, Matrix.conjTranspose_apply]) fun v hv ↦ ?_
-    have hre : (star v ⬝ᵥ (P₂ + P₂ᴴ) *ᵥ v).re = ((v 0).re + (v 1).re) ^ 2 + (v 0).re ^ 2 +
+      ext i j; fin_cases i <;> fin_cases j <;> simp [P₁, Matrix.conjTranspose_apply]) fun v hv ↦ ?_
+    have hre : (star v ⬝ᵥ (P₁ + P₁ᴴ) *ᵥ v).re = ((v 0).re + (v 1).re) ^ 2 + (v 0).re ^ 2 +
         (v 1).re ^ 2 + ((v 0).im + (v 1).im) ^ 2 + (v 0).im ^ 2 + (v 1).im ^ 2 := by
-      simp [P₂, dotProduct, Matrix.mulVec, Fin.sum_univ_two, Matrix.conjTranspose_apply]; ring
-    have him : (star v ⬝ᵥ (P₂ + P₂ᴴ) *ᵥ v).im = 0 := by
-      simp [P₂, dotProduct, Matrix.mulVec, Fin.sum_univ_two, Matrix.conjTranspose_apply]; ring
+      simp [P₁, dotProduct, Matrix.mulVec, Fin.sum_univ_two, Matrix.conjTranspose_apply]; ring
+    have him : (star v ⬝ᵥ (P₁ + P₁ᴴ) *ᵥ v).im = 0 := by
+      simp [P₁, dotProduct, Matrix.mulVec, Fin.sum_univ_two, Matrix.conjTranspose_apply]; ring
     rw [Complex.lt_def]; refine ⟨?_, him.symm⟩; rw [Complex.zero_re, hre]; by_contra hle
     have h00 : (v 0).re = 0 := by nlinarith
     have h01 : (v 0).im = 0 := by nlinarith
     have h10 : (v 1).re = 0 := by nlinarith
     have h11 : (v 1).im = 0 := by nlinarith
     exact hv (by ext i; fin_cases i <;> [exact Complex.ext h00 h01; exact Complex.ext h10 h11])
-  have hinv1 : (1 + P₁)⁻¹ = Matrix.diagonal ![(1 / 2 : ℂ), 1] := by
+  have hinv2 : (1 + P₂)⁻¹ = Matrix.diagonal ![(1 / 2 : ℂ), 1] := by
     refine Matrix.inv_eq_right_inv ?_; ext i j; fin_cases i <;> fin_cases j <;>
-      simp [P₁, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
-  have hinv2 : (1 + P₂)⁻¹ = Matrix.of fun i j : Fin 2 ↦
+      simp [P₂, Matrix.mul_apply, Fin.sum_univ_two]; norm_num
+  have hinv1 : (1 + P₁)⁻¹ = Matrix.of fun i j : Fin 2 ↦
       if i = j then 1 / 2 else if i = 0 then 0 else -1 / 4 := by
     refine Matrix.inv_eq_right_inv ?_; ext i j; fin_cases i <;> fin_cases j <;>
-      simp [P₂, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
+      simp [P₁, Matrix.mul_apply, Fin.sum_univ_two] <;> norm_num
   have hX0 : ppsIterMatrix 1 P₁ P₂ = 0 := by
     rw [ppsIterMatrix_def, hinv1, hinv2]; ext i j; fin_cases i <;> fin_cases j <;>
       simp [P₁, P₂, Matrix.mul_apply, Matrix.sub_apply, Matrix.one_apply, Fin.sum_univ_two]
-  have hY_ne : ((1 + P₂)⁻¹ * (1 + P₁)⁻¹ * (1 - P₁) * (1 - P₂)) ≠ 0 := by
+  have hY_ne : ((1 + P₁)⁻¹ * (1 + P₂)⁻¹ * (1 - P₂) * (1 - P₁)) ≠ 0 := by
     rw [hinv1, hinv2]; intro h0; have h10 := congrFun (congrFun h0 1) 0
     simp [P₁, P₂, Matrix.mul_apply, Matrix.sub_apply, Matrix.one_apply, Fin.sum_univ_two] at h10
-  refine ⟨P₁ + P₂, P₁, P₂, isPPSplitting_iff.mpr ⟨rfl, h1, hP2_pd.isAccretive⟩,
-    isAccretive_add_isStrictlyAccretive h1 hP2_pd, ?_⟩
+  refine ⟨P₁ + P₂, P₁, P₂, isPPSplitting_iff.mpr ⟨rfl, hP1_pd.isAccretive, h2⟩,
+    isStrictlyAccretive_add_isAccretive hP1_pd h2, ?_⟩
   rintro ⟨S, _, hS⟩; rw [hX0, Matrix.mul_zero, Matrix.zero_mul] at hS; exact hY_ne hS
 
 /-- Discrepancy 2 repair: swapping `(P₁, P₂)` unconditionally preserves both the spectrum and the
@@ -725,8 +725,8 @@ theorem erratum2_spectrum_repair {ι : Type*} [Fintype ι] [DecidableEq ι]
   ⟨spectrum_ppsIterMatrix_swap hSigma h2 h1, spectralRadius_ppsIterMatrix_swap hSigma h2 h1⟩
 
 /-- Saddle-point kernel-union counterexample (`NMTA0134.tex`, Section 3, Remark 3.2(iv) and
-Equations (3.9)–(3.11)): for `A = C = 1` and `B = 1`, the vector `[1, 1]` avoids all four
-kernels, so Remark 3.2(iv) fails. -/
+Equations (20)–(22)): for `A = C = 1` and `B = 1`, the vector `[1, 1]` avoids all four kernels,
+so Remark 3.2(iv) fails. -/
 theorem erratum3_saddlePoint_counterexample :
     let P₁ : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℂ := Matrix.fromBlocks 0 0 0 1
     let P₂ : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℂ := Matrix.fromBlocks 1 1 (-1) 0
@@ -740,7 +740,7 @@ theorem erratum3_saddlePoint_counterexample :
   · have := congrFun h0 (Sum.inr 0)
     simp [P₁, v, Matrix.mulVec, dotProduct, Matrix.conjTranspose_apply] at this
 
-/-- Discrepancy 3 repair: convergence `ρ(Γ_PPS) < 1` for `\eqref{EqqA}` holds unconditionally via
+/-- Discrepancy 3 repair: convergence `ρ(Γ_PPS) < 1` for Eq. (21) holds unconditionally via
 kernel inclusion on the Hermitian part whenever `A₁₁` and `C₂₂` are PD and `Sigma` is HPD. -/
 theorem erratum3_eqqA_repair {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     {A Sigma : Matrix (ι ⊕ κ) (ι ⊕ κ) ℂ} {A₁₁ : Matrix ι ι ℂ} {B : Matrix ι κ ℂ}
@@ -768,7 +768,10 @@ theorem erratum3_eqqA_repair {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fint
           ext (i | i) (j | j) <;> simp [Matrix.conjTranspose_apply]]
     exact posDef_fromBlocks_diag (Matrix.isStrictlyAccretive_iff_posDef_add_conjTranspose.mp h11)
       (Matrix.isStrictlyAccretive_iff_posDef_add_conjTranspose.mp h22)
-  refine spectralRadius_lt_one_of_ker_hermitianPart_subset_ker hsplit hSigma hA_str fun v _ hv ↦ ?_
+  rw [spectralRadius_ppsIterMatrix_swap hSigma hP₁ hP₂]
+  refine spectralRadius_lt_one_of_ker_hermitianPart_subset_ker
+    (isPPSplitting_iff.mpr ⟨hsplit.eq_add.trans (add_comm _ _), hP₂, hP₁⟩)
+    hSigma hA_str fun v _ hv ↦ ?_
   have hsum : Matrix.fromBlocks (0 : Matrix ι ι ℂ) 0 0 C₂₂ +
       (Matrix.fromBlocks (0 : Matrix ι ι ℂ) 0 0 C₂₂)ᴴ = Matrix.fromBlocks 0 0 0 (C₂₂ + C₂₂ᴴ) := by
     ext (i | i) (j | j) <;> simp [Matrix.conjTranspose_apply]
@@ -778,7 +781,7 @@ theorem erratum3_eqqA_repair {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fint
     simpa using this)
   rw [hv_eq, hv2, Matrix.fromBlocks_mulVec]; simp
 
-/-- Non-convergent PSD sign counterexample (`NMTA0134.tex`, Section 3, following Equation (3.11)):
+/-- Non-convergent PSD sign counterexample (`NMTA0134.tex`, Section 3, following Equation (22)):
 for `A = nonconvergentPsdA`, `ppsIterMatrix 1 A 0 = -A ≠ A` while
 `spectralRadius ℂ (ppsIterMatrix 1 A 0) = 1`. -/
 theorem erratum4_nonconvergentPsd_counterexample :
@@ -793,7 +796,7 @@ section Erratum5
 open scoped Matrix.Norms.Frobenius
 
 /-- Example 6.3 exponent counterexample (`NMTA0134.tex`, Section 6, Example 6.3 and
-Equation (6.5)): with `K = G = 1`, `F = [1; 1]`, and `μ = 1 / 2`, the saddle-point matrix
+Equation (39)): with `K = G = 1`, `F = [1; 1]`, and `μ = 1 / 2`, the saddle-point matrix
 displaying `μ² I_q ⊗ (Gᴴ G)` selects `X_sq = (1 + μ²)⁻¹ F`, which has strictly larger
 `restObjective` than `X_star = (1 + μ)⁻¹ F`. -/
 theorem erratum5_test6_mu_sq_counterexample :

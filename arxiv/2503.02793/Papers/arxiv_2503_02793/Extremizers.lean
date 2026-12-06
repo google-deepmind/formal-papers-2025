@@ -47,37 +47,36 @@ the discrete log-Sobolev inequality* (`arXiv:2503.02793`):
 
 ## Main declarations
 
-* `Papers.«arxiv-2503.02793».invLogSobolevConst`,
-  `Papers.«arxiv-2503.02793».invModLogSobolevConst`,
-  `Papers.«arxiv-2503.02793».relaxationTime`,
-  `Papers.«arxiv-2503.02793».isLeast_invLogSobolevConst`,
-  `Papers.«arxiv-2503.02793».isLeast_invModLogSobolevConst`,
-  `Papers.«arxiv-2503.02793».isLeast_relaxationTime`.
-* `Papers.«arxiv-2503.02793».relaxationTime_le_two_mul_invModLogSobolevConst`,
-  `Papers.«arxiv-2503.02793».four_mul_invModLogSobolevConst_le_invLogSobolevConst`,
-  `Papers.«arxiv-2503.02793».two_mul_relaxationTime_le_invLogSobolevConst`,
-  `Papers.«arxiv-2503.02793».log_inv_prob_le_invLogSobolevConst`.
-* `Papers.«arxiv-2503.02793».expectation_exp_mul_le_of_lipConst_le_one`,
-  `Papers.«arxiv-2503.02793».graphDiam_le_sqrt_two_mul_invLogSobolevConst`.
-* `Papers.«arxiv-2503.02793».lsi_extremizer_euler_lagrange`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_eq_of_no_nonconst_extremizer`,
-  `Papers.«arxiv-2503.02793».const_of_lsi_extremizer_of_isTwoStateSwap`.
-* `Papers.«arxiv-2503.02793».lipConst_log_le_of_lsi_extremizer`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_bounds`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_bounds_max_two`,
-  `Papers.«arxiv-2503.02793».invLogSobolevConst_bounds_of_three_le_card`.
+* `Papers.arxiv_2503_02793.invLogSobolevConst`,
+  `Papers.arxiv_2503_02793.invModLogSobolevConst`,
+  `Papers.arxiv_2503_02793.relaxationTime`,
+  `Papers.arxiv_2503_02793.isLeast_invLogSobolevConst`,
+  `Papers.arxiv_2503_02793.isLeast_invModLogSobolevConst`,
+  `Papers.arxiv_2503_02793.isLeast_relaxationTime`.
+* `Papers.arxiv_2503_02793.relaxationTime_le_two_mul_invModLogSobolevConst`,
+  `Papers.arxiv_2503_02793.four_mul_invModLogSobolevConst_le_invLogSobolevConst`,
+  `Papers.arxiv_2503_02793.two_mul_relaxationTime_le_invLogSobolevConst`,
+  `Papers.arxiv_2503_02793.log_inv_prob_le_invLogSobolevConst`.
+* `Papers.arxiv_2503_02793.expectation_exp_mul_le_of_lipConst_le_one`,
+  `Papers.arxiv_2503_02793.graphDiam_le_sqrt_two_mul_invLogSobolevConst`.
+* `Papers.arxiv_2503_02793.lsi_extremizer_euler_lagrange`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_eq_of_no_nonconst_extremizer`,
+  `Papers.arxiv_2503_02793.const_of_lsi_extremizer_of_isTwoStateSwap`.
+* `Papers.arxiv_2503_02793.lipConst_log_le_of_lsi_extremizer`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_bounds`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_bounds_max_two`,
+  `Papers.arxiv_2503_02793.invLogSobolevConst_bounds_of_three_le_card`.
 
 ## Source correspondence
 
 * `main.tex`, Section 1 (lines 75–94, 110–120): definitions of
-  $\mathrm{t}_{\mathrm{LS}}$ and $\mathrm{t}_{\mathrm{MLS}}$, equation (6) (`\label{onesided}`),
-  Theorem 1 (`\label{th: regularity of extremal}`), and Theorem 2 (`\label{th:LSMLS}`).
+  $\mathrm{t}_{\mathrm{LS}}$ and $\mathrm{t}_{\mathrm{MLS}}$, equation (6),
+  Theorem 1, and Theorem 2.
 * `main.tex`, Section 2.1 (lines 180–244) and Section 2.2
-  (lines 246–261): Lemma 1 (`\label{lem: bound diameter}`), Lemma 2 (`\label{lm:extremizers}`),
-  equation (14) (`\label{local}`), and proofs of Theorems 1 and 2.
+  (lines 246–261): Lemma 1, Lemma 2, equation (14), and proofs of Theorems 1 and 2.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix NNReal Topology
 open Filter Finset ProbabilityTheory
@@ -105,6 +104,7 @@ variable {X : Type*} [Fintype X]
 /-- Inverse log-Sobolev constant $\mathrm{t}_{\mathrm{LS}}(T, \pi)$, defined as the infimum of
 nonnegative $c$ such that $\mathrm{Ent}_\pi(f) \le c\,\mathcal{E}(\sqrt{f})$ for all positive
 $f : X \to (0, \infty)$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def invLogSobolevConst (T : Matrix X X ℝ) (π : X → ℝ) : ℝ :=
   sInf {c : ℝ | 0 ≤ c ∧ ∀ f : X → ℝ, (∀ x, 0 < f x) →
     entropy π f ≤ c * dirichletEnergy T π (fun x ↦ Real.sqrt (f x))}
@@ -116,21 +116,25 @@ lemma invLogSobolevConst_def (T : Matrix X X ℝ) (π : X → ℝ) :
         entropy π f ≤ c * dirichletEnergy T π (fun x ↦ Real.sqrt (f x))} := rfl
 
 /-- Inverse modified log-Sobolev constant $\mathrm{t}_{\mathrm{MLS}}(T, \pi)$, defined as the
-infimum of nonnegative $c$ such that $\mathrm{Ent}_\pi(f) \le c\,\mathcal{E}(f, \log f)$ for all
-positive $f : X \to (0, \infty)$. -/
+infimum of nonnegative $c$ such that
+$\mathrm{Ent}_\pi(f) \le c\,\mathcal{E}^{\mathrm{gen}}_T(f, \log f) =
+-c\,\mathbf{E}_\pi[(\mathcal{L}_T f)\log f]$ for all positive $f : X \to (0, \infty)$
+(which coincides with `dirichletForm T π f (Real.log ∘ f)` under reversibility). -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def invModLogSobolevConst (T : Matrix X X ℝ) (π : X → ℝ) : ℝ :=
   sInf {c : ℝ | 0 ≤ c ∧ ∀ f : X → ℝ, (∀ x, 0 < f x) →
-    entropy π f ≤ c * dirichletForm T π f (fun x ↦ Real.log (f x))}
+    entropy π f ≤ c * genDirichletForm T π f (fun x ↦ Real.log (f x))}
 
 /-- Definitional unfolding of `invModLogSobolevConst`. -/
 lemma invModLogSobolevConst_def (T : Matrix X X ℝ) (π : X → ℝ) :
     invModLogSobolevConst T π =
       sInf {c : ℝ | 0 ≤ c ∧ ∀ f : X → ℝ, (∀ x, 0 < f x) →
-        entropy π f ≤ c * dirichletForm T π f (fun x ↦ Real.log (f x))} := rfl
+        entropy π f ≤ c * genDirichletForm T π f (fun x ↦ Real.log (f x))} := rfl
 
 /-- Relaxation time (Poincaré constant) $\mathrm{t}_{\mathrm{rel}}(T, \pi)$, defined as the
 infimum of nonnegative $c$ such that $\mathrm{Var}_\pi(f) \le c\,\mathcal{E}(f)$ for all
 $f : X \to \mathbb{R}$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def relaxationTime (T : Matrix X X ℝ) (π : X → ℝ) : ℝ :=
   sInf {c : ℝ | 0 ≤ c ∧ ∀ f : X → ℝ, l2Var π f ≤ c * dirichletEnergy T π f}
 
@@ -651,6 +655,11 @@ theorem isLeast_invModLogSobolevConst {T : Matrix X X ℝ} (hT : IsStochasticMat
     rw [heq]
     exact isClosed_Ici.inter (isClosed_iInter fun f ↦ isClosed_iInter fun _ ↦
       isClosed_le continuous_const (continuous_id.mul continuous_const))
+  have hdef : invModLogSobolevConst T π = sInf S := by
+    rw [invModLogSobolevConst_def]
+    congr 1; ext c
+    simp only [S, Set.mem_ofPred_eq, genDirichletForm_eq_dirichletForm_of_reversible hrev]
+  rw [hdef]
   exact hclosed.isLeast_csInf hne ⟨0, fun _ h ↦ h.1⟩
 
 /-- Pointwise evaluation of the modified log-Sobolev inequality with `invModLogSobolevConst T π`.
@@ -721,7 +730,7 @@ theorem relaxationTime_pos [Nontrivial X] {T : Matrix X X ℝ} (hT : IsStochasti
   rw [hrt0, zero_mul] at hle
   linarith
 
-/-- Equation (4) (`\label{onesided}`): $4\mathrm{t}_{\mathrm{MLS}}(T, \pi) \le
+/-- Equation (6) (Section 1): $4\mathrm{t}_{\mathrm{MLS}}(T, \pi) \le
 \mathrm{t}_{\mathrm{LS}}(T, \pi)$. -/
 theorem four_mul_invModLogSobolevConst_le_invLogSobolevConst {T : Matrix X X ℝ}
     (hT : IsStochasticMatrix T) (hIrr : T.IsIrreducible) {π : X → ℝ} (hπ : IsProbDist π)

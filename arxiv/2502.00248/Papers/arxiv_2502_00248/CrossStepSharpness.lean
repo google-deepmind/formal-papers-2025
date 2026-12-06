@@ -45,10 +45,9 @@ Lean axioms.
 
 ## Source correspondence
 
-- `main.tex:325-409` (`\label{theorem:MainController}`, `\eqref{eq:Optimality1}`,
-  `\eqref{eq:DV5}`--`\eqref{eq:DV7}`): `counterexample_optimality_cross_step`,
+- `main.tex:325-409` (Theorem 2, Eqs. (10), (13)–(15)): `counterexample_optimality_cross_step`,
   `counterexample_theorem_mainController_unbounded`.
-- `main.tex:524-635` (`\label{theorem:NNControl}` at $\Delta u = 0$, $\Delta P = 0$):
+- `main.tex:524-635` (Theorem 3 at $\Delta u = 0$, $\Delta P = 0$):
   `counterexample_theorem_mainController_unbounded`.
 
 ## Formalization Notes

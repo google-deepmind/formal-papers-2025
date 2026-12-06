@@ -61,7 +61,7 @@ Drury-Arveson space* (`arXiv:2508.00708`).
 ## Source correspondence
 
 * `main.tex` (`arXiv:2508.00708`):
-  * Section 1 & Section 2 (`\label{eq4}`, $C(\partial\mathbb{B}_d)$ and $\sigma$):
+  * Section 1 & Section 2 (Theorem 2.3, $C(\partial\mathbb{B}_d)$ and $\sigma$):
     `ComplexBallBoundary`, `sphereMeasure`, `sphereCoord`, `sphereMonomial`.
   * Corollary 3.8 (citing Rudin `MR601594`, Props. 1.4.8 and 1.4.9):
     `integral_sphere_conj_monomial_mul_monomial_eq_zero`, `integral_sphere_norm_monomial_sq`.
@@ -77,16 +77,19 @@ namespace Papers.arxiv_2508_00708
 /-! ### 1. Complex Unit Sphere $\partial\mathbb{B}_d$ and Normalized Surface Measure $\sigma$ -/
 
 /-- The unit sphere $\partial\mathbb{B}_d = \{z \in \mathbb{C}^d : \|z\| = 1\}$. -/
+@[nolint defsWithUnderscore]
 noncomputable abbrev ComplexBallBoundary (d : ℕ) :=
   Metric.sphere (0 : EuclideanSpace ℂ (Fin d)) 1
 
 /-- The unnormalized surface measure on $\partial\mathbb{B}_d$ induced by Lebesgue measure on
 $\mathbb{C}^d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def rawSphereMeasure (d : ℕ) : Measure (ComplexBallBoundary d) :=
   (volume : Measure (EuclideanSpace ℂ (Fin d))).toSphere
 
 /-- The normalized rotation-invariant surface probability measure $\sigma$ on
 $\partial\mathbb{B}_d$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sphereMeasure (d : ℕ) : Measure (ComplexBallBoundary d) :=
   (rawSphereMeasure d Set.univ)⁻¹ • rawSphereMeasure d
 
@@ -127,6 +130,7 @@ instance instIsProbabilityMeasureSphereMeasure (d : ℕ) [NeZero d] :
 /-! ### 2. Continuous Coordinate Monomials on $\partial\mathbb{B}_d$ -/
 
 /-- The $i$-th coordinate function $z \mapsto z_i$ in $C(\partial\mathbb{B}_d, \mathbb{C})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sphereCoord {d : ℕ} (i : Fin d) : C(ComplexBallBoundary d, ℂ) where
   toFun z := (z : EuclideanSpace ℂ (Fin d)) i
   continuous_toFun :=
@@ -134,11 +138,13 @@ noncomputable def sphereCoord {d : ℕ} (i : Fin d) : C(ComplexBallBoundary d, �
 
 /-- The monomial $z \mapsto z^\alpha = \prod_{i=1}^d z_i^{\alpha_i}$ in
 $C(\partial\mathbb{B}_d, \mathbb{C})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sphereMonomial {d : ℕ} (α : MultiIndex d) : C(ComplexBallBoundary d, ℂ) :=
   ∏ i : Fin d, sphereCoord i ^ α i
 
 /-- The conjugate monomial $z \mapsto \overline{z^\alpha}$ in
 $C(\partial\mathbb{B}_d, \mathbb{C})$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sphereConjMonomial {d : ℕ} (α : MultiIndex d) : C(ComplexBallBoundary d, ℂ) :=
   star (sphereMonomial α)
 

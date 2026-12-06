@@ -65,15 +65,15 @@ This module formalizes Sections 5 and 6 of Iannotti–Esposito–Campos Venuti�
 ## Source correspondence
 
 - `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`):
-  - Section 5, Eqs. (39)–(42) (`\label{eq:Me_2dB}`, lines 682–700).
-  - Section 6, Eqs. (44)–(48) (`\label{eq:mean_C}`, lines 711–751).
+  - Section 5, Eqs. (39)–(42) (lines 682–700).
+  - Section 6, Eqs. (44)–(48) (lines 711–751).
 
 ## Formalization Notes
 
-- Section 5, Eq. (40) (`\label{eq:PE2_marginal}`, line 688): prints $d_B^2$ in the prefactor
+- Section 5, Eq. (40) (line 688): prints $d_B^2$ in the prefactor
   instead of $2^{d_B}$ (`marginalELinPDFTwo` repairs this;
   `integral_Ioo_printedPE2_ne_one_at_eight` witnesses non-normalization at $d_B = 8$).
-- Section 6, Eq. (47) (`\label{eq:M_e_f}`, line 737): the final expression drops the coefficient
+- Section 6, Eq. (47) (line 737): the final expression drops the coefficient
   $\mu$ in front of $\sum_i \lambda_i^4$ (`schmidtOrbitAvgM_eq_antiFlatness_rewrite` restores
   `schmidtMu dA dB`).
 - Section 6, Eq. (48) (line 744): states $\delta = O(1/d^2)$, which holds in the equal-dimension
@@ -94,6 +94,7 @@ namespace Papers.arxiv_2501_19261
 $2 \times d_B$ bipartite pure state (Section 5, Eq. 39):
 $\tilde{M}_{2, d_B}(e) =
 \frac{5 d_B^2 - 24 d_B e^2 + 24 d_B e - d_B - 60 e^2}{5 d_B (d_B + 3)}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def conditionalAvgMagicTwo (dB e : ℝ) : ℝ :=
   (5 * dB ^ 2 - 24 * dB * e ^ 2 + 24 * dB * e - dB - 60 * e ^ 2) / (5 * dB * (dB + 3))
 
@@ -230,6 +231,7 @@ theorem abs_conditionalAvgMagicTwo_sub_approx_le {dB e : ℝ}
 /-- Repaired marginal density $P_{2, d_B}(e)$ of linear entanglement entropy for $2 \times d_B$
 Haar random pure states on $(0, 1/2)$ (Section 5, Eq. 40, replacing
 the misprinted prefactor $d_B^2$ with $2^{d_B}$). -/
+@[nolint defsWithUnderscore]
 noncomputable def marginalELinPDFTwo (dB e : ℝ) : ℝ :=
   if 0 < e ∧ e < 1 / 2 then
     (2 : ℝ) ^ dB * e ^ (dB - 2) * Real.sqrt (1 - 2 * e) * Real.Gamma (dB + 1 / 2) /
@@ -476,6 +478,7 @@ theorem hasLaw_linearEntanglementEntropy_two_mul {dB : ℝ} (hdB : 1 < dB) :
 
 /-- Universal entanglement function $G(e)$ of Section 6 (line 741):
 $G(e) = \alpha + \delta + (\beta - 2\delta) e + (\gamma + \delta) e^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def universalEntanglementG (dA dB e : ℝ) : ℝ :=
   schmidtAlpha dA dB + schmidtDelta dA dB +
     (schmidtBeta dA dB - 2 * schmidtDelta dA dB) * e +

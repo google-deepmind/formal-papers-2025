@@ -57,14 +57,14 @@ Asymptotic Analysis of Algebraic Space Curves: New Techniques and Applications*,
 ## Source correspondence
 
 From `SpacialCurves-Method.tex` (`arXiv:2503.03390`):
-* `\label{Eq-parametric-case1}`: `paramMap`, `paramCurveIdeal`, `spaceCurveLocus_paramCurveIdeal`,
+* Equation (3.3): `paramMap`, `paramCurveIdeal`, `spaceCurveLocus_paramCurveIdeal`,
   `isAlgebraicSpaceCurve_paramCurveIdeal`, `curveDegree_paramCurveIdeal_le`, `IsProperParam`,
   `isProperParam_paramMap_of_no_nontrivial_root`.
-* Section `\ref{S-computationasymptote}` (lines are degree-one curves): `curveDegree_line`.
-* `\label{R-algoritmo}` (item 1): `remark_R_algoritmo_resultant`.
-* `\label{R-infpoint3}` (item 3): `paramMap_comp_pow`, `paramCurveIdeal_comp_pow`,
+* Section 3 (lines are degree-one curves): `curveDegree_line`.
+* Remark 4 item 1: `remark_R_algoritmo_resultant`.
+* Remark 6 item 3: `paramMap_comp_pow`, `paramCurveIdeal_comp_pow`,
   `IsProperParam`.
-* `\label{R-algoritmo2}`: `shearAlgEquiv`, `projShear`,
+* Remark 7: `shearAlgEquiv`, `projShear`,
   `remark_R_algoritmo2_linear_coord_change`.
 -/
 
@@ -77,6 +77,7 @@ namespace Papers.arxiv_2503_03390
 /-! ### Polynomial Parametrization and Vanishing Ideal -/
 
 /-- Polynomial parametrization `t ↦ (t ^ n, q₂(t), q₃(t))` in `ℂ³`. -/
+@[nolint defsWithUnderscore]
 noncomputable def paramMap (n : ℕ+) (q₂ q₃ : Polynomial ℂ) (t : ℂ) : Fin 3 → ℂ :=
   ![t ^ (n : ℕ), q₂.eval t, q₃.eval t]
 
@@ -102,6 +103,7 @@ theorem paramMap_two (n : ℕ+) (q₂ q₃ : Polynomial ℂ) (t : ℂ) :
 /-- Vanishing ideal in `ℂ[x₁, x₂, x₃]` of the polynomial parametrization
 `t ↦ (t ^ n, q₂(t), q₃(t))`, given by the kernel of the substitution homomorphism
 `x₁ ↦ t ^ n, x₂ ↦ q₂(t), x₃ ↦ q₃(t)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def paramCurveIdeal (n : ℕ+) (q₂ q₃ : Polynomial ℂ) :
     Ideal (MvPolynomial (Fin 3) ℂ) :=
   RingHom.ker (MvPolynomial.aeval ![Polynomial.X ^ (n : ℕ), q₂, q₃]).toRingHom
@@ -570,6 +572,7 @@ theorem paramCurveIdeal_comp_pow (n d : ℕ+) (q₂ q₃ : Polynomial ℂ) :
 
 /-- A parametrization `Q : ℂ → Fin 3 → ℂ` is **proper** if it is injective outside a finite
 exceptional subset of `ℂ`. -/
+@[nolint defsWithUnderscore]
 def IsProperParam (Q : ℂ → Fin 3 → ℂ) : Prop :=
   ∃ S : Set ℂ, S.Finite ∧ Set.InjOn Q Sᶜ
 
@@ -735,6 +738,7 @@ theorem mem_planeCurveLocus_resultant (f₁ f₂ : Polynomial (MvPolynomial (Fin
   exact remark_R_algoritmo_resultant f₁ f₂ hdeg x hf₁ hf₂
 
 /-- Affine shear `(x₁, x₂, x₃) ↦ (x₁ + c x₂, x₂, x₃)` in `ℂ³`. -/
+@[nolint defsWithUnderscore]
 def affineShear (c : ℂ) (x : Fin 3 → ℂ) : Fin 3 → ℂ :=
   ![x 0 + c * x 1, x 1, x 2]
 
@@ -790,6 +794,7 @@ private lemma shearAlgHom_zero : shearAlgHom 0 = AlgHom.id ℂ (MvPolynomial (Fi
 
 /-- The `ℂ`-algebra automorphism of `ℂ[x₁, x₂, x₃]` induced by the linear shear
 `(x₁, x₂, x₃) ↦ (x₁ + c x₂, x₂, x₃)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def shearAlgEquiv (c : ℂ) :
     MvPolynomial (Fin 3) ℂ ≃ₐ[ℂ] MvPolynomial (Fin 3) ℂ :=
   AlgEquiv.ofAlgHom (shearAlgHom c) (shearAlgHom (-c))
@@ -850,6 +855,7 @@ theorem mem_spaceCurveLocus_map_shearAlgEquiv (c : ℂ) (I : Ideal (MvPolynomial
     exact hev
 
 /-- Invertible projective linear shear `(v₀, v₁, v₂, v₃) ↦ (v₀ + c v₁, v₁, v₂, v₃)` on `ℂ⁴`. -/
+@[nolint defsWithUnderscore]
 def projShearLinearEquiv (c : ℂ) : (Fin 4 → ℂ) ≃ₗ[ℂ] (Fin 4 → ℂ) :=
   { toFun := fun v ↦ ![v 0 + c * v 1, v 1, v 2, v 3]
     invFun := fun v ↦ ![v 0 - c * v 1, v 1, v 2, v 3]
@@ -864,6 +870,7 @@ theorem projShearLinearEquiv_apply (c : ℂ) (v : Fin 4 → ℂ) :
   rfl
 
 /-- Projective linear shear `(x₁ : x₂ : x₃ : x₄) ↦ (x₁ + c x₂ : x₂ : x₃ : x₄)` on `ℙ³(ℂ)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def projShear (c : ℂ) : ℙ ℂ (Fin 4 → ℂ) → ℙ ℂ (Fin 4 → ℂ) :=
   Projectivization.map (projShearLinearEquiv c).toLinearMap (projShearLinearEquiv c).injective
 

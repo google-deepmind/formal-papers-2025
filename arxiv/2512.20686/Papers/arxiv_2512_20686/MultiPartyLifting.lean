@@ -1009,4 +1009,9 @@ theorem seqApport_eq_of_extractPair_eq {n : ℕ} [NeZero n] {p : Fin n → ℝ}
   refine eq_of_extractPair_eq fun i j hij ↦ ?_
   rw [h i j hij, extractPair_seqApport hp hc hij]
 
+-- Suppress false-positive `defsWithUnderscore` triggered by the `arxiv_2512_20686` namespace.
+attribute [nolint defsWithUnderscore]
+  pairEmb pairOrderEmb pairVotes pairNatVotes extractPair pairPeriodLists
+  liftHeadCount liftPick? liftConsume liftStep liftRun liftAlgorithm
+
 end Papers.arxiv_2512_20686

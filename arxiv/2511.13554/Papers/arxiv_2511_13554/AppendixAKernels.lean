@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 # Appendix A Kernel and Resolvent Table
 
 Exact integrated kernels and Volterra resolvent identities for the five kernel families in
-Appendix A (`\label{app:kernels}`) of Abi Jaber, Attal, and Sotnikov (`arXiv:2511.13554`):
+Appendix A of Abi Jaber, Attal, and Sotnikov (`arXiv:2511.13554`):
 exponential (`expKernel`), fractional power-law (`fracKernel`), Gamma (`gammaKernel`),
 Mittag-Leffler (`mittagLefflerKernel`), and tempered Mittag-Leffler (`temperedMittagLefflerKernel`).
 
@@ -34,7 +34,7 @@ Mittag-Leffler (`mittagLefflerKernel`), and tempered Mittag-Leffler (`temperedMi
   `isVolterraResolventOn_*` theorems.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -48,32 +48,42 @@ namespace Papers.arxiv_2511_13554
 section AppendixATable
 
 /-- Row 1 (Exponential kernel): `K(t) = c * exp (-b * t)`. -/
+@[nolint defsWithUnderscore]
 def expKernel (b c t : ℝ) : ℝ := c * Real.exp (-b * t)
 
 /-- Row 2 (Fractional / power-law kernel): `K(t) = c * t ^ (α - 1) / Γ(α)`. -/
+@[nolint defsWithUnderscore]
 def fracKernel (c α t : ℝ) : ℝ := c * t ^ (α - 1) / Real.Gamma α
 
 /-- Row 3 (Gamma kernel): `K(t) = c * exp (-b * t) * t ^ (α - 1) / Γ(α)`. -/
+@[nolint defsWithUnderscore]
 def gammaKernel (b c α t : ℝ) : ℝ := c * Real.exp (-b * t) * t ^ (α - 1) / Real.Gamma α
 
 /-- Row 4 (Mittag-Leffler kernel): `K(t) = c * t ^ (α - 1) * E_{α, α}(c * t ^ α)`. -/
+@[nolint defsWithUnderscore]
 def mittagLefflerKernel (c α t : ℝ) : ℝ :=
   c * t ^ (α - 1) * Real.mittagLeffler α α (c * t ^ α)
 
 /-- Row 5 (Tempered Mittag-Leffler kernel):
 `K(t) = c * exp (-b * t) * t ^ (α - 1) * E_{α, α}(c * t ^ α)`. -/
+@[nolint defsWithUnderscore]
 def temperedMittagLefflerKernel (b c α t : ℝ) : ℝ :=
   c * Real.exp (-b * t) * t ^ (α - 1) * Real.mittagLeffler α α (c * t ^ α)
 
-theorem expKernel_def (b c t : ℝ) : expKernel b c t = c * Real.exp (-b * t) := rfl
-theorem fracKernel_def (c α t : ℝ) : fracKernel c α t = c * t ^ (α - 1) / Real.Gamma α := rfl
+theorem expKernel_def (b c t : ℝ) : expKernel b c t = c * Real.exp (-b * t) := by
+  unfold expKernel; rfl
+theorem fracKernel_def (c α t : ℝ) : fracKernel c α t = c * t ^ (α - 1) / Real.Gamma α := by
+  unfold fracKernel; rfl
 theorem gammaKernel_def (b c α t : ℝ) :
-    gammaKernel b c α t = c * Real.exp (-b * t) * t ^ (α - 1) / Real.Gamma α := rfl
+    gammaKernel b c α t = c * Real.exp (-b * t) * t ^ (α - 1) / Real.Gamma α := by
+  unfold gammaKernel; rfl
 theorem mittagLefflerKernel_def (c α t : ℝ) :
-    mittagLefflerKernel c α t = c * t ^ (α - 1) * Real.mittagLeffler α α (c * t ^ α) := rfl
+    mittagLefflerKernel c α t = c * t ^ (α - 1) * Real.mittagLeffler α α (c * t ^ α) := by
+  unfold mittagLefflerKernel; rfl
 theorem temperedMittagLefflerKernel_def (b c α t : ℝ) :
     temperedMittagLefflerKernel b c α t =
-      c * Real.exp (-b * t) * t ^ (α - 1) * Real.mittagLeffler α α (c * t ^ α) := rfl
+      c * Real.exp (-b * t) * t ^ (α - 1) * Real.mittagLeffler α α (c * t ^ α) := by
+  unfold temperedMittagLefflerKernel; rfl
 
 private lemma integrableOn_rpow_sub_one {α T : ℝ} (hα : 0 < α) (hT : 0 ≤ T) :
     IntegrableOn (fun s : ℝ ↦ s ^ (α - 1)) (Ioc 0 T) := by
@@ -161,7 +171,8 @@ theorem kernelConv_expKernel_resolvent (b c t : ℝ) :
   rw [hcongr]
   by_cases hc : c = 0
   · simp [hc, expKernel]
-  · rw [show (∫ s in (0 : ℝ)..t, expKernel c c s) = integratedKernel (expKernel c c) t from rfl,
+  · rw [show (∫ s in (0 : ℝ)..t, expKernel c c s) = integratedKernel (expKernel c c) t from
+        (integratedKernel_def (expKernel c c) t).symm,
       integratedKernel_expKernel_ne hc]
     simp only [expKernel, div_self hc, one_mul]
     have hmul : Real.exp (-(b - c) * t) * Real.exp (-c * t) = Real.exp (-b * t) := by

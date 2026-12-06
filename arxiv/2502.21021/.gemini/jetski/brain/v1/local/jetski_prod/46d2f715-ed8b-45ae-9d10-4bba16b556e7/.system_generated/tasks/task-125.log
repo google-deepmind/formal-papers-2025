@@ -1,0 +1,129 @@
+✖ [9604/9612] Building Papers.arxiv_2502_21021.MainResults (6.9s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2502_21021/MainResults.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_21021/MainResults.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_21021/MainResults.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2502_21021/MainResults.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2502_21021/MainResults.setup.json --json
+error: Papers/arxiv_2502_21021/MainResults.lean:117:0: Not a definitional equality: the left-hand side
+  pintzWitnessY
+is not definitionally equal to the right-hand side
+  2316046459031032843375257362502 / 10 ^ 6
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: Papers/arxiv_2502_21021/MainResults.lean:127:0: Not a definitional equality: the left-hand side
+  saouterTeRieleWitnessY
+is not definitionally equal to the right-hand side
+  19571878850562201959215107 / 10 ^ 6
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: Papers/arxiv_2502_21021/MainResults.lean:525:15: Type mismatch
+  one_lt_abs_mertensQuotient_add_and_sub hx hα ?m.294 ?m.295
+has type
+  ?m.293 ≤ 2 * (1 - ?m.293) * x ^ (1 / 2) →
+    1 + α ≤ |mertensQuotient x| →
+      ∀ {n : ℕ},
+        ↑n ≤ ?m.293 * α * x ^ (1 / 2) → 1 < x - ↑n ∧ 1 < |mertensQuotient (x + ↑n)| ∧ 1 < |mertensQuotient (x - ↑n)|
+but is expected to have type
+  1 < x - ↑x✝ ∧ 1 < |mertensQuotient (x + ↑x✝)| ∧ 1 < |mertensQuotient (x - ↑x✝)|
+error: Papers/arxiv_2502_21021/MainResults.lean:525:63: Application type mismatch: The argument
+  hn
+has type
+  ↑x✝ ≤ 99 / 100 * α * x ^ (1 / 2)
+but is expected to have type
+  ?m.293 < 1
+in the application
+  one_lt_abs_mertensQuotient_add_and_sub hx hα ?m.294 hn
+
+Note: The following definitions were not unfolded because their definition is not exposed:
+  Real.instLT ↦ 2
+  Real.instLE ↦ 2
+error: Papers/arxiv_2502_21021/MainResults.lean:533:0: Not a definitional equality: the left-hand side
+  saouterTeRieleWitnessExcess
+is not definitionally equal to the right-hand side
+  |saouterTeRieleSum saouterTeRieleWitnessY| - (1 + 6 / 10 ^ 8)
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+✖ [9606/9612] Building Papers.arxiv_2502_21021.PrunedEnumeration (6.6s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2502_21021/PrunedEnumeration.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_21021/PrunedEnumeration.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_21021/PrunedEnumeration.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2502_21021/PrunedEnumeration.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2502_21021/PrunedEnumeration.setup.json --json
+error: Papers/arxiv_2502_21021/PrunedEnumeration.lean:129:0: Not a definitional equality: the left-hand side
+  cylinderPruningRegion b f R
+is not definitionally equal to the right-hand side
+  {x | ∀ (i : Fin n), ‖(projOrthoCompl b (n - 1 - ↑i)) x‖ ≤ f i * R}
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: Papers/arxiv_2502_21021/PrunedEnumeration.lean:134:0: Not a definitional equality: the conclusion should be an equality, but is
+  x ∈ cylinderPruningRegion b f R ↔ ∀ (i : Fin n), ‖(projOrthoCompl b (n - 1 - ↑i)) x‖ ≤ f i * R
+error: Papers/arxiv_2502_21021/PrunedEnumeration.lean:137:67: Type mismatch
+  rfl
+has type
+  ?m.35 = ?m.35
+but is expected to have type
+  x ∈ cylinderPruningRegion b f R ↔ ∀ (i : Fin n), ‖(projOrthoCompl b (n - 1 - ↑i)) x‖ ≤ f i * R
+error: Papers/arxiv_2502_21021/PrunedEnumeration.lean:274:0: Not a definitional equality: the left-hand side
+  enumSigma b tCoeff v i k
+is not definitionally equal to the right-hand side
+  ∑ j with i ≤ ↑j, (tCoeff j - ↑(v j)) * gsoMu b j k
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: Papers/arxiv_2502_21021/PrunedEnumeration.lean:369:0: Not a definitional equality: the left-hand side
+  prunedBddEnsureSet b t R
+is not definitionally equal to the right-hand side
+  {v |
+    v ∈ cylinderPruningSet b t R ∧
+      ∀ (h : 0 < m) (x : ℤ), ¬‖∑ j, ↑(v j) • b j + ↑x • b ⟨0, h⟩ - t‖ < ‖∑ j, ↑(v j) • b j - t‖}
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: Papers/arxiv_2502_21021/PrunedEnumeration.lean:377:0: Not a definitional equality: the conclusion should be an equality, but is
+  v ∈ prunedBddEnsureSet b t R ↔
+    v ∈ cylinderPruningSet b t R ∧
+      ∀ (h : 0 < m) (x : ℤ), ¬‖∑ j, ↑(v j) • b j + ↑x • b ⟨0, h⟩ - t‖ < ‖∑ j, ↑(v j) • b j - t‖
+error: Papers/arxiv_2502_21021/PrunedEnumeration.lean:384:53: Type mismatch
+  rfl
+has type
+  ?m.67 = ?m.67
+but is expected to have type
+  v ∈ prunedBddEnsureSet b t R ↔
+    v ∈ cylinderPruningSet b t R ∧
+      ∀ (h : 0 < m) (x : ℤ), ¬‖∑ j, ↑(v j) • b j + ↑x • b ⟨0, h⟩ - t‖ < ‖∑ j, ↑(v j) • b j - t‖
+error: Papers/arxiv_2502_21021/PrunedEnumeration.lean:392:0: Not a definitional equality: the left-hand side
+  prunedEnumAlgSet b t R
+is not definitionally equal to the right-hand side
+  {v | v ∈ cylinderPruningSet b t R ∧ ∀ (h : 0 < m), v ⟨0, h⟩ = roundHalfUp (enumCenter b t v ⟨0, h⟩)}
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: Papers/arxiv_2502_21021/PrunedEnumeration.lean:398:0: Not a definitional equality: the conclusion should be an equality, but is
+  v ∈ prunedEnumAlgSet b t R ↔
+    v ∈ cylinderPruningSet b t R ∧ ∀ (h : 0 < m), v ⟨0, h⟩ = roundHalfUp (enumCenter b t v ⟨0, h⟩)
+error: Papers/arxiv_2502_21021/PrunedEnumeration.lean:403:73: Type mismatch
+  rfl
+has type
+  ?m.33 = ?m.33
+but is expected to have type
+  v ∈ prunedEnumAlgSet b t R ↔
+    v ∈ cylinderPruningSet b t R ∧ ∀ (h : 0 < m), v ⟨0, h⟩ = roundHalfUp (enumCenter b t v ⟨0, h⟩)
+error: Papers/arxiv_2502_21021/PrunedEnumeration.lean:876:0: Not a definitional equality: the left-hand side
+  kimNguyenBetaMean n i
+is not definitionally equal to the right-hand side
+  ↑i / ↑n
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: Papers/arxiv_2502_21021/PrunedEnumeration.lean:884:0: Not a definitional equality: the left-hand side
+  kimNguyenBetaStdDev n i
+is not definitionally equal to the right-hand side
+  √(2 * ↑i * ↑(n - i) / (↑n ^ 2 * (↑n + 2)))
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+error: Papers/arxiv_2502_21021/PrunedEnumeration.lean:894:0: Not a definitional equality: the left-hand side
+  kimNguyenPruningSq n i
+is not definitionally equal to the right-hand side
+  kimNguyenBetaMean n i + 2 * kimNguyenBetaStdDev n i
+
+Note: This theorem is exported from the current module. This requires that all definitions that need to be unfolded to prove this theorem must be exposed.
+✖ [9608/9612] Building Papers.arxiv_2502_21021.MertensLattice (7.0s)
+trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2502_21021/MertensLattice.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_21021/MertensLattice.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2502_21021/MertensLattice.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2502_21021/MertensLattice.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2502_21021/MertensLattice.setup.json --json
+error: Papers/arxiv_2502_21021/MertensLattice.lean:1363:9: Invalid field `deriv_riemannZeta_ne_zero`: The environment does not contain `Function.deriv_riemannZeta_ne_zero`, so it is not possible to project the field `deriv_riemannZeta_ne_zero` from an expression
+  hM
+of type
+  ∀ (x : ℝ), 1 < x → |PaperLib.ArithmeticFunction.mertens x| < x ^ (1 / 2)
+✔ [9610/9612] Built Papers.arxiv_2502_21021.PreviousWorks (9.8s)
+Some required targets logged failures:
+- Papers.arxiv_2502_21021.MainResults
+- Papers.arxiv_2502_21021.PrunedEnumeration
+- Papers.arxiv_2502_21021.MertensLattice
+error: build failed

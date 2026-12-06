@@ -65,7 +65,7 @@ All declarations live in `namespace Papers.arxiv_2512_22053`:
   (`main.tex` line 288) and the proof of Theorem 1 (`main.tex` lines 528–554), `classPK` indexes
   the class by fixed subinterval constants $(\alpha_k, \beta_k, \gamma_k, \kappa_k)$ rather than
   quantifying them existentially per parameter $p$; see `README.md#formalization-notes` and
-  `not_isLocallyIdentifiable_existentialClassPK` in `IdentifiabilityTheorems.lean`.
+  `not_isLocallyIdentifiable_existentialClassPK` in `QuantifierCounterexamples.lean`.
 -/
 
 public section
@@ -85,6 +85,7 @@ variable {n l : ℕ}
   (x₀ : EuclideanSpace ℝ (Fin n)) (T : ℝ)
 
 /-- Distinguishability of parameter functions `p₁` and `p₂` by observations on `Θ`. -/
+@[nolint defsWithUnderscore]
 def IsDistinguishableOn (Θ : Set ℝ) (p₁ p₂ : ℝ → EuclideanSpace ℝ (Fin l)) : Prop :=
   ∃ θ ∈ Θ, cauchySol f D x₀ T p₁ θ ≠ cauchySol f D x₀ T p₂ θ
 
@@ -100,6 +101,7 @@ theorem isDistinguishableOn_iff {Θ : Set ℝ} {p₁ p₂ : ℝ → EuclideanSpa
       ∃ θ ∈ Θ, cauchySol f D x₀ T p₁ θ ≠ cauchySol f D x₀ T p₂ θ := by rfl
 
 /-- Local parametric identifiability in parameter class `P` at `p₀` by observations on `Θ`. -/
+@[nolint defsWithUnderscore]
 def IsLocallyIdentifiable (P : Set (ℝ → EuclideanSpace ℝ (Fin l))) (Θ : Set ℝ)
     (p₀ : ℝ → EuclideanSpace ℝ (Fin l)) : Prop :=
   p₀ ∈ P ∧ ∃ ε > 0, ∀ p ∈ P,
@@ -275,6 +277,7 @@ variable {n : ℕ}
   (x₀ : EuclideanSpace ℝ (Fin n)) (T : ℝ) (p₀ : ℝ → EuclideanSpace ℝ (Fin n))
 
 /-- Finite asymptotic zero-order property for the parameter-Jacobian determinant at `p₀`. -/
+@[nolint defsWithUnderscore]
 def InClassK : Prop :=
   ∀ τ ∈ Set.Icc 0 T, (dmat f D x₀ T p₀ τ).det = 0 →
     ∃ (ν : ℕ) (h : ℝ), h ≠ 0 ∧ 0 < ν ∧
@@ -296,6 +299,7 @@ theorem inClassK_iff :
           HasZeroAsympOrder (fun t ↦ (dmat f D x₀ T p₀ t).det) τ ν h (Set.Icc 0 T) := by rfl
 
 /-- Number of interior zeros of `(dmat ... t).det` in `(0, T)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaKCount : ℕ :=
   zeroPartitionCount (fun t ↦ (dmat f D x₀ T p₀ t).det) T
 
@@ -306,6 +310,7 @@ theorem thetaKCount_def :
 
 /-- Canonical sorted partition `τ₀ < τ₁ < ... < τ_{s+1}` of `[0, T]` at the interior zeros of
 `(dmat ... t).det`. -/
+@[nolint defsWithUnderscore]
 noncomputable def tauK : Fin (thetaKCount f D x₀ T p₀ + 2) → ℝ :=
   fun k ↦ zeroPartition (fun t ↦ (dmat f D x₀ T p₀ t).det) T
     (k.cast (by rw [thetaKCount_def]))
@@ -323,6 +328,7 @@ theorem tauK_apply (k : Fin (thetaKCount f D x₀ T p₀ + 2)) :
         (k.cast (by rw [thetaKCount_def])) := by rfl
 
 /-- Observation set $\Theta_{\mathcal{K}}(p_0)$ of partition points `tauK`. -/
+@[nolint defsWithUnderscore]
 noncomputable def thetaK : Set ℝ := Set.range (tauK f D x₀ T p₀)
 
 /-- Definitional unfolding of `Papers.arxiv_2512_22053.thetaK`. -/
@@ -330,6 +336,7 @@ theorem thetaK_def : thetaK f D x₀ T p₀ = Set.range (tauK f D x₀ T p₀) :
 
 /-- Canonical asymptotic zero order of `(dmat ... t).det` at `τ`: `0` when `det ≠ 0`, and the
 unique positive asymptotic order when `det = 0`. -/
+@[nolint defsWithUnderscore]
 noncomputable def nuAt (τ : ℝ) : ℕ :=
   @ite ℕ ((dmat f D x₀ T p₀ τ).det = 0) (Classical.propDecidable _)
     (sInf {ν : ℕ | 0 < ν ∧ ∃ h : ℝ, h ≠ 0 ∧
@@ -345,6 +352,7 @@ theorem nuAt_def (τ : ℝ) :
         0 := by rfl
 
 /-- Tuple of asymptotic zero orders $\vartheta_{\mathcal{K}}(p_0)$ along the partition `tauK`. -/
+@[nolint defsWithUnderscore]
 noncomputable def varthetaK : Fin (thetaKCount f D x₀ T p₀ + 2) → ℕ :=
   fun k ↦ nuAt f D x₀ T p₀ (tauK f D x₀ T p₀ k)
 
@@ -534,6 +542,7 @@ variable {n : ℕ}
 
 /-- Membership predicate for the interval parameter class $K(\tau, \theta)$ with order $\nu$ and
 constants `α, β, γ, κ`. -/
+@[nolint defsWithUnderscore]
 def InKInterval (τ θ : ℝ) (ν : ℕ) (α β γ κ : ℝ) (p : ℝ → EuclideanSpace ℝ (Fin n)) : Prop :=
   ContDiffOn ℝ 1 p (Set.Icc 0 T) ∧ 0 < α ∧ 0 < β ∧
     α * supNormOn τ θ (fun t ↦ p t - p₀ t) ≤ l1NormOn τ θ (fun t ↦ p t - p₀ t) ∧
@@ -615,6 +624,7 @@ theorem inKInterval_iff {τ θ : ℝ} {ν : ℕ} {α β γ κ : ℝ}
 
 /-- Parameter class $\mathcal{P}_K$ given by the intersection of $K(\tau_k, \tau_{k+1})$ over
 all partition subintervals together with existence of a Cauchy solution on `[0, T]`. -/
+@[nolint defsWithUnderscore]
 def classPK (α β γ κ : Fin (thetaKCount f D x₀ T p₀ + 1) → ℝ) :
     Set (ℝ → EuclideanSpace ℝ (Fin n)) :=
   {p | (∃ x, IsCauchySolOn f D x₀ T p x) ∧

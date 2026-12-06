@@ -92,11 +92,13 @@ open MeasureTheory HilbertStiefel
 
 /-- Canonical real $L^2(\Omega)$ Bochner-Lebesgue space on a measurable subset
 $\Omega \subseteq \mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 abbrev L2Space (Ω : Set ℝ) : Type :=
   MeasureTheory.Lp ℝ 2 (MeasureTheory.volume.restrict Ω)
 
 /-- Space $H = (L^2(\Omega))^K$ of $K$-column quasimatrices endowed with the $\ell^2$-product
 Hilbert-space structure. -/
+@[nolint defsWithUnderscore]
 abbrev QuasimatrixSpace (Ω : Set ℝ) (K : ℕ) : Type :=
   PiLp 2 (fun _ : Fin K ↦ L2Space Ω)
 
@@ -283,6 +285,7 @@ theorem theorem1_tangentProj_eq_starProjection {Ω : Set ℝ} {K : ℕ} {Φ : Qu
 
 /-- Squared-exponential covariance kernel
 $K_{\mathrm{SE}}(x, s) = \exp(-(x - s)^2 / (2 l^2))$. -/
+@[nolint defsWithUnderscore]
 noncomputable def seKernel (l x s : ℝ) : ℝ :=
   Real.exp (-(x - s) ^ 2 / (2 * l ^ 2))
 
@@ -310,6 +313,7 @@ theorem seKernel_le_one (l x s : ℝ) : seKernel l x s ≤ 1 := by
 
 /-- Periodic covariance kernel
 $K_{\mathrm{Periodic}}(x, s) = \exp(-2 \sin^2(\pi |x - s| / p) / l ^ 2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def periodicKernel (l p x s : ℝ) : ℝ :=
   Real.exp (-2 * Real.sin (Real.pi * |x - s| / p) ^ 2 / l ^ 2)
 
@@ -359,6 +363,7 @@ theorem periodicKernel_periodic {p : ℝ} (hp : p ≠ 0) (l x s : ℝ) :
 
 /-- Euclidean length $L = \sqrt{(x_1 - x_2)^2 + (s_1 - s_2)^2}$ of the planar segment between
 $p_1$ and $p_2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def segmentLen (p₁ p₂ : ℝ × ℝ) : ℝ :=
   Real.sqrt ((p₁.1 - p₂.1) ^ 2 + (p₁.2 - p₂.2) ^ 2)
 
@@ -371,6 +376,7 @@ theorem segmentLen_apply (p₁ p₂ : ℝ × ℝ) :
 
 /-- Signed normal distance $h(p)$ from $p \in \mathbb{R}^2$ to the directed line through $p_1$
 and $p_2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def segmentH (p₁ p₂ p : ℝ × ℝ) : ℝ :=
   ((p.1 - p₁.1) * (p₂.2 - p₁.2) - (p.2 - p₁.2) * (p₂.1 - p₁.1)) / segmentLen p₁ p₂
 
@@ -385,6 +391,7 @@ theorem segmentH_apply (p₁ p₂ p : ℝ × ℝ) :
 
 /-- Trimming disk function $t(p) = L^{-1}((L/2)^2 - \|p - p_c\|_2^2)$ for the planar segment
 between $p_1$ and $p_2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def segmentT (p₁ p₂ p : ℝ × ℝ) : ℝ :=
   ((segmentLen p₁ p₂ / 2) ^ 2 -
       ((p.1 - (p₁.1 + p₂.1) / 2) ^ 2 + (p.2 - (p₁.2 + p₂.2) / 2) ^ 2)) / segmentLen p₁ p₂
@@ -404,6 +411,7 @@ theorem segmentT_apply (p₁ p₂ p : ℝ × ℝ) :
 
 /-- Auxiliary radical $\varphi(p) = \sqrt{t(p)^2 + h(p)^4}$ in Rvachev's segment approximate
 distance function. -/
+@[nolint defsWithUnderscore]
 noncomputable def segmentPhi (p₁ p₂ p : ℝ × ℝ) : ℝ :=
   Real.sqrt (segmentT p₁ p₂ p ^ 2 + segmentH p₁ p₂ p ^ 4)
 
@@ -416,6 +424,7 @@ theorem segmentPhi_apply (p₁ p₂ p : ℝ × ℝ) :
 
 /-- Rvachev approximate distance function $\beta(p) = \sqrt{h(p)^2 + ((\varphi(p) - t(p))/2)^2}$
 to the line segment joining $p_1$ and $p_2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def segmentADF (p₁ p₂ p : ℝ × ℝ) : ℝ :=
   Real.sqrt (segmentH p₁ p₂ p ^ 2 + ((segmentPhi p₁ p₂ p - segmentT p₁ p₂ p) / 2) ^ 2)
 
@@ -563,6 +572,7 @@ theorem segmentADF_eq_zero_iff {p₁ p₂ : ℝ × ℝ} (hne : p₁ ≠ p₂) (p
 /-- Four-factor order-$1$ R-equivalence combiner
 $\beta(\beta_1, \beta_2, \beta_3, \beta_4) = (\beta_1^{-1} + \beta_2^{-1} + \beta_3^{-1} +
 \beta_4^{-1})^{-1}$, extended by $0$ whenever any factor vanishes. -/
+@[nolint defsWithUnderscore]
 noncomputable def rEquiv4 (β₁ β₂ β₃ β₄ : ℝ) : ℝ :=
   if β₁ = 0 ∨ β₂ = 0 ∨ β₃ = 0 ∨ β₄ = 0 then 0 else (β₁⁻¹ + β₂⁻¹ + β₃⁻¹ + β₄⁻¹)⁻¹
 
@@ -621,6 +631,7 @@ theorem rEquiv4_bounds {β₁ β₂ β₃ β₄ : ℝ} (h₁ : 0 ≤ β₁) (h�
 
 /-- Biswas–Shapiro rectangular approximate distance function $\alpha(x, s)$ on $[a, b]^2$ formed
 from the four boundary segments via order-$1$ R-equivalence. -/
+@[nolint defsWithUnderscore]
 noncomputable def rectADF (a b : ℝ) (p : ℝ × ℝ) : ℝ :=
   rEquiv4
     (segmentADF (a, a) (b, a) p)
@@ -831,6 +842,7 @@ theorem rectADF_top_eq_zero {a b x : ℝ} (hab : a < b) (hx : x ∈ Set.Icc a b)
 
 /-- Dirichlet-enforced empirical Green's function ansatz
 $g(x, s) = \alpha(x, s)\,\mathcal{N}_G(x, s)$ on $[a, b]^2$. -/
+@[nolint defsWithUnderscore]
 noncomputable def dirichletGreenAnsatz (a b : ℝ) (N_G : ℝ → ℝ → ℝ) (x s : ℝ) : ℝ :=
   rectADF a b (x, s) * N_G x s
 
@@ -858,6 +870,7 @@ theorem dirichletGreenAnsatz_boundary_zero {a b x s : ℝ} (hab : a < b)
 /-! ### Chebyshev second-kind nodes and Lagrange interpolation -/
 
 /-- Chebyshev points of the second kind $x_i = \cos(i\pi / N)$ for $0 \le i \le N$. -/
+@[nolint defsWithUnderscore]
 noncomputable def chebyshevNode (N i : ℕ) : ℝ :=
   Real.cos ((i : ℝ) * Real.pi / (N : ℝ))
 
@@ -919,6 +932,7 @@ theorem eval_lagrange_interpolate_chebyshevNode {N : ℕ} (hN : 1 ≤ N)
 
 /-- Continuous linear Householder reflector $H_v(w) = w - 2 \langle v, w \rangle_{\mathbb{R}} v$
 on a real inner product space $E$. -/
+@[nolint defsWithUnderscore]
 noncomputable def householderOp {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (v : E) : E →L[ℝ] E :=
   ContinuousLinearMap.id ℝ E - (2 : ℝ) • (innerSL ℝ v).smulRight v
@@ -997,6 +1011,7 @@ theorem householderOp_column_reflection {E : Type*} [NormedAddCommGroup E]
 
 /-- Non-cancellation sign choice $s_k = -\mathrm{sign}(\langle e, x \rangle_{\mathbb{R}}) \in
 \{-1, 1\}$ for quasimatrix Householder triangularization. -/
+@[nolint defsWithUnderscore]
 noncomputable def householderSign {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     (e x : E) : ℝ :=
   if 0 ≤ ⟪e, x⟫_ℝ then -1 else 1
@@ -1038,6 +1053,7 @@ theorem norm_sq_householderSign_target_ge {E : Type*} [NormedAddCommGroup E]
 
 /-- Rectangular right multiplication of an $m$-column quasimatrix by an $m \times n$ matrix,
 producing an $n$-column quasimatrix. -/
+@[nolint defsWithUnderscore]
 noncomputable def quasimatrixMul {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {m n : ℕ} (Φ : PiLp 2 (fun _ : Fin m ↦ E)) (A : Matrix (Fin m) (Fin n) ℝ) :
     PiLp 2 (fun _ : Fin n ↦ E) :=
@@ -1090,6 +1106,7 @@ theorem quasimatrixMul_mem_stiefelSet {E : Type*} [NormedAddCommGroup E] [InnerP
 
 /-- Left singular quasimatrix $\mathcal{U}_G = Q_C U_A$ constructed from an orthonormal
 quasimatrix $Q_C$ and a compact matrix SVD $S$. -/
+@[nolint defsWithUnderscore]
 noncomputable def alg1Left {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {K L r : ℕ} (Q_C : PiLp 2 (fun _ : Fin K ↦ E)) (S : Matrix.CompactSVD K L r) :
     PiLp 2 (fun _ : Fin r ↦ E) :=
@@ -1106,6 +1123,7 @@ theorem alg1Left_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Right singular quasimatrix $\mathcal{V}_G = Q_R V_A$ constructed from an orthonormal
 quasimatrix $Q_R$ and a compact matrix SVD $S$. -/
+@[nolint defsWithUnderscore]
 noncomputable def alg1Right {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {K L r : ℕ} (Q_R : PiLp 2 (fun _ : Fin L ↦ E)) (S : Matrix.CompactSVD K L r) :
     PiLp 2 (fun _ : Fin r ↦ E) :=
@@ -1121,6 +1139,7 @@ theorem alg1Right_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     alg1Right Q_R S k = ∑ j : Fin L, S.V j k • Q_R j := by rfl
 
 /-- Singular value tuple $\sigma_G = S_A$ extracted from a compact matrix SVD $S$. -/
+@[nolint defsWithUnderscore]
 def alg1SingularValues {K L r : ℕ} (S : Matrix.CompactSVD K L r) : Fin r → ℝ :=
   S.s
 
@@ -1133,6 +1152,7 @@ theorem alg1SingularValues_apply {K L r : ℕ} (S : Matrix.CompactSVD K L r) (k 
 
 /-- Finite-rank Hilbert-space integral operator $f \mapsto \sum_{k, l} D_{kl} \langle R_l, f
 \rangle_{\mathbb{R}} C_k$ associated with a CDR quasimatrix representation. -/
+@[nolint defsWithUnderscore]
 noncomputable def cdrIntegralOp {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {K L : ℕ} (C : PiLp 2 (fun _ : Fin K ↦ E)) (D : Matrix (Fin K) (Fin L) ℝ)
     (R : PiLp 2 (fun _ : Fin L ↦ E)) : E →L[ℝ] E :=
@@ -1153,6 +1173,7 @@ theorem cdrIntegralOp_apply {E : Type*} [NormedAddCommGroup E] [InnerProductSpac
 
 /-- Finite-rank Hilbert-space singular value expansion operator
 $f \mapsto \sum_{k=1}^r \sigma_k \langle V_k, f \rangle_{\mathbb{R}} U_k$. -/
+@[nolint defsWithUnderscore]
 noncomputable def sveIntegralOp {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {r : ℕ} (U : PiLp 2 (fun _ : Fin r ↦ E)) (σ : Fin r → ℝ)
     (V : PiLp 2 (fun _ : Fin r ↦ E)) : E →L[ℝ] E :=

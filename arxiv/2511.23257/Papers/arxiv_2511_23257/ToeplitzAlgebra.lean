@@ -25,7 +25,7 @@ import Mathlib.RingTheory.Ideal.Quotient.Operations
 # Toeplitz Kernel Polynomials, Circle Involution, and Laurent Quotient Basis
 
 Formalizes the purely $*$-algebraic structure of corank-one Hermitian and real symmetric positive
-semidefinite Toeplitz kernels from Section 2 (lines 831–875, Proposition parts (1)–(2)) of Alain
+semidefinite Toeplitz kernels from Section 2 (lines 831–875, Proposition 2.1 parts (1)–(2)) of Alain
 Connes and Walter D. van Suijlekom, *Quadratic Forms, Real Zeros and Echoes of the Spectral Action*
 (`arXiv:2511.23257v1`, `Araki-final-oct25.tex`).
 
@@ -44,22 +44,22 @@ Given a Hermitian positive semidefinite `(n + 1) × (n + 1)` Toeplitz matrix
   `exists_norm_one_revConj_eq_smul`, `exists_pm_one_rev_eq_smul_of_real`,
   `circleStar_toLaurent_toeplitzKernelPoly`, `circleStar_mem_ideal_toeplitzKernelPoly`:
   self-reciprocity, palindromic/anti-palindromic real specialization, and $*$-ideal stability
-  (Section 2, Proposition (1)).
+  (Proposition 2.1 (1)).
 - `toeplitzKernel_zero_ne_zero`, `toeplitzKernel_last_ne_zero`, `natDegree_toeplitzKernelPoly`,
   `toeplitzKernelPoly_ne_zero`: boundary nonvanishing `ξ_0 ≠ 0`, `ξ_n ≠ 0`, and exact degree `n`.
 - `mk_smul_laurent`, `toLaurent_mem_span_iff_dvd`, `exists_poly_lt_deg_sub_mem_span`,
   `toeplitzQuotientBasis`: monomial `ℂ`-basis `[1], [X], …, [X^{n-1}]` of
-  `LaurentPolynomial ℂ ⧸ Ideal.span {P.toLaurent}` (Section 2, Proposition (2)).
+  `LaurentPolynomial ℂ ⧸ Ideal.span {P.toLaurent}` (Proposition 2.1 (2)).
 
 ## Source correspondence
 
 - `Araki-final-oct25.tex`, Section 2 (lines 831–875):
   - Canonical involution `(a X^n)^* = conj(a) X^{-n}` (line 851): `circleStar`,
     `circleStar_C_mul_T`, `eval₂_circleStar_of_norm_eq_one`.
-  - Section 2 Proposition (1) & proof (lines 851, 864–869): `revConj_mem_ker_toeplitzMatrix`,
+  - Proposition 2.1 (1) & proof (lines 851, 864–869): `revConj_mem_ker_toeplitzMatrix`,
     `exists_norm_one_revConj_eq_smul`, `exists_pm_one_rev_eq_smul_of_real`,
     `circleStar_toLaurent_toeplitzKernelPoly`, `circleStar_mem_ideal_toeplitzKernelPoly`.
-  - Section 2 Proposition (2) & proof (lines 853, 871–875): `toeplitzKernel_zero_ne_zero`,
+  - Proposition 2.1 (2) & proof (lines 853, 871–875): `toeplitzKernel_zero_ne_zero`,
     `toeplitzKernel_last_ne_zero`, `natDegree_toeplitzKernelPoly`, `toLaurent_mem_span_iff_dvd`,
     `exists_poly_lt_deg_sub_mem_span`, `toeplitzQuotientBasis`.
 -/
@@ -344,7 +344,7 @@ theorem circleStar_toLaurent_toeplitzKernelPoly {n : ℕ} {ξ : Fin (n + 1) → 
   rw [hexp, LaurentPolynomial.T_add]
   ring
 
-/-- **Section 2, Proposition (1) ($*$-ideal stability, line 851).** For a Hermitian rank-`n`
+/-- **Proposition 2.1 (1) ($*$-ideal stability, line 851).** For a Hermitian rank-`n`
 Toeplitz matrix `toeplitzMatrix (n + 1) φ` and nonzero `ξ ∈ ker T`, the principal ideal
 `Ideal.span {(toeplitzKernelPoly ξ).toLaurent}` in `LaurentPolynomial ℂ` is stable under
 `circleStar`. -/
@@ -596,7 +596,7 @@ theorem exists_poly_lt_deg_sub_mem_span {P : Polynomial ℂ} {n : ℕ}
     ring]
   exact Ideal.add_mem _ hg hrem_mem
 
-/-- **Section 2, Proposition (2) (Monomial basis of `ℂ[T; T⁻¹] ⧸ (P)`, line 853).** If
+/-- **Proposition 2.1 (2) (Monomial basis of `ℂ[T; T⁻¹] ⧸ (P)`, line 853).** If
 `P : Polynomial ℂ` has `P.natDegree = n` and nonzero constant term `P.coeff 0 ≠ 0`, then the cosets
 `[T 0], [T 1], ..., [T (n - 1)]` form a `ℂ`-basis of
 `LaurentPolynomial ℂ ⧸ Ideal.span {P.toLaurent}`. -/

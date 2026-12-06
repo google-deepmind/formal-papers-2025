@@ -22,14 +22,14 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
 /-!
 # Finite-Dimensional Even Spectral Action: Shannon Sampling, Entire Fourier Transform, and Witnesses
 
-Formalization of the analytic Section 5 results (Shannon sampling on `[0, L]` and Theorem `finmain`
+Formalization of the analytic Section 5 results (Shannon sampling on `[0, L]` and Theorem 5.6
 (ii) on entireness and real zeros of the indicator Fourier transform) together with concrete `N = 1`
 positive and sharpness witnesses from Alain Connes and Walter D. van Suijlekom,
 *Quadratic Forms, Real Zeros and Echoes of the Spectral Action* (`arXiv:2511.23257v1`,
 `Araki-final-oct25.tex`, lines 1248–1316).
 
 Re-exports `Papers.arxiv_2511_23257.FiniteGeneral` (which provides the general Section 5.1
-finite-dimensional theory and the algebraic circle-Dirac specialization up to Theorem `finmain`
+finite-dimensional theory and the algebraic circle-Dirac specialization up to Theorem 5.6
 (i)).
 
 ## Main declarations
@@ -61,7 +61,7 @@ finite-dimensional theory and the algebraic circle-Dirac specialization up to Th
 ## Source correspondence
 
 Corresponds to `Araki-final-oct25.tex`, Section 5 (lines 1248–1316):
-- Shannon sampling proposition (Eqs. (19)–(20), line 1296): `shannon_i`,
+- Proposition 5.5 (Shannon sampling, Eqs. (19)–(20), lines 1253–1271): `shannon_i`,
   `intervalIntegral_exp_fourier_ne`, `shannon_exp`, `shannon_ii`.
 - Theorem 5.6 (ii) (lines 1273–1316): `differentiable_fourierReal_trigIndicator`,
   `fourierReal_trigIndicator_eq`, `finmain_ii`, `finmain_ii_one`.
@@ -75,17 +75,18 @@ Sharpness witnesses for the two minor omissions documented in `FiniteGeneral.lea
    which `P ≡ 0` vanishes at `i` (`lagrangeKernelPoly_zero_I`).
 -/
 
-@[expose] public section
+public section
 
 open Complex Finset Function Matrix MeasureTheory
 open scoped Real
 
 namespace Papers.arxiv_2511_23257
 
-/-! ### 4. Shannon sampling proposition (Section 5, lines 1248–1271, 1296) -/
+/-! ### 4. Proposition 5.5: Shannon sampling (Section 5, lines 1248–1271) -/
 
 /-- Centered extension `f^σ` of a function on `[0, L]` to `ℝ`: `f(x + L/2)` for `|x| ≤ L/2`
 and `0` elsewhere. -/
+@[expose]
 noncomputable def fSigma (L : ℝ) (f : ℝ → ℂ) (x : ℝ) : ℂ :=
   if |x| ≤ L / 2 then f (x + L / 2) else 0
 
@@ -97,6 +98,7 @@ theorem fSigma_apply (L : ℝ) (f : ℝ → ℂ) (x : ℝ) :
     fSigma L f x = if |x| ≤ L / 2 then f (x + L / 2) else 0 := rfl
 
 /-- Real-line Fourier transform `∫_ℝ g(x) exp(-i s x) dx`. -/
+@[expose]
 noncomputable def fourierReal (g : ℝ → ℂ) (s : ℂ) : ℂ :=
   ∫ x : ℝ, g x * Complex.exp (-Complex.I * s * x)
 
@@ -108,6 +110,7 @@ theorem fourierReal_apply (g : ℝ → ℂ) (s : ℂ) :
     fourierReal g s = ∫ x : ℝ, g x * Complex.exp (-Complex.I * s * x) := rfl
 
 /-- Unnormalized `[0, L]`-interval Fourier coefficient `∫_0^L f(x) exp(-2π i n x / L) dx`. -/
+@[expose]
 noncomputable def fourierCoeffInterval (L : ℝ) (f : ℝ → ℂ) (n : ℤ) : ℂ :=
   ∫ x in (0 : ℝ)..L, f x * Complex.exp (-2 * Real.pi * Complex.I * n * x / L)
 
@@ -173,7 +176,8 @@ theorem integrable_fSigma_mul_exp {L : ℝ} (hL : 0 < L) {f : ℝ → ℂ}
       (hint1.mul_continuousOn (by fun_prop))
   rw [fSigma_mul_exp_eq_indicator]; exact (integrable_indicator_iff measurableSet_Icc).mpr hintIcc
 
-/-- Shannon sampling `(i)` (Eq. (19)): grid values `s = 2π n / L` for `f ∈ L¹([0, L])`. -/
+/-- Proposition 5.5 (i) (Shannon sampling, Eq. (19)): grid values `s = 2π n / L` for
+`f ∈ L¹([0, L])`. -/
 theorem shannon_i {L : ℝ} (hL : 0 < L) {f : ℝ → ℂ} (hf : IntegrableOn f (Set.Icc 0 L)) (n : ℤ) :
     Integrable (fun x : ℝ ↦ fSigma L f x *
         Complex.exp (-Complex.I * (2 * Real.pi * n / L) * x)) ∧
@@ -285,7 +289,7 @@ private lemma inner_liftIoc_eq {L : ℝ} [hL : Fact (0 < L)] {g : ℝ → ℂ}
   refine setIntegral_congr_fun measurableSet_Ioc fun y hy ↦ ?_
   rw [AddCircle.liftIoc_coe_apply (by rwa [zero_add])]
 
-/-- Shannon sampling Proposition `(ii)` (Eq. (20)) for `f ∈ L²([0, L])` off `(2π/L)ℤ`. -/
+/-- Proposition 5.5 (ii) (Shannon sampling, Eq. (20)) for `f ∈ L²([0, L])` off `(2π/L)ℤ`. -/
 theorem shannon_ii {L : ℝ} (hL : 0 < L) {f : ℝ → ℂ}
     (hf : MemLp f 2 (volume.restrict (Set.Icc 0 L)))
     {s : ℂ} (hs : ∀ n : ℤ, L * s ≠ 2 * Real.pi * n) :
@@ -355,10 +359,11 @@ theorem shannon_ii {L : ℝ} (hL : 0 < L) {f : ℝ → ℂ}
             (Complex.sin (L * s / 2) / (L * s / 2 - n * Real.pi)) * inv_mul_cancel₀ hLℂ
   simpa only [hG_mode, hG_F] using hsum
 
-/-! ### 5. Entireness and zeros of the indicator Fourier transform (`finmain (ii)`) -/
+/-! ### 5. Entireness and zeros of the indicator Fourier transform (Theorem 5.6 (ii)) -/
 
 /-- Trigonometric polynomial supported on `[0, L]`: `∑ k, ξ_k exp(2π i k x / L)` on `[0, L]`
 and `0` outside. -/
+@[expose]
 noncomputable def trigIndicator {N : ℕ} (L : ℝ) (ξ : IccInt N → ℝ) (x : ℝ) : ℂ :=
   if x ∈ Set.Icc 0 L then
     ∑ k : IccInt N, (ξ k : ℂ) * Complex.exp (2 * Real.pi * Complex.I * k * x / L)
@@ -504,7 +509,7 @@ theorem fourierReal_trigIndicator_outside_grid {N : ℕ} {L : ℝ} (hL : 0 < L)
       (by simpa [mul_div_cancel₀ _ hLℂ] using heq))) ▸ k.2
   rw [fourierReal_trigIndicator_eq hL ξ hne, sin_grid_eq_zero hL m]; simp
 
-/-- **Theorem `finmain` (ii)** for general `L > 0`: every complex zero of
+/-- **Theorem 5.6 (ii)** for general `L > 0`: every complex zero of
 `fourierReal (trigIndicator L ξ)` is real. -/
 theorem finmain_ii {N : ℕ} {L : ℝ} (hL : 0 < L) {a b ξ : IccInt N → ℝ}
     (hb : ∀ i, b (negIccInt i) = -b i)
@@ -559,7 +564,7 @@ theorem finmain_ii {N : ℕ} {L : ℝ} (hL : 0 < L) {a b ξ : IccInt N → ℝ}
       simp only [s]; push_cast; field_simp [hL.ne', Real.pi_ne_zero],
       Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, hsim, mul_zero, zero_mul, add_zero]
 
-/-- **Theorem `finmain` (ii)** (`L = 1` specialization, lines 1278–1282). -/
+/-- **Theorem 5.6 (ii)** (`L = 1` specialization, lines 1278–1282). -/
 theorem finmain_ii_one {N : ℕ} {a b ξ : IccInt N → ℝ} (hb : ∀ i, b (negIccInt i) = -b i)
     (hQ_psd : (specActionMatrix (diracSpec N) a b).PosSemidef)
     (hker_dim :
@@ -572,6 +577,7 @@ theorem finmain_ii_one {N : ℕ} {a b ξ : IccInt N → ℝ} (hb : ∀ i, b (neg
 /-! ### 6. Concrete `N = 1` positive witness and sharpness witnesses -/
 
 /-- Positive witness parameter `a` on `IccInt 1`: constant `2`. -/
+@[expose]
 def witnessA : IccInt 1 → ℝ := fun _ ↦ 2
 
 theorem witnessA_def : witnessA = fun _ : IccInt 1 ↦ (2 : ℝ) := rfl
@@ -580,6 +586,7 @@ theorem witnessA_def : witnessA = fun _ : IccInt 1 ↦ (2 : ℝ) := rfl
 theorem witnessA_apply (j : IccInt 1) : witnessA j = 2 := rfl
 
 /-- Positive witness parameter `b` on `IccInt 1`: `b j = -j`. -/
+@[expose]
 def witnessB : IccInt 1 → ℝ := fun j ↦ -(j : ℝ)
 
 theorem witnessB_def : witnessB = fun j : IccInt 1 ↦ -(j : ℝ) := rfl
@@ -588,6 +595,7 @@ theorem witnessB_def : witnessB = fun j : IccInt 1 ↦ -(j : ℝ) := rfl
 theorem witnessB_apply (j : IccInt 1) : witnessB j = -((j : ℤ) : ℝ) := rfl
 
 /-- Positive witness kernel vector `ξ` on `IccInt 1`: constant `1` (note `e_0 ∉ ker Q`). -/
+@[expose]
 def witnessXi : IccInt 1 → ℝ := fun _ ↦ 1
 
 theorem witnessXi_def : witnessXi = fun _ : IccInt 1 ↦ (1 : ℝ) := rfl
@@ -734,8 +742,8 @@ theorem witnessN1_finmain_ii (z : ℂ) :
   obtain ⟨hb, hxi_ne, hxi_ker, hxi_even⟩ := witnessN1_xi_props
   exact finmain_ii_one hb witnessN1_Q_posSemidef witnessN1_ker_finrank hxi_ne hxi_ker hxi_even z
 
-/-- Sharpness / erratum 1 witness: `Q` need not commute with `γ` when `a` is not even
-(Lemma 5.7). -/
+/-- Sharpness witness (Formalization Note 4, Lemma 5.7): `Q` need not commute with `γ` when `a`
+is not even. -/
 theorem not_comm_grading_of_a_not_even :
     ∃ (a : IccInt 1 → ℝ),
       specActionMatrix (diracSpec 1) a 0 * gradingMap 1 ≠
@@ -753,8 +761,8 @@ theorem not_comm_grading_of_a_not_even :
     h10, hm10.symm, h10.symm, a, Pi.zero_apply] at he
   norm_num at he
 
-/-- Sharpness / erratum 2 witness: for `ξ = 0`, `lagrangeKernelPoly` vanishes at `I` (`im ≠ 0`),
-showing `ξ ≠ 0` is essential in Theorem 5.6 and Proposition 5.10. -/
+/-- Sharpness witness (Formalization Note 4, Theorem 5.6 & Proposition 5.10): for `ξ = 0`,
+`lagrangeKernelPoly` vanishes at `I` (`im ≠ 0`), showing `ξ ≠ 0` is essential. -/
 theorem lagrangeKernelPoly_zero_I (N : ℕ) (lam : IccInt N → ℝ) :
     lagrangeKernelPoly lam 0 Complex.I = 0 ∧ Complex.I.im ≠ 0 :=
   ⟨by simp [lagrangeKernelPoly_def], by simp⟩

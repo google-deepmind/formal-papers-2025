@@ -61,6 +61,7 @@ section Extremality
 
 /-- A finite simple graph `G` is extremal for the complementary second Zagreb index on `V` if
 every simple graph `H` on `V` satisfies `cM₂(H) ≤ cM₂(G)`. -/
+@[nolint defsWithUnderscore]
 def IsMaxComplementarySecondZagreb {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : Prop :=
   ∀ (H : SimpleGraph V) [DecidableRel H.Adj],
@@ -126,6 +127,7 @@ section DegreeOrientation
 /-- The mixed graph `degreeOrient G` associated to a finite simple graph `G`: edges between
 equal-degree vertices remain unoriented digons, while edges between unequal-degree vertices are
 oriented from the larger-degree endpoint to the smaller-degree endpoint. -/
+@[nolint defsWithUnderscore]
 def degreeOrient {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] :
     MixedGraph V where
   digon :=
@@ -161,12 +163,14 @@ theorem degreeOrient_def {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableR
   .rfl
 
 /-- Decidability of digon adjacency in `degreeOrient G`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelDegreeOrientDigonAdj {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : DecidableRel (degreeOrient G).digon.Adj :=
   fun u v ↦ decidable_of_iff (G.Adj u v ∧ G.degree u = G.degree v)
     (degreeOrient_digon_adj G u v).symm
 
 /-- Decidability of the arc relation in `degreeOrient G`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelDegreeOrientArc {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] : DecidableRel (degreeOrient G).arc :=
   fun u v ↦ decidable_of_iff (G.Adj u v ∧ G.degree v < G.degree u)
@@ -198,6 +202,7 @@ instance instDecidableRelDegreeOrientArc {V : Type*} [Fintype V] (G : SimpleGrap
     SimpleGraph.ncard_neighborSet]
 
 /-- The finset `X` of vertices `u` with `(degreeOrient G).inArcDegree u ≤ outArcDegree u`. -/
+@[nolint defsWithUnderscore]
 def xFinset {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Finset V :=
   Finset.univ.filter fun u ↦ (degreeOrient G).inArcDegree u ≤ (degreeOrient G).outArcDegree u
 
@@ -209,6 +214,7 @@ theorem xFinset_def {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.
   rfl
 
 /-- The finset `Y` of vertices `u` with `(degreeOrient G).outArcDegree u < inArcDegree u`. -/
+@[nolint defsWithUnderscore]
 def yFinset {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj] : Finset V :=
   Finset.univ.filter fun u ↦ (degreeOrient G).outArcDegree u < (degreeOrient G).inArcDegree u
 
@@ -292,6 +298,7 @@ end DegreeOrientation
 section SimpleGraphOps
 
 /-- Insert the unordered edge `{u, v}` into a simple graph `G`. -/
+@[nolint defsWithUnderscore]
 def addEdge {V : Type*} (G : SimpleGraph V) (u v : V) : SimpleGraph V :=
   G ⊔ SimpleGraph.fromEdgeSet {s(u, v)}
 
@@ -312,6 +319,7 @@ theorem addEdge_comm {V : Type*} (G : SimpleGraph V) (u v : V) :
     Sym2.eq_iff]
 
 /-- Decidability of adjacency in `addEdge G u v`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelAddEdgeAdj {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj]
     [DecidableEq V] (u v : V) : DecidableRel (addEdge G u v).Adj :=
   fun x y ↦ decidable_of_iff (G.Adj x y ∨ ((x = u ∧ y = v) ∨ (x = v ∧ y = u)) ∧ x ≠ y)
@@ -365,6 +373,7 @@ theorem degree_addEdge_of_ne {V : Type*} [Fintype V] (G : SimpleGraph V) [Decida
   rw [← SimpleGraph.ncard_neighborSet, hnb, SimpleGraph.ncard_neighborSet]
 
 /-- Delete the unordered edge `{u, v}` from a simple graph `G`. -/
+@[nolint defsWithUnderscore]
 def delEdge {V : Type*} (G : SimpleGraph V) (u v : V) : SimpleGraph V :=
   G.deleteEdges {s(u, v)}
 
@@ -384,6 +393,7 @@ theorem delEdge_comm {V : Type*} (G : SimpleGraph V) (u v : V) :
   rw [delEdge_def, SimpleGraph.deleteEdges_adj, Set.mem_singleton_iff, Sym2.eq_iff, not_or]
 
 /-- Decidability of adjacency in `delEdge G u v`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelDelEdgeAdj {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj]
     [DecidableEq V] (u v : V) : DecidableRel (delEdge G u v).Adj :=
   fun x y ↦ decidable_of_iff (G.Adj x y ∧ ¬ (x = u ∧ y = v) ∧ ¬ (x = v ∧ y = u))
@@ -442,6 +452,7 @@ section MixedGraphOps
 
 /-- Add an oriented arc `(u, v)` to a mixed graph `F` whose underlying graph has no edge between
 `u` and `v`. -/
+@[nolint defsWithUnderscore]
 def addArc {V : Type*} (F : MixedGraph V) (u v : V) (hne : u ≠ v)
     (hnot : ¬ F.underlyingGraph.Adj u v) : MixedGraph V where
   digon := F.digon
@@ -485,12 +496,14 @@ theorem addArc_def {V : Type*} (F : MixedGraph V) (u v : V) (hne : u ≠ v)
   .rfl
 
 /-- Decidability of digon adjacency in `addArc F u v hne hnot`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelAddArcDigonAdj {V : Type*} (F : MixedGraph V) [DecidableRel F.digon.Adj]
     (u v : V) (hne : u ≠ v) (hnot : ¬ F.underlyingGraph.Adj u v) :
     DecidableRel (addArc F u v hne hnot).digon.Adj :=
   fun x y ↦ decidable_of_iff (F.digon.Adj x y) (by rw [addArc_digon])
 
 /-- Decidability of the arc relation in `addArc F u v hne hnot`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelAddArcArc {V : Type*} (F : MixedGraph V) [DecidableRel F.arc]
     [DecidableEq V] (u v : V) (hne : u ≠ v) (hnot : ¬ F.underlyingGraph.Adj u v) :
     DecidableRel (addArc F u v hne hnot).arc :=
@@ -580,6 +593,7 @@ theorem degree_addArc {V : Type*} [Fintype V] [DecidableEq V] (F : MixedGraph V)
       exact degree_addEdge_of_ne F.underlyingGraph hwu hwv
 
 /-- Delete an oriented arc `(u, v)` from a mixed graph `F`. -/
+@[nolint defsWithUnderscore]
 def delArc {V : Type*} (F : MixedGraph V) (u v : V) : MixedGraph V where
   digon := F.digon
   arc x y := F.arc x y ∧ ¬ (x = u ∧ y = v)
@@ -605,11 +619,13 @@ theorem delArc_def {V : Type*} (F : MixedGraph V) (u v : V) :
   .rfl
 
 /-- Decidability of digon adjacency in `delArc F u v`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelDelArcDigonAdj {V : Type*} (F : MixedGraph V) [DecidableRel F.digon.Adj]
     (u v : V) : DecidableRel (delArc F u v).digon.Adj :=
   fun x y ↦ decidable_of_iff (F.digon.Adj x y) (by rw [delArc_digon])
 
 /-- Decidability of the arc relation in `delArc F u v`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelDelArcArc {V : Type*} (F : MixedGraph V) [DecidableRel F.arc]
     [DecidableEq V] (u v : V) : DecidableRel (delArc F u v).arc :=
   fun x y ↦ decidable_of_iff (F.arc x y ∧ ¬ (x = u ∧ y = v))
@@ -696,6 +712,7 @@ theorem degree_delArc {V : Type*} [Fintype V] [DecidableEq V] (F : MixedGraph V)
       exact degree_delEdge_of_ne F.underlyingGraph hwu hwv
 
 /-- Delete an unoriented digon `{u, v}` from a mixed graph `F`. -/
+@[nolint defsWithUnderscore]
 def delDigon {V : Type*} (F : MixedGraph V) (u v : V) : MixedGraph V where
   digon := delEdge F.digon u v
   arc := F.arc
@@ -726,6 +743,7 @@ theorem delDigon_digon_adj {V : Type*} (F : MixedGraph V) (u v x y : V) :
   .rfl
 
 /-- Decidability of digon adjacency in `delDigon F u v`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelDelDigonDigonAdj {V : Type*} (F : MixedGraph V)
     [DecidableRel F.digon.Adj] [DecidableEq V] (u v : V) :
     DecidableRel (delDigon F u v).digon.Adj :=
@@ -733,6 +751,7 @@ instance instDecidableRelDelDigonDigonAdj {V : Type*} (F : MixedGraph V)
     (delDigon_digon_adj F u v x y).symm
 
 /-- Decidability of the arc relation in `delDigon F u v`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelDelDigonArc {V : Type*} (F : MixedGraph V) [DecidableRel F.arc]
     (u v : V) : DecidableRel (delDigon F u v).arc :=
   fun x y ↦ decidable_of_iff (F.arc x y) (delDigon_arc F u v x y).symm
@@ -793,6 +812,7 @@ theorem degree_delDigon {V : Type*} [Fintype V] [DecidableEq V] (F : MixedGraph 
       exact degree_delEdge_of_ne F.underlyingGraph hwu hwv
 
 /-- Replace an unoriented digon `{u, v}` in `F` with the oriented arc `(u, v)`. -/
+@[nolint defsWithUnderscore]
 def orientDigon {V : Type*} (F : MixedGraph V) (u v : V) (hd : F.digon.Adj u v) :
     MixedGraph V where
   digon := delEdge F.digon u v
@@ -843,6 +863,7 @@ theorem orientDigon_digon_adj {V : Type*} (F : MixedGraph V) (u v : V) (hd : F.d
   .rfl
 
 /-- Decidability of digon adjacency in `orientDigon F u v hd`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelOrientDigonDigonAdj {V : Type*} (F : MixedGraph V)
     [DecidableRel F.digon.Adj] [DecidableEq V] (u v : V) (hd : F.digon.Adj u v) :
     DecidableRel (orientDigon F u v hd).digon.Adj :=
@@ -850,6 +871,7 @@ instance instDecidableRelOrientDigonDigonAdj {V : Type*} (F : MixedGraph V)
     (orientDigon_digon_adj F u v hd x y).symm
 
 /-- Decidability of the arc relation in `orientDigon F u v hd`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelOrientDigonArc {V : Type*} (F : MixedGraph V) [DecidableRel F.arc]
     [DecidableEq V] (u v : V) (hd : F.digon.Adj u v) :
     DecidableRel (orientDigon F u v hd).arc :=
@@ -936,6 +958,7 @@ end MixedGraphOps
 section BatchDeletion
 
 /-- Delete all edges `{u, v}` (`v ∈ S`) from a simple graph `G`. -/
+@[nolint defsWithUnderscore]
 def delEdgesFrom {V : Type*} (G : SimpleGraph V) (u : V) (S : Finset V) : SimpleGraph V :=
   G.deleteEdges ((fun v ↦ s(u, v)) '' (S : Set V))
 
@@ -970,6 +993,7 @@ theorem delEdgesFrom_eq_deleteEdges_image {V : Type*} [DecidableEq V] (G : Simpl
     · exact h₂ ⟨rfl, hv⟩
 
 /-- Decidability of adjacency in `delEdgesFrom G u S`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelDelEdgesFromAdj {V : Type*} (G : SimpleGraph V) [DecidableRel G.Adj]
     [DecidableEq V] (u : V) (S : Finset V) : DecidableRel (delEdgesFrom G u S).Adj :=
   fun x y ↦ decidable_of_iff (G.Adj x y ∧ ¬ (x = u ∧ y ∈ S) ∧ ¬ (y = u ∧ x ∈ S))
@@ -1024,6 +1048,7 @@ theorem degree_delEdgesFrom_of_ne_notMem {V : Type*} [Fintype V] (G : SimpleGrap
   rw [← SimpleGraph.ncard_neighborSet, hnb, SimpleGraph.ncard_neighborSet]
 
 /-- Delete all outgoing arcs `(u, v)` (`v ∈ S`) from a mixed graph `F`. -/
+@[nolint defsWithUnderscore]
 def delOutArcs {V : Type*} (F : MixedGraph V) (u : V) (S : Finset V) : MixedGraph V where
   digon := F.digon
   arc x y := F.arc x y ∧ ¬ (x = u ∧ y ∈ S)
@@ -1049,12 +1074,14 @@ theorem delOutArcs_def {V : Type*} (F : MixedGraph V) (u : V) (S : Finset V) :
   .rfl
 
 /-- Decidability of digon adjacency in `delOutArcs F u S`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelDelOutArcsDigonAdj {V : Type*} (F : MixedGraph V)
     [DecidableRel F.digon.Adj] (u : V) (S : Finset V) :
     DecidableRel (delOutArcs F u S).digon.Adj :=
   fun x y ↦ decidable_of_iff (F.digon.Adj x y) (by rw [delOutArcs_digon])
 
 /-- Decidability of the arc relation in `delOutArcs F u S`. -/
+@[nolint defsWithUnderscore]
 instance instDecidableRelDelOutArcsArc {V : Type*} (F : MixedGraph V) [DecidableRel F.arc]
     [DecidableEq V] (u : V) (S : Finset V) : DecidableRel (delOutArcs F u S).arc :=
   fun x y ↦ decidable_of_iff (F.arc x y ∧ ¬ (x = u ∧ y ∈ S))

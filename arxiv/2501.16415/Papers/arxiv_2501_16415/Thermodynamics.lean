@@ -12,29 +12,33 @@ module
 -/
 
 public import Mathlib.Analysis.Asymptotics.Defs
-public import Papers.arxiv_2501_16415.FockSpectrum
+public import Mathlib.Analysis.Normed.Algebra.Exponential
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
 public import Papers.arxiv_2501_16415.BoundaryCFT
+public import Papers.arxiv_2501_16415.FockSpectrum
+public import Papers.arxiv_2501_16415.FreeEnergyDefs
 
 import PaperLib.Analysis.SpecialFunctions.HyperbolicIntegrals
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 /-!
-# Thermodynamic Free Energy, Impurity Entropy, and $g$-Theorem Flow
+# Thermodynamic Free Energy, Impurity Entropy, $g$-Theorem Flow, and Partition Function Bridge
 
-Formalizes the finite-temperature free energy, thermodynamic-limit impurity free energy (for both
-$0 < J < \sqrt{2}$ and $J > \sqrt{2}$), exact impurity thermal entropy, $\mathcal{O}(T^3)$
-free-energy and $\mathcal{O}(T^2)$ entropy low-temperature expansions for all $J > 0$,
-$J \ne \sqrt{2}$, infrared and ultraviolet entropy limits, and $g$-theorem monotonicity dichotomy
-for the boundary-defect quantum $XX$ chain (Eqs. (7)–(9) and `main.tex:279–290` of
-Tang–Kattel–Pixley–Andrei, `arXiv:2501.16415v1`).
+Formalizes finite-temperature free-energy convergence for arbitrary bulk chain length $N$ across all
+$J > 0$ ($0 < J < \sqrt{2}$, $J = \sqrt{2}$, $J > \sqrt{2}$), Sommerfeld $\mathcal{O}(T^3)$
+free-energy and $\mathcal{O}(T^2)$ impurity-entropy expansions, infrared ($\ln\sqrt{2}$) and
+ultraviolet ($\ln 2$) entropy limits, $g$-theorem monotonicity dichotomy, and the exact
+operator-trace / partition-function bridge on `QubitSpace (N + 1)` linking `spinHamiltonian N J`
+to `discreteUncoupledFreeEnergyN`, `discreteCoupledFreeEnergyN`, and `impurityFreeEnergy`
+(Eqs. (7)–(9) and `main.tex:279–290` of Tang–Kattel–Pixley–Andrei, `arXiv:2501.16415v1`).
 
 All definitions and theorems use only standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -44,7 +48,7 @@ public section
 
 namespace Papers.arxiv_2501_16415
 
-open Asymptotics Filter MeasureTheory Set
+open Asymptotics Filter MeasureTheory QuantumInformation Set
 open scoped Topology
 
 private lemma sq_lt_two_of_lt_sqrt {J : ℝ} (h0 : 0 ≤ J) (h2 : J < Real.sqrt 2) : J ^ 2 < 2 := by
@@ -82,9 +86,6 @@ private lemma hasDerivAt_log_one_add_exp {f : ℝ → ℝ} {f' x : ℝ} (hf : Ha
     (one_add_exp_ne_zero _)).congr_deriv ?_
   rw [Function.comp_apply, div_eq_div_iff (one_add_exp_ne_zero _) (one_add_exp_ne_zero _)]
   linear_combination f' * (by simp [← Real.exp_add] : Real.exp (f x) * Real.exp (-f x) = 1)
-private lemma hasDerivAt_const_div (c : ℝ) {T : ℝ} (hT : T ≠ 0) :
-    HasDerivAt (fun t ↦ c / t) (-c / T ^ 2) T :=
-  ((hasDerivAt_const T c).div (hasDerivAt_id T) hT).congr_deriv (by simp)
 private lemma cos_nonneg_halfPi {k : ℝ} (hk : k ∈ Icc (0 : ℝ) (Real.pi / 2)) :
     0 ≤ 2 * Real.cos k :=
   mul_nonneg zero_le_two (Real.cos_nonneg_of_mem_Icc ⟨by linarith [Real.pi_pos, hk.1], hk.2⟩)
@@ -102,74 +103,18 @@ private lemma tendsto_log_one_add_exp_neg_div_nhdsGT_zero {c : ℝ} (hc : 0 < c)
     simpa using (tendsto_const_nhds (x := (1 : ℝ))).add (Real.tendsto_exp_atBot.comp
       (tendsto_neg_atTop_atBot.comp (Tendsto.const_mul_atTop hc tendsto_inv_nhdsGT_zero)))
   simpa [Real.log_one, div_eq_mul_inv, neg_mul] using h
-
-/-! ### 1. Single-Mode Free Energy and Fermi Entropy -/
-/-- Single-mode thermal factor $f_T(k) = \ln(1 + e^{-(2/T)\cos k})$ (Eq. (7)).
-Eqs. (7)–(8) use the half-normalized $H_s / 2$ excitation energy $2 \cos k$ (whereas
-`spinHamiltonian` has commutator excitation gap $4 \cos k$); the dimensionless entropy
-`impurityEntropy` $S_{\mathrm{imp}}$ and ratio $T / T_K$ are scale-invariant under rescaling
-energies and temperature by $2$ (up to $T \mapsto T / 2$ / $T \mapsto 2 T$). -/
-noncomputable def modeFreeEnergy (T k : ℝ) : ℝ := Real.log (1 + Real.exp (-2 * Real.cos k / T))
-/-- Definitional expansion of `modeFreeEnergy`. -/
-theorem modeFreeEnergy_def (T k : ℝ) : modeFreeEnergy T k =
-    Real.log (1 + Real.exp (-2 * Real.cos k / T)) := by rfl
-/-- Strict positivity of `modeFreeEnergy T k`. -/
-theorem modeFreeEnergy_pos (T k : ℝ) : 0 < modeFreeEnergy T k :=
-  (modeFreeEnergy_def T k).symm ▸ Real.log_pos (by linarith [Real.exp_pos (-2 * Real.cos k / T)])
-/-- Value of `modeFreeEnergy` at the Fermi point $k = \pi / 2$. -/
-@[simp] theorem modeFreeEnergy_pi_div_two (T : ℝ) :
-    modeFreeEnergy T (Real.pi / 2) = Real.log 2 := by
-  rw [modeFreeEnergy_def, Real.cos_pi_div_two]; norm_num
 private lemma continuous_modeFreeEnergy (T : ℝ) : Continuous (modeFreeEnergy T) :=
   (funext (modeFreeEnergy_def T)) ▸ ((by fun_prop : Continuous fun k : ℝ ↦
     1 + Real.exp (-2 * Real.cos k / T)).log fun _ ↦ one_add_exp_ne_zero _)
 private lemma modeFreeEnergy_le_log_two {T k : ℝ} (hT : 0 < T) (hk : k ∈ Icc 0 (Real.pi / 2)) :
     modeFreeEnergy T k ≤ Real.log 2 := (modeFreeEnergy_def T k).symm ▸ log_one_add_exp_le_log_two
   (div_nonpos_of_nonpos_of_nonneg (by linarith [cos_nonneg_halfPi hk]) hT.le)
-/-- Momentum derivative $\partial_k f_T(k) = \frac{(2/T)\sin k}{1 + e^{(2/T)\cos k}}$. -/
-theorem hasDerivAt_modeFreeEnergy_k (T k : ℝ) : HasDerivAt (modeFreeEnergy T)
-    ((2 / T) * Real.sin k / (1 + Real.exp (2 * Real.cos k / T))) k := by
-  have hcos : HasDerivAt (fun x ↦ -2 * Real.cos x / T) ((2 / T) * Real.sin k) k := by
-    convert ((Real.hasDerivAt_cos k).const_mul (-2 : ℝ)).div_const T using 1; ring
-  exact ((hasDerivAt_log_one_add_exp hcos).congr_of_eventuallyEq (Eventually.of_forall fun x ↦
-    (modeFreeEnergy_def T x).symm)).congr_deriv
-    (by rw [show -(-2 * Real.cos k / T) = 2 * Real.cos k / T by ring])
-/-- High-temperature limit $\lim_{T \to \infty} f_T(k) = \ln 2$. -/
-theorem tendsto_modeFreeEnergy_atTop (k : ℝ) :
-    Tendsto (fun T ↦ modeFreeEnergy T k) atTop (nhds (Real.log 2)) :=
-  (tendsto_log_one_add_exp_div_atTop (-2 * Real.cos k)).congr fun T ↦
-    (modeFreeEnergy_def T k).symm
-/-- Low-temperature limit $\lim_{T \to 0^+} f_T(k) = 0$ for $k \in [0, \pi / 2)$. -/
-theorem tendsto_modeFreeEnergy_nhdsGT_zero {k : ℝ} (hk0 : 0 ≤ k) (hkpi : k < Real.pi / 2) :
-    Tendsto (fun T ↦ modeFreeEnergy T k) (nhdsWithin 0 (Ioi 0)) (nhds 0) :=
-  (tendsto_log_one_add_exp_neg_div_nhdsGT_zero (mul_pos zero_lt_two
-    (Real.cos_pos_of_mem_Ioo ⟨by linarith [Real.pi_pos], hkpi⟩))).congr fun T ↦ by
-    rw [modeFreeEnergy_def, show -2 * Real.cos k / T = -(2 * Real.cos k) / T by ring]
-/-- Vanishing of $T f_T(k)$ as $T \to 0^+$ for $k \in [0, \pi / 2]$. -/
-theorem tendsto_mul_modeFreeEnergy_nhdsGT_zero {k : ℝ} (hk0 : 0 ≤ k) (hkpi : k ≤ Real.pi / 2) :
-    Tendsto (fun T ↦ T * modeFreeEnergy T k) (nhdsWithin 0 (Ioi 0)) (nhds 0) := squeeze_zero'
-  (by filter_upwards [self_mem_nhdsWithin] with T (hT : 0 < T)
-      exact mul_nonneg hT.le (modeFreeEnergy_pos T k).le)
-  (by filter_upwards [self_mem_nhdsWithin] with T (hT : 0 < T)
-      exact mul_le_mul_of_nonneg_left (modeFreeEnergy_le_log_two hT ⟨hk0, hkpi⟩) hT.le)
-  (by simpa using
-    ((continuous_id.tendsto 0).mono_left nhdsWithin_le_nhds).mul_const (Real.log 2))
-/-- Single-mode fermionic entropy $s_{\mathrm{F}}(T, E)$ (`main.tex:279–290`). -/
-noncomputable def fermiModeEntropy (T E : ℝ) : ℝ :=
-  Real.log (1 + Real.exp (-E / T)) + (E / T) / (1 + Real.exp (E / T))
-/-- Definitional expansion of `fermiModeEntropy`. -/
-theorem fermiModeEntropy_def (T E : ℝ) : fermiModeEntropy T E =
-    Real.log (1 + Real.exp (-E / T)) + (E / T) / (1 + Real.exp (E / T)) := by rfl
 private lemma continuous_fermiModeEntropy_two_cos (T : ℝ) :
     Continuous (fun k : ℝ ↦ fermiModeEntropy T (2 * Real.cos k)) :=
   (funext fun k ↦ fermiModeEntropy_def T (2 * Real.cos k)) ▸ (((by fun_prop : Continuous fun
     k : ℝ ↦ 1 + Real.exp (-(2 * Real.cos k) / T)).log fun _ ↦ one_add_exp_ne_zero _).add
       ((by fun_prop : Continuous fun k : ℝ ↦ 2 * Real.cos k / T).div (by fun_prop)
         fun _ ↦ one_add_exp_ne_zero _))
-/-- Non-negativity of `fermiModeEntropy T E` for $T > 0$ and $E \ge 0$. -/
-theorem fermiModeEntropy_nonneg {T E : ℝ} (hT : 0 < T) (hE : 0 ≤ E) : 0 ≤ fermiModeEntropy T E :=
-  (fermiModeEntropy_def T E).symm ▸
-    add_nonneg (Real.log_nonneg (by linarith [Real.exp_pos (-E / T)])) (by positivity)
 private lemma abs_fermiModeEntropy_two_cos_le {T k : ℝ} (hT : 0 < T)
     (hk : k ∈ Icc (0 : ℝ) (Real.pi / 2)) :
     |fermiModeEntropy T (2 * Real.cos k)| ≤ Real.log 2 + 1 := by
@@ -178,491 +123,8 @@ private lemma abs_fermiModeEntropy_two_cos_le {T k : ℝ} (hT : 0 < T)
   exact add_le_add (log_one_add_exp_le_log_two (div_nonpos_of_nonpos_of_nonneg
     (neg_nonpos.mpr hc) hT.le)) ((div_le_one (by positivity)).mpr
       (by linarith [Real.add_one_le_exp (2 * Real.cos k / T)]))
-/-- Zero-energy fermionic entropy $s_{\mathrm{F}}(T, 0) = \ln 2$. -/
-@[simp] theorem fermiModeEntropy_zero_energy (T : ℝ) : fermiModeEntropy T 0 = Real.log 2 := by
-  rw [fermiModeEntropy_def]; norm_num
-private theorem hasDerivAt_neg_mul_log_one_add_exp {T : ℝ} (hT : 0 < T) (E : ℝ) :
-    HasDerivAt (fun t ↦ -t * Real.log (1 + Real.exp (-E / t))) (-fermiModeEntropy T E) T := by
-  refine (((hasDerivAt_id T).neg).mul (hasDerivAt_log_one_add_exp
-    (by simpa [neg_neg] using hasDerivAt_const_div (-E) hT.ne'))).congr_deriv ?_
-  rw [fermiModeEntropy_def, Pi.neg_apply, id_eq]; simp only [neg_div, neg_neg]
-  field_simp [hT.ne', one_add_exp_ne_zero (E / T)]; ring
-/-- Derivative $\partial_T [-T f_T(k)] = -s_{\mathrm{F}}(T, 2 \cos k)$ ($T > 0$). -/
-theorem hasDerivAt_neg_mul_modeFreeEnergy_T {T : ℝ} (hT : 0 < T) (k : ℝ) :
-    HasDerivAt (fun t ↦ -t * modeFreeEnergy t k) (-fermiModeEntropy T (2 * Real.cos k)) T :=
-  (hasDerivAt_neg_mul_log_one_add_exp hT (2 * Real.cos k)).congr_of_eventuallyEq
-    (Eventually.of_forall fun t ↦ by dsimp only; rw [modeFreeEnergy_def]; ring_nf)
-/-- High-temperature limit $\lim_{T \to \infty} s_{\mathrm{F}}(T, E) = \ln 2$. -/
-theorem tendsto_fermiModeEntropy_atTop (E : ℝ) :
-    Tendsto (fun T ↦ fermiModeEntropy T E) atTop (nhds (Real.log 2)) := by
-  have h0 : Tendsto (fun T : ℝ ↦ E / T) atTop (nhds 0) :=
-    (tendsto_const_nhds (x := E)).div_atTop tendsto_id
-  have h2 : Tendsto (fun T : ℝ ↦ (E / T) / (1 + Real.exp (E / T))) atTop (nhds 0) := by
-    simpa [Pi.div_def] using h0.div ((tendsto_const_nhds (x := (1 : ℝ))).add
-      ((Real.continuous_exp.tendsto 0).comp h0)) (by norm_num)
-  simpa [fermiModeEntropy_def] using (tendsto_log_one_add_exp_div_atTop (-E)).add h2
-/-- Low-temperature limit $\lim_{T \to 0^+} s_{\mathrm{F}}(T, E) = 0$ for $E > 0$. -/
-theorem tendsto_fermiModeEntropy_nhdsGT_zero {E : ℝ} (hE : 0 < E) :
-    Tendsto (fun T ↦ fermiModeEntropy T E) (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
-  have h2 : Tendsto (fun T : ℝ ↦ (E / T) / (1 + Real.exp (E / T)))
-      (nhdsWithin 0 (Ioi 0)) (nhds 0) := by
-    refine squeeze_zero' ?_ ?_ ((by simpa using Real.tendsto_pow_mul_exp_neg_atTop_nhds_zero 1 :
-        Tendsto (fun u : ℝ ↦ u * Real.exp (-u)) atTop (nhds 0)).comp
-        (Tendsto.const_mul_atTop hE tendsto_inv_nhdsGT_zero)) <;>
-      filter_upwards [self_mem_nhdsWithin] with T (hT : 0 < T)
-    · positivity
-    · rw [Function.comp_apply, Real.exp_neg, ← div_eq_mul_inv, ← div_eq_mul_inv E T]
-      exact div_le_div_of_nonneg_left (by positivity) (Real.exp_pos _) (by linarith)
-  simpa [fermiModeEntropy_def] using (tendsto_log_one_add_exp_neg_div_nhdsGT_zero hE).add h2
-/-- Temperature derivative
-$\partial_T s_{\mathrm{F}}(T, E) = \frac{E^2 e^{E/T}}{T^3 (1 + e^{E/T})^2}$ for $T > 0$. -/
-theorem hasDerivAt_fermiModeEntropy_T {T : ℝ} (hT : 0 < T) (E : ℝ) :
-    HasDerivAt (fun t ↦ fermiModeEntropy t E)
-      (E ^ 2 * Real.exp (E / T) / (T ^ 3 * (1 + Real.exp (E / T)) ^ 2)) T := by
-  have hqp := hasDerivAt_const_div E hT.ne'
-  refine (((hasDerivAt_log_one_add_exp
-      (by simpa [neg_neg] using hasDerivAt_const_div (-E) hT.ne')).add
-    (hqp.div (((Real.hasDerivAt_exp _).comp T hqp).const_add 1)
-      (one_add_exp_ne_zero _))).congr_of_eventuallyEq
-    (Eventually.of_forall fun t ↦ (fermiModeEntropy_def t E).symm)).congr_deriv ?_
-  simp only [Function.comp_apply, neg_div, neg_neg]
-  field_simp [hT.ne', one_add_exp_ne_zero (E / T)]; ring
-/-- For any $E > 0$, $T \mapsto s_{\mathrm{F}}(T, E)$ is strictly increasing on $(0, \infty)$. -/
-theorem fermiModeEntropy_strictMonoOn_T {E : ℝ} (hE : 0 < E) :
-    StrictMonoOn (fun t ↦ fermiModeEntropy t E) (Ioi 0) :=
-  strictMonoOn_of_deriv_pos (convex_Ioi 0)
-    (fun t (ht : 0 < t) ↦ (hasDerivAt_fermiModeEntropy_T ht E).continuousAt.continuousWithinAt)
-    fun t ht ↦ by
-      rw [interior_Ioi] at ht; change 0 < t at ht
-      rw [(hasDerivAt_fermiModeEntropy_T ht E).deriv]; positivity
 
-/-! ### 2. Thermodynamic-Limit Impurity Free Energy and Entropy -/
-/-- Scattering-continuum impurity free energy (Eq. (8)).
-Uses the half-normalized $H_s / 2$ excitation energies $2 \cos k$ (whereas `spinHamiltonian`
-has commutator excitation gaps $4 \cos k$ and $2 J^2 / \sqrt{J^2 - 1}$); dimensionless
-`impurityEntropy` and $T_K$ are invariant under rescaling energies and temperature together
-(up to $T \mapsto T / 2$ / $T \mapsto 2 T$). -/
-noncomputable def scatteringImpurityFreeEnergy (J T : ℝ) : ℝ := -(T / 2) * Real.log 2 -
-  (T / Real.pi) * ∫ k in (0 : ℝ)..(Real.pi / 2), modeFreeEnergy T k * phaseShiftDeriv J k
-/-- Definitional expansion of `scatteringImpurityFreeEnergy`. -/
-theorem scatteringImpurityFreeEnergy_def (J T : ℝ) : scatteringImpurityFreeEnergy J T =
-    -(T / 2) * Real.log 2 - (T / Real.pi) *
-      ∫ k in (0 : ℝ)..(Real.pi / 2), modeFreeEnergy T k * phaseShiftDeriv J k := by rfl
-private lemma scatteringImpurityFreeEnergy_ibp_aux {J T : ℝ} (hJ0 : 0 < J) (hJsq : J ^ 2 ≠ 2) :
-    ∫ k in (0 : ℝ)..(Real.pi / 2), modeFreeEnergy T k * phaseShiftDeriv J k =
-      Real.log 2 * phaseShift J (Real.pi / 2) -
-        ∫ k in (0 : ℝ)..(Real.pi / 2),
-          phaseShift J k * ((2 / T) * Real.sin k / (1 + Real.exp (2 * Real.cos k / T))) := by
-  have hpi : (0 : ℝ) ≤ Real.pi / 2 := by positivity
-  have hibp := intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt (a := 0) (b :=
-    Real.pi / 2) (fun k _ ↦ (hasDerivAt_modeFreeEnergy_k T k).continuousAt.continuousWithinAt)
-    (by simpa [uIcc_of_le hpi] using continuousOn_phaseShift hJsq)
-    (fun k _ ↦ hasDerivAt_modeFreeEnergy_k T k)
-    (fun k hk ↦ hasDerivAt_phaseShift hJ0.ne' (by rw [min_eq_left hpi] at hk; exact hk.1)
-      (by rw [max_eq_right hpi] at hk; linarith [hk.2, Real.pi_pos]))
-    (((by fun_prop : Continuous fun k : ℝ ↦ (2 / T) * Real.sin k).div (by fun_prop)
-      fun _ ↦ one_add_exp_ne_zero _).intervalIntegrable 0 _)
-    ((continuous_phaseShiftDeriv hJ0 hJsq).intervalIntegrable 0 _)
-  rw [hibp, modeFreeEnergy_pi_div_two, phaseShift_zero, mul_zero, sub_zero,
-    intervalIntegral.integral_congr fun k _ ↦ mul_comm _ (phaseShift J k)]
-/-- Integration-by-parts equivalence with Eq. (8) for $0 < J < \sqrt{2}$. -/
-theorem scatteringImpurityFreeEnergy_eq_ibp {J T : ℝ} (hJ0 : 0 < J) (hJ2 : J < Real.sqrt 2)
-    (hT : 0 < T) : scatteringImpurityFreeEnergy J T = -T * Real.log 2 + (T / Real.pi) *
-      ∫ k in (0 : ℝ)..(Real.pi / 2),
-        phaseShift J k * ((2 / T) * Real.sin k / (1 + Real.exp (2 * Real.cos k / T))) := by
-  have hJsq := sq_lt_two_of_lt_sqrt hJ0.le hJ2
-  rw [scatteringImpurityFreeEnergy_def, scatteringImpurityFreeEnergy_ibp_aux hJ0 hJsq.ne,
-    phaseShift_pi_div_two hJ0.ne', ite_eq_right_iff.mpr (fun h ↦ absurd h (not_lt.mpr hJsq.le))]
-  field_simp [Real.pi_ne_zero]; ring
-/-- Integration-by-parts equivalence with Eq. (8) for $J > \sqrt{2}$, where
-$\delta_J(\pi/2) = -\pi/2$ cancels the $-\frac{T}{2} \ln 2$ constant term. -/
-theorem scatteringImpurityFreeEnergy_eq_ibp_gt_sqrt_two {J T : ℝ} (hJ2 : Real.sqrt 2 < J)
-    (hT : 0 < T) : scatteringImpurityFreeEnergy J T = (T / Real.pi) *
-      ∫ k in (0 : ℝ)..(Real.pi / 2),
-        phaseShift J k * ((2 / T) * Real.sin k / (1 + Real.exp (2 * Real.cos k / T))) := by
-  have hJ0 : 0 < J := lt_trans (Real.sqrt_pos.mpr zero_lt_two) hJ2
-  have hJsq := two_lt_sq_of_sqrt_lt hJ2
-  rw [scatteringImpurityFreeEnergy_def, scatteringImpurityFreeEnergy_ibp_aux hJ0 hJsq.ne',
-    phaseShift_pi_div_two hJ0.ne', ite_eq_left_iff.mpr (fun h ↦ absurd hJsq h)]
-  field_simp [Real.pi_ne_zero]; ring
-/-- Bound-mode excitation energy $E_B(J) = J^2 / \sqrt{J^2 - 1} = 2 \cosh t_\infty$ for
-$J > \sqrt{2}$, where $t_\infty = \frac{1}{2} \ln(J^2 - 1)$. Uses the half-normalized $H_s / 2$
-energy scale (`spinHamiltonian` has commutator gap $2 J^2 / \sqrt{J^2 - 1}$), under which
-`impurityEntropy` and $T_K$ are scale-invariant up to $T \mapsto T / 2$ / $T \mapsto 2 T$. -/
-noncomputable def boundModeEnergy (J : ℝ) : ℝ := J ^ 2 / Real.sqrt (J ^ 2 - 1)
-/-- Definitional expansion of `boundModeEnergy`. -/
-theorem boundModeEnergy_def (J : ℝ) : boundModeEnergy J = J ^ 2 / Real.sqrt (J ^ 2 - 1) := by rfl
-/-- Identification $E_B(J) = 2 \cosh t_\infty$ with $t_\infty = \frac{1}{2} \ln(J^2 - 1)$
-for $J > \sqrt{2}$. -/
-theorem boundModeEnergy_eq_two_mul_cosh {J : ℝ} (hJ2 : Real.sqrt 2 < J) :
-    boundModeEnergy J = 2 * Real.cosh ((1 / 2) * Real.log (J ^ 2 - 1)) := by
-  have hJsq : 1 < J ^ 2 - 1 := by linarith [two_lt_sq_of_sqrt_lt hJ2]
-  have hs : 0 < Real.sqrt (J ^ 2 - 1) := Real.sqrt_pos.mpr (by linarith)
-  rw [boundModeEnergy_def, Real.cosh_eq, Real.exp_neg,
-    show Real.exp ((1 / 2) * Real.log (J ^ 2 - 1)) = Real.sqrt (J ^ 2 - 1) by
-      rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos (by linarith)]; congr 1; ring]
-  field_simp [hs.ne']; rw [Real.sq_sqrt (by linarith)]; ring
-private lemma boundModeEnergy_pos {J : ℝ} (h2 : Real.sqrt 2 < J) : 0 < boundModeEnergy J :=
-  (boundModeEnergy_def J).symm ▸ div_pos (by linarith [two_lt_sq_of_sqrt_lt h2])
-    (Real.sqrt_pos.mpr (by linarith [two_lt_sq_of_sqrt_lt h2]))
-/-- Bound-mode impurity free energy $-T \ln(1 + e^{-E_B(J)/T})$ for $J > \sqrt{2}$. -/
-noncomputable def boundModeFreeEnergy (J T : ℝ) : ℝ :=
-  -T * Real.log (1 + Real.exp (-boundModeEnergy J / T))
-/-- Definitional expansion of `boundModeFreeEnergy`. -/
-theorem boundModeFreeEnergy_def (J T : ℝ) : boundModeFreeEnergy J T =
-    -T * Real.log (1 + Real.exp (-boundModeEnergy J / T)) := by rfl
-/-- Full impurity free energy $F_{\mathrm{imp}}(J, T)$ with the bound mode for $J > \sqrt{2}$
-(Eq. (8)). -/
-noncomputable def impurityFreeEnergy (J T : ℝ) : ℝ :=
-  scatteringImpurityFreeEnergy J T + if Real.sqrt 2 < J then boundModeFreeEnergy J T else 0
-/-- Definitional expansion of `impurityFreeEnergy`. -/
-theorem impurityFreeEnergy_def (J T : ℝ) : impurityFreeEnergy J T =
-    scatteringImpurityFreeEnergy J T +
-      if Real.sqrt 2 < J then boundModeFreeEnergy J T else 0 := by rfl
-/-- Exact thermodynamic impurity entropy $S_{\mathrm{imp}}(J, T)$ (`main.tex:279–290`). -/
-noncomputable def impurityEntropy (J T : ℝ) : ℝ := (1 / 2) * Real.log 2 + (1 / Real.pi) *
-  (∫ k in (0 : ℝ)..(Real.pi / 2), fermiModeEntropy T (2 * Real.cos k) * phaseShiftDeriv J k) +
-  if Real.sqrt 2 < J then fermiModeEntropy T (boundModeEnergy J) else 0
-/-- Definitional expansion of `impurityEntropy`. -/
-theorem impurityEntropy_def (J T : ℝ) : impurityEntropy J T = (1 / 2) * Real.log 2 +
-    (1 / Real.pi) * (∫ k in (0 : ℝ)..(Real.pi / 2),
-      fermiModeEntropy T (2 * Real.cos k) * phaseShiftDeriv J k) +
-    if Real.sqrt 2 < J then fermiModeEntropy T (boundModeEnergy J) else 0 := by rfl
-private theorem hasDerivAt_scatteringImpurityFreeEnergy_T {J T : ℝ} (hJ0 : 0 < J)
-    (hJne : J ≠ Real.sqrt 2) (hT : 0 < T) :
-    HasDerivAt (scatteringImpurityFreeEnergy J) (-(1 / 2) * Real.log 2 - (1 / Real.pi) *
-      ∫ k in (0 : ℝ)..(Real.pi / 2),
-        fermiModeEntropy T (2 * Real.cos k) * phaseShiftDeriv J k) T := by
-  have hJsq := sq_ne_two_of_ne_sqrt hJ0 hJne; have hvc := continuous_phaseShiftDeriv hJ0 hJsq
-  obtain ⟨C, _, hC_bound⟩ := abs_phaseShiftDeriv_le hJ0 hJsq
-  have hint := (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume)
-    (a := 0) (b := Real.pi / 2) (F := fun t k ↦ (-t * modeFreeEnergy t k) * phaseShiftDeriv J k)
-    (F' := fun t k ↦ (-fermiModeEntropy t (2 * Real.cos k)) * phaseShiftDeriv J k)
-    (bound := fun _ ↦ (Real.log 2 + 1) * C) (Ioi_mem_nhds hT)
-    ((eventually_gt_nhds hT).mono fun t _ ↦
-      ((continuous_const.mul (continuous_modeFreeEnergy t)).mul hvc).aestronglyMeasurable)
-    (((continuous_const.mul (continuous_modeFreeEnergy T)).mul hvc).intervalIntegrable 0 _)
-    ((continuous_fermiModeEntropy_two_cos T).neg.mul hvc).aestronglyMeasurable
-    (Eventually.of_forall fun k hk t (ht : 0 < t) ↦ by
-      rw [uIoc_of_le (by positivity)] at hk; rw [Real.norm_eq_abs, abs_mul, abs_neg]
-      exact mul_le_mul (abs_fermiModeEntropy_two_cos_le ht ⟨hk.1.le, hk.2⟩) (hC_bound k)
-        (abs_nonneg _) (by positivity [Real.log_pos one_lt_two]))
-    (intervalIntegrable_const (μ := volume)) (Eventually.of_forall fun k _ t (ht : 0 < t) ↦
-      (hasDerivAt_neg_mul_modeFreeEnergy_T ht k).mul_const (phaseShiftDeriv J k))).2
-  refine (((hasDerivAt_id T).const_mul (-(1 / 2) * Real.log 2)).add
-    (hint.const_mul (1 / Real.pi))).congr_of_eventuallyEq (Eventually.of_forall fun t ↦ by
-      rw [scatteringImpurityFreeEnergy_def]; dsimp only [Pi.add_apply, id_eq]
-      simp_rw [mul_assoc, intervalIntegral.integral_const_mul]; ring) |>.congr_deriv
-    (by simp_rw [neg_mul, intervalIntegral.integral_neg]; ring)
-/-- First thermodynamic relation $S_{\mathrm{imp}}(J, T) = -\partial_T F_{\mathrm{imp}}(J, T)$
-for all $J > 0$, $J \ne \sqrt{2}$, and $T > 0$ (`main.tex:279`). -/
-theorem hasDerivAt_impurityFreeEnergy_T {J T : ℝ} (hJ0 : 0 < J) (hJne : J ≠ Real.sqrt 2)
-    (hT : 0 < T) : HasDerivAt (impurityFreeEnergy J) (-impurityEntropy J T) T := by
-  have hbnd : HasDerivAt (fun t ↦ if Real.sqrt 2 < J then boundModeFreeEnergy J t else 0)
-      (-(if Real.sqrt 2 < J then fermiModeEntropy T (boundModeEnergy J) else 0)) T := by
-    split_ifs with hgt
-    · exact (hasDerivAt_neg_mul_log_one_add_exp hT (boundModeEnergy J)).congr_of_eventuallyEq
-        (Eventually.of_forall fun t ↦ (boundModeFreeEnergy_def J t).symm)
-    · simpa using hasDerivAt_const T (0 : ℝ)
-  refine ((hasDerivAt_scatteringImpurityFreeEnergy_T hJ0 hJne hT).add hbnd).congr_of_eventuallyEq
-    (Eventually.of_forall fun t ↦ (impurityFreeEnergy_def J t).symm) |>.congr_deriv ?_
-  rw [impurityEntropy_def]; ring
-
-/-! ### 3. Thermodynamic-Limit Convergence from Finite Chains -/
-/-- Free energy of the uncoupled $N = 2M$ Majorana chain (Eq. (7)). -/
-noncomputable def discreteUncoupledFreeEnergy (T : ℝ) (M : ℕ) : ℝ :=
-  -T * ∑ j ∈ Finset.Icc 1 M, modeFreeEnergy T (uncoupledMomentum (2 * M) j)
-/-- Definitional expansion of `discreteUncoupledFreeEnergy`. -/
-theorem discreteUncoupledFreeEnergy_def (T : ℝ) (M : ℕ) : discreteUncoupledFreeEnergy T M =
-    -T * ∑ j ∈ Finset.Icc 1 M, modeFreeEnergy T (uncoupledMomentum (2 * M) j) := by rfl
-/-- Finite-chain boundary bound-mode free energy $-T \ln(1 + e^{-(2 \cosh t_{2M}) / T})$ when
-$M \ge 1$ and $2 + 2 / (2M) < J^2$ ($0$ otherwise). -/
-noncomputable def discreteBoundFreeEnergy (J T : ℝ) (M : ℕ) : ℝ :=
-  if 1 ≤ M ∧ 2 + 2 / (2 * (M : ℝ)) < J ^ 2 then
-    -T * Real.log (1 + Real.exp (-(2 * Real.cosh (boundModeDecay J (2 * M))) / T))
-  else 0
-/-- Definitional expansion of `discreteBoundFreeEnergy`. -/
-theorem discreteBoundFreeEnergy_def (J T : ℝ) (M : ℕ) : discreteBoundFreeEnergy J T M =
-    if 1 ≤ M ∧ 2 + 2 / (2 * (M : ℝ)) < J ^ 2 then
-      -T * Real.log (1 + Real.exp (-(2 * Real.cosh (boundModeDecay J (2 * M))) / T))
-    else 0 := by rfl
-/-- Free energy of the coupled $(2M + 1)$-site Majorana chain (Eq. (7)): includes the Majorana zero
-mode, the $M - 1$ supercritical scattering modes plus the boundary bound mode when $M \ge 1$ and
-$2 + 2 / (2M) < J^2$, and the $M$ subcritical scattering modes otherwise. -/
-noncomputable def discreteCoupledFreeEnergy (J T : ℝ) (M : ℕ) : ℝ :=
-  if 1 ≤ M ∧ 2 + 2 / (2 * (M : ℝ)) < J ^ 2 then
-    -T * (Real.log 2 +
-      Real.log (1 + Real.exp (-(2 * Real.cosh (boundModeDecay J (2 * M))) / T)) +
-      ∑ j ∈ Finset.Icc 1 (M - 1),
-        modeFreeEnergy T (quantizedMomentumSupercritical J (2 * M) j))
-  else
-    -T * (Real.log 2 + ∑ j ∈ Finset.Icc 1 M, modeFreeEnergy T (quantizedMomentum J (2 * M) j))
-/-- Definitional expansion of `discreteCoupledFreeEnergy`. -/
-theorem discreteCoupledFreeEnergy_def (J T : ℝ) (M : ℕ) : discreteCoupledFreeEnergy J T M =
-    if 1 ≤ M ∧ 2 + 2 / (2 * (M : ℝ)) < J ^ 2 then
-      -T * (Real.log 2 +
-        Real.log (1 + Real.exp (-(2 * Real.cosh (boundModeDecay J (2 * M))) / T)) +
-        ∑ j ∈ Finset.Icc 1 (M - 1),
-          modeFreeEnergy T (quantizedMomentumSupercritical J (2 * M) j))
-    else
-      -T * (Real.log 2 +
-        ∑ j ∈ Finset.Icc 1 M, modeFreeEnergy T (quantizedMomentum J (2 * M) j)) := by rfl
-/-- Free energy of the $N = 2M$ bulk spin chain without impurity ($2M$ bulk Dirac modes). -/
-noncomputable def discreteBulkFreeEnergy (T : ℝ) (M : ℕ) : ℝ :=
-  -T * (2 * ∑ j ∈ Finset.Icc 1 M, modeFreeEnergy T (uncoupledMomentum (2 * M) j))
-/-- Definitional expansion of `discreteBulkFreeEnergy`. -/
-theorem discreteBulkFreeEnergy_def (T : ℝ) (M : ℕ) : discreteBulkFreeEnergy T M =
-    -T * (2 * ∑ j ∈ Finset.Icc 1 M, modeFreeEnergy T (uncoupledMomentum (2 * M) j)) := by rfl
-/-- Finite-size impurity free energy $F_{\mathrm{imp}}(J, T, 2M)$ (Eqs. (7)–(8)). -/
-noncomputable def discreteImpurityFreeEnergy (J T : ℝ) (M : ℕ) : ℝ :=
-  discreteUncoupledFreeEnergy T M + discreteCoupledFreeEnergy J T M - discreteBulkFreeEnergy T M
-/-- Definitional expansion of `discreteImpurityFreeEnergy`. -/
-theorem discreteImpurityFreeEnergy_def (J T : ℝ) (M : ℕ) :
-    discreteImpurityFreeEnergy J T M = discreteUncoupledFreeEnergy T M +
-      discreteCoupledFreeEnergy J T M - discreteBulkFreeEnergy T M := by rfl
-private lemma compact_Icc_uc_bound {φ : ℝ → ℝ} (hφ : ContinuousOn φ (Icc 0 (Real.pi / 2))) :
-    ∃ C : ℝ, 0 < C ∧ (∀ x ∈ Icc 0 (Real.pi / 2), |φ x| ≤ C) ∧ ∀ ε > 0, ∃ δ > 0,
-      ∀ x ∈ Icc 0 (Real.pi / 2), ∀ y ∈ Icc 0 (Real.pi / 2), |x - y| < δ → |φ x - φ y| < ε := by
-  obtain ⟨C₀, hC₀⟩ := isCompact_Icc.exists_bound_of_continuousOn hφ
-  refine ⟨max C₀ 1, by positivity, fun x hx ↦
-    le_trans (by simpa [Real.norm_eq_abs] using hC₀ x hx) (le_max_left _ _), fun ε hε ↦ ?_⟩
-  obtain ⟨δ, hδ, h⟩ := Metric.uniformContinuousOn_iff.mp
-    (isCompact_Icc.uniformContinuousOn_of_continuous hφ) ε hε
-  exact ⟨δ, hδ, fun x hx y hy hxy ↦ by
-    simpa [Real.dist_eq] using h x hx y hy (by rwa [Real.dist_eq])⟩
-private lemma abs_mul_sub_mul_le {a₁ a₂ b₁ b₂ C ε : ℝ} (hC : 0 < C)
-    (ha : |a₂ - a₁| ≤ ε / (2 * C)) (hb : |b₂ - b₁| ≤ ε / (2 * C))
-    (hb₂ : |b₂| ≤ C) (ha₁ : |a₁| ≤ C) : |a₂ * b₂ - a₁ * b₁| ≤ ε := by
-  rw [show a₂ * b₂ - a₁ * b₁ = (a₂ - a₁) * b₂ + a₁ * (b₂ - b₁) by ring]
-  have hε : ε / (2 * C) * C + C * (ε / (2 * C)) = ε := by field_simp [hC.ne']; ring
-  linarith [abs_add_le ((a₂ - a₁) * b₂) (a₁ * (b₂ - b₁)), abs_mul (a₂ - a₁) b₂,
-    abs_mul a₁ (b₂ - b₁), mul_le_mul ha hb₂ (abs_nonneg _) ((abs_nonneg _).trans ha),
-    mul_le_mul ha₁ hb (abs_nonneg _) hC.le]
-private lemma tendsto_riemannSum_phaseShift {J T : ℝ} (hJsq : J ^ 2 ≠ 2) (hT : 0 < T)
-    (m : ℕ → ℕ) (hm_tail : ∀ᶠ M in atTop, M - 1 ≤ m M ∧ m M ≤ M) (k₂ : ℕ → ℕ → ℝ)
-    (hk₂_spec : ∀ᶠ M in atTop, ∀ j ∈ Finset.Icc 1 (m M),
-      k₂ M j ∈ Ioo 0 (Real.pi / 2) ∧
-        (2 * (M : ℝ) + 1) * k₂ M j + phaseShift J (k₂ M j) = Real.pi * (j : ℝ))
-    (hk₂_diff : ∀ᶠ M in atTop, ∀ j ∈ Finset.Icc 1 (m M),
-      |k₂ M j - uncoupledMomentum (2 * M) j| ≤ (Real.pi / 2) / (2 * (M : ℝ) + 1)) :
-    Tendsto (fun M : ℕ ↦ ∑ j ∈ Finset.Icc 1 (m M),
-        -(modeFreeEnergy T (k₂ M j) - modeFreeEnergy T (uncoupledMomentum (2 * M) j)))
-      atTop (nhds ((1 / Real.pi) * ∫ k in (0 : ℝ)..(Real.pi / 2),
-        phaseShift J k * ((2 / T) * Real.sin k / (1 + Real.exp (2 * Real.cos k / T))))) := by
-  let f := modeFreeEnergy T
-  let f' (k : ℝ) : ℝ := (2 / T) * Real.sin k / (1 + Real.exp (2 * Real.cos k / T))
-  let g (k : ℝ) : ℝ := phaseShift J k * f' k
-  have hf'_on : ContinuousOn f' (Icc 0 (Real.pi / 2)) := ((by fun_prop : Continuous fun k : ℝ ↦
-    (2 / T) * Real.sin k).div (by fun_prop) fun _ ↦ one_add_exp_ne_zero _).continuousOn
-  have hps_on := continuousOn_phaseShift hJsq; have hg_on := hps_on.mul hf'_on
-  obtain ⟨C₁, _, hC₁, hps_uc⟩ := compact_Icc_uc_bound hps_on
-  obtain ⟨C₂, _, hC₂, hf'_uc⟩ := compact_Icc_uc_bound hf'_on
-  let C : ℝ := max C₁ C₂; have hC_pos : 0 < C := lt_max_of_lt_left (by positivity)
-  rw [Metric.tendsto_atTop]; intro ε hε
-  obtain ⟨δ₁, hδ₁_pos, hδ₁⟩ := hps_uc ((ε / 2) / (2 * C)) (by positivity)
-  obtain ⟨δ₂, hδ₂_pos, hδ₂⟩ := hf'_uc ((ε / 2) / (2 * C)) (by positivity)
-  obtain ⟨N₀, hN₀⟩ := exists_nat_gt (max ((3 * Real.pi / 2) / min δ₁ δ₂) (3 * C ^ 2 / ε))
-  obtain ⟨N₁, hN₁⟩ := eventually_atTop.mp (hm_tail.and (hk₂_spec.and hk₂_diff))
-  refine ⟨max (max N₀ N₁) 1, fun M hM ↦ ?_⟩
-  have hM1 : 1 ≤ M := (le_max_right _ _).trans hM
-  have hM_gt := lt_of_lt_of_le hN₀ (Nat.cast_le.mpr ((le_max_left _ _).trans
-    ((le_max_left _ _).trans hM)))
-  obtain ⟨⟨hm_lo, hm_hi⟩, hspecM, hdiffM⟩ := hN₁ M ((le_max_right _ _).trans
-    ((le_max_left _ _).trans hM))
-  let d : ℝ := 2 * (M : ℝ) + 1; have hd_pos : 0 < d := by positivity
-  have hstep : (3 * Real.pi / 2) / d < min δ₁ δ₂ := (div_lt_iff₀ hd_pos).mpr (by
-    nlinarith [(div_lt_iff₀ (lt_min hδ₁_pos hδ₂_pos)).mp (lt_of_le_of_lt (le_max_left _ _)
-      hM_gt), Real.pi_pos, (Nat.cast_nonneg M : (0 : ℝ) ≤ M)])
-  let x (j : ℕ) : ℝ := Real.pi * (j : ℝ) / d
-  have hx_mem {j : ℕ} (hj : j ≤ M) : x j ∈ Icc (0 : ℝ) (Real.pi / 2) := ⟨by positivity,
-    (div_le_div_iff₀ hd_pos (by norm_num)).mpr <| by
-      nlinarith [Real.pi_pos, (Nat.cast_le.mpr hj : (j : ℝ) ≤ M)]⟩
-  have hx_le (j : ℕ) : x j ≤ x (j + 1) := by dsimp only [x]; gcongr; exact Nat.le_succ j
-  have hsub (j : ℕ) : x (j + 1) - x j = Real.pi / d := by dsimp only [x]; push_cast; ring
-  have hint {a b : ℝ} (ha : a ∈ Icc 0 (Real.pi / 2)) (hb : b ∈ Icc 0 (Real.pi / 2)) :
-      IntervalIntegrable g volume a b := (hg_on.mono (uIcc_subset_Icc ha hb)).intervalIntegrable
-  have h1 := intervalIntegral.sum_integral_adjacent_intervals (μ := volume) (a := x) (n := m M)
-    fun j hj ↦ hint (hx_mem (hj.le.trans hm_hi)) (hx_mem (hj.trans_le hm_hi))
-  have h2 := intervalIntegral.integral_add_adjacent_intervals (μ := volume)
-    (hint (hx_mem (Nat.zero_le _)) (hx_mem hm_hi)) (hint (hx_mem hm_hi) ⟨by positivity, le_rfl⟩)
-  rw [show x 0 = 0 by simp [x]] at h1 h2
-  rw [dist_eq_norm, ← Finset.Ico_succ_right_eq_Icc, Finset.sum_Ico_eq_sum_range,
-    Order.succ_eq_add_one, Nat.add_sub_cancel]; simp_rw [add_comm 1]
-  rw [← h2, ← h1, mul_add, Finset.mul_sum, sub_add_eq_sub_sub, ← Finset.sum_sub_distrib]
-  refine lt_of_le_of_lt (norm_sub_le _ _)
-    ((add_lt_add_of_le_of_lt (b := ε / 2) (d := ε / 2) ?_ ?_).trans_eq (add_halves ε))
-  · refine (norm_sum_le _ _).trans <| (Finset.sum_le_sum (g := fun _ ↦ (ε / 2) / d)
-        fun k hk ↦ ?_).trans (by
-      have hmR : (m M : ℝ) ≤ M := Nat.cast_le.mpr hm_hi
-      rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_div_assoc',
-        div_le_div_iff₀ hd_pos (by norm_num)]
-      nlinarith [hε, (Nat.cast_nonneg M : (0 : ℝ) ≤ M)])
-    have hkM := Finset.mem_range.mp hk
-    have hk_mem : k + 1 ∈ Finset.Icc 1 (m M) := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-    let k₁ := uncoupledMomentum (2 * M) (k + 1); let k₂' := k₂ M (k + 1)
-    have hk₁_eq : k₁ = x (k + 1) := by
-      dsimp only [k₁, x]; rw [uncoupledMomentum_def]; push_cast; ring
-    obtain ⟨hk₂_ioo, hk₂_eq⟩ := hspecM (k + 1) hk_mem
-    have hk_diff : k₂' - k₁ = -phaseShift J k₂' / d := by
-      rw [hk₁_eq, eq_div_iff hd_pos.ne', sub_mul]; dsimp only [x]
-      rw [div_mul_cancel₀ _ hd_pos.ne']; dsimp only [d, k₂'] at hk₂_eq ⊢; linarith
-    have hk_abs : |k₂' - k₁| ≤ (Real.pi / 2) / d := hdiffM (k + 1) hk_mem
-    have hmvt {a b : ℝ} (hab : a < b) := exists_hasDerivAt_eq_slope f f' hab
-      (fun t _ ↦ (hasDerivAt_modeFreeEnergy_k T t).continuousAt.continuousWithinAt)
-      fun t _ ↦ hasDerivAt_modeFreeEnergy_k T t
-    have hξ_ex : ∃ ξ ∈ Icc (0 : ℝ) (Real.pi / 2), |ξ - k₁| ≤ |k₂' - k₁| ∧
-        f k₂' - f k₁ = f' ξ * (k₂' - k₁) := by
-      have hk₁_mem : k₁ ∈ Icc (0 : ℝ) (Real.pi / 2) := hk₁_eq ▸ hx_mem (by omega)
-      rcases lt_trichotomy k₂' k₁ with hlt | heq | hgt
-      · obtain ⟨ξ, hξ, hs⟩ := hmvt hlt
-        refine ⟨ξ, ⟨hk₂_ioo.1.le.trans hξ.1.le, hξ.2.le.trans hk₁_mem.2⟩,
-          by rw [abs_of_neg (sub_neg.mpr hξ.2), abs_of_neg (sub_neg.mpr hlt)]; linarith [hξ.1],
-          by have := ((eq_div_iff (sub_ne_zero.mpr hlt.ne')).mp hs).symm; linarith⟩
-      · exact ⟨k₁, hk₁_mem, by simp [heq], by simp [heq]⟩
-      · obtain ⟨ξ, hξ, hs⟩ := hmvt hgt
-        refine ⟨ξ, ⟨hk₁_mem.1.trans hξ.1.le, hξ.2.le.trans hk₂_ioo.2.le⟩,
-          by rw [abs_of_nonneg (sub_nonneg.mpr hξ.1.le),
-              abs_of_nonneg (sub_nonneg.mpr hgt.le)]; linarith [hξ.2],
-          ((eq_div_iff (sub_ne_zero.mpr hgt.ne')).mp hs).symm⟩
-    obtain ⟨ξ, hξ_mem, hξ_dist, hξ_eq⟩ := hξ_ex
-    have hterm : -(f k₂' - f k₁) - (1 / Real.pi) * ∫ y in x k..x (k + 1), g y =
-        (1 / Real.pi) * ∫ y in x k..x (k + 1), (phaseShift J k₂' * f' ξ - g y) := by
-      rw [intervalIntegral.integral_sub intervalIntegrable_const (hint (hx_mem (by omega))
-        (hx_mem (by omega))), mul_sub, intervalIntegral.integral_const, smul_eq_mul, hsub k,
-        hξ_eq, hk_diff]; dsimp only [f']; field_simp [Real.pi_ne_zero]
-    rw [hterm, norm_mul, Real.norm_of_nonneg (one_div_nonneg.mpr Real.pi_pos.le)]
-    refine (mul_le_mul_of_nonneg_left ((intervalIntegral.norm_integral_le_of_norm_le_const
-      (C := ε / 2) fun y hy ↦ ?_).trans_eq (by rw [abs_of_nonneg (sub_nonneg.mpr (hx_le k)),
-        hsub k])) (one_div_nonneg.mpr Real.pi_pos.le)).trans_eq
-      (by field_simp [Real.pi_ne_zero, hd_pos.ne'])
-    rw [uIoc_of_le (hx_le k)] at hy
-    have hy_mem := Icc_subset_Icc (hx_mem (by omega)).1 (hx_mem (by omega)).2 ⟨hy.1.le, hy.2⟩
-    have hy_dist : |k₁ - y| ≤ Real.pi / d := by
-      rw [hk₁_eq, abs_of_nonneg (sub_nonneg.mpr hy.2)]; linarith [hsub k, hy.1]
-    have hrad : (Real.pi / 2) / d + Real.pi / d = (3 * Real.pi / 2) / d := by ring
-    exact Real.norm_eq_abs _ ▸ abs_mul_sub_mul_le hC_pos (hδ₁ k₂' ⟨hk₂_ioo.1.le, hk₂_ioo.2.le⟩ y
-      hy_mem (lt_of_le_of_lt ((abs_sub_le k₂' k₁ y).trans (by linarith))
-        (lt_of_lt_of_le hstep (min_le_left _ _)))).le (hδ₂ ξ hξ_mem y hy_mem
-      (lt_of_le_of_lt ((abs_sub_le ξ k₁ y).trans (by linarith [hξ_dist]))
-        (lt_of_lt_of_le hstep (min_le_right _ _)))).le
-      ((hC₂ ξ hξ_mem).trans (le_max_right _ _)) ((hC₁ y hy_mem).trans (le_max_left _ _))
-  · rw [norm_mul, Real.norm_of_nonneg (one_div_nonneg.mpr Real.pi_pos.le)]
-    refine (mul_le_mul_of_nonneg_left (intervalIntegral.norm_integral_le_of_norm_le_const
-      (C := C ^ 2) fun y hy ↦ ?_) (one_div_nonneg.mpr Real.pi_pos.le)).trans_lt ?_
-    · rw [uIoc_of_le (hx_mem hm_hi).2] at hy
-      have hy_mem : y ∈ Icc (0 : ℝ) (Real.pi / 2) := ⟨(hx_mem hm_hi).1.trans hy.1.le, hy.2⟩
-      rw [Real.norm_eq_abs]; dsimp only [g]; rw [abs_mul, sq]
-      exact mul_le_mul ((hC₁ y hy_mem).trans (le_max_left _ _))
-        ((hC₂ y hy_mem).trans (le_max_right _ _)) (abs_nonneg _) hC_pos.le
-    · have hm_ge : (M : ℝ) - 1 ≤ (m M : ℝ) := by
-        have := (Nat.cast_le (α := ℝ)).mpr hm_lo; rwa [Nat.cast_sub hM1, Nat.cast_one] at this
-      have htail : Real.pi / 2 - x (m M) ≤ 3 * Real.pi / (2 * d) := by
-        dsimp only [x, d]
-        rw [show Real.pi / 2 - Real.pi * (m M : ℝ) / (2 * (M : ℝ) + 1) =
-            Real.pi * (2 * (M : ℝ) + 1 - 2 * (m M : ℝ)) / (2 * (2 * (M : ℝ) + 1)) by
-          field_simp [hd_pos.ne']]
-        exact div_le_div_of_nonneg_right ((mul_le_mul_of_nonneg_left
-          (show 2 * (M : ℝ) + 1 - 2 * (m M : ℝ) ≤ 3 by linarith) Real.pi_pos.le).trans_eq
-          (by ring)) (by positivity)
-      have h1 : (1 / Real.pi) * (C ^ 2 * |Real.pi / 2 - x (m M)|) ≤ 3 * C ^ 2 / (2 * d) := by
-        rw [abs_of_nonneg (sub_nonneg.mpr (hx_mem hm_hi).2)]
-        refine (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left htail (sq_nonneg C))
-          (one_div_nonneg.mpr Real.pi_pos.le)).trans_eq ?_
-        field_simp [Real.pi_ne_zero, hd_pos.ne']
-      refine h1.trans_lt ?_; rw [div_lt_div_iff₀ (by positivity) (by norm_num)]
-      have hM_lt := (div_lt_iff₀ hε).mp (lt_of_le_of_lt (le_max_right _ _) hM_gt)
-      nlinarith [show (M : ℝ) < d by dsimp only [d]; linarith [(Nat.cast_nonneg M : (0 : ℝ) ≤ M)]]
-/-- Thermodynamic limit $\lim_{M \to \infty} F_{\mathrm{imp}}(J, T, 2M) = F_{\mathrm{imp}}(J, T)$
-for $0 < J < \sqrt{2}$ and $T > 0$ (Eqs. (7)–(8)). -/
-theorem tendsto_discreteImpurityFreeEnergy {J T : ℝ} (hJ0 : 0 < J) (hJ2 : J < Real.sqrt 2)
-    (hT : 0 < T) :
-    Tendsto (discreteImpurityFreeEnergy J T) atTop (nhds (impurityFreeEnergy J T)) := by
-  have hJsq := sq_lt_two_of_lt_sqrt hJ0.le hJ2
-  rw [impurityFreeEnergy_def, ite_eq_right_iff.mpr (fun h ↦ absurd h (not_lt.mpr hJ2.le)),
-    add_zero, scatteringImpurityFreeEnergy_eq_ibp hJ0 hJ2 hT]
-  have hsum_lim := tendsto_riemannSum_phaseShift hJsq.ne hT (fun M ↦ M)
-    (Eventually.of_forall fun M ↦ ⟨Nat.sub_le M 1, le_rfl⟩)
-    (fun M j ↦ quantizedMomentum J (2 * M) j)
-    (Eventually.of_forall fun M j hj ↦ by
-      obtain ⟨h1, h2⟩ := quantizedMomentum_spec hJ0 hJ2 (N := 2 * M) (Finset.mem_Icc.mp hj).1
-        (by have := (Finset.mem_Icc.mp hj).2; omega)
-      exact ⟨h1, by push_cast at h2; exact h2⟩)
-    (Eventually.of_forall fun M j hj ↦ by
-      exact_mod_cast abs_quantizedMomentum_sub_uncoupledMomentum_le hJ0 hJ2
-        (Finset.mem_Icc.mp hj).1 (N := 2 * M) (by have := (Finset.mem_Icc.mp hj).2; omega))
-  have hmul := hsum_lim.const_mul T; rw [← mul_assoc, mul_one_div] at hmul
-  refine ((tendsto_const_nhds (x := -T * Real.log 2)).add hmul).congr fun M ↦ ?_
-  have hnot : ¬(1 ≤ M ∧ 2 + 2 / (2 * (M : ℝ)) < J ^ 2) := fun ⟨_, h⟩ ↦
-    by linarith [show (0 : ℝ) ≤ 2 / (2 * (M : ℝ)) by positivity]
-  rw [discreteImpurityFreeEnergy_def, discreteUncoupledFreeEnergy_def,
-    discreteCoupledFreeEnergy_def, ite_eq_right_iff.mpr (fun h ↦ absurd h hnot),
-    discreteBulkFreeEnergy_def]
-  simp only [Finset.sum_sub_distrib, Finset.sum_neg_distrib]; ring
-/-- Thermodynamic limit $\lim_{M \to \infty} F_{\mathrm{imp}}(J, T, 2M) = F_{\mathrm{imp}}(J, T)$
-for $J > \sqrt{2}$ and $T > 0$ (Eqs. (7)–(8), including the boundary bound mode). -/
-theorem tendsto_discreteImpurityFreeEnergy_gt_sqrt_two {J T : ℝ} (hJ2 : Real.sqrt 2 < J)
-    (hT : 0 < T) :
-    Tendsto (discreteImpurityFreeEnergy J T) atTop (nhds (impurityFreeEnergy J T)) := by
-  have hJ0 : 0 < J := lt_trans (Real.sqrt_pos.mpr zero_lt_two) hJ2
-  have hJsq := two_lt_sq_of_sqrt_lt hJ2
-  obtain ⟨M₀, hM₀⟩ := exists_nat_gt (1 / (J ^ 2 - 2))
-  have hev : ∀ᶠ M : ℕ in atTop, 1 ≤ M ∧ 2 + 2 / (2 * (M : ℝ)) < J ^ 2 := by
-    refine eventually_atTop.mpr ⟨max M₀ 1, fun M hM ↦ ⟨(le_max_right _ _).trans hM, ?_⟩⟩
-    have hlt := (div_lt_iff₀ (sub_pos.mpr hJsq)).mp
-      (lt_of_lt_of_le hM₀ (Nat.cast_le.mpr ((le_max_left _ _).trans hM)))
-    rw [show (2 : ℝ) / (2 * (M : ℝ)) = 1 / (M : ℝ) by ring, ← lt_sub_iff_add_lt',
-      div_lt_iff₀ (Nat.cast_pos.mpr ((le_max_right M₀ 1).trans hM))]; linarith
-  have hzero_lim : Tendsto (fun M : ℕ ↦
-      -T * (Real.log 2 - modeFreeEnergy T (uncoupledMomentum (2 * M) M))) atTop (nhds 0) := by
-    have hkM : Tendsto (fun M : ℕ ↦ uncoupledMomentum (2 * M) M) atTop (nhds (Real.pi / 2)) := by
-      have hsub : Tendsto (fun M : ℕ ↦ Real.pi / 2 - Real.pi / (2 * (2 * (M : ℝ) + 1)))
-          atTop (nhds (Real.pi / 2 - 0)) := tendsto_const_nhds.sub (tendsto_const_nhds.div_atTop
-        (((tendsto_natCast_atTop_atTop.const_mul_atTop two_pos).atTop_add
-          tendsto_const_nhds).const_mul_atTop two_pos))
-      rw [sub_zero] at hsub
-      exact hsub.congr fun M ↦ by rw [uncoupledMomentum_def]; push_cast; field_simp; ring
-    simpa [modeFreeEnergy_pi_div_two] using ((tendsto_const_nhds (x := Real.log 2)).sub
-      ((continuous_modeFreeEnergy T).tendsto _ |>.comp hkM)).const_mul (-T)
-  have hsum_lim := tendsto_riemannSum_phaseShift hJsq.ne' hT (fun M ↦ M - 1)
-    (Eventually.of_forall fun M ↦ ⟨le_rfl, Nat.sub_le M 1⟩)
-    (fun M j ↦ quantizedMomentumSupercritical J (2 * M) j)
-    (hev.mono fun M ⟨_, hJM⟩ j hj ↦ by
-      obtain ⟨h1, h2⟩ := quantizedMomentumSupercritical_spec (by omega : 1 ≤ 2 * M)
-        (by push_cast; exact hJM) (Finset.mem_Icc.mp hj).1
-        (by have := (Finset.mem_Icc.mp hj).2; omega)
-      exact ⟨h1, by push_cast at h2; exact h2⟩)
-    (hev.mono fun M ⟨_, hJM⟩ j hj ↦ by
-      exact_mod_cast abs_quantizedMomentumSupercritical_sub_uncoupledMomentum_le
-        (by omega : 1 ≤ 2 * M) (by push_cast; exact hJM) (Finset.mem_Icc.mp hj).1
-        (by have := (Finset.mem_Icc.mp hj).2; omega))
-  have hscatt_lim := hsum_lim.const_mul T; rw [← mul_assoc, mul_one_div] at hscatt_lim
-  rw [← scatteringImpurityFreeEnergy_eq_ibp_gt_sqrt_two hJ2 hT] at hscatt_lim
-  have hbnd_lim : Tendsto (discreteBoundFreeEnergy J T) atTop
-      (nhds (boundModeFreeEnergy J T)) := by
-    have hE := (tendsto_two_mul_cosh_boundModeDecay hJ2).comp
-      (tendsto_atTop_mono (fun M : ℕ ↦ show M ≤ 2 * M by omega) tendsto_id)
-    have hcont : Continuous fun x : ℝ ↦ -T * Real.log (1 + Real.exp (-x / T)) :=
-      continuous_const.mul ((by fun_prop : Continuous fun x : ℝ ↦
-        1 + Real.exp (-x / T)).log fun _ ↦ one_add_exp_ne_zero _)
-    rw [boundModeFreeEnergy_def, boundModeEnergy_def]
-    exact ((hcont.tendsto _).comp hE).congr' (hev.mono fun M hM ↦ by
-      dsimp only [Function.comp_apply]
-      rw [discreteBoundFreeEnergy_def, ite_eq_left_iff.mpr (fun h ↦ absurd hM h)])
-  rw [impurityFreeEnergy_def, ite_eq_left_iff.mpr (fun h ↦ absurd hJ2 h)]
-  have htot := (hzero_lim.add hscatt_lim).add hbnd_lim; rw [zero_add] at htot
-  refine htot.congr' (hev.mono fun M ⟨hM1, hJM⟩ ↦ ?_)
-  have hsplit : ∑ j ∈ Finset.Icc 1 M, modeFreeEnergy T (uncoupledMomentum (2 * M) j) =
-      (∑ j ∈ Finset.Icc 1 (M - 1), modeFreeEnergy T (uncoupledMomentum (2 * M) j)) +
-        modeFreeEnergy T (uncoupledMomentum (2 * M) M) := by
-    conv_lhs => rw [← Nat.sub_add_cancel hM1]
-    rw [Finset.sum_Icc_succ_top (Nat.succ_pos _), Nat.sub_add_cancel hM1]
-  rw [discreteImpurityFreeEnergy_def, discreteUncoupledFreeEnergy_def,
-    discreteCoupledFreeEnergy_def, ite_eq_left_iff.mpr (fun h ↦ absurd ⟨hM1, hJM⟩ h),
-    discreteBulkFreeEnergy_def, discreteBoundFreeEnergy_def,
-    ite_eq_left_iff.mpr (fun h ↦ absurd ⟨hM1, hJM⟩ h), hsplit]
-  simp only [Finset.sum_sub_distrib, Finset.sum_neg_distrib]; ring
-
-/-! ### 4. Sommerfeld Integrals, Low-Temperature Asymptotics, and $g$-Theorem Flow -/
+/-! ### 2. Sommerfeld Integrals, Low-Temperature Asymptotics, and $g$-Theorem Flow -/
 private lemma integrableOn_log_one_add_exp_neg_two :
     IntegrableOn (fun x : ℝ ↦ Real.log (1 + Real.exp (-2 * x))) (Ioi 0) :=
   (integrableOn_exp_mul_Ioi (by norm_num : (-2 : ℝ) < 0) 0).mono'
@@ -1016,7 +478,8 @@ theorem isBigO_impurityFreeEnergy_lowTemp {J : ℝ} (hJ0 : 0 < J) (hJne : J ≠ 
         -T * ((1 / Real.pi) * (∫ k in (0 : ℝ)..(Real.pi / 2),
           modeFreeEnergy T k * phaseShiftDeriv J k) -
           ((Real.pi ^ 2 / 24) / (Real.pi * kondoTemp J)) * T) by
-        rw [scatteringImpurityFreeEnergy_def]; field_simp [Real.pi_ne_zero]; ring,
+        rw [scatteringImpurityFreeEnergy_def, ite_eq_right_iff.mpr fun h ↦ absurd h hJne]
+        field_simp [Real.pi_ne_zero]; ring,
       norm_mul, norm_neg, Real.norm_of_nonneg hT.le]
     exact (mul_le_mul_of_nonneg_left hscatt_bd hT.le).trans_eq (by dsimp only [C_scatt, d₀]; ring)
   have hbnd_bd : ‖if Real.sqrt 2 < J then boundModeFreeEnergy J T else 0‖ ≤ C_bnd * T ^ 3 := by
@@ -1029,6 +492,32 @@ theorem isBigO_impurityFreeEnergy_lowTemp {J : ℝ} (hJ0 : 0 < J) (hJne : J ≠ 
     · simp
   rw [impurityFreeEnergy_def, add_sub_right_comm, Real.norm_of_nonneg (pow_nonneg hT.le 3)]
   exact (norm_add_le _ _).trans ((add_le_add hscatt_bd' hbnd_bd).trans_eq (by ring))
+/-- Low-temperature expansion at the critical coupling $J = \sqrt{2}$ ($T_K = \infty$):
+$F_{\mathrm{imp}}(\sqrt{2}, T) = -\frac{T}{2}\ln 2 + \mathcal{O}(T^3)$ as $T \to 0^+$. -/
+theorem isBigO_impurityFreeEnergy_lowTemp_at_sqrt_two :
+    (fun T : ℝ ↦ impurityFreeEnergy (Real.sqrt 2) T - (-(T / 2) * Real.log 2))
+      =O[nhdsWithin 0 (Ioi 0)] (fun T : ℝ ↦ T ^ 3) := by
+  refine IsBigO.of_bound (3 / 8 : ℝ) ?_
+  filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds one_pos), self_mem_nhdsWithin]
+    with T (hT1 : T < 1) (hT : 0 < T)
+  have hexp := pow_three_div_six_le_exp (by positivity : 0 ≤ 2 / T)
+  have hle : Real.exp (-2 / T) ≤ (3 / 4 : ℝ) * T ^ 3 := by
+    rw [show -2 / T = -(2 / T) by ring, Real.exp_neg, inv_eq_one_div,
+      div_le_iff₀ (Real.exp_pos (2 / T))]
+    have h6 : 1 ≤ (6 / (2 / T) ^ 3) * Real.exp (2 / T) := by
+      rw [div_mul_eq_mul_div, le_div_iff₀ (pow_pos (div_pos two_pos hT) 3)]; linarith
+    exact h6.trans_eq (by field_simp [hT.ne']; ring)
+  rw [impurityFreeEnergy_def, scatteringImpurityFreeEnergy_def,
+    ite_eq_left_iff.mpr (fun h ↦ absurd rfl h),
+    ite_eq_right_iff.mpr (fun h ↦ absurd h (lt_irrefl _)), add_zero, sub_sub_cancel_left,
+    Real.norm_eq_abs, abs_neg, abs_mul, abs_of_nonneg (by positivity),
+    abs_of_nonneg (Real.log_nonneg (by linarith [Real.exp_pos (-2 / T)])),
+    Real.norm_of_nonneg (pow_nonneg hT.le 3)]
+  have hT43 : T ^ 4 ≤ T ^ 3 := by
+    rw [show T ^ 4 = T * T ^ 3 by ring]; exact mul_le_of_le_one_left (pow_nonneg hT.le 3) hT1.le
+  exact (mul_le_mul_of_nonneg_left ((log_one_add_exp_le_exp _).trans hle) (by positivity)).trans
+    ((by nlinarith : (T / 2) * ((3 / 4) * T ^ 3) = (3 / 8) * T ^ 4).le.trans
+      (mul_le_mul_of_nonneg_left hT43 (by norm_num)))
 /-- Low-temperature Sommerfeld expansion (Eq. (9), all $J > 0$, $J \ne \sqrt{2}$):
 $F_{\mathrm{imp}}(J, T) = -\frac{T}{2}\ln 2 - \frac{\pi}{24 T_K} T^2 + o(T^2)$ as $T \to 0^+$. -/
 theorem tendsto_impurityFreeEnergy_lowTemp {J : ℝ} (hJ0 : 0 < J) (hJne : J ≠ Real.sqrt 2) :
@@ -1055,6 +544,25 @@ theorem tendsto_impurityFreeEnergy_div_T_nhdsGT_zero {J : ℝ} (hJ0 : 0 < J)
   rw [zero_mul, sub_self, zero_add] at hlim; rw [log_sqrt_two_eq]
   refine hlim.congr' ?_; filter_upwards [self_mem_nhdsWithin] with T (hT : 0 < T)
   field_simp [hT.ne']; ring
+/-- IR free-energy slope $\lim_{T \to 0^+} F_{\mathrm{imp}}(J, T) / T = -\ln \sqrt{2}$
+for every $J > 0$ (including $J = \sqrt{2}$). -/
+theorem tendsto_impurityFreeEnergy_div_T_nhdsGT_zero_all {J : ℝ} (hJ0 : 0 < J) :
+    Tendsto (fun T ↦ impurityFreeEnergy J T / T) (nhdsWithin 0 (Ioi 0))
+      (nhds (-Real.log (Real.sqrt 2))) := by
+  rcases eq_or_ne J (Real.sqrt 2) with rfl | hne
+  · rw [log_sqrt_two_eq]
+    have hlim : Tendsto (fun T : ℝ ↦ -(1 / 2 : ℝ) * Real.log 2 -
+        (1 / 2 : ℝ) * Real.log (1 + Real.exp (-2 / T))) (nhdsWithin 0 (Ioi 0))
+        (nhds (-(1 / 2 * Real.log 2))) := by
+      simpa [neg_mul] using (tendsto_const_nhds (x := -(1 / 2 : ℝ) * Real.log 2)).sub
+        ((tendsto_log_one_add_exp_neg_div_nhdsGT_zero two_pos).const_mul (1 / 2 : ℝ))
+    refine hlim.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with T (hT : 0 < T)
+    rw [impurityFreeEnergy_def, scatteringImpurityFreeEnergy_def,
+      ite_eq_left_iff.mpr (fun h ↦ absurd rfl h),
+      ite_eq_right_iff.mpr (fun h ↦ absurd h (lt_irrefl _)), add_zero]
+    field_simp [hT.ne']
+  · exact tendsto_impurityFreeEnergy_div_T_nhdsGT_zero hJ0 hne
 /-- Universal low-temperature impurity entropy expansion (`main.tex:279, 283` and `S.pdf` inset)
 for all $J > 0$, $J \ne \sqrt{2}$:
 $S_{\mathrm{imp}}(J, T) = \frac{1}{2}\ln 2 + \frac{\pi}{12 T_K} T + \mathcal{O}(T^2)$
@@ -1142,8 +650,22 @@ theorem isBigO_impurityEntropy_lowTemp {J : ℝ} (hJ0 : 0 < J) (hJne : J ≠ Rea
         (fermiModeEntropy_nonneg hT (boundModeEnergy_pos hgt).le)]
       exact fermiModeEntropy_le_quadratic hT hTE
     · simp
-  rw [impurityEntropy_def, add_sub_right_comm, Real.norm_of_nonneg (sq_nonneg T)]
+  rw [impurityEntropy_def, ite_eq_right_iff.mpr fun h ↦ absurd h hJne, add_sub_right_comm,
+    Real.norm_of_nonneg (sq_nonneg T)]
   exact (norm_add_le _ _).trans ((add_le_add hscatt_bd' hbnd_bd).trans_eq (by ring))
+/-- Low-temperature impurity entropy expansion at the critical coupling $J = \sqrt{2}$:
+$S_{\mathrm{imp}}(\sqrt{2}, T) = \frac{1}{2}\ln 2 + \mathcal{O}(T^2)$ as $T \to 0^+$. -/
+theorem isBigO_impurityEntropy_lowTemp_at_sqrt_two :
+    (fun T : ℝ ↦ impurityEntropy (Real.sqrt 2) T - (1 / 2) * Real.log 2)
+      =O[nhdsWithin 0 (Ioi 0)] (fun T : ℝ ↦ T ^ 2) := by
+  refine IsBigO.of_bound (3 / 2 : ℝ) ?_
+  filter_upwards [nhdsWithin_le_nhds (Iio_mem_nhds two_pos), self_mem_nhdsWithin]
+    with T (hT2 : T < 2) (hT : 0 < T)
+  rw [impurityEntropy_def, ite_eq_left_iff.mpr (fun h ↦ absurd rfl h), add_sub_cancel_left,
+    Real.norm_eq_abs, abs_mul, abs_of_nonneg (by positivity),
+    abs_of_nonneg (fermiModeEntropy_nonneg hT zero_le_two), Real.norm_of_nonneg (sq_nonneg T)]
+  exact (mul_le_mul_of_nonneg_left (fermiModeEntropy_le_quadratic hT hT2)
+    (by positivity)).trans_eq (by ring)
 private lemma integral_phaseShiftDeriv {J : ℝ} (hJ0 : 0 < J) (hJ2 : J ^ 2 ≠ 2) :
     ∫ k in (0 : ℝ)..(Real.pi / 2), phaseShiftDeriv J k = phaseShift J (Real.pi / 2) := by
   have hpi : (0 : ℝ) ≤ Real.pi / 2 := by positivity
@@ -1200,7 +722,9 @@ theorem tendsto_impurityFreeEnergy_div_T_atTop {J : ℝ} (hJ0 : 0 < J) (hJne : J
       Real.log 2 - if Real.sqrt 2 < J then -(1 / 2) * Real.log 2 else (1 / 2) * Real.log 2)) :=
     ((tendsto_const_nhds (x := -(1 / 2 : ℝ) * Real.log 2)).sub havg).congr'
       ((eventually_gt_atTop (0 : ℝ)).mono fun T (hT : 0 < T) ↦ by
-        dsimp only; rw [scatteringImpurityFreeEnergy_def]; field_simp [hT.ne', Real.pi_ne_zero])
+        dsimp only; rw [scatteringImpurityFreeEnergy_def,
+          ite_eq_right_iff.mpr fun h ↦ absurd h hJne]
+        field_simp [hT.ne', Real.pi_ne_zero])
   have hbnd : Tendsto (fun T ↦ (if Real.sqrt 2 < J then boundModeFreeEnergy J T else 0) / T)
       atTop (nhds (if Real.sqrt 2 < J then -Real.log 2 else 0)) := by
     split_ifs with hgt
@@ -1212,6 +736,23 @@ theorem tendsto_impurityFreeEnergy_div_T_atTop {J : ℝ} (hJ0 : 0 < J) (hJne : J
       else (1 / 2) * Real.log 2) + (if Real.sqrt 2 < J then -Real.log 2 else 0) = -Real.log 2 by
     split_ifs <;> ring] using (hscatt.add hbnd).congr fun T ↦ by
       rw [impurityFreeEnergy_def, add_div]
+/-- UV free-energy slope $\lim_{T \to \infty} F_{\mathrm{imp}}(J, T) / T = -\ln 2$
+for every $J > 0$ (including $J = \sqrt{2}$). -/
+theorem tendsto_impurityFreeEnergy_div_T_atTop_all {J : ℝ} (hJ0 : 0 < J) :
+    Tendsto (fun T ↦ impurityFreeEnergy J T / T) atTop (nhds (-Real.log 2)) := by
+  rcases eq_or_ne J (Real.sqrt 2) with rfl | hne
+  · have hlim : Tendsto (fun T : ℝ ↦ -(1 / 2 : ℝ) * Real.log 2 -
+        (1 / 2 : ℝ) * Real.log (1 + Real.exp (-2 / T))) atTop (nhds (-Real.log 2)) := by
+      have h := (tendsto_const_nhds (x := -(1 / 2 : ℝ) * Real.log 2)).sub
+        ((tendsto_log_one_add_exp_div_atTop (-2 : ℝ)).const_mul (1 / 2 : ℝ))
+      convert h using 2; ring
+    refine hlim.congr' ?_
+    filter_upwards [eventually_gt_atTop (0 : ℝ)] with T (hT : 0 < T)
+    rw [impurityFreeEnergy_def, scatteringImpurityFreeEnergy_def,
+      ite_eq_left_iff.mpr (fun h ↦ absurd rfl h),
+      ite_eq_right_iff.mpr (fun h ↦ absurd h (lt_irrefl _)), add_zero]
+    field_simp [hT.ne']
+  · exact tendsto_impurityFreeEnergy_div_T_atTop hJ0 hne
 /-- IR entropy $\lim_{T \to 0^+} S_{\mathrm{imp}}(J, T) = \ln \sqrt{2}$ (`main.tex:279–286`). -/
 theorem tendsto_impurityEntropy_nhdsGT_zero {J : ℝ} (hJ0 : 0 < J) (hJne : J ≠ Real.sqrt 2) :
     Tendsto (impurityEntropy J) (nhdsWithin 0 (Ioi 0)) (nhds (Real.log (Real.sqrt 2))) := by
@@ -1232,12 +773,29 @@ theorem tendsto_impurityEntropy_nhdsGT_zero {J : ℝ} (hJ0 : 0 < J) (hJne : J �
       exact tendsto_const_nhds]
   rw [intervalIntegral.integral_zero, mul_zero] at hint
   simpa [log_sqrt_two_eq] using (((tendsto_const_nhds (x := (1 / 2 : ℝ) * Real.log 2)).add
-    hint).add hbnd).congr fun T ↦ (impurityEntropy_def J T).symm
+    hint).add hbnd).congr fun T ↦ by
+      rw [impurityEntropy_def, ite_eq_right_iff.mpr fun h ↦ absurd h hJne]
+/-- IR entropy $\lim_{T \to 0^+} S_{\mathrm{imp}}(J, T) = \ln \sqrt{2}$ for every $J > 0$
+(including $J = \sqrt{2}$). -/
+theorem tendsto_impurityEntropy_nhdsGT_zero_all {J : ℝ} (hJ0 : 0 < J) :
+    Tendsto (impurityEntropy J) (nhdsWithin 0 (Ioi 0)) (nhds (Real.log (Real.sqrt 2))) := by
+  rcases eq_or_ne J (Real.sqrt 2) with rfl | hne
+  · have hlim : Tendsto (fun T : ℝ ↦ (1 / 2 : ℝ) * Real.log 2 + (1 / 2 : ℝ) * fermiModeEntropy T 2)
+        (nhdsWithin 0 (Ioi 0)) (nhds (Real.log (Real.sqrt 2))) := by
+      simpa [log_sqrt_two_eq] using (tendsto_const_nhds (x := (1 / 2 : ℝ) * Real.log 2)).add
+        ((tendsto_fermiModeEntropy_nhdsGT_zero two_pos).const_mul (1 / 2 : ℝ))
+    exact hlim.congr fun T ↦ by rw [impurityEntropy_def, ite_eq_left_iff.mpr fun h ↦ absurd rfl h]
+  · exact tendsto_impurityEntropy_nhdsGT_zero hJ0 hne
 /-- Boundary CFT match $\lim_{T \to 0^+} S_{\mathrm{imp}} = S_{\mathrm{imp}}^{\mathrm{bCFT}}$. -/
 theorem tendsto_impurityEntropy_nhdsGT_zero_eq_isingBoundaryEntropy {J : ℝ} (hJ0 : 0 < J)
     (hJne : J ≠ Real.sqrt 2) :
     Tendsto (impurityEntropy J) (nhdsWithin 0 (Ioi 0)) (nhds isingBoundaryEntropy) := by
   rw [isingBoundaryEntropy_eq_log_sqrt_two]; exact tendsto_impurityEntropy_nhdsGT_zero hJ0 hJne
+/-- Boundary CFT match $\lim_{T \to 0^+} S_{\mathrm{imp}} = S_{\mathrm{imp}}^{\mathrm{bCFT}}$
+for every $J > 0$ (including $J = \sqrt{2}$). -/
+theorem tendsto_impurityEntropy_nhdsGT_zero_eq_isingBoundaryEntropy_all {J : ℝ} (hJ0 : 0 < J) :
+    Tendsto (impurityEntropy J) (nhdsWithin 0 (Ioi 0)) (nhds isingBoundaryEntropy) := by
+  rw [isingBoundaryEntropy_eq_log_sqrt_two]; exact tendsto_impurityEntropy_nhdsGT_zero_all hJ0
 /-- UV entropy $\lim_{T \to \infty} S_{\mathrm{imp}}(J, T) = \ln 2$ (`main.tex:279–286`). -/
 theorem tendsto_impurityEntropy_atTop {J : ℝ} (hJ0 : 0 < J) (hJne : J ≠ Real.sqrt 2) :
     Tendsto (impurityEntropy J) atTop (nhds (Real.log 2)) := by
@@ -1252,14 +810,27 @@ theorem tendsto_impurityEntropy_atTop {J : ℝ} (hJ0 : 0 < J) (hJne : J ≠ Real
   simpa only [show (1 / 2 : ℝ) * Real.log 2 + (if Real.sqrt 2 < J then -(1 / 2) * Real.log 2 else
       (1 / 2) * Real.log 2) + (if Real.sqrt 2 < J then Real.log 2 else 0) = Real.log 2 by
     split_ifs <;> ring] using (((tendsto_const_nhds (x := (1 / 2 : ℝ) * Real.log 2)).add
-      havg).add hbnd).congr fun T ↦ (impurityEntropy_def J T).symm
+      havg).add hbnd).congr fun T ↦ by
+        rw [impurityEntropy_def, ite_eq_right_iff.mpr fun h ↦ absurd h hJne]
+/-- UV entropy $\lim_{T \to \infty} S_{\mathrm{imp}}(J, T) = \ln 2$ for every $J > 0$
+(including $J = \sqrt{2}$). -/
+theorem tendsto_impurityEntropy_atTop_all {J : ℝ} (hJ0 : 0 < J) :
+    Tendsto (impurityEntropy J) atTop (nhds (Real.log 2)) := by
+  rcases eq_or_ne J (Real.sqrt 2) with rfl | hne
+  · have hlim : Tendsto (fun T : ℝ ↦ (1 / 2 : ℝ) * Real.log 2 + (1 / 2 : ℝ) * fermiModeEntropy T 2)
+        atTop (nhds (Real.log 2)) := by
+      have h := (tendsto_const_nhds (x := (1 / 2 : ℝ) * Real.log 2)).add
+        ((tendsto_fermiModeEntropy_atTop 2).const_mul (1 / 2 : ℝ))
+      convert h using 2; ring
+    exact hlim.congr fun T ↦ by rw [impurityEntropy_def, ite_eq_left_iff.mpr fun h ↦ absurd rfl h]
+  · exact tendsto_impurityEntropy_atTop hJ0 hne
 /-- $g$-theorem monotonicity of $S_{\mathrm{imp}}(J, \cdot)$ on $(0, \infty)$ ($J < \sqrt{2}$). -/
 theorem impurityEntropy_strictMonoOn_of_lt_sqrt_two {J : ℝ} (hJ0 : 0 < J)
     (hJ2 : J < Real.sqrt 2) : StrictMonoOn (impurityEntropy J) (Ioi 0) := by
   have hJsq := sq_lt_two_of_lt_sqrt hJ0.le hJ2; have hps := continuous_phaseShiftDeriv hJ0 hJsq.ne
   intro T₁ (hT₁ : 0 < T₁) T₂ (hT₂ : 0 < T₂) hT12
-  simp only [impurityEntropy_def, ite_eq_right_iff.mpr (fun h ↦ absurd h (not_lt.mpr hJ2.le)),
-    add_zero]
+  simp only [impurityEntropy_def, ite_eq_right_iff.mpr (fun h ↦ absurd h hJ2.ne),
+    ite_eq_right_iff.mpr (fun h ↦ absurd h (not_lt.mpr hJ2.le)), add_zero]
   refine add_lt_add_of_le_of_lt le_rfl (mul_lt_mul_of_pos_left ?_ (div_pos one_pos Real.pi_pos))
   refine intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt (by positivity)
     ((continuous_fermiModeEntropy_two_cos T₁).mul hps).continuousOn
@@ -1271,6 +842,16 @@ theorem impurityEntropy_strictMonoOn_of_lt_sqrt_two {J : ℝ} (hJ0 : 0 < J)
       ((fermiModeEntropy_strictMonoOn_T (mul_pos zero_lt_two (Real.cos_pos_of_mem_Ioo
         ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩))) hT₁ hT₂ hT12)
       (phaseShiftDeriv_pos hJ0 hJsq (Real.pi / 4))⟩
+/-- $g$-theorem monotonicity of $S_{\mathrm{imp}}(J, \cdot)$ on $(0, \infty)$ for all
+$0 < J \le \sqrt{2}$ (including $J = \sqrt{2}$). -/
+theorem impurityEntropy_strictMonoOn_of_le_sqrt_two {J : ℝ} (hJ0 : 0 < J)
+    (hJ2 : J ≤ Real.sqrt 2) : StrictMonoOn (impurityEntropy J) (Ioi 0) := by
+  rcases hJ2.lt_or_eq with hlt | rfl
+  · exact impurityEntropy_strictMonoOn_of_lt_sqrt_two hJ0 hlt
+  · intro T₁ hT₁ T₂ hT₂ hT12
+    simp only [impurityEntropy_def]
+    exact add_lt_add_of_le_of_lt le_rfl (mul_lt_mul_of_pos_left
+      (fermiModeEntropy_strictMonoOn_T two_pos hT₁ hT₂ hT12) (by norm_num))
 /-- RG flow bounds $\ln\sqrt{2} < S_{\mathrm{imp}}(J,T) < \ln 2$ ($0 < J < \sqrt{2}$, $T > 0$). -/
 theorem log_sqrt_two_lt_impurityEntropy_and_lt_log_two {J T : ℝ} (hJ0 : 0 < J)
     (hJ2 : J < Real.sqrt 2) (hT : 0 < T) :
@@ -1281,6 +862,18 @@ theorem log_sqrt_two_lt_impurityEntropy_and_lt_log_two {J T : ℝ} (hJ0 : 0 < J)
         (hm htp (half_pos hT) ht).le)) (hm (half_pos hT) hT (half_lt_self hT)),
     lt_of_lt_of_le (hm hT (add_pos hT zero_lt_one) (lt_add_one T)) (ge_of_tendsto
       (tendsto_impurityEntropy_atTop hJ0 hJ2.ne) ((eventually_gt_atTop (T + 1)).mono fun t ht ↦
+        (hm (add_pos hT zero_lt_one) (lt_trans (add_pos hT zero_lt_one) ht) ht).le))⟩
+/-- RG flow bounds $\ln\sqrt{2} < S_{\mathrm{imp}}(J,T) < \ln 2$ for all $0 < J \le \sqrt{2}$,
+$T > 0$ (including $J = \sqrt{2}$). -/
+theorem log_sqrt_two_lt_impurityEntropy_and_lt_log_two_of_le_sqrt_two {J T : ℝ} (hJ0 : 0 < J)
+    (hJ2 : J ≤ Real.sqrt 2) (hT : 0 < T) :
+    Real.log (Real.sqrt 2) < impurityEntropy J T ∧ impurityEntropy J T < Real.log 2 := by
+  have hm := impurityEntropy_strictMonoOn_of_le_sqrt_two hJ0 hJ2
+  exact ⟨lt_of_le_of_lt (le_of_tendsto (tendsto_impurityEntropy_nhdsGT_zero_all hJ0)
+      (eventually_nhdsWithin_iff.mpr <| (eventually_lt_nhds (half_pos hT)).mono fun t ht htp ↦
+        (hm htp (half_pos hT) ht).le)) (hm (half_pos hT) hT (half_lt_self hT)),
+    lt_of_lt_of_le (hm hT (add_pos hT zero_lt_one) (lt_add_one T)) (ge_of_tendsto
+      (tendsto_impurityEntropy_atTop_all hJ0) ((eventually_gt_atTop (T + 1)).mono fun t ht ↦
         (hm (add_pos hT zero_lt_one) (lt_trans (add_pos hT zero_lt_one) ht) ht).le))⟩
 /-- Violation of $g$-theorem monotonicity in the bound-mode regime $J > \sqrt{2}$ (Fig. 3):
 there exists $T > 0$ at which $S_{\mathrm{imp}}(J, T) < \ln \sqrt{2}$. -/
@@ -1335,13 +928,433 @@ theorem exists_impurityEntropy_lt_ir_of_gt_sqrt_two {J : ℝ} (hJ2 : Real.sqrt 2
   have hb := fermiModeEntropy_le_quadratic hT (by
     linarith [min_le_right (Real.pi / 4) (min (E / 2) (α / (2 * β))),
       min_le_left (E / 2) (α / (2 * β))] : T < E)
-  rw [impurityEntropy_def, ite_eq_left_iff.mpr (fun h ↦ absurd hJ2 h), log_sqrt_two_eq,
+  rw [impurityEntropy_def, ite_eq_right_iff.mpr (fun h ↦ absurd h hJ2.ne'),
+    ite_eq_left_iff.mpr (fun h ↦ absurd hJ2 h), log_sqrt_two_eq,
     show ∫ k in (0 : ℝ)..(Real.pi / 2), fermiModeEntropy T (2 * Real.cos k) *
       phaseShiftDeriv J k = -(∫ k in (0 : ℝ)..(Real.pi / 2), fermiModeEntropy T (2 * Real.cos k)
       * (-phaseShiftDeriv J k)) by simp_rw [mul_neg, intervalIntegral.integral_neg, neg_neg]]
   nlinarith [mul_pos (by positivity : 0 < β) (sq_pos_of_pos hT),
     (le_div_iff₀' (by positivity)).mp (le_trans (min_le_right _ _) (min_le_right _ _) :
       T ≤ α / (2 * β))]
+
+/-! ### 3. Exact Spin-Hamiltonian Partition Function and Trace Bridge -/
+/-- Quantum partition function
+$Z(J, T, N) = \mathrm{Re}\mathrm{Tr}(\exp(-H_s / (2T)))$
+of `spinHamiltonian N J` on `QubitSpace (N + 1)` at the Eq. (7) half-normalized temperature
+scale $T$ (corresponding to physical Boltzmann weight $\exp(-H_s / T_{\mathrm{phys}})$ at
+$T_{\mathrm{phys}} = 2T$). -/
+noncomputable def spinPartitionFunction (J T : ℝ) (N : ℕ) : ℝ :=
+  (LinearMap.trace ℂ (QubitSpace (N + 1))
+    (NormedSpace.exp ((-(1 / (2 * T)) : ℂ) •
+      (spinHamiltonian N J).toContinuousLinearMap)).toLinearMap).re
+/-- Definitional expansion of `spinPartitionFunction`. -/
+theorem spinPartitionFunction_def (J T : ℝ) (N : ℕ) : spinPartitionFunction J T N =
+    (LinearMap.trace ℂ (QubitSpace (N + 1))
+      (NormedSpace.exp ((-(1 / (2 * T)) : ℂ) •
+        (spinHamiltonian N J).toContinuousLinearMap)).toLinearMap).re := by rfl
+/-- Quantum Helmholtz free energy $F_{\mathrm{spin}}(J, T, N) = -T \ln Z(J, T, N)$ of
+`spinHamiltonian N J` on `QubitSpace (N + 1)`. -/
+noncomputable def spinFreeEnergy (J T : ℝ) (N : ℕ) : ℝ :=
+  -T * Real.log (spinPartitionFunction J T N)
+/-- Definitional expansion of `spinFreeEnergy`. -/
+theorem spinFreeEnergy_def (J T : ℝ) (N : ℕ) :
+    spinFreeEnergy J T N = -T * Real.log (spinPartitionFunction J T N) := by rfl
+/-- Excitation-shifted partition function
+$Z_{\mathrm{exc}}(J, T, N) = \mathrm{Re}\mathrm{Tr}(\exp(-(H_s - E_0(J, N)) / (2T)))$
+on `QubitSpace (N + 1)`. -/
+noncomputable def spinExcitationPartitionFunction (J T : ℝ) (N : ℕ) : ℝ :=
+  (LinearMap.trace ℂ (QubitSpace (N + 1))
+    (NormedSpace.exp ((-(1 / (2 * T)) : ℂ) •
+      (spinHamiltonian N J -
+        (discreteGroundStateEnergyN J N : ℂ) • LinearMap.id).toContinuousLinearMap)).toLinearMap).re
+/-- Definitional expansion of `spinExcitationPartitionFunction`. -/
+theorem spinExcitationPartitionFunction_def (J T : ℝ) (N : ℕ) :
+    spinExcitationPartitionFunction J T N =
+      (LinearMap.trace ℂ (QubitSpace (N + 1))
+        (NormedSpace.exp ((-(1 / (2 * T)) : ℂ) •
+          (spinHamiltonian N J - (discreteGroundStateEnergyN J N : ℂ) •
+            LinearMap.id).toContinuousLinearMap)).toLinearMap).re := by
+  rfl
+/-- Excitation-shifted free energy
+$F_{\mathrm{exc}}(J, T, N) = -T \ln Z_{\mathrm{exc}}(J, T, N)$ on `QubitSpace (N + 1)`. -/
+noncomputable def spinExcitationFreeEnergy (J T : ℝ) (N : ℕ) : ℝ :=
+  -T * Real.log (spinExcitationPartitionFunction J T N)
+/-- Definitional expansion of `spinExcitationFreeEnergy`. -/
+theorem spinExcitationFreeEnergy_def (J T : ℝ) (N : ℕ) :
+    spinExcitationFreeEnergy J T N = -T * Real.log (spinExcitationPartitionFunction J T N) := by
+  rfl
+private lemma exp_clm_eigenvector {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] (B : H →L[ℂ] H) {v : H} {c : ℂ} (hv : B v = c • v) :
+    NormedSpace.exp B v = Complex.exp c • v := by
+  have hpow : ∀ k : ℕ, (B ^ k) v = c ^ k • v := fun k ↦ by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [pow_succ, ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, hv, map_smul, ih,
+        smul_smul, mul_comm, ← pow_succ]
+  have h1 : Tendsto (fun n : ℕ ↦ ∑ k ∈ Finset.range n, ((Nat.factorial k : ℂ)⁻¹ * c ^ k) • v)
+      atTop (nhds (NormedSpace.exp B v)) := by
+    have hsum := ((ContinuousLinearMap.apply ℂ H v).continuous.tendsto
+      (NormedSpace.exp B)).comp (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) B).tendsto_sum_nat
+    refine hsum.congr fun n ↦ ?_
+    simp only [Function.comp_apply, map_sum, ContinuousLinearMap.apply_apply, FunLike.coe_smul,
+      Pi.smul_apply]
+    refine Finset.sum_congr rfl fun k _ ↦ ?_
+    rw [hpow k, smul_smul]
+  have h2 : Tendsto (fun n : ℕ ↦ ∑ k ∈ Finset.range n, ((Nat.factorial k : ℂ)⁻¹ * c ^ k) • v)
+      atTop (nhds (Complex.exp c • v)) := by
+    have hsum := ((continuous_id.smul continuous_const : Continuous fun z : ℂ ↦ z • v).tendsto
+      (NormedSpace.exp c)).comp (NormedSpace.exp_series_hasSum_exp' (𝕂 := ℂ) c).tendsto_sum_nat
+    rw [← Complex.exp_eq_exp_ℂ] at hsum
+    refine hsum.congr fun n ↦ ?_
+    change (∑ k ∈ Finset.range n, ((Nat.factorial k : ℂ)⁻¹ * c ^ k)) • v = _
+    rw [Finset.sum_smul]
+  exact tendsto_nhds_unique h1 h2
+private lemma trace_exp_eq_sum_exp {H ι : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [Fintype ι] (Φ : OrthonormalBasis ι ℂ H)
+    (B : H →L[ℂ] H) (E : ι → ℝ) (hEig : ∀ n : ι, B (Φ n) = (E n : ℂ) • Φ n) :
+    LinearMap.trace ℂ H (NormedSpace.exp B).toLinearMap = ∑ n : ι, (Real.exp (E n) : ℂ) := by
+  classical
+  let b := Φ.toBasis
+  rw [LinearMap.trace_eq_matrix_trace ℂ b, Matrix.trace]
+  refine Finset.sum_congr rfl fun n _ ↦ ?_
+  have hbn : b n = Φ n := congrFun Φ.coe_toBasis n
+  rw [Matrix.diag_apply, LinearMap.toMatrix_apply, ContinuousLinearMap.coe_coe, hbn]
+  have hexp : NormedSpace.exp B (Φ n) = (Real.exp (E n) : ℂ) • Φ n := by
+    rw [exp_clm_eigenvector B (hEig n), Complex.ofReal_exp]
+  rw [hexp, map_smul, Finsupp.smul_apply, ← hbn, b.repr_self, Finsupp.single_eq_same,
+    smul_eq_mul, mul_one]
+private lemma trace_exp_factor_bool {J : ℝ} {N : ℕ} (T E₀ : ℝ) (hT : T ≠ 0)
+    (Φ : OrthonormalBasis (Fin (N + 1) → Bool) ℂ (QubitSpace (N + 1)))
+    (w : Fin (N + 1) → ℝ)
+    (hSpec : ∀ n : Fin (N + 1) → Bool, spinHamiltonian N J (Φ n) =
+      ((E₀ + ∑ μ : Fin (N + 1), 2 * w μ * (if n μ then 1 else 0) : ℝ) : ℂ) • Φ n) :
+    spinPartitionFunction J T N = Real.exp (-E₀ / (2 * T)) *
+        ∏ μ : Fin (N + 1), (1 + Real.exp (-w μ / T)) ∧
+      spinFreeEnergy J T N = E₀ / 2 - T * ∑ μ : Fin (N + 1), Real.log (1 + Real.exp (-w μ / T)) ∧
+      (LinearMap.trace ℂ (QubitSpace (N + 1))
+        (NormedSpace.exp ((-(1 / (2 * T)) : ℂ) •
+          (spinHamiltonian N J - (E₀ : ℂ) • LinearMap.id).toContinuousLinearMap)).toLinearMap).re =
+        ∏ μ : Fin (N + 1), (1 + Real.exp (-w μ / T)) := by
+  let B : QubitSpace (N + 1) →L[ℂ] QubitSpace (N + 1) :=
+    (-(1 / (2 * T)) : ℂ) • (spinHamiltonian N J).toContinuousLinearMap
+  let B₀ : QubitSpace (N + 1) →L[ℂ] QubitSpace (N + 1) :=
+    (-(1 / (2 * T)) : ℂ) •
+      (spinHamiltonian N J - (E₀ : ℂ) • LinearMap.id).toContinuousLinearMap
+  have hB : ∀ n, B (Φ n) =
+      ((-(E₀ / (2 * T)) + ∑ μ, (-(w μ / T)) * (if n μ then 1 else 0) : ℝ) : ℂ) • Φ n := fun n ↦ by
+    dsimp only [B]
+    rw [FunLike.coe_smul, Pi.smul_apply, LinearMap.coe_toContinuousLinearMap',
+      hSpec n, smul_smul]
+    congr 1; push_cast
+    rw [mul_add, Finset.mul_sum]
+    congr 1
+    · ring
+    · refine Finset.sum_congr rfl fun μ _ ↦ ?_; ring
+  have hB₀ : ∀ n, B₀ (Φ n) =
+      ((∑ μ : Fin (N + 1), (-(w μ / T)) * (if n μ then 1 else 0) : ℝ) : ℂ) • Φ n := fun n ↦ by
+    dsimp only [B₀]
+    rw [FunLike.coe_smul, Pi.smul_apply, LinearMap.coe_toContinuousLinearMap',
+      LinearMap.sub_apply, LinearMap.smul_apply, LinearMap.id_apply, hSpec n, ← sub_smul,
+      smul_smul]
+    congr 1; push_cast; rw [add_sub_cancel_left, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun μ _ ↦ ?_; ring
+  have hprod_sum : (∑ n : Fin (N + 1) → Bool,
+      ∏ μ : Fin (N + 1), Real.exp (-(w μ / T) * (if n μ then 1 else 0))) =
+      ∏ μ : Fin (N + 1), (1 + Real.exp (-w μ / T)) := by
+    rw [← Fintype.prod_sum (fun μ (b : Bool) ↦ Real.exp (-(w μ / T) * (if b then 1 else 0)))]
+    refine Finset.prod_congr rfl fun μ _ ↦ ?_
+    rw [Fintype.sum_bool]; simp [add_comm, neg_div]
+  have htr : spinPartitionFunction J T N =
+      Real.exp (-E₀ / (2 * T)) * ∏ μ : Fin (N + 1), (1 + Real.exp (-w μ / T)) := by
+    rw [spinPartitionFunction_def, trace_exp_eq_sum_exp Φ B _ hB, Complex.re_sum]
+    simp_rw [Complex.ofReal_re, Real.exp_add, Real.exp_sum, ← Finset.mul_sum, hprod_sum, neg_div]
+  have htr₀ : (LinearMap.trace ℂ (QubitSpace (N + 1)) (NormedSpace.exp B₀).toLinearMap).re =
+      ∏ μ : Fin (N + 1), (1 + Real.exp (-w μ / T)) := by
+    rw [trace_exp_eq_sum_exp Φ B₀ _ hB₀, Complex.re_sum]
+    simp_rw [Complex.ofReal_re, Real.exp_sum, hprod_sum]
+  have hfe : spinFreeEnergy J T N =
+      E₀ / 2 - T * ∑ μ : Fin (N + 1), Real.log (1 + Real.exp (-w μ / T)) := by
+    rw [spinFreeEnergy_def, htr, Real.log_mul (Real.exp_pos _).ne'
+      (Finset.prod_pos fun _ _ ↦ by positivity).ne', Real.log_exp,
+      Real.log_prod fun _ _ ↦ by positivity]
+    field_simp [hT]; ring
+  exact ⟨htr, hfe, htr₀⟩
+private lemma split_mode_log_sum {N : ℕ} (T : ℝ) (w₁ : Fin (N / 2) → ℝ)
+    (w₂ : Fin ((N + 1) / 2) → ℝ) :
+    let w : Fin (N + 1) → ℝ := fun μ ↦
+      if h1 : μ.1 < N / 2 then w₁ ⟨μ.1, h1⟩
+      else if h2 : μ.1 < N / 2 + (N + 1) / 2 then w₂ ⟨μ.1 - N / 2, by omega⟩
+      else 0
+    (∀ n : Fin (N + 1) → Bool,
+      (∑ μ : Fin (N + 1), 2 * w μ * (if n μ then 1 else 0)) =
+        (∑ j : Fin (N / 2), 2 * w₁ j * (if n ⟨j.1, by omega⟩ then 1 else 0)) +
+          ∑ j : Fin ((N + 1) / 2), 2 * w₂ j * (if n ⟨N / 2 + j.1, by omega⟩ then 1 else 0)) ∧
+      (∑ μ : Fin (N + 1), Real.log (1 + Real.exp (-w μ / T))) =
+        (∑ j : Fin (N / 2), Real.log (1 + Real.exp (-w₁ j / T))) +
+          (∑ j : Fin ((N + 1) / 2), Real.log (1 + Real.exp (-w₂ j / T))) + Real.log 2 := by
+  intro w
+  have hNsplit : N / 2 + (N + 1) / 2 = N := by omega
+  have hw1 (j : Fin (N / 2)) : w ⟨j.1, by omega⟩ = w₁ j := by
+    dsimp only [w]; simp only [j.isLt, ↓reduceDIte]
+  have hw2 (j : Fin ((N + 1) / 2)) : w ⟨N / 2 + j.1, by omega⟩ = w₂ j := by
+    dsimp only [w]
+    have hj : N / 2 + j.1 < N / 2 + (N + 1) / 2 := by omega
+    simp only [Nat.not_lt.mpr (Nat.le_add_right _ _), hj, ↓reduceDIte, Nat.add_sub_cancel_left]
+  have hwlast : w (Fin.last N) = 0 := by
+    dsimp only [w]
+    simp only [Fin.val_last, Nat.not_lt.mpr (Nat.div_le_self N 2), hNsplit, lt_irrefl, ↓reduceDIte]
+  refine ⟨fun n ↦ ?_, ?_⟩
+  · rw [Fin.sum_univ_castSucc, sum_split_add hNsplit
+      (fun μ ↦ 2 * w μ.castSucc * (if n μ.castSucc then 1 else 0)), hwlast]
+    simp only [zero_mul, mul_zero, add_zero]
+    exact congrArg₂ (· + ·) (Finset.sum_congr rfl fun j _ ↦ by
+        change 2 * w ⟨j.1, by omega⟩ * _ = _; rw [hw1 j]; rfl)
+      (Finset.sum_congr rfl fun j _ ↦ by
+        change 2 * w ⟨N / 2 + j.1, by omega⟩ * _ = _; rw [hw2 j]; rfl)
+  · rw [Fin.sum_univ_castSucc, sum_split_add hNsplit
+      (fun μ ↦ Real.log (1 + Real.exp (-w μ.castSucc / T))), hwlast]
+    simp only [neg_zero, zero_div, Real.exp_zero, one_add_one_eq_two]
+    congr 1; exact congrArg₂ (· + ·)
+      (Finset.sum_congr rfl fun j _ ↦ by
+        change Real.log (1 + Real.exp (-w ⟨j.1, by omega⟩ / T)) = _; rw [hw1 j])
+      (Finset.sum_congr rfl fun j _ ↦ by
+        change Real.log (1 + Real.exp (-w ⟨N / 2 + j.1, by omega⟩ / T)) = _; rw [hw2 j])
+private lemma sum_log_uncoupled (T : ℝ) (N : ℕ) :
+    (∑ j : Fin (N / 2), Real.log (1 + Real.exp (-(2 * Real.cos (uncoupledMomentum N (j.1 + 1))) /
+        T))) =
+      ∑ j ∈ Finset.Icc 1 (N / 2), modeFreeEnergy T (uncoupledMomentum N j) := by
+  rw [← sum_succ_Icc]; exact Finset.sum_congr rfl fun j _ ↦ by
+    rw [modeFreeEnergy_def]; ring_nf
+private lemma trace_exp_factor_split {J : ℝ} {N : ℕ} (T E₀ : ℝ) (hT : T ≠ 0)
+    (Φ : OrthonormalBasis (Fin (N + 1) → Bool) ℂ (QubitSpace (N + 1)))
+    (w₁ : Fin (N / 2) → ℝ) (w₂ : Fin ((N + 1) / 2) → ℝ)
+    (hSpec : ∀ n : Fin (N + 1) → Bool, spinHamiltonian N J (Φ n) =
+      ((E₀ + (∑ j : Fin (N / 2), 2 * w₁ j * (if n ⟨j.1, by omega⟩ then 1 else 0)) +
+        ∑ j : Fin ((N + 1) / 2), 2 * w₂ j *
+          (if n ⟨N / 2 + j.1, by omega⟩ then 1 else 0) : ℝ) : ℂ) • Φ n) :
+    spinFreeEnergy J T N = E₀ / 2 - T *
+      ((∑ j : Fin (N / 2), Real.log (1 + Real.exp (-w₁ j / T))) +
+        (∑ j : Fin ((N + 1) / 2), Real.log (1 + Real.exp (-w₂ j / T))) + Real.log 2) ∧
+      -T * Real.log (LinearMap.trace ℂ (QubitSpace (N + 1))
+        (NormedSpace.exp ((-(1 / (2 * T)) : ℂ) •
+          (spinHamiltonian N J - (E₀ : ℂ) • LinearMap.id).toContinuousLinearMap)).toLinearMap).re =
+      -T * ((∑ j : Fin (N / 2), Real.log (1 + Real.exp (-w₁ j / T))) +
+        (∑ j : Fin ((N + 1) / 2), Real.log (1 + Real.exp (-w₂ j / T))) + Real.log 2) := by
+  obtain ⟨hw_eig, hw_log⟩ := split_mode_log_sum T w₁ w₂
+  let w : Fin (N + 1) → ℝ := fun μ ↦
+    if h1 : μ.1 < N / 2 then w₁ ⟨μ.1, h1⟩
+    else if h2 : μ.1 < N / 2 + (N + 1) / 2 then w₂ ⟨μ.1 - N / 2, by omega⟩
+    else 0
+  have hSpec' (n : Fin (N + 1) → Bool) : spinHamiltonian N J (Φ n) =
+      ((E₀ + ∑ μ : Fin (N + 1), 2 * w μ * (if n μ then 1 else 0) : ℝ) : ℂ) • Φ n := by
+    rw [hSpec n]; congr 1; congr 1; rw [hw_eig n]; ring
+  obtain ⟨_, hfe, htr₀⟩ := trace_exp_factor_bool T E₀ hT Φ w hSpec'
+  refine ⟨?_, ?_⟩
+  · rw [hfe, hw_log]
+  · rw [htr₀, Real.log_prod fun _ _ ↦ by positivity, hw_log]
+private lemma spinFreeEnergy_of_cos_bridge {J T : ℝ} (hT : T ≠ 0) (N : ℕ)
+    (k₂ : ℕ → ℝ) (hE₀ : discreteGroundStateEnergyN J N =
+      -(2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+        2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (k₂ j)))
+    (hcoup : discreteCoupledFreeEnergyN J T N = -T * (Real.log 2 +
+      ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), modeFreeEnergy T (k₂ j)))
+    (hspec : ∃ Φ : OrthonormalBasis (Fin (N + 1) → Bool) ℂ (QubitSpace (N + 1)),
+      ∀ n : Fin (N + 1) → Bool, spinHamiltonian N J (Φ n) =
+        (((∑ j : Fin (N / 2), 4 * Real.cos (uncoupledMomentum N (j.1 + 1)) *
+            (if n ⟨j.1, by omega⟩ then 1 else 0)) +
+          (∑ j : Fin ((N + 1) / 2), 4 * Real.cos (k₂ (j.1 + 1)) *
+            (if n ⟨N / 2 + j.1, by omega⟩ then 1 else 0)) -
+          (2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+            2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), Real.cos (k₂ j)) : ℝ) : ℂ) • Φ n) :
+    spinFreeEnergy J T N = discreteGroundStateEnergyN J N / 2 + discreteUncoupledFreeEnergyN T N +
+        discreteCoupledFreeEnergyN J T N ∧
+      spinExcitationFreeEnergy J T N =
+        discreteUncoupledFreeEnergyN T N + discreteCoupledFreeEnergyN J T N := by
+  obtain ⟨Φ, heig⟩ := hspec
+  let w₁ : Fin (N / 2) → ℝ := fun j ↦ 2 * Real.cos (uncoupledMomentum N (j.1 + 1))
+  let w₂ : Fin ((N + 1) / 2) → ℝ := fun j ↦ 2 * Real.cos (k₂ (j.1 + 1))
+  obtain ⟨hfe, htr₀⟩ := trace_exp_factor_split T (discreteGroundStateEnergyN J N) hT Φ w₁ w₂
+    fun n ↦ by
+      rw [heig n]; congr 1; congr 1; rw [hE₀]
+      dsimp only [w₁, w₂]
+      simp_rw [show ∀ a b : ℝ, 2 * (2 * a) * b = 4 * a * b by intros; ring]; ring
+  have hs2 : ∑ j : Fin ((N + 1) / 2), Real.log (1 + Real.exp (-w₂ j / T)) =
+      ∑ j ∈ Finset.Icc 1 ((N + 1) / 2), modeFreeEnergy T (k₂ j) := by
+    rw [← sum_succ_Icc]; exact Finset.sum_congr rfl fun j _ ↦ by
+      dsimp only [w₂]; rw [modeFreeEnergy_def]; ring_nf
+  have hs1 := sum_log_uncoupled T N
+  dsimp only [w₁] at hfe htr₀
+  refine ⟨?_, ?_⟩
+  · rw [hfe, hs1, hs2, discreteUncoupledFreeEnergyN_def, hcoup]; ring
+  · rw [spinExcitationFreeEnergy_def, spinExcitationPartitionFunction, htr₀, hs1, hs2,
+      discreteUncoupledFreeEnergyN_def, hcoup]
+    ring
+private lemma add_div_two_lt_succ {N m : ℕ} (hm : m ≤ (N + 1) / 2) (j : Fin m) :
+    N / 2 + j.1 < N + 1 := by
+  have hj := j.isLt; omega
+/-- Exact operator-trace / partition-function identity in the subcritical Kondo regime
+$0 < J < \sqrt{2}$ for arbitrary $N$ and $T \ne 0$:
+$F_{\mathrm{spin}}(J, T, N) = \frac{1}{2} E_0(J, N) + F_1(T, N) + F_2(J, T, N)$. -/
+theorem spinFreeEnergy_subcritical_nat {J T : ℝ} (hJ0 : 0 < J) (hJ2 : J < Real.sqrt 2)
+    (hT : T ≠ 0) (N : ℕ) :
+    spinFreeEnergy J T N = discreteGroundStateEnergyN J N / 2 +
+      discreteUncoupledFreeEnergyN T N + discreteCoupledFreeEnergyN J T N := by
+  have hnot_sup : ¬(1 ≤ N ∧ 2 + 2 / (N : ℝ) < J ^ 2) := fun ⟨_, h⟩ ↦ by
+    have := sq_lt_two_of_lt_sqrt hJ0.le hJ2; linarith [show (0 : ℝ) ≤ 2 / (N : ℝ) by positivity]
+  exact (spinFreeEnergy_of_cos_bridge (J := J) hT N (quantizedMomentum J N)
+    (by rw [discreteGroundStateEnergyN_def, ite_eq_left_iff.mpr fun h ↦ absurd ⟨hJ0, hJ2⟩ h])
+    (by rw [discreteCoupledFreeEnergyN_def, ite_eq_right_iff.mpr (fun h ↦ absurd h hnot_sup),
+      ite_eq_right_iff.mpr (fun h ↦ absurd h hJ2.ne)])
+    ((spinHamiltonian_fock_spectrum_subcritical_nat N hJ0 hJ2).imp fun _ h ↦ h.1)).1
+/-- Exact operator-trace / partition-function identity at the critical point $J = \sqrt{2}$ for
+arbitrary $N$ and $T \ne 0$. -/
+theorem spinFreeEnergy_critical_nat {T : ℝ} (hT : T ≠ 0) (N : ℕ) :
+    spinFreeEnergy (Real.sqrt 2) T N = discreteGroundStateEnergyN (Real.sqrt 2) N / 2 +
+      discreteUncoupledFreeEnergyN T N + discreteCoupledFreeEnergyN (Real.sqrt 2) T N := by
+  have hnot_sup : ¬(1 ≤ N ∧ 2 + 2 / (N : ℝ) < (Real.sqrt 2) ^ 2) := fun ⟨_, h⟩ ↦ by
+    rw [Real.sq_sqrt (by norm_num)] at h; linarith [show (0 : ℝ) ≤ 2 / (N : ℝ) by positivity]
+  exact (spinFreeEnergy_of_cos_bridge (J := Real.sqrt 2) hT N (criticalMomentum N)
+    (by rw [discreteGroundStateEnergyN_def, ite_eq_right_iff.mpr (fun h ↦ absurd h.2 (lt_irrefl _)),
+      ite_eq_left_iff.mpr (fun h ↦ absurd rfl h)])
+    (by rw [discreteCoupledFreeEnergyN_def, ite_eq_right_iff.mpr (fun h ↦ absurd h hnot_sup),
+      ite_eq_left_iff.mpr (fun h ↦ absurd rfl h)])
+    ((spinHamiltonian_fock_spectrum_critical_nat N).imp fun _ h ↦ h.1)).1
+private lemma spinFreeEnergy_supercritical_nat_aux {J T : ℝ} {N : ℕ} (hN : 1 ≤ N) (hJ0 : 0 < J)
+    (hJ : 2 + 2 / (N : ℝ) < J ^ 2) (hT : T ≠ 0) :
+    spinFreeEnergy J T N = discreteGroundStateEnergyN J N / 2 +
+        discreteUncoupledFreeEnergyN T N + discreteCoupledFreeEnergyN J T N ∧
+      spinExcitationFreeEnergy J T N =
+        discreteUncoupledFreeEnergyN T N + discreteCoupledFreeEnergyN J T N := by
+  have hM : 1 ≤ (N + 1) / 2 := by omega
+  have hJsq : 2 < J ^ 2 := by linarith [div_pos (by norm_num : (0 : ℝ) < 2) (Nat.cast_pos.mpr hN)]
+  have hJ2 : Real.sqrt 2 < J := (Real.sqrt_sq hJ0.le) ▸ Real.sqrt_lt_sqrt (by norm_num) hJsq
+  obtain ⟨Φ, heig, _⟩ := spinHamiltonian_fock_spectrum_supercritical_nat hN hJ
+  let w₁ : Fin (N / 2) → ℝ := fun j ↦ 2 * Real.cos (uncoupledMomentum N (j.1 + 1))
+  let w₂ : Fin ((N + 1) / 2) → ℝ := fun j ↦
+    if j.1 < (N + 1) / 2 - 1 then 2 * Real.cos (quantizedMomentumSupercritical J N (j.1 + 1))
+    else 2 * Real.cosh (boundModeDecay J N)
+  have heig_split (n : Fin (N + 1) → Bool) :
+      (∑ j : Fin ((N + 1) / 2),
+        2 * w₂ j * (if n ⟨N / 2 + j.1, add_div_two_lt_succ le_rfl j⟩ then 1 else 0)) =
+        (∑ j : Fin ((N + 1) / 2 - 1),
+          4 * Real.cos (quantizedMomentumSupercritical J N (j.1 + 1)) *
+            (if n ⟨N / 2 + j.1, add_div_two_lt_succ (Nat.sub_le _ 1) j⟩ then 1 else 0)) +
+          4 * Real.cosh (boundModeDecay J N) *
+            (if n ⟨N - 1, Nat.lt_succ_of_le (Nat.sub_le N 1)⟩ then 1 else 0) := by
+    rw [sum_split_last hM (fun j : Fin ((N + 1) / 2) ↦
+      2 * w₂ j * (if n ⟨N / 2 + j.1, add_div_two_lt_succ le_rfl j⟩ then 1 else 0))]
+    refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun j _ ↦ ?_) ?_
+    · dsimp only [w₂]; rw [ite_eq_left_iff.mpr fun h ↦ absurd j.isLt h]; ring
+    · dsimp only [w₂]; rw [ite_eq_right_iff.mpr fun h ↦ absurd h (lt_irrefl _)]
+      rw [show (⟨N / 2 + ((N + 1) / 2 - 1), add_div_two_lt_succ le_rfl ⟨(N + 1) / 2 - 1,
+          by omega⟩⟩ : Fin (N + 1)) =
+          ⟨N - 1, Nat.lt_succ_of_le (Nat.sub_le N 1)⟩ from Fin.ext (by dsimp; omega)]; ring
+  have hE₀_eq : discreteGroundStateEnergyN J N =
+      -(2 * ∑ j ∈ Finset.Icc 1 (N / 2), Real.cos (uncoupledMomentum N j) +
+        2 * ∑ j ∈ Finset.Icc 1 ((N + 1) / 2 - 1),
+          Real.cos (quantizedMomentumSupercritical J N j) +
+        2 * Real.cosh (boundModeDecay J N)) := by
+    rw [discreteGroundStateEnergyN_def,
+      ite_eq_right_iff.mpr (fun h ↦ absurd h.2 (not_lt.mpr hJ2.le)),
+      ite_eq_right_iff.mpr (fun h ↦ absurd h hJ2.ne'),
+      ite_eq_left_iff.mpr (fun h ↦ absurd ⟨hN, hJ0, hJ⟩ h)]
+  obtain ⟨hfe, htr₀⟩ := trace_exp_factor_split T (discreteGroundStateEnergyN J N) hT Φ w₁ w₂
+    fun n ↦ by
+      rw [heig n]; congr 1; congr 1; rw [heig_split n, hE₀_eq]
+      dsimp only [w₁]; simp_rw [show ∀ a b : ℝ, 2 * (2 * a) * b = 4 * a * b by intros; ring]; ring
+  have hs2 : ∑ j : Fin ((N + 1) / 2), Real.log (1 + Real.exp (-w₂ j / T)) =
+      (∑ j ∈ Finset.Icc 1 ((N + 1) / 2 - 1),
+        modeFreeEnergy T (quantizedMomentumSupercritical J N j)) +
+        Real.log (1 + Real.exp (-(2 * Real.cosh (boundModeDecay J N)) / T)) := by
+    rw [sum_split_last hM (fun j : Fin ((N + 1) / 2) ↦ Real.log (1 + Real.exp (-w₂ j / T))),
+      ← sum_succ_Icc]
+    refine congrArg₂ (· + ·) (Finset.sum_congr rfl fun j _ ↦ ?_) ?_
+    · dsimp only [w₂]; rw [ite_eq_left_iff.mpr fun h ↦ absurd j.isLt h, modeFreeEnergy_def]
+      ring_nf
+    · dsimp only [w₂]; rw [ite_eq_right_iff.mpr fun h ↦ absurd h (lt_irrefl _)]
+  have hs1 := sum_log_uncoupled T N
+  dsimp only [w₁] at hfe htr₀
+  refine ⟨?_, ?_⟩
+  · rw [hfe, hs1, hs2, discreteUncoupledFreeEnergyN_def, discreteCoupledFreeEnergyN_def,
+      ite_eq_left_iff.mpr (fun h ↦ absurd ⟨hN, hJ⟩ h)]
+    ring
+  · rw [spinExcitationFreeEnergy_def, spinExcitationPartitionFunction, htr₀, hs1, hs2,
+      discreteUncoupledFreeEnergyN_def, discreteCoupledFreeEnergyN_def,
+      ite_eq_left_iff.mpr (fun h ↦ absurd ⟨hN, hJ⟩ h)]
+    ring
+/-- Exact operator-trace / partition-function identity in the supercritical bound-mode regime
+$N \ge 1$, $J > 0$, $J^2 > 2 + 2 / N$, and $T \ne 0$. -/
+theorem spinFreeEnergy_supercritical_nat {J T : ℝ} {N : ℕ} (hN : 1 ≤ N) (hJ0 : 0 < J)
+    (hJ : 2 + 2 / (N : ℝ) < J ^ 2) (hT : T ≠ 0) :
+    spinFreeEnergy J T N = discreteGroundStateEnergyN J N / 2 +
+      discreteUncoupledFreeEnergyN T N + discreteCoupledFreeEnergyN J T N :=
+  (spinFreeEnergy_supercritical_nat_aux hN hJ0 hJ hT).1
+/-- Unified excitation-shifted trace / partition-function identity on `QubitSpace (N + 1)`:
+$F_{\mathrm{exc}}(J, T, N) = F_1(T, N) + F_2(J, T, N)$ across all three regimes. -/
+theorem spinExcitationFreeEnergy_eq {J T : ℝ} {N : ℕ}
+    (hreg : (0 < J ∧ J < Real.sqrt 2) ∨ J = Real.sqrt 2 ∨
+      (1 ≤ N ∧ 0 < J ∧ 2 + 2 / (N : ℝ) < J ^ 2)) (hT : T ≠ 0) :
+    spinExcitationFreeEnergy J T N =
+      discreteUncoupledFreeEnergyN T N + discreteCoupledFreeEnergyN J T N := by
+  rcases hreg with ⟨hJ0, hJ2⟩ | rfl | ⟨hN, hJ0, hJ⟩
+  · have hnot_sup : ¬(1 ≤ N ∧ 2 + 2 / (N : ℝ) < J ^ 2) := fun ⟨_, h⟩ ↦ by
+      have := sq_lt_two_of_lt_sqrt hJ0.le hJ2; linarith [show (0 : ℝ) ≤ 2 / (N : ℝ) by positivity]
+    exact (spinFreeEnergy_of_cos_bridge (J := J) hT N (quantizedMomentum J N)
+      (by rw [discreteGroundStateEnergyN_def, ite_eq_left_iff.mpr fun h ↦ absurd ⟨hJ0, hJ2⟩ h])
+      (by rw [discreteCoupledFreeEnergyN_def, ite_eq_right_iff.mpr (fun h ↦ absurd h hnot_sup),
+        ite_eq_right_iff.mpr (fun h ↦ absurd h hJ2.ne)])
+      ((spinHamiltonian_fock_spectrum_subcritical_nat N hJ0 hJ2).imp fun _ h ↦ h.1)).2
+  · have hnot_sup : ¬(1 ≤ N ∧ 2 + 2 / (N : ℝ) < (Real.sqrt 2) ^ 2) := fun ⟨_, h⟩ ↦ by
+      rw [Real.sq_sqrt (by norm_num)] at h; linarith [show (0 : ℝ) ≤ 2 / (N : ℝ) by positivity]
+    exact (spinFreeEnergy_of_cos_bridge (J := Real.sqrt 2) hT N (criticalMomentum N)
+      (by rw [discreteGroundStateEnergyN_def,
+        ite_eq_right_iff.mpr (fun h ↦ absurd h.2 (lt_irrefl _)),
+        ite_eq_left_iff.mpr (fun h ↦ absurd rfl h)])
+      (by rw [discreteCoupledFreeEnergyN_def, ite_eq_right_iff.mpr (fun h ↦ absurd h hnot_sup),
+        ite_eq_left_iff.mpr (fun h ↦ absurd rfl h)])
+      ((spinHamiltonian_fock_spectrum_critical_nat N).imp fun _ h ↦ h.1)).2
+  · exact (spinFreeEnergy_supercritical_nat_aux hN hJ0 hJ hT).2
+/-- Exact thermodynamic-limit convergence of the trace-defined impurity free energy
+$F_{\mathrm{exc}}(J, T, N) - F_{\mathrm{bulk}}(T, N) \to F_{\mathrm{imp}}(J, T)$ for all $J > 0$,
+$T > 0$. -/
+theorem tendsto_spinExcitationFreeEnergy_sub_discreteBulkFreeEnergyN {J T : ℝ} (hJ0 : 0 < J)
+    (hT : 0 < T) :
+    Tendsto (fun N ↦ spinExcitationFreeEnergy J T N - discreteBulkFreeEnergyN T N)
+      atTop (nhds (impurityFreeEnergy J T)) := by
+  have hev : ∀ᶠ N : ℕ in atTop, spinExcitationFreeEnergy J T N - discreteBulkFreeEnergyN T N =
+      discreteImpurityFreeEnergyN J T N := by
+    rcases lt_trichotomy J (Real.sqrt 2) with hlt | rfl | hgt
+    · exact Eventually.of_forall fun N ↦ by
+        rw [spinExcitationFreeEnergy_eq (Or.inl ⟨hJ0, hlt⟩) hT.ne', discreteImpurityFreeEnergyN_def]
+    · exact Eventually.of_forall fun N ↦ by
+        rw [spinExcitationFreeEnergy_eq (Or.inr (Or.inl rfl)) hT.ne',
+          discreteImpurityFreeEnergyN_def]
+    · have hJsq := two_lt_sq_of_sqrt_lt hgt
+      obtain ⟨N₀, hN₀⟩ := exists_nat_gt (2 / (J ^ 2 - 2))
+      refine eventually_atTop.mpr ⟨max N₀ 1, fun (N : ℕ) hN ↦ ?_⟩
+      have hN1 : 1 ≤ N := (le_max_right _ _).trans hN
+      have hlt := (div_lt_iff₀ (sub_pos.mpr hJsq)).mp
+        (lt_of_lt_of_le hN₀ (Nat.cast_le.mpr ((le_max_left _ _).trans hN)))
+      have hJN : 2 + 2 / (N : ℝ) < J ^ 2 := by
+        rw [← lt_sub_iff_add_lt', div_lt_iff₀ (Nat.cast_pos.mpr hN1)]; linarith
+      rw [spinExcitationFreeEnergy_eq (Or.inr (Or.inr ⟨hN1, hJ0, hJN⟩)) hT.ne',
+        discreteImpurityFreeEnergyN_def]
+  exact (tendsto_discreteImpurityFreeEnergyN hJ0 hT).congr' (hev.mono fun _ h ↦ h.symm)
+/-- Exact temperature-rescaling identity linking the physical Boltzmann weight
+$\exp(-H_s / T_{\mathrm{phys}})$ directly to Eq. (7)'s half-normalized scale
+$T = T_{\mathrm{phys}} / 2$:
+$-T_{\mathrm{phys}} \ln \mathrm{Re}\mathrm{Tr}(\exp(-H_s / T_{\mathrm{phys}})) =
+2 F_{\mathrm{spin}}(J, T_{\mathrm{phys}} / 2, N)$. -/
+theorem spinFreeEnergy_physTemp (J T_phys : ℝ) (N : ℕ) :
+    -T_phys * Real.log (LinearMap.trace ℂ (QubitSpace (N + 1))
+      (NormedSpace.exp ((-(1 / T_phys) : ℂ) •
+        (spinHamiltonian N J).toContinuousLinearMap)).toLinearMap).re =
+      2 * spinFreeEnergy J (T_phys / 2) N := by
+  rw [spinFreeEnergy_def, spinPartitionFunction_def]
+  push_cast
+  rw [show (2 : ℂ) * ((T_phys : ℂ) / 2) = (T_phys : ℂ) by ring]
+  ring
 
 end Papers.arxiv_2501_16415
 

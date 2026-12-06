@@ -47,6 +47,9 @@ chords for `H = H₀ - V` (`Theorem 1.1`), handling `q₀ ≠ q₁` via
   non-emptiness of `Crit⁺` requires `q₀ ≠ q₁` (see `README.md`, `## Formalization Notes`). In
   `thm_existenceOfChords`, the case `q₀ = q₁` is resolved directly by a constant zero-time Reeb
   chord on `H⁻¹(c) ∩ T*_{q₀}ℝ²`.
+* `lem_noMax`, `prop_chords`, and `thm_existenceOfChords` include the explicit positivity
+  assumption `0 < R₁`, matching the paper's implicit positive-radius convention for `B(R₁)`
+  (`main2.tex:112, 176, 192`).
 -/
 
 public section

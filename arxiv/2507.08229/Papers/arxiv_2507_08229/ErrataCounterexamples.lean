@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emer Lopera, Nsoki Mavinga, Diana Sanchez,
    "Nonresonance for problems involving $(p,q)$-Laplacian equations with nonlinear
-   perturbations", arXiv:2507.08229, https://arxiv.org/abs/2507.08229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   perturbations", arXiv:2507.08229 (v1), https://arxiv.org/abs/2507.08229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,30 +25,29 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 In Lean with standard Lean axioms, this module formalizes concrete, verified counterexamples on the
 2-dimensional open unit ball `Ω = unitBallR2` (`N = 2`, satisfying all standing hypotheses `(C1)`–
 `(C5)`, `1 < p, q < ∞`, `p ≠ q`) refuting the literal constrained-cone (`\mathcal{C}`) statements
-of Lemma `\label{0<lambda_q}` (iii), Theorem `\label{Neumman_theo}`, Corollary
-`\label{coro-neu-stek}` (i)–(ii), Theorem `\label{main_theo}`, and Theorem `\label{main_theo2}` in
-`Manuscript.tex` (`arXiv:2507.08229`).
+of Lemma 9 (iii) (`Manuscript.tex:449`), Theorem 1 (`Manuscript.tex:183`), Corollary 1 (i)–(ii)
+(`Manuscript.tex:187`), Theorem 2 (`Manuscript.tex:200`), and Theorem 3 (`Manuscript.tex:212`) in
+`Manuscript.tex` (`arXiv:2507.08229v1`).
 
 Specifically:
 * **Neumann eigenvalue counterexample** (`neumann_Lambda_q_lt_Lambda_q_constr_unitBallR2`,
   `neumann_isEigenvalue_at_Lambda_q_constr_unitBallR2`): for `N = 2`, `Ω = unitBallR2`, `p = 2`,
   `q = 3`, `c_1 = c_2 = 1`, `m = 1`, `ρ = 0`, we have `1 = Λ_3(1,0) < Λ_3^{constr}(1,0)` and
   `λ = Λ_3^{constr}(1,0)` is an eigenvalue of problem `(2)`. This refutes the
-  constrained-`\mathcal{C}` versions of Lemma `\label{0<lambda_q}` (iii), Theorem
-  `\label{Neumman_theo}`, and Corollary `\label{coro-neu-stek}` (ii).
+  constrained-`\mathcal{C}` versions of Lemma 9 (iii), Theorem 1, and Corollary 1 (ii).
 * **Steklov eigenvalue counterexample**
   (`steklov_exists_isEigenvalue_at_Lambda_q_constr_unitBallR2`): for `N = 2`, `Ω = unitBallR2`,
   `p = 3`, `q = 2`, `c_1 = 1`, `m = 0`, `ρ = 1`, there exists a positive constant weight
   `c_2 ≡ ε > 0` satisfying `(C1)` such that `Λ_2(0,1) < Λ_2^{constr}(0,1)` and
   `λ = Λ_2^{constr}(0,1)` is an eigenvalue of problem `(2)`. This refutes the
-  constrained-`\mathcal{C}` version of Corollary `\label{coro-neu-stek}` (i).
+  constrained-`\mathcal{C}` version of Corollary 1 (i).
 * **Nonresonance counterexamples** (`not_exists_weakSolution_below_Lambda_q_constr_unitBallR2`,
   `not_exists_weakSolution_below_constr_line_unitBallR2`): for `N = 2`, `Ω = unitBallR2`, `p = 2`,
   `q = 3`, `c_1 = c_2 = 1`, `m = 1`, `ρ = 0`, `f(x,u) = u + |u|u + 1`, `g = 0`, `λ = 1`, `μ = 0`,
   all hypotheses `(C1)`–`(C5)` and the constrained nonresonance inequalities
   `max{λ, μ} < Λ_3^{constr}(1,0)` and `Π_3^{constr} μ + Γ_3^{constr} λ < Π_3^{constr} Γ_3^{constr}`
   hold, yet problem `(1)` admits **no** weak solution in `W^{1,3}(Ω)`. This refutes the
-  constrained-`\mathcal{C}` versions of Theorems `\label{main_theo}` and `\label{main_theo2}`.
+  constrained-`\mathcal{C}` versions of Theorems 2 and 3.
 
 See `README.md#formalization-notes` for full mathematical context.
 -/
@@ -644,11 +643,11 @@ theorem neumann_Lambda_q_lt_Lambda_q_constr_unitBallR2 :
     (Eventually.of_forall fun _ ↦ zero_le_one) integral_one_vol_pos
   exact ⟨h1, lt_of_lt_of_le h2 hle⟩
 
-/-- Counterexample refuting the constrained-`\mathcal{C}` versions of Lemma `\label{0<lambda_q}`
-(iii), Theorem `\label{Neumman_theo}`, and Corollary `\label{coro-neu-stek}` (ii): on `unitBallR2`
-with `N = 2`, `p = 2`, `q = 3`, `c_1 = c_2 = 1`, `m = 1`, `ρ = 0`, all standing hypotheses `(C1)`
-and `(C2)` hold, yet `λ = Λ_3^{constr}(1,0)` **is** an eigenvalue of problem `(2)` (with `λ ≤
-Λ_3^{constr}(1,0)`). -/
+/-- Counterexample refuting the constrained-`\mathcal{C}` versions of Lemma 9 (iii)
+(`Manuscript.tex:449`), Theorem 1 (`Manuscript.tex:183`), and Corollary 1 (ii)
+(`Manuscript.tex:191`): on `unitBallR2` with `N = 2`, `p = 2`, `q = 3`, `c_1 = c_2 = 1`, `m = 1`,
+`ρ = 0`, all standing hypotheses `(C1)` and `(C2)` hold, yet `λ = Λ_3^{constr}(1,0)` **is** an
+eigenvalue of problem `(2)` (with `λ ≤ Λ_3^{constr}(1,0)`). -/
 theorem neumann_isEigenvalue_at_Lambda_q_constr_unitBallR2 :
     let _ : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
     let _ : Fact (1 ≤ (3 : ℝ≥0∞)) := ⟨by norm_num⟩
@@ -867,8 +866,8 @@ private lemma steklov_Lambda_q_le_const_ratio :
     3 2 ENNReal.ofNat_ne_top hu₁_K_pos
   exact hle.trans_eq (by rw [hu₁_E, hu₁_K])
 
-/-- Counterexample refuting the constrained-`\mathcal{C}` version of Corollary
-`\label{coro-neu-stek}` (i): on `unitBallR2` with `N = 2`, `p = 3`, `q = 2`, `c_1 = 1`, `m = 0`,
+/-- Counterexample refuting the constrained-`\mathcal{C}` version of Corollary 1 (i)
+(`Manuscript.tex:189`): on `unitBallR2` with `N = 2`, `p = 3`, `q = 2`, `c_1 = 1`, `m = 0`,
 `ρ = 1`, there exists `ε > 0` such that `c_2 ≡ ε` satisfies `(C1)` and `(C2)` holds, yet
 `Γ_2 = Λ_2(0,1) < Λ_2^{constr}(0,1)` and `λ = Λ_2^{constr}(0,1)` **is** an eigenvalue of the
 Steklov-like `(p,q)`-Laplacian eigenvalue problem `(2)`. -/
@@ -906,12 +905,17 @@ theorem steklov_exists_isEigenvalue_at_Lambda_q_constr_unitBallR2 :
     hc1_eps (by norm_num) ENNReal.ofNat_ne_top (by norm_num) ENNReal.ofNat_ne_top (by norm_num)]
   exact hstrict
 
-/-! ### 3. Nonresonance Counterexamples (`main_theo` and `main_theo2` over `\mathcal{C}`) -/
+/-! ### 3. Nonresonance Counterexamples (Theorems 2 and 3 over `\mathcal{C}`) -/
 
 /-- The resonant source nonlinearity `f(x, u) = u + |u| * u + 1` on `unitBallR2` (`p = 2, q = 3`).
 -/
+@[nolint defsWithUnderscore]
 def resonantSourceF (_ : EuclideanSpace ℝ (Fin 2)) (u : ℝ) : ℝ :=
   u + |u| * u + 1
+
+/-- Definitional unfolding of `resonantSourceF`. -/
+theorem resonantSourceF_def (x : EuclideanSpace ℝ (Fin 2)) (u : ℝ) :
+    resonantSourceF x u = u + |u| * u + 1 := by rfl
 
 private lemma hasDerivAt_abs_cube_div_three (s : ℝ) :
     HasDerivAt (fun t : ℝ ↦ |t| ^ 3 / 3) (|s| * s) s := by
@@ -1158,11 +1162,12 @@ private lemma resonant_hypotheses_unitBallR2 :
   rintro ⟨u, hu⟩
   exact not_isWeakSolution_resonantSourceF u hu
 
-/-- Counterexample refuting the constrained-`\mathcal{C}` version of Theorem `\label{main_theo}`:
-on `unitBallR2` (`N = 2`, `p = 2`, `q = 3`, `c_1 = c_2 = 1`, `m = 1`, `ρ = 0`,
-`f(x,u) = u + |u|u + 1`, `g = 0`, `λ = 1`, `μ = 0`), all standing conditions `(C1)`–`(C5)` and
-uniform asymptotic bounds `\eqref{hypoth_FG}` hold with `max{λ, μ} = 1 < Λ_3^{constr}(1,0)`, yet
-problem `(1)` admits **no** weak solution in `W^{1,3}(Ω)`. -/
+/-- Counterexample refuting the constrained-`\mathcal{C}` version of Theorem 2
+(`Manuscript.tex:200`): on `unitBallR2` (`N = 2`, `p = 2`, `q = 3`, `c_1 = c_2 = 1`, `m = 1`,
+`ρ = 0`, `f(x,u) = u + |u|u + 1`, `g = 0`, `λ = 1`, `μ = 0`), all standing conditions `(C1)`–`(C5)`
+and uniform asymptotic bounds Eq. (9) (`Manuscript.tex:203`) hold with
+`max{λ, μ} = 1 < Λ_3^{constr}(1,0)`, yet problem `(1)` admits **no** weak solution in
+`W^{1,3}(Ω)`. -/
 theorem not_exists_weakSolution_below_Lambda_q_constr_unitBallR2 :
     let hΩ := isBoundedLipschitzDomain_unitBallR2
     let _ : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩
@@ -1187,12 +1192,13 @@ theorem not_exists_weakSolution_below_Lambda_q_constr_unitBallR2 :
   · simpa using hug
   · simpa [max_eq_left (zero_le_one : (0 : ℝ) ≤ 1)] using hLam_constr_gt
 
-/-- Counterexample refuting the constrained-`\mathcal{C}` version of Theorem `\label{main_theo2}`:
-on `unitBallR2` (`N = 2`, `p = 2`, `q = 3`, `c_1 = c_2 = 1`, `f(x,u) = u + |u|u + 1`, `g = 0`,
-`λ = 1`, `μ = 0`), all standing conditions `(C1)`–`(C5)` and uniform asymptotic bounds
-`\eqref{hypoth_FG_2}`–`\eqref{hypoth_FG_3}` hold with `λ = 1 < Π_3^{constr}`,
-`μ = 0 < Γ_3^{constr}`, and `Π_3^{constr} μ + Γ_3^{constr} λ < Π_3^{constr} Γ_3^{constr}`, yet
-problem `(1)` admits **no** weak solution in `W^{1,3}(Ω)`. -/
+/-- Counterexample refuting the constrained-`\mathcal{C}` version of Theorem 3
+(`Manuscript.tex:212`): on `unitBallR2` (`N = 2`, `p = 2`, `q = 3`, `c_1 = c_2 = 1`,
+`f(x,u) = u + |u|u + 1`, `g = 0`, `λ = 1`, `μ = 0`), all standing conditions `(C1)`–`(C5)` and
+uniform asymptotic bounds Eqs. (10)–(11) (`Manuscript.tex:214–219`) hold with
+`λ = 1 < Π_3^{constr}`, `μ = 0 < Γ_3^{constr}`, and
+`Π_3^{constr} μ + Γ_3^{constr} λ < Π_3^{constr} Γ_3^{constr}`, yet problem `(1)` admits **no**
+weak solution in `W^{1,3}(Ω)`. -/
 theorem not_exists_weakSolution_below_constr_line_unitBallR2 :
     let hΩ := isBoundedLipschitzDomain_unitBallR2
     let _ : Fact (1 ≤ (2 : ℝ≥0∞)) := ⟨by norm_num⟩

@@ -22,20 +22,19 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Caputo Fractional Derivative, 2SED Exponent Adaptation, and the 2SEDFOSGD Algorithm
 
-Formalization of Section III (`\label{sec:frac_sgd_highlvl}`,
-Algorithm `\label{alg:2sed_frac_sgd}`) and the fractional step-size and Gamma-function bounds of
+Formalization of Section III (Algorithm 1) and the fractional step-size and Gamma-function bounds of
 Section IV-A from `arXiv:2505.02985v1`, proved under standard Lean axioms:
 
-1. **Caputo Fractional Derivative** (`\label{def:Caputo}`, Definition 5, Eq. (7)): formalized
+1. **Caputo Fractional Derivative** (Definition 5, Eq. (7)): formalized
    directly on Mathlib integrals (`MeasureTheory.setIntegral`, `Real.Gamma`, and `iteratedDeriv`)
    via `Papers.arxiv_2505_02985.caputoDerivOrder` and `Papers.arxiv_2505_02985.caputoDeriv`,
    proving exact interval-integral representations (`caputoDerivOrder_eq_intervalIntegral`,
    `caputoDeriv_eq_intervalIntegral`), vanishing on constant functions
    (`caputoDerivOrder_const_eq_zero`, `caputoDeriv_const_eq_zero`), and explicit evaluation on
    affine functions yielding $\frac{a}{\Gamma(2 - \alpha)} t^{1 - \alpha}$ (`caputoDeriv_affine`).
-2. **Fractional Gradient Updates and 2SED Exponent Adaptation** (`\label{eq:frac_gd_update}`,
-Eqs. (8)–(9); `\label{eq:alpha_update}`, Eq. (10);
-   Algorithm 1 `\label{alg:2sed_frac_sgd}`, Eqs. (11)–(12)): `fracGdUpdate`, `taylorFracGdUpdate`,
+2. **Fractional Gradient Updates and 2SED Exponent Adaptation** (Section III-A,
+   Eqs. (8)–(9); Section III-B, Eq. (10);
+   Algorithm 1, Eqs. (11)–(12)): `fracGdUpdate`, `taylorFracGdUpdate`,
    layerwise adaptive fractional exponent `adaptiveFracOrder`, normalized ratio bounds in $[0, 1]$,
    exponent containment in $[\alpha_0 - \beta, \alpha_0] \subseteq (0, 1]$, antitonicity in the
    2SED curvature measure, effective step size `effectiveStepSize`, and the 2SEDFOSGD layerwise
@@ -84,14 +83,14 @@ Eqs. (8)–(9); `\label{eq:alpha_update}`, Eq. (10);
 ## Source correspondence
 
 - `nonconvex-cdc25.tex`:
-  - `\label{def:Caputo}` (Definition 5, Eq. (7)): `caputoDerivOrder`, `caputoDeriv`,
+  - Definition 5, Eq. (7): `caputoDerivOrder`, `caputoDeriv`,
     `caputoDerivOrder_eq_intervalIntegral`, `caputoDeriv_eq_intervalIntegral`,
     `caputoDerivOrder_const_eq_zero`, `caputoDeriv_const_eq_zero`, `caputoDeriv_affine`.
-  - `\label{eq:frac_gd_update}`, `\label{eq:frac_gd_update_expanded}` (Eqs. (8)–(9)):
+  - Section III-A, Eqs. (8)–(9):
     `fracGdUpdate`, `taylorFracGdUpdate`.
-  - `\label{sec:modified_frac_sgd_2sed}`, `\label{eq:alpha_update}` (Eq. (10)): `adaptiveFracOrder`,
+  - Section III-B, Eq. (10): `adaptiveFracOrder`,
     `adaptiveFracOrder_mem_Icc`, `adaptiveFracOrder_mem_Ioc`, `adaptiveFracOrder_antitone`.
-  - `\label{alg:2sed_frac_sgd}` (Algorithm 1, Eqs. (11)–(12)): `effectiveStepSize`,
+  - Algorithm 1, Eqs. (11)–(12): `effectiveStepSize`,
     `twoSedFosgdInitStep`, `twoSedFosgdLayerStep`, `twoSedFosgdMultiLayerStep`.
   - Section IV-A (Eq. (14), lines 515–541): `cGamma`, `CGamma`, `gamma_two_sub_le_one`,
     `inv_one_add_le_gamma_two_sub`, `cGamma_le_gamma_two_sub`, `not_one_le_gamma_two_sub_half`,
@@ -135,11 +134,12 @@ open Filter Finset MeasureTheory Set
 
 section CaputoDerivative
 
-/-- Order-$n$ Caputo fractional derivative at basepoint $0$ (`\label{def:Caputo}`, Eq. (7)):
+/-- Order-$n$ Caputo fractional derivative at basepoint $0$ (Definition 5, Eq. (7)):
 $$D_t^\alpha f(t) =
 \frac{1}{\Gamma(n - \alpha)} \int_0^t \frac{f^{(n)}(\tau)}{(t - \tau)^{\alpha - n + 1}}\,d\tau,$$
 formalized directly via Mathlib's `MeasureTheory.setIntegral` over `Set.Ioo (0 : ℝ) t`,
 `Real.Gamma`, and `iteratedDeriv`. -/
+@[nolint defsWithUnderscore]
 def caputoDerivOrder (n : ℕ) (α : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   (Real.Gamma ((n : ℝ) - α))⁻¹ *
     ∫ τ in Set.Ioo (0 : ℝ) t, iteratedDeriv n f τ / (t - τ) ^ (α - (n : ℝ) + 1)
@@ -154,6 +154,7 @@ theorem caputoDerivOrder_def (n : ℕ) (α : ℝ) (f : ℝ → ℝ) (t : ℝ) :
 /-- First-order ($n = 1$) Caputo fractional derivative at basepoint $0$:
 $$D_t^\alpha f(t) =
   \frac{1}{\Gamma(1 - \alpha)} \int_0^t \frac{f'(\tau)}{(t - \tau)^\alpha}\,d\tau.$$ -/
+@[nolint defsWithUnderscore]
 def caputoDeriv (α : ℝ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   caputoDerivOrder 1 α f t
 
@@ -163,7 +164,7 @@ theorem caputoDeriv_def (α : ℝ) (f : ℝ → ℝ) (t : ℝ) :
   rfl
 
 /-- Interval-integral representation of the order-$n$ Caputo fractional derivative
-`caputoDerivOrder` at basepoint $0$ for $t \ge 0$ (`\label{def:Caputo}`, Eq. (7)):
+`caputoDerivOrder` at basepoint $0$ for $t \ge 0$ (Definition 5, Eq. (7)):
 $$D_t^\alpha f(t) =
 \frac{1}{\Gamma(n - \alpha)} \int_0^t \frac{f^{(n)}(\tau)}{(t - \tau)^{\alpha - n + 1}}\,d\tau.$$ -/
 theorem caputoDerivOrder_eq_intervalIntegral (n : ℕ) (α : ℝ) (f : ℝ → ℝ) {t : ℝ} (ht : 0 ≤ t) :
@@ -184,14 +185,14 @@ theorem caputoDeriv_eq_intervalIntegral (α : ℝ) (f : ℝ → ℝ) {t : ℝ} (
   simp [iteratedDeriv_one]
 
 /-- The order-$n$ Caputo fractional derivative of a constant function vanishes for all $n \ge 1$
-(`\label{def:Caputo}`, line 294: *"and the derivative of a constant is zero"*). -/
+(Definition 5, line 294: *"and the derivative of a constant is zero"*). -/
 theorem caputoDerivOrder_const_eq_zero {n : ℕ} (hn : 1 ≤ n) (α c t : ℝ) :
     caputoDerivOrder n α (fun _ ↦ c) t = 0 := by
   have hn0 : n ≠ 0 := Nat.ne_of_gt (Nat.lt_of_lt_of_le Nat.zero_lt_one hn)
   simp [caputoDerivOrder_def, iteratedDeriv_const, hn0]
 
 /-- The first-order Caputo fractional derivative of a constant function vanishes identically
-(`\label{def:Caputo}`, line 294). -/
+(Definition 5, line 294). -/
 theorem caputoDeriv_const_eq_zero (α c t : ℝ) :
     caputoDeriv α (fun _ ↦ c) t = 0 := by
   rw [caputoDeriv_def]
@@ -234,6 +235,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- Fractional-order gradient descent update $\Theta_{t+1} = \Theta_t - \eta D_t^\alpha f(\Theta_t)$
 (Section III-A, Eq. (8)). -/
+@[nolint defsWithUnderscore]
 def fracGdUpdate (η : ℝ) (Θ Dαf : E) : E :=
   Θ - η • Dαf
 
@@ -246,6 +248,7 @@ theorem fracGdUpdate_def (η : ℝ) (Θ Dαf : E) :
 $\delta > 0$ (Section III-A, Eq. (9)):
 $$\Theta_{t+2} = \Theta_{t+1} - \mu_t \frac{\nabla f(\Theta_{t+1})}{\Gamma(2 - \alpha)}
 \bigl(\|\Theta_{t+1} - \Theta_t\| + \delta\bigr)^{1 - \alpha}.$$ -/
+@[nolint defsWithUnderscore]
 def taylorFracGdUpdate (μ α δ : ℝ) (Θ_curr Θ_prev grad_curr : E) : E :=
   Θ_curr - ((μ / Real.Gamma (2 - α)) * (‖Θ_curr - Θ_prev‖ + δ) ^ (1 - α)) • grad_curr
 
@@ -257,8 +260,8 @@ theorem taylorFracGdUpdate_def (μ α δ : ℝ) (Θ_curr Θ_prev grad_curr : E) 
 
 /-- Layerwise 2SED-adapted fractional exponent
 $$\alpha_t^{(\ell)} = \alpha_0 - \beta \times \frac{d_\zeta^{(\ell)}(\varepsilon)|_t}{d_{\max}}$$
-(Section III-B, Eq. (10), and Algorithm 1
-`\label{alg:2sed_frac_sgd}`). -/
+(Section III-B, Eq. (10), and Algorithm 1). -/
+@[nolint defsWithUnderscore]
 def adaptiveFracOrder (α₀ β dCur dMax : ℝ) : ℝ :=
   α₀ - β * (dCur / dMax)
 
@@ -308,7 +311,8 @@ theorem adaptiveFracOrder_antitone {α₀ β d₁ d₂ dMax : ℝ} (hβ : 0 ≤ 
 /-- Effective step size
 $$\eta_t^j = \frac{\mu_t}{\Gamma(2 - \alpha_j)}
 \bigl(\|\theta_t^j - \theta_{t-1}^j\| + \delta\bigr)^{1 - \alpha_j}$$
-(Section IV-A, line 512, and Algorithm 1 `\label{alg:2sed_frac_sgd}`, Eq. (11)). -/
+(Section IV-A, line 512, and Algorithm 1, Eq. (11)). -/
+@[nolint defsWithUnderscore]
 def effectiveStepSize (μ α δ stepNorm : ℝ) : ℝ :=
   (μ / Real.Gamma (2 - α)) * (stepNorm + δ) ^ (1 - α)
 
@@ -319,7 +323,8 @@ theorem effectiveStepSize_def (μ α δ stepNorm : ℝ) :
   rfl
 
 /-- Initial classical SGD step $\theta^1 = \theta^0 - \mu_0 g(\theta^0)$
-(Algorithm 1 `\label{alg:2sed_frac_sgd}`, line 422, and Proposition 5.1, line 569). -/
+(Algorithm 1, line 422, and Proposition 5.1, line 569). -/
+@[nolint defsWithUnderscore]
 def twoSedFosgdInitStep (μ₀ : ℝ) (θ₀ g₀ : E) : E :=
   θ₀ - μ₀ • g₀
 
@@ -330,7 +335,8 @@ theorem twoSedFosgdInitStep_def (μ₀ : ℝ) (θ₀ g₀ : E) :
 
 /-- Single-layer 2SEDFOSGD update step
 $$\theta_{t+1}^{(\ell)} = \theta_t^{(\ell)} - \eta_t^{(\ell)} g^{(\ell)}(\theta^t)$$
-(Algorithm 1 `\label{alg:2sed_frac_sgd}`, Eq. (12), line 444, and Section IV-A, line 508). -/
+(Algorithm 1, Eq. (12), line 444, and Section IV-A, line 508). -/
+@[nolint defsWithUnderscore]
 def twoSedFosgdLayerStep (μ α δ : ℝ) (θ_curr θ_prev g_curr : E) : E :=
   θ_curr - effectiveStepSize μ α δ ‖θ_curr - θ_prev‖ • g_curr
 
@@ -347,7 +353,8 @@ theorem twoSedFosgdLayerStep_eq_taylorFracGdUpdate (μ α δ : ℝ) (θ_curr θ_
   rfl
 
 /-- Multi-layer 2SEDFOSGD update on the $L^2$ product parameter space $\mathrm{PiLp}\ 2\ H$
-(Algorithm `\label{alg:2sed_frac_sgd}` and Section IV-A, lines 476 & 508). -/
+(Algorithm 1 and Section IV-A, lines 476 & 508). -/
+@[nolint defsWithUnderscore]
 def twoSedFosgdMultiLayerStep {ι : Type*} {H : ι → Type*}
     [∀ j, NormedAddCommGroup (H j)] [∀ j, NormedSpace ℝ (H j)]
     (μ : ℝ) (α : ι → ℝ) (δ : ℝ) (θ_curr θ_prev g_curr : PiLp 2 H) : PiLp 2 H :=
@@ -379,6 +386,7 @@ section GammaAndStepBounds
 
 /-- Positive lower bound constant $c_\Gamma = 1 / 2$ for $\Gamma(2 - \alpha)$ on $\alpha \in [0, 1]$
 (repaired lower bound for Section IV-A, Eq. (14)). -/
+@[nolint defsWithUnderscore]
 def cGamma : ℝ := 1 / 2
 
 /-- Definitional expansion of `cGamma`. -/
@@ -392,6 +400,7 @@ theorem cGamma_pos : 0 < cGamma := by
 
 /-- Sharp upper bound constant $C_\Gamma = 1$ for $\Gamma(2 - \alpha)$ on $\alpha \in [0, 1]$
 (Section IV-A, line 524). -/
+@[nolint defsWithUnderscore]
 def CGamma : ℝ := 1
 
 /-- Definitional expansion of `CGamma`. -/
@@ -492,6 +501,7 @@ theorem not_one_le_gamma_two_sub_half :
 /-- Lower bound $c_\Delta = \min(\delta^{1 - \alpha_{\max}}, \delta^{1 - \alpha_{\min}})$ for the
 fractional factor $(\|\theta_t^j - \theta_{t-1}^j\| + \delta)^{1 - \alpha_j}$, valid for all
 $\delta > 0$ (Section IV-A, lines 530–536). -/
+@[nolint defsWithUnderscore]
 def cDelta (δ α_min α_max : ℝ) : ℝ :=
   min (δ ^ (1 - α_max)) (δ ^ (1 - α_min))
 
@@ -504,6 +514,7 @@ theorem cDelta_def (δ α_min α_max : ℝ) :
 (\delta + R_\Delta)^{1 - \alpha_{\max}})$ for the fractional factor
 $(\|\theta_t^j - \theta_{t-1}^j\| + \delta)^{1 - \alpha_j}$, valid for all $\delta > 0$
 (Section IV-A, lines 530–536). -/
+@[nolint defsWithUnderscore]
 def CDelta (δ R_Delta α_min α_max : ℝ) : ℝ :=
   max ((δ + R_Delta) ^ (1 - α_min)) ((δ + R_Delta) ^ (1 - α_max))
 

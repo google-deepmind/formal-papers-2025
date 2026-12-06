@@ -13,6 +13,7 @@ module
 
 public import Papers.arxiv_2509_08072.Defs
 
+import PaperLib.Analysis.KineticTransport.KernelInterpolation
 import PaperLib.Analysis.ODE.Wronskian
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.Calculus.MeanValue
@@ -55,20 +56,18 @@ fields.
 - `norm_charP_sub_le`, `abs_lorentzFactor_charP_sub_le`,
   `norm_relativisticJacobian_charP_sub_le`, `norm_relativisticJacobian_charP_le`,
   `japaneseBracket_charP_le`, `japaneseBracket_le_japaneseBracket_charP`,
-  `inv_japaneseBracket_charP_le`: perturbed-momentum estimates `(2.14)`--`(2.17)` and Peetre
-  bounds.
+  `inv_japaneseBracket_charP_le`, `charFlow_autonomous_shift`,
+  `integrableOn_autonomous_waveOp_shift`: `(2.14)`--`(2.17)`, Peetre bounds, and autonomous shift.
 
 ## Source correspondence
 
 Specification file `relativistic_Vlasov_equation.tex`:
-- Section 2.3 (`\label{eq: r-ODE}`, `\label{eq: integral r-ODE}`): characteristic flow theory,
+- Section 2.3 (`(2.12)`--`(2.13)`): characteristic flow theory,
   Liouville measure preservation, and Vlasov representation.
-- `\label{lemma: perturbed momentum}` (`\label{eq: bound for Pc}`,
-  `\label{eq: gamma c difference bound}`, `\label{eq: Ac difference bound}`, `\label{A bound}`):
-  `(2.14)`--`(2.17)`.
+- Lemma 2.6 (`(2.14)`--`(2.17)`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -88,7 +87,7 @@ $E : \mathbb{R} \times \mathbb{R}^3 \to \mathbb{R}^3$ on $[0, \infty) \times \ma
 joint continuity of $E$ and $D_x E$ on $[0, \infty) \times \mathbb{R}^3$, spatial $C^1$ regularity
 for $t \ge 0$, and uniform spatial $L^\infty$ bounds on $E(t)$ and $D_x E(t)$ on every compact
 interval $[0, T]$. -/
-def IsCompactBoundedForceField : Prop :=
+@[expose, nolint defsWithUnderscore] def IsCompactBoundedForceField : Prop :=
   ContinuousOn (Function.uncurry E) (Set.Ici 0 ×ˢ Set.univ) ∧
     (∀ t : ℝ, 0 ≤ t → ContDiff ℝ 1 (E t)) ∧
     ContinuousOn (fun q : ℝ × EuclideanSpace ℝ (Fin 3) ↦ fderiv ℝ (E q.1) q.2)
@@ -104,7 +103,7 @@ lemma IsCompactBoundedForceField_def : IsCompactBoundedForceField E =
       ∀ T : ℝ, 0 ≤ T → ∃ M L : ℝ, ∀ t ∈ Set.Icc 0 T, ∀ x : EuclideanSpace ℝ (Fin 3),
         ‖E t x‖ ≤ M ∧ ‖fderiv ℝ (E t) x‖ ≤ L) := rfl
 
-@[simp, grind =] lemma IsCompactBoundedForceField_iff :
+@[grind =] lemma IsCompactBoundedForceField_iff :
     IsCompactBoundedForceField E ↔
       ContinuousOn (Function.uncurry E) (Set.Ici 0 ×ˢ Set.univ) ∧
       (∀ t : ℝ, 0 ≤ t → ContDiff ℝ 1 (E t)) ∧
@@ -1335,8 +1334,7 @@ theorem norm_relativisticJacobian_charP_sub_le {c : WithTop ℝ} (hc : (1 : With
   have h1 : ‖charP c E s t x p - p‖ ≤ 1 :=
     (norm_charP_sub_le hα hE c hs ht x p).trans ((div_le_one (by linarith)).mpr hη)
   refine (KineticTransport.norm_relativisticJacobian_sub_le hc h1).trans ?_
-  gcongr
-  exact norm_charP_sub_le hα hE c hs ht x p
+  gcongr; exact norm_charP_sub_le hα hE c hs ht x p
 
 /-- Uniform Jacobian upper bound: for $1 \le c$ and $\eta_0 \le \alpha$,
 $\|\mathbb{A}_c(\mathcal{P}_c(s, t, x, p))\| \le 4 \gamma_c(p)^{-1}$ for all $s, t \ge 0$. -/
@@ -1352,8 +1350,7 @@ theorem norm_relativisticJacobian_charP_le {c : WithTop ℝ} (hc : (1 : WithTop 
           rw [abs_sub_comm]; exact le_abs_self _
       _ ≤ Real.sqrt (KineticTransport.invSpeedSq c) * (η₀ / α) :=
           abs_lorentzFactor_charP_sub_le hα hE c hs ht x p
-      _ ≤ 1 * 1 := mul_le_mul
-          (Real.sqrt_le_one.mpr (KineticTransport.invSpeedSq_le_one hc))
+      _ ≤ 1 * 1 := mul_le_mul (Real.sqrt_le_one.mpr (KineticTransport.invSpeedSq_le_one hc))
           ((div_le_one (by linarith)).mpr hη) (div_nonneg hE.nonneg (by linarith)) zero_le_one
       _ = 1 := one_mul 1
   have hγP := KineticTransport.lorentzFactor_pos c P
@@ -1372,14 +1369,12 @@ private lemma japaneseBracket_le_one_add_norm_sub_mul (q p : EuclideanSpace ℝ 
     TauCeti.PDE.japaneseBracket q ≤ (1 + ‖q - p‖) * TauCeti.PDE.japaneseBracket p := by
   have hq_nn := TauCeti.PDE.japaneseBracket_nonneg q
   have hp_nn := TauCeti.PDE.japaneseBracket_nonneg p
-  have hrhs_nn : 0 ≤ (1 + ‖q - p‖) * TauCeti.PDE.japaneseBracket p := by positivity
-  rw [TauCeti.PDE.japaneseBracket_apply, Real.sqrt_le_left hrhs_nn]
+  rw [TauCeti.PDE.japaneseBracket_apply, Real.sqrt_le_left (by positivity)]
   have hnorm : ‖q‖ ≤ ‖p‖ + ‖q - p‖ := by
     simpa only [add_sub_cancel] using norm_add_le p (q - p)
   have hsq : ‖q‖ ^ 2 ≤ (‖p‖ + ‖q - p‖) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
   rw [mul_pow, TauCeti.PDE.japaneseBracket_sq]
-  have hp0 : 0 ≤ ‖p‖ := norm_nonneg p
-  have hd0 : 0 ≤ ‖q - p‖ := norm_nonneg (q - p)
+  have hp0 := norm_nonneg p; have hd0 := norm_nonneg (q - p)
   nlinarith [sq_nonneg (‖p‖ - 1), sq_nonneg ‖q - p‖, sq_nonneg (‖q - p‖ * ‖p‖)]
 
 /-- Peetre's inequality along momentum characteristics:
@@ -1406,8 +1401,8 @@ theorem japaneseBracket_le_japaneseBracket_charP (hα : 1 < α) (hE : IsDecaying
   gcongr
 
 /-- Reciprocal Peetre bound along momentum characteristics:
-$\langle \mathcal{P}_c(s, t, x, p) \rangle^{-1} \le (1 + \eta_0 / \alpha) \langle p \rangle^{-1}$.
--/
+$\langle \mathcal{P}_c(s, t, x, p) \rangle^{-1} \le
+(1 + \eta_0 / \alpha) \langle p \rangle^{-1}$. -/
 theorem inv_japaneseBracket_charP_le (hα : 1 < α) (hE : IsDecayingForceField α η₀ E)
     (c : WithTop ℝ) {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) (x p : EuclideanSpace ℝ (Fin 3)) :
     (TauCeti.PDE.japaneseBracket (charP c E s t x p))⁻¹ ≤
@@ -1419,4 +1414,81 @@ theorem inv_japaneseBracket_charP_le (hα : 1 < α) (hE : IsDecayingForceField �
 
 end PerturbedMomentum
 
+/-- Time-translation invariance of `charFlow` for autonomous (time-independent) $C^1_b$ force
+fields: when $E(s, x) = E(\tau, x)$ for all $s, \tau, x$, $\Xi_c(r + t, t, z) = \Xi_c(r, 0, z)$. -/
+theorem charFlow_autonomous_shift {E : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
+    (hE : IsCompactBoundedForceField E) (haut : ∀ s τ : ℝ, ∀ x, E s x = E τ x)
+    (c : WithTop ℝ) (t r : ℝ) (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3)) :
+    charFlow c E (r + t) t z.1 z.2 = charFlow c E r 0 z.1 z.2 := by
+  have hE0 : ∀ s : ℝ, E s = E 0 := fun s ↦ funext fun x ↦ haut s 0 x
+  obtain ⟨_, L, hML⟩ := hE.exists_bounds zero_le_one
+  have hE_lip : ∀ s : ℝ, LipschitzWith (max 2 L).toNNReal (E s) := fun s ↦
+    lipschitzWith_of_nnNorm_fderiv_le
+      (fun x ↦ by rw [hE0 s]; exact (hE.contDiff le_rfl).differentiable one_ne_zero x) fun x ↦ by
+        rw [← NNReal.coe_le_coe, coe_nnNorm, Real.coe_toNNReal _ (by positivity), hE0 s]
+        exact (hML 0 ⟨le_rfl, zero_le_one⟩ x).2.trans (le_max_right 2 L)
+  have hvf_lip : ∀ s w₁ w₂, ‖charVecField c E s w₁ - charVecField c E s w₂‖ ≤
+      (max 2 L) * ‖w₁ - w₂‖ := fun s w₁ w₂ ↦ by
+    have hmax : max (1 : ℝ) ((max 2 L).toNNReal : ℝ) = max 2 L := by
+      rw [Real.coe_toNNReal _ (by positivity),
+        max_eq_right (by linarith [le_max_left (2 : ℝ) L] : (1 : ℝ) ≤ max 2 L)]
+    simpa [dist_eq_norm, hmax] using
+      (lipschitzWith_charVecField c (hE := fun _ _ ↦ hE_lip _) s).dist_le_mul w₁ w₂
+  rw [charFlow_apply]
+  exact ODE.eq_nonautFlowGlobal_of_hasDerivAt (γ := fun s ↦ charFlow c E (s + t) t z.1 z.2)
+    (continuous_uncurry_charVecField c hE.continuousOn) hvf_lip
+    (by simp only [zero_add, charFlow_init]) (fun s ↦ ((hasDerivAt_charFlow hE c (s + t) t
+      z.1 z.2).scomp s ((hasDerivAt_id s).add_const t)).congr_deriv (by
+        rw [one_smul]; ext <;> simp [charVecField_apply, hE0])) r
+
+/-- Shifting wave-operator integrability forward along an autonomous characteristic trajectory. -/
+theorem integrableOn_autonomous_waveOp_shift
+    {E : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
+    (hE : IsCompactBoundedForceField E) (haut : ∀ s τ : ℝ, ∀ x, E s x = E τ x)
+    (c : WithTop ℝ) {t : ℝ} (ht : 0 ≤ t)
+    (z : EuclideanSpace ℝ (Fin 3) × EuclideanSpace ℝ (Fin 3))
+    (hint1 : IntegrableOn (fun τ : ℝ ↦ τ • KineticTransport.relativisticJacobian c
+      (charP c E τ 0 z.1 z.2) (E τ (charX c E τ 0 z.1 z.2))) (Set.Ioi 0) volume)
+    (hint2 : IntegrableOn (fun τ : ℝ ↦ E τ (charX c E τ 0 z.1 z.2)) (Set.Ioi 0) volume) :
+    let z' := charFlow c E t 0 z.1 z.2
+    IntegrableOn (fun τ : ℝ ↦ τ • KineticTransport.relativisticJacobian c
+      (charP c E τ 0 z'.1 z'.2) (E τ (charX c E τ 0 z'.1 z'.2))) (Set.Ioi 0) volume ∧
+    IntegrableOn (fun τ : ℝ ↦ E τ (charX c E τ 0 z'.1 z'.2)) (Set.Ioi 0) volume := by
+  intro z'
+  have hshift : ∀ r, charFlow c E r 0 z'.1 z'.2 = charFlow c E (r + t) 0 z.1 z.2 := fun r ↦ by
+    rw [← charFlow_autonomous_shift hE haut c t r z']; exact charFlow_comp hE c (r + t) t 0 z.1 z.2
+  have hmp : ∀ {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F] (g : ℝ → F),
+      IntegrableOn g (Set.Ioi 0) volume → IntegrableOn (fun r ↦ g (r + t)) (Set.Ioi 0) volume :=
+    fun g hg ↦ by
+      rw [show Set.Ioi (0 : ℝ) = (fun r : ℝ ↦ r + t) ⁻¹' Set.Ioi t by ext r; simp]
+      simpa only [Function.comp_def] using
+        ((measurePreserving_add_right volume t).integrableOn_comp_preimage
+          (measurableEmbedding_addRight t)).mpr (hg.mono_set (Set.Ioi_subset_Ioi ht))
+  have hint2' : IntegrableOn (fun r ↦ E r (charX c E r 0 z'.1 z'.2)) (Set.Ioi 0) volume := by
+    refine (hmp _ hint2).congr_fun (fun r _ ↦ ?_) measurableSet_Ioi
+    dsimp only [charX_apply]; rw [haut (r + t) r, congrArg Prod.fst (hshift r)]
+  have ht_int : IntegrableOn (fun r ↦ t • KineticTransport.relativisticJacobian c
+      (charP c E r 0 z'.1 z'.2) (E r (charX c E r 0 z'.1 z'.2))) (Set.Ioi 0) volume := by
+    have hX' : Continuous (fun r ↦ charX c E r 0 z'.1 z'.2) := continuous_iff_continuousAt.mpr
+      fun r ↦ (hasDerivAt_charX hE c r 0 z'.1 z'.2).continuousAt
+    have hP' : Continuous (fun r ↦ charP c E r 0 z'.1 z'.2) := continuous_iff_continuousAt.mpr
+      fun r ↦ (hasDerivAt_charP hE c r 0 z'.1 z'.2).continuousAt
+    have hcont : Continuous (fun r : ℝ ↦ t • KineticTransport.relativisticJacobian c
+        (charP c E r 0 z'.1 z'.2) (E (max r 0) (charX c E r 0 z'.1 z'.2))) :=
+      (continuous_const : Continuous (fun _ : ℝ ↦ t)).smul
+        (((KineticTransport.contDiff_relativisticJacobian c).continuous.comp hP').clm_apply
+          (hE.continuous_clamp.comp (continuous_id.prodMk hX')))
+    refine (hint2'.norm.const_mul (2 * |t|)).mono'
+      (hcont.aestronglyMeasurable.restrict.congr ((ae_restrict_iff' measurableSet_Ioi).mpr
+        (ae_of_all _ fun r hr ↦ by dsimp only; rw [max_eq_left (Set.mem_Ioi.mp hr).le])))
+      ((ae_restrict_iff' measurableSet_Ioi).mpr (ae_of_all _ fun r _ ↦ ?_))
+    have hJ : ‖KineticTransport.relativisticJacobian c (charP c E r 0 z'.1 z'.2)‖ ≤ 2 :=
+      (KineticTransport.norm_relativisticJacobian_le c _).trans (mul_le_of_le_one_right
+        zero_le_two (inv_le_one_of_one_le₀ (KineticTransport.one_le_lorentzFactor c _)))
+    rw [norm_smul, Real.norm_eq_abs]
+    exact (mul_le_mul_of_nonneg_left ((ContinuousLinearMap.le_opNorm _ _).trans
+      (mul_le_mul_of_nonneg_right hJ (norm_nonneg _))) (abs_nonneg t)).trans_eq (by ring)
+  refine ⟨(hmp _ hint1).sub ht_int |>.congr_fun (fun r _ ↦ ?_) measurableSet_Ioi, hint2'⟩
+  dsimp only [Pi.sub_apply, charX_apply, charP_apply]
+  rw [← hshift r, haut (r + t) r, ← sub_smul, add_sub_cancel_right]
 end Papers.arxiv_2509_08072

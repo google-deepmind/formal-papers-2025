@@ -44,29 +44,29 @@ Applications*, `arXiv:2503.03390`), proved entirely under standard Lean axioms.
 ## Main results
 
 * `approachesAt_of_exists_convergent_branch`, `exists_convergent_branch_of_approachesAt`,
-  `theorem_T_curvas_aprox`: Theorem `\ref{T-curvas-aprox}`, characterizing `ApproachesAt J B` for
+  `theorem_T_curvas_aprox`: Theorem 1, characterizing `ApproachesAt J B` for
   any algebraic space curve `V(J)` by existence of a convergent infinity branch `Bbar` of `V(J)`.
 * `curvesApproach_symm`: symmetry of `CurvesApproach` between algebraic space curves.
 * `spaceInfinityPoint_mem_projectiveClosure`, `exists_common_infinityPoint_of_curvesApproach`:
   projective closure membership of `spaceInfinityPoint B` and existence of a common point at
   infinity for approaching curves.
-* `corollary_C_approaching_curves`: Corollary `\ref{C-approaching-curves}`, two algebraic space
+* `corollary_C_approaching_curves`: Corollary 1, two algebraic space
   curves approaching the same branch `B` have convergent branches and approach each other.
-* `theorem_T_space_projected_branches`: Theorem `\ref{T-space-projected-branches}`, equivalence
+* `theorem_T_space_projected_branches`: Theorem 2, equivalence
   between planar infinity branches of `V(fp)` and spatial infinity branches of `V(I)` under a valid
   `x₃`-projection and `HasAllInfinityPointsStandard I`.
-* `remark_R_algoritmo_no_vertical_plane_inf`: Remark `\ref{R-algoritmo}` item 2, showing that
+* `remark_R_algoritmo_no_vertical_plane_inf`: Remark 4 item 2, showing that
   `(0 : 1 : 0)` is not a point at infinity of the projected plane curve `V(fp)`.
 
 ## Source correspondence
 
 From `SpacialCurves-Method.tex` (`arXiv:2503.03390`):
-* Theorem `\ref{T-curvas-aprox}` and surrounding prose: `approachesAt_of_exists_convergent_branch`,
+* Theorem 1 and surrounding prose: `approachesAt_of_exists_convergent_branch`,
   `exists_convergent_branch_of_approachesAt`, `theorem_T_curvas_aprox`, `curvesApproach_symm`,
   `exists_common_infinityPoint_of_curvesApproach`.
-* Corollary `\ref{C-approaching-curves}`: `corollary_C_approaching_curves`.
-* Theorem `\ref{T-space-projected-branches}`: `theorem_T_space_projected_branches`.
-* Remark `\ref{R-algoritmo}` item 2: `remark_R_algoritmo_no_vertical_plane_inf`.
+* Corollary 1: `corollary_C_approaching_curves`.
+* Theorem 2: `theorem_T_space_projected_branches`.
+* Remark 4 item 2: `remark_R_algoritmo_no_vertical_plane_inf`.
 -/
 
 public section
@@ -583,7 +583,7 @@ private lemma exists_convergent_branch_of_bounded_seq {N : ℕ+} {k : ℕ} {s : 
   have hcancel := mul_left_cancel₀ (pow_ne_zero k (invRoot_ne_zero N (z m))) hmeq
   rw [branchEval_def, evalAtInv_eq_evalAt hφ rfl, ← hcancel, mul_inv_cancel_left₀ hz_ne]
 
-/-! ### Section 2: Theorem `\ref{T-curvas-aprox}`, Symmetry, Infinity Points, and Corollary -/
+/-! ### Section 2: Theorem 1, Symmetry, Infinity Points, and Corollary -/
 
 private lemma dist_branchPoint_eq_dist_branchTail (B₁ B₂ : SpaceInfinityBranch) (z : ℂ) :
     dist (branchPoint B₁ z) (branchPoint B₂ z) = dist (branchTail B₁ z) (branchTail B₂ z) := by
@@ -592,7 +592,7 @@ private lemma dist_branchPoint_eq_dist_branchTail (B₁ B₂ : SpaceInfinityBran
   simp [PiLp.sub_apply]
 
 /-- If `V(J)` has an infinity branch `Bbar` converging to `B`, then `V(J)` approaches `B`
-(sufficiency direction of Theorem `\ref{T-curvas-aprox}`). -/
+(sufficiency direction of Theorem 1). -/
 theorem approachesAt_of_exists_convergent_branch
     {J : Ideal (MvPolynomial (Fin 3) ℂ)} {B Bbar : SpaceInfinityBranch}
     (hJ : IsSpaceInfinityBranchOf J Bbar) (hconv : BranchesConverge B Bbar) :
@@ -609,7 +609,7 @@ theorem approachesAt_of_exists_convergent_branch
       (mem_spaceCurveEuclidean.mpr (by simpa only [branchPoint_apply] using hmem z (by linarith)))
 
 /-- If an algebraic space curve `V(J)` approaches `B`, then `V(J)` has an infinity branch `Bbar`
-converging to `B` (necessity direction of Theorem `\ref{T-curvas-aprox}`). -/
+converging to `B` (necessity direction of Theorem 1). -/
 theorem exists_convergent_branch_of_approachesAt
     {J : Ideal (MvPolynomial (Fin 3) ℂ)} {B : SpaceInfinityBranch}
     (hJ : IsAlgebraicSpaceCurve J) (happ : ApproachesAt J B) :
@@ -782,7 +782,7 @@ theorem exists_convergent_branch_of_approachesAt
     ⟨htrunc_eq B.φ₂ Bbar.φ₂ B.hconv₂ Bbar.hconv₂ (fun m ↦ q m 1) h1_lim hbar₂,
       htrunc_eq B.φ₃ Bbar.φ₃ B.hconv₃ Bbar.hconv₃ (fun m ↦ q m 2) h2_lim hbar₃⟩⟩
 
-/-- **Theorem `\ref{T-curvas-aprox}`**: an algebraic space curve `V(J)` approaches an infinity
+/-- **Theorem 1**: an algebraic space curve `V(J)` approaches an infinity
 branch `B` if and only if `V(J)` has an infinity branch `Bbar` converging to `B`. -/
 theorem theorem_T_curvas_aprox
     {J : Ideal (MvPolynomial (Fin 3) ℂ)} {B : SpaceInfinityBranch}
@@ -859,7 +859,7 @@ theorem exists_common_infinityPoint_of_curvesApproach
     obtain ⟨c, rfl⟩ := hv
     simp
 
-/-- **Corollary `\ref{C-approaching-curves}`**: if two algebraic space curves `V(J₁)` and `V(J₂)`
+/-- **Corollary 1**: if two algebraic space curves `V(J₁)` and `V(J₂)`
 both approach the same infinity branch `B`, then they have infinity branches `B₁` and `B₂`
 converging to `B` and to each other, and `V(J₁)` and `V(J₂)` approach each other. -/
 theorem corollary_C_approaching_curves
@@ -880,12 +880,13 @@ theorem corollary_C_approaching_curves
     (curvesApproach_iff J₂ J₁).mpr
       ⟨B₂, hB₂, approachesAt_of_exists_convergent_branch hB₁ (branchesConverge_symm hconv₁₂)⟩⟩
 
-/-! ### Section 3: Theorem `\ref{T-space-projected-branches}` and Remark `\ref{R-algoritmo}` -/
+/-! ### Section 3: Theorem 2 and Remark 4 -/
 
-/-- **Theorem `\ref{T-space-projected-branches}`**: under a valid `x₃`-projection
+/-- **Theorem 2** (`SpacialCurves-Method.tex:380-399`): under a valid `x₃`-projection
 `IsValidX3Projection I fp h₁ h₂` and `HasAllInfinityPointsStandard I`, a planar infinity branch
-`Bp` (on which `h₂` is eventually nonzero) is an infinity branch of `V(fp)` if and only if it lifts
-to a spatial infinity branch of `V(I)`. -/
+`Bp` (on which `h₂` is eventually nonzero) is an infinity branch of `V(fp)` if and only if it
+lifts to a spatial infinity branch of `V(I)` with third coordinate
+`r₃(z) = h₁(z, r₂(z)) / h₂(z, r₂(z))` for sufficiently large `‖z‖`. -/
 theorem theorem_T_space_projected_branches
     {I : Ideal (MvPolynomial (Fin 3) ℂ)} {fp h₁ h₂ : MvPolynomial (Fin 2) ℂ}
     (hproj : IsValidX3Projection I fp h₁ h₂)
@@ -894,10 +895,14 @@ theorem theorem_T_space_projected_branches
     (hden : ∀ᶠ z in cobounded ℂ, MvPolynomial.eval (planeBranchCoords Bp z) h₂ ≠ 0) :
     IsPlaneInfinityBranchOf fp Bp ↔
       ∃ (φ₃ : TauCeti.puiseuxField ℂ) (h₃ : IsConvergentAtZero φ₃),
-        IsSpaceInfinityBranchOf I ⟨Bp.φ₂, φ₃, Bp.hconv₂, h₃⟩ := by
+        IsSpaceInfinityBranchOf I ⟨Bp.φ₂, φ₃, Bp.hconv₂, h₃⟩ ∧
+          ∀ᶠ z in cobounded ℂ,
+            branchEval φ₃ z =
+              MvPolynomial.eval (planeBranchCoords Bp z) h₁ /
+                MvPolynomial.eval (planeBranchCoords Bp z) h₂ := by
   constructor
-  · exact fun hBp ↦ planeBranch_lift_to_space hproj hstd hBp hden
-  · rintro ⟨φ₃, h₃, hB⟩
+  · exact fun hBp ↦ planeBranch_lift_to_space_with_eval hproj hstd hBp hden
+  · rintro ⟨φ₃, h₃, hB, -⟩
     obtain ⟨hproj_fwd, -⟩ := (isValidX3Projection_iff I fp h₁ h₂).mp hproj
     obtain ⟨M, hM, hmem⟩ := (isSpaceInfinityBranchOf_iff I _).mp hB
     rw [isPlaneInfinityBranchOf_iff]
@@ -931,7 +936,7 @@ private lemma norm_coeff_prod_X_sub_C_le {B : ℝ} (hB : 0 ≤ B) (R : Multiset 
         add_le_add hXg (mul_le_mul ha (ih' k) (norm_nonneg _) hB)
       _ = (1 + B) * (1 + B) ^ R.card := by ring
 
-/-- **Remark `\ref{R-algoritmo}` item 2**: under a valid `x₃`-projection
+/-- **Remark 4 item 2**: under a valid `x₃`-projection
 `IsValidX3Projection I fp h₁ h₂` with `HasAllInfinityPointsStandard I` and finitely many zeros of
 `h₂` on `V(fp)`, the point `(0 : 1 : 0)` is not a point at infinity of the plane curve `V(fp)`,
 i.e., the coefficient of `x₂ ^ fp.totalDegree` in `fp` is nonzero. -/

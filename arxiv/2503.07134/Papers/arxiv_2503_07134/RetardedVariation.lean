@@ -13,12 +13,12 @@ public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import TauCeti.Analysis.Calculus.ContDiff.PiecewiseC1On
-public import Papers.arxiv_2503_07134.PiecewiseSpaces
 public import Papers.arxiv_2503_07134.RetardedDefs
 
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2503_07134.PiecewiseSpaces
 
 /-!
 # Retarded Variational Solutions and Tube Sensitivity Estimates

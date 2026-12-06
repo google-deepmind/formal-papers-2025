@@ -36,18 +36,18 @@ Rmk. 2.11), threshold characterization, and simplex normalization under standard
 Source: Feliu, Ferrer, Telek, *Copositivity, discriminants and nonseparable signed supports*,
 `arXiv:2512.07373v3` (`main.tex`, updated 2026-07-07).
 
-- `\label{eq:h}`, `\label{eq:Viro}`: `IsLiftingHeight`, `unitNegHeight`, `viroCoeff`,
+- Eqs. (2.16)–(2.17) (`main.tex:663-670`): `IsLiftingHeight`, `unitNegHeight`, `viroCoeff`,
   `viroSignomial`, `viroLaurent`.
-- `\label{thm:criterion:copositivity}` (Thm. 2.9, `main.tex:677-693`): `thm_criterion_copositivity`,
+- Theorem 2.9 (`main.tex:677-693`): `thm_criterion_copositivity`,
   `copositivity_criterion_signomial`, `thm_criterion_copositivity_of_signomial`,
   `thm_criterion_copositivity_laurent`, `allFaces_copositivity_criterion`,
   `posZeroSet_viroSignomial_nonempty_threshold`, `example_thm_criterion_open_interval_erratum`.
-- `\label{alphabetic:thm:criterion}` (Thm. A): `thm_alphabetic_criterion`,
+- Theorem A (`main.tex:249-254`): `thm_alphabetic_criterion`,
   `thm_alphabetic_criterion_laurent`.
-- `\label{cor:copositivity:interior}` (Cor. 2.10, `main.tex:756-764`): `cor_copositivity_interior`,
+- Corollary 2.10 (`main.tex:756-764`): `cor_copositivity_interior`,
   `cor_copositivity_interior_signomial`, `cor_copositivity_interior_int`,
   `posZeroSet_viroSignomial_nonempty_eq_Ici_of_relint`.
-- `\label{rk:barycentric}` (Rmk. 2.11): `barycentricCoords`, `inv_hatMatrix_mul_critMatrix_pos`,
+- Remark 2.11 (`main.tex:771-786`): `barycentricCoords`, `inv_hatMatrix_mul_critMatrix_pos`,
   `inv_hatMatrix_mul_critMatrix_neg`, `simplexNormalizeEquiv`.
 - **Formalization notes**: Thm. 2.9(i) (`main.tex:690`) gives $(t_*, \infty) \subseteq N \subseteq
   [t_*, \infty)$ and $\inf N = t_*$; equality $[t_*, \infty) = N$ holds under $\mathcal{A}_-
@@ -187,6 +187,12 @@ theorem castSignedFun_castExp {n : ℕ} [DecidableEq (Fin n → ℤ)] [Decidable
     castSignedFun Apos Aneg f ⟨castExp a, hx⟩ = f ⟨a, ha⟩ := by
   dsimp [castSignedFun]; congr 1
   exact Subtype.ext (castExp_injective n (mem_castSupport_union_iff.mp hx).choose_spec.2)
+
+theorem castSignedFun_mem_posCoeffOrthant {n : ℕ} [DecidableEq (Fin n → ℤ)]
+    [DecidableEq (Fin n → ℝ)] {Apos Aneg : Finset (Fin n → ℤ)} {c : ↑(Apos ∪ Aneg) → ℝ}
+    (hc : c ∈ posCoeffOrthant ↑(Apos ∪ Aneg)) :
+    castSignedFun Apos Aneg c ∈ posCoeffOrthant ↑(castSupport Apos ∪ castSupport Aneg) :=
+  mem_posCoeffOrthant_iff.mpr fun _ ↦ mem_posCoeffOrthant_iff.mp hc _
 
 theorem isLiftingHeight_castSignedFun {n : ℕ} [DecidableEq (Fin n → ℤ)]
     [DecidableEq (Fin n → ℝ)] {Apos Aneg : Finset (Fin n → ℤ)} {h : ↑(Apos ∪ Aneg) → ℝ}
@@ -418,7 +424,8 @@ theorem exists_eval_truncation_viroSignomial_neg_of_lt {n : ℕ} [DecidableEq (F
       [rw [Real.sign_of_pos hgt] at hs; rw [← heq, Real.sign_zero] at hs] <;> norm_num at hs
   exact ⟨⟨y, hy, hneg_s hsy⟩, ⟨z, hz, hneg_s hsz⟩⟩
 
-private lemma split_union_sum {α : Type*} [DecidableEq α] {Apos Aneg : Finset α}
+/-- Splitting a sum over `↑(Apos ∪ Aneg)` into sums over `↑Apos` and `↑Aneg` when disjoint. -/
+theorem split_union_sum {α : Type*} [DecidableEq α] {Apos Aneg : Finset α}
     (hdisj : Disjoint Apos Aneg) (g : ↑(Apos ∪ Aneg) → ℝ) :
     ∑ u : ↑(Apos ∪ Aneg), g u = (∑ a : ↑Apos, g ⟨a.1, Finset.mem_union_left _ a.2⟩) +
       ∑ b : ↑Aneg, g ⟨b.1, Finset.mem_union_right _ b.2⟩ := by
@@ -432,7 +439,9 @@ private lemma split_union_sum {α : Type*} [DecidableEq α] {Apos Aneg : Finset 
       from rfl, hsub _ Finset.Subset.rfl, hsub Apos Finset.subset_union_left,
     hsub Aneg Finset.subset_union_right, Finset.sum_union hdisj]
 
-private lemma face_meets_neg_of_eval_le_zero {n : ℕ} [DecidableEq (Fin n → ℝ)]
+/-- Any nonempty face on which `viroSignomial` attains a nonpositive value on `posOrthant n`
+meets `Aneg`, assuming all vertices of `supportHull (Apos ∪ Aneg)` lie in `Apos`. -/
+theorem face_meets_neg_of_eval_le_zero {n : ℕ} [DecidableEq (Fin n → ℝ)]
     {Apos Aneg : Finset (Fin n → ℝ)}
     (hvert : polytopeVertices (supportHull (Apos ∪ Aneg)) ⊆ (Apos : Set (Fin n → ℝ)))
     {c : ↑(Apos ∪ Aneg) → ℝ} (hc : c ∈ posCoeffOrthant ↑(Apos ∪ Aneg))
@@ -819,7 +828,7 @@ theorem posZeroSet_viroSignomial_nonempty_threshold {n : ℕ} [DecidableEq (Fin 
   by_contra hlt; push Not at hlt; exact not_lt_of_ge (csInf_le ⟨t_star, hIci⟩
     (hIoi (Set.mem_Ioi.mpr (by linarith : t_star < (t_star + sInf N) / 2)))) (by linarith)
 
-/-- **Theorem 2.9** (`\label{thm:criterion:copositivity}`, `main.tex:677-693`): positive minimum
+/-- **Theorem 2.9** (`main.tex:677-693`): positive minimum
 $t_* = \min S$, threshold bounds $(t_*, \infty) \subseteq N \subseteq [t_*, \infty)$,
 $\inf N = t_*$, and $f_c$ copositive iff $1 \le t_*$. -/
 theorem thm_criterion_copositivity {n : ℕ} [DecidableEq (Fin n → ℝ)]
@@ -879,6 +888,11 @@ noncomputable def laurentCritParamSet {n : ℕ} [DecidableEq (Fin n → ℤ)] [D
   critParamSet (castSupport Apos) (castSupport Aneg)
     (castSignedFun Apos Aneg c) (castSignedFun Apos Aneg h)
 
+theorem laurentCritParamSet_def {n : ℕ} [DecidableEq (Fin n → ℤ)] [DecidableEq (Fin n → ℝ)]
+    (Apos Aneg : Finset (Fin n → ℤ)) (c h : ↑(Apos ∪ Aneg) → ℝ) :
+    laurentCritParamSet Apos Aneg c h = critParamSet (castSupport Apos) (castSupport Aneg)
+      (castSignedFun Apos Aneg c) (castSignedFun Apos Aneg h) := by rfl
+
 /-- **Theorem 2.9 (Laurent specialization)** for integer exponent supports. -/
 theorem thm_criterion_copositivity_laurent {n : ℕ} [DecidableEq (Fin n → ℤ)]
     [DecidableEq (Fin n → ℝ)] {Apos Aneg : Finset (Fin n → ℤ)} (hdisj : Disjoint Apos Aneg)
@@ -894,8 +908,7 @@ theorem thm_criterion_copositivity_laurent {n : ℕ} [DecidableEq (Fin n → ℤ
     let ⟨b, hb⟩ := hneg; ⟨castExp b, mem_castSupport_castExp_iff.mpr hb⟩
   have hunion_eq : castSupport Apos ∪ castSupport Aneg = castSupport (Apos ∪ Aneg) := by
     ext y; exact mem_castSupport_union_iff.trans mem_castSupport_iff.symm
-  have hc' : castSignedFun Apos Aneg c ∈ posCoeffOrthant ↑(castSupport Apos ∪ castSupport Aneg) :=
-    mem_posCoeffOrthant_iff.mpr fun _ ↦ mem_posCoeffOrthant_iff.mp hc _
+  have hc' := castSignedFun_mem_posCoeffOrthant hc
   obtain ⟨⟨t_star, ht_mem, ht_pos, hisLeast, _⟩, hiff⟩ :=
     copositivity_criterion_signomial (disjoint_castSupport_iff.mpr hdisj) hneg'
       (hunion_eq.symm ▸ hvert) hc' (isLiftingHeight_castSignedFun hh)
@@ -907,14 +920,22 @@ def allFacesCritParamSet {n : ℕ} [DecidableEq (Fin n → ℝ)] (Apos Aneg : Fi
   ⋃ (Γ : Set (Fin n → ℝ)) (_ : Convex.IsFace (supportHull (Apos ∪ Aneg)) Γ) (_ : Γ.Nonempty),
     {t : ℝ | 0 < t ∧ (posSingSet (truncation (viroSignomial Apos Aneg c h t) Γ)).Nonempty}
 
+theorem mem_allFacesCritParamSet_iff {n : ℕ} [DecidableEq (Fin n → ℝ)]
+    {Apos Aneg : Finset (Fin n → ℝ)} {c h : ↑(Apos ∪ Aneg) → ℝ} {t : ℝ} :
+    t ∈ allFacesCritParamSet Apos Aneg c h ↔
+      ∃ Γ, Convex.IsFace (supportHull (Apos ∪ Aneg)) Γ ∧ Γ.Nonempty ∧
+        0 < t ∧ (posSingSet (truncation (viroSignomial Apos Aneg c h t) Γ)).Nonempty := by
+  simp only [allFacesCritParamSet, Set.mem_iUnion, Set.mem_ofPred_eq]
+  exact ⟨fun ⟨Γ, h1, h2, h3, h4⟩ ↦ ⟨Γ, h1, h2, h3, h4⟩,
+    fun ⟨Γ, h1, h2, h3, h4⟩ ↦ ⟨Γ, h1, h2, h3, h4⟩⟩
+
 theorem mem_allFacesCritParamSet_iff_positiveADiscriminantUnion {n : ℕ} [DecidableEq (Fin n → ℝ)]
     {Apos Aneg : Finset (Fin n → ℝ)} {c : ↑(Apos ∪ Aneg) → ℝ}
     (hc : c ∈ posCoeffOrthant ↑(Apos ∪ Aneg)) {h : ↑(Apos ∪ Aneg) → ℝ} {t : ℝ} (ht : 0 < t) :
     t ∈ allFacesCritParamSet Apos Aneg c h ↔ signedCoeffOfNonsigned Apos Aneg (viroCoeff c h t) ∈
         Signomial.positiveADiscriminantUnion (Apos ∪ Aneg) := by
-  simp only [allFacesCritParamSet, Set.mem_iUnion, Set.mem_ofPred_eq,
-    Signomial.mem_positiveADiscriminantUnion_iff, Signomial.mem_truncatedSingularDiscriminant_iff,
-    Convex.isFace_iff, supportHull_def]
+  simp only [mem_allFacesCritParamSet_iff, Signomial.mem_positiveADiscriminantUnion_iff,
+    Signomial.mem_truncatedSingularDiscriminant_iff, Convex.isFace_iff, supportHull_def]
   refine ⟨fun ⟨Γ, hΓ, hΓne, _, x, hx⟩ ↦ ?_, fun ⟨Γ, hΓ, hΓne, _, x, hx⟩ ↦ ?_⟩
   · rw [mem_posSingSet_iff, ← isPosSingularZero_iff, viroSignomial_def,
       isPosSingularZero_truncation_signomialOfNonsigned_iff] at hx
@@ -932,13 +953,11 @@ private lemma isLeast_allFaces_of_isLeast_crit {n : ℕ} [DecidableEq (Fin n →
     (hcopos_t : ∀ t > 0, IsCopositive (viroSignomial Apos Aneg c h t) ↔ t ≤ t_star) :
     IsLeast (allFacesCritParamSet Apos Aneg c h) t_star := by
   obtain ⟨ht_pos, Γ', hΓ'_J, x, hx⟩ := mem_critParamSet_iff_posSingSet.mp ht_mem
-  have ht_mem_all : t_star ∈ allFacesCritParamSet Apos Aneg c h := by
-    simp only [allFacesCritParamSet, Set.mem_iUnion, Set.mem_ofPred_eq]
-    exact ⟨Γ', (isFace_negCarrierFace Apos Aneg).trans (isPolytope_supportHull _) hΓ'_J.1,
+  have ht_mem_all : t_star ∈ allFacesCritParamSet Apos Aneg c h := mem_allFacesCritParamSet_iff.mpr
+    ⟨Γ', (isFace_negCarrierFace Apos Aneg).trans (isPolytope_supportHull _) hΓ'_J.1,
       hΓ'_J.2.mono Set.inter_subset_left, ht_pos, x, hx⟩
   refine ⟨ht_mem_all, fun t ht_all ↦ ?_⟩
-  simp only [allFacesCritParamSet, Set.mem_iUnion, Set.mem_ofPred_eq] at ht_all
-  obtain ⟨F, hF_face, hF_ne, ht_pos_F, y, hy_sing⟩ := ht_all
+  obtain ⟨F, hF_face, hF_ne, ht_pos_F, y, hy_sing⟩ := mem_allFacesCritParamSet_iff.mp ht_all
   obtain ⟨hy, hy_eval, _⟩ := mem_posSingSet_iff.mp hy_sing; obtain ⟨b, hbF, hb_neg⟩ :=
     face_meets_neg_of_eval_le_zero hvert hc ht_pos_F hF_face hF_ne hy hy_eval.le
   let Γ₀ := F ∩ negCarrierFace Apos Aneg
@@ -985,7 +1004,7 @@ theorem allFaces_copositivity_criterion {n : ℕ} [DecidableEq (Fin n → ℝ)]
   refine ⟨⟨t_star, hisLeast_all.1, ht_pos, hisLeast_all⟩, fun t₀ ht₀ ↦ ?_⟩
   rw [ht₀.unique hisLeast_all]; exact hiff t_star hisLeast
 
-/-- **Case-1 threshold counterexample for Theorem 2.9(i)** (`main.tex:690`): for
+/-- **Threshold-interval counterexample for Theorem 2.9(i)** (`main.tex:690`): for
 $f(x) = (x_1 - 1)^2 + x_2$, $t_* = 1$ and $f_1$ is copositive, yet $V_{>0}(f_1) = \varnothing$. -/
 theorem example_thm_criterion_open_interval_erratum [DecidableEq (Fin 2 → ℝ)] :
     let Apos : Finset (Fin 2 → ℝ) := {![0, 0], ![2, 0], ![0, 1]}
@@ -1008,8 +1027,6 @@ theorem example_thm_criterion_open_interval_erratum [DecidableEq (Fin 2 → ℝ)
   have h2n : (![2, 0] : Fin 2 → ℝ) ≠ ![1, 0] := hne 0 (by norm_num)
   have h1n : (![0, 1] : Fin 2 → ℝ) ≠ ![1, 0] := hne 0 (by norm_num)
   have h00_A : (![0, 0] : Fin 2 → ℝ) ∈ Apos := Finset.mem_insert_self _ _
-  have h20_A : (![2, 0] : Fin 2 → ℝ) ∈ Apos := Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)
-  have h01_A : (![0, 1] : Fin 2 → ℝ) ∈ Apos := by simp [Apos]
   have hdisj : Disjoint Apos Aneg := Finset.disjoint_left.mpr fun a ha hb ↦ by
     simp only [Apos, Aneg, Finset.mem_insert, Finset.mem_singleton] at ha hb; subst hb
     rcases ha with e | e | e <;> [exact h0n e.symm; exact h2n e.symm; exact h1n e.symm]
@@ -1019,7 +1036,8 @@ theorem example_thm_criterion_open_interval_erratum [DecidableEq (Fin 2 → ℝ)
   have hsub_pos : (Aneg : Set (Fin 2 → ℝ)) ⊆ supportHull Apos := fun b hb ↦ by
     rw [Finset.mem_singleton.mp (Finset.mem_coe.mp hb), supportHull_def, h10_mid]
     exact (convex_convexHull ℝ _) (subset_convexHull ℝ _ (Finset.mem_coe.mpr h00_A))
-      (subset_convexHull ℝ _ (Finset.mem_coe.mpr h20_A)) (by norm_num) (by norm_num) (by norm_num)
+      (subset_convexHull ℝ _ (Finset.mem_coe.mpr (by simp [Apos]))) (by norm_num)
+      (by norm_num) (by norm_num)
   have hvert := (supportHull_union_eq_left hsub_pos) ▸ polytopeVertices_supportHull_subset Apos
   have hc : c ∈ posCoeffOrthant ↑(Apos ∪ Aneg) :=
     mem_posCoeffOrthant_iff.mpr fun a ↦ by dsimp [c]; split_ifs <;> norm_num
@@ -1032,28 +1050,21 @@ theorem example_thm_criterion_open_interval_erratum [DecidableEq (Fin 2 → ℝ)
       dsimp only [c, h]; rw [unitNegHeight_of_notMem hn, Real.rpow_zero, mul_one]
       exact ite_eq_right_iff.mpr fun e ↦ absurd (e ▸ Finset.mem_singleton_self _) hn
     ext a; simp only [Finsupp.coe_add, Pi.add_apply]
-    by_cases ha0 : a = ![0, 0]
-    · subst ha0; rw [hp h00_A, Finsupp.single_eq_same, Finsupp.single_eq_of_ne h01,
-        Finsupp.single_eq_of_ne h02, Finsupp.single_eq_of_ne h0n]; norm_num
-    by_cases ha2 : a = ![2, 0]
-    · subst ha2; rw [hp h20_A, Finsupp.single_eq_of_ne h01.symm, Finsupp.single_eq_same,
-        Finsupp.single_eq_of_ne h12, Finsupp.single_eq_of_ne h2n]; norm_num
-    by_cases ha01 : a = ![0, 1]
-    · subst ha01; rw [hp h01_A, Finsupp.single_eq_of_ne h02.symm, Finsupp.single_eq_of_ne h12.symm,
-        Finsupp.single_eq_same, Finsupp.single_eq_of_ne h1n]; norm_num
-    by_cases ha10 : a = ![1, 0]
-    · subst ha10; rw [viroSignomial_def, signomialOfNonsigned_apply_of_mem_right hdisj _
+    rcases eq_or_ne a ![0, 0] with rfl | ha0
+    · rw [hp h00_A]; simp [h01, h02, h0n]
+    rcases eq_or_ne a ![2, 0] with rfl | ha2
+    · rw [hp (by simp [Apos])]; simp [h01.symm, h12, h2n]
+    rcases eq_or_ne a ![0, 1] with rfl | ha01
+    · rw [hp (by simp [Apos])]; simp [h02.symm, h12.symm, h1n]
+    rcases eq_or_ne a ![1, 0] with rfl | ha10
+    · rw [viroSignomial_def, signomialOfNonsigned_apply_of_mem_right hdisj _
         (Finset.mem_singleton_self _), viroCoeff_apply]; dsimp only [c, h]
-      rw [unitNegHeight_of_mem (Finset.mem_singleton_self _), Real.rpow_one,
-        Finsupp.single_eq_of_ne h0n.symm, Finsupp.single_eq_of_ne h2n.symm,
-        Finsupp.single_eq_of_ne h1n.symm, Finsupp.single_eq_same,
-        ite_eq_left_iff.mpr fun h' ↦ (h' rfl).elim]; ring
+      rw [unitNegHeight_of_mem (Finset.mem_singleton_self _), Real.rpow_one]
+      simp [h0n.symm, h2n.symm, h1n.symm]
     have ha_not : a ∉ Apos ∪ Aneg := fun hA ↦ by
       simp only [Finset.mem_union, Apos, Aneg, Finset.mem_insert, Finset.mem_singleton] at hA
       rcases hA with (rfl | rfl | rfl) | rfl; exacts [ha0 rfl, ha2 rfl, ha01 rfl, ha10 rfl]
-    rw [Finsupp.single_eq_of_ne ha0, Finsupp.single_eq_of_ne ha2, Finsupp.single_eq_of_ne ha01,
-      Finsupp.single_eq_of_ne ha10, viroSignomial_def,
-      signomialOfNonsigned_apply_of_notMem _ ha_not]; norm_num
+    simp [ha0, ha2, ha01, ha10, viroSignomial_def, signomialOfNonsigned_apply_of_notMem _ ha_not]
   have heval (t : ℝ) (x : Fin 2 → ℝ) :
       evalSignomial (viroSignomial Apos Aneg c h t) x = 1 + (x 0) ^ 2 + x 1 - 2 * t * x 0 := by
     rw [hft_eq]; simp only [evalSignomial_add, evalSignomial_single, Signomial.monomialRpow_def,
@@ -1070,9 +1081,8 @@ theorem example_thm_criterion_open_interval_erratum [DecidableEq (Fin 2 → ℝ)
   have hN_eq : N = Set.Ioi (1 : ℝ) := by
     ext t; simp only [N, Set.mem_ofPred_eq, Set.mem_Ioi]
     refine ⟨fun ⟨_, x, hx_z⟩ ↦ ?_, fun ht ↦ ⟨zero_lt_one.trans ht, ![1, 2 * (t - 1)],
-      mem_posZeroSet_iff.mpr ⟨Signomial.mem_posOrthant_iff.mpr (Fin.forall_fin_two.mpr
-        ⟨by simp only [Matrix.cons_val_zero]; norm_num,
-         by simp only [Matrix.cons_val_one, Matrix.cons_val_zero]; linarith⟩),
+      mem_posZeroSet_iff.mpr ⟨Signomial.mem_posOrthant_iff.mpr
+        (Fin.forall_fin_two.mpr ⟨by simp, by simp; linarith⟩),
       by simp only [heval t, Matrix.cons_val_zero, Matrix.cons_val_one]; ring⟩⟩⟩
     obtain ⟨hx, hevx⟩ := mem_posZeroSet_iff.mp hx_z; rw [heval t x] at hevx
     by_contra hle; push Not at hle; nlinarith [sq_nonneg (x 0 - 1),
@@ -1084,17 +1094,12 @@ theorem example_thm_criterion_open_interval_erratum [DecidableEq (Fin 2 → ℝ)
     copositivity_criterion_signomial hdisj hneg hvert hc hh
   have hsInf : sInf N = t₁ :=
     (posZeroSet_viroSignomial_nonempty_threshold hdisj hneg hvert hc hh ht₁_least).2.2
-  have ht₁_eq : t₁ = 1 := by
-    rw [← hsInf, hN_eq]
-    have hbdd : BddBelow (Set.Ioi (1 : ℝ)) := ⟨1, fun _ ht ↦ (Set.mem_Ioi.mp ht).le⟩
-    refine le_antisymm ?_ (le_csInf ⟨2, Set.mem_Ioi.mpr (by norm_num)⟩ fun _ ht ↦ ht.le)
-    by_contra hgt; push Not at hgt; exact not_lt_of_ge (csInf_le hbdd
-      (Set.mem_Ioi.mpr (by linarith : (1 : ℝ) < (1 + sInf (Set.Ioi (1 : ℝ))) / 2))) (by linarith)
+  have ht₁_eq : t₁ = 1 := by rw [← hsInf, hN_eq, csInf_Ioi]
   have ht₂_least := ht₁_eq ▸ isLeast_allFaces_of_isLeast_crit hdisj hvert hc hh ht₁_mem ht₁_cop
   exact ⟨hdisj, hneg, hvert, hc, hh, ht₁_eq ▸ ht₁_least, ht₂_least, hcop, hzero1, hN_eq, hN_ne⟩
 
-/-- **Theorem A (introductory copositivity criterion)** (`\label{alphabetic:thm:criterion}`,
-`main.tex:249-254`) for real signomials along `unitNegHeight`. -/
+/-- **Theorem A (introductory copositivity criterion)** (`main.tex:249-254`) for real
+signomials along `unitNegHeight`. -/
 theorem thm_alphabetic_criterion {n : ℕ} [DecidableEq (Fin n → ℝ)] (f : RealSignomial n)
     (hneg : (negSupport f).Nonempty)
     (hvert : polytopeVertices (supportHull f.support) ⊆ (posSupport f : Set (Fin n → ℝ))) :
@@ -1160,6 +1165,11 @@ noncomputable def laurentInteriorCritParamSet {n : ℕ} [DecidableEq (Fin n → 
   interiorCritParamSet (castSupport Apos) (castSupport Aneg)
     (castSignedFun Apos Aneg c) (castSignedFun Apos Aneg h)
 
+theorem laurentInteriorCritParamSet_def {n : ℕ} [DecidableEq (Fin n → ℤ)]
+    [DecidableEq (Fin n → ℝ)] (Apos Aneg : Finset (Fin n → ℤ)) (c h : ↑(Apos ∪ Aneg) → ℝ) :
+    laurentInteriorCritParamSet Apos Aneg c h = interiorCritParamSet (castSupport Apos)
+      (castSupport Aneg) (castSignedFun Apos Aneg c) (castSignedFun Apos Aneg h) := by rfl
+
 theorem critParamSet_eq_interiorCritParamSet_of_relint {n : ℕ} [DecidableEq (Fin n → ℝ)]
     {Apos Aneg : Finset (Fin n → ℝ)} (hneg : Aneg.Nonempty)
     (hrelint : (Aneg : Set (Fin n → ℝ)) ⊆ intrinsicInterior ℝ (supportHull Apos))
@@ -1220,7 +1230,7 @@ theorem cor_copositivity_interior_signomial {n : ℕ} [DecidableEq (Fin n → �
   rw [← critParamSet_eq_interiorCritParamSet_of_relint hneg hrelint c h]
   exact copositivity_criterion_signomial hdisj hneg hvert hc hh
 
-/-- **Corollary 2.10** (`\label{cor:copositivity:interior}`, `main.tex:756-764`) under
+/-- **Corollary 2.10** (`main.tex:756-764`) under
 $\mathcal{A}_- \subseteq \mathrm{relint}(\mathrm{conv}(\mathcal{A}_+))$. -/
 theorem cor_copositivity_interior {n : ℕ} [DecidableEq (Fin n → ℤ)] [DecidableEq (Fin n → ℝ)]
     {Apos Aneg : Finset (Fin n → ℤ)} (hdisj : Disjoint Apos Aneg) (hneg : Aneg.Nonempty)
@@ -1238,8 +1248,8 @@ theorem cor_copositivity_interior {n : ℕ} [DecidableEq (Fin n → ℤ)] [Decid
     ext y; exact mem_castSupport_iff.trans mem_castSupport_union_iff.symm
   have hvert := (hu ▸ supportHull_union_eq_left (hrelint.trans intrinsicInterior_subset)) ▸
     polytopeVertices_supportHull_subset (castSupport Apos)
-  rw [show laurentInteriorCritParamSet Apos Aneg c h = laurentCritParamSet Apos Aneg c h from
-    (critParamSet_eq_interiorCritParamSet_of_relint hneg' hrelint _ _).symm]
+  rw [laurentInteriorCritParamSet_def,
+    ← critParamSet_eq_interiorCritParamSet_of_relint hneg' hrelint _ _, ← laurentCritParamSet_def]
   exact thm_criterion_copositivity_laurent hdisj hneg hvert hc hh
 
 /-- Integer-height convenience wrapper for `cor_copositivity_interior`. -/
@@ -1268,9 +1278,7 @@ private lemma mulVec_inv_mulVec {m : Type*} [Fintype m] [DecidableEq m] {M : Mat
 
 /-- Homogeneous lifting $\hat{v} = (1, v) \in \mathbb{R}^{n+1}$ of $v \in \mathbb{R}^n$. -/
 def liftVec {n : ℕ} (v : Fin n → ℝ) : Fin (n + 1) → ℝ := Fin.cons 1 v
-
 @[simp] theorem liftVec_zero {n : ℕ} (v : Fin n → ℝ) : liftVec v 0 = 1 := by rfl
-
 @[simp] theorem liftVec_succ {n : ℕ} (v : Fin n → ℝ) (i : Fin n) : liftVec v i.succ = v i := by rfl
 
 /-- Homogeneous vertex matrix $\hat{A} = (\hat{a}_0 \;\cdots\; \hat{a}_n)$. -/
@@ -1373,11 +1381,10 @@ theorem mem_interior_convexHull_range_iff_barycentricCoords_pos {n : ℕ}
         (by simp only [w, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, add_smul,
               sub_smul, Finset.sum_add_distrib, Finset.sum_sub_distrib,
               sum_barycentricCoords_smul ha b, γ]
-            have hsing (k₀ : Fin (n + 1)) :
-                ∑ k, (δ / 2 * (Pi.single k₀ (1 : ℝ) : Fin (n + 1) → ℝ) k) • a k =
-                  (δ / 2) • a k₀ := by
-              rw [Finset.sum_eq_single k₀ (fun k _ hk ↦ by simp [Pi.single_eq_of_ne hk])
-                (fun h ↦ absurd (Finset.mem_univ k₀) h)]; simp
+            have hsing (k₀ : Fin (n + 1)) : ∑ k,
+                (δ / 2 * (Pi.single k₀ (1 : ℝ) : Fin (n + 1) → ℝ) k) • a k = (δ / 2) • a k₀ := by
+              rw [Finset.sum_eq_single k₀ (fun k _ hk ↦ by simp [Pi.single_eq_of_ne hk]) (by simp)]
+              simp
             rw [hsing i₀, hsing j₀, smul_sub]; abel)
       have hnn := (mem_convexHull_range_iff_barycentricCoords_nonneg ha).mp hmem i₀
       rw [← hw] at hnn; simp only [w, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul,
@@ -1485,5 +1492,4 @@ theorem simplexNormalizeEquiv_apply_eq_barycentric {n : ℕ} (a : Fin (n + 1) �
   rw [hb_diff, mulVec_inv_mulVec (isUnit_det_simplexEdgeMatrix ha)]
 
 end BarycentricAndNormalization
-
 end Papers.arxiv_2512_07373

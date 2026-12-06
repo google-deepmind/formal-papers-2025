@@ -1,0 +1,11 @@
+✔ [4120/4132] Built Papers.arxiv_2506_11500.MarkovTopologies (1.8s)
+✔ [4122/4132] Built Papers.arxiv_2506_11500.NoAlgebraicityZariski (3.8s)
+✔ [4124/4132] Built Papers.arxiv_2506_11500.SeparatingZariski (3.0s)
+✔ [4126/4132] Built Papers.arxiv_2506_11500.NoAlgebraicityCorollaries (3.9s)
+✔ [4128/4132] Built Papers.arxiv_2506_11500.SymHausdorffMarkov (3.7s)
+Build completed successfully (4132 jobs).
+duplicate-declarations: checked 6 local modules and 4475 dependency modules; no duplicate declarations.
+axioms: audited 450 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
+axioms-used: ["propext","Classical.choice","Quot.sound","Group.exists_poor_rinot_shelah_group"]
+[«arxiv-2506-11500»/Papers_arxiv_2506_11500:default] Axiom audit: 1446 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Topology.Algebra.IntrinsicTopology.Shelah.0.Group.exists_poor_rinot_shelah_group.megatheoremAx, propext]
+-- Linting passed for «arxiv-2506-11500»/Papers_arxiv_2506_11500:default.

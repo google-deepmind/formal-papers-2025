@@ -36,7 +36,7 @@ import TauCeti.Probability.Moments.Determinacy
 # GROW E-Variable for Pareto Data
 
 This module formalizes Malik's (1970) joint distribution theorem for sufficient statistics in
-the Pareto model from Section 3.2 (`sec:pareto-grow`, `main.tex:427-430`) of `arXiv:2512.16759`:
+the Pareto model from Appendix B.3 (`sec:pareto-grow`, `main.tex:383-392`) of `arXiv:2512.16759v2`:
 
 - **Malik's (1970) joint distribution**: pushforward law `map_paretoSufficientStat` showing
   `(X_{(1)}, ∑ᵢ log(Xᵢ / X_{(1)})) ~ Pareto(m, nα) ⊗ Gamma(n - 1, α)` for `n ≥ 2`.
@@ -47,15 +47,15 @@ the Pareto model from Section 3.2 (`sec:pareto-grow`, `main.tex:427-430`) of `ar
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2512.16759`):
+From `main.tex` (`arXiv:2512.16759v2`):
 
-- Section 3.2 (`main.tex:427-430`): Malik's (1970) joint distribution for the Pareto order
+- Appendix B.3 (`main.tex:383-392`): Malik's (1970) joint distribution for the Pareto order
   minimum and log-spacing sum.
 
 ## Formalization Notes
 
 See `Papers/arxiv_2512_16759/ParetoSufficiency.lean` and `README.md#formalization-notes`
-regarding the missing `x_{(1)}^{-n(α + 1)}` factor in `main.tex:421`.
+regarding the missing `x_{(1)}^{-n(α + 1)}` factor in `main.tex:373`.
 -/
 
 public section
@@ -488,7 +488,7 @@ private lemma map_expSpacings {n : ℕ} (hn : 2 ≤ n) {α : ℝ} (hα : 0 < α)
     _ = ν := hcancel
 
 /-- Malik's (1970) joint distribution theorem: for `n ≥ 2` i.i.d. `Pareto(m, α)` observations,
-`(X_{(1)}, ∑ᵢ log(Xᵢ / X_{(1)})) ~ Pareto(m, nα) ⊗ Gamma(n - 1, α)` (`main.tex:427-430`). -/
+`(X_{(1)}, ∑ᵢ log(Xᵢ / X_{(1)})) ~ Pareto(m, nα) ⊗ Gamma(n - 1, α)` (`main.tex:383-386`). -/
 theorem map_paretoSufficientStat {n : ℕ} (hn : 2 ≤ n) {m α : ℝ} (hm : 0 < m) (hα : 0 < α) :
     (paretoSampleMeasure n m α).map (fun x : Fin n → ℝ ↦ (sampleMin x, paretoLogSpacing x)) =
       (paretoMeasure m ((n : ℝ) * α)).prod (gammaMeasure ((n : ℝ) - 1) α) := by

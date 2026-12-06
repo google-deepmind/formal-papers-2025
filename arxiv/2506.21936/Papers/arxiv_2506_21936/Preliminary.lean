@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Varsha Jarali, Prasanna Poojary, Vadiraja
    Bhatta G. R, "Some more constructions of $n-$cycle permutation polynomials",
-   arXiv:2506.21936, https://arxiv.org/abs/2506.21936. Original paper copyright (c) 2025 the
+   arXiv:2506.21936v1, https://arxiv.org/abs/2506.21936. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 This module formalizes the foundational definitions and cited preliminary results from Section 2 of
 Varsha Jarali, Prasanna Poojary, and Vadiraja Bhatta G. R.,
-*Some more constructions of $n$-cycle permutation polynomials* (`arXiv:2506.21936`):
+*Some more constructions of $n$-cycle permutation polynomials* (`arXiv:2506.21936v1`):
 
 1. **$n$-cycle permutation polynomials (`IsCycleMap`, `IsCyclePermPoly`)**: a polynomial $f$ over a
    semiring $R$ is an $n$-cycle permutation polynomial if $n > 0$ and the $n$-fold evaluation
@@ -50,44 +50,44 @@ Varsha Jarali, Prasanna Poojary, and Vadiraja Bhatta G. R.,
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.21936».IsCycleMap`, `Papers.«arxiv-2506.21936».IsCyclePermPoly`: $n$-cycle
-  maps and $n$-cycle permutation polynomials.
-- `Papers.«arxiv-2506.21936».IsLinearStructure`,
-  `Papers.«arxiv-2506.21936».IsBoolLinearStructure`: $b$-linear structures and Boolean linear
+- `Papers.arxiv_2506_21936.IsCycleMap`, `Papers.arxiv_2506_21936.IsCyclePermPoly`: $n$-cycle maps
+  and $n$-cycle permutation polynomials.
+- `Papers.arxiv_2506_21936.IsLinearStructure`,
+  `Papers.arxiv_2506_21936.IsBoolLinearStructure`: $b$-linear structures and Boolean linear
   structures.
-- `Papers.«arxiv-2506.21936».charpinKyureghyan_isPermutation_add_mul`,
-  `Papers.«arxiv-2506.21936».symm_add_mul_bool_eq`,
-  `Papers.«arxiv-2506.21936».charpinMesnagerSarkar_symm_eq`: permutation characterization and
+- `Papers.arxiv_2506_21936.charpinKyureghyan_isPermutation_add_mul`,
+  `Papers.arxiv_2506_21936.symm_add_mul_bool_eq`,
+  `Papers.arxiv_2506_21936.charpinMesnagerSarkar_symm_eq`: permutation characterization and
   compositional inverse for $G(x) + \gamma f(x)$.
-- `Papers.«arxiv-2506.21936».linearizedPoly`, `Papers.«arxiv-2506.21936».dicksonMatrix`,
-  `Papers.«arxiv-2506.21936».dicksonCofactor`,
-  `Papers.«arxiv-2506.21936».det_dicksonMatrix_eq_cofactor_sum`,
-  `Papers.«arxiv-2506.21936».sum_pow_of_card_eq_pow`,
-  `Papers.«arxiv-2506.21936».pow_q_pow_eq_of_modEq`,
-  `Papers.«arxiv-2506.21936».eq_zero_of_sum_frobeniusPow_eq_zero`,
-  `Papers.«arxiv-2506.21936».wuLiu_isPermutation_iff_det_ne_zero`,
-  `Papers.«arxiv-2506.21936».wuLiu_inv_eq`: Dickson matrix cofactor expansion, Frobenius-power
+- `Papers.arxiv_2506_21936.linearizedPoly`, `Papers.arxiv_2506_21936.dicksonMatrix`,
+  `Papers.arxiv_2506_21936.dicksonCofactor`,
+  `Papers.arxiv_2506_21936.det_dicksonMatrix_eq_cofactor_sum`,
+  `Papers.arxiv_2506_21936.sum_pow_of_card_eq_pow`,
+  `Papers.arxiv_2506_21936.pow_q_pow_eq_of_modEq`,
+  `Papers.arxiv_2506_21936.eq_zero_of_sum_frobeniusPow_eq_zero`,
+  `Papers.arxiv_2506_21936.wuLiu_isPermutation_iff_det_ne_zero`,
+  `Papers.arxiv_2506_21936.wuLiu_inv_eq`: Dickson matrix cofactor expansion, Frobenius-power
   independence, permutation characterization, and inverse formula for $q$-linearized polynomials.
-- `Papers.«arxiv-2506.21936».tracePoly`, `Papers.«arxiv-2506.21936».tracePoly_def`,
-  `Papers.«arxiv-2506.21936».eval_tracePoly`, `Papers.«arxiv-2506.21936».isQLinearized_tracePoly`:
+- `Papers.arxiv_2506_21936.tracePoly`, `Papers.arxiv_2506_21936.tracePoly_def`,
+  `Papers.arxiv_2506_21936.eval_tracePoly`, `Papers.arxiv_2506_21936.isQLinearized_tracePoly`:
   trace polynomial over finite field extensions.
 
 ## Source correspondence
 
-- `archive_format.tex` (`arXiv:2506.21936`):
+- `archive_format.tex` (`arXiv:2506.21936v1`):
   - Section 2 unnumbered display: `linearizedPoly`, `eval_linearizedPoly`,
     `isQLinearized_linearizedPoly`.
   - Section 2 Eq. (1): `tracePoly`, `tracePoly_def`, `eval_tracePoly`, `isQLinearized_tracePoly`.
-  - Definition `\ref{d1}`: `IsCycleMap`, `IsCyclePermPoly`.
-  - Definition `\ref{d2}`: `IsLinearStructure`, `IsBoolLinearStructure`,
+  - Definition 2.1: `IsCycleMap`, `IsCyclePermPoly`.
+  - Definition 2.2: `IsLinearStructure`, `IsBoolLinearStructure`,
     `isLinearStructure_zmod_two_iff`.
-  - Lemma `\ref{l2}`: `bijective_add_mul_bool_iff`, `charpinKyureghyan_isPermutation_add_mul`.
-  - Lemma `\ref{l3}`: `symm_add_mul_bool_eq`, `charpinMesnagerSarkar_symm_eq`.
-  - Theorem `\ref{t1}` (Eqs. (2)–(3)): `dicksonMatrix`, `dicksonCofactor`,
+  - Lemma 2.1: `bijective_add_mul_bool_iff`, `charpinKyureghyan_isPermutation_add_mul`.
+  - Lemma 2.2: `symm_add_mul_bool_eq`, `charpinMesnagerSarkar_symm_eq`.
+  - Theorem 2.1 (Eqs. (2)–(3)): `dicksonMatrix`, `dicksonCofactor`,
     `det_dicksonMatrix_eq_cofactor_sum`, `wuLiu_isPermutation_iff_det_ne_zero`, `wuLiu_inv_eq`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Matrix Polynomial
 
@@ -99,6 +99,7 @@ section CyclePermPoly
 
 /-- A self-map $g : \alpha \to \alpha$ is an $n$-cycle map if $n > 0$ and $g^{[n]}(x) = x$ for all
 $x \in \alpha$. -/
+@[expose, nolint defsWithUnderscore]
 def IsCycleMap {α : Type*} (g : α → α) (n : ℕ) : Prop :=
   0 < n ∧ ∀ x : α, g^[n] x = x
 
@@ -140,7 +141,9 @@ theorem IsCycleMap.iterate_pred_eq_symm {α : Type*} {g : α → α} {n : ℕ} (
 
 /-- A polynomial $f \in R[X]$ is an $n$-cycle permutation polynomial if $n > 0$ and its evaluation
 map satisfies $f^{(n)}(x) = x$ for all $x \in R$. -/
-def IsCyclePermPoly {R : Type*} [Semiring R] (f : R[X]) (n : ℕ) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsCyclePermPoly {R : Type*} [Semiring R] (f : R[X])
+    (n : ℕ) : Prop :=
   IsCycleMap (fun x : R ↦ f.eval x) n
 
 /-- Definitional unfolding of `IsCyclePermPoly`. -/
@@ -185,8 +188,9 @@ section LinearStructure
 
 /-- For an algebra $L / K$, $\gamma \in L^\times$ is a $b$-linear structure ($b \in K$) of
 $f : L \to K$ if $f(x) + f(x + u \cdot \gamma) = u b$ for all $x \in L$ and $u \in K$. -/
-def IsLinearStructure {K L : Type*} [CommRing K] [CommRing L] [Algebra K L]
-    (f : L → K) (γ : L) (b : K) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsLinearStructure {K L : Type*} [CommRing K] [CommRing L]
+    [Algebra K L] (f : L → K) (γ : L) (b : K) : Prop :=
   γ ≠ 0 ∧ ∀ (x : L) (u : K), f x + f (x + u • γ) = u * b
 
 /-- Definitional unfolding of `IsLinearStructure`. -/
@@ -204,8 +208,9 @@ theorem isLinearStructure_iff {K L : Type*} [CommRing K] [CommRing L] [Algebra K
 
 /-- For a map $f : L \to F$ into a characteristic-$2$ ring, $\gamma \neq 0$ is a $b$-linear
 structure of $f$ if $f(x) + f(x + \gamma) = b$ for all $x \in L$. -/
-def IsBoolLinearStructure {L F : Type*} [AddCommMonoid L] [AddCommMonoid F]
-    (f : L → F) (γ : L) (b : F) : Prop :=
+@[expose, nolint defsWithUnderscore]
+def IsBoolLinearStructure {L F : Type*} [AddCommMonoid L]
+    [AddCommMonoid F] (f : L → F) (γ : L) (b : F) : Prop :=
   γ ≠ 0 ∧ ∀ x : L, f x + f (x + γ) = b
 
 /-- Definitional unfolding of `IsBoolLinearStructure`. -/
@@ -373,8 +378,9 @@ section DicksonMatrix
 
 /-- The $q$-linearized polynomial $L(X) = \sum_{i=0}^{m-1} a_i X^{q^i} \in F[X]$ associated to a
 coefficient tuple $a : \mathrm{Fin}\, m \to F$. -/
-noncomputable def linearizedPoly {F : Type*} [CommRing F] (q : ℕ) {m : ℕ} (a : Fin m → F) :
-    F[X] :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def linearizedPoly {F : Type*} [CommRing F]
+    (q : ℕ) {m : ℕ} (a : Fin m → F) : F[X] :=
   ∑ i : Fin m, C (a i) * X ^ q ^ (i : ℕ)
 
 /-- Definitional unfolding of `linearizedPoly`. -/
@@ -399,8 +405,9 @@ theorem isQLinearized_linearizedPoly {F : Type*} [CommRing F] (q : ℕ) {m : ℕ
 
 /-- The $m \times m$ Dickson matrix $D_L$ of $L(X) = \sum_{i=0}^{m-1} a_i X^{q^i}$, with
 $(i, j)$-entry $a_{(j - i) \bmod m}^{q^i}$. -/
-def dicksonMatrix {F : Type*} [CommRing F] (q : ℕ) {m : ℕ} (a : Fin m → F) :
-    Matrix (Fin m) (Fin m) F :=
+@[expose, nolint defsWithUnderscore]
+def dicksonMatrix {F : Type*} [CommRing F] (q : ℕ) {m : ℕ}
+    (a : Fin m → F) : Matrix (Fin m) (Fin m) F :=
   Matrix.of fun i j ↦ a ⟨(j.1 + m - i.1) % m, Nat.mod_lt _ (Fin.pos i)⟩ ^ q ^ (i : ℕ)
 
 /-- Definitional unfolding of `dicksonMatrix`. -/
@@ -417,7 +424,9 @@ theorem dicksonMatrix_apply {F : Type*} [CommRing F] (q : ℕ) {m : ℕ} (a : Fi
   rfl
 
 /-- The $(i, 0)$-th cofactor $\bar{a}_i$ of the Dickson matrix $D_L$. -/
-def dicksonCofactor {F : Type*} [CommRing F] (q : ℕ) {m : ℕ} (a : Fin m → F) (i : Fin m) : F :=
+@[expose, nolint defsWithUnderscore]
+def dicksonCofactor {F : Type*} [CommRing F] (q : ℕ) {m : ℕ}
+    (a : Fin m → F) (i : Fin m) : F :=
   (dicksonMatrix q a).adjugate ⟨0, Fin.pos i⟩ i
 
 /-- Definitional unfolding of `dicksonCofactor`. -/
@@ -672,7 +681,9 @@ section TracePoly
 
 /-- The trace polynomial $\mathrm{Tr}_{E/K}(X) = \sum_{i=0}^{[E:K]-1} X^{|K|^i} \in E[X]$ for a
 finite field extension $E / K$. -/
-noncomputable def tracePoly (K E : Type*) [Field K] [Field E] [Algebra K E] : E[X] :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def tracePoly (K E : Type*) [Field K]
+    [Field E] [Algebra K E] : E[X] :=
   ∑ i ∈ Finset.range (Module.finrank K E), X ^ Nat.card K ^ i
 
 /-- Explicit unfolding of `tracePoly`. -/

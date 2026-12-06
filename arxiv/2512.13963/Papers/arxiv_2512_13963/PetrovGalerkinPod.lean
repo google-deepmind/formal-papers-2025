@@ -18,6 +18,8 @@ public import PaperLib.NumericalAnalysis.ModelReduction.ShiftedPod
 public import Papers.arxiv_2512_13963.Defs
 public import Papers.arxiv_2512_13963.NeutronTransportFOM
 
+import Mathlib.Tactic.Linter.Style
+
 /-!
 # Petrov–Galerkin Projection ROM, SVD POD Basis, and $(r + 1)$-Sweep Assembly
 
@@ -33,14 +35,17 @@ Formalizes Section 2.2 of `main.tex` (`arXiv:2512.13963v1`):
    `exists_min_svdInfoRetained_ge`, `one_sub_svdInfoRetained_eq_frobenius_div`,
    `sum_norm_podBasis_proj_sub_sq`, `relativeDiscreteKolmogorovWidth_le_of_svdInfoRetained`, and the
    Eq. (5) denominator indexing witness (`printedInfoRetained`,
-   `exists_printedInfoRetained_gt_one_witness`).
+   `svdInfoRetained_eq_printedInfoRetained_succ`, `exists_printedInfoRetained_gt_one_witness`).
 3. **Petrov–Galerkin SPD, least-squares optimality & stability**: `pgReducedMatrix_posSemidef`,
    `pgReducedMatrix_posDef`, `pgReducedMatrix_spectralCond_le`,
    `solvesProjectionRom_pg_iff_isLeastSquaresSol`, `norm_mul_pg_sub_le`,
    `norm_sub_pg_le_l2CondNumber_mul`, and `galerkin_singular_pg_posDef_fin_two`.
-4. **Minimally Invasive POD $(r + 1)$-sweep assembly**: `miPodSweepFamily`,
-   `eliminatedMatrix_mul_col_of_miPodSweepFamily`, `eliminatedRhs_eq_of_miPodSweepFamily`, and
-   `pgReducedMatrix_and_rhs_of_miPodSweepFamily`.
+4. **Minimally Invasive POD $(r + 1)$-sweep assembly**: general matrix-free sweep assembly
+   (`miPodSweepFamilyWith`, `pgReducedMatrix_and_rhs_of_miPodSweepFamilyWith`), $S_N$ / multigroup /
+   Discontinuous Galerkin block-sweep specialization (`pgReducedMatrix_and_rhs_of_dgSweep`), and
+   lower-triangular `forwardSweep` specialization (`miPodSweepFamily`,
+   `eliminatedMatrix_mul_col_of_miPodSweepFamily`, `eliminatedRhs_eq_of_miPodSweepFamily`,
+   `pgReducedMatrix_and_rhs_of_miPodSweepFamily`).
 
 ## Formalization Notes
 
@@ -50,7 +55,7 @@ Formalizes Section 2.2 of `main.tex` (`arXiv:2512.13963v1`):
   ($N_s = 1$) by `exists_printedInfoRetained_gt_one_witness` and formalized via `svdInfoRetained`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_13963
 
@@ -144,6 +149,7 @@ section SnapshotSVD
 /-- Rank-$r$ Proper Orthogonal Decomposition (POD) trial basis matrix
 $U_r \in \mathbb{R}^{N_h \times r}$ extracted as the first $r$ ordered left singular vectors of an
 $N_h \times (N_s + 1)$ snapshot matrix $X = U \Lambda V^T$. -/
+@[nolint defsWithUnderscore]
 noncomputable def podBasisMatrix {Nh Ns : ℕ}
     (X : Matrix (Fin Nh) (Fin (Ns + 1)) ℝ) (r : ℕ) (hr : r ≤ min Nh (Ns + 1)) :
     Matrix (Fin Nh) (Fin r) ℝ :=
@@ -152,14 +158,14 @@ noncomputable def podBasisMatrix {Nh Ns : ℕ}
 /-- Definitional formula for `podBasisMatrix`. -/
 theorem podBasisMatrix_def {Nh Ns : ℕ}
     (X : Matrix (Fin Nh) (Fin (Ns + 1)) ℝ) (r : ℕ) (hr : r ≤ min Nh (Ns + 1)) :
-    podBasisMatrix X r hr = (Matrix.canonicalThinSVD X).U.submatrix id (Fin.castLE hr) := rfl
+    podBasisMatrix X r hr = (Matrix.canonicalThinSVD X).U.submatrix id (Fin.castLE hr) := by rfl
 
 /-- Entrywise evaluation of `podBasisMatrix`. -/
 @[simp, grind =]
 theorem podBasisMatrix_apply {Nh Ns : ℕ}
     (X : Matrix (Fin Nh) (Fin (Ns + 1)) ℝ) (r : ℕ) (hr : r ≤ min Nh (Ns + 1))
     (i : Fin Nh) (j : Fin r) :
-    podBasisMatrix X r hr i j = (Matrix.canonicalThinSVD X).U i (Fin.castLE hr j) := rfl
+    podBasisMatrix X r hr i j = (Matrix.canonicalThinSVD X).U i (Fin.castLE hr j) := by rfl
 
 /-- The truncated POD left-singular basis `podBasisMatrix X r hr` has orthonormal columns
 ($U_r^T U_r = I_r$). -/
@@ -181,6 +187,7 @@ theorem podBasisMatrix_isOrthonormalCols {Nh Ns : ℕ}
 /-- Repaired SVD retained information ratio for an $(N_s + 1)$-column snapshot matrix
 $X = [x_0, \dots, x_{N_s}]$:
 $$I(r) = \frac{\sum_{j < r} \sigma_j(X)^2}{\sum_{j < \min(N_h, N_s + 1)} \sigma_j(X)^2}.$$ -/
+@[nolint defsWithUnderscore]
 noncomputable def svdInfoRetained {Nh Ns : ℕ}
     (X : Matrix (Fin Nh) (Fin (Ns + 1)) ℝ) (r : ℕ) : ℝ :=
   ReducedOrder.podEnergyRatio
@@ -202,7 +209,8 @@ theorem svdInfoRetained_eq_podEnergyRatio {Nh Ns : ℕ}
     (X : Matrix (Fin Nh) (Fin (Ns + 1)) ℝ) (r : ℕ) :
     svdInfoRetained X r =
       ReducedOrder.podEnergyRatio
-        (fun j : Fin (min Nh (Ns + 1)) ↦ (Matrix.toEuclideanLin X).singularValues j ^ 2) r := rfl
+        (fun j : Fin (min Nh (Ns + 1)) ↦ (Matrix.toEuclideanLin X).singularValues j ^ 2) r := by
+  rfl
 
 /-- Retaining zero modes captures zero SVD information. -/
 @[simp, grind =]
@@ -433,13 +441,14 @@ theorem relativeDiscreteKolmogorovWidth_le_of_svdInfoRetained {Nh Ns : ℕ}
 /-- Literal printed ratio $I_{\mathrm{printed}}(r) =
 \left(\sum_{i=1}^r \lambda_i^2\right) / \left(\sum_{i=1}^{N_s} \lambda_i^2\right)$ using $1$-based
 indexing `i ∈ Finset.Icc 1 ...` with upper index $N_s$ in the denominator. -/
+@[nolint defsWithUnderscore]
 noncomputable def printedInfoRetained (lam : ℕ → ℝ) (Ns r : ℕ) : ℝ :=
   (∑ i ∈ Finset.Icc 1 r, lam i ^ 2) / (∑ i ∈ Finset.Icc 1 Ns, lam i ^ 2)
 
 /-- Definitional formula for `printedInfoRetained`. -/
 theorem printedInfoRetained_def (lam : ℕ → ℝ) (Ns r : ℕ) :
     printedInfoRetained lam Ns r =
-      (∑ i ∈ Finset.Icc 1 r, lam i ^ 2) / (∑ i ∈ Finset.Icc 1 Ns, lam i ^ 2) := rfl
+      (∑ i ∈ Finset.Icc 1 r, lam i ^ 2) / (∑ i ∈ Finset.Icc 1 Ns, lam i ^ 2) := by rfl
 
 /-- Witness comparing the $N_s$-term denominator `printedInfoRetained` against the $(N_s + 1)$-term
 denominator `svdInfoRetained` on $X = I_2$ ($N_s = 1$). -/
@@ -482,6 +491,50 @@ theorem exists_printedInfoRetained_gt_one_witness :
     svdInfoRetained_full_eq_one
       (fun h ↦ by have := congrFun (congrFun h 0) 0; simp [X] at this) (by simp)
   exact ⟨X, lam, rfl, hlam, hprint, by linarith, hrep1, hrep2⟩
+
+/-- Explicit 1-based Eq. (5) correspondence for `Ns + 1 ≤ Nh`: `svdInfoRetained X r` equals
+the 1-based singular-value ratio `printedInfoRetained lam (Ns + 1) r` with corrected denominator
+upper index `Ns + 1` (matching the `Ns + 1` columns `[x_0, ..., x_{N_s}]`). -/
+theorem svdInfoRetained_eq_printedInfoRetained_succ {Nh Ns : ℕ}
+    (X : Matrix (Fin Nh) (Fin (Ns + 1)) ℝ) (hNh : Ns + 1 ≤ Nh) (r : ℕ) :
+    let lam : ℕ → ℝ := fun i ↦
+      if 1 ≤ i ∧ i ≤ Ns + 1 then (Matrix.toEuclideanLin X).singularValues (i - 1) else 0
+    svdInfoRetained X r = printedInfoRetained lam (Ns + 1) r := by
+  intro lam
+  rw [svdInfoRetained_def, printedInfoRetained_def]
+  have hnum : ∑ j ∈ Finset.univ.filter (fun j : Fin (min Nh (Ns + 1)) ↦ (j : ℕ) < r),
+      (Matrix.toEuclideanLin X).singularValues j ^ 2 =
+      ∑ i ∈ Finset.Icc 1 r, lam i ^ 2 := by
+    have hsplit : Finset.Icc 1 r =
+        (Finset.Icc 1 r).filter (· ≤ Ns + 1) ∪ (Finset.Icc 1 r).filter (fun i ↦ ¬ i ≤ Ns + 1) :=
+      (Finset.filter_union_filter_not_eq (fun i ↦ i ≤ Ns + 1) (Finset.Icc 1 r)).symm
+    rw [hsplit, Finset.sum_union (Finset.disjoint_filter_filter_not _ _ _)]
+    have hzero : ∑ i ∈ (Finset.Icc 1 r).filter (fun i ↦ ¬ i ≤ Ns + 1), lam i ^ 2 = 0 := by
+      refine Finset.sum_eq_zero fun i hi ↦ ?_
+      have hgt : ¬ i ≤ Ns + 1 := (Finset.mem_filter.mp hi).2
+      simp [lam, hgt]
+    rw [hzero, add_zero]
+    refine Finset.sum_bij (fun j _ ↦ j.1 + 1) (fun j hj ↦ ?_)
+      (fun a _ b _ h ↦ Fin.ext (by omega)) (fun i hi ↦ ?_) (fun j _ ↦ ?_)
+    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj
+      refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, by omega⟩, by omega⟩
+    · simp only [Finset.mem_filter, Finset.mem_Icc] at hi
+      refine ⟨⟨i - 1, lt_min (by omega) (by omega)⟩,
+        Finset.mem_filter.mpr ⟨Finset.mem_univ _, show i - 1 < r by omega⟩, by dsimp; omega⟩
+    · have hjle : j.1 + 1 ≤ Ns + 1 := by omega
+      simp [lam, hjle]
+  have hden : ∑ j : Fin (min Nh (Ns + 1)), (Matrix.toEuclideanLin X).singularValues j ^ 2 =
+      ∑ i ∈ Finset.Icc 1 (Ns + 1), lam i ^ 2 := by
+    refine Finset.sum_bij (fun j _ ↦ j.1 + 1) (fun j _ ↦ Finset.mem_Icc.mpr ⟨by omega, by omega⟩)
+      (fun a _ b _ h ↦ Fin.ext (by omega))
+      (fun i hi ↦ by
+        have hi1 : 1 ≤ i := (Finset.mem_Icc.mp hi).1
+        have hi2 : i ≤ Ns + 1 := (Finset.mem_Icc.mp hi).2
+        exact ⟨⟨i - 1, lt_min (by omega) (by omega)⟩, Finset.mem_univ _, by dsimp; omega⟩)
+      (fun j _ ↦ ?_)
+    have hjle : j.1 + 1 ≤ Ns + 1 := by omega
+    simp [lam, hjle]
+  rw [hnum, hden]
 
 end SnapshotSVD
 
@@ -628,44 +681,64 @@ end PetrovGalerkin
 
 section MinimallyInvasiveSweeps
 
-variable {n m r : ℕ}
+section GeneralSweep
 
-/-- The $(r + 1)$-element family of matrix-free downstream `forwardSweep` evaluations required by
-Minimally Invasive POD on `sys : DiscreteTransportEqs (Fin n) (Fin m)` with trial basis `U`. -/
-noncomputable def miPodSweepFamily (sys : DiscreteTransportEqs (Fin n) (Fin m))
-    (U : Matrix (Fin m) (Fin r) ℝ) : Fin (r + 1) → EuclideanSpace ℝ (Fin n) :=
+variable {α : Type*} [Fintype α] [DecidableEq α] {m r : ℕ}
+
+/-- The $(r + 1)$-element family of matrix-free sweep evaluations required by Minimally Invasive POD
+on `sys : DiscreteTransportEqs α (Fin m)` for any matrix-free sweep operator
+`sweep : EuclideanSpace ℝ α → EuclideanSpace ℝ α` implementing `sys.lossOp⁻¹`. -/
+@[nolint defsWithUnderscore]
+noncomputable def miPodSweepFamilyWith (sys : DiscreteTransportEqs α (Fin m))
+    (sweep : EuclideanSpace ℝ α → EuclideanSpace ℝ α)
+    (U : Matrix (Fin m) (Fin r) ℝ) : Fin (r + 1) → EuclideanSpace ℝ α :=
   Fin.cases
-    (forwardSweep sys.lossOp sys.externalSource)
-    (fun j ↦ forwardSweep sys.lossOp
-      ((sys.momentToDiscrete * sys.scatterOp).toEuclideanLin (WithLp.toLp 2 fun k ↦ U k j)))
+    (sweep sys.externalSource)
+    (fun j ↦ sweep ((sys.momentToDiscrete * sys.scatterOp).toEuclideanLin
+      (WithLp.toLp 2 fun k ↦ U k j)))
 
-/-- Index-`0` evaluation of `miPodSweepFamily` (source sweep). -/
+/-- Index-`0` evaluation of `miPodSweepFamilyWith` (source sweep). -/
 @[simp, grind =]
-theorem miPodSweepFamily_zero (sys : DiscreteTransportEqs (Fin n) (Fin m))
-    (U : Matrix (Fin m) (Fin r) ℝ) :
-    miPodSweepFamily sys U 0 = forwardSweep sys.lossOp sys.externalSource :=
-  Fin.cases_zero
+theorem miPodSweepFamilyWith_zero (sys : DiscreteTransportEqs α (Fin m))
+    (sweep : EuclideanSpace ℝ α → EuclideanSpace ℝ α) (U : Matrix (Fin m) (Fin r) ℝ) :
+    miPodSweepFamilyWith sys sweep U 0 = sweep sys.externalSource := by
+  let _ := sys.externalSource
+  rw [miPodSweepFamilyWith, Fin.cases_zero]
 
-/-- Successor-index evaluation of `miPodSweepFamily` (basis-mode sweeps). -/
+/-- Successor-index evaluation of `miPodSweepFamilyWith` (basis-mode sweeps). -/
 @[simp, grind =]
-theorem miPodSweepFamily_succ (sys : DiscreteTransportEqs (Fin n) (Fin m))
-    (U : Matrix (Fin m) (Fin r) ℝ) (j : Fin r) :
-    miPodSweepFamily sys U j.succ =
-      forwardSweep sys.lossOp
-        ((sys.momentToDiscrete * sys.scatterOp).toEuclideanLin (WithLp.toLp 2 fun k ↦ U k j)) :=
-  Fin.cases_succ j
+theorem miPodSweepFamilyWith_succ (sys : DiscreteTransportEqs α (Fin m))
+    (sweep : EuclideanSpace ℝ α → EuclideanSpace ℝ α) (U : Matrix (Fin m) (Fin r) ℝ) (j : Fin r) :
+    miPodSweepFamilyWith sys sweep U j.succ =
+      sweep ((sys.momentToDiscrete * sys.scatterOp).toEuclideanLin
+        (WithLp.toLp 2 fun k ↦ U k j)) := by
+  let _ := sys.momentToDiscrete
+  rw [miPodSweepFamilyWith, Fin.cases_succ j]
 
-/-- For a downstream lower-triangular loss operator `sys.lossOp`, each column $j$ of the full-order
-action $A U = (I - D L^{-1} M S) U$ is recovered from `miPodSweepFamily sys U j.succ`. -/
-theorem eliminatedMatrix_mul_col_of_miPodSweepFamily
-    (sys : DiscreteTransportEqs (Fin n) (Fin m))
-    (htri : sys.lossOp.IsLowerTriangular) (hdiag : ∀ i : Fin n, sys.lossOp i i ≠ 0)
+private lemma sweep_eq_inv_toEuclideanLin (sys : DiscreteTransportEqs α (Fin m))
+    (sweep : EuclideanSpace ℝ α → EuclideanSpace ℝ α)
+    (hsweep : ∀ q, sys.lossOp.toEuclideanLin (sweep q) = q)
+    (q : EuclideanSpace ℝ α) :
+    sweep q = sys.lossOp⁻¹.toEuclideanLin q := by
+  have hdet : IsUnit sys.lossOp.det := (Matrix.isUnit_iff_isUnit_det _).mp sys.lossOp_isUnit
+  have hsol : sys.lossOp *ᵥ (sweep q).ofLp = q.ofLp := congrArg WithLp.ofLp (hsweep q)
+  apply WithLp.ofLp_injective 2
+  change (sweep q).ofLp = sys.lossOp⁻¹ *ᵥ q.ofLp
+  rw [← hsol, Matrix.mulVec_mulVec, Matrix.nonsing_inv_mul _ hdet, Matrix.one_mulVec]
+
+/-- For any matrix-free sweep operator `sweep` satisfying `∀ q, sys.lossOp.toEuclideanLin (sweep q)
+= q`, each column $j$ of $A U = (I - D L^{-1} M S) U$ is recovered from
+`miPodSweepFamilyWith sys sweep U j.succ`. -/
+theorem eliminatedMatrix_mul_col_of_miPodSweepFamilyWith
+    (sys : DiscreteTransportEqs α (Fin m))
+    (sweep : EuclideanSpace ℝ α → EuclideanSpace ℝ α)
+    (hsweep : ∀ q, sys.lossOp.toEuclideanLin (sweep q) = q)
     (U : Matrix (Fin m) (Fin r) ℝ) (j : Fin r) :
     let u_j : EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 fun k ↦ U k j
     WithLp.toLp 2 (fun k ↦ (sys.eliminatedMatrix * U) k j) =
-      u_j - sys.discreteToMoment.toEuclideanLin (miPodSweepFamily sys U j.succ) := by
+      u_j - sys.discreteToMoment.toEuclideanLin (miPodSweepFamilyWith sys sweep U j.succ) := by
   intro u_j
-  rw [miPodSweepFamily_succ, forwardSweep_eq_inv_toEuclideanLin htri hdiag]
+  rw [miPodSweepFamilyWith_succ, sweep_eq_inv_toEuclideanLin sys sweep hsweep]
   apply WithLp.ofLp_injective 2
   change (fun k ↦ (sys.eliminatedMatrix * U) k j) =
     u_j.ofLp - sys.discreteToMoment *ᵥ (sys.lossOp⁻¹ *ᵥ
@@ -677,19 +750,121 @@ theorem eliminatedMatrix_mul_col_of_miPodSweepFamily
   simp only [Matrix.sub_mulVec, Matrix.one_mulVec, Matrix.mulVec_mulVec, Matrix.mul_assoc,
     Pi.sub_apply]
 
+/-- For any matrix-free sweep operator `sweep` satisfying `∀ q, sys.lossOp.toEuclideanLin (sweep q)
+= q`, the sweep-eliminated right-hand side $b = D L^{-1} Q_e$ is recovered from
+`miPodSweepFamilyWith sys sweep U 0`. -/
+theorem eliminatedRhs_eq_of_miPodSweepFamilyWith
+    (sys : DiscreteTransportEqs α (Fin m))
+    (sweep : EuclideanSpace ℝ α → EuclideanSpace ℝ α)
+    (hsweep : ∀ q, sys.lossOp.toEuclideanLin (sweep q) = q)
+    (U : Matrix (Fin m) (Fin r) ℝ) :
+    sys.eliminatedRhs =
+      sys.discreteToMoment.toEuclideanLin (miPodSweepFamilyWith sys sweep U 0) := by
+  rw [miPodSweepFamilyWith_zero, sweep_eq_inv_toEuclideanLin sys sweep hsweep,
+    DiscreteTransportEqs.eliminatedRhs_def]
+  apply WithLp.ofLp_injective 2
+  change (sys.discreteToMoment * sys.lossOp⁻¹) *ᵥ sys.externalSource.ofLp =
+    sys.discreteToMoment *ᵥ (sys.lossOp⁻¹ *ᵥ sys.externalSource.ofLp)
+  rw [Matrix.mulVec_mulVec]
+
+/-- **General Minimally Invasive POD $(r + 1)$-sweep assembly theorem**: for any matrix-free sweep
+`sweep` satisfying `∀ q, sys.lossOp.toEuclideanLin (sweep q) = q`, both $A_r = (AU)^T (AU)$ and
+$b_r = (AU)^T b$ are assembled directly from the $(r + 1)$ sweep vectors
+`miPodSweepFamilyWith sys sweep U` without forming $A$ or $L^{-1}$. -/
+theorem pgReducedMatrix_and_rhs_of_miPodSweepFamilyWith
+    (sys : DiscreteTransportEqs α (Fin m))
+    (sweep : EuclideanSpace ℝ α → EuclideanSpace ℝ α)
+    (hsweep : ∀ q, sys.lossOp.toEuclideanLin (sweep q) = q)
+    (U : Matrix (Fin m) (Fin r) ℝ) :
+    let wCol : Fin r → EuclideanSpace ℝ (Fin m) := fun j ↦
+      (WithLp.toLp 2 fun k ↦ U k j) -
+        sys.discreteToMoment.toEuclideanLin (miPodSweepFamilyWith sys sweep U j.succ)
+    let bVec : EuclideanSpace ℝ (Fin m) :=
+      sys.discreteToMoment.toEuclideanLin (miPodSweepFamilyWith sys sweep U 0)
+    (∀ i j : Fin r, pgReducedMatrix sys.eliminatedMatrix U i j = ⟪wCol i, wCol j⟫_ℝ) ∧
+      (∀ i : Fin r, (pgReducedRhs sys.eliminatedMatrix U sys.eliminatedRhs).ofLp i =
+        ⟪wCol i, bVec⟫_ℝ) := by
+  intro wCol bVec
+  have hw : ∀ j : Fin r, WithLp.toLp 2 (fun k ↦ (sys.eliminatedMatrix * U) k j) = wCol j :=
+    fun j ↦ eliminatedMatrix_mul_col_of_miPodSweepFamilyWith sys sweep hsweep U j
+  have hb := eliminatedRhs_eq_of_miPodSweepFamilyWith sys sweep hsweep U
+  refine ⟨fun i j ↦ ?_, fun i ↦ ?_⟩
+  · rw [pgReducedMatrix_def, Matrix.mul_apply, ← hw i, ← hw j]
+    simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Matrix.transpose_apply]
+    exact Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
+  · rw [pgReducedRhs_def, hb, ← hw i]
+    simp only [Matrix.toLpLin_apply, WithLp.ofLp_toLp, Matrix.mulVec, dotProduct,
+      Matrix.transpose_apply, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
+    exact Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
+
+/-- **$S_N$ / multigroup / Discontinuous Galerkin MI-POD $(r + 1)$-sweep assembly theorem**:
+instantiates `pgReducedMatrix_and_rhs_of_miPodSweepFamilyWith` for the per-angle cell-by-cell
+block sweep `dgSweep π sys.lossOp`. -/
+theorem pgReducedMatrix_and_rhs_of_dgSweep {Na Ng Nc Nloc : ℕ}
+    (π : Fin Na → Equiv.Perm (Fin Nc))
+    (sys : DiscreteTransportEqs (SnDgIdx Na Ng Nc Nloc) (Fin m))
+    (hL : IsDgBlockSweepOp π sys.lossOp)
+    (U : Matrix (Fin m) (Fin r) ℝ) :
+    let sweep := dgSweep π sys.lossOp
+    let wCol : Fin r → EuclideanSpace ℝ (Fin m) := fun j ↦
+      (WithLp.toLp 2 fun k ↦ U k j) -
+        sys.discreteToMoment.toEuclideanLin (miPodSweepFamilyWith sys sweep U j.succ)
+    let bVec : EuclideanSpace ℝ (Fin m) :=
+      sys.discreteToMoment.toEuclideanLin (miPodSweepFamilyWith sys sweep U 0)
+    (∀ i j : Fin r, pgReducedMatrix sys.eliminatedMatrix U i j = ⟪wCol i, wCol j⟫_ℝ) ∧
+      (∀ i : Fin r, (pgReducedRhs sys.eliminatedMatrix U sys.eliminatedRhs).ofLp i =
+        ⟪wCol i, bVec⟫_ℝ) :=
+  pgReducedMatrix_and_rhs_of_miPodSweepFamilyWith sys (dgSweep π sys.lossOp)
+    (toEuclideanLin_dgSweep hL) U
+
+end GeneralSweep
+
+variable {n m r : ℕ}
+
+/-- The $(r + 1)$-element family of matrix-free downstream `forwardSweep` evaluations required by
+Minimally Invasive POD on `sys : DiscreteTransportEqs (Fin n) (Fin m)` with trial basis `U`. -/
+@[nolint defsWithUnderscore]
+noncomputable def miPodSweepFamily (sys : DiscreteTransportEqs (Fin n) (Fin m))
+    (U : Matrix (Fin m) (Fin r) ℝ) : Fin (r + 1) → EuclideanSpace ℝ (Fin n) :=
+  miPodSweepFamilyWith sys (forwardSweep sys.lossOp) U
+
+/-- Index-`0` evaluation of `miPodSweepFamily` (source sweep). -/
+@[simp, grind =]
+theorem miPodSweepFamily_zero (sys : DiscreteTransportEqs (Fin n) (Fin m))
+    (U : Matrix (Fin m) (Fin r) ℝ) :
+    miPodSweepFamily sys U 0 = forwardSweep sys.lossOp sys.externalSource :=
+  miPodSweepFamilyWith_zero sys (forwardSweep sys.lossOp) U
+
+/-- Successor-index evaluation of `miPodSweepFamily` (basis-mode sweeps). -/
+@[simp, grind =]
+theorem miPodSweepFamily_succ (sys : DiscreteTransportEqs (Fin n) (Fin m))
+    (U : Matrix (Fin m) (Fin r) ℝ) (j : Fin r) :
+    miPodSweepFamily sys U j.succ =
+      forwardSweep sys.lossOp
+        ((sys.momentToDiscrete * sys.scatterOp).toEuclideanLin (WithLp.toLp 2 fun k ↦ U k j)) :=
+  miPodSweepFamilyWith_succ sys (forwardSweep sys.lossOp) U j
+
+/-- For a downstream lower-triangular loss operator `sys.lossOp`, each column $j$ of the full-order
+action $A U = (I - D L^{-1} M S) U$ is recovered from `miPodSweepFamily sys U j.succ`. -/
+theorem eliminatedMatrix_mul_col_of_miPodSweepFamily
+    (sys : DiscreteTransportEqs (Fin n) (Fin m))
+    (htri : sys.lossOp.IsLowerTriangular) (hdiag : ∀ i : Fin n, sys.lossOp i i ≠ 0)
+    (U : Matrix (Fin m) (Fin r) ℝ) (j : Fin r) :
+    let u_j : EuclideanSpace ℝ (Fin m) := WithLp.toLp 2 fun k ↦ U k j
+    WithLp.toLp 2 (fun k ↦ (sys.eliminatedMatrix * U) k j) =
+      u_j - sys.discreteToMoment.toEuclideanLin (miPodSweepFamily sys U j.succ) :=
+  eliminatedMatrix_mul_col_of_miPodSweepFamilyWith sys (forwardSweep sys.lossOp)
+    (toEuclideanLin_forwardSweep htri hdiag) U j
+
 /-- For a downstream lower-triangular loss operator `sys.lossOp`, the sweep-eliminated right-hand
 side $b = D L^{-1} Q_e$ is recovered from `miPodSweepFamily sys U 0`. -/
 theorem eliminatedRhs_eq_of_miPodSweepFamily
     (sys : DiscreteTransportEqs (Fin n) (Fin m))
     (htri : sys.lossOp.IsLowerTriangular) (hdiag : ∀ i : Fin n, sys.lossOp i i ≠ 0)
     (U : Matrix (Fin m) (Fin r) ℝ) :
-    sys.eliminatedRhs = sys.discreteToMoment.toEuclideanLin (miPodSweepFamily sys U 0) := by
-  rw [miPodSweepFamily_zero, forwardSweep_eq_inv_toEuclideanLin htri hdiag,
-    DiscreteTransportEqs.eliminatedRhs_def]
-  apply WithLp.ofLp_injective 2
-  change (sys.discreteToMoment * sys.lossOp⁻¹) *ᵥ sys.externalSource.ofLp =
-    sys.discreteToMoment *ᵥ (sys.lossOp⁻¹ *ᵥ sys.externalSource.ofLp)
-  rw [Matrix.mulVec_mulVec]
+    sys.eliminatedRhs = sys.discreteToMoment.toEuclideanLin (miPodSweepFamily sys U 0) :=
+  eliminatedRhs_eq_of_miPodSweepFamilyWith sys (forwardSweep sys.lossOp)
+    (toEuclideanLin_forwardSweep htri hdiag) U
 
 /-- **Minimally Invasive POD $(r + 1)$-sweep assembly theorem**: on any downstream lower-triangular
 transport system, both $A_r = (AU)^T A U$ and $b_r = (AU)^T b$ are expressed completely in terms
@@ -705,19 +880,9 @@ theorem pgReducedMatrix_and_rhs_of_miPodSweepFamily
       sys.discreteToMoment.toEuclideanLin (miPodSweepFamily sys U 0)
     (∀ i j : Fin r, pgReducedMatrix sys.eliminatedMatrix U i j = ⟪wCol i, wCol j⟫_ℝ) ∧
       (∀ i : Fin r, (pgReducedRhs sys.eliminatedMatrix U sys.eliminatedRhs).ofLp i =
-        ⟪wCol i, bVec⟫_ℝ) := by
-  intro wCol bVec
-  have hw : ∀ j : Fin r, WithLp.toLp 2 (fun k ↦ (sys.eliminatedMatrix * U) k j) = wCol j :=
-    fun j ↦ eliminatedMatrix_mul_col_of_miPodSweepFamily sys htri hdiag U j
-  have hb := eliminatedRhs_eq_of_miPodSweepFamily sys htri hdiag U
-  refine ⟨fun i j ↦ ?_, fun i ↦ ?_⟩
-  · rw [pgReducedMatrix_def, Matrix.mul_apply, ← hw i, ← hw j]
-    simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, Matrix.transpose_apply]
-    exact Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
-  · rw [pgReducedRhs_def, hb, ← hw i]
-    simp only [Matrix.toLpLin_apply, WithLp.ofLp_toLp, Matrix.mulVec, dotProduct,
-      Matrix.transpose_apply, PiLp.inner_apply, RCLike.inner_apply, conj_trivial]
-    exact Finset.sum_congr rfl fun k _ ↦ mul_comm _ _
+        ⟪wCol i, bVec⟫_ℝ) :=
+  pgReducedMatrix_and_rhs_of_miPodSweepFamilyWith sys (forwardSweep sys.lossOp)
+    (toEuclideanLin_forwardSweep htri hdiag) U
 
 end MinimallyInvasiveSweeps
 

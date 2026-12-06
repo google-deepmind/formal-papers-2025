@@ -1400,4 +1400,9 @@ theorem lastBlock_best_orientation_cost {α : Type*} {B_last : List (Job α)} (h
     · rw [hdec.head_temp_eq hne', blockMaxTemp_eq_of_perm hperm,
         min_eq_right (le_of_not_ge hle)]
 
+attribute [nolint defsWithUnderscore]
+  BlocksOrderedExternallyInc
+  orientFirstBlock
+  orientLastBlock
+
 end Papers.arxiv_2507_20611

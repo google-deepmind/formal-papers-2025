@@ -34,18 +34,18 @@ triples) and `n = 4` (`420` canonical triples).
   3-term Grassmann–Plücker non-agreement and sorting of `(a, b, c, d)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_00165
 
 /-- Sign assignment `PluckerBasis n → ℤˣ` encoded by a `posMask : ℕ` (`1` iff bit `basisMask S` is
 set). -/
-def chiOfPosMask {n : ℕ} (posMask : ℕ) (S : PluckerBasis n) : ℤˣ :=
+@[expose] def chiOfPosMask {n : ℕ} (posMask : ℕ) (S : PluckerBasis n) : ℤˣ :=
   if posMask.testBit (basisMask S) then 1 else -1
 
 /-- Check whether `chiOfPosMask posMask` avoids all-same-sign on the canonical 3-term GP triple
 `(a, b, c, d, g)`. -/
-def gp3MaskTripleOK (posMask a b c d : ℕ) (g : List ℕ) : Bool :=
+@[expose] def gp3MaskTripleOK (posMask a b c d : ℕ) (g : List ℕ) : Bool :=
   match gp3MaskTerms a b c d g with
   | some (t₁, t₂, t₃) =>
     let s (m : ℕ) : ℤˣ := if posMask.testBit m then 1 else -1
@@ -57,7 +57,7 @@ def gp3MaskTripleOK (posMask a b c d : ℕ) (g : List ℕ) : Bool :=
 
 /-- Canonical `Nat`-bitmask GP3 validator checking only strictly increasing `(g, a < b < c < d)`
 disjoint pairs (`30` triples for `n = 3`, `420` triples for `n = 4`). -/
-def checkGP3Mask (n : ℕ) (posMask : ℕ) : Bool :=
+@[expose] def checkGP3Mask (n : ℕ) (posMask : ℕ) : Bool :=
   if n < 2 then true
   else
     (List.sublistsLen (n - 2) (List.range (n + n))).all fun g ↦
@@ -67,7 +67,7 @@ def checkGP3Mask (n : ℕ) (posMask : ℕ) : Bool :=
         | _ => false
 
 /-- Fast bitmask validator for `IsValidSignCompletion σ (chiOfPosMask posMask)`. -/
-def checkValidCompletionMask (n : ℕ) (σ : EcologySignPattern n) (posMask : ℕ) : Bool :=
+@[expose] def checkValidCompletionMask (n : ℕ) (σ : EcologySignPattern n) (posMask : ℕ) : Bool :=
   let s (m : ℕ) : ℤˣ := if posMask.testBit m then 1 else -1
   let hpart :=
     decide (s (listMask (List.range n)) = ∏ i : Fin n, σ.a i) &&
@@ -166,7 +166,7 @@ private lemma extendSignToTuple_comp_perm {n : ℕ} (χ : PluckerBasis n → ℤ
 private lemma extendSignToTuple_eq_zero_of_not_inj {n : ℕ} (χ : PluckerBasis n → ℤˣ)
     {f : Fin n → Fin (n + n)} (hf : ¬ Function.Injective f) :
     extendSignToTuple χ f = 0 := by
-  change (if hf' : Function.Injective f then _ else 0) = 0; simp [hf]
+  rw [extendSignToTuple_def]; simp [hf]
 
 private lemma extendSignToTuple_eq_one_or_neg_one {n : ℕ} (χ : PluckerBasis n → ℤˣ)
     {f : Fin n → Fin (n + n)} (hf : Function.Injective f) :
@@ -182,7 +182,7 @@ private lemma extendSignToTuple_eq_one_or_neg_one {n : ℕ} (χ : PluckerBasis n
               (by rw [Finset.card_image_of_injective _ hf, Finset.card_fin])) x).1) heq))) : ℤ) *
         unitToSignType (χ ⟨Finset.univ.image f,
           by rw [Finset.card_image_of_injective _ hf, Finset.card_fin]⟩) := by
-    change (if hf' : Function.Injective f then _ else 0) = _; simp only [hf, ↓reduceDIte]
+    rw [extendSignToTuple_def]; simp only [hf, ↓reduceDIte]
   rw [hdef]
   generalize Equiv.Perm.sign (α := Fin n) _ = s; generalize χ _ = u
   rcases Int.units_eq_one_or s with rfl | rfl <;>
@@ -720,7 +720,7 @@ theorem checkValidCompletionMask_sound {n : ℕ} (σ : EcologySignPattern n) (po
 
 /-- Check that verified propagation `steps` starting from `initMaskEnv n σ` force every `n`-subset
 Plücker basis to take the sign encoded in `posMask`. -/
-def checkStepsDeterminePosMask (n : ℕ) (σ : EcologySignPattern n) (posMask : ℕ)
+@[expose] def checkStepsDeterminePosMask (n : ℕ) (σ : EcologySignPattern n) (posMask : ℕ)
     (steps : List MaskStep) : Bool :=
   match verifyMaskSteps n σ (initMaskEnv n σ) steps with
   | none => false

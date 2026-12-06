@@ -4,12 +4,14 @@
 
 During the formalization of Lucas Åkerstedt, Harald Hultin, and B. L. G. Jonsson, *"An Array
 Decomposition Method for Finite Arrays with Electrically Connected Elements for fast Toeplitz
-Solvers"* (`arXiv:2506.04710v1`, `main.tex`), three minor
-typographical and sign discrepancies were identified between the compiled equations in the preprint
-and the surrounding mathematical derivations, alongside two minor convention/clarification notes
-(Algorithm 2's shared-triangle splitting and the Section III.B admittance normalization). Each
-discrepancy is accompanied below by its exact source location, a compiling Lean counterexample on
-genuine 3D Rao–Wilton–Glisson (RWG) array carriers, and a proved amended statement.
+Solvers"* (`arXiv:2506.04710v1`, `main.tex`), three minor typographical and sign discrepancies were
+identified between the compiled equations in the preprint and the surrounding derivations, together
+with a pseudocode edge-complement discrepancy in Algorithm 2 and a convention note on Section III.B
+admittance normalization. Each discrepancy is accompanied below by its exact source location, a
+compiling Lean counterexample on genuine 3D Rao–Wilton–Glisson (RWG) array carriers, and a proved
+amended statement, while EFIE reciprocity, shared-triangle quadrature splitting, and lossless sparse
+reconstruction are proved unconditionally across all RWG triangle pairs (including overlapping and
+self triangles).
 
 ---
 
@@ -120,18 +122,37 @@ genuine 3D Rao–Wilton–Glisson (RWG) array carriers, and a proved amended sta
 
 ---
 
-### 4. Algorithm 2 Shared-Triangle Splitting and Section III.B Admittance Normalization
+### 4. Algorithm 2 Shared-Triangle Splitting, EFIE Kernel Integrability, and Conventions
 
-- **Algorithm 2 (`algo:partitioningAlgo`, Section II.A, lines 451–506)**: The pseudocode in
-  Algorithm 2 literally writes edge-subset complements $m \in [1, N_i] \setminus \mathcal{I}$,
-  $n \in [1, N_j] \setminus \mathcal{J}$ for the regular block $Z''_{ij}$, which would omit cross
-  pairs $(m \in \mathcal{I}, n \notin \mathcal{J})$ and $(m \notin \mathcal{I}, n \in \mathcal{J})$.
-  In accordance with the surrounding prose in Section II.A, [`SubdomainPartition.lean`](Papers/arxiv_2506_04710/SubdomainPartition.lean)
-  splits the four supporting-triangle-pair integrals (`sharedTriPairBlock` + `regularTriPairBlock`)
-  so that $Z'_{ij} + Z''_{ij} = Z_{ij}$ holds identically (`sharedTriPairBlock_add_regularTriPairBlock`,
-  `assembleZPartUpper_eq_scrambledMatrix`). The overlapping-triangle witness
-  `twoSubdomainPart_assembleZPartUpper_eq_scrambledMatrix` retains the product-support
-  integrability hypothesis `hInt` explicitly.
+- **Algorithm 2 (`algo:partitioningAlgo`, Section II.A, lines 451–506)**: Lines 10–12 of the
+  Algorithm 2 pseudocode (lines 481–488) literally partition at the edge-subset level
+  $(m \in \mathcal{I}, n \in \mathcal{J})$ vs. $(m \in [1, N_i] \setminus \mathcal{I},
+  n \in [1, N_j] \setminus \mathcal{J})$ for $Z'_{ij}$ and $Z''_{ij}$, which drops nonzero cross
+  pairs $(m \notin \mathcal{I}, n \in \mathcal{J})$ and $(m \in \mathcal{I}, n \notin \mathcal{J})$
+  when $\emptyset \subsetneq \mathcal{I} \subsetneq [1, N_i]$ or
+  $\emptyset \subsetneq \mathcal{J} \subsetneq [1, N_j]$
+  ([`literalAlgo2_missing_cross_entry`](Papers/arxiv_2506_04710/SubdomainPartition.lean)). The
+  3D RWG counterexample
+  [`errata_algo2_literal_complement_counterexample`](Papers/arxiv_2506_04710/ErrataFarFieldAndWitness.lean)
+  on [`algo2CounterMesh`](Papers/arxiv_2506_04710/ErrataFarFieldAndWitness.lean) /
+  [`algo2CounterPart`](Papers/arxiv_2506_04710/ErrataFarFieldAndWitness.lean) shows that the literal
+  complement sum yields `0` at `(1, 0)` while $\operatorname{Im}(Z_{1, 0}) < -10^{-4}$.
+  Following the surrounding Section II.A prose (lines 370–379),
+  [`SubdomainPartition.lean`](Papers/arxiv_2506_04710/SubdomainPartition.lean) splits over the
+  supporting triangle pairs (`sharedTriPairBlock` + `regularTriPairBlock`) so that
+  $Z'_{ij} + Z''_{ij} = Z_{ij}$ holds identically and unconditionally
+  (`sharedTriPairBlock_add_regularTriPairBlock`, `assembleZPartUpper_eq_scrambledMatrix`,
+  `twoSubdomainPart_assembleZPartUpper_eq_scrambledMatrix`).
+- **Unconditional EFIE kernel integrability and polarization conjugation**:
+  [`integrableOn_efieKernel`](Papers/arxiv_2506_04710/EFIE.lean) proves $1/\lVert \bm{r} - \bm{r}'
+  \rVert$ surface-product integrability for all pairs of 3D RWG triangles (including overlapping and
+  self triangles), discharging Fubini reciprocity (`efieImpedance_symm`), triangle-pair splitting
+  (`efieImpedance_eq_sum_triPairs`), upper-triangular assembly, and lossless reconstruction
+  (`reconstructZPart_eq`) unconditionally. Moreover,
+  [`farFieldPolarization`](Papers/arxiv_2506_04710/LinearSolverAndPhysics.lean) and
+  [`basisFarFieldTensor`](Papers/arxiv_2506_04710/LinearSolverAndPhysics.lean) project against the
+  complex-conjugated polarization vector $\hat{\bm{e}}_\tau^*$ (`dotProduct (star eTau) ...`) in
+  accordance with Eqs. (24) and (26).
 - **Admittance normalization (Section III.B, lines 1306–1311)**: [`admittanceMatrix`](Papers/arxiv_2506_04710/LinearSolverAndPhysics.lean)
   faithfully transcribes the paper's literal formula $Y = L \hat{I} L$ with
   $L = \mathrm{diag}(1 / \ell_{i_k})$ (which assumes unscaled-by-$\ell_n$ basis normalization
@@ -156,15 +177,15 @@ This directory provides a formalization in Lean 4 (`v4.36.0`) of the Array Decom
 ### Scope of Formalization
 
 - **Formalized in full mathematical generality**:
-  - Three-dimensional Euclidean triangle geometry (`Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 3))`), 2D Euclidean Hausdorff surface measure (`μHE[2]`), RWG edge basis functions $\bm{f}_n(\bm{r})$, surface divergence $\nabla_S \cdot \bm{f}_n(\bm{r})$, zero net surface charge ($\int_{T_n} \nabla_S \cdot \bm{f}_n\,\mathrm{d}S = 0$), free-space Helmholtz Green's function $G(\bm{r}, \bm{r}')$, Electric Field Integral Equation (EFIE) Method of Moments (MoM) impedance matrix $Z$, exact spatial translation invariance, complex transpose reciprocity ($Z^T = Z$), and four-term supporting-triangle quadrature decomposition (Section II, eqs. (1)–(3)).
+  - Three-dimensional Euclidean triangle geometry (`Affine.Triangle ℝ (EuclideanSpace ℝ (Fin 3))`), 2D Euclidean Hausdorff surface measure (`μHE[2]`), RWG edge basis functions $\bm{f}_n(\bm{r})$, surface divergence $\nabla_S \cdot \bm{f}_n(\bm{r})$, zero net surface charge ($\int_{T_n} \nabla_S \cdot \bm{f}_n\,\mathrm{d}S = 0$), free-space Helmholtz Green's function $G(\bm{r}, \bm{r}')$, unconditional 2D $1/\lVert \bm{r} - \bm{r}' \rVert$ kernel integrability (`integrableOn_efieKernel`), Electric Field Integral Equation (EFIE) Method of Moments (MoM) impedance matrix $Z$, exact spatial translation invariance, complex transpose reciprocity ($Z^T = Z$), and four-term supporting-triangle quadrature decomposition (Section II, eqs. (1)–(3)).
   - Edge-based subdomain partitioning ($\mathcal{E}_1, \dots, \mathcal{E}_P$), translation permutation $\mathcal{P}$, intrinsic plus/minus triangle indexing ($\widehat{\mathcal{T}}_i^\pm$, Algorithm 1), scrambled impedance matrix $Z^{\mathrm{part}} = P^T Z P$, and upper-triangular shared-triangle quadrature splitting ($Z_{ij} = Z'_{ij} + Z''_{ij}$, Algorithm 2) (Section II.A, eqs. (4)–(7)).
   - Nine-component array template, total part count $P_N = N_x N_y + 2 N_x + 2 N_y + 4 = (N_x + 2)(N_y + 2)$, part ordering (`5, 2, 8, 6, 4, 3, 9, 1, 7`), grid bijection, integer row/column/component matrix $M$, 3D spatial offset matrix $R_{\mathrm{offset}}$, the $9 \times 6$ shared-triangle side activity table $\mathcal{T}^{\mathrm{Shared}}$ across horizontal, vertical, and north-west diagonal adjacencies, and periodic internal-border matching (Section II.B, eqs. (8)–(10)).
   - Block decomposition $Z^{\mathrm{part}} = \begin{bmatrix} A & B^T \\ B & C \end{bmatrix}$, two-level block Toeplitz structure of $A = A^{[2]}$, single-level block Toeplitz structure of $B_1, B_2$ and $B_3, B_4$ panels and of $C_{11}, C_{21}, C_{22}, C_{33}, C_{43}, C_{44}$, compressed sparse storage dictionary (`SparseADMStorage`), and lossless entrywise reconstruction of $Z^{\mathrm{part}}$ (Section II.C, eqs. (11)–(18)).
   - Exact memory formulas $\mathrm{MEM}_A$, $\mathrm{MEM}_B$, $\mathrm{MEM}_C$, symmetric margin/corner specialization $\mathrm{MEM}(N_x, N_y)$, ordering $\mathrm{MEM}_{\mathrm{sparse}} \le \mathrm{MEM}_{\mathrm{semi\text{-}sparse}} \le \mathrm{MEM}_{\mathrm{full}}$, and asymptotic $\mathcal{O}(N_x N_y e_E^2)$ scaling (Section II.C, Section III.D, Appendix A, eqs. (19), (29)–(31)).
-  - Block Schur complement linear system reduction ($I_1 = U - F I_2$, $I_2 = -(C - BF)^{-1} B U$), far-field radiation integral and nine-component spatial Fourier tensor contraction (including Ludwig's third co/cross-polarization unit vectors), continuous surface-current summation across shared triangles, multiport admittance ($Y = L \hat{I} L$), port impedance ($Z_{\mathrm{port}} = Y^{-1}$), Kurokawa power-wave scattering matrix $S$, total active reflection coefficient ($\Gamma_a^t$), and two-level block Toeplitz mutual coupling between displaced arrays with matched cell pitches (Sections II.D–II.F, III.A–III.C, eqs. (20)–(28)).
-  - Compiling counterexamples on genuine 3D RWG carriers and amended statements for three statement discrepancies in `arXiv:2506.04710v1` (see `## Formalization Notes`), together with a joint intended-domain non-vacuity witness (`intendedDomain_joint_witness`).
+  - Block Schur complement linear system reduction ($I_1 = U - F I_2$, $I_2 = -(C - BF)^{-1} B U$), far-field radiation integral and nine-component spatial Fourier tensor contraction (including Ludwig's third co/cross-polarization unit vectors and complex-conjugated projection $\hat{\bm{e}}_\tau^*$), continuous surface-current summation across shared triangles, multiport admittance ($Y = L \hat{I} L$), port impedance ($Z_{\mathrm{port}} = Y^{-1}$), Kurokawa power-wave scattering matrix $S$, total active reflection coefficient ($\Gamma_a^t$), and two-level block Toeplitz mutual coupling between displaced arrays with matched cell pitches (Sections II.D–II.F, III.A–III.C, eqs. (20)–(28)).
+  - Compiling counterexamples on genuine 3D RWG carriers and amended statements for four statement/pseudocode discrepancies in `arXiv:2506.04710v1` (see `## Formalization Notes`), together with a joint intended-domain non-vacuity witness (`intendedDomain_joint_witness`).
 - **Outside scope**:
-  - Empirical electromagnetic CAD meshes and plotted numerical curves from Section III (the specific CAD triangulations of the $2 \times 3$ bowtie array, the $9 \times 9$ T-slot loaded dipole and Vivaldi arrays with 36-sample Loewner frequency interpolation, and the $32 \times 32$ body-of-revolution array) are modeled via general 3D RWG surface meshes and instantiated on explicit analytical 3D RWG benchmarks (`unitBowtieRWG`, `twoSubdomainPart`, `bowtieArrayMesh`, `asymArrayMesh`) rather than importing raw external CAD mesh files.
+  - Empirical electromagnetic CAD meshes and plotted numerical curves from Section III (the specific CAD triangulations of the $2 \times 3$ bowtie array, the $9 \times 9$ T-slot loaded dipole and Vivaldi arrays with 36-sample Loewner frequency interpolation, and the $32 \times 32$ body-of-revolution array) are modeled via general 3D RWG surface meshes and instantiated on explicit analytical 3D RWG benchmarks (`unitBowtieRWG`, `twoSubdomainPart`, `bowtieArrayMesh`, `asymArrayMesh`, `algo2CounterMesh`) rather than importing raw external CAD mesh files.
 
 ---
 
@@ -172,15 +193,14 @@ This directory provides a formalization in Lean 4 (`v4.36.0`) of the Array Decom
 
 | Module | Paper Sections & Equations | Key Formalized Contents |
 |:--- |:--- |:--- |
-| [`Papers/arxiv-2506.04710.lean`](Papers/arxiv_2506_04710/) | Umbrella export | Re-exports all eleven formalization modules in `Papers.arxiv_2506_04710`. |
-| [`EFIE.lean`](Papers/arxiv_2506_04710/EFIE.lean) | Section II, eqs. (1)–(3) | `Point3`, `Tri3`, `RWGElement`, zero net charge (`integral_div_eq_zero`), `helmholtzGreen`, `efieImpedance`, translation invariance (`efieImpedance_translate`), transpose reciprocity (`efieImpedance_symm`), triangle-pair split, `unitBowtieRWG`. |
-| [`SubdomainPartition.lean`](Papers/arxiv_2506_04710/SubdomainPartition.lean) | Section II.A, eqs. (4)–(7), Algs. 1–2 | `RWGMesh`, `SubdomainPartition`, `translationEquiv`, `computeIntrinsicPlus`/`Minus`, `algoPlusMinusLoop`, `scrambledMatrix`, `sharedTriPairBlock`, `assembleZPartUpper_eq_scrambledMatrix`. |
+| [`EFIE.lean`](Papers/arxiv_2506_04710/EFIE.lean) | Section II, eqs. (1)–(3) | `Point3`, `Tri3`, `RWGElement`, zero net charge (`integral_div_eq_zero`), `helmholtzGreen`, unconditional kernel integrability (`integrableOn_efieKernel`), `efieImpedance`, translation invariance (`efieImpedance_translate`), transpose reciprocity (`efieImpedance_symm`), triangle-pair split, `unitBowtieRWG`. |
+| [`SubdomainPartition.lean`](Papers/arxiv_2506_04710/SubdomainPartition.lean) | Section II.A, eqs. (4)–(7), Algs. 1–2 | `RWGMesh`, `SubdomainPartition`, `translationEquiv`, `computeIntrinsicPlus`/`Minus`, `algoPlusMinusLoop`, `scrambledMatrix`, `sharedTriPairBlock`, `assembleZPartUpper_eq_scrambledMatrix`, `literalAlgo2_missing_cross_entry`. |
 | [`ArrayGeometry.lean`](Papers/arxiv_2506_04710/ArrayGeometry.lean) | Section II.B–C, eqs. (8)–(10), Figs. 2–7 | `templateGridEquiv`, `componentOrder`, `totalParts_eq_mul`, `ArrayPartBlock`, `partIndexEquiv`, `partGridEquiv`, `rowColCompMatrix`, `partOffset`, `SharedSide`, `sharedSideActive`, `periodicBorder_match_horizontal`/`vertical`, `benchmark_4x6_parts`. |
 | [`MemoryScaling.lean`](Papers/arxiv_2506_04710/MemoryScaling.lean) | Section II.C, III.D, App. A, eqs. (19), (29)–(31) | `memA`, `memB`, `memC`, `memTotal`, `memTotal_symmEdgeCounts`, `memTotal_le_memSemiSparse`, `memSemiSparse_le_memFull`, `memTotal_symmEdgeCounts_le`, `memTotal_isBigO`. |
 | [`BlockToeplitzStructure.lean`](Papers/arxiv_2506_04710/BlockToeplitzStructure.lean) | Section II.C, eqs. (12)–(18), Figs. 8–10 | `NineComponentArrayMesh`, `partSubmatrix_eq_of_gridDiff_eq`, two-level `IsBlockToeplitz` of `blockA`, `IsBlockToeplitz` of `blockB1..4` and `C11..C44`, exact generator formulas. |
-| [`SparseReconstruction.lean`](Papers/arxiv_2506_04710/SparseReconstruction.lean) | Section II.C, App. A, eq. (11) | `ZPart_eq_fromBlocks`, `SparseADMStorage`, `sparseADMStorage_entryCount_eq_memTotal`, `reconstructZPart_eq`, `bowtieArrayMesh_reconstructZPart_eq`. |
+| [`SparseReconstruction.lean`](Papers/arxiv_2506_04710/SparseReconstruction.lean) | Section II.C, App. A, eqs. (11), (29)–(31) | `ZPart_eq_fromBlocks`, `SparseADMStorage`, `sparseADMStorage_entryCount_eq_memTotal`, `reconstructZPart_eq`, `bowtieArrayMesh_reconstructZPart_eq`. |
 | [`LinearSolverAndPhysics.lean`](Papers/arxiv_2506_04710/LinearSolverAndPhysics.lean) | Sections II.D–F, III.A–C, eqs. (20)–(28) | `schur_block_solve`, `scatteredFarField_eq_farFieldVector`, `farFieldPolarization_tensorContraction`, `ludwig3_orthonormal`, `farFieldPolarization_ludwig3`, `sum_partSurfaceCurrent_eq_global`, `scatteringMatrix`, `tarc`, `isBlockToeplitz_dualArrayCoupling`. |
 | [`AsymBowtieGeometry.lean`](Papers/arxiv_2506_04710/AsymBowtieGeometry.lean) | Section II.C & II.E witness carrier | `asymBowtieRWG`, norm/divergence estimates, `asymArrayMesh`, `asymArrayMesh_disjoint`, `asymArrayMesh_reconstructZPart_eq`. |
 | [`AsymBowtieEFIEBounds.lean`](Papers/arxiv_2506_04710/AsymBowtieEFIEBounds.lean) | Section II.C EFIE estimates | `asymBowtie_z10_1_norm_lt` and `asymBowtie_z9_1_im_lt` surface-integral bounds. |
 | [`ErrataToeplitzB.lean`](Papers/arxiv_2506_04710/ErrataToeplitzB.lean) | Section II.C, eqs. (14)–(15) | Counterexamples (`errata_submatrixB12_counterexample`, `errata_submatrixB34_counterexample`) and amended theorems (`repaired_submatrixB12_statement`, `repaired_submatrixB34_statement`). |
-| [`ErrataFarFieldAndWitness.lean`](Papers/arxiv_2506_04710/ErrataFarFieldAndWitness.lean) | Section II.E, eqs. (22)–(24) & witness | Counterexample (`errata_efieldFF_sign_counterexample`), amended theorem (`repaired_efieldFF_consistent`), and `intendedDomain_joint_witness`. |
+| [`ErrataFarFieldAndWitness.lean`](Papers/arxiv_2506_04710/ErrataFarFieldAndWitness.lean) | Section II.A, II.E, eqs. (22)–(24) & witness | Counterexamples (`errata_efieldFF_sign_counterexample`, `errata_algo2_literal_complement_counterexample`), amended theorem (`repaired_efieldFF_consistent`), and `intendedDomain_joint_witness`. |

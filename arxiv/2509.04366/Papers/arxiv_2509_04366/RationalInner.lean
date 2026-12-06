@@ -66,15 +66,15 @@ bounds, and the algebraic properties of the Knese and twisted-Knese symbols.
 * `main.tex` (`arXiv:2509.04366`):
   - Section 1 (`Introduction`, lines 35–39): torus reflection properties, Rudin's inequality, and
     the Knese rational inner function.
-  - Section 2 (`Statement and proof of the main result`, Lemma 2.2 `\label{zeroset}` lines 53–59,
-    Remark 2.3 lines 60–62, Theorem 2.5 `\label{bounded}` lines 72–82): level-set zero loci,
+  - Section 2 (`Statement and proof of the main result`, Lemma 2.2 at lines 53–59,
+    Remark 2.3 at lines 60–62, Theorem 2.5 at lines 72–82): level-set zero loci,
     non-constancy for finite/singleton torus zero loci, and boundary-distance bounds.
   - Section 3 (`Comments`, lines 104–108): sum-of-squares identity for $2 - z_1 - z_2$ and the
     twisted-Knese family $p_{A, B}(z_1, z_2) = 2 - A z_1 - B z_2$.
 
 ## Formalization Notes
 
-* Lemma 2.2 (`\label{zeroset}`, `main.tex` lines 53–55) states that for every polynomial $p$
+* Lemma 2.2 (`main.tex` lines 53–55) states that for every polynomial $p$
   stable on $\mathbb{D}^2$ vanishing at some $\tau \in \mathbb{T}^2$ and every
   $\zeta \in \mathbb{T}$, $\mathcal{Z}(\widetilde{p} - \zeta p) \cap \mathbb{D}^2 = \varnothing$.
   Without excluding unimodular-constant quotients $\widetilde{p}/p \equiv \zeta_0$, the bidegree
@@ -146,197 +146,15 @@ private theorem tendsto_radSeq : Tendsto radSeq atTop (𝓝 1) := by
   rw [sub_zero] at hsub
   exact hsub
 
-private def scalePoly (r : ℂ) (p : MvPolynomial (Fin 2) ℂ) : MvPolynomial (Fin 2) ℂ :=
-  ∑ d ∈ p.support, MvPolynomial.monomial d (p.coeff d * r ^ (d 0 + d 1))
-
-private theorem coeff_scalePoly (r : ℂ) (p : MvPolynomial (Fin 2) ℂ) (d : Fin 2 →₀ ℕ) :
-    (scalePoly r p).coeff d = p.coeff d * r ^ (d 0 + d 1) := by
-  classical
-  simp only [scalePoly, MvPolynomial.coeff_sum, MvPolynomial.coeff_monomial]
-  by_cases hd : d ∈ p.support
-  · rw [Finset.sum_eq_single d]
-    · simp
-    · intro b _ hbd
-      exact ite_eq_right_iff.mpr fun h ↦ absurd h hbd
-    · intro hnot
-      exact absurd hd hnot
-  · rw [MvPolynomial.mem_support_iff, not_not] at hd
-    rw [hd, zero_mul, Finset.sum_eq_zero]
-    intro b hb
-    have hbd : b ≠ d := fun h ↦ MvPolynomial.mem_support_iff.mp hb (h ▸ hd)
-    exact ite_eq_right_iff.mpr fun h ↦ absurd h hbd
-
-private theorem support_scalePoly_of_ne_zero {r : ℂ} (hr : r ≠ 0) (p : MvPolynomial (Fin 2) ℂ) :
-    (scalePoly r p).support = p.support := by
-  ext d
-  simp [MvPolynomial.mem_support_iff, coeff_scalePoly, pow_ne_zero _ hr]
-
-private theorem degreeOf_scalePoly_of_ne_zero {r : ℂ} (hr : r ≠ 0) (p : MvPolynomial (Fin 2) ℂ)
-    (i : Fin 2) : (scalePoly r p).degreeOf i = p.degreeOf i := by
-  simp [MvPolynomial.degreeOf_eq_sup, support_scalePoly_of_ne_zero hr]
-
-private theorem evalPair_scalePoly (r : ℂ) (p : MvPolynomial (Fin 2) ℂ) (w : ℂ × ℂ) :
-    evalPair (scalePoly r p) w = evalPair p (r * w.1, r * w.2) := by
-  rw [scalePoly, evalPair_def, map_sum]
-  conv_rhs => rw [evalPair_def, MvPolynomial.eval_eq']
-  refine Finset.sum_congr rfl fun d _ ↦ ?_
-  rw [← evalPair_def, evalPair_monomial, Fin.prod_univ_two]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, pow_add, mul_pow]
-  ring
-
-private theorem norm_le_on_closedBall_of_sphere_bound {g : ℂ → ℂ}
-    (hdiff : ∀ u ∈ closedBall (0 : ℂ) 1, DifferentiableAt ℂ g u) {C : ℝ}
-    (hbd : ∀ u ∈ sphere (0 : ℂ) 1, ‖g u‖ ≤ C) {w : ℂ} (hw : w ∈ closedBall (0 : ℂ) 1) :
-    ‖g w‖ ≤ C := by
-  have hdc : DiffContOnCl ℂ g (ball (0 : ℂ) 1) := by
-    refine ⟨fun u hu ↦ (hdiff u (ball_subset_closedBall hu)).differentiableWithinAt, ?_⟩
-    rw [closure_ball (0 : ℂ) one_ne_zero]
-    exact fun u hu ↦ (hdiff u hu).continuousAt.continuousWithinAt
-  have hfr : ∀ u ∈ frontier (ball (0 : ℂ) 1), ‖g u‖ ≤ C := by
-    rw [frontier_ball (0 : ℂ) one_ne_zero]
-    exact hbd
-  have hcl : w ∈ closure (ball (0 : ℂ) 1) := by
-    rwa [closure_ball (0 : ℂ) one_ne_zero]
-  exact Complex.norm_le_of_forall_mem_frontier_norm_le isBounded_ball hdc hfr hcl
-
-private theorem exists_mem_distinguishedBoundary_evalPair_ne_zero {p : MvPolynomial (Fin 2) ℂ}
-    (hp : IsStableOnBidisc p) :
-    ∃ ζ ∈ Complex.distinguishedBoundary, evalPair p ζ ≠ 0 := by
-  by_contra h
-  push Not at h
-  have hs1 : ∀ w₂ ∈ sphere (0 : ℂ) 1, ‖evalPair p (0, w₂)‖ ≤ 0 := by
-    intro w₂ hw₂
-    refine norm_le_on_closedBall_of_sphere_bound (g := fun u ↦ evalPair p (u, w₂))
-      (fun u _ ↦ ((differentiable_evalPair p).comp
-        (differentiable_id.prodMk (differentiable_const w₂))).differentiableAt)
-      (fun u hu ↦ ?_) (mem_closedBall_self zero_le_one)
-    have hmem : (u, w₂) ∈ Complex.distinguishedBoundary := by
-      rw [Complex.distinguishedBoundary_def]
-      exact ⟨hu, hw₂⟩
-    simp [h (u, w₂) hmem]
-  have hs2 : ‖evalPair p (0, 0)‖ ≤ 0 :=
-    norm_le_on_closedBall_of_sphere_bound (g := fun u ↦ evalPair p (0, u))
-      (fun u _ ↦ ((differentiable_evalPair p).comp
-        ((differentiable_const (0 : ℂ)).prodMk differentiable_id)).differentiableAt)
-      hs1 (mem_closedBall_self zero_le_one)
-  have h0 : evalPair p (0, 0) = 0 := norm_le_zero_iff.mp hs2
-  exact isStableOnBidisc_def p |>.mp hp (0, 0) (by simp) h0
-
 /-- Rudin's reflection inequality: for every polynomial `p` stable on `Complex.bidisc` and every
 `z ∈ Complex.bidisc`, `‖evalPair (reflectPoly p) z‖ ≤ ‖evalPair p z‖`. -/
 theorem norm_reflectPoly_le_of_isStableOnBidisc {p : MvPolynomial (Fin 2) ℂ}
     (hp : IsStableOnBidisc p) {z : ℂ × ℂ} (hz : z ∈ Complex.bidisc) :
     ‖evalPair (reflectPoly p) z‖ ≤ ‖evalPair p z‖ := by
-  have hz_cl : z.1 ∈ closedBall (0 : ℂ) 1 ∧ z.2 ∈ closedBall (0 : ℂ) 1 := by
-    rw [Complex.mem_bidisc_iff] at hz
-    simp [hz.1.le, hz.2.le]
-  have hstep : ∀ k : ℕ,
-      ‖evalPair (reflectPoly (scalePoly (radSeq k : ℂ) p)) z‖ ≤
-        ‖evalPair (scalePoly (radSeq k : ℂ) p) z‖ := by
-    intro k
-    let r : ℝ := radSeq k
-    have hr0 : 0 < r := radSeq_pos k
-    have hr1 : r < 1 := radSeq_lt_one k
-    let pr := scalePoly (r : ℂ) p
-    have hpr_nz : ∀ w : ℂ × ℂ, w.1 ∈ closedBall (0 : ℂ) 1 → w.2 ∈ closedBall (0 : ℂ) 1 →
-        evalPair pr w ≠ 0 := by
-      intro w hw1 hw2
-      rw [evalPair_scalePoly]
-      have h1 : ‖(r : ℂ) * w.1‖ < 1 := by
-        rw [norm_mul, Complex.norm_of_nonneg hr0.le]
-        exact (mul_le_of_le_one_right hr0.le (mem_closedBall_zero_iff.mp hw1)).trans_lt hr1
-      have h2 : ‖(r : ℂ) * w.2‖ < 1 := by
-        rw [norm_mul, Complex.norm_of_nonneg hr0.le]
-        exact (mul_le_of_le_one_right hr0.le (mem_closedBall_zero_iff.mp hw2)).trans_lt hr1
-      exact isStableOnBidisc_iff p |>.mp hp _ h1 h2
-    have hslice1 : ∀ w₁ ∈ closedBall (0 : ℂ) 1, ∀ w₂ ∈ sphere (0 : ℂ) 1,
-        ‖rifFun pr (w₁, w₂)‖ ≤ 1 := by
-      intro w₁ hw₁ w₂ hw₂
-      refine norm_le_on_closedBall_of_sphere_bound (g := fun u ↦ rifFun pr (u, w₂))
-        (fun u hu ↦ ?_) (fun u hu ↦ ?_) hw₁
-      · have hfun : (fun x ↦ rifFun pr (x, w₂)) =
-            fun x ↦ evalPair (reflectPoly pr) (x, w₂) / evalPair pr (x, w₂) :=
-          funext fun x ↦ rifFun_def pr (x, w₂)
-        rw [hfun]
-        exact (((differentiable_evalPair (reflectPoly pr)).comp
-            (differentiable_id.prodMk (differentiable_const w₂))).differentiableAt).div
-          (((differentiable_evalPair pr).comp
-            (differentiable_id.prodMk (differentiable_const w₂))).differentiableAt)
-          (hpr_nz (u, w₂) hu (sphere_subset_closedBall hw₂))
-      · have hdb : (u, w₂) ∈ Complex.distinguishedBoundary := by
-          rw [Complex.distinguishedBoundary_def]
-          exact ⟨hu, hw₂⟩
-        rw [norm_rifFun_of_mem_distinguishedBoundary hdb
-          (hpr_nz (u, w₂) (sphere_subset_closedBall hu) (sphere_subset_closedBall hw₂))]
-    have hslice2 : ‖rifFun pr z‖ ≤ 1 := by
-      refine norm_le_on_closedBall_of_sphere_bound (g := fun u ↦ rifFun pr (z.1, u))
-        (fun u hu ↦ ?_) (hslice1 z.1 hz_cl.1) hz_cl.2
-      have hfun : (fun x ↦ rifFun pr (z.1, x)) =
-          fun x ↦ evalPair (reflectPoly pr) (z.1, x) / evalPair pr (z.1, x) :=
-        funext fun x ↦ rifFun_def pr (z.1, x)
-      rw [hfun]
-      exact (((differentiable_evalPair (reflectPoly pr)).comp
-          ((differentiable_const z.1).prodMk differentiable_id)).differentiableAt).div
-        (((differentiable_evalPair pr).comp
-          ((differentiable_const z.1).prodMk differentiable_id)).differentiableAt)
-        (hpr_nz (z.1, u) hz_cl.1 hu)
-    rw [rifFun_def, norm_div, div_le_one (norm_pos_iff.mpr (hpr_nz z hz_cl.1 hz_cl.2))] at hslice2
-    exact hslice2
-  have htend_c : Tendsto (fun k : ℕ ↦ (radSeq k : ℂ)) atTop (𝓝 1) := by
-    have hc : Tendsto (fun k : ℕ ↦ ((radSeq k : ℝ) : ℂ)) atTop (𝓝 ((1 : ℝ) : ℂ)) :=
-      Complex.continuous_ofReal.continuousAt.tendsto.comp tendsto_radSeq
-    simpa using hc
-  have htend_rhs :
-      Tendsto (fun k : ℕ ↦ ‖evalPair (scalePoly (radSeq k : ℂ) p) z‖) atTop
-        (𝓝 ‖evalPair p z‖) := by
-    simp only [evalPair_scalePoly]
-    have hpair : Tendsto (fun k : ℕ ↦ ((radSeq k : ℂ) * z.1, (radSeq k : ℂ) * z.2)) atTop
-        (𝓝 z) := by
-      have h1 : Tendsto (fun k : ℕ ↦ (radSeq k : ℂ) * z.1) atTop (𝓝 z.1) := by
-        simpa using htend_c.mul tendsto_const_nhds
-      have h2 : Tendsto (fun k : ℕ ↦ (radSeq k : ℂ) * z.2) atTop (𝓝 z.2) := by
-        simpa using htend_c.mul tendsto_const_nhds
-      simpa using h1.prodMk_nhds h2
-    exact ((continuous_evalPair p).tendsto z).comp hpair |>.norm
-  have htend_lhs :
-      Tendsto (fun k : ℕ ↦ ‖evalPair (reflectPoly (scalePoly (radSeq k : ℂ) p)) z‖) atTop
-        (𝓝 ‖evalPair (reflectPoly p) z‖) := by
-    have hsum_eq : ∀ k : ℕ,
-        evalPair (reflectPoly (scalePoly (radSeq k : ℂ) p)) z =
-          ∑ d ∈ p.support,
-            (starRingEnd ℂ) (p.coeff d * (radSeq k : ℂ) ^ (d 0 + d 1)) *
-              z.1 ^ (p.degreeOf 0 - d 0) * z.2 ^ (p.degreeOf 1 - d 1) := by
-      intro k
-      have hr_ne : (radSeq k : ℂ) ≠ 0 :=
-        Complex.ofReal_ne_zero.mpr (radSeq_pos k).ne'
-      rw [reflectPoly_def, degreeOf_scalePoly_of_ne_zero hr_ne,
-        degreeOf_scalePoly_of_ne_zero hr_ne, reflectPolyAt_def,
-        support_scalePoly_of_ne_zero hr_ne, evalPair_def, map_sum]
-      refine Finset.sum_congr rfl fun d _ ↦ ?_
-      rw [← evalPair_def, evalPair_monomial, coeff_scalePoly]
-      simp
-    have htarget :
-        evalPair (reflectPoly p) z =
-          ∑ d ∈ p.support,
-            (starRingEnd ℂ) (p.coeff d) *
-              z.1 ^ (p.degreeOf 0 - d 0) * z.2 ^ (p.degreeOf 1 - d 1) := by
-      rw [reflectPoly_def, reflectPolyAt_def, evalPair_def, map_sum]
-      refine Finset.sum_congr rfl fun d _ ↦ ?_
-      rw [← evalPair_def, evalPair_monomial]
-      simp
-    simp only [hsum_eq, htarget]
-    refine (tendsto_finsetSum p.support fun d _ ↦ ?_).norm
-    have hpow : Tendsto (fun k : ℕ ↦ (radSeq k : ℂ) ^ (d 0 + d 1)) atTop (𝓝 1) := by
-      simpa using htend_c.pow (d 0 + d 1)
-    have hconj : Tendsto
-        (fun k : ℕ ↦ (starRingEnd ℂ) (p.coeff d * (radSeq k : ℂ) ^ (d 0 + d 1)))
-        atTop (𝓝 ((starRingEnd ℂ) (p.coeff d))) := by
-      have hm : Tendsto (fun k : ℕ ↦ p.coeff d * (radSeq k : ℂ) ^ (d 0 + d 1)) atTop
-          (𝓝 (p.coeff d)) := by
-        simpa using tendsto_const_nhds.mul hpow
-      exact Complex.continuous_conj.continuousAt.tendsto.comp hm
-    exact (hconj.mul tendsto_const_nhds).mul tendsto_const_nhds
-  exact le_of_tendsto_of_tendsto htend_lhs htend_rhs (Filter.Eventually.of_forall hstep)
+  rw [Complex.mem_bidisc_iff] at hz
+  have hz' : ∀ i : Fin 2, ‖(![z.1, z.2] : Fin 2 → ℂ) i‖ ≤ 1 :=
+    Fin.forall_fin_two.mpr ⟨hz.1.le, hz.2.le⟩
+  simpa only [evalPair_def] using hp.norm_eval_reflection_le hz'
 
 /-- If `p` is stable on `Complex.bidisc`, then `‖rifFun p z‖ ≤ 1` for all `z ∈ Complex.bidisc`. -/
 theorem norm_rifFun_le_one {p : MvPolynomial (Fin 2) ℂ} (hp : IsStableOnBidisc p) {z : ℂ × ℂ}
@@ -409,10 +227,8 @@ theorem mapsTo_rifFun_ball_or_exists_unimodular_const {p : MvPolynomial (Fin 2) 
 
 /-- If `p` is stable on `Complex.bidisc`, then `reflectPoly p` is nonzero. -/
 theorem reflectPoly_ne_zero {p : MvPolynomial (Fin 2) ℂ} (hp : IsStableOnBidisc p) :
-    reflectPoly p ≠ 0 := by
-  obtain ⟨ζ, hζ, hpζ⟩ := exists_mem_distinguishedBoundary_evalPair_ne_zero hp
-  intro h0
-  exact hpζ ((evalPair_reflectPoly_eq_zero_iff hζ).mp (by simp [h0]))
+    reflectPoly p ≠ 0 :=
+  MvPolynomial.reflection_ne_zero hp.ne_zero
 
 /-- For a polynomial `p` stable on `Complex.bidisc`, `rifFun p` maps `Complex.bidisc` into
 `Metric.ball 0 1` if and only if every unimodular level polynomial `levelPoly p ζ` is nonzero. -/
@@ -452,12 +268,14 @@ theorem mapsTo_rifFun_ball_iff_not_exists_const {p : MvPolynomial (Fin 2) ℂ}
       have hcz := hc z hz
       rw [rifFun_def, div_eq_iff hpz] at hcz
       simpa using hcz
-    obtain ⟨ζ, hζ, hpζ⟩ := exists_mem_distinguishedBoundary_evalPair_ne_zero hp
-    have hnorm_eq : ‖evalPair (reflectPoly p) ζ‖ = ‖evalPair p ζ‖ :=
-      norm_evalPair_reflectPoly_of_mem_distinguishedBoundary p hζ
-    rw [hpoly, evalPair_mul, evalPair_C, norm_mul] at hnorm_eq
+    obtain ⟨θ, hθ⟩ := Complex.exists_polytorus_eval_ne_zero hp.ne_zero
+    let u := polydiscRadialPoint (fun _ ↦ 1) θ
+    have hu : u ∈ Complex.polytorus (Fin 2) := Complex.polydiscRadialPoint_one_mem_polytorus θ
+    have hnorm_eq : ‖MvPolynomial.eval u p.reflection‖ = ‖MvPolynomial.eval u p‖ :=
+      MvPolynomial.norm_eval_reflection_polytorus p hu
+    rw [show p.reflection = reflectPoly p from rfl, hpoly, eval_mul, eval_C, norm_mul] at hnorm_eq
     have hc1 : ‖c‖ = 1 := by
-      have hp_pos : 0 < ‖evalPair p ζ‖ := norm_pos_iff.mpr hpζ
+      have hp_pos : 0 < ‖MvPolynomial.eval u p‖ := norm_pos_iff.mpr hθ
       nlinarith
     have hlt : ‖rifFun p (0, 0)‖ < 1 := mem_ball_zero_iff.mp (hmaps (by simp))
     rw [hc (0, 0) (by simp), hc1] at hlt
@@ -492,6 +310,7 @@ private theorem nonempty_openNonzeroAxes : openNonzeroAxes.Nonempty :=
 
 /-- The bidegree $(1, 1)$ stable polynomial $1 - z_1 z_2$, whose reflection polynomial satisfies
 $\widetilde{p} = -p$. -/
+@[nolint defsWithUnderscore]
 def counterexamplePoly : MvPolynomial (Fin 2) ℂ :=
   1 - MvPolynomial.X 0 * MvPolynomial.X 1
 
@@ -680,6 +499,22 @@ theorem lemma_zeroset {p : MvPolynomial (Fin 2) ℂ} (hp : IsStableOnBidisc p)
       rw [mem_zeroSet_iff, evalPair_levelPoly, hw_eq, sub_self]
     rw [hempty] at hw_mem
     exact hw_mem
+
+/-- Non-constancy formulation of `lemma_zeroset`: if `p` is stable on `Complex.bidisc`, vanishes
+at some point of `Complex.distinguishedBoundary`, and `rifFun p` is not constant on
+`Complex.bidisc`, then for every unimodular `ζ`, `zeroSet (levelPoly p ζ)` is nonempty, misses both
+`Complex.bidisc` and the exterior bidisc, and meets `closure Complex.bidisc` only inside
+`frontier Complex.bidisc`. -/
+theorem lemma_zeroset_of_nonconst {p : MvPolynomial (Fin 2) ℂ} (hp : IsStableOnBidisc p)
+    (hτ : ∃ τ ∈ Complex.distinguishedBoundary, evalPair p τ = 0)
+    (hnonconst : ¬ ∃ c : ℂ, ∀ z ∈ Complex.bidisc, rifFun p z = c)
+    {ζ : ℂ} (hζ : ‖ζ‖ = 1) :
+    zeroSet (levelPoly p ζ) ∩ Complex.bidisc = ∅ ∧
+      zeroSet (levelPoly p ζ) ∩ closure Complex.bidisc ⊆ frontier Complex.bidisc ∧
+      (zeroSet (levelPoly p ζ)).Nonempty ∧
+      zeroSet (levelPoly p ζ) ∩
+        ((Metric.closedBall (0 : ℂ) 1)ᶜ ×ˢ (Metric.closedBall (0 : ℂ) 1)ᶜ) = ∅ :=
+  lemma_zeroset hp hτ ((mapsTo_rifFun_ball_iff_not_exists_const hp).mpr hnonconst) hζ
 
 /-! ### Automatic Non-Constancy and Boundary Structure under Finite Torus Zeros -/
 
@@ -1275,8 +1110,7 @@ theorem bidegree_knesePoly : bidegree knesePoly = (1, 1) := by
 theorem reflectPoly_knesePoly :
     reflectPoly knesePoly =
       2 * MvPolynomial.X 0 * MvPolynomial.X 1 - MvPolynomial.X 0 - MvPolynomial.X 1 := by
-  rw [knesePoly_eq_twistedKnesePoly_one]
-  simpa using reflectPoly_twistedKnesePoly (norm_one (α := ℂ)) (norm_one (α := ℂ))
+  simpa only [map_ofNat] using Complex.reflection_bidiscExampleDenom
 
 /-- Knese's sum-of-squares identity on `ℂ × ℂ`. -/
 theorem knese_sum_of_squares (z : ℂ × ℂ) :
@@ -1288,9 +1122,8 @@ theorem knese_sum_of_squares (z : ℂ × ℂ) :
   ring
 
 /-- `knesePoly` is stable on `Complex.bidisc`. -/
-theorem isStableOnBidisc_knesePoly : IsStableOnBidisc knesePoly := by
-  rw [knesePoly_eq_twistedKnesePoly_one]
-  exact isStableOnBidisc_twistedKnesePoly (norm_one (α := ℂ)) (norm_one (α := ℂ))
+theorem isStableOnBidisc_knesePoly : IsStableOnBidisc knesePoly :=
+  Complex.isStableOnPolydisc_bidiscExampleDenom
 
 /-- `knesePoly` has a unique zero on `Complex.distinguishedBoundary`, namely `(1, 1)`. -/
 theorem unique_torusZero_knesePoly :

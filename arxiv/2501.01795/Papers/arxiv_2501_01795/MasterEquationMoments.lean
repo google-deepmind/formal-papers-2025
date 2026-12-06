@@ -100,7 +100,8 @@ end MomentHelpers
 section MeanProductivityAndDispersion
 
 /-- Exact mean productivity formula `(2.15)` at time `t`. -/
-@[expose] noncomputable def meanProductivityFormula (k : ℝ) (w f₀ : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def meanProductivityFormula (k : ℝ) (w f₀ : ℝ → ℝ) (t : ℝ) : ℝ :=
   tiltedMoment f₀ 1 (k * t) + k⁻¹ * ((∫ z : ℝ, Real.exp (k * t * z) * w z) - ∫ z : ℝ, w z)
 
 theorem meanProductivityFormula_def (k : ℝ) (w f₀ : ℝ → ℝ) (t : ℝ) :
@@ -233,7 +234,8 @@ theorem main_result_emergence_of_autocatalysis {k : ℝ} (hk : 0 < k) {w f₀ : 
   exact ⟨h0, htend, T, hT⟩
 
 /-- Exact dispersion formula `(2.18)` at time `t`. -/
-@[expose] noncomputable def dispersionFormula (k : ℝ) (w f₀ : ℝ → ℝ) (t : ℝ) : ℝ :=
+@[expose, nolint defsWithUnderscore]
+noncomputable def dispersionFormula (k : ℝ) (w f₀ : ℝ → ℝ) (t : ℝ) : ℝ :=
   tiltedVariance f₀ (k * t) +
     k⁻¹ * ((∫ z : ℝ, z * Real.exp (z * k * t) * w z) - ∫ z : ℝ, z * w z)
 
@@ -589,7 +591,8 @@ end MeanProductivityAndDispersion
 section GaussianExample
 
 /-- Gaussian transition kernel `(2.21)`: `w(z) = μ * gaussianDensity β 0 z`. -/
-@[expose] noncomputable def gaussianKernel (μ β z : ℝ) : ℝ := μ * gaussianDensity β 0 z
+@[expose, nolint defsWithUnderscore]
+noncomputable def gaussianKernel (μ β z : ℝ) : ℝ := μ * gaussianDensity β 0 z
 
 theorem gaussianKernel_def (μ β z : ℝ) :
     gaussianKernel μ β z = μ * gaussianDensity β 0 z := rfl

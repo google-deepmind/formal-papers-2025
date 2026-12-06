@@ -20,7 +20,7 @@ public import Papers.arxiv_2507_08397.UnitriangularStructure
 
 This module formalizes Section 3.3.2 (`Paper-AMC2025-nbvan-v6.tex`, lines 641–684) of
 Bich Van Nguyen and Nguyen Cao Manh Thang, *"Representation Theory of $UT_3(\mathbb{F}_3)$ and its
-Applications to Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397`).
+Applications to Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397v1`).
 
 We establish the coordinate criterion for conjugacy in $\mathrm{UT}_3(\mathbb{F}_3)$, explicitly
 list the $11$ conjugacy classes $C_1, \dots, C_{11}$ (three central singletons and eight classes of
@@ -55,7 +55,7 @@ $11$ complex irreducible characters.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_08397
 
@@ -100,6 +100,7 @@ theorem isConj_ut3_zmod3_iff (a b c a' b' c' : ZMod 3) :
 $\mathrm{UT}_3(\mathbb{F}_3)$ in canonical order:
 $I_3, g(0,1,0), g(0,2,0), g(0,0,1), g(0,0,2), g(1,0,0), g(1,0,1), g(1,0,2), g(2,0,0), g(2,0,1),
 g(2,0,2)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3ClassRep : Fin 11 → TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)
   | ⟨0, _⟩ => ut3 0 0 0
   | ⟨1, _⟩ => ut3 0 1 0
@@ -160,6 +161,7 @@ theorem ut3ClassRep_ten : ut3ClassRep 10 = ut3 2 0 2 := by
 /-- The $11$ explicit conjugacy-class finite sets $C_1, \dots, C_{11}$ of
 $\mathrm{UT}_3(\mathbb{F}_3)$: three central singletons $\{g(0, b, 0)\}$ for indices $0, 1, 2$, and
 eight three-element sets $\{g(a, 0, c), g(a, 1, c), g(a, 2, c)\}$ for $(a, c) \neq (0, 0)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3ConjClassFinset :
     Fin 11 → Finset (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3))
   | ⟨0, _⟩ => {ut3 0 0 0}
@@ -303,6 +305,7 @@ theorem card_ut3ConjClassFinset_of_three_le {i : Fin 11} (hi : 3 ≤ i.val) :
 /-- Index in `Fin 11` of the conjugacy class of $g(a, b, c) \in \mathrm{UT}_3(\mathbb{F}_3)$,
 mapping central elements $g(0, b, 0)$ to `0, 1, 2` and non-central elements $g(a, b, c)$ to
 `3 * a.val + c.val + 2`. -/
+@[nolint defsWithUnderscore]
 def ut3ClassIdx (a b c : ZMod 3) : Fin 11 :=
   if a = 0 ∧ c = 0 then
     ⟨b.val, by
@@ -329,6 +332,7 @@ theorem ut3ClassIdx_eq_of_isConj {g h : TauCeti.upperUnitriangularGroup (Fin 3) 
 
 /-- Bijection between `Fin 11` and the conjugacy classes of $\mathrm{UT}_3(\mathbb{F}_3)$ given by
 `i ↦ ConjClasses.mk (ut3ClassRep i)`. -/
+@[nolint defsWithUnderscore]
 noncomputable def ut3ConjClassesEquiv :
     Fin 11 ≃ ConjClasses (TauCeti.upperUnitriangularGroup (Fin 3) (ZMod 3)) where
   toFun i := ConjClasses.mk (ut3ClassRep i)

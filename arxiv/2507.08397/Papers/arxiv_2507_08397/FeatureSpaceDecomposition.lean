@@ -19,7 +19,7 @@ public import Papers.arxiv_2507_08397.RepresentationsAndCharacters
 This module formalizes Section 2.4 (`Paper-AMC2025-nbvan-v6.tex`, lines 317–436) and the isotypic
 feature-space decomposition part of Section 3.1 (lines 442–472) of Bich Van Nguyen and
 Nguyen Cao Manh Thang, *"Representation Theory of $UT_3(\mathbb{F}_3)$ and its Applications to
-Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397`).
+Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397v1`).
 
 ## Main declarations
 
@@ -59,15 +59,15 @@ Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397`).
 ## Source correspondence
 
 * **§2.4 (`Paper-AMC2025-nbvan-v6.tex`, lines 317–436)**:
-  * §2.4.1–§2.4.2 (`\label{gcnn1}`, Propositions 2.19–2.20, eqs. `(2.9)`–`(2.14)`):
+  * §2.4.1–§2.4.2 (Propositions 2.21–2.22, eqs. `(2.9)`–`(2.14)`):
     `planarShift`, `planarChannelConv`, `planarChannelConv_planarShift`, `leftTranslationRep`,
     `groupChannelConv`, `groupChannelConv_leftTranslationRep`.
-  * §2.4.3 (`\label{scnn1}`–`\label{scnn3}`, Definition 2.21, Remark 3, Proposition 2.22,
-    eqs. `(2.15)`–`(2.20)`): `steerableFeatureRep`, `steerableFeatureRep_trivial`,
-    `IsEquivariantFilter`, `isEquivariantFilter_iff_conj_inv`, `steerableConv`,
-    `steerableConv_steerableFeatureRep`, `steerableConvIntertwiner`.
+  * §2.4.3 (Definition 2.23, Remark 2.24, Proposition 2.25, eqs. `(2.15)`–`(2.20)`):
+    `steerableFeatureRep`, `steerableFeatureRep_trivial`, `IsEquivariantFilter`,
+    `isEquivariantFilter_iff_conj_inv`, `steerableConv`, `steerableConv_steerableFeatureRep`,
+    `steerableConvIntertwiner`.
 * **§3.1 (`Paper-AMC2025-nbvan-v6.tex`, lines 442–472)**:
-  * Isotypic decomposition eq. `(3.1)` (`\label{dec}`, lines 446–452):
+  * Isotypic decomposition eq. `(3.1)` (lines 446–452):
     `exists_equiv_directSumPow_irreducibleRepresentation`,
     `multiplicity_eq_finrank_intertwiningMap`,
     `existsUnique_equiv_directSumPow_irreducibleRepresentation`,
@@ -81,7 +81,7 @@ Equivariant Decomposition in Neural Architectures"* (`arXiv:2507.08397`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_08397
 
@@ -95,6 +95,7 @@ variable {R : Type*} [Zero R] {K : ℕ}
 
 /-- Planar shift `(L_t f)(x) = f(x - t)` of a finitely supported `K`-channel 2D feature map on
 `ℤ × ℤ`. -/
+@[nolint defsWithUnderscore]
 def planarShift (t : ℤ × ℤ) (f : (ℤ × ℤ) →₀ (Fin K → R)) : (ℤ × ℤ) →₀ (Fin K → R) :=
   Finsupp.equivMapDomain (Equiv.addRight t) f
 
@@ -115,6 +116,7 @@ variable {R : Type*} [CommSemiring R] {K : ℕ}
 /-- Multi-channel 2D planar convolution / cross-correlation
 `(f ★ ψ)(x) = ∑_{y ∈ ℤ²} ∑_{k : Fin K} f_k(y) ψ_k(y - x)` for a finitely supported input feature
 map `f`. -/
+@[nolint defsWithUnderscore]
 def planarChannelConv (f : (ℤ × ℤ) →₀ (Fin K → R)) (ψ : (ℤ × ℤ) → (Fin K → R)) (x : ℤ × ℤ) : R :=
   f.sum fun y v ↦ ∑ k : Fin K, v k * ψ (y - x) k
 
@@ -151,6 +153,7 @@ section LeftTranslation
 
 /-- **Left-translation representation** `L : G →* (G → V) →ₗ[k] (G → V)` of a group `G` on the
 feature space `G → V`, given by `(L_g f)(h) = f(g⁻¹ * h)`. -/
+@[nolint defsWithUnderscore]
 def leftTranslationRep (k G V : Type*) [Semiring k] [Group G]
     [AddCommMonoid V] [Module k V] : Representation k G (G → V) where
   toFun g := LinearMap.funLeft k V (g⁻¹ * ·)
@@ -179,6 +182,7 @@ variable {k G : Type*} [CommSemiring k] [Group G] [Fintype G] {K : ℕ}
 
 /-- Multi-channel group convolution `(f ★ ψ)(g) = ∑_{h ∈ G} ∑_{c : Fin K} f_c(h) ψ_c(g⁻¹ h)` on a
 finite group `G`. -/
+@[nolint defsWithUnderscore]
 def groupChannelConv (f ψ : G → Fin K → k) (g : G) : k :=
   ∑ h : G, ∑ c : Fin K, f h c * ψ (g⁻¹ * h) c
 
@@ -207,6 +211,7 @@ variable {k G V : Type*} [Semiring k] [Group G] [AddCommMonoid V] [Module k V]
 
 /-- **Steerable feature representation** `ρ̃_V` on the space `G → V` of vector-valued feature maps,
 defined by `(steerableFeatureRep ρ_V g f) h = ρ_V g (f (g⁻¹ * h))`. -/
+@[nolint defsWithUnderscore]
 def steerableFeatureRep (ρ_V : Representation k G V) : Representation k G (G → V) where
   toFun g :=
     { toFun f h := ρ_V g (f (g⁻¹ * h))
@@ -249,6 +254,7 @@ variable {k G V W : Type*} [Semiring k] [Group G]
 
 /-- Equivariance constraint on an operator-valued steerable filter `ψ : G → (V →ₗ[k] W)`: for all
 locations `x : G` and group elements `u : G`, `ψ x ∘ₗ ρ_V u = ρ_W u ∘ₗ ψ x`. -/
+@[nolint defsWithUnderscore]
 def IsEquivariantFilter (ρ_V : Representation k G V) (ρ_W : Representation k G W)
     (ψ : G → (V →ₗ[k] W)) : Prop :=
   ∀ (x u : G), ψ x ∘ₗ ρ_V u = ρ_W u ∘ₗ ψ x
@@ -282,6 +288,7 @@ variable {k G V W : Type*} [Semiring k] [Group G] [Fintype G]
 
 /-- Steerable group convolution `(f ★ ψ)(g) = ∑_{h ∈ G} ψ(g⁻¹ h) (f h)` mapping an input feature
 field `f : G → V` to an output feature field `G → W`. -/
+@[nolint defsWithUnderscore]
 def steerableConv (f : G → V) (ψ : G → (V →ₗ[k] W)) (g : G) : W :=
   ∑ h : G, ψ (g⁻¹ * h) (f h)
 
@@ -310,6 +317,7 @@ theorem steerableConv_steerableFeatureRep {ρ_V : Representation k G V}
 
 /-- Steerable convolution with an equivariant filter `ψ`, bundled as an `IntertwiningMap` from
 `steerableFeatureRep ρ_V` to `steerableFeatureRep ρ_W`. -/
+@[nolint defsWithUnderscore]
 def steerableConvIntertwiner {ρ_V : Representation k G V} {ρ_W : Representation k G W}
     {ψ : G → (V →ₗ[k] W)} (hψ : IsEquivariantFilter ρ_V ρ_W ψ) :
     IntertwiningMap (steerableFeatureRep ρ_V) (steerableFeatureRep ρ_W) where
@@ -522,6 +530,7 @@ variable {k G ι : Type*} [Semiring k] [Group G]
 `e : ρ_V.Equiv (directSumPow μ m)` induces a `G`-equivariant equivalence between the steerable
 feature representation `steerableFeatureRep ρ_V` on `G → V` and the multiplicity-indexed direct sum
 `directSumPow (fun i ↦ steerableFeatureRep (μ i)) m`, sending `f ↦ fun i l g ↦ e (f g) i l`. -/
+@[nolint defsWithUnderscore]
 noncomputable def steerableFeatureRepDirectSumPowEquiv
     (e : ρ_V.Equiv (directSumPow μ m)) :
     (steerableFeatureRep ρ_V).Equiv

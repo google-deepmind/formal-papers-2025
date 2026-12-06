@@ -10,8 +10,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_00999.VerificationAndMain
+public import Papers.arxiv_2509_00999.Defs
 
+import Papers.arxiv_2509_00999.VerificationAndMain
+import Papers.arxiv_2509_00999.ScaleHJB
+import Papers.arxiv_2509_00999.SmoothPasteMoll
+import PaperLib.Probability.BrownianMotion.LevyCiesielski
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -21,14 +25,14 @@ Compiling Lean 4 counterexamples on genuine Black–Scholes carriers illustratin
 regularity, diagonal-exclusion, and comparative-statics discrepancies documented in
 `Papers/arxiv_2509_00999/README.md` (`## Formalization Notes`) for
 `mainrevisionarxiv.tex` (`arXiv:2509.00999v1`):
-1. `Theorem \ref{thm2}` (lines 225–228): literal case split stating $V(x, \overline{x})$ equals
+1. Theorem 1 (lines 225–228): literal case split stating $V(x, \overline{x})$ equals
    `valueCase1` for $\overline{x} < a^* + c$ and `valueCase2` otherwise, omitting the immediate
    stopping region $x \le a^* \vee (\overline{x} - c)$ and the regime $\overline{x} \ge \log K + c$.
-2. `Lemma \ref{HJB}` (lines 342, 349, 354): simultaneous requirement that
+2. Lemma 1 (lines 342, 349, 354): simultaneous requirement that
    $\hat{V}(\cdot, \overline{x}) \in C^2_0(\mathbb{R})$ globally while matching $(K - e^x)^+$ for
    all $x \le b(\overline{x})$ (failing differentiability at $\log K$, second differentiability at
    $a^*$, and decay to $0$ as $x \to -\infty$).
-3. `Proposition \ref{thm1}` (lines 315–324): unrestricted diagonal-exclusion claim asserting no
+3. Proposition 1 (lines 315–324): unrestricted diagonal-exclusion claim asserting no
    threshold $b > \overline{x}$ can satisfy $(x, \overline{x}) \notin D$ and $(b, b) \in D$, whereas
    every $b \ge \log K + c$ satisfies $(b, b) \in D$.
 4. Section 3 (`mainrevisionarxiv.tex:664`): verbal sensitivity claim that the option price
@@ -50,13 +54,13 @@ regularity, diagonal-exclusion, and comparative-statics discrepancies documented
 ## Source correspondence
 
 * `mainrevisionarxiv.tex` (`arXiv:2509.00999v1`):
-  * Section 1, `Theorem \ref{thm2}` (lines 225–228).
-  * Section 2.1, `Proposition \ref{thm1}` (lines 315–324).
-  * Section 2.2, `Lemma \ref{HJB}` (lines 342, 349, 354).
+  * Section 1, Theorem 1 (lines 225–228).
+  * Section 2.1, Proposition 1 (lines 315–324).
+  * Section 2.2, Lemma 1 (lines 342, 349, 354).
   * Section 3, `Sensis_v.png` comparative statics (lines 664–666).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -65,7 +69,7 @@ namespace Papers.arxiv_2509_00999
 open Filter MeasureTheory ProbabilityTheory Set TauCeti TauCeti.Probability
 open scoped NNReal ENNReal Real Topology
 
-/-! ### 1. Discrepancy in `Theorem \ref{thm2}` Case Split -/
+/-! ### 1. Discrepancy in Theorem 1 Case Split -/
 
 section Theorem2Counterexamples
 
@@ -90,7 +94,10 @@ theorem erratum_thm2_case1_stopping_region_ne_payoff {r σ K c x xbar : ℝ}
     have h1 : scaleZ r σ 0 < scaleZ r σ (x - a) := by
       have hanti : StrictAntiOn (scaleZ r σ) (Iic 0) := by
         refine strictAntiOn_of_deriv_neg (convex_Iic 0) ?_ fun u hu ↦ ?_
-        · exact (((Real.continuous_exp.comp (continuous_const.mul continuous_id)).sub
+        · rw [show scaleZ r σ = fun y ↦
+              (Real.exp (scaleGamma r σ * y) - scaleGamma r σ * Real.exp y) /
+                (1 - scaleGamma r σ) from funext (scaleZ_def r σ)]
+          exact (((Real.continuous_exp.comp (continuous_const.mul continuous_id)).sub
             (continuous_const.mul Real.continuous_exp)).div_const _).continuousOn
         · rw [interior_Iic, mem_Iio] at hu
           rw [(hasDerivAt_scaleZ hr hσ u).deriv]
@@ -129,8 +136,9 @@ theorem erratum_thm2_case2_large_xbar_pos {r σ K c x : ℝ}
     have hmono : StrictMonoOn (valueComp8 r σ K c) (Ici (Real.log K + c)) := by
       refine strictMonoOn_of_deriv_pos (convex_Ici _) ?_ fun m hm ↦ ?_
       · refine Continuous.continuousOn ?_
-        change Continuous fun u ↦ del * K - Real.exp u +
-          K * Real.exp (lam * (u - Real.log K - c)) * (Real.exp c - del)
+        rw [show valueComp8 r σ K c = fun u ↦ del * K - Real.exp u +
+            K * Real.exp (lam * (u - Real.log K - c)) * (Real.exp c - del) from
+          funext (valueComp8_def r σ K c)]
         exact (continuous_const.sub Real.continuous_exp).add
           ((continuous_const.mul (Real.continuous_exp.comp
             (continuous_const.mul ((continuous_id.sub continuous_const).sub continuous_const)))).mul
@@ -139,6 +147,9 @@ theorem erratum_thm2_case2_large_xbar_pos {r σ K c x : ℝ}
         have hd : HasDerivAt (valueComp8 r σ K c)
             (-Real.exp m + K * (lam * (Real.exp c - del)) *
               Real.exp (lam * (m - Real.log K - c))) m := by
+          rw [show valueComp8 r σ K c = fun u ↦ del * K - Real.exp u +
+              K * Real.exp (lam * (u - Real.log K - c)) * (Real.exp c - del) from
+            funext (valueComp8_def r σ K c)]
           have h1 : HasDerivAt (fun u ↦ del * K - Real.exp u) (0 - Real.exp m) m :=
             (hasDerivAt_const m (del * K)).sub (Real.hasDerivAt_exp m)
           have harg : HasDerivAt (fun u ↦ lam * (u - Real.log K - c)) (lam * 1) m :=
@@ -197,7 +208,7 @@ theorem erratum_thm2_case2_ne_valueFunction {Ω : Type*} {mΩ : MeasurableSpace 
 
 end Theorem2Counterexamples
 
-/-! ### 2. Regularity Discrepancy in `Lemma \ref{HJB}` -/
+/-! ### 2. Regularity Discrepancy in Lemma 1 -/
 
 section LemmaHJBCounterexamples
 
@@ -327,13 +338,18 @@ theorem erratum_hjb_candidateValue_not_twice_differentiable {r σ K c xbar : ℝ
       have hlim2 : Tendsto gR (𝓝[>] a) (𝓝 (gR a)) := by
         have hgR_cont : Continuous gR := by
           dsimp only [gR]
-          have hW : Continuous (scaleW r σ) := continuous_const.mul
-            (Real.continuous_exp.sub
+          have hW : Continuous (scaleW r σ) := by
+            rw [show scaleW r σ = fun y ↦
+                scaleConst r σ * (Real.exp y - Real.exp (scaleGamma r σ * y)) from
+              funext (scaleW_def r σ)]
+            exact continuous_const.mul (Real.continuous_exp.sub
               (Real.continuous_exp.comp (continuous_const.mul continuous_id)))
-          have hWd : Continuous (scaleWDeriv r σ) := continuous_const.mul
-            (Real.continuous_exp.sub
-              (continuous_const.mul
-                (Real.continuous_exp.comp (continuous_const.mul continuous_id))))
+          have hWd : Continuous (scaleWDeriv r σ) := by
+            rw [show scaleWDeriv r σ = fun y ↦
+                scaleConst r σ * (Real.exp y - scaleGamma r σ * Real.exp (scaleGamma r σ * y)) from
+              funext (scaleWDeriv_def r σ)]
+            exact continuous_const.mul (Real.continuous_exp.sub (continuous_const.mul
+              (Real.continuous_exp.comp (continuous_const.mul continuous_id))))
           exact (continuous_const.mul
             (continuous_const.mul (hW.comp (continuous_id.sub continuous_const)))).sub
             (continuous_const.mul (hWd.comp (continuous_id.sub continuous_const)))
@@ -387,8 +403,9 @@ theorem erratum_hjb_no_twice_differentiable_solution {r σ K b : ℝ}
   have hcont_d1 : Continuous (deriv f) := hf1.continuous
   have hcont_d2 : Continuous (deriv (deriv f)) := hf1.continuous_deriv le_rfl
   have hcont_lhs : Continuous (fun x ↦ bsGenerator r σ f x - r * f x) := by
-    change Continuous (fun x ↦
-      (r - σ ^ 2 / 2) * deriv f x + (σ ^ 2 / 2) * deriv (deriv f) x - r * f x)
+    rw [show (fun x ↦ bsGenerator r σ f x - r * f x) = fun x ↦
+        (r - σ ^ 2 / 2) * deriv f x + (σ ^ 2 / 2) * deriv (deriv f) x - r * f x by
+      ext x; rw [bsGenerator_def]]
     exact ((continuous_const.mul hcont_d1).add (continuous_const.mul hcont_d2)).sub
       (continuous_const.mul hcont_f)
   have hleft_sub : ∀ y ≤ b, f y = K - Real.exp y := by

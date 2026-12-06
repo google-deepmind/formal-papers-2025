@@ -47,6 +47,7 @@ section MeasureOfCdf
 
 /-- Canonical Borel probability measure induced by a cumulative distribution function `F : ℝ → ℝ`
 via `ProbabilityTheory.IsCdf.toStieltjesFunction.measure` (totalized to `0` when `¬ IsCdf F`). -/
+@[nolint defsWithUnderscore]
 noncomputable def measureOfCdf (F : ℝ → ℝ) : Measure ℝ := by
   classical
   exact if hF : IsCdf F then hF.toStieltjesFunction.measure else 0

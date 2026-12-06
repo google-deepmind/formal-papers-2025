@@ -838,10 +838,10 @@ theorem exists_realConvexKKT_witness :
         HasFDerivAt (fun q ↦ d q p_g) f_g' pStar ∧
         HasFDerivAt (fun q ↦ d q p_k) f_k' pStar ∧
         IsRealProjectionSolution d M p_g p_k r_k pStar ∧
-        TauCeti.IsLagrangianSaddleOn M (fun q ↦ d q p_g) (fun _ : Unit ↦ fun q ↦ d q p_k - r_k)
-          pStar (fun _ ↦ lam) ∧
-        TauCeti.IsKKTPairOn M (fun q ↦ d q p_g) (fun _ : Unit ↦ fun q ↦ d q p_k - r_k)
-          f_g' (fun _ ↦ f_k') pStar (fun _ ↦ lam) ∧
+        TauCeti.IsLagrangianSaddleOn M (fun q ↦ d q p_g) (fun _ : Fin 2 ↦ fun q ↦ d q p_k - r_k)
+          pStar (fun _ ↦ lam / 2) ∧
+        TauCeti.IsKKTPairOn M (fun q ↦ d q p_g) (fun _ : Fin 2 ↦ fun q ↦ d q p_k - r_k)
+          f_g' (fun _ ↦ f_k') pStar (fun _ ↦ lam / 2) ∧
         globalWeight lam • f_g' + localWeight lam • f_k' = 0 ∧
         IsRealTwoPointBarycenter d M p_g p_k (globalWeight lam) (localWeight lam) pStar ∧
         d pStar p_k = r_k := by
@@ -875,13 +875,21 @@ theorem exists_realConvexKKT_witness :
     simp only [globalWeight_apply, localWeight_apply, lam, hd_sg, hd_sk, r_k]
     linarith
   have hsad : TauCeti.IsLagrangianSaddleOn M (fun q ↦ d q p_g)
-      (fun _ : Unit ↦ fun q ↦ d q p_k - r_k) pStar (fun _ ↦ lam) :=
-    isLagrangianSaddleOn_realLocalSphere_iff.mpr
-      ⟨mem_realLocalSphere_iff.mpr ⟨mem_univ pStar, hd_sk.le⟩, by norm_num [lam],
-        by simp [hd_sk], hbary⟩
-  have hproj : IsRealProjectionSolution d M p_g p_k r_k pStar :=
-    (realProjection_iff_exists_lagrangianSaddle hM hd_g hd_k (mem_univ p_k)
-      (by simp [d]) (by norm_num [r_k])).mpr ⟨lam, by norm_num [lam], hsad⟩
+      (fun _ : Fin 2 ↦ fun q ↦ d q p_k - r_k) pStar (fun _ ↦ lam / 2) := by
+    rw [TauCeti.isLagrangianSaddleOn_iff_feasible_compl, TauCeti.mem_ineqFeasibleSet_iff]
+    refine ⟨⟨mem_univ pStar, fun _ ↦ by linarith [hd_sk]⟩, fun _ ↦ by norm_num [lam],
+      fun _ ↦ by simp [hd_sk], fun q _ ↦ ?_⟩
+    have hmin := (isMinOn_iff.mp (isRealTwoPointBarycenter_iff.mp hbary).2) q (mem_univ q)
+    simp only [TauCeti.ineqLagrangian_def, Fin.sum_univ_two, globalWeight_apply, localWeight_apply,
+      lam] at hmin ⊢
+    linarith [hd_sk]
+  have hproj : IsRealProjectionSolution d M p_g p_k r_k pStar := by
+    refine isRealProjectionSolution_iff.mpr ⟨mem_realLocalSphere_iff.mpr ⟨mem_univ pStar, hd_sk.le⟩,
+      isMinOn_iff.mpr fun q hq ↦ ?_⟩
+    have hq_feas : q ∈ TauCeti.ineqFeasibleSet M (fun _ : Fin 2 ↦ fun q ↦ d q p_k - r_k) :=
+      TauCeti.mem_ineqFeasibleSet_iff.mpr ⟨(mem_realLocalSphere_iff.mp hq).1,
+        fun _ ↦ sub_nonpos.mpr (mem_realLocalSphere_iff.mp hq).2⟩
+    exact (isMinOn_iff.mp (TauCeti.isMinOn_of_isLagrangianSaddleOn hsad)) q hq_feas
   let f_g' : StrongDual ℝ (EuclideanSpace ℝ (Fin 2)) := 2 • innerSL ℝ (pStar - p_g)
   let f_k' : StrongDual ℝ (EuclideanSpace ℝ (Fin 2)) := 2 • innerSL ℝ (pStar - p_k)
   have hf_g' : HasFDerivAt (fun q ↦ d q p_g) f_g' pStar := hasFDerivAt_norm_sq_sub' p_g pStar
@@ -889,18 +897,15 @@ theorem exists_realConvexKKT_witness :
   have hstat : globalWeight lam • f_g' + localWeight lam • f_k' = 0 :=
     (weighted_stationarity_iff_isRealTwoPointBarycenter hM hd_g hd_k hM_nhds
       hf_g' hf_k' (by norm_num [lam])).mpr hbary
-  have hkkt : TauCeti.IsKKTPairOn M (fun q ↦ d q p_g) (fun _ : Unit ↦ fun q ↦ d q p_k - r_k)
-      f_g' (fun _ ↦ f_k') pStar (fun _ ↦ lam) :=
+  have hkkt : TauCeti.IsKKTPairOn M (fun q ↦ d q p_g) (fun _ : Fin 2 ↦ fun q ↦ d q p_k - r_k)
+      f_g' (fun _ ↦ f_k') pStar (fun _ ↦ lam / 2) :=
     (TauCeti.isLagrangianSaddleOn_iff_isKKTPairOn hM hd_g
       (fun _ ↦ convexOn_sub_const hd_k r_k) hf_g'.hasFDerivWithinAt
       (fun _ ↦ by simpa using hf_k'.hasFDerivWithinAt.sub_const r_k)).mp hsad
-  have hact := (boundary_active_of_isLagrangianSaddleOn_realLocalSphere hsad (mem_univ p_g)
-    (by simp [d]) (fun q _ hq ↦ sub_eq_zero.mp (norm_eq_zero.mp (sq_eq_zero_iff.mp hq)))
-    (fun q _ ↦ sq_nonneg _) (by linarith [show (r_k : ℝ) = 2 from rfl, hd_gk])).2
   exact ⟨hne_gk, hne_sg, hne_sk, by norm_num [r_k], by linarith [show (r_k : ℝ) =
     2 from rfl, hd_gk],
     by norm_num [lam], hM, hd_g, hd_k, hM_nhds,
-    ⟨f_g', f_k', hf_g', hf_k', hproj, hsad, hkkt, hstat, hbary, hact⟩⟩
+    ⟨f_g', f_k', hf_g', hf_k', hproj, hsad, hkkt, hstat, hbary, hd_sk⟩⟩
 
 private lemma klDiv_bool_bernoulli (q : Measure Bool) [IsProbabilityMeasure q] {a b : ℝ}
     (h : 0 < a ∧ 0 < b ∧ a + b = 1) :

@@ -25,9 +25,9 @@ import TauCeti.Probability.HasLaw
 /-!
 # Median QMC Convergence Rates, $L^1$ Mean Absolute Error, and Errata Counterexamples
 
-Formalizes the simplified median QMC tail bounds (`Corollary \ref{simple_bound}`), $L^1$ MAE
-bounds (`Theorem \ref{L1_detail}` with `√(sobolevL2EmbeddingConst φ ψ γ)`), the optimal
-$O(N^{-r + \varepsilon})$ rate (`Corollary \ref{Cor_L1}`), dimension-independent and schedule
+Formalizes the simplified median QMC tail bounds (`Corollary 3.6`), $L^1$ MAE
+bounds (`Theorem 3.7` with `√(sobolevL2EmbeddingConst φ ψ γ)`), the optimal
+$O(N^{-r + \varepsilon})$ rate (`Corollary 3.8`), dimension-independent and schedule
 remarks, and errata witnesses.
 
 ## Main declarations
@@ -35,10 +35,10 @@ remarks, and errata witnesses.
 * `cor2PrimeConst`, `cor2Const`, `prob_abs_medianQMC_sub_gt_cor2_prime_le`,
   `prob_abs_medianQMC_sub_gt_cor2_le`, `prob_abs_medianQMC_sub_ge_cor2_prime_le`,
   `prob_abs_medianQMC_sub_ge_cor2_le`, `sSup_prob_abs_medianQMC_sub_*`: simplified median
-  probabilistic bounds (`Corollary \ref{simple_bound}`).
+  probabilistic bounds (`Corollary 3.6`).
 * `mae_medianQMC_sub_le_prime`, `mae_medianQMC_sub_le`, `mae_medianQMC_sub_rate_le`,
-  `sSup_mae_medianQMC_sub_*`: $L^1$ MAE bounds (`Theorem \ref{L1_detail}`,
-  `Corollary \ref{Cor_L1}`).
+  `sSup_mae_medianQMC_sub_*`: $L^1$ MAE bounds (`Theorem 3.7`,
+  `Corollary 3.8`).
 * `momentUpperBound_le_of_summable`, `sobolevL2EmbeddingConst_le_of_summable`,
   `prob_abs_medianQMC_sub_gt_cor2_*_dimIndep`, `mae_medianQMC_sub_rate_le_*_dimIndep`,
   `mae_medianQMC_sub_rate_le_of_r_le_one`, `mae_medianQMC_sub_rate_le_of_tendsto`: remarks.
@@ -51,7 +51,7 @@ Corresponds to Section 3 of `median_main.tex`.
 The weak `≥` inequality fails at `f = 0` and `s = 0` (`erratum_thm2_ge_at_zero`,
 `erratum_thm2_ge_dim_zero`, `erratum_thm3_ge_at_zero`), and `φ(N)^{-(r - ε)}` is not
 `O(N^{-r + ε})` over composite `N` (`erratum_cor2_totient_rpow`); prime `N` keeps
-`ρ^{-(1/2 + r - ε)}`, general `N ≥ 1` uses `λ = 1 / (2 (r - ε / 2))`, and `Corollary \ref{Cor_L1}`
+`ρ^{-(1/2 + r - ε)}`, general `N ≥ 1` uses `λ = 1 / (2 (r - ε / 2))`, and `Corollary 3.8`
 holds for all `N ≥ 1`.
 -/
 
@@ -64,12 +64,13 @@ open MeasureTheory ProbabilityTheory Set
 
 namespace Papers.arxiv_2503_05334
 
-/-! ### Part 1: Simplified Median Probabilistic Bound (`Corollary \ref{simple_bound}`) -/
+/-! ### Part 1: Simplified Median Probabilistic Bound (`Corollary 3.6`) -/
 
 section Corollary2
 
 /-- Explicit constant for the prime-`N` simplified median QMC probabilistic bound. -/
-@[expose] def cor2PrimeConst (s : ℕ) (γ : Finset (Fin s) → ℝ) (C rVec : Fin s → ℝ)
+@[expose, nolint defsWithUnderscore]
+def cor2PrimeConst (s : ℕ) (γ : Finset (Fin s) → ℝ) (C rVec : Fin s → ℝ)
     (r eps : ℝ) : ℝ :=
   (8 : ℝ) ^ ((1 / 2 : ℝ) + r - eps) * (2 : ℝ) ^ (r - eps) *
     (momentUpperBound s 1 γ C rVec (1 / (2 * (r - eps)))) ^ (r - eps)
@@ -81,7 +82,8 @@ lemma cor2PrimeConst_def (s : ℕ) (γ : Finset (Fin s) → ℝ) (C rVec : Fin s
 
 /-- Explicit constant for the general-`N` simplified median QMC probabilistic bound using
 `λ = 1 / (2 (r - ε / 2))` and the inverse-totient sub-polynomial bound. -/
-@[expose] def cor2Const (s : ℕ) (γ : Finset (Fin s) → ℝ) (C rVec : Fin s → ℝ)
+@[expose, nolint defsWithUnderscore]
+def cor2Const (s : ℕ) (γ : Finset (Fin s) → ℝ) (C rVec : Fin s → ℝ)
     (r eps : ℝ) : ℝ :=
   (8 : ℝ) ^ ((1 / 2 : ℝ) + r - eps / 2) *
     (Nat.divisorRpowBoundConst ((eps / 2) / (r - eps / 2))) ^ (r - eps / 2) *
@@ -325,7 +327,7 @@ private lemma lam_gen_mem_Ioc {r eps : ℝ} (heps : eps ∈ Ioc (0 : ℝ) (r - 1
     (div_le_one (by linarith [heps.1, heps.2])).mpr (by linarith [heps.1, heps.2])⟩
 
 /-- Simplified median QMC probabilistic error bound for prime `N`
-(`Corollary \ref{simple_bound}`). -/
+(`Corollary 3.6`). -/
 theorem prob_abs_medianQMC_sub_gt_cor2_prime_le {s N k : ℕ} (hN : Nat.Prime N) (hk : Odd k)
     {φ : ℝ → ℝ} {ψ : Fin s → ℝ → ℝ} {γ : Finset (Fin s) → ℝ} [IsProbDensity φ]
     [IsPositiveWeight ψ] [IsPositiveWeights γ] [StrongerCondition φ ψ] {r eps ρ : ℝ}
@@ -413,7 +415,7 @@ theorem prob_abs_medianQMC_sub_ge_cor2_le {s N k : ℕ} (hs : 1 ≤ s) (hN : 1 �
   exact prob_abs_medianQMC_sub_ge_of_le hs hk hr (lam_gen_mem_Ioc heps) hρ hC hrVec hdecay hZ hΔ
     hIndPairs hIndEach f hpos (cor1Eps_mul_norm_div_sqrt_le_general hN hr heps hρ hC hrVec hf)
 
-/-- Unit-ball supremum form of `Corollary \ref{simple_bound}` (strict `<`) for prime `N`. -/
+/-- Unit-ball supremum form of `Corollary 3.6` (strict `<`) for prime `N`. -/
 theorem sSup_prob_abs_medianQMC_sub_gt_cor2_prime_le {s N k : ℕ} (hN : Nat.Prime N) (hk : Odd k)
     {φ : ℝ → ℝ} {ψ : Fin s → ℝ → ℝ} {γ : Finset (Fin s) → ℝ} [IsProbDensity φ]
     [IsPositiveWeight ψ] [IsPositiveWeights γ] [StrongerCondition φ ψ] {r eps ρ : ℝ}
@@ -434,7 +436,7 @@ theorem sSup_prob_abs_medianQMC_sub_gt_cor2_prime_le {s N k : ℕ} (hN : Nat.Pri
     prob_abs_medianQMC_sub_gt_cor2_prime_le hN hk hr heps hρ hC hrVec hdecay hZ hΔ hIndPairs
       hIndEach hf
 
-/-- Unit-ball supremum form of `Corollary \ref{simple_bound}` (strict `<`) for general `N ≥ 1`. -/
+/-- Unit-ball supremum form of `Corollary 3.6` (strict `<`) for general `N ≥ 1`. -/
 theorem sSup_prob_abs_medianQMC_sub_gt_cor2_le {s N k : ℕ} (hN : 1 ≤ N) (hk : Odd k)
     {φ : ℝ → ℝ} {ψ : Fin s → ℝ → ℝ} {γ : Finset (Fin s) → ℝ} [IsProbDensity φ]
     [IsPositiveWeight ψ] [IsPositiveWeights γ] [StrongerCondition φ ψ] {r eps ρ : ℝ}
@@ -454,7 +456,7 @@ theorem sSup_prob_abs_medianQMC_sub_gt_cor2_le {s N k : ℕ} (hN : 1 ≤ N) (hk 
   csSup_le ⟨_, 0, by simp, rfl⟩ fun _ ⟨_, hf, h⟩ ↦ h ▸
     prob_abs_medianQMC_sub_gt_cor2_le hN hk hr heps hρ hC hrVec hdecay hZ hΔ hIndPairs hIndEach hf
 
-/-- Unit-ball supremum form of `Corollary \ref{simple_bound}` (weak `≥`) for positive dimension
+/-- Unit-ball supremum form of `Corollary 3.6` (weak `≥`) for positive dimension
 and prime `N`. -/
 theorem sSup_prob_abs_medianQMC_sub_ge_cor2_prime_le {s N k : ℕ} (hs : 1 ≤ s) (hN : Nat.Prime N)
     (hk : Odd k) {φ : ℝ → ℝ} {ψ : Fin s → ℝ → ℝ} {γ : Finset (Fin s) → ℝ} [IsProbDensity φ]
@@ -476,7 +478,7 @@ theorem sSup_prob_abs_medianQMC_sub_ge_cor2_prime_le {s N k : ℕ} (hs : 1 ≤ s
     prob_abs_medianQMC_sub_ge_cor2_prime_le hs hN hk hr heps hρ hC hrVec hdecay hZ hΔ hIndPairs
       hIndEach hf
 
-/-- Unit-ball supremum form of `Corollary \ref{simple_bound}` (weak `≥`) for positive dimension
+/-- Unit-ball supremum form of `Corollary 3.6` (weak `≥`) for positive dimension
 and general `N ≥ 1`. -/
 theorem sSup_prob_abs_medianQMC_sub_ge_cor2_le {s N k : ℕ} (hs : 1 ≤ s) (hN : 1 ≤ N) (hk : Odd k)
     {φ : ℝ → ℝ} {ψ : Fin s → ℝ → ℝ} {γ : Finset (Fin s) → ℝ} [IsProbDensity φ]
@@ -500,7 +502,7 @@ theorem sSup_prob_abs_medianQMC_sub_ge_cor2_le {s N k : ℕ} (hs : 1 ≤ s) (hN 
 
 end Corollary2
 
-/-! ### Part 2: $L^1$ Mean Absolute Error Bounds (`Theorem \ref{L1_detail}`, `\label{Cor_L1}`) -/
+/-! ### Part 2: $L^1$ Mean Absolute Error Bounds (`Theorem 3.7`, `Corollary 3.8`) -/
 
 section Theorem4AndCorollary3
 
@@ -639,7 +641,7 @@ private lemma sqrt_rpow_div_four {k : ℕ} (hk : Odd k) {ρ : ℝ} (hρ : 0 ≤ 
     ← Real.rpow_natCast ρ (m + 1), ← Real.rpow_mul hρ]
   congr 2; push_cast; ring
 
-/-- Mean absolute error ($L^1$) convergence bound for prime `N` (`Theorem \ref{L1_detail}`). -/
+/-- Mean absolute error ($L^1$) convergence bound for prime `N` (`Theorem 3.7`). -/
 theorem mae_medianQMC_sub_le_prime {s N k : ℕ} (hN : Nat.Prime N) (hk : Odd k)
     {φ : ℝ → ℝ} {ψ : Fin s → ℝ → ℝ} {γ : Finset (Fin s) → ℝ} [IsProbDensity φ]
     [IsPositiveWeight ψ] [IsPositiveWeights γ] [StrongerCondition φ ψ] {r eps ρ : ℝ}
@@ -667,7 +669,7 @@ theorem mae_medianQMC_sub_le_prime {s N k : ℕ} (hN : Nat.Prime N) (hk : Odd k)
   rwa [sqrt_rpow_div_four hk hρ.1.le] at hmae
 
 /-- Mean absolute error ($L^1$) convergence bound for general `N ≥ 1`
-(`Theorem \ref{L1_detail}`). -/
+(`Theorem 3.7`). -/
 theorem mae_medianQMC_sub_le {s N k : ℕ} (hN : 1 ≤ N) (hk : Odd k)
     {φ : ℝ → ℝ} {ψ : Fin s → ℝ → ℝ} {γ : Finset (Fin s) → ℝ} [IsProbDensity φ]
     [IsPositiveWeight ψ] [IsPositiveWeights γ] [StrongerCondition φ ψ] {r eps ρ : ℝ}
@@ -764,7 +766,7 @@ private lemma half_rpow_quarter_mul_sqrt_le {r eps : ℝ} (hr : (1 / 2 : ℝ) < 
     _ = (2 * r / (eps * Real.log 2)) * (N : ℝ) ^ (-r + eps) := by ring
 
 /-- Optimal $O(N^{-r + \varepsilon})$ $L^1$ mean absolute error rate
-(`Corollary \ref{Cor_L1}`). -/
+(`Corollary 3.8`). -/
 theorem mae_medianQMC_sub_rate_le {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin s → ℝ → ℝ}
     {γ : Finset (Fin s) → ℝ} [IsProbDensity φ] [IsPositiveWeight ψ] [IsPositiveWeights γ]
     [StrongerCondition φ ψ] {r eps : ℝ} (hr : (1 / 2 : ℝ) < r)
@@ -796,7 +798,7 @@ theorem mae_medianQMC_sub_rate_le {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin s → �
     _ = (c₁ + c₂) * (N : ℝ) ^ (-r + eps) := by dsimp [c₂]; ring
     _ ≤ max (c₁ + c₂) 1 * (N : ℝ) ^ (-r + eps) := by gcongr; exact le_max_left _ _
 
-/-- Unit-ball supremum form of `Theorem \ref{L1_detail}` for prime `N`. -/
+/-- Unit-ball supremum form of `Theorem 3.7` for prime `N`. -/
 theorem sSup_mae_medianQMC_sub_le_prime {s N k : ℕ} (hN : Nat.Prime N) (hk : Odd k)
     {φ : ℝ → ℝ} {ψ : Fin s → ℝ → ℝ} {γ : Finset (Fin s) → ℝ} [IsProbDensity φ]
     [IsPositiveWeight ψ] [IsPositiveWeights γ] [StrongerCondition φ ψ] {r eps ρ : ℝ}
@@ -816,7 +818,7 @@ theorem sSup_mae_medianQMC_sub_le_prime {s N k : ℕ} (hN : Nat.Prime N) (hk : O
   csSup_le ⟨_, 0, by simp, rfl⟩ fun _ ⟨_, hf, h⟩ ↦
     h ▸ mae_medianQMC_sub_le_prime hN hk hr heps hρ hC hrVec hdecay hZ hΔ hIndPairs hIndEach hf
 
-/-- Unit-ball supremum form of `Theorem \ref{L1_detail}` for general `N ≥ 1`. -/
+/-- Unit-ball supremum form of `Theorem 3.7` for general `N ≥ 1`. -/
 theorem sSup_mae_medianQMC_sub_le {s N k : ℕ} (hN : 1 ≤ N) (hk : Odd k)
     {φ : ℝ → ℝ} {ψ : Fin s → ℝ → ℝ} {γ : Finset (Fin s) → ℝ} [IsProbDensity φ]
     [IsPositiveWeight ψ] [IsPositiveWeights γ] [StrongerCondition φ ψ] {r eps ρ : ℝ}
@@ -836,7 +838,7 @@ theorem sSup_mae_medianQMC_sub_le {s N k : ℕ} (hN : 1 ≤ N) (hk : Odd k)
   csSup_le ⟨_, 0, by simp, rfl⟩ fun _ ⟨_, hf, h⟩ ↦
     h ▸ mae_medianQMC_sub_le hN hk hr heps hρ hC hrVec hdecay hZ hΔ hIndPairs hIndEach hf
 
-/-- Unit-ball supremum form of `Corollary \ref{Cor_L1}`. -/
+/-- Unit-ball supremum form of `Corollary 3.8`. -/
 theorem sSup_mae_medianQMC_sub_rate_le {s : ℕ} {φ : ℝ → ℝ} {ψ : Fin s → ℝ → ℝ}
     {γ : Finset (Fin s) → ℝ} [IsProbDensity φ] [IsPositiveWeight ψ] [IsPositiveWeights γ]
     [StrongerCondition φ ψ] {r eps : ℝ} (hr : (1 / 2 : ℝ) < r)
@@ -882,7 +884,7 @@ lemma isPositiveWeights_restrict {γSeq : Finset ℕ → ℝ} (hγ_pos : ∀ u, 
     IsPositiveWeights (fun u : Finset (Fin s) ↦ γSeq (u.map Fin.valEmbedding)) :=
   ⟨fun _ ↦ hγ_pos _⟩
 
-/-- Uniform-in-dimension bound on `momentUpperBound` (`Remark \ref{dim_indep}`). -/
+/-- Uniform-in-dimension bound on `momentUpperBound` (`Remark 1`). -/
 theorem momentUpperBound_le_of_summable {r lam : ℝ} (hr : (1 / 2 : ℝ) < r)
     (hlam : lam ∈ Ioc (1 / (2 * r)) 1) (γSeq : Finset ℕ → ℝ) (hγ_pos : ∀ u, 0 < γSeq u)
     (CSeq rSeq : ℕ → ℝ) (hC_pos : ∀ j, 0 < CSeq j) (hr_le : ∀ j, r ≤ rSeq j)
@@ -983,7 +985,7 @@ private lemma cor2Const_le_of_summable (γSeq : Finset ℕ → ℝ) (hγ_pos : �
     (mul_nonneg (by positivity) (Real.rpow_nonneg (Nat.divisorRpowBoundConst_pos
       (div_pos (by linarith [heps.1]) hr_eps2)).le _))).trans (le_max_left _ _)
 
-/-- Dimension-independent prime-`N` simplified median QMC bound (`Remark \ref{dim_indep}`). -/
+/-- Dimension-independent prime-`N` simplified median QMC bound (`Remark 1`). -/
 theorem prob_abs_medianQMC_sub_gt_cor2_prime_le_dimIndep {φ : ℝ → ℝ} [IsProbDensity φ]
     (ψSeq : ℕ → ℝ → ℝ) (hψ_pos : ∀ j t, 0 < ψSeq j t) (hψ_meas : ∀ j, Measurable (ψSeq j))
     (hψ_sc : ∀ s, StrongerCondition φ (fun j : Fin s ↦ ψSeq j.1))
@@ -1024,7 +1026,7 @@ theorem prob_abs_medianQMC_sub_gt_cor2_prime_le_dimIndep {φ : ℝ → ℝ} [IsP
     (hc_le s) (Real.rpow_nonneg hρ.1.le _)) (Real.rpow_nonneg (Nat.cast_nonneg N) _)).trans_lt
       hω).trans hprob
 
-/-- Dimension-independent general-`N` simplified median QMC bound (`Remark \ref{dim_indep}`). -/
+/-- Dimension-independent general-`N` simplified median QMC bound (`Remark 1`). -/
 theorem prob_abs_medianQMC_sub_gt_cor2_le_dimIndep {φ : ℝ → ℝ} [IsProbDensity φ]
     (ψSeq : ℕ → ℝ → ℝ) (hψ_pos : ∀ j t, 0 < ψSeq j t) (hψ_meas : ∀ j, Measurable (ψSeq j))
     (hψ_sc : ∀ s, StrongerCondition φ (fun j : Fin s ↦ ψSeq j.1))
@@ -1332,8 +1334,9 @@ theorem erratum_thm2_ge_at_zero :
     measureReal_def, measure_univ, ENNReal.toReal_one]
   norm_num
 
-/-- Counterexample showing that the weak `≥` single-sample bound also fails for `f ≠ 0` at
-`s = 0`. -/
+/-- Degenerate boundary witness at `s = 0` (`Fin 0`, outside the paper's standing `s ≥ 1`
+convention), showing why the weak `≥` single-sample bound in Lean requires an explicit `1 ≤ s`
+guard even when `f ≠ 0`. -/
 theorem erratum_thm2_ge_dim_zero :
     let φ := stdGaussianDensity; let ψ : Fin 0 → ℝ → ℝ := Fin.elim0
     let γ : Finset (Fin 0) → ℝ := fun _ ↦ 1

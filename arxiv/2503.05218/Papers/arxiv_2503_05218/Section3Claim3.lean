@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyang Guo, Klas Markström, "Density
-   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218,
+   Conditions for k Vertex‐Disjoint Triangles in Tripartite Graphs", arXiv:2503.05218v1,
    https://arxiv.org/abs/2503.05218, DOI: https://doi.org/10.1002/jgt.70079. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,16 +21,16 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Section 3 Edge Cover for `S₃` Triangles (`Claim \ref{s3}`)
+# Section 3 Edge Cover for `S₃` Triangles (`Claim 2`)
 
-This module formalizes `Claim \ref{s3}` (`arxiv.tex:510-589`) of Mingyang Guo and Klas Markström,
-*Density conditions for $k$ vertex-disjoint triangles in tripartite graphs* (`arXiv:2503.05218`,
+This module formalizes `Claim 2` (`arxiv.tex:532-566`) of Mingyang Guo and Klas Markström,
+*Density conditions for $k$ vertex-disjoint triangles in tripartite graphs* (`arXiv:2503.05218v1`,
 DOI `10.1002/jgt.70079`), strictly under standard Lean axioms.
 
 ## Main declarations
 
 - `IsS3Triangle`, `isS3Triangle_iff`: triangles meeting `V(𝓣₁) \ V₁` and one triangle in `𝓣₂`.
-- `claim_s3_cover`: `Claim \ref{s3}` (`arxiv.tex:510-589`).
+- `claim_s3_cover`: `Claim 2` (`arxiv.tex:532-566`).
 -/
 
 public section
@@ -539,7 +539,7 @@ private lemma claim_s3_case3_no_R_edge {V : Type*} [Fintype V] [DecidableEq V] [
       (hT₁'.1 (by simp) (by simp) hne1.1) (hT₁'.1 (by simp) (by simp) hne1.2.2)
       (hT₂'.1 (by simp) (by simp) hne2.2.2) heG
 
-/-- Triangle `T` belonging to class `S₃` (`arxiv.tex:470-471`). -/
+/-- Triangle `T` belonging to class `S₃` (`arxiv.tex:502`). -/
 def IsS3Triangle {V : Type*} [DecidableEq V] (G : SimpleGraph V)
     (𝓣₁ 𝓣₂ : Finset (Finset V)) (vGood : Finset V → V) (T : Finset V) : Prop :=
   G.IsNClique 3 T ∧ Disjoint T (𝓣₁.image vGood) ∧
@@ -666,7 +666,7 @@ private lemma claim_s3_cover_one_side {V : Type*} [Fintype V] [DecidableEq V] [N
     exact ⟨x', hx', y', hy', hxy, Finset.mem_union_right _ htp⟩
   · exact ⟨x', hx', y', hy', hxy, Finset.mem_union_left _ (Finset.mem_union_right _ hr)⟩
 
-/-- `Claim \ref{s3}` (`arxiv.tex:510-589`): edge cover of `S₃` triangles. -/
+/-- `Claim 2` (`arxiv.tex:532-566`): edge cover of `S₃` triangles. -/
 lemma claim_s3_cover {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V]
     (G : SimpleGraph V) [DecidableRel G.Adj] {A B C : Finset V} (hG : G.IsTripartiteWith A B C)
     {k : ℕ} (hno : ¬ HasDisjointTriangles G k)

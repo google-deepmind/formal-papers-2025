@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jihun Kim, Yuchen Fang, Javad Lavaei, "On
    the Sharp Input-Output Analysis of Nonlinear Systems under Adversarial Attacks",
-   arXiv:2505.11688v1, https://arxiv.org/abs/2505.11688. Original paper copyright (c) 2026 the
+   arXiv:2505.11688v3, https://arxiv.org/abs/2505.11688. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,27 +15,28 @@ public import Papers.arxiv_2505_11688.AttackFreeRuns
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Probability.Independence.InfinitePi
+import Papers.arxiv_2505_11688.SubGaussian
 
 /-!
 # Two-Point Le Cam Indistinguishability and Minimax Lower Bounds
 
 Minimax lower bounds for identifying nonlinear contractive input-output systems under adversarial
-disturbances (`arXiv:2505.11688v1`). Consecutive attack-free run tail bounds and the
-piecewise-`tanh` non-contractivity disproof live in `Papers.«arxiv-2505.11688».AttackFreeRuns`.
+disturbances (`arXiv:2505.11688v3`). Consecutive attack-free run tail bounds and the
+piecewise-`tanh` non-contractivity disproof live in `Papers.arxiv_2505_11688.AttackFreeRuns`.
 
 ## Main declarations
 
 - `lowerBoundSigmaThreshold`, `lowerBoundSigmaThreshold_def`, `lowerBoundSigmaThreshold_pos`,
   `lowerBoundSigmaThreshold_half_le_rpow`, `lowerBoundSigmaThreshold_le_rpow`,
   `exists_scalar_two_point_lower_bound`, `exists_minimax_lower_bound`,
-  `exists_minimax_lower_bound_of_rpow`.
+  `exists_minimax_lower_bound_of_rpow`, `exists_minimax_lower_bound_bigO`.
 
-## Source correspondence (`iclr2026_conference.tex`)
+## Source correspondence (`example_paper.tex`)
 
-- `Theorem \ref{lowerboundmain}`, `\eqref{h1h2not0}`, `\eqref{h1h20}`, `\eqref{mineig}`
-  (Section 3.3, lines 497–520, Appendix `\ref{proofd}`, lines 1274–1364):
+- `Theorem 3.5` (Section 3.2.3, lines 550–576; coupled-output and covariance eigenvalue
+  bounds in Appendix E, lines 1390–1480):
   `lowerBoundSigmaThreshold`, `exists_scalar_two_point_lower_bound`, `exists_minimax_lower_bound`,
-  `exists_minimax_lower_bound_of_rpow`.
+  `exists_minimax_lower_bound_of_rpow`, `exists_minimax_lower_bound_bigO`.
 -/
 
 public section
@@ -1152,6 +1153,79 @@ theorem exists_minimax_lower_bound_of_rpow {ρ L lam δ σw : ℝ} {τ T : ℕ}
               (fun t : Fin T ↦ u t.val ω) - G‖} :=
   exists_minimax_lower_bound hρ hL hlam hτ hδ hT
     ((lowerBoundSigmaThreshold_half_le_rpow hρ hτ (le_trans (le_max_left 2 _) hT) hδ).trans hσw)
+
+/-- Asymptotic `Theorem 3.5` minimax lower bound with exact `Ω(τ log (T / δ))` exponent inside
+`(1 / ρ) ^ (...)` (for fixed `ρ ∈ (0, 1)`, without external `3 / (1 - ρ)` or `2 *` factors). -/
+theorem exists_minimax_lower_bound_bigO {ρ : ℝ} (hρ : ρ ∈ Set.Ioo 0 1) :
+    ∃ C_σ > 0, ∃ c_err > 0,
+      ∀ {L lam δ σw : ℝ} {τ T : ℕ},
+        0 < L → 0 < lam → 1 ≤ τ → δ ∈ Set.Ioc 0 1 → max 2 (τ + 1) ≤ T →
+        (1 / ρ) ^ (C_σ * (τ : ℝ) * Real.log ((T : ℝ) / δ)) ≤ σw →
+        ∃ (r : ℕ) (Ω : Type) (_ : MeasurableSpace Ω) (μ : Measure Ω) (_ : IsProbabilityMeasure μ)
+          (x₀ : Ω → EuclideanSpace ℝ (Fin 1)) (u w : ℕ → Ω → EuclideanSpace ℝ (Fin 1))
+          (φ : Fin 2 → PiLp 2 (fun _ : Fin (τ + 1) ↦ EuclideanSpace ℝ (Fin 1)) → ℝ) (Lφ : ℝ)
+          (f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) →
+            EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)),
+          1 ≤ r ∧ IsExcitingBasis μ Set.univ φ u T Lφ lam ∧
+          HasDirSubgaussianInputs μ Set.univ u T 2 ∧ HasNormSubgaussianInputs μ Set.univ u T 2 ∧
+          HasDirSubgaussianDisturbances μ x₀ u w T σw ∧
+          HasNormSubgaussianDisturbances μ x₀ u w T σw ∧
+          HasBoundedAttackProb μ x₀ u w τ T (1 / (2 * (τ : ℝ) + 1)) ∧
+          ∀ est : (Fin T → EuclideanSpace ℝ (Fin r)) → (Fin T → EuclideanSpace ℝ (Fin 1)) →
+              Matrix (Fin r) (Fin 2) ℝ,
+            ∃ (g : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin r))
+              (G : Matrix (Fin r) (Fin 2) ℝ), IsContractiveIOModel Set.univ f g 1 L ρ ∧
+              (∀ t, τ ≤ t → ∀ ω, approxError f g φ G (fun s ↦ u s ω) t = 0) ∧
+              1 - δ ≤ μ.real {ω | c_err * (ρ ^ τ * L / lam) ≤
+                ‖est (fun t : Fin T ↦
+                    disturbedOutput f g (x₀ ω) (fun s ↦ u s ω) (fun s ↦ w s ω) t.val)
+                  (fun t : Fin T ↦ u t.val ω) - G‖} := by
+  have hρ0 : 0 < ρ := hρ.1
+  have h1ρ : 0 < 1 - ρ := sub_pos.mpr hρ.2
+  have hinv_gt1 : 1 < 1 / ρ := (one_lt_div hρ0).mpr hρ.2
+  have hlog_inv : 0 < Real.log (1 / ρ) := Real.log_pos hinv_gt1
+  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hpref_gt1 : 1 < 3 / (1 - ρ) := (one_lt_div h1ρ).mpr (by linarith only [hρ.1])
+  have hlog_pref : 0 < Real.log (3 / (1 - ρ)) := Real.log_pos hpref_gt1
+  let c_pref : ℝ := Real.log (3 / (1 - ρ)) / (Real.log (1 / ρ) * Real.log 2)
+  have hc_pref_pos : 0 < c_pref := div_pos hlog_pref (mul_pos hlog_inv hlog2)
+  refine ⟨8 + c_pref, by linarith only [hc_pref_pos], 1 / (4 * Real.sqrt 5), by positivity, ?_⟩
+  intro L lam δ σw τ T hL hlam hτ hδ hT hσw
+  have hT2 : 2 ≤ T := le_trans (le_max_left 2 _) hT
+  have hTδ_ge2 : (2 : ℝ) ≤ (T : ℝ) / δ := by
+    rw [le_div_iff₀ hδ.1]; nlinarith only [hδ.2, show (2 : ℝ) ≤ (T : ℝ) from by exact_mod_cast hT2]
+  have hlog_ge : Real.log 2 ≤ Real.log ((T : ℝ) / δ) := Real.log_le_log two_pos hTδ_ge2
+  have hτ1 : (1 : ℝ) ≤ (τ : ℝ) := Nat.one_le_cast.mpr hτ
+  have hlog2T : Real.log (2 * (T : ℝ) / δ) ≤ 2 * Real.log ((T : ℝ) / δ) := by
+    rw [show 2 * (T : ℝ) / δ = 2 * ((T : ℝ) / δ) by ring,
+      Real.log_mul two_ne_zero (div_ne_zero (by positivity) hδ.1.ne')]
+    linarith only [hlog_ge]
+  have hpref_le : 3 / (1 - ρ) ≤ (1 / ρ) ^ (c_pref * (τ : ℝ) * Real.log ((T : ℝ) / δ)) := by
+    rw [Real.rpow_def_of_pos (div_pos one_pos hρ0),
+      ← Real.exp_log (by positivity : 0 < 3 / (1 - ρ))]
+    refine Real.exp_le_exp.mpr ?_
+    have hmul_eq : Real.log (3 / (1 - ρ)) = (c_pref * Real.log 2) * Real.log (1 / ρ) := by
+      dsimp [c_pref]; field_simp [hlog_inv.ne', hlog2.ne']
+    have hle1 : Real.log 2 ≤ (τ : ℝ) * Real.log ((T : ℝ) / δ) :=
+      hlog_ge.trans (le_mul_of_one_le_left (hlog2.le.trans hlog_ge) hτ1)
+    rw [hmul_eq, show (c_pref * Real.log 2) * Real.log (1 / ρ) =
+        (c_pref * Real.log (1 / ρ)) * Real.log 2 by ring,
+      show Real.log (1 / ρ) * (c_pref * (τ : ℝ) * Real.log ((T : ℝ) / δ)) =
+        (c_pref * Real.log (1 / ρ)) * ((τ : ℝ) * Real.log ((T : ℝ) / δ)) by ring]
+    exact mul_le_mul_of_nonneg_left hle1 (mul_nonneg hc_pref_pos.le hlog_inv.le)
+  have hpow_le : (1 / ρ) ^ (4 * (τ : ℝ) * Real.log (2 * (T : ℝ) / δ)) ≤
+      (1 / ρ) ^ (8 * (τ : ℝ) * Real.log ((T : ℝ) / δ)) :=
+    Real.rpow_le_rpow_of_exponent_le hinv_gt1.le (by nlinarith only [hlog2T, hτ1])
+  have hrpow : (3 / (1 - ρ)) * (1 / ρ) ^ (4 * (τ : ℝ) * Real.log (2 * (T : ℝ) / δ)) ≤ σw := by
+    calc (3 / (1 - ρ)) * (1 / ρ) ^ (4 * (τ : ℝ) * Real.log (2 * (T : ℝ) / δ))
+        ≤ (1 / ρ) ^ (c_pref * (τ : ℝ) * Real.log ((T : ℝ) / δ)) *
+            (1 / ρ) ^ (8 * (τ : ℝ) * Real.log ((T : ℝ) / δ)) :=
+          mul_le_mul hpref_le hpow_le (by positivity) (by positivity)
+      _ = (1 / ρ) ^ ((8 + c_pref) * (τ : ℝ) * Real.log ((T : ℝ) / δ)) := by
+          rw [← Real.rpow_add (div_pos one_pos hρ0)]
+          congr 1; ring
+      _ ≤ σw := hσw
+  exact exists_minimax_lower_bound_of_rpow hρ hL hlam hτ hδ hT hrpow
 
 end MinimaxLowerBound
 

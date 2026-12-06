@@ -65,7 +65,7 @@ basis stabilizer states.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -75,6 +75,7 @@ namespace Papers.arxiv_2501_19261
 
 /-- The four single-qubit Pauli matrices $\sigma^0 = I_2$, $\sigma^1 = X$, $\sigma^2 = Y$,
 and $\sigma^3 = Z$ in $\mathrm{Mat}_{2 \times 2}(\mathbb{C})$. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def singlePauli : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ
   | 0 => 1
   | 1 => QuantumInformation.pauliXMat.map Complex.ofReal
@@ -83,19 +84,19 @@ noncomputable def singlePauli : Fin 4 → Matrix (Fin 2) (Fin 2) ℂ
 
 /-- Evaluation of `singlePauli` at index $0$: $\sigma^0 = I_2$. -/
 @[simp, grind =]
-lemma singlePauli_zero : singlePauli 0 = 1 := rfl
+lemma singlePauli_zero : singlePauli 0 = 1 := by rfl
 
 /-- Evaluation of `singlePauli` at index $1$: $\sigma^1 = X$. -/
 @[simp, grind =]
-lemma singlePauli_one : singlePauli 1 = QuantumInformation.pauliXMat.map Complex.ofReal := rfl
+lemma singlePauli_one : singlePauli 1 = QuantumInformation.pauliXMat.map Complex.ofReal := by rfl
 
 /-- Evaluation of `singlePauli` at index $2$: $\sigma^2 = Y$. -/
 @[simp, grind =]
-lemma singlePauli_two : singlePauli 2 = QuantumInformation.pauliYMat := rfl
+lemma singlePauli_two : singlePauli 2 = QuantumInformation.pauliYMat := by rfl
 
 /-- Evaluation of `singlePauli` at index $3$: $\sigma^3 = Z$. -/
 @[simp, grind =]
-lemma singlePauli_three : singlePauli 3 = QuantumInformation.pauliZMat.map Complex.ofReal := rfl
+lemma singlePauli_three : singlePauli 3 = QuantumInformation.pauliZMat.map Complex.ofReal := by rfl
 
 /-- Explicit diagonal entries of the four single-qubit Pauli matrices. -/
 theorem singlePauli_diag_eq (a : Fin 4) (b : Fin 2) :
@@ -145,7 +146,7 @@ theorem singlePauli_trace_mul (a b : Fin 4) :
 
 /-- The Pauli index $\gamma \in \mathrm{Fin}\,4$ such that
 $\sigma^a \sigma^b = \omega_{a,b} \sigma^\gamma$. -/
-def singlePauliMulIdx (a b : Fin 4) : Fin 4 :=
+@[expose, nolint defsWithUnderscore] def singlePauliMulIdx (a b : Fin 4) : Fin 4 :=
   match a.1, b.1 with
   | 0, _ => b
   | _, 0 => a
@@ -159,7 +160,7 @@ def singlePauliMulIdx (a b : Fin 4) : Fin 4 :=
 
 /-- The complex phase factor $\omega_{a,b} \in \{1, i, -i\}$ in the product
 $\sigma^a \sigma^b = \omega_{a,b} \sigma^{\gamma(a,b)}$. -/
-noncomputable def singlePauliMulPhase (a b : Fin 4) : ℂ :=
+@[expose, nolint defsWithUnderscore] noncomputable def singlePauliMulPhase (a b : Fin 4) : ℂ :=
   match a.1, b.1 with
   | 1, 2 => Complex.I
   | 2, 3 => Complex.I
@@ -181,7 +182,7 @@ lemma singlePauliMulIdx_def (a b : Fin 4) :
       | 2, 3 => 1
       | 3, 1 => 2
       | 3, 2 => 1
-      | _, _ => 0 := rfl
+      | _, _ => 0 := by rfl
 
 /-- Definitional unfolding of `singlePauliMulPhase`. -/
 lemma singlePauliMulPhase_def (a b : Fin 4) :
@@ -193,7 +194,7 @@ lemma singlePauliMulPhase_def (a b : Fin 4) :
       | 2, 1 => -Complex.I
       | 3, 2 => -Complex.I
       | 1, 3 => -Complex.I
-      | _, _ => 1 := rfl
+      | _, _ => 1 := by rfl
 
 /-- The $4 \times 4$ single-qubit Pauli multiplication table:
 $\sigma^a \sigma^b = \omega_{a,b} \sigma^{\gamma(a,b)}$. -/
@@ -231,11 +232,12 @@ theorem singlePauli_pow_four (a : Fin 4) : singlePauli a ^ 4 = 1 := by
   rw [h, pow_mul, singlePauli_sq, one_pow]
 
 /-- The even-parity indicator $\delta_{k,\mathrm{even}} = \frac{1 + (-1)^k}{2} \in \mathbb{C}$. -/
+@[nolint defsWithUnderscore]
 noncomputable def deltaEven (k : ℕ) : ℂ :=
   (1 + (-1 : ℂ) ^ k) / 2
 
 /-- Definitional unfolding of `deltaEven`. -/
-lemma deltaEven_def (k : ℕ) : deltaEven k = (1 + (-1 : ℂ) ^ k) / 2 := rfl
+lemma deltaEven_def (k : ℕ) : deltaEven k = (1 + (-1 : ℂ) ^ k) / 2 := by rfl
 
 /-- Twice the even-parity indicator equals $1 + (-1)^k$. -/
 @[simp]
@@ -262,12 +264,13 @@ theorem singlePauli_pow_trace (a : Fin 4) (k : ℕ) :
 
 /-- The $k$-th power trace $M_{a,b}^{(k)} = \mathrm{Tr}[(\sigma^a \sigma^b)^k]$ of a pair of
 single-qubit Pauli matrices. -/
+@[nolint defsWithUnderscore]
 noncomputable def singlePauliPairPowerTrace (a b : Fin 4) (k : ℕ) : ℂ :=
   ((singlePauli a * singlePauli b) ^ k).trace
 
 /-- Definitional unfolding of `singlePauliPairPowerTrace`. -/
 lemma singlePauliPairPowerTrace_def (a b : Fin 4) (k : ℕ) :
-    singlePauliPairPowerTrace a b k = ((singlePauli a * singlePauli b) ^ k).trace := rfl
+    singlePauliPairPowerTrace a b k = ((singlePauli a * singlePauli b) ^ k).trace := by rfl
 
 /-- Closed-form evaluation of the $4 \times 4$ power-trace table
 $M_{a,b}^{(k)} = \mathrm{Tr}[(\sigma^a \sigma^b)^k]$ in terms of $\delta_{k,\mathrm{even}}$ and
@@ -574,10 +577,12 @@ theorem sum_singlePauliQuadPowerTrace (k : ℕ) :
 
 /-- The $n$-qubit computational basis index type $\mathrm{Fin}\,n \to \mathrm{Fin}\,2$ of
 cardinality $d = 2^n$. -/
+@[nolint defsWithUnderscore]
 abbrev QubitIdx (n : ℕ) : Type := Fin n → Fin 2
 
 /-- The $n$-qubit Pauli string label type $\mathrm{Fin}\,n \to \mathrm{Fin}\,4$ of
 cardinality $d^2 = 4^n$. -/
+@[nolint defsWithUnderscore]
 abbrev PauliLabel (n : ℕ) : Type := Fin n → Fin 4
 
 /-- The cardinality of the $n$-qubit computational basis index type is $2^n$. -/
@@ -590,19 +595,20 @@ theorem card_pauliLabel (n : ℕ) : Fintype.card (PauliLabel n) = 4 ^ n := by
 
 /-- The $n$-qubit tensor product $\bigotimes_{i=0}^{n-1} A_i$ of a family of single-qubit
 matrices $A : \mathrm{Fin}\,n \to \mathrm{Mat}_{2 \times 2}(\mathbb{C})$. -/
+@[expose, nolint defsWithUnderscore]
 def qubitTensorProd {n : ℕ} (A : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
     Matrix (QubitIdx n) (QubitIdx n) ℂ :=
   Matrix.of fun x y ↦ ∏ i : Fin n, A i (x i) (y i)
 
 /-- Definitional unfolding of `qubitTensorProd`. -/
 lemma qubitTensorProd_def {n : ℕ} (A : Fin n → Matrix (Fin 2) (Fin 2) ℂ) :
-    qubitTensorProd A = Matrix.of fun x y ↦ ∏ i : Fin n, A i (x i) (y i) := rfl
+    qubitTensorProd A = Matrix.of fun x y ↦ ∏ i : Fin n, A i (x i) (y i) := by rfl
 
 /-- Entrywise evaluation of `qubitTensorProd`. -/
 @[simp, grind =]
 lemma qubitTensorProd_apply {n : ℕ} (A : Fin n → Matrix (Fin 2) (Fin 2) ℂ)
     (x y : QubitIdx n) :
-    qubitTensorProd A x y = ∏ i : Fin n, A i (x i) (y i) := rfl
+    qubitTensorProd A x y = ∏ i : Fin n, A i (x i) (y i) := by rfl
 
 /-- The $n$-qubit tensor product of identity matrices is the $2^n \times 2^n$ identity matrix. -/
 @[simp]
@@ -652,18 +658,18 @@ theorem qubitTensorProd_trace {n : ℕ} (A : Fin n → Matrix (Fin 2) (Fin 2) �
 
 /-- The $n$-qubit Pauli string $P_\alpha = \bigotimes_{i=0}^{n-1} \sigma^{\alpha_i}$ for
 $\alpha \in \mathrm{PauliLabel}\,n$. -/
-noncomputable def pauliString {n : ℕ} (α : PauliLabel n) :
+@[expose, nolint defsWithUnderscore] noncomputable def pauliString {n : ℕ} (α : PauliLabel n) :
     Matrix (QubitIdx n) (QubitIdx n) ℂ :=
   qubitTensorProd (fun i ↦ singlePauli (α i))
 
 /-- Definitional unfolding of `pauliString`. -/
 lemma pauliString_def {n : ℕ} (α : PauliLabel n) :
-    pauliString α = qubitTensorProd (fun i ↦ singlePauli (α i)) := rfl
+    pauliString α = qubitTensorProd (fun i ↦ singlePauli (α i)) := by rfl
 
 /-- Entrywise evaluation of an $n$-qubit Pauli string $P_\alpha$. -/
 @[simp, grind =]
 lemma pauliString_apply {n : ℕ} (α : PauliLabel n) (x y : QubitIdx n) :
-    pauliString α x y = ∏ i : Fin n, singlePauli (α i) (x i) (y i) := rfl
+    pauliString α x y = ∏ i : Fin n, singlePauli (α i) (x i) (y i) := by rfl
 
 /-- The all-zero Pauli label $0$ gives the $2^n \times 2^n$ identity matrix $I_{2^n}$. -/
 @[simp]
@@ -976,6 +982,7 @@ theorem sum_trace_pauliString_mul_conjTranspose {n : ℕ}
 /-- Predicate characterizing elements of the $n$-qubit Pauli group
 $\tilde{\mathcal{P}}_n = \{\pm 1, \pm i\} \times \{I_2, X, Y, Z\}^{\otimes n}$: matrices of the
 form $U = \omega P_\alpha$ with $\omega^4 = 1$ and $\alpha \in \mathrm{PauliLabel}\,n$. -/
+@[expose, nolint defsWithUnderscore]
 def isPauliGroupElem {n : ℕ} (U : Matrix (QubitIdx n) (QubitIdx n) ℂ) : Prop :=
   ∃ (ω : ℂ) (α : PauliLabel n), ω ^ 4 = 1 ∧ U = ω • pauliString α
 
@@ -1011,6 +1018,7 @@ theorem isPauliGroupElem_mul {n : ℕ} {U V : Matrix (QubitIdx n) (QubitIdx n) �
 
 /-- The $n$-qubit Clifford group $\mathcal{C}(2^n)$ defined as the normalizer of the $n$-qubit
 Pauli group $\tilde{\mathcal{P}}_n$ inside the unitary group $\mathrm{U}(2^n)$. -/
+@[expose, nolint defsWithUnderscore]
 def cliffordGroup (n : ℕ) : Subgroup (Matrix.unitaryGroup (QubitIdx n) ℂ) where
   carrier := {C | ∀ U, isPauliGroupElem U ↔
     isPauliGroupElem ((C : Matrix (QubitIdx n) (QubitIdx n) ℂ) * U *
@@ -1070,6 +1078,7 @@ theorem pauliString_mem_cliffordGroup {n : ℕ} (α : PauliLabel n) :
 
 /-- The rank-one computational basis density matrix $|x\rangle\langle x| = E_{x,x}$ on a finite
 index type $\iota$. -/
+@[expose, nolint defsWithUnderscore]
 def compBasisState {ι : Type*} [DecidableEq ι] (x : ι) : Matrix ι ι ℂ :=
   Matrix.single x x 1
 
@@ -1090,6 +1099,7 @@ theorem trace_mul_compBasisState {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- The set $\mathrm{STAB}$ of $n$-qubit pure stabilizer state density matrices, defined as the
 Clifford orbit $\{C |x\rangle\langle x| C^{\dagger} \mid C \in \mathcal{C}(2^n), x \in \{0,1\}^n\}$
 of the computational basis states. -/
+@[expose, nolint defsWithUnderscore]
 def stabilizerStates (n : ℕ) : Set (Matrix (QubitIdx n) (QubitIdx n) ℂ) :=
   {ρ | ∃ (C : Matrix.unitaryGroup (QubitIdx n) ℂ), C ∈ cliffordGroup n ∧
     ∃ x : QubitIdx n,

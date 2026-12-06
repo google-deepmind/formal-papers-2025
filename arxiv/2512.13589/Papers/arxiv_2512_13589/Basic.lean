@@ -27,8 +27,8 @@ between detectability and observability in a non-uniform setting"* (`arXiv:2512.
 
 * `eucApply`, `eucApply_def`, `norm_transpose`, `norm_eucApply_le`, `norm_mul_le`,
   `norm_toLp_mulVec_le`: Euclidean $L^2$ matrix action and operator-norm inequalities.
-* `transitionMatrix`, `stateSolution`, `adjointMatrix`, `dualMatrix`: linear ODE transition
-  matrices, variation-of-constants trajectories, and adjoint/dual systems.
+* `transitionMatrix`, `transitionMatrix_def`, `stateSolution`, `adjointMatrix`, `dualMatrix`:
+  linear ODE transition matrices, variation-of-constants trajectories, and adjoint/dual systems.
 * `controllabilityGramianW`, `controllabilityGramianW_def`, `controllabilityGramianK`,
   `controllabilityGramianK_def`, `observabilityGramianM`, `observabilityGramianM_def`,
   `observabilityGramianN`, `observabilityGramianN_def`, `observabilityGramianM_eq_mul_N`,
@@ -75,6 +75,7 @@ theorem norm_toLp_mulVec_le (M : Mat[m,n]) (x : EucS[n]) :
     ‖WithLp.toLp 2 (M *ᵥ x.ofLp)‖ ≤ ‖M‖ * ‖x‖ := Matrix.l2_opNorm_mulVec M x
 end L2NormBridges
 /-- Action of a rectangular real matrix `M : Matrix m n ℝ` on `EuclideanSpace ℝ n`. -/
+@[nolint defsWithUnderscore]
 def eucApply {m n : Type*} [Fintype n] (M : Mat[m,n]) (x : EucS[n]) : EucS[m] :=
   WithLp.toLp 2 (M *ᵥ x.ofLp)
 theorem norm_eucApply_le {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n] (M : Mat[m,n])
@@ -216,6 +217,7 @@ theorem intervalIntegral_mul_le_sqrt {a b : ℝ} (hab : a ≤ b) {f g : R2R}
     sqrt_le_sqrt (sq_intervalIntegral_mul_le hab hf hg))
 end IntervalIntegralCS
 /-- The plant state transition matrix $\Phi_A(t, s)$ of $\dot{x}(t) = A(t)x(t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def transitionMatrix {n : Type*} [Fintype n] [DecidableEq n]
     (A : ℝ → Mat[n,n]) (t s : ℝ) : Mat[n,n] := TauCeti.linearPropagator A t s
 local notation "Φ[" A "," t "," s "]" => transitionMatrix A t s
@@ -231,6 +233,7 @@ theorem transitionMatrix_sub_transitionMatrix {A₁ A₂ : ℝ → Mat[n,n]} (hA
     Φ[A₂,t,s₀] - Φ[A₁,t,s₀] = ∫ s in s₀..t, Φ[A₁,t,s] * (A₂ s - A₁ s) * Φ[A₂,s,s₀] :=
   linearPropagator_sub_linearPropagator hA₁ hA₂ t s₀
 /-- Variation-of-constants state trajectory of $\dot{x}(t) = A(t)x(t) + B(t)u(t)$. -/
+@[nolint defsWithUnderscore]
 noncomputable def stateSolution (A : ℝ → Mat[n,n]) (B : ℝ → Mat[n,p]) (t t₀ : ℝ) (x₀ : EucS[n])
     (u : ℝ → EucS[p]) : EucS[n] :=
   eucApply Φ[A,t,t₀] x₀ + ∫ τ in t₀..t, eucApply (Φ[A,t,τ] * B τ) (u τ)
@@ -304,6 +307,7 @@ end TransitionAndSolution
 section AdjointAndDualDefs
 variable {m n : Type*} (A : ℝ → Mat[m,n]) (t : ℝ)
 /-- Adjoint matrix path $A^a(t) = -A(t)^T$. -/
+@[nolint defsWithUnderscore]
 def adjointMatrix : Mat[n,m] := -(A t)ᵀ
 theorem adjointMatrix_def : adjointMatrix A = fun s ↦ -(A s)ᵀ := by rfl
 @[simp] theorem adjointMatrix_apply : adjointMatrix A t = -(A t)ᵀ := by rfl
@@ -312,6 +316,7 @@ theorem adjointMatrix_def : adjointMatrix A = fun s ↦ -(A s)ᵀ := by rfl
 theorem continuous_adjointMatrix {A : ℝ → Mat[m,n]} (hA : Continuous A) :
     Continuous (adjointMatrix A) := by rw [adjointMatrix_def]; fun_prop
 /-- Dual (time-reversed transposed) matrix path $A^d(t) = A(-t)^T$. -/
+@[nolint defsWithUnderscore]
 def dualMatrix : Mat[n,m] := (A (-t))ᵀ
 theorem dualMatrix_def : dualMatrix A = fun s ↦ (A (-s))ᵀ := by rfl
 @[simp] theorem dualMatrix_apply : dualMatrix A t = (A (-t))ᵀ := by rfl
@@ -325,12 +330,16 @@ section GramianDefs
 variable {n p m : Type*} [Fintype n] [DecidableEq n] [Fintype p] [Fintype m]
 variable (A : ℝ → Mat[n,n]) (B : ℝ → Mat[n,p]) (C : ℝ → Mat[m,n]) (a b : ℝ)
 /-- Controllability Gramian $W(a, b) = \int_a^b \Phi_A(a, s)B(s)B(s)^T\Phi_A(a, s)^T\,ds$. -/
+@[nolint defsWithUnderscore]
 noncomputable def controllabilityGramianW : Mat[n,n] := ∫ s in a..b, gW[A,B,a,s]
 /-- Controllability Gramian $K(a, b) = \int_a^b \Phi_A(b, s)B(s)B(s)^T\Phi_A(b, s)^T\,ds$. -/
+@[nolint defsWithUnderscore]
 noncomputable def controllabilityGramianK : Mat[n,n] := ∫ s in a..b, gW[A,B,b,s]
 /-- Observability Gramian $M(a, b) = \int_a^b \Phi_A(s, a)^TC(s)^TC(s)\Phi_A(s, a)\,ds$. -/
+@[nolint defsWithUnderscore]
 noncomputable def observabilityGramianM : Mat[n,n] := ∫ s in a..b, gM[A,C,a,s]
 /-- Observability Gramian $N(a, b) = \int_a^b \Phi_A(s, b)^TC(s)^TC(s)\Phi_A(s, b)\,ds$. -/
+@[nolint defsWithUnderscore]
 noncomputable def observabilityGramianN : Mat[n,n] := ∫ s in a..b, gM[A,C,b,s]
 end GramianDefs
 local notation "W[" A "," B "," a "," b "]" => controllabilityGramianW A B a b
@@ -514,11 +523,13 @@ section SystemProperties
 section ClassB
 variable (f : R2R)
 /-- Class $\mathcal{B}$ condition: $f$ is bounded on every compact interval $[0, R]$. -/
+@[nolint defsWithUnderscore]
 def MapsBoundedToBounded : Prop := ∀ R ≥ 0, ∃ M : ℝ, ∀ r ∈ Icc 0 R, |f r| ≤ M
 local notation "MBB" => MapsBoundedToBounded
 theorem mapsBoundedToBounded_def : MBB f = ∀ R ≥ 0, ∃ M, ∀ r ∈ Icc 0 R, |f r| ≤ M := by rfl
 @[simp] theorem mapsBoundedToBounded_iff : MBB f ↔ ∀ R ≥ 0, ∃ M, ∀ r ∈ Icc 0 R, |f r| ≤ M := by rfl
 /-- Strict positivity on $[0, +\infty)$: $f(r) > 0$ for every $r \ge 0$. -/
+@[nolint defsWithUnderscore]
 abbrev IsPosOnNonneg : Prop := ∀ r ≥ 0, 0 < f r
 theorem isPosOnNonneg_def : IsPosOnNonneg f = ∀ r ≥ 0, 0 < f r := by rfl
 theorem isPosOnNonneg_iff : IsPosOnNonneg f ↔ ∀ r ≥ 0, 0 < f r := by rfl
@@ -531,6 +542,7 @@ variable (L : ℝ → Mat[n,m]) (F : ℝ → Mat[p,n]) (t s₀ σ d₀ k₀ a η
 section WithFintypeP
 variable [Fintype p]
 /-- Controllability of a single initial state $x$ at initial time $t$. -/
+@[nolint defsWithUnderscore]
 def IsStateControllableAt : Prop := ∃ s > t, ∃ u, ContinuousOn u (Icc t s) ∧ sol[A,B,s,t,x,u] = 0
 local notation "P_SCA" => IsStateControllableAt
 theorem isStateControllableAt_def :
@@ -538,32 +550,38 @@ theorem isStateControllableAt_def :
 @[simp] theorem isStateControllableAt_iff :
     P_SCA A B t x ↔ ∃ s > t, ∃ u, ContinuousOn u (Icc t s) ∧ sol[A,B,s,t,x,u] = 0 := by rfl
 /-- Controllability of every state $x \in \mathbb{R}^n$ at initial time $t$. -/
+@[nolint defsWithUnderscore]
 def IsControllableAt : Prop := ∀ y, P_SCA A B t y
 theorem isControllableAt_def : IsControllableAt A B t = ∀ y, P_SCA A B t y := by rfl
 @[simp] theorem isControllableAt_iff : IsControllableAt A B t ↔ ∀ y, P_SCA A B t y := by rfl
 /-- Complete controllability (CC) on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsCompletelyControllable : Prop := ∀ r : ℝ, IsControllableAt A B r
 theorem isCompletelyControllable_def :
     IsCompletelyControllable A B = ∀ r, IsControllableAt A B r := by rfl
 @[simp] theorem isCompletelyControllable_iff :
     IsCompletelyControllable A B ↔ ∀ r, IsControllableAt A B r := by rfl
 /-- Uniform two-sided scalar Loewner bounds on $W(t, t + \sigma)$. -/
+@[nolint defsWithUnderscore]
 def HasUCCBoundW : Prop := ∃ c d : ℝ, 0 < c ∧ 0 < d ∧ ∀ r, Loew[c,W[A,B,r,r+σ],d]
 theorem hasUCCBoundW_def :
     HasUCCBoundW A B σ = (∃ c d : ℝ, 0 < c ∧ 0 < d ∧ ∀ r, Loew[c,W[A,B,r,r+σ],d]) := by rfl
 @[simp] theorem hasUCCBoundW_iff :
     HasUCCBoundW A B σ ↔ ∃ c d : ℝ, 0 < c ∧ 0 < d ∧ ∀ r, Loew[c,W[A,B,r,r+σ],d] := by rfl
 /-- Uniform two-sided scalar Loewner bounds on $K(t, t + \sigma)$. -/
+@[nolint defsWithUnderscore]
 def HasUCCBoundK : Prop := ∃ c d : ℝ, 0 < c ∧ 0 < d ∧ ∀ r, Loew[c,K[A,B,r,r+σ],d]
 theorem hasUCCBoundK_def :
     HasUCCBoundK A B σ = (∃ c d : ℝ, 0 < c ∧ 0 < d ∧ ∀ r, Loew[c,K[A,B,r,r+σ],d]) := by rfl
 @[simp] theorem hasUCCBoundK_iff :
     HasUCCBoundK A B σ ↔ ∃ c d : ℝ, 0 < c ∧ 0 < d ∧ ∀ r, Loew[c,K[A,B,r,r+σ],d] := by rfl
 /-- Uniform complete controllability (UCC) on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsUCC : Prop := ∃ s > 0, HasUCCBoundW A B s ∧ HasUCCBoundK A B s
 theorem isUCC_def : IsUCC A B = (∃ s > 0, HasUCCBoundW A B s ∧ HasUCCBoundK A B s) := by rfl
 @[simp] theorem isUCC_iff : IsUCC A B ↔ ∃ s > 0, HasUCCBoundW A B s ∧ HasUCCBoundK A B s := by rfl
 /-- Non-uniform two-sided Loewner bounds on $W(t, t + \sigma)$. -/
+@[nolint defsWithUnderscore]
 def HasNUCCBoundW : Prop := ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R, PNN f ∧ PNN g ∧
   ∀ r, ∃ q > 0, ∀ s ≥ q, LE[c,f,r,s,W[A,B,r,r+s],d,g]
 theorem hasNUCCBoundW_def : HasNUCCBoundW A B = (∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R,
@@ -571,6 +589,7 @@ theorem hasNUCCBoundW_def : HasNUCCBoundW A B = (∃ c d : ℝ, 0 ≤ c ∧ 0 �
 @[simp] theorem hasNUCCBoundW_iff : HasNUCCBoundW A B ↔ ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R,
   PNN f ∧ PNN g ∧ ∀ r, ∃ q > 0, ∀ s ≥ q, LE[c,f,r,s,W[A,B,r,r+s],d,g] := by rfl
 /-- Non-uniform two-sided Loewner bounds on $K(t, t + \sigma)$. -/
+@[nolint defsWithUnderscore]
 def HasNUCCBoundK : Prop := ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R, PNN f ∧ PNN g ∧
   ∀ r, ∃ q > 0, ∀ s ≥ q, LE[c,f,r,s,K[A,B,r,r+s],d,g]
 theorem hasNUCCBoundK_def : HasNUCCBoundK A B = (∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R,
@@ -578,6 +597,7 @@ theorem hasNUCCBoundK_def : HasNUCCBoundK A B = (∃ c d : ℝ, 0 ≤ c ∧ 0 �
 @[simp] theorem hasNUCCBoundK_iff : HasNUCCBoundK A B ↔ ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R,
   PNN f ∧ PNN g ∧ ∀ r, ∃ q > 0, ∀ s ≥ q, LE[c,f,r,s,K[A,B,r,r+s],d,g] := by rfl
 /-- Non-uniform complete controllability (NUCC) on $\mathbb{R}$ with shared $\sigma_0(t)$. -/
+@[nolint defsWithUnderscore]
 def IsNUCC : Prop := ∃ c d e k : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ 0 ≤ e ∧ 0 ≤ k ∧ ∃ f g u v : R2R,
   PNN f ∧ PNN g ∧ PNN u ∧ PNN v ∧ ∀ r, ∃ q > 0, ∀ s ≥ q,
     LE[c,f,r,s,W[A,B,r,r+s],d,u] ∧ LE[e,g,r,s,K[A,B,r,r+s],k,v]
@@ -598,6 +618,7 @@ theorem isNUCC_iff_hasNUCCBoundW_and_hasNUCCBoundK :
       ⟨max s₁ s₂, lt_max_of_lt_left h₁, fun z hz ↦
         ⟨t₁ z ((le_max_left _ _).trans hz), t₂ z ((le_max_right _ _).trans hz)⟩⟩⟩⟩
 /-- Uniform-horizon non-uniform Loewner bounds on $W(t, t + \sigma)$ ($\sigma \ge \bar{\sigma}$). -/
+@[nolint defsWithUnderscore]
 def HasBoundedNUCCBoundW : Prop := ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R,
   PNN f ∧ PNN g ∧ ∀ r, ∀ s ≥ d₀, LE[c,f,r,s,W[A,B,r,r+s],d,g]
 theorem hasBoundedNUCCBoundW_def : HasBoundedNUCCBoundW A B d₀ = (∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧
@@ -605,6 +626,7 @@ theorem hasBoundedNUCCBoundW_def : HasBoundedNUCCBoundW A B d₀ = (∃ c d : �
 @[simp] theorem hasBoundedNUCCBoundW_iff : HasBoundedNUCCBoundW A B d₀ ↔ ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧
   ∃ f g : R2R, PNN f ∧ PNN g ∧ ∀ r, ∀ s ≥ d₀, LE[c,f,r,s,W[A,B,r,r+s],d,g] := by rfl
 /-- Uniform-horizon non-uniform Loewner bounds on $K(t, t + \sigma)$ ($\sigma \ge \bar{\sigma}$). -/
+@[nolint defsWithUnderscore]
 def HasBoundedNUCCBoundK : Prop := ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R,
   PNN f ∧ PNN g ∧ ∀ r, ∀ s ≥ d₀, LE[c,f,r,s,K[A,B,r,r+s],d,g]
 theorem hasBoundedNUCCBoundK_def : HasBoundedNUCCBoundK A B d₀ = (∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧
@@ -612,6 +634,7 @@ theorem hasBoundedNUCCBoundK_def : HasBoundedNUCCBoundK A B d₀ = (∃ c d : �
 @[simp] theorem hasBoundedNUCCBoundK_iff : HasBoundedNUCCBoundK A B d₀ ↔ ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧
   ∃ f g : R2R, PNN f ∧ PNN g ∧ ∀ r, ∀ s ≥ d₀, LE[c,f,r,s,K[A,B,r,r+s],d,g] := by rfl
 /-- Observability of a single initial state $x$ on $[t, s_0]$ from input-output data. -/
+@[nolint defsWithUnderscore]
 def IsStateObservableOn : Prop := ∀ u, ContinuousOn u (Icc t s₀) → ∀ y,
   (∀ r ∈ Icc t s₀, eucApply (C r) sol[A,B,r,t,y,u] = eucApply (C r) sol[A,B,r,t,x,u]) → y = x
 local notation "P_SO" => IsStateObservableOn
@@ -622,6 +645,7 @@ theorem isStateObservableOn_def : P_SO A B C t s₀ x = (∀ u, ContinuousOn u (
   ∀ y, (∀ r ∈ Icc t s₀, eucApply (C r) sol[A,B,r,t,y,u] = eucApply (C r) sol[A,B,r,t,x,u]) →
     y = x := by rfl
 /-- Observability of the control system on $[t, s_0]$. -/
+@[nolint defsWithUnderscore]
 def IsObservableOn : Prop := ∀ y, P_SO A B C t s₀ y
 theorem isObservableOn_def : IsObservableOn A B C t s₀ = ∀ y, P_SO A B C t s₀ y := by rfl
 @[simp] theorem isObservableOn_iff : IsObservableOn A B C t s₀ ↔ ∀ y, P_SO A B C t s₀ y := by rfl
@@ -633,12 +657,14 @@ theorem isObservableOn_iff_forall_Icc_eq_zero : IsObservableOn A B C t s₀ ↔
       rw [eucApply_mul, ← stateSolution_sub_stateSolution A B r t z y u, eucApply_sub_right,
         hout r hr, sub_self]
 /-- Complete observability (CO) in Kalman's sense. -/
+@[nolint defsWithUnderscore]
 def IsCompletelyObservable : Prop := ∀ r : ℝ, ∃ s > r, IsObservableOn A B C r s
 theorem isCompletelyObservable_def :
     IsCompletelyObservable A B C = ∀ r, ∃ s > r, IsObservableOn A B C r s := by rfl
 @[simp] theorem isCompletelyObservable_iff :
     IsCompletelyObservable A B C ↔ ∀ r, ∃ s > r, IsObservableOn A B C r s := by rfl
 /-- Total observability on every nondegenerate compact interval $[t_0, t_f]$ ($t_0 < t_f$). -/
+@[nolint defsWithUnderscore]
 def IsTotallyObservable : Prop := ∀ r s : ℝ, r < s → IsObservableOn A B C r s
 theorem isTotallyObservable_def :
     IsTotallyObservable A B C = ∀ r s, r < s → IsObservableOn A B C r s := by rfl
@@ -648,22 +674,26 @@ end WithFintypeP
 section WithFintypeM
 variable [Fintype m]
 /-- Uniform two-sided scalar Loewner bounds on $M(t, t + \sigma)$. -/
+@[nolint defsWithUnderscore]
 def HasUCOBoundM : Prop := ∃ c d : ℝ, 0 < c ∧ 0 < d ∧ ∀ r, Loew[c,M[A,C,r,r+σ],d]
 theorem hasUCOBoundM_def :
     HasUCOBoundM A C σ = (∃ c d : ℝ, 0 < c ∧ 0 < d ∧ ∀ r, Loew[c,M[A,C,r,r+σ],d]) := by rfl
 @[simp] theorem hasUCOBoundM_iff :
     HasUCOBoundM A C σ ↔ ∃ c d : ℝ, 0 < c ∧ 0 < d ∧ ∀ r, Loew[c,M[A,C,r,r+σ],d] := by rfl
 /-- Uniform two-sided scalar Loewner bounds on $N(t, t + \sigma)$. -/
+@[nolint defsWithUnderscore]
 def HasUCOBoundN : Prop := ∃ c d : ℝ, 0 < c ∧ 0 < d ∧ ∀ r, Loew[c,N[A,C,r,r+σ],d]
 theorem hasUCOBoundN_def :
     HasUCOBoundN A C σ = (∃ c d : ℝ, 0 < c ∧ 0 < d ∧ ∀ r, Loew[c,N[A,C,r,r+σ],d]) := by rfl
 @[simp] theorem hasUCOBoundN_iff :
     HasUCOBoundN A C σ ↔ ∃ c d : ℝ, 0 < c ∧ 0 < d ∧ ∀ r, Loew[c,N[A,C,r,r+σ],d] := by rfl
 /-- Uniform complete observability (UCO) on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsUCO : Prop := ∃ s > 0, HasUCOBoundM A C s ∧ HasUCOBoundN A C s
 theorem isUCO_def : IsUCO A C = (∃ s > 0, HasUCOBoundM A C s ∧ HasUCOBoundN A C s) := by rfl
 @[simp] theorem isUCO_iff : IsUCO A C ↔ ∃ s > 0, HasUCOBoundM A C s ∧ HasUCOBoundN A C s := by rfl
 /-- Non-uniform two-sided Loewner bounds on $M(t, t + \sigma)$ on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def HasNUCOBoundM : Prop := ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R, PNN f ∧ PNN g ∧
   ∀ r, ∃ q > 0, ∀ s ≥ q, LE[c,f,|r|,s,M[A,C,r,r+s],d,g]
 theorem hasNUCOBoundM_def : HasNUCOBoundM A C = (∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R,
@@ -671,6 +701,7 @@ theorem hasNUCOBoundM_def : HasNUCOBoundM A C = (∃ c d : ℝ, 0 ≤ c ∧ 0 �
 @[simp] theorem hasNUCOBoundM_iff : HasNUCOBoundM A C ↔ ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R,
   PNN f ∧ PNN g ∧ ∀ r, ∃ q > 0, ∀ s ≥ q, LE[c,f,|r|,s,M[A,C,r,r+s],d,g] := by rfl
 /-- Non-uniform two-sided Loewner bounds on $N(t, t + \sigma)$ on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def HasNUCOBoundN : Prop := ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R, PNN f ∧ PNN g ∧
   ∀ r, ∃ q > 0, ∀ s ≥ q, LE[c,f,|r|,s,N[A,C,r,r+s],d,g]
 theorem hasNUCOBoundN_def : HasNUCOBoundN A C = (∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R,
@@ -678,6 +709,7 @@ theorem hasNUCOBoundN_def : HasNUCOBoundN A C = (∃ c d : ℝ, 0 ≤ c ∧ 0 �
 @[simp] theorem hasNUCOBoundN_iff : HasNUCOBoundN A C ↔ ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R,
   PNN f ∧ PNN g ∧ ∀ r, ∃ q > 0, ∀ s ≥ q, LE[c,f,|r|,s,N[A,C,r,r+s],d,g] := by rfl
 /-- Non-uniform complete observability (NUCO) on $\mathbb{R}$ with shared $\sigma_0(t)$. -/
+@[nolint defsWithUnderscore]
 def IsNUCO : Prop := ∃ c d e k : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ 0 ≤ e ∧ 0 ≤ k ∧ ∃ f g u v : R2R,
   PNN f ∧ PNN g ∧ PNN u ∧ PNN v ∧ ∀ r, ∃ q > 0, ∀ s ≥ q,
     LE[c,f,|r|,s,M[A,C,r,r+s],d,u] ∧ LE[e,g,|r|,s,N[A,C,r,r+s],k,v]
@@ -698,6 +730,7 @@ theorem isNUCO_iff_hasNUCOBoundM_and_hasNUCOBoundN :
       ⟨max s₁ s₂, lt_max_of_lt_left h₁, fun z hz ↦
         ⟨t₁ z ((le_max_left _ _).trans hz), t₂ z ((le_max_right _ _).trans hz)⟩⟩⟩⟩
 /-- Uniform-horizon non-uniform Loewner bounds on $M(t, t + \sigma)$ ($\sigma \ge \bar{\sigma}$). -/
+@[nolint defsWithUnderscore]
 def HasBoundedNUCOBoundM : Prop := ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R,
   PNN f ∧ PNN g ∧ ∀ r, ∀ s ≥ d₀, LE[c,f,|r|,s,M[A,C,r,r+s],d,g]
 theorem hasBoundedNUCOBoundM_def : HasBoundedNUCOBoundM A C d₀ = (∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧
@@ -705,6 +738,7 @@ theorem hasBoundedNUCOBoundM_def : HasBoundedNUCOBoundM A C d₀ = (∃ c d : �
 @[simp] theorem hasBoundedNUCOBoundM_iff : HasBoundedNUCOBoundM A C d₀ ↔ ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧
   ∃ f g : R2R, PNN f ∧ PNN g ∧ ∀ r, ∀ s ≥ d₀, LE[c,f,|r|,s,M[A,C,r,r+s],d,g] := by rfl
 /-- Uniform-horizon non-uniform Loewner bounds on $N(t, t + \sigma)$ ($\sigma \ge \bar{\sigma}$). -/
+@[nolint defsWithUnderscore]
 def HasBoundedNUCOBoundN : Prop := ∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧ ∃ f g : R2R,
   PNN f ∧ PNN g ∧ ∀ r, ∀ s ≥ d₀, LE[c,f,|r|,s,N[A,C,r,r+s],d,g]
 theorem hasBoundedNUCOBoundN_def : HasBoundedNUCOBoundN A C d₀ = (∃ c d : ℝ, 0 ≤ c ∧ 0 ≤ d ∧
@@ -713,12 +747,14 @@ theorem hasBoundedNUCOBoundN_def : HasBoundedNUCOBoundN A C d₀ = (∃ c d : �
   ∃ f g : R2R, PNN f ∧ PNN g ∧ ∀ r, ∀ s ≥ d₀, LE[c,f,|r|,s,N[A,C,r,r+s],d,g] := by rfl
 end WithFintypeM
 /-- Uniform Kalman condition $\|\Phi_A(t, s)\| \le \alpha(|t - s|)$ ($\alpha \in \mathcal{B}$). -/
+@[nolint defsWithUnderscore]
 def HasKalmanCondition : Prop := ∃ f : R2R, (∀ r ≥ 0, 0 < f r) ∧ MBB f ∧ ∀ r s, ‖Φ[A,r,s]‖ ≤ f |r-s|
 theorem hasKalmanCondition_def : HasKalmanCondition A =
     (∃ f, (∀ r ≥ 0, 0 < f r) ∧ MBB f ∧ ∀ r s, ‖Φ[A,r,s]‖ ≤ f |r - s|) := by rfl
 @[simp] theorem hasKalmanCondition_iff : HasKalmanCondition A ↔
     ∃ f, (∀ r ≥ 0, 0 < f r) ∧ MBB f ∧ ∀ r s, ‖Φ[A,r,s]‖ ≤ f |r - s| := by rfl
 /-- Uniform bounded growth $\|\Phi_A(t, s)\| \le K e^{\beta |t - s|}$ ($K > 1$, $\beta > 0$). -/
+@[nolint defsWithUnderscore]
 def HasUniformBoundedGrowth : Prop :=
   ∃ K b : ℝ, 1 < K ∧ 0 < b ∧ ∀ r s, ‖Φ[A,r,s]‖ ≤ K * exp (b * |r - s|)
 theorem hasUniformBoundedGrowth_def : HasUniformBoundedGrowth A =
@@ -726,6 +762,7 @@ theorem hasUniformBoundedGrowth_def : HasUniformBoundedGrowth A =
 @[simp] theorem hasUniformBoundedGrowth_iff : HasUniformBoundedGrowth A ↔
     ∃ K b : ℝ, 1 < K ∧ 0 < b ∧ ∀ r s, ‖Φ[A,r,s]‖ ≤ K * exp (b * |r - s|) := by rfl
 /-- Non-uniform bounded growth on $\mathbb{R}$ with explicit parameters $(k_0, a, \eta)$. -/
+@[nolint defsWithUnderscore]
 def HasNonUniformBoundedGrowthWith : Prop :=
   0 < k₀ ∧ 0 < a ∧ 0 < η ∧ ∀ r τ, ‖Φ[A,r,τ]‖ ≤ E2[k₀,η,|τ|,a,|r-τ|]
 local notation "P_BGW" => HasNonUniformBoundedGrowthWith
@@ -734,12 +771,14 @@ theorem hasNonUniformBoundedGrowthWith_def :
 @[simp] theorem hasNonUniformBoundedGrowthWith_iff :
     P_BGW A k₀ a η ↔ 0 < k₀ ∧ 0 < a ∧ 0 < η ∧ ∀ r τ, ‖Φ[A,r,τ]‖ ≤ E2[k₀,η,|τ|,a,|r-τ|] := by rfl
 /-- Non-uniform bounded growth on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def HasNonUniformBoundedGrowth : Prop := ∃ k c e : ℝ, P_BGW A k c e
 theorem hasNonUniformBoundedGrowth_def :
     HasNonUniformBoundedGrowth A = ∃ k c e, P_BGW A k c e := by rfl
 @[simp] theorem hasNonUniformBoundedGrowth_iff :
     HasNonUniformBoundedGrowth A ↔ ∃ k c e, P_BGW A k c e := by rfl
 /-- Literal non-uniform Kalman condition with bare exponent $\tau$. -/
+@[nolint defsWithUnderscore]
 def HasLiteralNonUniformKalman : Prop :=
   ∃ ν > 0, ∃ f, (∀ r ≥ 0, 0 < f r) ∧ MBB f ∧ ∀ r τ, ‖Φ[A,r,τ]‖ ≤ exp (ν * τ) * f |r - τ|
 theorem hasLiteralNonUniformKalman_def : HasLiteralNonUniformKalman A =
@@ -747,6 +786,7 @@ theorem hasLiteralNonUniformKalman_def : HasLiteralNonUniformKalman A =
 @[simp] theorem hasLiteralNonUniformKalman_iff : HasLiteralNonUniformKalman A ↔
   ∃ ν > 0, ∃ f, (∀ r ≥ 0, 0 < f r) ∧ MBB f ∧ ∀ r τ, ‖Φ[A,r,τ]‖ ≤ exp (ν * τ) * f |r - τ| := by rfl
 /-- Two-sided non-uniform Kalman condition on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def HasNonUniformKalman : Prop :=
   ∃ ν > 0, ∃ f, (∀ r ≥ 0, 0 < f r) ∧ MBB f ∧ ∀ r τ, ‖Φ[A,r,τ]‖ ≤ exp (ν * |τ|) * f |r - τ|
 theorem hasNonUniformKalman_def : HasNonUniformKalman A = (∃ ν > 0, ∃ f,
@@ -754,6 +794,7 @@ theorem hasNonUniformKalman_def : HasNonUniformKalman A = (∃ ν > 0, ∃ f,
 @[simp] theorem hasNonUniformKalman_iff : HasNonUniformKalman A ↔ ∃ ν > 0, ∃ f,
   (∀ r ≥ 0, 0 < f r) ∧ MBB f ∧ ∀ r τ, ‖Φ[A,r,τ]‖ ≤ exp (ν * |τ|) * f |r - τ| := by rfl
 /-- Non-uniform exponential stability (NUES) forward with constants $(M, \beta, \delta)$. -/
+@[nolint defsWithUnderscore]
 def IsNUESForwardWith : Prop := NUESC[M,β,0 ≤ δ,∀ s r, s ≤ r → ‖Φ[V,r,s]‖ ≤ E2[M,δ,|s|,-β,r-s]]
 local notation "P_FW" => IsNUESForwardWith
 theorem isNUESForwardWith_def :
@@ -761,10 +802,12 @@ theorem isNUESForwardWith_def :
 @[simp] theorem isNUESForwardWith_iff :
     P_FW V M β δ ↔ NUESC[M,β,0 ≤ δ,∀ s r, s ≤ r → ‖Φ[V,r,s]‖ ≤ E2[M,δ,|s|,-β,r-s]] := by rfl
 /-- Non-uniform exponential stability (NUES) forward on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsNUESForward : Prop := ∃ m₀ b d : ℝ, P_FW V m₀ b d
 theorem isNUESForward_def : IsNUESForward V = ∃ m₀ b d : ℝ, P_FW V m₀ b d := by rfl
 @[simp] theorem isNUESForward_iff : IsNUESForward V ↔ ∃ m₀ b d : ℝ, P_FW V m₀ b d := by rfl
 /-- Non-uniform exponential stability (NUES) backward with strict $\delta > 0$. -/
+@[nolint defsWithUnderscore]
 def IsNUESBackwardWith : Prop := NUESC[M,β,0 < δ,∀ s r, r ≤ s → ‖Φ[V,r,s]‖ ≤ E2[M,δ,|s|,β,r-s]]
 local notation "P_BW" => IsNUESBackwardWith
 theorem isNUESBackwardWith_def :
@@ -772,10 +815,12 @@ theorem isNUESBackwardWith_def :
 @[simp] theorem isNUESBackwardWith_iff :
     P_BW V M β δ ↔ NUESC[M,β,0 < δ,∀ s r, r ≤ s → ‖Φ[V,r,s]‖ ≤ E2[M,δ,|s|,β,r-s]] := by rfl
 /-- Non-uniform exponential stability (NUES) backward on $\mathbb{R}$. -/
+@[nolint defsWithUnderscore]
 def IsNUESBackward : Prop := ∃ m₀ b d : ℝ, P_BW V m₀ b d
 theorem isNUESBackward_def : IsNUESBackward V = ∃ m₀ b d : ℝ, P_BW V m₀ b d := by rfl
 @[simp] theorem isNUESBackward_iff : IsNUESBackward V ↔ ∃ m₀ b d : ℝ, P_BW V m₀ b d := by rfl
 /-- Non-uniform exponential stability (NUES) backward with $\delta \ge 0$. -/
+@[nolint defsWithUnderscore]
 def IsNUESBackwardNonnegWith : Prop :=
   NUESC[M,β,0 ≤ δ,∀ s r, r ≤ s → ‖Φ[V,r,s]‖ ≤ E2[M,δ,|s|,β,r-s]]
 local notation "P_BW0" => IsNUESBackwardNonnegWith
@@ -792,20 +837,24 @@ theorem isNUESBackward_iff_exists_nonneg : IsNUESBackward V ↔ ∃ m₀ b d : �
 section FeedbackDefs
 variable [Fintype m] [Fintype p]
 /-- Non-uniform exponential detectability with explicit output-injection observer gain $L$. -/
+@[nolint defsWithUnderscore]
 def IsNUEDWith : Prop := IsNUESForward (fun r ↦ A r - L r * C r)
 theorem isNUEDWith_def : IsNUEDWith A C L = IsNUESForward (fun r ↦ A r - L r * C r) := by rfl
 @[simp] theorem isNUEDWith_iff :
     IsNUEDWith A C L ↔ IsNUESForward (fun r ↦ A r - L r * C r) := by rfl
 /-- Non-uniform exponential detectability (NUED) via a continuous observer gain $L$. -/
+@[nolint defsWithUnderscore]
 def IsNUED : Prop := ∃ L₀ : ℝ → Mat[n,m], Continuous L₀ ∧ IsNUEDWith A C L₀
 theorem isNUED_def : IsNUED A C = ∃ L₀, Continuous L₀ ∧ IsNUEDWith A C L₀ := by rfl
 @[simp] theorem isNUED_iff : IsNUED A C ↔ ∃ L₀, Continuous L₀ ∧ IsNUEDWith A C L₀ := by rfl
 /-- Non-uniform exponential stabilizability with explicit state-feedback gain $F$. -/
+@[nolint defsWithUnderscore]
 def IsNUEStabWith : Prop := IsNUESForward (fun r ↦ A r - B r * F r)
 theorem isNUEStabWith_def : IsNUEStabWith A B F = IsNUESForward (fun r ↦ A r - B r * F r) := by rfl
 @[simp] theorem isNUEStabWith_iff :
     IsNUEStabWith A B F ↔ IsNUESForward (fun r ↦ A r - B r * F r) := by rfl
 /-- Non-uniform exponential stabilizability (NUEStab) via a continuous state-feedback gain $F$. -/
+@[nolint defsWithUnderscore]
 def IsNUEStab : Prop := ∃ F₀ : ℝ → Mat[p,n], Continuous F₀ ∧ IsNUEStabWith A B F₀
 theorem isNUEStab_def : IsNUEStab A B = ∃ F₀, Continuous F₀ ∧ IsNUEStabWith A B F₀ := by rfl
 @[simp] theorem isNUEStab_iff : IsNUEStab A B ↔ ∃ F₀, Continuous F₀ ∧ IsNUEStabWith A B F₀ := by rfl

@@ -38,7 +38,9 @@ counterexamples and amended theorems.
      $\theta \mapsto J(\mu_\theta)$ fail to be differentiable at $\theta = 0$.
   2. `Papers.arxiv_2510_03360.exists_unbounded_policy_fderiv_counterexample_on_continuousMap`:
      sets $\mu_\theta(x)(t) = \theta \exp(x(0))$ under a non-atomic probability measure whose
-     $\exp(x(0))$ pushforward has tail density $2 e^{-s}$ on $(0, \infty)$. Every literal
+     $x(0)$ pushforward has standard exponential probability density $e^{-s}$ on $[0, \infty)$
+     (so $\exp(x(0))$ has Pareto density $u^{-2}$ on $[1, \infty)$ with infinite mean, while
+     $\rho^{\mu_0} \equiv (1 - 1/2)^{-1} = 2$). Every literal
      hypothesis of Theorem 1 holds together with everywhere parameter differentiability of
      $\theta \mapsto \mu_\theta(x)$ and joint continuity of $(\theta, x) \mapsto D_\theta \mu_\theta(x)$,
      yet unboundedness of $\|D_\theta \mu_\theta(x)\|$ over $C([0, 1], \mathbb{R})$ causes the
@@ -55,9 +57,14 @@ counterexamples and amended theorems.
     uniform finite-horizon convergence and dominated parametric differentiation.
   - `Papers.arxiv_2510_03360.pinoPc_policyOperator_deterministic_policy_gradient` and
     `Papers.arxiv_2510_03360.exists_pinoPc_deterministic_policy_gradient_fullChannel_witness`
-    (`PredictiveControl.lean`) verify that the smooth neural-operator policy family
-    `paramSinPolicyOperator` satisfies these strengthened regularity conditions uniformly over
-    all boundary pressures on the wall torus.
+    (`PredictiveControl.lean`) verify that the full trainable neural-operator policy family
+    `paramSinPolicyOperator` (trainable `Real.sin` FNO encoder, `L`-step Reynolds-conditioned
+    MFN from width `d` to `d_m`, and FNO decoder) satisfies these strengthened regularity
+    conditions uniformly over every bounded wall-pressure ball
+    `Metric.closedBall (0 : C(WallTorus Lx Lz, ℝ)) R_p`, while
+    `pinoPc_fixedEncoder_deterministic_policy_gradient` establishes global regularity over all
+    unbounded boundary pressures `C(WallTorus Lx Lz, ℝ)` for the fixed-encoder slice
+    `paramSinPolicyFixedEncOperator`.
 
 ### 2. Minor Typographical Bound-Variable Index in Appendix B, Condition 2
 
@@ -66,6 +73,46 @@ counterexamples and amended theorems.
 - **Issue**: Condition 2 prints $\sup_s p_1(x) < b$, using $s$ instead of $x$ as the supremum
   variable. The formalization states the strictly more general pointwise hypothesis
   `(hp₁_bdd : ∀ x, p₁ x < b)` in `deterministic_policy_gradient_neural_operator`.
+
+### 3. Finite Reference Measure and Non-Circular Action-Value Regularity in Appendix B, Theorem 1
+
+- **Source location**: `texts/6_appendix.tex`, lines 32–45
+  (MDP setup and Condition 1 of Appendix B, Theorem 1 in `arXiv:2510.03360v1`).
+- **Clarifications**:
+  1. **Finite underlying reference measure `ν`**: The informal statement defines $p_1(x)$ and
+     $p(x' \mid x, a)$ as densities with respect to an implicit background measure $\mathrm{d}x$
+     on the function space $\mathcal{X}$ while imposing constant supremum bounds
+     $\sup p_1 < b$, $\sup p < b$, and $\sup \|D_a p\| < L$. On non-compact infinite-dimensional
+     function spaces, constant bounds integrate to finite total mass only when the underlying
+     reference measure $\nu$ is finite (`[IsFiniteMeasure ν]`), which is required for Bochner
+     integrability of the discounted occupancy series and dominated parametric differentiation.
+  2. **Non-circular primitive action-derivative hypotheses**: Condition 1
+     (`texts/6_appendix.tex:43`) assumes continuity of $D_a Q^\mu(x, a)$ prior to concluding
+     that $D_a Q^\mu(x, a)$ exists (`texts/6_appendix.tex:46`), and leaves implicit the
+     differentiability and continuity of $a \mapsto p(x' \mid x, a)$ and $a \mapsto r(x, a)$.
+     The formalization replaces the circular $D_a Q^\mu$ assumption with direct hypotheses on the
+     MDP primitives: `hp_diff : ∀ x' x, Differentiable ℝ (p x' x)`, `hp_fderiv_cont` (joint
+     continuity of $(x', x, a) \mapsto D_a p(x' \mid x, a)$), and `hr_diff : ∀ x, Differentiable ℝ (r x)`
+     (alongside `hr_fderiv_cont`), from which differentiability and joint continuity of
+     $D_a Q^\mu(x, a)$ follow unconditionally in `PolicyGradientMDP.lean`.
+
+### 4. Neural-Operator Architecture and Trainable Parameterization (Sections 3.2–3.3)
+
+- **Source location**: `texts/3_method.tex`, lines 97–160
+  (Algorithm 1 and Policy Model $M_p$ in `arXiv:2510.03360v1`).
+- **Design notes**:
+  - **Full mode-coupling FNO layers**: `FourierLayer` carries full mode-to-mode spectral kernels
+    `spectralWeight : Fin M → Fin M → Matrix (Fin d_out) (Fin d_in) ℝ`, subsuming both
+    mode-diagonal weights (`diagSpectralWeight`) and complex `A_k + i B_k` `(cos, sin)` mode-pair
+    cross-coupling (`complexPairSpectralWeight` and `fnoPreActivation_complexPairSpectralWeight`).
+  - **Trainable encoder and arbitrary-depth MFN**: `PolicyWeightIndex M L d d_m` and
+    `paramSinPolicyOperator` parameterize the full `Real.sin` FNO encoder, `L`-step
+    Reynolds-conditioned MFN (`d → d_m`), and FNO decoder, matching Algorithm 1 (`PinoPcIterate`).
+    Because `‖D_θ (enc_θ p_w)‖` scales linearly with `‖p_w‖`, uniform derivative bounds for
+    the full trainable policy hold on every bounded wall-pressure ball
+    `Metric.closedBall (0 : C(WallTorus Lx Lz, ℝ)) R_p`, whereas fixing the encoder
+    (`paramSinPolicyFixedEncOperator`, parameter space `PolicyMfnDecIndex M L d d_m`) yields a
+    global bound over all of `C(WallTorus Lx Lz, ℝ)`.
 
 ## Source & Attribution
 
@@ -108,7 +155,6 @@ counterexamples and amended theorems.
 
 ## Module Map
 
-- **`Papers/arxiv_2510_03360.lean`**: Umbrella module re-exporting all eight submodules below.
 - **`Papers/arxiv_2510_03360/ChannelFlow.lean`**:
   Driven 3D incompressible channel-flow PDE (`IsDrivenChannelNavierStokesOn` and equivalence
   `isDrivenChannelNavierStokesOn_iff_isClassicalNavierStokesOn`), minimal and full channel
@@ -148,22 +194,27 @@ counterexamples and amended theorems.
   `exists_unbounded_policy_fderiv_counterexample_on_continuousMap`) refuting the unamended
   Appendix B Theorem 1 hypothesis set.
 - **`Papers/arxiv_2510_03360/NeuralOperators.lean`**:
-  Continuous-domain FNO spectral-convolution layers (`FourierLayer`, `fnoModalCoeff`,
-  `fnoPreActivation`, `fnoLayer`), Multiplicative Filter Networks (`reynoldsScale`,
-  `sinusoidalReynoldsFilter`, `MfnStep`, `mfnEval`), zero-net-mass-flux wall projection and
-  $L^2$-optimality (`wallMean`, `zeroMeanSub`, `zeroMeanSubCLM`, `integral_sub_sq_zeroMeanSub`),
-  the general and smooth parameterized policy operators (`policyOperator`, `PolicyWeightIndex`,
-  `paramSinPolicyOperator`), policy loss (`episodeStepPolicyLoss`, `policyLoss`), and observer
-  architecture (`posEmbCoord`, `posEmb`, `inflateFeature`, `observerOperator`).
+  Continuous-domain FNO spectral-convolution layers (`FourierLayer`, `diagSpectralWeight`,
+  `complexPairSpectralWeight`, `fnoModalCoeff`, `fnoPreActivation`, `fnoLayer`), Multiplicative
+  Filter Networks (`reynoldsScale`, `sinusoidalReynoldsFilter`, `MfnStep`, `mfnEval`),
+  zero-net-mass-flux wall projection and $L^2$-optimality (`wallMean`, `zeroMeanSub`,
+  `zeroMeanSubCLM`, `integral_sub_sq_zeroMeanSub`), general and smooth parameterized policy
+  operators (`policyOperator`, `PolicyMfnDecIndex`, `PolicyWeightIndex`, `paramSinPolicyOperator`,
+  `paramSinPolicyFixedEncOperator`), policy loss (`episodeStepPolicyLoss`, `policyLoss`), and
+  observer architecture (`posEmbCoord`, `posEmb`, `inflateFeature`, `observerOperator`).
+- **`Papers/arxiv_2510_03360/PolicyOperatorRegularity.lean`**:
+  Joint continuity, parameter Fréchet differentiability, joint continuity of $D_\theta \mu_\theta$,
+  and uniform operator-norm derivative bounds for both `paramSinPolicyOperator` (on every
+  bounded wall-pressure ball) and `paramSinPolicyFixedEncOperator` (globally on `C(Γ, ℝ)`).
 - **`Papers/arxiv_2510_03360/PredictiveControl.lean`**:
   Normalized wall-torus Haar measure and Fourier modes (`wallHaarMeasure`, `wallFourierModes`),
   Algorithm 1 state and rollout transitions (`ReplayObservation`, `ObserverWeights`,
   `PinoPcIterate`, `rolloutStep`, `rolloutEpisode`), combined observer objective
   (`observerCombinedLoss`), alternating updates and frozen-observer policy invariant
-  (`observerUpdateStep`, `policyUpdateStep`, `epochUpdate`, `runEpisode`), and the end-to-end
-  full-channel Deterministic Policy Gradient instantiation and non-vacuous witness
-  (`pinoPc_policyOperator_deterministic_policy_gradient`,
-  `exists_pinoPc_deterministic_policy_gradient_fullChannel_witness`).
+  (`observerUpdateStep`, `policyUpdateStep`, `epochUpdate`, `runEpisode`), end-to-end
+  Deterministic Policy Gradient instantiations (`pinoPc_policyOperator_deterministic_policy_gradient`,
+  `pinoPc_fixedEncoder_deterministic_policy_gradient`), and the non-degenerate full-channel joint
+  witness (`exists_pinoPc_deterministic_policy_gradient_fullChannel_witness`).
 
 ## Verification
 
@@ -171,5 +222,5 @@ Verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 
 - `lake build`
 - `lake exe runLinter --no-build`
-- `lake exe module-system Papers.arxiv_2510_03360`
-- `lake exe axioms --module Papers.arxiv_2510_03360`
+- `lake exe module-system`
+- `lake exe axioms --module Papers.arxiv_2510_03360.PredictiveControl`

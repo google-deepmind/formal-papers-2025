@@ -21,14 +21,15 @@ and Echoes of the Spectral Action* (`arXiv:2511.23257v1`).
   `horizontal.pdf`, `threeeigen.pdf`, `eigenvector.pdf`, `xcyc.pdf`, `convex2.pdf`,
   `realzeros.pdf`, `above.pdf`, `above2.pdf`, `condminus1.pdf`, `condminus2.pdf`,
   `condminus3.pdf`).
-- **Axioms and foundations**: Every declaration in `Papers/arxiv_2511_23257/` (umbrella
+- **Axioms and foundations**: Every declaration in `Papers/arxiv_2511_23257/` (namespace
   `Papers.arxiv_2511_23257`) and the supporting `PaperLib` Araki expansional modules
   (`PaperLib.Analysis.OperatorIdeal.ArakiExpansional.{Basic,FunctionalCalculus,TraceClass}`) is
   proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Statement discrepancies**: Minor missing hypotheses, typographical signs/factors, and
   domain-boundary conditions in the source text are documented below under
   [Formalization Notes](#formalization-notes), accompanied by explicit counterexample theorems in
-  `Papers.arxiv_2511_23257.Errata` (plus sharpness lemmas in `FiniteEven.lean` and
+  `Papers.arxiv_2511_23257.Errata` (plus sharpness lemmas in `FiniteEven.lean`,
+  `AppendixB/CaseN1.lean`, `AppendixB/ConvexityCone.lean`, and
   `AppendixB/CaseN2EvenRealZeros.lean`) and sharp repaired proofs throughout.
 
 ## Source-to-Lean Correspondence
@@ -59,7 +60,6 @@ and Echoes of the Spectral Action* (`arXiv:2511.23257v1`).
 
 ### `Papers/arxiv_2511_23257/` Modules
 
-- `Papers/arxiv_2511_23257.lean` — Root umbrella importing the seven maximal leaves.
 - `Papers/arxiv_2511_23257/ToeplitzAlgebra.lean` — Circle involution, Toeplitz kernel
   polynomials, and monomial quotient basis.
 - `Papers/arxiv_2511_23257/ToeplitzGNS.lean` — Unique positive GNS functional, unitary shift,
